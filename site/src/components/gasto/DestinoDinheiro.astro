@@ -57,14 +57,20 @@ const hospitais = saude
   ? (unidadesSaudeDe(cidade)?.hospitais ?? []).filter((h) => /^(sem fins lucrativos|particular)/.test(h.quem))
   : [];
 const pelaPrefeitura = hospitais.filter((h) => h.quem.includes("pela prefeitura"));
-const SIGLAS = /^(UBS|UPA|APAE|SUS|UTI|HU|HC|II|III|IV|AACD|GACC)$/;
+const SIGLAS = /^(UBS|UPA|APAE|SUS|UTI|HU|HC|II|III|IV|AACD|GACC|GPACI|SPDM|CEJAM|INTS|ABC|IABAS|IBGH|ISG|SA|S\/A)$/;
 const pequenas = new Set(["de", "da", "do", "das", "dos", "e"]);
-const titulo = (s: string) => s.toLowerCase().split(/\s+/).map((p, i) => {
+// Cada parte separada por espaço ou hífen ("Infantil-GPACI"); siglas em maiúsculas, preposições em minúsculas.
+const palavra = (p: string, i: number) => {
   if (SIGLAS.test(p.toUpperCase().replace(/[.,]/g, ""))) return p.toUpperCase();
   return i > 0 && pequenas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1);
-}).join(" ");
+};
+const titulo = (s: string) => s.toLowerCase().split(/\s+/).map((p, i) => p.split("-").map((q, j) => palavra(q, i + j)).join("-")).join(" ");
 const nomes = (pelaPrefeitura.length ? pelaPrefeitura : hospitais).slice(0, 4).map((h) => titulo(h.nome));
 const emLista = (p: string[]) => (p.length > 1 ? `${p.slice(0, -1).join(", ")} e ${p.at(-1)}` : p[0] ?? "");
+// Quem recebeu, onde o tribunal de contas publica os pagamentos por credor (os 15 maiores fornecedores).
+const quemRecebeu = saude && d?.quem && privadas.length > 0 ? d.quem : null;
+const TIPO = { os: "administra unidades da prefeitura", "sem fins": "sem fins lucrativos", empresa: "empresa" } as const;
+const maior = quemRecebeu?.itens[0];
 ---
 
 {d && (
@@ -86,7 +92,15 @@ const emLista = (p: string[]) => (p.length > 1 ? `${p.slice(0, -1).join(", ")} e
             : <> Nas cidades {faixaFrase}, a metade fica abaixo de {de100(d.privadoParecidas)}.</>
         )}
       </p>
-      {saude && privadas.length > 0 && nomes.length > 0 && (
+      {quemRecebeu && maior && (
+        <p>
+          Quem recebeu: entre os 15 fornecedores a quem a prefeitura mais pagou em {quemRecebeu.ano},{" "}
+          {quemRecebeu.itens.length === 1
+            ? <>um presta serviço de saúde: <strong>{titulo(maior.nome)}</strong>, com {moedaExtenso(maior.pago)}.</>
+            : <>{quemRecebeu.itens.length} prestam serviço de saúde. O maior é <strong>{titulo(maior.nome)}</strong>, com {moedaExtenso(maior.pago)}.</>}
+        </p>
+      )}
+      {!quemRecebeu && saude && privadas.length > 0 && nomes.length > 0 && (
         <p>
           {hospitais.length === 1 ? "O hospital" : "Os hospitais"} da cidade que não {hospitais.length === 1 ? "é" : "são"} do governo e
           {" "}{hospitais.length === 1 ? "atende" : "atendem"} pelo SUS: <strong>{emLista(nomes)}</strong>{hospitais.length > nomes.length && ", entre outros"}.
@@ -111,6 +125,26 @@ const emLista = (p: string[]) => (p.length > 1 ? `${p.slice(0, -1).join(", ")} e
           </li>
         ))}
       </ul>
+      {quemRecebeu && (
+        <div class="quem">
+          <h3>Quem recebeu em {quemRecebeu.ano}</h3>
+          <ol>
+            {quemRecebeu.itens.map((x) => (
+              <li>
+                <div>
+                  <a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos publicados no PNCP">{titulo(x.nome)}</a>
+                  <small>{TIPO[x.tipo]}</small>
+                </div>
+                <strong class="num">{moedaCurta(x.pago)}</strong>
+              </li>
+            ))}
+          </ol>
+          <p class="nota">
+            Tudo o que a prefeitura pagou a cada um no ano, de qualquer área, pelos pagamentos que ela manda ao Tribunal de
+            Contas. Entram os que estão entre os 15 maiores fornecedores e têm hospital, clínica ou unidade no cadastro do SUS (CNES).
+          </p>
+        </div>
+      )}
       <p class="fonte">
         Fonte: {d.fonte}, {d.ano}. Conta a despesa liquidada (o serviço foi entregue) da prefeitura e dos fundos dela, pela
         forma como cada gasto foi lançado. O dinheiro que o governo do estado paga direto aos hospitais não entra aqui.
@@ -139,6 +173,14 @@ const emLista = (p: string[]) => (p.length > 1 ? `${p.slice(0, -1).join(", ")} e
   .grupos small { font-size: 13px; font-weight: 400; color: var(--texto-3); }
   .grupos strong { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
   .fonte { margin: 0; font-size: 13px; color: var(--texto-3); }
+  .quem h3 { margin: 8px 0 6px; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .quem ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
+  .quem li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
+  .quem li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .quem li a { color: var(--tinta); }
+  .quem li small { font-size: 13px; color: var(--texto-3); }
+  .quem li strong { white-space: nowrap; }
+  .quem .nota { margin: 6px 0 0; font-size: 13px; color: var(--texto-3); }
   @media (max-width: 900px) {
     .destino { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
     .texto h2 { font-size: 26px; }

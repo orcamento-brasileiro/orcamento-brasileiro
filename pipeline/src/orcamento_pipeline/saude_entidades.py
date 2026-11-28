@@ -41,14 +41,23 @@ dígitos (grupo, modalidade, elemento), valor], só o liquidado). Saída em
 site/public/data/indicadores/saude-entidades.json, com cópia em pipeline/referencia/:
     {"fonte", "ano", "grupos": [rótulos], "brasil": {"10": [...], "12": [...]},
      "mun": {ibge: {"10": [liquidado, entidades, organizações sociais, empresas, terceirizados, folha,
-                           outros governos, prefeitura], "12": [...]}}}
+                           outros governos, prefeitura], "12": [...]}},
+     "quem": {ibge: [ano, [[nome, CNPJ, pago, "os" | "sem fins" | "empresa"], ...]]}}
+
+"quem": nas cidades dos 12 estados com pagamentos por credor (pagamentos.py), os fornecedores entre os 15
+maiores da prefeitura cujo CNPJ (pela raiz) está no CNES: como dono ou mantenedor de um estabelecimento
+privado ("sem fins", "empresa") ou como CNPJ de uma unidade pública, que ele administra ("os"). O valor é
+tudo o que a prefeitura pagou a ele no ano, de qualquer área.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import time
+import zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -158,6 +167,74 @@ def conferir_dca(ano: int, resumos: dict[int, dict]) -> set[int]:
     return fora
 
 
+# Quem recebe: os fornecedores que as prefeituras pagaram (pagamentos*.json, os 15 maiores de cada cidade,
+# pelos tribunais de contas de 12 estados) cujo CNPJ está no cadastro de estabelecimentos do SUS (CNES).
+TIPOS_FORA = {"43", "68", "81"}  # farmácia, secretaria de saúde, central de regulação: não são quem atende
+
+
+def cnpjs_saude() -> dict[str, str]:
+    """Raiz do CNPJ (8 dígitos) → tipo: "os" (aparece como CNPJ de uma unidade pública, que ela administra),
+    "sem fins" (natureza 3xxx) ou "empresa" (natureza 2xxx). Do CSV do CNES (unidades_saude.py baixa).
+
+    Empresa só entra se ao menos um terço das unidades dela atende pelo SUS (CO_AMBULATORIAL_SUS): sem isso,
+    entrariam a companhia de saneamento e a de energia (que têm ambulatório próprio no CNES) e o plano de
+    saúde dos servidores. Entidade sem fins lucrativos entra sempre: as grandes OSs muitas vezes não marcam
+    o SUS nas unidades próprias."""
+    from . import unidades_saude as us
+    arq = us.PASTA / "cnes" / "cnes_estabelecimentos_csv.zip"
+    us.baixar(us.URL_CNES, arq)
+    tipo: dict[str, str] = {}
+    peso = {"os": 3, "sem fins": 2, "empresa": 1}
+    unidades_empresa: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # raiz → [unidades, pelo SUS]
+    with zipfile.ZipFile(arq) as z, z.open(z.namelist()[0]) as f:
+        for r in csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline=""), delimiter=";"):
+            if r["CO_MOTIVO_DESAB"].strip() or r["TP_UNIDADE"].strip() in TIPOS_FORA:
+                continue
+            nat = r["CO_NATUREZA_JUR"].strip()
+            proprio, mantenedora = r["NU_CNPJ"].strip(), r["NU_CNPJ_MANTENEDORA"].strip()
+            achados = []
+            if nat.startswith("1"):
+                # Unidade pública com CNPJ próprio diferente do da prefeitura: o de quem a administra (OS).
+                if proprio and proprio != mantenedora:
+                    achados.append((proprio, "os"))
+            elif nat in ("2011", "2038"):
+                continue   # empresa pública e sociedade de economia mista (EBSERH, Sabesp): governo, não setor privado
+            elif nat.startswith("3") or nat.startswith("2"):
+                t = "sem fins" if nat.startswith("3") else "empresa"
+                achados += [(x, t) for x in {proprio, mantenedora} if x]
+            for cnpj, t in achados:
+                raiz = cnpj.zfill(14)[:8]
+                if raiz == "00000000":
+                    continue
+                if t == "empresa":
+                    u = unidades_empresa[raiz]
+                    u[0] += 1
+                    u[1] += r["CO_AMBULATORIAL_SUS"].strip() == "SIM"
+                if peso[t] > peso.get(tipo.get(raiz, ""), 0):
+                    tipo[raiz] = t
+    for raiz, (n, sus) in unidades_empresa.items():
+        if tipo.get(raiz) == "empresa" and sus * 3 < n:
+            del tipo[raiz]
+    return tipo
+
+
+def quem_recebe(resumos: dict[int, dict]) -> dict[str, list]:
+    """ibge → [ano dos pagamentos, [[nome, CNPJ, pago, tipo], ...]] nas cidades com pagamentos por credor."""
+    tipos = cnpjs_saude()
+    out: dict[str, list] = {}
+    for arq in sorted((c.RAIZ / "pipeline" / "referencia").glob("pagamentos*.json")):
+        doc = json.loads(arq.read_text(encoding="utf-8"))
+        for ibge, v in doc["mun"].items():
+            if int(ibge) not in resumos:
+                continue
+            itens = [[nome, cnpj, pago, tipos[cnpj[:8]]] for nome, cnpj, pago, _ in v.get("credores", [])
+                     if cnpj and len(cnpj) == 14 and cnpj[:8] in tipos]
+            if itens:
+                out[ibge] = [doc["ano"], itens]
+    print(f"quem recebe: {len(out)} cidades com entidades ou empresas de saúde entre os maiores fornecedores", flush=True)
+    return out
+
+
 def gravar(doc: dict) -> int:
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for destino in (SAIDA, REFERENCIA):
@@ -229,6 +306,7 @@ def main() -> None:
         print(f"{nome}: R$ {t / 1e9:.1f} bi liquidados; {partes}", flush=True)
     doc = {"fonte": FONTE, "ano": args.ano, "grupos": GRUPOS, "brasil": brasil,
            "mun": {str(k): v for k, v in sorted(resumos.items())}}
+    doc["quem"] = quem_recebe(resumos)
     tam = gravar(doc)
     print(f"saída: {SAIDA.relative_to(c.RAIZ)} e {REFERENCIA.relative_to(c.RAIZ)} ({tam / 1e6:.1f} MB)")
 

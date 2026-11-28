@@ -12,6 +12,8 @@ interface DocDestino {
   brasil: Record<string, number[]>;
   /** ibge → função ("10" saúde, "12" educação) → [liquidado, um valor por grupo] */
   mun: Record<string, Record<string, number[]>>;
+  /** ibge → [ano dos pagamentos, [[nome, CNPJ, pago, tipo], ...]]: entidades e empresas de saúde entre os 15 maiores fornecedores */
+  quem?: Record<string, [number, [string, string, number, "os" | "sem fins" | "empresa"][]]>;
 }
 
 const arquivos = import.meta.glob<DocDestino>("../../public/data/indicadores/saude-entidades.json", { eager: true, import: "default" });
@@ -30,6 +32,8 @@ export interface Destino {
   privado: number;
   /** a mesma parte, na mediana das cidades da mesma faixa de população; null se não houver cidades bastantes */
   privadoParecidas: number | null;
+  /** quem recebeu, onde há pagamentos por credor (12 estados): tudo o que a prefeitura pagou a cada um no ano */
+  quem: { ano: number; itens: { nome: string; cnpj: string; pago: number; tipo: "os" | "sem fins" | "empresa" }[] } | null;
 }
 
 const privadoDe = (v: number[]) => (v[0] > 0 ? (v[1 + G.entidades] + v[1 + G.os] + v[1 + G.empresas]) / v[0] : 0);
@@ -55,5 +59,8 @@ export function destinoDe(c: Cidade, funcao: "10" | "12"): Destino | null {
   return {
     fonte: doc.fonte, ano: doc.ano, total: v[0], valores: v.slice(1), privado: privadoDe(v),
     privadoParecidas: c.faixa !== undefined ? medianaPrivado(c.faixa, funcao) : null,
+    quem: funcao === "10" && doc.quem?.[String(c.ibge)]
+      ? { ano: doc.quem[String(c.ibge)][0], itens: doc.quem[String(c.ibge)][1].map(([nome, cnpj, pago, tipo]) => ({ nome, cnpj, pago, tipo })) }
+      : null,
   };
 }

@@ -95,6 +95,12 @@
 .mapa-bolhas .bolha.acesa { fill-opacity: .8; stroke-width: 1.6px; stroke-opacity: 1; }
 .mapa-bolhas .bolha.escolhida { fill-opacity: .95; stroke: var(--verde); stroke-width: 3px; stroke-opacity: 1; }
 .mapa-bolhas .palco-todo.com-mun .camada-bolhas circle:not(.escolhida) { display: none; }
+/* Os traços das rodovias: a grossura é o valor, em pixels, então não cresce com o zoom. */
+.mapa-bolhas .rodovia { fill: none; stroke: var(--bolha); stroke-opacity: .55; stroke-linecap: round;
+        stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; }
+.mapa-bolhas .rodovia:hover { stroke-opacity: .95; }
+.mapa-bolhas .rodovia.escolhida { stroke: var(--verde); stroke-opacity: 1; }
+.mapa-bolhas .palco-todo.com-mun .camada-rodovias path:not(.escolhida) { stroke-opacity: .12; pointer-events: none; }
 .mapa-bolhas .malha-mun { display: none; }
 .mapa-bolhas #mapa.perto .malha-mun { display: block; }
 /* A malha vive dentro do <g> do zoom: sem non-scaling-stroke, o traço cresce junto e vira uma teia. */
@@ -112,6 +118,10 @@
 .mapa-bolhas .legenda svg { display: block; width: 100%; height: 62px; overflow: visible; }
 .mapa-bolhas .legenda svg circle { fill: var(--bolha); fill-opacity: .42; stroke: var(--bolha-borda); stroke-opacity: .55; }
 .mapa-bolhas .legenda svg text { font: 10.5px var(--sans); fill: var(--texto-2); text-anchor: middle; }
+.mapa-bolhas .legenda .linha-rod { display: flex; align-items: center; gap: 8px; margin: 9px 0 0;
+        font-size: 11px; color: var(--texto-2); }
+.mapa-bolhas .legenda .linha-rod span { flex: none; width: 34px; height: 4px; border-radius: 2px;
+        background: var(--bolha); opacity: .55; }
 .mapa-bolhas .legenda .nota { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--regra);
         font-size: 11px; line-height: 1.5; color: var(--texto-2); }
 .mapa-bolhas .legenda .nota b { color: var(--tinta); }

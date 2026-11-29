@@ -17,11 +17,18 @@
   </div>
   <div class="ajuda-caixa" id="ajuda-caixa" hidden>
     <p><b>Como ler.</b> Uma bolha por cidade: a área é o que as obras dali custam inteiras, não o gasto do ano.
-      Passe o mouse para ver o resumo da cidade e clique para ler as obras uma a uma. O mapa aproxima e, de
-      perto, o território da cidade também responde ao toque.</p>
-    <p><b>Estradas do DNIT ficam de fora.</b> O cadastro do TCU registra parte das obras só com o estado, sem
-      cidade — rodovias federais, obras da Codevasf e algumas de universidades. São <b id="fora-n"></b> obras,
-      <b id="fora-v"></b>, que não cabem num mapa por cidade e não entram em nenhuma bolha.</p>
+      Passe o mouse para ver o resumo e clique para ler as obras uma a uma. O mapa aproxima e, de perto, o
+      território da cidade também responde ao toque.</p>
+    <p><b>Os traços são rodovias.</b> O cadastro do TCU registra parte das obras só com o estado, sem cidade —
+      quase todas do DNIT. Quando o nome diz a rodovia ("na Rodovia BR-364/AC"), ela vira um traço na BR dentro
+      daquele estado, com a grossura pelo valor: é o que a obra cobre, porque a maioria é manutenção da rodovia
+      inteira ali, sem quilometragem. São <b id="rod-n"></b> obras, <b id="rod-v"></b>. Citando mais de uma
+      rodovia, a obra entra na primeira — senão o mesmo dinheiro apareceria em dois traços. O traçado é do IBGE
+      (Base Cartográfica ao Milionésimo), bom para desenhar o país e grosso demais para apontar um quilômetro.</p>
+    <p><b>O que ainda fica fora.</b> <b id="fora-n"></b> obras, <b id="fora-v"></b>, não entram em nenhuma bolha
+      nem em nenhum traço: não têm cidade e não dizem a rodovia — sobretudo adutoras e pavimentação do
+      Ministério da Integração, que às vezes citam as cidades no meio do texto —, ou citam uma BR que não passa
+      naquele estado.</p>
     <p><b>Só o dinheiro federal.</b> As obras que o TCE-SP acompanha (governo de São Paulo e prefeituras
       paulistas) estão em <a href="/obras/todas">todas as obras</a>, mas não aqui: existem num estado só, e no
       mapa fariam São Paulo parecer cheio por causa da fonte, não do orçamento.</p>
@@ -51,7 +58,8 @@
     <div class="legenda" id="legenda">
       <p class="tit">O que as obras em andamento custam</p>
       <svg id="legenda-bolhas" aria-hidden="true"></svg>
-      <p class="nota"><b>Estradas do DNIT ficam fora:</b> <span id="legenda-fora"></span> sem cidade no cadastro.</p>
+      <p class="linha-rod"><span aria-hidden="true"></span> rodovias: obras sem cidade, na BR inteira</p>
+      <p class="nota">Fora do mapa: <span id="legenda-fora"></span> sem cidade e sem rodovia que dê para desenhar.</p>
     </div>
     <div class="cartao" id="cartao" hidden></div>
   </div>

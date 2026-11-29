@@ -88,6 +88,8 @@ EM_EXECUCAO = "Em execução"
 SITUACOES = [EM_EXECUCAO, PARALISADA, "Concluída", "Cancelada"]
 PACS = [None, "PAC (legado)", "Novo PAC"]
 SEM_UF = "sem-estado"
+# A rodovia no nome da obra: "na Rodovia BR-364/AC", "DA BR-364/AC", "BR 116".
+RE_BR = re.compile(r"\bBR[-\s]?(\d{3})\b", re.IGNORECASE)
 SEM_SETOR = "Não identificado"
 CIDADES_UF = 10
 # Código IBGE do estado (os dois primeiros dígitos do código da cidade).
@@ -447,7 +449,9 @@ def gravar_mapa(doc: dict, arq: Path = SAIDA_MAPA) -> dict:
     mil = lambda v: round((v or 0) / 1000)  # noqa: E731
     mun: dict[int, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
     uf_soma: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
+    rodovias: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
     sem_cidade = [0, 0.0]
+    fora = [0, 0.0]
     for uf, obras in doc["uf"].items():
         for t in obras:
             if (len(t) > 10 and t[10]) or t[5] not in andamento:
@@ -455,6 +459,21 @@ def gravar_mapa(doc: dict, arq: Path = SAIDA_MAPA) -> dict:
             if not t[2]:
                 sem_cidade[0] += 1
                 sem_cidade[1] += t[7] or 0
+                # Obra sem cidade que diz a rodovia no nome ("…na Rodovia BR-364/AC…") entra no traço
+                # daquela BR naquele estado. A regra é a mesma no mapa (components/mapa-bolhas/obras.js:
+                # RE_BR): mudou aqui, muda lá. Citando mais de uma rodovia, vale a primeira — senão o
+                # mesmo dinheiro apareceria em dois traços.
+                br = RE_BR.search(t[0]) if len(uf) == 2 else None
+                if br:
+                    s = rodovias[f"BR-{br.group(1)}/{uf}"]
+                    s[0] += 1
+                    s[1] += t[7] or 0
+                    s[2] += t[8] or 0
+                    s[3] += 1 if t[5] == i_parada else 0
+                    s[4] += (t[7] or 0) if t[5] == i_parada else 0
+                else:
+                    fora[0] += 1
+                    fora[1] += t[7] or 0
                 continue
             for soma in (mun[t[2]], uf_soma[uf]):
                 soma[0] += 1
@@ -471,17 +490,24 @@ def gravar_mapa(doc: dict, arq: Path = SAIDA_MAPA) -> dict:
     #  previsto das paradas em R$ mil] — o último deixa o mapa trocar para "só as paradas" sem baixar nada
     saida = {"data_base": doc["data_base"], "fonte": doc["fonte"], "url": doc["url"],
              "total": arrumar(total), "sem_cidade": [sem_cidade[0], mil(sem_cidade[1])],
+             "fora": [fora[0], mil(fora[1])],
              "uf": {k: arrumar(v) for k, v in sorted(uf_soma.items())},
-             "mun": {str(k): arrumar(v) for k, v in sorted(mun.items())}}
+             "mun": {str(k): arrumar(v) for k, v in sorted(mun.items())},
+             # "BR-364/AC" → as mesmas cinco somas das cidades, para o traço da rodovia
+             "rodovias": {k: arrumar(v) for k, v in sorted(rodovias.items())}}
     _gravar(saida, arq)
     return saida
 
 
 def _resumo_mapa(m: dict) -> str:
-    t, s = m["total"], m["sem_cidade"]
+    t, s, f = m["total"], m["sem_cidade"], m["fora"]
+    rod = m["rodovias"]
+    n_rod = sum(v[0] for v in rod.values())
+    v_rod = sum(v[1] for v in rod.values())
     return (f"mapa das obras: {t[0]} obras federais em andamento ({t[3]} paradas) em {len(m['mun'])} cidades, "
-            f"R$ {t[1] / 1e6:.1f} bi previstos; {s[0]} obras sem cidade (R$ {s[1] / 1e6:.1f} bi) ficaram de fora, "
-            f"em {SAIDA_MAPA.relative_to(RAIZ)} ({SAIDA_MAPA.stat().st_size / 1e3:.0f} KB)")
+            f"R$ {t[1] / 1e6:.1f} bi previstos; das {s[0]} sem cidade (R$ {s[1] / 1e6:.1f} bi), {n_rod} "
+            f"(R$ {v_rod / 1e6:.1f} bi) viram traço em {len(rod)} rodovias e {f[0]} (R$ {f[1] / 1e6:.1f} bi) "
+            f"ficam fora do mapa; em {SAIDA_MAPA.relative_to(RAIZ)} ({SAIDA_MAPA.stat().st_size / 1e3:.0f} KB)")
 
 
 def montar(pasta: Path, transferegov: bool = True, forcar_tg: bool = False) -> dict:

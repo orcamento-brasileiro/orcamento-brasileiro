@@ -85,6 +85,7 @@ RE_CONTRATO_DNIT = re.compile(r"\d{2} \d{5}/\d{4}")
 PASTA_PNCP = RAIZ / "data" / "raw" / "pncp-obras"
 URL_PNCP = "https://pncp.gov.br/api/consulta/v1/contratos"
 CNPJ_DNIT = "04892707000100"
+CNPJ_CODEVASF = "00399857000126"
 # O PNCP só recebe contratos desde a Lei 14.133: antes de 2023 não há o que procurar.
 PNCP_DESDE = 2023
 PASTA_OBRASGOV = RAIZ / "data" / "raw" / "obrasgov"
@@ -472,26 +473,38 @@ def _dnit(contratos: set[str], forcar: bool = False) -> dict[str, str]:
 
 
 def _pncp_dnit(forcar: bool = False) -> list[dict]:
-    """Os documentos do DNIT publicados no PNCP desde 2023 (contratos e notas de empenho), pela API de consulta, um
-    ano por vez. Fica em cache em data/raw/pncp-obras/; o ano corrente é baixado de novo a cada carga."""
+    """Os documentos do DNIT publicados no PNCP desde 2023 (contratos e notas de empenho)."""
+    return _pncp_orgao(CNPJ_DNIT, "dnit", PNCP_DESDE, forcar)
+
+
+def _pncp_codevasf(forcar: bool = False) -> list[dict]:
+    """Os contratos da Codevasf no PNCP. Ela só passou a publicar lá em 2025 (com alguns contratos de 2024), tudo
+    em nome da sede: as superintendências regionais quase não aparecem."""
+    return _pncp_orgao(CNPJ_CODEVASF, "codevasf", 2024, forcar)
+
+
+def _pncp_orgao(cnpj: str, nome: str, desde: int, forcar: bool = False) -> list[dict]:
+    """Os documentos de um órgão publicados no PNCP (contratos e notas de empenho), pela API de consulta, um ano
+    de publicação por vez. Fica em cache em data/raw/pncp-obras/; o ano corrente é baixado de novo a cada carga."""
     PASTA_PNCP.mkdir(parents=True, exist_ok=True)
     hoje = time.strftime("%Y%m%d")
     todos: list[dict] = []
-    for ano in range(PNCP_DESDE, int(hoje[:4]) + 1):
-        cache = PASTA_PNCP / f"dnit-{ano}.json"
+    for ano in range(desde, int(hoje[:4]) + 1):
+        cache = PASTA_PNCP / f"{nome}-{ano}.json"
         if cache.exists() and not forcar and str(ano) != hoje[:4]:
             todos += json.loads(cache.read_text(encoding="utf-8"))
             continue
         do_ano: list[dict] = []
         pagina = 1
         while True:
-            url = (f"{URL_PNCP}?dataInicial={ano}0101&dataFinal={min(f'{ano}1231', hoje)}&cnpjOrgao={CNPJ_DNIT}"
+            url = (f"{URL_PNCP}?dataInicial={ano}0101&dataFinal={min(f'{ano}1231', hoje)}&cnpjOrgao={cnpj}"
                    f"&pagina={pagina}&tamanhoPagina=500")
             for tentativa in range(4):   # o PNCP devolve 504 de vez em quando
                 try:
                     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
                     with urllib.request.urlopen(req, context=CONTEXTO_TLS, timeout=120) as r:
-                        d = json.load(r)
+                        corpo = r.read()
+                    d = json.loads(corpo) if corpo.strip() else {}  # ano sem nada: resposta vazia
                     break
                 except (urllib.error.URLError, TimeoutError, OSError):
                     if tentativa == 3:
@@ -504,6 +517,18 @@ def _pncp_dnit(forcar: bool = False) -> list[dict]:
         cache.write_text(json.dumps(do_ano, ensure_ascii=False), encoding="utf-8")
         todos += do_ano
     return todos
+
+
+def _casar_codevasf(pncp: list[dict]) -> dict[str, str]:
+    """O contrato da Codevasf no PNCP pelo número, que vem no ID do TCU ("CODEVASF-0.0275.00/2024") igual ao do
+    PNCP ("0.0275.00" de 2024). O número já traz a superintendência na frente, então basta ele ser único."""
+    por_numero: dict[str, list[str]] = defaultdict(list)
+    for x in pncp:
+        if (x.get("tipoContrato") or {}).get("nome") == "Empenho":
+            continue
+        por_numero[f"{x.get('numeroContratoEmpenho')}/{x.get('anoContrato')}"].append(
+            f"{CNPJ_CODEVASF}/{x.get('anoContrato')}/{x.get('sequencialContrato')}")
+    return {n: v[0] for n, v in por_numero.items() if len(set(v)) == 1}
 
 
 def _palavras(s: str) -> set[str]:
@@ -638,7 +663,8 @@ def _casar_pncp(linhas: list[dict], pncp: list[dict], cidades: dict[tuple[str, s
 
 
 def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
-            pncp: dict[str, str] | None = None, obrasgov: dict[str, int] | None = None) -> str | None:
+            pncp: dict[str, str] | None = None, obrasgov: dict[str, int] | None = None,
+            codevasf: dict[str, str] | None = None) -> str | None:
     """A página pública da obra no sistema de onde ela veio, como "<sistema>:<código>"; o site monta o endereço:
     - "fnde:1081892": creches e escolas do FNDE, no Painel de Obras do SIMEC (dadosobra.php?obra=<código>);
     - "sismob:182767": postos, UPAs e academias da Saúde, no SISMOB Cidadão (/obra/<código>);
@@ -649,8 +675,9 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
     - "pncp:04892707000100/2024/733": contrato do DNIT que não abre no Portal Cidadão, mas está no PNCP (ver
       _casar_pncp), em pncp.gov.br/app/contratos/<cnpj>/<ano>/<sequencial>;
     - "cgov:96469": contrato do DNIT que não está em nenhum dos dois, mas o ObrasGov.br liga à página dele no
-      Contratos.gov.br (contratos.comprasnet.gov.br/transparencia/contratos/<id>; ver _casar_obrasgov).
-    Codevasf, universidades e institutos não têm página pública por obra que dê para montar."""
+      Contratos.gov.br (contratos.comprasnet.gov.br/transparencia/contratos/<id>; ver _casar_obrasgov);
+    - "pncp:00399857000126/2024/105": contrato da Codevasf no PNCP (ver _casar_codevasf).
+    Universidades e institutos não têm página pública por obra que dê para montar."""
     base, id_ = r.get("Base de dados"), str(r.get("ID") or "")
     convenio = str(r.get("Núm. Instrumento") or "").strip()
     if base == "SIMEC" and id_.startswith("SIMEC-") and id_[6:].isdigit():
@@ -663,12 +690,15 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
         return f"pncp:{pncp[convenio]}"
     if base == "DNIT" and (obrasgov or {}).get(convenio):
         return f"cgov:{obrasgov[convenio]}"
+    if base == "CODEVASF" and (codevasf or {}).get(id_.removeprefix("CODEVASF-")):
+        return f"pncp:{codevasf[id_.removeprefix('CODEVASF-')]}"
     return f"tg:{convenio}" if RE_CONVENIO.fullmatch(convenio) else None
 
 
 def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_base: str,
                    sismob: dict[str, int] | None = None, dnit: dict[str, str] | None = None,
-                   pncp: dict[str, str] | None = None, obrasgov: dict[str, int] | None = None) -> dict:
+                   pncp: dict[str, str] | None = None, obrasgov: dict[str, int] | None = None,
+                   codevasf: dict[str, str] | None = None) -> dict:
     """A data-base inteira, obra a obra, para o explorador (/obras/todas). Os textos que se repetem (tipo de obra,
     quem paga, situação, PAC) viram listas, e cada obra guarda só a posição."""
     setores = [k for k, _ in Counter(r.get("Setor") or SEM_SETOR for r in atual).most_common()]
@@ -694,7 +724,7 @@ def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_
         # Onde a obra tem página pública, a posição 14 diz qual: "<sistema>:<código>" (ver _pagina). As do meio
         # ficam como as de uma obra da União (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir
         # com as linhas de obras_tcesp.py.
-        pagina = _pagina(r, sismob or {}, dnit, pncp, obrasgov)
+        pagina = _pagina(r, sismob or {}, dnit, pncp, obrasgov, codevasf)
         if pagina:
             linha += [0, None, None, None, pagina]
         por_uf[uf or SEM_UF].append(linha)
@@ -1062,9 +1092,14 @@ def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False,
         except Exception as e:  # sem o ObrasGov.br, esses contratos só saem sem link
             print(f"aviso: ObrasGov.br indisponível ({e}); os contratos do DNIT que sobram saem sem link", flush=True)
             no_obrasgov = {}
+        try:
+            da_codevasf = _casar_codevasf(_pncp_codevasf())
+        except Exception as e:  # sem o PNCP, as obras da Codevasf só saem sem link
+            print(f"aviso: PNCP indisponível para a Codevasf ({e}); as obras dela saem sem link", flush=True)
+            da_codevasf = {}
     else:
-        no_pncp, no_obrasgov = {}, {}
-    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos, no_pncp, no_obrasgov)
+        no_pncp, no_obrasgov, da_codevasf = {}, {}, {}
+    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos, no_pncp, no_obrasgov, da_codevasf)
 
 
 def _com_estados(todas: dict) -> dict:

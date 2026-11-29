@@ -57,6 +57,8 @@ class TestObrasParadas(unittest.TestCase):
         self.pncp.start()
         self.obrasgov = mock.patch.object(op, "_obrasgov_dnit", side_effect=lambda contratos: {c[3:]: [] for c in contratos})
         self.obrasgov.start()
+        self.codevasf = mock.patch.object(op, "_pncp_codevasf", return_value=[])
+        self.codevasf.start()
 
     def tearDown(self) -> None:
         self.cidades.stop()
@@ -64,6 +66,7 @@ class TestObrasParadas(unittest.TestCase):
         self.dnit.stop()
         self.pncp.stop()
         self.obrasgov.stop()
+        self.codevasf.stop()
 
     def test_casar_pncp(self) -> None:
         # O "15" do TCU é a superintendência do MA (pelas obras do próprio TCU); a nota de empenho com o mesmo número
@@ -105,6 +108,18 @@ class TestObrasParadas(unittest.TestCase):
         self.assertEqual(op._casar_obrasgov(linhas, cands, cidades), {"01 00922/2020": 96469})
         r = {"Base de dados": "DNIT", "Núm. Instrumento": "01 00922/2020"}
         self.assertEqual(op._pagina(r, {}, {"01 00922/2020": ""}, {}, {"01 00922/2020": 96469}), "cgov:96469")
+        self.tmp.cleanup()
+
+    def test_casar_codevasf(self) -> None:
+        # O número do ID do TCU é o do PNCP; nota de empenho não conta, número repetido também não.
+        c = lambda num, ano, seq, tipo="Contrato (termo inicial)": {  # noqa: E731
+            "numeroContratoEmpenho": num, "anoContrato": ano, "sequencialContrato": seq, "tipoContrato": {"nome": tipo}}
+        pncp = [c("0.0275.00", 2024, 105), c("0.0275.00", 2024, 7, "Empenho"), c("4.0031.00", 2025, 1), c("4.0031.00", 2025, 2)]
+        casados = op._casar_codevasf(pncp)
+        self.assertEqual(casados, {"0.0275.00/2024": f"{op.CNPJ_CODEVASF}/2024/105"})
+        r = {"Base de dados": "CODEVASF", "ID": "CODEVASF-0.0275.00/2024", "Núm. Instrumento": None}
+        self.assertEqual(op._pagina(r, {}, codevasf=casados), f"pncp:{op.CNPJ_CODEVASF}/2024/105")
+        self.assertIsNone(op._pagina({**r, "ID": "CODEVASF-4.0031.00/2025"}, {}, codevasf=casados))
         self.tmp.cleanup()
 
     def test_local(self) -> None:

@@ -1,6 +1,5 @@
-/* O mapa de bolhas das obras (/mapa/obras/). Os tokens vêm do global.css; o bloco inteiro vive dentro de
-   .mapa-bolhas. É irmão de components/emendas/mapa-emendas.css: as duas folhas desenham o mesmo mapa de
-   bolhas, e a ideia é que a das emendas passe a usar esta quando as duas camadas virarem um motor só. */
+/* O mapa das obras (/obras/mapa/), a aba "No mapa" da seção de obras. Os tokens vêm do global.css; o bloco
+   inteiro vive dentro de .mapa-bolhas. */
 .mapa-bolhas {
   --papel-2: var(--papel-escuro); --sem-dados: #e2dccd;
   --contorno: rgba(25, 25, 25, .18); --contorno-uf: rgba(25, 25, 25, .55); --sombra: rgba(25, 25, 25, .12);
@@ -16,13 +15,6 @@
 
 .mapa-bolhas header { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 0 0 9px; border-bottom: 1px solid var(--regra); }
 .mapa-bolhas .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* A faixa de abas: os dois jeitos de ver o mapa, cada um no seu endereço. */
-.mapa-bolhas .abas { display: flex; gap: 4px; width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--margem); }
-.mapa-bolhas .abas a, .mapa-bolhas .abas span { padding: 8px 16px 7px; font-size: 13.5px; font-weight: 600;
-        border: 1px solid var(--regra); border-bottom: 0; color: var(--texto-2); text-decoration: none; background: var(--papel-2); }
-.mapa-bolhas .abas a:hover { color: var(--tinta); border-color: var(--tinta); }
-.mapa-bolhas .abas [aria-current="page"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
 
 .mapa-bolhas .frase { display: flex; align-items: flex-end; gap: 16px; min-width: 0; flex-wrap: wrap;
         width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--margem); }
@@ -41,18 +33,6 @@
 .mapa-bolhas .tk > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mapa-bolhas .tk > i { font-style: normal; font-size: 12px; flex: none; }
 .mapa-bolhas .tk[aria-expanded="true"] { background: var(--tinta); color: var(--papel); border-bottom-color: var(--tinta); }
-
-/* O menu de camadas: cada camada é um endereço, então os itens são links. */
-.mapa-bolhas #fundo-camada { position: fixed; inset: 0; z-index: 19; background: transparent; }
-.mapa-bolhas #painel-camada { position: fixed; z-index: 20; width: 330px; padding: 6px 0; background: var(--papel);
-        border: 1px solid var(--tinta); box-shadow: 0 8px 22px var(--sombra); }
-.mapa-bolhas #painel-camada .grupo-titulo { margin: 6px 16px 4px; font-size: 10px; letter-spacing: .09em;
-        text-transform: uppercase; color: var(--texto-2); font-weight: 600; }
-.mapa-bolhas #painel-camada .item { display: block; padding: 8px 16px; color: var(--tinta); text-decoration: none; }
-.mapa-bolhas #painel-camada .item:hover { background: var(--papel-2); }
-.mapa-bolhas #painel-camada .item[aria-current="true"] { background: var(--papel-2); border-left: 3px solid var(--verde); padding-left: 13px; }
-.mapa-bolhas #painel-camada b { display: block; font-family: var(--serifa); font-size: 16px; font-weight: 600; }
-.mapa-bolhas #painel-camada small { display: block; margin-top: 2px; font-size: 12px; color: var(--texto-2); }
 
 .mapa-bolhas .ajuda { position: absolute; right: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); bottom: 9px;
         width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--tinta);
@@ -156,7 +136,6 @@
 }
 @media (max-width: 760px) {
   /* No celular o alto tem de ser curto: o que sobra é mapa. */
-  .mapa-bolhas .abas a, .mapa-bolhas .abas span { padding: 6px 10px 5px; font-size: 12.5px; }
   .mapa-bolhas .frase { gap: 8px 14px; }
   .mapa-bolhas .cel > span:first-child { font-size: 12px; }
   .mapa-bolhas .cel.oque { flex: 1 1 100%; padding-right: 36px; }
@@ -169,8 +148,6 @@
   .mapa-bolhas .palco-todo.com-mun .busca-cidade { display: none; }
   .mapa-bolhas .legenda { left: 10px; right: 10px; bottom: 10px; width: auto; }
   .mapa-bolhas .palco-todo.com-mun .legenda { display: none; }
-  .mapa-bolhas #painel-camada { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-width: 2px 0 0; }
-  .mapa-bolhas #fundo-camada { background: rgba(0, 0, 0, .3); }
   .mapa-bolhas .cartao { width: calc(100% - 20px); left: 10px !important; right: 10px; top: auto !important; bottom: 10px; }
 }
 
@@ -203,7 +180,7 @@
   .mapa-bolhas .legenda { display: none; }
 }
 
-/* O tipo de obra: um pedaço da frase que abre um menu, como a camada. As cores ficam na legenda do mapa. */
+/* O tipo de obra: um pedaço da frase que abre um menu. As cores ficam na legenda do mapa. */
 .mapa-bolhas .cel.tipo-cel { flex: 0 1 220px; min-width: 170px; }
 .mapa-bolhas #abre-tipo .ponto { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-right: -2px; }
 .mapa-bolhas #fundo-tipo { position: fixed; inset: 0; z-index: 19; background: transparent; }

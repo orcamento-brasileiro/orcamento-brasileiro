@@ -1,5 +1,5 @@
 /**
- * O mapa das obras federais (/mapa/obras/): por município (uma bolha por cidade e um traço por rodovia) ou
+ * O mapa das obras federais (/obras/mapa/, a aba "No mapa" da seção de obras): por município (uma bolha por cidade e um traço por rodovia) ou
  * por estado (um círculo por estado, repartido pelo tipo de obra), com a cor do tipo de obra e o clique
  * abrindo as obras do lugar uma a uma.
  *
@@ -411,7 +411,7 @@
     if (vista === "uf" && mapa.getZoom() > 5) mapa.fitBounds([[-74.5, -34.2], [-33.5, 5.6]], { padding: 24, duration: 600 });
   });
   grupo("situacao", (b) => { soParadas = b.dataset.s === "paradas"; reabrir(); });
-  /** Um pedaço da frase que abre um menu (o tipo de obra e a camada usam o mesmo gesto). */
+  /** Um pedaço da frase que abre um menu (o tipo de obra). */
   function menu(botaoId, painelId, fundoId) {
     const botao = document.getElementById(botaoId), painel = document.getElementById(painelId), fundo = document.getElementById(fundoId);
     const fechar = () => { botao.setAttribute("aria-expanded", "false"); painel.hidden = fundo.hidden = true; };
@@ -438,7 +438,6 @@
     reabrir();
   };
 
-  menu("abre-camada", "painel-camada", "fundo-camada");
 
   const ajuda = document.getElementById("ajuda"), ajudaCaixa = document.getElementById("ajuda-caixa");
   ajuda.onclick = () => {

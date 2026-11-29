@@ -13,7 +13,7 @@ que só sai em shapefile pelo VGeo — quando entrar, dá para recortar os trech
 km Y" (336 das 1.007).
 
 Saída: site/public/data/mapa/rodovias.json, um GeoJSON com uma feição por BR × estado
-({"br": "BR-364", "uf": "AC"}), lido por /mapa/obras/, com cópia em pipeline/referencia/.
+({"br": "BR-364", "uf": "AC"}), lido por /obras/mapa/, com cópia em pipeline/referencia/.
 
 A carga é à mão (são 355 MB do IBGE para 600 KB de saída, e o traçado das BRs não muda de um mês para o
 outro): `uv run rodovias` aqui, de vez em quando. Na publicação roda `--sem-baixar`, que só põe a cópia

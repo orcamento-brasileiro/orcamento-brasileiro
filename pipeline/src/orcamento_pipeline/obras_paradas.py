@@ -435,7 +435,7 @@ def gravar_todas(doc: dict, pasta: Path = SAIDA_TODAS) -> dict:
 
 
 def gravar_mapa(doc: dict, arq: Path = SAIDA_MAPA) -> dict:
-    """O resumo que o mapa lê (/mapa/obras/): as obras com dinheiro federal que estão em andamento (em execução
+    """O resumo que o mapa lê (/obras/mapa/): as obras com dinheiro federal que estão em andamento (em execução
     e paradas), somadas por cidade, por rodovia e por estado, e em cada lugar repartidas pelo tipo de obra.
     Valores em R$ mil, para o arquivo caber no navegador — o mapa só precisa do tamanho e da cor da bolha; a
     lista obra a obra sai dos arquivos por estado (/data/obras/CE.json).

@@ -1,14 +1,7 @@
 <header>
   <h1 class="so-leitor">Obras federais no mapa</h1>
-  <div class="abas" aria-label="Como ver o mapa">
-    <a href="/mapa/">Comparar lugares</a>
-    <span aria-current="page">O que há em cada lugar</span>
-  </div>
   <div class="frase" aria-label="O que o mapa mostra">
-    <div class="cel oque"><span>Mostre</span>
-      <button type="button" class="tk" id="abre-camada" aria-expanded="false" aria-haspopup="true">
-        <span>as obras federais</span><i aria-hidden="true">▾</i></button></div>
-    <div class="cel"><span>em cada</span>
+    <div class="cel"><span>Mostre as obras federais em cada</span>
       <div class="grupo" id="vista">
         <button type="button" data-v="mun" aria-pressed="true">município</button>
         <button type="button" data-v="uf" aria-pressed="false">estado</button>
@@ -48,15 +41,6 @@
 
 <div id="fundo-tipo" hidden></div>
 <div id="painel-tipo" hidden role="menu" aria-label="Tipo de obra"></div>
-
-<div id="fundo-camada" hidden></div>
-<div id="painel-camada" hidden role="menu" aria-label="Camadas do mapa">
-  <p class="grupo-titulo">O que o governo põe no lugar</p>
-  <a class="item" role="menuitem" href="/mapa/obras/" aria-current="true">
-    <b>as obras federais</b><small>Em andamento, pela lista do TCU</small></a>
-  <a class="item" role="menuitem" href="/emendas/mapa/">
-    <b>as emendas parlamentares</b><small>Com o rosto de quem mandou</small></a>
-</div>
 
 <div class="palco-todo" id="main">
   <div class="palco" id="palco">

@@ -1,27 +1,21 @@
 /**
- * O mapa de bolhas das obras federais (/mapa/obras/): uma bolha por cidade, área proporcional ao que as
- * obras em andamento dali custam, e o clique abrindo as obras daquela cidade uma a uma.
+ * O mapa das obras federais (/mapa/obras/): por município (uma bolha por cidade e um traço por rodovia) ou
+ * por estado (um círculo por estado, repartido pelo tipo de obra), com a cor do tipo de obra e o clique
+ * abrindo as obras do lugar uma a uma.
  *
- * Dados: /data/mapa/obras.json (resumo por cidade, gravado por pipeline/…/obras_paradas.py: gravar_mapa)
- * para desenhar, e /data/obras/<UF>.json (o mesmo arquivo do explorador /obras/todas) para a lista da
- * cidade, baixado só quando alguém entra numa cidade daquele estado. A malha e os nomes são os do
- * /mapa/ (/data/mapa/municipios.geojson, estados.geojson, nomes.json): nada de novo no pipeline.
+ * O mapa é do MapLibre sobre o OpenStreetMap (blocos do OpenFreeMap), com uma máscara da cor do papel por
+ * cima de tudo o que não é Brasil: de longe sobra o país com as divisas; de perto aparecem as estradas e
+ * as cidades com nome.
  *
- * É irmão de components/emendas/mapa-emendas.js — mesmo gesto, mesma marcação, outra camada. As duas
- * camadas devem virar um motor só; enquanto não viram, o que muda aqui tem par lá.
+ * Dados: /data/mapa/obras.json (pipeline/…/obras_paradas.py: gravar_mapa) para desenhar; /data/obras/<UF>.json
+ * (o mesmo arquivo do explorador /obras/todas) para a lista do lugar, baixado só quando alguém entra num
+ * lugar daquele estado; /data/mapa/rodovias.json (pipeline/…/rodovias.py) para o traçado das BRs; e a malha
+ * e os nomes do /mapa/ (municipios.geojson, estados.geojson, nomes.json).
  */
 (async () => {
-  const raiz = document.querySelector(".mapa-bolhas");
-  const svg = d3.select("#mapa"), g = svg.append("g");
-  const gUf = g.append("g");
-  // As rodovias ficam dentro do <g> do zoom (são território), embaixo da malha e das bolhas.
-  const gRod = g.append("g").attr("class", "camada-rodovias");
-  // A malha dos municípios: 5.570 polígonos, desenhados só quando o zoom chega perto (de longe seriam um
-  // borrão) e só na primeira vez que chega.
-  const gMalha = g.append("g").attr("class", "malha-mun");
-  const gBolhas = svg.append("g").attr("class", "camada-bolhas");
+  const main = document.getElementById("main"), palco = document.getElementById("palco");
   const cartao = document.getElementById("cartao");
-  const ZOOM_MALHA = 3.5, ZOOM_TOQUE = 12;
+  const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
 
   /** Os valores chegam em R$ mil. */
   const brl = (mil) => {
@@ -30,311 +24,355 @@
     if (v >= 1e6) return "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi";
     return "R$ " + Math.round(v).toLocaleString("pt-BR");
   };
-  const curto = (mil) => {
-    const v = mil * 1e3;
-    if (v >= 1e9) return (v / 1e9).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " bi";
-    if (v >= 1e6) return Math.round(v / 1e6).toLocaleString("pt-BR") + " mi";
-    return Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
-  };
   const nf = (n) => n.toLocaleString("pt-BR");
+  const plural = (n, um, varios) => `${nf(n)} ${n === 1 ? um : varios}`;
   const escapar = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const slugDe = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const semAcento = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const slugDe = (s) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-  const [uf, mun, dados, nomes, malhaRod] = await Promise.all([
-    d3.json("/data/mapa/estados.geojson"),
-    d3.json("/data/mapa/municipios.geojson"),
-    d3.json("/data/mapa/obras.json"),
-    d3.json("/data/mapa/nomes.json"),
-    d3.json("/data/mapa/rodovias.json").catch(() => null),
+  const [ufs, mun, dados, nomes, malhaRod] = await Promise.all([
+    j("/data/mapa/estados.geojson"), j("/data/mapa/municipios.geojson"), j("/data/mapa/obras.json"),
+    j("/data/mapa/nomes.json"), j("/data/mapa/rodovias.json").catch(() => null),
   ]);
 
-  // O IBGE entrega os polígonos no sentido anti-horário (padrão GeoJSON); o d3 espera o contrário e leria
-  // cada um como "o globo inteiro menos o polígono". Inverte polígono a polígono, como o /mapa/.
-  for (const geo of [uf, mun]) {
-    for (const f of geo.features) {
-      const gm = f.geometry;
-      for (const p of (gm.type === "Polygon" ? [gm.coordinates] : gm.coordinates)) {
-        if (d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI) for (const anel of p) anel.reverse();
+  // ---- Os tipos de obra: cor e grupo ---------------------------------------------------------
+  // Os sete maiores têm cor própria; o resto do cadastro (Defesa, Cultura, Turismo…) vai em "Outros", e o
+  // que veio sem tipo fica em cinza, com nome que diz o que é.
+  const SEM_TIPO = "Sem tipo informado", OUTROS = "Outros";
+  const CORES = { Transporte: "#1d4f91", "Educação": "#c2913a", "Saúde": "#b04a7a", Urbanismo: "#1a7f7a",
+    Agricultura: "#5a8f3c", Saneamento: "#6a4fa3", "Habitação": "#a3401a", [OUTROS]: "#7a7466", [SEM_TIPO]: "#b9b3a6" };
+  const GRUPOS = Object.keys(CORES);
+  const grupoDe = (nome) => (nome === "Não identificado" ? SEM_TIPO : CORES[nome] ? nome : OUTROS);
+  const GRUPO_POR_INDICE = dados.tipos.map(grupoDe);
+  /** Os tipos do cadastro (como estão em /data/obras/indice.json) que caem num grupo. */
+  const noGrupo = (nomeTipo, grupo) => grupoDe(nomeTipo ?? "Não identificado") === grupo;
+
+  // ---- O que está escolhido no alto ----------------------------------------------------------
+  let vista = "mun";        // "mun" | "uf"
+  let soParadas = false;
+  let tipoSel = null;       // um grupo de GRUPOS, ou null (todos)
+
+  /** As partes de um lugar por grupo de tipo, com os filtros do alto: [[grupo, valor, n.º de obras], …]. */
+  function partes(d, comTipo = true) {
+    const soma = new Map();
+    for (const [i, n, previsto, paradas, previstoParadas] of d[5]) {
+      const g = GRUPO_POR_INDICE[i];
+      if (comTipo && tipoSel && g !== tipoSel) continue;
+      const v = soParadas ? previstoParadas : previsto, c = soParadas ? paradas : n;
+      if (!c) continue;
+      const s = soma.get(g) ?? [g, 0, 0];
+      s[1] += v; s[2] += c;
+      soma.set(g, s);
+    }
+    return [...soma.values()].sort((a, b) => b[1] - a[1]);
+  }
+  const valorDe = (l) => l.partes.reduce((s, p) => s + p[1], 0);
+  const contaDe = (l) => l.partes.reduce((s, p) => s + p[2], 0);
+  const corDe = (l) => CORES[l.partes[0]?.[0]] ?? CORES[OUTROS];
+
+  // ---- Os lugares: cidades, rodovias e estados -----------------------------------------------
+  const aneis = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map((p) => p[0]);
+  const centroDe = (g) => {
+    const a = aneis(g).sort((x, y) => y.length - x.length)[0];
+    return [a.reduce((s, p) => s + p[0], 0) / a.length, a.reduce((s, p) => s + p[1], 0) / a.length];
+  };
+  const centroMun = new Map(mun.features.map((f) => [String(f.properties.id), centroDe(f.geometry)]));
+  const NOME_UF = Object.fromEntries(Object.values(nomes.uf ?? {}).map(([nome, sigla]) => [sigla, nome]));
+  const SIGLA_POR_CODIGO = Object.fromEntries(Object.entries(nomes.uf ?? {}).map(([cod, [, sigla]]) => [cod, sigla]));
+
+  const cidades = Object.entries(dados.mun).filter(([ibge]) => centroMun.has(ibge)).map(([ibge, d]) => ({
+    tipo: "cidade", id: ibge, ibge, d, c: centroMun.get(ibge), uf: nomes.mun[ibge]?.[1] ?? "",
+    nome: nomes.mun[ibge]?.[0] ?? ibge, partes: [],
+  }));
+  // As obras sem cidade que dizem a rodovia no nome ("…na Rodovia BR-364/AC…") viram um traço na BR dentro
+  // daquele estado. A mesma regra, do outro lado, está em pipeline/…/obras_paradas.py (RE_BR): mudou lá, muda aqui.
+  const RE_BR = /\bBR[-\s]?(\d{3})\b/i;
+  const geoRod = new Map((malhaRod?.features ?? []).map((f) => [`${f.properties.br}/${f.properties.uf}`, f.geometry]));
+  const rodovias = Object.entries(dados.rodovias ?? {}).filter(([chave]) => geoRod.has(chave)).map(([chave, d]) => {
+    const [br, uf] = chave.split("/");
+    return { tipo: "rodovia", id: chave, chave, br, uf, d, geo: geoRod.get(chave), partes: [],
+      nome: uf === "DF" ? `${br} no Distrito Federal` : `${br} em ${NOME_UF[uf] ?? uf}` };
+  });
+  // Uma BR que não passa naquele estado na malha do IBGE fica sem traçado: essas obras só aparecem por estado.
+  const semTraco = Object.entries(dados.rodovias ?? {}).filter(([k]) => !geoRod.has(k)).reduce((a, [, v]) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
+  const estados = ufs.features.map((f) => {
+    const uf = SIGLA_POR_CODIGO[String(f.properties.id)], d = dados.uf[uf];
+    return d ? { tipo: "estado", id: uf, uf, d, c: centroDe(f.geometry), geo: f.geometry, nome: NOME_UF[uf] ?? uf, partes: [] } : null;
+  }).filter(Boolean);
+  const porId = new Map([...cidades, ...rodovias, ...estados].map((l) => [`${l.tipo}:${l.id}`, l]));
+
+  // ---- O mapa -----------------------------------------------------------------------------------
+  const mapa = new maplibregl.Map({
+    container: "mapa", style: "https://tiles.openfreemap.org/styles/positron",
+    bounds: [[-74.5, -34.2], [-33.5, 5.6]], fitBoundsOptions: { padding: 24 },
+    minZoom: 2.5, maxZoom: 14, maxBounds: [[-95, -45], [-15, 15]],
+    attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
+  });
+  mapa.touchZoomRotate.disableRotation();
+  mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  await new Promise((ok) => mapa.on("load", ok));
+
+  // Do mapa de fundo ficam as estradas, a água e os nomes das cidades. Saem os nomes de países e continentes
+  // e as manchas de parque e de uso do solo, que de longe competem com as bolhas.
+  for (const camada of mapa.getStyle().layers) {
+    if (/country|continent|park|landcover|landuse|aeroway|boundary/.test(camada.id)) mapa.setLayoutProperty(camada.id, "visibility", "none");
+    if (camada.type === "background") mapa.setPaintProperty(camada.id, "background-color", "#f1ede2");
+  }
+  // Só o Brasil: uma máscara da cor do papel cobre o mundo inteiro, com um furo em cada estado. O MapLibre
+  // separa furo de contorno pelo sentido do anel: o do mundo vai num sentido e o de cada estado tem de ir no
+  // outro. O IBGE entrega os anéis no mesmo sentido do retângulo, então cada um é posto do avesso se preciso —
+  // senão os estados viram preenchimento e a máscara cobre o Brasil junto (estradas e nomes somem).
+  const areaComSinal = (anel) => anel.reduce((s, [x1, y1], i) => { const [x2, y2] = anel[(i + 1) % anel.length]; return s + (x1 * y2 - x2 * y1); }, 0);
+  const MUNDO = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+  const sentidoMundo = Math.sign(areaComSinal(MUNDO));
+  const furos = ufs.features.flatMap((f) => aneis(f.geometry)).map((a) => (Math.sign(areaComSinal(a)) === sentidoMundo ? [...a].reverse() : a));
+  mapa.addSource("mascara", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [MUNDO, ...furos] } } });
+  mapa.addLayer({ id: "mascara", type: "fill", source: "mascara", paint: { "fill-color": "#f7f4ec" } });
+  // A malha dos municípios só de perto: de longe, 5.570 contornos seriam um borrão.
+  mapa.addSource("municipios", { type: "geojson", data: mun });
+  mapa.addLayer({ id: "municipios", type: "line", source: "municipios", minzoom: 6,
+    paint: { "line-color": "#191919", "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.08, 9, 0.25], "line-width": 0.6 } });
+  mapa.addSource("ufs", { type: "geojson", data: ufs });
+  mapa.addLayer({ id: "ufs", type: "line", source: "ufs", paint: { "line-color": "#191919", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 9, 1.4] } });
+
+  const vazio = { type: "FeatureCollection", features: [] };
+  mapa.addSource("rodovias", { type: "geojson", data: vazio });
+  mapa.addSource("cidades", { type: "geojson", data: vazio });
+  // O tamanho vem pronto em pixels (r, w) para o Brasil inteiro e cresce um pouco ao aproximar.
+  const comZoom = (prop, perto) => ["interpolate", ["linear"], ["zoom"], 3.5, ["get", prop], 9, ["*", ["get", prop], perto]];
+  mapa.addLayer({ id: "rodovias", type: "line", source: "rodovias", layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["get", "cor"], "line-opacity": 0.6, "line-width": comZoom("w", 1.8) } });
+  mapa.addLayer({ id: "rodovia-escolhida", type: "line", source: "rodovias", filter: ["==", ["get", "id"], ""],
+    layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#0e6b3b", "line-width": comZoom("w", 1.8), "line-gap-width": 2 } });
+  mapa.addLayer({ id: "cidades", type: "circle", source: "cidades",
+    paint: { "circle-color": ["get", "cor"], "circle-opacity": 0.5, "circle-stroke-color": "#f7f4ec", "circle-stroke-width": 0.5,
+      "circle-stroke-opacity": 0.7, "circle-radius": comZoom("r", 2.4) } });
+  mapa.addLayer({ id: "cidade-escolhida", type: "circle", source: "cidades", filter: ["==", ["get", "id"], ""],
+    paint: { "circle-color": ["get", "cor"], "circle-opacity": 0.9, "circle-stroke-color": "#0e6b3b", "circle-stroke-width": 3, "circle-radius": comZoom("r", 2.4) } });
+
+  let roscas = [];   // os marcadores da vista por estado
+  /** O círculo de um estado, repartido pelas partes: um SVG, porque são só 27. */
+  function rosca(l, R) {
+    const total = valorDe(l);
+    let a = -Math.PI / 2, fatias = "";
+    for (const [g, v] of l.partes) {
+      const b = a + (2 * Math.PI * v) / total;
+      fatias += b - a >= 2 * Math.PI - 1e-6
+        ? `<circle cx="0" cy="0" r="${R}" fill="${CORES[g]}"/>`
+        : `<path d="M0 0L${R * Math.cos(a)} ${R * Math.sin(a)}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${R * Math.cos(b)} ${R * Math.sin(b)}Z" fill="${CORES[g]}"/>`;
+      a = b;
+    }
+    const el = document.createElement("div");
+    el.className = "rosca" + (sel === l ? " escolhida" : "");
+    el.innerHTML = `<svg width="${2 * R}" height="${2 * R}" viewBox="${-R} ${-R} ${2 * R} ${2 * R}" role="img" aria-label="${escapar(l.nome)}">${fatias}`
+      + `<circle class="aro" cx="0" cy="0" r="${R}" fill="none" stroke="#f7f4ec" stroke-width="1.5"/>${R >= 15 ? `<text y="4">${l.uf}</text>` : ""}</svg>`;
+    el.onmouseenter = el.onmousemove = (ev) => { const r = palco.getBoundingClientRect(); mostrar(l, { x: ev.clientX - r.left, y: ev.clientY - r.top }); };
+    el.onmouseleave = esconder;
+    el.onclick = (ev) => { ev.stopPropagation(); abrirLugar(l); };
+    return el;
+  }
+
+  /** Refaz o desenho com o que está escolhido no alto. */
+  function desenhar() {
+    for (const l of [...cidades, ...rodovias, ...estados]) l.partes = partes(l.d);
+    const porMun = vista === "mun";
+    const comObra = (lista) => lista.filter((l) => valorDe(l) > 0);
+    const cid = comObra(cidades).sort((a, b) => valorDe(b) - valorDe(a)), rod = comObra(rodovias), est = comObra(estados);
+    const maxCid = Math.max(1, ...cid.map(valorDe)), maxRod = Math.max(1, ...rod.map(valorDe));
+    mapa.getSource("cidades").setData({ type: "FeatureCollection", features: cid.map((l) => ({ type: "Feature",
+      geometry: { type: "Point", coordinates: l.c },
+      properties: { id: l.id, cor: corDe(l), r: Math.max(1.8, 22 * Math.sqrt(valorDe(l) / maxCid)) } })) });
+    mapa.getSource("rodovias").setData({ type: "FeatureCollection", features: rod.map((l) => ({ type: "Feature", geometry: l.geo,
+      properties: { id: l.id, cor: corDe(l), w: Math.max(1.2, 7 * Math.sqrt(valorDe(l) / maxRod)) } })) });
+    for (const id of ["cidades", "rodovias", "cidade-escolhida", "rodovia-escolhida"]) mapa.setLayoutProperty(id, "visibility", porMun ? "visible" : "none");
+    mapa.setFilter("cidade-escolhida", ["==", ["get", "id"], sel?.tipo === "cidade" ? sel.id : ""]);
+    mapa.setFilter("rodovia-escolhida", ["==", ["get", "id"], sel?.tipo === "rodovia" ? sel.id : ""]);
+    for (const m of roscas) m.remove();
+    roscas = [];
+    if (!porMun) {
+      const maxEst = Math.max(1, ...est.map(valorDe));
+      for (const l of est.sort((a, b) => valorDe(b) - valorDe(a))) {
+        roscas.push(new maplibregl.Marker({ element: rosca(l, Math.max(9, Math.round(44 * Math.sqrt(valorDe(l) / maxEst)))) }).setLngLat(l.c).addTo(mapa));
       }
     }
+    // A conta do alto e a legenda dizem o que está na tela.
+    const naTela = porMun ? [...cid, ...rod] : est;
+    const soma = naTela.reduce((s, l) => [s[0] + contaDe(l), s[1] + valorDe(l)], [0, 0]);
+    const oque = `${plural(soma[0], "obra", "obras")}${soParadas ? (soma[0] === 1 ? " parada" : " paradas") : " em andamento"}${tipoSel ? ` · ${tipoSel.toLowerCase()}` : ""}`;
+    document.getElementById("conta").innerHTML = `${oque}<br>${brl(soma[1])} · TCU, ${dataBase}`;
+    document.getElementById("legenda-tit").textContent = tipoSel
+      ? `Só ${tipoSel.toLowerCase()}: o tamanho é o custo dessas obras`
+      : porMun ? "Tamanho: o custo das obras. Cor: o tipo que mais pesa" : "Tamanho: o custo das obras. Fatias: os tipos de obra";
+    const foraN = (dados.fora?.[0] ?? 0) + semTraco[0], foraV = (dados.fora?.[1] ?? 0) + semTraco[1];
+    document.getElementById("legenda-nota").innerHTML = porMun
+      ? `Os traços são rodovias. ${plural(foraN, "obra", "obras")} (${brl(foraV)}) sem cidade nem rodovia só aparecem <b>por estado</b>.`
+      : "Aqui entram todas as obras do estado: as das cidades, as das rodovias e as do estado todo.";
+    pintarTipos();
   }
 
-  const centro = new Map();
-  for (const f of mun.features) {
-    const id = String(f.properties?.id ?? "");
-    if (id) centro.set(id, d3.geoCentroid(f));
+  /** O tipo de obra: o rótulo da frase, o menu (com o valor de cada tipo no Brasil) e as cores da legenda. */
+  function pintarTipos() {
+    const brasil = new Map(partes(vista === "mun" ? somaMun : dados.brasil, false).map((p) => [p[0], p[1]]));
+    const comValor = GRUPOS.filter((g) => brasil.get(g) > 0 || g === tipoSel);
+    document.getElementById("tipo-rotulo").innerHTML = tipoSel
+      ? `<span style="display:inline-flex;align-items:center;gap:7px"><i class="ponto" style="background:${CORES[tipoSel]}"></i>${escapar(tipoSel.toLowerCase())}</span>`
+      : "todos os tipos";
+    document.getElementById("painel-tipo").innerHTML =
+      `<button type="button" role="menuitem" data-t="" aria-current="${!tipoSel}">todos os tipos<small>${brl([...brasil.values()].reduce((a, b) => a + b, 0))}</small></button><div class="sep"></div>`
+      + comValor.map((g) => `<button type="button" role="menuitem" data-t="${escapar(g)}" aria-current="${g === tipoSel}">`
+        + `<i style="background:${CORES[g]}"></i>${escapar(g)}<small>${brl(brasil.get(g) ?? 0)}</small></button>`).join("");
+    document.getElementById("legenda-cores").innerHTML = comValor.map((g) =>
+      `<li class="${tipoSel && g !== tipoSel ? "apagado" : ""}"><i style="background:${CORES[g]}"></i>${escapar(g === SEM_TIPO ? "Sem tipo" : g)}</li>`).join("");
   }
-
-  // [n.º de obras, previsto (R$ mil), liberado (R$ mil), quantas paradas, previsto das paradas (R$ mil)]
-  const lugares = Object.entries(dados.mun).map(([ibge, d]) => ({
-    ibge, n: d[0], previsto: d[1], liberado: d[2], paradas: d[3], previstoParadas: d[4],
-    nome: nomes.mun[ibge]?.[0] ?? ibge, uf: nomes.mun[ibge]?.[1] ?? "", c: centro.get(ibge),
-  })).filter((d) => d.c && Number.isFinite(d.c[0]));
-  const lugarPor = new Map(lugares.map((d) => [d.ibge, d]));
-
-  // As obras sem cidade que dizem a rodovia no nome ("…na Rodovia BR-364/AC…") viram um traço na BR
-  // dentro daquele estado — é o que a obra cobre: quase todas são manutenção da rodovia inteira ali.
-  // A mesma regra, do outro lado, está em pipeline/…/obras_paradas.py (RE_BR): mudou lá, muda aqui.
-  const RE_BR = /\bBR[-\s]?(\d{3})\b/i;
-  const NOME_UF = Object.fromEntries(Object.values(nomes.uf ?? {}).map(([nome, sigla]) => [sigla, nome]));
-  const geoRod = new Map((malhaRod?.features ?? []).map((f) => [`${f.properties.br}/${f.properties.uf}`, f]));
-  const rodovias = Object.entries(dados.rodovias ?? {}).map(([chave, d]) => {
-    const [br, sigla] = chave.split("/");
-    return {
-      chave, br, uf: sigla, tipo: "rodovia", geo: geoRod.get(chave),
-      nome: sigla === "DF" ? `${br} no Distrito Federal` : `${br} em ${NOME_UF[sigla] ?? sigla}`,
-      n: d[0], previsto: d[1], liberado: d[2], paradas: d[3], previstoParadas: d[4],
-    };
-  }).filter((d) => d.geo);
-  const rodPor = new Map(rodovias.map((d) => [d.chave, d]));
-  // Uma BR que não passa naquele estado na malha do IBGE (o nome da obra cita a BR de um vizinho) fica
-  // sem traçado: essas obras contam como fora do mapa, não somem da conta.
-  const semTraco = Object.entries(dados.rodovias ?? {}).filter(([k]) => !geoRod.has(k))
-    .reduce((a, [, v]) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
-  if (semTraco[0]) console.warn(`${semTraco[0]} obras em rodovias sem traçado na malha do IBGE`);
-
-  let soParadas = false;
-  const valorDe = (d) => (soParadas ? d.previstoParadas : d.previsto);
-  const contaDe = (d) => (soParadas ? d.paradas : d.n);
-
-  const palco = document.getElementById("palco"), main = document.getElementById("main");
-  const projecao = d3.geoMercator();
-  const caminho = d3.geoPath(projecao);
-  // Uma escala só para tudo que está na tela: a ÁREA do círculo é o valor. O teto é baixo de propósito:
-  // são 4.653 cidades, e no Sudeste elas são pequenas e grudadas — bolha grande vira mancha.
-  const raio = d3.scaleSqrt().range([0, 24]);
-  const R_MIN = 1.6;
-  // A rodovia não tem área: a grossura do traço é que diz o valor. Mesma raiz, outra faixa.
-  const grossura = d3.scaleSqrt().range([0, 9]);
-  const W_MIN = 1.2;
-
-  let largura = 0, altura = 0, t = d3.zoomIdentity;
-
-  function enquadrar() {
-    const r = palco.getBoundingClientRect();
-    largura = Math.max(320, r.width); altura = Math.max(320, r.height);
-    svg.attr("viewBox", `0 0 ${largura} ${altura}`);
-    projecao.fitExtent([[16, 16], [largura - 16, altura - 16]], uf);
-    gUf.selectAll("path").data(uf.features).join("path").attr("class", "uf").attr("d", caminho);
-    if (malhaPronta) gMalha.selectAll("path").attr("d", caminho);
-    desenharRodovias();
-    desenhar();
-  }
-
-  let malhaPronta = false;
-  function garantirMalha() {
-    if (malhaPronta) return;
-    gMalha.selectAll("path").data(mun.features).join("path").attr("d", caminho)
-      .attr("data-ibge", (f) => f.properties.id)
-      .classed("tem", (f) => lugarPor.has(String(f.properties.id)))
-      .on("pointerenter", (ev, f) => { const d = lugarPor.get(String(f.properties.id)); if (d) mostrar(d, ev); })
-      .on("pointermove", (ev, f) => { const d = lugarPor.get(String(f.properties.id)); if (d) mostrar(d, ev); })
-      .on("pointerleave", () => esconder())
-      .on("click", (ev, f) => { const d = lugarPor.get(String(f.properties.id)); if (!d) return; ev.stopPropagation(); abrirLugar(d); });
-    malhaPronta = true;
-    marcarEscolhido();
-  }
-
-  /** O território da cidade aberta fica aceso, para o painel e o mapa falarem do mesmo lugar. */
-  function marcarEscolhido() {
-    if (!malhaPronta) return;
-    gMalha.selectAll("path").classed("escolhido", (f) => !!sel && String(f.properties.id) === sel.ibge);
-  }
-
-  /** Os traços das rodovias: um caminho por BR × estado, grossura pelo valor (em pixels, com o zoom). */
-  function desenharRodovias() {
-    const comObra = rodovias.filter((d) => valorDe(d) > 0);
-    grossura.domain([0, d3.max(comObra, (d) => valorDe(d)) || 1]);
-    gRod.selectAll("path").data(comObra, (d) => d.chave).join("path")
-      .attr("class", (d) => "rodovia" + (sel && sel.chave === d.chave ? " escolhida" : ""))
-      .attr("d", (d) => caminho(d.geo))
-      .attr("stroke-width", (d) => Math.max(W_MIN, grossura(valorDe(d))))
-      .on("pointerenter", (ev, d) => mostrar(d, ev))
-      .on("pointermove", (ev, d) => mostrar(d, ev))
-      .on("pointerleave", () => esconder())
-      .on("click", (ev, d) => { ev.stopPropagation(); abrirLugar(d); });
-  }
-
-  /** As bolhas ficam fora do <g> do zoom, em coordenadas de tela: o tamanho é em pixels e o zoom só as move. */
-  function desenhar() {
-    const visiveis = lugares.filter((d) => valorDe(d) > 0).map((d) => {
-      const p = projecao(d.c);
-      return { d, x: t.applyX(p[0]), y: t.applyY(p[1]) };
-    }).sort((a, b) => valorDe(b.d) - valorDe(a.d));
-    raio.domain([0, d3.max(visiveis, (b) => valorDe(b.d)) || 1]);
-    gBolhas.selectAll("circle").data(visiveis, (b) => b.d.ibge).join("circle")
-      .attr("class", (b) => "bolha" + (sel && sel.ibge === b.d.ibge ? " escolhida" : ""))
-      .attr("cx", (b) => b.x).attr("cy", (b) => b.y)
-      .attr("r", (b) => Math.max(R_MIN, raio(valorDe(b.d))))
-      .on("pointerenter", (ev, b) => mostrar(b.d, ev))
-      .on("pointermove", (ev, b) => mostrar(b.d, ev))
-      .on("pointerleave", () => esconder())
-      .on("click", (ev, b) => { ev.stopPropagation(); abrirLugar(b.d); });
-    legenda();
-  }
-
-  /** Três círculos de referência, nos tamanhos que o mapa está desenhando agora. */
-  function legenda() {
-    document.querySelector("#legenda .tit").textContent = soParadas
-      ? "O que as obras paradas custariam" : "O que as obras em andamento custam";
-    const max = raio.domain()[1];
-    const refs = [max, max / 4, max / 16].filter((v) => v * 1e3 >= 1e5);
-    const el = d3.select("#legenda-bolhas");
-    const rMax = Math.max(6, raio(refs[0] ?? 0));
-    const alturas = 2 * rMax + 20;
-    el.attr("viewBox", `0 0 238 ${alturas}`).attr("height", alturas);
-    let x = rMax + 4;
-    const marcas = refs.map((v) => {
-      const r = Math.max(3, raio(v));
-      const m = { v, r, x };
-      x += r * 2 + 26;
-      return m;
-    });
-    el.selectAll("g").data(marcas).join((entra) => {
-      const gg = entra.append("g");
-      gg.append("circle");
-      gg.append("text");
-      return gg;
-    }).each(function (m) {
-      d3.select(this).select("circle").attr("cx", m.x).attr("cy", alturas - 16 - m.r).attr("r", m.r);
-      d3.select(this).select("text").attr("x", m.x).attr("y", alturas - 4).text(curto(m.v));
-    });
-  }
+  // Por município, a fila soma o que está no mapa: as cidades e as rodovias.
+  const somaMun = (() => {
+    const t = new Map();
+    for (const l of [...cidades, ...rodovias]) for (const [i, n, p, par, pp] of l.d[5]) {
+      const s = t.get(i) ?? [i, 0, 0, 0, 0];
+      s[1] += n; s[2] += p; s[3] += par; s[4] += pp;
+      t.set(i, s);
+    }
+    return [0, 0, 0, 0, 0, [...t.values()]];
+  })();
 
   // ---- O cartão que segue o mouse ------------------------------------------------------------
-  function mostrar(d, ev) {
+  const barraTipos = (l) => { const t = valorDe(l) || 1; return `<div class="barra-tipos">${l.partes.map(([g, v]) => `<i style="width:${(100 * v) / t}%;background:${CORES[g]}"></i>`).join("")}</div>`; };
+  function mostrar(l, ponto) {
     if (sel) return;
-    const feito = contaDe(d) ? Math.round((100 * (soParadas ? d.previstoParadas : d.liberado)) / Math.max(1, valorDe(d))) : 0;
-    const rodovia = d.tipo === "rodovia";
+    const n = contaDe(l);
     cartao.innerHTML = `
-      <h2>${escapar(d.nome)}${rodovia ? "" : ` <span>${escapar(d.uf)}</span>`}</h2>
-      <p class="val">${brl(valorDe(d))}<small>em obras${soParadas ? " paradas" : ""}</small></p>
-      <p class="sub">${nf(contaDe(d))} obra${contaDe(d) === 1 ? "" : "s"}${soParadas ? " parada" + (d.paradas === 1 ? "" : "s") : " em andamento"}${
-        soParadas || !d.paradas ? "" : ` · <b>${nf(d.paradas)} parada${d.paradas === 1 ? "" : "s"}</b> (${brl(d.previstoParadas)})`}${
-        soParadas ? "" : `<br>${brl(d.liberado)} já liberados, ${feito}% do previsto`}${
-        rodovia ? "<br>Obras que o cadastro registra só com o estado, na rodovia inteira." : ""}</p>
+      <h2>${escapar(l.nome)}${l.tipo === "cidade" ? ` <span>${escapar(l.uf)}</span>` : ""}</h2>
+      <p class="val">${brl(valorDe(l))}<small>em ${plural(n, "obra", "obras")}${soParadas ? (n === 1 ? " parada" : " paradas") : ""}</small></p>
+      ${barraTipos(l)}
+      <div class="linhas-tipo">${l.partes.slice(0, 4).map(([g, v]) => `<span><span>${escapar(g)}</span><span>${brl(v)}</span></span>`).join("")}</div>
       <p class="dica">Clique para ver as obras uma a uma</p>`;
     cartao.hidden = false;
     const r = palco.getBoundingClientRect();
-    const x = Math.min(ev.clientX - r.left + 16, r.width - cartao.offsetWidth - 10);
-    const y = Math.min(ev.clientY - r.top + 16, r.height - cartao.offsetHeight - 10);
-    cartao.style.left = `${Math.max(10, x)}px`;
-    cartao.style.top = `${Math.max(10, y)}px`;
+    cartao.style.left = `${Math.max(10, Math.min(ponto.x + 16, r.width - cartao.offsetWidth - 10))}px`;
+    cartao.style.top = `${Math.max(10, Math.min(ponto.y + 16, r.height - cartao.offsetHeight - 10))}px`;
   }
   function esconder() { cartao.hidden = true; }
 
-  // ---- A cidade aberta: as obras dela, uma a uma ----------------------------------------------
+  const lugarEm = (ponto) => {
+    const f = mapa.queryRenderedFeatures([[ponto.x - 3, ponto.y - 3], [ponto.x + 3, ponto.y + 3]], { layers: ["cidades", "rodovias"] })[0];
+    return f ? porId.get(`${f.layer.id === "cidades" ? "cidade" : "rodovia"}:${f.properties.id}`) : null;
+  };
+  mapa.on("mousemove", (ev) => {
+    const l = vista === "mun" ? lugarEm(ev.point) : null;
+    mapa.getCanvas().style.cursor = l ? "pointer" : "";
+    if (l) mostrar(l, ev.point); else esconder();
+  });
+  mapa.on("mouseout", esconder);
+  mapa.on("click", (ev) => {
+    const l = vista === "mun" ? lugarEm(ev.point) : null;
+    if (l) abrirLugar(l); else if (sel) fecharLugar();
+  });
+
+  // ---- O lugar aberto: as obras dele, uma a uma ----------------------------------------------
   const elMun = {
     nome: document.getElementById("mun-nome"), resumo: document.getElementById("mun-resumo"),
-    lista: document.getElementById("mun-lista"), conta: document.getElementById("mun-conta"),
-    chips: document.getElementById("mun-chips"), busca: document.getElementById("mun-busca"),
-    mais: document.getElementById("mun-mais"),
+    tipos: document.getElementById("mun-tipos"), lista: document.getElementById("mun-lista"),
+    conta: document.getElementById("mun-conta"), chips: document.getElementById("mun-chips"),
+    busca: document.getElementById("mun-busca"), mais: document.getElementById("mun-mais"),
   };
-  // O lugar aberto é uma cidade (tipo "cidade") ou uma rodovia num estado (tipo "rodovia").
   let sel = null, munObras = null, munFiltro = "", munBusca = "", munLimite = 40;
   const porUf = new Map();   // UF → promessa com as obras daquele estado
-  let indice = null;         // /data/obras/indice.json: as listas de setor, quem paga e situação
+  let indice = null;         // /data/obras/indice.json: as listas de tipo, quem paga e situação
 
   async function carregarUf(sigla) {
-    if (!indice) indice = await d3.json("/data/obras/indice.json").catch(() => null);
-    if (!porUf.has(sigla)) porUf.set(sigla, d3.json(`/data/obras/${sigla}.json`).then((d) => d.obras).catch(() => []));
+    if (!indice) indice = await j("/data/obras/indice.json").catch(() => null);
+    if (!porUf.has(sigla)) porUf.set(sigla, j(`/data/obras/${sigla}.json`).then((d) => d.obras).catch(() => []));
     return porUf.get(sigla);
   }
-
-  /** A obra do explorador: [nome, cidade, ibge, setor, quem paga, situação, % feito, previsto, liberado, PAC, (esfera)] */
+  /** A obra do explorador: [nome, cidade, ibge, tipo, quem paga, situação, % feito, previsto, liberado, PAC, (esfera)] */
   const EM_ANDAMENTO = new Set([0, 1]);   // "Em execução" e "Paralisada", na ordem de indice.situacoes
   const I_PARADA = 1;
+  const tipoDaObra = (o) => indice?.setores?.[o[3]];
 
-  async function abrirLugar(d) {
+  async function abrirLugar(l) {
     esconder();
-    sel = d; munFiltro = ""; munBusca = ""; munLimite = 40; munObras = null;
+    sel = l; munFiltro = soParadas ? "paradas" : ""; munBusca = ""; munLimite = 40; munObras = null;
     elMun.busca.value = "";
     main.classList.add("com-mun");
+    mapa.resize();
     desenhar();
-    desenharRodovias();
-    marcarEscolhido();
-    pintarMunicipio();
-    const obras = await carregarUf(d.uf);
-    if (sel !== d) return;
+    pintarLugar();
+    const obras = await carregarUf(l.uf);
+    if (sel !== l) return;
     munObras = obras.filter((o) => {
-      if (!EM_ANDAMENTO.has(o[5]) || (o.length > 10 && o[10])) return false;
-      if (d.tipo === "rodovia") {
-        // Sem cidade e citando esta BR primeiro: a mesma regra do pipeline.
+      if (!EM_ANDAMENTO.has(o[5]) || (o.length > 10 && o[10])) return false;   // só federais em andamento
+      if (tipoSel && !noGrupo(tipoDaObra(o), tipoSel)) return false;
+      if (l.tipo === "estado") return true;
+      if (l.tipo === "rodovia") {
         if (o[2]) return false;
         const m = RE_BR.exec(o[0]);
-        return !!m && `BR-${m[1]}` === d.br;
+        return !!m && `BR-${m[1]}` === l.br;
       }
-      return o[2] === Number(d.ibge);
+      return o[2] === Number(l.ibge);
     });
-    pintarMunicipio();
+    pintarLugar();
   }
-
   function fecharLugar() {
     sel = null; munObras = null;
     main.classList.remove("com-mun");
+    mapa.resize();
     desenhar();
-    desenharRodovias();
-    marcarEscolhido();
   }
 
   const filtradas = () => {
     if (!munObras) return [];
-    const busca = munBusca.toLowerCase();
+    const busca = semAcento(munBusca);
     return munObras.filter((o) => {
       if (munFiltro === "paradas" && o[5] !== I_PARADA) return false;
-      if (munFiltro && munFiltro !== "paradas" && indice?.setores?.[o[3]] !== munFiltro) return false;
-      return !busca || o[0].toLowerCase().includes(busca);
+      if (munFiltro && munFiltro !== "paradas" && tipoDaObra(o) !== munFiltro) return false;
+      return !busca || semAcento(o[0]).includes(busca);
     }).sort((a, b) => (b[7] || 0) - (a[7] || 0));
   };
 
-  function pintarMunicipio() {
-    const d = sel;
-    if (!d) return;
-    const rodovia = d.tipo === "rodovia";
+  function pintarLugar() {
+    const l = sel;
+    if (!l) return;
     const elCidade = document.getElementById("mun-cidade");
-    elMun.nome.innerHTML = rodovia ? escapar(d.nome) : `${escapar(d.nome)}<small>${escapar(d.uf)}</small>`;
-    elCidade.hidden = rodovia;   // uma rodovia não tem página de cidade
-    if (!rodovia) elCidade.href = `/cidades/${d.uf.toLowerCase()}/${slugDe(d.nome)}/`;
-    document.getElementById("mun-todas").href = rodovia
-      ? `/obras/todas?uf=${d.uf}&q=${encodeURIComponent(d.br)}`
-      : `/obras/todas?cidade=${d.ibge}`;
-    const feito = Math.round((100 * d.liberado) / Math.max(1, d.previsto));
-    elMun.resumo.innerHTML = `<b class="grande">${brl(d.previsto)}</b> em ${nf(d.n)} obra${d.n === 1 ? "" : "s"} em andamento`
-      + `<span class="sub">${d.paradas ? `${nf(d.paradas)} parada${d.paradas === 1 ? "" : "s"} (${brl(d.previstoParadas)}) · ` : ""}`
-      + `${brl(d.liberado)} já liberados, ${feito}% do previsto</span>`
-      + (rodovia ? `<span class="sub">O cadastro do TCU registra estas obras só com o estado, sem cidade: quase todas são da rodovia inteira aqui.</span>` : "");
+    elMun.nome.innerHTML = l.tipo === "cidade" ? `${escapar(l.nome)}<small>${escapar(l.uf)}</small>` : escapar(l.nome);
+    elCidade.hidden = l.tipo !== "cidade";
+    if (l.tipo === "cidade") elCidade.href = `/cidades/${l.uf.toLowerCase()}/${slugDe(l.nome)}/`;
+    document.getElementById("mun-todas").href = l.tipo === "cidade" ? `/obras/todas?cidade=${l.ibge}`
+      : l.tipo === "rodovia" ? `/obras/todas?uf=${l.uf}&q=${encodeURIComponent(l.br)}` : `/obras/todas?uf=${l.uf}`;
+    // O resumo vale para o tipo escolhido no alto, mas conta sempre todas as situações.
+    const tudo = l.d[5].filter(([i]) => !tipoSel || GRUPO_POR_INDICE[i] === tipoSel)
+      .reduce((s, [, n, p, par, pp]) => [s[0] + n, s[1] + p, s[2] + par, s[3] + pp], [0, 0, 0, 0]);
+    const extra = l.tipo === "rodovia" ? "O cadastro do TCU registra estas obras só com o estado, sem cidade: quase todas são da rodovia inteira aqui."
+      : l.tipo === "estado" ? "Todas as obras do estado: as das cidades, as das rodovias e as que o cadastro registra só com o estado." : "";
+    elMun.resumo.innerHTML = `<b class="grande">${brl(tudo[1])}</b> em ${plural(tudo[0], "obra", "obras")} em andamento${tipoSel ? ` · ${escapar(tipoSel.toLowerCase())}` : ""}`
+      + `<span class="sub">${tudo[2] ? `${plural(tudo[2], "parada", "paradas")} (${brl(tudo[3])})` : "nenhuma parada"}`
+      + `${tipoSel ? "" : ` · ${brl(l.d[2])} já liberados, ${Math.round((100 * l.d[2]) / Math.max(1, l.d[1]))}% do previsto`}</span>`
+      + (extra ? `<span class="sub">${extra}</span>` : "");
+    const p = partes(l.d);
+    elMun.tipos.hidden = p.length < 2;
+    elMun.tipos.innerHTML = p.slice(0, 6).map(([g, v, n]) => `<span><b><i style="background:${CORES[g]}"></i>${escapar(g)} · ${nf(n)}</b><span>${brl(v)}</span></span>`).join("");
 
     if (!munObras) {
-      elMun.chips.innerHTML = "";
-      elMun.conta.textContent = "";
+      elMun.chips.innerHTML = ""; elMun.conta.textContent = "";
       elMun.lista.innerHTML = `<li class="nada">Carregando as obras…</li>`;
       elMun.mais.hidden = true;
       return;
     }
-    // chips: paradas e os tipos de obra que a cidade tem, do mais caro para o mais barato
-    const porSetor = d3.rollup(munObras, (v) => d3.sum(v, (o) => o[7] || 0), (o) => indice?.setores?.[o[3]] ?? "");
-    const setores = [...porSetor].filter(([k]) => k && k !== "Não identificado").sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
     const paradas = munObras.filter((o) => o[5] === I_PARADA).length;
-    elMun.chips.innerHTML = [["", `Todas · ${munObras.length}`],
-      ...(paradas ? [["paradas", `Paradas · ${paradas}`]] : []),
-      ...setores.map((s) => [s, s])]
-      .map(([v, r]) => `<button type="button" data-f="${escapar(v)}" aria-pressed="${v === munFiltro}">${escapar(r)}</button>`).join("");
-
+    elMun.chips.innerHTML = [["", `Todas · ${nf(munObras.length)}`], ...(paradas ? [["paradas", `Paradas · ${nf(paradas)}`]] : [])]
+      .map(([v, r]) => `<button type="button" data-f="${v}" aria-pressed="${v === munFiltro}">${r}</button>`).join("");
     const f = filtradas();
-    elMun.conta.textContent = `${Math.min(munLimite, f.length)} de ${nf(f.length)}`;
+    elMun.conta.textContent = `${nf(Math.min(munLimite, f.length))} de ${nf(f.length)}`;
     elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map((o) => {
-      const parada = o[5] === I_PARADA;
-      const paga = indice?.quem_paga?.[o[4]] ?? "";
-      const setor = indice?.setores?.[o[3]] ?? "";
-      const pct = o[6];
+      const parada = o[5] === I_PARADA, paga = indice?.quem_paga?.[o[4]] ?? "", tipo = tipoDaObra(o), pct = o[6];
+      const onde = l.tipo === "estado" ? (o[1] ? ` · ${escapar(o[1])}` : " · sem cidade no cadastro") : "";
       return `<li>
         <div style="min-width:0">
           <div class="nome">${escapar(o[0])}</div>
-          <div class="meta">${escapar(paga)}${setor && setor !== "Não identificado" ? ` · ${escapar(setor)}` : ""}
+          <div class="meta">${escapar(paga)}${tipo && tipo !== "Não identificado" ? ` · ${escapar(tipo)}` : ""}${onde}
             · ${parada ? '<span class="parada">parada</span>' : "em execução"}</div>
           ${pct === null || pct === undefined ? "" : `<div class="feito"><span><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>${pct}% feito</div>`}
         </div>
-        <div class="valor">${brl((o[7] || 0) / 1e3)}<small>${o[8] ? `${brl((o[8] || 0) / 1e3)} liberados` : "nada liberado"}</small></div>
+        <div class="valor">${brl((o[7] || 0) / 1e3)}<small>${o[8] ? `${brl(o[8] / 1e3)} liberados` : "nada liberado"}</small></div>
       </li>`;
     }).join("") : `<li class="nada">Nenhuma obra com esse filtro.</li>`;
     elMun.mais.hidden = f.length <= munLimite;
@@ -342,46 +380,65 @@
   }
 
   document.getElementById("mun-voltar").onclick = fecharLugar;
-  elMun.busca.oninput = () => { munBusca = elMun.busca.value.trim(); munLimite = 40; pintarMunicipio(); };
-  elMun.chips.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; munFiltro = b.dataset.f; munLimite = 40; pintarMunicipio(); };
-  elMun.mais.onclick = () => { munLimite += 40; pintarMunicipio(); };
+  elMun.busca.oninput = () => { munBusca = elMun.busca.value.trim(); munLimite = 40; pintarLugar(); };
+  elMun.chips.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; munFiltro = b.dataset.f; munLimite = 40; pintarLugar(); };
+  elMun.mais.onclick = () => { munLimite += 40; pintarLugar(); };
   document.getElementById("mun-csv").onclick = () => {
     if (!sel || !munObras) return;
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const txt = ["obra;quem_paga;tipo;situacao;feito_pct;previsto_reais;liberado_reais",
-      ...filtradas().map((o) => [o[0], indice?.quem_paga?.[o[4]] ?? "", indice?.setores?.[o[3]] ?? "",
-        indice?.situacoes?.[o[5]] ?? "", o[6], o[7], o[8]].map(esc).join(";"))].join("\n");
+    const txt = ["obra;cidade;quem_paga;tipo;situacao;feito_pct;previsto_reais;liberado_reais",
+      ...filtradas().map((o) => [o[0], o[1], indice?.quem_paga?.[o[4]] ?? "", tipoDaObra(o) ?? "", indice?.situacoes?.[o[5]] ?? "", o[6], o[7], o[8]].map(esc).join(";"))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + txt], { type: "text/csv;charset=utf-8" }));
-    a.download = `obras-${sel.tipo === "rodovia" ? sel.chave.replace("/", "-") : sel.ibge}-${slugDe(sel.nome)}.csv`;
+    a.download = `obras-${slugDe(sel.id)}-${slugDe(sel.nome)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
 
   // ---- Os controles do alto --------------------------------------------------------------------
-  document.getElementById("situacao").onclick = (ev) => {
+  const grupo = (id, aoEscolher) => {
+    document.getElementById(id).onclick = (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      for (const o of document.querySelectorAll(`#${id} button`)) o.setAttribute("aria-pressed", String(o === b));
+      aoEscolher(b);
+    };
+  };
+  const reabrir = () => { if (sel) abrirLugar(sel); else desenhar(); };
+  grupo("vista", (b) => {
+    vista = b.dataset.v; esconder();
+    if (sel) fecharLugar(); else desenhar();
+    // Por estado, o que interessa é o país inteiro: volta para ele se o mapa estava perto de uma cidade.
+    if (vista === "uf" && mapa.getZoom() > 5) mapa.fitBounds([[-74.5, -34.2], [-33.5, 5.6]], { padding: 24, duration: 600 });
+  });
+  grupo("situacao", (b) => { soParadas = b.dataset.s === "paradas"; reabrir(); });
+  /** Um pedaço da frase que abre um menu (o tipo de obra e a camada usam o mesmo gesto). */
+  function menu(botaoId, painelId, fundoId) {
+    const botao = document.getElementById(botaoId), painel = document.getElementById(painelId), fundo = document.getElementById(fundoId);
+    const fechar = () => { botao.setAttribute("aria-expanded", "false"); painel.hidden = fundo.hidden = true; };
+    botao.onclick = () => {
+      const abrir = botao.getAttribute("aria-expanded") !== "true";
+      botao.setAttribute("aria-expanded", String(abrir));
+      painel.hidden = fundo.hidden = !abrir;
+      if (abrir) {
+        const r = botao.getBoundingClientRect();
+        painel.style.left = `${r.left}px`;
+        painel.style.top = `${r.bottom + 4}px`;
+        painel.querySelector("a, button")?.focus();
+      }
+    };
+    fundo.onclick = fechar;
+    painel.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { fechar(); botao.focus(); } });
+    return fechar;
+  }
+  const fecharTipo = menu("abre-tipo", "painel-tipo", "fundo-tipo");
+  document.getElementById("painel-tipo").onclick = (ev) => {
     const b = ev.target.closest("button"); if (!b) return;
-    soParadas = b.dataset.s === "paradas";
-    for (const o of document.querySelectorAll("#situacao button")) o.setAttribute("aria-pressed", String(o === b));
-    desenharRodovias();
-    desenhar();
-    if (sel) { munFiltro = soParadas ? "paradas" : ""; pintarMunicipio(); }
+    tipoSel = b.dataset.t || null;
+    fecharTipo();
+    reabrir();
   };
 
-  const abreCamada = document.getElementById("abre-camada");
-  const painelCamada = document.getElementById("painel-camada"), fundoCamada = document.getElementById("fundo-camada");
-  abreCamada.onclick = () => {
-    const abrir = abreCamada.getAttribute("aria-expanded") !== "true";
-    abreCamada.setAttribute("aria-expanded", String(abrir));
-    painelCamada.hidden = fundoCamada.hidden = !abrir;
-    if (abrir) {
-      const r = abreCamada.getBoundingClientRect();
-      painelCamada.style.left = `${r.left}px`;
-      painelCamada.style.top = `${r.bottom + 4}px`;
-      painelCamada.querySelector("a")?.focus();
-    }
-  };
-  fundoCamada.onclick = () => { abreCamada.setAttribute("aria-expanded", "false"); painelCamada.hidden = fundoCamada.hidden = true; };
+  menu("abre-camada", "painel-camada", "fundo-camada");
 
   const ajuda = document.getElementById("ajuda"), ajudaCaixa = document.getElementById("ajuda-caixa");
   ajuda.onclick = () => {
@@ -389,75 +446,57 @@
     ajuda.setAttribute("aria-expanded", String(abrir));
     ajudaCaixa.hidden = !abrir;
   };
-  const somaRod = rodovias.reduce((a, d) => [a[0] + d.n, a[1] + d.previsto], [0, 0]);
+  const dataBase = (() => {
+    const [a, m] = dados.data_base.split("-");
+    return `${["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][Number(m) - 1]}/${a}`;
+  })();
+  const somaRod = rodovias.reduce((a, l) => [a[0] + l.d[0], a[1] + l.d[1]], [0, 0]);
   document.getElementById("rod-n").textContent = nf(somaRod[0]);
   document.getElementById("rod-v").textContent = brl(somaRod[1]);
-  const fora = [(dados.fora?.[0] ?? 0) + semTraco[0], (dados.fora?.[1] ?? 0) + semTraco[1]];
-  document.getElementById("fora-n").textContent = nf(fora[0]);
-  document.getElementById("fora-v").textContent = brl(fora[1]);
-  document.getElementById("legenda-fora").textContent = `${brl(fora[1])} em ${nf(fora[0])} obras`;
-  document.getElementById("fonte-data").textContent = (() => {
-    const [a, m] = dados.data_base.split("-");
-    const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-    return `${meses[Number(m) - 1]} de ${a}`;
-  })();
+  document.getElementById("fora-n").textContent = nf((dados.fora?.[0] ?? 0) + semTraco[0]);
+  document.getElementById("fora-v").textContent = brl((dados.fora?.[1] ?? 0) + semTraco[1]);
+  document.getElementById("fonte-data").textContent = dataBase;
 
-  // ---- Buscar cidade ---------------------------------------------------------------------------
+  // ---- Buscar cidade ou rodovia -----------------------------------------------------------------
   const campo = document.getElementById("busca-cidade"), listaCidade = document.getElementById("lista-cidade");
-  const semAcento = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  // A busca acha cidade e rodovia ("Fortaleza", "BR-364"), as maiores primeiro.
-  const ordenadas = [...lugares, ...rodovias].sort((a, b) => b.previsto - a.previsto);
+  const ordenadas = [...cidades, ...rodovias].sort((a, b) => b.d[1] - a.d[1]);
   campo.oninput = () => {
     const q = semAcento(campo.value.trim());
     if (q.length < 2) { listaCidade.hidden = true; campo.setAttribute("aria-expanded", "false"); return; }
-    const achadas = ordenadas.filter((d) => semAcento(d.nome).includes(q)).slice(0, 12);
+    const achadas = ordenadas.filter((l) => semAcento(l.nome).includes(q)).slice(0, 12);
     listaCidade.innerHTML = achadas.length
-      ? achadas.map((d) => `<li role="option" data-chave="${escapar(d.tipo === "rodovia" ? d.chave : d.ibge)}">`
-        + `<b>${escapar(d.tipo === "rodovia" ? d.br : d.nome)}</b><small>${escapar(d.tipo === "rodovia" ? `rodovia · ${d.uf}` : d.uf)}</small>`
-        + `<i>${brl(d.previsto)}</i></li>`).join("")
+      ? achadas.map((l) => `<li role="option" data-chave="${escapar(`${l.tipo}:${l.id}`)}">`
+        + `<b>${escapar(l.tipo === "rodovia" ? l.br : l.nome)}</b><small>${escapar(l.tipo === "rodovia" ? `rodovia · ${l.uf}` : l.uf)}</small>`
+        + `<i>${brl(l.d[1])}</i></li>`).join("")
       : `<li class="nada">Nenhuma cidade ou rodovia com obra federal na lista.</li>`;
     listaCidade.hidden = false;
     campo.setAttribute("aria-expanded", "true");
   };
   listaCidade.onclick = (ev) => {
     const li = ev.target.closest("li[data-chave]"); if (!li) return;
-    const d = rodPor.get(li.dataset.chave) ?? lugarPor.get(li.dataset.chave);
+    const l = porId.get(li.dataset.chave);
     listaCidade.hidden = true; campo.setAttribute("aria-expanded", "false"); campo.value = "";
-    if (d) { aproximar(d); abrirLugar(d); }
+    if (l) irPara(l);
   };
 
-  function aproximar(d) {
-    if (d.tipo === "rodovia") {
-      // A rodovia é comprida: enquadra o traçado inteiro, não um ponto.
-      const [[x0, y0], [x1, y1]] = caminho.bounds(d.geo);
-      const k = Math.min(40, 0.8 / Math.max((x1 - x0) / largura, (y1 - y0) / altura));
-      zoom.transform(svg.transition().duration(600), d3.zoomIdentity.translate(largura / 2, altura / 2)
-        .scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
-      return;
+  /** Vai até o lugar e abre: a busca e o endereço (?cidade=) sempre caem na vista por município. */
+  function irPara(l) {
+    if (vista !== "mun") {
+      vista = "mun";
+      for (const o of document.querySelectorAll("#vista button")) o.setAttribute("aria-pressed", String(o.dataset.v === "mun"));
     }
-    const p = projecao(d.c);
-    const k = 9;   // perto o bastante para a malha aparecer, longe o bastante para ver os vizinhos
-    zoom.transform(svg.transition().duration(600), d3.zoomIdentity.translate(largura / 2, altura / 2).scale(k).translate(-p[0], -p[1]));
+    abrirLugar(l);
+    if (l.tipo === "cidade") { mapa.flyTo({ center: l.c, zoom: 9, duration: 700 }); return; }
+    // A rodovia é comprida: enquadra o traçado inteiro, não um ponto.
+    const pontos = (l.geo.type === "LineString" ? [l.geo.coordinates] : l.geo.coordinates).flat();
+    const caixa = pontos.reduce((c, [x, y]) => [[Math.min(c[0][0], x), Math.min(c[0][1], y)], [Math.max(c[1][0], x), Math.max(c[1][1], y)]], [[180, 90], [-180, -90]]);
+    mapa.fitBounds(caixa, { padding: 60, duration: 700, maxZoom: 9 });
   }
 
-  // ---- Zoom -------------------------------------------------------------------------------------
-  const zoom = d3.zoom().scaleExtent([1, 220])
-    .on("start", () => svg.classed("arrastando", true))
-    .on("zoom", (ev) => {
-      t = ev.transform;
-      g.attr("transform", t);
-      if (t.k >= ZOOM_MALHA) garantirMalha();
-      svg.classed("perto", t.k >= ZOOM_MALHA).classed("toca-mun", t.k >= ZOOM_TOQUE);
-      desenhar();
-    })
-    .on("end", () => svg.classed("arrastando", false));
-  svg.call(zoom);
-  svg.on("click", () => { if (sel) fecharLugar(); });
-
-  enquadrar();
-  new ResizeObserver(() => enquadrar()).observe(palco);
+  desenhar();
+  new ResizeObserver(() => mapa.resize()).observe(palco);
 
   // Com ?cidade=<ibge> no endereço, já abre naquela cidade (é o link das páginas de obras).
   const pedida = new URLSearchParams(location.search).get("cidade");
-  if (pedida && lugarPor.has(pedida)) { const d = lugarPor.get(pedida); aproximar(d); abrirLugar(d); }
+  if (pedida && porId.has(`cidade:${pedida}`)) irPara(porId.get(`cidade:${pedida}`));
 })();

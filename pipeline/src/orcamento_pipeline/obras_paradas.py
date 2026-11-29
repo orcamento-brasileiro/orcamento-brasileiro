@@ -435,65 +435,82 @@ def gravar_todas(doc: dict, pasta: Path = SAIDA_TODAS) -> dict:
 
 
 def gravar_mapa(doc: dict, arq: Path = SAIDA_MAPA) -> dict:
-    """O resumo por cidade que o mapa lê (/mapa/obras/): só as obras com dinheiro federal que estão em
-    andamento (em execução e paradas) e que têm cidade. Valores em R$ mil, para o arquivo caber no navegador
-    — o mapa só precisa do tamanho da bolha; a lista obra a obra sai dos arquivos por estado (/data/obras/CE.json).
+    """O resumo que o mapa lê (/mapa/obras/): as obras com dinheiro federal que estão em andamento (em execução
+    e paradas), somadas por cidade, por rodovia e por estado, e em cada lugar repartidas pelo tipo de obra.
+    Valores em R$ mil, para o arquivo caber no navegador — o mapa só precisa do tamanho e da cor da bolha; a
+    lista obra a obra sai dos arquivos por estado (/data/obras/CE.json).
+
+    - "mun": as obras que têm cidade.
+    - "rodovias": as sem cidade que dizem a rodovia no nome ("…na Rodovia BR-364/AC…"), por BR × estado.
+    - "uf": todas as do estado, com ou sem cidade — é a vista em que nada fica de fora.
+    - "fora": as sem cidade e sem rodovia, que só aparecem na vista por estado.
 
     As obras de estados e prefeituras (obras_tcesp.py, hoje só São Paulo) ficam de fora: estão em um estado só,
-    e misturá-las faria São Paulo parecer cheio por causa da fonte, não do orçamento. As obras sem cidade
-    (rodovias do DNIT, Codevasf) não cabem num mapa por cidade e entram só em "sem_cidade", para a página poder
-    dizer quanto ficou de fora.
+    e misturá-las faria São Paulo parecer cheio por causa da fonte, não do orçamento.
     """
     andamento = {SITUACOES.index(EM_EXECUCAO), SITUACOES.index(PARALISADA)}
     i_parada = SITUACOES.index(PARALISADA)
     mil = lambda v: round((v or 0) / 1000)  # noqa: E731
-    mun: dict[int, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
-    uf_soma: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
-    rodovias: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
+
+    def vazio() -> dict:
+        return {"s": [0, 0.0, 0.0, 0, 0.0], "t": defaultdict(lambda: [0, 0.0, 0, 0.0])}
+
+    def somar(lugar: dict, t: list) -> None:
+        parada = t[5] == i_parada
+        previsto = t[7] or 0
+        s = lugar["s"]
+        s[0] += 1
+        s[1] += previsto
+        s[2] += t[8] or 0
+        s[3] += 1 if parada else 0
+        s[4] += previsto if parada else 0
+        tipo = lugar["t"][t[3]]
+        tipo[0] += 1
+        tipo[1] += previsto
+        tipo[2] += 1 if parada else 0
+        tipo[3] += previsto if parada else 0
+
+    mun: dict[int, dict] = defaultdict(vazio)
+    uf_tudo: dict[str, dict] = defaultdict(vazio)
+    rodovias: dict[str, dict] = defaultdict(vazio)
+    brasil, cidades = vazio(), vazio()
     sem_cidade = [0, 0.0]
     fora = [0, 0.0]
     for uf, obras in doc["uf"].items():
         for t in obras:
             if (len(t) > 10 and t[10]) or t[5] not in andamento:
                 continue
-            if not t[2]:
-                sem_cidade[0] += 1
-                sem_cidade[1] += t[7] or 0
-                # Obra sem cidade que diz a rodovia no nome ("…na Rodovia BR-364/AC…") entra no traço
-                # daquela BR naquele estado. A regra é a mesma no mapa (components/mapa-bolhas/obras.js:
-                # RE_BR): mudou aqui, muda lá. Citando mais de uma rodovia, vale a primeira — senão o
-                # mesmo dinheiro apareceria em dois traços.
-                br = RE_BR.search(t[0]) if len(uf) == 2 else None
-                if br:
-                    s = rodovias[f"BR-{br.group(1)}/{uf}"]
-                    s[0] += 1
-                    s[1] += t[7] or 0
-                    s[2] += t[8] or 0
-                    s[3] += 1 if t[5] == i_parada else 0
-                    s[4] += (t[7] or 0) if t[5] == i_parada else 0
-                else:
-                    fora[0] += 1
-                    fora[1] += t[7] or 0
+            somar(brasil, t)
+            if len(uf) == 2:
+                somar(uf_tudo[uf], t)
+            if t[2]:
+                somar(mun[t[2]], t)
+                somar(cidades, t)
                 continue
-            for soma in (mun[t[2]], uf_soma[uf]):
-                soma[0] += 1
-                soma[1] += t[7] or 0
-                soma[2] += t[8] or 0
-                soma[3] += 1 if t[5] == i_parada else 0
-                soma[4] += (t[7] or 0) if t[5] == i_parada else 0
-    arrumar = lambda s: [s[0], mil(s[1]), mil(s[2]), s[3], mil(s[4])]  # noqa: E731
-    total = [0, 0.0, 0.0, 0, 0.0]
-    for s in mun.values():
-        for i in range(5):
-            total[i] += s[i]
-    # mun e uf: [n.º de obras em andamento, previsto em R$ mil, liberado em R$ mil, quantas estão paradas,
-    #  previsto das paradas em R$ mil] — o último deixa o mapa trocar para "só as paradas" sem baixar nada
-    saida = {"data_base": doc["data_base"], "fonte": doc["fonte"], "url": doc["url"],
-             "total": arrumar(total), "sem_cidade": [sem_cidade[0], mil(sem_cidade[1])],
-             "fora": [fora[0], mil(fora[1])],
-             "uf": {k: arrumar(v) for k, v in sorted(uf_soma.items())},
+            sem_cidade[0] += 1
+            sem_cidade[1] += t[7] or 0
+            # Obra sem cidade que diz a rodovia no nome entra no traço daquela BR naquele estado. A regra é a
+            # mesma no mapa (components/mapa-bolhas/obras.js: RE_BR): mudou aqui, muda lá. Citando mais de uma
+            # rodovia, vale a primeira — senão o mesmo dinheiro apareceria em dois traços.
+            br = RE_BR.search(t[0]) if len(uf) == 2 else None
+            if br:
+                somar(rodovias[f"BR-{br.group(1)}/{uf}"], t)
+            else:
+                fora[0] += 1
+                fora[1] += t[7] or 0
+
+    def arrumar(lugar: dict) -> list:
+        # [n.º de obras, previsto, liberado, quantas paradas, previsto das paradas, tipos], em R$ mil; "tipos" é
+        # [[posição em "tipos", n.º, previsto, paradas, previsto das paradas], …], do maior para o menor
+        s = lugar["s"]
+        tipos = sorted(([i, v[0], mil(v[1]), v[2], mil(v[3])] for i, v in lugar["t"].items()), key=lambda x: -x[2])
+        return [s[0], mil(s[1]), mil(s[2]), s[3], mil(s[4]), tipos]
+
+    saida = {"data_base": doc["data_base"], "fonte": doc["fonte"], "url": doc["url"], "tipos": doc["setores"],
+             "total": arrumar(cidades), "brasil": arrumar(brasil),
+             "sem_cidade": [sem_cidade[0], mil(sem_cidade[1])], "fora": [fora[0], mil(fora[1])],
+             "uf": {k: arrumar(v) for k, v in sorted(uf_tudo.items())},
              "mun": {str(k): arrumar(v) for k, v in sorted(mun.items())},
-             # "BR-364/AC" → as mesmas cinco somas das cidades, para o traço da rodovia
              "rodovias": {k: arrumar(v) for k, v in sorted(rodovias.items())}}
     _gravar(saida, arq)
     return saida

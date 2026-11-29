@@ -5,37 +5,49 @@
     <span aria-current="page">O que há em cada lugar</span>
   </div>
   <div class="frase" aria-label="O que o mapa mostra">
-    <div class="cel oque"><span>Mostre, em cada cidade,</span>
+    <div class="cel oque"><span>Mostre</span>
       <button type="button" class="tk" id="abre-camada" aria-expanded="false" aria-haspopup="true">
         <span>as obras federais</span><i aria-hidden="true">▾</i></button></div>
+    <div class="cel"><span>em cada</span>
+      <div class="grupo" id="vista">
+        <button type="button" data-v="mun" aria-pressed="true">município</button>
+        <button type="button" data-v="uf" aria-pressed="false">estado</button>
+      </div></div>
+    <div class="cel tipo-cel"><span>do tipo</span>
+      <button type="button" class="tk" id="abre-tipo" aria-expanded="false" aria-haspopup="true">
+        <span id="tipo-rotulo">todos os tipos</span><i aria-hidden="true">▾</i></button></div>
     <div class="cel"><span>só as que</span>
       <div class="grupo" id="situacao">
         <button type="button" data-s="" aria-pressed="true">todas</button>
         <button type="button" data-s="paradas" aria-pressed="false">estão paradas</button>
       </div></div>
+    <p class="conta" id="conta"></p>
     <button type="button" class="ajuda" id="ajuda" aria-label="Como ler este mapa" title="Como ler este mapa" aria-expanded="false">?</button>
   </div>
   <div class="ajuda-caixa" id="ajuda-caixa" hidden>
-    <p><b>Como ler.</b> Uma bolha por cidade: a área é o que as obras dali custam inteiras, não o gasto do ano.
-      Passe o mouse para ver o resumo e clique para ler as obras uma a uma. O mapa aproxima e, de perto, o
-      território da cidade também responde ao toque.</p>
-    <p><b>Os traços são rodovias.</b> O cadastro do TCU registra parte das obras só com o estado, sem cidade —
-      quase todas do DNIT. Quando o nome diz a rodovia ("na Rodovia BR-364/AC"), ela vira um traço na BR dentro
-      daquele estado, com a grossura pelo valor: é o que a obra cobre, porque a maioria é manutenção da rodovia
-      inteira ali, sem quilometragem. São <b id="rod-n"></b> obras, <b id="rod-v"></b>. Citando mais de uma
-      rodovia, a obra entra na primeira — senão o mesmo dinheiro apareceria em dois traços. O traçado é do IBGE
-      (Base Cartográfica ao Milionésimo), bom para desenhar o país e grosso demais para apontar um quilômetro.</p>
-    <p><b>O que ainda fica fora.</b> <b id="fora-n"></b> obras, <b id="fora-v"></b>, não entram em nenhuma bolha
-      nem em nenhum traço: não têm cidade e não dizem a rodovia — sobretudo adutoras e pavimentação do
-      Ministério da Integração, que às vezes citam as cidades no meio do texto —, ou citam uma BR que não passa
-      naquele estado.</p>
+    <p><b>Como ler.</b> O tamanho é o que as obras dali custam inteiras, não o gasto do ano. A cor é o tipo de obra
+      que mais pesa no lugar. Escolhendo um tipo na fila do alto, o mapa mostra só ele, e o tamanho passa a ser
+      só o dele. Passe o mouse para ver o resumo e clique para ler as obras uma a uma.</p>
+    <p><b>Município ou estado.</b> Por município entram as obras que têm cidade no cadastro do TCU e, como
+      traços, as das rodovias. Por estado entram todas, com ou sem cidade: é a vista em que nada fica de fora.</p>
+    <p><b>Os traços são rodovias.</b> Parte das obras o cadastro registra só com o estado, quase todas do DNIT.
+      Quando o nome diz a rodovia ("na Rodovia BR-364/AC"), ela vira um traço na BR dentro daquele estado: a
+      maioria é manutenção da rodovia inteira ali. São <b id="rod-n"></b> obras, <b id="rod-v"></b>. Citando mais
+      de uma rodovia, a obra entra na primeira. O traçado é do IBGE (Base Cartográfica ao Milionésimo).</p>
+    <p><b>O que só aparece por estado.</b> <b id="fora-n"></b> obras, <b id="fora-v"></b>, não têm cidade nem
+      rodovia que dê para desenhar: contratos para vários municípios ou para o estado inteiro.</p>
+    <p><b>Sem tipo informado.</b> Parte das obras está sem tipo no cadastro e aparece em cinza. Filtrar por um
+      tipo deixa essas obras de fora.</p>
     <p><b>Só o dinheiro federal.</b> As obras que o TCE-SP acompanha (governo de São Paulo e prefeituras
-      paulistas) estão em <a href="/obras/todas">todas as obras</a>, mas não aqui: existem num estado só, e no
-      mapa fariam São Paulo parecer cheio por causa da fonte, não do orçamento.</p>
+      paulistas) estão em <a href="/obras/todas">todas as obras</a>, mas não aqui: existem num estado só.</p>
     <p><b>Fonte.</b> TCU, Painel de Obras Paralisadas, tabela de dados de <span id="fonte-data"></span>.
-      "Em andamento" são as obras em execução e as paralisadas, juntas.</p>
+      "Em andamento" são as obras em execução e as paralisadas, juntas. Mapa de fundo: OpenStreetMap, pelo
+      OpenFreeMap.</p>
   </div>
 </header>
+
+<div id="fundo-tipo" hidden></div>
+<div id="painel-tipo" hidden role="menu" aria-label="Tipo de obra"></div>
 
 <div id="fundo-camada" hidden></div>
 <div id="painel-camada" hidden role="menu" aria-label="Camadas do mapa">
@@ -48,27 +60,27 @@
 
 <div class="palco-todo" id="main">
   <div class="palco" id="palco">
-    <svg id="mapa" role="img" aria-label="Obras federais em andamento por município: uma bolha por cidade, com área proporcional ao que as obras custam"></svg>
+    <div id="mapa" role="img" aria-label="Obras federais em andamento no mapa do Brasil: por município ou por estado, com a cor do tipo de obra"></div>
     <div class="busca-cidade">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <input type="search" id="busca-cidade" placeholder="Buscar cidade…" autocomplete="off"
-        role="combobox" aria-expanded="false" aria-controls="lista-cidade" aria-autocomplete="list" aria-label="Buscar cidade no mapa">
+      <input type="search" id="busca-cidade" placeholder="Buscar cidade ou rodovia…" autocomplete="off"
+        role="combobox" aria-expanded="false" aria-controls="lista-cidade" aria-autocomplete="list" aria-label="Buscar cidade ou rodovia no mapa">
       <ul id="lista-cidade" role="listbox" hidden></ul>
     </div>
     <div class="legenda" id="legenda">
-      <p class="tit">O que as obras em andamento custam</p>
-      <svg id="legenda-bolhas" aria-hidden="true"></svg>
-      <p class="linha-rod"><span aria-hidden="true"></span> rodovias: obras sem cidade, na BR inteira</p>
-      <p class="nota">Fora do mapa: <span id="legenda-fora"></span> sem cidade e sem rodovia que dê para desenhar.</p>
+      <p class="tit" id="legenda-tit"></p>
+      <ul class="cores" id="legenda-cores"></ul>
+      <p class="nota" id="legenda-nota"></p>
     </div>
     <div class="cartao" id="cartao" hidden></div>
   </div>
-  <aside class="painel-mun" id="mun" aria-label="Obras da cidade escolhida">
+  <aside class="painel-mun" id="mun" aria-label="Obras do lugar escolhido">
     <div class="cab-mun">
       <h2 id="mun-nome"></h2>
       <button type="button" class="voltar" id="mun-voltar" aria-label="Fechar" title="Fechar">✕</button>
     </div>
     <p class="resumo" id="mun-resumo"></p>
+    <div class="barras-tipo" id="mun-tipos"></div>
     <p class="acoes">
       <a id="mun-cidade" href="#">Página da cidade →</a>
       <a id="mun-todas" href="#">No explorador de obras →</a>

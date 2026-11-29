@@ -86,42 +86,13 @@
 
 .mapa-bolhas .palco-todo { flex: 1; position: relative; min-height: 0; display: flex; }
 .mapa-bolhas .palco { flex: 1 1 0; position: relative; min-width: 0; }
-.mapa-bolhas #mapa { display: block; width: 100%; height: 100%; background: var(--papel); touch-action: none; cursor: grab; }
-.mapa-bolhas #mapa.arrastando { cursor: grabbing; }
 
-.mapa-bolhas .uf { fill: var(--terra); stroke: var(--contorno-uf); stroke-width: .6px; vector-effect: non-scaling-stroke; }
-.mapa-bolhas .bolha { fill: var(--bolha); fill-opacity: .3; stroke: var(--bolha-borda); stroke-width: .6px;
-        stroke-opacity: .4; vector-effect: non-scaling-stroke; cursor: pointer; }
-.mapa-bolhas .bolha.acesa { fill-opacity: .8; stroke-width: 1.6px; stroke-opacity: 1; }
-.mapa-bolhas .bolha.escolhida { fill-opacity: .95; stroke: var(--verde); stroke-width: 3px; stroke-opacity: 1; }
-.mapa-bolhas .palco-todo.com-mun .camada-bolhas circle:not(.escolhida) { display: none; }
-/* Os traços das rodovias: a grossura é o valor, em pixels, então não cresce com o zoom. */
-.mapa-bolhas .rodovia { fill: none; stroke: var(--bolha); stroke-opacity: .55; stroke-linecap: round;
-        stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; }
-.mapa-bolhas .rodovia:hover { stroke-opacity: .95; }
-.mapa-bolhas .rodovia.escolhida { stroke: var(--verde); stroke-opacity: 1; }
-.mapa-bolhas .palco-todo.com-mun .camada-rodovias path:not(.escolhida) { stroke-opacity: .12; pointer-events: none; }
-.mapa-bolhas .malha-mun { display: none; }
-.mapa-bolhas #mapa.perto .malha-mun { display: block; }
-/* A malha vive dentro do <g> do zoom: sem non-scaling-stroke, o traço cresce junto e vira uma teia. */
-.mapa-bolhas .malha-mun path { fill: transparent; stroke: var(--contorno); stroke-width: .7px;
-        vector-effect: non-scaling-stroke; pointer-events: none; }
-.mapa-bolhas #mapa.toca-mun .malha-mun path.tem { pointer-events: visibleFill; cursor: pointer; }
-.mapa-bolhas .malha-mun path.aceso { fill: var(--verde); fill-opacity: .14; stroke: var(--verde); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.mapa-bolhas .malha-mun path.escolhido { fill: var(--verde); fill-opacity: .16; stroke: var(--verde); }
 
 /* A legenda das bolhas, no canto de baixo: três círculos de referência e a ressalva do DNIT. */
 .mapa-bolhas .legenda { position: absolute; z-index: 8; left: 14px; bottom: 14px; width: 262px; padding: 10px 12px 11px;
         background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 4px 14px var(--sombra); }
 .mapa-bolhas .legenda .tit { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase;
         font-weight: 600; color: var(--tinta); }
-.mapa-bolhas .legenda svg { display: block; width: 100%; height: 62px; overflow: visible; }
-.mapa-bolhas .legenda svg circle { fill: var(--bolha); fill-opacity: .42; stroke: var(--bolha-borda); stroke-opacity: .55; }
-.mapa-bolhas .legenda svg text { font: 10.5px var(--sans); fill: var(--texto-2); text-anchor: middle; }
-.mapa-bolhas .legenda .linha-rod { display: flex; align-items: center; gap: 8px; margin: 9px 0 0;
-        font-size: 11px; color: var(--texto-2); }
-.mapa-bolhas .legenda .linha-rod span { flex: none; width: 34px; height: 4px; border-radius: 2px;
-        background: var(--bolha); opacity: .55; }
 .mapa-bolhas .legenda .nota { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--regra);
         font-size: 11px; line-height: 1.5; color: var(--texto-2); }
 .mapa-bolhas .legenda .nota b { color: var(--tinta); }
@@ -201,4 +172,59 @@
   .mapa-bolhas #painel-camada { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-width: 2px 0 0; }
   .mapa-bolhas #fundo-camada { background: rgba(0, 0, 0, .3); }
   .mapa-bolhas .cartao { width: calc(100% - 20px); left: 10px !important; right: 10px; top: auto !important; bottom: 10px; }
+}
+
+/* ---- O mapa (MapLibre sobre o OpenStreetMap) --------------------------------------------- */
+.mapa-bolhas #mapa { position: absolute; inset: 0; background: var(--papel); }
+.mapa-bolhas .maplibregl-ctrl-group { border-radius: 0; box-shadow: none; border: 1px solid var(--tinta); }
+.mapa-bolhas .maplibregl-ctrl-attrib { font-size: 10.5px; }
+.mapa-bolhas .legenda .tit { margin: 0; }
+.mapa-bolhas .legenda .nota { margin: 6px 0 0; padding: 0; border: 0; }
+
+.mapa-bolhas .frase .conta { margin: 0 0 2px auto; font-size: 12px; line-height: 1.45; color: var(--texto-2); text-align: right; }
+.mapa-bolhas .frase .ajuda { position: static; flex: none; margin-bottom: 2px; }
+
+/* Por estado: um círculo por estado, repartido pelo tipo de obra. */
+.mapa-bolhas .rosca { cursor: pointer; filter: drop-shadow(0 1px 2px rgba(25, 25, 25, .25)); }
+.mapa-bolhas .rosca svg { display: block; overflow: visible; }
+.mapa-bolhas .rosca text { font: 700 11px var(--sans); fill: #fff; paint-order: stroke; stroke: var(--tinta); stroke-width: 2.5px; text-anchor: middle; }
+.mapa-bolhas .rosca.escolhida circle.aro { stroke: var(--verde); stroke-width: 3px; }
+
+/* A repartição por tipo no painel e no cartão. */
+.mapa-bolhas .barra-tipos { display: flex; height: 8px; margin: 7px 0 6px; background: var(--papel-2); }
+.mapa-bolhas .barra-tipos i { display: block; height: 100%; }
+.mapa-bolhas .cartao .linhas-tipo, .mapa-bolhas .barras-tipo { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--texto-2); }
+.mapa-bolhas .cartao .linhas-tipo span, .mapa-bolhas .barras-tipo span { display: flex; justify-content: space-between; gap: 10px; }
+.mapa-bolhas .barras-tipo { margin-top: 8px; }
+.mapa-bolhas .barras-tipo span b { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.mapa-bolhas .barras-tipo span b i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+@media (max-width: 760px) {
+  .mapa-bolhas .frase .conta { display: none; }
+  .mapa-bolhas .legenda { display: none; }
+}
+
+/* O tipo de obra: um pedaço da frase que abre um menu, como a camada. As cores ficam na legenda do mapa. */
+.mapa-bolhas .cel.tipo-cel { flex: 0 1 220px; min-width: 170px; }
+.mapa-bolhas #abre-tipo .ponto { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-right: -2px; }
+.mapa-bolhas #fundo-tipo { position: fixed; inset: 0; z-index: 19; background: transparent; }
+.mapa-bolhas #painel-tipo { position: fixed; z-index: 20; width: 300px; max-height: 70vh; overflow: auto; padding: 6px 0;
+        background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 8px 22px var(--sombra); }
+.mapa-bolhas #painel-tipo button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 14px; border: 0;
+        background: none; font: inherit; font-size: 14px; color: var(--tinta); text-align: left; cursor: pointer; }
+.mapa-bolhas #painel-tipo button:hover { background: var(--papel-2); }
+.mapa-bolhas #painel-tipo button[aria-current="true"] { background: var(--papel-2); border-left: 3px solid var(--verde); padding-left: 11px; font-weight: 600; }
+.mapa-bolhas #painel-tipo button i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.mapa-bolhas #painel-tipo button small { margin-left: auto; font-size: 12px; color: var(--texto-2); font-weight: 400; }
+.mapa-bolhas #painel-tipo .sep { height: 1px; margin: 5px 14px; background: var(--regra); }
+
+/* As cores na legenda: duas colunas miúdas. */
+.mapa-bolhas .legenda .cores { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.mapa-bolhas .legenda .cores li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapa-bolhas .legenda .cores li i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.mapa-bolhas .legenda .cores li.apagado { opacity: .35; }
+.mapa-bolhas .legenda .nota { padding-top: 7px; margin-top: 8px; border-top: 1px solid var(--regra); }
+@media (max-width: 760px) {
+  .mapa-bolhas .cel.tipo-cel { flex: 1 1 45%; }
+  .mapa-bolhas #painel-tipo { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-width: 2px 0 0; }
+  .mapa-bolhas #fundo-tipo { background: rgba(0, 0, 0, .3); }
 }

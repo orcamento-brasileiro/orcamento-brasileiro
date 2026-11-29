@@ -19,8 +19,8 @@ import { mesAno } from "../../lib/obras-paradas";
 
 interface Mapa {
   data_base: string;
-  /** [n.º de obras, previsto em R$ mil, liberado em R$ mil, quantas paradas, previsto das paradas] */
-  total: [number, number, number, number, number];
+  /** As obras com cidade: [n.º de obras, previsto em R$ mil, liberado em R$ mil, quantas paradas, previsto das paradas, tipos] */
+  total: [number, number, number, number, number, number[][]];
   sem_cidade: [number, number];
   mun: Record<string, number[]>;
 }
@@ -43,5 +43,6 @@ const descricao = d
   .sem-dados { margin: 40px 0; color: var(--texto-3); }
 </style>
 
-{d && <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>}
+{d && <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />}
+{d && <script is:inline src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>}
 {d && <script is:inline set:html={js}></script>}

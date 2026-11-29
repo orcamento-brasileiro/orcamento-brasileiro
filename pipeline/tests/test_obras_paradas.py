@@ -46,9 +46,82 @@ class TestObrasParadas(unittest.TestCase):
         self.pasta = Path(self.tmp.name)
         self.cidades = mock.patch.object(op, "_cidades", return_value=CIDADES)
         self.cidades.start()
+        # Sem rede: a lista do SISMOB Cidadão (o código da página de cada obra da Saúde) fica vazia.
+        self.sismob = mock.patch.object(op, "_sismob", return_value={})
+        self.sismob.start()
+        # Nem o Portal Cidadão do DNIT (em qual painel cada contrato abre).
+        self.dnit = mock.patch.object(op, "_dnit", side_effect=lambda contratos: dict.fromkeys(contratos, ""))
+        self.dnit.start()
+        # Nem o PNCP (os contratos do DNIT publicados desde 2023).
+        self.pncp = mock.patch.object(op, "_pncp_dnit", return_value=[])
+        self.pncp.start()
+        self.obrasgov = mock.patch.object(op, "_obrasgov_dnit", side_effect=lambda contratos: {c[3:]: [] for c in contratos})
+        self.obrasgov.start()
+        self.codevasf = mock.patch.object(op, "_pncp_codevasf", return_value=[])
+        self.codevasf.start()
 
     def tearDown(self) -> None:
         self.cidades.stop()
+        self.sismob.stop()
+        self.dnit.stop()
+        self.pncp.stop()
+        self.obrasgov.stop()
+        self.codevasf.stop()
+
+    def test_casar_pncp(self) -> None:
+        # O "15" do TCU é a superintendência do MA (pelas obras do próprio TCU); a nota de empenho com o mesmo número
+        # não conta; o contrato de outro estado com o mesmo número também não; o par sem nada em comum cai.
+        linhas = [
+            {"Núm. Instrumento": "15 00807/2024", "Local": "Carnaubal/CE", "Empreendimento": "Restauração do pavimento da BR-222",
+             "Valor Investimento": 600_000_000},
+            {"Núm. Instrumento": "15 00999/2023", "Local": "Carnaubal/CE", "Empreendimento": "Manutenção da rodovia BR-135",
+             "Valor Investimento": 50_000_000},
+        ]
+        cidades = {("CE", "CARNAUBAL"): 2303402}
+        contrato = lambda num, ano, seq, uf, tipo, objeto, valor: {
+            "numeroContratoEmpenho": num, "anoContrato": ano, "sequencialContrato": seq, "unidadeOrgao": {"ufSigla": uf},
+            "tipoContrato": {"nome": tipo}, "objetoContrato": objeto, "valorGlobal": valor}
+        pncp = [
+            contrato("00807", 2024, 733, "CE", "Contrato (termo inicial)", "Obras de restauração do pavimento na BR-222", 622_820_241),
+            contrato("00807", 2024, 12, "CE", "Empenho", "Aquisição de caixa acústica", 900),
+            contrato("00807", 2024, 99, "SP", "Contrato (termo inicial)", "Restauração do pavimento na BR-116", 300_000_000),
+            contrato("00999", 2023, 5, "CE", "Contrato (termo inicial)", "Aquisição de água mineral", 5_000),
+        ]
+        self.assertEqual(op._casar_pncp(linhas, pncp, cidades), {"15 00807/2024": f"{op.CNPJ_DNIT}/2024/733"})
+        self.tmp.cleanup()
+
+    def test_casar_obrasgov(self) -> None:
+        # O ObrasGov acha "00922/2020" em várias superintendências: vale a que cita o estado da obra no objeto. O
+        # contrato sem candidato que faça sentido (objeto e valor diferentes) fica sem link.
+        linhas = [
+            {"Núm. Instrumento": "01 00922/2020", "Local": "Belém/PA", "Empreendimento": "Manutenção rodoviária da BR-316",
+             "Valor Investimento": 20_000_000},
+            {"Núm. Instrumento": "01 00500/2019", "Local": "Belém/PA", "Empreendimento": "Manutenção rodoviária da BR-010",
+             "Valor Investimento": 20_000_000},
+        ]
+        cidades = {("PA", "BELEM"): 1501402}
+        cands = {
+            "00922/2020": [{"id": 96469, "objeto": "Manutenção rodoviária BR-316/PA", "valor": 19_000_000},
+                           {"id": 10, "objeto": "Manutenção rodoviária BR-101/ES", "valor": 21_000_000}],
+            "00500/2019": [{"id": 11, "objeto": "Aquisição de mobiliário", "valor": 3_000}],
+        }
+        self.assertEqual(op._casar_obrasgov(linhas, cands, cidades), {"01 00922/2020": 96469})
+        r = {"Base de dados": "DNIT", "Núm. Instrumento": "01 00922/2020"}
+        self.assertEqual(op._pagina(r, {}, {"01 00922/2020": ""}, {}, {"01 00922/2020": 96469}), "cgov:96469")
+        self.tmp.cleanup()
+
+    def test_casar_codevasf(self) -> None:
+        # O número do ID do TCU é o do PNCP; nota de empenho não conta, número repetido também não.
+        c = lambda num, ano, seq, tipo="Contrato (termo inicial)": {  # noqa: E731
+            "numeroContratoEmpenho": num, "anoContrato": ano, "sequencialContrato": seq, "tipoContrato": {"nome": tipo}}
+        pncp = [c("0.0275.00", 2024, 105), c("0.0275.00", 2024, 7, "Empenho"), c("4.0031.00", 2025, 1), c("4.0031.00", 2025, 2)]
+        casados = op._casar_codevasf(pncp)
+        self.assertEqual(casados, {"0.0275.00/2024": f"{op.CNPJ_CODEVASF}/2024/105"})
+        r = {"Base de dados": "CODEVASF", "ID": "CODEVASF-0.0275.00/2024", "Núm. Instrumento": None}
+        self.assertEqual(op._pagina(r, {}, codevasf=casados), f"pncp:{op.CNPJ_CODEVASF}/2024/105")
+        self.assertIsNone(op._pagina({**r, "ID": "CODEVASF-4.0031.00/2025"}, {}, codevasf=casados))
+        for base, id_ in (("SESU", "SESU-14828"), ("SETEC", "SETEC-57531"), ("SIMEC-Outros", "SIMEC-Outros-31573")):
+            self.assertEqual(op._pagina({"Base de dados": base, "ID": id_}, {}), f"mec:{id_.rsplit('-', 1)[1]}")
         self.tmp.cleanup()
 
     def test_local(self) -> None:
@@ -102,6 +175,24 @@ class TestObrasParadas(unittest.TestCase):
         self.assertEqual(em["uf"], {"CE": [2, 500.0, 250.0, 2, 500.0], "PB": [1, 100.0, 50.0, 0, 0], "RS": [1, 100.0, 50.0, 1, 100.0]})
         self.assertEqual([o[4] for o in em["maiores"]], [300.0, 200.0, 100.0, 100.0])
         self.assertEqual(em["maiores"][0][8], 1)
+
+    def test_pagina_da_obra(self) -> None:
+        # A página pública da obra no sistema de origem: FNDE pelo código, SISMOB pelo número da proposta casado
+        # com o portal, e o convênio de seis dígitos no Portal da Transparência. O resto fica sem link.
+        sismob = {"12593563000124001": 182767}
+        dnit = {"08 00031/2015": "m", "16 00614/2013": "c", "15 00807/2024": ""}
+        casos = [
+            ({"Base de dados": "DNIT", "ID": "DNIT-1", "Núm. Instrumento": "08 00031/2015"}, "dnitm:08 00031/2015"),
+            ({"Base de dados": "DNIT", "ID": "DNIT-7411", "Núm. Instrumento": "16 00614/2013"}, "dnitc:16 00614/2013"),
+            ({"Base de dados": "SIMEC", "ID": "SIMEC-1081892", "Núm. Instrumento": "201802816"}, "fnde:1081892"),
+            ({"Base de dados": "SISMOB", "ID": "SISMOB-12593563000124001", "Núm. Instrumento": None}, "sismob:182767"),
+            ({"Base de dados": "SISMOB", "ID": "SISMOB-99999999000124001", "Núm. Instrumento": None}, None),
+            ({"Base de dados": "CAIXA", "ID": "CAIXA-1098301", "Núm. Instrumento": "968765"}, "tg:968765"),
+            ({"Base de dados": "DNIT", "ID": "DNIT-11776", "Núm. Instrumento": "15 00807/2024"}, None),
+            ({"Base de dados": "SESU", "ID": "SESU-14828", "Núm. Instrumento": None}, "mec:14828"),
+        ]
+        for linha, esperado in casos:
+            self.assertEqual(op._pagina(linha, sismob, dnit), esperado, linha["ID"])
 
     def test_todas_as_obras(self) -> None:
         gravar(self.pasta, "2026-04", [

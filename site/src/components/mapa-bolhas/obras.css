@@ -1,0 +1,218 @@
+/* O mapa das obras (/obras/mapa/), a aba "No mapa" da seção de obras. Os tokens vêm do global.css; o bloco
+   inteiro vive dentro de .mapa-bolhas. */
+.mapa-bolhas {
+  --papel-2: var(--papel-escuro); --sem-dados: #e2dccd;
+  --contorno: rgba(25, 25, 25, .18); --contorno-uf: rgba(25, 25, 25, .55); --sombra: rgba(25, 25, 25, .12);
+  /* Azul: no site, o dinheiro do governo federal é azul (o verde é o da prefeitura). */
+  --bolha: #1d4f91; --bolha-borda: #12315c; --terra: #efeade;
+  display: flex; flex-direction: column; height: calc(100dvh - 150px); min-height: 620px;
+  font-size: 14px; color: var(--tinta); background: var(--papel);
+}
+.mapa-bolhas *, .mapa-bolhas *::before, .mapa-bolhas *::after { box-sizing: border-box; }
+.mapa-bolhas [hidden] { display: none !important; }
+.mapa-bolhas h1, .mapa-bolhas h2 { letter-spacing: 0; }
+@media (max-width: 760px) { .mapa-bolhas { height: auto; min-height: 0; } .mapa-bolhas .palco-todo { min-height: 62vh; } }
+
+.mapa-bolhas header { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 0 0 9px; border-bottom: 1px solid var(--regra); }
+.mapa-bolhas .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.mapa-bolhas .frase { display: flex; align-items: flex-end; gap: 16px; min-width: 0; flex-wrap: wrap;
+        width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--margem); }
+.mapa-bolhas .cel { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mapa-bolhas .cel > span:first-child { font-family: var(--serifa); font-size: 13px; color: var(--texto-2); white-space: nowrap; }
+.mapa-bolhas .cel.oque { flex: 0 1 280px; min-width: 190px; }
+.mapa-bolhas .grupo { display: flex; border: 1px solid var(--tinta); height: 32px; }
+.mapa-bolhas .grupo button { font: inherit; font-size: 12.5px; padding: 0 9px; border: 0; background: transparent;
+        color: var(--tinta); cursor: pointer; white-space: nowrap; }
+.mapa-bolhas .grupo button + button { border-left: 1px solid var(--tinta); }
+.mapa-bolhas .grupo button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); font-weight: 600; }
+.mapa-bolhas .tk { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+        height: 32px; padding: 0 10px; font: inherit; font-family: var(--serifa); font-size: 16px;
+        font-weight: 600; text-align: left; color: var(--tinta); background: var(--papel-2);
+        border: 0; border-bottom: 2px solid var(--verde); cursor: pointer; }
+.mapa-bolhas .tk > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapa-bolhas .tk > i { font-style: normal; font-size: 12px; flex: none; }
+.mapa-bolhas .tk[aria-expanded="true"] { background: var(--tinta); color: var(--papel); border-bottom-color: var(--tinta); }
+
+.mapa-bolhas .ajuda { position: absolute; right: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); bottom: 9px;
+        width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--tinta);
+        background: transparent; color: var(--tinta); font: 600 14px var(--sans); cursor: pointer; }
+.mapa-bolhas .ajuda:hover, .mapa-bolhas .ajuda[aria-expanded="true"] { background: var(--tinta); color: var(--papel); }
+.mapa-bolhas .ajuda-caixa { position: absolute; z-index: 20; right: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); top: calc(100% - 2px);
+        width: min(420px, calc(100vw - 2 * var(--margem))); padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: var(--texto-2);
+        background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 10px 26px var(--sombra); }
+.mapa-bolhas .ajuda-caixa p { margin: 0; }
+.mapa-bolhas .ajuda-caixa p + p { margin-top: 8px; }
+.mapa-bolhas .ajuda-caixa b { color: var(--tinta); }
+.mapa-bolhas .ajuda-caixa a { color: var(--verde); }
+
+.mapa-bolhas .busca-cidade { position: absolute; z-index: 9; top: 14px; right: 14px; width: 270px; display: flex; align-items: center; gap: 8px;
+        height: 36px; padding: 0 10px; color: var(--texto-2); background: var(--papel); border: 1px solid var(--tinta);
+        box-shadow: 0 4px 14px var(--sombra); }
+.mapa-bolhas .palco-todo.com-mun .busca-cidade { right: calc(min(560px, 48%) + 14px); }
+.mapa-bolhas #busca-cidade { flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-family: var(--serifa); font-size: 15px;
+        color: var(--tinta); background: transparent; border: 0; border-radius: 0; outline: none; }
+.mapa-bolhas #busca-cidade::placeholder { color: var(--texto-3); }
+.mapa-bolhas .busca-cidade:focus-within { box-shadow: 0 0 0 2px var(--verde), 0 4px 14px var(--sombra); }
+.mapa-bolhas #lista-cidade { position: absolute; z-index: 21; top: calc(100% + 4px); left: -1px; right: -1px; max-height: 60vh;
+        overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--papel); border: 1px solid var(--tinta);
+        box-shadow: 0 8px 22px var(--sombra); }
+.mapa-bolhas #lista-cidade li { display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; cursor: pointer; }
+.mapa-bolhas #lista-cidade li[aria-selected="true"], .mapa-bolhas #lista-cidade li:hover { background: var(--papel-2); }
+.mapa-bolhas #lista-cidade b { font-family: var(--serifa); font-size: 15px; font-weight: 600; }
+.mapa-bolhas #lista-cidade small { font-size: 12px; color: var(--texto-2); }
+.mapa-bolhas #lista-cidade i { margin-left: auto; font-style: normal; font-size: 12px; color: var(--texto-2); white-space: nowrap; }
+.mapa-bolhas #lista-cidade li.nada { cursor: default; color: var(--texto-2); }
+
+.mapa-bolhas .palco-todo { flex: 1; position: relative; min-height: 0; display: flex; }
+.mapa-bolhas .palco { flex: 1 1 0; position: relative; min-width: 0; }
+
+
+/* A legenda das bolhas, no canto de baixo: três círculos de referência e a ressalva do DNIT. */
+.mapa-bolhas .legenda { position: absolute; z-index: 8; left: 14px; bottom: 14px; width: 262px; padding: 10px 12px 11px;
+        background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 4px 14px var(--sombra); }
+.mapa-bolhas .legenda .tit { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase;
+        font-weight: 600; color: var(--tinta); }
+.mapa-bolhas .legenda .nota { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--regra);
+        font-size: 11px; line-height: 1.5; color: var(--texto-2); }
+.mapa-bolhas .legenda .nota b { color: var(--tinta); }
+
+.mapa-bolhas .cartao { position: absolute; z-index: 9; width: 250px; padding: 10px 12px; pointer-events: none;
+        background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 8px 22px var(--sombra); }
+.mapa-bolhas .cartao h2 { margin: 0 0 1px; font-family: var(--serifa); font-size: 17px; font-weight: 600; }
+.mapa-bolhas .cartao h2 span { font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--texto-2); }
+.mapa-bolhas .cartao .val { font-family: var(--serifa); font-size: 22px; font-weight: 700; margin: 5px 0 1px; }
+.mapa-bolhas .cartao .val small { font: 11.5px var(--sans); color: var(--texto-2); margin-left: 3px; white-space: nowrap; }
+.mapa-bolhas .cartao .sub { font-size: 11.5px; color: var(--texto-2); line-height: 1.45; }
+.mapa-bolhas .cartao .dica { margin: 8px 0 0; font-size: 11px; color: var(--texto-3); }
+
+.mapa-bolhas .painel-mun { display: none; position: absolute; top: 0; right: 0; bottom: 0; z-index: 12; width: min(560px, 48%);
+        flex-direction: column; min-height: 0; padding: 14px 22px 0; box-shadow: -6px 0 18px var(--sombra);
+        border-left: 1px solid var(--regra); background: var(--papel); }
+.mapa-bolhas .palco-todo.com-mun .painel-mun { display: flex; }
+.mapa-bolhas .cab-mun { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mapa-bolhas .painel-mun .voltar { flex: none; width: 30px; height: 30px; padding: 0; margin-top: 2px; font: inherit; font-size: 14px; line-height: 1;
+        border: 1px solid var(--regra); background: transparent; color: var(--texto-2); cursor: pointer; }
+.mapa-bolhas .painel-mun .voltar:hover { border-color: var(--tinta); color: var(--tinta); }
+.mapa-bolhas .painel-mun h2 { margin: 4px 0 0; font-family: var(--serifa); font-size: 25px; font-weight: 700; line-height: 1.1; }
+.mapa-bolhas .painel-mun h2 small { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--texto-2); margin-left: 6px; }
+.mapa-bolhas .painel-mun .resumo { margin: 8px 0 0; font-size: 13px; color: var(--texto-2); line-height: 1.45; }
+.mapa-bolhas .painel-mun .resumo .grande { font-family: var(--serifa); font-size: 22px; font-weight: 700; color: var(--tinta); margin-right: 2px; }
+.mapa-bolhas .painel-mun .resumo .sub { display: block; font-size: 12px; color: var(--texto-3); }
+.mapa-bolhas .painel-mun .acoes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 12px; }
+.mapa-bolhas .painel-mun .acoes a, .mapa-bolhas .painel-mun .acoes button { font: inherit; padding: 0; border: 0; background: none;
+        color: var(--verde); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.mapa-bolhas .busca-linha { display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 12px; padding: 0 10px;
+        border: 1px solid var(--regra); background: var(--papel-2); color: var(--texto-2); }
+.mapa-bolhas .busca-linha input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px;
+        color: var(--tinta); outline: none; }
+.mapa-bolhas .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mapa-bolhas .chips button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--regra);
+        background: transparent; color: var(--tinta); cursor: pointer; }
+.mapa-bolhas .chips button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.mapa-bolhas .cab-lista { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
+.mapa-bolhas .cab-lista span:first-child { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--texto-2); }
+.mapa-bolhas .cab-lista span:last-child { font-size: 11px; color: var(--texto-3); }
+.mapa-bolhas #mun-lista { list-style: none; margin: 6px 0 0; padding: 0; overflow: auto; flex: 1; min-height: 0; }
+.mapa-bolhas #mun-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0;
+        border-top: 1px solid var(--regra); align-items: start; }
+.mapa-bolhas #mun-lista .nome { font-family: var(--serifa); font-size: 15px; font-weight: 600; line-height: 1.25; }
+.mapa-bolhas #mun-lista .meta { font-size: 11.5px; color: var(--texto-2); margin-top: 3px; }
+.mapa-bolhas #mun-lista .parada { color: var(--ocre, #9c6c1c); font-weight: 600; }
+.mapa-bolhas #mun-lista .valor { font-family: var(--serifa); font-size: 16px; font-weight: 700; white-space: nowrap; text-align: right; }
+.mapa-bolhas #mun-lista .valor small { display: block; font: 11px var(--sans); font-weight: 400; color: var(--texto-3); }
+/* A barra do quanto já foi feito: o cadastro informa em % e às vezes não informa nada. */
+.mapa-bolhas #mun-lista .feito { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 11px; color: var(--texto-2); }
+.mapa-bolhas #mun-lista .feito span { display: block; width: 110px; height: 7px; background: var(--papel-2); }
+.mapa-bolhas #mun-lista .feito span i { display: block; height: 7px; background: var(--bolha); }
+.mapa-bolhas #mun-lista .nada { display: block; padding: 24px 0; color: var(--texto-3); font-size: 13px; text-align: center; border: 0; }
+.mapa-bolhas #mun-mais { margin: 8px 0 12px; font: inherit; font-size: 12.5px; padding: 8px; border: 1px solid var(--regra);
+        background: transparent; color: var(--tinta); cursor: pointer; }
+
+@media (max-width: 1100px) {
+  .mapa-bolhas .palco-todo.com-mun .painel-mun { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 15; width: auto;
+          max-height: 64vh; border-left: 0; border-top: 2px solid var(--tinta); padding: 12px 14px 0; box-shadow: 0 -8px 22px var(--sombra); }
+  .mapa-bolhas .painel-mun h2 { font-size: 20px; }
+}
+@media (max-width: 760px) {
+  /* No celular o alto tem de ser curto: o que sobra é mapa. */
+  .mapa-bolhas .frase { gap: 8px 14px; }
+  .mapa-bolhas .cel > span:first-child { font-size: 12px; }
+  .mapa-bolhas .cel.oque { flex: 1 1 100%; padding-right: 36px; }
+  .mapa-bolhas .grupo { height: 30px; }
+  .mapa-bolhas .tk { height: 30px; font-size: 15px; }
+  .mapa-bolhas .busca-cidade, .mapa-bolhas .palco-todo.com-mun .busca-cidade { left: 10px; right: 10px; top: 10px; width: auto; }
+  .mapa-bolhas #busca-cidade { font-size: 16px; }   /* 16px: o iOS não dá zoom ao focar */
+  .mapa-bolhas #lista-cidade { max-height: 50vh; }
+  .mapa-bolhas .palco-todo { min-height: 56vh; }
+  .mapa-bolhas .palco-todo.com-mun .busca-cidade { display: none; }
+  .mapa-bolhas .legenda { left: 10px; right: 10px; bottom: 10px; width: auto; }
+  .mapa-bolhas .palco-todo.com-mun .legenda { display: none; }
+  .mapa-bolhas .cartao { width: calc(100% - 20px); left: 10px !important; right: 10px; top: auto !important; bottom: 10px; }
+}
+
+/* ---- O mapa (MapLibre sobre o OpenStreetMap) --------------------------------------------- */
+.mapa-bolhas #mapa { position: absolute; inset: 0; background: var(--papel); }
+.mapa-bolhas .maplibregl-ctrl-group { border-radius: 0; box-shadow: none; border: 1px solid var(--tinta); }
+.mapa-bolhas .maplibregl-ctrl-attrib { font-size: 10.5px; }
+.mapa-bolhas .legenda .tit { margin: 0; }
+.mapa-bolhas .legenda .nota { margin: 6px 0 0; padding: 0; border: 0; }
+
+.mapa-bolhas .frase .conta { margin: 0 0 2px auto; font-size: 12px; line-height: 1.45; color: var(--texto-2); text-align: right; }
+.mapa-bolhas .frase .ajuda { position: static; flex: none; margin-bottom: 2px; }
+
+/* Por estado: um círculo por estado, repartido pelo tipo de obra. */
+.mapa-bolhas .rosca { cursor: pointer; filter: drop-shadow(0 1px 2px rgba(25, 25, 25, .25)); }
+.mapa-bolhas .rosca svg { display: block; overflow: visible; }
+.mapa-bolhas .rosca text { font: 700 11px var(--sans); fill: #fff; paint-order: stroke; stroke: var(--tinta); stroke-width: 2.5px; text-anchor: middle; }
+.mapa-bolhas .rosca.escolhida circle.aro { stroke: var(--verde); stroke-width: 3px; }
+
+/* A repartição por tipo no cartão que segue o mouse. */
+.mapa-bolhas .barra-tipos { display: flex; height: 8px; margin: 7px 0 6px; background: var(--papel-2); }
+.mapa-bolhas .barra-tipos i { display: block; height: 100%; }
+.mapa-bolhas .cartao .linhas-tipo { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--texto-2); }
+.mapa-bolhas .cartao .linhas-tipo span { display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 760px) {
+  .mapa-bolhas .frase .conta { display: none; }
+  .mapa-bolhas .legenda { display: none; }
+}
+
+/* O tipo de obra: um pedaço da frase que abre um menu. As cores ficam na legenda do mapa. */
+.mapa-bolhas .cel.tipo-cel { flex: 0 1 220px; min-width: 170px; }
+.mapa-bolhas #abre-tipo .ponto { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-right: -2px; }
+.mapa-bolhas #fundo-tipo { position: fixed; inset: 0; z-index: 19; background: transparent; }
+.mapa-bolhas #painel-tipo { position: fixed; z-index: 20; width: 300px; max-height: 70vh; overflow: auto; padding: 6px 0;
+        background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 8px 22px var(--sombra); }
+.mapa-bolhas #painel-tipo button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 14px; border: 0;
+        background: none; font: inherit; font-size: 14px; color: var(--tinta); text-align: left; cursor: pointer; }
+.mapa-bolhas #painel-tipo button:hover { background: var(--papel-2); }
+.mapa-bolhas #painel-tipo button[aria-current="true"] { background: var(--papel-2); border-left: 3px solid var(--verde); padding-left: 11px; font-weight: 600; }
+.mapa-bolhas #painel-tipo button i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.mapa-bolhas #painel-tipo button small { margin-left: auto; font-size: 12px; color: var(--texto-2); font-weight: 400; }
+.mapa-bolhas #painel-tipo .sep { height: 1px; margin: 5px 14px; background: var(--regra); }
+
+/* As cores na legenda: duas colunas miúdas. */
+.mapa-bolhas .legenda .cores { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.mapa-bolhas .legenda .cores li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapa-bolhas .legenda .cores li i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.mapa-bolhas .legenda .cores li.apagado { opacity: .35; }
+.mapa-bolhas .legenda .nota { padding-top: 7px; margin-top: 8px; border-top: 1px solid var(--regra); }
+@media (max-width: 760px) {
+  .mapa-bolhas .cel.tipo-cel { flex: 1 1 45%; }
+  .mapa-bolhas #painel-tipo { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; border-width: 2px 0 0; }
+  .mapa-bolhas #fundo-tipo { background: rgba(0, 0, 0, .3); }
+}
+
+/* O mapa só aparece montado: o fundo chega do OpenStreetMap com o mundo inteiro e os nomes de países, e a
+   máscara, as camadas escondidas e as bolhas vêm depois. Até o primeiro desenho completo, fica invisível. */
+.mapa-bolhas #mapa { opacity: 0; transition: opacity .3s ease-out; }
+.mapa-bolhas #mapa.pronto { opacity: 1; }
+.mapa-bolhas .carregando { position: absolute; inset: 0; display: grid; place-items: center; margin: 0;
+        font-family: var(--serifa); font-size: 15px; color: var(--texto-3); pointer-events: none; }
+.mapa-bolhas .legenda, .mapa-bolhas .busca-cidade { transition: opacity .3s ease-out; }
+.mapa-bolhas .palco:not(.pronto) .legenda, .mapa-bolhas .palco:not(.pronto) .busca-cidade { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .mapa-bolhas #mapa, .mapa-bolhas .legenda, .mapa-bolhas .busca-cidade { transition: none; } }
+
+/* O convênio da obra no Portal da Transparência, quando ela tem um. */
+.mapa-bolhas #mun-lista .portal { display: inline-block; margin-top: 5px; font-size: 11.5px; color: var(--verde);
+        text-decoration: underline; text-underline-offset: 2px; }

@@ -122,6 +122,10 @@ fila_independente() {
   # (ver o começo de obras_paradas.py), uma vez por ano. Aqui, a cópia de referência com os valores dos convênios
   # atualizados pelo arquivo de hoje do Transferegov (~18 MB); se o Transferegov não responder, fica a cópia como está.
   pipe pode-falhar "Obras paradas (TCU e Transferegov)" obras-paradas --atualizar
+  # O traçado das rodovias federais (/obras/mapa/, os traços das obras que o TCU registra só com o estado): vem da
+  # Base Cartográfica ao Milionésimo do IBGE, 355 MB para 600 KB de saída, numa carga à mão (uv run rodovias) —
+  # o traçado das BRs não muda de um mês para o outro. Aqui só a cópia de referência.
+  pipe pode-falhar "Rodovias federais (IBGE)" rodovias --sem-baixar
   # As obras do governo de SP e das prefeituras paulistas (/obras/todas, obras_tcesp.py) não têm passo próprio: o
   # obras-paradas acima já junta a cópia de referência delas. O painel do TCE-SP responde vazio aos servidores do
   # GitHub (testado em 27/11/2026), então a carga é feita à mão no Mac (uv run obras-tcesp) e a cópia vai pelo git.

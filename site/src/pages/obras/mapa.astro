@@ -1,0 +1,52 @@
+---
+/**
+ * As obras federais no mapa (/obras/mapa/), a aba "No mapa" da seção de obras — como /emendas/mapa/ é a
+ * das emendas: um mapa próprio da seção, separado do /mapa/ de estados e cidades.
+ *
+ * Por município (uma bolha por cidade e um traço por rodovia) ou por estado (um círculo por estado,
+ * repartido pelo tipo de obra), e o clique abrindo as obras do lugar uma a uma.
+ *
+ * A marcação, o CSS e o script vêm de components/mapa-bolhas/obras.{html,css,js}: um bloco autônomo
+ * (MapLibre do CDN sobre o OpenStreetMap). Os dados são /data/mapa/obras.json (pipeline/…/obras_paradas.py:
+ * gravar_mapa), /data/mapa/rodovias.json (pipeline/…/rodovias.py) e, por lugar, os arquivos por estado do
+ * explorador (/data/obras/<UF>.json).
+ */
+import Base from "../../layouts/Base.astro";
+import AbasSecao from "../../components/AbasSecao.astro";
+import html from "../../components/mapa-bolhas/obras.html?raw";
+import css from "../../components/mapa-bolhas/obras.css?raw";
+import js from "../../components/mapa-bolhas/obras.js?raw";
+import { mesAno } from "../../lib/obras-paradas";
+
+interface Mapa {
+  data_base: string;
+  /** As obras com cidade: [n.º de obras, previsto em R$ mil, liberado em R$ mil, quantas paradas, previsto das paradas, tipos] */
+  total: [number, number, number, number, number, number[][]];
+  sem_cidade: [number, number];
+  mun: Record<string, number[]>;
+}
+const arquivos = import.meta.glob<Mapa>("../../../public/data/mapa/obras.json", { eager: true, import: "default" });
+const d: Mapa | null = Object.values(arquivos)[0] ?? null;
+const nf = new Intl.NumberFormat("pt-BR");
+const descricao = d
+  ? `Onde estão as ${nf.format(d.total[0])} obras com dinheiro federal em andamento, cidade por cidade (TCU, ${mesAno(d.data_base)}): uma bolha por cidade e as obras de cada uma, uma a uma, com quanto custam, quanto já foi liberado e quais estão paradas.`
+  : "Onde estão as obras com dinheiro federal, cidade por cidade.";
+---
+
+<Base title="Obras no mapa · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap">
+    <AbasSecao secao="obras" ativa="mapa" />
+  </div>
+  {d
+    ? <div class="mapa-bolhas" set:html={html} />
+    : <div class="wrap"><p class="sem-dados">Os dados do mapa ainda não foram gerados (<code>uv run obras-paradas --sem-baixar</code>).</p></div>}
+</Base>
+
+<style is:global set:html={css}></style>
+<style>
+  .sem-dados { margin: 40px 0; color: var(--texto-3); }
+</style>
+
+{d && <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />}
+{d && <script is:inline src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>}
+{d && <script is:inline set:html={js}></script>}

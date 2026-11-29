@@ -56,6 +56,17 @@ prefeitura. Desses, entram os cujo CNPJ (pela raiz, os 8 primeiros dígitos) est
 
 O valor de cada entidade é **tudo** o que a prefeitura pagou a ela no ano, de qualquer área, não só saúde.
 
+## A série de 2019 a 2025 não mede crescimento
+
+No painel das cidades com mais de 100 mil habitantes, a parte lançada como entidade privada sobe de 17% (2019) para
+33% (2025). Mas a conta de "serviço contratado" (3.3.90.39, aplicação direta) cai de 32% para 23% no mesmo período,
+e a soma das duas fica entre 49% e 56%. O elemento 85 (contrato de gestão) não aparece nas MSC de 2019 a 2021 e passa
+a 21% da saúde do painel em 2022. Até 2021, muitas prefeituras lançavam o pagamento à OS ou à Santa Casa como serviço
+contratado. Exemplo do `resultados.json` (`serie.exemplo_troca_de_conta`): São Bernardo do Campo lançou R$ 875 mi
+como serviço contratado em 2019 e R$ 1,36 bi como entidade privada em 2025, com o serviço contratado caindo para
+R$ 49 mi. Como o 3.3.90.39 também tem exames, aluguel e limpeza, não dá para separar quanto da subida é real. A página
+mostra as duas contas juntas e não afirma crescimento.
+
 ## Limites
 
 - **Não mede resultado.** A conta é de dinheiro. Não diz se o atendimento de uma OS é melhor ou pior, nem se sai

@@ -108,6 +108,9 @@
   .mapa-emendas .busca-linha input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px;
                        color: var(--tinta); outline: none; }
   .mapa-emendas .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  /* "De fora" não é um tipo de emenda, é um recorte: marcado com o verde da casa. */
+  .mapa-emendas .chips button[data-t="__fora"] { border-color: var(--verde); color: var(--verde); }
+  .mapa-emendas .chips button[data-t="__fora"][aria-pressed="true"] { background: var(--verde); color: var(--papel); }
   .mapa-emendas .chips button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--regra);
                   background: transparent; color: var(--tinta); cursor: pointer; }
   .mapa-emendas .chips button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }

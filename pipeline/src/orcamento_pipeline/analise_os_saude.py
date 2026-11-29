@@ -126,12 +126,33 @@ def main() -> None:
     for ano in ANOS_SERIE[:-1]:
         anos[ano] = resumos_do_ano(ano, selecionadas, not args.so_cache, args.paralelo)
     completas = [i for i in grandes if all(i in anos[a] for a in ANOS_SERIE)]
+    # A série NÃO mede crescimento: até 2021 muitas prefeituras lançavam o pagamento à OS ou à Santa Casa como
+    # "serviço contratado" (3.3.90.39, aplicação direta), e em 2022 passou a existir o elemento 85 (contrato de
+    # gestão, modalidade 50). Por isso a série grava, ao lado, a parte dos serviços contratados: a soma das duas
+    # mostra quanto da subida do "privado" é o mesmo dinheiro trocando de conta.
     serie = []
+    servico_por_ano: dict[int, dict[int, float]] = {}
     for a in ANOS_SERIE:
+        linhas = c.CacheAno(a, anexo="msc-liquidado", filtro=se.compactar).dados
+        servico_por_ano[a] = {i: sum(v for f, _, n, v in linhas.get(str(i), []) if f == "10" and n == "39039")
+                              for i in completas}
         vs = [anos[a][i] for i in completas]
         t = sum(v[0] for v in vs)
-        serie.append({"ano": a, "privado": round(sum(v[1] + v[2] + v[3] for v in vs) / t, 4) if t else None,
+        priv = sum(v[1] + v[2] + v[3] for v in vs) / t if t else None
+        serv = sum(servico_por_ano[a].values()) / t if t else None
+        serie.append({"ano": a, "privado": round(priv, 4) if priv is not None else None,
+                      "servicos_contratados": round(serv, 4) if serv is not None else None,
                       "mais_da_metade": sum(privado(v) > 0.5 for v in vs)})
+    # O exemplo: a cidade do painel cuja parte privada mais subiu de 2019 a 2025, com o que ela lançava como
+    # serviço contratado em 2019 e como entidade privada em 2025.
+    exemplo = None
+    if completas:
+        i = max(completas, key=lambda i: privado(anos[ANO][i]) - privado(anos[ANOS_SERIE[0]][i]))
+        v19, v25 = anos[ANOS_SERIE[0]][i], anos[ANO][i]
+        exemplo = {"ibge": i, "nome": cid[i]["nome"], "uf": cid[i]["uf"],
+                   "servicos_2019": round(servico_por_ano[ANOS_SERIE[0]][i]), "privado_2019": round(v19[1] + v19[2] + v19[3]),
+                   "servicos_ultimo": round(servico_por_ano[ANO][i]), "privado_ultimo": round(v25[1] + v25[2] + v25[3]),
+                   "saude_2019": round(v19[0]), "saude_ultimo": round(v25[0])}
     desde = []
     for x in mais_da_metade:
         hist = {a: round(privado(anos[a][x["ibge"]]), 4) for a in ANOS_SERIE if x["ibge"] in anos[a]}
@@ -166,7 +187,8 @@ def main() -> None:
         "painel": painel, "por_porte": por_porte, "por_uf": por_uf, "mais_da_metade": mais_da_metade,
         "maiores_valores": maiores_valores,
         "serie": {"cidades": len(completas), "corte_habitantes": GRANDE, "anos": serie,
-                  "mais_da_metade_ja_em_2019": ja_em_2019, "mais_da_metade_com_2019": com_2019, "desde": desde},
+                  "mais_da_metade_ja_em_2019": ja_em_2019, "mais_da_metade_com_2019": com_2019, "desde": desde,
+                  "exemplo_troca_de_conta": exemplo},
         "quem_recebe": {"ufs": ufs_quem, "cidades": len(quem), "entidades": entidades, "em_varias": em_varias},
     }
     texto = json.dumps(res, ensure_ascii=False, indent=1)
@@ -175,8 +197,11 @@ def main() -> None:
         destino.write_text(texto, encoding="utf-8")
     print(f"{painel['cidades']} cidades; privado {100 * painel['privado']:.1f}% (R$ {painel['privado_bi']} bi de {painel['saude_bi']} bi); "
           f"{painel['mais_da_metade']} acima da metade", flush=True)
-    print("série (cidades grandes):", [(s["ano"], s["privado"]) for s in serie], flush=True)
-    print(f"das {len(mais_da_metade)} acima da metade em {ANO}, {ja_em_2019} de {com_2019} já estavam acima em 2019", flush=True)
+    print("série (cidades grandes), privado e serviços contratados:",
+          [(s["ano"], s["privado"], s["servicos_contratados"]) for s in serie], flush=True)
+    if exemplo:
+        print(f"exemplo: {exemplo['nome']}: serviços {exemplo['servicos_2019'] / 1e6:.0f} mi em 2019, "
+              f"privado {exemplo['privado_ultimo'] / 1e6:.0f} mi em {ANO}", flush=True)
     print(f"saída: {SAIDA.relative_to(c.RAIZ)} e {COPIA.relative_to(c.RAIZ)}", flush=True)
 
 

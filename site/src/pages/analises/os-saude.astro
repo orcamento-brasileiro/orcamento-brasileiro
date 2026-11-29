@@ -24,7 +24,9 @@ const maiorEntidade = d.quem.entidades[0];
 const grande = d.porPorte[d.porPorte.length - 1];
 const pequena = d.porPorte[0];
 const VISIVEIS = 15;
-const maiorAno = d.serie ? Math.max(...d.serie.anos.map((a) => a.de100)) : 1;
+const maiorAno = d.serie ? Math.max(...d.serie.anos.map((a) => a.privado + a.servicos)) : 1;
+/** 875 → "R$ 875 milhões"; 1360 → "R$ 1,4 bilhão". */
+const mi = (v: number) => (v >= 1000 ? `R$ ${decimal(v / 1000)} ${v < 2000 ? "bilhão" : "bilhões"}` : `R$ ${nf.format(v)} milhões`);
 const altura = (v: number) => `${((v / maiorAno) * 84).toFixed(1)}%`;
 const primeiro = d.serie?.anos[0];
 const ultimo = d.serie?.anos[d.serie.anos.length - 1];
@@ -135,22 +137,42 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
         </section>
 
         {d.serie && primeiro && ultimo && (
-          <section class="parte">
-            <h2>{ultimo.de100 > primeiro.de100 ? "Vem crescendo" : "Não é de agora"}</h2>
-            <p class="texto">
-              Nas {d.serie.cidades} cidades com mais de 100 mil habitantes, a parte da saúde que vai para entidades
-              privadas foi de R$ {primeiro.de100} em {primeiro.ano} para R$ {ultimo.de100} em {ultimo.ano}, de cada R$ 100.
-              {" "}Das {d.maisDaMetade} cidades que passam mais da metade hoje, {d.serie.jaEm2019} já passavam em 2019.
+          <section class="caixa">
+            <h2>Está crescendo? Os números ainda não deixam dizer</h2>
+            <p>
+              Nas {d.serie.cidades} cidades com mais de 100 mil habitantes, a parte da saúde lançada como "entidade privada"
+              foi de R$ {primeiro.privado} em {primeiro.ano} para R$ {ultimo.privado} em {ultimo.ano}, de cada R$ 100. Parece que
+              dobrou. <strong>Mas quase tudo é o mesmo dinheiro mudando de conta.</strong>
+            </p>
+            <p>
+              Até 2021, muitas prefeituras lançavam o pagamento à OS ou à Santa Casa como "serviço contratado", na mesma conta
+              de um laboratório ou de uma empresa de limpeza. A partir de 2022, passaram a usar uma conta própria para o
+              contrato de gestão das OS. {d.serie.exemplo.nome} ({d.serie.exemplo.uf}), por exemplo, lançou {mi(d.serie.exemplo.servicos2019Mi)}{" "}
+              como serviço contratado em 2019 e {mi(d.serie.exemplo.privadoUltimoMi)} como entidade privada em {ultimo.ano}.
+              No mesmo período, o que a cidade lança como serviço contratado caiu para {mi(d.serie.exemplo.servicosUltimoMi)}.
             </p>
             <figure>
-              <figcaption>De cada R$ 100 da saúde das cidades com mais de 100 mil habitantes, quanto foi para entidades privadas, ano a ano</figcaption>
-              <div class="colunas-ano" style={`--anos: ${d.serie.anos.length}`} role="img" aria-label={d.serie.anos.map((a) => `${a.ano}: R$ ${a.de100}`).join("; ")}>
+              <figcaption>De cada R$ 100 da saúde das cidades com mais de 100 mil habitantes, ano a ano</figcaption>
+              <p class="legenda">
+                <span><i></i>lançado como entidade privada</span>
+                <span><i class="claro"></i>lançado como serviço contratado</span>
+              </p>
+              <div class="colunas-ano" style={`--anos: ${d.serie.anos.length}`} role="img"
+                aria-label={d.serie.anos.map((a) => `${a.ano}: R$ ${a.privado} como entidade privada e R$ ${a.servicos} como serviço contratado`).join("; ")}>
                 {d.serie.anos.map((a) => (
-                  <div class="coluna"><strong class="num">R$ {a.de100}</strong><i style={`height: ${altura(a.de100)}`}></i></div>
+                  <div class="coluna">
+                    <strong class="num muted">R$ {a.privado + a.servicos}</strong>
+                    <i class="claro" style={`height: ${altura(a.servicos)}`}></i>
+                    <i style={`height: ${altura(a.privado)}`}><span class="num">{a.privado}</span></i>
+                  </div>
                 ))}
               </div>
               <div class="eixo-ano" style={`--anos: ${d.serie.anos.length}`} aria-hidden="true">{d.serie.anos.map((a) => <span>{a.ano}</span>)}</div>
-              <p class="nota">Só as cidades que mandaram a prestação de contas de todos os anos. A conta começa em 2019, primeiro ano em que o Tesouro tem esse detalhe.</p>
+              <p class="nota">
+                As duas somadas foram de R$ {primeiro.privado + primeiro.servicos} para R$ {ultimo.privado + ultimo.servicos}. O
+                "serviço contratado" também tem exames, aluguel e limpeza, então não dá para separar quanto cresceu de verdade.
+                Só as cidades que mandaram a prestação de contas de todos os anos.
+              </p>
             </figure>
           </section>
         )}
@@ -342,7 +364,13 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
   .colunas-ano { display: grid; grid-template-columns: repeat(var(--anos), minmax(0, 1fr)); gap: 12px; align-items: end; height: 220px; border-bottom: 1px solid var(--regra); }
   .coluna { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
   .coluna strong { margin-bottom: 6px; font-size: 14px; }
-  .coluna i { display: block; width: 64%; background: var(--verde); }
+  .coluna i { display: block; width: 64%; background: var(--verde); position: relative; }
+  .coluna i span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 13px; font-weight: 700; color: var(--papel); }
+  .coluna .muted { color: var(--texto-3); }
+  i.claro { background: #9cc5ae !important; }
+  .legenda { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-2); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 14px; height: 14px; background: var(--verde); }
   .eixo-ano { display: grid; grid-template-columns: repeat(var(--anos), minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 14px; color: var(--texto-2); }
 
   .tabela { border-top: 1px solid var(--tinta); }

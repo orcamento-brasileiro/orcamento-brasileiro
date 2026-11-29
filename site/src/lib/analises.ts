@@ -162,9 +162,12 @@ const NOMES_UF: Record<string, string> = {
 /** 0,1932 → 19 (reais de cada R$ 100). */
 const de100 = (f: number) => Math.round(f * 100);
 const p = os.painel;
-type AnoSerie = { ano: number; privado: number | null; mais_da_metade: number };
+type AnoSerie = { ano: number; privado: number | null; servicos_contratados?: number | null; mais_da_metade: number };
 // Enquanto a série não foi baixada, "privado" vem null em todos os anos e a página esconde a parte.
-const serieOk = (os.serie.anos as AnoSerie[]).filter((a): a is AnoSerie & { privado: number } => a.privado !== null);
+const serieOk = (os.serie.anos as AnoSerie[]).filter((a): a is AnoSerie & { privado: number; servicos_contratados: number } =>
+  a.privado !== null && a.servicos_contratados != null);
+type Exemplo = { nome: string; uf: string; servicos_2019: number; privado_2019: number; servicos_ultimo: number; privado_ultimo: number };
+const exemplo = (os.serie as { exemplo_troca_de_conta?: Exemplo | null }).exemplo_troca_de_conta ?? null;
 
 export const OS_SAUDE = {
   ano: p.ano,
@@ -181,9 +184,14 @@ export const OS_SAUDE = {
   porPorte: os.por_porte.map((f) => ({ faixa: f.faixa, cidades: f.cidades, de100: de100(f.parte_do_dinheiro), maisDaMetade: f.mais_da_metade })),
   porUf: os.por_uf.map((u) => ({ uf: u.uf, nome: NOMES_UF[u.uf] ?? u.uf, de100: de100(u.privado), bi: u.privado_bi })),
   cidadesMaisDaMetade: os.mais_da_metade.map((x) => ({ nome: x.nome, uf: x.uf, pop: x.pop, de100: de100(x.privado), mi: Math.round((x.os + x.entidades + x.empresas) / 1e6) })),
-  serie: serieOk.length === os.serie.anos.length
-    ? { cidades: os.serie.cidades, anos: serieOk.map((a) => ({ ano: a.ano, de100: de100(a.privado) })),
-        jaEm2019: os.serie.mais_da_metade_ja_em_2019, com2019: os.serie.mais_da_metade_com_2019 }
+  /** A série 2019–2025 não mede crescimento: mostra o "privado" subindo e o "serviço contratado" caindo (troca de conta). */
+  serie: serieOk.length === os.serie.anos.length && exemplo
+    ? {
+        cidades: os.serie.cidades,
+        anos: serieOk.map((a) => ({ ano: a.ano, privado: de100(a.privado), servicos: de100(a.servicos_contratados) })),
+        exemplo: { nome: exemplo.nome, uf: exemplo.uf, servicos2019Mi: Math.round(exemplo.servicos_2019 / 1e6), privadoUltimoMi: Math.round(exemplo.privado_ultimo / 1e6),
+                   privado2019Mi: Math.round(exemplo.privado_2019 / 1e6), servicosUltimoMi: Math.round(exemplo.servicos_ultimo / 1e6) },
+      }
     : null,
   quem: {
     ufs: os.quem_recebe.ufs.length,

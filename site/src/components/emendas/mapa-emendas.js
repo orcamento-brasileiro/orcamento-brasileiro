@@ -90,6 +90,21 @@
     if (p) return `${p.casa}${p.partido ? ` · ${p.partido}` : ""}${p.uf ? `-${p.uf}` : ""}`;
     return colegiado(nome) ? "colegiado do Congresso" : "não achei no cadastro";
   };
+  // De que estado é a bancada, pelo próprio nome. Só bancada: a emenda de bancada é, por lei, do
+  // estado dela, então vê-la noutro estado só pode ser o endereço de quem recebeu. Um deputado de
+  // outro estado mandando para uma entidade daqui é comum e legítimo — esse não se marca.
+  const UF_BANCADA = new Map(Object.entries({
+    "Acre": "AC", "Alagoas": "AL", "Amapá": "AP", "Amazonas": "AM", "Bahia": "BA", "Ceará": "CE",
+    "Distrito Federal": "DF", "Espírito Santo": "ES", "Goiás": "GO", "Maranhão": "MA",
+    "Mato Grosso": "MT", "Mato Grosso do Sul": "MS", "Minas Gerais": "MG", "Paraná": "PR",
+    "Paraíba": "PB", "Pará": "PA", "Pernambuco": "PE", "Piauí": "PI", "Rio de Janeiro": "RJ",
+    "Rio Grande do Norte": "RN", "Rio Grande do Sul": "RS", "Rondônia": "RO", "Roraima": "RR",
+    "Santa Catarina": "SC", "Sergipe": "SE", "São Paulo": "SP", "Tocantins": "TO",
+  }));
+  function ufDaBancada(nome) {
+    const m = /^Bancada d[aeo]s? (.+)$/i.exec(nome || "");
+    return m ? UF_BANCADA.get(m[1].trim()) ?? null : null;
+  }
   /** Partido e estado, curto ("PL-SP"), para ir ao lado do nome; vazio quando não há. */
   const partidoDe = (nome) => {
     const p = caras[nome];
@@ -542,7 +557,7 @@
   let munSel = null, munDados = null, munFiltro = "", munBusca = "", munLimite = 60, munTodos = false;
   const elMun = {
     nome: document.getElementById("mun-nome"), resumo: document.getElementById("mun-resumo"),
-    filtro: document.getElementById("mun-filtro"),
+    filtro: document.getElementById("mun-filtro"), fora: document.getElementById("mun-fora"),
     busca: document.getElementById("mun-busca"), chips: document.getElementById("mun-chips"),
     conta: document.getElementById("mun-conta"), lista: document.getElementById("mun-lista"),
     mais: document.getElementById("mun-mais"),
@@ -624,6 +639,14 @@
     const t = munBusca.toLowerCase();
     return [l[0], l[1], l[6], l[7], l[8]].some((c) => c && String(c).toLowerCase().includes(t));
   });
+  // Uma emenda de bancada de outro estado que aparece aqui é pagamento a quem tem endereço na
+  // cidade: a obra é lá, o dinheiro passou por aqui. Quando o favorecido é a própria cidade
+  // (prefeitura, fundo municipal, entidade com o nome dela), não é esse caso e nada é marcado.
+  function deFora(l, d) {
+    const uf = ufDaBancada(l[1]);
+    if (!uf || uf === d.u) return null;
+    return semAcento(String(l[6] ?? "")).includes(semAcento(d.n)) ? null : uf;
+  }
   /** O número no alto é do que está em foco: o Brasil (ou o autor), ou o município aberto. */
   let totalGeral = { total: 0, n: 0 };
   // O total saiu do cabeçalho (era um número parado tomando espaço): a cidade aberta tem o dela no
@@ -685,6 +708,19 @@
       ? `<b class="grande">${brl(total)}</b> em ${todas.length.toLocaleString("pt-BR")} emendas · ${rotuloAno()}`
         + (sub ? `<span class="sub">${sub}</span>` : "")
       : `Carregando as emendas…`;
+    // Com emendas de fora na lista, uma linha explica antes que a pessoa estranhe o mapa.
+    const fora = todas.filter((l) => deFora(l, d));
+    const somaFora = fora.reduce((a, l) => a + l[5], 0);
+    elMun.fora.hidden = !munDados || !fora.length;
+    if (!elMun.fora.hidden) {
+      const ufs = [...new Set(fora.map((l) => deFora(l, d)))].sort();
+      // Com muitos estados a lista vira sopa de letrinhas: até três, nomeia; daí em diante, só o número.
+      const quais = ufs.length === 1 ? `da bancada de ${ufs[0]}`
+        : ufs.length <= 3 ? `das bancadas de ${ufs.join(", ")}`
+        : `de bancadas de ${ufs.length} estados`;
+      elMun.fora.innerHTML = `<b>${brl(somaFora)}</b> são emendas ${quais}: a obra é lá, e quem recebeu`
+        + ` o pagamento é que tem endereço em ${escapar(d.n)}.`;
+    }
     // chips por tipo, com as contagens
     const porTipo = d3.rollup(todas, (v) => v.length, (l) => l[2]);
     const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));
@@ -694,7 +730,9 @@
       .map(([t, r]) => `<button type="button" data-t="${t}" aria-pressed="${t === munFiltro}">${r}</button>`).join("");
     const f = munFiltradas();
     elMun.conta.textContent = munDados ? `${Math.min(munLimite, f.length)} de ${f.length}` : "";
-    elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map(([num, autor, tipo, a0, a1, mil, fav, area, obj]) => `
+    elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map((l) => {
+      const [num, autor, tipo, a0, a1, mil, fav, area, obj] = l, ufFora = deFora(l, d);
+      return `
       <li>
         ${cara(autor)}
         <div style="min-width:0">
@@ -707,9 +745,11 @@
             : " · sem número"}</div>
           <div class="objeto${obj ? "" : " vazio"}">${obj ? escapar(obj) : "Sem objeto informado"}</div>
           <div class="para">para <b>${escapar(fav ?? "—")}</b> · ${escapar(area ?? "—")}</div>
+          ${ufFora ? `<div class="de-fora">Emenda da bancada de ${ufFora}: a obra é lá, aqui está quem recebeu</div>` : ""}
         </div>
         <div class="valor">${brl(mil)}</div>
-      </li>`).join("")
+      </li>`;
+    }).join("")
       : `<li class="nada">${!munDados ? "" : filtroAlto() && autorSel && !munBusca && !munFiltro
         ? `${escapar(autorSel)} não mandou emendas para ${escapar(d.n)} em ${rotuloAno()}.` : "Nenhuma emenda com esse filtro."}</li>`;
     elMun.mais.hidden = f.length <= munLimite;

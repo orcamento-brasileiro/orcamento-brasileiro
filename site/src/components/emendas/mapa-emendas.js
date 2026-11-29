@@ -633,8 +633,11 @@
   const munDoAno = () => (munDados ?? []).filter((l) => noAno(l) && doFiltroAlto(l));
   /** O total da cidade sem o filtro do alto (para "ver de todos"): a série geral do município. */
   const valorSemFiltro = (d) => d.s ? (iAno === ANOS.length ? d.s.reduce((a, b) => a + b, 0) : d.s[iAno]) : 0;
+  // "De fora" não é um tipo de emenda: é o recorte das que estão aqui pelo endereço de quem recebeu.
+  const FORA = "__fora";
   const munFiltradas = () => munDoAno().filter((l) => {
-    if (munFiltro && l[2] !== munFiltro) return false;
+    if (munFiltro === FORA) { if (!deFora(l, munSel)) return false; }
+    else if (munFiltro && l[2] !== munFiltro) return false;
     if (!munBusca) return true;
     const t = munBusca.toLowerCase();
     return [l[0], l[1], l[6], l[7], l[8]].some((c) => c && String(c).toLowerCase().includes(t));
@@ -725,8 +728,9 @@
     const porTipo = d3.rollup(todas, (v) => v.length, (l) => l[2]);
     const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));
     // com um tipo só, "Todas" e ele seriam a mesma lista: não há o que escolher
-    elMun.chips.hidden = ordem.length < 2;
-    elMun.chips.innerHTML = [["", `Todas · ${todas.length}`], ...ordem.map((t) => [t, `${t} · ${porTipo.get(t)}`])]
+    elMun.chips.hidden = ordem.length < 2 && !fora.length;
+    elMun.chips.innerHTML = [["", `Todas · ${todas.length}`], ...ordem.map((t) => [t, `${t} · ${porTipo.get(t)}`]),
+      ...(fora.length ? [[FORA, `De fora · ${fora.length}`]] : [])]
       .map(([t, r]) => `<button type="button" data-t="${t}" aria-pressed="${t === munFiltro}">${r}</button>`).join("");
     const f = munFiltradas();
     elMun.conta.textContent = munDados ? `${Math.min(munLimite, f.length)} de ${f.length}` : "";

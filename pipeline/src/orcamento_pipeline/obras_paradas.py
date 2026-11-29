@@ -90,6 +90,8 @@ PACS = [None, "PAC (legado)", "Novo PAC"]
 SEM_UF = "sem-estado"
 # A rodovia no nome da obra: "na Rodovia BR-364/AC", "DA BR-364/AC", "BR 116".
 RE_BR = re.compile(r"\bBR[-\s]?(\d{3})\b", re.IGNORECASE)
+# O número de um convênio do Transferegov: seis dígitos (os contratos do DNIT e os termos do PAR têm outro feitio).
+RE_CONVENIO = re.compile(r"\d{6}")
 SEM_SETOR = "Não identificado"
 CIDADES_UF = 10
 # Código IBGE do estado (os dois primeiros dígitos do código da cidade).
@@ -393,11 +395,19 @@ def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_
         pac = r.get("Obra PAC")
         # [nome, cidade (como o TCU escreve) ou null, ibge ou null, tipo de obra, quem paga, situação, % feito,
         #  previsto, liberado, PAC]: os quatro do meio e o último são posições nas listas do índice
-        por_uf[uf or SEM_UF].append([
+        linha = [
             _nome(r["Empreendimento"]), cidade, ibge, i_setor[r.get("Setor") or SEM_SETOR], i_paga[paga(r)],
             SITUACOES.index(r["Situação"]), _pct(r.get("Exec. física")), round(_num(r["Valor Investimento"]), 2),
             round(_num(r["Valor Desbloqueado"]), 2), PACS.index(pac) if pac in PACS else 0,
-        ])
+        ]
+        # Obra paga por convênio (as da Caixa, da Funasa e parte das do FNDE) traz o número dele em "Núm.
+        # Instrumento": seis dígitos, o mesmo do Transferegov e do Portal da Transparência, que tem a página do
+        # convênio (/convenios/<número>). Vai na posição 14; as do meio ficam como as de uma obra da União
+        # (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir com as linhas de obras_tcesp.py.
+        convenio = str(r.get("Núm. Instrumento") or "").strip()
+        if RE_CONVENIO.fullmatch(convenio):
+            linha += [0, None, None, None, convenio]
+        por_uf[uf or SEM_UF].append(linha)
     for lista in por_uf.values():
         lista.sort(key=lambda t: (-t[7], t[0]))
     return {"data_base": data_base, "fonte": FONTE, "url": URL, "situacoes": SITUACOES, "setores": setores,

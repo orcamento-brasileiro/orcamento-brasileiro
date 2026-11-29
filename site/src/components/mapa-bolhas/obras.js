@@ -319,6 +319,12 @@
   const EM_ANDAMENTO = new Set([0, 1]);   // "Em execução" e "Paralisada", na ordem de indice.situacoes
   const I_PARADA = 1;
   const tipoDaObra = (o) => indice?.setores?.[o[3]];
+  // Obra paga por convênio (Caixa, Funasa, parte do FNDE) traz o número dele na posição 14 (obras_paradas.py:
+  // RE_CONVENIO). O Portal da Transparência tem a página do convênio: objeto, vigência, cada pagamento, as
+  // emendas ligadas e o caminho para o processo no Transferegov.
+  const linkConvenio = (o) => (o[14]
+    ? `<a class="portal" href="https://portaldatransparencia.gov.br/convenios/${encodeURIComponent(o[14])}" target="_blank" rel="noopener" title="O convênio ${escapar(o[14])} no Portal da Transparência: pagamentos, vigência e documentos">Convênio ${escapar(o[14])} no Portal da Transparência ↗</a>`
+    : "");
 
   async function abrirLugar(l) {
     esconder();
@@ -399,6 +405,7 @@
           <div class="meta">${escapar(paga)}${tipo && tipo !== "Não identificado" ? ` · ${escapar(tipo)}` : ""}${onde}
             · ${parada ? '<span class="parada">parada</span>' : "em execução"}</div>
           ${pct === null || pct === undefined ? "" : `<div class="feito"><span><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>${pct}% feito</div>`}
+          ${linkConvenio(o)}
         </div>
         <div class="valor">${brl((o[7] || 0) / 1e3)}<small>${o[8] ? `${brl(o[8] / 1e3)} liberados` : "nada liberado"}</small></div>
       </li>`;
@@ -414,8 +421,8 @@
   document.getElementById("mun-csv").onclick = () => {
     if (!sel || !munObras) return;
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const txt = ["obra;cidade;quem_paga;tipo;situacao;feito_pct;previsto_reais;liberado_reais",
-      ...filtradas().map((o) => [o[0], o[1], indice?.quem_paga?.[o[4]] ?? "", tipoDaObra(o) ?? "", indice?.situacoes?.[o[5]] ?? "", o[6], o[7], o[8]].map(esc).join(";"))].join("\n");
+    const txt = ["obra;cidade;quem_paga;tipo;situacao;feito_pct;previsto_reais;liberado_reais;convenio",
+      ...filtradas().map((o) => [o[0], o[1], indice?.quem_paga?.[o[4]] ?? "", tipoDaObra(o) ?? "", indice?.situacoes?.[o[5]] ?? "", o[6], o[7], o[8], o[14] ?? ""].map(esc).join(";"))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + txt], { type: "text/csv;charset=utf-8" }));
     a.download = `obras-${slugDe(sel.id)}-${slugDe(sel.nome)}.csv`;

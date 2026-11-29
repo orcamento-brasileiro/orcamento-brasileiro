@@ -271,7 +271,7 @@
   // ---- O lugar aberto: as obras dele, uma a uma ----------------------------------------------
   const elMun = {
     nome: document.getElementById("mun-nome"), resumo: document.getElementById("mun-resumo"),
-    tipos: document.getElementById("mun-tipos"), lista: document.getElementById("mun-lista"),
+    lista: document.getElementById("mun-lista"),
     conta: document.getElementById("mun-conta"), chips: document.getElementById("mun-chips"),
     busca: document.getElementById("mun-busca"), mais: document.getElementById("mun-mais"),
   };
@@ -347,9 +347,6 @@
       + `<span class="sub">${tudo[2] ? `${plural(tudo[2], "parada", "paradas")} (${brl(tudo[3])})` : "nenhuma parada"}`
       + `${tipoSel ? "" : ` · ${brl(l.d[2])} já liberados, ${Math.round((100 * l.d[2]) / Math.max(1, l.d[1]))}% do previsto`}</span>`
       + (extra ? `<span class="sub">${extra}</span>` : "");
-    const p = partes(l.d);
-    elMun.tipos.hidden = p.length < 2;
-    elMun.tipos.innerHTML = p.slice(0, 6).map(([g, v, n]) => `<span><b><i style="background:${CORES[g]}"></i>${escapar(g)} · ${nf(n)}</b><span>${brl(v)}</span></span>`).join("");
 
     if (!munObras) {
       elMun.chips.innerHTML = ""; elMun.conta.textContent = "";

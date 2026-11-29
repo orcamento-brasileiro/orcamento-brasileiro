@@ -162,7 +162,9 @@ const NOMES_UF: Record<string, string> = {
 /** 0,1932 → 19 (reais de cada R$ 100). */
 const de100 = (f: number) => Math.round(f * 100);
 const p = os.painel;
-const serieOk = os.serie.anos.filter((a) => a.privado !== null) as { ano: number; privado: number; mais_da_metade: number }[];
+type AnoSerie = { ano: number; privado: number | null; mais_da_metade: number };
+// Enquanto a série não foi baixada, "privado" vem null em todos os anos e a página esconde a parte.
+const serieOk = (os.serie.anos as AnoSerie[]).filter((a): a is AnoSerie & { privado: number } => a.privado !== null);
 
 export const OS_SAUDE = {
   ano: p.ano,

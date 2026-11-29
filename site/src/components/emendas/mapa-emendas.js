@@ -803,8 +803,32 @@
       refluir(); esconder();
     };
   };
-  grupo("#tipo", (b) => { filtroTipo = b.dataset.t; if (porAutor) pintarLista(); if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); } });
-  grupo("#ano", (b) => { iAno = +b.dataset.i; if (munSel) pintarMunicipio(); });
+  grupo("#tipo", (b) => { filtroTipo = b.dataset.t; tipoLista.value = filtroTipo; if (porAutor) pintarLista(); if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); } });
+  grupo("#ano", (b) => { iAno = +b.dataset.i; anoLista.value = String(iAno); if (munSel) pintarMunicipio(); });
+  // No celular os mesmos anos e tipos são listas: as faixas de botões não cabem numa tela estreita
+  // sem rolar e cortar. Cada par de controles mexe no mesmo estado, e um acerta o outro.
+  const tipoLista = document.getElementById("tipo-lista");
+  tipoLista.innerHTML = [...document.querySelectorAll("#tipo button")]
+    .map((b) => `<option value="${b.dataset.t}">${b.textContent}</option>`).join("");
+  tipoLista.value = filtroTipo;
+  tipoLista.onchange = () => {
+    filtroTipo = tipoLista.value;
+    for (const b of document.querySelectorAll("#tipo button")) b.ariaPressed = String(b.dataset.t === filtroTipo);
+    if (porAutor) pintarLista();
+    if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); }
+    refluir(); esconder();
+  };
+  const anoLista = document.getElementById("ano-lista");
+  anoLista.innerHTML = [
+    ...ANOS.map((a, i) => `<option value="${i}"${a === 2026 ? ' title="2026, até agora"' : ""}>${a}</option>`),
+    `<option value="${ANOS.length}" title="2014–2026 somados">tudo somado</option>`].join("");
+  anoLista.value = String(iAno);
+  anoLista.onchange = () => {
+    iAno = +anoLista.value;
+    for (const b of document.querySelectorAll("#ano button")) b.ariaPressed = String(+b.dataset.i === iAno);
+    if (munSel) pintarMunicipio();
+    refluir(); esconder();
+  };
   // Brasília não é um controle: é uma decisão de edição, explicada na nota de fonte embaixo do mapa
   // (fora deste bloco, na página), com uma saída para quem quiser ver.
   const verDf = document.getElementById("ver-df");

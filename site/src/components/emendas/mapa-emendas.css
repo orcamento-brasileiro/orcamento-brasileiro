@@ -22,6 +22,8 @@
   .mapa-emendas select.tk { width: auto; min-width: 150px; padding-right: 28px; appearance: none; -webkit-appearance: none;
               background-image: linear-gradient(45deg, transparent 50%, var(--tinta) 50%), linear-gradient(135deg, var(--tinta) 50%, transparent 50%);
               background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+  /* select.…: tem de ganhar de .tk, que vem depois e é display:flex. */
+  .mapa-emendas select.anos-lista, .mapa-emendas select.tipos-lista { display: none; }
   .mapa-emendas .grupo { display: flex; border: 1px solid var(--tinta); height: 32px; }
   .mapa-emendas .grupo button { font: inherit; font-size: 12.5px; padding: 0 9px; border: 0; background: transparent;
                   color: var(--tinta); cursor: pointer; white-space: nowrap; }
@@ -227,10 +229,23 @@
     .mapa-emendas .busca-cidade, .mapa-emendas .palco-todo.com-mun .busca-cidade { left: 10px; right: 10px; top: 10px; width: auto; }
     .mapa-emendas #busca-cidade { font-size: 16px; }   /* 16px: o iOS não dá zoom ao focar */
     .mapa-emendas #lista-cidade { max-height: 50vh; }
+    /* Os anos e os tipos viram listas: eram 20 botões tomando duas faixas inteiras da tela, e a
+       linha dos anos ainda ficava cortada. Como listas curtas, com o rótulo na frente e não em
+       cima, os três controles cabem em duas linhas e o mapa fica com o resto da tela. */
+    .mapa-emendas .frase { column-gap: 8px; }
+    .mapa-emendas .cel { flex-direction: row; align-items: center; gap: 4px; }
+    .mapa-emendas .cel > span:first-child { flex: none; }
+    .mapa-emendas .cel.oque .tk { flex: 1 1 auto; min-width: 0; }
+    .mapa-emendas #ano, .mapa-emendas #tipo { display: none; }
+    .mapa-emendas select.anos-lista, .mapa-emendas select.tipos-lista { display: block; width: max-content; min-width: 0;
+                     max-width: 100%; height: 30px; padding: 0 24px 0 8px; font-size: 14px;
+                     background-position: calc(100% - 13px) 55%, calc(100% - 8px) 55%; }
     .mapa-emendas #tipo, .mapa-emendas #ano { overflow-x: auto; scrollbar-width: none; }
     .mapa-emendas #tipo::-webkit-scrollbar, .mapa-emendas #ano::-webkit-scrollbar { display: none; }
     .mapa-emendas #tipo button, .mapa-emendas #ano button { flex: none; }
     .mapa-emendas .cel:has(#tipo), .mapa-emendas .cel:has(#ano) { flex: 1 1 100%; min-width: 0; }
+    /* Como listas, as duas cabem lado a lado numa faixa só. */
+    .mapa-emendas .cel:has(#tipo), .mapa-emendas .cel:has(#ano) { flex: 0 1 auto; }
     .mapa-emendas .ajuda { position: absolute; right: var(--margem); top: 8px; margin: 0; width: 26px; height: 26px; font-size: 13px; }
     .mapa-emendas .cel.oque { padding-right: 36px; }
     .mapa-emendas .tk { height: 30px; font-size: 15px; }

@@ -1,0 +1,3376 @@
+{
+ "painel": {
+  "ano": 2025,
+  "cidades": 4694,
+  "saude_bi": 270.9,
+  "privado_bi": 52.3,
+  "entidades_bi": 19.1,
+  "os_bi": 32.7,
+  "empresas_bi": 0.5,
+  "servidores_bi": 101.5,
+  "mais_da_metade": 57,
+  "mais_de_um_quarto": 378,
+  "nenhum": 3045,
+  "privado": 0.1932
+ },
+ "por_porte": [
+  {
+   "faixa": "até 5 mil habitantes",
+   "cidades": 1108,
+   "mediana": 0.0,
+   "parte_do_dinheiro": 0.0214,
+   "mais_da_metade": 2,
+   "mais_de_um_quarto": 18
+  },
+  {
+   "faixa": "de 5 a 10 mil habitantes",
+   "cidades": 1009,
+   "mediana": 0.0,
+   "parte_do_dinheiro": 0.0318,
+   "mais_da_metade": 2,
+   "mais_de_um_quarto": 41
+  },
+  {
+   "faixa": "de 10 a 20 mil habitantes",
+   "cidades": 1126,
+   "mediana": 0.0,
+   "parte_do_dinheiro": 0.0589,
+   "mais_da_metade": 8,
+   "mais_de_um_quarto": 90
+  },
+  {
+   "faixa": "de 20 a 50 mil habitantes",
+   "cidades": 908,
+   "mediana": 0.0003,
+   "parte_do_dinheiro": 0.0874,
+   "mais_da_metade": 15,
+   "mais_de_um_quarto": 113
+  },
+  {
+   "faixa": "de 50 a 100 mil habitantes",
+   "cidades": 279,
+   "mediana": 0.0072,
+   "parte_do_dinheiro": 0.1228,
+   "mais_da_metade": 10,
+   "mais_de_um_quarto": 48
+  },
+  {
+   "faixa": "de 100 a 500 mil habitantes",
+   "cidades": 226,
+   "mediana": 0.0404,
+   "parte_do_dinheiro": 0.1728,
+   "mais_da_metade": 14,
+   "mais_de_um_quarto": 49
+  },
+  {
+   "faixa": "mais de 500 mil habitantes",
+   "cidades": 38,
+   "mediana": 0.2577,
+   "parte_do_dinheiro": 0.3804,
+   "mais_da_metade": 6,
+   "mais_de_um_quarto": 19
+  }
+ ],
+ "por_uf": [
+  {
+   "uf": "SP",
+   "cidades": 467,
+   "privado": 0.4493,
+   "privado_bi": 29.42
+  },
+  {
+   "uf": "RJ",
+   "cidades": 75,
+   "privado": 0.321,
+   "privado_bi": 6.74
+  },
+  {
+   "uf": "CE",
+   "cidades": 118,
+   "privado": 0.1405,
+   "privado_bi": 0.79
+  },
+  {
+   "uf": "ES",
+   "cidades": 78,
+   "privado": 0.14,
+   "privado_bi": 0.68
+  },
+  {
+   "uf": "RS",
+   "cidades": 425,
+   "privado": 0.136,
+   "privado_bi": 2.19
+  },
+  {
+   "uf": "MG",
+   "cidades": 831,
+   "privado": 0.1315,
+   "privado_bi": 5.39
+  },
+  {
+   "uf": "AL",
+   "cidades": 69,
+   "privado": 0.1287,
+   "privado_bi": 0.5
+  },
+  {
+   "uf": "SC",
+   "cidades": 293,
+   "privado": 0.1013,
+   "privado_bi": 1.25
+  },
+  {
+   "uf": "BA",
+   "cidades": 308,
+   "privado": 0.0935,
+   "privado_bi": 1.25
+  },
+  {
+   "uf": "MT",
+   "cidades": 85,
+   "privado": 0.0809,
+   "privado_bi": 0.26
+  },
+  {
+   "uf": "MS",
+   "cidades": 77,
+   "privado": 0.0786,
+   "privado_bi": 0.43
+  },
+  {
+   "uf": "PR",
+   "cidades": 385,
+   "privado": 0.0779,
+   "privado_bi": 1.42
+  },
+  {
+   "uf": "PE",
+   "cidades": 174,
+   "privado": 0.0666,
+   "privado_bi": 0.65
+  },
+  {
+   "uf": "RO",
+   "cidades": 51,
+   "privado": 0.0521,
+   "privado_bi": 0.13
+  },
+  {
+   "uf": "GO",
+   "cidades": 223,
+   "privado": 0.051,
+   "privado_bi": 0.5
+  },
+  {
+   "uf": "RN",
+   "cidades": 152,
+   "privado": 0.0447,
+   "privado_bi": 0.22
+  },
+  {
+   "uf": "SE",
+   "cidades": 74,
+   "privado": 0.0292,
+   "privado_bi": 0.07
+  },
+  {
+   "uf": "PA",
+   "cidades": 139,
+   "privado": 0.0267,
+   "privado_bi": 0.25
+  },
+  {
+   "uf": "RR",
+   "cidades": 14,
+   "privado": 0.0206,
+   "privado_bi": 0.02
+  },
+  {
+   "uf": "PI",
+   "cidades": 208,
+   "privado": 0.0167,
+   "privado_bi": 0.08
+  },
+  {
+   "uf": "AC",
+   "cidades": 22,
+   "privado": 0.0124,
+   "privado_bi": 0.01
+  },
+  {
+   "uf": "MA",
+   "cidades": 212,
+   "privado": 0.008,
+   "privado_bi": 0.07
+  },
+  {
+   "uf": "PB",
+   "cidades": 30,
+   "privado": 0.0022,
+   "privado_bi": 0.0
+  },
+  {
+   "uf": "TO",
+   "cidades": 110,
+   "privado": 0.0013,
+   "privado_bi": 0.0
+  },
+  {
+   "uf": "AM",
+   "cidades": 60,
+   "privado": 0.0007,
+   "privado_bi": 0.0
+  },
+  {
+   "uf": "AP",
+   "cidades": 14,
+   "privado": 0.0,
+   "privado_bi": 0.0
+  }
+ ],
+ "mais_da_metade": [
+  {
+   "ibge": 3548708,
+   "nome": "São Bernardo do Campo",
+   "uf": "SP",
+   "pop": 832347,
+   "saude": 1544643141,
+   "privado": 0.8807,
+   "os": 1342336948,
+   "entidades": 17980235,
+   "empresas": 0,
+   "servidores": 49159630
+  },
+  {
+   "ibge": 3302700,
+   "nome": "Maricá",
+   "uf": "RJ",
+   "pop": 223938,
+   "saude": 1014767412,
+   "privado": 0.8468,
+   "os": 831192725,
+   "entidades": 28066995,
+   "empresas": 0,
+   "servidores": 74181666
+  },
+  {
+   "ibge": 3305505,
+   "nome": "Saquarema",
+   "uf": "RJ",
+   "pop": 88755,
+   "saude": 514530051,
+   "privado": 0.7814,
+   "os": 401947197,
+   "entidades": 131000,
+   "empresas": 0,
+   "servidores": 34988510
+  },
+  {
+   "ibge": 3303500,
+   "nome": "Nova Iguaçu",
+   "uf": "RJ",
+   "pop": 819134,
+   "saude": 915593124,
+   "privado": 0.7731,
+   "os": 707834549,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 114053667
+  },
+  {
+   "ibge": 3547809,
+   "nome": "Santo André",
+   "uf": "SP",
+   "pop": 776640,
+   "saude": 981568545,
+   "privado": 0.7681,
+   "os": 728188828,
+   "entidades": 25745357,
+   "empresas": 0,
+   "servidores": 107304546
+  },
+  {
+   "ibge": 3516705,
+   "nome": "Garça",
+   "uf": "SP",
+   "pop": 41395,
+   "saude": 64793440,
+   "privado": 0.7317,
+   "os": 0,
+   "entidades": 47408223,
+   "empresas": 0,
+   "servidores": 7541794
+  },
+  {
+   "ibge": 3113305,
+   "nome": "Carangola",
+   "uf": "MG",
+   "pop": 30778,
+   "saude": 123504426,
+   "privado": 0.7154,
+   "os": 0,
+   "entidades": 88357493,
+   "empresas": 0,
+   "servidores": 25226051
+  },
+  {
+   "ibge": 3170206,
+   "nome": "Uberlândia",
+   "uf": "MG",
+   "pop": 725536,
+   "saude": 1324674640,
+   "privado": 0.7124,
+   "os": 933604342,
+   "entidades": 8897648,
+   "empresas": 1156474,
+   "servidores": 125843141
+  },
+  {
+   "ibge": 3300936,
+   "nome": "Carapebus",
+   "uf": "RJ",
+   "pop": 13360,
+   "saude": 83189798,
+   "privado": 0.7085,
+   "os": 671624,
+   "entidades": 58268490,
+   "empresas": 0,
+   "servidores": 19125690
+  },
+  {
+   "ibge": 3550308,
+   "nome": "São Paulo",
+   "uf": "SP",
+   "pop": 12200180,
+   "saude": 23322750919,
+   "privado": 0.6755,
+   "os": 14052472828,
+   "entidades": 1702181043,
+   "empresas": 0,
+   "servidores": 2284537720
+  },
+  {
+   "ibge": 3525904,
+   "nome": "Jundiaí",
+   "uf": "SP",
+   "pop": 459789,
+   "saude": 1020414741,
+   "privado": 0.6729,
+   "os": 23728695,
+   "entidades": 662948338,
+   "empresas": 0,
+   "servidores": 209169196
+  },
+  {
+   "ibge": 3515186,
+   "nome": "Espírito Santo do Pinhal",
+   "uf": "SP",
+   "pop": 39700,
+   "saude": 83162109,
+   "privado": 0.6647,
+   "os": 0,
+   "entidades": 55277447,
+   "empresas": 0,
+   "servidores": 10772612
+  },
+  {
+   "ibge": 3304607,
+   "nome": "Santa Maria Madalena",
+   "uf": "RJ",
+   "pop": 9704,
+   "saude": 31167738,
+   "privado": 0.654,
+   "os": 20383700,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 6564059
+  },
+  {
+   "ibge": 3507506,
+   "nome": "Botucatu",
+   "uf": "SP",
+   "pop": 145272,
+   "saude": 184898570,
+   "privado": 0.6498,
+   "os": 88223960,
+   "entidades": 31916364,
+   "empresas": 0,
+   "servidores": 21821686
+  },
+  {
+   "ibge": 3536703,
+   "nome": "Pederneiras",
+   "uf": "SP",
+   "pop": 43897,
+   "saude": 78913754,
+   "privado": 0.6266,
+   "os": 23118813,
+   "entidades": 26326070,
+   "empresas": 0,
+   "servidores": 15148636
+  },
+  {
+   "ibge": 3151701,
+   "nome": "Poço Fundo",
+   "uf": "MG",
+   "pop": 15831,
+   "saude": 50043093,
+   "privado": 0.6239,
+   "os": 2099100,
+   "entidades": 29124462,
+   "empresas": 0,
+   "servidores": 10730921
+  },
+  {
+   "ibge": 2307254,
+   "nome": "Jijoca de Jericoacoara",
+   "uf": "CE",
+   "pop": 29472,
+   "saude": 47014255,
+   "privado": 0.6199,
+   "os": 29142264,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 12033795
+  },
+  {
+   "ibge": 4302352,
+   "nome": "Bom Princípio",
+   "uf": "RS",
+   "pop": 15619,
+   "saude": 25225575,
+   "privado": 0.6181,
+   "os": 14030485,
+   "entidades": 1562039,
+   "empresas": 0,
+   "servidores": 4555520
+  },
+  {
+   "ibge": 4304606,
+   "nome": "Canoas",
+   "uf": "RS",
+   "pop": 339133,
+   "saude": 651640392,
+   "privado": 0.6153,
+   "os": 0,
+   "entidades": 400960896,
+   "empresas": 0,
+   "servidores": 40114027
+  },
+  {
+   "ibge": 3509205,
+   "nome": "Cajamar",
+   "uf": "SP",
+   "pop": 101500,
+   "saude": 259003691,
+   "privado": 0.615,
+   "os": 158151947,
+   "entidades": 1146477,
+   "empresas": 0,
+   "servidores": 48666814
+  },
+  {
+   "ibge": 3201506,
+   "nome": "Colatina",
+   "uf": "ES",
+   "pop": 124575,
+   "saude": 290950071,
+   "privado": 0.6133,
+   "os": 0,
+   "entidades": 178450911,
+   "empresas": 0,
+   "servidores": 59308399
+  },
+  {
+   "ibge": 4308102,
+   "nome": "Feliz",
+   "uf": "RS",
+   "pop": 15174,
+   "saude": 25442864,
+   "privado": 0.6125,
+   "os": 15359336,
+   "entidades": 223631,
+   "empresas": 0,
+   "servidores": 4925997
+  },
+  {
+   "ibge": 3133105,
+   "nome": "Itanhandu",
+   "uf": "MG",
+   "pop": 15226,
+   "saude": 55546317,
+   "privado": 0.6117,
+   "os": 0,
+   "entidades": 33979385,
+   "empresas": 0,
+   "servidores": 12276160
+  },
+  {
+   "ibge": 3524402,
+   "nome": "Jacareí",
+   "uf": "SP",
+   "pop": 251591,
+   "saude": 379784422,
+   "privado": 0.6012,
+   "os": 69744483,
+   "entidades": 158581928,
+   "empresas": 0,
+   "servidores": 81023838
+  },
+  {
+   "ibge": 3502754,
+   "nome": "Araçariguama",
+   "uf": "SP",
+   "pop": 22673,
+   "saude": 48732995,
+   "privado": 0.5947,
+   "os": 0,
+   "entidades": 28982930,
+   "empresas": 0,
+   "servidores": 13997508
+  },
+  {
+   "ibge": 3507605,
+   "nome": "Bragança Paulista",
+   "uf": "SP",
+   "pop": 181556,
+   "saude": 276132301,
+   "privado": 0.5937,
+   "os": 69557539,
+   "entidades": 94384897,
+   "empresas": 0,
+   "servidores": 55707116
+  },
+  {
+   "ibge": 3538808,
+   "nome": "Piraju",
+   "uf": "SP",
+   "pop": 29027,
+   "saude": 52114183,
+   "privado": 0.5923,
+   "os": 14453762,
+   "entidades": 16415734,
+   "empresas": 0,
+   "servidores": 9246207
+  },
+  {
+   "ibge": 3552502,
+   "nome": "Suzano",
+   "uf": "SP",
+   "pop": 330710,
+   "saude": 402425401,
+   "privado": 0.5915,
+   "os": 117894064,
+   "entidades": 120148473,
+   "empresas": 0,
+   "servidores": 94555843
+  },
+  {
+   "ibge": 4201406,
+   "nome": "Araranguá",
+   "uf": "SC",
+   "pop": 72138,
+   "saude": 68862287,
+   "privado": 0.589,
+   "os": 0,
+   "entidades": 40560462,
+   "empresas": 0,
+   "servidores": 9279854
+  },
+  {
+   "ibge": 3509700,
+   "nome": "Campos do Jordão",
+   "uf": "SP",
+   "pop": 45177,
+   "saude": 77599873,
+   "privado": 0.5859,
+   "os": 44903128,
+   "entidades": 562681,
+   "empresas": 0,
+   "servidores": 12871677
+  },
+  {
+   "ibge": 3523305,
+   "nome": "Itariri",
+   "uf": "SP",
+   "pop": 15225,
+   "saude": 26912453,
+   "privado": 0.5787,
+   "os": 15575516,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 7826604
+  },
+  {
+   "ibge": 2301109,
+   "nome": "Aracati",
+   "uf": "CE",
+   "pop": 82476,
+   "saude": 82513897,
+   "privado": 0.5749,
+   "os": 36434270,
+   "entidades": 11001712,
+   "empresas": 0,
+   "servidores": 16948114
+  },
+  {
+   "ibge": 3304151,
+   "nome": "Quissamã",
+   "uf": "RJ",
+   "pop": 21749,
+   "saude": 111301328,
+   "privado": 0.5724,
+   "os": 0,
+   "entidades": 63708950,
+   "empresas": 0,
+   "servidores": 33411678
+  },
+  {
+   "ibge": 3510500,
+   "nome": "Caraguatatuba",
+   "uf": "SP",
+   "pop": 132558,
+   "saude": 284615026,
+   "privado": 0.5715,
+   "os": 91601801,
+   "entidades": 71062435,
+   "empresas": 0,
+   "servidores": 59447750
+  },
+  {
+   "ibge": 3550100,
+   "nome": "São Manuel",
+   "uf": "SP",
+   "pop": 39467,
+   "saude": 59161388,
+   "privado": 0.5702,
+   "os": 19346234,
+   "entidades": 14385973,
+   "empresas": 0,
+   "servidores": 13211251
+  },
+  {
+   "ibge": 3520707,
+   "nome": "Indiaporã",
+   "uf": "SP",
+   "pop": 4087,
+   "saude": 12704500,
+   "privado": 0.5694,
+   "os": 6639292,
+   "entidades": 594503,
+   "empresas": 0,
+   "servidores": 3355877
+  },
+  {
+   "ibge": 3542909,
+   "nome": "Ribeirão Bonito",
+   "uf": "SP",
+   "pop": 11004,
+   "saude": 15927642,
+   "privado": 0.5659,
+   "os": 0,
+   "entidades": 9013960,
+   "empresas": 0,
+   "servidores": 2752973
+  },
+  {
+   "ibge": 2306108,
+   "nome": "Irauçuba",
+   "uf": "CE",
+   "pop": 23944,
+   "saude": 31829691,
+   "privado": 0.5613,
+   "os": 17866886,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 8986907
+  },
+  {
+   "ibge": 1100304,
+   "nome": "Vilhena",
+   "uf": "RO",
+   "pop": 95599,
+   "saude": 210029461,
+   "privado": 0.557,
+   "os": 110335219,
+   "entidades": 6646783,
+   "empresas": 0,
+   "servidores": 54886539
+  },
+  {
+   "ibge": 3530607,
+   "nome": "Mogi das Cruzes",
+   "uf": "SP",
+   "pop": 471602,
+   "saude": 486999096,
+   "privado": 0.5551,
+   "os": 241568595,
+   "entidades": 28774311,
+   "empresas": 0,
+   "servidores": 91030864
+  },
+  {
+   "ibge": 3546801,
+   "nome": "Santa Isabel",
+   "uf": "SP",
+   "pop": 56635,
+   "saude": 87408139,
+   "privado": 0.5524,
+   "os": 9363793,
+   "entidades": 38923428,
+   "empresas": 0,
+   "servidores": 12637540
+  },
+  {
+   "ibge": 3513405,
+   "nome": "Cruzeiro",
+   "uf": "SP",
+   "pop": 75592,
+   "saude": 120691564,
+   "privado": 0.5456,
+   "os": 0,
+   "entidades": 65853331,
+   "empresas": 0,
+   "servidores": 41058605
+  },
+  {
+   "ibge": 3168606,
+   "nome": "Teófilo Otoni",
+   "uf": "MG",
+   "pop": 142030,
+   "saude": 330003853,
+   "privado": 0.5426,
+   "os": 0,
+   "entidades": 179046972,
+   "empresas": 0,
+   "servidores": 88698725
+  },
+  {
+   "ibge": 4215000,
+   "nome": "Rio Negrinho",
+   "uf": "SC",
+   "pop": 38531,
+   "saude": 85612098,
+   "privado": 0.5371,
+   "os": 0,
+   "entidades": 45980431,
+   "empresas": 0,
+   "servidores": 25494660
+  },
+  {
+   "ibge": 4320008,
+   "nome": "Sapucaia do Sul",
+   "uf": "RS",
+   "pop": 130554,
+   "saude": 169874878,
+   "privado": 0.5323,
+   "os": 0,
+   "entidades": 90420953,
+   "empresas": 0,
+   "servidores": 59642333
+  },
+  {
+   "ibge": 3517703,
+   "nome": "Guará",
+   "uf": "SP",
+   "pop": 18607,
+   "saude": 32531212,
+   "privado": 0.5318,
+   "os": 0,
+   "entidades": 17301015,
+   "empresas": 0,
+   "servidores": 11943233
+  },
+  {
+   "ibge": 3505708,
+   "nome": "Barueri",
+   "uf": "SP",
+   "pop": 342613,
+   "saude": 1158920892,
+   "privado": 0.527,
+   "os": 605796026,
+   "entidades": 4936630,
+   "empresas": 0,
+   "servidores": 347871658
+  },
+  {
+   "ibge": 3503901,
+   "nome": "Arujá",
+   "uf": "SP",
+   "pop": 97595,
+   "saude": 165708206,
+   "privado": 0.5268,
+   "os": 86532099,
+   "entidades": 761780,
+   "empresas": 0,
+   "servidores": 32463902
+  },
+  {
+   "ibge": 3306206,
+   "nome": "Vassouras",
+   "uf": "RJ",
+   "pop": 38081,
+   "saude": 113629453,
+   "privado": 0.5192,
+   "os": 0,
+   "entidades": 58991476,
+   "empresas": 0,
+   "servidores": 43334574
+  },
+  {
+   "ibge": 5003256,
+   "nome": "Costa Rica",
+   "uf": "MS",
+   "pop": 26187,
+   "saude": 78113245,
+   "privado": 0.5192,
+   "os": 0,
+   "entidades": 40552580,
+   "empresas": 0,
+   "servidores": 17469382
+  },
+  {
+   "ibge": 4311122,
+   "nome": "Jaquirana",
+   "uf": "RS",
+   "pop": 3692,
+   "saude": 11160859,
+   "privado": 0.5181,
+   "os": 0,
+   "entidades": 5782526,
+   "empresas": 0,
+   "servidores": 2004074
+  },
+  {
+   "ibge": 3541901,
+   "nome": "Queluz",
+   "uf": "SP",
+   "pop": 9387,
+   "saude": 15544748,
+   "privado": 0.5157,
+   "os": 0,
+   "entidades": 8017015,
+   "empresas": 0,
+   "servidores": 4836650
+  },
+  {
+   "ibge": 3304557,
+   "nome": "Rio de Janeiro",
+   "uf": "RJ",
+   "pop": 6625849,
+   "saude": 7423340856,
+   "privado": 0.513,
+   "os": 3641479200,
+   "entidades": 64841698,
+   "empresas": 101529602,
+   "servidores": 2170960225
+  },
+  {
+   "ibge": 4214805,
+   "nome": "Rio do Sul",
+   "uf": "SC",
+   "pop": 70952,
+   "saude": 172776062,
+   "privado": 0.5114,
+   "os": 0,
+   "entidades": 88361556,
+   "empresas": 0,
+   "servidores": 38278548
+  },
+  {
+   "ibge": 3510401,
+   "nome": "Capivari",
+   "uf": "SP",
+   "pop": 50954,
+   "saude": 88365587,
+   "privado": 0.5085,
+   "os": 0,
+   "entidades": 44937422,
+   "empresas": 0,
+   "servidores": 27399106
+  },
+  {
+   "ibge": 3500105,
+   "nome": "Adamantina",
+   "uf": "SP",
+   "pop": 34357,
+   "saude": 80420796,
+   "privado": 0.5069,
+   "os": 0,
+   "entidades": 40763721,
+   "empresas": 0,
+   "servidores": 20444860
+  },
+  {
+   "ibge": 3519600,
+   "nome": "Ibitinga",
+   "uf": "SP",
+   "pop": 59371,
+   "saude": 69116071,
+   "privado": 0.5021,
+   "os": 0,
+   "entidades": 34703973,
+   "empresas": 0,
+   "servidores": 21131487
+  }
+ ],
+ "maiores_valores": [
+  {
+   "ibge": 3550308,
+   "nome": "São Paulo",
+   "uf": "SP",
+   "pop": 12200180,
+   "saude": 23322750919,
+   "privado": 0.6755,
+   "os": 14052472828,
+   "entidades": 1702181043,
+   "empresas": 0,
+   "servidores": 2284537720
+  },
+  {
+   "ibge": 3304557,
+   "nome": "Rio de Janeiro",
+   "uf": "RJ",
+   "pop": 6625849,
+   "saude": 7423340856,
+   "privado": 0.513,
+   "os": 3641479200,
+   "entidades": 64841698,
+   "empresas": 101529602,
+   "servidores": 2170960225
+  },
+  {
+   "ibge": 3548708,
+   "nome": "São Bernardo do Campo",
+   "uf": "SP",
+   "pop": 832347,
+   "saude": 1544643141,
+   "privado": 0.8807,
+   "os": 1342336948,
+   "entidades": 17980235,
+   "empresas": 0,
+   "servidores": 49159630
+  },
+  {
+   "ibge": 3170206,
+   "nome": "Uberlândia",
+   "uf": "MG",
+   "pop": 725536,
+   "saude": 1324674640,
+   "privado": 0.7124,
+   "os": 933604342,
+   "entidades": 8897648,
+   "empresas": 1156474,
+   "servidores": 125843141
+  },
+  {
+   "ibge": 3302700,
+   "nome": "Maricá",
+   "uf": "RJ",
+   "pop": 223938,
+   "saude": 1014767412,
+   "privado": 0.8468,
+   "os": 831192725,
+   "entidades": 28066995,
+   "empresas": 0,
+   "servidores": 74181666
+  },
+  {
+   "ibge": 3547809,
+   "nome": "Santo André",
+   "uf": "SP",
+   "pop": 776640,
+   "saude": 981568545,
+   "privado": 0.7681,
+   "os": 728188828,
+   "entidades": 25745357,
+   "empresas": 0,
+   "servidores": 107304546
+  },
+  {
+   "ibge": 4314902,
+   "nome": "Porto Alegre",
+   "uf": "RS",
+   "pop": 1404269,
+   "saude": 2667220188,
+   "privado": 0.2726,
+   "os": 0,
+   "entidades": 726966272,
+   "empresas": 0,
+   "servidores": 481401645
+  },
+  {
+   "ibge": 3303500,
+   "nome": "Nova Iguaçu",
+   "uf": "RJ",
+   "pop": 819134,
+   "saude": 915593124,
+   "privado": 0.7731,
+   "os": 707834549,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 114053667
+  },
+  {
+   "ibge": 2927408,
+   "nome": "Salvador",
+   "uf": "BA",
+   "pop": 2610987,
+   "saude": 2871734595,
+   "privado": 0.2429,
+   "os": 676452823,
+   "entidades": 21169206,
+   "empresas": 0,
+   "servidores": 821302495
+  },
+  {
+   "ibge": 3518800,
+   "nome": "Guarulhos",
+   "uf": "SP",
+   "pop": 1383272,
+   "saude": 1542911986,
+   "privado": 0.4473,
+   "os": 648754517,
+   "entidades": 41353903,
+   "empresas": 0,
+   "servidores": 559957438
+  },
+  {
+   "ibge": 3525904,
+   "nome": "Jundiaí",
+   "uf": "SP",
+   "pop": 459789,
+   "saude": 1020414741,
+   "privado": 0.6729,
+   "os": 23728695,
+   "entidades": 662948338,
+   "empresas": 0,
+   "servidores": 209169196
+  },
+  {
+   "ibge": 4106902,
+   "nome": "Curitiba",
+   "uf": "PR",
+   "pop": 1871789,
+   "saude": 3235262807,
+   "privado": 0.2017,
+   "os": 645880651,
+   "entidades": 6750000,
+   "empresas": 0,
+   "servidores": 789635114
+  },
+  {
+   "ibge": 3505708,
+   "nome": "Barueri",
+   "uf": "SP",
+   "pop": 342613,
+   "saude": 1158920892,
+   "privado": 0.527,
+   "os": 605796026,
+   "entidades": 4936630,
+   "empresas": 0,
+   "servidores": 347871658
+  },
+  {
+   "ibge": 3552205,
+   "nome": "Sorocaba",
+   "uf": "SP",
+   "pop": 738128,
+   "saude": 1005287253,
+   "privado": 0.4859,
+   "os": 0,
+   "entidades": 488437882,
+   "empresas": 0,
+   "servidores": 358371959
+  },
+  {
+   "ibge": 3549904,
+   "nome": "São José dos Campos",
+   "uf": "SP",
+   "pop": 725419,
+   "saude": 1100245579,
+   "privado": 0.415,
+   "os": 0,
+   "entidades": 456589336,
+   "empresas": 0,
+   "servidores": 223915508
+  }
+ ],
+ "serie": {
+  "cidades": 0,
+  "corte_habitantes": 100000,
+  "anos": [
+   {
+    "ano": 2019,
+    "privado": null,
+    "mais_da_metade": 0
+   },
+   {
+    "ano": 2020,
+    "privado": null,
+    "mais_da_metade": 0
+   },
+   {
+    "ano": 2021,
+    "privado": null,
+    "mais_da_metade": 0
+   },
+   {
+    "ano": 2022,
+    "privado": null,
+    "mais_da_metade": 0
+   },
+   {
+    "ano": 2023,
+    "privado": null,
+    "mais_da_metade": 0
+   },
+   {
+    "ano": 2024,
+    "privado": null,
+    "mais_da_metade": 0
+   },
+   {
+    "ano": 2025,
+    "privado": null,
+    "mais_da_metade": 0
+   }
+  ],
+  "mais_da_metade_ja_em_2019": 0,
+  "mais_da_metade_com_2019": 6,
+  "desde": [
+   {
+    "ibge": 3548708,
+    "nome": "São Bernardo do Campo",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.8807
+    }
+   },
+   {
+    "ibge": 3302700,
+    "nome": "Maricá",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.8468
+    }
+   },
+   {
+    "ibge": 3305505,
+    "nome": "Saquarema",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.7814
+    }
+   },
+   {
+    "ibge": 3303500,
+    "nome": "Nova Iguaçu",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.7731
+    }
+   },
+   {
+    "ibge": 3547809,
+    "nome": "Santo André",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.7681
+    }
+   },
+   {
+    "ibge": 3516705,
+    "nome": "Garça",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.7317
+    }
+   },
+   {
+    "ibge": 3113305,
+    "nome": "Carangola",
+    "uf": "MG",
+    "por_ano": {
+     "2019": 0.0663,
+     "2025": 0.7154
+    }
+   },
+   {
+    "ibge": 3170206,
+    "nome": "Uberlândia",
+    "uf": "MG",
+    "por_ano": {
+     "2025": 0.7124
+    }
+   },
+   {
+    "ibge": 3300936,
+    "nome": "Carapebus",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.7085
+    }
+   },
+   {
+    "ibge": 3550308,
+    "nome": "São Paulo",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.6755
+    }
+   },
+   {
+    "ibge": 3525904,
+    "nome": "Jundiaí",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.6729
+    }
+   },
+   {
+    "ibge": 3515186,
+    "nome": "Espírito Santo do Pinhal",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.6647
+    }
+   },
+   {
+    "ibge": 3304607,
+    "nome": "Santa Maria Madalena",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.654
+    }
+   },
+   {
+    "ibge": 3507506,
+    "nome": "Botucatu",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.6498
+    }
+   },
+   {
+    "ibge": 3536703,
+    "nome": "Pederneiras",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.6266
+    }
+   },
+   {
+    "ibge": 3151701,
+    "nome": "Poço Fundo",
+    "uf": "MG",
+    "por_ano": {
+     "2025": 0.6239
+    }
+   },
+   {
+    "ibge": 2307254,
+    "nome": "Jijoca de Jericoacoara",
+    "uf": "CE",
+    "por_ano": {
+     "2019": 0.0009,
+     "2025": 0.6199
+    }
+   },
+   {
+    "ibge": 4302352,
+    "nome": "Bom Princípio",
+    "uf": "RS",
+    "por_ano": {
+     "2025": 0.6181
+    }
+   },
+   {
+    "ibge": 4304606,
+    "nome": "Canoas",
+    "uf": "RS",
+    "por_ano": {
+     "2025": 0.6153
+    }
+   },
+   {
+    "ibge": 3509205,
+    "nome": "Cajamar",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.615
+    }
+   },
+   {
+    "ibge": 3201506,
+    "nome": "Colatina",
+    "uf": "ES",
+    "por_ano": {
+     "2025": 0.6133
+    }
+   },
+   {
+    "ibge": 4308102,
+    "nome": "Feliz",
+    "uf": "RS",
+    "por_ano": {
+     "2025": 0.6125
+    }
+   },
+   {
+    "ibge": 3133105,
+    "nome": "Itanhandu",
+    "uf": "MG",
+    "por_ano": {
+     "2019": 0.0005,
+     "2025": 0.6117
+    }
+   },
+   {
+    "ibge": 3524402,
+    "nome": "Jacareí",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.6012
+    }
+   },
+   {
+    "ibge": 3502754,
+    "nome": "Araçariguama",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5947
+    }
+   },
+   {
+    "ibge": 3507605,
+    "nome": "Bragança Paulista",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5937
+    }
+   },
+   {
+    "ibge": 3538808,
+    "nome": "Piraju",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5923
+    }
+   },
+   {
+    "ibge": 3552502,
+    "nome": "Suzano",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5915
+    }
+   },
+   {
+    "ibge": 4201406,
+    "nome": "Araranguá",
+    "uf": "SC",
+    "por_ano": {
+     "2025": 0.589
+    }
+   },
+   {
+    "ibge": 3509700,
+    "nome": "Campos do Jordão",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5859
+    }
+   },
+   {
+    "ibge": 3523305,
+    "nome": "Itariri",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5787
+    }
+   },
+   {
+    "ibge": 2301109,
+    "nome": "Aracati",
+    "uf": "CE",
+    "por_ano": {
+     "2019": 0.1655,
+     "2025": 0.5749
+    }
+   },
+   {
+    "ibge": 3304151,
+    "nome": "Quissamã",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.5724
+    }
+   },
+   {
+    "ibge": 3510500,
+    "nome": "Caraguatatuba",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5715
+    }
+   },
+   {
+    "ibge": 3550100,
+    "nome": "São Manuel",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5702
+    }
+   },
+   {
+    "ibge": 3520707,
+    "nome": "Indiaporã",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5694
+    }
+   },
+   {
+    "ibge": 3542909,
+    "nome": "Ribeirão Bonito",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5659
+    }
+   },
+   {
+    "ibge": 2306108,
+    "nome": "Irauçuba",
+    "uf": "CE",
+    "por_ano": {
+     "2019": 0.0,
+     "2025": 0.5613
+    }
+   },
+   {
+    "ibge": 1100304,
+    "nome": "Vilhena",
+    "uf": "RO",
+    "por_ano": {
+     "2019": 0.0452,
+     "2025": 0.557
+    }
+   },
+   {
+    "ibge": 3530607,
+    "nome": "Mogi das Cruzes",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5551
+    }
+   },
+   {
+    "ibge": 3546801,
+    "nome": "Santa Isabel",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5524
+    }
+   },
+   {
+    "ibge": 3513405,
+    "nome": "Cruzeiro",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5456
+    }
+   },
+   {
+    "ibge": 3168606,
+    "nome": "Teófilo Otoni",
+    "uf": "MG",
+    "por_ano": {
+     "2025": 0.5426
+    }
+   },
+   {
+    "ibge": 4215000,
+    "nome": "Rio Negrinho",
+    "uf": "SC",
+    "por_ano": {
+     "2025": 0.5371
+    }
+   },
+   {
+    "ibge": 4320008,
+    "nome": "Sapucaia do Sul",
+    "uf": "RS",
+    "por_ano": {
+     "2025": 0.5323
+    }
+   },
+   {
+    "ibge": 3517703,
+    "nome": "Guará",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5318
+    }
+   },
+   {
+    "ibge": 3505708,
+    "nome": "Barueri",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.527
+    }
+   },
+   {
+    "ibge": 3503901,
+    "nome": "Arujá",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5268
+    }
+   },
+   {
+    "ibge": 3306206,
+    "nome": "Vassouras",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.5192
+    }
+   },
+   {
+    "ibge": 5003256,
+    "nome": "Costa Rica",
+    "uf": "MS",
+    "por_ano": {
+     "2025": 0.5192
+    }
+   },
+   {
+    "ibge": 4311122,
+    "nome": "Jaquirana",
+    "uf": "RS",
+    "por_ano": {
+     "2025": 0.5181
+    }
+   },
+   {
+    "ibge": 3541901,
+    "nome": "Queluz",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5157
+    }
+   },
+   {
+    "ibge": 3304557,
+    "nome": "Rio de Janeiro",
+    "uf": "RJ",
+    "por_ano": {
+     "2025": 0.513
+    }
+   },
+   {
+    "ibge": 4214805,
+    "nome": "Rio do Sul",
+    "uf": "SC",
+    "por_ano": {
+     "2025": 0.5114
+    }
+   },
+   {
+    "ibge": 3510401,
+    "nome": "Capivari",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5085
+    }
+   },
+   {
+    "ibge": 3500105,
+    "nome": "Adamantina",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5069
+    }
+   },
+   {
+    "ibge": 3519600,
+    "nome": "Ibitinga",
+    "uf": "SP",
+    "por_ano": {
+     "2025": 0.5021
+    }
+   }
+  ]
+ },
+ "quem_recebe": {
+  "ufs": [
+   "AC",
+   "AM",
+   "CE",
+   "ES",
+   "MG",
+   "PB",
+   "PE",
+   "PR",
+   "RS",
+   "SC",
+   "SP",
+   "TO"
+  ],
+  "cidades": 1910,
+  "entidades": [
+   {
+    "nome": "SPDM - ASSOCIAÇÃO PAULISTA PARA O DESENVOLVIMENTO DA MEDICINA",
+    "raiz_cnpj": "61699567",
+    "tipo": "sem fins",
+    "pago": 5745088708,
+    "cidades": 9,
+    "ufs": [
+     "MG",
+     "RS",
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)",
+     "Uberlândia (MG)",
+     "São José dos Campos (SP)",
+     "Diadema (SP)",
+     "Barueri (SP)",
+     "Santo André (SP)",
+     "Praia Grande (SP)",
+     "Porto Alegre (RS)",
+     "Jacareí (SP)"
+    ]
+   },
+   {
+    "nome": "FUNDACAO DO ABC - COMPLEXO DE SAUDE DESAO BERNARDO DO CAMPO",
+    "raiz_cnpj": "57571275",
+    "tipo": "os",
+    "pago": 2738864847,
+    "cidades": 6,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Bernardo do Campo (SP)",
+     "Santo André (SP)",
+     "São Caetano do Sul (SP)",
+     "Mauá (SP)",
+     "Mogi das Cruzes (SP)",
+     "Itatiba (SP)"
+    ]
+   },
+   {
+    "nome": "CENTRO DE ESTUDOS E PESQUISAS DR JOAO AMORIM",
+    "raiz_cnpj": "66518267",
+    "tipo": "sem fins",
+    "pago": 1994392596,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)",
+     "Campinas (SP)",
+     "Mogi das Cruzes (SP)",
+     "São José dos Campos (SP)",
+     "Peruíbe (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOCIAÇÃO SAUDE DA FAMILIA",
+    "raiz_cnpj": "68311216",
+    "tipo": "sem fins",
+    "pago": 1993068789,
+    "cidades": 1,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)"
+    ]
+   },
+   {
+    "nome": "CASA DE SAUDE SANTA MARCELINA",
+    "raiz_cnpj": "60742616",
+    "tipo": "sem fins",
+    "pago": 1756401079,
+    "cidades": 1,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO NACIONAL DE TECNOLOGIA E SAUDE",
+    "raiz_cnpj": "11344038",
+    "tipo": "sem fins",
+    "pago": 1289330202,
+    "cidades": 4,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)",
+     "Suzano (SP)",
+     "Itaquaquecetuba (SP)",
+     "Bertioga (SP)"
+    ]
+   },
+   {
+    "nome": "IRMANDADE DA SANTA CASA DE MISERICORDIA DE SAO BERNARDO DO CAMPO",
+    "raiz_cnpj": "47708771",
+    "tipo": "sem fins",
+    "pago": 976606124,
+    "cidades": 14,
+    "ufs": [
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Guarulhos (SP)",
+     "Osasco (SP)",
+     "Barueri (SP)",
+     "Florianópolis (SC)",
+     "Caieiras (SP)",
+     "Ferraz de Vasconcelos (SP)",
+     "São Vicente (SP)",
+     "Caçapava (SP)",
+     "Mairinque (SP)",
+     "Mogi das Cruzes (SP)",
+     "Boituva (SP)",
+     "Santa Isabel (SP)",
+     "Mairiporã (SP)",
+     "Juquitiba (SP)"
+    ]
+   },
+   {
+    "nome": "SOCIEDADE BENEFICENTE ISRAELITA BRAS HOSPITAL ALBERT EINSTEIN",
+    "raiz_cnpj": "60765823",
+    "tipo": "sem fins",
+    "pago": 827722230,
+    "cidades": 1,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)"
+    ]
+   },
+   {
+    "nome": "SANTA CASA DE MISERICORDIA DE BELO HORIZONTE",
+    "raiz_cnpj": "17209891",
+    "tipo": "sem fins",
+    "pago": 687564107,
+    "cidades": 1,
+    "ufs": [
+     "MG"
+    ],
+    "onde": [
+     "Belo Horizonte (MG)"
+    ]
+   },
+   {
+    "nome": "SERVICO SOCIAL DA CONSTRUCAO CIVIL DO ESTADO DE SAO PAULO SECONCISP",
+    "raiz_cnpj": "61687356",
+    "tipo": "sem fins",
+    "pago": 679802090,
+    "cidades": 1,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)"
+    ]
+   },
+   {
+    "nome": "FUNDACAO ESTATAL DE ATENCAO ESPECIALIZADA EM SAUDE DE CURITIBA (FEAES - CURITIBA)",
+    "raiz_cnpj": "14814139",
+    "tipo": "os",
+    "pago": 645880651,
+    "cidades": 1,
+    "ufs": [
+     "PR"
+    ],
+    "onde": [
+     "Curitiba (PR)"
+    ]
+   },
+   {
+    "nome": "IRMANDADE DA SANTA CASA DE MISERICORDIA DE PORTO ALEGRE",
+    "raiz_cnpj": "92815000",
+    "tipo": "sem fins",
+    "pago": 567146280,
+    "cidades": 4,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Porto Alegre (RS)",
+     "Gravataí (RS)",
+     "Canoas (RS)",
+     "Nova Santa Rita (RS)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO HOSPITALAR VILA NOVA",
+    "raiz_cnpj": "04994418",
+    "tipo": "sem fins",
+    "pago": 526235573,
+    "cidades": 11,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Porto Alegre (RS)",
+     "Campo Bom (RS)",
+     "Guaíba (RS)",
+     "Charqueadas (RS)",
+     "Santo Antônio da Patrulha (RS)",
+     "Tapes (RS)",
+     "Taquara (RS)",
+     "Arroio dos Ratos (RS)",
+     "Cristal (RS)",
+     "Sarandi (RS)",
+     "Butiá (RS)"
+    ]
+   },
+   {
+    "nome": "BENEFICENCIA HOSPITALAR DE CESARIO LANGE",
+    "raiz_cnpj": "50351626",
+    "tipo": "sem fins",
+    "pago": 509589162,
+    "cidades": 16,
+    "ufs": [
+     "MG",
+     "PR",
+     "RS",
+     "SP"
+    ],
+    "onde": [
+     "Guarulhos (SP)",
+     "Osasco (SP)",
+     "Taboão da Serra (SP)",
+     "Bebedouro (SP)",
+     "Araucária (PR)",
+     "Bragança Paulista (SP)",
+     "Tatuí (SP)",
+     "Mogi das Cruzes (SP)",
+     "Jacutinga (MG)",
+     "Cesário Lange (SP)",
+     "Iperó (SP)",
+     "São José do Norte (RS)",
+     "Nazaré Paulista (SP)",
+     "Guareí (SP)",
+     "Piedade (SP)",
+     "Alambari (SP)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL DE CARIDADE S.VICENTE DE PAULA",
+    "raiz_cnpj": "50944198",
+    "tipo": "sem fins",
+    "pago": 482072253,
+    "cidades": 1,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Jundiaí (SP)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DAS PEQUENAS MISSIONARIAS DE MARIA IMACULADA",
+    "raiz_cnpj": "60194990",
+    "tipo": "sem fins",
+    "pago": 388648607,
+    "cidades": 3,
+    "ufs": [
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Itajaí (SC)",
+     "São José dos Campos (SP)",
+     "Caraguatatuba (SP)"
+    ]
+   },
+   {
+    "nome": "SERVICO SOCIAL AUTONOMO - SSA CONTAGEM",
+    "raiz_cnpj": "44025407",
+    "tipo": "sem fins",
+    "pago": 369631569,
+    "cidades": 1,
+    "ufs": [
+     "MG"
+    ],
+    "onde": [
+     "Contagem (MG)"
+    ]
+   },
+   {
+    "nome": "MISSAO SAL DA TERRA",
+    "raiz_cnpj": "20734604",
+    "tipo": "sem fins",
+    "pago": 360447252,
+    "cidades": 1,
+    "ufs": [
+     "MG"
+    ],
+    "onde": [
+     "Uberlândia (MG)"
+    ]
+   },
+   {
+    "nome": "FUNDACAO DE DESENVOLVIMENTO DA PESQUISA",
+    "raiz_cnpj": "18720938",
+    "tipo": "sem fins",
+    "pago": 360293696,
+    "cidades": 1,
+    "ufs": [
+     "MG"
+    ],
+    "onde": [
+     "Belo Horizonte (MG)"
+    ]
+   },
+   {
+    "nome": "Santa Casa de Misericordia Chavantes",
+    "raiz_cnpj": "73027690",
+    "tipo": "sem fins",
+    "pago": 337537190,
+    "cidades": 10,
+    "ufs": [
+     "ES",
+     "MG",
+     "PR",
+     "SP"
+    ],
+    "onde": [
+     "Taubaté (SP)",
+     "Betim (MG)",
+     "Serra (ES)",
+     "Itu (SP)",
+     "Nova Serrana (MG)",
+     "Capão Bonito (SP)",
+     "Rio Negro (PR)",
+     "São Pedro do Turvo (SP)",
+     "Chavantes (SP)",
+     "Óleo (SP)"
+    ]
+   }
+  ],
+  "em_varias": [
+   {
+    "nome": "SPDM - ASSOCIAÇÃO PAULISTA PARA O DESENVOLVIMENTO DA MEDICINA",
+    "raiz_cnpj": "61699567",
+    "tipo": "sem fins",
+    "pago": 5745088708,
+    "cidades": 9,
+    "ufs": [
+     "MG",
+     "RS",
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)",
+     "Uberlândia (MG)",
+     "São José dos Campos (SP)",
+     "Diadema (SP)",
+     "Barueri (SP)",
+     "Santo André (SP)",
+     "Praia Grande (SP)",
+     "Porto Alegre (RS)",
+     "Jacareí (SP)"
+    ]
+   },
+   {
+    "nome": "FUNDACAO DO ABC - COMPLEXO DE SAUDE DESAO BERNARDO DO CAMPO",
+    "raiz_cnpj": "57571275",
+    "tipo": "os",
+    "pago": 2738864847,
+    "cidades": 6,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Bernardo do Campo (SP)",
+     "Santo André (SP)",
+     "São Caetano do Sul (SP)",
+     "Mauá (SP)",
+     "Mogi das Cruzes (SP)",
+     "Itatiba (SP)"
+    ]
+   },
+   {
+    "nome": "CENTRO DE ESTUDOS E PESQUISAS DR JOAO AMORIM",
+    "raiz_cnpj": "66518267",
+    "tipo": "sem fins",
+    "pago": 1994392596,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "São Paulo (SP)",
+     "Campinas (SP)",
+     "Mogi das Cruzes (SP)",
+     "São José dos Campos (SP)",
+     "Peruíbe (SP)"
+    ]
+   },
+   {
+    "nome": "IRMANDADE DA SANTA CASA DE MISERICORDIA DE SAO BERNARDO DO CAMPO",
+    "raiz_cnpj": "47708771",
+    "tipo": "sem fins",
+    "pago": 976606124,
+    "cidades": 14,
+    "ufs": [
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Guarulhos (SP)",
+     "Osasco (SP)",
+     "Barueri (SP)",
+     "Florianópolis (SC)",
+     "Caieiras (SP)",
+     "Ferraz de Vasconcelos (SP)",
+     "São Vicente (SP)",
+     "Caçapava (SP)",
+     "Mairinque (SP)",
+     "Mogi das Cruzes (SP)",
+     "Boituva (SP)",
+     "Santa Isabel (SP)",
+     "Mairiporã (SP)",
+     "Juquitiba (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO HOSPITALAR VILA NOVA",
+    "raiz_cnpj": "04994418",
+    "tipo": "sem fins",
+    "pago": 526235573,
+    "cidades": 11,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Porto Alegre (RS)",
+     "Campo Bom (RS)",
+     "Guaíba (RS)",
+     "Charqueadas (RS)",
+     "Santo Antônio da Patrulha (RS)",
+     "Tapes (RS)",
+     "Taquara (RS)",
+     "Arroio dos Ratos (RS)",
+     "Cristal (RS)",
+     "Sarandi (RS)",
+     "Butiá (RS)"
+    ]
+   },
+   {
+    "nome": "BENEFICENCIA HOSPITALAR DE CESARIO LANGE",
+    "raiz_cnpj": "50351626",
+    "tipo": "sem fins",
+    "pago": 509589162,
+    "cidades": 16,
+    "ufs": [
+     "MG",
+     "PR",
+     "RS",
+     "SP"
+    ],
+    "onde": [
+     "Guarulhos (SP)",
+     "Osasco (SP)",
+     "Taboão da Serra (SP)",
+     "Bebedouro (SP)",
+     "Araucária (PR)",
+     "Bragança Paulista (SP)",
+     "Tatuí (SP)",
+     "Mogi das Cruzes (SP)",
+     "Jacutinga (MG)",
+     "Cesário Lange (SP)",
+     "Iperó (SP)",
+     "São José do Norte (RS)",
+     "Nazaré Paulista (SP)",
+     "Guareí (SP)",
+     "Piedade (SP)",
+     "Alambari (SP)"
+    ]
+   },
+   {
+    "nome": "Santa Casa de Misericordia Chavantes",
+    "raiz_cnpj": "73027690",
+    "tipo": "sem fins",
+    "pago": 337537190,
+    "cidades": 10,
+    "ufs": [
+     "ES",
+     "MG",
+     "PR",
+     "SP"
+    ],
+    "onde": [
+     "Taubaté (SP)",
+     "Betim (MG)",
+     "Serra (ES)",
+     "Itu (SP)",
+     "Nova Serrana (MG)",
+     "Capão Bonito (SP)",
+     "Rio Negro (PR)",
+     "São Pedro do Turvo (SP)",
+     "Chavantes (SP)",
+     "Óleo (SP)"
+    ]
+   },
+   {
+    "nome": "SOCIEDADE BENEFICENTE CAMINHO DE DAMASCO",
+    "raiz_cnpj": "48211585",
+    "tipo": "sem fins",
+    "pago": 330479332,
+    "cidades": 5,
+    "ufs": [
+     "MG",
+     "SP"
+    ],
+    "onde": [
+     "Cubatão (SP)",
+     "Itu (SP)",
+     "Jacareí (SP)",
+     "Iturama (MG)",
+     "Garça (SP)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO ESPERANCA",
+    "raiz_cnpj": "10779749",
+    "tipo": "sem fins",
+    "pago": 299923116,
+    "cidades": 11,
+    "ufs": [
+     "CE",
+     "ES",
+     "SP"
+    ],
+    "onde": [
+     "Itapipoca (CE)",
+     "Taubaté (SP)",
+     "Bragança Paulista (SP)",
+     "Cariacica (ES)",
+     "Serra (ES)",
+     "Pacajus (CE)",
+     "Pindamonhangaba (SP)",
+     "Irauçuba (CE)",
+     "Itapajé (CE)",
+     "Milhã (CE)",
+     "Aparecida (SP)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL E MATERNIDADE THEREZINHA DE JESUS",
+    "raiz_cnpj": "21583042",
+    "tipo": "sem fins",
+    "pago": 280421636,
+    "cidades": 5,
+    "ufs": [
+     "MG",
+     "SP"
+    ],
+    "onde": [
+     "Juiz de Fora (MG)",
+     "São José dos Campos (SP)",
+     "Timóteo (MG)",
+     "Jacareí (SP)",
+     "Nova Serrana (MG)"
+    ]
+   },
+   {
+    "nome": "SOCIEDADE SULINA DIVINA PROVIDENCIA",
+    "raiz_cnpj": "87317764",
+    "tipo": "sem fins",
+    "pago": 261414858,
+    "cidades": 15,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Porto Alegre (RS)",
+     "Estrela (RS)",
+     "Arroio do Meio (RS)",
+     "Progresso (RS)",
+     "Cruzeiro do Sul (RS)",
+     "Fazenda Vilanova (RS)",
+     "Forquetinha (RS)",
+     "Imigrante (RS)",
+     "Capitão (RS)",
+     "Colinas (RS)",
+     "Pouso Novo (RS)",
+     "Westfália (RS)",
+     "Putinga (RS)",
+     "Boqueirão do Leão (RS)",
+     "Sério (RS)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL SAO CAMILO MATERNIDADE SAO VICENTE DE PAULO",
+    "raiz_cnpj": "60975737",
+    "tipo": "sem fins",
+    "pago": 258286629,
+    "cidades": 20,
+    "ufs": [
+     "CE",
+     "ES",
+     "MG",
+     "PR",
+     "RS",
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Itapipoca (CE)",
+     "Tianguá (CE)",
+     "Tauá (CE)",
+     "Mariana (MG)",
+     "Limoeiro do Norte (CE)",
+     "Itabirito (MG)",
+     "Nova Venécia (ES)",
+     "Imbituba (SC)",
+     "Águas de Lindóia (SP)",
+     "Resplendor (MG)",
+     "Aimorés (MG)",
+     "União da Vitória (PR)",
+     "Porto União (SC)",
+     "Ribeirão do Pinhal (PR)",
+     "Lindóia (SP)",
+     "Santa Rita do Itueto (MG)",
+     "Paula Freitas (PR)",
+     "Porto Vitória (PR)",
+     "Tapera (RS)",
+     "Matos Costa (SC)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO MARIA SCHMITT DE DESENVOLVIMENTO DE ENSINO, ASSISTENCIA SOCIAL E SAUDE DO CIDADAO",
+    "raiz_cnpj": "28700530",
+    "tipo": "sem fins",
+    "pago": 234186767,
+    "cidades": 28,
+    "ufs": [
+     "RS",
+     "SC"
+    ],
+    "onde": [
+     "Itajaí (SC)",
+     "Criciúma (SC)",
+     "Lages (SC)",
+     "Chapecó (SC)",
+     "Osório (RS)",
+     "São José (SC)",
+     "Itapema (SC)",
+     "Balneário Camboriú (SC)",
+     "Luiz Alves (SC)",
+     "Itapoá (SC)",
+     "Cocal do Sul (SC)",
+     "São Bento do Sul (SC)",
+     "Nova Veneza (SC)",
+     "Armazém (SC)",
+     "Tangará (SC)",
+     "Petrolândia (SC)",
+     "Balneário Gaivota (SC)",
+     "São Francisco de Paula (RS)",
+     "Guarujá do Sul (SC)",
+     "Caxambu do Sul (SC)",
+     "Campo Belo do Sul (SC)",
+     "Timbé do Sul (SC)",
+     "Bom Jardim da Serra (SC)",
+     "Maracajá (SC)",
+     "Cerro Negro (SC)",
+     "Morro Grande (SC)",
+     "Guatambú (SC)",
+     "Capão Alto (SC)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO ALPHA DE MEDICINA PARA SAUDE",
+    "raiz_cnpj": "14512229",
+    "tipo": "sem fins",
+    "pago": 204336496,
+    "cidades": 6,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Cubatão (SP)",
+     "Poá (SP)",
+     "Osasco (SP)",
+     "Mairiporã (SP)",
+     "Mogi das Cruzes (SP)",
+     "Arujá (SP)"
+    ]
+   },
+   {
+    "nome": "IRMANDADE DA SANTA CASA DE MISERICORDIA DE PASSOS",
+    "raiz_cnpj": "23278898",
+    "tipo": "sem fins",
+    "pago": 199200204,
+    "cidades": 7,
+    "ufs": [
+     "MG"
+    ],
+    "onde": [
+     "Passos (MG)",
+     "São João Batista do Glória (MG)",
+     "São José da Barra (MG)",
+     "Alpinópolis (MG)",
+     "Nova Resende (MG)",
+     "Fortaleza de Minas (MG)",
+     "Bom Jesus da Penha (MG)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO HOSPITALAR BENEFICIENTE DO BRASIL",
+    "raiz_cnpj": "45349461",
+    "tipo": "sem fins",
+    "pago": 191071489,
+    "cidades": 9,
+    "ufs": [
+     "MG",
+     "SP"
+    ],
+    "onde": [
+     "Taboão da Serra (SP)",
+     "Timóteo (MG)",
+     "Araguari (MG)",
+     "Garça (SP)",
+     "Santa Cruz das Palmeiras (SP)",
+     "São Manuel (SP)",
+     "Bilac (SP)",
+     "Gabriel Monteiro (SP)",
+     "Piacatu (SP)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE DESENVOLVIMENTO, ENSINO E ASSISTENCIA A SAUDE",
+    "raiz_cnpj": "24006302",
+    "tipo": "sem fins",
+    "pago": 183732656,
+    "cidades": 8,
+    "ufs": [
+     "PR",
+     "RS",
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Caxias do Sul (RS)",
+     "Araucária (PR)",
+     "Lençóis Paulista (SP)",
+     "São Leopoldo (RS)",
+     "Palhoça (SC)",
+     "Canoinhas (SC)",
+     "Timbó (SC)",
+     "Jaguaruna (SC)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO BOM JESUS",
+    "raiz_cnpj": "06339994",
+    "tipo": "sem fins",
+    "pago": 172114215,
+    "cidades": 5,
+    "ufs": [
+     "PE",
+     "PR",
+     "SP"
+    ],
+    "onde": [
+     "Cotia (SP)",
+     "Itapevi (SP)",
+     "Cianorte (PR)",
+     "Guarujá (SP)",
+     "Jurema (PE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO BRASILEIRO DE SAUDE, ENSINO, PESQUISA E EXTENSAO P",
+    "raiz_cnpj": "07836454",
+    "tipo": "sem fins",
+    "pago": 169638906,
+    "cidades": 7,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Porto Alegre (RS)",
+     "Canoas (RS)",
+     "Rio Grande (RS)",
+     "São Lourenço do Sul (RS)",
+     "Pelotas (RS)",
+     "São José do Norte (RS)",
+     "Rio Pardo (RS)"
+    ]
+   },
+   {
+    "nome": "BENEFICENCIA CAMILIANA DO SUL",
+    "raiz_cnpj": "83506030",
+    "tipo": "sem fins",
+    "pago": 150875886,
+    "cidades": 17,
+    "ufs": [
+     "PR",
+     "RS",
+     "SC"
+    ],
+    "onde": [
+     "Concórdia (SC)",
+     "Biguaçu (SC)",
+     "Encantado (RS)",
+     "Seara (SC)",
+     "Quilombo (SC)",
+     "Itá (SC)",
+     "Ipumirim (SC)",
+     "Roca Sales (RS)",
+     "Palmeira (PR)",
+     "Muçum (RS)",
+     "Anta Gorda (RS)",
+     "Relvado (RS)",
+     "Doutor Ricardo (RS)",
+     "Nova Bréscia (RS)",
+     "Vespasiano Corrêa (RS)",
+     "Coqueiro Baixo (RS)",
+     "Formosa do Sul (SC)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO DA REDEH DE BENEFICENCIA CRISTA",
+    "raiz_cnpj": "86324860",
+    "tipo": "sem fins",
+    "pago": 132779638,
+    "cidades": 9,
+    "ufs": [
+     "SC"
+    ],
+    "onde": [
+     "Itapema (SC)",
+     "Navegantes (SC)",
+     "São João Batista (SC)",
+     "Porto Belo (SC)",
+     "Massaranduba (SC)",
+     "Bombinhas (SC)",
+     "Araquari (SC)",
+     "Taió (SC)",
+     "Rio dos Cedros (SC)"
+    ]
+   },
+   {
+    "nome": "CENTRO DE PESQUISAS EM DOENCAS HEPATO RENAIS DO CE",
+    "raiz_cnpj": "05312376",
+    "tipo": "sem fins",
+    "pago": 130672571,
+    "cidades": 7,
+    "ufs": [
+     "CE"
+    ],
+    "onde": [
+     "Eusébio (CE)",
+     "Jijoca de Jericoacoara (CE)",
+     "Ubajara (CE)",
+     "Varjota (CE)",
+     "Tianguá (CE)",
+     "Cascavel (CE)",
+     "Frecheirinha (CE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO NACIONAL DE PESQUISA E GESTÃO EM SAÚDE - INSAÚDE",
+    "raiz_cnpj": "44563716",
+    "tipo": "sem fins",
+    "pago": 124631805,
+    "cidades": 6,
+    "ufs": [
+     "MG",
+     "PR",
+     "RS",
+     "SP"
+    ],
+    "onde": [
+     "Santos (SP)",
+     "Viamão (RS)",
+     "Muriaé (MG)",
+     "Bernardino de Campos (SP)",
+     "Sengés (PR)",
+     "Timburi (SP)"
+    ]
+   },
+   {
+    "nome": "FUNDACAO VIDA",
+    "raiz_cnpj": "30091618",
+    "tipo": "sem fins",
+    "pago": 112272678,
+    "cidades": 13,
+    "ufs": [
+     "PE"
+    ],
+    "onde": [
+     "Tupanatinga (PE)",
+     "Inajá (PE)",
+     "Saloá (PE)",
+     "Águas Belas (PE)",
+     "Correntes (PE)",
+     "Jupi (PE)",
+     "Lagoa do Ouro (PE)",
+     "Brejão (PE)",
+     "Itaíba (PE)",
+     "Paranatama (PE)",
+     "Jurema (PE)",
+     "Venturosa (PE)",
+     "Pedra (PE)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL MAHATMA GANDHI",
+    "raiz_cnpj": "47078019",
+    "tipo": "sem fins",
+    "pago": 109763716,
+    "cidades": 9,
+    "ufs": [
+     "ES",
+     "RS",
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Carapicuíba (SP)",
+     "Araçatuba (SP)",
+     "Arujá (SP)",
+     "Mafra (SC)",
+     "São José (SC)",
+     "Carazinho (RS)",
+     "Itapoá (SC)",
+     "Viradouro (SP)",
+     "Alfredo Chaves (ES)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE ESTUDOS E PESQUISAS HUMANIZA - IEPH",
+    "raiz_cnpj": "27450038",
+    "tipo": "sem fins",
+    "pago": 108100152,
+    "cidades": 6,
+    "ufs": [
+     "CE",
+     "PR"
+    ],
+    "onde": [
+     "Juazeiro do Norte (CE)",
+     "Arapongas (PR)",
+     "Pinhais (PR)",
+     "Tianguá (CE)",
+     "União da Vitória (PR)",
+     "Piraquara (PR)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO BENEFICENTE DE PIRANGI",
+    "raiz_cnpj": "51804771",
+    "tipo": "sem fins",
+    "pago": 107558833,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Botucatu (SP)",
+     "Vista Alegre do Alto (SP)",
+     "São Manuel (SP)",
+     "Taiaçu (SP)",
+     "Ouroeste (SP)"
+    ]
+   },
+   {
+    "nome": "SOCIEDADE BENEFICENCIA E CARIDADE DE LAJEADO",
+    "raiz_cnpj": "91162511",
+    "tipo": "sem fins",
+    "pago": 98782123,
+    "cidades": 11,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Lajeado (RS)",
+     "Santa Clara do Sul (RS)",
+     "Canudos do Vale (RS)",
+     "Travesseiro (RS)",
+     "Marques de Souza (RS)",
+     "Boqueirão do Leão (RS)",
+     "Capitão (RS)",
+     "Doutor Ricardo (RS)",
+     "Sério (RS)",
+     "São José do Herval (RS)",
+     "Dois Lajeados (RS)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO PRAXIS DE EDUCACAO, CULTURA E ACAO SOCIAL",
+    "raiz_cnpj": "05481950",
+    "tipo": "sem fins",
+    "pago": 91908219,
+    "cidades": 6,
+    "ufs": [
+     "CE"
+    ],
+    "onde": [
+     "São Gonçalo do Amarante (CE)",
+     "Camocim (CE)",
+     "São Benedito (CE)",
+     "Ibiapina (CE)",
+     "Varjota (CE)",
+     "Solonópole (CE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO EXCELENCIA DE GESTAO E OPERACIONALIZACAO-IE",
+    "raiz_cnpj": "08562903",
+    "tipo": "sem fins",
+    "pago": 87899957,
+    "cidades": 6,
+    "ufs": [
+     "CE"
+    ],
+    "onde": [
+     "Tauá (CE)",
+     "Mauriti (CE)",
+     "Umirim (CE)",
+     "Madalena (CE)",
+     "Graça (CE)",
+     "Ibaretama (CE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE GESTAO SOCIAL DE PERNAMBUCO - IGESPE",
+    "raiz_cnpj": "35667831",
+    "tipo": "sem fins",
+    "pago": 87858109,
+    "cidades": 19,
+    "ufs": [
+     "PE"
+    ],
+    "onde": [
+     "Bonito (PE)",
+     "Catende (PE)",
+     "Cortês (PE)",
+     "Xexéu (PE)",
+     "São Joaquim do Monte (PE)",
+     "Cachoeirinha (PE)",
+     "São José do Egito (PE)",
+     "Arcoverde (PE)",
+     "Maraial (PE)",
+     "Água Preta (PE)",
+     "Aliança (PE)",
+     "Riacho das Almas (PE)",
+     "Sertânia (PE)",
+     "Belém de Maria (PE)",
+     "Ibirajuba (PE)",
+     "Vicência (PE)",
+     "Chã de Alegria (PE)",
+     "Barra de Guabiraba (PE)",
+     "Quipapá (PE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO BENEFICENTE DE HABITACAO, DE ASSISTENCIA SOCIAL, DE EDUCACAO E SAUDE - IBHASES",
+    "raiz_cnpj": "11421131",
+    "tipo": "sem fins",
+    "pago": 82497111,
+    "cidades": 8,
+    "ufs": [
+     "PR",
+     "SC",
+     "SP"
+    ],
+    "onde": [
+     "Florianópolis (SC)",
+     "Biguaçu (SC)",
+     "Piraí do Sul (PR)",
+     "Paraibuna (SP)",
+     "Santa Branca (SP)",
+     "Sarapuí (SP)",
+     "Imaruí (SC)",
+     "Sengés (PR)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO REVIVER BRASIL",
+    "raiz_cnpj": "08720669",
+    "tipo": "sem fins",
+    "pago": 78395569,
+    "cidades": 13,
+    "ufs": [
+     "PE"
+    ],
+    "onde": [
+     "Bom Conselho (PE)",
+     "Gameleira (PE)",
+     "Águas Belas (PE)",
+     "Nazaré da Mata (PE)",
+     "Água Preta (PE)",
+     "Araçoiaba (PE)",
+     "Catende (PE)",
+     "Machados (PE)",
+     "Betânia (PE)",
+     "Ribeirão (PE)",
+     "Correntes (PE)",
+     "Buenos Aires (PE)",
+     "Tracunhaém (PE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE GESTAO E CIDADANIA",
+    "raiz_cnpj": "24127105",
+    "tipo": "sem fins",
+    "pago": 77200479,
+    "cidades": 7,
+    "ufs": [
+     "CE"
+    ],
+    "onde": [
+     "Horizonte (CE)",
+     "Itapipoca (CE)",
+     "Quixadá (CE)",
+     "Morada Nova (CE)",
+     "Tejuçuoca (CE)",
+     "Maracanaú (CE)",
+     "Mombaça (CE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE SAUDE SANTA CLARA",
+    "raiz_cnpj": "08325231",
+    "tipo": "sem fins",
+    "pago": 75805560,
+    "cidades": 8,
+    "ufs": [
+     "PR",
+     "RS",
+     "SC"
+    ],
+    "onde": [
+     "Itajaí (SC)",
+     "Garuva (SC)",
+     "São José (SC)",
+     "Roncador (PR)",
+     "Balneário Barra do Sul (SC)",
+     "Bom Jesus (RS)",
+     "Candói (PR)",
+     "Foz do Jordão (PR)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO SANTE",
+    "raiz_cnpj": "08776971",
+    "tipo": "sem fins",
+    "pago": 61948254,
+    "cidades": 7,
+    "ufs": [
+     "PR",
+     "SC"
+    ],
+    "onde": [
+     "Francisco Beltrão (PR)",
+     "Guaramirim (SC)",
+     "Dionísio Cerqueira (SC)",
+     "Campo Alegre (SC)",
+     "Itapiranga (SC)",
+     "Romelândia (SC)",
+     "Barra Bonita (SC)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE DESENVOLVIMENTO CENTRAL DO NORDESTE - IDCN",
+    "raiz_cnpj": "08653578",
+    "tipo": "sem fins",
+    "pago": 54369488,
+    "cidades": 6,
+    "ufs": [
+     "PE"
+    ],
+    "onde": [
+     "Vitória de Santo Antão (PE)",
+     "Panelas (PE)",
+     "São João (PE)",
+     "João Alfredo (PE)",
+     "Condado (PE)",
+     "Jurema (PE)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO SANTA DULCE",
+    "raiz_cnpj": "35764774",
+    "tipo": "sem fins",
+    "pago": 49231776,
+    "cidades": 8,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Registro (SP)",
+     "Ribeirão Branco (SP)",
+     "Jacupiranga (SP)",
+     "Sete Barras (SP)",
+     "Iporanga (SP)",
+     "Pedro de Toledo (SP)",
+     "Guapiara (SP)",
+     "Barra do Turvo (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO BENEFICENTE DE DESENVOLVIMENTO SOCIAL E CULTURAL ABEDESC",
+    "raiz_cnpj": "11151946",
+    "tipo": "sem fins",
+    "pago": 47120467,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Ourinhos (SP)",
+     "Santa Cruz do Rio Pardo (SP)",
+     "Roseira (SP)",
+     "Cajuru (SP)",
+     "Cássia dos Coqueiros (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOCIAÇÃO LAR SÃO FRANCISCO DE ASSIS NA PROVIDÊNCIA DE DEUS",
+    "raiz_cnpj": "53221255",
+    "tipo": "sem fins",
+    "pago": 44647807,
+    "cidades": 8,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Adamantina (SP)",
+     "Jaci (SP)",
+     "Nhandeara (SP)",
+     "Pirajuí (SP)",
+     "Lucélia (SP)",
+     "Pacaembu (SP)",
+     "Inúbia Paulista (SP)",
+     "Mariápolis (SP)"
+    ]
+   },
+   {
+    "nome": "IRMANDADE DA STA. CASA DE MISERICOR. E M",
+    "raiz_cnpj": "47617584",
+    "tipo": "sem fins",
+    "pago": 34962831,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Dracena (SP)",
+     "Irapuru (SP)",
+     "Panorama (SP)",
+     "Paulicéia (SP)",
+     "Monte Castelo (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO BENEFICENTE OURO BRANCO",
+    "raiz_cnpj": "89781173",
+    "tipo": "sem fins",
+    "pago": 34178515,
+    "cidades": 5,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Teutônia (RS)",
+     "Paverama (RS)",
+     "Westfália (RS)",
+     "Poço das Antas (RS)",
+     "Bom Retiro do Sul (RS)"
+    ]
+   },
+   {
+    "nome": "ASSOCIAÇÃO FILHAS DE SÃO CAMILO",
+    "raiz_cnpj": "61986402",
+    "tipo": "sem fins",
+    "pago": 33828293,
+    "cidades": 7,
+    "ufs": [
+     "MG",
+     "PR",
+     "RS",
+     "SP"
+    ],
+    "onde": [
+     "Conchal (SP)",
+     "Cruzília (MG)",
+     "Resende Costa (MG)",
+     "Matelândia (PR)",
+     "Riozinho (RS)",
+     "Ramilândia (PR)",
+     "Minduri (MG)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL SAO JOAO BATISTA",
+    "raiz_cnpj": "91616805",
+    "tipo": "sem fins",
+    "pago": 26756944,
+    "cidades": 7,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Nova Prata (RS)",
+     "Nova Araçá (RS)",
+     "Protásio Alves (RS)",
+     "Paraí (RS)",
+     "São Jorge (RS)",
+     "Guabiju (RS)",
+     "André da Rocha (RS)"
+    ]
+   },
+   {
+    "nome": "FUNDACAO HOSPITALAR SANTA TEREZINHA DE ERECHIM",
+    "raiz_cnpj": "89421259",
+    "tipo": "os",
+    "pago": 24925037,
+    "cidades": 18,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Erechim (RS)",
+     "Getúlio Vargas (RS)",
+     "Barão de Cotegipe (RS)",
+     "Gaurama (RS)",
+     "Campinas do Sul (RS)",
+     "Marcelino Ramos (RS)",
+     "Viadutos (RS)",
+     "Estação (RS)",
+     "Áurea (RS)",
+     "Jacutinga (RS)",
+     "Severiano de Almeida (RS)",
+     "Paulo Bento (RS)",
+     "Quatro Irmãos (RS)",
+     "Mariano Moro (RS)",
+     "Três Arroios (RS)",
+     "Carlos Gomes (RS)",
+     "Floriano Peixoto (RS)",
+     "Charrua (RS)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO BENEFICENTE SIGS - SERVICO DE INOVACAO E GESTAO EM SAUDE",
+    "raiz_cnpj": "04309847",
+    "tipo": "sem fins",
+    "pago": 22252756,
+    "cidades": 9,
+    "ufs": [
+     "MG"
+    ],
+    "onde": [
+     "Campos Gerais (MG)",
+     "Boa Esperança (MG)",
+     "Campo do Meio (MG)",
+     "Senador Amaral (MG)",
+     "Andradas (MG)",
+     "Borda da Mata (MG)",
+     "Congonhal (MG)",
+     "Juruaia (MG)",
+     "Lambari (MG)"
+    ]
+   },
+   {
+    "nome": "CONSORCIO DESENV REGIAO GOV DE SJBVISTA",
+    "raiz_cnpj": "52356268",
+    "tipo": "sem fins",
+    "pago": 21395898,
+    "cidades": 7,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Tambaú (SP)",
+     "São Sebastião da Grama (SP)",
+     "Santa Cruz das Palmeiras (SP)",
+     "Divinolândia (SP)",
+     "Mococa (SP)",
+     "Vargem Grande do Sul (SP)",
+     "Santo Antônio do Jardim (SP)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE DESENVOLVIMENTO HUMANO",
+    "raiz_cnpj": "10443512",
+    "tipo": "sem fins",
+    "pago": 18470833,
+    "cidades": 9,
+    "ufs": [
+     "PE"
+    ],
+    "onde": [
+     "Macaparana (PE)",
+     "Trindade (PE)",
+     "Cabrobó (PE)",
+     "Salgadinho (PE)",
+     "Jatobá (PE)",
+     "São Vicente Ferrer (PE)",
+     "Jurema (PE)",
+     "Riacho das Almas (PE)",
+     "Barra de Guabiraba (PE)"
+    ]
+   },
+   {
+    "nome": "ASSOC. HOSPITALAR BENEF. STO ANTONIO",
+    "raiz_cnpj": "08579164",
+    "tipo": "sem fins",
+    "pago": 15235799,
+    "cidades": 20,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Tenente Portela (RS)",
+     "Redentora (RS)",
+     "Palmitinho (RS)",
+     "Coronel Bicaco (RS)",
+     "Constantina (RS)",
+     "Miraguaí (RS)",
+     "Liberato Salzano (RS)",
+     "Pinheirinho do Vale (RS)",
+     "Humaitá (RS)",
+     "Derrubadas (RS)",
+     "Erval Seco (RS)",
+     "Campo Novo (RS)",
+     "Vista Alegre (RS)",
+     "Vicente Dutra (RS)",
+     "Barra do Guarita (RS)",
+     "Chapada (RS)",
+     "Chiapetta (RS)",
+     "Dois Irmãos das Missões (RS)",
+     "Bom Progresso (RS)",
+     "Novo Xingu (RS)"
+    ]
+   },
+   {
+    "nome": "SOLUTION GESTAO PUBLICA",
+    "raiz_cnpj": "17795008",
+    "tipo": "sem fins",
+    "pago": 15127373,
+    "cidades": 8,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Ouroeste (SP)",
+     "Barra do Chapéu (SP)",
+     "Avaí (SP)",
+     "Ocauçu (SP)",
+     "Álvaro de Carvalho (SP)",
+     "Presidente Alves (SP)",
+     "Lutécia (SP)",
+     "Platina (SP)"
+    ]
+   },
+   {
+    "nome": "IRMANDADE DA SANTA CASA DE MISERICÓRDIA DE TUPI PAULISTA",
+    "raiz_cnpj": "72699119",
+    "tipo": "sem fins",
+    "pago": 13947662,
+    "cidades": 7,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Tupi Paulista (SP)",
+     "Monte Castelo (SP)",
+     "Panorama (SP)",
+     "Santa Mercedes (SP)",
+     "Nova Guataporanga (SP)",
+     "São João do Pau d'Alho (SP)",
+     "Nova Independência (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOC FEMININA DE MARILIA MATERNIDADE E GOTA DE LE",
+    "raiz_cnpj": "52050911",
+    "tipo": "sem fins",
+    "pago": 13322611,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Ibirarema (SP)",
+     "Campos Novos Paulista (SP)",
+     "Reginópolis (SP)",
+     "Ribeirão do Sul (SP)",
+     "Oscar Bressane (SP)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO HOSPITALAR BENEFICENTE DE MARAU",
+    "raiz_cnpj": "88417787",
+    "tipo": "sem fins",
+    "pago": 11791149,
+    "cidades": 5,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Marau (RS)",
+     "Montauri (RS)",
+     "Vila Maria (RS)",
+     "Camargo (RS)",
+     "Gentil (RS)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL DE CARIDADE SAO ROQUE",
+    "raiz_cnpj": "89891337",
+    "tipo": "sem fins",
+    "pago": 10753463,
+    "cidades": 7,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "São Pedro do Sul (RS)",
+     "São João do Polêsine (RS)",
+     "Faxinal do Soturno (RS)",
+     "Dilermando de Aguiar (RS)",
+     "Jari (RS)",
+     "Toropi (RS)",
+     "Ivorá (RS)"
+    ]
+   },
+   {
+    "nome": "ORDEM AUX DAS SENHORAS EVANGELICAS DE TIMBO",
+    "raiz_cnpj": "86377553",
+    "tipo": "sem fins",
+    "pago": 10681772,
+    "cidades": 5,
+    "ufs": [
+     "SC"
+    ],
+    "onde": [
+     "Timbó (SC)",
+     "Rodeio (SC)",
+     "Benedito Novo (SC)",
+     "Rio dos Cedros (SC)",
+     "Doutor Pedrinho (SC)"
+    ]
+   },
+   {
+    "nome": "CONSORCIO INT DE SAUDE DA COM DOS M DA REG DE C MOURAO",
+    "raiz_cnpj": "95640322",
+    "tipo": "os",
+    "pago": 9447308,
+    "cidades": 5,
+    "ufs": [
+     "PR"
+    ],
+    "onde": [
+     "Engenheiro Beltrão (PR)",
+     "Luiziana (PR)",
+     "Nova Cantu (PR)",
+     "Quinta do Sol (PR)",
+     "Rancho Alegre D'Oeste (PR)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO DAS IRMAS FRANCISCANAS DE SAO JOSE",
+    "raiz_cnpj": "86185220",
+    "tipo": "sem fins",
+    "pago": 9412699,
+    "cidades": 9,
+    "ufs": [
+     "SC"
+    ],
+    "onde": [
+     "Ituporanga (SC)",
+     "Presidente Getúlio (SC)",
+     "Aurora (SC)",
+     "Imbuia (SC)",
+     "Petrolândia (SC)",
+     "Angelina (SC)",
+     "Chapadão do Lageado (SC)",
+     "Atalanta (SC)",
+     "Leoberto Leal (SC)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO HOSPITAL DE CARIDADE TRES PASSOS",
+    "raiz_cnpj": "98110000",
+    "tipo": "sem fins",
+    "pago": 8685808,
+    "cidades": 5,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Três Passos (RS)",
+     "Esperança do Sul (RS)",
+     "Sede Nova (RS)",
+     "Bom Progresso (RS)",
+     "Tiradentes do Sul (RS)"
+    ]
+   },
+   {
+    "nome": "COMAJA - CONSORCIO DE DESENVOLVIM. INTERMUNICIPAL",
+    "raiz_cnpj": "03656200",
+    "tipo": "os",
+    "pago": 7034878,
+    "cidades": 8,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Fontoura Xavier (RS)",
+     "Soledade (RS)",
+     "Barros Cassal (RS)",
+     "Selbach (RS)",
+     "Victor Graeff (RS)",
+     "Tunas (RS)",
+     "Almirante Tamandaré do Sul (RS)",
+     "Ibirapuitã (RS)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE SAUDE BOM JESUS",
+    "raiz_cnpj": "07597753",
+    "tipo": "sem fins",
+    "pago": 6716277,
+    "cidades": 6,
+    "ufs": [
+     "PR"
+    ],
+    "onde": [
+     "Cruzmaltina (PR)",
+     "Arapuã (PR)",
+     "Ariranha do Ivaí (PR)",
+     "Mato Rico (PR)",
+     "Lidianópolis (PR)",
+     "Rio Branco do Ivaí (PR)"
+    ]
+   },
+   {
+    "nome": "HOSPITAL SAO ROQUE 20566",
+    "raiz_cnpj": "90156217",
+    "tipo": "sem fins",
+    "pago": 6558904,
+    "cidades": 5,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Getúlio Vargas (RS)",
+     "Estação (RS)",
+     "Ipiranga do Sul (RS)",
+     "Floriano Peixoto (RS)",
+     "Erebango (RS)"
+    ]
+   },
+   {
+    "nome": "SOCIEDADE BENEFICIENTE HOSPITALAR MARAVILHA",
+    "raiz_cnpj": "85197077",
+    "tipo": "sem fins",
+    "pago": 6100166,
+    "cidades": 8,
+    "ufs": [
+     "SC"
+    ],
+    "onde": [
+     "Maravilha (SC)",
+     "Iraceminha (SC)",
+     "Bom Jesus do Oeste (SC)",
+     "Santa Terezinha do Progresso (SC)",
+     "Serra Alta (SC)",
+     "Tigrinhos (SC)",
+     "São Miguel da Boa Vista (SC)",
+     "Sul Brasil (SC)"
+    ]
+   },
+   {
+    "nome": "INSTITUTO DE ENSINO E ASSISTENCIA SOCIAL",
+    "raiz_cnpj": "86552809",
+    "tipo": "sem fins",
+    "pago": 5918220,
+    "cidades": 5,
+    "ufs": [
+     "SC"
+    ],
+    "onde": [
+     "Videira (SC)",
+     "Iomerê (SC)",
+     "Pinheiro Preto (SC)",
+     "Campo Alegre (SC)",
+     "Arroio Trinta (SC)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO DE LITERATURA E BENEFICIENCIA",
+    "raiz_cnpj": "92962869",
+    "tipo": "sem fins",
+    "pago": 5071160,
+    "cidades": 5,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Três de Maio (RS)",
+     "Nova Candelária (RS)",
+     "Independência (RS)",
+     "São José do Inhacorá (RS)",
+     "Alegria (RS)"
+    ]
+   },
+   {
+    "nome": "ASSOC BENEFICENTE SANTA ROSA DE LIMA",
+    "raiz_cnpj": "97448294",
+    "tipo": "sem fins",
+    "pago": 2784789,
+    "cidades": 5,
+    "ufs": [
+     "RS"
+    ],
+    "onde": [
+     "Arroio do Tigre (RS)",
+     "Estrela Velha (RS)",
+     "Ibarama (RS)",
+     "Passa Sete (RS)",
+     "Lagoa Bonita do Sul (RS)"
+    ]
+   },
+   {
+    "nome": "ASSOCIACAO DE PAIS E AMIGOS EXCEPCIONAIS DUARTINA",
+    "raiz_cnpj": "48372627",
+    "tipo": "sem fins",
+    "pago": 1852030,
+    "cidades": 5,
+    "ufs": [
+     "SP"
+    ],
+    "onde": [
+     "Duartina (SP)",
+     "Ubirajara (SP)",
+     "Cabrália Paulista (SP)",
+     "Lucianópolis (SP)",
+     "Paulistânia (SP)"
+    ]
+   }
+  ]
+ }
+}

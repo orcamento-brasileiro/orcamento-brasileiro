@@ -6,6 +6,7 @@
  * refaz conta nenhuma: só troca o formato, de coeficiente para reais ("se uma cidade recebe R$ 100…").
  */
 import resultados from "../../../analises/emendas-votos/resultados.json";
+import os from "../../../analises/os-saude/resultados.json";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -24,6 +25,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "os-saude",
+    titulo: "Quanto da saúde das prefeituras vai para OS e Santas Casas?",
+    resposta: `R$ ${Math.round(os.painel.privado * 100)} de cada R$ 100. Quase tudo em São Paulo, no Rio e nas cidades grandes: na maioria das cidades, quase nada.`,
+    resumo: `Somamos, cidade por cidade, o que ${os.painel.cidades.toLocaleString("pt-BR")} prefeituras passaram em ${os.painel.ano} a organizações sociais, Santas Casas e outras entidades privadas, e quem recebeu.`,
+    data: "2026-11-29",
+    temas: ["Saúde", "Prefeituras"],
+    fontes: "Tesouro Nacional (SICONFI), tribunais de contas, CNES, IBGE",
+    github: `${REPO}/os-saude`,
+  },
   {
     slug: "emendas-votos",
     titulo: "Emenda parlamentar: para todas as cidades ou só para as que deram voto?",
@@ -126,4 +137,65 @@ export const EMENDAS_VOTOS = {
     ganhoDoParceiro: r.dobradinhas.votos_dos_parceiros_2026.recebeu.em_porcentagem,
   },
   estadualBi: r.painel.pagas_a_governo_estadual_bi,
+};
+
+// ---------------------------------------------------------------- OS e Santas Casas na saúde das prefeituras
+
+const SIGLAS_OS = /^(SPDM|ABC|CEJAM|INTS|IABAS|IBGH|ISG|SSA|APAE|SUS|SP|BH|II|III|IV|S\/A|SA|SECONCI)$/;
+const PEQUENAS = new Set(["de", "da", "do", "das", "dos", "e", "para", "em", "o", "a", "os", "as", "no", "na"]);
+/** "SPDM - ASSOCIAÇÃO PAULISTA PARA O DESENVOLVIMENTO" → "SPDM - Associação Paulista para o Desenvolvimento". */
+export function nomeProprio(s: string): string {
+  // "DESAO BERNARDO": erro de digitação na fonte.
+  return s.replace(/\bDESAO\b/g, "DE SAO").toLowerCase().split(/\s+/).map((p, i) => {
+    if (SIGLAS_OS.test(p.toUpperCase().replace(/[.,]/g, ""))) return p.toUpperCase();
+    return i > 0 && PEQUENAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1);
+  }).join(" ");
+}
+
+const NOMES_UF: Record<string, string> = {
+  AC: "Acre", AL: "Alagoas", AM: "Amazonas", AP: "Amapá", BA: "Bahia", CE: "Ceará", ES: "Espírito Santo", GO: "Goiás",
+  MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul", MT: "Mato Grosso", PA: "Pará", PB: "Paraíba",
+  PE: "Pernambuco", PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RO: "Rondônia",
+  RR: "Roraima", RS: "Rio Grande do Sul", SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins",
+};
+
+/** 0,1932 → 19 (reais de cada R$ 100). */
+const de100 = (f: number) => Math.round(f * 100);
+const p = os.painel;
+type AnoSerie = { ano: number; privado: number | null; mais_da_metade: number };
+// Enquanto a série não foi baixada, "privado" vem null em todos os anos e a página esconde a parte.
+const serieOk = (os.serie.anos as AnoSerie[]).filter((a): a is AnoSerie & { privado: number } => a.privado !== null);
+
+export const OS_SAUDE = {
+  ano: p.ano,
+  cidades: p.cidades,
+  saudeBi: Math.round(p.saude_bi),
+  privadoBi: Math.round(p.privado_bi),
+  osBi: Math.round(p.os_bi),
+  entidadesBi: Math.round(p.entidades_bi),
+  de100: de100(p.privado),
+  servidores100: de100(p.servidores_bi / p.saude_bi),
+  nenhum: p.nenhum,
+  maisDaMetade: p.mais_da_metade,
+  maisDeUmQuarto: p.mais_de_um_quarto,
+  porPorte: os.por_porte.map((f) => ({ faixa: f.faixa, cidades: f.cidades, de100: de100(f.parte_do_dinheiro), maisDaMetade: f.mais_da_metade })),
+  porUf: os.por_uf.map((u) => ({ uf: u.uf, nome: NOMES_UF[u.uf] ?? u.uf, de100: de100(u.privado), bi: u.privado_bi })),
+  cidadesMaisDaMetade: os.mais_da_metade.map((x) => ({ nome: x.nome, uf: x.uf, pop: x.pop, de100: de100(x.privado), mi: Math.round((x.os + x.entidades + x.empresas) / 1e6) })),
+  serie: serieOk.length === os.serie.anos.length
+    ? { cidades: os.serie.cidades, anos: serieOk.map((a) => ({ ano: a.ano, de100: de100(a.privado) })),
+        jaEm2019: os.serie.mais_da_metade_ja_em_2019, com2019: os.serie.mais_da_metade_com_2019 }
+    : null,
+  quem: {
+    ufs: os.quem_recebe.ufs.length,
+    cidades: os.quem_recebe.cidades,
+    entidades: os.quem_recebe.entidades.slice(0, 12).map((e) => ({
+      nome: nomeProprio(e.nome), os: e.tipo === "os", cidades: e.cidades, bi: e.pago / 1e9,
+      onde: e.onde.slice(0, 3).join(", ") + (e.cidades > 3 ? " e outras" : ""),
+    })),
+    /** Entidades que recebem de 5 prefeituras ou mais (só aparece depois de rodar a versão que grava em_varias). */
+    emVarias: ((os.quem_recebe as { em_varias?: { nome: string; cidades: number; ufs: string[]; pago: number; onde: string[] }[] }).em_varias ?? [])
+      // Na página, as Santas Casas e hospitais que viraram gestores; as OS grandes já estão na tabela.
+      .filter((e) => /santa casa|benefic|hospital/i.test(e.nome))
+      .slice(0, 6).map((e) => ({ nome: nomeProprio(e.nome), cidades: e.cidades, ufs: e.ufs.length, bi: e.pago / 1e9, onde: e.onde })),
+  },
 };

@@ -323,6 +323,7 @@
   // (obras_paradas.py: _pagina). A mesma tabela está em pages/obras/todas.astro: mudou aqui, muda lá.
   const PAGINAS = {
     fnde: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do FNDE", "fotos, vistorias e o andamento medido"],
+    mec: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do MEC", "fotos, vistorias e o andamento medido"],
     sismob: (c) => [`https://sismobcidadao.saude.gov.br/obra/${c}`, "SISMOB Cidadão", "fotos, empresa contratada e as parcelas pagas"],
     tg: (c) => [`https://portaldatransparencia.gov.br/convenios/${c}`, `convênio ${c} no Portal da Transparência`, "pagamentos, vigência e o processo no Transferegov"],
     dnitm: (c) => [`https://servicos.dnit.gov.br/portalcidadao/?contrato_cgmrr=${encodeURIComponent(c)}`, "Portal Cidadão do DNIT", `o contrato ${c}: trecho, empresa, prazos e o quanto já foi medido e pago`],

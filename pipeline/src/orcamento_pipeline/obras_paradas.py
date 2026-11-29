@@ -667,6 +667,8 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
             codevasf: dict[str, str] | None = None) -> str | None:
     """A página pública da obra no sistema de onde ela veio, como "<sistema>:<código>"; o site monta o endereço:
     - "fnde:1081892": creches e escolas do FNDE, no Painel de Obras do SIMEC (dadosobra.php?obra=<código>);
+    - "mec:14828": universidades, institutos federais e hospitais universitários (bases SESU, SETEC e
+      SIMEC-Outros), no mesmo painel;
     - "sismob:182767": postos, UPAs e academias da Saúde, no SISMOB Cidadão (/obra/<código>);
     - "tg:968765": obra paga por convênio (Caixa, Funasa), no Portal da Transparência (/convenios/<número>). O
       número vem em "Núm. Instrumento": seis dígitos, o mesmo do Transferegov;
@@ -676,12 +678,14 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
       _casar_pncp), em pncp.gov.br/app/contratos/<cnpj>/<ano>/<sequencial>;
     - "cgov:96469": contrato do DNIT que não está em nenhum dos dois, mas o ObrasGov.br liga à página dele no
       Contratos.gov.br (contratos.comprasnet.gov.br/transparencia/contratos/<id>; ver _casar_obrasgov);
-    - "pncp:00399857000126/2024/105": contrato da Codevasf no PNCP (ver _casar_codevasf).
-    Universidades e institutos não têm página pública por obra que dê para montar."""
+    - "pncp:00399857000126/2024/105": contrato da Codevasf no PNCP (ver _casar_codevasf)."""
     base, id_ = r.get("Base de dados"), str(r.get("ID") or "")
     convenio = str(r.get("Núm. Instrumento") or "").strip()
     if base == "SIMEC" and id_.startswith("SIMEC-") and id_[6:].isdigit():
         return f"fnde:{id_[6:]}"
+    # universidades, institutos e hospitais universitários: o ID é o código da obra no mesmo Painel de Obras
+    if base in ("SESU", "SETEC", "SIMEC-Outros") and id_.startswith(base + "-") and id_[len(base) + 1:].isdigit():
+        return f"mec:{id_[len(base) + 1:]}"
     if base == "SISMOB" and id_.startswith("SISMOB-") and id_[7:] in sismob:
         return f"sismob:{sismob[id_[7:]]}"
     if base == "DNIT" and (dnit or {}).get(convenio) in ("m", "c"):

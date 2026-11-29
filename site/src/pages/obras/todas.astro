@@ -189,6 +189,7 @@ const descricao = d
     const esfera = (o) => o[10] ?? 0;
     const PAGINAS = {
       fnde: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do FNDE", "fotos, vistorias e o andamento medido"],
+      mec: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do MEC", "fotos, vistorias e o andamento medido"],
       sismob: (c) => [`https://sismobcidadao.saude.gov.br/obra/${c}`, "SISMOB Cidadão", "fotos, empresa contratada e as parcelas pagas"],
       tg: (c) => [`https://portaldatransparencia.gov.br/convenios/${c}`, `convênio ${c}`, "o convênio no Portal da Transparência: pagamentos, vigência e o processo no Transferegov"],
       dnitm: (c) => [`https://servicos.dnit.gov.br/portalcidadao/?contrato_cgmrr=${encodeURIComponent(c)}`, `contrato ${c} no DNIT`, "o contrato no Portal Cidadão do DNIT: trecho, empresa, prazos e o quanto já foi medido"],

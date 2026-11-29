@@ -120,6 +120,8 @@ class TestObrasParadas(unittest.TestCase):
         r = {"Base de dados": "CODEVASF", "ID": "CODEVASF-0.0275.00/2024", "Núm. Instrumento": None}
         self.assertEqual(op._pagina(r, {}, codevasf=casados), f"pncp:{op.CNPJ_CODEVASF}/2024/105")
         self.assertIsNone(op._pagina({**r, "ID": "CODEVASF-4.0031.00/2025"}, {}, codevasf=casados))
+        for base, id_ in (("SESU", "SESU-14828"), ("SETEC", "SETEC-57531"), ("SIMEC-Outros", "SIMEC-Outros-31573")):
+            self.assertEqual(op._pagina({"Base de dados": base, "ID": id_}, {}), f"mec:{id_.rsplit('-', 1)[1]}")
         self.tmp.cleanup()
 
     def test_local(self) -> None:
@@ -187,7 +189,7 @@ class TestObrasParadas(unittest.TestCase):
             ({"Base de dados": "SISMOB", "ID": "SISMOB-99999999000124001", "Núm. Instrumento": None}, None),
             ({"Base de dados": "CAIXA", "ID": "CAIXA-1098301", "Núm. Instrumento": "968765"}, "tg:968765"),
             ({"Base de dados": "DNIT", "ID": "DNIT-11776", "Núm. Instrumento": "15 00807/2024"}, None),
-            ({"Base de dados": "SESU", "ID": "SESU-14828", "Núm. Instrumento": None}, None),
+            ({"Base de dados": "SESU", "ID": "SESU-14828", "Núm. Instrumento": None}, "mec:14828"),
         ]
         for linha, esperado in casos:
             self.assertEqual(op._pagina(linha, sismob, dnit), esperado, linha["ID"])

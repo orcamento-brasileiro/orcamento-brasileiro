@@ -125,13 +125,33 @@
   const areaComSinal = (anel) => anel.reduce((s, [x1, y1], i) => { const [x2, y2] = anel[(i + 1) % anel.length]; return s + (x1 * y2 - x2 * y1); }, 0);
   const MUNDO = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
   const sentidoMundo = Math.sign(areaComSinal(MUNDO));
-  const furos = ufs.features.flatMap((f) => aneis(f.geometry)).map((a) => (Math.sign(areaComSinal(a)) === sentidoMundo ? [...a].reverse() : a));
+  // O furo é o contorno do país inteiro (rodovias.py grava em "brasil"): um furo por estado deixa o polígono
+  // inválido, porque os estados encostam uns nos outros, e o mapa erra o preenchimento em alguns blocos.
+  // Sem o contorno, vale o furo por estado.
+  const bordas = malhaRod?.brasil ? malhaRod.brasil.coordinates.map((p) => p[0]) : ufs.features.flatMap((f) => aneis(f.geometry));
+  const furos = bordas.map((a) => (Math.sign(areaComSinal(a)) === sentidoMundo ? [...a].reverse() : a));
   mapa.addSource("mascara", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [MUNDO, ...furos] } } });
   mapa.addLayer({ id: "mascara", type: "fill", source: "mascara", paint: { "fill-color": "#f7f4ec" } });
   // A malha dos municípios só de perto: de longe, 5.570 contornos seriam um borrão.
   mapa.addSource("municipios", { type: "geojson", data: mun });
   mapa.addLayer({ id: "municipios", type: "line", source: "municipios", minzoom: 6,
     paint: { "line-color": "#191919", "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.08, 9, 0.25], "line-width": 0.6 } });
+  // O território do município também responde ao mouse, como no mapa das emendas: passar por cima acende o
+  // contorno e mostra o resumo; clicar entra na cidade. Uma camada invisível só para achar o polígono, e duas
+  // para acender: a do mouse e a da cidade aberta.
+  const SO_ID = (id) => ["==", ["get", "id"], id ?? ""];
+  mapa.addLayer({ id: "municipios-toque", type: "fill", source: "municipios", minzoom: 6, paint: { "fill-color": "#000", "fill-opacity": 0 } });
+  mapa.addLayer({ id: "municipio-escolhido", type: "fill", source: "municipios", filter: SO_ID(""), paint: { "fill-color": "#0e6b3b", "fill-opacity": 0.12 } });
+  mapa.addLayer({ id: "municipio-aceso-fundo", type: "fill", source: "municipios", filter: SO_ID(""), paint: { "fill-color": "#0e6b3b", "fill-opacity": 0.14 } });
+  mapa.addLayer({ id: "municipio-aceso", type: "line", source: "municipios", filter: SO_ID(""), paint: { "line-color": "#0e6b3b", "line-width": 1.8 } });
+  let aceso = null;
+  /** Acende (ou apaga, com null) o contorno de um município. */
+  const acender = (ibge) => {
+    if (ibge === aceso) return;
+    aceso = ibge;
+    mapa.setFilter("municipio-aceso-fundo", SO_ID(ibge));
+    mapa.setFilter("municipio-aceso", SO_ID(ibge));
+  };
   mapa.addSource("ufs", { type: "geojson", data: ufs });
   mapa.addLayer({ id: "ufs", type: "line", source: "ufs", paint: { "line-color": "#191919", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 9, 1.4] } });
 
@@ -187,6 +207,7 @@
     for (const id of ["cidades", "rodovias", "cidade-escolhida", "rodovia-escolhida"]) mapa.setLayoutProperty(id, "visibility", porMun ? "visible" : "none");
     mapa.setFilter("cidade-escolhida", ["==", ["get", "id"], sel?.tipo === "cidade" ? sel.id : ""]);
     mapa.setFilter("rodovia-escolhida", ["==", ["get", "id"], sel?.tipo === "rodovia" ? sel.id : ""]);
+    mapa.setFilter("municipio-escolhido", SO_ID(sel?.tipo === "cidade" ? sel.id : ""));
     for (const m of roscas) m.remove();
     roscas = [];
     if (!porMun) {
@@ -257,15 +278,25 @@
     const f = mapa.queryRenderedFeatures([[ponto.x - 3, ponto.y - 3], [ponto.x + 3, ponto.y + 3]], { layers: ["cidades", "rodovias"] })[0];
     return f ? porId.get(`${f.layer.id === "cidades" ? "cidade" : "rodovia"}:${f.properties.id}`) : null;
   };
+  /** O que está sob o mouse: a bolha ou o traço primeiro; de perto, também o território do município. */
+  const alvoEm = (ponto) => {
+    if (vista !== "mun") return { lugar: null, ibge: null };
+    const l = lugarEm(ponto);
+    if (l) return { lugar: l, ibge: l.tipo === "cidade" ? l.id : null };
+    const f = mapa.queryRenderedFeatures(ponto, { layers: ["municipios-toque"] })[0];
+    const ibge = f ? String(f.properties.id) : null;
+    return { lugar: ibge ? porId.get(`cidade:${ibge}`) ?? null : null, ibge };
+  };
   mapa.on("mousemove", (ev) => {
-    const l = vista === "mun" ? lugarEm(ev.point) : null;
-    mapa.getCanvas().style.cursor = l ? "pointer" : "";
-    if (l) mostrar(l, ev.point); else esconder();
+    const { lugar, ibge } = alvoEm(ev.point);
+    acender(ibge);
+    mapa.getCanvas().style.cursor = lugar ? "pointer" : "";
+    if (lugar) mostrar(lugar, ev.point); else esconder();
   });
-  mapa.on("mouseout", esconder);
+  mapa.on("mouseout", () => { esconder(); acender(null); });
   mapa.on("click", (ev) => {
-    const l = vista === "mun" ? lugarEm(ev.point) : null;
-    if (l) abrirLugar(l); else if (sel) fecharLugar();
+    const { lugar } = alvoEm(ev.point);
+    if (lugar) abrirLugar(lugar); else if (sel) fecharLugar();
   });
 
   // ---- O lugar aberto: as obras dele, uma a uma ----------------------------------------------

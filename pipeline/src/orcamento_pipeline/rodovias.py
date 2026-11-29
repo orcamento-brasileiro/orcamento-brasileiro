@@ -99,7 +99,14 @@ def montar(arq: Path = ARQUIVO) -> dict:
         if not geo.get("coordinates"):
             continue
         feicoes.append({"type": "Feature", "properties": {"br": br, "uf": uf}, "geometry": _arredondar(geo)})
-    return {"type": "FeatureCollection", "fonte": FONTE, "url": URL, "features": feicoes}
+    # O contorno do país, para a máscara que cobre o que não é Brasil no mapa. Um furo por estado não serve: os
+    # estados encostam uns nos outros, o polígono fica inválido e o mapa erra o preenchimento em alguns blocos.
+    # Fica só a borda de fora de cada pedaço (continente e ilhas); lagoas e furos internos saem.
+    g = json.loads(con.execute(f"select st_asgeojson(st_simplify(st_union_agg(geom), {TOLERANCIA})) from ufs").fetchone()[0])
+    pedacos = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+    brasil = _arredondar({"type": "MultiPolygon", "coordinates": [[p[0]] for p in pedacos if len(p[0]) >= 4]})
+    # "brasil" vai junto no mesmo arquivo: é da mesma base e só o mapa das obras lê.
+    return {"type": "FeatureCollection", "fonte": FONTE, "url": URL, "brasil": brasil, "features": feicoes}
 
 
 def gravar(doc: dict, arq: Path = SAIDA) -> None:

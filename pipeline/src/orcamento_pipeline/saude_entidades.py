@@ -56,6 +56,7 @@ import argparse
 import csv
 import io
 import json
+import re
 import time
 import zipfile
 from collections import defaultdict
@@ -169,6 +170,9 @@ def conferir_dca(ano: int, resumos: dict[int, dict]) -> set[int]:
 
 # Quem recebe: os fornecedores que as prefeituras pagaram (pagamentos*.json, os 15 maiores de cada cidade,
 # pelos tribunais de contas de 12 estados) cujo CNPJ está no cadastro de estabelecimentos do SUS (CNES).
+# Sistema S (SESI, SESC, SENAI, SENAC, SEST/SENAT): têm clínica no CNES, mas a prefeitura paga a eles por cursos e
+# outros serviços. O SECONCI (construção civil), que administra unidades de saúde, fica.
+SISTEMA_S = re.compile(r"\b(SESI|SESC|SENAI|SENAC|SEST|SENAT)\b|SERVI[CÇ]O (SOCIAL|NACIONAL) D[OAE]S? (IND[UÚ]STRIA|COM[EÉ]RCIO|TRANSPORTE|APRENDIZAGEM)", re.I)
 TIPOS_FORA = {"43", "68", "81"}  # farmácia, secretaria de saúde, central de regulação: não são quem atende
 
 
@@ -228,7 +232,7 @@ def quem_recebe(resumos: dict[int, dict]) -> dict[str, list]:
             if int(ibge) not in resumos:
                 continue
             itens = [[nome, cnpj, pago, tipos[cnpj[:8]]] for nome, cnpj, pago, _ in v.get("credores", [])
-                     if cnpj and len(cnpj) == 14 and cnpj[:8] in tipos]
+                     if cnpj and len(cnpj) == 14 and cnpj[:8] in tipos and not SISTEMA_S.search(nome)]
             if itens:
                 out[ibge] = [doc["ano"], itens]
     print(f"quem recebe: {len(out)} cidades com entidades ou empresas de saúde entre os maiores fornecedores", flush=True)

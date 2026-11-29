@@ -87,6 +87,9 @@ URL_PNCP = "https://pncp.gov.br/api/consulta/v1/contratos"
 CNPJ_DNIT = "04892707000100"
 # O PNCP só recebe contratos desde a Lei 14.133: antes de 2023 não há o que procurar.
 PNCP_DESDE = 2023
+PASTA_OBRASGOV = RAIZ / "data" / "raw" / "obrasgov"
+URL_OBRASGOV = "https://api-publica.obrasgov.gestao.gov.br/obras/contrato"
+ORGAO_DNIT_OBRASGOV = "DEPTO. NAC. DE INFRA-ESTRUTURA DE TRANSPORTES"
 URL_TG = "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/"
 FONTE_TG = "Transferegov.br, dados abertos (siconv_convenio e siconv_proposta)"
 # Bases do TCU em que o número do instrumento pode ser um convênio do Transferegov.
@@ -508,6 +511,98 @@ def _palavras(s: str) -> set[str]:
     return set(re.findall(r"[A-Z]{4,}", chave(s or "")))
 
 
+def _uf_da_superintendencia(linhas: list[dict], cidades: dict[tuple[str, str], int]):
+    """O estado de um contrato do DNIT pelo código da superintendência na frente do número ("15 00807/2024" → MA):
+    o estado que mais aparece com aquele código nas próprias obras do TCU. "00" é a sede, em Brasília."""
+    prefixo_uf: dict[str, Counter] = defaultdict(Counter)
+    for r in linhas:
+        c = str(r.get("Núm. Instrumento") or "").strip()
+        uf, _ = _local(r.get("Local"), cidades)
+        if uf and RE_CONTRATO_DNIT.fullmatch(c):
+            prefixo_uf[c[:2]][uf] += 1
+    return lambda c: "DF" if c[:2] == "00" else (prefixo_uf[c[:2]].most_common(1)[0][0] if prefixo_uf[c[:2]] else None)
+
+
+def _obrasgov_dnit(contratos: set[str], forcar: bool = False) -> dict[str, list[dict]]:
+    """Os contratos do DNIT no ObrasGov.br (o cadastro de obras federais) com cada número ("00922/2020"), pela API
+    aberta: id da página no Contratos.gov.br, objeto e valor. O mesmo número pode estar em várias superintendências.
+    Fica em cache em data/raw/obrasgov/; só os números que faltam são consultados, e o que falha fica para depois."""
+    cache = PASTA_OBRASGOV / "contratos-dnit.json"
+    feito: dict[str, list[dict]] = {} if forcar or not cache.exists() else json.loads(cache.read_text(encoding="utf-8"))
+    falta = sorted({c[3:] for c in contratos} - set(feito))
+
+    def busca(numero: str) -> list[dict] | None:
+        q = urllib.parse.urlencode({"pagina": 1, "tamanho_da_pagina": 100, "numero_contrato": numero,
+                                    "orgao_contrato": ORGAO_DNIT_OBRASGOV})
+        try:
+            req = urllib.request.Request(f"{URL_OBRASGOV}?{q}", headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, context=CONTEXTO_TLS, timeout=120) as r:
+                dados = json.load(r).get("data") or []
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            return None
+        achados = []
+        for x in dados:
+            m = re.search(r"/transparencia/contratos/(\d+)", x.get("link_transparencia") or "")
+            if m:
+                achados.append({"id": int(m.group(1)), "objeto": x.get("objeto_contrato") or "",
+                                "valor": x.get("valor_global_contrato") or 0})
+        return achados
+
+    if falta:
+        print(f"ObrasGov.br: {len(falta)} contratos do DNIT para consultar…", flush=True)
+        with ThreadPoolExecutor(6) as ex:
+            res = dict(zip(falta, ex.map(busca, falta)))
+        falhas = [n for n, v in res.items() if v is None]
+        if falhas:
+            print(f"aviso: {len(falhas)} contratos sem resposta do ObrasGov.br; ficam para a próxima carga", flush=True)
+        feito |= {n: v for n, v in res.items() if v is not None}
+        PASTA_OBRASGOV.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(feito, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {n: feito.get(n, []) for n in {c[3:] for c in contratos}}
+
+
+def _casar_obrasgov(linhas: list[dict], candidatos: dict[str, list[dict]],
+                    cidades: dict[tuple[str, str], int]) -> dict[str, int]:
+    """O contrato do DNIT na lista do TCU e o id da página dele no Contratos.gov.br, pelo ObrasGov.br.
+
+    O ObrasGov acha pelo número sem a superintendência ("00922/2020"), então pode haver um candidato por
+    superintendência. Vale o candidato que faz sentido (objeto parecido ou valor da mesma ordem); havendo mais de
+    um, o que cita o estado da obra no objeto ("BR-101/ES", "DNIT/MA"); se ainda empatar, o de objeto mais parecido,
+    desde que com folga. Sem escolha clara, fica sem link."""
+    uf_do = _uf_da_superintendencia(linhas, cidades)
+    casados: dict[str, int] = {}
+    for r in linhas:
+        c = str(r.get("Núm. Instrumento") or "").strip()
+        if c in casados or not RE_CONTRATO_DNIT.fullmatch(c):
+            continue
+        a = _palavras(r.get("Empreendimento"))
+        valor = max(1.0, _num(r.get("Valor Investimento")))
+        bons, vistos = [], set()
+        for x in candidatos.get(c[3:], []):
+            if x["id"] in vistos:  # o mesmo contrato volta uma vez por obra ligada a ele
+                continue
+            vistos.add(x["id"])
+            b = _palavras(x["objeto"])
+            # contra o texto menor: a descrição do TCU costuma ser um pedaço do objeto do contrato
+            sim = len(a & b) / max(1, min(len(a), len(b)))
+            if sim >= 0.5 or 0.5 <= (x["valor"] or 0) / valor <= 2:
+                bons.append((sim, x))
+        uf = uf_do(c)
+        if uf and c[:2] != "00":  # a sede contrata obra em qualquer estado
+            ufs = lambda x: set(re.findall(r"/([A-Z]{2})\b", x["objeto"].upper())) & set(UFS)
+            # fora o candidato que fala de outro estado e não do da obra (o mesmo número em outra superintendência)
+            bons = [(sim, x) for sim, x in bons if not ufs(x) or uf in ufs(x)]
+        if len(bons) > 1 and uf:
+            cita = [(sim, x) for sim, x in bons if re.search(rf"[/\s-]{uf}\b", x["objeto"].upper())]
+            bons = cita or bons
+        if len(bons) > 1:
+            bons.sort(key=lambda b: -b[0])
+            bons = bons[:1] if bons[0][0] - bons[1][0] >= 0.25 else []
+        if len(bons) == 1:
+            casados[c] = bons[0][1]["id"]
+    return casados
+
+
 def _casar_pncp(linhas: list[dict], pncp: list[dict], cidades: dict[tuple[str, str], int]) -> dict[str, str]:
     """O contrato do DNIT na lista do TCU ("15 00807/2024") e a página dele no PNCP ("<cnpj>/<ano>/<sequencial>").
 
@@ -515,12 +610,7 @@ def _casar_pncp(linhas: list[dict], pncp: list[dict], cidades: dict[tuple[str, s
     superintendência na frente. O código vira estado pelas próprias obras do TCU (o estado que mais aparece com
     ele); "00" é a sede, em Brasília. Notas de empenho (compras pequenas com o mesmo número) não contam, e o par só
     vale se fizer sentido: objeto parecido ou valor da mesma ordem."""
-    prefixo_uf: dict[str, Counter] = defaultdict(Counter)
-    for r in linhas:
-        c = str(r.get("Núm. Instrumento") or "").strip()
-        uf, _ = _local(r.get("Local"), cidades)
-        if uf and RE_CONTRATO_DNIT.fullmatch(c):
-            prefixo_uf[c[:2]][uf] += 1
+    uf_do = _uf_da_superintendencia(linhas, cidades)
     por_chave: dict[tuple[str, int], list[dict]] = defaultdict(list)
     for p in pncp:
         if (p.get("tipoContrato") or {}).get("nome") == "Empenho":
@@ -533,7 +623,7 @@ def _casar_pncp(linhas: list[dict], pncp: list[dict], cidades: dict[tuple[str, s
         c = str(r.get("Núm. Instrumento") or "").strip()
         if c in casados or not RE_CONTRATO_DNIT.fullmatch(c) or int(c[-4:]) < PNCP_DESDE:
             continue
-        uf = "DF" if c[:2] == "00" else (prefixo_uf[c[:2]].most_common(1)[0][0] if prefixo_uf[c[:2]] else None)
+        uf = uf_do(c)
         cands = [p for p in por_chave.get((c[3:8], int(c[-4:])), [])
                  if not uf or (p.get("unidadeOrgao") or {}).get("ufSigla") == uf]
         if len(cands) != 1:
@@ -548,7 +638,7 @@ def _casar_pncp(linhas: list[dict], pncp: list[dict], cidades: dict[tuple[str, s
 
 
 def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
-            pncp: dict[str, str] | None = None) -> str | None:
+            pncp: dict[str, str] | None = None, obrasgov: dict[str, int] | None = None) -> str | None:
     """A página pública da obra no sistema de onde ela veio, como "<sistema>:<código>"; o site monta o endereço:
     - "fnde:1081892": creches e escolas do FNDE, no Painel de Obras do SIMEC (dadosobra.php?obra=<código>);
     - "sismob:182767": postos, UPAs e academias da Saúde, no SISMOB Cidadão (/obra/<código>);
@@ -557,7 +647,9 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
     - "dnitm:08 00031/2015" e "dnitc:16 00614/2013": contrato do DNIT no Portal Cidadão, no painel de manutenção
       ou no de construção (ver _dnit). O número também vem em "Núm. Instrumento";
     - "pncp:04892707000100/2024/733": contrato do DNIT que não abre no Portal Cidadão, mas está no PNCP (ver
-      _casar_pncp), em pncp.gov.br/app/contratos/<cnpj>/<ano>/<sequencial>.
+      _casar_pncp), em pncp.gov.br/app/contratos/<cnpj>/<ano>/<sequencial>;
+    - "cgov:96469": contrato do DNIT que não está em nenhum dos dois, mas o ObrasGov.br liga à página dele no
+      Contratos.gov.br (contratos.comprasnet.gov.br/transparencia/contratos/<id>; ver _casar_obrasgov).
     Codevasf, universidades e institutos não têm página pública por obra que dê para montar."""
     base, id_ = r.get("Base de dados"), str(r.get("ID") or "")
     convenio = str(r.get("Núm. Instrumento") or "").strip()
@@ -569,12 +661,14 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
         return f"dnit{dnit[convenio]}:{convenio}"
     if base == "DNIT" and (pncp or {}).get(convenio):
         return f"pncp:{pncp[convenio]}"
+    if base == "DNIT" and (obrasgov or {}).get(convenio):
+        return f"cgov:{obrasgov[convenio]}"
     return f"tg:{convenio}" if RE_CONVENIO.fullmatch(convenio) else None
 
 
 def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_base: str,
                    sismob: dict[str, int] | None = None, dnit: dict[str, str] | None = None,
-                   pncp: dict[str, str] | None = None) -> dict:
+                   pncp: dict[str, str] | None = None, obrasgov: dict[str, int] | None = None) -> dict:
     """A data-base inteira, obra a obra, para o explorador (/obras/todas). Os textos que se repetem (tipo de obra,
     quem paga, situação, PAC) viram listas, e cada obra guarda só a posição."""
     setores = [k for k, _ in Counter(r.get("Setor") or SEM_SETOR for r in atual).most_common()]
@@ -600,7 +694,7 @@ def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_
         # Onde a obra tem página pública, a posição 14 diz qual: "<sistema>:<código>" (ver _pagina). As do meio
         # ficam como as de uma obra da União (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir
         # com as linhas de obras_tcesp.py.
-        pagina = _pagina(r, sismob or {}, dnit, pncp)
+        pagina = _pagina(r, sismob or {}, dnit, pncp, obrasgov)
         if pagina:
             linha += [0, None, None, None, pagina]
         por_uf[uf or SEM_UF].append(linha)
@@ -959,9 +1053,18 @@ def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False,
         except Exception as e:  # sem o PNCP, os contratos recentes do DNIT só saem sem o link da página deles
             print(f"aviso: PNCP indisponível ({e}); os contratos do DNIT saem sem o link do PNCP", flush=True)
             no_pncp = {}
+        # O que ficou sem o Portal Cidadão e sem o PNCP vai ao ObrasGov.br, que leva ao Contratos.gov.br.
+        linhas_dnit = [r for r in atual if r["Base de dados"] == "DNIT" and r["Situação"] in (EM_EXECUCAO, PARALISADA)]
+        resto = {str(r.get("Núm. Instrumento") or "").strip() for r in linhas_dnit}
+        resto = {c for c in resto if RE_CONTRATO_DNIT.fullmatch(c) and contratos.get(c) not in ("m", "c") and c not in no_pncp}
+        try:
+            no_obrasgov = _casar_obrasgov(linhas_dnit, _obrasgov_dnit(resto), cidades)
+        except Exception as e:  # sem o ObrasGov.br, esses contratos só saem sem link
+            print(f"aviso: ObrasGov.br indisponível ({e}); os contratos do DNIT que sobram saem sem link", flush=True)
+            no_obrasgov = {}
     else:
-        no_pncp = {}
-    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos, no_pncp)
+        no_pncp, no_obrasgov = {}, {}
+    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos, no_pncp, no_obrasgov)
 
 
 def _com_estados(todas: dict) -> dict:

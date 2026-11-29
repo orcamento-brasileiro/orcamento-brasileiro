@@ -55,12 +55,15 @@ class TestObrasParadas(unittest.TestCase):
         # Nem o PNCP (os contratos do DNIT publicados desde 2023).
         self.pncp = mock.patch.object(op, "_pncp_dnit", return_value=[])
         self.pncp.start()
+        self.obrasgov = mock.patch.object(op, "_obrasgov_dnit", side_effect=lambda contratos: {c[3:]: [] for c in contratos})
+        self.obrasgov.start()
 
     def tearDown(self) -> None:
         self.cidades.stop()
         self.sismob.stop()
         self.dnit.stop()
         self.pncp.stop()
+        self.obrasgov.stop()
 
     def test_casar_pncp(self) -> None:
         # O "15" do TCU é a superintendência do MA (pelas obras do próprio TCU); a nota de empenho com o mesmo número
@@ -82,6 +85,26 @@ class TestObrasParadas(unittest.TestCase):
             contrato("00999", 2023, 5, "CE", "Contrato (termo inicial)", "Aquisição de água mineral", 5_000),
         ]
         self.assertEqual(op._casar_pncp(linhas, pncp, cidades), {"15 00807/2024": f"{op.CNPJ_DNIT}/2024/733"})
+        self.tmp.cleanup()
+
+    def test_casar_obrasgov(self) -> None:
+        # O ObrasGov acha "00922/2020" em várias superintendências: vale a que cita o estado da obra no objeto. O
+        # contrato sem candidato que faça sentido (objeto e valor diferentes) fica sem link.
+        linhas = [
+            {"Núm. Instrumento": "01 00922/2020", "Local": "Belém/PA", "Empreendimento": "Manutenção rodoviária da BR-316",
+             "Valor Investimento": 20_000_000},
+            {"Núm. Instrumento": "01 00500/2019", "Local": "Belém/PA", "Empreendimento": "Manutenção rodoviária da BR-010",
+             "Valor Investimento": 20_000_000},
+        ]
+        cidades = {("PA", "BELEM"): 1501402}
+        cands = {
+            "00922/2020": [{"id": 96469, "objeto": "Manutenção rodoviária BR-316/PA", "valor": 19_000_000},
+                           {"id": 10, "objeto": "Manutenção rodoviária BR-101/ES", "valor": 21_000_000}],
+            "00500/2019": [{"id": 11, "objeto": "Aquisição de mobiliário", "valor": 3_000}],
+        }
+        self.assertEqual(op._casar_obrasgov(linhas, cands, cidades), {"01 00922/2020": 96469})
+        r = {"Base de dados": "DNIT", "Núm. Instrumento": "01 00922/2020"}
+        self.assertEqual(op._pagina(r, {}, {"01 00922/2020": ""}, {}, {"01 00922/2020": 96469}), "cgov:96469")
         self.tmp.cleanup()
 
     def test_local(self) -> None:

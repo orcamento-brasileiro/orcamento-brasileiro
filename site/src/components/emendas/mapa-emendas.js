@@ -42,6 +42,8 @@
   const gDentro = svg.append("g").attr("class", "camada-dentro"); // dentro do município: os parlamentares dele, espalhados no território
   const projecao = d3.geoMercator(), caminho = d3.geoPath(projecao);
   const cartao = document.getElementById("cartao");
+  // No celular ninguém "clica": a dica do cartão usa a palavra do aparelho.
+  const verbo = (ev) => (ev?.pointerType === "touch" || matchMedia("(hover: none)").matches ? "Toque" : "Clique");
 
   const brl = (mil) => {                      // valores chegam em R$ mil
     const v = mil * 1e3;
@@ -364,7 +366,19 @@
       const env = nos.length ? d3.packEnclose(nos) : { x: 0, y: 0, r: 1 };
       const fator = Math.min(1, (lado * 0.42) / env.r);
       const sel = d3.select(this);
-      sel.select(".titulo").attr("x", cx).attr("y", cy - env.r * fator - 14).text(pessoas.length ? `${d.n}: quem mandou` : `${d.n}: carregando…`);
+      // O rótulo é centrado na cidade, mas não pode sair do palco: numa tela estreita, o nome de
+      // uma cidade na beirada ficava cortado pela borda.
+      const rotulo = sel.select(".titulo").text(pessoas.length ? `${d.n}: quem mandou` : `${d.n}: carregando…`);
+      const meia = rotulo.node().getComputedTextLength() / 2 + 8;
+      const larguraPalco = palco.clientWidth || 0;
+      const ry = Math.max(14, cy - env.r * fator - 14);
+      // No celular o botão de voltar fica nesse mesmo canto: o rótulo começa depois dele.
+      let xMin = meia;
+      if (!voltaBrasil.hidden) {
+        const b = voltaBrasil.getBoundingClientRect(), m = palco.getBoundingClientRect();
+        if (ry - 12 < b.bottom - m.top && ry + 4 > b.top - m.top) xMin = b.right - m.left + 8 + meia;
+      }
+      rotulo.attr("x", Math.max(xMin, Math.min(Math.max(xMin, larguraPalco - meia), cx))).attr("y", ry);
       const ps = sel.selectAll("g.pessoa").data(nos, (p) => p.nome);
       ps.exit().remove();
       const pn = ps.enter().append("g").attr("class", "pessoa")
@@ -402,7 +416,7 @@
     cartao.innerHTML = `
       <h2>${escapar(p.nome)} <span>${escapar(legenda2(p.nome))}</span></h2>
       <p class="sub">${brl(p.v)} para ${escapar(d.n)} em ${rotuloAno()} · ${p.n} emenda${p.n > 1 ? "s" : ""}</p>
-      <p class="dica">${munSel?.ibge === d.ibge ? "Clique para ver só as emendas dele, aqui e no mapa." : "Clique para entrar na cidade."}</p>`;
+      <p class="dica">${verbo(ev)} ${munSel?.ibge === d.ibge ? "para ver só as emendas dele, aqui e no mapa." : "para entrar na cidade."}</p>`;
     cartao.classList.remove("fixo");
     cartao.hidden = false;
     posicionarCartao(ev);
@@ -436,7 +450,7 @@
       <h2>${escapar(g.nome)} <span>${g.itens.length} municípios</span></h2>
       <p class="val">${brl(g.v)} <small>em ${rotuloAno()}</small></p>
       ${quem.length ? `<p class="quem-mini">${quem.map(([nome]) => cara(nome, "p")).join("")}<span>quem mais mandou</span></p>` : ""}
-      <p class="dica">Clique para entrar no estado.</p>`;
+      <p class="dica">${verbo(ev)} para entrar no estado.</p>`;
     cartao.classList.remove("fixo");
     cartao.hidden = false;
     posicionarCartao(ev);
@@ -542,6 +556,7 @@
     // livre — como clicar no estado entra no estado. Ao fechar, a vista volta a ser a de antes.
     if (!main.classList.contains("com-mun")) antesDaCidade = d3.zoomTransform(svg.node());
     main.classList.add("com-mun");
+    atualizarVolta();
     // O autor ou tipo escolhido no alto vale também para a lista da cidade. Em "todos", os dois campos
     // saem do cabeçalho (a lista tem os próprios filtros); com um escolhido, ficam, que pintam o mapa.
     raiz.classList.toggle("cidade-limpa", !autorSel && !filtroTipo);
@@ -586,6 +601,7 @@
   function fecharMunicipio() {
     munSel = null; munDados = null;
     main.classList.remove("com-mun"); raiz.classList.remove("cidade-limpa");
+    atualizarVolta();
     desenharMarcas();
     pintarTotal();
     // Escolheu um parlamentar com a cidade aberta: ao fechar, o mapa vai ao território dele.
@@ -739,16 +755,37 @@
       if (k >= ZOOM_MALHA) garantirMalha();
       svg.classed("perto", k >= ZOOM_MALHA).classed("toca-mun", k >= ZOOM_TOQUE);
       gMalha.attr("stroke-width", 0.45 / k);
+      atualizarVolta();
       reposicionar();
       gUf.attr("stroke-width", 0.6 / k);
     });
   svg.call(zoom);
 
+  // Entrar é fácil (um toque no estado, outro na cidade); sair não era: no celular não há roda do
+  // mouse, e a pinça nem todo mundo descobre. O botão só aparece quando há de onde voltar.
+  const voltaBrasil = document.getElementById("volta-brasil");
+  const atualizarVolta = () => { voltaBrasil.hidden = d3.zoomTransform(svg.node()).k <= 1.01 && !munSel; };
+  voltaBrasil.onclick = () => {
+    if (munSel) { antesDaCidade = null; fecharMunicipio(); }
+    esconder(true);
+    svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity);
+  };
+
   const refluir = () => recalcular();
+  // No celular o mapa vai até o fim da tela: o rodapé do site (fonte, GitHub, redes) continua lá,
+  // uma rolada abaixo, em vez de roubar um terço da tela de quem só quer achar a cidade dele.
+  function alturaNoCelular() {
+    if (innerWidth > 760) { main.style.minHeight = ""; return; }
+    const topo = main.getBoundingClientRect().top + scrollY;
+    main.style.minHeight = `${Math.max(320, Math.round(innerHeight - topo - 6))}px`;
+  }
   function dimensionar() {
+    alturaNoCelular();
     const m = palco.getBoundingClientRect();
     svg.attr("viewBox", `0 0 ${m.width} ${m.height}`);
-    projecao.fitExtent([[18, 18], [m.width - 18, m.height - 18]], uf);
+    // No celular a caixa é alta e estreita: com menos folga o país ocupa mais da tela.
+    const folga = innerWidth <= 760 ? 6 : 18;
+    projecao.fitExtent([[folga, folga], [m.width - folga, m.height - folga]], uf);
     gUf.selectAll("path").data(uf.features).join("path").attr("class", "uf").attr("d", caminho);
     if (malhaPronta) gMalha.selectAll("path").attr("d", caminho);
     recalcular();
@@ -776,8 +813,32 @@
       refluir(); esconder();
     };
   };
-  grupo("#tipo", (b) => { filtroTipo = b.dataset.t; if (porAutor) pintarLista(); if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); } });
-  grupo("#ano", (b) => { iAno = +b.dataset.i; if (munSel) pintarMunicipio(); });
+  grupo("#tipo", (b) => { filtroTipo = b.dataset.t; tipoLista.value = filtroTipo; if (porAutor) pintarLista(); if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); } });
+  grupo("#ano", (b) => { iAno = +b.dataset.i; anoLista.value = String(iAno); if (munSel) pintarMunicipio(); });
+  // No celular os mesmos anos e tipos são listas: as faixas de botões não cabem numa tela estreita
+  // sem rolar e cortar. Cada par de controles mexe no mesmo estado, e um acerta o outro.
+  const tipoLista = document.getElementById("tipo-lista");
+  tipoLista.innerHTML = [...document.querySelectorAll("#tipo button")]
+    .map((b) => `<option value="${b.dataset.t}">${b.textContent}</option>`).join("");
+  tipoLista.value = filtroTipo;
+  tipoLista.onchange = () => {
+    filtroTipo = tipoLista.value;
+    for (const b of document.querySelectorAll("#tipo button")) b.ariaPressed = String(b.dataset.t === filtroTipo);
+    if (porAutor) pintarLista();
+    if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); }
+    refluir(); esconder();
+  };
+  const anoLista = document.getElementById("ano-lista");
+  anoLista.innerHTML = [
+    ...ANOS.map((a, i) => `<option value="${i}"${a === 2026 ? ' title="2026, até agora"' : ""}>${a}</option>`),
+    `<option value="${ANOS.length}" title="2014–2026 somados">tudo somado</option>`].join("");
+  anoLista.value = String(iAno);
+  anoLista.onchange = () => {
+    iAno = +anoLista.value;
+    for (const b of document.querySelectorAll("#ano button")) b.ariaPressed = String(+b.dataset.i === iAno);
+    if (munSel) pintarMunicipio();
+    refluir(); esconder();
+  };
   // Brasília não é um controle: é uma decisão de edição, explicada na nota de fonte embaixo do mapa
   // (fora deste bloco, na página), com uma saída para quem quiser ver.
   const verDf = document.getElementById("ver-df");

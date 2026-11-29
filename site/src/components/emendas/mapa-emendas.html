@@ -12,9 +12,11 @@
         <button type="button" data-t="Relator">relator</button>
         <button type="button" data-t="Comissão">comissão</button>
         <button type="button" data-t="Pix">Pix</button>
-      </div></div>
+      </div>
+      <select class="tk tipos-lista" id="tipo-lista" aria-label="Tipo de emenda"></select></div>
     <div class="cel ano"><span>pagas em</span>
-      <div class="grupo anos" id="ano" aria-label="Ano das emendas"></div></div>
+      <div class="grupo anos" id="ano" aria-label="Ano das emendas"></div>
+      <select class="tk anos-lista" id="ano-lista" aria-label="Ano das emendas"></select></div>
     <button type="button" class="ajuda" id="ajuda" aria-label="Como ler este mapa" title="Como ler este mapa" aria-expanded="false">?</button>
   </div>
   <div class="ajuda-caixa" id="ajuda-caixa" hidden>
@@ -46,6 +48,7 @@
         role="combobox" aria-expanded="false" aria-controls="lista-cidade" aria-autocomplete="list" aria-label="Buscar cidade no mapa">
       <ul id="lista-cidade" role="listbox" hidden></ul>
     </div>
+    <button type="button" class="volta-brasil" id="volta-brasil" hidden>← Brasil inteiro</button>
     <div class="cartao" id="cartao" hidden></div>
   </div>
   <aside class="painel-mun" id="mun" aria-label="Emendas do município escolhido">

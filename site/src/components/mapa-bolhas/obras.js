@@ -492,6 +492,16 @@
   desenhar();
   new ResizeObserver(() => mapa.resize()).observe(palco);
 
+  // Mostra o mapa de uma vez, quando o primeiro desenho com tudo no lugar terminou: o fundo já veio com a
+  // máscara, sem as camadas escondidas e com as bolhas. Se a rede demorar, mostra assim mesmo em 8 s.
+  const mostrarMapa = () => {
+    document.getElementById("mapa").classList.add("pronto");
+    palco.classList.add("pronto");
+    document.getElementById("carregando")?.remove();
+  };
+  const reserva = setTimeout(mostrarMapa, 8000);
+  mapa.once("idle", () => { clearTimeout(reserva); mostrarMapa(); });
+
   // Com ?cidade=<ibge> no endereço, já abre naquela cidade (é o link das páginas de obras).
   const pedida = new URLSearchParams(location.search).get("cidade");
   if (pedida && porId.has(`cidade:${pedida}`)) irPara(porId.get(`cidade:${pedida}`));

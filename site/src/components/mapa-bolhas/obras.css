@@ -146,6 +146,9 @@
   .mapa-bolhas #lista-cidade { max-height: 50vh; }
   .mapa-bolhas .palco-todo { min-height: 56vh; }
   .mapa-bolhas .palco-todo.com-mun .busca-cidade { display: none; }
+  /* A busca ocupa a largura toda no alto: o zoom desce para baixo dela (10 + 36 de altura da busca). */
+  .mapa-bolhas .maplibregl-ctrl-top-left { top: 46px; }
+  .mapa-bolhas .palco-todo.com-mun .maplibregl-ctrl-top-left { top: 0; }
   .mapa-bolhas .legenda { left: 10px; right: 10px; bottom: 10px; width: auto; }
   .mapa-bolhas .palco-todo.com-mun .legenda { display: none; }
   .mapa-bolhas .cartao { width: calc(100% - 20px); left: 10px !important; right: 10px; top: auto !important; bottom: 10px; }

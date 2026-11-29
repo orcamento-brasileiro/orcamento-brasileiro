@@ -772,10 +772,20 @@
   };
 
   const refluir = () => recalcular();
+  // No celular o mapa vai até o fim da tela: o rodapé do site (fonte, GitHub, redes) continua lá,
+  // uma rolada abaixo, em vez de roubar um terço da tela de quem só quer achar a cidade dele.
+  function alturaNoCelular() {
+    if (innerWidth > 760) { main.style.minHeight = ""; return; }
+    const topo = main.getBoundingClientRect().top + scrollY;
+    main.style.minHeight = `${Math.max(320, Math.round(innerHeight - topo - 6))}px`;
+  }
   function dimensionar() {
+    alturaNoCelular();
     const m = palco.getBoundingClientRect();
     svg.attr("viewBox", `0 0 ${m.width} ${m.height}`);
-    projecao.fitExtent([[18, 18], [m.width - 18, m.height - 18]], uf);
+    // No celular a caixa é alta e estreita: com menos folga o país ocupa mais da tela.
+    const folga = innerWidth <= 760 ? 6 : 18;
+    projecao.fitExtent([[folga, folga], [m.width - folga, m.height - folga]], uf);
     gUf.selectAll("path").data(uf.features).join("path").attr("class", "uf").attr("d", caminho);
     if (malhaPronta) gMalha.selectAll("path").attr("d", caminho);
     recalcular();

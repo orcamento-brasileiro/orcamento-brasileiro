@@ -72,6 +72,8 @@ FONTE = "TCU, Painel de Obras Paralisadas (paineis.tcu.gov.br/obrasparalisadas),
 URL = "https://paineis.tcu.gov.br/obrasparalisadas"
 
 PASTA_TG = RAIZ / "data" / "raw" / "transferegov"
+PASTA_SISMOB = RAIZ / "data" / "raw" / "sismob"
+URL_SISMOB = "https://sismobcidadao.saude.gov.br/api/public/obras"
 URL_TG = "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/"
 FONTE_TG = "Transferegov.br, dados abertos (siconv_convenio e siconv_proposta)"
 # Bases do TCU em que o número do instrumento pode ser um convênio do Transferegov.
@@ -377,7 +379,48 @@ def atualizar_tg(doc: dict, conv: dict[str, dict], data: str | None) -> int:
 
 # --- TCU -----------------------------------------------------------------------------------------------------
 
-def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_base: str) -> dict:
+def _sismob(forcar: bool = False) -> dict[str, int]:
+    """O número de cada proposta do SISMOB (o mesmo que o TCU põe no ID, "SISMOB-12593563000124001") e o código
+    da página dela no SISMOB Cidadão (/obra/<código>), pela lista pública do portal: ~47 mil obras em 24 páginas.
+    Fica em cache em data/raw/sismob/; sem o portal, volta vazio e as obras da Saúde saem sem link."""
+    cache = PASTA_SISMOB / "propostas.json"
+    if cache.exists() and not forcar:
+        return json.loads(cache.read_text(encoding="utf-8"))
+    ids: dict[str, int] = {}
+    pagina = 0
+    while True:
+        req = urllib.request.Request(f"{URL_SISMOB}?page={pagina}&size=2000", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, context=CONTEXTO_TLS, timeout=120) as r:
+            d = json.load(r)
+        for o in d["content"]:
+            if o.get("numeroProposta") and o.get("propostaId"):
+                ids[str(o["numeroProposta"])] = int(o["propostaId"])
+        if d.get("last") or not d["content"]:
+            break
+        pagina += 1
+    PASTA_SISMOB.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(ids, separators=(",", ":")), encoding="utf-8")
+    return ids
+
+
+def _pagina(r: dict, sismob: dict[str, int]) -> str | None:
+    """A página pública da obra no sistema de onde ela veio, como "<sistema>:<código>"; o site monta o endereço:
+    - "fnde:1081892": creches e escolas do FNDE, no Painel de Obras do SIMEC (dadosobra.php?obra=<código>);
+    - "sismob:182767": postos, UPAs e academias da Saúde, no SISMOB Cidadão (/obra/<código>);
+    - "tg:968765": obra paga por convênio (Caixa, Funasa), no Portal da Transparência (/convenios/<número>). O
+      número vem em "Núm. Instrumento": seis dígitos, o mesmo do Transferegov.
+    DNIT, Codevasf, universidades e institutos não têm página pública por obra que dê para montar."""
+    base, id_ = r.get("Base de dados"), str(r.get("ID") or "")
+    if base == "SIMEC" and id_.startswith("SIMEC-") and id_[6:].isdigit():
+        return f"fnde:{id_[6:]}"
+    if base == "SISMOB" and id_.startswith("SISMOB-") and id_[7:] in sismob:
+        return f"sismob:{sismob[id_[7:]]}"
+    convenio = str(r.get("Núm. Instrumento") or "").strip()
+    return f"tg:{convenio}" if RE_CONVENIO.fullmatch(convenio) else None
+
+
+def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_base: str,
+                   sismob: dict[str, int] | None = None) -> dict:
     """A data-base inteira, obra a obra, para o explorador (/obras/todas). Os textos que se repetem (tipo de obra,
     quem paga, situação, PAC) viram listas, e cada obra guarda só a posição."""
     setores = [k for k, _ in Counter(r.get("Setor") or SEM_SETOR for r in atual).most_common()]
@@ -400,13 +443,12 @@ def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_
             SITUACOES.index(r["Situação"]), _pct(r.get("Exec. física")), round(_num(r["Valor Investimento"]), 2),
             round(_num(r["Valor Desbloqueado"]), 2), PACS.index(pac) if pac in PACS else 0,
         ]
-        # Obra paga por convênio (as da Caixa, da Funasa e parte das do FNDE) traz o número dele em "Núm.
-        # Instrumento": seis dígitos, o mesmo do Transferegov e do Portal da Transparência, que tem a página do
-        # convênio (/convenios/<número>). Vai na posição 14; as do meio ficam como as de uma obra da União
-        # (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir com as linhas de obras_tcesp.py.
-        convenio = str(r.get("Núm. Instrumento") or "").strip()
-        if RE_CONVENIO.fullmatch(convenio):
-            linha += [0, None, None, None, convenio]
+        # Onde a obra tem página pública, a posição 14 diz qual: "<sistema>:<código>" (ver _pagina). As do meio
+        # ficam como as de uma obra da União (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir
+        # com as linhas de obras_tcesp.py.
+        pagina = _pagina(r, sismob or {})
+        if pagina:
+            linha += [0, None, None, None, pagina]
         por_uf[uf or SEM_UF].append(linha)
     for lista in por_uf.values():
         lista.sort(key=lambda t: (-t[7], t[0]))
@@ -541,7 +583,8 @@ def montar(pasta: Path, transferegov: bool = True, forcar_tg: bool = False) -> d
     return montar_tudo(pasta, transferegov, forcar_tg)[0]
 
 
-def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False) -> tuple[dict, dict]:
+def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False,
+                sismob: bool | None = None) -> tuple[dict, dict]:
     """O documento das obras paradas e o de todas as obras (ver todas_as_obras), lendo as tabelas uma vez só."""
     arquivos = sorted(pasta.glob("obras-*.xlsx"))
     if not arquivos:
@@ -740,7 +783,15 @@ def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False)
         "mun": mun,
     }
     _somar_tg(doc)
-    return doc, todas_as_obras(atual, cidades, ultima)
+    # O código da página de cada obra do SISMOB vem do portal (rede). Sem dizer, segue o Transferegov: quem roda
+    # sem ele (os testes, uma carga sem rede) roda sem o SISMOB também.
+    propostas: dict[str, int] = {}
+    if transferegov if sismob is None else sismob:
+        try:
+            propostas = _sismob()
+        except Exception as e:  # sem o SISMOB Cidadão, as obras da Saúde só saem sem o link da página delas
+            print(f"aviso: SISMOB Cidadão indisponível ({e}); as obras do SISMOB saem sem link", flush=True)
+    return doc, todas_as_obras(atual, cidades, ultima, propostas)
 
 
 def _com_estados(todas: dict) -> dict:

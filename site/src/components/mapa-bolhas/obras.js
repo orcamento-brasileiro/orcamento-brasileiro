@@ -319,12 +319,21 @@
   const EM_ANDAMENTO = new Set([0, 1]);   // "Em execução" e "Paralisada", na ordem de indice.situacoes
   const I_PARADA = 1;
   const tipoDaObra = (o) => indice?.setores?.[o[3]];
-  // Obra paga por convênio (Caixa, Funasa, parte do FNDE) traz o número dele na posição 14 (obras_paradas.py:
-  // RE_CONVENIO). O Portal da Transparência tem a página do convênio: objeto, vigência, cada pagamento, as
-  // emendas ligadas e o caminho para o processo no Transferegov.
-  const linkConvenio = (o) => (o[14]
-    ? `<a class="portal" href="https://portaldatransparencia.gov.br/convenios/${encodeURIComponent(o[14])}" target="_blank" rel="noopener" title="O convênio ${escapar(o[14])} no Portal da Transparência: pagamentos, vigência e documentos">Convênio ${escapar(o[14])} no Portal da Transparência ↗</a>`
-    : "");
+  // A página pública da obra no sistema de onde ela veio vem na posição 14, como "<sistema>:<código>"
+  // (obras_paradas.py: _pagina). A mesma tabela está em pages/obras/todas.astro: mudou aqui, muda lá.
+  const PAGINAS = {
+    fnde: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do FNDE", "fotos, vistorias e o andamento medido"],
+    sismob: (c) => [`https://sismobcidadao.saude.gov.br/obra/${c}`, "SISMOB Cidadão", "fotos, empresa contratada e as parcelas pagas"],
+    tg: (c) => [`https://portaldatransparencia.gov.br/convenios/${c}`, `convênio ${c} no Portal da Transparência`, "pagamentos, vigência e o processo no Transferegov"],
+  };
+  const paginaDe = (o) => {
+    const [sistema, codigo] = String(o[14] ?? "").split(":");
+    return PAGINAS[sistema] && /^\d+$/.test(codigo ?? "") ? PAGINAS[sistema](codigo) : null;
+  };
+  const linkPagina = (o) => {
+    const p = paginaDe(o);
+    return p ? `<a class="portal" href="${p[0]}" target="_blank" rel="noopener" title="${escapar(p[2])}">Ver no ${escapar(p[1])} ↗</a>` : "";
+  };
 
   async function abrirLugar(l) {
     esconder();
@@ -405,7 +414,7 @@
           <div class="meta">${escapar(paga)}${tipo && tipo !== "Não identificado" ? ` · ${escapar(tipo)}` : ""}${onde}
             · ${parada ? '<span class="parada">parada</span>' : "em execução"}</div>
           ${pct === null || pct === undefined ? "" : `<div class="feito"><span><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>${pct}% feito</div>`}
-          ${linkConvenio(o)}
+          ${linkPagina(o)}
         </div>
         <div class="valor">${brl((o[7] || 0) / 1e3)}<small>${o[8] ? `${brl(o[8] / 1e3)} liberados` : "nada liberado"}</small></div>
       </li>`;
@@ -421,8 +430,8 @@
   document.getElementById("mun-csv").onclick = () => {
     if (!sel || !munObras) return;
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const txt = ["obra;cidade;quem_paga;tipo;situacao;feito_pct;previsto_reais;liberado_reais;convenio",
-      ...filtradas().map((o) => [o[0], o[1], indice?.quem_paga?.[o[4]] ?? "", tipoDaObra(o) ?? "", indice?.situacoes?.[o[5]] ?? "", o[6], o[7], o[8], o[14] ?? ""].map(esc).join(";"))].join("\n");
+    const txt = ["obra;cidade;quem_paga;tipo;situacao;feito_pct;previsto_reais;liberado_reais;pagina_da_obra",
+      ...filtradas().map((o) => [o[0], o[1], indice?.quem_paga?.[o[4]] ?? "", tipoDaObra(o) ?? "", indice?.situacoes?.[o[5]] ?? "", o[6], o[7], o[8], paginaDe(o)?.[0] ?? ""].map(esc).join(";"))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + txt], { type: "text/csv;charset=utf-8" }));
     a.download = `obras-${slugDe(sel.id)}-${slugDe(sel.nome)}.csv`;

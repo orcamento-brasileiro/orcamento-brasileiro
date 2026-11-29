@@ -46,9 +46,13 @@ class TestObrasParadas(unittest.TestCase):
         self.pasta = Path(self.tmp.name)
         self.cidades = mock.patch.object(op, "_cidades", return_value=CIDADES)
         self.cidades.start()
+        # Sem rede: a lista do SISMOB Cidadão (o código da página de cada obra da Saúde) fica vazia.
+        self.sismob = mock.patch.object(op, "_sismob", return_value={})
+        self.sismob.start()
 
     def tearDown(self) -> None:
         self.cidades.stop()
+        self.sismob.stop()
         self.tmp.cleanup()
 
     def test_local(self) -> None:
@@ -102,6 +106,21 @@ class TestObrasParadas(unittest.TestCase):
         self.assertEqual(em["uf"], {"CE": [2, 500.0, 250.0, 2, 500.0], "PB": [1, 100.0, 50.0, 0, 0], "RS": [1, 100.0, 50.0, 1, 100.0]})
         self.assertEqual([o[4] for o in em["maiores"]], [300.0, 200.0, 100.0, 100.0])
         self.assertEqual(em["maiores"][0][8], 1)
+
+    def test_pagina_da_obra(self) -> None:
+        # A página pública da obra no sistema de origem: FNDE pelo código, SISMOB pelo número da proposta casado
+        # com o portal, e o convênio de seis dígitos no Portal da Transparência. O resto fica sem link.
+        sismob = {"12593563000124001": 182767}
+        casos = [
+            ({"Base de dados": "SIMEC", "ID": "SIMEC-1081892", "Núm. Instrumento": "201802816"}, "fnde:1081892"),
+            ({"Base de dados": "SISMOB", "ID": "SISMOB-12593563000124001", "Núm. Instrumento": None}, "sismob:182767"),
+            ({"Base de dados": "SISMOB", "ID": "SISMOB-99999999000124001", "Núm. Instrumento": None}, None),
+            ({"Base de dados": "CAIXA", "ID": "CAIXA-1098301", "Núm. Instrumento": "968765"}, "tg:968765"),
+            ({"Base de dados": "DNIT", "ID": "DNIT-11776", "Núm. Instrumento": "15 00807/2024"}, None),
+            ({"Base de dados": "SESU", "ID": "SESU-14828", "Núm. Instrumento": None}, None),
+        ]
+        for linha, esperado in casos:
+            self.assertEqual(op._pagina(linha, sismob), esperado, linha["ID"])
 
     def test_todas_as_obras(self) -> None:
         gravar(self.pasta, "2026-04", [

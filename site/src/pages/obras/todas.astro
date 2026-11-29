@@ -187,6 +187,15 @@ const descricao = d
     const obras_ = (n) => (n === 1 ? "1 obra" : `${nf0.format(n)} obras`);
     const fatia = (v, total) => { const p = total > 0 ? (v / total) * 100 : 0; return p >= 99.5 ? "100%" : p >= 1 ? `${nf0.format(p)}%` : "<1%"; };
     const esfera = (o) => o[10] ?? 0;
+    const PAGINAS = {
+      fnde: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do FNDE", "fotos, vistorias e o andamento medido"],
+      sismob: (c) => [`https://sismobcidadao.saude.gov.br/obra/${c}`, "SISMOB Cidadão", "fotos, empresa contratada e as parcelas pagas"],
+      tg: (c) => [`https://portaldatransparencia.gov.br/convenios/${c}`, `convênio ${c}`, "o convênio no Portal da Transparência: pagamentos, vigência e o processo no Transferegov"],
+    };
+    const paginaDe = (o) => {
+      const [sistema, codigo] = String(o[14] ?? "").split(":");
+      return PAGINAS[sistema] && /^\d+$/.test(codigo ?? "") ? PAGINAS[sistema](codigo) : null;
+    };
     // O nome que o TCE-SP dá é a descrição do contrato, às vezes longa: corta na lista, inteiro no balão.
     const LIMITE = 200;
     const cortar = (s) => (s.length > LIMITE ? `${s.slice(0, s.lastIndexOf(" ", LIMITE - 1) > 120 ? s.lastIndexOf(" ", LIMITE - 1) : LIMITE - 1)}…` : s);
@@ -252,9 +261,10 @@ const descricao = d
       const feito = o[6], s = SIT[o[5]], estado = esfera(o) > 0;
       const cidade = o[2] && lugar?.tipo !== "mun" ? `<a href="/obras/todas?cidade=${o[2]}">${esc(lugarDe(o))}</a>` : esc(lugarDe(o));
       const nome = o[0] || "Sem nome", curtoNome = cortar(nome);
-      // Obra paga por convênio traz o número dele na posição 14 (obras_paradas.py: RE_CONVENIO): leva à página
-      // do convênio no Portal da Transparência, com os pagamentos, a vigência e o caminho para o Transferegov.
-      const convenio = o[14] ? ` · <a class="portal" href="https://portaldatransparencia.gov.br/convenios/${encodeURIComponent(o[14])}" target="_blank" rel="noopener" title="O convênio ${esc(o[14])} no Portal da Transparência">convênio ${esc(o[14])} ↗</a>` : "";
+      // A página pública da obra no sistema de onde ela veio (posição 14, "<sistema>:<código>"; obras_paradas.py:
+      // _pagina). A mesma tabela está em components/mapa-bolhas/obras.js: mudou lá, muda aqui.
+      const pg = paginaDe(o);
+      const convenio = pg ? ` · <a class="portal" href="${pg[0]}" target="_blank" rel="noopener" title="${esc(pg[2])}">${esc(pg[1])} ↗</a>` : "";
       const paga = `Paga: ${esc(PAGADORES[o[4]])}${estado && o[13] ? ` · ${esc(o[13])}` : ""}${PAC[o[9]] ? ` · ${esc(PAC[o[9]])}` : ""}${convenio}`;
       return `<div class="linha" role="row">
         <span role="cell" class="obra"><strong${curtoNome !== nome ? ` title="${esc(nome)}"` : ""}>${esc(curtoNome)}</strong><small>${cidade} · ${paga}</small></span>
@@ -378,12 +388,12 @@ const descricao = d
     }
 
     function baixarCsv(lista) {
-      const cab = ["obra", "cidade", "uf", "codigo_ibge", "tipo_de_obra", "de_quem_e_o_dinheiro", "quem_paga", "orgao", "situacao", "atrasada", "feito_pct", "valor", "o_que_e_o_valor", "ano_do_contrato", "liberado", "pac", "fonte", "convenio"];
+      const cab = ["obra", "cidade", "uf", "codigo_ibge", "tipo_de_obra", "de_quem_e_o_dinheiro", "quem_paga", "orgao", "situacao", "atrasada", "feito_pct", "valor", "o_que_e_o_valor", "ano_do_contrato", "liberado", "pac", "fonte", "pagina_da_obra"];
       const cel = (x) => { const s = String(x ?? ""); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
       const num = (v) => (v === null || v === undefined ? "" : String(v).replace(".", ","));
       const linhas = lista.map((o) => {
         const e = esfera(o);
-        return [o[0], o[1], o.uf, o[2], SETORES[o[3]], ESFERAS[e], PAGADORES[o[4]], o[13], SIT[o[5]].um, o[11] ? "sim" : "", o[6], num(o[7]), e ? "contrato" : "custo previsto", o[12], num(o[8]), PAC[o[9]], e ? "TCE-SP" : "TCU", o[14] ?? ""].map(cel).join(";");
+        return [o[0], o[1], o.uf, o[2], SETORES[o[3]], ESFERAS[e], PAGADORES[o[4]], o[13], SIT[o[5]].um, o[11] ? "sim" : "", o[6], num(o[7]), e ? "contrato" : "custo previsto", o[12], num(o[8]), PAC[o[9]], e ? "TCE-SP" : "TCU", paginaDe(o)?.[0] ?? ""].map(cel).join(";");
       });
       const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob(["﻿" + [cab.join(";"), ...linhas].join("\n")], { type: "text/csv;charset=utf-8" })), download: "obras.csv" });
       a.click();

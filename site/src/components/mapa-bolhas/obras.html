@@ -1,0 +1,78 @@
+<header>
+  <h1 class="so-leitor">Obras federais no mapa</h1>
+  <div class="abas" aria-label="Como ver o mapa">
+    <a href="/mapa/">Comparar lugares</a>
+    <span aria-current="page">O que há em cada lugar</span>
+  </div>
+  <div class="frase" aria-label="O que o mapa mostra">
+    <div class="cel oque"><span>Mostre, em cada cidade,</span>
+      <button type="button" class="tk" id="abre-camada" aria-expanded="false" aria-haspopup="true">
+        <span>as obras federais</span><i aria-hidden="true">▾</i></button></div>
+    <div class="cel"><span>só as que</span>
+      <div class="grupo" id="situacao">
+        <button type="button" data-s="" aria-pressed="true">todas</button>
+        <button type="button" data-s="paradas" aria-pressed="false">estão paradas</button>
+      </div></div>
+    <button type="button" class="ajuda" id="ajuda" aria-label="Como ler este mapa" title="Como ler este mapa" aria-expanded="false">?</button>
+  </div>
+  <div class="ajuda-caixa" id="ajuda-caixa" hidden>
+    <p><b>Como ler.</b> Uma bolha por cidade: a área é o que as obras dali custam inteiras, não o gasto do ano.
+      Passe o mouse para ver o resumo da cidade e clique para ler as obras uma a uma. O mapa aproxima e, de
+      perto, o território da cidade também responde ao toque.</p>
+    <p><b>Estradas do DNIT ficam de fora.</b> O cadastro do TCU registra parte das obras só com o estado, sem
+      cidade — rodovias federais, obras da Codevasf e algumas de universidades. São <b id="fora-n"></b> obras,
+      <b id="fora-v"></b>, que não cabem num mapa por cidade e não entram em nenhuma bolha.</p>
+    <p><b>Só o dinheiro federal.</b> As obras que o TCE-SP acompanha (governo de São Paulo e prefeituras
+      paulistas) estão em <a href="/obras/todas">todas as obras</a>, mas não aqui: existem num estado só, e no
+      mapa fariam São Paulo parecer cheio por causa da fonte, não do orçamento.</p>
+    <p><b>Fonte.</b> TCU, Painel de Obras Paralisadas, tabela de dados de <span id="fonte-data"></span>.
+      "Em andamento" são as obras em execução e as paralisadas, juntas.</p>
+  </div>
+</header>
+
+<div id="fundo-camada" hidden></div>
+<div id="painel-camada" hidden role="menu" aria-label="Camadas do mapa">
+  <p class="grupo-titulo">O que o governo põe no lugar</p>
+  <a class="item" role="menuitem" href="/mapa/obras/" aria-current="true">
+    <b>as obras federais</b><small>Em andamento, pela lista do TCU</small></a>
+  <a class="item" role="menuitem" href="/emendas/mapa/">
+    <b>as emendas parlamentares</b><small>Com o rosto de quem mandou</small></a>
+</div>
+
+<div class="palco-todo" id="main">
+  <div class="palco" id="palco">
+    <svg id="mapa" role="img" aria-label="Obras federais em andamento por município: uma bolha por cidade, com área proporcional ao que as obras custam"></svg>
+    <div class="busca-cidade">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input type="search" id="busca-cidade" placeholder="Buscar cidade…" autocomplete="off"
+        role="combobox" aria-expanded="false" aria-controls="lista-cidade" aria-autocomplete="list" aria-label="Buscar cidade no mapa">
+      <ul id="lista-cidade" role="listbox" hidden></ul>
+    </div>
+    <div class="legenda" id="legenda">
+      <p class="tit">O que as obras em andamento custam</p>
+      <svg id="legenda-bolhas" aria-hidden="true"></svg>
+      <p class="nota"><b>Estradas do DNIT ficam fora:</b> <span id="legenda-fora"></span> sem cidade no cadastro.</p>
+    </div>
+    <div class="cartao" id="cartao" hidden></div>
+  </div>
+  <aside class="painel-mun" id="mun" aria-label="Obras da cidade escolhida">
+    <div class="cab-mun">
+      <h2 id="mun-nome"></h2>
+      <button type="button" class="voltar" id="mun-voltar" aria-label="Fechar" title="Fechar">✕</button>
+    </div>
+    <p class="resumo" id="mun-resumo"></p>
+    <p class="acoes">
+      <a id="mun-cidade" href="#">Página da cidade →</a>
+      <a id="mun-todas" href="#">No explorador de obras →</a>
+      <button type="button" id="mun-csv">Baixar CSV ↓</button>
+    </p>
+    <label class="busca-linha">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input type="search" id="mun-busca" placeholder="Buscar pelo nome da obra — por exemplo, “creche”" autocomplete="off">
+    </label>
+    <div class="chips" id="mun-chips"></div>
+    <div class="cab-lista"><span>Obras, da mais cara para a mais barata</span><span id="mun-conta"></span></div>
+    <ol id="mun-lista"></ol>
+    <button type="button" id="mun-mais" hidden>Mostrar mais</button>
+  </aside>
+</div>

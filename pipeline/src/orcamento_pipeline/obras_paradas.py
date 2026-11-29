@@ -67,6 +67,7 @@ SAIDA = RAIZ / "site" / "public" / "data" / "obras-paradas" / "obras-paradas.jso
 REFERENCIA = RAIZ / "pipeline" / "referencia" / "obras-paradas.json"
 SAIDA_TODAS = RAIZ / "site" / "public" / "data" / "obras"
 REFERENCIA_TODAS = RAIZ / "pipeline" / "referencia" / "obras-todas.json"
+SAIDA_MAPA = RAIZ / "site" / "public" / "data" / "mapa" / "obras.json"
 FONTE = "TCU, Painel de Obras Paralisadas (paineis.tcu.gov.br/obrasparalisadas), tabela de dados"
 URL = "https://paineis.tcu.gov.br/obrasparalisadas"
 
@@ -431,6 +432,58 @@ def gravar_todas(doc: dict, pasta: Path = SAIDA_TODAS) -> dict:
     return indice
 
 
+def gravar_mapa(doc: dict, arq: Path = SAIDA_MAPA) -> dict:
+    """O resumo por cidade que o mapa lê (/mapa/obras/): só as obras com dinheiro federal que estão em
+    andamento (em execução e paradas) e que têm cidade. Valores em R$ mil, para o arquivo caber no navegador
+    — o mapa só precisa do tamanho da bolha; a lista obra a obra sai dos arquivos por estado (/data/obras/CE.json).
+
+    As obras de estados e prefeituras (obras_tcesp.py, hoje só São Paulo) ficam de fora: estão em um estado só,
+    e misturá-las faria São Paulo parecer cheio por causa da fonte, não do orçamento. As obras sem cidade
+    (rodovias do DNIT, Codevasf) não cabem num mapa por cidade e entram só em "sem_cidade", para a página poder
+    dizer quanto ficou de fora.
+    """
+    andamento = {SITUACOES.index(EM_EXECUCAO), SITUACOES.index(PARALISADA)}
+    i_parada = SITUACOES.index(PARALISADA)
+    mil = lambda v: round((v or 0) / 1000)  # noqa: E731
+    mun: dict[int, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
+    uf_soma: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0])
+    sem_cidade = [0, 0.0]
+    for uf, obras in doc["uf"].items():
+        for t in obras:
+            if (len(t) > 10 and t[10]) or t[5] not in andamento:
+                continue
+            if not t[2]:
+                sem_cidade[0] += 1
+                sem_cidade[1] += t[7] or 0
+                continue
+            for soma in (mun[t[2]], uf_soma[uf]):
+                soma[0] += 1
+                soma[1] += t[7] or 0
+                soma[2] += t[8] or 0
+                soma[3] += 1 if t[5] == i_parada else 0
+                soma[4] += (t[7] or 0) if t[5] == i_parada else 0
+    arrumar = lambda s: [s[0], mil(s[1]), mil(s[2]), s[3], mil(s[4])]  # noqa: E731
+    total = [0, 0.0, 0.0, 0, 0.0]
+    for s in mun.values():
+        for i in range(5):
+            total[i] += s[i]
+    # mun e uf: [n.º de obras em andamento, previsto em R$ mil, liberado em R$ mil, quantas estão paradas,
+    #  previsto das paradas em R$ mil] — o último deixa o mapa trocar para "só as paradas" sem baixar nada
+    saida = {"data_base": doc["data_base"], "fonte": doc["fonte"], "url": doc["url"],
+             "total": arrumar(total), "sem_cidade": [sem_cidade[0], mil(sem_cidade[1])],
+             "uf": {k: arrumar(v) for k, v in sorted(uf_soma.items())},
+             "mun": {str(k): arrumar(v) for k, v in sorted(mun.items())}}
+    _gravar(saida, arq)
+    return saida
+
+
+def _resumo_mapa(m: dict) -> str:
+    t, s = m["total"], m["sem_cidade"]
+    return (f"mapa das obras: {t[0]} obras federais em andamento ({t[3]} paradas) em {len(m['mun'])} cidades, "
+            f"R$ {t[1] / 1e6:.1f} bi previstos; {s[0]} obras sem cidade (R$ {s[1] / 1e6:.1f} bi) ficaram de fora, "
+            f"em {SAIDA_MAPA.relative_to(RAIZ)} ({SAIDA_MAPA.stat().st_size / 1e3:.0f} KB)")
+
+
 def montar(pasta: Path, transferegov: bool = True, forcar_tg: bool = False) -> dict:
     return montar_tudo(pasta, transferegov, forcar_tg)[0]
 
@@ -670,8 +723,10 @@ def main() -> None:
         shutil.copyfile(REFERENCIA, SAIDA)
         print(f"copiado {REFERENCIA.relative_to(RAIZ)} → {SAIDA.relative_to(RAIZ)}")
         if REFERENCIA_TODAS.exists():
-            i = gravar_todas(_com_estados(json.loads(REFERENCIA_TODAS.read_text(encoding="utf-8"))))
+            todas = _com_estados(json.loads(REFERENCIA_TODAS.read_text(encoding="utf-8")))
+            i = gravar_todas(todas)
             print(f"todas as obras: {i['total'][0]} em {len(i['uf'])} arquivos em {SAIDA_TODAS.relative_to(RAIZ)}")
+            print(_resumo_mapa(gravar_mapa(todas)))
         if args.sem_baixar:
             return
         doc = json.loads(REFERENCIA.read_text(encoding="utf-8"))
@@ -705,7 +760,9 @@ def main() -> None:
     _gravar(doc, REFERENCIA)
     print(f"gravado {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB) e a cópia de referência")
     _gravar(todas, REFERENCIA_TODAS)
-    i = gravar_todas(_com_estados(todas))
+    com_estados = _com_estados(todas)
+    i = gravar_todas(com_estados)
+    print(_resumo_mapa(gravar_mapa(com_estados)))
     print(f"todas as obras: {i['total'][0]} ({', '.join(f'{n} {s.lower()}' for s, n in zip(i['situacoes'], i['por_situacao']))}) "
           f"em {len(i['uf'])} arquivos em {SAIDA_TODAS.relative_to(RAIZ)}; cópia de referência com "
           f"{REFERENCIA_TODAS.stat().st_size / 1e6:.1f} MB")

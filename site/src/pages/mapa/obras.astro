@@ -1,0 +1,47 @@
+---
+/**
+ * As obras federais no mapa: uma bolha por cidade, e o clique abrindo as obras dela uma a uma.
+ *
+ * É a primeira camada da aba "O que há em cada lugar" do mapa. Cada camada é um endereço próprio
+ * (/mapa/obras/), com título e descrição próprios — o menu do alto troca de camada trocando de página,
+ * e a faixa de abas leva ao /mapa/ de comparação.
+ *
+ * A marcação, o CSS e o script vêm de components/mapa-bolhas/obras.{html,css,js}: um bloco autônomo
+ * (d3 do CDN), no espírito de src/mapa/pagina.html e do mapa das emendas. Os dados são
+ * /data/mapa/obras.json (pipeline/…/obras_paradas.py: gravar_mapa) e, por cidade, os arquivos por estado
+ * do explorador (/data/obras/<UF>.json).
+ */
+import Base from "../../layouts/Base.astro";
+import html from "../../components/mapa-bolhas/obras.html?raw";
+import css from "../../components/mapa-bolhas/obras.css?raw";
+import js from "../../components/mapa-bolhas/obras.js?raw";
+import { mesAno } from "../../lib/obras-paradas";
+
+interface Mapa {
+  data_base: string;
+  /** [n.º de obras, previsto em R$ mil, liberado em R$ mil, quantas paradas, previsto das paradas] */
+  total: [number, number, number, number, number];
+  sem_cidade: [number, number];
+  mun: Record<string, number[]>;
+}
+const arquivos = import.meta.glob<Mapa>("../../../public/data/mapa/obras.json", { eager: true, import: "default" });
+const d: Mapa | null = Object.values(arquivos)[0] ?? null;
+const nf = new Intl.NumberFormat("pt-BR");
+const descricao = d
+  ? `Onde estão as ${nf.format(d.total[0])} obras com dinheiro federal em andamento, cidade por cidade (TCU, ${mesAno(d.data_base)}): uma bolha por cidade e as obras de cada uma, uma a uma, com quanto custam, quanto já foi liberado e quais estão paradas.`
+  : "Onde estão as obras com dinheiro federal, cidade por cidade.";
+---
+
+<Base title="Obras no mapa · Orçamento Brasileiro" description={descricao}>
+  {d
+    ? <div class="mapa-bolhas" set:html={html} />
+    : <div class="wrap"><p class="sem-dados">Os dados do mapa ainda não foram gerados (<code>uv run obras-paradas --sem-baixar</code>).</p></div>}
+</Base>
+
+<style is:global set:html={css}></style>
+<style>
+  .sem-dados { margin: 40px 0; color: var(--texto-3); }
+</style>
+
+{d && <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>}
+{d && <script is:inline set:html={js}></script>}

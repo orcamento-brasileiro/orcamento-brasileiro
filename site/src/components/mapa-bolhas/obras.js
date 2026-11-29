@@ -327,9 +327,10 @@
     tg: (c) => [`https://portaldatransparencia.gov.br/convenios/${c}`, `convênio ${c} no Portal da Transparência`, "pagamentos, vigência e o processo no Transferegov"],
     dnitm: (c) => [`https://servicos.dnit.gov.br/portalcidadao/?contrato_cgmrr=${encodeURIComponent(c)}`, "Portal Cidadão do DNIT", `o contrato ${c}: trecho, empresa, prazos e o quanto já foi medido e pago`],
     dnitc: (c) => [`https://servicos.dnit.gov.br/portalcidadao/?contrato=${encodeURIComponent(c)}`, "Portal Cidadão do DNIT", `o contrato ${c}: trecho, empresa, prazos e o quanto já foi medido e pago`],
+    pncp: (c) => [`https://pncp.gov.br/app/contratos/${c}`, "PNCP", "o contrato no Portal Nacional de Contratações Públicas: objeto, empresa, vigência, valor e os arquivos"],
   };
   // O código é um número, menos no DNIT, que é o contrato como ele escreve ("08 00031/2015").
-  const CODIGO = { dnitm: /^\d{2} \d{5}\/\d{4}$/, dnitc: /^\d{2} \d{5}\/\d{4}$/ };
+  const CODIGO = { dnitm: /^\d{2} \d{5}\/\d{4}$/, dnitc: /^\d{2} \d{5}\/\d{4}$/, pncp: /^\d{14}\/\d{4}\/\d+$/ };
   const paginaDe = (o) => {
     const texto = String(o[14] ?? ""), i = texto.indexOf(":");
     const sistema = texto.slice(0, i), codigo = texto.slice(i + 1);

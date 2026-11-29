@@ -82,6 +82,11 @@ UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "
        "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"]
 # O contrato do DNIT como o TCU e o Portal Cidadão escrevem: "15 00807/2024" (superintendência, número/ano).
 RE_CONTRATO_DNIT = re.compile(r"\d{2} \d{5}/\d{4}")
+PASTA_PNCP = RAIZ / "data" / "raw" / "pncp-obras"
+URL_PNCP = "https://pncp.gov.br/api/consulta/v1/contratos"
+CNPJ_DNIT = "04892707000100"
+# O PNCP só recebe contratos desde a Lei 14.133: antes de 2023 não há o que procurar.
+PNCP_DESDE = 2023
 URL_TG = "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/"
 FONTE_TG = "Transferegov.br, dados abertos (siconv_convenio e siconv_proposta)"
 # Bases do TCU em que o número do instrumento pode ser um convênio do Transferegov.
@@ -463,14 +468,96 @@ def _dnit(contratos: set[str], forcar: bool = False) -> dict[str, str]:
     return {c: feito.get(c, "") for c in contratos}
 
 
-def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None) -> str | None:
+def _pncp_dnit(forcar: bool = False) -> list[dict]:
+    """Os documentos do DNIT publicados no PNCP desde 2023 (contratos e notas de empenho), pela API de consulta, um
+    ano por vez. Fica em cache em data/raw/pncp-obras/; o ano corrente é baixado de novo a cada carga."""
+    PASTA_PNCP.mkdir(parents=True, exist_ok=True)
+    hoje = time.strftime("%Y%m%d")
+    todos: list[dict] = []
+    for ano in range(PNCP_DESDE, int(hoje[:4]) + 1):
+        cache = PASTA_PNCP / f"dnit-{ano}.json"
+        if cache.exists() and not forcar and str(ano) != hoje[:4]:
+            todos += json.loads(cache.read_text(encoding="utf-8"))
+            continue
+        do_ano: list[dict] = []
+        pagina = 1
+        while True:
+            url = (f"{URL_PNCP}?dataInicial={ano}0101&dataFinal={min(f'{ano}1231', hoje)}&cnpjOrgao={CNPJ_DNIT}"
+                   f"&pagina={pagina}&tamanhoPagina=500")
+            for tentativa in range(4):   # o PNCP devolve 504 de vez em quando
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+                    with urllib.request.urlopen(req, context=CONTEXTO_TLS, timeout=120) as r:
+                        d = json.load(r)
+                    break
+                except (urllib.error.URLError, TimeoutError, OSError):
+                    if tentativa == 3:
+                        raise
+                    time.sleep(5 * (tentativa + 1))
+            do_ano += d.get("data") or []
+            if pagina >= (d.get("totalPaginas") or 1):
+                break
+            pagina += 1
+        cache.write_text(json.dumps(do_ano, ensure_ascii=False), encoding="utf-8")
+        todos += do_ano
+    return todos
+
+
+def _palavras(s: str) -> set[str]:
+    """As palavras de quatro letras ou mais, sem acento (chave devolve em maiúsculas)."""
+    return set(re.findall(r"[A-Z]{4,}", chave(s or "")))
+
+
+def _casar_pncp(linhas: list[dict], pncp: list[dict], cidades: dict[tuple[str, str], int]) -> dict[str, str]:
+    """O contrato do DNIT na lista do TCU ("15 00807/2024") e a página dele no PNCP ("<cnpj>/<ano>/<sequencial>").
+
+    O PNCP guarda o número sem a superintendência ("00807", 2024) e diz o estado da unidade; o TCU põe o código da
+    superintendência na frente. O código vira estado pelas próprias obras do TCU (o estado que mais aparece com
+    ele); "00" é a sede, em Brasília. Notas de empenho (compras pequenas com o mesmo número) não contam, e o par só
+    vale se fizer sentido: objeto parecido ou valor da mesma ordem."""
+    prefixo_uf: dict[str, Counter] = defaultdict(Counter)
+    for r in linhas:
+        c = str(r.get("Núm. Instrumento") or "").strip()
+        uf, _ = _local(r.get("Local"), cidades)
+        if uf and RE_CONTRATO_DNIT.fullmatch(c):
+            prefixo_uf[c[:2]][uf] += 1
+    por_chave: dict[tuple[str, int], list[dict]] = defaultdict(list)
+    for p in pncp:
+        if (p.get("tipoContrato") or {}).get("nome") == "Empenho":
+            continue
+        num = re.sub(r"\D", "", str(p.get("numeroContratoEmpenho") or ""))
+        if num:
+            por_chave[(num.zfill(5)[-5:], int(p.get("anoContrato") or 0))].append(p)
+    casados: dict[str, str] = {}
+    for r in linhas:
+        c = str(r.get("Núm. Instrumento") or "").strip()
+        if c in casados or not RE_CONTRATO_DNIT.fullmatch(c) or int(c[-4:]) < PNCP_DESDE:
+            continue
+        uf = "DF" if c[:2] == "00" else (prefixo_uf[c[:2]].most_common(1)[0][0] if prefixo_uf[c[:2]] else None)
+        cands = [p for p in por_chave.get((c[3:8], int(c[-4:])), [])
+                 if not uf or (p.get("unidadeOrgao") or {}).get("ufSigla") == uf]
+        if len(cands) != 1:
+            continue
+        p = cands[0]
+        a, b = _palavras(r.get("Empreendimento")), _palavras(p.get("objetoContrato"))
+        parecido = len(a & b) / max(1, len(a | b)) >= 0.15
+        razao = (p.get("valorGlobal") or 0) / max(1.0, _num(r.get("Valor Investimento")))
+        if parecido or 0.5 <= razao <= 2:
+            casados[c] = f"{CNPJ_DNIT}/{p['anoContrato']}/{p['sequencialContrato']}"
+    return casados
+
+
+def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None,
+            pncp: dict[str, str] | None = None) -> str | None:
     """A página pública da obra no sistema de onde ela veio, como "<sistema>:<código>"; o site monta o endereço:
     - "fnde:1081892": creches e escolas do FNDE, no Painel de Obras do SIMEC (dadosobra.php?obra=<código>);
     - "sismob:182767": postos, UPAs e academias da Saúde, no SISMOB Cidadão (/obra/<código>);
     - "tg:968765": obra paga por convênio (Caixa, Funasa), no Portal da Transparência (/convenios/<número>). O
       número vem em "Núm. Instrumento": seis dígitos, o mesmo do Transferegov;
     - "dnitm:08 00031/2015" e "dnitc:16 00614/2013": contrato do DNIT no Portal Cidadão, no painel de manutenção
-      ou no de construção (ver _dnit). O número também vem em "Núm. Instrumento".
+      ou no de construção (ver _dnit). O número também vem em "Núm. Instrumento";
+    - "pncp:04892707000100/2024/733": contrato do DNIT que não abre no Portal Cidadão, mas está no PNCP (ver
+      _casar_pncp), em pncp.gov.br/app/contratos/<cnpj>/<ano>/<sequencial>.
     Codevasf, universidades e institutos não têm página pública por obra que dê para montar."""
     base, id_ = r.get("Base de dados"), str(r.get("ID") or "")
     convenio = str(r.get("Núm. Instrumento") or "").strip()
@@ -480,11 +567,14 @@ def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None)
         return f"sismob:{sismob[id_[7:]]}"
     if base == "DNIT" and (dnit or {}).get(convenio) in ("m", "c"):
         return f"dnit{dnit[convenio]}:{convenio}"
+    if base == "DNIT" and (pncp or {}).get(convenio):
+        return f"pncp:{pncp[convenio]}"
     return f"tg:{convenio}" if RE_CONVENIO.fullmatch(convenio) else None
 
 
 def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_base: str,
-                   sismob: dict[str, int] | None = None, dnit: dict[str, str] | None = None) -> dict:
+                   sismob: dict[str, int] | None = None, dnit: dict[str, str] | None = None,
+                   pncp: dict[str, str] | None = None) -> dict:
     """A data-base inteira, obra a obra, para o explorador (/obras/todas). Os textos que se repetem (tipo de obra,
     quem paga, situação, PAC) viram listas, e cada obra guarda só a posição."""
     setores = [k for k, _ in Counter(r.get("Setor") or SEM_SETOR for r in atual).most_common()]
@@ -510,7 +600,7 @@ def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_
         # Onde a obra tem página pública, a posição 14 diz qual: "<sistema>:<código>" (ver _pagina). As do meio
         # ficam como as de uma obra da União (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir
         # com as linhas de obras_tcesp.py.
-        pagina = _pagina(r, sismob or {}, dnit)
+        pagina = _pagina(r, sismob or {}, dnit, pncp)
         if pagina:
             linha += [0, None, None, None, pagina]
         por_uf[uf or SEM_UF].append(linha)
@@ -864,7 +954,14 @@ def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False,
             contratos = _dnit({c for c in do_dnit if RE_CONTRATO_DNIT.fullmatch(c)})
         except Exception as e:  # sem o Portal Cidadão, as obras do DNIT só saem sem o link da página delas
             print(f"aviso: Portal Cidadão do DNIT indisponível ({e}); as obras do DNIT saem sem link", flush=True)
-    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos)
+        try:
+            no_pncp = _casar_pncp([r for r in atual if r["Base de dados"] == "DNIT"], _pncp_dnit(), cidades)
+        except Exception as e:  # sem o PNCP, os contratos recentes do DNIT só saem sem o link da página deles
+            print(f"aviso: PNCP indisponível ({e}); os contratos do DNIT saem sem o link do PNCP", flush=True)
+            no_pncp = {}
+    else:
+        no_pncp = {}
+    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos, no_pncp)
 
 
 def _com_estados(todas: dict) -> dict:

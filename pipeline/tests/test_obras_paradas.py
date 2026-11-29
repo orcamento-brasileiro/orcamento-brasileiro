@@ -52,11 +52,36 @@ class TestObrasParadas(unittest.TestCase):
         # Nem o Portal Cidadão do DNIT (em qual painel cada contrato abre).
         self.dnit = mock.patch.object(op, "_dnit", side_effect=lambda contratos: dict.fromkeys(contratos, ""))
         self.dnit.start()
+        # Nem o PNCP (os contratos do DNIT publicados desde 2023).
+        self.pncp = mock.patch.object(op, "_pncp_dnit", return_value=[])
+        self.pncp.start()
 
     def tearDown(self) -> None:
         self.cidades.stop()
         self.sismob.stop()
         self.dnit.stop()
+        self.pncp.stop()
+
+    def test_casar_pncp(self) -> None:
+        # O "15" do TCU é a superintendência do MA (pelas obras do próprio TCU); a nota de empenho com o mesmo número
+        # não conta; o contrato de outro estado com o mesmo número também não; o par sem nada em comum cai.
+        linhas = [
+            {"Núm. Instrumento": "15 00807/2024", "Local": "Carnaubal/CE", "Empreendimento": "Restauração do pavimento da BR-222",
+             "Valor Investimento": 600_000_000},
+            {"Núm. Instrumento": "15 00999/2023", "Local": "Carnaubal/CE", "Empreendimento": "Manutenção da rodovia BR-135",
+             "Valor Investimento": 50_000_000},
+        ]
+        cidades = {("CE", "CARNAUBAL"): 2303402}
+        contrato = lambda num, ano, seq, uf, tipo, objeto, valor: {
+            "numeroContratoEmpenho": num, "anoContrato": ano, "sequencialContrato": seq, "unidadeOrgao": {"ufSigla": uf},
+            "tipoContrato": {"nome": tipo}, "objetoContrato": objeto, "valorGlobal": valor}
+        pncp = [
+            contrato("00807", 2024, 733, "CE", "Contrato (termo inicial)", "Obras de restauração do pavimento na BR-222", 622_820_241),
+            contrato("00807", 2024, 12, "CE", "Empenho", "Aquisição de caixa acústica", 900),
+            contrato("00807", 2024, 99, "SP", "Contrato (termo inicial)", "Restauração do pavimento na BR-116", 300_000_000),
+            contrato("00999", 2023, 5, "CE", "Contrato (termo inicial)", "Aquisição de água mineral", 5_000),
+        ]
+        self.assertEqual(op._casar_pncp(linhas, pncp, cidades), {"15 00807/2024": f"{op.CNPJ_DNIT}/2024/733"})
         self.tmp.cleanup()
 
     def test_local(self) -> None:

@@ -49,10 +49,14 @@ class TestObrasParadas(unittest.TestCase):
         # Sem rede: a lista do SISMOB Cidadão (o código da página de cada obra da Saúde) fica vazia.
         self.sismob = mock.patch.object(op, "_sismob", return_value={})
         self.sismob.start()
+        # Nem o Portal Cidadão do DNIT (em qual painel cada contrato abre).
+        self.dnit = mock.patch.object(op, "_dnit", side_effect=lambda contratos: dict.fromkeys(contratos, ""))
+        self.dnit.start()
 
     def tearDown(self) -> None:
         self.cidades.stop()
         self.sismob.stop()
+        self.dnit.stop()
         self.tmp.cleanup()
 
     def test_local(self) -> None:
@@ -111,7 +115,10 @@ class TestObrasParadas(unittest.TestCase):
         # A página pública da obra no sistema de origem: FNDE pelo código, SISMOB pelo número da proposta casado
         # com o portal, e o convênio de seis dígitos no Portal da Transparência. O resto fica sem link.
         sismob = {"12593563000124001": 182767}
+        dnit = {"08 00031/2015": "m", "16 00614/2013": "c", "15 00807/2024": ""}
         casos = [
+            ({"Base de dados": "DNIT", "ID": "DNIT-1", "Núm. Instrumento": "08 00031/2015"}, "dnitm:08 00031/2015"),
+            ({"Base de dados": "DNIT", "ID": "DNIT-7411", "Núm. Instrumento": "16 00614/2013"}, "dnitc:16 00614/2013"),
             ({"Base de dados": "SIMEC", "ID": "SIMEC-1081892", "Núm. Instrumento": "201802816"}, "fnde:1081892"),
             ({"Base de dados": "SISMOB", "ID": "SISMOB-12593563000124001", "Núm. Instrumento": None}, "sismob:182767"),
             ({"Base de dados": "SISMOB", "ID": "SISMOB-99999999000124001", "Núm. Instrumento": None}, None),
@@ -120,7 +127,7 @@ class TestObrasParadas(unittest.TestCase):
             ({"Base de dados": "SESU", "ID": "SESU-14828", "Núm. Instrumento": None}, None),
         ]
         for linha, esperado in casos:
-            self.assertEqual(op._pagina(linha, sismob), esperado, linha["ID"])
+            self.assertEqual(op._pagina(linha, sismob, dnit), esperado, linha["ID"])
 
     def test_todas_as_obras(self) -> None:
         gravar(self.pasta, "2026-04", [

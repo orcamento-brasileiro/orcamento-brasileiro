@@ -325,10 +325,15 @@
     fnde: (c) => [`https://simec.mec.gov.br/painelObras/dadosobra.php?obra=${c}`, "Painel de Obras do FNDE", "fotos, vistorias e o andamento medido"],
     sismob: (c) => [`https://sismobcidadao.saude.gov.br/obra/${c}`, "SISMOB Cidadão", "fotos, empresa contratada e as parcelas pagas"],
     tg: (c) => [`https://portaldatransparencia.gov.br/convenios/${c}`, `convênio ${c} no Portal da Transparência`, "pagamentos, vigência e o processo no Transferegov"],
+    dnitm: (c) => [`https://servicos.dnit.gov.br/portalcidadao/?contrato_cgmrr=${encodeURIComponent(c)}`, "Portal Cidadão do DNIT", `o contrato ${c}: trecho, empresa, prazos e o quanto já foi medido e pago`],
+    dnitc: (c) => [`https://servicos.dnit.gov.br/portalcidadao/?contrato=${encodeURIComponent(c)}`, "Portal Cidadão do DNIT", `o contrato ${c}: trecho, empresa, prazos e o quanto já foi medido e pago`],
   };
+  // O código é um número, menos no DNIT, que é o contrato como ele escreve ("08 00031/2015").
+  const CODIGO = { dnitm: /^\d{2} \d{5}\/\d{4}$/, dnitc: /^\d{2} \d{5}\/\d{4}$/ };
   const paginaDe = (o) => {
-    const [sistema, codigo] = String(o[14] ?? "").split(":");
-    return PAGINAS[sistema] && /^\d+$/.test(codigo ?? "") ? PAGINAS[sistema](codigo) : null;
+    const texto = String(o[14] ?? ""), i = texto.indexOf(":");
+    const sistema = texto.slice(0, i), codigo = texto.slice(i + 1);
+    return i > 0 && PAGINAS[sistema] && (CODIGO[sistema] ?? /^\d+$/).test(codigo) ? PAGINAS[sistema](codigo) : null;
   };
   const linkPagina = (o) => {
     const p = paginaDe(o);

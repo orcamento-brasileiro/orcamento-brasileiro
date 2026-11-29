@@ -52,10 +52,12 @@ import shutil
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .cidades import RAIZ, baixar_entes
@@ -74,6 +76,12 @@ URL = "https://paineis.tcu.gov.br/obrasparalisadas"
 PASTA_TG = RAIZ / "data" / "raw" / "transferegov"
 PASTA_SISMOB = RAIZ / "data" / "raw" / "sismob"
 URL_SISMOB = "https://sismobcidadao.saude.gov.br/api/public/obras"
+PASTA_DNIT = RAIZ / "data" / "raw" / "dnit"
+URL_DNIT = "https://servicos.dnit.gov.br/portalcidadao/homeCgcont/PortalCidadao/PortalCidadao/"
+UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ",
+       "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"]
+# O contrato do DNIT como o TCU e o Portal Cidadão escrevem: "15 00807/2024" (superintendência, número/ano).
+RE_CONTRATO_DNIT = re.compile(r"\d{2} \d{5}/\d{4}")
 URL_TG = "https://api-publica.transferegov.gestao.gov.br/downloads/dadosgov/"
 FONTE_TG = "Transferegov.br, dados abertos (siconv_convenio e siconv_proposta)"
 # Bases do TCU em que o número do instrumento pode ser um convênio do Transferegov.
@@ -403,24 +411,80 @@ def _sismob(forcar: bool = False) -> dict[str, int]:
     return ids
 
 
-def _pagina(r: dict, sismob: dict[str, int]) -> str | None:
+def _post_dnit(rota: str, dados: dict, limite: int | None = None) -> bytes:
+    req = urllib.request.Request(URL_DNIT + rota, data=urllib.parse.urlencode(dados).encode(), headers={
+        "User-Agent": USER_AGENT, "X-Requested-With": "XMLHttpRequest",
+        "Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, context=CONTEXTO_TLS, timeout=120) as r:
+        return r.read(limite) if limite else r.read()
+
+
+def _dnit(contratos: set[str], forcar: bool = False) -> dict[str, str]:
+    """Em qual painel do Portal Cidadão do DNIT cada contrato abre: "m" (manutenção, ?contrato_cgmrr=), "c"
+    (construção, ?contrato=) ou "" (em nenhum). A manutenção tem a lista por estado (Recupera_contrato_mrr); a
+    construção não (a lista vem de um serviço de mapa do DNIT que vive fora do ar), então cada contrato é testado
+    no painel de construção, lendo só o começo da resposta — a que acha o contrato chega a 5 MB. O portal está
+    parado em 2019, então a maioria dos contratos recentes não abre em nenhum. Fica em cache em data/raw/dnit/,
+    e só os contratos que faltam no cache são consultados."""
+    cache = PASTA_DNIT / "contratos.json"
+    feito: dict[str, str] = {} if forcar or not cache.exists() else json.loads(cache.read_text(encoding="utf-8"))
+    falta = sorted(c for c in contratos if c not in feito)
+    if falta:
+        manutencao: set[str] = set()
+        for uf in UFS:
+            d = json.loads(_post_dnit("Recupera_contrato_mrr", {"uf": uf, "br": ""}).decode("utf-8-sig").strip())
+            manutencao.update(c.strip() for c in d.get("num_contrato") or [])
+
+        def painel(c: str) -> str:
+            # Estar na lista de manutenção não basta: os contratos recentes aparecem nela com a ficha vazia (a
+            # resposta vem sem nada, e a página abre só com o valor). Ficha com conteúdo, vale a manutenção.
+            if c in manutencao and len(_post_dnit("RecuperarHTMLpainelCGMRR", {"contrato": c}, 4096)) > 1000:
+                return "m"
+            t = _post_dnit("indexPortalCidadao", {"contrato": c, "uf_filtro": "", "br_filtro": ""}, 4096)
+            return "" if "não encontrado" in t.decode("utf-8", "replace").lower() else "c"
+
+        def tenta(c: str) -> str | None:
+            # Uma consulta que falha (o portal oscila) não derruba as outras: o contrato fica fora do cache e é
+            # consultado de novo na próxima carga.
+            try:
+                return painel(c)
+            except (urllib.error.URLError, TimeoutError, OSError):
+                return None
+
+        print(f"Portal Cidadão do DNIT: {len(falta)} contratos para consultar…", flush=True)
+        with ThreadPoolExecutor(6) as ex:
+            achados = dict(zip(falta, ex.map(tenta, falta)))
+        falhas = [c for c, v in achados.items() if v is None]
+        if falhas:
+            print(f"aviso: {len(falhas)} contratos do DNIT sem resposta; ficam para a próxima carga", flush=True)
+        feito |= {c: v for c, v in achados.items() if v is not None}
+        PASTA_DNIT.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(feito, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {c: feito.get(c, "") for c in contratos}
+
+
+def _pagina(r: dict, sismob: dict[str, int], dnit: dict[str, str] | None = None) -> str | None:
     """A página pública da obra no sistema de onde ela veio, como "<sistema>:<código>"; o site monta o endereço:
     - "fnde:1081892": creches e escolas do FNDE, no Painel de Obras do SIMEC (dadosobra.php?obra=<código>);
     - "sismob:182767": postos, UPAs e academias da Saúde, no SISMOB Cidadão (/obra/<código>);
     - "tg:968765": obra paga por convênio (Caixa, Funasa), no Portal da Transparência (/convenios/<número>). O
-      número vem em "Núm. Instrumento": seis dígitos, o mesmo do Transferegov.
-    DNIT, Codevasf, universidades e institutos não têm página pública por obra que dê para montar."""
+      número vem em "Núm. Instrumento": seis dígitos, o mesmo do Transferegov;
+    - "dnitm:08 00031/2015" e "dnitc:16 00614/2013": contrato do DNIT no Portal Cidadão, no painel de manutenção
+      ou no de construção (ver _dnit). O número também vem em "Núm. Instrumento".
+    Codevasf, universidades e institutos não têm página pública por obra que dê para montar."""
     base, id_ = r.get("Base de dados"), str(r.get("ID") or "")
+    convenio = str(r.get("Núm. Instrumento") or "").strip()
     if base == "SIMEC" and id_.startswith("SIMEC-") and id_[6:].isdigit():
         return f"fnde:{id_[6:]}"
     if base == "SISMOB" and id_.startswith("SISMOB-") and id_[7:] in sismob:
         return f"sismob:{sismob[id_[7:]]}"
-    convenio = str(r.get("Núm. Instrumento") or "").strip()
+    if base == "DNIT" and (dnit or {}).get(convenio) in ("m", "c"):
+        return f"dnit{dnit[convenio]}:{convenio}"
     return f"tg:{convenio}" if RE_CONVENIO.fullmatch(convenio) else None
 
 
 def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_base: str,
-                   sismob: dict[str, int] | None = None) -> dict:
+                   sismob: dict[str, int] | None = None, dnit: dict[str, str] | None = None) -> dict:
     """A data-base inteira, obra a obra, para o explorador (/obras/todas). Os textos que se repetem (tipo de obra,
     quem paga, situação, PAC) viram listas, e cada obra guarda só a posição."""
     setores = [k for k, _ in Counter(r.get("Setor") or SEM_SETOR for r in atual).most_common()]
@@ -446,7 +510,7 @@ def todas_as_obras(atual: list[dict], cidades: dict[tuple[str, str], int], data_
         # Onde a obra tem página pública, a posição 14 diz qual: "<sistema>:<código>" (ver _pagina). As do meio
         # ficam como as de uma obra da União (esfera 0, sem atraso, ano e órgão do TCE-SP), para não confundir
         # com as linhas de obras_tcesp.py.
-        pagina = _pagina(r, sismob or {})
+        pagina = _pagina(r, sismob or {}, dnit)
         if pagina:
             linha += [0, None, None, None, pagina]
         por_uf[uf or SEM_UF].append(linha)
@@ -786,12 +850,21 @@ def montar_tudo(pasta: Path, transferegov: bool = True, forcar_tg: bool = False,
     # O código da página de cada obra do SISMOB vem do portal (rede). Sem dizer, segue o Transferegov: quem roda
     # sem ele (os testes, uma carga sem rede) roda sem o SISMOB também.
     propostas: dict[str, int] = {}
+    contratos: dict[str, str] = {}
     if transferegov if sismob is None else sismob:
         try:
             propostas = _sismob()
         except Exception as e:  # sem o SISMOB Cidadão, as obras da Saúde só saem sem o link da página delas
             print(f"aviso: SISMOB Cidadão indisponível ({e}); as obras do SISMOB saem sem link", flush=True)
-    return doc, todas_as_obras(atual, cidades, ultima, propostas)
+        # Só os contratos das obras em andamento, que são as que o mapa mostra: cada um que falta no cache é uma
+        # consulta ao portal.
+        do_dnit = {str(r.get("Núm. Instrumento") or "").strip() for r in atual
+                   if r["Base de dados"] == "DNIT" and r["Situação"] in (EM_EXECUCAO, PARALISADA)}
+        try:
+            contratos = _dnit({c for c in do_dnit if RE_CONTRATO_DNIT.fullmatch(c)})
+        except Exception as e:  # sem o Portal Cidadão, as obras do DNIT só saem sem o link da página delas
+            print(f"aviso: Portal Cidadão do DNIT indisponível ({e}); as obras do DNIT saem sem link", flush=True)
+    return doc, todas_as_obras(atual, cidades, ultima, propostas, contratos)
 
 
 def _com_estados(todas: dict) -> dict:

@@ -3,6 +3,7 @@
  * O que o governo federal gastou ele mesmo nesta cidade, pela cidade da unidade que pagou
  * (ver lib/gasto-federal.ts e docs/levantamento-gasto-federal-direto.md).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
 import { porPessoa, type Cidade } from "../../lib/cidades";
@@ -26,6 +27,9 @@ const nomes = g?.orgaos.slice(0, 2).map((o) => o.nome) ?? [];
   <section class="federal">
     <div class="texto">
       <h2>O que o governo federal gastou aqui</h2>
+      {g.total > 0
+        ? <Resposta><strong>{moedaExtenso(g.total)}</strong> em {g.ano}, com {g.unidades === 1 ? "a unidade federal" : `as ${g.unidades} unidades federais`} que tem {ehDF ? "aqui" : "na cidade"}.</Resposta>
+        : <Resposta><strong>Nenhuma unidade federal</strong> tem endereço {onde}; o que a União gasta aqui fica registrado em outra cidade.</Resposta>}
       {g.total > 0 ? (
         <>
           <p>

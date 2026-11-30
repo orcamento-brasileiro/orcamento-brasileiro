@@ -4,6 +4,7 @@
  * Complementa a arrecadação federal "recolhida aqui" do mapa, que conta o imposto na sede da
  * empresa e deixa as cidades-dormitório baixas.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { porPessoa, type Cidade } from "../../lib/cidades";
 import { irMoradoresDe } from "../../lib/indicadores";
@@ -29,6 +30,7 @@ const frente = ir && ir.mediana ? ir.porHab / ir.mediana - 1 : null;
     <div class="texto">
       <span class="sobretitulo">O que sai daqui</span>
       <h2>O imposto de renda de quem mora aqui</h2>
+      <Resposta><strong>{moedaExtenso(ir.valor)}</strong> em {ir.ano}, ou {porPessoa(ir.porHab)} por morador.</Resposta>
       <p>
         Em {ir.ano}, as {nf0.format(ir.declarantes)} pessoas {deOnde} que declararam imposto de renda pagaram{" "}
         <strong>{moedaExtenso(ir.valor)}</strong> à União, ou <strong>{porPessoa(ir.porHab)} por morador</strong>.

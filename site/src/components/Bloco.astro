@@ -10,25 +10,25 @@
 interface Props {
   id: string;
   pergunta: string;
-  /** A resposta curta, em HTML (pode ter <strong>). Sem ela, a linha mostra só a pergunta. */
-  resposta?: string | null;
   /** Para a parte que só existe no ano mais recente: some ao escolher outro ano (lib/troca-de-ano.ts). */
   soPadrao?: string;
-  /** Quando a resposta muda com o ano: o nome da parte que lib/troca-de-ano.ts redesenha. */
-  parteResposta?: string;
 }
-const { id, pergunta, resposta, soPadrao, parteResposta } = Astro.props;
+const { id, pergunta, soPadrao } = Astro.props;
 let corpo = (await Astro.slots.render("default")).trim();
 // O título do componente repete a pergunta: marca o primeiro, que o CSS esconde dentro do bloco.
 // As partes de lib/ficha-html.ts já vêm marcadas (o navegador as redesenha ao trocar de ano).
 if (corpo && !corpo.includes("data-titulo-bloco")) corpo = corpo.replace(/<h2\b/, "<h2 data-titulo-bloco");
+// A resposta curta que o componente escreveu (components/Resposta.astro): o primeiro <template data-resposta>.
+// Nas partes redesenhadas ao trocar de ano ela fica no corpo, para o navegador achar a nova.
+const achada = corpo.match(/<template data-resposta[^>]*>([\s\S]*?)<\/template>/);
+const resposta = achada ? achada[1].replace(/\s+/g, " ").trim() : "";
 ---
 
 {corpo && (
   <details class="bloco" id={id} data-so-padrao={soPadrao}>
     <summary>
       <h3 class="pergunta">{pergunta}</h3>
-      {(resposta || parteResposta) && <span class="resposta" data-parte={parteResposta} set:html={resposta ?? ""} />}
+      {resposta && <span class="resposta" set:html={resposta} />}
       <span class="ver" aria-hidden="true">
         <span class="abrir">Ver detalhes</span><span class="fechar">Fechar</span>
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4l4 4 4-4"></path></svg>

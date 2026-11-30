@@ -4,6 +4,7 @@
  * pelo PIB) e o que voltou da União (repasses, benefícios, INSS e gasto dos órgãos federais), em 2025.
  * Ver lib/saiu-voltou.ts e docs/levantamento-saiu-voltou.md.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCompleta, moedaExtenso } from "../../lib/formato";
 import { RAMPA } from "../../lib/cores";
@@ -52,6 +53,9 @@ const maior = Math.max(1, ...barras.map((b) => b.valor));
     <div class="texto">
       <span class="sobretitulo">O caminho dos impostos</span>
       <h2>Saiu daqui, voltou</h2>
+      <Resposta>De cada R$ 100 em impostos federais, voltaram {re !== null && baixo !== alto && Math.round(baixo! * 100) !== Math.round(alto! * 100)
+        ? <strong>entre {deCem(baixo!)} e {deCem(alto!)}</strong>
+        : <strong>{deCem(r)}</strong>}.</Resposta>
       <p class="manchete">
         De cada R$ 100 em impostos federais que saíram {deOnde} em {s.ano}, voltaram{" "}
         {re !== null && baixo !== alto && Math.round(baixo! * 100) !== Math.round(alto! * 100)

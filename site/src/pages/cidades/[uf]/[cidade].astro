@@ -28,6 +28,8 @@ import DestinoDinheiro from "../../../components/gasto/DestinoDinheiro.astro";
 import ObrasParadasCidade from "../../../components/obras/ObrasParadasCidade.astro";
 import NestaPagina, { type GrupoDaPagina } from "../../../components/NestaPagina.astro";
 import Bloco from "../../../components/Bloco.astro";
+import { parcialDe } from "../../../lib/contas";
+import { tetoDoMunicipio } from "../../../lib/supersalarios";
 import { moedaExtenso } from "../../../lib/formato";
 import { caminhoCidade, caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, porPessoa, type Cidade } from "../../../lib/cidades";
 import { anosDe, fichaDe, pacoteDe } from "../../../lib/ficha";
@@ -68,8 +70,9 @@ const anos = anosDe(c);
 const base: BaseDaPagina | null = ctx
   ? { ibge: c.ibge, nome: c.nome, uf: c.uf, esfera: "mun", quem, onde, destaques, anos, padrao: c.ano!, grupo: c.uf.toLowerCase(), emendas }
   : null;
-// Cada assunto é uma pergunta (o bloco fechado mostra a pergunta e a resposta curta).
+// Cada assunto é uma pergunta (o bloco fechado mostra a pergunta e a resposta curta, escrita pelo componente).
 const pref = ehDF ? "o governo do DF" : "a prefeitura";
+const parcial = temDados ? await parcialDe(c, "mun") : null;
 const P: Record<string, string> = {
   "areas": "Para onde vai o dinheiro?",
   "com-o-que": `Com o que ${pref} gasta?`,
@@ -89,7 +92,7 @@ const P: Record<string, string> = {
   "pessoal": "Quanto a prefeitura gasta com pessoal?",
   "previdencia": "Quem paga a aposentadoria dos servidores?",
   "capag": "Que nota o Tesouro deu?",
-  "ano-atual": "Como vão as contas deste ano?",
+  "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
   "emendas": "Quanto chega em emendas parlamentares?",
   "emendas-estaduais": ehDF ? "Quanto chega dos deputados distritais?" : "Quanto chega dos deputados estaduais?",
   "estado-aqui": "Quanto o governo do estado gasta aqui?",
@@ -100,17 +103,19 @@ const P: Record<string, string> = {
   "ir": "Quanto os moradores pagam de imposto de renda?",
   "divida-ativa": "Quanto as empresas daqui devem à União?",
   "bndes": "Quanto o BNDES emprestou aqui?",
-  "teto-fpm": "Quanto a prefeitura deixa de receber com os salários acima do teto?",
+  // Nas cidades com a folha da prefeitura (por enquanto, as da Paraíba), o assunto começa por quem ganha mais que o prefeito.
+  "teto-fpm": tetoDoMunicipio(c.ibge) ? "Quem ganha mais que o prefeito?" : "Quanto a prefeitura deixa de receber com os salários acima do teto?",
 };
 // A lista "Nesta página": os grupos na ordem em que aparecem; um grupo sem nenhum assunto some no navegador.
-const grupo = (id: string, n: number, titulo: string, ids: string[]): GrupoDaPagina => ({ id, n, titulo, itens: ids.map((i) => [i, P[i]]) });
-const SUMARIO: GrupoDaPagina[] = [
-  grupo("em-que-gasta", 1, "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "pagamentos"]),
-  grupo("como-esta", 2, "Como está a cidade", ["educacao", "destino-educacao", "escolas", "saude", "destino-saude", "postos", "seguranca", "saneamento"]),
-  grupo("contas", 3, "As contas fecham", ["receitas", "divida", "pessoal", "previdencia", "capag", "ano-atual"]),
-  grupo("de-fora", 4, "O que vem de fora", ["emendas", "emendas-estaduais", "estado-aqui", "federal-aqui", "obras-paradas"]),
-  grupo("moradores", 5, "Os moradores e a União", ["saiu-voltou", "beneficios", "ir", "divida-ativa", "bndes", "teto-fpm"]),
-];
+// "Como está a cidade" só existe com contas e fora do DF: sem ele, os outros não pulam um número.
+const comoEsta = temDados && !ehDF;
+const SUMARIO: GrupoDaPagina[] = ([
+  ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "pagamentos"]],
+  ...(comoEsta ? [["como-esta", "Como está a cidade", ["educacao", "destino-educacao", "escolas", "saude", "destino-saude", "postos", "seguranca", "saneamento"]]] : []),
+  ["contas", "As contas fecham", ["receitas", "divida", "pessoal", "previdencia", "capag", "ano-atual"]],
+  ["de-fora", "O que vem de fora", ["emendas", "emendas-estaduais", "estado-aqui", "federal-aqui", "obras-paradas"]],
+  ["moradores", "Os moradores e a União", ["saiu-voltou", "beneficios", "ir", "divida-ativa", "bndes", "teto-fpm"]],
+] as [string, string, string[]][]).map(([id, titulo, ids], k) => ({ id, n: k + 1, titulo, itens: ids.map((i) => [i, P[i]] as [string, string]) }));
 const rotulo = (id: string) => { const g = SUMARIO.find((x) => x.id === id)!; return `${g.n} · ${g.titulo}`; };
 const descricao = temDados
   ? `Quanto ${quem} gastou em ${c.ano}: ${moedaExtenso(emp)}, ${porPessoa(perCapita)} por morador, por área (saúde, educação…).`
@@ -165,7 +170,7 @@ const descricao = temDados
     {temDados && !ehDF && <Bloco id="precos" pergunta={P["precos"]} soPadrao="o preço dos remédios"><PrecosRemedios ibge={c.ibge} quem={quem} uf={c.uf} /></Bloco>}
     {temDados && !ehDF && <Bloco id="pagamentos" pergunta={P["pagamentos"]} soPadrao="para quem a prefeitura pagou"><PagamentosCidade cidade={c} quem={quem} /></Bloco>}
 
-    {temDados && !ehDF && <h2 class="grupo-pagina" id="como-esta" data-grupo="como-esta">{rotulo("como-esta")}</h2>}
+    {comoEsta && <h2 class="grupo-pagina" id="como-esta" data-grupo="como-esta">{rotulo("como-esta")}</h2>}
     {temDados && !ehDF && <Bloco id="educacao" pergunta={P["educacao"]} soPadrao="a nota das escolas (Ideb)"><EducacaoResultado cidade={c} faixa={faixa} /></Bloco>}
     {temDados && !ehDF && <Bloco id="destino-educacao" pergunta={P["destino-educacao"]} soPadrao="para quem vai o dinheiro da educação"><DestinoDinheiro cidade={c} quem={quem} funcao="12" /></Bloco>}
     {temDados && !ehDF && <Bloco id="escolas" pergunta={P["escolas"]} soPadrao="as escolas da prefeitura"><EscolasCidade cidade={c} quem={quem} /></Bloco>}

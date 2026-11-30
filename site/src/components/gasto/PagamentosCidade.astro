@@ -5,6 +5,7 @@
  * fornecedor (folha, previdência, dívida e repasses a outros órgãos). Por enquanto PB, AC, SC, PE, AM, TO, SP, CE, ES, MG, PR e RS.
  * Fonte: pipeline/…/pagamentos.py e os coletores de cada estado (pagamentos_qlik.py, pagamentos_tcepe.py, pagamentos_am.py, …).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import type { Cidade } from "../../lib/cidades";
@@ -45,6 +46,7 @@ const semFolha = p ? diferenca < -0.05 && p.outros.folha < 0.1 * p.pago : false;
     <div class="texto">
       <span class="sobretitulo">Para quem pagou</span>
       <h2>Para quem a prefeitura pagou</h2>
+      <Resposta><strong>{moedaExtenso(p.fornecedores)}</strong> ({pct(p.fornecedores / p.pago)} do que pagou em {p.ano}) foi para {nf0.format(p.nFornecedores)} fornecedores.</Resposta>
       <p>
         Em {p.ano}, {quem} pagou <strong>{moedaExtenso(p.pago)}</strong>, somando{" "}
         {p.entra ?? "a prefeitura, a Câmara, os fundos e, onde existe, o instituto de previdência"}. Desse total, <strong>{moedaExtenso(p.fornecedores)}</strong> ({pct(p.fornecedores / p.pago)})

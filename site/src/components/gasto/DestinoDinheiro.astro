@@ -6,6 +6,7 @@
  * Na saúde, lista os hospitais sem fins lucrativos e particulares da cidade (unidades_saude.py), que
  * costumam ser quem recebe. Fonte: pipeline/…/saude_entidades.py (MSC do SICONFI).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { docCidades, type Cidade } from "../../lib/cidades";
 import { destinoDe, G } from "../../lib/destino";
@@ -78,6 +79,9 @@ const maior = quemRecebeu?.itens[0];
     <div class="texto">
       <span class="sobretitulo">Para quem vai</span>
       <h2>De cada R$ 100 da {area}</h2>
+      {privadas.length > 0
+        ? <Resposta>De cada R$ 100, <strong>{de100(d.privado)}</strong> foram para entidades e empresas privadas.</Resposta>
+        : <Resposta><strong>Nada</strong> foi para entidades ou empresas privadas.</Resposta>}
       <p>
         Em {d.ano}, {quem} gastou <strong>{moedaExtenso(d.total)}</strong> com {area}.
         {privadas.length > 0 ? (

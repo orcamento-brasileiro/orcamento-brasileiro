@@ -31,6 +31,9 @@ const porPessoa = (v: number) => `R$ ${nf0.format(Math.round(v))}`;
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ESC[c]);
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** A resposta curta de um assunto (components/Resposta.astro): Bloco.astro e lib/troca-de-ano.ts a levam para a linha fechada. */
+const respostaHtml = (html: string) => `<template data-resposta>${html}</template>`;
 
 /** "Em 2025, 26 de cada 100 prefeituras também gastaram mais do que receberam (1.410 de 5.505)." */
 function vermelhoHtml(ctx: Contexto, municipal: boolean, sobrou: boolean): string {
@@ -135,7 +138,11 @@ export function areasHtml(ctx: Contexto): string {
     </div>`).join("")}
   </section>` : "";
 
-  return `<section class="areas">
+  // A resposta curta (página de cidade, components/Resposta.astro): as duas áreas que mais levam.
+  const [a1, a2] = funcoes;
+  const resposta = a1 ? respostaHtml(`${esc(maiuscula(a1.nome.toLowerCase()))} leva <strong>${porPessoa(a1.perCapita)} por morador</strong>${a2 ? ` e ${esc(a2.nome.toLowerCase())}, ${porPessoa(a2.perCapita)}` : ""}.`) : "";
+
+  return `<section class="areas">${resposta}
     <div class="areas-topo">
       <h2 data-titulo-bloco>Para onde vai o dinheiro</h2>
       <p>Gasto por morador em cada área.${grupo ? ` O traço mostra a mediana ${grupo}.` : ""}</p>
@@ -209,7 +216,13 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       { frase: "salários e encargos dos servidores", v: natureza.pessoal },
       { frase: municipal || ehDF ? "serviços, materiais e contas do dia a dia" : "serviços, materiais, repasses às prefeituras e contas do dia a dia", v: natureza.custeio },
     ].sort((a, b) => b.v - a.v).concat([{ frase: "obras e equipamentos", v: natureza.investimentos }]).filter((t) => t.v > 0);
-    partes.push(`<section class="bloco">
+    // A resposta curta: as mesmas fatias, com nomes curtos.
+    const CURTO: Record<string, string> = { "salários e encargos dos servidores": "salários", "obras e equipamentos": "obras" };
+    const curtas = principais.map((t, k) => {
+      const n = emCem(t.v), nome = CURTO[t.frase] ?? (municipal || ehDF ? "serviços e contas do dia a dia" : "serviços, repasses e contas do dia a dia");
+      return k === 0 ? `<strong>R$ ${n} ${n === 1 ? "vai" : "vão"} para ${nome}</strong>` : `R$ ${n} para ${nome}`;
+    });
+    partes.push(`<section class="bloco">${curtas.length ? respostaHtml(`De cada R$ 100, ${curtas.join(", ").replace(/, ([^,]*)$/, " e $1")}.`) : ""}
       <div class="texto">
         <h2 data-titulo-bloco>Com o quê gasta</h2>
         <p>De cada R$ 100 que ${quem} gastou em ${natureza.ano}, ${principais.map((t, k) => `<strong>R$ ${emCem(t.v)}</strong> ${k === 0 ? "foram " : ""}para ${t.frase}`).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p>
@@ -240,7 +253,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       ? ([[termoHtml("iss"), contas.iss], [termoHtml("iptu"), contas.iptu], [`${termoHtml("itbi")} (compra de imóveis)`, contas.itbi],
           ["taxas", contas.taxas], ["contribuição de iluminação pública", contas.cosip]] as [string, number][]).filter((t) => t[1] > 0).sort((a, b) => b[1] - a[1])
       : [];
-    partes.push(`<section class="bloco">
+    partes.push(`<section class="bloco">${respostaHtml(`Recebeu <strong>${moedaExtenso(contas.receita)}</strong> em ${contas.ano}. De cada R$ 100, R$ ${emCem} ${municipal ? "ela mesma arrecadou" : "ele mesmo arrecadou"}.`)}
       <div class="texto">
         <h2 data-titulo-bloco>De onde vem o dinheiro</h2>
         <p>Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>,
@@ -305,7 +318,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
     const partesInss = ([["Aposentadorias", inss.aposentadorias], ["Pensões por morte", inss.pensoes],
       ["Auxílios e outros benefícios", inss.total - inss.aposentadorias - inss.pensoes]] as [string, number][]).filter((p) => p[1] > 0);
     const frente = f.total[0] ? inss.total / f.total[0] : null;
-    partes.push(`<section class="bloco">
+    partes.push(`<section class="bloco">${respostaHtml(`<strong>${moedaExtenso(inss.total)}</strong> em aposentadorias, pensões e auxílios em ${inss.ano}, ou ${porPessoa(inss.total / f.pop)} por morador.`)}
       <div class="texto">
         <h2 data-titulo-bloco>O que chega direto às pessoas</h2>
         <p>Além do que ${quem} gasta, o governo federal paga aposentadorias, pensões e auxílios do INSS direto a quem tem direito.

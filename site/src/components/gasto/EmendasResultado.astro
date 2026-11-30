@@ -4,6 +4,7 @@
  * habitante, para quem foi (prefeitura, entidades e empresas), quem mandou e para quê, e a série
  * ano a ano. Fonte: pagamentos por favorecido da CGU (pipeline/…/emendas.py).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import { porPessoa, type Cidade } from "../../lib/cidades";
@@ -32,6 +33,7 @@ const frente = e && e.mediana ? e.porHab / e.mediana - 1 : null;
     <div class="texto">
       <span class="sobretitulo">O que chega de Brasília</span>
       <h2>Emendas parlamentares</h2>
+      <Resposta><strong>{moedaExtenso(e.total)}</strong> em {e.ano}, ou {porPessoa(e.porHab)} por morador.{e.mediana !== null && grupo && <> A mediana {grupo} é {porPessoa(e.mediana)}.</>}</Resposta>
       <p>
         Em {e.ano}, deputados e senadores mandaram <strong>{moedaExtenso(e.total)}</strong> em <Termo id="emenda-parlamentar">emendas</Termo> {paraOnde}, ou{" "}
         <strong>{porPessoa(e.porHab)} por morador</strong>.

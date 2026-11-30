@@ -4,6 +4,7 @@
  * quem mandou e para quê, e a série ano a ano. Fica ao lado das emendas federais (EmendasResultado). Só alguns estados
  * publicam esses dados de um jeito que dá para ler (pipeline/…/emendas_estaduais.py); nos outros, uma linha diz isso.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import SerieAnos from "./SerieAnos.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
@@ -40,6 +41,7 @@ const temGrupo = e?.autores.some((a) => a.coletiva);
     <div class="texto">
       <span class="sobretitulo">O que chega do governo {df ? "do Distrito Federal" : "do estado"}</span>
       <h2>Emendas dos {deputados}</h2>
+      <Resposta><strong>{moedaExtenso(e.item.v)}</strong> {e.pago ? "pagos" : "indicados"} em {e.ano}{e.andamento && ", até agora"}{!df && <>, ou {porPessoa(e.porHab)} por morador</>}.</Resposta>
       <p>
         {e.pago
           ? <>Em {e.ano}{e.andamento && ", até agora"}, o governo {deUf} pagou <strong>{moedaExtenso(e.item.v)}</strong> em <Termo id="emenda-estadual">emendas</Termo> dos {deputados}{paraOnde}{!df && <>, ou <strong>{porPessoa(e.porHab)} por morador</strong></>}. O valor indicado foi {moedaCurta(e.item.i)}.</>
@@ -94,6 +96,9 @@ const temGrupo = e?.autores.some((a) => a.coletiva);
   <section class="emendas-est curta">
     <span class="sobretitulo">O que chega do governo {df ? "do Distrito Federal" : "do estado"}</span>
     <h2>Emendas dos {deputados}</h2>
+    {estado
+      ? <Resposta><strong>Nada</strong> nas emendas {deUf}{estado.pago ? " pagas" : " indicadas"} de {anoDaConta(estado)}.</Resposta>
+      : <Resposta>Ainda não temos as emendas dos {deputados} {deUf}.</Resposta>}
     <p>
       {estado
         ? <>Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoDaConta(estado)}{(anoDaConta(estado) ?? 0) >= new Date().getFullYear() && " até agora"}, nenhuma tem {c.nome} como destino.</>

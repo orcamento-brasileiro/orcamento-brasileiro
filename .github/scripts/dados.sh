@@ -103,6 +103,10 @@ fila_independente() {
   # As contas fecham? (/contas): resultado primário e nominal (Banco Central) e despesas obrigatórias e
   # discricionárias (Resultado do Tesouro). Se o download falhar, usa pipeline/referencia/contas-federal.json.
   pipe pode-falhar "Contas federais" contas-federal
+  # O gasto obrigatório (/gastos-obrigatorios): cada linha da despesa federal desde 1997 (Resultado do Tesouro),
+  # mais os benefícios do INSS e o salário mínimo, anotados à mão em pipeline/referencia/gasto-obrigatorio-manual.json
+  # a cada boletim da Previdência. Se o download falhar, usa pipeline/referencia/gasto-obrigatorio.json.
+  pipe_ref "Gasto obrigatório" pipeline/referencia/gasto-obrigatorio.json site/public/data/federal/gasto-obrigatorio.json gasto-obrigatorio
   # A regra fiscal (/regra-fiscal): limite, meta, descontos e gasto segurado saem de relatórios em PDF e de leis,
   # então o arquivo é atualizado à mão a cada relatório bimestral (docs/regra-fiscal.md). Aqui só confere e copia.
   pipe pode-falhar "Regra fiscal" regra-fiscal --sem-baixar

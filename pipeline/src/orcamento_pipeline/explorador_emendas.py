@@ -14,6 +14,11 @@ Lê o arquivo "Emendas Parlamentares" da CGU (data/raw/cgu/emendas/EmendasParlam
   pipeline/referencia/emendas-explorador-resumo.json.
 
 O nome de quem recebeu entra como a CGU publica; o CPF de pessoa física, não.
+
+Uma correção entra aqui: até 2024, a saúde paga pelo repasse fundo a fundo aparece no Portal como
+paga ao "BANCO DO BRASIL SA", em Brasília, que é só o banco pagador. Com as planilhas do Fundo
+Nacional de Saúde (fns.py), cada um desses pagamentos é rateado entre os fundos de saúde que de
+fato receberam, mantendo o valor, o autor e o mês do Portal e trocando só o destino.
 """
 
 from __future__ import annotations
@@ -33,6 +38,7 @@ import duckdb
 
 from . import cidades as c
 from . import fichas_emendas
+from . import fns
 from .rfb import casador
 
 ZIP = c.RAIZ / "data" / "raw" / "cgu" / "emendas" / "EmendasParlamentares.zip"
@@ -231,6 +237,10 @@ def main() -> None:
     principal = {r["Código da Emenda"]: r for r in linhas(z, "EmendasParlamentares.csv")}
     ibge_de = casador()
     ano_fechado = dt.date.today().year - 1
+    divisor = fns.ler()
+    if not divisor:
+        print("aviso: sem as planilhas do FNS (uv run fns), a saúde paga pelo Banco do Brasil fica em Brasília")
+    trocado = parado = 0.0
 
     pagamentos = []
     por_autor = defaultdict(float)
@@ -248,10 +258,25 @@ def main() -> None:
         emenda = principal.get(r["Código da Emenda"], {})
         autor = nome_autor(r["Nome do Autor da Emenda"])
         tipo = tipo_curto(r["Tipo de Emenda"])
-        pagamentos.append({"emenda": r["Código da Emenda"], "ano": int(am[:4]), "mes": int(am[4:6] or 0), "autor": autor, "tipo": tipo,
-                           "favorecido": " ".join(r["Favorecido"].split()), "codigo": "" if pf else r["Código do Favorecido"].strip(),
-                           "grupo": g, "uf": uf, "municipio": cidade(mun), "ibge": (ibge_de(mun, uf) or "") if mun and uf else "",
-                           "area": emenda.get("Nome Função", "") or "", "valor": round(v, 2)})
+        area = emenda.get("Nome Função", "") or ""
+        base = {"emenda": r["Código da Emenda"], "ano": int(am[:4]), "mes": int(am[4:6] or 0), "autor": autor, "tipo": tipo,
+                "favorecido": " ".join(r["Favorecido"].split()), "codigo": "" if pf else r["Código do Favorecido"].strip(),
+                "grupo": g, "uf": uf, "municipio": cidade(mun), "ibge": (ibge_de(mun, uf) or "") if mun and uf else "",
+                "area": area, "valor": round(v, 2)}
+        # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo. O destino de verdade
+        # vem das planilhas do FNS, e o valor do Portal é rateado entre os fundos de saúde que receberam.
+        partes = divisor.partes(base["ano"], tipo, r["Nome do Autor da Emenda"]) \
+            if base["codigo"] == fns.BANCO_DO_BRASIL and area == "Saúde" else None
+        if partes:
+            trocado += v
+            for parte in partes:
+                pagamentos.append(base | {"favorecido": parte.entidade, "codigo": parte.cnpj, "grupo": grupo(parte.natureza),
+                                          "uf": parte.uf, "municipio": cidade(parte.municipio), "ibge": parte.ibge,
+                                          "valor": round(v * parte.fracao, 2)})
+        else:
+            if base["codigo"] == fns.BANCO_DO_BRASIL:
+                parado += v
+            pagamentos.append(base)
         if int(am[:4]) == ano_fechado:
             por_tipo[tipo] += v
             if tipo in ("Individual", "Pix"):
@@ -314,6 +339,8 @@ def main() -> None:
     sem_cidade = sum(1 for r in pagamentos if r["municipio"] and not r["ibge"])
     print(f"{len(pagamentos)} pagamentos ({anos[0]}–{anos[-1]}), {len(textos)} textos; {ano_fechado}: R$ {resumo['total'] / 1e9:.1f} bi; "
           f"{len(resumo['nomes'])} autores; {sem_cidade} pagamentos sem cidade reconhecida")
+    print(f"saúde do Banco do Brasil: R$ {trocado / 1e9:.1f} bi com a cidade do FNS, "
+          f"R$ {parado / 1e9:.1f} bi ainda sem cidade (bancada e o que o FNS não cobre)")
     for f in ("emendas-pagamentos.parquet", "emendas-textos.parquet"):
         print(f"saída: data/publico/{f} ({(PASTA / f).stat().st_size / 1e6:.0f} MB)")
 

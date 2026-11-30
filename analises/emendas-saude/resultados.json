@@ -1,0 +1,886 @@
+{
+ "painel": {
+  "primeiro_ano": 2016,
+  "ultimo_ano": 2024,
+  "total_bi": 59.0,
+  "cidades": 5566,
+  "sem_cidade_mi": 28,
+  "custeio_primeiro": 0.3696,
+  "custeio_ultimo": 0.9374,
+  "equipamento_primeiro": 0.4342,
+  "equipamento_ultimo": 0.0579,
+  "obra_primeiro": 0.1892,
+  "obra_ultimo": 0.0047,
+  "total_primeiro_bi": 2.77,
+  "total_ultimo_bi": 20.01,
+  "municipal": 0.8917,
+  "estadual": 0.1083
+ },
+ "para_que": [
+  {
+   "ano": 2016,
+   "total_bi": 2.77,
+   "custeio": 0.3696,
+   "equipamento": 0.4342,
+   "obra": 0.1892,
+   "outros": 0.007,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2017,
+   "total_bi": 3.02,
+   "custeio": 0.5035,
+   "equipamento": 0.4282,
+   "obra": 0.0682,
+   "outros": 0.0001,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2018,
+   "total_bi": 4.0,
+   "custeio": 0.6964,
+   "equipamento": 0.2564,
+   "obra": 0.0468,
+   "outros": 0.0004,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2019,
+   "total_bi": 4.3,
+   "custeio": 0.8109,
+   "equipamento": 0.1571,
+   "obra": 0.032,
+   "outros": 0.0,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2020,
+   "total_bi": 4.89,
+   "custeio": 0.7915,
+   "equipamento": 0.1459,
+   "obra": 0.0174,
+   "outros": 0.0452,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2021,
+   "total_bi": 4.62,
+   "custeio": 0.7949,
+   "equipamento": 0.134,
+   "obra": 0.0325,
+   "outros": 0.0386,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2022,
+   "total_bi": 5.28,
+   "custeio": 0.8514,
+   "equipamento": 0.1241,
+   "obra": 0.0245,
+   "outros": 0.0,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2023,
+   "total_bi": 10.08,
+   "custeio": 0.8756,
+   "equipamento": 0.1023,
+   "obra": 0.0218,
+   "outros": 0.0002,
+   "comissao_bi": 0.0
+  },
+  {
+   "ano": 2024,
+   "total_bi": 20.01,
+   "custeio": 0.9374,
+   "equipamento": 0.0579,
+   "obra": 0.0047,
+   "outros": 0.0,
+   "comissao_bi": 7.74
+  }
+ ],
+ "objetos": [
+  {
+   "objeto": "INCREMENTO MAC",
+   "bi": 21.28,
+   "grupo": "custeio"
+  },
+  {
+   "objeto": "INCREMENTO PAP",
+   "bi": 17.07,
+   "grupo": "custeio"
+  },
+  {
+   "objeto": "INCREMENTO PAB",
+   "bi": 10.1,
+   "grupo": "custeio"
+  },
+  {
+   "objeto": "EQUIPAMENTO",
+   "bi": 8.37,
+   "grupo": "equipamento"
+  },
+  {
+   "objeto": "UBS",
+   "bi": 0.92,
+   "grupo": "obra"
+  },
+  {
+   "objeto": "COVID-19",
+   "bi": 0.4,
+   "grupo": "outros"
+  },
+  {
+   "objeto": "UBSREFORMA",
+   "bi": 0.33,
+   "grupo": "obra"
+  },
+  {
+   "objeto": "UBSAMPLIACAO",
+   "bi": 0.31,
+   "grupo": "obra"
+  },
+  {
+   "objeto": "CAPS",
+   "bi": 0.06,
+   "grupo": "obra"
+  },
+  {
+   "objeto": "ACADEMIA",
+   "bi": 0.04,
+   "grupo": "obra"
+  },
+  {
+   "objeto": "UBSFLUVIAL",
+   "bi": 0.02,
+   "grupo": "obra"
+  },
+  {
+   "objeto": "PAA - UBS CONSTRUCAO",
+   "bi": 0.02,
+   "grupo": "obra"
+  }
+ ],
+ "peso": {
+  "ano": 2024,
+  "cidades": 5388,
+  "mediana": 0.0822,
+  "no_conjunto": 0.059,
+  "emenda_bi": 17.4,
+  "saude_bi": 295,
+  "por_morador_mediana": 138,
+  "cortes": [
+   {
+    "corte": 0.05,
+    "cidades": 3772
+   },
+   {
+    "corte": 0.1,
+    "cidades": 2118
+   },
+   {
+    "corte": 0.2,
+    "cidades": 478
+   },
+   {
+    "corte": 0.25,
+    "cidades": 183
+   },
+   {
+    "corte": 0.5,
+    "cidades": 6
+   }
+  ],
+  "por_porte": [
+   {
+    "faixa": "até 5 mil habitantes",
+    "cidades": 1239,
+    "mediana": 0.0831,
+    "por_morador": 208,
+    "dez_ou_mais": 452
+   },
+   {
+    "faixa": "de 5 a 10 mil habitantes",
+    "cidades": 1154,
+    "mediana": 0.091,
+    "por_morador": 155,
+    "dez_ou_mais": 520
+   },
+   {
+    "faixa": "de 10 a 20 mil habitantes",
+    "cidades": 1307,
+    "mediana": 0.0899,
+    "por_morador": 131,
+    "dez_ou_mais": 571
+   },
+   {
+    "faixa": "de 20 a 50 mil habitantes",
+    "cidades": 1042,
+    "mediana": 0.0771,
+    "por_morador": 101,
+    "dez_ou_mais": 408
+   },
+   {
+    "faixa": "de 50 a 100 mil habitantes",
+    "cidades": 332,
+    "mediana": 0.0628,
+    "por_morador": 78,
+    "dez_ou_mais": 111
+   },
+   {
+    "faixa": "de 100 a 500 mil habitantes",
+    "cidades": 271,
+    "mediana": 0.0346,
+    "por_morador": 42,
+    "dez_ou_mais": 54
+   },
+   {
+    "faixa": "mais de 500 mil habitantes",
+    "cidades": 43,
+    "mediana": 0.0198,
+    "por_morador": 27,
+    "dez_ou_mais": 2
+   }
+  ],
+  "por_uf": [
+   {
+    "uf": "AC",
+    "cidades": 22,
+    "mediana": 0.3156,
+    "por_morador": 188,
+    "no_conjunto": 0.2039
+   },
+   {
+    "uf": "RR",
+    "cidades": 14,
+    "mediana": 0.2738,
+    "por_morador": 358,
+    "no_conjunto": 0.2936
+   },
+   {
+    "uf": "AP",
+    "cidades": 15,
+    "mediana": 0.1976,
+    "por_morador": 212,
+    "no_conjunto": 0.2083
+   },
+   {
+    "uf": "AL",
+    "cidades": 100,
+    "mediana": 0.1892,
+    "por_morador": 232,
+    "no_conjunto": 0.1516
+   },
+   {
+    "uf": "RO",
+    "cidades": 52,
+    "mediana": 0.1729,
+    "por_morador": 184,
+    "no_conjunto": 0.1343
+   },
+   {
+    "uf": "SE",
+    "cidades": 75,
+    "mediana": 0.1716,
+    "por_morador": 130,
+    "no_conjunto": 0.1205
+   },
+   {
+    "uf": "PI",
+    "cidades": 223,
+    "mediana": 0.1443,
+    "por_morador": 170,
+    "no_conjunto": 0.1086
+   },
+   {
+    "uf": "TO",
+    "cidades": 136,
+    "mediana": 0.1406,
+    "por_morador": 209,
+    "no_conjunto": 0.1535
+   },
+   {
+    "uf": "PB",
+    "cidades": 222,
+    "mediana": 0.1338,
+    "por_morador": 141,
+    "no_conjunto": 0.0995
+   },
+   {
+    "uf": "PE",
+    "cidades": 182,
+    "mediana": 0.1315,
+    "por_morador": 98,
+    "no_conjunto": 0.0962
+   },
+   {
+    "uf": "BA",
+    "cidades": 410,
+    "mediana": 0.1229,
+    "por_morador": 112,
+    "no_conjunto": 0.0948
+   },
+   {
+    "uf": "MA",
+    "cidades": 206,
+    "mediana": 0.1193,
+    "por_morador": 134,
+    "no_conjunto": 0.1101
+   },
+   {
+    "uf": "CE",
+    "cidades": 181,
+    "mediana": 0.1145,
+    "por_morador": 106,
+    "no_conjunto": 0.0781
+   },
+   {
+    "uf": "PA",
+    "cidades": 135,
+    "mediana": 0.1037,
+    "por_morador": 79,
+    "no_conjunto": 0.0774
+   },
+   {
+    "uf": "AM",
+    "cidades": 61,
+    "mediana": 0.0974,
+    "por_morador": 115,
+    "no_conjunto": 0.0985
+   },
+   {
+    "uf": "RN",
+    "cidades": 160,
+    "mediana": 0.0943,
+    "por_morador": 99,
+    "no_conjunto": 0.0649
+   },
+   {
+    "uf": "GO",
+    "cidades": 240,
+    "mediana": 0.0903,
+    "por_morador": 97,
+    "no_conjunto": 0.0665
+   },
+   {
+    "uf": "ES",
+    "cidades": 78,
+    "mediana": 0.0808,
+    "por_morador": 73,
+    "no_conjunto": 0.0625
+   },
+   {
+    "uf": "RJ",
+    "cidades": 88,
+    "mediana": 0.0754,
+    "por_morador": 85,
+    "no_conjunto": 0.0555
+   },
+   {
+    "uf": "RS",
+    "cidades": 489,
+    "mediana": 0.0742,
+    "por_morador": 69,
+    "no_conjunto": 0.048
+   },
+   {
+    "uf": "PR",
+    "cidades": 397,
+    "mediana": 0.066,
+    "por_morador": 67,
+    "no_conjunto": 0.0454
+   },
+   {
+    "uf": "MG",
+    "cidades": 802,
+    "mediana": 0.0572,
+    "por_morador": 83,
+    "no_conjunto": 0.0443
+   },
+   {
+    "uf": "MS",
+    "cidades": 78,
+    "mediana": 0.0559,
+    "por_morador": 121,
+    "no_conjunto": 0.0638
+   },
+   {
+    "uf": "SC",
+    "cidades": 288,
+    "mediana": 0.051,
+    "por_morador": 46,
+    "no_conjunto": 0.0317
+   },
+   {
+    "uf": "MT",
+    "cidades": 122,
+    "mediana": 0.0437,
+    "por_morador": 74,
+    "no_conjunto": 0.044
+   },
+   {
+    "uf": "SP",
+    "cidades": 612,
+    "mediana": 0.0351,
+    "por_morador": 40,
+    "no_conjunto": 0.0251
+   }
+  ],
+  "corte_habitantes": 50000,
+  "onde_mais_pesa": [
+   {
+    "ibge": 1600600,
+    "nome": "Santana",
+    "uf": "AP",
+    "pop": 114995,
+    "emenda": 32789216,
+    "saude": 82182832,
+    "fatia": 0.399,
+    "por_morador": 285.1,
+    "custeio": 0.77
+   },
+   {
+    "ibge": 1200203,
+    "nome": "Cruzeiro do Sul",
+    "uf": "AC",
+    "pop": 94345,
+    "emenda": 32951534,
+    "saude": 93971508,
+    "fatia": 0.3507,
+    "por_morador": 349.3,
+    "custeio": 0.966
+   },
+   {
+    "ibge": 1702109,
+    "nome": "Araguaína",
+    "uf": "TO",
+    "pop": 186867,
+    "emenda": 76953141,
+    "saude": 241459868,
+    "fatia": 0.3187,
+    "por_morador": 411.8,
+    "custeio": 0.995
+   },
+   {
+    "ibge": 1400100,
+    "nome": "Boa Vista",
+    "uf": "RR",
+    "pop": 408157,
+    "emenda": 152391118,
+    "saude": 499842195,
+    "fatia": 0.3049,
+    "por_morador": 373.4,
+    "custeio": 0.826
+   },
+   {
+    "ibge": 2103000,
+    "nome": "Caxias",
+    "uf": "MA",
+    "pop": 153634,
+    "emenda": 65873160,
+    "saude": 224292846,
+    "fatia": 0.2937,
+    "por_morador": 428.8,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2313302,
+    "nome": "Tauá",
+    "uf": "CE",
+    "pop": 56086,
+    "emenda": 33372421,
+    "saude": 114761906,
+    "fatia": 0.2908,
+    "por_morador": 595.0,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 1507607,
+    "nome": "São Miguel do Guamá",
+    "uf": "PA",
+    "pop": 52810,
+    "emenda": 16479988,
+    "saude": 59053962,
+    "fatia": 0.2791,
+    "por_morador": 312.1,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2708600,
+    "nome": "São Miguel dos Campos",
+    "uf": "AL",
+    "pop": 51978,
+    "emenda": 35175403,
+    "saude": 127696805,
+    "fatia": 0.2755,
+    "por_morador": 676.7,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2207702,
+    "nome": "Parnaíba",
+    "uf": "PI",
+    "pop": 163087,
+    "emenda": 50766860,
+    "saude": 188418617,
+    "fatia": 0.2694,
+    "por_morador": 311.3,
+    "custeio": 0.984
+   },
+   {
+    "ibge": 2103208,
+    "nome": "Chapadinha",
+    "uf": "MA",
+    "pop": 81339,
+    "emenda": 22918368,
+    "saude": 85335038,
+    "fatia": 0.2686,
+    "por_morador": 281.8,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 1716109,
+    "nome": "Paraíso do Tocantins",
+    "uf": "TO",
+    "pop": 51494,
+    "emenda": 12914316,
+    "saude": 48668960,
+    "fatia": 0.2654,
+    "por_morador": 250.8,
+    "custeio": 0.942
+   },
+   {
+    "ibge": 2101202,
+    "nome": "Bacabal",
+    "uf": "MA",
+    "pop": 104352,
+    "emenda": 47681886,
+    "saude": 181409725,
+    "fatia": 0.2628,
+    "por_morador": 456.9,
+    "custeio": 0.994
+   },
+   {
+    "ibge": 1505809,
+    "nome": "Portel",
+    "uf": "PA",
+    "pop": 67288,
+    "emenda": 17144839,
+    "saude": 65581635,
+    "fatia": 0.2614,
+    "por_morador": 254.8,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2702405,
+    "nome": "Delmiro Gouveia",
+    "uf": "AL",
+    "pop": 51215,
+    "emenda": 16870393,
+    "saude": 65810813,
+    "fatia": 0.2563,
+    "por_morador": 329.4,
+    "custeio": 0.985
+   },
+   {
+    "ibge": 2610004,
+    "nome": "Palmares",
+    "uf": "PE",
+    "pop": 53987,
+    "emenda": 19812436,
+    "saude": 77801346,
+    "fatia": 0.2547,
+    "por_morador": 367.0,
+    "custeio": 0.99
+   }
+  ],
+  "capitais": [
+   {
+    "ibge": 1400100,
+    "nome": "Boa Vista",
+    "uf": "RR",
+    "pop": 408157,
+    "emenda": 152391118,
+    "saude": 499842195,
+    "fatia": 0.3049,
+    "por_morador": 373.4,
+    "custeio": 0.826
+   },
+   {
+    "ibge": 1600303,
+    "nome": "Macapá",
+    "uf": "AP",
+    "pop": 478448,
+    "emenda": 73444095,
+    "saude": 435678290,
+    "fatia": 0.1686,
+    "por_morador": 153.5,
+    "custeio": 0.973
+   },
+   {
+    "ibge": 5002704,
+    "nome": "Campo Grande",
+    "uf": "MS",
+    "pop": 942140,
+    "emenda": 184453705,
+    "saude": 1750535981,
+    "fatia": 0.1054,
+    "por_morador": 195.8,
+    "custeio": 0.866
+   },
+   {
+    "ibge": 1100205,
+    "nome": "Porto Velho",
+    "uf": "RO",
+    "pop": 461748,
+    "emenda": 33696500,
+    "saude": 557351608,
+    "fatia": 0.0605,
+    "por_morador": 73.0,
+    "custeio": 0.873
+   },
+   {
+    "ibge": 1302603,
+    "nome": "Manaus",
+    "uf": "AM",
+    "pop": 2054731,
+    "emenda": 88467946,
+    "saude": 1637646139,
+    "fatia": 0.054,
+    "por_morador": 43.1,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2704302,
+    "nome": "Maceió",
+    "uf": "AL",
+    "pop": 960667,
+    "emenda": 64725022,
+    "saude": 1262955548,
+    "fatia": 0.0512,
+    "por_morador": 67.4,
+    "custeio": 0.992
+   },
+   {
+    "ibge": 5103403,
+    "nome": "Cuiabá",
+    "uf": "MT",
+    "pop": 694244,
+    "emenda": 41057251,
+    "saude": 1007145445,
+    "fatia": 0.0408,
+    "por_morador": 59.1,
+    "custeio": 0.843
+   },
+   {
+    "ibge": 1200401,
+    "nome": "Rio Branco",
+    "uf": "AC",
+    "pop": 364368,
+    "emenda": 11279319,
+    "saude": 315016995,
+    "fatia": 0.0358,
+    "por_morador": 31.0,
+    "custeio": 0.841
+   },
+   {
+    "ibge": 4314902,
+    "nome": "Porto Alegre",
+    "uf": "RS",
+    "pop": 1404269,
+    "emenda": 67330549,
+    "saude": 2443202865,
+    "fatia": 0.0276,
+    "por_morador": 47.9,
+    "custeio": 0.87
+   },
+   {
+    "ibge": 5208707,
+    "nome": "Goiânia",
+    "uf": "GO",
+    "pop": 1414483,
+    "emenda": 53472210,
+    "saude": 2068845703,
+    "fatia": 0.0258,
+    "por_morador": 37.8,
+    "custeio": 0.958
+   },
+   {
+    "ibge": 2507507,
+    "nome": "João Pessoa",
+    "uf": "PB",
+    "pop": 889618,
+    "emenda": 29947994,
+    "saude": 1175293238,
+    "fatia": 0.0255,
+    "por_morador": 33.7,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 4205407,
+    "nome": "Florianópolis",
+    "uf": "SC",
+    "pop": 574200,
+    "emenda": 13685133,
+    "saude": 550128741,
+    "fatia": 0.0249,
+    "por_morador": 23.8,
+    "custeio": 0.913
+   },
+   {
+    "ibge": 4106902,
+    "nome": "Curitiba",
+    "uf": "PR",
+    "pop": 1871789,
+    "emenda": 65752570,
+    "saude": 3029796239,
+    "fatia": 0.0217,
+    "por_morador": 35.1,
+    "custeio": 0.988
+   },
+   {
+    "ibge": 2211001,
+    "nome": "Teresina",
+    "uf": "PI",
+    "pop": 868523,
+    "emenda": 36620004,
+    "saude": 1740078262,
+    "fatia": 0.021,
+    "por_morador": 42.2,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 3106200,
+    "nome": "Belo Horizonte",
+    "uf": "MG",
+    "pop": 2392678,
+    "emenda": 106793282,
+    "saude": 5391129586,
+    "fatia": 0.0198,
+    "por_morador": 44.6,
+    "custeio": 0.987
+   },
+   {
+    "ibge": 2800308,
+    "nome": "Aracaju",
+    "uf": "SE",
+    "pop": 605309,
+    "emenda": 9547695,
+    "saude": 632194641,
+    "fatia": 0.0151,
+    "por_morador": 15.8,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2408102,
+    "nome": "Natal",
+    "uf": "RN",
+    "pop": 751932,
+    "emenda": 14775045,
+    "saude": 1276229987,
+    "fatia": 0.0116,
+    "por_morador": 19.6,
+    "custeio": 0.654
+   },
+   {
+    "ibge": 2927408,
+    "nome": "Salvador",
+    "uf": "BA",
+    "pop": 2610987,
+    "emenda": 28739883,
+    "saude": 2861717678,
+    "fatia": 0.01,
+    "por_morador": 11.0,
+    "custeio": 0.976
+   },
+   {
+    "ibge": 3304557,
+    "nome": "Rio de Janeiro",
+    "uf": "RJ",
+    "pop": 6625849,
+    "emenda": 66399034,
+    "saude": 7093295406,
+    "fatia": 0.0094,
+    "por_morador": 10.0,
+    "custeio": 0.951
+   },
+   {
+    "ibge": 1721000,
+    "nome": "Palmas",
+    "uf": "TO",
+    "pop": 334454,
+    "emenda": 3000000,
+    "saude": 376173922,
+    "fatia": 0.008,
+    "por_morador": 9.0,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2611606,
+    "nome": "Recife",
+    "uf": "PE",
+    "pop": 1494586,
+    "emenda": 13991177,
+    "saude": 1910772846,
+    "fatia": 0.0073,
+    "por_morador": 9.4,
+    "custeio": 0.953
+   },
+   {
+    "ibge": 2304400,
+    "nome": "Fortaleza",
+    "uf": "CE",
+    "pop": 2596157,
+    "emenda": 25052109,
+    "saude": 3508508268,
+    "fatia": 0.0071,
+    "por_morador": 9.6,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 3550308,
+    "nome": "São Paulo",
+    "uf": "SP",
+    "pop": 12200180,
+    "emenda": 122949693,
+    "saude": 21854464654,
+    "fatia": 0.0056,
+    "por_morador": 10.1,
+    "custeio": 0.817
+   },
+   {
+    "ibge": 1501402,
+    "nome": "Belém",
+    "uf": "PA",
+    "pop": 1367336,
+    "emenda": 1400000,
+    "saude": 1441659055,
+    "fatia": 0.001,
+    "por_morador": 1.0,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 2111300,
+    "nome": "São Luís",
+    "uf": "MA",
+    "pop": 1061374,
+    "emenda": 624850,
+    "saude": 1291047715,
+    "fatia": 0.0005,
+    "por_morador": 0.6,
+    "custeio": 1.0
+   },
+   {
+    "ibge": 3205309,
+    "nome": "Vitória",
+    "uf": "ES",
+    "pop": 331785,
+    "emenda": 200000,
+    "saude": 447824735,
+    "fatia": 0.0004,
+    "por_morador": 0.6,
+    "custeio": 1.0
+   }
+  ]
+ }
+}

@@ -7,6 +7,7 @@
  */
 import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
+import es from "../../../analises/emendas-saude/resultados.json";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -25,6 +26,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "emendas-saude",
+    titulo: "O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe?",
+    resposta: `Mantém o que já existe: R$ ${Math.round(es.painel.custeio_ultimo * 100)} de cada R$ 100, em ${es.painel.ultimo_ano}. Em ${es.painel.primeiro_ano} eram R$ ${Math.round(es.painel.custeio_primeiro * 100)}.`,
+    resumo: `Olhamos, uma a uma, as emendas de saúde pagas de ${es.painel.primeiro_ano} a ${es.painel.ultimo_ano}: R$ ${Math.round(es.painel.total_bi)} bilhões para ${es.painel.cidades.toLocaleString("pt-BR")} cidades. Quem recebeu, para quê e quanto pesa na saúde de cada prefeitura.`,
+    data: "2026-11-30",
+    temas: ["Emendas parlamentares", "Saúde"],
+    fontes: "Fundo Nacional de Saúde, Tesouro Nacional (SICONFI), IBGE",
+    github: `${REPO}/emendas-saude`,
+  },
   {
     slug: "os-saude",
     titulo: "Quanto da saúde das prefeituras vai para OS e Santas Casas?",
@@ -205,5 +216,52 @@ export const OS_SAUDE = {
       // Na página, as Santas Casas e hospitais que viraram gestores; as OS grandes já estão na tabela.
       .filter((e) => /santa casa|benefic|hospital/i.test(e.nome))
       .slice(0, 6).map((e) => ({ nome: nomeProprio(e.nome), cidades: e.cidades, ufs: e.ufs.length, bi: e.pago / 1e9, onde: e.onde })),
+  },
+};
+
+// ---------------------------------------------------------------- emendas de saúde: para quê e quanto pesam
+
+const ep = es.painel;
+const peso = es.peso;
+const corte = (k: number) => peso.cortes.find((c) => c.corte === k)?.cidades ?? 0;
+/** 0,0822 → 8; 0,0351 → 3,5 (reais para cada R$ 100, com meia casa abaixo de 5). */
+const reais100 = (f: number) => (f * 100 < 5 ? Math.round(f * 200) / 2 : Math.round(f * 100));
+const ultimoAno = es.para_que[es.para_que.length - 1];
+const primeiroAno = es.para_que[0];
+
+export const EMENDAS_SAUDE = {
+  primeiroAno: ep.primeiro_ano,
+  ultimoAno: ep.ultimo_ano,
+  totalBi: Math.round(ep.total_bi),
+  cidades: ep.cidades,
+  vezes: Math.round(ep.total_ultimo_bi / ep.total_primeiro_bi),
+  custeioPrimeiro: de100(ep.custeio_primeiro),
+  custeioUltimo: de100(ep.custeio_ultimo),
+  obraPrimeiro: de100(ep.obra_primeiro),
+  /** Em 2024 a obra é menos de R$ 1: fica com centavos. */
+  obraUltimo: Math.round(ep.obra_ultimo * 1000) / 10,
+  municipal: de100(ep.municipal),
+  estadual: de100(ep.estadual),
+  /** Em reais, não em parte: o que foi para cada coisa no primeiro e no último ano (R$ bilhões). */
+  emReais: {
+    totalPrimeiro: ep.total_primeiro_bi, totalUltimo: ep.total_ultimo_bi,
+    custeioPrimeiro: primeiroAno.total_bi * primeiroAno.custeio, custeioUltimo: ultimoAno.total_bi * ultimoAno.custeio,
+    equipamentoPrimeiro: primeiroAno.total_bi * primeiroAno.equipamento, equipamentoUltimo: ultimoAno.total_bi * ultimoAno.equipamento,
+    obraPrimeiroMi: Math.round(primeiroAno.total_bi * primeiroAno.obra * 100) * 10, obraUltimoMi: Math.round(ultimoAno.total_bi * ultimoAno.obra * 100) * 10,
+  },
+  comissaoBi: ultimoAno.comissao_bi,
+  anos: es.para_que.map((a) => ({
+    ano: a.ano, totalBi: a.total_bi, custeio: de100(a.custeio), equipamento: de100(a.equipamento),
+    resto: 100 - de100(a.custeio) - de100(a.equipamento),
+  })),
+  peso: {
+    ano: peso.ano, cidades: peso.cidades, mediana: reais100(peso.mediana),
+    dezOuMais: corte(0.1), vinteOuMais: corte(0.2), maisDaMetade: corte(0.5),
+    porPorte: peso.por_porte.map((f) => ({ faixa: f.faixa.replace(" habitantes", ""), cidades: f.cidades, porMorador: f.por_morador })),
+    porUf: peso.por_uf.map((u) => ({ uf: u.uf, nome: NOMES_UF[u.uf] ?? u.uf, de100: reais100(u.mediana) })),
+    corteHabitantes: peso.corte_habitantes,
+    ondeMaisPesa: peso.onde_mais_pesa.slice(0, 10).map((c) => ({
+      ibge: c.ibge, nome: c.nome, uf: c.uf, pop: c.pop, de100: de100(c.fatia), porMorador: Math.round(c.por_morador),
+    })),
   },
 };

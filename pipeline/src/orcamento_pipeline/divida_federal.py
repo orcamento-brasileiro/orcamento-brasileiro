@@ -562,6 +562,15 @@ def main() -> None:
         if versoes := versoes_anteriores():
             origem, anterior = versoes[0]
             print(f"  aviso: download falhou ({erro}); usando a versão {origem}, de {anterior['rmd']['mes']}", flush=True)
+            # A mais nova pode ser de antes de um campo existir: o que ela não tiver vem da outra.
+            anterior = dict(anterior)
+            for outra_origem, outra in versoes[1:]:
+                mantidos = manter_anteriores(anterior, outra)
+                if "estados" not in anterior and outra.get("estados"):
+                    anterior["estados"] = outra["estados"]
+                    mantidos.append("estados")
+                if mantidos:
+                    print(f"  aviso: completada com a versão {outra_origem}: {', '.join(mantidos)}", flush=True)
             SAIDA.parent.mkdir(parents=True, exist_ok=True)
             SAIDA.write_text(json.dumps(anterior, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             print(f"saída: {SAIDA.relative_to(c.RAIZ)} (versão {origem})")

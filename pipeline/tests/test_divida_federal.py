@@ -261,16 +261,22 @@ class VersaoAnterior(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             raiz = Path(pasta)
             versionada, saida = raiz / "referencia.json", raiz / "site" / "divida.json"
-            versionada.write_text(json.dumps(self.VERSIONADA), encoding="utf-8")
+            antiga = self.VERSIONADA | {"paises": {"ano": 2025, "lista": []}, "estados": {"ano": 2025}}
+            versionada.write_text(json.dumps(antiga), encoding="utf-8")
             with mock.patch.object(df, "REFERENCIA", versionada), mock.patch.object(df, "SAIDA", saida), \
                  mock.patch.object(df.c, "RAIZ", raiz), mock.patch("sys.argv", ["divida-federal"]), \
                  mock.patch.object(df, "baixar_anexo", side_effect=urllib.error.URLError("fora do ar")), \
                  mock.patch.object(df, "_get", return_value=json.dumps(self.PUBLICADA).encode()), \
                  contextlib.redirect_stdout(io.StringIO()) as tela:
                 df.main()
-            self.assertEqual(json.loads(saida.read_text(encoding="utf-8"))["rmd"]["mes"], "2026-12")
-            self.assertEqual(json.loads(versionada.read_text(encoding="utf-8")), self.VERSIONADA)   # não é tocada
+            saiu = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(saiu["rmd"]["mes"], "2026-12")
+            self.assertEqual(json.loads(versionada.read_text(encoding="utf-8")), antiga)   # não é tocada
             self.assertIn("usando a versão do espelho, de 2026-12", tela.getvalue())
+            # o que a publicada não tem (um campo que entrou depois dela) vem da versionada
+            self.assertEqual(saiu["paises"], {"ano": 2025, "lista": []})
+            self.assertEqual(saiu["estados"], {"ano": 2025})
+            self.assertIn("completada com a versão da cópia versionada: paises, estados", tela.getvalue())
 
 
 FMI_XML = b"""<?xml version='1.0' encoding='UTF-8'?>

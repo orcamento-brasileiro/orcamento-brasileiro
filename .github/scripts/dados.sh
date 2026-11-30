@@ -106,6 +106,10 @@ fila_independente() {
   # A regra fiscal (/regra-fiscal): limite, meta, descontos e gasto segurado saem de relatórios em PDF e de leis,
   # então o arquivo é atualizado à mão a cada relatório bimestral (docs/regra-fiscal.md). Aqui só confere e copia.
   pipe pode-falhar "Regra fiscal" regra-fiscal --sem-baixar
+  # As previsões do orçamento (/previsoes): o crescimento e a inflação de cada ano vêm do Banco Central; a aposta do
+  # projeto, o histórico das previsões e o que o Congresso mudou são anotados à mão em
+  # pipeline/referencia/previsoes-orcamento-manual.json. Se o download falhar, usa a cópia de referência.
+  pipe_ref "Previsões do orçamento" pipeline/referencia/previsoes-orcamento.json site/public/data/federal/previsoes-orcamento.json previsoes-orcamento
   # O caminho dos impostos (/impostos): montado à mão (uv run caminho-impostos) com a DCA de todos os estados e
   # prefeituras e o Resultado do Tesouro; o ano é fechado, então aqui só a cópia de referência.
   pipe pode-falhar "Caminho dos impostos" caminho-impostos --sem-baixar

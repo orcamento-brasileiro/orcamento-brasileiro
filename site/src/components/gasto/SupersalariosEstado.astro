@@ -4,6 +4,7 @@
  * recebem acima do teto, em 2025 e depois da decisão do STF (pagamentos desde maio de 2026). Só somas por órgão
  * (lib/supersalarios.ts); some quando não há dado.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { MINIMO_EDUCACAO, MINIMO_SAUDE, comparar, docSuper, doEstado, executivoDoEstado, sigla, tetoAtual } from "../../lib/supersalarios";
@@ -46,6 +47,9 @@ const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "
   <section class="teto">
     <div class="texto">
       <h2>Acima do teto</h2>
+      {excessoJuntos > 0
+        ? <Resposta>Em {pA.rotulo}, juízes e promotores receberam <strong>{moedaExtenso(excessoJuntos)}</strong> acima do teto.</Resposta>
+        : <Resposta>Em {pA.rotulo}, <strong>menos de 5</strong> juízes e promotores passaram do teto num mês típico.</Resposta>}
       <p>
         Ninguém no serviço público pode ganhar mais que um ministro do Supremo, R$ {nf0.format(tetoAtual())} por mês (o{" "}
         <Termo id="teto-constitucional">teto constitucional</Termo>). No Judiciário e no Ministério Público do estado, que têm orçamento próprio,

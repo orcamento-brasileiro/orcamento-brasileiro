@@ -4,6 +4,7 @@
  * mais obras paradas, as maiores obras e as que só têm o estado (estradas do DNIT, Codevasf, universidades).
  * Dados: lib/obras-paradas.ts (pipeline/…/obras_paradas.py).
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import ListaObras from "./ListaObras.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
@@ -32,6 +33,9 @@ const primeira = d?.datas[0] ?? "";
   <section class="obras-paradas">
     <div class="texto">
       <h2>Obras federais paradas</h2>
+      {d.n > 0
+        ? <Resposta>Sim: <strong>{d.n === 1 ? "uma obra" : `${nf.format(d.n)} obras`}</strong>, {pct(d.n / Math.max(d.ativas, 1))} das obras federais em andamento {no}, segundo o TCU.</Resposta>
+        : <Resposta><strong>Não</strong>, na lista do TCU de {mesAno(d.dataBase)}.</Resposta>}
       {d.n > 0 ? (
         <>
           <p>

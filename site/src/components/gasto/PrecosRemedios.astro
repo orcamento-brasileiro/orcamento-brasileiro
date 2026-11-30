@@ -40,6 +40,7 @@ const MOSTRA = 6;
       {p && p.n > 0 && (p.n_dobro === 0
         ? <Resposta>{p.n === 1 ? <>Na única compra comparada, <strong>não pagou mais que o dobro</strong></> : <>Em {nf0.format(p.n)} compras comparadas, <strong>nenhuma custou mais que o dobro</strong></>} do que outros compradores pagaram.</Resposta>
         : <Resposta>Em <strong>{nf0.format(p.n_dobro)} de {nf0.format(p.n)} compras</strong>, pagou mais que o dobro do que outros compradores pagaram.</Resposta>)}
+      {!(p && p.n > 0) && <Resposta><strong>Não achamos compra</strong> desses remédios com o preço final publicado, em {periodo}.</Resposta>}
       {p && p.n > 0 ? (
         <p>
           Em {periodo}, {quem} fez <strong>{nf0.format(p.n)} {p.n === 1 ? "compra" : "compras"}</strong> de {p.r} {p.r === 1 ? "remédio" : "remédios"} da

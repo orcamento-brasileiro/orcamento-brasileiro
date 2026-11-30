@@ -31,7 +31,6 @@ const porPessoa = (v: number) => `R$ ${nf0.format(Math.round(v))}`;
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ESC[c]);
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
-const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** A resposta curta de um assunto (components/Resposta.astro): Bloco.astro e lib/troca-de-ano.ts a levam para a linha fechada. */
 const respostaHtml = (html: string) => `<template data-resposta>${html}</template>`;
 
@@ -138,9 +137,10 @@ export function areasHtml(ctx: Contexto): string {
     </div>`).join("")}
   </section>` : "";
 
-  // A resposta curta (página de cidade, components/Resposta.astro): as duas áreas que mais levam.
+  // A resposta curta (components/Resposta.astro): as duas áreas que mais levam. O valor vem antes do nome
+  // da área para o verbo não depender dele ("Saúde leva", mas "Encargos especiais levam").
   const [a1, a2] = funcoes;
-  const resposta = a1 ? respostaHtml(`${esc(maiuscula(a1.nome.toLowerCase()))} leva <strong>${porPessoa(a1.perCapita)} por morador</strong>${a2 ? ` e ${esc(a2.nome.toLowerCase())}, ${porPessoa(a2.perCapita)}` : ""}.`) : "";
+  const resposta = a1 ? respostaHtml(`<strong>${porPessoa(a1.perCapita)} por morador</strong> vão para ${esc(a1.nome.toLowerCase())}${a2 ? ` e ${porPessoa(a2.perCapita)} para ${esc(a2.nome.toLowerCase())}` : ""}.`) : "";
 
   return `<section class="areas">${resposta}
     <div class="areas-topo">

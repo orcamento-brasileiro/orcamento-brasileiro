@@ -52,7 +52,7 @@ const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
         </p>
       )}
       {d.total > 0 && (
-        <p class="menor">
+        <p class="menor" data-dado>
           {d.fechadas > 0.1 * d.total && <>{pct(d.fechadas / d.total)} dessa dívida é de empresas que já fecharam ou estão inativas no cadastro da Receita. </>}
           No país, a maior parte da dívida ativa não volta: o Tesouro dá como perdidos R$ 2,7 trilhões dos R$ 3,4 trilhões inscritos e
           espera recuperar R$ 778 bilhões em 15 anos. Em 2025, a Procuradoria recuperou R$ 66,1 bilhões.

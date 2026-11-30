@@ -7,6 +7,7 @@
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
 import { corDaRampa } from "./cores";
 import { termoHtml } from "./glossario";
+import { recolherMetodo } from "./metodo";
 import type { Ficha, Pacote } from "./ficha";
 
 export interface Contexto {
@@ -43,7 +44,7 @@ function vermelhoHtml(ctx: Contexto, municipal: boolean, sobrou: boolean): strin
   const conta = municipal
     ? `${Math.round((v.vermelho / v.total) * 100)} de cada 100 ${quem}${sobrou ? "" : " também"} gastaram mais do que receberam (${nf0.format(v.vermelho)} de ${nf0.format(v.total)})`
     : `${v.vermelho} dos ${v.total} ${quem}${sobrou ? "" : " também"} gastaram mais do que receberam`;
-  return `<p class="menor">Em ${v.ano}, ${conta}. <a href="/contas#estados-e-cidades">As contas no país →</a></p>`;
+  return `<p class="menor" data-dado>Em ${v.ano}, ${conta}. <a href="/contas#estados-e-cidades">As contas no país →</a></p>`;
 }
 
 function comum(ctx: Contexto) {
@@ -177,8 +178,8 @@ function emendasHtml(ctx: Contexto, ano: number, receita: number): string {
   const link = `<a href="/emendas/buscar?ente=${ctx.ibge}&amp;ano=${ano}">Quem mandou e para quê</a>.`;
   // Valores pequenos para entidades (abaixo de R$ 100 mil) só atrapalham a frase.
   const fora = entidades >= 1e5 ? `${moedaCurta(entidades)} foram direto para entidades e empresas da cidade (hospitais filantrópicos, associações), sem passar pelo caixa da prefeitura` : "";
-  if (prefeitura <= 0) return `<p class="menor">Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}; ${fora}. ${link}</p>`;
-  return `<p class="menor">Parte do que veio de fora são ${termoHtml("emenda-parlamentar", "emendas parlamentares")}: deputados e senadores mandaram
+  if (prefeitura <= 0) return `<p class="menor" data-dado>Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}; ${fora}. ${link}</p>`;
+  return `<p class="menor" data-dado>Parte do que veio de fora são ${termoHtml("emenda-parlamentar", "emendas parlamentares")}: deputados e senadores mandaram
     <strong>${moedaCurta(prefeitura)}</strong> à prefeitura em ${ano}, ${pct(prefeitura / receita)} do que ela recebeu${fora ? `. Outros ${fora}` : ""}. ${link}</p>`;
 }
 
@@ -260,7 +261,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
           ou ${porPessoa(contas.receita / f.pop)} por morador. De cada R$ 100,
           <strong>R$ ${emCem}</strong> ${emCem === 1 ? "foi arrecadado" : "foram arrecadados"} por ${municipal ? "ela mesma" : "ele mesmo"};
           o resto veio de fora.</p>
-        ${tributos.length ? `<p class="menor">Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>` : ""}
+        ${tributos.length ? `<p class="menor" data-dado>Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>` : ""}
         ${emendasHtml(ctx, contas.ano, contas.receita)}
       </div>
       ${barras(origens.map((o, k) => ({ rotulo: o.rotulo, termo: o.termo, dica: o.dica, valor: `${moedaCurta(o.v)} · ${pct(o.v / contas.receita)}`, titulo: moedaCompleta(o.v), largura: (o.v / maior) * 100, cor: corDaRampa(Math.min(1, k / 4)) })))}
@@ -340,5 +341,5 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
     partes.push(`<p class="fonte"><a href="/mapa/#${id}-a${ctx.ano}-saldo">Ver no mapa</a>: impostos pagos, repasses federais, comparação com ${municipal ? "cidades parecidas" : "outros estados"} e outros anos.
       Fontes: ${contas || natureza || balanco ? `contas declaradas ao Tesouro Nacional (DCA, Anexos I-C, I-D e I-AB)${comInss ? "; " : ""}` : ""}${comInss ? fonteInss : ""}.</p>`);
   }
-  return partes.join("\n");
+  return recolherMetodo(partes.join("\n"));
 }

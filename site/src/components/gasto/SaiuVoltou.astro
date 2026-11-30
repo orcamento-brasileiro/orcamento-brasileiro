@@ -96,14 +96,14 @@ const maior = Math.max(1, ...barras.map((b) => b.valor));
         {s.emendas > 0 && <> As <Termo id="emenda-parlamentar">emendas parlamentares</Termo> somam {moedaExtenso(s.emendas)} desse total.</>}
       </p>
       {ehDF && (
-        <p class="menor">
+        <p class="menor" data-dado>
           Do que os órgãos federais gastaram aqui, só o Fundo Constitucional do DF ({moedaExtenso(s.brasil.fcdf)}), que paga a
           polícia e parte da saúde e da educação do DF, entra na conta. Os outros {moedaExtenso(s.brasil.fora_brasilia)} pagam
           salários, compras e obras do país inteiro.
         </p>
       )}
       {ehRio && (
-        <p class="menor">
+        <p class="menor" data-dado>
           Não entra a folha da Marinha e da Aeronáutica paga daqui a militares do país todo ({moedaExtenso(s.brasil.fora_rio)}).
         </p>
       )}

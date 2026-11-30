@@ -13,6 +13,8 @@ interface Props {
   /** Para a parte que só existe no ano mais recente: some ao escolher outro ano (lib/troca-de-ano.ts). */
   soPadrao?: string;
 }
+import { recolherMetodo } from "../lib/metodo";
+
 const { id, pergunta, soPadrao } = Astro.props;
 let corpo = (await Astro.slots.render("default")).trim();
 // O título do componente repete a pergunta: marca o primeiro, que o CSS esconde dentro do bloco.
@@ -22,6 +24,9 @@ if (corpo && !corpo.includes("data-titulo-bloco")) corpo = corpo.replace(/<h2\b/
 // Nas partes redesenhadas ao trocar de ano ela fica no corpo, para o navegador achar a nova.
 const achada = corpo.match(/<template data-resposta[^>]*>([\s\S]*?)<\/template>/);
 const resposta = achada ? achada[1].replace(/\s+/g, " ").trim() : "";
+// Explicação e fonte vão para o "Como lemos este número", no fim (lib/metodo.ts). As partes de lib/ficha-html.ts,
+// redesenhadas ao trocar de ano, já vêm assim.
+if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
 ---
 
 {corpo && (
@@ -81,6 +86,25 @@ const resposta = achada ? achada[1].replace(/\s+/g, " ").trim() : "";
   /* O componente traz o próprio título, a linha de cima e o espaço do topo: dentro do bloco, sobram. */
   .corpo :global(h2[data-titulo-bloco]), .corpo :global(.sobretitulo) { display: none; }
   .corpo > :global(section:first-child), .corpo > :global(.ficha > section:first-child) { border-top: 0; padding-top: 4px; }
+
+  /* "Como lemos este número" (lib/metodo.ts): explicação e fonte recolhidas no fim do bloco. */
+  .corpo :global(details.metodo) { margin: 0 0 16px; border-top: 1px solid var(--regra-leve); }
+  .corpo :global(.metodo > summary) {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
+    font-size: 14.5px; font-weight: 600; color: var(--verde);
+  }
+  .corpo :global(.metodo > summary::-webkit-details-marker) { display: none; }
+  .corpo :global(.metodo > summary span) { text-decoration: underline; text-underline-offset: 3px; }
+  .corpo :global(.metodo > summary:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .corpo :global(.metodo[open] > summary svg) { transform: rotate(180deg); }
+  .corpo :global(.metodo-corpo) { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 2px 0 8px; }
+  .corpo :global(.metodo-corpo p) { margin: 0; font-size: 14px; line-height: 1.6; color: var(--texto-3); }
+  .corpo :global(.metodo-corpo .fonte) { font-size: 13px; }
+  .corpo :global(.metodo-corpo .nao-diz) { margin: 4px 0 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 8px; }
+  .corpo :global(.metodo-corpo h3) {
+    margin: 0; font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3);
+  }
+  .corpo :global(.metodo-corpo ul) { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; color: var(--texto-3); }
 
   @media (max-width: 900px) {
     summary { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0; }

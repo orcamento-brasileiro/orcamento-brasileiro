@@ -41,7 +41,7 @@ const nomes = g?.orgaos.slice(0, 2).map((o) => o.nome) ?? [];
             {gastoDaPrefeitura > 0 && <> {ehDF ? "O governo do DF" : "A prefeitura"} gastou {moedaExtenso(gastoDaPrefeitura)} no mesmo ano.</>}
           </p>
           {g.folhaCentral > 0.05 * g.total && (
-            <p class="menor">
+            <p class="menor" data-dado>
               {moedaExtenso(g.folhaCentral)} disso é folha de pagamento que unidades daqui pagam a servidores e militares de outras
               cidades.
             </p>

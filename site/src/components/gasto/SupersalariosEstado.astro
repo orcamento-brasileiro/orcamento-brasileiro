@@ -84,7 +84,7 @@ const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "
               {porMes(b)! > porMes(a)! * 1.1 && <> Aqui, o que passa do teto aumentou depois da decisão: {o.tipo === "tj" ? "o tribunal" : "o Ministério Público"} passou a pagar mais perto do novo limite.</>}
             </p>
           )}
-          {!b && <p class="menor">Ainda sem dados {pB.rotulo}.</p>}
+          {!b && <p class="menor" data-dado>Ainda sem dados {pB.rotulo}.</p>}
         </div>
       ))}
       {exe && exe.acima >= 5 && (

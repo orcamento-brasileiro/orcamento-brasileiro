@@ -98,7 +98,7 @@ const temGrupo = e?.autores.some((a) => a.coletiva);
     <h2>Emendas dos {deputados}</h2>
     {estado
       ? <Resposta><strong>Nada</strong> nas emendas {deUf}{estado.pago ? " pagas" : " indicadas"} de {anoDaConta(estado)}.</Resposta>
-      : <Resposta>Ainda não temos as emendas dos {deputados} {deUf}.</Resposta>}
+      : <Resposta>{`Ainda não temos as emendas dos ${deputados} ${deUf}.`}</Resposta>}
     <p>
       {estado
         ? <>Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoDaConta(estado)}{(anoDaConta(estado) ?? 0) >= new Date().getFullYear() && " até agora"}, nenhuma tem {c.nome} como destino.</>

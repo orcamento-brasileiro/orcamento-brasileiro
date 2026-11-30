@@ -107,7 +107,7 @@ const MOSTRA = 6;
               );
             })}
           </ol>
-          {p.n_dobro > Math.min(MOSTRA, p.caras.length) && <p class="menor">E mais {nf0.format(p.n_dobro - Math.min(MOSTRA, p.caras.length))} {p.n_dobro - Math.min(MOSTRA, p.caras.length) === 1 ? "compra" : "compras"} acima do dobro, com diferença menor em reais.</p>}
+          {p.n_dobro > Math.min(MOSTRA, p.caras.length) && <p class="menor" data-dado>E mais {nf0.format(p.n_dobro - Math.min(MOSTRA, p.caras.length))} {p.n_dobro - Math.min(MOSTRA, p.caras.length) === 1 ? "compra" : "compras"} acima do dobro, com diferença menor em reais.</p>}
         </div>
       )}
 

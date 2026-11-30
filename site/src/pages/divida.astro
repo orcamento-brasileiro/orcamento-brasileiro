@@ -471,7 +471,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                 {k.paises && (
                   <p>
                     Perto de outros países, o Brasil {k.paises.posDivida === 1 ? "é o que mais deve" : "não é o que mais deve"}: na conta do FMI, a dívida era de {nf0.format(k.paises.brasil.divida)}% do PIB em {k.paises.ano},
-                    a {k.paises.posDivida}ª maior entre os {k.paises.n} países desta lista.
+                    a {k.paises.posDivida}ª maior entre os {k.paises.n} países da lista.
                     {k.paises.posJuros === 1
                       ? <> Mas é o que <strong>mais paga juros</strong>: {nf1.format(k.paises.brasil.juros)}% do PIB.</>
                       : <> Em juros, é o {k.paises.posJuros}º que mais paga: <strong>{nf1.format(k.paises.brasil.juros)}% do PIB</strong>.</>}
@@ -481,12 +481,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                   </p>
                 )}
                 <p class="menor">O tamanho sozinho não conta a história toda. Um país pode dever muito e pagar pouco juro, ou dever menos e pagar muito. <a href="#custo">Veja quanto custa →</a></p>
-                {k.paises && (
-                  <p class="menor">
-                    Para comparar países, a conta é a do FMI, igual para todos.{k.paises.bancoCentral !== null && <> No Brasil ela dá mais que os {nf0.format(k.paises.bancoCentral)}% do Banco Central no fim de {k.paises.ano}, porque inclui os títulos do Tesouro que estão com o próprio Banco Central.</>}
-                    {" "}Os juros são os líquidos: o que o governo pagou menos o que recebeu.
-                  </p>
-                )}
+                {k.paises && <p class="menor">Na comparação, os juros são os líquidos: o que o governo pagou menos o que recebeu.</p>}
               </div>
               <div class="gr">
                 <div class="duas">
@@ -497,6 +492,19 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                 {k.paises && (
                   <>
                     <h3>O Brasil ao lado de outros países, em {k.paises.ano}</h3>
+                    {k.paises.bancoCentral !== null && (
+                      <div class="fig">
+                        <span class="fig-t">A dívida bruta do Brasil em duas contas, no fim de {k.paises.ano}</span>
+                        <div class="comp" role="img" aria-label={`Dívida bruta do Brasil no fim de ${k.paises.ano}: ${nf0.format(k.paises.brasil.divida)}% do PIB na conta do FMI e ${nf0.format(k.paises.bancoCentral)}% na do Banco Central`}>
+                          <div class="it"><span>Na conta do FMI</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{nf0.format(k.paises.brasil.divida)}%</strong></div>
+                          <div class="it"><span>Na conta do Banco Central</span><span class="tr gro"><span class="b ar" style={`width:${(k.paises.bancoCentral / k.paises.brasil.divida) * 100}%`}></span></span><strong class="num">{nf0.format(k.paises.bancoCentral)}%</strong></div>
+                        </div>
+                        <p class="fig-n">
+                          A diferença são os títulos do Tesouro guardados no próprio Banco Central: o FMI conta todos; o Banco Central, só os que usa para tirar dinheiro de circulação.
+                          Para comparar países vale a do FMI, porque os outros estão na mesma régua.
+                        </p>
+                      </div>
+                    )}
                     <div class="duas">
                       <div class="lado">
                         <span class="fig-t">Quanto deve, em % do PIB</span>

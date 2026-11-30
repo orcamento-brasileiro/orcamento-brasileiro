@@ -106,6 +106,8 @@ pararam em 2017 e 2019.
 - Ano: o último fechado (o anterior ao do RMD). Países: os 14 de `PAISES` no módulo.
 - A dívida do Brasil no FMI (93,3% em 2025) é maior que a DBGG do Banco Central (78,6% em dez/2025):
   o FMI conta os títulos do Tesouro na carteira do Banco Central. Para comparar países vale a do FMI.
+  Conferido em 30/11/2026: a série 4537 do SGS (DBGG na metodologia usada até 2007, a mesma do FMI) dá
+  93,33% em dez/2025. A página mostra as duas contas lado a lado, antes da lista de países.
 - Os juros do México (6,1%) parecem altos, mas saem dos números do FMI (primário 1,24, nominal −4,86);
   o FMI usa o setor público inteiro do país, com as estatais. Não foi conferido contra outra fonte.
 - Se a API falhar, fica o bloco `paises` da cópia versionada.

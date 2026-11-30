@@ -1,0 +1,798 @@
+---
+/**
+ * A regra fiscal do governo federal explicada para quem não é da área: os dois freios (limite de gasto e
+ * meta), se estão sendo cumpridos, o que o governo faz quando a conta aperta e o que a regra pede perto do
+ * que a dívida exige. Dados de pipeline/…/regra_fiscal.py (leis e relatórios bimestrais; fontes em
+ * docs/regra-fiscal.md), de contas_federal.py (resultado de cada ano e gasto livre) e de divida_federal.py.
+ */
+import Base from "../layouts/Base.astro";
+import Termo from "../components/Termo.astro";
+import {
+  docRegra as r, temResultado, paraAMeta, cumpriu, abaixoDoMinimo, segurado, parteDentro,
+  curto, extenso, sobraOuFalta, porcento, numero, mesDe, diaDe, mesCurtoDe,
+  type AnoRegra, type DocRegraFiscal,
+} from "../lib/regra-fiscal";
+import { docContas } from "../lib/contas-federal";
+import { docDivida, mesExtenso, ultimoMes } from "../lib/divida-federal";
+
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const POR_EXTENSO = ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** "zero a R$ 69 bi", "sobra de R$ 37 bi a R$ 110 bi" ou "falta de R$ 29 bi a sobra de R$ 29 bi" */
+const faixaTexto = (a: AnoRegra) => {
+  const [minimo, maximo] = a.faixa;
+  if (minimo === 0) return `zero a ${curto(maximo)}`;
+  if (minimo > 0) return `sobra de ${curto(minimo)} a ${curto(maximo)}`;
+  return `falta de ${curto(minimo)} a sobra de ${curto(maximo)}`;
+};
+
+/** Quanto teria de sobrar por ano para a dívida federal parar de pesar mais, com o juro médio e o crescimento
+ * da economia (em reais) dos últimos 12 meses. Conta simples, em R$ milhões. */
+function sobraQueSeguraADivida() {
+  const d = docDivida;
+  if (!d) return null;
+  const i = ultimoMes(d);
+  const [dpf, custo, pib, pibAntes] = [d.dpf[i], d.custo_medio[i], d.pib12[i], d.pib12[i - 12]];
+  if (i < 12 || dpf === null || custo === null || pib === null || pibAntes === null || pibAntes === undefined) return null;
+  const cresce = pib / pibAntes - 1;
+  const valor = dpf * 1000 * ((1 + custo / 100) / (1 + cresce) - 1);
+  return { valor: Math.round(valor / 1e4) * 1e4, mes: d.meses[i], custo, cresce, peso: dpf / pib, bruta: d.dbgg_pib[i] };
+}
+
+function calcular(r: DocRegraFiscal) {
+  const comResultado = r.anos.filter(temResultado);
+  const fechados = comResultado.filter((a) => a.situacao === "fechado");
+  const atual = comResultado.at(-1)!;
+  const projeto = r.anos.find((a) => a.situacao === "projeto") ?? null;
+  const ultima = r.contencao.at(-1)!;
+
+  // A régua da meta: todas as faixas e todos os resultados na mesma escala.
+  const pontos = [...r.anos.flatMap((a) => a.faixa), ...comResultado.map(paraAMeta), 0];
+  const lo = Math.min(...pontos), hi = Math.max(...pontos);
+  const borda = (hi - lo) * 0.08;
+  const pos = (v: number) => ((v - (lo - borda)) / (hi - lo + 2 * borda)) * 100;
+  const regua = r.anos.map((a) => ({
+    ano: a.ano, situacao: a.situacao, faixa: faixaTexto(a), meta: a.meta,
+    esq: pos(a.faixa[0]), larg: pos(a.faixa[1]) - pos(a.faixa[0]), centro: pos(a.meta),
+    ponto: temResultado(a) ? { em: pos(paraAMeta(a)), valor: paraAMeta(a), dentro: cumpriu(a) } : null,
+  }));
+
+  const maxSegurado = Math.max(1, ...r.contencao.map(segurado));
+  const maxDesconto = Math.max(1, ...comResultado.map((a) => a.descontos_total));
+  const maxFora = Math.max(1, ...comResultado.map((a) => a.fora_total));
+  const descontosAtual = [...atual.descontos].sort((x, y) => y[1] - x[1]);
+  const foraOrdenado = [...atual.fora].sort((x, y) => y[1] - x[1]);
+  const foraAtual = [...foraOrdenado.slice(0, 3), ["Outros", foraOrdenado.slice(3).reduce((t, x) => t + x[1], 0)] as [string, number]];
+  const maiorDesconto = (a: (typeof comResultado)[number]) => [...a.descontos].sort((x, y) => y[1] - x[1])[0];
+
+  // As contas antes da regra: resultado do governo federal antes dos juros, em % do PIB.
+  const c = docContas;
+  const serie = c ? c.anos.map((ano, i) => ({ ano, v: c.central.primario[i] })).filter((x): x is { ano: number; v: number } => x.v !== null) : [];
+  const primeiraFalta = serie.find((x) => x.v < 0)?.ano ?? null;
+  const excecoes = primeiraFalta ? serie.filter((x) => x.ano > primeiraFalta && x.v > 0).map((x) => x.ano) : [];
+  const pior = serie.length ? serie.reduce((m, x) => (x.v < m.v ? x : m)) : null;
+  const antes = { serie: serie.filter((x) => x.ano >= 2010), primeiraFalta, excecoes, pior, inicio: serie[0]?.ano ?? null, max: Math.max(1, ...serie.filter((x) => x.ano >= 2010).map((x) => Math.abs(x.v))) };
+  // Gasto total e gasto livre do último ano do Resultado do Tesouro, de R$ bilhões para R$ milhões.
+  const jr = c ? c.rtn.anos.length - 1 : -1;
+  const gastoTotal = c ? c.rtn.total[jr] ?? null : null;
+  const gastoLivre = c ? c.rtn.discricionarias[jr] ?? null : null;
+  const livre = c && gastoTotal && gastoLivre
+    ? { ano: c.rtn.anos[jr], total: gastoTotal * 1000, valor: gastoLivre * 1000, parte: gastoLivre / gastoTotal }
+    : null;
+
+  // Para onde a dívida vai, nas duas projeções do governo.
+  const pj = r.divida_projetada;
+  const anosProj = Object.keys(pj.atual.anos).filter((a) => a in pj.anterior.anos).sort();
+  const maxProj = Math.max(...anosProj.flatMap((a) => [pj.atual.anos[a], pj.anterior.anos[a]]));
+  const pico = (p: Record<string, number>) => Object.entries(p).reduce((m, x) => (x[1] > m[1] ? x : m));
+
+  return {
+    doc: r, comResultado, fechados, atual, projeto, ultima, regua, zero: pos(0), maxSegurado, maxDesconto, maxFora, descontosAtual, foraAtual,
+    maiorDesconto, antes, livre, divida: sobraQueSeguraADivida(),
+    proj: { anos: anosProj, max: maxProj, picoAtual: pico(pj.atual.anos), picoAnterior: pico(pj.anterior.anos) },
+    abaixo: abaixoDoMinimo(atual), todosCumpriram: fechados.every(cumpriu),
+  };
+}
+const k = r ? calcular(r) : null;
+
+const descricao = r && k
+  ? `O governo federal tem um limite de gasto de ${extenso(k.atual.limite)} em ${k.atual.ano} e uma meta de ${sobraOuFalta(k.atual.meta)}. Como a regra funciona, se está sendo cumprida e o que ela pede perto do que a dívida exige.`
+  : "O limite de gasto e a meta do governo federal: como a regra funciona e se está sendo cumprida.";
+---
+
+<Base title="A regra fiscal · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap pagina-regra">
+    {!r || !k ? (
+      <section class="cabeca"><h1>A regra fiscal</h1><p>Os dados da regra fiscal ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Governo federal · dados de {mesDe(r.relatorio.data)}</span>
+          <h1>A regra fiscal</h1>
+          <p>
+            O governo federal não pode gastar quanto quiser. Desde 2024 vale uma lei, o <Termo id="arcabouco-fiscal">arcabouço fiscal</Termo>,
+            com dois freios: um limite para o gasto e uma meta para o que sobra ou falta nas contas. Esta página mostra como a regra
+            funciona e se ela está sendo cumprida.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="A regra em quatro números">
+          <div><span>Limite de gasto em {k.atual.ano}</span><strong class="num">{curto(k.atual.limite)}</strong><small>{porcento(k.atual.crescimento)} acima da inflação</small></div>
+          <div>
+            <span>{k.atual.meta > 0 ? `Meta de ${k.atual.ano}: tem de sobrar` : `Meta de ${k.atual.ano}`}</span>
+            <strong class="num">{k.atual.meta === 0 ? "zero" : curto(k.atual.meta)}</strong>
+            <small>a lei aceita de {faixaTexto(k.atual)}</small>
+          </div>
+          <div>
+            <span>{k.atual.situacao === "previsao" ? "Previsão" : "Resultado"} para {k.atual.ano}: {k.atual.resultado < 0 ? "vai faltar" : "vai sobrar"}</span>
+            <strong class="num">{curto(k.atual.resultado)}</strong>
+            <small>antes dos descontos que a lei permite</small>
+          </div>
+          <div><span>Gasto segurado</span><strong class="num">{curto(segurado(k.ultima), 1)}</strong><small>em {mesDe(k.ultima.data)}</small></div>
+        </section>
+
+        <section class="tres" aria-label="A regra em três números">
+          <h2>A regra em três números</h2>
+          <div class="tres-itens">
+            <div><strong class="num">R$ {r.regra.parcela}</strong><span>é quanto o gasto pode crescer quando a arrecadação cresce R$ 100 acima da inflação.</span></div>
+            <div><strong class="num">{porcento(r.regra.teto)}</strong><span>é o máximo que o gasto pode crescer acima da inflação num ano.{k.atual.crescimento === r.regra.teto && <> Foi o que valeu em {k.atual.ano}.</>}</span></div>
+            <div><strong class="num">{k.atual.meta === 0 ? "zero" : curto(k.atual.meta)}</strong><span>é quanto tem de {k.atual.meta >= 0 ? "sobrar" : "faltar, no máximo,"} nas contas em {k.atual.ano}, antes dos juros. A lei aceita até {k.atual.faixa[0] === 0 ? "zero" : sobraOuFalta(k.atual.faixa[0], curto)}.</span></div>
+          </div>
+          <p>
+            Para {k.atual.ano}, o governo prevê que {k.atual.resultado < 0 ? "faltem" : "sobrem"} {extenso(k.atual.resultado)}.{" "}
+            {k.abaixo > 0
+              ? <>Com os descontos que a lei permite, ainda ficam {extenso(k.abaixo)} abaixo do mínimo. Por isso ele segurou {extenso(k.ultima.contingenciamento)} de gasto.</>
+              : <>Com os descontos que a lei permite, o resultado fica dentro do que a meta aceita.</>}
+          </p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#como">Como funciona</a>
+          <a href="#cumprida">Está sendo cumprida?</a>
+          <a href="#aperta">Quando a conta aperta</a>
+          <a href="#divida">A regra e a dívida</a>
+          <a href="#antes">De onde veio</a>
+          <a href="#funciona">A regra funciona?</a>
+        </nav>
+
+        <!-- 1. Como funciona -->
+        <section class="grupo" id="como">
+          <h2>Como funciona</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">O que é a regra fiscal?</span>
+              <span class="q-r">São <strong>dois freios</strong> que a lei põe no governo federal: um limite para o gasto e uma meta para o que sobra ou falta nas contas.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Um governo pode gastar mais do que arrecada pegando dinheiro emprestado. Se faz isso sempre, a dívida cresce e os juros sobem. A regra fiscal existe para pôr um limite nesse caminho.</p>
+                <p>A regra de hoje é o arcabouço fiscal, uma lei de agosto de 2023 que vale desde 2024. Ela trocou o teto de gastos, de 2016, que congelava o gasto.</p>
+                <p class="menor">Os juros da dívida ficam fora dos dois freios. <a href="/divida#custo">Veja quanto a dívida custa →</a></p>
+              </div>
+              <div class="gr">
+                <div class="duas">
+                  <div class="fig"><span class="fig-t">Freio 1: o limite de gasto</span><strong class="gde num">{curto(k.atual.limite)}</strong><p class="fig-n">É o máximo que o governo pode gastar em {k.atual.ano}, sem contar os juros e o que a lei deixa de fora.</p></div>
+                  <div class="fig"><span class="fig-t">Freio 2: a meta</span><strong class="gde num">{sobraOuFalta(k.atual.meta, curto)}</strong><p class="fig-n">É o que tem de sobrar em {k.atual.ano} entre o que entra de impostos e o que sai, antes dos juros.</p></div>
+                </div>
+                <p class="menor">O primeiro freio olha só para o gasto. O segundo olha para a diferença entre a arrecadação e o gasto. O governo tem de respeitar os dois.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" open>
+            <summary>
+              <span class="q-p">Quanto o gasto pode crescer?</span>
+              <span class="q-r"><strong>R$ {r.regra.parcela} para cada R$ 100</strong> que a arrecadação cresceu acima da inflação. E nunca menos de {porcento(r.regra.piso)} nem mais de {porcento(r.regra.teto)} ao ano.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A ideia é o gasto crescer mais devagar que a arrecadação. A diferença fica para melhorar as contas.</p>
+                <p>Há um piso e um teto. Mesmo que a arrecadação caia, o gasto pode crescer {porcento(r.regra.piso)} acima da inflação. E mesmo que ela dispare, o gasto não cresce mais de {porcento(r.regra.teto)}.</p>
+                <p>
+                  Na prática, o crescimento foi de {lista.format(k.comResultado.map((a) => `${porcento(a.crescimento)} em ${a.ano}`))}.
+                  {k.projeto && <> O projeto de orçamento de {k.projeto.ano} usa {porcento(k.projeto.crescimento)}.</>}
+                </p>
+                <p class="menor">Se o governo descumprir a meta de um ano, a parcela cai de R$ {r.regra.parcela} para R$ {r.regra.parcela_sem_meta} no cálculo seguinte.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Um exemplo com números pequenos. Cada quadrado vale R$ 10.</span>
+                  <div class="etapa">
+                    <span class="pt">A arrecadação cresceu R$ 100 acima da inflação</span>
+                    <div class="qds" role="img" aria-label="Dez quadrados de R$ 10">
+                      {Array.from({ length: 10 }, () => <span class="cv">10</span>)}
+                    </div>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">O gasto pode crescer R$ {r.regra.parcela}</span>
+                    <div class="qds" role="img" aria-label={`${r.regra.parcela / 10} quadrados de R$ 10 para o gasto e ${10 - r.regra.parcela / 10} que ficam para melhorar as contas`}>
+                      {Array.from({ length: 10 }, (_, i) => <span class={i < k.doc.regra.parcela / 10 ? "co" : "ci"}>10</span>)}
+                    </div>
+                    <span class="pd">Os outros R$ {100 - r.regra.parcela} não podem virar gasto novo: ficam para diminuir o que falta nas contas.</span>
+                  </div>
+                </div>
+                <h3>O que valeu em cada ano</h3>
+                <ol class="ln" aria-label="Crescimento do limite de gasto acima da inflação, por ano">
+                  {r.anos.map((a) => (
+                    <li class:list={{ at: a.ano === k.atual.ano }}>
+                      <span class="num ro">{a.ano}{a.situacao === "projeto" && " (projeto)"}</span>
+                      <span class="tr"><span class:list={["b", { ti: a.ano === k.atual.ano, ar: a.situacao === "projeto" }]} style={`width:${(a.crescimento / k.doc.regra.teto) * 100}%`}></span></span>
+                      <span class="num va"><strong>{porcento(a.crescimento)}</strong>{a.crescimento === k.doc.regra.teto && <span> o máximo</span>}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">O que é a meta?</span>
+              <span class="q-r">É quanto tem de sobrar nas contas antes dos juros. Em {k.atual.ano}: <strong>{sobraOuFalta(k.atual.meta)}</strong>, com tolerância de {faixaTexto(k.atual).replace(/ bi/g, " bilhões")}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A meta compara o que o governo arrecada com o que gasta, sem contar os juros da dívida: é o <Termo id="resultado-primario">resultado primário</Termo>. Se sobra, é superávit primário. Se falta, é déficit primário.</p>
+                <p>A lei dá uma tolerância: a meta é considerada cumprida se o resultado ficar até {porcento(r.regra.tolerancia_pib, 2)} do <Termo id="pib" /> abaixo ou acima dela. Em {k.atual.ano}, isso dá {extenso(k.atual.faixa[1] - k.atual.meta)} para cada lado.</p>
+                <p>A meta sobe a cada ano: {lista.format(r.anos.map((a) => `${a.meta === 0 ? "zero" : sobraOuFalta(a.meta)} em ${a.ano}${a.situacao === "projeto" ? ", pelo projeto" : ""}`))}.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">A meta de cada ano e a tolerância</span>
+                  <div class="eixo" aria-hidden="true"><span></span><div><span style="left:0">← falta</span><span style={`left:${k.zero}%;transform:translateX(-50%)`}>zero</span><span style="right:0">sobra →</span></div></div>
+                  <div class="regua">
+                    {k.regua.map((g) => (
+                      <div class="rg">
+                        <span class="ro"><strong>{g.ano}</strong>{g.situacao === "projeto" && "projeto"}</span>
+                        <div>
+                          <div class="tk" role="img" aria-label={`${g.ano}: meta de ${sobraOuFalta(g.meta)}; a lei aceita de ${g.faixa}`}>
+                            <span class="fx" style={`left:${g.esq}%;width:${g.larg}%`}></span>
+                            <span class="zr" style={`left:${k.zero}%`}></span>
+                            <span class="mc" style={`left:${g.centro}%`}></span>
+                          </div>
+                          <span class="cap">meta: {g.meta === 0 ? "zero" : sobraOuFalta(g.meta, curto)} · aceita de {g.faixa}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <ul class="leg" aria-hidden="true"><li><i class="l-fx"></i>Faixa que a lei aceita</li><li><i class="l-mc"></i>A meta</li></ul>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 2. Está sendo cumprida? -->
+        <section class="grupo" id="cumprida">
+          <h2>Está sendo cumprida?</h2>
+
+          <details class="q" open>
+            <summary>
+              <span class="q-p">A meta foi cumprida?</span>
+              <span class="q-r">
+                {k.todosCumpriram
+                  ? <>Na conta oficial, sim, em {lista.format(k.fechados.map((a) => String(a.ano)))}. Mas só <strong>depois dos descontos</strong> que a lei permite: sem eles, faltaram {lista.format(k.fechados.map((a) => extenso(a.resultado)))}.</>
+                  : <>Depende do ano. O que conta para a meta é o resultado <strong>depois dos descontos</strong> que a lei permite.</>}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Há dois números para o mesmo ano. O primeiro é quanto faltou de verdade nas contas. O segundo é o que conta para a meta, depois de tirar os gastos que a lei ou a Justiça mandou não contar.</p>
+                {k.todosCumpriram && <p>Em {lista.format(k.fechados.map((a) => String(a.ano)))}, o segundo número ficou dentro da tolerância, mas abaixo do centro da meta. O governo só é obrigado a segurar gasto para chegar ao mínimo da faixa, não ao centro.</p>}
+                {k.atual.situacao === "previsao" && (
+                  <p>
+                    Para {k.atual.ano}, a previsão do governo, de {diaDe(r.relatorio.data).replace(/ de \d{4}$/, "")}, é de {sobraOuFalta(k.atual.resultado)}.{" "}
+                    {k.abaixo > 0
+                      ? <>Com {extenso(k.atual.descontos_total)} de descontos, ainda ficam {extenso(k.abaixo)} abaixo do mínimo, que é {k.atual.faixa[0] === 0 ? "zero" : sobraOuFalta(k.atual.faixa[0])}.</>
+                      : <>Com {extenso(k.atual.descontos_total)} de descontos, o resultado fica dentro da faixa.</>}
+                  </p>
+                )}
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb">
+                    <thead><tr><th>Ano</th><th>{k.comResultado.every((a) => a.resultado < 0) ? "Faltou nas contas" : "Resultado das contas"}</th><th>Descontos que a lei permite</th><th>O que conta para a meta</th><th>Mínimo que a meta aceita</th></tr></thead>
+                    <tbody>
+                      {k.comResultado.map((a) => (
+                        <tr>
+                          <td>{a.ano}{a.situacao === "previsao" && " (previsão)"}</td>
+                          <td>{curto(a.resultado, 1)}</td>
+                          <td>{curto(a.descontos_total, 1)}</td>
+                          <td><strong>{sobraOuFalta(paraAMeta(a), curto, 1)}</strong></td>
+                          <td>{sobraOuFalta(a.faixa[0], curto, 1)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Onde o resultado caiu em cada ano</span>
+                  <div class="eixo" aria-hidden="true"><span></span><div><span style="left:0">← falta</span><span style={`left:${k.zero}%;transform:translateX(-50%)`}>zero</span><span style="right:0">sobra →</span></div></div>
+                  <div class="regua">
+                    {k.regua.filter((g) => g.ponto).map((g) => (
+                      <div class="rg">
+                        <span class="ro"><strong>{g.ano}</strong>{g.situacao === "previsao" && "previsão"}</span>
+                        <div>
+                          <div class="tk" role="img" aria-label={`${g.ano}: ${sobraOuFalta(g.ponto!.valor, extenso, 1)}, ${g.ponto!.dentro ? "dentro" : "fora"} da faixa que a lei aceita`}>
+                            <span class="fx" style={`left:${g.esq}%;width:${g.larg}%`}></span>
+                            <span class="zr" style={`left:${k.zero}%`}></span>
+                            <span class="mc" style={`left:${g.centro}%`}></span>
+                            <span class="ponto" style={`left:${g.ponto!.em}%`}></span>
+                          </div>
+                          <span class="cap">{sobraOuFalta(g.ponto!.valor, curto, 1)}: {g.ponto!.dentro ? "dentro da faixa" : "fora da faixa. É o valor que o governo segurou de gasto."}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <ul class="leg" aria-hidden="true"><li><i class="l-fx"></i>Faixa que a lei aceita</li><li><i class="l-mc"></i>A meta</li><li><i class="l-pt"></i>O que conta para a meta</li></ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Que descontos são esses?</span>
+              <span class="q-r">Gastos que a lei ou a Justiça mandou não contar na meta. Em {k.atual.ano} são <strong>{extenso(k.atual.descontos_total)}</strong>, e {extenso(k.descontosAtual[0][1])} deles são {minuscula(k.descontosAtual[0][0])}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p><Termo id="precatorio">Precatórios</Termo> são dívidas que o governo perdeu na Justiça e é obrigado a pagar. A parte deles que passa de um teto fica fora da conta da meta.</p>
+                <p>Os descontos mudam de ano para ano. {k.fechados.map((a) => { const m = k.maiorDesconto(a); return `Em ${a.ano}, o maior foi ${minuscula(m[0])}: ${extenso(m[1])} de ${extenso(a.descontos_total)}. `; })}</p>
+                <p class="menor">O gasto descontado é pago do mesmo jeito e aumenta a dívida do mesmo jeito. O desconto só muda a conta da meta.</p>
+              </div>
+              <div class="gr">
+                <h3>Os descontos {k.atual.situacao === "previsao" ? "previstos para" : "de"} {k.atual.ano}</h3>
+                <div class="comp" aria-label={`Gastos descontados da meta em ${k.atual.ano}`}>
+                  {k.descontosAtual.map(([nome, v], i) => (
+                    <div class="it"><span>{nome}</span><span class="tr gro"><span class:list={["b", { ti: i === 0 }]} style={`width:${(v / k.descontosAtual[0][1]) * 100}%`}></span></span><strong class="num">{curto(v, 1)}</strong></div>
+                  ))}
+                </div>
+                <h3>O total de cada ano</h3>
+                <ol class="ln" aria-label="Total de descontos da meta por ano">
+                  {k.comResultado.map((a) => (
+                    <li class:list={{ at: a.ano === k.atual.ano }}>
+                      <span class="num ro">{a.ano}{a.situacao === "previsao" && " (previsão)"}</span>
+                      <span class="tr"><span class:list={["b", a.ano === k.atual.ano ? "ti" : "ar"]} style={`width:${(a.descontos_total / k.maxDesconto) * 100}%`}></span></span>
+                      <span class="num va"><strong>{curto(a.descontos_total, 1)}</strong></span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">O limite de gasto vale para tudo?</span>
+              <span class="q-r">Não. Em {k.atual.ano}, <strong>{extenso(k.atual.fora_total)}</strong> de gastos ficam fora do limite, além dos repasses a estados e prefeituras. Em {k.comResultado[0].ano}, eram {extenso(k.comResultado[0].fora_total)}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O limite cobre a maior parte do gasto, mas não todo. Em {k.comResultado[0].ano}, de cada R$ 100 de gasto do governo federal, sem contar os repasses, R$ {numero.nf0.format(parteDentro(k.comResultado[0]) * 100)} estavam dentro do limite. Em {k.atual.ano}, são R$ {numero.nf0.format(parteDentro(k.atual) * 100)}.</p>
+                <p>A maior mudança foram os precatórios: uma emenda à Constituição de setembro de 2025 tirou todos eles do limite a partir de 2026.</p>
+                <p class="menor">Os repasses a estados e prefeituras, {extenso(k.atual.repasses)} em {k.atual.ano}, ficam fora porque não são gasto que o governo federal escolhe: a Constituição manda repassar.</p>
+              </div>
+              <div class="gr">
+                <h3>Gasto fora do limite, sem contar os repasses</h3>
+                <ol class="ln" aria-label="Gasto fora do limite por ano">
+                  {k.comResultado.map((a) => (
+                    <li class:list={{ at: a.ano === k.atual.ano }}>
+                      <span class="num ro">{a.ano}</span>
+                      <span class="tr"><span class:list={["b", a.ano === k.atual.ano ? "ti" : "ar"]} style={`width:${(a.fora_total / k.maxFora) * 100}%`}></span></span>
+                      <span class="num va"><strong>{curto(a.fora_total)}</strong></span>
+                    </li>
+                  ))}
+                </ol>
+                <h3>O que está fora em {k.atual.ano}</h3>
+                <div class="comp" aria-label={`Principais gastos fora do limite em ${k.atual.ano}`}>
+                  {k.foraAtual.map(([nome, v], i) => (
+                    <div class="it"><span>{nome}</span><span class="tr gro"><span class:list={["b", { ti: i === 0, ar: nome === "Outros" }]} style={`width:${(v / k.foraAtual[0][1]) * 100}%`}></span></span><strong class="num">{curto(v)}</strong></div>
+                  ))}
+                </div>
+                <p class="menor">"Gastos de emergência" são os créditos extraordinários, abertos para despesas urgentes e imprevistas.</p>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 3. Quando a conta aperta -->
+        <section class="grupo" id="aperta">
+          <h2>Quando a conta aperta</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">O que o governo faz quando a conta não fecha?</span>
+              <span class="q-r">Segura gasto que já estava autorizado. Em {mesDe(k.ultima.data)}, havia <strong>{extenso(segurado(k.ultima), 1)}</strong> segurados.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A cada dois meses, o governo refaz as contas do ano e publica um relatório. Se a previsão mostra que um dos dois freios vai ser desrespeitado, ele trava parte do gasto.</p>
+                <p>São dois nomes para dois motivos. O <strong>bloqueio</strong> acontece quando o gasto obrigatório cresce e ameaça o limite. O <Termo id="contingenciamento">contingenciamento</Termo>, quando a arrecadação vem menor e ameaça a meta.</p>
+                <p>Para quem depende do dinheiro, o efeito é o mesmo: gasto autorizado que não pode ser usado. Se as contas melhoram no relatório seguinte, o governo solta.</p>
+              </div>
+              <div class="gr">
+                <ul class="leg" aria-hidden="true"><li><i class="l-ti"></i>Bloqueio, por causa do limite</li><li><i class="l-am"></i>Contingenciamento, por causa da meta</li></ul>
+                <ol class="ln" aria-label="Gasto segurado depois de cada relatório bimestral">
+                  {r.contencao.map((c, i) => (
+                    <li class:list={{ at: i === k.doc.contencao.length - 1 }} title={`${c.relatorio} de ${c.ano}, publicado em ${diaDe(c.data)}: bloqueio de ${curto(c.bloqueio, 1)} e contingenciamento de ${curto(c.contingenciamento, 1)}`}>
+                      <span class="num ro">{mesCurtoDe(c.data)}{c.relatorio === "extra" && " (extra)"}</span>
+                      <span class="tr seg"><span class="b ti" style={`width:${(c.bloqueio / k.maxSegurado) * 100}%`}></span><span class="b am" style={`width:${(c.contingenciamento / k.maxSegurado) * 100}%`}></span></span>
+                      <span class="num va"><strong>{segurado(c) === 0 ? "nada" : curto(segurado(c), 1)}</strong></span>
+                    </li>
+                  ))}
+                </ol>
+                <p class="menor">O total em vigor depois de cada relatório. O mês é o da publicação.</p>
+              </div>
+            </div>
+          </details>
+
+          {k.livre && (
+            <details class="q">
+              <summary>
+                <span class="q-p">Onde caem os cortes?</span>
+                <span class="q-r">Na parte do gasto que o governo pode escolher: <strong>{extenso(k.livre.valor)}</strong> em {k.livre.ano}, R$ {numero.nf1.format(k.livre.parte * 100)} de cada R$ 100.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Quase todo o gasto do governo federal é <Termo id="despesa-obrigatoria">obrigatório</Termo> por lei: aposentadorias, salários, benefícios. Para mexer nele, é preciso mudar a lei.</p>
+                  <p>Sobra a parte livre, a <Termo id="despesa-discricionaria">discricionária</Termo>: obras, bolsas de pesquisa, manutenção de estradas, o dia a dia dos ministérios. É nela que o governo segura gasto para cumprir a regra. <a href="/contas#amarrado">Veja quanto do gasto está amarrado →</a></p>
+                  <p class="menor">O governo publica o corte de cada ministério em decreto, dias depois de cada relatório. Esse dado ainda não está nesta página.</p>
+                </div>
+                <div class="gr">
+                  <div class="comp" aria-label={`Gasto total e gasto livre do governo federal em ${k.livre.ano}`}>
+                    <div class="it"><span>Gasto total em {k.livre.ano}</span><span class="tr gro"><span class="b ar" style="width:100%"></span></span><strong class="num">{curto(k.livre.total)}</strong></div>
+                    <div class="it"><span>Parte livre</span><span class="tr gro"><span class="b" style={`width:${k.livre.parte * 100}%`}></span></span><strong class="num">{curto(k.livre.valor)}</strong></div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
+
+          <details class="q">
+            <summary>
+              <span class="q-p">E se a meta não for cumprida?</span>
+              <span class="q-r">No cálculo seguinte, o gasto pode crescer menos: <strong>R$ {r.regra.parcela_sem_meta}</strong> para cada R$ 100 de arrecadação a mais, em vez de R$ {r.regra.parcela}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A punição está na própria regra: quem descumpre a meta ganha um limite de gasto mais apertado depois.</p>
+                {k.todosCumpriram && <p>Até agora isso não aconteceu. Em {lista.format(k.fechados.map((a) => String(a.ano)))}, o resultado ficou dentro da tolerância, e o cálculo seguiu com R$ {r.regra.parcela}.</p>}
+              </div>
+              <div class="gr">
+                <div class="comp" aria-label="Quanto o gasto pode crescer para cada R$ 100 de arrecadação a mais">
+                  <div class="it"><span>Cumprindo a meta</span><span class="tr gro"><span class="b" style={`width:${r.regra.parcela}%`}></span></span><strong class="num">R$ {r.regra.parcela}</strong></div>
+                  <div class="it"><span>Descumprindo a meta</span><span class="tr gro"><span class="b vm" style={`width:${r.regra.parcela_sem_meta}%`}></span></span><strong class="num">R$ {r.regra.parcela_sem_meta}</strong></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 4. A regra e a dívida -->
+        <section class="grupo" id="divida">
+          <h2>A regra e a dívida</h2>
+
+          {k.divida && (
+            <details class="q">
+              <summary>
+                <span class="q-p">A regra segura a dívida?</span>
+                <span class="q-r">Ainda não. A meta de {k.atual.ano} é uma {sobraOuFalta(k.atual.meta)}. Para a dívida parar de pesar mais, seriam precisos uns <strong>{extenso(k.divida.valor)}</strong> por ano.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>A dívida para de pesar mais quando sobra dinheiro bastante nas contas para pagar boa parte dos juros. Com o juro e o crescimento de hoje, essa sobra teria de ser de uns {extenso(k.divida.valor)} por ano.</p>
+                  <p>A regra pede bem menos: {extenso(k.atual.meta)} em {k.atual.ano}. E a previsão do governo para o ano é de {sobraOuFalta(k.atual.resultado)}.</p>
+                  <p class="menor">
+                    É uma conta simples, com os números de {mesExtenso(k.divida.mes)}: a dívida federal equivale a {numero.nf0.format(k.divida.peso * 100)}% do PIB, custa {numero.nf1.format(k.divida.custo)}% ao ano em média,
+                    e a economia cresceu {numero.nf1.format(k.divida.cresce * 100)}% em 12 meses, em reais. <a href="/divida">Veja a página da dívida →</a>
+                  </p>
+                </div>
+                <div class="gr">
+                  <div class="comp" aria-label={`Sobra necessária para a dívida parar de pesar mais, meta de ${k.atual.ano} e previsão para ${k.atual.ano}`}>
+                    <div class="it"><span>Sobra para a dívida parar de pesar mais</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{curto(k.divida.valor)}</strong></div>
+                    <div class="it"><span>{k.atual.meta >= 0 ? "Sobra" : "Falta"} que a regra pede em {k.atual.ano}</span><span class="tr gro"><span class="b" style={`width:${(Math.abs(k.atual.meta) / k.divida.valor) * 100}%`}></span></span><strong class="num">{curto(k.atual.meta)}</strong></div>
+                    <div class="it"><span>{k.atual.resultado >= 0 ? "Sobra" : "Falta"} que o governo prevê para {k.atual.ano}</span><span class="tr gro"><span class:list={["b", { vm: k.atual.resultado < 0 }]} style={`width:${(Math.abs(k.atual.resultado) / k.divida.valor) * 100}%`}></span></span><strong class="num">{curto(k.atual.resultado)}</strong></div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Para onde a dívida vai, segundo o governo?</span>
+              <span class="q-r">Sobe até {k.proj.picoAtual[0]} e chega a <strong>{porcento(k.proj.picoAtual[1])} do PIB</strong>, pela projeção feita em {r.divida_projetada.atual.feita_em}. Um ano antes, a projeção parava em {porcento(k.proj.picoAnterior[1])}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Todo ano, junto com a meta, o governo publica para onde espera que a <Termo id="dbgg">dívida bruta</Termo> vá. A projeção piorou de um ano para o outro.</p>
+                {k.divida && k.divida.bruta !== null && k.proj.anos[0] in r.divida_projetada.anterior.anos && (
+                  <p>A projeção feita em {r.divida_projetada.anterior.feita_em} previa que a dívida bruta fechasse {k.proj.anos[0]} em {porcento(r.divida_projetada.anterior.anos[k.proj.anos[0]])} do PIB. Em {mesExtenso(k.divida.mes)}, ela estava em {porcento(k.divida.bruta)}.</p>
+                )}
+                <p class="menor">A projeção de {r.divida_projetada.atual.feita_em} está no projeto de lei de {k.proj.anos[1]}, que o Congresso ainda não aprovou.</p>
+              </div>
+              <div class="gr">
+                <ul class="leg" aria-hidden="true"><li><i class="l-ar"></i>Projeção feita em {r.divida_projetada.anterior.feita_em}</li><li><i class="l-ti"></i>Projeção feita em {r.divida_projetada.atual.feita_em}</li></ul>
+                <ol class="ln" aria-label="Dívida bruta projetada pelo governo, em % do PIB">
+                  {k.proj.anos.map((a) => (
+                    <li class:list={{ at: a === k.proj.picoAtual[0] }}>
+                      <span class="num ro">{a}</span>
+                      <span class="tr dup"><span class="b ar" style={`width:${(k.doc.divida_projetada.anterior.anos[a] / k.proj.max) * 100}%`}></span><span class="b ti" style={`width:${(k.doc.divida_projetada.atual.anos[a] / k.proj.max) * 100}%`}></span></span>
+                      <span class="num va"><span>{porcento(k.doc.divida_projetada.anterior.anos[a])}</span> <strong>{porcento(k.doc.divida_projetada.atual.anos[a])}</strong></span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 5. De onde veio -->
+        <section class="grupo" id="antes">
+          <h2>De onde veio</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Que regras existiam antes?</span>
+              <span class="q-r">A meta de resultado existe desde 2000. O teto de gastos, de 2016, foi mudado por <strong>{POR_EXTENSO[r.emendas_do_teto] ?? r.emendas_do_teto} emendas</strong> à Constituição em quatro anos e trocado pela regra de hoje.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O teto de gastos congelava o gasto do governo federal por 20 anos: ele só podia crescer o que a inflação cresceu. A partir de 2019, emendas à Constituição foram abrindo exceções, uma a uma.</p>
+                <p>O arcabouço fiscal trocou o congelamento por um limite que cresce junto com a arrecadação, e manteve a meta de resultado.</p>
+                <p class="menor"><a href="/aprenda/orcamento/regras-fiscais">Leia a lição sobre as regras fiscais →</a></p>
+              </div>
+              <div class="gr">
+                <ol class="linha">
+                  {r.historico.map((h) => <li class:list={{ marco: h.marco }}><strong>{h.ano}</strong><span>{h.texto}</span></li>)}
+                </ol>
+              </div>
+            </div>
+          </details>
+
+          {k.antes.serie.length > 0 && k.antes.primeiraFalta && k.antes.pior && (
+            <details class="q">
+              <summary>
+                <span class="q-p">As contas fechavam antes?</span>
+                <span class="q-r">Até {k.antes.primeiraFalta - 1}, sobrava dinheiro todo ano antes dos juros. <strong>Desde {k.antes.primeiraFalta}, faltou</strong> em todos os anos{k.antes.excecoes.length > 0 && <>, menos em {lista.format(k.antes.excecoes.map(String))}</>}.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>De {k.antes.inicio} a {k.antes.primeiraFalta - 1}, o governo federal fechou todos os anos com sobra antes dos juros. A partir de {k.antes.primeiraFalta}, passou a faltar.</p>
+                  <p>O pior ano foi {k.antes.pior.ano}{k.antes.pior.ano === 2020 && ", o da pandemia"}: faltaram {numero.nf1.format(Math.abs(k.antes.pior.v))}% do PIB. O teto de gastos valeu de 2017 a 2023 e o arcabouço vale desde 2024; em nenhum dos dois períodos as contas voltaram a fechar com folga.</p>
+                  <p class="menor"><a href="/contas#resultado">Veja ano a ano se as contas fecham →</a></p>
+                </div>
+                <div class="gr">
+                  <ul class="leg" aria-hidden="true"><li><i class="l-vd"></i>Sobrou</li><li><i class="l-vm"></i>Faltou</li></ul>
+                  <ol class="ln" aria-label="Resultado do governo federal antes dos juros, em % do PIB">
+                    {k.antes.serie.map((x) => (
+                      <li>
+                        <span class="num ro">{x.ano}</span>
+                        <span class="tr"><span class:list={["b", { vm: x.v < 0 }]} style={`width:${(Math.abs(x.v) / k.antes.max) * 100}%`}></span></span>
+                        <span class="num va"><strong>{x.v < 0 ? "−" : "+"}{numero.nf1.format(Math.abs(x.v))}%</strong></span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p class="menor">Em % do PIB.</p>
+                </div>
+              </div>
+            </details>
+          )}
+        </section>
+      </>
+    )}
+  </div>
+
+  {r && k && (
+    <>
+      <section class="fecho" id="funciona">
+        <div class="wrap">
+          <h2>Então a regra funciona?</h2>
+          <div class="cols">
+            <div>
+              <h3>O que ela faz</h3>
+              <p>Põe um teto no crescimento do gasto: {porcento(r.regra.teto)} acima da inflação por ano, no máximo. E obriga o governo a dizer, a cada dois meses, se vai cumprir a meta, e a segurar gasto quando não vai.</p>
+            </div>
+            <div>
+              <h3>O que ela não faz</h3>
+              <p>
+                Não conta tudo: em {k.atual.ano}, {extenso(k.atual.descontos_total)} ficam fora da meta e {extenso(k.atual.fora_total)} fora do limite.
+                {k.divida && <> E pede pouco perto do que a dívida exige: uma {sobraOuFalta(k.atual.meta)}, contra uns {extenso(k.divida.valor)}.</>}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>As leis: o arcabouço fiscal (<a href={r.regra.url}>{r.regra.lei}</a>) e as leis de diretrizes orçamentárias de cada ano, com a meta.</li>
+            <li>Ministério do Planejamento e Tesouro Nacional, <a href={r.relatorio.url}>{r.relatorio.titulo}</a>, de {diaDe(r.relatorio.data)}, e os anteriores: o limite, a previsão do ano, os descontos e o gasto segurado.</li>
+            <li>Tesouro Nacional, <a href={r.fontes.metas}>Relatório de Avaliação do Cumprimento das Metas Fiscais</a>: os descontos dos anos fechados.</li>
+            <li>Banco Central: o resultado das contas de cada ano (série 4639). O gasto obrigatório e livre vem do Resultado do Tesouro Nacional, como na página <a href="/contas">As contas fecham?</a></li>
+            {k.projeto && <li>Os números de {k.projeto.ano} são dos <a href={r.fontes.orcamento_2027}>projetos de lei</a> que o governo mandou ao Congresso.</li>}
+          </ul>
+          <p class="menor">
+            "O que conta para a meta" é calculado aqui: o resultado do Banco Central mais os descontos. Os números do ano em andamento são a previsão do último relatório, não o resultado.
+            Não precisa acreditar na gente: <a href="/data/federal/regra-fiscal.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  .q { border-bottom: 1px solid var(--regra); }
+  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
+  .q[open] .abre, .q:not([open]) .fecha { display: none; }
+  .q[open] summary { padding-bottom: 10px; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .tx p strong { color: var(--tinta); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .gr h3 { font-size: 18px; }
+  .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  /* Linhas: rótulo | barra | valor */
+  .ln { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ln li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px; gap: 12px; align-items: center; font-size: 14px; }
+  .ln .ro { color: var(--texto-3); }
+  .ln .va { text-align: right; white-space: nowrap; }
+  .ln .va span { color: var(--texto-3); font-size: 13px; }
+  .ln .at .ro { color: var(--tinta); font-weight: 700; }
+  .tr { position: relative; display: block; height: 14px; }
+  .tr.gro { height: 26px; }
+  .tr.dup { height: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tr.dup .b { height: 8px; }
+  .tr.seg { display: flex; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.ar, .l-ar { background: var(--areia); }
+  .b.ti, .l-ti { background: var(--tinta); }
+  .b.am, .l-am { background: var(--marca-texto); }
+  .b.vm, .l-vm { background: #a3401a; }
+  .l-vd { background: var(--verde); }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--tinta); }
+  .comp { display: flex; flex-direction: column; gap: 10px; }
+  .comp .it { display: grid; grid-template-columns: 200px minmax(0, 1fr) 120px; gap: 12px; align-items: center; font-size: 15px; }
+  .comp .it strong { text-align: right; font-family: var(--serifa); font-size: 20px; white-space: nowrap; }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .etapa { display: flex; flex-direction: column; gap: 6px; }
+  .etapa .pt { font-size: 15px; font-weight: 600; }
+  .etapa .pd { font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .qds { --q: 28px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .qds span { width: var(--q); height: var(--q); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cv { background: var(--verde); color: #fff; }
+  .co { background: #4fae73; color: var(--tinta); }
+  .ci { background: var(--areia); color: var(--tinta); }
+
+  /* A régua da meta: a faixa que a lei aceita, o centro e onde o resultado caiu */
+  .regua { display: flex; flex-direction: column; gap: 14px; }
+  .rg { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 14px; }
+  .rg .ro { color: var(--texto-3); padding-top: 3px; }
+  .rg .ro strong { display: block; color: var(--tinta); }
+  .tk { position: relative; height: 26px; background: var(--papel-escuro); }
+  .fx { position: absolute; top: 0; bottom: 0; background: #4fae73; }
+  .mc { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--tinta); }
+  .ponto { position: absolute; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #a3401a; border: 2px solid #fff; }
+  .cap { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--texto-2); }
+  .l-fx { background: #4fae73; }
+  .l-mc { background: var(--tinta); }
+  .l-pt { background: #a3401a; border-radius: 50%; }
+  .zr { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--texto-3); }
+  .eixo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; font-size: 12px; color: var(--texto-3); }
+  .eixo div { position: relative; height: 16px; }
+  .eixo div span { position: absolute; white-space: nowrap; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; padding-left: 0; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+
+  .linha { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-left: 2px solid var(--tinta); }
+  .linha li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 6px 0 6px 14px; font-size: 14px; line-height: 1.45; color: var(--texto-2); }
+  .linha li strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
+  .linha li.marco { background: var(--marca-texto-fundo); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 40px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .duas { grid-template-columns: minmax(0, 1fr); }
+    .ln li { grid-template-columns: 78px minmax(0, 1fr) 108px; gap: 8px; }
+    .comp .it { grid-template-columns: 1fr auto; }
+    .comp .it .tr { grid-column: 1 / -1; grid-row: 2; }
+    .rg, .eixo { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+    .qds { --q: 24px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

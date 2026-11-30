@@ -33,7 +33,11 @@ Fontes (ver docs/divida-federal.md):
   de Estados e Municípios", que é a dívida renegociada com a União. Para comparar com a dívida federal.
 
 Cache do anexo em data/raw/tesouro/rmd/. Saída em site/public/data/federal/divida.json, com cópia
-versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar ou se o download falhar):
+versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar).
+
+Quando uma fonte falha, o que falta vem da versão anterior mais nova entre duas: a última publicada, que a
+publicação deixa no espelho (tratados/federal/divida.json), e a cópia versionada, que só muda quando alguém roda
+o programa e commita. Assim uma falha de um dia não devolve a página aos números de meses atrás. Formato:
     {"fonte": …, "rmd": {"mes": "2026-09", "url": …}, "meses": ["2014-01", …],
      "dpf": [R$ bi], "pib12": [R$ bi], "dbgg": [R$ bi], "dbgg_pib": [%],
      "indexador": {"prefixado": [R$ bi], …}, "detentores": {"bancos": [R$ bi], …},
@@ -66,6 +70,7 @@ As listas mensais seguem "meses" (de janeiro de 2014 ao mês do último RMD); nu
 from __future__ import annotations
 
 import argparse
+import functools
 import io
 import json
 import re
@@ -80,6 +85,7 @@ from datetime import date, datetime, timezone
 import openpyxl
 
 from . import cidades as c
+from . import espelho
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 PAGINA_RMD = "https://www.tesourotransparente.gov.br/publicacoes/relatorio-mensal-da-divida-rmd"
@@ -87,6 +93,8 @@ SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados?formato=json&
 PASTA_BRUTO = c.RAIZ / "data" / "raw" / "tesouro" / "rmd"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "federal" / "divida.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "divida-federal.json"
+# A última versão publicada: a publicação manda site/public/data para "tratados/" no espelho.
+PUBLICADA = f"{espelho.URL}/tratados/federal/divida.json"
 PRIMEIRO_ANO = 2014
 FONTE = ("Tesouro Nacional, Relatório Mensal da Dívida (anexo); Banco Central, séries 13761, 13762, 4607, 5751, "
          "4382, 4513, 3546, 432 e 13522 do SGS; FMI, World Economic Outlook (comparação com outros países)")
@@ -115,6 +123,8 @@ CAIXA = {"reserva de liquidez": "valor", "indice de liquidez": "meses"}
 SERIES_NOVAS = {"dlsp_pib": 4513, "reservas": 3546, "selic": 432, "ipca12": 13522}
 DIARIAS = {432}
 MENSAIS_NOVOS = (*SERIES_NOVAS, "custo_interna", "custo_emissao")
+# Os campos que têm fonte própria e podem faltar: ver manter_anteriores.
+OPCIONAIS = (*MENSAIS_NOVOS, "caixa", "vencimentos", "paises")
 
 # Comparação com outros países: World Economic Outlook do FMI, pela API de dados (SDMX 2.1).
 FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/{paises}.{indicadores}.A?startPeriod={ano}&endPeriod={ano}"
@@ -459,13 +469,13 @@ def montar(anexo: dict, bc: dict[int, dict[str, float]], nome: str, url: str) ->
 
 
 def manter_anteriores(doc: dict, anterior: dict | None) -> list[str]:
-    """Põe em `doc` os campos novos que faltaram (a fonte falhou) com o valor de `anterior`, a cópia
-    versionada: as listas mensais realinhadas a doc["meses"], com null nos meses que ela não tinha.
+    """Põe em `doc` os campos novos que faltaram (a fonte falhou) com o valor de `anterior`, uma versão
+    anterior do arquivo: as listas mensais realinhadas a doc["meses"], com null nos meses que ela não tinha.
     Devolve os campos mantidos."""
     anterior = anterior or {}
     de = lambda vetor: [dict(zip(anterior.get("meses", []), vetor)).get(m) for m in doc["meses"]]
     mantidos = []
-    for campo in (*MENSAIS_NOVOS, "caixa", "vencimentos", "paises"):
+    for campo in OPCIONAIS:
         if campo in doc or campo not in anterior:
             continue
         velho = anterior[campo]
@@ -510,6 +520,20 @@ def _novos(doc: dict) -> list[str]:
     return frases
 
 
+def versao_publicada() -> dict | None:
+    """A última versão publicada, lida do espelho; None se não der para ler ou se não for o arquivo esperado."""
+    doc = _opcional("a versão publicada no espelho", lambda: json.loads(_get(PUBLICADA, timeout=60)))
+    return doc if isinstance(doc, dict) and {"rmd", "meses", "dpf"} <= doc.keys() else None
+
+
+def anteriores(versionada: dict | None, publicada: dict | None) -> list[tuple[str, dict]]:
+    """As versões anteriores que existem, (de onde veio, arquivo), da mais nova para a mais velha: vale o mês
+    do relatório do Tesouro e, no empate, quando o arquivo foi gerado."""
+    idade = lambda par: (par[1].get("rmd", {}).get("mes", ""), par[1].get("gerado_em", ""))
+    versoes = [("do espelho", publicada), ("da cópia versionada", versionada)]
+    return sorted(((origem, v) for origem, v in versoes if v), key=idade, reverse=True)
+
+
 def copiar_referencia() -> None:
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(REFERENCIA, SAIDA)
@@ -523,30 +547,53 @@ def main() -> None:
     if args.sem_baixar:
         copiar_referencia()
         return
+
+    @functools.cache
+    def versoes_anteriores() -> list[tuple[str, dict]]:
+        """Lidas só se alguma fonte falhar, e uma vez só."""
+        versionada = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
+        return anteriores(versionada, versao_publicada())
+
+    etapa = "no Tesouro"
     try:
         xlsx, nome, url = baixar_anexo()
         anexo = ler_anexo(xlsx)
+        etapa = "no Banco Central"
         bc = {s: sgs(s) for s in (13761, 13762, 4607, 5751, 4382)}
     except (urllib.error.URLError, OSError, ValueError, KeyError, StopIteration, zipfile.BadZipFile) as erro:
-        if REFERENCIA.exists():
-            print(f"  aviso: download falhou ({erro}); usando a cópia versionada", flush=True)
-            copiar_referencia()
+        if versoes := versoes_anteriores():
+            origem, anterior = versoes[0]
+            print(f"  aviso: download falhou {etapa} ({erro}); usando a versão {origem}, de {anterior['rmd']['mes']}", flush=True)
+            # A mais nova pode ser de antes de um campo existir: o que ela não tiver vem da outra.
+            anterior = dict(anterior)
+            for outra_origem, outra in versoes[1:]:
+                mantidos = manter_anteriores(anterior, outra)
+                if "estados" not in anterior and outra.get("estados"):
+                    anterior["estados"] = outra["estados"]
+                    mantidos.append("estados")
+                if mantidos:
+                    print(f"  aviso: completada com a versão {outra_origem}: {', '.join(mantidos)}", flush=True)
+            SAIDA.parent.mkdir(parents=True, exist_ok=True)
+            SAIDA.write_text(json.dumps(anterior, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            print(f"saída: {SAIDA.relative_to(c.RAIZ)} (versão {origem})")
             return
         raise
     for serie in SERIES_NOVAS.values():
         bc[serie] = _opcional(f"série {serie} do SGS", lambda: sgs(serie, diaria=serie in DIARIAS))
-    referencia = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
     doc = montar(anexo, bc, nome, url)
     # O último ano fechado: o anterior ao do relatório.
     if paises := _opcional("FMI (outros países)", lambda: paises_fmi(int(doc["rmd"]["mes"][:4]) - 1)):
         doc["paises"] = paises
-    if mantidos := manter_anteriores(doc, referencia):
-        print(f"  aviso: mantidos da cópia versionada: {', '.join(mantidos)}", flush=True)
+    # O que faltou vem da versão anterior mais nova; o que ela não tiver, da outra.
+    if any(campo not in doc for campo in OPCIONAIS):
+        for origem, anterior in versoes_anteriores():
+            if mantidos := manter_anteriores(doc, anterior):
+                print(f"  aviso: mantidos da versão {origem}: {', '.join(mantidos)}", flush=True)
     try:
         doc["estados"] = estados()
-    except Exception as erro:   # a API do SICONFI às vezes falha: fica o bloco da cópia versionada
-        anterior = (referencia or {}).get("estados")
-        print(f"  aviso: RGF dos estados falhou ({erro}); {'mantendo o da cópia versionada' if anterior else 'sem o bloco'}", flush=True)
+    except Exception as erro:   # a API do SICONFI às vezes falha: fica o bloco da versão anterior
+        origem, anterior = next(((o, v["estados"]) for o, v in versoes_anteriores() if v.get("estados")), ("", None))
+        print(f"  aviso: RGF dos estados falhou ({erro}); {f'mantendo o da versão {origem}' if anterior else 'sem o bloco'}", flush=True)
         if anterior:
             doc["estados"] = anterior
     print(resumo(doc), flush=True)

@@ -81,6 +81,26 @@ function calcular(d: DocDividaFederal) {
   const liquida = ultimo(d.dlsp_pib, iU, d.meses);
   const reservas = ultimo(d.reservas, iU, d.meses);
 
+  // O Brasil ao lado de outros países, na conta do FMI: quanto cada um deve e quanto paga de juros.
+  const paises = (() => {
+    const p = d.paises;
+    if (!p) return null;
+    const lista = p.lista.map(([cod, nome, divida, juros]) => ({ cod, nome, divida, juros, brasil: cod === "BRA" }));
+    const brasil = lista.find((x) => x.brasil);
+    if (!brasil || lista.length < 4) return null;
+    const porDivida = [...lista].sort((a, b) => b.divida - a.divida);
+    const porJuros = [...lista].sort((a, b) => b.juros - a.juros);
+    const iDez = d.meses.indexOf(`${p.ano}-12`);
+    return {
+      ano: p.ano, fonte: p.fonte, url: p.url, atualizado: p.atualizado, n: lista.length, brasil, porDivida, porJuros,
+      posDivida: porDivida.indexOf(brasil) + 1, posJuros: porJuros.indexOf(brasil) + 1,
+      maxDivida: Math.max(1, porDivida[0].divida), maxJuros: Math.max(0.1, porJuros[0].juros),
+      // o que mais deve, se não for o Brasil, para o contraste entre dever muito e pagar pouco
+      maior: porDivida[0].brasil ? null : porDivida[0],
+      bancoCentral: iDez >= 0 ? d.dbgg_pib[iDez] : null,
+    };
+  })();
+
   // A quem deve (só os títulos vendidos no país) e de que tipo (toda a dívida).
   const chavesDet = DETENTORES.map((x) => x.chave);
   const chavesInd = INDEXADORES.map((x) => x.chave);
@@ -172,7 +192,7 @@ function calcular(d: DocDividaFederal) {
 
   return {
     doc: d, iU, mesU, p0, estoque, maxPib, pibU: peso(iU), pib0: peso(p0.i), dpfU: bi(d.dpf[iU]), dpf0: bi(d.dpf[p0.i]),
-    dbggPib: d.dbgg_pib[iU], dbgg: bi(d.dbgg[iU]), liquida, reservas,
+    dbggPib: d.dbgg_pib[iU], dbgg: bi(d.dbgg[iU]), liquida, reservas, paises,
     pts, det, ind, detU, indU, ind0, mudancas, maiorDet, totalDet: bi(d.detentores.total[iU]),
     vence, venceParte, prazo, vencimentos, maxParte, calendario, caixaValor, caixaMeses,
     custo, anoComp, orc, jurosComp, jurosAnos, maxJurosPib, menorJuros, selic, ipca, juroReal, pontoSelic, custoNovo, custoInterna,
@@ -419,7 +439,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                   <p>
                     Há uma conta mais larga, a <Termo id="dbgg">dívida bruta do governo geral</Termo>, feita pelo Banco Central: <strong>{nf0.format(k.dbggPib)}% do PIB</strong>.
                     Ela soma o que estados e prefeituras devem a bancos e os títulos que o Banco Central usa para tirar dinheiro de circulação.
-                    É o número do noticiário e o que se usa para comparar países.
+                    É o número do noticiário.
                   </p>
                 )}
               </div>
@@ -448,7 +468,25 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
               <div class="tx">
                 <p>Uma dívida em reais não diz se ela pesa. O que pesa é a dívida perto da renda de quem deve.</p>
                 <p>A renda do governo são os impostos, e os impostos saem do que o país produz, o PIB. Uma dívida de {pct0(k.pibU)} do PIB quer dizer: se o país inteiro trabalhasse só para pagá-la, levaria {mesesTexto(k.pibU * 12)}.</p>
+                {k.paises && (
+                  <p>
+                    Perto de outros países, o Brasil {k.paises.posDivida === 1 ? "é o que mais deve" : "não é o que mais deve"}: na conta do FMI, a dívida era de {nf0.format(k.paises.brasil.divida)}% do PIB em {k.paises.ano},
+                    a {k.paises.posDivida}ª maior entre os {k.paises.n} países desta lista.
+                    {k.paises.posJuros === 1
+                      ? <> Mas é o que <strong>mais paga juros</strong>: {nf1.format(k.paises.brasil.juros)}% do PIB.</>
+                      : <> Em juros, é o {k.paises.posJuros}º que mais paga: <strong>{nf1.format(k.paises.brasil.juros)}% do PIB</strong>.</>}
+                    {k.paises.maior && k.paises.maior.juros < k.paises.brasil.juros && (
+                      <> {k.paises.maior.nome === "Japão" ? "O Japão" : k.paises.maior.nome} deve {k.paises.maior.divida >= 2 * k.paises.brasil.divida ? "mais que o dobro" : "mais"} e pagou {nf1.format(k.paises.maior.juros)}%.</>
+                    )}
+                  </p>
+                )}
                 <p class="menor">O tamanho sozinho não conta a história toda. Um país pode dever muito e pagar pouco juro, ou dever menos e pagar muito. <a href="#custo">Veja quanto custa →</a></p>
+                {k.paises && (
+                  <p class="menor">
+                    Para comparar países, a conta é a do FMI, igual para todos.{k.paises.bancoCentral !== null && <> No Brasil ela dá mais que os {nf0.format(k.paises.bancoCentral)}% do Banco Central no fim de {k.paises.ano}, porque inclui os títulos do Tesouro que estão com o próprio Banco Central.</>}
+                    {" "}Os juros são os líquidos: o que o governo pagou menos o que recebeu.
+                  </p>
+                )}
               </div>
               <div class="gr">
                 <div class="duas">
@@ -456,6 +494,38 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                   <div class="exemplo"><span class="et">Bruno</span><p>Deve <strong>R$ 100 mil</strong> e ganha R$ 360 mil por ano.</p><strong class="gde num">pouco mais de 3 meses</strong><p>de salário para pagar tudo.</p></div>
                 </div>
                 <p class="menor">A dívida é a mesma. Para a Ana, é um peso; para o Bruno, não.</p>
+                {k.paises && (
+                  <>
+                    <h3>O Brasil ao lado de outros países, em {k.paises.ano}</h3>
+                    <div class="duas">
+                      <div class="lado">
+                        <span class="fig-t">Quanto deve, em % do PIB</span>
+                        <ol class="ln paises" aria-label={`Dívida bruta do governo em % do PIB em ${k.paises.ano}, por país`}>
+                          {k.paises.porDivida.map((x) => (
+                            <li class:list={{ at: x.brasil }}>
+                              <span class="ro">{x.nome}</span>
+                              <span class="tr"><span class:list={["b", x.brasil ? "ti" : "ar"]} style={`width:${(x.divida / k.paises!.maxDivida) * 100}%`}></span></span>
+                              <span class="num va"><strong>{nf0.format(x.divida)}%</strong></span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                      <div class="lado">
+                        <span class="fig-t">Quanto paga de juros, em % do PIB</span>
+                        <ol class="ln paises" aria-label={`Juros líquidos da dívida do governo em % do PIB em ${k.paises.ano}, por país`}>
+                          {k.paises.porJuros.map((x) => (
+                            <li class:list={{ at: x.brasil }}>
+                              <span class="ro">{x.nome}</span>
+                              <span class="tr"><span class:list={["b", x.brasil ? "ti" : "ar"]} style={`width:${(Math.max(0, x.juros) / k.paises!.maxJuros) * 100}%`}></span></span>
+                              <span class="num va"><strong>{nf1.format(x.juros)}%</strong></span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                    <p class="menor">Dívida bruta e juros líquidos do governo geral (União, estados e prefeituras). Fonte: <a href={k.paises.url}>{k.paises.fonte}</a>, dados atualizados em {mesExtenso(k.paises.atualizado)}.</p>
+                  </>
+                )}
               </div>
             </div>
           </details>
@@ -1002,6 +1072,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
               o custo dos títulos novos e o caixa do Tesouro.
             </li>
             <li>Banco Central, Sistema Gerenciador de Séries Temporais: dívida bruta e líquida, reservas, juros, Selic, inflação e PIB.</li>
+            {d.paises && <li>Comparação com outros países: <a href={d.paises.url}>{d.paises.fonte}</a>, pela API de dados do FMI. Os juros são o resultado primário menos o resultado nominal de cada país.</li>}
             <li>O que sobra ou falta nas contas antes dos juros: Banco Central, como na página <a href="/contas">As contas fecham?</a></li>
             <li>Saúde, educação, juros pagos e a troca de títulos no orçamento: Portal da Transparência (CGU), os mesmos dados do <a href="/explorer">Explorer</a>.</li>
             {d.estados && <li>Dívida dos estados: {d.estados.fonte} de {d.estados.ano}, pela API do SICONFI.</li>}
@@ -1120,6 +1191,8 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
   .ln .va .acima { color: #a3401a; font-weight: 600; }
   .ln .at .ro { color: var(--tinta); font-weight: 700; }
   .ln.estados li { grid-template-columns: 150px minmax(0, 1fr) 160px; }
+  .ln.paises li { grid-template-columns: 108px minmax(0, 1fr) 52px; }
+  .lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .ln.estados .ro { color: var(--tinta); text-decoration: none; white-space: normal; }
   .ln.estados .ro:hover { text-decoration: underline; }
   .tr { position: relative; display: block; height: 14px; }
@@ -1233,6 +1306,8 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
     .duas, .tres { grid-template-columns: minmax(0, 1fr); }
     .ln li { grid-template-columns: 62px minmax(0, 1fr) 118px; gap: 8px; }
     .ln.estados li { grid-template-columns: 104px minmax(0, 1fr) 132px; }
+    .ln.paises li { grid-template-columns: 112px minmax(0, 1fr) 52px; }
+    .duas:has(.lado) { gap: 22px; }
     .comp .it { grid-template-columns: 1fr auto; }
     .comp .it .tr { grid-column: 1 / -1; grid-row: 2; }
     .troca { flex-direction: column; }

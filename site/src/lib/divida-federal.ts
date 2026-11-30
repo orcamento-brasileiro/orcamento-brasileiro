@@ -48,6 +48,9 @@ export interface DocDividaFederal {
   caixa?: { valor: (number | null)[]; meses: (number | null)[] };
   /** Calendário de vencimentos dos títulos vendidos no país: por ano e os maiores meses, R$ bilhões */
   vencimentos?: { fechamento: string; anos: Record<string, number>; meses: [string, number][]; total: number };
+  /** Comparação com outros países no último ano fechado (FMI, World Economic Outlook): [código, nome, dívida bruta
+   * do governo geral em % do PIB, juros líquidos em % do PIB], da maior dívida para a menor */
+  paises?: { fonte: string; url: string; ano: number; atualizado: string; lista: [string, string, number, number][] };
 }
 
 const arquivos = import.meta.glob<DocDividaFederal>("../../public/data/federal/divida.json", { eager: true, import: "default" });

@@ -215,6 +215,43 @@ class FonteNovaQueFalha(unittest.TestCase):
         self.assertEqual(df.manter_anteriores(doc, None), [])
 
 
+FMI_XML = b"""<?xml version='1.0' encoding='UTF-8'?>
+<message:StructureSpecificData xmlns:message="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message">
+<message:DataSet>
+<Series COUNTRY="BRA" INDICATOR="GGXWDG_NGDP" COUNTRY_UPDATE_DATE="9/24/2026"><Obs TIME_PERIOD="2024" OBS_VALUE="87.0"/><Obs TIME_PERIOD="2025" OBS_VALUE="93.329176"/></Series>
+<Series COUNTRY="BRA" INDICATOR="GGXCNL_NGDP" COUNTRY_UPDATE_DATE="9/24/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="-7.428805"/></Series>
+<Series COUNTRY="BRA" INDICATOR="GGXONLB_NGDP" COUNTRY_UPDATE_DATE="9/24/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="-0.134374"/></Series>
+<Series COUNTRY="JPN" INDICATOR="GGXWDG_NGDP" COUNTRY_UPDATE_DATE="10/2/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="204.775338"/></Series>
+<Series COUNTRY="JPN" INDICATOR="GGXCNL_NGDP" COUNTRY_UPDATE_DATE="10/2/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="-0.709152"/></Series>
+<Series COUNTRY="JPN" INDICATOR="GGXONLB_NGDP" COUNTRY_UPDATE_DATE="10/2/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="-0.511233"/></Series>
+<Series COUNTRY="CHL" INDICATOR="GGXWDG_NGDP" COUNTRY_UPDATE_DATE="9/1/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="42.0"/></Series>
+<Series COUNTRY="NOR" INDICATOR="GGXWDG_NGDP" COUNTRY_UPDATE_DATE="9/1/2026"><Obs TIME_PERIOD="2025" OBS_VALUE="40.0"/></Series>
+</message:DataSet>
+</message:StructureSpecificData>"""
+
+
+class OutrosPaises(unittest.TestCase):
+    def test_divida_e_juros_do_ano_da_maior_divida_para_a_menor(self):
+        p = df.ler_fmi(FMI_XML, 2025)
+        self.assertEqual(p["lista"], [["JPN", "Japão", 204.8, 0.2], ["BRA", "Brasil", 93.3, 7.3]])
+        self.assertEqual((p["ano"], p["atualizado"]), (2025, "2026-10"))
+
+    def test_pais_sem_os_tres_numeros_ou_fora_da_lista_fica_de_fora(self):
+        codigos = [linha[0] for linha in df.ler_fmi(FMI_XML, 2025)["lista"]]
+        self.assertNotIn("CHL", codigos)
+        self.assertNotIn("NOR", codigos)
+
+    def test_sem_o_brasil_falha(self):
+        with self.assertRaises(ValueError):
+            df.ler_fmi(FMI_XML, 2024)
+
+    def test_se_o_fmi_falhar_fica_a_comparacao_da_copia_anterior(self):
+        anterior = {"meses": ["2026-09"], "paises": df.ler_fmi(FMI_XML, 2025)}
+        doc = {"meses": ["2026-09", "2026-10"]}
+        self.assertEqual(df.manter_anteriores(doc, anterior), ["paises"])
+        self.assertEqual(doc["paises"], anterior["paises"])
+
+
 class Referencia(unittest.TestCase):
     """A cópia versionada tem os campos novos, no formato que a página espera."""
 

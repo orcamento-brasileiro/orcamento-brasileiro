@@ -95,6 +95,21 @@ divisão estado a estado. Os conjuntos do CKAN com a dívida dos estados por cre
 (`estoque-da-divida-de-estados-e-do-distrito-federal`, `saldos-devedores-e-fluxo-de-recebimentos-de-haveres-financeiros-por-mutuario`)
 pararam em 2017 e 2019.
 
+### FMI: comparação com outros países (pergunta "Isso é muito?")
+
+- Fonte: World Economic Outlook, pela API de dados do FMI (SDMX 2.1), sem chave:
+  `https://api.imf.org/external/sdmx/2.1/data/WEO/{países}.{indicadores}.A?startPeriod={ano}&endPeriod={ano}`.
+  O endereço antigo (`www.imf.org/external/datamapper/api`) recusa programas; este responde.
+- Indicadores, todos do governo geral e em % do PIB: `GGXWDG_NGDP` (dívida bruta), `GGXCNL_NGDP`
+  (resultado nominal) e `GGXONLB_NGDP` (resultado primário). **Juros líquidos = primário − nominal**, que é
+  como o FMI define o primário. Exemplo de 2025, Brasil: −0,13 − (−7,43) = 7,3.
+- Ano: o último fechado (o anterior ao do RMD). Países: os 14 de `PAISES` no módulo.
+- A dívida do Brasil no FMI (93,3% em 2025) é maior que a DBGG do Banco Central (78,6% em dez/2025):
+  o FMI conta os títulos do Tesouro na carteira do Banco Central. Para comparar países vale a do FMI.
+- Os juros do México (6,1%) parecem altos, mas saem dos números do FMI (primário 1,24, nominal −4,86);
+  o FMI usa o setor público inteiro do país, com as estatais. Não foi conferido contra outra fonte.
+- Se a API falhar, fica o bloco `paises` da cópia versionada.
+
 ### Orçamento (saúde, educação e juros pagos)
 
 Dos arquivos do Explorer (`site/public/data/explorer/<ano>.json`, Portal da Transparência), no build:

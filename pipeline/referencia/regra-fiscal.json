@@ -22,6 +22,7 @@
       "situacao": "fechado",
       "limite": 2105243.3,
       "crescimento": 1.7,
+      "receita": 2.43,
       "meta": 0.0,
       "faixa": [-28756.2, 28756.2],
       "resultado": -45364.3,
@@ -52,6 +53,7 @@
       "situacao": "fechado",
       "limite": 2261433.9,
       "crescimento": 2.5,
+      "receita": 5.78,
       "meta": 0.0,
       "faixa": [-30970.0, 30970.0],
       "resultado": -58687.1,
@@ -118,6 +120,7 @@
       "situacao": "projeto",
       "limite": 2576544.6,
       "crescimento": 2.5,
+      "receita": 5.36,
       "meta": 73216.1,
       "faixa": [36608.0, 109824.1]
     }

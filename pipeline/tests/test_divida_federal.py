@@ -272,6 +272,7 @@ class VersaoAnterior(unittest.TestCase):
             saiu = json.loads(saida.read_text(encoding="utf-8"))
             self.assertEqual(saiu["rmd"]["mes"], "2026-12")
             self.assertEqual(json.loads(versionada.read_text(encoding="utf-8")), antiga)   # não é tocada
+            self.assertIn("download falhou no Tesouro", tela.getvalue())
             self.assertIn("usando a versão do espelho, de 2026-12", tela.getvalue())
             # o que a publicada não tem (um campo que entrou depois dela) vem da versionada
             self.assertEqual(saiu["paises"], {"ano": 2025, "lista": []})

@@ -170,6 +170,11 @@ R$ 7,38 tri: R$ 6,45 tri de juros apropriados e R$ 0,94 tri de títulos vendidos
   alguém roda o programa e commita. "Mais nova" é pelo mês do RMD e, no empate, por `gerado_em`. Se o
   Tesouro inteiro falhar, a página fica com essa versão anterior; a cópia versionada não é tocada.
   `--sem-baixar` continua só copiando a cópia versionada, sem rede.
+  Na prática isso acontece quase sempre: o site do Tesouro (`www.tesourotransparente.gov.br`) derruba as
+  conexões que vêm do GitHub ("Connection reset by peer"). Em 12 publicações de 29 e 30/11/2026, o download
+  funcionou em 2. O CAPAG, que usa o mesmo site, falha e funciona nas mesmas publicações, e as 4 tentativas
+  dele (65 segundos) nunca recuperaram: ou a máquina daquela publicação passa, ou não passa. Por isso não há
+  repetição de tentativas aqui; o que resolve é guardar a última versão que baixou.
   Um limite: o espelho só reenvia arquivo que mudou de tamanho. Mês novo sempre muda; uma revisão de valor
   com o mesmo número de caracteres não muda, e aí o espelho fica com a versão anterior.
 

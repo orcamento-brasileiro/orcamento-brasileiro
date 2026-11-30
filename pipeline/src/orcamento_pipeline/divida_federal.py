@@ -554,14 +554,16 @@ def main() -> None:
         versionada = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
         return anteriores(versionada, versao_publicada())
 
+    etapa = "no Tesouro"
     try:
         xlsx, nome, url = baixar_anexo()
         anexo = ler_anexo(xlsx)
+        etapa = "no Banco Central"
         bc = {s: sgs(s) for s in (13761, 13762, 4607, 5751, 4382)}
     except (urllib.error.URLError, OSError, ValueError, KeyError, StopIteration, zipfile.BadZipFile) as erro:
         if versoes := versoes_anteriores():
             origem, anterior = versoes[0]
-            print(f"  aviso: download falhou ({erro}); usando a versão {origem}, de {anterior['rmd']['mes']}", flush=True)
+            print(f"  aviso: download falhou {etapa} ({erro}); usando a versão {origem}, de {anterior['rmd']['mes']}", flush=True)
             # A mais nova pode ser de antes de um campo existir: o que ela não tiver vem da outra.
             anterior = dict(anterior)
             for outra_origem, outra in versoes[1:]:

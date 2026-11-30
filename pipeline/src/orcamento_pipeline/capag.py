@@ -56,10 +56,26 @@ def _baixar(url: str, tentativas: int = 4) -> bytes:
     raise AssertionError
 
 
+def posicao(recurso: dict) -> tuple:
+    """Para ordenar os recursos de um conjunto: a data da posição que está no nome ("Capag Municípios 2026 -
+    01/09/2026" → 2026, 9, 1; "Capag Estados 2024 - Revisão" → 2024, 0, 0) e, no empate, quando foi publicado.
+
+    Só a data de publicação não serve: o Tesouro às vezes publica uma posição antiga depois da nova (em
+    23/11/2026, a de junho entrou três horas depois da de setembro), e a "mais recente" virava a antiga."""
+    nome = recurso.get("name") or ""
+    if m := re.search(r"(\d{2})/(\d{2})/(\d{4})", nome):
+        data = (int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    elif m := re.search(r"\b(20\d{2})\b", nome):
+        data = (int(m.group(1)), 0, 0)
+    else:
+        data = (0, 0, 0)
+    return (*data, recurso.get("created") or "")
+
+
 def mais_recente(conjunto: str) -> tuple[str, Path]:
-    """(nome da versão, arquivo local) do recurso mais recente de um conjunto do CKAN do Tesouro."""
+    """(nome da versão, arquivo local) do recurso de posição mais recente de um conjunto do CKAN do Tesouro."""
     recursos = json.loads(_baixar(API.format(conjunto)))["result"]["resources"]
-    r = max(recursos, key=lambda x: x.get("created") or "")
+    r = max(recursos, key=posicao)
     destino = PASTA / r["url"].rstrip("/").split("/")[-1]
     if not destino.exists():
         PASTA.mkdir(parents=True, exist_ok=True)

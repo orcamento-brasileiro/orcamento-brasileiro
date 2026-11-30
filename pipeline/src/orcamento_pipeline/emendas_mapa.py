@@ -244,6 +244,7 @@ def gerar(sem_fotos: bool) -> dict:
               "brasilia_mil": sum(serie.get(DF, {}).values()),
               "parlamentares": {"autores": len(autores_pessoa), "com_foto": com_foto, "valor_com_foto": round(valor_ok / valor_total, 3) if valor_total else 0},
               "fonte": "Controladoria-Geral da União, Portal da Transparência: emendas parlamentares, pagamentos por favorecido; "
+                       "Ministério da Saúde, Fundo Nacional de Saúde: destino da saúde paga pelo Banco do Brasil até 2024; "
                        "fotos e dados dos parlamentares: Câmara dos Deputados e Senado Federal (dados abertos)"}
     tam = sum(f.stat().st_size for f in pasta.rglob("*") if f.is_file())
     print(f"versão {v}: {len(mun)} municípios · {n_emendas} emendas · {len(autores_pessoa)} parlamentares, {com_foto} com foto "

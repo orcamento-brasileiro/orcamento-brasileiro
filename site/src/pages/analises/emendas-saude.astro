@@ -32,12 +32,27 @@ const prep = (uf: string) => (DA.has(uf) ? "da" : DE.has(uf) ? "de" : "do");
 const noUf = (uf: string) => (DA.has(uf) ? "Na" : DE.has(uf) ? "Em" : "No");
 const vezesPorte = Math.round(pequena.porMorador / grande.porMorador);
 const so = d.soma;
-const mo = d.mortalidade;
-const menos = mo.quintos[0];
-const mais = mo.quintos[mo.quintos.length - 1];
-const vezesMort = Math.round(mais.emenda / menos.emenda);
-/** 11.78 → "11,8". */
-const taxa = (v: number) => decimal(v);
+const rp = d.repasse;
+const r0 = rp.serie[0];
+const r1 = rp.serie[rp.serie.length - 1];
+const maiorParte = Math.max(...rp.serie.map((x) => x.de100));
+/** 130 → "+R$ 130"; 0 ou quase → "R$ 0"; −5 → "−R$ 5". */
+const reaisAMais = (v: number) => (Math.abs(v) < 3 ? "R$\u00a00" : `${v < 0 ? "−" : "+"}R$\u00a0${Math.abs(v)}`);
+const pn = d.indicadores.find((x) => x.chave === "pre_natal_7_consultas")!;
+const gMenos = so.quintos[0];
+const gMais = so.quintos[so.quintos.length - 1];
+/** "+9 a cada 100" no pré-natal; "1 a menos a cada mil" na mortalidade. */
+const melhora = (x: (typeof d.indicadores)[number], g: { antes: number; depois: number }) => {
+  const dif = g.depois - g.antes;
+  const v = decimal(Math.abs(dif), x.casas);
+  if (x.melhor === "menor") return dif <= 0 ? `${v} a menos` : `${v} a mais`;
+  return dif >= 0 ? `+${v}` : `−${v}`;
+};
+/** A mudança de um indicador: "+8,7 pontos" no pré-natal, "−0,9" na mortalidade. */
+const muda = (antes: number, depois: number) => {
+  const dif = depois - antes;
+  return `${dif < 0 ? "−" : "+"}${decimal(Math.abs(dif))}`;
+};
 ---
 
 <Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
@@ -140,8 +155,8 @@ const taxa = (v: number) => decimal(v);
               <span><i class="resto"></i>obra e outros</span>
             </p>
             <p class="nota">
-              Emendas individuais de {d.primeiroAno} a {d.ultimoAno} e, em {d.ultimoAno}, também as de comissão
-              ({bi(d.comissaoBi)}).
+              Todas as emendas de saúde que o Fundo Nacional de Saúde publica: individuais, de bancada, de comissão e de
+              relator.
             </p>
           </figure>
         </section>
@@ -200,63 +215,117 @@ const taxa = (v: number) => decimal(v);
         </section>
 
         <section class="parte">
-          <h2>Onde chega mais emenda, a prefeitura gasta mais com saúde</h2>
+          <h2>A emenda vem por cima do dinheiro normal do SUS</h2>
           <p class="texto">
-            Será que a emenda só troca a porta por onde o dinheiro entra? Comparamos {nf.format(so.cidades)} cidades entre
-            {" "}{so.antes} e {so.depois}, já descontada a inflação. Pegue duas cidades do mesmo estado e do mesmo tamanho: se
-            uma recebeu R$ 100 a mais de emenda por morador, ela passou a gastar R$ {so.de100} a mais com saúde por morador.
-            A maior parte soma. O resto a prefeitura deixou de pôr de outra fonte.
-          </p>
-          <p class="texto">
-            Mas a emenda é uma parte pequena do aumento. Na cidade típica, o gasto com saúde foi de R$ {nf.format(so.saudeAntes)}
-            {" "}para R$ {nf.format(so.saudeDepois)} por morador. Mesmo onde a emenda quase não cresceu, a saúde subiu
-            {" "}R$ {so.quintos[0].saude}.
+            Será que a emenda só troca a porta por onde o dinheiro entra? O Ministério da Saúde manda dinheiro todo mês para
+            as prefeituras, pela regra de sempre: tamanho da população, equipes, hospitais. A emenda chega pelo mesmo caminho.
+            De cada R$ 100 que as prefeituras receberam do SUS federal, R$ {r0.de100} vinham de emenda em {r0.ano}. Em
+            {" "}{r1.ano}, R$ {r1.de100}.
           </p>
           <figure>
-            <figcaption>Quanto aumentou, por morador, de {so.antes} a {so.depois}, em cinco grupos de cidades pelo aumento da emenda</figcaption>
-            <div class="tabela grupos">
-              <div class="linha cab"><span>Grupo</span><span class="d">emenda a mais</span><span class="d">gasto com saúde a mais</span></div>
-              {so.quintos.map((q, i) => (
-                <div class="linha">
-                  <span>{["O que menos ganhou emenda", "Segundo", "Terceiro", "Quarto", "O que mais ganhou emenda"][i]}<small>{nf.format(q.cidades)} cidades</small></span>
-                  <span class="d num">{q.emenda < 0 ? `−R$ ${-q.emenda}` : `R$ ${q.emenda}`}</span>
-                  <span class="d num"><strong>R$ {q.saude}</strong></span>
+            <figcaption>De cada R$ 100 que o SUS federal mandou às prefeituras, quantos vieram de emenda. Em cima de cada coluna, o total do ano, em R$ bilhões</figcaption>
+            <div class="colunas-ano" style={`--anos: ${rp.serie.length}; height: 180px`}>
+              {rp.serie.map((x) => (
+                <div class="coluna">
+                  <strong class="num muted">{Math.round(x.susBi)}</strong>
+                  <i class="base" style={`height: ${((x.de100 / maiorParte) * 78).toFixed(1)}%; background: var(--verde)`}>{x.de100}</i>
                 </div>
               ))}
             </div>
-            <p class="nota">Valores de cada ano em reais de {d.ultimoAno}, pela inflação (IPCA). Os grupos são feitos dentro de cada tamanho de cidade.</p>
+            <div class="eixo-ano" style={`--anos: ${rp.serie.length}`}>{rp.serie.map((x) => <span>{x.ano}</span>)}</div>
           </figure>
-        </section>
-
-        <section class="parte">
-          <h2>Mas a mortalidade de bebês caiu igual onde chegou mais e onde chegou menos</h2>
           <p class="texto">
-            Juntamos as cidades em cinco grupos pela emenda de saúde que receberam de {d.primeiroAno} a {d.ultimoAno}, por
-            morador. O grupo que mais recebeu ganhou {vezesMort} vezes mais do que o que menos recebeu. Em todos, a morte de
-            bebês antes de 1 ano caiu perto de 5%. Onde chegou mais dinheiro, não caiu mais.
-          </p>
-          <p class="texto">
-            O dinheiro foi mais para onde a situação era pior: a cada mil bebês, morriam {taxa(mais.antes)} no grupo que mais
-            recebeu e {taxa(menos.antes)} no que menos recebeu.
+            <strong>Quando a emenda chega, o ministério manda menos pelo caminho normal?</strong> Não. Comparamos cidades do
+            mesmo estado e do mesmo tamanho: as que menos ganharam emenda e as que mais ganharam, de {rp.periodo0} para
+            {" "}{rp.periodo1}. O dinheiro normal cresceu igual nos dois grupos. Onde chegou emenda, ela veio por cima.
           </p>
           <figure>
-            <figcaption>Bebês que morreram antes de 1 ano, a cada mil nascidos, em cinco grupos de cidades pela emenda de saúde recebida de {d.primeiroAno} a {d.ultimoAno}</figcaption>
-            <div class="tabela mortes">
-              <div class="linha cab"><span>Emenda por morador</span><span class="d">{so.antes}</span><span class="d">{so.depois}</span><span class="d">caiu</span></div>
-              {mo.quintos.map((q) => (
+            <figcaption>Quanto cada grupo passou a receber a mais do SUS federal, por morador, de {rp.periodo0} para {rp.periodo1}</figcaption>
+            <div class="tabela repasse">
+              <div class="linha cab"><span></span><span class="d">dinheiro normal do ministério</span><span class="d">+ emenda</span><span class="d">= total</span></div>
+              {[rp.quintos[0], rp.quintos[rp.quintos.length - 1]].map((q, i) => (
                 <div class="linha">
-                  <span>R$ {nf.format(q.emenda)}</span>
-                  <span class="d num">{taxa(q.antes)}</span>
-                  <span class="d num">{taxa(q.depois)}</span>
-                  <span class="d num"><strong>{q.queda}%</strong></span>
+                  <span>{i === 0 ? "Cidades que menos ganharam emenda" : "Cidades que mais ganharam emenda"}<small>{nf.format(q.cidades)} cidades</small></span>
+                  <span class="d num">{reaisAMais(q.regular)}</span>
+                  <span class="d num">{reaisAMais(q.emenda)}</span>
+                  <span class="d num"><strong>{reaisAMais(q.total)}</strong></span>
                 </div>
               ))}
             </div>
             <p class="nota">
-              Por região, comparando o grupo que menos e o que mais recebeu, o resultado vai para os dois lados: {mo.regioes
-                .map((r) => `${r.regiao}, caiu ${r.menos}% contra ${r.mais}%`).join("; ")}.
+              Dinheiro normal: o que a prefeitura declarou ter recebido do SUS federal (Tesouro Nacional, SICONFI), menos a
+              emenda paga ao fundo de saúde dela. Média de cada grupo, em reais de {d.ultimoAno}. Cada grupo é um quinto das
+              cidades de cada estado e tamanho.
             </p>
           </figure>
+        </section>
+
+        <section class="parte">
+          <h2>E a prefeitura gasta mais com saúde</h2>
+          <p class="texto">
+            <strong>Onde chega mais emenda, a prefeitura gasta mais com saúde?</strong> Sim. Comparamos de novo cidades do mesmo
+            estado e do mesmo tamanho, de {so.antes} para {so.depois}. Nas que mais ganharam emenda, o gasto com saúde subiu
+            {" "}R$&nbsp;{gMais.saude - gMenos.saude} a mais por morador do que nas que menos ganharam. A diferença de emenda
+            entre os dois grupos foi de R$&nbsp;{gMais.emenda - gMenos.emenda}. Ou seja: de cada R$ 100 de emenda a mais, uns
+            R$&nbsp;{Math.round((10 * (gMais.saude - gMenos.saude)) / (gMais.emenda - gMenos.emenda)) * 10} viraram gasto com saúde.
+          </p>
+          <figure>
+            <figcaption>Quanto cada grupo passou a receber de emenda e a gastar com saúde a mais, por morador, de {so.antes} para {so.depois}</figcaption>
+            <div class="tabela grupos">
+              <div class="linha cab"><span></span><span class="d">emenda a mais</span><span class="d">gasto da prefeitura com saúde a mais</span></div>
+              {[gMenos, gMais].map((q, i) => (
+                <div class="linha">
+                  <span>{i === 0 ? "Cidades que menos ganharam emenda" : "Cidades que mais ganharam emenda"}<small>{nf.format(q.cidades)} cidades</small></span>
+                  <span class="d num">{reaisAMais(q.emenda)}</span>
+                  <span class="d num"><strong>{reaisAMais(q.saude)}</strong></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              O gasto subiu em todo lugar: na cidade típica, de R$ {nf.format(so.saudeAntes)} para R$ {nf.format(so.saudeDepois)}
+              {" "}por morador. A emenda explica só uma parte disso. Média de cada grupo, em reais de {d.ultimoAno}.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Mas a saúde não melhorou mais onde chegou mais emenda</h2>
+          <p class="texto">
+            <strong>Onde chegou mais emenda, o posto de saúde passou a resolver mais?</strong> Não mais do que nas outras
+            cidades. Olhamos números que dependem do posto funcionar: as internações por problemas que o posto poderia ter
+            cuidado (pressão alta, diabetes, asma, infecção urinária e outros, pela lista do Ministério da Saúde), o pré-natal
+            das grávidas e a morte de bebês. Todos melhoraram no Brasil inteiro.
+          </p>
+          <p class="texto">
+            Aqui a comparação precisa de um cuidado. As cidades que mais ganharam emenda tinham o pré-natal pior: de cada
+            100 grávidas, {decimal(pn.cru.mais.antes, 0)} faziam 7 consultas ou mais, contra {decimal(pn.cru.menos.antes, 0)} nas outras.
+            E quem está pior melhora mais fácil. Por isso comparamos cidades do mesmo tamanho que estavam no mesmo nível, e
+            dividimos ao meio: as que ganharam menos emenda e as que ganharam mais.
+          </p>
+          <figure>
+            <figcaption>Quanto cada número melhorou, de {d.periodos.antes} para {d.periodos.depois}, em cidades do mesmo tamanho que estavam no mesmo nível</figcaption>
+            <div class="tabela indicadores">
+              <div class="linha cab"><span></span><span class="d">ganharam menos emenda</span><span class="d">ganharam mais emenda</span></div>
+              {d.indicadores.map((x) => (
+                <div class="linha">
+                  <span>{x.pergunta}</span>
+                  <span class="d num"><strong>{melhora(x, x.mesmo.menos)}</strong><small>{decimal(x.mesmo.menos.antes, x.casas)} → {decimal(x.mesmo.menos.depois, x.casas)}</small></span>
+                  <span class="d num"><strong>{melhora(x, x.mesmo.mais)}</strong><small>{decimal(x.mesmo.mais.antes, x.casas)} → {decimal(x.mesmo.mais.depois, x.casas)}</small></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              As que ganharam menos emenda receberam R$ {nf.format(pn.mesmo.emendaMenos)} por morador de {d.primeiroAno} a
+              {" "}{d.ultimoAno}; as que ganharam mais, R$ {nf.format(pn.mesmo.emendaMais)}. Antes da pandemia (de 2015–16 para
+              2018–19, com a emenda de 2016 a 2019), o resultado se repete.
+            </p>
+          </figure>
+          <p class="texto">
+            O pré-natal melhorou igual nas duas metades. As internações evitáveis e a morte de bebês caíram nas duas, mas
+            menos onde chegou mais emenda. Isso não quer dizer que o posto piorou. Boa parte da emenda reforça o dinheiro do
+            hospital, e hospital com mais dinheiro costuma internar mais. O que dá para dizer é que, onde chegou mais
+            dinheiro, esses números não melhoraram mais.
+          </p>
         </section>
 
         <section class="caixa">
@@ -271,17 +340,14 @@ const taxa = (v: number) => decimal(v);
               tamanhos. A prefeitura pode ter gastado a emenda no ano seguinte.
             </li>
             <li>
-              <strong>Se a emenda melhorou a saúde.</strong> A mortalidade de bebês é um número só, muda devagar e depende
-              de saneamento, renda e pré-natal. Dinheiro para o funcionamento pode ter encurtado fila ou garantido remédio
-              sem mexer nela. E no meio do caminho houve a pandemia. Também não dá para dizer que não serviu: sem a emenda,
-              talvez a situação tivesse piorado.
+              <strong>Que a emenda não serviu.</strong> Medimos quatro números. Dinheiro para o funcionamento pode ter
+              encurtado fila, garantido remédio ou exame sem mexer neles. E a comparação mostra que onde chegou mais dinheiro
+              não melhorou mais, não o que teria acontecido sem ele.
             </li>
             <li>
-              <strong>Se o repasse normal do SUS encolheu.</strong> Medimos o gasto total da prefeitura, não o dinheiro que o
-              Ministério da Saúde manda pela regra de sempre, sem emenda.
-            </li>
-            <li>
-              <strong>As emendas de bancada.</strong> O Ministério da Saúde não publica o destino delas nessas planilhas.
+              <strong>Se o país gastaria o mesmo com saúde sem emenda.</strong> Na cidade, a emenda vem por cima do repasse
+              normal. No orçamento federal, o dinheiro da saúde é um só: o que vai por emenda pode ter deixado de ir por outro
+              caminho, para outro lugar.
             </li>
             <li>
               <strong>{d.ultimoAno + 1} em diante.</strong> A série para em {d.ultimoAno}, o último ano das planilhas que usamos.
@@ -306,6 +372,7 @@ const taxa = (v: number) => decimal(v);
           <ul>
             <li>Ministério da Saúde, Fundo Nacional de Saúde</li>
             <li>Tesouro Nacional, SICONFI</li>
+            <li>DATASUS: internações (SIH), nascimentos (SINASC) e óbitos (SIM)</li>
             <li>IBGE</li>
           </ul>
         </div>
@@ -430,15 +497,21 @@ const taxa = (v: number) => decimal(v);
                   font-style: normal; font-size: 13px; font-weight: 700; color: var(--papel); }
   .legenda i.resto { background: #d9d2c0; }
   .cidades .linha { grid-template-columns: minmax(0, 1fr) 150px 110px; }
-  .grupos .linha { grid-template-columns: minmax(0, 1fr) 130px 170px; }
+  .grupos .linha { grid-template-columns: minmax(0, 1fr) 120px 170px; }
   .grupos .linha span:first-child { display: flex; flex-direction: column; gap: 2px; }
-  .mortes .linha { grid-template-columns: minmax(0, 1fr) 110px 110px 80px; }
+  .repasse .linha { grid-template-columns: minmax(0, 1fr) 130px 100px 100px; }
+  .repasse .linha span:first-child, .indicadores .linha span { display: flex; flex-direction: column; gap: 2px; }
+  .indicadores .linha { grid-template-columns: minmax(0, 1fr) 130px 130px; align-items: start; }
+  .indicadores .linha .d { align-items: flex-end; }
+  .coluna > i.base { width: 64%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box;
+                     font-style: normal; font-size: 13px; font-weight: 700; color: var(--papel); }
   @media (max-width: 640px) {
     .pilha { width: 82%; }
     .pilha i.base { font-size: 11px; }
     .coluna strong { font-size: 10px; }
     .cidades .linha { grid-template-columns: minmax(0, 1fr) 84px 70px; }
     .grupos .linha { grid-template-columns: minmax(0, 1fr) 76px 90px; }
-    .mortes .linha { grid-template-columns: minmax(0, 1fr) 72px 72px 52px; }
+    .repasse .linha { grid-template-columns: minmax(0, 1fr) 78px 62px 62px; }
+    .indicadores .linha { grid-template-columns: minmax(0, 1fr) 84px 84px; }
   }
 </style>

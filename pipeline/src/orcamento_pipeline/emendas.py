@@ -96,7 +96,8 @@ def main() -> None:
         destinos = [(ibge, grupo(r["Natureza Jurídica"]), v)]
         if r["Código do Favorecido"].strip() == fns.BANCO_DO_BRASIL and area == "Saúde":
             te = r["Tipo de Emenda"]
-            tipo = "Comissão" if "Comiss" in te else "Individual" if "Individual" in te else "outro"
+            tipo = ("Comissão" if "Comiss" in te else "Bancada" if "Bancada" in te else "Relator" if "Relator" in te
+                    else "Individual" if "Individual" in te else "outro")
             partes = divisor.partes(int(ano), tipo, r["Nome do Autor da Emenda"])
             if partes:
                 destinos = [(p.ibge, grupo(p.natureza), v * p.fracao) for p in partes]

@@ -16,11 +16,16 @@ import css from "../../components/emendas/mapa-emendas.css?raw";
 import js from "../../components/emendas/mapa-emendas.js?raw";
 import { mapaAutores } from "../../lib/politicos";
 
-interface Resumo { versao: string; base: string; anos: number[]; municipios: number; emendas: number; total_mil: number; fonte: string }
+interface Resumo { versao: string; base: string; anos: number[]; municipios: number; emendas: number; total_mil: number; brasilia_mil?: number; fonte: string }
 const arquivos = import.meta.glob<Resumo>("../../../public/data/emendas-mapa/resumo.json", { eager: true, import: "default" });
 const r: Resumo | null = Object.values(arquivos)[0] ?? null;
 const base = r ? (import.meta.env.DEV ? `/data/emendas-mapa/${r.versao}` : r.base) : "";
 const anos = r ? `${r.anos[0]}–${r.anos.at(-1)}` : "";
+// A nota de Brasília, na caixinha do "?": o valor sai do resumo, para não envelhecer quando os dados mudam.
+const brasilia = r?.brasilia_mil && r.total_mil
+  ? `R$ ${Math.round(r.brasilia_mil / 1e6)} bilhões, ${Math.round((100 * r.brasilia_mil) / r.total_mil)}% de tudo`
+  : "uma parte grande do total";
+const marcacao = html.replace("{{BRASILIA}}", brasilia);
 // slug do autor (como nas emendas) → /politicos/<uf>/<nome>, para o nome na lista levar à página da pessoa.
 const politicos = mapaAutores();
 ---
@@ -30,7 +35,7 @@ const politicos = mapaAutores();
     <EmendasAbas ativa="mapa" compacto />
   </div>
   {r
-    ? <div class="mapa-emendas" data-base={base} data-versao={r.versao} set:html={html} />
+    ? <div class="mapa-emendas" data-base={base} data-versao={r.versao} set:html={marcacao} />
     : <div class="wrap"><p class="sem-dados">Os dados do mapa ainda não foram gerados (<code>uv run emendas-mapa</code>).</p></div>}
 </Base>
 

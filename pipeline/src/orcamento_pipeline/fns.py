@@ -1,6 +1,6 @@
 """Propostas do Fundo Nacional de Saúde: a cidade de destino das emendas de saúde.
 
-    uv run fns                 # baixa o que falta (27 UFs, 2016–2024 individuais; 2024 também de comissão)
+    uv run fns                 # baixa o que falta: 27 UFs, 2016–2024, todos os tipos de emenda que o FNS tem em cada ano
     uv run fns --forcar        # baixa tudo de novo
     uv run fns --conferir      # só lê o que já está baixado e mostra o resumo
 
@@ -18,22 +18,29 @@ Fonte: Ministério da Saúde, Fundo Nacional de Saúde, consulta de propostas
 (https://consultafns.saude.gov.br/). Um POST para `recursos/proposta/planilha` com
 `{"sgUf", "ano", "tpEmenda"}` devolve a planilha daquela UF e ano.
 
+Os tipos: individual, de bancada (a obrigatória e a outra), de comissão e de relator, conforme o FNS
+lista para cada ano (`recursos/proposta/tipos-emenda-por-ano`). O apelido do FNS ("RELATOR GERAL",
+"BANCADA DO ACRE") bate com o autor do Portal; só o da comissão não bate, e ela vale pelo ano inteiro.
+
 Limites conhecidos:
-- só há planilha de emenda individual (2016 em diante) e de comissão (2024). As de bancada voltam
-  vazias, então o que foi pago ao Banco do Brasil por bancada continua aparecendo em Brasília;
 - o ano da planilha é o ano da proposta, e o do Portal é o do pagamento. Os totais batem de perto
-  (2023: R$ 10,1 bi no FNS contra R$ 10,0 bi no Portal; 2024: R$ 12,3 bi contra R$ 12,0 bi);
+  (individuais: 2023, R$ 10,1 bi no FNS contra R$ 10,0 bi no Portal; 2024, R$ 12,3 bi contra R$ 12,0 bi);
 - o que não é saúde (assistência social, sobretudo) não está no FNS e fica como está.
 
-As planilhas ficam em data/raw/fns/<tipo>/<UF>_<ano>.xlsx.
+As planilhas ficam em data/raw/fns/propostas-<tipo>/<UF>_<ano>.xlsx. Só os destinos (ano,
+parlamentar, fundo e peso) vão para pipeline/referencia/fns-destinos.json.gz, que a publicação automática
+usa: ela não baixa as planilhas. Depois de `uv run fns`, commitar essa cópia.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import re
 import unicodedata
+import time
+import urllib.error
 import urllib.request
 import warnings
 from collections import defaultdict
@@ -52,11 +59,14 @@ PASTA = c.RAIZ / "data" / "raw" / "fns"
 FONTE = "Ministério da Saúde, Fundo Nacional de Saúde: propostas de emenda parlamentar"
 BANCO_DO_BRASIL = "00000000000191"
 UFS = sorted(c.SIGLAS.values())
-ANOS_INDIVIDUAL = range(2016, 2025)
-ANOS_COMISSAO = (2024,)
-PEDIDOS = [("INDIVIDUAL", uf, ano) for ano in ANOS_INDIVIDUAL for uf in UFS] + \
-          [("COMISSAO", uf, ano) for ano in ANOS_COMISSAO for uf in UFS]
+ANOS = range(2016, 2025)   # a partir de 2025 o Portal já registra o fundo que recebeu
+URL_TIPOS = "https://consultafns.saude.gov.br/recursos/proposta/tipos-emenda-por-ano"
+# Os tipos como o FNS chama, a pasta de cada um e o tipo do Portal (tipo_curto em explorador_emendas.py).
+TIPOS = {"INDIVIDUAL": ("propostas-individuais", "Individual"), "COMISSAO": ("propostas-comissao", "Comissão"),
+         "BANCADA": ("propostas-bancada", "Bancada"), "BANCADA OBRIGATÓRIA": ("propostas-bancada-obrigatoria", "Bancada"),
+         "RELATORIA": ("propostas-relatoria", "Relator")}
 VAZIA = 4000        # planilha só com o cabeçalho tem cerca de 3,6 kB
+TENTATIVAS = 4
 AO_MESMO_TEMPO = 3  # o serviço do FNS monta cada planilha na hora; mais do que isso derruba
 
 
@@ -74,11 +84,20 @@ def reais(x) -> float:
     return float(t.replace(".", "").replace(",", ".") or 0)
 
 
-PASTAS = {"INDIVIDUAL": "propostas-individuais", "COMISSAO": "propostas-comissao"}
-
-
 def arquivo(tipo: str, uf: str, ano: int) -> Path:
-    return PASTA / PASTAS[tipo] / f"{uf}_{ano}.xlsx"
+    return PASTA / TIPOS[tipo][0] / f"{uf}_{ano}.xlsx"
+
+
+def pedidos_baixados() -> list[tuple[str, str, int]]:
+    """As planilhas que já estão em data/raw/fns, na ordem de TIPOS, ano e UF."""
+    return [(t, uf, a) for t in TIPOS for a in ANOS for uf in UFS if arquivo(t, uf, a).exists()]
+
+
+def tipos_do_ano(ano: int) -> list[str]:
+    """Os tipos de emenda que o FNS tem naquele ano (a mesma consulta que a página dele faz)."""
+    req = urllib.request.Request(f"{URL_TIPOS}?ano={ano}", headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=120, context=CONTEXTO_TLS) as resp:
+        return [t for t in json.load(resp)["resultado"] if t in TIPOS]
 
 
 def baixar_um(tipo: str, uf: str, ano: int, forcar: bool) -> str:
@@ -89,8 +108,15 @@ def baixar_um(tipo: str, uf: str, ano: int, forcar: bool) -> str:
     corpo = json.dumps({"sgUf": uf, "ano": str(ano), "tpEmenda": tipo}).encode()
     req = urllib.request.Request(URL, data=corpo, method="POST",
                                  headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=1800, context=CONTEXTO_TLS) as resp:
-        dados = resp.read()
+    for tentativa in range(TENTATIVAS):
+        try:
+            with urllib.request.urlopen(req, timeout=1800, context=CONTEXTO_TLS) as resp:
+                dados = resp.read()
+            break
+        except (urllib.error.URLError, OSError) as erro:   # o FNS derruba conexões de vez em quando
+            if tentativa == TENTATIVAS - 1:
+                return f"{tipo} {uf} {ano}: falhou ({erro}); rode de novo para tentar só as que faltam"
+            time.sleep(30 * (tentativa + 1))
     parcial = alvo.with_suffix(".parte")
     parcial.write_bytes(dados)
     parcial.replace(alvo)
@@ -98,8 +124,10 @@ def baixar_um(tipo: str, uf: str, ano: int, forcar: bool) -> str:
 
 
 def baixar(forcar: bool = False) -> None:
+    pedidos = [(t, uf, a) for a in ANOS for t in tipos_do_ano(a) for uf in UFS]
+    print(f"{len(pedidos)} planilhas no FNS ({len(pedidos) - len(pedidos_baixados())} a baixar)", flush=True)
     with ThreadPoolExecutor(max_workers=AO_MESMO_TEMPO) as pool:
-        for linha in pool.map(lambda p: baixar_um(*p, forcar), PEDIDOS):
+        for linha in pool.map(lambda p: baixar_um(*p, forcar), pedidos):
             if linha:
                 print(linha, flush=True)
 
@@ -182,11 +210,11 @@ class Proposta:
 def propostas():
     """Cada linha paga das planilhas já baixadas."""
     ibge_de = casador()
-    for tipo, uf, ano in PEDIDOS:
+    for tipo, uf, ano in pedidos_baixados():
         caminho = arquivo(tipo, uf, ano)
         if not caminho.exists() or caminho.stat().st_size < VAZIA:
             continue
-        nosso_tipo = "Individual" if tipo == "INDIVIDUAL" else "Comissão"
+        nosso_tipo = TIPOS[tipo][1]
         for r in _linhas_da_planilha(caminho):
             proposta, pago = reais(r.get("valor_proposta")), reais(r.get("valor_pago"))
             if pago <= 0:
@@ -201,8 +229,11 @@ def propostas():
                            " ".join(str(r.get("tipo") or "").upper().split()), chave(r.get("apelido")), v)
 
 
-def ler() -> Divisor:
-    """Lê as planilhas já baixadas e monta o divisor."""
+REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "fns-destinos.json.gz"
+NATUREZA = {"Fundo Público da Administração Municipal": "M", "Fundo Público da Administração Estadual": "E"}
+
+
+def _pesos_das_planilhas():
     pesos: dict[tuple, dict[tuple, float]] = defaultdict(lambda: defaultdict(float))
     sem_ibge = total = 0.0
     for p in propostas():
@@ -212,7 +243,44 @@ def ler() -> Divisor:
             continue
         autor = "" if p.tipo == "Comissão" else p.autor
         pesos[(p.ano, p.tipo, autor)][(p.ibge, p.uf, p.municipio, p.entidade, p.cnpj, p.natureza)] += p.valor
-    return Divisor(pesos, sem_ibge, total)
+    return pesos, sem_ibge, total
+
+
+def gravar_referencia(pesos, sem_ibge: float, total: float) -> None:
+    """Só os destinos, em pipeline/referencia/: a publicação automática não baixa as planilhas do FNS.
+    Cada fundo aparece uma vez em "fundos"; cada ano, tipo e parlamentar lista [índice do fundo, R$]."""
+    fundos = sorted({d for ds in pesos.values() for d in ds})
+    indice = {d: i for i, d in enumerate(fundos)}
+    doc = {"fonte": FONTE, "sem_ibge": round(sem_ibge), "total": round(total),
+           "fundos": [[*d[:5], NATUREZA[d[5]]] for d in fundos],
+           "destinos": {f"{ano}|{tipo}|{autor}": [[indice[d], round(v)] for d, v in sorted(ds.items())]
+                        for (ano, tipo, autor), ds in sorted(pesos.items())}}
+    texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    REFERENCIA.write_bytes(gzip.compress(texto, mtime=0))   # mtime fixo: o arquivo só muda quando o dado muda
+
+
+def _pesos_da_referencia():
+    doc = json.loads(gzip.decompress(REFERENCIA.read_bytes()))
+    natureza = {v: k for k, v in NATUREZA.items()}
+    fundos = [(*f[:5], natureza[f[5]]) for f in doc["fundos"]]
+    pesos = {}
+    for k, ds in doc["destinos"].items():
+        ano, tipo, autor = k.split("|", 2)
+        pesos[(int(ano), tipo, autor)] = {fundos[i]: v for i, v in ds}
+    return pesos, doc["sem_ibge"], doc["total"]
+
+
+def tem_planilhas() -> bool:
+    return bool(pedidos_baixados())
+
+
+def ler() -> Divisor:
+    """O divisor: das planilhas baixadas, quando há; senão, da cópia de referência (publicação automática)."""
+    if tem_planilhas():
+        return Divisor(*_pesos_das_planilhas())
+    if REFERENCIA.exists():
+        return Divisor(*_pesos_da_referencia())
+    return Divisor({}, 0.0, 0.0)
 
 
 def main() -> None:
@@ -222,10 +290,12 @@ def main() -> None:
     a = p.parse_args()
     if not a.conferir:
         baixar(a.forcar)
-    d = ler()
-    print(f"{len(d._partes)} combinações de ano, tipo e parlamentar; R$ {d.total / 1e9:.1f} bi nas planilhas; "
-          f"R$ {d.sem_ibge / 1e6:.0f} mi sem cidade reconhecida")
-    print(f"planilhas em {PASTA.relative_to(c.RAIZ)}")
+    pesos, sem_ibge, total = _pesos_das_planilhas()
+    gravar_referencia(pesos, sem_ibge, total)
+    print(f"{len(pesos)} combinações de ano, tipo e parlamentar; R$ {total / 1e9:.1f} bi nas planilhas; "
+          f"R$ {sem_ibge / 1e6:.0f} mi sem cidade reconhecida")
+    print(f"planilhas em {PASTA.relative_to(c.RAIZ)}; destinos em {REFERENCIA.relative_to(c.RAIZ)} "
+          f"({REFERENCIA.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

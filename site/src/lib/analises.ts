@@ -274,13 +274,44 @@ export const EMENDAS_SAUDE = {
     saudeDepois: es.soma_ou_substitui.saude_por_morador_depois,
     quintos: es.soma_ou_substitui.quintos.map((q) => ({ emenda: q.emenda_a_mais, saude: q.saude_a_mais, cidades: q.cidades })),
   },
-  /** Mortes de bebês antes de 1 ano por mil nascidos, nos cinco grupos de cidades pela emenda acumulada. */
-  mortalidade: {
-    quintos: es.mortalidade_infantil.quintos.map((q) => ({
-      emenda: q.emenda_por_morador, antes: q.antes, depois: q.depois, queda: Math.round(-(q.variacao ?? 0) * 100),
-    })),
-    regioes: es.mortalidade_infantil.por_regiao.map((r) => ({
-      regiao: r.regiao, menos: Math.round(-(r.menos.variacao ?? 0) * 100), mais: Math.round(-(r.mais.variacao ?? 0) * 100),
-    })),
+  /** O dinheiro federal do SUS às prefeituras: quanto veio por emenda, e se o repasse normal encolheu onde a emenda cresceu. */
+  repasse: {
+    serie: es.repasse_regular.serie.map((x) => ({ ano: x.ano, susBi: x.sus_bi, emendaBi: x.emenda_bi, de100: Math.round(x.parte_emenda * 100) })),
+    antes: `${es.repasse_regular.antes[0]} e ${es.repasse_regular.antes.at(-1)}`,
+    depois: `${es.repasse_regular.depois[0]} a ${es.repasse_regular.depois.at(-1)}`,
+    cidades: es.repasse_regular.cidades,
+    /** "2016–17" e "2022–24". */
+    periodo0: `${es.repasse_regular.antes[0]}–${String(es.repasse_regular.antes.at(-1)).slice(2)}`,
+    periodo1: `${es.repasse_regular.depois[0]}–${String(es.repasse_regular.depois.at(-1)).slice(2)}`,
+    /** Para cada R$ 100 a mais de emenda: quanto mudou o repasse normal e o dinheiro federal da saúde (mesmo estado e porte). */
+    regular100: Math.round(es.repasse_regular.regular.mesmo_estado_e_porte.coef * 100),
+    total100: Math.round(es.repasse_regular.total_sus.mesmo_estado_e_porte.coef * 100),
+    quintos: es.repasse_regular.quintos.map((q) => ({ emenda: q.emenda_a_mais, regular: q.regular_a_mais, total: q.sus_a_mais, cidades: q.cidades })),
   },
+  /** Três indicadores: a melhora nos grupos pela emenda, e a mesma comparação entre cidades que partiam do mesmo nível. */
+  indicadores: (["internacoes_evitaveis", "pre_natal_7_consultas", "pre_natal_1o_trimestre", "mortalidade_infantil"] as const)
+    .filter((chave) => chave in es.indicadores).map((chave) => {
+    const ind = (es.indicadores as Record<string, (typeof es.indicadores)["mortalidade_infantil"]>)[chave];
+    const mp = ind.mesmo_ponto_de_partida;
+    const q = ind.quintos;
+    const pre = ind.antes_da_pandemia.quintos;
+    return {
+      chave,
+      nome: { pre_natal_7_consultas: "Grávidas com 7 consultas de pré-natal ou mais", pre_natal_1o_trimestre: "Pré-natal começado nos 3 primeiros meses",
+              mortalidade_infantil: "Bebês que morreram antes de 1 ano", internacoes_evitaveis: "Internações que o posto de saúde evitaria" }[chave],
+      /** O número como pergunta, como na tabela da página. */
+      pergunta: { pre_natal_7_consultas: "De cada 100 grávidas, quantas fizeram 7 consultas de pré-natal ou mais?",
+                  pre_natal_1o_trimestre: "De cada 100 grávidas, quantas começaram o pré-natal nos 3 primeiros meses?",
+                  mortalidade_infantil: "De cada mil bebês, quantos morreram antes de 1 ano?",
+                  internacoes_evitaveis: "De cada mil moradores, quantos foram internados por um problema que o posto de saúde poderia ter cuidado?" }[chave],
+      casas: chave === "mortalidade_infantil" || chave === "internacoes_evitaveis" ? 1 : 0,
+      unidade: chave === "mortalidade_infantil" ? "a cada mil nascidos" : chave === "internacoes_evitaveis" ? "a cada mil moradores" : "de cada 100 grávidas",
+      melhor: ind.melhor,
+      cru: { menos: { antes: q[0].antes, depois: q[0].depois }, mais: { antes: q[q.length - 1].antes, depois: q[q.length - 1].depois } },
+      mesmo: { menos: mp.menos, mais: mp.mais, emendaMenos: mp.menos.emenda_por_morador, emendaMais: mp.mais.emenda_por_morador },
+      antesDaPandemia: { menos: pre[0].diferenca, mais: pre[pre.length - 1].diferenca },
+    };
+  }),
+  periodos: { antes: `${es.indicadores.mortalidade_infantil.antes[0]} a ${es.indicadores.mortalidade_infantil.antes.at(-1)}`,
+              depois: `${es.indicadores.mortalidade_infantil.depois[0]} a ${es.indicadores.mortalidade_infantil.depois.at(-1)}` },
 };

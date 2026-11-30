@@ -68,3 +68,55 @@ def test_em_quintos_corta_dentro_de_cada_porte():
     q = a.em_quintos(linhas, lambda l: l["v"], lambda l: l["faixa"])
     assert [len(x) for x in q] == [4, 4, 4, 4, 4]
     assert {l["faixa"] for l in q[0]} == {0, 1} and max(l["v"] for l in q[0]) == 1
+
+
+def item(conta, valor, coluna="Receitas Brutas Realizadas"):
+    return {"coluna": coluna, "conta": f"{conta} - nome da conta", "valor": valor}
+
+
+def test_sus_federal_nos_tres_planos_de_contas():
+    # até 2017: uma conta só
+    assert a.sus_federal([item("1.7.2.1.33.00.00", 100.0), item("2.4.7.1.01.00.00", 5.0)]) == 100.0
+    # 2018–2021: blocos de custeio e de investimento, correntes e de capital; convênio fica fora
+    antigos = [item("1.7.1.8.03.0.0", 80.0), item("1.7.1.8.03.1.0", 50.0), item("1.7.1.8.04.0.0", 3.0),
+               item("2.4.1.8.03.0.0", 2.0), item("2.4.1.8.04.0.0", 1.0), item("1.7.1.8.10.1.0", 9.0)]
+    assert a.sus_federal(antigos) == 86.0
+    # 2022 em diante: o total da conta, ou a soma dos blocos quando a prefeitura só lança os blocos
+    assert a.sus_federal([item("1.7.1.3.00.0.0", 110.0), item("1.7.1.3.50.0.0", 108.0), item("2.4.1.1.00.0.0", 2.0)]) == 112.0
+    assert a.sus_federal([item("1.7.1.3.50.0.0", 70.0), item("1.7.1.3.51.0.0", 5.0)]) == 75.0
+    # o que vem do estado (1.7.2.3) e as deduções não contam
+    assert a.sus_federal([item("1.7.2.3.00.0.0", 16.0), item("1.7.1.3.00.0.0", 1.0, "Outras Deduções da Receita")]) is None
+
+
+def test_referencia_dos_destinos_volta_igual(tmp_path, monkeypatch):
+    monkeypatch.setattr(fns, "REFERENCIA", tmp_path / "fns-destinos.json.gz")
+    fundo = ("1100015", "RO", "ALTA FLORESTA D'OESTE", "FUNDO MUNICIPAL DE SAUDE", "123", "Fundo Público da Administração Municipal")
+    estado = ("1100205", "RO", "PORTO VELHO", "FUNDO ESTADUAL DE SAUDE", "456", "Fundo Público da Administração Estadual")
+    pesos = {(2024, "Bancada", "bancada de rondonia"): {fundo: 300.0, estado: 100.0}}
+    fns.gravar_referencia(pesos, 0.0, 400.0)
+    volta, _, total = fns._pesos_da_referencia()
+    assert volta == pesos and total == 400
+    p = fns.Divisor(volta, 0.0, total).partes(2024, "Bancada", "BANCADA DE RONDONIA")
+    assert [round(x.fracao, 2) for x in p] == [0.75, 0.25] and p[1].natureza.endswith("Estadual")
+
+
+def test_com_controle_tira_o_ponto_de_partida():
+    # Quem parte de baixo sobe mais (y = −0,5 z), e por acaso recebe mais (x = −z + ruído): sem controlar z,
+    # x parece ajudar; controlando, o efeito de x é zero.
+    linhas = []
+    for i in range(40):
+        z = float(i % 10)
+        x = -z + (0.5 if i % 3 == 0 else -0.5 if i % 3 == 1 else 0.0)
+        linhas.append({"g": "A", "x": x, "z": z, "y": 10 - 0.5 * z, "w": 1 + i % 4})
+    b, ep = a.com_controle(linhas, lambda l: l["g"], "x", "z", "y", "w")
+    assert abs(b) < 1e-9
+    b_sem, _ = a.dentro_do_grupo(linhas, lambda l: l["g"], "x", "y")
+    assert b_sem > 0.3
+
+
+def test_lista_das_internacoes_sensiveis_a_atencao_primaria():
+    sim = ["I10", "I110", "E119", "J45", "J181", "N390", "A09", "K920", "O230", "A150", "B54"]
+    # J18.9 (pneumonia sem especificação) fica fora da portaria: só a J18.1 entra
+    nao = ["J189", "J180", "N39", "N391", "I21", "S720", "O80", "C50", "A20", "K930", "J15"]
+    assert all(a.sensivel_a_atencao_primaria(x) for x in sim), [x for x in sim if not a.sensivel_a_atencao_primaria(x)]
+    assert not any(a.sensivel_a_atencao_primaria(x) for x in nao), [x for x in nao if a.sensivel_a_atencao_primaria(x)]

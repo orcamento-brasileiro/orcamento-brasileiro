@@ -46,6 +46,12 @@ versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar ou
      "vencimentos": {"fechamento": "2026-10", "anos": {"2027": R$ bi, …}, "meses": [["2027-03", R$ bi], …],
                      "total": R$ bi}}
 O ano em andamento entra em "fatores" com os meses até "fatores_ate".
+"paises" (opcional) é a comparação com outros países, do World Economic Outlook do FMI (api.imf.org), no último
+ano fechado: {"fonte", "url", "ano", "atualizado": "2026-09", "lista": [[código, nome, dívida bruta do governo
+geral em % do PIB, juros líquidos em % do PIB], …]}, da maior dívida para a menor. Os juros líquidos são o
+resultado primário menos o resultado nominal (GGXONLB_NGDP − GGXCNL_NGDP). A dívida do Brasil na conta do FMI é
+maior que a DBGG do Banco Central porque inclui os títulos do Tesouro na carteira do próprio Banco Central.
+
 "vencimentos" não segue "meses": é a foto do último RMD. "anos" soma os meses de vencimento que a aba 3.4
 detalha (60 meses a partir do fechamento: o primeiro e o último ano vêm incompletos), "meses" são os 6
 maiores e "total" é a soma do que foi lido (o que vence depois dos 60 meses fica de fora).
@@ -67,6 +73,7 @@ import shutil
 import unicodedata
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 import zipfile
 from datetime import date, datetime, timezone
 
@@ -82,7 +89,7 @@ SAIDA = c.RAIZ / "site" / "public" / "data" / "federal" / "divida.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "divida-federal.json"
 PRIMEIRO_ANO = 2014
 FONTE = ("Tesouro Nacional, Relatório Mensal da Dívida (anexo); Banco Central, séries 13761, 13762, 4607, 5751, "
-         "4382, 4513, 3546, 432 e 13522 do SGS")
+         "4382, 4513, 3546, 432 e 13522 do SGS; FMI, World Economic Outlook (comparação com outros países)")
 
 MESES_PT = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9,
             "out": 10, "nov": 11, "dez": 12}
@@ -108,6 +115,15 @@ CAIXA = {"reserva de liquidez": "valor", "indice de liquidez": "meses"}
 SERIES_NOVAS = {"dlsp_pib": 4513, "reservas": 3546, "selic": 432, "ipca12": 13522}
 DIARIAS = {432}
 MENSAIS_NOVOS = (*SERIES_NOVAS, "custo_interna", "custo_emissao")
+
+# Comparação com outros países: World Economic Outlook do FMI, pela API de dados (SDMX 2.1).
+FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/{paises}.{indicadores}.A?startPeriod={ano}&endPeriod={ano}"
+FMI_PAGINA = "https://www.imf.org/en/Publications/WEO/weo-database"
+# Dívida bruta, resultado nominal e resultado primário do governo geral, em % do PIB.
+FMI_INDICADORES = {"GGXWDG_NGDP": "divida", "GGXCNL_NGDP": "nominal", "GGXONLB_NGDP": "primario"}
+PAISES = {"BRA": "Brasil", "JPN": "Japão", "ITA": "Itália", "USA": "Estados Unidos", "FRA": "França",
+          "GBR": "Reino Unido", "DEU": "Alemanha", "CHN": "China", "IND": "Índia", "ZAF": "África do Sul",
+          "MEX": "México", "ARG": "Argentina", "CHL": "Chile", "COL": "Colômbia"}
 
 
 def _get(url: str, timeout: int = 120) -> bytes:
@@ -243,6 +259,36 @@ def cronograma(ws) -> dict:
     maiores = sorted(por_mes.items(), key=lambda mv: (-mv[1], mv[0]))[:6]
     return {"fechamento": fechamento, "anos": {a: round(v, 1) for a, v in anos.items()},
             "meses": [[m, round(v, 1)] for m, v in maiores], "total": round(sum(por_mes.values()), 1)}
+
+
+def ler_fmi(xml: bytes, ano: int) -> dict:
+    """A resposta do FMI (SDMX 2.1, uma <Series> por país e indicador) como o bloco "paises" do JSON: de cada
+    país de PAISES, a dívida bruta e os juros líquidos (primário menos nominal) de `ano`, em % do PIB.
+    País sem um dos três números fica de fora; sem o Brasil, não há comparação."""
+    nome = lambda el: el.tag.rsplit("}", 1)[-1]
+    valores: dict[str, dict[str, float]] = {}
+    atualizado = ""
+    for serie in ET.fromstring(xml).iter():
+        if nome(serie) != "Series" or serie.get("COUNTRY") not in PAISES:
+            continue
+        chave = FMI_INDICADORES.get(serie.get("INDICATOR", ""))
+        for obs in serie:
+            if chave and obs.get("TIME_PERIOD") == str(ano) and obs.get("OBS_VALUE") not in (None, "", "NaN"):
+                valores.setdefault(serie.get("COUNTRY"), {})[chave] = float(obs.get("OBS_VALUE"))
+        if m := re.fullmatch(r"(\d{1,2})/\d{1,2}/(\d{4})", serie.get("COUNTRY_UPDATE_DATE", "")):
+            atualizado = max(atualizado, f"{m.group(2)}-{int(m.group(1)):02d}")
+    lista = [[cod, PAISES[cod], round(v["divida"], 1), round(v["primario"] - v["nominal"], 1)]
+             for cod, v in valores.items() if len(v) == len(FMI_INDICADORES)]
+    if not any(linha[0] == "BRA" for linha in lista):
+        raise ValueError(f"FMI: sem os números do Brasil em {ano}")
+    lista.sort(key=lambda linha: (-linha[2], linha[1]))
+    return {"fonte": "FMI, World Economic Outlook", "url": FMI_PAGINA, "ano": ano, "atualizado": atualizado,
+            "lista": lista}
+
+
+def paises_fmi(ano: int) -> dict:
+    """A comparação com outros países em `ano`, baixada do FMI."""
+    return ler_fmi(_get(FMI.format(paises="+".join(PAISES), indicadores="+".join(FMI_INDICADORES), ano=ano)), ano)
 
 
 def _opcional(nome: str, ler):
@@ -419,11 +465,11 @@ def manter_anteriores(doc: dict, anterior: dict | None) -> list[str]:
     anterior = anterior or {}
     de = lambda vetor: [dict(zip(anterior.get("meses", []), vetor)).get(m) for m in doc["meses"]]
     mantidos = []
-    for campo in (*MENSAIS_NOVOS, "caixa", "vencimentos"):
+    for campo in (*MENSAIS_NOVOS, "caixa", "vencimentos", "paises"):
         if campo in doc or campo not in anterior:
             continue
         velho = anterior[campo]
-        doc[campo] = (velho if campo == "vencimentos" else
+        doc[campo] = (velho if campo in ("vencimentos", "paises") else
                       {k: de(v) for k, v in velho.items()} if campo == "caixa" else de(velho))
         mantidos.append(campo)
     return mantidos
@@ -457,6 +503,10 @@ def _novos(doc: dict) -> list[str]:
     if v := doc.get("vencimentos"):
         frases.append(f"vencimentos (fechamento {v['fechamento']}): R$ {v['total']} bi em {len(v['anos'])} anos, "
                       f"maior mês {v['meses'][0][0]} com R$ {v['meses'][0][1]} bi")
+    if p := doc.get("paises"):
+        brasil = next(linha for linha in p["lista"] if linha[0] == "BRA")
+        frases.append(f"países (FMI, {p['ano']}): {len(p['lista'])}; Brasil com dívida de {brasil[2]}% e juros de "
+                      f"{brasil[3]}% do PIB")
     return frases
 
 
@@ -487,6 +537,9 @@ def main() -> None:
         bc[serie] = _opcional(f"série {serie} do SGS", lambda: sgs(serie, diaria=serie in DIARIAS))
     referencia = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
     doc = montar(anexo, bc, nome, url)
+    # O último ano fechado: o anterior ao do relatório.
+    if paises := _opcional("FMI (outros países)", lambda: paises_fmi(int(doc["rmd"]["mes"][:4]) - 1)):
+        doc["paises"] = paises
     if mantidos := manter_anteriores(doc, referencia):
         print(f"  aviso: mantidos da cópia versionada: {', '.join(mantidos)}", flush=True)
     try:

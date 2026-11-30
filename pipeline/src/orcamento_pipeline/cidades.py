@@ -50,6 +50,9 @@ COL_EMPENHADO = "Despesas Empenhadas"
 COL_PAGO = "Despesas Pagas"
 CONTA_TOTAL = "Despesas Exceto Intraorçamentárias"
 IBGE_DF = 53
+# Desde 2026 o SICONFI lista também "Brasília" como município (esfera "M"), sem DCA própria: as contas
+# são do DF (53). Se entrasse em municipios.json, viraria uma segunda /cidades/df/brasilia, vazia.
+IBGE_BRASILIA = 5300108
 PRIMEIRO_ANO = 2014  # a DCA de 2013 vem vazia na API
 
 # Faixas de população para comparar cada cidade com as de porte parecido.
@@ -439,6 +442,11 @@ def _gravar(doc: dict, saida: Path) -> None:
     print(f"  {com} de {len(doc['cidades'])} com DCA -> {saida.relative_to(RAIZ)} ({saida.stat().st_size / 1e6:.1f} MB)")
 
 
+def municipios_de(entes: list[dict]) -> list[dict]:
+    """Os municípios e o DF, que no site é a página de Brasília; o registro municipal de Brasília fica de fora."""
+    return [e for e in entes if e["esfera"] in ("M", "D") and e["cod_ibge"] != IBGE_BRASILIA]
+
+
 def main() -> None:
     hoje = date.today()
     p = argparse.ArgumentParser(prog="cidades", description=__doc__,
@@ -472,7 +480,7 @@ def main() -> None:
     _gravar_anos(por_ano(resumos, anos_estados, lambda _pop: 0, pops), PASTA_ANOS / "estados")
 
     if not args.so_estados:
-        municipios = [e for e in todos if e["esfera"] in ("M", "D")]
+        municipios = municipios_de(todos)
         if args.limite:
             municipios = municipios[: args.limite]
         # Histórico: anos anteriores que já estão no cache (importados com `uv run finbra`) entram

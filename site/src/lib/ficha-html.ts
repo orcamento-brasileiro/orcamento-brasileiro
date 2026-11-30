@@ -137,7 +137,7 @@ export function areasHtml(ctx: Contexto): string {
 
   return `<section class="areas">
     <div class="areas-topo">
-      <h2>Para onde vai o dinheiro</h2>
+      <h2 data-titulo-bloco>Para onde vai o dinheiro</h2>
       <p>Gasto por morador em cada área.${grupo ? ` O traço mostra a mediana ${grupo}.` : ""}</p>
     </div>
     <div class="tabela" role="table" aria-label="Gasto por área em ${ctx.ano}">
@@ -211,7 +211,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
     ].sort((a, b) => b.v - a.v).concat([{ frase: "obras e equipamentos", v: natureza.investimentos }]).filter((t) => t.v > 0);
     partes.push(`<section class="bloco">
       <div class="texto">
-        <h2>Com o quê gasta</h2>
+        <h2 data-titulo-bloco>Com o quê gasta</h2>
         <p>De cada R$ 100 que ${quem} gastou em ${natureza.ano}, ${principais.map((t, k) => `<strong>R$ ${emCem(t.v)}</strong> ${k === 0 ? "foram " : ""}para ${t.frase}`).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p>
         <p class="menor"><strong>Serviços, materiais e contas do dia a dia</strong> é tudo o que ${municipal ? "a prefeitura" : "o governo"} gasta para funcionar
           e que não é salário de servidor: ${municipal
@@ -242,7 +242,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       : [];
     partes.push(`<section class="bloco">
       <div class="texto">
-        <h2>De onde vem o dinheiro</h2>
+        <h2 data-titulo-bloco>De onde vem o dinheiro</h2>
         <p>Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>,
           ou ${porPessoa(contas.receita / f.pop)} por morador. De cada R$ 100,
           <strong>R$ ${emCem}</strong> ${emCem === 1 ? "foi arrecadado" : "foram arrecadados"} por ${municipal ? "ela mesma" : "ele mesmo"};
@@ -307,7 +307,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
     const frente = f.total[0] ? inss.total / f.total[0] : null;
     partes.push(`<section class="bloco">
       <div class="texto">
-        <h2>O que chega direto às pessoas</h2>
+        <h2 data-titulo-bloco>O que chega direto às pessoas</h2>
         <p>Além do que ${quem} gasta, o governo federal paga aposentadorias, pensões e auxílios do INSS direto a quem tem direito.
           Em ${inss.ano}, foram <strong>${moedaExtenso(inss.total)}</strong> ${esc(ctx.onde)}, ou ${porPessoa(inss.total / f.pop)} por morador.${frente === null ? "" : frente >= 1
             ? ` É mais do que todo o gasto ${deQuem} no ano.` : ` Equivale a ${pct(frente)} de todo o gasto ${deQuem} no ano.`}</p>

@@ -1,0 +1,93 @@
+---
+/**
+ * Um assunto da página de cidade, fechado: a pergunta, a resposta curta e "Ver detalhes". Aberto,
+ * mostra o componente de sempre (o conteúdo do slot), sem o título dele, que a pergunta substitui.
+ * Se o componente não desenhou nada (sem dados para aquele lugar), o bloco inteiro some.
+ *
+ * É um <details>: abre sem JavaScript e o "procurar na página" do navegador acha o texto fechado.
+ * O script abaixo abre o bloco quando o endereço aponta para ele (#emendas) ou para algo dentro dele.
+ */
+interface Props {
+  id: string;
+  pergunta: string;
+  /** A resposta curta, em HTML (pode ter <strong>). Sem ela, a linha mostra só a pergunta. */
+  resposta?: string | null;
+  /** Para a parte que só existe no ano mais recente: some ao escolher outro ano (lib/troca-de-ano.ts). */
+  soPadrao?: string;
+  /** Quando a resposta muda com o ano: o nome da parte que lib/troca-de-ano.ts redesenha. */
+  parteResposta?: string;
+}
+const { id, pergunta, resposta, soPadrao, parteResposta } = Astro.props;
+let corpo = (await Astro.slots.render("default")).trim();
+// O título do componente repete a pergunta: marca o primeiro, que o CSS esconde dentro do bloco.
+// As partes de lib/ficha-html.ts já vêm marcadas (o navegador as redesenha ao trocar de ano).
+if (corpo && !corpo.includes("data-titulo-bloco")) corpo = corpo.replace(/<h2\b/, "<h2 data-titulo-bloco");
+---
+
+{corpo && (
+  <details class="bloco" id={id} data-so-padrao={soPadrao}>
+    <summary>
+      <h3 class="pergunta">{pergunta}</h3>
+      {(resposta || parteResposta) && <span class="resposta" data-parte={parteResposta} set:html={resposta ?? ""} />}
+      <span class="ver" aria-hidden="true">
+        <span class="abrir">Ver detalhes</span><span class="fechar">Fechar</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4l4 4 4-4"></path></svg>
+      </span>
+    </summary>
+    <div class="corpo" set:html={corpo} />
+  </details>
+)}
+
+<script>
+  /** Abre o bloco apontado pelo endereço (#emendas, ou algo dentro de um bloco) e rola até ele. */
+  function abrirAlvo() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const alvo = document.getElementById(id);
+    const bloco = alvo?.closest<HTMLDetailsElement>("details.bloco");
+    if (!alvo || !bloco || bloco.open) return;
+    bloco.open = true;
+    alvo.scrollIntoView();
+  }
+  addEventListener("hashchange", abrirAlvo);
+  abrirAlvo();
+</script>
+
+<style>
+  .bloco { border-top: 1px solid var(--regra); }
+  summary {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline;
+    padding: 18px 0; cursor: pointer; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover .pergunta, summary:hover .ver { color: var(--verde-escuro); }
+  summary:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .pergunta { grid-column: 1; font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; }
+  .resposta { grid-column: 2; font-size: 17px; line-height: 1.45; color: var(--texto-2); }
+  .resposta :global(strong) { color: var(--tinta); font-weight: 600; }
+  .ver {
+    grid-column: 3; align-self: center; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14.5px; font-weight: 600; color: var(--verde); white-space: nowrap;
+  }
+  .ver > span { text-decoration: underline; text-underline-offset: 3px; }
+  .fechar { display: none; }
+  details[open] > summary .abrir { display: none; }
+  details[open] > summary .fechar { display: inline; }
+  details[open] > summary svg { transform: rotate(180deg); }
+  /* Aberto, a resposta curta sai: o parágrafo completo do componente diz o mesmo, com mais detalhe. */
+  details[open] > summary .resposta { visibility: hidden; }
+
+  .corpo { padding-bottom: 8px; }
+  /* O componente traz o próprio título, a linha de cima e o espaço do topo: dentro do bloco, sobram. */
+  .corpo :global(h2[data-titulo-bloco]), .corpo :global(.sobretitulo) { display: none; }
+  .corpo > :global(section:first-child), .corpo > :global(.ficha > section:first-child) { border-top: 0; padding-top: 4px; }
+
+  @media (max-width: 900px) {
+    summary { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px 0; }
+    .pergunta, .resposta, .ver { grid-column: 1; }
+    .pergunta { font-size: 20px; }
+    .resposta { font-size: 16px; }
+    .ver { justify-self: start; min-height: 32px; font-size: 14px; }
+    details[open] > summary .resposta { display: none; }
+  }
+</style>

@@ -15,6 +15,8 @@ export interface AnoRegra {
   limite: number;
   /** quanto o limite cresceu acima da inflação, em % */
   crescimento: number;
+  /** quanto a arrecadação cresceu acima da inflação, em %: a base da conta do limite (falta quando o governo não publicou) */
+  receita?: number;
   /** meta de resultado antes dos juros: positivo é sobra, negativo é falta */
   meta: number;
   /** [mínimo, máximo] que a lei aceita */

@@ -32,6 +32,14 @@ class RegraFiscal(unittest.TestCase):
         ano = self.por_ano[ultimo["ano"]]
         self.assertAlmostEqual(ultimo["contingenciamento"], ano["faixa"][0] - rf.para_a_meta(ano), places=1)
 
+    def test_o_crescimento_do_limite_sai_da_receita(self):
+        # 2024: 70% de 2,43% dá 1,7%; 2025: 70% de 5,78% daria 4,0%, e o teto corta para 2,5%.
+        self.assertEqual(self.por_ano[2024]["crescimento"], 1.7)
+        self.assertEqual(self.por_ano[2025]["crescimento"], self.doc["regra"]["teto"])
+        errado = copy.deepcopy(self.doc)
+        errado["anos"][0]["receita"] = 1.0
+        self.assertTrue(any("não sai da receita" in e for e in rf.conferir(errado)))
+
     def test_a_conferencia_pega_desconto_que_nao_soma(self):
         errado = copy.deepcopy(self.doc)
         errado["anos"][0]["descontos"][0][1] += 100

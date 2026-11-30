@@ -51,6 +51,13 @@ def conferir(doc: dict) -> list[str]:
             erros.append(f"{a}: a faixa não está centrada na meta")
         if not regra["piso"] <= ano["crescimento"] <= regra["teto"]:
             erros.append(f"{a}: crescimento de {ano['crescimento']}% fora do piso e do teto da lei")
+        # "receita" é quanto a arrecadação cresceu acima da inflação (falta nos anos em que o governo não publicou):
+        # o crescimento do limite tem de ser a parcela dela (70%, ou 50% depois de meta descumprida), entre piso e teto.
+        if "receita" in ano:
+            possiveis = {round(min(max(ano["receita"] * regra[c] / 100, regra["piso"]), regra["teto"]), 1)
+                         for c in ("parcela", "parcela_sem_meta")}
+            if ano["crescimento"] not in possiveis:
+                erros.append(f"{a}: crescimento de {ano['crescimento']}% não sai da receita de {ano['receita']}%")
         if "resultado" not in ano:
             continue
         soma = sum(v for _, v in ano["descontos"])

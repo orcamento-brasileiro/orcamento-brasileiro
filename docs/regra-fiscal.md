@@ -161,6 +161,10 @@ em 2023 ainda valeram os do teto (art. 12).
 | 2026 | 5,35% | não encontrado | 2,50% (o máximo) | **2.392.697,8** | NT 1698/2025, p. 3 e 4; RARDP 2026-5, p. 44 e 46; Tab8 do 2º quad. 2026 |
 | 2027 (projeto) | 4,64% | 5,36% | 2,50% (o máximo) | 2.566.179,1, mais 10.365,5 condicionados = **2.576.544,6** | NT 1301/2026, p. 4 e 6; Mensagem do PLOA 2027, p. 121 e 122 |
 
+No arquivo de referência, a coluna "Receita real" é o campo `receita` de cada ano (2026 fica sem, porque nenhum
+documento lido traz o número oficial). `uv run regra-fiscal` confere se o crescimento aplicado sai dela: 70% (ou
+50%) da receita, entre o piso e o teto.
+
 Como o limite de 2024 mudou durante o ano: 2.060.604,0 (LOA) → 2.061.431,0 (revisão dos filtros, NT
 223/2024) → 2.089.438,0 (mais 28.007,1 pela diferença de IPCA, Portaria MPO 63, de 08/03/2024) →
 2.105.243,3 (mais 15.805,3 do art. 14 da LC 200, Portaria MPO 153, de 27/05/2024). Em 2025 o acréscimo

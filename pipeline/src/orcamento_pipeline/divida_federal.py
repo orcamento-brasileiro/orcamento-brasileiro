@@ -11,7 +11,11 @@ Fontes (ver docs/divida-federal.md):
     2.7  detentores dos títulos da dívida interna (DPMFi): bancos, fundos, previdência, estrangeiros…
     3.1  quanto vence em até 12 meses
     3.7  prazo médio (anos), linha "DPF"
-    4.2  custo médio acumulado em 12 meses (% ao ano), linha "DPF"
+    4.2  custo médio acumulado em 12 meses (% ao ano), linhas "DPF" e "DPMFi" (a dívida interna)
+    4.3  custo médio das emissões em oferta pública da DPMFi nos últimos 12 meses (% ao ano), linha "DPMFi":
+         até dez/2020, um mês por coluna; de jan/2021 em diante (metodologia nova), a coluna "CME" de cada mês
+    3.4  cronograma de vencimentos da DPMFi: quanto vence em cada um dos 60 meses seguintes (R$ milhões)
+    6.1  reserva de liquidez do Tesouro (R$ bilhões) e índice de liquidez (meses de vencimentos cobertos)
     2.9  fatores de variação da DPF (R$ milhões): títulos vendidos menos pagos, juros apropriados
          (juros e correção pela inflação, pela Selic e pelo câmbio) e operações com o Banco Central
 - Banco Central, séries do SGS (api.bcb.gov.br, sem chave):
@@ -20,6 +24,10 @@ Fontes (ver docs/divida-federal.md):
     4607   juros nominais do Governo Federal, fluxo do mês, R$ milhões (NFSP sem desvalorização cambial)
     5751   os mesmos juros, acumulados em 12 meses, % do PIB
     4382   PIB acumulado em 12 meses, R$ milhões (para pôr a DPF em % do PIB)
+    4513   dívida líquida do setor público (DLSP), % do PIB
+    3546   reservas internacionais, US$ milhões
+    432    meta da taxa Selic, % ao ano (diária: fica a do último dia de cada mês)
+    13522  IPCA acumulado em 12 meses, %
 - Tesouro Nacional, Relatório de Gestão Fiscal (RGF) de cada governo estadual, Anexo 2, fim do último ano
   fechado (API do SICONFI, 27 consultas): a dívida consolidada e, dentro dela, a "Reestruturação da Dívida
   de Estados e Municípios", que é a dívida renegociada com a União. Para comparar com a dívida federal.
@@ -31,8 +39,18 @@ versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar ou
      "indexador": {"prefixado": [R$ bi], …}, "detentores": {"bancos": [R$ bi], …},
      "vence_12m": [R$ bi], "prazo_medio": [anos], "custo_medio": [% a.a.],
      "juros": {"2025": [R$ bi, % do PIB], …}, "juros_12m": {"ate": "2026-09", "valor": R$ bi, "pib": %},
-     "fatores": {"2025": [vendidos menos pagos, juros apropriados, Banco Central], …}, "fatores_ate": "2026-09"}
+     "fatores": {"2025": [vendidos menos pagos, juros apropriados, Banco Central], …}, "fatores_ate": "2026-09",
+     "dlsp_pib": [%], "reservas": [US$ bi], "selic": [% a.a.], "ipca12": [%],
+     "custo_interna": [% a.a.], "custo_emissao": [% a.a.],
+     "caixa": {"valor": [R$ bi], "meses": [meses de vencimentos cobertos]},
+     "vencimentos": {"fechamento": "2026-10", "anos": {"2027": R$ bi, …}, "meses": [["2027-03", R$ bi], …],
+                     "total": R$ bi}}
 O ano em andamento entra em "fatores" com os meses até "fatores_ate".
+"vencimentos" não segue "meses": é a foto do último RMD. "anos" soma os meses de vencimento que a aba 3.4
+detalha (60 meses a partir do fechamento: o primeiro e o último ano vêm incompletos), "meses" são os 6
+maiores e "total" é a soma do que foi lido (o que vence depois dos 60 meses fica de fora).
+Os campos de "dlsp_pib" em diante têm cada um a sua fonte: se uma aba ou uma série dessas falhar, sai um
+aviso e o campo fica com o valor da cópia versionada (ver manter_anteriores).
 Mais "estados": {"ano": 2025, "fonte": …, "uf": {"35": [dívida consolidada, renegociada com a União,
 dívida consolidada líquida, receita corrente líquida ajustada]}} (reais). Se a API do SICONFI falhar,
 fica o bloco da cópia versionada.
@@ -58,13 +76,13 @@ from . import cidades as c
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 PAGINA_RMD = "https://www.tesourotransparente.gov.br/publicacoes/relatorio-mensal-da-divida-rmd"
-SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados?formato=json&dataInicial=01/01/{ano}&dataFinal=31/12/2099"
+SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados?formato=json&dataInicial=01/01/{ano}&dataFinal=31/12/{fim}"
 PASTA_BRUTO = c.RAIZ / "data" / "raw" / "tesouro" / "rmd"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "federal" / "divida.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "divida-federal.json"
 PRIMEIRO_ANO = 2014
-FONTE = ("Tesouro Nacional, Relatório Mensal da Dívida (anexo); Banco Central, séries 13761, 13762, 4607, 5751 "
-         "e 4382 do SGS")
+FONTE = ("Tesouro Nacional, Relatório Mensal da Dívida (anexo); Banco Central, séries 13761, 13762, 4607, 5751, "
+         "4382, 4513, 3546, 432 e 13522 do SGS")
 
 MESES_PT = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9,
             "out": 10, "nov": 11, "dez": 12}
@@ -82,6 +100,14 @@ DETENTORES = {"instituicoes financeiras": "bancos", "fundos de investimento": "f
 # Fatores de variação (aba 2.9): rótulo da linha (início, sem acento) → chave.
 FATORES = {"emissao": "i.1 - emissao/resgate liquido", "juros": "i.2 - juros apropriados",
            "bc": "ii - operacoes do mercado com o banco central"}
+
+# Reserva de liquidez (aba 6.1): rótulo da coluna → chave.
+CAIXA = {"reserva de liquidez": "valor", "indice de liquidez": "meses"}
+
+# Séries do SGS que entraram depois (campo no JSON → série). Cada uma é opcional: ver manter_anteriores.
+SERIES_NOVAS = {"dlsp_pib": 4513, "reservas": 3546, "selic": 432, "ipca12": 13522}
+DIARIAS = {432}
+MENSAIS_NOVOS = (*SERIES_NOVAS, "custo_interna", "custo_emissao")
 
 
 def _get(url: str, timeout: int = 120) -> bytes:
@@ -171,10 +197,71 @@ def serie_larga(ws, rotulo: str, prefixo: bool = False) -> dict[str, float]:
     raise ValueError(f"aba {ws.title}: linha {rotulo!r} não encontrada")
 
 
+def custo_emissao(ws, rotulo: str = "DPMFi") -> dict[str, float]:
+    """Aba 4.3: a linha `rotulo`, juntando os dois blocos de meses.
+
+    Até dez/2020, um mês por coluna. De jan/2021 em diante (metodologia nova), cada mês ocupa três colunas
+    (taxa média, variação do indexador e CME, o custo médio de emissão): fica a CME."""
+    colunas: dict[str, int] = {}
+    cme: list[int] = []
+    for linha in ws.iter_rows(values_only=True):
+        meses = [_mes(v) for v in linha]
+        if sum(m is not None for m in meses) > 12:
+            colunas.update({m: i for i, m in enumerate(meses) if m})
+            cme += [i for i, v in enumerate(linha) if _normal(v) == "cme"]
+        elif colunas and _normal(linha[0]) == rotulo.lower():
+            saida = {}
+            for mes, i in colunas.items():
+                i = next((j for j in cme if i <= j <= i + 2), i)
+                if int(mes[:4]) >= PRIMEIRO_ANO and i < len(linha) and (v := _num(linha[i])) is not None:
+                    saida[mes] = v
+            if saida:
+                return saida
+    raise ValueError(f"aba {ws.title}: linha {rotulo!r} não encontrada")
+
+
+def cronograma(ws) -> dict:
+    """Aba 3.4: quanto da DPMFi vence em cada mês (coluna TOTAL, R$ milhões → bilhões), na posição do
+    "Fechamento de …". Só as linhas com data: os resumos ("Em 12 meses", "Após 5 anos", "Total") ficam de fora."""
+    fechamento, coluna = None, None
+    por_mes: dict[str, float] = {}
+    for linha in ws.iter_rows(values_only=True):
+        if coluna is None:
+            for v in linha:
+                if isinstance(v, str) and (m := re.search(r"fechamento de \d{1,2}/(\d{2})/(\d{4})", v, re.I)):
+                    fechamento = f"{m.group(2)}-{m.group(1)}"
+            if linha and _normal(linha[0]) == "data de vencimento":
+                coluna = next((i for i, v in enumerate(linha) if _normal(v) == "total"), None)
+            continue
+        if linha and isinstance(linha[0], (datetime, date)) and (v := _num(linha[coluna])) is not None:
+            por_mes[_mes(linha[0])] = por_mes.get(_mes(linha[0]), 0.0) + v / 1000
+    if not por_mes or fechamento is None:
+        raise ValueError(f"aba {ws.title}: cronograma não encontrado")
+    anos: dict[str, float] = {}
+    for mes, v in sorted(por_mes.items()):
+        anos[mes[:4]] = anos.get(mes[:4], 0.0) + v
+    maiores = sorted(por_mes.items(), key=lambda mv: (-mv[1], mv[0]))[:6]
+    return {"fechamento": fechamento, "anos": {a: round(v, 1) for a, v in anos.items()},
+            "meses": [[m, round(v, 1)] for m, v in maiores], "total": round(sum(por_mes.values()), 1)}
+
+
+def _opcional(nome: str, ler):
+    """O que `ler()` devolve; se a fonte falhar, um aviso e None (o campo fica com o valor da cópia versionada)."""
+    try:
+        return ler()
+    except Exception as erro:   # fonte nova não derruba o resto
+        print(f"  aviso: {nome} falhou ({type(erro).__name__}: {erro})", flush=True)
+        return None
+
+
 def ler_anexo(xlsx: bytes) -> dict:
     wb = openpyxl.load_workbook(io.BytesIO(xlsx), read_only=True, data_only=True)
     venc = serie_longa(wb["3.1"], {"ate 12 meses": "ate12", "total": "total"})
     return {
+        "custo_interna": _opcional("aba 4.2, linha DPMFi", lambda: serie_larga(wb["4.2"], "DPMFi")),
+        "custo_emissao": _opcional("aba 4.3", lambda: custo_emissao(wb["4.3"])),
+        "caixa": _opcional("aba 6.1", lambda: serie_longa(wb["6.1"], CAIXA)),
+        "vencimentos": _opcional("aba 3.4", lambda: cronograma(wb["3.4"])),
         "indexador": serie_longa(wb["2.4"], INDEXADORES),
         "detentores": serie_longa(wb["2.7"], DETENTORES),
         "vence_12m": {m: v["ate12"] for m, v in venc.items() if "ate12" in v},
@@ -186,14 +273,27 @@ def ler_anexo(xlsx: bytes) -> dict:
 
 # ── Banco Central: SGS ───────────────────────────────────────────────────────────────────────────
 
-def sgs(serie: int) -> dict[str, float]:
-    """Série mensal do SGS como {'2026-09': valor}."""
-    dados = json.loads(_get(SGS.format(serie=serie, ano=PRIMEIRO_ANO)))
-    saida = {}
-    for p in dados:
+def ultimo_do_mes(pontos: list[dict]) -> dict[str, float]:
+    """Pontos do SGS ({'data': '30/09/2026', 'valor': '15.00'}) como {'2026-09': valor}. Numa série diária,
+    fica o valor do último dia de cada mês, venham os pontos na ordem que vierem."""
+    dia: dict[str, int] = {}
+    saida: dict[str, float] = {}
+    for p in pontos:
         d, m, a = p["data"].split("/")
-        if p.get("valor") not in (None, ""):
+        if p.get("valor") not in (None, "") and int(d) >= dia.get(f"{a}-{m}", 0):
+            dia[f"{a}-{m}"] = int(d)
             saida[f"{a}-{m}"] = float(p["valor"])
+    return saida
+
+
+def sgs(serie: int, diaria: bool = False) -> dict[str, float]:
+    """Série do SGS como {'2026-09': valor}. As diárias só saem em janelas de até 10 anos: uma consulta
+    por janela, e de cada mês fica o último dia."""
+    janelas = [(a, a + 9) for a in range(PRIMEIRO_ANO, date.today().year + 1, 10)] if diaria else [(PRIMEIRO_ANO, 2099)]
+    pontos: list[dict] = []
+    for ano, fim in janelas:
+        pontos += json.loads(_get(SGS.format(serie=serie, ano=ano, fim=fim)))
+    saida = ultimo_do_mes(pontos)
     if not saida:
         raise ValueError(f"série {serie} do SGS veio vazia")
     return saida
@@ -274,7 +374,7 @@ def montar(anexo: dict, bc: dict[int, dict[str, float]], nome: str, url: str) ->
             for j, k in enumerate(FATORES):
                 soma[j] += anexo["fatores"][k].get(chave_mes, 0) / 1000   # R$ milhões → bilhões
 
-    return {
+    doc = {
         "fonte": FONTE,
         "gerado_em": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "rmd": {"mes": ultimo, "arquivo": nome, "url": url,
@@ -297,6 +397,36 @@ def montar(anexo: dict, bc: dict[int, dict[str, float]], nome: str, url: str) ->
         "fatores": {a: [round(v, 1) for v in vs] for a, vs in fatores.items()},
         "fatores_ate": fim_fatores,
     }
+    # Campos que chegaram depois: só entram se a fonte veio (senão, main põe o da cópia versionada).
+    novos = {campo: bc.get(serie) for campo, serie in SERIES_NOVAS.items()}
+    if novos["reservas"]:
+        novos["reservas"] = mi(SERIES_NOVAS["reservas"])   # US$ milhões → bilhões
+    novos |= {"custo_interna": anexo.get("custo_interna"), "custo_emissao": anexo.get("custo_emissao")}
+    for campo, serie in novos.items():
+        if serie:
+            doc[campo] = lista(serie, 1 if campo == "reservas" else 2)
+    if caixa := anexo.get("caixa"):
+        doc["caixa"] = {k: lista({mm: v.get(k) for mm, v in caixa.items()}) for k in CAIXA.values()}
+    if anexo.get("vencimentos"):
+        doc["vencimentos"] = anexo["vencimentos"]
+    return doc
+
+
+def manter_anteriores(doc: dict, anterior: dict | None) -> list[str]:
+    """Põe em `doc` os campos novos que faltaram (a fonte falhou) com o valor de `anterior`, a cópia
+    versionada: as listas mensais realinhadas a doc["meses"], com null nos meses que ela não tinha.
+    Devolve os campos mantidos."""
+    anterior = anterior or {}
+    de = lambda vetor: [dict(zip(anterior.get("meses", []), vetor)).get(m) for m in doc["meses"]]
+    mantidos = []
+    for campo in (*MENSAIS_NOVOS, "caixa", "vencimentos"):
+        if campo in doc or campo not in anterior:
+            continue
+        velho = anterior[campo]
+        doc[campo] = (velho if campo == "vencimentos" else
+                      {k: de(v) for k, v in velho.items()} if campo == "caixa" else de(velho))
+        mantidos.append(campo)
+    return mantidos
 
 
 def resumo(doc: dict) -> str:
@@ -310,7 +440,24 @@ def resumo(doc: dict) -> str:
             f"vence em 12 meses {doc['vence_12m'][i] / doc['dpf'][i]:.2%}; prazo médio {doc['prazo_medio'][i]} anos; "
             f"custo médio {doc['custo_medio'][i]}% a.a.; DBGG {doc['dbgg_pib'][i]}% do PIB\n  detentores: {fatias}\n"
             f"  juros (governo federal, 12 meses até {doc['juros_12m']['ate']}): R$ {doc['juros_12m']['valor']} bi, "
-            f"{doc['juros_12m']['pib']}% do PIB")
+            f"{doc['juros_12m']['pib']}% do PIB\n  " + "; ".join(_novos(doc)))
+
+
+def _ultimo(doc: dict, vetor: list) -> str:
+    """'valor (mês)' do último mês com dado."""
+    i = max((j for j, v in enumerate(vetor) if v is not None), default=None)
+    return "sem dado" if i is None else f"{vetor[i]} ({doc['meses'][i]})"
+
+
+def _novos(doc: dict) -> list[str]:
+    """Uma frase por campo novo, para conferir no terminal."""
+    frases = [f"{campo} {_ultimo(doc, doc[campo])}" for campo in MENSAIS_NOVOS if campo in doc]
+    if "caixa" in doc:
+        frases.append(f"caixa R$ {_ultimo(doc, doc['caixa']['valor'])} bi, {_ultimo(doc, doc['caixa']['meses'])} meses")
+    if v := doc.get("vencimentos"):
+        frases.append(f"vencimentos (fechamento {v['fechamento']}): R$ {v['total']} bi em {len(v['anos'])} anos, "
+                      f"maior mês {v['meses'][0][0]} com R$ {v['meses'][0][1]} bi")
+    return frases
 
 
 def copiar_referencia() -> None:
@@ -336,11 +483,16 @@ def main() -> None:
             copiar_referencia()
             return
         raise
+    for serie in SERIES_NOVAS.values():
+        bc[serie] = _opcional(f"série {serie} do SGS", lambda: sgs(serie, diaria=serie in DIARIAS))
+    referencia = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
     doc = montar(anexo, bc, nome, url)
+    if mantidos := manter_anteriores(doc, referencia):
+        print(f"  aviso: mantidos da cópia versionada: {', '.join(mantidos)}", flush=True)
     try:
         doc["estados"] = estados()
     except Exception as erro:   # a API do SICONFI às vezes falha: fica o bloco da cópia versionada
-        anterior = json.loads(REFERENCIA.read_text(encoding="utf-8")).get("estados") if REFERENCIA.exists() else None
+        anterior = (referencia or {}).get("estados")
         print(f"  aviso: RGF dos estados falhou ({erro}); {'mantendo o da cópia versionada' if anterior else 'sem o bloco'}", flush=True)
         if anterior:
             doc["estados"] = anterior

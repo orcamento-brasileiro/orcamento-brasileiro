@@ -32,6 +32,22 @@ export interface DocDividaFederal {
   /** Dívida dos governos estaduais no fim de `ano` (RGF, Anexo 2): código IBGE → [dívida consolidada,
    * renegociada com a União (como o estado declara), dívida consolidada líquida, receita corrente líquida ajustada], reais */
   estados?: { ano: number; fonte: string; uf: Record<string, [number, number, number, number]> };
+  /** Dívida líquida do setor público, % do PIB (um valor por mês, como os campos abaixo) */
+  dlsp_pib?: (number | null)[];
+  /** Reservas internacionais, US$ bilhões */
+  reservas?: (number | null)[];
+  /** Meta da taxa Selic no fim do mês, % ao ano */
+  selic?: (number | null)[];
+  /** IPCA acumulado em 12 meses, % */
+  ipca12?: (number | null)[];
+  /** Custo médio da dívida interna em 12 meses, % ao ano */
+  custo_interna?: (number | null)[];
+  /** Custo médio dos títulos vendidos nos últimos 12 meses, % ao ano */
+  custo_emissao?: (number | null)[];
+  /** Caixa do Tesouro para pagar a dívida: R$ bilhões e quantos meses de vencimentos ele cobre */
+  caixa?: { valor: (number | null)[]; meses: (number | null)[] };
+  /** Calendário de vencimentos dos títulos vendidos no país: por ano e os maiores meses, R$ bilhões */
+  vencimentos?: { fechamento: string; anos: Record<string, number>; meses: [string, number][]; total: number };
 }
 
 const arquivos = import.meta.glob<DocDividaFederal>("../../public/data/federal/divida.json", { eager: true, import: "default" });
@@ -94,9 +110,16 @@ export function fatias<K extends string>(series: Record<K, (number | null)[]>, c
 }
 
 /** Gasto pago (realizado) de um ano no orçamento federal: juros da dívida, saúde e educação, em reais. */
-export function gastoNoOrcamento(ano: number): { juros: number; saude: number; educacao: number } | null {
+export function gastoNoOrcamento(ano: number): { juros: number; saude: number; educacao: number; troca: number; devolvido: number; total: number } | null {
   const doc = docs.find((d) => d.ano === ano);
   if (!doc) return null;
   const pago = (dim: "gnd" | "funcao", cod: string) => agrupar(doc, [{ dim, cod }], null).total.realizado;
-  return { juros: pago("gnd", "2"), saude: pago("funcao", "10"), educacao: pago("funcao", "12") };
+  // "total" é tudo o que o orçamento pagou; "troca", o refinanciamento da dívida (títulos novos que pagam os que
+  // vencem): a diferença entre o total com e sem o refinanciamento, como no Explorer. "devolvido" é toda a
+  // amortização: a troca mais os títulos pagos com outras fontes.
+  const total = agrupar(doc, [], null).total.realizado;
+  return {
+    juros: pago("gnd", "2"), saude: pago("funcao", "10"), educacao: pago("funcao", "12"),
+    troca: total - agrupar(doc, [], null, true).total.realizado, devolvido: pago("gnd", "6"), total,
+  };
 }

@@ -135,7 +135,7 @@ const descricao = temDados
                 </label>
               )}
               <a class="comparar-com" href={`/comparar?a=${e.ibge}`}><span aria-hidden="true">⇄</span> Comparar com outro estado</a>
-              <Seguir nome={ehDF ? "o Distrito Federal" : nome} alvos={[{ alvo: `uf-${e.uf}`, nome, papel: ehDF ? "o governo do DF" : "o governo do estado", marcado: true }]} />
+              <Seguir nome={ehDF ? "o Distrito Federal" : nome} deNome={deUf(e.uf)} alvos={[{ alvo: `uf-${e.uf}`, nome, papel: ehDF ? "o governo do DF" : "o governo do estado", marcado: true }]} />
             </div>
             <div class="ficha" data-parte="frase" set:html={fraseHtml(ctx)} />
           </>

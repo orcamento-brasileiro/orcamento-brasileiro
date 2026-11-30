@@ -9,8 +9,14 @@
  * não ir ao ar antes do banco e do e-mail estarem prontos.
  */
 interface Alvo { alvo: string; nome: string; papel: string; marcado: boolean }
-interface Props { nome: string; alvos: Alvo[] }
-const { nome, alvos } = Astro.props;
+interface Props {
+  /** "Joinville", "o Distrito Federal": vai no botão ("Seguir Joinville"). */
+  nome: string;
+  /** "do Distrito Federal", "da Bahia": vai no título do quadro. Sem ele, "de {nome}". */
+  deNome?: string;
+  alvos: Alvo[];
+}
+const { nome, deNome = `de ${nome}`, alvos } = Astro.props;
 const ligado = import.meta.env.PUBLIC_SEGUIR === "1";
 ---
 
@@ -23,7 +29,7 @@ const ligado = import.meta.env.PUBLIC_SEGUIR === "1";
     <div class="seguir-fundo" hidden></div>
     <section id="seguir-painel" class="seguir-painel" aria-labelledby="seguir-titulo" hidden>
       <div class="seguir-cabeca">
-        <h2 id="seguir-titulo">Receba por e-mail quando sair dado novo de {nome}</h2>
+        <h2 id="seguir-titulo">Receba por e-mail quando sair dado novo {deNome}</h2>
         <button type="button" class="seguir-fechar" aria-label="Fechar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
         </button>

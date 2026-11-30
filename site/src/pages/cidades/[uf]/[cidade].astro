@@ -122,7 +122,7 @@ const descricao = temDados
   : `Gastos de ${c.nome} (${c.uf}).`;
 ---
 
-<Base title={`${c.nome} (${c.uf}) · Orçamento Brasileiro`} description={descricao}>
+<Base title={`${ehDF ? c.nome : `${c.nome} (${c.uf})`} · Orçamento Brasileiro`} description={descricao}>
   <div class="wrap">
     <nav aria-label="Caminho" class="caminho">
       <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><span>{c.nome}</span>
@@ -144,6 +144,7 @@ const descricao = temDados
               {!ehDF && <a class="comparar-com" href={`/comparar?a=${c.ibge}`}><span aria-hidden="true">⇄</span> Comparar com outra cidade</a>}
               <Seguir
                 nome={ehDF ? "o Distrito Federal" : c.nome}
+                deNome={ehDF ? "do Distrito Federal" : undefined}
                 alvos={ehDF
                   ? [{ alvo: "uf-DF", nome: "Distrito Federal", papel: "o governo do DF", marcado: true }]
                   : [{ alvo: `mun-${c.ibge}`, nome: c.nome, papel: "a prefeitura", marcado: true }, { alvo: `uf-${c.uf}`, nome: nomeUf, papel: "o governo do estado", marcado: false }]}

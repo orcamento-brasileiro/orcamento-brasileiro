@@ -882,5 +882,206 @@
     "custeio": 1.0
    }
   ]
+ },
+ "soma_ou_substitui": {
+  "antes": [
+   2015,
+   2016,
+   2017
+  ],
+  "depois": [
+   2022,
+   2023,
+   2024
+  ],
+  "cidades": 5239,
+  "saude_por_morador_antes": 872,
+  "saude_por_morador_depois": 1444,
+  "mesmo_porte": {
+   "coef": 0.643,
+   "ep": 0.069
+  },
+  "mesmo_estado_e_porte": {
+   "coef": 0.733,
+   "ep": 0.072
+  },
+  "quintos": [
+   {
+    "emenda_a_mais": -6,
+    "saude_a_mais": 528,
+    "cidades": 1052
+   },
+   {
+    "emenda_a_mais": 25,
+    "saude_a_mais": 511,
+    "cidades": 1046
+   },
+   {
+    "emenda_a_mais": 54,
+    "saude_a_mais": 540,
+    "cidades": 1049
+   },
+   {
+    "emenda_a_mais": 86,
+    "saude_a_mais": 557,
+    "cidades": 1046
+   },
+   {
+    "emenda_a_mais": 148,
+    "saude_a_mais": 636,
+    "cidades": 1046
+   }
+  ]
+ },
+ "mortalidade_infantil": {
+  "antes": [
+   2015,
+   2016,
+   2017
+  ],
+  "depois": [
+   2022,
+   2023,
+   2024
+  ],
+  "quintos": [
+   {
+    "emenda_por_morador": 265,
+    "cidades": 1052,
+    "nascidos_antes": 2382055,
+    "antes": 11.78,
+    "depois": 11.15,
+    "variacao": -0.0535
+   },
+   {
+    "emenda_por_morador": 428,
+    "cidades": 1046,
+    "nascidos_antes": 1482221,
+    "antes": 11.59,
+    "depois": 10.91,
+    "variacao": -0.0587
+   },
+   {
+    "emenda_por_morador": 566,
+    "cidades": 1049,
+    "nascidos_antes": 1551066,
+    "antes": 12.77,
+    "depois": 12.13,
+    "variacao": -0.0501
+   },
+   {
+    "emenda_por_morador": 732,
+    "cidades": 1046,
+    "nascidos_antes": 1362784,
+    "antes": 12.92,
+    "depois": 12.24,
+    "variacao": -0.0526
+   },
+   {
+    "emenda_por_morador": 1065,
+    "cidades": 1046,
+    "nascidos_antes": 1468865,
+    "antes": 13.65,
+    "depois": 13.15,
+    "variacao": -0.0366
+   }
+  ],
+  "por_regiao": [
+   {
+    "regiao": "Norte",
+    "menos": {
+     "emenda_por_morador": 394,
+     "cidades": 78,
+     "nascidos_antes": 195471,
+     "antes": 15.24,
+     "depois": 14.75,
+     "variacao": -0.0322
+    },
+    "mais": {
+     "emenda_por_morador": 1644,
+     "cidades": 71,
+     "nascidos_antes": 120874,
+     "antes": 14.79,
+     "depois": 14.71,
+     "variacao": -0.0054
+    }
+   },
+   {
+    "regiao": "Nordeste",
+    "menos": {
+     "emenda_por_morador": 366,
+     "cidades": 336,
+     "nascidos_antes": 541496,
+     "antes": 14.49,
+     "depois": 13.42,
+     "variacao": -0.0738
+    },
+    "mais": {
+     "emenda_por_morador": 1093,
+     "cidades": 330,
+     "nascidos_antes": 401948,
+     "antes": 13.81,
+     "depois": 12.77,
+     "variacao": -0.0753
+    }
+   },
+   {
+    "regiao": "Sudeste",
+    "menos": {
+     "emenda_por_morador": 209,
+     "cidades": 323,
+     "nascidos_antes": 1263998,
+     "antes": 11.04,
+     "depois": 10.65,
+     "variacao": -0.0353
+    },
+    "mais": {
+     "emenda_por_morador": 867,
+     "cidades": 317,
+     "nascidos_antes": 483682,
+     "antes": 13.16,
+     "depois": 12.9,
+     "variacao": -0.0198
+    }
+   },
+   {
+    "regiao": "Sul",
+    "menos": {
+     "emenda_por_morador": 299,
+     "cidades": 234,
+     "nascidos_antes": 234932,
+     "antes": 9.95,
+     "depois": 9.67,
+     "variacao": -0.0281
+    },
+    "mais": {
+     "emenda_por_morador": 916,
+     "cidades": 228,
+     "nascidos_antes": 175716,
+     "antes": 10.32,
+     "depois": 9.93,
+     "variacao": -0.0378
+    }
+   },
+   {
+    "regiao": "Centro-Oeste",
+    "menos": {
+     "emenda_por_morador": 341,
+     "cidades": 89,
+     "nascidos_antes": 160678,
+     "antes": 12.09,
+     "depois": 11.7,
+     "variacao": -0.0323
+    },
+    "mais": {
+     "emenda_por_morador": 1053,
+     "cidades": 84,
+     "nascidos_antes": 66325,
+     "antes": 13.45,
+     "depois": 12.41,
+     "variacao": -0.0773
+    }
+   }
+  ]
  }
 }

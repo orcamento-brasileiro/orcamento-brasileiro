@@ -48,3 +48,23 @@ def test_objeto_em_quatro_grupos():
     assert a.objeto("EQUIPAMENTO") == "equipamento"
     assert a.objeto("UBSREFORMA") == a.objeto("PAA - UBS CONSTRUCAO") == a.objeto("CAPS") == "obra"
     assert a.objeto("COVID-19") == "outros"
+
+
+def test_inclinacao_acha_a_reta():
+    b, ep = a.inclinacao([0.0, 1.0, 2.0, 3.0], [1.0, 1.7, 2.4, 3.1])
+    assert round(b, 6) == 0.7 and ep < 1e-9
+
+
+def test_dentro_do_grupo_tira_a_diferenca_entre_grupos():
+    # Dois estados com níveis muito diferentes, mesma relação dentro de cada um: a inclinação é a de dentro.
+    linhas = [{"g": g, "x": x, "y": base + 0.5 * x} for g, base in (("A", 0.0), ("B", 1000.0)) for x in range(6)]
+    linhas += [{"g": "C", "x": 1.0, "y": 9e9}]   # grupo pequeno demais: fica de fora
+    b, _ = a.dentro_do_grupo(linhas, lambda l: l["g"], "x", "y")
+    assert round(b, 6) == 0.5
+
+
+def test_em_quintos_corta_dentro_de_cada_porte():
+    linhas = [{"faixa": f, "v": i} for f in (0, 1) for i in range(10)]
+    q = a.em_quintos(linhas, lambda l: l["v"], lambda l: l["faixa"])
+    assert [len(x) for x in q] == [4, 4, 4, 4, 4]
+    assert {l["faixa"] for l in q[0]} == {0, 1} and max(l["v"] for l in q[0]) == 1

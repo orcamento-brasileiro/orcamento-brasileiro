@@ -263,5 +263,24 @@ export const EMENDAS_SAUDE = {
     ondeMaisPesa: peso.onde_mais_pesa.slice(0, 10).map((c) => ({
       ibge: c.ibge, nome: c.nome, uf: c.uf, pop: c.pop, de100: de100(c.fatia), porMorador: Math.round(c.por_morador),
     })),
+  },  /** Para cada R$ 100 a mais de emenda, quanto a mais a prefeitura gastou com saúde (cidades do mesmo estado e porte). */
+  soma: {
+    antes: `${es.soma_ou_substitui.antes[0]} a ${es.soma_ou_substitui.antes.at(-1)}`,
+    depois: `${es.soma_ou_substitui.depois[0]} a ${es.soma_ou_substitui.depois.at(-1)}`,
+    cidades: es.soma_ou_substitui.cidades,
+    de100: Math.round(es.soma_ou_substitui.mesmo_estado_e_porte.coef * 100),
+    de100Porte: Math.round(es.soma_ou_substitui.mesmo_porte.coef * 100),
+    saudeAntes: es.soma_ou_substitui.saude_por_morador_antes,
+    saudeDepois: es.soma_ou_substitui.saude_por_morador_depois,
+    quintos: es.soma_ou_substitui.quintos.map((q) => ({ emenda: q.emenda_a_mais, saude: q.saude_a_mais, cidades: q.cidades })),
+  },
+  /** Mortes de bebês antes de 1 ano por mil nascidos, nos cinco grupos de cidades pela emenda acumulada. */
+  mortalidade: {
+    quintos: es.mortalidade_infantil.quintos.map((q) => ({
+      emenda: q.emenda_por_morador, antes: q.antes, depois: q.depois, queda: Math.round(-(q.variacao ?? 0) * 100),
+    })),
+    regioes: es.mortalidade_infantil.por_regiao.map((r) => ({
+      regiao: r.regiao, menos: Math.round(-(r.menos.variacao ?? 0) * 100), mais: Math.round(-(r.mais.variacao ?? 0) * 100),
+    })),
   },
 };

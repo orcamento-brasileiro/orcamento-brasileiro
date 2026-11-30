@@ -31,6 +31,13 @@ const DE = new Set(["AL", "GO", "MG", "PE", "RO", "RR", "SC", "SE", "SP"]);
 const prep = (uf: string) => (DA.has(uf) ? "da" : DE.has(uf) ? "de" : "do");
 const noUf = (uf: string) => (DA.has(uf) ? "Na" : DE.has(uf) ? "Em" : "No");
 const vezesPorte = Math.round(pequena.porMorador / grande.porMorador);
+const so = d.soma;
+const mo = d.mortalidade;
+const menos = mo.quintos[0];
+const mais = mo.quintos[mo.quintos.length - 1];
+const vezesMort = Math.round(mais.emenda / menos.emenda);
+/** 11.78 → "11,8". */
+const taxa = (v: number) => decimal(v);
 ---
 
 <Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
@@ -192,6 +199,66 @@ const vezesPorte = Math.round(pequena.porMorador / grande.porMorador);
           </figure>
         </section>
 
+        <section class="parte">
+          <h2>Onde chega mais emenda, a prefeitura gasta mais com saúde</h2>
+          <p class="texto">
+            Será que a emenda só troca a porta por onde o dinheiro entra? Comparamos {nf.format(so.cidades)} cidades entre
+            {" "}{so.antes} e {so.depois}, já descontada a inflação. Pegue duas cidades do mesmo estado e do mesmo tamanho: se
+            uma recebeu R$ 100 a mais de emenda por morador, ela passou a gastar R$ {so.de100} a mais com saúde por morador.
+            A maior parte soma. O resto a prefeitura deixou de pôr de outra fonte.
+          </p>
+          <p class="texto">
+            Mas a emenda é uma parte pequena do aumento. Na cidade típica, o gasto com saúde foi de R$ {nf.format(so.saudeAntes)}
+            {" "}para R$ {nf.format(so.saudeDepois)} por morador. Mesmo onde a emenda quase não cresceu, a saúde subiu
+            {" "}R$ {so.quintos[0].saude}.
+          </p>
+          <figure>
+            <figcaption>Quanto aumentou, por morador, de {so.antes} a {so.depois}, em cinco grupos de cidades pelo aumento da emenda</figcaption>
+            <div class="tabela grupos">
+              <div class="linha cab"><span>Grupo</span><span class="d">emenda a mais</span><span class="d">gasto com saúde a mais</span></div>
+              {so.quintos.map((q, i) => (
+                <div class="linha">
+                  <span>{["O que menos ganhou emenda", "Segundo", "Terceiro", "Quarto", "O que mais ganhou emenda"][i]}<small>{nf.format(q.cidades)} cidades</small></span>
+                  <span class="d num">{q.emenda < 0 ? `−R$ ${-q.emenda}` : `R$ ${q.emenda}`}</span>
+                  <span class="d num"><strong>R$ {q.saude}</strong></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">Valores de cada ano em reais de {d.ultimoAno}, pela inflação (IPCA). Os grupos são feitos dentro de cada tamanho de cidade.</p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Mas a mortalidade de bebês caiu igual onde chegou mais e onde chegou menos</h2>
+          <p class="texto">
+            Juntamos as cidades em cinco grupos pela emenda de saúde que receberam de {d.primeiroAno} a {d.ultimoAno}, por
+            morador. O grupo que mais recebeu ganhou {vezesMort} vezes mais do que o que menos recebeu. Em todos, a morte de
+            bebês antes de 1 ano caiu perto de 5%. Onde chegou mais dinheiro, não caiu mais.
+          </p>
+          <p class="texto">
+            O dinheiro foi mais para onde a situação era pior: a cada mil bebês, morriam {taxa(mais.antes)} no grupo que mais
+            recebeu e {taxa(menos.antes)} no que menos recebeu.
+          </p>
+          <figure>
+            <figcaption>Bebês que morreram antes de 1 ano, a cada mil nascidos, em cinco grupos de cidades pela emenda de saúde recebida de {d.primeiroAno} a {d.ultimoAno}</figcaption>
+            <div class="tabela mortes">
+              <div class="linha cab"><span>Emenda por morador</span><span class="d">{so.antes}</span><span class="d">{so.depois}</span><span class="d">caiu</span></div>
+              {mo.quintos.map((q) => (
+                <div class="linha">
+                  <span>R$ {nf.format(q.emenda)}</span>
+                  <span class="d num">{taxa(q.antes)}</span>
+                  <span class="d num">{taxa(q.depois)}</span>
+                  <span class="d num"><strong>{q.queda}%</strong></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              Por região, comparando o grupo que menos e o que mais recebeu, o resultado vai para os dois lados: {mo.regioes
+                .map((r) => `${r.regiao}, caiu ${r.menos}% contra ${r.mais}%`).join("; ")}.
+            </p>
+          </figure>
+        </section>
+
         <section class="caixa">
           <h2>O que ainda não dá para dizer</h2>
           <ul class="limites">
@@ -202,6 +269,16 @@ const vezesPorte = Math.round(pequena.porMorador / grande.porMorador);
             <li>
               <strong>Que a emenda pagou aquela parte da saúde.</strong> "{rs(p.mediana)} de cada R$ 100" compara dois
               tamanhos. A prefeitura pode ter gastado a emenda no ano seguinte.
+            </li>
+            <li>
+              <strong>Se a emenda melhorou a saúde.</strong> A mortalidade de bebês é um número só, muda devagar e depende
+              de saneamento, renda e pré-natal. Dinheiro para o funcionamento pode ter encurtado fila ou garantido remédio
+              sem mexer nela. E no meio do caminho houve a pandemia. Também não dá para dizer que não serviu: sem a emenda,
+              talvez a situação tivesse piorado.
+            </li>
+            <li>
+              <strong>Se o repasse normal do SUS encolheu.</strong> Medimos o gasto total da prefeitura, não o dinheiro que o
+              Ministério da Saúde manda pela regra de sempre, sem emenda.
             </li>
             <li>
               <strong>As emendas de bancada.</strong> O Ministério da Saúde não publica o destino delas nessas planilhas.
@@ -353,10 +430,15 @@ const vezesPorte = Math.round(pequena.porMorador / grande.porMorador);
                   font-style: normal; font-size: 13px; font-weight: 700; color: var(--papel); }
   .legenda i.resto { background: #d9d2c0; }
   .cidades .linha { grid-template-columns: minmax(0, 1fr) 150px 110px; }
+  .grupos .linha { grid-template-columns: minmax(0, 1fr) 130px 170px; }
+  .grupos .linha span:first-child { display: flex; flex-direction: column; gap: 2px; }
+  .mortes .linha { grid-template-columns: minmax(0, 1fr) 110px 110px 80px; }
   @media (max-width: 640px) {
     .pilha { width: 82%; }
     .pilha i.base { font-size: 11px; }
     .coluna strong { font-size: 10px; }
     .cidades .linha { grid-template-columns: minmax(0, 1fr) 84px 70px; }
+    .grupos .linha { grid-template-columns: minmax(0, 1fr) 76px 90px; }
+    .mortes .linha { grid-template-columns: minmax(0, 1fr) 72px 72px 52px; }
   }
 </style>

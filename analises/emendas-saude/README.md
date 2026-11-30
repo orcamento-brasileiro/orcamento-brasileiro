@@ -33,7 +33,22 @@ Os números exatos estão em [resultados.json](resultados.json); a página não 
   ano. O fundo estadual fica fora: tem sede na capital, mas não é dinheiro da prefeitura da capital (com ele, Rio
   Branco apareceria com R$ 39 de cada R$ 100; sem ele, com R$ 4). "Cidade do meio" é a mediana.
 
+- **A emenda soma ou substitui.** Para cada cidade, o gasto em saúde por morador e a emenda ao fundo municipal por
+  morador, em média de 2015–17 e de 2022–24, em reais de 2024 (IPCA, média do ano). A inclinação da variação do gasto
+  sobre a variação da emenda, comparando só cidades do mesmo estado e porte, é de 0,73 (erro-padrão 0,07): de cada
+  R$ 100 a mais de emenda, R$ 73 a mais de gasto em saúde. Só pelo porte, 0,64. Saem os 1% de cada ponta da variação
+  do gasto, que são erro de lançamento.
+- **Mortalidade infantil.** Óbitos de menores de 1 ano por mil nascidos vivos (DATASUS, SIM e SINASC), em 2015–17 e
+  2022–24, em cinco grupos de cidades pela emenda acumulada de 2016 a 2024 por morador. Os grupos são cortados dentro
+  de cada porte, e os nascimentos e óbitos do grupo são somados. A queda fica entre 4% e 6% nos cinco grupos.
+
 ## Limites
+
+- A mortalidade infantil é um indicador só, lento e que depende de muito mais do que o gasto. A comparação entre
+  grupos não é causa: mostra que não há queda maior onde houve mais emenda, não que a emenda não serviu. A pandemia
+  cai no meio dos dois períodos.
+- Medimos o gasto total da prefeitura, não o repasse regular do SUS. Saber se o repasse sem emenda encolheu pede o
+  fundo a fundo de cada município, que esta análise não baixa.
 
 - O ano da planilha é o da proposta, não o do pagamento. A prefeitura pode gastar a emenda no ano seguinte: a fatia
   compara dois tamanhos, não prova que a emenda pagou aquela despesa.

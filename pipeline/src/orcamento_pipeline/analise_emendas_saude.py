@@ -17,6 +17,12 @@ O que sai:
   cidade por cidade, por porte e por estado. O fundo estadual fica fora dessa conta: ele tem sede na
   capital, mas não é dinheiro da prefeitura da capital.
 
+- a emenda soma ou substitui: entre 2015–17 e 2022–24, em reais de hoje e por morador, quanto o gasto em saúde da
+  prefeitura subiu para cada R$ 1 a mais de emenda, comparando cidades do mesmo estado e do mesmo porte;
+- a mortalidade infantil (DATASUS, o mesmo dado da página de cada cidade) nos mesmos dois períodos, em cinco grupos
+  de cidades pela emenda acumulada por morador. Os grupos são feitos dentro de cada porte, e os nascimentos e
+  óbitos de cada grupo são somados: cidade pequena sozinha é ruído.
+
 Limites: o ano da planilha é o da proposta, não o do pagamento; as emendas de bancada não estão nas
 planilhas; a despesa da prefeitura é a liquidada no ano, de todas as fontes. A fatia é uma medida de
 tamanho, não a prova de que a emenda pagou aquela despesa.
@@ -38,7 +44,12 @@ ANO = 2024   # o último ano em que o Portal registra o Banco do Brasil; a parti
 SAIDA = c.RAIZ / "data" / "analises" / "emendas-saude" / "resultados.json"
 COPIA = c.RAIZ / "analises" / "emendas-saude" / "resultados.json"
 MUNICIPIOS = c.RAIZ / "site" / "public" / "data" / "cidades" / "municipios.json"
-GASTO = c.RAIZ / "site" / "src" / "gerado" / "gasto" / "municipios" / f"{ANO}.json"
+PASTA_GASTO = c.RAIZ / "site" / "src" / "gerado" / "gasto" / "municipios"
+GASTO = PASTA_GASTO / f"{ANO}.json"
+IPCA = c.RAIZ / "data" / "raw" / "ipca" / "ipca_1737.json"
+MORTALIDADE = c.RAIZ / "site" / "public" / "data" / "indicadores" / "saude.json"
+ANTES, DEPOIS = (2015, 2016, 2017), (2022, 2023, 2024)
+REGIOES = {"1": "Norte", "2": "Nordeste", "3": "Sudeste", "4": "Sul", "5": "Centro-Oeste"}
 CORTES = (0.05, 0.10, 0.20, 0.25, 0.50)
 GRANDE = 50_000
 DF = "5300108"   # o Distrito Federal não é prefeitura
@@ -53,6 +64,117 @@ def objeto(o: str) -> str:
     if any(p in o for p in ("UBS", "CAPS", "ACADEMIA", "CONSTRU", "REFORMA", "AMPLIA", "UPA", "OBRA")):
         return "obra"
     return "outros"
+
+
+def inclinacao(xs: list[float], ys: list[float]) -> tuple[float, float]:
+    """Mínimos quadrados de y em x: a inclinação e o erro-padrão robusto."""
+    mx, my = statistics.mean(xs), statistics.mean(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    ep = sum((y - my - b * (x - mx)) ** 2 * (x - mx) ** 2 for x, y in zip(xs, ys)) ** 0.5 / sxx
+    return b, ep
+
+
+def dentro_do_grupo(linhas: list[dict], grupo, x: str, y: str, minimo: int = 5) -> tuple[float, float]:
+    """A inclinação de y em x comparando só cidades do mesmo grupo (tira a média de cada grupo)."""
+    grupos: dict = defaultdict(list)
+    for l in linhas:
+        grupos[grupo(l)].append(l)
+    xs, ys = [], []
+    for v in grupos.values():
+        if len(v) < minimo:
+            continue
+        mx, my = statistics.mean(l[x] for l in v), statistics.mean(l[y] for l in v)
+        xs += [l[x] - mx for l in v]
+        ys += [l[y] - my for l in v]
+    return inclinacao(xs, ys)
+
+
+def em_quintos(linhas: list[dict], chave, grupo) -> list[list[dict]]:
+    """Cinco grupos pela ordem de `chave`, cortados dentro de cada `grupo` (o porte): cada quinto tem cidades de todos os portes."""
+    grupos: dict = defaultdict(list)
+    for l in linhas:
+        grupos[grupo(l)].append(l)
+    quintos: list[list[dict]] = [[] for _ in range(5)]
+    for v in grupos.values():
+        v = sorted(v, key=chave)
+        for i, l in enumerate(v):
+            quintos[min(4, i * 5 // len(v))].append(l)
+    return quintos
+
+
+def soma_e_mortalidade(municipal_por_ano: dict[str, dict[int, float]]) -> tuple[dict, dict]:
+    """A emenda soma ao gasto da prefeitura? E a mortalidade infantil, onde chegou mais emenda?"""
+    indice: dict[int, list[float]] = defaultdict(list)
+    for r in json.loads(IPCA.read_text(encoding="utf-8"))[1:]:
+        if r["D3C"][:4].isdigit() and r["V"].replace(".", "").isdigit():
+            indice[int(r["D3C"][:4])].append(float(r["V"]))
+    ipca = {a: statistics.mean(v) for a, v in indice.items()}
+    hoje = lambda v, a: v * ipca[ANO] / ipca[a]
+    gasto = {a: json.loads((PASTA_GASTO / f"{a}.json").read_text(encoding="utf-8")) for a in (*ANTES, *DEPOIS)}
+
+    def por_morador(ibge: str, anos, valor) -> float:
+        return statistics.mean(hoje(valor(ibge, a), a) / gasto[a][ibge]["pop"] for a in anos)
+    saude = lambda ibge, a: (gasto[a][ibge]["f"].get("10") or [0, 0])[1]
+    emenda = lambda ibge, a: municipal_por_ano.get(ibge, {}).get(a, 0.0)
+
+    linhas = []
+    for ibge, g in gasto[ANO].items():
+        if len(ibge) != 7 or any(ibge not in gasto[a] or not gasto[a][ibge].get("pop") for a in (*ANTES, *DEPOIS)):
+            continue
+        s0, s1 = por_morador(ibge, ANTES, saude), por_morador(ibge, DEPOIS, saude)
+        if s0 <= 0 or s1 <= 0:
+            continue
+        e0 = por_morador(ibge, [a for a in ANTES if a >= 2016], emenda)   # as planilhas começam em 2016
+        e1 = por_morador(ibge, DEPOIS, emenda)
+        acumulada = sum(hoje(emenda(ibge, a), a) for a in range(2016, ANO + 1)) / g["pop"]
+        linhas.append({"ibge": ibge, "uf": ibge[:2], "faixa": g["faixa"], "s0": s0, "s1": s1, "ds": s1 - s0, "de": e1 - e0,
+                       "acumulada": acumulada})
+    # Os 1% de cada ponta da variação do gasto são erro de lançamento na prestação de contas.
+    ordem = sorted(l["ds"] for l in linhas)
+    corte = len(ordem) // 100
+    linhas = [l for l in linhas if ordem[corte] <= l["ds"] <= ordem[-corte - 1]]
+
+    b_porte, ep_porte = dentro_do_grupo(linhas, lambda l: l["faixa"], "de", "ds")
+    b_uf, ep_uf = dentro_do_grupo(linhas, lambda l: (l["uf"], l["faixa"]), "de", "ds")
+    soma = {
+        "antes": list(ANTES), "depois": list(DEPOIS), "cidades": len(linhas),
+        "saude_por_morador_antes": round(statistics.median(l["s0"] for l in linhas)),
+        "saude_por_morador_depois": round(statistics.median(l["s1"] for l in linhas)),
+        "mesmo_porte": {"coef": round(b_porte, 3), "ep": round(ep_porte, 3)},
+        "mesmo_estado_e_porte": {"coef": round(b_uf, 3), "ep": round(ep_uf, 3)},
+        "quintos": [{"emenda_a_mais": round(statistics.median(l["de"] for l in q)),
+                     "saude_a_mais": round(statistics.median(l["ds"] for l in q)), "cidades": len(q)}
+                    for q in em_quintos(linhas, lambda l: l["de"], lambda l: l["faixa"])],
+    }
+
+    anos_mort = json.loads(MORTALIDADE.read_text(encoding="utf-8"))["anos"]
+
+    def taxa(grupo: list[dict], anos) -> tuple[float, int]:
+        nascidos = obitos = 0
+        for a in anos:
+            m = anos_mort.get(str(a), {}).get("mun", {})
+            for l in grupo:
+                if x := m.get(l["ibge"]):
+                    nascidos += x[0]
+                    obitos += x[1]
+        return (round(1000 * obitos / nascidos, 2) if nascidos else 0.0), nascidos
+
+    def linha(grupo: list[dict]) -> dict:
+        t0, n = taxa(grupo, ANTES)
+        t1, _ = taxa(grupo, DEPOIS)
+        return {"emenda_por_morador": round(statistics.median(l["acumulada"] for l in grupo)), "cidades": len(grupo),
+                "nascidos_antes": n, "antes": t0, "depois": t1, "variacao": round(t1 / t0 - 1, 4) if t0 else None}
+    por_regiao = []
+    for digito, nome in REGIOES.items():
+        q = em_quintos([l for l in linhas if l["ibge"][0] == digito], lambda l: l["acumulada"], lambda l: l["faixa"])
+        por_regiao.append({"regiao": nome, "menos": linha(q[0]), "mais": linha(q[4])})
+    mortalidade = {
+        "antes": list(ANTES), "depois": list(DEPOIS),
+        "quintos": [linha(q) for q in em_quintos(linhas, lambda l: l["acumulada"], lambda l: l["faixa"])],
+        "por_regiao": por_regiao,
+    }
+    return soma, mortalidade
 
 
 def main() -> None:
@@ -70,6 +192,7 @@ def main() -> None:
     cidades_com_emenda: set[str] = set()
     municipal: dict[str, float] = defaultdict(float)           # ibge → emenda ao fundo municipal, no ANO
     municipal_custeio: dict[str, float] = defaultdict(float)
+    municipal_por_ano: dict[str, dict[int, float]] = defaultdict(lambda: defaultdict(float))
     sem_cidade = 0.0
     for p in fns.propostas():
         g = objeto(p.objeto)
@@ -82,6 +205,8 @@ def main() -> None:
             sem_cidade += p.valor
             continue
         cidades_com_emenda.add(p.ibge)
+        if not estadual and p.ibge != DF:
+            municipal_por_ano[p.ibge][p.ano] += p.valor
         if p.ano == ANO and not estadual and p.ibge != DF:
             municipal[p.ibge] += p.valor
             if g == "custeio":
@@ -128,6 +253,7 @@ def main() -> None:
     grandes = sorted((l for l in linhas if l["pop"] >= GRANDE), key=lambda l: -l["fatia"])
 
     primeiro, ultimo = para_que[0], para_que[-1]
+    soma, mortalidade = soma_e_mortalidade(municipal_por_ano)
     res = {
         "painel": {
             "primeiro_ano": anos[0], "ultimo_ano": anos[-1], "total_bi": round(total / 1e9, 1),
@@ -149,6 +275,8 @@ def main() -> None:
             "corte_habitantes": GRANDE, "onde_mais_pesa": [curta(l) for l in grandes[:15]],
             "capitais": [curta(l) for l in sorted((l for l in linhas if l["capital"]), key=lambda l: -l["fatia"])],
         },
+        "soma_ou_substitui": soma,
+        "mortalidade_infantil": mortalidade,
     }
     texto = json.dumps(res, ensure_ascii=False, indent=1)
     for destino in (SAIDA, COPIA):
@@ -159,6 +287,9 @@ def main() -> None:
           f"{100 * p_['custeio_ultimo']:.0f}%; fundo municipal {100 * p_['municipal']:.0f}%", flush=True)
     print(f"{ANO}: {len(linhas)} cidades, mediana {100 * res['peso']['mediana']:.1f}% da saúde; "
           + ", ".join(f"{k['cidades']} com {int(k['corte'] * 100)}%+" for k in res["peso"]["cortes"]), flush=True)
+    print(f"cada R$ 1 a mais de emenda: R$ {soma['mesmo_estado_e_porte']['coef']:.2f} a mais de saúde (mesmo estado e porte), "
+          f"R$ {soma['mesmo_porte']['coef']:.2f} (mesmo porte); mortalidade infantil por quinto: "
+          + ", ".join(f"{q['antes']}→{q['depois']}" for q in mortalidade["quintos"]), flush=True)
     print(f"saída: {SAIDA.relative_to(c.RAIZ)} e {COPIA.relative_to(c.RAIZ)}", flush=True)
 
 

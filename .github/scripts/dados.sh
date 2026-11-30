@@ -73,6 +73,9 @@ fila_siconfi() {
   # Dívida pública federal (/divida): Tesouro, Banco Central e o RGF dos 27 estados. Se o download
   # falhar, usa a cópia em pipeline/referencia/divida-federal.json.
   pipe pode-falhar "Dívida federal" divida-federal
+  # Juros e Banco Central (/juros): séries do Banco Central, taxas do Tesouro Direto e o juro dos Estados Unidos
+  # (FRED). Se o download falhar, usa a cópia em pipeline/referencia/juros.json.
+  pipe pode-falhar "Juros e Banco Central" juros
   # CAPAG (Tesouro Transparente): aqui, e não na fila independente, para não consultar o Tesouro ao mesmo
   # tempo que o SICONFI (o servidor derrubava a conexão). Se falhar, fica a cópia de referência.
   pipe_ref "CAPAG" pipeline/referencia/capag.json site/public/data/indicadores/capag.json capag

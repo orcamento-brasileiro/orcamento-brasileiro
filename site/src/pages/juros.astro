@@ -1,0 +1,1017 @@
+---
+/**
+ * Juros e Banco Central explicados para quem não é da área, em perguntas que abrem e fecham: o que é a
+ * Selic, quem decide, a meta de inflação, por que o juro sobe e desce, quanto isso custa ao governo e o juro
+ * dos títulos longos, que o Banco Central não decide. Dados de pipeline/…/juros.py (séries do Banco Central,
+ * taxas do Tesouro Direto e juro dos Estados Unidos), de divida_federal.py (tipos de título, quem tem os
+ * títulos e os juros de cada ano), de contas_federal.py e de regra_fiscal.py.
+ */
+import Base from "../layouts/Base.astro";
+import Termo from "../components/Termo.astro";
+import { moedaCurta, moedaExtenso } from "../lib/formato";
+import { docContas } from "../lib/contas-federal";
+import { DETENTORES, INDEXADORES, docDivida, fatias, mesExtenso, ultimoMes } from "../lib/divida-federal";
+import { docRegra, segurado } from "../lib/regra-fiscal";
+import {
+  docJuros as j, juroReal, ultimo, foraDaFaixa, mesDe, diaDe, mesCurtoDe, nomeDoMes, mesesEntre, type DocJuros,
+} from "../lib/juros";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const POR_EXTENSO = ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+const extensoF = (n: number) => POR_EXTENSO[n] ?? String(n);
+/** Para palavra masculina: "um mês", "dois meses" */
+const extensoM = (n: number) => (n === 1 ? "um" : n === 2 ? "dois" : extensoF(n));
+const flex = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+/** Uma taxa sem zeros sobrando: "15%", "13,75%", "4,5%" */
+const sx = (v: number) => `${flex.format(v)}%`;
+const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const p1 = (v: number) => `${nf1.format(v)}%`;
+const p2 = (v: number) => `${nf2.format(v)}%`;
+const pct0 = (v: number) => `${nf0.format(v * 100)}%`;
+/** Centésimos de ponto como pontos com sinal: 55 → "+0,55", −26 → "−0,26" */
+const pontos = (c: number) => `${c > 0 ? "+" : c < 0 ? "−" : ""}${nf2.format(Math.abs(c) / 100)}`;
+const vezes = (v: number) => `${nf1.format(v).replace(/,0$/, "")} ${v < 1.95 ? "vez" : "vezes"}`;
+
+function calcular(j: DocJuros) {
+  const n = j.meses.length;
+  const selic = j.selic[n - 1];
+  const mesSelic = j.meses[n - 1];
+  const ipca = ultimo(j.ipca12, j.meses);
+  if (!ipca) return null;
+  const { meta, tolerancia } = j.regra;
+  const piso = meta - tolerancia, teto = meta + tolerancia;
+  const real = juroReal(selic, ipca.v);
+
+  // As mudanças da Selic: a última sequência na mesma direção e as doze mais recentes.
+  const todas = j.mudancas.map(([dia, v], i) => {
+    const antes = i > 0 ? j.mudancas[i - 1][1] : null;
+    return { dia, v, antes, sobe: antes === null ? null : v > antes };
+  });
+  const ultima = todas.at(-1) ?? null;
+  let inicio = todas.length - 1;
+  while (inicio > 0 && todas[inicio - 1].sobe === ultima?.sobe) inicio--;
+  const sequencia = ultima && todas[inicio].antes !== null
+    ? { de: todas[inicio].dia, partiu: todas[inicio].antes as number, sobe: ultima.sobe === true }
+    : null;
+  const recentes = todas.slice(-12).filter((m) => m.antes !== null);
+  const maxRecente = Math.max(1, ...recentes.map((m) => m.v));
+  const linhas = recentes.flatMap((m, i) => {
+    const anterior = i > 0 ? recentes[i - 1] : null;
+    const parada = anterior ? mesesEntre(anterior.dia, m.dia) : 0;
+    const linha = { tipo: "mudou" as const, ...m, larg: (m.v / maxRecente) * 100, delta: Math.abs(m.v - (m.antes as number)) };
+    return anterior && parada >= 6 ? [{ tipo: "parou" as const, meses: parada, v: anterior.v }, linha] : [linha];
+  });
+
+  // A inflação e a faixa da meta: o pico desde que a conta é mensal, um ano antes do último mês e o último mês.
+  let iPico = ipca.i;
+  j.meses.forEach((mes, i) => { const v = j.ipca12[i]; if (mes >= j.regra.desde && v !== null && v > (j.ipca12[iPico] ?? 0)) iPico = i; });
+  const fimRegua = Math.max(6, Math.ceil((j.ipca12[iPico] ?? 0) + 0.5));
+  const emRegua = (v: number) => (v / fimRegua) * 100;
+  const regua = [...new Set([iPico, ipca.i - 12, ipca.i])].filter((i) => i >= 0 && j.ipca12[i] !== null).sort((a, b) => a - b)
+    .map((i) => ({ mes: j.meses[i], v: j.ipca12[i] as number, em: emRegua(j.ipca12[i] as number) }));
+  const fora = foraDaFaixa(j);
+  const descumpriu = fora.find((f) => f.meses >= j.regra.meses_seguidos) ?? null;
+  const aberta = fora.find((f) => f.aberta) ?? null;
+  const carta = j.regra.cartas.at(-1) ?? null;
+
+  // O gráfico: Selic, inflação e meta, mês a mês.
+  const L = 600, A = 200;
+  const topo = Math.ceil(Math.max(...j.selic, ...j.ipca12.map((v) => v ?? 0)) / 5) * 5 + 1;
+  const x = (i: number) => (i / (n - 1)) * L, y = (v: number) => A - (v / topo) * A;
+  const ponto = (i: number, v: number) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+  const metaPts: string[] = [];
+  j.meta.forEach((v, i) => { if (i > 0 && v !== j.meta[i - 1]) metaPts.push(ponto(i, j.meta[i - 1])); metaPts.push(ponto(i, v)); });
+  const meio = (valor: number, de: string, ate: string) => {
+    const a = j.meses.findIndex((m) => m >= de.slice(0, 7)), b = j.meses.findLastIndex((m) => m <= ate.slice(0, 7));
+    return { valor, em: ((a + Math.max(a, b)) / 2 / (n - 1)) * 100, alt: (y(valor) / A) * 100 };
+  };
+  const iMin = j.meses.findIndex((m) => m >= j.recordes.minimo.de.slice(0, 7));
+  const altoAntes = Math.max(...j.selic.slice(0, Math.max(1, iMin)));
+  const iAlto = j.selic.indexOf(altoAntes), fAlto = j.selic.slice(0, Math.max(1, iMin)).lastIndexOf(altoAntes);
+  const grafico = {
+    L, A, topo,
+    grades: Array.from({ length: Math.floor(topo / 5) + 1 }, (_, k) => ({ v: k * 5, y: y(k * 5), alt: (y(k * 5) / A) * 100 })),
+    selic: j.selic.map((v, i) => ponto(i, v)).join(" "),
+    ipca: j.ipca12.flatMap((v, i) => (v === null ? [] : [ponto(i, v)])).join(" "),
+    meta: metaPts.join(" "),
+    anos: [...new Set(j.meses.map((m) => m.slice(0, 4)))].filter((_, k) => k % 4 === 0)
+      .map((ano) => ({ ano, em: (j.meses.indexOf(`${ano}-01`) / (n - 1)) * 100 })).filter((a) => a.em >= 0),
+    notas: {
+      alto: { valor: altoAntes, em: ((iAlto + fAlto) / 2 / (n - 1)) * 100, alt: (y(altoAntes) / A) * 100, anos: [...new Set([j.meses[iAlto], j.meses[fAlto]].map((m) => m.slice(0, 4)))] },
+      minimo: meio(j.recordes.minimo.valor, j.recordes.minimo.de, j.recordes.minimo.ate),
+      pico: meio(j.recordes.pico.valor, j.recordes.pico.de, j.recordes.pico.ate),
+    },
+  };
+
+  // O juro de verdade no fim de cada ano e no último mês com inflação.
+  const anos = [...new Set(j.meses.map((m) => m.slice(0, 4)))];
+  const reais = anos.flatMap((ano) => {
+    const dez = j.meses.indexOf(`${ano}-12`);
+    const i = dez >= 0 && dez <= ipca.i ? dez : ano === ipca.mes.slice(0, 4) ? ipca.i : -1;
+    const inflacao = i >= 0 ? j.ipca12[i] : null;
+    if (inflacao === null || inflacao === undefined) return [];
+    return [{ rotulo: i === dez ? ano : mesCurtoDe(j.meses[i]), v: juroReal(j.selic[i], inflacao), atual: i === ipca.i }];
+  });
+  const maxReal = Math.max(1, ...reais.map((r) => Math.abs(r.v)));
+  const negativos = reais.filter((r) => r.v < 0).map((r) => r.rotulo);
+  const maiorReal = reais.reduce((m, r) => (r.v > m.v ? r : m));
+
+  // O crédito: o que as famílias pagam e quanto do crédito tem juro definido por regra.
+  const cr = j.credito;
+  const credito = cr ? { familias: ultimo(cr.familias, j.meses), livre: ultimo(cr.familias_livre, j.meses), direcionado: ultimo(cr.direcionado, j.meses) } : null;
+
+  return {
+    doc: j, selic, mesSelic, ipca, meta, piso, teto, real, acima: ipca.v > teto, abaixo: ipca.v < piso,
+    ultima, sequencia, linhas, regua, eixoRegua: [0, piso, meta, teto, fimRegua].map((v) => ({ v, em: emRegua(v) })),
+    faixa: { esq: emRegua(piso), larg: emRegua(teto) - emRegua(piso), centro: emRegua(meta) },
+    descumpriu, aberta, carta, grafico, reais, maxReal, negativos, maiorReal, credito,
+    quadrados: { juros: Math.round(selic), precos: Math.round(ipca.v), ganho: Math.max(0, Math.round(selic) - Math.round(ipca.v)) },
+    mantida: ultima ? mesesEntre(ultima.dia, mesSelic) : 0,
+  };
+}
+const k = j ? calcular(j) : null;
+
+// A dívida: quanto segue a Selic, quanto custa cada ponto, os juros de cada ano e quem tem os títulos.
+function calcularDivida(selic: number, j: DocJuros) {
+  const d = docDivida;
+  if (!d) return null;
+  const iU = ultimoMes(d);
+  const dpf = d.dpf[iU];
+  if (dpf === null) return null;
+  const chaves = INDEXADORES.map((x) => x.chave);
+  const indU = fatias(d.indexador, chaves, dpf, iU);
+  const dpf0 = d.dpf[0];
+  const ind0 = dpf0 ? fatias(d.indexador, chaves, dpf0, 0) : null;
+  const naSelic = (d.indexador.selic[iU] ?? 0) * 1e9;
+  const ponto = naSelic * 0.01;
+  const totalDet = d.detentores.total[iU] ?? 0;
+  const det = totalDet ? fatias(d.detentores, DETENTORES.map((x) => x.chave), totalDet, iU) : null;
+  const maiores = det ? [...DETENTORES].sort((a, b) => det[b.chave] - det[a.chave]) : [];
+  const tabela = Object.keys(d.juros).filter((ano) => Number(ano) >= 2019 && j.selic_media[ano] !== undefined)
+    .map((ano) => ({ ano, selic: j.selic_media[ano], valor: d.juros[ano][0], pib: d.juros[ano][1] }));
+  const menor = tabela.length ? tabela.reduce((m, t) => (t.selic < m.selic ? t : m)) : null;
+  const ultimoAno = tabela.at(-1) ?? null;
+
+  // A conta do "e se": só a parte da dívida que segue a Selic, com o resto igual.
+  const r = docRegra;
+  const projeto = r?.anos.find((a) => a.situacao === "projeto" && a.meta > 0) ?? null;
+  const sobra = projeto ? projeto.meta * 1e6 : null;
+  const pico = j.recordes.pico;
+  const opcoes = [...new Set([pico.valor, selic, 12, 10, 8])].sort((a, b) => b - a).map((taxa) => {
+    const dif = (taxa - selic) * ponto;
+    if (taxa === selic) return { taxa, atual: true, rotulo: `Com a Selic de hoje, ${sx(taxa)}`, valor: "a conta fica igual", nota: "Escolha outra taxa para ver quanto a conta de juros muda em um ano." };
+    if (dif > 0) return { taxa, atual: false, rotulo: `Com a Selic em ${sx(taxa)}, os juros seriam`, valor: `${moedaCurta(dif)} a mais`, nota: taxa === pico.valor ? `Foi a taxa de ${mesDe(pico.de)} a ${mesDe(pico.ate)}.` : "" };
+    const parte = sobra ? -dif / sobra : null;
+    const nota = !parte || !projeto || !sobra ? ""
+      : parte < 0.95 ? `É ${pct0(parte)} da sobra de ${moedaExtenso(sobra)} que o projeto de orçamento de ${projeto.ano} promete.`
+      : parte < 1.8 ? `É mais que a sobra de ${moedaExtenso(sobra)} que o projeto de orçamento de ${projeto.ano} promete.`
+      : `É ${vezes(parte)} a sobra de ${moedaExtenso(sobra)} que o projeto de orçamento de ${projeto.ano} promete.`;
+    return { taxa, atual: false, rotulo: `Com a Selic em ${sx(taxa)}, os juros seriam`, valor: `${moedaCurta(-dif)} a menos`, nota };
+  });
+
+  const c = docContas;
+  const primario = c?.doze?.central[0] ?? null, pib = c?.doze?.pib ?? null;
+  const antes = primario !== null && pib !== null ? (primario / 100) * pib * 1e9 : null;
+  const contencao = r?.contencao.at(-1) ?? null;
+  return {
+    d, iU, mes: d.meses[iU], dpf: dpf * 1e9, naSelic, ponto, indU, ind0, mes0: d.meses[0], det, maiores, totalDet: totalDet * 1e9,
+    tabela, menor, ultimoAno, doze: d.juros_12m, opcoes, antes, antesAte: c?.doze?.ate ?? null,
+    segurado: contencao ? { valor: segurado(contencao) * 1e6, data: contencao.data } : null,
+    bruta: d.dbgg_pib[iU],
+  };
+}
+const dv = j && k ? calcularDivida(k.selic, j) : null;
+const lg = j?.longo ?? null;
+const estudo = lg?.estudo ?? null;
+const grandes = estudo ? estudo.eventos.filter((e) => Math.abs(e.liquido) > estudo.semana_comum.p90) : [];
+
+const descricao = k
+  ? `A Selic está em ${sx(k.selic)} ao ano e a inflação, em ${p2(k.ipca.v)}. Quem decide o juro, por que ele sobe e desce e quanto isso custa ao governo federal.`
+  : "Quem decide a taxa Selic, por que ela sobe e desce e quanto isso custa ao governo federal.";
+---
+
+<Base title="Quem decide o juro? · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap pagina-juros">
+    {!j || !k ? (
+      <section class="cabeca"><h1>Quem decide o juro?</h1><p>Os dados dos juros ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Juros e Banco Central · dados de {mesDe(k.mesSelic)}</span>
+          <h1>Quem decide o juro?</h1>
+          <p>
+            A cada 45 dias, a diretoria do Banco Central decide a taxa <Termo id="selic" />. A decisão mexe no preço do crédito, na inflação e
+            na conta de juros do governo{dv?.doze.valor && <>, que somou {moedaExtenso(dv.doze.valor * 1e9)} em doze meses</>}. Esta página mostra quem decide,
+            por que o juro sobe e desce e quanto isso custa.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="O juro em quatro números">
+          <div><span>Selic hoje</span><strong class="num">{sx(k.selic)} ao ano</strong><small>{k.ultima ? `desde ${mesDe(k.ultima.dia)}` : `em ${mesDe(k.mesSelic)}`}</small></div>
+          <div><span>Inflação em 12 meses</span><strong class="num">{p2(k.ipca.v)}</strong><small>até {nomeDoMes(k.ipca.mes)}; a meta é {sx(k.meta)}</small></div>
+          <div><span>Juro de verdade</span><strong class="num">cerca de {nf0.format(k.real)}%</strong><small>o que a Selic rende acima da inflação</small></div>
+          {dv?.doze.valor
+            ? <div><span>Juros da dívida federal</span><strong class="num">{moedaCurta(dv.doze.valor * 1e9)}</strong><small>em 12 meses, até {nomeDoMes(dv.doze.ate)}</small></div>
+            : <div><span>Meta de inflação</span><strong class="num">{sx(k.meta)}</strong><small>com folga de {sx(k.piso)} a {sx(k.teto)}</small></div>}
+        </section>
+
+        <section class="tres" aria-label="O juro em três números">
+          <h2>O juro em três números</h2>
+          <div class="tres-itens">
+            <div><strong class="num">R$ {nf2.format(k.selic * 10)}</strong><span>é quanto rendem em um ano R$ 1.000 emprestados ao governo pela Selic de hoje.</span></div>
+            {dv && <div><strong class="num">{moedaCurta(dv.ponto)}</strong><span>é quanto a conta de juros do governo muda em um ano quando a Selic muda 1 ponto.</span></div>}
+            <div><strong class="num">9 cadeiras</strong><span>tem a diretoria do Banco Central, que vota a Selic. A meta que ela tem de cumprir é definida pelo governo.</span></div>
+          </div>
+          <p>
+            A Selic sobe quando a inflação passa da meta e desce quando ela volta. Em {nomeDoMes(k.ipca.mes)} a inflação estava em {p2(k.ipca.v)},{" "}
+            {k.acima ? `acima do limite de ${sx(k.teto)}` : k.abaixo ? `abaixo do mínimo de ${sx(k.piso)}` : `dentro da faixa que a meta aceita, de ${sx(k.piso)} a ${sx(k.teto)}`}.
+            {k.sequencia && <>{" "}{k.acima && !k.sequencia.sobe ? "Mesmo assim, a" : "A"} Selic vem {k.sequencia.sobe ? "subindo" : "caindo"} desde {mesDe(k.sequencia.de)}: de {sx(k.sequencia.partiu)} para {sx(k.selic)}.</>}
+          </p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#quem">Quem decide</a>
+          <a href="#porque">Por que sobe e desce</a>
+          {dv && <a href="#custa">Quanto custa ao governo</a>}
+          {lg && <a href="#longo">O juro que o Banco Central não decide</a>}
+          <a href="#manda">Quem manda no juro?</a>
+        </nav>
+
+        <!-- 1. Quem decide -->
+        <section class="grupo" id="quem">
+          <h2>Quem decide</h2>
+
+          <details class="q" id="o-que-e">
+            <summary>
+              <span class="q-p">O que é a Selic?</span>
+              <span class="q-r">É o <strong>juro básico</strong> do país: o que os bancos cobram uns dos outros por um dia, no valor que o Banco Central define. Os outros juros partem dela.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Todo dia, os bancos emprestam dinheiro uns aos outros por um dia, com títulos do governo como garantia. A Selic é o juro desses empréstimos. O Banco Central escolhe um valor e compra e vende títulos até o juro ficar nele.</p>
+                <p>Ela funciona como piso. Se um banco pode ganhar {sx(k.selic)} ao ano emprestando ao governo, quase sem risco, só empresta a uma pessoa ou a uma empresa por mais do que isso.</p>
+                <p>Por isso, quando a Selic sobe, o financiamento, o crediário e o empréstimo da empresa ficam mais caros. E o governo paga mais juros na dívida dele.</p>
+                <p class="menor">O nome vem do sistema onde os títulos do governo ficam registrados: Sistema Especial de Liquidação e de Custódia.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 1.000 emprestados ao governo por um ano. Cada quadrado vale R$ 10, em valores arredondados.</span>
+                  <div class="etapa">
+                    <span class="pt">Os juros de um ano: cerca de R$ {k.quadrados.juros * 10}</span>
+                    <div class="qds" role="img" aria-label={`${k.quadrados.juros} quadrados de R$ 10`}>
+                      {Array.from({ length: k.quadrados.juros }, () => <span class="cv">10</span>)}
+                    </div>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">Cerca de R$ {k.quadrados.precos * 10} só repõem a alta dos preços</span>
+                    <div class="qds" role="img" aria-label={`${k.quadrados.precos} quadrados de R$ 10`}>
+                      {Array.from({ length: k.quadrados.precos }, () => <span class="cj">10</span>)}
+                    </div>
+                    <span class="pd">Com a inflação de {p2(k.ipca.v)}, o que custava R$ 1.000 passou a custar R$ {nf0.format(1000 + k.ipca.v * 10)}.</span>
+                  </div>
+                  <div class="etapa fim">
+                    <span class="pt">Cerca de R$ {k.quadrados.ganho * 10} são ganho de verdade</span>
+                    <div class="qds" role="img" aria-label={`${k.quadrados.ganho} quadrados de R$ 10`}>
+                      {Array.from({ length: k.quadrados.ganho }, () => <span class="co">10</span>)}
+                    </div>
+                    <span class="pd">É o juro de verdade: cerca de {nf0.format(k.real)}% ao ano. Para quem empresta, é ganho. Para quem deve, é quanto a dívida cresce além dos preços.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quem-vota">
+            <summary>
+              <span class="q-p">Quem decide a Selic?</span>
+              <span class="q-r">A <strong>diretoria do Banco Central</strong>: o presidente e oito diretores. Eles formam o <Termo id="copom" /> e se reúnem a cada 45 dias, oito vezes por ano.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Copom é o Comitê de Política Monetária. Cada reunião dura dois dias. No fim do segundo, quem está presente vota: subir, manter ou baixar. O voto de cada um é divulgado, e na semana seguinte sai a ata, com as razões.</p>
+                <p>O presidente e os diretores são indicados pelo presidente da República e aprovados pelo Senado. Desde 2021, cada um tem mandato de quatro anos, e os mandatos começam em anos diferentes. Um governo novo herda diretores do anterior e só pode demiti-los nos casos previstos em lei.</p>
+                <p>O governo não vota na Selic. Mas é ele quem define a meta que o Banco Central tem de cumprir.</p>
+                <p class="menor">As regras estão na <a href={j.regra.autonomia_url}>{j.regra.autonomia}</a>. O calendário e as atas ficam na <a href={j.regra.copom_url}>página do Copom</a>.</p>
+              </div>
+              <div class="gr">
+                <h3>As últimas mudanças</h3>
+                <ol class="ln mud" aria-label="As últimas mudanças da Selic">
+                  {k.linhas.map((m) => m.tipo === "parou" ? (
+                    <li class="pausa"><span>{maiuscula(extensoM(m.meses))} meses parada em {sx(m.v)}{m.v === k.doc.recordes.pico.valor && k.doc.recordes.pico.maior_desde ? `, a maior taxa desde ${k.doc.recordes.pico.maior_desde}` : ""}.</span></li>
+                  ) : (
+                    <li class={m.dia === k.ultima?.dia ? "at" : undefined}>
+                      <span class="num ro">{mesCurtoDe(m.dia)}</span>
+                      <span class="tr"><span class={`b ${m.sobe ? "ti" : "cl"}`} style={`width:${m.larg.toFixed(1)}%`}></span></span>
+                      <span class="num va"><strong>{p2(m.v)}</strong> <span>{m.sobe ? "subiu" : "caiu"} {nf2.format(m.delta)}</span></span>
+                    </li>
+                  ))}
+                </ol>
+                <ul class="leg"><li><i class="l-ti"></i>Subiu</li><li><i class="l-cl"></i>Caiu</li></ul>
+                {k.ultima && k.mantida >= 2 && <p class="menor">Desde {mesDe(k.ultima.dia)}, a taxa está em {sx(k.selic)}.</p>}
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="meta">
+            <summary>
+              <span class="q-p">O que o Banco Central tem de cumprir?</span>
+              <span class="q-r">A <Termo id="meta-de-inflacao">meta de inflação</Termo>: <strong>{sx(k.meta)} ao ano</strong>, com folga de {sx(k.piso)} a {sx(k.teto)}. Quem define a meta é o governo. Em {nomeDoMes(k.ipca.mes)} a inflação estava em {p2(k.ipca.v)}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A meta é definida pelo <Termo id="cmn">Conselho Monetário Nacional</Termo>, que tem três pessoas: o ministro da Fazenda, o ministro do Planejamento e o presidente do Banco Central. O governo tem dois dos três votos.</p>
+                <p>O Banco Central escolhe a Selic para a inflação ficar na meta. Como o juro demora a fazer efeito, ele olha mais para a inflação que espera para daqui a um ano e meio do que para a de hoje.</p>
+                <p>Desde {mesDe(j.regra.desde)} a conta é feita todo mês. Se a inflação fica fora da faixa por {extensoM(j.regra.meses_seguidos)} meses seguidos, o presidente do Banco Central tem de explicar o motivo em carta pública ao ministro da Fazenda.</p>
+                {k.descumpriu && (
+                  <p>
+                    Já aconteceu: a inflação ficou fora da faixa por {k.descumpriu.meses} meses seguidos, de {mesDe(k.descumpriu.de)} a {mesDe(k.descumpriu.ate)}.
+                    {k.carta && <> A <a href={k.carta.url}>carta</a> saiu em {diaDe(k.carta.data)}.</>}
+                  </p>
+                )}
+                <p>
+                  {k.aberta
+                    ? <>Em {mesDe(k.ipca.mes)}, a inflação estava fora da faixa {k.aberta.meses === 1 ? "pelo primeiro mês" : `havia ${extensoM(k.aberta.meses)} meses seguidos`}.</>
+                    : <>Em {mesDe(k.ipca.mes)}, a inflação estava dentro da faixa.</>}
+                </p>
+                <p class="menor">A meta de hoje está na {j.regra.norma}; a regra dos seis meses, no <a href={j.regra.decreto_url}>{j.regra.decreto}</a>.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">A inflação em 12 meses e a faixa da meta</span>
+                  <div class="regua" role="img" aria-label={`Inflação em 12 meses: ${k.regua.map((r) => `${p2(r.v)} em ${mesDe(r.mes)}`).join(", ")}. A faixa da meta vai de ${sx(k.piso)} a ${sx(k.teto)}.`}>
+                    {k.regua.map((r) => (
+                      <div class="rg">
+                        <span class="ro"><strong class="num">{p2(r.v)}</strong>{mesCurtoDe(r.mes)}</span>
+                        <div class="tk"><span class="fx" style={`left:${k.faixa.esq}%;width:${k.faixa.larg}%`}></span><span class="mc" style={`left:${k.faixa.centro}%`}></span><span class="ponto" style={`left:${Math.min(100, r.em).toFixed(1)}%`}></span></div>
+                      </div>
+                    ))}
+                    <div class="eixo"><span></span><div class="num">{k.eixoRegua.map((e, i) => <span style={`left:${e.em}%;transform:translateX(${i === 0 ? "0" : i === k.eixoRegua.length - 1 ? "-100%" : "-50%"})`}>{sx(e.v)}</span>)}</div></div>
+                  </div>
+                  <ul class="leg"><li><i class="l-fx"></i>Faixa aceita: de {sx(k.piso)} a {sx(k.teto)}</li><li><i class="l-mc" style="width:4px"></i>Meta: {sx(k.meta)}</li><li><i class="l-pt"></i>Inflação</li></ul>
+                </div>
+                <p class="menor">A meta já foi maior: {sx(j.meta[0])} em {j.meses[0].slice(0, 4)}. Está em {sx(k.meta)} desde {j.meses[j.meta.indexOf(k.meta)].slice(0, 4)}.</p>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 2. Por que sobe e por que desce -->
+        <section class="grupo" id="porque">
+          <h2>Por que sobe e por que desce</h2>
+
+          <details class="q" id="por-que-sobe">
+            <summary>
+              <span class="q-p">Por que o Banco Central sobe o juro?</span>
+              <span class="q-r">Para <strong>segurar os preços</strong>. Com o crédito caro, compra-se menos, e os preços sobem mais devagar. O custo é a economia crescer menos.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Os preços sobem depressa quando há mais gente querendo comprar do que coisa para vender. O juro alto esfria as compras: parcelar fica caro, e guardar dinheiro passa a render mais.</p>
+                <p>Há um preço. Com menos vendas, as empresas contratam e investem menos. E o governo, que é quem mais deve no país, paga mais juros.</p>
+                <p>O juro não é o único motor da inflação. O dólar pesa muito: quando ele sobe, combustível, trigo e peças importadas ficam mais caros, com juro alto ou baixo.</p>
+                {k.credito?.familias && k.credito.livre && (
+                  <div class="exemplo">
+                    <span class="et">Quanto chega às famílias, em {mesDe(k.credito.familias.mes)}</span>
+                    <div class="par"><span>Selic</span><strong class="num">{sx(k.selic)}</strong></div>
+                    <div class="par"><span>Juro médio dos empréstimos às famílias</span><strong class="num">{p1(k.credito.familias.v)}</strong></div>
+                    <div class="par"><span>Só os de juro livre, como cartão e crédito pessoal</span><strong class="num">{p1(k.credito.livre.v)}</strong></div>
+                    <p>A média mistura empréstimos de juro livre com os de juro definido por regra, como o da casa própria. Todos são ao ano.</p>
+                  </div>
+                )}
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O caminho do juro até os preços</span>
+                  <ol class="passos">
+                    <li><span><strong>A Selic sobe</strong>Os bancos passam a ganhar mais emprestando ao governo.</span></li>
+                    <li><span><strong>O crédito fica mais caro</strong>Financiamento, cartão, crediário e o empréstimo das empresas.</span></li>
+                    <li><span><strong>Compra-se e investe-se menos</strong>Famílias adiam a compra parcelada; empresas adiam a fábrica nova.</span></li>
+                    <li><span><strong>Os preços sobem mais devagar</strong>Com menos gente comprando, fica difícil remarcar.</span></li>
+                  </ol>
+                  <div class="etapa fim">
+                    <span class="pt">O que isso custa</span>
+                    <span class="pd">Menos emprego e menos crescimento por um tempo. E mais juros na dívida do governo.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="acompanha" open>
+            <summary>
+              <span class="q-p">A Selic acompanha a inflação?</span>
+              <span class="q-r">Sim, <strong>com atraso</strong>. Ela sobe depois que a inflação sobe e só desce quando a inflação volta para perto da meta.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p><strong>2015 e 2016.</strong> A inflação passou de 10%, e a Selic ficou em 14,25% por mais de um ano.</p>
+                <p><strong>2020.</strong> Na pandemia, a inflação caiu para menos de 2%, e a Selic foi a {sx(j.recordes.minimo.valor)}, a menor da história.</p>
+                <p><strong>2021 e 2022.</strong> A inflação passou de 12%, e a Selic subiu de 2% para 13,75% em um ano e meio.</p>
+                <p><strong>{j.recordes.pico.de.slice(0, 4)}.</strong> A inflação voltou a passar de 5%, e a Selic chegou a {sx(j.recordes.pico.valor)}{j.recordes.pico.maior_desde && <>, a maior desde {j.recordes.pico.maior_desde}</>}.</p>
+                <p class="menor">O gráfico não prova que o juro derruba a inflação. Como o Banco Central reage a ela, as duas linhas sobem juntas. Separar causa e efeito é difícil, e os economistas ainda discutem o tamanho do efeito.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Selic e inflação em 12 meses, de {j.meses[0].slice(0, 4)} a {mesDe(k.mesSelic)}</span>
+                  <div class="graf">
+                    <div class="area">
+                      {k.grafico.grades.map((g) => <span class="ey num" style={`top:${g.alt}%`}>{g.v === 0 ? "0" : `${g.v}%`}</span>)}
+                      <svg viewBox={`0 0 ${k.grafico.L} ${k.grafico.A}`} preserveAspectRatio="none" role="img"
+                        aria-label={`Gráfico de linhas: a Selic e a inflação em 12 meses, mês a mês, de ${mesDe(j.meses[0])} a ${mesDe(k.mesSelic)}, com a meta de inflação. A Selic sobe e desce depois da inflação.`}>
+                        {k.grafico.grades.map((g) => <line x1="0" y1={g.y} x2={k.grafico.L} y2={g.y} class={g.v === 0 ? "base" : "grade"} vector-effect="non-scaling-stroke" />)}
+                        <polyline class="l-meta" fill="none" vector-effect="non-scaling-stroke" points={k.grafico.meta} />
+                        <polyline class="l-ipca" fill="none" vector-effect="non-scaling-stroke" points={k.grafico.ipca} />
+                        <polyline class="l-selic" fill="none" vector-effect="non-scaling-stroke" points={k.grafico.selic} />
+                      </svg>
+                      <span class="nota num" style={`left:${k.grafico.notas.alto.em}%;bottom:calc(${100 - k.grafico.notas.alto.alt}% + 6px)`}>{sx(k.grafico.notas.alto.valor)}</span>
+                      <span class="nota num" style={`left:${k.grafico.notas.minimo.em}%;top:calc(${k.grafico.notas.minimo.alt}% + 6px)`}>{sx(k.grafico.notas.minimo.valor)}</span>
+                      <span class="nota num" style={`left:${k.grafico.notas.pico.em}%;bottom:calc(${100 - k.grafico.notas.pico.alt}% + 6px)`}>{sx(k.grafico.notas.pico.valor)}</span>
+                    </div>
+                    <div class="ex-linha num">{k.grafico.anos.map((a) => <span style={`left:${a.em}%`}>{a.ano}</span>)}</div>
+                  </div>
+                  <ul class="leg"><li><i class="fio"></i>Selic</li><li><i class="fio inf"></i>Inflação em 12 meses</li><li><i class="fio mt"></i>Meta de inflação</li></ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="de-verdade">
+            <summary>
+              <span class="q-p">Quanto é o juro de verdade?</span>
+              <span class="q-r">
+                <strong>Cerca de {nf0.format(k.real)}% ao ano</strong>: o que a Selic rende acima da inflação.
+                {k.negativos.length > 0 && <> Em {lista.format(k.negativos)} ele ficou abaixo de zero.</>}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <div class="exemplo"><span class="et">Juro do papel e juro de verdade</span><p>Quem empresta <strong>R$ 10 mil</strong> a 10% recebe R$ 11 mil um ano depois. Se tudo ficou 5% mais caro, os R$ 11 mil compram o que R$ 10,5 mil compravam.</p><p>O ganho de verdade foi de uns <strong>R$ 500</strong>, não de R$ 1 mil.</p></div>
+                <p>É o <Termo id="juro-real">juro de verdade</Termo> que pesa. Para o governo, ele diz quanto a dívida cresce além da arrecadação, que sobe junto com os preços.</p>
+                {k.negativos.length > 0 && <p>Em {lista.format(k.negativos)} o juro de verdade ficou abaixo de zero: quem emprestou ao governo pela Selic perdeu poder de compra.</p>}
+                <p>O maior da lista é o de {k.maiorReal.rotulo}: {p1(k.maiorReal.v)}.</p>
+              </div>
+              <div class="gr">
+                <h3>O juro de verdade no fim de cada ano</h3>
+                <ol class="ln" aria-label="Juro de verdade no fim de cada ano">
+                  {k.reais.map((r) => (
+                    <li class={r.atual ? "at" : undefined}>
+                      <span class="num ro">{r.rotulo}</span>
+                      <span class="tr"><span class={`b ${r.v < 0 ? "vm" : r.atual ? "ti" : ""}`} style={`width:${((Math.abs(r.v) / k.maxReal) * 100).toFixed(1)}%`}></span></span>
+                      <span class="num va"><strong>{r.v < 0 ? "−" : ""}{p1(Math.abs(r.v))}</strong>{r.v < 0 && <span> abaixo de zero</span>}</span>
+                    </li>
+                  ))}
+                </ol>
+                <ul class="leg"><li><i class="l-vd"></i>Acima de zero</li><li><i class="l-vm"></i>Abaixo de zero</li></ul>
+                <p class="menor">Ao ano. É a Selic do mês, descontada a inflação dos 12 meses anteriores.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="tao-alto">
+            <summary>
+              <span class="q-p">Por que o juro do Brasil é tão alto?</span>
+              <span class="q-r"><strong>Não há uma resposta só.</strong> Três explicações aparecem mais: a história de inflação, o tamanho da dívida e o crédito com juro definido por regra.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Os economistas discordam sobre o peso de cada explicação. Esta página mostra as três e não escolhe um lado.</p>
+                <p class="menor">Falta aqui a comparação com o juro de outros países: ainda não temos uma fonte oficial que ponha todos na mesma medida.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <div class="etapa">
+                    <span class="pt">A história</span>
+                    <span class="pd">O país teve inflação muito alta até 1994. Quem empresta por muito tempo ainda pede um ganho maior para se proteger.</span>
+                  </div>
+                  <div class="etapa fim">
+                    <span class="pt">A dívida</span>
+                    <span class="pd">
+                      {dv?.bruta ? <>O governo deve o equivalente a {nf0.format(dv.bruta)}% de tudo o que o país produz em um ano, e gasta mais do que arrecada. </> : <>O governo gasta mais do que arrecada, e a dívida cresce. </>}
+                      Quem empresta pede mais juro; o juro alto faz a dívida crescer; e o medo aumenta. É um círculo. <a href="/divida#corrida">Veja na página da dívida →</a>
+                    </span>
+                  </div>
+                  <div class="etapa fim">
+                    <span class="pt">O crédito com juro definido por regra</span>
+                    <span class="pd">
+                      {k.credito?.direcionado
+                        ? <>De cada R$ 100 emprestados no país, R$ {nf0.format(k.credito.direcionado.v * 100)} são crédito direcionado: empréstimos como os da casa própria, da agricultura e do BNDES, com dinheiro e juro definidos por regra. </>
+                        : <>Parte dos empréstimos, como os da casa própria, da agricultura e do BNDES, tem juro definido por regra. </>}
+                      Esse juro acompanha menos a Selic. Para esfriar a economia, a Selic tem de subir mais para todo o resto.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 3. Quanto custa ao governo -->
+        {dv && (
+          <section class="grupo" id="custa">
+            <h2>Quanto custa ao governo</h2>
+
+            <details class="q" id="segue">
+              <summary>
+                <span class="q-p">Quanto da dívida segue a Selic?</span>
+                <span class="q-r"><strong>{dv.indU.selic > 0.5 ? "Mais da metade." : `${pct0(dv.indU.selic)}.`}</strong> Dos {moedaExtenso(dv.dpf)} da dívida federal, {moedaExtenso(dv.naSelic)} pagam juros que sobem e descem com a Selic.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Cada título do governo tem uma regra de juro. Uns pagam uma taxa combinada na venda. Outros pagam a inflação mais uma taxa. E outros pagam a Selic do dia, seja ela qual for.</p>
+                  <p>Os que seguem a Selic são os mais fáceis de vender quando o futuro é incerto: quem compra não corre o risco de ficar preso a um juro baixo. Em troca, o risco fica com o governo.</p>
+                  {dv.ind0 && <p>Em {mesExtenso(dv.mes0)}, R$ {nf0.format(dv.ind0.selic * 100)} de cada R$ 100 da dívida seguiam a Selic. Hoje são R$ {nf0.format(dv.indU.selic * 100)}.</p>}
+                  <p class="menor"><a href="/divida#custo">Veja os tipos de título na página da dívida →</a></p>
+                </div>
+                <div class="gr">
+                  <div class="fig">
+                    <span class="fig-t">De cada R$ 100 da dívida federal, em {mesExtenso(dv.mes)}</span>
+                    <div class="pilha" role="img" aria-label={INDEXADORES.map((x) => `${x.nome}: R$ ${nf2.format(dv.indU[x.chave] * 100)}`).join(", ")}>
+                      {INDEXADORES.map((x) => <span style={`width:${dv.indU[x.chave] * 100}%;background:${x.cor}`}></span>)}
+                    </div>
+                    <ul class="fatias">
+                      {INDEXADORES.map((x) => (
+                        <li><i style={`background:${x.cor}`}></i><span class="nm"><strong>{x.nome}</strong> <span>{x.explica}</span></span><span class="num">R$ {nf2.format(dv.indU[x.chave] * 100)}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="q" id="ponto" open>
+              <summary>
+                <span class="q-p">Quanto custa cada ponto de Selic?</span>
+                <span class="q-r">
+                  Cerca de <strong>{moedaExtenso(dv.ponto)} por ano</strong>.
+                  {dv.segurado && <> É {vezes(dv.ponto / dv.segurado.valor)} o gasto que o governo estava segurando em {mesDe(dv.segurado.data)} para cumprir a regra fiscal.</>}
+                </span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>A conta é simples: {moedaExtenso(dv.naSelic)} da dívida seguem a Selic. Um ponto a mais, durante um ano, são {moedaExtenso(dv.ponto)} a mais de juros.</p>
+                  {dv.segurado && <p>Para comparar: em {mesDe(dv.segurado.data)}, o governo estava com {moedaExtenso(dv.segurado.valor)} de gasto segurado para cumprir a <a href="/regra-fiscal">regra fiscal</a>.</p>}
+                  {k.sequencia && (
+                    <p>O efeito vale nos dois sentidos. Desde {mesDe(k.sequencia.de)} a Selic {k.sequencia.sobe ? "subiu" : "caiu"} {nf2.format(Math.abs(k.selic - k.sequencia.partiu))} ponto. Mantida assim por um ano, a conta {k.sequencia.sobe ? "aumenta" : "diminui"} uns {moedaExtenso(Math.abs(k.selic - k.sequencia.partiu) * dv.ponto)}.</p>
+                  )}
+                  <p class="menor">É uma conta por baixo. Os outros títulos também ficam mais caros quando vencem e são trocados por novos. E o Banco Central tem operações próprias que pagam a Selic.</p>
+                </div>
+                <div class="gr">
+                  <div class="fig" id="e-se-selic">
+                    <span class="fig-t">E se a Selic fosse outra, durante um ano?</span>
+                    <div class="opc" role="group" aria-label="Escolha uma Selic">
+                      {dv.opcoes.map((o, i) => <button type="button" class="num" data-ese={i} aria-pressed={o.atual ? "true" : "false"}>{sx(o.taxa)}</button>)}
+                    </div>
+                    {dv.opcoes.map((o, i) => (
+                      <div class="painel" data-ese-painel={i} hidden={!o.atual}>
+                        <span class="fig-n">{o.rotulo}</span>
+                        <strong class="gde num">{o.valor}</strong>
+                        {o.nota && <p class="fig-n">{o.nota}</p>}
+                      </div>
+                    ))}
+                    <p class="fig-n rodape">Conta simples: só a parte da dívida que segue a Selic, com todo o resto igual. Na vida real, a Selic só cai se a inflação deixar.</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            {dv.tabela.length > 1 && dv.menor && dv.ultimoAno && (
+              <details class="q" id="conta">
+                <summary>
+                  <span class="q-p">A conta de juros acompanha a Selic?</span>
+                  <span class="q-r">Sim. Em {dv.menor.ano}, com a Selic média de {p1(dv.menor.selic)}, a dívida federal rendeu {moedaExtenso(dv.menor.valor * 1e9)} de juros. Em {dv.ultimoAno.ano}, com {p1(dv.ultimoAno.selic)}, rendeu <strong>{moedaExtenso(dv.ultimoAno.valor * 1e9)}</strong>.</span>
+                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+                </summary>
+                <div class="q-c">
+                  <div class="tx">
+                    <p>Os juros aqui são tudo o que a dívida rendeu no ano, pago ou não (os <Termo id="juros-nominais">juros nominais</Termo>). A conta é do Banco Central.</p>
+                    <p>Não é só a Selic. A dívida também cresceu, e os títulos que seguem a inflação rendem mais quando ela sobe. Por isso a tabela mostra os juros perto do tamanho da economia.</p>
+                    {dv.doze.valor && dv.antes !== null && dv.antes < 0 && dv.antesAte === dv.doze.ate && (
+                      <p>Nos 12 meses até {mesExtenso(dv.doze.ate)}, os juros somaram {moedaExtenso(dv.doze.valor * 1e9)}. Antes deles, já faltavam {moedaExtenso(-dv.antes)} nas contas. O governo pegou emprestado o valor de todos os juros e mais um pouco.</p>
+                    )}
+                    <p class="menor"><a href="/contas">As contas fecham? →</a> · <a href="/divida#juros-e-areas">Os juros tiram dinheiro das outras áreas? →</a></p>
+                  </div>
+                  <div class="gr">
+                    <div class="tbx">
+                      <table class="tb">
+                        <thead><tr><th>Ano</th><th>Selic média</th><th>Juros da dívida federal</th><th>Em % de tudo o que o país produziu</th></tr></thead>
+                        <tbody>
+                          {dv.tabela.map((t) => <tr><td>{t.ano}</td><td>{p1(t.selic)}</td><td>{moedaCurta(t.valor * 1e9)}</td><td><strong>{t.pib === null ? "—" : p1(t.pib)}</strong></td></tr>)}
+                          {dv.doze.valor && dv.doze.pib && !dv.doze.ate.endsWith("-12") && (
+                            <tr class="marco"><td>12 meses até {mesCurtoDe(dv.doze.ate)}</td><td>—</td><td>{moedaCurta(dv.doze.valor * 1e9)}</td><td><strong>{p1(dv.doze.pib)}</strong></td></tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            )}
+
+            {dv.det && dv.maiores.length >= 3 && (
+              <details class="q" id="quem-recebe">
+                <summary>
+                  <span class="q-p">Quem recebe os juros?</span>
+                  <span class="q-r">Quem emprestou ao governo. <strong>{maiuscula(lista.format(dv.maiores.slice(0, 3).map((x) => x.nome.toLowerCase())))}</strong> têm {pct0(dv.maiores.slice(0, 3).reduce((t, x) => t + (dv.det?.[x.chave] ?? 0), 0))} dos títulos.</span>
+                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+                </summary>
+                <div class="q-c">
+                  <div class="tx">
+                    <p>Juro alto não é só custo: é renda de quem emprestou. Quem tem dinheiro aplicado ganha mais; quem deve paga mais.</p>
+                    <p>Parte desse dinheiro é de quem tem aplicação em banco, cota de fundo ou plano de previdência. Os bancos e os fundos compram os títulos com o dinheiro dos clientes.</p>
+                    <p>E a dívida do governo, que é de todos, cresce mais depressa.</p>
+                    <p class="menor"><a href="/divida#quem">Veja quem empresta ao governo na página da dívida →</a></p>
+                  </div>
+                  <div class="gr">
+                    <h3>Quem tem os títulos, em {mesExtenso(dv.mes)}</h3>
+                    <div class="comp" role="img" aria-label={dv.maiores.map((x) => `${x.nome}: ${pct0(dv.det?.[x.chave] ?? 0)}`).join(", ")}>
+                      {dv.maiores.map((x, i) => (
+                        <div class="it"><span>{x.nome}</span><span class="tr"><span class={`b ${i === 0 ? "ti" : ""}`} style={`width:${(((dv.det?.[x.chave] ?? 0) / (dv.det?.[dv.maiores[0].chave] ?? 1)) * 100).toFixed(1)}%`}></span></span><strong class="num">{pct0(dv.det?.[x.chave] ?? 0)}</strong></div>
+                      ))}
+                    </div>
+                    <p class="menor">Dos {moedaExtenso(dv.totalDet)} em títulos vendidos dentro do país.</p>
+                  </div>
+                </div>
+              </details>
+            )}
+          </section>
+        )}
+
+        <!-- 4. O juro que o Banco Central não decide -->
+        {lg && (
+          <section class="grupo" id="longo">
+            <h2>O juro que o Banco Central não decide</h2>
+
+            <details class="q" id="longo-o-que">
+              <summary>
+                <span class="q-p">O que é o juro longo?</span>
+                <span class="q-r">É o juro de quem empresta ao governo por <strong>vários anos</strong>. O Banco Central decide o juro de hoje. O de dez anos depende do que as pessoas acham que vai acontecer.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Quem empresta por dez anos quer um ganho de verdade no fim. Se acha que a inflação vai subir, ou que o governo pode ter dificuldade para pagar, pede mais juro.</p>
+                  <p>Por isso o Banco Central não consegue baixar o juro na marra. Se ele corta a Selic e as pessoas passam a esperar mais inflação, o juro longo sobe.</p>
+                  {dv && <p>É pelo juro longo que o governo vende os títulos de taxa combinada e os que seguem a inflação: {pct0(dv.indU.prefixado + dv.indU.inflacao)} da dívida.</p>}
+                  <div class="tbx">
+                    <table class="tb">
+                      <thead><tr><th>R$ 10 mil emprestados por 10 anos</th><th>Recebe no fim</th><th>Compra o que hoje custa</th></tr></thead>
+                      <tbody>
+                        <tr><td>Juro de 10% e inflação de 4% ao ano</td><td>R$ 26 mil</td><td><strong>R$ 17,5 mil</strong></td></tr>
+                        <tr><td>Juro de 10% e inflação de 10% ao ano</td><td>R$ 26 mil</td><td><strong>R$ 10 mil</strong></td></tr>
+                        <tr><td>Juro de 16% e inflação de 10% ao ano</td><td>R$ 44 mil</td><td><strong>R$ 17 mil</strong></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="menor">Com inflação maior, quem empresta precisa de juro maior para ter o mesmo ganho.</p>
+                </div>
+                <div class="gr">
+                  <div class="duas">
+                    {lg.no_minimo && (
+                      <div class="fig">
+                        <span class="fig-t">{mesDe(lg.no_minimo.mes)}</span>
+                        <div class="par primeiro"><span>Selic</span><strong class="num">{sx(lg.no_minimo.selic)}</strong></div>
+                        <div class="par"><span>Título do governo que vence em {lg.no_minimo.prefixado.vence.slice(0, 4)}</span><strong class="num">{p1(lg.no_minimo.prefixado.taxa)}</strong></div>
+                        <p class="fig-n">A Selic era a menor da história. Quem emprestava por dez anos pedia {vezes(lg.no_minimo.prefixado.taxa / lg.no_minimo.selic)} isso.</p>
+                      </div>
+                    )}
+                    <div class="fig">
+                      <span class="fig-t">{mesDe(lg.hoje.mes)}</span>
+                      <div class="par primeiro"><span>Selic</span><strong class="num">{sx(k.selic)}</strong></div>
+                      <div class="par"><span>Título do governo que vence em {lg.hoje.prefixado.vence.slice(0, 4)}</span><strong class="num">{p1(lg.hoje.prefixado.taxa)}</strong></div>
+                      <p class="fig-n">
+                        {lg.hoje.prefixado.taxa - k.selic > 0.5 ? "Quem empresta por dez anos pede mais que a Selic de hoje: não espera que o juro fique baixo por muito tempo."
+                          : lg.hoje.prefixado.taxa - k.selic < -0.5 ? "Quem empresta por dez anos pede menos que a Selic de hoje: espera que o juro caia."
+                          : "Quem empresta por dez anos pede quase o mesmo que a Selic de hoje."}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="fig">
+                    <span class="fig-t">O juro longo de verdade, em {mesDe(lg.hoje.mes)}</span>
+                    <strong class="gde num">inflação + {p1(lg.hoje.ipca.taxa)} ao ano</strong>
+                    <p class="fig-n">É o que pagava o título do governo que segue a inflação e vence em {lg.hoje.ipca.vence.slice(0, 4)}.</p>
+                  </div>
+                  <p class="menor">
+                    Taxas do Tesouro Direto, na média dos dias do mês. No último dia com dado, {diaDe(lg.hoje.data)}, o título de {lg.hoje.prefixado.vence.slice(0, 4)} pagava {p1(lg.hoje.prefixado.taxa_no_dia)}
+                    {Math.abs(lg.hoje.prefixado.taxa_no_dia - lg.hoje.prefixado.taxa) >= 0.5 && <>: o juro longo {lg.hoje.prefixado.taxa_no_dia < lg.hoje.prefixado.taxa ? "caiu" : "subiu"} depressa no fim do mês</>}.
+                  </p>
+                </div>
+              </div>
+            </details>
+
+            {lg.eua && estudo && estudo.eventos.length > 0 && (
+              <details class="q" id="longo-mexe">
+                <summary>
+                  <span class="q-p">O que mexe no juro longo?</span>
+                  <span class="q-r">
+                    Sobretudo o <strong>juro dos Estados Unidos</strong>. E as surpresas sobre as contas do governo.
+                    {grandes.length > 0 && <> Em {extensoF(grandes.length)} das {extensoF(estudo.eventos.length)} notícias que olhamos, ele mudou mais do que em 9 de cada 10 semanas.</>}
+                  </span>
+                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+                </summary>
+                <div class="q-c">
+                  <div class="tx">
+                    <p>Comparamos o juro de verdade dos títulos de dez anos do Brasil com o dos Estados Unidos, mês a mês, de {lg.eua.de.slice(0, 4)} a {lg.eua.ate.slice(0, 4)}. Os dois andam juntos: nos meses em que o americano está 1 ponto mais alto, o brasileiro {Math.abs(lg.eua.inclinacao - 1) < 0.06 ? "também está cerca de 1 ponto" : `está uns ${nf1.format(lg.eua.inclinacao)} ponto`} mais alto. O dinheiro do mundo compara.</p>
+                    <p>O Brasil paga, em média, {nf0.format(lg.eua.diferenca)} pontos a mais que os Estados Unidos.</p>
+                    <p>O mercado reage a surpresas, não ao que já esperava. Notícias esperadas havia meses mexeram pouco.</p>
+                    <p class="menor">Cuidado com esta tabela: são poucas notícias, escolhidas por nós depois do fato, e a taxa é a da manhã de cada dia. Serve como indício, não como prova.</p>
+                  </div>
+                  <div class="gr">
+                    <h3>O juro longo na semana da notícia</h3>
+                    <div class="tbx">
+                      <table class="tb">
+                        <thead><tr><th>Notícia</th><th>Quanto mudou, descontado o juro dos Estados Unidos</th></tr></thead>
+                        <tbody>
+                          {estudo.eventos.map((e) => <tr class={Math.abs(e.liquido) > estudo.semana_comum.p90 ? "marco" : undefined}><td>{e.dia.slice(0, 4)}: {e.texto}</td><td><strong>{pontos(e.liquido)}</strong></td></tr>)}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="menor">Em pontos, do último dia antes da notícia a {extensoM(estudo.pregoes)} dias úteis depois, sempre no mesmo título. Numa semana comum, o juro longo muda {nf2.format(estudo.semana_comum.mediana / 100)} para cima ou para baixo. Nove de cada dez semanas ficam dentro de {nf2.format(estudo.semana_comum.p90 / 100)}: as linhas marcadas passaram disso.</p>
+                  </div>
+                </div>
+              </details>
+            )}
+          </section>
+        )}
+      </>
+    )}
+  </div>
+
+  {j && k && (
+    <>
+      <section class="fecho" id="manda">
+        <div class="wrap">
+          <h2>Então, quem manda no juro?</h2>
+          <div class="cols">
+            <div>
+              <h3>O Banco Central</h3>
+              <p>Decide a Selic, a cada 45 dias, olhando para a inflação. Não escolhe a própria meta e não decide o juro dos empréstimos longos.</p>
+            </div>
+            <div>
+              <h3>O governo e o Congresso</h3>
+              <p>Definem a meta de inflação, quanto se gasta e quanto se arrecada, e quanto crédito tem juro definido por regra. Indicam e aprovam quem vota no Banco Central.</p>
+            </div>
+            <div>
+              <h3>Quem empresta</h3>
+              <p>Decide o juro longo, comparando o Brasil com o resto do mundo e apostando no que vai acontecer com a inflação e com a dívida.</p>
+            </div>
+          </div>
+          <p class="segue">Continue: <a href="/divida">a dívida do governo federal</a> · <a href="/contas">as contas fecham?</a> · <a href="/regra-fiscal">a regra fiscal</a></p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>Banco Central, <a href="https://www3.bcb.gov.br/sgspub/">Sistema Gerenciador de Séries Temporais</a>: a meta da Selic dia a dia, a inflação em 12 meses pelo IPCA, a meta de inflação de cada ano, o juro do crédito às famílias e o crédito direcionado.</li>
+            <li>Tesouro Nacional, <a href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">taxas do Tesouro Direto</a> em cada dia{lg && <>. As mais recentes são de {diaDe(lg.hoje.data)}</>}.</li>
+            {lg?.eua && <li>Federal Reserve Bank of St. Louis, <a href="https://fred.stlouisfed.org/series/DFII10">série DFII10</a>: o juro de verdade dos títulos de dez anos dos Estados Unidos.</li>}
+            {dv && <li>Tesouro Nacional, Relatório Mensal da Dívida de {mesExtenso(dv.mes)}, e Banco Central: os tipos de título, quem tem os títulos e os juros de cada ano, como na <a href="/divida">página da dívida</a>.</li>}
+            <li>As regras: a <a href={j.regra.autonomia_url}>{j.regra.autonomia}</a> (a diretoria e os mandatos), o <a href={j.regra.decreto_url}>{j.regra.decreto}</a> (a meta conferida todo mês e a carta), a {j.regra.norma} (a meta de {sx(j.regra.meta)}) e a <a href={j.regra.conselho_url}>Lei nº 9.069, de 1995</a> (quem está no Conselho Monetário Nacional).</li>
+          </ul>
+          <p class="menor">
+            Calculados aqui: o juro de verdade, o custo de um ponto de Selic (1% da parte da dívida que segue a Selic) e o juro longo na semana de cada notícia.
+            Não precisa acreditar na gente: <a href="/data/federal/juros.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<script is:inline>
+  // A conta do "e se": cada botão mostra o painel da sua taxa. Sem JavaScript, fica a conta de hoje.
+  (() => {
+    const el = document.getElementById("e-se-selic");
+    if (!el) return;
+    const botoes = el.querySelectorAll("[data-ese]"), paineis = el.querySelectorAll("[data-ese-painel]");
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
+    }));
+  })();
+  // Um link para uma pergunta fechada (por exemplo /juros#meta) abre a pergunta.
+  (() => {
+    const abre = () => {
+      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const pergunta = alvo ? alvo.closest("details") : null;
+      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
+    };
+    addEventListener("hashchange", abre);
+    abre();
+  })();
+</script>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
+  .q[open] .abre, .q:not([open]) .fecha { display: none; }
+  .q[open] summary { padding-bottom: 10px; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .tx p strong { color: var(--tinta); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .gr h3 { font-size: 18px; }
+  .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  /* Linhas: rótulo | barra | valor */
+  .ln { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ln li { display: grid; grid-template-columns: 88px minmax(0, 1fr) 150px; gap: 12px; align-items: center; font-size: 14px; }
+  .ln .ro { color: var(--texto-3); }
+  .ln .va { text-align: right; white-space: nowrap; }
+  .ln .va span { color: var(--texto-3); font-size: 13px; }
+  .ln .at .ro { color: var(--tinta); font-weight: 700; }
+  .ln li.pausa { display: block; padding: 4px 0 4px 100px; font-size: 13px; color: var(--texto-3); }
+  .tr { position: relative; display: block; height: 14px; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.ti, .l-ti { background: var(--tinta); }
+  .b.cl, .l-cl { background: #4fae73; }
+  .b.vm, .l-vm { background: #a3401a; }
+  .l-vd { background: var(--verde); }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--tinta); }
+  .leg i.fio { width: 22px; height: 0; border: 0; border-top: 3px solid var(--tinta); }
+  .leg i.fio.inf { border-top-color: #a3401a; }
+  .leg i.fio.mt { border-top: 2px dashed var(--texto-3); }
+  .comp { display: flex; flex-direction: column; gap: 10px; }
+  .comp .it { display: grid; grid-template-columns: 200px minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 15px; }
+  .comp .it strong { text-align: right; font-family: var(--serifa); font-size: 20px; white-space: nowrap; }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .fig .rodape { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par.primeiro { border-top: 0; padding-top: 0; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); }
+  .etapa { display: flex; flex-direction: column; gap: 6px; }
+  .etapa .pt { font-size: 15px; font-weight: 600; }
+  .etapa .pd { font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .etapa.fim { border-top: 2px solid var(--tinta); padding-top: 12px; }
+  .qds { --q: 28px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .qds span { width: var(--q); height: var(--q); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cv { background: var(--verde); color: #fff; }
+  .cj { background: var(--marca-texto); color: var(--tinta); }
+  .co { background: #4fae73; color: var(--tinta); }
+  .exemplo { background: #fff; border: 1px solid var(--regra); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .exemplo .et { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .exemplo p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .exemplo p strong { color: var(--tinta); }
+  .passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; counter-reset: passo; }
+  .passos li { counter-increment: passo; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--regra-leve); font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+  .passos li:first-child { border-top: 0; padding-top: 0; }
+  .passos li::before { content: counter(passo); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--tinta); color: var(--papel); font-weight: 600; font-size: 14px; }
+  .passos li strong { display: block; color: var(--tinta); }
+
+  /* A régua da meta: a faixa aceita, o centro e onde a inflação estava */
+  .regua { display: flex; flex-direction: column; gap: 14px; }
+  .rg { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 14px; }
+  .rg .ro { color: var(--texto-3); padding-top: 3px; }
+  .rg .ro strong { display: block; color: var(--tinta); }
+  .tk { position: relative; height: 26px; background: var(--papel-escuro); }
+  .fx { position: absolute; top: 0; bottom: 0; background: #4fae73; }
+  .mc { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--tinta); }
+  .ponto { position: absolute; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #a3401a; border: 2px solid #fff; }
+  .l-fx { background: #4fae73; }
+  .l-mc { background: var(--tinta); }
+  .l-pt { background: #a3401a; border-radius: 50%; }
+  .eixo { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; font-size: 12px; color: var(--texto-3); }
+  .eixo div { position: relative; height: 16px; }
+  .eixo div span { position: absolute; white-space: nowrap; }
+
+  /* O gráfico de linhas: Selic, inflação e meta */
+  .graf { padding: 16px 0 0 40px; }
+  .area { position: relative; }
+  .area svg { display: block; width: 100%; height: 230px; overflow: visible; }
+  .area .grade { stroke: var(--regra-leve); stroke-width: 1; }
+  .area .base { stroke: var(--tinta); stroke-width: 1; }
+  .l-selic { stroke: var(--tinta); stroke-width: 3; stroke-linejoin: round; }
+  .l-ipca { stroke: #a3401a; stroke-width: 2.5; stroke-linejoin: round; }
+  .l-meta { stroke: var(--texto-3); stroke-width: 2; stroke-dasharray: 6 4; }
+  .ey { position: absolute; left: -40px; width: 32px; text-align: right; font-size: 12px; color: var(--texto-3); transform: translateY(-50%); }
+  .nota { position: absolute; transform: translateX(-50%); font-size: 12px; font-weight: 600; background: #fff; padding: 0 4px; white-space: nowrap; }
+  .ex-linha { position: relative; height: 22px; font-size: 12px; color: var(--texto-3); }
+  .ex-linha span { position: absolute; top: 6px; }
+
+  /* A conta do "e se" */
+  .opc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opc button { min-height: 44px; min-width: 76px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .opc button:hover { background: var(--papel-escuro); }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .painel { display: flex; flex-direction: column; gap: 6px; }
+  .painel[hidden] { display: none; }
+  .painel .gde { font-size: 40px; }
+
+  .pilha { display: flex; height: 30px; }
+  .pilha span { display: block; height: 100%; }
+  .fatias { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--regra); }
+  .fatias li { display: grid; grid-template-columns: 14px minmax(0, 1fr) 84px; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--regra-leve); font-size: 14px; }
+  .fatias i { width: 14px; height: 14px; align-self: center; border: 1px solid rgba(0, 0, 0, 0.2); }
+  .fatias .nm span { color: var(--texto-3); font-size: 13px; }
+  .fatias .num { text-align: right; font-family: var(--serifa); font-size: 18px; font-weight: 700; white-space: nowrap; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .tb tr.marco td { background: var(--marca-texto-fundo); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 40px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .duas { grid-template-columns: minmax(0, 1fr); }
+    .ln li { grid-template-columns: 70px minmax(0, 1fr) 126px; gap: 8px; font-size: 13px; }
+    .ln li.pausa { padding-left: 78px; }
+    .comp .it { grid-template-columns: 1fr auto; }
+    .comp .it .tr { grid-column: 1 / -1; grid-row: 2; }
+    .rg, .eixo { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; }
+    .qds { --q: 24px; }
+    .graf { padding-left: 34px; }
+    .area svg { height: 200px; }
+    .ey { left: -34px; width: 28px; }
+    .opc button { min-width: 60px; padding: 0 10px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

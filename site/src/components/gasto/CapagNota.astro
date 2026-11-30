@@ -3,6 +3,7 @@
  * A nota de capacidade de pagamento (CAPAG) que o Tesouro dá às contas da prefeitura ou do
  * governo estadual, com as três notas parciais explicadas em palavras simples.
  */
+import Resposta from "../Resposta.astro";
 import type { Cidade } from "../../lib/cidades";
 import Termo from "../Termo.astro";
 import { capagDe, type Parcial } from "../../lib/capag";
@@ -40,6 +41,9 @@ const linhas: { titulo: string; texto: string; p: Parcial }[] = c
   <section class="capag">
     <div class="texto">
       <h2>A nota do Tesouro</h2>
+      {c.nota
+        ? <Resposta><strong>Nota {c.nota}</strong>: {boa(c.nota) ? "pode" : "não pode"} pegar empréstimo com a União como garantidora.</Resposta>
+        : <Resposta><strong>Ficou sem nota</strong>: faltaram dados entregues ao Tesouro.</Resposta>}
       {c.nota ? (
         <p>
           Na avaliação do Tesouro Nacional de {c.quando}{c.anoBase && <>, com as contas de {c.anoBase}</>}, {quem} tirou{" "}

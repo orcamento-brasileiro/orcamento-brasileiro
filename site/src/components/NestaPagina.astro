@@ -4,9 +4,12 @@
  * aparecem. Cada item aponta para o `id` de uma seção; no navegador, some o item cuja seção está
  * vazia ou escondida (outro ano escolhido), e o grupo inteiro, com o rótulo `.grupo-pagina` dele
  * na página, quando não sobra nenhum item.
+ *
+ * `compacto` (página de cidade, com os assuntos fechados em <details class="bloco">): mostra só os
+ * grupos, numa linha, e um botão para abrir ou fechar todos os assuntos de uma vez.
  */
 export interface GrupoDaPagina {
-  /** O id do rótulo do grupo na página (`<p class="grupo-pagina" id=… data-grupo=…>`). */
+  /** O id do rótulo do grupo na página (`<h2 class="grupo-pagina" id=… data-grupo=…>`). */
   id: string;
   n: number;
   titulo: string;
@@ -16,21 +19,23 @@ export interface GrupoDaPagina {
 
 interface Props {
   grupos: GrupoDaPagina[];
+  compacto?: boolean;
 }
-const { grupos } = Astro.props;
+const { grupos, compacto = false } = Astro.props;
 ---
 
-<nav class="nesta-pagina" aria-labelledby="nesta-pagina" style={`--grupos:${grupos.length}`}>
+<nav class:list={["nesta-pagina", { compacto }]} aria-labelledby="nesta-pagina" style={`--grupos:${grupos.length}`}>
   <h2 id="nesta-pagina">Nesta página</h2>
   <div class="grupos">
     {grupos.map((g) => (
       <div class="grupo" data-grupo={g.id}>
         <a class="titulo-grupo" href={`#${g.id}`}>{g.n}. {g.titulo}</a>
-        {g.itens.length > 1 && <ul>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
-        {g.itens.length === 1 && <ul hidden>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
+        {g.itens.length > 1 && !compacto && <ul>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
+        {(g.itens.length === 1 || compacto) && <ul hidden>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
       </div>
     ))}
   </div>
+  {compacto && <button type="button" class="abrir-tudo" hidden>Abrir tudo</button>}
 </nav>
 
 <script>
@@ -55,6 +60,22 @@ const { grupos } = Astro.props;
   }
   atualizar();
   if (nav) new MutationObserver(atualizar).observe(document.querySelector("main") ?? document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"], childList: true });
+
+  // Abrir ou fechar todos os assuntos. O rótulo segue o estado: algum aberto, "Fechar tudo".
+  const botao = nav?.querySelector<HTMLButtonElement>(".abrir-tudo");
+  if (botao) {
+    const blocos = () => [...document.querySelectorAll<HTMLDetailsElement>("details.bloco")].filter((d) => !d.hidden);
+    const rotular = () => { botao.textContent = blocos().some((d) => d.open) ? "Fechar tudo" : "Abrir tudo"; };
+    botao.addEventListener("click", () => {
+      const abrir = !blocos().some((d) => d.open);
+      blocos().forEach((d) => (d.open = abrir));
+      rotular();
+    });
+    // "toggle" não sobe pela árvore: escuta na fase de captura.
+    document.addEventListener("toggle", (e) => { if ((e.target as HTMLElement).matches?.("details.bloco")) rotular(); }, true);
+    botao.hidden = false;
+    rotular();
+  }
 </script>
 
 <style>
@@ -66,12 +87,25 @@ const { grupos } = Astro.props;
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   li a { display: block; padding: 5px 0; font-size: 15px; line-height: 1.35; }
   /* `display` acima ganharia do atributo hidden */
-  .grupo[hidden], ul[hidden], li[hidden] { display: none; }
-  :global(.grupo-pagina) { margin: 40px 0 0; padding-top: 10px; border-top: 4px solid var(--tinta); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); }
+  .grupo[hidden], ul[hidden], li[hidden], .abrir-tudo[hidden] { display: none; }
+  :global(.grupo-pagina) { margin: 40px 0 0; padding-top: 10px; border-top: 4px solid var(--tinta); font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); }
   :global(main [id]) { scroll-margin-top: 16px; }
+
+  /* Compacto: o título e o botão numa linha, os grupos como links na de baixo. */
+  .compacto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 12px 0 8px; }
+  .compacto h2 { grid-column: 1; }
+  .compacto .abrir-tudo { grid-column: 2; grid-row: 1; }
+  .compacto .grupos { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .compacto .titulo-grupo { display: flex; align-items: center; min-height: 44px; padding: 0; font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+  .abrir-tudo { height: 44px; padding: 0 16px; border: 1px solid var(--tinta); background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--tinta); cursor: pointer; }
+  .abrir-tudo:hover { background: var(--papel-escuro); }
 
   @media (max-width: 900px) {
     .grupos { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     li a { padding: 8px 0 8px 16px; }
+    .compacto { gap: 0 12px; }
+    .compacto .abrir-tudo { height: 40px; padding: 0; border: 0; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+    .compacto .grupos { flex-direction: column; gap: 0; }
+    .compacto .titulo-grupo { border-top: 1px solid var(--regra-leve); }
   }
 </style>

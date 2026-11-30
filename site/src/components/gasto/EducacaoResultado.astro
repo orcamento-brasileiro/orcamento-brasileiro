@@ -3,6 +3,7 @@
  * Educação: o gasto da prefeitura ao lado da nota das escolas (Ideb), com a mediana das
  * cidades do mesmo porte. Mostra os dois números juntos, sem concluir que um causa o outro.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, pct } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import { docCidades, medianaDa, porPessoa, type Cidade } from "../../lib/cidades";
@@ -52,6 +53,7 @@ const linhas = ideb
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>
       <h2>Educação: quanto se gasta e que nota as escolas tiram</h2>
+      {aluno && <Resposta><strong>{porPessoa(aluno.porAluno)} por aluno</strong> em {cidade.ano}.{aluno.mediana !== null && faixa && <> Nas cidades parecidas, {porPessoa(aluno.mediana)}.</>}</Resposta>}
       {aluno ? (
         <p>
           Em {cidade.ano}, a prefeitura gastou <strong>{porPessoa(aluno.porAluno)} por aluno</strong> das escolas dela

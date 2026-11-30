@@ -5,6 +5,7 @@
  * fornecedor (folha, previdência, dívida e repasses a outros órgãos). Por enquanto PB, AC, SC, PE, AM, TO, SP, CE, ES, MG, PR e RS.
  * Fonte: pipeline/…/pagamentos.py e os coletores de cada estado (pagamentos_qlik.py, pagamentos_tcepe.py, pagamentos_am.py, …).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import type { Cidade } from "../../lib/cidades";
@@ -45,6 +46,7 @@ const semFolha = p ? diferenca < -0.05 && p.outros.folha < 0.1 * p.pago : false;
     <div class="texto">
       <span class="sobretitulo">Para quem pagou</span>
       <h2>Para quem a prefeitura pagou</h2>
+      <Resposta><strong>{moedaExtenso(p.fornecedores)}</strong> ({pct(p.fornecedores / p.pago)} do que pagou em {p.ano}) foi para {nf0.format(p.nFornecedores)} fornecedores.</Resposta>
       <p>
         Em {p.ano}, {quem} pagou <strong>{moedaExtenso(p.pago)}</strong>, somando{" "}
         {p.entra ?? "a prefeitura, a Câmara, os fundos e, onde existe, o instituto de previdência"}. Desse total, <strong>{moedaExtenso(p.fornecedores)}</strong> ({pct(p.fornecedores / p.pago)})
@@ -81,7 +83,7 @@ const semFolha = p ? diferenca < -0.05 && p.outros.folha < 0.1 * p.pago : false;
         <li><span>Pessoas físicas: {nf0.format(p.pessoas.n)} {p.pessoas.n === 1 ? "pessoa" : "pessoas"}</span><strong class="num">{moedaCurta(p.pessoas.valor)}</strong><i style={`width:${(p.pessoas.valor / maior) * 100}%`}></i></li>
         <li class="fora"><span>Folha, previdência, dívida e repasses a outros órgãos</span><strong class="num">{moedaCurta(p.outros.total)}</strong><i style={`width:${(p.outros.total / maior) * 100}%`}></i></li>
       </ul>
-      <p class="menor">
+      <p class="menor" data-dado>
         Na última linha, que não é fornecedor: folha de pagamento {moedaCurta(p.outros.folha)}, previdência (aposentadorias,
         INSS e instituto de previdência) {moedaCurta(p.outros.previdencia)}, dívida e bancos {moedaCurta(p.outros.divida)} e
         outros órgãos públicos (Receita Federal, Justiça, fundos da própria prefeitura, governo do estado) {moedaCurta(p.outros.orgaos)}.

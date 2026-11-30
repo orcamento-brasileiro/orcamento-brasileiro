@@ -3,6 +3,7 @@
  * As obras com dinheiro federal paradas na cidade, pela lista do TCU (Painel de Obras Paralisadas).
  * Dados: lib/obras-paradas.ts (pipeline/…/obras_paradas.py).
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import ListaObras from "./ListaObras.astro";
 import { moedaCompleta, moedaExtenso } from "../../lib/formato";
@@ -27,6 +28,9 @@ const conv = d ? somaConvenios(d.obras) : null;
   <section class="obras-paradas">
     <div class="texto">
       <h2>Obras federais paradas</h2>
+      {d.n > 0
+        ? <Resposta>Sim: <strong>{umaSo ? "uma obra" : `${nf.format(d.n)} obras`}</strong>, que {umaSo ? "custaria " : "somadas custariam "}{moedaExtenso(d.previsto)}, segundo o TCU.</Resposta>
+        : <Resposta><strong>Não</strong>, na lista do TCU de {mesAno(d.dataBase)}.</Resposta>}
       {d.n > 0 ? (
         <>
           <p>

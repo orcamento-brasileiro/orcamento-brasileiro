@@ -12,6 +12,9 @@ import EmendasResultado from "../../components/gasto/EmendasResultado.astro";
 import ContratosResultado from "../../components/gasto/ContratosResultado.astro";
 import PrecosRemedios from "../../components/gasto/PrecosRemedios.astro";
 import NestaPagina, { type GrupoDaPagina } from "../../components/NestaPagina.astro";
+import Bloco from "../../components/Bloco.astro";
+import Resposta from "../../components/Resposta.astro";
+import { parcialDe } from "../../lib/contas";
 import CapagNota from "../../components/gasto/CapagNota.astro";
 import SaudeResultado from "../../components/gasto/SaudeResultado.astro";
 import SegurancaEstado from "../../components/gasto/SegurancaEstado.astro";
@@ -69,14 +72,43 @@ const crescimento = serie.length > 1 ? serie.at(-1)!.real / serie[0].real - 1 : 
 // Municípios do estado, do maior para o menor.
 const LIMITE = 15;
 const cidades = ehDF ? [] : (docCidades?.cidades ?? []).filter((c) => c.uf === e.uf).sort((a, b) => b.pop - a.pop);
-// A lista "Nesta página": os grupos na ordem em que aparecem; um item sem conteúdo some no navegador.
-const SUMARIO: GrupoDaPagina[] = [
-  { id: "em-que-gasta", n: 1, titulo: "Em que gasta", itens: [["areas", "Para onde vai o dinheiro"], ["com-o-que", "Com o quê gasta"], ["contratos", "Os contratos"], ["precos", "O preço dos remédios"], ["evolucao", "Ao longo dos anos"]] },
-  { id: "contas", n: 2, titulo: "As contas fecham", itens: [["receitas", "De onde vem o dinheiro, o que sobrou e o que deve"], ["divida", "A dívida frente ao limite"], ["pessoal", "O gasto com pessoal"], ["previdencia", "A aposentadoria dos servidores"], ["teto", "Juízes e promotores acima do teto"], ["capag", "A nota do Tesouro"], ["ano-atual", "O ano em andamento"]] },
-  { id: "chega-e-sai", n: 3, titulo: "O que chega e o que sai daqui", itens: [["saiu-voltou", "Saiu daqui, voltou"], ["beneficios", "Aposentadorias e benefícios"], ["ir", "Imposto de renda dos moradores"], ["emendas", "Emendas parlamentares"], ["obras-paradas", "Obras federais paradas"]] },
-  { id: "como-esta", n: 4, titulo: ehDF ? "Como está o Distrito Federal" : "Como está o estado", itens: [["educacao", "Educação: gasto por aluno"], ["saude", "Saúde: mortalidade infantil"], ["seguranca", "Segurança: homicídios"], ["saneamento", "Saneamento: água e esgoto"]] },
-  ...(cidades.length ? [{ id: "grupo-cidades", n: 5, titulo: `As cidades ${deUf(e.uf)}`, itens: [["cidades", "As cidades"]] as [string, string][] }] : []),
-];
+// Cada assunto é uma pergunta (o bloco fechado mostra a pergunta e a resposta curta, escrita pelo componente),
+// na mesma ordem da página de cidade.
+const gov = ehDF ? "o governo do DF" : "o governo";
+const parcial = temDados ? await parcialDe(e, "uf") : null;
+const P: Record<string, string> = {
+  "areas": "Para onde vai o dinheiro?",
+  "com-o-que": `Com o que ${gov} gasta?`,
+  "contratos": `Quantos contratos ${gov} assinou?`,
+  "precos": `${gov.charAt(0).toUpperCase() + gov.slice(1)} paga caro pelos remédios?`,
+  "evolucao": "Como o gasto mudou ao longo dos anos?",
+  "educacao": "Quanto se gasta por aluno?",
+  "saude": "Quanto se gasta com saúde?",
+  "seguranca": "Quanto se gasta com segurança?",
+  "saneamento": "Quem tem água e esgoto?",
+  "receitas": "De onde vem o dinheiro?",
+  "divida": `${gov.charAt(0).toUpperCase() + gov.slice(1)} deve muito?`,
+  "pessoal": `Quanto ${gov} gasta com pessoal?`,
+  "previdencia": "Quem paga a aposentadoria dos servidores?",
+  "teto": "Quanto juízes e promotores ganham acima do teto?",
+  "capag": "Que nota o Tesouro deu?",
+  "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
+  "emendas": "Quanto chega em emendas parlamentares?",
+  "obras-paradas": "Tem obra federal parada?",
+  "saiu-voltou": "Do imposto que sai daqui, quanto volta?",
+  "beneficios": "Quanto o INSS paga aos moradores?",
+  "ir": "Quanto os moradores pagam de imposto de renda?",
+};
+// A lista "Nesta página": os grupos na ordem em que aparecem; um grupo sem nenhum assunto some no navegador.
+const SUMARIO: GrupoDaPagina[] = ([
+  ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "evolucao"]],
+  ...(temDados ? [["como-esta", ehDF ? "Como está o Distrito Federal" : "Como está o estado", ["educacao", "saude", "seguranca", "saneamento"]]] : []),
+  ["contas", "As contas fecham", ["receitas", "divida", "pessoal", "previdencia", "teto", "capag", "ano-atual"]],
+  ["de-fora", "O que vem de fora", ["emendas", "obras-paradas"]],
+  ["moradores", "Os moradores e a União", ["saiu-voltou", "beneficios", "ir"]],
+] as [string, string, string[]][]).map(([id, titulo, ids], k) => ({ id, n: k + 1, titulo, itens: ids.map((i) => [i, P[i]] as [string, string]) }));
+if (cidades.length) SUMARIO.push({ id: "grupo-cidades", n: SUMARIO.length + 1, titulo: "As cidades", itens: [["cidades", "As cidades"]] });
+const rotulo = (id: string) => { const g = SUMARIO.find((x) => x.id === id)!; return `${g.n} · ${g.titulo}`; };
 const ph = (c: Cidade, f: string) => (c.f?.[f]?.[0] ?? 0) / c.pop;
 const descricao = temDados
   ? `Quanto ${quem} gastou em ${e.ano}: ${moedaExtenso(emp)}, ${porPessoa(perCapita)} por morador, por área.`
@@ -122,18 +154,19 @@ const descricao = temDados
     {ctx && <div class="ficha" data-parte="numeros" set:html={numerosHtml(ctx)} />}
     {ctx && <p class="aviso-ano" id="aviso-ano" hidden></p>}
     {ctx && <Avisos ibge={e.ibge} esfera="uf" quem={quem} />}
-    {ctx && <NestaPagina grupos={SUMARIO} />}
+    {ctx && <NestaPagina grupos={SUMARIO} compacto />}
 
-    {ctx && <p class="grupo-pagina" id="em-que-gasta" data-grupo="em-que-gasta">1 · Em que gasta</p>}
-    {ctx && <div class="ficha" id="areas" data-parte="areas" set:html={areasHtml(ctx)} />}
-    {ctx && <div class="ficha" id="com-o-que" data-parte="natureza" set:html={contasHtml(ctx, "natureza")} />}
-    {temDados && <div id="contratos" data-so-padrao="os contratos"><ContratosResultado cidade={e} esfera="uf" quem={quem} /></div>}
-    {temDados && <div id="precos" data-so-padrao="o preço dos remédios"><PrecosRemedios ibge={e.ibge} esfera="uf" quem={quem} /></div>}
-    <div id="evolucao">
+    {ctx && <h2 class="grupo-pagina" id="em-que-gasta" data-grupo="em-que-gasta">{rotulo("em-que-gasta")}</h2>}
+    {ctx && <Bloco id="areas" pergunta={P["areas"]}><div class="ficha" data-parte="areas" set:html={areasHtml(ctx)} /></Bloco>}
+    {ctx && <Bloco id="com-o-que" pergunta={P["com-o-que"]}><div class="ficha" data-parte="natureza" set:html={contasHtml(ctx, "natureza")} /></Bloco>}
+    {temDados && <Bloco id="contratos" pergunta={P["contratos"]} soPadrao="os contratos"><ContratosResultado cidade={e} esfera="uf" quem={quem} /></Bloco>}
+    {temDados && <Bloco id="precos" pergunta={P["precos"]} soPadrao="o preço dos remédios"><PrecosRemedios ibge={e.ibge} esfera="uf" quem={quem} /></Bloco>}
+    <Bloco id="evolucao" pergunta={P["evolucao"]}>
     {serie.length > 2 && (
       <section class="evolucao">
         <div class="evolucao-texto">
           <h2>Ao longo dos anos</h2>
+          {crescimento !== null && <Resposta>De {serie[0].ano} a {serie.at(-1)!.ano}, {crescimento >= 0 ? "cresceu " : "caiu "}<strong>{pct(Math.abs(crescimento))}</strong> acima da inflação.</Resposta>}
           <p>
             Gasto empenhado de cada ano{baseIpca && <>, em reais de {baseIpca} (corrigido pelo IPCA)</>}.
             {crescimento !== null && (
@@ -152,31 +185,33 @@ const descricao = temDados
         </ol>
       </section>
     )}
-    </div>
+    </Bloco>
 
-    {ctx && <p class="grupo-pagina" id="contas" data-grupo="contas">2 · As contas fecham</p>}
-    {ctx && <div class="ficha" id="receitas" data-parte="receitas" set:html={contasHtml(ctx, "receitas")} />}
-    <div id="divida"><DividaEstado ibge={e.ibge} quem={quem} ano={e.ano} /></div>
-    <div id="pessoal"><PessoalResultado ibge={e.ibge} quem={quem} ano={e.ano} grupo={ehDF ? null : "dos estados"} /></div>
-    <div id="previdencia" data-so-padrao="a aposentadoria dos servidores"><PrevidenciaServidores ibge={e.ibge} esfera="uf" quem={quem} grupo={ehDF ? null : "dos estados"} /></div>
-    <div id="teto" data-so-padrao="os salários acima do teto"><SupersalariosEstado uf={e.uf} ente={e} /></div>
-    <div id="capag"><CapagNota ente={e} esfera="uf" quem={quem} grupo="dos estados" /></div>
-    {temDados && <div id="ano-atual"><AnoEmAndamento ente={e} esfera="uf" quem={quem} /></div>}
+    {temDados && <h2 class="grupo-pagina" id="como-esta" data-grupo="como-esta">{rotulo("como-esta")}</h2>}
+    {temDados && <Bloco id="educacao" pergunta={P["educacao"]} soPadrao="o gasto por aluno"><EducacaoEstado estado={e} quem={quem} /></Bloco>}
+    {temDados && <Bloco id="saude" pergunta={P["saude"]} soPadrao="a mortalidade infantil"><SaudeResultado ente={e} esfera="uf" quem={quem} grupo={ehDF ? null : "dos estados"} onde={noEstado} /></Bloco>}
+    {temDados && <Bloco id="seguranca" pergunta={P["seguranca"]} soPadrao="os homicídios"><SegurancaEstado estado={e} quem={quem} onde={noEstado} /></Bloco>}
+    {temDados && <Bloco id="saneamento" pergunta={P["saneamento"]} soPadrao="a água e o esgoto"><SaneamentoResultado ente={e} esfera="uf" quem={quem} grupo={ehDF ? null : "dos estados"} onde={noEstado} /></Bloco>}
 
-    {ctx && <p class="grupo-pagina" id="chega-e-sai" data-grupo="chega-e-sai">3 · O que chega e o que sai daqui</p>}
-    <div id="saiu-voltou" data-so-padrao="o saiu daqui, voltou"><SaiuVoltou esfera="uf" chave={e.uf} deOnde={ehDF ? "do Distrito Federal" : deUf(e.uf)} onde={noEstado} /></div>
-    {ctx && <div class="ficha" id="beneficios" data-parte="inss" set:html={contasHtml(ctx, "inss")} />}
-    {temDados && <div id="ir" data-so-padrao="o imposto de renda dos moradores"><IrMoradores cidade={e} esfera="uf" deOnde={ehDF ? "do Distrito Federal" : deUf(e.uf)} grupo={ehDF ? null : "dos estados"} /></div>}
-    {temDados && <div id="emendas" data-so-padrao="as emendas parlamentares"><EmendasResultado ente={e} esfera="uf" paraOnde={ehDF ? "para o Distrito Federal" : `para ${deUf(e.uf).replace(/^(do|da|de) /, (x) => ({ "do ": "o ", "da ": "a ", "de ": "" })[x] ?? x)}`} grupo={ehDF ? null : "dos estados"} /></div>}
-    <div id="obras-paradas" data-so-padrao="as obras federais paradas"><ObrasParadasEstado uf={e.uf} /></div>
+    {ctx && <h2 class="grupo-pagina" id="contas" data-grupo="contas">{rotulo("contas")}</h2>}
+    {ctx && <Bloco id="receitas" pergunta={P["receitas"]}><div class="ficha" data-parte="receitas" set:html={contasHtml(ctx, "receitas")} /></Bloco>}
+    <Bloco id="divida" pergunta={P["divida"]}><DividaEstado ibge={e.ibge} quem={quem} ano={e.ano} /></Bloco>
+    <Bloco id="pessoal" pergunta={P["pessoal"]}><PessoalResultado ibge={e.ibge} quem={quem} ano={e.ano} grupo={ehDF ? null : "dos estados"} /></Bloco>
+    <Bloco id="previdencia" pergunta={P["previdencia"]} soPadrao="a aposentadoria dos servidores"><PrevidenciaServidores ibge={e.ibge} esfera="uf" quem={quem} grupo={ehDF ? null : "dos estados"} /></Bloco>
+    <Bloco id="teto" pergunta={P["teto"]} soPadrao="os salários acima do teto"><SupersalariosEstado uf={e.uf} ente={e} /></Bloco>
+    <Bloco id="capag" pergunta={P["capag"]}><CapagNota ente={e} esfera="uf" quem={quem} grupo="dos estados" /></Bloco>
+    {temDados && <Bloco id="ano-atual" pergunta={P["ano-atual"]}><AnoEmAndamento ente={e} esfera="uf" quem={quem} /></Bloco>}
 
-    {temDados && <p class="grupo-pagina" id="como-esta" data-grupo="como-esta">4 · Como está {ehDF ? "o Distrito Federal" : "o estado"}</p>}
-    {temDados && <div id="educacao" data-so-padrao="o gasto por aluno"><EducacaoEstado estado={e} quem={quem} /></div>}
-    {temDados && <div id="saude" data-so-padrao="a mortalidade infantil"><SaudeResultado ente={e} esfera="uf" quem={quem} grupo={ehDF ? null : "dos estados"} onde={noEstado} /></div>}
-    {temDados && <div id="seguranca" data-so-padrao="os homicídios"><SegurancaEstado estado={e} quem={quem} onde={noEstado} /></div>}
-    {temDados && <div id="saneamento" data-so-padrao="a água e o esgoto"><SaneamentoResultado ente={e} esfera="uf" quem={quem} grupo={ehDF ? null : "dos estados"} onde={noEstado} /></div>}
+    {ctx && <h2 class="grupo-pagina" id="de-fora" data-grupo="de-fora">{rotulo("de-fora")}</h2>}
+    {temDados && <Bloco id="emendas" pergunta={P["emendas"]} soPadrao="as emendas parlamentares"><EmendasResultado ente={e} esfera="uf" paraOnde={ehDF ? "para o Distrito Federal" : `para ${deUf(e.uf).replace(/^(do|da|de) /, (x) => ({ "do ": "o ", "da ": "a ", "de ": "" })[x] ?? x)}`} grupo={ehDF ? null : "dos estados"} /></Bloco>}
+    <Bloco id="obras-paradas" pergunta={P["obras-paradas"]} soPadrao="as obras federais paradas"><ObrasParadasEstado uf={e.uf} /></Bloco>
 
-    {cidades.length > 0 && <p class="grupo-pagina" id="grupo-cidades" data-grupo="grupo-cidades">5 · As cidades</p>}
+    {ctx && <h2 class="grupo-pagina" id="moradores" data-grupo="moradores">{rotulo("moradores")}</h2>}
+    <Bloco id="saiu-voltou" pergunta={P["saiu-voltou"]} soPadrao="o saiu daqui, voltou"><SaiuVoltou esfera="uf" chave={e.uf} deOnde={ehDF ? "do Distrito Federal" : deUf(e.uf)} onde={noEstado} /></Bloco>
+    {ctx && <Bloco id="beneficios" pergunta={P["beneficios"]}><div class="ficha" data-parte="inss" set:html={contasHtml(ctx, "inss")} /></Bloco>}
+    {temDados && <Bloco id="ir" pergunta={P["ir"]} soPadrao="o imposto de renda dos moradores"><IrMoradores cidade={e} esfera="uf" deOnde={ehDF ? "do Distrito Federal" : deUf(e.uf)} grupo={ehDF ? null : "dos estados"} /></Bloco>}
+
+    {cidades.length > 0 && <h2 class="grupo-pagina" id="grupo-cidades" data-grupo="grupo-cidades">{rotulo("grupo-cidades")}</h2>}
     <div id="cidades">
     {cidades.length > 0 && (
       <section class="cidades">

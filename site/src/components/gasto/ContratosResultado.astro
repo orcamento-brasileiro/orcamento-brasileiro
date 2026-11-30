@@ -4,6 +4,7 @@
  * Contratações Públicas: quantos, quanto somam, por tipo, os maiores e as empresas que mais
  * receberam. Fonte: pipeline/…/contratos.py.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import { porPessoa, type Cidade } from "../../lib/cidades";
@@ -49,6 +50,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
     <div class="texto">
       <span class="sobretitulo">Com quem gasta</span>
       <h2>{mun ? "Os contratos da prefeitura" : "Os contratos do estado"}</h2>
+      <Resposta><strong>{nf0.format(k.n)} {k.n === 1 ? "contrato" : "contratos"}</strong> publicados em {k.ano}, que somam {moedaExtenso(k.total)}.</Resposta>
       <p>
         Em {k.ano}, {mun ? quem : <>{quem} e os outros órgãos estaduais (Assembleia, Justiça, Ministério Público e outros)</>}{" "}
         {mun ? "assinou" : "assinaram"} e {mun ? "publicou" : "publicaram"} no <Termo id="pncp">Portal Nacional de Contratações Públicas</Termo>{" "}

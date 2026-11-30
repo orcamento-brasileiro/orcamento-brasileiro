@@ -5,6 +5,7 @@
  * internações pelo SUS cada hospital fez no ano, com o valor pago pela tabela do SUS (SIH), e a cobertura
  * da atenção primária. Fonte: pipeline/…/unidades_saude.py.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { unidadesSaudeDe } from "../../lib/indicadores";
 import type { Cidade } from "../../lib/cidades";
@@ -107,6 +108,7 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
     <div class="texto">
       <span class="sobretitulo">Unidade por unidade</span>
       <h2>Os postos e hospitais</h2>
+      {u.unidades.length > 0 && <Resposta><strong>{nf0.format(u.unidades.length)} {u.unidades.length === 1 ? "unidade de saúde" : "unidades de saúde"}</strong> em funcionamento no cadastro do SUS de {quando}.</Resposta>}
       {u.unidades.length > 0 && (
         <p>
           No cadastro do SUS de {quando}, {quem} tem <strong>{nf0.format(u.unidades.length)} unidades de saúde</strong>

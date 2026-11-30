@@ -3,6 +3,7 @@
  * As escolas da rede municipal, uma a uma: alunos (Censo Escolar), Ideb de cada escola e o dinheiro
  * federal que vai direto para ela (PDDE). Fonte: pipeline/…/escolas.py.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { escolasDe } from "../../lib/indicadores";
 import Termo from "../Termo.astro";
@@ -34,6 +35,7 @@ const VISIVEIS = 20;
     <div class="texto">
       <span class="sobretitulo">Escola por escola</span>
       <h2>As escolas da prefeitura</h2>
+      <Resposta><strong>{nf0.format(e.escolas.length)} {e.escolas.length === 1 ? "escola" : "escolas"}</strong>, com {nf0.format(e.alunos)} alunos, em {e.censo}.</Resposta>
       <p>
         Em {e.censo}, {quem} tinha <strong>{nf0.format(e.escolas.length)} {e.escolas.length === 1 ? "escola" : "escolas"} em atividade</strong>,
         com {nf0.format(e.alunos)} alunos da educação básica.

@@ -103,6 +103,9 @@ fila_independente() {
   # As contas fecham? (/contas): resultado primário e nominal (Banco Central) e despesas obrigatórias e
   # discricionárias (Resultado do Tesouro). Se o download falhar, usa pipeline/referencia/contas-federal.json.
   pipe pode-falhar "Contas federais" contas-federal
+  # A regra fiscal (/regra-fiscal): limite, meta, descontos e gasto segurado saem de relatórios em PDF e de leis,
+  # então o arquivo é atualizado à mão a cada relatório bimestral (docs/regra-fiscal.md). Aqui só confere e copia.
+  pipe pode-falhar "Regra fiscal" regra-fiscal --sem-baixar
   # O caminho dos impostos (/impostos): montado à mão (uv run caminho-impostos) com a DCA de todos os estados e
   # prefeituras e o Resultado do Tesouro; o ano é fechado, então aqui só a cópia de referência.
   pipe pode-falhar "Caminho dos impostos" caminho-impostos --sem-baixar

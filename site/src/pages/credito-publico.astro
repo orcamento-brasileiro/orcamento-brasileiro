@@ -1,0 +1,783 @@
+---
+/**
+ * Crédito público, em perguntas sempre abertas: o que é crédito com regra do governo (o "crédito direcionado"),
+ * quanto do crédito do país tem regra, para que serve e como mudou; quanto os bancos públicos emprestam; o juro e
+ * o atraso de cada tipo; de onde vem o dinheiro e quanto os subsídios custam ao governo. Dados de
+ * pipeline/…/credito_publico.py (séries, balanços e relatório do Banco Central e Orçamento de Subsídios da União).
+ * As regras da tabela "de onde vem o dinheiro" foram conferidas nas normas listadas no fim da página; quando uma
+ * delas mudar (a da poupança muda em janeiro de 2027), o texto muda à mão.
+ */
+import Base from "../layouts/Base.astro";
+import Termo from "../components/Termo.astro";
+import { docCredito, emQuadrados, mesDe, pico, pontos, type DocCreditoPublico } from "../lib/credito-publico";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+/** "R$ 3,29 tri", "R$ 681 bi", "R$ 8,6 bi" */
+function tri(v: number): string {
+  if (Math.abs(v) >= 999.5) return `R$ ${nf2.format(v / 1000)} tri`;
+  return `R$ ${(Math.abs(v) >= 99.95 ? nf0 : nf1).format(v)} bi`;
+}
+/** "R$ 3,29 trilhões", "R$ 681 bilhões", "R$ 8,6 bilhões" */
+function triTexto(v: number): string {
+  if (Math.abs(v) >= 999.5) return `R$ ${nf2.format(v / 1000)} ${Math.abs(v) < 1995 ? "trilhão" : "trilhões"}`;
+  return `R$ ${(Math.abs(v) >= 99.95 ? nf0 : nf1).format(v).replace(/,0$/, "")} ${Math.abs(v) < 1.5 ? "bilhão" : "bilhões"}`;
+}
+/** "R$ 12,12": reais de juro, ou de atraso, para cada R$ 100 */
+const reais = (v: number) => `R$ ${nf2.format(v)}`;
+/** "R$ 44": reais de cada R$ 100, sem centavos */
+const deCem = (v: number) => `R$ ${nf0.format(v)}`;
+const largura = (v: number, maior: number) => `width:${((100 * Math.max(0, v)) / maior).toFixed(1)}%`;
+const minuscula = (s: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(s) && !/^(Fies|FAT|FCVS|Pronaf|Minha Casa|Inovação \(FNDCT\))/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+
+function calcular(d: DocCreditoPublico) {
+  const s = d.saldo, j = d.juros, a = d.atraso;
+  const agora = { direcionado: d.agora.direcionado ?? (100 * s.direcionado) / s.total, publico: d.agora.publico ?? (100 * d.bancos.publico) / s.total, bndes: d.agora.bndes ?? (100 * s.destino.bndes) / s.total };
+
+  // R$ 100 emprestados no país: quantos quadrados de cada destino.
+  const destinos = [
+    { cls: "cv", nome: "Casa própria e construção", valor: s.destino.imobiliario },
+    { cls: "co", nome: "Agricultura", valor: s.destino.rural },
+    { cls: "cj", nome: "BNDES", valor: s.destino.bndes },
+    { cls: "k-out", nome: "Outros com regra", valor: s.destino.outros },
+    { cls: "ci", nome: "Crédito livre", valor: s.livre },
+  ];
+  const qtd = emQuadrados(destinos.map((x) => x.valor));
+  const cem = destinos.map((x, i) => ({ ...x, n: qtd[i] }));
+  const paraQue = [
+    { nome: "Casa própria e construção", valor: s.destino.imobiliario },
+    { nome: "Agricultura", valor: s.destino.rural },
+    { nome: "BNDES", valor: s.destino.bndes },
+    { nome: "Outros: fundos regionais, microcrédito e programas", valor: s.destino.outros },
+  ].sort((x, y) => y.valor - x.valor);
+
+  const picoRegra = pico(d, d.serie.direcionado), picoPublico = pico(d, d.serie.publico);
+  const serieRegra = pontos(d, d.serie.direcionado, agora.direcionado, picoRegra ? [picoRegra.ano] : []);
+  const seriePublico = pontos(d, d.serie.publico, agora.publico, picoPublico ? [picoPublico.ano] : []);
+  const primeiro = { ano: d.anos[0], regra: d.serie.direcionado[0], publico: d.serie.publico[0] };
+  // O ano da crise e o seguinte, para dizer quanto o crédito com regra e os bancos públicos ganharam de espaço.
+  const em = (ano: number, serie: (number | null)[]) => { const i = d.anos.indexOf(ano); return i >= 0 ? serie[i] : null; };
+  const antes = { regra: em(2008, d.serie.direcionado), publico: em(2008, d.serie.publico) };
+  const depois = { regra: em(2009, d.serie.direcionado), publico: em(2009, d.serie.publico) };
+  const crise = antes.regra !== null && depois.regra !== null && antes.publico !== null && depois.publico !== null
+    ? { regraAntes: antes.regra, regraDepois: depois.regra, publicoAntes: antes.publico, publicoDepois: depois.publico } : null;
+  const picoBndes = pico(d, d.serie.bndes);
+  const carteiras = d.carteiras ? { mes: d.carteiras.mes, bancos: d.carteiras.bancos.map(([nome, valor]) => ({ nome, valor })) } : null;
+  const mercados = d.mercados.linhas.map(([nome, publico, direcionado, maior, parte]) => ({ nome, publico, privado: 100 - publico, direcionado, maior, parte }));
+
+  const juros = [
+    { nome: "Casa própria", valor: j.imobiliario, cls: "b" },
+    { nome: "Agricultura, para pessoas", valor: j.rural_pessoas, cls: "b" },
+    { nome: "Agricultura, para empresas", valor: j.rural_empresas, cls: "b" },
+    { nome: "BNDES, para empresas", valor: j.bndes_empresas, cls: "b" },
+    ...(j.selic !== null ? [{ nome: "Selic, o juro básico", valor: j.selic, cls: "b am" }] : []),
+    { nome: "Crédito livre, na média", valor: j.livre, cls: "b vm" },
+  ];
+  const maiorJuro = Math.max(...juros.map((x) => x.valor));
+  // A conta dos botões: o juro de um ano para R$ 100 mil, em cada tipo de crédito.
+  const mil = (taxa: number) => `R$ ${nf0.format(taxa * 1000)}`;
+  const opcoes = [
+    { rot: "Casa própria", rotulo: "Financiamento da casa própria: para R$ 100 mil emprestados, o juro de um ano é de cerca de", valor: mil(j.imobiliario),
+      nota: `É o maior crédito com regra do país: ${triTexto(s.destino.imobiliario)} em ${mesDe(d.mes)}.` },
+    { rot: "Agricultura", rotulo: "Crédito rural para pessoas: para R$ 100 mil emprestados, o juro de um ano é de cerca de", valor: mil(j.rural_pessoas),
+      nota: `O crédito rural soma ${triTexto(s.destino.rural)}. Para empresas, o juro de um ano é de ${mil(j.rural_empresas)}.` },
+    { rot: "BNDES", rotulo: "Empréstimo do BNDES a empresas: para R$ 100 mil emprestados, o juro de um ano é de cerca de", valor: mil(j.bndes_empresas),
+      nota: `O crédito com dinheiro do BNDES soma ${triTexto(s.destino.bndes)}.${j.selic !== null && j.bndes_empresas > j.selic ? " Hoje ele fica acima da Selic." : ""}` },
+    { rot: "Crédito livre", rotulo: "Crédito livre, na média de todos os tipos: para R$ 100 mil emprestados, o juro de um ano é de cerca de", valor: mil(j.livre),
+      nota: `São ${nf1.format(j.livre / j.imobiliario)} vezes o juro do financiamento da casa própria.` },
+  ];
+
+  const serieAtraso = pontos(d, d.serie.atraso_direcionado, a.direcionado);
+  // O atraso de dois dezembros atrás, para dizer quanto subiu.
+  const iAntes = d.anos.length - 2;
+  const atrasoAntes = iAntes >= 0 && d.serie.atraso_direcionado[iAntes] !== null ? { ano: d.anos[iAntes], valor: d.serie.atraso_direcionado[iAntes] as number } : null;
+  const dobrou = atrasoAntes !== null && a.direcionado / atrasoAntes.valor >= 1.8;
+
+  const sub = d.subsidios;
+  const programas = sub ? sub.programas.slice(0, 10).map(([nome, dentro, fora]) => ({ nome, dentro, fora, total: dentro + fora })) : [];
+  const custo = sub ? { total: sub.financeiros + sub.crediticios, maior: Math.max(1, ...programas.map((p) => p.total)), foraCredito: sub.nao_credito[0] ?? null } : null;
+
+  return {
+    d, s, j, a, agora, cem, paraQue, serieRegra, seriePublico, picoRegra, picoPublico, primeiro, juros, maiorJuro, opcoes,
+    serieAtraso, antes: atrasoAntes, dobrou, sub, programas, custo, crise, picoBndes, carteiras, mercados,
+    imobCem: cem[0].n, livreCem: cem[4].n,
+  };
+}
+
+const k = docCredito ? calcular(docCredito) : null;
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const titulo = "Quanto do crédito do país o governo decide?";
+const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem definidos pelo governo, quanto os bancos públicos emprestam, que juro se paga e quanto os subsídios de crédito custam.";
+---
+
+<Base title={`${titulo} · Orçamento Brasileiro`} description={descricao}>
+  <div class="wrap pagina-credito">
+    {!k ? (
+      <section class="cabeca"><h1>{titulo}</h1><p>Os dados do crédito público ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Crédito público · dados de {mesDe(k.d.mes)}</span>
+          <h1>{titulo}</h1>
+          <p>
+            De cada R$ 100 emprestados no Brasil, {deCem(k.agora.direcionado)} têm destino ou juro definido por regra do governo: a casa própria, a lavoura, o BNDES. E{" "}
+            {deCem(k.agora.publico)} saem de bancos públicos. Esta página mostra quanto é esse crédito, de onde vem o dinheiro e quanto ele custa ao governo.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="O crédito público em quatro números">
+          <div><span>Crédito com regra do governo</span><strong class="num">{tri(k.s.direcionado)}</strong><small>{deCem(k.agora.direcionado)} de cada R$ 100 emprestados no país</small></div>
+          <div><span>Emprestado por bancos públicos</span><strong class="num">{tri(k.d.bancos.publico)}</strong><small>{deCem(k.agora.publico)} de cada R$ 100</small></div>
+          <div><span>Juro por ano de cada R$ 100</span><strong class="num">{reais(k.j.direcionado)}</strong><small>no crédito com regra; {reais(k.j.livre)} no livre</small></div>
+          {k.custo && k.sub ? (
+            <div><span>Custo para o governo</span><strong class="num">{tri(k.custo.total)}</strong><small>em {k.sub.ano}, pela conta do próprio governo</small></div>
+          ) : (
+            <div><span>Crédito livre</span><strong class="num">{tri(k.s.livre)}</strong><small>sem regra de juro nem de destino</small></div>
+          )}
+        </section>
+
+        <section class="tres" aria-label="O crédito público em três números">
+          <h2>O crédito público em três números</h2>
+          <div class="tres-itens">
+            <div><strong class="num">{deCem(k.agora.direcionado)}</strong><span>de cada R$ 100 emprestados no país têm regra do governo sobre o juro, o destino ou a origem do dinheiro.</span></div>
+            <div><strong class="num">{reais(k.j.direcionado)}</strong><span>é o juro de um ano para cada R$ 100 emprestados com regra. No crédito livre, {reais(k.j.livre)}.</span></div>
+            {k.custo && k.sub ? (
+              <div><strong class="num">{tri(k.custo.total)}</strong><span>é quanto o governo calcula que os subsídios de crédito e as subvenções custaram em {k.sub.ano}.</span></div>
+            ) : (
+              <div><strong class="num">{deCem(k.agora.publico)}</strong><span>de cada R$ 100 emprestados no país saem de bancos públicos.</span></div>
+            )}
+          </div>
+          <p>Juro baixo não é de graça: alguém paga a diferença. Uma parte aparece no orçamento. Outra não aparece: é dinheiro de fundos públicos emprestado por menos do que o governo paga para pegar emprestado.</p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#quanto">Quanto é</a>
+          <a href="#quem">Quem empresta</a>
+          <a href="#juro">O juro</a>
+          <a href="#custo">De onde vem e quanto custa</a>
+          <a href="#resumo">O resumo</a>
+        </nav>
+
+        <!-- 1. Quanto é -->
+        <section class="grupo" id="quanto">
+          <h2>Quanto é</h2>
+
+          <section class="q" id="o-que-e">
+            <div class="q-cab">
+              <span class="q-p">O que é crédito com regra do governo?</span>
+              <span class="q-r">
+                É o empréstimo em que uma lei ou norma diz <strong>de onde vem o dinheiro, para que ele serve ou qual é o juro</strong>. O nome oficial é crédito direcionado. O resto é
+                crédito livre: o banco empresta a quem quiser, pelo juro que combinar.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>O financiamento da casa própria com dinheiro da poupança é crédito com regra. O empréstimo para plantar a safra e o do BNDES também.</p>
+                <p>O cartão de crédito, o cheque especial, o crédito pessoal e o capital de giro das empresas são crédito livre.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th></th><th>Crédito com regra</th><th>Crédito livre</th></tr></thead>
+                    <tbody>
+                      <tr><td>Quem define o juro</td><td>Uma norma põe teto ou fórmula</td><td>O banco e o cliente</td></tr>
+                      <tr><td>De onde vem o dinheiro</td><td>Poupança, FGTS, fundos públicos e parte dos depósitos</td><td>Do que o banco capta no mercado</td></tr>
+                      <tr><td>Para que serve</td><td>Casa, lavoura, investimento, pequenos negócios</td><td>Qualquer coisa</td></tr>
+                      <tr><td>Exemplos</td><td>Financiamento da casa própria, Plano Safra, BNDES</td><td>Cartão, crédito pessoal, capital de giro</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="quanto-tem-regra">
+            <div class="q-cab">
+              <span class="q-p">Quanto do crédito do país tem regra?</span>
+              <span class="q-r"><strong>{triTexto(k.s.direcionado)}</strong> de {triTexto(k.s.total)} emprestados em {mesDe(k.d.mes)}. São {deCem(k.agora.direcionado)} de cada R$ 100.</span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>O total é tudo o que pessoas e empresas deviam aos bancos naquele mês, somando o crédito com regra e o livre.</p>
+                <p>A casa própria é a maior parte do crédito com regra: R$ {k.imobCem} de cada R$ 100 emprestados no país.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 100 emprestados no país em {mesDe(k.d.mes)}. Cada quadrado vale R$ 1.</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.cem.map((x) => `${x.n} de ${x.nome.toLowerCase()}`).join(", ")}`}>
+                    {k.cem.flatMap((x) => Array.from({ length: x.n }, () => <span class={x.cls}></span>))}
+                  </div>
+                  <ul class="leg">
+                    {k.cem.map((x) => <li><i class={x.cls}></i>{x.nome}: R$ {x.n}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="para-que">
+            <div class="q-cab">
+              <span class="q-p">Para que serve esse crédito?</span>
+              <span class="q-r">
+                A maior parte é para <strong>{k.paraQue[0].nome.toLowerCase()}</strong>: {triTexto(k.paraQue[0].valor)}. Depois vêm{" "}
+                {lista.format(k.paraQue.slice(1, 3).map((x) => `${minuscula(x.nome)} (${triTexto(x.valor)})`))}.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>As pessoas devem {triTexto(k.s.pessoas)} desse crédito, quase tudo em financiamento de imóvel e em crédito rural. As empresas devem {triTexto(k.s.empresas)}.</p>
+                <p class="menor"><a href="/bndes">Quem pega empréstimo do BNDES, e com que juro →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O crédito com regra em {mesDe(k.d.mes)}, pelo destino</span>
+                  <ul class="pt curta">
+                    {k.paraQue.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}><span class="no">{x.nome}</span><span class="tr"><span class="b" style={largura(x.valor, k.paraQue[0].valor)}></span></span><span class="ce num">{tri(x.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="sempre-foi">
+            <div class="q-cab">
+              <span class="q-p">Sempre foi desse tamanho?</span>
+              <span class="q-r">
+                Não.{k.primeiro.regra !== null && <> Era <strong>{deCem(k.primeiro.regra)} de cada R$ 100</strong> em {k.primeiro.ano}.</>}
+                {k.picoRegra && <> Chegou a {deCem(k.picoRegra.valor)} em {k.picoRegra.ano}.</>} Hoje são {deCem(k.agora.direcionado)}.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  O crédito com regra ganhou espaço depois da crise de 2008.
+                  {k.crise && <> Só de 2008 para 2009, foi de {deCem(k.crise.regraAntes)} para {deCem(k.crise.regraDepois)} de cada R$ 100.</>}
+                  {k.picoRegra && <> Seguiu subindo até {k.picoRegra.ano}.</>}
+                </p>
+                {k.picoBndes && (
+                  <p>
+                    Depois o BNDES encolheu. O crédito com dinheiro dele chegou a {deCem(k.picoBndes.valor)} de cada R$ 100 emprestados no país em {k.picoBndes.ano}. Hoje são{" "}
+                    {deCem(k.agora.bndes)}.
+                  </p>
+                )}
+                <p>Desde 2018, os empréstimos novos do BNDES usam a <Termo id="tlp">TLP</Termo>, uma taxa que segue o juro que o próprio governo paga.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 emprestados no país, quanto tinha regra do governo, em dezembro de cada ano</span>
+                  <ul class="pt curta ano">
+                    {k.serieRegra.map((p) => (
+                      <li class={p.atual ? "at" : undefined}><span class="no num">{p.rotulo}</span><span class="tr"><span class="b" style={largura(p.valor, Math.max(...k.serieRegra.map((x) => x.valor)))}></span></span><span class="ce num">{deCem(p.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 2. Quem empresta -->
+        <section class="grupo" id="quem">
+          <h2>Quem empresta</h2>
+
+          <section class="q" id="bancos-publicos">
+            <div class="q-cab">
+              <span class="q-p">Quanto os bancos públicos emprestam?</span>
+              <span class="q-r">
+                <strong>{triTexto(k.d.bancos.publico)}</strong>: {deCem(k.agora.publico)} de cada R$ 100 emprestados no país.
+                {k.picoPublico && k.picoPublico.valor > k.agora.publico + 2 && ` Já foram ${deCem(k.picoPublico.valor)}, em ${k.picoPublico.ano}.`}
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Banco público é o que tem o governo federal ou o de um estado como dono da maior parte. Os maiores são a Caixa, o Banco do Brasil e o BNDES. Há também os bancos do Nordeste
+                  e da Amazônia e os bancos de alguns estados.
+                </p>
+                <p>A Caixa concentra o financiamento da casa própria. O Banco do Brasil, o crédito rural. O BNDES, o investimento das empresas.</p>
+                {k.crise && <p>Na crise de 2008 eles emprestaram mais: de 2008 para 2009, foram de {deCem(k.crise.publicoAntes)} para {deCem(k.crise.publicoDepois)} de cada R$ 100.</p>}
+                <p>Os bancos privados emprestam {triTexto(k.d.bancos.privado)}. Desse valor, {triTexto(k.d.bancos.estrangeiro)} são de bancos com dono estrangeiro.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 emprestados no país, quanto saiu de banco público, em dezembro de cada ano</span>
+                  <ul class="pt curta ano">
+                    {k.seriePublico.map((p) => (
+                      <li class={p.atual ? "at" : undefined}><span class="no num">{p.rotulo}</span><span class="tr"><span class="b cl" style={largura(p.valor, Math.max(...k.seriePublico.map((x) => x.valor)))}></span></span><span class="ce num">{deCem(p.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+                {k.carteiras && (
+                  <div class="fig" id="tres-bancos">
+                    <span class="fig-t">Quanto os três maiores bancos públicos tinham emprestado em {mesDe(k.carteiras.mes)}</span>
+                    <ul class="pt curta">
+                      {k.carteiras.bancos.map((b, i) => (
+                        <li class={i === 0 ? "at" : undefined}><span class="no">{b.nome}</span><span class="tr"><span class="b cl" style={largura(b.valor, k.carteiras!.bancos[0].valor)}></span></span><span class="ce num">{tri(b.valor)}</span></li>
+                      ))}
+                    </ul>
+                    <p class="fig-n">É a carteira de crédito do último balanço de cada banco no Banco Central. A conta é outra, e a data também: não dá para somar com o total acima.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="mesma-coisa">
+            <div class="q-cab">
+              <span class="q-p">Banco público e crédito com regra são a mesma coisa?</span>
+              <span class="q-r">
+                <strong>Não.</strong> Banco privado também empresta com regra, e banco público também empresta no crédito livre. Mas a maior parte do crédito com regra sai de banco público.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Todo banco que recebe depósitos é obrigado a destinar uma parte ao crédito rural, e parte da poupança ao financiamento de imóveis. Vale para banco público e privado.</p>
+                <p>E o cheque especial da Caixa ou o cartão do Banco do Brasil são crédito livre, como os de qualquer banco.</p>
+                <p>
+                  Em {k.d.mercados.ano}, nos três mercados em que quase todo o crédito tem regra, um banco público era o maior:{" "}
+                  {lista.format(k.mercados.map((m) => `${m.maior === "Banco do Brasil" || m.maior === "BNDES" ? "o" : "a"} ${m.maior}, com ${deCem(m.parte)} de cada R$ 100 em ${m.nome.toLowerCase()}`))}.
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig" id="quem-empresta-em-cada-mercado">
+                  <span class="fig-t">De cada R$ 100 emprestados em cada mercado, quanto era de banco público, em dezembro de {k.d.mercados.ano}</span>
+                  <ul class="pt curta">
+                    {k.mercados.map((m) => (
+                      <li><span class="no">{m.nome}</span><span class="tr duas"><span class="b" style={`width:${m.publico}%`}></span><span class="b ar" style={`width:${m.privado}%`}></span></span><span class="ce num">{deCem(m.publico)}</span></li>
+                    ))}
+                  </ul>
+                  <ul class="leg"><li><i class="cv"></i>Banco público</li><li><i class="l-ar"></i>Banco privado</li></ul>
+                  <p class="fig-n">
+                    É a tabela mais recente do Banco Central com essa divisão. Nesses mercados, o crédito com regra é{" "}
+                    {lista.format(k.mercados.map((m) => `${deCem(m.direcionado)} de cada R$ 100 em ${m.nome.toLowerCase()}`))}.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 3. O juro -->
+        <section class="grupo" id="juro">
+          <h2>O juro</h2>
+
+          <section class="q" id="mais-baixo">
+            <div class="q-cab">
+              <span class="q-p">O juro é mais baixo?</span>
+              <span class="q-r">
+                Bem mais. Para cada R$ 100 emprestados com regra paga-se, em média, <strong>{reais(k.j.direcionado)} de juro por ano</strong>. No crédito livre, {reais(k.j.livre)}.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                {k.j.selic !== null && k.j.imobiliario < k.j.selic && k.j.rural_pessoas < k.j.selic && (
+                  <p>O financiamento da casa própria e o crédito rural das pessoas ficam abaixo da Selic, o juro básico da economia.</p>
+                )}
+                <p>A média do crédito livre é puxada para cima pelo cartão e pelo cheque especial, que têm os juros mais altos do país.</p>
+                <p class="menor">São os juros dos contratos novos de {mesDe(k.d.mes)}.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Juro por ano de cada R$ 100 emprestados, nos contratos de {mesDe(k.d.mes)}</span>
+                  <ul class="pt curta">
+                    {k.juros.map((x) => (
+                      <li><span class="no">{x.nome}</span><span class="tr"><span class={x.cls} style={largura(x.valor, k.maiorJuro)}></span></span><span class="ce num">{reais(x.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="fig" id="e-se-juro">
+                  <span class="fig-t">Quanto de juro por ano, para R$ 100 mil emprestados</span>
+                  <div class="opc" role="group" aria-label="Escolha o tipo de crédito">
+                    {k.opcoes.map((o, i) => <button type="button" data-ese={i} aria-pressed={i === 0 ? "true" : "false"}>{o.rot}</button>)}
+                  </div>
+                  {k.opcoes.map((o, i) => (
+                    <div class="painel" data-ese-painel={i} hidden={i !== 0}>
+                      <span class="fig-n">{o.rotulo}</span>
+                      <strong class="gde num">{o.valor}</strong>
+                      <p class="fig-n">{o.nota}</p>
+                    </div>
+                  ))}
+                  <p class="fig-n rodape">Conta simples: o juro médio do tipo de crédito vezes R$ 100 mil, sem tarifas nem seguro.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="em-dia">
+            <div class="q-cab">
+              <span class="q-p">Quem pega esse crédito paga em dia?</span>
+              <span class="q-r">
+                Mais do que no crédito livre: <strong>{reais(k.a.direcionado)} de cada R$ 100</strong> estavam em atraso em {mesDe(k.d.mes)}, contra {reais(k.a.livre)} no livre.
+                {k.dobrou && k.antes && ` Mas o atraso dobrou desde ${k.antes.ano}.`}
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>O atraso é menor porque boa parte desse crédito tem garantia: o imóvel, no financiamento da casa, e a safra ou a terra, no crédito rural.</p>
+                {k.antes && <p>Em dezembro de {k.antes.ano} eram {reais(k.antes.valor)} de cada R$ 100.</p>}
+                <p class="menor">Entra na conta o empréstimo que tem pelo menos uma parcela atrasada há mais de 90 dias.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Crédito com regra atrasado, de cada R$ 100 emprestados</span>
+                  <ul class="pt curta ano">
+                    {k.serieAtraso.map((p) => (
+                      <li class={p.atual ? "at" : undefined}><span class="no num">{p.rotulo}</span><span class="tr"><span class="b vm" style={largura(p.valor, Math.max(...k.serieAtraso.map((x) => x.valor)))}></span></span><span class="ce num">{reais(p.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 4. De onde vem e quanto custa -->
+        <section class="grupo" id="custo">
+          <h2>De onde vem o dinheiro e quanto custa</h2>
+
+          <section class="q" id="de-onde">
+            <div class="q-cab">
+              <span class="q-p">De onde vem o dinheiro?</span>
+              <span class="q-r">
+                Da <strong>poupança, do FGTS, de fundos públicos e de uma parte dos depósitos</strong> que os bancos são obrigados a emprestar. O Tesouro entra pagando a diferença de juro.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Quem deixa dinheiro na poupança ou tem saldo no FGTS recebe um juro baixo. É isso que permite emprestar com juro baixo do outro lado.</p>
+                <p>Quando o juro ainda fica alto para quem toma o empréstimo, o Tesouro paga ao banco a diferença entre o juro de mercado e o que o cliente paga. Essa despesa está no orçamento.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th>De onde vem</th><th>Para onde vai, e quanto</th></tr></thead>
+                    <tbody>
+                      <tr><td>Poupança</td><td>Financiamento de imóveis: pelo menos R$ 65 de cada R$ 100 depositados. Em janeiro de 2027 começa uma regra nova, que leva essa parte a R$ 100 aos poucos.</td></tr>
+                      <tr><td>Poupança rural</td><td>Crédito rural: R$ 70 de cada R$ 100.</td></tr>
+                      <tr><td>Dinheiro em conta-corrente</td><td>Crédito rural: perto de um terço. Microcrédito: R$ 2 de cada R$ 100.</td></tr>
+                      <tr><td>FGTS</td><td>Casa própria, saneamento e obras nas cidades. Pelo menos R$ 60 de cada R$ 100 aplicados vão para habitação popular.</td></tr>
+                      <tr><td>FAT, o fundo do trabalhador</td><td>BNDES: pelo menos R$ 28 de cada R$ 100 do PIS/Pasep.</td></tr>
+                      <tr><td>Imposto de renda e IPI</td><td>Fundos do Norte, do Nordeste e do Centro-Oeste: R$ 3 de cada R$ 100 arrecadados.</td></tr>
+                      <tr><td>Tesouro</td><td>Paga a diferença de juro do Plano Safra e de outros programas.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {k.sub && k.custo && (
+            <section class="q" id="quanto-custa">
+              <div class="q-cab">
+                <span class="q-p">Quanto isso custa ao governo?</span>
+                <span class="q-r">
+                  <strong>{triTexto(k.custo.total)} em {k.sub.ano}</strong>, pela conta do próprio governo. {triTexto(k.sub.financeiros)} ele pagou ou assumiu como dívida. Os outros{" "}
+                  {triTexto(k.sub.crediticios)} ninguém desembolsa, e não aparecem no orçamento.
+                </span>
+              </div>
+              <div class="q-c">
+                <div class="tx">
+                  <p>O que o Tesouro paga em dinheiro: a diferença de juro do Plano Safra e do Pronaf e o dinheiro do Minha Casa Minha Vida.</p>
+                  <p>O FCVS é diferente: é dívida de financiamentos antigos da casa própria, que o governo assume. Entra na conta, mas não é pagamento em dinheiro.</p>
+                  <p>O que não aparece no orçamento é o custo de emprestar dinheiro de fundos públicos por menos do que o governo paga para pegar emprestado. Ninguém desembolsa: o fundo só rende menos do que poderia.</p>
+                  {k.custo.foraCredito && (
+                    <p class="menor">O total inclui subsídios que não são crédito. O maior é o {minuscula(k.custo.foraCredito[0])}: {triTexto(k.custo.foraCredito[1])}. Eles não estão na lista dos dez maiores.</p>
+                  )}
+                  {k.sub.ano === 2025 && (
+                    <p class="menor">
+                      Esse custo sobe quando o governo paga mais caro para pegar emprestado: foram 13,20% ao ano em 2025, contra 11,06% em 2024. Em 2025 o governo também mudou a conta de sete
+                      fundos, entre eles o Fies: o custo desses fundos não se compara com o dos anos anteriores.
+                    </p>
+                  )}
+                </div>
+                <div class="gr">
+                  <div class="fig">
+                    <span class="fig-t">Os {NUMEROS[k.programas.length] ?? k.programas.length} maiores subsídios de crédito e de moradia de {k.sub.ano}</span>
+                    <ul class="pt curta">
+                      {k.programas.map((p, i) => (
+                        <li class={i === 0 ? "at" : undefined}>
+                          <span class="no">{p.nome}</span>
+                          <span class="tr duas"><span class="b" style={largura(p.dentro, k.custo!.maior)}></span><span class="b ar" style={largura(p.fora, k.custo!.maior)}></span></span>
+                          <span class="ce num">{tri(p.total)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <ul class="leg"><li><i class="cv"></i>Pago ou assumido pelo governo</li><li><i class="l-ar"></i>Sem desembolso: juro abaixo do que o governo paga</li></ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          <section class="q" id="mexe-no-juro">
+            <div class="q-cab">
+              <span class="q-p">Isso mexe no juro de quem não tem crédito com regra?</span>
+              <span class="q-r">
+                Há quem diga que sim. Quando o Banco Central sobe a Selic, o crédito com regra <strong>quase não sente</strong>. Para segurar os preços, o juro do resto teria de subir mais.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>É uma das explicações mais citadas para o juro alto do Brasil. Não há uma conta oficial que diga quanto pesa.</p>
+                <p>O outro lado do argumento: sem esse crédito, casa própria, lavoura e investimento de longo prazo ficariam sem financiamento com o juro que o mercado cobra.</p>
+                <p class="menor"><a href="/juros">Por que o juro do Brasil é tão alto? →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Para comparar, em {mesDe(k.d.mes)}</span>
+                  {k.j.selic !== null && <div class="par primeiro"><span>Selic, o juro básico</span><strong class="num">{nf2.format(k.j.selic)}%</strong></div>}
+                  <div class={k.j.selic !== null ? "par" : "par primeiro"}><span>Juro médio do crédito com regra</span><strong class="num">{nf2.format(k.j.direcionado)}%</strong></div>
+                  <div class="par"><span>Juro médio do crédito livre</span><strong class="num">{nf2.format(k.j.livre)}%</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </>
+    )}
+  </div>
+
+  {k && (
+    <>
+      <section class="fecho" id="resumo">
+        <div class="wrap">
+          <h2>Então, quanto do crédito é do governo?</h2>
+          <div class="cols">
+            <div>
+              <h3>{deCem(k.agora.direcionado)} de cada R$ 100 têm regra</h3>
+              <p>O governo define o juro, o destino ou a origem do dinheiro. A maior parte é financiamento da casa própria.</p>
+            </div>
+            <div>
+              <h3>{deCem(k.agora.publico)} de cada R$ 100 saem de banco público</h3>
+              <p>Caixa, Banco do Brasil e BNDES são os maiores.{k.picoPublico && k.picoPublico.valor > k.agora.publico + 2 && ` Já foram ${deCem(k.picoPublico.valor)}, em ${k.picoPublico.ano}.`}</p>
+            </div>
+            {k.custo && k.sub ? (
+              <div>
+                <h3>{triTexto(k.custo.total)} por ano</h3>
+                <p>É o custo que o governo calcula.{k.sub.crediticios > k.sub.financeiros && " Mais da metade não passa pelo orçamento."}</p>
+              </div>
+            ) : (
+              <div>
+                <h3>{reais(k.j.direcionado)} de juro por ano</h3>
+                <p>Para cada R$ 100 emprestados com regra. No crédito livre, {reais(k.j.livre)}.</p>
+              </div>
+            )}
+          </div>
+          <p class="segue">
+            Continue: <a href="/bndes">BNDES e estatais</a> · <a href="/juros">quem decide o juro?</a> · <a href="/impostos/carga-e-renuncias">impostos e renúncias</a> ·{" "}
+            <a href="/contas">as contas fecham?</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>Banco Central, <a href={k.d.pagina}>Sistema Gerenciador de Séries Temporais</a>: o saldo do crédito com regra e do livre, por destino; o crédito dos bancos públicos e privados; os juros e o atraso de cada tipo.</li>
+            {k.d.carteiras && <li>Banco Central, <a href={k.d.carteiras.pagina}>IF.data</a>: a carteira de crédito da Caixa, do Banco do Brasil e do BNDES no balanço de {mesDe(k.d.carteiras.mes)}.</li>}
+            <li>{k.d.mercados.fonte}, <a href={k.d.mercados.pagina}>tabelas A, B e C</a>: a parte dos bancos públicos em cada mercado, em dezembro de {k.d.mercados.ano}.</li>
+            {k.sub && <li>Ministério do Planejamento, <a href={k.sub.pagina}>Orçamento de Subsídios da União</a>, publicado em {k.sub.edicao}: o custo de cada subsídio em {k.sub.ano}, como na página do <a href="/bndes">BNDES</a>.</li>}
+          </ul>
+          <p class="menor">
+            As regras de onde vem o dinheiro: resoluções do Conselho Monetário Nacional{" "}
+            <a href="https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o&numero=4676">4.676, de 2018</a>, e{" "}
+            <a href="https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=5255">5.255, de 2025</a> (poupança),{" "}
+            <a href="https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=5216">5.216, de 2025</a> (crédito rural), e{" "}
+            <a href="https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4854">4.854, de 2020</a> (microcrédito);{" "}
+            <a href="https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm">Lei 8.036, de 1990</a>, artigo 9º (FGTS);{" "}
+            <a href="https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm">Constituição</a>, artigos 159 (fundos regionais) e 239 (FAT);{" "}
+            <a href="https://www.planalto.gov.br/ccivil_03/leis/l8427.htm">Lei 8.427, de 1992</a> (a diferença de juro paga pelo Tesouro). O crédito rural fica com 31,5% dos depósitos em
+            conta-corrente sujeitos à regra; para parte dos bancos, o percentual sobe aos poucos até 2028.
+          </p>
+          <p class="menor">
+            Calculados aqui: as partes de cada R$ 100 (a do BNDES soma o crédito a pessoas e a empresas), o destino "outros" (o crédito com regra menos casa própria, agricultura e BNDES) e a
+            conta dos R$ 100 mil. Os nomes dos subsídios
+            são nossos; o documento usa os nomes técnicos. Não precisa acreditar na gente: <a href="/data/federal/credito-publico.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<script is:inline>
+  // A conta dos R$ 100 mil: cada botão mostra o painel do seu tipo de crédito. Sem JavaScript, fica a casa própria.
+  (() => {
+    const el = document.getElementById("e-se-juro");
+    if (!el) return;
+    const botoes = el.querySelectorAll("[data-ese]"), paineis = el.querySelectorAll("[data-ese-painel]");
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
+    }));
+  })();
+</script>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 940px; }
+  .cabeca h1 { font-size: 60px; line-height: 1; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .tr { position: relative; display: block; height: 16px; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.cl { background: #4fae73; }
+  .b.ar { background: #c3bba7; }
+  .b.vm, .l-vm { background: #a3401a; }
+  /* Projeção: a mesma cor, listrada */
+  .b.pj, .l-pj { background: repeating-linear-gradient(135deg, #a3401a 0 4px, #d9a58f 4px 8px); }
+  .b.am { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { display: inline-block; width: 14px; height: 14px; }
+
+  /* Partes de um total: nome | barra | R$ | de cada R$ 100. A lista curta não tem a última coluna. */
+  .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pt li, .pt-c { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 84px 76px; gap: 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .pt.curta li { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 84px; }
+  .pt .no small { display: block; font-size: 12px; line-height: 1.35; color: var(--texto-3); font-weight: 400; }
+  .pt .bi { text-align: right; color: var(--texto-3); white-space: nowrap; }
+  .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pt .at .no, .pt .at .ce { font-weight: 700; }
+  .pt-c { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+  .pt.ano li, .pt-c.ano { grid-template-columns: 44px minmax(0, 1fr) 84px 96px; }
+  .pt.ano .no { color: var(--texto-3); }
+  .pt-c span:nth-child(3), .pt-c span:nth-child(4) { text-align: right; }
+
+  /* Cem quadrados: cada um vale R$ 1 de cada R$ 100 */
+  .q100 { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+  .q100 span { display: block; aspect-ratio: 1; }
+  .cv { background: var(--verde); }
+  .co { background: #4fae73; }
+  .cj { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .ci { background: var(--papel-escuro); }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .fig .rodape { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par.primeiro { border-top: 0; padding-top: 0; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); white-space: nowrap; }
+
+  /* A conta do "e se" */
+  .opc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opc button { min-height: 44px; min-width: 86px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; }
+  .opc button:hover { background: var(--papel-escuro); }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .painel { display: flex; flex-direction: column; gap: 6px; }
+  .painel[hidden] { display: none; }
+  .painel .gde { font-size: 40px; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .tb tr.marco td { background: var(--marca-texto-fundo); }
+  /* Tabela de texto: colunas alinhadas à esquerda, com quebra de linha */
+  .tb.txt th, .tb.txt td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.45; color: var(--texto-2); }
+  .tb.txt td:first-child { font-weight: 600; color: var(--tinta); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 36px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .fig { padding: 16px 14px; }
+    .q100 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .pt li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
+    .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }
+    .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .pt-c { display: none; }
+    .par strong { font-size: 21px; }
+    .tb { font-size: 13px; }
+    .tb th, .tb td { padding: 8px 5px; }
+    .tb th:first-child, .tb td:first-child { padding-left: 0; }
+    .tb td strong { font-size: 15px; }
+    .opc button { min-width: 70px; padding: 0 10px; }
+    .painel .gde { font-size: 34px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Séries por ano: rótulo | barra | valor */
+  .pt.curta.ano li { grid-template-columns: 76px minmax(0, 1fr) 84px; }
+  /* Barra em duas partes: o que o orçamento paga e o que fica fora dele */
+  .tr.duas { display: flex; }
+  .tr.duas .b { flex: none; }
+  .k-out { background: #c3bba7; }
+  .l-ar { background: #c3bba7; }
+  .leg i { flex: none; }
+
+  @media (max-width: 900px) {
+    .pt.curta.ano li { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+</style>

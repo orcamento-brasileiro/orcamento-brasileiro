@@ -70,6 +70,10 @@ fila_siconfi() {
   # Juros e Banco Central (/juros): séries do Banco Central, taxas do Tesouro Direto e o juro dos Estados Unidos
   # (FRED). Se o download falhar, usa a cópia em pipeline/referencia/juros.json.
   pipe pode-falhar "Juros e Banco Central" juros
+  # Crédito público (/credito-publico): séries do Banco Central (crédito com recursos direcionados, bancos públicos,
+  # juros e inadimplência) e o Orçamento de Subsídios da União. Se o download falhar, usa a cópia em
+  # pipeline/referencia/credito-publico.json.
+  pipe pode-falhar "Crédito público" credito-publico
   # CAPAG (Tesouro Transparente): aqui, e não na fila independente, para não consultar o Tesouro ao mesmo
   # tempo que o SICONFI (o servidor derrubava a conexão). Se falhar, fica a última versão boa (ver referencia.sh).
   pipe_ref "CAPAG" pipeline/referencia/capag.json site/public/data/indicadores/capag.json capag

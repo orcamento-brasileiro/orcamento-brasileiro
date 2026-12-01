@@ -1,0 +1,28 @@
+{
+ "fonte": "Banco Central, demonstrações financeiras de cada ano (notas explicativas: resultado no exercício, custo da manutenção das reservas cambiais e custo da remuneração das disponibilidades do Tesouro Nacional)",
+ "pagina": "https://www.bcb.gov.br/acessoinformacao/balanceteslai",
+ "atualizado_em": "2026-12-01",
+ "unidade": "R$ bilhões",
+ "anos": [2021, 2022, 2023, 2024, 2025],
+ "demonstracoes": [
+  "https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/Demonstra%C3%A7%C3%B5es%20Financeiras%20BCB%202021.pdf",
+  "https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/Demonstra%C3%A7%C3%B5es%20Financeiras%20BCB%202022.pdf",
+  "https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/Demonstra%C3%A7%C3%B5es%20Financeiras%20BCB%202023.pdf",
+  "https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/Demonstra%C3%A7%C3%B5es%20Financeiras%20BCB%202024.pdf",
+  "https://www.bcb.gov.br/content/acessoinformacao/balanceteslai/Demonstra%C3%A7%C3%B5es%20Financeiras%20BCB%202025.pdf"
+ ],
+ "resultado": {
+  "cambial": [14.220, -326.535, -123.000, 242.785, -150.264],
+  "outras": [71.676, 28.062, 8.848, 28.157, 30.298]
+ },
+ "reservas": {
+  "rentabilidade": [127.230, -267.434, -36.158, 543.012, -75.248],
+  "captacao": [99.315, 138.872, 158.755, 188.077, 187.764],
+  "resultado": [27.915, -406.306, -194.913, 354.935, -263.012],
+  "derivativos": [-13.695, 79.771, 71.913, -112.150, 112.748],
+  "rentabilidade_pct": [null, null, null, 28.05, -3.90],
+  "captacao_pct": [null, null, null, 9.72, 9.74],
+  "resultado_pct": [null, null, null, 18.33, -13.65]
+ },
+ "conta_unica": {"ano": 2025, "taxa": 11.55, "taxa_anterior": 10.39, "juros": 190.807, "saldo_medio": 1652.659}
+}

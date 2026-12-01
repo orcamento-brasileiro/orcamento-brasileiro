@@ -104,7 +104,7 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
 ---
 
 {u && (u.unidades.length > 0 || u.hospitais.length > 0) && (
-  <section class="unidades" data-unidades>
+  <section class="unidades" data-unidades data-visiveis={VISIVEIS}>
     <div class="texto">
       <span class="sobretitulo">Unidade por unidade</span>
       <h2>Os postos e hospitais</h2>
@@ -244,10 +244,12 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
     const campo = s.querySelector<HTMLInputElement>("[data-filtro]");
     const mais = s.querySelector<HTMLButtonElement>("[data-mais]");
     const sem = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    // quantas linhas aparecem antes de "ver todas": vem do servidor, que é quem escreve a lista
+    const visiveis = Number(s.dataset.visiveis) || 5;
     let todas = false;
     const atualizar = () => {
       const termo = sem(campo?.value.trim() ?? "");
-      itens.forEach((l, i) => l.classList.toggle("escondida", termo ? !l.dataset.busca!.includes(termo) : !todas && i >= VISIVEIS));
+      itens.forEach((l, i) => l.classList.toggle("escondida", termo ? !l.dataset.busca!.includes(termo) : !todas && i >= visiveis));
       if (mais) mais.hidden = todas || !!termo;
     };
     campo?.addEventListener("input", atualizar);

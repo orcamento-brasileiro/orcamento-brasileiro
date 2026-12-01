@@ -148,7 +148,7 @@ export function areasHtml(ctx: Contexto): string {
       <h2 data-titulo-bloco>Para onde vai o dinheiro</h2>
       <p>Gasto por morador em cada área.${grupo ? ` O traço mostra a mediana ${grupo}.` : ""}</p>
     </div>
-    <div class="tabela" role="table" aria-label="Gasto por área em ${ctx.ano}">
+    <div class="tabela" role="table" aria-label="Gasto por área em ${ctx.ano}" data-lista-longa="Ver todas as {n} áreas">
       <div class="linha cab" role="row">
         <span role="columnheader">Área</span>
         <span role="columnheader" class="so-largo">Por morador</span>

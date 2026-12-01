@@ -306,6 +306,25 @@ class OutrosPaises(unittest.TestCase):
         self.assertNotIn("CHL", codigos)
         self.assertNotIn("NOR", codigos)
 
+    def test_a_posicao_do_brasil_e_entre_todos_os_paises_com_os_tres_numeros(self):
+        # um país de fora da lista (Egito) que paga mais juros, um grupo do FMI e o México, que não conta
+        extra = FMI_XML.replace(b"</message:DataSet>", b"""
+<Series COUNTRY="EGY" INDICATOR="GGXWDG_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="85.0"/></Series>
+<Series COUNTRY="EGY" INDICATOR="GGXCNL_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-11.0"/></Series>
+<Series COUNTRY="EGY" INDICATOR="GGXONLB_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-1.2"/></Series>
+<Series COUNTRY="G110" INDICATOR="GGXWDG_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="300.0"/></Series>
+<Series COUNTRY="G110" INDICATOR="GGXCNL_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-20.0"/></Series>
+<Series COUNTRY="G110" INDICATOR="GGXONLB_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="0.0"/></Series>
+<Series COUNTRY="MEX" INDICATOR="GGXWDG_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="250.0"/></Series>
+<Series COUNTRY="MEX" INDICATOR="GGXCNL_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-15.0"/></Series>
+<Series COUNTRY="MEX" INDICATOR="GGXONLB_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="0.0"/></Series>
+</message:DataSet>""")
+        p = df.ler_fmi(extra, 2025)
+        self.assertEqual({k: p["mundo"][k] for k in ("n", "divida", "juros")}, {"n": 3, "divida": 2, "juros": 2})   # Japão, Brasil e Egito
+        self.assertEqual(p["mundo"]["pontos"], [["EGY", 85.0, 9.8], ["BRA", 93.3, 7.3], ["JPN", 204.8, 0.2]])   # um ponto por país
+        self.assertEqual([linha[0] for linha in p["lista"]], ["JPN", "BRA"])  # o Egito conta, mas não é do G20
+        self.assertEqual(df.ler_fmi(FMI_XML, 2025)["mundo"], {"n": 2, "divida": 2, "juros": 1, "pontos": [["BRA", 93.3, 7.3], ["JPN", 204.8, 0.2]]})
+
     def test_sem_o_brasil_falha(self):
         with self.assertRaises(ValueError):
             df.ler_fmi(FMI_XML, 2024)

@@ -103,8 +103,13 @@ function calcular(d: DocDividaFederal) {
     };
     const todos = p.mundo?.pontos ?? null;
     const noQuadro = todos ? todos.filter(cabe) : [];
+    // Os países com dívida parecida com a do Brasil (20 pontos do PIB para mais ou para menos) e o juro do meio deles.
+    const parecidos = (todos ?? []).filter(([divida]) => Math.abs(divida - brasil.divida) <= 20).map(([, juros]) => juros).sort((a, b) => a - b);
+    const meio = Math.floor(parecidos.length / 2);
+    const mediana = parecidos.length === 0 ? null : parecidos.length % 2 ? parecidos[meio] : (parecidos[meio - 1] + parecidos[meio]) / 2;
     const dispersao = todos && todos.length >= 30 ? {
-      n: todos.length, fora: todos.length - noQuadro.length,
+      n: todos.length, fora: todos.length - noQuadro.length, outros: todos.length - lista.length,
+      parecidos: parecidos.length, mediana, pagamMais: parecidos.filter((j) => j > brasil.juros).length,
       pontos: noQuadro.map(([divida, juros]) => ({ x: X(divida), y: Y(juros) })),
       grupo: lista.filter((l) => cabe([l.divida, l.juros])).map((l) => ({ ...l, x: X(l.divida), y: Y(l.juros), nome_em: NOMES[l.cod] ?? null })),
       eixoX: [0, 50, 100, 150, 200].map((v) => ({ v, x: X(v) })),
@@ -560,7 +565,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                     </div>
                     {k.paises.dispersao && (
                       <div class="fig">
-                        <span class="fig-t">Dever muito não é pagar muito. Cada ponto é um país, em {k.paises.ano}</span>
+                        <span class="fig-t">Quanto cada país deve e quanto paga de juros. Cada ponto é um país, em {k.paises.ano}</span>
                         <svg class="d-disp" viewBox="0 0 340 300" role="img" aria-label={`Gráfico de dispersão de ${k.paises.dispersao.n} países: quanto cada um deve e quanto paga de juros, em % do PIB. O Brasil deve ${nf0.format(k.paises.brasil.divida)}% e paga ${nf1.format(k.paises.brasil.juros)}%, perto do topo; o Japão deve mais que o dobro e paga quase nada.`}>
                           {k.paises.dispersao.eixoY.map((t) => (
                             <>
@@ -583,9 +588,12 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                             <text class:list={["d-nome", { "d-nome-br": g.brasil }]} x={g.x + g.nome_em![0]} y={g.y + g.nome_em![1]} text-anchor={g.nome_em![2]}>{g.nome}</text>
                           ))}
                         </svg>
-                        <ul class="leg" aria-hidden="true"><li><i class="l-ti d-bola"></i>Brasil</li><li><i class="l-vd d-bola"></i>Outros países do G20</li><li><i class="l-ar d-bola"></i>Os outros {k.paises.dispersao.n} países da base do FMI, menos o G20</li></ul>
+                        <ul class="leg" aria-hidden="true"><li><i class="l-ti d-bola"></i>Brasil</li><li><i class="l-vd d-bola"></i>Outros países do G20</li><li><i class="l-ar d-bola"></i>Os outros {k.paises.dispersao.outros} países da base do FMI</li></ul>
                         <p class="fig-n">
-                          Se dever mais fosse pagar mais, os pontos subiriam para a direita. Não sobem: o Japão está no canto de baixo, e o Brasil, no alto do meio.
+                          Em geral, quem deve mais paga mais: a nuvem de pontos sobe para a direita. Mas o tamanho não explica tudo. O Japão é o que mais deve e quase não paga.
+                          {k.paises.dispersao.mediana !== null && k.paises.dispersao.mediana > 0 && (
+                            <> Os {k.paises.dispersao.parecidos} países com dívida parecida com a do Brasil (até 20 pontos do PIB a mais ou a menos) pagam, no meio da lista, {nf1.format(k.paises.dispersao.mediana)}% do PIB. O Brasil paga <strong>{nf1.format(k.paises.brasil.juros)}%</strong>{k.paises.dispersao.pagamMais > 0 && <>; só {k.paises.dispersao.pagamMais} deles {k.paises.dispersao.pagamMais === 1 ? "paga" : "pagam"} mais</>}.</>
+                          )}
                           {k.paises.dispersao.fora > 0 && <> Ficam fora do quadro {k.paises.dispersao.fora} países que recebem mais juros do que pagam, como a Noruega.</>}
                         </p>
                       </div>

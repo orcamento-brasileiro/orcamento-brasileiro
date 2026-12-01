@@ -4,6 +4,7 @@
  * (Relatório de Gestão Fiscal, Anexo 2). O limite é a dívida consolidada líquida valer até duas
  * vezes a receita corrente líquida.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import { alerta, dividaDe, LIMITES } from "../../lib/divida";
@@ -34,6 +35,9 @@ const situacao = (r: number) => (r >= LIMITE ? "acima" : r >= ALERTA ? "alerta" 
   <section class="divida">
     <div class="texto">
       <h2>{esfera === "mun" ? "A dívida da prefeitura" : "A dívida do governo"}</h2>
+      {u.liquida > 0
+        ? <Resposta>Deve {moedaExtenso(u.liquida)}, <strong>{pct(u.razao)} da receita</strong>. O limite é {pct(LIMITE)}.</Resposta>
+        : <Resposta><strong>Não tem dívida líquida</strong>: o dinheiro em caixa é maior que a dívida.</Resposta>}
       {u.liquida > 0 ? (
         <p>
           No fim de {u.ano}, {quem} devia <strong>{moedaExtenso(u.liquida)}</strong>, já descontado o que tinha em caixa.

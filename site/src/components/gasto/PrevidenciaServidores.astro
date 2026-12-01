@@ -4,6 +4,7 @@
  * foi prometido, pelas contas do próprio fundo, e a nota do Ministério da Previdência (ISP). Nas cidades sem
  * fundo próprio, uma frase dizendo que os servidores estão no INSS.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { previdenciaDe } from "../../lib/previdencia";
@@ -48,6 +49,13 @@ const SIGNIFICADO: Record<string, string> = { A: "a melhor das quatro", B: "a se
   <section class="previdencia">
     <div class="texto">
       <h2>A aposentadoria dos servidores</h2>
+      {p.tipo === "inss" && <Resposta><strong>O INSS</strong>, como nas empresas: {ente} não tem fundo próprio.</Resposta>}
+      {p.tipo === "extincao" && <Resposta>Os novos servidores se aposentam pelo <strong>INSS</strong>; {ente} ainda paga quem se aposentou pelo fundo antigo.</Resposta>}
+      {f && (f.falta !== null && f.falta > 0
+        ? <Resposta><strong>Um fundo próprio {daEnte}</strong>, que diz faltar {moedaExtenso(f.falta)} para pagar o que já prometeu.</Resposta>
+        : f.falta !== null
+        ? <Resposta><strong>Um fundo próprio {daEnte}</strong>, que tem o bastante para pagar o que já prometeu.</Resposta>
+        : <Resposta><strong>Um fundo próprio {daEnte}</strong>, em vez do INSS.</Resposta>)}
       {p.tipo === "inss" && (
         <p>
           Os servidores {daEnte} se aposentam pelo INSS, como os trabalhadores das empresas: {ente} não tem um fundo

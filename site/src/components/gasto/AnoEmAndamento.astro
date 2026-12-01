@@ -4,6 +4,7 @@
  * aconteceu. Só faz sentido ao lado do ano mais recente, por isso a página o esconde quando
  * outro ano é escolhido.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
 import type { Cidade } from "../../lib/cidades";
@@ -36,6 +37,7 @@ const variacao = (agora: number, antes: number) => {
   <section class="bloco" data-so-padrao={`o andamento de ${parcial.ano}`}>
     <div class="texto">
       <h2>E em {parcial.ano}, até {parcial.ate}</h2>
+      <Resposta>Até {parcial.ate}, arrecadou <strong>{pct(parcial.receita / parcial.receitaPrevista)} do previsto</strong> e comprometeu {pct(parcial.empenhado / parcial.dotacao)} do orçamento.</Resposta>
       <p>
         Nos {NUMEROS[parcial.meses]} primeiros meses de {parcial.ano}, {quem} arrecadou{" "}
         <strong>{moedaExtenso(parcial.receita)}</strong>, {pct(parcial.receita / parcial.receitaPrevista)} do previsto para o

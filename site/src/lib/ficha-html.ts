@@ -7,6 +7,7 @@
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
 import { corDaRampa } from "./cores";
 import { termoHtml } from "./glossario";
+import { recolherMetodo } from "./metodo";
 import type { Ficha, Pacote } from "./ficha";
 
 export interface Contexto {
@@ -31,6 +32,8 @@ const porPessoa = (v: number) => `R$ ${nf0.format(Math.round(v))}`;
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ESC[c]);
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+/** A resposta curta de um assunto (components/Resposta.astro): Bloco.astro e lib/troca-de-ano.ts a levam para a linha fechada. */
+const respostaHtml = (html: string) => `<template data-resposta>${html}</template>`;
 
 /** "Em 2025, 26 de cada 100 prefeituras também gastaram mais do que receberam (1.410 de 5.505)." */
 function vermelhoHtml(ctx: Contexto, municipal: boolean, sobrou: boolean): string {
@@ -41,7 +44,7 @@ function vermelhoHtml(ctx: Contexto, municipal: boolean, sobrou: boolean): strin
   const conta = municipal
     ? `${Math.round((v.vermelho / v.total) * 100)} de cada 100 ${quem}${sobrou ? "" : " também"} gastaram mais do que receberam (${nf0.format(v.vermelho)} de ${nf0.format(v.total)})`
     : `${v.vermelho} dos ${v.total} ${quem}${sobrou ? "" : " também"} gastaram mais do que receberam`;
-  return `<p class="menor">Em ${v.ano}, ${conta}. <a href="/contas#estados-e-cidades">As contas no país →</a></p>`;
+  return `<p class="menor" data-dado>Em ${v.ano}, ${conta}. <a href="/contas#estados-e-cidades">As contas no país →</a></p>`;
 }
 
 function comum(ctx: Contexto) {
@@ -135,12 +138,17 @@ export function areasHtml(ctx: Contexto): string {
     </div>`).join("")}
   </section>` : "";
 
-  return `<section class="areas">
+  // A resposta curta (components/Resposta.astro): as duas áreas que mais levam. O valor vem antes do nome
+  // da área para o verbo não depender dele ("Saúde leva", mas "Encargos especiais levam").
+  const [a1, a2] = funcoes;
+  const resposta = a1 ? respostaHtml(`<strong>${porPessoa(a1.perCapita)} por morador</strong> vão para ${esc(a1.nome.toLowerCase())}${a2 ? ` e ${porPessoa(a2.perCapita)} para ${esc(a2.nome.toLowerCase())}` : ""}.`) : "";
+
+  return `<section class="areas">${resposta}
     <div class="areas-topo">
-      <h2>Para onde vai o dinheiro</h2>
+      <h2 data-titulo-bloco>Para onde vai o dinheiro</h2>
       <p>Gasto por morador em cada área.${grupo ? ` O traço mostra a mediana ${grupo}.` : ""}</p>
     </div>
-    <div class="tabela" role="table" aria-label="Gasto por área em ${ctx.ano}">
+    <div class="tabela" role="table" aria-label="Gasto por área em ${ctx.ano}" data-lista-longa="Ver todas as {n} áreas">
       <div class="linha cab" role="row">
         <span role="columnheader">Área</span>
         <span role="columnheader" class="so-largo">Por morador</span>
@@ -170,8 +178,8 @@ function emendasHtml(ctx: Contexto, ano: number, receita: number): string {
   const link = `<a href="/emendas/buscar?ente=${ctx.ibge}&amp;ano=${ano}">Quem mandou e para quê</a>.`;
   // Valores pequenos para entidades (abaixo de R$ 100 mil) só atrapalham a frase.
   const fora = entidades >= 1e5 ? `${moedaCurta(entidades)} foram direto para entidades e empresas da cidade (hospitais filantrópicos, associações), sem passar pelo caixa da prefeitura` : "";
-  if (prefeitura <= 0) return `<p class="menor">Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}; ${fora}. ${link}</p>`;
-  return `<p class="menor">Parte do que veio de fora são ${termoHtml("emenda-parlamentar", "emendas parlamentares")}: deputados e senadores mandaram
+  if (prefeitura <= 0) return `<p class="menor" data-dado>Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}; ${fora}. ${link}</p>`;
+  return `<p class="menor" data-dado>Parte do que veio de fora são ${termoHtml("emenda-parlamentar", "emendas parlamentares")}: deputados e senadores mandaram
     <strong>${moedaCurta(prefeitura)}</strong> à prefeitura em ${ano}, ${pct(prefeitura / receita)} do que ela recebeu${fora ? `. Outros ${fora}` : ""}. ${link}</p>`;
 }
 
@@ -209,9 +217,15 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       { frase: "salários e encargos dos servidores", v: natureza.pessoal },
       { frase: municipal || ehDF ? "serviços, materiais e contas do dia a dia" : "serviços, materiais, repasses às prefeituras e contas do dia a dia", v: natureza.custeio },
     ].sort((a, b) => b.v - a.v).concat([{ frase: "obras e equipamentos", v: natureza.investimentos }]).filter((t) => t.v > 0);
-    partes.push(`<section class="bloco">
+    // A resposta curta: as mesmas fatias, com nomes curtos.
+    const CURTO: Record<string, string> = { "salários e encargos dos servidores": "salários", "obras e equipamentos": "obras" };
+    const curtas = principais.map((t, k) => {
+      const n = emCem(t.v), nome = CURTO[t.frase] ?? (municipal || ehDF ? "serviços e contas do dia a dia" : "serviços, repasses e contas do dia a dia");
+      return k === 0 ? `<strong>R$ ${n} ${n === 1 ? "vai" : "vão"} para ${nome}</strong>` : `R$ ${n} para ${nome}`;
+    });
+    partes.push(`<section class="bloco">${curtas.length ? respostaHtml(`De cada R$ 100, ${curtas.join(", ").replace(/, ([^,]*)$/, " e $1")}.`) : ""}
       <div class="texto">
-        <h2>Com o quê gasta</h2>
+        <h2 data-titulo-bloco>Com o quê gasta</h2>
         <p>De cada R$ 100 que ${quem} gastou em ${natureza.ano}, ${principais.map((t, k) => `<strong>R$ ${emCem(t.v)}</strong> ${k === 0 ? "foram " : ""}para ${t.frase}`).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p>
         <p class="menor"><strong>Serviços, materiais e contas do dia a dia</strong> é tudo o que ${municipal ? "a prefeitura" : "o governo"} gasta para funcionar
           e que não é salário de servidor: ${municipal
@@ -240,14 +254,14 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       ? ([[termoHtml("iss"), contas.iss], [termoHtml("iptu"), contas.iptu], [`${termoHtml("itbi")} (compra de imóveis)`, contas.itbi],
           ["taxas", contas.taxas], ["contribuição de iluminação pública", contas.cosip]] as [string, number][]).filter((t) => t[1] > 0).sort((a, b) => b[1] - a[1])
       : [];
-    partes.push(`<section class="bloco">
+    partes.push(`<section class="bloco">${respostaHtml(`Recebeu <strong>${moedaExtenso(contas.receita)}</strong> em ${contas.ano}. De cada R$ 100, R$ ${emCem} ${municipal ? "ela mesma arrecadou" : "ele mesmo arrecadou"}.`)}
       <div class="texto">
-        <h2>De onde vem o dinheiro</h2>
+        <h2 data-titulo-bloco>De onde vem o dinheiro</h2>
         <p>Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>,
           ou ${porPessoa(contas.receita / f.pop)} por morador. De cada R$ 100,
           <strong>R$ ${emCem}</strong> ${emCem === 1 ? "foi arrecadado" : "foram arrecadados"} por ${municipal ? "ela mesma" : "ele mesmo"};
           o resto veio de fora.</p>
-        ${tributos.length ? `<p class="menor">Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>` : ""}
+        ${tributos.length ? `<p class="menor" data-dado>Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>` : ""}
         ${emendasHtml(ctx, contas.ano, contas.receita)}
       </div>
       ${barras(origens.map((o, k) => ({ rotulo: o.rotulo, termo: o.termo, dica: o.dica, valor: `${moedaCurta(o.v)} · ${pct(o.v / contas.receita)}`, titulo: moedaCompleta(o.v), largura: (o.v / maior) * 100, cor: corDaRampa(Math.min(1, k / 4)) })))}
@@ -305,9 +319,9 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
     const partesInss = ([["Aposentadorias", inss.aposentadorias], ["Pensões por morte", inss.pensoes],
       ["Auxílios e outros benefícios", inss.total - inss.aposentadorias - inss.pensoes]] as [string, number][]).filter((p) => p[1] > 0);
     const frente = f.total[0] ? inss.total / f.total[0] : null;
-    partes.push(`<section class="bloco">
+    partes.push(`<section class="bloco">${respostaHtml(`<strong>${moedaExtenso(inss.total)}</strong> em aposentadorias, pensões e auxílios em ${inss.ano}, ou ${porPessoa(inss.total / f.pop)} por morador.`)}
       <div class="texto">
-        <h2>O que chega direto às pessoas</h2>
+        <h2 data-titulo-bloco>O que chega direto às pessoas</h2>
         <p>Além do que ${quem} gasta, o governo federal paga aposentadorias, pensões e auxílios do INSS direto a quem tem direito.
           Em ${inss.ano}, foram <strong>${moedaExtenso(inss.total)}</strong> ${esc(ctx.onde)}, ou ${porPessoa(inss.total / f.pop)} por morador.${frente === null ? "" : frente >= 1
             ? ` É mais do que todo o gasto ${deQuem} no ano.` : ` Equivale a ${pct(frente)} de todo o gasto ${deQuem} no ano.`}</p>
@@ -327,5 +341,5 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
     partes.push(`<p class="fonte"><a href="/mapa/#${id}-a${ctx.ano}-saldo">Ver no mapa</a>: impostos pagos, repasses federais, comparação com ${municipal ? "cidades parecidas" : "outros estados"} e outros anos.
       Fontes: ${contas || natureza || balanco ? `contas declaradas ao Tesouro Nacional (DCA, Anexos I-C, I-D e I-AB)${comInss ? "; " : ""}` : ""}${comInss ? fonteInss : ""}.</p>`);
   }
-  return partes.join("\n");
+  return recolherMetodo(partes.join("\n"));
 }

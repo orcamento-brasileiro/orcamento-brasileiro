@@ -4,6 +4,7 @@
  * por situação e por tipo, e as empresas que mais devem. Pessoas físicas só no total do estado, sem nomes.
  * Dados: lib/divida-ativa.ts (pipeline/…/divida_ativa.py).
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
@@ -28,6 +29,9 @@ const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
   <section class="divida-ativa">
     <div class="texto">
       <h2>O que se deve ao governo federal</h2>
+      {d.total > 0
+        ? <Resposta><strong>{moedaExtenso(d.total)}</strong> em impostos, contribuições ao INSS e FGTS que não pagaram.</Resposta>
+        : <Resposta><strong>Nada</strong>: nenhuma empresa daqui está na dívida ativa da União.</Resposta>}
       {d.total > 0 ? (
         <p>
           Empresas {de} devem <strong>{moedaExtenso(d.total)}</strong> ao governo federal em impostos, contribuições ao INSS e
@@ -48,7 +52,7 @@ const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
         </p>
       )}
       {d.total > 0 && (
-        <p class="menor">
+        <p class="menor" data-dado>
           {d.fechadas > 0.1 * d.total && <>{pct(d.fechadas / d.total)} dessa dívida é de empresas que já fecharam ou estão inativas no cadastro da Receita. </>}
           No país, a maior parte da dívida ativa não volta: o Tesouro dá como perdidos R$ 2,7 trilhões dos R$ 3,4 trilhões inscritos e
           espera recuperar R$ 778 bilhões em 15 anos. Em 2025, a Procuradoria recuperou R$ 66,1 bilhões.
@@ -81,7 +85,7 @@ const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
       {d.maiores.length > 0 && (
         <>
           <h3>{d.maiores.length === 1 ? "Quem mais deve" : `Os ${d.maiores.length} que mais devem`}</h3>
-          <ol class="maiores">
+          <ol class="maiores" data-lista-longa="Ver os {n} que mais devem">
             {d.maiores.map((e) => (
               <li>
                 <div>

@@ -1,0 +1,173 @@
+{
+  "fonte": "Lei Complementar 200/2023 e leis de diretrizes orçamentárias de 2024 a 2026 (Planalto); Relatório de Avaliação de Receitas e Despesas Primárias (Ministério do Planejamento e Tesouro Nacional); Relatório de Avaliação do Cumprimento das Metas Fiscais (Tesouro Nacional); Banco Central, série 4639",
+  "unidade": "R$ milhões",
+  "atualizado_em": "2026-11-30",
+  "relatorio": {
+    "titulo": "Relatório de Avaliação de Receitas e Despesas Primárias do 5º bimestre de 2026",
+    "data": "2026-11-25",
+    "url": "https://www.tesourotransparente.gov.br/publicacoes/relatorio-de-avaliacao-de-receitas-e-despesas-primarias-rardp/2026/17"
+  },
+  "regra": {
+    "lei": "Lei Complementar 200, de 30 de agosto de 2023",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp200.htm",
+    "parcela": 70,
+    "parcela_sem_meta": 50,
+    "piso": 0.6,
+    "teto": 2.5,
+    "tolerancia_pib": 0.25
+  },
+  "anos": [
+    {
+      "ano": 2024,
+      "situacao": "fechado",
+      "limite": 2105243.3,
+      "crescimento": 1.7,
+      "receita": 2.43,
+      "meta": 0.0,
+      "faixa": [-28756.2, 28756.2],
+      "resultado": -45364.3,
+      "descontos": [
+        ["Socorro ao Rio Grande do Sul depois das enchentes", 29020.3],
+        ["Emergência climática", 1430.2],
+        ["Crédito ao Judiciário e ao Ministério Público", 1310.1],
+        ["Impostos perdoados pela calamidade", 124.0]
+      ],
+      "descontos_total": 31884.6,
+      "orcado": 2773457.3,
+      "repasses": 520968.8,
+      "dentro": 2122832.1,
+      "fora": [
+        ["Fundeb, da educação básica", 49383.3],
+        ["Gastos de emergência", 38715.3],
+        ["Fundo do Distrito Federal", 23137.7],
+        ["Precatórios", 14735.2],
+        ["Receitas próprias de universidades e institutos", 1937.1],
+        ["Eleições", 1448.4],
+        ["Doações e acordos de reparação de desastre", 218.2],
+        ["Obras pagas por outros governos", 81.3]
+      ],
+      "fora_total": 129656.5
+    },
+    {
+      "ano": 2025,
+      "situacao": "fechado",
+      "limite": 2261433.9,
+      "crescimento": 2.5,
+      "receita": 5.78,
+      "meta": 0.0,
+      "faixa": [-30970.0, 30970.0],
+      "resultado": -58687.1,
+      "descontos": [
+        ["Precatórios", 41148.8],
+        ["Devolução a aposentados do INSS", 2834.6],
+        ["Defesa", 2500.0],
+        ["Saúde e educação pagas com o Fundo Social", 2200.0]
+      ],
+      "descontos_total": 48683.4,
+      "orcado": 2976500.4,
+      "repasses": 565121.2,
+      "dentro": 2265809.5,
+      "fora": [
+        ["Fundeb, da educação básica", 60152.5],
+        ["Precatórios", 49386.3],
+        ["Fundo do Distrito Federal", 24908.3],
+        ["Gastos de emergência", 5108.2],
+        ["Receitas próprias de universidades e institutos", 3034.3],
+        ["Judiciário e Ministério Público com receitas próprias", 1651.3],
+        ["Doações e acordos de reparação de desastre", 510.7],
+        ["Defesa", 500.0],
+        ["Eleições", 221.6],
+        ["Obras pagas por outros governos", 96.4]
+      ],
+      "fora_total": 145569.6
+    },
+    {
+      "ano": 2026,
+      "situacao": "previsao",
+      "limite": 2392697.8,
+      "crescimento": 2.5,
+      "meta": 34264.6,
+      "faixa": [0.0, 68529.2],
+      "resultado": -89306.5,
+      "descontos": [
+        ["Precatórios", 53531.4],
+        ["Subsídio ao diesel", 10500.0],
+        ["Saúde e educação pagas com o Fundo Social", 6928.0],
+        ["Defesa", 5000.0],
+        ["Devolução a aposentados do INSS", 1025.2]
+      ],
+      "descontos_total": 76984.7,
+      "orcado": 3316787.9,
+      "repasses": 623928.5,
+      "dentro": 2393002.1,
+      "fora": [
+        ["Precatórios", 107064.5],
+        ["Gastos de emergência", 72866.1],
+        ["Fundeb, da educação básica", 70096.7],
+        ["Fundo do Distrito Federal", 28302.0],
+        ["Saúde e educação pagas com o Fundo Social", 6928.0],
+        ["Defesa", 5000.0],
+        ["Receitas próprias de universidades e institutos", 3847.2],
+        ["Judiciário e Ministério Público com receitas próprias", 3042.6],
+        ["Eleições", 1884.0],
+        ["Doações e acordos de reparação de desastre", 739.8],
+        ["Obras pagas por outros governos", 86.5]
+      ],
+      "fora_total": 299857.2
+    },
+    {
+      "ano": 2027,
+      "situacao": "projeto",
+      "limite": 2576544.6,
+      "crescimento": 2.5,
+      "receita": 5.36,
+      "meta": 73216.1,
+      "faixa": [36608.0, 109824.1]
+    }
+  ],
+  "contencao": [
+    {"ano": 2024, "relatorio": "1º bimestre", "data": "2024-03-22", "bloqueio": 2907.7, "contingenciamento": 0.0},
+    {"ano": 2024, "relatorio": "2º bimestre", "data": "2024-05-22", "bloqueio": 0.0, "contingenciamento": 0.0},
+    {"ano": 2024, "relatorio": "3º bimestre", "data": "2024-07-23", "bloqueio": 11171.2, "contingenciamento": 3844.0},
+    {"ano": 2024, "relatorio": "4º bimestre", "data": "2024-09-23", "bloqueio": 13256.8, "contingenciamento": 0.0},
+    {"ano": 2024, "relatorio": "5º bimestre", "data": "2024-11-25", "bloqueio": 19299.2, "contingenciamento": 0.0},
+    {"ano": 2024, "relatorio": "extra", "data": "2024-11-29", "bloqueio": 17588.8, "contingenciamento": 0.0},
+    {"ano": 2025, "relatorio": "2º bimestre", "data": "2025-05-27", "bloqueio": 10639.9, "contingenciamento": 20734.5},
+    {"ano": 2025, "relatorio": "3º bimestre", "data": "2025-07-23", "bloqueio": 10747.6, "contingenciamento": 0.0},
+    {"ano": 2025, "relatorio": "4º bimestre", "data": "2025-09-23", "bloqueio": 12148.6, "contingenciamento": 0.0},
+    {"ano": 2025, "relatorio": "5º bimestre", "data": "2025-11-21", "bloqueio": 4375.6, "contingenciamento": 3288.6},
+    {"ano": 2026, "relatorio": "1º bimestre", "data": "2026-03-25", "bloqueio": 1594.9, "contingenciamento": 0.0},
+    {"ano": 2026, "relatorio": "2º bimestre", "data": "2026-05-25", "bloqueio": 23678.6, "contingenciamento": 0.0},
+    {"ano": 2026, "relatorio": "3º bimestre", "data": "2026-07-27", "bloqueio": 17937.5, "contingenciamento": 0.0},
+    {"ano": 2026, "relatorio": "4º bimestre", "data": "2026-09-24", "bloqueio": 2410.7, "contingenciamento": 13645.4},
+    {"ano": 2026, "relatorio": "5º bimestre", "data": "2026-11-25", "bloqueio": 304.3, "contingenciamento": 12321.8}
+  ],
+  "historico": [
+    {"ano": 2000, "marco": true, "texto": "Lei de Responsabilidade Fiscal: o governo passa a ter de fixar uma meta de resultado por ano."},
+    {"ano": 2016, "marco": true, "texto": "Teto de gastos: o gasto só pode crescer o que a inflação cresceu, por 20 anos."},
+    {"ano": 2019, "marco": false, "texto": "Repasse de dinheiro do petróleo a estados e prefeituras fica fora do teto."},
+    {"ano": 2021, "marco": false, "texto": "R$ 44 bilhões de auxílio emergencial ficam fora; a conta da inflação muda; parte dos precatórios é adiada."},
+    {"ano": 2022, "marco": false, "texto": "Benefícios de emergência ficam fora em julho; em dezembro, mais R$ 145 bilhões para 2023, e o teto ganha data para acabar."},
+    {"ano": 2023, "marco": true, "texto": "Arcabouço fiscal: limite de gasto que cresce com a arrecadação, mais a meta. Vale desde 2024."},
+    {"ano": 2025, "marco": false, "texto": "Os precatórios saem do limite a partir de 2026."}
+  ],
+  "emendas_do_teto": 6,
+  "divida_projetada": {
+    "anterior": {
+      "feita_em": 2025,
+      "documento": "Lei de diretrizes orçamentárias de 2026 (Lei 15.321/2025), Anexo de Metas Fiscais",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15321.htm",
+      "anos": {"2026": 81.8, "2027": 83.6, "2028": 84.2, "2029": 84.0, "2030": 83.7}
+    },
+    "atual": {
+      "feita_em": 2026,
+      "documento": "Projeto de lei de diretrizes orçamentárias de 2027, Anexo de Metas Fiscais",
+      "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo",
+      "anos": {"2026": 83.6, "2027": 86.0, "2028": 87.3, "2029": 87.8, "2030": 87.5}
+    }
+  },
+  "fontes": {
+    "metas": "https://www.tesourotransparente.gov.br/publicacoes/relatorio-de-avaliacao-do-cumprimento-das-metas-fiscais/2025/29",
+    "orcamento_2027": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo"
+  }
+}

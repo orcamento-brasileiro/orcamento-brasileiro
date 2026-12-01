@@ -4,6 +4,7 @@
  * compradores pagaram pelo mesmo remédio, em compras de quantidade parecida, e, no RS, os pregões de remédio com uma
  * empresa só por item. Fonte: pipeline/…/precos.py; regras em docs/levantamento-preco-pago.md.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCurta } from "../../lib/formato";
 import { artigo, docPrecos, formaRemedio, mesAno, nomeRemedio, plural, precoUnit, precosDe, quantidadeDe, vezes } from "../../lib/precos";
@@ -36,6 +37,10 @@ const MOSTRA = 6;
     <div class="texto">
       <span class="sobretitulo">Quanto pagou</span>
       <h2>O preço dos remédios</h2>
+      {p && p.n > 0 && (p.n_dobro === 0
+        ? <Resposta>{p.n === 1 ? <>Na única compra comparada, <strong>não pagou mais que o dobro</strong></> : <>Em {nf0.format(p.n)} compras comparadas, <strong>nenhuma custou mais que o dobro</strong></>} do que outros compradores pagaram.</Resposta>
+        : <Resposta>Em <strong>{nf0.format(p.n_dobro)} de {nf0.format(p.n)} compras</strong>, pagou mais que o dobro do que outros compradores pagaram.</Resposta>)}
+      {!(p && p.n > 0) && <Resposta><strong>Não achamos compra</strong> desses remédios com o preço final publicado, em {periodo}.</Resposta>}
       {p && p.n > 0 ? (
         <p>
           Em {periodo}, {quem} fez <strong>{nf0.format(p.n)} {p.n === 1 ? "compra" : "compras"}</strong> de {p.r} {p.r === 1 ? "remédio" : "remédios"} da
@@ -102,7 +107,7 @@ const MOSTRA = 6;
               );
             })}
           </ol>
-          {p.n_dobro > Math.min(MOSTRA, p.caras.length) && <p class="menor">E mais {nf0.format(p.n_dobro - Math.min(MOSTRA, p.caras.length))} {p.n_dobro - Math.min(MOSTRA, p.caras.length) === 1 ? "compra" : "compras"} acima do dobro, com diferença menor em reais.</p>}
+          {p.n_dobro > Math.min(MOSTRA, p.caras.length) && <p class="menor" data-dado>E mais {nf0.format(p.n_dobro - Math.min(MOSTRA, p.caras.length))} {p.n_dobro - Math.min(MOSTRA, p.caras.length) === 1 ? "compra" : "compras"} acima do dobro, com diferença menor em reais.</p>}
         </div>
       )}
 

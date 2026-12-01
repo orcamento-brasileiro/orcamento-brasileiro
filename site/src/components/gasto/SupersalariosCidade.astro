@@ -4,6 +4,7 @@
  * que paga acima do teto, como indenização, aos juízes e promotores federais (lib/supersalarios.ts). A parte da
  * cidade segue a divisão do FPM que ela recebeu no mesmo ano. Some sem os dados.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaExtenso } from "../../lib/formato";
 import { comparar, docMunicipios, fpmPerdido, mesExtenso, tetoDoMunicipio } from "../../lib/supersalarios";
@@ -27,6 +28,10 @@ const dm = docMunicipios;
   <section class="bloco-teto">
     <div class="texto">
       <h2>Mais que o prefeito</h2>
+      <Resposta>{m.acima !== null
+        ? <><strong>{nf0.format(m.acima)} {m.acima === 1 ? "vínculo" : "vínculos"}</strong> ganharam mais que o prefeito num mês típico.</>
+        : m.algum ? <><strong>Menos de 5 vínculos</strong> ganharam mais que o prefeito num mês típico.</>
+        : <><strong>Ninguém</strong> ganhou mais que o prefeito num mês típico.</>}</Resposta>
       <p>
         Na prefeitura, o <Termo id="teto-constitucional">teto</Termo> é o salário do prefeito: ninguém da prefeitura, da câmara ou das autarquias
         da cidade deveria ganhar mais que ele (os procuradores seguem o salário do desembargador, R$&nbsp;{nf0.format(dm.teto_procuradores)}). O
@@ -57,6 +62,7 @@ const dm = docMunicipios;
   <section class="bloco-teto">
     <div class="texto">
       <h2>Salários acima do teto e o FPM</h2>
+      <Resposta><strong>Até {valor(f.perdido)} por ano</strong> de FPM, {nf2.format((f.perdido / f.recebido) * 100)}% do que recebeu.</Resposta>
       <p>
         Juízes e promotores pagos pela União (Justiça Federal, do Trabalho e o Ministério Público da União) recebem, acima do{" "}
         <Termo id="teto-constitucional">teto</Termo>, pagamentos chamados de <Termo id="verba-indenizatoria">indenização</Termo>, que não pagam

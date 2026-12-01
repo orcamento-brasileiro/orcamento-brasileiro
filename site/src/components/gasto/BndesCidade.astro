@@ -4,6 +4,7 @@
  * com que juro e as maiores empresas. Pessoas, empresários individuais e MEIs só entram somados.
  * Dados: lib/bndes.ts (pipeline/…/bndes.py). Sem contrato na cidade, a seção não aparece.
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { COR_FAIXA, NOME_FAIXA, bndesEm } from "../../lib/bndes";
@@ -28,6 +29,7 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
   <section class="bndes-cidade">
     <div class="texto">
       <h2>Empréstimos do BNDES</h2>
+      <Resposta><strong>{moedaExtenso(d.total)}</strong> em {d.ano}, em {d.contratos === 1 ? "1 contrato" : `${nf0.format(d.contratos)} contratos`}.</Resposta>
       <p>
         Em {d.ano}, empresas e órgãos {de} fecharam <strong>{d.contratos === 1 ? "1 contrato" : `${nf0.format(d.contratos)} contratos`}</strong> de
         empréstimo com o BNDES, somando <strong>{moedaExtenso(d.total)}</strong>.

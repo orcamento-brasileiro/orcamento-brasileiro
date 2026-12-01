@@ -4,6 +4,7 @@
  * (cidades do mesmo porte ou os estados). Mostra os dois números juntos, sem concluir que um
  * causa o outro.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, pct } from "../../lib/formato";
 import { docCidades, docEstados, medianaDa, porPessoa, type Cidade } from "../../lib/cidades";
 import { mortalidadeDe, NASCIDOS_MINIMO } from "../../lib/indicadores";
@@ -36,6 +37,7 @@ const frente = m && m.taxa !== null && m.mediana !== null ? m.taxa / m.mediana -
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>
       <h2>Saúde: quanto se gasta e quantos bebês sobrevivem</h2>
+      {porHab !== null && <Resposta><strong>{porPessoa(porHab)} por morador</strong> em {ente.ano}.{medGasto !== null && grupo && <> A mediana {grupo} é {porPessoa(medGasto)}.</>}</Resposta>}
       {porHab !== null && (
         <p>
           Em {ente.ano}, {quem} gastou <strong>{porPessoa(porHab)} por morador</strong> em saúde

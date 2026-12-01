@@ -5,6 +5,7 @@
  * tarefa principal dos estados (polícias militar e civil); nas cidades, a seção aparece a partir
  * de 100 mil habitantes, com o gasto da prefeitura (guarda municipal, iluminação, prevenção).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, pct } from "../../lib/formato";
 import { deUf, docCidades, docEstados, medianaDa, porPessoa, type Cidade } from "../../lib/cidades";
 import { homicidiosDe } from "../../lib/indicadores";
@@ -41,6 +42,7 @@ const muitasIndeterminadas = h ? h.indeterminadas > h.homicidios * 0.4 : false;
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>
       <h2>Segurança: quanto se gasta e quantas pessoas são vítimas de homicídio</h2>
+      {porHab !== null && <Resposta><strong>{porPessoa(porHab)} por morador</strong> em {e.ano}.{medGasto !== null && <> A mediana {grupo} é {porPessoa(medGasto)}.</>}</Resposta>}
       {porHab !== null && (
         <p>
           Em {e.ano}, {quem} gastou <strong>{porPessoa(porHab)} por morador</strong> em segurança pública
@@ -55,7 +57,7 @@ const muitasIndeterminadas = h ? h.indeterminadas > h.homicidios * 0.4 : false;
         {h.brasil !== null && (h.mediana !== null && !ehDF ? <>; no Brasil, {nf1.format(h.brasil)}.</> : <> No Brasil, {nf1.format(h.brasil)}.</>)}
         {h.policia > 0 && <> Desse total, {nf0.format(h.policia)} {h.policia === 1 ? "morreu" : "morreram"} em ações da polícia.</>}
       </p>
-      <p class="menor">
+      <p class="menor" data-dado>
         Além desses, {nf0.format(h.indeterminadas)} mortes violentas ficaram sem causa definida: não se sabe se foi
         homicídio, acidente ou suicídio.
         {muitasIndeterminadas && <> Aqui elas são muitas, então parte dos homicídios pode não estar sendo contada.</>}

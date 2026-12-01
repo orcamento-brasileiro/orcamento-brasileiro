@@ -3,6 +3,7 @@
  * Saneamento: o gasto por morador ao lado de quantos moradores têm água da rede e esgoto
  * ligado à rede (Censo 2022), com a mediana dos comparáveis e o Brasil.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta } from "../../lib/formato";
 import { docCidades, docEstados, medianaDa, porPessoa, type Cidade } from "../../lib/cidades";
 import { saneamentoDe } from "../../lib/indicadores";
@@ -32,6 +33,7 @@ const comparaveis = esfera === "uf" ? "Mediana dos estados" : "Cidades parecidas
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>
       <h2>Saneamento: quanto se gasta e quem tem água e esgoto</h2>
+      <Resposta><strong>{p(s.agua)} recebem água da rede</strong> e {p(s.esgoto)} têm esgoto ligado à rede, no Censo de {s.ano}.</Resposta>
       <p>
         No Censo de {s.ano}, <strong>{p(s.agua)} dos moradores</strong> {onde} recebiam água da rede geral e{" "}
         <strong>{p(s.esgoto)}</strong> tinham o esgoto ligado à rede.

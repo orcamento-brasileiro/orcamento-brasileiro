@@ -3,6 +3,7 @@
  * O gasto com pessoal do Poder Executivo frente ao limite da Lei de Responsabilidade Fiscal, ano a ano
  * (Relatório de Gestão Fiscal, Anexo 1): 54% da receita corrente líquida nas prefeituras, 49% nos estados.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { alertaPessoal, LIMITES_PESSOAL, pessoalDe, prudencial } from "../../lib/pessoal";
 
@@ -35,6 +36,7 @@ const folha = u && u.bruta > 0 && u.ativos > 0 && u.ativos + u.inativos <= u.bru
   <section class="pessoal">
     <div class="texto">
       <h2>{mun ? "O gasto com pessoal da prefeitura" : "O gasto com pessoal do governo"}</h2>
+      <Resposta><strong>{pct(u.razao)} da receita</strong>, {u.razao >= LIMITE ? "acima" : u.razao >= PRUDENCIAL ? "perto" : "abaixo"} do limite de {pct(LIMITE)}.</Resposta>
       <p>
         Em {u.ano}, {quem} gastou <strong>{moedaExtenso(u.dtp)}</strong> com pessoal, na conta da Lei de Responsabilidade Fiscal.
         É <strong class={situacao(u.razao) === "dentro" ? "" : "marca"}>{pct(u.razao)} da receita corrente líquida</strong>,{" "}

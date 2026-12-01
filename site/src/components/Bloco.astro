@@ -1,0 +1,87 @@
+---
+/**
+ * Um assunto das páginas de cidade e de estado, sempre aberto: a pergunta como título e, logo abaixo, o
+ * componente de sempre (o conteúdo do slot), sem o título dele, que a pergunta substitui. Os títulos que sobram
+ * dentro do componente ("Sobrou dinheiro no ano", "Saúde") viram subtítulos, um degrau abaixo da pergunta.
+ * Se o componente não desenhou nada (sem dados para aquele lugar), o bloco inteiro some.
+ */
+import { recolherMetodo } from "../lib/metodo";
+
+interface Props {
+  id: string;
+  pergunta: string;
+  /** Para a parte que só existe no ano mais recente: some ao escolher outro ano (lib/troca-de-ano.ts). */
+  soPadrao?: string;
+}
+const { id, pergunta, soPadrao } = Astro.props;
+let corpo = (await Astro.slots.render("default")).trim();
+// O título do componente repete a pergunta: marca o primeiro, que o CSS esconde dentro do bloco.
+// As partes de lib/ficha-html.ts já vêm marcadas (o navegador as redesenha ao trocar de ano).
+if (corpo && !corpo.includes("data-titulo-bloco")) corpo = corpo.replace(/<h2\b/, "<h2 data-titulo-bloco");
+// Explicação e fonte vão para o "Como lemos este número", no fim (lib/metodo.ts). As partes de lib/ficha-html.ts,
+// redesenhadas ao trocar de ano, já vêm assim.
+if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
+---
+
+{corpo && (
+  <section class="bloco" id={id} data-so-padrao={soPadrao}>
+    <h3 class="pergunta">{pergunta}</h3>
+    <div class="corpo" set:html={corpo} />
+  </section>
+)}
+
+<script>
+  import { cortarListas } from "../lib/listas";
+  // Listas longas: 5 linhas e "Ver todas…" (lib/listas.ts).
+  cortarListas();
+</script>
+
+<style>
+  /* A hierarquia: grupo (rótulo verde com a régua grossa) > pergunta > subtítulo de dentro > rótulo de lista. */
+  .bloco { border-top: 2px solid var(--tinta); padding: 28px 0 8px; }
+  .pergunta { margin: 0 0 18px; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; max-width: 860px; }
+  /* O primeiro bloco do grupo encosta no rótulo do grupo, que já tem a régua: sem linha dupla. */
+  :global(.grupo-pagina) + .bloco { border-top: 0; padding-top: 18px; }
+
+  /* O componente traz o próprio título, a linha de cima e o espaço do topo: dentro do bloco, sobram. */
+  .corpo :global(h2[data-titulo-bloco]), .corpo :global(.sobretitulo) { display: none; }
+  .corpo > :global(section:first-child), .corpo > :global(.ficha > section:first-child) { border-top: 0; padding-top: 0; }
+  /* Os outros títulos de dentro ("Sobrou dinheiro no ano", "O que tinha e o que devia", "Saúde") ficam abaixo da
+     pergunta, e a linha entre as partes, mais fina que a de um assunto novo. */
+  .corpo :global(h2:not([data-titulo-bloco])) { font-size: 22px !important; line-height: 1.25; letter-spacing: -0.01em; }
+  .corpo :global(section + section) { border-top: 1px solid var(--regra) !important; }
+
+  /* Listas longas (lib/listas.ts): o resto da lista fica escondido até "Ver todas…". */
+  .corpo :global(.lista-oculta) { display: none !important; }
+  .corpo :global(.ver-todas) {
+    align-self: flex-start; margin: 4px 0 0; min-height: 40px; padding: 0 14px; border: 1px solid var(--tinta); background: none;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer;
+  }
+  .corpo :global(.ver-todas:hover) { background: var(--papel-escuro); }
+  .corpo :global(.ver-todas:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+  /* "Como lemos este número" (lib/metodo.ts): explicação e fonte recolhidas no fim do bloco. */
+  .corpo :global(details.metodo) { margin: 0 0 16px; border-top: 1px solid var(--regra-leve); }
+  .corpo :global(.metodo > summary) {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;
+    font-size: 14.5px; font-weight: 600; color: var(--verde);
+  }
+  .corpo :global(.metodo > summary::-webkit-details-marker) { display: none; }
+  .corpo :global(.metodo > summary span) { text-decoration: underline; text-underline-offset: 3px; }
+  .corpo :global(.metodo > summary:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .corpo :global(.metodo[open] > summary svg) { transform: rotate(180deg); }
+  .corpo :global(.metodo-corpo) { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 2px 0 8px; }
+  .corpo :global(.metodo-corpo p) { margin: 0; font-size: 14px; line-height: 1.6; color: var(--texto-3); }
+  .corpo :global(.metodo-corpo .fonte) { font-size: 13px; }
+  .corpo :global(.metodo-corpo .nao-diz) { margin: 4px 0 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 8px; }
+  .corpo :global(.metodo-corpo h3) {
+    margin: 0; font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3);
+  }
+  .corpo :global(.metodo-corpo ul) { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; color: var(--texto-3); }
+
+  @media (max-width: 900px) {
+    .bloco { padding-top: 22px; }
+    .pergunta { margin-bottom: 14px; font-size: 26px; }
+    .corpo :global(h2:not([data-titulo-bloco])) { font-size: 20px !important; }
+  }
+</style>

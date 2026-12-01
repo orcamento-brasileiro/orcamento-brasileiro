@@ -1,0 +1,92 @@
+{
+  "previdencia": {
+    "boletim": "Boletim Estatístico da Previdência Social, volume 32, número 9 (setembro de 2026)",
+    "url": "https://www.gov.br/previdencia/pt-br/assuntos/previdencia-social/Dados-estatisticos-previdencia-social-e-inss/boletins-da-previdencia-social/2026/beps092026_final.pdf",
+    "mes": "2026-09",
+    "beneficios": 42852512,
+    "rgps": 36155770,
+    "assistenciais": 6681294,
+    "especiais": 15448,
+    "valor_medio": 1884.19,
+    "faixas": {
+      "menos_de_um": 1059199,
+      "um": 29624002,
+      "um_a_dois": 6746544,
+      "dois_a_tres": 3152342,
+      "mais_de_tres": 2270425
+    },
+    "um_rgps": 22953715,
+    "um_assistenciais": 6669142,
+    "valor": 90937777450,
+    "valor_um": 48020507242,
+    "rurais": 10633915,
+    "rurais_um": 10451207,
+    "serie": [
+      ["2006-12", 24593390, 21644886, 2923894],
+      ["2007-12", 25170283, 22066263, 3080821],
+      ["2008-12", 26095625, 22776205, 3296566],
+      ["2009-12", 27048356, 23534497, 3489242],
+      ["2010-12", 28141263, 24426882, 3689221],
+      ["2011-12", 29051423, 25176323, 3849895],
+      ["2012-12", 30057265, 26032855, 3999462],
+      ["2013-12", 31199043, 27009011, 4165956],
+      ["2014-12", 32152518, 27818973, 4310448],
+      ["2015-12", 32701562, 28276347, 4403154],
+      ["2016-12", 33755917, 29183383, 4551501],
+      ["2017-12", 34497835, 29804964, 4672825],
+      ["2018-12", 35058564, 30278655, 4760966],
+      ["2019-12", 35636157, 30865783, 4752440],
+      ["2020-12", 36126514, 31239908, 4869431],
+      ["2021-12", 36356594, 31522687, 4817830],
+      ["2024-12", 40768504, 34396083, 6358655],
+      ["2025-12", 41641941, 35173071, 6455206],
+      ["2026-09", 42852512, 36155770, 6681294]
+    ]
+  },
+  "minimo": {
+    "valores": [[2023, 1320], [2024, 1412], [2025, 1518], [2026, 1621]],
+    "nota_2023": "desde maio",
+    "decreto": "Decreto 12.797, de 23 de dezembro de 2025",
+    "decreto_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm",
+    "previsto": {
+      "ano": 2027,
+      "valor": 1741,
+      "documento": "Projeto de lei orçamentária de 2027 (PLN 24/2026)",
+      "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/ploa-2027"
+    },
+    "custo_por_real": {
+      "ano": 2027,
+      "despesa": 413.2,
+      "inss": 308.4,
+      "bpc": 74.0,
+      "rmv": 0.5,
+      "abono": 20.0,
+      "seguro": 10.2,
+      "arrecadacao": 8.2,
+      "documento": "Projeto de lei de diretrizes orçamentárias de 2027, Anexo V (Riscos Fiscais), tabela 10",
+      "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo/anexo-v-riscos-fiscais.pdf"
+    },
+    "regra": {
+      "lei": "Lei 14.663, de 28 de agosto de 2023",
+      "lei_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/L14663.htm",
+      "limite": "Lei 15.077, de 27 de dezembro de 2024",
+      "limite_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L15077.htm",
+      "piso": 0.6,
+      "teto": 2.5,
+      "de": 2025,
+      "ate": 2030
+    }
+  },
+  "regras": {
+    "constituicao_url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+    "reforma": "Emenda Constitucional 103, de 12 de novembro de 2019",
+    "reforma_url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc103.htm",
+    "bpc": "Lei 8.742, de 7 de dezembro de 1993",
+    "bpc_url": "https://www.planalto.gov.br/ccivil_03/leis/l8742.htm",
+    "idade_homem": 65,
+    "idade_mulher": 62,
+    "bpc_idade": 65,
+    "saude_minimo": 15,
+    "educacao_minimo": 18
+  }
+}

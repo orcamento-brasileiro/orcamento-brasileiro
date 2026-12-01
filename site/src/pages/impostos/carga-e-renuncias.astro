@@ -1,0 +1,828 @@
+---
+/**
+ * A carga tributária e as renúncias de imposto, em perguntas que abrem e fecham: quanto os três governos arrecadam,
+ * quem arrecada e sobre o que; o que é uma renúncia, de quanto o governo federal abre mão, para quem e em que
+ * imposto; por que a projeção do ano seguinte cai com a reforma tributária, a meta da Constituição e os descontos
+ * dos estados. Dados de pipeline/…/impostos_renuncias.py (boletim do Tesouro, anexo de renúncia de receita das
+ * diretrizes orçamentárias e a emenda da meta), de caminho_impostos.py (as renúncias federais, pela Receita, e as
+ * de ICMS dos estados: as mesmas de /impostos), de contas_federal.py (os gastos da comparação) e de
+ * beneficios_fiscais.py (o que as empresas declararam).
+ */
+import Base from "../../layouts/Base.astro";
+import { docContas } from "../../lib/contas-federal";
+import { docBeneficios } from "../../lib/beneficios-fiscais";
+import { docCaminho, partesInteiras, type DocCaminho } from "../../lib/caminho-impostos";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { docImpostos, foraDaMeta, nomeEExplica, NOME_BASE, NOME_ESFERA, seFosse, type DocImpostosRenuncias, type Esfera } from "../../lib/impostos-renuncias";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const NUMEROS = ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze"];
+const extenso = (n: number) => NUMEROS[n] ?? String(n);
+/** "R$ 32,40": reais de cada R$ 100 */
+const reais = (v: number) => `R$ ${nf2.format(v)}`;
+/** "R$ 4,13 tri", "R$ 569 bi", "R$ 42,2 bi" */
+function bi(v: number): string {
+  if (v >= 1000) return `R$ ${nf2.format(v / 1000)} tri`;
+  return `R$ ${(v >= 99.95 ? nf0 : nf1).format(v)} bi`;
+}
+/** "R$ 4,13 trilhões", "R$ 569 bilhões", "R$ 42,2 bilhões" */
+function biTexto(v: number): string {
+  if (v >= 1000) return `R$ ${nf2.format(v / 1000)} ${v < 2000 ? "trilhão" : "trilhões"}`;
+  return `R$ ${(v >= 99.95 ? nf0 : nf1).format(v).replace(/,0$/, "")} ${v < 2 ? "bilhão" : "bilhões"}`;
+}
+/** "Imposto de renda" → "imposto de renda"; "IOF", "Cofins" e "Simples Nacional" ficam como estão. */
+const PROPRIOS = /^(Cofins|Simples|Zona Franca|PIS|IPI|IOF|CSLL|ICMS|ISS)/;
+const minuscula = (s: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(s) && !PROPRIOS.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const largura = (v: number, maior: number) => `width:${((100 * v) / maior).toFixed(1)}%`;
+const COR_ESFERA: Record<Esfera, string> = { federal: "b", estados: "b cl", prefeituras: "b am" };
+/** O estado com o artigo, para "sem o Paraná e o Maranhão". */
+const UF: Record<string, string> = {
+  AC: "o Acre", AL: "Alagoas", AP: "o Amapá", AM: "o Amazonas", BA: "a Bahia", CE: "o Ceará", DF: "o Distrito Federal", ES: "o Espírito Santo", GO: "Goiás",
+  MA: "o Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "o Pará", PB: "a Paraíba", PR: "o Paraná", PE: "Pernambuco", PI: "o Piauí",
+  RJ: "o Rio de Janeiro", RN: "o Rio Grande do Norte", RS: "o Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe",
+  TO: "o Tocantins",
+};
+type Uniao = NonNullable<NonNullable<DocCaminho["deixa"]>["uniao"]>;
+
+function calcular(d: DocImpostosRenuncias, caminho: DocCaminho, u: Uniao) {
+  const c = d.carga, g = d.diretrizes, s = d.seguinte, m = d.meta;
+  const esfera = (id: Esfera) => c.esferas.find((l) => l[0] === id)!;
+  const fed = esfera("federal"), est = esfera("estados"), pref = esfera("prefeituras");
+
+  // R$ 100 produzidos no país: quantos quadrados viram imposto de cada governo.
+  const quadros = partesInteiras([fed[4], est[4], pref[4], 100 - c.total[3]]);
+  // R$ 100 de imposto arrecadado: quanto cada governo arrecada.
+  const partes = partesInteiras([fed[2], est[2], pref[2]]);
+
+  const bases = [...c.bases].sort((a, b) => b[2] - a[2]).map(([id, , valor, , pib]) => ({ ...NOME_BASE[id], id, valor, pib }));
+  const base = (id: string) => bases.find((x) => x.id === id)!;
+  const impostos = c.impostos.map(([nome, quem, valor]) => ({ nome: `${NOME_ESFERA[quem]}: ${minuscula(nome)}`, quem, valor }));
+  const maiorImposto = Math.max(...impostos.map((i) => i.valor));
+  const imposto = (nome: string) => c.impostos.find((i) => i[0] === nome)?.[2] ?? null;
+
+  // As renúncias federais do ano, pela Receita: o total, em reais de cada R$ 100 que o país produz, e a série.
+  const serie = u.serie ?? [];
+  const pibDoAno = docContas ? docContas.pib[docContas.anos.indexOf(u.ano)] ?? null : null;
+  const pibPct = serie.find((p) => p.ano === u.ano)?.pib ?? (pibDoAno ? (100 * u.total) / pibDoAno : 0);
+  const r = { ano: u.ano, total: u.total, pibPct, arrecadacao: u.ano === c.ano ? (100 * u.total) / fed[2] : null };
+  const fechados = serie.filter((p) => p.efetivo);
+  const ultimoFechado = fechados.length ? fechados[fechados.length - 1].ano : null;
+  const maiorDaSerie = Math.max(u.total, ...serie.map((p) => p.valor));
+  const deCem = (v: number) => (u.total > 0 ? (v * pibPct) / u.total : 0);
+
+  // Os gastos federais do último ano fechado, para dar tamanho às renúncias.
+  const rtn = docContas?.rtn;
+  const j = rtn ? rtn.anos.length - 1 : -1;
+  const gasto = rtn ? { ano: rtn.anos[j], inss: rtn.previdencia[j] ?? 0, pessoal: rtn.pessoal[j] ?? 0, escolha: rtn.discricionarias[j] ?? 0 } : null;
+  const comparacao = [
+    { nome: `Renúncias de imposto, ${r.ano}`, valor: r.total, cls: "b vm", at: true },
+    ...(gasto ? [
+      { nome: `Aposentadorias e pensões do INSS, ${gasto.ano}`, valor: gasto.inss, cls: "b ar", at: false },
+      { nome: `Servidores federais, na ativa e aposentados, ${gasto.ano}`, valor: gasto.pessoal, cls: "b ar", at: false },
+      { nome: `Tudo o que o governo escolhe gastar, ${gasto.ano}`, valor: gasto.escolha, cls: "b ar", at: false },
+    ] : []),
+  ].sort((a, b) => b.valor - a.valor);
+  const vezes = gasto && gasto.escolha > 0 ? r.total / gasto.escolha : 0;
+  const tamanho = !gasto || vezes <= 1 ? null
+    : Math.abs(vezes - Math.round(vezes)) < 0.15 && vezes >= 1.85 ? `É ${extenso(Math.round(vezes))} vezes tudo o que o governo pôde escolher gastar em ${gasto.ano}.`
+    : vezes >= 2 ? `É mais de ${extenso(Math.floor(vezes))} vezes tudo o que o governo pôde escolher gastar em ${gasto.ano}.`
+    : `É mais que tudo o que o governo pôde escolher gastar em ${gasto.ano}.`;
+
+  const itens = u.itens.map((i) => ({ ...nomeEExplica(i.nome), valor: i.valor, fora: foraDaMeta(d, i.nome) }));
+  const somaItens = itens.reduce((t, i) => t + i.valor, 0);
+  const foraItens = itens.filter((i) => i.fora);
+  const fora = foraItens.reduce((t, i) => t + i.valor, 0);
+  const porImposto = Object.entries(u.por_imposto)
+    .map(([id, valor]) => ({ id, nome: caminho.nos.find((n) => n.id === `t-${id}`)?.nome ?? id, valor }))
+    .sort((a, b) => b.valor - a.valor);
+  const pisCofins = u.por_imposto.cofins ?? null;
+
+  // A conta do "e se": as renúncias de hoje e três tamanhos menores, em reais de cada R$ 100 que o país produz.
+  const perto = (v: number): string | null => {
+    if (!gasto) return null;
+    const refs = [
+      { nome: `tudo o que o governo pôde escolher gastar em ${gasto.ano}`, valor: gasto.escolha },
+      { nome: `o que o governo federal gastou com servidores em ${gasto.ano}`, valor: gasto.pessoal },
+    ].filter((x) => x.valor > 0);
+    if (!refs.length) return null;
+    const ref = refs.sort((a, b) => Math.abs(Math.log(v / a.valor)) - Math.abs(Math.log(v / b.valor)))[0];
+    const razao = v / ref.valor;
+    if (razao > 1.1) return `É mais que ${ref.nome}: ${biTexto(ref.valor)}.`;
+    if (razao >= 0.9) return `É quase o mesmo que ${ref.nome}: ${biTexto(ref.valor)}.`;
+    return `Para comparar: ${ref.nome} somou ${biTexto(ref.valor)}.`;
+  };
+  const tamanhos = [4, 3, m.pib_pct].filter((p, i, todos) => p < pibPct && todos.indexOf(p) === i);
+  const opcoes = [
+    { rot: reais(pibPct), rotulo: `Como foi em ${r.ano}: ${reais(pibPct)} de cada R$ 100 que o país produziu`, valor: "nada muda", nota: "Escolha outro tamanho para ver quanto imposto voltaria a ser cobrado em um ano." as string | null },
+    ...tamanhos.map((p) => {
+      const v = seFosse(r.total, pibPct, p);
+      return { rot: reais(p), rotulo: `Se todas as renúncias, somadas, caíssem para ${reais(p).replace(/,00$/, "")} de cada R$ 100, voltariam a ser cobrados até`, valor: `${bi(v)} por ano`, nota: perto(v) };
+    }),
+  ];
+
+  // Os descontos de ICMS dos estados, pela soma que o Tesouro reúne.
+  const e = caminho.deixa?.estados ?? null;
+  const icms = imposto("ICMS");
+  const estados = e ? {
+    ...e, ano: e.ano_referencia, mesmoAno: e.ano_referencia === r.ano,
+    porCem: e.ano_referencia === c.ano && icms ? (100 * e.total) / icms : null,
+    // a soma do ano já é a informada pelos estados ou ainda é a que eles projetaram?
+    fechado: e.serie?.find((p) => p.ano === e.ano_referencia)?.efetivo ?? false,
+  } : null;
+
+  const zerada = s.linhas.find(([, antes, depois]) => antes !== null && antes > 0 && depois === 0) ?? null;
+  const noAnoDasDiretrizes = serie.find((p) => p.ano === g.ano)?.valor ?? null;
+
+  return {
+    c, g, s, m, u, r, fed, est, pref, quadros, partes, bases, base, impostos, maiorImposto, imposto, serie, ultimoFechado, maiorDaSerie, deCem,
+    gasto, comparacao, tamanho, itens, somaItens, foraItens, fora, porImposto, pisCofins, opcoes, estados, zerada, queda: g.total - s.total, noAnoDasDiretrizes,
+  };
+}
+
+const uniao = docCaminho?.deixa?.uniao ?? null;
+const k = docImpostos && docCaminho && uniao ? calcular(docImpostos, docCaminho, uniao) : null;
+const b = docBeneficios;
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const titulo = "Quanto o país cobra de imposto, e de quanto abre mão?";
+const descricao = "A carga tributária do Brasil, somando governo federal, estados e prefeituras, e as renúncias de imposto: quanto o governo federal deixa de cobrar em descontos e isenções, e para quem.";
+---
+
+<Base title={`${titulo} · Orçamento Brasileiro`} description={descricao}>
+  <div class="wrap pagina-carga">
+    {!k ? (
+      <section class="cabeca"><h1>{titulo}</h1><p>Os dados da carga tributária e das renúncias ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Impostos e renúncias · dados de {k.c.ano}{k.r.ano !== k.c.ano && ` e ${k.r.ano}`}</span>
+          <h1>{titulo}</h1>
+          <p>
+            De cada R$ 100 que o Brasil produz, {reais(k.c.total[3])} viram imposto, somando o governo federal, os estados e as prefeituras. E há um valor
+            que não passa pelo orçamento: o imposto que a lei manda não cobrar. Esta página mostra as duas contas.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="Impostos e renúncias em quatro números">
+          <div><span>Vira imposto</span><strong class="num">{reais(k.c.total[3])}</strong><small>de cada R$ 100 que o país produziu em {k.c.ano}</small></div>
+          <div><span>Arrecadado pelos três governos</span><strong class="num">{bi(k.c.total[1])}</strong><small>em {k.c.ano}</small></div>
+          <div><span>O governo federal abriu mão de</span><strong class="num">{bi(k.r.total)}</strong><small>em {k.r.ano}, em descontos e isenções</small></div>
+          {k.r.arrecadacao !== null ? (
+            <div><span>Deixaram de ser cobrados</span><strong class="num">R$ {nf0.format(k.r.arrecadacao)}</strong><small>para cada R$ 100 de imposto federal arrecadado</small></div>
+          ) : (
+            <div><span>As renúncias federais são</span><strong class="num">{reais(k.r.pibPct)}</strong><small>de cada R$ 100 que o país produz</small></div>
+          )}
+        </section>
+
+        <section class="tres" aria-label="As duas contas em três números">
+          <h2>As duas contas em três números</h2>
+          <div class="tres-itens">
+            <div>
+              <strong class="num">{reais(k.c.total[3])}</strong>
+              <span>de cada R$ 100 produzidos no país em {k.c.ano} foram para imposto: {reais(k.fed[4])} federais, {reais(k.est[4])} dos estados e {reais(k.pref[4])} das prefeituras.</span>
+            </div>
+            <div><strong class="num">{reais(k.base("consumo").pib)}</strong><span>desses {reais(k.c.total[3])} estão no preço do que se compra. É a maior parte: mais que o imposto sobre a renda.</span></div>
+            <div><strong class="num">{bi(k.r.total)}</strong><span>é quanto o governo federal deixou de cobrar em {k.r.ano} por causa de descontos, isenções e regimes especiais.</span></div>
+          </div>
+          <p>Renúncia de imposto funciona como gasto: em vez de arrecadar e pagar, o governo deixa de cobrar. A diferença é que ela não é votada todo ano e não entra no limite de gasto.</p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#cobra">Quanto se cobra</a>
+          <a href="#renuncia">De quanto se abre mão</a>
+          <a href="#muda">O que muda</a>
+          <a href="#resumo">As duas contas</a>
+        </nav>
+
+        <!-- 1. Quanto se cobra -->
+        <section class="grupo" id="cobra">
+          <h2>Quanto se cobra</h2>
+
+          <details class="q" id="quanto-paga" open>
+            <summary>
+              <span class="q-p">Quanto o país paga de imposto?</span>
+              <span class="q-r"><strong>{biTexto(k.c.total[1])}</strong> em {k.c.ano}, somando o governo federal, os estados e as prefeituras. São {reais(k.c.total[3])} de cada R$ 100 que o país produziu.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O nome dessa conta é carga tributária: tudo o que os três níveis de governo arrecadam em impostos e contribuições, comparado com tudo o que o país produz no ano.</p>
+                <p>Em {k.c.anterior} eram {reais(k.c.total[2])} de cada R$ 100. Em {k.c.ano}, {reais(k.c.total[3])}.{k.c.nota && ` ${k.c.nota}`}</p>
+                <p class="menor">A conta é do Tesouro Nacional{k.c.preliminar && " e ainda é preliminar"}.{k.c.fora && ` ${k.c.fora.texto}`}</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 100 produzidos no país em {k.c.ano}. Cada quadrado vale R$ 1.</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.quadros[0]} de imposto federal, ${k.quadros[1]} de imposto dos estados, ${k.quadros[2]} das prefeituras e ${k.quadros[3]} que não viraram imposto`}>
+                    {k.quadros.flatMap((n, i) => Array.from({ length: n }, () => <span class={["cv", "co", "cj", "ci"][i]}></span>))}
+                  </div>
+                  <ul class="leg">
+                    <li><i class="cv"></i>Governo federal: {reais(k.fed[4])}</li>
+                    <li><i class="co"></i>Estados: {reais(k.est[4])}</li>
+                    <li><i class="cj"></i>Prefeituras: {reais(k.pref[4])}</li>
+                    <li><i class="ci"></i>Não virou imposto: {reais(100 - k.c.total[3])}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quem-arrecada">
+            <summary>
+              <span class="q-p">Quem arrecada?</span>
+              <span class="q-r">
+                De cada R$ 100 de imposto, o governo federal arrecada <strong>R$ {k.partes[0]}</strong>, os estados R$ {k.partes[1]} e as prefeituras R$ {k.partes[2]}.
+                Mas arrecadar não é ficar: uma parte é repassada.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Cada governo tem os seus impostos. O federal cobra o imposto de renda e as contribuições sobre salários e faturamento. O estado cobra o ICMS e o IPVA. A prefeitura cobra o ISS e o IPTU.</p>
+                {k.imposto("ICMS") !== null && k.imposto("Imposto de renda") !== null && (
+                  <p>O ICMS, dos estados, rendeu {biTexto(k.imposto("ICMS") ?? 0)} em {k.c.ano}. Só o imposto de renda, somando o das pessoas e o das empresas, rendeu mais: {biTexto(k.imposto("Imposto de renda") ?? 0)}.</p>
+                )}
+                <p class="menor">Depois de arrecadar, o governo federal e os estados repassam parte do dinheiro. <a href="/impostos">Veja para quem vai cada imposto →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Os maiores impostos de cada governo em {k.c.ano}</span>
+                  <ul class="pt curta">
+                    {k.impostos.map((i) => (
+                      <li><span class="no">{i.nome}</span><span class="tr"><span class={COR_ESFERA[i.quem]} style={largura(i.valor, k.maiorImposto)}></span></span><span class="ce num">{bi(i.valor)}</span></li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="cv"></i>Governo federal</li>
+                    <li><i class="co"></i>Estados</li>
+                    <li><i class="cj"></i>Prefeituras</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="sobre-o-que" open>
+            <summary>
+              <span class="q-p">Sobre o que o imposto é cobrado?</span>
+              <span class="q-r">
+                A maior parte está no <strong>preço do que se compra</strong>: {reais(k.base("consumo").pib)} dos {reais(k.c.total[3])}. A renda paga {reais(k.base("renda").pib)}, e as
+                contribuições à Previdência, {reais(k.base("salarios").pib)}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Imposto sobre consumo é o que vem embutido no preço: ICMS, ISS, IPI, PIS e Cofins. Quem compra paga sem ver.</p>
+                <p>Quem ganha pouco gasta quase tudo o que ganha em compras. Por isso o imposto embutido no preço leva uma parte maior da renda de quem ganha menos.</p>
+                <p>O imposto sobre o que se tem (imóvel, carro, herança) pesa pouco: {reais(k.base("propriedade").pib)} de cada R$ 100 produzidos.</p>
+                <p class="menor">A reforma tributária troca PIS, Cofins, ICMS e ISS por dois impostos novos. <a href="/impostos/reforma">O que muda com a reforma →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">A carga tributária de {k.c.ano}, pelo que é cobrado</span>
+                  <div class="pt-c" aria-hidden="true"><span></span><span></span><span>Em {k.c.ano}</span><span>De cada R$ 100</span></div>
+                  <ul class="pt">
+                    {k.bases.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}>
+                        <span class="no">{x.nome}{x.explica && <small>{x.explica}</small>}</span>
+                        <span class="tr"><span class="b" style={largura(x.valor, k.bases[0].valor)}></span></span>
+                        <span class="bi num">{bi(x.valor)}</span>
+                        <span class="ce num">{reais(x.pib)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="fig-n">A última coluna é de cada R$ 100 que o país produziu. As {extenso(k.bases.length)} linhas somam {reais(k.c.total[3])}.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 2. De quanto se abre mão -->
+        <section class="grupo" id="renuncia">
+          <h2>De quanto se abre mão</h2>
+
+          <details class="q" id="o-que-e">
+            <summary>
+              <span class="q-p">O que é uma renúncia de imposto?</span>
+              <span class="q-r">É um <strong>desconto, isenção ou regime especial</strong> criado por lei: o imposto que deixou de ser cobrado de alguém. O nome oficial é gasto tributário.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O governo pode ajudar um setor de dois jeitos. Pode arrecadar e depois pagar, e aí o dinheiro aparece no orçamento. Ou pode não cobrar o imposto, e aí não há pagamento nenhum para aparecer.</p>
+                <p>O efeito nas contas é o mesmo: menos dinheiro em caixa. Por isso a Receita Federal estima todo ano quanto deixa de arrecadar com cada desconto.</p>
+                <p>Há renúncia para empresa e para pessoa: descontar os gastos com saúde no imposto de renda é uma delas.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th></th><th>Gasto do orçamento</th><th>Renúncia de imposto</th></tr></thead>
+                    <tbody>
+                      <tr><td>É votado todo ano</td><td>Sim</td><td>Não: vale até a lei mudar ou o prazo dela acabar</td></tr>
+                      <tr><td>Entra no limite de gasto</td><td>Sim</td><td>Não</td></tr>
+                      <tr><td>Dá para ver quem recebeu</td><td>Sim, pagamento por pagamento</td><td>Só em parte</td></tr>
+                      <tr><td>Quanto custa</td><td>O valor pago</td><td>Uma estimativa da Receita Federal</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="menor"><a href="/regra-fiscal">Como funciona o limite de gasto →</a></p>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quanto-abre-mao" open>
+            <summary>
+              <span class="q-p">De quanto o governo federal abre mão?</span>
+              <span class="q-r"><strong>{biTexto(k.r.total)}</strong> em {k.r.ano}, pela conta da Receita Federal.{k.tamanho && ` ${k.tamanho}`}</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  São {reais(k.r.pibPct)} de cada R$ 100 que o país produz.
+                  {k.r.arrecadacao !== null && ` Para cada R$ 100 que o governo federal arrecadou em ${k.r.ano}, deixou de cobrar outros R$ ${nf0.format(k.r.arrecadacao)}.`}
+                </p>
+                <p>A conta é só dos impostos federais. Os descontos de ICMS dos estados ficam de fora. <a href="#estados">Veja a conta dos estados →</a></p>
+                {k.ultimoFechado !== null && k.ultimoFechado < k.r.ano && (
+                  <p class="menor">O valor de {k.r.ano} é uma projeção da Receita Federal. A conta fechada, feita com as declarações de imposto já entregues, vai até {k.ultimoFechado}.</p>
+                )}
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">As renúncias federais perto de gastos do governo federal</span>
+                  <ul class="pt curta">
+                    {k.comparacao.map((x) => (
+                      <li class={x.at ? "at" : undefined}><span class="no">{x.nome}</span><span class="tr"><span class={x.cls} style={largura(x.valor, k.comparacao[0].valor)}></span></span><span class="ce num">{bi(x.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+                {k.serie.length > 1 && (
+                  <div class="fig">
+                    <span class="fig-t">As renúncias federais, ano a ano</span>
+                    <div class="pt-c ano" aria-hidden="true"><span></span><span></span><span>No ano</span><span>De cada R$ 100</span></div>
+                    <ul class="pt ano">
+                      {k.serie.map((p) => (
+                        <li class={p.ano === k.r.ano ? "at" : undefined}>
+                          <span class="no num">{p.ano}</span>
+                          <span class="tr"><span class={p.efetivo ? "b vm" : "b vm pj"} style={largura(p.valor, k.maiorDaSerie)}></span></span>
+                          <span class="bi num">{bi(p.valor)}</span>
+                          <span class="ce num">{p.pib !== null ? reais(p.pib) : "—"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <ul class="leg">
+                      <li><i class="l-vm"></i>Conta fechada</li>
+                      <li><i class="l-vm l-pj"></i>Projeção</li>
+                    </ul>
+                    <p class="fig-n">A última coluna é de cada R$ 100 que o país produz no ano.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="para-quem" open>
+            <summary>
+              <span class="q-p">Para quem vão as renúncias?</span>
+              <span class="q-r">
+                <strong>{k.itens[0].nome}</strong> é a maior: {biTexto(k.itens[0].valor)}. Depois vêm {lista.format(k.itens.slice(1, 4).map((i) => minuscula(i.nome)))}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Algumas renúncias chegam a milhões de pessoas, como a da cesta básica. Outras ficam com poucas empresas.</p>
+                <p>Várias beneficiam quem tem renda mais alta: só desconta gasto com saúde quem faz a declaração completa do imposto de renda.</p>
+                <p>As {extenso(k.itens.length)} maiores somam {biTexto(k.somaItens)}: R$ {nf0.format((100 * k.somaItens) / k.r.total)} de cada R$ 100 de renúncia.</p>
+                <p class="menor">Quais empresas declararam benefício, e quanto: <a href="/impostos/empresas">os descontos de imposto por empresa →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">As maiores renúncias federais de {k.r.ano}</span>
+                  <ul class="pt curta">
+                    {k.itens.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}>
+                        <span class="no">{x.nome}{x.explica && <small>{x.explica}</small>}</span>
+                        <span class="tr"><span class="b vm" style={largura(x.valor, k.itens[0].valor)}></span></span>
+                        <span class="ce num">{bi(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="em-que-imposto">
+            <summary>
+              <span class="q-p">Em que imposto está o desconto?</span>
+              <span class="q-r">
+                O maior está no <strong>{minuscula(k.porImposto[0].nome)}</strong>: {biTexto(k.porImposto[0].valor)}. Depois vêm{" "}
+                {lista.format(k.porImposto.slice(1, 3).map((x) => `${minuscula(x.nome)} (${biTexto(x.valor)})`))}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O desconto na contribuição ao INSS diminui o dinheiro que entra para pagar as aposentadorias. Elas continuam sendo pagas do mesmo jeito.</p>
+                {k.pisCofins !== null && k.zerada && (
+                  <p>A Cofins e o PIS, que somam {biTexto(k.pisCofins)} de renúncia, deixam de existir em {k.s.ano} com a reforma tributária. <a href="#ano-seguinte">Veja o que isso faz com a conta →</a></p>
+                )}
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">As renúncias federais de {k.r.ano}, por imposto</span>
+                  <ul class="pt curta">
+                    {k.porImposto.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}><span class="no">{x.nome}</span><span class="tr"><span class="b vm" style={largura(x.valor, k.porImposto[0].valor)}></span></span><span class="ce num">{bi(x.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quais-empresas">
+            <summary>
+              <span class="q-p">Dá para saber quais empresas?</span>
+              {b ? (
+                <span class="q-r">Em parte. Desde 2024 as empresas declaram os benefícios que usam: <strong>{nf0.format(b.empresas)} empresas</strong> declararam {moedaExtenso(b.total)} em {b.ano}.</span>
+              ) : (
+                <span class="q-r">Em parte. Desde 2024 as empresas declaram à Receita Federal os <strong>benefícios que usam</strong>, e a lista é pública.</span>
+              )}
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                {b && <p>As 100 maiores ficaram com {moedaExtenso(b.concentracao.top100)}. A metade de baixo da lista, somada, ficou com {moedaExtenso(b.concentracao.metadeBaixo[1])}.</p>}
+                <p>A declaração não cobre tudo: o Simples Nacional e os descontos para pessoas ficam de fora dela. Por isso o total declarado é menor que o total das renúncias.</p>
+                <p class="menor"><a href="/impostos/empresas">Veja a lista, empresa por empresa →</a></p>
+              </div>
+              <div class="gr">
+                {b && (
+                  <div class="fig">
+                    <span class="fig-t">Benefícios declarados pelas empresas em {b.ano}</span>
+                    <div class="par primeiro"><span>Total declarado</span><strong class="num">{moedaCurta(b.total)}</strong></div>
+                    <div class="par"><span>As 100 maiores empresas</span><strong class="num">{moedaCurta(b.concentracao.top100)}</strong></div>
+                    <div class="par"><span>A metade de baixo: {nf0.format(b.concentracao.metadeBaixo[0])} empresas</span><strong class="num">{moedaCurta(b.concentracao.metadeBaixo[1])}</strong></div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </details>
+
+          {k.estados && (
+            <details class="q" id="estados">
+              <summary>
+                <span class="q-p">E os descontos dos estados?</span>
+                <span class="q-r">
+                  Os estados {k.estados.fechado ? "abriram mão de" : "previam abrir mão de"} <strong>{biTexto(k.estados.total)}</strong> de ICMS em {k.estados.ano}, pela soma que o Tesouro Nacional publica. Não há o valor de cada estado.
+                </span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Os estados dão desconto de ICMS para atrair empresas. Cada um informa ao Tesouro Nacional quanto espera deixar de cobrar, e o Tesouro publica a soma{k.estados.sem.length > 0 && `, sem ${lista.format(k.estados.sem.map((uf) => UF[uf] ?? uf))}`}.</p>
+                  {k.estados.porCem !== null && <p>É como deixar de cobrar R$ {nf0.format(k.estados.porCem)} para cada R$ 100 de ICMS arrecadado em {k.estados.ano}.</p>}
+                  <p>O desconto pesa nas contas do estado e também nas das prefeituras, que recebem um quarto do ICMS arrecadado.</p>
+                </div>
+                <div class="gr">
+                  <div class="fig">
+                    <span class="fig-t">As renúncias de {k.estados.ano}, somando os estados</span>
+                    {k.estados.mesmoAno && <div class="par primeiro"><span>Governo federal</span><strong class="num">{bi(k.r.total)}</strong></div>}
+                    <div class={k.estados.mesmoAno ? "par" : "par primeiro"}><span>Estados, no ICMS</span><strong class="num">{bi(k.estados.total)}</strong></div>
+                    {k.estados.mesmoAno && <div class="par"><span>Os dois somados</span><strong class="num">{bi(k.r.total + k.estados.total)}</strong></div>}
+                  </div>
+                  <p class="falta">Ainda sem dado no site: quanto cada estado deixa de cobrar e os descontos de ISS e IPTU das prefeituras.</p>
+                </div>
+              </div>
+            </details>
+          )}
+        </section>
+
+        <!-- 3. O que muda -->
+        <section class="grupo" id="muda">
+          <h2>O que muda</h2>
+
+          {k.zerada && k.queda > 0 && (
+            <details class="q" id="ano-seguinte" open>
+              <summary>
+                <span class="q-p">Por que a projeção de {k.s.ano} cai para {biTexto(k.s.total)}?</span>
+                <span class="q-r">Porque muda a <strong>régua</strong>, não porque os descontos acabam. O PIS e a Cofins dão lugar a um imposto novo, e os descontos dele ainda não entram na conta.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Todo ano, em abril, o governo projeta as renúncias do ano seguinte no projeto de diretrizes do orçamento. Para {k.g.ano} a projeção era de {biTexto(k.g.total)}. Para {k.s.ano}, é de {biTexto(k.s.total)}.</p>
+                  <p>Na projeção de {k.s.ano}, a renúncia de PIS e de Cofins aparece zerada: os dois impostos deixam de existir. O imposto que entra no lugar, a CBS, também aparece com zero em todas as linhas.</p>
+                  <p>Os descontos não acabaram. A cesta básica, por exemplo, continua sem imposto na reforma. O documento só não estima quanto os descontos do imposto novo vão custar.</p>
+                  <p>Ler a diferença de {biTexto(k.queda)} entre {k.g.ano} e {k.s.ano} como um corte seria um erro.</p>
+                  <p class="menor"><a href="/impostos/reforma">O que muda com a reforma tributária →</a></p>
+                </div>
+                <div class="gr">
+                  <div class="tbx">
+                    <table class="tb">
+                      <thead><tr><th>Renúncias federais projetadas nas diretrizes do orçamento</th><th>{k.g.ano}</th><th>{k.s.ano}</th></tr></thead>
+                      <tbody>
+                        <tr><td>Total</td><td><strong>{bi(k.g.total)}</strong></td><td><strong>{bi(k.s.total)}</strong></td></tr>
+                        <tr><td>De cada R$ 100 que o país produz</td><td>{reais(k.g.pib_pct)}</td><td>{reais(k.s.pib_pct)}</td></tr>
+                        {k.s.linhas.map(([nome, antes, depois]) => (
+                          <tr class={depois === 0 ? "marco" : undefined}><td>{nome}</td><td>{antes === null ? "não existia" : bi(antes)}</td><td>{depois === 0 ? "R$ 0" : bi(depois)}</td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {k.noAnoDasDiretrizes !== null && (
+                    <p class="menor">
+                      Estas projeções são de outro documento, feito antes. Por isso o valor de {k.g.ano} aqui é diferente do da conta mais nova da Receita Federal ({biTexto(k.noAnoDasDiretrizes)}).
+                    </p>
+                  )}
+                </div>
+              </div>
+            </details>
+          )}
+
+          <details class="q" id="limite" open>
+            <summary>
+              <span class="q-p">Existe um limite para as renúncias?</span>
+              <span class="q-r">
+                Existe uma meta na Constituição desde {k.m.desde}: no máximo <strong>R$ {k.m.pib_pct} de cada R$ 100</strong> que o país produz. Mas as maiores renúncias ficaram fora dessa conta.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Uma emenda à Constituição de {k.m.desde} mandou o governo apresentar um plano para reduzir as renúncias aos poucos, até esse tamanho, em {extenso(k.m.anos)} anos. O prazo vai até {k.m.desde + k.m.anos}.</p>
+                {k.foraItens.length > 0 && (
+                  <p>
+                    A mesma emenda tirou da meta algumas das maiores: {lista.format(k.foraItens.map((i) => minuscula(i.nome)))}. Só essas somam {biTexto(k.fora)} em {k.r.ano}.
+                    Também ficaram fora {k.m.fora_outras}.
+                  </p>
+                )}
+                <p>Cortar renúncia é mudar lei, e cada uma tem quem a defenda. Acabar com um desconto também não devolve o valor inteiro: parte das empresas muda de regime ou deixa de vender.</p>
+                <p class="menor">Por isso a conta do "e se" é um teto, não uma previsão.</p>
+              </div>
+              <div class="gr">
+                {k.foraItens.length > 0 && (
+                  <div class="fig">
+                    <span class="fig-t">A meta e o que ficou fora dela, em reais de cada R$ 100 que o país produz</span>
+                    <div class="par primeiro"><span>Todas as renúncias federais de {k.r.ano}</span><strong class="num">{reais(k.r.pibPct)}</strong></div>
+                    <div class="par"><span>As {extenso(k.foraItens.length)} maiores que a emenda tirou da meta</span><strong class="num">{reais(k.deCem(k.fora))}</strong></div>
+                    <div class="par"><span>O resto</span><strong class="num">{reais(k.deCem(k.r.total - k.fora))}</strong></div>
+                    <div class="par"><span>A meta da Constituição</span><strong class="num">{reais(k.m.pib_pct)}</strong></div>
+                    <p class="fig-n">Como há outras exceções menores, o valor que conta para a meta é mais baixo que o da linha "o resto".</p>
+                  </div>
+                )}
+                <div class="fig" id="e-se-renuncia">
+                  <span class="fig-t">E se as renúncias de {k.r.ano} fossem menores...</span>
+                  <div class="opc" role="group" aria-label="Escolha o tamanho das renúncias, em reais de cada R$ 100 que o país produz">
+                    {k.opcoes.map((o, i) => <button type="button" class="num" data-ese={i} aria-pressed={i === k.opcoes.length - 1 ? "true" : "false"}>{o.rot}</button>)}
+                  </div>
+                  {k.opcoes.map((o, i) => (
+                    <div class="painel" data-ese-painel={i} hidden={i !== k.opcoes.length - 1}>
+                      <span class="fig-n">{o.rotulo}</span>
+                      <strong class="gde num">{o.valor}</strong>
+                      {o.nota && <p class="fig-n">{o.nota}</p>}
+                    </div>
+                  ))}
+                  <p class="fig-n rodape">Conta simples: supõe que todo desconto cortado vira imposto pago, o que não acontece. Os botões são reais de cada R$ 100 que o país produz.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </>
+    )}
+  </div>
+
+  {k && (
+    <>
+      <section class="fecho" id="resumo">
+        <div class="wrap">
+          <h2>Então, quanto se cobra e quanto se deixa de cobrar?</h2>
+          <div class="cols">
+            <div>
+              <h3>{reais(k.c.total[3])} de cada R$ 100</h3>
+              <p>É o que os três governos arrecadaram em {k.c.ano} de tudo o que o país produziu. De cada R$ 100 de imposto, R$ {k.partes[0]} são arrecadados pelo governo federal.</p>
+            </div>
+            <div>
+              <h3>A maior parte no consumo</h3>
+              <p>{reais(k.base("consumo").pib)} estão no preço do que se compra. Pesa mais para quem ganha menos.</p>
+            </div>
+            <div>
+              <h3>{biTexto(k.r.total)} de descontos</h3>
+              <p>É o que o governo federal deixou de cobrar em {k.r.ano}. Não é votado todo ano e não entra no limite de gasto.</p>
+            </div>
+          </div>
+          <p class="segue">
+            Continue: <a href="/impostos">para quem vai cada imposto</a> · <a href="/impostos/empresas">os descontos por empresa</a> · <a href="/impostos/reforma">a reforma tributária</a> ·{" "}
+            <a href="/contas">as contas fecham?</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>Tesouro Nacional, <a href={k.c.url}>{k.c.boletim.replace(/ \(.*\)$/, "")}</a> (<a href={k.c.pagina}>nota de divulgação</a>): a arrecadação por governo, por tipo de imposto e de cada imposto.</li>
+            <li>Receita Federal, <a href={k.u.pagina}>Demonstrativo dos Gastos Tributários</a> ({k.u.estimativa}): o total das renúncias federais, a série, cada renúncia e a divisão por imposto. São os mesmos números da página <a href="/impostos">para quem vai o seu imposto</a>.</li>
+            {k.estados && <li><a href={k.estados.url}>{k.estados.fonte}</a>: os descontos de ICMS dos estados.</li>}
+            <li>Ministério do Planejamento e Receita Federal, anexo de renúncia de receita dos projetos de diretrizes do orçamento de <a href={k.g.url}>{k.g.ano}</a> e de <a href={k.s.url}>{k.s.ano}</a>: as projeções da comparação entre os dois anos.</li>
+            <li><a href={k.m.url}>{k.m.norma}</a>, artigo 4º: a meta de redução das renúncias e o que ficou fora dela.</li>
+            {b && <li>Receita Federal, declaração de benefícios fiscais das empresas (Dirbi), como na página dos <a href="/impostos/empresas">descontos por empresa</a>.</li>}
+            {docContas && <li>Tesouro Nacional, <a href={docContas.rtn.pagina}>Resultado do Tesouro Nacional</a>: os gastos federais usados na comparação.</li>}
+          </ul>
+          <p class="menor">
+            Calculados aqui: as partes de cada R$ 100, as somas das maiores renúncias e a conta do "e se". Não precisa acreditar na gente:{" "}
+            <a href="/data/federal/impostos-renuncias.json">baixe os dados da carga tributária</a> e <a href="/data/impostos/caminho.json">os das renúncias</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<script is:inline>
+  // A conta do "e se": cada botão mostra o painel do seu tamanho. Sem JavaScript, fica o menor tamanho.
+  (() => {
+    const el = document.getElementById("e-se-renuncia");
+    if (!el) return;
+    const botoes = el.querySelectorAll("[data-ese]"), paineis = el.querySelectorAll("[data-ese-painel]");
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
+    }));
+  })();
+  // Um link para uma pergunta fechada (por exemplo /impostos/carga-e-renuncias#limite) abre a pergunta.
+  (() => {
+    const abre = () => {
+      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const pergunta = alvo ? alvo.closest("details") : null;
+      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
+    };
+    addEventListener("hashchange", abre);
+    abre();
+  })();
+</script>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 940px; }
+  .cabeca h1 { font-size: 60px; line-height: 1; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
+  .q[open] .abre, .q:not([open]) .fecha { display: none; }
+  .q[open] summary { padding-bottom: 10px; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .falta { margin: 0; border: 1px dashed var(--texto-3); padding: 14px 16px; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+
+  .tr { position: relative; display: block; height: 16px; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.cl { background: #4fae73; }
+  .b.ar { background: #c3bba7; }
+  .b.vm, .l-vm { background: #a3401a; }
+  /* Projeção: a mesma cor, listrada */
+  .b.pj, .l-pj { background: repeating-linear-gradient(135deg, #a3401a 0 4px, #d9a58f 4px 8px); }
+  .b.am { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { display: inline-block; width: 14px; height: 14px; }
+
+  /* Partes de um total: nome | barra | R$ | de cada R$ 100. A lista curta não tem a última coluna. */
+  .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pt li, .pt-c { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 84px 76px; gap: 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .pt.curta li { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 84px; }
+  .pt .no small { display: block; font-size: 12px; line-height: 1.35; color: var(--texto-3); font-weight: 400; }
+  .pt .bi { text-align: right; color: var(--texto-3); white-space: nowrap; }
+  .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pt .at .no, .pt .at .ce { font-weight: 700; }
+  .pt-c { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+  .pt.ano li, .pt-c.ano { grid-template-columns: 44px minmax(0, 1fr) 84px 96px; }
+  .pt.ano .no { color: var(--texto-3); }
+  .pt-c span:nth-child(3), .pt-c span:nth-child(4) { text-align: right; }
+
+  /* Cem quadrados: cada um vale R$ 1 de cada R$ 100 */
+  .q100 { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+  .q100 span { display: block; aspect-ratio: 1; }
+  .cv { background: var(--verde); }
+  .co { background: #4fae73; }
+  .cj { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .ci { background: var(--papel-escuro); }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .fig .rodape { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par.primeiro { border-top: 0; padding-top: 0; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); white-space: nowrap; }
+
+  /* A conta do "e se" */
+  .opc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opc button { min-height: 44px; min-width: 86px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; }
+  .opc button:hover { background: var(--papel-escuro); }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .painel { display: flex; flex-direction: column; gap: 6px; }
+  .painel[hidden] { display: none; }
+  .painel .gde { font-size: 40px; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .tb tr.marco td { background: var(--marca-texto-fundo); }
+  /* Tabela de texto: colunas alinhadas à esquerda, com quebra de linha */
+  .tb.txt th, .tb.txt td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.45; color: var(--texto-2); }
+  .tb.txt td:first-child { font-weight: 600; color: var(--tinta); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 36px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .fig { padding: 16px 14px; }
+    .q100 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .pt li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
+    .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }
+    .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .pt-c { display: none; }
+    .par strong { font-size: 21px; }
+    .tb { font-size: 13px; }
+    .tb th, .tb td { padding: 8px 5px; }
+    .tb th:first-child, .tb td:first-child { padding-left: 0; }
+    .tb td strong { font-size: 15px; }
+    .opc button { min-width: 70px; padding: 0 10px; }
+    .painel .gde { font-size: 34px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

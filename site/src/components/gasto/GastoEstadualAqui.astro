@@ -3,6 +3,7 @@
  * O que o governo do estado gastou neste município. Só aparece nos estados que publicam o
  * município de cada despesa, ou ao menos de cada servidor (PR e SC; ver lib/estadual.ts).
  */
+import Resposta from "../Resposta.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
 import { deUf, porPessoa, type Cidade } from "../../lib/cidades";
@@ -22,6 +23,7 @@ const gastoDaPrefeitura = cidade.total?.[0] ?? 0;
   <section class="estadual">
     <div class="texto">
       <h2>O que o governo do estado gastou aqui</h2>
+      <Resposta><strong>{moedaExtenso(g.local)}</strong> em {g.ano}, ou {porPessoa(g.local / cidade.pop)} por morador.</Resposta>
       <p>
         Em {g.ano}, o governo {deUf(cidade.uf)} {g.texto?.resumo ?? "comprometeu"} <strong>{moedaExtenso(g.local)}</strong>{" "}
         {g.texto?.onde ?? "em obras, serviços e compras registrados em"} {cidade.nome}, ou {porPessoa(g.local / cidade.pop)} por morador.

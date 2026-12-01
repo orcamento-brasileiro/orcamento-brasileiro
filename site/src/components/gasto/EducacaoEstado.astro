@@ -4,6 +4,7 @@
  * estaduais (Censo Escolar), frente aos outros estados. As universidades estaduais ficam de
  * fora, porque os alunos delas não estão nas matrículas da educação básica.
  */
+import Resposta from "../Resposta.astro";
 import { moedaCurta } from "../../lib/formato";
 import { docEstados, porPessoa, type Cidade } from "../../lib/cidades";
 import { porAlunoEstado } from "../../lib/indicadores";
@@ -25,6 +26,7 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>
       <h2>Educação: quanto se gasta por aluno</h2>
+      <Resposta><strong>{porPessoa(conta.porAluno)} por aluno</strong> em {conta.ano}.{conta.mediana !== null && !ehDF && <> A mediana dos estados é {porPessoa(conta.mediana)}.</>}</Resposta>
       <p>
         Em {conta.ano}, {quem} gastou <strong>{porPessoa(conta.porAluno)} por aluno</strong> das escolas{" "}
         {ehDF ? "públicas do Distrito Federal" : "estaduais"} ({nf0.format(conta.alunos)} alunos), {moedaCurta(conta.basica)} no total.

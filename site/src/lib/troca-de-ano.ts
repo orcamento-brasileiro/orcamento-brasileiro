@@ -7,6 +7,7 @@
  */
 import { areasHtml, contasHtml, fraseHtml, numerosHtml, type Contexto } from "./ficha-html";
 import type { Ficha, Pacote } from "./ficha";
+import { cortarListas } from "./listas";
 
 export interface BaseDaPagina {
   ibge: number;
@@ -43,6 +44,11 @@ const PARTES: [string, (ctx: Contexto) => string][] = [
 ];
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 
+/** Depois de redesenhar uma parte: a tabela de áreas volta inteira, então corta de novo (lib/listas.ts). */
+function depoisDeRedesenhar(el: HTMLElement) {
+  cortarListas(el);
+}
+
 /** Liga o seletor de ano. `aoTrocar` recebe o ano já desenhado (a página do estado atualiza a lista de cidades). */
 export function iniciarTrocaDeAno(aoTrocar?: (ano: number, base: BaseDaPagina) => void) {
   const dados = document.getElementById("ficha-base");
@@ -65,7 +71,7 @@ export function iniciarTrocaDeAno(aoTrocar?: (ano: number, base: BaseDaPagina) =
   async function mostrar(ano: number, mudarEndereco = true) {
     const minha = ++vez;
     if (ano === base.padrao) {
-      for (const p of partes) if (p.el) p.el.innerHTML = original.get(p.el) ?? "";
+      for (const p of partes) if (p.el) { p.el.innerHTML = original.get(p.el) ?? ""; depoisDeRedesenhar(p.el); }
       soPadrao.forEach((el) => (el.hidden = false));
       avisar(null);
     } else {
@@ -80,7 +86,7 @@ export function iniciarTrocaDeAno(aoTrocar?: (ano: number, base: BaseDaPagina) =
         return mostrar(base.padrao, mudarEndereco);
       }
       const ctx: Contexto = { ...base, ano, ficha, pacote: arq };
-      for (const p of partes) if (p.el) p.el.innerHTML = p.desenhar(ctx);
+      for (const p of partes) if (p.el) { p.el.innerHTML = p.desenhar(ctx); depoisDeRedesenhar(p.el); }
       soPadrao.forEach((el) => (el.hidden = true));
       const rotulos = soPadrao.map((el) => el.dataset.soPadrao!).filter(Boolean);
       avisar(rotulos.length ? `Mostrando ${ano}. ${lista.format(rotulos).replace(/^./, (c) => c.toUpperCase())} só ${rotulos.length > 1 ? "aparecem" : "aparece"} com ${base.padrao}.` : null);

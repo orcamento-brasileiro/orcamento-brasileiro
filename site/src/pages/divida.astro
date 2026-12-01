@@ -1,25 +1,51 @@
 ---
 /**
- * A dívida pública federal explicada para quem não é da área: quanto é, quem empresta, de que tipo,
- * quando vence e quanto custa. Dados de pipeline/…/divida_federal.py (Relatório Mensal da Dívida do
- * Tesouro e séries do Banco Central) e, para saúde e educação, do Explorer.
+ * A dívida pública federal explicada para quem não é da área, em perguntas que abrem e fecham: como
+ * funciona um título e a rolagem, o tamanho da dívida, por que cresce, quanto custa, a quem o governo deve,
+ * quando vence e os estados. Dados de pipeline/…/divida_federal.py (Relatório Mensal da Dívida do Tesouro e
+ * séries do Banco Central), de contas_federal.py (o que sobra ou falta antes dos juros) e do Explorer.
  */
 import Base from "../layouts/Base.astro";
 import Termo from "../components/Termo.astro";
 import { moedaCurta, moedaExtenso, pct } from "../lib/formato";
 import { linkExplorer } from "../lib/perfis";
 import { docEstados, NOMES_UF } from "../lib/cidades";
+import { docContas } from "../lib/contas-federal";
+import { nomePais } from "../lib/paises";
 import {
   DETENTORES, INDEXADORES, docDivida as d, fatias, gastoNoOrcamento, mesCurto, mesExtenso, pontos, ultimoMes, type DocDividaFederal,
 } from "../lib/divida-federal";
 
-const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
-const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 const pct0 = (v: number) => `${nf0.format(v * 100)}%`;
 const bi = (v: number | null) => (v ?? 0) * 1e9;
 /** "4 vezes", "1,5 vez" */
 const vezes = (v: number) => (v >= 1.95 ? `${nf0.format(Math.round(v))} vezes` : `${nf1.format(v)} vez`);
+/** 8,4 → "8 meses e meio"; 8,1 → "8 meses"; 8,8 → "quase 9 meses" */
+function mesesTexto(x: number): string {
+  const n = Math.floor(x), resto = x - n;
+  if (resto < 0.25) return `${n} meses`;
+  if (resto < 0.75) return `${n} meses e meio`;
+  return `quase ${n + 1} meses`;
+}
+/** O último valor conhecido de uma série mensal, do mês `ate` para trás. */
+function ultimo(serie: (number | null)[] | undefined, ate: number, meses: string[]): { v: number; mes: string } | null {
+  if (!serie) return null;
+  for (let i = ate; i >= 0 && i > ate - 6; i--) {
+    const v = serie[i];
+    if (v !== null && v !== undefined) return { v, mes: meses[i] };
+  }
+  return null;
+}
+/** A dívida em % do PIB ano a ano, na conta simples da página: juro, crescimento da economia e sobra nas contas. */
+function projeta(peso: number, juro: number, cresce: number, sobra: number): number[] {
+  const taxa = (1 + juro / 100) / (1 + cresce / 100);
+  const serie = [peso];
+  for (let t = 1; t <= 10; t++) serie.push(Math.max(0, serie[t - 1] * taxa - sobra));
+  return serie;
+}
 
 /** A dívida dos estados ao lado da federal, no fim do mesmo ano. */
 function compararEstados(d: DocDividaFederal) {
@@ -34,10 +60,9 @@ function compararEstados(d: DocDividaFederal) {
   const total = linhas.reduce((t, l) => t + l.dc, 0);
   const uniao = linhas.reduce((t, l) => t + l.uniao, 0);
   const federal = bi(d.dpf[iDez]);
-  const pib = bi(d.pib12[iDez]);
   const quatro = linhas.slice(0, 4);
   return {
-    ano: e.ano, fonte: e.fonte, linhas, total, uniao, federal, pibEstados: total / pib, pibFederal: federal / pib,
+    ano: e.ano, fonte: e.fonte, linhas, total, uniao, federal,
     quatro, parteQuatro: quatro.reduce((t, l) => t + l.dc, 0) / total, maxDc: linhas[0]?.dc ?? 1,
   };
 }
@@ -45,16 +70,67 @@ function compararEstados(d: DocDividaFederal) {
 function calcular(d: DocDividaFederal) {
   const iU = ultimoMes(d);
   const mesU = d.meses[iU];
+  const iAnt = iU - 12;
   const pts = pontos(d).filter((p) => p.i <= iU && d.dpf[p.i] !== null);
   const p0 = pts[0];
-  const pib = (i: number) => (d.dpf[i] ?? 0) / (d.pib12[i] ?? Infinity);
+  const peso = (i: number) => (d.dpf[i] ?? 0) / (d.pib12[i] ?? Infinity);
 
-  // Quanto é: estoque e % do PIB, no fim de cada ano.
+  // O tamanho: estoque e % do PIB no fim de cada ano, ao lado da dívida bruta do governo geral.
   const bruta = (i: number) => { const v = d.dbgg_pib[i]; return v === null ? null : v / 100; };
-  const estoque = pts.map((p) => ({ ...p, valor: bi(d.dpf[p.i]), pib: pib(p.i), bruta: bruta(p.i) }));
+  const estoque = pts.map((p) => ({ ...p, valor: bi(d.dpf[p.i]), pib: peso(p.i), bruta: bruta(p.i) }));
   const maxPib = Math.max(...estoque.map((e) => Math.max(e.pib, e.bruta ?? 0)));
+  const liquida = ultimo(d.dlsp_pib, iU, d.meses);
+  const reservas = ultimo(d.reservas, iU, d.meses);
 
-  // Quem empresta (só os títulos vendidos no país, a DPMFi) e de que tipo (toda a dívida).
+  // O Brasil ao lado de outros países, na conta do FMI: quanto cada um deve e quanto paga de juros.
+  const paises = (() => {
+    const p = d.paises;
+    if (!p) return null;
+    const lista = p.lista.map(([cod, nome, divida, juros]) => ({ cod, nome, divida, juros, brasil: cod === "BRA" }));
+    const brasil = lista.find((x) => x.brasil);
+    if (!brasil || lista.length < 4) return null;
+    const porDivida = [...lista].sort((a, b) => b.divida - a.divida);
+    const porJuros = [...lista].sort((a, b) => b.juros - a.juros);
+    const iDez = d.meses.indexOf(`${p.ano}-12`);
+    // A dispersão: quanto cada país deve (x) e quanto paga de juros (y). O quadro vai de 0 a 220% de dívida e de
+    // -1% a 10,5% de juros; quem recebe mais juros do que paga (fundos do petróleo) fica fora dele.
+    const X = (v: number) => 30 + (Math.min(Math.max(v, 0), 220) / 220) * 300;
+    const Y = (v: number) => 262 - ((v + 1) / 11.5) * 252;
+    const cabe = (divida: number, juros: number) => divida <= 220 && juros >= -1 && juros <= 10.5;
+    // Onde o nome fica em relação ao ponto: [dx, dy, alinhamento]. Só alguns, para os nomes não se atropelarem.
+    const NOMES: Record<string, [number, number, "start" | "end"]> = {
+      BRA: [8, -7, "start"], JPN: [-7, -7, "end"], ITA: [7, -4, "start"], USA: [-7, -6, "end"],
+      IND: [7, 3, "start"], ZAF: [-7, -4, "end"], CHN: [7, 11, "start"], TUR: [7, -5, "start"],
+    };
+    const todos = p.mundo?.pontos ?? null;
+    const noQuadro = todos ? todos.filter(([, divida, juros]) => cabe(divida, juros)) : [];
+    const doGrupo = new Set(lista.map((l) => l.cod));
+    // Os países com dívida parecida com a do Brasil (20 pontos do PIB para mais ou para menos) e o juro do meio deles.
+    const parecidos = (todos ?? []).filter(([, divida]) => Math.abs(divida - brasil.divida) <= 20).map(([, , juros]) => juros).sort((a, b) => a - b);
+    const meio = Math.floor(parecidos.length / 2);
+    const mediana = parecidos.length === 0 ? null : parecidos.length % 2 ? parecidos[meio] : (parecidos[meio - 1] + parecidos[meio]) / 2;
+    const dispersao = todos && todos.length >= 30 ? {
+      n: todos.length, fora: todos.length - noQuadro.length, outros: todos.length - lista.length,
+      parecidos: parecidos.length, mediana, pagamMais: parecidos.filter((j) => j > brasil.juros).length,
+      // os países de fora do grupo, com o nome para o balão; os do grupo são desenhados por cima, à parte
+      pontos: noQuadro.filter(([cod]) => !doGrupo.has(cod)).map(([cod, divida, juros]) => ({ x: X(divida), y: Y(juros), nome: nomePais(cod), divida, juros })),
+      grupo: lista.filter((l) => cabe(l.divida, l.juros)).map((l) => ({ ...l, x: X(l.divida), y: Y(l.juros), nome_em: NOMES[l.cod] ?? null })),
+      eixoX: [0, 50, 100, 150, 200].map((v) => ({ v, x: X(v) })),
+      eixoY: [0, 2, 4, 6, 8, 10].map((v) => ({ v, y: Y(v) })),
+    } : null;
+    return {
+      dispersao,
+      ano: p.ano, fonte: p.fonte, url: p.url, atualizado: p.atualizado, n: lista.length, brasil, porDivida, porJuros,
+      g20: p.grupo === "G20", mundo: p.mundo ?? null,
+      posDivida: porDivida.indexOf(brasil) + 1, posJuros: porJuros.indexOf(brasil) + 1,
+      maxDivida: Math.max(1, porDivida[0].divida), maxJuros: Math.max(0.1, porJuros[0].juros),
+      // o que mais deve, se não for o Brasil, para o contraste entre dever muito e pagar pouco
+      maior: porDivida[0].brasil ? null : porDivida[0],
+      bancoCentral: iDez >= 0 ? d.dbgg_pib[iDez] : null,
+    };
+  })();
+
+  // A quem deve (só os títulos vendidos no país) e de que tipo (toda a dívida).
   const chavesDet = DETENTORES.map((x) => x.chave);
   const chavesInd = INDEXADORES.map((x) => x.chave);
   const det = (i: number) => fatias(d.detentores, chavesDet, d.detentores.total[i] ?? 1, i);
@@ -71,24 +147,36 @@ function calcular(d: DocDividaFederal) {
   const prazo = d.prazo_medio[iU] ?? 0;
   const vencimentos = pts.map((p) => ({ ...p, parte: (d.vence_12m[p.i] ?? 0) / (d.dpf[p.i] ?? 1), prazo: d.prazo_medio[p.i] }));
   const maxParte = Math.max(...vencimentos.map((v) => v.parte));
+  // O Tesouro detalha só os 60 meses depois do fechamento: o primeiro e o último ano vêm pela metade e ficam de fora.
+  const anosInteiros = (v: NonNullable<DocDividaFederal["vencimentos"]>) => {
+    const anoF = Number(v.fechamento.slice(0, 4)), dezembro = v.fechamento.endsWith("-12");
+    return Object.entries(v.anos)
+      .filter(([ano]) => Number(ano) > anoF && (dezembro || Number(ano) < anoF + 5))
+      .sort((x, y) => Number(x[0]) - Number(y[0]));
+  };
+  const linhasCal = d.vencimentos ? anosInteiros(d.vencimentos) : [];
+  const calendario = d.vencimentos && linhasCal.length > 0
+    ? { ...d.vencimentos, linhas: linhasCal, max: Math.max(...linhasCal.map(([, v]) => v)) }
+    : null;
+  const caixaValor = ultimo(d.caixa?.valor, iU, d.meses);
+  const caixaMeses = ultimo(d.caixa?.meses, iU, d.meses);
 
   // Quanto custa: juros do governo federal (Banco Central) frente ao que o orçamento pagou em saúde e educação.
   const anosJuros = Object.keys(d.juros).map(Number).sort((a, b) => a - b);
   const anoComp = [...anosJuros].reverse().find((a) => gastoNoOrcamento(a)) ?? null;
   const orc = anoComp ? gastoNoOrcamento(anoComp) : null;
   const jurosComp = anoComp ? bi(d.juros[String(anoComp)][0]) : 0;
-  const comparacao = orc
-    ? [
-        { nome: "Juros da dívida federal", valor: jurosComp, cor: "var(--tinta)" },
-        { nome: "Saúde", valor: orc.saude, cor: "var(--verde)" },
-        { nome: "Educação", valor: orc.educacao, cor: "#4fae73" },
-      ]
-    : [];
-  const maxComp = Math.max(1, ...comparacao.map((c) => c.valor));
   const jurosAnos = anosJuros.map((a) => ({ ano: a, valor: bi(d.juros[String(a)][0]), pib: d.juros[String(a)][1] }));
-  const maxJurosPib = Math.max(...jurosAnos.map((j) => j.pib ?? 0));
+  const maxJurosPib = Math.max(d.juros_12m.pib ?? 0, ...jurosAnos.map((j) => j.pib ?? 0));
+  const menorJuros = jurosAnos.filter((j) => j.pib !== null).reduce((m, j) => ((j.pib ?? 0) < (m.pib ?? 0) ? j : m), jurosAnos[0]);
+  const selic = ultimo(d.selic, iU, d.meses);
+  const ipca = ultimo(d.ipca12, iU, d.meses);
+  const juroReal = selic && ipca ? ((1 + selic.v / 100) / (1 + ipca.v / 100) - 1) * 100 : null;
+  const pontoSelic = (d.indexador.selic[iU] ?? 0) * 1e9 * 0.01;
+  const custoNovo = ultimo(d.custo_emissao, iU, d.meses);
+  const custoInterna = ultimo(d.custo_interna, iU, d.meses);
 
-  // Por que cresceu: o aumento de cada ano separado em juros (e correções) e títulos vendidos a mais do que os pagos.
+  // Por que cresce: o aumento de cada ano separado em juros (e correções) e títulos vendidos a mais do que os pagos.
   const fatores = Object.entries(d.fatores ?? {})
     .map(([ano, [emissao, juros, bc]]) => ({
       ano: Number(ano), emissao: emissao * 1e9, juros: juros * 1e9, total: (emissao + juros + bc) * 1e9,
@@ -99,519 +187,1276 @@ function calcular(d: DocDividaFederal) {
   const maxF = Math.max(1, ...fatores.map((f) => f.juros + Math.max(0, f.emissao)));
   const anosVendeuMais = fatores.filter((f) => f.emissao > 0).sort((a, b) => b.emissao - a.emissao).slice(0, 2).map((f) => f.ano).sort();
 
+  // A corrida: quanto a dívida e a economia cresceram em 12 meses, em reais.
+  const dpfU = d.dpf[iU] ?? 0;
+  const dpfAnt = iAnt >= 0 ? d.dpf[iAnt] ?? null : null;
+  const pibU = d.pib12[iU] ?? null;
+  const pibAnt = iAnt >= 0 ? d.pib12[iAnt] ?? null : null;
+  const corrida = dpfAnt && pibU && pibAnt
+    ? { divida: dpfU / dpfAnt - 1, economia: pibU / pibAnt - 1, aumento: bi(dpfU - dpfAnt), cabia: bi(dpfAnt * (pibU / pibAnt - 1)), mesAntes: d.meses[iAnt] }
+    : null;
+
+  // O que sobra ou falta nas contas do governo federal antes dos juros, em % do PIB (negativo é falta).
+  const c = docContas;
+  const primario = c ? c.doze?.central[0] ?? c.central.primario.at(-1) ?? null : null;
+  const pibContas = c ? c.doze?.pib ?? c.pib.at(-1) ?? null : null;
+  const faltaReais = primario !== null && pibContas ? (-primario / 100) * pibContas * 1e9 : null;
+  const sobras = c ? c.anos.map((ano, i) => ({ ano, v: c.spc.primario[i] })).filter((x) => x.ano >= 2003 && x.ano <= 2013 && x.v !== null).map((x) => x.v as number) : [];
+  const epocaDeSobra = sobras.length > 0 && Math.min(...sobras) > 0 ? { min: Math.min(...sobras), max: Math.max(...sobras) } : null;
+
+  // A conta do "e se": parte de onde o país está hoje.
+  const custo = d.custo_medio[iU];
+  const sim = corrida && custo !== null && primario !== null
+    ? { peso: peso(iU) * 100, juro: Math.round(custo * 10) / 10, cresce: Math.round(corrida.economia * 1000) / 10, sobra: Math.round(primario * 10) / 10, pib: pibU ?? 0 }
+    : null;
+  const simSerie = sim ? projeta(sim.peso, sim.juro, sim.cresce, sim.sobra) : [];
+  const simTeto = Math.max(140, ...simSerie);
+  const simPrecisa = sim ? sim.peso * ((1 + sim.juro / 100) / (1 + sim.cresce / 100) - 1) : 0;
+
+  // A pandemia: a dívida bruta no fim de cada ano, de 2019 para cá.
+  const brutaEm = (ano: number) => { const i = d.meses.indexOf(`${ano}-12`); return i < 0 ? null : d.dbgg_pib[i]; };
+  const pandemia = { antes: brutaEm(2019), pico: brutaEm(2020), depois: brutaEm(2022), vendeu: d.fatores?.["2020"]?.[0] ?? null };
+  const brutas = pts.filter((p) => Number(p.mes.slice(0, 4)) >= 2019 && d.dbgg_pib[p.i] !== null).map((p) => ({ ...p, v: d.dbgg_pib[p.i] as number }));
+  const maxBruta = Math.max(1, ...brutas.map((b) => b.v));
+
   return {
-    iU, mesU, p0, estoque, maxPib, pibU: pib(iU), pib0: pib(p0.i), dpfU: bi(d.dpf[iU]), dpf0: bi(d.dpf[p0.i]),
-    dbggPib: d.dbgg_pib[iU], dbgg: bi(d.dbgg[iU]),
+    doc: d, iU, mesU, p0, estoque, maxPib, pibU: peso(iU), pib0: peso(p0.i), dpfU: bi(d.dpf[iU]), dpf0: bi(d.dpf[p0.i]),
+    dbggPib: d.dbgg_pib[iU], dbgg: bi(d.dbgg[iU]), liquida, reservas, paises,
     pts, det, ind, detU, indU, ind0, mudancas, maiorDet, totalDet: bi(d.detentores.total[iU]),
-    vence, venceParte, prazo, vencimentos, maxParte,
-    custo: d.custo_medio[iU], anoComp, orc, jurosComp, comparacao, maxComp, jurosAnos, maxJurosPib,
-    fatores, somaF, maxF, anosVendeuMais, estados: compararEstados(d),
+    vence, venceParte, prazo, vencimentos, maxParte, calendario, caixaValor, caixaMeses,
+    custo, anoComp, orc, jurosComp, jurosAnos, maxJurosPib, menorJuros, selic, ipca, juroReal, pontoSelic, custoNovo, custoInterna,
+    fatores, somaF, maxF, anosVendeuMais, corrida, primario, faltaReais, epocaDeSobra,
+    sim, simSerie, simTeto, simPrecisa, pandemia, brutas, maxBruta, estados: compararEstados(d),
   };
 }
-const dados = d ? calcular(d) : null;
+const k = d ? calcular(d) : null;
 
-const descricao = dados
-  ? `Em ${mesExtenso(dados.mesU)}, o governo federal devia ${moedaExtenso(dados.dpfU)}, ${pct0(dados.pibU)} do PIB. Quem empresta, de que tipo é a dívida, quando vence e quanto custa.`
-  : "Quanto o governo federal deve, a quem, de que tipo, quando vence e quanto custa.";
-const explorerRefin = linkExplorer([{ dim: "gnd", cod: "6" }]);
-const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, dados?.anoComp ?? undefined);
+const descricao = k
+  ? `Em ${mesExtenso(k.mesU)}, o governo federal devia ${moedaExtenso(k.dpfU)}, ${pct0(k.pibU)} do PIB. Como a dívida funciona, por que cresce, quanto custa, a quem o governo deve e quando vence.`
+  : "Quanto o governo federal deve, por que a dívida cresce, quanto custa, a quem o governo deve e quando vence.";
+const explorerTroca = linkExplorer([{ dim: "gnd", cod: "6" }]);
+const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ?? undefined);
 ---
 
 <Base title="A dívida do governo federal · Orçamento Brasileiro" description={descricao}>
   <div class="wrap pagina-divida">
-    {!d || !dados ? (
-      <section class="cabeca"><div><h1>A dívida do governo federal</h1><p>Os dados da dívida ainda não foram carregados.</p></div></section>
+    {!d || !k ? (
+      <section class="cabeca"><h1>A dívida do governo federal</h1><p>Os dados da dívida ainda não foram carregados.</p></section>
     ) : (
       <>
         <section class="cabeca">
-          <div>
-            <span class="sobretitulo">Governo federal · dados de {mesExtenso(dados.mesU)}</span>
-            <h1>A dívida do governo federal</h1>
-            <p>
-              Quando gasta mais do que arrecada, o governo federal pega dinheiro emprestado. Quase sempre faz isso vendendo{" "}
-              <Termo id="titulo-publico">títulos públicos</Termo>: quem compra empresta ao governo e recebe o dinheiro de volta, com juros, numa data marcada.
-              Em {mesExtenso(dados.mesU)}, a <Termo id="divida-publica-federal">dívida pública federal</Termo> era de{" "}
-              <strong class="marca">{moedaExtenso(dados.dpfU)}</strong>.
-            </p>
-          </div>
+          <span class="sobretitulo">Governo federal · dados de {mesExtenso(k.mesU)}</span>
+          <h1>A dívida do governo federal</h1>
+          <p>
+            Quando gasta mais do que arrecada, o governo federal pega dinheiro emprestado. Hoje deve <strong class="marca">{moedaExtenso(k.dpfU)}</strong>.
+            Esta página responde, uma pergunta de cada vez: quanto é, por que cresce, quanto custa e a quem o governo deve.
+          </p>
         </section>
 
         <section class="numeros" aria-label="A dívida em quatro números">
-          <div><span>Quanto deve</span><strong class="num">{moedaCurta(dados.dpfU)}</strong><small>{pct0(dados.pibU)} do PIB</small></div>
-          <div><span>Vence em 12 meses</span><strong class="num">{moedaCurta(dados.vence)}</strong><small>{pct(dados.venceParte)} do total</small></div>
-          <div><span>Prazo médio</span><strong class="num">{nf1.format(dados.prazo)} anos</strong><small>até vencer, em média</small></div>
+          <div><span>Quanto deve</span><strong class="num">{moedaCurta(k.dpfU)}</strong><small>{pct0(k.pibU)} do que o país produz em um ano</small></div>
           <div><span>Juros em 12 meses</span><strong class="num">{moedaCurta(bi(d.juros_12m.valor))}</strong><small>{d.juros_12m.pib !== null ? `${nf1.format(d.juros_12m.pib)}% do PIB` : ""}</small></div>
+          <div><span>Vence em 12 meses</span><strong class="num">{moedaCurta(k.vence)}</strong><small>{pct0(k.venceParte)} do total</small></div>
+          <div><span>Prazo médio</span><strong class="num">{nf1.format(k.prazo)} anos</strong><small>até vencer, em média</small></div>
         </section>
 
-        <nav class="indice" aria-label="Nesta página">
-          <a href="#quanto">Quanto é</a>
-          {dados.fatores.length > 0 && <a href="#por-que">Por que cresceu</a>}
-          <a href="#quem">Quem empresta</a>
-          <a href="#tipo">De que tipo</a>
-          <a href="#vence">Quando vence</a>
-          <a href="#custo">Quanto custa</a>
-          {dados.estados && <a href="#estados">E os estados?</a>}
-        </nav>
-
-        <!-- 1. Quanto é -->
-        <section class="bloco" id="quanto">
-          <div class="texto">
-            <h2>Quanto é</h2>
-            <p>
-              Em {mesExtenso(dados.mesU)}, o governo federal devia <strong>{moedaExtenso(dados.dpfU)}</strong>, o equivalente a{" "}
-              <strong>{pct0(dados.pibU)} do <Termo id="pib" /></strong>, tudo o que o país produz em um ano.
-              No fim de {dados.p0.rotulo}, devia {moedaExtenso(dados.dpf0)}, {pct0(dados.pib0)} do PIB.
-              Em reais, a dívida ficou {vezes(dados.dpfU / dados.dpf0)} maior; frente à economia, que também cresceu, passou de {pct0(dados.pib0)} para {pct0(dados.pibU)}.
-            </p>
-            {dados.dbggPib !== null && (
-              <p>
-                Há uma conta mais larga, a da <Termo id="dbgg">dívida bruta do governo geral</Termo>, feita pelo Banco Central. Em {mesExtenso(dados.mesU)},
-                ela era de {moedaExtenso(dados.dbgg)}, <strong>{nf1.format(dados.dbggPib)}% do PIB</strong>. É o número usado para comparar países
-                e o que aparece no noticiário.
-              </p>
-            )}
-            {dados.dbggPib !== null && (
-              <p class="menor">
-                A diferença entre as duas, {moedaExtenso(dados.dbgg - dados.dpfU)}, vem de duas coisas. A dívida bruta soma o que estados e prefeituras
-                devem a bancos e ao exterior. E soma os títulos do Tesouro que o Banco Central empresta aos bancos por poucos dias para tirar dinheiro
-                de circulação e segurar os juros (as operações compromissadas). As duas sobem pelo mesmo motivo: o governo gasta mais do que arrecada.{" "}
-                <a href="/contas">As contas fecham? →</a>
-              </p>
-            )}
-          </div>
-          <div class="grafico">
-            <ul class="legenda-curta" aria-hidden="true">
-              <li><span class="cor federal"></span>Dívida federal (Tesouro)</li>
-              <li><span class="cor bruta"></span>Dívida bruta do governo geral (Banco Central)</li>
-            </ul>
-            <ol class="linhas duas" aria-label="Dívida pública federal e dívida bruta do governo geral no fim de cada ano, em % do PIB">
-              {dados.estoque.map((e) => (
-                <li class:list={{ atual: !e.fimDeAno }} title={`${e.rotulo}: dívida federal de ${moedaCurta(e.valor)}, ${pct(e.pib)} do PIB${e.bruta !== null ? `; dívida bruta do governo geral de ${pct(e.bruta)} do PIB` : ""}`}>
-                  <span class="num rotulo">{e.rotulo}</span>
-                  <span class="trilho duplo">
-                    <span class="barra" style={`width:${(e.pib / dados.maxPib) * 100}%`}></span>
-                    {e.bruta !== null && <span class="barra bruta" style={`width:${(e.bruta / dados.maxPib) * 100}%`}></span>}
-                  </span>
-                  <span class="num valor"><strong>{pct0(e.pib)}</strong> <span>{e.bruta !== null ? pct0(e.bruta) : "—"}</span></span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <!-- 1b. Por que cresceu -->
-        {dados.fatores.length > 0 && (
-          <section class="bloco" id="por-que">
-            <div class="texto">
-              <h2>Por que cresceu</h2>
-              <p>
-                A dívida cresce de dois jeitos. O primeiro são os juros: o que o governo deve rende juros todo mês, e o que ele não paga
-                se soma à dívida. O segundo é o governo vender mais títulos do que paga, para cobrir um ano em que gastou mais do que
-                arrecadou (o déficit do <Termo id="resultado-primario">resultado primário</Termo>).
-                Os dois juntos são o <Termo id="resultado-nominal">déficit nominal</Termo>: <a href="/contas#resultado">veja ano a ano se as contas fecham →</a>
-              </p>
-              <p>
-                De {dados.fatores[0].ano} a {mesExtenso(d.fatores_ate!)}, a dívida aumentou <strong>{moedaExtenso(dados.somaF.total)}</strong>.
-                Desse aumento, <strong>{moedaExtenso(dados.somaF.juros)} ({pct0(dados.somaF.juros / dados.somaF.total)})</strong> foram juros
-                que se somaram ao que o governo já devia.
-                {dados.somaF.emissao > 0
-                  ? <> Só {moedaExtenso(dados.somaF.emissao)} vieram de títulos vendidos além dos que foram pagos{dados.anosVendeuMais.length > 0 && <>, a maior parte em {dados.anosVendeuMais.join(" e ")}</>}.</>
-                  : <> No conjunto do período, o governo pagou mais títulos do que vendeu.</>}
-              </p>
-              <p class="menor">
-                Os juros aqui incluem a correção pela inflação, nos títulos que seguem o IPCA, e pelo dólar, na dívida externa.
-                Nos anos com barra listrada, o governo vendeu menos títulos do que pagou: usou dinheiro que tinha em caixa,
-                e a dívida cresceu menos que os juros.
-              </p>
+        {d.juros_12m.pib !== null && k.primario !== null && (
+          <section class="cem" aria-label="A dívida em cem reais">
+            <h2>De cada R$ 100 que o país produz em um ano</h2>
+            <div class="cem-itens">
+              <div><strong class="num">R$ {nf0.format(k.pibU * 100)}</strong><span>é quanto o governo federal deve.</span></div>
+              <div><strong class="num">R$ {nf2.format(d.juros_12m.pib)}</strong><span>é quanto essa dívida rendeu de juros nos últimos 12 meses.</span></div>
+              <div><strong class="num">R$ {nf2.format(Math.abs(k.primario))}</strong><span>é quanto {k.primario < 0 ? "faltou" : "sobrou"} nas contas do governo antes mesmo de pagar os juros.</span></div>
             </div>
-            <div class="grafico">
-              <ul class="legenda-curta" aria-hidden="true">
-                <li><span class="cor juros"></span>Juros somados à dívida</li>
-                <li><span class="cor vendeu"></span>Vendeu mais títulos do que pagou</li>
-                <li><span class="cor pagou"></span>Pagou mais do que vendeu</li>
-              </ul>
-              <ol class="linhas" aria-label="Aumento da dívida em cada ano: juros e títulos vendidos a mais do que os pagos">
-                {dados.fatores.map((f) => (
-                  <li class:list={{ atual: f.rotulo !== String(f.ano) }}
-                    title={`${f.rotulo}: juros ${moedaCurta(f.juros)}; ${f.emissao >= 0 ? "vendeu a mais" : "pagou a mais"} ${moedaCurta(Math.abs(f.emissao))}; aumento de ${moedaCurta(f.total)}`}>
-                    <span class="num rotulo">{f.rotulo}</span>
-                    <span class="trilho fatores">
-                      <span class="seg juros" style={`width:${(Math.min(f.juros, f.juros + f.emissao) / dados.maxF) * 100}%`}></span>
-                      <span class:list={["seg", f.emissao >= 0 ? "vendeu" : "pagou"]} style={`width:${(Math.abs(f.emissao) / dados.maxF) * 100}%`}></span>
-                    </span>
-                    <span class="num valor"><strong>+{moedaCurta(f.total).replace("R$ ", "")}</strong></span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {k.primario < 0
+              ? <p>Como não sobra dinheiro para pagar os juros, quase todos eles viram dívida nova. É por isso que a dívida cresce.</p>
+              : <p>A sobra paga só uma parte pequena dos juros. O resto vira dívida nova, e por isso a dívida cresce.</p>}
           </section>
         )}
 
-        <!-- 2. Quem empresta -->
-        <section class="bloco" id="quem">
-          <div class="texto">
-            <h2>Quem empresta</h2>
-            <p>
-              Quem compra os títulos do governo são, sobretudo, instituições que guardam o dinheiro de outras pessoas.
-              Os maiores credores são {dados.maiorDet.slice(0, 3).map((x, k) => (
-                <>{k === 2 ? " e " : k === 1 ? ", " : ""}<strong>{x.o}</strong> ({pct0(dados.detU[x.chave])})</>
-              ))}.
-              Quem tem dinheiro aplicado num fundo, numa previdência privada ou num banco empresta ao governo sem saber.
-            </p>
-            <p>
-              Desde {dados.p0.rotulo}, o grupo que mais ganhou espaço foi o {dados.mudancas[0].de} (de {pct0(dados.mudancas[0].antes)} para{" "}
-              {pct0(dados.mudancas[0].agora)}); o que mais perdeu foi o {dados.mudancas.at(-1)!.de} (de {pct0(dados.mudancas.at(-1)!.antes)} para{" "}
-              {pct0(dados.mudancas.at(-1)!.agora)}).
-            </p>
-            <p class="menor">
-              A conta inclui só os títulos vendidos no Brasil, {moedaExtenso(dados.totalDet)} em {mesExtenso(dados.mesU)}, quase toda a dívida;
-              o resto é dívida no exterior. Pelo <Termo id="tesouro-direto" />, qualquer pessoa pode comprar títulos.
-            </p>
-          </div>
-          <div class="grafico">
-            <ul class="legenda">
-              {DETENTORES.map((x) => (
-                <li>
-                  <span class="cor" style={`background:${x.cor}`}></span>
-                  <span class="nome"><strong>{x.nome}</strong> <span>{x.explica}</span></span>
-                  <span class="num">{pct(dados.detU[x.chave])}</span>
-                </li>
-              ))}
-            </ul>
-            <ol class="pilhas" aria-label="Fatia de cada grupo de credores no fim de cada ano">
-              {dados.pts.map((p) => {
-                const f = dados.det(p.i);
-                return (
-                  <li class:list={{ atual: !p.fimDeAno }}>
-                    <span class="num rotulo">{p.rotulo}</span>
-                    <span class="pilha" title={DETENTORES.map((x) => `${x.nome}: ${pct(f[x.chave])}`).join(" · ")}>
-                      {DETENTORES.map((x) => <span style={`width:${f[x.chave] * 100}%;background:${x.cor}`}></span>)}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </section>
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#como">Como funciona</a>
+          <a href="#quanto">O tamanho</a>
+          <a href="#por-que">Por que cresce</a>
+          <a href="#custo">Quanto custa</a>
+          <a href="#quem">A quem deve</a>
+          <a href="#vence">Quando vence</a>
+          {k.estados && <a href="#estados">Os estados</a>}
+          <a href="#ruim">Dívida é ruim?</a>
+        </nav>
 
-        <!-- 3. De que tipo -->
-        <section class="bloco" id="tipo">
-          <div class="texto">
-            <h2>De que tipo</h2>
-            <p>
-              Cada título tem uma regra para os juros. Em {mesExtenso(dados.mesU)}, <strong>{pct0(dados.indU.selic)}</strong> da dívida
-              pagava juros que seguem a <Termo id="selic" />; {pct0(dados.indU.inflacao)} pagava a inflação mais uma taxa;{" "}
-              {pct0(dados.indU.prefixado)} tinha <Termo id="prefixado">juros fixos</Termo>; e {pct0(dados.indU.cambio)} estava em dólar ou euro.
-            </p>
-            <p>
-              Em {dados.p0.rotulo}, a parte ligada à Selic era {pct0(dados.ind0.selic)}.
-              {dados.indU.selic > dados.ind0.selic
-                ? <> Hoje é bem maior. Por isso, quando o Banco Central sobe a Selic para segurar a inflação, a conta de juros do governo sobe quase na mesma hora.</>
-                : <> Quanto maior essa parte, mais rápido a conta de juros do governo sobe quando o Banco Central aumenta a Selic.</>}
-            </p>
-            <p class="menor">
-              Os títulos com juros fixos dão ao governo uma conta previsível, mas quem compra pede uma taxa maior para correr o risco.
-              Os ligados à Selic saem mais baratos na venda, mas deixam o governo exposto a cada alta de juros.
-            </p>
-          </div>
-          <div class="grafico">
-            <ul class="legenda">
-              {INDEXADORES.map((x) => (
-                <li>
-                  <span class="cor" style={`background:${x.cor}`}></span>
-                  <span class="nome"><strong>{x.nome}</strong> <span>{x.explica}</span></span>
-                  <span class="num">{pct(dados.indU[x.chave])}</span>
-                </li>
-              ))}
-            </ul>
-            <ol class="pilhas" aria-label="Fatia de cada tipo de título no fim de cada ano">
-              {dados.pts.map((p) => {
-                const f = dados.ind(p.i);
-                return (
-                  <li class:list={{ atual: !p.fimDeAno }}>
-                    <span class="num rotulo">{p.rotulo}</span>
-                    <span class="pilha" title={INDEXADORES.map((x) => `${x.nome}: ${pct(f[x.chave])}`).join(" · ")}>
-                      {INDEXADORES.map((x) => <span style={`width:${f[x.chave] * 100}%;background:${x.cor}`}></span>)}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </section>
+        <!-- 0. Como funciona -->
+        <section class="grupo" id="como">
+          <h2>Como funciona</h2>
 
-        <!-- 4. Quando vence -->
-        <section class="bloco" id="vence">
-          <div class="texto">
-            <h2>Quando vence</h2>
-            <p>
-              Nos 12 meses seguintes a {mesExtenso(dados.mesU)} vencem <strong>{moedaExtenso(dados.vence)}</strong>, {pct(dados.venceParte)} da dívida.
-              Em média, faltam <strong>{nf1.format(dados.prazo).replace(",0", "")} anos</strong> para cada real devido vencer (o <Termo id="prazo-medio">prazo médio</Termo>).
-            </p>
-            <p>
-              O governo não paga o que vence com o dinheiro dos impostos: vende títulos novos para pagar os antigos e,
-              assim, empurra a dívida para a frente. Esse é o <Termo id="refinanciamento">refinanciamento da dívida</Termo>, a maior linha
-              do orçamento federal. <a href={explorerRefin}>Veja no Explorer →</a>
-            </p>
-            <p class="menor">
-              Quanto menos vence de uma vez, menor o risco de o governo ter de vender muitos títulos num momento ruim, de juros altos ou de desconfiança.
-            </p>
-          </div>
-          <div class="grafico">
-            <ol class="linhas" aria-label="Parte da dívida que vence em 12 meses e prazo médio, no fim de cada ano">
-              <li class="cabeca-linhas" aria-hidden="true"><span></span><span>vence em 12 meses</span><span>prazo médio</span></li>
-              {dados.vencimentos.map((v) => (
-                <li class:list={{ atual: !v.fimDeAno }} title={`${v.rotulo}: ${pct(v.parte)} vence em 12 meses; prazo médio de ${v.prazo !== null ? nf2.format(v.prazo) : "—"} anos`}>
-                  <span class="num rotulo">{v.rotulo}</span>
-                  <span class="trilho"><span class="barra clara" style={`width:${(v.parte / dados.maxParte) * 100}%`}></span><span class="num dentro">{pct0(v.parte)}</span></span>
-                  <span class="num valor"><strong>{v.prazo !== null ? nf1.format(v.prazo) : "—"}</strong> <span>anos</span></span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <!-- 5. Quanto custa -->
-        <section class="bloco" id="custo">
-          <div class="texto">
-            <h2>Quanto custa</h2>
-            <p>
-              Nos 12 meses até {mesExtenso(d.juros_12m.ate)}, os juros da dívida do governo federal somaram{" "}
-              <strong>{moedaExtenso(bi(d.juros_12m.valor))}</strong>{d.juros_12m.pib !== null && <>, {nf1.format(d.juros_12m.pib)}% do PIB</>}.
-              {dados.custo !== null && <> Em média, o governo pagou <strong>{nf2.format(dados.custo)}% ao ano</strong> a quem lhe emprestou (o <Termo id="custo-medio">custo médio</Termo>).</>}
-            </p>
-            {dados.orc && dados.anoComp && (
-              <p>
-                Em {dados.anoComp}, os juros foram de {moedaExtenso(dados.jurosComp)}: {vezes(dados.jurosComp / dados.orc.saude)} o que o governo
-                federal pagou em saúde ({moedaCurta(dados.orc.saude)}) e {vezes(dados.jurosComp / dados.orc.educacao)} o que pagou em educação ({moedaCurta(dados.orc.educacao)}).
-              </p>
-            )}
-            {dados.orc && dados.anoComp && (
-              <p class="menor">
-                Os juros aqui são os <Termo id="juros-nominais">juros nominais</Termo> do Banco Central: tudo o que a dívida acumulou no ano, pago ou não.
-                No orçamento, a linha de juros da dívida mostra {moedaCurta(dados.orc.juros)} pagos em {dados.anoComp}{" "}
-                (<a href={explorerJuros}>no Explorer</a>), porque conta só o que saiu do caixa naquele ano, e parte dos juros entra lá
-                como pagamento da própria dívida. Saúde e educação são o que o governo federal pagou nessas áreas, inclusive o que repassa a estados e prefeituras.
-              </p>
-            )}
-          </div>
-          <div class="grafico">
-            {dados.comparacao.length > 0 && (
-              <div class="comparacao" aria-label={`Juros, saúde e educação em ${dados.anoComp}`}>
-                <h3>Em {dados.anoComp}</h3>
-                {dados.comparacao.map((c) => (
-                  <div class="item">
-                    <span class="nome">{c.nome}</span>
-                    <span class="trilho grosso"><span class="barra" style={`width:${(c.valor / dados.maxComp) * 100}%;background:${c.cor}`}></span></span>
-                    <strong class="num">{moedaCurta(c.valor)}</strong>
-                  </div>
-                ))}
+          <details class="q" id="titulo">
+            <summary>
+              <span class="q-p">O que é um título público?</span>
+              <span class="q-r">É um <strong>empréstimo ao governo</strong>. Quem compra entrega o dinheiro hoje e recebe de volta, com juros, numa data marcada.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O governo não pede dinheiro no banco, como uma pessoa. Ele vende <Termo id="titulo-publico">títulos</Termo>: papéis que prometem devolver o valor com juros numa data, o vencimento.</p>
+                <p>Há dois jeitos de pagar. Em alguns títulos, o governo paga tudo de uma vez no vencimento. Em outros, paga os juros aos poucos e devolve o valor emprestado no fim.</p>
+                <p class="menor">Quem compra pode vender o título a outra pessoa antes do vencimento. O governo só paga na data marcada, a quem estiver com o título. Pelo <Termo id="tesouro-direto" />, qualquer pessoa pode comprar.</p>
               </div>
-            )}
-            <h3>Juros por ano, em % do PIB</h3>
-            <ol class="linhas" aria-label="Juros da dívida do governo federal por ano, em % do PIB">
-              {dados.jurosAnos.map((j) => (
-                <li title={`${j.ano}: ${moedaCurta(j.valor)}${j.pib !== null ? `, ${nf2.format(j.pib)}% do PIB` : ""}`}>
-                  <span class="num rotulo">{j.ano}</span>
-                  <span class="trilho"><span class="barra escura" style={`width:${((j.pib ?? 0) / dados.maxJurosPib) * 100}%`}></span></span>
-                  <span class="num valor"><strong>{j.pib !== null ? `${nf1.format(j.pib)}%` : "—"}</strong> <span>{moedaCurta(j.valor)}</span></span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <!-- 6. E os estados? -->
-        {dados.estados && (() => {
-          const e = dados.estados;
-          return (
-            <section class="bloco" id="estados">
-              <div class="texto">
-                <h2>E os estados?</h2>
-                <p>
-                  No fim de {e.ano}, os 26 governos estaduais e o do Distrito Federal deviam, juntos, <strong>{moedaExtenso(e.total)}</strong>,{" "}
-                  {pct0(e.pibEstados)} do PIB. A dívida federal, no mesmo dia, era de {moedaExtenso(e.federal)}, {pct0(e.pibFederal)} do PIB:{" "}
-                  {vezes(e.federal / e.total)} maior.
-                </p>
-                <p>
-                  Boa parte do que os estados devem, devem à própria União. Nos anos 1990, o governo federal assumiu as dívidas dos estados
-                  com bancos e com o mercado e as renegociou em parcelas longas; depois, vieram outras renegociações. Pelo menos{" "}
-                  <strong>{moedaExtenso(e.uniao)} ({pct0(e.uniao / e.total)})</strong> da dívida dos estados é essa dívida com a União.
-                  Para emprestar, a União também se endividou: quando um estado deixa de pagar, é o Tesouro que fica sem receber.
-                </p>
-                <p>
-                  A dívida estadual está concentrada: {e.quatro.slice(0, -1).map((l) => l.nome).join(", ")} e {e.quatro.at(-1)!.nome} respondem
-                  por {pct0(e.parteQuatro)} do total.
-                </p>
-                <p class="menor">
-                  "Pelo menos" porque alguns estados lançam a dívida com a União em outra linha do relatório fiscal: o Rio Grande do Sul, por exemplo,
-                  a põe em empréstimos internos. A conta dos estados é a dívida consolidada do Relatório de Gestão Fiscal (empréstimos,
-                  renegociações, precatórios vencidos); a federal é a dívida pública federal do Tesouro. As duas medem coisas parecidas, não idênticas.
-                  Ao lado de cada estado, a <Termo id="divida-consolidada-liquida">dívida líquida</Termo> como parte da{" "}
-                  <Termo id="receita-corrente-liquida">receita corrente líquida</Termo>; o limite da <Termo id="lrf" /> é 200%.
-                </p>
-              </div>
-              <div class="grafico">
-                <div class="comparacao" aria-label={`Dívida federal e dívida dos estados no fim de ${e.ano}`}>
-                  <h3>No fim de {e.ano}</h3>
-                  <div class="item">
-                    <span class="nome">Governo federal</span>
-                    <span class="trilho grosso"><span class="barra" style="width:100%;background:var(--tinta)"></span></span>
-                    <strong class="num">{moedaCurta(e.federal)}</strong>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Um título de um ano, a 10% ao ano</span>
+                  <div class="troca">
+                    <div class="passo"><span class="qd">Hoje</span><div class="nota cv">R$ 1.000</div><span>você entrega ao governo</span></div>
+                    <svg class="seta" width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h22M18 3l6 5-6 5"></path></svg>
+                    <div class="papel"><span>Tesouro Nacional</span><strong>Título público</strong><span>Vale R$ 1.100 daqui a um ano</span></div>
+                    <svg class="seta" width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h22M18 3l6 5-6 5"></path></svg>
+                    <div class="passo"><span class="qd">Em um ano</span><div class="notas"><div class="nota cj">R$ 100 de juros</div><div class="nota cv">R$ 1.000 de volta</div></div><span>o governo paga a você</span></div>
                   </div>
-                  <div class="item">
-                    <span class="nome">Os 27 estados</span>
-                    <span class="trilho grosso estados-total">
-                      <span class="seg uniao" style={`width:${(e.uniao / e.federal) * 100}%`}></span>
-                      <span class="seg resto" style={`width:${((e.total - e.uniao) / e.federal) * 100}%`}></span>
-                    </span>
-                    <strong class="num">{moedaCurta(e.total)}</strong>
-                  </div>
-                  <ul class="legenda-curta" aria-hidden="true">
-                    <li><span class="cor uniao"></span>Devido à União (pelo menos)</li>
-                    <li><span class="cor resto"></span>Bancos, organismos internacionais, precatórios e outros</li>
-                  </ul>
                 </div>
-                <h3>Quanto deve cada estado</h3>
-                <ol class="linhas estados" aria-label={`Dívida consolidada de cada governo estadual no fim de ${e.ano}`}>
-                  <li class="cabeca-linhas" aria-hidden="true"><span></span><span></span><span>dívida · % da receita</span></li>
-                  {e.linhas.slice(0, 10).map((l) => (
-                    <li title={`${l.nome}: ${moedaCurta(l.dc)}${l.razao !== null ? `; dívida líquida de ${pct0(l.razao)} da receita corrente líquida` : ""}`}>
-                      <a class="rotulo" href={`/estados/${l.uf.toLowerCase()}`}>{l.nome}</a>
-                      <span class="trilho"><span class="barra" style={`width:${(l.dc / e.maxDc) * 100}%`}></span></span>
-                      <span class="num valor"><strong>{moedaCurta(l.dc)}</strong> <span class:list={{ acima: l.razao !== null && l.razao >= 2 }}>{l.razao !== null ? pct0(Math.max(0, l.razao)) : "—"}</span></span>
+                <div class="duas">
+                  <div class="fig">
+                    <span class="fig-t">Paga tudo no fim</span>
+                    <div class="anos" role="img" aria-label="Nada no ano 1, nada no ano 2, R$ 1.331 no ano 3">
+                      <div class="ano"><div class="col"><span class="v">nada</span></div><span class="r">ano 1</span></div>
+                      <div class="ano"><div class="col"><span class="v">nada</span></div><span class="r">ano 2</span></div>
+                      <div class="ano"><div class="col"><span class="v">R$ 1.331</span><div class="cj" style="height:33px"></div><div class="cv" style="height:100px"></div></div><span class="r">ano 3</span></div>
+                    </div>
+                    <p class="fig-n">Os juros se acumulam dentro do título e rendem juros também. Exemplo: Tesouro Selic.</p>
+                  </div>
+                  <div class="fig">
+                    <span class="fig-t">Paga os juros no caminho</span>
+                    <div class="anos" role="img" aria-label="R$ 100 no ano 1, R$ 100 no ano 2, R$ 1.100 no ano 3">
+                      <div class="ano"><div class="col"><span class="v">R$ 100</span><div class="cj" style="height:12px"></div></div><span class="r">ano 1</span></div>
+                      <div class="ano"><div class="col"><span class="v">R$ 100</span><div class="cj" style="height:12px"></div></div><span class="r">ano 2</span></div>
+                      <div class="ano"><div class="col"><span class="v">R$ 1.100</span><div class="cj" style="height:12px"></div><div class="cv" style="height:100px"></div></div><span class="r">ano 3</span></div>
+                    </div>
+                    <p class="fig-n">Na prática, os juros caem a cada seis meses. Exemplo: Tesouro Prefixado com juros semestrais.</p>
+                  </div>
+                </div>
+                <ul class="leg" aria-hidden="true"><li><i class="l-cv"></i>O valor emprestado</li><li><i class="l-cj"></i>Os juros</li></ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="rolagem" open>
+            <summary>
+              <span class="q-p">O que é rolar a dívida?</span>
+              <span class="q-r">É pagar um título que vence <strong>vendendo um título novo</strong>. Se os juros também são pagos assim, a dívida cresce a cada troca.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>No vencimento, o governo deve o que pegou emprestado mais os juros. Se não tem dinheiro sobrando, vende um título novo para pagar o antigo.</p>
+                <p>A parte que devolve o que foi emprestado é só uma <strong>troca</strong>: sai um título, entra outro, e a dívida fica do mesmo tamanho. A parte que paga os juros é <strong>dívida nova</strong>.</p>
+                <p>No ano seguinte, os juros correm sobre o total, inclusive sobre os juros do ano anterior. É assim que R$ 10 mil viram R$ 13,3 mil em três anos, sem que o governo gaste um real a mais em nada.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 10 mil emprestados a 10% ao ano, sem dinheiro sobrando para os juros</span>
+                  <div class="anos" role="img" aria-label="A dívida no primeiro, no segundo e no terceiro vencimento: R$ 11 mil, R$ 12,1 mil e R$ 13,3 mil">
+                    <div class="ano"><div class="col alta"><span class="v">R$ 11 mil</span><div class="cj" style="height:15px"></div><div class="cv" style="height:150px">R$ 10 mil</div></div><span class="r"><strong>1º vencimento</strong><span>troca <b>R$ 10 mil</b></span><span>dívida nova <b>R$ 1 mil</b></span></span></div>
+                    <div class="ano"><div class="col alta"><span class="v">R$ 12,1 mil</span><div class="cj" style="height:17px"></div><div class="cja" style="height:15px"></div><div class="cv" style="height:150px">R$ 10 mil</div></div><span class="r"><strong>2º vencimento</strong><span>troca <b>R$ 11 mil</b></span><span>dívida nova <b>R$ 1,1 mil</b></span></span></div>
+                    <div class="ano"><div class="col alta"><span class="v">R$ 13,3 mil</span><div class="cj" style="height:18px"></div><div class="cja" style="height:32px"></div><div class="cv" style="height:150px">R$ 10 mil</div></div><span class="r"><strong>3º vencimento</strong><span>troca <b>R$ 12,1 mil</b></span><span>dívida nova <b>R$ 1,2 mil</b></span></span></div>
+                  </div>
+                  <ul class="leg" aria-hidden="true"><li><i class="l-cv"></i>O que foi emprestado no começo</li><li><i class="l-cja"></i>Juros de anos anteriores, que já viraram dívida</li><li><i class="l-cj"></i>Juros do ano: dívida nova</li></ul>
+                  <p class="fig-n">A cada vencimento, o título novo tem o tamanho da coluna inteira. Só a faixa amarela de cima é dívida que não existia.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="juros-e-areas">
+            <summary>
+              <span class="q-p">Os juros tiram dinheiro das outras áreas?</span>
+              <span class="q-r">
+                {k.primario !== null && k.primario < 0
+                  ? <>Hoje, não diretamente. Falta dinheiro nas contas (déficit), e o governo paga os juros <strong>com títulos novos</strong>. Com sobra (superávit), parte dos impostos iria para os juros.</>
+                  : <>Tiram quando sobra dinheiro nas contas (superávit): parte dos impostos vai para os juros. Quando falta (déficit), o governo paga os juros <strong>com títulos novos</strong>.</>}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Quem tem um título recebe os juros de verdade, em dinheiro. A pergunta é de onde o governo tira esse dinheiro.</p>
+                {k.faltaReais !== null && k.faltaReais > 0 && (
+                  <p>
+                    Nos 12 meses até {mesExtenso(d.juros_12m.ate)}, os juros foram de <strong>{moedaExtenso(bi(d.juros_12m.valor))}</strong>, e faltaram {moedaExtenso(k.faltaReais)} nas contas antes mesmo deles.
+                    Essa falta se chama <Termo id="resultado-primario">déficit primário</Termo>. O governo pegou emprestado o valor de todos os juros e mais um pouco.
+                  </p>
+                )}
+                {k.epocaDeSobra && (
+                  <p>De 2003 a 2013 foi diferente: o setor público fechava com sobra, o <strong>superávit primário</strong>, de {nf1.format(k.epocaDeSobra.min)}% a {nf1.format(k.epocaDeSobra.max)}% do PIB por ano. Era imposto indo para os juros no lugar de ir para outra coisa.</p>
+                )}
+                <p class="menor">"Primário" quer dizer antes dos juros: é a conta só dos impostos contra os gastos com tudo o mais. <a href="/contas#resultado">Veja ano a ano se as contas fecham →</a></p>
+                <p class="menor">Mesmo sem sobra, a dívida aperta o orçamento: a regra fiscal limita o gasto por causa dela, e é para cumprir a regra que o governo corta despesas. <a href="/regra-fiscal">Como funciona a regra fiscal →</a></p>
+              </div>
+              <div class="gr">
+                <p class="menor">Um exemplo com números pequenos. Cada quadrado vale R$ 10.</p>
+                <div class="fig">
+                  <span class="fig-t">Falta dinheiro nas contas (déficit primário){k.primario !== null && k.primario < 0 && ": é o caso de hoje"}</span>
+                  <div class="etapa">
+                    <span class="pt">No começo do ano, o governo já devia R$ 200</span>
+                    <div class="qds dez" role="img" aria-label="Vinte quadrados de R$ 10: a dívida dos anos anteriores">{Array.from({ length: 20 }, () => <span class="ci">10</span>)}</div>
+                    <span class="pd">É a dívida acumulada dos anos anteriores.</span>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">1. Entram R$ 100 de impostos</span>
+                    <div class="qds" role="img" aria-label="Dez quadrados de R$ 10, todos para as outras áreas">{Array.from({ length: 10 }, () => <span class="co">10</span>)}</div>
+                    <span class="pd">Os R$ 100 vão inteiros para saúde, educação, aposentadorias e o resto.</span>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">2. Mas essas áreas gastam R$ 110: faltam R$ 10</span>
+                    <div class="qds" role="img" aria-label="Um quadrado de R$ 10, pago com títulos novos"><span class="cj">10</span></div>
+                    <span class="pd">Os impostos não dão. O governo vende R$ 10 em títulos novos para cobrir a falta: esse é o déficit primário.</span>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">3. A dívida antiga rende R$ 20 de juros no ano</span>
+                    <div class="qds" role="img" aria-label="Dois quadrados de R$ 10, os dois pagos com títulos novos"><span class="cj">10</span><span class="cj">10</span></div>
+                    <span class="pd">Não sobrou nada para os juros. O governo vende mais R$ 20 em títulos novos para pagá-los.</span>
+                  </div>
+                  <div class="etapa fim">
+                    <span class="pt">No fim do ano, o governo deve R$ 230</span>
+                    <div class="qds dez" role="img" aria-label="Vinte quadrados da dívida antiga e três de dívida nova">{Array.from({ length: 20 }, () => <span class="ci">10</span>)}<span class="cj">10</span><span class="cj">10</span><span class="cj">10</span></div>
+                    <span class="pd">A dívida antiga continua inteira, e entram R$ 30 de dívida nova: R$ 10 da falta e R$ 20 dos juros. No ano seguinte, os juros correm sobre R$ 230.</span>
+                  </div>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Com sobra nas contas (superávit primário)</span>
+                  <div class="etapa">
+                    <span class="pt">No começo do ano, o governo já devia R$ 200</span>
+                    <div class="qds dez" role="img" aria-label="Vinte quadrados de R$ 10: a dívida dos anos anteriores">{Array.from({ length: 20 }, () => <span class="ci">10</span>)}</div>
+                    <span class="pd">É a mesma dívida acumulada dos anos anteriores.</span>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">1. Entram R$ 100 de impostos</span>
+                    <div class="qds" role="img" aria-label="Dez quadrados de R$ 10: nove para as outras áreas e um separado para os juros">{Array.from({ length: 9 }, () => <span class="co">10</span>)}<span class="ct">10</span></div>
+                    <span class="pd">R$ 90 vão para saúde, educação, aposentadorias e o resto. R$ 10 ficam separados para os juros: essa é a sobra.</span>
+                  </div>
+                  <div class="etapa">
+                    <span class="pt">2. A dívida antiga rende R$ 20 de juros no ano</span>
+                    <div class="qds" role="img" aria-label="Dois quadrados de R$ 10: um pago com a sobra dos impostos e um com títulos novos"><span class="ct">10</span><span class="cj">10</span></div>
+                    <span class="pd">R$ 10 são pagos com a sobra. Os outros R$ 10, com títulos novos.</span>
+                  </div>
+                  <div class="etapa fim">
+                    <span class="pt">No fim do ano, o governo deve R$ 210</span>
+                    <div class="qds dez" role="img" aria-label="Vinte quadrados da dívida antiga e um de dívida nova">{Array.from({ length: 20 }, () => <span class="ci">10</span>)}<span class="cj">10</span></div>
+                    <span class="pd">A dívida antiga continua inteira, e entram só R$ 10 de dívida nova. As outras áreas ficaram com R$ 90.</span>
+                  </div>
+                </div>
+                <ul class="leg" aria-hidden="true"><li><i class="l-ci"></i>Dívida dos anos anteriores</li><li><i class="l-co"></i>Imposto que vai para as outras áreas</li><li><i class="l-ct"></i>Imposto que vai para os juros</li><li><i class="l-cj"></i>Título novo: dívida nova</li></ul>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 1. O tamanho -->
+        <section class="grupo" id="quanto">
+          <h2>O tamanho</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Quanto o governo federal deve?</span>
+              <span class="q-r"><strong>{moedaExtenso(k.dpfU)}</strong>, o mesmo que {pct0(k.pibU)} de tudo o que o país produz em um ano. Em {k.p0.rotulo}, eram {pct0(k.pib0)}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Em {mesExtenso(k.mesU)}, a <Termo id="divida-publica-federal">dívida pública federal</Termo> era de <strong>{moedaExtenso(k.dpfU)}</strong>.
+                  Em reais, ficou {vezes(k.dpfU / k.dpf0)} maior desde {k.p0.rotulo}. Perto da economia, que também cresceu, passou de {pct0(k.pib0)} para {pct0(k.pibU)} do <Termo id="pib" />.
+                </p>
+                {k.dbggPib !== null && (
+                  <p>
+                    Há uma conta mais larga, a <Termo id="dbgg">dívida bruta do governo geral</Termo>, feita pelo Banco Central: <strong>{nf0.format(k.dbggPib)}% do PIB</strong>.
+                    Ela soma o que estados e prefeituras devem a bancos e os títulos que o Banco Central usa para tirar dinheiro de circulação.
+                    É o número do noticiário.
+                  </p>
+                )}
+              </div>
+              <div class="gr">
+                <ul class="leg" aria-hidden="true"><li><i class="l-vd"></i>Dívida federal</li><li><i class="l-ar"></i>Dívida bruta do governo geral</li></ul>
+                <ol class="ln" aria-label="Dívida pública federal e dívida bruta do governo geral no fim de cada ano, em % do PIB">
+                  {k.estoque.map((e) => (
+                    <li class:list={{ at: !e.fimDeAno }} title={`${e.rotulo}: dívida federal de ${moedaCurta(e.valor)}, ${pct(e.pib)} do PIB${e.bruta !== null ? `; dívida bruta do governo geral de ${pct(e.bruta)} do PIB` : ""}`}>
+                      <span class="num ro">{e.rotulo}</span>
+                      <span class="tr dup"><span class="b" style={`width:${(e.pib / k.maxPib) * 100}%`}></span>{e.bruta !== null && <span class="b ar" style={`width:${(e.bruta / k.maxPib) * 100}%`}></span>}</span>
+                      <span class="num va"><strong>{pct0(e.pib)}</strong> <span>{e.bruta !== null ? pct0(e.bruta) : "—"}</span></span>
                     </li>
                   ))}
                 </ol>
-                <p class="menor-grafico">Os outros {e.linhas.length - 10} estados devem, juntos, {moedaCurta(e.linhas.slice(10).reduce((t, l) => t + l.dc, 0))}. <a href="/estados">Veja todos os estados →</a></p>
               </div>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Isso é muito?</span>
+              <span class="q-r">Depende de quanto ganha quem deve. Por isso a dívida se mede perto do que o país produz: são <strong>{mesesTexto(k.pibU * 12)}</strong> de toda a produção do país.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Uma dívida em reais não diz se ela pesa. O que pesa é a dívida perto da renda de quem deve.</p>
+                <p>A renda do governo são os impostos, e os impostos saem do que o país produz, o PIB. Uma dívida de {pct0(k.pibU)} do PIB quer dizer: se o país inteiro trabalhasse só para pagá-la, levaria {mesesTexto(k.pibU * 12)}.</p>
+                {k.paises && (
+                  <p>
+                    {k.paises.g20 ? "Entre as maiores economias do mundo (o G20)" : "Perto de outros países"}, o Brasil {k.paises.posDivida === 1 ? "é o que mais deve" : "não é o que mais deve"}: na conta do FMI, a dívida era de {nf0.format(k.paises.brasil.divida)}% do PIB em {k.paises.ano},
+                    a {k.paises.posDivida}ª maior de {k.paises.n}.
+                    {k.paises.posJuros === 1
+                      ? <> Mas é o que <strong>mais paga juros</strong>: {nf1.format(k.paises.brasil.juros)}% do PIB.</>
+                      : <> Em juros, é o {k.paises.posJuros}º que mais paga: <strong>{nf1.format(k.paises.brasil.juros)}% do PIB</strong>.</>}
+                    {k.paises.maior && k.paises.maior.juros < k.paises.brasil.juros && (
+                      <> {k.paises.maior.nome === "Japão" ? "O Japão" : k.paises.maior.nome} deve {k.paises.maior.divida >= 2 * k.paises.brasil.divida ? "mais que o dobro" : "mais"} e pagou {nf1.format(k.paises.maior.juros)}%.</>
+                    )}
+                  </p>
+                )}
+                {k.paises?.mundo && (
+                  <p>
+                    No mundo inteiro, entre os {k.paises.mundo.n} países com dados, o Brasil é o {k.paises.mundo.divida}º em dívida e o <strong>{k.paises.mundo.juros}º em juros</strong>
+                    {k.paises.mundo.juros > 1 && <>: só {k.paises.mundo.juros - 1} {k.paises.mundo.juros === 2 ? "paga" : "pagam"} mais</>}.
+                  </p>
+                )}
+                <p class="menor">O tamanho sozinho não conta a história toda. Um país pode dever muito e pagar pouco juro, ou dever menos e pagar muito. <a href="#custo">Veja quanto custa →</a></p>
+                {k.paises && <p class="menor">Na comparação, os juros são os líquidos: o que o governo pagou menos o que recebeu.</p>}
+              </div>
+              <div class="gr">
+                <div class="duas">
+                  <div class="exemplo"><span class="et">Ana</span><p>Deve <strong>R$ 100 mil</strong> e ganha R$ 36 mil por ano.</p><strong class="gde num">quase 3 anos</strong><p>de salário para pagar tudo.</p></div>
+                  <div class="exemplo"><span class="et">Bruno</span><p>Deve <strong>R$ 100 mil</strong> e ganha R$ 360 mil por ano.</p><strong class="gde num">pouco mais de 3 meses</strong><p>de salário para pagar tudo.</p></div>
+                </div>
+                <p class="menor">A dívida é a mesma. Para a Ana, é um peso; para o Bruno, não.</p>
+                {k.paises && (
+                  <>
+                    <h3>{k.paises.g20 ? "O Brasil ao lado das maiores economias" : "O Brasil ao lado de outros países"}, em {k.paises.ano}</h3>
+                    {k.paises.bancoCentral !== null && (
+                      <div class="fig">
+                        <span class="fig-t">A dívida bruta do Brasil em duas contas, no fim de {k.paises.ano}</span>
+                        <div class="comp" role="img" aria-label={`Dívida bruta do Brasil no fim de ${k.paises.ano}: ${nf0.format(k.paises.brasil.divida)}% do PIB na conta do FMI e ${nf0.format(k.paises.bancoCentral)}% na do Banco Central`}>
+                          <div class="it"><span>Na conta do FMI</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{nf0.format(k.paises.brasil.divida)}%</strong></div>
+                          <div class="it"><span>Na conta do Banco Central</span><span class="tr gro"><span class="b ar" style={`width:${(k.paises.bancoCentral / k.paises.brasil.divida) * 100}%`}></span></span><strong class="num">{nf0.format(k.paises.bancoCentral)}%</strong></div>
+                        </div>
+                        <p class="fig-n">
+                          A diferença são os títulos do Tesouro guardados no próprio Banco Central: o FMI conta todos; o Banco Central, só os que usa para tirar dinheiro de circulação.
+                          Para comparar países vale a do FMI, porque os outros estão na mesma régua.
+                        </p>
+                      </div>
+                    )}
+                    <div class="duas">
+                      <div class="lado">
+                        <span class="fig-t">Quanto deve, em % do PIB</span>
+                        <ol class="ln paises" aria-label={`Dívida bruta do governo em % do PIB em ${k.paises.ano}, por país`}>
+                          {k.paises.porDivida.map((x) => (
+                            <li class:list={{ at: x.brasil }}>
+                              <span class="ro">{x.nome}</span>
+                              <span class="tr"><span class:list={["b", x.brasil ? "ti" : "ar"]} style={`width:${(x.divida / k.paises!.maxDivida) * 100}%`}></span></span>
+                              <span class="num va"><strong>{nf0.format(x.divida)}%</strong></span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                      <div class="lado">
+                        <span class="fig-t">Quanto paga de juros, em % do PIB</span>
+                        <ol class="ln paises" aria-label={`Juros líquidos da dívida do governo em % do PIB em ${k.paises.ano}, por país`}>
+                          {k.paises.porJuros.map((x) => (
+                            <li class:list={{ at: x.brasil }}>
+                              <span class="ro">{x.nome}</span>
+                              <span class="tr"><span class:list={["b", x.brasil ? "ti" : "ar"]} style={`width:${(Math.max(0, x.juros) / k.paises!.maxJuros) * 100}%`}></span></span>
+                              <span class="num va"><strong>{nf1.format(x.juros)}%</strong></span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                    {k.paises.dispersao && (
+                      <div class="fig" data-dispersao>
+                        <span class="fig-t">Quanto cada país deve e quanto paga de juros. Cada ponto é um país, em {k.paises.ano}</span>
+                        <div class="d-opcoes" role="group" aria-label="Quais países mostrar">
+                          <button type="button" data-ver="todos" aria-pressed="true">Todos os países</button>
+                          <button type="button" data-ver="g20" aria-pressed="false">Só o G20</button>
+                        </div>
+                        <div class="d-quadro">
+                          <svg class="d-disp" viewBox="0 0 340 300" role="img" aria-label={`Gráfico de dispersão de ${k.paises.dispersao.n} países: quanto cada um deve e quanto paga de juros, em % do PIB. O Brasil deve ${nf0.format(k.paises.brasil.divida)}% e paga ${nf1.format(k.paises.brasil.juros)}%, perto do topo; o Japão deve mais que o dobro e paga quase nada.`}>
+                            {k.paises.dispersao.eixoY.map((t) => (
+                              <>
+                                <line class:list={["d-grade", { "d-zero": t.v === 0 }]} x1="30" x2="330" y1={t.y} y2={t.y}></line>
+                                <text class="d-eixo" x="25" y={t.y + 3.5} text-anchor="end">{t.v}%</text>
+                              </>
+                            ))}
+                            {k.paises.dispersao.eixoX.map((t) => (
+                              <>
+                                <line class="d-grade" x1={t.x} x2={t.x} y1="10" y2="262"></line>
+                                <text class="d-eixo" x={t.x} y="276" text-anchor="middle">{t.v}%</text>
+                              </>
+                            ))}
+                            <text class="d-titulo" x="32" y="20">↑ paga de juros, em % do PIB</text>
+                            <text class="d-titulo" x="330" y="294" text-anchor="end">deve, em % do PIB →</text>
+                            {k.paises.dispersao.pontos.map((pt) => <circle class="d-mundo" cx={pt.x} cy={pt.y} r="2.6" data-n={pt.nome} data-d={pt.divida} data-j={pt.juros}></circle>)}
+                            {k.paises.dispersao.grupo.filter((g) => !g.brasil).map((g) => <circle class="d-grupo" cx={g.x} cy={g.y} r="4.2" data-n={g.nome} data-d={g.divida} data-j={g.juros}></circle>)}
+                            {k.paises.dispersao.grupo.filter((g) => g.brasil).map((g) => <circle class="d-brasil" cx={g.x} cy={g.y} r="6" data-n={g.nome} data-d={g.divida} data-j={g.juros}></circle>)}
+                            {k.paises.dispersao.grupo.filter((g) => g.nome_em).map((g) => (
+                              <text class:list={["d-nome", { "d-nome-br": g.brasil }]} x={g.x + g.nome_em![0]} y={g.y + g.nome_em![1]} text-anchor={g.nome_em![2]}>{g.nome}</text>
+                            ))}
+                          </svg>
+                          <div class="d-dica" role="status" hidden><strong></strong><span></span></div>
+                        </div>
+                        <ul class="leg" aria-hidden="true"><li><i class="l-ti d-bola"></i>Brasil</li><li><i class="l-vd d-bola"></i>Outros países do G20</li><li class="d-leg-mundo"><i class="l-ar d-bola"></i>Os outros {k.paises.dispersao.outros} países da base do FMI</li></ul>
+                        <p class="menor d-como">Passe o mouse ou toque num ponto para ver o país.</p>
+                        <p class="fig-n">
+                          Em geral, quem deve mais paga mais: a nuvem de pontos sobe para a direita. Mas o tamanho não explica tudo. O Japão é o que mais deve e quase não paga.
+                          {k.paises.dispersao.mediana !== null && k.paises.dispersao.mediana > 0 && (
+                            <> Os {k.paises.dispersao.parecidos} países com dívida parecida com a do Brasil (até 20 pontos do PIB a mais ou a menos) pagam, no meio da lista, {nf1.format(k.paises.dispersao.mediana)}% do PIB. O Brasil paga <strong>{nf1.format(k.paises.brasil.juros)}%</strong>{k.paises.dispersao.pagamMais > 0 && <>; só {k.paises.dispersao.pagamMais} deles {k.paises.dispersao.pagamMais === 1 ? "paga" : "pagam"} mais</>}.</>
+                          )}
+                          {k.paises.dispersao.fora > 0 && <> Ficam fora do quadro {k.paises.dispersao.fora} países que recebem mais juros do que pagam, como a Noruega.</>}
+                        </p>
+                      </div>
+                    )}
+                    <p class="menor">{k.paises.g20 && "Os países do G20, sem o México: os números do FMI para ele não permitem a mesma conta dos juros. "}Dívida bruta e juros líquidos do governo geral (União, estados e prefeituras). Fonte: <a href={k.paises.url}>{k.paises.fonte}</a>, dados atualizados em {mesExtenso(k.paises.atualizado)}.</p>
+                  </>
+                )}
+              </div>
+            </div>
+          </details>
+
+          {k.liquida && k.dbggPib !== null && (
+            <details class="q">
+              <summary>
+                <span class="q-p">O governo tem dinheiro guardado?</span>
+                <span class="q-r">Tem. Descontando o que o setor público tem guardado e a receber, a dívida cai de <strong>{nf0.format(k.dbggPib)}% para {nf0.format(k.liquida.v)}%</strong> do PIB.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>
+                    A dívida bruta é tudo o que se deve. A líquida desconta o que se tem.
+                    {k.reservas && <> A maior parte do que o setor público tem são as reservas em dólar do Banco Central: <strong>US$ {nf0.format(k.reservas.v)} bilhões</strong> em {mesExtenso(k.reservas.mes)}.</>}
+                  </p>
+                  <p>As reservas são um seguro. Numa crise, quando o dólar dispara, o Banco Central vende dólares e garante que o país paga o que deve lá fora. Em 1999 e 2002, sem esse seguro, o Brasil precisou do FMI.</p>
+                  <p class="menor">O seguro tem preço: as reservas rendem o juro dos Estados Unidos, que é baixo, e a dívida custa o juro do Brasil, que é alto.</p>
+                </div>
+                <div class="gr">
+                  <div class="exemplo"><span class="et">Exemplo</span><p>Quem deve <strong>R$ 100 mil</strong> e tem <strong>R$ 30 mil</strong> guardados tem dívida bruta de R$ 100 mil e líquida de R$ 70 mil.</p></div>
+                  <div class="comp" aria-label={`Dívida bruta e dívida líquida em ${mesExtenso(k.liquida.mes)}, em % do PIB`}>
+                    <div class="it"><span>Dívida bruta</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{nf1.format(k.dbggPib)}%</strong></div>
+                    <div class="it"><span>Dívida líquida</span><span class="tr gro"><span class="b" style={`width:${(k.liquida.v / k.dbggPib) * 100}%`}></span></span><strong class="num">{nf1.format(k.liquida.v)}%</strong></div>
+                  </div>
+                  <p class="menor">As duas contas são do Banco Central e somam União, estados e prefeituras.</p>
+                </div>
+              </div>
+            </details>
+          )}
+        </section>
+
+        <!-- 2. Por que cresce -->
+        <section class="grupo" id="por-que">
+          <h2>Por que cresce</h2>
+
+          {k.fatores.length > 0 && (
+            <details class="q">
+              <summary>
+                <span class="q-p">Por que a dívida cresce?</span>
+                <span class="q-r">Quase tudo é juro. De cada R$ 100 que a dívida aumentou desde {k.fatores[0].ano}, <strong>R$ {nf0.format((k.somaF.juros / k.somaF.total) * 100)} foram juros</strong> que o governo não pagou e somou ao que devia.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <div class="exemplo"><span class="et">Exemplo</span><p>Você deve <strong>R$ 10 mil</strong> a 10% ao ano. No vencimento, deve R$ 11 mil. Se pega R$ 11 mil emprestados para pagar, no ano seguinte deve <strong>R$ 12,1 mil</strong>. Depois, R$ 13,3 mil.</p><p>Você não gastou nada a mais. A dívida cresceu sozinha, porque os juros foram pagos com dívida nova.</p></div>
+                  <p>
+                    É o que acontece com o governo. De {k.fatores[0].ano} a {mesExtenso(d.fatores_ate!)}, a dívida aumentou <strong>{moedaExtenso(k.somaF.total)}</strong>: {moedaExtenso(k.somaF.juros)} de juros
+                    {k.somaF.emissao > 0
+                      ? <> e {moedaExtenso(k.somaF.emissao)} de títulos vendidos além dos que foram pagos{k.anosVendeuMais.length > 0 && <>, quase todos em {lista.format(k.anosVendeuMais.map(String))}</>}.</>
+                      : <>. No conjunto do período, o governo pagou mais títulos do que vendeu.</>}
+                  </p>
+                  <p class="menor">Os juros aqui incluem a correção pela inflação, nos títulos que seguem o IPCA, e pelo dólar, na dívida externa. Nos anos com barra listrada, o governo vendeu menos títulos do que pagou: usou dinheiro que tinha em caixa.</p>
+                </div>
+                <div class="gr">
+                  <ul class="leg" aria-hidden="true"><li><i class="l-ti"></i>Juros somados à dívida</li><li><i class="l-co"></i>Vendeu mais títulos do que pagou</li><li><i class="l-li"></i>Pagou mais do que vendeu</li></ul>
+                  <ol class="ln" aria-label="Aumento da dívida em cada ano: juros e títulos vendidos a mais do que os pagos">
+                    {k.fatores.map((f) => (
+                      <li class:list={{ at: f.rotulo !== String(f.ano) }} title={`${f.rotulo}: juros ${moedaCurta(f.juros)}; ${f.emissao >= 0 ? "vendeu a mais" : "pagou a mais"} ${moedaCurta(Math.abs(f.emissao))}; aumento de ${moedaCurta(f.total)}`}>
+                        <span class="num ro">{f.rotulo}</span>
+                        <span class="tr seg">
+                          <span class="b ti" style={`width:${(Math.min(f.juros, f.juros + f.emissao) / k.maxF) * 100}%`}></span>
+                          <span class:list={["b", f.emissao >= 0 ? "co" : "li"]} style={`width:${(Math.abs(f.emissao) / k.maxF) * 100}%`}></span>
+                        </span>
+                        <span class="num va"><strong>+{moedaCurta(f.total).replace("R$ ", "")}</strong></span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </details>
+          )}
+
+          {k.corrida && (
+            <details class="q" id="corrida" open>
+              <summary>
+                <span class="q-p">A dívida vai continuar pesando mais?</span>
+                <span class="q-r">
+                  {k.corrida.divida > k.corrida.economia
+                    ? <>Vai, enquanto crescer mais rápido que a economia. Em 12 meses, a dívida cresceu <strong>{nf1.format(k.corrida.divida * 100)}%</strong> e a economia, <strong>{nf1.format(k.corrida.economia * 100)}%</strong>.</>
+                    : <>Só pesa mais quando cresce mais rápido que a economia. Em 12 meses, a dívida cresceu <strong>{nf1.format(k.corrida.divida * 100)}%</strong> e a economia, <strong>{nf1.format(k.corrida.economia * 100)}%</strong>.</>}
+                </span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>É uma corrida entre duas coisas: os juros, que fazem a dívida crescer, e a economia, que faz a renda do país crescer. Se a dívida corre mais, ela pesa mais a cada ano.</p>
+                  <p>De {mesExtenso(k.corrida.mesAntes)} a {mesExtenso(k.mesU)}, a dívida federal aumentou <strong>{moedaExtenso(k.corrida.aumento)}</strong>. Para pesar o mesmo que antes, só poderia ter aumentado o que a economia cresceu: <strong>{moedaExtenso(k.corrida.cabia)}</strong>.</p>
+                  <p>Três coisas mudam essa corrida: a economia crescer mais, os juros caírem, ou sobrar dinheiro nas contas para pagar parte dos juros.</p>
+                  <p class="menor">O crescimento da economia aqui é em reais, contando a inflação, porque a dívida também é em reais.</p>
+                </div>
+                <div class="gr">
+                  <h3>Em 12 meses, até {mesExtenso(k.mesU)}</h3>
+                  <div class="comp" aria-label="Crescimento da dívida e da economia em 12 meses">
+                    <div class="it"><span>A dívida cresceu</span><span class="tr gro"><span class="b ti" style={`width:${(k.corrida.divida / Math.max(k.corrida.divida, k.corrida.economia)) * 100}%`}></span></span><strong class="num">{nf1.format(k.corrida.divida * 100)}%</strong></div>
+                    <div class="it"><span>A economia cresceu</span><span class="tr gro"><span class="b" style={`width:${(k.corrida.economia / Math.max(k.corrida.divida, k.corrida.economia)) * 100}%`}></span></span><strong class="num">{nf1.format(k.corrida.economia * 100)}%</strong></div>
+                  </div>
+                  <h3>A mesma corrida, com números pequenos</h3>
+                  <div class="tres">
+                    <div class="exemplo"><span class="et">Juros de 10%, economia cresce 3%</span><p>Quem deve R$ 100 e ganha R$ 100 passa a dever <strong>R$ 107</strong> para cada R$ 100 de renda. No outro ano, R$ 114.</p></div>
+                    <div class="exemplo"><span class="et">Juros de 10%, economia cresce 10%</span><p>A dívida cresce em reais, mas a renda cresce igual. Continua devendo <strong>R$ 100</strong> para cada R$ 100 de renda.</p></div>
+                    <div class="exemplo"><span class="et">Juros de 10%, cresce 3%, sobram R$ 7</span><p>A sobra paga a distância entre os juros e o crescimento. A dívida <strong>para de pesar mais</strong>.</p></div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
+
+          {k.sim && (
+            <details class="q" id="e-se">
+              <summary>
+                <span class="q-p">O que faria a dívida parar de pesar mais?</span>
+                <span class="q-r">
+                  {k.simPrecisa > 0
+                    ? <>Com o juro e o crescimento de hoje, teria de sobrar uns <strong>{moedaExtenso(Math.round(((k.simPrecisa / 100) * k.sim.pib) / 10) * 10 * 1e9)}</strong> por ano nas contas.{k.faltaReais !== null && k.faltaReais > 0 && <> Hoje faltam {moedaExtenso(k.faltaReais)}.</>}</>
+                    : <>Com o juro e o crescimento de hoje, a economia corre mais que a dívida: ela para de pesar mais mesmo sem sobra nas contas.</>}
+                </span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Mexa nas três alavancas e veja para onde a dívida iria em 10 anos, se nada mais mudasse.</p>
+                  <p>
+                    A conta começa de onde o país está: dívida de {nf0.format(k.sim.peso)}% do PIB, juro médio de {nf1.format(k.sim.juro)}% ao ano, economia crescendo {nf1.format(k.sim.cresce)}% em reais
+                    e R$ {nf2.format(Math.abs(k.primario ?? 0))} de {(k.primario ?? 0) < 0 ? "falta" : "sobra"} nas contas para cada R$ 100 que o país produz.
+                  </p>
+                  <p class="menor">Não é previsão. É uma conta simples para ver o que cada alavanca faz. Na vida real, as três andam juntas: juro mais alto, por exemplo, costuma segurar o crescimento.</p>
+                </div>
+                <div class="gr">
+                  <div class="sim" id="simulador" data-peso={k.sim.peso} data-pib={k.sim.pib}>
+                    <div class="ctl"><label for="sim-juro"><span>Juro médio da dívida</span><strong class="num" data-sim="juro">{nf1.format(k.sim.juro)}% ao ano</strong></label><input id="sim-juro" type="range" min="4" max="16" step="0.1" value={k.sim.juro.toFixed(1)} /></div>
+                    <div class="ctl"><label for="sim-cresce"><span>Crescimento da economia, em reais</span><strong class="num" data-sim="cresce">{nf1.format(k.sim.cresce)}% ao ano</strong></label><input id="sim-cresce" type="range" min="2" max="12" step="0.1" value={k.sim.cresce.toFixed(1)} /></div>
+                    <div class="ctl"><label for="sim-sobra"><span>Contas do governo, antes dos juros</span><strong class="num" data-sim="sobra">{k.sim.sobra < 0 ? "faltam" : "sobram"} {nf1.format(Math.abs(k.sim.sobra))}% do PIB</strong></label><input id="sim-sobra" type="range" min="-4" max="6" step="0.1" value={k.sim.sobra.toFixed(1)} /></div>
+                    <div class="res" aria-live="polite">
+                      <span class="menor">Em 10 anos, a dívida iria de {nf0.format(k.sim.peso)}% do PIB para</span>
+                      <strong class="gde num" data-sim="fim">{nf0.format(k.simSerie[10])}% do PIB</strong>
+                      <p data-sim="precisa">
+                        {k.simPrecisa > 0
+                          ? `Para a dívida ficar parada em ${nf0.format(k.sim.peso)}%, teria de sobrar ${nf1.format(k.simPrecisa)}% do PIB por ano: uns R$ ${nf0.format(Math.round(((k.simPrecisa / 100) * k.sim.pib) / 10) * 10)} bilhões.`
+                          : "Com esse juro e esse crescimento, a economia corre mais que a dívida: ela pararia de pesar mais mesmo sem sobra nas contas."}
+                      </p>
+                    </div>
+                    <ol class="ln" aria-label="Dívida em % do PIB, ano a ano, na conta simulada">
+                      {k.simSerie.map((v, t) => (
+                        <li>
+                          <span class="num ro">{t === 0 ? "hoje" : `+${t} ${t === 1 ? "ano" : "anos"}`}</span>
+                          <span class="tr"><span class="b" data-sim-barra style={`width:${((v / k.simTeto) * 100).toFixed(1)}%`}></span></span>
+                          <span class="num va"><strong data-sim-valor>{nf0.format(v)}%</strong></span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
+
+          {k.pandemia.antes !== null && k.pandemia.pico !== null && k.pandemia.depois !== null && (
+            <details class="q">
+              <summary>
+                <span class="q-p">O que aconteceu na pandemia?</span>
+                <span class="q-r">A dívida bruta subiu de {nf0.format(k.pandemia.antes)}% para {nf0.format(k.pandemia.pico)}% do PIB em 2020 e caiu para {nf0.format(k.pandemia.depois)}% em dois anos. Boa parte da queda veio da <strong>inflação</strong>.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Em 2020, o governo {k.pandemia.vendeu !== null && <>vendeu {moedaExtenso(k.pandemia.vendeu * 1e9)} em títulos a mais do que pagou, </>}para bancar o auxílio emergencial e o socorro a empresas e estados.</p>
+                  <p>Entre 2021 e 2022, a inflação chegou a passar de 10% ao ano. Os preços subiram, o PIB e a arrecadação em reais subiram junto, e a parte da dívida com juro fixo ficou do mesmo tamanho. A dívida encolheu perto da economia sem que o governo a pagasse.</p>
+                  <p>Quem pagou essa conta foi todo mundo, nos preços. E o alívio durou pouco: desde 2022, a dívida voltou a subir.</p>
+                </div>
+                <div class="gr">
+                  <ol class="ln" aria-label="Dívida bruta do governo geral no fim de cada ano, em % do PIB">
+                    {k.brutas.map((b) => (
+                      <li class:list={{ at: b.mes === "2020-12" || !b.fimDeAno }}>
+                        <span class="num ro">{b.rotulo}</span>
+                        <span class="tr"><span class:list={["b", b.mes === "2020-12" || !b.fimDeAno ? "ti" : "ar"]} style={`width:${(b.v / k.maxBruta) * 100}%`}></span></span>
+                        <span class="num va"><strong>{nf0.format(b.v)}%</strong></span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p class="menor">Dívida bruta do governo geral, em % do PIB.</p>
+                </div>
+              </div>
+            </details>
+          )}
+        </section>
+
+        <!-- 3. Quanto custa -->
+        <section class="grupo" id="custo">
+          <h2>Quanto custa</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Quanto o governo paga de juros?</span>
+              <span class="q-r">
+                <strong>{moedaExtenso(bi(d.juros_12m.valor))}</strong> em 12 meses.
+                {k.orc && k.anoComp && <> Em {k.anoComp}, foram {moedaExtenso(k.jurosComp)}: {vezes(k.jurosComp / k.orc.saude)} o que o governo federal pagou em saúde.</>}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Mesmo uma dívida que não cresce custa juros todo ano. É como um aluguel do dinheiro emprestado.</p>
+                <p>
+                  {k.custo !== null && <>Em média, o governo paga <strong>{nf1.format(k.custo)}% ao ano</strong> a quem lhe emprestou (o <Termo id="custo-medio">custo médio</Termo>). </>}
+                  {k.menorJuros.pib !== null && d.juros_12m.pib !== null && <>Em {k.menorJuros.ano}, a conta de juros foi a menor do período: {nf1.format(k.menorJuros.pib)}% do PIB. Nos últimos 12 meses, foi de {nf1.format(d.juros_12m.pib)}%.</>}
+                </p>
+                {k.orc && k.anoComp && (
+                  <p class="menor">
+                    Os juros aqui são os <Termo id="juros-nominais">juros nominais</Termo> do Banco Central: tudo o que a dívida acumulou no ano, pago ou não.
+                    No orçamento, a linha de juros mostra {moedaCurta(k.orc.juros)} pagos em {k.anoComp} (<a href={explorerJuros}>no Explorer</a>), porque conta só o que saiu do caixa.
+                    Saúde e educação são o que o governo federal pagou nessas áreas, inclusive o que repassa a estados e prefeituras.
+                  </p>
+                )}
+              </div>
+              <div class="gr">
+                {k.orc && k.anoComp && (
+                  <>
+                    <h3>Em {k.anoComp}</h3>
+                    <div class="comp" aria-label={`Juros, saúde e educação em ${k.anoComp}`}>
+                      <div class="it"><span>Juros da dívida</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{moedaCurta(k.jurosComp)}</strong></div>
+                      <div class="it"><span>Saúde</span><span class="tr gro"><span class="b" style={`width:${(k.orc.saude / Math.max(k.jurosComp, k.orc.saude, k.orc.educacao)) * 100}%`}></span></span><strong class="num">{moedaCurta(k.orc.saude)}</strong></div>
+                      <div class="it"><span>Educação</span><span class="tr gro"><span class="b co" style={`width:${(k.orc.educacao / Math.max(k.jurosComp, k.orc.saude, k.orc.educacao)) * 100}%`}></span></span><strong class="num">{moedaCurta(k.orc.educacao)}</strong></div>
+                    </div>
+                  </>
+                )}
+                <h3>Juros por ano, em % do PIB</h3>
+                <ol class="ln" aria-label="Juros da dívida do governo federal por ano, em % do PIB">
+                  {k.jurosAnos.map((j) => (
+                    <li title={`${j.ano}: ${moedaCurta(j.valor)}${j.pib !== null ? `, ${nf2.format(j.pib)}% do PIB` : ""}`}>
+                      <span class="num ro">{j.ano}</span>
+                      <span class="tr"><span class="b ti" style={`width:${((j.pib ?? 0) / k.maxJurosPib) * 100}%`}></span></span>
+                      <span class="num va"><strong>{j.pib !== null ? `${nf1.format(j.pib)}%` : "—"}</strong> <span>{moedaCurta(j.valor)}</span></span>
+                    </li>
+                  ))}
+                  {d.juros_12m.pib !== null && !d.juros_12m.ate.endsWith("-12") && (
+                    <li class="at" title={`12 meses até ${mesExtenso(d.juros_12m.ate)}`}>
+                      <span class="num ro">{mesCurto(d.juros_12m.ate)}</span>
+                      <span class="tr"><span class="b ti" style={`width:${(d.juros_12m.pib / k.maxJurosPib) * 100}%`}></span></span>
+                      <span class="num va"><strong>{nf1.format(d.juros_12m.pib)}%</strong> <span>{moedaCurta(bi(d.juros_12m.valor))}</span></span>
+                    </li>
+                  )}
+                </ol>
+              </div>
+            </div>
+          </details>
+
+          {k.selic && k.ipca && k.juroReal !== null && (
+            <details class="q">
+              <summary>
+                <span class="q-p">Por que o juro é tão alto?</span>
+                <span class="q-r">A taxa básica está em {nf2.format(k.selic.v)}% ao ano e a inflação, em {nf1.format(k.ipca.v)}%. Quem empresta ao governo ganha uns <strong>{nf0.format(k.juroReal)}% acima da inflação</strong>.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Quem decide a taxa básica, a <Termo id="selic" />, é o Banco Central. O trabalho dele é segurar a inflação: com juro alto, o crédito fica caro, compra-se menos e os preços sobem menos. O custo é a economia crescer menos e a dívida ficar mais cara.</p>
+                  <p>Por que o juro do Brasil é mais alto que o de outros países é uma discussão em aberto. As explicações mais citadas: a história de inflação alta, a própria dívida, que assusta quem empresta, e o crédito com juro subsidiado, que não responde à Selic.</p>
+                  <p class="menor"><a href="/juros">Quem decide o juro, e por que ele sobe e desce →</a></p>
+                </div>
+                <div class="gr">
+                  <div class="exemplo"><span class="et">Juro do papel e juro de verdade</span><p>Você empresta <strong>R$ 10 mil</strong> a 10% ao ano e recebe R$ 11 mil. Se tudo ficou 5% mais caro, esses R$ 11 mil compram o que R$ 10,5 mil compravam.</p><p>Seu ganho de verdade foi de uns <strong>R$ 500</strong>, não de R$ 1 mil.</p></div>
+                  <div class="comp" aria-label={`Selic, inflação e juro acima da inflação em ${mesExtenso(k.selic.mes)}`}>
+                    <div class="it"><span>Selic</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{nf2.format(k.selic.v)}%</strong></div>
+                    <div class="it"><span>Inflação em 12 meses</span><span class="tr gro"><span class="b ar" style={`width:${Math.max(0, (k.ipca.v / k.selic.v) * 100)}%`}></span></span><strong class="num">{nf1.format(k.ipca.v)}%</strong></div>
+                    <div class="it"><span>Juro acima da inflação</span><span class="tr gro"><span class="b" style={`width:${Math.max(0, (k.juroReal / k.selic.v) * 100)}%`}></span></span><strong class="num">{nf1.format(k.juroReal)}%</strong></div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
+
+          <details class="q">
+            <summary>
+              <span class="q-p">E se a Selic subir 1 ponto?</span>
+              <span class="q-r">A conta de juros do governo sobe uns <strong>{moedaExtenso(k.pontoSelic)} por ano</strong>{k.orc && k.anoComp && <>, {pct0(k.pontoSelic / k.orc.educacao)} do que o governo federal pagou em educação em {k.anoComp}</>}.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Cada título tem uma regra para os juros. {pct0(k.indU.selic)} da dívida, <strong>{moedaExtenso(bi(d.indexador.selic[k.iU]))}</strong>, paga juros que acompanham a Selic dia a dia. Quando o Banco Central sobe a taxa, a conta do governo sobe quase na mesma hora.</p>
+                <p>Em {k.p0.rotulo}, a parte ligada à Selic era de {pct0(k.ind0.selic)}. Hoje é de {pct0(k.indU.selic)}.</p>
+                <p class="menor">Títulos com <Termo id="prefixado">juro fixo</Termo> dão ao governo uma conta previsível, mas quem compra pede uma taxa maior. Os ligados à Selic saem mais baratos na venda e deixam o governo exposto a cada alta.</p>
+              </div>
+              <div class="gr">
+                <div class="pilha" role="img" aria-label={INDEXADORES.map((x) => `${x.nome}: ${pct0(k.indU[x.chave])}`).join(", ")}>
+                  {INDEXADORES.map((x) => <span style={`width:${k.indU[x.chave] * 100}%;background:${x.cor}`}></span>)}
+                </div>
+                <ul class="fatias">
+                  {INDEXADORES.map((x) => (
+                    <li><i style={`background:${x.cor}`}></i><span class="nm"><strong>{x.nome}</strong> <span>{x.explica}</span></span><span class="num">{pct0(k.indU[x.chave])}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          {k.custoNovo && k.custoInterna && (
+            <details class="q">
+              <summary>
+                <span class="q-p">Os títulos novos saem mais caros?</span>
+                <span class="q-r">
+                  {k.custoNovo.v > k.custoInterna.v ? "Saem." : "Hoje, não."} Os vendidos nos últimos 12 meses pagam <strong>{nf1.format(k.custoNovo.v)}% ao ano</strong>, contra {nf1.format(k.custoInterna.v)}% na média do que o governo já deve no país.
+                </span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>A dívida é trocada aos poucos: todo mês vencem títulos antigos e o governo vende títulos novos. Se os novos pagam mais que os antigos, o custo médio sobe mesmo sem a dívida crescer.</p>
+                  <p>É um aviso antecipado: mostra para onde vai o custo da dívida nos próximos anos.</p>
+                </div>
+                <div class="gr">
+                  <div class="comp" aria-label="Juro dos títulos novos e juro médio da dívida no país">
+                    <div class="it"><span>Títulos novos</span><span class="tr gro"><span class="b ti" style={`width:${(k.custoNovo.v / Math.max(k.custoNovo.v, k.custoInterna.v)) * 100}%`}></span></span><strong class="num">{nf1.format(k.custoNovo.v)}%</strong></div>
+                    <div class="it"><span>Média da dívida no país</span><span class="tr gro"><span class="b ar" style={`width:${(k.custoInterna.v / Math.max(k.custoNovo.v, k.custoInterna.v)) * 100}%`}></span></span><strong class="num">{nf1.format(k.custoInterna.v)}%</strong></div>
+                  </div>
+                  <p class="menor">Dados de {mesExtenso(k.custoNovo.mes)}, só dos títulos vendidos no país.</p>
+                </div>
+              </div>
+            </details>
+          )}
+        </section>
+
+        <!-- 4. A quem deve -->
+        <section class="grupo" id="quem">
+          <h2>A quem o governo deve</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Quem empresta ao governo?</span>
+              <span class="q-r">
+                {k.maiorDet.slice(0, 3).map((x, n) => <>{n === 2 ? " e " : n === 1 ? ", " : ""}{n === 0 ? x.nome : x.nome.toLowerCase()} ({pct0(k.detU[x.chave])})</>)}.
+                Quem tem dinheiro num fundo ou numa previdência privada <strong>empresta ao governo sem saber</strong>.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Quem compra os títulos do governo são, sobretudo, instituições que guardam o dinheiro de outras pessoas. Os juros da dívida vão parar, em boa parte, na aposentadoria e nas aplicações de quem poupa.</p>
+                <p>
+                  Desde {k.p0.rotulo}, o grupo que mais ganhou espaço foi o {k.mudancas[0].de} (de {pct0(k.mudancas[0].antes)} para {pct0(k.mudancas[0].agora)});
+                  o que mais perdeu foi o {k.mudancas.at(-1)!.de} (de {pct0(k.mudancas.at(-1)!.antes)} para {pct0(k.mudancas.at(-1)!.agora)}).
+                </p>
+                <p class="menor">A conta inclui só os títulos vendidos no Brasil, {moedaExtenso(k.totalDet)} em {mesExtenso(k.mesU)}, quase toda a dívida; o resto é dívida no exterior.</p>
+              </div>
+              <div class="gr">
+                <div class="pilha" role="img" aria-label={DETENTORES.map((x) => `${x.nome}: ${pct0(k.detU[x.chave])}`).join(", ")}>
+                  {DETENTORES.map((x) => <span style={`width:${k.detU[x.chave] * 100}%;background:${x.cor}`}></span>)}
+                </div>
+                <ul class="fatias">
+                  {DETENTORES.map((x) => (
+                    <li><i style={`background:${x.cor}`}></i><span class="nm"><strong>{x.nome}</strong> <span>{x.explica}</span></span><span class="num">{pct0(k.detU[x.chave])}</span></li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">O Brasil deve aos estrangeiros?</span>
+              <span class="q-r">Pouco. Os estrangeiros têm <strong>{pct0(k.detU.estrangeiros)}</strong> dos títulos vendidos no país, e só {pct0(k.indU.cambio)} da dívida é em dólar ou em outra moeda.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Nos anos 1990 e 2000, boa parte da dívida era em dólar. Quando o dólar subia, a dívida subia junto, e o país dependia de dinheiro de fora para pagá-la.</p>
+                <p>Hoje a dívida é quase toda em reais e com gente daqui. Quando o dólar sobe, as reservas do Banco Central valem mais em reais, e a dívida líquida cai.</p>
+              </div>
+              <div class="gr">
+                <div class="comp" aria-label="Parte dos estrangeiros e parte em moeda estrangeira">
+                  <div class="it"><span>Títulos com estrangeiros</span><span class="tr gro"><span class="b" style={`width:${k.detU.estrangeiros * 100}%`}></span></span><strong class="num">{pct0(k.detU.estrangeiros)}</strong></div>
+                  <div class="it"><span>Dívida em dólar ou outra moeda</span><span class="tr gro"><span class="b" style={`width:${k.indU.cambio * 100}%`}></span></span><strong class="num">{pct0(k.indU.cambio)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 5. Quando vence -->
+        <section class="grupo" id="vence">
+          <h2>Quando vence</h2>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">Quando a dívida vence?</span>
+              <span class="q-r"><strong>{moedaExtenso(k.vence)}</strong> nos próximos 12 meses, {pct0(k.venceParte)} do total. Em média, cada real devido vence em {nf1.format(k.prazo)} anos.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                {k.calendario && k.calendario.meses.length >= 2 && (
+                  <p>Os vencimentos não se espalham por igual: caem em poucos meses do ano. Os dois maiores são {mesExtenso(k.calendario.meses[0][0])}, com <strong>{moedaExtenso(k.calendario.meses[0][1] * 1e9)}</strong>, e {mesExtenso(k.calendario.meses[1][0])}, com {moedaExtenso(k.calendario.meses[1][1] * 1e9)}.</p>
+                )}
+                <p>Em média, faltam {nf1.format(k.prazo)} anos para cada real devido vencer (o <Termo id="prazo-medio">prazo médio</Termo>).</p>
+                <p class="menor">Quanto menos vence de uma vez, menor o risco de o governo ter de vender muitos títulos num momento ruim, de juros altos ou de desconfiança.{k.calendario && <> O calendário mostra só os títulos vendidos no país e os anos que o Tesouro detalha inteiros, na posição de {mesExtenso(k.calendario.fechamento)}.</>}</p>
+              </div>
+              <div class="gr">
+                {k.calendario && (
+                  <>
+                    <h3>Quanto vence em cada ano</h3>
+                    <ol class="ln" aria-label="Títulos vendidos no país que vencem em cada ano">
+                      {k.calendario.linhas.map(([ano, v]) => (
+                        <li class:list={{ at: v === k.calendario!.max }}>
+                          <span class="num ro">{ano}</span>
+                          <span class="tr"><span class:list={["b", { ti: v === k.calendario!.max }]} style={`width:${(v / k.calendario!.max) * 100}%`}></span></span>
+                          <span class="num va"><strong>{moedaCurta(v * 1e9)}</strong></span>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+                <h3>Parte que vence em 12 meses e prazo médio</h3>
+                <ol class="ln" aria-label="Parte da dívida que vence em 12 meses e prazo médio, no fim de cada ano">
+                  {k.vencimentos.map((v) => (
+                    <li class:list={{ at: !v.fimDeAno }} title={`${v.rotulo}: ${pct(v.parte)} vence em 12 meses; prazo médio de ${v.prazo !== null ? nf2.format(v.prazo) : "—"} anos`}>
+                      <span class="num ro">{v.rotulo}</span>
+                      <span class="tr"><span class="b ar" style={`width:${(v.parte / k.maxParte) * 100}%`}></span></span>
+                      <span class="num va"><strong>{pct0(v.parte)}</strong> <span>{v.prazo !== null ? `${nf1.format(v.prazo)} anos` : "—"}</span></span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </details>
+
+          <details class="q">
+            <summary>
+              <span class="q-p">O governo paga a dívida com imposto?</span>
+              <span class="q-r">Não. Vende títulos novos para pagar os que vencem. Essa troca é a <strong>maior linha do orçamento federal</strong>, e não é um gasto novo.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Pela lei, todo pagamento precisa estar no orçamento, inclusive a devolução dos títulos que vencem. Por isso a troca, o <Termo id="refinanciamento">refinanciamento</Termo>, entra como despesa, e o dinheiro dos títulos novos entra como receita.</p>
+                {k.orc && k.anoComp && (
+                  <>
+                    <p>Em {k.anoComp}, a troca foi de <strong>{moedaExtenso(k.orc.troca)}</strong>: {pct0(k.orc.troca / k.orc.total)} de tudo o que o orçamento federal pagou. Quem lê que "a dívida consome quase metade do orçamento" está somando essa troca.</p>
+                    <p class="menor">Contando os títulos pagos com outras fontes de dinheiro, o governo devolveu {moedaExtenso(k.orc.devolvido)} no ano. <a href={explorerTroca}>Veja no Explorer →</a></p>
+                  </>
+                )}
+              </div>
+              <div class="gr">
+                {k.orc && k.anoComp && (
+                  <div class="comp" aria-label={`Orçamento federal pago em ${k.anoComp}, com e sem a troca de títulos`}>
+                    <div class="it"><span>Orçamento pago em {k.anoComp}</span><span class="tr gro"><span class="b ar" style="width:100%"></span></span><strong class="num">{moedaCurta(k.orc.total)}</strong></div>
+                    <div class="it"><span>Troca de títulos</span><span class="tr gro"><span class="b ti" style={`width:${(k.orc.troca / k.orc.total) * 100}%`}></span></span><strong class="num">{moedaCurta(k.orc.troca)}</strong></div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </details>
+
+          {k.caixaValor && k.caixaMeses && (
+            <details class="q">
+              <summary>
+                <span class="q-p">E se ninguém quiser comprar títulos novos?</span>
+                <span class="q-r">O Tesouro guarda um caixa para isso: <strong>{moedaExtenso(k.caixaValor.v * 1e9)}</strong>, o bastante para {nf1.format(k.caixaMeses.v)} meses de vencimentos.</span>
+                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+              </summary>
+              <div class="q-c">
+                <div class="tx">
+                  <p>Num momento de desconfiança, quem empresta pede juros muito altos. Com dinheiro em caixa, o Tesouro pode esperar o mercado acalmar em vez de vender títulos a qualquer preço.</p>
+                  <p class="menor">O Tesouro considera prudente ter, no mínimo, o bastante para 3 meses de vencimentos. Dados de {mesExtenso(k.caixaMeses.mes)}.</p>
+                </div>
+                <div class="gr">
+                  <div class="comp" aria-label="Meses de vencimentos cobertos pelo caixa do Tesouro">
+                    <div class="it"><span>Caixa do Tesouro</span><span class="tr gro"><span class="b" style={`width:${Math.min(100, (k.caixaMeses.v / Math.max(k.caixaMeses.v, 3)) * 100)}%`}></span></span><strong class="num">{nf1.format(k.caixaMeses.v)} meses</strong></div>
+                    <div class="it"><span>Mínimo prudente</span><span class="tr gro"><span class="b ar" style={`width:${(3 / Math.max(k.caixaMeses.v, 3)) * 100}%`}></span></span><strong class="num">3 meses</strong></div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          )}
+        </section>
+
+        <!-- 6. Os estados -->
+        {k.estados && (() => {
+          const e = k.estados;
+          return (
+            <section class="grupo" id="estados">
+              <h2>Os estados</h2>
+              <details class="q">
+                <summary>
+                  <span class="q-p">E os estados, quanto devem?</span>
+                  <span class="q-r"><strong>{moedaExtenso(e.total)}</strong> no fim de {e.ano}, {vezes(e.federal / e.total)} menos que o governo federal. {pct0(e.uniao / e.total)} disso, pelo menos, devem à própria União.</span>
+                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+                </summary>
+                <div class="q-c">
+                  <div class="tx">
+                    <p>Nos anos 1990, o governo federal assumiu as dívidas dos estados com bancos e as renegociou em parcelas longas; depois, vieram outras renegociações. Pelo menos <strong>{moedaExtenso(e.uniao)}</strong>, {pct0(e.uniao / e.total)} do que os estados devem, é essa dívida com a União.</p>
+                    <p>A dívida estadual está concentrada: {e.quatro.slice(0, -1).map((l) => l.nome).join(", ")} e {e.quatro.at(-1)!.nome} respondem por {pct0(e.parteQuatro)} do total.</p>
+                    <p class="menor">
+                      "Pelo menos" porque alguns estados lançam a dívida com a União em outra linha do relatório fiscal. Ao lado de cada estado, a <Termo id="divida-consolidada-liquida">dívida líquida</Termo> como parte da{" "}
+                      <Termo id="receita-corrente-liquida">receita corrente líquida</Termo>; o limite da <Termo id="lrf" /> é 200%.
+                    </p>
+                  </div>
+                  <div class="gr">
+                    <h3>No fim de {e.ano}</h3>
+                    <div class="comp" aria-label={`Dívida federal e dívida dos estados no fim de ${e.ano}`}>
+                      <div class="it"><span>Governo federal</span><span class="tr gro"><span class="b ti" style="width:100%"></span></span><strong class="num">{moedaCurta(e.federal)}</strong></div>
+                      <div class="it"><span>Os 27 estados</span><span class="tr gro seg"><span class="b" style={`width:${(e.uniao / e.federal) * 100}%`}></span><span class="b cl" style={`width:${((e.total - e.uniao) / e.federal) * 100}%`}></span></span><strong class="num">{moedaCurta(e.total)}</strong></div>
+                    </div>
+                    <ul class="leg" aria-hidden="true"><li><i class="l-vd"></i>Devido à União (pelo menos)</li><li><i class="l-cl"></i>Bancos, organismos internacionais, precatórios e outros</li></ul>
+                    <h3>Quanto deve cada estado</h3>
+                    <ol class="ln estados" aria-label={`Dívida consolidada de cada governo estadual no fim de ${e.ano}`}>
+                      {e.linhas.slice(0, 10).map((l) => (
+                        <li title={`${l.nome}: ${moedaCurta(l.dc)}${l.razao !== null ? `; dívida líquida de ${pct0(l.razao)} da receita corrente líquida` : ""}`}>
+                          <a class="ro" href={`/estados/${l.uf.toLowerCase()}`}>{l.nome}</a>
+                          <span class="tr"><span class="b" style={`width:${(l.dc / e.maxDc) * 100}%`}></span></span>
+                          <span class="num va"><strong>{moedaCurta(l.dc)}</strong> <span class:list={{ acima: l.razao !== null && l.razao >= 2 }}>{l.razao !== null ? pct0(Math.max(0, l.razao)) : "—"}</span></span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p class="menor">Os outros {e.linhas.length - 10} estados devem, juntos, {moedaCurta(e.linhas.slice(10).reduce((t, l) => t + l.dc, 0))}. <a href="/estados">Veja todos os estados →</a></p>
+                  </div>
+                </div>
+              </details>
             </section>
           );
         })()}
+      </>
+    )}
+  </div>
 
+  {d && k && (
+    <>
+      <section class="fecho" id="ruim">
+        <div class="wrap">
+          <h2>Então dívida é ruim?</h2>
+          <div class="cols">
+            <div><h3>Depende de para onde ela vai</h3><p>Uma dívida grande e parada é administrável: o país paga os juros e segue. Uma dívida que pesa mais a cada ano acaba em crise, porque um dia quem empresta para de emprestar.{k.corrida && k.corrida.divida > k.corrida.economia && <> Hoje a dívida do Brasil está subindo.</>}</p></div>
+            <div><h3>Depende do que ela pagou</h3><p>Quem se endivida para fazer um curso que dobra o salário fica melhor. Quem se endivida para pagar as contas do mês, todo mês, fica pior. Com o governo é igual: importa o que o dinheiro emprestado comprou.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
         <section class="fontes">
           <h2>De onde vêm os números</h2>
           <ul>
             <li>
-              Tesouro Nacional, <a href={d.rmd.url}>{d.rmd.titulo}</a> (planilha anexa): estoque da dívida pública federal em poder do público,
-              detentores dos títulos vendidos no país, composição por tipo, vencimentos, prazo médio e custo médio.
+              Tesouro Nacional, <a href={d.rmd.url}>{d.rmd.titulo}</a> (planilha anexa): quanto o governo deve, a quem, de que tipo, quando vence, quanto custa,
+              o custo dos títulos novos e o caixa do Tesouro.
             </li>
-            <li>
-              Banco Central, Sistema Gerenciador de Séries Temporais (SGS): dívida bruta do governo geral (séries 13761 e 13762),
-              juros nominais do governo federal (4607 e 5751) e PIB dos últimos 12 meses (4382).
-            </li>
-            <li>Saúde, educação e juros pagos no orçamento: Portal da Transparência (CGU), os mesmos dados do <a href="/explorer">Explorer</a>.</li>
+            <li>Banco Central, Sistema Gerenciador de Séries Temporais: dívida bruta e líquida, reservas, juros, Selic, inflação e PIB.</li>
+            {d.paises && <li>Comparação com outros países: <a href={d.paises.url}>{d.paises.fonte}</a>, pela API de dados do FMI. Os juros são o resultado primário menos o resultado nominal de cada país.</li>}
+            <li>O que sobra ou falta nas contas antes dos juros: Banco Central, como na página <a href="/contas">As contas fecham?</a></li>
+            <li>Saúde, educação, juros pagos e a troca de títulos no orçamento: Portal da Transparência (CGU), os mesmos dados do <a href="/explorer">Explorer</a>.</li>
             {d.estados && <li>Dívida dos estados: {d.estados.fonte} de {d.estados.ano}, pela API do SICONFI.</li>}
           </ul>
           <p class="menor">
-            A dívida em % do PIB é calculada aqui: o estoque do fim do mês dividido pelo PIB dos 12 meses anteriores.
-            <a href="/data/federal/divida.json">Baixe os dados desta página</a> (JSON).
+            A dívida em % do PIB é calculada aqui: o estoque do fim do mês dividido pelo PIB dos 12 meses anteriores. Os exemplos com números pequenos são só exemplos.
+            Não precisa acreditar na gente: <a href="/data/federal/divida.json">baixe os dados desta página</a> (JSON) e refaça as contas.
           </p>
         </section>
-      </>
-    )}
-  </div>
+      </div>
+    </>
+  )}
 </Base>
 
+<script is:inline>
+  // A conta do "e se": refaz a projeção quando uma alavanca muda. Sem JavaScript, fica a conta de hoje.
+  (() => {
+    const el = document.getElementById("simulador");
+    if (!el) return;
+    const peso = Number(el.dataset.peso), pib = Number(el.dataset.pib);
+    const f = (v, casas) => v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    const juro = el.querySelector("#sim-juro"), cresce = el.querySelector("#sim-cresce"), sobra = el.querySelector("#sim-sobra");
+    const texto = (nome) => el.querySelector(`[data-sim="${nome}"]`);
+    const barras = el.querySelectorAll("[data-sim-barra]"), valores = el.querySelectorAll("[data-sim-valor]");
+    function atualiza() {
+      const j = Number(juro.value), g = Number(cresce.value), s = Number(sobra.value);
+      const taxa = (1 + j / 100) / (1 + g / 100);
+      const serie = [peso];
+      for (let t = 1; t <= 10; t++) serie.push(Math.max(0, serie[t - 1] * taxa - s));
+      const teto = Math.max(140, ...serie);
+      serie.forEach((v, t) => { barras[t].style.width = `${((v / teto) * 100).toFixed(1)}%`; valores[t].textContent = `${f(v, 0)}%`; });
+      texto("juro").textContent = `${f(j, 1)}% ao ano`;
+      texto("cresce").textContent = `${f(g, 1)}% ao ano`;
+      texto("sobra").textContent = s < 0 ? `faltam ${f(-s, 1)}% do PIB` : s > 0 ? `sobram ${f(s, 1)}% do PIB` : "nem sobra nem falta";
+      texto("fim").textContent = `${f(serie[10], 0)}% do PIB`;
+      const precisa = peso * (taxa - 1);
+      texto("precisa").textContent = precisa > 0
+        ? `Para a dívida ficar parada em ${f(peso, 0)}%, teria de sobrar ${f(precisa, 1)}% do PIB por ano: uns R$ ${f(Math.round(((precisa / 100) * pib) / 10) * 10, 0)} bilhões.`
+        : "Com esse juro e esse crescimento, a economia corre mais que a dívida: ela pararia de pesar mais mesmo sem sobra nas contas.";
+    }
+    [juro, cresce, sobra].forEach((campo) => campo.addEventListener("input", atualiza));
+  })();
+  // A dispersão: o ponto mais perto do mouse (ou do dedo) mostra o país e os números; "Só o G20" esconde os outros.
+  (() => {
+    const fig = document.querySelector("[data-dispersao]");
+    if (!fig) return;
+    const svg = fig.querySelector("svg"), quadro = fig.querySelector(".d-quadro"), dica = fig.querySelector(".d-dica");
+    const pontos = [...svg.querySelectorAll("circle[data-n]")];
+    const f = (v, casas) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    let atual = null;
+    const centro = (c) => {
+      const r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
+      return [r.left + c.cx.baseVal.value * k, r.top + c.cy.baseVal.value * k];
+    };
+    function perto(ev) {
+      const soGrupo = fig.classList.contains("so-g20");
+      let melhor = null, menor = 20;   // até 20 px do ponto
+      for (const c of pontos) {
+        const cinza = c.classList.contains("d-mundo");
+        if (soGrupo && cinza) continue;
+        const [x, y] = centro(c), d = Math.hypot(ev.clientX - x, ev.clientY - y);
+        // o G20 e o Brasil, desenhados por cima, ganham dos pontos cinza que ficam quase no mesmo lugar
+        const nota = d - (cinza ? 0 : 5);
+        if (d < 20 && nota < menor) { menor = nota; melhor = c; }
+      }
+      return melhor;
+    }
+    function mostra(c) {
+      if (atual) atual.classList.remove("d-sel");
+      atual = c;
+      if (!c) { dica.hidden = true; return; }
+      c.classList.add("d-sel");
+      // dois países quase no mesmo lugar (o Japão e o Sudão, por exemplo) aparecem juntos no balão
+      const [cx, cy] = centro(c), soGrupo = fig.classList.contains("so-g20");
+      const juntos = [c, ...pontos.filter((o) => {
+        if (o === c || (soGrupo && o.classList.contains("d-mundo"))) return false;
+        const [ox, oy] = centro(o);
+        return Math.hypot(ox - cx, oy - cy) < 4;
+      })].slice(0, 3);
+      const numeros = (o) => `deve ${f(o.dataset.d, 0)}% do PIB · paga ${f(o.dataset.j, 1)}% de juros`;
+      dica.querySelector("strong").textContent = juntos.map((o) => o.dataset.n).join(" e ");
+      dica.querySelector("span").textContent = juntos.length === 1 ? numeros(c) : juntos.map((o) => `${o.dataset.n}: ${numeros(o)}`).join("\n");
+      dica.hidden = false;
+      const q = quadro.getBoundingClientRect(), [x, y] = centro(c), meia = dica.offsetWidth / 2;
+      dica.style.left = `${Math.min(Math.max(x - q.left, meia), q.width - meia)}px`;
+      // perto do alto do quadro o balão desce para baixo do ponto, para não sair dele
+      const emBaixo = y - q.top < dica.offsetHeight + 14;
+      dica.classList.toggle("d-embaixo", emBaixo);
+      dica.style.top = `${y - q.top + (emBaixo ? 10 : -10)}px`;
+    }
+    svg.addEventListener("pointermove", (ev) => mostra(perto(ev)));
+    svg.addEventListener("pointerdown", (ev) => mostra(perto(ev)));
+    svg.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") mostra(null); });
+    document.addEventListener("pointerdown", (ev) => { if (!svg.contains(ev.target)) mostra(null); });
+    fig.querySelectorAll("[data-ver]").forEach((botao) => botao.addEventListener("click", () => {
+      fig.classList.toggle("so-g20", botao.dataset.ver === "g20");
+      fig.querySelectorAll("[data-ver]").forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      mostra(null);
+    }));
+  })();
+  // Um link para uma pergunta fechada (por exemplo /divida#e-se) abre a pergunta.
+  (() => {
+    const abre = () => {
+      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const pergunta = alvo ? alvo.closest("details") : null;
+      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
+    };
+    addEventListener("hashchange", abre);
+    abre();
+  })();
+</script>
+
 <style>
-  .cabeca { padding: 40px 0 32px; }
-  .cabeca > div { display: flex; flex-direction: column; gap: 14px; max-width: 880px; }
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
   .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
-  .cabeca p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
   .cabeca p strong { color: var(--tinta); }
 
-  .numeros {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra);
-  }
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
   .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
   .numeros div:first-child { padding-left: 0; }
   .numeros div:last-child { border-right: 0; padding-right: 0; }
   .numeros span { font-size: 13px; color: var(--texto-3); }
-  .numeros strong { font-family: var(--serifa); font-size: 36px; font-weight: 700; }
+  .numeros strong { font-family: var(--serifa); font-size: 36px; font-weight: 700; line-height: 1.15; }
   .numeros small { font-size: 14px; color: var(--texto-3); }
 
-  .indice { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 16px 0; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .cem { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .cem h2 { font-size: 24px; }
+  .cem-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .cem-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .cem-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .cem-itens span { font-size: 15px; color: var(--texto-2); }
+  .cem p { margin: 0; font-size: 17px; max-width: 820px; }
 
-  .bloco { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px 40px; scroll-margin-top: 12px; }
-  .indice + .bloco { border-top: 0; }
-  .texto { grid-column: span 5; display: flex; flex-direction: column; gap: 12px; }
-  .texto h2 { font-size: 34px; }
-  .texto p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
-  .texto p strong { color: var(--tinta); }
-  .texto .menor { font-size: 14px; color: var(--texto-3); }
-  .bloco > .linhas, .grafico { grid-column: span 7; }
-  .grafico { display: flex; flex-direction: column; gap: 18px; }
-  .grafico h3 { font-size: 18px; }
-  .grafico .linhas { align-self: stretch; }
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
+  .q[open] .abre, .q:not([open]) .fecha { display: none; }
+  .q[open] summary { padding-bottom: 10px; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .tx p strong { color: var(--tinta); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .gr h3 { font-size: 18px; }
+  .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  .exemplo { background: #fff; border: 1px solid var(--regra); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .exemplo .et { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .exemplo p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .exemplo p strong { color: var(--tinta); }
+  .exemplo .gde { font-family: var(--serifa); font-size: 26px; line-height: 1.1; }
 
   /* Linhas: rótulo | barra | valor */
-  .linhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; align-self: start; }
-  .linhas li { display: grid; grid-template-columns: 70px minmax(0, 1fr) 130px; gap: 12px; align-items: center; font-size: 14px; }
-  .linhas .rotulo { color: var(--texto-3); }
-  .linhas .valor { text-align: right; white-space: nowrap; }
-  .linhas .valor span { color: var(--texto-3); font-size: 13px; }
-  .linhas .atual .rotulo { color: var(--tinta); font-weight: 700; }
-  .cabeca-linhas { font-size: 12px !important; color: var(--texto-3); }
-  .cabeca-linhas span:last-child { text-align: right; }
-  .trilho { position: relative; display: block; height: 14px; }
-  .trilho.grosso { height: 26px; }
-  .barra { display: block; height: 100%; background: var(--verde); }
-  .barra.clara { background: var(--areia); }
-  .barra.escura { background: var(--tinta); }
-  .atual .barra { background: var(--verde-escuro); }
-  .atual .barra.clara { background: #a39a83; }
-  .fatores { display: flex; }
-  .seg { display: block; height: 100%; }
-  .seg.juros, .legenda-curta .juros { background: var(--tinta); }
-  .seg.vendeu, .legenda-curta .vendeu { background: #4fae73; }
-  .seg.pagou, .legenda-curta .pagou { background: repeating-linear-gradient(135deg, var(--tinta) 0 2px, var(--papel) 2px 5px); }
-  .legenda-curta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
-  .legenda-curta li { display: flex; align-items: center; gap: 6px; }
-  .legenda-curta .cor { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--tinta); }
-  .trilho.duplo { height: 18px; display: flex; flex-direction: column; justify-content: space-between; }
-  .trilho.duplo .barra { height: 8px; }
-  .barra.bruta, .legenda-curta .bruta { background: var(--areia); }
-  .atual .barra.bruta { background: #a39a83; }
-  .legenda-curta .federal { background: var(--verde); }
-  .estados-total { display: flex; }
-  .seg.uniao, .legenda-curta .uniao { background: var(--verde); }
-  .seg.resto, .legenda-curta .resto { background: #b3dfc4; }
-  .linhas.estados li { grid-template-columns: 150px minmax(0, 1fr) 160px; }
-  .linhas .cabeca-linhas span { white-space: nowrap; }
-  .linhas.estados .rotulo { color: var(--tinta); text-decoration: none; }
-  .linhas.estados .rotulo:hover { text-decoration: underline; }
-  .linhas .valor .acima { color: #a3401a; font-weight: 600; }
-  .menor-grafico { margin: 0; font-size: 14px; color: var(--texto-3); }
-  .dentro { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--tinta); }
+  .ln { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ln li { display: grid; grid-template-columns: 78px minmax(0, 1fr) 132px; gap: 12px; align-items: center; font-size: 14px; }
+  .ln .ro { color: var(--texto-3); white-space: nowrap; }
+  .ln .va { text-align: right; white-space: nowrap; }
+  .ln .va span { color: var(--texto-3); font-size: 13px; }
+  .ln .va .acima { color: #a3401a; font-weight: 600; }
+  .ln .at .ro { color: var(--tinta); font-weight: 700; }
+  .ln.estados li { grid-template-columns: 150px minmax(0, 1fr) 160px; }
+  .ln.paises li { grid-template-columns: 108px minmax(0, 1fr) 52px; }
+  .lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* A dispersão: quanto deve × quanto paga de juros */
+  .d-disp { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; overflow: visible; }
+  .d-grade { stroke: var(--regra-leve); stroke-width: 1; }
+  .d-zero { stroke: var(--tinta); stroke-width: 1.2; }
+  .d-eixo { font-size: 9.5px; fill: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .d-titulo { font-size: 10px; font-weight: 600; fill: var(--texto-2); }
+  .d-mundo { fill: var(--areia); opacity: 0.8; }
+  .d-grupo { fill: var(--verde); stroke: #fff; stroke-width: 1; }
+  .d-brasil { fill: var(--tinta); stroke: var(--marca-texto); stroke-width: 2; }
+  .d-nome { font-size: 10.5px; fill: var(--texto-2); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .d-nome-br { font-size: 12.5px; font-weight: 700; fill: var(--tinta); }
+  .leg .d-bola { border-radius: 50%; }
+  .d-quadro { position: relative; }
+  .d-disp { touch-action: pan-y; }
+  .d-mundo, .d-grupo, .d-brasil { cursor: pointer; }
+  .d-sel { stroke: var(--tinta); stroke-width: 2; opacity: 1; }
+  .d-brasil.d-sel { stroke: var(--marca-texto); stroke-width: 3; }
+  .d-dica { position: absolute; transform: translate(-50%, -100%); background: var(--tinta); color: var(--papel); padding: 7px 10px; font-size: 13px; line-height: 1.35; white-space: nowrap; pointer-events: none; z-index: 2; }
+  .d-dica strong { display: block; font-size: 14px; }
+  .d-dica span { display: block; white-space: pre; }
+  .d-dica.d-embaixo { transform: translate(-50%, 0); }
+  .d-opcoes { display: flex; gap: 0; }
+  .d-opcoes button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); cursor: pointer; }
+  .d-opcoes button + button { border-left: 0; }
+  .d-opcoes button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .so-g20 .d-mundo, .so-g20 .d-leg-mundo { display: none; }
+  .d-como { margin: 0; }
+  .ln.estados .ro { color: var(--tinta); text-decoration: none; white-space: normal; }
+  .ln.estados .ro:hover { text-decoration: underline; }
+  .tr { position: relative; display: block; height: 14px; }
+  .tr.gro { height: 26px; }
+  .tr.dup { height: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tr.dup .b { height: 8px; }
+  .tr.seg { display: flex; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.ar, .l-ar { background: var(--areia); }
+  .b.ti, .l-ti { background: var(--tinta); }
+  .b.co, .l-co { background: #4fae73; }
+  .b.cl, .l-cl { background: #b3dfc4; }
+  .b.li, .l-li { background: repeating-linear-gradient(135deg, var(--tinta) 0 2px, var(--papel) 2px 5px); }
+  .l-vd, .l-cv { background: var(--verde); }
+  .l-cj { background: var(--marca-texto); }
+  .l-cja { background: var(--marca-texto-fundo); }
+  .l-ci { background: var(--areia); }
+  .l-ct { background: var(--tinta); }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--tinta); }
+  .comp { display: flex; flex-direction: column; gap: 10px; }
+  .comp .it { display: grid; grid-template-columns: 190px minmax(0, 1fr) 120px; gap: 12px; align-items: center; font-size: 15px; }
+  .comp .it strong { text-align: right; font-family: var(--serifa); font-size: 20px; white-space: nowrap; }
 
-  /* Legenda com a fatia do último mês */
-  .legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--regra); }
-  .legenda li { display: grid; grid-template-columns: 14px minmax(0, 1fr) 64px; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--regra-leve); font-size: 14px; }
-  .legenda .cor { width: 14px; height: 14px; align-self: center; border: 1px solid rgba(0, 0, 0, 0.15); }
-  .legenda .nome span { color: var(--texto-3); font-size: 13px; }
-  .legenda .num { text-align: right; font-family: var(--serifa); font-size: 18px; font-weight: 700; }
-
-  /* Barras empilhadas, uma por ano */
-  .pilhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-  .pilhas li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 14px; }
-  .pilhas .rotulo { color: var(--texto-3); }
-  .pilhas .atual .rotulo { color: var(--tinta); font-weight: 700; }
-  .pilha { display: flex; height: 16px; }
+  /* Barra empilhada com a lista das fatias */
+  .pilha { display: flex; height: 30px; }
   .pilha span { display: block; height: 100%; }
-  .pilhas .atual .pilha { outline: 1px solid var(--tinta); outline-offset: 2px; }
+  .fatias { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--regra); }
+  .fatias li { display: grid; grid-template-columns: 14px minmax(0, 1fr) 64px; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--regra-leve); font-size: 14px; }
+  .fatias i { width: 14px; height: 14px; align-self: center; border: 1px solid rgba(0, 0, 0, 0.2); }
+  .fatias .nm span { color: var(--texto-3); font-size: 13px; }
+  .fatias .num { text-align: right; font-family: var(--serifa); font-size: 18px; font-weight: 700; }
 
-  .comparacao { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--regra); }
-  .comparacao .item { display: grid; grid-template-columns: 180px minmax(0, 1fr) 130px; gap: 12px; align-items: center; font-size: 15px; }
-  .comparacao strong { text-align: right; font-family: var(--serifa); font-size: 20px; white-space: nowrap; }
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .cv { background: var(--verde); color: #fff; }
+  .cj { background: var(--marca-texto); color: var(--tinta); }
+  .cja { background: var(--marca-texto-fundo); color: var(--tinta); }
+  .ci { background: var(--areia); color: var(--tinta); }
+  .co { background: #4fae73; color: var(--tinta); }
+  .ct { background: var(--tinta); color: #fff; }
+  .troca { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .passo { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; color: var(--texto-3); flex: 1 1 0; min-width: 0; }
+  .passo .qd { font-weight: 600; color: var(--tinta); font-size: 14px; }
+  .notas { display: flex; flex-direction: column; }
+  .nota { padding: 8px 12px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .papel { flex: 1.2 1 0; min-width: 0; border: 2px solid var(--tinta); outline: 1px solid var(--tinta); outline-offset: 3px; padding: 14px 12px; text-align: center; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--texto-2); background: var(--papel); }
+  .papel strong { font-family: var(--serifa); font-size: 19px; color: var(--tinta); }
+  .seta { flex: none; color: var(--tinta); }
+  .anos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .ano { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .ano .r { font-size: 13px; color: var(--texto-3); line-height: 1.35; }
+  .ano .r strong { display: block; color: var(--tinta); font-size: 14px; }
+  .ano .r span { display: block; white-space: nowrap; }
+  .ano .r b { font-weight: inherit; white-space: nowrap; }
+  .col { width: 100%; max-width: 104px; height: 170px; display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 2px solid var(--tinta); }
+  .col.alta { height: 236px; }
+  .col .v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; padding-bottom: 6px; }
+  .col div { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+  .etapa { display: flex; flex-direction: column; gap: 6px; }
+  .etapa .pt { font-size: 15px; font-weight: 600; }
+  .etapa .pd { font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .etapa.fim { border-top: 2px solid var(--tinta); padding-top: 12px; }
+  .qds { --q: 28px; --g: 4px; display: flex; flex-wrap: wrap; gap: var(--g); }
+  .qds.dez { max-width: calc(10 * var(--q) + 9 * var(--g)); }
+  .qds span { width: var(--q); height: var(--q); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-  .fontes { border-top: 2px solid var(--tinta); padding: 32px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  /* A conta do "e se" */
+  .sim { background: #fff; border: 1px solid var(--regra); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .sim label { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--texto-2); }
+  .sim label strong { color: var(--tinta); white-space: nowrap; }
+  .sim input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--verde); }
+  .sim .ctl { display: flex; flex-direction: column; }
+  .sim .res { border-top: 2px solid var(--tinta); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sim .res .gde { font-family: var(--serifa); font-size: 30px; line-height: 1.15; }
+  .sim .res p { margin: 0; font-size: 15px; color: var(--texto-2); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
   .fontes h2 { font-size: 26px; }
   .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
-  .fontes .menor { margin: 0; font-size: 14px; color: var(--texto-3); }
 
   @media (max-width: 900px) {
-    .cabeca { padding: 28px 0 24px; }
+    .cabeca { padding: 28px 0 22px; }
     .cabeca h1 { font-size: 40px; }
     .cabeca p { font-size: 17px; }
     .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -619,12 +1464,34 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, dados?.anoCom
     .numeros div:nth-child(2n) { border-right: 0; }
     .numeros div:nth-child(2n + 1) { padding-left: 0; }
     .numeros strong { font-size: 26px; }
-    .bloco { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
-    .texto h2 { font-size: 28px; }
-    .linhas li { grid-template-columns: 62px minmax(0, 1fr) 112px; gap: 10px; }
-    .linhas.estados li { grid-template-columns: 112px minmax(0, 1fr) 140px; }
-    .pilhas li { grid-template-columns: 62px minmax(0, 1fr); gap: 10px; }
-    .comparacao .item { grid-template-columns: 1fr auto; }
-    .comparacao .item .trilho { grid-column: 1 / -1; grid-row: 2; }
+    .cem { padding: 20px 18px; }
+    .cem h2 { font-size: 21px; }
+    .cem-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .cem-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .duas, .tres { grid-template-columns: minmax(0, 1fr); }
+    .ln li { grid-template-columns: 62px minmax(0, 1fr) 118px; gap: 8px; }
+    .ln.estados li { grid-template-columns: 104px minmax(0, 1fr) 132px; }
+    .ln.paises li { grid-template-columns: 112px minmax(0, 1fr) 52px; }
+    .duas:has(.lado) { gap: 22px; }
+    .comp .it { grid-template-columns: 1fr auto; }
+    .comp .it .tr { grid-column: 1 / -1; grid-row: 2; }
+    .troca { flex-direction: column; }
+    .troca .seta { transform: rotate(90deg); }
+    .papel { flex: none; width: 100%; }
+    .qds { --q: 24px; }
+    .ano .r { font-size: 12px; }
+    .ano .r strong { font-size: 13px; white-space: nowrap; }
+    .ano .r span { white-space: normal; }
+    .sim .ln li { grid-template-columns: 74px minmax(0, 1fr) 56px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

@@ -4,6 +4,7 @@
  * mais obras paradas, as maiores obras e as que só têm o estado (estradas do DNIT, Codevasf, universidades).
  * Dados: lib/obras-paradas.ts (pipeline/…/obras_paradas.py).
  */
+import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import ListaObras from "./ListaObras.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
@@ -32,6 +33,9 @@ const primeira = d?.datas[0] ?? "";
   <section class="obras-paradas">
     <div class="texto">
       <h2>Obras federais paradas</h2>
+      {d.n > 0
+        ? <Resposta>Sim: <strong>{d.n === 1 ? "uma obra" : `${nf.format(d.n)} obras`}</strong>, {pct(d.n / Math.max(d.ativas, 1))} das obras federais em andamento {no}, segundo o TCU.</Resposta>
+        : <Resposta><strong>Não</strong>, na lista do TCU de {mesAno(d.dataBase)}.</Resposta>}
       {d.n > 0 ? (
         <>
           <p>
@@ -65,7 +69,7 @@ const primeira = d?.datas[0] ?? "";
     {d.n > 0 && (
       <div class="dados">
         <h3>Quem paga as obras paradas</h3>
-        <ul class="barras">
+        <ul class="barras" data-lista-longa="Ver os {n} órgãos">
           {d.quemPaga.map((q, k) => (
             <li>
               <span class="lb-linha"><span>{q.nome}</span><strong class="num" title={`Custariam ${moedaCompleta(q.previsto)}`}>{nf.format(q.n)} · {moedaCurta(q.previsto)}</strong></span>
@@ -76,7 +80,7 @@ const primeira = d?.datas[0] ?? "";
         {cidades.length > 1 && (
           <>
             <h3>As cidades com mais obras paradas</h3>
-            <ol class="cidades">
+            <ol class="cidades" data-lista-longa="Ver as {n} cidades">
               {cidades.map((c) => (
                 <li>
                   <a href={caminhoCidade(c.cidade!)}>{c.cidade!.nome}</a>

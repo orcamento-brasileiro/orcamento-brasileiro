@@ -245,7 +245,7 @@ const descricao = a
               <h2>Quanto custa</h2>
               <p class="texto">
                 O que custa para o Tesouro não é o valor emprestado. É a <Termo id="subsidio-crediticio">diferença de juros</Termo>.
-                {osu && anoOsu && <> Em {anoOsu}, o governo calculou esse custo em <strong>{moedaExtenso(osu.tipos.crediticios[iOsu])}</strong> para todo o crédito com juro baixo, não só o do BNDES.</>}
+                {osu && anoOsu && <> Em {anoOsu}, o governo calculou esse custo em <strong>{moedaExtenso(osu.tipos.crediticios[iOsu])}</strong> para <a href="/credito-publico#quanto-custa">todo o crédito com juro baixo</a>, não só o do BNDES.</>}
               </p>
               {crediticios.length > 1 && (
                 <p class="texto">A maior parte vem dos fundos regionais do Norte, Nordeste e Centro-Oeste e do dinheiro do FAT, o fundo do trabalhador, que fica no BNDES.</p>

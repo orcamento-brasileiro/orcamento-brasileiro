@@ -73,6 +73,10 @@ fila_siconfi() {
   # Tesouro e Banco Central (/tesouro-e-banco-central): o balancete mensal do Banco Central (API de saldos
   # contábeis) e séries do SGS. Se o download falhar, usa a cópia em pipeline/referencia/tesouro-bc.json.
   pipe pode-falhar "Tesouro e Banco Central" tesouro-bc
+  # Crédito público (/credito-publico): séries do Banco Central (crédito com recursos direcionados, bancos públicos,
+  # juros e inadimplência) e o Orçamento de Subsídios da União. Se o download falhar, usa a cópia em
+  # pipeline/referencia/credito-publico.json.
+  pipe pode-falhar "Crédito público" credito-publico
   # CAPAG (Tesouro Transparente): aqui, e não na fila independente, para não consultar o Tesouro ao mesmo
   # tempo que o SICONFI (o servidor derrubava a conexão). Se falhar, fica a última versão boa (ver referencia.sh).
   pipe_ref "CAPAG" pipeline/referencia/capag.json site/public/data/indicadores/capag.json capag

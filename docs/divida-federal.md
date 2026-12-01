@@ -109,6 +109,13 @@ pararam em 2017 e 2019.
   lista" valia só para aquela lista. O programa pede ao FMI todos os países de uma vez (a chave sem código de
   país) e grava em `mundo` a posição do Brasil entre os que têm os três números: em 2025, 28º em dívida e 5º em
   juros, de 183 (pagam mais: Egito, Paquistão, Sri Lanka e Malawi).
+- **Dispersão.** `mundo.pontos` guarda um [código do FMI, dívida, juros] por país, para o gráfico da página; o
+  nome em português é posto pelo site (`site/src/lib/paises.ts`, com o `Intl.DisplayNames` do Node). O gráfico
+  é interativo: o ponto mais perto do mouse ou do dedo mostra o país e os números, e "Só o G20" esconde os outros. Em 2025
+  a relação é positiva mas fraca (correlação de 0,46): em geral quem deve mais paga mais, com exceções grandes.
+  Os 36 países com dívida a até 20 pontos do PIB da do Brasil pagam 3,6% do PIB na mediana; o Brasil paga 7,3%.
+  Ficam fora do quadro (0 a 220% de dívida, −1% a 10,5% de juros) o Kuwait e a Noruega, que recebem mais juros
+  do que pagam.
 - A dívida do Brasil no FMI (93,3% em 2025) é maior que a DBGG do Banco Central (78,6% em dez/2025):
   o FMI conta os títulos do Tesouro na carteira do Banco Central. Para comparar países vale a do FMI.
   Conferido em 30/11/2026: a série 4537 do SGS (DBGG na metodologia usada até 2007, a mesma do FMI) dá

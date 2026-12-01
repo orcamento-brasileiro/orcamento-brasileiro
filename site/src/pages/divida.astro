@@ -11,6 +11,7 @@ import { moedaCurta, moedaExtenso, pct } from "../lib/formato";
 import { linkExplorer } from "../lib/perfis";
 import { docEstados, NOMES_UF } from "../lib/cidades";
 import { docContas } from "../lib/contas-federal";
+import { nomePais } from "../lib/paises";
 import {
   DETENTORES, INDEXADORES, docDivida as d, fatias, gastoNoOrcamento, mesCurto, mesExtenso, pontos, ultimoMes, type DocDividaFederal,
 } from "../lib/divida-federal";
@@ -91,7 +92,34 @@ function calcular(d: DocDividaFederal) {
     const porDivida = [...lista].sort((a, b) => b.divida - a.divida);
     const porJuros = [...lista].sort((a, b) => b.juros - a.juros);
     const iDez = d.meses.indexOf(`${p.ano}-12`);
+    // A dispersão: quanto cada país deve (x) e quanto paga de juros (y). O quadro vai de 0 a 220% de dívida e de
+    // -1% a 10,5% de juros; quem recebe mais juros do que paga (fundos do petróleo) fica fora dele.
+    const X = (v: number) => 30 + (Math.min(Math.max(v, 0), 220) / 220) * 300;
+    const Y = (v: number) => 262 - ((v + 1) / 11.5) * 252;
+    const cabe = (divida: number, juros: number) => divida <= 220 && juros >= -1 && juros <= 10.5;
+    // Onde o nome fica em relação ao ponto: [dx, dy, alinhamento]. Só alguns, para os nomes não se atropelarem.
+    const NOMES: Record<string, [number, number, "start" | "end"]> = {
+      BRA: [8, -7, "start"], JPN: [-7, -7, "end"], ITA: [7, -4, "start"], USA: [-7, -6, "end"],
+      IND: [7, 3, "start"], ZAF: [-7, -4, "end"], CHN: [7, 11, "start"], TUR: [7, -5, "start"],
+    };
+    const todos = p.mundo?.pontos ?? null;
+    const noQuadro = todos ? todos.filter(([, divida, juros]) => cabe(divida, juros)) : [];
+    const doGrupo = new Set(lista.map((l) => l.cod));
+    // Os países com dívida parecida com a do Brasil (20 pontos do PIB para mais ou para menos) e o juro do meio deles.
+    const parecidos = (todos ?? []).filter(([, divida]) => Math.abs(divida - brasil.divida) <= 20).map(([, , juros]) => juros).sort((a, b) => a - b);
+    const meio = Math.floor(parecidos.length / 2);
+    const mediana = parecidos.length === 0 ? null : parecidos.length % 2 ? parecidos[meio] : (parecidos[meio - 1] + parecidos[meio]) / 2;
+    const dispersao = todos && todos.length >= 30 ? {
+      n: todos.length, fora: todos.length - noQuadro.length, outros: todos.length - lista.length,
+      parecidos: parecidos.length, mediana, pagamMais: parecidos.filter((j) => j > brasil.juros).length,
+      // os países de fora do grupo, com o nome para o balão; os do grupo são desenhados por cima, à parte
+      pontos: noQuadro.filter(([cod]) => !doGrupo.has(cod)).map(([cod, divida, juros]) => ({ x: X(divida), y: Y(juros), nome: nomePais(cod), divida, juros })),
+      grupo: lista.filter((l) => cabe(l.divida, l.juros)).map((l) => ({ ...l, x: X(l.divida), y: Y(l.juros), nome_em: NOMES[l.cod] ?? null })),
+      eixoX: [0, 50, 100, 150, 200].map((v) => ({ v, x: X(v) })),
+      eixoY: [0, 2, 4, 6, 8, 10].map((v) => ({ v, y: Y(v) })),
+    } : null;
     return {
+      dispersao,
       ano: p.ano, fonte: p.fonte, url: p.url, atualizado: p.atualizado, n: lista.length, brasil, porDivida, porJuros,
       g20: p.grupo === "G20", mundo: p.mundo ?? null,
       posDivida: porDivida.indexOf(brasil) + 1, posJuros: porJuros.indexOf(brasil) + 1,
@@ -538,6 +566,49 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                         </ol>
                       </div>
                     </div>
+                    {k.paises.dispersao && (
+                      <div class="fig" data-dispersao>
+                        <span class="fig-t">Quanto cada país deve e quanto paga de juros. Cada ponto é um país, em {k.paises.ano}</span>
+                        <div class="d-opcoes" role="group" aria-label="Quais países mostrar">
+                          <button type="button" data-ver="todos" aria-pressed="true">Todos os países</button>
+                          <button type="button" data-ver="g20" aria-pressed="false">Só o G20</button>
+                        </div>
+                        <div class="d-quadro">
+                          <svg class="d-disp" viewBox="0 0 340 300" role="img" aria-label={`Gráfico de dispersão de ${k.paises.dispersao.n} países: quanto cada um deve e quanto paga de juros, em % do PIB. O Brasil deve ${nf0.format(k.paises.brasil.divida)}% e paga ${nf1.format(k.paises.brasil.juros)}%, perto do topo; o Japão deve mais que o dobro e paga quase nada.`}>
+                            {k.paises.dispersao.eixoY.map((t) => (
+                              <>
+                                <line class:list={["d-grade", { "d-zero": t.v === 0 }]} x1="30" x2="330" y1={t.y} y2={t.y}></line>
+                                <text class="d-eixo" x="25" y={t.y + 3.5} text-anchor="end">{t.v}%</text>
+                              </>
+                            ))}
+                            {k.paises.dispersao.eixoX.map((t) => (
+                              <>
+                                <line class="d-grade" x1={t.x} x2={t.x} y1="10" y2="262"></line>
+                                <text class="d-eixo" x={t.x} y="276" text-anchor="middle">{t.v}%</text>
+                              </>
+                            ))}
+                            <text class="d-titulo" x="32" y="20">↑ paga de juros, em % do PIB</text>
+                            <text class="d-titulo" x="330" y="294" text-anchor="end">deve, em % do PIB →</text>
+                            {k.paises.dispersao.pontos.map((pt) => <circle class="d-mundo" cx={pt.x} cy={pt.y} r="2.6" data-n={pt.nome} data-d={pt.divida} data-j={pt.juros}></circle>)}
+                            {k.paises.dispersao.grupo.filter((g) => !g.brasil).map((g) => <circle class="d-grupo" cx={g.x} cy={g.y} r="4.2" data-n={g.nome} data-d={g.divida} data-j={g.juros}></circle>)}
+                            {k.paises.dispersao.grupo.filter((g) => g.brasil).map((g) => <circle class="d-brasil" cx={g.x} cy={g.y} r="6" data-n={g.nome} data-d={g.divida} data-j={g.juros}></circle>)}
+                            {k.paises.dispersao.grupo.filter((g) => g.nome_em).map((g) => (
+                              <text class:list={["d-nome", { "d-nome-br": g.brasil }]} x={g.x + g.nome_em![0]} y={g.y + g.nome_em![1]} text-anchor={g.nome_em![2]}>{g.nome}</text>
+                            ))}
+                          </svg>
+                          <div class="d-dica" role="status" hidden><strong></strong><span></span></div>
+                        </div>
+                        <ul class="leg" aria-hidden="true"><li><i class="l-ti d-bola"></i>Brasil</li><li><i class="l-vd d-bola"></i>Outros países do G20</li><li class="d-leg-mundo"><i class="l-ar d-bola"></i>Os outros {k.paises.dispersao.outros} países da base do FMI</li></ul>
+                        <p class="menor d-como">Passe o mouse ou toque num ponto para ver o país.</p>
+                        <p class="fig-n">
+                          Em geral, quem deve mais paga mais: a nuvem de pontos sobe para a direita. Mas o tamanho não explica tudo. O Japão é o que mais deve e quase não paga.
+                          {k.paises.dispersao.mediana !== null && k.paises.dispersao.mediana > 0 && (
+                            <> Os {k.paises.dispersao.parecidos} países com dívida parecida com a do Brasil (até 20 pontos do PIB a mais ou a menos) pagam, no meio da lista, {nf1.format(k.paises.dispersao.mediana)}% do PIB. O Brasil paga <strong>{nf1.format(k.paises.brasil.juros)}%</strong>{k.paises.dispersao.pagamMais > 0 && <>; só {k.paises.dispersao.pagamMais} deles {k.paises.dispersao.pagamMais === 1 ? "paga" : "pagam"} mais</>}.</>
+                          )}
+                          {k.paises.dispersao.fora > 0 && <> Ficam fora do quadro {k.paises.dispersao.fora} países que recebem mais juros do que pagam, como a Noruega.</>}
+                        </p>
+                      </div>
+                    )}
                     <p class="menor">{k.paises.g20 && "Os países do G20, sem o México: os números do FMI para ele não permitem a mesma conta dos juros. "}Dívida bruta e juros líquidos do governo geral (União, estados e prefeituras). Fonte: <a href={k.paises.url}>{k.paises.fonte}</a>, dados atualizados em {mesExtenso(k.paises.atualizado)}.</p>
                   </>
                 )}
@@ -1130,6 +1201,64 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
     }
     [juro, cresce, sobra].forEach((campo) => campo.addEventListener("input", atualiza));
   })();
+  // A dispersão: o ponto mais perto do mouse (ou do dedo) mostra o país e os números; "Só o G20" esconde os outros.
+  (() => {
+    const fig = document.querySelector("[data-dispersao]");
+    if (!fig) return;
+    const svg = fig.querySelector("svg"), quadro = fig.querySelector(".d-quadro"), dica = fig.querySelector(".d-dica");
+    const pontos = [...svg.querySelectorAll("circle[data-n]")];
+    const f = (v, casas) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    let atual = null;
+    const centro = (c) => {
+      const r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width;
+      return [r.left + c.cx.baseVal.value * k, r.top + c.cy.baseVal.value * k];
+    };
+    function perto(ev) {
+      const soGrupo = fig.classList.contains("so-g20");
+      let melhor = null, menor = 20;   // até 20 px do ponto
+      for (const c of pontos) {
+        const cinza = c.classList.contains("d-mundo");
+        if (soGrupo && cinza) continue;
+        const [x, y] = centro(c), d = Math.hypot(ev.clientX - x, ev.clientY - y);
+        // o G20 e o Brasil, desenhados por cima, ganham dos pontos cinza que ficam quase no mesmo lugar
+        const nota = d - (cinza ? 0 : 5);
+        if (d < 20 && nota < menor) { menor = nota; melhor = c; }
+      }
+      return melhor;
+    }
+    function mostra(c) {
+      if (atual) atual.classList.remove("d-sel");
+      atual = c;
+      if (!c) { dica.hidden = true; return; }
+      c.classList.add("d-sel");
+      // dois países quase no mesmo lugar (o Japão e o Sudão, por exemplo) aparecem juntos no balão
+      const [cx, cy] = centro(c), soGrupo = fig.classList.contains("so-g20");
+      const juntos = [c, ...pontos.filter((o) => {
+        if (o === c || (soGrupo && o.classList.contains("d-mundo"))) return false;
+        const [ox, oy] = centro(o);
+        return Math.hypot(ox - cx, oy - cy) < 4;
+      })].slice(0, 3);
+      const numeros = (o) => `deve ${f(o.dataset.d, 0)}% do PIB · paga ${f(o.dataset.j, 1)}% de juros`;
+      dica.querySelector("strong").textContent = juntos.map((o) => o.dataset.n).join(" e ");
+      dica.querySelector("span").textContent = juntos.length === 1 ? numeros(c) : juntos.map((o) => `${o.dataset.n}: ${numeros(o)}`).join("\n");
+      dica.hidden = false;
+      const q = quadro.getBoundingClientRect(), [x, y] = centro(c), meia = dica.offsetWidth / 2;
+      dica.style.left = `${Math.min(Math.max(x - q.left, meia), q.width - meia)}px`;
+      // perto do alto do quadro o balão desce para baixo do ponto, para não sair dele
+      const emBaixo = y - q.top < dica.offsetHeight + 14;
+      dica.classList.toggle("d-embaixo", emBaixo);
+      dica.style.top = `${y - q.top + (emBaixo ? 10 : -10)}px`;
+    }
+    svg.addEventListener("pointermove", (ev) => mostra(perto(ev)));
+    svg.addEventListener("pointerdown", (ev) => mostra(perto(ev)));
+    svg.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") mostra(null); });
+    document.addEventListener("pointerdown", (ev) => { if (!svg.contains(ev.target)) mostra(null); });
+    fig.querySelectorAll("[data-ver]").forEach((botao) => botao.addEventListener("click", () => {
+      fig.classList.toggle("so-g20", botao.dataset.ver === "g20");
+      fig.querySelectorAll("[data-ver]").forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      mostra(null);
+    }));
+  })();
   // Um link para uma pergunta fechada (por exemplo /divida#e-se) abre a pergunta.
   (() => {
     const abre = () => {
@@ -1208,6 +1337,33 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
   .ln.estados li { grid-template-columns: 150px minmax(0, 1fr) 160px; }
   .ln.paises li { grid-template-columns: 108px minmax(0, 1fr) 52px; }
   .lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* A dispersão: quanto deve × quanto paga de juros */
+  .d-disp { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; overflow: visible; }
+  .d-grade { stroke: var(--regra-leve); stroke-width: 1; }
+  .d-zero { stroke: var(--tinta); stroke-width: 1.2; }
+  .d-eixo { font-size: 9.5px; fill: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .d-titulo { font-size: 10px; font-weight: 600; fill: var(--texto-2); }
+  .d-mundo { fill: var(--areia); opacity: 0.8; }
+  .d-grupo { fill: var(--verde); stroke: #fff; stroke-width: 1; }
+  .d-brasil { fill: var(--tinta); stroke: var(--marca-texto); stroke-width: 2; }
+  .d-nome { font-size: 10.5px; fill: var(--texto-2); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .d-nome-br { font-size: 12.5px; font-weight: 700; fill: var(--tinta); }
+  .leg .d-bola { border-radius: 50%; }
+  .d-quadro { position: relative; }
+  .d-disp { touch-action: pan-y; }
+  .d-mundo, .d-grupo, .d-brasil { cursor: pointer; }
+  .d-sel { stroke: var(--tinta); stroke-width: 2; opacity: 1; }
+  .d-brasil.d-sel { stroke: var(--marca-texto); stroke-width: 3; }
+  .d-dica { position: absolute; transform: translate(-50%, -100%); background: var(--tinta); color: var(--papel); padding: 7px 10px; font-size: 13px; line-height: 1.35; white-space: nowrap; pointer-events: none; z-index: 2; }
+  .d-dica strong { display: block; font-size: 14px; }
+  .d-dica span { display: block; white-space: pre; }
+  .d-dica.d-embaixo { transform: translate(-50%, 0); }
+  .d-opcoes { display: flex; gap: 0; }
+  .d-opcoes button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); cursor: pointer; }
+  .d-opcoes button + button { border-left: 0; }
+  .d-opcoes button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .so-g20 .d-mundo, .so-g20 .d-leg-mundo { display: none; }
+  .d-como { margin: 0; }
   .ln.estados .ro { color: var(--tinta); text-decoration: none; white-space: normal; }
   .ln.estados .ro:hover { text-decoration: underline; }
   .tr { position: relative; display: block; height: 14px; }

@@ -70,6 +70,9 @@ fila_siconfi() {
   # Juros e Banco Central (/juros): séries do Banco Central, taxas do Tesouro Direto e o juro dos Estados Unidos
   # (FRED). Se o download falhar, usa a cópia em pipeline/referencia/juros.json.
   pipe pode-falhar "Juros e Banco Central" juros
+  # Tesouro e Banco Central (/tesouro-e-banco-central): o balancete mensal do Banco Central (API de saldos
+  # contábeis) e séries do SGS. Se o download falhar, usa a cópia em pipeline/referencia/tesouro-bc.json.
+  pipe pode-falhar "Tesouro e Banco Central" tesouro-bc
   # Crédito público (/credito-publico): séries do Banco Central (crédito com recursos direcionados, bancos públicos,
   # juros e inadimplência) e o Orçamento de Subsídios da União. Se o download falhar, usa a cópia em
   # pipeline/referencia/credito-publico.json.

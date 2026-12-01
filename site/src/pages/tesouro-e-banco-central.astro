@@ -1,0 +1,866 @@
+---
+/**
+ * Tesouro e Banco Central, em perguntas sempre abertas: quem é quem, onde o governo guarda o dinheiro (a conta
+ * única), por que o Banco Central não pode emprestar ao Tesouro, o que o Banco Central tem e o que deve, os títulos
+ * do Tesouro na carteira dele, as operações compromissadas e a dívida, as reservas em dólar e o lucro ou prejuízo
+ * do banco. Dados de pipeline/…/tesouro_bc.py (balancete mensal do Banco Central e séries do SGS) e de
+ * divida_federal.py (a reserva para pagar a dívida que vence e o PIB).
+ */
+import Base from "../layouts/Base.astro";
+import { docDivida } from "../lib/divida-federal";
+import { comUltimo, docTesouroBc, emQuadrados, mesDe, type DocTesouroBc } from "../lib/tesouro-bc";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf2 = nf(2);
+const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze"];
+const extenso = (n: number) => NUMEROS[n] ?? String(n);
+/** "R$ 1,86 tri", "R$ 382 bi" */
+const tri = (v: number) => (Math.abs(v) >= 999.5 ? `R$ ${nf2.format(v / 1000)} tri` : `R$ ${nf0.format(v)} bi`);
+/** "R$ 1,86 trilhão", "R$ 3,00 trilhões", "R$ 382 bilhões" */
+function triTexto(v: number): string {
+  if (Math.abs(v) >= 999.5) return `R$ ${nf2.format(v / 1000)} ${Math.abs(v) < 1995 ? "trilhão" : "trilhões"}`;
+  return `R$ ${nf0.format(v)} ${Math.abs(v) < 1.5 ? "bilhão" : "bilhões"}`;
+}
+/** "lucro de R$ 271 bilhões" ou "prejuízo de R$ 120 bilhões" */
+const lucroOuPrejuizo = (v: number) => `${v >= 0 ? "lucro" : "prejuízo"} de ${triTexto(Math.abs(v))}`;
+/** "+R$ 28 bi", "−R$ 111 bi", "R$ 0" */
+const comSinal = (v: number) => (Math.abs(v) < 0.05 ? "R$ 0" : `${v > 0 ? "+" : "−"}R$ ${nf0.format(Math.abs(v))} bi`);
+const reais = (v: number) => `R$ ${nf2.format(v)}`;
+const largura = (v: number, maior: number) => `width:${((100 * Math.abs(v)) / maior).toFixed(1)}%`;
+/** R$ bilhões que cada quadrado do balanço vale */
+const QUADRADO = 100;
+
+function calcular(d: DocTesouroBc) {
+  const b = d.balanco, t = d.titulos, r = d.reservas;
+
+  // O balanço em quadrados: as duas colunas têm o mesmo número de quadrados.
+  const n = Math.round(b.total / QUADRADO);
+  const tem = [
+    { cls: "k-tit", nome: "Tem: títulos do Tesouro", valor: b.tem.titulos },
+    { cls: "k-res", nome: "Tem: reservas em dólar, ouro e cotas no FMI", valor: b.tem.reservas },
+    { cls: "k-out", nome: "Tem: outros", valor: b.tem.outros },
+  ];
+  const deve = [
+    { cls: "k-cu", nome: "Deve: a conta única do governo", valor: b.deve.conta_unica },
+    { cls: "k-comp", nome: "Deve: empréstimos tomados dos bancos (compromissadas)", valor: b.deve.compromissadas },
+    { cls: "k-dep", nome: "Deve: depósitos dos bancos", valor: b.deve.depositos },
+    { cls: "k-mc", nome: "Deve: dinheiro em circulação", valor: b.deve.circulacao },
+    { cls: "k-out", nome: "Outras dívidas e o patrimônio do banco", valor: b.deve.outros + b.deve.patrimonio },
+  ];
+  const quadrados = (partes: { cls: string; valor: number }[]) => {
+    const qtd = emQuadrados(partes.map((p) => Math.max(0, p.valor)), n);
+    return { qtd, lista: partes.flatMap((p, i) => Array.from({ length: qtd[i] }, () => p.cls)) };
+  };
+  const qTem = quadrados(tem), qDeve = quadrados(deve);
+
+  // R$ 100 em títulos do Tesouro: quantos estão com o Banco Central.
+  const deCem = emQuadrados([t.banco_central, t.mercado], 100);
+  const carteira = [
+    { nome: "Livres", valor: d.carteira.livres },
+    { nome: "Entregues aos bancos nas compromissadas", valor: d.carteira.compromissadas },
+    { nome: "Dados em garantia e emprestados", valor: d.carteira.garantia + d.carteira.emprestimo + d.carteira.outros },
+  ].filter((x) => x.valor >= 0.5);
+
+  const tipos = [
+    { nome: "Títulos de outros países", valor: r.tipos.titulos },
+    { nome: "Depósitos em bancos de fora", valor: r.tipos.depositos },
+    { nome: "Ouro", valor: r.tipos.ouro },
+    { nome: "Outras aplicações", valor: r.tipos.outras },
+    { nome: "Cotas no FMI e em outros organismos", valor: r.tipos.organismos },
+  ].filter((x) => x.valor >= 0.5).sort((x, y) => y.valor - x.valor);
+
+  // A reserva para pagar a dívida que vence e o PIB, da página da dívida.
+  const i = docDivida ? docDivida.meses.indexOf(d.mes) : -1;
+  const liquidez = docDivida?.caixa && i >= 0 && docDivida.caixa.valor[i] ? { valor: docDivida.caixa.valor[i] as number, meses: docDivida.caixa.meses[i] } : null;
+  const pib = docDivida && i >= 0 ? docDivida.pib12[i] : null;
+
+  // A conta do "e se": as reservas em reais com o dólar mais barato ou mais caro.
+  const opcoes = [-10, 0, 10, 20].map((pct) => {
+    const preco = r.dolar * (1 + pct / 100), valor = r.usd * preco, dif = valor - r.reais;
+    const rotulo = pct === 0
+      ? `Como estava no fim de ${mesDe(d.mes)}: dólar a ${reais(preco)}. As reservas valiam`
+      : `Com o dólar ${Math.abs(pct)}% mais ${pct > 0 ? "caro" : "barato"}, a ${reais(preco)}, as reservas valeriam`;
+    const nota = pct === 0
+      ? "Escolha outro preço para ver quanto as reservas passariam a valer em reais."
+      : `São ${triTexto(Math.abs(dif))} a ${dif > 0 ? "mais" : "menos"} que em ${mesDe(d.mes)}${pib ? `: ${reais((100 * Math.abs(dif)) / pib)} de cada R$ 100 que o país produz em um ano` : ""}.`;
+    return { pct, rot: reais(preco), rotulo, valor: tri(valor), nota };
+  });
+  const padrao = opcoes.findIndex((o) => o.pct === 10);
+
+  // Das demonstrações financeiras: o resultado dividido entre o dólar e o resto, e as reservas por dentro.
+  const a = d.anual;
+  const anual = a ? a.anos.map((ano, j) => ({
+    ano, url: a.demonstracoes[j], cambial: a.resultado.cambial[j], outras: a.resultado.outras[j],
+    rendeu: a.reservas.rentabilidade[j], custou: a.reservas.captacao[j], saldo: a.reservas.resultado[j], swaps: a.reservas.derivativos[j],
+    // quanto custou manter cada R$ 100 de reservas
+    custoPct: a.reservas.captacao_pct[j],
+  })) : [];
+  const ultimoAnual = anual[anual.length - 1] ?? null;
+
+  const resultado = d.resultado.map(([ano, lucro, noBanco, tesouro]) => ({ ano, lucro, noBanco, tesouro }));
+  const maiorResultado = Math.max(1, ...resultado.map((x) => Math.abs(x.lucro)));
+  const ultimo = resultado[resultado.length - 1] ?? null, anterior = resultado[resultado.length - 2] ?? null;
+  const reserva = d.serie.reserva_resultado;
+
+  return {
+    d, b, t, r, n, tem, deve, anual, ultimoAnual, juro: a?.conta_unica ?? null, livresPct: (100 * d.carteira.livres) / d.carteira.total, qTem, qDeve, deCem, carteira, tipos, liquidez, opcoes, padrao, resultado, maiorResultado, ultimo, anterior,
+    serieConta: comUltimo(d, d.serie.conta_unica, b.deve.conta_unica),
+    serieComp: comUltimo(d, d.serie.compromissadas, b.deve.compromissadas),
+    compNaDivida: (100 * b.deve.compromissadas) / d.divida_bruta,
+    cobertos: resultado.filter((x) => x.tesouro < -0.05).map((x) => x.ano),
+    reservaAgora: reserva[reserva.length - 1] ?? 0, reservaAntes: reserva[reserva.length - 2] ?? 0,
+    cada10: (r.reais * 10) / 100,
+  };
+}
+
+const k = docTesouroBc ? calcular(docTesouroBc) : null;
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const titulo = "Tesouro e Banco Central: quem deve a quem?";
+const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da moeda. Veja onde o governo guarda o dinheiro, quanto um deve ao outro, o que são as operações compromissadas e o que as reservas em dólar fazem com as contas.";
+---
+
+<Base title={`${titulo} · Orçamento Brasileiro`} description={descricao}>
+  <div class="wrap pagina-tesouro-bc">
+    {!k ? (
+      <section class="cabeca"><h1>{titulo}</h1><p>Os dados do Tesouro e do Banco Central ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Tesouro e Banco Central · dados de {mesDe(k.d.mes)}</span>
+          <h1>{titulo}</h1>
+          <p>
+            O Tesouro Nacional é o caixa do governo. O Banco Central cuida da moeda e do juro. Os dois são do governo federal, mas têm contas separadas, e um
+            deve ao outro valores na casa dos trilhões. Esta página mostra o que cada um tem, o que cada um deve e por que isso mexe na dívida pública.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="Tesouro e Banco Central em quatro números">
+          <div><span>O caixa do governo, guardado no Banco Central</span><strong class="num">{tri(k.b.deve.conta_unica)}</strong><small>em {mesDe(k.d.mes)}</small></div>
+          <div><span>Títulos do Tesouro com o Banco Central</span><strong class="num">{tri(k.b.tem.titulos)}</strong><small>R$ {k.deCem[0]} de cada R$ 100 em títulos emitidos</small></div>
+          <div><span>O Banco Central deve aos bancos</span><strong class="num">{tri(k.b.deve.compromissadas)}</strong><small>em empréstimos de prazo curto</small></div>
+          <div><span>Reservas em dólar</span><strong class="num">US$ {nf0.format(k.r.usd)} bi</strong><small>{triTexto(k.r.reais)}, do Banco Central</small></div>
+        </section>
+
+        <section class="tres" aria-label="A relação em três números">
+          <h2>A relação em três números</h2>
+          <div class="tres-itens">
+            <div><strong class="num">{tri(k.b.tem.titulos)}</strong><span>é quanto o Tesouro deve ao Banco Central, em títulos que estão na carteira dele.</span></div>
+            <div><strong class="num">{tri(k.b.deve.conta_unica)}</strong><span>é quanto o Banco Central deve ao Tesouro: o saldo da conta onde o governo guarda o dinheiro.</span></div>
+            <div><strong class="num">R$ 0</strong><span>é quanto o Banco Central pode emprestar ao Tesouro. A Constituição proíbe.</span></div>
+          </div>
+          <p>Um não pode pagar a conta do outro. É essa separação que impede o governo de cobrir gasto criando dinheiro.</p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#quem">Quem é quem</a>
+          <a href="#tem">O que um tem do outro</a>
+          <a href="#dolar">As reservas em dólar</a>
+          <a href="#lucro">Lucro e prejuízo</a>
+          <a href="#resumo">Quem deve a quem</a>
+        </nav>
+
+        <!-- 1. Quem é quem -->
+        <section class="grupo" id="quem">
+          <h2>Quem é quem</h2>
+
+          <section class="q" id="diferenca">
+            <div class="q-cab">
+              <span class="q-p">Qual é a diferença entre o Tesouro e o Banco Central?</span>
+              <span class="q-r">
+                O Tesouro é o <strong>caixa do governo</strong>: recebe os impostos, paga as contas e pega emprestado quando falta. O Banco Central é o{" "}
+                <strong>banco dos bancos</strong>: decide o juro, põe e tira dinheiro de circulação e guarda os dólares do país.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Os dois são do governo federal. O Tesouro faz parte do Ministério da Fazenda. O Banco Central tem uma diretoria com mandato fixo, que não recebe ordem do ministro.</p>
+                <p>A separação existe para que quem gasta não seja quem cria o dinheiro.</p>
+                <p class="menor"><a href="/juros">Quem decide o juro →</a></p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th></th><th>Tesouro Nacional</th><th>Banco Central</th></tr></thead>
+                    <tbody>
+                      <tr><td>O que faz</td><td>Arrecada, paga as contas do governo e vende títulos</td><td>Decide a Selic, fiscaliza os bancos e guarda as reservas</td></tr>
+                      <tr><td>Quem manda</td><td>O ministro da Fazenda</td><td>Uma diretoria com mandato de quatro anos</td></tr>
+                      <tr><td>O que deve</td><td>A dívida pública federal</td><td>O caixa do governo, o que toma dos bancos e o dinheiro em circulação</td></tr>
+                      <tr><td>De onde vem o dinheiro</td><td>Impostos e empréstimos</td><td>Juros dos títulos e das reservas que tem</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="conta-unica">
+            <div class="q-cab">
+              <span class="q-p">Onde o governo guarda o dinheiro?</span>
+              <span class="q-r">Em uma conta só, no Banco Central: a <strong>conta única</strong>. Em {mesDe(k.d.mes)} o saldo era de {triTexto(k.b.deve.conta_unica)}.</span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Todo imposto federal que entra vai para essa conta, e todo pagamento do governo sai dela. A Constituição manda que o caixa do governo federal fique no Banco Central.</p>
+                {k.liquidez && (
+                  <p>
+                    O saldo é alto porque a maior parte é uma reserva para pagar a dívida que vence: {triTexto(k.liquidez.valor)} em {mesDe(k.d.mes)}
+                    {k.liquidez.meses ? `, o bastante para cerca de ${extenso(Math.round(k.liquidez.meses))} meses de vencimentos` : ""}.
+                  </p>
+                )}
+                {k.juro ? (
+                  <p>O Banco Central paga juro ao Tesouro sobre o saldo, pela mesma taxa que os títulos do Tesouro na carteira dele rendem. Em {k.juro.ano} foram {triTexto(k.juro.juros)}: {nf2.format(k.juro.taxa)}% no ano.</p>
+                ) : (
+                  <p>O Banco Central paga juro ao Tesouro sobre o saldo, pela mesma taxa que os títulos do Tesouro na carteira dele rendem.</p>
+                )}
+                <p class="menor"><a href="/divida">A dívida que vence e a reserva para pagá-la →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O saldo da conta única no fim de cada ano</span>
+                  <ul class="pt curta ano">
+                    {k.serieConta.map((p) => (
+                      <li class={p.atual ? "at" : undefined}><span class="no num">{p.rotulo}</span><span class="tr"><span class="b cl" style={largura(p.valor, Math.max(...k.serieConta.map((x) => x.valor)))}></span></span><span class="ce num">{tri(p.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="emprestar">
+            <div class="q-cab">
+              <span class="q-p">O Banco Central pode emprestar dinheiro ao governo?</span>
+              <span class="q-r">
+                <strong>Não.</strong> A Constituição proíbe. O Banco Central pode comprar e vender títulos do Tesouro no mercado, mas só para controlar a quantidade de
+                dinheiro na economia e o juro.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Se pudesse, o governo cobriria qualquer gasto mandando o Banco Central criar dinheiro. Mais dinheiro atrás das mesmas coisas vira inflação.</p>
+                <p>Direto do Tesouro, o Banco Central só pode comprar títulos para pôr no lugar dos que vencem na própria carteira, pelo preço do leilão do dia.</p>
+                <p>Ele também não emite títulos próprios desde {k.d.regras.sem_titulos_proprios_desde}. Quando precisa tirar dinheiro de circulação, usa os títulos do Tesouro que tem.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th>O Banco Central e o Tesouro</th><th>O que a lei diz</th></tr></thead>
+                    <tbody>
+                      <tr><td>Emprestar ao Tesouro</td><td>Proibido pela Constituição</td></tr>
+                      <tr><td>Comprar e vender títulos do Tesouro no mercado</td><td>Permitido, para regular o dinheiro em circulação e o juro</td></tr>
+                      <tr><td>Comprar títulos direto do Tesouro</td><td>Só para repor os que vencem na carteira dele</td></tr>
+                      <tr><td>Emitir títulos próprios</td><td>Proibido desde {k.d.regras.sem_titulos_proprios_desde}</td></tr>
+                      <tr><td>Guardar o caixa do governo federal</td><td>Obrigatório pela Constituição</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 2. O que um tem do outro -->
+        <section class="grupo" id="tem">
+          <h2>O que um tem do outro</h2>
+
+          <section class="q" id="tem-e-deve">
+            <div class="q-cab">
+              <span class="q-p">O que o Banco Central tem e o que ele deve?</span>
+              <span class="q-r">
+                Tem <strong>títulos do Tesouro</strong> ({triTexto(k.b.tem.titulos)}) e <strong>reservas em dólar</strong> ({triTexto(k.b.tem.reservas)}). Deve o caixa do
+                governo, o dinheiro que toma dos bancos e as notas em circulação.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>A conta de um banco central é diferente da de uma empresa. A nota de real que está na sua carteira é, na contabilidade, uma dívida dele.</p>
+                <p>Do lado do que ele deve, três linhas pesam: a conta única do governo, os empréstimos que toma dos bancos e os depósitos que os bancos são obrigados a deixar lá.</p>
+                <p class="menor">As reservas aparecem aqui com {triTexto(k.b.tem.reservas)}, acima do valor do começo da página ({triTexto(k.r.reais)}), porque esta conta inclui ouro, cotas no FMI e outras aplicações em moeda estrangeira.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O que o Banco Central tem e o que deve, em {mesDe(k.d.mes)}. Cada quadrado vale R$ {QUADRADO} bilhões.</span>
+                  <div class="bal">
+                    <div>
+                      <h4>O que tem <span>· {triTexto(k.b.total)}</span></h4>
+                      <div class="q10" role="img" aria-label={`${k.n} quadrados: ${k.tem.map((p, i) => `${k.qTem.qtd[i]} de ${p.nome.replace(/^Tem: /, "")}`).join(", ")}`}>
+                        {k.qTem.lista.map((cls) => <span class={cls}></span>)}
+                      </div>
+                    </div>
+                    <div>
+                      <h4>O que deve <span>· {triTexto(k.b.total)}</span></h4>
+                      <div class="q10" role="img" aria-label={`${k.n} quadrados: ${k.deve.map((p, i) => `${k.qDeve.qtd[i]} de ${p.nome.replace(/^Deve: /, "")}`).join(", ")}`}>
+                        {k.qDeve.lista.map((cls) => <span class={cls}></span>)}
+                      </div>
+                    </div>
+                  </div>
+                  <ul class="leg col">
+                    {[...k.tem, ...k.deve].filter((p) => p.valor >= QUADRADO / 2).map((p) => (
+                      <li><span><i class={p.cls}></i>{p.nome}</span><strong class="num">{tri(p.valor)}</strong></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="titulos">
+            <div class="q-cab">
+              <span class="q-p">Por que o Banco Central tem {triTexto(k.b.tem.titulos)} em títulos do Tesouro?</span>
+              <span class="q-r">
+                É a ferramenta de trabalho dele: boa parte está <strong>entregue aos bancos</strong> como garantia de empréstimos. De cada R$ 100 em títulos que o Tesouro
+                já emitiu, R$ {k.deCem[0]} estão com o Banco Central.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Em três casos o Tesouro entrega títulos ao Banco Central sem receber dinheiro: para cobrir prejuízo dele, quando o patrimônio do banco chega perto de zero e quando os títulos livres caem a R$ {k.d.regras.piso_livres} de cada R$ 100 da carteira.</p>
+                <p>Em {mesDe(k.d.mes)} os títulos livres eram R$ {nf0.format(k.livresPct)} de cada R$ 100 da carteira.</p>
+                <p>O Tesouro paga juros sobre eles como sobre qualquer título. Esse juro entra no resultado do Banco Central.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 100 em títulos do Tesouro. Cada quadrado vale R$ 1.</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.deCem[0]} com o Banco Central e ${k.deCem[1]} com bancos, fundos e outros investidores`}>
+                    {[...Array.from({ length: k.deCem[0] }, () => "cj"), ...Array.from({ length: k.deCem[1] }, () => "cv")].map((cls) => <span class={cls}></span>)}
+                  </div>
+                  <ul class="leg">
+                    <li><i class="cj"></i>Com o Banco Central: {tri(k.t.banco_central)}</li>
+                    <li><i class="cv"></i>Com bancos, fundos e outros investidores: {tri(k.t.mercado)}</li>
+                  </ul>
+                  <h4 class="sub">Os títulos do Banco Central, por uso</h4>
+                  <ul class="pt curta">
+                    {k.carteira.map((x) => (
+                      <li><span class="no">{x.nome}</span><span class="tr"><span class="b am" style={largura(x.valor, Math.max(...k.carteira.map((y) => y.valor)))}></span></span><span class="ce num">{tri(x.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="compromissadas">
+            <div class="q-cab">
+              <span class="q-p">O que são as operações compromissadas?</span>
+              <span class="q-r">
+                São <strong>empréstimos de prazo curto</strong> que o Banco Central toma dos bancos, entregando títulos do Tesouro como garantia. Servem para tirar
+                dinheiro de circulação. Em {mesDe(k.d.mes)} somavam {triTexto(k.b.deve.compromissadas)}.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Quando sobra dinheiro nos bancos, o juro entre eles cai abaixo da Selic. O Banco Central então pega esse dinheiro emprestado e paga a Selic por ele.</p>
+                <p>Sobra dinheiro, por exemplo, quando o governo gasta mais do que arrecada sem vender títulos, ou quando o Banco Central compra dólares.</p>
+                <p>Por isso gastar o saldo da conta única não evita dívida: o dinheiro que sai da conta vai parar nos bancos, e o Banco Central o recolhe com compromissadas.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Como funciona</span>
+                  <ol class="passos">
+                    <li><span><strong>Sobra dinheiro nos bancos</strong>O juro entre eles ameaça cair abaixo da Selic.</span></li>
+                    <li><span><strong>O Banco Central toma emprestado</strong>Entrega títulos do Tesouro e fica com o dinheiro.</span></li>
+                    <li><span><strong>Paga a Selic</strong>O banco recebe o juro pelo tempo combinado: um dia, três meses ou seis meses.</span></li>
+                    <li><span><strong>No fim do prazo, desfaz</strong>Devolve o dinheiro, pega os títulos de volta e, se preciso, repete.</span></li>
+                  </ol>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Operações compromissadas no fim de cada ano</span>
+                  <ul class="pt curta ano">
+                    {k.serieComp.map((p) => (
+                      <li class={p.atual ? "at" : undefined}><span class="no num">{p.rotulo}</span><span class="tr"><span class="b vm" style={largura(p.valor, Math.max(...k.serieComp.map((x) => x.valor)))}></span></span><span class="ce num">{tri(p.valor)}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="na-divida">
+            <div class="q-cab">
+              <span class="q-p">Isso entra na dívida pública?</span>
+              <span class="q-r">
+                As compromissadas, sim: são <strong>R$ {nf0.format(k.compNaDivida)} de cada R$ 100</strong> da dívida bruta. Os títulos parados na carteira do Banco Central,
+                não, na conta brasileira.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>A dívida bruta, de {triTexto(k.d.divida_bruta)}, soma os títulos do Tesouro que estão com o público, as compromissadas e o que estados e prefeituras devem.</p>
+                <p>Os títulos que o Banco Central tem e não usou ficam de fora: é o governo devendo a ele mesmo. O FMI conta todos, e por isso a dívida do Brasil aparece maior nas comparações entre países.</p>
+                <p class="menor"><a href="/divida#quanto">A dívida bruta, a líquida e a conta do FMI →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Em {mesDe(k.d.mes)}</span>
+                  <div class="par primeiro"><span>Dívida bruta do governo</span><strong class="num">{tri(k.d.divida_bruta)}</strong></div>
+                  <div class="par"><span>Dentro dela: compromissadas do Banco Central</span><strong class="num">{tri(k.b.deve.compromissadas)}</strong></div>
+                  <div class="par"><span>Fora dela: títulos livres na carteira do Banco Central</span><strong class="num">{tri(k.d.carteira.livres)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 3. As reservas em dólar -->
+        <section class="grupo" id="dolar">
+          <h2>As reservas em dólar</h2>
+
+          <section class="q" id="reservas">
+            <div class="q-cab">
+              <span class="q-p">O que são as reservas, e de quem são?</span>
+              <span class="q-r">
+                São <strong>US$ {nf0.format(k.r.usd)} bilhões</strong> que o Banco Central guarda em títulos de outros países, depósitos e ouro. São do Banco Central, não do
+                Tesouro: o governo não pode gastá-las no orçamento.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Servem de seguro. Numa crise, quando o dólar dispara, o Banco Central vende dólares e garante que o país paga o que deve lá fora.</p>
+                <p>A maior parte está em títulos de governos de outros países, que rendem o juro de lá.</p>
+                <p class="menor"><a href="/divida">O que as reservas fazem com a dívida líquida →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O que o Banco Central tem em moeda estrangeira, em {mesDe(k.d.mes)}</span>
+                  <ul class="pt curta">
+                    {k.tipos.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}><span class="no">{x.nome}</span><span class="tr"><span class="b am" style={largura(x.valor, k.tipos[0].valor)}></span></span><span class="ce num">{tri(x.valor)}</span></li>
+                    ))}
+                  </ul>
+                  <p class="fig-n">Em reais, como está no balancete do banco. O dólar fechou {mesDe(k.d.mes)} a {reais(k.r.dolar)}.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="dolar-sobe">
+            <div class="q-cab">
+              <span class="q-p">O que acontece com as contas quando o dólar sobe?</span>
+              <span class="q-r">
+                As reservas passam a valer <strong>mais em reais</strong>. Cada 10% de alta do dólar soma cerca de {triTexto(k.cada10)} ao que o Banco Central tem. Quando o
+                dólar cai, acontece o contrário.
+              </span>
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>É por isso que a dívida líquida cai quando o real perde valor: a dívida é quase toda em reais, e as reservas são em dólar.</p>
+                <p>O ganho é no papel. Só vira dinheiro se o Banco Central vender os dólares.</p>
+                {k.d.swaps !== null && (
+                  <p>
+                    Uma parte do ganho é devolvida. O Banco Central tem contratos com os bancos em que paga a alta do dólar e recebe juro, os swaps cambiais: eram US$ {nf0.format(k.d.swaps)} bilhões em {mesDe(k.d.mes)}.
+                    Quando o dólar sobe, ele perde nesses contratos; quando cai, ganha.
+                  </p>
+                )}
+                <p class="menor">A conta do "e se" mexe só no preço do dólar aplicado às reservas. Não inclui os swaps.</p>
+              </div>
+              <div class="gr">
+                <div class="fig" id="e-se-dolar">
+                  <span class="fig-t">E se o dólar estivesse em...</span>
+                  <div class="opc" role="group" aria-label="Escolha o preço do dólar">
+                    {k.opcoes.map((o, i) => <button type="button" class="num" data-ese={i} aria-pressed={i === k.padrao ? "true" : "false"}>{o.rot}</button>)}
+                  </div>
+                  {k.opcoes.map((o, i) => (
+                    <div class="painel" data-ese-painel={i} hidden={i !== k.padrao}>
+                      <span class="fig-n">{o.rotulo}</span>
+                      <strong class="gde num">{o.valor}</strong>
+                      <p class="fig-n">{o.nota}</p>
+                    </div>
+                  ))}
+                  <p class="fig-n rodape">Conta simples: os US$ {nf0.format(k.r.usd)} bilhões das reservas vezes o preço do dólar.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="custo">
+            <div class="q-cab">
+              <span class="q-p">Quanto custa manter as reservas?</span>
+              {k.ultimoAnual ? (
+                <span class="q-r">
+                  Em {k.ultimoAnual.ano}, <strong>{triTexto(k.ultimoAnual.custou)}</strong>
+                  {k.ultimoAnual.custoPct !== null && <>: {reais(k.ultimoAnual.custoPct)} para cada R$ 100 guardados</>}. É o juro do dinheiro que o Banco Central deve para
+                  ter as reservas. Do outro lado da conta entra o que elas renderam, que depende do dólar.
+                </span>
+              ) : (
+                <span class="q-r">Elas rendem o juro de outros países. O dinheiro usado para comprá-las custa a Selic, que é mais alta. <strong>A diferença é o custo</strong> do seguro.</span>
+              )}
+            </div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Para comprar dólares, o Banco Central põe reais em circulação. Para o juro não cair, recolhe esses reais com compromissadas, pagando a Selic.</p>
+                <p>O que as reservas rendem, em reais, soma o juro que elas pagam lá fora e a mudança do preço do dólar. Com o dólar em alta, o rendimento passa do custo. Com o dólar em queda, fica abaixo.</p>
+                {k.ultimoAnual && (
+                  <p>
+                    Em {k.ultimoAnual.ano}, as reservas {k.ultimoAnual.rendeu >= 0 ? "renderam" : "perderam"} {triTexto(Math.abs(k.ultimoAnual.rendeu))} em reais e custaram {triTexto(k.ultimoAnual.custou)}:
+                    a conta fechou com {k.ultimoAnual.saldo >= 0 ? "ganho" : "perda"} de {triTexto(Math.abs(k.ultimoAnual.saldo))}.
+                  </p>
+                )}
+                <p class="menor">O ganho ou a perda com o preço do dólar é no papel: não é dinheiro que entrou ou saiu.</p>
+              </div>
+              <div class="gr">
+                {k.anual.length > 0 ? (
+                  <>
+                    <div class="tbx">
+                      <table class="tb">
+                        <thead><tr><th>Ano</th><th>O que as reservas renderam em reais</th><th>O que custou mantê-las</th><th>A diferença</th></tr></thead>
+                        <tbody>
+                          {k.anual.map((x) => (
+                            <tr class={x === k.ultimoAnual ? "marco" : undefined}>
+                              <td>{x.ano}</td><td>{comSinal(x.rendeu)}</td><td>{comSinal(-x.custou)}</td><td><strong>{comSinal(x.saldo)}</strong></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="menor">A conta é do próprio Banco Central, nas notas das demonstrações financeiras de cada ano.</p>
+                  </>
+                ) : (
+                  <p class="falta">Ainda sem dado no site: quanto as reservas custaram em cada ano.</p>
+                )}
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 4. Lucro e prejuízo -->
+        {k.ultimo && (
+          <section class="grupo" id="lucro">
+            <h2>Lucro e prejuízo</h2>
+
+            <section class="q" id="resultado">
+              <div class="q-cab">
+                <span class="q-p">O Banco Central dá lucro?</span>
+                <span class="q-r">
+                  Depende do dólar.{k.anterior && <> Em {k.anterior.ano} teve <strong>{lucroOuPrejuizo(k.anterior.lucro)}</strong>.</>} Em {k.ultimo.ano},{" "}
+                  <strong>{lucroOuPrejuizo(k.ultimo.lucro)}</strong>.
+                </span>
+              </div>
+              <div class="q-c">
+                <div class="tx">
+                  <p>O Banco Central recebe juros dos títulos do Tesouro e das reservas. Paga juros nas compromissadas e sobre a conta única. E ganha ou perde, no papel, toda vez que o dólar muda de preço.</p>
+                  {k.ultimoAnual && k.ultimoAnual.ano === k.ultimo.ano ? (
+                    <p>
+                      Em {k.ultimo.ano}, as operações com dólar (as reservas e os swaps) deram {lucroOuPrejuizo(k.ultimoAnual.cambial)}. Todas as outras, somadas, deram {lucroOuPrejuizo(k.ultimoAnual.outras)}.
+                      É o sobe e desce do dólar que decide o resultado do ano.
+                    </p>
+                  ) : (
+                    <p>Como as reservas são grandes, o sobe e desce do dólar pesa muito no resultado do ano.</p>
+                  )}
+                  <p>Lucro do Banco Central não é sinal de boa gestão, e prejuízo não é sinal de má.</p>
+                  {k.d.resultado_parcial !== null && (
+                    <p class="menor">Em {k.d.mes.slice(0, 4)}, até {mesDe(k.d.mes).split(" de ")[0]}, o balancete mostra {lucroOuPrejuizo(k.d.resultado_parcial)}. O número do ano só fecha em dezembro.</p>
+                  )}
+                </div>
+                <div class="gr">
+                  <div class="fig">
+                    <span class="fig-t">O resultado do Banco Central, ano a ano</span>
+                    <ul class="pt curta ano larga">
+                      {k.resultado.map((x) => (
+                        <li><span class="no num">{x.ano}</span><span class="tr"><span class={x.lucro >= 0 ? "b" : "b vm"} style={largura(x.lucro, k.maiorResultado)}></span></span><span class="ce num">{lucroOuPrejuizo(x.lucro).replace("bilhões", "bi").replace("bilhão", "bi")}</span></li>
+                      ))}
+                    </ul>
+                    <ul class="leg"><li><i class="cv"></i>Lucro</li><li><i class="l-vm"></i>Prejuízo</li></ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="q" id="destino">
+              <div class="q-cab">
+                <span class="q-p">Para onde vai o lucro, e quem cobre o prejuízo?</span>
+                <span class="q-r">
+                  O lucro vai para o <strong>Tesouro</strong>, que só pode usá-lo para pagar dívida. A parte que veio do dólar fica guardada numa reserva. O prejuízo sai primeiro
+                  dessa reserva, depois do patrimônio do banco, e o que faltar o Tesouro cobre com títulos.
+                </span>
+              </div>
+              <div class="q-c">
+                <div class="tx">
+                  <p>A regra é de uma lei de 2019. Antes dela, o ganho com o dólar ia inteiro para o Tesouro, e a perda era coberta por ele.</p>
+                  <p>O patrimônio do banco só cobre prejuízo até sobrar R$ {nf2.format(k.d.regras.piso_patrimonio)} para cada R$ 100 do que ele tem.{k.cobertos.length > 0 && ` Em ${lista.format(k.cobertos.map(String))}, a reserva e o patrimônio não bastaram, e o Tesouro cobriu o resto.`}</p>
+                  {k.ultimo.lucro < 0 && Math.abs(k.ultimo.tesouro) < 0.05 && (
+                    <p>Em {k.ultimo.ano}, o prejuízo de {triTexto(Math.abs(k.ultimo.lucro))} saiu da reserva, que caiu de {triTexto(k.reservaAntes)} para {triTexto(k.reservaAgora)}. O Tesouro não precisou cobrir.</p>
+                  )}
+                  {k.ultimo.lucro < 0 && k.ultimo.tesouro < -0.05 && (
+                    <p>Em {k.ultimo.ano}, do prejuízo de {triTexto(Math.abs(k.ultimo.lucro))}, o Tesouro cobriu {triTexto(Math.abs(k.ultimo.tesouro))}.</p>
+                  )}
+                  {k.ultimo.lucro > 0 && (
+                    <p>Em {k.ultimo.ano}, do lucro de {triTexto(k.ultimo.lucro)}, {triTexto(Math.max(0, k.ultimo.noBanco))} ficaram na reserva e {triTexto(Math.max(0, k.ultimo.tesouro))} foram para o Tesouro.</p>
+                  )}
+                </div>
+                <div class="gr">
+                  <div class="tbx">
+                    <table class="tb">
+                      <thead><tr><th>Ano</th><th>Resultado</th><th>Ficou no banco ou saiu das reservas dele</th><th>Foi para o Tesouro ou veio dele</th></tr></thead>
+                      <tbody>
+                        {k.resultado.map((x) => (
+                          <tr class={x === k.ultimo ? "marco" : undefined}>
+                            <td>{x.ano}</td><td><strong>{comSinal(x.lucro)}</strong></td><td>{comSinal(x.noBanco)}</td><td>{comSinal(x.tesouro)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="menor">Com sinal de mais, lucro, dinheiro guardado no banco e dinheiro pago ao Tesouro. Com sinal de menos, prejuízo, reserva gasta e valor coberto pelo Tesouro.</p>
+                </div>
+              </div>
+            </section>
+          </section>
+        )}
+      </>
+    )}
+  </div>
+
+  {k && (
+    <>
+      <section class="fecho" id="resumo">
+        <div class="wrap">
+          <h2>Então, quem deve a quem?</h2>
+          <div class="cols">
+            <div>
+              <h3>O Tesouro deve {tri(k.b.tem.titulos)} ao Banco Central</h3>
+              <p>Em títulos que estão na carteira dele. O Tesouro paga juros por eles, e o Banco Central os usa para controlar o dinheiro em circulação.</p>
+            </div>
+            <div>
+              <h3>O Banco Central deve {tri(k.b.deve.conta_unica)} ao Tesouro</h3>
+              <p>É o caixa do governo, guardado na conta única. A maior parte é reserva para pagar a dívida que vence.</p>
+            </div>
+            <div>
+              <h3>E deve {tri(k.b.deve.compromissadas)} aos bancos</h3>
+              <p>São as compromissadas. Essa parte entra na dívida bruta, mesmo sem o Tesouro ter vendido nenhum título.</p>
+            </div>
+          </div>
+          <p class="segue">
+            Continue: <a href="/divida">a dívida pública</a> · <a href="/juros">quem decide o juro?</a> · <a href="/contas">as contas fecham?</a> ·{" "}
+            <a href="/regra-fiscal">a regra fiscal</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>Banco Central, <a href={k.d.saldos.pagina}>saldos contábeis mensais</a> (o balancete do banco): a conta única, os títulos do Tesouro, as compromissadas, o que o banco tem em moeda estrangeira e o resultado de cada ano.</li>
+            <li>Banco Central, <a href="https://www3.bcb.gov.br/sgspub/">Sistema Gerenciador de Séries Temporais</a>: as reservas em dólar, o preço do dólar, os títulos do Tesouro emitidos e a dívida bruta.</li>
+            {k.liquidez && <li>Tesouro Nacional, Relatório Mensal da Dívida: a reserva para pagar a dívida que vence, como na página da <a href="/divida">dívida</a>.</li>}
+            {k.d.anual && (
+              <li>
+                Banco Central, <a href={k.d.anual.pagina}>demonstrações financeiras</a> de {k.anual.map((x, j) => <>{j > 0 && ", "}<a href={x.url}>{x.ano}</a></>)}: o resultado dividido entre o dólar e as outras
+                operações, o custo de manter as reservas e o juro pago sobre a conta única.
+              </li>
+            )}
+            <li><a href={k.d.regras.constituicao_url}>{k.d.regras.constituicao}</a> e <a href={k.d.regras.lrf_url}>{k.d.regras.lrf}</a>: o que o Banco Central pode e não pode fazer com o Tesouro.</li>
+            <li><a href={k.d.regras.lei_url}>{k.d.regras.lei}</a>: para onde vai o lucro do Banco Central, quem cobre o prejuízo e quando o Tesouro entrega títulos a ele. A regra de antes está na <a href={k.d.regras.lei_anterior_url}>{k.d.regras.lei_anterior}</a>.</li>
+            <li><a href={k.d.regras.remuneracao_url}>{k.d.regras.remuneracao}</a>: o juro da conta única.</li>
+          </ul>
+          <p class="menor">
+            Calculados aqui: os quadrados, o resultado de cada ano (as receitas menos as despesas do balancete de dezembro), o que ficou no banco e o que foi para o
+            Tesouro, e a conta do "e se". Não precisa acreditar na gente: <a href="/data/federal/tesouro-bc.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<script is:inline>
+  // A conta do "e se": cada botão mostra o painel do seu preço. Sem JavaScript, fica o dólar 10% mais caro.
+  (() => {
+    const el = document.getElementById("e-se-dolar");
+    if (!el) return;
+    const botoes = el.querySelectorAll("[data-ese]"), paineis = el.querySelectorAll("[data-ese-painel]");
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
+    }));
+  })();
+</script>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 940px; }
+  .cabeca h1 { font-size: 60px; line-height: 1; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .falta { margin: 0; border: 1px dashed var(--texto-3); padding: 14px 16px; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+
+  .tr { position: relative; display: block; height: 16px; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.cl { background: #4fae73; }
+  .b.ar { background: #c3bba7; }
+  .b.vm, .l-vm { background: #a3401a; }
+  /* Projeção: a mesma cor, listrada */
+  .b.pj, .l-pj { background: repeating-linear-gradient(135deg, #a3401a 0 4px, #d9a58f 4px 8px); }
+  .b.am { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { display: inline-block; width: 14px; height: 14px; }
+
+  /* Partes de um total: nome | barra | R$ | de cada R$ 100. A lista curta não tem a última coluna. */
+  .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pt li, .pt-c { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 84px 76px; gap: 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .pt.curta li { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 84px; }
+  .pt .no small { display: block; font-size: 12px; line-height: 1.35; color: var(--texto-3); font-weight: 400; }
+  .pt .bi { text-align: right; color: var(--texto-3); white-space: nowrap; }
+  .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pt .at .no, .pt .at .ce { font-weight: 700; }
+  .pt-c { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+  .pt.ano li, .pt-c.ano { grid-template-columns: 44px minmax(0, 1fr) 84px 96px; }
+  .pt.ano .no { color: var(--texto-3); }
+  .pt-c span:nth-child(3), .pt-c span:nth-child(4) { text-align: right; }
+
+  /* Cem quadrados: cada um vale R$ 1 de cada R$ 100 */
+  .q100 { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+  .q100 span { display: block; aspect-ratio: 1; }
+  .cv { background: var(--verde); }
+  .co { background: #4fae73; }
+  .cj { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .ci { background: var(--papel-escuro); }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .fig .rodape { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par.primeiro { border-top: 0; padding-top: 0; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); white-space: nowrap; }
+
+  /* A conta do "e se" */
+  .opc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opc button { min-height: 44px; min-width: 86px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; }
+  .opc button:hover { background: var(--papel-escuro); }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .painel { display: flex; flex-direction: column; gap: 6px; }
+  .painel[hidden] { display: none; }
+  .painel .gde { font-size: 40px; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .tb tr.marco td { background: var(--marca-texto-fundo); }
+  /* Tabela de texto: colunas alinhadas à esquerda, com quebra de linha */
+  .tb.txt th, .tb.txt td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.45; color: var(--texto-2); }
+  .tb.txt td:first-child { font-weight: 600; color: var(--tinta); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 36px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .fig { padding: 16px 14px; }
+    .q100 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .pt li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
+    .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }
+    .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .pt-c { display: none; }
+    .par strong { font-size: 21px; }
+    .tb { font-size: 13px; }
+    .tb th, .tb td { padding: 8px 5px; }
+    .tb th:first-child, .tb td:first-child { padding-left: 0; }
+    .tb td strong { font-size: 15px; }
+    .opc button { min-width: 70px; padding: 0 10px; }
+    .painel .gde { font-size: 34px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Séries por ano: rótulo | barra | valor */
+  .pt.curta.ano li { grid-template-columns: 76px minmax(0, 1fr) 96px; }
+  .pt.curta.ano.larga li { grid-template-columns: 44px minmax(0, 1fr) 170px; }
+  .l-vm { background: #a3401a; }
+
+  /* O balanço em quadrados: o que tem e o que deve, lado a lado */
+  .bal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .bal h4, .fig h4.sub { margin: 0 0 8px; font: 600 13px var(--sans); color: var(--tinta); letter-spacing: 0; }
+  .bal h4 span { font-weight: 400; color: var(--texto-3); }
+  .fig h4.sub { margin: 4px 0 0; }
+  .q10 { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+  .q10 span { display: block; aspect-ratio: 1; }
+  .k-tit { background: var(--verde); }
+  .k-res { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .k-cu { background: #4fae73; }
+  .k-comp { background: #a3401a; }
+  .k-dep { background: #c3bba7; }
+  .k-mc { background: #8a8475; }
+  .k-out { background: var(--papel-escuro); outline: 1px solid var(--regra); outline-offset: -1px; }
+  .leg i { flex: none; }
+  .leg.col { flex-direction: column; gap: 5px; }
+  .leg.col li { justify-content: space-between; gap: 10px; }
+  .leg.col li span { display: flex; align-items: center; gap: 6px; }
+  .leg.col strong { color: var(--tinta); white-space: nowrap; }
+
+  .passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; counter-reset: passo; }
+  .passos li { counter-increment: passo; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--regra-leve); font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+  .passos li:first-child { border-top: 0; padding-top: 0; }
+  .passos li::before { content: counter(passo); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--tinta); color: var(--papel); font-weight: 600; font-size: 14px; }
+  .passos li strong { display: block; color: var(--tinta); }
+
+  @media (max-width: 900px) {
+    .bal { grid-template-columns: minmax(0, 1fr); }
+    .pt.curta.ano li, .pt.curta.ano.larga li { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+</style>

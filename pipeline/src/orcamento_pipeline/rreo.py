@@ -11,6 +11,8 @@ despesa empenhada, liquidada e paga, acumuladas desde janeiro.
 
 O bimestre de referência é o último cujo prazo de entrega (30 dias depois do fim do
 bimestre) já passou, o mesmo para todos os entes, para os números serem comparáveis.
+Na publicação, ele só vale quando o cache já tem ao menos metade dos entes do bimestre
+anterior (ver bimestre_a_publicar): até lá fica o anterior.
 Quem não entregou esse bimestre fica de fora. O mesmo bimestre do ano anterior também
 é baixado, para comparar o ritmo (nos municípios, só com `--ano-anterior`).
 
@@ -43,6 +45,8 @@ PASTA_SAIDA = c.RAIZ / "site" / "public" / "data" / "mapa"
 SAIDA = PASTA_SAIDA / "parcial.json"
 MESES = ["fevereiro", "abril", "junho", "agosto", "outubro", "dezembro"]
 PRAZO_DIAS = 30
+# A publicação só passa para o bimestre novo quando o cache dele tem ao menos esta parte dos entes do anterior.
+COBERTURA_MINIMA = 0.5
 LIMITE_SIMPLIFICADO = 50_000  # habitantes
 
 # (identificador da conta, coluna) -> campo. Valores acumulados no ano, sem intraorçamentárias.
@@ -86,6 +90,25 @@ def bimestre_de_referencia(hoje: date) -> tuple[int, int]:
         if fim + timedelta(days=PRAZO_DIAS) < hoje:
             return ano, bim
         ano, bim = (ano - 1, 6) if bim == 1 else (ano, bim - 1)
+
+
+def bimestre_a_publicar(referencia: tuple[int, int], com_relatorio) -> tuple[int, int]:
+    """O bimestre que a publicação mostra: o de referência, a não ser que o cache dele ainda tenha menos da
+    metade dos entes que o bimestre anterior tem. Aí fica o anterior.
+
+    No dia em que o prazo vence (1/12, por exemplo) o bimestre de referência muda, mas os municípios só entram
+    no cache quando o bimestral.yml termina de consultá-los (umas duas horas) e publica o release. Nesse meio
+    tempo a publicação saía com 0 municípios, e a conferência dos dados, com razão, barrava o site inteiro.
+
+    `com_relatorio(ano, bimestre)` devolve quantos entes têm o relatório no cache."""
+    ano, bim = referencia
+    antes = (ano - 1, 6) if bim == 1 else (ano, bim - 1)
+    return antes if com_relatorio(*referencia) < COBERTURA_MINIMA * com_relatorio(*antes) else referencia
+
+
+def entes_no_cache(ano: int, bimestre: int) -> int:
+    """Quantos entes têm o relatório desse bimestre no cache (resposta vazia não conta)."""
+    return sum(1 for itens in c.CacheAno(f"{ano}-b{bimestre}", anexo=PASTA, filtro=filtro).dados.values() if itens)
 
 
 def tipos_para(esfera: str, populacao: int) -> tuple[str, ...]:
@@ -173,6 +196,11 @@ def main() -> None:
     args = p.parse_args()
     c.CHAMADAS.restantes = args.max_chamadas
     ano, bim = map(int, args.bimestre.split("-")) if args.bimestre else bimestre_de_referencia(date.today())
+    # Na publicação (sem --municipios, que é o que enche o cache), o bimestre novo só entra quando tem dados.
+    if not args.bimestre and not args.municipios and (ano, bim) != (escolhido := bimestre_a_publicar((ano, bim), entes_no_cache)):
+        print(f"  aviso: o cache de {ano}-b{bim} ainda tem menos da metade dos entes de {escolhido[0]}-b{escolhido[1]}; "
+              f"fica {escolhido[0]}-b{escolhido[1]} até o bimestral.yml trazer os municípios", flush=True)
+        ano, bim = escolhido
 
     entes = c.baixar_entes()
     grupos = {"uf": [e for e in entes if e["esfera"] in ("E", "D")], "mun": [e for e in entes if e["esfera"] == "M"]}

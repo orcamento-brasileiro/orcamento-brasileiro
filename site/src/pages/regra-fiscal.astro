@@ -177,12 +177,11 @@ const descricao = r && k
         <section class="grupo" id="como">
           <h2>Como funciona</h2>
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">O que é a regra fiscal?</span>
               <span class="q-r">São <strong>dois freios</strong> que a lei põe no governo federal: um limite para o gasto e uma meta para o que sobra ou falta nas contas.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Um governo pode gastar mais do que arrecada pegando dinheiro emprestado. Se faz isso sempre, a dívida cresce e os juros sobem. A regra fiscal existe para pôr um limite nesse caminho.</p>
@@ -197,14 +196,13 @@ const descricao = r && k
                 <p class="menor">O primeiro freio olha só para o gasto. O segundo olha para a diferença entre a arrecadação e o gasto. O governo tem de respeitar os dois.</p>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" open>
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">Quanto o gasto pode crescer?</span>
               <span class="q-r"><strong>{r.regra.parcela}% do quanto a arrecadação cresceu</strong> acima da inflação. E nunca menos de {porcento(r.regra.piso)} nem mais de {porcento(r.regra.teto)} ao ano.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A conta tem duas etapas.</p>
@@ -255,14 +253,13 @@ const descricao = r && k
                 )}
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">O que é a meta?</span>
               <span class="q-r">É quanto tem de sobrar nas contas antes dos juros. Em {k.atual.ano}: <strong>{sobraOuFalta(k.atual.meta)}</strong>, com tolerância de {faixaTexto(k.atual).replace(/ bi/g, " bilhões")}.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A meta compara o que o governo arrecada com o que gasta, sem contar os juros da dívida: é o <Termo id="resultado-primario">resultado primário</Termo>. Se sobra, é superávit primário. Se falta, é déficit primário.</p>
@@ -292,23 +289,22 @@ const descricao = r && k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 2. Está sendo cumprida? -->
         <section class="grupo" id="cumprida">
           <h2>Está sendo cumprida?</h2>
 
-          <details class="q" open>
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">A meta foi cumprida?</span>
               <span class="q-r">
                 {k.todosCumpriram
                   ? <>Na conta oficial, sim, em {lista.format(k.fechados.map((a) => String(a.ano)))}. Mas só <strong>depois dos descontos</strong> que a lei permite: sem eles, faltaram {lista.format(k.fechados.map((a) => extenso(a.resultado)))}.</>
                   : <>Depende do ano. O que conta para a meta é o resultado <strong>depois dos descontos</strong> que a lei permite.</>}
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Há dois números para o mesmo ano. O primeiro é quanto faltou de verdade nas contas. O segundo é o que conta para a meta, depois de tirar os gastos que a lei ou a Justiça mandou não contar.</p>
@@ -362,14 +358,13 @@ const descricao = r && k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">Que descontos são esses?</span>
               <span class="q-r">Gastos que a lei ou a Justiça mandou não contar na meta. Em {k.atual.ano} são <strong>{extenso(k.atual.descontos_total)}</strong>, e {extenso(k.descontosAtual[0][1])} deles são {minuscula(k.descontosAtual[0][0])}.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p><Termo id="precatorio">Precatórios</Termo> são dívidas que o governo perdeu na Justiça e é obrigado a pagar. A parte deles que passa de um teto fica fora da conta da meta.</p>
@@ -395,14 +390,13 @@ const descricao = r && k
                 </ol>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">O limite de gasto vale para tudo?</span>
               <span class="q-r">Não. Em {k.atual.ano}, <strong>{extenso(k.atual.fora_total)}</strong> de gastos ficam fora do limite, além dos repasses a estados e prefeituras. Em {k.comResultado[0].ano}, eram {extenso(k.comResultado[0].fora_total)}.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O limite cobre a maior parte do gasto, mas não todo. Em {k.comResultado[0].ano}, de cada R$ 100 de gasto do governo federal, sem contar os repasses, R$ {numero.nf0.format(parteDentro(k.comResultado[0]) * 100)} estavam dentro do limite. Em {k.atual.ano}, são R$ {numero.nf0.format(parteDentro(k.atual) * 100)}.</p>
@@ -429,19 +423,18 @@ const descricao = r && k
                 <p class="menor">"Gastos de emergência" são os créditos extraordinários, abertos para despesas urgentes e imprevistas.</p>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 3. Quando a conta aperta -->
         <section class="grupo" id="aperta">
           <h2>Quando a conta aperta</h2>
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">O que o governo faz quando a conta não fecha?</span>
               <span class="q-r">Segura gasto que já estava autorizado. Em {mesDe(k.ultima.data)}, havia <strong>{extenso(segurado(k.ultima), 1)}</strong> segurados.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A cada dois meses, o governo refaz as contas do ano e publica um relatório. Se a previsão mostra que um dos dois freios vai ser desrespeitado, ele trava parte do gasto.</p>
@@ -462,15 +455,14 @@ const descricao = r && k
                 <p class="menor">O total em vigor depois de cada relatório. O mês é o da publicação.</p>
               </div>
             </div>
-          </details>
+          </section>
 
           {k.livre && (
-            <details class="q">
-              <summary>
+            <section class="q">
+              <div class="q-cab">
                 <span class="q-p">Onde caem os cortes?</span>
                 <span class="q-r">Na parte do gasto que o governo pode escolher: <strong>{extenso(k.livre.valor)}</strong> em {k.livre.ano}, R$ {numero.nf1.format(k.livre.parte * 100)} de cada R$ 100.</span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>Quase todo o gasto do governo federal é <Termo id="despesa-obrigatoria">obrigatório</Termo> por lei: aposentadorias, salários, benefícios. Para mexer nele, é preciso mudar a lei. <a href="/gastos-obrigatorios">Quanto do orçamento já vem decidido →</a></p>
@@ -484,15 +476,14 @@ const descricao = r && k
                   </div>
                 </div>
               </div>
-            </details>
+            </section>
           )}
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">E se a meta não for cumprida?</span>
               <span class="q-r">No cálculo seguinte, o gasto pode crescer menos: <strong>{r.regra.parcela_sem_meta}%</strong> do quanto a arrecadação cresceu, em vez de {r.regra.parcela}%.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A punição está na própria regra: quem descumpre a meta ganha um limite de gasto mais apertado depois.</p>
@@ -506,7 +497,7 @@ const descricao = r && k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 4. A regra e a dívida -->
@@ -514,12 +505,11 @@ const descricao = r && k
           <h2>A regra e a dívida</h2>
 
           {k.divida && (
-            <details class="q">
-              <summary>
+            <section class="q">
+              <div class="q-cab">
                 <span class="q-p">A regra segura a dívida?</span>
                 <span class="q-r">Ainda não. A meta de {k.atual.ano} é uma {sobraOuFalta(k.atual.meta)}. Para a dívida parar de pesar mais, seriam precisos uns <strong>{extenso(k.divida.valor)}</strong> por ano.</span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>A dívida para de pesar mais quando sobra dinheiro bastante nas contas para pagar boa parte dos juros. Com o juro e o crescimento de hoje, essa sobra teria de ser de uns {extenso(k.divida.valor)} por ano.</p>
@@ -537,15 +527,14 @@ const descricao = r && k
                   </div>
                 </div>
               </div>
-            </details>
+            </section>
           )}
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">Para onde a dívida vai, segundo o governo?</span>
               <span class="q-r">Sobe até {k.proj.picoAtual[0]} e chega a <strong>{porcento(k.proj.picoAtual[1])} do PIB</strong>, pela projeção feita em {r.divida_projetada.atual.feita_em}. Um ano antes, a projeção parava em {porcento(k.proj.picoAnterior[1])}.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Todo ano, junto com a meta, o governo publica para onde espera que a <Termo id="dbgg">dívida bruta</Termo> vá. A projeção piorou de um ano para o outro.</p>
@@ -567,19 +556,18 @@ const descricao = r && k
                 </ol>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 5. De onde veio -->
         <section class="grupo" id="antes">
           <h2>De onde veio</h2>
 
-          <details class="q">
-            <summary>
+          <section class="q">
+            <div class="q-cab">
               <span class="q-p">Que regras existiam antes?</span>
               <span class="q-r">A meta de resultado existe desde 2000. O teto de gastos, de 2016, foi mudado por <strong>{POR_EXTENSO[r.emendas_do_teto] ?? r.emendas_do_teto} emendas</strong> à Constituição em quatro anos e trocado pela regra de hoje.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O teto de gastos congelava o gasto do governo federal por 20 anos: ele só podia crescer o que a inflação cresceu. A partir de 2019, emendas à Constituição foram abrindo exceções, uma a uma.</p>
@@ -592,15 +580,14 @@ const descricao = r && k
                 </ol>
               </div>
             </div>
-          </details>
+          </section>
 
           {k.antes.serie.length > 0 && k.antes.primeiraFalta && k.antes.pior && (
-            <details class="q">
-              <summary>
+            <section class="q">
+              <div class="q-cab">
                 <span class="q-p">As contas fechavam antes?</span>
                 <span class="q-r">Até {k.antes.primeiraFalta - 1}, sobrava dinheiro todo ano antes dos juros. <strong>Desde {k.antes.primeiraFalta}, faltou</strong> em todos os anos{k.antes.excecoes.length > 0 && <>, menos em {lista.format(k.antes.excecoes.map(String))}</>}.</span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>De {k.antes.inicio} a {k.antes.primeiraFalta - 1}, o governo federal fechou todos os anos com sobra antes dos juros. A partir de {k.antes.primeiraFalta}, passou a faltar.</p>
@@ -621,7 +608,7 @@ const descricao = r && k
                   <p class="menor">Em % do PIB.</p>
                 </div>
               </div>
-            </details>
+            </section>
           )}
         </section>
       </>
@@ -696,17 +683,12 @@ const descricao = r && k
   .grupo { padding-top: 40px; scroll-margin-top: 12px; }
   .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
 
-  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); }
-  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
-  .q summary::-webkit-details-marker { display: none; }
-  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
   .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
   .q-r strong { color: var(--tinta); }
-  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
-  .q[open] .abre, .q:not([open]) .fecha { display: none; }
-  .q[open] summary { padding-bottom: 10px; }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -807,9 +789,8 @@ const descricao = r && k
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
     .q-p { font-size: 20px; }
-    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .duas { grid-template-columns: minmax(0, 1fr); }
     .ln li { grid-template-columns: 78px minmax(0, 1fr) 108px; gap: 8px; }

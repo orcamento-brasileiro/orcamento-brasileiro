@@ -1,6 +1,6 @@
 ---
 /**
- * A carga tributária e as renúncias de imposto, em perguntas que abrem e fecham: quanto os três governos arrecadam,
+ * A carga tributária e as renúncias de imposto, em perguntas: quanto os três governos arrecadam,
  * quem arrecada e sobre o que; o que é uma renúncia, de quanto o governo federal abre mão, para quem e em que
  * imposto; por que a projeção do ano seguinte cai com a reforma tributária, a meta da Constituição e os descontos
  * dos estados. Dados de pipeline/…/impostos_renuncias.py (boletim do Tesouro, anexo de renúncia de receita das
@@ -198,12 +198,11 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
         <section class="grupo" id="cobra">
           <h2>Quanto se cobra</h2>
 
-          <details class="q" id="quanto-paga" open>
-            <summary>
+          <section class="q" id="quanto-paga">
+            <div class="q-cab">
               <span class="q-p">Quanto o país paga de imposto?</span>
               <span class="q-r"><strong>{biTexto(k.c.total[1])}</strong> em {k.c.ano}, somando o governo federal, os estados e as prefeituras. São {reais(k.c.total[3])} de cada R$ 100 que o país produziu.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O nome dessa conta é carga tributária: tudo o que os três níveis de governo arrecadam em impostos e contribuições, comparado com tudo o que o país produz no ano.</p>
@@ -225,17 +224,16 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="quem-arrecada">
-            <summary>
+          <section class="q" id="quem-arrecada">
+            <div class="q-cab">
               <span class="q-p">Quem arrecada?</span>
               <span class="q-r">
                 De cada R$ 100 de imposto, o governo federal arrecada <strong>R$ {k.partes[0]}</strong>, os estados R$ {k.partes[1]} e as prefeituras R$ {k.partes[2]}.
                 Mas arrecadar não é ficar: uma parte é repassada.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Cada governo tem os seus impostos. O federal cobra o imposto de renda e as contribuições sobre salários e faturamento. O estado cobra o ICMS e o IPVA. A prefeitura cobra o ISS e o IPTU.</p>
@@ -260,17 +258,16 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="sobre-o-que" open>
-            <summary>
+          <section class="q" id="sobre-o-que">
+            <div class="q-cab">
               <span class="q-p">Sobre o que o imposto é cobrado?</span>
               <span class="q-r">
                 A maior parte está no <strong>preço do que se compra</strong>: {reais(k.base("consumo").pib)} dos {reais(k.c.total[3])}. A renda paga {reais(k.base("renda").pib)}, e as
                 contribuições à Previdência, {reais(k.base("salarios").pib)}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Imposto sobre consumo é o que vem embutido no preço: ICMS, ISS, IPI, PIS e Cofins. Quem compra paga sem ver.</p>
@@ -296,19 +293,18 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 2. De quanto se abre mão -->
         <section class="grupo" id="renuncia">
           <h2>De quanto se abre mão</h2>
 
-          <details class="q" id="o-que-e">
-            <summary>
+          <section class="q" id="o-que-e">
+            <div class="q-cab">
               <span class="q-p">O que é uma renúncia de imposto?</span>
               <span class="q-r">É um <strong>desconto, isenção ou regime especial</strong> criado por lei: o imposto que deixou de ser cobrado de alguém. O nome oficial é gasto tributário.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O governo pode ajudar um setor de dois jeitos. Pode arrecadar e depois pagar, e aí o dinheiro aparece no orçamento. Ou pode não cobrar o imposto, e aí não há pagamento nenhum para aparecer.</p>
@@ -330,14 +326,13 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 <p class="menor"><a href="/regra-fiscal">Como funciona o limite de gasto →</a></p>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="quanto-abre-mao" open>
-            <summary>
+          <section class="q" id="quanto-abre-mao">
+            <div class="q-cab">
               <span class="q-p">De quanto o governo federal abre mão?</span>
               <span class="q-r"><strong>{biTexto(k.r.total)}</strong> em {k.r.ano}, pela conta da Receita Federal.{k.tamanho && ` ${k.tamanho}`}</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>
@@ -381,16 +376,15 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 )}
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="para-quem" open>
-            <summary>
+          <section class="q" id="para-quem">
+            <div class="q-cab">
               <span class="q-p">Para quem vão as renúncias?</span>
               <span class="q-r">
                 <strong>{k.itens[0].nome}</strong> é a maior: {biTexto(k.itens[0].valor)}. Depois vêm {lista.format(k.itens.slice(1, 4).map((i) => minuscula(i.nome)))}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Algumas renúncias chegam a milhões de pessoas, como a da cesta básica. Outras ficam com poucas empresas.</p>
@@ -413,17 +407,16 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="em-que-imposto">
-            <summary>
+          <section class="q" id="em-que-imposto">
+            <div class="q-cab">
               <span class="q-p">Em que imposto está o desconto?</span>
               <span class="q-r">
                 O maior está no <strong>{minuscula(k.porImposto[0].nome)}</strong>: {biTexto(k.porImposto[0].valor)}. Depois vêm{" "}
                 {lista.format(k.porImposto.slice(1, 3).map((x) => `${minuscula(x.nome)} (${biTexto(x.valor)})`))}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O desconto na contribuição ao INSS diminui o dinheiro que entra para pagar as aposentadorias. Elas continuam sendo pagas do mesmo jeito.</p>
@@ -442,18 +435,17 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="quais-empresas">
-            <summary>
+          <section class="q" id="quais-empresas">
+            <div class="q-cab">
               <span class="q-p">Dá para saber quais empresas?</span>
               {b ? (
                 <span class="q-r">Em parte. Desde 2024 as empresas declaram os benefícios que usam: <strong>{nf0.format(b.empresas)} empresas</strong> declararam {moedaExtenso(b.total)} em {b.ano}.</span>
               ) : (
                 <span class="q-r">Em parte. Desde 2024 as empresas declaram à Receita Federal os <strong>benefícios que usam</strong>, e a lista é pública.</span>
               )}
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 {b && <p>As 100 maiores ficaram com {moedaExtenso(b.concentracao.top100)}. A metade de baixo da lista, somada, ficou com {moedaExtenso(b.concentracao.metadeBaixo[1])}.</p>}
@@ -471,17 +463,16 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 )}
               </div>
             </div>
-          </details>
+          </section>
 
           {k.estados && (
-            <details class="q" id="estados">
-              <summary>
+            <section class="q" id="estados">
+              <div class="q-cab">
                 <span class="q-p">E os descontos dos estados?</span>
                 <span class="q-r">
                   Os estados {k.estados.fechado ? "abriram mão de" : "previam abrir mão de"} <strong>{biTexto(k.estados.total)}</strong> de ICMS em {k.estados.ano}, pela soma que o Tesouro Nacional publica. Não há o valor de cada estado.
                 </span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>Os estados dão desconto de ICMS para atrair empresas. Cada um informa ao Tesouro Nacional quanto espera deixar de cobrar, e o Tesouro publica a soma{k.estados.sem.length > 0 && `, sem ${lista.format(k.estados.sem.map((uf) => UF[uf] ?? uf))}`}.</p>
@@ -498,7 +489,7 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                   <p class="falta">Ainda sem dado no site: quanto cada estado deixa de cobrar e os descontos de ISS e IPTU das prefeituras.</p>
                 </div>
               </div>
-            </details>
+            </section>
           )}
         </section>
 
@@ -507,12 +498,11 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
           <h2>O que muda</h2>
 
           {k.zerada && k.queda > 0 && (
-            <details class="q" id="ano-seguinte" open>
-              <summary>
+            <section class="q" id="ano-seguinte">
+              <div class="q-cab">
                 <span class="q-p">Por que a projeção de {k.s.ano} cai para {biTexto(k.s.total)}?</span>
                 <span class="q-r">Porque muda a <strong>régua</strong>, não porque os descontos acabam. O PIS e a Cofins dão lugar a um imposto novo, e os descontos dele ainda não entram na conta.</span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>Todo ano, em abril, o governo projeta as renúncias do ano seguinte no projeto de diretrizes do orçamento. Para {k.g.ano} a projeção era de {biTexto(k.g.total)}. Para {k.s.ano}, é de {biTexto(k.s.total)}.</p>
@@ -541,17 +531,16 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                   )}
                 </div>
               </div>
-            </details>
+            </section>
           )}
 
-          <details class="q" id="limite" open>
-            <summary>
+          <section class="q" id="limite">
+            <div class="q-cab">
               <span class="q-p">Existe um limite para as renúncias?</span>
               <span class="q-r">
                 Existe uma meta na Constituição desde {k.m.desde}: no máximo <strong>R$ {k.m.pib_pct} de cada R$ 100</strong> que o país produz. Mas as maiores renúncias ficaram fora dessa conta.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Uma emenda à Constituição de {k.m.desde} mandou o governo apresentar um plano para reduzir as renúncias aos poucos, até esse tamanho, em {extenso(k.m.anos)} anos. O prazo vai até {k.m.desde + k.m.anos}.</p>
@@ -591,7 +580,7 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
       </>
     )}
@@ -656,16 +645,6 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
       paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
     }));
   })();
-  // Um link para uma pergunta fechada (por exemplo /impostos/carga-e-renuncias#limite) abre a pergunta.
-  (() => {
-    const abre = () => {
-      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-      const pergunta = alvo ? alvo.closest("details") : null;
-      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
-    };
-    addEventListener("hashchange", abre);
-    abre();
-  })();
 </script>
 
 <style>
@@ -695,17 +674,12 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
   .grupo { padding-top: 40px; scroll-margin-top: 12px; }
   .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
 
-  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
-  .q summary::-webkit-details-marker { display: none; }
-  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
   .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
   .q-r strong { color: var(--tinta); }
-  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
-  .q[open] .abre, .q:not([open]) .fecha { display: none; }
-  .q[open] summary { padding-bottom: 10px; }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -804,9 +778,8 @@ const descricao = "A carga tributária do Brasil, somando governo federal, estad
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
     .q-p { font-size: 20px; }
-    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .fig { padding: 16px 14px; }
     .q100 { grid-template-columns: repeat(10, minmax(0, 1fr)); }

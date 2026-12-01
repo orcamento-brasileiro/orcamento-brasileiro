@@ -6,7 +6,7 @@
  * da atenção primária. Fonte: pipeline/…/unidades_saude.py.
  */
 import Resposta from "../Resposta.astro";
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { moedaCurta, moedaExtenso, nomeDoCadastro } from "../../lib/formato";
 import { unidadesSaudeDe } from "../../lib/indicadores";
 import type { Cidade } from "../../lib/cidades";
 
@@ -18,13 +18,7 @@ interface Props {
 const { cidade, quem } = Astro.props;
 const u = unidadesSaudeDe(cidade);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
-const SIGLAS = /^(UBS|USF|AMA|FMUSP|UNIFESP|UNICAMP|UFC|UFMG|UFRJ|EBSERH|UBSF|CSF|PSF|ESF|UPA|CAPS|CAPSI|CAPSAD|AD|II|III|IV|SAMU|CEO|CER|SUS|UTI|HU|HGE|HR|HC|CEM|CEMA|PA|UAPS|CS|PS|SMS|APAE)$/;
-const pequenas = new Set(["de", "da", "do", "das", "dos", "e"]);
-const titulo = (s: string) => s.toLowerCase().split(/\s+/).map((p, i) => {
-  const alto = p.toUpperCase();
-  if (SIGLAS.test(alto.replace(/[.,]/g, ""))) return alto;
-  return i > 0 && pequenas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1);
-}).join(" ");
+const titulo = nomeDoCadastro;
 const internacoes = u ? u.hospitais.reduce((s, h) => s + h.internacoes, 0) : 0;
 const valor = u ? u.hospitais.reduce((s, h) => s + h.valor, 0) : 0;
 const [anoCnes, mesCnes] = (u?.mesCnes ?? "").split("-");

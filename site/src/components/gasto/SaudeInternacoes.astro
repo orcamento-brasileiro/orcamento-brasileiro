@@ -1,0 +1,267 @@
+---
+/**
+ * As internações pelo SUS dos moradores da cidade, em qualquer hospital do país: quantas, do quê, onde (na própria
+ * cidade ou fora) e quantas eram de doenças que o posto de saúde deveria resolver antes (a lista da Portaria
+ * SAS/MS 221/2008). É o outro lado de SaudeUnidades, que mostra os hospitais que ficam na cidade.
+ * Fonte: pipeline/…/internacoes.py (SIH/SUS). Números abaixo de 5 não aparecem sozinhos.
+ */
+import { moedaExtenso, nomeDoCadastro } from "../../lib/formato";
+import { internacoesDe } from "../../lib/indicadores";
+import { caminhoCidade, type Cidade } from "../../lib/cidades";
+
+interface Props {
+  cidade: Cidade;
+}
+const { cidade } = Astro.props;
+const x = internacoesDe(cidade);
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const pctInt = (n: number) => `${nf0.format(Math.round(n))}%`;
+const nome = cidade.ibge === 53 ? "Brasília" : cidade.nome;
+
+const porMil = x && cidade.pop > 0 ? (1000 * x.n) / cidade.pop : null;
+const medio = x ? x.valor / x.n : 0;
+// Do que: a barra de cada grupo é proporcional ao maior.
+const maxCausa = x ? Math.max(...x.causas.map((c) => c.n ?? 0), 1) : 1;
+const principal = x?.causas.find((c) => c.n !== null && c.nome !== "Outras causas") ?? null;
+// Onde: a própria cidade, as outras com hospital, e o resto somado.
+const naCidadePct = x ? (100 * x.naCidade) / x.n : 0;
+const forasPct = 100 - naCidadePct;
+const fora = x?.onde.filter((o) => !o.propria) ?? [];
+const maiorFora = fora[0] ?? null;
+const lugar = (o: { nome: string; uf: string }) => o.uf && o.uf !== cidade.uf ? `${o.nome} (${o.uf})` : o.nome;
+const link = (o: { ibge6: string; nome: string; uf: string }) => o.uf ? caminhoCidade({ nome: o.nome, uf: o.uf, ibge: o.uf === "DF" ? 53 : 0 }) : null;
+const hospitaisTexto = (hs: { nome: string; n: number }[], total: number) => {
+  if (!hs.length) return "Em hospitais com menos de 5 internações cada";
+  const outros = hs.reduce((s, h) => s + h.n, 0) < total;
+  const partes = hs.map((h) => hs.length > 1 || outros ? `${nomeDoCadastro(h.nome)} (${nf0.format(h.n)})` : nomeDoCadastro(h.nome));
+  if (outros) partes.push("outros");
+  return partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0];
+};
+// Evitáveis: a série de cada ano e o antes da pandemia (2019) contra o último ano.
+const evPct = x ? (100 * x.evitaveis) / x.n : 0;
+const serie = x?.serie.filter((s) => s.n > 0).map((s) => ({ ...s, pct: (100 * s.evitaveis) / s.n })) ?? [];
+const teto = Math.max(40, ...serie.map((s) => s.pct));
+const antes = serie.find((s) => s.ano === 2019) ?? null;
+const brAntes = x?.brasil.serie.find((s) => s.ano === 2019) ?? null;
+const poucas = x ? x.n < 2000 : false;
+const evitaveisLista = x?.evitaveisPorTipo ?? [];
+---
+
+{x && (
+  <>
+    <section class="int">
+      <span class="sobretitulo">Internações dos moradores</span>
+      <h2>Quando um morador fica doente, para onde ele vai?</h2>
+      <p class="intro">
+        Toda internação paga pelo SUS gera uma ficha com a cidade onde o paciente mora, o diagnóstico e o hospital. Aqui estão
+        {" "}as fichas dos moradores de {nome} em {x.ano}, em qualquer hospital do país. Quem foi internado por plano de saúde ou
+        {" "}particular não aparece.
+      </p>
+      <h2>Quantos moradores foram internados pelo SUS?</h2>
+      <div class="cartoes">
+        <div class="cartao"><strong>{nf0.format(x.n)}</strong><span>{x.n === 1 ? "internação" : "internações"} em {x.ano}</span></div>
+        {porMil !== null && (
+          <div class="cartao"><strong>{nf0.format(porMil)}</strong><span>a cada mil moradores · no Brasil, {nf0.format(x.brasil.porMil)}</span></div>
+        )}
+        <div class="cartao"><strong>R$&nbsp;{nf0.format(medio)}</strong><span>o SUS pagou, em média, por internação · no Brasil, R$&nbsp;{nf0.format(x.brasil.valorMedio)}</span></div>
+      </div>
+      {porMil !== null && (
+        <p>
+          {porMil < x.brasil.porMil
+            ? "Internar menos pelo SUS que a média não quer dizer, sozinho, que a cidade é mais saudável: pode ser que mais moradores tenham plano de saúde, ou que o hospital fique longe e as pessoas demorem a ir."
+            : "Internar mais que a média não quer dizer, sozinho, que a cidade adoece mais: pode ser também que o hospital fique perto e atenda gente que, em outro lugar, seria tratada sem internar."}
+        </p>
+      )}
+      <p class="menor">
+        O valor é o que a tabela nacional do SUS paga ao hospital pela internação ({moedaExtenso(x.valor)} no ano, somando as dos
+        {" "}moradores); não é o que a prefeitura gasta, porque salários e outras despesas do hospital são pagos por fora.
+      </p>
+    </section>
+
+    <section class="int">
+      <h2>Do que eles foram internados?</h2>
+      <ol class="barras" aria-label={`Internações dos moradores de ${nome} em ${x.ano}, por causa`}>
+        {x.causas.map((c) => (
+          <li>
+            <span class="rot">{c.nome}</span>
+            <span class="trilho" aria-hidden="true">
+              {c.n !== null && <span class:list={["barra", { neutra: c.nome === "Outras causas" }]} style={`width: ${(100 * c.n) / maxCausa}%`} />}
+            </span>
+            <span class="num">{c.n === null ? "menos de 5" : nf0.format(c.n)}</span>
+          </li>
+        ))}
+      </ol>
+      {principal && principal.n !== null && (
+        <p data-dado class="menor">
+          {principal.nome} é a maior causa aqui: {pctInt((100 * principal.n) / x.n)} das internações. No Brasil todo,{" "}
+          {pctInt(principal.brasilPct)}.
+        </p>
+      )}
+    </section>
+
+    <section class="int">
+      <h2>Onde eles foram internados?</h2>
+      <p>
+        {x.naCidade === 0 ? (
+          <><mark><strong>Todas fora da cidade.</strong></mark> Nenhuma das {nf0.format(x.n)} internações foi num hospital de {nome}{maiorFora && <>; a maior parte foi para {lugar(maiorFora)}</>}.</>
+        ) : forasPct >= 50 ? (
+          <><mark><strong>{pctInt(forasPct)} fora da cidade.</strong></mark> Só {nf0.format(x.naCidade)} das {nf0.format(x.n)} internações foram em hospitais de {nome}. As outras foram para hospitais de outras cidades{maiorFora && <>, sobretudo {lugar(maiorFora)}</>}.</>
+        ) : forasPct >= 0.5 ? (
+          <><strong>{pctInt(naCidadePct)} na própria cidade.</strong> {nf0.format(x.n - x.naCidade)} das {nf0.format(x.n)} internações foram em hospitais de outras cidades{maiorFora && <>, sobretudo {lugar(maiorFora)}</>}.</>
+        ) : (
+          <><strong>Praticamente todas na própria cidade.</strong></>
+        )}
+      </p>
+      {x.naCidade > 0 && x.naCidade < x.n && (
+        <div class="divisao-bloco" aria-hidden="true">
+          <div class="divisao">
+            <span class="aqui" style={`flex: ${x.naCidade}`} />
+            <span class="la" style={`flex: ${x.n - x.naCidade}`} />
+          </div>
+          <div class="legenda">
+            <span><i class="aqui" />Na cidade {pctInt(naCidadePct)}</span>
+            <span><i class="la" />Fora {pctInt(forasPct)}</span>
+          </div>
+        </div>
+      )}
+      <div class="tabela" role="table" aria-label={`Cidade do hospital onde os moradores de ${nome} foram internados`}>
+        <div class="linha cab" role="row">
+          <span role="columnheader">Cidade do hospital</span>
+          <span role="columnheader" class="d">Internações</span>
+        </div>
+        {x.onde.map((o) => (
+          <div class="linha" role="row">
+            <span role="cell" class="nome">
+              {o.propria || !link(o) ? <b>{lugar(o)}{o.propria && " (a própria cidade)"}</b> : <a href={link(o)}><b>{lugar(o)}</b></a>}
+              <small>{hospitaisTexto(o.hospitais, o.n)}</small>
+            </span>
+            <span role="cell" class="d num">{nf0.format(o.n)}</span>
+          </div>
+        ))}
+        {x.outras > 0 && (
+          <div class="linha" role="row">
+            <span role="cell" class="nome"><b>Outras cidades</b><small>Somadas</small></span>
+            <span role="cell" class="d num">{nf0.format(x.outras)}</span>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section class="int">
+      <h2>Quantas dessas internações um posto de saúde poderia ter evitado?</h2>
+      <p>
+        O Ministério da Saúde tem uma lista de doenças que quase nunca deveriam chegar ao hospital quando o posto acompanha a
+        {" "}pessoa: pressão alta, diabetes, asma, infecção urinária, diarreia. Quando muita gente é internada por elas, é sinal de
+        {" "}que o posto não está dando conta.
+      </p>
+      <div class="cartoes">
+        <div class="cartao">
+          <strong>{nf0.format(x.evitaveis)} <small>de {nf0.format(x.n)}</small></strong>
+          <span>internações em {x.ano} eram de doenças da lista ({pctInt(evPct)}) · no Brasil, {pctInt(x.brasil.evitaveis)}</span>
+        </div>
+        {serie.length > 2 && (
+          <figure class="cartao largo">
+            <figcaption>De cada 100 internações dos moradores, quantas eram de doenças da lista</figcaption>
+            <div class="colunas" role="img" aria-label={`De ${serie[0].ano} a ${serie.at(-1)!.ano}: ${serie.map((s) => `${s.ano}, ${pctInt(s.pct)}`).join("; ")}`}>
+              {serie.map((s, k) => (
+                <span class="col">
+                  <span class="area">
+                    <span class="v">{pctInt(s.pct)}</span>
+                    <span class:list={["c", { ultima: k === serie.length - 1 }]} style={`height: ${Math.max(2, Math.round((96 * s.pct) / teto))}px`} />
+                  </span>
+                  <span class="a">{k === 0 || k === serie.length - 1 ? s.ano : `'${String(s.ano).slice(2)}`}</span>
+                </span>
+              ))}
+            </div>
+          </figure>
+        )}
+      </div>
+      {antes && antes.n > 0 && (
+        <p>
+          Em 2019, antes da pandemia, eram <strong>{pctInt(antes.pct)}</strong>; em {x.ano}, <strong>{pctInt(evPct)}</strong>.
+          {brAntes && <> No Brasil todo, de {pctInt(brAntes.pct)} para {pctInt(x.brasil.evitaveis)}.</>}
+          {poucas && " Numa cidade com poucas internações, o número pula de um ano para o outro, porque poucos casos mudam a conta."}
+        </p>
+      )}
+      {evitaveisLista.length > 0 && (
+        <p data-dado class="menor">
+          <b>As que mais apareceram em {x.ano}:</b>{" "}
+          {evitaveisLista.map((e, i) => <>{i > 0 && " · "}{e.nome} <b>{nf0.format(e.n)}</b></>)}
+          {x.evitaveis > evitaveisLista.reduce((s, e) => s + e.n, 0) && " · as outras, menos em cada uma"}
+        </p>
+      )}
+      <p class="menor">
+        Conta como evitável a internação cujo diagnóstico principal está na lista de condições sensíveis à atenção primária
+        {" "}(Portaria SAS/MS 221/2008). Os grupos "as que mais apareceram" juntam diagnósticos parecidos; a pneumonia comum (sem a
+        {" "}bactéria identificada) não entra na lista e fica de fora.
+      </p>
+      <p class="menor">
+        Cada ficha conta uma vez, pela primeira autorização da internação (as de continuação, de internações longas, não somam).
+        {" "}A cidade do hospital vem do cadastro de estabelecimentos do SUS (CNES). Causas, cidades e hospitais com menos de 5
+        {" "}internações não aparecem sozinhos, para ninguém ser identificado.
+      </p>
+      <p class="fonte">Fonte: {x.fonte}. Internações de {x.ano}; a série vai de {serie[0]?.ano} a {x.ano}.</p>
+    </section>
+  </>
+)}
+
+<style>
+  .int { border-top: 2px solid var(--tinta); padding: 28px 0; display: flex; flex-direction: column; gap: 14px; max-width: 880px; }
+  .int h2 { font-size: 26px; line-height: 1.15; margin: 0; }
+  .int p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); max-width: 720px; }
+  .int p strong, .int p b { color: var(--tinta); }
+  .int .menor { font-size: 14.5px; color: var(--texto-3); }
+  .int mark { background: var(--marca-texto-fundo); color: inherit; padding: 0 3px; }
+  .intro { margin-bottom: 8px !important; }
+  /* Dentro do Bloco o primeiro h2 vira a pergunta; o de "Quantos moradores…" fica como subtítulo. */
+  .int > h2 + .cartoes { margin-top: 2px; }
+
+  .cartoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cartao { flex: 1 1 200px; margin: 0; background: #fff; border: 1px solid var(--regra-leve); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+  .cartao.largo { flex: 2 1 360px; gap: 10px; }
+  .cartao strong { font-family: var(--serifa); font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cartao strong small { font-size: 18px; color: var(--texto-3); font-weight: 400; }
+  .cartao span, .cartao figcaption { font-size: 13px; line-height: 1.45; color: var(--texto-3); }
+
+  .barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .barras li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 6rem; gap: 12px; align-items: center; font-size: 15px; }
+  .trilho { height: 14px; background: var(--papel-escuro); display: block; }
+  .barra { display: block; height: 100%; background: var(--verde); }
+  .barra.neutra { background: var(--areia); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+
+  .divisao-bloco { display: flex; flex-direction: column; gap: 6px; }
+  .divisao { display: flex; height: 24px; border: 1px solid var(--regra); }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; font-weight: 600; color: var(--texto-2); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { display: inline-block; width: 12px; height: 12px; }
+  .aqui { background: var(--verde); }
+  .la { background: var(--areia-clara); border: 1px solid var(--regra); }
+  .divisao .la { border: 0; }
+
+  .tabela { display: flex; flex-direction: column; border-top: 1px solid var(--tinta); }
+  .linha { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
+  .cab { font-size: 11px; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 0; }
+  .d { text-align: right; }
+  .nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .nome a { color: var(--tinta); }
+  .nome small { font-size: 13px; color: var(--texto-3); }
+
+  .colunas { display: flex; gap: 6px; }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+  .area { height: 116px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+  .col .v { font-size: 11px; font-weight: 600; color: var(--texto-2); white-space: nowrap; }
+  .col .c { display: block; width: 100%; background: var(--areia); }
+  .col .c.ultima { background: var(--verde); }
+  .col .a { font-size: 11px; color: var(--texto-3); white-space: nowrap; }
+
+  @media (max-width: 700px) {
+    .int h2 { font-size: 22px; }
+    .barras li { grid-template-columns: minmax(0, 1fr) 5.5rem; row-gap: 4px; }
+    .barras .rot { grid-column: 1 / -1; }
+    .barras .trilho { grid-column: 1; }
+    .cartao strong { font-size: 30px; }
+    .colunas { gap: 3px; }
+    .col .v { font-size: 9.5px; }
+  }
+</style>

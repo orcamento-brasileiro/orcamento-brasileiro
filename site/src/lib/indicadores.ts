@@ -721,6 +721,74 @@ interface DocUnidadesSaude {
 const arquivosUnidades = import.meta.glob<DocUnidadesSaude>("../../public/data/indicadores/unidades-saude.json", { eager: true, import: "default" });
 const docUnidades: DocUnidadesSaude | null = Object.values(arquivosUnidades)[0] ?? null;
 
+// Internações pelo SUS dos moradores de cada cidade, em qualquer hospital do país (pipeline/…/internacoes.py, SIH/SUS).
+interface DocInternacoes {
+  fonte: string;
+  ano: number;
+  anos: number[];
+  /** nomes dos grupos de causa, na ordem de `causas` de cada cidade (o último é "Outras causas") */
+  causas: string[];
+  /** nomes dos grupos de internação evitável, pelo índice em `evit` */
+  evitaveis: string[];
+  brasil: { porMil: number; valorMedio: number; evitaveis: number; causas: number[]; serie: [number, number][] };
+  /** IBGE de 6 dígitos → [nome, UF] das cidades onde há hospital que recebeu moradores */
+  cidades: Record<string, [string, string]>;
+  /** CNES → nome do hospital (do cadastro) */
+  hospitais: Record<string, string>;
+  /** ibge → n internações, valor pago pela tabela, ev evitáveis, naCidade, causas (−1: menos de 5), evit [[grupo, n]],
+   *  onde [[IBGE6 da cidade do hospital, n, [[CNES, n]]]], outras (o que não aparece em `onde`), serie [[n, evitáveis]] por ano */
+  mun: Record<string, {
+    n: number; valor: number; ev: number; naCidade: number; causas: number[]; evit: [number, number][];
+    onde: [string, number, [string, number][]][]; outras: number; serie: [number, number][];
+  }>;
+}
+const arquivosInternacoes = import.meta.glob<DocInternacoes>("../../public/data/indicadores/internacoes.json", { eager: true, import: "default" });
+const docInternacoes: DocInternacoes | null = Object.values(arquivosInternacoes)[0] ?? null;
+
+export interface Internacoes {
+  fonte: string;
+  ano: number;
+  n: number;
+  valor: number;
+  evitaveis: number;
+  naCidade: number;
+  /** grupos de causa da cidade, do maior para o menor; n = null quando é menos de 5 */
+  causas: { nome: string; n: number | null; brasilPct: number }[];
+  /** as internações evitáveis mais comuns (só as com 5 ou mais) */
+  evitaveisPorTipo: { nome: string; n: number }[];
+  /** onde os moradores foram internados: cidade do hospital (a própria cidade primeiro quando há), com os hospitais */
+  onde: { ibge6: string; nome: string; uf: string; n: number; propria: boolean; hospitais: { nome: string; n: number }[] }[];
+  outras: number;
+  serie: { ano: number; n: number; evitaveis: number }[];
+  brasil: { porMil: number; valorMedio: number; evitaveis: number; serie: { ano: number; pct: number }[] };
+}
+
+export function internacoesDe(c: Cidade): Internacoes | null {
+  const d = docInternacoes;
+  const v = d?.mun[String(c.ibge)];
+  if (!d || !v || v.n <= 0) return null;
+  const seis = c.ibge === 53 ? "530010" : String(c.ibge).slice(0, 6);
+  // As 7 maiores causas (com 5 ou mais) e "Outras causas" com o resto, que inclui as de menos de 5.
+  const ultima = d.causas.length - 1;
+  const maiores = v.causas.map((n, i) => ({ i, nome: d.causas[i], n, brasilPct: d.brasil.causas[i] }))
+    .filter((x) => x.i !== ultima && x.n >= 5).sort((a, b) => b.n - a.n).slice(0, 7);
+  const resto = v.n - maiores.reduce((s, x) => s + x.n, 0);
+  const causas: { nome: string; n: number | null; brasilPct: number }[] = maiores.map(({ nome, n, brasilPct }) => ({ nome, n, brasilPct }));
+  if (resto > 0) causas.push({ nome: d.causas[ultima], n: resto >= 5 ? resto : null, brasilPct: 0 });
+  const onde = v.onde.map(([ibge6, n, hs]) => ({
+    ibge6, nome: d.cidades[ibge6]?.[0] ?? ibge6, uf: d.cidades[ibge6]?.[1] ?? "", n, propria: ibge6 === seis,
+    hospitais: hs.map(([cnes, k]) => ({ nome: d.hospitais[cnes] ?? `CNES ${cnes}`, n: k })),
+  })).sort((a, b) => Number(b.propria) - Number(a.propria) || b.n - a.n);
+  return {
+    fonte: d.fonte, ano: d.ano, n: v.n, valor: v.valor, evitaveis: v.ev, naCidade: v.naCidade, causas,
+    evitaveisPorTipo: v.evit.map(([i, n]) => ({ nome: d.evitaveis[i], n })),
+    onde, outras: v.outras,
+    serie: v.serie.map(([n, ev], k) => ({ ano: d.anos[k], n, evitaveis: ev })),
+    brasil: { porMil: d.brasil.porMil, valorMedio: d.brasil.valorMedio, evitaveis: d.brasil.evitaveis,
+      serie: d.brasil.serie.map(([n, ev], k) => ({ ano: d.anos[k], pct: n > 0 ? (100 * ev) / n : 0 })) },
+  };
+}
+
 export interface ProducaoAtencaoBasica {
   /** atendimentos individuais: cada pessoa atendida por um médico, enfermeiro ou outro profissional */
   atendimentos: number;

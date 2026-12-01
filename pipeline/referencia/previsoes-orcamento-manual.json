@@ -1,0 +1,161 @@
+{
+  "aposta": {
+    "ano": 2027,
+    "documento": "Projeto de lei orçamentária de 2027 (PLN 24/2026)",
+    "enviado": "2026-08-31",
+    "mercado_em": "2026-08-28",
+    "fonte": "Consultorias de orçamento da Câmara e do Senado, Informativo PLOA 2027",
+    "url": "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ploainformativo2027.pdf",
+    "itens": [
+      {
+        "id": "pib",
+        "nome": "Crescimento da economia",
+        "governo": 2.46,
+        "mercado": 1.5,
+        "unidade": "%"
+      },
+      {
+        "id": "ipca",
+        "nome": "Inflação",
+        "governo": 3.6,
+        "mercado": 4.28,
+        "unidade": "%"
+      },
+      {
+        "id": "selic",
+        "nome": "Selic em dezembro",
+        "governo": 11.41,
+        "mercado": 12.0,
+        "unidade": "%"
+      },
+      {
+        "id": "cambio",
+        "nome": "Dólar em dezembro",
+        "governo": 5.28,
+        "mercado": 5.3,
+        "unidade": "R$"
+      },
+      {
+        "id": "minimo",
+        "nome": "Salário mínimo",
+        "governo": 1741,
+        "mercado": null,
+        "unidade": "R$"
+      },
+      {
+        "id": "petroleo",
+        "nome": "Barril de petróleo",
+        "governo": 71.03,
+        "mercado": null,
+        "unidade": "US$"
+      }
+    ]
+  },
+  "corrente": {
+    "ano": 2026,
+    "projeto": {
+      "quando": "2025-08",
+      "pib": 2.44,
+      "ipca": 3.6
+    },
+    "revisao": {
+      "quando": "2026-07",
+      "pib": 2.27,
+      "ipca": 5.08
+    },
+    "mercado": {
+      "quando": "2026-08",
+      "pib": 1.92,
+      "ipca": 5.01
+    }
+  },
+  "historico": [
+    [2015, 3.0, 5.0],
+    [2016, 0.2, 5.4],
+    [2017, 1.6, 4.8],
+    [2018, 2.0, 4.2],
+    [2019, 2.5, 4.25],
+    [2020, 2.17, 3.91],
+    [2021, 3.2, 3.24],
+    [2022, 2.51, 3.5],
+    [2023, 2.5, 4.5],
+    [2024, 2.26, 3.3],
+    [2025, 2.64, 3.3],
+    [2026, 2.44, 3.6]
+  ],
+  "historico_fontes": [
+    [2015, "Nota Técnica Conjunta 9/2014 das consultorias de orçamento", "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ntc-9-2014-subsidios-a-apreciacao-do-projeto-de-lei-orcamentaria-para-2015-pl-no-13-2014-cn-encaminhado-por-intermedio-da-mensagem-no-251-2014"],
+    [2016, "Informativo Técnico Conjunto 3/2015 das consultorias de orçamento", "https://www2.camara.leg.br/orcamento-da-uniao/estudos/2015/infc03_2015"],
+    [2017, "Informativo Conjunto 1/2016 das consultorias de orçamento", "https://www2.camara.leg.br/orcamento-da-uniao/estudos/2016/infc-01-2016-projeto-de-lei-orcamentaria-anual-para-2017-pln-18-2016"],
+    [2018, "Informativo das consultorias de orçamento sobre a mensagem modificativa do projeto de 2018", "https://www2.camara.leg.br/orcamento-da-uniao/estudos/2017/infc_2017-mensagem-modificativa-do-ploa2018"],
+    [2019, "Nota Técnica Conjunta 4/2019 das consultorias de orçamento (coluna do projeto de 2019)", "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/nota-tecnica-conjunta-4-2019-subsidios-a-apreciacao-do-projeto-de-lei-orcamentaria-ploa-para-2020/@@download/file/01_NotaTecnica_PLOA2020_WEB.pdf"],
+    [2020, "Nota Técnica Conjunta 4/2019 das consultorias de orçamento", "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/nota-tecnica-conjunta-4-2019-subsidios-a-apreciacao-do-projeto-de-lei-orcamentaria-ploa-para-2020/@@download/file/01_NotaTecnica_PLOA2020_WEB.pdf"],
+    [2021, "Mensagem presidencial do projeto de 2021", "https://www.camara.leg.br/internet/comissao/index/mista/orca/orcamento/OR2021/proposta/MensagemPres.pdf"],
+    [2022, "Informativo Conjunto das consultorias de orçamento sobre o projeto de 2022", "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/nota-informativa-2013-pln-19-2021/@@download/file/Informativo%20Conjunto_PLOA%202022.pdf"],
+    [2023, "Mensagem presidencial do projeto de 2023", "https://www.camara.leg.br/internet/comissao/index/mista/orca/orcamento/OR2023/proposta/MensagemPres.pdf"],
+    [2024, "Mensagem presidencial do projeto de 2024", "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/repositorio-de-arquivos-legislacao-eleitoral/mensagem-presidencial-ploa-2024-ok.pdf/@@display-file/file"],
+    [2025, "Mensagem presidencial do projeto de 2025", "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/repositorio-de-arquivos-legislacao-eleitoral/mensagem-presidencial-ploa-2025-ok.pdf/@@display-file/file"],
+    [2026, "Mensagem presidencial do projeto de 2026", "https://www.gov.br/planejamento/pt-br/assuntos/noticias/2025/setembro/com-previsao-de-superavit-nas-contas-publicas-governo-federal-envia-projeto-de-orcamento-de-2026-ao-congresso/mensagem-presidencial-ploa-2026-v-2.pdf"]
+  ],
+  "sensibilidade": {
+    "ano": 2027,
+    "pib": 16.26,
+    "inflacao": 15.155,
+    "cambio": 2.873,
+    "massa_salarial": 8.011,
+    "juros": 0.221,
+    "total": 42.519,
+    "massa_salarial_inss": 6.685,
+    "gasto_por_decimo_de_inflacao": 1.3532,
+    "documento": "Projeto de lei de diretrizes orçamentárias de 2027, Anexo V (Riscos Fiscais), tabelas 7 e 10",
+    "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo/anexo-v-riscos-fiscais.pdf"
+  },
+  "receita": {
+    "ano": 2025,
+    "linhas": [
+      ["Imposto de renda", 850.984, 867.312],
+      ["Contribuição ao INSS", 697.265, 709.53],
+      ["Cofins", 393.285, 391.531],
+      ["Contribuição sobre o lucro (CSLL)", 200.644, 177.799],
+      ["PIS/Pasep", 112.952, 105.882],
+      ["IPI", 92.952, 88.364],
+      ["Imposto de importação", 87.669, 90.395],
+      ["IOF", 71.36, 86.38],
+      ["Cide dos combustíveis", 4.334, 3.312],
+      ["Outras receitas", 108.838, 48.869]
+    ],
+    "total": [2620.283, 2569.374],
+    "revisoes": [
+      2585.119,
+      2589.34,
+      2576.895,
+      2572.273
+    ],
+    "documento": "Projeto de lei de diretrizes orçamentárias de 2027, Anexo V (Riscos Fiscais), tabela 3",
+    "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo/anexo-v-riscos-fiscais.pdf"
+  },
+  "congresso": {
+    "ano": 2026,
+    "reestimativa": 13.2,
+    "emendas": {
+      "individuais": 26.6,
+      "bancada": 11.2,
+      "comissao": 12.1,
+      "acolhidas": 11.1,
+      "total": 61.0
+    },
+    "exemplo": {
+      "orgao": "Ministério da Integração e do Desenvolvimento Regional",
+      "projeto": 6.1,
+      "lei": 12.7
+    },
+    "corte": {
+      "orgao": "Previdência Social",
+      "valor": 6.0
+    },
+    "fontes": [
+      ["Agência Câmara, 19 de dezembro de 2025", "https://www.camara.leg.br/noticias/1235253-congresso-nacional-aprova-orcamento-de-2026-com-r$-6,5-trilhoes-em-despesas"],
+      ["Agência Senado, 19 de dezembro de 2025", "https://www12.senado.leg.br/noticias/materias/2025/12/19/congresso-aprova-orcamento-de-r-6-5-trilhoes-e-r-61-bilhoes-em-emendas"]
+    ]
+  }
+}

@@ -1,0 +1,778 @@
+---
+/**
+ * As previsões por trás do orçamento federal, em perguntas que abrem e fecham: o que o orçamento precisa prever,
+ * a aposta do projeto do ano seguinte ao lado da do mercado, se a previsão costuma acertar, quanto a arrecadação
+ * muda quando ela erra, o que o Congresso muda entre o projeto e a lei e como a previsão é refeita durante o ano.
+ * Dados de pipeline/…/previsoes_orcamento.py (Banco Central e documentos do orçamento) e de regra_fiscal.py
+ * (o gasto segurado).
+ */
+import Base from "../layouts/Base.astro";
+import { docRegra, segurado } from "../lib/regra-fiscal";
+import { comparar, maiorErro, mesDe, diaDe, docPrevisoes, type Comparacao, type DocPrevisoes, type ItemAposta } from "../lib/previsoes-orcamento";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze", "doze", "treze", "catorze", "quinze"];
+const extenso = (n: number) => NUMEROS[n] ?? String(n);
+const sinal = (texto: string) => texto.replace("-", "−");
+/** "2,46%" */
+const p2 = (v: number) => sinal(`${nf2.format(v)}%`);
+/** "2,5%" */
+const p1 = (v: number) => sinal(`${nf1.format(v)}%`);
+/** "R$ 16,3 bi" */
+const bi = (v: number) => `R$ ${nf1.format(v)} bi`;
+/** "R$ 16,3 bilhões", "R$ 61 bilhões", "R$ 2,62 trilhões" */
+function biTexto(v: number): string {
+  if (v >= 1000) return `R$ ${nf2.format(v / 1000)} ${v < 2000 ? "trilhão" : "trilhões"}`;
+  return `R$ ${nf1.format(v).replace(/,0$/, "")} ${v < 2 ? "bilhão" : "bilhões"}`;
+}
+/** Um item da aposta com a sua unidade: "2,46%", "R$ 5,28", "R$ 1.741", "US$ 71,03" */
+function comUnidade(item: ItemAposta, v: number | null): string {
+  if (v === null) return "não prevê";
+  if (item.unidade === "%") return p2(v);
+  return `${item.unidade} ${(v >= 100 ? nf0 : nf2).format(v)}`;
+}
+/** O previsto e o que veio com uma casa; com duas quando uma casa os deixaria iguais ("4,25%" e "4,31%"). */
+function par(previsto: number, veio: number): [string, string] {
+  const f = nf1.format(previsto) === nf1.format(veio) && previsto !== veio ? p2 : p1;
+  return [f(previsto), f(veio)];
+}
+/** "Imposto de renda" → "imposto de renda"; "IOF" fica como está. */
+const minuscula = (s: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const diferenca = (v: number) => `${v > 0 ? "+" : "−"}${nf1.format(Math.abs(v))}`;
+
+function calcular(d: DocPrevisoes) {
+  const item = (id: string) => d.aposta.itens.find((i) => i.id === id);
+  const pib = item("pib"), ipca = item("ipca"), selic = item("selic");
+  const s = d.sensibilidade;
+
+  // O previsto e o que aconteceu, com a posição de cada marca na régua.
+  const regua = (linhas: Comparacao[], acimaEhBom: boolean) => {
+    const valores = linhas.flatMap((l) => [l.previsto, l.veio, 0]);
+    const min = Math.min(...valores) - 1, max = Math.max(...valores) + 1;
+    const pos = (v: number) => `${((100 * (v - min)) / (max - min)).toFixed(1)}%`;
+    return linhas.map((l) => ({ ...l, zero: pos(0), marca: pos(l.previsto), bola: pos(l.veio), bom: (l.veio > l.previsto) === acimaEhBom }));
+  };
+  const crescimento = comparar(d, "pib"), inflacao = comparar(d, "ipca");
+  const abaixoPib = crescimento.filter((l) => l.veio < l.previsto).length;
+  const acimaIpca = inflacao.filter((l) => l.veio > l.previsto).length;
+
+  // A conta do "e se": o que a arrecadação perde quando cada número vem 1 ponto abaixo do previsto.
+  const contencao = docRegra?.contencao.at(-1);
+  const seguro = contencao ? { valor: segurado(contencao) / 1000, quando: contencao.data } : null;
+  const opcoes = [
+    {
+      nome: "Crescimento", valor: s.pib, rotulo: `Se o país crescer 1 ponto a menos que o previsto, a arrecadação de ${s.ano} fica`,
+      nota: seguro && s.pib > seguro.valor ? `É mais que todo o gasto que o governo segurava em ${mesDe(seguro.quando)} para cumprir a regra fiscal: ${biTexto(seguro.valor)}.` : null,
+    },
+    {
+      nome: "Inflação", valor: s.inflacao, rotulo: `Se a inflação ficar 1 ponto abaixo do previsto, a arrecadação de ${s.ano} fica`,
+      nota: `Mas o gasto também cai: com 1 ponto a menos de inflação, os benefícios custam cerca de ${biTexto(s.gasto_por_decimo_de_inflacao * 10)} a menos.`,
+    },
+    {
+      nome: "Salários", valor: s.massa_salarial, rotulo: `Se a soma dos salários do país crescer 1 ponto a menos, a arrecadação de ${s.ano} fica`,
+      nota: `Quase tudo é contribuição ao INSS: ${biTexto(s.massa_salarial_inss)}.`,
+    },
+    {
+      nome: "Dólar", valor: s.cambio, rotulo: `Se o dólar ficar 1% mais barato que o previsto, a arrecadação de ${s.ano} fica`,
+      nota: "O dólar pesa pouco: mexe nos impostos de importação.",
+    },
+  ];
+
+  const r = d.receita;
+  const linhasReceita = r.linhas.map(([nome, prevista, efetiva]) => ({ nome, prevista, efetiva, dif: efetiva - prevista }));
+  const piorLinha = [...linhasReceita].sort((a, b) => a.dif - b.dif)[0];
+  const acima = linhasReceita.filter((l) => l.dif > 5).sort((a, b) => b.dif - a.dif).map((l) => l.nome);
+
+  const e = d.congresso.emendas;
+  const emendas = [
+    { nome: "Individuais, de pagamento obrigatório", valor: e.individuais, cls: "b" },
+    { nome: "De bancada, de pagamento obrigatório", valor: e.bancada, cls: "b" },
+    { nome: "De comissão", valor: e.comissao, cls: "b am" },
+    { nome: "Acolhidas dentro dos ministérios", valor: e.acolhidas, cls: "b ar" },
+  ].sort((a, b) => b.valor - a.valor);
+
+  return {
+    doc: d, pib, ipca, selic, s, crescimento, inflacao,
+    reguaPib: regua(crescimento, true), reguaIpca: regua(inflacao, false),
+    abaixoPib, acimaPib: crescimento.filter((l) => l.veio > l.previsto).length, acimaIpca,
+    erroPib: maiorErro(crescimento), erroIpca: maiorErro(inflacao),
+    opcoes, seguro, r, linhasReceita, piorLinha, acima, falta: r.total[0] - r.total[1], emendas, e,
+    cor: d.corrente,
+  };
+}
+
+const k = docPrevisoes ? calcular(docPrevisoes) : null;
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+// As páginas vizinhas entram no "Continue" quando existirem no site.
+const tem = (pagina: Record<string, unknown>) => Object.keys(pagina).length > 0;
+const temObrigatorios = tem(import.meta.glob("./gastos-obrigatorios.astro"));
+const temJuros = tem(import.meta.glob("./juros.astro"));
+const descricao = "O orçamento federal é feito com previsões de crescimento, inflação e juro. Veja a aposta do próximo ano, se ela costuma acertar e o que o Congresso muda entre o projeto e a lei.";
+---
+
+<Base title="O orçamento acerta as previsões? · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap pagina-previsoes">
+    {!k || !k.pib || !k.ipca ? (
+      <section class="cabeca"><h1>O orçamento acerta as previsões?</h1><p>Os dados das previsões do orçamento ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Previsões do orçamento · projeto de {k.doc.aposta.ano}</span>
+          <h1>O orçamento acerta as previsões?</h1>
+          <p>
+            O orçamento é escrito meses antes de o ano começar. Para dizer quanto vai arrecadar e gastar, o governo precisa prever quanto o país vai crescer,
+            quanto os preços vão subir e onde o juro vai estar. Esta página mostra a aposta de {k.doc.aposta.ano}, quantas vezes a previsão acertou e o que o
+            Congresso muda no caminho.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="As previsões em quatro números">
+          <div><span>Crescimento previsto para {k.doc.aposta.ano}</span><strong class="num">{p2(k.pib.governo)}</strong><small>{k.pib.mercado !== null && `o mercado esperava ${p2(k.pib.mercado)}`}</small></div>
+          <div><span>Inflação prevista para {k.doc.aposta.ano}</span><strong class="num">{p2(k.ipca.governo)}</strong><small>{k.ipca.mercado !== null && `o mercado esperava ${p2(k.ipca.mercado)}`}</small></div>
+          <div><span>Cada ponto de crescimento</span><strong class="num">{bi(k.s.pib)}</strong><small>de arrecadação, a mais ou a menos</small></div>
+          <div><span>O Congresso somou à receita de {k.doc.congresso.ano}</span><strong class="num">{bi(k.doc.congresso.reestimativa)}</strong><small>e reservou {biTexto(k.e.total)} para emendas</small></div>
+        </section>
+
+        <section class="tres" aria-label="A previsão em três números">
+          <h2>A previsão em três números</h2>
+          <div class="tres-itens">
+            <div>
+              <strong class="num">{p2(k.pib.governo)}</strong>
+              <span>é quanto o governo espera que o país cresça em {k.doc.aposta.ano}.{k.pib.mercado !== null && ` Os bancos e consultorias ouvidos pelo Banco Central esperavam ${p2(k.pib.mercado)}.`}</span>
+            </div>
+            <div><strong class="num">{bi(k.s.pib)}</strong><span>é quanto a arrecadação muda em um ano quando o crescimento fica 1 ponto acima ou abaixo do previsto.</span></div>
+            <div><strong class="num">R$ {nf0.format(k.falta)} bi</strong><span>é quanto a arrecadação de impostos de {k.r.ano} ficou abaixo do que o orçamento daquele ano previa.</span></div>
+          </div>
+          <p>Quando o país cresce menos que o previsto, entra menos imposto. Como quase todo o gasto é obrigatório, o governo tem de segurar o pouco que escolhe ou fechar o ano com um resultado pior.</p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#aposta">A aposta</a>
+          <a href="#acertou">Acertou?</a>
+          <a href="#congresso">O que o Congresso muda</a>
+          <a href="#durante">Depois que o ano começa</a>
+          <a href="#confiar">Dá para confiar?</a>
+        </nav>
+
+        <!-- 1. A aposta -->
+        <section class="grupo" id="aposta">
+          <h2>A aposta</h2>
+
+          <details class="q" id="o-que-preve">
+            <summary>
+              <span class="q-p">O que o orçamento precisa prever?</span>
+              <span class="q-r">Quanto o país vai <strong>crescer</strong>, quanto os <strong>preços</strong> vão subir, o juro, o dólar, o salário mínimo e o preço do petróleo. Cada número mexe em uma parte da receita ou do gasto.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Ninguém sabe em agosto quanto de imposto vai entrar no ano seguinte. O governo estima: se a economia crescer tanto e os preços subirem tanto, a arrecadação será tal.</p>
+                <p>O gasto também depende de previsão. A aposentadoria é reajustada pela inflação, o piso dela segue o salário mínimo, e os juros da dívida seguem a Selic.</p>
+                <p>Por isso o orçamento começa por uma lista de números sobre a economia. O nome técnico é grade de parâmetros.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th>O que se prevê</th><th>O que depende disso</th></tr></thead>
+                    <tbody>
+                      <tr><td>Crescimento da economia</td><td>A arrecadação de quase todos os impostos</td></tr>
+                      <tr><td>Inflação</td><td>A arrecadação, o reajuste dos benefícios e o limite de gasto</td></tr>
+                      <tr><td>Salários e emprego</td><td>A contribuição ao INSS</td></tr>
+                      <tr><td>Salário mínimo</td><td>O piso do INSS, do BPC, do abono e do seguro-desemprego</td></tr>
+                      <tr><td>Juro (Selic)</td><td>Os juros da dívida</td></tr>
+                      <tr><td>Dólar</td><td>Os impostos de importação e a parte da dívida em dólar</td></tr>
+                      <tr><td>Petróleo</td><td>Os royalties</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quem-preve">
+            <summary>
+              <span class="q-p">Quem faz a previsão?</span>
+              <span class="q-r">O <strong>Ministério da Fazenda</strong>. A primeira sai em abril, a do projeto de orçamento em agosto, e depois ela é refeita a cada dois meses.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A conta é da Secretaria de Política Econômica, do Ministério da Fazenda. O projeto de orçamento usa esses números.</p>
+                <p>O Banco Central pergunta toda semana a bancos e consultorias o que eles esperam para a economia. Essa pesquisa, chamada Focus, é a referência do "mercado" nesta página.</p>
+                <p class="menor">O Congresso pode discordar da previsão de receita, mas não refaz a lista de números. <a href="#congresso">Veja o que ele muda →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O orçamento de {k.doc.aposta.ano}, do primeiro palpite ao fim do ano</span>
+                  <ol class="passos">
+                    <li><span><strong>Abril de {k.doc.aposta.ano - 1}</strong>Projeto de diretrizes: a primeira previsão para {k.doc.aposta.ano}.</span></li>
+                    <li><span><strong>Agosto de {k.doc.aposta.ano - 1}</strong>Projeto de orçamento: a previsão que define receita e gasto.</span></li>
+                    <li><span><strong>Até dezembro de {k.doc.aposta.ano - 1}</strong>O Congresso revê a receita e vota a lei.</span></li>
+                    <li><span><strong>Durante {k.doc.aposta.ano}</strong>A previsão é refeita a cada dois meses, com o que já aconteceu.</span></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="aposta-do-ano" open>
+            <summary>
+              <span class="q-p">Qual é a aposta para {k.doc.aposta.ano}?</span>
+              <span class="q-r">
+                Crescimento de <strong>{p2(k.pib.governo)}</strong>, inflação de <strong>{p2(k.ipca.governo)}</strong>{k.selic && <> e Selic em {p2(k.selic.governo)} no fim do ano</>}.
+                {k.pib.mercado !== null && k.ipca.mercado !== null && k.pib.mercado < k.pib.governo && k.ipca.mercado > k.ipca.governo && " O mercado esperava menos crescimento e mais inflação."}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O projeto de orçamento de {k.doc.aposta.ano} chegou ao Congresso em {diaDe(k.doc.aposta.enviado)}. A tabela põe os números dele ao lado do que o mercado esperava naquela semana.</p>
+                {k.pib.mercado !== null && (
+                  <p>
+                    No crescimento, a diferença é de {nf1.format(Math.abs(k.pib.governo - k.pib.mercado)).replace(/,0$/, "")} ponto. Pela conta do próprio governo, cada ponto de crescimento vale {biTexto(k.s.pib)} de arrecadação.
+                  </p>
+                )}
+                <p>Isso não diz quem está certo. Diz quanto dinheiro depende de a aposta se confirmar.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb">
+                    <thead><tr><th>Para {k.doc.aposta.ano}</th><th>Governo, no projeto de orçamento</th><th>Mercado, em {diaDe(k.doc.aposta.mercado_em)}</th></tr></thead>
+                    <tbody>
+                      {k.doc.aposta.itens.map((i) => (
+                        <tr class={i.id === "pib" ? "marco" : undefined}><td>{i.nome}</td><td><strong>{comUnidade(i, i.governo)}</strong></td><td>{comUnidade(i, i.mercado)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p class="menor">O mercado é a mediana da pesquisa Focus, do Banco Central.</p>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 2. Acertou? -->
+        <section class="grupo" id="acertou">
+          <h2>Acertou?</h2>
+
+          <details class="q" id="crescimento" open>
+            <summary>
+              <span class="q-p">A previsão de crescimento costuma acertar?</span>
+              <span class="q-r">
+                Errou para os dois lados. Em {extenso(k.crescimento.length)} anos, o país cresceu <strong>menos</strong> que o previsto em {extenso(k.abaixoPib)} e{" "}
+                <strong>mais</strong> em {extenso(k.acimaPib)}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Cada linha compara o crescimento que o projeto de orçamento previa, em agosto do ano anterior, com o que aconteceu.</p>
+                <p>O maior erro foi o de {k.erroPib.ano}: o projeto previa {p1(k.erroPib.previsto)} e veio {p1(k.erroPib.veio)}. Os erros grandes vêm de coisas que ninguém previa em agosto, como uma recessão ou a pandemia de 2020.</p>
+                <p class="menor">Quando o país cresce mais que o previsto, sobra arrecadação. Quando cresce menos, falta, e o governo segura gasto.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Crescimento da economia: o previsto no projeto de orçamento e o que aconteceu</span>
+                  <ul class="rg">
+                    {k.reguaPib.map((l) => (
+                      <li>
+                        <span class="ro num">{l.ano}</span>
+                        <span class="tk"><span class="zr" style={`left:${l.zero}`}></span><span class="mc" style={`left:${l.marca}`}></span><span class={l.bom ? "bo bom" : "bo ruim"} style={`left:${l.bola}`}></span></span>
+                        <span class="va num">previsto {par(l.previsto, l.veio)[0]} · veio <strong>{par(l.previsto, l.veio)[1]}</strong></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-tc"></i>Previsto</li>
+                    <li><i class="l-bo l-bom"></i>Veio acima do previsto</li>
+                    <li><i class="l-bo l-ruim"></i>Veio abaixo</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="inflacao">
+            <summary>
+              <span class="q-p">E a previsão de inflação?</span>
+              <span class="q-r">
+                {k.acimaIpca / k.inflacao.length >= 0.7 ? "Quase sempre a inflação veio" : "A inflação veio"} <strong>mais alta</strong> que o previsto: em {extenso(k.acimaIpca)} de {extenso(k.inflacao.length)} anos.
+                Em {k.erroIpca.ano}, o orçamento contava com {p1(k.erroIpca.previsto)} e ela fechou em {p1(k.erroIpca.veio)}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O governo costuma prever a inflação perto da meta. Quando ela foge, a previsão fica para trás.</p>
+                <p>Inflação acima do previsto tem dois efeitos nas contas. A arrecadação sobe, porque os impostos são cobrados sobre preços maiores. E o gasto sobe no ano seguinte, porque os benefícios e o limite de gasto são corrigidos por ela.</p>
+                {temJuros && <p class="menor"><a href="/juros">Quem decide o juro e a meta de inflação →</a></p>}
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Inflação do ano: a prevista no projeto de orçamento e a que aconteceu</span>
+                  <ul class="rg">
+                    {k.reguaIpca.map((l) => (
+                      <li>
+                        <span class="ro num">{l.ano}</span>
+                        <span class="tk"><span class="mc" style={`left:${l.marca}`}></span><span class={l.bom ? "bo bom" : "bo ruim"} style={`left:${l.bola}`}></span></span>
+                        <span class="va num">prevista {par(l.previsto, l.veio)[0]} · veio <strong>{par(l.previsto, l.veio)[1]}</strong></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-tc"></i>Prevista</li>
+                    <li><i class="l-bo l-ruim"></i>Veio acima da prevista</li>
+                    <li><i class="l-bo l-bom"></i>Veio abaixo</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quando-erra" open>
+            <summary>
+              <span class="q-p">O que acontece quando a previsão erra?</span>
+              <span class="q-r">
+                Se o país cresce 1 ponto a menos, a arrecadação fica <strong>{biTexto(k.s.pib)}</strong> menor. O gasto obrigatório não diminui junto, então o governo tem de segurar o resto.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Todo ano o governo publica quanto a arrecadação muda quando cada previsão erra por 1 ponto. A conta ao lado é a que ele fez para {k.s.ano}.</p>
+                <p>O crescimento e a inflação são os que mais pesam. O dólar e o juro quase não mexem na arrecadação.</p>
+                <p>A inflação é um caso à parte: quando ela vem mais baixa, a arrecadação cai, mas os benefícios também são reajustados por menos. Os dois efeitos quase se anulam.</p>
+                {temObrigatorios && <p class="menor">O gasto com aposentadorias e benefícios não segue o crescimento. <a href="/gastos-obrigatorios">Quanto do orçamento já vem decidido →</a></p>}
+              </div>
+              <div class="gr">
+                <div class="fig" id="e-se-previsao">
+                  <span class="fig-t">E se vier 1 ponto abaixo do previsto...</span>
+                  <div class="opc" role="group" aria-label="Escolha o que veio abaixo do previsto">
+                    {k.opcoes.map((o, i) => <button type="button" data-ese={i} aria-pressed={i === 0 ? "true" : "false"}>{o.nome}</button>)}
+                  </div>
+                  {k.opcoes.map((o, i) => (
+                    <div class="painel" data-ese-painel={i} hidden={i !== 0}>
+                      <span class="fig-n">{o.rotulo}</span>
+                      <strong class="gde num">{bi(o.valor)} menor</strong>
+                      {o.nota && <p class="fig-n">{o.nota}</p>}
+                    </div>
+                  ))}
+                  <p class="fig-n rodape">Conta do governo para {k.s.ano}, mexendo em um número de cada vez. Na vida real eles andam juntos.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="arrecadacao">
+            <summary>
+              <span class="q-p">Quanto a arrecadação de {k.r.ano} ficou longe do previsto?</span>
+              <span class="q-r">
+                O orçamento previa {biTexto(k.r.total[0])} em impostos e contribuições. Entraram {biTexto(k.r.total[1])}: <strong>R$ {nf0.format(k.falta)} bilhões a menos</strong>.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                {k.acima.length > 0 && <p>A diferença não veio de todos os impostos. Renderam mais que o previsto: {lista.format(k.acima.map(minuscula))}.</p>}
+                <p>A maior diferença está em uma linha só, "{k.piorLinha.nome.toLowerCase()}": o orçamento contava com {biTexto(k.piorLinha.prevista)} ali e entraram {biTexto(k.piorLinha.efetiva)}.</p>
+                {k.r.revisoes.length > 0 && (
+                  <p>Durante o ano o governo foi baixando a própria previsão. Em {extenso(k.r.revisoes.length)} revisões, ela foi de {biTexto(k.r.total[0])} para {biTexto(k.r.revisoes[k.r.revisoes.length - 1])}.</p>
+                )}
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb">
+                    <thead><tr><th>Impostos e contribuições de {k.r.ano}, em R$ bilhões</th><th>Previsto no orçamento</th><th>Entrou</th><th>Diferença</th></tr></thead>
+                    <tbody>
+                      {k.linhasReceita.map((l) => (
+                        <tr class={l === k.piorLinha ? "marco" : undefined}>
+                          <td>{l.nome}</td><td>{nf1.format(l.prevista)}</td><td>{nf1.format(l.efetiva)}</td><td class={l.dif < 0 ? "neg" : "pos"}>{diferenca(l.dif)}</td>
+                        </tr>
+                      ))}
+                      <tr><td><strong>Total</strong></td><td><strong>{nf1.format(k.r.total[0])}</strong></td><td><strong>{nf1.format(k.r.total[1])}</strong></td><td class="neg"><strong>{diferenca(-k.falta)}</strong></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 3. O que o Congresso muda -->
+        <section class="grupo" id="congresso">
+          <h2>O que o Congresso muda</h2>
+
+          <details class="q" id="caminho">
+            <summary>
+              <span class="q-p">O que acontece entre o projeto e a lei?</span>
+              <span class="q-r">O governo manda o projeto até <strong>31 de agosto</strong>. O Congresso revê a previsão de receita, inclui as emendas e vota até dezembro. O presidente sanciona e pode vetar partes.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O projeto é do governo, mas a lei é do Congresso. Uma comissão de deputados e senadores analisa a receita, recebe as emendas e fecha o texto.</p>
+                <p>O que sai do Congresso não é igual ao que entrou. A soma do gasto tem de caber no limite da <a href="/regra-fiscal">regra fiscal</a>, então cada real que entra em um lugar sai de outro, ou vem de uma previsão maior de receita.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O caminho do orçamento de cada ano</span>
+                  <ol class="passos">
+                    <li><span><strong>Até 31 de agosto</strong>O governo envia o projeto.</span></li>
+                    <li><span><strong>Em seguida</strong>A comissão de orçamento analisa a previsão de receita.</span></li>
+                    <li><span><strong>Em outubro</strong>Deputados e senadores apresentam as emendas.</span></li>
+                    <li><span><strong>Até 22 de dezembro</strong>O Congresso vota.</span></li>
+                    <li><span><strong>Depois</strong>O presidente sanciona, com ou sem vetos.</span></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="receita-no-congresso">
+            <summary>
+              <span class="q-p">O Congresso pode mudar a previsão de receita?</span>
+              <span class="q-r">Pode, se apontar <strong>erro ou omissão</strong> na conta do governo. Quando a previsão sobe, abre espaço para mais gasto.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A Constituição só deixa o Congresso mexer na receita prevista para corrigir erros ou omissões. Na prática, a comissão de orçamento refaz a estimativa todo ano.</p>
+                <p>No orçamento de {k.doc.congresso.ano}, a previsão de receita subiu {biTexto(k.doc.congresso.reestimativa)} no Congresso. O relator disse que o dinheiro foi principalmente para as emendas de comissão.</p>
+                <p>Se a receita a mais não aparecer durante o ano, o gasto que ela pagaria tem de ser segurado.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Orçamento de {k.doc.congresso.ano}</span>
+                  <div class="par primeiro"><span>Quanto o Congresso somou à previsão de receita</span><strong class="num">{bi(k.doc.congresso.reestimativa)}</strong></div>
+                  <div class="par"><span>Emendas de comissão na lei</span><strong class="num">{bi(k.e.comissao)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="mudou">
+            <summary>
+              <span class="q-p">O que o Congresso mudou no orçamento de {k.doc.congresso.ano}?</span>
+              <span class="q-r">
+                Reservou <strong>{biTexto(k.e.total)}</strong> para emendas. Para caber, somou {biTexto(k.doc.congresso.reestimativa)} à receita prevista e cortou em outros lugares, como{" "}
+                {biTexto(k.doc.congresso.corte.valor)} da {k.doc.congresso.corte.orgao}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Dos {biTexto(k.e.total)}, {biTexto(k.e.individuais + k.e.bancada + k.e.comissao)} são emendas de deputados e senadores e {biTexto(k.e.acolhidas)} são pedidos do Congresso acolhidos dentro dos ministérios.</p>
+                <p>O {k.doc.congresso.exemplo.orgao} entrou no Congresso com {biTexto(k.doc.congresso.exemplo.projeto)} e saiu com {biTexto(k.doc.congresso.exemplo.lei)}.</p>
+                <p>Cortar a previsão de um gasto obrigatório não diminui o gasto. A aposentadoria é paga do mesmo jeito. Se a previsão ficar baixa, o governo tem de repor durante o ano, tirando de outro lugar.</p>
+                <p class="menor"><a href="/emendas">Para onde vão as emendas →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">As emendas no orçamento de {k.doc.congresso.ano}: {biTexto(k.e.total)}</span>
+                  <ul class="pt">
+                    {k.emendas.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}>
+                        <span class="no">{x.nome}</span>
+                        <span class="tr"><span class={x.cls} style={`width:${((100 * x.valor) / k.emendas[0].valor).toFixed(1)}%`}></span></span>
+                        <span class="ce num">{bi(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 4. Depois que o ano começa -->
+        <section class="grupo" id="durante">
+          <h2>Depois que o ano começa</h2>
+
+          <details class="q" id="revisao">
+            <summary>
+              <span class="q-p">A previsão muda durante o ano?</span>
+              <span class="q-r">
+                Muda a cada dois meses. Para {k.cor.ano}, a inflação prevista foi de <strong>{p1(k.cor.projeto.ipca)} para {p1(k.cor.revisao.ipca)}</strong>, e o crescimento previsto{" "}
+                {k.cor.revisao.pib < k.cor.projeto.pib ? "caiu" : k.cor.revisao.pib > k.cor.projeto.pib ? "subiu" : "ficou igual"}.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A cada dois meses o governo publica um relatório com a previsão refeita. É nele que aparece se a receita vai dar para o gasto autorizado.</p>
+                <p>A tabela mostra a previsão para {k.cor.ano} em três momentos: no projeto de orçamento, na revisão de {mesDe(k.cor.revisao.quando)} e o que o mercado esperava em {mesDe(k.cor.mercado.quando)}.</p>
+                <p class="menor">O relatório se chama Relatório de Avaliação de Receitas e Despesas Primárias.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb">
+                    <thead><tr><th>Para {k.cor.ano}</th><th>No projeto, em {mesDe(k.cor.projeto.quando)}</th><th>Na revisão de {mesDe(k.cor.revisao.quando)}</th><th>Mercado, em {mesDe(k.cor.mercado.quando)}</th></tr></thead>
+                    <tbody>
+                      <tr><td>Crescimento da economia</td><td>{p2(k.cor.projeto.pib)}</td><td><strong>{p2(k.cor.revisao.pib)}</strong></td><td>{p2(k.cor.mercado.pib)}</td></tr>
+                      <tr class="marco"><td>Inflação</td><td>{p2(k.cor.projeto.ipca)}</td><td><strong>{p2(k.cor.revisao.ipca)}</strong></td><td>{p2(k.cor.mercado.ipca)}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="sem-receita">
+            <summary>
+              <span class="q-p">E quando a receita não vem?</span>
+              <span class="q-r">
+                O governo <strong>segura gasto</strong>.{k.seguro && ` Em ${mesDe(k.seguro.quando)} eram ${biTexto(k.seguro.valor)} segurados para cumprir a regra fiscal.`}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Se o relatório mostra que a receita não vai alcançar a meta do ano, o governo é obrigado a segurar parte do gasto que pode escolher. Se a receita se recupera, ele solta.</p>
+                <p>O corte nunca cai no gasto obrigatório. Cai em obras, custeio de universidades, bolsas e no dia a dia dos órgãos.</p>
+                <p class="menor"><a href="/regra-fiscal">Como funciona a regra fiscal →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Para comparar</span>
+                  {k.seguro && <div class="par primeiro"><span>Gasto segurado em {mesDe(k.seguro.quando)}</span><strong class="num">{bi(k.seguro.valor)}</strong></div>}
+                  <div class={k.seguro ? "par" : "par primeiro"}><span>Quanto vale 1 ponto de crescimento na arrecadação</span><strong class="num">{bi(k.s.pib)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </>
+    )}
+  </div>
+
+  {k && k.pib && k.ipca && (
+    <>
+      <section class="fecho" id="confiar">
+        <div class="wrap">
+          <h2>Então, dá para confiar no orçamento?</h2>
+          <div class="cols">
+            <div>
+              <h3>É uma previsão</h3>
+              <p>A receita do orçamento é uma estimativa feita meses antes, com números sobre a economia que erram para os dois lados.</p>
+            </div>
+            <div>
+              <h3>O Congresso mexe na conta</h3>
+              <p>Entre o projeto e a lei, a previsão de receita sobe e o gasto muda de lugar. Em {k.doc.congresso.ano}, {biTexto(k.e.total)} foram para emendas.</p>
+            </div>
+            <div>
+              <h3>O ano corrige</h3>
+              <p>A cada dois meses a previsão é refeita. Quando a receita não vem, o governo segura o gasto que pode escolher.</p>
+            </div>
+          </div>
+          <p class="segue">
+            Continue: <a href="/regra-fiscal">a regra fiscal</a> · <a href="/contas">as contas fecham?</a>
+            {temObrigatorios && <> · <a href="/gastos-obrigatorios">gastos obrigatórios</a></>}
+            {temJuros && <> · <a href="/juros">quem decide o juro?</a></>}
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li><a href={k.doc.aposta.url}>{k.doc.aposta.fonte}</a>: a previsão do governo e a expectativa do mercado para {k.cor.ano} e {k.doc.aposta.ano}.</li>
+            <li>Ministério do Planejamento, <a href={k.s.url}>anexo de riscos fiscais</a> do projeto de diretrizes do orçamento de {k.s.ano}: quanto a arrecadação muda a cada ponto e a arrecadação prevista e efetiva de {k.r.ano}.</li>
+            <li>Banco Central, <a href="https://www3.bcb.gov.br/sgspub/">Sistema Gerenciador de Séries Temporais</a>: o crescimento da economia e a inflação de cada ano.</li>
+            <li>
+              O crescimento e a inflação previstos em cada projeto de orçamento, de {k.doc.historico[0][0]} a {k.doc.historico[k.doc.historico.length - 1][0]}
+              {k.doc.historico_fontes.length > 0 && <>: {k.doc.historico_fontes.map(([ano, , url], i) => <>{i > 0 && ", "}<a href={url}>{ano}</a></>)}</>}.
+            </li>
+            <li>O que o Congresso mudou no orçamento de {k.doc.congresso.ano}: {k.doc.congresso.fontes.map(([nome, url], i) => <>{i > 0 && " e "}<a href={url}>{nome}</a></>)}.</li>
+          </ul>
+          <p class="menor">
+            Calculados aqui: as diferenças entre o previsto e o que aconteceu. Não precisa acreditar na gente:{" "}
+            <a href="/data/federal/previsoes-orcamento.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<script is:inline>
+  // A conta do "e se": cada botão mostra o painel do seu número. Sem JavaScript, fica a conta do crescimento.
+  (() => {
+    const el = document.getElementById("e-se-previsao");
+    if (!el) return;
+    const botoes = el.querySelectorAll("[data-ese]"), paineis = el.querySelectorAll("[data-ese-painel]");
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
+    }));
+  })();
+  // Um link para uma pergunta fechada (por exemplo /previsoes#inflacao) abre a pergunta.
+  (() => {
+    const abre = () => {
+      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const pergunta = alvo ? alvo.closest("details") : null;
+      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
+    };
+    addEventListener("hashchange", abre);
+    abre();
+  })();
+</script>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
+  .q[open] .abre, .q:not([open]) .fecha { display: none; }
+  .q[open] summary { padding-bottom: 10px; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .tr { position: relative; display: block; height: 16px; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.ar { background: #c3bba7; }
+  .b.am { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { display: inline-block; }
+  .l-tc { width: 3px; height: 14px; background: var(--tinta); }
+  .l-bo { width: 14px; height: 14px; border-radius: 50%; }
+  .l-bom, .bo.bom { background: var(--verde); }
+  .l-ruim, .bo.ruim { background: #a3401a; }
+
+  /* Partes de um total: nome | barra | valor */
+  .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pt li { display: grid; grid-template-columns: minmax(0, 230px) minmax(0, 1fr) 96px; gap: 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pt .at .no, .pt .at .ce { font-weight: 700; }
+
+  /* A régua do previsto e do que aconteceu: um traço para a previsão, uma bola para o resultado */
+  .rg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .rg li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 200px; gap: 12px; align-items: center; font-size: 14px; }
+  .rg .ro { color: var(--texto-3); }
+  .tk { position: relative; display: block; height: 22px; background: var(--papel-escuro); }
+  .zr { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--texto-3); }
+  .mc { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--tinta); }
+  .bo { position: absolute; top: 3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid #fff; }
+  .rg .va { text-align: right; white-space: nowrap; color: var(--texto-3); font-size: 13px; }
+  .rg .va strong { color: var(--tinta); font-size: 14px; }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .fig .rodape { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par.primeiro { border-top: 0; padding-top: 0; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); white-space: nowrap; }
+  .passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; counter-reset: passo; }
+  .passos li { counter-increment: passo; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--regra-leve); font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+  .passos li:first-child { border-top: 0; padding-top: 0; }
+  .passos li::before { content: counter(passo); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--tinta); color: var(--papel); font-weight: 600; font-size: 14px; }
+  .passos li strong { display: block; color: var(--tinta); }
+
+  /* A conta do "e se" */
+  .opc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opc button { min-height: 44px; min-width: 86px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; }
+  .opc button:hover { background: var(--papel-escuro); }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .painel { display: flex; flex-direction: column; gap: 6px; }
+  .painel[hidden] { display: none; }
+  .painel .gde { font-size: 40px; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .tb tr.marco td { background: var(--marca-texto-fundo); }
+  .tb .neg { color: #a3401a; font-weight: 600; }
+  .tb .pos { color: var(--verde); font-weight: 600; }
+  /* Tabela de texto: colunas alinhadas à esquerda, com quebra de linha */
+  .tb.txt th, .tb.txt td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.45; color: var(--texto-2); }
+  .tb.txt td:first-child { font-weight: 600; color: var(--tinta); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 40px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .fig { padding: 16px 14px; }
+    .pt li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }
+    .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .rg li { grid-template-columns: 38px minmax(0, 1fr); gap: 2px 8px; }
+    .rg .va { grid-column: 2; text-align: left; }
+    .tb { font-size: 13px; }
+    .tb th, .tb td { padding: 8px 5px; }
+    .tb th:first-child, .tb td:first-child { padding-left: 0; }
+    .tb td strong { font-size: 15px; }
+    .opc button { min-width: 70px; padding: 0 10px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

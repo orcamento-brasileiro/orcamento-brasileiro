@@ -1,6 +1,6 @@
 ---
 /**
- * Juros e Banco Central explicados para quem não é da área, em perguntas que abrem e fecham: o que é a
+ * Juros e Banco Central explicados para quem não é da área, em perguntas: o que é a
  * Selic, quem decide, a meta de inflação, por que o juro sobe e desce, quanto isso custa ao governo e o juro
  * dos títulos longos, que o Banco Central não decide. Dados de pipeline/…/juros.py (séries do Banco Central,
  * taxas do Tesouro Direto e juro dos Estados Unidos), de divida_federal.py (tipos de título, quem tem os
@@ -243,12 +243,11 @@ const descricao = k
         <section class="grupo" id="quem">
           <h2>Quem decide</h2>
 
-          <details class="q" id="o-que-e">
-            <summary>
+          <section class="q" id="o-que-e">
+            <div class="q-cab">
               <span class="q-p">O que é a Selic?</span>
               <span class="q-r">É o <strong>juro básico</strong> do país: o que os bancos cobram uns dos outros por um dia, no valor que o Banco Central define. Os outros juros partem dela.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Todo dia, os bancos emprestam dinheiro uns aos outros por um dia, com títulos do governo como garantia. A Selic é o juro desses empréstimos. O Banco Central escolhe um valor e compra e vende títulos até o juro ficar nele.</p>
@@ -282,14 +281,13 @@ const descricao = k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="quem-vota">
-            <summary>
+          <section class="q" id="quem-vota">
+            <div class="q-cab">
               <span class="q-p">Quem decide a Selic?</span>
               <span class="q-r">A <strong>diretoria do Banco Central</strong>: o presidente e oito diretores. Eles formam o <Termo id="copom" /> e se reúnem a cada 45 dias, oito vezes por ano.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Copom é o Comitê de Política Monetária. Cada reunião dura dois dias. No fim do segundo, quem está presente vota: subir, manter ou baixar. O voto de cada um é divulgado, e na semana seguinte sai a ata, com as razões.</p>
@@ -314,14 +312,13 @@ const descricao = k
                 {k.ultima && k.mantida >= 2 && <p class="menor">Desde {mesDe(k.ultima.dia)}, a taxa está em {sx(k.selic)}.</p>}
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="meta">
-            <summary>
+          <section class="q" id="meta">
+            <div class="q-cab">
               <span class="q-p">O que o Banco Central tem de cumprir?</span>
               <span class="q-r">A <Termo id="meta-de-inflacao">meta de inflação</Termo>: <strong>{sx(k.meta)} ao ano</strong>, com folga de {sx(k.piso)} a {sx(k.teto)}. Quem define a meta é o governo. Em {nomeDoMes(k.ipca.mes)} a inflação estava em {p2(k.ipca.v)}.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A meta é definida pelo <Termo id="cmn">Conselho Monetário Nacional</Termo>, que tem três pessoas: o ministro da Fazenda, o ministro do Planejamento e o presidente do Banco Central. O governo tem dois dos três votos.</p>
@@ -357,19 +354,18 @@ const descricao = k
                 <p class="menor">A meta já foi maior: {sx(j.meta[0])} em {j.meses[0].slice(0, 4)}. Está em {sx(k.meta)} desde {j.meses[j.meta.indexOf(k.meta)].slice(0, 4)}.</p>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 2. Por que sobe e por que desce -->
         <section class="grupo" id="porque">
           <h2>Por que sobe e por que desce</h2>
 
-          <details class="q" id="por-que-sobe">
-            <summary>
+          <section class="q" id="por-que-sobe">
+            <div class="q-cab">
               <span class="q-p">Por que o Banco Central sobe o juro?</span>
               <span class="q-r">Para <strong>segurar os preços</strong>. Com o crédito caro, compra-se menos, e os preços sobem mais devagar. O custo é a economia crescer menos.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Os preços sobem depressa quando há mais gente querendo comprar do que coisa para vender. O juro alto esfria as compras: parcelar fica caro, e guardar dinheiro passa a render mais.</p>
@@ -401,14 +397,13 @@ const descricao = k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="acompanha" open>
-            <summary>
+          <section class="q" id="acompanha">
+            <div class="q-cab">
               <span class="q-p">A Selic acompanha a inflação?</span>
               <span class="q-r">Sim, <strong>com atraso</strong>. Ela sobe depois que a inflação sobe e só desce quando a inflação volta para perto da meta.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p><strong>2015 e 2016.</strong> A inflação passou de 10%, e a Selic ficou em 14,25% por mais de um ano.</p>
@@ -440,17 +435,16 @@ const descricao = k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="de-verdade">
-            <summary>
+          <section class="q" id="de-verdade">
+            <div class="q-cab">
               <span class="q-p">Quanto é o juro de verdade?</span>
               <span class="q-r">
                 <strong>Cerca de {nf0.format(k.real)}% ao ano</strong>: o que a Selic rende acima da inflação.
                 {k.negativos.length > 0 && <> Em {lista.format(k.negativos)} ele ficou abaixo de zero.</>}
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <div class="exemplo"><span class="et">Juro do papel e juro de verdade</span><p>Quem empresta <strong>R$ 10 mil</strong> a 10% recebe R$ 11 mil um ano depois. Se tudo ficou 5% mais caro, os R$ 11 mil compram o que R$ 10,5 mil compravam.</p><p>O ganho de verdade foi de uns <strong>R$ 500</strong>, não de R$ 1 mil.</p></div>
@@ -473,14 +467,13 @@ const descricao = k
                 <p class="menor">Ao ano. É a Selic do mês, descontada a inflação dos 12 meses anteriores.</p>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="tao-alto">
-            <summary>
+          <section class="q" id="tao-alto">
+            <div class="q-cab">
               <span class="q-p">Por que o juro do Brasil é tão alto?</span>
               <span class="q-r"><strong>Não há uma resposta só.</strong> Três explicações aparecem mais: a história de inflação, o tamanho da dívida e o crédito com juro definido por regra.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Os economistas discordam sobre o peso de cada explicação. Esta página mostra as três e não escolhe um lado.</p>
@@ -511,7 +504,7 @@ const descricao = k
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 3. Quanto custa ao governo -->
@@ -519,12 +512,11 @@ const descricao = k
           <section class="grupo" id="custa">
             <h2>Quanto custa ao governo</h2>
 
-            <details class="q" id="segue">
-              <summary>
+            <section class="q" id="segue">
+              <div class="q-cab">
                 <span class="q-p">Quanto da dívida segue a Selic?</span>
                 <span class="q-r"><strong>{dv.indU.selic > 0.5 ? "Mais da metade." : `${pct0(dv.indU.selic)}.`}</strong> Dos {moedaExtenso(dv.dpf)} da dívida federal, {moedaExtenso(dv.naSelic)} pagam juros que sobem e descem com a Selic.</span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>Cada título do governo tem uma regra de juro. Uns pagam uma taxa combinada na venda. Outros pagam a inflação mais uma taxa. E outros pagam a Selic do dia, seja ela qual for.</p>
@@ -546,17 +538,16 @@ const descricao = k
                   </div>
                 </div>
               </div>
-            </details>
+            </section>
 
-            <details class="q" id="ponto" open>
-              <summary>
+            <section class="q" id="ponto">
+              <div class="q-cab">
                 <span class="q-p">Quanto custa cada ponto de Selic?</span>
                 <span class="q-r">
                   Cerca de <strong>{moedaExtenso(dv.ponto)} por ano</strong>.
                   {dv.segurado && <> É {vezes(dv.ponto / dv.segurado.valor)} o gasto que o governo estava segurando em {mesDe(dv.segurado.data)} para cumprir a regra fiscal.</>}
                 </span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>A conta é simples: {moedaExtenso(dv.naSelic)} da dívida seguem a Selic. Um ponto a mais, durante um ano, são {moedaExtenso(dv.ponto)} a mais de juros.</p>
@@ -583,15 +574,14 @@ const descricao = k
                   </div>
                 </div>
               </div>
-            </details>
+            </section>
 
             {dv.tabela.length > 1 && dv.menor && dv.ultimoAno && (
-              <details class="q" id="conta">
-                <summary>
+              <section class="q" id="conta">
+                <div class="q-cab">
                   <span class="q-p">A conta de juros acompanha a Selic?</span>
                   <span class="q-r">Sim. Em {dv.menor.ano}, com a Selic média de {p1(dv.menor.selic)}, a dívida federal rendeu {moedaExtenso(dv.menor.valor * 1e9)} de juros. Em {dv.ultimoAno.ano}, com {p1(dv.ultimoAno.selic)}, rendeu <strong>{moedaExtenso(dv.ultimoAno.valor * 1e9)}</strong>.</span>
-                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-                </summary>
+                </div>
                 <div class="q-c">
                   <div class="tx">
                     <p>Os juros aqui são tudo o que a dívida rendeu no ano, pago ou não (os <Termo id="juros-nominais">juros nominais</Termo>). A conta é do Banco Central.</p>
@@ -615,16 +605,15 @@ const descricao = k
                     </div>
                   </div>
                 </div>
-              </details>
+              </section>
             )}
 
             {dv.det && dv.maiores.length >= 3 && (
-              <details class="q" id="quem-recebe">
-                <summary>
+              <section class="q" id="quem-recebe">
+                <div class="q-cab">
                   <span class="q-p">Quem recebe os juros?</span>
                   <span class="q-r">Quem emprestou ao governo. <strong>{maiuscula(lista.format(dv.maiores.slice(0, 3).map((x) => x.nome.toLowerCase())))}</strong> têm {pct0(dv.maiores.slice(0, 3).reduce((t, x) => t + (dv.det?.[x.chave] ?? 0), 0))} dos títulos.</span>
-                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-                </summary>
+                </div>
                 <div class="q-c">
                   <div class="tx">
                     <p>Juro alto não é só custo: é renda de quem emprestou. Quem tem dinheiro aplicado ganha mais; quem deve paga mais.</p>
@@ -642,7 +631,7 @@ const descricao = k
                     <p class="menor">Dos {moedaExtenso(dv.totalDet)} em títulos vendidos dentro do país.</p>
                   </div>
                 </div>
-              </details>
+              </section>
             )}
           </section>
         )}
@@ -652,12 +641,11 @@ const descricao = k
           <section class="grupo" id="longo">
             <h2>O juro que o Banco Central não decide</h2>
 
-            <details class="q" id="longo-o-que">
-              <summary>
+            <section class="q" id="longo-o-que">
+              <div class="q-cab">
                 <span class="q-p">O que é o juro longo?</span>
                 <span class="q-r">É o juro de quem empresta ao governo por <strong>vários anos</strong>. O Banco Central decide o juro de hoje. O de dez anos depende do que as pessoas acham que vai acontecer.</span>
-                <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-              </summary>
+              </div>
               <div class="q-c">
                 <div class="tx">
                   <p>Quem empresta por dez anos quer um ganho de verdade no fim. Se acha que a inflação vai subir, ou que o governo pode ter dificuldade para pagar, pede mais juro.</p>
@@ -707,18 +695,17 @@ const descricao = k
                   </p>
                 </div>
               </div>
-            </details>
+            </section>
 
             {lg.eua && estudo && estudo.eventos.length > 0 && (
-              <details class="q" id="longo-mexe">
-                <summary>
+              <section class="q" id="longo-mexe">
+                <div class="q-cab">
                   <span class="q-p">O que mexe no juro longo?</span>
                   <span class="q-r">
                     Sobretudo o <strong>juro dos Estados Unidos</strong>. E as surpresas sobre as contas do governo.
                     {grandes.length > 0 && <> Em {extensoF(grandes.length)} das {extensoF(estudo.eventos.length)} notícias que olhamos, ele mudou mais do que em 9 de cada 10 semanas.</>}
                   </span>
-                  <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-                </summary>
+                </div>
                 <div class="q-c">
                   <div class="tx">
                     <p>Comparamos o juro de verdade dos títulos de dez anos do Brasil com o dos Estados Unidos, mês a mês, de {lg.eua.de.slice(0, 4)} a {lg.eua.ate.slice(0, 4)}. Os dois andam juntos: nos meses em que o americano está 1 ponto mais alto, o brasileiro {Math.abs(lg.eua.inclinacao - 1) < 0.06 ? "também está cerca de 1 ponto" : `está uns ${nf1.format(lg.eua.inclinacao)} ponto`} mais alto. O dinheiro do mundo compara.</p>
@@ -739,7 +726,7 @@ const descricao = k
                     <p class="menor">Em pontos, do último dia antes da notícia a {extensoM(estudo.pregoes)} dias úteis depois, sempre no mesmo título. Numa semana comum, o juro longo muda {nf2.format(estudo.semana_comum.mediana / 100)} para cima ou para baixo. Nove de cada dez semanas ficam dentro de {nf2.format(estudo.semana_comum.p90 / 100)}: as linhas marcadas passaram disso.</p>
                   </div>
                 </div>
-              </details>
+              </section>
             )}
           </section>
         )}
@@ -801,16 +788,6 @@ const descricao = k
       paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
     }));
   })();
-  // Um link para uma pergunta fechada (por exemplo /juros#meta) abre a pergunta.
-  (() => {
-    const abre = () => {
-      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-      const pergunta = alvo ? alvo.closest("details") : null;
-      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
-    };
-    addEventListener("hashchange", abre);
-    abre();
-  })();
 </script>
 
 <style>
@@ -840,17 +817,12 @@ const descricao = k
   .grupo { padding-top: 40px; scroll-margin-top: 12px; }
   .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
 
-  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
-  .q summary::-webkit-details-marker { display: none; }
-  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
   .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
   .q-r strong { color: var(--tinta); }
-  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
-  .q[open] .abre, .q:not([open]) .fecha { display: none; }
-  .q[open] summary { padding-bottom: 10px; }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -995,9 +967,8 @@ const descricao = k
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
     .q-p { font-size: 20px; }
-    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .duas { grid-template-columns: minmax(0, 1fr); }
     .ln li { grid-template-columns: 70px minmax(0, 1fr) 126px; gap: 8px; font-size: 13px; }

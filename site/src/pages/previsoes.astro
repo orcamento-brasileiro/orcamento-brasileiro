@@ -1,6 +1,6 @@
 ---
 /**
- * As previsões por trás do orçamento federal, em perguntas que abrem e fecham: o que o orçamento precisa prever,
+ * As previsões por trás do orçamento federal, em perguntas: o que o orçamento precisa prever,
  * a aposta do projeto do ano seguinte ao lado da do mercado, se a previsão costuma acertar, quanto a arrecadação
  * muda quando ela erra, o que o Congresso muda entre o projeto e a lei e como a previsão é refeita durante o ano.
  * Dados de pipeline/…/previsoes_orcamento.py (Banco Central e documentos do orçamento) e de regra_fiscal.py
@@ -159,12 +159,11 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
         <section class="grupo" id="aposta">
           <h2>A aposta</h2>
 
-          <details class="q" id="o-que-preve">
-            <summary>
+          <section class="q" id="o-que-preve">
+            <div class="q-cab">
               <span class="q-p">O que o orçamento precisa prever?</span>
               <span class="q-r">Quanto o país vai <strong>crescer</strong>, quanto os <strong>preços</strong> vão subir, o juro, o dólar, o salário mínimo e o preço do petróleo. Cada número mexe em uma parte da receita ou do gasto.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Ninguém sabe em agosto quanto de imposto vai entrar no ano seguinte. O governo estima: se a economia crescer tanto e os preços subirem tanto, a arrecadação será tal.</p>
@@ -188,14 +187,13 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="quem-preve">
-            <summary>
+          <section class="q" id="quem-preve">
+            <div class="q-cab">
               <span class="q-p">Quem faz a previsão?</span>
               <span class="q-r">O <strong>Ministério da Fazenda</strong>. A primeira sai em abril, a do projeto de orçamento em agosto, e depois ela é refeita a cada dois meses.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A conta é da Secretaria de Política Econômica, do Ministério da Fazenda. O projeto de orçamento usa esses números.</p>
@@ -214,17 +212,16 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="aposta-do-ano" open>
-            <summary>
+          <section class="q" id="aposta-do-ano">
+            <div class="q-cab">
               <span class="q-p">Qual é a aposta para {k.doc.aposta.ano}?</span>
               <span class="q-r">
                 Crescimento de <strong>{p2(k.pib.governo)}</strong>, inflação de <strong>{p2(k.ipca.governo)}</strong>{k.selic && <> e Selic em {p2(k.selic.governo)} no fim do ano</>}.
                 {k.pib.mercado !== null && k.ipca.mercado !== null && k.pib.mercado < k.pib.governo && k.ipca.mercado > k.ipca.governo && " O mercado esperava menos crescimento e mais inflação."}
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O projeto de orçamento de {k.doc.aposta.ano} chegou ao Congresso em {diaDe(k.doc.aposta.enviado)}. A tabela põe os números dele ao lado do que o mercado esperava naquela semana.</p>
@@ -249,22 +246,21 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 <p class="menor">O mercado é a mediana da pesquisa Focus, do Banco Central.</p>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 2. Acertou? -->
         <section class="grupo" id="acertou">
           <h2>Acertou?</h2>
 
-          <details class="q" id="crescimento" open>
-            <summary>
+          <section class="q" id="crescimento">
+            <div class="q-cab">
               <span class="q-p">A previsão de crescimento costuma acertar?</span>
               <span class="q-r">
                 Errou para os dois lados. Em {extenso(k.crescimento.length)} anos, o país cresceu <strong>menos</strong> que o previsto em {extenso(k.abaixoPib)} e{" "}
                 <strong>mais</strong> em {extenso(k.acimaPib)}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Cada linha compara o crescimento que o projeto de orçamento previa, em agosto do ano anterior, com o que aconteceu.</p>
@@ -291,17 +287,16 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="inflacao">
-            <summary>
+          <section class="q" id="inflacao">
+            <div class="q-cab">
               <span class="q-p">E a previsão de inflação?</span>
               <span class="q-r">
                 {k.acimaIpca / k.inflacao.length >= 0.7 ? "Quase sempre a inflação veio" : "A inflação veio"} <strong>mais alta</strong> que o previsto: em {extenso(k.acimaIpca)} de {extenso(k.inflacao.length)} anos.
                 Em {k.erroIpca.ano}, o orçamento contava com {p1(k.erroIpca.previsto)} e ela fechou em {p1(k.erroIpca.veio)}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O governo costuma prever a inflação perto da meta. Quando ela foge, a previsão fica para trás.</p>
@@ -328,16 +323,15 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="quando-erra" open>
-            <summary>
+          <section class="q" id="quando-erra">
+            <div class="q-cab">
               <span class="q-p">O que acontece quando a previsão erra?</span>
               <span class="q-r">
                 Se o país cresce 1 ponto a menos, a arrecadação fica <strong>{biTexto(k.s.pib)}</strong> menor. O gasto obrigatório não diminui junto, então o governo tem de segurar o resto.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Todo ano o governo publica quanto a arrecadação muda quando cada previsão erra por 1 ponto. A conta ao lado é a que ele fez para {k.s.ano}.</p>
@@ -362,16 +356,15 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="arrecadacao">
-            <summary>
+          <section class="q" id="arrecadacao">
+            <div class="q-cab">
               <span class="q-p">Quanto a arrecadação de {k.r.ano} ficou longe do previsto?</span>
               <span class="q-r">
                 O orçamento previa {biTexto(k.r.total[0])} em impostos e contribuições. Entraram {biTexto(k.r.total[1])}: <strong>R$ {nf0.format(k.falta)} bilhões a menos</strong>.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 {k.acima.length > 0 && <p>A diferença não veio de todos os impostos. Renderam mais que o previsto: {lista.format(k.acima.map(minuscula))}.</p>}
@@ -396,19 +389,18 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 3. O que o Congresso muda -->
         <section class="grupo" id="congresso">
           <h2>O que o Congresso muda</h2>
 
-          <details class="q" id="caminho">
-            <summary>
+          <section class="q" id="caminho">
+            <div class="q-cab">
               <span class="q-p">O que acontece entre o projeto e a lei?</span>
               <span class="q-r">O governo manda o projeto até <strong>31 de agosto</strong>. O Congresso revê a previsão de receita, inclui as emendas e vota até dezembro. O presidente sanciona e pode vetar partes.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>O projeto é do governo, mas a lei é do Congresso. Uma comissão de deputados e senadores analisa a receita, recebe as emendas e fecha o texto.</p>
@@ -427,14 +419,13 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="receita-no-congresso">
-            <summary>
+          <section class="q" id="receita-no-congresso">
+            <div class="q-cab">
               <span class="q-p">O Congresso pode mudar a previsão de receita?</span>
               <span class="q-r">Pode, se apontar <strong>erro ou omissão</strong> na conta do governo. Quando a previsão sobe, abre espaço para mais gasto.</span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A Constituição só deixa o Congresso mexer na receita prevista para corrigir erros ou omissões. Na prática, a comissão de orçamento refaz a estimativa todo ano.</p>
@@ -449,17 +440,16 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="mudou">
-            <summary>
+          <section class="q" id="mudou">
+            <div class="q-cab">
               <span class="q-p">O que o Congresso mudou no orçamento de {k.doc.congresso.ano}?</span>
               <span class="q-r">
                 Reservou <strong>{biTexto(k.e.total)}</strong> para emendas. Para caber, somou {biTexto(k.doc.congresso.reestimativa)} à receita prevista e cortou em outros lugares, como{" "}
                 {biTexto(k.doc.congresso.corte.valor)} da {k.doc.congresso.corte.orgao}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Dos {biTexto(k.e.total)}, {biTexto(k.e.individuais + k.e.bancada + k.e.comissao)} são emendas de deputados e senadores e {biTexto(k.e.acolhidas)} são pedidos do Congresso acolhidos dentro dos ministérios.</p>
@@ -482,22 +472,21 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
 
         <!-- 4. Depois que o ano começa -->
         <section class="grupo" id="durante">
           <h2>Depois que o ano começa</h2>
 
-          <details class="q" id="revisao">
-            <summary>
+          <section class="q" id="revisao">
+            <div class="q-cab">
               <span class="q-p">A previsão muda durante o ano?</span>
               <span class="q-r">
                 Muda a cada dois meses. Para {k.cor.ano}, a inflação prevista foi de <strong>{p1(k.cor.projeto.ipca)} para {p1(k.cor.revisao.ipca)}</strong>, e o crescimento previsto{" "}
                 {k.cor.revisao.pib < k.cor.projeto.pib ? "caiu" : k.cor.revisao.pib > k.cor.projeto.pib ? "subiu" : "ficou igual"}.
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>A cada dois meses o governo publica um relatório com a previsão refeita. É nele que aparece se a receita vai dar para o gasto autorizado.</p>
@@ -516,16 +505,15 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
 
-          <details class="q" id="sem-receita">
-            <summary>
+          <section class="q" id="sem-receita">
+            <div class="q-cab">
               <span class="q-p">E quando a receita não vem?</span>
               <span class="q-r">
                 O governo <strong>segura gasto</strong>.{k.seguro && ` Em ${mesDe(k.seguro.quando)} eram ${biTexto(k.seguro.valor)} segurados para cumprir a regra fiscal.`}
               </span>
-              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
-            </summary>
+            </div>
             <div class="q-c">
               <div class="tx">
                 <p>Se o relatório mostra que a receita não vai alcançar a meta do ano, o governo é obrigado a segurar parte do gasto que pode escolher. Se a receita se recupera, ele solta.</p>
@@ -540,7 +528,7 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
                 </div>
               </div>
             </div>
-          </details>
+          </section>
         </section>
       </>
     )}
@@ -607,16 +595,6 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
       paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
     }));
   })();
-  // Um link para uma pergunta fechada (por exemplo /previsoes#inflacao) abre a pergunta.
-  (() => {
-    const abre = () => {
-      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-      const pergunta = alvo ? alvo.closest("details") : null;
-      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
-    };
-    addEventListener("hashchange", abre);
-    abre();
-  })();
 </script>
 
 <style>
@@ -646,17 +624,12 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
   .grupo { padding-top: 40px; scroll-margin-top: 12px; }
   .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
 
-  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
-  .q summary::-webkit-details-marker { display: none; }
-  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
   .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
   .q-r strong { color: var(--tinta); }
-  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
-  .q[open] .abre, .q:not([open]) .fecha { display: none; }
-  .q[open] summary { padding-bottom: 10px; }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -757,9 +730,8 @@ const descricao = "O orçamento federal é feito com previsões de crescimento, 
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
     .q-p { font-size: 20px; }
-    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .fig { padding: 16px 14px; }
     .pt li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }

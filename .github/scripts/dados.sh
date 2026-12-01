@@ -67,6 +67,9 @@ fila_siconfi() {
   # Dívida pública federal (/divida): Tesouro, Banco Central e o RGF dos 27 estados. Se o download
   # falhar, usa a cópia em pipeline/referencia/divida-federal.json.
   pipe pode-falhar "Dívida federal" divida-federal
+  # Juros e Banco Central (/juros): séries do Banco Central, taxas do Tesouro Direto e o juro dos Estados Unidos
+  # (FRED). Se o download falhar, usa a cópia em pipeline/referencia/juros.json.
+  pipe pode-falhar "Juros e Banco Central" juros
   # CAPAG (Tesouro Transparente): aqui, e não na fila independente, para não consultar o Tesouro ao mesmo
   # tempo que o SICONFI (o servidor derrubava a conexão). Se falhar, fica a última versão boa (ver referencia.sh).
   pipe_ref "CAPAG" pipeline/referencia/capag.json site/public/data/indicadores/capag.json capag
@@ -97,6 +100,10 @@ fila_independente() {
   # As contas fecham? (/contas): resultado primário e nominal (Banco Central) e despesas obrigatórias e
   # discricionárias (Resultado do Tesouro). Se o download falhar, usa pipeline/referencia/contas-federal.json.
   pipe pode-falhar "Contas federais" contas-federal
+  # O gasto obrigatório (/gastos-obrigatorios): cada linha da despesa federal desde 1997 (Resultado do Tesouro),
+  # mais os benefícios do INSS e o salário mínimo, anotados à mão em pipeline/referencia/gasto-obrigatorio-manual.json
+  # a cada boletim da Previdência. Se o download falhar, usa pipeline/referencia/gasto-obrigatorio.json.
+  pipe_ref "Gasto obrigatório" pipeline/referencia/gasto-obrigatorio.json site/public/data/federal/gasto-obrigatorio.json gasto-obrigatorio
   # A regra fiscal (/regra-fiscal): limite, meta, descontos e gasto segurado saem de relatórios em PDF e de leis,
   # então o arquivo é atualizado à mão a cada relatório bimestral (docs/regra-fiscal.md). Aqui só confere e copia.
   pipe pode-falhar "Regra fiscal" regra-fiscal --sem-baixar

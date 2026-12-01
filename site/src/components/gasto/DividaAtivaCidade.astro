@@ -85,7 +85,7 @@ const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
       {d.maiores.length > 0 && (
         <>
           <h3>{d.maiores.length === 1 ? "Quem mais deve" : `Os ${d.maiores.length} que mais devem`}</h3>
-          <ol class="maiores">
+          <ol class="maiores" data-lista-longa="Ver os {n} que mais devem">
             {d.maiores.map((e) => (
               <li>
                 <div>

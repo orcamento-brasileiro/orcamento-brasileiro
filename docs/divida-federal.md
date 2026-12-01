@@ -103,13 +103,41 @@ pararam em 2017 e 2019.
 - Indicadores, todos do governo geral e em % do PIB: `GGXWDG_NGDP` (dívida bruta), `GGXCNL_NGDP`
   (resultado nominal) e `GGXONLB_NGDP` (resultado primário). **Juros líquidos = primário − nominal**, que é
   como o FMI define o primário. Exemplo de 2025, Brasil: −0,13 − (−7,43) = 7,3.
-- Ano: o último fechado (o anterior ao do RMD). Países: os 14 de `PAISES` no módulo.
+- Ano: o último fechado (o anterior ao do RMD).
+- **Quais países.** A página mostra os do G20 (18, sem o México: ver a conferência abaixo), porque é um grupo
+  que não fomos nós que escolhemos. A primeira versão tinha 14 países escolhidos à mão, e "o Brasil é o 1º da
+  lista" valia só para aquela lista. O programa pede ao FMI todos os países de uma vez (a chave sem código de
+  país) e grava em `mundo` a posição do Brasil entre os que têm os três números: em 2025, 28º em dívida e 5º em
+  juros, de 183 (pagam mais: Egito, Paquistão, Sri Lanka e Malawi).
+- **Dispersão.** `mundo.pontos` guarda um [código do FMI, dívida, juros] por país, para o gráfico da página; o
+  nome em português é posto pelo site (`site/src/lib/paises.ts`, com o `Intl.DisplayNames` do Node). O gráfico
+  é interativo: o ponto mais perto do mouse ou do dedo mostra o país e os números, e "Só o G20" esconde os outros. Em 2025
+  a relação é positiva mas fraca (correlação de 0,46): em geral quem deve mais paga mais, com exceções grandes.
+  Os 36 países com dívida a até 20 pontos do PIB da do Brasil pagam 3,6% do PIB na mediana; o Brasil paga 7,3%.
+  Ficam fora do quadro (0 a 220% de dívida, −1% a 10,5% de juros) o Kuwait e a Noruega, que recebem mais juros
+  do que pagam.
 - A dívida do Brasil no FMI (93,3% em 2025) é maior que a DBGG do Banco Central (78,6% em dez/2025):
   o FMI conta os títulos do Tesouro na carteira do Banco Central. Para comparar países vale a do FMI.
   Conferido em 30/11/2026: a série 4537 do SGS (DBGG na metodologia usada até 2007, a mesma do FMI) dá
   93,33% em dez/2025. A página mostra as duas contas lado a lado, antes da lista de países.
-- Os juros do México (6,1%) parecem altos, mas saem dos números do FMI (primário 1,24, nominal −4,86);
-  o FMI usa o setor público inteiro do país, com as estatais. Não foi conferido contra outra fonte.
+- **Conferência dos juros com outra fonte (01/12/2026).** Banco Mundial, juros pagos pelo governo central
+  (`GC.XPN.INTP.CN` sobre `NY.GDP.MKTP.CN`), contra a conta primário − nominal do FMI, os dois de 2024, em % do PIB:
+
+  | País | FMI (primário − nominal) | Banco Mundial (juros pagos) |
+  |---|---|---|
+  | África do Sul | 5,2 | 5,4 |
+  | Itália | 3,6 | 3,9 |
+  | Estados Unidos | 3,2 | 3,6 |
+  | Argentina | 1,7 | 1,4 |
+  | Chile | 0,8 | 1,1 |
+  | Brasil | 6,0 | 8,0 |
+  | **México** | **5,9** | **3,9** |
+
+  As fontes medem coisas um pouco diferentes (FMI: juros líquidos do governo geral; Banco Mundial: juros brutos
+  do governo central), e por isso o FMI costuma dar um pouco menos. No México dá bem mais: o resultado nominal
+  do FMI para o país é o de todo o setor público, com requisitos financeiros que não são juros. **O México fica
+  de fora** da lista e da posição no mundo (`SEM_JUROS_COMPARAVEIS`). Colômbia, China, Índia e Japão não têm o dado no Banco Mundial para 2024; os números
+  deles batem com o que os próprios governos divulgam, mas não foram conferidos por API.
 - Se a API falhar, fica o bloco `paises` da cópia versionada.
 
 ### Orçamento (saúde, educação e juros pagos)
@@ -161,8 +189,22 @@ R$ 7,38 tri: R$ 6,45 tri de juros apropriados e R$ 0,94 tri de títulos vendidos
   e parte dos juros entra lá como amortização ou refinanciamento. A página usa o BC para o custo e cita
   o orçamento, com link para o Explorer.
 - **DPF × DBGG.** A DPF (Tesouro) é a dívida do governo federal com o público. A DBGG (BC) soma estados,
-  prefeituras e as operações compromissadas do BC: é a usada para comparar países. A página mostra as duas.
+  prefeituras e as operações compromissadas do BC. A página mostra as duas. Para comparar países vale a
+  conta do FMI (ver "FMI: comparação com outros países").
 - **Saúde e educação** são o gasto federal pago, inclusive o que a União repassa a estados e prefeituras.
+- **Quando uma fonte falha.** O programa roda a cada publicação. Se uma fonte não responder, o que falta
+  vem da versão anterior mais nova entre duas: a última publicada, lida do espelho
+  (`tratados/federal/divida.json`), e a cópia versionada em `pipeline/referencia/`, que só muda quando
+  alguém roda o programa e commita. "Mais nova" é pelo mês do RMD e, no empate, por `gerado_em`. Se o
+  Tesouro inteiro falhar, a página fica com essa versão anterior; a cópia versionada não é tocada.
+  `--sem-baixar` continua só copiando a cópia versionada, sem rede.
+  Na prática isso acontece quase sempre: o site do Tesouro (`www.tesourotransparente.gov.br`) derruba as
+  conexões que vêm do GitHub ("Connection reset by peer"). Em 12 publicações de 29 e 30/11/2026, o download
+  funcionou em 2. O CAPAG, que usa o mesmo site, falha e funciona nas mesmas publicações, e as 4 tentativas
+  dele (65 segundos) nunca recuperaram: ou a máquina daquela publicação passa, ou não passa. Por isso não há
+  repetição de tentativas aqui; o que resolve é guardar a última versão que baixou.
+  Um limite: o espelho só reenvia arquivo que mudou de tamanho. Mês novo sempre muda; uma revisão de valor
+  com o mesmo número de caracteres não muda, e aí o espelho fica com a versão anterior.
 
 ## Não usado (e por quê)
 

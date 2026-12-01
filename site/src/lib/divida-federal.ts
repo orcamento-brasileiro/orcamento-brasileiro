@@ -49,8 +49,14 @@ export interface DocDividaFederal {
   /** Calendário de vencimentos dos títulos vendidos no país: por ano e os maiores meses, R$ bilhões */
   vencimentos?: { fechamento: string; anos: Record<string, number>; meses: [string, number][]; total: number };
   /** Comparação com outros países no último ano fechado (FMI, World Economic Outlook): [código, nome, dívida bruta
-   * do governo geral em % do PIB, juros líquidos em % do PIB], da maior dívida para a menor */
-  paises?: { fonte: string; url: string; ano: number; atualizado: string; lista: [string, string, number, number][] };
+   * do governo geral em % do PIB, juros líquidos em % do PIB], da maior dívida para a menor. A lista são os países
+   * de `grupo` (o G20); `mundo` é a posição do Brasil entre os `n` países da base. */
+  paises?: {
+    fonte: string; url: string; ano: number; atualizado: string; lista: [string, string, number, number][];
+    grupo?: string;
+    /** `pontos`: um [código do FMI, dívida, juros] por país da base, para o gráfico de dispersão */
+    mundo?: { n: number; divida: number; juros: number; pontos?: [string, number, number][] };
+  };
 }
 
 const arquivos = import.meta.glob<DocDividaFederal>("../../public/data/federal/divida.json", { eager: true, import: "default" });

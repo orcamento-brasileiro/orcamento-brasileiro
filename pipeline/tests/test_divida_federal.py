@@ -215,6 +215,71 @@ class FonteNovaQueFalha(unittest.TestCase):
         self.assertEqual(df.manter_anteriores(doc, None), [])
 
 
+class VersaoAnterior(unittest.TestCase):
+    """Quando uma fonte falha, vale a versão anterior mais nova: a publicada (espelho) ou a versionada."""
+
+    VERSIONADA = {"rmd": {"mes": "2026-10"}, "gerado_em": "2026-11-30T20:00:00+00:00", "meses": ["2026-10"],
+                  "dpf": [9500.0], "selic": [13.75]}
+    PUBLICADA = {"rmd": {"mes": "2026-12"}, "gerado_em": "2027-01-28T09:00:00+00:00", "meses": ["2026-12"],
+                 "dpf": [9700.0], "selic": [13.25]}
+
+    def test_a_mais_nova_vem_primeiro_pelo_mes_do_relatorio(self):
+        versoes = df.anteriores(self.VERSIONADA, self.PUBLICADA)
+        self.assertEqual([origem for origem, _ in versoes], ["do espelho", "da cópia versionada"])
+        mais_velha = self.PUBLICADA | {"rmd": {"mes": "2026-09"}}
+        self.assertEqual(df.anteriores(self.VERSIONADA, mais_velha)[0][0], "da cópia versionada")
+
+    def test_no_mesmo_mes_vale_a_gerada_por_ultimo(self):
+        mesma = self.VERSIONADA | {"gerado_em": "2026-12-01T00:00:00+00:00"}
+        self.assertEqual(df.anteriores(self.VERSIONADA, mesma)[0][0], "do espelho")
+
+    def test_sem_o_espelho_fica_a_versionada_e_sem_nenhuma_nao_ha_anterior(self):
+        self.assertEqual(df.anteriores(self.VERSIONADA, None), [("da cópia versionada", self.VERSIONADA)])
+        self.assertEqual(df.anteriores(None, None), [])
+
+    def test_o_espelho_que_nao_responde_ou_responde_outra_coisa_e_ignorado(self):
+        with contextlib.redirect_stdout(io.StringIO()) as saida:
+            with mock.patch.object(df, "_get", side_effect=OSError("fora do ar")):
+                self.assertIsNone(df.versao_publicada())
+            with mock.patch.object(df, "_get", return_value=b'{"erro": "nao encontrado"}'):
+                self.assertIsNone(df.versao_publicada())
+            with mock.patch.object(df, "_get", return_value=json.dumps(self.PUBLICADA).encode()):
+                self.assertEqual(df.versao_publicada(), self.PUBLICADA)
+        self.assertIn("aviso: a versão publicada no espelho falhou", saida.getvalue())
+
+    def test_o_campo_que_faltou_vem_da_mais_nova_e_so_o_que_ela_nao_tem_vem_da_outra(self):
+        doc = {"meses": ["2026-12", "2027-01"]}
+        versionada = self.VERSIONADA | {"ipca12": [4.63]}
+        for _, anterior in df.anteriores(versionada, self.PUBLICADA):
+            df.manter_anteriores(doc, anterior)
+        self.assertEqual(doc["selic"], [13.25, None])     # da publicada, que é a mais nova
+        self.assertEqual(doc["ipca12"], [None, None])     # só a versionada tinha, e de um mês que saiu da janela
+
+    def test_se_o_tesouro_falhar_a_pagina_fica_com_a_versao_publicada_e_nao_com_a_de_meses_atras(self):
+        import tempfile, urllib.error
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            versionada, saida = raiz / "referencia.json", raiz / "site" / "divida.json"
+            antiga = self.VERSIONADA | {"paises": {"ano": 2025, "lista": []}, "estados": {"ano": 2025}}
+            versionada.write_text(json.dumps(antiga), encoding="utf-8")
+            with mock.patch.object(df, "REFERENCIA", versionada), mock.patch.object(df, "SAIDA", saida), \
+                 mock.patch.object(df.c, "RAIZ", raiz), mock.patch("sys.argv", ["divida-federal"]), \
+                 mock.patch.object(df, "baixar_anexo", side_effect=urllib.error.URLError("fora do ar")), \
+                 mock.patch.object(df, "_get", return_value=json.dumps(self.PUBLICADA).encode()), \
+                 contextlib.redirect_stdout(io.StringIO()) as tela:
+                df.main()
+            saiu = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(saiu["rmd"]["mes"], "2026-12")
+            self.assertEqual(json.loads(versionada.read_text(encoding="utf-8")), antiga)   # não é tocada
+            self.assertIn("download falhou no Tesouro", tela.getvalue())
+            self.assertIn("usando a versão do espelho, de 2026-12", tela.getvalue())
+            # o que a publicada não tem (um campo que entrou depois dela) vem da versionada
+            self.assertEqual(saiu["paises"], {"ano": 2025, "lista": []})
+            self.assertEqual(saiu["estados"], {"ano": 2025})
+            self.assertIn("completada com a versão da cópia versionada: paises, estados", tela.getvalue())
+
+
 FMI_XML = b"""<?xml version='1.0' encoding='UTF-8'?>
 <message:StructureSpecificData xmlns:message="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/message">
 <message:DataSet>
@@ -240,6 +305,25 @@ class OutrosPaises(unittest.TestCase):
         codigos = [linha[0] for linha in df.ler_fmi(FMI_XML, 2025)["lista"]]
         self.assertNotIn("CHL", codigos)
         self.assertNotIn("NOR", codigos)
+
+    def test_a_posicao_do_brasil_e_entre_todos_os_paises_com_os_tres_numeros(self):
+        # um país de fora da lista (Egito) que paga mais juros, um grupo do FMI e o México, que não conta
+        extra = FMI_XML.replace(b"</message:DataSet>", b"""
+<Series COUNTRY="EGY" INDICATOR="GGXWDG_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="85.0"/></Series>
+<Series COUNTRY="EGY" INDICATOR="GGXCNL_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-11.0"/></Series>
+<Series COUNTRY="EGY" INDICATOR="GGXONLB_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-1.2"/></Series>
+<Series COUNTRY="G110" INDICATOR="GGXWDG_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="300.0"/></Series>
+<Series COUNTRY="G110" INDICATOR="GGXCNL_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-20.0"/></Series>
+<Series COUNTRY="G110" INDICATOR="GGXONLB_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="0.0"/></Series>
+<Series COUNTRY="MEX" INDICATOR="GGXWDG_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="250.0"/></Series>
+<Series COUNTRY="MEX" INDICATOR="GGXCNL_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="-15.0"/></Series>
+<Series COUNTRY="MEX" INDICATOR="GGXONLB_NGDP"><Obs TIME_PERIOD="2025" OBS_VALUE="0.0"/></Series>
+</message:DataSet>""")
+        p = df.ler_fmi(extra, 2025)
+        self.assertEqual({k: p["mundo"][k] for k in ("n", "divida", "juros")}, {"n": 3, "divida": 2, "juros": 2})   # Japão, Brasil e Egito
+        self.assertEqual(p["mundo"]["pontos"], [["EGY", 85.0, 9.8], ["BRA", 93.3, 7.3], ["JPN", 204.8, 0.2]])   # um ponto por país
+        self.assertEqual([linha[0] for linha in p["lista"]], ["JPN", "BRA"])  # o Egito conta, mas não é do G20
+        self.assertEqual(df.ler_fmi(FMI_XML, 2025)["mundo"], {"n": 2, "divida": 2, "juros": 1, "pontos": [["BRA", 93.3, 7.3], ["JPN", 204.8, 0.2]]})
 
     def test_sem_o_brasil_falha(self):
         with self.assertRaises(ValueError):

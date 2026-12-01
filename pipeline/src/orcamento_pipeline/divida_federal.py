@@ -33,7 +33,11 @@ Fontes (ver docs/divida-federal.md):
   de Estados e Municípios", que é a dívida renegociada com a União. Para comparar com a dívida federal.
 
 Cache do anexo em data/raw/tesouro/rmd/. Saída em site/public/data/federal/divida.json, com cópia
-versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar ou se o download falhar):
+versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar).
+
+Quando uma fonte falha, o que falta vem da versão anterior mais nova entre duas: a última publicada, que a
+publicação deixa no espelho (tratados/federal/divida.json), e a cópia versionada, que só muda quando alguém roda
+o programa e commita. Assim uma falha de um dia não devolve a página aos números de meses atrás. Formato:
     {"fonte": …, "rmd": {"mes": "2026-09", "url": …}, "meses": ["2014-01", …],
      "dpf": [R$ bi], "pib12": [R$ bi], "dbgg": [R$ bi], "dbgg_pib": [%],
      "indexador": {"prefixado": [R$ bi], …}, "detentores": {"bancos": [R$ bi], …},
@@ -47,8 +51,10 @@ versionada em pipeline/referencia/divida-federal.json (usada com --sem-baixar ou
                      "total": R$ bi}}
 O ano em andamento entra em "fatores" com os meses até "fatores_ate".
 "paises" (opcional) é a comparação com outros países, do World Economic Outlook do FMI (api.imf.org), no último
-ano fechado: {"fonte", "url", "ano", "atualizado": "2026-09", "lista": [[código, nome, dívida bruta do governo
-geral em % do PIB, juros líquidos em % do PIB], …]}, da maior dívida para a menor. Os juros líquidos são o
+ano fechado: {"fonte", "url", "ano", "atualizado": "2026-09", "grupo": "G20", "lista": [[código, nome, dívida
+bruta do governo geral em % do PIB, juros líquidos em % do PIB], …], "mundo": {"n", "divida", "juros"}}. A lista
+são os países do G20 (sem o México), da maior dívida para a menor; "mundo" é a posição do Brasil entre os "n"
+países da base com os três números, e "pontos" são esses países: [código do FMI, dívida, juros] de cada um. Os juros líquidos são o
 resultado primário menos o resultado nominal (GGXONLB_NGDP − GGXCNL_NGDP). A dívida do Brasil na conta do FMI é
 maior que a DBGG do Banco Central porque inclui os títulos do Tesouro na carteira do próprio Banco Central.
 
@@ -66,6 +72,7 @@ As listas mensais seguem "meses" (de janeiro de 2014 ao mês do último RMD); nu
 from __future__ import annotations
 
 import argparse
+import functools
 import io
 import json
 import re
@@ -80,6 +87,7 @@ from datetime import date, datetime, timezone
 import openpyxl
 
 from . import cidades as c
+from . import espelho
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 PAGINA_RMD = "https://www.tesourotransparente.gov.br/publicacoes/relatorio-mensal-da-divida-rmd"
@@ -87,6 +95,8 @@ SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{serie}/dados?formato=json&
 PASTA_BRUTO = c.RAIZ / "data" / "raw" / "tesouro" / "rmd"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "federal" / "divida.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "divida-federal.json"
+# A última versão publicada: a publicação manda site/public/data para "tratados/" no espelho.
+PUBLICADA = f"{espelho.URL}/tratados/federal/divida.json"
 PRIMEIRO_ANO = 2014
 FONTE = ("Tesouro Nacional, Relatório Mensal da Dívida (anexo); Banco Central, séries 13761, 13762, 4607, 5751, "
          "4382, 4513, 3546, 432 e 13522 do SGS; FMI, World Economic Outlook (comparação com outros países)")
@@ -115,15 +125,26 @@ CAIXA = {"reserva de liquidez": "valor", "indice de liquidez": "meses"}
 SERIES_NOVAS = {"dlsp_pib": 4513, "reservas": 3546, "selic": 432, "ipca12": 13522}
 DIARIAS = {432}
 MENSAIS_NOVOS = (*SERIES_NOVAS, "custo_interna", "custo_emissao")
+# Os campos que têm fonte própria e podem faltar: ver manter_anteriores.
+OPCIONAIS = (*MENSAIS_NOVOS, "caixa", "vencimentos", "paises")
 
 # Comparação com outros países: World Economic Outlook do FMI, pela API de dados (SDMX 2.1).
-FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/{paises}.{indicadores}.A?startPeriod={ano}&endPeriod={ano}"
+# Sem código de país na chave, a resposta traz todos (e os grupos, que têm código com número e ficam de fora).
+FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/.{indicadores}.A?startPeriod={ano}&endPeriod={ano}"
 FMI_PAGINA = "https://www.imf.org/en/Publications/WEO/weo-database"
 # Dívida bruta, resultado nominal e resultado primário do governo geral, em % do PIB.
 FMI_INDICADORES = {"GGXWDG_NGDP": "divida", "GGXCNL_NGDP": "nominal", "GGXONLB_NGDP": "primario"}
+# A lista que a página mostra são os países do G20 (as maiores economias; um grupo que não fomos nós que
+# escolhemos), e a posição do Brasil é calculada também entre todos os países da base.
+# O México fica de fora dos dois: para ele, primário menos nominal não dá os juros. O resultado nominal do FMI é
+# o de todo o setor público, com requisitos financeiros que não são juros, e a conta dá 5,9% do PIB em 2024,
+# contra 3,9% de juros pagos pelo governo central (Banco Mundial, GC.XPN.INTP.CN). Nos outros países conferidos
+# as duas fontes ficam perto (ver docs/divida-federal.md).
 PAISES = {"BRA": "Brasil", "JPN": "Japão", "ITA": "Itália", "USA": "Estados Unidos", "FRA": "França",
-          "GBR": "Reino Unido", "DEU": "Alemanha", "CHN": "China", "IND": "Índia", "ZAF": "África do Sul",
-          "MEX": "México", "ARG": "Argentina", "CHL": "Chile", "COL": "Colômbia"}
+          "CAN": "Canadá", "GBR": "Reino Unido", "CHN": "China", "IND": "Índia", "ARG": "Argentina",
+          "ZAF": "África do Sul", "DEU": "Alemanha", "KOR": "Coreia do Sul", "AUS": "Austrália",
+          "IDN": "Indonésia", "SAU": "Arábia Saudita", "TUR": "Turquia", "RUS": "Rússia"}
+SEM_JUROS_COMPARAVEIS = {"MEX"}
 
 
 def _get(url: str, timeout: int = 120) -> bytes:
@@ -263,32 +284,42 @@ def cronograma(ws) -> dict:
 
 def ler_fmi(xml: bytes, ano: int) -> dict:
     """A resposta do FMI (SDMX 2.1, uma <Series> por país e indicador) como o bloco "paises" do JSON: de cada
-    país de PAISES, a dívida bruta e os juros líquidos (primário menos nominal) de `ano`, em % do PIB.
+    país de PAISES, a dívida bruta e os juros líquidos (primário menos nominal) de `ano`, em % do PIB, e, em
+    "mundo", a posição do Brasil entre todos os países da base que têm os três números.
     País sem um dos três números fica de fora; sem o Brasil, não há comparação."""
     nome = lambda el: el.tag.rsplit("}", 1)[-1]
     valores: dict[str, dict[str, float]] = {}
     atualizado = ""
     for serie in ET.fromstring(xml).iter():
-        if nome(serie) != "Series" or serie.get("COUNTRY") not in PAISES:
+        cod = serie.get("COUNTRY") or ""
+        # só países (três letras; os grupos do FMI têm número no código) com juros que dá para comparar
+        if nome(serie) != "Series" or not re.fullmatch(r"[A-Z]{3}", cod) or cod in SEM_JUROS_COMPARAVEIS:
             continue
         chave = FMI_INDICADORES.get(serie.get("INDICATOR", ""))
         for obs in serie:
             if chave and obs.get("TIME_PERIOD") == str(ano) and obs.get("OBS_VALUE") not in (None, "", "NaN"):
-                valores.setdefault(serie.get("COUNTRY"), {})[chave] = float(obs.get("OBS_VALUE"))
-        if m := re.fullmatch(r"(\d{1,2})/\d{1,2}/(\d{4})", serie.get("COUNTRY_UPDATE_DATE", "")):
+                valores.setdefault(cod, {})[chave] = float(obs.get("OBS_VALUE"))
+        if cod in PAISES and (m := re.fullmatch(r"(\d{1,2})/\d{1,2}/(\d{4})", serie.get("COUNTRY_UPDATE_DATE", ""))):
             atualizado = max(atualizado, f"{m.group(2)}-{int(m.group(1)):02d}")
-    lista = [[cod, PAISES[cod], round(v["divida"], 1), round(v["primario"] - v["nominal"], 1)]
-             for cod, v in valores.items() if len(v) == len(FMI_INDICADORES)]
-    if not any(linha[0] == "BRA" for linha in lista):
+    todos = {cod: (v["divida"], v["primario"] - v["nominal"]) for cod, v in valores.items() if len(v) == len(FMI_INDICADORES)}
+    if "BRA" not in todos:
         raise ValueError(f"FMI: sem os números do Brasil em {ano}")
+    lista = [[cod, PAISES[cod], round(divida, 1), round(juros, 1)] for cod, (divida, juros) in todos.items() if cod in PAISES]
     lista.sort(key=lambda linha: (-linha[2], linha[1]))
+    # posição do Brasil no mundo: quantos países têm mais dívida, ou pagam mais juros, que ele
+    posicao = lambda k: 1 + sum(1 for v in todos.values() if v[k] > todos["BRA"][k])
     return {"fonte": "FMI, World Economic Outlook", "url": FMI_PAGINA, "ano": ano, "atualizado": atualizado,
-            "lista": lista}
+            "grupo": "G20", "lista": lista,
+            "mundo": {"n": len(todos), "divida": posicao(0), "juros": posicao(1),
+                      # um ponto por país, para a dispersão: [código do FMI, dívida, juros], da menor dívida para a
+                      # maior. O nome em português é posto pelo site (lib/paises.ts).
+                      "pontos": sorted(([cod, round(divida, 1), round(juros, 1)] for cod, (divida, juros) in todos.items()),
+                                       key=lambda ponto: (ponto[1], ponto[0]))}}
 
 
 def paises_fmi(ano: int) -> dict:
     """A comparação com outros países em `ano`, baixada do FMI."""
-    return ler_fmi(_get(FMI.format(paises="+".join(PAISES), indicadores="+".join(FMI_INDICADORES), ano=ano)), ano)
+    return ler_fmi(_get(FMI.format(indicadores="+".join(FMI_INDICADORES), ano=ano), timeout=300), ano)
 
 
 def _opcional(nome: str, ler):
@@ -459,13 +490,13 @@ def montar(anexo: dict, bc: dict[int, dict[str, float]], nome: str, url: str) ->
 
 
 def manter_anteriores(doc: dict, anterior: dict | None) -> list[str]:
-    """Põe em `doc` os campos novos que faltaram (a fonte falhou) com o valor de `anterior`, a cópia
-    versionada: as listas mensais realinhadas a doc["meses"], com null nos meses que ela não tinha.
+    """Põe em `doc` os campos novos que faltaram (a fonte falhou) com o valor de `anterior`, uma versão
+    anterior do arquivo: as listas mensais realinhadas a doc["meses"], com null nos meses que ela não tinha.
     Devolve os campos mantidos."""
     anterior = anterior or {}
     de = lambda vetor: [dict(zip(anterior.get("meses", []), vetor)).get(m) for m in doc["meses"]]
     mantidos = []
-    for campo in (*MENSAIS_NOVOS, "caixa", "vencimentos", "paises"):
+    for campo in OPCIONAIS:
         if campo in doc or campo not in anterior:
             continue
         velho = anterior[campo]
@@ -505,9 +536,25 @@ def _novos(doc: dict) -> list[str]:
                       f"maior mês {v['meses'][0][0]} com R$ {v['meses'][0][1]} bi")
     if p := doc.get("paises"):
         brasil = next(linha for linha in p["lista"] if linha[0] == "BRA")
-        frases.append(f"países (FMI, {p['ano']}): {len(p['lista'])}; Brasil com dívida de {brasil[2]}% e juros de "
+        m = p.get("mundo") or {}
+        frases.append(f"países (FMI, {p['ano']}): {len(p['lista'])} na lista; no mundo ({m.get('n')}), o Brasil é o "
+                      f"{m.get('divida')}º em dívida e o {m.get('juros')}º em juros; Brasil com dívida de {brasil[2]}% e juros de "
                       f"{brasil[3]}% do PIB")
     return frases
+
+
+def versao_publicada() -> dict | None:
+    """A última versão publicada, lida do espelho; None se não der para ler ou se não for o arquivo esperado."""
+    doc = _opcional("a versão publicada no espelho", lambda: json.loads(_get(PUBLICADA, timeout=60)))
+    return doc if isinstance(doc, dict) and {"rmd", "meses", "dpf"} <= doc.keys() else None
+
+
+def anteriores(versionada: dict | None, publicada: dict | None) -> list[tuple[str, dict]]:
+    """As versões anteriores que existem, (de onde veio, arquivo), da mais nova para a mais velha: vale o mês
+    do relatório do Tesouro e, no empate, quando o arquivo foi gerado."""
+    idade = lambda par: (par[1].get("rmd", {}).get("mes", ""), par[1].get("gerado_em", ""))
+    versoes = [("do espelho", publicada), ("da cópia versionada", versionada)]
+    return sorted(((origem, v) for origem, v in versoes if v), key=idade, reverse=True)
 
 
 def copiar_referencia() -> None:
@@ -523,30 +570,53 @@ def main() -> None:
     if args.sem_baixar:
         copiar_referencia()
         return
+
+    @functools.cache
+    def versoes_anteriores() -> list[tuple[str, dict]]:
+        """Lidas só se alguma fonte falhar, e uma vez só."""
+        versionada = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
+        return anteriores(versionada, versao_publicada())
+
+    etapa = "no Tesouro"
     try:
         xlsx, nome, url = baixar_anexo()
         anexo = ler_anexo(xlsx)
+        etapa = "no Banco Central"
         bc = {s: sgs(s) for s in (13761, 13762, 4607, 5751, 4382)}
     except (urllib.error.URLError, OSError, ValueError, KeyError, StopIteration, zipfile.BadZipFile) as erro:
-        if REFERENCIA.exists():
-            print(f"  aviso: download falhou ({erro}); usando a cópia versionada", flush=True)
-            copiar_referencia()
+        if versoes := versoes_anteriores():
+            origem, anterior = versoes[0]
+            print(f"  aviso: download falhou {etapa} ({erro}); usando a versão {origem}, de {anterior['rmd']['mes']}", flush=True)
+            # A mais nova pode ser de antes de um campo existir: o que ela não tiver vem da outra.
+            anterior = dict(anterior)
+            for outra_origem, outra in versoes[1:]:
+                mantidos = manter_anteriores(anterior, outra)
+                if "estados" not in anterior and outra.get("estados"):
+                    anterior["estados"] = outra["estados"]
+                    mantidos.append("estados")
+                if mantidos:
+                    print(f"  aviso: completada com a versão {outra_origem}: {', '.join(mantidos)}", flush=True)
+            SAIDA.parent.mkdir(parents=True, exist_ok=True)
+            SAIDA.write_text(json.dumps(anterior, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            print(f"saída: {SAIDA.relative_to(c.RAIZ)} (versão {origem})")
             return
         raise
     for serie in SERIES_NOVAS.values():
         bc[serie] = _opcional(f"série {serie} do SGS", lambda: sgs(serie, diaria=serie in DIARIAS))
-    referencia = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else None
     doc = montar(anexo, bc, nome, url)
     # O último ano fechado: o anterior ao do relatório.
     if paises := _opcional("FMI (outros países)", lambda: paises_fmi(int(doc["rmd"]["mes"][:4]) - 1)):
         doc["paises"] = paises
-    if mantidos := manter_anteriores(doc, referencia):
-        print(f"  aviso: mantidos da cópia versionada: {', '.join(mantidos)}", flush=True)
+    # O que faltou vem da versão anterior mais nova; o que ela não tiver, da outra.
+    if any(campo not in doc for campo in OPCIONAIS):
+        for origem, anterior in versoes_anteriores():
+            if mantidos := manter_anteriores(doc, anterior):
+                print(f"  aviso: mantidos da versão {origem}: {', '.join(mantidos)}", flush=True)
     try:
         doc["estados"] = estados()
-    except Exception as erro:   # a API do SICONFI às vezes falha: fica o bloco da cópia versionada
-        anterior = (referencia or {}).get("estados")
-        print(f"  aviso: RGF dos estados falhou ({erro}); {'mantendo o da cópia versionada' if anterior else 'sem o bloco'}", flush=True)
+    except Exception as erro:   # a API do SICONFI às vezes falha: fica o bloco da versão anterior
+        origem, anterior = next(((o, v["estados"]) for o, v in versoes_anteriores() if v.get("estados")), ("", None))
+        print(f"  aviso: RGF dos estados falhou ({erro}); {f'mantendo o da versão {origem}' if anterior else 'sem o bloco'}", flush=True)
         if anterior:
             doc["estados"] = anterior
     print(resumo(doc), flush=True)

@@ -23,23 +23,17 @@ passo() {
   local arq="$LOGS/$(date +%s%N)-${nome//[^a-zA-Z0-9]/_}"
   local ini=$SECONDS
   if "$@" >"$arq.log" 2>&1; then echo ok >"$arq.status"
-  elif [ $? -eq 3 ]; then echo referencia >"$arq.status"   # falhou, mas o site sai com a cópia de referência
+  elif [ $? -eq 3 ]; then echo referencia >"$arq.status"   # falhou, mas o site sai com a última versão boa
   else echo "$tipo" >"$arq.status"; fi
   echo "$nome" >"$arq.nome"
   echo "$((SECONDS - ini))" >"$arq.tempo"
 }
 pipe() { local tipo="$1" nome="$2"; shift 2; passo "$tipo" "$nome" uv run --project pipeline "$@"; }
 
-# com_referencia <cópia> <destino> <comando…>: se o comando falhar, põe no site a última versão boa (a cópia em
-# pipeline/referencia/, feita à mão daqui do Brasil) em vez de deixar o site sem a parte. Sai com 3 nesse caso.
-com_referencia() {
-  local ref="$1" dest="$2"; shift 2
-  "$@" && return 0
-  [ -f "$ref" ] || return 1
-  mkdir -p "$(dirname "$dest")" && cp "$ref" "$dest"
-  echo "a fonte falhou: o site sai com a cópia de referência ($ref)"
-  return 3
-}
+# com_referencia <cópia> <destino> <comando…>: se o comando falhar, põe no site a última versão boa (a que está no
+# ar ou a cópia em pipeline/referencia/, feita à mão daqui do Brasil) em vez de deixar o site sem a parte. Sai
+# com 3 nesse caso. Ver referencia.sh.
+source "$(dirname "${BASH_SOURCE[0]}")/referencia.sh"
 # pipe_ref <nome> <cópia> <destino> <comando do pipeline…>: um passo opcional com cópia de referência.
 pipe_ref() { local nome="$1" ref="$2" dest="$3"; shift 3; passo pode-falhar "$nome" com_referencia "$ref" "$dest" uv run --project pipeline "$@"; }
 
@@ -74,7 +68,7 @@ fila_siconfi() {
   # falhar, usa a cópia em pipeline/referencia/divida-federal.json.
   pipe pode-falhar "Dívida federal" divida-federal
   # CAPAG (Tesouro Transparente): aqui, e não na fila independente, para não consultar o Tesouro ao mesmo
-  # tempo que o SICONFI (o servidor derrubava a conexão). Se falhar, fica a cópia de referência.
+  # tempo que o SICONFI (o servidor derrubava a conexão). Se falhar, fica a última versão boa (ver referencia.sh).
   pipe_ref "CAPAG" pipeline/referencia/capag.json site/public/data/indicadores/capag.json capag
 }
 
@@ -238,7 +232,7 @@ for st in "$LOGS"/*.status; do
   case "$status" in
     obrigatorio) echo "::error::$nome falhou"; falhou=1 ;;
     pode-falhar) echo "::warning::$nome falhou; o site sai sem essa parte ou com a cópia de referência" ;;
-    referencia) echo "::warning::$nome: a fonte falhou; o site sai com a cópia de referência (pipeline/referencia/)" ;;
+    referencia) echo "::warning::$nome: a fonte falhou; o site sai com a última versão boa (a que está no ar ou a de pipeline/referencia/)" ;;
   esac
 done
 echo "Programas de dados: $((SECONDS - ini))s no total, em quatro filas."

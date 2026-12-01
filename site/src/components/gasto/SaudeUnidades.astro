@@ -47,7 +47,7 @@ const lista = (grupos: [string, number][]) => {
   const partes = grupos.map(([g, n]) => `${nf0.format(n)} ${(NOMES[g] ?? [g.toLowerCase(), g.toLowerCase()])[n === 1 ? 0 : 1]}`);
   return partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0];
 };
-const VISIVEIS = 15;
+const VISIVEIS = 5;
 // Os atendimentos sem internação das unidades da prefeitura (SIA): a soma e a linha de cada uma.
 const amb = (u?.unidades ?? []).reduce((s, x) => ({ a: s.a + x.atendimentos, e: s.e + x.exames, c: s.c + x.cirurgias, v: s.v + x.valor }), { a: 0, e: 0, c: 0, v: 0 });
 const contagem = (n: number, um: string, varios: string) => `${nf0.format(n)} ${n === 1 ? um : varios}`;
@@ -197,7 +197,7 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
       {u.hospitais.length > 0 && (
         <div class="bloco">
           <h3>Internações pelo SUS em {u.ano}, por hospital</h3>
-          <div class="tabela" role="table" aria-label="Hospitais da cidade">
+          <div class="tabela" role="table" aria-label="Hospitais da cidade" data-lista-longa="Ver os {n} hospitais">
             <div class="linha h cab" role="row">
               <span role="columnheader">Hospital</span>
               <span role="columnheader" class="d">Internações</span>
@@ -247,7 +247,7 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
     let todas = false;
     const atualizar = () => {
       const termo = sem(campo?.value.trim() ?? "");
-      itens.forEach((l, i) => l.classList.toggle("escondida", termo ? !l.dataset.busca!.includes(termo) : !todas && i >= 15));
+      itens.forEach((l, i) => l.classList.toggle("escondida", termo ? !l.dataset.busca!.includes(termo) : !todas && i >= VISIVEIS));
       if (mais) mais.hidden = todas || !!termo;
     };
     campo?.addEventListener("input", atualizar);

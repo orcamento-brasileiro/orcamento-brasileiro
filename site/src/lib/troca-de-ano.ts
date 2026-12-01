@@ -7,6 +7,7 @@
  */
 import { areasHtml, contasHtml, fraseHtml, numerosHtml, type Contexto } from "./ficha-html";
 import type { Ficha, Pacote } from "./ficha";
+import { cortarListas } from "./listas";
 
 export interface BaseDaPagina {
   ibge: number;
@@ -45,6 +46,7 @@ const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" 
 
 /** Na página de cidade, a parte redesenhada traz a resposta curta nova (<template data-resposta>): leva para a linha fechada. */
 function levarResposta(el: HTMLElement) {
+  cortarListas(el);   // a tabela redesenhada volta inteira: corta de novo
   const alvo = el.closest("details.bloco")?.querySelector<HTMLElement>(":scope > summary .resposta");
   if (alvo) alvo.innerHTML = el.querySelector("template[data-resposta]")?.innerHTML.replace(/\s+/g, " ").trim() ?? "";
 }

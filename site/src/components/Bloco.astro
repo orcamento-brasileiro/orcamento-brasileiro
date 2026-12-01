@@ -44,6 +44,8 @@ if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
 )}
 
 <script>
+  import { cortarListas } from "../lib/listas";
+
   /** Abre o bloco apontado pelo endereço (#emendas, ou algo dentro de um bloco) e rola até ele. */
   function abrirAlvo() {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -56,6 +58,8 @@ if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
   }
   addEventListener("hashchange", abrirAlvo);
   abrirAlvo();
+  // Listas longas: 5 linhas e "Ver todas…" (lib/listas.ts).
+  cortarListas();
 </script>
 
 <style>
@@ -86,6 +90,15 @@ if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
   /* O componente traz o próprio título, a linha de cima e o espaço do topo: dentro do bloco, sobram. */
   .corpo :global(h2[data-titulo-bloco]), .corpo :global(.sobretitulo) { display: none; }
   .corpo > :global(section:first-child), .corpo > :global(.ficha > section:first-child) { border-top: 0; padding-top: 4px; }
+
+  /* Listas longas (lib/listas.ts): o resto da lista fica escondido até "Ver todas…". */
+  .corpo :global(.lista-oculta) { display: none !important; }
+  .corpo :global(.ver-todas) {
+    align-self: flex-start; margin: 4px 0 0; min-height: 40px; padding: 0 14px; border: 1px solid var(--tinta); background: none;
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer;
+  }
+  .corpo :global(.ver-todas:hover) { background: var(--papel-escuro); }
+  .corpo :global(.ver-todas:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
 
   /* "Como lemos este número" (lib/metodo.ts): explicação e fonte recolhidas no fim do bloco. */
   .corpo :global(details.metodo) { margin: 0 0 16px; border-top: 1px solid var(--regra-leve); }

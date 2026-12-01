@@ -51,8 +51,10 @@ o programa e commita. Assim uma falha de um dia não devolve a página aos núme
                      "total": R$ bi}}
 O ano em andamento entra em "fatores" com os meses até "fatores_ate".
 "paises" (opcional) é a comparação com outros países, do World Economic Outlook do FMI (api.imf.org), no último
-ano fechado: {"fonte", "url", "ano", "atualizado": "2026-09", "lista": [[código, nome, dívida bruta do governo
-geral em % do PIB, juros líquidos em % do PIB], …]}, da maior dívida para a menor. Os juros líquidos são o
+ano fechado: {"fonte", "url", "ano", "atualizado": "2026-09", "grupo": "G20", "lista": [[código, nome, dívida
+bruta do governo geral em % do PIB, juros líquidos em % do PIB], …], "mundo": {"n", "divida", "juros"}}. A lista
+são os países do G20 (sem o México), da maior dívida para a menor; "mundo" é a posição do Brasil entre os "n"
+países da base com os três números. Os juros líquidos são o
 resultado primário menos o resultado nominal (GGXONLB_NGDP − GGXCNL_NGDP). A dívida do Brasil na conta do FMI é
 maior que a DBGG do Banco Central porque inclui os títulos do Tesouro na carteira do próprio Banco Central.
 
@@ -127,17 +129,22 @@ MENSAIS_NOVOS = (*SERIES_NOVAS, "custo_interna", "custo_emissao")
 OPCIONAIS = (*MENSAIS_NOVOS, "caixa", "vencimentos", "paises")
 
 # Comparação com outros países: World Economic Outlook do FMI, pela API de dados (SDMX 2.1).
-FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/{paises}.{indicadores}.A?startPeriod={ano}&endPeriod={ano}"
+# Sem código de país na chave, a resposta traz todos (e os grupos, que têm código com número e ficam de fora).
+FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/.{indicadores}.A?startPeriod={ano}&endPeriod={ano}"
 FMI_PAGINA = "https://www.imf.org/en/Publications/WEO/weo-database"
 # Dívida bruta, resultado nominal e resultado primário do governo geral, em % do PIB.
 FMI_INDICADORES = {"GGXWDG_NGDP": "divida", "GGXCNL_NGDP": "nominal", "GGXONLB_NGDP": "primario"}
-# O México fica de fora: para ele, primário menos nominal não dá os juros. O resultado nominal do FMI é o de todo
-# o setor público, com requisitos financeiros que não são juros, e a conta dá 5,9% do PIB em 2024, contra 3,9% de
-# juros pagos pelo governo central (Banco Mundial, GC.XPN.INTP.CN). Nos outros países conferidos as duas fontes
-# ficam perto (ver docs/divida-federal.md).
+# A lista que a página mostra são os países do G20 (as maiores economias; um grupo que não fomos nós que
+# escolhemos), e a posição do Brasil é calculada também entre todos os países da base.
+# O México fica de fora dos dois: para ele, primário menos nominal não dá os juros. O resultado nominal do FMI é
+# o de todo o setor público, com requisitos financeiros que não são juros, e a conta dá 5,9% do PIB em 2024,
+# contra 3,9% de juros pagos pelo governo central (Banco Mundial, GC.XPN.INTP.CN). Nos outros países conferidos
+# as duas fontes ficam perto (ver docs/divida-federal.md).
 PAISES = {"BRA": "Brasil", "JPN": "Japão", "ITA": "Itália", "USA": "Estados Unidos", "FRA": "França",
-          "GBR": "Reino Unido", "DEU": "Alemanha", "CHN": "China", "IND": "Índia", "ZAF": "África do Sul",
-          "ARG": "Argentina", "CHL": "Chile", "COL": "Colômbia"}
+          "CAN": "Canadá", "GBR": "Reino Unido", "CHN": "China", "IND": "Índia", "ARG": "Argentina",
+          "ZAF": "África do Sul", "DEU": "Alemanha", "KOR": "Coreia do Sul", "AUS": "Austrália",
+          "IDN": "Indonésia", "SAU": "Arábia Saudita", "TUR": "Turquia", "RUS": "Rússia"}
+SEM_JUROS_COMPARAVEIS = {"MEX"}
 
 
 def _get(url: str, timeout: int = 120) -> bytes:
@@ -277,32 +284,37 @@ def cronograma(ws) -> dict:
 
 def ler_fmi(xml: bytes, ano: int) -> dict:
     """A resposta do FMI (SDMX 2.1, uma <Series> por país e indicador) como o bloco "paises" do JSON: de cada
-    país de PAISES, a dívida bruta e os juros líquidos (primário menos nominal) de `ano`, em % do PIB.
+    país de PAISES, a dívida bruta e os juros líquidos (primário menos nominal) de `ano`, em % do PIB, e, em
+    "mundo", a posição do Brasil entre todos os países da base que têm os três números.
     País sem um dos três números fica de fora; sem o Brasil, não há comparação."""
     nome = lambda el: el.tag.rsplit("}", 1)[-1]
     valores: dict[str, dict[str, float]] = {}
     atualizado = ""
     for serie in ET.fromstring(xml).iter():
-        if nome(serie) != "Series" or serie.get("COUNTRY") not in PAISES:
+        cod = serie.get("COUNTRY") or ""
+        # só países (três letras; os grupos do FMI têm número no código) com juros que dá para comparar
+        if nome(serie) != "Series" or not re.fullmatch(r"[A-Z]{3}", cod) or cod in SEM_JUROS_COMPARAVEIS:
             continue
         chave = FMI_INDICADORES.get(serie.get("INDICATOR", ""))
         for obs in serie:
             if chave and obs.get("TIME_PERIOD") == str(ano) and obs.get("OBS_VALUE") not in (None, "", "NaN"):
-                valores.setdefault(serie.get("COUNTRY"), {})[chave] = float(obs.get("OBS_VALUE"))
-        if m := re.fullmatch(r"(\d{1,2})/\d{1,2}/(\d{4})", serie.get("COUNTRY_UPDATE_DATE", "")):
+                valores.setdefault(cod, {})[chave] = float(obs.get("OBS_VALUE"))
+        if cod in PAISES and (m := re.fullmatch(r"(\d{1,2})/\d{1,2}/(\d{4})", serie.get("COUNTRY_UPDATE_DATE", ""))):
             atualizado = max(atualizado, f"{m.group(2)}-{int(m.group(1)):02d}")
-    lista = [[cod, PAISES[cod], round(v["divida"], 1), round(v["primario"] - v["nominal"], 1)]
-             for cod, v in valores.items() if len(v) == len(FMI_INDICADORES)]
-    if not any(linha[0] == "BRA" for linha in lista):
+    todos = {cod: (v["divida"], v["primario"] - v["nominal"]) for cod, v in valores.items() if len(v) == len(FMI_INDICADORES)}
+    if "BRA" not in todos:
         raise ValueError(f"FMI: sem os números do Brasil em {ano}")
+    lista = [[cod, PAISES[cod], round(divida, 1), round(juros, 1)] for cod, (divida, juros) in todos.items() if cod in PAISES]
     lista.sort(key=lambda linha: (-linha[2], linha[1]))
+    # posição do Brasil no mundo: quantos países têm mais dívida, ou pagam mais juros, que ele
+    posicao = lambda k: 1 + sum(1 for v in todos.values() if v[k] > todos["BRA"][k])
     return {"fonte": "FMI, World Economic Outlook", "url": FMI_PAGINA, "ano": ano, "atualizado": atualizado,
-            "lista": lista}
+            "grupo": "G20", "lista": lista, "mundo": {"n": len(todos), "divida": posicao(0), "juros": posicao(1)}}
 
 
 def paises_fmi(ano: int) -> dict:
     """A comparação com outros países em `ano`, baixada do FMI."""
-    return ler_fmi(_get(FMI.format(paises="+".join(PAISES), indicadores="+".join(FMI_INDICADORES), ano=ano)), ano)
+    return ler_fmi(_get(FMI.format(indicadores="+".join(FMI_INDICADORES), ano=ano), timeout=300), ano)
 
 
 def _opcional(nome: str, ler):
@@ -519,7 +531,9 @@ def _novos(doc: dict) -> list[str]:
                       f"maior mês {v['meses'][0][0]} com R$ {v['meses'][0][1]} bi")
     if p := doc.get("paises"):
         brasil = next(linha for linha in p["lista"] if linha[0] == "BRA")
-        frases.append(f"países (FMI, {p['ano']}): {len(p['lista'])}; Brasil com dívida de {brasil[2]}% e juros de "
+        m = p.get("mundo") or {}
+        frases.append(f"países (FMI, {p['ano']}): {len(p['lista'])} na lista; no mundo ({m.get('n')}), o Brasil é o "
+                      f"{m.get('divida')}º em dívida e o {m.get('juros')}º em juros; Brasil com dívida de {brasil[2]}% e juros de "
                       f"{brasil[3]}% do PIB")
     return frases
 

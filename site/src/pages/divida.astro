@@ -93,6 +93,7 @@ function calcular(d: DocDividaFederal) {
     const iDez = d.meses.indexOf(`${p.ano}-12`);
     return {
       ano: p.ano, fonte: p.fonte, url: p.url, atualizado: p.atualizado, n: lista.length, brasil, porDivida, porJuros,
+      g20: p.grupo === "G20", mundo: p.mundo ?? null,
       posDivida: porDivida.indexOf(brasil) + 1, posJuros: porJuros.indexOf(brasil) + 1,
       maxDivida: Math.max(1, porDivida[0].divida), maxJuros: Math.max(0.1, porJuros[0].juros),
       // o que mais deve, se não for o Brasil, para o contraste entre dever muito e pagar pouco
@@ -470,14 +471,20 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                 <p>A renda do governo são os impostos, e os impostos saem do que o país produz, o PIB. Uma dívida de {pct0(k.pibU)} do PIB quer dizer: se o país inteiro trabalhasse só para pagá-la, levaria {mesesTexto(k.pibU * 12)}.</p>
                 {k.paises && (
                   <p>
-                    Perto de outros países, o Brasil {k.paises.posDivida === 1 ? "é o que mais deve" : "não é o que mais deve"}: na conta do FMI, a dívida era de {nf0.format(k.paises.brasil.divida)}% do PIB em {k.paises.ano},
-                    a {k.paises.posDivida}ª maior entre os {k.paises.n} países da lista.
+                    {k.paises.g20 ? "Entre as maiores economias do mundo (o G20)" : "Perto de outros países"}, o Brasil {k.paises.posDivida === 1 ? "é o que mais deve" : "não é o que mais deve"}: na conta do FMI, a dívida era de {nf0.format(k.paises.brasil.divida)}% do PIB em {k.paises.ano},
+                    a {k.paises.posDivida}ª maior de {k.paises.n}.
                     {k.paises.posJuros === 1
                       ? <> Mas é o que <strong>mais paga juros</strong>: {nf1.format(k.paises.brasil.juros)}% do PIB.</>
                       : <> Em juros, é o {k.paises.posJuros}º que mais paga: <strong>{nf1.format(k.paises.brasil.juros)}% do PIB</strong>.</>}
                     {k.paises.maior && k.paises.maior.juros < k.paises.brasil.juros && (
                       <> {k.paises.maior.nome === "Japão" ? "O Japão" : k.paises.maior.nome} deve {k.paises.maior.divida >= 2 * k.paises.brasil.divida ? "mais que o dobro" : "mais"} e pagou {nf1.format(k.paises.maior.juros)}%.</>
                     )}
+                  </p>
+                )}
+                {k.paises?.mundo && (
+                  <p>
+                    No mundo inteiro, entre os {k.paises.mundo.n} países com dados, o Brasil é o {k.paises.mundo.divida}º em dívida e o <strong>{k.paises.mundo.juros}º em juros</strong>
+                    {k.paises.mundo.juros > 1 && <>: só {k.paises.mundo.juros - 1} {k.paises.mundo.juros === 2 ? "paga" : "pagam"} mais</>}.
                   </p>
                 )}
                 <p class="menor">O tamanho sozinho não conta a história toda. Um país pode dever muito e pagar pouco juro, ou dever menos e pagar muito. <a href="#custo">Veja quanto custa →</a></p>
@@ -491,7 +498,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                 <p class="menor">A dívida é a mesma. Para a Ana, é um peso; para o Bruno, não.</p>
                 {k.paises && (
                   <>
-                    <h3>O Brasil ao lado de outros países, em {k.paises.ano}</h3>
+                    <h3>{k.paises.g20 ? "O Brasil ao lado das maiores economias" : "O Brasil ao lado de outros países"}, em {k.paises.ano}</h3>
                     {k.paises.bancoCentral !== null && (
                       <div class="fig">
                         <span class="fig-t">A dívida bruta do Brasil em duas contas, no fim de {k.paises.ano}</span>
@@ -531,7 +538,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                         </ol>
                       </div>
                     </div>
-                    <p class="menor">Dívida bruta e juros líquidos do governo geral (União, estados e prefeituras). Fonte: <a href={k.paises.url}>{k.paises.fonte}</a>, dados atualizados em {mesExtenso(k.paises.atualizado)}.</p>
+                    <p class="menor">{k.paises.g20 && "Os países do G20, sem o México: os números do FMI para ele não permitem a mesma conta dos juros. "}Dívida bruta e juros líquidos do governo geral (União, estados e prefeituras). Fonte: <a href={k.paises.url}>{k.paises.fonte}</a>, dados atualizados em {mesExtenso(k.paises.atualizado)}.</p>
                   </>
                 )}
               </div>

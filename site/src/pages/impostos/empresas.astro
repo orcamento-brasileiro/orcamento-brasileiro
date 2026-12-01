@@ -204,7 +204,7 @@ const descricao = r
           <ul>
             <li><strong>É o que a empresa declarou.</strong> Desde 2024, quem usa benefício federal e não está no Simples informa todo mês, na Dirbi, quanto deixou de pagar. A Receita confere depois.</li>
             <li><strong>O estado é o da sede.</strong> Uma empresa com sede em São Paulo e fábricas em outros estados conta inteira em São Paulo. Por isso não há mapa.</li>
-            <li><strong>Fica de fora o Simples Nacional</strong> (o maior <Termo id="beneficio-fiscal">benefício fiscal</Termo> de todos, perto de R$ 120 bi por ano), o que é de pessoa física e o ICMS dos estados, que quase nenhum estado publica por empresa.</li>
+            <li><strong>Fica de fora o Simples Nacional</strong> (o maior <Termo id="beneficio-fiscal">benefício fiscal</Termo> de todos, perto de R$ 120 bi por ano), o que é de pessoa física e o ICMS dos estados, que quase nenhum estado publica por empresa. <a href="/impostos/carga-e-renuncias">O total das renúncias, com o Simples →</a></li>
             {r.restricao[0] > 0 && <li><strong>{r.restricao[0] === 1 ? "Uma empresa escondeu" : `${r.restricao[0]} empresas esconderam`} o nome na Justiça.</strong> {r.restricao[0] === 1 ? "Ela aparece" : "Elas aparecem"} como "Restrição judicial", com {moedaCurta(r.restricao[1])} em {r.ano}.</li>}
             <li><strong>Não diz se valeu a pena.</strong> Nenhum dado aqui mostra empregos ou investimento em troca do benefício.</li>
             {parcial && <li><strong>{parcial.ano} ainda está pela metade:</strong> até {MESES[parcial.ultimoMes - 1]}, {moedaCurta(parcial.valor)}. Está na ficha de cada empresa.</li>}

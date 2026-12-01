@@ -1,0 +1,1037 @@
+---
+/**
+ * O gasto obrigatório do governo federal explicado para quem não é da área, em perguntas que abrem e fecham:
+ * quanto do orçamento já vem decidido por lei, para onde vai, quem recebe do INSS, por que a conta cresce
+ * sozinha (mais gente e o salário mínimo), o que sobra para escolher e quem pode mudar. Dados de
+ * pipeline/…/gasto_obrigatorio.py (Resultado do Tesouro Nacional, boletim da Previdência e salário mínimo),
+ * de regra_fiscal.py (o teto do crescimento do limite de gasto) e do explorador de emendas (o pago por ano).
+ */
+import Base from "../layouts/Base.astro";
+import Termo from "../components/Termo.astro";
+import { docRegra } from "../lib/regra-fiscal";
+import { panorama, totalAno } from "../lib/emendas-panorama";
+import {
+  AREAS, bi, noPib, repartir, mesDe, rotuloDoMes, pontos, docGasto,
+  type DocGastoObrigatorio, type Linha, type LinhaPib,
+} from "../lib/gasto-obrigatorio";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+const NUMEROS = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+const extenso = (n: number) => NUMEROS[n] ?? String(n);
+const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Um valor "de cada R$ 100": "R$ 42,90" */
+const rs = (v: number) => `R$ ${nf2.format(v)}`;
+/** R$ bilhões numa lista: "R$ 1.027 bi" */
+const biCurto = (v: number) => `R$ ${nf0.format(v)} bi`;
+/** R$ bilhões no texto: "R$ 1,03 trilhão", "R$ 403 bilhões", "R$ 43,5 bilhões", "R$ 6 bilhões" */
+function biTexto(v: number): string {
+  if (v >= 1000) return `R$ ${nf2.format(v / 1000)} ${v < 2000 ? "trilhão" : "trilhões"}`;
+  const x = v >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
+  return `R$ ${(v >= 100 ? nf0 : nf1).format(x).replace(/,0$/, "")} ${x < 2 ? "bilhão" : "bilhões"}`;
+}
+/** Benefícios em milhões: "42,9 milhões" */
+const mi = (n: number) => `${nf1.format(n / 1e6)} milhões`;
+/** "cinco vezes", "quase cinco vezes", "mais de cinco vezes" */
+function vezes(r: number): string {
+  const n = Math.round(r);
+  if (n < 2) return `${nf1.format(r)} vez`;
+  return `${r < n - 0.05 ? "quase " : r > n + 0.2 ? "mais de " : ""}${extenso(n)} vezes`;
+}
+
+function calcular(d: DocGastoObrigatorio) {
+  const ano = d.anos[d.anos.length - 1];
+  const v = (linha: Linha, a = ano) => bi(d, linha, a);
+  const total = v("total"), escolha = v("escolha"), inss = v("inss");
+  const obrigatorio = total - escolha;
+  const cem = (valor: number, a = ano) => (100 * valor) / v("total", a);
+
+  // De cada R$ 100: em três partes (o resumo) e linha a linha (a lista), sem que o arredondamento passe de 100.
+  const [cInss, cOutros, cEscolha] = repartir([inss, obrigatorio - inss, escolha], 0.1);
+  const nomeadas = ([
+    ["inss", "INSS: aposentadorias, pensões e auxílios"],
+    ["pessoal", "Servidores, na ativa e aposentados"],
+    ["saude", "Saúde, a parte obrigatória"],
+    ["bolsa_familia", "Bolsa Família"],
+    ["bpc", "BPC"],
+    ["abono_seguro", "Abono e seguro-desemprego"],
+    ["fundeb", "Fundeb"],
+    ["precatorios", "Precatórios e sentenças"],
+  ] as [Linha, string][]).map(([id, nome]) => ({ id: id as string, nome, valor: v(id) })).sort((a, b) => b.valor - a.valor);
+  const todas = [
+    ...nomeadas,
+    { id: "outros", nome: "Outros gastos obrigatórios", valor: obrigatorio - nomeadas.reduce((s, l) => s + l.valor, 0) },
+    { id: "escolha", nome: "O que o governo escolhe", valor: escolha },
+  ];
+  const cemLinhas = repartir(todas.map((l) => l.valor), 0.1);
+  const linhas = todas.map((l, i) => ({ ...l, cem: cemLinhas[i], largura: (100 * l.valor) / todas[0].valor }));
+  const quadrosEscolha = Math.round(cem(escolha));
+
+  // Quem recebe do INSS
+  const p = d.previdencia, fx = p.faixas;
+  const [qUm, qMenos, qAteDois, qMais] = repartir([fx.um, fx.menos_de_um, fx.um_a_dois, fx.dois_a_tres + fx.mais_de_tres]);
+  const cobertura = [...[2010, 2015, 2019, 2023].filter((a) => a < ano && v("inss", a) > 0), ano].map((a) => ({
+    ano: a, cobre: Math.round((100 * v("contribuicao", a)) / v("inss", a)), faltou: v("inss", a) - v("contribuicao", a),
+  }));
+  const serieBpc = pontos(p.serie, [2010, 2015, 2019, 2021]);
+  const serieTodos = pontos(p.serie, [2006, 2010, 2015, 2019, 2021]);
+  const antesBpc = p.serie.find(([mes]) => mes === "2021-12");
+  const anosPib = [d.anos[0], 2010, 2019].filter((a) => a < ano).concat(ano);
+  const pibDe = (linha: LinhaPib) => anosPib.map((a) => ({ ano: a, valor: noPib(d, linha, a) }));
+  const primeiroPib = (linha: LinhaPib) => d.pib[linha].find((x) => (x ?? 0) > 0) ?? 0;
+  const soEleEncolheu = noPib(d, "pessoal", ano) < primeiroPib("pessoal")
+    && (["inss", "bpc", "abono_seguro", "bolsa_familia", "saude"] as LinhaPib[]).every((l) => noPib(d, l, ano) >= primeiroPib(l));
+
+  // Por que cresce
+  const antes = ano - 1;
+  const aumento = total - v("total", antes);
+  const variacoes = ([
+    ["inss", "INSS", "o INSS"],
+    ["pessoal", "Servidores", "os servidores"],
+    ["escolha", "O que o governo escolhe", "o que o governo escolhe"],
+    ["saude", "Saúde, a parte obrigatória", "a saúde obrigatória"],
+    ["bpc", "BPC", "o BPC"],
+    ["fundeb", "Fundeb", "o Fundeb"],
+    ["abono_seguro", "Abono e seguro-desemprego", "o abono e o seguro-desemprego"],
+    ["bolsa_familia", "Bolsa Família", "o Bolsa Família"],
+    ["precatorios", "Precatórios e sentenças", "os precatórios"],
+    ["emergencia", "Gastos de emergência", "os gastos de emergência"],
+  ] as [Linha, string, string][]).map(([id, nome, frase]) => ({ id: id as string, nome, frase, delta: v(id) - v(id, antes) }));
+  const subiram = variacoes.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 6);
+  const cairam = variacoes.filter((x) => x.delta <= -1).sort((a, b) => a.delta - b.delta);
+
+  // O salário mínimo
+  const m = d.minimo, cr = m.custo_por_real;
+  const [anoMinimo, minimo] = m.valores[m.valores.length - 1];
+  const previsto = m.previsto && m.previsto.ano > anoMinimo ? m.previsto : null;
+  const alta = previsto ? previsto.valor - minimo : null;
+  const umSalario = p.um_rgps + p.um_assistenciais;
+  const areasCom = AREAS.filter((a) => a.id !== "demais").map((a) => ({ nome: a.nome.toLowerCase(), valor: v(`escolha_${a.id}`) }));
+  const opcoes = [...new Set([1, 50, alta ?? 100, 200])].sort((a, b) => a - b).map((reais) => {
+    const custo = (reais * cr.despesa) / 1000;
+    const menor = areasCom.filter((a) => a.valor < custo).sort((a, b) => b.valor - a.valor)[0];
+    const nota = reais === 1
+      ? `Parece pouco porque é um real. Mas ele entra todo mês em ${mi(umSalario)} de benefícios do INSS.`
+      : reais === alta
+        ? `É R$ ${nf0.format((100 * custo) / escolha)} de cada R$ 100 que o governo pôde escolher em ${ano}.`
+        : menor ? `É mais do que tudo o que o governo escolheu gastar em ${menor.nome} em ${ano}: ${biTexto(menor.valor)}.` : null;
+    return {
+      reais, nota, atual: reais === (alta ?? 50),
+      rotulo: `Se o mínimo subir R$ ${nf0.format(reais)}${reais === alta && previsto ? `, como prevê o projeto de orçamento de ${previsto.ano}` : ""}, o gasto federal cresce`,
+      valor: `R$ ${nf1.format(custo)} bi por ano`,
+    };
+  });
+  const cadaReal = [
+    { nome: "Aposentadorias, pensões e auxílios do INSS", valor: cr.inss },
+    { nome: "BPC", valor: cr.bpc + cr.rmv },
+    { nome: "Abono salarial", valor: cr.abono },
+    { nome: "Seguro-desemprego", valor: cr.seguro },
+  ];
+  const degraus = [
+    ...m.valores.map(([a, valor]) => ({ ano: a, valor, nota: a === 2023 ? m.nota_2023 : undefined, atual: a === anoMinimo, previsto: false })),
+    ...(previsto ? [{ ano: previsto.ano, valor: previsto.valor, nota: "previsto", atual: false, previsto: true }] : []),
+  ];
+
+  // O que sobra
+  const anosEscolha = [...[2008, 2011, 2014, 2017, 2019, 2022].filter((a) => a < ano && v("escolha", a) > 0), ano]
+    .map((a) => ({ ano: a, cem: cem(v("escolha", a), a) }));
+  const anosTabela = [...[2008, 2014, 2019].filter((a) => a < ano && v("escolha", a) > 0), ano];
+  const tabela = ([
+    ["inss", "INSS"], ["pessoal", "Servidores"], ["bolsa_familia", "Bolsa Família"], ["bpc", "BPC"], ["escolha", "O que o governo escolhe"],
+  ] as [LinhaPib, string][]).map(([id, nome]) => ({ id: id as string, nome, valores: anosTabela.map((a) => noPib(d, id, a)) }));
+  const areasValor = AREAS.map((a) => ({ ...a, valor: v(`escolha_${a.id}`) }));
+  const cemAreas = repartir(areasValor.map((a) => a.valor));
+  const areas = areasValor.map((a, i) => ({ ...a, cem: cemAreas[i], largura: (100 * a.valor) / Math.max(...areasValor.map((x) => x.valor)) }));
+  const comMinimo = areas.filter((a) => a.minimo).reduce((s, a) => s + a.valor, 0);
+  const anoEmendas = panorama?.serie.find((s) => s.ano === ano && !s.parcial);
+  const emendas = anoEmendas ? totalAno(anoEmendas) / 1e9 : null;
+
+  return {
+    doc: d, ano, antes, total, escolha, inss, obrigatorio, cem, cInss, cOutros, cEscolha, cObrigatorio: Math.round((cInss + cOutros) * 10) / 10,
+    linhas, quadrosEscolha, p, fx, quadros: { um: qUm, menos: qMenos, ateDois: qAteDois, mais: qMais },
+    emDez: Math.round((10 * fx.um) / p.beneficios), cobertura, coberturaHoje: cobertura[cobertura.length - 1],
+    serieBpc, serieTodos, antesBpc, pibPessoal: pibDe("pessoal"), pibInss: pibDe("inss"), soEleEncolheu,
+    aumento, deltaInss: inss - v("inss", antes), subiram, cairam,
+    m, cr, anoMinimo, minimo, previsto, alta, umSalario, opcoes, cadaReal, degraus,
+    anosEscolha, anosTabela, tabela, areas, comMinimo, emendas,
+    teto: docRegra?.regra.teto ?? m.regra.teto, v,
+  };
+}
+
+const k = docGasto ? calcular(docGasto) : null;
+const descricao = "Quanto do gasto do governo federal já vem decidido por lei, quem recebe, por que essa conta cresce todo ano e quem pode mudá-la.";
+---
+
+<Base title="Quanto do orçamento já vem decidido? · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap pagina-obrigatorio">
+    {!k ? (
+      <section class="cabeca"><h1>Quanto do orçamento já vem decidido?</h1><p>Os dados do gasto obrigatório ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Gasto obrigatório · dados de {k.ano} e de {mesDe(k.p.mes)}</span>
+          <h1>Quanto do orçamento já vem decidido?</h1>
+          <p>
+            Antes de o orçamento de cada ano ser votado, a maior parte do dinheiro federal já tem destino: aposentadorias, salários e benefícios que
+            uma lei manda pagar. Esta página mostra quanto é, quem recebe, por que essa conta cresce todo ano e quem pode mudá-la.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="O gasto obrigatório em quatro números">
+          <div><span>Já vem decidido por lei</span><strong class="num">{rs(k.cObrigatorio)}</strong><small>de cada R$ 100 gastos em {k.ano}</small></div>
+          <div><span>INSS</span><strong class="num">{k.inss >= 1000 ? `R$ ${nf2.format(k.inss / 1000)} tri` : biCurto(k.inss)}</strong><small>em aposentadorias, pensões e auxílios</small></div>
+          <div><span>Benefícios pagos por mês</span><strong class="num">{mi(k.p.beneficios)}</strong><small>pelo INSS, em {mesDe(k.p.mes)}</small></div>
+          <div><span>Valem um salário mínimo</span><strong class="num">{k.emDez} de cada 10</strong><small>benefícios do INSS: {mi(k.fx.um)}</small></div>
+        </section>
+
+        <section class="tres" aria-label={`De cada R$ 100 que o governo federal gastou em ${k.ano}`}>
+          <h2>De cada R$ 100 que o governo federal gastou em {k.ano}</h2>
+          <div class="tres-itens">
+            <div><strong class="num">{rs(k.cInss)}</strong><span>foram para aposentadorias, pensões e auxílios do INSS.</span></div>
+            <div><strong class="num">{rs(k.cOutros)}</strong><span>foram para outros gastos que a lei manda pagar: servidores, saúde, Bolsa Família, BPC, seguro-desemprego.</span></div>
+            <div><strong class="num">{rs(k.cEscolha)}</strong><span>foi o que o governo e o Congresso puderam escolher: obras, universidades, pesquisa, o dia a dia dos órgãos.</span></div>
+          </div>
+          <p>
+            A conta é do gasto de {biTexto(k.total)} de {k.ano}. Não entram os juros da dívida nem a parte dos impostos que a Constituição manda
+            repassar a estados e prefeituras.
+          </p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#obrigatorio">O que é obrigatório</a>
+          <a href="#quem-recebe">Quem recebe</a>
+          <a href="#cresce">Por que cresce sozinho</a>
+          <a href="#mudar">Dá para mudar?</a>
+          <a href="#decidiu">Quem decidiu esse gasto?</a>
+        </nav>
+
+        <!-- 1. O que é obrigatório -->
+        <section class="grupo" id="obrigatorio">
+          <h2>O que é obrigatório</h2>
+
+          <details class="q" id="o-que-e">
+            <summary>
+              <span class="q-p">O que é um gasto obrigatório?</span>
+              <span class="q-r">É o que uma lei ou a Constituição <strong>manda pagar</strong>. O orçamento do ano só registra a conta. Não escolhe se paga.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Quando alguém cumpre as regras para se aposentar, o INSS tem de pagar. Não importa se a arrecadação do ano foi boa ou ruim, nem o que o orçamento previu.</p>
+                <p>O mesmo vale para o salário do servidor, o seguro-desemprego, o <Termo id="bpc" /> e o Bolsa Família. Quem tem direito recebe.</p>
+                <p>Por isso o orçamento não decide esses gastos: ele faz uma estimativa. Se a estimativa vier baixa, o governo paga do mesmo jeito e tem de cortar em outro lugar.</p>
+                <p class="menor">Os nomes técnicos são <Termo id="despesa-obrigatoria">despesa obrigatória</Termo> e <Termo id="despesa-discricionaria">despesa discricionária</Termo>, a que o governo pode escolher fazer ou não.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th></th><th>Gasto obrigatório</th><th>Gasto que o governo escolhe</th></tr></thead>
+                    <tbody>
+                      <tr><td>Quem define o valor</td><td>A lei: quantas pessoas têm direito, vezes quanto cada uma recebe</td><td>O orçamento de cada ano</td></tr>
+                      <tr><td>Se o dinheiro não der</td><td>É pago do mesmo jeito</td><td>Pode ser segurado ou cortado</td></tr>
+                      <tr><td>Para mudar</td><td>Só mudando a lei ou a Constituição</td><td>Basta mudar o orçamento</td></tr>
+                      <tr><td>Exemplos</td><td>Aposentadoria, salário de servidor, BPC, Bolsa Família</td><td>Obra, bolsa de pesquisa, compra de equipamento</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="quanto" open>
+            <summary>
+              <span class="q-p">Quanto do orçamento já vem decidido?</span>
+              <span class="q-r">
+                Mais de <strong>R$ {nf0.format(Math.floor(k.cObrigatorio))} de cada R$ 100</strong> gastos em {k.ano}. Sobraram {rs(k.cEscolha)} para o governo e o Congresso escolherem.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Em {k.ano} o governo federal gastou {biTexto(k.total)}, sem contar os juros da dívida. Desse total, {biTexto(k.obrigatorio)} eram gastos obrigatórios.</p>
+                <p>O que sobrou para escolher foram {biTexto(k.escolha)}. É daí que saem as obras, o custeio das universidades, a pesquisa, a manutenção das estradas e o funcionamento dos órgãos.</p>
+                <p>É também daí que sai o corte quando o dinheiro não dá. Quando o governo segura gasto no meio do ano, é nessa parte que ele mexe.</p>
+                <p class="menor">A divisão é a do Tesouro Nacional, a mesma da página <a href="/contas">As contas fecham? →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 100 de gasto federal em {k.ano}. Cada quadrado vale R$ 1.</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${100 - k.quadrosEscolha} de gasto obrigatório e ${k.quadrosEscolha} de gasto que o governo escolhe`}>
+                    {Array.from({ length: 100 }, (_, i) => <span class={i < 100 - k.quadrosEscolha ? "cv" : "cj"} />)}
+                  </div>
+                  <ul class="leg">
+                    <li><i class="l-vd"></i>Já vem decidido por lei: {rs(k.cObrigatorio)}</li>
+                    <li><i class="l-am"></i>O governo e o Congresso escolhem: {rs(k.cEscolha)}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="para-onde" open>
+            <summary>
+              <span class="q-p">Para onde vai esse dinheiro?</span>
+              <span class="q-r">Quase metade vai para o <strong>INSS</strong>. Depois vêm os servidores, a saúde, o Bolsa Família e o BPC.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O INSS sozinho custou {biTexto(k.inss)} em {k.ano}. É {vezes(k.inss / k.escolha)} tudo o que o governo pôde escolher.</p>
+                <p>Os servidores vêm em seguida: {biTexto(k.v("pessoal"))}, contando quem trabalha, quem se aposentou e os pensionistas, nos três poderes.</p>
+                <p>A saúde aparece aqui pela parte obrigatória, que em boa parte são repasses para estados e prefeituras manterem hospitais e postos. O <Termo id="fundeb">Fundeb</Termo> é a parte federal do dinheiro da educação básica.</p>
+                <p class="menor"><Termo id="precatorio">Precatórios</Termo> são dívidas que o governo perdeu na Justiça e tem de pagar. Aqui estão só os que não são de aposentadoria nem de salário: esses já estão contados no INSS e nos servidores.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O gasto federal de {k.ano}, do maior para o menor</span>
+                  <div class="pt-c" aria-hidden="true"><span></span><span></span><span>Em {k.ano}</span><span>De cada R$ 100</span></div>
+                  <ul class="pt">
+                    {k.linhas.map((l, i) => (
+                      <li class={i === 0 || l.id === "escolha" ? "at" : undefined}>
+                        <span class="no">{l.nome}</span>
+                        <span class="tr"><span class={l.id === "escolha" ? "b am" : "b"} style={`width:${l.largura.toFixed(1)}%`}></span></span>
+                        <span class="bi num">{biCurto(l.valor)}</span>
+                        <span class="ce num">{rs(l.cem)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="fig-n">Em "outros" estão os subsídios, os benefícios dos servidores, o custeio do Congresso e da Justiça, o fundo do Distrito Federal e os gastos de emergência.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 2. Quem recebe -->
+        <section class="grupo" id="quem-recebe">
+          <h2>Quem recebe</h2>
+
+          <details class="q" id="inss">
+            <summary>
+              <span class="q-p">Quem recebe do INSS?</span>
+              <span class="q-r">São <strong>{mi(k.p.beneficios)} de benefícios</strong> pagos todo mês. {maiuscula(extenso(k.emDez))} de cada dez valem exatamente um salário mínimo.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Em {mesDe(k.p.mes)} o INSS pagou {mi(k.p.beneficios)} de benefícios: {mi(k.p.rgps)} de aposentadorias, pensões e auxílios e{" "}
+                  {mi(k.p.assistenciais)} de BPC, que é pago pelo INSS mas não exige contribuição.
+                </p>
+                <p>O valor médio foi de R$ {nf0.format(k.p.valor_medio)} por mês. A maioria recebe menos que isso: {mi(k.fx.um)} de benefícios valem exatamente um salário mínimo, R$ {nf0.format(k.minimo)}.</p>
+                <p>No campo, quase todos: de cada 100 benefícios rurais, {Math.round((100 * k.p.rurais_um) / k.p.rurais)} valem um salário mínimo.</p>
+                <p>Benefício alto é raro. Só {Math.round((100 * k.fx.mais_de_tres) / k.p.beneficios)} de cada 100 passam de três salários mínimos.</p>
+                <p class="menor">Uma pessoa pode receber mais de um benefício, como aposentadoria e pensão. Por isso o número de benefícios é maior que o de pessoas.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">100 benefícios pagos pelo INSS em {mesDe(k.p.mes)}, pelo valor</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.quadros.um} benefícios de um salário mínimo, ${k.quadros.menos} de menos de um, ${k.quadros.ateDois} de um a dois e ${k.quadros.mais} de mais de dois`}>
+                    {Array.from({ length: 100 }, (_, i) => (
+                      <span class={i < k.quadros.um ? "cv" : i < k.quadros.um + k.quadros.menos ? "ci" : i < k.quadros.um + k.quadros.menos + k.quadros.ateDois ? "co" : "cj"} />
+                    ))}
+                  </div>
+                  <ul class="leg">
+                    <li><i class="l-vd"></i>Um salário mínimo: {k.quadros.um}</li>
+                    <li><i class="l-ci"></i>Menos de um: {k.quadros.menos}</li>
+                    <li><i class="l-cl"></i>De um a dois: {k.quadros.ateDois}</li>
+                    <li><i class="l-am"></i>Mais de dois: {k.quadros.mais}</li>
+                  </ul>
+                  <div class="par"><span>Valor médio de um benefício</span><strong class="num">R$ {nf0.format(k.p.valor_medio)}</strong></div>
+                  <div class="par"><span>Salário mínimo em {k.anoMinimo}</span><strong class="num">R$ {nf0.format(k.minimo)}</strong></div>
+                  <div class="par"><span>De cada R$ 100 pagos, quanto vai para benefícios de um salário mínimo</span><strong class="num">R$ {nf0.format((100 * k.p.valor_um) / k.p.valor)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="contribuicao">
+            <summary>
+              <span class="q-p">A contribuição paga as aposentadorias?</span>
+              <span class="q-r">
+                Não toda. De cada R$ 100 pagos em {k.ano}, <strong>R$ {k.coberturaHoje.cobre}</strong> vieram da contribuição de trabalhadores e empresas.
+                Os outros R$ {100 - k.coberturaHoje.cobre} saíram dos demais impostos e de dívida.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Quem trabalha com carteira e quem emprega pagam uma contribuição ao INSS. Em {k.ano} ela somou {biTexto(k.v("contribuicao"))}. Os benefícios custaram {biTexto(k.inss)}.</p>
+                <p>Faltaram {biTexto(k.coberturaHoje.faltou)}. Esse dinheiro saiu do resto da arrecadação e de dívida nova.</p>
+                <p>Não existe uma poupança guardada. A contribuição de quem trabalha hoje paga quem já se aposentou. Quando o número de aposentados cresce mais rápido que o de trabalhadores, a diferença aumenta.</p>
+                <p class="menor">A aposentadoria do campo pesa nessa conta. A Constituição garante um salário mínimo a quem trabalhou na roça, com uma contribuição bem menor. Ela custou {biTexto(k.v("inss_rural"))} em {k.ano}.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 pagos pelo INSS, quanto a contribuição cobriu</span>
+                  <ul class="ln larga">
+                    {k.cobertura.map((c) => (
+                      <li class={c.ano === k.ano ? "at" : undefined}>
+                        <span class="ro num">{c.ano}</span>
+                        <span class="tr gro seg"><span class="b" style={`width:${c.cobre}%`}></span><span class="b vm" style={`width:${100 - c.cobre}%`}></span></span>
+                        <span class="va num">R$ {c.cobre} <span>· faltaram {biCurto(c.faltou)}</span></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-vd"></i>Contribuição de trabalhadores e empresas</li>
+                    <li><i class="l-vm"></i>O que faltou</li>
+                  </ul>
+                  <p class="fig-n">O que faltou está em valores de cada ano, sem descontar a inflação.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="bpc">
+            <summary>
+              <span class="q-p">O que é o BPC?</span>
+              <span class="q-r">Um salário mínimo por mês para <strong>idosos e pessoas com deficiência</strong> de baixa renda, sem precisar ter contribuído. São {mi(k.p.assistenciais)} de benefícios.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>BPC é o Benefício de Prestação Continuada. Está na Constituição: garante um salário mínimo por mês à pessoa com deficiência e ao idoso de {k.doc.regras.bpc_idade} anos ou mais que não conseguem se manter nem ser mantidos pela família.</p>
+                <p>Não é aposentadoria: não exige contribuição. A lei define quem é de baixa renda: até um quarto de salário mínimo por pessoa da família.</p>
+                <p>
+                  É o gasto grande que mais cresce.
+                  {k.antesBpc && <>{" "}Em {mesDe(k.antesBpc[0])} eram {mi(k.antesBpc[3])} de benefícios. Em {mesDe(k.p.mes)}, {mi(k.p.assistenciais)}.</>}
+                  {" "}O custo foi de {biTexto(k.v("bpc", k.ano - 3))} em {k.ano - 3} para {biTexto(k.v("bpc"))} em {k.ano}.
+                </p>
+                <p class="menor">Em 2024 uma lei passou a exigir cadastro com biometria, atualizado a cada dois anos. Parte dos benefícios vem de decisões da Justiça: {biTexto(k.v("bpc_justica"))} em {k.ano}.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Benefícios assistenciais pagos em dezembro de cada ano</span>
+                  <ul class="ln">
+                    {k.serieBpc.map(([mes, , , n]) => (
+                      <li class={mes === k.p.mes ? "at" : undefined}>
+                        <span class="ro num">{rotuloDoMes(mes)}</span>
+                        <span class="tr"><span class={mes === k.p.mes ? "b" : "b cl"} style={`width:${((100 * n) / k.p.assistenciais).toFixed(1)}%`}></span></span>
+                        <span class="va num">{mi(n)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="par"><span>Custo em {k.ano}</span><strong class="num">{biCurto(k.v("bpc"))}</strong></div>
+                  <div class="par"><span>De cada R$ 100 que o país produziu em {k.ano - 10}</span><strong class="num">{rs(noPib(k.doc, "bpc", k.ano - 10))}</strong></div>
+                  <div class="par"><span>De cada R$ 100 que o país produziu em {k.ano}</span><strong class="num">{rs(noPib(k.doc, "bpc", k.ano))}</strong></div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="servidores">
+            <summary>
+              <span class="q-p">E os servidores?</span>
+              <span class="q-r">
+                Custaram <strong>{biTexto(k.v("pessoal"))}</strong> em {k.ano}.
+                {k.soEleEncolheu ? " Perto do tamanho da economia, é o único dos grandes gastos obrigatórios que encolheu." : " Perto do tamanho da economia, pesam menos do que já pesaram."}
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A conta inclui salários, aposentadorias e pensões dos servidores civis e dos militares, nos três poderes.</p>
+                <p>
+                  Em {k.pibPessoal[0].ano}, de cada R$ 100 que o país produzia, {rs(k.pibPessoal[0].valor)} iam para os servidores federais. Em {k.ano},{" "}
+                  {rs(k.pibPessoal[k.pibPessoal.length - 1].valor)}. No mesmo período, o INSS foi de {rs(k.pibInss[0].valor)} para {rs(k.pibInss[k.pibInss.length - 1].valor)}.
+                </p>
+                <p>O motivo: salário de servidor não sobe sozinho. Cada reajuste precisa de uma lei, e houve anos sem reajuste.</p>
+                <p class="menor">Quanto ganha quem está no topo: <a href="/supersalarios">Supersalários →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 que o país produziu, quanto foi para os servidores federais</span>
+                  <ul class="ln">
+                    {k.pibPessoal.map((x) => (
+                      <li class={x.ano === k.ano ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class={x.ano === k.ano ? "b ti" : "b ar"} style={`width:${((100 * x.valor) / Math.max(...k.pibInss.map((y) => y.valor))).toFixed(1)}%`}></span></span>
+                        <span class="va num">{rs(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <span class="fig-t">E quanto foi para o INSS</span>
+                  <ul class="ln">
+                    {k.pibInss.map((x) => (
+                      <li class={x.ano === k.ano ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class={x.ano === k.ano ? "b" : "b cl"} style={`width:${((100 * x.valor) / Math.max(...k.pibInss.map((y) => y.valor))).toFixed(1)}%`}></span></span>
+                        <span class="va num">{rs(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 3. Por que cresce sozinho -->
+        <section class="grupo" id="cresce">
+          <h2>Por que cresce sozinho</h2>
+
+          <details class="q" id="por-que-cresce">
+            <summary>
+              <span class="q-p">Por que essa conta cresce todo ano sem ninguém decidir?</span>
+              <span class="q-r">Por dois motivos. Todo ano <strong>mais gente passa a receber</strong>, e o valor de cada benefício <strong>sobe junto com o salário mínimo</strong>.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O gasto obrigatório é uma multiplicação: quantas pessoas têm direito, vezes quanto cada uma recebe. Os dois números sobem sem que ninguém vote nada.</p>
+                <p><strong>Mais gente.</strong> O país está envelhecendo. Em {k.serieTodos[0][0].slice(0, 4)} o INSS pagava {mi(k.serieTodos[0][1])} de benefícios. Em {mesDe(k.p.mes)}, {mi(k.p.beneficios)}.</p>
+                <p><strong>Valor maior.</strong> {maiuscula(extenso(k.emDez))} de cada dez benefícios valem um salário mínimo. Quando o mínimo sobe, eles sobem no mesmo dia. Os outros são corrigidos pela inflação.</p>
+                {k.deltaInss > 0 && k.aumento > 0 && (
+                  <p>Em {k.ano} o gasto do INSS cresceu {biTexto(k.deltaInss)} sem que nenhuma lei nova mandasse gastar mais. Foram R$ {nf0.format((100 * k.deltaInss) / k.aumento)} de cada R$ 100 que o gasto federal cresceu no ano.</p>
+                )}
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Benefícios pagos pelo INSS em dezembro de cada ano</span>
+                  <ul class="ln">
+                    {k.serieTodos.map(([mes, n]) => (
+                      <li class={mes === k.p.mes ? "at" : undefined}>
+                        <span class="ro num">{rotuloDoMes(mes)}</span>
+                        <span class="tr"><span class={mes === k.p.mes ? "b" : "b cl"} style={`width:${((100 * n) / k.p.beneficios).toFixed(1)}%`}></span></span>
+                        <span class="va num">{mi(n)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                {k.aumento > 0 && k.subiram.length > 0 && (
+                  <div class="fig">
+                    <span class="fig-t">O gasto federal cresceu {biTexto(k.aumento)} em {k.ano}. Onde mais cresceu:</span>
+                    <ul class="pt curta">
+                      {k.subiram.map((x, i) => (
+                        <li class={i === 0 ? "at" : undefined}>
+                          <span class="no">{x.nome}</span>
+                          <span class="tr"><span class={x.id === "escolha" ? "b am" : "b"} style={`width:${((100 * x.delta) / k.subiram[0].delta).toFixed(1)}%`}></span></span>
+                          <span class="ce num">+ {biCurto(x.delta)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {k.cairam.length > 0 && (
+                      <p class="fig-n">
+                        Na outra direção: {lista.format(k.cairam.map((x) => `${x.frase} (${biTexto(-x.delta)} a menos)`))}.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="salario-minimo" open>
+            <summary>
+              <span class="q-p">O que o salário mínimo tem a ver com isso?</span>
+              <span class="q-r">
+                Ele é o <strong>piso</strong> do INSS, do BPC, do abono e do seguro-desemprego. Cada R$ 1 de aumento custa cerca de R$ {nf0.format(k.cr.despesa)} milhões por ano ao governo federal.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A Constituição diz que nenhuma aposentadoria pode ser menor que o salário mínimo, e que o BPC vale um salário mínimo. O <Termo id="abono-salarial">abono</Termo> e o seguro-desemprego também usam o mínimo como piso.</p>
+                <p>O INSS paga {mi(k.umSalario)} de benefícios nesse valor. Quando o mínimo sobe R$ 1, cada um deles sobe R$ 1 por mês.</p>
+                <p>
+                  A conta do custo é do próprio governo, feita para {k.cr.ano}: R$ {nf0.format(k.cr.despesa)} milhões a mais de gasto por ano para cada real de aumento.
+                  Uma pequena parte volta, porque a contribuição ao INSS também sobe: R$ {nf0.format(k.cr.arrecadacao)} milhões.
+                </p>
+                {k.previsto && k.alta && (
+                  <p>O projeto de orçamento de {k.previsto.ano} prevê o mínimo em R$ {nf0.format(k.previsto.valor)}, R$ {nf0.format(k.alta)} acima do de hoje. O custo fica perto de R$ {nf0.format((k.alta * k.cr.despesa) / 1000)} bilhões.</p>
+                )}
+                <p class="menor">O aumento do mínimo também melhora a renda de quem recebe. A conta aqui é só a do gasto federal.</p>
+              </div>
+              <div class="gr">
+                <div class="fig" id="e-se-minimo">
+                  <span class="fig-t">E se o salário mínimo subir...</span>
+                  <div class="opc" role="group" aria-label="Escolha um aumento do salário mínimo">
+                    {k.opcoes.map((o, i) => <button type="button" class="num" data-ese={i} aria-pressed={o.atual ? "true" : "false"}>+ R$ {nf0.format(o.reais)}</button>)}
+                  </div>
+                  {k.opcoes.map((o, i) => (
+                    <div class="painel" data-ese-painel={i} hidden={!o.atual}>
+                      <span class="fig-n">{o.rotulo}</span>
+                      <strong class="gde num">{o.valor}</strong>
+                      {o.nota && <p class="fig-n">{o.nota}</p>}
+                    </div>
+                  ))}
+                  <p class="fig-n rodape">Conta simples: R$ {nf1.format(k.cr.despesa)} milhões por real, a estimativa do governo para {k.cr.ano}. Uma parte de todo aumento só repõe a inflação do ano.</p>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Para onde vai cada R$ 1 de aumento, em um ano</span>
+                  <ul class="pt curta">
+                    {k.cadaReal.map((x, i) => (
+                      <li class={i === 0 ? "at" : undefined}>
+                        <span class="no">{x.nome}</span>
+                        <span class="tr"><span class="b" style={`width:${((100 * x.valor) / k.cadaReal[0].valor).toFixed(1)}%`}></span></span>
+                        <span class="ce num">R$ {nf0.format(x.valor)} mi</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="reajuste">
+            <summary>
+              <span class="q-p">Quem decide o reajuste do salário mínimo?</span>
+              <span class="q-r">
+                Uma lei de 2023: a inflação mais o crescimento da economia de dois anos antes. Desde {k.m.regra.de}, o ganho acima da inflação fica{" "}
+                <strong>entre {nf1.format(k.m.regra.piso)}% e {nf1.format(k.m.regra.teto)}%</strong>.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>O valor de cada ano sai por decreto do presidente, mas a conta está na lei.</p>
+                <p>
+                  No fim de 2024, o Congresso aprovou um limite, que vale até {k.m.regra.ate}: o ganho acima da inflação não pode ser maior do que o crescimento do limite de gasto da{" "}
+                  <a href="/regra-fiscal">regra fiscal</a> naquele ano. Esse crescimento fica sempre entre {nf1.format(k.m.regra.piso)}% e {nf1.format(k.m.regra.teto)}%.
+                </p>
+                <p>A ideia é que o mínimo não cresça mais rápido que o espaço que o governo tem para gastar.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">A conta do reajuste, em três passos</span>
+                  <ol class="passos">
+                    <li><span><strong>Repõe a inflação</strong>dos doze meses até novembro do ano anterior.</span></li>
+                    <li><span><strong>Soma o crescimento da economia</strong>de dois anos antes.</span></li>
+                    <li><span><strong>Aplica o limite</strong>O ganho acima da inflação fica entre {nf1.format(k.m.regra.piso)}% e {nf1.format(k.m.regra.teto)}%, até {k.m.regra.ate}.</span></li>
+                  </ol>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Salário mínimo de cada ano</span>
+                  <ul class="ln">
+                    {k.degraus.map((x) => (
+                      <li class={x.atual ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class={x.previsto ? "b ar" : x.atual ? "b" : "b cl"} style={`width:${((100 * x.valor) / Math.max(...k.degraus.map((y) => y.valor))).toFixed(1)}%`}></span></span>
+                        <span class="va num">R$ {nf0.format(x.valor)}{x.nota && <> <span>{x.nota}</span></>}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {k.previsto && <p class="fig-n">O valor de {k.previsto.ano} é o do projeto de orçamento. O definitivo sai em dezembro, com a inflação fechada.</p>}
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="resto">
+            <summary>
+              <span class="q-p">O que acontece com o resto do orçamento?</span>
+              <span class="q-r">
+                Fica <strong>espremido</strong>. O limite de gasto cresce no máximo {nf1.format(k.teto)}% acima da inflação por ano. Quando o obrigatório cresce mais que isso, o espaço sai do que o governo escolhe.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A regra fiscal põe um limite para o gasto total. Dentro dele cabem o obrigatório e o que o governo escolhe. Se o primeiro cresce mais rápido que o limite, o segundo tem de encolher.</p>
+                {k.anosEscolha.some((x) => x.ano === 2014) && (
+                  <p>Já vem acontecendo. Em 2014, de cada R$ 100 gastos, o governo escolhia {rs(Math.round((k.anosEscolha.find((x) => x.ano === 2014)?.cem ?? 0) * 10) / 10)}. Em {k.ano}, {rs(k.cEscolha)}.</p>
+                )}
+                <p>Quando essa parte encolhe demais, o governo para de investir, atrasa manutenção e segura o dinheiro do dia a dia de universidades e órgãos.</p>
+                <p class="menor"><a href="/regra-fiscal">Como funciona a regra fiscal →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 de gasto federal, quanto o governo pôde escolher</span>
+                  <ul class="ln">
+                    {k.anosEscolha.map((x) => (
+                      <li class={x.ano === k.ano ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class="b am" style={`width:${((100 * x.cem) / Math.max(...k.anosEscolha.map((y) => y.cem))).toFixed(1)}%`}></span></span>
+                        <span class="va num">{rs(Math.round(x.cem * 10) / 10)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="tbx">
+                  <table class="tb">
+                    <thead><tr><th>De cada R$ 100 que o país produziu</th>{k.anosTabela.map((a) => <th>{a}</th>)}</tr></thead>
+                    <tbody>
+                      {k.tabela.map((l) => (
+                        <tr class={l.id === "escolha" ? "marco" : undefined}>
+                          <td>{l.nome}</td>
+                          {l.valores.map((x, i) => <td>{i === l.valores.length - 1 ? <strong>{rs(x)}</strong> : rs(x)}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 4. Dá para mudar? -->
+        <section class="grupo" id="mudar">
+          <h2>Dá para mudar?</h2>
+
+          <details class="q" id="quem-muda">
+            <summary>
+              <span class="q-p">Quem pode mudar um gasto obrigatório?</span>
+              <span class="q-r">O <strong>Congresso</strong>, mudando a lei ou a Constituição. O governo sozinho não pode, e o orçamento do ano também não.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>Como o gasto nasce de uma lei, só outra lei muda. O governo pode propor, mas quem aprova são deputados e senadores.</p>
+                <p>O que está na Constituição é mais difícil de mudar: precisa de três de cada cinco votos, em duas votações, na Câmara e no Senado.</p>
+                <p>E mudança em benefício quase sempre vale para a frente. Quem já recebe continua recebendo. Por isso o efeito no gasto demora anos para aparecer.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th>Onde está escrito</th><th>O que está lá</th><th>Para mudar</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td>Constituição</td>
+                        <td>O piso de um salário mínimo no INSS e no BPC, a idade mínima para se aposentar, o abono salarial, os mínimos de saúde e educação, o Fundeb</td>
+                        <td>Três de cada cinco votos, em duas votações na Câmara e duas no Senado</td>
+                      </tr>
+                      <tr>
+                        <td>Lei</td>
+                        <td>O reajuste do salário mínimo, o valor do Bolsa Família, as regras do seguro-desemprego e do acesso ao BPC, os salários dos servidores</td>
+                        <td>A maioria dos votos de quem está na sessão, na Câmara e no Senado</td>
+                      </tr>
+                      <tr>
+                        <td>Orçamento do ano</td>
+                        <td>Obras, custeio, bolsas, compras: o que o governo escolhe</td>
+                        <td>É votado todo ano, e o governo ainda pode segurar parte</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="ja-mudou">
+            <summary>
+              <span class="q-p">O que já foi mudado?</span>
+              <span class="q-r">Em 2019, a <strong>idade mínima</strong> para se aposentar. Em 2024, o limite do reajuste do salário mínimo e o cadastro do BPC.</span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>A reforma da Previdência de 2019 pôs na Constituição a idade mínima: {k.doc.regras.idade_homem} anos para homens e {k.doc.regras.idade_mulher} para mulheres, com regras de passagem para quem já contribuía.</p>
+                <p>
+                  O efeito aparece devagar. O gasto do INSS era {rs(noPib(k.doc, "inss", 2019))} de cada R$ 100 que o país produzia em 2019. Chegou a {rs(noPib(k.doc, "inss", 2022))} em 2022.
+                  Em {k.ano} estava em {rs(noPib(k.doc, "inss", k.ano))}.
+                </p>
+                <p>Em dezembro de 2024, o Congresso aprovou o limite para o ganho do salário mínimo e apertou o cadastro do BPC.</p>
+                <p class="menor">O que não mudou: o piso de um salário mínimo, que está na Constituição desde 1988.</p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th>Ano</th><th>O que mudou</th></tr></thead>
+                    <tbody>
+                      <tr><td>1988</td><td>A Constituição garante que nenhuma aposentadoria fique abaixo do salário mínimo e prevê um salário mínimo para idosos e pessoas com deficiência sem renda.</td></tr>
+                      <tr><td>1993</td><td>Uma lei cria as regras do BPC.</td></tr>
+                      <tr><td>2019</td><td>Reforma da Previdência: idade mínima de {k.doc.regras.idade_homem} anos para homens e {k.doc.regras.idade_mulher} para mulheres.</td></tr>
+                      <tr><td>2023</td><td>Uma lei volta a dar ao salário mínimo aumento acima da inflação todo ano.</td></tr>
+                      <tr><td>2024</td><td>O ganho do mínimo acima da inflação passa a ter limite. O BPC passa a exigir cadastro com biometria.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="q" id="sobra">
+            <summary>
+              <span class="q-p">E o que sobra, o governo escolhe mesmo?</span>
+              <span class="q-r">
+                Nem tudo. Dos {biTexto(k.escolha)} de {k.ano}, <strong>{biTexto(k.comMinimo)}</strong> foram para saúde e educação, que têm um mínimo na Constituição.
+                E as emendas dos parlamentares saem daí.
+              </span>
+              <span class="q-v"><span class="abre">Ver detalhes</span><span class="fecha">Fechar</span></span>
+            </summary>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  A Constituição manda o governo federal gastar em saúde pelo menos {k.doc.regras.saude_minimo}% da receita que fica com ele, e em educação pelo menos{" "}
+                  {k.doc.regras.educacao_minimo}% dos impostos. Parte desse gasto aparece como escolha, mas o total não pode ficar abaixo do mínimo.
+                </p>
+                <p>Como os mínimos seguem a arrecadação, eles crescem quando o país arrecada mais, mesmo que o limite de gasto cresça menos.</p>
+                <p>
+                  As emendas de deputados e senadores também saem dessa parte, e a maioria delas é de pagamento obrigatório.
+                  {k.emendas && <>{" "}Em {k.ano} foram {biTexto(k.emendas)} pagos em emendas, o equivalente a R$ {nf0.format((100 * k.emendas) / k.escolha)} de cada R$ 100 que sobraram para escolher.</>}
+                </p>
+                <p class="menor"><a href="/emendas">Para onde vão as emendas →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O que o governo escolheu em {k.ano}: {biTexto(k.escolha)}</span>
+                  <div class="pt-c" aria-hidden="true"><span></span><span></span><span>Em {k.ano}</span><span>De cada R$ 100</span></div>
+                  <ul class="pt">
+                    {k.areas.map((a) => (
+                      <li class={a.minimo ? "at" : undefined}>
+                        <span class="no">{a.nome}</span>
+                        <span class="tr"><span class={a.minimo ? "b am" : "b ar"} style={`width:${a.largura.toFixed(1)}%`}></span></span>
+                        <span class="bi num">{biCurto(a.valor)}</span>
+                        <span class="ce num">R$ {a.cem}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="fig-n">A última coluna mostra quanto cada área levou de cada R$ 100 que o governo pôde escolher. Em amarelo, as duas que têm mínimo na Constituição.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </>
+    )}
+  </div>
+
+  {k && (
+    <>
+      <section class="fecho" id="decidiu">
+        <div class="wrap">
+          <h2>Então, quem decidiu esse gasto?</h2>
+          <div class="cols">
+            <div>
+              <h3>A Constituição de 1988</h3>
+              <p>Garantiu o piso de um salário mínimo, a aposentadoria do campo, o BPC e os mínimos de saúde e educação. Para mudar, três de cada cinco votos no Congresso.</p>
+            </div>
+            <div>
+              <h3>As leis de cada época</h3>
+              <p>Definiram o reajuste do salário mínimo, o Bolsa Família, as carreiras dos servidores. Cada uma criou um gasto que continua nos anos seguintes.</p>
+            </div>
+            <div>
+              <h3>O orçamento do ano</h3>
+              <p>Escolhe {rs(k.cEscolha)} de cada R$ 100. É nele que o corte cai quando o dinheiro não dá.</p>
+            </div>
+          </div>
+          <p class="segue">Continue: <a href="/regra-fiscal">a regra fiscal</a> · <a href="/contas">as contas fecham?</a> · <a href="/divida">a dívida do governo federal</a></p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>Tesouro Nacional, <a href={k.doc.rtn.pagina}>Resultado do Tesouro Nacional</a>, série histórica: o gasto de cada tipo desde {k.doc.anos[0]}, em reais e perto do tamanho da economia. O último ano fechado é {k.ano}.</li>
+            <li>Ministério da Previdência Social, <a href={k.p.url}>Boletim Estatístico da Previdência Social</a> de {mesDe(k.p.mes)}: quantos benefícios o INSS paga e de que valor.</li>
+            <li>
+              Ministério do Planejamento: o <a href={k.cr.url}>anexo de riscos fiscais</a> do projeto de diretrizes do orçamento de {k.cr.ano} (o custo de cada real de salário mínimo)
+              {k.previsto && <> e o <a href={k.previsto.url}>projeto de orçamento de {k.previsto.ano}</a> (o salário mínimo previsto)</>}.
+            </li>
+            <li>
+              As regras: a <a href={k.doc.regras.constituicao_url}>Constituição</a> (artigos 60, 198, 201, 203, 212 e 239), a <a href={k.m.regra.lei_url}>{k.m.regra.lei}</a> (o reajuste do salário mínimo),
+              a <a href={k.m.regra.limite_url}>{k.m.regra.limite}</a> (o limite do reajuste e o cadastro do BPC), a <a href={k.doc.regras.bpc_url}>{k.doc.regras.bpc}</a> (o BPC),
+              a <a href={k.doc.regras.reforma_url}>{k.doc.regras.reforma}</a> (a reforma da Previdência) e o <a href={k.m.decreto_url}>{k.m.decreto}</a> (o salário mínimo de {k.anoMinimo}).
+            </li>
+            {k.emendas && <li>Controladoria-Geral da União, Portal da Transparência: as emendas pagas em {k.ano}, como na <a href="/emendas">página das emendas</a>.</li>}
+          </ul>
+          <p class="menor">
+            Calculados aqui: os reais de cada R$ 100, quanto a contribuição cobre dos benefícios do INSS e o custo de cada aumento do salário mínimo (o custo por real vezes o aumento).
+            Não precisa acreditar na gente: <a href="/data/federal/gasto-obrigatorio.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<script is:inline>
+  // A conta do "e se": cada botão mostra o painel do seu aumento. Sem JavaScript, fica a conta do aumento previsto.
+  (() => {
+    const el = document.getElementById("e-se-minimo");
+    if (!el) return;
+    const botoes = el.querySelectorAll("[data-ese]"), paineis = el.querySelectorAll("[data-ese-painel]");
+    botoes.forEach((botao) => botao.addEventListener("click", () => {
+      botoes.forEach((b) => b.setAttribute("aria-pressed", String(b === botao)));
+      paineis.forEach((p) => { p.hidden = p.dataset.esePainel !== botao.dataset.ese; });
+    }));
+  })();
+  // Um link para uma pergunta fechada (por exemplo /gastos-obrigatorios#bpc) abre a pergunta.
+  (() => {
+    const abre = () => {
+      const alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const pergunta = alvo ? alvo.closest("details") : null;
+      if (pergunta) { pergunta.open = true; alvo.scrollIntoView(); }
+    };
+    addEventListener("hashchange", abre);
+    abre();
+  })();
+</script>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta: a resposta curta fica sempre à vista; "Ver detalhes" abre o resto. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 8px 32px; align-items: baseline; padding: 20px 0; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover .q-p { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+  .q-r strong { color: var(--tinta); }
+  .q-v { font-size: 14px; font-weight: 600; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-width: 92px; text-align: right; }
+  .q[open] .abre, .q:not([open]) .fecha { display: none; }
+  .q[open] summary { padding-bottom: 10px; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .tx p strong { color: var(--tinta); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* Linhas: rótulo | barra | valor */
+  .ln { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ln li { display: grid; grid-template-columns: 88px minmax(0, 1fr) 150px; gap: 12px; align-items: center; font-size: 14px; }
+  .ln.larga li { grid-template-columns: 48px minmax(0, 1fr) 224px; }
+  .ln .ro { color: var(--texto-3); }
+  .ln .va { text-align: right; white-space: nowrap; }
+  .ln .va span { color: var(--texto-3); font-size: 13px; }
+  .ln .at .ro { color: var(--tinta); font-weight: 700; }
+  .ln .at .va { font-weight: 700; }
+  .ln .at .va span { font-weight: 400; }
+  .tr { position: relative; display: block; height: 14px; }
+  .tr.gro { height: 26px; }
+  .tr.seg { display: flex; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.ti { background: var(--tinta); }
+  .b.cl, .l-cl { background: #4fae73; }
+  .b.vm, .l-vm { background: #a3401a; }
+  .b.ar, .l-ci { background: #c3bba7; }
+  .b.am { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .l-vd { background: var(--verde); }
+  .l-am { background: var(--marca-texto); }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--tinta); }
+
+  /* Partes de um total: nome | barra | R$ bilhões | de cada R$ 100 */
+  .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pt li, .pt-c { display: grid; grid-template-columns: minmax(0, 196px) minmax(0, 1fr) 78px 96px; gap: 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .pt.curta li { grid-template-columns: minmax(0, 196px) minmax(0, 1fr) 96px; }
+  .pt .tr { height: 16px; }
+  .pt .bi { text-align: right; color: var(--texto-3); white-space: nowrap; }
+  .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pt .at .no, .pt .at .ce { font-weight: 700; }
+  .pt-c { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+  .pt-c span:nth-child(3), .pt-c span:nth-child(4) { text-align: right; }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .fig .gde { font-family: var(--serifa); font-size: 28px; line-height: 1.1; }
+  .fig .rodape { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); white-space: nowrap; }
+  /* Cem quadrados: cada um vale 1 de 100 */
+  .q100 { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+  .q100 span { display: block; aspect-ratio: 1; }
+  .cv { background: var(--verde); }
+  .cj { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .co { background: #4fae73; }
+  .ci { background: #c3bba7; }
+  .passos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; counter-reset: passo; }
+  .passos li { counter-increment: passo; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--regra-leve); font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+  .passos li:first-child { border-top: 0; padding-top: 0; }
+  .passos li::before { content: counter(passo); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; background: var(--tinta); color: var(--papel); font-weight: 600; font-size: 14px; }
+  .passos li strong { display: block; color: var(--tinta); }
+
+  /* A conta do "e se" */
+  .opc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opc button { min-height: 44px; min-width: 86px; padding: 0 14px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); font: 600 15px var(--sans); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .opc button:hover { background: var(--papel-escuro); }
+  .opc button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .painel { display: flex; flex-direction: column; gap: 6px; }
+  .painel[hidden] { display: none; }
+  .painel .gde { font-size: 40px; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .tb tr.marco td { background: var(--marca-texto-fundo); }
+  /* Tabela de texto: colunas alinhadas à esquerda, com quebra de linha */
+  .tb.txt th, .tb.txt td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.45; color: var(--texto-2); }
+  .tb.txt td:first-child { font-weight: 600; color: var(--tinta); }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 40px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q summary { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-p { font-size: 20px; }
+    .q-v { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; text-align: left; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .fig { padding: 16px 14px; }
+    .ln li { grid-template-columns: 66px minmax(0, 1fr) 118px; gap: 8px; font-size: 13px; }
+    .ln.larga li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+    .ln.larga .va span { display: block; }
+    .q100 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .tb { font-size: 13px; }
+    .tb th, .tb td { padding: 8px 5px; }
+    .tb th:first-child, .tb td:first-child { padding-left: 0; }
+    .tb td strong { font-size: 15px; }
+    .pt li, .pt.curta li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
+    .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }
+    .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .pt-c { display: none; }
+    .opc button { min-width: 70px; padding: 0 10px; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

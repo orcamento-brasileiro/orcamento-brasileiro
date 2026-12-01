@@ -292,10 +292,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q" id="titulo">
             <div class="q-cab">
               <span class="q-p">O que é um título público?</span>
-              <span class="q-r">É um <strong>empréstimo ao governo</strong>. Quem compra entrega o dinheiro hoje e recebe de volta, com juros, numa data marcada.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>É um <strong>empréstimo ao governo</strong>. Quem compra entrega o dinheiro hoje e recebe de volta, com juros, numa data marcada.</p>
                 <p>O governo não pede dinheiro no banco, como uma pessoa. Ele vende <Termo id="titulo-publico">títulos</Termo>: papéis que prometem devolver o valor com juros numa data, o vencimento.</p>
                 <p>Há dois jeitos de pagar. Em alguns títulos, o governo paga tudo de uma vez no vencimento. Em outros, paga os juros aos poucos e devolve o valor emprestado no fim.</p>
                 <p class="menor">Quem compra pode vender o título a outra pessoa antes do vencimento. O governo só paga na data marcada, a quem estiver com o título. Pelo <Termo id="tesouro-direto" />, qualquer pessoa pode comprar.</p>
@@ -339,10 +339,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q" id="rolagem">
             <div class="q-cab">
               <span class="q-p">O que é rolar a dívida?</span>
-              <span class="q-r">É pagar um título que vence <strong>vendendo um título novo</strong>. Se os juros também são pagos assim, a dívida cresce a cada troca.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>É pagar um título que vence <strong>vendendo um título novo</strong>. Se os juros também são pagos assim, a dívida cresce a cada troca.</p>
                 <p>No vencimento, o governo deve o que pegou emprestado mais os juros. Se não tem dinheiro sobrando, vende um título novo para pagar o antigo.</p>
                 <p>A parte que devolve o que foi emprestado é só uma <strong>troca</strong>: sai um título, entra outro, e a dívida fica do mesmo tamanho. A parte que paga os juros é <strong>dívida nova</strong>.</p>
                 <p>No ano seguinte, os juros correm sobre o total, inclusive sobre os juros do ano anterior. É assim que R$ 10 mil viram R$ 13,3 mil em três anos, sem que o governo gaste um real a mais em nada.</p>
@@ -365,14 +365,12 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q" id="juros-e-areas">
             <div class="q-cab">
               <span class="q-p">Os juros tiram dinheiro das outras áreas?</span>
-              <span class="q-r">
-                {k.primario !== null && k.primario < 0
-                  ? <>Hoje, não diretamente. Falta dinheiro nas contas (déficit), e o governo paga os juros <strong>com títulos novos</strong>. Com sobra (superávit), parte dos impostos iria para os juros.</>
-                  : <>Tiram quando sobra dinheiro nas contas (superávit): parte dos impostos vai para os juros. Quando falta (déficit), o governo paga os juros <strong>com títulos novos</strong>.</>}
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>{k.primario !== null && k.primario < 0
+                  ? <>Hoje, não diretamente. Falta dinheiro nas contas (déficit), e o governo paga os juros <strong>com títulos novos</strong>. Com sobra (superávit), parte dos impostos iria para os juros.</>
+                  : <>Tiram quando sobra dinheiro nas contas (superávit): parte dos impostos vai para os juros. Quando falta (déficit), o governo paga os juros <strong>com títulos novos</strong>.</>}</p>
                 <p>Quem tem um título recebe os juros de verdade, em dinheiro. A pergunta é de onde o governo tira esse dinheiro.</p>
                 {k.faltaReais !== null && k.faltaReais > 0 && (
                   <p>
@@ -452,7 +450,6 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">Quanto o governo federal deve?</span>
-              <span class="q-r"><strong>{moedaExtenso(k.dpfU)}</strong>, o mesmo que {pct0(k.pibU)} de tudo o que o país produz em um ano. Em {k.p0.rotulo}, eram {pct0(k.pib0)}.</span>
             </div>
             <div class="q-c">
               <div class="tx">
@@ -486,10 +483,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">Isso é muito?</span>
-              <span class="q-r">Depende de quanto ganha quem deve. Por isso a dívida se mede perto do que o país produz: são <strong>{mesesTexto(k.pibU * 12)}</strong> de toda a produção do país.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Depende de quanto ganha quem deve. Por isso a dívida se mede perto do que o país produz: são <strong>{mesesTexto(k.pibU * 12)}</strong> de toda a produção do país.</p>
                 <p>Uma dívida em reais não diz se ela pesa. O que pesa é a dívida perto da renda de quem deve.</p>
                 <p>A renda do governo são os impostos, e os impostos saem do que o país produz, o PIB. Uma dívida de {pct0(k.pibU)} do PIB quer dizer: se o país inteiro trabalhasse só para pagá-la, levaria {mesesTexto(k.pibU * 12)}.</p>
                 {k.paises && (
@@ -619,10 +616,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q">
               <div class="q-cab">
                 <span class="q-p">O governo tem dinheiro guardado?</span>
-                <span class="q-r">Tem. Descontando o que o setor público tem guardado e a receber, a dívida cai de <strong>{nf0.format(k.dbggPib)}% para {nf0.format(k.liquida.v)}%</strong> do PIB.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>Tem. Descontando o que o setor público tem guardado e a receber, a dívida cai de <strong>{nf0.format(k.dbggPib)}% para {nf0.format(k.liquida.v)}%</strong> do PIB.</p>
                   <p>
                     A dívida bruta é tudo o que se deve. A líquida desconta o que se tem.
                     {k.reservas && <> A maior parte do que o setor público tem são as reservas em dólar do Banco Central: <strong>US$ {nf0.format(k.reservas.v)} bilhões</strong> em {mesExtenso(k.reservas.mes)}.</>}
@@ -651,10 +648,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q">
               <div class="q-cab">
                 <span class="q-p">Por que a dívida cresce?</span>
-                <span class="q-r">Quase tudo é juro. De cada R$ 100 que a dívida aumentou desde {k.fatores[0].ano}, <strong>R$ {nf0.format((k.somaF.juros / k.somaF.total) * 100)} foram juros</strong> que o governo não pagou e somou ao que devia.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>Quase tudo é juro. De cada R$ 100 que a dívida aumentou desde {k.fatores[0].ano}, <strong>R$ {nf0.format((k.somaF.juros / k.somaF.total) * 100)} foram juros</strong> que o governo não pagou e somou ao que devia.</p>
                   <div class="exemplo"><span class="et">Exemplo</span><p>Você deve <strong>R$ 10 mil</strong> a 10% ao ano. No vencimento, deve R$ 11 mil. Se pega R$ 11 mil emprestados para pagar, no ano seguinte deve <strong>R$ 12,1 mil</strong>. Depois, R$ 13,3 mil.</p><p>Você não gastou nada a mais. A dívida cresceu sozinha, porque os juros foram pagos com dívida nova.</p></div>
                   <p>
                     É o que acontece com o governo. De {k.fatores[0].ano} a {mesExtenso(d.fatores_ate!)}, a dívida aumentou <strong>{moedaExtenso(k.somaF.total)}</strong>: {moedaExtenso(k.somaF.juros)} de juros
@@ -687,14 +684,12 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q" id="corrida">
               <div class="q-cab">
                 <span class="q-p">A dívida vai continuar pesando mais?</span>
-                <span class="q-r">
-                  {k.corrida.divida > k.corrida.economia
-                    ? <>Vai, enquanto crescer mais rápido que a economia. Em 12 meses, a dívida cresceu <strong>{nf1.format(k.corrida.divida * 100)}%</strong> e a economia, <strong>{nf1.format(k.corrida.economia * 100)}%</strong>.</>
-                    : <>Só pesa mais quando cresce mais rápido que a economia. Em 12 meses, a dívida cresceu <strong>{nf1.format(k.corrida.divida * 100)}%</strong> e a economia, <strong>{nf1.format(k.corrida.economia * 100)}%</strong>.</>}
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>{k.corrida.divida > k.corrida.economia
+                    ? <>Vai, enquanto crescer mais rápido que a economia. Em 12 meses, a dívida cresceu <strong>{nf1.format(k.corrida.divida * 100)}%</strong> e a economia, <strong>{nf1.format(k.corrida.economia * 100)}%</strong>.</>
+                    : <>Só pesa mais quando cresce mais rápido que a economia. Em 12 meses, a dívida cresceu <strong>{nf1.format(k.corrida.divida * 100)}%</strong> e a economia, <strong>{nf1.format(k.corrida.economia * 100)}%</strong>.</>}</p>
                   <p>É uma corrida entre duas coisas: os juros, que fazem a dívida crescer, e a economia, que faz a renda do país crescer. Se a dívida corre mais, ela pesa mais a cada ano.</p>
                   <p>De {mesExtenso(k.corrida.mesAntes)} a {mesExtenso(k.mesU)}, a dívida federal aumentou <strong>{moedaExtenso(k.corrida.aumento)}</strong>. Para pesar o mesmo que antes, só poderia ter aumentado o que a economia cresceu: <strong>{moedaExtenso(k.corrida.cabia)}</strong>.</p>
                   <p>Três coisas mudam essa corrida: a economia crescer mais, os juros caírem, ou sobrar dinheiro nas contas para pagar parte dos juros.</p>
@@ -721,14 +716,12 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q" id="e-se">
               <div class="q-cab">
                 <span class="q-p">O que faria a dívida parar de pesar mais?</span>
-                <span class="q-r">
-                  {k.simPrecisa > 0
-                    ? <>Com o juro e o crescimento de hoje, teria de sobrar uns <strong>{moedaExtenso(Math.round(((k.simPrecisa / 100) * k.sim.pib) / 10) * 10 * 1e9)}</strong> por ano nas contas.{k.faltaReais !== null && k.faltaReais > 0 && <> Hoje faltam {moedaExtenso(k.faltaReais)}.</>}</>
-                    : <>Com o juro e o crescimento de hoje, a economia corre mais que a dívida: ela para de pesar mais mesmo sem sobra nas contas.</>}
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>{k.simPrecisa > 0
+                    ? <>Com o juro e o crescimento de hoje, teria de sobrar uns <strong>{moedaExtenso(Math.round(((k.simPrecisa / 100) * k.sim.pib) / 10) * 10 * 1e9)}</strong> por ano nas contas.{k.faltaReais !== null && k.faltaReais > 0 && <> Hoje faltam {moedaExtenso(k.faltaReais)}.</>}</>
+                    : <>Com o juro e o crescimento de hoje, a economia corre mais que a dívida: ela para de pesar mais mesmo sem sobra nas contas.</>}</p>
                   <p>Mexa nas três alavancas e veja para onde a dívida iria em 10 anos, se nada mais mudasse.</p>
                   <p>
                     A conta começa de onde o país está: dívida de {nf0.format(k.sim.peso)}% do PIB, juro médio de {nf1.format(k.sim.juro)}% ao ano, economia crescendo {nf1.format(k.sim.cresce)}% em reais
@@ -769,10 +762,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q">
               <div class="q-cab">
                 <span class="q-p">O que aconteceu na pandemia?</span>
-                <span class="q-r">A dívida bruta subiu de {nf0.format(k.pandemia.antes)}% para {nf0.format(k.pandemia.pico)}% do PIB em 2020 e caiu para {nf0.format(k.pandemia.depois)}% em dois anos. Boa parte da queda veio da <strong>inflação</strong>.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>A dívida bruta subiu de {nf0.format(k.pandemia.antes)}% para {nf0.format(k.pandemia.pico)}% do PIB em 2020 e caiu para {nf0.format(k.pandemia.depois)}% em dois anos. Boa parte da queda veio da <strong>inflação</strong>.</p>
                   <p>Em 2020, o governo {k.pandemia.vendeu !== null && <>vendeu {moedaExtenso(k.pandemia.vendeu * 1e9)} em títulos a mais do que pagou, </>}para bancar o auxílio emergencial e o socorro a empresas e estados.</p>
                   <p>Entre 2021 e 2022, a inflação chegou a passar de 10% ao ano. Os preços subiram, o PIB e a arrecadação em reais subiram junto, e a parte da dívida com juro fixo ficou do mesmo tamanho. A dívida encolheu perto da economia sem que o governo a pagasse.</p>
                   <p>Quem pagou essa conta foi todo mundo, nos preços. E o alívio durou pouco: desde 2022, a dívida voltou a subir.</p>
@@ -801,13 +794,11 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">Quanto o governo paga de juros?</span>
-              <span class="q-r">
-                <strong>{moedaExtenso(bi(d.juros_12m.valor))}</strong> em 12 meses.
-                {k.orc && k.anoComp && <> Em {k.anoComp}, foram {moedaExtenso(k.jurosComp)}: {vezes(k.jurosComp / k.orc.saude)} o que o governo federal pagou em saúde.</>}
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>{moedaExtenso(bi(d.juros_12m.valor))}</strong> em 12 meses.
+                {k.orc && k.anoComp && <> Em {k.anoComp}, foram {moedaExtenso(k.jurosComp)}: {vezes(k.jurosComp / k.orc.saude)} o que o governo federal pagou em saúde.</>}</p>
                 <p>Mesmo uma dívida que não cresce custa juros todo ano. É como um aluguel do dinheiro emprestado.</p>
                 <p>
                   {k.custo !== null && <>Em média, o governo paga <strong>{nf1.format(k.custo)}% ao ano</strong> a quem lhe emprestou (o <Termo id="custo-medio">custo médio</Termo>). </>}
@@ -857,10 +848,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q">
               <div class="q-cab">
                 <span class="q-p">Por que o juro é tão alto?</span>
-                <span class="q-r">A taxa básica está em {nf2.format(k.selic.v)}% ao ano e a inflação, em {nf1.format(k.ipca.v)}%. Quem empresta ao governo ganha uns <strong>{nf0.format(k.juroReal)}% acima da inflação</strong>.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>A taxa básica está em {nf2.format(k.selic.v)}% ao ano e a inflação, em {nf1.format(k.ipca.v)}%. Quem empresta ao governo ganha uns <strong>{nf0.format(k.juroReal)}% acima da inflação</strong>.</p>
                   <p>Quem decide a taxa básica, a <Termo id="selic" />, é o Banco Central. O trabalho dele é segurar a inflação: com juro alto, o crédito fica caro, compra-se menos e os preços sobem menos. O custo é a economia crescer menos e a dívida ficar mais cara.</p>
                   <p>Por que o juro do Brasil é mais alto que o de outros países é uma discussão em aberto. As explicações mais citadas: a história de inflação alta, a própria dívida, que assusta quem empresta, e o crédito com juro subsidiado, que não responde à Selic.</p>
                   <p class="menor"><a href="/juros">Quem decide o juro, e por que ele sobe e desce →</a></p>
@@ -880,10 +871,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">E se a Selic subir 1 ponto?</span>
-              <span class="q-r">A conta de juros do governo sobe uns <strong>{moedaExtenso(k.pontoSelic)} por ano</strong>{k.orc && k.anoComp && <>, {pct0(k.pontoSelic / k.orc.educacao)} do que o governo federal pagou em educação em {k.anoComp}</>}.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>A conta de juros do governo sobe uns <strong>{moedaExtenso(k.pontoSelic)} por ano</strong>{k.orc && k.anoComp && <>, {pct0(k.pontoSelic / k.orc.educacao)} do que o governo federal pagou em educação em {k.anoComp}</>}.</p>
                 <p>Cada título tem uma regra para os juros. {pct0(k.indU.selic)} da dívida, <strong>{moedaExtenso(bi(d.indexador.selic[k.iU]))}</strong>, paga juros que acompanham a Selic dia a dia. Quando o Banco Central sobe a taxa, a conta do governo sobe quase na mesma hora.</p>
                 <p>Em {k.p0.rotulo}, a parte ligada à Selic era de {pct0(k.ind0.selic)}. Hoje é de {pct0(k.indU.selic)}.</p>
                 <p class="menor">Títulos com <Termo id="prefixado">juro fixo</Termo> dão ao governo uma conta previsível, mas quem compra pede uma taxa maior. Os ligados à Selic saem mais baratos na venda e deixam o governo exposto a cada alta.</p>
@@ -905,12 +896,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q">
               <div class="q-cab">
                 <span class="q-p">Os títulos novos saem mais caros?</span>
-                <span class="q-r">
-                  {k.custoNovo.v > k.custoInterna.v ? "Saem." : "Hoje, não."} Os vendidos nos últimos 12 meses pagam <strong>{nf1.format(k.custoNovo.v)}% ao ano</strong>, contra {nf1.format(k.custoInterna.v)}% na média do que o governo já deve no país.
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>{k.custoNovo.v > k.custoInterna.v ? "Saem." : "Hoje, não."} Os vendidos nos últimos 12 meses pagam <strong>{nf1.format(k.custoNovo.v)}% ao ano</strong>, contra {nf1.format(k.custoInterna.v)}% na média do que o governo já deve no país.</p>
                   <p>A dívida é trocada aos poucos: todo mês vencem títulos antigos e o governo vende títulos novos. Se os novos pagam mais que os antigos, o custo médio sobe mesmo sem a dívida crescer.</p>
                   <p>É um aviso antecipado: mostra para onde vai o custo da dívida nos próximos anos.</p>
                 </div>
@@ -933,13 +922,11 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">Quem empresta ao governo?</span>
-              <span class="q-r">
-                {k.maiorDet.slice(0, 3).map((x, n) => <>{n === 2 ? " e " : n === 1 ? ", " : ""}{n === 0 ? x.nome : x.nome.toLowerCase()} ({pct0(k.detU[x.chave])})</>)}.
-                Quem tem dinheiro num fundo ou numa previdência privada <strong>empresta ao governo sem saber</strong>.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>{k.maiorDet.slice(0, 3).map((x, n) => <>{n === 2 ? " e " : n === 1 ? ", " : ""}{n === 0 ? x.nome : x.nome.toLowerCase()} ({pct0(k.detU[x.chave])})</>)}.
+                Quem tem dinheiro num fundo ou numa previdência privada <strong>empresta ao governo sem saber</strong>.</p>
                 <p>Quem compra os títulos do governo são, sobretudo, instituições que guardam o dinheiro de outras pessoas. Os juros da dívida vão parar, em boa parte, na aposentadoria e nas aplicações de quem poupa.</p>
                 <p>
                   Desde {k.p0.rotulo}, o grupo que mais ganhou espaço foi o {k.mudancas[0].de} (de {pct0(k.mudancas[0].antes)} para {pct0(k.mudancas[0].agora)});
@@ -963,10 +950,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">O Brasil deve aos estrangeiros?</span>
-              <span class="q-r">Pouco. Os estrangeiros têm <strong>{pct0(k.detU.estrangeiros)}</strong> dos títulos vendidos no país, e só {pct0(k.indU.cambio)} da dívida é em dólar ou em outra moeda.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Pouco. Os estrangeiros têm <strong>{pct0(k.detU.estrangeiros)}</strong> dos títulos vendidos no país, e só {pct0(k.indU.cambio)} da dívida é em dólar ou em outra moeda.</p>
                 <p>Nos anos 1990 e 2000, boa parte da dívida era em dólar. Quando o dólar subia, a dívida subia junto, e o país dependia de dinheiro de fora para pagá-la.</p>
                 <p>Hoje a dívida é quase toda em reais e com gente daqui. Quando o dólar sobe, as reservas do Banco Central valem mais em reais, e a dívida líquida cai.</p>
               </div>
@@ -987,10 +974,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">Quando a dívida vence?</span>
-              <span class="q-r"><strong>{moedaExtenso(k.vence)}</strong> nos próximos 12 meses, {pct0(k.venceParte)} do total. Em média, cada real devido vence em {nf1.format(k.prazo)} anos.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>{moedaExtenso(k.vence)}</strong> nos próximos 12 meses, {pct0(k.venceParte)} do total. Em média, cada real devido vence em {nf1.format(k.prazo)} anos.</p>
                 {k.calendario && k.calendario.meses.length >= 2 && (
                   <p>Os vencimentos não se espalham por igual: caem em poucos meses do ano. Os dois maiores são {mesExtenso(k.calendario.meses[0][0])}, com <strong>{moedaExtenso(k.calendario.meses[0][1] * 1e9)}</strong>, e {mesExtenso(k.calendario.meses[1][0])}, com {moedaExtenso(k.calendario.meses[1][1] * 1e9)}.</p>
                 )}
@@ -1029,10 +1016,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
           <section class="q">
             <div class="q-cab">
               <span class="q-p">O governo paga a dívida com imposto?</span>
-              <span class="q-r">Não. Vende títulos novos para pagar os que vencem. Essa troca é a <strong>maior linha do orçamento federal</strong>, e não é um gasto novo.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Não. Vende títulos novos para pagar os que vencem. Essa troca é a <strong>maior linha do orçamento federal</strong>, e não é um gasto novo.</p>
                 <p>Pela lei, todo pagamento precisa estar no orçamento, inclusive a devolução dos títulos que vencem. Por isso a troca, o <Termo id="refinanciamento">refinanciamento</Termo>, entra como despesa, e o dinheiro dos títulos novos entra como receita.</p>
                 {k.orc && k.anoComp && (
                   <>
@@ -1056,10 +1043,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
             <section class="q">
               <div class="q-cab">
                 <span class="q-p">E se ninguém quiser comprar títulos novos?</span>
-                <span class="q-r">O Tesouro guarda um caixa para isso: <strong>{moedaExtenso(k.caixaValor.v * 1e9)}</strong>, o bastante para {nf1.format(k.caixaMeses.v)} meses de vencimentos.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>O Tesouro guarda um caixa para isso: <strong>{moedaExtenso(k.caixaValor.v * 1e9)}</strong>, o bastante para {nf1.format(k.caixaMeses.v)} meses de vencimentos.</p>
                   <p>Num momento de desconfiança, quem empresta pede juros muito altos. Com dinheiro em caixa, o Tesouro pode esperar o mercado acalmar em vez de vender títulos a qualquer preço.</p>
                   <p class="menor">O Tesouro considera prudente ter, no mínimo, o bastante para 3 meses de vencimentos. Dados de {mesExtenso(k.caixaMeses.mes)}.</p>
                 </div>
@@ -1083,10 +1070,10 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
               <section class="q">
                 <div class="q-cab">
                   <span class="q-p">E os estados, quanto devem?</span>
-                  <span class="q-r"><strong>{moedaExtenso(e.total)}</strong> no fim de {e.ano}, {vezes(e.federal / e.total)} menos que o governo federal. {pct0(e.uniao / e.total)} disso, pelo menos, devem à própria União.</span>
                 </div>
                 <div class="q-c">
                   <div class="tx">
+                    <p><strong>{moedaExtenso(e.total)}</strong> no fim de {e.ano}, {vezes(e.federal / e.total)} menos que o governo federal. {pct0(e.uniao / e.total)} disso, pelo menos, devem à própria União.</p>
                     <p>Nos anos 1990, o governo federal assumiu as dívidas dos estados com bancos e as renegociou em parcelas longas; depois, vieram outras renegociações. Pelo menos <strong>{moedaExtenso(e.uniao)}</strong>, {pct0(e.uniao / e.total)} do que os estados devem, é essa dívida com a União.</p>
                     <p>A dívida estadual está concentrada: {e.quatro.slice(0, -1).map((l) => l.nome).join(", ")} e {e.quatro.at(-1)!.nome} respondem por {pct0(e.parteQuatro)} do total.</p>
                     <p class="menor">
@@ -1276,10 +1263,8 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
 
   /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-cab { padding: 22px 0 4px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
-  .q-r strong { color: var(--tinta); }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -1440,7 +1425,7 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { padding: 16px 0 2px; }
     .q-p { font-size: 20px; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .duas, .tres { grid-template-columns: minmax(0, 1fr); }

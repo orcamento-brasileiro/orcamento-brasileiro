@@ -246,10 +246,10 @@ const descricao = k
           <section class="q" id="o-que-e">
             <div class="q-cab">
               <span class="q-p">O que é a Selic?</span>
-              <span class="q-r">É o <strong>juro básico</strong> do país: o que os bancos cobram uns dos outros por um dia, no valor que o Banco Central define. Os outros juros partem dela.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>É o <strong>juro básico</strong> do país: o que os bancos cobram uns dos outros por um dia, no valor que o Banco Central define. Os outros juros partem dela.</p>
                 <p>Todo dia, os bancos emprestam dinheiro uns aos outros por um dia, com títulos do governo como garantia. A Selic é o juro desses empréstimos. O Banco Central escolhe um valor e compra e vende títulos até o juro ficar nele.</p>
                 <p>Ela funciona como piso. Se um banco pode ganhar {sx(k.selic)} ao ano emprestando ao governo, quase sem risco, só empresta a uma pessoa ou a uma empresa por mais do que isso.</p>
                 <p>Por isso, quando a Selic sobe, o financiamento, o crediário e o empréstimo da empresa ficam mais caros. E o governo paga mais juros na dívida dele.</p>
@@ -286,10 +286,10 @@ const descricao = k
           <section class="q" id="quem-vota">
             <div class="q-cab">
               <span class="q-p">Quem decide a Selic?</span>
-              <span class="q-r">A <strong>diretoria do Banco Central</strong>: o presidente e oito diretores. Eles formam o <Termo id="copom" /> e se reúnem a cada 45 dias, oito vezes por ano.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>A <strong>diretoria do Banco Central</strong>: o presidente e oito diretores. Eles formam o <Termo id="copom" /> e se reúnem a cada 45 dias, oito vezes por ano.</p>
                 <p>Copom é o Comitê de Política Monetária. Cada reunião dura dois dias. No fim do segundo, quem está presente vota: subir, manter ou baixar. O voto de cada um é divulgado, e na semana seguinte sai a ata, com as razões.</p>
                 <p>O presidente e os diretores são indicados pelo presidente da República e aprovados pelo Senado. Desde 2021, cada um tem mandato de quatro anos, e os mandatos começam em anos diferentes. Um governo novo herda diretores do anterior e só pode demiti-los nos casos previstos em lei.</p>
                 <p>O governo não vota na Selic. Mas é ele quem define a meta que o Banco Central tem de cumprir.</p>
@@ -317,10 +317,10 @@ const descricao = k
           <section class="q" id="meta">
             <div class="q-cab">
               <span class="q-p">O que o Banco Central tem de cumprir?</span>
-              <span class="q-r">A <Termo id="meta-de-inflacao">meta de inflação</Termo>: <strong>{sx(k.meta)} ao ano</strong>, com folga de {sx(k.piso)} a {sx(k.teto)}. Quem define a meta é o governo. Em {nomeDoMes(k.ipca.mes)} a inflação estava em {p2(k.ipca.v)}.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>A <Termo id="meta-de-inflacao">meta de inflação</Termo>: <strong>{sx(k.meta)} ao ano</strong>, com folga de {sx(k.piso)} a {sx(k.teto)}. Quem define a meta é o governo. Em {nomeDoMes(k.ipca.mes)} a inflação estava em {p2(k.ipca.v)}.</p>
                 <p>A meta é definida pelo <Termo id="cmn">Conselho Monetário Nacional</Termo>, que tem três pessoas: o ministro da Fazenda, o ministro do Planejamento e o presidente do Banco Central. O governo tem dois dos três votos.</p>
                 <p>O Banco Central escolhe a Selic para a inflação ficar na meta. Como o juro demora a fazer efeito, ele olha mais para a inflação que espera para daqui a um ano e meio do que para a de hoje.</p>
                 <p>Desde {mesDe(j.regra.desde)} a conta é feita todo mês. Se a inflação fica fora da faixa por {extensoM(j.regra.meses_seguidos)} meses seguidos, o presidente do Banco Central tem de explicar o motivo em carta pública ao ministro da Fazenda.</p>
@@ -364,10 +364,10 @@ const descricao = k
           <section class="q" id="por-que-sobe">
             <div class="q-cab">
               <span class="q-p">Por que o Banco Central sobe o juro?</span>
-              <span class="q-r">Para <strong>segurar os preços</strong>. Com o crédito caro, compra-se menos, e os preços sobem mais devagar. O custo é a economia crescer menos.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Para <strong>segurar os preços</strong>. Com o crédito caro, compra-se menos, e os preços sobem mais devagar. O custo é a economia crescer menos.</p>
                 <p>Os preços sobem depressa quando há mais gente querendo comprar do que coisa para vender. O juro alto esfria as compras: parcelar fica caro, e guardar dinheiro passa a render mais.</p>
                 <p>Há um preço. Com menos vendas, as empresas contratam e investem menos. E o governo, que é quem mais deve no país, paga mais juros.</p>
                 <p>O juro não é o único motor da inflação. O dólar pesa muito: quando ele sobe, combustível, trigo e peças importadas ficam mais caros, com juro alto ou baixo.</p>
@@ -402,10 +402,10 @@ const descricao = k
           <section class="q" id="acompanha">
             <div class="q-cab">
               <span class="q-p">A Selic acompanha a inflação?</span>
-              <span class="q-r">Sim, <strong>com atraso</strong>. Ela sobe depois que a inflação sobe e só desce quando a inflação volta para perto da meta.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Sim, <strong>com atraso</strong>. Ela sobe depois que a inflação sobe e só desce quando a inflação volta para perto da meta.</p>
                 <p><strong>2015 e 2016.</strong> A inflação passou de 10%, e a Selic ficou em 14,25% por mais de um ano.</p>
                 <p><strong>2020.</strong> Na pandemia, a inflação caiu para menos de 2%, e a Selic foi a {sx(j.recordes.minimo.valor)}, a menor da história.</p>
                 <p><strong>2021 e 2022.</strong> A inflação passou de 12%, e a Selic subiu de 2% para 13,75% em um ano e meio.</p>
@@ -440,13 +440,11 @@ const descricao = k
           <section class="q" id="de-verdade">
             <div class="q-cab">
               <span class="q-p">Quanto é o juro de verdade?</span>
-              <span class="q-r">
-                <strong>Cerca de {nf0.format(k.real)}% ao ano</strong>: o que a Selic rende acima da inflação.
-                {k.negativos.length > 0 && <> Em {lista.format(k.negativos)} ele ficou abaixo de zero.</>}
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>Cerca de {nf0.format(k.real)}% ao ano</strong>: o que a Selic rende acima da inflação.
+                {k.negativos.length > 0 && <> Em {lista.format(k.negativos)} ele ficou abaixo de zero.</>}</p>
                 <div class="exemplo"><span class="et">Juro do papel e juro de verdade</span><p>Quem empresta <strong>R$ 10 mil</strong> a 10% recebe R$ 11 mil um ano depois. Se tudo ficou 5% mais caro, os R$ 11 mil compram o que R$ 10,5 mil compravam.</p><p>O ganho de verdade foi de uns <strong>R$ 500</strong>, não de R$ 1 mil.</p></div>
                 <p>É o <Termo id="juro-real">juro de verdade</Termo> que pesa. Para o governo, ele diz quanto a dívida cresce além da arrecadação, que sobe junto com os preços.</p>
                 {k.negativos.length > 0 && <p>Em {lista.format(k.negativos)} o juro de verdade ficou abaixo de zero: quem emprestou ao governo pela Selic perdeu poder de compra.</p>}
@@ -472,10 +470,10 @@ const descricao = k
           <section class="q" id="tao-alto">
             <div class="q-cab">
               <span class="q-p">Por que o juro do Brasil é tão alto?</span>
-              <span class="q-r"><strong>Não há uma resposta só.</strong> Três explicações aparecem mais: a história de inflação, o tamanho da dívida e o crédito com juro definido por regra.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>Não há uma resposta só.</strong> Três explicações aparecem mais: a história de inflação, o tamanho da dívida e o crédito com juro definido por regra.</p>
                 <p>Os economistas discordam sobre o peso de cada explicação. Esta página mostra as três e não escolhe um lado.</p>
                 <p class="menor">Falta aqui a comparação com o juro de outros países: ainda não temos uma fonte oficial que ponha todos na mesma medida.</p>
               </div>
@@ -515,10 +513,10 @@ const descricao = k
             <section class="q" id="segue">
               <div class="q-cab">
                 <span class="q-p">Quanto da dívida segue a Selic?</span>
-                <span class="q-r"><strong>{dv.indU.selic > 0.5 ? "Mais da metade." : `${pct0(dv.indU.selic)}.`}</strong> Dos {moedaExtenso(dv.dpf)} da dívida federal, {moedaExtenso(dv.naSelic)} pagam juros que sobem e descem com a Selic.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p><strong>{dv.indU.selic > 0.5 ? "Mais da metade." : `${pct0(dv.indU.selic)}.`}</strong> Dos {moedaExtenso(dv.dpf)} da dívida federal, {moedaExtenso(dv.naSelic)} pagam juros que sobem e descem com a Selic.</p>
                   <p>Cada título do governo tem uma regra de juro. Uns pagam uma taxa combinada na venda. Outros pagam a inflação mais uma taxa. E outros pagam a Selic do dia, seja ela qual for.</p>
                   <p>Os que seguem a Selic são os mais fáceis de vender quando o futuro é incerto: quem compra não corre o risco de ficar preso a um juro baixo. Em troca, o risco fica com o governo.</p>
                   {dv.ind0 && <p>Em {mesExtenso(dv.mes0)}, R$ {nf0.format(dv.ind0.selic * 100)} de cada R$ 100 da dívida seguiam a Selic. Hoje são R$ {nf0.format(dv.indU.selic * 100)}.</p>}
@@ -543,13 +541,11 @@ const descricao = k
             <section class="q" id="ponto">
               <div class="q-cab">
                 <span class="q-p">Quanto custa cada ponto de Selic?</span>
-                <span class="q-r">
-                  Cerca de <strong>{moedaExtenso(dv.ponto)} por ano</strong>.
-                  {dv.segurado && <> É {vezes(dv.ponto / dv.segurado.valor)} o gasto que o governo estava segurando em {mesDe(dv.segurado.data)} para cumprir a regra fiscal.</>}
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>Cerca de <strong>{moedaExtenso(dv.ponto)} por ano</strong>.
+                  {dv.segurado && <> É {vezes(dv.ponto / dv.segurado.valor)} o gasto que o governo estava segurando em {mesDe(dv.segurado.data)} para cumprir a regra fiscal.</>}</p>
                   <p>A conta é simples: {moedaExtenso(dv.naSelic)} da dívida seguem a Selic. Um ponto a mais, durante um ano, são {moedaExtenso(dv.ponto)} a mais de juros.</p>
                   {dv.segurado && <p>Para comparar: em {mesDe(dv.segurado.data)}, o governo estava com {moedaExtenso(dv.segurado.valor)} de gasto segurado para cumprir a <a href="/regra-fiscal">regra fiscal</a>.</p>}
                   {k.sequencia && (
@@ -580,10 +576,10 @@ const descricao = k
               <section class="q" id="conta">
                 <div class="q-cab">
                   <span class="q-p">A conta de juros acompanha a Selic?</span>
-                  <span class="q-r">Sim. Em {dv.menor.ano}, com a Selic média de {p1(dv.menor.selic)}, a dívida federal rendeu {moedaExtenso(dv.menor.valor * 1e9)} de juros. Em {dv.ultimoAno.ano}, com {p1(dv.ultimoAno.selic)}, rendeu <strong>{moedaExtenso(dv.ultimoAno.valor * 1e9)}</strong>.</span>
                 </div>
                 <div class="q-c">
                   <div class="tx">
+                    <p>Sim. Em {dv.menor.ano}, com a Selic média de {p1(dv.menor.selic)}, a dívida federal rendeu {moedaExtenso(dv.menor.valor * 1e9)} de juros. Em {dv.ultimoAno.ano}, com {p1(dv.ultimoAno.selic)}, rendeu <strong>{moedaExtenso(dv.ultimoAno.valor * 1e9)}</strong>.</p>
                     <p>Os juros aqui são tudo o que a dívida rendeu no ano, pago ou não (os <Termo id="juros-nominais">juros nominais</Termo>). A conta é do Banco Central.</p>
                     <p>Não é só a Selic. A dívida também cresceu, e os títulos que seguem a inflação rendem mais quando ela sobe. Por isso a tabela mostra os juros perto do tamanho da economia.</p>
                     {dv.doze.valor && dv.antes !== null && dv.antes < 0 && dv.antesAte === dv.doze.ate && (
@@ -612,10 +608,10 @@ const descricao = k
               <section class="q" id="quem-recebe">
                 <div class="q-cab">
                   <span class="q-p">Quem recebe os juros?</span>
-                  <span class="q-r">Quem emprestou ao governo. <strong>{maiuscula(lista.format(dv.maiores.slice(0, 3).map((x) => x.nome.toLowerCase())))}</strong> têm {pct0(dv.maiores.slice(0, 3).reduce((t, x) => t + (dv.det?.[x.chave] ?? 0), 0))} dos títulos.</span>
                 </div>
                 <div class="q-c">
                   <div class="tx">
+                    <p>Quem emprestou ao governo. <strong>{maiuscula(lista.format(dv.maiores.slice(0, 3).map((x) => x.nome.toLowerCase())))}</strong> têm {pct0(dv.maiores.slice(0, 3).reduce((t, x) => t + (dv.det?.[x.chave] ?? 0), 0))} dos títulos.</p>
                     <p>Juro alto não é só custo: é renda de quem emprestou. Quem tem dinheiro aplicado ganha mais; quem deve paga mais.</p>
                     <p>Parte desse dinheiro é de quem tem aplicação em banco, cota de fundo ou plano de previdência. Os bancos e os fundos compram os títulos com o dinheiro dos clientes.</p>
                     <p>E a dívida do governo, que é de todos, cresce mais depressa.</p>
@@ -644,10 +640,10 @@ const descricao = k
             <section class="q" id="longo-o-que">
               <div class="q-cab">
                 <span class="q-p">O que é o juro longo?</span>
-                <span class="q-r">É o juro de quem empresta ao governo por <strong>vários anos</strong>. O Banco Central decide o juro de hoje. O de dez anos depende do que as pessoas acham que vai acontecer.</span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>É o juro de quem empresta ao governo por <strong>vários anos</strong>. O Banco Central decide o juro de hoje. O de dez anos depende do que as pessoas acham que vai acontecer.</p>
                   <p>Quem empresta por dez anos quer um ganho de verdade no fim. Se acha que a inflação vai subir, ou que o governo pode ter dificuldade para pagar, pede mais juro.</p>
                   <p>Por isso o Banco Central não consegue baixar o juro na marra. Se ele corta a Selic e as pessoas passam a esperar mais inflação, o juro longo sobe.</p>
                   {dv && <p>É pelo juro longo que o governo vende os títulos de taxa combinada e os que seguem a inflação: {pct0(dv.indU.prefixado + dv.indU.inflacao)} da dívida.</p>}
@@ -701,13 +697,11 @@ const descricao = k
               <section class="q" id="longo-mexe">
                 <div class="q-cab">
                   <span class="q-p">O que mexe no juro longo?</span>
-                  <span class="q-r">
-                    Sobretudo o <strong>juro dos Estados Unidos</strong>. E as surpresas sobre as contas do governo.
-                    {grandes.length > 0 && <> Em {extensoF(grandes.length)} das {extensoF(estudo.eventos.length)} notícias que olhamos, ele mudou mais do que em 9 de cada 10 semanas.</>}
-                  </span>
                 </div>
                 <div class="q-c">
                   <div class="tx">
+                    <p>Sobretudo o <strong>juro dos Estados Unidos</strong>. E as surpresas sobre as contas do governo.
+                    {grandes.length > 0 && <> Em {extensoF(grandes.length)} das {extensoF(estudo.eventos.length)} notícias que olhamos, ele mudou mais do que em 9 de cada 10 semanas.</>}</p>
                     <p>Comparamos o juro de verdade dos títulos de dez anos do Brasil com o dos Estados Unidos, mês a mês, de {lg.eua.de.slice(0, 4)} a {lg.eua.ate.slice(0, 4)}. Os dois andam juntos: nos meses em que o americano está 1 ponto mais alto, o brasileiro {Math.abs(lg.eua.inclinacao - 1) < 0.06 ? "também está cerca de 1 ponto" : `está uns ${nf1.format(lg.eua.inclinacao)} ponto`} mais alto. O dinheiro do mundo compara.</p>
                     <p>O Brasil paga, em média, {nf0.format(lg.eua.diferenca)} pontos a mais que os Estados Unidos.</p>
                     <p>O mercado reage a surpresas, não ao que já esperava. Notícias esperadas havia meses mexeram pouco.</p>
@@ -819,10 +813,8 @@ const descricao = k
 
   /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-cab { padding: 22px 0 4px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
-  .q-r strong { color: var(--tinta); }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -967,7 +959,7 @@ const descricao = k
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { padding: 16px 0 2px; }
     .q-p { font-size: 20px; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .duas { grid-template-columns: minmax(0, 1fr); }

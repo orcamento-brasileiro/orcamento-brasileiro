@@ -31,6 +31,16 @@ export function moedaExtenso(v: number): string {
   return `${s}R$ ${nf0.format(a)}`;
 }
 
+/** Nome do cadastro do SUS (CNES), que vem em maiúsculas, com cara de nome: "HOSPITAL DAS CLINICAS DA UFMG" →
+ *  "Hospital das Clinicas da UFMG". As siglas conhecidas ficam em maiúsculas. */
+const SIGLAS_CADASTRO = /^(UBS|USF|AMA|FMUSP|UNIFESP|UNICAMP|UFC|UFMG|UFRJ|EBSERH|UBSF|CSF|PSF|ESF|UPA|CAPS|CAPSI|CAPSAD|AD|II|III|IV|SAMU|CEO|CER|SUS|UTI|HU|HGE|HR|HC|CEM|CEMA|PA|UAPS|CS|PS|SMS|APAE)$/;
+const PEQUENAS_CADASTRO = new Set(["de", "da", "do", "das", "dos", "e"]);
+export const nomeDoCadastro = (s: string) => s.toLowerCase().split(/\s+/).map((p, i) => {
+  const alto = p.toUpperCase();
+  if (SIGLAS_CADASTRO.test(alto.replace(/[.,]/g, ""))) return alto;
+  return i > 0 && PEQUENAS_CADASTRO.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1);
+}).join(" ");
+
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 export const moedaCompleta = (v: number) => brl.format(v);
 

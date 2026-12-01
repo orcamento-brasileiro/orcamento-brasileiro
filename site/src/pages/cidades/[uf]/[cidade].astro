@@ -24,6 +24,7 @@ import PrecosRemedios from "../../../components/gasto/PrecosRemedios.astro";
 import PagamentosCidade from "../../../components/gasto/PagamentosCidade.astro";
 import EscolasCidade from "../../../components/gasto/EscolasCidade.astro";
 import SaudeUnidades from "../../../components/gasto/SaudeUnidades.astro";
+import SaudeInternacoes from "../../../components/gasto/SaudeInternacoes.astro";
 import DestinoDinheiro from "../../../components/gasto/DestinoDinheiro.astro";
 import ObrasParadasCidade from "../../../components/obras/ObrasParadasCidade.astro";
 import NestaPagina, { type GrupoDaPagina } from "../../../components/NestaPagina.astro";
@@ -85,6 +86,7 @@ const P: Record<string, string> = {
   "saude": "Quanto se gasta com saúde?",
   "destino-saude": "Para quem vai o dinheiro da saúde?",
   "postos": "Quantos postos e hospitais a prefeitura tem?",
+  "internacoes": "Quando um morador fica doente, para onde ele vai?",
   "seguranca": "Quanto se gasta com segurança?",
   "saneamento": "Quem tem água e esgoto?",
   "receitas": "De onde vem o dinheiro?",
@@ -111,7 +113,7 @@ const P: Record<string, string> = {
 const comoEsta = temDados && !ehDF;
 const SUMARIO: GrupoDaPagina[] = ([
   ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "pagamentos"]],
-  ...(comoEsta ? [["como-esta", "Como está a cidade", ["educacao", "destino-educacao", "escolas", "saude", "destino-saude", "postos", "seguranca", "saneamento"]]] : []),
+  ...(comoEsta ? [["como-esta", "Como está a cidade", ["educacao", "destino-educacao", "escolas", "saude", "destino-saude", "postos", "internacoes", "seguranca", "saneamento"]]] : []),
   ["contas", "As contas fecham", ["receitas", "divida", "pessoal", "previdencia", "capag", "ano-atual"]],
   ["de-fora", "O que vem de fora", ["emendas", "emendas-estaduais", "estado-aqui", "federal-aqui", "obras-paradas"]],
   ["moradores", "Os moradores e a União", ["saiu-voltou", "beneficios", "ir", "divida-ativa", "bndes", "teto-fpm"]],
@@ -178,6 +180,7 @@ const descricao = temDados
     {temDados && !ehDF && <Bloco id="saude" pergunta={P["saude"]} soPadrao="a mortalidade infantil"><SaudeResultado ente={c} esfera="mun" quem={quem} grupo={faixa ? "das cidades parecidas" : null} onde={onde} /></Bloco>}
     {temDados && !ehDF && <Bloco id="destino-saude" pergunta={P["destino-saude"]} soPadrao="para quem vai o dinheiro da saúde"><DestinoDinheiro cidade={c} quem={quem} funcao="10" /></Bloco>}
     {temDados && !ehDF && <Bloco id="postos" pergunta={P["postos"]} soPadrao="os postos e hospitais"><SaudeUnidades cidade={c} quem={quem} /></Bloco>}
+    {temDados && !ehDF && <Bloco id="internacoes" pergunta={P["internacoes"]} soPadrao="as internações dos moradores"><SaudeInternacoes cidade={c} /></Bloco>}
     {temDados && !ehDF && <Bloco id="seguranca" pergunta={P["seguranca"]} soPadrao="os homicídios"><SegurancaEstado estado={c} esfera="mun" quem={quem} onde={onde} grupo={faixa ? "das cidades parecidas" : "das cidades"} /></Bloco>}
     {temDados && !ehDF && <Bloco id="saneamento" pergunta={P["saneamento"]} soPadrao="a água e o esgoto"><SaneamentoResultado ente={c} esfera="mun" quem={quem} grupo={faixa ? "das cidades parecidas" : null} onde={onde} /></Bloco>}
 

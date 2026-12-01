@@ -24,6 +24,7 @@ Todos os comandos rodam da raiz do repositório.
 | [Bolsa Família e BPC](#bolsa-família-e-bpc) | uma vez por ano | `uv run --project pipeline federal 2025 --beneficios ~/Downloads` |
 | [Folha estadual do PR e de SC](#folha-estadual-do-pr-e-de-sc) | uma vez por ano | `uv run --project pipeline estado-pr 2025` e `estado-sc 2025` |
 | [Postos e hospitais](#postos-e-hospitais) | uma vez por ano | `uv run --project pipeline unidades-saude` |
+| [Internações dos moradores](#internações-dos-moradores) | uma vez por ano | `uv run --project pipeline internacoes` |
 | [Caminho dos impostos](#caminho-dos-impostos) | uma vez por ano | `uv run --project pipeline caminho-impostos` |
 | [Políticos: a parte das eleições](#políticos-a-parte-das-eleições-pr-142) | depois de cada eleição | `uv run --project pipeline politicos --tse` |
 | [Emendas dos deputados estaduais](#emendas-dos-deputados-estaduais) | a cada 3 meses | `uv run --project pipeline emendas-estaduais` |
@@ -193,6 +194,20 @@ uv run --project pipeline unidades-saude
 - **Quando:** uma vez por ano. O ano padrão é o último fechado. Os dados do DATASUS chegam com meses de atraso, então
   não há uma data certa. Para refazer só a atenção básica: `--so-atencao-basica`.
 - **Depois:** commit de `pipeline/referencia/unidades-saude.json`.
+
+## Internações dos moradores
+
+```bash
+uv run --project pipeline internacoes
+```
+
+- **O que baixa:** os arquivos RD do SIH (um por estado e mês, ~10 GB por ano), do espelho
+  (`brutos/datasus/sih/`) quando já estão lá, ou do FTP do DATASUS, que sobem para o espelho. Cada arquivo é lido e
+  apagado; fica o total por cidade em `data/raw/datasus/sih-agregado/`. Lê só o que falta. Precisa do CSV do CNES
+  que o `unidades-saude` baixa (a cidade de cada hospital).
+- **Quando:** uma vez por ano, quando os 12 meses do último ano estiverem no DATASUS. Para refazer só o resumo da
+  página da cidade: `--so-resumo`.
+- **Depois:** commit de `pipeline/referencia/internacoes.json`.
 
 ## Caminho dos impostos
 

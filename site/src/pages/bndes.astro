@@ -30,8 +30,19 @@ const maxPrograma = Math.max(1, ...(r?.programas_abaixo ?? []).map((p) => p[1]))
 const osu = r?.osu ?? null;
 const iOsu = osu ? osu.anos.length - 1 : -1;
 const anoOsu = osu?.anos[iOsu];
+// A partir de 2025 o Orçamento de Subsídios calcula de outro jeito o custo de sete fundos (apêndice C da edição de
+// 2026): o valor deles não se compara com o dos anos anteriores. Os outros programas seguem com a mesma conta.
+const CONTA_NOVA = /FUNGETUR|Marinha Mercante|FDA \(|FDCO|FDNE|FIES|Banco da Terra/i;
 const crediticios = osu ? osu.crediticios.filter((p) => (p[1 + iOsu] as number) > 0).slice(0, 8)
-  .map((p) => ({ nome: nomePrograma(String(p[0])), valor: p[1 + iOsu] as number, bndes: /BNDES|Amparo ao Trabalhador/i.test(String(p[0])) })) : [];
+  .map((p) => ({ nome: nomePrograma(String(p[0])), valor: p[1 + iOsu] as number, bndes: /BNDES|Amparo ao Trabalhador/i.test(String(p[0])), contaNova: CONTA_NOVA.test(String(p[0])) })) : [];
+const emLista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}` : nomes[0] ?? "");
+const QUANTOS = ["", "um", "dois", "três", "quatro", "cinco", "seis", "sete"];
+const notaContaNova = (() => {
+  if ((anoOsu ?? 0) < 2025) return "";
+  const nomes = crediticios.filter((c) => c.contaNova).map((c) => c.nome);
+  const aqui = nomes.length === 0 ? "" : `, e ${nomes.length === 1 ? "um deles aparece" : `${QUANTOS[nomes.length] ?? nomes.length} deles aparecem`} aqui: ${emLista(nomes)}`;
+  return `Em 2025 o governo mudou a conta de sete fundos${aqui}. O custo desses fundos não se compara com o dos anos anteriores; o dos outros programas, sim.`;
+})();
 const maxCred = Math.max(1, ...crediticios.map((c) => c.valor));
 const rtn = r?.rtn ?? null;
 const safra = rtn ? rtn.anos.map((x, i) => [x, Object.values(rtn.safra).reduce((s, v) => s + (v[i] ?? 0), 0)] as [number, number]) : [];
@@ -269,7 +280,7 @@ const descricao = a
                     <li><span class="lb"><span>{c.nome}</span><strong>{moedaCurta(c.valor)}</strong></span><span class="barra" style={`width: ${(c.valor / maxCred) * 100}%; background: ${c.bndes ? "var(--verde)" : "var(--texto-4)"}`}></span></li>
                   ))}
                 </ul>
-                <p class="nota">Orçamento de Subsídios da União, publicado em {osu?.edicao}. Em verde, o que passa pelo BNDES. A conta mudou de método em 2025 e não se compara com os anos anteriores.</p>
+                <p class="nota">Orçamento de Subsídios da União, publicado em {osu?.edicao}. Em verde, o que passa pelo BNDES. {notaContaNova}</p>
               </div>
             )}
           </section>

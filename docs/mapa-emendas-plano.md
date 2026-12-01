@@ -158,7 +158,7 @@ não cabia no celular.
 ## Riscos e limites que o texto do mapa precisa dizer
 
 - O dado é o **município do favorecido**, não o endereço da obra. Entidade com sede em Brasília conta
-  como Brasília (R$ 112 bi, 40% de tudo).
+  como Brasília (antes da correção pelo FNS, em 30/11/2026, eram R$ 112 bi, 40% de tudo; o valor atual sai do resumo do mapa).
 - Nos maiores municípios o maior autor é relator, comissão ou bancada: os retratos não contam a
   história inteira, e o texto tem de dizer isso.
 - Desempenho: 5.566 círculos mais 8 retratos é leve; evitar um `<pattern>` por autor para milhares.

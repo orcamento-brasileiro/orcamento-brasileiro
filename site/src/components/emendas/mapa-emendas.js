@@ -149,7 +149,7 @@
     if (!s) return 0;
     return iAno === ANOS.length ? s.reduce((a, b) => a + b, 0) : s[iAno];
   };
-  // Brasília concentra ~40% de tudo: é a sede das entidades que recebem, não o lugar do gasto.
+  // Brasília concentra uma parte grande de tudo: é a sede dos órgãos e entidades que recebem, não o lugar do gasto.
   // Com ela dentro, a bolha dela engole a escala e o resto do país vira poeira.
   const DF = "5300108";
 

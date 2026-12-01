@@ -7,6 +7,7 @@
  */
 import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
+import es from "../../../analises/emendas-saude/resultados.json";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -25,6 +26,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "emendas-saude",
+    titulo: "O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe?",
+    resposta: `Mantém o que já existe: R$ ${Math.round(es.painel.custeio_ultimo * 100)} de cada R$ 100, em ${es.painel.ultimo_ano}. Em ${es.painel.primeiro_ano} eram R$ ${Math.round(es.painel.custeio_primeiro * 100)}.`,
+    resumo: `Olhamos, uma a uma, as emendas de saúde pagas de ${es.painel.primeiro_ano} a ${es.painel.ultimo_ano}: R$ ${Math.round(es.painel.total_bi)} bilhões para ${es.painel.cidades.toLocaleString("pt-BR")} cidades. Quem recebeu, para quê e quanto pesa na saúde de cada prefeitura.`,
+    data: "2026-11-30",
+    temas: ["Emendas parlamentares", "Saúde"],
+    fontes: "Fundo Nacional de Saúde, Tesouro Nacional (SICONFI), IBGE",
+    github: `${REPO}/emendas-saude`,
+  },
   {
     slug: "os-saude",
     titulo: "Quanto da saúde das prefeituras vai para OS e Santas Casas?",
@@ -206,4 +217,101 @@ export const OS_SAUDE = {
       .filter((e) => /santa casa|benefic|hospital/i.test(e.nome))
       .slice(0, 6).map((e) => ({ nome: nomeProprio(e.nome), cidades: e.cidades, ufs: e.ufs.length, bi: e.pago / 1e9, onde: e.onde })),
   },
+};
+
+// ---------------------------------------------------------------- emendas de saúde: para quê e quanto pesam
+
+const ep = es.painel;
+const peso = es.peso;
+const corte = (k: number) => peso.cortes.find((c) => c.corte === k)?.cidades ?? 0;
+/** 0,0822 → 8; 0,0351 → 3,5 (reais para cada R$ 100, com meia casa abaixo de 5). */
+const reais100 = (f: number) => (f * 100 < 5 ? Math.round(f * 200) / 2 : Math.round(f * 100));
+const ultimoAno = es.para_que[es.para_que.length - 1];
+const primeiroAno = es.para_que[0];
+
+export const EMENDAS_SAUDE = {
+  primeiroAno: ep.primeiro_ano,
+  ultimoAno: ep.ultimo_ano,
+  totalBi: Math.round(ep.total_bi),
+  cidades: ep.cidades,
+  vezes: Math.round(ep.total_ultimo_bi / ep.total_primeiro_bi),
+  custeioPrimeiro: de100(ep.custeio_primeiro),
+  custeioUltimo: de100(ep.custeio_ultimo),
+  obraPrimeiro: de100(ep.obra_primeiro),
+  /** Em 2024 a obra é menos de R$ 1: fica com centavos. */
+  obraUltimo: Math.round(ep.obra_ultimo * 1000) / 10,
+  municipal: de100(ep.municipal),
+  estadual: de100(ep.estadual),
+  /** Em reais, não em parte: o que foi para cada coisa no primeiro e no último ano (R$ bilhões). */
+  emReais: {
+    totalPrimeiro: ep.total_primeiro_bi, totalUltimo: ep.total_ultimo_bi,
+    custeioPrimeiro: primeiroAno.total_bi * primeiroAno.custeio, custeioUltimo: ultimoAno.total_bi * ultimoAno.custeio,
+    equipamentoPrimeiro: primeiroAno.total_bi * primeiroAno.equipamento, equipamentoUltimo: ultimoAno.total_bi * ultimoAno.equipamento,
+    obraPrimeiroMi: Math.round(primeiroAno.total_bi * primeiroAno.obra * 100) * 10, obraUltimoMi: Math.round(ultimoAno.total_bi * ultimoAno.obra * 100) * 10,
+  },
+  comissaoBi: ultimoAno.comissao_bi,
+  anos: es.para_que.map((a) => ({
+    ano: a.ano, totalBi: a.total_bi, custeio: de100(a.custeio), equipamento: de100(a.equipamento),
+    resto: 100 - de100(a.custeio) - de100(a.equipamento),
+  })),
+  peso: {
+    ano: peso.ano, cidades: peso.cidades, mediana: reais100(peso.mediana),
+    dezOuMais: corte(0.1), vinteOuMais: corte(0.2), maisDaMetade: corte(0.5),
+    porPorte: peso.por_porte.map((f) => ({ faixa: f.faixa.replace(" habitantes", ""), cidades: f.cidades, porMorador: f.por_morador })),
+    porUf: peso.por_uf.map((u) => ({ uf: u.uf, nome: NOMES_UF[u.uf] ?? u.uf, de100: reais100(u.mediana) })),
+    corteHabitantes: peso.corte_habitantes,
+    ondeMaisPesa: peso.onde_mais_pesa.slice(0, 10).map((c) => ({
+      ibge: c.ibge, nome: c.nome, uf: c.uf, pop: c.pop, de100: de100(c.fatia), porMorador: Math.round(c.por_morador),
+    })),
+  },  /** Para cada R$ 100 a mais de emenda, quanto a mais a prefeitura gastou com saúde (cidades do mesmo estado e porte). */
+  soma: {
+    antes: `${es.soma_ou_substitui.antes[0]} a ${es.soma_ou_substitui.antes.at(-1)}`,
+    depois: `${es.soma_ou_substitui.depois[0]} a ${es.soma_ou_substitui.depois.at(-1)}`,
+    cidades: es.soma_ou_substitui.cidades,
+    de100: Math.round(es.soma_ou_substitui.mesmo_estado_e_porte.coef * 100),
+    de100Porte: Math.round(es.soma_ou_substitui.mesmo_porte.coef * 100),
+    saudeAntes: es.soma_ou_substitui.saude_por_morador_antes,
+    saudeDepois: es.soma_ou_substitui.saude_por_morador_depois,
+    quintos: es.soma_ou_substitui.quintos.map((q) => ({ emenda: q.emenda_a_mais, saude: q.saude_a_mais, cidades: q.cidades })),
+  },
+  /** O dinheiro federal do SUS às prefeituras: quanto veio por emenda, e se o repasse normal encolheu onde a emenda cresceu. */
+  repasse: {
+    serie: es.repasse_regular.serie.map((x) => ({ ano: x.ano, susBi: x.sus_bi, emendaBi: x.emenda_bi, de100: Math.round(x.parte_emenda * 100) })),
+    antes: `${es.repasse_regular.antes[0]} e ${es.repasse_regular.antes.at(-1)}`,
+    depois: `${es.repasse_regular.depois[0]} a ${es.repasse_regular.depois.at(-1)}`,
+    cidades: es.repasse_regular.cidades,
+    /** "2016–17" e "2022–24". */
+    periodo0: `${es.repasse_regular.antes[0]}–${String(es.repasse_regular.antes.at(-1)).slice(2)}`,
+    periodo1: `${es.repasse_regular.depois[0]}–${String(es.repasse_regular.depois.at(-1)).slice(2)}`,
+    /** Para cada R$ 100 a mais de emenda: quanto mudou o repasse normal e o dinheiro federal da saúde (mesmo estado e porte). */
+    regular100: Math.round(es.repasse_regular.regular.mesmo_estado_e_porte.coef * 100),
+    total100: Math.round(es.repasse_regular.total_sus.mesmo_estado_e_porte.coef * 100),
+    quintos: es.repasse_regular.quintos.map((q) => ({ emenda: q.emenda_a_mais, regular: q.regular_a_mais, total: q.sus_a_mais, cidades: q.cidades })),
+  },
+  /** Três indicadores: a melhora nos grupos pela emenda, e a mesma comparação entre cidades que partiam do mesmo nível. */
+  indicadores: (["internacoes_evitaveis", "pre_natal_7_consultas", "pre_natal_1o_trimestre", "mortalidade_infantil"] as const)
+    .filter((chave) => chave in es.indicadores).map((chave) => {
+    const ind = (es.indicadores as Record<string, (typeof es.indicadores)["mortalidade_infantil"]>)[chave];
+    const mp = ind.mesmo_ponto_de_partida;
+    const q = ind.quintos;
+    const pre = ind.antes_da_pandemia.quintos;
+    return {
+      chave,
+      nome: { pre_natal_7_consultas: "Grávidas com 7 consultas de pré-natal ou mais", pre_natal_1o_trimestre: "Pré-natal começado nos 3 primeiros meses",
+              mortalidade_infantil: "Bebês que morreram antes de 1 ano", internacoes_evitaveis: "Internações que o posto de saúde evitaria" }[chave],
+      /** O número como pergunta, como na tabela da página. */
+      pergunta: { pre_natal_7_consultas: "De cada 100 grávidas, quantas fizeram 7 consultas de pré-natal ou mais?",
+                  pre_natal_1o_trimestre: "De cada 100 grávidas, quantas começaram o pré-natal nos 3 primeiros meses?",
+                  mortalidade_infantil: "De cada mil bebês, quantos morreram antes de 1 ano?",
+                  internacoes_evitaveis: "De cada mil moradores, quantos foram internados por um problema que o posto de saúde poderia ter cuidado?" }[chave],
+      casas: chave === "mortalidade_infantil" || chave === "internacoes_evitaveis" ? 1 : 0,
+      unidade: chave === "mortalidade_infantil" ? "a cada mil nascidos" : chave === "internacoes_evitaveis" ? "a cada mil moradores" : "de cada 100 grávidas",
+      melhor: ind.melhor,
+      cru: { menos: { antes: q[0].antes, depois: q[0].depois }, mais: { antes: q[q.length - 1].antes, depois: q[q.length - 1].depois } },
+      mesmo: { menos: mp.menos, mais: mp.mais, emendaMenos: mp.menos.emenda_por_morador, emendaMais: mp.mais.emenda_por_morador },
+      antesDaPandemia: { menos: pre[0].diferenca, mais: pre[pre.length - 1].diferenca },
+    };
+  }),
+  periodos: { antes: `${es.indicadores.mortalidade_infantil.antes[0]} a ${es.indicadores.mortalidade_infantil.antes.at(-1)}`,
+              depois: `${es.indicadores.mortalidade_infantil.depois[0]} a ${es.indicadores.mortalidade_infantil.depois.at(-1)}` },
 };

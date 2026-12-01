@@ -1,0 +1,517 @@
+---
+/**
+ * Análise: para que serve a emenda de saúde (manter o que existe, equipamento ou obra), quem recebe e quanto ela
+ * pesa na saúde de cada prefeitura. Os números vêm de lib/analises.ts (analises/emendas-saude/resultados.json,
+ * gravado por `uv run analise-emendas-saude`). Método, limites e como refazer: analises/emendas-saude/README.md.
+ */
+import Base from "../../layouts/Base.astro";
+import { ANALISES, EMENDAS_SAUDE as d, dataPorExtenso, decimal } from "../../lib/analises";
+
+const analise = ANALISES.find((a) => a.slug === "emendas-saude")!;
+const nf = new Intl.NumberFormat("pt-BR");
+const largura = (v: number, max: number, teto = 80) => `${Math.max((v / max) * teto, 0.6).toFixed(1)}%`;
+/** 8 → "R$ 8"; 3.5 → "R$ 3,50". */
+const rs = (v: number) => `R$ ${Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",")}`;
+/** 2.77 → "R$ 2,8 bilhões"; 20.01 → "R$ 20 bilhões"; 1.02 → "R$ 1 bilhão". */
+const bi = (v: number) => {
+  const t = v >= 10 ? String(Math.round(v)) : decimal(v).replace(",0", "");
+  return `R$ ${t} ${v < 2 ? "bilhão" : "bilhões"}`;
+};
+const mil = (pop: number) => `${nf.format(Math.round(pop / 1000))} mil hab.`;
+const e = d.emReais;
+const p = d.peso;
+const pequena = p.porPorte[0];
+const grande = p.porPorte[p.porPorte.length - 1];
+const maiorPorte = Math.max(...p.porPorte.map((f) => f.porMorador));
+const maiorUf = Math.max(...p.porUf.map((u) => u.de100));
+const topo = p.porUf[0];
+const fundo = p.porUf[p.porUf.length - 1];
+const DA = new Set(["BA", "PB"]);
+const DE = new Set(["AL", "GO", "MG", "PE", "RO", "RR", "SC", "SE", "SP"]);
+const prep = (uf: string) => (DA.has(uf) ? "da" : DE.has(uf) ? "de" : "do");
+const noUf = (uf: string) => (DA.has(uf) ? "Na" : DE.has(uf) ? "Em" : "No");
+const vezesPorte = Math.round(pequena.porMorador / grande.porMorador);
+const so = d.soma;
+const rp = d.repasse;
+const r0 = rp.serie[0];
+const r1 = rp.serie[rp.serie.length - 1];
+const maiorParte = Math.max(...rp.serie.map((x) => x.de100));
+/** 130 → "+R$ 130"; 0 ou quase → "R$ 0"; −5 → "−R$ 5". */
+const reaisAMais = (v: number) => (Math.abs(v) < 3 ? "R$\u00a00" : `${v < 0 ? "−" : "+"}R$\u00a0${Math.abs(v)}`);
+const pn = d.indicadores.find((x) => x.chave === "pre_natal_7_consultas")!;
+const gMenos = so.quintos[0];
+const gMais = so.quintos[so.quintos.length - 1];
+/** "+9 a cada 100" no pré-natal; "1 a menos a cada mil" na mortalidade. */
+const melhora = (x: (typeof d.indicadores)[number], g: { antes: number; depois: number }) => {
+  const dif = g.depois - g.antes;
+  const v = decimal(Math.abs(dif), x.casas);
+  if (x.melhor === "menor") return dif <= 0 ? `${v} a menos` : `${v} a mais`;
+  return dif >= 0 ? `+${v}` : `−${v}`;
+};
+/** A mudança de um indicador: "+8,7 pontos" no pré-natal, "−0,9" na mortalidade. */
+const muda = (antes: number, depois: number) => {
+  const dif = depois - antes;
+  return `${dif < 0 ? "−" : "+"}${decimal(Math.abs(dif))}`;
+};
+---
+
+<Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
+  <div class="wrap analise">
+    <p class="caminho">
+      <a href="/analises">← Análises</a>
+      <span>{dataPorExtenso(analise.data)}</span>
+      <span>{analise.temas.join(" · ")}</span>
+    </p>
+
+    <div class="colunas">
+      <article>
+        <h1>{analise.titulo}</h1>
+
+        <div class="resposta">
+          <p class="rotulo">Resposta curta</p>
+          <p>
+            Mantém o que já existe. Em {d.ultimoAno}, de cada R$ 100 de emenda de saúde, R$ {d.custeioUltimo} foram para pagar
+            o funcionamento de postos e hospitais que já estavam abertos. Em {d.primeiroAno} eram R$ {d.custeioPrimeiro}. Obra
+            de posto de saúde caiu para menos de R$ 1.
+          </p>
+        </div>
+
+        <p class="texto abre">
+          De {d.primeiroAno} a {d.ultimoAno}, deputados e senadores mandaram R$ {d.totalBi} bilhões em emendas para a saúde
+          de {nf.format(d.cidades)} cidades. Olhamos cada uma dessas emendas: quem recebeu, em que cidade e para quê. O dinheiro
+          multiplicou por {d.vezes}. O que ele paga mudou.
+        </p>
+
+        <section class="cartoes" aria-label="Os números principais">
+          <div class="cartao">
+            <h2>De cada R$ 100 de emenda de saúde, quanto foi para manter o que já funciona?</h2>
+            <dl>
+              <dt class="num fraco">R$ {d.custeioPrimeiro}</dt>
+              <dd>em <strong>{d.primeiroAno}</strong></dd>
+              <dt class="num">R$ {d.custeioUltimo}</dt>
+              <dd>em <strong>{d.ultimoAno}</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>E quanto foi para construir ou reformar posto de saúde?</h2>
+            <dl>
+              <dt class="num fraco">R$ {d.obraPrimeiro}</dt>
+              <dd>em <strong>{d.primeiroAno}</strong></dd>
+              <dt class="num">{rs(d.obraUltimo)}</dt>
+              <dd>em <strong>{d.ultimoAno}</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>O dinheiro chega na prefeitura ou fica com o governo do estado?</h2>
+            <dl>
+              <dt class="num">R$ {d.municipal}</dt>
+              <dd>de cada R$ 100 vão para o <strong>fundo de saúde da prefeitura</strong></dd>
+              <dt class="num fraco">R$ {d.estadual}</dt>
+              <dd>para o do <strong>governo do estado</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Em quantas cidades a emenda já é uma parte grande da saúde?</h2>
+            <dl>
+              <dt class="num">{nf.format(p.dezOuMais)}</dt>
+              <dd>cidades onde a emenda equivale a <strong>R$ 10 ou mais</strong> de cada R$ 100 que a prefeitura gastou com saúde</dd>
+              <dt class="num fraco">{nf.format(p.vinteOuMais)}</dt>
+              <dd>onde passa de <strong>R$ 20</strong></dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="parte">
+          <h2>Todo o dinheiro novo foi para manter o que já existe</h2>
+          <p class="texto">
+            Pegue {d.primeiroAno} e {d.ultimoAno}. Em {d.primeiroAno}, as emendas de saúde somaram {bi(e.totalPrimeiro)}, e mais da
+            metade comprou equipamento ou pagou obra. Em {d.ultimoAno}, foram {bi(e.totalUltimo)}. O que vai para equipamento
+            continua igual: {bi(e.equipamentoPrimeiro)} antes, {bi(e.equipamentoUltimo)} agora. O que vai para obra caiu de
+            R$ {e.obraPrimeiroMi} milhões para R$ {e.obraUltimoMi} milhões. O que paga o funcionamento foi de
+            {" "}{bi(e.custeioPrimeiro)} para {bi(e.custeioUltimo)}.
+          </p>
+          <p class="texto">
+            Esse dinheiro entra no mesmo caixa que paga o dia a dia dos postos e dos hospitais: remédio, material, luz,
+            serviço contratado. Só que emenda não é garantida: depende de o parlamentar mandar de novo no ano seguinte.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 de emenda de saúde, para quê foi, ano a ano. Em cima de cada coluna, o total do ano, em R$ bilhões</figcaption>
+            <div class="colunas-ano" style={`--anos: ${d.anos.length}; height: 260px`}>
+              {d.anos.map((a) => (
+                <div class="coluna">
+                  <strong class="num">{a.totalBi >= 10 ? Math.round(a.totalBi) : decimal(a.totalBi)}</strong>
+                  <div class="pilha">
+                    <i class="resto" style={`height: ${a.resto}%`}></i>
+                    <i class="claro" style={`height: ${a.equipamento}%`}></i>
+                    <i class="base" style={`height: ${a.custeio}%; background: var(--verde)`}>{a.custeio}</i>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="eixo-ano" style={`--anos: ${d.anos.length}`}>{d.anos.map((a) => <span>{a.ano}</span>)}</div>
+            <p class="legenda">
+              <span><i></i>manter o que já funciona (R$ de cada R$ 100)</span>
+              <span><i class="claro"></i>equipamento</span>
+              <span><i class="resto"></i>obra e outros</span>
+            </p>
+            <p class="nota">
+              Todas as emendas de saúde que o Fundo Nacional de Saúde publica: individuais, de bancada, de comissão e de
+              relator.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Cidade pequena recebe {vezesPorte} vezes mais por morador</h2>
+          <p class="texto">
+            Em {p.ano}, na cidade típica com {pequena.faixa} habitantes, chegaram R$ {pequena.porMorador} de emenda de saúde por
+            morador. Na cidade típica com {grande.faixa} habitantes, R$ {grande.porMorador}.
+          </p>
+          <figure>
+            <figcaption>Emenda de saúde por morador em {p.ano}, na cidade do meio de cada tamanho</figcaption>
+            <div class="barras porte">
+              {p.porPorte.map((f) => (
+                <>
+                  <span class="nome">{f.faixa}<small>{nf.format(f.cidades)} cidades</small></span>
+                  <span class="barra"><i style={`width: ${largura(f.porMorador, maiorPorte)}`}></i><strong class="num">R$ {f.porMorador}</strong></span>
+                </>
+              ))}
+            </div>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>{noUf(topo.uf)} {topo.nome}, a emenda pesa {Math.round(topo.de100 / fundo.de100)} vezes mais do que {noUf(fundo.uf).toLowerCase()} {fundo.nome}</h2>
+          <p class="texto">
+            Comparamos a emenda que chegou ao fundo de saúde de cada prefeitura com tudo o que ela gastou com saúde em
+            {" "}{p.ano}. Na cidade típica do Brasil, a emenda equivale a {rs(p.mediana)} de cada R$ 100. Na cidade típica
+            {" "}{prep(topo.uf)} {topo.nome}, a {rs(topo.de100)}. Na {prep(fundo.uf)} {fundo.nome}, a {rs(fundo.de100)}.
+          </p>
+          <figure>
+            <figcaption>A emenda de saúde para cada R$ 100 que a prefeitura gastou com saúde em {p.ano}, na cidade do meio de cada estado</figcaption>
+            <div class="barras uf">
+              {p.porUf.map((u) => (
+                <>
+                  <span class="nome">{u.nome}</span>
+                  <span class="barra"><i style={`width: ${largura(u.de100, maiorUf)}`}></i><strong class="num">{rs(u.de100)}</strong></span>
+                </>
+              ))}
+            </div>
+            <p class="nota">Sem o Distrito Federal, que não tem prefeitura. Só conta o que foi para o fundo da prefeitura, não o do governo do estado.</p>
+          </figure>
+          <figure>
+            <figcaption>Onde mais pesa, entre as cidades com mais de {nf.format(p.corteHabitantes / 1000)} mil habitantes</figcaption>
+            <div class="tabela cidades">
+              <div class="linha cab"><span>Cidade</span><span class="d">para cada R$ 100 da saúde</span><span class="d">por morador</span></div>
+              {p.ondeMaisPesa.map((c) => (
+                <div class="linha">
+                  <span>{c.nome} ({c.uf}) <small>{mil(c.pop)}</small></span>
+                  <span class="d num"><strong>R$ {c.de100}</strong></span>
+                  <span class="d num">R$ {nf.format(c.porMorador)}</span>
+                </div>
+              ))}
+            </div>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>A emenda vem por cima do dinheiro normal do SUS</h2>
+          <p class="texto">
+            Será que a emenda só troca a porta por onde o dinheiro entra? O Ministério da Saúde manda dinheiro todo mês para
+            as prefeituras, pela regra de sempre: tamanho da população, equipes, hospitais. A emenda chega pelo mesmo caminho.
+            De cada R$ 100 que as prefeituras receberam do SUS federal, R$ {r0.de100} vinham de emenda em {r0.ano}. Em
+            {" "}{r1.ano}, R$ {r1.de100}.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 que o SUS federal mandou às prefeituras, quantos vieram de emenda. Em cima de cada coluna, o total do ano, em R$ bilhões</figcaption>
+            <div class="colunas-ano" style={`--anos: ${rp.serie.length}; height: 180px`}>
+              {rp.serie.map((x) => (
+                <div class="coluna">
+                  <strong class="num muted">{Math.round(x.susBi)}</strong>
+                  <i class="base" style={`height: ${((x.de100 / maiorParte) * 78).toFixed(1)}%; background: var(--verde)`}>{x.de100}</i>
+                </div>
+              ))}
+            </div>
+            <div class="eixo-ano" style={`--anos: ${rp.serie.length}`}>{rp.serie.map((x) => <span>{x.ano}</span>)}</div>
+          </figure>
+          <p class="texto">
+            <strong>Quando a emenda chega, o ministério manda menos pelo caminho normal?</strong> Não. Comparamos cidades do
+            mesmo estado e do mesmo tamanho: as que menos ganharam emenda e as que mais ganharam, de {rp.periodo0} para
+            {" "}{rp.periodo1}. O dinheiro normal cresceu igual nos dois grupos. Onde chegou emenda, ela veio por cima.
+          </p>
+          <figure>
+            <figcaption>Quanto cada grupo passou a receber a mais do SUS federal, por morador, de {rp.periodo0} para {rp.periodo1}</figcaption>
+            <div class="tabela repasse">
+              <div class="linha cab"><span></span><span class="d">dinheiro normal do ministério</span><span class="d">+ emenda</span><span class="d">= total</span></div>
+              {[rp.quintos[0], rp.quintos[rp.quintos.length - 1]].map((q, i) => (
+                <div class="linha">
+                  <span>{i === 0 ? "Cidades que menos ganharam emenda" : "Cidades que mais ganharam emenda"}<small>{nf.format(q.cidades)} cidades</small></span>
+                  <span class="d num">{reaisAMais(q.regular)}</span>
+                  <span class="d num">{reaisAMais(q.emenda)}</span>
+                  <span class="d num"><strong>{reaisAMais(q.total)}</strong></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              Dinheiro normal: o que a prefeitura declarou ter recebido do SUS federal (Tesouro Nacional, SICONFI), menos a
+              emenda paga ao fundo de saúde dela. Média de cada grupo, em reais de {d.ultimoAno}. Cada grupo é um quinto das
+              cidades de cada estado e tamanho.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>E a prefeitura gasta mais com saúde</h2>
+          <p class="texto">
+            <strong>Onde chega mais emenda, a prefeitura gasta mais com saúde?</strong> Sim. Comparamos de novo cidades do mesmo
+            estado e do mesmo tamanho, de {so.antes} para {so.depois}. Nas que mais ganharam emenda, o gasto com saúde subiu
+            {" "}R$&nbsp;{gMais.saude - gMenos.saude} a mais por morador do que nas que menos ganharam. A diferença de emenda
+            entre os dois grupos foi de R$&nbsp;{gMais.emenda - gMenos.emenda}. Ou seja: de cada R$ 100 de emenda a mais, uns
+            R$&nbsp;{Math.round((10 * (gMais.saude - gMenos.saude)) / (gMais.emenda - gMenos.emenda)) * 10} viraram gasto com saúde.
+          </p>
+          <figure>
+            <figcaption>Quanto cada grupo passou a receber de emenda e a gastar com saúde a mais, por morador, de {so.antes} para {so.depois}</figcaption>
+            <div class="tabela grupos">
+              <div class="linha cab"><span></span><span class="d">emenda a mais</span><span class="d">gasto da prefeitura com saúde a mais</span></div>
+              {[gMenos, gMais].map((q, i) => (
+                <div class="linha">
+                  <span>{i === 0 ? "Cidades que menos ganharam emenda" : "Cidades que mais ganharam emenda"}<small>{nf.format(q.cidades)} cidades</small></span>
+                  <span class="d num">{reaisAMais(q.emenda)}</span>
+                  <span class="d num"><strong>{reaisAMais(q.saude)}</strong></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              O gasto subiu em todo lugar: na cidade típica, de R$ {nf.format(so.saudeAntes)} para R$ {nf.format(so.saudeDepois)}
+              {" "}por morador. A emenda explica só uma parte disso. Média de cada grupo, em reais de {d.ultimoAno}.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Mas a saúde não melhorou mais onde chegou mais emenda</h2>
+          <p class="texto">
+            <strong>Onde chegou mais emenda, o posto de saúde passou a resolver mais?</strong> Não mais do que nas outras
+            cidades. Olhamos números que dependem do posto funcionar: as internações por problemas que o posto poderia ter
+            cuidado (pressão alta, diabetes, asma, infecção urinária e outros, pela lista do Ministério da Saúde), o pré-natal
+            das grávidas e a morte de bebês. Todos melhoraram no Brasil inteiro.
+          </p>
+          <p class="texto">
+            Aqui a comparação precisa de um cuidado. As cidades que mais ganharam emenda tinham o pré-natal pior: de cada
+            100 grávidas, {decimal(pn.cru.mais.antes, 0)} faziam 7 consultas ou mais, contra {decimal(pn.cru.menos.antes, 0)} nas outras.
+            E quem está pior melhora mais fácil. Por isso comparamos cidades do mesmo tamanho que estavam no mesmo nível, e
+            dividimos ao meio: as que ganharam menos emenda e as que ganharam mais.
+          </p>
+          <figure>
+            <figcaption>Quanto cada número melhorou, de {d.periodos.antes} para {d.periodos.depois}, em cidades do mesmo tamanho que estavam no mesmo nível</figcaption>
+            <div class="tabela indicadores">
+              <div class="linha cab"><span></span><span class="d">ganharam menos emenda</span><span class="d">ganharam mais emenda</span></div>
+              {d.indicadores.map((x) => (
+                <div class="linha">
+                  <span>{x.pergunta}</span>
+                  <span class="d num"><strong>{melhora(x, x.mesmo.menos)}</strong><small>{decimal(x.mesmo.menos.antes, x.casas)} → {decimal(x.mesmo.menos.depois, x.casas)}</small></span>
+                  <span class="d num"><strong>{melhora(x, x.mesmo.mais)}</strong><small>{decimal(x.mesmo.mais.antes, x.casas)} → {decimal(x.mesmo.mais.depois, x.casas)}</small></span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              As que ganharam menos emenda receberam R$ {nf.format(pn.mesmo.emendaMenos)} por morador de {d.primeiroAno} a
+              {" "}{d.ultimoAno}; as que ganharam mais, R$ {nf.format(pn.mesmo.emendaMais)}. Antes da pandemia (de 2015–16 para
+              2018–19, com a emenda de 2016 a 2019), o resultado se repete.
+            </p>
+          </figure>
+          <p class="texto">
+            O pré-natal melhorou igual nas duas metades. As internações evitáveis e a morte de bebês caíram nas duas, mas
+            menos onde chegou mais emenda. Isso não quer dizer que o posto piorou. Boa parte da emenda reforça o dinheiro do
+            hospital, e hospital com mais dinheiro costuma internar mais. O que dá para dizer é que, onde chegou mais
+            dinheiro, esses números não melhoraram mais.
+          </p>
+        </section>
+
+        <section class="caixa">
+          <h2>O que ainda não dá para dizer</h2>
+          <ul class="limites">
+            <li>
+              <strong>Se o dinheiro foi bem gasto.</strong> Sabemos para quê a emenda foi liberada, não o que a prefeitura
+              fez com ela nem se o atendimento melhorou.
+            </li>
+            <li>
+              <strong>Que a emenda pagou aquela parte da saúde.</strong> "{rs(p.mediana)} de cada R$ 100" compara dois
+              tamanhos. A prefeitura pode ter gastado a emenda no ano seguinte.
+            </li>
+            <li>
+              <strong>Que a emenda não serviu.</strong> Medimos quatro números. Dinheiro para o funcionamento pode ter
+              encurtado fila, garantido remédio ou exame sem mexer neles. E a comparação mostra que onde chegou mais dinheiro
+              não melhorou mais, não o que teria acontecido sem ele.
+            </li>
+            <li>
+              <strong>Se o país gastaria o mesmo com saúde sem emenda.</strong> Na cidade, a emenda vem por cima do repasse
+              normal. No orçamento federal, o dinheiro da saúde é um só: o que vai por emenda pode ter deixado de ir por outro
+              caminho, para outro lugar.
+            </li>
+            <li>
+              <strong>{d.ultimoAno + 1} em diante.</strong> A série para em {d.ultimoAno}, o último ano das planilhas que usamos.
+            </li>
+          </ul>
+        </section>
+      </article>
+
+      <aside aria-label="Refazer esta análise">
+        <div class="lado principal">
+          <p class="rotulo">Refaça esta análise</p>
+          <p>Não precisa acreditar na gente. As contas, os dados e o passo a passo estão abertos. Quem quiser pode refazer tudo.</p>
+          <a class="botao-linha" href={analise.github}>Ver como foi feita, no GitHub →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">No mapa</p>
+          <p>O mapa das emendas mostra quem mandou dinheiro para cada cidade, emenda por emenda.</p>
+          <a href="/emendas/mapa">Abrir o mapa das emendas →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Fontes</p>
+          <ul>
+            <li>Ministério da Saúde, Fundo Nacional de Saúde</li>
+            <li>Tesouro Nacional, SICONFI</li>
+            <li>DATASUS: internações (SIH), nascimentos (SINASC) e óbitos (SIM)</li>
+            <li>IBGE</li>
+          </ul>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Achou um erro?</p>
+          <p>
+            <a href="https://github.com/orcamento-brasileiro/orcamento-brasileiro/issues">Avise a gente.</a> A conta é
+            aberta justamente para alguém conferir.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .analise { padding-top: 36px; padding-bottom: 88px; }
+  .caminho { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-3); }
+  .caminho a { font-weight: 600; }
+  .colunas { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 0 56px; align-items: start; }
+  article { min-width: 0; max-width: 820px; }
+  h1 { font-size: 50px; line-height: 1.08; }
+  .texto { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-2); }
+  .texto.abre { margin-top: 24px; }
+  .rotulo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .resposta { margin-top: 28px; padding: 22px 24px; background: var(--tinta); color: var(--papel); display: flex; flex-direction: column; gap: 10px; }
+  .resposta .rotulo { color: #8fc1a3; }
+  .resposta p:last-child { margin: 0; font-family: var(--serifa); font-size: 23px; line-height: 1.4; }
+
+  .cartoes { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 32px; }
+  .cartao { border-top: 2px solid var(--tinta); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .cartao h2 { font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+  .cartao strong { color: var(--tinta); }
+  .cartao dl { margin: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+  .cartao dt { font-family: var(--serifa); font-weight: 700; font-size: 38px; line-height: 1; color: var(--verde); }
+  .cartao dt.fraco { color: #a8461f; }
+  .cartao dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--texto-2); }
+
+  .parte { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; }
+  .parte h2, .caixa h2 { font-size: 30px; line-height: 1.2; }
+  figure { margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  figcaption { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .nota { margin: 0; font-size: 13px; color: var(--texto-3); }
+
+  .barras { display: grid; align-items: center; font-size: 14px; grid-template-columns: 170px minmax(0, 1fr); gap: 6px 12px; }
+  .barras .nome { color: var(--texto-2); display: flex; flex-direction: column; }
+  .barras .nome small { font-size: 12px; color: var(--texto-3); }
+  .barras.uf { gap: 4px 12px; }
+  .barras.uf .barra i { height: 14px; }
+  .barra { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .barra i { display: block; height: 20px; min-width: 3px; background: var(--verde); flex: none; }
+
+  .colunas-ano { display: grid; grid-template-columns: repeat(var(--anos), minmax(0, 1fr)); gap: 12px; align-items: end; height: 220px; border-bottom: 1px solid var(--regra); }
+  .coluna { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .coluna strong { margin-bottom: 6px; font-size: 14px; }
+  .coluna i { display: block; width: 64%; background: var(--verde); position: relative; }
+  .coluna i span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 13px; font-weight: 700; color: var(--papel); }
+  .coluna .muted { color: var(--texto-3); }
+  i.claro { background: #9cc5ae !important; }
+  .legenda { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-2); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 14px; height: 14px; background: var(--verde); }
+  .eixo-ano { display: grid; grid-template-columns: repeat(var(--anos), minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 14px; color: var(--texto-2); }
+
+  .tabela { border-top: 1px solid var(--tinta); }
+  .linha { display: grid; grid-template-columns: minmax(0, 1fr) 110px 110px; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--regra); font-size: 15px; align-items: baseline; }
+  .linha.cab { font-size: 12px; font-weight: 600; color: var(--texto-3); padding: 6px 0; }
+  .linha small { font-size: 13px; color: var(--texto-3); }
+  .quem .linha span:first-child { display: flex; flex-direction: column; gap: 2px; }
+  .linha .d { text-align: right; }
+  .linha.escondida { display: none; }
+  .mais { align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid var(--tinta); background: none; color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  .caixa { margin-top: 56px; padding: 24px; background: #efeadf; display: flex; flex-direction: column; gap: 14px; }
+  .caixa h2 { font-size: 26px; }
+  .caixa p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .caixa p strong { color: var(--tinta); }
+
+  .limites { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .limites strong { color: var(--tinta); }
+
+  aside { display: flex; flex-direction: column; gap: 24px; margin-top: 4px; position: sticky; top: 24px; }
+  .lado { border-top: 1px solid var(--regra); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .lado.principal { border-top: 2px solid var(--verde); gap: 12px; }
+  .lado.principal .rotulo { color: var(--verde); }
+  .lado.principal p:not(.rotulo) { font-size: 14px; color: var(--texto-2); }
+  .lado p { margin: 0; }
+  .lado ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .botao-linha {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+    border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 14px;
+  }
+  .botao-linha:hover { background: var(--tinta); color: var(--papel); }
+
+  @media (max-width: 980px) {
+    .colunas { grid-template-columns: minmax(0, 1fr); gap: 48px 0; }
+    aside { position: static; max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .analise { padding-top: 24px; padding-bottom: 56px; }
+    h1 { font-size: 36px; }
+    .resposta { padding: 18px; }
+    .resposta p:last-child { font-size: 20px; }
+    .parte h2 { font-size: 25px; }
+    .caixa { padding: 18px; }
+    .caixa h2 { font-size: 23px; }
+    .cartao dl { grid-template-columns: 118px minmax(0, 1fr); }
+    .cartao dt { font-size: 34px; }
+    .barras { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 8px; }
+    .linha { grid-template-columns: minmax(0, 1fr) 72px 80px; gap: 8px; font-size: 14px; }
+    .colunas-ano, .eixo-ano { gap: 4px; }
+    .coluna strong { font-size: 12px; }
+    .coluna i { width: 78%; }
+  }
+
+  /* Colunas empilhadas: de cada R$ 100, para quê. */
+  .pilha { width: 64%; height: 84%; display: flex; flex-direction: column; }
+  .pilha i { display: block; width: 100%; }
+  .pilha i.resto { background: #d9d2c0; }
+  .pilha i.base { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box;
+                  font-style: normal; font-size: 13px; font-weight: 700; color: var(--papel); }
+  .legenda i.resto { background: #d9d2c0; }
+  .cidades .linha { grid-template-columns: minmax(0, 1fr) 150px 110px; }
+  .grupos .linha { grid-template-columns: minmax(0, 1fr) 120px 170px; }
+  .grupos .linha span:first-child { display: flex; flex-direction: column; gap: 2px; }
+  .repasse .linha { grid-template-columns: minmax(0, 1fr) 130px 100px 100px; }
+  .repasse .linha span:first-child, .indicadores .linha span { display: flex; flex-direction: column; gap: 2px; }
+  .indicadores .linha { grid-template-columns: minmax(0, 1fr) 130px 130px; align-items: start; }
+  .indicadores .linha .d { align-items: flex-end; }
+  .coluna > i.base { width: 64%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box;
+                     font-style: normal; font-size: 13px; font-weight: 700; color: var(--papel); }
+  @media (max-width: 640px) {
+    .pilha { width: 82%; }
+    .pilha i.base { font-size: 11px; }
+    .coluna strong { font-size: 10px; }
+    .cidades .linha { grid-template-columns: minmax(0, 1fr) 84px 70px; }
+    .grupos .linha { grid-template-columns: minmax(0, 1fr) 76px 90px; }
+    .repasse .linha { grid-template-columns: minmax(0, 1fr) 78px 62px 62px; }
+    .indicadores .linha { grid-template-columns: minmax(0, 1fr) 84px 84px; }
+  }
+</style>

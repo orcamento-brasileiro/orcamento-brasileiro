@@ -11,6 +11,10 @@ Usa dois deles:
   órgãos do estado e outros.
 - EmendasParlamentares.csv: a área (função) de cada emenda, ligada pelo código da emenda.
 
+Até 2024, a saúde paga pelo repasse fundo a fundo aparece como paga ao "BANCO DO BRASIL SA", em
+Brasília, que é só o banco pagador. Esses pagamentos são rateados entre os fundos de saúde que de
+fato receberam, pelas planilhas do Fundo Nacional de Saúde (fns.py).
+
 Saída em site/public/data/indicadores/emendas.json:
     {"fonte", "anos": [...],
      "mun": {ibge: {ano: [total, prefeitura, entidades e empresas, estado e outros]}},
@@ -29,6 +33,7 @@ import zipfile
 from collections import defaultdict
 
 from . import cidades as c
+from . import fns
 from .fontes import CONTEXTO_TLS, USER_AGENT
 from .rfb import casador
 
@@ -73,6 +78,9 @@ def main() -> None:
     por_autor: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
     por_area: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
     sem_cidade = 0.0
+    divisor = fns.ler()
+    if not divisor:
+        print("aviso: sem as planilhas do FNS (uv run fns), a saúde paga pelo Banco do Brasil fica em Brasília")
     for r in linhas(z, "EmendasParlamentares_PorFavorecido.csv"):
         ano = r["Ano/Mês"][:4]
         if not ano.isdigit() or int(ano) < PRIMEIRO_ANO:
@@ -83,17 +91,27 @@ def main() -> None:
         if not ibge:
             sem_cidade += v
             continue
-        g = grupo(r["Natureza Jurídica"])
-        for chave in (ibge, ibge[:2]):
-            t = mun[chave][ano]
-            t[0] += v
-            t[g] += v
-            # Órgãos estaduais e federais ficam quase sempre na capital e atendem o estado inteiro: entram
-            # nos autores e áreas do estado, não nos da cidade onde têm sede.
-            if g == 3 and len(chave) == 7:
-                continue
-            por_autor[chave][ano][r["Nome do Autor da Emenda"].strip() or "Sem informação"] += v
-            por_area[chave][ano][area_da_emenda.get(r["Código da Emenda"], "") or "Sem informação"] += v
+        area = area_da_emenda.get(r["Código da Emenda"], "") or "Sem informação"
+        # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo; o destino vem do FNS.
+        destinos = [(ibge, grupo(r["Natureza Jurídica"]), v)]
+        if r["Código do Favorecido"].strip() == fns.BANCO_DO_BRASIL and area == "Saúde":
+            te = r["Tipo de Emenda"]
+            tipo = ("Comissão" if "Comiss" in te else "Bancada" if "Bancada" in te else "Relator" if "Relator" in te
+                    else "Individual" if "Individual" in te else "outro")
+            partes = divisor.partes(int(ano), tipo, r["Nome do Autor da Emenda"])
+            if partes:
+                destinos = [(p.ibge, grupo(p.natureza), v * p.fracao) for p in partes]
+        for ibge_destino, g, valor in destinos:
+            for chave in (ibge_destino, ibge_destino[:2]):
+                t = mun[chave][ano]
+                t[0] += valor
+                t[g] += valor
+                # Órgãos estaduais e federais ficam quase sempre na capital e atendem o estado inteiro: entram
+                # nos autores e áreas do estado, não nos da cidade onde têm sede.
+                if g == 3 and len(chave) == 7:
+                    continue
+                por_autor[chave][ano][r["Nome do Autor da Emenda"].strip() or "Sem informação"] += valor
+                por_area[chave][ano][area] += valor
 
     anos = sorted({a for x in mun.values() for a in x})
     recentes = anos[-2:]

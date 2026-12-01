@@ -321,9 +321,9 @@ class OutrosPaises(unittest.TestCase):
 </message:DataSet>""")
         p = df.ler_fmi(extra, 2025)
         self.assertEqual({k: p["mundo"][k] for k in ("n", "divida", "juros")}, {"n": 3, "divida": 2, "juros": 2})   # Japão, Brasil e Egito
-        self.assertEqual(p["mundo"]["pontos"], [[85.0, 9.8], [93.3, 7.3], [204.8, 0.2]])   # um ponto por país, sem nome
+        self.assertEqual(p["mundo"]["pontos"], [["EGY", 85.0, 9.8], ["BRA", 93.3, 7.3], ["JPN", 204.8, 0.2]])   # um ponto por país
         self.assertEqual([linha[0] for linha in p["lista"]], ["JPN", "BRA"])  # o Egito conta, mas não é do G20
-        self.assertEqual(df.ler_fmi(FMI_XML, 2025)["mundo"], {"n": 2, "divida": 2, "juros": 1, "pontos": [[93.3, 7.3], [204.8, 0.2]]})
+        self.assertEqual(df.ler_fmi(FMI_XML, 2025)["mundo"], {"n": 2, "divida": 2, "juros": 1, "pontos": [["BRA", 93.3, 7.3], ["JPN", 204.8, 0.2]]})
 
     def test_sem_o_brasil_falha(self):
         with self.assertRaises(ValueError):

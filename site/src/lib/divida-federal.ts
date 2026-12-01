@@ -54,8 +54,8 @@ export interface DocDividaFederal {
   paises?: {
     fonte: string; url: string; ano: number; atualizado: string; lista: [string, string, number, number][];
     grupo?: string;
-    /** `pontos`: um [dívida, juros] por país da base, sem nome, para o gráfico de dispersão */
-    mundo?: { n: number; divida: number; juros: number; pontos?: [number, number][] };
+    /** `pontos`: um [código do FMI, dívida, juros] por país da base, para o gráfico de dispersão */
+    mundo?: { n: number; divida: number; juros: number; pontos?: [string, number, number][] };
   };
 }
 

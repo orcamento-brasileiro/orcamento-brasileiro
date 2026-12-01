@@ -166,13 +166,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="diferenca">
             <div class="q-cab">
               <span class="q-p">Qual é a diferença entre o Tesouro e o Banco Central?</span>
-              <span class="q-r">
-                O Tesouro é o <strong>caixa do governo</strong>: recebe os impostos, paga as contas e pega emprestado quando falta. O Banco Central é o{" "}
-                <strong>banco dos bancos</strong>: decide o juro, põe e tira dinheiro de circulação e guarda os dólares do país.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>O Tesouro é o <strong>caixa do governo</strong>: recebe os impostos, paga as contas e pega emprestado quando falta. O Banco Central é o{" "}
+                <strong>banco dos bancos</strong>: decide o juro, põe e tira dinheiro de circulação e guarda os dólares do país.</p>
                 <p>Os dois são do governo federal. O Tesouro faz parte do Ministério da Fazenda. O Banco Central tem uma diretoria com mandato fixo, que não recebe ordem do ministro.</p>
                 <p>A separação existe para que quem gasta não seja quem cria o dinheiro.</p>
                 <p class="menor"><a href="/juros">Quem decide o juro →</a></p>
@@ -196,10 +194,10 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="conta-unica">
             <div class="q-cab">
               <span class="q-p">Onde o governo guarda o dinheiro?</span>
-              <span class="q-r">Em uma conta só, no Banco Central: a <strong>conta única</strong>. Em {mesDe(k.d.mes)} o saldo era de {triTexto(k.b.deve.conta_unica)}.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Em uma conta só, no Banco Central: a <strong>conta única</strong>. Em {mesDe(k.d.mes)} o saldo era de {triTexto(k.b.deve.conta_unica)}.</p>
                 <p>Todo imposto federal que entra vai para essa conta, e todo pagamento do governo sai dela. A Constituição manda que o caixa do governo federal fique no Banco Central.</p>
                 {k.liquidez && (
                   <p>
@@ -230,13 +228,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="emprestar">
             <div class="q-cab">
               <span class="q-p">O Banco Central pode emprestar dinheiro ao governo?</span>
-              <span class="q-r">
-                <strong>Não.</strong> A Constituição proíbe. O Banco Central pode comprar e vender títulos do Tesouro no mercado, mas só para controlar a quantidade de
-                dinheiro na economia e o juro.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>Não.</strong> A Constituição proíbe. O Banco Central pode comprar e vender títulos do Tesouro no mercado, mas só para controlar a quantidade de
+                dinheiro na economia e o juro.</p>
                 <p>Se pudesse, o governo cobriria qualquer gasto mandando o Banco Central criar dinheiro. Mais dinheiro atrás das mesmas coisas vira inflação.</p>
                 <p>Direto do Tesouro, o Banco Central só pode comprar títulos para pôr no lugar dos que vencem na própria carteira, pelo preço do leilão do dia.</p>
                 <p>Ele também não emite títulos próprios desde {k.d.regras.sem_titulos_proprios_desde}. Quando precisa tirar dinheiro de circulação, usa os títulos do Tesouro que tem.</p>
@@ -266,13 +262,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="tem-e-deve">
             <div class="q-cab">
               <span class="q-p">O que o Banco Central tem e o que ele deve?</span>
-              <span class="q-r">
-                Tem <strong>títulos do Tesouro</strong> ({triTexto(k.b.tem.titulos)}) e <strong>reservas em dólar</strong> ({triTexto(k.b.tem.reservas)}). Deve o caixa do
-                governo, o dinheiro que toma dos bancos e as notas em circulação.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Tem <strong>títulos do Tesouro</strong> ({triTexto(k.b.tem.titulos)}) e <strong>reservas em dólar</strong> ({triTexto(k.b.tem.reservas)}). Deve o caixa do
+                governo, o dinheiro que toma dos bancos e as notas em circulação.</p>
                 <p>A conta de um banco central é diferente da de uma empresa. A nota de real que está na sua carteira é, na contabilidade, uma dívida dele.</p>
                 <p>Do lado do que ele deve, três linhas pesam: a conta única do governo, os empréstimos que toma dos bancos e os depósitos que os bancos são obrigados a deixar lá.</p>
                 <p class="menor">As reservas aparecem aqui com {triTexto(k.b.tem.reservas)}, acima do valor do começo da página ({triTexto(k.r.reais)}), porque esta conta inclui ouro, cotas no FMI e outras aplicações em moeda estrangeira.</p>
@@ -307,13 +301,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="titulos">
             <div class="q-cab">
               <span class="q-p">Por que o Banco Central tem {triTexto(k.b.tem.titulos)} em títulos do Tesouro?</span>
-              <span class="q-r">
-                É a ferramenta de trabalho dele: boa parte está <strong>entregue aos bancos</strong> como garantia de empréstimos. De cada R$ 100 em títulos que o Tesouro
-                já emitiu, R$ {k.deCem[0]} estão com o Banco Central.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>É a ferramenta de trabalho dele: boa parte está <strong>entregue aos bancos</strong> como garantia de empréstimos. De cada R$ 100 em títulos que o Tesouro
+                já emitiu, R$ {k.deCem[0]} estão com o Banco Central.</p>
                 <p>Em três casos o Tesouro entrega títulos ao Banco Central sem receber dinheiro: para cobrir prejuízo dele, quando o patrimônio do banco chega perto de zero e quando os títulos livres caem a R$ {k.d.regras.piso_livres} de cada R$ 100 da carteira.</p>
                 <p>Em {mesDe(k.d.mes)} os títulos livres eram R$ {nf0.format(k.livresPct)} de cada R$ 100 da carteira.</p>
                 <p>O Tesouro paga juros sobre eles como sobre qualquer título. Esse juro entra no resultado do Banco Central.</p>
@@ -342,13 +334,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="compromissadas">
             <div class="q-cab">
               <span class="q-p">O que são as operações compromissadas?</span>
-              <span class="q-r">
-                São <strong>empréstimos de prazo curto</strong> que o Banco Central toma dos bancos, entregando títulos do Tesouro como garantia. Servem para tirar
-                dinheiro de circulação. Em {mesDe(k.d.mes)} somavam {triTexto(k.b.deve.compromissadas)}.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>São <strong>empréstimos de prazo curto</strong> que o Banco Central toma dos bancos, entregando títulos do Tesouro como garantia. Servem para tirar
+                dinheiro de circulação. Em {mesDe(k.d.mes)} somavam {triTexto(k.b.deve.compromissadas)}.</p>
                 <p>Quando sobra dinheiro nos bancos, o juro entre eles cai abaixo da Selic. O Banco Central então pega esse dinheiro emprestado e paga a Selic por ele.</p>
                 <p>Sobra dinheiro, por exemplo, quando o governo gasta mais do que arrecada sem vender títulos, ou quando o Banco Central compra dólares.</p>
                 <p>Por isso gastar o saldo da conta única não evita dívida: o dinheiro que sai da conta vai parar nos bancos, e o Banco Central o recolhe com compromissadas.</p>
@@ -378,13 +368,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="na-divida">
             <div class="q-cab">
               <span class="q-p">Isso entra na dívida pública?</span>
-              <span class="q-r">
-                As compromissadas, sim: são <strong>R$ {nf0.format(k.compNaDivida)} de cada R$ 100</strong> da dívida bruta. Os títulos parados na carteira do Banco Central,
-                não, na conta brasileira.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>As compromissadas, sim: são <strong>R$ {nf0.format(k.compNaDivida)} de cada R$ 100</strong> da dívida bruta. Os títulos parados na carteira do Banco Central,
+                não, na conta brasileira.</p>
                 <p>A dívida bruta, de {triTexto(k.d.divida_bruta)}, soma os títulos do Tesouro que estão com o público, as compromissadas e o que estados e prefeituras devem.</p>
                 <p>Os títulos que o Banco Central tem e não usou ficam de fora: é o governo devendo a ele mesmo. O FMI conta todos, e por isso a dívida do Brasil aparece maior nas comparações entre países.</p>
                 <p class="menor"><a href="/divida#quanto">A dívida bruta, a líquida e a conta do FMI →</a></p>
@@ -408,13 +396,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="reservas">
             <div class="q-cab">
               <span class="q-p">O que são as reservas, e de quem são?</span>
-              <span class="q-r">
-                São <strong>US$ {nf0.format(k.r.usd)} bilhões</strong> que o Banco Central guarda em títulos de outros países, depósitos e ouro. São do Banco Central, não do
-                Tesouro: o governo não pode gastá-las no orçamento.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>São <strong>US$ {nf0.format(k.r.usd)} bilhões</strong> que o Banco Central guarda em títulos de outros países, depósitos e ouro. São do Banco Central, não do
+                Tesouro: o governo não pode gastá-las no orçamento.</p>
                 <p>Servem de seguro. Numa crise, quando o dólar dispara, o Banco Central vende dólares e garante que o país paga o que deve lá fora.</p>
                 <p>A maior parte está em títulos de governos de outros países, que rendem o juro de lá.</p>
                 <p class="menor"><a href="/divida">O que as reservas fazem com a dívida líquida →</a></p>
@@ -436,13 +422,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="dolar-sobe">
             <div class="q-cab">
               <span class="q-p">O que acontece com as contas quando o dólar sobe?</span>
-              <span class="q-r">
-                As reservas passam a valer <strong>mais em reais</strong>. Cada 10% de alta do dólar soma cerca de {triTexto(k.cada10)} ao que o Banco Central tem. Quando o
-                dólar cai, acontece o contrário.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>As reservas passam a valer <strong>mais em reais</strong>. Cada 10% de alta do dólar soma cerca de {triTexto(k.cada10)} ao que o Banco Central tem. Quando o
+                dólar cai, acontece o contrário.</p>
                 <p>É por isso que a dívida líquida cai quando o real perde valor: a dívida é quase toda em reais, e as reservas são em dólar.</p>
                 <p>O ganho é no papel. Só vira dinheiro se o Banco Central vender os dólares.</p>
                 {k.d.swaps !== null && (
@@ -475,18 +459,18 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
           <section class="q" id="custo">
             <div class="q-cab">
               <span class="q-p">Quanto custa manter as reservas?</span>
-              {k.ultimoAnual ? (
-                <span class="q-r">
-                  Em {k.ultimoAnual.ano}, <strong>{triTexto(k.ultimoAnual.custou)}</strong>
-                  {k.ultimoAnual.custoPct !== null && <>: {reais(k.ultimoAnual.custoPct)} para cada R$ 100 guardados</>}. É o juro do dinheiro que o Banco Central deve para
-                  ter as reservas. Do outro lado da conta entra o que elas renderam, que depende do dólar.
-                </span>
-              ) : (
-                <span class="q-r">Elas rendem o juro de outros países. O dinheiro usado para comprá-las custa a Selic, que é mais alta. <strong>A diferença é o custo</strong> do seguro.</span>
-              )}
             </div>
             <div class="q-c">
               <div class="tx">
+                {k.ultimoAnual ? (
+                  <p>
+                    Em {k.ultimoAnual.ano}, <strong>{triTexto(k.ultimoAnual.custou)}</strong>
+                    {k.ultimoAnual.custoPct !== null && <>: {reais(k.ultimoAnual.custoPct)} para cada R$ 100 guardados</>}. É o juro do dinheiro que o Banco Central deve para
+                    ter as reservas. Do outro lado da conta entra o que elas renderam, que depende do dólar.
+                  </p>
+                ) : (
+                  <p>Elas rendem o juro de outros países. O dinheiro usado para comprá-las custa a Selic, que é mais alta. <strong>A diferença é o custo</strong> do seguro.</p>
+                )}
                 <p>Para comprar dólares, o Banco Central põe reais em circulação. Para o juro não cair, recolhe esses reais com compromissadas, pagando a Selic.</p>
                 <p>O que as reservas rendem, em reais, soma o juro que elas pagam lá fora e a mudança do preço do dólar. Com o dólar em alta, o rendimento passa do custo. Com o dólar em queda, fica abaixo.</p>
                 {k.ultimoAnual && (
@@ -530,13 +514,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
             <section class="q" id="resultado">
               <div class="q-cab">
                 <span class="q-p">O Banco Central dá lucro?</span>
-                <span class="q-r">
-                  Depende do dólar.{k.anterior && <> Em {k.anterior.ano} teve <strong>{lucroOuPrejuizo(k.anterior.lucro)}</strong>.</>} Em {k.ultimo.ano},{" "}
-                  <strong>{lucroOuPrejuizo(k.ultimo.lucro)}</strong>.
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>Depende do dólar.{k.anterior && <> Em {k.anterior.ano} teve <strong>{lucroOuPrejuizo(k.anterior.lucro)}</strong>.</>} Em {k.ultimo.ano},{" "}
+                  <strong>{lucroOuPrejuizo(k.ultimo.lucro)}</strong>.</p>
                   <p>O Banco Central recebe juros dos títulos do Tesouro e das reservas. Paga juros nas compromissadas e sobre a conta única. E ganha ou perde, no papel, toda vez que o dólar muda de preço.</p>
                   {k.ultimoAnual && k.ultimoAnual.ano === k.ultimo.ano ? (
                     <p>
@@ -568,13 +550,11 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
             <section class="q" id="destino">
               <div class="q-cab">
                 <span class="q-p">Para onde vai o lucro, e quem cobre o prejuízo?</span>
-                <span class="q-r">
-                  O lucro vai para o <strong>Tesouro</strong>, que só pode usá-lo para pagar dívida. A parte que veio do dólar fica guardada numa reserva. O prejuízo sai primeiro
-                  dessa reserva, depois do patrimônio do banco, e o que faltar o Tesouro cobre com títulos.
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p>O lucro vai para o <strong>Tesouro</strong>, que só pode usá-lo para pagar dívida. A parte que veio do dólar fica guardada numa reserva. O prejuízo sai primeiro
+                  dessa reserva, depois do patrimônio do banco, e o que faltar o Tesouro cobre com títulos.</p>
                   <p>A regra é de uma lei de 2019. Antes dela, o ganho com o dólar ia inteiro para o Tesouro, e a perda era coberta por ele.</p>
                   <p>O patrimônio do banco só cobre prejuízo até sobrar R$ {nf2.format(k.d.regras.piso_patrimonio)} para cada R$ 100 do que ele tem.{k.cobertos.length > 0 && ` Em ${lista.format(k.cobertos.map(String))}, a reserva e o patrimônio não bastaram, e o Tesouro cobriu o resto.`}</p>
                   {k.ultimo.lucro < 0 && Math.abs(k.ultimo.tesouro) < 0.05 && (
@@ -705,10 +685,8 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
 
   /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-cab { padding: 22px 0 4px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
-  .q-r strong { color: var(--tinta); }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -807,7 +785,7 @@ const descricao = "O Tesouro é o caixa do governo e o Banco Central cuida da mo
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { padding: 16px 0 2px; }
     .q-p { font-size: 20px; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .fig { padding: 16px 14px; }

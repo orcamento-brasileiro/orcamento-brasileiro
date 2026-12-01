@@ -213,10 +213,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="o-que-e">
             <div class="q-cab">
               <span class="q-p">O que é um gasto obrigatório?</span>
-              <span class="q-r">É o que uma lei ou a Constituição <strong>manda pagar</strong>. O orçamento do ano só registra a conta. Não escolhe se paga.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>É o que uma lei ou a Constituição <strong>manda pagar</strong>. O orçamento do ano só registra a conta. Não escolhe se paga.</p>
                 <p>Quando alguém cumpre as regras para se aposentar, o INSS tem de pagar. Não importa se a arrecadação do ano foi boa ou ruim, nem o que o orçamento previu.</p>
                 <p>O mesmo vale para o salário do servidor, o seguro-desemprego, o <Termo id="bpc" /> e o Bolsa Família. Quem tem direito recebe.</p>
                 <p>Por isso o orçamento não decide esses gastos: ele faz uma estimativa. Se a estimativa vier baixa, o governo paga do mesmo jeito e tem de cortar em outro lugar.</p>
@@ -241,12 +241,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="quanto">
             <div class="q-cab">
               <span class="q-p">Quanto do orçamento já vem decidido?</span>
-              <span class="q-r">
-                Mais de <strong>R$ {nf0.format(Math.floor(k.cObrigatorio))} de cada R$ 100</strong> gastos em {k.ano}. Sobraram {rs(k.cEscolha)} para o governo e o Congresso escolherem.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Mais de <strong>R$ {nf0.format(Math.floor(k.cObrigatorio))} de cada R$ 100</strong> gastos em {k.ano}. Sobraram {rs(k.cEscolha)} para o governo e o Congresso escolherem.</p>
                 <p>Em {k.ano} o governo federal gastou {biTexto(k.total)}, sem contar os juros da dívida. Desse total, {biTexto(k.obrigatorio)} eram gastos obrigatórios.</p>
                 <p>O que sobrou para escolher foram {biTexto(k.escolha)}. É daí que saem as obras, o custeio das universidades, a pesquisa, a manutenção das estradas e o funcionamento dos órgãos.</p>
                 <p>É também daí que sai o corte quando o dinheiro não dá. Quando o governo segura gasto no meio do ano, é nessa parte que ele mexe.</p>
@@ -270,10 +268,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="para-onde">
             <div class="q-cab">
               <span class="q-p">Para onde vai esse dinheiro?</span>
-              <span class="q-r">Quase metade vai para o <strong>INSS</strong>. Depois vêm os servidores, a saúde, o Bolsa Família e o BPC.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Quase metade vai para o <strong>INSS</strong>. Depois vêm os servidores, a saúde, o Bolsa Família e o BPC.</p>
                 <p>O INSS sozinho custou {biTexto(k.inss)} em {k.ano}. É {vezes(k.inss / k.escolha)} tudo o que o governo pôde escolher.</p>
                 <p>Os servidores vêm em seguida: {biTexto(k.v("pessoal"))}, contando quem trabalha, quem se aposentou e os pensionistas, nos três poderes.</p>
                 <p>A saúde aparece aqui pela parte obrigatória, que em boa parte são repasses para estados e prefeituras manterem hospitais e postos. O <Termo id="fundeb">Fundeb</Termo> é a parte federal do dinheiro da educação básica.</p>
@@ -307,10 +305,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="inss">
             <div class="q-cab">
               <span class="q-p">Quem recebe do INSS?</span>
-              <span class="q-r">São <strong>{mi(k.p.beneficios)} de benefícios</strong> pagos todo mês. {maiuscula(extenso(k.emDez))} de cada dez valem exatamente um salário mínimo.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>São <strong>{mi(k.p.beneficios)} de benefícios</strong> pagos todo mês. {maiuscula(extenso(k.emDez))} de cada dez valem exatamente um salário mínimo.</p>
                 <p>
                   Em {mesDe(k.p.mes)} o INSS pagou {mi(k.p.beneficios)} de benefícios: {mi(k.p.rgps)} de aposentadorias, pensões e auxílios e{" "}
                   {mi(k.p.assistenciais)} de BPC, que é pago pelo INSS mas não exige contribuição.
@@ -345,13 +343,11 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="contribuicao">
             <div class="q-cab">
               <span class="q-p">A contribuição paga as aposentadorias?</span>
-              <span class="q-r">
-                Não toda. De cada R$ 100 pagos em {k.ano}, <strong>R$ {k.coberturaHoje.cobre}</strong> vieram da contribuição de trabalhadores e empresas.
-                Os outros R$ {100 - k.coberturaHoje.cobre} saíram dos demais impostos e de dívida.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Não toda. De cada R$ 100 pagos em {k.ano}, <strong>R$ {k.coberturaHoje.cobre}</strong> vieram da contribuição de trabalhadores e empresas.
+                Os outros R$ {100 - k.coberturaHoje.cobre} saíram dos demais impostos e de dívida.</p>
                 <p>Quem trabalha com carteira e quem emprega pagam uma contribuição ao INSS. Em {k.ano} ela somou {biTexto(k.v("contribuicao"))}. Os benefícios custaram {biTexto(k.inss)}.</p>
                 <p>Faltaram {biTexto(k.coberturaHoje.faltou)}. Esse dinheiro saiu do resto da arrecadação e de dívida nova.</p>
                 <p>Não existe uma poupança guardada. A contribuição de quem trabalha hoje paga quem já se aposentou. Quando o número de aposentados cresce mais rápido que o de trabalhadores, a diferença aumenta.</p>
@@ -382,10 +378,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="bpc">
             <div class="q-cab">
               <span class="q-p">O que é o BPC?</span>
-              <span class="q-r">Um salário mínimo por mês para <strong>idosos e pessoas com deficiência</strong> de baixa renda, sem precisar ter contribuído. São {mi(k.p.assistenciais)} de benefícios.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Um salário mínimo por mês para <strong>idosos e pessoas com deficiência</strong> de baixa renda, sem precisar ter contribuído. São {mi(k.p.assistenciais)} de benefícios.</p>
                 <p>BPC é o Benefício de Prestação Continuada. Está na Constituição: garante um salário mínimo por mês à pessoa com deficiência e ao idoso de {k.doc.regras.bpc_idade} anos ou mais que não conseguem se manter nem ser mantidos pela família.</p>
                 <p>Não é aposentadoria: não exige contribuição. A lei define quem é de baixa renda: até um quarto de salário mínimo por pessoa da família.</p>
                 <p>
@@ -418,13 +414,11 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="servidores">
             <div class="q-cab">
               <span class="q-p">E os servidores?</span>
-              <span class="q-r">
-                Custaram <strong>{biTexto(k.v("pessoal"))}</strong> em {k.ano}.
-                {k.soEleEncolheu ? " Perto do tamanho da economia, é o único dos grandes gastos obrigatórios que encolheu." : " Perto do tamanho da economia, pesam menos do que já pesaram."}
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Custaram <strong>{biTexto(k.v("pessoal"))}</strong> em {k.ano}.
+                {k.soEleEncolheu ? " Perto do tamanho da economia, é o único dos grandes gastos obrigatórios que encolheu." : " Perto do tamanho da economia, pesam menos do que já pesaram."}</p>
                 <p>A conta inclui salários, aposentadorias e pensões dos servidores civis e dos militares, nos três poderes.</p>
                 <p>
                   Em {k.pibPessoal[0].ano}, de cada R$ 100 que o país produzia, {rs(k.pibPessoal[0].valor)} iam para os servidores federais. Em {k.ano},{" "}
@@ -468,10 +462,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="por-que-cresce">
             <div class="q-cab">
               <span class="q-p">Por que essa conta cresce todo ano sem ninguém decidir?</span>
-              <span class="q-r">Por dois motivos. Todo ano <strong>mais gente passa a receber</strong>, e o valor de cada benefício <strong>sobe junto com o salário mínimo</strong>.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Por dois motivos. Todo ano <strong>mais gente passa a receber</strong>, e o valor de cada benefício <strong>sobe junto com o salário mínimo</strong>.</p>
                 <p>O gasto obrigatório é uma multiplicação: quantas pessoas têm direito, vezes quanto cada uma recebe. Os dois números sobem sem que ninguém vote nada.</p>
                 <p><strong>Mais gente.</strong> O país está envelhecendo. Em {k.serieTodos[0][0].slice(0, 4)} o INSS pagava {mi(k.serieTodos[0][1])} de benefícios. Em {mesDe(k.p.mes)}, {mi(k.p.beneficios)}.</p>
                 <p><strong>Valor maior.</strong> {maiuscula(extenso(k.emDez))} de cada dez benefícios valem um salário mínimo. Quando o mínimo sobe, eles sobem no mesmo dia. Os outros são corrigidos pela inflação.</p>
@@ -518,12 +512,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="salario-minimo">
             <div class="q-cab">
               <span class="q-p">O que o salário mínimo tem a ver com isso?</span>
-              <span class="q-r">
-                Ele é o <strong>piso</strong> do INSS, do BPC, do abono e do seguro-desemprego. Cada R$ 1 de aumento custa cerca de R$ {nf0.format(k.cr.despesa)} milhões por ano ao governo federal.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Ele é o <strong>piso</strong> do INSS, do BPC, do abono e do seguro-desemprego. Cada R$ 1 de aumento custa cerca de R$ {nf0.format(k.cr.despesa)} milhões por ano ao governo federal.</p>
                 <p>A Constituição diz que nenhuma aposentadoria pode ser menor que o salário mínimo, e que o BPC vale um salário mínimo. O <Termo id="abono-salarial">abono</Termo> e o seguro-desemprego também usam o mínimo como piso.</p>
                 <p>O INSS paga {mi(k.umSalario)} de benefícios nesse valor. Quando o mínimo sobe R$ 1, cada um deles sobe R$ 1 por mês.</p>
                 <p>
@@ -569,13 +561,11 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="reajuste">
             <div class="q-cab">
               <span class="q-p">Quem decide o reajuste do salário mínimo?</span>
-              <span class="q-r">
-                Uma lei de 2023: a inflação mais o crescimento da economia de dois anos antes. Desde {k.m.regra.de}, o ganho acima da inflação fica{" "}
-                <strong>entre {nf1.format(k.m.regra.piso)}% e {nf1.format(k.m.regra.teto)}%</strong>.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Uma lei de 2023: a inflação mais o crescimento da economia de dois anos antes. Desde {k.m.regra.de}, o ganho acima da inflação fica{" "}
+                <strong>entre {nf1.format(k.m.regra.piso)}% e {nf1.format(k.m.regra.teto)}%</strong>.</p>
                 <p>O valor de cada ano sai por decreto do presidente, mas a conta está na lei.</p>
                 <p>
                   No fim de 2024, o Congresso aprovou um limite, que vale até {k.m.regra.ate}: o ganho acima da inflação não pode ser maior do que o crescimento do limite de gasto da{" "}
@@ -612,12 +602,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="resto">
             <div class="q-cab">
               <span class="q-p">O que acontece com o resto do orçamento?</span>
-              <span class="q-r">
-                Fica <strong>espremido</strong>. O limite de gasto cresce no máximo {nf1.format(k.teto)}% acima da inflação por ano. Quando o obrigatório cresce mais que isso, o espaço sai do que o governo escolhe.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Fica <strong>espremido</strong>. O limite de gasto cresce no máximo {nf1.format(k.teto)}% acima da inflação por ano. Quando o obrigatório cresce mais que isso, o espaço sai do que o governo escolhe.</p>
                 <p>A regra fiscal põe um limite para o gasto total. Dentro dele cabem o obrigatório e o que o governo escolhe. Se o primeiro cresce mais rápido que o limite, o segundo tem de encolher.</p>
                 {k.anosEscolha.some((x) => x.ano === 2014) && (
                   <p>Já vem acontecendo. Em 2014, de cada R$ 100 gastos, o governo escolhia {rs(Math.round((k.anosEscolha.find((x) => x.ano === 2014)?.cem ?? 0) * 10) / 10)}. Em {k.ano}, {rs(k.cEscolha)}.</p>
@@ -663,10 +651,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="quem-muda">
             <div class="q-cab">
               <span class="q-p">Quem pode mudar um gasto obrigatório?</span>
-              <span class="q-r">O <strong>Congresso</strong>, mudando a lei ou a Constituição. O governo sozinho não pode, e o orçamento do ano também não.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>O <strong>Congresso</strong>, mudando a lei ou a Constituição. O governo sozinho não pode, e o orçamento do ano também não.</p>
                 <p>Como o gasto nasce de uma lei, só outra lei muda. O governo pode propor, mas quem aprova são deputados e senadores.</p>
                 <p>O que está na Constituição é mais difícil de mudar: precisa de três de cada cinco votos, em duas votações, na Câmara e no Senado.</p>
                 <p>E mudança em benefício quase sempre vale para a frente. Quem já recebe continua recebendo. Por isso o efeito no gasto demora anos para aparecer.</p>
@@ -701,10 +689,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="ja-mudou">
             <div class="q-cab">
               <span class="q-p">O que já foi mudado?</span>
-              <span class="q-r">Em 2019, a <strong>idade mínima</strong> para se aposentar. Em 2024, o limite do reajuste do salário mínimo e o cadastro do BPC.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Em 2019, a <strong>idade mínima</strong> para se aposentar. Em 2024, o limite do reajuste do salário mínimo e o cadastro do BPC.</p>
                 <p>A reforma da Previdência de 2019 pôs na Constituição a idade mínima: {k.doc.regras.idade_homem} anos para homens e {k.doc.regras.idade_mulher} para mulheres, com regras de passagem para quem já contribuía.</p>
                 <p>
                   O efeito aparece devagar. O gasto do INSS era {rs(noPib(k.doc, "inss", 2019))} de cada R$ 100 que o país produzia em 2019. Chegou a {rs(noPib(k.doc, "inss", 2022))} em 2022.
@@ -733,13 +721,11 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
           <section class="q" id="sobra">
             <div class="q-cab">
               <span class="q-p">E o que sobra, o governo escolhe mesmo?</span>
-              <span class="q-r">
-                Nem tudo. Dos {biTexto(k.escolha)} de {k.ano}, <strong>{biTexto(k.comMinimo)}</strong> foram para saúde e educação, que têm um mínimo na Constituição.
-                E as emendas dos parlamentares saem daí.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Nem tudo. Dos {biTexto(k.escolha)} de {k.ano}, <strong>{biTexto(k.comMinimo)}</strong> foram para saúde e educação, que têm um mínimo na Constituição.
+                E as emendas dos parlamentares saem daí.</p>
                 <p>
                   A Constituição manda o governo federal gastar em saúde pelo menos {k.doc.regras.saude_minimo}% da receita que fica com ele, e em educação pelo menos{" "}
                   {k.doc.regras.educacao_minimo}% dos impostos. Parte desse gasto aparece como escolha, mas o total não pode ficar abaixo do mínimo.
@@ -867,10 +853,8 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
 
   /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-cab { padding: 22px 0 4px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
-  .q-r strong { color: var(--tinta); }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -983,7 +967,7 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { padding: 16px 0 2px; }
     .q-p { font-size: 20px; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .fig { padding: 16px 14px; }

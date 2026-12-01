@@ -166,13 +166,11 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="o-que-e">
             <div class="q-cab">
               <span class="q-p">O que é crédito com regra do governo?</span>
-              <span class="q-r">
-                É o empréstimo em que uma lei ou norma diz <strong>de onde vem o dinheiro, para que ele serve ou qual é o juro</strong>. O nome oficial é crédito direcionado. O resto é
-                crédito livre: o banco empresta a quem quiser, pelo juro que combinar.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>É o empréstimo em que uma lei ou norma diz <strong>de onde vem o dinheiro, para que ele serve ou qual é o juro</strong>. O nome oficial é crédito direcionado. O resto é
+                crédito livre: o banco empresta a quem quiser, pelo juro que combinar.</p>
                 <p>O financiamento da casa própria com dinheiro da poupança é crédito com regra. O empréstimo para plantar a safra e o do BNDES também.</p>
                 <p>O cartão de crédito, o cheque especial, o crédito pessoal e o capital de giro das empresas são crédito livre.</p>
               </div>
@@ -195,10 +193,10 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="quanto-tem-regra">
             <div class="q-cab">
               <span class="q-p">Quanto do crédito do país tem regra?</span>
-              <span class="q-r"><strong>{triTexto(k.s.direcionado)}</strong> de {triTexto(k.s.total)} emprestados em {mesDe(k.d.mes)}. São {deCem(k.agora.direcionado)} de cada R$ 100.</span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>{triTexto(k.s.direcionado)}</strong> de {triTexto(k.s.total)} emprestados em {mesDe(k.d.mes)}. São {deCem(k.agora.direcionado)} de cada R$ 100.</p>
                 <p>O total é tudo o que pessoas e empresas deviam aos bancos naquele mês, somando o crédito com regra e o livre.</p>
                 <p>A casa própria é a maior parte do crédito com regra: R$ {k.imobCem} de cada R$ 100 emprestados no país.</p>
               </div>
@@ -219,13 +217,11 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="para-que">
             <div class="q-cab">
               <span class="q-p">Para que serve esse crédito?</span>
-              <span class="q-r">
-                A maior parte é para <strong>{k.paraQue[0].nome.toLowerCase()}</strong>: {triTexto(k.paraQue[0].valor)}. Depois vêm{" "}
-                {lista.format(k.paraQue.slice(1, 3).map((x) => `${minuscula(x.nome)} (${triTexto(x.valor)})`))}.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>A maior parte é para <strong>{k.paraQue[0].nome.toLowerCase()}</strong>: {triTexto(k.paraQue[0].valor)}. Depois vêm{" "}
+                {lista.format(k.paraQue.slice(1, 3).map((x) => `${minuscula(x.nome)} (${triTexto(x.valor)})`))}.</p>
                 <p>As pessoas devem {triTexto(k.s.pessoas)} desse crédito, quase tudo em financiamento de imóvel e em crédito rural. As empresas devem {triTexto(k.s.empresas)}.</p>
                 <p class="menor"><a href="/bndes">Quem pega empréstimo do BNDES, e com que juro →</a></p>
               </div>
@@ -245,13 +241,11 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="sempre-foi">
             <div class="q-cab">
               <span class="q-p">Sempre foi desse tamanho?</span>
-              <span class="q-r">
-                Não.{k.primeiro.regra !== null && <> Era <strong>{deCem(k.primeiro.regra)} de cada R$ 100</strong> em {k.primeiro.ano}.</>}
-                {k.picoRegra && <> Chegou a {deCem(k.picoRegra.valor)} em {k.picoRegra.ano}.</>} Hoje são {deCem(k.agora.direcionado)}.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Não.{k.primeiro.regra !== null && <> Era <strong>{deCem(k.primeiro.regra)} de cada R$ 100</strong> em {k.primeiro.ano}.</>}
+                {k.picoRegra && <> Chegou a {deCem(k.picoRegra.valor)} em {k.picoRegra.ano}.</>} Hoje são {deCem(k.agora.direcionado)}.</p>
                 <p>
                   O crédito com regra ganhou espaço depois da crise de 2008.
                   {k.crise && <> Só de 2008 para 2009, foi de {deCem(k.crise.regraAntes)} para {deCem(k.crise.regraDepois)} de cada R$ 100.</>}
@@ -286,13 +280,11 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="bancos-publicos">
             <div class="q-cab">
               <span class="q-p">Quanto os bancos públicos emprestam?</span>
-              <span class="q-r">
-                <strong>{triTexto(k.d.bancos.publico)}</strong>: {deCem(k.agora.publico)} de cada R$ 100 emprestados no país.
-                {k.picoPublico && k.picoPublico.valor > k.agora.publico + 2 && ` Já foram ${deCem(k.picoPublico.valor)}, em ${k.picoPublico.ano}.`}
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>{triTexto(k.d.bancos.publico)}</strong>: {deCem(k.agora.publico)} de cada R$ 100 emprestados no país.
+                {k.picoPublico && k.picoPublico.valor > k.agora.publico + 2 && ` Já foram ${deCem(k.picoPublico.valor)}, em ${k.picoPublico.ano}.`}</p>
                 <p>
                   Banco público é o que tem o governo federal ou o de um estado como dono da maior parte. Os maiores são a Caixa, o Banco do Brasil e o BNDES. Há também os bancos do Nordeste
                   e da Amazônia e os bancos de alguns estados.
@@ -328,12 +320,10 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="mesma-coisa">
             <div class="q-cab">
               <span class="q-p">Banco público e crédito com regra são a mesma coisa?</span>
-              <span class="q-r">
-                <strong>Não.</strong> Banco privado também empresta com regra, e banco público também empresta no crédito livre. Mas a maior parte do crédito com regra sai de banco público.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p><strong>Não.</strong> Banco privado também empresta com regra, e banco público também empresta no crédito livre. Mas a maior parte do crédito com regra sai de banco público.</p>
                 <p>Todo banco que recebe depósitos é obrigado a destinar uma parte ao crédito rural, e parte da poupança ao financiamento de imóveis. Vale para banco público e privado.</p>
                 <p>E o cheque especial da Caixa ou o cartão do Banco do Brasil são crédito livre, como os de qualquer banco.</p>
                 <p>
@@ -367,12 +357,10 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="mais-baixo">
             <div class="q-cab">
               <span class="q-p">O juro é mais baixo?</span>
-              <span class="q-r">
-                Bem mais. Para cada R$ 100 emprestados com regra paga-se, em média, <strong>{reais(k.j.direcionado)} de juro por ano</strong>. No crédito livre, {reais(k.j.livre)}.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Bem mais. Para cada R$ 100 emprestados com regra paga-se, em média, <strong>{reais(k.j.direcionado)} de juro por ano</strong>. No crédito livre, {reais(k.j.livre)}.</p>
                 {k.j.selic !== null && k.j.imobiliario < k.j.selic && k.j.rural_pessoas < k.j.selic && (
                   <p>O financiamento da casa própria e o crédito rural das pessoas ficam abaixo da Selic, o juro básico da economia.</p>
                 )}
@@ -409,13 +397,11 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="em-dia">
             <div class="q-cab">
               <span class="q-p">Quem pega esse crédito paga em dia?</span>
-              <span class="q-r">
-                Mais do que no crédito livre: <strong>{reais(k.a.direcionado)} de cada R$ 100</strong> estavam em atraso em {mesDe(k.d.mes)}, contra {reais(k.a.livre)} no livre.
-                {k.dobrou && k.antes && ` Mas o atraso dobrou desde ${k.antes.ano}.`}
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Mais do que no crédito livre: <strong>{reais(k.a.direcionado)} de cada R$ 100</strong> estavam em atraso em {mesDe(k.d.mes)}, contra {reais(k.a.livre)} no livre.
+                {k.dobrou && k.antes && ` Mas o atraso dobrou desde ${k.antes.ano}.`}</p>
                 <p>O atraso é menor porque boa parte desse crédito tem garantia: o imóvel, no financiamento da casa, e a safra ou a terra, no crédito rural.</p>
                 {k.antes && <p>Em dezembro de {k.antes.ano} eram {reais(k.antes.valor)} de cada R$ 100.</p>}
                 <p class="menor">Entra na conta o empréstimo que tem pelo menos uma parcela atrasada há mais de 90 dias.</p>
@@ -441,12 +427,10 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="de-onde">
             <div class="q-cab">
               <span class="q-p">De onde vem o dinheiro?</span>
-              <span class="q-r">
-                Da <strong>poupança, do FGTS, de fundos públicos e de uma parte dos depósitos</strong> que os bancos são obrigados a emprestar. O Tesouro entra pagando a diferença de juro.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Da <strong>poupança, do FGTS, de fundos públicos e de uma parte dos depósitos</strong> que os bancos são obrigados a emprestar. O Tesouro entra pagando a diferença de juro.</p>
                 <p>Quem deixa dinheiro na poupança ou tem saldo no FGTS recebe um juro baixo. É isso que permite emprestar com juro baixo do outro lado.</p>
                 <p>Quando o juro ainda fica alto para quem toma o empréstimo, o Tesouro paga ao banco a diferença entre o juro de mercado e o que o cliente paga. Essa despesa está no orçamento.</p>
               </div>
@@ -473,13 +457,11 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
             <section class="q" id="quanto-custa">
               <div class="q-cab">
                 <span class="q-p">Quanto isso custa ao governo?</span>
-                <span class="q-r">
-                  <strong>{triTexto(k.custo.total)} em {k.sub.ano}</strong>, pela conta do próprio governo. {triTexto(k.sub.financeiros)} ele pagou ou assumiu como dívida. Os outros{" "}
-                  {triTexto(k.sub.crediticios)} ninguém desembolsa, e não aparecem no orçamento.
-                </span>
               </div>
               <div class="q-c">
                 <div class="tx">
+                  <p><strong>{triTexto(k.custo.total)} em {k.sub.ano}</strong>, pela conta do próprio governo. {triTexto(k.sub.financeiros)} ele pagou ou assumiu como dívida. Os outros{" "}
+                  {triTexto(k.sub.crediticios)} ninguém desembolsa, e não aparecem no orçamento.</p>
                   <p>O que o Tesouro paga em dinheiro: a diferença de juro do Plano Safra e do Pronaf e o dinheiro do Minha Casa Minha Vida.</p>
                   <p>O FCVS é diferente: é dívida de financiamentos antigos da casa própria, que o governo assume. Entra na conta, mas não é pagamento em dinheiro.</p>
                   <p>O que não aparece no orçamento é o custo de emprestar dinheiro de fundos públicos por menos do que o governo paga para pegar emprestado. Ninguém desembolsa: o fundo só rende menos do que poderia.</p>
@@ -515,12 +497,10 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
           <section class="q" id="mexe-no-juro">
             <div class="q-cab">
               <span class="q-p">Isso mexe no juro de quem não tem crédito com regra?</span>
-              <span class="q-r">
-                Há quem diga que sim. Quando o Banco Central sobe a Selic, o crédito com regra <strong>quase não sente</strong>. Para segurar os preços, o juro do resto teria de subir mais.
-              </span>
             </div>
             <div class="q-c">
               <div class="tx">
+                <p>Há quem diga que sim. Quando o Banco Central sobe a Selic, o crédito com regra <strong>quase não sente</strong>. Para segurar os preços, o juro do resto teria de subir mais.</p>
                 <p>É uma das explicações mais citadas para o juro alto do Brasil. Não há uma conta oficial que diga quanto pesa.</p>
                 <p>O outro lado do argumento: sem esse crédito, casa própria, lavoura e investimento de longo prazo ficariam sem financiamento com o juro que o mercado cobra.</p>
                 <p class="menor"><a href="/juros">Por que o juro do Brasil é tão alto? →</a></p>
@@ -646,10 +626,8 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
 
   /* Uma pergunta, sempre aberta: a pergunta e a resposta curta em cima, o resto logo abaixo. */
   .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
-  .q-cab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; align-items: baseline; padding: 20px 0 10px; }
+  .q-cab { padding: 22px 0 4px; }
   .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-  .q-r { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
-  .q-r strong { color: var(--tinta); }
   .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
   .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
@@ -747,7 +725,7 @@ const descricao = "Quanto do crédito do Brasil tem juro, destino ou origem defi
     .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
-    .q-cab { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 0 8px; }
+    .q-cab { padding: 16px 0 2px; }
     .q-p { font-size: 20px; }
     .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
     .fig { padding: 16px 14px; }

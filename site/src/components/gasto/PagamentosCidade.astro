@@ -95,7 +95,7 @@ const semFolha = p ? diferenca < -0.05 && p.outros.folha < 0.1 * p.pago : false;
       {p.credores.length > 0 && (
         <div class="lista">
           <h3>Os {p.credores.length} fornecedores que mais receberam</h3>
-          <ol>
+          <ol data-lista-longa="Ver os {n} fornecedores">
             {p.credores.map((x) => (
               <li>
                 <div>

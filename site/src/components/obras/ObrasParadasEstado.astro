@@ -69,7 +69,7 @@ const primeira = d?.datas[0] ?? "";
     {d.n > 0 && (
       <div class="dados">
         <h3>Quem paga as obras paradas</h3>
-        <ul class="barras">
+        <ul class="barras" data-lista-longa="Ver os {n} órgãos">
           {d.quemPaga.map((q, k) => (
             <li>
               <span class="lb-linha"><span>{q.nome}</span><strong class="num" title={`Custariam ${moedaCompleta(q.previsto)}`}>{nf.format(q.n)} · {moedaCurta(q.previsto)}</strong></span>
@@ -80,7 +80,7 @@ const primeira = d?.datas[0] ?? "";
         {cidades.length > 1 && (
           <>
             <h3>As cidades com mais obras paradas</h3>
-            <ol class="cidades">
+            <ol class="cidades" data-lista-longa="Ver as {n} cidades">
               {cidades.map((c) => (
                 <li>
                   <a href={caminhoCidade(c.cidade!)}>{c.cidade!.nome}</a>

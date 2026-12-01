@@ -53,7 +53,9 @@ export interface DocDividaFederal {
    * de `grupo` (o G20); `mundo` é a posição do Brasil entre os `n` países da base. */
   paises?: {
     fonte: string; url: string; ano: number; atualizado: string; lista: [string, string, number, number][];
-    grupo?: string; mundo?: { n: number; divida: number; juros: number };
+    grupo?: string;
+    /** `pontos`: um [dívida, juros] por país da base, sem nome, para o gráfico de dispersão */
+    mundo?: { n: number; divida: number; juros: number; pontos?: [number, number][] };
   };
 }
 

@@ -91,7 +91,27 @@ function calcular(d: DocDividaFederal) {
     const porDivida = [...lista].sort((a, b) => b.divida - a.divida);
     const porJuros = [...lista].sort((a, b) => b.juros - a.juros);
     const iDez = d.meses.indexOf(`${p.ano}-12`);
+    // A dispersão: quanto cada país deve (x) e quanto paga de juros (y). O quadro vai de 0 a 220% de dívida e de
+    // -1% a 10,5% de juros; quem recebe mais juros do que paga (fundos do petróleo) fica fora dele.
+    const X = (v: number) => 30 + (Math.min(Math.max(v, 0), 220) / 220) * 300;
+    const Y = (v: number) => 262 - ((v + 1) / 11.5) * 252;
+    const cabe = (ponto: [number, number]) => ponto[0] <= 220 && ponto[1] >= -1 && ponto[1] <= 10.5;
+    // Onde o nome fica em relação ao ponto: [dx, dy, alinhamento]. Só alguns, para os nomes não se atropelarem.
+    const NOMES: Record<string, [number, number, "start" | "end"]> = {
+      BRA: [8, -7, "start"], JPN: [-7, -7, "end"], ITA: [7, -4, "start"], USA: [-7, -6, "end"],
+      IND: [7, 3, "start"], ZAF: [-7, -4, "end"], CHN: [7, 11, "start"], TUR: [7, -5, "start"],
+    };
+    const todos = p.mundo?.pontos ?? null;
+    const noQuadro = todos ? todos.filter(cabe) : [];
+    const dispersao = todos && todos.length >= 30 ? {
+      n: todos.length, fora: todos.length - noQuadro.length,
+      pontos: noQuadro.map(([divida, juros]) => ({ x: X(divida), y: Y(juros) })),
+      grupo: lista.filter((l) => cabe([l.divida, l.juros])).map((l) => ({ ...l, x: X(l.divida), y: Y(l.juros), nome_em: NOMES[l.cod] ?? null })),
+      eixoX: [0, 50, 100, 150, 200].map((v) => ({ v, x: X(v) })),
+      eixoY: [0, 2, 4, 6, 8, 10].map((v) => ({ v, y: Y(v) })),
+    } : null;
     return {
+      dispersao,
       ano: p.ano, fonte: p.fonte, url: p.url, atualizado: p.atualizado, n: lista.length, brasil, porDivida, porJuros,
       g20: p.grupo === "G20", mundo: p.mundo ?? null,
       posDivida: porDivida.indexOf(brasil) + 1, posJuros: porJuros.indexOf(brasil) + 1,
@@ -538,6 +558,38 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                         </ol>
                       </div>
                     </div>
+                    {k.paises.dispersao && (
+                      <div class="fig">
+                        <span class="fig-t">Dever muito não é pagar muito. Cada ponto é um país, em {k.paises.ano}</span>
+                        <svg class="d-disp" viewBox="0 0 340 300" role="img" aria-label={`Gráfico de dispersão de ${k.paises.dispersao.n} países: quanto cada um deve e quanto paga de juros, em % do PIB. O Brasil deve ${nf0.format(k.paises.brasil.divida)}% e paga ${nf1.format(k.paises.brasil.juros)}%, perto do topo; o Japão deve mais que o dobro e paga quase nada.`}>
+                          {k.paises.dispersao.eixoY.map((t) => (
+                            <>
+                              <line class:list={["d-grade", { "d-zero": t.v === 0 }]} x1="30" x2="330" y1={t.y} y2={t.y}></line>
+                              <text class="d-eixo" x="25" y={t.y + 3.5} text-anchor="end">{t.v}%</text>
+                            </>
+                          ))}
+                          {k.paises.dispersao.eixoX.map((t) => (
+                            <>
+                              <line class="d-grade" x1={t.x} x2={t.x} y1="10" y2="262"></line>
+                              <text class="d-eixo" x={t.x} y="276" text-anchor="middle">{t.v}%</text>
+                            </>
+                          ))}
+                          <text class="d-titulo" x="32" y="20">↑ paga de juros, em % do PIB</text>
+                          <text class="d-titulo" x="330" y="294" text-anchor="end">deve, em % do PIB →</text>
+                          {k.paises.dispersao.pontos.map((pt) => <circle class="d-mundo" cx={pt.x} cy={pt.y} r="2.6"></circle>)}
+                          {k.paises.dispersao.grupo.filter((g) => !g.brasil).map((g) => <circle class="d-grupo" cx={g.x} cy={g.y} r="4.2"></circle>)}
+                          {k.paises.dispersao.grupo.filter((g) => g.brasil).map((g) => <circle class="d-brasil" cx={g.x} cy={g.y} r="6"></circle>)}
+                          {k.paises.dispersao.grupo.filter((g) => g.nome_em).map((g) => (
+                            <text class:list={["d-nome", { "d-nome-br": g.brasil }]} x={g.x + g.nome_em![0]} y={g.y + g.nome_em![1]} text-anchor={g.nome_em![2]}>{g.nome}</text>
+                          ))}
+                        </svg>
+                        <ul class="leg" aria-hidden="true"><li><i class="l-ti d-bola"></i>Brasil</li><li><i class="l-vd d-bola"></i>Outros países do G20</li><li><i class="l-ar d-bola"></i>Os outros {k.paises.dispersao.n} países da base do FMI, menos o G20</li></ul>
+                        <p class="fig-n">
+                          Se dever mais fosse pagar mais, os pontos subiriam para a direita. Não sobem: o Japão está no canto de baixo, e o Brasil, no alto do meio.
+                          {k.paises.dispersao.fora > 0 && <> Ficam fora do quadro {k.paises.dispersao.fora} países que recebem mais juros do que pagam, como a Noruega.</>}
+                        </p>
+                      </div>
+                    )}
                     <p class="menor">{k.paises.g20 && "Os países do G20, sem o México: os números do FMI para ele não permitem a mesma conta dos juros. "}Dívida bruta e juros líquidos do governo geral (União, estados e prefeituras). Fonte: <a href={k.paises.url}>{k.paises.fonte}</a>, dados atualizados em {mesExtenso(k.paises.atualizado)}.</p>
                   </>
                 )}
@@ -1208,6 +1260,18 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
   .ln.estados li { grid-template-columns: 150px minmax(0, 1fr) 160px; }
   .ln.paises li { grid-template-columns: 108px minmax(0, 1fr) 52px; }
   .lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* A dispersão: quanto deve × quanto paga de juros */
+  .d-disp { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; overflow: visible; }
+  .d-grade { stroke: var(--regra-leve); stroke-width: 1; }
+  .d-zero { stroke: var(--tinta); stroke-width: 1.2; }
+  .d-eixo { font-size: 9.5px; fill: var(--texto-3); font-variant-numeric: tabular-nums; }
+  .d-titulo { font-size: 10px; font-weight: 600; fill: var(--texto-2); }
+  .d-mundo { fill: var(--areia); opacity: 0.8; }
+  .d-grupo { fill: var(--verde); stroke: #fff; stroke-width: 1; }
+  .d-brasil { fill: var(--tinta); stroke: var(--marca-texto); stroke-width: 2; }
+  .d-nome { font-size: 10.5px; fill: var(--texto-2); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .d-nome-br { font-size: 12.5px; font-weight: 700; fill: var(--tinta); }
+  .leg .d-bola { border-radius: 50%; }
   .ln.estados .ro { color: var(--tinta); text-decoration: none; white-space: normal; }
   .ln.estados .ro:hover { text-decoration: underline; }
   .tr { position: relative; display: block; height: 14px; }

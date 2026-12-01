@@ -54,7 +54,7 @@ O ano em andamento entra em "fatores" com os meses até "fatores_ate".
 ano fechado: {"fonte", "url", "ano", "atualizado": "2026-09", "grupo": "G20", "lista": [[código, nome, dívida
 bruta do governo geral em % do PIB, juros líquidos em % do PIB], …], "mundo": {"n", "divida", "juros"}}. A lista
 são os países do G20 (sem o México), da maior dívida para a menor; "mundo" é a posição do Brasil entre os "n"
-países da base com os três números. Os juros líquidos são o
+países da base com os três números, e "pontos" são esses países, sem nome: [dívida, juros] de cada um. Os juros líquidos são o
 resultado primário menos o resultado nominal (GGXONLB_NGDP − GGXCNL_NGDP). A dívida do Brasil na conta do FMI é
 maior que a DBGG do Banco Central porque inclui os títulos do Tesouro na carteira do próprio Banco Central.
 
@@ -309,7 +309,10 @@ def ler_fmi(xml: bytes, ano: int) -> dict:
     # posição do Brasil no mundo: quantos países têm mais dívida, ou pagam mais juros, que ele
     posicao = lambda k: 1 + sum(1 for v in todos.values() if v[k] > todos["BRA"][k])
     return {"fonte": "FMI, World Economic Outlook", "url": FMI_PAGINA, "ano": ano, "atualizado": atualizado,
-            "grupo": "G20", "lista": lista, "mundo": {"n": len(todos), "divida": posicao(0), "juros": posicao(1)}}
+            "grupo": "G20", "lista": lista,
+            "mundo": {"n": len(todos), "divida": posicao(0), "juros": posicao(1),
+                      # um ponto por país, sem nome, para a dispersão: [dívida, juros], da menor dívida para a maior
+                      "pontos": sorted([round(divida, 1), round(juros, 1)] for divida, juros in todos.values())}}
 
 
 def paises_fmi(ano: int) -> dict:

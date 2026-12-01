@@ -1,0 +1,229 @@
+{
+ "fonte": "Tesouro Nacional, Estimativa da Carga Tributária Bruta do Governo Geral; Ministério do Planejamento e Receita Federal, anexo de renúncia de receita dos projetos de lei de diretrizes orçamentárias; Emenda Constitucional 109/2021",
+ "unidade": "R$ bilhões",
+ "atualizado_em": "2026-12-01",
+ "carga": {
+  "ano": 2025,
+  "anterior": 2024,
+  "preliminar": true,
+  "boletim": "Estimativa da Carga Tributária Bruta do Governo Geral de 2025 (Tesouro Nacional, 10 de abril de 2026)",
+  "pagina": "https://www.gov.br/tesouronacional/pt-br/noticias/carga-tributaria-bruta-do-governo-geral-atinge-32-40-do-pib-em-2025",
+  "url": "https://www.gov.br/cgu/pt-br/assuntos/auditoria-e-fiscalizacao/avaliacao-da-gestao-dos-administradores/prestacao-de-contas-do-presidente-da-republica/2025/AnexoEstimativadaCargaTributriaBoletim_CTB_20251.pdf",
+  "total": [
+   3794.74,
+   4127.232,
+   32.22,
+   32.4
+  ],
+  "esferas": [
+   [
+    "federal",
+    2513.703,
+    2750.941,
+    21.34,
+    21.6
+   ],
+   [
+    "estados",
+    998.835,
+    1067.626,
+    8.48,
+    8.38
+   ],
+   [
+    "prefeituras",
+    282.203,
+    308.665,
+    2.4,
+    2.42
+   ]
+  ],
+  "bases": [
+   [
+    "consumo",
+    1633.387,
+    1755.056,
+    13.87,
+    13.78
+   ],
+   [
+    "renda",
+    1065.031,
+    1166.558,
+    9.04,
+    9.16
+   ],
+   [
+    "salarios",
+    781.326,
+    856.292,
+    6.63,
+    6.72
+   ],
+   [
+    "propriedade",
+    201.828,
+    220.047,
+    1.71,
+    1.73
+   ],
+   [
+    "comercio_exterior",
+    77.5,
+    90.222,
+    0.66,
+    0.71
+   ],
+   [
+    "folha",
+    35.668,
+    39.058,
+    0.3,
+    0.31
+   ]
+  ],
+  "impostos": [
+   [
+    "Imposto de renda",
+    "federal",
+    994.1
+   ],
+   [
+    "Contribuição ao INSS",
+    "federal",
+    687.416
+   ],
+   [
+    "ICMS",
+    "estados",
+    858.783
+   ],
+   [
+    "IPVA",
+    "estados",
+    91.23
+   ],
+   [
+    "ISS",
+    "prefeituras",
+    154.763
+   ],
+   [
+    "IPTU",
+    "prefeituras",
+    78.349
+   ]
+  ],
+  "nota": "A alta veio do governo federal: entrou mais imposto de renda retido na fonte e mais contribuição ao INSS, que acompanham os salários, e o IOF subiu. Nos estados a conta caiu um pouco, porque o ICMS cresceu menos que a economia.",
+  "fora": {
+   "fgts": 211.666,
+   "texto": "Não entram o FGTS, que é do trabalhador, nem as contribuições ao Sistema S: o Tesouro não os conta como imposto."
+  }
+ },
+ "diretrizes": {
+  "ano": 2026,
+  "feita_em": "2025-04",
+  "documento": "Projeto de lei de diretrizes orçamentárias de 2026, Anexo IV.15 (Renúncia de Receita Administrada pela RFB e Previdência), quadros III e VI",
+  "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2026/pldo/16-anexo-iv-15-renuncia-de-receita-2026.pdf",
+  "total": 620.802,
+  "pib": 13705.842,
+  "arrecadacao": 3074.556,
+  "pib_pct": 4.53,
+  "arrecadacao_pct": 20.19,
+  "tributos": [
+   [
+    "Cofins",
+    146.566
+   ],
+   [
+    "Imposto de renda das pessoas",
+    114.635
+   ],
+   [
+    "Imposto de renda das empresas",
+    114.608
+   ],
+   [
+    "Contribuição à Previdência",
+    98.254
+   ],
+   [
+    "Contribuição sobre o lucro (CSLL)",
+    36.716
+   ],
+   [
+    "Imposto de renda retido na fonte",
+    31.684
+   ],
+   [
+    "PIS/Pasep",
+    30.156
+   ],
+   [
+    "IPI",
+    27.708
+   ],
+   [
+    "IOF",
+    10.946
+   ],
+   [
+    "Imposto de importação",
+    8.169
+   ],
+   [
+    "Outros",
+    1.36
+   ]
+  ]
+ },
+ "seguinte": {
+  "ano": 2027,
+  "documento": "Projeto de lei de diretrizes orçamentárias de 2027, Anexo IV.15.1, quadro VI",
+  "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo/anexo-iv-15-1-renuncia-de-rec-adm-e-prev_2027.pdf",
+  "total": 434.321,
+  "pib_pct": 2.97,
+  "arrecadacao_pct": 13.22,
+  "linhas": [
+   [
+    "PIS e Cofins",
+    176.722,
+    0.0
+   ],
+   [
+    "CBS, o imposto novo",
+    null,
+    0.0
+   ],
+   [
+    "Imposto de renda das pessoas",
+    114.635,
+    117.529
+   ],
+   [
+    "Imposto de renda das empresas",
+    114.608,
+    117.025
+   ],
+   [
+    "Contribuição à Previdência",
+    98.254,
+    89.049
+   ]
+  ]
+ },
+ "meta": {
+  "pib_pct": 2,
+  "anos": 8,
+  "desde": 2021,
+  "norma": "Emenda Constitucional 109, de 15 de março de 2021",
+  "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc109.htm",
+  "fora": [
+   "Simples Nacional",
+   "Cesta básica",
+   "Zona Franca de Manaus",
+   "Entidades filantrópicas"
+  ],
+  "fora_outras": "os fundos de desenvolvimento do Norte, do Nordeste e do Centro-Oeste, a indústria de informática e de semicondutores e as bolsas de estudo em faculdades privadas"
+ }
+}

@@ -121,12 +121,25 @@ function calcular(j: DocJuros) {
   // O crédito: o que as famílias pagam e quanto do crédito tem juro definido por regra.
   const cr = j.credito;
   const credito = cr ? { familias: ultimo(cr.familias, j.meses), livre: ultimo(cr.familias_livre, j.meses), direcionado: ultimo(cr.direcionado, j.meses) } : null;
+  // Quando a Selic mexeu 1 ponto ou mais em um ano, em quantos meses o juro livre das famílias foi para o mesmo lado.
+  const acompanha = (() => {
+    if (!cr) return null;
+    let meses = 0, igual = 0, desde = "";
+    for (let t = 12; t < j.meses.length; t++) {
+      const [s0, s1, c0, c1] = [j.selic[t - 12], j.selic[t], cr.familias_livre[t - 12], cr.familias_livre[t]];
+      if (s0 == null || s1 == null || c0 == null || c1 == null || Math.abs(s1 - s0) < 1) continue;
+      if (!desde) desde = j.meses[t].slice(0, 4);
+      meses += 1;
+      if (s1 > s0 === c1 > c0) igual += 1;
+    }
+    return meses >= 24 ? { deCem: Math.round((100 * igual) / meses), desde } : null;
+  })();
 
   return {
     doc: j, selic, mesSelic, ipca, meta, piso, teto, real, acima: ipca.v > teto, abaixo: ipca.v < piso,
     ultima, sequencia, linhas, regua, eixoRegua: [0, piso, meta, teto, fimRegua].map((v) => ({ v, em: emRegua(v) })),
     faixa: { esq: emRegua(piso), larg: emRegua(teto) - emRegua(piso), centro: emRegua(meta) },
-    descumpriu, aberta, carta, grafico, reais, maxReal, negativos, maiorReal, credito,
+    descumpriu, aberta, carta, grafico, reais, maxReal, negativos, maiorReal, credito, acompanha,
     quadrados: { juros: Math.round(selic), precos: Math.round(ipca.v), ganho: Math.max(0, Math.round(selic) - Math.round(ipca.v)) },
     mantida: ultima ? mesesEntre(ultima.dia, mesSelic) : 0,
   };
@@ -322,7 +335,7 @@ const descricao = k
               <div class="tx">
                 <p>A <Termo id="meta-de-inflacao">meta de inflação</Termo>: <strong>{sx(k.meta)} ao ano</strong>, com folga de {sx(k.piso)} a {sx(k.teto)}. Quem define a meta é o governo. Em {nomeDoMes(k.ipca.mes)} a inflação estava em {p2(k.ipca.v)}.</p>
                 <p>A meta é definida pelo <Termo id="cmn">Conselho Monetário Nacional</Termo>, que tem três pessoas: o ministro da Fazenda, o ministro do Planejamento e o presidente do Banco Central. O governo tem dois dos três votos.</p>
-                <p>O Banco Central escolhe a Selic para a inflação ficar na meta. Como o juro demora a fazer efeito, ele olha mais para a inflação que espera para daqui a um ano e meio do que para a de hoje.</p>
+                <p>O Banco Central escolhe a Selic para a inflação ficar na meta. Ele diz que o juro demora a fazer efeito. Por isso olha mais para a inflação que espera para daqui a um ano e meio do que para a de hoje.</p>
                 <p>Desde {mesDe(j.regra.desde)} a conta é feita todo mês. Se a inflação fica fora da faixa por {extensoM(j.regra.meses_seguidos)} meses seguidos, o presidente do Banco Central tem de explicar o motivo em carta pública ao ministro da Fazenda.</p>
                 {k.descumpriu && (
                   <p>
@@ -367,10 +380,27 @@ const descricao = k
             </div>
             <div class="q-c">
               <div class="tx">
-                <p>Para <strong>segurar os preços</strong>. Com o crédito caro, compra-se menos, e os preços sobem mais devagar. O custo é a economia crescer menos.</p>
-                <p>Os preços sobem depressa quando há mais gente querendo comprar do que coisa para vender. O juro alto esfria as compras: parcelar fica caro, e guardar dinheiro passa a render mais.</p>
-                <p>Há um preço. Com menos vendas, as empresas contratam e investem menos. E o governo, que é quem mais deve no país, paga mais juros.</p>
-                <p>O juro não é o único motor da inflação. O dólar pesa muito: quando ele sobe, combustível, trigo e peças importadas ficam mais caros, com juro alto ou baixo.</p>
+                <p>
+                  Porque a lei manda ele <strong>manter os preços estáveis</strong>, e a Selic é a ferramenta que ele usa para isso.
+                  É o objetivo principal do Banco Central. A lei também manda zelar pelo sistema financeiro, suavizar os altos e baixos da economia e
+                  estimular o emprego, sem prejudicar o primeiro (<a href={j.regra.autonomia_url}>{j.regra.autonomia}</a>, artigo 1º).
+                </p>
+                <p>
+                  <strong>Como o Banco Central explica.</strong> O juro alto chega aos preços por mais de um caminho. O crédito fica caro,
+                  e empresas e famílias investem e compram menos. O dólar tende a cair, e o que vem de fora fica mais barato. E muda o
+                  que as pessoas esperam da economia. É o que ele descreve no <a href="https://www.bcb.gov.br/content/ri/relatorioinflacao/199906/RELINF199906-ri199906b4p.pdf">Relatório de Inflação de junho de 1999</a>.
+                </p>
+                <p>
+                  Na mesma explicação, o custo é a economia esfriar por um tempo. E o Banco Central reconhece que os economistas
+                  discordam do tamanho do efeito e de qual caminho pesa mais.
+                </p>
+                <p>
+                  <strong>O que os dados mostram.</strong>{" "}
+                  {k.acompanha && <>O primeiro passo aparece nos números: desde {k.acompanha.desde}, sempre que a Selic mexeu 1 ponto ou mais em um ano, o juro dos empréstimos às famílias foi para o mesmo lado em {k.acompanha.deCem} de cada 100 meses. </>}
+                  O efeito nos preços é mais difícil de ver, porque outras coisas mexem neles ao mesmo tempo. O dólar pesa muito: quando ele
+                  sobe, combustível, trigo e peças importadas ficam mais caros, com juro alto ou baixo.
+                </p>
+                <p>Um custo aparece direto nas contas: o governo, que é quem mais deve no país, paga mais juros. <a href="#ponto">Quanto custa cada ponto de Selic ↓</a></p>
                 {k.credito?.familias && k.credito.livre && (
                   <div class="exemplo">
                     <span class="et">Quanto chega às famílias, em {mesDe(k.credito.familias.mes)}</span>
@@ -383,7 +413,7 @@ const descricao = k
               </div>
               <div class="gr">
                 <div class="fig">
-                  <span class="fig-t">O caminho do juro até os preços</span>
+                  <span class="fig-t">O caminho do juro até os preços, segundo o Banco Central</span>
                   <ol class="passos">
                     <li><span><strong>A Selic sobe</strong>Os bancos passam a ganhar mais emprestando ao governo.</span></li>
                     <li><span><strong>O crédito fica mais caro</strong>Financiamento, cartão, crediário e o empréstimo das empresas.</span></li>
@@ -394,6 +424,7 @@ const descricao = k
                     <span class="pt">O que isso custa</span>
                     <span class="pd">Menos emprego e menos crescimento por um tempo. E mais juros na dívida do governo.</span>
                   </div>
+                  <p class="fig-n">O Banco Central cita outros dois caminhos: o dólar, que tende a cair quando o juro sobe, e o que as pessoas esperam da economia.</p>
                 </div>
               </div>
             </div>
@@ -759,10 +790,11 @@ const descricao = k
             <li>Tesouro Nacional, <a href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">taxas do Tesouro Direto</a> em cada dia{lg && <>. As mais recentes são de {diaDe(lg.hoje.data)}</>}.</li>
             {lg?.eua && <li>Federal Reserve Bank of St. Louis, <a href="https://fred.stlouisfed.org/series/DFII10">série DFII10</a>: o juro de verdade dos títulos de dez anos dos Estados Unidos.</li>}
             {dv && <li>Tesouro Nacional, Relatório Mensal da Dívida de {mesExtenso(dv.mes)}, e Banco Central: os tipos de título, quem tem os títulos e os juros de cada ano, como na <a href="/divida">página da dívida</a>.</li>}
-            <li>As regras: a <a href={j.regra.autonomia_url}>{j.regra.autonomia}</a> (a diretoria e os mandatos), o <a href={j.regra.decreto_url}>{j.regra.decreto}</a> (a meta conferida todo mês e a carta), a {j.regra.norma} (a meta de {sx(j.regra.meta)}) e a <a href={j.regra.conselho_url}>Lei nº 9.069, de 1995</a> (quem está no Conselho Monetário Nacional).</li>
+            <li>Banco Central, Relatório de Inflação de junho de 1999, <a href="https://www.bcb.gov.br/content/ri/relatorioinflacao/199906/RELINF199906-ri199906b4p.pdf">"O mecanismo de transmissão da política monetária"</a>: como o próprio banco explica o caminho do juro até os preços.</li>
+            <li>As regras: a <a href={j.regra.autonomia_url}>{j.regra.autonomia}</a> (os objetivos do banco, a diretoria e os mandatos), o <a href={j.regra.decreto_url}>{j.regra.decreto}</a> (a meta conferida todo mês e a carta), a {j.regra.norma} (a meta de {sx(j.regra.meta)}) e a <a href={j.regra.conselho_url}>Lei nº 9.069, de 1995</a> (quem está no Conselho Monetário Nacional).</li>
           </ul>
           <p class="menor">
-            Calculados aqui: o juro de verdade, o custo de um ponto de Selic (1% da parte da dívida que segue a Selic) e o juro longo na semana de cada notícia.
+            Calculados aqui: o juro de verdade, o custo de um ponto de Selic (1% da parte da dívida que segue a Selic), o juro longo na semana de cada notícia e em quantos meses o juro dos empréstimos acompanhou a Selic.
             Não precisa acreditar na gente: <a href="/data/federal/juros.json">baixe os dados desta página</a> (JSON) e refaça as contas.
           </p>
         </section>

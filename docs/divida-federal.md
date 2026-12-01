@@ -109,6 +109,19 @@ pararam em 2017 e 2019.
   lista" valia só para aquela lista. O programa pede ao FMI todos os países de uma vez (a chave sem código de
   país) e grava em `mundo` a posição do Brasil entre os que têm os três números: em 2025, 28º em dívida e 5º em
   juros, de 183 (pagam mais: Egito, Paquistão, Sri Lanka e Malawi).
+- **Conferência dos países do alto da lista (01/12/2026).** Em 2025, na conta com os números do FMI, pagam mais
+  juros que o Brasil (7,3% do PIB): Egito (9,8), Paquistão (7,8), Sri Lanka (7,6) e Malawi (7,4).
+  - Banco Mundial (`GC.XPN.INTP.CN` sobre o PIB), mesmo ano nas duas fontes: Sri Lanka 8,9 contra 8,9 (2023);
+    Malawi 7,3 contra 6,6 (2024); Zâmbia 7,1 contra 6,5 (2024). Batem.
+  - Egito e Paquistão não têm o dado no Banco Mundial. Pela imprensa e pelos governos: Egito, 9,8% do PIB no
+    ano fiscal de 2024 (nota do Banco Mundial) e cerca de 10,6% em 2024/25; Paquistão, 7,4% projetado pelo
+    governo para 2025. Coerente com a conta, mas não é conferência por dado.
+  - Nas 122 economias com as duas fontes no mesmo ano, 110 ficam a até 1 ponto do PIB e a correlação é de 0,92.
+    Fora disso, o FMI dá bem mais só no México (fora da lista), no Burundi e na Índia (onde o Banco Mundial
+    conta só o governo central, e os estados pagam o resto); dá bem menos onde o governo recebe juros
+    (Noruega, Canadá, Dinamarca) e no Brasil de 2024 (6,0 contra 8,0).
+  - Do Brasil ao Paquistão a distância é de 0,5 ponto. Por isso a página diz "entre os cinco que mais pagam
+    juros", e não a posição exata. Pelo Banco Mundial, o Brasil de 2024 (8,0%) é o segundo entre 127 países.
 - **Dispersão.** `mundo.pontos` guarda um [código do FMI, dívida, juros] por país, para o gráfico da página; o
   nome em português é posto pelo site (`site/src/lib/paises.ts`, com o `Intl.DisplayNames` do Node). O gráfico
   é interativo: o ponto mais perto do mouse ou do dedo mostra o país e os números, e "Só o G20" esconde os outros. Em 2025

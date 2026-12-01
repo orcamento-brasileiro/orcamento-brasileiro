@@ -511,12 +511,16 @@ const explorerJuros = linkExplorer([{ dim: "gnd", cod: "2" }], {}, k?.anoComp ??
                 )}
                 {k.paises?.mundo && (
                   <p>
-                    No mundo inteiro, entre os {k.paises.mundo.n} países com dados, o Brasil é o {k.paises.mundo.divida}º em dívida e o <strong>{k.paises.mundo.juros}º em juros</strong>
-                    {k.paises.mundo.juros > 1 && <>: só {k.paises.mundo.juros - 1} {k.paises.mundo.juros === 2 ? "paga" : "pagam"} mais</>}.
+                    No mundo inteiro, entre os {k.paises.mundo.n} países com dados, o Brasil é o {k.paises.mundo.divida}º em dívida
+                    {k.paises.mundo.juros <= 5
+                      ? <> e está <strong>entre os cinco que mais pagam juros</strong>.</>
+                      : k.paises.mundo.juros <= 10
+                        ? <> e está <strong>entre os dez que mais pagam juros</strong>.</>
+                        : <> e o <strong>{k.paises.mundo.juros}º em juros</strong>.</>}
                   </p>
                 )}
                 <p class="menor">O tamanho sozinho não conta a história toda. Um país pode dever muito e pagar pouco juro, ou dever menos e pagar muito. <a href="#custo">Veja quanto custa →</a></p>
-                {k.paises && <p class="menor">Na comparação, os juros são os líquidos: o que o governo pagou menos o que recebeu.</p>}
+                {k.paises && <p class="menor">Na comparação, os juros são os líquidos: o que o governo pagou menos o que recebeu. A posição exata no mundo não é firme: os países do alto da lista estão a décimos uns dos outros, e a conta de juros de cada um é aproximada.</p>}
               </div>
               <div class="gr">
                 <div class="duas">

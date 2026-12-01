@@ -107,6 +107,9 @@ fila_independente() {
   # A regra fiscal (/regra-fiscal): limite, meta, descontos e gasto segurado saem de relatórios em PDF e de leis,
   # então o arquivo é atualizado à mão a cada relatório bimestral (docs/regra-fiscal.md). Aqui só confere e copia.
   pipe pode-falhar "Regra fiscal" regra-fiscal --sem-baixar
+  # A carga tributária e as renúncias de imposto (/impostos/carga-e-renuncias): os números só existem em PDF (boletim
+  # do Tesouro e anexo de renúncia de receita das diretrizes), então o arquivo é atualizado à mão. Aqui só confere e copia.
+  pipe pode-falhar "Impostos e renúncias" impostos-renuncias --sem-baixar
   # O caminho dos impostos (/impostos): montado à mão (uv run caminho-impostos) com a DCA de todos os estados e
   # prefeituras e o Resultado do Tesouro; o ano é fechado, então aqui só a cópia de referência.
   pipe pode-falhar "Caminho dos impostos" caminho-impostos --sem-baixar

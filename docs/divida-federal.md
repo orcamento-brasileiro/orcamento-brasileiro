@@ -103,13 +103,29 @@ pararam em 2017 e 2019.
 - Indicadores, todos do governo geral e em % do PIB: `GGXWDG_NGDP` (dívida bruta), `GGXCNL_NGDP`
   (resultado nominal) e `GGXONLB_NGDP` (resultado primário). **Juros líquidos = primário − nominal**, que é
   como o FMI define o primário. Exemplo de 2025, Brasil: −0,13 − (−7,43) = 7,3.
-- Ano: o último fechado (o anterior ao do RMD). Países: os 14 de `PAISES` no módulo.
+- Ano: o último fechado (o anterior ao do RMD). Países: os 13 de `PAISES` no módulo.
 - A dívida do Brasil no FMI (93,3% em 2025) é maior que a DBGG do Banco Central (78,6% em dez/2025):
   o FMI conta os títulos do Tesouro na carteira do Banco Central. Para comparar países vale a do FMI.
   Conferido em 30/11/2026: a série 4537 do SGS (DBGG na metodologia usada até 2007, a mesma do FMI) dá
   93,33% em dez/2025. A página mostra as duas contas lado a lado, antes da lista de países.
-- Os juros do México (6,1%) parecem altos, mas saem dos números do FMI (primário 1,24, nominal −4,86);
-  o FMI usa o setor público inteiro do país, com as estatais. Não foi conferido contra outra fonte.
+- **Conferência dos juros com outra fonte (01/12/2026).** Banco Mundial, juros pagos pelo governo central
+  (`GC.XPN.INTP.CN` sobre `NY.GDP.MKTP.CN`), contra a conta primário − nominal do FMI, os dois de 2024, em % do PIB:
+
+  | País | FMI (primário − nominal) | Banco Mundial (juros pagos) |
+  |---|---|---|
+  | África do Sul | 5,2 | 5,4 |
+  | Itália | 3,6 | 3,9 |
+  | Estados Unidos | 3,2 | 3,6 |
+  | Argentina | 1,7 | 1,4 |
+  | Chile | 0,8 | 1,1 |
+  | Brasil | 6,0 | 8,0 |
+  | **México** | **5,9** | **3,9** |
+
+  As fontes medem coisas um pouco diferentes (FMI: juros líquidos do governo geral; Banco Mundial: juros brutos
+  do governo central), e por isso o FMI costuma dar um pouco menos. No México dá bem mais: o resultado nominal
+  do FMI para o país é o de todo o setor público, com requisitos financeiros que não são juros. **O México saiu
+  da lista** (`PAISES`). Colômbia, China, Índia e Japão não têm o dado no Banco Mundial para 2024; os números
+  deles batem com o que os próprios governos divulgam, mas não foram conferidos por API.
 - Se a API falhar, fica o bloco `paises` da cópia versionada.
 
 ### Orçamento (saúde, educação e juros pagos)

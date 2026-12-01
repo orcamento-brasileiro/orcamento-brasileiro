@@ -131,9 +131,13 @@ FMI = "https://api.imf.org/external/sdmx/2.1/data/WEO/{paises}.{indicadores}.A?s
 FMI_PAGINA = "https://www.imf.org/en/Publications/WEO/weo-database"
 # Dívida bruta, resultado nominal e resultado primário do governo geral, em % do PIB.
 FMI_INDICADORES = {"GGXWDG_NGDP": "divida", "GGXCNL_NGDP": "nominal", "GGXONLB_NGDP": "primario"}
+# O México fica de fora: para ele, primário menos nominal não dá os juros. O resultado nominal do FMI é o de todo
+# o setor público, com requisitos financeiros que não são juros, e a conta dá 5,9% do PIB em 2024, contra 3,9% de
+# juros pagos pelo governo central (Banco Mundial, GC.XPN.INTP.CN). Nos outros países conferidos as duas fontes
+# ficam perto (ver docs/divida-federal.md).
 PAISES = {"BRA": "Brasil", "JPN": "Japão", "ITA": "Itália", "USA": "Estados Unidos", "FRA": "França",
           "GBR": "Reino Unido", "DEU": "Alemanha", "CHN": "China", "IND": "Índia", "ZAF": "África do Sul",
-          "MEX": "México", "ARG": "Argentina", "CHL": "Chile", "COL": "Colômbia"}
+          "ARG": "Argentina", "CHL": "Chile", "COL": "Colômbia"}
 
 
 def _get(url: str, timeout: int = 120) -> bytes:

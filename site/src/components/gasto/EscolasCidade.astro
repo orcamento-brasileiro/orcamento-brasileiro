@@ -31,7 +31,7 @@ const VISIVEIS = 5;
 ---
 
 {e && e.escolas.length > 0 && (
-  <section class="escolas" data-escolas>
+  <section class="escolas" data-escolas data-visiveis={VISIVEIS}>
     <div class="texto">
       <span class="sobretitulo">Escola por escola</span>
       <h2>As escolas da prefeitura</h2>
@@ -95,11 +95,13 @@ const VISIVEIS = 5;
     const campo = s.querySelector<HTMLInputElement>("[data-filtro]");
     const mais = s.querySelector<HTMLButtonElement>("[data-mais]");
     const sem = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    // quantas linhas aparecem antes de "ver todas": vem do servidor, que é quem escreve a lista
+    const visiveis = Number(s.dataset.visiveis) || 5;
     let todas = false;
     const atualizar = () => {
       const termo = sem(campo?.value.trim() ?? "");
       linhas.forEach((l, i) => {
-        l.classList.toggle("escondida", termo ? !l.dataset.busca!.includes(termo) : !todas && i >= VISIVEIS);
+        l.classList.toggle("escondida", termo ? !l.dataset.busca!.includes(termo) : !todas && i >= visiveis);
       });
       if (mais) mais.hidden = todas || !!termo;
     };

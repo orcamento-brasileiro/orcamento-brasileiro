@@ -184,7 +184,12 @@ const descricao = r && k
             <div class="q-c">
               <div class="tx">
                 <p>São <strong>dois freios</strong> que a lei põe no governo federal: um limite para o gasto e uma meta para o que sobra ou falta nas contas.</p>
-                <p>Um governo pode gastar mais do que arrecada pegando dinheiro emprestado. Se faz isso sempre, a dívida cresce e os juros sobem. A regra fiscal existe para pôr um limite nesse caminho.</p>
+                <p>Um governo pode gastar mais do que arrecada pegando dinheiro emprestado. Se faz isso sempre, a dívida cresce.</p>
+                <p>
+                  A lei diz que a regra existe para "garantir a estabilidade macroeconômica do País" e criar condições para o crescimento
+                  (<a href={r.regra.url}>artigo 1º</a>). Na <a href="https://www.planalto.gov.br/ccivil_03/projetos/ato_2023_2026/2023/plp/Exm/Exm-52-2023-MF_MPO.htm">justificativa que mandou ao Congresso</a>, o governo diz que ela
+                  prende o crescimento do gasto ao da arrecadação, sem abrir mão do gasto social e do investimento.
+                </p>
                 <p>A regra de hoje é o arcabouço fiscal, uma lei de agosto de 2023 que vale desde 2024. Ela trocou o teto de gastos, de 2016, que congelava o gasto.</p>
                 <p class="menor">Os juros da dívida ficam fora dos dois freios. <a href="/divida#custo">Veja quanto a dívida custa →</a></p>
               </div>
@@ -638,7 +643,7 @@ const descricao = r && k
         <section class="fontes">
           <h2>De onde vêm os números</h2>
           <ul>
-            <li>As leis: o arcabouço fiscal (<a href={r.regra.url}>{r.regra.lei}</a>) e as leis de diretrizes orçamentárias de cada ano, com a meta.</li>
+            <li>As leis: o arcabouço fiscal (<a href={r.regra.url}>{r.regra.lei}</a>), a <a href="https://www.planalto.gov.br/ccivil_03/projetos/ato_2023_2026/2023/plp/Exm/Exm-52-2023-MF_MPO.htm">exposição de motivos</a> que acompanhou o projeto e as leis de diretrizes orçamentárias de cada ano, com a meta.</li>
             <li>Ministério do Planejamento e Tesouro Nacional, <a href={r.relatorio.url}>{r.relatorio.titulo}</a>, de {diaDe(r.relatorio.data)}, e os anteriores: o limite, a previsão do ano, os descontos e o gasto segurado.</li>
             <li>Tesouro Nacional, <a href={r.fontes.metas}>Relatório de Avaliação do Cumprimento das Metas Fiscais</a>: os descontos dos anos fechados.</li>
             <li>Banco Central: o resultado das contas de cada ano (série 4639). O gasto obrigatório e livre vem do Resultado do Tesouro Nacional, como na página <a href="/contas">As contas fecham?</a></li>

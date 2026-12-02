@@ -22,6 +22,8 @@ import EmendasEstaduaisCidade from "../../../components/gasto/EmendasEstaduaisCi
 import ContratosResultado from "../../../components/gasto/ContratosResultado.astro";
 import PrecosRemedios from "../../../components/gasto/PrecosRemedios.astro";
 import PagamentosCidade from "../../../components/gasto/PagamentosCidade.astro";
+import SemLicitacaoCidade from "../../../components/gasto/SemLicitacaoCidade.astro";
+import OrigemDoDinheiroCidade from "../../../components/gasto/OrigemDoDinheiroCidade.astro";
 import EscolasCidade from "../../../components/gasto/EscolasCidade.astro";
 import SaudeUnidades from "../../../components/gasto/SaudeUnidades.astro";
 import SaudeInternacoes from "../../../components/gasto/SaudeInternacoes.astro";
@@ -80,6 +82,7 @@ const P: Record<string, string> = {
   "contratos": "Quantos contratos a prefeitura assinou?",
   "precos": "A prefeitura paga caro pelos remédios?",
   "pagamentos": "Para quem a prefeitura pagou?",
+  "sem-licitacao": "Quanto a prefeitura pagou sem licitação?",
   "educacao": "Quanto se gasta por aluno?",
   "destino-educacao": "Para quem vai o dinheiro da educação?",
   "escolas": "Quantas escolas a prefeitura tem?",
@@ -95,6 +98,7 @@ const P: Record<string, string> = {
   "previdencia": "Quem paga a aposentadoria dos servidores?",
   "capag": "Que nota o Tesouro deu?",
   "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
+  "origem": "Com que dinheiro a prefeitura pagou as contas?",
   "emendas": "Quanto chega em emendas parlamentares?",
   "emendas-estaduais": ehDF ? "Quanto chega dos deputados distritais?" : "Quanto chega dos deputados estaduais?",
   "estado-aqui": "Quanto o governo do estado gasta aqui?",
@@ -112,10 +116,10 @@ const P: Record<string, string> = {
 // "Como está a cidade" só existe com contas e fora do DF: sem ele, os outros não pulam um número.
 const comoEsta = temDados && !ehDF;
 const SUMARIO: GrupoDaPagina[] = ([
-  ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "pagamentos"]],
+  ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "pagamentos", "sem-licitacao"]],
   ...(comoEsta ? [["como-esta", "Como está a cidade", ["educacao", "destino-educacao", "escolas", "saude", "destino-saude", "postos", "internacoes", "seguranca", "saneamento"]]] : []),
   ["contas", "As contas fecham", ["receitas", "divida", "pessoal", "previdencia", "capag", "ano-atual"]],
-  ["de-fora", "O que vem de fora", ["emendas", "emendas-estaduais", "estado-aqui", "federal-aqui", "obras-paradas"]],
+  ["de-fora", "O que vem de fora", ["origem", "emendas", "emendas-estaduais", "estado-aqui", "federal-aqui", "obras-paradas"]],
   ["moradores", "Os moradores e a União", ["saiu-voltou", "beneficios", "ir", "divida-ativa", "bndes", "teto-fpm"]],
 ] as [string, string, string[]][]).map(([id, titulo, ids], k) => ({ id, n: k + 1, titulo, itens: ids.map((i) => [i, P[i]] as [string, string]) }));
 const rotulo = (id: string) => { const g = SUMARIO.find((x) => x.id === id)!; return `${g.n} · ${g.titulo}`; };
@@ -172,6 +176,7 @@ const descricao = temDados
     {temDados && !ehDF && <Bloco id="contratos" pergunta={P["contratos"]} soPadrao="os contratos"><ContratosResultado cidade={c} quem={quem} /></Bloco>}
     {temDados && !ehDF && <Bloco id="precos" pergunta={P["precos"]} soPadrao="o preço dos remédios"><PrecosRemedios ibge={c.ibge} quem={quem} uf={c.uf} /></Bloco>}
     {temDados && !ehDF && <Bloco id="pagamentos" pergunta={P["pagamentos"]} soPadrao="para quem a prefeitura pagou"><PagamentosCidade cidade={c} quem={quem} /></Bloco>}
+    {temDados && !ehDF && <Bloco id="sem-licitacao" pergunta={P["sem-licitacao"]} soPadrao="o que foi pago sem licitação"><SemLicitacaoCidade cidade={c} quem={quem} faixa={faixa} /></Bloco>}
 
     {comoEsta && <h2 class="grupo-pagina" id="como-esta" data-grupo="como-esta">{rotulo("como-esta")}</h2>}
     {temDados && !ehDF && <Bloco id="educacao" pergunta={P["educacao"]} soPadrao="a nota das escolas (Ideb)"><EducacaoResultado cidade={c} faixa={faixa} /></Bloco>}
@@ -193,6 +198,7 @@ const descricao = temDados
     {temDados && <Bloco id="ano-atual" pergunta={P["ano-atual"]}><AnoEmAndamento ente={c} esfera="mun" quem={quem} /></Bloco>}
 
     {ctx && <h2 class="grupo-pagina" id="de-fora" data-grupo="de-fora">{rotulo("de-fora")}</h2>}
+    {temDados && !ehDF && <Bloco id="origem" pergunta={P["origem"]} soPadrao="com que dinheiro a prefeitura pagou"><OrigemDoDinheiroCidade cidade={c} quem={quem} faixa={faixa} /></Bloco>}
     {temDados && <Bloco id="emendas" pergunta={P["emendas"]} soPadrao="as emendas parlamentares"><EmendasResultado ente={c} esfera="mun" paraOnde={ehDF ? "para o Distrito Federal" : `para ${c.nome}`} grupo={!ehDF && faixa ? "das cidades parecidas" : null} /></Bloco>}
     <Bloco id="emendas-estaduais" pergunta={P["emendas-estaduais"]} soPadrao="as emendas dos deputados estaduais"><EmendasEstaduaisCidade cidade={c} /></Bloco>
     {!ehDF && <Bloco id="estado-aqui" pergunta={P["estado-aqui"]} soPadrao="o gasto do governo do estado aqui"><GastoEstadualAqui cidade={c} /></Bloco>}

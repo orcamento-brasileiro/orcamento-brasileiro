@@ -1,0 +1,160 @@
+---
+/**
+ * Com que dinheiro a prefeitura pagou as contas: de cada R$ 100 pagos no ano, quanto saiu do caixa dela e quanto chegou
+ * de fora com destino certo (Fundeb, governo federal, governo do estado, emendas, empréstimos), pela fonte do recurso e
+ * pelo código de aplicação que ela informa ao Tribunal de Contas em cada pagamento. Cem quadradinhos, a lista com os
+ * valores, a comparação com as cidades do estado da mesma faixa de população e quem recebeu o dinheiro das emendas.
+ * Por enquanto só SP. Fonte: pipeline/…/pagamentos_sp.py.
+ */
+import Resposta from "../Resposta.astro";
+import Termo from "../Termo.astro";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import type { Cidade } from "../../lib/cidades";
+import { cemQuadrados, deCada100, origemDoDinheiroDe } from "../../lib/pagamentos";
+
+interface Props {
+  cidade: Cidade;
+  /** "a prefeitura de Barueri" */
+  quem: string;
+  /** "de 100 a 500 mil moradores", "com até 5 mil moradores"; null sem faixa. */
+  faixa: string | null;
+}
+const { cidade, quem, faixa } = Astro.props;
+const o = origemDoDinheiroDe(cidade);
+
+const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj", "sus", "ti"]);
+const pequenas = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"]);
+const caixaAlta = (s: string) => s === s.toUpperCase() && /[A-ZÀ-Ú]{4}/.test(s);
+const empresa = (s: string) => (caixaAlta(s)
+  ? s.toLowerCase().split(" ").map((x, i) => (SIGLAS.has(x) && x !== "ltda." ? x.toUpperCase() : i > 0 && pequenas.has(x) ? x : x.charAt(0).toUpperCase() + x.slice(1))).join(" ")
+  : s);
+
+const emendas = o ? o.emendasFederais + o.emendasEstaduais : 0;
+// As fatias, na ordem dos quadradinhos e da lista; "outras" (fontes que a prefeitura não classificou) só aparece se houver.
+const fatias = o ? [
+  { id: "caixa", nome: "Caixa da prefeitura", explica: "impostos dela e a parte que a lei manda repassar a ela", v: o.caixa },
+  { id: "fundeb", nome: "Fundeb", termo: "fundeb", explica: "fundo da educação", v: o.fundeb },
+  { id: "uniao", nome: "Governo federal", explica: "saúde, merenda, transporte escolar e outros programas", v: o.uniao },
+  { id: "estado", nome: "Governo do estado", explica: "convênios e repasses com destino certo", v: o.estado },
+  { id: "emenda", nome: "Emendas parlamentares", explica: "de deputados federais, senadores e deputados estaduais", v: emendas },
+  { id: "credito", nome: "Empréstimos", explica: "bancos, BNDES e outros financiamentos", v: o.emprestimos },
+  ...(o.outras > 0 ? [{ id: "outras", nome: "Outras", explica: "depósitos judiciais, venda de bens e outras", v: o.outras }] : []),
+] : [];
+const quadrados = cemQuadrados(fatias.map((x) => x.v)).flatMap((n, i) => Array(n).fill(fatias[i].id));
+const de100 = (v: number) => deCada100(o ? v / o.pago : 0);
+const fora = o ? o.pago - o.caixa : 0;
+// A frase dos que chegaram de fora: os maiores primeiro, só os que existem; os que não chegam a R$ 1 de cada R$ 100
+// vão juntos no fim ("menos de R$ 1 do governo do estado e das emendas parlamentares").
+const DE: Record<string, string> = { fundeb: "do Fundeb", uniao: "do governo federal", estado: "do governo do estado", emenda: "das emendas parlamentares", credito: "dos empréstimos", outras: "de outras fontes" };
+const juntar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
+const deFora = fatias.filter((x) => x.id !== "caixa" && x.v > 0).sort((a, b) => b.v - a.v);
+const miudas = o ? deFora.filter((x) => Math.round((x.v / o.pago) * 100) === 0) : [];
+const partesDeFora = [
+  ...deFora.filter((x) => !miudas.includes(x)).map((x) => `${de100(x.v)} ${DE[x.id]}`),
+  ...(miudas.length ? [`menos de R$ 1 ${juntar(miudas.map((x) => DE[x.id]))}`] : []),
+];
+const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias.map((y) => y.v))[i]} ${x.nome.toLowerCase()}`).join(", ")}`;
+---
+
+{o && (
+  <section class="origem">
+    <div class="texto">
+      <span class="sobretitulo">Com que dinheiro</span>
+      <h2>Com que dinheiro a prefeitura pagou as contas</h2>
+      <Resposta><strong>{de100(o.caixa)}</strong> de cada R$ 100 saíram do caixa da prefeitura em {o.ano}.</Resposta>
+      <p class="primeiro">
+        De cada <strong>R$ 100</strong> que {quem} pagou em {o.ano}, <strong>{de100(o.caixa)} saíram do caixa dela</strong>.
+        {partesDeFora.length > 0 && <>{" "}Os outros {de100(fora)} chegaram de fora, já com destino certo: {juntar(partesDeFora)}.</>}
+      </p>
+      {o.comum && faixa && (
+        <p>Nas cidades de São Paulo {faixa}, o comum é <strong>{deCada100(o.comum.valor)}</strong> de cada R$ 100 saírem do caixa da prefeitura.</p>
+      )}
+      <div class="figura">
+        <div class="cem" role="img" aria-label={legenda}>
+          {quadrados.map((id) => <span class={`q ${id}`}></span>)}
+        </div>
+        <ul class="fatias">
+          {fatias.map((x) => (
+            <li>
+              <span class="rotulo"><span class={`q ${x.id}`}></span><span><span>{x.termo ? <Termo id={x.termo}>{x.nome}</Termo> : x.nome}</span><small>{x.explica}</small></span></span>
+              <span class="valor"><strong class="num">{x.v > 0 ? de100(x.v) : "—"}</strong><small>{x.v > 0 ? moedaCurta(x.v) : `nada em ${o.ano}`}</small></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="menor" data-dado>
+        “Caixa da prefeitura” são os impostos que ela cobra (IPTU, ISS) e a parte do ICMS, do IPVA e do <Termo id="fpm">FPM</Termo> que
+        a lei manda repassar a ela, mais o que os órgãos dela arrecadam.{o.vereadores > 0 && <> Inclui {moedaExtenso(o.vereadores)} de emendas dos vereadores, que é dinheiro da própria prefeitura indicado pela Câmara.</>}
+      </p>
+      <p class="menor">
+        Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
+        Contas em cada pagamento: a fonte do recurso e o código de aplicação, que diz, por exemplo, se o dinheiro é do Fundeb
+        ou de uma emenda da União. A comparação é com as cidades do estado da mesma faixa de população{o.comum ? ` (${o.comum.n} cidades)` : ""}.
+      </p>
+    </div>
+    <div class="lado">
+      {o.deEmenda.length > 0 && (
+        <div class="lista">
+          <h3>Quem recebeu o dinheiro das emendas ({moedaExtenso(emendas)} em {o.ano})</h3>
+          <ol data-lista-longa="Ver os {n} fornecedores">
+            {o.deEmenda.map((x) => (
+              <li>
+                <a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos desta empresa publicados no PNCP">{empresa(x.nome)}</a>
+                <strong class="num">{moedaCurta(x.valor)}</strong>
+              </li>
+            ))}
+          </ol>
+          <p class="menor" data-dado>
+            Emendas de deputados federais e senadores ({moedaCurta(o.emendasFederais)}) e de deputados estaduais ({moedaCurta(o.emendasEstaduais)}).
+            {" "}<a href="#emendas">Quem mandou as emendas</a>
+          </p>
+        </div>
+      )}
+    </div>
+    <p class="fonte">Fonte: {o.fonte}, valores pagos em {o.ano} pelas unidades do município.</p>
+  </section>
+)}
+
+<style>
+  .origem { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px 32px; }
+  .texto { grid-column: span 7; display: flex; flex-direction: column; gap: 12px; }
+  .texto h2 { font-size: 30px; line-height: 1.1; }
+  .texto p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .texto p.primeiro { font-size: 18px; line-height: 1.55; }
+  .texto p strong { color: var(--tinta); }
+  .menor { font-size: 14px !important; color: var(--texto-3) !important; }
+  .figura { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 6px; }
+  .cem { display: grid; grid-template-columns: repeat(10, 18px); gap: 3px; flex: none; }
+  .q { display: inline-block; width: 18px; height: 18px; background: var(--regra); }
+  .q.caixa { background: var(--verde, #0e6b3b); }
+  .q.fundeb { background: #7fb894; }
+  .q.uniao { background: #1d4ed8; }
+  .q.estado { background: #c2410c; }
+  .q.emenda { background: #e0b400; }
+  .q.credito { background: #6b21a8; }
+  .q.outras { background: var(--texto-4); }
+  .fatias { list-style: none; margin: 0; padding: 0; flex: 1 1 300px; min-width: 0; border-top: 1px solid var(--tinta); }
+  .fatias li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
+  .fatias .rotulo { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+  .fatias .rotulo > span:last-child, .fatias .valor { display: flex; flex-direction: column; gap: 2px; }
+  .fatias .rotulo .q { flex: none; width: 12px; height: 12px; margin-top: 5px; }
+  .fatias .valor { align-items: flex-end; white-space: nowrap; }
+  .fatias .valor strong { font-family: var(--serifa); font-size: 17px; }
+  .fatias small { font-size: 12.5px; color: var(--texto-3); }
+  .lado { grid-column: span 5; display: flex; flex-direction: column; gap: 24px; }
+  .lista h3 { margin: 0 0 6px; font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--texto-2); }
+  .lista ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
+  .lista li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
+  .lista li a { color: var(--tinta); }
+  .lista li strong { white-space: nowrap; }
+  .lista .menor { margin: 8px 0 0; }
+  .fonte { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--texto-3); }
+
+  @media (max-width: 900px) {
+    .origem { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
+    .texto h2 { font-size: 26px; }
+    .texto p.primeiro { font-size: 17px; }
+    .cem { grid-template-columns: repeat(10, 20px); }
+    .cem .q { width: 20px; height: 20px; }
+  }
+</style>

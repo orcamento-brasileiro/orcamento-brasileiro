@@ -1,0 +1,61 @@
+{
+  "_como_atualizar": "protecao_antes: os anos em que o anexo 4.3 do relatório do Tesouro ainda não existia na API do SICONFI, lidos do anexo 14 (demonstrativo simplificado) do relatório de dezembro de cada ano (linhas 'Receitas Associadas às Pensões Militares', 'Despesas Associadas às Pensões Militares' e 'Despesas Associadas aos Militares Inativos'). São anos fechados: não mudam. null onde o relatório não abre a linha. regras: conferidas no texto do Planalto em 02/12/2026.",
+  "protecao_antes": {
+    "anos": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022
+    ],
+    "contribuicao": [
+      2.36,
+      2.69,
+      6.65,
+      8.42,
+      8.79
+    ],
+    "pensoes": [
+      null,
+      22.91,
+      23.44,
+      24.56,
+      25.71
+    ],
+    "inativos": [
+      null,
+      26.79,
+      28.09,
+      29.53,
+      null
+    ]
+  },
+  "regras": {
+    "protecao": {
+      "lei": "Lei 13.954, de 2019",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/L13954.htm"
+    },
+    "pensoes": {
+      "lei": "Lei 3.765, de 1960",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l3765.htm"
+    },
+    "estatuto": {
+      "lei": "Lei 6.880, de 1980",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l6880.htm"
+    },
+    "mp_2001": {
+      "lei": "Medida Provisória 2.215-10, de 2001",
+      "url": "https://www.planalto.gov.br/ccivil_03/mpv/2215-10.htm"
+    },
+    "sipri_url": "https://www.sipri.org/databases/milex/sources-and-methods",
+    "aliquota_antes": 7.5,
+    "aliquota": 10.5,
+    "aliquota_desde": 2021,
+    "filhas_adicional": 3,
+    "regra_antiga_adicional": 1.5,
+    "idade_filhos": 21,
+    "idade_filhos_estudantes": 24,
+    "anos_servico_antes": 30,
+    "anos_servico": 35
+  }
+}

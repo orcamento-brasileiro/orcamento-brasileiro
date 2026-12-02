@@ -111,6 +111,10 @@ fila_independente() {
   # mais os benefícios do INSS e o salário mínimo, anotados à mão em pipeline/referencia/gasto-obrigatorio-manual.json
   # a cada boletim da Previdência. Se o download falhar, usa pipeline/referencia/gasto-obrigatorio.json.
   pipe_ref "Gasto obrigatório" pipeline/referencia/gasto-obrigatorio.json site/public/data/federal/gasto-obrigatorio.json gasto-obrigatorio
+  # A Defesa e os militares (/defesa): o orçamento da Defesa, o relatório do Tesouro, a folha dos militares (três
+  # zips do Portal, que bloqueia download em série) e o Banco Mundial. O ano é fechado e a folha é de um mês:
+  # o arquivo é refeito à mão (uv run defesa). Aqui só a cópia de referência.
+  pipe pode-falhar "Defesa e militares" defesa --sem-baixar
   # A regra fiscal (/regra-fiscal): limite, meta, descontos e gasto segurado saem de relatórios em PDF e de leis,
   # então o arquivo é atualizado à mão a cada relatório bimestral (docs/regra-fiscal.md). Aqui só confere e copia.
   pipe pode-falhar "Regra fiscal" regra-fiscal --sem-baixar

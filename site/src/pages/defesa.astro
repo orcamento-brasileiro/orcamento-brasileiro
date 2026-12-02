@@ -1,0 +1,812 @@
+---
+/**
+ * A Defesa e os militares explicados para quem não é da área, em perguntas: quanto custa, para onde vai, quantos
+ * são, quanto ganham, quem recebe pensão, quem paga a reserva e as pensões e como o Brasil fica perto de outros
+ * países. Dados de pipeline/…/defesa.py (orçamento da despesa, relatório do Tesouro, folha do Portal da
+ * Transparência e Banco Mundial). O texto separa o que a lei diz, o que o Tesouro e o SIPRI dizem e o que os
+ * dados mostram; as regras citadas foram conferidas no texto das leis (pipeline/referencia/defesa-manual.json).
+ */
+import Base from "../layouts/Base.astro";
+import { mesDe, repartir } from "../lib/gasto-obrigatorio";
+import { NOMES_GRUPO, NOMES_INICIO, NOMES_TIPO, bi, cobertura, docDefesa, type DocDefesa, type Serie } from "../lib/defesa";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+/** Um valor "de cada R$ 100": "R$ 26,70" */
+const rs = (v: number) => `R$ ${nf2.format(v)}`;
+/** R$ bilhões numa figura: "R$ 31,7 bi" */
+const biCurto = (v: number) => `R$ ${nf1.format(v)} bi`;
+/** R$ bilhões no texto: "R$ 118,6 bilhões", "R$ 25 bilhões", "R$ 1,03 trilhão" */
+function biTexto(v: number): string {
+  if (v >= 1000) return `R$ ${nf2.format(v / 1000)} ${v < 2000 ? "trilhão" : "trilhões"}`;
+  return `R$ ${nf1.format(v).replace(/,0$/, "")} ${v < 2 ? "bilhão" : "bilhões"}`;
+}
+/** Pessoas: "349,8 mil" e "350 mil" */
+const mil = (n: number) => `${nf1.format(n / 1000)} mil`;
+const milRedondo = (n: number) => `${nf0.format(Math.round(n / 1000))} mil`;
+const reais = (n: number) => `R$ ${nf0.format(n)}`;
+/** As classes dos quadradinhos de uma figura: [["cv", 27], ["co", 26]] → 27 "cv" e 26 "co" */
+const quadros = (partes: [string, number][]) => partes.flatMap(([classe, n]) => Array.from({ length: n }, () => classe));
+
+const ARTIGO: Record<string, string> = {
+  "Argentina": "a", "Austrália": "a", "Canadá": "o", "China": "a", "França": "a", "Alemanha": "a", "Índia": "a", "Indonésia": "a",
+  "Itália": "a", "Japão": "o", "Coreia do Sul": "a", "México": "o", "Rússia": "a", "Arábia Saudita": "a", "África do Sul": "a",
+  "Turquia": "a", "Reino Unido": "o", "Estados Unidos": "os",
+};
+
+function calcular(d: DocDefesa) {
+  const o = d.orcamento, pr = d.protecao, pe = d.pessoas, pa = d.paises, r = d.regras;
+  const ano = o.anos[o.anos.length - 1];
+  const v = (linha: Serie, a = ano) => bi(d, linha, a);
+  const cem = (parte: number, total: number) => (total > 0 ? (100 * parte) / total : 0);
+  /** "De cada R$ 100", com uma casa: R$ 15,30 */
+  const cem1 = (parte: number, total: number) => Math.round(cem(parte, total) * 10) / 10;
+
+  // Quanto custa
+  const total = v("total"), pessoal = v("pessoal"), ativa = v("ativa"), reserva = v("reserva"), pensoes = v("pensoes");
+  const investimento = v("investimento");
+  const fora = reserva + pensoes;
+  const [cAtiva, cFora, cResto] = repartir([ativa, fora, total - ativa - fora], 0.1);
+  const partes = [
+    { nome: "Militares na ativa", valor: ativa, barra: "b" },
+    { nome: "Militares na reserva e reformados", valor: reserva, barra: "b cl" },
+    { nome: "Pensões de militares", valor: pensoes, barra: "b am" },
+    { nome: "Dia a dia: assistência médica, auxílios, combustível, manutenção", valor: v("dia_a_dia"), barra: "b ar" },
+    { nome: "Investimento: navios, aviões, obras", valor: investimento, barra: "b ar" },
+    { nome: "Servidores civis e outros gastos de pessoal", valor: v("civis_outros"), barra: "b ar" },
+    { nome: "Dívida e outros", valor: v("divida_outros"), barra: "b ar" },
+  ];
+  const cemPartes = repartir(partes.map((p) => p.valor), 0.1);
+  const maiorParte = Math.max(...partes.map((p) => p.valor));
+  const linhas = partes.map((p, i) => ({ ...p, cem: cemPartes[i], largura: cem(p.valor, maiorParte) }));
+  const [qAtiva, qReserva, qPensoes, qResto] = repartir([ativa, reserva, pensoes, total - ativa - fora]);
+  const maiorCorrigido = Math.max(...o.total_corrigido);
+  const serie = o.anos.map((a, i) => ({ ano: a, valor: o.total_corrigido[i], largura: cem(o.total_corrigido[i], maiorCorrigido) }));
+  const forcas = o.forcas.map((f) => ({ ...f, ativa: pe.ativa.por_forca[f.id] }));
+  const maiorInvestimento = Math.max(...o.investimentos.map((i) => i.valor));
+  const investimentos = o.investimentos.map((i) => ({ ...i, largura: cem(i.valor, maiorInvestimento) }));
+  const somaInvestimentos = o.investimentos.reduce((s, i) => s + i.valor, 0);
+  // O ano em que o governo pôs mais dinheiro no capital de estatais da Defesa: explica um salto na série.
+  const maiorAporte = Math.max(...o.inversoes);
+  const aporte = maiorAporte >= 3 ? { ano: o.anos[o.inversoes.indexOf(maiorAporte)], valor: maiorAporte } : null;
+
+  // Quem recebe
+  const nAtiva = pe.ativa.n, nReserva = pe.reserva.n, nPensao = pe.pensionistas.n;
+  const nFora = nReserva + nPensao;
+  const maiorPosto = Math.max(...pe.ativa.postos.map((p) => p.mediana));
+  const postos = pe.ativa.postos.map((p) => ({ ...p, largura: cem(p.mediana, maiorPosto) }));
+  const posto = (nome: string) => pe.ativa.postos.find((p) => p.nome === nome)?.mediana ?? 0;
+  const tipos = pe.pensionistas.tipos;
+  const cemTipos = repartir(tipos.map((t) => t.n));
+  const tipo = (id: string) => tipos.find((t) => t.id === id) ?? { id, n: 0, bruto: 0, mediana: 0 };
+  const maiorInicio = Math.max(...pe.pensionistas.inicio.map(([, n]) => n));
+  const inicio = pe.pensionistas.inicio.map(([faixa, n]) => ({ faixa, nome: NOMES_INICIO[faixa] ?? faixa, n, largura: cem(n, maiorInicio) }));
+
+  // Quem paga
+  const j = pr.anos.length - 1;
+  const anoTesouro = pr.anos[j];
+  const contribuicao = pr.contribuicao[j], pensoesTesouro = pr.pensoes[j] ?? 0, inativosTesouro = pr.inativos[j] ?? 0;
+  const beneficios = pensoesTesouro + inativosTesouro;
+  const cobre = cem1(contribuicao, beneficios);
+  const comp = pr.comparacao;
+  const regimes = [
+    { nome: "INSS", ...comp.inss, partes: [{ classe: "b", valor: comp.inss.contribuicao }], destaque: false },
+    { nome: "Servidores civis", ...comp.civis, partes: [{ classe: "b", valor: comp.civis.servidores }, { classe: "b cl", valor: comp.civis.governo }], destaque: false },
+    { nome: "Militares", ...comp.militares, partes: [{ classe: "b ti", valor: comp.militares.contribuicao }], destaque: true },
+  ].map((x) => ({ ...x, cobre: cem1(x.contribuicao, x.beneficios), diferenca: x.beneficios - x.contribuicao,
+                  partes: x.partes.map((p) => ({ ...p, largura: cem(p.valor, x.beneficios) })) }));
+  const maiorContribuicao = Math.max(...pr.contribuicao);
+  const anoDaLei = 2019;   // a Lei 13.954 é de dezembro de 2019: a contribuição nova vale de 2020 em diante
+  const contribuicoes = pr.anos.map((a, i) => ({ ano: a, valor: pr.contribuicao[i], largura: cem(pr.contribuicao[i], maiorContribuicao), depois: a > anoDaLei }));
+  const contribuicaoEm = (a: number) => pr.contribuicao[pr.anos.indexOf(a)] ?? 0;
+
+  // Os outros países
+  const maiorPais = Math.max(...pa.g20.map(([, , x]) => x));
+  const g20 = pa.g20.map(([sigla, nome, valor]) => ({ sigla, nome, valor, largura: cem(valor, maiorPais) }));
+  const abaixo = g20.slice(g20.findIndex((p) => p.sigla === "BRA") + 1).map((p) => `${ARTIGO[p.nome] ?? "a"} ${p.nome}`);
+
+  return {
+    doc: d, o, pr, pe, pa, r, ano, v, total, pessoal, ativa, reserva, pensoes, investimento, fora,
+    cPessoal: cem1(pessoal, total), cAtiva, cFora, cResto, linhas,
+    quadrosGasto: quadros([["cv", qAtiva], ["co", qReserva], ["cj", qPensoes], ["ci", qResto]]), qAtiva, qReserva, qPensoes, qResto,
+    serie, cresceu: total > o.total_corrigido[0], aporte, forcas, investimentos, somaInvestimentos,
+    cInvestimento: Math.round(cem(investimento, total)), cPessoalUniao: cem1(pessoal, v("pessoal_uniao")),
+    nAtiva, nReserva, nPensao, nFora, mesFolha: mesDe(pe.mes),
+    quadrosPessoas: quadros([["cv", Math.round(nAtiva / 1e4)], ["co", Math.round(nReserva / 1e4)], ["cj", Math.round(nPensao / 1e4)]]),
+    soldadosEmDez: Math.round((10 * pe.ativa.soldados) / nAtiva), soldadosNaReserva: Math.round(cem(pe.reserva.soldados, nReserva)),
+    postos, posto, postosReserva: pe.reserva.postos.slice(0, 2).map(([nome]) => nome.toLowerCase()),
+    tipos: tipos.map((t, i) => ({ ...t, nome: NOMES_TIPO[t.id], cem: cemTipos[i] })), tipo, inicio,
+    quadrosPensoes: quadros([["cj", cemTipos[0]], ["cv", cemTipos[1]], ["co", cemTipos[2]], ["ci", cemTipos[3]]]),
+    antigas: pe.pensionistas.inicio.find(([faixa]) => faixa === "ate-1989")?.[1] ?? 0,
+    anoTesouro, contribuicao, pensoesTesouro, inativosTesouro, beneficios, cobre, quadrosCobre: Math.round(cobre),
+    regimes, civisServidor: cem1(comp.civis.servidores, comp.civis.beneficios), civisGoverno: cem1(comp.civis.governo, comp.civis.beneficios),
+    contribuicoes, anoDaLei, cobriaAntes: cobertura(d, anoDaLei), contribuicaoEm,
+    g20, abaixo: abaixo.length ? lista.format(abaixo) : null, abaixoPlural: abaixo.length > 1,
+  };
+}
+
+const k = docDefesa ? calcular(docDefesa) : null;
+const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto vai para quem está na ativa, na reserva e para pensões, quem paga essa conta e como o Brasil fica perto de outros países.";
+---
+
+<Base title="Quanto custam as Forças Armadas? · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap pagina-defesa">
+    {!k ? (
+      <section class="cabeca"><h1>Quanto custam as Forças Armadas?</h1><p>Os dados da Defesa ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">Defesa e militares · dados de {k.ano} e de {k.mesFolha}</span>
+          <h1>Quanto custam as Forças Armadas?</h1>
+          <p>
+            Em {k.ano} o Ministério da Defesa gastou {biTexto(k.total)}. A maior parte não foi para navio, avião ou blindado: foi para pessoas, e mais para
+            quem já saiu do serviço do que para quem está nele. Esta página mostra quanto é, quem recebe, quem paga e como o Brasil fica perto de outros países.
+          </p>
+        </section>
+
+        <section class="numeros" aria-label="A Defesa em quatro números">
+          <div><span>Gasto da Defesa</span><strong class="num">{biCurto(k.total)}</strong><small>pagos em {k.ano}</small></div>
+          <div><span>Vai para pessoal</span><strong class="num">{rs(k.cPessoal)}</strong><small>de cada R$ 100: salários, reserva e pensões</small></div>
+          <div><span>Reserva, reforma e pensões</span><strong class="num">R$ {nf0.format(k.fora)} bi</strong><small>contra R$ {nf0.format(k.ativa)} bi para quem está na ativa</small></div>
+          <div><span>Pessoas que recebem</span><strong class="num">{milRedondo(k.nAtiva + k.nFora)}</strong><small>{milRedondo(k.nAtiva)} na ativa e {milRedondo(k.nFora)} fora dela</small></div>
+        </section>
+
+        <section class="tres" aria-label={`De cada R$ 100 que a Defesa gastou em ${k.ano}`}>
+          <h2>De cada R$ 100 que a Defesa gastou em {k.ano}</h2>
+          <div class="tres-itens">
+            <div><strong class="num">{rs(k.cAtiva)}</strong><span>foram para os militares que estão na ativa.</span></div>
+            <div><strong class="num">{rs(k.cFora)}</strong><span>foram para militares na reserva, reformados e pensionistas.</span></div>
+            <div><strong class="num">{rs(k.cResto)}</strong><span>foram para todo o resto: navios, aviões, combustível, manutenção, assistência médica, servidores civis.</span></div>
+          </div>
+          <p>
+            A conta é do que o Ministério da Defesa pagou em {k.ano}, com Exército, Marinha e Aeronáutica. As polícias militares são dos estados e não entram aqui.
+          </p>
+        </section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#custa">Quanto custa</a>
+          <a href="#recebe">Quem recebe</a>
+          <a href="#paga">Quem paga</a>
+          <a href="#paises">E os outros países?</a>
+          <a href="#resumo">Para onde vai o dinheiro</a>
+        </nav>
+
+        <!-- 1. Quanto custa -->
+        <section class="grupo" id="custa">
+          <h2>Quanto custa</h2>
+
+          <section class="q" id="quanto">
+            <div class="q-cab"><span class="q-p">Quanto o governo federal gasta com a Defesa?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p><strong>{biTexto(k.total)} em {k.ano}</strong>, somando o Exército, a Marinha, a Aeronáutica e o próprio ministério.</p>
+                <p>
+                  {k.forcas[0].nome === "Exército" ? "O Exército é a maior parte" : `A maior parte é da ${k.forcas[0].nome}`}: {biTexto(k.forcas[0].gasto)}.
+                  Depois vêm a {k.forcas[1].nome}, com {biTexto(k.forcas[1].gasto)}, e a {k.forcas[2].nome}, com {biTexto(k.forcas[2].gasto)}.
+                </p>
+                <p>
+                  Descontada a inflação, o gasto {k.cresceu ? "cresceu" : "encolheu"}: em {k.serie[0].ano} foram {biTexto(k.serie[0].valor)}, em reais de {k.o.ipca_base}.
+                </p>
+                <p>De cada R$ 100 que o governo federal paga em salários, aposentadorias e pensões, {rs(k.cPessoalUniao)} saem da Defesa.</p>
+                <p class="menor">
+                  O valor é o que foi pago no ano, o mesmo do <a href="/explorer">Explorer</a>. O ministério inteiro, ação por ação:{" "}
+                  <a href="/orgaos/52000">Ministério da Defesa →</a>
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">O que a Defesa pagou em cada ano, em R$ bilhões de {k.o.ipca_base} (descontada a inflação)</span>
+                  <ul class="ln">
+                    {k.serie.map((x) => (
+                      <li class={x.ano === k.ano ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class={x.ano === k.ano ? "b ti" : "b ar"} style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{biCurto(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {k.aporte && (
+                    <p class="fig-n">
+                      Em {k.aporte.ano} o total inclui {biTexto(k.aporte.valor)}, em valores daquele ano, que o governo pôs no capital
+                      {k.aporte.ano === 2019 ? " da Emgepron, a estatal que contrata a construção de navios para a Marinha" : " de estatais da Defesa"}.
+                    </p>
+                  )}
+                </div>
+                <div class="tbx">
+                  <table class="tb">
+                    <thead><tr><th>Em {k.ano}, R$ bilhões</th><th>Gasto</th><th>Pessoal</th><th>Investimento</th><th>Na ativa</th></tr></thead>
+                    <tbody>
+                      {k.forcas.map((f) => (
+                        <tr><td>{f.nome}</td><td><strong>{nf1.format(f.gasto)}</strong></td><td>{nf1.format(f.pessoal)}</td><td>{nf1.format(f.investimento)}</td><td>{mil(f.ativa)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="para-onde">
+            <div class="q-cab"><span class="q-p">Para onde vai esse dinheiro?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>Para pessoas. De cada R$ 100, <strong>{rs(k.cPessoal)} são salários, reserva e pensões</strong>.</p>
+                <p>
+                  E a maior parte desse dinheiro vai para quem não está mais em serviço. Militares na reserva, reformados e pensionistas receberam {biTexto(k.fora)}.
+                  Quem está na ativa recebeu {biTexto(k.ativa)}.
+                </p>
+                <p>O que sobra paga o dia a dia dos quartéis, navios e aviões, a assistência médica dos militares e das famílias, os servidores civis e o investimento.</p>
+                <p class="menor">
+                  Reserva é o militar que saiu do serviço mas ainda pode ser chamado de volta. Reformado é o que foi dispensado de vez, por idade ou por saúde.
+                  As definições estão no Estatuto dos Militares (<a href={k.r.estatuto.url}>{k.r.estatuto.lei}</a>).
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 100 de gasto da Defesa em {k.ano}. Cada quadrado vale R$ 1.</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.qAtiva} para militares na ativa, ${k.qReserva} para reserva e reformados, ${k.qPensoes} para pensões e ${k.qResto} para todo o resto`}>
+                    {k.quadrosGasto.map((classe) => <span class={classe} />)}
+                  </div>
+                  <ul class="leg">
+                    <li><i class="l-vd"></i>Na ativa</li>
+                    <li><i class="l-cl"></i>Reserva e reformados</li>
+                    <li><i class="l-am"></i>Pensões</li>
+                    <li><i class="l-ci"></i>Todo o resto</li>
+                  </ul>
+                  <div class="pt-c" aria-hidden="true"><span></span><span></span><span>Em {k.ano}</span><span>De cada R$ 100</span></div>
+                  <ul class="pt">
+                    {k.linhas.map((l, i) => (
+                      <li class={i === 0 ? "at" : undefined}>
+                        <span class="no">{l.nome}</span>
+                        <span class="tr"><span class={l.barra} style={`width:${l.largura.toFixed(1)}%`}></span></span>
+                        <span class="bi num">{biCurto(l.valor)}</span>
+                        <span class="ce num">{rs(l.cem)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="investimento">
+            <div class="q-cab"><span class="q-p">Quanto sobra para navio, avião e blindado?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p><strong>R$ {k.cInvestimento} de cada R$ 100.</strong> Em {k.ano} o investimento da Defesa foi de {biTexto(k.investimento)}.</p>
+                <p>No mesmo ano, as pensões custaram {biTexto(k.pensoes)}. É {nf1.format(k.pensoes / k.investimento)} vezes o investimento.</p>
+                <p>Os {k.investimentos.length} maiores projetos levaram {biTexto(k.somaInvestimentos)}. Estão na lista ao lado.</p>
+                <p class="menor">Investimento é o que vira patrimônio: equipamento, obra, instalação. O combustível e a manutenção do que já existe ficam no gasto do dia a dia.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Os maiores investimentos da Defesa em {k.ano}</span>
+                  <ul class="pt curta">
+                    {k.investimentos.map((i) => (
+                      <li>
+                        <span class="no">{i.nome}</span>
+                        <span class="tr"><span class="b" style={`width:${i.largura.toFixed(1)}%`}></span></span>
+                        <span class="ce num">R$ {nf2.format(i.valor)} bi</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="par"><span>Todo o investimento da Defesa em {k.ano}</span><strong class="num">{biCurto(k.investimento)}</strong></div>
+                  <div class="par"><span>Pensões de militares no mesmo ano</span><strong class="num">{biCurto(k.pensoes)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 2. Quem recebe -->
+        <section class="grupo" id="recebe">
+          <h2>Quem recebe</h2>
+
+          <section class="q" id="quantos">
+            <div class="q-cab"><span class="q-p">Quantos são os militares?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  <strong>{milRedondo(k.nAtiva)} na ativa.</strong> E {milRedondo(k.nFora)} pessoas que recebem sem estar em serviço: {milRedondo(k.nReserva)} militares
+                  na reserva ou reformados e {milRedondo(k.nPensao)} pensionistas.
+                </p>
+                <p>Para cada 10 militares na ativa, há {Math.round((10 * k.nFora) / k.nAtiva)} pessoas recebendo fora dela.</p>
+                <p>Na ativa, {k.soldadosEmDez} de cada 10 são soldados, marinheiros ou recrutas. Só os recrutas são {milRedondo(k.pe.ativa.recrutas)}.</p>
+                <p>{lista.format(k.forcas.map((f) => `${f.id === "exercito" ? "o" : "a"} ${f.nome} tem ${milRedondo(f.ativa)}`)).replace(/^./, (c) => c.toUpperCase())} na ativa.</p>
+                <p class="menor" data-dado>A contagem é da folha de {k.mesFolha}, publicada pelo Portal da Transparência. Só as somas entram aqui.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Quem recebe da Defesa. Cada quadrado vale 10 mil pessoas.</span>
+                  <div class="q100" role="img" aria-label={`Quadrados de 10 mil pessoas: ${mil(k.nAtiva)} militares na ativa, ${mil(k.nReserva)} na reserva e reformados e ${mil(k.nPensao)} pensionistas`}>
+                    {k.quadrosPessoas.map((classe) => <span class={classe} />)}
+                  </div>
+                  <div class="par"><span><i class="l-vd"></i>Militares na ativa</span><strong class="num">{mil(k.nAtiva)}</strong></div>
+                  <div class="par"><span><i class="l-cl"></i>Na reserva e reformados</span><strong class="num">{mil(k.nReserva)}</strong></div>
+                  <div class="par"><span><i class="l-am"></i>Pensionistas</span><strong class="num">{mil(k.nPensao)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="quanto-ganha">
+            <div class="q-cab"><span class="q-p">Quanto ganha um militar?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Depende muito do posto. Em {k.mesFolha}, um soldado recebeu <strong>{reais(k.posto("Soldado ou marinheiro"))}</strong> e um coronel,{" "}
+                  <strong>{reais(k.posto("Coronel"))}</strong>.
+                </p>
+                <p>Metade dos militares na ativa recebeu até {reais(k.pe.ativa.mediana)} no mês. Na reserva, metade recebeu até {reais(k.pe.reserva.mediana)}.</p>
+                <p>
+                  Os dois grupos não são feitos das mesmas pessoas. Soldados e recrutas são {k.soldadosEmDez} de cada 10 na ativa e {k.soldadosNaReserva} de cada 100 na reserva.
+                  {k.postosReserva.length > 0 && <>{" "}Lá, o posto mais comum é o de {k.postosReserva[0]}.</>}
+                </p>
+                <p>Entre os pensionistas, metade recebeu até {reais(k.pe.pensionistas.mediana)}.</p>
+                <p class="menor" data-dado>
+                  É o valor bruto do mês, antes dos descontos, sem 13º, férias nem verbas indenizatórias. Os postos equivalentes da Marinha e da Aeronáutica entram
+                  junto com os do Exército. Quanto ganha quem está no topo do serviço público: <a href="/supersalarios">Supersalários →</a>
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Quanto recebeu no mês o militar do meio de cada posto, na ativa</span>
+                  <ul class="ln nome">
+                    {k.postos.map((p) => (
+                      <li>
+                        <span class="ro">{p.nome}</span>
+                        <span class="tr"><span class={p.grupo === "praca" ? "b cl" : p.grupo === "graduado" ? "b" : "b ti"} style={`width:${p.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{reais(p.mediana)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-cl"></i>{NOMES_GRUPO.praca}</li>
+                    <li><i class="l-vd"></i>{NOMES_GRUPO.graduado}</li>
+                    <li><i class="l-ti"></i>{NOMES_GRUPO.oficial}</li>
+                  </ul>
+                  <div class="par"><span>Metade da ativa recebeu até</span><strong class="num">{reais(k.pe.ativa.mediana)}</strong></div>
+                  <div class="par"><span>Metade da reserva e dos reformados recebeu até</span><strong class="num">{reais(k.pe.reserva.mediana)}</strong></div>
+                  <div class="par"><span>Metade dos pensionistas recebeu até</span><strong class="num">{reais(k.pe.pensionistas.mediana)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="pensao">
+            <div class="q-cab"><span class="q-p">Quem recebe pensão de militar?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  <strong>De cada 100 pensionistas, {k.tipos[0].cem} estão registradas como filha</strong> do militar e {k.tipos[1].cem} como viúva ou viúvo.
+                </p>
+                <p>
+                  São {mil(k.tipo("filha").n)} filhas, que receberam R$ {nf2.format(k.tipo("filha").bruto / 1000)} bilhão em {k.mesFolha}. As viúvas e os viúvos são{" "}
+                  {mil(k.tipo("conjuge").n)} e receberam R$ {nf2.format(k.tipo("conjuge").bruto / 1000)} bilhão.
+                </p>
+                <p>Há pensões antigas na folha. Das que são pagas hoje, {mil(k.antigas)} começaram antes de 1990, e {nf0.format(k.pe.pensionistas.antes_1950)} começaram antes de 1950.</p>
+                <p>
+                  <strong>A lei diz</strong> que, desde 2001, filho ou filha só recebe pensão até os {k.r.idade_filhos} anos, ou até os {k.r.idade_filhos_estudantes} se
+                  estiver na faculdade, salvo em caso de invalidez. Quem já era militar no fim de 2000 pôde manter a regra anterior, de 1960, que dava pensão às filhas
+                  de qualquer idade: para isso paga {nf1.format(k.r.regra_antiga_adicional)}% a mais de contribuição.
+                </p>
+                <p>Desde 2020, as filhas que recebem essa pensão pela vida toda pagam {k.r.filhas_adicional}% a mais.</p>
+                <p class="menor" data-dado>
+                  O arquivo diz só o tipo de pensionista. Não diz a idade nem o estado civil, então os dados não mostram quantas dessas filhas são adultas.
+                  As regras estão na <a href={k.r.pensoes.url}>{k.r.pensoes.lei}</a>, na <a href={k.r.mp_2001.url}>{k.r.mp_2001.lei}</a> (artigo 31) e na{" "}
+                  <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>.
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada 100 pensionistas de militares, quem são</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.tipos.map((t) => `${t.cem} ${t.nome.toLowerCase()}`).join(", ")}`}>
+                    {k.quadrosPensoes.map((classe) => <span class={classe} />)}
+                  </div>
+                  <ul class="leg">
+                    {k.tipos.map((t, i) => <li><i class={["l-am", "l-vd", "l-cl", "l-ci"][i]}></i>{t.nome}: {mil(t.n)}</li>)}
+                  </ul>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Quando começaram as pensões pagas hoje</span>
+                  <ul class="ln">
+                    {k.inicio.map((x) => (
+                      <li>
+                        <span class="ro">{x.nome}</span>
+                        <span class="tr"><span class={x.faixa === "ate-1989" ? "b ti" : "b ar"} style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{mil(x.n)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 3. Quem paga -->
+        <section class="grupo" id="paga">
+          <h2>Quem paga</h2>
+
+          <section class="q" id="contribui">
+            <div class="q-cab"><span class="q-p">O militar contribui para a própria aposentadoria?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Contribui para as pensões, não para a reserva. <strong>De cada R$ 100 pagos a quem saiu e aos pensionistas, {rs(k.cobre)} vieram de contribuição.</strong>
+                </p>
+                <p>
+                  <strong>A lei diz</strong> que a remuneração dos militares, na ativa ou fora dela, é encargo do Tesouro. Quem vai para a reserva ou é reformado continua
+                  recebendo do Tesouro. A contribuição, de {nf1.format(k.r.aliquota)}% do que cada um recebe, é para a pensão militar. Pagam os militares e, desde 2020, os pensionistas.
+                </p>
+                <p>
+                  <strong>O Tesouro mostra</strong> essa conta em duas partes. Nas pensões, entraram {biTexto(k.contribuicao)} de contribuição e saíram {biTexto(k.pensoesTesouro)}.
+                  Na reserva e na reforma saíram {biTexto(k.inativosTesouro)}, sem contribuição do outro lado.
+                </p>
+                <p>Somando as duas, a diferença foi de {biTexto(k.beneficios - k.contribuicao)} em {k.anoTesouro}. Quem cobre é o resto do orçamento.</p>
+                <p class="menor" data-dado>
+                  A <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>, chama o conjunto de Sistema de Proteção Social dos Militares, e não de previdência. Aqui a conta é a do relatório
+                  do Tesouro, que inclui inativos e pensionistas militares pagos por outro ministério e o que foi reconhecido no ano mas ainda não pago. Por isso os valores são
+                  um pouco maiores que os do orçamento da Defesa, mais acima.
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">R$ 100 pagos a militares na reserva, reformados e pensionistas em {k.anoTesouro}. Cada quadrado vale R$ 1.</span>
+                  <div class="q100" role="img" aria-label={`Cem quadrados: ${k.quadrosCobre} pagos com contribuição e ${100 - k.quadrosCobre} com o resto do orçamento`}>
+                    {Array.from({ length: 100 }, (_, i) => <span class={i < k.quadrosCobre ? "cv" : "ci"} />)}
+                  </div>
+                  <ul class="leg">
+                    <li><i class="l-vd"></i>Veio de contribuição: {rs(k.cobre)}</li>
+                    <li><i class="l-ci"></i>Veio do resto do orçamento: {rs(100 - k.cobre)}</li>
+                  </ul>
+                  <div class="par"><span>Contribuição dos militares e pensionistas</span><strong class="num">{biCurto(k.contribuicao)}</strong></div>
+                  <div class="par"><span>Pensões</span><strong class="num">{biCurto(k.pensoesTesouro)}</strong></div>
+                  <div class="par"><span>Reserva e reforma</span><strong class="num">{biCurto(k.inativosTesouro)}</strong></div>
+                  <div class="par"><span>Diferença, paga pelo resto do orçamento</span><strong class="num">{biCurto(k.beneficios - k.contribuicao)}</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="comparacao">
+            <div class="q-cab"><span class="q-p">E na comparação com o INSS e os servidores civis?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  É onde a contribuição cobre menos. No INSS, ela paga <strong>{rs(k.regimes[0].cobre)} de cada R$ 100</strong> de benefício. Nos servidores civis, {rs(k.regimes[1].cobre)}.
+                  Nos militares, {rs(k.regimes[2].cobre)}.
+                </p>
+                <p>
+                  A conta dos servidores civis tem duas partes. O que sai do bolso do servidor cobre {rs(k.civisServidor)}.
+                  Os outros {rs(k.civisGoverno)} são a parte do governo como empregador.
+                </p>
+                <p>Nos militares não existe a parte do empregador. Os {rs(k.regimes[2].cobre)} são só o que os militares e os pensionistas pagam.</p>
+                <p>
+                  Em reais, a maior diferença é a do INSS: {biTexto(k.regimes[0].diferenca)} em {k.pr.comparacao.ano}. Nos servidores civis, {biTexto(k.regimes[1].diferenca)}.
+                  Nos militares, {biTexto(k.regimes[2].diferenca)}.
+                </p>
+                <p class="menor">Como funciona o INSS e quem recebe: <a href="/gastos-obrigatorios">Quanto do orçamento já vem decidido? →</a></p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 de benefício pago em {k.pr.comparacao.ano}, quanto a contribuição cobriu</span>
+                  <ul class="ln nome">
+                    {k.regimes.map((x) => (
+                      <li class={x.destaque ? "at" : undefined}>
+                        <span class="ro">{x.nome}</span>
+                        <span class="tr gro seg">{x.partes.map((p) => <span class={p.classe} style={`width:${p.largura.toFixed(1)}%`}></span>)}</span>
+                        <span class="va num">{rs(x.cobre)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-vd"></i>Contribuição de quem trabalha e, no INSS, das empresas</li>
+                    <li><i class="l-cl"></i>Parte do governo como empregador</li>
+                  </ul>
+                  <div class="tbx">
+                    <table class="tb">
+                      <thead><tr><th>Em {k.pr.comparacao.ano}, R$ bilhões</th><th>Contribuição</th><th>Benefícios</th><th>Diferença</th></tr></thead>
+                      <tbody>
+                        {k.regimes.map((x) => (
+                          <tr><td>{x.nome}</td><td>{nf1.format(x.contribuicao)}</td><td>{nf1.format(x.beneficios)}</td><td><strong>{nf1.format(x.diferenca)}</strong></td></tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="mudou">
+            <div class="q-cab"><span class="q-p">Essa contribuição já foi menor?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Já.{k.cobriaAntes != null && <>{" "}Em {k.anoDaLei} ela cobria <strong>{rs(Math.round(k.cobriaAntes * 10) / 10)} de cada R$ 100</strong>. Em {k.anoTesouro}, {rs(k.cobre)}.</>}
+                </p>
+                <p>
+                  <strong>A lei diz:</strong> uma lei de dezembro de 2019 subiu a contribuição de {nf1.format(k.r.aliquota_antes)}% para {nf1.format(k.r.aliquota)}%, em dois
+                  degraus, até {k.r.aliquota_desde}. Passou a cobrar também dos pensionistas. E aumentou de {k.r.anos_servico_antes} para {k.r.anos_servico} anos o tempo mínimo
+                  de serviço para ir para a reserva a pedido.
+                </p>
+                <p>A arrecadação foi de {biTexto(k.contribuicaoEm(k.anoDaLei))} em {k.anoDaLei} para {biTexto(k.contribuicaoEm(k.anoDaLei + 2))} em {k.anoDaLei + 2}.</p>
+                <p>
+                  A mesma lei reestruturou a carreira militar. No mesmo período, o gasto com os militares na ativa foi de {biTexto(k.v("ativa", k.anoDaLei))} para{" "}
+                  {biTexto(k.v("ativa", k.anoDaLei + 2))}.
+                </p>
+                <p class="menor">É a <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Contribuição dos militares e pensionistas em cada ano, em R$ bilhões</span>
+                  <ul class="ln">
+                    {k.contribuicoes.map((x) => (
+                      <li class={x.ano === k.anoTesouro ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class={x.ano === k.anoTesouro ? "b ti" : x.depois ? "b" : "b ar"} style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{biCurto(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-ci"></i>Antes da lei de 2019</li>
+                    <li><i class="l-vd"></i>Depois</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 4. E os outros países? -->
+        <section class="grupo" id="paises">
+          <h2>E os outros países?</h2>
+
+          <section class="q" id="muito-ou-pouco">
+            <div class="q-cab"><span class="q-p">O Brasil gasta muito ou pouco com Defesa?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Perto do tamanho da economia, gasta {k.pa.brasil < k.pa.mediana ? "menos" : "mais"} que a maioria.{" "}
+                  <strong>De cada R$ 100 que o país produz, {rs(k.pa.brasil)} vai para gasto militar.</strong>
+                </p>
+                <p>
+                  Entre os {k.pa.total} países com dado de {k.pa.ano}, o Brasil é o {k.pa.posicao}º. Metade dos países gasta mais de {rs(k.pa.mediana)} de cada R$ 100.
+                </p>
+                <p>
+                  No G20, o grupo das maiores economias, o Brasil é o {k.pa.posicao_g20}º de {k.g20.length}.
+                  {k.abaixo && <>{" "}{k.abaixoPlural ? "Gastam" : "Gasta"} menos {k.abaixo}.</>}
+                </p>
+                <p>
+                  <strong>O SIPRI estima</strong> esse número. É um instituto sueco que calcula o gasto militar de cada país com a mesma régua, e{" "}
+                  <a href={k.r.sipri_url}>a régua dele</a> inclui as aposentadorias dos militares.
+                </p>
+                <p class="menor">A lista é a dos {k.g20.length} países do G20, um grupo que não fomos nós que escolhemos. A posição é entre todos os países com dado.</p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 que o país produz, quanto vai para gasto militar. Países do G20, {k.pa.ano}.</span>
+                  <ul class="ln nome">
+                    {k.g20.map((p) => (
+                      <li class={p.sigla === "BRA" ? "at" : undefined}>
+                        <span class="ro">{p.nome}</span>
+                        <span class="tr"><span class={p.sigla === "BRA" ? "b" : "b ar"} style={`width:${p.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{rs(p.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </>
+    )}
+  </div>
+
+  {k && (
+    <>
+      <section class="fecho" id="resumo">
+        <div class="wrap">
+          <h2>Então, para onde vai o dinheiro da Defesa?</h2>
+          <div class="cols">
+            <div>
+              <h3>R$ {nf0.format(k.cPessoal)} para pessoas</h3>
+              <p>De cada R$ 100, {rs(k.cPessoal)} são salários, reserva e pensões.</p>
+            </div>
+            <div>
+              <h3>R$ {nf0.format(k.cFora)} para quem saiu</h3>
+              <p>Militares na reserva, reformados e pensionistas recebem mais do que quem está na ativa: {biTexto(k.fora)} contra {biTexto(k.ativa)}.</p>
+            </div>
+            <div>
+              <h3>R$ {k.cInvestimento} para equipamento</h3>
+              <p>O investimento em navio, avião e obra foi de {biTexto(k.investimento)}. As pensões custaram {nf1.format(k.pensoes / k.investimento)} vezes isso.</p>
+            </div>
+          </div>
+          <p class="segue">
+            Continue: <a href="/gastos-obrigatorios">quanto do orçamento já vem decidido?</a> · <a href="/supersalarios">supersalários</a> ·{" "}
+            <a href="/contas">as contas fecham?</a> · <a href="/orgaos/52000">o Ministério da Defesa, ação por ação</a>
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="fontes">
+          <h2>De onde vêm os números</h2>
+          <ul>
+            <li>
+              Controladoria-Geral da União, Portal da Transparência, <a href="https://portaldatransparencia.gov.br/download-de-dados/orcamento-despesa">orçamento da despesa</a>:
+              o que o Ministério da Defesa pagou em cada ano, por ação e por tipo de gasto. É a mesma base do Explorer. O último ano fechado é {k.ano}.
+            </li>
+            <li>
+              Tesouro Nacional, <a href={`https://www.tesourotransparente.gov.br/publicacoes/relatorio-resumido-da-execucao-orcamentaria-rreo/${k.anoTesouro}/12`}>Relatório Resumido
+              da Execução Orçamentária</a> da União de dezembro de {k.anoTesouro}: a contribuição e os benefícios do INSS, dos servidores civis e dos militares.
+            </li>
+            <li>
+              Controladoria-Geral da União, Portal da Transparência, <a href="https://portaldatransparencia.gov.br/download-de-dados/servidores">folha de {k.mesFolha}</a>:
+              militares na ativa, na reserva, reformados e pensionistas, com o posto e o tipo de pensão. Só as somas entram no site. Nenhum nome é guardado.
+            </li>
+            <li>
+              Banco Mundial, <a href="https://data.worldbank.org/indicator/MS.MIL.XPND.GD.ZS">gasto militar em proporção da economia</a>, com dados do SIPRI
+              (Instituto Internacional de Pesquisa para a Paz de Estocolmo).
+            </li>
+            <li>
+              As regras: a <a href={k.r.protecao.url}>{k.r.protecao.lei}</a> (o Sistema de Proteção Social dos Militares e a contribuição), a{" "}
+              <a href={k.r.pensoes.url}>{k.r.pensoes.lei}</a> (as pensões militares), a <a href={k.r.mp_2001.url}>{k.r.mp_2001.lei}</a> (a regra das filhas) e a{" "}
+              <a href={k.r.estatuto.url}>{k.r.estatuto.lei}</a> (o Estatuto dos Militares).
+            </li>
+          </ul>
+          <p class="menor">
+            Calculados aqui: os reais de cada R$ 100, o valor do meio de cada posto, a correção pela inflação (IPCA) e a posição do Brasil entre os países.
+            Não precisa acreditar na gente: <a href="/data/federal/defesa.json">baixe os dados desta página</a> (JSON) e refaça as contas.
+          </p>
+        </section>
+      </div>
+    </>
+  )}
+</Base>
+
+<style>
+  .cabeca { padding: 40px 0 30px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); }
+  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
+  .numeros div:first-child { padding-left: 0; }
+  .numeros div:last-child { border-right: 0; padding-right: 0; }
+  .numeros span { font-size: 13px; color: var(--texto-3); }
+  .numeros strong { font-family: var(--serifa); font-size: 34px; font-weight: 700; line-height: 1.15; }
+  .numeros small { font-size: 14px; color: var(--texto-3); }
+
+  .tres { margin-top: 28px; background: var(--papel-escuro); padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .tres h2 { font-size: 24px; }
+  .tres-itens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .tres-itens div { display: flex; flex-direction: column; gap: 4px; border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .tres-itens strong { font-family: var(--serifa); font-size: 40px; line-height: 1.05; }
+  .tres-itens span { font-size: 15px; color: var(--texto-2); }
+  .tres p { margin: 0; font-size: 17px; max-width: 860px; }
+
+  .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 28px; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .grupo { padding-top: 40px; scroll-margin-top: 12px; }
+  .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+
+  /* Uma pergunta, sempre aberta: a pergunta em cima, o texto de um lado e a figura do outro. */
+  .q { border-bottom: 1px solid var(--regra); scroll-margin-top: 12px; }
+  .q-cab { padding: 22px 0 4px; }
+  .q-p { font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+  .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; padding: 14px 0 34px; }
+  .tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .tx p strong { color: var(--tinta); }
+  .menor, .tx .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .gr { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* Linhas: rótulo | barra | valor */
+  .ln { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ln li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 110px; gap: 12px; align-items: center; font-size: 14px; }
+  .ln.nome li { grid-template-columns: 184px minmax(0, 1fr) 96px; }
+  .ln .ro { color: var(--texto-3); }
+  .ln .va { text-align: right; white-space: nowrap; }
+  .ln .at .ro { color: var(--tinta); font-weight: 700; }
+  .ln .at .va { font-weight: 700; }
+  .tr { position: relative; display: block; height: 14px; }
+  .tr.gro { height: 26px; }
+  .tr.seg { display: flex; }
+  .b { display: block; height: 100%; background: var(--verde); }
+  .b.ti, .l-ti { background: var(--tinta); }
+  .b.cl, .l-cl { background: #4fae73; }
+  .b.ar, .l-ci { background: #c3bba7; }
+  .b.am { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .l-vd { background: var(--verde); }
+  .l-am { background: var(--marca-texto); }
+  .leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-3); }
+  .leg li { display: flex; align-items: center; gap: 6px; }
+  .leg i, .par i { width: 14px; height: 14px; display: inline-block; border: 1px solid var(--tinta); flex: none; }
+  .par i { vertical-align: -2px; margin-right: 6px; }
+
+  /* Partes de um total: nome | barra | R$ bilhões | de cada R$ 100 */
+  .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pt li, .pt-c { display: grid; grid-template-columns: minmax(0, 236px) minmax(0, 1fr) 78px 96px; gap: 10px; align-items: center; font-size: 14px; line-height: 1.3; }
+  .pt.curta li { grid-template-columns: minmax(0, 236px) minmax(0, 1fr) 96px; }
+  .pt .tr { height: 16px; }
+  .pt .bi { text-align: right; color: var(--texto-3); white-space: nowrap; }
+  .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pt .at .no, .pt .at .ce { font-weight: 700; }
+  .pt-c { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+  .pt-c span:nth-child(3), .pt-c span:nth-child(4) { text-align: right; }
+
+  /* Figuras */
+  .fig { background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .fig-n { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; font-size: 15px; color: var(--texto-2); border-top: 1px solid var(--regra-leve); padding-top: 8px; }
+  .par strong { font-family: var(--serifa); font-size: 24px; color: var(--tinta); white-space: nowrap; }
+  /* Quadrados que dá para contar */
+  .q100 { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+  .q100 span { display: block; aspect-ratio: 1; }
+  .cv { background: var(--verde); }
+  .cj { background: var(--marca-texto); outline: 1px solid var(--tinta); outline-offset: -1px; }
+  .co { background: #4fae73; }
+  .ci { background: #c3bba7; }
+
+  .tbx { overflow-x: auto; }
+  .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .tb th, .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
+  .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .tb td strong { font-family: var(--serifa); font-size: 17px; }
+
+  .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
+  .fecho h2 { font-size: 40px; color: var(--papel); }
+  .fecho .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 22px; }
+  .fecho h3 { font-size: 22px; color: var(--marca-texto); }
+  .fecho p { margin: 8px 0 0; font-size: 16px; line-height: 1.6; color: var(--papel-escuro); }
+  .fecho .segue { margin-top: 26px; font-size: 15px; }
+  .fecho .segue a { color: var(--marca-texto); }
+
+  .fontes { padding: 36px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; }
+  .fontes h2 { font-size: 26px; }
+  .fontes ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
+  @media (max-width: 900px) {
+    .cabeca { padding: 28px 0 22px; }
+    .cabeca h1 { font-size: 40px; }
+    .cabeca p { font-size: 17px; }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
+    .numeros div:nth-child(2n) { border-right: 0; }
+    .numeros div:nth-child(2n + 1) { padding-left: 0; }
+    .numeros strong { font-size: 24px; }
+    .tres { padding: 20px 18px; }
+    .tres h2 { font-size: 21px; }
+    .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tres-itens strong { font-size: 34px; }
+    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    .grupo { padding-top: 30px; }
+    .grupo > h2 { font-size: 28px; }
+    .q-cab { padding: 16px 0 2px; }
+    .q-p { font-size: 20px; }
+    .q-c { grid-template-columns: minmax(0, 1fr); padding: 8px 0 28px; }
+    .fig { padding: 16px 14px; }
+    .ln li { grid-template-columns: 80px minmax(0, 1fr) 92px; gap: 8px; font-size: 13px; }
+    .ln.nome li { grid-template-columns: 118px minmax(0, 1fr) 78px; }
+    .q100 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .tb { font-size: 13px; }
+    .tb th, .tb td { padding: 8px 5px; }
+    .tb th:first-child, .tb td:first-child { padding-left: 0; }
+    .tb td strong { font-size: 15px; }
+    .pt li, .pt.curta li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
+    .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }
+    .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .pt-c { display: none; }
+    .fecho { margin-top: 40px; padding: 32px 0; }
+    .fecho h2 { font-size: 30px; }
+    .fecho .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

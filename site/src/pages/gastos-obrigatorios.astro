@@ -419,7 +419,10 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
               <div class="tx">
                 <p>Custaram <strong>{biTexto(k.v("pessoal"))}</strong> em {k.ano}.
                 {k.soEleEncolheu ? " Perto do tamanho da economia, é o único dos grandes gastos obrigatórios que encolheu." : " Perto do tamanho da economia, pesam menos do que já pesaram."}</p>
-                <p>A conta inclui salários, aposentadorias e pensões dos servidores civis e dos militares, nos três poderes.</p>
+                <p>
+                  A conta inclui salários, aposentadorias e pensões dos servidores civis e dos militares, nos três poderes.
+                  Só a parte dos militares: <a href="/defesa">Quanto custam as Forças Armadas? →</a>
+                </p>
                 <p>
                   Em {k.pibPessoal[0].ano}, de cada R$ 100 que o país produzia, {rs(k.pibPessoal[0].valor)} iam para os servidores federais. Em {k.ano},{" "}
                   {rs(k.pibPessoal[k.pibPessoal.length - 1].valor)}. No mesmo período, o INSS foi de {rs(k.pibInss[0].valor)} para {rs(k.pibInss[k.pibInss.length - 1].valor)}.

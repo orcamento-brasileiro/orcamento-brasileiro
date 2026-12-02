@@ -15,8 +15,9 @@ def tabela(linhas: list[tuple]) -> duckdb.DuckDBPyConnection:
     """Uma tabela `despesa` mínima: (ano, órgão superior, órgão, ação, grupo de despesa, pago em R$)."""
     con = duckdb.connect()
     con.execute("CREATE TABLE despesa (ano INTEGER, orgao_superior_cod VARCHAR, orgao VARCHAR, acao_cod VARCHAR, acao VARCHAR, "
-                "gnd_cod VARCHAR, realizado DECIMAL(18,2))")
-    con.executemany("INSERT INTO despesa VALUES (?, ?, ?, ?, 'NOME DA ACAO', ?, ?)", linhas)
+                "gnd_cod VARCHAR, realizado DECIMAL(18,2), orgao_superior VARCHAR)")
+    nomes = {"52000": "Ministério da Defesa", "26000": "Ministério da Educação", "73000": "Ministério da Gestão, da Inovação e dos Serviços"}
+    con.executemany("INSERT INTO despesa VALUES (?, ?, ?, ?, 'NOME DA ACAO', ?, ?, ?)", [(*l, nomes[l[1]]) for l in linhas])
     return con
 
 
@@ -56,6 +57,20 @@ class Orcamento(unittest.TestCase):
     def test_corrige_pela_inflacao(self):
         lido = df.ler_orcamento(self.con, [2025], {"base": 2025, "fatores": {"2025": 1.5}})
         self.assertEqual(lido["total_corrigido"], [108.0])
+
+    def test_peso_no_orcamento_tira_a_divida_dos_dois_lados(self):
+        # Defesa: 72 menos 1 de amortização. União: Defesa (71) + Educação (28) + Gestão (1).
+        self.assertEqual((self.lido["sem_divida"], self.lido["uniao_sem_divida"]), ([71.0], [100.0]))
+
+    def test_ministerios_do_maior_para_o_menor_com_a_defesa_dentro(self):
+        self.assertEqual(self.lido["ministerios"], [{"cod": "52000", "nome": "Defesa", "valor": 71.0}, {"cod": "26000", "nome": "Educação", "valor": 28.0},
+                                                    {"cod": "73000", "nome": "Gestão", "valor": 1.0}])
+        self.assertEqual(self.lido["posicao_entre_ministerios"], 1)
+
+    def test_nome_curto_do_ministerio(self):
+        self.assertEqual(df.nome_curto("Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome"), "Desenvolvimento e Assistência Social")
+        self.assertEqual(df.nome_curto("Ministério das Relações Exteriores"), "Relações Exteriores")
+        self.assertEqual(df.nome_curto("Presidência da República"), "Presidência da República")
 
     def test_ano_sem_gasto_e_erro(self):
         with self.assertRaises(ValueError):
@@ -124,7 +139,10 @@ class Folha(unittest.TestCase):
             "4": {"DESCRICAO_CARGO": "Coronel", "ORG_LOTACAO": "Comando da Aeronáutica"},
             "5": {"DESCRICAO_CARGO": "Cadete da AFA (último ano)", "ORG_LOTACAO": "Comando da Aeronáutica"},
         }
-        soma = df.somar_ativa(cadastro, {"1": 1621.0, "2": 2505.0, "3": 28000.0, "4": 30000.0, "5": 2456.0})
+        bruto = {"1": 1621.0, "2": 2505.0, "3": 28000.0, "4": 30000.0, "5": 2456.0}
+        # O coronel paga 12% (10,5 + 1,5: manteve a regra antiga); o capitão de mar e guerra, 10,5%.
+        soma = df.somar_ativa(cadastro, bruto, {"3": 2940.0, "4": 3600.0})
+        self.assertEqual(soma["mantem_regra"], 1)
         postos = {p["nome"]: p for p in soma["postos"]}
         self.assertEqual((soma["n"], soma["soldados"], soma["recrutas"]), (5, 2, 1))
         self.assertEqual(soma["por_forca"], {"exercito": 1, "marinha": 2, "aeronautica": 2})
@@ -138,12 +156,49 @@ class Folha(unittest.TestCase):
             "3": {"TIPO_PENSAO": "C njuge / Vi va (o)", "DATA_INICIO_PENSAO": "10/10/2021"},
             "4": {"TIPO_PENSAO": "Pai", "DATA_INICIO_PENSAO": ""},
         }
-        soma = df.somar_pensoes(cadastro, {"1": 5000.0, "2": 7000.0, "3": 12000.0})
+        soma = df.somar_pensoes(cadastro, {"1": 5000.0, "2": 7000.0, "3": 12000.0}, {})
         self.assertEqual([(t["id"], t["n"]) for t in soma["tipos"]], [("filha", 2), ("conjuge", 1), ("companheiro", 0), ("outros", 1)])
         self.assertEqual(soma["tipos"][0]["mediana"], 6000)
         self.assertEqual(dict(soma["inicio"]), {"ate-1989": 1, "1990": 1, "2000": 0, "2010": 0, "2020": 1})
         self.assertEqual((soma["antes_1950"], soma["n"], soma["bruto"]), (1, 4, 0.0))
         self.assertNotIn("NOME", json.dumps(soma))
+
+
+class Filhas(unittest.TestCase):
+    def setUp(self):
+        def filha(inicio, instituidor):
+            return {"TIPO_PENSAO": "Filha", "DATA_INICIO_PENSAO": inicio, "CPF_INSTITUIDOR_PENSAO": "***.111.222-**", "NOME_INSTITUIDOR_PENSAO": instituidor}
+        self.cadastro = {
+            "1": filha("05/03/1988", "FULANO"), "2": filha("05/03/1988", "FULANO"),    # duas irmãs dividem a mesma pensão
+            "3": filha("10/10/2024", "BELTRANO"), "4": filha("01/02/2025", "SICRANO"),
+            "5": {"TIPO_PENSAO": "Filho", "DATA_INICIO_PENSAO": "01/01/2023"},
+            "6": {"TIPO_PENSAO": "Filha", "DATA_INICIO_PENSAO": "01/06/2026", "CPF_INSTITUIDOR_PENSAO": "***.333.444-**", "NOME_INSTITUIDOR_PENSAO": "OUTRO"},
+        }
+        self.bruto = {"1": 2000.0, "2": 2000.0, "3": 8000.0, "4": 25000.0, "5": 3000.0, "6": 4000.0}
+        # 13,5% (10,5 + 3) é a filha com pensão vitalícia; 10,5% é a que recebe até os 21 ou 24 anos.
+        self.desconto = {"1": 270.0, "2": 270.0, "3": 1080.0, "4": 3375.0, "5": 315.0, "6": 420.0}
+        self.filhas = df.somar_pensoes(self.cadastro, self.bruto, self.desconto)["filhas"]
+
+    def test_vitalicia_e_quem_paga_o_adicional_de_tres_por_cento(self):
+        self.assertEqual((self.filhas["n"], self.filhas["vitalicias"]["n"], self.filhas["vitalicias"]["bruto"]), (5, 4, 0.0))
+        self.assertTrue(df.paga("3", 13.5, self.bruto, self.desconto))
+        self.assertFalse(df.paga("6", 13.5, self.bruto, self.desconto))
+
+    def test_conta_os_filhos_homens_a_parte(self):
+        self.assertEqual(self.filhas["filhos"], 1)
+
+    def test_irmas_do_mesmo_militar_contam_um_instituidor(self):
+        self.assertEqual(self.filhas["instituidores"], 4)
+
+    def test_inicio_antes_e_depois_de_2001_e_ano_a_ano_sem_o_ano_pela_metade(self):
+        self.assertEqual((self.filhas["antes_2001"], self.filhas["desde_2001"]), (2, 3))
+        self.assertEqual(self.filhas["por_ano"], [[2020, 0], [2021, 0], [2022, 0], [2023, 0], [2024, 1], [2025, 1]])
+
+    def test_faixas_de_valor(self):
+        self.assertEqual(dict(self.filhas["faixas"]), {"ate-3": 2, "3-6": 1, "6-10": 1, "10-20": 0, "mais-de-20": 1})
+
+    def test_nenhum_nome_de_instituidor_sai(self):
+        self.assertNotIn("FULANO", json.dumps(self.filhas))
 
 
 class Paises(unittest.TestCase):
@@ -187,6 +242,8 @@ class Referencia(unittest.TestCase):
         self.assertEqual((r["aliquota_antes"], r["aliquota"], r["aliquota_desde"]), (7.5, 10.5, 2021))   # Lei 3.765, art. 3º-A
         self.assertEqual((r["anos_servico_antes"], r["anos_servico"]), (30, 35))                          # Lei 6.880, art. 97
         self.assertEqual((r["regra_antiga_adicional"], r["filhas_adicional"]), (1.5, 3))                  # MP 2.215-10, art. 31; Lei 3.765, art. 3º-A, § 3º
+        # As alíquotas que o módulo usa para ler o desconto na folha são as mesmas.
+        self.assertEqual((df.ALIQUOTA, df.ADICIONAL_REGRA_ANTIGA, df.ADICIONAL_FILHA_VITALICIA), (r["aliquota"], r["regra_antiga_adicional"], r["filhas_adicional"]))
 
 
 if __name__ == "__main__":

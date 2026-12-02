@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import statistics
 import unicodedata
@@ -85,6 +86,21 @@ NOMES_INVESTIMENTOS = {
     "21A0": "Prontidão das forças",
 }
 QUANTOS_INVESTIMENTOS = 8
+QUANTOS_MINISTERIOS = 8
+# Juros e amortização (com a rolagem) da dívida: ficam fora da conta de "quanto pesa no orçamento".
+GRUPOS_DA_DIVIDA = "('2', '6')"
+
+# A contribuição para a pensão militar, em % do que cada um recebe (Lei 3.765, art. 3º-A, e MP 2.215-10, art. 31;
+# as mesmas de pipeline/referencia/defesa-manual.json, conferidas no teste). O desconto aparece na folha: quem paga
+# 12% (10,5 + 1,5) manteve a regra antiga das pensões, e a filha que paga 13,5% (10,5 + 3) é a "filha não inválida
+# pensionista vitalícia" de que fala a lei.
+ALIQUOTA = 10.5
+ADICIONAL_REGRA_ANTIGA = 1.5
+ADICIONAL_FILHA_VITALICIA = 3.0
+FOLGA_ALIQUOTA = 0.25   # pontos percentuais em volta da alíquota (o desconto é sobre parcelas, o bruto arredonda)
+ANOS_RECENTES = 6       # quantos anos completos de pensões novas a página mostra
+# As faixas de valor da pensão das filhas: (rótulo, até quanto, em R$ por mês).
+FAIXAS_FILHAS = [("ate-3", 3000), ("3-6", 6000), ("6-10", 10000), ("10-20", 20000), ("mais-de-20", float("inf"))]
 
 # Os postos da figura "quanto ganha": (nome, grupo, cargos do arquivo, sem acento e em minúsculas). Os postos
 # equivalentes da Marinha e da Aeronáutica entram juntos com o do Exército.
@@ -138,6 +154,12 @@ def forca_de(orgao: str) -> str:
     return next((i for i, _, termos in FORCAS if any(t in nome for t in termos)), "outros")
 
 
+def nome_curto(orgao: str) -> str:
+    """"Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome" → "Desenvolvimento e Assistência Social"."""
+    nome = re.sub(r"^Minist[ée]rio d[aeo]s? ", "", (orgao or "").strip())
+    return nome.split(",")[0]
+
+
 def ler_orcamento(con: duckdb.DuckDBPyConnection, anos: list[int], ipca: dict) -> dict:
     """O que a Defesa pagou em cada ano (tabela `despesa`, de transformar.carregar), em R$ bilhões."""
     filtro = f"orgao_superior_cod = '{ORGAO_DEFESA}'"
@@ -152,14 +174,19 @@ def ler_orcamento(con: duckdb.DuckDBPyConnection, anos: list[int], ipca: dict) -
                sum(realizado) FILTER (WHERE {filtro} AND gnd_cod = '3'),
                sum(realizado) FILTER (WHERE {filtro} AND gnd_cod = '4'),
                sum(realizado) FILTER (WHERE {filtro} AND gnd_cod = '5'),
-               sum(realizado) FILTER (WHERE {pessoal})
+               sum(realizado) FILTER (WHERE {pessoal}),
+               sum(realizado) FILTER (WHERE {filtro} AND gnd_cod NOT IN {GRUPOS_DA_DIVIDA}),
+               sum(realizado) FILTER (WHERE gnd_cod NOT IN {GRUPOS_DA_DIVIDA})
         FROM despesa GROUP BY ano""").fetchall()}
     falta = [a for a in anos if a not in linhas or not linhas[a][0]]
     if falta:
         raise ValueError(f"orçamento: sem o gasto da Defesa em {falta}")
     # "inversoes" é o dinheiro posto no capital de estatais (em 2018 e 2019, a Emgepron, que contrata navios para a
     # Marinha): está dentro de divida_outros e explica o salto do total em 2019.
-    chaves = ("total", "pessoal", "ativa", "reserva", "pensoes", "dia_a_dia", "investimento", "inversoes", "pessoal_uniao")
+    # "sem_divida" é o gasto da Defesa e "uniao_sem_divida" o de todo o governo federal, os dois sem juros nem
+    # amortização da dívida: a razão entre eles é quanto a Defesa pesa no orçamento.
+    chaves = ("total", "pessoal", "ativa", "reserva", "pensoes", "dia_a_dia", "investimento", "inversoes", "pessoal_uniao",
+              "sem_divida", "uniao_sem_divida")
     serie = {k: [_bi(linhas[a][i]) for a in anos] for i, k in enumerate(chaves)}
     # O que sobra do pessoal (servidores civis, sentenças) e do total (dívida, inversões).
     serie["civis_outros"] = [round(p - a - r - n, 2) for p, a, r, n in
@@ -187,8 +214,14 @@ def ler_orcamento(con: duckdb.DuckDBPyConnection, anos: list[int], ipca: dict) -
                         SELECT acao_cod, any_value(acao), sum(realizado) v FROM despesa
                         WHERE {filtro} AND ano = {ano} AND gnd_cod = '4' GROUP BY acao_cod ORDER BY v DESC
                         LIMIT {QUANTOS_INVESTIMENTOS}""").fetchall()]
+    # Os maiores ministérios do último ano, sem a dívida, e a posição da Defesa entre todos.
+    orgaos = [(cod, nome_curto(nome), _bi(v)) for cod, nome, v in con.execute(f"""
+        SELECT orgao_superior_cod, any_value(orgao_superior), sum(realizado) v FROM despesa
+        WHERE ano = {ano} AND gnd_cod NOT IN {GRUPOS_DA_DIVIDA} GROUP BY orgao_superior_cod ORDER BY v DESC""").fetchall()]
+    posicao = next(i for i, (cod, _, _) in enumerate(orgaos, 1) if cod == ORGAO_DEFESA)
+    ministerios = [{"cod": cod, "nome": nome, "valor": v} for cod, nome, v in orgaos[:max(QUANTOS_MINISTERIOS, posicao)]]
     return {"anos": anos, **serie, "ipca_base": ipca["base"], "forcas": sorted(forcas.values(), key=lambda f: -f["gasto"]),
-            "investimentos": investimentos}
+            "investimentos": investimentos, "ministerios": ministerios, "posicao_entre_ministerios": posicao}
 
 
 def baixar_orcamento(anos: list[int]) -> dict:
@@ -260,15 +293,23 @@ def baixar_protecao(ultimo: int, antes: dict) -> dict:
 # 3. A folha: quantos são e quanto recebem
 
 
-def _folha(zf: zipfile.ZipFile) -> tuple[dict[str, dict], dict[str, float]]:
-    """({id: primeira linha do cadastro}, {id: remuneração bruta do mês}) de um zip do Portal."""
+def _folha(zf: zipfile.ZipFile) -> tuple[dict[str, dict], dict[str, float], dict[str, float]]:
+    """({id: primeira linha do cadastro}, {id: remuneração bruta do mês}, {id: desconto para a pensão militar}) de um zip."""
     cadastro: dict[str, dict] = {}
     for r in _linhas(zf, "_Cadastro.csv"):
         cadastro.setdefault(r.get("Id_SERVIDOR_PORTAL") or "", r)
     bruto: dict[str, float] = defaultdict(float)
+    desconto: dict[str, float] = defaultdict(float)
     for r in _linhas(zf, "_Remuneracao.csv"):
-        bruto[r.get("Id_SERVIDOR_PORTAL") or ""] += _num(r.get("REMUNERAÇÃO BÁSICA BRUTA (R$)"))
-    return cadastro, bruto
+        i = r.get("Id_SERVIDOR_PORTAL") or ""
+        bruto[i] += _num(r.get("REMUNERAÇÃO BÁSICA BRUTA (R$)"))
+        desconto[i] += abs(_num(r.get("PENSÃO MILITAR (R$)")))   # vem negativo no arquivo
+    return cadastro, bruto, desconto
+
+
+def paga(i: str, aliquota: float, bruto: dict[str, float], desconto: dict[str, float]) -> bool:
+    """Se o desconto para a pensão militar da pessoa é a alíquota dada (em % do bruto, com a folga)."""
+    return bruto.get(i, 0.0) > 0 and abs(100 * desconto.get(i, 0.0) / bruto[i] - aliquota) <= FOLGA_ALIQUOTA
 
 
 def _resumo(ids, bruto: dict[str, float]) -> dict:
@@ -287,7 +328,7 @@ def tipo_de_pensao(tipo: str) -> str:
     return "companheiro" if t.startswith("companheir") else "outros"
 
 
-def somar_ativa(cadastro: dict[str, dict], bruto: dict[str, float]) -> dict:
+def somar_ativa(cadastro: dict[str, dict], bruto: dict[str, float], desconto: dict[str, float]) -> dict:
     por_posto: dict[str, list[str]] = defaultdict(list)
     de_cargo = {cargo: nome for nome, _, cargos in POSTOS for cargo in cargos}
     por_forca: Counter = Counter()
@@ -305,29 +346,51 @@ def somar_ativa(cadastro: dict[str, dict], bruto: dict[str, float]) -> dict:
     return {**_resumo(cadastro, bruto), "por_forca": {i: por_forca[i] for i, _, _ in FORCAS},
             "soldados": sum(p["n"] for p in postos if p["nome"] in SOLDADOS),
             "recrutas": next(p["n"] for p in postos if p["nome"] == "Recruta"),
+            "mantem_regra": sum(paga(i, ALIQUOTA + ADICIONAL_REGRA_ANTIGA, bruto, desconto) for i in cadastro),
             "postos": postos, "outros_cargos": dict(fora.most_common(8))}
 
 
-def somar_reserva(cadastro: dict[str, dict], bruto: dict[str, float]) -> dict:
+def somar_reserva(cadastro: dict[str, dict], bruto: dict[str, float], desconto: dict[str, float]) -> dict:
     de_cargo = {cargo: nome for nome, _, cargos in POSTOS for cargo in cargos}
     postos = Counter(de_cargo.get(_normal(r.get("DESCRICAO_CARGO")), "Outros") for r in cadastro.values())
     return {**_resumo(cadastro, bruto), "soldados": sum(postos[n] for n in SOLDADOS),
+            "mantem_regra": sum(paga(i, ALIQUOTA + ADICIONAL_REGRA_ANTIGA, bruto, desconto) for i in cadastro),
             "postos": [[nome, n] for nome, n in postos.most_common(4) if nome != "Outros"]}
 
 
-def somar_pensoes(cadastro: dict[str, dict], bruto: dict[str, float]) -> dict:
+def somar_filhas(filhas: list[str], cadastro: dict[str, dict], bruto: dict[str, float], desconto: dict[str, float], filhos: int) -> dict:
+    """As pensões pagas a filhas: quantas são vitalícias (pagam o adicional), quando começaram, de quanto são e de quantos militares vêm."""
+    vitalicias = [i for i in filhas if paga(i, ALIQUOTA + ADICIONAL_FILHA_VITALICIA, bruto, desconto)]
+    anos = Counter()
+    for i in filhas:
+        data = (cadastro[i].get("DATA_INICIO_PENSAO") or "").strip()
+        if len(data) == 10 and data[6:].isdigit():
+            anos[int(data[6:])] += 1
+    ultimo = max(anos) - 1 if anos else 0   # o ano da folha está pela metade: os anos completos vão até o anterior
+    faixas = Counter(next(rot for rot, ate in FAIXAS_FILHAS if bruto.get(i, 0.0) < ate) for i in filhas if bruto.get(i, 0.0) > 0)
+    # O instituidor é o militar que deixou a pensão. O nome e o CPF dele só servem para contar: não saem daqui.
+    instituidores = {(cadastro[i].get("CPF_INSTITUIDOR_PENSAO"), cadastro[i].get("NOME_INSTITUIDOR_PENSAO")) for i in filhas}
+    return {**_resumo(filhas, bruto), "vitalicias": _resumo(vitalicias, bruto), "filhos": filhos, "instituidores": len(instituidores),
+            "desde_2001": sum(n for a, n in anos.items() if a >= 2001), "antes_2001": sum(n for a, n in anos.items() if a < 2001),
+            "por_ano": [[a, anos[a]] for a in range(ultimo - ANOS_RECENTES + 1, ultimo + 1)],
+            "faixas": [[rot, faixas[rot]] for rot, _ in FAIXAS_FILHAS]}
+
+
+def somar_pensoes(cadastro: dict[str, dict], bruto: dict[str, float], desconto: dict[str, float]) -> dict:
     por_tipo: dict[str, list[str]] = defaultdict(list)
     inicio: Counter = Counter()
-    antes_1950 = 0
+    antes_1950 = filhos = 0
     for i, r in cadastro.items():
         por_tipo[tipo_de_pensao(r.get("TIPO_PENSAO") or "")].append(i)
+        filhos += _normal(r.get("TIPO_PENSAO")) == "filho"
         data = (r.get("DATA_INICIO_PENSAO") or "").strip()   # "31/12/1987"
         if len(data) == 10 and data[6:].isdigit():
             ano = int(data[6:])
             inicio[next(rot for rot, de, ate in INICIOS if de <= ano <= ate)] += 1
             antes_1950 += ano < 1950
     return {**_resumo(cadastro, bruto), "tipos": [{"id": t, **_resumo(por_tipo[t], bruto)} for t in TIPOS_PENSAO],
-            "inicio": [[rot, inicio[rot]] for rot, _, _ in INICIOS], "antes_1950": antes_1950}
+            "inicio": [[rot, inicio[rot]] for rot, _, _ in INICIOS], "antes_1950": antes_1950,
+            "filhas": somar_filhas(por_tipo["filha"], cadastro, bruto, desconto, filhos)}
 
 
 def somar_mes(ano: int, mes: int) -> dict | None:
@@ -341,21 +404,21 @@ def somar_mes(ano: int, mes: int) -> dict | None:
             zf = _zip(f"{ano}{mes:02d}_{arquivo}.zip", tmp)
             if zf is None:
                 return None
-            cadastro, bruto = _folha(zf)
+            cadastro, bruto, desconto = _folha(zf)
             if len(cadastro) < 1000:
                 return None
-            partes[chave] = somar(cadastro, bruto)
+            partes[chave] = somar(cadastro, bruto, desconto)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)   # os zips têm nome e CPF parcial: não ficam no disco
     return {"mes": f"{ano}-{mes:02d}", **partes}
 
 
 def baixar_folha(hoje: date, tentativas: int = 6) -> dict:
-    """A folha do mês mais recente que o Portal já publicou; o resultado fica em data/raw/defesa/folha-AAAA-MM.json."""
+    """A folha do mês mais recente que o Portal já publicou; o resultado fica em data/raw/defesa/folha-v2-AAAA-MM.json."""
     ano, mes = hoje.year, hoje.month
     for _ in range(tentativas):
         ano, mes = (ano - 1, 12) if mes == 1 else (ano, mes - 1)
-        cache = PASTA_FOLHA / f"folha-{ano}-{mes:02d}.json"
+        cache = PASTA_FOLHA / f"folha-v2-{ano}-{mes:02d}.json"   # v2: com as filhas e quem mantém a regra antiga
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
         print(f"  folha de {mes:02d}/{ano}…", flush=True)
@@ -425,6 +488,13 @@ def conferir(doc: dict) -> list[str]:
         erros.append("folha: os tipos de pensão não somam o total de pensionistas")
     if sum(pe["ativa"]["por_forca"].values()) != pe["ativa"]["n"]:
         erros.append("folha: há militares na ativa fora das três forças")
+    f = pe["pensionistas"]["filhas"]
+    if f["n"] != pe["pensionistas"]["tipos"][0]["n"] or not 0 < f["vitalicias"]["n"] <= f["n"]:
+        erros.append("folha: as filhas com pensão vitalícia não cabem no total de filhas")
+    if f["desde_2001"] + f["antes_2001"] > f["n"] or sum(n for _, n in f["faixas"]) > f["n"]:
+        erros.append("folha: os anos de início ou as faixas de valor das filhas passam do total")
+    if not 0 < o["sem_divida"][-1] < o["uniao_sem_divida"][-1] or not any(m["cod"] == ORGAO_DEFESA for m in o["ministerios"]):
+        erros.append("orçamento: a Defesa não aparece dentro do gasto federal sem a dívida")
     if any(p["n"] == 0 for p in pe["ativa"]["postos"]):
         erros.append("folha: há posto sem ninguém (o nome do cargo mudou no arquivo?)")
     if len(pa["g20"]) != len(G20):

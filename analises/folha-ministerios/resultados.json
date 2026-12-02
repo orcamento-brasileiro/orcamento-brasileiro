@@ -1,0 +1,848 @@
+{
+ "ano": 2025,
+ "anos": [
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "painel": {
+  "pessoal_bi": 302.638,
+  "apos_bi": 98.791,
+  "pens_bi": 49.632,
+  "fora_bi": 148.423,
+  "ativa_bi": 154.215,
+  "apos": 0.3264,
+  "pens": 0.164,
+  "fora": 0.4904,
+  "patronal_bi": 17.302,
+  "fora_com_patronal": 0.4639,
+  "uniao_sem_divida_bi": 2733.166,
+  "peso": 0.0543,
+  "peso_pessoal": 0.1107
+ },
+ "orgaos": [
+  {
+   "cod": "52000",
+   "nome": "Defesa",
+   "grupo": "comparavel",
+   "total_bi": 94.543,
+   "apos": 0.351,
+   "pens": 0.2826,
+   "fora": 0.6337
+  },
+  {
+   "cod": "33000",
+   "nome": "Previdência Social",
+   "grupo": "comparavel",
+   "total_bi": 10.631,
+   "apos": 0.4754,
+   "pens": 0.1407,
+   "fora": 0.6162
+  },
+  {
+   "cod": "25201",
+   "nome": "Banco Central do Brasil",
+   "grupo": "comparavel",
+   "total_bi": 3.401,
+   "apos": 0.5399,
+   "pens": 0.0665,
+   "fora": 0.6064
+  },
+  {
+   "cod": "36000",
+   "nome": "Saúde",
+   "grupo": "comparavel",
+   "total_bi": 18.854,
+   "apos": 0.4431,
+   "pens": 0.1602,
+   "fora": 0.6034
+  },
+  {
+   "cod": "24000",
+   "nome": "Ciência",
+   "grupo": "comparavel",
+   "total_bi": 2.676,
+   "apos": 0.4192,
+   "pens": 0.1789,
+   "fora": 0.598
+  },
+  {
+   "cod": "47000",
+   "nome": "Planejamento e Orçamento",
+   "grupo": "comparavel",
+   "total_bi": 2.931,
+   "apos": 0.4314,
+   "pens": 0.1124,
+   "fora": 0.5438
+  },
+  {
+   "cod": "84000",
+   "nome": "Povos Indígenas",
+   "grupo": "comparavel",
+   "total_bi": 0.451,
+   "apos": 0.4004,
+   "pens": 0.1263,
+   "fora": 0.5266
+  },
+  {
+   "cod": "44000",
+   "nome": "Meio Ambiente e Mudança do Clima",
+   "grupo": "comparavel",
+   "total_bi": 1.844,
+   "apos": 0.3552,
+   "pens": 0.1046,
+   "fora": 0.4598
+  },
+  {
+   "cod": "30000",
+   "nome": "Justiça e Segurança Pública",
+   "grupo": "comparavel",
+   "total_bi": 11.421,
+   "apos": 0.3147,
+   "pens": 0.1091,
+   "fora": 0.4238
+  },
+  {
+   "cod": "41000",
+   "nome": "Comunicações",
+   "grupo": "comparavel",
+   "total_bi": 0.841,
+   "apos": 0.1126,
+   "pens": 0.3015,
+   "fora": 0.4141
+  },
+  {
+   "cod": "42000",
+   "nome": "Cultura",
+   "grupo": "comparavel",
+   "total_bi": 0.662,
+   "apos": 0.3238,
+   "pens": 0.0688,
+   "fora": 0.3925
+  },
+  {
+   "cod": "54000",
+   "nome": "Turismo",
+   "grupo": "pequeno",
+   "total_bi": 0.053,
+   "apos": 0.2919,
+   "pens": 0.095,
+   "fora": 0.387
+  },
+  {
+   "cod": "53000",
+   "nome": "Integração e do Desenvolvimento Regional",
+   "grupo": "comparavel",
+   "total_bi": 1.537,
+   "apos": 0.1771,
+   "pens": 0.2009,
+   "fora": 0.378
+  },
+  {
+   "cod": "49000",
+   "nome": "Desenvolvimento Agrário e Agricultura Familiar",
+   "grupo": "comparavel",
+   "total_bi": 2.27,
+   "apos": 0.2545,
+   "pens": 0.0922,
+   "fora": 0.3468
+  },
+  {
+   "cod": "22000",
+   "nome": "Agricultura e Pecuária",
+   "grupo": "comparavel",
+   "total_bi": 7.038,
+   "apos": 0.1874,
+   "pens": 0.129,
+   "fora": 0.3165
+  },
+  {
+   "cod": "63000",
+   "nome": "Advocacia-Geral da União",
+   "grupo": "comparavel",
+   "total_bi": 3.55,
+   "apos": 0.2631,
+   "pens": 0.0298,
+   "fora": 0.2928
+  },
+  {
+   "cod": "28000",
+   "nome": "Desenvolvimento",
+   "grupo": "comparavel",
+   "total_bi": 0.854,
+   "apos": 0.2321,
+   "pens": 0.0493,
+   "fora": 0.2814
+  },
+  {
+   "cod": "37000",
+   "nome": "Controladoria-Geral da União",
+   "grupo": "comparavel",
+   "total_bi": 1.069,
+   "apos": 0.2568,
+   "pens": 0.0229,
+   "fora": 0.2797
+  },
+  {
+   "cod": "26000",
+   "nome": "Educação",
+   "grupo": "comparavel",
+   "total_bi": 77.175,
+   "apos": 0.2208,
+   "pens": 0.0452,
+   "fora": 0.266
+  },
+  {
+   "cod": "46000",
+   "nome": "Gestão e da Inovação em Serviços Públicos",
+   "grupo": "mudou",
+   "total_bi": 1.969,
+   "apos": 0.0051,
+   "pens": 0.2528,
+   "fora": 0.2579,
+   "antes": {
+    "ano": 2024,
+    "total_bi": 4.329,
+    "apos": 0.4079,
+    "pens": 0.319,
+    "fora": 0.7268
+   }
+  },
+  {
+   "cod": "35000",
+   "nome": "Relações Exteriores",
+   "grupo": "comparavel",
+   "total_bi": 1.791,
+   "apos": 0.1739,
+   "pens": 0.0748,
+   "fora": 0.2487
+  },
+  {
+   "cod": "39000",
+   "nome": "Transportes",
+   "grupo": "mudou",
+   "total_bi": 1.249,
+   "apos": 0.179,
+   "pens": 0.0442,
+   "fora": 0.2232,
+   "antes": {
+    "ano": 2024,
+    "total_bi": 3.529,
+    "apos": 0.2059,
+    "pens": 0.5552,
+    "fora": 0.7611
+   }
+  },
+  {
+   "cod": "20000",
+   "nome": "Presidência da República",
+   "grupo": "comparavel",
+   "total_bi": 1.389,
+   "apos": 0.1696,
+   "pens": 0.0369,
+   "fora": 0.2065
+  },
+  {
+   "cod": "51000",
+   "nome": "Esporte",
+   "grupo": "pequeno",
+   "total_bi": 0.035,
+   "apos": 0.1344,
+   "pens": 0.013,
+   "fora": 0.1475
+  },
+  {
+   "cod": "32000",
+   "nome": "Minas e Energia",
+   "grupo": "comparavel",
+   "total_bi": 1.857,
+   "apos": 0.0968,
+   "pens": 0.0358,
+   "fora": 0.1326
+  },
+  {
+   "cod": "68000",
+   "nome": "Portos e Aeroportos",
+   "grupo": "comparavel",
+   "total_bi": 0.545,
+   "apos": 0.0681,
+   "pens": 0.0116,
+   "fora": 0.0797
+  },
+  {
+   "cod": "40000",
+   "nome": "Trabalho e Emprego",
+   "grupo": "mudou",
+   "total_bi": 1.152,
+   "apos": 0.045,
+   "pens": 0.0057,
+   "fora": 0.0507,
+   "antes": {
+    "ano": 2024,
+    "total_bi": 3.669,
+    "apos": 0.5359,
+    "pens": 0.183,
+    "fora": 0.7188
+   }
+  },
+  {
+   "cod": "55000",
+   "nome": "Desenvolvimento e Assistência Social",
+   "grupo": "pequeno",
+   "total_bi": 0.08,
+   "apos": 0.032,
+   "pens": 0.0039,
+   "fora": 0.0358
+  },
+  {
+   "cod": "25000",
+   "nome": "Fazenda",
+   "grupo": "mudou",
+   "total_bi": 6.708,
+   "apos": 0.0103,
+   "pens": 0.0036,
+   "fora": 0.0139,
+   "antes": {
+    "ano": 2024,
+    "total_bi": 15.111,
+    "apos": 0.3578,
+    "pens": 0.2033,
+    "fora": 0.5611
+   }
+  },
+  {
+   "cod": "58000",
+   "nome": "Pesca e Aquicultura",
+   "grupo": "pequeno",
+   "total_bi": 0.05,
+   "apos": 0.0075,
+   "pens": 0.0004,
+   "fora": 0.008
+  },
+  {
+   "cod": "56000",
+   "nome": "Cidades",
+   "grupo": "pequeno",
+   "total_bi": 1.237,
+   "apos": 0.0002,
+   "pens": 0.0001,
+   "fora": 0.0003
+  },
+  {
+   "cod": "81000",
+   "nome": "Direitos Humanos e Cidadania",
+   "grupo": "pequeno",
+   "total_bi": 0.032,
+   "apos": 0.0,
+   "pens": 0.0,
+   "fora": 0.0
+  },
+  {
+   "cod": "65000",
+   "nome": "Mulheres",
+   "grupo": "pequeno",
+   "total_bi": 0.02,
+   "apos": 0.0,
+   "pens": 0.0,
+   "fora": 0.0
+  },
+  {
+   "cod": "69000",
+   "nome": "Empreendedorismo",
+   "grupo": "pequeno",
+   "total_bi": 0.017,
+   "apos": 0.0,
+   "pens": 0.0,
+   "fora": 0.0
+  },
+  {
+   "cod": "67000",
+   "nome": "Igualdade Racial",
+   "grupo": "pequeno",
+   "total_bi": 0.017,
+   "apos": 0.0,
+   "pens": 0.0,
+   "fora": 0.0
+  }
+ ],
+ "contas": [
+  {
+   "id": "central",
+   "total_bi": 16.958,
+   "apos": 0.5905,
+   "pens": 0.4024,
+   "fora": 0.9929
+  },
+  {
+   "id": "ex_territorios",
+   "total_bi": 6.474,
+   "apos": 0.4209,
+   "pens": 0.2315,
+   "fora": 0.6524
+  },
+  {
+   "id": "fcdf",
+   "total_bi": 19.256,
+   "apos": 0.4538,
+   "pens": 0.068,
+   "fora": 0.5218
+  }
+ ],
+ "origem_da_conta_unica": [
+  {
+   "uo": "25103",
+   "nome": "SEC ESPECIAL DA RECEITA FEDERAL DO BRASIL",
+   "orgao": "25000",
+   "fora_antes_bi": 8.124,
+   "fora_bi": 0.0
+  },
+  {
+   "uo": "46101",
+   "nome": "MINIST.DA GESTAO E DA INOVACAO EM SERV.PUBLIC",
+   "orgao": "46000",
+   "fora_antes_bi": 3.136,
+   "fora_bi": 0.497
+  },
+  {
+   "uo": "40101",
+   "nome": "MINISTERIO DO TRABALHO E EMPREGO",
+   "orgao": "40000",
+   "fora_antes_bi": 2.59,
+   "fora_bi": 0.001
+  },
+  {
+   "uo": "39101",
+   "nome": "MINISTERIO DOS TRANSPORTES",
+   "orgao": "39000",
+   "fora_antes_bi": 2.427,
+   "fora_bi": 0.0
+  },
+  {
+   "uo": "25104",
+   "nome": "PROCURADORIA GERAL DA FAZENDA NACIONAL",
+   "orgao": "25000",
+   "fora_antes_bi": 0.177,
+   "fora_bi": 0.0
+  },
+  {
+   "uo": "20927",
+   "nome": "FUNDO DE IMPRENSA NACIONAL",
+   "orgao": "20000",
+   "fora_antes_bi": 0.108,
+   "fora_bi": 0.0
+  },
+  {
+   "uo": "25203",
+   "nome": "COMISSAO DE VALORES MOBILIARIOS",
+   "orgao": "25000",
+   "fora_antes_bi": 0.079,
+   "fora_bi": 0.0
+  },
+  {
+   "uo": "26402",
+   "nome": "INST.FED.DE EDUC.,CIENC.E TEC.DE ALAGOAS",
+   "orgao": "26000",
+   "fora_antes_bi": 0.068,
+   "fora_bi": 0.0
+  }
+ ],
+ "serie": [
+  {
+   "ano": 2014,
+   "pessoal_bi": 184.456,
+   "apos": 0.3022,
+   "pens": 0.1762,
+   "fora": 0.4784
+  },
+  {
+   "ano": 2015,
+   "pessoal_bi": 194.785,
+   "apos": 0.2956,
+   "pens": 0.1793,
+   "fora": 0.4749
+  },
+  {
+   "ano": 2016,
+   "pessoal_bi": 210.19,
+   "apos": 0.2878,
+   "pens": 0.1747,
+   "fora": 0.4625
+  },
+  {
+   "ano": 2017,
+   "pessoal_bi": 233.696,
+   "apos": 0.3017,
+   "pens": 0.1732,
+   "fora": 0.4749
+  },
+  {
+   "ano": 2018,
+   "pessoal_bi": 229.141,
+   "apos": 0.307,
+   "pens": 0.1711,
+   "fora": 0.4782
+  },
+  {
+   "ano": 2019,
+   "pessoal_bi": 240.592,
+   "apos": 0.3154,
+   "pens": 0.1709,
+   "fora": 0.4863
+  },
+  {
+   "ano": 2020,
+   "pessoal_bi": 247.816,
+   "apos": 0.3256,
+   "pens": 0.1693,
+   "fora": 0.4949
+  },
+  {
+   "ano": 2021,
+   "pessoal_bi": 251.537,
+   "apos": 0.3227,
+   "pens": 0.1716,
+   "fora": 0.4942
+  },
+  {
+   "ano": 2022,
+   "pessoal_bi": 255.639,
+   "apos": 0.326,
+   "pens": 0.175,
+   "fora": 0.501
+  },
+  {
+   "ano": 2023,
+   "pessoal_bi": 269.805,
+   "apos": 0.3291,
+   "pens": 0.1724,
+   "fora": 0.5015
+  },
+  {
+   "ano": 2024,
+   "pessoal_bi": 278.638,
+   "apos": 0.3302,
+   "pens": 0.1709,
+   "fora": 0.5011
+  },
+  {
+   "ano": 2025,
+   "pessoal_bi": 302.638,
+   "apos": 0.3264,
+   "pens": 0.164,
+   "fora": 0.4904
+  }
+ ],
+ "estaveis": [
+  {
+   "cod": "52000",
+   "nome": "Defesa",
+   "primeiro": 0.6317,
+   "ultimo": 0.6337
+  },
+  {
+   "cod": "26000",
+   "nome": "Educação",
+   "primeiro": 0.2891,
+   "ultimo": 0.266
+  },
+  {
+   "cod": "36000",
+   "nome": "Saúde",
+   "primeiro": 0.4821,
+   "ultimo": 0.6034
+  },
+  {
+   "cod": "25201",
+   "nome": "Banco Central do Brasil",
+   "primeiro": 0.5456,
+   "ultimo": 0.6064
+  }
+ ],
+ "cresceu": {
+  "antes": 2024,
+  "ativa": 0.1094,
+  "fora": 0.063,
+  "salarios_educacao": 0.176,
+  "parte_da_educacao": 0.5668
+ },
+ "empresas": [
+  {
+   "orgao": "26000",
+   "uo": "26443",
+   "nome": "empresa dos hospitais universitários",
+   "total_bi": 8.168,
+   "fora_sem_ela": 0.2974
+  },
+  {
+   "orgao": "22000",
+   "uo": "22202",
+   "nome": "Embrapa",
+   "total_bi": 3.656,
+   "fora_sem_ela": 0.6585
+  }
+ ],
+ "poderes": {
+  "orgaos": [
+   {
+    "poder": "Legislativo",
+    "nome": "Senado Federal",
+    "total_bi": 4.547,
+    "apos": 0.4583,
+    "pens": 0.1238,
+    "fora": 0.582
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Superior Tribunal Militar",
+    "total_bi": 0.564,
+    "apos": 0.2791,
+    "pens": 0.1892,
+    "fora": 0.4683
+   },
+   {
+    "poder": "Legislativo",
+    "nome": "Tribunal de Contas da União",
+    "total_bi": 2.199,
+    "apos": 0.3869,
+    "pens": 0.0748,
+    "fora": 0.4617
+   },
+   {
+    "poder": "Legislativo",
+    "nome": "Câmara dos Deputados",
+    "total_bi": 5.267,
+    "apos": 0.3411,
+    "pens": 0.0899,
+    "fora": 0.431
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Superior Tribunal de Justiça",
+    "total_bi": 1.436,
+    "apos": 0.3006,
+    "pens": 0.0559,
+    "fora": 0.3565
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Supremo Tribunal Federal",
+    "total_bi": 0.536,
+    "apos": 0.2673,
+    "pens": 0.0783,
+    "fora": 0.3456
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Justiça do Trabalho",
+    "total_bi": 22.32,
+    "apos": 0.2754,
+    "pens": 0.0542,
+    "fora": 0.3296
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Tribunal de Justiça do DF e Territórios",
+    "total_bi": 3.073,
+    "apos": 0.1987,
+    "pens": 0.0343,
+    "fora": 0.2331
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Justiça Eleitoral",
+    "total_bi": 6.001,
+    "apos": 0.1726,
+    "pens": 0.0509,
+    "fora": 0.2235
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Justiça Federal",
+    "total_bi": 12.156,
+    "apos": 0.1865,
+    "pens": 0.0305,
+    "fora": 0.217
+   },
+   {
+    "poder": "Ministério Público",
+    "nome": "Ministério Público da União",
+    "total_bi": 7.178,
+    "apos": 0.1262,
+    "pens": 0.0317,
+    "fora": 0.1579
+   },
+   {
+    "poder": "Defensoria",
+    "nome": "Defensoria Pública da União",
+    "total_bi": 0.468,
+    "apos": 0.0272,
+    "pens": 0.0181,
+    "fora": 0.0454
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Conselho Nacional de Justiça",
+    "total_bi": 0.103,
+    "apos": 0.0,
+    "pens": 0.0005,
+    "fora": 0.0005
+   }
+  ],
+  "poderes": [
+   {
+    "poder": "Executivo",
+    "nome": "Executivo",
+    "total_bi": 309.71,
+    "apos": 0.3244,
+    "pens": 0.1728,
+    "fora": 0.4972
+   },
+   {
+    "poder": "Legislativo",
+    "nome": "Legislativo",
+    "total_bi": 12.013,
+    "apos": 0.3938,
+    "pens": 0.1,
+    "fora": 0.4938
+   },
+   {
+    "poder": "Judiciário",
+    "nome": "Judiciário",
+    "total_bi": 46.188,
+    "apos": 0.2337,
+    "pens": 0.0481,
+    "fora": 0.2818
+   },
+   {
+    "poder": "Ministério Público",
+    "nome": "Ministério Público",
+    "total_bi": 7.178,
+    "apos": 0.1262,
+    "pens": 0.0317,
+    "fora": 0.1579
+   },
+   {
+    "poder": "Defensoria",
+    "nome": "Defensoria",
+    "total_bi": 0.468,
+    "apos": 0.0272,
+    "pens": 0.0181,
+    "fora": 0.0454
+   }
+  ]
+ },
+ "tesouro": {
+  "ano": 2025,
+  "contribuicao": 42.51,
+  "servidores": 18.73,
+  "governo": 23.79,
+  "beneficios": 104.98
+ },
+ "pessoas": {
+  "mes": "2025-12",
+  "ativa": {
+   "civis": 486489,
+   "militares": 339592,
+   "sem_pagamento": 114096
+  },
+  "aposentados": {
+   "civis": 406153,
+   "militares": 171103
+  },
+  "pensionistas": {
+   "civis": 254873,
+   "militares": 238499
+  },
+  "central": {
+   "aposentados": 61057,
+   "pensionistas": 70697,
+   "cargos": [
+    {
+     "cargo": "AUDITOR-FISCAL DA RECEITA FEDERAL BRASIL",
+     "n": 11006,
+     "parte": 0.361
+    },
+    {
+     "cargo": "AUDITOR FISCAL DO TRABALHO",
+     "n": 2895,
+     "parte": 0.0933
+    },
+    {
+     "cargo": "ANALISTA TRIBUTARIO REC FEDERAL BRASIL",
+     "n": 4355,
+     "parte": 0.0835
+    },
+    {
+     "cargo": "AGENTE ADMINISTRATIVO",
+     "n": 7923,
+     "parte": 0.0519
+    },
+    {
+     "cargo": "PERITO MEDICO PREVIDENCIARIO",
+     "n": 2468,
+     "parte": 0.0498
+    },
+    {
+     "cargo": "PROFESSOR ENS BASICO TECN TECNOLOGICO",
+     "n": 3157,
+     "parte": 0.039
+    },
+    {
+     "cargo": "PROFESSOR DO ENSINO BASICO EX-TERRITORIO",
+     "n": 3462,
+     "parte": 0.0329
+    },
+    {
+     "cargo": "AUDITOR FEDERAL DE FINANCAS E CONTROLE",
+     "n": 745,
+     "parte": 0.0255
+    },
+    {
+     "cargo": "AGENTE DE PORTARIA",
+     "n": 2454,
+     "parte": 0.0146
+    },
+    {
+     "cargo": "PROCURADOR DA FAZENDA",
+     "n": 384,
+     "parte": 0.0132
+    },
+    {
+     "cargo": "TECNICO DO SEGURO SOCIAL",
+     "n": 1033,
+     "parte": 0.0128
+    },
+    {
+     "cargo": "ANALISTA DE PLANEJAMENTO E ORCAMENTO",
+     "n": 364,
+     "parte": 0.0125
+    }
+   ]
+  },
+  "ex_territorios": {
+   "ativa": 20000
+  },
+  "exemplos": {
+   "antigo": {
+    "orgao": "26245",
+    "ativa": 12482,
+    "aposentados": 7411
+   },
+   "novo": {
+    "orgao": "26439",
+    "ativa": 4855,
+    "aposentados": 508
+   }
+  }
+ },
+ "fontes": "Controladoria-Geral da União, Portal da Transparência (orçamento da despesa e folha dos servidores); Tesouro Nacional, Relatório de Gestão Fiscal e Relatório Resumido da Execução Orçamentária da União"
+}

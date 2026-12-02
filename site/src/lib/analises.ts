@@ -8,6 +8,7 @@
 import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
 import es from "../../../analises/emendas-saude/resultados.json";
+import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -26,6 +27,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "folha-ministerios",
+    titulo: "De cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço?",
+    resposta: RESPOSTA_FOLHA,
+    resumo: RESUMO_FOLHA,
+    data: "2026-12-02",
+    temas: ["Servidores", "Previdência"],
+    fontes: "Portal da Transparência, Tesouro Nacional (SICONFI)",
+    github: `${REPO}/folha-ministerios`,
+  },
   {
     slug: "emendas-saude",
     titulo: "O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe?",

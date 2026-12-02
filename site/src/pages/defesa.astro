@@ -501,7 +501,11 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
               <div class="tx">
                 <p>
                   Porque a lei das pensões militares, de 1960, dava pensão aos filhos "de qualquer condição" e só tirava dela os homens adultos.{" "}
-                  <strong>A filha recebia em qualquer idade.</strong>
+                  <strong>A filha recebia em qualquer idade, casada ou solteira.</strong>
+                </p>
+                <p>
+                  Em 1991 uma lei nova tentou dar a pensão só às filhas solteiras. Em 1993 o Supremo Tribunal Federal derrubou essa mudança,
+                  e voltou a valer a regra de 1960. Por isso, nas pensões antigas, "filha" não quer dizer "filha solteira".
                 </p>
                 <p>
                   <strong>A lei diz</strong> também que a pensão é igual ao que o militar recebia, que ela é dividida em partes iguais entre quem tem direito
@@ -517,7 +521,8 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                 </p>
                 <p class="menor">
                   As regras estão na <a href={k.r.pensoes.url}>{k.r.pensoes.lei}</a> (artigos 3º-A, 7º, 9º, 15 e 24), na <a href={k.r.mp_2001.url}>{k.r.mp_2001.lei}</a> (artigo 31)
-                  e na <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>.
+                  e na <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>. A decisão do Supremo é a{" "}
+                  <a href="https://portal.stf.jus.br/processos/detalhe.asp?incidente=1523699">ADI 574</a>, julgada em 3 de junho de 1993.
                 </p>
               </div>
               <div class="gr">
@@ -525,7 +530,9 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                   <table class="tb txt">
                     <thead><tr><th>Ano</th><th>O que a lei passou a dizer</th></tr></thead>
                     <tbody>
-                      <tr><td>1960</td><td>A pensão vai para a viúva e para os filhos de qualquer condição, menos os homens adultos. A filha recebe em qualquer idade.</td></tr>
+                      <tr><td>1960</td><td>A pensão vai para a viúva e para os filhos de qualquer condição, menos os homens adultos. A filha recebe em qualquer idade, casada ou solteira.</td></tr>
+                      <tr><td>1991</td><td>Uma lei nova dá a pensão só às filhas solteiras.</td></tr>
+                      <tr><td>1993</td><td>O Supremo derruba a mudança de 1991. Volta a regra de 1960.</td></tr>
                       <tr><td>2001</td><td>Filho ou filha só recebe até os {k.r.idade_filhos} anos, ou {k.r.idade_filhos_estudantes} na faculdade. Quem já era militar pode manter a regra antiga pagando {nf1.format(k.r.regra_antiga_adicional)}% a mais.</td></tr>
                       <tr><td>2019</td><td>A contribuição sobe de {nf1.format(k.r.aliquota_antes)}% para {nf1.format(k.r.aliquota)}%. Pensionistas passam a contribuir, e a filha com pensão para a vida toda paga {k.r.filhas_adicional}% a mais.</td></tr>
                     </tbody>

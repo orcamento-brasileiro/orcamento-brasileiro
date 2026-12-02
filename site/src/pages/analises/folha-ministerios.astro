@@ -1,0 +1,516 @@
+---
+/**
+ * Análise: de cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço (aposentados,
+ * militares da reserva e pensionistas). Os números vêm de lib/analise-folha.ts
+ * (analises/folha-ministerios/resultados.json, gravado por `uv run analise-folha-ministerios`). Método, limites e
+ * como refazer: analises/folha-ministerios/README.md. O texto separa o que a lei diz, o que o Tesouro mostra e o
+ * que os dados mostram; os artigos citados foram conferidos no texto do Planalto.
+ */
+import Base from "../../layouts/Base.astro";
+import { ANALISES, dataPorExtenso } from "../../lib/analises";
+import { FOLHA as d } from "../../lib/analise-folha";
+
+const analise = ANALISES.find((a) => a.slug === "folha-ministerios")!;
+const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
+const rotulo = (l: { nome: string; fora: string }) => `${l.nome}: ${l.fora}`;
+---
+
+<Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
+  <div class="wrap analise">
+    <p class="caminho">
+      <a href="/analises">← Análises</a>
+      <span>{dataPorExtenso(analise.data)}</span>
+      <span>{analise.temas.join(" · ")}</span>
+    </p>
+
+    <div class="colunas">
+      <article>
+        <h1>{analise.titulo}</h1>
+
+        <div class="resposta">
+          <p class="rotulo">Resposta curta</p>
+          <p>
+            {d.fora}, somando todo o Poder Executivo federal. Nos três órgãos com mais pessoal:{" "}
+            {d.maiores.map((m, i) => <>{i > 0 && (i === d.maiores.length - 1 ? " e " : ", ")}{m.fora} {m.em}</>)}.
+            {d.mudou.length > 0 && (
+              <> Em {d.mudouQuantos} ministérios, a conta de {d.ano} não dá para fazer: os aposentados deles passaram a ser
+              pagos em outro lugar do orçamento.</>
+            )}
+          </p>
+        </div>
+
+        <p class="texto abre">
+          Em {d.ano}, o governo federal pagou {d.pessoal} a servidores civis, militares, aposentados e pensionistas do Poder
+          Executivo. Separamos, órgão por órgão, quanto foi para quem está trabalhando e quanto foi para quem já saiu:
+          aposentados, militares da reserva e pensionistas.
+        </p>
+
+        <section class="cartoes" aria-label="Os números principais">
+          <div class="cartao">
+            <h2>De cada R$ 100 pagos a servidores e militares, quanto vai para quem já saiu?</h2>
+            <dl>
+              <dt class="num">{d.fora}</dt>
+              <dd>vão para <strong>aposentados, militares da reserva e pensionistas</strong></dd>
+              <dt class="num fraco">{d.ativa}</dt>
+              <dd>vão para <strong>quem está na ativa</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Onde essa parte é maior e onde é menor, entre os três órgãos com mais pessoal?</h2>
+            <dl>
+              <dt class="num">{d.maior.fora}</dt>
+              <dd>de cada R$ 100 da folha <strong>{d.maior.de}</strong></dd>
+              <dt class="num fraco">{d.menor.fora}</dt>
+              <dd>de cada R$ 100 da folha <strong>{d.menor.de}</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Quanto isso pesa no orçamento federal?</h2>
+            <dl>
+              <dt class="num">{d.peso}</dt>
+              <dd>de cada R$ 100 do orçamento, sem juros nem amortização da dívida: <strong>{d.foraBi}</strong></dd>
+            </dl>
+          </div>
+          {d.pessoas && (
+            <div class="cartao">
+              <h2>Quantas pessoas são?</h2>
+              <dl>
+                <dt class="num">{d.pessoas.foraCurto}</dt>
+                <dd><strong>aposentados, militares da reserva e pensionistas</strong>, em {d.pessoas.mes}</dd>
+                <dt class="num fraco">{d.pessoas.ativa}</dt>
+                <dd><strong>na ativa</strong>, com salário publicado</dd>
+              </dl>
+            </div>
+          )}
+        </section>
+
+        <section class="parte">
+          <h2>Órgão por órgão</h2>
+          <p class="texto">
+            A barra inteira são R$ 100 da folha do órgão. O verde é o que foi para aposentados e militares da reserva. O
+            amarelo, para pensionistas. O que sobra, em cinza, foi para quem está na ativa.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 pagos em {d.ano} com pessoal, quanto foi para quem já saiu do serviço</figcaption>
+            <p class="legenda">
+              <span><i class="ap"></i>aposentados e militares da reserva</span>
+              <span><i class="pe"></i>pensionistas</span>
+              <span><i class="at"></i>quem está na ativa</span>
+            </p>
+            <div class="linhas" role="img" aria-label={d.comparaveis.map(rotulo).join("; ")}>
+              {d.comparaveis.map((o) => (
+                <div class="lin">
+                  <span class="nome">{o.nome}<small>{o.det}</small></span>
+                  <span class="tr"><i class="ap" style={largura(o.apos)}></i><i class="pe" style={largura(o.pens)}></i></span>
+                  <span class="val num">{o.fora}</span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              Todos os órgãos do Poder Executivo com mais de R$ 100 milhões de pessoal que ainda pagam os próprios aposentados,
+              do maior para o menor. Os outros estão logo abaixo.
+              {d.educacao && (
+                <> Na Educação, {d.educacao.empresa} são da empresa dos hospitais universitários, cujos empregados se aposentam
+                pelo INSS: sem ela, seriam {d.educacao.semEla}.{d.agricultura && ` Na Agricultura, a Embrapa pesa ainda mais: sem ela, seriam ${d.agricultura.semEla}.`}</>
+              )}
+            </p>
+          </figure>
+        </section>
+
+        {d.mudou.length > 0 && d.mudouExemplo && (
+          <section class="caixa">
+            <h2>{d.mudouNomes}: em {d.ano} a conta não fecha</h2>
+            <p>
+              Até {d.anoAntes}, o orçamento de cada ministério trazia os seus aposentados.{" "}
+              <strong>Em {d.ano}, os destes {d.mudouQuantos} foram para uma conta única</strong>, administrada pelo Ministério da
+              Gestão. O ministério não mudou. Mudou o lugar do orçamento onde o pagamento aparece.
+            </p>
+            <p>
+              Por isso a folha {d.mudouExemplo.de} parece ter saído de {d.mudouExemplo.antes} para {d.mudouExemplo.agora} em um
+              ano. Para estes {d.mudouQuantos}, o último número que dá para comparar é o de {d.anoAntes}.
+            </p>
+            <figure>
+              <figcaption>De cada R$ 100 da folha, quanto foi para quem já saiu: {d.anoAntes} e {d.ano}</figcaption>
+              <div class="linhas" role="img" aria-label={d.mudou.map((m) => `${m.nome}: ${m.antes.fora} em ${d.anoAntes} e ${m.agora.fora} em ${d.ano}`).join("; ")}>
+                {d.mudou.map((m) => (
+                  <div class="par">
+                    <span class="nome">{m.nome}<small>{m.det}</small></span>
+                    <span class="ano">{d.anoAntes}</span>
+                    <span class="tr"><i class="ap" style={largura(m.antes.apos)}></i><i class="pe" style={largura(m.antes.pens)}></i></span>
+                    <span class="val num">{m.antes.fora}</span>
+                    <span class="ano">{d.ano}</span>
+                    <span class="tr"><i class="ap" style={largura(m.agora.apos)}></i><i class="pe" style={largura(m.agora.pens)}></i></span>
+                    <span class="val num leve">{m.agora.fora}</span>
+                  </div>
+                ))}
+              </div>
+              <p class="nota">
+                O que ainda aparece em {d.ano} nos Transportes é do DNIT e da ANTT. Na Gestão, são as reparações mensais a
+                anistiados políticos, que o orçamento registra como pensão.
+              </p>
+            </figure>
+          </section>
+        )}
+
+        {d.pequenos.length > 0 && (
+          <section class="parte">
+            <h2>{d.pequenosQuantos} órgãos pequenos ou sem aposentados próprios</h2>
+            <p class="texto">
+              São ministérios novos ou pequenos, com menos de R$ 100 milhões de pessoal cada: poucas pessoas a mais ou a menos
+              mudam o resultado.
+              {d.temCidades && " A exceção é o das Cidades, onde a folha é das empresas de trens urbanos, cujos empregados se aposentam pelo INSS."}
+            </p>
+            <figure>
+              <div class="linhas" role="img" aria-label={d.pequenos.map(rotulo).join("; ")}>
+                {d.pequenos.map((o) => (
+                  <div class="lin">
+                    <span class="nome">{o.nome}<small>{o.det}</small></span>
+                    <span class="tr"><i class="ap" style={largura(o.apos)}></i><i class="pe" style={largura(o.pens)}></i></span>
+                    <span class="val num">{o.fora}</span>
+                  </div>
+                ))}
+              </div>
+            </figure>
+          </section>
+        )}
+
+        <section class="parte">
+          <h2>{d.contas.length === 3 ? "Três" : d.contas.length} contas que não são de nenhum ministério</h2>
+          <p class="texto">
+            No orçamento, elas aparecem dentro da Gestão e da Fazenda. Deixadas lá, a Gestão apareceria com {d.gestaoBruta} de
+            cada R$ 100 indo para quem já saiu{d.gestaoPassaDaDefesa && ", mais que a Defesa"}, e a Fazenda pagaria a polícia de
+            Brasília. Separamos as três.
+          </p>
+          <div class="contas">
+            {d.contas.map((x) => (
+              <div class="conta">
+                <div>
+                  <h3>{x.nome}</h3>
+                  <p>{x.texto}</p>
+                </div>
+                <div class="medida">
+                  <strong class="num">{x.valor}</strong>
+                  <span class="tr" role="img" aria-label={`${x.fora} de cada R$ 100 para quem já saiu`}><i class="ap" style={largura(x.apos)}></i><i class="pe" style={largura(x.pens)}></i></span>
+                  <span>{x.fora} de cada R$ 100 para quem já saiu</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          {d.cargos && (
+            <p class="nota">
+              Dos aposentados da conta única, a folha publicada não diz de que ministério cada um veio. Diz o cargo: de cada
+              R$ 100 pagos a eles em {d.cargos.mes}, {d.cargos.receita} foram para auditores e analistas da Receita Federal e{" "}
+              {d.cargos.trabalho} para auditores do trabalho. O resto são cargos comuns a vários ministérios, como agente
+              administrativo e motorista. Pedimos ao Ministério da Gestão, pela Lei de Acesso à Informação, a origem de cada
+              um.
+            </p>
+          )}
+        </section>
+
+        {d.poderes && (
+          <section class="parte">
+            <h2>E o Congresso, a Justiça e o Ministério Público?</h2>
+            <p class="texto">
+              A base desta página só traz o Poder Executivo. Para os outros, o Tesouro publica um relatório de pessoal com a
+              mesma divisão. No Senado, {d.poderes.senado} de cada R$ 100 vão para quem já saiu. Na Câmara, {d.poderes.camara}.
+              Somando toda a Justiça, {d.poderes.justica}. No Ministério Público da União, {d.poderes.mp}.
+            </p>
+            <figure>
+              <figcaption>De cada R$ 100 de pessoal em {d.ano}, quanto foi para quem já saiu do serviço, pelo relatório do Tesouro</figcaption>
+              <div class="linhas" role="img" aria-label={d.poderes.linhas.map(rotulo).join("; ")}>
+                {d.poderes.linhas.map((o) => (
+                  <div class="lin">
+                    <span class="nome">{o.nome}<small>{o.det}</small></span>
+                    <span class="tr"><i class="ap" style={largura(o.apos)}></i><i class="pe" style={largura(o.pens)}></i></span>
+                    <span class="val num">{o.fora}</span>
+                  </div>
+                ))}
+              </div>
+              <p class="nota">
+                O relatório do Tesouro conta a despesa quando o serviço é reconhecido, não quando é paga, e aqui tiramos toda a
+                contribuição do órgão como empregador. Por isso esta figura serve para comparar os órgãos entre si, não para
+                somar com a de cima. Pelo mesmo relatório, o Executivo dá {d.poderes.executivo}, perto dos {d.poderes.nossa} da
+                nossa conta.
+              </p>
+            </figure>
+          </section>
+        )}
+
+        <section class="parte">
+          <h2>Está crescendo?</h2>
+          <p class="texto">
+            Pouco. Somando todo o Executivo, a parte de quem já saiu foi de {d.seriePrimeiro.fora} em {d.seriePrimeiro.ano} para{" "}
+            {d.serieMaior.fora} em {d.serieMaior.anos}.
+            {d.serieUltimo.caiu && (
+              <> Em {d.serieUltimo.ano} voltou a {d.serieUltimo.fora}: a folha da ativa cresceu {d.cresceu.ativa} e a dos aposentados
+              e pensionistas, {d.cresceu.fora}.</>
+            )}
+            {d.cresceu.educacao && ` Mais da metade do aumento dos salários da ativa veio da Educação, onde eles cresceram ${d.cresceu.educacao}.`}
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 da folha do Poder Executivo, quanto foi para quem já saiu, ano a ano</figcaption>
+            <div class="linhas anos" role="img" aria-label={d.serie.map((s) => `${s.ano}: ${s.fora}`).join("; ")}>
+              {d.serie.map((s) => (
+                <div class="lin">
+                  <span class="nome num">{s.ano}</span>
+                  <span class="tr"><i class="ap" style={largura(s.apos)}></i><i class="pe" style={largura(s.pens)}></i></span>
+                  <span class="val num">{s.fora}</span>
+                </div>
+              ))}
+            </div>
+          </figure>
+          <p class="texto">
+            Órgão por órgão, só dá para comparar os anos onde o órgão é o mesmo. Ministérios são criados, fundidos e divididos a
+            cada governo. {d.estaveisQuantos} atravessaram o período sem mudar:
+          </p>
+          <div class="quadros">
+            {d.estaveis.map((e) => (
+              <div class="quadro">
+                <strong>{e.nome}</strong>
+                <span>{d.seriePrimeiro.ano}: <span class="num">{e.primeiro}</span></span>
+                <span class="forte">{d.ano}: <span class="num">{e.ultimo}</span></span>
+              </div>
+            ))}
+          </div>
+          {d.maisSubiu && <p class="nota">Onde mais subiu foi {d.maisSubiu.em}: de {d.maisSubiu.de} para {d.maisSubiu.para}.</p>}
+        </section>
+
+        {d.pessoas && (
+          <section class="parte">
+            <h2>Em pessoas</h2>
+            <p class="texto">
+              Em {d.pessoas.mes}, a folha do Executivo federal tinha {d.pessoas.aposentados} aposentados e militares da reserva
+              e {d.pessoas.pensionistas} pensionistas. Na ativa, {d.pessoas.ativa} pessoas com salário publicado:{" "}
+              {d.pessoas.civis} civis e {d.pessoas.militares} militares.
+            </p>
+            <div class="quadros tres">
+              <div class="quadro"><strong class="grande num">{d.pessoas.ativa}</strong><span>na ativa, com salário publicado</span></div>
+              <div class="quadro verde"><strong class="grande num">{d.pessoas.aposentados}</strong><span>aposentados e militares da reserva</span></div>
+              <div class="quadro amarelo"><strong class="grande num">{d.pessoas.pensionistas}</strong><span>pensionistas</span></div>
+            </div>
+            <p class="texto">
+              Órgãos antigos têm mais aposentados. Na Universidade Federal do Rio de Janeiro, de 1920, há {d.pessoas.antigo}{" "}
+              aposentados para cada 100 servidores na ativa. No Instituto Federal de São Paulo, que virou instituto em 2008 e
+              cresceu desde então, há {d.pessoas.novo}.
+            </p>
+            <p class="nota">
+              A contagem da ativa é menor que a real. O Portal da Transparência não publica os policiais federais e rodoviários
+              federais na ativa, e outras {d.pessoas.semPagamento} pessoas estão no cadastro sem salário publicado, quase todas
+              empregadas de empresas públicas, como a dos hospitais universitários. Por isso não mostramos pessoas por
+              ministério: a folha publicada não fecha com o orçamento de cada um.
+            </p>
+          </section>
+        )}
+
+        <section class="caixa">
+          <h2>Quem paga os aposentados?</h2>
+          <div class="voz">
+            <p class="rotulo">A lei diz</p>
+            <p>
+              A aposentadoria do servidor civil vem de um regime próprio, pago com contribuição do servidor, do aposentado, do
+              pensionista e do governo como empregador (Constituição, art. 40). O militar não se aposenta: vai para a reserva, e
+              a lei trata o pagamento como encargo do Tesouro (Lei 6.880, art. 53-A).
+            </p>
+          </div>
+          {d.tesouro && (
+            <div class="voz">
+              <p class="rotulo">O Tesouro mostra</p>
+              <p>
+                Em {d.tesouro.ano}, contando os três Poderes, os servidores, aposentados e pensionistas civis contribuíram com{" "}
+                {d.tesouro.servidores} e o governo, como empregador, com {d.tesouro.governo}. Os benefícios somaram{" "}
+                {d.tesouro.beneficios}. <a href="/defesa#paga">A conta dos militares está na página da Defesa.</a>
+              </p>
+            </div>
+          )}
+          <div class="voz">
+            <p class="rotulo">Os dados mostram</p>
+            <p>
+              Quanto cada órgão pagou e a quem. <strong>Não mostram se é muito ou pouco</strong>, nem quanto cada aposentado
+              contribuiu enquanto trabalhava.
+            </p>
+          </div>
+        </section>
+
+        <section class="parte">
+          <h2>O que esta análise não mostra</h2>
+          <ul class="limites">
+            <li>
+              <strong>O Congresso, a Justiça e o Ministério Público na mesma conta.</strong> A base é a do Portal da
+              Transparência, que só traz o Poder Executivo. Os outros vêm do relatório do Tesouro, com critério um pouco diferente.
+            </li>
+            <li>
+              <strong>Quem se aposentou pelo INSS.</strong> Empregados de empresas públicas e contratados temporários contam na
+              ativa, mas a aposentadoria deles não está aqui.
+            </li>
+            <li>
+              <strong>De que ministério veio cada aposentado da conta única.</strong> São {d.central} que o orçamento de {d.ano}{" "}
+              não separa por origem.
+            </li>
+            <li>
+              <strong>A contribuição do governo como empregador.</strong> Tiramos da conta os {d.patronal} que o governo paga a si
+              mesmo para o regime dos servidores. Esse dinheiro volta como aposentadoria: contar os dois seria contar duas vezes.
+              Com ele, a resposta seria {d.foraComPatronal} em vez de {d.fora}.
+            </li>
+            <li><strong>Pessoas por ministério.</strong> Só o total, pelo motivo explicado acima.</li>
+          </ul>
+        </section>
+      </article>
+
+      <aside aria-label="Refazer esta análise">
+        <div class="lado principal">
+          <p class="rotulo">Refaça esta análise</p>
+          <p>Não precisa acreditar na gente. As contas, os dados e o passo a passo estão abertos. Quem quiser pode refazer tudo.</p>
+          <a class="botao-linha" href={analise.github}>Ver como foi feita, no GitHub →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Veja também</p>
+          <a href="/defesa">Quanto custam as Forças Armadas? →</a>
+          <a href="/gastos-obrigatorios">Os gastos obrigatórios →</a>
+          <a href="/explorer">Abrir a folha de um órgão no Explorer →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Fontes</p>
+          <ul>
+            <li>Portal da Transparência (CGU): orçamento da despesa e folha dos servidores</li>
+            <li>Tesouro Nacional: Relatório de Gestão Fiscal de cada Poder e Relatório Resumido da Execução Orçamentária</li>
+          </ul>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Achou um erro?</p>
+          <p>
+            <a href="https://github.com/orcamento-brasileiro/orcamento-brasileiro/issues">Avise a gente.</a> A conta é
+            aberta justamente para alguém conferir.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .analise { padding-top: 36px; padding-bottom: 88px; }
+  .caminho { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-3); }
+  .caminho a { font-weight: 600; }
+  .colunas { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 0 56px; align-items: start; }
+  article { min-width: 0; max-width: 820px; }
+  h1 { font-size: 48px; line-height: 1.08; }
+  .texto { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-2); }
+  .texto.abre { margin-top: 24px; }
+  .rotulo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .resposta { margin-top: 28px; padding: 22px 24px; background: var(--tinta); color: var(--papel); display: flex; flex-direction: column; gap: 10px; }
+  .resposta .rotulo { color: #8fc1a3; }
+  .resposta p:last-child { margin: 0; font-family: var(--serifa); font-size: 23px; line-height: 1.4; }
+
+  .cartoes { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 32px; }
+  .cartao { border-top: 2px solid var(--tinta); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .cartao h2 { font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+  .cartao strong { color: var(--tinta); }
+  .cartao dl { margin: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+  .cartao dt { font-family: var(--serifa); font-weight: 700; font-size: 36px; line-height: 1; color: var(--verde); white-space: nowrap; }
+  .cartao dt.fraco { color: #a8461f; }
+  .cartao dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--texto-2); }
+
+  .parte { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; }
+  .parte h2, .caixa h2 { font-size: 30px; line-height: 1.2; }
+  figure { margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  figcaption { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .nota { margin: 0; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .legenda { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-2); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 14px; height: 14px; flex: none; }
+
+  /* As barras: a barra inteira são R$ 100; verde = aposentados e reserva, amarelo = pensões, o fundo = ativa. */
+  i.ap { background: var(--verde); }
+  i.pe { background: #c8891a; }
+  i.at { background: #ddd6c6; }
+  .linhas { border-top: 1px solid var(--tinta); }
+  .lin { display: grid; grid-template-columns: 270px minmax(0, 1fr) 84px; gap: 12px; align-items: center; padding: 5px 0; border-bottom: 1px solid #e4dece; }
+  .nome { font-size: 14px; line-height: 1.3; color: var(--tinta); display: flex; flex-direction: column; }
+  .nome small { font-size: 12px; color: var(--texto-3); }
+  .tr { display: flex; height: 18px; background: #ddd6c6; }
+  .tr i { display: block; height: 100%; }
+  .val { font-size: 14px; font-weight: 700; text-align: right; color: var(--tinta); white-space: nowrap; }
+  .val.leve { font-weight: 500; color: var(--texto-3); }
+  .linhas.anos .lin { grid-template-columns: 48px minmax(0, 1fr) 84px; padding: 3px 0; border-bottom: 0; }
+  .linhas.anos .tr { height: 14px; }
+  .linhas.anos .nome { color: var(--texto-2); }
+  .par { display: grid; grid-template-columns: 200px 48px minmax(0, 1fr) 84px; gap: 4px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #d9d2c0; }
+  .par .nome { grid-row: span 2; }
+  .par .ano { font-size: 13px; color: var(--texto-2); }
+  .caixa .tr { background: #d6cfbd; }
+
+  .contas { border-top: 1px solid var(--tinta); }
+  .conta { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px 32px; padding: 16px 0; border-bottom: 1px solid var(--regra); align-items: start; }
+  .conta h3 { font-family: var(--sans); font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+  .conta p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+  .medida { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--texto-2); }
+  .medida strong { font-family: var(--serifa); font-size: 28px; line-height: 1; color: var(--tinta); }
+
+  .quadros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; }
+  .quadros.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quadro { border-top: 2px solid var(--tinta); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--texto-2); }
+  .quadro strong { font-size: 15px; color: var(--tinta); }
+  .quadro .forte { color: var(--tinta); font-weight: 600; }
+  .quadro .grande { font-family: var(--serifa); font-size: 34px; line-height: 1; }
+  .quadro.verde { border-top-color: var(--verde); }
+  .quadro.verde .grande { color: var(--verde); }
+  .quadro.amarelo { border-top-color: #c8891a; }
+  .quadro.amarelo .grande { color: #8a5a06; }
+
+  .caixa { margin-top: 56px; padding: 24px; background: #efeadf; display: flex; flex-direction: column; gap: 14px; }
+  .caixa h2 { font-size: 26px; }
+  .caixa p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .caixa p strong { color: var(--tinta); }
+  .caixa .nota { font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .voz { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding-top: 14px; border-top: 1px solid var(--regra); }
+  .voz:first-of-type { border-top: 0; padding-top: 0; }
+  .voz .rotulo { padding-top: 5px; font-size: 12px; color: var(--texto-3); }
+
+  .limites { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .limites strong { color: var(--tinta); }
+
+  aside { display: flex; flex-direction: column; gap: 24px; margin-top: 4px; position: sticky; top: 24px; }
+  .lado { border-top: 1px solid var(--regra); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .lado.principal { border-top: 2px solid var(--verde); gap: 12px; }
+  .lado.principal .rotulo { color: var(--verde); }
+  .lado.principal p:not(.rotulo) { font-size: 14px; color: var(--texto-2); }
+  .lado p { margin: 0; }
+  .lado ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .botao-linha {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+    border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 14px;
+  }
+  .botao-linha:hover { background: var(--tinta); color: var(--papel); }
+
+  @media (max-width: 980px) {
+    .colunas { grid-template-columns: minmax(0, 1fr); gap: 48px 0; }
+    aside { position: static; max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .analise { padding-top: 24px; padding-bottom: 56px; }
+    h1 { font-size: 31px; line-height: 1.12; }
+    .resposta { padding: 18px; }
+    .resposta p:last-child { font-size: 19px; }
+    .texto { font-size: 16px; }
+    .parte { margin-top: 44px; }
+    .parte h2 { font-size: 25px; }
+    .caixa { margin-top: 44px; padding: 18px; }
+    .caixa h2 { font-size: 23px; }
+    .cartao dl { grid-template-columns: 108px minmax(0, 1fr); }
+    .cartao dt { font-size: 31px; }
+    .legenda { flex-direction: column; }
+    /* No celular o nome e o valor ficam em cima e a barra ocupa a linha de baixo inteira. */
+    .lin { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: end; padding: 8px 0; }
+    .lin .tr { grid-column: 1 / -1; grid-row: 2; height: 16px; }
+    .linhas.anos .lin { grid-template-columns: 40px minmax(0, 1fr) 76px; align-items: center; padding: 4px 0; }
+    .linhas.anos .lin .tr { grid-column: auto; grid-row: auto; height: 14px; }
+    .par { grid-template-columns: 40px minmax(0, 1fr) 76px; gap: 4px 10px; padding: 10px 0; }
+    .par .nome { grid-row: auto; grid-column: 1 / -1; }
+    .conta { grid-template-columns: minmax(0, 1fr); }
+    .quadros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quadros.tres { grid-template-columns: minmax(0, 1fr); }
+    .voz { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .voz .rotulo { padding-top: 0; }
+  }
+</style>

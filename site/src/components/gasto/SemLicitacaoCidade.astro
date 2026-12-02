@@ -1,0 +1,149 @@
+---
+/**
+ * Quanto a prefeitura pagou a fornecedores sem licitação (dispensa e inexigibilidade), pela modalidade que ela informa
+ * ao Tribunal de Contas em cada pagamento, com a comparação com as cidades do estado da mesma faixa de população.
+ * Por enquanto só SP (o TCE-SP publica a modalidade; a capital, pelo TCM-SP, não). Fonte: pipeline/…/pagamentos_sp.py.
+ */
+import Resposta from "../Resposta.astro";
+import Termo from "../Termo.astro";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import type { Cidade } from "../../lib/cidades";
+import { deCada100, licitacaoDe } from "../../lib/pagamentos";
+
+interface Props {
+  cidade: Cidade;
+  /** "a prefeitura de Barueri" */
+  quem: string;
+  /** "de 100 a 500 mil moradores", "com até 5 mil moradores"; null sem faixa. */
+  faixa: string | null;
+}
+const { cidade, quem, faixa } = Astro.props;
+const l = licitacaoDe(cidade);
+
+const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj", "sus", "ti"]);
+const pequenas = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"]);
+const caixaAlta = (s: string) => s === s.toUpperCase() && /[A-ZÀ-Ú]{4}/.test(s);
+/** "CONSTRUTORA BOA OBRA LTDA" → "Construtora Boa Obra Ltda" (como em PagamentosCidade). */
+const empresa = (s: string) => (caixaAlta(s)
+  ? s.toLowerCase().split(" ").map((x, i) => (SIGLAS.has(x) && x !== "ltda." ? x.toUpperCase() : i > 0 && pequenas.has(x) ? x : x.charAt(0).toUpperCase() + x.slice(1))).join(" ")
+  : s);
+
+const f = (v: number) => (l ? v / l.fornecedores : 0);
+const sem = l ? f(l.dispensa + l.inexigivel) : 0;
+// Muito pagamento sem modalidade informada deixa o "sem licitação" incerto: a partir de R$ 20 de cada R$ 100, um aviso.
+const incerto = l ? f(l.naoInformado) >= 0.2 : false;
+const linhas = l ? [
+  { nome: "Pregão", termo: "pregao", explica: "disputa de preço entre fornecedores", v: l.pregao, tipo: "lic" },
+  { nome: "Concorrência", explica: "disputa para obras e serviços maiores", v: l.concorrencia, tipo: "lic" },
+  { nome: "Outras licitações", explica: "tomada de preços, convite, bolsa eletrônica, RDC", v: l.outrasLicitacoes, tipo: "lic" },
+  { nome: "Dispensa de licitação", termo: "dispensa", explica: "sem licitação", v: l.dispensa, tipo: "sem" },
+  { nome: "Inexigibilidade", termo: "inexigibilidade", explica: "sem licitação", v: l.inexigivel, tipo: "sem" },
+  { nome: "Não informado", explica: "a prefeitura não disse como comprou", v: l.naoInformado, tipo: "nada" },
+] : [];
+const maior = Math.max(...linhas.map((x) => x.v), 1);
+const como = (x: { dispensa: number; inexigivel: number }) =>
+  x.dispensa && x.inexigivel ? `dispensa (${moedaCurta(x.dispensa)}) e inexigibilidade (${moedaCurta(x.inexigivel)})` : x.dispensa ? "dispensa" : "inexigibilidade";
+---
+
+{l && (
+  <section class="sem-licitacao">
+    <div class="texto">
+      <span class="sobretitulo">Sem licitação</span>
+      <h2>Quanto a prefeitura pagou sem licitação</h2>
+      <Resposta><strong>{deCada100(sem)}</strong> de cada R$ 100 pagos a fornecedores em {l.ano}.</Resposta>
+      <p class="primeiro">
+        De cada <strong>R$ 100</strong> que {quem} pagou a fornecedores em {l.ano}, <strong>{deCada100(sem)} {Math.round(sem * 100) <= 1 ? "foi" : "foram"} sem licitação</strong>:
+        {" "}{deCada100(f(l.dispensa))} por dispensa e {deCada100(f(l.inexigivel))} por inexigibilidade.
+      </p>
+      {l.comum && faixa && (
+        <p>Nas cidades de São Paulo {faixa}, o comum é <strong>{deCada100(l.comum.valor)}</strong> de cada R$ 100 sem licitação.</p>
+      )}
+      {incerto && (
+        <p class="aviso">
+          Em <strong>{deCada100(f(l.naoInformado))} de cada R$ 100</strong>, a prefeitura não disse ao Tribunal de Contas como comprou.
+          Parte disso pode ter sido sem licitação, então o número daqui pode estar baixo. Compare com cuidado.
+        </p>
+      )}
+      <h3>Como a prefeitura comprou de fornecedores em {l.ano} ({moedaExtenso(l.fornecedores)})</h3>
+      <ul class="modos">
+        {linhas.map((x) => (
+          <li class={x.tipo}>
+            <span class="rotulo">
+              <span class="nome">{x.termo ? <Termo id={x.termo}>{x.nome}</Termo> : x.nome}</span>
+              <small>{x.explica}</small>
+            </span>
+            <span class="valor"><strong class="num">{deCada100(f(x.v))}</strong><small>{moedaCurta(x.v)}</small></span>
+            <i style={`width:${(x.v / maior) * 100}%`}></i>
+          </li>
+        ))}
+      </ul>
+      <p class="menor">
+        <strong>A lei diz</strong> (Lei 14.133/2021, arts. 74 e 75) que a prefeitura pode comprar sem disputa em casos previstos.
+        Dispensa é quando a lei deixa de exigir a disputa, como em compras pequenas ou emergências. Inexigibilidade é quando
+        não há como competir, como um fornecedor único ou um artista contratado para um show.
+      </p>
+      <p class="menor">
+        Só conta o que foi pago a fornecedores (empresas e entidades) em {l.ano}. A modalidade é a que a própria prefeitura
+        informa ao Tribunal de Contas em cada pagamento. “Não informado” inclui contas de luz e água, contratos com
+        organizações sociais de saúde e tarifas. A comparação é com as cidades do estado da mesma faixa de população{l.comum ? ` (${l.comum.n} cidades)` : ""}.
+      </p>
+    </div>
+    <div class="lado">
+      {l.semLicitacao.length > 0 && (
+        <div class="lista">
+          <h3>Os fornecedores que mais receberam sem licitação</h3>
+          <ol data-lista-longa="Ver os {n} fornecedores">
+            {l.semLicitacao.map((x) => (
+              <li>
+                <div>
+                  <a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos desta empresa publicados no PNCP">{empresa(x.nome)}</a>
+                  <small>{como(x)}</small>
+                </div>
+                <strong class="num">{moedaCurta(x.dispensa + x.inexigivel)}</strong>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+    <p class="fonte">Fonte: {l.fonte}, valores pagos em {l.ano} pelas unidades do município.</p>
+  </section>
+)}
+
+<style>
+  .sem-licitacao { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px 32px; }
+  .texto { grid-column: span 7; display: flex; flex-direction: column; gap: 12px; }
+  .texto h2 { font-size: 30px; line-height: 1.1; }
+  .texto h3, .lista h3 { margin: 8px 0 0; font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--texto-2); }
+  .texto p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .texto p.primeiro { font-size: 18px; line-height: 1.55; }
+  .texto p strong { color: var(--tinta); }
+  .texto .menor { font-size: 14px; color: var(--texto-3); }
+  .texto .menor strong { color: var(--texto-2); }
+  .texto .aviso { font-size: 15px; padding: 10px 12px; background: var(--marca-texto-fundo, #fdf3c4); color: var(--tinta); }
+  .modos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
+  .modos li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 8px 0 13px; border-bottom: 1px solid var(--regra); font-size: 15px; }
+  .modos .rotulo, .modos .valor { display: flex; flex-direction: column; gap: 2px; }
+  .modos .valor { align-items: flex-end; white-space: nowrap; }
+  .modos .valor strong { font-family: var(--serifa); font-size: 17px; }
+  .modos small { font-size: 12.5px; color: var(--texto-3); }
+  .modos li i { position: absolute; left: 0; bottom: 3px; height: 5px; background: var(--verde, #0e6b3b); }
+  .modos li.sem .nome { font-weight: 600; color: #9a3412; }
+  .modos li.sem i { background: #c2410c; }
+  .modos li.nada i { background: var(--texto-4); }
+  .lado { grid-column: span 5; display: flex; flex-direction: column; gap: 24px; }
+  .lista h3 { margin: 0 0 6px; }
+  .lista ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
+  .lista li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
+  .lista li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .lista li a { color: var(--tinta); }
+  .lista li small { font-size: 13px; color: var(--texto-3); }
+  .lista li strong { white-space: nowrap; }
+  .fonte { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--texto-3); }
+
+  @media (max-width: 900px) {
+    .sem-licitacao { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
+    .texto h2 { font-size: 26px; }
+    .texto p.primeiro { font-size: 17px; }
+  }
+</style>

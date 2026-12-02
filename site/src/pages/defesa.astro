@@ -8,7 +8,7 @@
  */
 import Base from "../layouts/Base.astro";
 import { mesDe, repartir } from "../lib/gasto-obrigatorio";
-import { NOMES_GRUPO, NOMES_INICIO, NOMES_TIPO, bi, cobertura, docDefesa, type DocDefesa, type Serie } from "../lib/defesa";
+import { NOMES_FAIXA, NOMES_GRUPO, NOMES_INICIO, NOMES_TIPO, bi, cobertura, docDefesa, type DocDefesa, type Serie } from "../lib/defesa";
 
 const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
 const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
@@ -26,6 +26,8 @@ function biTexto(v: number): string {
 const mil = (n: number) => `${nf1.format(n / 1000)} mil`;
 const milRedondo = (n: number) => `${nf0.format(Math.round(n / 1000))} mil`;
 const reais = (n: number) => `R$ ${nf0.format(n)}`;
+/** Uma alíquota: "10,5" e "12" */
+const pct = (v: number) => nf1.format(v).replace(/,0$/, "");
 /** As classes dos quadradinhos de uma figura: [["cv", 27], ["co", 26]] → 27 "cv" e 26 "co" */
 const quadros = (partes: [string, number][]) => partes.flatMap(([classe, n]) => Array.from({ length: n }, () => classe));
 
@@ -70,6 +72,23 @@ function calcular(d: DocDefesa) {
   // O ano em que o governo pôs mais dinheiro no capital de estatais da Defesa: explica um salto na série.
   const maiorAporte = Math.max(...o.inversoes);
   const aporte = maiorAporte >= 3 ? { ano: o.anos[o.inversoes.indexOf(maiorAporte)], valor: maiorAporte } : null;
+
+  // Quanto pesa no orçamento: a Defesa perto de todo o gasto federal, os dois sem juros nem amortização da dívida
+  const uniao = v("uniao_sem_divida");
+  const peso = cem1(v("sem_divida"), uniao);
+  const maiorMinisterio = Math.max(...o.ministerios.map((m) => m.valor));
+  const ministerios = o.ministerios.map((m) => ({ ...m, cem: cem1(m.valor, uniao), largura: cem(m.valor, maiorMinisterio), defesa: m.cod === "52000" }));
+  const naFrente = o.ministerios.slice(0, o.posicao_entre_ministerios - 1);
+  const pesos = o.anos.map((a) => ({ ano: a, valor: cem1(v("sem_divida", a), v("uniao_sem_divida", a)) }));
+  const maiorPeso = Math.max(...pesos.map((x) => x.valor));
+
+  // As pensões das filhas
+  const fi = pe.pensionistas.filhas;
+  const filhasAno = (fi.bruto * 13) / 1000;   // R$ bilhões por ano: o mês da folha vezes 13, para contar o 13º
+  const maiorFaixa = Math.max(...fi.faixas.map(([, n]) => n));
+  const faixas = fi.faixas.map(([faixa, n]) => ({ nome: NOMES_FAIXA[faixa] ?? faixa, n, largura: cem(n, maiorFaixa) }));
+  const maiorAno = Math.max(...fi.por_ano.map(([, n]) => n));
+  const novas = fi.por_ano.map(([a, n]) => ({ ano: a, n, largura: cem(n, maiorAno) }));
 
   // Quem recebe
   const nAtiva = pe.ativa.n, nReserva = pe.reserva.n, nPensao = pe.pensionistas.n;
@@ -123,6 +142,11 @@ function calcular(d: DocDefesa) {
     regimes, civisServidor: cem1(comp.civis.servidores, comp.civis.beneficios), civisGoverno: cem1(comp.civis.governo, comp.civis.beneficios),
     contribuicoes, anoDaLei, cobriaAntes: cobertura(d, anoDaLei), contribuicaoEm,
     g20, abaixo: abaixo.length ? lista.format(abaixo) : null, abaixoPlural: abaixo.length > 1,
+    peso, ministerios, naFrente: naFrente.length ? lista.format(naFrente.map((m) => m.nome)) : null,
+    temFazenda: naFrente.some((m) => m.cod === "25000"), outrosMinisterios: Math.round((100 - ministerios.reduce((t, m) => t + m.cem, 0)) * 10) / 10,
+    pesos: pesos.map((x) => ({ ...x, largura: cem(x.valor, maiorPeso) })), pesoCaiu: pesos[0].valor > peso,
+    fi, filhasAno, filhasNaFolha: Math.round(cem(fi.bruto, pe.pensionistas.bruto)), faixas, novas,
+    acima20: fi.faixas.find(([faixa]) => faixa === "mais-de-20")?.[1] ?? 0, mantem: pe.ativa.mantem_regra + pe.reserva.mantem_regra,
   };
 }
 
@@ -146,7 +170,7 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
         </section>
 
         <section class="numeros" aria-label="A Defesa em quatro números">
-          <div><span>Gasto da Defesa</span><strong class="num">{biCurto(k.total)}</strong><small>pagos em {k.ano}</small></div>
+          <div><span>Gasto da Defesa</span><strong class="num">{biCurto(k.total)}</strong><small>pagos em {k.ano}: {rs(k.peso)} de cada R$ 100 do orçamento federal</small></div>
           <div><span>Vai para pessoal</span><strong class="num">{rs(k.cPessoal)}</strong><small>de cada R$ 100: salários, reserva e pensões</small></div>
           <div><span>Reserva, reforma e pensões</span><strong class="num">R$ {nf0.format(k.fora)} bi</strong><small>contra R$ {nf0.format(k.ativa)} bi para quem está na ativa</small></div>
           <div><span>Pessoas que recebem</span><strong class="num">{milRedondo(k.nAtiva + k.nFora)}</strong><small>{milRedondo(k.nAtiva)} na ativa e {milRedondo(k.nFora)} fora dela</small></div>
@@ -167,6 +191,7 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
         <nav class="indice" aria-label="Nesta página">
           <a href="#custa">Quanto custa</a>
           <a href="#recebe">Quem recebe</a>
+          <a href="#filhas">As pensões das filhas</a>
           <a href="#paga">Quem paga</a>
           <a href="#paises">E os outros países?</a>
           <a href="#resumo">Para onde vai o dinheiro</a>
@@ -188,7 +213,6 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                 <p>
                   Descontada a inflação, o gasto {k.cresceu ? "cresceu" : "encolheu"}: em {k.serie[0].ano} foram {biTexto(k.serie[0].valor)}, em reais de {k.o.ipca_base}.
                 </p>
-                <p>De cada R$ 100 que o governo federal paga em salários, aposentadorias e pensões, {rs(k.cPessoalUniao)} saem da Defesa.</p>
                 <p class="menor">
                   O valor é o que foi pago no ano, o mesmo do <a href="/explorer">Explorer</a>. O ministério inteiro, ação por ação:{" "}
                   <a href="/orgaos/52000">Ministério da Defesa →</a>
@@ -222,6 +246,57 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                       ))}
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="peso">
+            <div class="q-cab"><span class="q-p">Quanto isso pesa no orçamento federal?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p><strong>{rs(k.peso)} de cada R$ 100</strong> que o governo federal pagou em {k.ano}, sem contar os juros e a amortização da dívida.</p>
+                <p>
+                  A Defesa é o {k.o.posicao_entre_ministerios}º maior ministério.
+                  {k.naFrente && <>{" "}Na frente estão: {k.naFrente}.</>}
+                  {k.temFazenda && <>{" "}Na Fazenda ficam os repasses de impostos a estados e prefeituras.</>}
+                </p>
+                <p>O peso {k.pesoCaiu ? "já foi maior" : "já foi menor"}: em {k.pesos[0].ano} eram {rs(k.pesos[0].valor)} de cada R$ 100.</p>
+                <p>
+                  No gasto com pessoal a Defesa pesa mais. De cada R$ 100 que o governo federal paga em salários, aposentadorias e pensões,{" "}
+                  {rs(k.cPessoalUniao)} saem dela.
+                </p>
+                <p class="menor" data-dado>
+                  A conta usa o que cada ministério pagou no ano, a mesma base do <a href="/explorer">Explorer</a>. Ficam fora os juros e a amortização da dívida.
+                  Perto de tudo o que o país produz: <a href="#paises">E os outros países? ↓</a>
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">De cada R$ 100 pagos pelo governo federal em {k.ano}, fora a dívida, quanto foi para cada ministério</span>
+                  <ul class="pt curta">
+                    {k.ministerios.map((m) => (
+                      <li class={m.defesa ? "at" : undefined}>
+                        <span class="no">{m.nome}</span>
+                        <span class="tr"><span class={m.defesa ? "b" : "b ar"} style={`width:${m.largura.toFixed(1)}%`}></span></span>
+                        <span class="ce num">{rs(m.cem)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="fig-n">Todos os outros ministérios e órgãos somam {rs(k.outrosMinisterios)}.</p>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">A Defesa em cada R$ 100 do gasto federal, fora a dívida</span>
+                  <ul class="ln">
+                    {k.pesos.map((x) => (
+                      <li class={x.ano === k.ano ? "at" : undefined}>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class={x.ano === k.ano ? "b ti" : "b ar"} style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{rs(x.valor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="fig-n">Em 2020 o gasto federal total saltou com as despesas da pandemia. Por isso o peso da Defesa cai naquele ano.</p>
                 </div>
               </div>
             </div>
@@ -386,17 +461,8 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                   {mil(k.tipo("conjuge").n)} e receberam R$ {nf2.format(k.tipo("conjuge").bruto / 1000)} bilhão.
                 </p>
                 <p>Há pensões antigas na folha. Das que são pagas hoje, {mil(k.antigas)} começaram antes de 1990, e {nf0.format(k.pe.pensionistas.antes_1950)} começaram antes de 1950.</p>
-                <p>
-                  <strong>A lei diz</strong> que, desde 2001, filho ou filha só recebe pensão até os {k.r.idade_filhos} anos, ou até os {k.r.idade_filhos_estudantes} se
-                  estiver na faculdade, salvo em caso de invalidez. Quem já era militar no fim de 2000 pôde manter a regra anterior, de 1960, que dava pensão às filhas
-                  de qualquer idade: para isso paga {nf1.format(k.r.regra_antiga_adicional)}% a mais de contribuição.
-                </p>
-                <p>Desde 2020, as filhas que recebem essa pensão pela vida toda pagam {k.r.filhas_adicional}% a mais.</p>
-                <p class="menor" data-dado>
-                  O arquivo diz só o tipo de pensionista. Não diz a idade nem o estado civil, então os dados não mostram quantas dessas filhas são adultas.
-                  As regras estão na <a href={k.r.pensoes.url}>{k.r.pensoes.lei}</a>, na <a href={k.r.mp_2001.url}>{k.r.mp_2001.lei}</a> (artigo 31) e na{" "}
-                  <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>.
-                </p>
+                <p>Os filhos homens com pensão são {mil(k.fi.filhos)}. As três perguntas seguintes mostram de onde vem a diferença, quanto custa e por que ainda começam pensões novas.</p>
+                <p class="menor" data-dado>O arquivo diz o tipo de pensionista. Não diz a idade nem o estado civil. A folha é a de {k.mesFolha}.</p>
               </div>
               <div class="gr">
                 <div class="fig">
@@ -419,6 +485,143 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                       </li>
                     ))}
                   </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- 2b. As pensões das filhas -->
+        <section class="grupo" id="filhas">
+          <h2>As pensões das filhas</h2>
+
+          <section class="q" id="por-que-filhas">
+            <div class="q-cab"><span class="q-p">Por que tantas filhas recebem pensão?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Porque a lei das pensões militares, de 1960, dava pensão aos filhos "de qualquer condição" e só tirava dela os homens adultos.{" "}
+                  <strong>A filha recebia em qualquer idade.</strong>
+                </p>
+                <p>
+                  <strong>A lei diz</strong> também que a pensão é igual ao que o militar recebia, que ela é dividida em partes iguais entre quem tem direito
+                  e que, quando uma pessoa deixa de receber, a parte dela passa para as outras.
+                </p>
+                <p>
+                  Em 2001 a regra mudou: filho ou filha só recebe até os {k.r.idade_filhos} anos, ou {k.r.idade_filhos_estudantes} se estiver na faculdade, salvo em
+                  caso de invalidez. Mas quem já era militar no fim de 2000 pôde manter a regra antiga, pagando {nf1.format(k.r.regra_antiga_adicional)}% a mais de contribuição.
+                </p>
+                <p>
+                  Desde 2020, quem recebe a pensão também contribui. A filha que recebe pela vida toda paga {k.r.filhas_adicional}% a mais que os outros pensionistas.
+                  A lei chama de "filha não inválida pensionista vitalícia".
+                </p>
+                <p class="menor">
+                  As regras estão na <a href={k.r.pensoes.url}>{k.r.pensoes.lei}</a> (artigos 3º-A, 7º, 9º, 15 e 24), na <a href={k.r.mp_2001.url}>{k.r.mp_2001.lei}</a> (artigo 31)
+                  e na <a href={k.r.protecao.url}>{k.r.protecao.lei}</a>.
+                </p>
+              </div>
+              <div class="gr">
+                <div class="tbx">
+                  <table class="tb txt">
+                    <thead><tr><th>Ano</th><th>O que a lei passou a dizer</th></tr></thead>
+                    <tbody>
+                      <tr><td>1960</td><td>A pensão vai para a viúva e para os filhos de qualquer condição, menos os homens adultos. A filha recebe em qualquer idade.</td></tr>
+                      <tr><td>2001</td><td>Filho ou filha só recebe até os {k.r.idade_filhos} anos, ou {k.r.idade_filhos_estudantes} na faculdade. Quem já era militar pode manter a regra antiga pagando {nf1.format(k.r.regra_antiga_adicional)}% a mais.</td></tr>
+                      <tr><td>2019</td><td>A contribuição sobe de {nf1.format(k.r.aliquota_antes)}% para {nf1.format(k.r.aliquota)}%. Pensionistas passam a contribuir, e a filha com pensão para a vida toda paga {k.r.filhas_adicional}% a mais.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="custo-filhas">
+            <div class="q-cab"><span class="q-p">Quanto custa a pensão das filhas?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  <strong>Cerca de {biTexto(Math.round(k.filhasAno))} por ano.</strong> Em {k.mesFolha} as filhas receberam R$ {nf2.format(k.fi.bruto / 1000)} bilhão:
+                  R$ {k.filhasNaFolha} de cada R$ 100 pagos em pensões de militares.
+                </p>
+                <p>É {nf1.format(k.filhasAno / k.investimento)} vezes tudo o que a Defesa investiu em {k.ano} em navios, aviões e obras.</p>
+                <p>
+                  Quase todas são pensões para a vida toda. Das {mil(k.fi.n)} filhas, <strong>{mil(k.fi.vitalicias.n)}</strong> pagam o adicional de {k.r.filhas_adicional}%
+                  que a lei cobra só da filha com pensão vitalícia. Os filhos homens com pensão são {mil(k.fi.filhos)}.
+                </p>
+                <p>
+                  A pensão é dividida entre irmãs. Essas filhas recebem as pensões deixadas por {mil(k.fi.instituidores)} militares:{" "}
+                  {nf1.format(k.fi.n / k.fi.instituidores)} filhas por pensão, em média.
+                </p>
+                <p>Por isso o valor de cada uma varia muito. Metade recebe até {reais(k.fi.mediana)} por mês, e {mil(k.acima20)} recebem mais de R$ 20 mil.</p>
+                <p class="menor" data-dado>
+                  O custo por ano é o valor de {k.mesFolha} vezes 13, para contar o 13º: é uma estimativa nossa. A pensão vitalícia aparece pelo desconto na folha,
+                  de {nf1.format(k.r.aliquota + k.r.filhas_adicional)}% do valor ({nf1.format(k.r.aliquota)}% de todos mais os {k.r.filhas_adicional}%).
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">As pensões das filhas em {k.mesFolha}</span>
+                  <div class="par"><span>Filhas com pensão</span><strong class="num">{mil(k.fi.n)}</strong></div>
+                  <div class="par"><span>Com pensão para a vida toda</span><strong class="num">{mil(k.fi.vitalicias.n)}</strong></div>
+                  <div class="par"><span>Filhos homens com pensão</span><strong class="num">{mil(k.fi.filhos)}</strong></div>
+                  <div class="par"><span>Militares que deixaram essas pensões</span><strong class="num">{mil(k.fi.instituidores)}</strong></div>
+                  <div class="par"><span>Pago às filhas no mês</span><strong class="num">R$ {nf2.format(k.fi.bruto / 1000)} bi</strong></div>
+                  <div class="par"><span>Em um ano, com o 13º</span><strong class="num">{biCurto(k.filhasAno)}</strong></div>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Quanto cada filha recebeu no mês</span>
+                  <ul class="ln nome">
+                    {k.faixas.map((x) => (
+                      <li>
+                        <span class="ro">{x.nome}</span>
+                        <span class="tr"><span class="b am" style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{mil(x.n)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="q" id="novas-filhas">
+            <div class="q-cab"><span class="q-p">A regra mudou em 2001. Por que ainda começam pensões novas de filhas?</span></div>
+            <div class="q-c">
+              <div class="tx">
+                <p>
+                  Porque a mudança só valeu para quem entrou depois. <strong>{mil(k.fi.desde_2001)} das pensões de filhas pagas hoje começaram de 2001 para cá</strong>,
+                  e {mil(k.fi.antes_2001)} começaram antes.
+                </p>
+                <p>Elas continuam começando: foram {mil(k.novas[k.novas.length - 1].n)} pensões novas de filhas em {k.novas[k.novas.length - 1].ano}.</p>
+                <p>
+                  A folha mostra de onde elas vêm. <strong>{milRedondo(k.mantem)} militares</strong> ainda pagam o {nf1.format(k.r.regra_antiga_adicional)}% a mais para
+                  manter a regra antiga: {mil(k.pe.ativa.mantem_regra)} na ativa e {mil(k.pe.reserva.mantem_regra)} na reserva ou reformados.
+                </p>
+                <p><strong>A lei diz</strong> que quem paga esse adicional mantém, para os seus beneficiários, as regras de pensão que valiam até o fim de 2000.</p>
+                <p class="menor" data-dado>
+                  Quem mantém a regra antiga aparece pelo desconto na folha de {k.mesFolha}: {pct(k.r.aliquota + k.r.regra_antiga_adicional)}% do que recebe
+                  ({nf1.format(k.r.aliquota)}% de todos mais {nf1.format(k.r.regra_antiga_adicional)}%). É uma conta nossa, não um número oficial.
+                </p>
+              </div>
+              <div class="gr">
+                <div class="fig">
+                  <span class="fig-t">Pensões novas de filhas em cada ano</span>
+                  <ul class="ln">
+                    {k.novas.map((x) => (
+                      <li>
+                        <span class="ro num">{x.ano}</span>
+                        <span class="tr"><span class="b am" style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="va num">{mil(x.n)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="par"><span>Pensões de filhas que começaram até 2000</span><strong class="num">{mil(k.fi.antes_2001)}</strong></div>
+                  <div class="par"><span>Que começaram de 2001 para cá</span><strong class="num">{mil(k.fi.desde_2001)}</strong></div>
+                </div>
+                <div class="fig">
+                  <span class="fig-t">Militares que ainda pagam para manter a regra antiga</span>
+                  <div class="par"><span>Na ativa</span><strong class="num">{mil(k.pe.ativa.mantem_regra)}</strong></div>
+                  <div class="par"><span>Na reserva ou reformados</span><strong class="num">{mil(k.pe.reserva.mantem_regra)}</strong></div>
                 </div>
               </div>
             </div>
@@ -761,6 +964,9 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
   .tb th:first-child, .tb td:first-child { text-align: left; white-space: normal; }
   .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
   .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  /* Tabela de texto: colunas alinhadas à esquerda, com quebra de linha */
+  .tb.txt th, .tb.txt td { text-align: left; white-space: normal; vertical-align: top; line-height: 1.45; color: var(--texto-2); }
+  .tb.txt td:first-child { font-weight: 600; color: var(--tinta); }
 
   .fecho { margin-top: 56px; background: var(--tinta); color: var(--papel); padding: 44px 0; scroll-margin-top: 12px; }
   .fecho h2 { font-size: 40px; color: var(--papel); }

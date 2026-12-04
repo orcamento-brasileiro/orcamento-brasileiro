@@ -394,8 +394,9 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
                     nome=(r.get("NOME") or "").strip(), cargo=c, competencia=f"{ano}-{mes:02d}",
                     bruto=bruto(r), liquido=_num(r.get("LIQUIDO")),
                     situacao=(r.get("REFERENCIA_NOME") or "").strip(), fonte=f.url, coletado_em=hoje))
-        if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e sempre os dois principais)
-            termos = [t for t in TERMOS if t in achou or t in ("PREFEIT", "VEREAD")]
+        if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e o principal do órgão)
+            principal = "VEREAD" if orgao.get("orgao") == "camara" else "PREFEIT"
+            termos = [t for t in TERMOS if t in achou or t == principal]
         mes -= 1
     if not publicados:
         raise SemConsulta(f"a folha está vazia em todos os meses consultados (até {mes + 1:02d}/{ano})")

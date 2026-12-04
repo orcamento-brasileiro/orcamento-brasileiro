@@ -173,7 +173,7 @@ class Fiorilli(unittest.TestCase):
         self.coletar(s, meses=2)
         out = [re.search(r"\|(\w+);$", f["__CALLBACKPARAM"]).group(1) for _, f in s.pedidos
                if f and "APPLYCOLUMNFILTER" in f.get("__CALLBACKPARAM", "")]
-        self.assertEqual(out[len(fiorilli.TERMOS):], ["PREFEIT", "VEREAD", "PRESIDENTE"])
+        self.assertEqual(out[len(fiorilli.TERMOS):], ["VEREAD", "PRESIDENTE"])  # Câmara: sem PREFEIT
 
     def test_pula_mes_sem_folha_e_respeita_o_limite(self):
         s = SessaoFalsa(mes_inicial=12)  # dezembro aberto, mas sem folha

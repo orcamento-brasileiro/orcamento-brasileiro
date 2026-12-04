@@ -1,0 +1,27 @@
+"""Quanto ganham prefeitos, vices e vereadores, lido no portal de transparência de cada prefeitura e Câmara.
+
+Os Tribunais de Contas recebem a folha de todos os municípios, mas poucos a publicam (docs/levantamento-mandatos-locais.md).
+Por isso vamos aos portais. Cada empresa de portal (Betha, Fiorilli, Núcleo Gov...) é igual em todas as cidades que a
+contratam, então há um robô por empresa, não por cidade (pasta robos/, um arquivo por empresa; o guia para fazer
+um robô novo está em docs/folha-municipal.md).
+
+    uv run folha-municipal mapa [--visitar]             # PNTP → qual empresa faz o portal de cada órgão
+    uv run folha-municipal coletar --robo betha --uf AC [--meses 12] [--municipio "Rio Branco"]
+    uv run folha-municipal estado                       # quantos órgãos em cada situação
+    uv run folha-municipal pendentes                    # os que faltam e por quê
+    uv run folha-municipal publicar                     # junta tudo e envia ao bucket público
+
+O mapa vem do Programa Nacional de Transparência Pública (PNTP/Atricon): para cada prefeitura e Câmara, o avaliador
+guarda o link que abriu no critério 6.2, "Divulga a remuneração nominal de cada servidor/autoridade/Membro?".
+
+Dados pessoais: só ficam os eleitos (prefeito, vice e vereadores), com nome, cargo e valores, que são públicos
+(Lei 12.527/2011, art. 8º; STF, ARE 652.777). Os outros servidores são lidos só na busca por cargo e nunca gravados.
+O CPF não é pedido nem guardado.
+
+Saídas (cada robô só grava os seus arquivos, para várias pessoas ou sessões fazerem robôs ao mesmo tempo):
+- pipeline/referencia/folha-municipal/orgaos.csv: um órgão por linha, com a empresa e o link.
+- pipeline/referencia/folha-municipal/estado/<robô>.csv: a situação de cada órgão que o robô tentou.
+- pipeline/referencia/folha-municipal/pendentes.csv: os órgãos sem dado, o motivo e se pedem foco no fim.
+- data/folha-municipal/politicos/<robô>.csv: um eleito por mês (fora do git; vai ao bucket pelo `publicar`).
+- pipeline/referencia/folha-municipal/espelho.json: o endereço da última versão publicada no bucket.
+"""

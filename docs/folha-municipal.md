@@ -1,0 +1,89 @@
+# Folha dos políticos municipais, portal por portal
+
+**Objetivo:** juntar quanto ganham, mês a mês, o prefeito, o vice e os vereadores de cada um dos 5.571 municípios,
+lendo o portal de transparência de cada prefeitura e Câmara. Até onde sabemos, ninguém fez isso para o país inteiro.
+
+Por que pelos portais: os Tribunais de Contas recebem essa folha, mas poucos a publicam (ES, PB, CE e MA;
+`docs/levantamento-mandatos-locais.md`), e os que não publicam respondem à LAI mandando procurar nos portais
+(TCE-AC, 04/12/2026; TCE-MT, 03/12/2026).
+
+Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-municipal`).
+
+## Como funciona
+
+1. **Mapa** (`folha-municipal mapa`): o PNTP/Atricon avalia todo ano o portal de quase todo órgão público. No critério
+   6.2 ("Divulga a remuneração nominal…") o avaliador guarda o link. Do link sai a empresa que faz o portal;
+   para sites próprios (.gov.br, .leg.br), `--visitar` abre a página e procura a marca da empresa.
+   Saída: `pipeline/referencia/folha-municipal/orgaos.csv`.
+2. **Um robô por empresa** (`folha-municipal coletar --robo X`): portais da mesma empresa são iguais em todas as
+   cidades. O robô acha a consulta de remuneração, lista os cargos, pede só os de mandato e grava um eleito por mês em
+   `data/folha-municipal/politicos/X.csv` (nome, cargo, mês, bruto, líquido, link da fonte).
+3. **Estado de cada órgão** (`folha-municipal estado`; `pipeline/referencia/folha-municipal/estado/X.csv`): sem fonte →
+   fonte conhecida → sem consulta / sem eleitos / erro → coletado. É o placar do projeto e mostra onde cada robô quebrou.
+4. **Pendentes** (`folha-municipal pendentes`, `pendentes.csv`): todo órgão ainda sem dado, com o motivo.
+   `foco_final = sim` marca os que nenhum robô resolve sozinho (captcha, sem link, site próprio...): ficam para o fim.
+5. **Publicar** (`folha-municipal publicar`): junta os arquivos de todos os robôs e envia ao bucket público, numa pasta
+   nova a cada vez (`b2://orcamento-brasileiro-dados/folha-municipal/<versão>/`); o endereço fica em `espelho.json`.
+
+Regras: não contornar captcha (fica para LAI ou para o Guilherme na mão); ir devagar (uma chamada por vez em cada
+portal); guardar só os eleitos; nunca guardar CPF.
+
+## Tamanho do desafio (mapa de 04/12/2026, PNTP 2026)
+
+- Avaliados: 5.262 prefeituras e 5.015 Câmaras. 88% dizem publicar a remuneração com nome.
+- 290 empresas. As 10 maiores cobrem 36% dos órgãos; as 50 maiores, 60%. 22% são sites próprios sem empresa
+  identificada; 8% estão sem link ou fora do ar.
+- Maiores: Betha 673, Fiorilli 542, Núcleo Gov 411, IPM 400 (captcha obrigatório), cidade360 313, CR2 312,
+  Elotech 299, PortalTP 284, Assesi 228, Memory 220.
+- Estudo completo (fora do git): `docs/estudo-portais-folha/README.md`.
+
+## Como fazer um robô novo
+
+Cada robô é um arquivo e só mexe nos seus próprios arquivos, então várias pessoas (ou sessões) podem fazer robôs de
+empresas diferentes ao mesmo tempo.
+
+1. **Escolha os órgãos.** No `orgaos.csv`, a coluna `empresa` diz quem faz o portal (`fiorilli`, `nucleogov`,
+   `outra:cidade360.cloud`...). Abra três ou quatro links dessa empresa, de estados diferentes, de prefeitura e de Câmara.
+2. **Descubra como a página busca os dados.** Quase todo portal novo chama uma API JSON por baixo (veja as chamadas de
+   rede no navegador). Procure: a lista dos meses, a lista dos cargos (ou um filtro por cargo) e a busca paginada.
+   Se o portal pedir captcha para consultar, pare: o órgão fica `sem-consulta` com o motivo, e nada de contornar.
+3. **Crie `pipeline/src/orcamento_pipeline/folha_municipal/robos/<empresa>.py`** com:
+   - `EMPRESAS = ("<valor da coluna empresa>", ...)`;
+   - `coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]`, que devolve os eleitos dos últimos `meses` meses
+     publicados (`comum.Linha`, um por pessoa e mês) e o resumo `{"consulta", "ultimo_mes" (AAAA-MM),
+     "meses_publicados", "cargos"}`;
+   - `raise comum.SemConsulta("motivo")` quando o portal não tiver a remuneração por mês com cargo e valor;
+     qualquer outra exceção vira `erro` no estado.
+   Use `comum.Http` (pausa entre chamadas e novas tentativas), `comum.mandato(cargo)` para saber se o cargo é de
+   prefeito, vice ou vereador, e, se o portal deixar, peça só esses cargos. O `robos/betha.py` é o exemplo.
+4. **Teste sem rede** em `pipeline/tests/test_folha_municipal_<empresa>.py`, com respostas falsas do portal
+   (ver `BethaFalso` em `tests/test_folha_municipal.py`).
+5. **Rode num estado pequeno** (`uv run folha-municipal coletar --robo <empresa> --uf AC` ou `--limite 10`) e confira à
+   mão dois ou três órgãos no navegador: o nome, o cargo e o valor batem? Depois rode no Brasil todo.
+6. **Commite** o robô, o teste e `pipeline/referencia/folha-municipal/estado/<empresa>.csv`. O
+   `data/folha-municipal/politicos/<empresa>.csv` fica fora do git e vai ao bucket pelo `publicar`.
+
+Regras de sempre: ir devagar (`--paralelo 4` no máximo, uma chamada por vez em cada portal); guardar só os eleitos
+(nome, cargo e valores são públicos: Lei 12.527/2011, art. 8º; STF, ARE 652.777); nunca pedir nem guardar CPF; não
+contornar captcha nem login; não mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR à parte).
+
+## Feito
+
+- **Betha** (04/12/2026): acesso anônimo igual ao do navegador, sem captcha. Acre: 34 de 35 órgãos coletados,
+  2.400 linhas (12 meses). A Câmara de cada cidade mostra de 7 a 14 vereadores por mês. Falha: Acrelândia
+  (prefeitura) só publica a "remuneração contratual", sem mês.
+
+## Próximos passos
+
+1. Betha no Brasil todo (657 órgãos) e conferir os casos estranhos (ex.: "PREFEITO EM EXERCÍCIO" com R$ 1.600 em
+   Feijó, provável substituição de poucos dias).
+2. ~~Mapa nacional com `--visitar` dentro do pipeline.~~ Feito em 04/12: 10.289 órgãos. 512 sites não responderam
+   à visita (fora do ar ou bloqueio de IP de fora do Brasil).
+3. Robôs, na ordem do tamanho: Fiorilli, Núcleo Gov, CR2, cidade360, Elotech, PortalTP, Assesi, Memory, Megasoft
+   (Megasoft já tem API JSON sem captcha; falta o endereço da folha).
+4. Rodar de um IP brasileiro para os portais que bloqueiam acesso de fora (o Querido Diário usa proxy só nesses).
+5. Alarme quando um robô para de trazer dados (lição do Querido Diário: "nada em 7 dias" = quebrou).
+6. Conferir com a lei: o diário oficial publica a lei que fixa o subsídio (dá para buscar na API do Querido Diário).
+7. Página no site: o custo do mandato na página de cada cidade e um placar nacional da cobertura.
+8. Onde guardar: o Acre deu 500 KB para 12 meses; o país inteiro passaria de 50 MB. O `politicos.csv` nacional vai
+   para `data/` e o espelho (dados.orcamentobrasileiro.com.br), e o git fica só com o mapa e o estado.

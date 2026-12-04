@@ -86,6 +86,7 @@ precos = "orcamento_pipeline.precos:main"
 precos-pncp = "orcamento_pipeline.precos_pncp:main"
 politicos = "orcamento_pipeline.politicos:main"
 lai = "orcamento_pipeline.lai.cli:main"
+folha-municipal = "orcamento_pipeline.folha_municipal.cli:main"
 analise-emendas-votos = "orcamento_pipeline.analise_emendas_votos:main"
 
 [project.optional-dependencies]

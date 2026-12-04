@@ -1,0 +1,90 @@
+"""Publica a folha municipal no bucket público (b2://orcamento-brasileiro-dados/folha-municipal/<versão>/).
+
+Cada publicação vai para uma pasta nova, nunca sobrescreve outra: a Cloudflare guarda cache por 30 dias e um
+arquivo trocado no mesmo endereço poderia ser servido velho. A versão é a data mais o sha1 dos arquivos, então
+publicar duas vezes os mesmos dados dá a mesma pasta. O endereço da versão atual fica em
+pipeline/referencia/folha-municipal/espelho.json (commitar junto).
+
+Vai para o bucket: politicos.csv (os eleitos, mês a mês), orgaos.csv (o mapa), estado.csv (a situação de cada
+órgão), pendentes.csv (os que faltam e por quê) e LEIA-ME.md. Nada de servidor que não seja eleito; nada de CPF.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+from datetime import date
+from pathlib import Path
+
+from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_POLITICOS, PENDENTES, POLITICOS,
+                    gravar_csv, ler_csv, ler_estado)
+
+BUCKET = "orcamento-brasileiro-dados"
+PREFIXO = "folha-municipal"
+URL = f"https://dados.orcamentobrasileiro.com.br/file/{BUCKET}/{PREFIXO}"
+LEIAME = """# Folha dos políticos municipais (orcamentobrasileiro.com.br)
+
+Quanto ganham, mês a mês, prefeitos, vices e vereadores, lido no portal de transparência de cada prefeitura e Câmara.
+Código: pipeline/src/orcamento_pipeline/folha_municipal/ no repositório orcamento-brasileiro/orcamento-brasileiro.
+
+- politicos.csv: um eleito por mês. ibge, uf, municipio, orgao (prefeitura|camara), empresa do portal, mandato
+  (prefeito|vice-prefeito|vereador), nome e cargo como estão no portal, competencia (AAAA-MM), bruto, liquido,
+  situacao, fonte (link da consulta no portal), coletado_em.
+- orgaos.csv: o mapa. Para cada órgão avaliado pelo PNTP/Atricon 2026, o link do critério 6.2 (remuneração nominal)
+  e a empresa que faz o portal.
+- estado.csv: a situação de cada órgão (coletado, sem-consulta, sem-eleitos, erro, fonte-conhecida, sem-fonte).
+- pendentes.csv: os órgãos ainda sem dado e o motivo; foco_final=sim marca os que nenhum robô resolve sozinho.
+
+Os valores são os que o portal mostra. Bruto pode incluir 13º, férias e atrasados no mês em que foram pagos.
+Nome, cargo e remuneração de agentes públicos são públicos (Lei 12.527/2011, art. 8º; STF, ARE 652.777).
+Versão {versao}, publicada em {data}. Cobertura: {cobertura}.
+"""
+
+
+def _b2(*args: str) -> None:
+    comando = ["b2"] if shutil.which("b2") else ["uvx", "--from", "b2", "b2"]
+    subprocess.run(comando + list(args), check=True)
+
+
+def juntar() -> None:
+    """politicos/<robô>.csv → politicos.csv e estado/<robô>.csv → estado.csv, os arquivos que vão para o bucket."""
+    linhas = []
+    for f in sorted(PASTA_POLITICOS.glob("*.csv")):
+        linhas += ler_csv(f)
+    linhas.sort(key=lambda r: (r["uf"], r["municipio"], r["orgao"], r["mandato"], r["nome"], r["competencia"]))
+    gravar_csv(POLITICOS, linhas, CAMPOS)
+    est = sorted(ler_estado(), key=lambda r: (r["uf"], r["municipio"], r["orgao"]))
+    gravar_csv(ESTADO_JUNTO, est, CAMPOS_ESTADO)
+    print(f"politicos.csv: {len(linhas)} linhas; estado.csv: {len(est)} órgãos")
+
+
+def main(enviar: bool = True) -> dict:
+    juntar()
+    arquivos = [POLITICOS, ORGAOS, ESTADO_JUNTO, PENDENTES]
+    for a in arquivos:
+        if not a.exists():
+            raise SystemExit(f"falta {a}: rode mapa, coletar e pendentes antes")
+    h = hashlib.sha1()
+    for a in arquivos:
+        h.update(a.read_bytes())
+    versao = f"{date.today().isoformat()}-{h.hexdigest()[:8]}"
+    est = ler_csv(ESTADO_JUNTO)
+    col = [r for r in est if r["situacao"] == "coletado"]
+    cobertura = (f"{len({r['ibge'] for r in col if r['orgao'] == 'prefeitura'})} prefeituras e "
+                 f"{len({r['ibge'] for r in col if r['orgao'] == 'camara'})} Câmaras com eleitos coletados")
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        for a in arquivos:
+            shutil.copy2(a, pasta / a.name)
+        (pasta / "LEIA-ME.md").write_text(LEIAME.format(versao=versao, data=date.today().isoformat(),
+                                                        cobertura=cobertura))
+        if enviar:
+            _b2("sync", "--compare-versions", "size", str(pasta), f"b2://{BUCKET}/{PREFIXO}/{versao}")
+    ponteiro = {"versao": versao, "publicado_em": date.today().isoformat(), "cobertura": cobertura,
+                "arquivos": {a.name: f"{URL}/{versao}/{a.name}" for a in [*arquivos, Path("LEIA-ME.md")]}}
+    ESPELHO.write_text(json.dumps(ponteiro, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps(ponteiro, ensure_ascii=False, indent=2))
+    return ponteiro

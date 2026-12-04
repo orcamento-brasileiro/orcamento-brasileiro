@@ -1,0 +1,243 @@
+"""O mapa: para cada prefeitura e Câmara, o link do PNTP para a remuneração nominal e a empresa que faz o portal.
+
+A empresa sai do endereço (transparencia.betha.cloud é Betha, ":8079" é Fiorilli...). Quando o endereço é da própria
+prefeitura (.gov.br) ou da Câmara (.leg.br), `--visitar` abre a página uma vez e procura a marca da empresa
+("desenvolvido por", scripts e links para o site dela). Estudo que originou isto: docs/estudo-portais-folha/ (04/12/2026).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import ssl
+import urllib.request
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
+from urllib.parse import urlparse
+
+from openpyxl import load_workbook
+
+from ..cidades import RAIZ
+from .comum import MUNICIPIOS, ORGAOS, UA, gravar_csv, ler_csv, sem_acento
+
+ANO_PNTP = 2026
+URL_PNTP = "https://cdn.atricon.org.br/2026/11/dados_pntp_{ano}.zip"
+ZIP_PNTP = RAIZ / "data" / "raw" / "pntp" / "dados_pntp_{ano}.zip"
+URL_IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado"
+CRITERIO = "6.2 "  # Divulga a remuneração nominal de cada servidor/autoridade/Membro?
+SITE = "1.1 "      # Possui sítio oficial próprio na internet?
+
+# (empresa, trecho do endereço). O primeiro que casar vence.
+EMPRESAS = [
+    ("betha", r"betha\.cloud|\.betha\.com\.br"),
+    ("ipm", r"\.atende\.net"),
+    ("fiorilli", r":8079|fiorilli|/transparencia/versaojson|scpi"),
+    ("e-publica", r"e-publica\.net|/epublica-portal"),
+    ("elotech", r"elotech\.com\.br|eloweb\.net"),
+    ("equiplano", r"equiplano"),
+    ("portaltp", r"portaltp\.com\.br"),
+    ("governo-transparente", r"governotransparente\.com\.br"),
+    ("agili", r"agilicloud|agili\.com\.br"),
+    ("megasoft", r"megasoft"),
+    ("cr2", r"cr2\.co"),
+    ("top-solutions-rn", r"topsolutionsrn"),
+    ("inga-digital", r"ingadigital"),
+    ("smarapd", r"smarapd"),
+    ("govbr", r"govbr\.cloud|\.govbr\.com\.br"),
+    ("abase", r"abase\.com\.br"),
+    ("memory", r"memory\.com\.br"),
+    ("siplan", r"siplanweb|siplan\.com\.br"),
+    ("fator", r"fatorsistemas"),
+]
+# Marca na página (endereço final, domínios externos, "desenvolvido por", generator), para sites .gov.br/.leg.br.
+ASSINATURAS = [
+    ("nucleogov", r"nucleogov"), ("megasoft", r"megasoft"), ("assesi", r"assesi"),
+    ("agape", r"agapesistemas|ágape"), ("sts", r"stsinformatica|sts informática"), ("3tecnos", r"3tecnos"),
+    ("governo-transparente", r"governotransparente"), ("portal-facil", r"portalfacil"), ("speedgov", r"speedgov"),
+    ("municipio-online", r"municipioonline"), ("publicsoft", r"publicsoft"), ("fator", r"fatorsistemas"),
+    ("actcon", r"actcon"), ("elmar", r"elmartecnologia"), ("idata", r"idatasolucoes|idata soluções"),
+    ("layout", r"layoutsistemas"), ("betha", r"betha\.cloud|betha\.com"), ("aspec", r"aspec\.com"),
+    ("barco-digital", r"barcodigital"), ("fiorilli", r"fiorilli|:8079"), ("ipm", r"atende\.net"),
+    ("elotech", r"elotech|eloweb"), ("cr2", r"cr2\.co|\bcr2\b"), ("equiplano", r"equiplano"),
+    ("e-publica", r"e-publica"), ("interlegis", r"interlegis|plone"),
+]
+NUVEM = r"drive\.google|docs\.google|dropbox|onedrive|sharepoint|1drv\.ms|imgur|prnt\.sc|youtube"
+COMUNS = (r"google|gstatic|facebook|instagram|twitter|youtube|jquery|bootstrap|cloudflare|jsdelivr|unpkg|fontawesome"
+          r"|gov\.br$|leg\.br$|w3\.org|whatsapp|linkedin|vlibras|cdnjs|fonts\.|atricon|amazonaws|datatables|userway")
+
+
+def empresa_do_link(link: str | None) -> str:
+    if not link:
+        return "sem-link"
+    u = link if re.match(r"https?://", link) else "http://" + link
+    p = urlparse(u)
+    host, caminho = p.netloc.lower(), p.path.lower()
+    if re.search(NUVEM, host):
+        return "print"
+    for nome, rx in EMPRESAS:
+        if re.search(rx, host + caminho):
+            return nome
+    h = host.split(":")[0]
+    if h.endswith(".leg.br"):
+        return "site-camara"
+    if h.endswith(".gov.br") or re.fullmatch(r"[\d.]+", h):
+        return "site-proprio"
+    partes = h.split(".")
+    n = 3 if len(partes) >= 3 and partes[-1] == "br" and len(partes[-2]) <= 3 else 2
+    return "outra:" + ".".join(partes[-n:])
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^A-Z0-9]+", " ", sem_acento(s).replace("D'", "D ").replace("'", " ")).strip()
+
+
+def municipios() -> dict[tuple[str, str], tuple[int, str]]:
+    if not MUNICIPIOS.exists():
+        with urllib.request.urlopen(urllib.request.Request(URL_IBGE, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+            d = json.load(r)
+        MUNICIPIOS.parent.mkdir(parents=True, exist_ok=True)
+        MUNICIPIOS.write_text(json.dumps(
+            [{"ibge": x["municipio-id"], "nome": x["municipio-nome"], "uf": x["UF-sigla"]} for x in d],
+            ensure_ascii=False, indent=0))
+    return {(x["uf"], _norm(x["nome"])): (x["ibge"], x["nome"]) for x in json.loads(MUNICIPIOS.read_text())}
+
+
+def _tipo_e_cidade(nome: str) -> tuple[str | None, str | None]:
+    m = re.match(r"(?i)\s*(prefeitura|c[aâ]mara)\s+(municipal\s+)?(de|do|da|dos|das)\s+(.+)$", nome)
+    if not m:
+        return None, None
+    return ("prefeitura" if m.group(1).lower().startswith("pref") else "camara"), m.group(4).strip()
+
+
+def _links(*celulas) -> list[str]:
+    out = []
+    for c in celulas:
+        if c:
+            out += [x for x in re.split(r"[\s;,]+", str(c)) if x.strip()]
+    return out
+
+
+def baixar_pntp(ano: int = ANO_PNTP):
+    z = ZIP_PNTP.with_name(ZIP_PNTP.name.format(ano=ano))
+    if not z.exists():
+        z.parent.mkdir(parents=True, exist_ok=True)
+        print("baixando", URL_PNTP.format(ano=ano), "(~300 MB)")
+        req = urllib.request.Request(URL_PNTP.format(ano=ano), headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=900) as r, z.open("wb") as f:
+            while bloco := r.read(1 << 20):
+                f.write(bloco)
+    return z
+
+
+def ler_pntp(ano: int = ANO_PNTP, ufs: set[str] | None = None) -> dict[int, dict]:
+    """Uma entrada por órgão municipal (entidade do PNTP) com as respostas do 6.2 e o site do 1.1."""
+    orgaos: dict[int, dict] = {}
+    with zipfile.ZipFile(baixar_pntp(ano)) as z:
+        nomes = sorted(n for n in z.namelist() if re.search(r"respostas_[A-Z]{2}_\d{4}\.xlsx$", n))
+        for n in nomes:
+            uf = re.search(r"respostas_([A-Z]{2})_", n).group(1)
+            if ufs and uf not in ufs:
+                continue
+            wb = load_workbook(BytesIO(z.read(n)), read_only=True)
+            linhas = wb.active.iter_rows(values_only=True)
+            col = {k: i for i, k in enumerate(next(linhas))}
+            for r in linhas:
+                crit = str(r[col["criterio_texto"]] or "")
+                if r[col["esfera"]] != "Municipal" or not crit.startswith((CRITERIO, SITE)):
+                    continue
+                eid = int(r[col["entidade_id"]])
+                o = orgaos.setdefault(eid, {"entidade_id": eid, "nome": r[col["nome"]], "uf": r[col["uf"]],
+                                            "itens": {}, "site": None})
+                links = _links(r[col["links_avaliacao"]], r[col["links_final"]], r[col["links_validacao"]],
+                               r[col["links_revisao"]])
+                if crit.startswith(SITE):
+                    o["site"] = o["site"] or (links[0] if links else None)
+                else:
+                    o["itens"][r[col["item_avaliacao"]]] = (r[col["resposta_final"]], links)
+            wb.close()
+            print(f"{uf}: {sum(1 for o in orgaos.values() if o['uf'] == uf)} órgãos", flush=True)
+    return orgaos
+
+
+def montar(ano: int = ANO_PNTP, ufs: set[str] | None = None) -> list[dict]:
+    ibge = municipios()
+    saida = []
+    for o in ler_pntp(ano, ufs).values():
+        tipo, cidade = _tipo_e_cidade(str(o["nome"]))
+        if not tipo:
+            continue  # consórcios, autarquias, estatais
+        cod, nome_ibge = ibge.get((o["uf"], _norm(cidade)), (None, cidade))
+        disp = o["itens"].get("Disponibilidade", (None, []))
+        grav = o["itens"].get("Gravação de Relatórios", (None, []))
+        candidatos = disp[1] + [x for _, ls in o["itens"].values() for x in ls]
+        link, empresa = None, "sem-link"
+        for c in candidatos:
+            e = empresa_do_link(c)
+            if e not in ("sem-link", "print"):
+                link, empresa = c, e
+                if not e.startswith(("site-", "outra:")):
+                    break  # empresa conhecida vence um site próprio citado antes
+        saida.append({"ibge": cod, "uf": o["uf"], "municipio": nome_ibge, "orgao": tipo,
+                      "entidade_pntp": o["entidade_id"], "publica": disp[0], "exporta": grav[0],
+                      "empresa": empresa, "como": "endereço", "link": link, "site": o["site"]})
+    return saida
+
+
+_CTX = ssl.create_default_context()
+_CTX.check_hostname, _CTX.verify_mode = False, ssl.CERT_NONE
+
+
+def _assinatura(link: str) -> str | None:
+    """Abre a página uma vez (sem rodar JS) e devolve a empresa pela marca dela, "fora-do-ar" ou None."""
+    u = link if re.match(r"https?://", link) else "http://" + link
+    try:
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "pt-BR"})
+        with urllib.request.urlopen(req, timeout=25, context=_CTX) as r:
+            html, final = r.read(800_000).decode("utf-8", "replace"), r.url
+    except Exception:  # noqa: BLE001  (qualquer falha de rede = fora do ar para esta visita)
+        return "fora-do-ar"
+    externos = set()
+    for x in re.findall(r'(?:src|href)=["\'](https?://[^"\'/]+)', html, re.I):
+        h = urlparse(x).netloc.lower().split(":")[0]
+        if h and not re.search(COMUNS, h):
+            externos.add(h)
+    texto = re.sub(r"<[^>]+>", " ", html)
+    dev = re.findall(r"(?i)(?:desenvolvid[oa]|mantid[oa]|powered)\s+(?:por|pela|pelo|by)\s*:?\s*([^\n<|]{2,50})", texto)
+    gen = re.findall(r'<meta[^>]+name=["\']generator["\'][^>]+content=["\']([^"\']+)', html, re.I)
+    alvo = " ".join([final, *externos, *dev, *gen]).lower()
+    for nome, rx in ASSINATURAS:
+        if re.search(rx, alvo):
+            return nome
+    return None
+
+
+def visitar(orgaos: list[dict], paralelo: int = 12) -> None:
+    alvo = [o for o in orgaos if o["empresa"] in ("site-proprio", "site-camara") and o["link"]]
+    print("visitando", len(alvo), "páginas de site próprio")
+    # Um site que não respondeu agora mas foi identificado num mapa anterior fica com a empresa de antes: muitos
+    # portais (Goiás, sobretudo) recusam visitas seguidas ou de fora do Brasil e a resposta varia de um dia para outro.
+    antes = {(o["uf"], o["ibge"], o["orgao"]): o for o in ler_csv(ORGAOS) if o.get("como") == "assinatura"}
+    with ThreadPoolExecutor(paralelo) as ex:
+        for o, e in zip(alvo, ex.map(lambda o: _assinatura(o["link"]), alvo)):
+            if e == "fora-do-ar" and (a := antes.get((o["uf"], str(o["ibge"]), o["orgao"]))):
+                o["empresa"], o["como"] = a["empresa"], "assinatura"
+            elif e:
+                o["empresa"], o["como"] = e, "assinatura" if e != "fora-do-ar" else "visita"
+
+
+CAMPOS = ["ibge", "uf", "municipio", "orgao", "entidade_pntp", "publica", "exporta", "empresa", "como", "link", "site"]
+
+
+def main(ano: int = ANO_PNTP, ufs: set[str] | None = None, visitar_sites: bool = False) -> None:
+    orgaos = montar(ano, ufs)
+    if visitar_sites:
+        visitar(orgaos)
+    if ufs:  # mantém os outros estados de um mapa anterior
+        orgaos += [o for o in ler_csv(ORGAOS) if o["uf"] not in ufs]
+    orgaos.sort(key=lambda o: (o["uf"], o["municipio"] or "", o["orgao"]))
+    gravar_csv(ORGAOS, orgaos, CAMPOS)
+    from collections import Counter
+    print(f"{len(orgaos)} órgãos em {ORGAOS.relative_to(RAIZ)}")
+    for e, n in Counter(o["empresa"] for o in orgaos).most_common(15):
+        print(f"  {e:28s} {n}")

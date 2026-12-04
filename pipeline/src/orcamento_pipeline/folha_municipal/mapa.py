@@ -94,7 +94,7 @@ def _norm(s: str) -> str:
 
 def municipios() -> dict[tuple[str, str], tuple[int, str]]:
     if not MUNICIPIOS.exists():
-        with urllib.request.urlopen(urllib.request.Request(URL_IBGE, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+        with urllib.request.urlopen(urllib.request.Request(URL_IBGE, headers={"User-Agent": UA}), timeout=60) as r:
             d = json.load(r)
         MUNICIPIOS.parent.mkdir(parents=True, exist_ok=True)
         MUNICIPIOS.write_text(json.dumps(
@@ -123,7 +123,7 @@ def baixar_pntp(ano: int = ANO_PNTP):
     if not z.exists():
         z.parent.mkdir(parents=True, exist_ok=True)
         print("baixando", URL_PNTP.format(ano=ano), "(~300 MB)")
-        req = urllib.request.Request(URL_PNTP.format(ano=ano), headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(URL_PNTP.format(ano=ano), headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=900) as r, z.open("wb") as f:
             while bloco := r.read(1 << 20):
                 f.write(bloco)
@@ -192,7 +192,7 @@ def _assinatura(link: str) -> str | None:
     """Abre a página uma vez (sem rodar JS) e devolve a empresa pela marca dela, "fora-do-ar" ou None."""
     u = link if re.match(r"https?://", link) else "http://" + link
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "pt-BR"})
+        req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "pt-BR"})
         with urllib.request.urlopen(req, timeout=25, context=_CTX) as r:
             html, final = r.read(800_000).decode("utf-8", "replace"), r.url
     except Exception:  # noqa: BLE001  (qualquer falha de rede = fora do ar para esta visita)

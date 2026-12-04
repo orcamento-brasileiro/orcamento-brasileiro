@@ -134,6 +134,10 @@ class PortalTP(unittest.TestCase):
              "nome_rem10": "Salario Liquido", "valor_rem10": 12921.8}
         self.assertEqual(portaltp.verba(r, portaltp.BRUTO), 22000.0)
         self.assertEqual(portaltp.verba(r, r"l[ií]quid"), 12921.8)
+        # Itapé-BA: "Total de vencimentos" (só as verbas além do salário) vem antes do "Salario Bruto"
+        r = {"nome_rem01": "Salario Base", "valor_rem01": 23800.0, "nome_rem04": "Total de vencimentos",
+             "valor_rem04": 0.0, "nome_rem05": "Salario Bruto", "valor_rem05": 23800.0}
+        self.assertEqual(portaltp.verba(r, portaltp.BRUTO), 23800.0)
 
     def test_xml_com_caracteres_escapados(self):
         regs = [_servidor("JOÃO D'ÁVILA & FILHOS <JR>", "PREFEITO", 1, 1)]

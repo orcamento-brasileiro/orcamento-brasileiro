@@ -29,8 +29,9 @@ HOST = re.compile(r"([a-z0-9-]+\.portaltp\.com\.br)", re.I)
 # Na prefeitura só valem prefeito e vice; na Câmara, só vereador (cada órgão tem a sua linha no orgaos.csv).
 MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 # O nome da verba do bruto muda de portal para portal: "Salario Bruto" (quase todos), "Total de Vencimentos"
-# (Belo Campo-BA). Os descontos nunca casam ("Total de Descontos").
-BRUTO = r"brut[oa]|total\s+(de\s+|dos\s+)?(vencimentos|proventos)"
+# (Belo Campo-BA). Em Itapé-BA há as duas, e lá "Total de vencimentos" são só as verbas além do salário: "bruto"
+# vence quando existe. Os descontos nunca casam ("Total de Descontos").
+BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+)?(vencimentos|proventos)")
 
 
 def host_do_link(link: str) -> str:
@@ -107,12 +108,14 @@ def _num(v) -> float | None:
         return None
 
 
-def verba(r: dict, rx: str) -> float | None:
-    """O valor da verba cujo nome casa com `rx` ("Salario Bruto", "Salario Liquido")."""
-    for i in range(1, 41):
-        nome = r.get(f"nome_rem{i:02d}")
-        if nome and re.search(rx, str(nome), re.I):
-            return _num(r.get(f"valor_rem{i:02d}"))
+def verba(r: dict, rx: str | tuple[str, ...]) -> float | None:
+    """O valor da verba cujo nome casa com `rx` ("Salario Bruto", "Salario Liquido"); numa tupla, o primeiro padrão
+    que achar alguma verba vence."""
+    for padrao in (rx,) if isinstance(rx, str) else rx:
+        for i in range(1, 41):
+            nome = r.get(f"nome_rem{i:02d}")
+            if nome and re.search(padrao, str(nome), re.I):
+                return _num(r.get(f"valor_rem{i:02d}"))
     return None
 
 

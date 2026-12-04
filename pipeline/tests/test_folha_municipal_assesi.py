@@ -43,7 +43,7 @@ def _antigo(selects, linhas=(), total=None):
            "Desc. ", "Líq.", "Demissão", "Mais"]
     th = "".join(f"<th><strong>{c}</strong></th>" for c in cab)
     tr = "".join("<tr>" + "".join(f"<td data-title='x'> {c} </td>" for c in x) + "</tr>" for x in linhas)
-    n = len(linhas) if total is None else total
+    n = (len(linhas) or 50) if total is None else total   # a página do mês sem filtro tem gente; o filtro, não sempre
     return (f"<html><form>{selects}<strong class='pull-right'>Foram encontrados {n} registros</strong></form>"
             f"<table class='menu'><tr><td>Menu</td></tr></table>"
             f'<table id="recursoshumanos" class="table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>')
@@ -145,6 +145,17 @@ class Antigo(unittest.TestCase):
         filtros = [u.split("funcao=")[1] for u in self.a.pedidos if "funcao=" in u]
         self.assertEqual(filtros, ["327", "709"])  # nem secretário do prefeito, nem professor
 
+    def test_meses_vazios(self):
+        # Jardim, Ubajara (CE): o portal lista os meses, mas eles não têm ninguém
+        p = dict(PAGINAS_ANTIGO)
+        for k in [f"{U}?ANO=2026&MES=02FN", f"{U}?ANO=2026&MES=01FN", f"{U}?ANO=2025&MES=12FN"]:
+            p[k] = _antigo(ANOS + MESES_2026, total=0)
+        with self.assertRaisesRegex(assesi.SemConsulta, "nenhum registro"):
+            assesi.coletar(self.orgao, 3, AssesiFalso(p))
+        p[f"{U}?ANO=2025&MES=12FN"] = PAGINAS_ANTIGO[f"{U}?ANO=2025&MES=12FN"]   # só o mês mais velho tem gente
+        linhas, _ = assesi.coletar(self.orgao, 3, AssesiFalso(p))
+        self.assertEqual([x.competencia for x in linhas], ["2025-12"])
+
     def test_folha_sem_valores(self):
         # Acarape e Altaneira (CE): a tabela e a página da pessoa só mostram nome, cargo e setor
         p = dict(PAGINAS_ANTIGO)
@@ -222,6 +233,12 @@ class Novo(unittest.TestCase):
         linhas, _ = assesi.coletar(self.orgao, 1, a)
         self.assertEqual([(x.nome, x.bruto, x.liquido) for x in linhas], [("ANA", 10400.0, 7732.38)])
         self.assertFalse([u for u in a.pedidos if "_FN_" in u])
+
+    def test_exportacao_sem_virgula(self):
+        t = '[\n{"Cargo":"VEREADOR","Matrícula":"1"},\n{"Cargo":"VEREADOR","Matrícula":"2"}\n{"Cargo":"X"}\n]'
+        self.assertEqual([r["Cargo"] for r in assesi.ler_exportacao(t)], ["VEREADOR", "VEREADOR", "X"])
+        with self.assertRaises(assesi.SemConsulta):
+            assesi.ler_exportacao("<html>erro</html>")
 
     def test_historico_ignora_outras_folhas(self):
         h = assesi.historico(_historico([("Março/2026", "6.950,00")]))

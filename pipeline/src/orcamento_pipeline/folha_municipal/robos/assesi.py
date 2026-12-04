@@ -156,10 +156,13 @@ def _antigo(a: Assesi, base: str, primeira: str, orgao: dict, meses: int):
     lista, _ = ultimos_meses(a, lambda ano: f"{url}?ANO={ano}", "ANO", "MES", meses, primeira)
     if not lista:
         raise SemConsulta("portal Assesi (modelo antigo) sem folha normal publicada")
-    hoje, out, cargos = date.today().isoformat(), [], set()
+    hoje, out, cargos, com_dados = date.today().isoformat(), [], set(), 0
     for ano, mes, cod in lista:
         q = f"{url}?ANO={ano}&MES={cod}"
         t = a.pagina(q)
+        if re.search(r"Foram encontrados\s+0\s+registro", t):
+            continue   # mês listado, mas sem ninguém (Jardim, Ubajara, Pentecoste, CE)
+        com_dados += 1
         do_mes = [(v, _cargo_sem_codigo(r)) for v, r in opcoes(t, "funcao") if mandato(_cargo_sem_codigo(r))]
         cab, _ = tabela(t, 'id="recursoshumanos"')
         if cab and _coluna(cab, VALOR) is None:
@@ -177,6 +180,8 @@ def _antigo(a: Assesi, base: str, primeira: str, orgao: dict, meses: int):
                     l.bruto, l.liquido = bruto, l.liquido if l.liquido is not None else liquido
                 if l:
                     out.append(l)
+    if not com_dados:
+        raise SemConsulta("portal Assesi (modelo antigo): os meses listados não têm nenhum registro")
     return out, lista, cargos, url
 
 
@@ -273,6 +278,26 @@ def historico(t: str) -> dict[tuple[int, int], float | None]:
     return out
 
 
+def ler_exportacao(t: str) -> list:
+    """A lista exportada. O portal escreve uma pessoa por linha e às vezes esquece a vírgula entre duas (Câmara de
+    Sobral, jul/2026): aí cada linha é lida sozinha."""
+    try:
+        return json.loads(t or "[]")
+    except ValueError:
+        pass
+    out = []
+    for linha in t.splitlines():
+        linha = linha.strip().rstrip(",")
+        if linha.startswith("{"):
+            try:
+                out.append(json.loads(linha))
+            except ValueError:
+                continue
+    if not out:
+        raise SemConsulta("portal Assesi (modelo novo): a exportação não é JSON")
+    return out
+
+
 def _novo(a: Assesi, base: str, primeira: str, orgao: dict, meses: int):
     url = base + "/recursoshumanos"
     lista, _ = ultimos_meses(a, lambda ano: f"{url}?ano={ano}", "ano", "mes", meses, primeira)
@@ -281,10 +306,7 @@ def _novo(a: Assesi, base: str, primeira: str, orgao: dict, meses: int):
     hoje, cargos = date.today().isoformat(), set()
     vistos: dict[tuple[int, int], list[dict]] = {}   # (ano, mês) -> eleitos da lista do mês
     for ano, mes, cod in lista:
-        try:
-            dados = json.loads(a.pagina(f"{url}/export?exp=json&ano={ano}&mes={cod}") or "[]")
-        except ValueError as e:
-            raise SemConsulta("portal Assesi (modelo novo): a exportação não é JSON") from e
+        dados = ler_exportacao(a.pagina(f"{url}/export?exp=json&ano={ano}&mes={cod}"))
         eleitos = [r for r in dados if isinstance(r, dict) and mandato_novo(str(r.get("Cargo") or ""))]
         vistos[(ano, mes)] = eleitos
         cargos |= {str(r["Cargo"]).strip() for r in eleitos}

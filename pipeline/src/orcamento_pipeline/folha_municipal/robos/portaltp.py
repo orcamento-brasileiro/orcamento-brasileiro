@@ -31,11 +31,10 @@ MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 # O nome da verba do bruto muda de portal para portal: "Salario Bruto" (quase todos), "Total de Vencimentos"
 # (Belo Campo-BA). Em Itapé-BA há as duas, e lá "Total de vencimentos" são só as verbas além do salário: "bruto"
 # vence quando existe. Os descontos nunca casam ("Total de Descontos").
-BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+)?(vencimentos|proventos)")
-# Sem nenhuma das duas (Câmara de Apiacá-ES), o bruto é a soma das verbas de ganho.
-GANHO = re.compile(r"sal[aá]rio\s+base|sal[eé]rio\s+base|f[ée]rias|13|vantage|outras\s+re[nm]u|indeniza|gratifica"
-                   r"|adiciona|abono", re.I)
-DESCONTO = re.compile(r"desc|previd|inss|irrf|irff|imposto|abate|l[ií]quid|total", re.I)
+BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+|das\s+)?(vencimentos|proventos|remunera)")
+# Sem nenhum total (Câmaras de Apiacá-ES e Itarana-ES), o bruto é a soma das verbas que não são desconto, total
+# nem líquido ("Remuneracao Mensal" + "Auxilio Alimentacao" + ...): em Itarana dá exatamente líquido + descontos.
+DESCONTO = re.compile(r"desc|previd|inss|irrf|irff|imposto|abate|l[ií]quid|total|pens[aã]o\s+aliment", re.I)
 
 
 def host_do_link(link: str) -> str:
@@ -128,8 +127,7 @@ def bruto(r: dict) -> float | None:
     if v is not None:
         return v
     ganhos = [_num(r.get(f"valor_rem{i:02d}")) for i in range(1, 41)
-              if r.get(f"nome_rem{i:02d}") and GANHO.search(str(r[f"nome_rem{i:02d}"]))
-              and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
+              if r.get(f"nome_rem{i:02d}") and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
     return round(sum(g or 0 for g in ganhos), 2) if ganhos else None
 
 

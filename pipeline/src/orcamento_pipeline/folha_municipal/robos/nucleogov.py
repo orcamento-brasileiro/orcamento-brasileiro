@@ -17,6 +17,10 @@ podem ir na mesma chamada. Sem captcha e sem login. Fica de fora a "folha" que �
 
 Guarda uma linha por pessoa e mês: a folha mensal (as outras folhas, como auxílio e 13º, ficam de fora). O CPF que a
 API devolve (mascarado) nunca é lido.
+
+Bloqueio: o nginx da Núcleo Gov responde 403 a qualquer User-Agent que não seja de navegador, inclusive o `comum.UA`
+(não é o IP: daqui, de IP brasileiro, o Chrome abre normal). Fingir ser navegador seria contornar a proteção do site,
+então o robô usa o UA honesto do comum e o órgão fica `sem-consulta` com esse motivo (decisão de 04/12/2026).
 """
 
 from __future__ import annotations
@@ -53,7 +57,9 @@ class NucleoGov:
         """Manda vários pedidos numa chamada só; devolve {chave: resposta}."""
         st, corpo = self.http.chamar(self.base + "/api", {"multi_request": True, "params": json.dumps(pedidos)})
         if st == 403:  # o nginx da Núcleo Gov recusa quem não se apresenta como navegador (o IP brasileiro passa)
-            raise ConnectionError(f"403: o portal recusa visita automática (user-agent) ({self.base}/api)")
+            raise SemConsulta("o portal recusa visitas automáticas (403 por user-agent)")
+        if st == 404:  # o link do PNTP aponta para o site da cidade, não para o portal acessoainformacao.*
+            raise SemConsulta(f"{self.base} não tem a API da Núcleo Gov (404); o link não é do portal de transparência")
         if st >= 400:
             raise ConnectionError(f"{self.base}/api: {st} {corpo[:80]!r}")
         try:

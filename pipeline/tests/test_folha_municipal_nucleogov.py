@@ -19,11 +19,12 @@ class HttpFalso:
     """Faz o papel de comum.Http: responde a POST /api com {"multi_request": true, "params": "<json>"}."""
 
     def __init__(self, responder, status=200):
-        self.responder, self.status, self.pedidos = responder, status, []
+        self.responder, self.status, self.pedidos, self.cabecalhos = responder, status, [], []
 
     def chamar(self, url, corpo=None, cabecalhos=None):
         assert url == "https://acessoainformacao.aloandia.go.gov.br/api", url
         assert corpo["multi_request"] is True
+        self.cabecalhos.append(cabecalhos)
         pedidos = json.loads(corpo["params"])
         self.pedidos.append(pedidos)
         if self.status != 200:
@@ -158,9 +159,17 @@ class Falhas(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             roda(vazio)
 
-    def test_bloqueio_vira_erro(self):
-        with self.assertRaises(ConnectionError):
+    def test_bloqueio_vira_sem_consulta(self):
+        with self.assertRaisesRegex(SemConsulta, "403 por user-agent"):
             roda(megasoft, status=403)
+
+    def test_link_do_site_e_nao_do_portal(self):
+        with self.assertRaisesRegex(SemConsulta, "404"):
+            roda(megasoft, status=404)
+
+    def test_usa_o_ua_do_comum(self):
+        _, http = roda(megasoft, meses=1)
+        self.assertTrue(all(c is None or "User-Agent" not in c for c in http.cabecalhos))
 
     def test_link_sem_endereco(self):
         with self.assertRaises(SemConsulta):

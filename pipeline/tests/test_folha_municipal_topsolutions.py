@@ -117,6 +117,11 @@ class TestTopSolutions(unittest.TestCase):
         with self.assertRaises(ConnectionError):
             ts.coletar(ORGAO, 12, robo)
 
+    def test_consulta_vazia(self):
+        robo, _ = _robo({"existedados": SEM_MES})
+        with self.assertRaises(SemConsulta):
+            ts.coletar(ORGAO, 12, robo)
+
     def test_portal_com_erro_nao_e_sem_consulta(self):
         robo, _ = _robo({"existedados": (400, {})})
         with self.assertRaises(ConnectionError):
@@ -135,6 +140,18 @@ class TestTopSolutions(unittest.TestCase):
         self.assertEqual(ts.eleito({"cargo": "PREFEITO", "funcao": ""}), ("prefeito", "PREFEITO"))
         self.assertIsNone(ts.eleito({"cargo": "", "funcao": "SECRETARIO EXECUTIVO DO PREFEITO"}))
         self.assertIsNone(ts.eleito({"cargo": "MOTORISTA", "funcao": "VICE DIRETOR DE ESCOLA PORTE I"}))
+
+    def test_mesa_da_camara_com_o_nome_do_posto(self):
+        mesa = {"cargo": "", "funcao": "PRIMEIRO SECRETARIO(A)", "vinculo": "Eletivo", "orgao": "VEREADORES"}
+        self.assertEqual(ts.eleito(mesa, camara=True), ("vereador", "PRIMEIRO SECRETARIO(A)"))
+        self.assertIsNone(ts.eleito(mesa))   # na prefeitura, não
+        assessor = {"cargo": "", "funcao": "ANALISTA LEGISLATIVO", "vinculo": "Comissionado",
+                    "orgao": "GAB. VEREADOR FULANO"}
+        self.assertIsNone(ts.eleito(assessor, camara=True))
+        seletivo = mesa | {"vinculo": "CONTRATADO (Processo Seletivo)"}
+        self.assertIsNone(ts.eleito(seletivo, camara=True))
+        conselho = {"cargo": "", "funcao": "CONSELHEIRO TUTELAR", "vinculo": "Eletivo", "orgao": "CONSELHO TUTELAR"}
+        self.assertIsNone(ts.eleito(conselho, camara=True))
 
 
 if __name__ == "__main__":

@@ -21,11 +21,12 @@ coletado nem como buraco.
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from datetime import date
 from urllib.parse import urlparse
 
-from ..comum import UA, Http, Linha, SemConsulta, mandato
+from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento
 
 EMPRESAS = ("top-solutions-rn",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 PAGINA = "https://{host}/servidores?data={mes:02d}/{ano}"
@@ -60,6 +61,8 @@ class TopSolutions:
     def existe(self) -> None:
         """Confere, com tempo curto, que o portal responde e tem a consulta de servidores."""
         st, d = self._get(self.rapido, "existedados/existedadosasync?consulta=servidor")
+        if st == 400 and (d.get("metadata") or {}).get("message"):   # SVD001: nenhuma folha na consulta
+            raise SemConsulta(f"{self.host}: a consulta de servidores está vazia (a folha pode estar só em arquivos)")
         if st != 200:
             raise ConnectionError(f"{self.host}: existedados respondeu {st} {json.dumps(d)[:150]}")
         if not d.get("ok") or not d.get("data"):
@@ -97,13 +100,26 @@ def _antes(ano: int, mes: int) -> tuple[int, int]:
     return (ano - 1, 12) if mes == 1 else (ano, mes - 1)
 
 
-def eleito(r: dict) -> tuple[str, str] | None:
-    """(mandato, cargo como no portal) se a linha for de prefeito, vice ou vereador."""
+# Vínculo de quem tem mandato: "Eletivo", "ELEITO", "Mandato Eletivo", "Agente Político" (não "Seletivo").
+_VINCULO_ELETIVO = re.compile(r"\bELET|\bELEITO|AGENTE\s+POLITIC")
+
+
+def eleito(r: dict, camara: bool = False) -> tuple[str, str] | None:
+    """(mandato, cargo como no portal) se a linha for de prefeito, vice ou vereador.
+
+    Na Câmara, os vereadores da Mesa às vezes vêm só com o posto ("PRESIDENTE", "VICE PRESIDENTE", "PRIMEIRO
+    SECRETARIO(A)"), vínculo "Eletivo" e lotação "VEREADORES": esses também são vereadores. Assessores de gabinete
+    de vereador são comissionados e não entram.
+    """
     for campo in ("funcao", "cargo", "cargoFuncao"):
         cargo = str(r.get(campo) or "").strip()
         m = mandato(cargo) if cargo else None
         if m:
             return m, cargo
+    if camara and _VINCULO_ELETIVO.search(sem_acento(r.get("vinculo") or "")) \
+            and "VEREAD" in sem_acento(r.get("orgao") or ""):
+        cargo = str(r.get("funcao") or r.get("cargo") or r.get("cargoFuncao") or "").strip()
+        return "vereador", cargo or "VEREADOR"
     return None
 
 
@@ -114,6 +130,7 @@ def coletar(orgao: dict, meses: int, ts: TopSolutions | None = None,
     if not host.endswith(".transparencia.topsolutionsrn.com.br"):
         raise SemConsulta(f"link fora do padrão da Top Solutions: {orgao['link']}")
     ts = ts or TopSolutions(host)   # um cliente por órgão: cada um com a sua pausa
+    camara = orgao.get("orgao") == "camara"
     hoje = hoje or date.today()
     ts.existe()
 
@@ -124,9 +141,9 @@ def coletar(orgao: dict, meses: int, ts: TopSolutions | None = None,
         folha = ts.mes(ano, mes)
         mensal = [r for r in folha or [] if r.get("idTipoFolha") == FOLHA_MENSAL]
         if folha and not mensal:   # só o 13º publicado neste mês
-            so_13 += sum(1 for r in folha if eleito(r))
+            so_13 += sum(1 for r in folha if eleito(r, camara))
         elif mensal:
-            so_13 += sum(1 for r in folha if eleito(r) and r.get("idTipoFolha") != FOLHA_MENSAL)
+            so_13 += sum(1 for r in folha if eleito(r, camara) and r.get("idTipoFolha") != FOLHA_MENSAL)
             achados.append((ano, mes, mensal))
             buraco = 0
             if len(achados) >= meses:
@@ -145,7 +162,7 @@ def coletar(orgao: dict, meses: int, ts: TopSolutions | None = None,
     out, cargos = [], set()
     for ano, mes, folha in achados:
         for r in folha:
-            e = eleito(r)
+            e = eleito(r, camara)
             if not e:
                 continue
             m, cargo = e

@@ -93,6 +93,10 @@ def _coletar(orgao, meses=2, portal=None):
     return (*c3.coletar(orgao, meses, c), portal)
 
 
+def _buscas(portal):
+    return [f["txtCargoFuncionario"] for _, f in portal.pedidos if f and "txtCargoFuncionario" in f]
+
+
 class Cidade360(unittest.TestCase):
     def test_prefeitura(self):
         linhas, resumo, portal = _coletar(ORGAO)
@@ -104,10 +108,8 @@ class Cidade360(unittest.TestCase):
         self.assertEqual(p.fonte, "https://webapp1-viamao.cidade360.cloud/pronimtb/index.asp?acao=4&item=5")
         self.assertEqual(resumo, {"consulta": "MUNICIPIO DE VIAMÃO", "meses_publicados": 2, "ultimo_mes": "2026-11",
                                   "cargos": "PREFEITO; VICE-PREFEITO"})
-        # Só a entidade da prefeitura; no mês seguinte, só o trecho que achou eleitos.
-        buscas = [f["txtCargoFuncionario"] for _, f in portal.pedidos if f and "txtCargoFuncionario" in f]
-        self.assertEqual(buscas.count("PREFEIT"), 2)
-        self.assertEqual(len(buscas), len(c3.BUSCA_CARGOS) + 1)
+        # Só a entidade da prefeitura e só o trecho de costume: "PREFEIT" achou eleitos, os outros nem se pedem.
+        self.assertEqual(_buscas(portal), ["PREFEIT", "PREFEIT"])
         self.assertEqual({f["cmbDataGP"] for _, f in portal.pedidos if f and "cmbDataGP" in f}, {"20261101", "20261001"})
 
     def test_camara_no_portal_da_prefeitura_e_paginas(self):
@@ -116,6 +118,18 @@ class Cidade360(unittest.TestCase):
         self.assertEqual(resumo["consulta"], "CÂMARA MUNICIPAL DE VIAMÃO")
         self.assertIn("VEREADOR PRESIDENTE", resumo["cargos"])
         self.assertTrue(all(l.mandato == "vereador" for l in linhas))
+
+    def test_trechos_de_reserva(self):
+        # Câmara em que o cargo é "EDIL": "VEREAD" e "PRESIDENTE" não acham, então tenta os outros trechos.
+        FOLHA["DW_EDIL"] = [("Folha Mensal", "Jo Edil", "EDIL", "Eletivo", "9.000,00", "7.000,00")]
+        try:
+            portal = PortalFalso(pagina=PAGINA.replace("DW_LC131_AP_2", "DW_EDIL"))
+            linhas, _, _ = _coletar(ORGAO | {"orgao": "camara"}, meses=2, portal=portal)
+        finally:
+            del FOLHA["DW_EDIL"]
+        self.assertEqual([(l.competencia, l.nome, l.mandato) for l in linhas],
+                         [("2026-11", "Jo Edil", "vereador"), ("2026-10", "Jo Edil", "vereador")])
+        self.assertEqual(_buscas(portal), ["VEREAD", "PRESIDENTE", "EDIL", "POLITIC", "EDIL"])
 
     def test_sem_eleitos(self):
         portal = PortalFalso(pagina=PAGINA.replace("DW_LC131_AP_0", "DW_X"))
@@ -155,6 +169,69 @@ class Cidade360(unittest.TestCase):
                          [("A0", "PODER LEGISLATIVO")])
         self.assertEqual(c3.escolher_entidades([("A0", "FOLHA PAGAMENTO")], "prefeitura", "https://h/pronimtb"),
                          [("A0", "FOLHA PAGAMENTO")])
+
+
+PUBLICACAO = ('<html><script>globalThis["__cidade360Publish"]={"tenantId":"cm-x-cidade360",'
+              '"pathBase":"portal-transparencia","restDomain":"https://cm-x.cidade360.cloud/"};</script>'
+              '<script src="/portal-transparencia/_astro/page.js"></script></html>')
+
+
+class NovoFalso(c3.Sessao):
+    """O Pronim redireciona para o portal novo, que responde a API REST em JSON."""
+
+    def __init__(self):
+        super().__init__(pausa=0)
+        self.pedidos = []
+        self.servidores = [
+            {"nome": "Pedro Presidente", "cargo": "Presidente Camara", "vinculo": "Agente Político",
+             "competencia": "2026-11", "vencimentosTotais": 6248.32, "valorLiquido": 5095.17},
+            {"nome": "Lindomar Licenca", "cargo": "Vereador", "vinculo": "Agente Político",
+             "competencia": "2026-11", "vencimentosTotais": 0.0, "valorLiquido": 0.0},
+        ] + [{"nome": f"Vereador {i}", "cargo": "Vereador", "vinculo": "Agente Político", "competencia": "2026-10",
+              "vencimentosTotais": 4805.75, "valorLiquido": 4331.45} for i in range(150)]
+
+    def pedir(self, url, form=None, corpo=None):
+        self.pedidos.append((url, corpo))
+        u = urllib.parse.urlsplit(url)
+        if "pronimtb" in u.path:
+            return 200, PUBLICACAO
+        assert u.netloc == "cm-x.cidade360.cloud" and dict(urllib.parse.parse_qsl(u.query))["tenant"] == "cm-x-cidade360"
+        rota = u.path.split("/rest/")[1]
+        if rota == "entidades":
+            return 200, json.dumps({"dados": [{"valor": "camara-municipal-de-x", "nome": "CAMARA MUNICIPAL DE X"}]})
+        if rota == "competencia-padrao":
+            return 200, json.dumps({"competencia": "2026-11"})
+        if rota == "cargos":
+            return 200, json.dumps({"dados": [{"valor": "vereador", "nome": "Vereador"},
+                                              {"valor": "presidente-camara", "nome": "Presidente Camara"},
+                                              {"valor": "assessor", "nome": "Assessor de Vereador"}]})
+        if rota == "servidores-ativos":
+            f = {x["id"]: x for x in corpo["filtros"]}
+            assert f["cargo"]["valor1"] == "vereador,presidente-camara", f
+            assert (f["competencia"]["valor1"], f["competencia"]["valor2"]) == ("2026-10", "2026-11"), f
+            i, n = corpo["pagina"] * corpo["limite"], corpo["limite"]
+            return 200, json.dumps({"totalRegistros": len(self.servidores), "dados": self.servidores[i:i + n]})
+        return 404, ""
+
+
+class PortalNovo(unittest.TestCase):
+    def test_camara(self):
+        portal = NovoFalso()
+        orgao = ORGAO | {"orgao": "camara", "link": "https://webapp1-x.cidade360.cloud/pronimtb_cm/index.asp?acao=4"}
+        linhas, resumo, _ = _coletar(orgao, meses=2, portal=portal)
+        self.assertEqual(len(linhas), 152)   # duas páginas de 100
+        p = linhas[0]
+        self.assertEqual((p.nome, p.mandato, p.competencia, p.bruto, p.liquido, p.situacao),
+                         ("Pedro Presidente", "vereador", "2026-11", 6248.32, 5095.17, "Agente Político"))
+        self.assertEqual((linhas[1].bruto, linhas[1].liquido), (0.0, 0.0))
+        self.assertEqual(p.fonte, "https://cm-x.cidade360.cloud/portal-transparencia/servidores-ativos/")
+        self.assertEqual(resumo, {"consulta": "portal novo: CAMARA MUNICIPAL DE X", "meses_publicados": 2,
+                                  "ultimo_mes": "2026-11", "cargos": "PRESIDENTE CAMARA; VEREADOR"})
+
+    def test_publicacao(self):
+        self.assertEqual(c3.publicacao_do_portal_novo(PUBLICACAO)["tenantId"], "cm-x-cidade360")
+        self.assertIsNone(c3.publicacao_do_portal_novo(PAGINA))
+        self.assertEqual(c3._mes_menos("2026-03", 11), "2025-04")
 
 
 if __name__ == "__main__":

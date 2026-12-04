@@ -24,15 +24,18 @@ import http.cookiejar
 import json
 import re
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
 
-from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento
 
 EMPRESAS = ("outra:cidade360.cloud",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 CONSULTA = "index.asp?acao=4&item=5"    # Gestão de Pessoas > Salários por Colaborador
+# O comum.UA tem acento ("públicos"); o urllib manda o cabeçalho em latin-1 e o portal novo responde 400 a isso.
+UA_ASCII = unicodedata.normalize("NFKD", UA).encode("ascii", "ignore").decode()
 
 _CAMARA = re.compile(r"CAMARA|LEGISLATIV")
 _PREFEITURA = re.compile(r"MUNICIPIO|PREFEITURA|^PM\b|PODER EXECUTIVO|ADMINISTRACAO DIRETA")
@@ -47,11 +50,16 @@ class Sessao(Http):
         super().__init__(pausa, tentativas, tempo)
         self._abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
-    def pedir(self, url: str, form: dict | None = None) -> tuple[int, str]:
-        dados = urllib.parse.urlencode(form, encoding="cp1252").encode() if form is not None else None
-        h = {"User-Agent": UA, "Accept": "text/html,application/json,*/*"}
-        if dados is not None:
+    def pedir(self, url: str, form: dict | None = None, corpo=None) -> tuple[int, str]:
+        """GET; POST de formulário (`form`, em cp1252 como o Pronim) ou de JSON (`corpo`, portal novo)."""
+        h = {"User-Agent": UA_ASCII, "Accept": "text/html,application/json,*/*"}
+        dados = None
+        if form is not None:
+            dados = urllib.parse.urlencode(form, encoding="cp1252").encode()
             h["Content-Type"] = "application/x-www-form-urlencoded"
+        elif corpo is not None:
+            dados = json.dumps(corpo).encode()
+            h["Content-Type"] = "application/json"
         erro = None
         for i in range(self.tentativas):
             espera = self.pausa - (time.monotonic() - self._ultima)
@@ -60,15 +68,23 @@ class Sessao(Http):
             self._ultima = time.monotonic()
             try:
                 with self._abridor.open(urllib.request.Request(url, data=dados, headers=h), timeout=self.tempo) as r:
-                    return r.status, r.read().decode("cp1252", "replace")
+                    return r.status, r.read().decode(r.headers.get_content_charset() or "cp1252", "replace")
             except urllib.error.HTTPError as e:
                 if e.code < 500 or i == self.tentativas - 1:
-                    return e.code, e.read().decode("cp1252", "replace")
+                    return e.code, e.read().decode(e.headers.get_content_charset() or "cp1252", "replace")
                 erro = e
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 erro = e
             time.sleep(2 * (i + 1))
         raise ConnectionError(f"{url}: {erro}")
+
+
+class PortalNovo(Exception):
+    """O Pronim redirecionou para o portal novo (<cidade>.cidade360.cloud/portal-transparencia)."""
+
+    def __init__(self, publicacao: dict):
+        super().__init__(publicacao.get("tenantId"))
+        self.publicacao = publicacao
 
 
 class Cidade360:
@@ -85,6 +101,9 @@ class Cidade360:
     def entidades(self) -> list[tuple[str, str]]:
         """(código, nome) das entidades da consulta de salários; abre a sessão."""
         pagina = self._pedir(CONSULTA)
+        novo = publicacao_do_portal_novo(pagina)
+        if novo:   # o Pronim redireciona para o portal novo
+            raise PortalNovo(novo)
         m = re.search(r'<select[^>]*id="cmbUnidadeGP"[^>]*>(.*?)</select>', pagina, re.S | re.I)
         if not m or 'id="txtCargoFuncionario"' not in pagina:
             raise SemConsulta("portal sem a consulta 'Salários por Colaborador' (acao=4&item=5)")
@@ -156,6 +175,8 @@ def ler_tabela(pagina: str) -> list[dict]:
 
 
 def _num(v) -> float | None:
+    if isinstance(v, (int, float)):
+        return float(v)
     s = str(v or "").replace("R$", "").replace("\xa0", "").strip()
     if not s:
         return None
@@ -186,11 +207,19 @@ def escolher_entidades(entidades: list[tuple[str, str]], orgao: str, app: str) -
     nomes = [(c, n, sem_acento(n)) for c, n in entidades]
     if orgao == "camara":
         achadas = [(c, n) for c, n, s in nomes if _CAMARA.search(s) and not re.search(r"ESTAGI", s)]
-        if not achadas and re.search(r"_cm", app, re.I):
+        if not achadas and re.search(r"_cm|(^|/)cm-", app, re.I):
             achadas = [(c, n) for c, n, s in nomes if not re.search(r"ESTAGI", s)]
         return achadas
     achadas = [(c, n) for c, n, s in nomes if _PREFEITURA.search(s) and not _CAMARA.search(s) and not _OUTRA.search(s)]
     return achadas or [(c, n) for c, n, s in nomes if not _CAMARA.search(s) and not _OUTRA.search(s)]
+
+
+# Trechos de cargo pedidos ao portal, em grupos: o segundo grupo só se o primeiro não achar ninguém.
+# [prefeitura, câmara]; "PRESIDENTE" acha o "PRESIDENTE DA CAMARA" que não traz "VEREADOR" no cargo.
+_TERMOS = (
+    (("PREFEIT",), ("POLITIC",)),
+    (("VEREAD", "PRESIDENTE"), ("EDIL", "POLITIC")),
+)
 
 
 def _folha_mensal(folha: str) -> bool:
@@ -203,7 +232,10 @@ def coletar(orgao: dict, meses: int, c: Cidade360 | None = None) -> tuple[list[L
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     app = app_do_link(orgao["link"])
     c = c or Cidade360(app)   # uma sessão por órgão: o filtro fica guardado nela
-    todas = c.entidades()
+    try:
+        todas = c.entidades()
+    except PortalNovo as e:
+        return coletar_novo(orgao, meses, Novo(e.publicacao, c.s))
     entidades = escolher_entidades(todas, orgao["orgao"], app)
     if not entidades:
         raise SemConsulta(f"nenhuma entidade de {orgao['orgao']} na consulta: {'; '.join(n for _, n in todas)}")
@@ -214,16 +246,19 @@ def coletar(orgao: dict, meses: int, c: Cidade360 | None = None) -> tuple[list[L
         lista = c.meses(codigo)   # também grava a entidade na sessão
         publicados.update(lista)
         lista = lista[:meses]
-        # Quais trechos de cargo trazem eleitos: testa todos no mês mais novo (ou no seguinte, se vier vazio) e usa
-        # só os que deram certo nos outros meses.
+        # Quais trechos de cargo trazem eleitos: testa no mês mais novo (ou no seguinte, se vier vazio) e usa só os
+        # que deram certo nos outros meses. Cada busca leva de 1 a 20 s no portal, então primeiro os trechos de
+        # costume e os outros só se nada aparecer.
         termos, inicio = [], 0
         for i, (ano, mes) in enumerate(lista[:2]):
-            for termo in BUSCA_CARGOS:
-                rs = c.buscar(codigo, ano, mes, termo)
-                novas = _linhas(rs, orgao, ano, mes, fonte, hoje)
-                if novas:
-                    termos.append(termo)
-                    out += [n for n in novas if not _repetida(n, out)]
+            for grupo in _TERMOS[orgao["orgao"] == "camara"]:
+                for termo in grupo:
+                    novas = _linhas(c.buscar(codigo, ano, mes, termo), orgao, ano, mes, fonte, hoje)
+                    if novas:
+                        termos.append(termo)
+                        out += [n for n in novas if not _repetida(n, out)]
+                if termos:
+                    break
             if termos:
                 inicio = i + 1
                 break
@@ -251,9 +286,120 @@ def _linhas(rs: list[dict], orgao: dict, ano: int, mes: int, fonte: str, hoje: s
         m = mandato(cargo)
         if not m or not _folha_mensal(r.get("folha", "")):
             continue
+        if (m == "vereador") != (orgao["orgao"] == "camara"):
+            continue   # vereador na linha da prefeitura (ou prefeito na da Câmara) é da outra linha do orgaos.csv
         out.append(Linha(
             ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"], municipio=orgao["municipio"],
             orgao=orgao["orgao"], empresa="cidade360", mandato=m, nome=(r.get("nome") or "").strip(), cargo=cargo,
             competencia=f"{ano}-{mes:02d}", bruto=_num(r.get("bruto")), liquido=_num(r.get("liquido")),
             situacao=(r.get("vinculo") or "").strip(), fonte=fonte, coletado_em=hoje))
     return out
+
+
+# --- portal novo: <cidade>.cidade360.cloud/portal-transparencia (Astro + API REST em JSON) ---
+#
+# Alguns órgãos já migraram e o endereço do Pronim redireciona para cá. A página traz
+# globalThis["__cidade360Publish"] = {"tenantId": "saogoncalo-cidade360", "restDomain": ..., "pathBase": ...}; a API:
+#   GET  rest/entidades?consulta=servidores-ativos&tenant=T            -> {"dados": [{"valor", "nome", "padrao"}]}
+#   GET  rest/competencia-padrao?consulta=servidores-ativos&tenant=T&entidade=E  -> {"competencia": "2026-10"}
+#   POST rest/cargos?tenant=T  {"filtros": [entidade]}                 -> {"dados": [{"valor", "nome"}]}
+#   POST rest/servidores-ativos?tenant=T {"pagina", "limite", "filtros": [entidade, competencia entre, cargo]}
+#        -> {"totalRegistros", "dados": [{"nome", "cargo", "vinculo", "competencia", "vencimentosTotais",
+#            "valorLiquido", "decimoTerceiro", ...}]}   (sem CPF)
+# Um intervalo de meses vem numa chamada só, e os cargos vêm em lista (filtro "contidoEm"), então é rápido.
+
+
+def publicacao_do_portal_novo(pagina: str) -> dict | None:
+    m = re.search(r'__cidade360Publish"\]\s*=\s*(\{[^<]*?\})\s*[;<]', pagina)
+    if not m:
+        return None
+    try:
+        pub = json.loads(m.group(1))
+    except ValueError:
+        return None
+    return pub if pub.get("tenantId") and pub.get("restDomain") else None
+
+
+class Novo:
+    LIMITE = 100
+
+    def __init__(self, publicacao: dict, sessao: Sessao | None = None):
+        self.t = publicacao["tenantId"]
+        self.base = publicacao["restDomain"].rstrip("/") + "/" + (publicacao.get("pathBase") or
+                                                                  "portal-transparencia").strip("/")
+        self.s = sessao or Sessao()
+
+    def api(self, caminho: str, corpo=None, **q):
+        url = f"{self.base}/rest/{caminho}?" + urllib.parse.urlencode({**q, "tenant": self.t})
+        st, texto = self.s.pedir(url, corpo=corpo)
+        if st >= 400:
+            raise ConnectionError(f"cidade360 novo {caminho}: {st} {texto[:150]!r}")
+        return json.loads(texto or "null")
+
+    def entidades(self) -> list[tuple[str, str]]:
+        r = self.api("entidades", consulta="servidores-ativos") or {}
+        return [(e["valor"], e.get("nome") or e["valor"]) for e in r.get("dados") or []]
+
+    def competencia(self, entidade: str) -> str:
+        r = self.api("competencia-padrao", consulta="servidores-ativos", entidade=entidade) or {}
+        return r.get("competencia") or ""
+
+    @staticmethod
+    def _corpo(filtros, pagina=0, limite=0):
+        return {"pagina": pagina, "limite": limite, "limiteOriginal": str(limite), "filtros": filtros, "ordem": []}
+
+    def cargos(self, entidade: str) -> list[tuple[str, str]]:
+        r = self.api("cargos", self._corpo([{"id": "entidade", "operador": "igual", "valor1": entidade}])) or {}
+        return [(c["valor"], c.get("nome") or "") for c in r.get("dados") or []]
+
+    def servidores(self, entidade: str, de: str, ate: str, cargos: list[str]) -> list[dict]:
+        filtros = [{"id": "entidade", "operador": "igual", "valor1": entidade},
+                   {"id": "competencia", "operador": "entre", "valor1": de, "valor2": ate},
+                   {"id": "cargo", "operador": "contidoEm", "valor1": ",".join(cargos)}]
+        out, pagina = [], 0
+        while True:
+            r = self.api("servidores-ativos", self._corpo(filtros, pagina, self.LIMITE)) or {}
+            dados = r.get("dados") or []
+            out += dados
+            pagina += 1
+            if not dados or len(out) >= (r.get("totalRegistros") or 0):
+                return out
+
+
+def _mes_menos(comp: str, n: int) -> str:
+    ano, mes = int(comp[:4]), int(comp[5:7])
+    i = ano * 12 + mes - 1 - n
+    return f"{i // 12}-{i % 12 + 1:02d}"
+
+
+def coletar_novo(orgao: dict, meses: int, n: Novo) -> tuple[list[Linha], dict]:
+    todas = n.entidades()
+    entidades = escolher_entidades(todas, orgao["orgao"], n.t)
+    if not entidades:
+        raise SemConsulta(f"portal novo: nenhuma entidade de {orgao['orgao']}: {'; '.join(x for _, x in todas)}")
+    hoje, fonte = date.today().isoformat(), f"{n.base}/servidores-ativos/"
+    out, ultimo = [], ""
+    for codigo, _nome in entidades:
+        ate = n.competencia(codigo)
+        if not re.fullmatch(r"\d{4}-\d{2}", ate):
+            continue
+        ultimo = max(ultimo, ate)
+        cargos = [v for v, nome in n.cargos(codigo)
+                  if (m := mandato(nome)) and (m == "vereador") == (orgao["orgao"] == "camara")]
+        if not cargos:
+            continue
+        for r in n.servidores(codigo, _mes_menos(ate, meses - 1), ate, cargos):
+            cargo = (r.get("cargo") or "").strip()
+            m = mandato(cargo)
+            comp = str(r.get("competencia") or "")[:7]
+            if not m or (m == "vereador") != (orgao["orgao"] == "camara") or not re.fullmatch(r"\d{4}-\d{2}", comp):
+                continue
+            out.append(Linha(
+                ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"], municipio=orgao["municipio"],
+                orgao=orgao["orgao"], empresa="cidade360", mandato=m, nome=(r.get("nome") or "").strip(), cargo=cargo,
+                competencia=comp, bruto=_num(r.get("vencimentosTotais")), liquido=_num(r.get("valorLiquido")),
+                situacao=(r.get("vinculo") or "").strip(), fonte=fonte, coletado_em=hoje))
+    comps = sorted({x.competencia for x in out}, reverse=True)
+    resumo = {"consulta": "portal novo: " + "; ".join(x for _, x in entidades), "meses_publicados": len(comps),
+              "ultimo_mes": ultimo, "cargos": "; ".join(sorted({x.cargo.upper() for x in out}))}
+    return out, resumo

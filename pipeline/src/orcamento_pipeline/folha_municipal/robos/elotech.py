@@ -32,6 +32,12 @@ EMPRESAS = ("elotech",)   # valores da coluna `empresa` do orgaos.csv que este r
 TIPO = {"prefeitura": "E", "camara": "L"}
 DO_ORGAO = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 POR_PAGINA = 100
+# Algumas Câmaras escrevem o cargo como "Subsidio de Vereador" / "Subsidio Presidente da Câmara".
+_SUBSIDIO = re.compile(r"^\s*SUBS[IÍ]DIO\s+(D[EOA]S?\s+)?", re.I)
+
+
+def mandato_do_cargo(cargo: str) -> str | None:
+    return mandato(_SUBSIDIO.sub("", cargo or ""))
 
 
 class Elotech:
@@ -169,7 +175,7 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
         pessoas = {}
         for trecho in BUSCA_CARGOS:
             for s in e.servidores(entidade, ano, trecho):
-                if mandato(s.get("descricaoCargo") or "") in aceitos:
+                if mandato_do_cargo(s.get("descricaoCargo")) in aceitos:
                     pessoas[(s.get("matricula"), s.get("vinculo"), s.get("entidade"))] = s
         for s in pessoas.values():
             achou_eleito = True
@@ -200,7 +206,7 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
             cargo = (s.get("descricaoCargo") or "").strip()
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="elotech", mandato=mandato(cargo),
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="elotech", mandato=mandato_do_cargo(cargo),
                 nome=(s.get("nome") or "").strip(), cargo=cargo, competencia=f"{ano}-{mes:02d}",
                 bruto=bruto, liquido=round(bruto - desc, 2), situacao=str(s.get("situacao") or ""),
                 fonte=fonte, coletado_em=hoje))

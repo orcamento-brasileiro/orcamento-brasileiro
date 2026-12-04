@@ -162,6 +162,9 @@ class Elotech(unittest.TestCase):
         link = ("https://terraboa.eloweb.net/portaltransparencia/servidores/detalhes?vinculo=null&matricula=1"
                 "&entidadeOrigem=1")
         self.assertEqual(elotech.ler_link(link), ("https://terraboa.eloweb.net", 1))
+        self.assertEqual(elotech.mandato_do_cargo("Subsidio de Vereador"), "vereador")
+        self.assertEqual(elotech.mandato_do_cargo("Subsidio Presidente da Câmara"), "vereador")
+        self.assertIsNone(elotech.mandato_do_cargo("Assessor de Vereador"))
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "prefeitura", None), 1)
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "prefeitura", 11), 1)  # "NAO USAR"
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "camara", 2), 6)

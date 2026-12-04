@@ -15,7 +15,7 @@ COLUNAS = ["Matricula", "Ano", "Mês", "Servidor", "Data Admissão", "Data Desli
            "Local", "Valor Bruto", "Valor Desconto", "Valor Liquido", "Ações"]
 
 
-def _tabela(aba: str, linhas: list[list[str]], so_linhas=False) -> str:
+def _tabela(aba: str, linhas: list[list[str]], so_linhas=False, total: int | None = None) -> str:
     trs = "".join(
         f'<tr data-ri="{i}" class="ui-widget-content" role="row">'
         + "".join(f'<td role="gridcell" class="Wid20">{c}</td>' for c in r)
@@ -29,7 +29,7 @@ def _tabela(aba: str, linhas: list[list[str]], so_linhas=False) -> str:
     return (f'<div id="tblLista{aba}" class="ui-datatable"><table role="grid"><thead id="tblLista{aba}_head">'
             f'<tr role="row">{cab}</tr></thead><tbody id="tblLista{aba}_data">{trs}</tbody></table></div>'
             f'<script>PrimeFaces.cw("DataTable","widget_tblLista{aba}",{{id:"tblLista{aba}",'
-            f'paginator:{{rows:10,rowCount:{len(linhas)},page:0}}}});</script>')
+            f'paginator:{{rows:10,rowCount:{len(linhas) if total is None else total},page:0}}}});</script>')
 
 
 def _pagina(abas=("AgentesPoliticos",)) -> str:
@@ -60,12 +60,16 @@ def _linha(ano, mes, nome, cargo, bruto, liquido, deslig=""):
 
 
 class PortalFalso:
-    """Responde como o portal: GET da página, POST da pesquisa (ano, mês 0) e POST da paginação."""
+    """Responde como o portal: GET da página, a lista de anos, a escolha do ano, a pesquisa (mês 0) e a paginação.
+
+    Como o real, ignora o ano digitado na pesquisa e usa o ano escolhido na lista (pelo código, 1 = mais novo).
+    """
 
     def __init__(self, dados: dict[str, dict[int, list[list[str]]]], pagina: str | None = None, status=200):
         self.dados, self.pagina, self.status = dados, pagina, status
         self.pedidos: list[tuple[str, dict | None]] = []
         self.ano: dict[str, int] = {}
+        self.anos = sorted({a for d in dados.values() for a in d} | {2027, 2023}, reverse=True)
 
     def chamar(self, url, corpo=None, cabecalhos=None):
         self.pedidos.append((url, corpo))
@@ -78,14 +82,22 @@ class PortalFalso:
         fonte = corpo["javax.faces.source"]
         if fonte.startswith("tblLista"):  # paginação
             aba = fonte[len("tblLista"):]
-            linhas = self.dados[aba].get(self.ano[aba], [])
+            linhas = self.dados[aba].get(self.ano.get(aba, self.anos[0]), [])
             ini, n = int(corpo[f"{fonte}_first"]), int(corpo[f"{fonte}_rows"])
             return 200, _parcial({fonte: _tabela(aba, linhas[ini:ini + n], so_linhas=True)})
+        if fonte.startswith("ano"):
+            aba = fonte[len("ano"):]
+            if f"{fonte}_query" in corpo:  # a lista de anos
+                itens = "".join(f'<tr class="ui-autocomplete-item" data-item-value="{i + 1}" data-item-label="{a}">'
+                                f"<td>{a}</td></tr>" for i, a in enumerate(self.anos))
+                return 200, _parcial({fonte: f"<table><tbody>{itens}</tbody></table>"})
+            assert corpo["javax.faces.behavior.event"] == "itemSelect"
+            self.ano[aba] = self.anos[int(corpo[f"{fonte}_itemSelect"]) - 1]
+            return 200, _parcial({fonte: ""})
         aba = next(a for a in self.dados if f"ano{a}_input" in corpo)
         assert corpo[f"mes{aba}_input"] == "0"
-        self.ano[aba] = int(corpo[f"ano{aba}_input"])
-        linhas = self.dados[aba].get(self.ano[aba], [])
-        return 200, _parcial({f"ano{aba}": "", f"tblLista{aba}": _tabela(aba, linhas[:10])})
+        linhas = self.dados[aba].get(self.ano.get(aba, self.anos[0]), [])
+        return 200, _parcial({f"ano{aba}": "", f"tblLista{aba}": _tabela(aba, linhas[:10], total=len(linhas))})
 
 
 ORGAO = {"ibge": "3106507", "uf": "MG", "municipio": "Berilo", "orgao": "prefeitura",
@@ -125,8 +137,9 @@ class Cidadesmg(unittest.TestCase):
         self.assertEqual((p.nome, p.cargo, p.bruto, p.liquido, p.empresa, p.ibge, p.situacao),
                          ("FULANA DE TAL", "PREFEITO MUNICIPAL", 16743.41, 12435.63, "cidadesmg", 3106507, ""))
         self.assertEqual(p.fonte, "https://pmberilo.cidadesmg.com.br" + cidadesmg.CAMINHO_RH)
-        anos = [c[f"anoAgentesPoliticos_input"] for _, c in portal.pedidos if c and "anoAgentesPoliticos_input" in c]
-        self.assertEqual(anos, ["2026", "2025"])
+        escolhas = [c["anoAgentesPoliticos_input"] for _, c in portal.pedidos
+                    if c and c.get("javax.faces.behavior.event") == "itemSelect"]
+        self.assertEqual(escolhas, ["2026", "2025"])  # 2027 (futuro) fica de fora; 2023 nem é pedido
 
     def test_desligado(self):
         portal = PortalFalso({"AgentesPoliticos": {2026: [
@@ -150,6 +163,12 @@ class Cidadesmg(unittest.TestCase):
         linhas, resumo = cidadesmg.coletar(ORGAO, 12, http=portal, hoje=HOJE)
         self.assertEqual((linhas, resumo["cargos"], resumo["ultimo_mes"], resumo["meses_publicados"]),
                          ([], "", "", 1))
+
+    def test_nenhum_ano_publicado(self):
+        portal = PortalFalso({"AgentesPoliticos": {}})
+        portal.anos = []
+        with self.assertRaisesRegex(SemConsulta, "nenhum ano"):
+            cidadesmg.coletar(ORGAO, 12, http=portal, hoje=HOJE)
 
     def test_bloqueio_da_cloudflare(self):
         with self.assertRaisesRegex(SemConsulta, "Cloudflare"):

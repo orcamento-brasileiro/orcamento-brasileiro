@@ -11,19 +11,20 @@ Como a página faz:
    `mes<Aba>_input` = 0 (todos os meses). A resposta traz a tabela com `rowCount`.
 3. POST ajax de paginação da tabela (`<tabela>_pagination`, `_first`, `_rows`) até ler todas as linhas.
 
-Cloudflare: em 04/12/2026 os portais respondiam 403 ("Sorry, you have been blocked") ao cliente HTTP do Python,
-e o mesmo user-agent passava pelo curl. Não contornamos: o órgão fica `sem-consulta` com o motivo.
+Cloudflare: em 04/12/2026 os portais respondiam 403 ("Sorry, you have been blocked") ao cliente HTTP do Python e
+aceitavam o curl com o mesmo user-agent do robô. Por decisão do usuário, este robô chama o curl (HttpCurl). Se o
+portal ainda assim responder 403 da Cloudflare, o órgão fica `sem-consulta` com o motivo.
 """
 
 from __future__ import annotations
 
 import html
-import http.cookiejar
+import os
 import re
+import subprocess
+import tempfile
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import date
 
 from ..comum import UA, Http, Linha, SemConsulta, mandato
@@ -31,39 +32,50 @@ from ..comum import UA, Http, Linha, SemConsulta, mandato
 EMPRESAS = ("outra:cidadesmg.com.br",)
 CAMINHO_RH = "/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml"
 ABAS = ("AgentesPoliticos", "FolhaPagamento")   # a de agentes primeiro; a folha só se a outra não tiver eleitos
-POR_PAGINA = 200
 MAX_LINHAS_FOLHA = 6000   # na aba da folha (todos os servidores) não lemos anos enormes
 BLOQUEIO = "bloqueio da Cloudflare (403) a visitas automáticas"
 
 
-class HttpJsf(Http):
-    """O comum.Http com cookie de sessão e corpo de formulário (JSF não fala JSON). Mesmo cliente e mesmo UA."""
+class HttpCurl(Http):
+    """O comum.Http, mas pelo curl, com cookie de sessão e corpo de formulário (JSF não fala JSON).
+
+    A Cloudflare da cidadesmg recusa a conexão do Python (403) e aceita a do curl com o mesmo user-agent do robô
+    (comum.UA, que diz quem somos). O usuário decidiu usar o curl para este portal (04/12/2026).
+    Mesma pausa entre chamadas e mesmas novas tentativas do comum.Http.
+    """
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
-        self.abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.pasta = tempfile.TemporaryDirectory(prefix="cidadesmg-")
+        self.biscoitos = os.path.join(self.pasta.name, "cookies.txt")
 
     def chamar(self, url: str, corpo=None, cabecalhos: dict | None = None) -> tuple[int, bytes]:
-        h = {"User-Agent": UA, "Accept": "*/*"} | (cabecalhos or {})
-        dados = None
+        h = {"Accept": "*/*"} | (cabecalhos or {})
+        saida = os.path.join(self.pasta.name, "corpo")
+        cmd = ["curl", "-sS", "-A", UA, "-b", self.biscoitos, "-c", self.biscoitos, "-o", saida,
+               "-w", "%{http_code}", "--max-time", str(self.tempo)]
+        for k, v in h.items():
+            cmd += ["-H", f"{k}: {v}"]
         if corpo is not None:
-            dados = urllib.parse.urlencode(corpo).encode()
-            h["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+            cmd += ["-H", "Content-Type: application/x-www-form-urlencoded; charset=UTF-8",
+                    "--data-binary", "@-"]
+        dados = urllib.parse.urlencode(corpo).encode() if corpo is not None else None
         erro = None
         for i in range(self.tentativas):
             espera = self.pausa - (time.monotonic() - self._ultima)
             if espera > 0:
                 time.sleep(espera)
             self._ultima = time.monotonic()
-            try:
-                with self.abridor.open(urllib.request.Request(url, data=dados, headers=h), timeout=self.tempo) as r:
-                    return r.status, r.read()
-            except urllib.error.HTTPError as e:
-                if e.code < 500 or i == self.tentativas - 1:
-                    return e.code, e.read()
-                erro = e
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-                erro = e
+            r = subprocess.run(cmd + [url], input=dados, capture_output=True, timeout=self.tempo + 15)
+            st = int(r.stdout.decode().strip() or 0) if r.returncode == 0 else 0
+            if st:
+                with open(saida, "rb") as f:
+                    conteudo = f.read()
+                if st < 500 or i == self.tentativas - 1:
+                    return st, conteudo
+                erro = st
+            else:
+                erro = r.stderr.decode(errors="replace").strip() or f"curl saiu com {r.returncode}"
             time.sleep(2 * (i + 1))
         raise ConnectionError(f"{url}: {erro}")
 
@@ -155,6 +167,12 @@ class Pagina:
         cab = self.form[i:self.form.find("</thead>", i)]
         return [html.unescape(c) for c in re.findall(r'role="columnheader" aria-label="([^"]*)"', cab)]
 
+    def por_pagina(self, aba: str) -> int:
+        """O maior tamanho de página que a tabela oferece (o JSF recusa outro: "Unsupported rows per page")."""
+        i = self.form.find(f'name="tblLista{aba}_rppDD"')
+        opcoes = re.findall(r'<option value="(\d+)"', self.form[i:self.form.find("</select>", i)]) if i >= 0 else []
+        return max(map(int, opcoes)) if opcoes else 10
+
     def botao(self, aba: str) -> str:
         for m in re.finditer(r'<button id="([^"]+)"[^>]*onclick="([^"]*)"', self.form):
             oc = html.unescape(m.group(2))
@@ -176,25 +194,40 @@ class Pagina:
                 self.viewstate = v.strip()
         return ups
 
-    def ano(self, aba: str, ano: int, limite: int | None = None) -> list[dict]:
-        """Todas as linhas da aba num ano (todos os meses)."""
-        tabela, b = f"tblLista{aba}", self.botao(aba)
+    def anos(self, aba: str) -> dict[int, str]:
+        """{ano: código} da lista de anos da aba. O campo do ano é um autocompletar: o servidor guarda a lista que
+        mostrou e só aceita o ano escolhido nela (pelo código), não o ano digitado."""
+        a = f"ano{aba}"
+        ups = self.ajax({"javax.faces.partial.ajax": "true", "javax.faces.source": a,
+                         "javax.faces.partial.execute": a, "javax.faces.partial.render": a,
+                         f"{a}_query": "", f"{a}_input": ""})
+        itens = re.findall(r'data-item-value="([^"]*)" data-item-label="(\d{4})"', ups.get(a, ""))
+        return {int(ano): valor for valor, ano in itens}
+
+    def ano(self, aba: str, ano: int, codigo: str, limite: int | None = None) -> list[dict]:
+        """Todas as linhas da aba num ano (todos os meses): escolhe o ano na lista, pesquisa e lê página a página."""
+        tabela, b, a = f"tblLista{aba}", self.botao(aba), f"ano{aba}"
+        self.anos(aba)  # a escolha só vale sobre a lista que o servidor acabou de mostrar
+        self.ajax({"javax.faces.partial.ajax": "true", "javax.faces.source": a, "javax.faces.partial.execute": a,
+                   "javax.faces.partial.render": a, "javax.faces.behavior.event": "itemSelect",
+                   "javax.faces.partial.event": "itemSelect", f"{a}_itemSelect": codigo,
+                   f"{a}_input": str(ano), f"{a}_hinput": codigo})
         ups = self.ajax({"javax.faces.partial.ajax": "true", "javax.faces.source": b,
                          "javax.faces.partial.execute": "@all",
-                         "javax.faces.partial.render": f"ano{aba} {tabela}", b: b,
-                         f"ano{aba}_input": str(ano), f"ano{aba}_hinput": str(ano), f"mes{aba}_input": "0"})
+                         "javax.faces.partial.render": f"{a} {tabela}", b: b,
+                         f"{a}_input": str(ano), f"{a}_hinput": codigo, f"mes{aba}_input": "0"})
         trecho = ups.get(tabela, "")
         m = re.search(r"rowCount:(\d+)", trecho)
         total = int(m.group(1)) if m else 0
         if limite is not None and total > limite:
             return []
-        colunas = self.colunas(aba)
+        colunas, n = self.colunas(aba), self.por_pagina(aba)
         out: list[dict] = []
         while len(out) < total:
             ups = self.ajax({"javax.faces.partial.ajax": "true", "javax.faces.source": tabela,
                              "javax.faces.partial.execute": tabela, "javax.faces.partial.render": tabela,
                              tabela: tabela, f"{tabela}_pagination": "true", f"{tabela}_first": str(len(out)),
-                             f"{tabela}_rows": str(POR_PAGINA), f"{tabela}_skipChildren": "true",
+                             f"{tabela}_rows": str(n), f"{tabela}_skipChildren": "true",
                              f"{tabela}_encodeFeature": "true"})
             novas = linhas_da_tabela(ups.get(tabela, ""), colunas)
             if not novas:
@@ -216,13 +249,17 @@ def _mes_da_linha(r: dict) -> tuple[int, int] | None:
 
 
 def ler_aba(p: Pagina, aba: str, meses: int, hoje: date) -> dict[tuple[int, int], list[dict]]:
-    """{(ano, mês): linhas} dos últimos `meses` meses publicados na aba (do ano atual para trás, até 3 anos)."""
+    """{(ano, mês): linhas} dos últimos `meses` meses publicados na aba (do ano mais novo da lista para trás)."""
     por_mes: dict[tuple[int, int], list[dict]] = {}
     limite = MAX_LINHAS_FOLHA if aba == "FolhaPagamento" else None
-    for ano in range(hoje.year, hoje.year - 3, -1):
-        for r in p.ano(aba, ano, limite):
-            mes = _mes_da_linha(r)
-            if mes:
+    vistas = set()
+    for ano, codigo in sorted(p.anos(aba).items(), reverse=True):
+        if ano > hoje.year:
+            continue
+        for r in p.ano(aba, ano, codigo, limite):
+            mes, chave = _mes_da_linha(r), tuple(r.values())
+            if mes and mes[0] == ano and chave not in vistas:  # só o ano pedido, sem linha repetida
+                vistas.add(chave)
                 por_mes.setdefault(mes, []).append(r)
         if len(por_mes) >= meses:
             break
@@ -233,10 +270,12 @@ def coletar(orgao: dict, meses: int, http: Http | None = None, hoje: date | None
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     hoje = hoje or date.today()
     url = endereco(orgao.get("link", ""))
-    p = Pagina(http or HttpJsf(), url)
+    p = Pagina(http or HttpCurl(), url)
     abas = [a for a in ABAS if p.tem(a)]
     if not abas:
         raise SemConsulta("página de recursos humanos sem a tabela de agentes políticos nem a da folha")
+    if not any(p.anos(a) for a in abas):
+        raise SemConsulta("o portal não tem nenhum ano de folha publicado (lista de anos vazia)")
     por_mes, usada, publicados = {}, abas[0], 0
     for aba in abas:
         lido = ler_aba(p, aba, meses, hoje)

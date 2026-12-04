@@ -10,9 +10,10 @@ o mesmo que o navegador, sem captcha nem login:
    (o filtro é "contém"). A resposta traz a tabela filtrada, o novo estado (`gridPessoal$CallbackState`) e a nova
    `__EVENTVALIDATION`; as outras páginas da tabela vêm com `GOTOPAGE|<i>` a partir desse estado.
 
-Só o ano corrente: a lista de meses vai de janeiro a dezembro do exercício que o portal mostra, e trocar o exercício na
-página inicial não muda a página de servidores (testado em Jacuípe/AL, 04/12/2026). Por isso cada órgão dá no máximo os
-meses do ano corrente já publicados.
+O ano: a consulta mostra o exercício guardado na sessão. Para ver outro ano, o robô faz o que a página inicial faz:
+envia a janela `TrocarEntidadeExercicio.aspx` com o ano e chama o método `Default.aspx/RecuperarDados` (o clique em
+"Servidores"). Assim os 12 meses atravessam a virada do ano (dezembro do ano anterior), e os portais que abrem no
+exercício do ano seguinte (sem folha ainda) voltam para o ano corrente.
 
 Cada pessoa pode ter mais de uma linha no mês ("Folha Mensal", "13º Salário", "Rescisão"...); a referência vai na
 coluna `situacao`. O CPF fica escondido na tabela e o robô nunca o lê.
@@ -21,6 +22,7 @@ coluna `situacao`. O CPF fica escondido na tabela e o robô nunca o lê.
 from __future__ import annotations
 
 import html
+import json
 import http.cookiejar
 import re
 import ssl
@@ -54,11 +56,14 @@ class Sessao(Http):
                                                urllib.request.HTTPSHandler(context=_SSL))
 
     def pedir(self, url: str, form: dict | None = None, tentativas: int | None = None,
-              tempo: int | None = None) -> tuple[int, str]:
+              tempo: int | None = None, json_: dict | None = None) -> tuple[int, str]:
         h = {"User-Agent": UA, "Accept": "text/html,*/*"}
         dados = urllib.parse.urlencode(form).encode() if form is not None else None
         if dados is not None:
             h["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+        if json_ is not None:  # os "PageMethods" do ASP.NET
+            dados = json.dumps(json_).encode()
+            h["Content-Type"] = "application/json; charset=utf-8"
         erro = None
         tentativas, tempo = tentativas or self.tentativas, tempo or self.tempo
         for i in range(tentativas):
@@ -138,11 +143,31 @@ def colunas(pagina: str) -> list[str]:
     return [nomes.get(i, str(i)) for i in ordem]
 
 
-def coluna_cargo(pagina: str) -> int | None:
-    for i, c in _nomes(pagina).items():
-        if c.upper() == "CARGO":
-            return i
+def campo_cargo(pagina: str) -> tuple[int, str] | None:
+    """A coluna do cargo: CARGO, ou CARGOATUAL, ou outra que comece por CARGO (Braúnas/MG só tem CARGOINICIO)."""
+    nomes = {c.upper(): i for i, c in _nomes(pagina).items()}
+    visiveis = set(colunas(pagina))
+    for c in ["CARGO", "CARGOATUAL"] + sorted(n for n in nomes if n.startswith("CARGO")):
+        if c in nomes and c in visiveis:
+            return nomes[c], c
     return None
+
+
+def coluna_cargo(pagina: str) -> int | None:
+    c = campo_cargo(pagina)
+    return c[0] if c else None
+
+
+BRUTO = ("PROVENTOS", "VALORBRUTO", "BRUTO", "REMUNERACAOBRUTA", "TOTALPROVENTOS")
+
+
+def bruto(r: dict) -> float | None:
+    """Os proventos; sem a coluna (Itaú de Minas/MG só mostra descontos e líquido), líquido + descontos."""
+    for c in BRUTO:
+        if c in r:
+            return _num(r[c])
+    liq, desc = _num(r.get("LIQUIDO")), _num(r.get("DESCONTOS"))
+    return round(liq + desc, 2) if liq is not None and desc is not None else None
 
 
 def linhas_da_tabela(trecho: str, cols: list[str]) -> list[dict]:
@@ -239,6 +264,27 @@ class Fiorilli:
                 self.estado[k] = hoje
         self.estado["DXScript"] = ",".join(re.findall(r'<script[^>]*src="[^"]*DXR\.axd\?r=([0-9_,]+)-', p))
 
+    def trocar_exercicio(self, ano: int) -> None:
+        """A janela "Trocar Entidade/Exercício" da página inicial; alguns portais abrem no ano seguinte."""
+        st, d = self.http.pedir(self.base + "Default.aspx")
+        ent = re.search(r'id="hfCodigoEntidade"[^>]*value="(\d*)"', d)
+        nome = re.search(r'id="lblNome">([^<]*)<', d)
+        st, t = self.http.pedir(self.base + "TrocarEntidadeExercicio.aspx")
+        if st >= 400 or not ent or not nome:
+            return
+        f = campos(t)
+        v, n = ent.group(1), html.unescape(nome.group(1)).strip()
+        f.update({"cmbExercicio_VI": str(ano), "cmbExercicio": str(ano), "cmbExercicio$DDD$L": str(ano),
+                  "cmbEntidadeContabil_VI": v, "cmbEntidadeContabil": n, "cmbEntidadeContabil$DDD$L": v,
+                  "btnOk": "OK"})
+        self.http.pedir(self.base + "TrocarEntidadeExercicio.aspx", f)
+        # o que a página faz ao clicar em "Servidores": grava o exercício escolhido na sessão
+        self.http.pedir(self.base + "Default.aspx/RecuperarDados", json_={
+            "strLnkButtonID": "LnkServidores", "strExercicio": str(ano), "strEmpresa": v})
+        st, p = self.http.pedir(self.url)
+        if st < 400 and "gridPessoal" in p:
+            self._guardar(p)
+
     def trocar_mes(self, mes: int) -> None:
         f = dict(self.estado)
         v = f"{mes:02d}"
@@ -291,37 +337,48 @@ def _num(v) -> float | None:
 
 
 def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Linha], dict]:
-    """Os eleitos do órgão nos últimos `meses` meses publicados do ano corrente, e o resumo para o estado."""
+    """Os eleitos do órgão nos últimos `meses` meses publicados, e o resumo para o estado."""
     f = f or Fiorilli(base(orgao["link"]))
     p = f.abrir()
     atual = mes_da_pagina(p)
-    cargo = coluna_cargo(p)
+    if atual and atual[0] > date.today().year:  # portal aberto no exercício do ano que vem
+        f.trocar_exercicio(date.today().year)
+        p, atual = f.pagina, mes_da_pagina(f.pagina)
+    cc = campo_cargo(p)
     cols = colunas(p)
-    if not atual or cargo is None or "CARGO" not in cols:
+    if not atual or not cc:
         raise SemConsulta("a consulta de servidores não mostra o mês ou o cargo")
-    ano, ultimo = atual
+    cargo, campo = cc
+    ano, mes = atual
     hoje = date.today().isoformat()
     out: list[Linha] = []
     publicados, cargos, termos = [], set(), list(TERMOS)
-    for mes in range(ultimo, 0, -1):
+    for _ in range(meses + 4):  # alguns meses do fim podem estar vazios (dezembro ainda sem folha)
         if len(publicados) >= meses:
             break
-        if mes != f_mes(f):
+        if mes == 0:  # janeiro feito: o ano anterior, pela troca de exercício
+            ano, mes = ano - 1, 12
+            f.trocar_exercicio(ano)
+            if (mes_da_pagina(f.pagina) or (0, 0))[0] != ano:
+                break  # o portal não deixa ver o ano anterior
+        if mes_da_pagina(f.pagina) != (ano, mes):
             f.trocar_mes(mes)
             if mes_da_pagina(f.pagina) != (ano, mes):
+                mes -= 1
                 continue
         if not re.search(r'id="gridPessoal_DXDataRow\d+"', f.pagina):
+            mes -= 1
             continue  # mês sem folha (ex.: dezembro ainda não fechado)
-        publicados.append(mes)
+        publicados.append((ano, mes))
         achou, vistos = set(), set()
         for termo in termos:
             for r in f.buscar(termo, cargo, cols):
-                c = (r.get("CARGO") or "").strip()
+                c = (r.get(campo) or "").strip()
                 m = mandato(c)
                 if not m:
                     continue
                 achou.add(termo)
-                chave = (r.get("NOME"), c, r.get("REFERENCIA_NOME"), r.get("PROVENTOS"), r.get("LIQUIDO"))
+                chave = (r.get("NOME"), c, r.get("REFERENCIA_NOME"), bruto(r), r.get("LIQUIDO"))
                 if chave in vistos:  # "VEREADOR PRESIDENTE" aparece em VEREAD e em PRESIDENTE
                     continue
                 vistos.add(chave)
@@ -330,17 +387,14 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
                     ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                     municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="fiorilli", mandato=m,
                     nome=(r.get("NOME") or "").strip(), cargo=c, competencia=f"{ano}-{mes:02d}",
-                    bruto=_num(r.get("PROVENTOS")), liquido=_num(r.get("LIQUIDO")),
+                    bruto=bruto(r), liquido=_num(r.get("LIQUIDO")),
                     situacao=(r.get("REFERENCIA_NOME") or "").strip(), fonte=f.url, coletado_em=hoje))
         if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e sempre os dois principais)
             termos = [t for t in TERMOS if t in achou or t in ("PREFEIT", "VEREAD")]
+        mes -= 1
     if not publicados:
-        raise SemConsulta(f"a folha está vazia em todos os meses de {ano}")
+        raise SemConsulta(f"a folha está vazia em todos os meses consultados (até {mes + 1:02d}/{ano})")
     resumo = {"consulta": f.url, "meses_publicados": len(publicados),
-              "ultimo_mes": f"{ano}-{publicados[0]:02d}" if publicados else "", "cargos": "; ".join(sorted(cargos))}
+              "ultimo_mes": "%d-%02d" % publicados[0], "cargos": "; ".join(sorted(cargos))}
     return out, resumo
 
-
-def f_mes(f: Fiorilli) -> int | None:
-    m = mes_da_pagina(f.pagina)
-    return m[1] if m else None

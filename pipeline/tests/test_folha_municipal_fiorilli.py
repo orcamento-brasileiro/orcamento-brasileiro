@@ -2,6 +2,7 @@
 
 import re
 import unittest
+from datetime import date
 import urllib.parse
 
 from orcamento_pipeline.folha_municipal.robos import fiorilli
@@ -46,7 +47,8 @@ def _grade(linhas, pagina=0):
             f"<script>{script}</script>")
 
 
-def _pagina(mes):
+def _pagina(mes, folha=None, ano=2026):
+    folha = FOLHA if folha is None else folha
     return f"""<html><form>
 <input type="hidden" name="__VIEWSTATE" value="vs{mes}" />
 <input type="hidden" name="__EVENTVALIDATION" value="ev{mes}" />
@@ -56,9 +58,9 @@ def _pagina(mes):
 <input name="cmbMes" value="{NOMES_MES[mes]}" />
 <input type="hidden" name="gridPessoal$DXFREditorcol20$DDD$C" value="" />
 <input type="submit" name="btnPesquisar" value="Pesquisar" />
-<span id="lblMes">Servidores Ativos - M&#234;s de Refer&#234;ncia: {NOMES_MES[mes]} de 2026</span>
+<span id="lblMes">Servidores Ativos - M&#234;s de Refer&#234;ncia: {NOMES_MES[mes]} de {ano}</span>
 <script id="dxis_1" src="/Transparencia/DXR.axd?r=1_32-U4tE2" type="text/javascript"></script>
-{_grade(FOLHA.get(mes, []))}
+{_grade(folha.get(mes, []))}
 </form></html>"""
 
 
@@ -69,8 +71,9 @@ def _js(s):
 class SessaoFalsa:
     """Guarda o mês aberto, como a sessão do portal, e responde aos três tipos de pedido."""
 
-    def __init__(self, mes_inicial=11, erro_callback=False):
-        self.mes = mes_inicial
+    def __init__(self, mes_inicial=11, erro_callback=False, folhas=None):
+        self.mes, self.ano = mes_inicial, 2026
+        self.folhas = folhas or {2026: FOLHA}  # ano -> mês -> linhas
         self.erro_callback = erro_callback
         self.pedidos = []
         self.url_final = ""
@@ -81,11 +84,11 @@ class SessaoFalsa:
         if not url.endswith("Servidores.aspx"):
             return 404, "nada"
         if form is None:
-            return 200, _pagina(self.mes)
+            return 200, _pagina(self.mes, self.folhas.get(self.ano, {}), self.ano)
         if "btnPesquisar" in form:
             assert form["__VIEWSTATE"] == f"vs{self.mes}"
             self.mes = int(form["cmbMes_VI"])
-            return 200, _pagina(self.mes)
+            return 200, _pagina(self.mes, self.folhas.get(self.ano, {}), self.ano)
         assert form["__CALLBACKID"] == "gridPessoal"
         assert form["gridPessoal$DXFREditorcol20$DDD$C"], "o calendário vazio dá erro no portal de verdade"
         assert form["DXScript"] == "1_32"
@@ -99,7 +102,7 @@ class SessaoFalsa:
             n, resto = resto.split("|", 1)
             args.append(resto[:int(n)])
             resto = resto[int(n):]
-        linhas = FOLHA.get(self.mes, [])
+        linhas = self.folhas.get(self.ano, {}).get(self.mes, [])
         if args[0] == "APPLYCOLUMNFILTER":
             assert args[1] == "12"
             linhas = [x for x in linhas if args[2] in x[1]]
@@ -210,6 +213,76 @@ class Fiorilli(unittest.TestCase):
                 return 200, "<html>erro</html>"
         with self.assertRaises(ConnectionError):
             self.coletar(Erro())
+
+    def test_coluna_de_cargo_com_outro_nome(self):
+        def pagina(cols):
+            return ("new ASPxClientGridView('gridPessoal');"
+                    + "".join(f"dxo.CreateColumn('',{i},'{n}',{v},'');" for i, n, v in cols) + "dxo.keys=[];"
+                    + "".join(f'<td id="gridPessoal_DX-GST-col{i}">' for i, _, v in cols if v))
+        self.assertEqual(fiorilli.campo_cargo(pagina([(2, "NOME", 1), (7, "CARGOINICIO", 1)])), (7, "CARGOINICIO"))
+        self.assertEqual(fiorilli.campo_cargo(pagina([(7, "CARGOINICIO", 1), (9, "CARGO", 1)])), (9, "CARGO"))
+        self.assertEqual(fiorilli.campo_cargo(pagina([(9, "CARGO", 0), (4, "NOME", 1)])), None)
+
+    def test_bruto_sem_a_coluna_de_proventos(self):
+        self.assertEqual(fiorilli.bruto({"PROVENTOS": "1.000,50", "LIQUIDO": "900,00"}), 1000.5)
+        self.assertEqual(fiorilli.bruto({"DESCONTOS": "1.234,56", "LIQUIDO": "8.765,44"}), 10000.0)
+        self.assertIsNone(fiorilli.bruto({"LIQUIDO": "8.765,44"}))
+
+    def test_portal_aberto_no_ano_seguinte_troca_o_exercicio(self):
+        class AnoQueVem(SessaoFalsa):
+            ano = 2099
+            trocou = False
+
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("RecuperarDados"):
+                    assert kw["json_"] == {"strLnkButtonID": "LnkServidores",
+                                           "strExercicio": str(date.today().year), "strEmpresa": "1"}
+                    self.ano = int(kw["json_"]["strExercicio"]) if self.trocou else self.ano
+                    return 200, '{"d":0}'
+                if url.endswith("Default.aspx"):
+                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="1" /><span id="lblNome">CÂMARA</span>'
+                if url.endswith("TrocarEntidadeExercicio.aspx"):
+                    if form:
+                        assert form["cmbExercicio_VI"] == str(date.today().year) and form["btnOk"] == "OK"
+                        assert form["cmbEntidadeContabil_VI"] == "1"
+                        self.trocou = True
+                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
+                st, p = super().pedir(url, form, **kw)
+                return st, p.replace("de 2026", f"de {self.ano}")
+        linhas, resumo = self.coletar(AnoQueVem(), meses=1)
+        self.assertTrue(linhas)
+        self.assertEqual(resumo["ultimo_mes"], f"{date.today().year}-11")
+
+    def test_volta_para_o_ano_anterior(self):
+        class DoisAnos(SessaoFalsa):
+            trocou = None
+
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("Default.aspx"):
+                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="7" /><span id="lblNome">C&#194;MARA</span>'
+                if url.endswith("TrocarEntidadeExercicio.aspx"):
+                    if form:
+                        assert form["cmbEntidadeContabil"] == "CÂMARA"
+                        self.trocou = int(form["cmbExercicio_VI"])
+                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
+                if url.endswith("RecuperarDados"):
+                    if self.trocou == int(kw["json_"]["strExercicio"]):
+                        self.ano, self.mes = self.trocou, 11  # o portal reabre em novembro do ano escolhido
+                    return 200, '{"d":0}'
+                return super().pedir(url, form, **kw)
+        folhas = {2026: {2: FOLHA[11], 1: FOLHA[10]},
+                  2025: {12: [("ANA", "VEREADOR", "7.000,00", "5.000,00", "Folha Mensal - Dezembro")],
+                         11: [("ANA", "VEREADOR", "7.000,00", "5.000,00", "Folha Mensal - Novembro")]}}
+        s = DoisAnos(mes_inicial=2, folhas=folhas)
+        linhas, resumo = self.coletar(s, meses=3)
+        ana = [(x.competencia, x.bruto) for x in linhas if x.nome == "ANA"]
+        self.assertEqual(ana, [("2026-02", 8000.0), ("2026-01", 8000.0), ("2025-12", 7000.0)])
+        self.assertEqual(resumo["meses_publicados"], 3)
+
+    def test_para_quando_o_portal_nao_mostra_o_ano_anterior(self):
+        s = SessaoFalsa(mes_inicial=2, folhas={2026: {2: FOLHA[11], 1: FOLHA[10]}})
+        linhas, resumo = self.coletar(s, meses=12)  # a troca não acha a página inicial: fica só 2026
+        self.assertEqual(resumo["meses_publicados"], 2)
 
     def test_resposta_do_callback(self):
         ev, corpo, erro = fiorilli.ler_callback("3|abc/*DX*/({'result':'<td>A\\'B\\r\\n</td>','id':0})")

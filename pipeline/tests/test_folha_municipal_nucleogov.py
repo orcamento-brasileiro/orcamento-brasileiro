@@ -11,6 +11,7 @@ from datetime import date
 from urllib.parse import parse_qs, urlsplit
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
+from orcamento_pipeline.folha_municipal.robos import megasoft as ms
 from orcamento_pipeline.folha_municipal.robos import nucleogov as ng
 
 ORGAO = {"ibge": "5200506", "uf": "GO", "municipio": "Aloândia", "orgao": "prefeitura",
@@ -193,11 +194,11 @@ class Fiorilli(unittest.TestCase):
 
 class MegasoftDireto(unittest.TestCase):
     def setUp(self):
-        self.hoje = ng.date
-        ng.date = type("D", (date,), {"today": staticmethod(lambda: date(2026, 12, 4))})
+        self.hoje = ms.date
+        ms.date = type("D", (date,), {"today": staticmethod(lambda: date(2026, 12, 4))})
 
     def tearDown(self):
-        ng.date = self.hoje
+        ms.date = self.hoje
 
     def test_recusa_da_nucleogov_vai_para_a_megasoft(self):
         mega = MegaFalso()

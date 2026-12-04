@@ -87,9 +87,10 @@ def nome_do_cargo(rotulo: str) -> str:
 
 
 def limpar_cargo(cargo: str) -> str:
-    """Tira o que alguns órgãos põem antes do nome: '01 PREFEITO' (Arcoverde), 'AVICE-PREFEITO' (Bodocó)."""
+    """Tira o que alguns órgãos põem antes do nome: '01 PREFEITO' (Arcoverde), 'AVICE-PREFEITO' (Bodocó),
+    'CVEREADOR' (Câmara de Olinda): uma letra de ordenação colada no nome."""
     c = re.sub(r"^\s*\d+\s+", "", cargo).strip()
-    return re.sub(r"^A(?=(PREFEIT|VICE|VEREAD))", "", c, flags=re.I)
+    return re.sub(r"^[A-Z](?=(PREFEIT|VICE|VEREAD))", "", c, flags=re.I)
 
 
 # Na Câmara, a Mesa pode ter cargo próprio (Buíque: "PRESIDENTE", "1. SECRETARIO", "2. VICE-PRESIDENTE"): são

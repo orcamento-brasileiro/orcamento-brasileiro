@@ -125,6 +125,7 @@ class Tenosoft(unittest.TestCase):
         self.assertIsNone(tenosoft.mandato_do_cargo("ASSESSOR TECNICO DO GABINETE VICE PREFEITO"))
         self.assertEqual(tenosoft.mandato_do_cargo("01 VICE PREFEITO(A)"), "vice-prefeito")
         self.assertEqual(tenosoft.mandato_do_cargo("AVICE-PREFEITO"), "vice-prefeito")
+        self.assertEqual(tenosoft.mandato_do_cargo("CVEREADOR"), "vereador")
         self.assertIsNone(tenosoft.mandato_do_cargo("ACHEFE DE GABINETE PREFEITO"))
         self.assertEqual(tenosoft.mandato_do_cargo("PRESIDENTE", camara=True), "vereador")
         self.assertEqual(tenosoft.mandato_do_cargo("1. SECRETARIO", camara=True), "vereador")

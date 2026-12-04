@@ -361,18 +361,20 @@ def somar_reserva(cadastro: dict[str, dict], bruto: dict[str, float], desconto: 
 def somar_filhas(filhas: list[str], cadastro: dict[str, dict], bruto: dict[str, float], desconto: dict[str, float], filhos: int) -> dict:
     """As pensões pagas a filhas: quantas são vitalícias (pagam o adicional), quando começaram, de quanto são e de quantos militares vêm."""
     vitalicias = [i for i in filhas if paga(i, ALIQUOTA + ADICIONAL_FILHA_VITALICIA, bruto, desconto)]
-    anos = Counter()
+    sao_vitalicias = set(vitalicias)
+    anos, anos_vitalicias = Counter(), Counter()
     for i in filhas:
         data = (cadastro[i].get("DATA_INICIO_PENSAO") or "").strip()
         if len(data) == 10 and data[6:].isdigit():
             anos[int(data[6:])] += 1
+            anos_vitalicias[int(data[6:])] += i in sao_vitalicias
     ultimo = max(anos) - 1 if anos else 0   # o ano da folha está pela metade: os anos completos vão até o anterior
     faixas = Counter(next(rot for rot, ate in FAIXAS_FILHAS if bruto.get(i, 0.0) < ate) for i in filhas if bruto.get(i, 0.0) > 0)
     # O instituidor é o militar que deixou a pensão. O nome e o CPF dele só servem para contar: não saem daqui.
     instituidores = {(cadastro[i].get("CPF_INSTITUIDOR_PENSAO"), cadastro[i].get("NOME_INSTITUIDOR_PENSAO")) for i in filhas}
     return {**_resumo(filhas, bruto), "vitalicias": _resumo(vitalicias, bruto), "filhos": filhos, "instituidores": len(instituidores),
             "desde_2001": sum(n for a, n in anos.items() if a >= 2001), "antes_2001": sum(n for a, n in anos.items() if a < 2001),
-            "por_ano": [[a, anos[a]] for a in range(ultimo - ANOS_RECENTES + 1, ultimo + 1)],
+            "por_ano": [[a, anos[a], anos_vitalicias[a]] for a in range(ultimo - ANOS_RECENTES + 1, ultimo + 1)],
             "faixas": [[rot, faixas[rot]] for rot, _ in FAIXAS_FILHAS]}
 
 
@@ -414,11 +416,11 @@ def somar_mes(ano: int, mes: int) -> dict | None:
 
 
 def baixar_folha(hoje: date, tentativas: int = 6) -> dict:
-    """A folha do mês mais recente que o Portal já publicou; o resultado fica em data/raw/defesa/folha-v2-AAAA-MM.json."""
+    """A folha do mês mais recente que o Portal já publicou; o resultado fica em data/raw/defesa/folha-v3-AAAA-MM.json."""
     ano, mes = hoje.year, hoje.month
     for _ in range(tentativas):
         ano, mes = (ano - 1, 12) if mes == 1 else (ano, mes - 1)
-        cache = PASTA_FOLHA / f"folha-v2-{ano}-{mes:02d}.json"   # v2: com as filhas e quem mantém a regra antiga
+        cache = PASTA_FOLHA / f"folha-v3-{ano}-{mes:02d}.json"   # v3: com as vitalícias novas de cada ano
         if cache.exists():
             return json.loads(cache.read_text(encoding="utf-8"))
         print(f"  folha de {mes:02d}/{ano}…", flush=True)
@@ -493,6 +495,8 @@ def conferir(doc: dict) -> list[str]:
         erros.append("folha: as filhas com pensão vitalícia não cabem no total de filhas")
     if f["desde_2001"] + f["antes_2001"] > f["n"] or sum(n for _, n in f["faixas"]) > f["n"]:
         erros.append("folha: os anos de início ou as faixas de valor das filhas passam do total")
+    if any(not 0 <= v <= n for _, n, v in f["por_ano"]):
+        erros.append("folha: há ano com mais pensões vitalícias novas que pensões novas")
     if not 0 < o["sem_divida"][-1] < o["uniao_sem_divida"][-1] or not any(m["cod"] == ORGAO_DEFESA for m in o["ministerios"]):
         erros.append("orçamento: a Defesa não aparece dentro do gasto federal sem a dívida")
     if any(p["n"] == 0 for p in pe["ativa"]["postos"]):

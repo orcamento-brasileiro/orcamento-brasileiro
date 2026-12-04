@@ -88,7 +88,9 @@ function calcular(d: DocDefesa) {
   const maiorFaixa = Math.max(...fi.faixas.map(([, n]) => n));
   const faixas = fi.faixas.map(([faixa, n]) => ({ nome: NOMES_FAIXA[faixa] ?? faixa, n, largura: cem(n, maiorFaixa) }));
   const maiorAno = Math.max(...fi.por_ano.map(([, n]) => n));
-  const novas = fi.por_ano.map(([a, n]) => ({ ano: a, n, largura: cem(n, maiorAno) }));
+  const novas = fi.por_ano.map(([a, n, v]) => ({ ano: a, n, v, largura: cem(n, maiorAno), lVit: cem(v, maiorAno), lOutras: cem(n - v, maiorAno) }));
+  const novaUltima = novas[novas.length - 1];
+  const novasVit = novas.reduce((s, x) => s + x.v, 0), novasTotal = novas.reduce((s, x) => s + x.n, 0);
 
   // Quem recebe
   const nAtiva = pe.ativa.n, nReserva = pe.reserva.n, nPensao = pe.pensionistas.n;
@@ -145,7 +147,8 @@ function calcular(d: DocDefesa) {
     peso, ministerios, naFrente: naFrente.length ? lista.format(naFrente.map((m) => m.nome)) : null,
     temFazenda: naFrente.some((m) => m.cod === "25000"), outrosMinisterios: Math.round((100 - ministerios.reduce((t, m) => t + m.cem, 0)) * 10) / 10,
     pesos: pesos.map((x) => ({ ...x, largura: cem(x.valor, maiorPeso) })), pesoCaiu: pesos[0].valor > peso,
-    fi, filhasAno, filhasNaFolha: Math.round(cem(fi.bruto, pe.pensionistas.bruto)), faixas, novas,
+    fi, filhasAno, filhasNaFolha: Math.round(cem(fi.bruto, pe.pensionistas.bruto)), faixas, novas, novaUltima,
+    novasVitCem: Math.round(cem(novasVit, novasTotal)), novaUltimaCem: Math.round(cem(novaUltima.v, novaUltima.n)),
     acima20: fi.faixas.find(([faixa]) => faixa === "mais-de-20")?.[1] ?? 0, mantem: pe.ativa.mantem_regra + pe.reserva.mantem_regra,
   };
 }
@@ -599,7 +602,15 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                   Porque a mudança só valeu para quem entrou depois. <strong>{mil(k.fi.desde_2001)} das pensões de filhas pagas hoje começaram de 2001 para cá</strong>,
                   e {mil(k.fi.antes_2001)} começaram antes.
                 </p>
-                <p>Elas continuam começando: foram {mil(k.novas[k.novas.length - 1].n)} pensões novas de filhas em {k.novas[k.novas.length - 1].ano}.</p>
+                <p>
+                  Elas continuam começando: foram {mil(k.novaUltima.n)} pensões novas de filhas em {k.novaUltima.ano}.{" "}
+                  <strong>{mil(k.novaUltima.v)} delas, {k.novaUltimaCem} de cada 100, são para a vida toda</strong>, pela regra antiga.
+                  De {k.novas[0].ano} a {k.novaUltima.ano} foram {k.novasVitCem} de cada 100.
+                </p>
+                <p>
+                  As pensões da regra nova, que acabam aos {k.r.idade_filhos} ou {k.r.idade_filhos_estudantes} anos, ainda são poucas. A explicação mais provável:
+                  quem entrou depois de 2000 ainda é jovem, e poucos morreram. Quem deixa pensão nova hoje é, quase sempre, militar antigo.
+                </p>
                 <p>
                   A folha mostra de onde elas vêm. <strong>{milRedondo(k.mantem)} militares</strong> ainda pagam o {nf1.format(k.r.regra_antiga_adicional)}% a mais para
                   manter a regra antiga: {mil(k.pe.ativa.mantem_regra)} na ativa e {mil(k.pe.reserva.mantem_regra)} na reserva ou reformados.
@@ -607,7 +618,10 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                 <p><strong>A lei diz</strong> que quem paga esse adicional mantém, para os seus beneficiários, as regras de pensão que valiam até o fim de 2000.</p>
                 <p class="menor" data-dado>
                   Quem mantém a regra antiga aparece pelo desconto na folha de {k.mesFolha}: {pct(k.r.aliquota + k.r.regra_antiga_adicional)}% do que recebe
-                  ({nf1.format(k.r.aliquota)}% de todos mais {nf1.format(k.r.regra_antiga_adicional)}%). É uma conta nossa, não um número oficial.
+                  ({nf1.format(k.r.aliquota)}% de todos mais {nf1.format(k.r.regra_antiga_adicional)}%). A pensão para a vida toda aparece do mesmo jeito,
+                  pelo desconto de {pct(k.r.aliquota + k.r.filhas_adicional)}% que só a filha vitalícia paga. Algumas centenas por ano têm um desconto diferente
+                  no primeiro mês (provavelmente pagamento atrasado) e ficaram como "outras"; a filha inválida não paga o adicional e também fica como "outra".
+                  São contas nossas, não números oficiais.
                 </p>
               </div>
               <div class="gr">
@@ -617,10 +631,14 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
                     {k.novas.map((x) => (
                       <li>
                         <span class="ro num">{x.ano}</span>
-                        <span class="tr"><span class="b am" style={`width:${x.largura.toFixed(1)}%`}></span></span>
+                        <span class="tr seg"><span class="b am" style={`width:${x.lVit.toFixed(1)}%`}></span><span class="b ar" style={`width:${x.lOutras.toFixed(1)}%`}></span></span>
                         <span class="va num">{mil(x.n)}</span>
                       </li>
                     ))}
+                  </ul>
+                  <ul class="leg">
+                    <li><i class="l-am"></i>Para a vida toda</li>
+                    <li><i class="l-ci"></i>Outras</li>
                   </ul>
                   <div class="par"><span>Pensões de filhas que começaram até 2000</span><strong class="num">{mil(k.fi.antes_2001)}</strong></div>
                   <div class="par"><span>Que começaram de 2001 para cá</span><strong class="num">{mil(k.fi.desde_2001)}</strong></div>

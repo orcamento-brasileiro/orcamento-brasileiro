@@ -38,7 +38,9 @@ CONSULTA = "index.asp?acao=4&item=5"    # Gestão de Pessoas > Salários por Col
 UA_ASCII = unicodedata.normalize("NFKD", UA).encode("ascii", "ignore").decode()
 
 _CAMARA = re.compile(r"CAMARA|LEGISLATIV")
-_PREFEITURA = re.compile(r"MUNICIPIO|PREFEITURA|^PM\b|PODER EXECUTIVO|ADMINISTRACAO DIRETA")
+# "GAB GABINETE DA PREF MUN", "GABINETE DO VICE PREFEITO": cidades grandes separam a folha por secretaria.
+_PREFEITURA = re.compile(r"MUNICIPIO|PREFEIT|\bPREF\b|^PM\b|PODER EXECUTIVO|ADMINISTRACAO DIRETA")
+_VELHA = re.compile(r"^\W*ATE\s+\w+/\d{4}")   # "*ATÉ DEZ/2017 - PREFEITURA MUNICIPAL DE ...": não publica mais
 _OUTRA = re.compile(r"ESTAGI|FUNDO|PREVID|INSTITUTO|AUTARQ|SAAE|DAE\b|CONSORCIO|HOSPITAL|FUNDACAO|RPPS|IPREM|"
                     r"SERVICO|AGUA|ESGOTO|COMPANHIA|EMPRESA|PENSION|INATIV|APOSENT")
 
@@ -143,6 +145,108 @@ class Cidade360:
             linhas += ler_tabela(pagina)
 
 
+CONSULTA3 = "index.asp?acao=4&item=3"   # Gestão de Pessoas > Servidores/Empregados Ativos
+_MESES = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
+          "NOVEMBRO", "DEZEMBRO"]
+
+
+class Ativos(Cidade360):
+    """A consulta 'Servidores/Empregados Ativos' (item 3), nos portais sem 'Salários por Colaborador'.
+
+    Não filtra por cargo, mas filtra por nome e aceita um ano inteiro de uma vez; o valor de cada linha está num
+    balão ("Vencimentos Totais : R$ ... Líquido : R$ ..."). A entidade vai para a sessão por ConsultarAnosGP.
+    """
+
+    def entidades(self) -> list[tuple[str, str]]:
+        pagina = self._pedir(CONSULTA3)
+        m = re.search(r'<select[^>]*id="cmbUnidadeGP"[^>]*>(.*?)</select>', pagina, re.S | re.I)
+        if not m or 'id="cmbMesInicialGP"' not in pagina or 'id="txtNomeFuncionario"' not in pagina:
+            raise SemConsulta("nem 'Servidores/Empregados Ativos' (acao=4&item=3)")
+        return [(v, _texto(t)) for v, t in re.findall(r'<option[^>]*value="([^"]*)"[^>]*>(.*?)</option>', m.group(1),
+                                                       re.S) if v]
+
+    def fixar(self, entidade: str) -> None:
+        self._pedir(f"acao.asp?acao=ConsultarAnosGP&param1={urllib.parse.quote(entidade)}&param6=2011")
+
+    def listar(self, entidade: str, ano: int, de: int, ate: int, nome: str = "") -> list[dict]:
+        """As linhas de `de` a `ate` (meses) do ano; com `nome`, só quem tem esse trecho no nome."""
+        self._pedir("acao.asp?acao=LimparHistoricos", {})
+        pagina = self._pedir(CONSULTA3, {
+            "hndAcao": "4", "hndItem": "3", "hndvisao": "1", "cmbUnidadeGP": entidade, "hndUnidadeGP": entidade,
+            "cmbVinculoGP": "0", "hndVinculoGP": "TODOS", "cmbAnoGP": str(ano), "hndAnoGP": str(ano),
+            "cmbMesInicialGP": str(de), "cmbMesFinalGP": str(ate), "hndMesInicialGP": _MESES[de - 1],
+            "hndMesFinalGP": _MESES[ate - 1], "txtNomeFuncionario": nome})
+        linhas, vistas = ler_ativos(pagina), {1}
+        while True:
+            prox = [int(n) for n in re.findall(r"acao=4&(?:amp;)?item=3&(?:amp;)?visao=1&(?:amp;)?numpag=(\d+)", pagina)
+                    if int(n) not in vistas]
+            if not prox:
+                return linhas
+            n = min(prox)
+            vistas.add(n)
+            pagina = self._pedir(f"{CONSULTA3}&visao=1&numpag={n}")
+            linhas += ler_ativos(pagina)
+
+
+def ler_ativos(pagina: str) -> list[dict]:
+    """Competência | Nome | Matrícula | Cargo/Função | Lotação | Situação | Vínculo | Salário (com o balão)."""
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", pagina, re.S | re.I):
+        cel = [_texto(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)]
+        if len(cel) < 8 or not re.fullmatch(r"\d{2}/\d{4}", cel[0]):
+            continue
+        balao = " ".join(cel[7:])
+        bruto = re.search(r"Vencimentos Totais\s*:\s*(R\$\s*[\d.,]+)", balao)
+        liq = re.search(r"L[ií]quido\s*:\s*(R\$\s*[\d.,]+)", balao)
+        out.append({"competencia": f"{cel[0][3:]}-{cel[0][:2]}", "nome": cel[1], "cargo": cel[3], "vinculo": cel[6],
+                    "bruto": bruto.group(1) if bruto else "", "liquido": liq.group(1) if liq else ""})
+    return out
+
+
+def coletar_ativos(orgao: dict, meses: int, c: Cidade360, app: str) -> tuple[list[Linha], dict]:
+    a = Ativos(app, c.s)
+    todas = a.entidades()
+    entidades = escolher_entidades(todas, orgao["orgao"], app)
+    if not entidades:
+        raise SemConsulta(f"Servidores Ativos: nenhuma entidade de {orgao['orgao']}: {'; '.join(n for _, n in todas)}")
+    hoje, fonte = date.today().isoformat(), f"{app}/{CONSULTA3}"
+    out, publicados = [], set()
+    for codigo, _nome in entidades:
+        lista = a.meses(codigo)[:meses]   # o ConsultarDataGP responde aqui também
+        publicados.update(lista)
+        if not lista:
+            continue
+        a.fixar(codigo)
+        # 1) os nomes dos eleitos: a folha inteira do mês mais novo (ou do anterior, se vier sem eleitos);
+        # 2) cada eleito pelo nome, um ano de cada vez (uma chamada traz todos os meses do ano).
+        nomes = set()
+        for ano, mes in lista[:2]:
+            nomes = {r["nome"] for r in a.listar(codigo, ano, mes, mes) if _do_orgao(r["cargo"], orgao)}
+            if nomes:
+                break
+        janela = {f"{ano}-{mes:02d}" for ano, mes in lista}
+        anos = sorted({ano for ano, _ in lista}, reverse=True)
+        for nome in sorted(nomes):
+            for ano in anos:
+                ms = [m for y, m in lista if y == ano]
+                for r in a.listar(codigo, ano, min(ms), max(ms), nome):
+                    if r["competencia"] in janela and r["nome"] == nome and _do_orgao(r["cargo"], orgao):
+                        ano_r, mes_r = int(r["competencia"][:4]), int(r["competencia"][5:])
+                        novas = _linhas([r | {"folha": ""}], orgao, ano_r, mes_r, fonte, hoje)
+                        out += [n for n in novas if not _repetida(n, out)]
+    ultimos = sorted(publicados, reverse=True)
+    resumo = {"consulta": "Servidores Ativos: " + "; ".join(n for _, n in entidades),
+              "meses_publicados": len(ultimos[:meses]),
+              "ultimo_mes": f"{ultimos[0][0]}-{ultimos[0][1]:02d}" if ultimos else "",
+              "cargos": "; ".join(sorted({n.cargo.upper() for n in out}))}
+    return out, resumo
+
+
+def _do_orgao(cargo: str, orgao: dict) -> bool:
+    m = mandato(cargo)
+    return bool(m) and (m == "vereador") == (orgao["orgao"] == "camara")
+
+
 def _texto(s: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 
@@ -204,7 +308,7 @@ def app_do_link(link: str) -> str:
 
 def escolher_entidades(entidades: list[tuple[str, str]], orgao: str, app: str) -> list[tuple[str, str]]:
     """As entidades do órgão: a Câmara para 'camara'; a prefeitura (administração direta) para 'prefeitura'."""
-    nomes = [(c, n, sem_acento(n)) for c, n in entidades]
+    nomes = [(c, n, sem_acento(n)) for c, n in entidades if not _VELHA.search(sem_acento(n))]
     if orgao == "camara":
         achadas = [(c, n) for c, n, s in nomes if _CAMARA.search(s) and not re.search(r"ESTAGI", s)]
         if not achadas and re.search(r"_cm|(^|/)cm-", app, re.I):
@@ -236,6 +340,11 @@ def coletar(orgao: dict, meses: int, c: Cidade360 | None = None) -> tuple[list[L
         todas = c.entidades()
     except PortalNovo as e:
         return coletar_novo(orgao, meses, Novo(e.publicacao, c.s))
+    except SemConsulta as e:   # sem "Salários por Colaborador": tenta "Servidores/Empregados Ativos"
+        try:
+            return coletar_ativos(orgao, meses, c, app)
+        except SemConsulta as e3:
+            raise SemConsulta(f"{e}; {e3}") from None
     entidades = escolher_entidades(todas, orgao["orgao"], app)
     if not entidades:
         raise SemConsulta(f"nenhuma entidade de {orgao['orgao']} na consulta: {'; '.join(n for _, n in todas)}")

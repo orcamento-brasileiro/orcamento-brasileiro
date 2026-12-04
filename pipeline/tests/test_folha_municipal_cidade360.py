@@ -234,5 +234,65 @@ class PortalNovo(unittest.TestCase):
         self.assertEqual(c3._mes_menos("2026-03", 11), "2025-04")
 
 
+PAGINA3 = """<html><form id="frmFormulario">
+<select name="cmbUnidadeGP" id="cmbUnidadeGP"><option value="DW_LC131_AP_0">PM ALTO PARAÍSO</option>
+<option value="DW_LC131_AP_1">PM ALTO PARAÍSO - ESTAGIÁRIOS</option></select>
+<select name="cmbMesInicialGP" id="cmbMesInicialGP"></select>
+<input type="text" name="txtNomeFuncionario" id="txtNomeFuncionario" /></form></html>"""
+
+ATIVOS = [  # competência, nome, cargo, bruto, líquido
+    ("10/2026", "Luiz Prefeito", "Prefeito", "25.216,98", "10.963,50"),
+    ("10/2026", "Aline Assessora", "ASS.JURÍDICO V. D. AO PREFEITO", "12.172,73", "9.017,61"),
+    ("10/2026", "Adriana Zeladora", "Zeladora", "2.000,00", "1.800,00"),
+    ("09/2026", "Luiz Prefeito", "Prefeito", "23.986,98", "10.963,50"),
+    ("09/2026", "Adriana Zeladora", "Zeladora", "2.000,00", "1.800,00"),
+]
+
+
+def _tr3(comp, nome, cargo, bruto, liq):
+    balao = (f"<div class='tooltip'>Nome : {nome} Vínculo Empregatício : AGENTE POLITICO Salário Base : R$ 1,00 "
+             f"Vencimentos Totais : R$ {bruto} Descontos : R$ 1,00 Líquido : R$ {liq}</div>")
+    return (f"<tr><td>{comp}</td><td>{nome}</td><td>0001 / 1</td><td>{cargo}</td><td>GABINETE</td>"
+            f"<td>Em atividade</td><td>AGENTE POLITICO</td><td>R$ 1,00 {balao}</td></tr>")
+
+
+class AtivosFalso(c3.Sessao):
+    """Portal sem o item 5: só 'Servidores/Empregados Ativos', que filtra por nome e por ano/mês."""
+
+    def __init__(self):
+        super().__init__(pausa=0)
+        self.pedidos = []
+
+    def pedir(self, url, form=None, corpo=None):
+        self.pedidos.append((url, form))
+        u = urllib.parse.urlsplit(url)
+        q = dict(urllib.parse.parse_qsl(u.query))
+        if q.get("acao") == "ConsultarDataGP":
+            return 200, json.dumps({"Dados": [{"id": "20261001"}, {"id": "20260901"}]})
+        if q.get("acao") in ("ConsultarAnosGP", "LimparHistoricos"):
+            return 200, "{}"
+        if q.get("item") == "5":
+            return 200, "<html>sem salários</html>"
+        if form is None:
+            return 200, PAGINA3
+        ini, fim, ano = int(form["cmbMesInicialGP"]), int(form["cmbMesFinalGP"]), form["cmbAnoGP"]
+        rs = [r for r in ATIVOS if r[0][3:] == ano and ini <= int(r[0][:2]) <= fim
+              and form["txtNomeFuncionario"].upper() in r[1].upper()]
+        return 200, "<table><tr><th>Competência</th><th>Nome</th></tr>" + "".join(_tr3(*r) for r in rs) + "</table>"
+
+
+class ServidoresAtivos(unittest.TestCase):
+    def test_prefeitura(self):
+        portal = AtivosFalso()
+        linhas, resumo, _ = _coletar(ORGAO, meses=2, portal=portal)
+        self.assertEqual(sorted((l.competencia, l.nome, l.mandato, l.bruto, l.liquido) for l in linhas),
+                         [("2026-09", "Luiz Prefeito", "prefeito", 23986.98, 10963.5),
+                          ("2026-10", "Luiz Prefeito", "prefeito", 25216.98, 10963.5)])
+        self.assertEqual(resumo["consulta"], "Servidores Ativos: PM ALTO PARAÍSO")
+        # a folha inteira só do mês mais novo; depois só pelo nome, o ano de uma vez
+        nomes = [f["txtNomeFuncionario"] for _, f in portal.pedidos if f and "txtNomeFuncionario" in f]
+        self.assertEqual(nomes, ["", "Luiz Prefeito"])
+
+
 if __name__ == "__main__":
     unittest.main()

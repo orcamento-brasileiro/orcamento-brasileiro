@@ -1,0 +1,293 @@
+"""Robô da Fiorilli sem rede: um portal SCPI falso que responde como o ASP.NET/DevExpress de verdade."""
+
+import re
+import unittest
+from datetime import date
+import urllib.parse
+
+from orcamento_pipeline.folha_municipal.robos import fiorilli
+
+COLS = [(3, "REFERENCIA_NOME", 1), (4, "NOME", 1), (5, "CPF", 0), (6, "PROVENTOS", 1), (8, "DESCONTOS", 1),
+        (10, "LIQUIDO", 1), (12, "CARGO", 1), (14, "VINCULO", 1)]
+NOMES_MES = dict(enumerate(["Janeiro", "Fevereiro", "Mar&#231;o", "Abril", "Maio", "Junho", "Julho", "Agosto",
+                            "Setembro", "Outubro", "Novembro", "Dezembro"], start=1))
+FOLHA = {  # mês -> linhas (nome, cargo, proventos, líquido, referência)
+    11: [("ANA", "VEREADOR", "8.000,00", "6.500,10", "Folha Mensal - Novembro"),
+         ("BIA", "VEREADORA PRESIDENTE", "9.000,00", "7.000,00", "Folha Mensal - Novembro"),
+         ("CAIO", "ASSESSOR DE VEREADOR", "3.000,00", "2.700,00", "Folha Mensal - Novembro"),
+         ("DUDA", "VEREADOR", "8.000,00", "6.500,10", "Folha Mensal - Novembro"),
+         ("ENZO", "VEREADOR", "8.000,00", "6.500,10", "Folha Mensal - Novembro"),
+         ("ENZO", "VEREADOR", "4.000,00", "4.000,00", "13º Salário"),
+         ("GIL", "PRESIDENTE DA CAMARA", "9.000,00", "7.000,00", "Folha Mensal - Novembro"),
+         ("HUGO", "MOTORISTA", "2.000,00", "1.800,00", "Folha Mensal - Novembro")],
+    10: [("ANA", "VEREADOR", "8.000,00", "6.500,10", "Folha Mensal - Outubro")],
+    9: [("ANA", "VEREADOR", "7.500,00", "6.000,00", "Folha Mensal - Setembro")],
+}
+POR_PAGINA = 3
+
+
+def _grade(linhas, pagina=0):
+    vis = [c for c in COLS if c[2]]
+    cab = "".join(f'<td id="gridPessoal_DX-GST-col{i}" class="dxgvHeader"><table><tr><td>{n}</td></tr></table></td>'
+                  for i, n, _ in vis)
+    trecho = linhas[pagina * POR_PAGINA:(pagina + 1) * POR_PAGINA]
+    corpo = ""
+    for j, (nome, cargo, prov, liq, ref) in enumerate(trecho):
+        vals = {"REFERENCIA_NOME": ref, "NOME": nome, "PROVENTOS": prov, "DESCONTOS": "1,00", "LIQUIDO": liq,
+                "CARGO": cargo.replace("Ç", "&#199;"), "VINCULO": "ELETIVO"}
+        tds = "".join(f'<td class="dxgv"><div style="height:0px;"></div>{vals[n]}</td>' for _, n, _ in vis)
+        corpo += f'<tr id="gridPessoal_DXDataRow{j}" class="dxgvDataRow">{tds}</tr>'
+    paginas = max(1, -(-len(linhas) // POR_PAGINA))
+    estado = f"estado-{len(linhas)}-{pagina}"
+    script = ("var dxo = new ASPxClientGridView('gridPessoal');\n"
+              + "".join(f"dxo.CreateColumn('',{i},'{n}',{v},'');\n" for i, n, v in COLS)
+              + f"dxo.pageCount={paginas};\ndxo.keys=[];\n")
+    return (f'<table id="gridPessoal"><tr id="gridPessoal_DXHeadersRow">{cab}</tr>{corpo}</table>'
+            f'<input type="hidden" name="gridPessoal$CallbackState" value="{estado}" />'
+            f"<script>{script}</script>")
+
+
+def _pagina(mes, folha=None, ano=2026):
+    folha = FOLHA if folha is None else folha
+    return f"""<html><form>
+<input type="hidden" name="__VIEWSTATE" value="vs{mes}" />
+<input type="hidden" name="__EVENTVALIDATION" value="ev{mes}" />
+<input type="radio" name="TipoRef" value="rbPesqTodas" checked="checked" />
+<input type="radio" name="TipoRef" value="rbTipoRefMensal" />
+<input type="hidden" name="cmbMes_VI" value="{mes:02d}" />
+<input name="cmbMes" value="{NOMES_MES[mes]}" />
+<input type="hidden" name="gridPessoal$DXFREditorcol20$DDD$C" value="" />
+<input type="submit" name="btnPesquisar" value="Pesquisar" />
+<span id="lblMes">Servidores Ativos - M&#234;s de Refer&#234;ncia: {NOMES_MES[mes]} de {ano}</span>
+<script id="dxis_1" src="/Transparencia/DXR.axd?r=1_32-U4tE2" type="text/javascript"></script>
+{_grade(folha.get(mes, []))}
+</form></html>"""
+
+
+def _js(s):
+    return s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
+
+
+class SessaoFalsa:
+    """Guarda o mês aberto, como a sessão do portal, e responde aos três tipos de pedido."""
+
+    def __init__(self, mes_inicial=11, erro_callback=False, folhas=None):
+        self.mes, self.ano = mes_inicial, 2026
+        self.folhas = folhas or {2026: FOLHA}  # ano -> mês -> linhas
+        self.erro_callback = erro_callback
+        self.pedidos = []
+        self.url_final = ""
+
+    def pedir(self, url, form=None, tentativas=None, tempo=None):
+        self.url_final = url
+        self.pedidos.append((url, dict(form) if form else None))
+        if not url.endswith("Servidores.aspx"):
+            return 404, "nada"
+        if form is None:
+            return 200, _pagina(self.mes, self.folhas.get(self.ano, {}), self.ano)
+        if "btnPesquisar" in form:
+            assert form["__VIEWSTATE"] == f"vs{self.mes}"
+            self.mes = int(form["cmbMes_VI"])
+            return 200, _pagina(self.mes, self.folhas.get(self.ano, {}), self.ano)
+        assert form["__CALLBACKID"] == "gridPessoal"
+        assert form["gridPessoal$DXFREditorcol20$DDD$C"], "o calendário vazio dá erro no portal de verdade"
+        assert form["DXScript"] == "1_32"
+        if self.erro_callback:
+            return 200, "4|ev99/*DX*/({'error':{'message':'startIndex n\\u00e3o pode'},'result':'','id':0})"
+        param = form["__CALLBACKPARAM"]
+        m = re.fullmatch(r"c0:GB\|(\d+);(.*);", param)
+        assert m and int(m.group(1)) == len(m.group(2)), param
+        args, resto = [], m.group(2)
+        while resto:
+            n, resto = resto.split("|", 1)
+            args.append(resto[:int(n)])
+            resto = resto[int(n):]
+        linhas = self.folhas.get(self.ano, {}).get(self.mes, [])
+        if args[0] == "APPLYCOLUMNFILTER":
+            assert args[1] == "12"
+            linhas = [x for x in linhas if args[2] in x[1]]
+            pagina = 0
+            self.filtro = linhas
+        else:
+            assert args[0] == "GOTOPAGE"
+            assert form["gridPessoal$CallbackState"].startswith("estado-"), "paginar usa o estado do filtro"
+            linhas, pagina = self.filtro, int(args[1])
+        corpo = _grade(linhas, pagina)
+        ev = "evNOVA"
+        return 200, f"{len(ev)}|{ev}/*DX*/({{'result':'{_js(corpo)}','id':0}})"
+
+
+ORGAO = {"uf": "SP", "municipio": "Teste", "orgao": "camara", "ibge": "3500000", "empresa": "fiorilli",
+         "link": "http://1.2.3.4:8079/TransparenciaCamara/Default.aspx?AcessoIndividual=LnkServidores"}
+
+
+class Fiorilli(unittest.TestCase):
+    def coletar(self, sessao, meses=12):
+        f = fiorilli.Fiorilli(fiorilli.base(ORGAO["link"]), http=sessao)
+        return fiorilli.coletar(ORGAO, meses, f)
+
+    def test_base_do_link(self):
+        self.assertEqual(fiorilli.base(ORGAO["link"]), "http://1.2.3.4:8079/TransparenciaCamara/")
+        self.assertEqual(fiorilli.base("https://a.net/transparencia/#"), "https://a.net/transparencia/")
+        self.assertEqual(fiorilli.base("http://1.2.3.4:8079//transparenciacamara/"),
+                         "http://1.2.3.4:8079/transparenciacamara/")
+        self.assertEqual(fiorilli.base("htpp://x.rj.gov.br:8079/transparencia/"), "http://x.rj.gov.br:8079/transparencia/")
+        self.assertEqual(fiorilli.base("portal.ddns.net:8079/transparencia"), "http://portal.ddns.net:8079/transparencia/")
+        self.assertEqual(fiorilli.base("http://a/transparencia/Servidores.aspx"), "http://a/transparencia/")
+
+    def test_parametro_do_callback(self):
+        self.assertEqual(fiorilli.parametro("APPLYCOLUMNFILTER", "12", "VEREAD"),
+                         "c0:GB|32;17|APPLYCOLUMNFILTER2|126|VEREAD;")
+        self.assertEqual(fiorilli.parametro("GOTOPAGE", "5"), "c0:GB|13;8|GOTOPAGE1|5;")
+
+    def test_coleta_os_eleitos_mes_a_mes(self):
+        s = SessaoFalsa()
+        linhas, resumo = self.coletar(s)
+        nov = [x for x in linhas if x.competencia == "2026-11"]
+        # ANA, BIA, DUDA, ENZO (2 linhas: mensal e 13º), GIL; sem o assessor nem o motorista
+        self.assertEqual(sorted((x.nome, x.situacao[:5]) for x in nov),
+                         [("ANA", "Folha"), ("BIA", "Folha"), ("DUDA", "Folha"), ("ENZO", "13º S"), ("ENZO", "Folha"),
+                          ("GIL", "Folha")])
+        self.assertTrue(all(x.mandato == "vereador" for x in linhas))
+        ana = [x for x in linhas if x.nome == "ANA"]
+        self.assertEqual([(x.competencia, x.bruto, x.liquido) for x in ana],
+                         [("2026-11", 8000.0, 6500.1), ("2026-10", 8000.0, 6500.1), ("2026-09", 7500.0, 6000.0)])
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertEqual(resumo["meses_publicados"], 3)
+        self.assertEqual(resumo["cargos"], "PRESIDENTE DA CAMARA; VEREADOR; VEREADORA PRESIDENTE")
+        self.assertEqual(linhas[0].fonte, "http://1.2.3.4:8079/TransparenciaCamara/Servidores.aspx")
+        self.assertNotIn("CPF", str(linhas))
+
+    def test_so_pede_cargos_e_nao_repete_quem_aparece_em_dois_filtros(self):
+        s = SessaoFalsa()
+        linhas, _ = self.coletar(s, meses=1)
+        filtros = [urllib.parse.unquote(f["__CALLBACKPARAM"]) for _, f in s.pedidos
+                   if f and "APPLYCOLUMNFILTER" in f.get("__CALLBACKPARAM", "")]
+        self.assertEqual([re.search(r"\|(\w+);$", x).group(1) for x in filtros], list(fiorilli.TERMOS))
+        self.assertEqual(len([x for x in linhas if x.nome == "BIA"]), 1)  # VEREAD e PRESIDENTE
+        # VEREAD acha 5 linhas eleitas + o assessor = 6: duas páginas de 3
+        self.assertEqual(sum(1 for _, f in s.pedidos if f and "GOTOPAGE" in f.get("__CALLBACKPARAM", "")), 1)
+
+    def test_nos_outros_meses_so_os_trechos_que_acharam_alguem(self):
+        s = SessaoFalsa()
+        self.coletar(s, meses=2)
+        out = [re.search(r"\|(\w+);$", f["__CALLBACKPARAM"]).group(1) for _, f in s.pedidos
+               if f and "APPLYCOLUMNFILTER" in f.get("__CALLBACKPARAM", "")]
+        self.assertEqual(out[len(fiorilli.TERMOS):], ["PREFEIT", "VEREAD", "PRESIDENTE"])
+
+    def test_pula_mes_sem_folha_e_respeita_o_limite(self):
+        s = SessaoFalsa(mes_inicial=12)  # dezembro aberto, mas sem folha
+        linhas, resumo = self.coletar(s, meses=2)
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertEqual(sorted({x.competencia for x in linhas}), ["2026-10", "2026-11"])
+
+    def test_folha_vazia_no_ano_todo(self):
+        s = SessaoFalsa(mes_inicial=8)  # agosto aberto; de agosto a janeiro não há folha
+        with self.assertRaisesRegex(fiorilli.SemConsulta, "vazia"):
+            self.coletar(s)
+
+    def test_portal_com_erro_500(self):
+        class Quebrado(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                self.url_final = url
+                return 500, "Runtime Error"
+        with self.assertRaises(ConnectionError):
+            self.coletar(Quebrado())
+
+    def test_erro_do_portal_no_callback(self):
+        with self.assertRaises(ConnectionError):
+            self.coletar(SessaoFalsa(erro_callback=True))
+
+    def test_sem_a_consulta(self):
+        class Nada(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                self.url_final = url
+                return 200, "<html>portal de outra empresa</html>"
+        with self.assertRaises(fiorilli.SemConsulta):
+            self.coletar(Nada())
+
+    def test_portal_que_so_abre_a_pagina_de_erro(self):
+        class Erro(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                self.url_final = url.rsplit("/", 1)[0] + "/Erro.aspx"
+                return 200, "<html>erro</html>"
+        with self.assertRaises(ConnectionError):
+            self.coletar(Erro())
+
+    def test_coluna_de_cargo_com_outro_nome(self):
+        def pagina(cols):
+            return ("new ASPxClientGridView('gridPessoal');"
+                    + "".join(f"dxo.CreateColumn('',{i},'{n}',{v},'');" for i, n, v in cols) + "dxo.keys=[];"
+                    + "".join(f'<td id="gridPessoal_DX-GST-col{i}">' for i, _, v in cols if v))
+        self.assertEqual(fiorilli.campo_cargo(pagina([(2, "NOME", 1), (7, "CARGOINICIO", 1)])), (7, "CARGOINICIO"))
+        self.assertEqual(fiorilli.campo_cargo(pagina([(7, "CARGOINICIO", 1), (9, "CARGO", 1)])), (9, "CARGO"))
+        self.assertEqual(fiorilli.campo_cargo(pagina([(9, "CARGO", 0), (4, "NOME", 1)])), None)
+
+    def test_bruto_sem_a_coluna_de_proventos(self):
+        self.assertEqual(fiorilli.bruto({"PROVENTOS": "1.000,50", "LIQUIDO": "900,00"}), 1000.5)
+        self.assertEqual(fiorilli.bruto({"DESCONTOS": "1.234,56", "LIQUIDO": "8.765,44"}), 10000.0)
+        self.assertIsNone(fiorilli.bruto({"LIQUIDO": "8.765,44"}))
+
+    def test_portal_aberto_no_ano_seguinte_troca_o_exercicio(self):
+        class AnoQueVem(SessaoFalsa):
+            ano = 2099
+            trocou = False
+
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("RecuperarDados"):
+                    assert kw["json_"] == {"strLnkButtonID": "LnkServidores",
+                                           "strExercicio": str(date.today().year), "strEmpresa": "1"}
+                    self.ano = int(kw["json_"]["strExercicio"]) if self.trocou else self.ano
+                    return 200, '{"d":0}'
+                if url.endswith("Default.aspx"):
+                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="1" /><span id="lblNome">CÂMARA</span>'
+                if url.endswith("TrocarEntidadeExercicio.aspx"):
+                    if form:
+                        assert form["cmbExercicio_VI"] == str(date.today().year) and form["btnOk"] == "OK"
+                        assert form["cmbEntidadeContabil_VI"] == "1"
+                        self.trocou = True
+                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
+                st, p = super().pedir(url, form, **kw)
+                return st, p.replace("de 2026", f"de {self.ano}")
+        linhas, resumo = self.coletar(AnoQueVem(), meses=1)
+        self.assertTrue(linhas)
+        self.assertEqual(resumo["ultimo_mes"], f"{date.today().year}-11")
+
+    def test_volta_para_o_ano_anterior(self):
+        class DoisAnos(SessaoFalsa):
+            trocou = None
+
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("Default.aspx"):
+                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="7" /><span id="lblNome">C&#194;MARA</span>'
+                if url.endswith("TrocarEntidadeExercicio.aspx"):
+                    if form:
+                        assert form["cmbEntidadeContabil"] == "CÂMARA"
+                        self.trocou = int(form["cmbExercicio_VI"])
+                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
+                if url.endswith("RecuperarDados"):
+                    if self.trocou == int(kw["json_"]["strExercicio"]):
+                        self.ano, self.mes = self.trocou, 11  # o portal reabre em novembro do ano escolhido
+                    return 200, '{"d":0}'
+                return super().pedir(url, form, **kw)
+        folhas = {2026: {2: FOLHA[11], 1: FOLHA[10]},
+                  2025: {12: [("ANA", "VEREADOR", "7.000,00", "5.000,00", "Folha Mensal - Dezembro")],
+                         11: [("ANA", "VEREADOR", "7.000,00", "5.000,00", "Folha Mensal - Novembro")]}}
+        s = DoisAnos(mes_inicial=2, folhas=folhas)
+        linhas, resumo = self.coletar(s, meses=3)
+        ana = [(x.competencia, x.bruto) for x in linhas if x.nome == "ANA"]
+        self.assertEqual(ana, [("2026-02", 8000.0), ("2026-01", 8000.0), ("2025-12", 7000.0)])
+        self.assertEqual(resumo["meses_publicados"], 3)
+
+    def test_para_quando_o_portal_nao_mostra_o_ano_anterior(self):
+        s = SessaoFalsa(mes_inicial=2, folhas={2026: {2: FOLHA[11], 1: FOLHA[10]}})
+        linhas, resumo = self.coletar(s, meses=12)  # a troca não acha a página inicial: fica só 2026
+        self.assertEqual(resumo["meses_publicados"], 2)
+
+    def test_resposta_do_callback(self):
+        ev, corpo, erro = fiorilli.ler_callback("3|abc/*DX*/({'result':'<td>A\\'B\\r\\n</td>','id':0})")
+        self.assertEqual((ev, corpo, erro), ("abc", "<td>A'B\r\n</td>", None))
+
+
+if __name__ == "__main__":
+    unittest.main()

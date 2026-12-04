@@ -243,7 +243,7 @@ class Fiorilli:
         # Primeira visita curta: um portal fora do ar (ou atrás da Cloudflare na porta 8079, que ela não aceita)
         # faria o urllib esperar o tempo inteiro em cada endereço do site, três vezes.
         st, p = self.http.pedir(self.url, tentativas=1, tempo=30)
-        if st == 200 and "gridPessoal" not in p:  # alguns pedem a página inicial antes (sessão)
+        if st >= 500 or (st == 200 and "gridPessoal" not in p):  # alguns pedem a página inicial antes (sessão)
             self.http.pedir(self.base + "Default.aspx")
             st, p = self.http.pedir(self.url)
         if re.search(r"(?i)/erro\.aspx", self.http.url_final):
@@ -341,13 +341,18 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
     f = f or Fiorilli(base(orgao["link"]))
     p = f.abrir()
     atual = mes_da_pagina(p)
+    if not atual and "cmbMes_VI" in f.estado:  # abre "à Pesquisar...": escolher o mês corrente
+        f.trocar_mes(date.today().month)
+        p, atual = f.pagina, mes_da_pagina(f.pagina)
     if atual and atual[0] > date.today().year:  # portal aberto no exercício do ano que vem
         f.trocar_exercicio(date.today().year)
         p, atual = f.pagina, mes_da_pagina(f.pagina)
     cc = campo_cargo(p)
     cols = colunas(p)
-    if not atual or not cc:
-        raise SemConsulta("a consulta de servidores não mostra o mês ou o cargo")
+    if not atual:
+        raise SemConsulta("a consulta de servidores não tem a escolha do mês (versão antiga do portal)")
+    if not cc:
+        raise SemConsulta("a tabela de servidores não mostra o cargo")
     cargo, campo = cc
     ano, mes = atual
     hoje = date.today().isoformat()

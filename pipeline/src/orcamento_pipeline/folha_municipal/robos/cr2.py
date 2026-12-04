@@ -44,9 +44,10 @@ MESES = {sem_acento(m): i for i, m in enumerate(
 
 # Muitos sistemas põem um código antes do cargo: "51-VEREADOR", "PMA-PREFEITO -PREFEITO MUNICIPAL",
 # "PMA-VICE-PREF-VICE-PREFEITO". O comum.mandato só olha o começo, então tiramos códigos curtos (até 5 letras ou
-# números seguidos de hífen) até achar o mandato. Palavras como AUX ou SEC não são código ("AUX-VEREADOR" não é eleito).
+# números seguidos de hífen) até achar o mandato. Palavras como AUX, SEC ou SUB não são código ("AUX-VEREADOR" e
+# "SUB-PREFEITO", nomeado, não são eleitos).
 _CODIGO = re.compile(r"^\s*([A-Z0-9]{1,5})\s*[-–.]\s*")
-_NAO_E_CODIGO = {"AUX", "ASS", "ASSES", "ASSIS", "SEC", "CHEFE", "CHEF", "DIR", "MOT", "GAB", "COORD", "ADJ", "AG"}
+_NAO_E_CODIGO = {"AUX", "ASS", "ASSES", "ASSIS", "SEC", "CHEFE", "CHEF", "DIR", "MOT", "GAB", "COORD", "ADJ", "AG", "SUB", "EX"}
 
 
 def mandato(cargo: str) -> str | None:

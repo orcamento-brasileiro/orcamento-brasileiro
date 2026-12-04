@@ -191,10 +191,12 @@ class Mandato(unittest.TestCase):
     def test_codigo_antes_do_cargo(self):
         casos = {"51-VEREADOR": "vereador", "PMA-PREFEITO -PREFEITO MUNICIPAL": "prefeito",
                  "PMA-VICE-PREF-VICE-PREFEITO": "vice-prefeito", "2-VEREADOR": "vereador",
+                 "10 - VEREADOR": "vereador", "14 - PREFEITO MUNICIPAL": "prefeito", "15 - VICE-PREFEITO": "vice-prefeito",
+                 "6 - PRESIDENTE DA CAMARA": "vereador",
                  "VEREADOR - 1° SECRETARIO": "vereador", "PREFEITO": "prefeito"}
         for cargo, esperado in casos.items():
             self.assertEqual(cr2.mandato(cargo), esperado, cargo)
-        for cargo in ["PMA-CC-CGB-01-CHEFE DE GABINETE DO PREFE", "AUX-VEREADOR", "172-ASSESSOR DA PRESIDENCIA",
+        for cargo in ["PMA-CC-CGB-01-CHEFE DE GABINETE DO PREFE", "AUX-VEREADOR", "SUB-PREFEITO", "EX-PREFEITO", "172-ASSESSOR DA PRESIDENCIA",
                       "PMM/DAS-1 CHEFE DE GABINETE PREFEITO", "ASSESSOR P PARLAMENTAR 7 - INT"]:
             self.assertIsNone(cr2.mandato(cargo), cargo)
 

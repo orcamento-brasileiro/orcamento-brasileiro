@@ -53,7 +53,7 @@ class NucleoGov:
         """Manda vários pedidos numa chamada só; devolve {chave: resposta}."""
         st, corpo = self.http.chamar(self.base + "/api", {"multi_request": True, "params": json.dumps(pedidos)})
         if st == 403:  # o nginx da Núcleo Gov recusa quem não se apresenta como navegador (o IP brasileiro passa)
-            raise ConnectionError(f"{self.base}/api: 403, o portal recusou o robô (bloqueio pelo User-Agent)")
+            raise ConnectionError(f"403: o portal recusa visita automática (user-agent) ({self.base}/api)")
         if st >= 400:
             raise ConnectionError(f"{self.base}/api: {st} {corpo[:80]!r}")
         try:

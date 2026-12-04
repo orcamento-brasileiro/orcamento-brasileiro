@@ -32,6 +32,10 @@ MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 # (Belo Campo-BA). Em Itapé-BA há as duas, e lá "Total de vencimentos" são só as verbas além do salário: "bruto"
 # vence quando existe. Os descontos nunca casam ("Total de Descontos").
 BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+)?(vencimentos|proventos)")
+# Sem nenhuma das duas (Câmara de Apiacá-ES), o bruto é a soma das verbas de ganho.
+GANHO = re.compile(r"sal[aá]rio\s+base|sal[eé]rio\s+base|f[ée]rias|13|vantage|outras\s+re[nm]u|indeniza|gratifica"
+                   r"|adiciona|abono", re.I)
+DESCONTO = re.compile(r"desc|previd|inss|irrf|irff|imposto|abate|l[ií]quid|total", re.I)
 
 
 def host_do_link(link: str) -> str:
@@ -119,6 +123,16 @@ def verba(r: dict, rx: str | tuple[str, ...]) -> float | None:
     return None
 
 
+def bruto(r: dict) -> float | None:
+    v = verba(r, BRUTO)
+    if v is not None:
+        return v
+    ganhos = [_num(r.get(f"valor_rem{i:02d}")) for i in range(1, 41)
+              if r.get(f"nome_rem{i:02d}") and GANHO.search(str(r[f"nome_rem{i:02d}"]))
+              and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
+    return round(sum(g or 0 for g in ganhos), 2) if ganhos else None
+
+
 def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     host = host_do_link(orgao["link"])
@@ -145,7 +159,7 @@ def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | Non
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="portaltp", mandato=m,
                 nome=nome, cargo=cargo, competencia=f"{ano}-{mes:02d}",
-                bruto=verba(r, BRUTO), liquido=verba(r, r"l[ií]quid"),
+                bruto=bruto(r), liquido=verba(r, r"l[ií]quid"),
                 situacao=str(r.get("situacao") or "").strip(), fonte=fonte, coletado_em=hoje.isoformat()))
         if len(publicados) >= meses:
             break

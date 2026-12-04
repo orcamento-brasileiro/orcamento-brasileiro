@@ -138,6 +138,14 @@ class PortalTP(unittest.TestCase):
         r = {"nome_rem01": "Salario Base", "valor_rem01": 23800.0, "nome_rem04": "Total de vencimentos",
              "valor_rem04": 0.0, "nome_rem05": "Salario Bruto", "valor_rem05": 23800.0}
         self.assertEqual(portaltp.verba(r, portaltp.BRUTO), 23800.0)
+        # Câmara de Apiacá-ES: sem verba de bruto; soma os ganhos e deixa de fora os descontos
+        nomes = ["Salario Base", "Ferias", "13° Salario", "Outras Renumeracoes", "Indenizacoes",
+                 "Desconto Previdencia", "Abate Teto", "Outros Descontos", "Total de Descontos", "Salario Liquido"]
+        valores = [6400.0, 100.0, 0.0, 50.0, 0.0, 697.5, 0.0, 0.0, 0.0, 0.0]
+        r = {f"nome_rem{i:02d}": n for i, n in enumerate(nomes, 1)} | \
+            {f"valor_rem{i:02d}": v for i, v in enumerate(valores, 1)}
+        self.assertEqual(portaltp.bruto(r), 6550.0)
+        self.assertIsNone(portaltp.bruto({"nome_rem01": "Desconto IRRF", "valor_rem01": 5.0}))
 
     def test_xml_com_caracteres_escapados(self):
         regs = [_servidor("JOÃO D'ÁVILA & FILHOS <JR>", "PREFEITO", 1, 1)]

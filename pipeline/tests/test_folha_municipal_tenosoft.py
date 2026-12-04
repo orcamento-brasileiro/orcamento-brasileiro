@@ -126,6 +126,15 @@ class Tenosoft(unittest.TestCase):
         self.assertEqual(tenosoft.mandato_do_cargo("01 VICE PREFEITO(A)"), "vice-prefeito")
         self.assertEqual(tenosoft.mandato_do_cargo("AVICE-PREFEITO"), "vice-prefeito")
         self.assertEqual(tenosoft.mandato_do_cargo("CVEREADOR"), "vereador")
+        self.assertEqual(tenosoft.mandato_do_cargo("001PREFEITO"), "prefeito")
+        self.assertEqual(tenosoft.mandato_do_cargo("01-VICE PREFEITO"), "vice-prefeito")
+        self.assertEqual(tenosoft.mandato_do_cargo("00VICE PREFEITO"), "vice-prefeito")
+        self.assertTrue(tenosoft.confere({"municipio": "São Caitano", "orgao": "prefeitura"},
+                                         "PREFEITURA MUNICIPAL DE SÃO CAETANO"))
+        self.assertTrue(tenosoft.confere({"municipio": "Lagoa de Itaenga", "orgao": "prefeitura"},
+                                         "PREFEITURA MUNICIPAL DE LAGOA DO ITAENGA"))
+        self.assertFalse(tenosoft.confere({"municipio": "Lagoa do Carro", "orgao": "prefeitura"},
+                                          "PREFEITURA MUNICIPAL DE LAGOA DE ITAENGA"))
         self.assertIsNone(tenosoft.mandato_do_cargo("ACHEFE DE GABINETE PREFEITO"))
         self.assertEqual(tenosoft.mandato_do_cargo("PRESIDENTE", camara=True), "vereador")
         self.assertEqual(tenosoft.mandato_do_cargo("1. SECRETARIO", camara=True), "vereador")

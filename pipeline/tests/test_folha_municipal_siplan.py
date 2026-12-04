@@ -30,7 +30,8 @@ class HttpFalso:
     def __init__(self, pagina=PAGINA, status=200, funcoes=None):
         self.pagina, self.status, self.pedidos = pagina, status, []
         self.funcoes = funcoes if funcoes is not None else {
-            "2026": {"PREFEITO MUNICIPAL": "PREFEITO MUNICIPAL", "Vice Presidente da Câmara ": "x",
+            "2026": {"PREFEITO MUNICIPAL": "PREFEITO MUNICIPAL", "Vice Presidente da Câmara": "x",
+                     "VICE PREFEITO ": "x",
                      "Secretário do Prefeito": "x", "Motorista": "x"},
             "2025": {"PREFEITO MUNICIPAL": "PREFEITO MUNICIPAL"}}
 
@@ -46,18 +47,25 @@ class HttpFalso:
         ano = corpo.get("ano") or corpo.get("exercicio")
         if caminho.endswith("combo-funcao"):
             return 200, json.dumps({"registros": self.funcoes.get(ano, [])}).encode()
+        if caminho.endswith("combo-tipo-contrato"):
+            return 200, json.dumps({"registros": {"1": "Efetivo", "6": "Agente Político"}}).encode()
         if caminho.endswith("combo-tipo-calc"):
             return 200, json.dumps({"registros": {"5": "13º Salário", "2": "Folha Pagamento"}}).encode()
         if caminho.endswith("grid-pessoal"):
             assert corpo["tipoCalc"] == "2" and corpo["mes"] == ""
             todas = []
             meses = [1, 2, 3] if ano == "2026" else [10, 11, 12]
-            if corpo["funcao"] == "PREFEITO MUNICIPAL":
+            if corpo["funcao"] == "" and corpo["tipoContrato"] == "6":  # o vice tem espaço no fim do nome
+                todas = [_linha(m, "SICRANO", "VICE PREFEITO ", "8000.00", "6000.00", "88_2") for m in meses]
+                todas.append(_linha(1, "SECRETARIA", "SECRETARIO DE SAUDE", "9000.00", "7000.00", "99_2"))
+            elif corpo["funcao"].strip() != corpo["funcao"]:
+                todas = []  # como o portal: o espaço do fim some e o filtro não acha ninguém
+            elif corpo["funcao"] == "PREFEITO MUNICIPAL":
                 todas = [_linha(m, "FULANO", "PREFEITO MUNICIPAL", "19733.73", "14603.61", "516_2") for m in meses]
                 if ano == "2026":  # fevereiro fora do padrão, com o desconto errado no grid
                     todas[1] = _linha(2, "FULANO", "PREFEITO MUNICIPAL", "32354.46", "26615.19", "516_2")
             elif corpo["funcao"].startswith("Vice Presidente"):
-                todas = [_linha(m, "BELTRANA", "Vice Presidente da Câmara ", "5000.00", "4100.5", "77_2",
+                todas = [_linha(m, "BELTRANA", "Vice Presidente da Câmara", "5000.00", "4100.5", "77_2",
                                 demis="2026-03-31") for m in meses]
             else:
                 raise AssertionError(f"pediu um cargo que não é de mandato: {corpo['funcao']}")
@@ -85,8 +93,10 @@ class Siplan(unittest.TestCase):
         linhas, resumo = self.coletar(http)
         self.assertEqual(resumo["ultimo_mes"], "2026-03")
         self.assertEqual(resumo["meses_publicados"], 6)
-        self.assertEqual(resumo["cargos"], "PREFEITO MUNICIPAL; Vice Presidente da Câmara")
-        self.assertEqual(len(linhas), 9)  # prefeito em 6 meses, vice-presidente em 3
+        self.assertEqual(resumo["cargos"], "PREFEITO MUNICIPAL; VICE PREFEITO; Vice Presidente da Câmara")
+        self.assertEqual(len(linhas), 12)  # prefeito em 6 meses, vice e vice-presidente em 3; a secretária fica fora
+        self.assertEqual({x.mandato for x in linhas if x.nome == "SICRANO"}, {"vice-prefeito"})
+        self.assertNotIn("SECRETARIA", {x.nome for x in linhas})
         p = next(x for x in linhas if x.nome == "FULANO" and x.competencia == "2026-01")
         self.assertEqual((p.mandato, p.bruto, p.liquido, p.uf, p.ibge), ("prefeito", 19733.73, 14603.61, "MG", 3100104))
         self.assertEqual(p.fonte, "https://pm-x.publicacao.siplanweb.com.br/pessoal/servidores/detalhamentos/516_2"
@@ -128,6 +138,8 @@ class Siplan(unittest.TestCase):
         self.assertEqual(siplan.mandato_siplan("Presidente Substituto", camara=True), "vereador")
         self.assertIsNone(siplan.mandato_siplan("Presidente Substituto"))
         self.assertIsNone(siplan.mandato_siplan("PRESIDENTE DA COMISSÃO DE LICITAÇÃO", camara=True))
+        self.assertEqual(siplan.mandato_siplan("Agente Politico", camara=True), "vereador")
+        self.assertIsNone(siplan.mandato_siplan("Agente Politico"))
         self.assertEqual(siplan.ler_link("pm-sfirmino.publicacao.siplanweb.com.br/pessoal/servidores"),
                          "pm-sfirmino.publicacao.siplanweb.com.br")
 

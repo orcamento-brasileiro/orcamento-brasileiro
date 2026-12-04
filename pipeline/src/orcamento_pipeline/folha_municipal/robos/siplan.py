@@ -40,6 +40,8 @@ DETALHES_NO_MAXIMO = 40   # meses fora do padrão conferidos no detalhamento, po
 # Na Câmara, a Mesa Diretora é de vereadores: "VICE-PRESIDENTE DA CÂMARA" e "PRESIDENTE SUBSTITUTO" não começam
 # pelo nome do mandato e o comum.mandato não os reconhece (sugestão: levar a regra para o comum, valendo para todos).
 _VICE_PRESIDENTE = re.compile(r"^\s*VICE[\s\-_.]*PRESIDENTE\s+(DA\s+)?CAMARA\b")
+# Na Câmara, "AGENTE POLITICO" como função também é vereador (São Sebastião do Rio Verde).
+_AGENTE_POLITICO = re.compile(r"^\s*AGENTE\s+POLITICO\s*$")
 _MESA = re.compile(r"^\s*(VICE[\s\-_.]*)?PRESIDENTE\b(?!.*(COMISS|LICITA|CONSELHO|PREGO|ASSOCIA|SINDIC|FUNDA|INSTITU))")
 _FOLHA_MENSAL = re.compile(r"^\s*FOLHA\s+(DE\s+)?PAGAMENTO\s*$|^\s*FOLHA\s+MENSAL\s*$|^\s*MENSAL\s*$")
 
@@ -49,7 +51,7 @@ def mandato_siplan(cargo: str, camara: bool = False) -> str | None:
     if m:
         return m
     c = sem_acento(cargo)
-    if _VICE_PRESIDENTE.search(c) or (camara and _MESA.search(c)):
+    if _VICE_PRESIDENTE.search(c) or (camara and (_MESA.search(c) or _AGENTE_POLITICO.search(c))):
         return "vereador"
     return None
 
@@ -132,12 +134,12 @@ class Siplan:
             return None
         return ler_detalhe(corpo.decode("utf-8", "replace"))
 
-    def linhas(self, ano: int, funcao: str, tipo_calc: str) -> list[dict]:
+    def linhas(self, ano: int, funcao: str, tipo_calc: str, tipo_contrato: str = "") -> list[dict]:
         out, inicio = [], 0
         while True:
             r = self.post(f"{PAGINA}/grid-pessoal", {
                 "start": inicio, "length": POR_PAGINA, "exercicio": str(ano), "mes": "", "funcao": funcao,
-                "tipoCalc": tipo_calc, "remuneracaoInicio": "", "remuneracaoFim": "",
+                "tipoCalc": tipo_calc, "tipoContrato": tipo_contrato, "remuneracaoInicio": "", "remuneracaoFim": "",
                 "order": [{"column": 0, "dir": "asc"}], "columns": [{"data": "mes"}]}) or {}
             rows = r.get("rows") or []
             out += rows
@@ -196,8 +198,19 @@ def coletar(orgao: dict, meses: int, s: Siplan | None = None) -> tuple[list[Linh
         eleitos = [f for f in funcoes if mandato_siplan(f, camara)]
         if eleitos:
             tipo = tipos[ano] = _folha_mensal(s.combo("tipo-calc", ano))
-            for f in eleitos:
-                for r in s.linhas(ano, f, tipo):
+            # O portal apaga o espaço do fim do filtro ("Vereador " vira "Vereador") e aí não acha ninguém.
+            # Essas funções vêm pelo vínculo "Agente Político" (só os de mandato ficam); sem ele, pela folha toda.
+            com_espaco = {f for f in eleitos if f != f.strip()}
+            pedidos = [(f, f, "") for f in eleitos if f not in com_espaco]
+            if com_espaco:
+                agente = next((c for c, n in s.combo("tipo-contrato", ano).items()
+                               if re.search(r"AGENTE\s+POLITICO", sem_acento(n))), "")
+                pedidos.append((None, "", agente))
+            for pedida, filtro, contrato in pedidos:
+                for r in s.linhas(ano, filtro, tipo, contrato):
+                    f = pedida if pedida is not None else r.get("nom_funcao")
+                    if f not in eleitos:
+                        continue
                     mes = int(r.get("mes") or 0)
                     if not 1 <= mes <= 12:
                         continue

@@ -49,6 +49,9 @@ EMPRESAS = [
     ("memory", r"memory\.com\.br"),
     ("siplan", r"siplanweb|siplan\.com\.br"),
     ("fator", r"fatorsistemas"),
+    # Portal da Núcleo Gov: acessoainformacao.<órgão>.<uf>.gov.br|leg.br/cidadao/transparencia/<módulo>. Antes só era
+    # achado pela marca na página, e quem não respondeu à visita ficava como site próprio ou fora do ar.
+    ("nucleogov", r"^acessoainformacao\.[^/]+/cidadao/transparencia/"),
 ]
 # Marca na página (endereço final, domínios externos, "desenvolvido por", generator), para sites .gov.br/.leg.br.
 ASSINATURAS = [

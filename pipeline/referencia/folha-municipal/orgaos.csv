@@ -1383,7 +1383,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200050,GO,Abadia de Goiás,camara,5570,True,True,megasoft,endereço,https://camaraabadiadegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://camaradeabadiadegoias.go.gov.br/
 5200050,GO,Abadia de Goiás,prefeitura,1,True,True,nucleogov,assinatura,https://acessoainformacao.abadiadegoias.go.gov.br/cidadao/transparencia/sgservidores,https://abadiadegoias.go.gov.br
 5200100,GO,Abadiânia,camara,5572,True,True,nucleogov,assinatura,https://acessoainformacao.abadiania.go.leg.br/cidadao/transparencia/mgservidores,https://abadiania.go.leg.br
-5200100,GO,Abadiânia,prefeitura,3,True,True,site-proprio,endereço,https://acessoainformacao.abadiania.go.gov.br/cidadao/transparencia/mgservidores,https://www.abadiania.go.gov.br/
+5200100,GO,Abadiânia,prefeitura,3,True,True,nucleogov,endereço,https://acessoainformacao.abadiania.go.gov.br/cidadao/transparencia/mgservidores,https://www.abadiania.go.gov.br/
 5200134,GO,Acreúna,camara,5597,True,True,outra:amazonaws.com,endereço,https://nucleogov.s3.us-east-2.amazonaws.com/cm_acreuna/outros/f39a8f6cfab385164ac945ad8b500924.pdf,https://camaraacreuna.go.gov.br/
 5200134,GO,Acreúna,prefeitura,28,True,True,site-proprio,endereço,https://transparencia.acreuna.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://acreuna.go.gov.br/
 5200159,GO,Adelândia,camara,5601,True,True,megasoft,endereço,https://camaraadelandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://camaradeadelandia.go.gov.br/
@@ -1397,7 +1397,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200605,GO,Alto Paraíso de Goiás,camara,5730,True,True,site-camara,endereço,https://transparencia.altoparaisodegoias.go.leg.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://altoparaisodegoias.go.leg.br/
 5200605,GO,Alto Paraíso de Goiás,prefeitura,161,True,True,megasoft,endereço,https://altoparaisodegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://altoparaiso.go.gov.br/
 5200803,GO,Alvorada do Norte,camara,5752,True,True,nucleogov,assinatura,https://acessoainformacao.alvoradadonorte.go.leg.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.leg.br
-5200803,GO,Alvorada do Norte,prefeitura,183,True,True,site-proprio,endereço,https://acessoainformacao.alvoradadonorte.go.gov.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.gov.br/
+5200803,GO,Alvorada do Norte,prefeitura,183,True,True,nucleogov,endereço,https://acessoainformacao.alvoradadonorte.go.gov.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.gov.br/
 5200829,GO,Amaralina,camara,5761,True,True,megasoft,endereço,https://camaraamaralina.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://www.amaralina.go.leg.br/
 5200829,GO,Amaralina,prefeitura,192,False,False,site-proprio,endereço,https://acessoainformacao.amaralina.go.gov.br/recursos-humanos,https://www.amaralina.go.gov.br/
 5200852,GO,Americano do Brasil,camara,5769,True,True,nucleogov,assinatura,https://acessoainformacao.americanodobrasil.go.leg.br/cidadao/transparencia/servidores_cnt,https://americanodobrasil.go.leg.br
@@ -1411,7 +1411,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5201108,GO,Anápolis,camara,5789,True,True,nucleogov,assinatura,https://acessoainformacao.anapolis.go.leg.br/transparencia/folhas,https://anapolis.go.leg.br/
 5201108,GO,Anápolis,prefeitura,220,True,True,nucleogov,assinatura,https://acessoainformacao.anapolis.go.gov.br/cidadao/transparencia/sgservidores,https://www.anapolis.go.gov.br/
 5201405,GO,Aparecida de Goiânia,camara,5840,True,True,nucleogov,assinatura,https://acessoainformacao.aparecidadegoiania.go.leg.br/cidadao/transparencia/sgservidores,https://aparecidadegoiania.go.leg.br/
-5201405,GO,Aparecida de Goiânia,prefeitura,271,True,True,site-proprio,endereço,https://acessoainformacao.aparecida.go.gov.br/cidadao/transparencia/sgservidores,https://aparecida.go.gov.br/
+5201405,GO,Aparecida de Goiânia,prefeitura,271,True,True,nucleogov,endereço,https://acessoainformacao.aparecida.go.gov.br/cidadao/transparencia/sgservidores,https://aparecida.go.gov.br/
 5201454,GO,Aparecida do Rio Doce,camara,5842,True,True,nucleogov,assinatura,https://acessoainformacao.aparecidadoriodoce.go.leg.br/cidadao/transparencia/servidores_cnt,https://aparecidadoriodoce.go.leg.br/
 5201454,GO,Aparecida do Rio Doce,prefeitura,273,True,True,nucleogov,assinatura,https://acessoainformacao.aparecidadoriodoce.go.gov.br/cidadao/transparencia/padraoremuneratorio,https://aparecidadoriodoce.go.gov.br/
 5201504,GO,Aporé,camara,5853,True,True,nucleogov,assinatura,https://acessoainformacao.apore.go.leg.br/cidadao/transparencia/servidores_cnt,https://apore.go.leg.br
@@ -1419,7 +1419,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5201702,GO,Aragarças,camara,5878,True,True,nucleogov,assinatura,https://acessoainformacao.aragarcas.go.leg.br/cidadao/transparencia/mgservidores,https://www.aragarcas.go.leg.br
 5201702,GO,Aragarças,prefeitura,309,True,True,nucleogov,assinatura,https://acessoainformacao.aragarcas.go.gov.br/cidadao/transparencia/mgservidores,https://aragarcas.go.gov.br
 5201801,GO,Aragoiânia,camara,5879,True,True,nucleogov,assinatura,https://acessoainformacao.aragoiania.go.leg.br/cidadao/transparencia/mgservidores,https://aragoiania.go.leg.br
-5201801,GO,Aragoiânia,prefeitura,310,True,True,site-proprio,endereço,https://acessoainformacao.aragoiania.go.gov.br/cidadao/transparencia/mgservidores,https://aragoiania.go.gov.br
+5201801,GO,Aragoiânia,prefeitura,310,True,True,nucleogov,endereço,https://acessoainformacao.aragoiania.go.gov.br/cidadao/transparencia/mgservidores,https://aragoiania.go.gov.br
 5202155,GO,Araguapaz,camara,5888,True,True,nucleogov,assinatura,https://acessoainformacao.araguapaz.go.leg.br/cidadao/transparencia/servidores_cnt,https://araguapaz.go.leg.br/
 5202155,GO,Araguapaz,prefeitura,319,True,True,nucleogov,assinatura,https://acessoainformacao.araguapaz.go.gov.br/cidadao/transparencia/servidores_cnt,https://araguapaz.go.gov.br/
 5201603,GO,Araçu,camara,5876,True,True,nucleogov,assinatura,https://acessoainformacao.aracu.go.leg.br/cidadao/transparencia/mgservidores,https://aracu.go.leg.br
@@ -1431,21 +1431,21 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5202601,GO,Aurilândia,camara,6000,False,False,sem-link,endereço,,https://aurilandia.go.leg.br/
 5202601,GO,Aurilândia,prefeitura,431,True,True,nucleogov,assinatura,https://acessoainformacao.aurilandia.go.gov.br/cidadao/transparencia/sgservidores,https://aurilandia.go.gov.br
 5202809,GO,Avelinópolis,camara,6011,True,True,nucleogov,assinatura,https://acessoainformacao.avelinopolis.go.leg.br/cidadao/transparencia/mgservidores,https://avelinopolis.go.leg.br
-5202809,GO,Avelinópolis,prefeitura,442,True,True,site-proprio,endereço,https://acessoainformacao.avelinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://www.avelinopolis.go.gov.br/
+5202809,GO,Avelinópolis,prefeitura,442,True,True,nucleogov,endereço,https://acessoainformacao.avelinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://www.avelinopolis.go.gov.br/
 5203104,GO,Baliza,camara,6033,True,True,nucleogov,assinatura,https://acessoainformacao.baliza.go.leg.br/cidadao/transparencia/mgservidores,https://baliza.go.leg.br/
 5203104,GO,Baliza,prefeitura,464,True,True,nucleogov,assinatura,https://acessoainformacao.baliza.go.gov.br/cidadao/transparencia/mgservidores,https://baliza.go.gov.br/
-5203203,GO,Barro Alto,camara,6118,True,True,site-camara,endereço,https://acessoainformacao.barroalto.go.leg.br/cidadao/transparencia/mgservidores,https://barroalto.go.leg.br
-5203203,GO,Barro Alto,prefeitura,549,True,True,site-proprio,endereço,https://acessoainformacao.barroalto.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.barroalto.go.gov.br/
+5203203,GO,Barro Alto,camara,6118,True,True,nucleogov,endereço,https://acessoainformacao.barroalto.go.leg.br/cidadao/transparencia/mgservidores,https://barroalto.go.leg.br
+5203203,GO,Barro Alto,prefeitura,549,True,True,nucleogov,endereço,https://acessoainformacao.barroalto.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.barroalto.go.gov.br/
 5203302,GO,Bela Vista de Goiás,camara,6143,True,True,nucleogov,assinatura,https://acessoainformacao.belavistadegoias.go.leg.br/cidadao/transparencia/mgservidores,https://belavistadegoias.go.leg.br/
 5203302,GO,Bela Vista de Goiás,prefeitura,574,True,True,nucleogov,assinatura,https://acessoainformacao.belavista.go.gov.br/cidadao/transparencia/mgservidores,https://belavista.go.gov.br/
 5203401,GO,Bom Jardim de Goiás,camara,6242,True,True,nucleogov,assinatura,https://acessoainformacao.bomjardimdegoias.go.leg.br/cidadao/transparencia/mgservidores,https://www.bomjardimdegoias.go.leg.br
 5203401,GO,Bom Jardim de Goiás,prefeitura,673,True,True,nucleogov,assinatura,https://acessoainformacao.bomjardim.go.gov.br/cidadao/transparencia/mgservidores?_ga=2.129385356.1820095025.1777896299-1583238959.1735930726,https://bomjardim.go.gov.br/
-5203500,GO,Bom Jesus de Goiás,camara,6253,True,True,site-camara,endereço,https://acessoainformacao.bomjesusdegoias.go.leg.br/cidadao/transparencia/sgservidores,https://bomjesusdegoias.go.leg.br/
+5203500,GO,Bom Jesus de Goiás,camara,6253,True,True,nucleogov,endereço,https://acessoainformacao.bomjesusdegoias.go.leg.br/cidadao/transparencia/sgservidores,https://bomjesusdegoias.go.leg.br/
 5203500,GO,Bom Jesus de Goiás,prefeitura,684,True,True,nucleogov,assinatura,https://acessoainformacao.bomjesus.go.gov.br/cidadao/transparencia/sgservidores,https://www.bomjesus.go.gov.br/
-5203559,GO,Bonfinópolis,camara,6279,True,True,site-proprio,endereço,https://acessoainformacao.camarabonfinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://camarabonfinopolis.go.gov.br
+5203559,GO,Bonfinópolis,camara,6279,True,True,nucleogov,endereço,https://acessoainformacao.camarabonfinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://camarabonfinopolis.go.gov.br
 5203559,GO,Bonfinópolis,prefeitura,710,True,True,nucleogov,assinatura,https://acessoainformacao.bonfinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://www.bonfinopolis.go.gov.br
 5203575,GO,Bonópolis,camara,6288,True,True,nucleogov,assinatura,https://acessoainformacao.bonopolis.go.leg.br/cidadao/transparencia/mgservidores,https://bonopolis.go.leg.br
-5203575,GO,Bonópolis,prefeitura,719,False,False,site-proprio,endereço,https://acessoainformacao.bonopolis.go.gov.br/cidadao/transparencia/mgservidores,https://bonopolis.go.gov.br/
+5203575,GO,Bonópolis,prefeitura,719,False,False,nucleogov,endereço,https://acessoainformacao.bonopolis.go.gov.br/cidadao/transparencia/mgservidores,https://bonopolis.go.gov.br/
 5203609,GO,Brazabrantes,camara,6328,True,True,nucleogov,assinatura,https://acessoainformacao.brazabrantes.go.leg.br/cidadao/transparencia/servidores_cnt,https://brazabrantes.go.leg.br/
 5203609,GO,Brazabrantes,prefeitura,759,True,True,nucleogov,assinatura,https://acessoainformacao.brazabrantes.go.gov.br/cidadao/transparencia/servidores_cnt,https://brazabrantes.go.gov.br/
 5203807,GO,Britânia,camara,6349,True,True,nucleogov,assinatura,https://acessoainformacao.britania.go.leg.br/cidadao/transparencia/mgservidores,https://britania.go.leg.br/
@@ -1492,7 +1492,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5205109,GO,Catalão,prefeitura,1180,True,True,outra:prodataweb.inf.br,endereço,https://catalao.prodataweb.inf.br/sig/app.html#/transparencia/transparencia-folha-pagamento/,https://www.catalao.go.gov.br/
 5205208,GO,Caturaí,camara,6765,True,True,nucleogov,assinatura,https://acessoainformacao.caturai.go.leg.br/cidadao/transparencia/servidores_sgp,https://caturai.go.leg.br/
 5205208,GO,Caturaí,prefeitura,1196,True,True,nucleogov,assinatura,https://acessoainformacao.caturai.go.gov.br/cidadao/transparencia/servidores_sgp,https://caturai.go.gov.br/
-5205307,GO,Cavalcante,camara,6770,True,True,fora-do-ar,visita,https://acessoainformacao.cavalcante.go.leg.br/cidadao/transparencia/mgservidores,https://cavalcante.go.leg.br
+5205307,GO,Cavalcante,camara,6770,True,True,nucleogov,endereço,https://acessoainformacao.cavalcante.go.leg.br/cidadao/transparencia/mgservidores,https://cavalcante.go.leg.br
 5205307,GO,Cavalcante,prefeitura,1201,True,True,nucleogov,assinatura,https://acessoainformacao.cavalcante.go.gov.br/cidadao/transparencia/mgservidores,https://cavalcante.go.gov.br/
 5204300,GO,Caçu,camara,6433,True,True,nucleogov,assinatura,https://acessoainformacao.cacu.go.leg.br/cidadao/transparencia/servidores_cnt,http://www.cacu.go.leg.br/
 5204300,GO,Caçu,prefeitura,864,True,True,nucleogov,assinatura,https://acessoainformacao.cacu.go.gov.br/cidadao/transparencia/servidores_cnt,http://www.cacu.go.gov.br/
@@ -1501,10 +1501,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5205455,GO,Cezarina,camara,6807,True,True,nucleogov,assinatura,https://acessoainformacao.cezarina.go.leg.br/cidadao/transparencia/mgservidores,https://www.cezarina.go.leg.br
 5205455,GO,Cezarina,prefeitura,1238,True,True,nucleogov,assinatura,https://acessoainformacao.cezarina.go.gov.br/cidadao/transparencia/mgservidores?_ga=2.23949946.1958521201.1779732712-1631878512.1733338102,https://cezarina.go.gov.br/
 5205471,GO,Chapadão do Céu,camara,6818,True,True,nucleogov,assinatura,https://acessoainformacao.chapadaodoceu.go.leg.br/cidadao/transparencia/servidores_cnt,https://chapadaodoceu.go.leg.br
-5205471,GO,Chapadão do Céu,prefeitura,1249,True,True,fora-do-ar,visita,https://acessoainformacao.chapadaodoceu.go.gov.br/cidadao/transparencia/servidores_cnt,https://chapadaodoceu.go.gov.br/
+5205471,GO,Chapadão do Céu,prefeitura,1249,True,True,nucleogov,endereço,https://acessoainformacao.chapadaodoceu.go.gov.br/cidadao/transparencia/servidores_cnt,https://chapadaodoceu.go.gov.br/
 5205497,GO,Cidade Ocidental,camara,6842,True,True,site-camara,endereço,https://transparencia.cidadeocidental.go.leg.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://cidadeocidental.go.leg.br/
 5205497,GO,Cidade Ocidental,prefeitura,1273,True,True,nucleogov,assinatura,https://acessoainformacao.cidadeocidental.go.gov.br/cidadao/transparencia/sgservidores,https://cidadeocidental.go.gov.br
-5205513,GO,Cocalzinho de Goiás,camara,6861,True,True,site-camara,endereço,https://acessoainformacao.cocalzinhodegoias.go.leg.br/cidadao/transparencia/mgservidores,https://cocalzinhodegoias.go.leg.br/
+5205513,GO,Cocalzinho de Goiás,camara,6861,True,True,nucleogov,endereço,https://acessoainformacao.cocalzinhodegoias.go.leg.br/cidadao/transparencia/mgservidores,https://cocalzinhodegoias.go.leg.br/
 5205513,GO,Cocalzinho de Goiás,prefeitura,1292,True,True,nucleogov,assinatura,https://acessoainformacao.cocalzinho.go.gov.br/cidadao/transparencia/mgservidores,https://www.cocalzinho.go.gov.br
 5205521,GO,Colinas do Sul,camara,6875,True,True,nucleogov,assinatura,https://acessoainformacao.colinasdosul.go.leg.br/cidadao/transparencia/mgservidores,https://colinasdosul.go.leg.br/
 5205521,GO,Colinas do Sul,prefeitura,1306,True,True,nucleogov,assinatura,https://acessoainformacao.colinasdosul.go.gov.br/cidadao/transparencia/mgservidores,https://colinasdosul.go.gov.br/
@@ -1523,7 +1523,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5206602,GO,Cumari,camara,7065,True,True,nucleogov,assinatura,https://acessoainformacao.camaradecumari.go.gov.br/cidadao/transparencia/servidores_sgp,https://camaradecumari.go.gov.br/
 5206602,GO,Cumari,prefeitura,1496,True,True,nucleogov,assinatura,https://acessoainformacao.cumari.go.gov.br/cidadao/transparencia/servidores_sgp,https://cumari.go.gov.br
 5205703,GO,Córrego do Ouro,camara,6984,True,True,nucleogov,assinatura,https://acessoainformacao.corregodoouro.go.leg.br/cidadao/transparencia/mgservidores,https://corregodoouro.go.leg.br
-5205703,GO,Córrego do Ouro,prefeitura,1415,True,True,site-proprio,endereço,https://acessoainformacao.corregodoouro.go.gov.br/cidadao/transparencia/mgservidores,https://corregodoouro.go.gov.br/
+5205703,GO,Córrego do Ouro,prefeitura,1415,True,True,nucleogov,endereço,https://acessoainformacao.corregodoouro.go.gov.br/cidadao/transparencia/mgservidores,https://corregodoouro.go.gov.br/
 5206701,GO,Damianópolis,camara,7095,True,True,megasoft,endereço,https://camaradamianopolis.megasofttransparencia.com.br/orgaos-e-servidores/estrutura-de-remuneracao,https://www.damianopolis.go.leg.br/
 5206701,GO,Damianópolis,prefeitura,1526,True,True,nucleogov,assinatura,http://acessoainformacao.damianopolis.go.gov.br/cidadao/transparencia/mgservidores,https://damianopolis.go.gov.br/
 5206800,GO,Damolândia,camara,7097,True,True,outra:bsit-br.com.br,endereço,http://gestaopublica.camara.damolandia.bsit-br.com.br/portal/employee-transparency.jsf,https://camaradamolandia.go.gov.br/
@@ -1543,7 +1543,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5207501,GO,Estrela do Norte,camara,7290,True,True,nucleogov,assinatura,https://acessoainformacao.estreladonorte.go.leg.br/cidadao/transparencia/mgservidores,https://estreladonorte.go.leg.br
 5207501,GO,Estrela do Norte,prefeitura,1721,True,True,nucleogov,assinatura,https://acessoainformacao.estrela.go.gov.br/cidadao/transparencia/mgservidores,https://estrela.go.gov.br/
 5207535,GO,Faina,camara,7306,True,True,nucleogov,assinatura,https://acessoainformacao.faina.go.leg.br/cidadao/transparencia/servidores_cnt,https://www.faina.go.leg.br/
-5207535,GO,Faina,prefeitura,1737,True,True,site-proprio,endereço,https://acessoainformacao.faina.go.gov.br/cidadao/transparencia/servidores_cnt,https://faina.go.gov.br
+5207535,GO,Faina,prefeitura,1737,True,True,nucleogov,endereço,https://acessoainformacao.faina.go.gov.br/cidadao/transparencia/servidores_cnt,https://faina.go.gov.br
 5207600,GO,Fazenda Nova,camara,7322,True,True,nucleogov,assinatura,https://acessoainformacao.fazendanova.go.leg.br/cidadao/transparencia/servidores_cnt,https://fazendanova.go.leg.br
 5207600,GO,Fazenda Nova,prefeitura,1753,True,True,nucleogov,assinatura,https://acessoainformacao.fazendanova.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.fazendanova.go.gov.br
 5207808,GO,Firminópolis,camara,7360,True,True,nucleogov,assinatura,https://acessoainformacao.firminopolis.go.leg.br/cidadao/transparencia/mgservidores,https://firminopolis.go.leg.br
@@ -1577,7 +1577,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5209408,GO,Guarani de Goiás,camara,7584,True,True,nucleogov,assinatura,https://acessoainformacao.guaranidegoias.go.leg.br/cidadao/transparencia/mgservidores,https://guaranidegoias.go.leg.br/
 5209408,GO,Guarani de Goiás,prefeitura,2015,True,True,nucleogov,assinatura,https://acessoainformacao.guaranidegoias.go.gov.br/cidadao/transparencia/servidores_cnt,https://guaranidegoias.go.gov.br
 5209291,GO,Guaraíta,camara,7577,True,True,nucleogov,assinatura,https://acessoainformacao.guaraita.go.leg.br/cidadao/transparencia/servidores_cnt,https://guaraita.go.leg.br
-5209291,GO,Guaraíta,prefeitura,2008,True,True,site-proprio,endereço,http://acessoainformacao.guaraita.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.guaraita.go.gov.br
+5209291,GO,Guaraíta,prefeitura,2008,True,True,nucleogov,endereço,http://acessoainformacao.guaraita.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.guaraita.go.gov.br
 5209457,GO,Guarinos,camara,7601,True,True,nucleogov,assinatura,https://acessoainformacao.guarinos.go.leg.br/cidadao/transparencia/mgservidores,https://guarinos.go.leg.br
 5209457,GO,Guarinos,prefeitura,2032,True,True,nucleogov,assinatura,https://acessoainformacao.guarinos.go.gov.br/cidadao/transparencia/mgservidores,https://guarinos.go.gov.br/
 5209606,GO,Heitoraí,camara,7621,True,True,nucleogov,assinatura,https://acessoainformacao.heitorai.go.leg.br/cidadao/transparencia/servidores_cnt,https://heitorai.go.leg.br/
@@ -1649,21 +1649,21 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5212709,GO,Mambaí,camara,8445,True,True,nucleogov,assinatura,https://acessoainformacao.mambai.go.leg.br/cidadao/transparencia/folhas,https://mambai.go.leg.br
 5212709,GO,Mambaí,prefeitura,2876,True,True,nucleogov,assinatura,https://acessoainformacao.mambai.go.gov.br/cidadao/transparencia/mgservidores,https://mambai.go.gov.br/
 5212808,GO,Mara Rosa,camara,8493,True,True,nucleogov,assinatura,https://acessoainformacao.mararosa.go.leg.br/cidadao/transparencia/mgservidores,https://mararosa.go.leg.br
-5212808,GO,Mara Rosa,prefeitura,2924,True,True,site-proprio,endereço,https://acessoainformacao.mararosa.go.gov.br/cidadao/transparencia/mgservidores,https://mararosa.go.gov.br/
+5212808,GO,Mara Rosa,prefeitura,2924,True,True,nucleogov,endereço,https://acessoainformacao.mararosa.go.gov.br/cidadao/transparencia/mgservidores,https://mararosa.go.gov.br/
 5212907,GO,Marzagão,camara,8553,True,True,nucleogov,assinatura,https://acessoainformacao.marzagao.go.leg.br/cidadao/transparencia/mgservidores,https://marzagao.go.leg.br
 5212907,GO,Marzagão,prefeitura,2984,True,True,megasoft,endereço,https://marzagao.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://marzagao.go.gov.br/
 5212956,GO,Matrinchã,camara,8589,False,False,outra:centi.com.br,endereço,https://camaramatrincha.centi.com.br/servidor/remuneracao,https://www.matrincha.go.leg.br/
 5212956,GO,Matrinchã,prefeitura,3020,False,False,nucleogov,assinatura,https://acessoainformacao.matrincha.go.gov.br/recursos-humanos,https://www.matrincha.go.gov.br/
-5213004,GO,Maurilândia,camara,8597,True,True,site-proprio,endereço,https://acessoainformacao.legislativomaurilandia.go.gov.br/cidadao/transparencia/mgservidores,https://legislativomaurilandia.go.gov.br/
+5213004,GO,Maurilândia,camara,8597,True,True,nucleogov,endereço,https://acessoainformacao.legislativomaurilandia.go.gov.br/cidadao/transparencia/mgservidores,https://legislativomaurilandia.go.gov.br/
 5213004,GO,Maurilândia,prefeitura,3028,True,True,nucleogov,assinatura,https://acessoainformacao.maurilandia.go.gov.br/cidadao/transparencia/mgservidores,https://maurilandia.go.gov.br
 5213053,GO,Mimoso de Goiás,camara,8632,True,True,megasoft,endereço,https://camaramimosodegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://camarademimoso.go.gov.br/
-5213053,GO,Mimoso de Goiás,prefeitura,3063,True,True,site-proprio,endereço,https://acessoainformacao.mimosodegoias.go.gov.br/cidadao/transparencia/mgservidores,https://mimosodegoias.go.gov.br
+5213053,GO,Mimoso de Goiás,prefeitura,3063,True,True,nucleogov,endereço,https://acessoainformacao.mimosodegoias.go.gov.br/cidadao/transparencia/mgservidores,https://mimosodegoias.go.gov.br
 5213087,GO,Minaçu,camara,8634,True,True,nucleogov,assinatura,https://acessoainformacao.minacu.go.leg.br/cidadao/transparencia/servidores_cnt,https://minacu.go.leg.br
 5213087,GO,Minaçu,prefeitura,3065,True,True,nucleogov,assinatura,https://acessoainformacao.minacu.go.gov.br/cidadao/transparencia/servidores_cnt,https://minacu.go.gov.br
 5213103,GO,Mineiros,camara,8639,True,True,nucleogov,assinatura,https://acessoainformacao.mineiros.go.leg.br/cidadao/transparencia/sgservidores,https://mineiros.go.leg.br
 5213103,GO,Mineiros,prefeitura,3070,True,True,outra:gdc.net.br,endereço,https://mineiros.gdc.net.br/sig/app.html#/transparencia/transparencia-folha-pagamento/,https://mineiros.go.gov.br/
 5213400,GO,Moiporá,camara,8680,True,True,megasoft,endereço,https://camaramoipora.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=06,https://moipora.go.leg.br/
-5213400,GO,Moiporá,prefeitura,3111,True,True,site-proprio,endereço,https://acessoainformacao.moipora.go.gov.br/cidadao/transparencia/servidores_sgp,https://moipora.go.gov.br/
+5213400,GO,Moiporá,prefeitura,3111,True,True,nucleogov,endereço,https://acessoainformacao.moipora.go.gov.br/cidadao/transparencia/servidores_sgp,https://moipora.go.gov.br/
 5213509,GO,Monte Alegre de Goiás,camara,8702,True,True,nucleogov,assinatura,https://acessoainformacao.montealegredegoias.go.leg.br/cidadao/transparencia/servidores_cnt,https://montealegredegoias.go.leg.br
 5213509,GO,Monte Alegre de Goiás,prefeitura,3133,True,True,nucleogov,assinatura,https://acessoainformacao.montealegre.go.gov.br/cidadao/transparencia/servidores_cnt,https://montealegre.go.gov.br
 5213707,GO,Montes Claros de Goiás,camara,8733,True,True,nucleogov,assinatura,https://acessoainformacao.montesclarosdegoias.go.leg.br/cidadao/transparencia/mgservidores,https://montesclarosdegoias.go.leg.br
@@ -1700,10 +1700,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5214861,GO,Nova Glória,prefeitura,3324,True,True,nucleogov,assinatura,https://acessoainformacao.novagloria.go.gov.br/cidadao/transparencia/mgservidores,https://novagloria.go.gov.br
 5214879,GO,Nova Iguaçu de Goiás,camara,8900,True,True,nucleogov,assinatura,https://acessoainformacao.novaiguacudegoias.go.leg.br/cidadao/transparencia/mgservidores,https://novaiguacudegoias.go.leg.br/
 5214879,GO,Nova Iguaçu de Goiás,prefeitura,3331,True,True,sem-link,endereço,,https://novaiguacu.go.gov.br/
-5214903,GO,Nova Roma,camara,8938,True,True,site-proprio,endereço,https://acessoainformacao.camaranovaroma.go.gov.br/cidadao/transparencia/mgservidores,https://camaranovaroma.go.gov.br/
+5214903,GO,Nova Roma,camara,8938,True,True,nucleogov,endereço,https://acessoainformacao.camaranovaroma.go.gov.br/cidadao/transparencia/mgservidores,https://camaranovaroma.go.gov.br/
 5214903,GO,Nova Roma,prefeitura,3369,True,True,nucleogov,assinatura,https://acessoainformacao.novaroma.go.gov.br/cidadao/transparencia/mgservidores,https://www.novaroma.go.gov.br
 5215009,GO,Nova Veneza,camara,8956,True,True,nucleogov,assinatura,https://acessoainformacao.novaveneza.go.leg.br/cidadao/transparencia/mgservidores,https://novaveneza.go.leg.br/
-5215009,GO,Nova Veneza,prefeitura,3387,True,True,site-proprio,endereço,https://acessoainformacao.novaveneza.go.gov.br/cidadao/transparencia/mgservidores,https://novaveneza.go.gov.br
+5215009,GO,Nova Veneza,prefeitura,3387,True,True,nucleogov,endereço,https://acessoainformacao.novaveneza.go.gov.br/cidadao/transparencia/mgservidores,https://novaveneza.go.gov.br
 5215207,GO,Novo Brasil,camara,8965,True,True,nucleogov,assinatura,https://acessoainformacao.novobrasil.go.leg.br/cidadao/transparencia/mgservidores,https://novobrasil.go.leg.br
 5215207,GO,Novo Brasil,prefeitura,3396,True,True,nucleogov,assinatura,https://acessoainformacao.novobrasil.go.gov.br/cidadao/transparencia/mgservidores,https://www.novobrasil.go.gov.br
 5215231,GO,Novo Gama,camara,8968,True,True,nucleogov,assinatura,https://acessoainformacao.novogama.go.leg.br/cidadao/transparencia/mgservidores,https://novogama.go.leg.br/
@@ -1711,7 +1711,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5215256,GO,Novo Planalto,camara,8984,True,True,nucleogov,assinatura,https://acessoainformacao.novoplanalto.go.leg.br/cidadao/transparencia/mgservidores,https://www.novoplanalto.go.leg.br
 5215256,GO,Novo Planalto,prefeitura,3415,True,True,nucleogov,assinatura,https://acessoainformacao.novoplanalto.go.gov.br/cidadao/transparencia/mgservidores,https://novoplanalto.go.gov.br/
 5215306,GO,Orizona,camara,9029,True,True,nucleogov,assinatura,https://acessoainformacao.camaradeorizona.go.gov.br/cidadao/transparencia/servidores_sgp,https://camaradeorizona.go.gov.br
-5215306,GO,Orizona,prefeitura,3460,True,True,site-proprio,endereço,https://acessoainformacao.orizona.go.gov.br/cidadao/transparencia/servidores_sgp,https://orizona.go.gov.br
+5215306,GO,Orizona,prefeitura,3460,True,True,nucleogov,endereço,https://acessoainformacao.orizona.go.gov.br/cidadao/transparencia/servidores_sgp,https://orizona.go.gov.br
 5215405,GO,Ouro Verde de Goiás,camara,9059,True,True,nucleogov,assinatura,https://acessoainformacao.ouroverdedegoias.go.leg.br/cidadao/transparencia/mgservidores,https://ouroverdedegoias.go.leg.br/
 5215405,GO,Ouro Verde de Goiás,prefeitura,3490,True,True,nucleogov,assinatura,https://acessoainformacao.ouroverdegoias.go.gov.br/cidadao/transparencia/mgservidores,https://ouroverdegoias.go.gov.br/
 5215504,GO,Ouvidor,camara,9062,True,True,nucleogov,assinatura,https://acessoainformacao.ouvidor.go.leg.br/cidadao/transparencia/mgservidores,https://ouvidor.go.leg.br/
@@ -1739,12 +1739,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5216908,GO,Pilar de Goiás,camara,9352,True,True,nucleogov,assinatura,https://acessoainformacao.camarapilar.go.gov.br/cidadao/transparencia/servidores_cnt,https://camarapilar.go.gov.br
 5216908,GO,Pilar de Goiás,prefeitura,3783,True,True,nucleogov,assinatura,https://acessoainformacao.pilar.go.gov.br/cidadao/transparencia/servidores_cnt,https://pilar.go.gov.br/
 5217104,GO,Piracanjuba,camara,9395,True,True,nucleogov,assinatura,https://acessoainformacao.piracanjuba.go.leg.br/cidadao/transparencia/servidores_cnt,https://piracanjuba.go.leg.br/
-5217104,GO,Piracanjuba,prefeitura,3826,True,True,site-proprio,endereço,https://acessoainformacao.piracanjuba.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.piracanjuba.go.gov.br
+5217104,GO,Piracanjuba,prefeitura,3826,True,True,nucleogov,endereço,https://acessoainformacao.piracanjuba.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.piracanjuba.go.gov.br
 5217203,GO,Piranhas,camara,9410,True,True,nucleogov,assinatura,https://acessoainformacao.piranhas.go.leg.br/cidadao/transparencia/mgservidores,https://piranhas.go.leg.br
 5217203,GO,Piranhas,prefeitura,3841,True,True,nucleogov,assinatura,https://acessoainformacao.piranhas.go.gov.br/cidadao/transparencia/servidores_cnt,https://piranhas.go.gov.br/
 5217302,GO,Pirenópolis,camara,9425,True,True,nucleogov,assinatura,https://acessoainformacao.pirenopolis.go.leg.br/cidadao/transparencia/sgservidores,https://pirenopolis.go.leg.br/
 5217302,GO,Pirenópolis,prefeitura,3856,True,True,nucleogov,assinatura,https://acessoainformacao.pirenopolis.go.gov.br/cidadao/transparencia/servidores_sgp,https://pirenopolis.go.gov.br/
-5217401,GO,Pires do Rio,camara,9426,True,True,site-camara,endereço,https://acessoainformacao.piresdorio.go.leg.br/cidadao/transparencia/sgservidores,https://piresdorio.go.leg.br/
+5217401,GO,Pires do Rio,camara,9426,True,True,nucleogov,endereço,https://acessoainformacao.piresdorio.go.leg.br/cidadao/transparencia/sgservidores,https://piresdorio.go.leg.br/
 5217401,GO,Pires do Rio,prefeitura,3857,True,True,nucleogov,assinatura,https://acessoainformacao.piresdorio.go.gov.br/cidadao/transparencia/servidores_cnt,https://piresdorio.go.gov.br
 5217609,GO,Planaltina,camara,9442,True,True,nucleogov,assinatura,https://acessoainformacao.planaltina.go.leg.br/cidadao/transparencia/servidores_sgp,https://planaltina.go.leg.br/
 5217609,GO,Planaltina,prefeitura,3873,True,True,nucleogov,assinatura,https://acessoainformacao.planaltina.go.gov.br/cidadao/transparencia/servidores_sgp,https://planaltina.go.gov.br/
@@ -1760,7 +1760,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5218300,GO,Posse,prefeitura,3981,True,True,nucleogov,assinatura,https://acessoainformacao.posse.go.gov.br/cidadao/transparencia/servidores_cnt,https://posse.go.gov.br/
 5218391,GO,Professor Jamil,camara,9613,True,True,nucleogov,assinatura,https://acessoainformacao.professorjamil.go.leg.br/cidadao/transparencia/mgservidores,https://professorjamil.go.leg.br/
 5218391,GO,Professor Jamil,prefeitura,4044,True,True,nucleogov,assinatura,https://acessoainformacao.professorjamil.go.gov.br/cidadao/transparencia/mgservidores,https://professorjamil.go.gov.br/
-5218508,GO,Quirinópolis,camara,9653,True,True,site-camara,endereço,https://acessoainformacao.quirinopolis.go.leg.br/cidadao/transparencia/servidores_cnt,https://quirinopolis.go.leg.br
+5218508,GO,Quirinópolis,camara,9653,True,True,nucleogov,endereço,https://acessoainformacao.quirinopolis.go.leg.br/cidadao/transparencia/servidores_cnt,https://quirinopolis.go.leg.br
 5218508,GO,Quirinópolis,prefeitura,4084,True,True,nucleogov,assinatura,https://acessoainformacao.quirinopolis.go.gov.br/cidadao/transparencia/servidores_cnt,https://quirinopolis.go.gov.br
 5218607,GO,Rialma,camara,9725,True,True,nucleogov,assinatura,https://acessoainformacao.camararialma.go.gov.br/cidadao/transparencia/mgservidores,https://camararialma.go.gov.br/
 5218607,GO,Rialma,prefeitura,4156,True,True,nucleogov,assinatura,http://acessoainformacao.rialma.go.gov.br/cidadao/transparencia/servidores_cnt,https://rialma.go.gov.br
@@ -1777,17 +1777,17 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5219100,GO,Santa Bárbara de Goiás,camara,9917,True,True,nucleogov,assinatura,https://acessoainformacao.santabarbaradegoias.go.leg.br/cidadao/transparencia/servidores_sgp,https://santabarbaradegoias.go.leg.br
 5219100,GO,Santa Bárbara de Goiás,prefeitura,4348,True,True,nucleogov,assinatura,https://acessoainformacao.santabarbaradegoias.go.gov.br/cidadao/transparencia/servidores_sgp,https://santabarbaradegoias.go.gov.br/
 5219209,GO,Santa Cruz de Goiás,camara,9942,True,True,site-camara,endereço,https://transparencia.santacruzdegoias.go.leg.br/listagem?tipo=estrutura-remuneracao,https://santacruzdegoias.go.leg.br/
-5219209,GO,Santa Cruz de Goiás,prefeitura,4373,True,True,site-proprio,endereço,https://acessoainformacao.santacruzdegoias.go.gov.br/cidadao/transparencia/mgservidores,https://santacruzdegoias.go.gov.br/
+5219209,GO,Santa Cruz de Goiás,prefeitura,4373,True,True,nucleogov,endereço,https://acessoainformacao.santacruzdegoias.go.gov.br/cidadao/transparencia/mgservidores,https://santacruzdegoias.go.gov.br/
 5219258,GO,Santa Fé de Goiás,camara,9957,True,True,nucleogov,assinatura,https://acessoainformacao.santafedegoias.go.leg.br/cidadao/transparencia/servidores_cnt,https://santafedegoias.go.leg.br
 5219258,GO,Santa Fé de Goiás,prefeitura,4388,True,True,nucleogov,assinatura,https://acessoainformacao.santafedegoias.go.gov.br/cidadao/transparencia/mgservidores,https://santafedegoias.go.gov.br
 5219308,GO,Santa Helena de Goiás,camara,9969,True,True,nucleogov,assinatura,https://acessoainformacao.legislativoshego.go.gov.br/cidadao/transparencia/servidores_frl,https://www.legislativoshego.go.gov.br/
 5219308,GO,Santa Helena de Goiás,prefeitura,4400,True,True,nucleogov,assinatura,https://acessoainformacao.santahelena.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.santahelena.go.gov.br
-5219357,GO,Santa Isabel,camara,9975,True,True,site-proprio,endereço,https://acessoainformacao.camarasantaisabel.go.gov.br/cidadao/transparencia/mgservidores,https://camarasantaisabel.go.gov.br/
+5219357,GO,Santa Isabel,camara,9975,True,True,nucleogov,endereço,https://acessoainformacao.camarasantaisabel.go.gov.br/cidadao/transparencia/mgservidores,https://camarasantaisabel.go.gov.br/
 5219357,GO,Santa Isabel,prefeitura,4406,True,True,nucleogov,assinatura,https://acessoainformacao.santaisabel.go.gov.br/cidadao/transparencia/mgservidores,https://santaisabel.go.gov.br
 5219407,GO,Santa Rita do Araguaia,camara,10058,True,True,nucleogov,assinatura,https://acessoainformacao.santaritadoaraguaia.go.leg.br/cidadao/transparencia/mgservidores,https://santaritadoaraguaia.go.leg.br
 5219407,GO,Santa Rita do Araguaia,prefeitura,4489,True,True,nucleogov,assinatura,https://acessoainformacao.santaritadoaraguaia.go.gov.br/cidadao/transparencia/mgservidores,https://santaritadoaraguaia.go.gov.br
 5219456,GO,Santa Rita do Novo Destino,camara,10061,True,True,nucleogov,assinatura,https://acessoainformacao.santaritadonovodestino.go.leg.br/cidadao/transparencia/mgservidores,https://santaritadonovodestino.go.leg.br
-5219456,GO,Santa Rita do Novo Destino,prefeitura,4492,True,True,site-proprio,endereço,https://acessoainformacao.santaritadonovodestino.go.gov.br/cidadao/transparencia/mgservidores,https://www.santaritadonovodestino.go.gov.br/
+5219456,GO,Santa Rita do Novo Destino,prefeitura,4492,True,True,nucleogov,endereço,https://acessoainformacao.santaritadonovodestino.go.gov.br/cidadao/transparencia/mgservidores,https://www.santaritadonovodestino.go.gov.br/
 5219506,GO,Santa Rosa de Goiás,camara,10069,True,True,nucleogov,assinatura,https://acessoainformacao.santarosadegoias.go.leg.br/transparencia/servidores_cnt,https://santarosadegoias.go.leg.br/
 5219506,GO,Santa Rosa de Goiás,prefeitura,4500,True,True,nucleogov,assinatura,https://acessoainformacao.santarosa.go.gov.br/cidadao/transparencia/servidores_cnt,https://santarosa.go.gov.br
 5219605,GO,Santa Tereza de Goiás,camara,10081,True,True,nucleogov,assinatura,https://acessoainformacao.santaterezadegoias.go.leg.br/cidadao/transparencia/servidores_sgp,https://santaterezadegoias.go.leg.br/
@@ -1798,7 +1798,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5219712,GO,Santo Antônio da Barra,prefeitura,4538,True,True,nucleogov,assinatura,https://acessoainformacao.santoantoniodabarra.go.gov.br/cidadao/transparencia/mgservidores,https://santoantoniodabarra.go.gov.br/
 5219738,GO,Santo Antônio de Goiás,camara,10111,True,True,megasoft,endereço,https://camarasantoantoniodegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://www.camarasantoantoniodegoias.go.gov.br/
 5219738,GO,Santo Antônio de Goiás,prefeitura,4542,True,True,nucleogov,assinatura,https://acessoainformacao.santoantoniodegoias.go.gov.br/cidadao/transparencia/mgservidores,https://santoantoniodegoias.go.gov.br
-5219753,GO,Santo Antônio do Descoberto,camara,10121,True,True,fora-do-ar,visita,https://acessoainformacao.camarasad.go.gov.br/cidadao/transparencia/padraoremuneratorio,https://camarasad.go.gov.br/
+5219753,GO,Santo Antônio do Descoberto,camara,10121,True,True,nucleogov,endereço,https://acessoainformacao.camarasad.go.gov.br/cidadao/transparencia/padraoremuneratorio,https://camarasad.go.gov.br/
 5219753,GO,Santo Antônio do Descoberto,prefeitura,4552,True,True,outra:disponibilizadas.,endereço,disponibilizadas.,https://santoantoniododescoberto.go.gov.br
 5220454,GO,Senador Canedo,camara,10532,True,True,nucleogov,assinatura,https://acessoainformacao.senadorcanedo.go.leg.br/cidadao/transparencia/servidores_cnt,https://senadorcanedo.go.leg.br
 5220454,GO,Senador Canedo,prefeitura,4963,True,True,nucleogov,assinatura,https://acessoainformacao.senadorcanedo.go.gov.br/cidadao/transparencia/servidores_frl,https://senadorcanedo.go.gov.br/
@@ -1809,7 +1809,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5220686,GO,Simolândia,camara,10626,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=01508,https://www.simolandia.go.leg.br/
 5220686,GO,Simolândia,prefeitura,5057,True,True,site-proprio,endereço,https://transparencia.simolandia.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://simolandia.go.gov.br/
 5219803,GO,São Domingos,camara,10184,True,True,outra:centi.com.br,endereço,https://camarasaodomingos.centi.com.br/servidor/remuneracao,https://saodomingos.go.leg.br/
-5219803,GO,São Domingos,prefeitura,4615,True,True,site-proprio,endereço,http://acessoainformacao.saodomingos.go.gov.br/cidadao/transparencia/servidores_cnt,https://saodomingos.go.gov.br
+5219803,GO,São Domingos,prefeitura,4615,True,True,nucleogov,endereço,http://acessoainformacao.saodomingos.go.gov.br/cidadao/transparencia/servidores_cnt,https://saodomingos.go.gov.br
 5219902,GO,São Francisco de Goiás,camara,10212,True,True,nucleogov,assinatura,https://acessoainformacao.saofranciscodegoias.go.leg.br/cidadao/transparencia/servidores_sgp,https://saofranciscodegoias.go.leg.br/
 5219902,GO,São Francisco de Goiás,prefeitura,4643,True,True,nucleogov,assinatura,https://acessoainformacao.saofranciscodegoias.go.gov.br/cidadao/transparencia/servidores_sgp,https://saofranciscodegoias.go.gov.br/
 5220009,GO,São João d'Aliança,camara,10260,True,True,site-camara,endereço,https://transparencia.saojoaodalianca.go.leg.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://saojoaodalianca.go.leg.br/
@@ -1817,26 +1817,26 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5220058,GO,São João da Paraúna,camara,10262,True,True,megasoft,endereço,https://camarasaojoaodaparauna.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://saojoaodaparauna.go.leg.br/
 5220058,GO,São João da Paraúna,prefeitura,4693,True,True,megasoft,endereço,https://saojoaodaparauna.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=06,https://www.saojoaodaparauna.go.gov.br/
 5220157,GO,São Luiz do Norte,camara,10385,True,True,nucleogov,assinatura,https://acessoainformacao.saoluizdonorte.go.leg.br/cidadao/transparencia/mgservidores,https://saoluizdonorte.go.leg.br/
-5220157,GO,São Luiz do Norte,prefeitura,4816,True,True,site-proprio,endereço,https://acessoainformacao.saoluizdonorte.go.gov.br/cidadao/transparencia/mgservidores,https://saoluizdonorte.go.gov.br
+5220157,GO,São Luiz do Norte,prefeitura,4816,True,True,nucleogov,endereço,https://acessoainformacao.saoluizdonorte.go.gov.br/cidadao/transparencia/mgservidores,https://saoluizdonorte.go.gov.br
 5220108,GO,São Luís de Montes Belos,camara,10379,True,True,nucleogov,assinatura,https://acessoainformacao.saoluisdemontesbelos.go.leg.br/cidadao/transparencia/servidores_cnt,https://saoluisdemontesbelos.go.leg.br
 5220108,GO,São Luís de Montes Belos,prefeitura,4810,True,True,nucleogov,assinatura,https://acessoainformacao.saoluisdemontesbelos.go.gov.br/cidadao/transparencia/servidores_cnt,https://saoluisdemontesbelos.go.gov.br/
 5220207,GO,São Miguel do Araguaia,camara,10407,True,True,nucleogov,assinatura,https://acessoainformacao.saomigueldoaraguaia.go.leg.br/cidadao/transparencia/servidores_cnt,https://www.saomigueldoaraguaia.go.leg.br/
-5220207,GO,São Miguel do Araguaia,prefeitura,4838,True,True,site-proprio,endereço,https://acessoainformacao.saomigueldoaraguaia.go.gov.br/cidadao/transparencia/servidores_cnt,https://saomigueldoaraguaia.go.gov.br/
+5220207,GO,São Miguel do Araguaia,prefeitura,4838,True,True,nucleogov,endereço,https://acessoainformacao.saomigueldoaraguaia.go.gov.br/cidadao/transparencia/servidores_cnt,https://saomigueldoaraguaia.go.gov.br/
 5220264,GO,São Miguel do Passa Quatro,camara,10414,True,True,megasoft,endereço,https://camarasaomigueldopassaquatro.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://saomigueldopassaquatro.go.leg.br/
 5220264,GO,São Miguel do Passa Quatro,prefeitura,4845,True,True,nucleogov,assinatura,https://acessoainformacao.saomigueldopassaquatro.go.gov.br/cidadao/transparencia/mgservidores,https://saomigueldopassaquatro.go.gov.br/
 5220280,GO,São Patrício,camara,10420,True,True,nucleogov,assinatura,https://acessoainformacao.saopatricio.go.leg.br/cidadao/transparencia/mgservidores,https://saopatricio.go.leg.br
 5220280,GO,São Patrício,prefeitura,4851,True,True,nucleogov,assinatura,https://acessoainformacao.saopatricio.go.gov.br/cidadao/transparencia/servidores_sgp,https://saopatricio.go.gov.br
-5220405,GO,São Simão,camara,10475,True,True,site-camara,endereço,https://acessoainformacao.saosimao.go.leg.br/cidadao/transparencia/servidores_cnt,https://saosimao.go.leg.br/
-5220405,GO,São Simão,prefeitura,4906,True,True,site-proprio,endereço,https://acessoainformacao.saosimao.go.gov.br/cidadao/transparencia/servidores_cnt,https://saosimao.go.gov.br
+5220405,GO,São Simão,camara,10475,True,True,nucleogov,endereço,https://acessoainformacao.saosimao.go.leg.br/cidadao/transparencia/servidores_cnt,https://saosimao.go.leg.br/
+5220405,GO,São Simão,prefeitura,4906,True,True,nucleogov,endereço,https://acessoainformacao.saosimao.go.gov.br/cidadao/transparencia/servidores_cnt,https://saosimao.go.gov.br
 5220702,GO,Sítio d'Abadia,camara,10634,False,False,nucleogov,assinatura,https://acessoainformacao.sitiodabadia.go.leg.br/cidadao/transparencia/mgservidores,https://sitiodabadia.go.leg.br
-5220702,GO,Sítio d'Abadia,prefeitura,5065,True,True,site-proprio,endereço,https://acessoainformacao.sitiodabadia.go.gov.br/cidadao/transparencia/mgservidores,https://www.sitiodabadia.go.gov.br
+5220702,GO,Sítio d'Abadia,prefeitura,5065,True,True,nucleogov,endereço,https://acessoainformacao.sitiodabadia.go.gov.br/cidadao/transparencia/mgservidores,https://www.sitiodabadia.go.gov.br
 5221007,GO,Taquaral de Goiás,camara,10736,True,True,nucleogov,assinatura,https://acessoainformacao.camarataquaral.go.gov.br/cidadao/transparencia/mgservidores,https://www.camarataquaral.go.gov.br/
-5221007,GO,Taquaral de Goiás,prefeitura,5167,True,True,site-proprio,endereço,https://acessoainformacao.taquaral.go.gov.br/cidadao/transparencia/servidores_cnt,https://taquaral.go.gov.br
+5221007,GO,Taquaral de Goiás,prefeitura,5167,True,True,nucleogov,endereço,https://acessoainformacao.taquaral.go.gov.br/cidadao/transparencia/servidores_cnt,https://taquaral.go.gov.br
 5221080,GO,Teresina de Goiás,camara,10779,True,True,nucleogov,assinatura,http://acessoainformacao.teresinadegoias.go.leg.br/cidadao/transparencia/mgservidores,https://teresinadegoias.go.leg.br
 5221080,GO,Teresina de Goiás,prefeitura,5210,True,True,nucleogov,assinatura,https://acessoainformacao.teresinadegoias.go.gov.br/cidadao/transparencia/mgservidores,https://www.teresinadegoias.go.gov.br/
 5221197,GO,Terezópolis de Goiás,camara,10782,True,True,nucleogov,assinatura,https://acessoainformacao.terezopolis.go.leg.br/cidadao/transparencia/mgservidores,https://terezopolis.go.leg.br/
 5221197,GO,Terezópolis de Goiás,prefeitura,5213,True,True,site-proprio,endereço,https://transparencia.terezopolis.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://terezopolis.go.gov.br/
-5221403,GO,Trindade,camara,10867,True,True,site-proprio,endereço,https://acessoainformacao.camaratrindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.camaratrindade.go.gov.br/
+5221403,GO,Trindade,camara,10867,True,True,nucleogov,endereço,https://acessoainformacao.camaratrindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.camaratrindade.go.gov.br/
 5221403,GO,Trindade,prefeitura,5298,True,True,nucleogov,assinatura,https://acessoainformacao.trindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://trindade.go.gov.br
 5221452,GO,Trombas,camara,10874,True,True,nucleogov,assinatura,https://acessoainformacao.camaramunicipaldetrombas.go.gov.br/cidadao/transparencia/mgservidores,https://camaramunicipaldetrombas.go.gov.br/
 5221452,GO,Trombas,prefeitura,5305,True,True,site-proprio,endereço,https://trombas.go.gov.br/transparencia/servidores,https://trombas.go.gov.br/
@@ -1847,23 +1847,23 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5221502,GO,Turvânia,camara,10908,True,True,nucleogov,assinatura,https://acessoainformacao.turvania.go.leg.br/cidadao/transparencia/mgservidores,https://turvania.go.leg.br
 5221502,GO,Turvânia,prefeitura,5339,True,True,nucleogov,assinatura,https://acessoainformacao.turvania.go.gov.br/cidadao/transparencia/mgservidores,https://www.turvania.go.gov.br/
 5221577,GO,Uirapuru,camara,10933,True,True,nucleogov,assinatura,https://acessoainformacao.uirapuru.go.leg.br/cidadao/transparencia/servidores_cnt,https://uirapuru.go.leg.br/
-5221577,GO,Uirapuru,prefeitura,5364,True,True,site-proprio,endereço,http://acessoainformacao.uirapuru.go.gov.br/cidadao/transparencia/servidores_cnt,https://uirapuru.go.gov.br
+5221577,GO,Uirapuru,prefeitura,5364,True,True,nucleogov,endereço,http://acessoainformacao.uirapuru.go.gov.br/cidadao/transparencia/servidores_cnt,https://uirapuru.go.gov.br
 5221700,GO,Uruana,camara,10963,True,True,megasoft,endereço,https://camarauruana.megasofttransparencia.com.br/orgaos-e-servidores/estrutura-de-remuneracao,https://camarauruana.go.gov.br/
 5221700,GO,Uruana,prefeitura,5394,True,True,nucleogov,assinatura,https://acessoainformacao.uruana.go.gov.br/cidadao/transparencia/mgservidores,https://uruana.go.gov.br
 5221601,GO,Uruaçu,camara,10962,True,True,nucleogov,assinatura,https://acessoainformacao.camarauruacu.go.gov.br/cidadao/transparencia/mgservidores,https://camarauruacu.go.gov.br/
-5221601,GO,Uruaçu,prefeitura,5393,True,True,fora-do-ar,visita,https://acessoainformacao.uruacu.go.gov.br/cidadao/transparencia/mgservidores,https://uruacu.go.gov.br
+5221601,GO,Uruaçu,prefeitura,5393,True,True,nucleogov,endereço,https://acessoainformacao.uruacu.go.gov.br/cidadao/transparencia/mgservidores,https://uruacu.go.gov.br
 5221809,GO,Urutaí,camara,10980,True,True,nucleogov,assinatura,https://acessoainformacao.urutai.go.leg.br/cidadao/transparencia/mgservidores,https://urutai.go.leg.br
 5221809,GO,Urutaí,prefeitura,5411,True,True,nucleogov,assinatura,https://acessoainformacao.urutai.go.gov.br/cidadao/transparencia/mgservidores,https://urutai.go.gov.br/
 5221858,GO,Valparaíso de Goiás,camara,10996,True,True,site-proprio,endereço,https://transparencia.camaravalparaiso.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://camaravalparaiso.go.gov.br/
 5221858,GO,Valparaíso de Goiás,prefeitura,5427,True,True,nucleogov,assinatura,https://acessoainformacao.valparaisodegoias.go.gov.br/cidadao/transparencia/sgservidores,https://valparaisodegoias.go.gov.br
 5221908,GO,Varjão,camara,11010,True,True,nucleogov,assinatura,https://acessoainformacao.varjao.go.leg.br/cidadao/transparencia/servidores_cnt,https://www.varjao.go.leg.br
-5221908,GO,Varjão,prefeitura,5441,True,True,fora-do-ar,visita,https://acessoainformacao.varjao.go.gov.br/cidadao/transparencia/servidores_cnt,https://varjao.go.gov.br
+5221908,GO,Varjão,prefeitura,5441,True,True,nucleogov,endereço,https://acessoainformacao.varjao.go.gov.br/cidadao/transparencia/servidores_cnt,https://varjao.go.gov.br
 5222005,GO,Vianópolis,camara,11057,True,True,nucleogov,assinatura,https://acessoainformacao.camaravianopolis.go.gov.br/cidadao/transparencia/mgservidores,https://camaravianopolis.go.gov.br/
 5222005,GO,Vianópolis,prefeitura,5488,True,True,outra:transparencia,endereço,transparencia/mgservidores,https://vianopolis.go.gov.br/
 5222054,GO,Vicentinópolis,camara,11061,True,True,site-proprio,endereço,https://www.camaravicentinopolis.go.gov.br/transparencia/api/recursos-humanos/servidores-autoridades-e-membros,https://www.camaravicentinopolis.go.gov.br/
-5222054,GO,Vicentinópolis,prefeitura,5492,True,True,site-proprio,endereço,https://acessoainformacao.vicentinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://vicentinopolis.go.gov.br/
+5222054,GO,Vicentinópolis,prefeitura,5492,True,True,nucleogov,endereço,https://acessoainformacao.vicentinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://vicentinopolis.go.gov.br/
 5222203,GO,Vila Boa,camara,11073,True,True,nucleogov,assinatura,https://acessoainformacao.vilaboa.go.leg.br/cidadao/transparencia/folhas,https://vilaboa.go.leg.br
-5222203,GO,Vila Boa,prefeitura,5504,True,True,fora-do-ar,visita,https://acessoainformacao.vilaboa.go.gov.br/cidadao/transparencia/mgservidores,https://www.vilaboa.go.gov.br/
+5222203,GO,Vila Boa,prefeitura,5504,True,True,nucleogov,endereço,https://acessoainformacao.vilaboa.go.gov.br/cidadao/transparencia/mgservidores,https://www.vilaboa.go.gov.br/
 5222302,GO,Vila Propício,camara,11082,True,True,nucleogov,assinatura,https://acessoainformacao.vilapropicio.go.leg.br/cidadao/transparencia/mgservidores,https://vilapropicio.go.leg.br/
 5222302,GO,Vila Propício,prefeitura,5513,True,True,nucleogov,assinatura,https://acessoainformacao.vilapropicio.go.gov.br/cidadao/transparencia/mgservidores,https://vilapropicio.go.gov.br/
 5200175,GO,Água Fria de Goiás,camara,5627,True,True,nucleogov,assinatura,https://acessoainformacao.aguafriadegoias.go.leg.br/cidadao/transparencia/mgservidores,https://aguafriadegoias.go.leg.br
@@ -3274,7 +3274,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3144508,MG,Nazareno,camara,8820,True,True,site-proprio,endereço,https://pt.camaranazareno.mg.gov.br/Folha,https://camaranazareno.mg.gov.br/
 3144508,MG,Nazareno,prefeitura,3251,True,True,site-proprio,endereço,https://pt.nazareno.mg.gov.br/Folha,https://www.nazareno.mg.gov.br/
 3144607,MG,Nepomuceno,camara,8826,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-nepomuceno,https://nepomuceno.mg.leg.br/
-3144607,MG,Nepomuceno,prefeitura,3257,True,True,site-proprio,endereço,https://acessoainformacao.nepomuceno.mg.gov.br/cidadao/transparencia/folhas,https://www.nepomuceno.mg.gov.br/
+3144607,MG,Nepomuceno,prefeitura,3257,True,True,nucleogov,endereço,https://acessoainformacao.nepomuceno.mg.gov.br/cidadao/transparencia/folhas,https://www.nepomuceno.mg.gov.br/
 3144656,MG,Ninheira,camara,8835,False,False,sem-link,endereço,,https://camaraninheira.mg.gov.br/
 3144656,MG,Ninheira,prefeitura,3266,True,True,outra:contassconsultoria.com.br,endereço,https://transparencia.pmninheira.contassconsultoria.com.br/folhadepagamentos/moredetails/490700,https://ninheira.mg.gov.br/secretarias/
 3144672,MG,Nova Belém,camara,8867,True,False,site-proprio,endereço,https://www.camaranovabelem.mg.gov.br/,https://www.camaranovabelem.mg.gov.br/
@@ -10120,7 +10120,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1707553,TO,Fátima,prefeitura,1747,True,True,site-proprio,endereço,https://transparencia.fatima.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.fatima.to.gov.br/
 1708304,TO,Goianorte,camara,7498,True,True,site-camara,endereço,https://www.goianorte.to.leg.br//transparencia/api/recursos-humanos/servidores-autoridades-e-membros,https://www.goianorte.to.leg.br//
 1708304,TO,Goianorte,prefeitura,1929,True,True,site-proprio,endereço,https://www.goianorte.to.gov.br/transparencia/api/recursos-humanos/servidores-autoridades-e-membros?,https://www.goianorte.to.gov.br/
-1709005,TO,Goiatins,camara,7500,True,True,fora-do-ar,visita,https://acessoainformacao.goiatins.to.leg.br/cidadao/transparencia/mgservidores,https://goiatins.to.leg.br
+1709005,TO,Goiatins,camara,7500,True,True,nucleogov,endereço,https://acessoainformacao.goiatins.to.leg.br/cidadao/transparencia/mgservidores,https://goiatins.to.leg.br
 1709005,TO,Goiatins,prefeitura,1931,True,True,nucleogov,assinatura,https://acessoainformacao.goiatins.to.gov.br/cidadao/transparencia/mgservidores,https://goiatins.to.gov.br
 1709302,TO,Guaraí,camara,7576,True,True,site-camara,endereço,https://www.guarai.to.leg.br/transparencia/api/recursos-humanos/servidores-autoridades-e-membros,https://www.guarai.to.leg.br/
 1709302,TO,Guaraí,prefeitura,2007,True,False,site-proprio,endereço,https://guarai.to.gov.br/transparencia/principal/recursos-humanos-e-diarias/,https://guarai.to.gov.br/transparencia/
@@ -10287,4 +10287,4 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1722081,TO,Wanderlândia,camara,11118,False,False,megasoft,assinatura,https://wanderlandia.to.leg.br/transparencia/folha-de-pagamento/,https://wanderlandia.to.leg.br/
 1722081,TO,Wanderlândia,prefeitura,5549,True,True,nucleogov,assinatura,https://acessoainformacao.wanderlandia.to.gov.br/cidadao/transparencia/mgservidores,https://wanderlandia.to.gov.br
 1722107,TO,Xambioá,camara,11125,True,True,outra:7focus.inf.br,endereço,https://cmxambioa.7focus.inf.br/cmxambioa/#/portal-transparencia/menu-transparencia/portal-folha-pagamento,https://xambioa.to.leg.br/portal-da-transparencia/
-1722107,TO,Xambioá,prefeitura,5556,True,True,fora-do-ar,visita,https://acessoainformacao.xambioa.to.gov.br/cidadao/transparencia/mgservidores,https://xambioa.to.gov.br
+1722107,TO,Xambioá,prefeitura,5556,True,True,nucleogov,endereço,https://acessoainformacao.xambioa.to.gov.br/cidadao/transparencia/mgservidores,https://xambioa.to.gov.br

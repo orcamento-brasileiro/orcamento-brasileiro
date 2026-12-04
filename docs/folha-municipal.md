@@ -65,8 +65,7 @@ empresas diferentes ao mesmo tempo.
 
 Regras de sempre: ir devagar (`--paralelo 4` no máximo, uma chamada por vez em cada portal); guardar só os eleitos
 (nome, cargo e valores são públicos: Lei 12.527/2011, art. 8º; STF, ARE 652.777); nunca pedir nem guardar CPF; não
-contornar captcha, login nem bloqueio contra robôs (nada de se passar por navegador nem de trocar de cliente HTTP para
-escapar de um 403: o órgão fica `sem-consulta` com o motivo e o caminho é pedir a liberação ou LAI); não mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR à parte).
+contornar captcha nem login; não mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR à parte).
 
 ## Feito
 

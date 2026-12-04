@@ -122,11 +122,15 @@ class Codigos(unittest.TestCase):
         h = ('<a href="https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=cm_ibicoara&#038;empenho#">'
              '<a href="https://www.fatorsistemas.com.br/fatorrh/index.php?pm=pmeuclidesdacunha">')
         self.assertEqual(fator.codigos_da_pagina(h), ["cm_ibicoara", "pm_euclidesdacunha", "pmeuclidesdacunha"])
+        self.assertEqual(fator.codigos_da_pagina('<a href="https://fatorrh.fatorsistemas.com.br?pm=pmvereda">'),
+                         ["pm_vereda", "pmvereda"])
 
     def test_confere(self):
         self.assertTrue(fator.confere("PREFEITURA MUNICIPAL DE ABARÉ", ABARE))
         self.assertFalse(fator.confere("CÂMARA MUNICIPAL DE ABARÉ", ABARE))
         self.assertFalse(fator.confere("PREFEITURA MUNICIPAL DE ARACI", ABARE))
+        self.assertTrue(fator.confere("CÂMARA MUNICIPAL DE VARZEA DO ROÇA",
+                                      {"municipio": "Várzea da Roça", "orgao": "camara"}))
         self.assertTrue(fator.confere("PREFEITURA MUNICIPAL DE VARZEA DA ROÇA",
                                       {"municipio": "Várzea da Roça", "orgao": "prefeitura"}))
 
@@ -174,6 +178,20 @@ class Coletar(unittest.TestCase):
         self.assertEqual([x.situacao for x in linhas], [
             "Agente Político", "Agente Político; outra folha no mês (13º ou complementar)",
             "Agente Político; desligado em 08/11/2026"])
+
+    def test_ultimo_mes_parcial(self):
+        # dezembro só com secretários (folha parcial): os regimes dos eleitos vêm de novembro
+        f = FatorFalso({"pm_abare": "PREFEITURA MUNICIPAL DE ABARÉ"},
+                       {(2026, 12): [SECRETARIO], (2026, 11): [PREFEITO, SECRETARIO, VIGIA]})
+        linhas, resumo = fator.coletar(ABARE, 2, f, hoje=self.HOJE)
+        self.assertEqual(resumo["ultimo_mes"], "2026-12")
+        self.assertEqual([(x.competencia, x.nome) for x in linhas], [("2026-11", "FULANO DE TAL")])
+
+    def test_camara_com_folha_da_prefeitura(self):
+        # o código da Câmara devolve a folha da prefeitura: prefeito e vice não contam como eleitos da Câmara
+        camara = dict(ABARE, orgao="camara", link=ABARE["link"].replace("pm_abare", "cm_abare"))
+        f = FatorFalso({"cm_abare": "CÂMARA MUNICIPAL DE ABARÉ"}, {(2026, 11): [PREFEITO, VICE_SECRETARIO]})
+        self.assertEqual(fator.coletar(camara, 2, f, hoje=self.HOJE)[0], [])
 
     def test_site_proprio(self):
         site = "https://www.banzae.ba.gov.br/pagina/43/folha-de-pagamento"

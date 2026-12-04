@@ -32,10 +32,12 @@ CODIGOS_CONHECIDOS = {
     ("2933059", "prefeitura"): "pm_varzea_da_roca",  # Várzea da Roça: idem
 }
 
-_ID = re.compile(r"fatorsistemas\.com\.br/[^\"'\s<>]*?[?&](?:amp;|#038;)?id=([A-Za-z0-9_\-]+)", re.I)
-_FATORRH = re.compile(r"fatorsistemas\.com\.br/[^\"'\s<>]*?[?&](pm|cm)=(?:pm|cm)?([a-z0-9_]+)", re.I)
+_ID = re.compile(r"fatorsistemas\.com\.br[^\"'\s<>]*?[?&](?:amp;|#038;)?id=([A-Za-z0-9_\-]+)", re.I)
+_FATORRH = re.compile(r"fatorsistemas\.com\.br[^\"'\s<>]*?[?&](pm|cm)=(?:pm|cm)?([a-z0-9_]+)", re.I)
 _REGIME_POLITICO = re.compile(r"agente\s*pol|pol[ií]tic|eletiv|mandato|subs[ií]dio", re.I)
+_LIGACAO = {"DA", "DE", "DO", "DAS", "DOS", "E"}
 MESES_PROCURA = 14   # até quantos meses para trás procurar o último mês publicado
+MESES_REGIME = 4     # até quantos meses (a partir do último) ler inteiros para achar o regime dos eleitos
 
 
 class Fator:
@@ -147,9 +149,11 @@ def codigos_da_pagina(h: str) -> list[str]:
 
 def confere(nome_orgao: str, orgao: dict) -> bool:
     """O nome mostrado pelo portal é do órgão do orgaos.csv (mesma cidade, Câmara × prefeitura)?"""
-    n = re.sub(r"[^A-Z ]", " ", sem_acento(nome_orgao))
-    cidade = re.sub(r"[^A-Z ]", " ", sem_acento(orgao["municipio"]))
-    if " ".join(cidade.split()) not in " ".join(n.split()):
+    def palavras(t: str) -> str:   # sem "da/de/do": o portal escreve "VARZEA DO ROÇA" para Várzea da Roça
+        return " ".join(w for w in re.sub(r"[^A-Z ]", " ", sem_acento(t)).split() if w not in _LIGACAO)
+
+    n = palavras(nome_orgao)
+    if f" {palavras(orgao['municipio'])} " not in f" {n} ":
         return False
     camara = bool(re.search(r"CAMARA|LEGISLATIV", n))
     return camara == (orgao["orgao"] == "camara")
@@ -188,6 +192,9 @@ def coletar(orgao: dict, meses: int, f: Fator | None = None, hoje: date | None =
     hoje = hoje or date.today()
     codigo, _, regimes = achar_codigo(f, orgao)
     politico = next((c for r, c in regimes.items() if _REGIME_POLITICO.search(r)), None)
+    # A Câmara só tem vereadores e a prefeitura só prefeito e vice. Há código de Câmara que devolve a folha da
+    # prefeitura (Ponto Novo): assim ela não entra duas vezes.
+    aceitos = {"vereador"} if orgao["orgao"] == "camara" else {"prefeito", "vice-prefeito"}
 
     # 1. O último mês publicado (primeiro pelo regime de agente político, que é leve; senão, a folha toda).
     ultimo, cache = None, {}
@@ -207,10 +214,16 @@ def coletar(orgao: dict, meses: int, f: Fator | None = None, hoje: date | None =
         raise SemConsulta(f"{codigo}: nenhuma folha publicada nos últimos {MESES_PROCURA} meses")
     resumo["ultimo_mes"] = f"{ultimo[0]}-{ultimo[1]:02d}"
 
-    # 2. O último mês inteiro: em que regimes estão os eleitos.
+    # 2. O último mês inteiro: em que regimes estão os eleitos. Se o último mês for uma folha parcial (ex.: só o
+    #    adiantamento de dezembro, sem o prefeito), olha até 3 meses antes.
     todos = cache.get((*ultimo, "-1")) or f.folha(codigo, *ultimo, "-1")
-    com_eleitos = {_rotulo(_col(r, "REGIME")) for r in todos
-                   if cargo_e_mandato(_col(r, "CARGO"), _col(r, "REGIME"))[1]}
+    com_eleitos: set[str] = set()
+    for i in range(MESES_REGIME):
+        folha_i = todos if i == 0 else f.folha(codigo, *_antes(*ultimo, i), "-1")
+        com_eleitos = {_rotulo(_col(r, "REGIME")) for r in folha_i
+                       if cargo_e_mandato(_col(r, "CARGO"), _col(r, "REGIME"))[1] in aceitos}
+        if com_eleitos:
+            break
     pedir = sorted({regimes.get(r, "-1") for r in com_eleitos})
     if "-1" in pedir:   # um regime sem código na lista: pede a folha toda
         pedir = ["-1"]
@@ -234,7 +247,7 @@ def coletar(orgao: dict, meses: int, f: Fator | None = None, hoje: date | None =
         for r in linhas:
             regime = _col(r, "REGIME")
             cargo, m = cargo_e_mandato(_col(r, "CARGO"), regime)
-            if not m:
+            if m not in aceitos:
                 continue
             cargos.add(cargo)
             nome = _col(r, "NOME")

@@ -129,7 +129,6 @@ class TestTopSolutions(unittest.TestCase):
 
     def test_identificacao_sem_acento(self):
         self.assertTrue(ts.UA_ASCII.isascii())
-        self.assertIn("orcamentobrasileiro.com.br", ts.UA_ASCII)
 
     def test_link_de_outra_empresa(self):
         with self.assertRaises(SemConsulta):

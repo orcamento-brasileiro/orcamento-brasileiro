@@ -1,0 +1,346 @@
+"""Robô da Fiorilli (SCPI, "Portal da Transparência" em ASP.NET com DevExpress): 542 órgãos no PNTP 2026.
+
+Não há API JSON: a página `Servidores.aspx` é um formulário ASP.NET e a tabela é uma GridView do DevExpress. O robô faz
+o mesmo que o navegador, sem captcha nem login:
+1. `GET <base>/Servidores.aspx` (a base é o link do PNTP até a pasta do portal: `.../transparencia/`,
+   `.../TransparenciaCamara/`...). A página já vem com o mês mais recente e guarda a sessão num cookie.
+2. Trocar de mês é enviar o formulário com `cmbMes` = "01".."12" e o botão `btnPesquisar` (um POST comum).
+3. Filtrar por cargo é o "callback" da tabela (o mesmo que digitar na linha de filtro da coluna Cargo):
+   POST com `__CALLBACKID=gridPessoal` e `__CALLBACKPARAM=c0:GB|<n>;17|APPLYCOLUMNFILTER<k>|<coluna><m>|<texto>;`
+   (o filtro é "contém"). A resposta traz a tabela filtrada, o novo estado (`gridPessoal$CallbackState`) e a nova
+   `__EVENTVALIDATION`; as outras páginas da tabela vêm com `GOTOPAGE|<i>` a partir desse estado.
+
+Só o ano corrente: a lista de meses vai de janeiro a dezembro do exercício que o portal mostra, e trocar o exercício na
+página inicial não muda a página de servidores (testado em Jacuípe/AL, 04/12/2026). Por isso cada órgão dá no máximo os
+meses do ano corrente já publicados.
+
+Cada pessoa pode ter mais de uma linha no mês ("Folha Mensal", "13º Salário", "Rescisão"...); a referência vai na
+coluna `situacao`. O CPF fica escondido na tabela e o robô nunca o lê.
+"""
+
+from __future__ import annotations
+
+import html
+import http.cookiejar
+import re
+import ssl
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date
+from html.parser import HTMLParser
+
+from ..comum import UA, Http, Linha, SemConsulta, mandato
+
+EMPRESAS = ("fiorilli",)
+# Trechos procurados na coluna Cargo (o filtro do portal é "contém"): PREFEIT pega prefeito e vice-prefeito.
+TERMOS = ("PREFEIT", "VEREAD", "PRESIDENTE", "EDIL", "POLITIC")
+MESES = {"JANEIRO": 1, "FEVEREIRO": 2, "MARCO": 3, "ABRIL": 4, "MAIO": 5, "JUNHO": 6, "JULHO": 7, "AGOSTO": 8,
+         "SETEMBRO": 9, "OUTUBRO": 10, "NOVEMBRO": 11, "DEZEMBRO": 12}
+_SSL = ssl.create_default_context()
+_SSL.check_hostname = False          # muitos portais rodam em IP:8079 com certificado vencido ou de outro nome;
+_SSL.verify_mode = ssl.CERT_NONE     # os dados são públicos e nada é enviado além dos filtros
+
+
+class Sessao(Http):
+    """O `comum.Http` (pausa e novas tentativas) com cookie de sessão e formulário (o ASP.NET precisa dos dois)."""
+
+    def __init__(self, pausa: float = 0.5, tentativas: int = 3, tempo: int = 60):
+        super().__init__(pausa, tentativas, tempo)
+        self.cookies = http.cookiejar.CookieJar()
+        self.url_final = ""
+        self._op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies),
+                                               urllib.request.HTTPSHandler(context=_SSL))
+
+    def pedir(self, url: str, form: dict | None = None, tentativas: int | None = None,
+              tempo: int | None = None) -> tuple[int, str]:
+        h = {"User-Agent": UA, "Accept": "text/html,*/*"}
+        dados = urllib.parse.urlencode(form).encode() if form is not None else None
+        if dados is not None:
+            h["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"
+        erro = None
+        tentativas, tempo = tentativas or self.tentativas, tempo or self.tempo
+        for i in range(tentativas):
+            espera = self.pausa - (time.monotonic() - self._ultima)
+            if espera > 0:
+                time.sleep(espera)
+            self._ultima = time.monotonic()
+            try:
+                with self._op.open(urllib.request.Request(url, data=dados, headers=h), timeout=tempo) as r:
+                    self.url_final = r.geturl()
+                    return r.status, r.read().decode("utf-8", "replace")
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or i == tentativas - 1:
+                    return e.code, e.read().decode("utf-8", "replace")
+                erro = e
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+                erro = e
+            time.sleep(2 * (i + 1))
+        raise ConnectionError(f"{url}: {erro}")
+
+
+# --- ler o HTML ---
+
+class _Campos(HTMLParser):
+    """Os campos que o navegador mandaria ao enviar o formulário (sem botões; rádio só o marcado)."""
+
+    def __init__(self):
+        super().__init__()
+        self.campos: dict[str, str] = {}
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag != "input" or not a.get("name"):
+            return
+        tipo = (a.get("type") or "text").lower()
+        if tipo in ("submit", "button", "image", "file") or (tipo in ("radio", "checkbox") and "checked" not in a):
+            return
+        self.campos[a["name"]] = a.get("value") or ""
+
+
+def campos(pagina: str) -> dict[str, str]:
+    p = _Campos()
+    p.feed(pagina)
+    return p.campos
+
+
+def _texto(s: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def _sem_acento(s: str) -> str:
+    import unicodedata
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().upper()
+
+
+def _definicao(pagina: str) -> str:
+    """O trecho do script que cria as colunas da tabela de servidores (há outras tabelas na página)."""
+    m = re.search(r"ASPxClientGridView\(\\?'gridPessoal\\?'\)", pagina)
+    if not m:
+        return ""
+    i = m.end()
+    fim = pagina.find("dxo.keys", i)
+    return pagina[i:fim if fim > 0 else i + 20000]
+
+
+def _nomes(pagina: str) -> dict[int, str]:
+    return {int(i): c for i, c in re.findall(r"CreateColumn\(\\?'[^']*',(\d+),\\?'(\w+)\\?'", _definicao(pagina))}
+
+
+def colunas(pagina: str) -> list[str]:
+    """Os campos (CARGO, NOME, PROVENTOS...) das colunas visíveis da tabela, na ordem em que aparecem."""
+    nomes = _nomes(pagina)
+    ordem = []
+    for i in re.findall(r'id="gridPessoal_(?:DX-GST-)?col(\d+)"', pagina):
+        if int(i) not in ordem:
+            ordem.append(int(i))
+    return [nomes.get(i, str(i)) for i in ordem]
+
+
+def coluna_cargo(pagina: str) -> int | None:
+    for i, c in _nomes(pagina).items():
+        if c.upper() == "CARGO":
+            return i
+    return None
+
+
+def linhas_da_tabela(trecho: str, cols: list[str]) -> list[dict]:
+    out = []
+    for tr in re.findall(r'<tr[^>]*id="gridPessoal_DXDataRow\d+".*?</tr>', trecho, re.S):
+        tds = [_texto(t) for t in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(tds) > len(cols):  # alguma coluna de botão antes dos dados
+            tds = tds[len(tds) - len(cols):]
+        out.append(dict(zip(cols, tds)))
+    return out
+
+
+def paginas(trecho: str) -> int:
+    m = re.search(r"pageCount=(\d+)", trecho)
+    return int(m.group(1)) if m else 1
+
+
+def mes_da_pagina(pagina: str) -> tuple[int, int] | None:
+    """O mês e o ano mostrados ("Mês de Referência: Novembro de 2026")."""
+    m = re.search(r"Servidores[^<]*?M[^<]*?s de Refer[^<]*?:\s*([A-Za-zçÇ&#;0-9]+)\s+de\s+(\d{4})", pagina)
+    if not m:
+        return None
+    nome = _sem_acento(html.unescape(m.group(1)))
+    return (int(m.group(2)), MESES[nome]) if nome in MESES else None
+
+
+def ler_callback(resp: str) -> tuple[str | None, str, str | None]:
+    """A resposta do callback: (nova __EVENTVALIDATION, HTML da tabela, erro do servidor)."""
+    ev = None
+    m = re.match(r"(\d+)\|", resp)
+    if m:
+        n = int(m.group(1))
+        ev = resp[m.end():m.end() + n]
+        resp = resp[m.end() + n:]
+    erro = re.search(r"'error':\{'message':'((?:[^'\\]|\\.)*)'", resp)
+    m = re.search(r"'result':'((?:[^'\\]|\\.)*)'", resp, re.S)
+    corpo = m.group(1) if m else resp
+    corpo = re.sub(r"\\u([0-9a-fA-F]{4})", lambda x: chr(int(x.group(1), 16)), corpo)
+    corpo = re.sub(r"\\(.)", lambda x: {"r": "\r", "n": "\n", "t": "\t"}.get(x.group(1), x.group(1)), corpo)
+    return ev, corpo, (erro.group(1) if erro else None)
+
+
+def parametro(*args: str) -> str:
+    """O __CALLBACKPARAM do DevExpress: cada argumento com o tamanho na frente, e o total (sem o ';' final)."""
+    s = "".join(f"{len(a)}|{a}" for a in args)
+    return f"c0:GB|{len(s)};{s};"
+
+
+def base(link: str) -> str:
+    """A pasta do portal a partir do link do PNTP (`.../transparencia/Default.aspx?AcessoIndividual=...`)."""
+    link = (link or "").strip().replace("htpp://", "http://")
+    if not re.match(r"https?://", link, re.I):
+        link = "http://" + link.lstrip("/")
+    u = urllib.parse.urlsplit(link)
+    caminho = re.sub(r"/+", "/", u.path or "/")
+    caminho = re.sub(r"(?i)/(default|servidores)\.aspx$", "/", caminho)
+    if not caminho.endswith("/"):
+        caminho = caminho.rsplit("/", 1)[0] + "/" if re.search(r"\.\w+$", caminho) else caminho + "/"
+    return f"{u.scheme}://{u.netloc}{caminho}"
+
+
+# --- o portal ---
+
+class Fiorilli:
+    def __init__(self, url_base: str, http: Sessao | None = None):
+        self.base = url_base
+        self.http = http or Sessao()
+        self.url = url_base + "Servidores.aspx"
+        self.pagina = ""
+        self.estado: dict[str, str] = {}
+
+    def abrir(self) -> str:
+        # Primeira visita curta: um portal fora do ar (ou atrás da Cloudflare na porta 8079, que ela não aceita)
+        # faria o urllib esperar o tempo inteiro em cada endereço do site, três vezes.
+        st, p = self.http.pedir(self.url, tentativas=1, tempo=30)
+        if st == 200 and "gridPessoal" not in p:  # alguns pedem a página inicial antes (sessão)
+            self.http.pedir(self.base + "Default.aspx")
+            st, p = self.http.pedir(self.url)
+        if re.search(r"(?i)/erro\.aspx", self.http.url_final):
+            raise ConnectionError("o portal só abre a página de erro (Erro.aspx)")
+        if st >= 500:
+            raise ConnectionError(f"o portal respondeu com erro {st}")
+        if st >= 400 or "gridPessoal" not in p:
+            raise SemConsulta(f"sem a consulta de servidores do SCPI ({st}) em {self.url}")
+        self._guardar(p)
+        return p
+
+    def _guardar(self, p: str) -> None:
+        self.pagina = p
+        self.estado = campos(p)
+        hoje = date.today().strftime("%m/%d/%Y")
+        for k in self.estado:  # o calendário do filtro de data vazio dá erro no servidor
+            if k.endswith("$DDD$C") and not self.estado[k]:
+                self.estado[k] = hoje
+        self.estado["DXScript"] = ",".join(re.findall(r'<script[^>]*src="[^"]*DXR\.axd\?r=([0-9_,]+)-', p))
+
+    def trocar_mes(self, mes: int) -> None:
+        f = dict(self.estado)
+        v = f"{mes:02d}"
+        f.update({"cmbMes_VI": v, "cmbMes": v, "cmbMes$DDD$L": v, "btnPesquisar": "Pesquisar"})
+        st, p = self.http.pedir(self.url, f)
+        if st >= 400 or "gridPessoal" not in p:
+            raise ConnectionError(f"troca de mês falhou ({st})")
+        self._guardar(p)
+
+    def callback(self, estado: dict, *args: str) -> tuple[dict, str]:
+        f = {k: v for k, v in estado.items() if k != "__EVENTVALIDATION"}
+        f["cmbMes$DDD$L"] = f.get("cmbMes_VI", "")
+        f["__CALLBACKID"] = "gridPessoal"
+        f["__CALLBACKPARAM"] = parametro(*args)
+        if "__EVENTVALIDATION" in estado:
+            f["__EVENTVALIDATION"] = estado["__EVENTVALIDATION"]
+        st, resp = self.http.pedir(self.url, f)
+        if st >= 400:
+            raise ConnectionError(f"callback {args[0]}: {st}")
+        ev, corpo, erro = ler_callback(resp)
+        if erro:
+            raise ConnectionError(f"callback {args[0]}: {erro[:120]}")
+        novo = dict(estado)
+        if ev:
+            novo["__EVENTVALIDATION"] = ev
+        m = re.search(r'name="gridPessoal\$CallbackState"[^>]*value="([^"]*)"', corpo)
+        if m:
+            novo["gridPessoal$CallbackState"] = html.unescape(m.group(1))
+        return novo, corpo
+
+    def buscar(self, termo: str, cargo: int, cols: list[str]) -> list[dict]:
+        """As linhas cujo cargo contém `termo`, no mês que está aberto, todas as páginas."""
+        estado, corpo = self.callback(self.estado, "APPLYCOLUMNFILTER", str(cargo), termo)
+        out = linhas_da_tabela(corpo, cols)
+        for i in range(1, min(paginas(corpo), 50)):
+            estado, corpo = self.callback(estado, "GOTOPAGE", str(i))
+            out += linhas_da_tabela(corpo, cols)
+        return out
+
+
+def _num(v) -> float | None:
+    s = str(v or "").replace("R$", "").strip()
+    if not s:
+        return None
+    s = s.replace(".", "").replace(",", ".") if "," in s else s
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Linha], dict]:
+    """Os eleitos do órgão nos últimos `meses` meses publicados do ano corrente, e o resumo para o estado."""
+    f = f or Fiorilli(base(orgao["link"]))
+    p = f.abrir()
+    atual = mes_da_pagina(p)
+    cargo = coluna_cargo(p)
+    cols = colunas(p)
+    if not atual or cargo is None or "CARGO" not in cols:
+        raise SemConsulta("a consulta de servidores não mostra o mês ou o cargo")
+    ano, ultimo = atual
+    hoje = date.today().isoformat()
+    out: list[Linha] = []
+    publicados, cargos, termos = [], set(), list(TERMOS)
+    for mes in range(ultimo, 0, -1):
+        if len(publicados) >= meses:
+            break
+        if mes != f_mes(f):
+            f.trocar_mes(mes)
+            if mes_da_pagina(f.pagina) != (ano, mes):
+                continue
+        if not re.search(r'id="gridPessoal_DXDataRow\d+"', f.pagina):
+            continue  # mês sem folha (ex.: dezembro ainda não fechado)
+        publicados.append(mes)
+        achou, vistos = set(), set()
+        for termo in termos:
+            for r in f.buscar(termo, cargo, cols):
+                c = (r.get("CARGO") or "").strip()
+                m = mandato(c)
+                if not m:
+                    continue
+                achou.add(termo)
+                chave = (r.get("NOME"), c, r.get("REFERENCIA_NOME"), r.get("PROVENTOS"), r.get("LIQUIDO"))
+                if chave in vistos:  # "VEREADOR PRESIDENTE" aparece em VEREAD e em PRESIDENTE
+                    continue
+                vistos.add(chave)
+                cargos.add(c)
+                out.append(Linha(
+                    ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+                    municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="fiorilli", mandato=m,
+                    nome=(r.get("NOME") or "").strip(), cargo=c, competencia=f"{ano}-{mes:02d}",
+                    bruto=_num(r.get("PROVENTOS")), liquido=_num(r.get("LIQUIDO")),
+                    situacao=(r.get("REFERENCIA_NOME") or "").strip(), fonte=f.url, coletado_em=hoje))
+        if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e sempre os dois principais)
+            termos = [t for t in TERMOS if t in achou or t in ("PREFEIT", "VEREAD")]
+    if not publicados:
+        raise SemConsulta(f"a folha está vazia em todos os meses de {ano}")
+    resumo = {"consulta": f.url, "meses_publicados": len(publicados),
+              "ultimo_mes": f"{ano}-{publicados[0]:02d}" if publicados else "", "cargos": "; ".join(sorted(cargos))}
+    return out, resumo
+
+
+def f_mes(f: Fiorilli) -> int | None:
+    m = mes_da_pagina(f.pagina)
+    return m[1] if m else None

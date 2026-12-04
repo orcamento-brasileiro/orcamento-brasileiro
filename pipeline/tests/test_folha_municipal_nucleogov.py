@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import unittest
+from datetime import date
+from urllib.parse import parse_qs, urlsplit
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import nucleogov as ng
@@ -94,9 +96,45 @@ def frl(p):
     raise AssertionError(acao)
 
 
-def roda(responder, meses=2, status=200):
+class SemRede:
+    def chamar(self, url, corpo=None, cabecalhos=None):
+        raise AssertionError(f"o teste tentou sair para a rede: {url}")
+
+
+class MegaFalso:
+    """O portal da Megasoft: só aloandia.megasofttransparencia.com.br existe (é a prefeitura), o resto dá 404."""
+
+    def __init__(self, token="t1"):
+        self.token, self.urls, self.cabecalhos = token, [], []
+
+    def chamar(self, url, corpo=None, cabecalhos=None):
+        assert corpo is None
+        self.urls.append(url)
+        self.cabecalhos.append(cabecalhos)
+        u = urlsplit(url)
+        if u.netloc != "aloandia.megasofttransparencia.com.br":
+            return 404, b"nao encontrado"
+        if u.path == "/api/configuracao/carregamento-inicial":
+            return 200, json.dumps({"cidade": "Aloândia", "uf": "GO", "tituloDoTopo": "Prefeitura de",
+                                    "tokenPortal": self.token}).encode()
+        if (cabecalhos or {}).get("Authorization") != "Bearer t1":
+            return 500, b'{"message": "Obrigatorio o uso de token de autenticacao"}'
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path == "/api/combo/":
+            return 200, json.dumps({"cargo": megasoft({"acao": "megasoft/cargos"})}).encode()
+        if u.path == "/api/orgaos-e-servidores/servidor/paginado":
+            assert "ano" in q and "mes" in q
+            if (q["ano"], q["mes"]) == ("2026", "12"):  # o mês corrente ainda não foi pago
+                return 200, json.dumps({"total": 1, "registros": [{"situacaoPagamento": "NÃO PAGO"}]}).encode()
+            if "codigoDoCargo" not in q:
+                return 200, json.dumps({"total": 9, "registros": [{"situacaoPagamento": "PAGO"}]}).encode()
+            return 200, json.dumps(megasoft({"acao": "megasoft/servidores", **q})).encode()
+        return 404, b""
+
+
+def roda(responder, meses=2, status=200, mega=None):
     http = HttpFalso(responder, status)
-    return ng.coletar(ORGAO, meses, ng.NucleoGov(ng.base_do_link(ORGAO["link"]), http)), http
+    return ng.coletar(ORGAO, meses, ng.NucleoGov(ng.base_do_link(ORGAO["link"]), http), mega or SemRede()), http
 
 
 class Eleito(unittest.TestCase):
@@ -153,15 +191,62 @@ class Fiorilli(unittest.TestCase):
         self.assertEqual(termos, {None, "PREFEITO MUNICIPAL"})
 
 
+class MegasoftDireto(unittest.TestCase):
+    def setUp(self):
+        self.hoje = ng.date
+        ng.date = type("D", (date,), {"today": staticmethod(lambda: date(2026, 12, 4))})
+
+    def tearDown(self):
+        ng.date = self.hoje
+
+    def test_recusa_da_nucleogov_vai_para_a_megasoft(self):
+        mega = MegaFalso()
+        (linhas, resumo), _ = roda(megasoft, meses=2, status=403, mega=mega)
+        self.assertEqual(resumo["consulta"], "megasoft-direto")
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")  # dezembro ainda "NÃO PAGO"
+        self.assertEqual([(x.competencia, x.nome, x.bruto) for x in linhas],
+                         [("2026-11", "RENATO", 20017.92), ("2026-10", "RENATO", 20017.92)])
+        self.assertEqual(linhas[0].fonte, "https://aloandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor")
+        self.assertTrue(all(c is None or "User-Agent" not in c for c in mega.cabecalhos))
+        cargos = {parse_qs(urlsplit(u).query).get("codigoDoCargo", [None])[0] for u in mega.urls} - {None}
+        self.assertEqual(cargos, {"1", "252212"})
+
+    def test_confere_o_orgao_pela_configuracao(self):
+        outro = {**ORGAO, "uf": "TO"}  # mesma cidade em outra UF: não é este portal
+        self.assertIsNone(ng.achar_megasoft(outro, MegaFalso()))
+
+    def test_cidade_com_uf_e_portal_sem_api(self):
+        class Varios(MegaFalso):
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                host = urlsplit(url).netloc.split(".")[0]
+                if host == "adelandia":
+                    return 200, json.dumps({"cidade": "ADELÂNDIA - GO", "uf": "GO",
+                                            "tituloDoTopo": "Prefeitura de Adelandia", "tokenPortal": "t1"}).encode()
+                if host == "camaraadelandia":
+                    return 200, b"<html>pagina inicial</html>"  # redirecionou para a home
+                return 404, b""
+        self.assertEqual(ng.achar_megasoft({**ORGAO, "municipio": "Adelândia"}, Varios()).base,
+                         "https://adelandia.megasofttransparencia.com.br")
+        self.assertIsNone(ng.achar_megasoft({**ORGAO, "municipio": "Adelândia", "orgao": "camara"}, Varios()))
+
+    def test_token_vencido_pega_outro(self):
+        mega = MegaFalso(token="velho")
+        m = ng.MegasoftDireto("aloandia", mega)
+        m.config()
+        mega.token = "t1"
+        self.assertEqual(len(m.um("megasoft/cargos")), 4)
+
+
 class Falhas(unittest.TestCase):
     def test_sem_folha_na_api(self):
         vazio = lambda p: 0 if p["acao"] == "megasoft/cargos" else {"dados": [], "total": 0, "ultimoMes": {}}
         with self.assertRaises(SemConsulta):
             roda(vazio)
 
-    def test_bloqueio_vira_sem_consulta(self):
+    def test_bloqueio_sem_megasoft_vira_sem_consulta(self):
+        camara = {**ORGAO, "orgao": "camara"}  # no MegaFalso só existe a prefeitura
         with self.assertRaisesRegex(SemConsulta, "403 por user-agent"):
-            roda(megasoft, status=403)
+            ng.coletar(camara, 1, ng.NucleoGov(ng.base_do_link(ORGAO["link"]), HttpFalso(megasoft, 403)), MegaFalso())
 
     def test_link_do_site_e_nao_do_portal(self):
         with self.assertRaisesRegex(SemConsulta, "404"):

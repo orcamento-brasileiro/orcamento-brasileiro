@@ -20,7 +20,15 @@ API devolve (mascarado) nunca é lido.
 
 Bloqueio: o nginx da Núcleo Gov responde 403 a qualquer User-Agent que não seja de navegador, inclusive o `comum.UA`
 (não é o IP: daqui, de IP brasileiro, o Chrome abre normal). Fingir ser navegador seria contornar a proteção do site,
-então o robô usa o UA honesto do comum e o órgão fica `sem-consulta` com esse motivo (decisão de 04/12/2026).
+então o robô usa o UA honesto do comum (decisão de 04/12/2026).
+
+Caminho direto pela Megasoft: quando a Núcleo Gov recusa, o robô tenta o portal da própria Megasoft, de onde a Núcleo
+Gov puxa a folha ("FONTE DOS DADOS" na página): <cidade>.megasofttransparencia.com.br para a prefeitura e
+camara<cidade> para a Câmara. A configuração do portal (`/api/configuracao/carregamento-inicial`, sem login) confirma
+cidade, UF e se é prefeitura ou Câmara, e traz o token público que a página manda a todo visitante; com ele,
+`/api/combo/?filtro=CARGO` lista os cargos e `/api/orgaos-e-servidores/servidor/paginado` dá a folha (ano e mês são
+obrigatórios). A API, chamada sem o token, pede que se solicite um token ao órgão; o usuário autorizou em 04/12/2026
+usar o token que a página entrega. Sem endereço Megasoft que confirme o órgão, fica `sem-consulta` com o motivo do 403.
 """
 
 from __future__ import annotations
@@ -28,7 +36,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato, sem_acento
 
@@ -48,16 +56,27 @@ def eleito(cargo: str) -> str | None:
     return mandato(a.group(1)) if a else None
 
 
+class Recusado(SemConsulta):
+    """O portal da Núcleo Gov recusou o robô (403)."""
+
+
 class NucleoGov:
     def __init__(self, base: str, http: Http | None = None):
         self.base = base.rstrip("/")
         self.http = http or Http()
 
+    def fonte(self, modulo: str) -> str:
+        return f"{self.base}/cidadao/transparencia/{MODULOS[modulo]}"
+
+    def ultimo_megasoft(self) -> tuple[int, int] | None:
+        ult = self.um("megasoft/servidores", pagina=1, tamanhoDaPagina=1) or {}
+        return (int(ult["ano"]), int(ult["mes"])) if ult.get("ano") else None
+
     def varios(self, pedidos: dict[str, dict]) -> dict:
         """Manda vários pedidos numa chamada só; devolve {chave: resposta}."""
         st, corpo = self.http.chamar(self.base + "/api", {"multi_request": True, "params": json.dumps(pedidos)})
         if st == 403:  # o nginx da Núcleo Gov recusa quem não se apresenta como navegador (o IP brasileiro passa)
-            raise SemConsulta("o portal recusa visitas automáticas (403 por user-agent)")
+            raise Recusado("o portal recusa visitas automáticas (403 por user-agent)")
         if st == 404:  # o link do PNTP aponta para o site da cidade, não para o portal acessoainformacao.*
             raise SemConsulta(f"{self.base} não tem a API da Núcleo Gov (404); o link não é do portal de transparência")
         if st >= 400:
@@ -70,6 +89,88 @@ class NucleoGov:
 
     def um(self, acao: str, **params):
         return self.varios({"a": {"acao": acao, **params}}).get("a")
+
+
+class MegasoftDireto:
+    """O portal da Megasoft (<sub>.megasofttransparencia.com.br), com a mesma interface que NucleoGov usa para a folha."""
+
+    def __init__(self, sub: str, http: Http | None = None, hoje: date | None = None):
+        self.base = f"https://{sub}.megasofttransparencia.com.br"
+        self.http = http or Http()
+        self.hoje = hoje or date.today()
+        self._token = None
+
+    def fonte(self, modulo: str) -> str:
+        return f"{self.base}/orgaos-e-servidores/servidor"
+
+    def config(self) -> dict | None:
+        """A configuração pública do portal (None se o endereço não existe). Guarda o token que a página usa."""
+        st, corpo = self.http.chamar(self.base + "/api/configuracao/carregamento-inicial")
+        if st == 404:
+            return None
+        if st >= 400:
+            raise ConnectionError(f"{self.base}: configuração {st}")
+        try:  # alguns endereços redirecionam para a página inicial (HTML): o portal existe, mas sem a API
+            cfg = json.loads(corpo or b"null")
+        except ValueError:
+            return None
+        if not isinstance(cfg, dict) or not cfg.get("cidade"):
+            return None
+        self._token = cfg.get("tokenPortal")
+        return cfg
+
+    def get(self, caminho: str, params: dict):
+        for tentativa in range(2):
+            if not self._token:
+                self.config()
+            h = {"Authorization": f"Bearer {self._token}", "cliente-integrado": "megasoft-portal-da-transparencia"}
+            st, corpo = self.http.chamar(f"{self.base}/api{caminho}?{urlencode(params)}", None, h)
+            if st >= 400 and tentativa == 0 and b"token" in corpo:
+                self._token = None  # o token venceu: pega outro na configuração
+                continue
+            if st >= 400:
+                raise ConnectionError(f"{self.base}/api{caminho}: {st} {corpo[:100]!r}")
+            return json.loads(corpo or b"null")
+
+    def um(self, acao: str, **params):
+        if acao == "megasoft/cargos":
+            return (self.get("/combo/", {"filtro": "CARGO"}) or {}).get("cargo") or []
+        if acao == "megasoft/servidores":
+            return self.get("/orgaos-e-servidores/servidor/paginado", params)
+        raise ValueError(acao)
+
+    def varios(self, pedidos: dict[str, dict]) -> dict:
+        return {k: self.um(**p) for k, p in pedidos.items()}  # um de cada vez, com a pausa do Http
+
+    def ultimo_megasoft(self) -> tuple[int, int] | None:
+        """A API exige ano e mês: volta do mês atual até achar um mês com folha paga."""
+        for ano, mes in _antes(self.hoje.year, self.hoje.month, 4):
+            r = self.um("megasoft/servidores", ano=str(ano), mes=f"{mes:02d}", pagina=1, tamanhoDaPagina=5) or {}
+            if any(x.get("situacaoPagamento") == "PAGO" for x in r.get("registros") or []):
+                return ano, mes
+        return None
+
+
+def _slug(municipio: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", sem_acento(municipio).lower())
+
+
+def achar_megasoft(orgao: dict, http: Http | None = None) -> MegasoftDireto | None:
+    """O portal Megasoft do órgão, confirmado pela configuração (cidade, UF, prefeitura ou Câmara)."""
+    s = _slug(orgao["municipio"])
+    camara = orgao["orgao"] == "camara"
+    subs = ["camara" + s, "cm" + s, s] if camara else [s, "cidadede" + s, "prefeitura" + s]
+    for sub in subs:
+        m = MegasoftDireto(sub, http)
+        cfg = m.config()
+        if not cfg:
+            continue
+        titulo = sem_acento(cfg.get("tituloDoTopo") or "")
+        cidade = re.sub(r"\s*-\s*[A-Za-z]{2}\s*$", "", cfg.get("cidade") or "")  # "ADELÂNDIA - GO"
+        if (_slug(cidade) == s and (cfg.get("uf") or "").upper() == orgao["uf"]
+                and ("CAMARA" in titulo) == camara and ("CAMARA" in titulo or "PREFEITURA" in titulo)):
+            return m
+    return None
 
 
 def base_do_link(link: str) -> str:
@@ -104,12 +205,11 @@ def _antes(ano: int, mes: int, n: int) -> list[tuple[int, int]]:
 # --- cada módulo devolve (último mês, {mês: [linhas cruas]}), pedindo só os cargos de mandato ---
 
 
-def _megasoft(ng: NucleoGov, meses: int, cargos: list[dict]):
+def _megasoft(ng, meses: int, cargos: list[dict]):
     codigos = [c["value"] for c in cargos if eleito(c.get("label", ""))]
-    ult = ng.um("megasoft/servidores", pagina=1, tamanhoDaPagina=1) or {}
-    if not ult.get("ano"):
-        raise SemConsulta("megasoft: a API não diz o último mês")
-    ultimo = (int(ult["ano"]), int(ult["mes"]))
+    ultimo = ng.ultimo_megasoft()
+    if not ultimo:
+        raise SemConsulta("megasoft: nenhum mês com folha paga")
     por_mes = {}
     for ano, mes in _antes(*ultimo, meses) if codigos else []:
         pedidos = {f"c{c}": {"acao": "megasoft/servidores", "ano": str(ano), "mes": f"{mes:02d}",
@@ -184,16 +284,23 @@ def achar_modulo(ng: NucleoGov) -> tuple[str, object]:
                       "a folha deve estar em outro sistema")
 
 
-def coletar(orgao: dict, meses: int, ng: NucleoGov | None = None) -> tuple[list[Linha], dict]:
+def coletar(orgao: dict, meses: int, ng: NucleoGov | None = None,
+            http_megasoft: Http | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     ng = ng or NucleoGov(base_do_link(orgao["link"]))
-    modulo, primeira = achar_modulo(ng)
-    if modulo == "megasoft":
+    try:
+        modulo, primeira = achar_modulo(ng)
+    except Recusado as recusa:  # a Núcleo Gov recusou: tenta o portal da própria Megasoft
+        ng = achar_megasoft(orgao, http_megasoft)
+        if not ng:
+            raise SemConsulta(f"{recusa}; e não há portal Megasoft que confirme o órgão") from None
+        modulo, primeira = "megasoft-direto", ng.um("megasoft/cargos")
+    if modulo in ("megasoft", "megasoft-direto"):
         ultimo, por_mes = _megasoft(ng, meses, primeira)
     else:
         ultimo, por_mes = _cnt_frl(ng, meses, modulo, primeira)
     hoje = date.today().isoformat()
-    fonte = f"{ng.base}/cidadao/transparencia/{MODULOS[modulo]}"
+    fonte = ng.fonte(modulo)
     out = []
     for (ano, mes), regs in sorted(por_mes.items(), reverse=True):
         # uma linha por pessoa: a folha mensal (ou a única, quando o módulo não diz o tipo)

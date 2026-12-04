@@ -24,7 +24,6 @@ class HttpFalso:
     def chamar(self, url, corpo=None, cabecalhos=None):
         assert url == "https://acessoainformacao.aloandia.go.gov.br/api", url
         assert corpo["multi_request"] is True
-        assert cabecalhos == {"User-Agent": ng.UA_NAVEGADOR}  # o portal recusa o UA do comum
         pedidos = json.loads(corpo["params"])
         self.pedidos.append(pedidos)
         if self.status != 200:

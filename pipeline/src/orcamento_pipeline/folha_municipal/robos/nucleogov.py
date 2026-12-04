@@ -17,11 +17,6 @@ podem ir na mesma chamada. Sem captcha e sem login. Fica de fora a "folha" que �
 
 Guarda uma linha por pessoa e mês: a folha mensal (as outras folhas, como auxílio e 13º, ficam de fora). O CPF que a
 API devolve (mascarado) nunca é lido.
-
-Identificação de navegador: o nginx da Núcleo Gov responde 403 a qualquer User-Agent que não seja de navegador,
-inclusive o `comum.UA` (o IP brasileiro passa; o Chrome abre normal). O usuário autorizou em 04/12/2026 usar um
-User-Agent de navegador só neste robô. O resto não muda: pausa do comum.Http, `--paralelo 4` no máximo, só eleitos,
-sem CPF, sem captcha nem login.
 """
 
 from __future__ import annotations
@@ -38,9 +33,6 @@ PAGINA = 100
 MODULOS = {"megasoft": "mgservidores", "servidores_cnt": "servidores_cnt", "servidores_frl": "servidores_frl"}
 _AGENTE = re.compile(r"^\s*AGENTE\s+POLITICO\b[^(]*\(\s*([^)]*)\)")
 _MENSAL = re.compile(r"MENSAL|NORMAL", re.I)
-# Só neste robô (ver a docstring): o portal recusa qualquer outra identificação.
-UA_NAVEGADOR = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/131.0.0.0 Safari/537.36")
 
 
 def eleito(cargo: str) -> str | None:
@@ -59,8 +51,7 @@ class NucleoGov:
 
     def varios(self, pedidos: dict[str, dict]) -> dict:
         """Manda vários pedidos numa chamada só; devolve {chave: resposta}."""
-        st, corpo = self.http.chamar(self.base + "/api", {"multi_request": True, "params": json.dumps(pedidos)},
-                                     {"User-Agent": UA_NAVEGADOR})
+        st, corpo = self.http.chamar(self.base + "/api", {"multi_request": True, "params": json.dumps(pedidos)})
         if st == 403:  # o nginx da Núcleo Gov recusa quem não se apresenta como navegador (o IP brasileiro passa)
             raise ConnectionError(f"403: o portal recusa visita automática (user-agent) ({self.base}/api)")
         if st >= 400:

@@ -46,6 +46,8 @@ def host_do_link(link: str) -> str:
 
 def ler_resposta(corpo: bytes) -> list[dict]:
     """O ASMX devolve `<string xmlns=...>[{...}]</string>`; dentro, o JSON."""
+    if b"carregando-portal" in corpo or b"Aviso de instabilidade" in corpo:
+        raise ConnectionError("portal fora do ar (página de instabilidade da PortalTP)")
     try:
         texto = ET.fromstring(corpo).text or "[]"
     except ET.ParseError as e:

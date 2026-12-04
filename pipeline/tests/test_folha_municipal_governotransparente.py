@@ -141,6 +141,37 @@ class GovernoTransparente(unittest.TestCase):
             gt.coletar(org, 12, gt.Portal(http, http))
         self.assertIn("outro órgão", str(e.exception))
 
+    def test_titulo_generico(self):
+        """Portal cujo título é só "ENTIDADE": vale o código do IBGE do órgão."""
+        org = dict(CAMARA, municipio="Crato", ibge="2304202",
+                   link=f"{FOLHA}/230420202/foff/listar-por/funcionarios/202604")
+        form = _form("ENTIDADE", {"2": "VEREADOR"}, 2026, ["03"], [2026])
+        http = HttpFalso([("nome=", form), ("tipo_cargo=2", _tabela([("1", "X", "VEREADOR", "R$ 1,00", "R$ 1,00")]))])
+        linhas, _ = gt.coletar(org, 12, gt.Portal(http, http))
+        self.assertEqual(len(linhas), 1)
+
+    def test_presidente_so_com_vinculo_de_eleito(self):
+        """Na Câmara, o cargo "PRESIDENTE" é pedido; conta como vereador só quem tem vínculo de eleito."""
+        org = dict(CAMARA, municipio="Barroquinha", ibge="2301950",
+                   link=f"{FOLHA}/230195002/foff/listar-por/funcionarios/202611")
+        form = _form("CÂMARA MUNICIPAL DE BARROQUINHA", {"2": "VEREADOR", "7": "PRESIDENTE",
+                                                         "8": "ASSESSOR DA PRESIDENCIA"}, 2026, ["11"], [2026])
+        pres = ('<table><thead><tr><th class="details-control"></th><th>Nome</th><th>Vínculo</th><th>Cargo</th>'
+                '<th>Remuneração Bruta</th></tr></thead><tbody>'
+                '<tr><td class="details-control"></td><td>PRESIDENTE ELEITO</td><td>22-AGENTE POLITICO</td>'
+                '<td>7-PRESIDENTE</td><td>R$ 9.000,00</td></tr>'
+                '<tr><td class="details-control"></td><td>PRESIDENTE DE COMISSAO</td><td>23-COMISSIONADO</td>'
+                '<td>7-PRESIDENTE</td><td>R$ 3.000,00</td></tr></tbody></table>')
+        http = HttpFalso([("nome=", form), ("tipo_cargo=7", pres), ("tipo_cargo=2", _tabela([]))])
+        linhas, _ = gt.coletar(org, 12, gt.Portal(http, http))
+        self.assertEqual([(l.nome, l.mandato, l.cargo, l.bruto) for l in linhas],
+                         [("PRESIDENTE ELEITO", "vereador", "PRESIDENTE", 9000.0)])
+        self.assertFalse([u for u in http.pedidos if "tipo_cargo=8" in u])
+        # Na prefeitura, "PRESIDENTE" não é pedido.
+        self.assertFalse(gt.cargo_pedido("PRESIDENTE", camara=False))
+        self.assertTrue(gt.cargo_pedido("VICE-PRESIDENTE", camara=True))
+        self.assertFalse(gt.cargo_pedido("PRESIDENTE DA COMISSAO DE LICITACAO", camara=True))
+
     def test_sem_folha(self):
         org = {"ibge": "2100000", "uf": "MA", "municipio": "X", "orgao": "camara",
                "link": f"{FOLHA}/210000002/foff/listar-por/funcionarios/202401"}

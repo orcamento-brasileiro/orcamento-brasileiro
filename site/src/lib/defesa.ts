@@ -70,8 +70,8 @@ export interface DocDefesa {
         /** quantos militares deixaram essas pensões */
         instituidores: number;
         desde_2001: number; antes_2001: number;
-        /** pensões novas em cada ano completo: [ano, quantas] */
-        por_ano: [number, number][];
+        /** pensões novas em cada ano completo: [ano, quantas, quantas vitalícias] */
+        por_ano: [number, number, number][];
         /** [faixa de valor, quantas] */
         faixas: [string, number][];
       };

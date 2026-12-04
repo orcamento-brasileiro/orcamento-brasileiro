@@ -176,11 +176,11 @@ class Filhas(unittest.TestCase):
         }
         self.bruto = {"1": 2000.0, "2": 2000.0, "3": 8000.0, "4": 25000.0, "5": 3000.0, "6": 4000.0}
         # 13,5% (10,5 + 3) é a filha com pensão vitalícia; 10,5% é a que recebe até os 21 ou 24 anos.
-        self.desconto = {"1": 270.0, "2": 270.0, "3": 1080.0, "4": 3375.0, "5": 315.0, "6": 420.0}
+        self.desconto = {"1": 270.0, "2": 270.0, "3": 1080.0, "4": 2625.0, "5": 315.0, "6": 420.0}
         self.filhas = df.somar_pensoes(self.cadastro, self.bruto, self.desconto)["filhas"]
 
     def test_vitalicia_e_quem_paga_o_adicional_de_tres_por_cento(self):
-        self.assertEqual((self.filhas["n"], self.filhas["vitalicias"]["n"], self.filhas["vitalicias"]["bruto"]), (5, 4, 0.0))
+        self.assertEqual((self.filhas["n"], self.filhas["vitalicias"]["n"], self.filhas["vitalicias"]["bruto"]), (5, 3, 0.0))
         self.assertTrue(df.paga("3", 13.5, self.bruto, self.desconto))
         self.assertFalse(df.paga("6", 13.5, self.bruto, self.desconto))
 
@@ -190,9 +190,9 @@ class Filhas(unittest.TestCase):
     def test_irmas_do_mesmo_militar_contam_um_instituidor(self):
         self.assertEqual(self.filhas["instituidores"], 4)
 
-    def test_inicio_antes_e_depois_de_2001_e_ano_a_ano_sem_o_ano_pela_metade(self):
+    def test_inicio_antes_e_depois_de_2001_e_ano_a_ano_com_as_vitalicias_sem_o_ano_pela_metade(self):
         self.assertEqual((self.filhas["antes_2001"], self.filhas["desde_2001"]), (2, 3))
-        self.assertEqual(self.filhas["por_ano"], [[2020, 0], [2021, 0], [2022, 0], [2023, 0], [2024, 1], [2025, 1]])
+        self.assertEqual(self.filhas["por_ano"], [[2020, 0, 0], [2021, 0, 0], [2022, 0, 0], [2023, 0, 0], [2024, 1, 1], [2025, 1, 0]])
 
     def test_faixas_de_valor(self):
         self.assertEqual(dict(self.filhas["faixas"]), {"ate-3": 2, "3-6": 1, "6-10": 1, "10-20": 0, "mais-de-20": 1})

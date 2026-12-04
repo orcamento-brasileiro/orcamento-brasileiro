@@ -12,7 +12,7 @@ Como funciona, sem captcha nem login:
      `filtros` lista os cargos do mês e `servidores?cargoId=` traz as pessoas.
    - Governo Transparente (folha.governotransparente.com.br): página HTML; `.../funcionariosresumo/AAAAMM?tipo_cargo=<n>`
      traz a tabela só do cargo.
-   - Betha (transparencia.betha.cloud): usa o robô da Betha.
+   - Betha (transparencia.betha.cloud): usa o cliente do robô da Betha.
    Os outros destinos viram `sem-consulta` com o nome do site, para um robô futuro.
 
 Só os cargos de mandato (prefeito, vice, vereador) são pedidos ao destino. A coluna de CPF nunca é lida.
@@ -26,7 +26,8 @@ import re
 import urllib.parse
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, sem_acento
+from ..comum import mandato as _mandato_comum
 
 EMPRESAS = ("cr2",)
 CR2 = "https://www.portalcr2.com.br/api/1.1/obj"
@@ -39,6 +40,26 @@ GT_NINGUEM = "ZZQXWNINGUEM"
 MESES = {sem_acento(m): i for i, m in enumerate(
     ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
      "novembro", "dezembro"], 1)}
+
+
+# Muitos sistemas põem um código antes do cargo: "51-VEREADOR", "PMA-PREFEITO -PREFEITO MUNICIPAL",
+# "PMA-VICE-PREF-VICE-PREFEITO". O comum.mandato só olha o começo, então tiramos códigos curtos (até 5 letras ou
+# números seguidos de hífen) até achar o mandato. Palavras como AUX ou SEC não são código ("AUX-VEREADOR" não é eleito).
+_CODIGO = re.compile(r"^\s*([A-Z0-9]{1,5})\s*[-–.]\s*")
+_NAO_E_CODIGO = {"AUX", "ASS", "ASSES", "ASSIS", "SEC", "CHEFE", "CHEF", "DIR", "MOT", "GAB", "COORD", "ADJ", "AG"}
+
+
+def mandato(cargo: str) -> str | None:
+    c = sem_acento(cargo or "")
+    for _ in range(5):
+        m = _mandato_comum(c)
+        if m:
+            return m
+        k = _CODIGO.match(c)
+        if not k or k.group(1) in _NAO_E_CODIGO:
+            return None
+        c = c[k.end():]
+    return None
 
 
 def _json(http: Http, url: str):
@@ -266,6 +287,25 @@ def governo_transparente(http: Http, link: str, orgao: dict, meses: int):
     return regs, len(todos), base
 
 
+def betha_(http: Http, link: str, orgao: dict, meses: int):
+    """Usa o cliente do robô da Betha, mas com o `mandato` daqui (a Betha também tem "51-VEREADOR")."""
+    from . import betha
+    b = betha.Betha()
+    portal, do_link = betha.ler_link(link)
+    consulta, c = b.achar_consulta(portal, do_link)
+    todos = sorted((m for m in (betha._mes(x) for x in b.valores(portal, consulta, c["competencia"])) if m),
+                   reverse=True)[:meses]
+    cargos = [x for x in b.valores(portal, consulta, c["cargo"]) if mandato(x)]
+    regs = []
+    for ano, mes in todos if cargos else []:
+        for r in b.linhas(portal, consulta, {c["competencia"]: [f"{mes:02d}/{ano}"], c["cargo"]: cargos}):
+            regs.append({"nome": r.get(c["nome"]) if c["nome"] else "", "cargo": str(r.get(c["cargo"]) or ""),
+                         "competencia": f"{ano}-{mes:02d}", "bruto": betha._num(r.get(c["bruto"])),
+                         "liquido": betha._num(r.get(c["liquido"])) if c["liquido"] else None,
+                         "situacao": r.get(c["situacao"]) if c["situacao"] else ""})
+    return regs, len(todos), betha.PORTAL.format(portal=portal, consulta=consulta)
+
+
 LEITORES = [  # (trecho do endereço, leitor)
     ("layoutsistemas.com.br", layout),
     ("rpmsolucoes.com.br", rpm),
@@ -279,7 +319,7 @@ def _leitor(link: str):
         if h.endswith(trecho):
             return f
     if h == "transparencia.betha.cloud":
-        return "betha"
+        return betha_
     return None
 
 
@@ -295,12 +335,6 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
     falhas = []
     for link, leitor in usaveis:
         try:
-            if leitor == "betha":
-                from . import betha
-                linhas, resumo = betha.coletar({**orgao, "link": link}, meses)
-                for li in linhas:
-                    li.empresa = "cr2"
-                return linhas, {**resumo, "consulta": link}
             regs, publicados, fonte = leitor(http, link, orgao, meses)
         except (SemConsulta, ConnectionError, KeyError, ValueError) as e:
             falhas.append(e)

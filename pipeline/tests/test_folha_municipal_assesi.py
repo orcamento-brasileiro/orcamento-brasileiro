@@ -153,6 +153,23 @@ class Antigo(unittest.TestCase):
         with self.assertRaisesRegex(assesi.SemConsulta, "não mostra valores"):
             assesi.coletar(self.orgao, 1, AssesiFalso(p))
 
+    def test_bruto_na_pagina_da_pessoa(self):
+        # Alto Santo (CE): a tabela só tem o líquido; o bruto está no link "Mais"
+        cab = ["Admissão", "Funcionário", "Vínculo", "Cargo", "Setor", "Situação", "C.H", "Líq.", "Demissão", "Mais"]
+        th = "".join(f"<th>{c}</th>" for c in cab)
+        tab = (f'<table id="recursoshumanos"><thead><tr>{th}</tr></thead><tbody><tr><td>01/01/2025</td>'
+               "<td>FULANA</td><td>ELETIVO</td><td>PREFEITO MUNICIPAL</td><td>GOVERNO</td><td>ATIVA</td><td>40</td>"
+               "<td>13.242,38</td><td>- - -</td><td><a href='recursoshumanos.php?id=19-7&amp;MES=02FN&amp;ANO=2026'>"
+               "</a></td></tr></tbody></table>")
+        p = {U: _antigo(ANOS + MESES_2026), f"{U}?ANO=2026": _antigo(ANOS + MESES_2026),
+             f"{U}?ANO=2026&MES=02FN": f"{ANOS}{MESES_2026}{FUNCOES_2026}{tab}",
+             f"{U}?ANO=2026&MES=02FN&funcao=327": f"Foram encontrados 1 registros {tab}",
+             f"{U}?ANO=2026&MES=02FN&funcao=709": "Foram encontrados 0 registros " + tab.split("<tbody>")[0],
+             "https://www.cidade.ce.gov.br/recursoshumanos.php?id=19-7&MES=02FN&ANO=2026":
+                 "<p>CPF: ***.000.000-**</p><p>total de Proventos: 18.000,00</p><p>Total Líquido: 13.242,38</p>"}
+        linhas, _ = assesi.coletar(self.orgao, 1, AssesiFalso(p))
+        self.assertEqual([(x.nome, x.bruto, x.liquido) for x in linhas], [("FULANA", 18000.0, 13242.38)])
+
     def test_paginacao(self):
         p = dict(PAGINAS_ANTIGO)
         muitos = [_pessoa(f"VEREADOR {i:02d}", "VEREADOR", "5.000,00", "4.000,00") for i in range(32)]

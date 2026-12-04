@@ -9,7 +9,8 @@ Modelo antigo (PHP, `recursoshumanos.php`):
 2. `?ANO=2026&MES=11FN` lista os cargos daquele mês no campo `funcao` ("327 - PREFEITO"); o código do cargo muda de
    um ano para outro, então a lista é lida mês a mês.
 3. `?ANO=2026&MES=11FN&funcao=327` traz a tabela só daquele cargo, com nome, cargo, proventos (bruto) e líquido;
-   30 linhas por página, `&pagina=1` é a segunda página.
+   30 linhas por página, `&pagina=1` é a segunda página. Se a tabela só tem o líquido, o bruto vem do link "Mais"
+   (`?id=<matrícula>&MES=&ANO=`, "Total de Proventos"). Se não tem valor nenhum, o órgão fica sem-consulta.
 
 Modelo novo (`/recursoshumanos`, filtros "progressivos"):
 1. `?ano=2026` lista os meses no campo `mes` (mesmos códigos).
@@ -168,8 +169,12 @@ def _antigo(a: Assesi, base: str, primeira: str, orgao: dict, meses: int):
             raise SemConsulta("portal Assesi (modelo antigo) sem filtro de cargo")
         for valor, rotulo in do_mes:
             cargos.add(rotulo)
-            for cab, linha in _linhas_antigo(a, f"{q}&funcao={urllib.parse.quote_plus(valor)}"):
+            for cab, linha, detalhe in _linhas_antigo(a, f"{q}&funcao={urllib.parse.quote_plus(valor)}"):
                 l = _linha_antigo(cab, linha, orgao, f"{ano}-{mes:02d}", q, hoje)
+                if l and l.bruto is None and detalhe:
+                    # a tabela só tem o líquido (Alto Santo, CE): o bruto está na página da pessoa no mês
+                    bruto, liquido = proventos(a.pagina(f"{base}/{detalhe.lstrip('/')}"))
+                    l.bruto, l.liquido = bruto, l.liquido if l.liquido is not None else liquido
                 if l:
                     out.append(l)
     return out, lista, cargos, url
@@ -180,15 +185,39 @@ def _linhas_antigo(a: Assesi, url: str):
     while True:
         t = a.pagina(url + (f"&pagina={pag}" if pag else ""))
         cab, linhas = tabela(t, 'id="recursoshumanos"')
-        for x in linhas:
+        links = detalhes(t)
+        for i, x in enumerate(linhas):
             if len(x) >= len(cab) - 1:
-                yield cab, x
+                yield cab, x, links[i] if len(links) == len(linhas) else None
         m = re.search(r"Foram encontrados\s+([\d.]+)\s+registro", t)
         total = int(m.group(1).replace(".", "")) if m else 0
         por_pagina = por_pagina or len(linhas)   # 30 no portal; a última página vem menor
         pag += 1
         if not linhas or pag >= math.ceil(total / max(por_pagina, 1)) or pag > 20:
             return
+
+
+def detalhes(t: str) -> list[str | None]:
+    """O link "Mais" (página da pessoa no mês) de cada linha da tabela, na ordem da tabela."""
+    i = t.find('id="recursoshumanos"')
+    if i < 0:
+        return []
+    bloco = t[i:t.find("</table>", i)]
+    bloco = bloco[bloco.find("<tbody"):] if "<tbody" in bloco else bloco
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", bloco, re.S | re.I):
+        if re.search(r"<td", tr, re.I):
+            m = re.search(r"href=[\"']([^\"']*recursoshumanos\.php\?id=[^\"']*)", tr)
+            out.append(html.unescape(m.group(1)) if m else None)
+    return out
+
+
+def proventos(t: str) -> tuple[float | None, float | None]:
+    """(bruto, líquido) da página da pessoa no mês: "Total de Proventos" e "Total Líquido"."""
+    txt = _texto(re.sub(r"<script.*?</script>|<style.*?</style>", "", t, flags=re.S | re.I))
+    b = re.search(r"total\s+de\s+proventos\s*:?\s*(?:R\$)?\s*([\d.]+,\d{2})", txt, re.I)
+    l = re.search(r"total\s+l[ií]quido\s*:?\s*(?:R\$)?\s*([\d.]+,\d{2})", txt, re.I)
+    return (_num(b.group(1)) if b else None), (_num(l.group(1)) if l else None)
 
 
 def _linha_antigo(cab, x, orgao, competencia, fonte, hoje) -> Linha | None:

@@ -17,6 +17,7 @@ campos de nome, cargo e valores e nunca guarda essa chave.
 
 from __future__ import annotations
 
+import difflib
 import html
 import http.cookiejar
 import json
@@ -88,8 +89,8 @@ def nome_do_cargo(rotulo: str) -> str:
 
 def limpar_cargo(cargo: str) -> str:
     """Tira o que alguns órgãos põem antes do nome: '01 PREFEITO' (Arcoverde), 'AVICE-PREFEITO' (Bodocó),
-    'CVEREADOR' (Câmara de Olinda): uma letra de ordenação colada no nome."""
-    c = re.sub(r"^\s*\d+\s+", "", cargo).strip()
+    'CVEREADOR' (Câmara de Olinda): uma letra de ordenação colada no nome; '001PREFEITO', '01-PREFEITO'."""
+    c = re.sub(r"^\s*\d+[\s\-]*(?=[A-Z])", "", cargo, flags=re.I).strip()
     return re.sub(r"^[A-Z](?=(PREFEIT|VICE|VEREAD))", "", c, flags=re.I)
 
 
@@ -156,9 +157,18 @@ def confere(orgao: dict, nome: str) -> bool:
     if not nome:
         return False
     cidade = re.sub(r"[^A-Z]", "", sem_acento(orgao["municipio"]))
-    if cidade and cidade not in re.sub(r"[^A-Z]", "", sem_acento(nome)):
+    if cidade and not _parecido(cidade, re.sub(r"[^A-Z]", "", sem_acento(nome))):
         return False
     return _eh_camara(nome) == (orgao["orgao"] == "camara")
+
+
+def _parecido(cidade: str, nome: str) -> bool:
+    """A cidade está no nome do órgão, aceitando grafia um pouco diferente ('LAGOA DO ITAENGA', 'SAO CAETANO')."""
+    if cidade in nome:
+        return True
+    n = len(cidade)
+    return any(difflib.SequenceMatcher(None, cidade, nome[i:i + n]).ratio() >= 0.85
+               for i in range(max(1, len(nome) - n + 1)))
 
 
 def slug(municipio: str) -> str:
@@ -211,6 +221,8 @@ class Tenosoft:
         st, pagina, _ = self.pedir(PORTAL + f"{APP}/{APP}.php")
         if st >= 400:
             raise ConnectionError(f"Tenosoft {APP}: {st}")
+        if "erro durante a conex" in pagina and "banco de dados" in pagina:
+            raise ConnectionError(f"entidade {entidade}: o portal da Tenosoft dá erro de banco de dados")
         return pagina
 
     def achar(self, orgao: dict) -> tuple[int, str]:

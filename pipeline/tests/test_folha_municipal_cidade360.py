@@ -174,6 +174,13 @@ class Cidade360(unittest.TestCase):
         self.assertEqual(c3.escolher_entidades(ent, "camara", "https://h/pronimtb"), ent)
         self.assertEqual(c3.escolher_entidades(ent + [("A2", "PREFEITURA DE X")], "prefeitura", "https://h/pronimtb"),
                          [("A2", "PREFEITURA DE X")])
+        # "JAGUARÃO" tem "AGUA" e não é a companhia de água; "GENERAL CÂMARA" é o nome da cidade, não a Câmara.
+        ent = [("1", "PREFEITURA DE JAGUARÃO"), ("2", "FUNDO DE PREVIDÊNCIA"), ("3", "CÂMARA MUNICIPAL DE JAGUARÃO"),
+               ("4", "SERVIÇO MUNICIPAL DE ÁGUA E ESGOTO")]
+        self.assertEqual(c3.escolher_entidades(ent, "prefeitura", "https://h/pronimtb", "Jaguarão"), [ent[0]])
+        ent = [("1", "PREFEITURA DE GENERAL CÂMARA"), ("2", "CÂMARA DE GENERAL CÂMARA")]
+        self.assertEqual(c3.escolher_entidades(ent, "prefeitura", "https://h/pronimtb", "General Câmara"), [ent[0]])
+        self.assertEqual(c3.escolher_entidades(ent, "camara", "https://h/pronimtb", "General Câmara"), [ent[1]])
 
 
 PUBLICACAO = ('<html><script>globalThis["__cidade360Publish"]={"tenantId":"cm-x-cidade360",'

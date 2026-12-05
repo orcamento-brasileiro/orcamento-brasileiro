@@ -1,5 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 BA,Itagi,prefeitura,2915106,portal-facil,sem-consulta,,,,0,,o portal não tem nenhum mês de folha publicado,2026-12-04,https://transparencia.itagi.ba.gov.br/downloads/categoria/folha-de-pagamento/10009
+BA,Presidente Jânio Quadros,prefeitura,2925709,outra:portalfacil.com.br,sem-consulta,,,,0,,"versão nova do Portal Fácil (Next.js e GraphQL com chave do cliente), ainda sem robô",2026-12-05,http://portalfacil.com.br
 ES,Alto Rio Novo,camara,3200359,portal-facil,coletado,https://www.camaltorionovo.es.gov.br/servidores-por-cargos,2026-11,12,108,Vereador,,2026-12-04,https://www.camaltorionovo.es.gov.br/servidores
 ES,Piúma,camara,3204203,portal-facil,coletado,https://transparencia.camarapiuma.es.gov.br/servidores-por-cargos,2026-11,12,143,Vereador Presidente; Vereador(A),,2026-12-04,https://transparencia.camarapiuma.es.gov.br/servidores-por-nomes
 MG,Albertina,camara,3101409,outra:portalfacil.com.br,sem-consulta,,,,0,,a Cloudflare pede verificação de navegador (403 'Just a moment'); não contornado,2026-12-04,https://cmalbertinaportaltransparencia.portalfacil.com.br/servidores-por-cargos

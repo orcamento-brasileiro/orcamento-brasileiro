@@ -1,4 +1,60 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+BA,Acajutiba,prefeitura,2900306,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://www.acajutiba.ba.gov.br/
+BA,Anguera,camara,2901502,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaraanguera.ba.gov.br/
+BA,Aporá,camara,2901908,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaraapora.ba.gov.br/
+BA,Aracatu,camara,2902005,outra:io.org.br,coletado,https://www.camaraaracatu.ba.gov.br/,2025-09,9,90,Agente Político,,2026-12-05,https://www.camaraaracatu.ba.gov.br/
+BA,Araçás,camara,2902054,outra:io.org.br,coletado,https://www.camaraaracas.ba.gov.br/,2026-09,12,119,Agente Político,,2026-12-05,https://www.camaraaracas.ba.gov.br/
+BA,Brejolândia,camara,2904407,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarabrejolandia.ba.gov.br/
+BA,Buerarema,camara,2904704,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://portal.io.org.br/camarabuerarema.ba.gov.br/leis-atos-normativos
 BA,Candeias,prefeitura,2906501,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://portal.io.org.br/folha-pagamento
 BA,Caravelas,camara,2906907,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://portal.io.org.br/ba/camaracaravelas/homepage
+BA,Cipó,camara,2907905,outra:io.org.br,coletado,https://www.camaracipo.ba.gov.br/,2023-12,12,176,Agente Político,,2026-12-05,https://www.camaracipo.ba.gov.br/
+BA,Conde,camara,2908606,outra:io.org.br,coletado,https://www.camaraconde.ba.gov.br/,2026-09,12,150,Agente Político,,2026-12-05,https://www.camaraconde.ba.gov.br/
+BA,Coronel João Sá,prefeitura,2909208,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://www.coroneljoaosa.ba.gov.br/
+BA,Crisópolis,camara,2909604,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://portal.io.org.br/camaracrisopolis.ba.gov.br/leis-atos-normativos
+BA,Dom Basílio,camara,2910107,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://portal.io.org.br/camaradombasilio.ba.gov.br/leis-atos-normativos
+BA,Euclides da Cunha,camara,2910701,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaraeuclidesdacunha.ba.gov.br/
+BA,Floresta Azul,camara,2911006,outra:io.org.br,coletado,https://www.camaraflorestaazul.ba.gov.br/,2026-11,12,133,Agente Político,,2026-12-05,https://www.camaraflorestaazul.ba.gov.br/
+BA,Fátima,camara,2910750,outra:io.org.br,coletado,https://www.camarafatima.ba.gov.br/,2026-03,12,165,Agente Político,,2026-12-05,https://www.camarafatima.ba.gov.br/
+BA,Gandu,camara,2911204,outra:io.org.br,coletado,https://www.camaragandu.ba.gov.br/,2026-11,12,170,Agente Político,,2026-12-05,https://www.camaragandu.ba.gov.br/
 BA,Glória,camara,2911402,outra:io.org.br,coletado,https://portal.io.org.br/ba/camaragloria/folha-pagamento,2026-04,12,165,Agente Político,,2026-12-05,https://portal.io.org.br/folha-pagamento
+BA,Glória,prefeitura,2911402,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://gloria.ba.gov.br/
+BA,Iguaí,camara,2913507,outra:io.org.br,coletado,https://www.camaraiguai.ba.gov.br/,2024-05,12,165,Agente Político,,2026-12-05,https://www.camaraiguai.ba.gov.br/
+BA,Itacaré,camara,2914901,outra:io.org.br,sem-consulta,,,,0,,órgão não achado no portal io.org.br (achei: www.itacare.ba.leg.br:443 → Prefeitura Municipal de Itacaré),2026-12-05,https://www.itacare.ba.leg.br:443/
+BA,Itagimirim,camara,2915304,outra:io.org.br,coletado,https://portal.io.org.br/ba/camaraitagimirim/folha-pagamento,2026-07,12,113,Agente Político,,2026-12-05,https://sai.io.org.br/ba/camaraitagimirim/site
+BA,Itaguaçu da Bahia,camara,2915353,outra:io.org.br,coletado,https://www.camaraitaguacudabahia.ba.gov.br/,2026-04,12,108,Agente Político,,2026-12-05,https://www.camaraitaguacudabahia.ba.gov.br/
+BA,Itajuípe,camara,2915502,outra:io.org.br,coletado,https://www.camaraitajuipe.ba.gov.br/,2023-06,1,22,Agente Político,,2026-12-05,https://www.camaraitajuipe.ba.gov.br/
+BA,Itambé,camara,2915809,outra:io.org.br,coletado,https://www.camaraitambe.ba.gov.br/,2026-10,10,110,Agente Político,,2026-12-05,https://www.camaraitambe.ba.gov.br/
+BA,Itapebi,camara,2916302,outra:io.org.br,coletado,https://www.camaraitapebi.ba.gov.br/,2026-08,12,196,Agente Político,,2026-12-05,https://www.camaraitapebi.ba.gov.br/
+BA,Itapé,camara,2916203,outra:io.org.br,coletado,https://www.camaraitape.ba.gov.br/,2024-05,12,165,Agente Político,,2026-12-05,https://www.camaraitape.ba.gov.br/
+BA,Itororó,camara,2917102,outra:io.org.br,coletado,https://www.cmitororo.ba.gov.br/,2026-08,11,154,Agente Político,,2026-12-05,https://www.cmitororo.ba.gov.br/
+BA,Jucuruçu,camara,2918456,outra:io.org.br,coletado,https://www.camarajucurucu.ba.gov.br/,2026-10,12,126,Agente Político,,2026-12-05,https://www.camarajucurucu.ba.gov.br/
+BA,Jussari,camara,2918555,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarajussari.ba.gov.br/
+BA,Lajedão,camara,2918902,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaralajedao.ba.gov.br/
+BA,Maraú,prefeitura,2920700,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://www.marau.ba.gov.br/
+BA,Novo Triunfo,camara,2923050,outra:io.org.br,coletado,https://www.camaranovotriunfo.ba.gov.br/,2026-09,12,144,Agente Político; Cargo Comissionado,,2026-12-05,https://www.camaranovotriunfo.ba.gov.br/
+BA,Paripiranga,camara,2923803,outra:io.org.br,coletado,https://www.camaraparipiranga.ba.gov.br/,2026-03,12,165,Agente Político,,2026-12-05,https://www.camaraparipiranga.ba.gov.br/
+BA,Pindobaçu,camara,2924603,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarapindobacu.ba.gov.br/
+BA,Ribeirão do Largo,camara,2926657,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camararibeiraodolargo.ba.gov.br/
+BA,Rio do Antônio,camara,2926806,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarariodoantonio.ba.gov.br/
+BA,Rio do Antônio,prefeitura,2926806,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://www.riodoantonio.ba.gov.br/
+BA,Ruy Barbosa,prefeitura,2927200,outra:io.org.br,sem-consulta,,,,0,,órgão não achado no portal io.org.br,2026-12-05,https://portal.io.org.br/ba/ruybarbosa/leis-atos-normativos
+BA,Santa Cruz Cabrália,camara,2927705,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarasantacruzcabralia.ba.gov.br/
+BA,Santa Cruz da Vitória,camara,2927804,outra:io.org.br,coletado,https://www.camarasantacruzdavitoria.ba.gov.br/,2025-03,12,108,Agente Político,,2026-12-05,https://www.camarasantacruzdavitoria.ba.gov.br/
+BA,Santa Luzia,camara,2928059,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarasantaluzia.ba.gov.br/
+BA,Saubara,camara,2929750,outra:io.org.br,coletado,https://www.camarasaubara.ba.gov.br/,2024-11,12,108,Agente Político,,2026-12-05,https://www.camarasaubara.ba.gov.br/
+BA,Senhor do Bonfim,camara,2930105,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarasenhordobonfim.ba.gov.br/
+BA,São Domingos,camara,2928950,outra:io.org.br,coletado,https://www.camarasaodomingos.ba.gov.br/,2023-07,7,56,Agente Político,,2026-12-05,https://www.camarasaodomingos.ba.gov.br/
+BA,São José da Vitória,prefeitura,2929354,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://www.saojosedavitoria.ba.gov.br/
+BA,São José do Jacuípe,camara,2929370,outra:io.org.br,coletado,https://www.camarasaojosedojacuipe.ba.gov.br/,2023-04,4,36,Agente Político,,2026-12-05,https://www.camarasaojosedojacuipe.ba.gov.br/
+BA,Tapiramutá,camara,2931301,outra:io.org.br,coletado,https://www.camaratapiramuta.ba.gov.br/,2025-03,12,143,Agente Político,,2026-12-05,https://www.camaratapiramuta.ba.gov.br/
+BA,Teodoro Sampaio,camara,2931400,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camarateodorosampaio.ba.gov.br/
+BA,Teofilândia,camara,2931509,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://transparencia.camarateofilandia.ba.gov.br/homepage
+BA,Terra Nova,camara,2931707,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaraterranova.ba.gov.br/
+BA,Ubaitaba,camara,2932200,outra:io.org.br,coletado,https://www.camaraubaitaba.ba.gov.br/,2026-11,12,132,Agente Político,,2026-12-05,https://www.camaraubaitaba.ba.gov.br/
+BA,Ubaíra,camara,2932101,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaraubaira.ba.gov.br/
+BA,Umburanas,camara,2932457,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://camaraumburanas.ba.gov.br/transparencia
+BA,Uruçuca,camara,2932705,outra:io.org.br,coletado,https://www.camaraurucuca.ba.gov.br/,2026-11,12,144,Agente Político,,2026-12-05,https://www.camaraurucuca.ba.gov.br/
+BA,Vereda,camara,2933257,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://www.camaravereda.ba.gov.br/
+BA,Wenceslau Guimarães,camara,2933505,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://portal.io.org.br/camarawenceslauguimaraes.ba.gov.br/leis-atos-normativos
+BA,Wenceslau Guimarães,prefeitura,2933505,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://www.wenceslauguimaraes.ba.gov.br/

@@ -1,4 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MA,Zé Doca,prefeitura,2114007,outra:aossoftware.com.br,sem-consulta,,,,0,,link fora da AOS: https://zedoca.ma.gov.br/,2026-12-05,https://zedoca.ma.gov.br/
+PB,Riacho dos Cavalos,prefeitura,2512804,outra:aossoftware.com.br,erro,,,,0,,ConnectionError: http://transparencia.aossoftware.com.br/PBCMRIACHODOSCAVALOS/Servidores.aspx: [Errno 54] Connection reset by peer,2026-12-05,http://transparencia.aossoftware.com.br/PBCMRIACHODOSCAVALOS/
 PI,Aroeiras do Itaim,prefeitura,2200954,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha publicada não traz os valores dos eleitos (tudo em branco ou zero),2026-12-05,https://transparencia.aossoftware.com.br/pmaroeirasdoitaim/?AcessoIndividual=LnkServidores
 PI,Bertolínia,camara,2201705,outra:aossoftware.com.br,erro,,,,0,,ConnectionError: AOS https://transparencia.aossoftware.com.br/CMBERTOLINIA/: a página de servidores deu 500,2026-12-05,https://transparencia.aossoftware.com.br/CMBERTOLINIA/
 PI,Buriti dos Lopes,camara,2202000,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha mensal está vazia no portal,2026-12-05,https://transparencia.aossoftware.com.br/cmburitidoslopes/?AcessoIndividual=lnkAtosPublicacoes
@@ -20,6 +22,8 @@ RN,Pedra Grande,camara,2409506,outra:aossoftware.com.br,coletado,Servidores.aspx
 RN,Portalegre,camara,2410207,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha mensal está vazia no portal,2026-12-05,http://contabilidade.aossoftware.com.br:8374/transparenciacamara/?AcessoIndividual=LnkServidores
 RN,Portalegre,prefeitura,2410207,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha mensal está vazia no portal,2026-12-05,https://transparencia.aossoftware.com.br/PMPORTALEGRE/Default.aspx?AcessoIndividual=LnkServidores
 RN,Riachuelo,camara,2410900,outra:aossoftware.com.br,coletado,Servidores.aspx (CSV),2026-11,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://ecom.aossoftware.com.br/CM_RIACHUELO/Default.aspx?AcessoIndividual=LnkServidores
+RN,São Pedro,prefeitura,2412708,outra:aossoftware.com.br,coletado,Servidores.aspx (CSV),2026-10,12,24,PREFEITO; VICE PREFEITO(A),,2026-12-05,http://transparencia.aossoftware.com.br:8119/TRANSPARENCIA_PMSAOPEDRORN/?AcessoIndividual=LnkServidores
 RN,Tenente Ananias,camara,2414100,outra:aossoftware.com.br,coletado,Servidores.aspx (CSV),2026-11,11,99,VEREADORES,,2026-12-05,https://transparencia.aossoftware.com.br/CMTENENTEANANIAS/
+RN,Tenente Ananias,prefeitura,2414100,outra:aossoftware.com.br,coletado,Servidores.aspx (CSV),2026-02,6,12,PREFEITO (A); VICE PREFEITO (A),,2026-12-05,https://transparencia.aossoftware.com.br/PMTENENTEANANIAS/
 RN,Triunfo Potiguar,prefeitura,2414456,outra:aossoftware.com.br,coletado,Servidores.aspx (CSV),2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.aossoftware.com.br:8026/transparencia_PM_Triunfo_Potiguar/#?AcessoIndividual=LnkServidores
 RN,Água Nova,camara,2400406,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha publicada não mostra o cargo,2026-12-05,https://transparencia.aossoftware.com.br/CMAGUANOVA/Default.aspx?AcessoIndividual=LnkServidores

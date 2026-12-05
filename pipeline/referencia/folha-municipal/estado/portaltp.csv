@@ -1,12 +1,24 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+BA,Aurelino Leal,camara,2902401,portaltp,coletado,json_servidores,2026-11,12,120,VEREADOR,,2026-12-05,https://cmaurelinoleal-ba.portaltp.com.br/consultas/repasses/intraorcamentarias.aspx
+BA,Barro Preto,camara,2903300,portaltp,sem-consulta,,,,0,,cmbarropreto-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmbarropreto-ba.portaltp.com.br/
 BA,Belo Campo,prefeitura,2903508,portaltp,coletado,json_servidores,2025-05,5,10,PREFEITO; VICE PREFEITO,,2026-12-04,https://belocampo-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Caetanos,prefeitura,2905156,portaltp,sem-consulta,,,,0,,caetanos-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,http://caetanos-ba.portaltp.com.br/
+BA,Canavieiras,prefeitura,2906303,portaltp,coletado,json_servidores,2026-10,12,22,PREFEITO; VICE PREFEITO,,2026-12-05,https://canavieiras-ba.portaltp.com.br/consultas/pessoal.aspx
 BA,Caturama,camara,2907558,portaltp,coletado,json_servidores,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR (a),,2026-12-04,https://cmcaturama-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Dom Basílio,prefeitura,2910107,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,http://dombasilio-ba.portaltp.com.br/
+BA,Firmino Alves,camara,2910909,portaltp,sem-consulta,,,,0,,cmfirminoalves-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmfirminoalves-ba.portaltp.com.br/
+BA,Firmino Alves,prefeitura,2910909,portaltp,coletado,json_servidores,2026-09,12,20,PREFEITO; VICE-PREFEITO,,2026-12-05,https://firminoalves-ba.portaltp.com.br/
+BA,Gongogi,camara,2911501,portaltp,coletado,json_servidores,2026-09,12,108,VEREADOR,,2026-12-05,https://cmgongogi-ba.portaltp.com.br/consultas/repasses/duodecimoCamara.aspx
 BA,Itabuna,camara,2914802,portaltp,coletado,json_servidores,2026-10,12,273,VEREADOR,,2026-12-05,https://cmitabuna-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Itabuna,prefeitura,2914802,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO MUNICIPAL,,2026-12-05,https://itabuna-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Itacaré,prefeitura,2914901,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://itacare-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Itapitanga,camara,2916609,portaltp,sem-consulta,,,,0,,cmitapitanga-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmitapitanga-ba.portaltp.com.br/
 BA,Itapé,prefeitura,2916203,portaltp,coletado,json_servidores,2026-10,12,27,PREFEITO; VICE PREFEITO,,2026-12-04,https://itape-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Nova Canaã,camara,2922706,portaltp,sem-consulta,,,,0,,cmnovacanaa-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmnovacanaa-ba.portaltp.com.br/
+BA,Nova Canaã,prefeitura,2922706,portaltp,sem-consulta,,,,0,,novacanaa-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://novacanaa-ba.portaltp.com.br/mapasite.aspx
 BA,Poções,camara,2925105,portaltp,coletado,json_servidores,2026-10,12,144,VEREADOR,,2026-12-04,https://cmpocoes-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Poções,prefeitura,2925105,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://pocoes-ba.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
+BA,São José da Vitória,camara,2929354,portaltp,sem-consulta,,,,0,,cmsaojosedavitoria-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmsaojosedavitoria-ba.portaltp.com.br/
 BA,Una,prefeitura,2932507,portaltp,coletado,json_servidores,2026-10,12,12,PREFEITO(A),,2026-12-04,https://una-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Vitória da Conquista,camara,2933307,portaltp,coletado,json_servidores,2026-11,12,276,VEREADOR,,2026-12-04,https://cmvitoriadaconquista-ba.portaltp.com.br/
 BA,Vitória da Conquista,prefeitura,2933307,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://vitoriadaconquista-ba.portaltp.com.br/
@@ -92,6 +104,7 @@ ES,Pedro Canário,camara,3204054,portaltp,coletado,json_servidores,2026-11,12,12
 ES,Pedro Canário,prefeitura,3204054,portaltp,coletado,json_servidores,2026-11,12,22,PREFEITO; VICE-PREFEITO,,2026-12-04,https://pedrocanario-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Pinheiros,camara,3204104,portaltp,coletado,json_servidores,2026-10,12,132,VEREADOR,,2026-12-04,https://cmpinheiros-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Pinheiros,prefeitura,3204104,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://pinheiros-es.portaltp.com.br/consultas/pessoal.aspx
+ES,Ponto Belo,camara,3204252,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR,,2026-12-05,https://cmpontobelo-es.portaltp.com.br/consultas/pessoal.aspx
 ES,Ponto Belo,prefeitura,3204252,portaltp,coletado,json_servidores,2026-11,12,22,PREFEITO; VICE-PREFEITO,,2026-12-04,https://pontobelo-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Presidente Kennedy,camara,3204302,portaltp,coletado,json_servidores,2026-11,12,105,VEREADOR 2025-2028,,2026-12-05,http://cmpresidentekennedy-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Presidente Kennedy,prefeitura,3204302,portaltp,coletado,json_servidores,2026-10,12,13,PREFEITO,,2026-12-05,https://presidentekennedy-es.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -139,6 +152,7 @@ MG,Arceburgo,prefeitura,3104106,portaltp,coletado,json_servidores,2026-11,11,20,
 MG,Areado,prefeitura,3104304,portaltp,coletado,json_servidores,2026-10,11,22,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://areado-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Aricanduva,prefeitura,3104452,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://aricanduva-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Barão de Monte Alto,prefeitura,,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://baraodemontealto-mg.portaltp.com.br/consultas/pessoal/planocarreiras.aspx
+MG,Barão do Monte Alto,prefeitura,3105509,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://baraodemontealto-mg.portaltp.com.br/
 MG,Bom Jesus da Penha,camara,3107604,portaltp,coletado,json_servidores,2026-11,12,120,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://cmbomjesusdapenha-mg.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|47F41B911ACD4D6D84E5A59E50D136E1|2026|03|000025|01
 MG,Bom Jesus da Penha,prefeitura,3107604,portaltp,coletado,json_servidores,2026-11,12,12,PREFEITO MUNICIPAL,,2026-12-05,https://bomjesusdapenha-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Brumadinho,camara,3109006,portaltp,coletado,json_servidores,2026-10,12,132,VEREADOR MUNICIPAL,,2026-12-05,https://cmbrumadinho-mg.portaltp.com.br/consultas/pessoal/servidores.aspx

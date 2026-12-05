@@ -1,2 +1,15 @@
 ibge,uf,municipio,orgao,empresa,link,motivo,data
 2107704,MA,Paraibano,camara,outra:administracaopublica.com.br,https://administracaopublica.com.br/v2/folhadomaranhao?token=cf32b6ff2f299a0793280b414e616082382d03de,Inforfolha parou em 12/2024; o site da Câmara aponta para o administracaopublica,2026-12-05
+3500758,SP,Alambari,prefeitura,outra:cecam.com.br,http://45.169.136.230:8082/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em IP próprio da Prefeitura,2026-12-05
+3502754,SP,Araçariguama,camara,outra:cecam.com.br,http://portaltransparenciaaraca.connectionmk.com.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam hospedada em connectionmk.com.br,2026-12-05
+3505708,SP,Barueri,camara,outra:cecam.com.br,https://portal.barueri.sp.leg.br/portaldatransparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
+3514809,SP,Eldorado,camara,outra:cecam.com.br,http://179.0.124.90:8082/cecam_sistemas_portal_cm/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em IP próprio da Câmara,2026-12-05
+3520509,SP,Indaiatuba,camara,outra:cecam.com.br,https://transparencia.indaiatuba.sp.leg.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
+3526100,SP,Juquiá,prefeitura,outra:cecam.com.br,http://45.170.88.65:8080/CECAM_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em IP próprio da Prefeitura,2026-12-05
+3526902,SP,Limeira,camara,outra:cecam.com.br,http://rhweb.limeira.sp.leg.br:8081/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
+3528403,SP,Mairinque,camara,outra:cecam.com.br,https://portal.camaramairinque.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamento.aspx,Cecam em domínio próprio da Câmara,2026-12-05
+3536109,SP,Pardinho,camara,outra:cecam.com.br,http://177.20.167.138:7878/CECAM_TRANSPARENCIA/Shared/wfDashBoard.aspx,Cecam em IP próprio da Câmara,2026-12-05
+3536208,SP,Pariquera-Açu,prefeitura,outra:cecam.com.br,http://143.208.88.42:8008/cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em IP próprio da Prefeitura,2026-12-05
+3536505,SP,Paulínia,camara,outra:cecam.com.br,https://transparencia.camarapaulinia.sp.gov.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
+3547304,SP,Santana de Parnaíba,camara,outra:cecam.com.br,https://portalcmsp.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
+3547304,SP,Santana de Parnaíba,prefeitura,outra:cecam.com.br,https://servicos.santanadeparnaiba.sp.gov.br//cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Prefeitura,2026-12-05

@@ -8751,7 +8751,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3500709,SP,Agudos,camara,5646,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.cm.agudos.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuA43paK1FQhPRZrpN+BkLfFiXksnv8sdg1uKcmHJlr9D,https://camaraagudos.sp.gov.br/
 3500709,SP,Agudos,prefeitura,77,True,False,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.agudos.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuOCy3dIG+AZ2kY0EdFoey9oTCbin8R70XH5n0qmO2o6c,https://www.agudos.sp.gov.br/
 3500758,SP,Alambari,camara,5663,True,True,site-proprio,endereço,http://45.169.136.230:8081/PORTAL_TRANSPARENCIA/Shared/wfDashBoard.aspx,https://www.cmalambari.sp.gov.br/
-3500758,SP,Alambari,prefeitura,94,True,True,site-proprio,endereço,http://45.169.136.230:8082/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.alambari.sp.gov.br/
+3500758,SP,Alambari,prefeitura,94,True,True,outra:cecam.com.br,correção,http://45.169.136.230:8082/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.alambari.sp.gov.br/
 3500808,SP,Alfredo Marcondes,camara,5682,True,True,fiorilli,endereço,http://cmmarcondes.hopto.org:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.camaraalfredomarcondes.sp.gov.br/
 3500808,SP,Alfredo Marcondes,prefeitura,113,True,True,outra:cidade360.cloud,endereço,https://webapp1-alfredomarcondes.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.alfredomarcondes.sp.gov.br/index.php
 3500907,SP,Altair,camara,5702,True,False,site-proprio,endereço,https://camaraaltair.sp.gov.br/,https://camaraaltair.sp.gov.br/
@@ -8797,7 +8797,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3503208,SP,Araraquara,prefeitura,343,True,False,site-proprio,endereço,https://sistema3.araraquara.sp.gov.br:8080/dadosweb/loginWeb.jsp?execobj=XXPW20200,https://www.araraquara.sp.gov.br/
 3503307,SP,Araras,camara,5913,True,True,betha,assinatura,https://transparencia.araras.sp.leg.br/CECAM_SISTEMAS_PORTAL/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.araras.sp.leg.br/
 3503307,SP,Araras,prefeitura,344,True,True,betha,endereço,https://transparencia.betha.cloud/#/_IWwDQ-nKLXaEpWLNW4whg==%22/consultas/88148,https://araras.sp.gov.br/home/
-3502754,SP,Araçariguama,camara,5865,True,True,outra:connectionmk.com.br,endereço,http://portaltransparenciaaraca.connectionmk.com.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.camaraaracariguama.sp.gov.br/
+3502754,SP,Araçariguama,camara,5865,True,True,outra:cecam.com.br,correção,http://portaltransparenciaaraca.connectionmk.com.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.camaraaracariguama.sp.gov.br/
 3502754,SP,Araçariguama,prefeitura,296,True,True,fora-do-ar,visita,http://45.231.154.227/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoMatricula.aspx,https://www.aracariguama.sp.gov.br/
 3502804,SP,Araçatuba,camara,5869,True,True,fiorilli,endereço,https://sparacatuba.dcfiorilli.com.br:879/transparencia/,https://aracatuba.sp.leg.br/
 3502804,SP,Araçatuba,prefeitura,300,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.aracatuba.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuOCy3dIG+AZ2kY0EdFoey9oTCbin8R70XH5n0qmO2o6c,https://aracatuba.sp.gov.br/
@@ -8849,7 +8849,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3505500,SP,Barretos,prefeitura,546,True,True,site-proprio,endereço,https://contabil.barretos.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://barretos.sp.gov.br/
 3505609,SP,Barrinha,camara,6116,True,True,interlegis,assinatura,https://www.barrinha.sp.leg.br/transparencia/salarios-e-quadro-de-pessoal,https://www.barrinha.sp.leg.br/
 3505609,SP,Barrinha,prefeitura,547,True,True,outra:cidade360.cloud,endereço,https://webapp1-barrinha.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://portal.barrinha.sp.gov.br/
-3505708,SP,Barueri,camara,6127,True,True,fora-do-ar,visita,https://portal.barueri.sp.leg.br/portaldatransparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.barueri.sp.leg.br/
+3505708,SP,Barueri,camara,6127,True,True,outra:cecam.com.br,correção,https://portal.barueri.sp.leg.br/portaldatransparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.barueri.sp.leg.br/
 3505708,SP,Barueri,prefeitura,558,False,False,site-proprio,endereço,https://www.barueri.sp.gov.br/Transparencia/Demonstrativos.aspx,https://portal.barueri.sp.gov.br/
 3505005,SP,Barão de Antonina,camara,6057,True,True,fiorilli,endereço,http://177.222.204.251:8079/transparenciaCamara/,https://camarabaraodeantonina.sp.gov.br/
 3505005,SP,Barão de Antonina,prefeitura,488,True,True,fiorilli,endereço,http://177.222.204.251:8079/transparencia/,https://www.baraodeantonina.sp.gov.br/
@@ -9051,7 +9051,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3514601,SP,Dumont,prefeitura,1635,True,True,outra:djp.com.br,endereço,https://pmdumont.djp.com.br:8443/Transparencia/,https://www.dumont.sp.gov.br/
 3514700,SP,Echaporã,camara,7208,True,True,outra:cidade360.cloud,endereço,https://webapp1-echapora.cidade360.cloud/pronimtb_CM/index.asp?acao=4&item=3,https://www.camaraechapora.sp.gov.br/
 3514700,SP,Echaporã,prefeitura,1639,True,False,site-proprio,endereço,https://www.echapora.sp.gov.br/pagina/16/recursos-humanos-efolha,https://www.echapora.sp.gov.br/
-3514809,SP,Eldorado,camara,7214,True,True,fora-do-ar,visita,http://179.0.124.90:8082/cecam_sistemas_portal_cm/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://camaraeldorado.sp.gov.br/
+3514809,SP,Eldorado,camara,7214,True,True,outra:cecam.com.br,correção,http://179.0.124.90:8082/cecam_sistemas_portal_cm/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://camaraeldorado.sp.gov.br/
 3514908,SP,Elias Fausto,camara,7218,True,True,site-proprio,endereço,https://camaraeliasfausto.sp.gov.br/?pag=T0RjPU9HTT1PVEU9T0RZPU9UTT1PR0U9T0dNPU9UST1PV0k9T1dFPQ==&view=LIST-FIN&idtipo=7,https://camaraeliasfausto.sp.gov.br/
 3514908,SP,Elias Fausto,prefeitura,1649,True,True,outra:cecam.com.br,endereço,https://eliasfausto-prefeitura.cecam.com.br/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://eliasfausto.sp.gov.br
 3514924,SP,Elisiário,camara,7220,True,True,site-proprio,endereço,http://portal.elisiario.sp.gov.br:8078/transparencia/?AcessoIndividual=LnkServidores,https://www.camaraelisiario.sp.gov.br/
@@ -9191,7 +9191,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3520442,SP,Ilha Solteira,prefeitura,2169,False,False,site-proprio,endereço,https://www.transparencia.ilhasolteira.sp.gov.br/transparencia/,https://ilhasolteira.sp.gov.br/
 3520400,SP,Ilhabela,camara,7733,True,True,fora-do-ar,visita,https://www.camarailhabela.sp.gov.br/portal_transparencia_contas_publicas.php,https://www.camarailhabela.sp.gov.br/
 3520400,SP,Ilhabela,prefeitura,2164,True,True,outra:citynex.com.br,endereço,"https://gpmodilhabela.citynex.com.br/GPMODILH/f?p=109:7:::NO::READONLY,P7_CONSULTA,INT_EXERCICIO,ID_ENTIDADE:1,6,2026,1",https://www.ilhabela.sp.gov.br/
-3520509,SP,Indaiatuba,camara,7760,True,True,fora-do-ar,visita,https://transparencia.indaiatuba.sp.leg.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://indaiatuba.sp.leg.br/
+3520509,SP,Indaiatuba,camara,7760,True,True,outra:cecam.com.br,correção,https://transparencia.indaiatuba.sp.leg.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://indaiatuba.sp.leg.br/
 3520509,SP,Indaiatuba,prefeitura,2191,True,False,site-proprio,endereço,https://www.indaiatuba.sp.gov.br/administracao/rh/pessoal/folha-de-pagamento/,https://www.indaiatuba.sp.gov.br/
 3520608,SP,Indiana,prefeitura,2194,True,True,fiorilli,endereço,http://177.91.127.168:8079/transparencia/,https://www.indiana.sp.gov.br/
 3520707,SP,Indiaporã,camara,7766,True,True,fiorilli,endereço,http://45.163.160.124:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.indiapora.sp.leg.br/
@@ -9307,7 +9307,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3526209,SP,Juquitiba,camara,8215,True,False,interlegis,assinatura,https://www.juquitiba.sp.leg.br/institucional/estrutura,https://www.juquitiba.sp.leg.br
 3526209,SP,Juquitiba,prefeitura,2646,False,False,outra:leis.org,endereço,http://leis.org/178zy,https://juquitiba.sp.gov.br/
 3526100,SP,Juquiá,camara,8214,True,True,fora-do-ar,visita,http://45.170.88.65:8084/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamento.aspx,https://camarajuquia.sp.gov.br/
-3526100,SP,Juquiá,prefeitura,2645,True,True,fora-do-ar,visita,http://45.170.88.65:8080/CECAM_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.juquia.sp.gov.br/
+3526100,SP,Juquiá,prefeitura,2645,True,True,outra:cecam.com.br,correção,http://45.170.88.65:8080/CECAM_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.juquia.sp.gov.br/
 3525805,SP,Júlio Mesquita,camara,8202,True,False,site-proprio,endereço,https://www.camarajm.sp.gov.br/?pag=T0RjPU9HTT1PVEU9T0RZPU9UTT1PR0U9T0dNPU9UST1PV0k9T1dFPQ==&view=LIST-FIN-ARQ&palavraChave=&tarq=financeiro&tp=7&ano=2025,https://www.camarajm.sp.gov.br/
 3525805,SP,Júlio Mesquita,prefeitura,2633,True,True,outra:ddns.net,endereço,http://pmjm.ddns.net:808/transparencia/default.aspx#,https://www.juliomesquita.sp.gov.br/
 3526308,SP,Lagoinha,camara,8282,True,True,site-proprio,endereço,https://www.camaralagoinha.sp.gov.br/transparencia/folha-de-pagamento,https://www.camaralagoinha.sp.gov.br/
@@ -9322,7 +9322,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3526704,SP,Leme,prefeitura,2759,True,True,outra:cidade360.cloud,endereço,https://webapp1-leme.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.leme.sp.gov.br/
 3526803,SP,Lençóis Paulista,camara,8331,True,False,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/lencoispaulista.camara.sp/TDAPortalClient.aspx?417,https://www.camaralencois.sp.gov.br/
 3526803,SP,Lençóis Paulista,prefeitura,2762,False,False,site-proprio,endereço,https://transparencia.lencoispaulista.sp.gov.br/tdaportalclient.aspx?418,https://www.lencoispaulista.sp.gov.br/
-3526902,SP,Limeira,camara,8342,True,True,site-camara,endereço,http://rhweb.limeira.sp.leg.br:8081/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.limeira.sp.leg.br/
+3526902,SP,Limeira,camara,8342,True,True,outra:cecam.com.br,correção,http://rhweb.limeira.sp.leg.br:8081/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.limeira.sp.leg.br/
 3526902,SP,Limeira,prefeitura,2773,True,True,site-proprio,endereço,https://transparencia.limeira.sp.gov.br/tdaportalclient.aspx?418,https://limeira.sp.gov.br/
 3527009,SP,Lindóia,camara,8349,False,False,fiorilli,endereço,http://prefeituralindoia.hopto.org:8079/TRANSPARENCIACAMARA/,https://www.lindoia.sp.leg.br/
 3527009,SP,Lindóia,prefeitura,2780,True,False,fiorilli,endereço,http://prefeituralindoia.hopto.org:8079/transparencia/,https://www.lindoia.sp.gov.br/
@@ -9354,7 +9354,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3528205,SP,Macedônia,prefeitura,2837,True,True,fiorilli,endereço,http://179.124.248.16:8079/transparencia/?AcessoIndividual=LnkServidores,www.macedonia.sp.gov.br
 3528304,SP,Magda,camara,8426,True,True,sem-link,endereço,,https://camaramagda.sp.gov.br/
 3528304,SP,Magda,prefeitura,2857,True,True,fiorilli,endereço,http://45.173.134.192:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.magda.sp.gov.br/index
-3528403,SP,Mairinque,camara,8430,True,True,fora-do-ar,visita,https://portal.camaramairinque.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamento.aspx,https://www.camaramairinque.sp.gov.br/
+3528403,SP,Mairinque,camara,8430,True,True,outra:cecam.com.br,correção,https://portal.camaramairinque.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamento.aspx,https://www.camaramairinque.sp.gov.br/
 3528403,SP,Mairinque,prefeitura,2861,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-mairinque,https://www.mairinque.sp.gov.br/
 3528502,SP,Mairiporã,camara,8431,True,True,site-camara,endereço,http://transparencia.mairipora.sp.leg.br/portaldatransparencia/Pages/Geral/wfDespesaFolhaPagamentoExibicao.aspx,https://mairipora.sp.leg.br/2021/
 3528502,SP,Mairiporã,prefeitura,2862,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/mairipora.prefeitura.sp/tdaportalclient.aspx?418,https://www.mairipora.sp.gov.br/
@@ -9522,10 +9522,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3536000,SP,Parapuã,prefeitura,3601,True,True,site-proprio,endereço,https://transparencia.parapua.sp.gov.br/compartilhar/resultado/67aa31a6-279b-47f7-897f-b59670728ad4,https://www.parapua.sp.gov.br/
 3535705,SP,Paraíso,camara,9146,True,True,site-proprio,endereço,http://177.52.27.38:8069/transparencia/,https://www.camaraparaiso.sp.gov.br/home
 3535705,SP,Paraíso,prefeitura,3577,True,True,fiorilli,endereço,http://transparencia.pmparaiso.com.br:8079/Transparencia/,https://www.paraiso.sp.gov.br/
-3536109,SP,Pardinho,camara,9178,True,True,fora-do-ar,visita,http://177.20.167.138:7878/CECAM_TRANSPARENCIA/Shared/wfDashBoard.aspx,https://www.camarapardinho.sp.gov.br/
+3536109,SP,Pardinho,camara,9178,True,True,outra:cecam.com.br,correção,http://177.20.167.138:7878/CECAM_TRANSPARENCIA/Shared/wfDashBoard.aspx,https://www.camarapardinho.sp.gov.br/
 3536109,SP,Pardinho,prefeitura,3609,True,True,outra:cidade360.cloud,endereço,https://webapp1-pardinho.cidade360.cloud/pronimtb/index.asp?acao=4&item=7,https://pardinho.sp.gov.br/portal/
 3536208,SP,Pariquera-Açu,camara,9186,True,True,fiorilli,endereço,http://143.208.91.206:8079/transparencia/,https://www.pariqueraacu.sp.leg.br/
-3536208,SP,Pariquera-Açu,prefeitura,3617,False,False,fora-do-ar,visita,http://143.208.88.42:8008/cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.pariqueraacu.sp.gov.br/site/2021/
+3536208,SP,Pariquera-Açu,prefeitura,3617,False,False,outra:cecam.com.br,correção,http://143.208.88.42:8008/cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.pariqueraacu.sp.gov.br/site/2021/
 3536257,SP,Parisi,camara,9187,True,False,interlegis,assinatura,https://www.parisi.sp.leg.br/transparencia/listagem-de-cargos-e-salarios/2026,https://www.parisi.sp.leg.br/
 3536257,SP,Parisi,prefeitura,3618,True,True,fiorilli,endereço,http://177.39.83.130:8079/Transparencia/,https://www.parisi.sp.gov.br/
 3536307,SP,Patrocínio Paulista,camara,9220,True,False,fiorilli,endereço,http://177.93.80.112:8079/transparencia/,https://www.camarapp.sp.gov.br/
@@ -9536,7 +9536,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3536570,SP,Paulistânia,prefeitura,3669,True,True,site-proprio,endereço,http://transparencia.paulistania.sp.gov.br:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.paulistania.sp.gov.br/
 3536604,SP,Paulo de Faria,camara,9242,True,True,fiorilli,endereço,http://45.177.240.75:8079/transparenciacamara/,https://www.camarapaulodefaria.sp.gov.br/
 3536604,SP,Paulo de Faria,prefeitura,3673,True,True,fiorilli,endereço,http://45.177.240.75:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.paulodefaria.sp.gov.br/
-3536505,SP,Paulínia,camara,9233,True,True,fora-do-ar,visita,https://transparencia.camarapaulinia.sp.gov.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.camarapaulinia.sp.gov.br/
+3536505,SP,Paulínia,camara,9233,True,True,outra:cecam.com.br,correção,https://transparencia.camarapaulinia.sp.gov.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.camarapaulinia.sp.gov.br/
 3536505,SP,Paulínia,prefeitura,3664,True,True,smarapd,endereço,https://transparencia-paulinia.smarapd.com.br/#/dinamico/servidor/pagamentoaservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.paulinia.sp.gov.br/
 3536703,SP,Pederneiras,camara,9252,True,True,fiorilli,endereço,http://164.163.54.66:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.camarapederneiras.sp.gov.br/
 3536703,SP,Pederneiras,prefeitura,3683,True,False,site-proprio,endereço,https://portal.pederneiras.sp.gov.br/dadosweb/loginWeb.jsp?execobj=XXPW20200,https://www.pederneiras.sp.gov.br/
@@ -9775,8 +9775,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3547650,SP,Santa Salete,prefeitura,4508,True,True,fiorilli,endereço,http://179.125.61.249:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.santasalete.sp.gov.br/
 3547205,SP,Santana da Ponte Pensa,camara,10020,True,True,site-proprio,endereço,http://179.125.60.155:5656/transparenciacamara/?AcessoIndividual=LnkServidores,https://cmsantanadapontepensa.sp.gov.br/
 3547205,SP,Santana da Ponte Pensa,prefeitura,4451,False,False,sem-link,endereço,,https://santanapontepensa.sp.gov.br/
-3547304,SP,Santana de Parnaíba,camara,10024,True,True,site-proprio,endereço,https://portalcmsp.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://camarasantanadeparnaiba.sp.gov.br/
-3547304,SP,Santana de Parnaíba,prefeitura,4455,True,True,fora-do-ar,visita,https://servicos.santanadeparnaiba.sp.gov.br//cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://prefeitura.santanadeparnaiba.sp.gov.br/Plataforma/busca?filtro=protocolo+
+3547304,SP,Santana de Parnaíba,camara,10024,True,True,outra:cecam.com.br,correção,https://portalcmsp.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://camarasantanadeparnaiba.sp.gov.br/
+3547304,SP,Santana de Parnaíba,prefeitura,4455,True,True,outra:cecam.com.br,correção,https://servicos.santanadeparnaiba.sp.gov.br//cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://prefeitura.santanadeparnaiba.sp.gov.br/Plataforma/busca?filtro=protocolo+
 3547700,SP,Santo Anastácio,camara,10101,True,True,fiorilli,endereço,http://186.233.125.85:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarasantoanastacio.sp.gov.br/
 3547700,SP,Santo Anastácio,prefeitura,4532,True,True,site-proprio,endereço,https://transparencia.santoanastacio.sp.gov.br/transparencia/,https://www.santoanastacio.sp.gov.br/
 3547809,SP,Santo André,camara,10103,True,True,outra:presconinformatica.com.br,endereço,"https://gpmodsantoandre.presconinformatica.com.br/GPMODSTA/f?p=109:7:774233183342::NO::P7_CONSULTA,MENU:6",https://www.cmsandre.sp.gov.br/

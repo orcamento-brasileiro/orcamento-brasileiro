@@ -1,5 +1,6 @@
 """Robô do GPMOD ("Governança Pública Moderna"): portais Oracle APEX (`f?p=109:...`) de cidades paulistas,
-hospedados pela Prescon Informática (gpmod<cidade>.presconinformatica.com.br) e pela Citynex (….citynex.com.br).
+hospedados pela Prescon Informática (gpmod<cidade>.presconinformatica.com.br), pela Citynex (….citynex.com.br) e
+pela Intertec (gpmod<cidade>.intertecsolucoes.com.br).
 
 Como a página faz, sem captcha nem login:
 1. `f?p=109:1:::::ID_ENTIDADE:N` abre uma sessão nova (o número da sessão vem na URL e no campo `p_instance`).
@@ -34,7 +35,7 @@ from datetime import date
 
 from ..comum import BUSCA_CARGOS, UA, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("outra:presconinformatica.com.br", "outra:citynex.com.br")
+EMPRESAS = ("outra:presconinformatica.com.br", "outra:citynex.com.br", "outra:intertecsolucoes.com.br")
 APP = "109"            # o aplicativo da transparência (o link de Ubatuba aponta 104, que é outro aplicativo)
 REGIAO = "ir_70_funcionarios"
 PAGINA = 70

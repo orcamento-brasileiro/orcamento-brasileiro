@@ -34,7 +34,7 @@ from datetime import date
 from html import unescape
 from urllib.parse import urlsplit
 
-from ..comum import Http, Linha, SemConsulta
+from ..comum import Http, Linha, SemConsulta, sem_acento
 from ..comum import mandato as _mandato_comum
 
 EMPRESAS = ("e-publica",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
@@ -47,13 +47,13 @@ PALAVRAS = {"prefeitura": ["PREFEIT", "POLITIC"], "camara": ["VEREAD", "EDIL", "
 MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 MESES_NOME = {"JANEIRO": 1, "FEVEREIRO": 2, "MARCO": 3, "MARÇO": 3, "ABRIL": 4, "MAIO": 5, "JUNHO": 6, "JULHO": 7,
               "AGOSTO": 8, "SETEMBRO": 9, "OUTUBRO": 10, "NOVEMBRO": 11, "DEZEMBRO": 12}
-FOLGA = 6   # meses vazios aceitos além dos pedidos (o mês mais novo costuma vir vazio até a folha fechar)
+FOLGA = 12  # meses vazios aceitos além dos pedidos (o mais novo vem vazio até a folha fechar; há portal parado há meses)
 
 
 def mandato(cargo: str) -> str | None:
-    """comum.mandato, aceitando um código numérico antes do cargo ("01 PREFEITO", "51-VEREADOR", "124 - PREFEITO").
+    """comum.mandato, aceitando um código numérico antes do cargo ("01 PREFEITO", "51-VEREADOR", "00.00 - PREFEITO MUNICIPAL").
     (Vale levar para o comum.mandato; a sessão da CR2 pediu o mesmo.)"""
-    return _mandato_comum(cargo) or _mandato_comum(re.sub(r"^\s*\d+\s*[-.]?\s*", "", cargo or ""))
+    return _mandato_comum(cargo) or _mandato_comum(re.sub(r"^\s*\d[\d.]*\s*-?\s*", "", cargo or ""))
 
 
 def _num(v) -> float | None:
@@ -116,9 +116,12 @@ class EPublica:
         if st >= 400:
             raise ConnectionError(f"e-Pública {self.host}/{self.alias}: {st} {dados[:150]!r}")
         try:
-            return json.loads(dados)
+            r = json.loads(dados)
         except ValueError:
             raise ConnectionError(f"e-Pública {self.host}/{self.alias}: resposta não é JSON {dados[:120]!r}") from None
+        # o portal respondeu: daqui em diante dá para esperar mais (Joinville passa de 30 s num ano inteiro)
+        self.http.tempo = max(getattr(self.http, "tempo", 0), 90)
+        return r
 
     def filtros(self, ano: int) -> dict:
         """{"componentes": [...], "padrao": (ano, mes) | None, "ugs": {id: tipo}} do exercício."""
@@ -256,11 +259,12 @@ def _competencia(s: str) -> tuple[int, int] | None:
 
 def coletar_siasp(orgao: dict, meses: int, s: Siasp) -> tuple[list[Linha], dict]:
     tipo = "camara" if orgao["orgao"] == "camara" else "prefeitura"
-    pagina = s.get(f"/servidores_nominal?ano={date.today().year}")
-    anos = _anos(pagina, "ano") or [date.today().year]
+    este_ano = date.today().year
+    pagina = s.get(f"/servidores_nominal?ano={este_ano}")
+    anos = _anos(pagina, "ano") or [este_ano]
     alvo: list[tuple[int, int]] = []
     for ano in anos:
-        html = pagina if ano == anos[0] else s.get(f"/servidores_nominal?ano={ano}")
+        html = pagina if ano == este_ano else s.get(f"/servidores_nominal?ano={ano}")
         alvo += [(ano, m) for m in _meses_fn(html, "mes")]
         if len(alvo) >= meses:
             break
@@ -286,15 +290,26 @@ def coletar_siasp(orgao: dict, meses: int, s: Siasp) -> tuple[list[Linha], dict]
         caminho = f"/recursoshumanos/{mat}_{ultimo:02d}_{ano}_FN_"
         html = s.get(caminho)
         i = html.upper().find("HISTÓRICO FUNCIONAL")
-        corpo = re.search(r"<tbody.*?</tbody>", html[i:], re.S) if i >= 0 else None
-        for tr in re.findall(r"<tr.*?</tr>", corpo.group(0) if corpo else "", re.S):
+        tabela = re.search(r"<table.*?</table>", html[i:], re.S) if i >= 0 else None
+        tabela = tabela.group(0) if tabela else ""
+        # as colunas mudam de um site para outro (algumas Câmaras não mostram o líquido): ler pelo cabeçalho
+        cab = [sem_acento(_texto(th)) for th in re.findall(r"<th.*?</th>", tabela, re.S)]
+        col = {n: next((k for k, c in enumerate(cab) if c.startswith(n)), None)
+               for n in ("COMPET", "TIPO", "REMUNERA", "LIQUIDO")}
+        if col["COMPET"] is None or col["REMUNERA"] is None:
+            continue
+        for tr in re.findall(r"<tr.*?</tr>", tabela, re.S):
             tds = [_texto(td) for td in re.findall(r"<td.*?</td>", tr, re.S)]
-            comp = _competencia(tds[0]) if len(tds) >= 5 else None
-            if not comp or comp[0] != ano or comp[1] not in p["meses"] or "NORMAL" not in tds[1].upper():
+            if len(tds) <= max(c for c in col.values() if c is not None):
+                continue
+            comp = _competencia(tds[col["COMPET"]])
+            tipo_folha = tds[col["TIPO"]].upper() if col["TIPO"] is not None else "FOLHA NORMAL"
+            if not comp or comp[0] != ano or comp[1] not in p["meses"] or "NORMAL" not in tipo_folha:
                 continue
             cargos.add(p["cargo"])
-            out.append(_linha(orgao, mandato(p["cargo"]), p["nome"], p["cargo"], ano, comp[1], _num(tds[2]),
-                              _num(tds[4]), "", s.base + caminho))
+            out.append(_linha(orgao, mandato(p["cargo"]), p["nome"], p["cargo"], ano, comp[1],
+                              _num(tds[col["REMUNERA"]]),
+                              _num(tds[col["LIQUIDO"]]) if col["LIQUIDO"] is not None else None, "", s.base + caminho))
     resumo = {"consulta": f"{s.base}/servidores_nominal (SIASP)", "meses_publicados": len(alvo),
               "ultimo_mes": f"{alvo[0][0]}-{alvo[0][1]:02d}" if alvo else "", "cargos": "; ".join(sorted(cargos))}
     return out, resumo

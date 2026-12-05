@@ -13,3 +13,9 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3536505,SP,Paulínia,camara,outra:cecam.com.br,https://transparencia.camarapaulinia.sp.gov.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
 3547304,SP,Santana de Parnaíba,camara,outra:cecam.com.br,https://portalcmsp.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Câmara,2026-12-05
 3547304,SP,Santana de Parnaíba,prefeitura,outra:cecam.com.br,https://servicos.santanadeparnaiba.sp.gov.br//cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,Cecam em domínio próprio da Prefeitura,2026-12-05
+5200134,GO,Acreúna,camara,nucleogov,https://acessoainformacao.camaraacreuna.go.gov.br/cidadao/transparencia/servidores_cnt,site da Câmara aponta para o portal Núcleo Gov; o link do PNTP era um PDF no S3 da Núcleo Gov,2026-12-05
+5208905,GO,Goiás,camara,nucleogov,https://acessoainformacao.camaragoias.go.gov.br/cidadao/transparencia/mgservidores,link do PNTP sem domínio; o site da Câmara aponta para o portal Núcleo Gov,2026-12-05
+5209804,GO,Hidrolina,prefeitura,nucleogov,https://acessoainformacao.hidrolina.go.gov.br/cidadao/transparencia/mgservidores,link do PNTP sem domínio; o site da Prefeitura aponta para o portal Núcleo Gov,2026-12-05
+5210562,GO,Itaguari,prefeitura,nucleogov,https://acessoainformacao.itaguari.go.gov.br/cidadao/transparencia/mgservidores,link do PNTP sem domínio; o site da Prefeitura aponta para o portal Núcleo Gov,2026-12-05
+5216304,GO,Paranaiguara,prefeitura,nucleogov,https://acessoainformacao.paranaiguara.go.gov.br/cidadao/transparencia/servidores_cnt,link do PNTP sem domínio; o site da Prefeitura aponta para o portal Núcleo Gov,2026-12-05
+5222005,GO,Vianópolis,prefeitura,nucleogov,https://acessoainformacao.vianopolis.go.gov.br/cidadao/transparencia/mgservidores,link do PNTP sem domínio; o site da Prefeitura aponta para o portal Núcleo Gov,2026-12-05

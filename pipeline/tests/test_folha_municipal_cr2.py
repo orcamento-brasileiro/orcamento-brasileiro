@@ -141,6 +141,17 @@ class Rpm(unittest.TestCase):
         self.assertIn("cnpj=05149083000107", linhas[0].fonte)
         self.assertFalse(any("cargoId=3" in u for u in http.pedidos))
 
+    def test_link_do_pntp_direto_na_rpm(self):
+        orgao = {**ORGAO, "empresa": "outra:rpmsolucoes.com.br",
+                 "link": "https://folha.rpmsolucoes.com.br/transparencia?cnpj=04876538000115&aba=servidores"}
+        http = HttpFalso(RPM)
+        linhas, resumo = cr2.coletar(orgao, 12, http=http)
+        self.assertEqual([(li.competencia, li.nome) for li in linhas], [("2026-10", "ALEX"), ("2026-09", "ALEX")])
+        self.assertEqual({li.empresa for li in linhas}, {"outra:rpmsolucoes.com.br"})
+        self.assertIn("cnpj=04876538000115", resumo["consulta"])
+        self.assertFalse(any("portalcr2" in u for u in http.pedidos))
+        self.assertIn("outra:rpmsolucoes.com.br", cr2.EMPRESAS)
+
 
 GT_PAGINA = """<html><form><select id="tipo_cargo" name="tipo_cargo" class="form-control">
 <option value="">SELECIONE O CARGO</option>

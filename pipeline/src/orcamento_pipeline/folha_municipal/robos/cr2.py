@@ -29,7 +29,8 @@ from datetime import date
 from ..comum import Http, Linha, SemConsulta, sem_acento
 from ..comum import mandato as _mandato_comum
 
-EMPRESAS = ("cr2",)
+# "outra:rpmsolucoes.com.br": órgãos cujo link do PNTP já é a folha da RPM (sem a página da CR2 no meio).
+EMPRESAS = ("cr2", "outra:rpmsolucoes.com.br")
 CR2 = "https://www.portalcr2.com.br/api/1.1/obj"
 LAYOUT = "https://apitransparencia.layoutsistemas.com.br/api"
 LAYOUT_SITE = "https://transparencia.layoutsistemas.com.br/servidores/resumo?codigo_entidade={codigo}"
@@ -326,7 +327,8 @@ def _leitor(link: str):
 
 def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Linha], dict]:
     http = http or Http()
-    links = destinos(http, orgao["link"])
+    # Link do PNTP que já é a folha de um destino conhecido (ex.: folha.rpmsolucoes.com.br): lê direto.
+    links = [orgao["link"]] if _leitor(orgao["link"]) else destinos(http, orgao["link"])
     if not links:
         raise SemConsulta("a página da CR2 não tem link para a folha")
     usaveis = [(u, _leitor(u)) for u in links if _leitor(u)]
@@ -348,7 +350,7 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
                 continue
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="cr2", mandato=m,
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=orgao.get("empresa") or "cr2", mandato=m,
                 nome=str(r["nome"] or "").strip(), cargo=str(r["cargo"]).strip(), competencia=r["competencia"],
                 bruto=r["bruto"], liquido=r["liquido"], situacao=str(r["situacao"] or "").strip(),
                 fonte=r.get("fonte") or fonte,

@@ -15,7 +15,10 @@ O código vem do link do PNTP (`?e=` ou `ctx=`). Nos órgãos cujo link é o sit
 está nos links da página para o portal. Se não estiver, tenta-se o código do outro órgão da cidade com o primeiro
 dígito trocado; nos dois casos, só vale o código cujo `dados-entidade` bate com a cidade e o tipo de órgão.
 
-A API devolve um CPF mascarado; ele não é lido nem guardado.
+Em 21 órgãos o portal antigo esconde as colunas de valor, mas a API pública (a do portal novo) as devolve; o usuário
+decidiu em 05/12/2026 usar a API também nesses órgãos.
+
+A API devolve um CPF mascarado; ele não é lido nem guardado. Só nome, cargo, vínculo (regime) e valores.
 """
 
 from __future__ import annotations

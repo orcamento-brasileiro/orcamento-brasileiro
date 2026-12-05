@@ -1,0 +1,9 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Anadia,prefeitura,2700201,outra:tcgestaopublica.com.br,coletado,https://portalanadia.tcgestaopublica.com.br/Folha,2026-06,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://portalanadia.tcgestaopublica.com.br/Folha
+AL,Canapi,prefeitura,2701605,outra:tcgestaopublica.com.br,coletado,https://portalpmcanapi.tcgestaopublica.com.br/Folha,2026-04,12,30,PREFEITO; VICE PREFEITO,,2026-12-05,https://portalpmcanapi.tcgestaopublica.com.br/Folha
+AL,Estrela de Alagoas,camara,2702553,outra:tcgestaopublica.com.br,coletado,https://portalcmestrela.tcgestaopublica.com.br/Folha,2026-10,12,132,Vereador,,2026-12-05,https://portalcmestrela.tcgestaopublica.com.br/Folha
+AL,Flexeiras,camara,2702801,outra:tcgestaopublica.com.br,sem-eleitos,https://portalcmflexeiras.tcgestaopublica.com.br/Folha,,0,0,,,2026-12-05,http://portalcmflexeiras.tcgestaopublica.com.br/Folha
+AL,Minador do Negrão,prefeitura,2705309,outra:tcgestaopublica.com.br,coletado,https://portalminadordonegrao.tcgestaopublica.com.br/Folha,2025-07,11,26,PREFEITO; VICE-PREFEITO,,2026-12-05,https://portalminadordonegrao.tcgestaopublica.com.br/Folha
+AL,Olivença,camara,2706000,outra:tcgestaopublica.com.br,sem-eleitos,https://portalcmolivenca.tcgestaopublica.com.br/Folha,,0,0,,,2026-12-05,https://portalcmolivenca.tcgestaopublica.com.br/Folha
+AL,Palmeira dos Índios,prefeitura,2706307,outra:tcgestaopublica.com.br,coletado,https://portalpmpalmeira.tcgestaopublica.com.br/Folha,2026-08,12,24,PREFEITO; VICE PREFEITA,,2026-12-05,https://portalpmpalmeira.tcgestaopublica.com.br/Folha
+AL,Roteiro,camara,2707800,outra:tcgestaopublica.com.br,coletado,https://portalcmroteiro.tcgestaopublica.com.br/Folha,2025-08,12,108,VEREADOR,,2026-12-05,http://portalcmroteiro.tcgestaopublica.com.br/Folha

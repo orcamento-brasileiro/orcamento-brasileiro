@@ -104,6 +104,21 @@ class Megasoft(unittest.TestCase):
         with self.assertRaisesRegex(SemConsulta, "nenhum portal"):
             ms.coletar(orgao("Peixe", "TO", "camara", "https://www.peixe.to.leg.br/transparencia"), 1, HttpFalso())
 
+    def test_confere_cidade_com_estado_e_titulo_vago(self):
+        cam = orgao("Natividade", "TO", "camara", "")
+        self.assertTrue(ms.confere({"cidade": "NATIVIDADE DO TOCANTINS", "uf": "TO", "tituloDoTopo": "PODER LEGISLATIVO"}, cam))
+        self.assertTrue(ms.confere({"cidade": "DARCINÓPOLIS/TO", "uf": "TO", "tituloDoTopo": "CÂMARA MUNICIPAL"},
+                                   orgao("Darcinópolis", "TO", "camara", "")))
+        self.assertTrue(ms.confere({"cidade": "Combinado Tocantins", "uf": "TO", "tituloDoTopo": "Câmara Municipal de"},
+                                   orgao("Combinado", "TO", "camara", "")))
+        abadia = {"cidade": "Abadia De Goiás", "uf": "GO", "tituloDoTopo": "Municipal"}
+        self.assertTrue(ms.confere(abadia, orgao("Abadia de Goiás", "GO", "camara", ""), "camaraabadiadegoias"))
+        self.assertFalse(ms.confere(abadia, orgao("Abadia de Goiás", "GO", "camara", ""), "abadiadegoias"))
+        self.assertFalse(ms.confere({"cidade": "MUNICIPIO DE IVOLÂNDIA", "uf": "GO", "tituloDoTopo": "MUNICIPIO DE"},
+                                    orgao("Ivolândia", "GO", "camara", ""), "ivolandia"))
+        self.assertFalse(ms.confere({"cidade": "Implantacao", "uf": "TO", "tituloDoTopo": "Prefeitura de"},
+                                    orgao("Adelândia", "GO", "camara", ""), "camaraadelandia"))
+
     def test_eleito_agente_politico(self):
         self.assertEqual(ms.eleito("AGENTE POLITICO (PREFEITO)"), "prefeito")
         self.assertEqual(ms.eleito("AGENTE POLITICO I (VICE-PREFEITO)"), "vice-prefeito")

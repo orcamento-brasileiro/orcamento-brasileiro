@@ -74,13 +74,14 @@ class PortalFalso(sts.Http):
             if (ano, mes) > (2026, 9):
                 return 200, _lista([], 0).encode()
             pessoas = [("JOAO DA SILVA", "VEREADOR", "Y29kMQ==", mes, ano),
+                       ("JOAO DA SILVA", "VEREADOR", "Y29kMQ==", mes, ano),  # repetido, como em dezembro
                        ("MARIA SOUZA", "VEREADOR - PRESIDENTE", "Y29kMg==", mes, ano),
                        ("ANA CONSELHEIRA", "CONSELHEIRO TUTELAR", "Y29kMw==", mes, ano),
                        ("PEDRO PREFEITO", "VICE PREFEITO MUNICIPAL", "Y29kNA==", mes, ano)]
-            # segunda página: só para conferir a paginação (Total 5, página 1 com 4 pessoas)
+            # segunda página: só para conferir a paginação (Total 6, página 1 com 5 linhas)
             if corpo["page"] == "2":
-                return 200, _lista([("LUCAS LIMA", "VEREADOR(A)", "Y29kNQ==", mes, ano)], 5).encode()
-            return 200, _lista(pessoas, 5).encode()
+                return 200, _lista([("LUCAS LIMA", "VEREADOR(A)", "Y29kNQ==", mes, ano)], 6).encode()
+            return 200, _lista(pessoas, 6).encode()
         if "/servidores/detalhe?" in url:
             if "cpf=Y29kMg%3D%3D" in url and "mes=12" in url:
                 return 200, _detalhe(("9.000,00", "7.000,00"), decimo="9.000,00").encode()
@@ -111,6 +112,11 @@ class Robo(unittest.TestCase):
         _, (linhas, _) = self.coletar(meses=1)
         self.assertEqual(sorted(x.nome for x in linhas), ["JOAO DA SILVA", "LUCAS LIMA", "MARIA SOUZA"])
         self.assertEqual({x.mandato for x in linhas}, {"vereador"})
+
+    def test_detalhe_uma_vez_por_pessoa(self):
+        http, (linhas, _) = self.coletar(meses=1)
+        self.assertEqual(sum(1 for x in linhas if x.nome == "JOAO DA SILVA"), 1)
+        self.assertEqual(sum(1 for u, _ in http.pedidos if "cpf=Y29kMQ" in u), 1)
 
     def test_valores_da_folha_normal(self):
         _, (linhas, _) = self.coletar(meses=1)
@@ -156,6 +162,12 @@ class Robo(unittest.TestCase):
                          "https://aroazes.pi.gov.br/aroazes")
         self.assertEqual(sts.base_do_link("https://transparencia.altolonga.pi.leg.br/altolonga"),
                          "https://transparencia.altolonga.pi.leg.br/altolonga")
+
+    def test_pausa_dobra_a_cada_falha(self):
+        srv = sts._Servidor()
+        for _ in range(10):
+            srv.falhou()
+        self.assertEqual(srv.pausa, sts.PAUSA_MAXIMA)
 
     def test_erro_sem_endereco_do_detalhe(self):
         self.assertEqual(sts._sem_consulta_url("https://x.pi.gov.br/x/servidores/detalhe?cpf=abc&mes=1"),

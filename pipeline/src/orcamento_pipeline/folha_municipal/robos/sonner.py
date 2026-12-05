@@ -1,4 +1,5 @@
-"""Robô do Portal Cidadão da Sonner (<órgão>.sonner.com.br/portalcidadao): prefeituras e Câmaras de MG.
+"""Robô do Portal Cidadão da Sonner (<órgão>.sonner.com.br/portalcidadao e domínios próprios): prefeituras e Câmaras
+de MG e SP.
 
 O link do PNTP aponta para o portal antigo (GWT, `/portalcidadao/#<hash>`). A página antiga pergunta a
 `/GRP/webservices/public/portal-direcionamento/portal-novo-ativo` e, se a resposta for `true` (os 4 órgãos em
@@ -15,8 +16,14 @@ Os quatro formulários pedem o reCAPTCHA ("Não sou um robô") no passo 1, antes
 robô só lê a lista de funcionalidades (que a página pública carrega antes de qualquer captcha), confere que as
 consultas de folha são esses componentes e devolve `SemConsulta`. Não chama a API das consultas.
 
-Se aparecer uma consulta de folha de outro tipo (um link, um arquivo, uma página), ou o portal antigo voltar, o robô
-levanta erro para alguém olhar de novo.
+Muitos portais têm, fora dessas telas, outros itens de pessoal: arquivos (PDF, CSV), links e páginas soltas, como
+"Comparativo Quantidade de Servidores", "Cadastro Funcionários do Acordo do Terceiro Setor", "Listagem de Servidores em
+CSV" ou "Vereadores - Legislatura 2025/2028". O robô não lê esses itens: cada um é um documento de formato livre, e os
+vistos em 05/12/2026 não traziam a folha mensal por nome (Câmara de Suzano: CSV de admissões e exonerações, sem
+valor; Câmara de Uberaba: PDF com nome, matrícula e data de posse dos vereadores, sem valor). Eles entram na mensagem
+do `SemConsulta`, com o tipo, para quem quiser olhar à mão.
+
+Se o portal antigo (GWT) voltar, o robô levanta erro para alguém olhar de novo.
 """
 
 from __future__ import annotations
@@ -37,9 +44,9 @@ CONSULTAS_FOLHA = {
     "grh-folha-pagto-sintetico": "Folha de pagamento sintético",
     "grh-dados-funcionario": "Dados do funcionário",
 }
-_PALAVRAS_FOLHA = ("SALARI", "REMUNERA", "FOLHA", "SERVIDOR", "FUNCIONARI")
+_PALAVRAS_FOLHA = ("SALARI", "REMUNERA", "FOLHA", "SERVIDOR", "FUNCIONARI", "VEREAD", "SUBSIDIO")
 # Documentos que falam de salário mas não são a folha nominal (Câmara de Osasco: "Estatuto do Servidor", "Tabela de
-# Cargos e Salários 2026", "Tabela de Remuneração de Cargos Efetivos"): não pedem revisão.
+# Cargos e Salários 2026", "Tabela de Remuneração de Cargos Efetivos"): ficam fora da lista de outros itens.
 _NAO_NOMINAL = ("ESTATUTO", "TABELA", "PLANO DE CARGOS", "LEI ")
 MAX_PASTAS = 40
 
@@ -95,23 +102,48 @@ class Sonner:
         return out
 
 
+_TIPOS = {"ARQUIVO": "arquivo", "LINK": "link", "HTML": "página", "BUILTIN": "tela"}
+MAX_OUTROS = 6
+
+
+def outros_de_pessoal(itens: list[dict]) -> list[str]:
+    """Os outros itens de pessoal do portal (arquivos, links, páginas, telas de outro tipo), como 'título (tipo)'."""
+    out = []
+    for x in itens:
+        titulo = " ".join(str(x.get("title") or "").split())
+        t = sem_acento(titulo)
+        if (x.get("level") != "item" or x.get("componentKey") in CONSULTAS_FOLHA
+                or str(x.get("componentKey") or "").startswith(("ctp-", "pdf-"))
+                or not any(p in t for p in _PALAVRAS_FOLHA) or any(p in t for p in _NAO_NOMINAL)):
+            continue
+        tipo = _TIPOS.get(str(x.get("itemType") or "").upper(), "item")
+        if x.get("requerAutenticacao"):
+            tipo += ", com login"
+        rotulo = f"{titulo[:60]} ({tipo})"
+        if rotulo not in out:
+            out.append(rotulo)
+    return sorted(out)
+
+
 def examinar(itens: list[dict], base: str) -> None:
-    """Decide o que fazer com as funcionalidades do portal: sempre levanta (SemConsulta ou RuntimeError)."""
+    """Decide o que fazer com as funcionalidades do portal: sempre levanta SemConsulta.
+
+    As consultas de folha por servidor do portal são as telas `grh-*` com reCAPTCHA. Os outros itens de pessoal
+    (arquivos, links, páginas) não são lidos; vão na mensagem para quem quiser olhar à mão.
+    """
     folha = [x for x in itens if x.get("level") == "item" and x.get("componentKey") in CONSULTAS_FOLHA]
-    # Outro tipo de item que pareça folha (link, PDF, página): pode ser uma consulta sem captcha; alguém olha.
-    outros = [x for x in itens if x.get("level") == "item" and x not in folha
-              and not str(x.get("componentKey") or "").startswith(("grh-", "ctp-", "pdf-"))
-              and any(p in sem_acento(x.get("title") or "") for p in _PALAVRAS_FOLHA)
-              and not any(p in sem_acento(x.get("title") or "") for p in _NAO_NOMINAL)]
+    outros = outros_de_pessoal(itens)
+    resto = ""
     if outros:
-        nomes = "; ".join(sorted({str(x.get("title")) for x in outros}))
-        raise RuntimeError(f"{base}: item de folha de outro tipo ({nomes}): rever o robô")
+        mais = f" e mais {len(outros) - MAX_OUTROS}" if len(outros) > MAX_OUTROS else ""
+        resto = f"; outros itens de pessoal, que o robô não lê: {'; '.join(outros[:MAX_OUTROS])}{mais}"
     if not folha:
-        raise SemConsulta(f"o Portal Cidadão ({base}/portal/) não tem consulta de remuneração por servidor")
+        raise SemConsulta(f"o Portal Cidadão ({base}/portal/) não tem consulta de remuneração por servidor{resto}")
     nomes = ", ".join(sorted({CONSULTAS_FOLHA[x["componentKey"]] for x in folha}))
     if all(x.get("requerAutenticacao") for x in folha):
-        raise SemConsulta(f"as consultas de folha do Portal Cidadão da Sonner ({nomes}) pedem login")
-    raise SemConsulta(f"as consultas de folha do Portal Cidadão da Sonner ({nomes}) pedem reCAPTCHA no formulário")
+        raise SemConsulta(f"as consultas de folha do Portal Cidadão da Sonner ({nomes}) pedem login{resto}")
+    raise SemConsulta(f"as consultas de folha do Portal Cidadão da Sonner ({nomes}) pedem reCAPTCHA no "
+                      f"formulário{resto}")
 
 
 def coletar(orgao: dict, meses: int, s: Sonner | None = None) -> tuple[list[Linha], dict]:

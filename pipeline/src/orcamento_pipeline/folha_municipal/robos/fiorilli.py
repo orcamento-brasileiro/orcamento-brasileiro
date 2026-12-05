@@ -399,7 +399,9 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
             termos = [t for t in TERMOS if t in achou or t == principal]
         mes -= 1
     if not publicados:
-        raise SemConsulta(f"a folha está vazia em todos os meses consultados (até {mes + 1:02d}/{ano})")
+        de = (ano, mes + 1) if mes < 12 else (ano + 1, 1)  # o mês mais antigo que chegou a ser consultado
+        raise SemConsulta("a folha está vazia em todos os meses consultados (de %02d/%d a %02d/%d)"
+                          % (de[1], de[0], atual[1], atual[0]))
     resumo = {"consulta": f.url, "meses_publicados": len(publicados),
               "ultimo_mes": "%d-%02d" % publicados[0], "cargos": "; ".join(sorted(cargos))}
     return out, resumo

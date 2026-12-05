@@ -329,7 +329,13 @@ def _num(v) -> float | None:
     s = str(v or "").replace("R$", "").strip()
     if not s:
         return None
-    s = s.replace(".", "").replace(",", ".") if "," in s else s
+    # o portal escreve no idioma do servidor: "3.990,00" (Brasil) ou "3,990.00" (EUA). O separador
+    # decimal é o último sinal, desde que venha com 1 ou 2 casas; com 3 casas é separador de milhar.
+    ult = max(s.rfind(","), s.rfind("."))
+    if ult >= 0 and len(s) - ult - 1 in (1, 2):
+        s = re.sub(r"[.,]", "", s[:ult]) + "." + s[ult + 1:]
+    else:
+        s = re.sub(r"[.,]", "", s)
     try:
         return float(s)
     except ValueError:

@@ -135,6 +135,12 @@ class Fiorilli(unittest.TestCase):
         self.assertEqual(fiorilli.base("portal.ddns.net:8079/transparencia"), "http://portal.ddns.net:8079/transparencia/")
         self.assertEqual(fiorilli.base("http://a/transparencia/Servidores.aspx"), "http://a/transparencia/")
 
+    def test_valores_no_formato_do_brasil_e_dos_eua(self):
+        for texto, valor in [("3.990,00", 3990.0), ("3,990.00", 3990.0), ("R$ 18.952,10", 18952.1),
+                             ("47,229.56", 47229.56), ("1.234.567,8", 1234567.8), ("605", 605.0),
+                             ("24.000", 24000.0), ("367.38", 367.38), ("0,00", 0.0), ("", None)]:
+            self.assertEqual(fiorilli._num(texto), valor, texto)
+
     def test_parametro_do_callback(self):
         self.assertEqual(fiorilli.parametro("APPLYCOLUMNFILTER", "12", "VEREAD"),
                          "c0:GB|32;17|APPLYCOLUMNFILTER2|126|VEREAD;")

@@ -1,0 +1,81 @@
+{
+ "linhas": 438520,
+ "fora": {
+  "fora_do_mandato_atual": 9944,
+  "mandato_no_outro_orgao": 4723,
+  "sem_ibge": 265,
+  "sem_nome": 2198
+ },
+ "pessoas": 37688,
+ "com_valor_tipico": 35922,
+ "por_mandato": {
+  "vereador": 31434,
+  "prefeito": 3295,
+  "vice-prefeito": 2959
+ },
+ "orgaos": 6030,
+ "casos": {
+  "acima_limite_todo_mes": 2442,
+  "acima_limite_mes_isolado": 8455,
+  "vereador_acima_do_prefeito": 86,
+  "vice_acima_do_prefeito": 5,
+  "salto_mes_a_mes": 434,
+  "mesmo_nome_dois_orgaos": 411,
+  "muito_acima_do_porte": 123
+ },
+ "padrao_vereadores_acima": {
+  "alta": {
+   "câmara inteira": 1321,
+   "presidente ou mesa": 235,
+   "parte da câmara": 166
+  },
+  "media": {
+   "câmara inteira": 699,
+   "parte da câmara": 11,
+   "presidente ou mesa": 7
+  }
+ },
+ "camaras_acima": {
+  "alta": 396,
+  "media": 78
+ },
+ "casos_por_gravidade": {
+  "acima_limite_mes_isolado": {
+   "baixa": 8455
+  },
+  "acima_limite_todo_mes": {
+   "alta": 1725,
+   "media": 717
+  },
+  "mesmo_nome_dois_orgaos": {
+   "media": 11,
+   "baixa": 400
+  },
+  "muito_acima_do_porte": {
+   "media": 123
+  },
+  "salto_mes_a_mes": {
+   "baixa": 434
+  },
+  "vereador_acima_do_prefeito": {
+   "media": 86
+  },
+  "vice_acima_do_prefeito": {
+   "media": 5
+  }
+ },
+ "art29_vii": {
+  "janela": [
+   "2025-12",
+   "2026-11"
+  ],
+  "camaras_com_12_meses": 1479,
+  "maior_parcela": 0.0281,
+  "maior_ibge": "2414902",
+  "mediana_parcela": 0.008,
+  "acima_de_3pct": 0,
+  "dca_incompleta": [
+   "3117876"
+  ]
+ }
+}

@@ -61,7 +61,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2701001,AL,Boca da Mata,prefeitura,653,True,True,3tecnos,assinatura,https://bocadamata.al.gov.br/portaltransparencia/?servico=cidadao/servidor,https://www.bocadamata.al.gov.br/
 2701100,AL,Branquinha,prefeitura,746,True,False,outra:jpcms.com.br,endereço,https://www.jpcms.com.br/lai062020/#list-176,www.branquinha.al.gov.br
 2701209,AL,Cacimbinhas,camara,6429,True,True,fora-do-ar,visita,https://portal.cacimbinhas.al.leg.br/servidores,https://www.cacimbinhas.al.leg.br/
-2701209,AL,Cacimbinhas,prefeitura,860,True,True,site-proprio,endereço,https://transparencia.cacimbinhas.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.cacimbinhas.al.gov.br/
+2701209,AL,Cacimbinhas,prefeitura,860,True,True,jp-sistemas,correção,https://transparencia.cacimbinhas.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.cacimbinhas.al.gov.br/
 2701308,AL,Cajueiro,camara,6467,False,False,site-camara,endereço,https://www.cajueiro.al.leg.br/pagina/36/3567/Folha-de-Pagamento,https://www.cajueiro.al.leg.br/
 2701308,AL,Cajueiro,prefeitura,898,True,True,fora-do-ar,visita,https://www.cajueiro.al.gov.br/transparencia/servidores/folhas/servidores/,https://www.cajueiro.al.gov.br/
 2701357,AL,Campestre,prefeitura,937,True,False,fora-do-ar,visita,https://campestre.al.gov.br/servidores,https://campestre.al.gov.br/
@@ -83,7 +83,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2702207,AL,Coqueiro Seco,camara,6945,True,True,fora-do-ar,visita,https://www.coqueiroseco.al.leg.br/transparencia/servidores/folhas/servidores/,https://www.coqueiroseco.al.leg.br/
 2702207,AL,Coqueiro Seco,prefeitura,1376,True,True,fora-do-ar,visita,https://coqueiroseco.al.gov.br/transparencia/servidores/folhas/servidores/,https://coqueiroseco.al.gov.br/
 2702306,AL,Coruripe,camara,6999,True,True,fora-do-ar,visita,https://site.cmcoruripe.al.gov.br/folha-de-pagamento/busca?mes=Abril&anos=2026,https://site.cmcoruripe.al.gov.br/
-2702306,AL,Coruripe,prefeitura,1430,True,True,site-proprio,endereço,https://transparencia.coruripe.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.coruripe.al.gov.br/
+2702306,AL,Coruripe,prefeitura,1430,True,True,jp-sistemas,correção,https://transparencia.coruripe.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.coruripe.al.gov.br/
 2702355,AL,Craíbas,camara,7013,True,True,site-camara,endereço,https://www.craibas.al.leg.br/transparencia/pessoal-e-remuneracao,https://www.craibas.al.leg.br/
 2702355,AL,Craíbas,prefeitura,1444,True,True,fora-do-ar,visita,https://craibas.al.gov.br/servidores,https://craibas.al.gov.br/
 2702405,AL,Delmiro Gouveia,camara,7106,True,True,site-camara,endereço,https://transparencia.delmirogouveia.al.leg.br/servidores/,https://delmirogouveia.al.leg.br/
@@ -95,7 +95,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2702603,AL,Feira Grande,camara,7328,True,False,site-camara,endereço,https://www.feiragrande.al.leg.br/conteudo/servidores,https://www.feiragrande.al.leg.br/camara/home
 2702603,AL,Feira Grande,prefeitura,1759,True,True,fora-do-ar,visita,https://feiragrande.al.gov.br/servidores/remuneracao,https://feiragrande.al.gov.br/
 2702702,AL,Feliz Deserto,camara,7337,True,True,fora-do-ar,visita,felizdeserto.al.leg.br/servidores,https://www.felizdeserto.al.leg.br/
-2702702,AL,Feliz Deserto,prefeitura,1768,True,True,site-proprio,endereço,https://www.transparenciafelizdeserto.al.gov.br/recursos-humanos/folha-de-pagamento,https://felizdeserto.al.gov.br/
+2702702,AL,Feliz Deserto,prefeitura,1768,True,True,jp-sistemas,correção,https://www.transparenciafelizdeserto.al.gov.br/recursos-humanos/folha-de-pagamento,https://felizdeserto.al.gov.br/
 2702801,AL,Flexeiras,camara,7361,True,True,outra:tcgestaopublica.com.br,endereço,http://portalcmflexeiras.tcgestaopublica.com.br/Folha,https://www.flexeiras.al.leg.br/
 2702801,AL,Flexeiras,prefeitura,1792,True,True,site-proprio,endereço,https://transparenciapm.flexeiras.al.gov.br/folha.php,https://flexeiras.al.gov.br/index.php
 2702900,AL,Girau do Ponciano,camara,7477,True,True,fora-do-ar,visita,https://portal.giraudoponciano.al.leg.br/servidores,https://www.giraudoponciano.al.leg.br/
@@ -159,13 +159,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2706109,AL,Ouro Branco,camara,9048,True,True,fora-do-ar,visita,https://portal.ourobranco.al.leg.br/servidores,https://www.ourobranco.al.leg.br/
 2706109,AL,Ouro Branco,prefeitura,3479,True,True,fora-do-ar,visita,https://ourobranco.al.gov.br/servidores,https://ourobranco.al.gov.br/
 2706208,AL,Palestina,camara,9087,True,True,fora-do-ar,visita,https://portal.palestina.al.leg.br/servidores,https://www.palestina.al.leg.br/
-2706208,AL,Palestina,prefeitura,3518,True,True,site-proprio,endereço,https://transparencia.palestina.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.palestina.al.gov.br/
+2706208,AL,Palestina,prefeitura,3518,True,True,jp-sistemas,correção,https://transparencia.palestina.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.palestina.al.gov.br/
 2706307,AL,Palmeira dos Índios,camara,9106,True,True,site-camara,endereço,https://palmeiradosindios.al.leg.br/home/folha-de-pagamento-2026/,https://palmeiradosindios.al.leg.br/home/
 2706307,AL,Palmeira dos Índios,prefeitura,3537,False,False,outra:tcgestaopublica.com.br,endereço,https://portalpmpalmeira.tcgestaopublica.com.br/Folha,https://palmeiradosindios.al.gov.br/
 2706422,AL,Pariconha,prefeitura,3613,True,True,site-proprio,endereço,https://transparencia.pariconha.al.gov.br/servidores/index.php,https://pariconha.al.gov.br/
 2706448,AL,Paripueira,camara,9185,True,False,interlegis,assinatura,http://94.136.170.50/paripueira.al.leg.br/transparencia/?folha_pagamento,https://www.paripueira.al.leg.br/
 2706505,AL,Passo de Camaragibe,camara,9205,True,True,fora-do-ar,visita,https://www.portal.passodecamaragibe.al.leg.br/servidores,https://www.passodecamaragibe.al.leg.br
-2706505,AL,Passo de Camaragibe,prefeitura,3636,True,True,site-proprio,endereço,https://transparencia.passodecamaragibe.al.gov.br/recursos-humanos/folha-de-pagamento,https://www.passodecamaragibe.al.gov.br/
+2706505,AL,Passo de Camaragibe,prefeitura,3636,True,True,jp-sistemas,correção,https://transparencia.passodecamaragibe.al.gov.br/recursos-humanos/folha-de-pagamento,https://www.passodecamaragibe.al.gov.br/
 2706604,AL,Paulo Jacinto,camara,9244,True,True,fora-do-ar,visita,https://www.portal.paulojacinto.al.leg.br/servidores,https://www.paulojacinto.al.leg.br
 2706604,AL,Paulo Jacinto,prefeitura,3675,True,True,fora-do-ar,visita,https://www.paulojacinto.al.gov.br/transparencia/servidores/folhas/servidores/,https://www.paulojacinto.al.gov.br/
 2706703,AL,Penedo,prefeitura,3736,True,True,site-proprio,endereço,https://transparencia.penedo.al.gov.br/folha-pagamento,https://penedo.al.gov.br/
@@ -174,11 +174,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2706901,AL,Pilar,camara,9351,True,True,outra:markasystem.com.br,endereço,https://markasystem.com.br/transparencia/camarapilar,https://www.pilar.al.leg.br/
 2706901,AL,Pilar,prefeitura,3782,False,False,site-proprio,endereço,http://179.127.2.106:8083/,https://pilar.al.gov.br/
 2707008,AL,Pindoba,camara,9364,True,True,jp-sistemas,assinatura,https://www.cmpindoba.al.gov.br/gestao-de-pessoal/folha-de-pagamento/busca?mes=Mar%C3%A7o&anos=2026,https://www.cmpindoba.al.gov.br/
-2707008,AL,Pindoba,prefeitura,3795,True,True,site-proprio,endereço,https://transparencia.pindoba.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.pindoba.al.gov.br/
+2707008,AL,Pindoba,prefeitura,3795,True,True,jp-sistemas,correção,https://transparencia.pindoba.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.pindoba.al.gov.br/
 2707107,AL,Piranhas,camara,9411,True,True,fora-do-ar,visita,https://www.portal.piranhas.al.leg.br/servidores,https://www.piranhas.al.leg.br
 2707107,AL,Piranhas,prefeitura,3842,True,True,outra:sistemasalfa.com.br,endereço,https://piranhas.sistemasalfa.com.br/servidores,https://prefeitura.piranhas.al.gov.br/
 2707305,AL,Porto Calvo,prefeitura,3953,False,False,sem-link,endereço,,https://portocalvo.al.gov.br/home/
-2707503,AL,Porto Real do Colégio,prefeitura,3971,True,True,site-proprio,endereço,https://transparencia.portorealdocolegio.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.portorealdocolegio.al.gov.br/
+2707503,AL,Porto Real do Colégio,prefeitura,3971,True,True,jp-sistemas,correção,https://transparencia.portorealdocolegio.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.portorealdocolegio.al.gov.br/
 2707404,AL,Porto de Pedras,camara,9525,True,False,site-camara,endereço,https://www.portodepedras.al.leg.br/home/,https://www.portodepedras.al.leg.br/home/
 2707404,AL,Porto de Pedras,prefeitura,3956,True,True,fora-do-ar,visita,https://transparencia.portodepedras.al.gov.br/recursos-humanos/folha-de-pagamento/,https://portodepedras.al.gov.br/
 2707206,AL,Poço das Trincheiras,camara,9460,True,True,fora-do-ar,visita,https://www.portal.pocodastrincheiras.al.leg.br/servidores,https://www.pocodastrincheiras.al.leg.br
@@ -205,16 +205,16 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2708303,AL,São José da Laje,camara,10315,False,False,fora-do-ar,visita,https://transparencia.saojosedalaje.al.leg.br/,https://transparencia.saojosedalaje.al.leg.br/
 2708303,AL,São José da Laje,prefeitura,4746,True,True,site-proprio,endereço,https://transparencia.saojosedalaje.al.gov.br/home/servidores/,https://saojosedalaje.al.gov.br/
 2708402,AL,São José da Tapera,camara,10320,True,True,fora-do-ar,visita,saojosedatapera.al.leg.br/servidores,https://www.saojosedatapera.al.leg.br
-2708402,AL,São José da Tapera,prefeitura,4751,True,True,site-proprio,endereço,https://transparencia.saojosedatapera.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.saojosedatapera.al.gov.br/
+2708402,AL,São José da Tapera,prefeitura,4751,True,True,jp-sistemas,correção,https://transparencia.saojosedatapera.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.saojosedatapera.al.gov.br/
 2708501,AL,São Luís do Quitunde,camara,10382,True,True,fora-do-ar,visita,https://saoluisdoquitunde.al.leg.br/folha-de-pagamento/busca?mes=Abril&anos=2026,https://saoluisdoquitunde.al.leg.br/
 2708501,AL,São Luís do Quitunde,prefeitura,4813,True,True,3tecnos,assinatura,https://saoluisdoquitunde.al.gov.br/portaltransparencia/?servico=cidadao/servidor,https://saoluisdoquitunde.al.gov.br/
 2708600,AL,São Miguel dos Campos,prefeitura,4846,True,True,site-proprio,endereço,https://transparencia.saomigueldoscampos.al.gov.br/servidores/,https://saomigueldoscampos.al.gov.br/
 2708709,AL,São Miguel dos Milagres,camara,10416,True,True,fora-do-ar,visita,https://camarasaomigueldosmilagres.al.gov.br/folha-de-pagamento/busca?mes=Mar%C3%A7o&anos=2026,https://camarasaomigueldosmilagres.al.gov.br/
-2708709,AL,São Miguel dos Milagres,prefeitura,4847,True,True,site-proprio,endereço,https://transparencia.saomigueldosmilagres.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.saomigueldosmilagres.al.gov.br/
+2708709,AL,São Miguel dos Milagres,prefeitura,4847,True,True,jp-sistemas,correção,https://transparencia.saomigueldosmilagres.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.saomigueldosmilagres.al.gov.br/
 2708808,AL,São Sebastião,camara,10454,False,False,fora-do-ar,visita,https://saosebastiao.al.leg.br/transparencia/servidores/folhas/servidores/,https://saosebastiao.al.leg.br/
 2708808,AL,São Sebastião,prefeitura,4885,True,True,fora-do-ar,visita,https://transparencia.saosebastiao.al.gov.br/servidores/folhas/servidores/,https://saosebastiao.al.gov.br/
 2709004,AL,Tanque d'Arca,camara,10714,False,False,sem-link,endereço,,https://tanquedarca.al.leg.br/
-2709004,AL,Tanque d'Arca,prefeitura,5145,True,True,site-proprio,endereço,https://transparencia.tanquedarca.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.tanquedarca.al.gov.br/
+2709004,AL,Tanque d'Arca,prefeitura,5145,True,True,jp-sistemas,correção,https://transparencia.tanquedarca.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.tanquedarca.al.gov.br/
 2709103,AL,Taquarana,camara,10737,True,True,fora-do-ar,visita,https://portal.taquarana.al.leg.br/servidores,https://taquarana.al.leg.br/
 2709103,AL,Taquarana,prefeitura,5168,True,True,site-proprio,endereço,https://transparencia.taquarana.al.gov.br/servidores/,https://taquarana.al.gov.br/
 2709152,AL,Teotônio Vilela,camara,10776,True,True,fora-do-ar,visita,https://portal.teotoniovilela.al.leg.br/servidores,https://www.teotoniovilela.al.leg.br/
@@ -224,7 +224,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2709301,AL,União dos Palmares,camara,10951,True,True,fora-do-ar,visita,https://transparencia.uniaodospalmares.al.leg.br/folha-de-pagamento/,https://uniaodospalmares.al.leg.br/
 2709301,AL,União dos Palmares,prefeitura,5382,True,True,site-proprio,endereço,https://transparencia.uniaodospalmares.al.gov.br/recursos-humanos/folha-de-pagamento/,https://uniaodospalmares.al.gov.br/
 2709400,AL,Viçosa,camara,11063,True,True,site-camara,endereço,https://vicosa.al.leg.br/,https://vicosa.al.leg.br/
-2709400,AL,Viçosa,prefeitura,5494,True,True,site-proprio,endereço,https://transparencia.vicosa.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.vicosa.al.gov.br/
+2709400,AL,Viçosa,prefeitura,5494,True,True,jp-sistemas,correção,https://transparencia.vicosa.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.vicosa.al.gov.br/
 2700102,AL,Água Branca,camara,5620,True,True,fora-do-ar,visita,https://portal.aguabranca.al.leg.br/servidores,https://www.aguabranca.al.leg.br/
 2700102,AL,Água Branca,prefeitura,51,True,True,fora-do-ar,visita,https://aguabranca.al.gov.br/servidores,https://aguabranca.al.gov.br/
 1300029,AM,Alvarães,camara,5740,False,False,site-proprio,endereço,https://camaradealvaraes.am.gov.br/folha-de-pagamento/,https://camaradealvaraes.am.gov.br/

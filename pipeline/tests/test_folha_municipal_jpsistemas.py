@@ -19,12 +19,16 @@ def registro(i, ano, mes, nome, cargo, bruto, liquido, vinculo="VEREADORES (ELET
             "valor_liquido": str(liquido), "mes_n": mes, "carga_horaria": None, "salario_base": None}
 
 
-def html(regs):
-    """Como o portal: os registros dentro de um texto JSON (escapado) passado ao self.__next_f.push, em dois pedaços."""
+def html(regs, n_total=None):
+    """Como o portal: os registros dentro de um texto JSON (escapado) passado ao self.__next_f.push, em dois pedaços,
+    e o total da busca no texto da página."""
     flight = '5:["$","div",null,{"data":' + json.dumps(regs, ensure_ascii=False) + "}]\n"
     meio = len(flight) // 2
     partes = [flight[:meio], flight[meio:]]
-    return "<html><body>" + "".join(
+    rodape = f"<p>Mostrando de 1 até 10 de {n_total} registros encontrados.</p>" if n_total else ""
+    if n_total == 0:   # a busca de fato não achou nada (a página vazia por falha do portal não traz o aviso)
+        rodape = "<span>Nenhum resultado encontrado!</span>"
+    return "<html><body>" + rodape + "".join(
         f"<script>self.__next_f.push([1,{json.dumps(p, ensure_ascii=False)}])</script>" for p in partes) + "</body></html>"
 
 
@@ -43,9 +47,10 @@ def folha():
 
 
 class PortalFalso(jp.Jp):
-    def __init__(self, final=BASE + "?mes=Abril&anos=2026", regs=None):
+    def __init__(self, final=BASE + "?mes=Abril&anos=2026", regs=None, falhas=None):
         super().__init__(http=object())
         self.final, self.regs, self.pedidos = final, folha() if regs is None else regs, []
+        self.falhas = dict(falhas or {})   # (cargo, página) -> quantas vezes a página vem vazia
 
     def endereco(self, link):
         self.pedidos.append(link)
@@ -56,7 +61,10 @@ class PortalFalso(jp.Jp):
         q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
         sel = [r for r in self.regs if q.get("cargo", "") in r["cargo"]]
         p = int(q.get("page", 1))
-        return html(sel[(p - 1) * 10:p * 10])
+        if self.falhas.get((q.get("cargo"), p)):
+            self.falhas[(q.get("cargo"), p)] -= 1
+            return html([])
+        return html(sel[(p - 1) * 10:p * 10], len(sel))
 
 
 ORGAO = {"uf": "AL", "municipio": "Exemplo", "orgao": "camara", "ibge": "2700607", "empresa": "jp-sistemas",
@@ -95,6 +103,27 @@ class TestJpSistemas(unittest.TestCase):
         # 3 meses x 4 registros com VEREAD = 12 registros; a 3ª página já é toda de antes da janela
         self.assertEqual(len(paginas), 3)
         self.assertTrue(all(u.startswith(BASE + "?") for u in portal.pedidos[1:]))
+
+    def test_pagina_vazia_no_meio_e_pedida_de_novo(self):
+        portal = PortalFalso(falhas={("VEREAD", 2): 1})
+        linhas, _ = jp.coletar(ORGAO, 12, portal)
+        self.assertEqual(len(linhas), 36)
+        self.assertEqual(sum(u.endswith("cargo=VEREAD&page=2") for u in portal.pedidos), 2)
+
+    def test_primeira_pagina_vazia_sem_aviso_e_pedida_de_novo(self):
+        portal = PortalFalso(falhas={("VEREAD", 1): 2})
+        linhas, _ = jp.coletar(ORGAO, 12, portal)
+        self.assertEqual(len(linhas), 36)
+        with self.assertRaises(ConnectionError):
+            jp.coletar(ORGAO, 12, PortalFalso(falhas={("VEREAD", 1): 3}))
+
+    def test_pagina_vazia_de_novo_vira_erro(self):
+        with self.assertRaises(ConnectionError):
+            jp.coletar(ORGAO, 12, PortalFalso(falhas={("VEREAD", 2): 3}))
+
+    def test_total(self):
+        self.assertEqual(jp.total("Mostrando de 1 até 10 de 1030 registros encontrados."), 1030)
+        self.assertIsNone(jp.total("<html></html>"))
 
     def test_sem_eleitos(self):
         regs = [registro(1, 2026, 10, "DUDA", "MOTORISTA", 2000, 1800, "EFETIVO")]

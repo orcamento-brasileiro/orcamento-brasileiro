@@ -9,12 +9,14 @@ Sem captcha nem login.
 
 A busca é por cargo (comum.BUSCA_CARGOS), sem ano nem mês: a lista vem do mês mais novo para o mais velho, e as
 páginas são lidas até passar dos `meses` meses a partir do último publicado. `mes_n` 13 é o 13º salário e fica de fora.
+Sob carga o portal às vezes devolve uma página vazia, mesmo a primeira (ver `buscar`): a página errada é pedida de
+novo e, se continuar errada, vira erro.
 
 O registro traz CPF mascarado, matrícula e data de admissão; nada disso é guardado: de cada registro só se leem
 nome, cargo, vínculo, ano, mês, bruto e líquido (`registros`).
 
-Os mesmos portais aparecem no orgaos.csv como "site-proprio" em várias prefeituras de Alagoas (Cacimbinhas,
-Coruripe, Viçosa...) e como "outra:vercel.app" em Atalaia; o robô serve para eles também.
+Atalaia está no orgaos.csv como "outra:vercel.app"; onze prefeituras de Alagoas que estavam como "site-proprio"
+(Cacimbinhas, Coruripe, Viçosa...) passaram a "jp-sistemas" pelo correcoes.csv em 05/12/2026.
 """
 
 from __future__ import annotations
@@ -33,6 +35,8 @@ CAMINHO = "/recursos-humanos/folha-de-pagamento"
 MAX_PAGINAS = 60   # por cargo buscado; 12 meses de uma Câmara com 15 vereadores são ~18 páginas
 
 _FLIGHT = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)')
+_NENHUM = "Nenhum resultado encontrado"
+_TOTAL = re.compile(r"Mostrando\s+de\s+\d+\s+até\s+\d+\s+de\s+(\d+)\s+registros")
 _MESES = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
           "NOVEMBRO", "DEZEMBRO"]
 
@@ -112,9 +116,31 @@ def registros(html: str) -> list[dict]:
     return out
 
 
+def total(html: str) -> int | None:
+    """O total da busca, do "Mostrando de 1 até 10 de 42 registros" da página (None se não houver)."""
+    m = _TOTAL.search(html or "")
+    return int(m.group(1)) if m else None
+
+
 def _antes(ano: int, mes: int, n: int) -> tuple[int, int]:
     i = ano * 12 + (mes - 1) - n
     return i // 12, i % 12 + 1
+
+
+def buscar(jp: Jp, url: str, esperado: int | None = None, tentativas: int = 3) -> tuple[list[dict], str]:
+    """Os registros de uma página da busca, conferidos.
+
+    Sob carga o portal às vezes devolve a página sem registros e sem o aviso "Nenhum resultado encontrado!" (que só
+    aparece quando a busca de fato não achou nada), ou com menos registros do que o total da busca diz. A página é
+    pedida de novo e, se continuar errada, vira erro: melhor "erro" no estado do que eleitos ou meses faltando sem aviso.
+    """
+    for _ in range(tentativas):
+        pag = jp.pagina(url)
+        regs = registros(pag)
+        if (regs or _NENHUM in pag) and (esperado is None or len(regs) == esperado):
+            return regs, pag
+    raise ConnectionError(f"{url}: a página veio com {len(regs)} registros"
+                          + (f", esperados {esperado}" if esperado is not None else " e sem o aviso de busca vazia"))
 
 
 def base_da_consulta(jp: Jp, link: str) -> str:
@@ -137,13 +163,15 @@ def coletar(orgao: dict, meses: int, jp: Jp | None = None) -> tuple[list[Linha],
     achados: dict = {}          # id do registro -> (registro, termo da busca)
     ultimo: tuple[int, int] | None = None
     for termo in BUSCA_CARGOS:
-        tamanho = None
+        tamanho, n_total = None, None
         for p in range(1, MAX_PAGINAS + 1):
-            q = urllib.parse.urlencode({"cargo": termo, "page": p})
-            regs = registros(jp.pagina(f"{base}?{q}"))
+            url = f"{base}?" + urllib.parse.urlencode({"cargo": termo, "page": p})
+            esperado = None if n_total is None else max(0, min(tamanho, n_total - (p - 1) * tamanho))
+            regs, pag = buscar(jp, url, esperado)
             if not regs:
                 break
-            tamanho = tamanho or len(regs)
+            if p == 1:
+                tamanho, n_total = len(regs), total(pag)
             for r in regs:
                 achados.setdefault(r["id"], (r, termo))
                 if r["mes"] and 1 <= r["mes"] <= 12 and mandato(r["cargo"]):

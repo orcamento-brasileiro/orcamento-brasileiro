@@ -1,4 +1,4 @@
-"""Robô da Cecam (<cidade>-<órgão>.cecam.com.br): portais de prefeituras e Câmaras de SP.
+"""Robô da Cecam (<cidade>-<órgão>.cecam.com.br e domínios próprios): portais de prefeituras e Câmaras de SP.
 
 O portal é ASP.NET WebForms com componentes DevExpress (o estado vai em `__VIEWSTATE`/`__EVENTVALIDATION`). Cada órgão
 tem a sua pasta (CECAM_TRANSPARENCIA, PORTAL_TRANSPARENCIA, CECAM_SISTEMAS_PORT, TRANSPARENCIA...), e o link do PNTP
@@ -14,7 +14,8 @@ Como a regra é não contornar captcha, o robô só abre a tela da folha por ser
 captcha está lá, e devolve `SemConsulta`. Se um dia a tela vier sem captcha, o robô levanta erro para alguém olhar de
 novo (não tenta adivinhar a pesquisa).
 
-Em 05/12/2026 os 10 órgãos em cecam.com.br tinham o captcha nas quatro telas.
+Em 05/12/2026 os 10 órgãos em cecam.com.br tinham o captcha nas quatro telas, e também os portais Cecam em domínio
+próprio que responderam (Câmara de Barueri e outros, trocados para este robô em correcoes.csv).
 """
 
 from __future__ import annotations
@@ -30,15 +31,19 @@ _CAPTCHA = re.compile(r"ASPxClientPopupControl\('cphConteudo_captcha_popupcaptch
 
 
 def ler_link(link: str) -> str:
-    """A tela da folha por servidor, a partir de qualquer página do portal: <host>/<pasta>/Pages/Geral/..."""
+    """A tela da folha por servidor, a partir de qualquer página do portal: <host>/<pasta>/Pages/Geral/...
+
+    Em cecam.com.br qualquer pasta serve. Em domínio próprio do órgão (portal.barueri.sp.leg.br/portaldatransparencia,
+    um IP com porta...) o link tem de ter o formato da Cecam, `/<pasta>/Pages/...` ou `/<pasta>/Shared/...`.
+    """
     u = urllib.parse.urlsplit((link or "").strip())
     host = (u.hostname or "").lower()
-    if not host.endswith(".cecam.com.br"):
-        raise SemConsulta(f"link fora da Cecam: {link}")
-    pasta = [p for p in u.path.split("/") if p][:1]
-    if not pasta or pasta[0].lower() in ("pages", "shared"):
-        raise SemConsulta(f"link da Cecam sem a pasta do portal: {link}")
-    return urllib.parse.urlunsplit((u.scheme or "https", u.netloc, f"/{pasta[0]}/{TELA}", "", ""))
+    partes = [p for p in u.path.split("/") if p]
+    if not host or not partes or partes[0].lower() in ("pages", "shared"):
+        raise SemConsulta(f"link sem a pasta do portal da Cecam: {link}")
+    if not host.endswith(".cecam.com.br") and (len(partes) < 2 or partes[1].lower() not in ("pages", "shared")):
+        raise SemConsulta(f"link fora do formato da Cecam (<pasta>/Pages/...): {link}")
+    return urllib.parse.urlunsplit((u.scheme or "https", u.netloc, f"/{partes[0]}/{TELA}", "", ""))
 
 
 def tem_captcha(pagina: str) -> bool:

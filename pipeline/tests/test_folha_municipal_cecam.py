@@ -43,8 +43,18 @@ class TestCecam(unittest.TestCase):
             cecam.ler_link("https://cananeia-prefeitura.cecam.com.br/CECAM_TRANSPARENCIA/Pages/Geral/"
                            "wfDespesaFolhaPagamentoExibicao.aspx"),
             "https://cananeia-prefeitura.cecam.com.br/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx")
-        with self.assertRaises(SemConsulta):
-            cecam.ler_link("http://45.169.136.230:8082/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx")
+        # domínio próprio do órgão e IP com porta, no formato da Cecam
+        self.assertEqual(
+            cecam.ler_link("https://portal.barueri.sp.leg.br/portaldatransparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx"),
+            "https://portal.barueri.sp.leg.br/portaldatransparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx")
+        self.assertEqual(
+            cecam.ler_link("http://45.233.213.119//CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx"),
+            "http://45.233.213.119/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx")
+        self.assertEqual(
+            cecam.ler_link("http://177.20.167.138:7878/CECAM_TRANSPARENCIA/Shared/wfDashBoard.aspx"),
+            "http://177.20.167.138:7878/CECAM_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx")
+        with self.assertRaises(SemConsulta):   # domínio próprio fora do formato da Cecam
+            cecam.ler_link("https://www.barueri.sp.gov.br/Transparencia/Demonstrativos.aspx")
         with self.assertRaises(SemConsulta):
             cecam.ler_link("https://x-camara.cecam.com.br/Pages/Geral/wfFolhaPagamento.aspx")
 

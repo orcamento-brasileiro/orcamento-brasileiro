@@ -13,6 +13,13 @@ Todos os órgãos ficam no mesmo servidor, numa página JSF (PrimeFaces), sem ca
    PrimeFaces (`_pagination`, `_first`, `_rows`) traz até 100 de uma vez.
    O mês 13 ("Décimo Terceiro") fica de fora.
 
+Dois casos sem consulta, conferidos em 05/12/2026 pelas duas rotas (`/api/portal` e `/portal/ws/empresa`):
+- Página vazia, sem nenhum ano: a página diz "Quadro de Pessoal (*Dados obtidos pelo Sistema de Folha de Pagamento
+  da e-TICons)"; o órgão que faz a folha em outro sistema fica sem lista (Taperoá, Junco do Seridó...).
+- Lista sem valores: o órgão escolheu mostrar só matrícula, nome, cargo, vínculo e lotação (Câmara de Malta, Aguiar,
+  Mataraca...). Nem o detalhe do servidor nem a exportação CSV trazem valor; a aba "Valores por Cargos/Funções" só
+  dá o total do mês, não o valor de cada pessoa.
+
 O CPF vem mascarado (`***.048.054-**`) e não é lido nem guardado.
 Todas as chamadas passam por uma trava, uma por vez no servidor da Seticons, com pausa, mesmo com `--paralelo`.
 """
@@ -277,7 +284,8 @@ def coletar(orgao: dict, meses: int, s: Seticons | None = None) -> tuple[list[Li
         cnpj = codigo
     resumo = {"consulta": cnpj, "meses_publicados": 0, "ultimo_mes": "", "cargos": ""}
     if not anos:
-        raise SemConsulta("o portal não tem nenhum ano de folha publicado")
+        raise SemConsulta("a página de servidores está vazia, sem nenhum ano (ela só mostra a folha feita no "
+                          "sistema da e-TICons)")
     hoje = date.today().isoformat()
     fonte = SERVIDORES.format(codigo=codigo)
     out, vistos, cargos_vistos, cargos_portal = [], [], set(), set()
@@ -297,9 +305,10 @@ def coletar(orgao: dict, meses: int, s: Seticons | None = None) -> tuple[list[Li
             for cod in alvo:
                 col, linhas = s.buscar(botao, ano, mes, cod)
                 if "nome" in col and "cargo" in col and "bruto" not in col:
-                    # Ex.: Prefeitura de Aguiar (PB): só matrícula, nome, cargo e lotação, nem no detalhe do
-                    # servidor nem na exportação há valor.
-                    raise SemConsulta("a lista de servidores não mostra valores (só nome, cargo e lotação)")
+                    # Ex.: Prefeitura de Aguiar (PB): só matrícula, nome, cargo e lotação; nem no detalhe do
+                    # servidor nem na exportação há valor (a aba por cargo só dá o total do mês).
+                    raise SemConsulta("a lista de servidores não mostra valores por pessoa (só nome, cargo e "
+                                      "lotação; o portal dá só o total do mês)")
                 if "nome" not in col or "cargo" not in col or "bruto" not in col:
                     raise ConnectionError(f"tabela sem as colunas esperadas: {col}")
                 for cel in linhas:

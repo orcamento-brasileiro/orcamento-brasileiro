@@ -4834,7 +4834,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2508505,PB,Livramento,prefeitura,2786,True,False,site-proprio,endereço,https://livramento.pb.gov.br/?categoryid=48&q=servidores,https://livramento.pb.gov.br/
 2508554,PB,Logradouro,prefeitura,2791,False,False,publicsoft,assinatura,https://logradouro.pb.gov.br/transparencia,https://www.logradouro.pb.gov.br/
 2508802,PB,Malta,camara,8443,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIwNDQ1NjAwMDAxNzM=/servidores,https://camaramalta.pb.gov.br/
-2508802,PB,Malta,prefeitura,2874,False,False,sem-link,endereço,,https://malta.pb.gov.br/
+2508802,PB,Malta,prefeitura,2874,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkxNTE4NjEwMDAxNDU=/servidores,https://malta.pb.gov.br/
 2508901,PB,Mamanguape,camara,8444,False,False,publicsoft,assinatura,https://cmmamanguape.pb.gov.br/portal-da-transparencia/quadro-funcional/,https://cmmamanguape.pb.gov.br/
 2508901,PB,Mamanguape,prefeitura,2875,True,True,governo-transparente,assinatura,https://www.mamanguape.pb.gov.br/portal-da-transparencia/quadro-funcional-prefeitura-municipal/,https://www.mamanguape.pb.gov.br/
 2509008,PB,Manaíra,camara,8450,False,False,publicsoft,assinatura,https://transparencia.camarademanaira.pb.gov.br/publico/link/15/1,https://camarademanaira.pb.gov.br/

@@ -20,7 +20,7 @@ iframe, `agportal.prd.sitesagapesistemas.com.br/embed/v1/<alias>/folha`):
 2. A página de rendimentos traz o ano inteiro: uma linha por verba e as linhas "Total de Vencimentos" (bruto) e
    "Total Líquido", de janeiro a dezembro. O 13º vem somado no mês em que foi pago; o robô avisa na `situacao`.
 
-O identificador do robô (`comum.UA`) vai em UTF-8: em latin-1 (o padrão do urllib) alguns servidores do ES respondem 403.
+O identificador do robô (`UA`, com o nome do projeto) vai em UTF-8: em latin-1 (o padrão do urllib) alguns servidores do ES respondem 403.
 """
 
 from __future__ import annotations
@@ -33,10 +33,12 @@ import re
 import urllib.parse
 from datetime import date
 
-from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("agape",)
+EMPRESAS = ("agape", "outra:sitesagapesistemas.com.br")  # o 2º: link direto para o portal da Ágape (o apelido vem no link)
 
+# A Ágape aceita o robô identificado pelo nome do projeto, então ele não usa o comum.UA (de navegador desde a Núcleo Gov).
+UA = "Mozilla/5.0 (compatible; orcamentobrasileiro.com.br; dados públicos de transparência)"
 UA_UTF8 = UA.encode("utf-8").decode("latin-1")  # o http.client manda latin-1: assim os bytes saem em UTF-8
 CABECALHOS = {"User-Agent": UA_UTF8, "Accept": "*/*"}
 EMBED = "https://agportal.prd.sitesagapesistemas.com.br/embed/v1/{alias}/folha"

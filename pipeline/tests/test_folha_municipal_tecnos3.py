@@ -9,6 +9,7 @@ from orcamento_pipeline.folha_municipal.robos import tecnos3
 
 URL = "https://www.municipioonline.com.br/se/camara/nossasenhoradasdores/cidadao/servidor"
 PAGINA = """
+<h2 class="dark-text logo-title"><span id="lblOrgao">Camara Municipal de Nossa Senhora das Dores</span></h2>
 <input type="hidden" name="ctl00$body$hfMesRH" id="body_hfMesRH" value="11" />
 <input type="hidden" name="ctl00$body$hfUnidGestoraFolhaPagamento" id="body_hfUnidGestoraFolhaPagamento" value="00073093000184" />
 <script>$('#ddlAnoFolhaPagamento').append("<option value='2026' selected>2026</option>");
@@ -26,7 +27,7 @@ def pessoa(nome, cargo, tipo, bruto="R$ 9.000,00", liquido="R$ 4.025,02", saida=
             "vl_descontos": "R$ 1,00", "vl_liquido": liquido, "dt_exoneracao": saida}
 
 
-FOLHA = [pessoa("ANA", "VEREADOR", "Eletivo"), pessoa("BIA", "VEREADORA PRESIDENTE", "Eletivo", "R$ 12.500,50"),
+FOLHA = [pessoa("ANA", "VEREADOR", "Eletivo"), pessoa("ANA", "VEREADOR", "Eletivo", "R$ 3.338,36", "R$ 3.338,36"), pessoa("BIA", "VEREADORA PRESIDENTE", "Eletivo", "R$ 12.500,50"),
          pessoa("CAIO", "ASSESSOR DE VEREADOR", "Comissionado", "R$ 2.000,00"),
          pessoa("DUDA", "VEREADOR ", "Eletivo", saida="15/10/2026")]
 
@@ -57,7 +58,7 @@ class Falso:
         return 200, self.html.encode()
 
 
-ORGAO = {"uf": "SE", "municipio": "Nossa Senhora das Dores", "orgao": "camara", "ibge": "2804607",
+ORGAO = {"uf": "SE", "municipio": "Nossa Senhora das Dores", "orgao": "camara", "ibge": "2804607", "empresa": "3tecnos",
          "link": "https://cmdores.se.gov.br/portaltransparencia/?servico=cidadao/servidor"}
 
 
@@ -81,6 +82,65 @@ class Tecnos3Teste(unittest.TestCase):
                                                     "link": "https://jequiadapraia.al.gov.br/"}),
                          "https://www.municipioonline.com.br/al/prefeitura/jequiadapraia/cidadao/servidor")
 
+    def test_enderecos_do_municipio_online(self):
+        mo = {"uf": "BA", "orgao": "prefeitura", "municipio": "Ipiaú", "empresa": "outra:municipioonline.com.br",
+              "link": "https://www.municipioonline.com.br/ba/pm/ipiau/cidadao/servidor?tab=FolhaPagamento#folhapagamento"}
+        self.assertEqual(tecnos3.enderecos_provaveis(mo), [
+            "https://www.municipioonline.com.br/ba/pm/ipiau/cidadao/servidor",
+            "https://www.municipioonline.com.br/ba/prefeitura/ipiau/cidadao/servidor"])
+        site = {"uf": "SE", "orgao": "camara", "municipio": "Pedrinhas", "link": "https://cmpedrinhas.se.gov.br/?p=folha"}
+        self.assertEqual(tecnos3.enderecos_provaveis(site), [
+            "https://www.municipioonline.com.br/se/camara/pedrinhas/cidadao/servidor",
+            "https://www.municipioonline.com.br/se/cm/pedrinhas/cidadao/servidor"])
+        self.assertEqual(tecnos3.do_link("https://pirambu.se.gov.br/paginas.html?urlp=https://municipioonline.com.br"
+                                         "/se/prefeitura/pirambu/cidadao/servidor"),
+                         "https://www.municipioonline.com.br/se/prefeitura/pirambu/cidadao/servidor")
+        self.assertIn("municipio-online", tecnos3.EMPRESAS)
+        self.assertIn("outra:municipioonline.com.br", tecnos3.EMPRESAS)
+
+    def test_confere_o_orgao_da_pagina(self):
+        felipe = {"municipio": "São Felipe", "orgao": "camara"}
+        self.assertFalse(tecnos3.confere(felipe, "Camara Municipal de Sao Felix"))
+        self.assertTrue(tecnos3.confere(felipe, "Câmara Municipal de São Felipe"))
+        self.assertFalse(tecnos3.confere({"municipio": "Encanto", "orgao": "camara"}, "Prefeitura Municipal de Encanto"))
+        self.assertTrue(tecnos3.confere({"municipio": "Encanto", "orgao": "prefeitura"}, "Prefeitura Municipal de Encanto"))
+        self.assertTrue(tecnos3.confere(felipe, ""))  # página sem o nome: aceita
+        self.assertTrue(tecnos3.confere({"municipio": "Ilha de Itamaracá", "orgao": "prefeitura"}, "Prefeitura de Itamaracá"))
+        self.assertTrue(tecnos3.confere({"municipio": "Matriz de Camaragibe", "orgao": "prefeitura"},
+                                        "Prefeitura de Matriz de Camaragibe"))
+        self.assertTrue(tecnos3.confere({"municipio": "Camaçari", "orgao": "camara"}, "Câmara de Vereadores de Camaçari"))
+        self.assertFalse(tecnos3.confere({"municipio": "Riacho de Santana", "orgao": "prefeitura"},
+                                         "Prefeitura Municipal de Riacho da Cruz"))
+
+    def test_servico_nao_contratado(self):
+        aviso = "<span id=\"lblOrgao\">Prefeitura Municipal de Dois Riachos</span> AVISO O serviço solicitado está " \
+                "indisponível ou não foi contratado pelo órgão"
+        with self.assertRaisesRegex(SemConsulta, "não contratou"):
+            tecnos3.coletar(ORGAO, 1, tecnos3.MunicipioOnline(http=Falso(pagina=aviso), http_site=Site({})))
+
+    def test_link_de_outra_cidade_e_trocado_pelo_certo(self):
+        class Vizinha(Falso):  # o link do PNTP leva à Câmara de São Félix; a de São Felipe existe pelo nome
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                st, b = super().chamar(url, corpo, cabecalhos)
+                if "/dados" not in url and "operacao=" not in url:
+                    nome = "Sao Felix" if "/saofelix/" in url else "Sao Felipe"
+                    b = b.replace(b"Nossa Senhora das Dores", nome.encode())
+                return st, b
+
+        orgao = {"uf": "BA", "municipio": "São Felipe", "orgao": "camara", "ibge": "2929602",
+                 "empresa": "outra:municipioonline.com.br",
+                 "link": "https://www.municipioonline.com.br/ba/camara/saofelix/cidadao/servidor"}
+        linhas, resumo = tecnos3.coletar(orgao, 1, tecnos3.MunicipioOnline(http=Vizinha(), http_site=Site({})))
+        self.assertEqual(resumo["consulta"], "https://www.municipioonline.com.br/ba/camara/saofelipe/cidadao/servidor")
+        self.assertEqual({x.empresa for x in linhas}, {"municipio-online"})
+
+        class SoVizinha(Vizinha):  # nenhum endereço é de São Felipe: sem-consulta, nada gravado
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                return super().chamar(url.replace("/saofelipe/", "/saofelix/"), corpo, cabecalhos)
+
+        with self.assertRaisesRegex(SemConsulta, "outro órgão"):
+            tecnos3.coletar(orgao, 1, tecnos3.MunicipioOnline(http=SoVizinha(), http_site=Site({})))
+
     def test_coleta_so_eleitos_da_folha_normal(self):
         f = Falso()
         linhas, resumo = tecnos3.coletar(ORGAO, 3, tecnos3.MunicipioOnline(http=f, http_site=Site({})))
@@ -88,7 +148,7 @@ class Tecnos3Teste(unittest.TestCase):
         self.assertEqual(resumo["meses_publicados"], 3)
         self.assertEqual(resumo["cargos"], "VEREADOR; VEREADORA PRESIDENTE")
         self.assertEqual(sorted({x.competencia for x in linhas}), ["2026-09", "2026-10", "2026-11"])
-        self.assertEqual(len(linhas), 9)
+        self.assertEqual(len(linhas), 12)  # ANA tem duas linhas por mês (mesma chave, valores diferentes)
         bia = next(x for x in linhas if x.nome == "BIA")
         self.assertEqual((bia.mandato, bia.bruto, bia.liquido, bia.empresa), ("vereador", 12500.5, 4025.02, "3tecnos"))
         self.assertEqual(next(x for x in linhas if x.nome == "DUDA").situacao, "exonerado em 15/10/2026")
@@ -115,7 +175,7 @@ class Tecnos3Teste(unittest.TestCase):
         f = Falso(tipos=["x", [{"tp_cargo": 1, "nm_tipoCargo": "Comissionado", "ds_tipoCargo": "Comissionado"}]])
         linhas, resumo = tecnos3.coletar(ORGAO, 1, tecnos3.MunicipioOnline(http=f, http_site=Site({})))
         self.assertEqual({x.nome for x in linhas}, {"ANA", "BIA", "DUDA"})  # o assessor fica de fora
-        self.assertEqual(len(linhas), 3)  # "VEREAD" e "PRESIDENTE" trazem BIA duas vezes: fica uma
+        self.assertEqual(len(linhas), 4)  # "VEREAD" e "PRESIDENTE" trazem BIA duas vezes: fica uma
         dados = [u for u, *_ in f.pedidos if "/dados?" in u]
         self.assertTrue(any("&tc=0&b=VEREAD&" in u for u in dados))
         self.assertFalse(any("&b=&" in u and "&tc=0&" in u for u in dados))  # nunca a folha inteira
@@ -140,7 +200,7 @@ class Tecnos3Teste(unittest.TestCase):
         m = Meio()
         linhas, resumo = tecnos3.coletar(ORGAO, 1, tecnos3.MunicipioOnline(http=m, http_site=site))
         self.assertTrue(resumo["consulta"].endswith("/se/camara/cmdores2/cidadao/servidor"))
-        self.assertEqual(len(linhas), 3)
+        self.assertEqual(len(linhas), 4)
 
     def test_sem_consulta(self):
         with self.assertRaises(SemConsulta):

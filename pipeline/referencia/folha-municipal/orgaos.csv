@@ -2799,8 +2799,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3106002,MG,Bela Vista de Minas,prefeitura,575,True,True,outra:cidadesmg.com.br,endereço,https://pmbelavistademinas.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.belavistademinas.mg.gov.br/
 3106101,MG,Belmiro Braga,camara,6157,True,True,siplan,endereço,https://cm-bbraga.publicacao.siplanweb.com.br/pessoal,https://belmirobraga.cam.mg.gov.br/
 3106101,MG,Belmiro Braga,prefeitura,588,True,True,siplan,endereço,https://pm-bbraga.publicacao.siplanweb.com.br/pessoal/detalhamentos/283_2?exercicio=2026&mes=3,https://www.belmirobraga.mg.gov.br/
-3106200,MG,Belo Horizonte,camara,6161,False,False,sem-consulta,correção,https://www.cmbh.mg.gov.br/extras/remuneracao/index.php,https://www.cmbh.mg.gov.br/
-3106200,MG,Belo Horizonte,prefeitura,592,True,True,site-proprio,endereço,https://prefeitura.pbh.gov.br/transparencia,https://prefeitura.pbh.gov.br/
+3106200,MG,Belo Horizonte,camara,6161,False,False,belohorizonte,correção,https://www.cmbh.mg.gov.br/extras/remuneracao/index.php,https://www.cmbh.mg.gov.br/
+3106200,MG,Belo Horizonte,prefeitura,592,True,True,belohorizonte,correção,https://prefeitura.pbh.gov.br/transparencia/servidores,https://prefeitura.pbh.gov.br/
 3106309,MG,Belo Oriente,camara,6164,True,True,fiorilli,endereço,https://belooriente-cm-scpi.sigmix.net/transparencia/?AcessoIndividual=LnkServidores,https://www.camaradebelooriente.mg.gov.br/Principal
 3106309,MG,Belo Oriente,prefeitura,595,True,True,betha,endereço,https://transparencia.betha.cloud/#/5yyFjbi17RaS62RbM-2aRg==/consulta/251058,https://www.belooriente.mg.gov.br/
 3106408,MG,Belo Vale,camara,6165,True,True,site-proprio,endereço,https://pt.camarabelovale.mg.gov.br/Folha,https://www.camarabelovale.mg.gov.br/
@@ -10693,8 +10693,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3550100,SP,São Manuel,prefeitura,4821,True,True,site-proprio,correção,https://transparencia.saomanuel.sp.gov.br/home,
 3550209,SP,São Miguel Arcanjo,camara,10399,True,True,site-proprio,endereço,https://transparencia.camarasma.sp.gov.br/filtros-recursoshumanos,https://www.camarasma.sp.gov.br/
 3550209,SP,São Miguel Arcanjo,prefeitura,4830,True,True,site-proprio,endereço,https://transparencia.saomiguelarcanjo.sp.gov.br/filtros-recursoshumanos,https://www.saomiguelarcanjo.sp.gov.br/
-3550308,SP,São Paulo,camara,10421,False,False,site-camara,endereço,https://www.saopaulo.sp.leg.br/transparencia/salarios-abertos/,https://www.saopaulo.sp.leg.br/
-3550308,SP,São Paulo,prefeitura,4852,True,True,site-proprio,endereço,https://dados.prefeitura.sp.gov.br/dataset/remuneracao-servidores-prefeitura-de-sao-paulo,https://prefeitura.sp.gov.br/
+3550308,SP,São Paulo,camara,10421,False,False,saopaulo,correção,https://www.saopaulo.sp.leg.br/transparencia/salarios-abertos/,https://www.saopaulo.sp.leg.br/
+3550308,SP,São Paulo,prefeitura,4852,True,True,saopaulo,correção,https://dados.prefeitura.sp.gov.br/dataset/remuneracao-servidores-prefeitura-de-sao-paulo,https://prefeitura.sp.gov.br/
 3550407,SP,São Pedro,camara,10425,True,False,outra:cidade360.cloud,correção,https://www.camarasaopedro.sp.gov.br/camara/organograma,https://www.camarasaopedro.sp.gov.br/
 3550407,SP,São Pedro,prefeitura,4856,True,True,outra:cidade360.cloud,correção,https://transparencia.saopedro.sp.gov.br/pronimtb/index.asp,https://www.saopedro.sp.gov.br/
 3550506,SP,São Pedro do Turvo,camara,10443,True,True,site-proprio,endereço,http://transparencia.camaraspturvo.sp.gov.br/faces/paginas/rh.xhtml,https://www.camaraspturvo.sp.gov.br

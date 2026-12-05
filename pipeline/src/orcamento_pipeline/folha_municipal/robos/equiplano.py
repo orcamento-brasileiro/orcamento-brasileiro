@@ -38,7 +38,7 @@ from datetime import date
 
 from ..comum import ORGAOS, UA, Http, Linha, SemConsulta, ler_csv, mandato, sem_acento
 
-EMPRESAS = ("equiplano",)
+EMPRESAS = ("equiplano", "outra:metajuris.com.br")   # metajuris: o portal antigo em abatia.metajuris.com.br (05/12/2026)
 API_NOVA = "https://api.equiplano.cloud/transparencia"
 DETALHADO = "srhRelacaoDeServidoresSalariosDetalhado"
 SIMPLES = "srhRelacaoDeServidoresSalarios"   # reserva: quando o detalhado não está configurado para a entidade

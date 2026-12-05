@@ -31,7 +31,8 @@ from datetime import date
 
 from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("agili", "outra:agilirn.com.br")
+EMPRESAS = ("agili", "outra:agilirn.com.br",
+            "outra:transparencia-ocmblue.com.br")   # o mesmo portal num domínio próprio (Câmara de Jateí, 05/12/2026)
 HOST_PADRAO = "transparencia.agilicloud.com.br"
 MODELO = "Agili.Blue.Portal.Shared.GestaoPessoas.Dto.Servidores.ServidoresGridDto"
 FILTROS = f"filtro/get/?model={MODELO}&idItemMenu=-30"

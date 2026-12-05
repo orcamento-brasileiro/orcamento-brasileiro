@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+BA,Itapetinga,prefeitura,2916401,outra:acessoinformacao.org.br,coletado,https://acessoinformacao.org.br/ba/itapetinga/wp-includes/ExternalApps/FolhaPagamentos/data.php,2026-09,12,12,PREFEITO,,2026-12-05,https://acessoinformacao.org.br/ba/itapetinga/folha-de-pessoal
+BA,Jacobina,prefeitura,2917508,outra:acessoinformacao.com.br,coletado,https://www.acessoinformacao.com.br/ba/jacobina/wp-includes/ExternalApps/FolhaPagamentos/data.php,2026-10,12,24,PREFEITO; VICE-PREFEITO(A),,2026-12-05,https://www.acessoinformacao.com.br/ba/jacobina/folha-de-pessoal/
+BA,Rio Real,prefeitura,2927002,outra:acessoinformacao.com.br,sem-consulta,,,,0,,nenhuma folha publicada nos últimos 24 meses em https://www.acessoinformacao.com.br/ba/rioreal/wp-includes/ExternalApps/FolhaPagamentos/data.php,2026-12-05,https://www.acessoinformacao.com.br/ba/rioreal/documentos/

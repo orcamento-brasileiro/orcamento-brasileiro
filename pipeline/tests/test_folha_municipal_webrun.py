@@ -172,6 +172,12 @@ class TestLink(unittest.TestCase):
                          ("https://folhadepagamento.kbfsistemas.com.br/pmteste", "FOL", "278"))
         self.assertEqual(webrun.endereco(org), KBF_ORGAO["link"])
 
+    def test_esocial_e_o_mesmo_fol(self):
+        org = webrun.ler_link("https://folha.esocialconsultoria.com/pmantas/form.jsp?sys=FOL&action=openform&formID=278")
+        self.assertEqual((org["base"], org["sys"], org["form"]),
+                         ("https://folha.esocialconsultoria.com/pmantas", "FOL", "278"))
+        self.assertIn("outra:esocialconsultoria.com", webrun.EMPRESAS)
+
     def test_ptp_usa_a_tela_de_remuneracao(self):
         org = webrun.ler_link(PTP_LINK)
         self.assertEqual(org["form"], "464568161")   # o link aponta a tela 20 (início do portal)

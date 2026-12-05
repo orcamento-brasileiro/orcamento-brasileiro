@@ -39,18 +39,22 @@ from ..comum import ORGAOS, UA, Http, Linha, SemConsulta, ler_csv, mandato, sem_
 EMPRESAS = ("equiplano",)
 API_NOVA = "https://api.equiplano.cloud/transparencia"
 DETALHADO = "srhRelacaoDeServidoresSalariosDetalhado"
+SIMPLES = "srhRelacaoDeServidoresSalarios"   # reserva: quando o detalhado não está configurado para a entidade
 MESES = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
          "NOVEMBRO", "DEZEMBRO"]
 GRANDE = 1500        # acima disso (linhas num mês), os meses antigos são buscados pelo nome de cada eleito
 POR_PAGINA = 1000
 VOLTA_MAX = 12       # meses vazios a mais que aceitamos olhar para trás antes de desistir
 
-# "PRESIDENTE DE CAMARA" (Cafeara) não casa com comum.mandato, que aceita só "PRESIDENTE DA CAMARA".
-_PRESIDENTE = re.compile(r"^\s*PRESIDENTE\s+D[AEO]\s+CAMARA\b")
+# Cargos que comum.mandato não reconhece: "PRESIDENTE DE CAMARA" (Cafeara) e, em Inácio Martins, "Subsidio de
+# Vereador" e "Subsidio Presidente Camara".
+_PRESIDENTE = re.compile(r"^\s*PRESIDENTE\s+(?:D[AEO]\s+)?CAMARA\b", re.I)
+_SUBSIDIO = re.compile(r"^\s*SUBSIDIO\s+(?:D[AEO]\s+)?", re.I)
 
 
 def mandato_local(cargo: str) -> str | None:
-    return mandato(cargo) or ("vereador" if _PRESIDENTE.search(sem_acento(cargo)) else None)
+    c = _SUBSIDIO.sub("", sem_acento(cargo))
+    return mandato(cargo) or mandato(c) or ("vereador" if _PRESIDENTE.search(c) else None)
 
 
 # --- HTTP: uma chamada por vez em cada servidor, com o intermediário do certificado quando faltar ---
@@ -153,10 +157,12 @@ def _num(v) -> float | None:
 
 def _eh_orgao(nome: str, orgao: str) -> int:
     """Nota da entidade para o órgão (0 = não serve; maior = melhor)."""
-    n = sem_acento(nome)
+    n = sem_acento(nome).upper()
+    if re.search(r"NAO USAR", n):  # Foz do Jordão: "*** NÂO USAR *** CÂMARA MUNICIPAL"
+        return 0
     if orgao == "camara":
         return 2 * bool(re.search(r"\bCAMARA\b|LEGISLATIV", n))
-    if re.search(r"\bCAMARA\b|LEGISLATIV|FUNDO|PREVID|AUTARQ|SAAE|SERVICO|CONSORC|FUNDAC|INSTITUTO|CAIXA|INSS", n):
+    if re.search(r"\bCAMARA\b|LEGISLATIV|FUNDO|\bPREV|REGIME PROPRIO|RPPS|AUTARQ|SAAE|SERVICO|CONSORC|FUNDAC|INSTITUTO|CAIXA|INSS", n):
         return 0
     return 3 if re.search(r"PREFEITURA|PODER EXECUTIVO", n) else 2 if re.search(r"\bMUNICIPIO\b", n) else 0
 
@@ -175,53 +181,73 @@ def _portal(link: str) -> tuple[str, str] | None:
     return None
 
 
-def achar_portal(orgao: dict, cli: Cliente) -> tuple[str, str]:
-    p = _portal(orgao.get("link", ""))
-    if p:
+def _portal_do_link(link: str, cli: Cliente) -> tuple[str, str] | None:
+    p = _portal(link)
+    if p or not link.startswith("http"):
         return p
     # o link é o site do órgão: procurar nele o link do portal da Equiplano
-    if orgao.get("link", "").startswith("http"):
-        try:
-            st, corpo = cli.chamar(orgao["link"], cabecalhos={"Accept": "text/html"})
-            achados = [_portal(u) for u in re.findall(r"""https?://[^"'\s<>]*equiplano[^"'\s<>]*""",
-                                                      corpo.decode("utf-8", "replace"))] if st < 400 else []
-            achados = [a for a in achados if a]
-            if achados:
-                return max(achados, key=achados.count)
-        except ConnectionError:
-            pass
-    # o outro órgão da mesma cidade usa um portal da Equiplano
+    try:
+        st, corpo = cli.chamar(link, cabecalhos={"Accept": "text/html"})
+    except ConnectionError:
+        return None
+    achados = [_portal(u) for u in re.findall(r"""https?://[^"'\s<>]*equiplano[^"'\s<>]*""",
+                                              corpo.decode("utf-8", "replace"))] if st < 400 else []
+    achados = [a for a in achados if a]
+    return max(achados, key=achados.count) if achados else None
+
+
+def achar_portal(orgao: dict, cli: Cliente) -> tuple[str, str]:
+    if p := _portal_do_link(orgao.get("link", ""), cli):
+        return p
+    # o outro órgão da mesma cidade usa um portal da Equiplano (que costuma listar a prefeitura e a Câmara)
     for o in ler_csv(ORGAOS):
-        if o["ibge"] == orgao.get("ibge") and o["empresa"] == "equiplano" and (p := _portal(o["link"])):
+        if (o["ibge"] == orgao.get("ibge") and o["empresa"] == "equiplano" and o["orgao"] != orgao["orgao"]
+                and (p := _portal_do_link(o["link"], cli))):
             return p
     raise SemConsulta(f"link não é da Equiplano e o site não aponta para o portal: {orgao.get('link')}")
 
 
 # --- portal antigo ---
 
+class SemDetalhado(Exception):
+    """O portal não tem a relação detalhada para a entidade (ex.: "Não existe configuração de Vinculação verbas")."""
+
+
 class Antigo:
-    def __init__(self, base: str, cli: Cliente):
-        self.base, self.cli = base, cli
+    def __init__(self, base: str, cli: Cliente, relatorio: str = DETALHADO):
+        self.base, self.cli, self.rel = base, cli, relatorio
 
     def entidades_e_anos(self) -> tuple[list[tuple[str, str]], list[int]]:
-        st, corpo = self.cli.chamar(f"{self.base}/{DETALHADO}", cabecalhos={"Accept": "text/html"})
+        st, corpo = self.cli.chamar(f"{self.base}/{self.rel}", cabecalhos={"Accept": "text/html"})
         s = corpo.decode("utf-8", "replace")
         sel = re.search(r'name="formulario\.codEntidade".*?</select>', s, re.S)
         if st >= 400 or not sel:
-            raise SemConsulta(f"portal sem a relação de salários detalhada ({st}): {self.base}/{DETALHADO}")
+            erro = SemDetalhado if self.rel == DETALHADO else SemConsulta
+            raise erro(f"portal sem a relação de salários ({st}): {self.base}/{self.rel}")
         ents = [(c, _html.unescape(n).strip()) for c, n in re.findall(r'<option value="(\d+)"[^>]*>([^<]+)',
                                                                        sel.group(0))]
         anos = re.search(r'name="formulario\.ano".*?</select>', s, re.S)
-        return ents, sorted({int(a) for a in re.findall(r'value="(\d{4})"', anos.group(0) if anos else "")},
-                            reverse=True)
+        anos = sorted({int(a) for a in re.findall(r'value="(\d{4})"', anos.group(0) if anos else "")}, reverse=True)
+        # a relação simples não tem ano no formulário: olhamos os últimos anos, do mais novo para trás
+        return ents, anos or list(range(date.today().year, date.today().year - 3, -1))
 
     def pagina(self, ent: str, ano: int, mes: int, inicio: int = 0, tamanho: int = POR_PAGINA,
                nome: str = "") -> tuple[int, list[dict]]:
         form = {"draw": 1, "start": inicio, "length": tamanho, "formulario.codEntidade": ent,
-                "formulario.exercicio": ano, "formulario.mes": mes, "formulario.nomeServidor": nome}
-        r = self.cli.json(f"{self.base}/{DETALHADO}/{DETALHADO}Ajax", form=form,
-                          cabecalhos={"X-Requested-With": "XMLHttpRequest"})
-        p = (r or {}).get("paginacao") or {}
+                "formulario.exercicio": ano, "formulario.mes": mes if self.rel == DETALHADO else MESES[mes - 1],
+                "formulario.nomeServidor": nome}
+        url = f"{self.base}/{self.rel}/{self.rel}Ajax"
+        st, corpo = self.cli.chamar(url, form=form, cabecalhos={"X-Requested-With": "XMLHttpRequest"})
+        s = corpo.decode("utf-8", "replace")
+        if st >= 400:
+            raise ConnectionError(f"{st} {url}: {corpo[:200]!r}")
+        if not s.lstrip().startswith("{"):  # o portal devolve a página com um aviso em vez do JSON
+            aviso = re.search(r"alert-danger.*?<p>(.*?)</p>", s, re.S)
+            aviso = _html.unescape(re.sub(r"<[^>]+>", " ", aviso.group(1))).strip() if aviso else "resposta sem JSON"
+            if self.rel == DETALHADO:
+                raise SemDetalhado(f"{aviso} ({url}, entidade {ent})")
+            raise ConnectionError(f"{aviso} ({url}, entidade {ent})")
+        p = (json.loads(s) or {}).get("paginacao") or {}
         return int(p.get("quantidadeTotal") or 0), p.get("registros") or []
 
     def folha(self, ent: str, ano: int, mes: int, nome: str = "") -> list[dict]:
@@ -234,11 +260,17 @@ class Antigo:
         return regs
 
     def fonte(self, ent: str, ano: int, mes: int) -> str:
+        if self.rel == SIMPLES:
+            return (f"{self.base}/{SIMPLES}/listData?formulario.codEntidade={ent}&formulario.exercicio={ano}"
+                    f"&formulario.mes={MESES[mes - 1]}")
         return (f"{self.base}/{DETALHADO}/listServidores?formulario.codEntidade={ent}&formulario.exercicio={ano}"
                 f"&formulario.mes={mes}")
 
 
 def _valores_antigo(r: dict) -> tuple[float | None, float | None]:
+    if "vlSalarioBruto" in r:  # relação simples: bruto e líquido prontos
+        liquido = _num(r.get("vlLiquido"))
+        return _num(r.get("vlSalarioBruto")), (round(liquido, 2) if liquido is not None else None)
     bruto = next((_num(v) for k, v in r.items() if k.startswith("totalVantagensCol")), None)
     if bruto is None:  # soma dos grupos de vantagem
         grupos = [k[len("tpGrupo"):] for k, v in r.items() if k.startswith("tpGrupo") and v == "V"]
@@ -248,14 +280,37 @@ def _valores_antigo(r: dict) -> tuple[float | None, float | None]:
 
 
 def coletar_antigo(orgao: dict, meses: int, base: str, cli: Cliente) -> tuple[list[Linha], dict]:
-    a = Antigo(base, cli)
+    """Pela relação detalhada; se ela não existir para a entidade ou não tiver eleitos, pela relação simples (mesmos
+    nomes e cargos, com bruto, descontos e líquido já somados)."""
+    resumo = None
+    try:
+        linhas, resumo = _coletar_antigo(orgao, meses, base, cli, DETALHADO)
+        if linhas:
+            return linhas, resumo
+        motivo = "a relação detalhada não tem eleitos"  # Porto Barreiro: a detalhada parou em 12/2025
+    except SemDetalhado as e:
+        linhas, motivo = [], str(e)
+    try:
+        simples, resumo_s = _coletar_antigo(orgao, meses, base, cli, SIMPLES)
+    except (SemConsulta, ConnectionError):
+        if resumo is not None:
+            return linhas, resumo
+        raise
+    if not simples and resumo is not None:
+        return linhas, resumo
+    resumo_s["consulta"] += f" (pela relação simples: {motivo[:120]})"
+    return simples, resumo_s
+
+
+def _coletar_antigo(orgao: dict, meses: int, base: str, cli: Cliente, relatorio: str) -> tuple[list[Linha], dict]:
+    a = Antigo(base, cli, relatorio)
     ents, anos = a.entidades_e_anos()
     notas = sorted(((_eh_orgao(n, orgao["orgao"]), c, n) for c, n in ents), reverse=True)
     if not notas or notas[0][0] == 0:
         raise SemConsulta(f"entidade '{orgao['orgao']}' não está no portal {base} ({'; '.join(n for _, n in ents)})")
     _, ent, nome_ent = notas[0]
     hoje = date.today()
-    resumo = {"consulta": f"{base}/{DETALHADO} entidade {ent} ({nome_ent})", "meses_publicados": 0,
+    resumo = {"consulta": f"{base}/{relatorio} entidade {ent} ({nome_ent})", "meses_publicados": 0,
               "ultimo_mes": "", "cargos": ""}
     out, cargos, eleitos, vistos, olhados = [], set(), set(), 0, 0
     grande = False
@@ -321,7 +376,10 @@ class Novo:
                          "x-client-uuid": d.get("clienteUuid", "")}
 
     def get(self, caminho: str, **params):
-        return self.cli.json(f"{API_NOVA}/{caminho}?{urllib.parse.urlencode(params)}", cabecalhos=self.h)
+        # a API responde pela entidade do cabeçalho x-entity-uuid, não pelo parâmetro entidadeUuid: sem trocar o
+        # cabeçalho, a Câmara pedida no portal da prefeitura (Capanema) devolve a folha da prefeitura
+        h = self.h | ({"x-entity-uuid": params["entidadeUuid"]} if params.get("entidadeUuid") else {})
+        return self.cli.json(f"{API_NOVA}/{caminho}?{urllib.parse.urlencode(params)}", cabecalhos=h)
 
     def entidades(self, ano: int) -> list[dict]:
         return (self.get("pre_carregamento_relatorio/entidade_por_exercicio", exercicio=ano) or {}).get("dados") or []

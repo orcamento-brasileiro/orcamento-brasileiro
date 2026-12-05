@@ -28,7 +28,7 @@ from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato, sem_acento
 
 API = "https://apitransparencia.layoutsistemas.com.br/api/"
 PORTAL = "https://transparencia.layoutsistemas.com.br/servidores/resumo?codigo_entidade={codigo}"
-EMPRESAS = ("outra:layoutsistemas.com.br",)
+EMPRESAS = ("outra:layoutsistemas.com.br", "layout")   # "layout": órgãos cujo link é o site próprio da cidade
 MESES = {"JANEIRO": 1, "FEVEREIRO": 2, "MARCO": 3, "ABRIL": 4, "MAIO": 5, "JUNHO": 6, "JULHO": 7, "AGOSTO": 8,
          "SETEMBRO": 9, "OUTUBRO": 10, "NOVEMBRO": 11, "DEZEMBRO": 12}
 
@@ -75,7 +75,7 @@ def entidades(lay: Layout) -> list[dict]:
         return _ENTIDADES
 
 
-_NOME = re.compile(r"^(CAMARA|PREFEITURA)(\s+MUNICIPAL|\s+MUNIC\.?)?(\s+D[AEO]S?)?\s+(.+)$")
+_NOME = re.compile(r"^(CAMARA|PREFEITURA)(\s+MUNICIPAL|\s+MUNIC\.?|\s+MUN\.?)?(\s+D[AEO]S?)?\s+(.+)$")
 _INVERTIDO = re.compile(r"^MUNICIPIO\s+DE\s+(.+?)\s+(CAMARA|PREFEITURA)\b")
 
 
@@ -212,22 +212,28 @@ def coletar(orgao: dict, meses: int, lay: Layout | None = None) -> tuple[list[Li
     lay = lay or Layout()
     ent = achar_entidade(orgao, entidades(lay))
     folhas = folhas_do_mes(lay, ent["id"], meses)
-    resumo = {"consulta": f"entidade {ent['codigo']} ({ent['descricao']})", "meses_publicados": len(folhas),
-              "ultimo_mes": f"{folhas[0][0]}-{folhas[0][1]:02d}" if folhas else "", "cargos": ""}
     if not folhas:
         raise SemConsulta(f"entidade {ent['codigo']}: nenhuma folha mensal publicada")
     hoje = date.today().isoformat()
     fonte = PORTAL.format(codigo=ent["codigo"])
-    out, cargos = [], set()
+    out, cargos, com_dado = [], set(), []
     for ano, mes, folha in folhas:
-        for r in eleitos_da_folha(lay, ent["id"], folha, orgao["orgao"]):
+        achados = eleitos_da_folha(lay, ent["id"], folha, orgao["orgao"])
+        # Um mês listado com a folha vazia (Prefeitura de São Fernando/RN: os meses de 2025 aparecem, com 0 pessoas)
+        # não conta como publicado.
+        if achados or _total(lay, ent["id"], folha):
+            com_dado.append((ano, mes))
+        for r in achados:
             cargo = str(r.get("cargo") or "").strip()
             cargos.add(cargo)
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="layout",
-                mandato=eleito(cargo, str(r.get("vinculo") or ""), orgao["orgao"]), nome=str(r.get("nome") or "").strip(), cargo=cargo,
+                mandato=eleito(cargo, str(r.get("vinculo") or ""), orgao["orgao"]),
+                nome=str(r.get("nome") or "").strip(), cargo=cargo,
                 competencia=f"{ano}-{mes:02d}", bruto=_num(r.get("total_proventos")), liquido=_num(r.get("liquido")),
                 situacao=str(r.get("situacao_funcional") or "").strip(), fonte=fonte, coletado_em=hoje))
+    resumo = {"consulta": f"entidade {ent['codigo']} ({ent['descricao']})", "meses_publicados": len(com_dado),
+              "ultimo_mes": f"{com_dado[0][0]}-{com_dado[0][1]:02d}" if com_dado else "", "cargos": ""}
     resumo["cargos"] = "; ".join(sorted(cargos))
     return out, resumo

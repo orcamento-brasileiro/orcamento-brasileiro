@@ -20,9 +20,11 @@ e o usuário autorizou isso em 04/12/2026 ("pode usar e descartar"), com estas c
   para mensagens de erro (ver `_sem_consulta_url`); o teste usa códigos inventados.
 A exportação "JSON" do portal traz o CPF completo de todos os servidores e não é usada.
 
-Quase todas as prefeituras STS (49 órgãos) ficam num mesmo servidor, que bloqueou o nosso endereço por uns 20 minutos
-depois de ~40 visitas em um minuto (04/12/2026). Por isso há uma trava por servidor (uma chamada por vez, com pausa, mesmo com --paralelo) e,
-depois de alguns órgãos seguidos sem resposta, o servidor é dado como fora e os órgãos seguintes nem tentam.
+Quase todas as prefeituras STS (49 órgãos, mais 3 Câmaras) ficam num mesmo servidor (107.190.141.98), que deixou de
+responder a este endereço por uns 20 minutos depois de ~40 visitas em um minuto (04/12/2026), e de novo no meio da
+coleta completa, mesmo com uma chamada a cada 3 s. Por isso: uma trava por servidor (uma chamada por vez, com pausa,
+mesmo com --paralelo); a pausa daquele servidor dobra a cada falha (até 30 s); e, depois de alguns órgãos seguidos sem
+resposta, o servidor é dado como fora e os órgãos seguintes nem tentam.
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ EMPRESAS = ("sts",)   # valores da coluna `empresa` do orgaos.csv que este robô
 LIMITE_MESES = 24     # quantos meses para trás procurar folha publicada, a partir do mês de hoje
 POR_PAGINA = 50
 PAUSA_SERVIDOR = 3.0  # segundos entre duas chamadas ao mesmo servidor (todos os órgãos dele somados)
+PAUSA_MAXIMA = 30.0   # a pausa dobra a cada falha de rede no servidor, até aqui
 FALHAS_PARA_DESISTIR = 3
 # Cada órgão só com os seus mandatos: a Câmara de Cristalândia do Piauí lista um "VICE PREFEITO MUNICIPAL".
 DO_ORGAO = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
@@ -64,22 +67,30 @@ class _Servidor:
         self.trava = threading.Lock()
         self.ultima = 0.0
         self.falhas_seguidas = 0   # órgãos seguidos que não abriram
+        self.pausa = PAUSA_SERVIDOR
+
+    _ip: dict[str, str] = {}   # o IP de cada site, guardado: uma falha de DNS no meio não separa o servidor em dois
 
     @classmethod
     def de(cls, url: str) -> "_Servidor":
         host = urllib.parse.urlsplit(url).hostname or ""
-        try:
-            chave = socket.gethostbyname(host)
-        except OSError:
-            chave = host
+        chave = cls._ip.get(host)
+        if not chave:
+            try:
+                chave = cls._ip[host] = socket.gethostbyname(host)
+            except OSError:
+                chave = host
         with cls._trava_geral:
             return cls._todos.setdefault(chave, cls())
+
+    def falhou(self) -> None:
+        self.pausa = min(self.pausa * 2, PAUSA_MAXIMA)
 
 
 class Sessao(Http):
     """O `comum.Http` com cookie (o formulário do Laravel pede a sessão), corpo de formulário e trava por servidor."""
 
-    def __init__(self, pausa: float = PAUSA_SERVIDOR, tentativas: int = 2, tempo: int = 20):
+    def __init__(self, pausa: float = PAUSA_SERVIDOR, tentativas: int = 2, tempo: int = 30):
         super().__init__(pausa=pausa, tentativas=tentativas, tempo=tempo)
         self.abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
@@ -90,7 +101,7 @@ class Sessao(Http):
         erro = None
         for i in range(self.tentativas):
             with srv.trava:
-                espera = self.pausa - (time.monotonic() - srv.ultima)
+                espera = max(self.pausa, srv.pausa) - (time.monotonic() - srv.ultima)
                 if espera > 0:
                     time.sleep(espera)
                 try:
@@ -102,9 +113,10 @@ class Sessao(Http):
                     erro = f"HTTP {e.code}"
                 except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
                     erro = type(e).__name__ + (f" {e.reason}" if isinstance(e, urllib.error.URLError) else "")
+                    srv.falhou()
                 finally:
                     srv.ultima = time.monotonic()
-            time.sleep(2 * (i + 1))
+            time.sleep(max(2.0, srv.pausa) * (i + 1))
         raise ConnectionError(f"{_sem_consulta_url(url)}: {erro}")
 
 

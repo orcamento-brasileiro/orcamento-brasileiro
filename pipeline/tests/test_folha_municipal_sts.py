@@ -163,6 +163,12 @@ class Robo(unittest.TestCase):
         self.assertEqual(sts.base_do_link("https://transparencia.altolonga.pi.leg.br/altolonga"),
                          "https://transparencia.altolonga.pi.leg.br/altolonga")
 
+    def test_pausa_dobra_a_cada_falha(self):
+        srv = sts._Servidor()
+        for _ in range(10):
+            srv.falhou()
+        self.assertEqual(srv.pausa, sts.PAUSA_MAXIMA)
+
     def test_erro_sem_endereco_do_detalhe(self):
         self.assertEqual(sts._sem_consulta_url("https://x.pi.gov.br/x/servidores/detalhe?cpf=abc&mes=1"),
                          "https://x.pi.gov.br/x/servidores/detalhe")

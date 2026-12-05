@@ -1,0 +1,15 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Anadia,camara,2700201,legislativo-al,coletado,servidores,2026-11,12,108,VEREADOR,,2026-12-05,https://anadia.al.leg.br/servidores
+AL,Batalha,camara,2700706,legislativo-al,sem-consulta,,,,0,,a Câmara não publica a folha dos vereadores nos últimos 3 anos (o último mês na página é 03/2024),2026-12-05,https://batalha.al.leg.br/servidores
+AL,Belo Monte,camara,2700904,legislativo-al,coletado,pdf,2026-11,11,99,VEREADOR(A),,2026-12-05,https://belomonte.al.leg.br/servidores
+AL,Campo Alegre,camara,2701407,legislativo-al,coletado,servidores,2026-09,12,156,VEREADOR,,2026-12-05,https://campoalegre.al.leg.br/servidores
+AL,Carneiros,camara,2701803,legislativo-al,coletado,servidores,2026-09,11,99,VEREADOR,,2026-12-05,https://carneiros.al.leg.br/servidores
+AL,Colônia Leopoldina,camara,2702108,legislativo-al,coletado,servidores,2026-10,12,132,VEREADOR,,2026-12-05,https://colonialeopoldina.al.leg.br/servidores
+AL,Feliz Deserto,camara,2702702,legislativo-al,coletado,servidores,2026-09,12,108,VEREADOR,,2026-12-05,https://felizdeserto.al.leg.br/servidores
+AL,Inhapi,camara,2703304,legislativo-al,coletado,servidores,2026-09,12,132,VEREADOR,,2026-12-05,https://inhapi.al.leg.br/servidores
+AL,Jacaré dos Homens,camara,2703403,legislativo-al,coletado,pdf,2026-09,12,108,VEREADOR(A),,2026-12-05,https://jacaredoshomens.al.leg.br/servidores
+AL,Major Isidoro,camara,2704401,legislativo-al,coletado,pdf,2026-09,11,121,VEREADOR(A),,2026-12-05,https://majorisidoro.al.leg.br/servidores
+AL,Mata Grande,camara,2705002,legislativo-al,coletado,servidores,2026-10,12,132,VEREADOR,,2026-12-05,https://matagrande.al.leg.br/servidores
+AL,Santana do Mundaú,camara,2708105,legislativo-al,coletado,servidores,2026-10,12,108,VEREADOR,,2026-12-05,https://santanadomundau.al.leg.br/servidores
+AL,Satuba,camara,2708907,legislativo-al,coletado,pdf,2026-08,12,132,VEREADOR,,2026-12-05,https://satuba.al.leg.br/servidores
+AL,São José da Tapera,camara,2708402,legislativo-al,coletado,servidores,2026-10,12,156,VEREADOR,,2026-12-05,https://saojosedatapera.al.leg.br/servidores

@@ -16,6 +16,8 @@ ENTIDADES = [
     {"id": 546, "codigo": "145641", "descricao": "CAMARA MUNICIPAL DA VARJOTA", "uf": "CE"},
     {"id": 663, "codigo": "140202", "descricao": "IPM DE QUIXERAMOBIM", "uf": "CE"},
     {"id": 386, "codigo": "671101", "descricao": "PREFEITURA MUNICIPAL DE ITAU", "uf": "RN"},
+    {"id": 490, "codigo": "684301", "descricao": "PREFEITURA MUN DE SAO FRANCISCO DO OESTE", "uf": "RN"},
+    {"id": 552, "codigo": "451041", "descricao": "CAMARA MUNICIPAL DE PEIXE BOI", "uf": "PA"},
 ]
 
 FOLHAS = {  # ano → folhas de transparencias/
@@ -49,6 +51,7 @@ class ApiFalsa(layout.Layout):
     def __init__(self, sem_folhas=False):
         super().__init__(http=object())
         self.pedidos, self.sem_folhas, self.folhas, self.totais = [], sem_folhas, FOLHAS, {}
+        self.vazias = set()
 
     def api(self, caminho, params=None):
         params = {k: str(v) for k, v in (params or {}).items()}
@@ -60,6 +63,8 @@ class ApiFalsa(layout.Layout):
         if caminho == "transparencias/":
             return {"next": None, "results": [] if self.sem_folhas else self.folhas[int(params["exercicio"])]}
         if caminho == "resumoservidores/":
+            if int(params["transparencia"]) in self.vazias:
+                return {"next": None, "count": 0, "results": []}
             if "search" not in params:
                 return {"next": None, "count": self.totais[int(params["transparencia"])], "results": []}
             trecho = params["search"]
@@ -90,6 +95,8 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(layout.achar_entidade(orgao("São João do Jaguaribe"), lista)["id"], 635)
         self.assertEqual(layout.achar_entidade(orgao("Varjota", "camara"), lista)["id"], 546)
         self.assertEqual(layout.achar_entidade(orgao("Itaú", uf="RN"), lista)["id"], 386)
+        self.assertEqual(layout.achar_entidade(orgao("São Francisco do Oeste", uf="RN"), lista)["id"], 490)
+        self.assertEqual(layout.achar_entidade(orgao("Peixe-Boi", "camara", uf="PA"), lista)["id"], 552)
         with self.assertRaises(SemConsulta):
             layout.achar_entidade(orgao("Quixeramobim", "camara"), lista)  # só há o IPM, não a Câmara
         with self.assertRaises(SemConsulta):
@@ -143,6 +150,13 @@ class TestLayout(unittest.TestCase):
         self.assertIsNone(layout.eleito("ASSESSOR PARLAMENTAR", "COMISSIONADO", "camara"))
         self.assertIsNone(layout.eleito("SECRETARIO (A)", "AGENTE POLITICO", "prefeitura"))  # secretário municipal
         self.assertEqual(layout.eleito("VICEPREFEITO MUNICIPAL", "CARGO ELETIVO", "prefeitura"), "vice-prefeito")
+
+    def test_mes_com_folha_vazia_nao_conta(self):
+        api = ApiFalsa()
+        api.vazias = {3, 2}  # 2026 listado no portal, mas sem ninguém
+        linhas, resumo = layout.coletar(orgao("Ararendá"), 12, api)
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2025-12", 1))
+        self.assertEqual({x.competencia for x in linhas}, {"2025-12"})
 
     def test_sem_folha_e_sem_consulta(self):
         with self.assertRaises(SemConsulta):

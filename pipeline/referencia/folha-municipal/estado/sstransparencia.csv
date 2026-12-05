@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+CE,Banabuiú,prefeitura,2301851,outra:sstransparenciamunicipal.net,coletado,entcod=159,2026-11,12,24,PREFEITO; VICE- PREFEITA,,2026-12-05,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=159
+CE,Mauriti,camara,2308104,outra:sstransparenciamunicipal.net,coletado,entcod=246,2026-10,11,144,VEREADOR; VEREADORA,,2026-12-05,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/2vkzrPgpZKEeAtRKIuIvoa/PESSOALFOLHA
+CE,Paraipaba,camara,2310258,outra:sstransparenciamunicipal.net,coletado,entcod=266,2026-11,12,146,VEREADOR (A),,2026-12-05,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=266

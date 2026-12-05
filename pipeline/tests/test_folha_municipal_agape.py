@@ -81,7 +81,19 @@ class Numeros(unittest.TestCase):
         self.assertIsNone(agape.eleito("PRESIDENTE CMG", "", "prefeitura"))
 
 
+# Desenho A sem bruto nem líquido: só salário base e descontos (Câmara de Cumbe/SE).
+CSV_SO_BASE = """;;CPF;Matrícula;Nome;Admissão;Vínculo;;Secretaria;;Cargo;Função;;;H. Semanal;Mês;Ano;Salário Base;;;Desc. Legais ;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;590.231.***-**;01;VEREADORA TRES;01/01/2025;;Agente Político;;GABINETE DO VEREADOR;;;;;40;11;2026;R$ 6.600,00;;;R$ 1.332,40;
+"""
+
+
 class LerCsv(unittest.TestCase):
+    def test_so_salario_base(self):
+        r = list(agape.ler_csv(CSV_SO_BASE))
+        self.assertEqual((r[0]["nome"], r[0]["bruto"], r[0]["liquido"], r[0]["so_base"]),
+                         ("VEREADORA TRES", 6600.0, None, True))
+
     def test_desenho_a(self):
         r = list(agape.ler_csv(CSV_A.format(mes=10, ano=2026)))
         self.assertEqual([x["nome"] for x in r], ["BELTRANO DE TAL", "FULANO DA SILVA"])
@@ -134,6 +146,18 @@ class ModeloSE(unittest.TestCase):
         self.assertTrue(all(l.mandato == "vereador" for l in linhas))
         self.assertIn("embed/v1/cmcidade", resumo["consulta"])
         self.assertTrue(any("funcao=&" in p for p in a.pedidos))  # a Câmara vem inteira
+
+    def test_iframe_para_outro_dominio(self):
+        org = ORGAO_SE | {"orgao": "camara", "link": "https://camaradecidade.se.gov.br/folha-de-pagamento/",
+                          "site": "https://camaradecidade.se.gov.br/"}
+        outra = "https://cmcidade.se.gov.br/portal/RecursosHumanos/FolhaPagamento"
+        pag = pagina_se([("9", "", "CAMARA MUNICIPAL DE CIDADE", True)], {"2026": {"11": "Novembro"}})
+        a = AgapeFalso([(org["link"], (200, f'<iframe src="{outra}" width="100%"></iframe>')),
+                        ("https://camaradecidade.se.gov.br/", (404, "")), (outra, (200, pag)),
+                        ("https://agtransparenciarhserviceprd.agapesistemas.com.br/9/", csv_do_pedido(CSV_B))])
+        linhas, resumo = agape.coletar(org, 1, a)
+        self.assertEqual(len(linhas), 2)
+        self.assertTrue(resumo["consulta"].startswith(outra))
 
     def test_so_pdf(self):
         a = AgapeFalso([("https://cidade.se.gov.br/", (200, "<a href='folha/10.pdf'>Outubro</a>"))])
@@ -216,6 +240,34 @@ class ModeloES(unittest.TestCase):
         self.assertFalse(any("/rendimento/2/" in p for p in a.pedidos))  # quem saiu em 2020 nem é pedido
         self.assertTrue(all(l.mandato == "vereador" for l in linhas))
         self.assertNotIn("ASSESSOR", resumo["cargos"])
+
+    def test_cargo_por_codigo(self):
+        org = {"ibge": "1", "uf": "ES", "municipio": "Cidade", "orgao": "prefeitura", "empresa": "agape",
+               "link": RAIZ + "/servidores/", "site": ""}
+        inicial = ('<select class="form-control" id="cargo" name="cargo"><option value=""></option>'
+                   "<option value='555'> CHEFE DA ASSESSORIA DA VICE PREFEITURA </option>"
+                   "<option value='35'> PREFEITO </option></select>")
+        um = ("<table><thead><tr><th>MATRÍCULA</th><th>NOME</th></tr></thead><tbody>"
+              f'<tr class="treegrid-9"><td>9</td><td><a href="{RAIZ}/rendimento/9">PREFEITO DE TAL</a></td></tr>'
+              "</tbody></table>")
+        zeros = ["0,00"] * 11
+        a = AgapeFalso([(RAIZ + "/servidores/?cargo=35", (200, um)), (RAIZ + "/servidores/", (200, inicial)),
+                        (RAIZ + "/rendimento/9", (200, rendimento(["23.100,00"] + zeros, ["16.939,88"] + zeros)))])
+        linhas, resumo = agape.coletar(org, 12, a)
+        self.assertEqual([(l.nome, l.cargo, l.mandato, l.bruto) for l in linhas],
+                         [("PREFEITO DE TAL", "PREFEITO", "prefeito", 23100.0)])
+        self.assertFalse(any("cargo=555" in p for p in a.pedidos))
+
+    def test_filtro_ignorado_nao_vira_eleito(self):
+        org = {"ibge": "1", "uf": "ES", "municipio": "Cidade", "orgao": "prefeitura", "empresa": "agape",
+               "link": RAIZ + "/servidores/", "site": ""}
+        sem_cargo = ("<table><thead><tr><th>MATRÍCULA</th><th>NOME</th></tr></thead><tbody>"
+                     f'<tr class="treegrid-9"><td>9</td><td><a href="{RAIZ}/rendimento/9">QUALQUER UM</a></td></tr>'
+                     "</tbody></table>")
+        a = AgapeFalso([(RAIZ + "/servidores/", (200, sem_cargo))])
+        with self.assertRaises(SemConsulta):
+            agape.coletar(org, 12, a)
+        self.assertFalse(any("/rendimento/" in p for p in a.pedidos))
 
     def test_portal_sem_filtro_de_cargo(self):
         org = {"ibge": "1", "uf": "ES", "municipio": "Cidade", "orgao": "prefeitura", "empresa": "agape",

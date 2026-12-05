@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+SP,Franca,camara,3516200,outra:sinoinformatica.com.br,sem-consulta,,,,0,,"a página da Câmara só aponta a folha no portal novo da Eddydata (https://eddydata.franca.sp.gov.br/010000/transparencia/#/transparencia/folha-pagamento/pesquisa/1/1/2026/TODAS), cuja API exige um código de assinatura calculado no navegador",2026-12-05,https://franca.sp.leg.br/ContasPublicas/File?tipoId=36&ano=2026
+SP,São José do Rio Preto,camara,3549805,outra:sinoinformatica.com.br,coletado,PDF mensal da Sino: https://riopreto.sp.leg.br/ContaPublica/Listar/1265,2026-10,12,289,PRESIDENTE DA CAMARA MUNICIPAL; VEREADOR,,2026-12-05,https://riopreto.sp.leg.br/ContaPublica/Listar/1265

@@ -52,6 +52,8 @@ class HttpFalso:
         metodo = (q.get("metodo") or [""])[0]
         if metodo == "GetEntidade":
             return 200, _l1(self.entidades)
+        if metodo == "ServidorGetVinculo":
+            return 200, _l1([{"id": v, "nome": v} for v in ["", "Efetivo", "Eletivo", "AGENTES POLÍTICOS SECRETÁRIOS"]])
         if metodo == "ServidorGetCompetencia":
             meses = ["13/2026", "11/2026", "10/2026", "09/2026", "00/0000"]
             return 200, _l1([{"id": m, "nome": m} for m in meses])
@@ -63,7 +65,7 @@ class HttpFalso:
                 busca = pf.sem_acento(par["search"]["value"])
                 todos = [{"nmCargo": c, "qtdeCargo": "1"} for c in self.cargos if busca in pf.sem_acento(c)]
             else:
-                todos = self.pessoas.get(corpo["cargo"], [])
+                todos = self.pessoas.get(corpo["cargo"] or "vinculo:" + corpo["vinculo"], [])
             pag = todos[par["start"]:par["start"] + par["length"]]
             # o portal troca os dois totais: recordsTotal é o tamanho da página
             return 200, _l1({"draw": 1, "recordsTotal": len(pag), "recordsFiltered": len(todos), "data": pag})
@@ -128,9 +130,34 @@ class Coletar(unittest.TestCase):
         self.assertEqual(len(h.pedidos), 1)
 
     def test_versao_nova(self):
-        h = HttpFalso(pagina=200, corpo_pagina=b'<script src="/_next/static/chunks/a.js"></script>')
+        h = HttpFalso(pagina=200, corpo_pagina=b'<script src="/_next/static/chunks/a.js"></script> serv_nome_lis')
         with self.assertRaisesRegex(SemConsulta, "versão nova"):
             pf.coletar(ORGAO, 1, pf.PortalFacil(BASE, h))
+
+
+class PeloVinculo(unittest.TestCase):
+    def test_prefeito_com_cargo_do_concurso(self):
+        # Peçanha: o prefeito é "Odontologo (Prefeito)", vínculo "Eletivo"; o vice tem o cargo certo
+        h = HttpFalso(cargos=["Odontologo (Prefeito)", "Vice-Prefeito"], pessoas={
+            "Vice-Prefeito": [{"cdContraCheque": "21", "nmServidor": "Beltrana", "nmCargo": "Vice-Prefeito",
+                               "nmTipo": "Folha Do Mês"}],
+            "vinculo:Eletivo": [{"cdContraCheque": "11", "nmServidor": "Fulano", "nmCargo": "Odontologo (Prefeito)",
+                                 "nmTipo": "Folha Do Mês"},
+                                {"cdContraCheque": "21", "nmServidor": "Beltrana", "nmCargo": "Vice-Prefeito",
+                                 "nmTipo": "Folha Do Mês"}]})
+        linhas, resumo = pf.coletar(ORGAO, 2, pf.PortalFacil(BASE, h))
+        self.assertEqual(sorted((x.competencia, x.mandato) for x in linhas),
+                         [("2026-10", "prefeito"), ("2026-10", "vice-prefeito"),
+                          ("2026-11", "prefeito"), ("2026-11", "vice-prefeito")])
+        self.assertIn("Odontologo (Prefeito) (vínculo Eletivo)", resumo["cargos"])
+        # o vínculo dos secretários não é pedido
+        self.assertFalse(any("SECRET" in str((c or {}).get("vinculo", "")) for _, c in h.pedidos))
+
+    def test_eleito_pelo_vinculo(self):
+        self.assertEqual(pf.eleito_pelo_vinculo("Agente Administrativo (Agente Pólítico)",
+                                                "AGENTES POLÍTICOS PREFEITO"), "prefeito")
+        self.assertEqual(pf.eleito_pelo_vinculo("Odontologo (Prefeito)", "Eletivo"), "prefeito")
+        self.assertIsNone(pf.eleito_pelo_vinculo("Motorista (Gabinete)", "Eletivo"))
 
 
 class Partes(unittest.TestCase):
@@ -140,6 +167,9 @@ class Partes(unittest.TestCase):
         self.assertEqual(pf.eleito("Vice Prefeito"), "vice-prefeito")
         self.assertIsNone(pf.eleito("Chefe Gabinete Prefeito"))
         self.assertIsNone(pf.eleito("Assessor (Vereador)"))
+        self.assertEqual(pf.eleito("Odontologo (Prefeito)"), "prefeito")
+        self.assertEqual(pf.eleito("Medico (Vice-Prefeito)"), "vice-prefeito")
+        self.assertIsNone(pf.eleito("Motorista (Gabinete do Prefeito)"))
         self.assertEqual(pf.eleito("Agente Político I (Vice-Prefeito)"), "vice-prefeito")
 
     def test_mes_e_numero(self):
@@ -153,6 +183,7 @@ class Partes(unittest.TestCase):
         self.assertEqual(pf._texto("Conceição".encode("latin-1")), "Conceição")
         self.assertEqual(pf._texto("Conceição".encode("utf-8")), "Conceição")
         self.assertEqual(pf._conserta("SALÃ\x81RIO"), "SALÁRIO")
+        self.assertEqual(pf._conserta("Salã\x81Rio"), "Salário")
 
     def test_base(self):
         self.assertEqual(pf.base_do_link("https://transparencia.uba.mg.gov.br/servidores?x=1"),

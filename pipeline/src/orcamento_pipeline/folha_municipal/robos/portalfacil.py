@@ -96,6 +96,11 @@ def _conserta(s: str) -> str:
             return s.encode("latin-1").decode("utf-8")
         except (UnicodeEncodeError, UnicodeDecodeError):
             pass
+    if "ã\x81" in s or "ã\x89" in s:   # o portal ainda passou o texto estragado para "Title Case": "Salã\x81Rio"
+        try:
+            return s.upper().encode("latin-1").decode("utf-8").title()
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
     return s
 
 
@@ -118,14 +123,34 @@ def _mes(competencia: str) -> tuple[int, int] | None:
 
 
 def eleito(cargo: str) -> str | None:
-    """`comum.mandato` e mais dois jeitos que aparecem nos portais: "AGENTE POLITICO (PREFEITO)" e "51-VEREADOR"."""
+    """`comum.mandato` e mais três jeitos que aparecem nos portais: "AGENTE POLITICO (PREFEITO)", "51-VEREADOR" e
+    "Odontologo (Prefeito)"."""
     m = mandato(cargo)
     if m:
         return m
     dentro = re.match(r"\s*AGENTE\s+POLITIC\w*\s*\w{0,3}\s*\(([^)]*)\)", sem_acento(cargo or ""))
     if dentro and (m := mandato(dentro.group(1))):
         return m
+    # Servidor de carreira eleito: "Odontologo (Prefeito)". Só prefeito e vice; "Assessor (Vereador)" não é.
+    dentro = re.search(r"\(\s*((VICE[\s\-_.]*)?PREFEIT[OA])(\s+MUNICIPAL)?\s*\)\s*$", sem_acento(cargo or ""))
+    if dentro:
+        return mandato(dentro.group(1))
     return mandato(re.sub(r"^\s*\d+\s*[-.]\s*", "", cargo or ""))
+
+
+VINCULO_ELEITO = re.compile(r"ELEIT|ELETIV|MANDATO|POLITIC|PREFEIT|VEREAD")
+
+
+def eleito_pelo_vinculo(cargo: str, vinculo: str) -> str | None:
+    """O mandato pelo vínculo quando o cargo não diz: "AGENTES POLÍTICOS PREFEITO", ou "Eletivo" com o mandato entre
+    parênteses no cargo ("Odontologo (Prefeito)")."""
+    m = eleito(cargo) or mandato(re.sub(r"^\s*AGENTES?\s+POLITICOS?\s*", "", sem_acento(vinculo)))
+    if m:
+        return m
+    dentro = re.search(r"\(([^)]*)\)", cargo or "")
+    if dentro and re.search(r"ELEIT|ELETIV|MANDATO|POLITIC", sem_acento(vinculo)):
+        return mandato(dentro.group(1))
+    return None
 
 
 def base_do_link(link: str) -> str:
@@ -152,13 +177,13 @@ class PortalFacil:
         st, corpo = self.http.chamar(self.base + "/servidores-por-cargos", cabecalhos={"Accept": "text/html"})
         if st == 404 and link and link.rstrip("/") != self.base:
             _, corpo_link = self.http.chamar(link, cabecalhos={"Accept": "text/html"})
-            if b"/_next/" in corpo_link:
+            if b"/_next/static/" in corpo_link:
                 corpo = corpo_link
         if st == 403:
             if b"Just a moment" in corpo or b"challenge-platform" in corpo or b"cf_chl" in corpo:
                 raise SemConsulta("a Cloudflare pede verificação de navegador (403 'Just a moment'); não contornado")
             raise SemConsulta("o portal recusa o robô (403)")
-        if b"/_next/" in corpo and b"tpc_serv" not in corpo:
+        if b"/_next/static/" in corpo and b"/ajaxpro/" not in corpo:   # o ASP.NET antigo carrega o ajaxpro
             raise SemConsulta("versão nova do Portal Fácil (Next.js e GraphQL com chave do cliente), ainda sem robô")
         if st >= 400:
             raise SemConsulta(f"sem a página de servidores do Portal Fácil ({st})")
@@ -213,9 +238,19 @@ class PortalFacil:
             nomes |= {r.get("nmCargo") or "" for r in self.grade("ServidorGetCargoGrid", ["nmCargo"], extra, termo)}
         return sorted(n for n in nomes if eleito(n))
 
-    def pessoas(self, entidade: str, competencia: str, cargo: str) -> list[dict]:
+    def vinculos(self, entidade: str, competencia: str) -> list[str]:
+        """Os vínculos que podem ser de mandato ("Eletivo", "Eleito", "AGENTES POLÍTICOS PREFEITO")."""
+        try:
+            r = self.api(DADOS + "ServidorGetVinculo&entidade=" + urllib.parse.quote(entidade) + "&competencia="
+                         + urllib.parse.quote(competencia)) or []
+        except SemConsulta:
+            return []
+        return [str(v["id"]) for v in r if v.get("id") and VINCULO_ELEITO.search(sem_acento(v["id"]))
+                and not re.search(r"SECRETAR|COMISSION|ASSESS", sem_acento(v["id"]))]
+
+    def pessoas(self, entidade: str, competencia: str, cargo: str, vinculo: str = "") -> list[dict]:
         extra = {"entidade": entidade, "competencia": competencia, "unidade": "", "cargo": cargo, "funcao": "",
-                 "vinculo": "", "vlInicio": "0", "vlFim": "0", "grupocalculo": "", "covid": None}
+                 "vinculo": vinculo, "vlInicio": "0", "vlFim": "0", "grupocalculo": "", "covid": None}
         return self.grade("ServidorGetNomeGrid", ["nmMatricula", "nmServidor"], extra)
 
     def detalhe(self, cd: str) -> dict:
@@ -243,34 +278,57 @@ def coletar(orgao: dict, meses: int, p: PortalFacil | None = None) -> tuple[list
     # ("PREFEIT" ou "VEREAD") e os cargos já vistos.
     principal = {"camara": ["VEREAD"], "prefeitura": ["PREFEIT"]}.get(orgao["orgao"], BUSCA_CARGOS)
     conhecidos: set[str] = set()
+    principal_mandato = "vereador" if orgao["orgao"] == "camara" else "prefeito"
+    pelo_vinculo = False
     for i, (ano, mes) in enumerate(todos):
         comp = f"{mes:02d}/{ano}"
-        ja = Counter()
+        ja: Counter = Counter()
+        lidos: set[str] = set()   # cdContraCheque já lidos neste mês
+
+        def ler(r: dict, m: str) -> None:
+            cd = str(r.get("cdContraCheque") or "")
+            if cd in lidos:
+                return
+            lidos.add(cd)
+            tipo = _conserta(str(r.get("nmTipo") or "").strip())
+            if FOLHA_EXTRA.search(sem_acento(tipo)):
+                fora[tipo] += 1
+                return
+            d = p.detalhe(cd)
+            nome = _conserta(str(d.get("nmServidor") or r.get("nmServidor") or "").strip())
+            ja[nome] += 1
+            out.append(Linha(
+                ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=EMPRESA, mandato=m, nome=nome,
+                cargo=_conserta(str(r.get("nmCargo") or "").strip()), competencia=f"{ano}-{mes:02d}",
+                bruto=_num(d.get("nuProventos")), liquido=_num(d.get("nuValorLiquido")),
+                situacao=tipo + ("; outra folha no mês" if ja[nome] > 1 else ""),
+                fonte=f"{p.base}/tpc_serv_vis.aspx?cd={cd}&competencia=" + urllib.parse.quote(comp, safe=""),
+                coletado_em=hoje))
+
         achados = {c for c in p.cargos(ent, comp, BUSCA_CARGOS if i == 0 else principal) if eleito(c) in validos}
         conhecidos |= achados
+        mandatos = set()
         for cargo in sorted(conhecidos if i else achados):
             vistos_cargos.add(cargo.strip())
             for r in p.pessoas(ent, comp, cargo):
-                c = str(r.get("nmCargo") or cargo)
-                m = eleito(c)
-                if m not in validos:
-                    continue
-                tipo = _conserta(str(r.get("nmTipo") or "").strip())
-                if FOLHA_EXTRA.search(sem_acento(tipo)):
-                    fora[tipo] += 1
-                    continue
-                d = p.detalhe(r.get("cdContraCheque") or "")
-                nome = _conserta(str(d.get("nmServidor") or r.get("nmServidor") or "").strip())
-                ja[nome] += 1
-                situacao = tipo + ("; outra folha no mês" if ja[nome] > 1 else "")
-                out.append(Linha(
-                    ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                    municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=EMPRESA, mandato=m, nome=nome,
-                    cargo=_conserta(c.strip()), competencia=f"{ano}-{mes:02d}", bruto=_num(d.get("nuProventos")),
-                    liquido=_num(d.get("nuValorLiquido")), situacao=situacao,
-                    fonte=f"{p.base}/tpc_serv_vis.aspx?cd={r.get('cdContraCheque')}&competencia="
-                          + urllib.parse.quote(comp, safe=""),
-                    coletado_em=hoje))
+                m = eleito(str(r.get("nmCargo") or cargo))
+                if m in validos:
+                    mandatos.add(m)
+                    ler(r, m)
+        # Faltou algum mandato? Há portais em que o cargo é o do concurso ("Odontologo (Prefeito)") e o mandato
+        # está no vínculo ("Eletivo", "AGENTES POLÍTICOS PREFEITO"). Só então a busca pelo vínculo.
+        # Nos meses seguintes, só se o mês mais novo precisou dela ou se faltar o mandato principal (um vice que
+        # não recebe pela folha não custa uma busca por mês).
+        falta = validos - mandatos
+        if falta and (i == 0 or pelo_vinculo or principal_mandato in falta):
+            for v in p.vinculos(ent, comp):
+                for r in p.pessoas(ent, comp, "", v):
+                    m = eleito_pelo_vinculo(str(r.get("nmCargo") or ""), v)
+                    if m in falta:
+                        pelo_vinculo = pelo_vinculo or i == 0
+                        vistos_cargos.add(f"{str(r.get('nmCargo') or '').strip()} (vínculo {v})")
+                        ler(r, m)
     resumo["cargos"] = "; ".join(sorted(vistos_cargos))
     if fora:
         resumo["consulta"] += " (fora: " + ", ".join(f"{t} {n}" for t, n in fora.most_common()) + ")"

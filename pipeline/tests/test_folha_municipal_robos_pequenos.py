@@ -259,6 +259,9 @@ class TestApis(unittest.TestCase):
                          "http://admrh.pmsap.thema.cloud:9090/rhsysportaltransp/")
         self.assertEqual(rhsys.bruto_liquido({"vlrendimentoliquido": "18586.09", "vldeducoesobrigatorias": "6477.87",
                                               "vldeducoesteto": "0"}), (25063.96, 18586.09))
+        # Câmara de Caxias do Sul: sem as colunas de deduções, com "Total Créditos"
+        self.assertEqual(rhsys.bruto_liquido({"vlrendimentoliquido": "14166.3", "vltotalcreditos": "17822.09",
+                                              "vltotaldebitos": "3655.79"}), (17822.09, 14166.3))
         R = {"check-config": json.dumps({"exigeCaptcha": "N"}),
              "lov/referencia": json.dumps({"dados": [{"codigo": "2026-11-01T03:00:00Z[UTC]", "descricao": "11/2026"}]}),
              "lov/cargo": json.dumps({"dados": [{"codigo": 1, "descricao": "VEREADOR"},

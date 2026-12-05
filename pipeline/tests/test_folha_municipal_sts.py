@@ -168,6 +168,17 @@ class Robo(unittest.TestCase):
         for _ in range(10):
             srv.falhou()
         self.assertEqual(srv.pausa, sts.PAUSA_MAXIMA)
+        for _ in range(30):
+            srv.respondeu()
+        self.assertEqual(srv.pausa, sts.PAUSA_SERVIDOR)
+
+    def test_orgao_lento_vira_erro(self):
+        antes, sts.TEMPO_MAXIMO_ORGAO = sts.TEMPO_MAXIMO_ORGAO, -1
+        try:
+            with self.assertRaises(TimeoutError):
+                self.coletar()
+        finally:
+            sts.TEMPO_MAXIMO_ORGAO = antes
 
     def test_erro_sem_endereco_do_detalhe(self):
         self.assertEqual(sts._sem_consulta_url("https://x.pi.gov.br/x/servidores/detalhe?cpf=abc&mes=1"),

@@ -46,7 +46,8 @@ EMPRESAS = ("sts",)   # valores da coluna `empresa` do orgaos.csv que este robô
 LIMITE_MESES = 24     # quantos meses para trás procurar folha publicada, a partir do mês de hoje
 POR_PAGINA = 50
 PAUSA_SERVIDOR = 3.0  # segundos entre duas chamadas ao mesmo servidor (todos os órgãos dele somados)
-PAUSA_MAXIMA = 30.0   # a pausa dobra a cada falha de rede no servidor, até aqui
+PAUSA_MAXIMA = 30.0   # a pausa dobra a cada falha de rede no servidor, até aqui, e cai 20% a cada resposta
+TEMPO_MAXIMO_ORGAO = 30 * 60  # segundos: um órgão que passa disso vira erro, em vez de prender a rodada
 FALHAS_PARA_DESISTIR = 3
 # Cada órgão só com os seus mandatos: a Câmara de Cristalândia do Piauí lista um "VICE PREFEITO MUNICIPAL".
 DO_ORGAO = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
@@ -86,6 +87,10 @@ class _Servidor:
     def falhou(self) -> None:
         self.pausa = min(self.pausa * 2, PAUSA_MAXIMA)
 
+    def respondeu(self) -> None:
+        """Volta aos poucos à pausa normal (na rodada de 05/12 a pausa ficou em 30 s e cada órgão levou 20 min)."""
+        self.pausa = max(PAUSA_SERVIDOR, self.pausa * 0.8)
+
 
 class Sessao(Http):
     """O `comum.Http` com cookie (o formulário do Laravel pede a sessão), corpo de formulário e trava por servidor."""
@@ -106,7 +111,9 @@ class Sessao(Http):
                     time.sleep(espera)
                 try:
                     with self.abridor.open(urllib.request.Request(url, data=dados, headers=h), timeout=self.tempo) as r:
-                        return r.status, r.read()
+                        corpo_r = r.read()
+                        srv.respondeu()
+                        return r.status, corpo_r
                 except urllib.error.HTTPError as e:
                     if e.code < 500 or i == self.tentativas - 1:
                         return e.code, e.read()
@@ -296,6 +303,12 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
     base = base_do_link(orgao["link"])
     s = s or Sts(base)
     hoje = hoje or date.today()
+    comeco = time.monotonic()
+
+    def no_prazo():
+        if time.monotonic() - comeco > TEMPO_MAXIMO_ORGAO:
+            raise TimeoutError(f"o portal passou de {TEMPO_MAXIMO_ORGAO // 60} min (lento); parei este órgão")
+
     srv = _Servidor.de(base) if isinstance(s.http, Sessao) else None
     if srv and srv.falhas_seguidas >= FALHAS_PARA_DESISTIR:
         raise ConnectionError(f"{urllib.parse.urlsplit(base).hostname}: o servidor não respondeu aos últimos "
@@ -322,6 +335,7 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
     for ano, mes in _meses_para_tras(hoje, LIMITE_MESES, primeiro_ano):
         if len(publicados) >= meses:
             break
+        no_prazo()
         total, pessoas = s.listar(ano, mes, vinculo)
         if not total and not pessoas:
             continue
@@ -335,6 +349,7 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
             if chave in vistos:
                 continue
             vistos.add(chave)
+            no_prazo()
             normal, nota = _mensal(s.detalhe(p["detalhe"]))
             cargos.add(p["cargo"])
             out.append(Linha(

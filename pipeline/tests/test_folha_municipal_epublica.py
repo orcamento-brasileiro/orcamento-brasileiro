@@ -63,7 +63,7 @@ def folha(mes):
     if mes == 11:
         return []
     m = f"{mes:02d}"
-    return [servidor(f"p{m}", "HELIO PREFEITO", "PREFEITO MUNICIPAL ", 1, m, 15967.25, 4198.61, 11768.64),
+    return [servidor(f"p{m}", "HELIO PREFEITO", "00.00 - PREFEITO MUNICIPAL ", 1, m, 15967.25, 4198.61, 11768.64),
             servidor(f"v{m}", "JAIMIR VICE", "01 VICE PREFEITO", 1, m, 6109.92, 1082.63, None),
             servidor(f"g{m}", "PAMELA", "CHEFE DE GABINETE DO PREFEITO", 1, m, 4219.98, 394.98, 3825.0),
             servidor(f"c{m}", "CLAUDIA VEREADORA", "VEREADOR", 2, m, 4469.68, 427.25, 4042.43),
@@ -112,13 +112,13 @@ class PortalEPublica(unittest.TestCase):
         # novembro vazio: os dois meses publicados mais novos são outubro e setembro
         self.assertEqual(resumo["ultimo_mes"], "2026-10")
         self.assertEqual(resumo["meses_publicados"], 2)
-        self.assertEqual(resumo["cargos"], "01 VICE PREFEITO; PREFEITO MUNICIPAL")   # código antes do cargo
+        self.assertEqual(resumo["cargos"], "00.00 - PREFEITO MUNICIPAL; 01 VICE PREFEITO")   # código antes do cargo
         self.assertEqual(sorted((l.competencia, l.mandato) for l in linhas),
                          [("2026-09", "prefeito"), ("2026-09", "vice-prefeito"),
                           ("2026-10", "prefeito"), ("2026-10", "vice-prefeito")])
         p = next(l for l in linhas if l.mandato == "prefeito")
         self.assertEqual((p.nome, p.cargo, p.bruto, p.liquido, p.situacao),
-                         ("HELIO PREFEITO", "PREFEITO MUNICIPAL", 15967.25, 11768.64, "Trabalhando"))
+                         ("HELIO PREFEITO", "00.00 - PREFEITO MUNICIPAL", 15967.25, 11768.64, "Trabalhando"))
         v = next(l for l in linhas if l.mandato == "vice-prefeito")
         self.assertEqual(v.liquido, 5027.29)   # sem líquido na resposta: vantagens menos descontos
         self.assertTrue(p.fonte.endswith("#/calmon/portal/gestaoDePessoal/servidoresTable"))
@@ -148,7 +148,7 @@ class PortalEPublica(unittest.TestCase):
         http = HttpFalso(vazio)
         linhas, resumo = epublica.coletar(orgao("prefeitura", self.LINK), 12, http=http)
         self.assertEqual((linhas, resumo["meses_publicados"], resumo["ultimo_mes"]), ([], 0, ""))
-        self.assertLessEqual(len(http.pedidos), 10)   # desiste depois de alguns meses vazios
+        self.assertLessEqual(len(http.pedidos), 15)   # desiste depois de um ano de meses vazios
 
     def test_captcha(self):
         http = HttpFalso([(r"listAll", lambda u, c: (405, "<html>... captcha ...</html>"))])
@@ -186,7 +186,14 @@ def detalhe(url, corpo):
                                         ("Dezembro", "FOLHA NORMAL", "6.000,00", "3.500,00"),
                                         ("Novembro", "FOLHA NORMAL", "6.000,00", "3.400,00")])
     return 200, ("<p>CPF: ***.139.448-**</p><h3>HISTÓRICO FUNCIONAL</h3><table><thead><tr><th>Competência</th>"
+                 "<th>Tipo folha</th><th>Remuneração</th><th>Salário</th><th>Liquido</th>"
                  f"</tr></thead><tbody>{linhas}</tbody></table>")
+
+
+def detalhe_sem_liquido(url, corpo):
+    st, html = detalhe(url, corpo)
+    html = html.replace("<th>Liquido</th>", "")
+    return st, re.sub(r"<td>[\d.,]+</td></tr>", "</tr>", html)
 
 
 SIASP = [(r"/acessoainformacao$", lambda u, c: (200, "<footer>© 2026 SIASP. <a href='https://transparencia."
@@ -211,6 +218,23 @@ class SiteSiasp(unittest.TestCase):
         self.assertIn("/recursoshumanos/130002-4_02_2026_FN_", linhas[0].fonte + linhas[1].fonte + linhas[2].fonte)
         self.assertFalse(any("130039-3" in u for u, _ in http.pedidos))   # o assessor nem é aberto
         self.assertNotIn("139", json.dumps([vars(l) for l in linhas]))
+
+    def test_historico_sem_liquido(self):
+        rotas = [(rx, detalhe_sem_liquido if rx == r"/recursoshumanos/" else f) for rx, f in SIASP]
+        o = orgao("camara", "https://cmsaofranciscodooeste.rn.gov.br/acessoainformacao")
+        linhas, _ = epublica.coletar(o, 1, http=HttpFalso(rotas))
+        self.assertEqual([(l.competencia, l.bruto, l.liquido) for l in linhas], [("2026-02", 6500.0, None)])
+
+    def test_so_anos_passados(self):
+        # o seletor só tem 2025: a página do ano corrente não serve para achar os meses
+        rotas = [(r"/servidores_nominal\?ano=2025", lambda u, c: (200, NOMINAL_2025)),
+                 (r"/servidores_nominal(\?ano=\d{4})?$", lambda u, c: (200, NOMINAL.replace(
+                     "<option value='2026' selected='selected'>2026</option>", "").replace("'01FN'", "'x'").replace(
+                     "'02FN'", "'y'")))] + SIASP
+        o = orgao("camara", "https://camarademajorsales.rn.gov.br/acessoainformacao")
+        linhas, resumo = epublica.coletar(o, 12, http=HttpFalso(rotas))
+        self.assertEqual(resumo["ultimo_mes"], "2025-12")
+        self.assertEqual(sorted(l.competencia for l in linhas), ["2025-11", "2025-12"])
 
     def test_versao_antiga(self):
         pagina = """<select name="ANO"><option selected='selected' value='2026'>2026</option></select>

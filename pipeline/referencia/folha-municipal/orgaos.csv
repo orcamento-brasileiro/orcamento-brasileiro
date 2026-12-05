@@ -5322,7 +5322,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2508604,PB,Lucena,camara,,,,outra:siteseticons.com.br,correção,https://cmlucena.pb.gov.br/,https://cmlucena.pb.gov.br/
 2508604,PB,Lucena,prefeitura,,,,outra:siteseticons.com.br,correção,https://lucena.pb.gov.br/,https://lucena.pb.gov.br/
 2508802,PB,Malta,camara,8443,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIwNDQ1NjAwMDAxNzM=/servidores,https://camaramalta.pb.gov.br/
-2508802,PB,Malta,prefeitura,2874,False,False,sem-link,endereço,,https://malta.pb.gov.br/
+2508802,PB,Malta,prefeitura,2874,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkxNTE4NjEwMDAxNDU=/servidores,https://malta.pb.gov.br/
 2508901,PB,Mamanguape,camara,8444,False,False,publicsoft,assinatura,https://cmmamanguape.pb.gov.br/portal-da-transparencia/quadro-funcional/,https://cmmamanguape.pb.gov.br/
 2508901,PB,Mamanguape,prefeitura,2875,True,True,governo-transparente,assinatura,https://www.mamanguape.pb.gov.br/portal-da-transparencia/quadro-funcional-prefeitura-municipal/,https://www.mamanguape.pb.gov.br/
 2509008,PB,Manaíra,camara,8450,False,False,publicsoft,assinatura,https://transparencia.camarademanaira.pb.gov.br/publico/link/15/1,https://camarademanaira.pb.gov.br/

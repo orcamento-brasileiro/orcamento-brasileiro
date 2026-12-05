@@ -1541,3 +1541,4 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2705606,AL,Novo Lino,camara,fora-do-ar,https://www.camaradenovolino.com.br/,o PNTP não avaliou; o site da Câmara existe mas respondeu erro 500 (camaradenovolino.com.br),2026-12-05
 2511103,PB,Pedra Lavrada,camara,fora-do-ar,https://pedralavrada.pb.leg.br/,o PNTP não avaliou; o site da Câmara (pedralavrada.pb.leg.br) existe mas não respondeu daqui: fora do ar ou bloqueio de IP de fora do Brasil,2026-12-05
 4213807,SC,Praia Grande,prefeitura,fora-do-ar,https://praiagrande.sc.gov.br/,o PNTP não avaliou; o site da prefeitura (praiagrande.sc.gov.br) existe mas não respondeu daqui: fora do ar ou bloqueio de IP de fora do Brasil,2026-12-05
+2508802,PB,Malta,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MDkxNTE4NjEwMDAxNDU=/servidores,a Prefeitura publica a folha com valores no portal Seticons (achado do usuário; o PNTP não tem link),2026-12-05

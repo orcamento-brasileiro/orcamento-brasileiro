@@ -137,6 +137,25 @@ class TestSeticons(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             seticons.coletar(orgao, 1, p)
 
+    def test_pagina_vazia_vira_sem_consulta(self):
+        p = PortalFalso()
+        p.pedir_original = p.pedir
+        p.pedir = lambda url, form=None, ajax=False: (
+            (200, PAGINA.replace(select("exercicios", [("2026", "2026"), ("2025", "2025")]), select("exercicios", [])))
+            if url == seticons.SERVIDORES.format(codigo=COD) else p.pedir_original(url, form, ajax))
+        with self.assertRaisesRegex(SemConsulta, "vazia"):
+            seticons.coletar(ORGAO, 1, p)
+
+    def test_lista_sem_valores_vira_sem_consulta(self):
+        global CABECALHO
+        antes = CABECALHO
+        CABECALHO = CABECALHO.split('<th id="' + T + ':j7"')[0]  # sem vantagens, descontos e líquido
+        try:
+            with self.assertRaisesRegex(SemConsulta, "não mostra valores"):
+                seticons.coletar(ORGAO, 1, PortalFalso())
+        finally:
+            CABECALHO = antes
+
     def test_limpar_cargo(self):
         self.assertEqual(seticons.limpar_cargo("2 - 40 Hrs VEREADOR(A)"), "VEREADOR(A)")
         self.assertEqual(seticons.limpar_cargo("40 HrsVEREADOR PRESIDENTE"), "VEREADOR PRESIDENTE")

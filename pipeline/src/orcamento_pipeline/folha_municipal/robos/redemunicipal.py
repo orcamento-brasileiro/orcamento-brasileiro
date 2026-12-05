@@ -171,4 +171,24 @@ def coletar(orgao: dict, meses: int, rm: RedeMunicipal | None = None,
             competencia=f"{ano}-{mes:02d}", bruto=_num(r.get("proventototal")), liquido=liquido,
             situacao=str(r.get("vinculo") or "").strip(),
             fonte=PAGINA.format(dom=dom, org=org, ano=ano, mes=mes), coletado_em=hoje_txt))
-    return out, resumo
+    return _juntar_matriculas(out), resumo
+
+
+def _juntar_matriculas(linhas: list[Linha]) -> list[Linha]:
+    """Uma linha por pessoa e mês: quem tem duas matrículas no mesmo mês (ex.: o prefeito interino que ainda recebe
+    um resto do vínculo antigo) fica com a soma, e a `situacao` diz quantas linhas foram somadas."""
+    grupos: dict[tuple, list[Linha]] = {}
+    for x in linhas:
+        grupos.setdefault((sem_acento(x.nome), x.mandato, x.competencia), []).append(x)
+    out = []
+    for g in grupos.values():
+        x = g[0]
+        if len(g) > 1:
+            g.sort(key=lambda y: -(y.bruto or 0))
+            x = g[0]
+            x.bruto = round(sum(y.bruto or 0 for y in g), 2)
+            liquidos = [y.liquido for y in g]
+            x.liquido = round(sum(liquidos), 2) if None not in liquidos else None
+            x.situacao = f"{x.situacao}; soma de {len(g)} matrículas".lstrip("; ")
+        out.append(x)
+    return out

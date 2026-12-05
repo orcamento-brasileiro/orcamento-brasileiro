@@ -151,6 +151,18 @@ class TestRedeMunicipal(unittest.TestCase):
             rm.ler_link("https://www.prefeitura.mg.gov.br/")
         self.assertEqual(rm.ler_link("https://mgcidades.redemunicipal.com.br/22/315530601"), (22, 315530601))
 
+    def test_duas_matriculas_no_mes(self):
+        def folha(ano, mes):
+            c = f"{ano}{mes:02d}"
+            return [linha("1507", "WILSON PREFEITO", "Prefeito Interino", "Agente Político", 19592.25, f"1507;1;{c};1"),
+                    linha("0042", "Wilson Prefeito", "Prefeito Interino", "Agente Político", 348.59, f"42;1;{c};1")]
+        c, _ = self.cliente(rotas(folha))
+        linhas, _ = rm.coletar(orgao("prefeitura", LINK), 1, c, hoje=date(2026, 12, 5))
+        self.assertEqual(len(linhas), 1)
+        self.assertEqual(linhas[0].bruto, 19940.84)
+        self.assertIsNone(linhas[0].liquido)   # um dos detalhes falhou: sem líquido somado pela metade
+        self.assertEqual(linhas[0].situacao, "Agente Político; soma de 2 matrículas")
+
     def test_nome(self):
         self.assertEqual(rm.nome_sem_matricula("006158 - WILSON CORREA"), "WILSON CORREA")
         self.assertEqual(rm.nome_sem_matricula("WILSON - CORREA"), "WILSON - CORREA")

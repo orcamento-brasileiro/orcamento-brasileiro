@@ -73,10 +73,13 @@ def sem_acento(s: str) -> str:
 _VICE = re.compile(r"^\s*VICE[\s\-_.]*PREFEIT[OA]\b")
 _PREFEITO = re.compile(r"^\s*PREFEIT[OA]\b")
 _VEREADOR = re.compile(r"^\s*(VEREADOR(A|ES|AS)?|EDIL)\b|^\s*PRESIDENTE\s+(DA\s+)?CAMARA\b|^\s*AGENTE\s+POLITICO\b.*VEREAD")
+# Muitos sistemas de folha põem o código do cargo antes do nome: "1 - PREFEITO MUNICIPAL", "27-11-PREFEITO(A)",
+# "4800 - PREFEITO", "2-1246 - VICE-PREFEITO", "71  PREFEITO". Só números e traços saem; "4-CC 02 - SUB-PREFEITO" fica.
+_CODIGO = re.compile(r"^\s*\d[\d./]*(?:\s*[-\u2013]\s*\d[\d./]*)*\s*[-\u2013]?\s*(?=[A-Z])")
 
 
 def mandato(cargo: str) -> str | None:
-    c = sem_acento(cargo)
+    c = _CODIGO.sub("", sem_acento(cargo), count=1)
     if _VICE.search(c):
         return "vice-prefeito"
     if _PREFEITO.search(c):
@@ -88,6 +91,43 @@ def mandato(cargo: str) -> str | None:
 
 # Palavras para a busca de cargos no portal (a busca é por trecho do nome).
 BUSCA_CARGOS = ["PREFEIT", "VEREAD", "EDIL", "PRESIDENTE", "POLITIC"]
+
+
+# --- eleitos de 2024 pelo TSE, para as folhas que mostram o nome e não mostram o cargo ---
+
+TSE_2024 = RAIZ / "data" / "raw" / "tse" / "consulta_cand_2024.zip"   # num worktree: ligação para o do checkout
+_ELEITOS: dict[str, dict[str, list[tuple[str, str]]]] = {}
+
+
+def so_letras(s: str) -> str:
+    """O nome para comparar: sem acento, só letras, maiúsculo ("Sônia de Brito" = "SONIA DE BRITO")."""
+    return re.sub(r"\s+", " ", re.sub(r"[^A-Z ]", " ", sem_acento(s or ""))).strip()
+
+
+def eleitos_2024(uf: str, municipio: str, arquivo: Path | None = None) -> list[tuple[str, str]]:
+    """[(cargo, nome)] dos eleitos de 2024 no município: PREFEITO, VICE-PREFEITO e VEREADOR, com o nome completo.
+
+    Do arquivo do TSE só se leem o município, o cargo, o nome e o resultado: o CPF e os outros dados pessoais da
+    tabela nunca são lidos. Eleição suplementar e suplente que assumiu ficam de fora. Sem o arquivo, lista vazia."""
+    arquivo = arquivo or TSE_2024
+    chave = f"{arquivo}|{uf}"
+    if chave not in _ELEITOS:
+        por_muni: dict[str, list[tuple[str, str]]] = {}
+        if arquivo.exists():
+            import io
+            import zipfile
+            with zipfile.ZipFile(arquivo) as z, z.open(f"consulta_cand_2024_{uf.upper()}.csv") as bruto:
+                leitor = csv.reader(io.TextIOWrapper(bruto, encoding="latin-1"), delimiter=";")
+                cab = next(leitor)
+                i = {c: cab.index(c) for c in ("NM_UE", "DS_CARGO", "NM_CANDIDATO", "DS_SIT_TOT_TURNO")}
+                for r in leitor:
+                    if r[i["DS_SIT_TOT_TURNO"]].startswith("ELEITO"):
+                        par = (r[i["DS_CARGO"]], r[i["NM_CANDIDATO"]].strip())
+                        lista = por_muni.setdefault(so_letras(r[i["NM_UE"]]), [])
+                        if par not in lista:
+                            lista.append(par)
+        _ELEITOS[chave] = por_muni
+    return list(_ELEITOS[chave].get(so_letras(municipio), []))
 
 
 class Http:

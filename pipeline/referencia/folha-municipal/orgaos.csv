@@ -2755,7 +2755,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3103900,MG,Araújos,prefeitura,359,True,False,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/menu,https://www.araujos.mg.gov.br/
 3104106,MG,Arceburgo,camara,5930,True,False,portaltp,endereço,https://cmarceburgo-mg.portaltp.com.br/consultas/pessoal/servidores.aspx,https://camaraarceburgo.mg.gov.br/
 3104106,MG,Arceburgo,prefeitura,361,True,True,portaltp,endereço,https://arceburgo-mg.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.arceburgo.mg.gov.br/
-3104205,MG,Arcos,camara,5932,True,True,interlegis,assinatura,https://www.arcos.mg.leg.br/institucional/gestao-de-pessoas,https://www.arcos.mg.leg.br/
+3104205,MG,Arcos,camara,5932,True,True,outra:cidade360.cloud,correção,https://webapp1-arcos.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://www.arcos.mg.leg.br/
 3104205,MG,Arcos,prefeitura,363,True,True,outra:cidade360.cloud,endereço,https://webapp1-arcos.cidade360.cloud/pronimtb/index.asp,https://www.arcos.mg.gov.br/
 3104304,MG,Areado,camara,5934,False,False,site-proprio,endereço,https://camaradeareado.mg.gov.br/servicos/lista_folha_publico.php,https://www.camaradeareado.mg.gov.br/
 3104304,MG,Areado,prefeitura,365,True,True,portaltp,endereço,https://areado-mg.portaltp.com.br/consultas/pessoal/servidores.aspx,https://areado.mg.gov.br/
@@ -7352,7 +7352,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3306206,RJ,Vassouras,prefeitura,5458,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-vassouras,https://www.vassouras.rj.gov.br/
 3306305,RJ,Volta Redonda,camara,11113,True,True,portaltp,endereço,https://cmvoltaredonda-rj.portaltp.com.br/consultas/pessoal/,https://www.voltaredonda.rj.leg.br/
 3306305,RJ,Volta Redonda,prefeitura,5544,True,True,voltaredonda,correção,https://www2.voltaredonda.rj.gov.br/transparencia/mod/_funcionarios/,https://www.voltaredonda.rj.gov.br/
-2400109,RN,Acari,camara,5591,True,True,interlegis,assinatura,https://www.acari.rn.leg.br/transparencia/recursos-humanos-1,https://www.acari.rn.leg.br/
+2400109,RN,Acari,camara,5591,True,True,outra:agilirn.com.br,correção,https://transparencia.agilirn.com.br/camacari-rn/pessoal/servidores,https://www.acari.rn.leg.br/
 2400109,RN,Acari,prefeitura,22,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/PMACARI/?AcessoIndividual=LnkServidores,https://www.acari.rn.gov.br/
 2400307,RN,Afonso Bezerra,camara,5606,True,False,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/camafonsobezerra-rn/pessoal/servidores,https://afonsobezerra.rn.leg.br/
 2400307,RN,Afonso Bezerra,prefeitura,37,True,True,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/prefafonsobezerra-rn/pessoal/servidores,https://www.afonsobezerra.rn.gov.br/
@@ -8049,7 +8049,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4305835,RS,Coqueiro Baixo,prefeitura,1374,True,True,outra:multi24h.com.br,correção,https://multi24.coqueirobaixo.rs.gov.br/multi24/sistemas/transparencia/?entidade=1&secao=servidores_salarios,https://coqueirobaixo.rs.gov.br/
 4305850,RS,Coqueiros do Sul,camara,6944,True,True,site-proprio,endereço,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.leg.br/
 4305850,RS,Coqueiros do Sul,prefeitura,1375,True,True,site-proprio,endereço,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.gov.br/
-4305871,RS,Coronel Barros,camara,6965,True,True,interlegis,assinatura,https://www.coronelbarros.rs.leg.br/transparencia/recursos-humanos,https://www.coronelbarros.rs.leg.br/
+4305871,RS,Coronel Barros,camara,6965,True,True,outra:cidade360.cloud,correção,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.coronelbarros.rs.leg.br/
 4305871,RS,Coronel Barros,prefeitura,1396,True,True,outra:cidade360.cloud,endereço,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.coronelbarros.rs.gov.br/
 4305900,RS,Coronel Bicaco,camara,,,,ipm,correção,https://camaraigrejinha.atende.net/,https://camaraigrejinha.atende.net/
 4305900,RS,Coronel Bicaco,prefeitura,,,,ipm,correção,https://coronelbicaco.atende.net/?pg=transparencia,https://coronelbicaco.atende.net/cidadao/
@@ -10109,7 +10109,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3525003,SP,Jandira,prefeitura,2513,True,False,site-proprio,endereço,https://portal.jandira.sp.gov.br/,https://portal.jandira.sp.gov.br/
 3525102,SP,Jardinópolis,camara,8114,True,True,betha,endereço,https://transparencia.betha.cloud/#/7U95_yf9N7fck-LnWLVT7A==/consulta/6126,https://www.jardinopolis.sp.leg.br/
 3525102,SP,Jardinópolis,prefeitura,2545,True,True,betha,endereço,https://transparencia.betha.cloud/#/D6_hWyWpyF0o_Y78sbsHwQ==/consulta/194548,https://www.jardinopolis.sp.gov.br/
-3525201,SP,Jarinu,camara,,,,interlegis,correção,https://www.jarinu.sp.leg.br:443/,https://www.jarinu.sp.leg.br:443/
+3525201,SP,Jarinu,camara,,,,outra:cidade360.cloud,correção,https://webapp1-jarinu.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://www.jarinu.sp.leg.br:443/
 3525201,SP,Jarinu,prefeitura,2547,True,True,outra:cidade360.cloud,endereço,https://webapp1-jarinu.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://jarinu.sp.gov.br/
 3525300,SP,Jaú,camara,8126,True,True,fiorilli,endereço,https://servicos.jau.sp.gov.br:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarajau.sp.gov.br/
 3525300,SP,Jaú,prefeitura,2557,True,True,fiorilli,endereço,http://servicos.jau.sp.gov.br:8079/transparencia/,https://www.jau.sp.gov.br/

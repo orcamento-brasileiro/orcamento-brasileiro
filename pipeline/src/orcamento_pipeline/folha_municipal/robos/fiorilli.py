@@ -17,6 +17,11 @@ exercício do ano seguinte (sem folha ainda) voltam para o ano corrente.
 
 Cada pessoa pode ter mais de uma linha no mês ("Folha Mensal", "13º Salário", "Rescisão"...); a referência vai na
 coluna `situacao`. O CPF fica escondido na tabela e o robô nunca o lê.
+
+Tabela sem a coluna do cargo (ou com ela escondida), mas com o nome: o robô procura cada eleito de 2024 do órgão
+(prefeito e vice na prefeitura, vereadores na Câmara, pela lista do TSE) com o filtro da coluna NOME, e só aceita a
+linha cujo nome é igual ao do TSE, sem acento ("MARCOS BUZETTO" não pega "MARCOS BUZETTO JUNIOR"). O cargo gravado
+diz de onde veio: "PREFEITO (pelo nome, TSE 2024)". Ficam de fora o suplente que assumiu e quem a folha abrevia.
 """
 
 from __future__ import annotations
@@ -33,7 +38,7 @@ import urllib.request
 from datetime import date
 from html.parser import HTMLParser
 
-from ..comum import UA, Http, Linha, SemConsulta, mandato
+from ..comum import UA, Http, Linha, SemConsulta, eleitos_2024, mandato, so_letras
 
 EMPRESAS = ("fiorilli",)
 # Trechos procurados na coluna Cargo (o filtro do portal é "contém"): PREFEIT pega prefeito e vice-prefeito.
@@ -402,13 +407,23 @@ def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tupl
     cols = colunas(p)
     if not atual:
         raise SemConsulta("a consulta de servidores não tem a escolha do mês (versão antiga do portal)")
+    pelo_nome: dict[str, str] = {}  # nome sem acento -> cargo do TSE, quando a tabela não mostra o cargo
     if not cc:
-        raise SemConsulta("a tabela de servidores não mostra o cargo")
+        idx_nome = {n: i for i, n in _nomes(p).items()}.get("NOME")
+        if idx_nome is None or "NOME" not in cols:
+            raise SemConsulta("a tabela de servidores não mostra o cargo (nem o nome)")
+        do_orgao = {"VEREADOR"} if orgao.get("orgao") == "camara" else {"PREFEITO", "VICE-PREFEITO"}
+        pelo_nome = {so_letras(n): f"{c} (pelo nome, TSE 2024)"
+                     for c, n in eleitos_2024(orgao["uf"], orgao["municipio"]) if c in do_orgao}
+        if not pelo_nome:
+            raise SemConsulta("a tabela de servidores não mostra o cargo (e não há a lista de eleitos do TSE)")
+        cc = (idx_nome, "NOME")
     cargo, campo = cc
     ano, mes = atual
     hoje = date.today().isoformat()
     out: list[Linha] = []
-    publicados, cargos, termos = [], set(), list(TERMOS)
+    publicados, cargos = [], set()
+    termos = sorted(pelo_nome) if pelo_nome else list(TERMOS)
     for _ in range(meses + 4):  # alguns meses do fim podem estar vazios (dezembro ainda sem folha)
         if len(publicados) >= meses:
             break
@@ -429,7 +444,7 @@ def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tupl
         achou, vistos = set(), set()
         for termo in termos:
             for r in f.buscar(termo, cargo, cols):
-                c = (r.get(campo) or "").strip()
+                c = pelo_nome.get(so_letras(r.get("NOME") or ""), "") if pelo_nome else (r.get(campo) or "").strip()
                 m = mandato(c)
                 if not m:
                     continue
@@ -448,7 +463,7 @@ def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tupl
         if (len(publicados) == 1 and orgao.get("orgao") == "camara" and not entidade
                 and out and all(x.mandato != "vereador" for x in out)):
             raise _EntidadeErrada
-        if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e o principal do órgão)
+        if len(publicados) == 1 and not pelo_nome:  # nos outros meses, só os trechos que acharam alguém
             principal = "VEREAD" if orgao.get("orgao") == "camara" else "PREFEIT"
             termos = [t for t in TERMOS if t in achou or t == principal]
         mes -= 1

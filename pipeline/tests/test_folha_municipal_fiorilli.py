@@ -352,3 +352,56 @@ class Fiorilli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SemCargoPeloNome(unittest.TestCase):
+    """Tabela sem a coluna do cargo (Bragança Paulista, Rio das Pedras): os eleitos vêm pelo nome, da lista do TSE."""
+
+    def setUp(self):
+        global COLS
+        self.cols, self.eleitos = COLS, fiorilli.eleitos_2024
+        COLS = [c if c[1] != "CARGO" else (12, "CARGO", 0) for c in COLS]  # o cargo existe, mas escondido
+        fiorilli.eleitos_2024 = lambda uf, municipio: [
+            ("VEREADOR", "ANA"), ("VEREADOR", "Duda"), ("VEREADOR", "ÉNZO"), ("VEREADOR", "ZECA"),
+            ("PREFEITO", "HUGO")]  # HUGO é prefeito, mas a coleta é da Câmara: não entra
+
+        class PorNome(SessaoFalsa):
+            def pedir(s, url, form=None, **kw):
+                if form and form.get("__CALLBACKID") == "gridPessoal":
+                    param = form["__CALLBACKPARAM"]
+                    if "APPLYCOLUMNFILTER" in param:
+                        args, resto = [], re.fullmatch(r"c0:GB\|(\d+);(.*);", param).group(2)
+                        while resto:
+                            n, resto = resto.split("|", 1)
+                            args.append(resto[:int(n)])
+                            resto = resto[int(n):]
+                        assert args[1] == "4", "o filtro vai na coluna NOME"
+                        nome = args[2]
+                        linhas = [x for x in s.folhas[s.ano].get(s.mes, [])
+                                  if fiorilli.so_letras(nome) in fiorilli.so_letras(x[0])]
+                        s.filtro, s.pedidos = linhas, s.pedidos + [(url, dict(form))]
+                        corpo = _grade(linhas, 0)
+                        return 200, f"5|evNOVA/*DX*/({{'result':'{_js(corpo)}','id':0}})"
+                return SessaoFalsa.pedir(s, url, form, **kw)
+        folha = {11: FOLHA[11] + [("ANA MARIA", "PROFESSORA", "4.000,00", "3.500,00", "Folha Mensal - Novembro")],
+                 10: FOLHA[10]}
+        self.s = PorNome(folhas={2026: folha})
+
+    def tearDown(self):
+        global COLS
+        COLS, fiorilli.eleitos_2024 = self.cols, self.eleitos
+
+    def test_acha_os_eleitos_pelo_nome_exato(self):
+        f = fiorilli.Fiorilli(fiorilli.base(ORGAO["link"]), http=self.s)
+        linhas, resumo = fiorilli.coletar(ORGAO, 2, f)
+        self.assertEqual(sorted((x.competencia, x.nome, x.situacao[:5]) for x in linhas),
+                         [("2026-10", "ANA", "Folha"), ("2026-11", "ANA", "Folha"), ("2026-11", "DUDA", "Folha"),
+                          ("2026-11", "ENZO", "13º S"), ("2026-11", "ENZO", "Folha")])
+        self.assertTrue(all(x.mandato == "vereador" and x.cargo == "VEREADOR (pelo nome, TSE 2024)" for x in linhas))
+        self.assertEqual(resumo["cargos"], "VEREADOR (pelo nome, TSE 2024)")
+
+    def test_sem_lista_do_tse_continua_sem_consulta(self):
+        fiorilli.eleitos_2024 = lambda uf, municipio: []
+        f = fiorilli.Fiorilli(fiorilli.base(ORGAO["link"]), http=self.s)
+        with self.assertRaises(fiorilli.SemConsulta):
+            fiorilli.coletar(ORGAO, 2, f)

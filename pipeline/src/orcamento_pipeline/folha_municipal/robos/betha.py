@@ -78,7 +78,8 @@ class Betha:
         c = {"cargo": acha(r"^cargo", r"^cargo"), "nome": acha(r"^nome(Servidor)?$", r"^nome"),
              "bruto": acha(r"bruta", r"bruta"), "liquido": acha(r"l[ií]quida", r"l[ií]quida"),
              "competencia": acha(r"^competencia$", r"compet[eê]ncia"), "situacao": acha(r"^situacao$")}
-        return c if c["cargo"] and c["bruto"] and c["competencia"] else None
+        # há consultas só com o líquido (Câmara de Guarulhos, Engenheiro Paulo de Frontin): valem, sem o bruto
+        return c if c["cargo"] and (c["bruto"] or c["liquido"]) and c["competencia"] else None
 
     def achar_consulta(self, portal: str, do_link: int | None) -> tuple[int, dict]:
         # Prioridade: a folha geral ("Servidores e Remunerações") antes de uma parcial ("... - Educação"); o link do
@@ -177,7 +178,7 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="betha", mandato=m,
                 nome=str(r.get(c["nome"]) or "").strip() if c["nome"] else "", cargo=cargo.strip(),
-                competencia=f"{ano}-{mes:02d}", bruto=_num(r.get(c["bruto"])),
+                competencia=f"{ano}-{mes:02d}", bruto=_num(r.get(c["bruto"])) if c["bruto"] else None,
                 liquido=_num(r.get(c["liquido"])) if c["liquido"] else None,
                 situacao=str(r.get(c["situacao"]) or "") if c["situacao"] else "", fonte=fonte, coletado_em=hoje))
     return out, resumo

@@ -55,7 +55,7 @@ def megasoft(p):
 
 def cnt(p):
     acao = p["acao"]
-    if acao == "megasoft/cargos":
+    if acao == "megasoft/cargos" or acao.startswith("sgservidores/"):
         return 0
     if acao == "servidores_frl/listar":
         return {"dados": [], "total": 0, "ultimoMes": {"ano": "2026", "mes": "11"}}
@@ -80,7 +80,7 @@ def cnt(p):
 
 def frl(p):
     acao = p["acao"]
-    if acao == "megasoft/cargos":
+    if acao == "megasoft/cargos" or acao.startswith("sgservidores/"):
         return 0
     if acao == "servidores_cnt/listar":
         return {"dados": [], "total": 0, "ultimoMes": {"ano": 2026, "mes": 11}}
@@ -94,6 +94,29 @@ def frl(p):
         if p["mes"] == "12":
             dados.append({**dados[0], "tipo_folha": "13º Salário", "total_proventos": "31.681,47"})
         return {"dados": dados, "total": len(dados), "ultimoMes": {"ano": p["ano"], "mes": p["mes"]}}
+    raise AssertionError(acao)
+
+
+def sg(p):
+    """O módulo sgservidores (Anápolis): cargos com id exato; valores em proventos/liquido, a folha em tipo."""
+    acao = p["acao"]
+    if acao in ("megasoft/cargos", "servidores_cnt/listar", "servidores_frl/listar"):
+        return 0 if acao == "megasoft/cargos" else {"dados": [], "total": 0}
+    if acao == "sgservidores/cargos":
+        return [{"id": "Prefeito", "valor": "Prefeito"}, {"id": "Vice-Prefeito", "valor": "Vice-Prefeito"},
+                {"id": "Chefe de Gabinete do Prefeito", "valor": "Chefe de Gabinete do Prefeito"},
+                {"id": "43 - PREFEITO MUNICIPAL", "valor": "43 - PREFEITO MUNICIPAL"}]
+    if acao == "sgservidores/listar":
+        if "cargo" not in p:
+            return {"total": 7991, "ultimoMes": {"ano": 2026, "mes": 11}}
+        dados = {"Prefeito": [{"matricula": "1", "nome": "MARCIO", "cargo": "Prefeito", "tipo": "Folha Normal",
+                               "proventos": "33006.39", "liquido": "24122.01", "cpf": "***"},
+                              {"matricula": "1", "nome": "MARCIO", "cargo": "Prefeito", "tipo": "13º Salário",
+                               "proventos": "33006.39", "liquido": "30000.00"}],
+                 "Vice-Prefeito": [{"matricula": "2", "nome": "WALTER", "cargo": "Vice-Prefeito",
+                                    "tipo": "Folha Normal", "proventos": "24754.79", "liquido": "13257.86"}]}
+        d = dados.get(p["cargo"], [])
+        return {"dados": d, "total": str(len(d)), "ultimoMes": {"ano": 2026, "mes": 11}}
     raise AssertionError(acao)
 
 
@@ -190,6 +213,17 @@ class Fiorilli(unittest.TestCase):
         self.assertEqual([(x.competencia, x.bruto) for x in linhas], [("2026-01", 31681.47), ("2025-12", 31681.47)])
         termos = {p.get("cargo") for ps in http.pedidos for p in ps.values() if p["acao"] == "servidores_frl/listar"}
         self.assertEqual(termos, {None, "PREFEITO MUNICIPAL"})
+
+
+class SgServidores(unittest.TestCase):
+    def test_prefeito_e_vice_so_folha_normal(self):
+        (linhas, resumo), http = roda(sg, meses=1)
+        self.assertEqual(resumo["consulta"], "sgservidores")
+        self.assertEqual(sorted((x.mandato, x.nome, x.bruto, x.liquido) for x in linhas),
+                         [("prefeito", "MARCIO", 33006.39, 24122.01), ("vice-prefeito", "WALTER", 24754.79, 13257.86)])
+        termos = {p.get("cargo") for ps in http.pedidos for p in ps.values() if p["acao"] == "sgservidores/listar"}
+        self.assertEqual(termos, {None, "Prefeito", "Vice-Prefeito", "43 - PREFEITO MUNICIPAL"})
+        self.assertTrue(all(x.fonte.endswith("/cidadao/transparencia/sgservidores") for x in linhas))
 
 
 class MegasoftDireto(unittest.TestCase):

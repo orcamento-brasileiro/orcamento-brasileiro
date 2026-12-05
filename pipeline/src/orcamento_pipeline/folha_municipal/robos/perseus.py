@@ -371,6 +371,8 @@ def _betha_resumo(linhas: list[str]) -> list[Achado]:
 def _cargo_na_linha(tokens: list[str]) -> int | None:
     """Onde começa o cargo de mandato numa linha "NOME DA PESSOA CARGO valores" (o nome tem ao menos 2 palavras)."""
     for i in range(2, len(tokens)):
+        if not re.match(r"[^\W\d_]", tokens[i]):
+            continue  # o cargo começa numa palavra, não no código ("0002 - VEREADOR")
         resto = " ".join(tokens[i:])
         if mandato(resto) or _MESA.search(sem_acento(resto)) or re.match(r"AGENTE\s+POLITIC", sem_acento(resto)):
             return i

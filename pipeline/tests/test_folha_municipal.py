@@ -21,6 +21,11 @@ class Mandato(unittest.TestCase):
             "VICE - PREFEITO": "vice-prefeito", "VICE PREFEITO - 110": "vice-prefeito", "VICE-PREFEITA": "vice-prefeito",
             "VEREADOR": "vereador", "VEREADORES": "vereador", "VEREADORA": "vereador",
             "VEREADOR - PRESIDENTE - MANDATO 2025/2028": "vereador", "PRESIDENTE DA CÂMARA": "vereador",
+            # com o código do cargo na frente (Betha, Núcleo Gov e outros)
+            "1 - PREFEITO MUNICIPAL": "prefeito", "27-11-PREFEITO(A)": "prefeito", "4800 - PREFEITO": "prefeito",
+            "28-12-VICE-PREFEITO": "vice-prefeito", "2-1246 - VICE-PREFEITO MUNICIPAL": "vice-prefeito",
+            "0175 - VICE-PREFEITO": "vice-prefeito", "98  VICEPREFEITO": "vice-prefeito", "26-VEREADOR": "vereador",
+            "90-90 - Vereador": "vereador", "2 - VEREADOR (A)": "vereador", "1-1008 - Vereador": "vereador",
         }
         for cargo, esperado in casos.items():
             self.assertEqual(mandato(cargo), esperado, cargo)
@@ -28,7 +33,9 @@ class Mandato(unittest.TestCase):
     def test_nao_eleitos(self):
         for cargo in ["SECRETARIO DO PREFEITO", "CHEFE DE GABINETE DO PREFEITO", "ASSESSOR PARLAMENTAR",
                       "ASSESSOR DE VEREADOR", "MOTORISTA DO VICE-PREFEITO", "SECRETARIO MUNICIPAL - 3",
-                      "GABINETE DO VICE - PREFEITO", "PRESIDENTE DE COMISSAO DE LICITACAO"]:
+                      "GABINETE DO VICE - PREFEITO", "PRESIDENTE DE COMISSAO DE LICITACAO",
+                      "4-CC 02 - Sub-Prefeito", "80 - CH GABINETE PREFEITO", "2-63 - DIRETOR PRESIDENTE DO ANDRADAS PREV",
+                      "124-1201-MOTORISTA DO GABINETE DO PREFEITO", "87 - SUB-PREFEITO", "2-3055 - SECRET. ADM. CAMARA"]:
             self.assertIsNone(mandato(cargo), cargo)
 
 
@@ -120,6 +127,23 @@ class Betha(unittest.TestCase):
         betha.coletar(self.orgao, 1, self.b)
         buscas = [c for p, c in self.b.pedidos if p.startswith("/busca-textual/1?")]
         self.assertEqual(buscas, [{"competencia": ["11/2026"], "cargoAtual": ["PREFEITO", "VICE - PREFEITO"]}])
+
+    def test_consulta_so_com_liquido(self):
+        # Câmara de Guarulhos: a consulta não tem a coluna do bruto, só a do líquido
+        b = BethaFalso([(p, r) for p, r in self.b.respostas if p != "/consulta/1/tabular"]
+                       + [("/consulta/1/tabular", COLUNAS[1:])])
+        linhas, resumo = betha.coletar(self.orgao, 1, b)
+        self.assertEqual(resumo["consulta"], 1)
+        pref = [x for x in linhas if x.mandato == "prefeito"][0]
+        self.assertEqual((pref.bruto, pref.liquido), (None, 13000.5))
+
+    def test_codigo_antes_do_cargo(self):
+        b = BethaFalso([(p, r) for p, r in self.b.respostas if not p.startswith("/busca-textual/1/filtro/cargoAtual/")]
+                       + [("/busca-textual/1/filtro/cargoAtual/", {"buckets": [{"id": "1 - PREFEITO MUNICIPAL"},
+                                                                               {"id": "80 - CH GABINETE PREFEITO"}]})])
+        betha.coletar(self.orgao, 1, b)
+        buscas = [c for p, c in b.pedidos if p.startswith("/busca-textual/1?")]
+        self.assertEqual(buscas, [{"competencia": ["11/2026"], "cargoAtual": ["1 - PREFEITO MUNICIPAL"]}])
 
     def test_link_sem_portal(self):
         with self.assertRaises(betha.SemConsulta):

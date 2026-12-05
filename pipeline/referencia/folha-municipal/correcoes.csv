@@ -2040,3 +2040,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3167004,MG,Serranos,camara,sem-consulta,https://camaraserranos.mg.gov.br/folhas-de-pagamento/,site da Câmara: as folhas de pagamento são PDFs mensais,2026-12-05
 3167004,MG,Serranos,prefeitura,sem-consulta,https://docbox.com.br/serranos/getDocsSearch.php?form=10&idExer=36,Docbox: a remuneração dos agentes públicos é PDF,2026-12-05
 4306056,RS,Cristal,camara,sem-consulta,https://www.cmcristal.rs.gov.br/,Softcam: o link do PNTP é um PDF; o menu de transparência não tem consulta,2026-12-05
+3104205,MG,Arcos,camara,outra:cidade360.cloud,https://webapp1-arcos.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,o site da Câmara (Portal Modelo do Interlegis) leva a folha para o portal de outra empresa com robô; conferido em 05/12,2026-12-05
+2400109,RN,Acari,camara,outra:agilirn.com.br,https://transparencia.agilirn.com.br/camacari-rn/pessoal/servidores,o site da Câmara (Portal Modelo do Interlegis) leva a folha para o portal de outra empresa com robô; conferido em 05/12,2026-12-05
+4305871,RS,Coronel Barros,camara,outra:cidade360.cloud,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,o site da Câmara (Portal Modelo do Interlegis) leva a folha para o portal de outra empresa com robô; conferido em 05/12,2026-12-05
+3525201,SP,Jarinu,camara,outra:cidade360.cloud,https://webapp1-jarinu.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,o site da Câmara (Portal Modelo do Interlegis) leva a folha para o portal de outra empresa com robô; conferido em 05/12,2026-12-05

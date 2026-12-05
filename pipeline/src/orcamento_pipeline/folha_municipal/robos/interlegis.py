@@ -572,6 +572,8 @@ def _cargo_na_linha(tokens: list[str]) -> tuple[int, str] | None:
     """Onde começa o cargo de mandato na linha e o texto do cargo (até o próximo número)."""
     up = [sem_acento(t) for t in tokens]
     for i in range(len(tokens)):
+        if not re.match(r"[A-Z]", up[i]):
+            continue  # o cargo começa numa palavra; "0002 - VEREADOR(A)" começa em VEREADOR
         resto = " ".join(up[i:])
         if not _mandato(resto):
             continue

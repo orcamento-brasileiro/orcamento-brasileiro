@@ -1,6 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 MA,Zé Doca,prefeitura,2114007,outra:aossoftware.com.br,sem-consulta,,,,0,,link fora da AOS: https://zedoca.ma.gov.br/,2026-12-05,https://zedoca.ma.gov.br/
-PB,Riacho dos Cavalos,prefeitura,2512804,outra:aossoftware.com.br,erro,,,,0,,ConnectionError: http://transparencia.aossoftware.com.br/PBCMRIACHODOSCAVALOS/Servidores.aspx: [Errno 54] Connection reset by peer,2026-12-05,http://transparencia.aossoftware.com.br/PBCMRIACHODOSCAVALOS/
+PB,Riacho dos Cavalos,prefeitura,2512804,outra:aossoftware.com.br,sem-consulta,,,,0,,o portal não exporta a folha,2026-12-05,http://transparencia.aossoftware.com.br/PBCMRIACHODOSCAVALOS/
 PI,Aroeiras do Itaim,prefeitura,2200954,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha publicada não traz os valores dos eleitos (tudo em branco ou zero),2026-12-05,https://transparencia.aossoftware.com.br/pmaroeirasdoitaim/?AcessoIndividual=LnkServidores
 PI,Bertolínia,camara,2201705,outra:aossoftware.com.br,erro,,,,0,,ConnectionError: AOS https://transparencia.aossoftware.com.br/CMBERTOLINIA/: a página de servidores deu 500,2026-12-05,https://transparencia.aossoftware.com.br/CMBERTOLINIA/
 PI,Buriti dos Lopes,camara,2202000,outra:aossoftware.com.br,sem-consulta,,,,0,,a folha mensal está vazia no portal,2026-12-05,https://transparencia.aossoftware.com.br/cmburitidoslopes/?AcessoIndividual=lnkAtosPublicacoes

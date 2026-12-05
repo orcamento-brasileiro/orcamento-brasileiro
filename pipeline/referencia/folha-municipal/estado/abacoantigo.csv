@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+RS,Canoas,prefeitura,4304606,abacoantigo,coletado,Ábaco GeneXus (busca AJAX por cargo 'PREFEIT'): https://sistemas.canoas.rs.gov.br/transparencia/servlet/wmservidores,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://sistemas.canoas.rs.gov.br/transparencia/servlet/wmservidores
+SP,Diadema,prefeitura,3513801,abacoantigo,coletado,Ábaco GeneXus (busca por tipo 'Eletivo'): https://transparencia.diadema.sp.gov.br/transparencia/servlet/wmservidorespessoal,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.diadema.sp.gov.br/transparencia/servlet/wmservidorespessoal

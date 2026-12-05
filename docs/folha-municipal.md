@@ -25,15 +25,16 @@ Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-munic
 5. **Publicar** (`folha-municipal publicar`): junta os arquivos de todos os robôs e envia ao bucket público, numa pasta
    nova a cada vez (`b2://orcamento-brasileiro-dados/folha-municipal/<versão>/`); o endereço fica em `espelho.json`.
 
-Regras: não contornar captcha (fica para LAI ou para o Guilherme na mão); ir devagar (uma chamada por vez em cada
-portal); guardar só os eleitos; nunca guardar CPF.
+Regras: não contornar captcha (fica para LAI ou para o Guilherme na mão) — a exceção é a IPM/Atende.Net, que resolve o
+Turnstile pelo CapSolver sem ação humana (carga à mão, ver "Feito"); ir devagar (uma chamada por vez em cada portal);
+guardar só os eleitos; nunca guardar CPF.
 
 ## Tamanho do desafio (mapa de 04/12/2026, PNTP 2026)
 
 - Avaliados: 5.262 prefeituras e 5.015 Câmaras. 88% dizem publicar a remuneração com nome.
 - 290 empresas. As 10 maiores cobrem 36% dos órgãos; as 50 maiores, 60%. 22% são sites próprios sem empresa
   identificada; 8% estão sem link ou fora do ar.
-- Maiores: Betha 673, Fiorilli 542, Núcleo Gov 411, IPM 400 (captcha obrigatório), cidade360 313, CR2 312,
+- Maiores: Betha 673, Fiorilli 542, Núcleo Gov 411, IPM 400 (Turnstile; robô com CapSolver), cidade360 313, CR2 312,
   Elotech 299, PortalTP 284, Assesi 228, Memory 220.
 - Estudo completo (fora do git): `docs/estudo-portais-folha/README.md`.
 
@@ -72,6 +73,15 @@ contornar captcha nem login; não mexer nos arquivos de outro robô nem no `orga
 - **Betha** (04/12/2026): acesso anônimo igual ao do navegador, sem captcha. Acre: 34 de 35 órgãos coletados,
   2.400 linhas (12 meses). A Câmara de cada cidade mostra de 7 a 14 vereadores por mês. Falha: Acrelândia
   (prefeitura) só publica a "remuneração contratual", sem mês.
+- **IPM/Atende.Net** (05/12/2026): o relatório "Relação Funcionário x Salário" pede Cloudflare Turnstile e o token é
+  validado **contra o IP de quem resolveu**. O robô abre um Chromium headless (Playwright) por um proxy residencial
+  sticky da Floppydata e resolve o Turnstile no CapSolver **pelo mesmo proxy** (task `AntiTurnstileTask`), chamando o
+  callback do widget com o token; descobre a `action` (`rot_aca_processaDados`) na 1ª requisição e pede `registros=5000`
+  para trazer o mês inteiro. Se a WAF recusar, troca o `session-<id>` do proxy (novo IP) e refaz o órgão. A exceção à
+  regra do captcha foi decidida em 05/12/2026. Guarda só prefeito, vice e vereador. Rodar à mão, `--paralelo 1`:
+  `uv sync --project pipeline --extra atende`, `uv run --project pipeline playwright install chromium` e
+  `FLOPPY_API_KEY=... CAPSOLVER_API_KEY=... uv run --project pipeline folha-municipal coletar --robo ipm --uf MG --limite 3 --paralelo 1`.
+  Custo ~US$0,0012 por token (um por mês e órgão) mais o tráfego do proxy (de olho no saldo).
 
 ## Próximos passos
 

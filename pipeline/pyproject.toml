@@ -94,6 +94,10 @@ analise-emendas-votos = "orcamento_pipeline.analise_emendas_votos:main"
 lai = [
     "playwright>=1.65.2",
 ]
+atende = [
+    "playwright>=1.65.2",
+    "requests>=2.31",
+]
 
 [build-system]
 requires = ["hatchling"]

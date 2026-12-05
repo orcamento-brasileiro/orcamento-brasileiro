@@ -1,0 +1,12 @@
+{
+  "versao": "2026-12-05-e04f39cc",
+  "publicado_em": "2026-12-05",
+  "cobertura": "2302 prefeituras e 2155 Câmaras com eleitos coletados",
+  "arquivos": {
+    "politicos.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-05-e04f39cc/politicos.csv",
+    "orgaos.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-05-e04f39cc/orgaos.csv",
+    "estado.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-05-e04f39cc/estado.csv",
+    "pendentes.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-05-e04f39cc/pendentes.csv",
+    "LEIA-ME.md": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-05-e04f39cc/LEIA-ME.md"
+  }
+}

@@ -9,7 +9,12 @@ no endereço é o nome do município sem acento nem espaço (`nossasenhoradasdor
 3Tecnos (sites e genesis, todos no mesmo IP) não respondia, nem do Brasil nem de fora; o Município Online, sim.
 
 Por isso o robô vai direto ao Município Online pelo nome da cidade e só procura o endereço no site da 3Tecnos se o
-nome não der certo. Como a página faz, sem captcha nem login:
+nome não der certo. O mesmo robô atende os órgãos do próprio Município Online (link direto para municipioonline.com.br
+ou site próprio que leva até lá). O tipo no endereço pode ser prefeitura/pm ou camara/cm; a página mostra o nome do
+órgão (`lblOrgao`) e o robô só aceita a página se a cidade e o tipo (Câmara ou Prefeitura) baterem: há link do PNTP
+que aponta para a cidade vizinha (Câmara de São Felipe -> saofelix).
+
+Como a página faz, sem captcha nem login:
 1. A página da consulta traz o CNPJ do órgão (`body_hfUnidGestoraFolhaPagamento`), o último mês da folha
    (`body_hfMesRH`), os anos publicados e um código fixo que vai no cabeçalho `X-token` das buscas.
 2. `?operacao=TiposDeCargos&ano=AAAA` lista os tipos de cargo; o tipo "Eletivo" é só prefeito, vice e vereadores.
@@ -36,9 +41,10 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, mandato
+from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("3tecnos",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
+# Valores da coluna `empresa` do orgaos.csv que este robô atende: a 3Tecnos e o próprio Município Online.
+EMPRESAS = ("3tecnos", "municipio-online", "outra:municipioonline.com.br")
 SITE = "https://www.municipioonline.com.br"
 CONSULTA = SITE + "/{uf}/{tipo}/{cidade}/cidadao/servidor"
 TIPO_ELEITO = re.compile(r"eletiv|pol[ií]tic", re.I)
@@ -95,11 +101,46 @@ def cidade(nome: str) -> str:
     return re.sub(r"[^a-z0-9]", "", s)
 
 
+LINK_MO = re.compile(r"municipioonline\.com\.br/(\w+)/(\w+)/(\w+)", re.I)
+# No endereço, o tipo do órgão vem como prefeitura/pm ou camara/cm, conforme a cidade.
+TIPOS = {"prefeitura": ("prefeitura", "pm"), "camara": ("camara", "cm")}
+
+
+def do_link(texto: str) -> str | None:
+    m = LINK_MO.search(texto or "")
+    return CONSULTA.format(uf=m.group(1).lower(), tipo=m.group(2).lower(), cidade=m.group(3).lower()) if m else None
+
+
+def enderecos_provaveis(orgao: dict) -> list[str]:
+    """O link do PNTP, se já for do Município Online, e depois os endereços feitos com o nome da cidade."""
+    out = [do_link(orgao.get("link"))] + [
+        CONSULTA.format(uf=orgao["uf"].lower(), tipo=t, cidade=cidade(orgao["municipio"]))
+        for t in TIPOS.get(orgao["orgao"], (orgao["orgao"],))]
+    return list(dict.fromkeys(u for u in out if u))
+
+
 def endereco_provavel(orgao: dict) -> str:
-    m = re.search(r"municipioonline\.com\.br/(\w+)/(\w+)/(\w+)", orgao.get("link") or "")
-    if m:  # o link já é do Município Online
-        return CONSULTA.format(uf=m.group(1), tipo=m.group(2), cidade=m.group(3))
-    return CONSULTA.format(uf=orgao["uf"].lower(), tipo=orgao["orgao"], cidade=cidade(orgao["municipio"]))
+    return enderecos_provaveis(orgao)[0]
+
+
+_NOME_ORGAO = re.compile(r"^(?:camara|prefeitura|municipio)(?: municipal)?(?: de vereadores)?(?: d[eoa]s?)? (.+)$")
+
+
+def confere(orgao: dict, nome: str) -> bool:
+    """A página é mesmo deste órgão? `nome` é o que ela mostra no alto ("Camara Municipal de Sao Felix").
+
+    A cidade da página precisa ser a do órgão inteira ou o fim do nome dela ("Prefeitura de Itamaracá" serve para
+    Ilha de Itamaracá; "Sao Felix" não serve para São Felipe)."""
+    if not nome:
+        return True  # página sem o nome: não dá para conferir
+    n = cidade(nome)
+    camara = bool(re.search(r"\bcamara\b|\blegislativ", sem_acento(nome).lower()))  # não "Camaragibe"
+    if camara != (orgao["orgao"] == "camara"):
+        return False
+    c = cidade(orgao["municipio"])
+    m = _NOME_ORGAO.match(re.sub(r"\s+", " ", sem_acento(nome).lower().strip()))
+    resto = cidade(m.group(1)) if m else ""
+    return c in n or (len(resto) >= 4 and c.endswith(resto))
 
 
 class Pagina:
@@ -110,8 +151,13 @@ class Pagina:
         tok = re.search(r"'X-token'\s*:\s*'([^']+)'", html)
         cn = re.search(r'id="body_hfUnidGestoraFolhaPagamento"\s+value="(\d+)"', html)
         if not tok or not cn:
+            if re.search(r"indispon[ií]vel ou n[ãa]o foi contratado", html, re.I):
+                raise SemConsulta(f"{url}: o órgão não contratou a folha do Município Online "
+                                  "(\"serviço indisponível ou não contratado\")")
             raise SemConsulta(f"{url}: página sem a consulta da folha")
         self.token, self.cnpj = tok.group(1), cn.group(1)
+        nome = re.search(r'id="lblOrgao"[^>]*>([^<]*)<', html)
+        self.nome = nome.group(1).strip() if nome else ""
         mes = re.search(r'id="body_hfMesRH"\s+value="(\d+)"', html)
         self.mes_rh = int(mes.group(1)) if mes else 12
         self.anos = sorted({int(a) for a in re.findall(
@@ -139,28 +185,44 @@ class MunicipioOnline:
         try:
             st, corpo = self.http_site.chamar(orgao["link"], cabecalhos={"Accept": "text/html"})
             html = corpo.decode("utf-8", "replace") if st == 200 else ""
-            m = re.search(r"municipioonline\.com\.br/(\w+)/(\w+)/(\w+)", html)
-            if not m:
+            achado = do_link(html)
+            if not achado:
                 g = re.search(r"https?://genesis\.transparencia\.cloud/servicos/\d{14}/cidadao/servidor", html)
                 if not g:
                     return None
                 st, corpo = self.http_site.chamar(g.group(0), cabecalhos={"Accept": "text/html"})
-                m = re.search(r"municipioonline\.com\.br/(\w+)/(\w+)/(\w+)", corpo.decode("utf-8", "replace"))
-            return CONSULTA.format(uf=m.group(1), tipo=m.group(2), cidade=m.group(3)) if m else None
+                achado = do_link(corpo.decode("utf-8", "replace"))
+            return achado
         except ConnectionError:
             return None
 
     def achar(self, orgao: dict) -> Pagina:
-        url = endereco_provavel(orgao)
-        p = self.pagina(url)
-        if p:
+        """A página da consulta deste órgão: pelo link, pelo nome da cidade ou pelo endereço no site do órgão."""
+        tentados, motivos = [], []
+
+        def tentar(url):
+            if not url or url in tentados:
+                return None
+            tentados.append(url)
+            try:
+                p = self.pagina(url)
+            except SemConsulta as e:
+                motivos.append(str(e))
+                return None
+            if p and not confere(orgao, p.nome):
+                motivos.append(f"{url} é de outro órgão ({p.nome})")
+                return None
             return p
-        outro = self.pelo_site(orgao)
-        if outro and outro != url:
-            p = self.pagina(outro)
+
+        for url in enderecos_provaveis(orgao):
+            p = tentar(url)
             if p:
                 return p
-        raise SemConsulta(f"consulta do Município Online não achada ({url}; site da 3Tecnos sem o endereço)")
+        p = tentar(self.pelo_site(orgao))
+        if p:
+            return p
+        raise SemConsulta("consulta do Município Online não achada"
+                          + (": " + "; ".join(motivos) if motivos else f" ({', '.join(tentados)})"))
 
     # --- ler ---
 
@@ -239,9 +301,10 @@ def coletar(orgao: dict, meses: int, mo: MunicipioOnline | None = None) -> tuple
 
     def eleitos(linhas: list[dict]) -> list[dict]:
         unicos = {}
-        for r in linhas:  # a mesma pessoa pode vir em duas buscas; a chave (cifrada) só serve para juntar
+        for r in linhas:  # a mesma linha pode vir em duas buscas; só linhas iguais em tudo se juntam (a mesma
+            # pessoa pode ter duas linhas no mês, com valores diferentes, e as duas ficam)
             if mandato(str(r.get("nm_cargo") or "")):
-                unicos.setdefault(r.get("Chave") or id(r), r)
+                unicos.setdefault(json.dumps(r, sort_keys=True, default=str), r)
         return list(unicos.values())
 
     def percorrer(buscar) -> dict[tuple[int, int], list[dict]]:
@@ -272,6 +335,7 @@ def coletar(orgao: dict, meses: int, mo: MunicipioOnline | None = None) -> tuple
               "ultimo_mes": f"{com_dados[0][0]}-{com_dados[0][1]:02d}" if com_dados else "",
               "cargos": "; ".join(cargos)}
     hoje = date.today().isoformat()
+    empresa = "3tecnos" if orgao.get("empresa") == "3tecnos" else "municipio-online"
     out = []
     for (ano, mes) in com_dados:
         for r in por_mes[(ano, mes)]:
@@ -280,7 +344,7 @@ def coletar(orgao: dict, meses: int, mo: MunicipioOnline | None = None) -> tuple
             bruto = _num(r.get("vl_proventos"))
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="3tecnos", mandato=mandato(cargo),
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=empresa, mandato=mandato(cargo),
                 nome=str(r.get("nm_funcionario") or "").strip(), cargo=cargo, competencia=f"{ano}-{mes:02d}",
                 bruto=bruto if bruto is not None else _num(r.get("vl_salario")), liquido=_num(r.get("vl_liquido")),
                 situacao=f"exonerado em {saida}" if saida and saida != "-" else "", fonte=p.url, coletado_em=hoje))

@@ -28,6 +28,7 @@ import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import date
+from statistics import median
 
 from ..comum import UA, Linha, SemConsulta, mandato, sem_acento
 
@@ -182,19 +183,26 @@ def ler_tipos_folha(h: str) -> list[str]:
     return [x.strip() for x in re.findall(r"(?:Proventos\s+)?([A-ZÀ-Ü][A-ZÀ-Ü0-9 .º°/\-]+?)\s+[\d.]+,\d{2}", t)]
 
 
-_NAO_MENSAL = re.compile(r"DECIMO|13|FERIAS|COMPLEMENT|INDENIZ|RESCIS|ADIANT|ABONO|EXTRA|DIFEREN|RETROAT")
+_NAO_MENSAL = re.compile(r"DECIMO|13|FERIAS|COMPLEMENT|INDENIZ|INDE IZ|VERBA|AUXILIO|RESCIS|ADIANT|ABONO|EXTRA|"
+                         r"DIFEREN|RETROAT|RESTABELEC|PARCELA")
 
 
 def nota_folha(tipos: list[str]) -> int:
-    """0 = a folha do mês ("FOLHA MENSAL 11/2026"), 1 = outra folha principal ("FOLHA VEREADORES"), 5 = não se sabe
-    (detalhe sem tipo), 9 = 13º, férias, complementar, verba indenizatória etc."""
+    """0 = a folha do mês ("FOLHA MENSAL 11/2026"), 1 = outra folha principal ("FOLHA VEREADORES", "NORMAL",
+    "HORAS NORMAIS FOLHA NORMAL"), 2 = um nome qualquer sem sinal de folha à parte ("SETEMBRO", "VEREADORES",
+    "SALÁRIO": em Nortelândia a folha do mês leva o nome do mês), 5 = não se sabe (detalhe sem tipo),
+    9 = 13º, férias, complementar, verba indenizatória, adiantamento, parcela final etc."""
     if not tipos:
         return 5
-    t = [re.sub(r"\d{1,2}/\d{4}", "", sem_acento(x)) for x in tipos]
+    # a data sai (o "13" de 2013 não é 13º); "NORMAL E FÉRIAS" (Prefeitura de Barra Mansa) e "FOLHA NORMAL/FÉRIAS"
+    # (São José do Rio Claro) são a folha do mês
+    t = [re.sub(r"NORMAL\s*(E|/)\s*FERIAS", "NORMAL", re.sub(r"\d{1,2}/\d{4}", "", sem_acento(x))) for x in tipos]
     if any("MENSAL" in x and not _NAO_MENSAL.search(x) for x in t):
         return 0
-    if any(x.startswith("FOLHA") and not _NAO_MENSAL.search(x) for x in t):
+    if any((x.startswith("FOLHA") or re.search(r"\bNORMA(L|IS)\b", x)) and not _NAO_MENSAL.search(x) for x in t):
         return 1
+    if any(not _NAO_MENSAL.search(x) for x in t):
+        return 2
     return 9
 
 
@@ -277,17 +285,31 @@ def coletar(orgao: dict, meses: int, g: Gp | None = None) -> tuple[list[Linha], 
         # Se no mês alguém tem duas folhas, quem tem uma só também pode estar só na outra (ex.: só a verba
         # indenizatória, Câmara de Barra do Garças): nesses meses o detalhe de todos é conferido.
         varias = any(len(rs) > 1 for rs in por_pessoa.values())
+        if not varias and linhas and linhas[0][1]["detalhe"]:
+            # Uma folha só no mês ainda pode não ser a mensal (Câmara de Barra Mansa, 11/2026: só um adiantamento
+            # de R$ 1.500 publicado): confere o detalhe de uma linha; se não for a mensal, confere todas.
+            varias = nota_folha(g.tipos_folha(linhas[0][1]["detalhe"])) >= 9
         escolhidas = []
         for (nome, m), rs in por_pessoa.items():
             if not varias:
                 escolhidas.append((rs[0][0], rs[0][1], ""))
                 continue
             tipos = [(m2, r, g.tipos_folha(r["detalhe"]) if r["detalhe"] else []) for m2, r in rs]
-            notas = [nota_folha(t) for _, _, t in tipos]
+            # linha sem valor (só desconto, como "0,00 / -445,58" em Confresa) perde para qualquer outra
+            notas = [nota_folha(t) if r["bruto"] or len(rs) == 1 else 8 for _, r, t in tipos]
             melhor = min(notas)
-            for (m2, r, t), n in zip(tipos, notas):
-                if n == melhor and n < 9:
-                    escolhidas.append((m2, r, "" if t else "folha: ?"))
+            boas = [i for i, n in enumerate(notas) if n == melhor and n < 9]
+            if len(boas) > 1:
+                # Duas folhas com o mesmo tipo no mês (Câmara de Alta Floresta, 12/2025: "VEREADORES" duas vezes,
+                # a do mês e a do 13º; Prefeitura de Nortelândia, 11/2026: a mesma folha publicada duas vezes).
+                # Guarda uma só, a mais perto do valor dos outros meses da pessoa (já lidos, do mais novo).
+                antes = [x.bruto for x in out if x.nome == nome and x.mandato == m and x.bruto]
+                ref = median(antes) if antes else None
+                boas = [min(boas, key=lambda i: abs((tipos[i][1]["bruto"] or 0) - ref)) if ref else boas[0]]
+            for i, ((m2, r, t), n) in enumerate(zip(tipos, notas)):
+                if i in boas:
+                    nota = "folha: ?" if not t else ("folha: duas do mesmo tipo" if notas.count(n) > 1 else "")
+                    escolhidas.append((m2, r, nota))
                 else:
                     fora.append(f"{nome} {mes:02d}/{ano}: {', '.join(t) or '?'}")
         if escolhidas:

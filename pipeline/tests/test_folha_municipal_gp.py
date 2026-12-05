@@ -42,7 +42,7 @@ class GpFalso(gp.Gp):
     def chamar(self, url, form=None):
         self.pedidos.append((url, form))
         if "detalhe_v2?" in url:
-            tipo = self.detalhes[url.split("?", 1)[1]]
+            tipo = self.detalhes.get(url.split("?", 1)[1], "FOLHA MENSAL")
             cap = ("<table><tr><td>Remuneração</td><td>Tipo de Folha</td><td>Valor</td></tr>"
                    f"<tr><td>Proventos</td><td>{tipo}</td><td>1.000,00</td></tr></table>")
             return pagina({"TB_GRID_REMUNERACAO_Caption": cap})
@@ -102,6 +102,62 @@ class TestGp(unittest.TestCase):
         self.assertEqual(gp.nota_folha(["FOLHA COMPLEMENTAR"]), 9)
         self.assertEqual(gp.nota_folha(["FOLHA MENSAL 01/2013"]), 0)   # a data não conta como "13"
         self.assertEqual(gp.nota_folha([]), 5)
+        self.assertEqual(gp.nota_folha(["HORAS NORMAIS FOLHA NORMAL 10/2025"]), 1)   # Câmara de Confresa
+        self.assertEqual(gp.nota_folha(["NORMAL"]), 1)
+        self.assertEqual(gp.nota_folha(["NORMAL E FÉRIAS"]), 1)   # Prefeitura de Barra Mansa
+        self.assertEqual(gp.nota_folha(["FÉRIAS VEREADOR"]), 9)
+        self.assertEqual(gp.nota_folha(["FOLHA NORMAL/FÉRIAS 11/2026"]), 1)   # São José do Rio Claro
+
+    def test_duas_folhas_do_mesmo_tipo_guarda_uma(self):
+        o = dict(ORGAO, orgao="camara",
+                 link="https://www.gp.srv.br/transparencia_cidade/servlet/folha_pagamento_v2?6")
+        t = {("6", "995", "VEREAD"): linha("ANA SILVA", "VEREADOR", "13.202,55", "6.000,00", "7.202,55", "995,1,1,1")
+             + linha("ANA SILVA", "VEREADOR", "8.801,70", "2.000,00", "6.801,70", "995,2,1,1"),
+             ("6", "999", "VEREAD"): linha("ANA SILVA", "VEREADOR", "8.801,70", "2.000,00", "6.801,70", "999,1,1,1")}
+        det = {"995,1,1,1": "VEREADORES", "995,2,1,1": "VEREADORES", "999,1,1,1": "VEREADORES"}
+        linhas, resumo = gp.coletar(o, 2, GpFalso("transparencia_cidade", "6", t, det))
+        self.assertEqual([(x.competencia, x.bruto, x.situacao) for x in linhas],
+                         [("2026-12", 8801.7, "Exercício"),
+                          ("2026-11", 8801.7, "Exercício; folha: duas do mesmo tipo")])
+        self.assertEqual(resumo["fora"], ["ANA SILVA 11/2026: VEREADORES"])
+        self.assertEqual(gp.nota_folha(["FOLHA NORMAL COMPLEMENTAR 10/2025"]), 9)
+        self.assertEqual(gp.nota_folha(["SETEMBRO"]), 2)   # Câmara de Nortelândia: a folha tem o nome do mês
+        self.assertEqual(gp.nota_folha(["VEREADORES"]), 2)
+        self.assertEqual(gp.nota_folha(["PARCELA FINAL"]), 9)
+        self.assertEqual(gp.nota_folha(["ADIANTAMENTO VEREADOR I"]), 9)
+        self.assertEqual(gp.nota_folha(["VERBA INDE IZATÓRIA"]), 9)   # erro de digitação em Feliz Natal
+
+    def test_folha_com_nome_do_mes_e_parcela_final(self):
+        o = dict(ORGAO, orgao="camara",
+                 link="https://www.gp.srv.br/transparencia_cidade/servlet/folha_pagamento_v2?6")
+        t = {("6", "995", "VEREAD"): linha("ANA SILVA", "VEREADORES", "6.241,12", "300,00", "5.941,12", "995,1,1,1")
+             + linha("ANA SILVA", "VEREADORES", "3.901,12", "0,00", "3.901,12", "995,2,1,1")
+             + linha("JOAO", "VEREADORES", "6.241,12", "300,00", "5.941,12", "995,3,1,1")}
+        det = {"995,1,1,1": "NOVEMBRO", "995,2,1,1": "PARCELA FINAL", "995,3,1,1": "NOVEMBRO"}
+        linhas, resumo = gp.coletar(o, 1, GpFalso("transparencia_cidade", "6", t, det))
+        self.assertEqual([(x.nome, x.bruto) for x in linhas], [("ANA SILVA", 6241.12), ("JOAO", 6241.12)])
+        self.assertEqual(resumo["fora"], ["ANA SILVA 11/2026: PARCELA FINAL"])
+
+    def test_mes_so_com_adiantamento_fica_de_fora(self):
+        o = dict(ORGAO, orgao="camara",
+                 link="https://www.gp.srv.br/transparencia_cidade/servlet/folha_pagamento_v2?6")
+        t = {("6", "995", "VEREAD"): linha("ANA SILVA", "VEREADOR", "1.500,00", "0,00", "1.500,00", "995,1,1,1"),
+             ("6", "990", "VEREAD"): linha("ANA SILVA", "VEREADOR", "10.000,00", "2.000,00", "8.000,00", "990,1,1,1")}
+        det = {"995,1,1,1": "ADIANTAMENTO VEREADOR I"}
+        linhas, resumo = gp.coletar(o, 1, GpFalso("transparencia_cidade", "6", t, det))
+        self.assertEqual([(x.competencia, x.bruto) for x in linhas], [("2026-10", 10000.0)])
+        self.assertEqual(resumo["ultimo_mes"], "2026-10")
+
+    def test_linha_sem_valor_perde(self):
+        o = dict(ORGAO, orgao="camara",
+                 link="https://www.gp.srv.br/transparencia_cidade/servlet/folha_pagamento_v2?6")
+        t = {("6", "995", "VEREAD"): linha("ANA SILVA", "VEREADOR", "0,00", "445,58", "-445,58", "995,1,1,1")
+             + linha("ANA SILVA", "VEREADOR", "8.904,60", "2.000,00", "6.904,60", "995,2,1,1")
+             + linha("ANA SILVA", "VEREADOR", "3.641,40", "400,00", "3.241,40", "995,3,1,1")}
+        det = {"995,1,1,1": "", "995,2,1,1": "HORAS NORMAIS FOLHA NORMAL 11/2026",
+               "995,3,1,1": "FOLHA NORMAL COMPLEMENTAR 11/2026"}
+        linhas, _ = gp.coletar(o, 1, GpFalso("transparencia_cidade", "6", t, det))
+        self.assertEqual([x.bruto for x in linhas], [8904.6])
 
     def test_quem_so_tem_a_verba_indenizatoria_fica_de_fora(self):
         o = dict(ORGAO, orgao="camara",

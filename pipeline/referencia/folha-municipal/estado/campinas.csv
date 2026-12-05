@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+SP,Campinas,camara,3509502,campinas,coletado,https://transparencia.campinas.sp.leg.br/recursos-humanos/remuneracao-de-servidores/,2026-11,12,393,VEREADOR,,2026-12-05,https://transparencia.campinas.sp.leg.br/recursos-humanos/remuneracao-de-servidores/
+SP,Campinas,prefeitura,3509502,campinas,sem-consulta,,,,0,,"a consulta de remunerações da Prefeitura de Campinas pede nome completo, CPF e data de nascimento de quem consulta, com reCAPTCHA",2026-12-05,https://remuneracoes-pmc.campinas.sp.gov.br/publico

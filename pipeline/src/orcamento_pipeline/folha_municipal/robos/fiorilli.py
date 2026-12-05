@@ -364,19 +364,40 @@ def _num(v) -> float | None:
         return None
 
 
+class _EntidadeErrada(Exception):
+    """A Câmara abriu mostrando a folha da prefeitura."""
+
+
 def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Linha], dict]:
-    """Os eleitos do órgão nos últimos `meses` meses publicados, e o resumo para o estado."""
+    """Os eleitos do órgão nos últimos `meses` meses publicados, e o resumo para o estado.
+
+    Alguns portais da Câmara abrem na folha da prefeitura até alguém escolher a entidade (Jales,
+    Rosana/SP), ou têm as duas entidades na lista (Aramina/SP). Quando o primeiro mês da Câmara traz
+    prefeito e nenhum vereador, a coleta recomeça depois de escolher a entidade da Câmara pelo nome.
+    Não se troca sempre porque há portal que trava depois da troca (Câmara de Rubiácea/SP)."""
     f = f or Fiorilli(base(orgao["link"]))
+    try:
+        return _coletar(orgao, meses, f, None)
+    except _EntidadeErrada:
+        return _coletar(orgao, meses, f, "CAMARA")
+
+
+def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tuple[list[Linha], dict]:
     p = f.abrir()
-    atual = mes_da_pagina(p)
-    if not atual and "cmbMes_VI" in f.estado:  # abre "à Pesquisar...": escolher o mês corrente
-        f.trocar_mes(date.today().month)
-        p, atual = f.pagina, mes_da_pagina(f.pagina)
-    camara = orgao.get("orgao") == "camara"
-    if atual and (atual[0] > date.today().year or camara):
-        # o ano que vem (portal aberto no exercício seguinte) ou, na Câmara, a entidade certa
-        f.trocar_exercicio(min(atual[0], date.today().year), "CAMARA" if camara else None)
-        p, atual = f.pagina, mes_da_pagina(f.pagina)
+
+    def escolher_mes():  # abre "à Pesquisar...": escolher o mês corrente
+        if not mes_da_pagina(f.pagina) and "cmbMes_VI" in f.estado:
+            f.trocar_mes(date.today().month)
+        return f.pagina, mes_da_pagina(f.pagina)
+
+    p, atual = escolher_mes()
+    vazio = not re.search(r'id="gridPessoal_DXDataRow\d+"', p)
+    if atual and (atual[0] > date.today().year or entidade or vazio):
+        # o ano que vem (portal aberto no exercício seguinte), a entidade escolhida pelo nome, ou a
+        # tabela vazia: há portais de Câmara (Bofete/SP, Alcinópolis/MS) que mostram todos os meses
+        # do ano vazios até alguém escolher o exercício na página inicial
+        f.trocar_exercicio(min(atual[0], date.today().year), entidade)
+        p, atual = escolher_mes()
     cc = campo_cargo(p)
     cols = colunas(p)
     if not atual:
@@ -424,6 +445,9 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
                     nome=(r.get("NOME") or "").strip(), cargo=c, competencia=f"{ano}-{mes:02d}",
                     bruto=bruto(r), liquido=_num(r.get("LIQUIDO")),
                     situacao=(r.get("REFERENCIA_NOME") or "").strip(), fonte=f.url, coletado_em=hoje))
+        if (len(publicados) == 1 and orgao.get("orgao") == "camara" and not entidade
+                and out and all(x.mandato != "vereador" for x in out)):
+            raise _EntidadeErrada
         if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e o principal do órgão)
             principal = "VEREAD" if orgao.get("orgao") == "camara" else "PREFEIT"
             termos = [t for t in TERMOS if t in achou or t == principal]

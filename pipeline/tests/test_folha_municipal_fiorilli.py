@@ -268,6 +268,9 @@ class Fiorilli(unittest.TestCase):
         self.assertEqual(fiorilli.entidades(lista), [("2", "CAMARA MUNICIPAL DE  TESTE"),
                                                      ("1", "PREFEITURA MUNICIPAL DE TESTE")])
 
+        prefeitura = {2026: {11: [("ZECA", "PREFEITO MUNICIPAL", "20.000,00", "15.000,00", "Folha Mensal - Novembro"),
+                                  ("HUGO", "MOTORISTA", "2.000,00", "1.800,00", "Folha Mensal - Novembro")]}}
+
         class Compartilhado(SessaoFalsa):
             pediu = None
 
@@ -279,12 +282,36 @@ class Fiorilli(unittest.TestCase):
                         self.pediu = (form["cmbEntidadeContabil_VI"], form["cmbEntidadeContabil"])
                     return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />' + lista
                 if url.endswith("RecuperarDados"):
+                    if self.pediu and self.pediu[0] == "2":
+                        self.folhas = {2026: FOLHA}  # agora a folha da Câmara
                     return 200, '{"d":0}'
                 return super().pedir(url, form, **kw)
-        s = Compartilhado()
+        s = Compartilhado(folhas=prefeitura)
         linhas, _ = self.coletar(s, meses=1)
         self.assertEqual(s.pediu, ("2", "CAMARA MUNICIPAL DE  TESTE"))
-        self.assertTrue(linhas)
+        self.assertEqual({x.mandato for x in linhas}, {"vereador"})
+        self.assertNotIn("ZECA", {x.nome for x in linhas})
+
+    def test_tabela_vazia_ate_escolher_o_exercicio(self):
+        """Câmara de Bofete/SP: todos os meses do ano vêm vazios até a escolha do exercício."""
+        class Travado(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("Default.aspx"):
+                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="1" /><span id="lblNome">CAMARA</span>'
+                if url.endswith("TrocarEntidadeExercicio.aspx"):
+                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
+                if url.endswith("RecuperarDados"):
+                    self.folhas = {2026: FOLHA}
+                    return 200, '{"d":0}'
+                return super().pedir(url, form, **kw)
+        linhas, resumo = self.coletar(Travado(folhas={2026: {}}), meses=3)
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertEqual(resumo["meses_publicados"], 3)
+
+    def test_camara_com_vereadores_nao_troca_a_entidade(self):
+        s = SessaoFalsa()
+        self.coletar(s, meses=1)
+        self.assertFalse([u for u, _ in s.pedidos if "TrocarEntidade" in u])
 
     def test_volta_para_o_ano_anterior(self):
         class DoisAnos(SessaoFalsa):

@@ -214,13 +214,13 @@ class Mandato(unittest.TestCase):
 
 class Destinos(unittest.TestCase):
     def test_destino_sem_robo_vira_sem_consulta(self):
-        http = HttpFalso(cr2_com("https://www.fenix.com.br/transparencia/FP?cliente=733"))
+        http = HttpFalso(cr2_com("https://folha.semrobo.example/transparencia/FP?cliente=733"))
         with self.assertRaises(SemConsulta) as e:
             cr2.coletar(ORGAO, 12, http=http)
-        self.assertIn("fenix.com.br", str(e.exception))
+        self.assertIn("folha.semrobo.example", str(e.exception))
 
     def test_tenta_o_link_mais_velho_quando_o_novo_nao_tem_robo(self):
-        http = HttpFalso(cr2_com("https://www.fenix.com.br/transparencia/FP?cliente=733",
+        http = HttpFalso(cr2_com("https://folha.semrobo.example/transparencia/FP?cliente=733",
                                  "http://rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=05149083000107") + RPM)
         linhas, resumo = cr2.coletar(ORGAO, 1, http=http)
         self.assertEqual(len(linhas), 1)
@@ -235,6 +235,64 @@ class Destinos(unittest.TestCase):
                          + [(r"rpmsolucoes", (503, b"fora"))])
         with self.assertRaises(ConnectionError):
             cr2.coletar(ORGAO, 12, http=http)
+
+
+
+SITE_WP = """<html><body><a href="https://www.facebook.com/prefeitura">fb</a>
+<a href="https://cidade.cr2.site/despesas-com-pessoal/estagiarios/">Estagiários</a>
+<h2>Folha de Pagamento</h2><a href="{folha}" target="_blank">Clique aqui para visualizar</a>
+<a href="https://www.portalcr2.com.br/leis-e-atos/leis-cidade">Leis</a>
+<a href="https://cr2.co/sites-para-prefeituras/">Desenvolvido por CR2</a></body></html>"""
+
+
+class RoboFalso:
+    """Um robô de outra empresa (ex.: Fiorilli): devolve uma linha pronta e guarda o link recebido."""
+
+    def __init__(self):
+        self.links = []
+
+    def coletar(self, orgao, meses):
+        from orcamento_pipeline.folha_municipal.comum import Linha
+        self.links.append(orgao["link"])
+        li = Linha(ibge=None, uf=orgao["uf"], municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="fiorilli",
+                   mandato="prefeito", nome="FULANO", cargo="PREFEITO", competencia="2026-11", bruto=15000.0,
+                   liquido=11000.0, situacao="", fonte=orgao["link"], coletado_em="2026-12-05")
+        return [li], {"consulta": "x", "ultimo_mes": "2026-11", "meses_publicados": 1, "cargos": "PREFEITO"}
+
+
+class SitesWordPress(unittest.TestCase):
+    ORGAO = {**ORGAO, "empresa": "outra:cr2.site",
+             "link": "https://cidade.cr2.site/portal-da-transparencia/despesas-com-pessoal/"}
+
+    def setUp(self):
+        self.antes, self.robo = cr2._ROBOS, RoboFalso()
+        cr2._ROBOS = {"fiorilli": self.robo}
+
+    def tearDown(self):
+        cr2._ROBOS = self.antes
+
+    def test_site_aponta_para_a_pagina_da_cr2(self):
+        site = SITE_WP.replace("{folha}", "https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-moju")
+        http = HttpFalso([(r"cidade\.cr2\.site", site)]
+                         + cr2_com("http://rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=05149083000107") + RPM)
+        linhas, resumo = cr2.coletar(self.ORGAO, 1, http=http)
+        self.assertEqual([(li.nome, li.empresa) for li in linhas], [("ALEX", "outra:cr2.site")])
+        self.assertIn("rpmsolucoes", resumo["consulta"])
+        self.assertFalse(any("leis-e-atos" in u or "facebook" in u for u in http.pedidos))
+
+    def test_site_aponta_para_empresa_com_robo_proprio(self):
+        folha = "http://177.190.74.214:8079/transparencia/?AcessoIndividual=LnkServidores"
+        http = HttpFalso([(r"cidade\.cr2\.site", SITE_WP.replace("{folha}", folha))])
+        linhas, resumo = cr2.coletar(self.ORGAO, 12, http=http)
+        self.assertEqual(self.robo.links, [folha])
+        self.assertEqual([(li.nome, li.empresa) for li in linhas], [("FULANO", "outra:cr2.site")])
+        self.assertEqual(resumo["consulta"], folha)
+
+    def test_site_sem_robo_para_o_destino(self):
+        http = HttpFalso([(r"cidade\.cr2\.site", SITE_WP.replace("{folha}", "https://kalana.com.br/transparencia/1/servidores"))])
+        with self.assertRaises(SemConsulta) as e:
+            cr2.coletar(self.ORGAO, 12, http=http)
+        self.assertIn("kalana.com.br", str(e.exception))
 
 
 if __name__ == "__main__":

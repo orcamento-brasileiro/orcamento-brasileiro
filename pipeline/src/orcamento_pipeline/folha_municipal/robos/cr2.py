@@ -13,7 +13,12 @@ Como funciona, sem captcha nem login:
    - Governo Transparente (folha.governotransparente.com.br): página HTML; `.../funcionariosresumo/AAAAMM?tipo_cargo=<n>`
      traz a tabela só do cargo.
    - Betha (transparencia.betha.cloud): usa o cliente do robô da Betha.
+   - Destinos de empresas que já têm robô próprio (Fiorilli, GP, Rede Municipal...): o link vai para o robô dela,
+     achado pela empresa que o mapa dá ao link (`mapa.empresa_do_link`).
    Os outros destinos viram `sem-consulta` com o nome do site, para um robô futuro.
+4. Sites WordPress da CR2 (`<cidade>.cr2.site`, `<cidade>.cr2site.com`, empresas "outra:cr2.site" e
+   "outra:cr2site.com" no mapa): a página "Despesas com Pessoal" ou "Folhas de Pagamento" só tem o link da folha
+   (para a página da CR2 acima ou direto para outra empresa). O robô lê os links da página e segue como acima.
 
 Só os cargos de mandato (prefeito, vice, vereador) são pedidos ao destino. A coluna de CPF nunca é lida.
 """
@@ -30,7 +35,9 @@ from ..comum import Http, Linha, SemConsulta, sem_acento
 from ..comum import mandato as _mandato_comum
 
 # "outra:rpmsolucoes.com.br": órgãos cujo link do PNTP já é a folha da RPM (sem a página da CR2 no meio).
-EMPRESAS = ("cr2", "outra:rpmsolucoes.com.br")
+# "outra:cr2.site" e "outra:cr2site.com": os sites WordPress que a CR2 faz para as prefeituras e Câmaras.
+SITES_CR2 = ("outra:cr2.site", "outra:cr2site.com")
+EMPRESAS = ("cr2", "outra:rpmsolucoes.com.br") + SITES_CR2
 CR2 = "https://www.portalcr2.com.br/api/1.1/obj"
 LAYOUT = "https://apitransparencia.layoutsistemas.com.br/api"
 LAYOUT_SITE = "https://transparencia.layoutsistemas.com.br/servidores/resumo?codigo_entidade={codigo}"
@@ -315,6 +322,22 @@ LEITORES = [  # (trecho do endereço, leitor)
 ]
 
 
+_ROBOS: dict | None = None
+
+
+def _outro_robo(link: str):
+    """O módulo do robô da empresa do link, se houver (nunca o próprio cr2)."""
+    global _ROBOS
+    from ..mapa import empresa_do_link
+    from . import carregar
+    if _ROBOS is None:
+        _ROBOS = {e: m for nome, m in carregar().items() if nome != "cr2" for e in getattr(m, "EMPRESAS", ())}
+    e = empresa_do_link(link)
+    if "ACESSOINDIVIDUAL=LNKSERVIDORES" in link.upper():  # a consulta de servidores do portal da Fiorilli (SCPI)
+        e = "fiorilli"
+    return _ROBOS.get(e)
+
+
 def _leitor(link: str):
     h = _host(link)
     for trecho, f in LEITORES:
@@ -322,21 +345,67 @@ def _leitor(link: str):
             return f
     if h == "transparencia.betha.cloud":
         return betha_
-    return None
+    if "portalcr2.com.br" in h:
+        return None
+    return _outro_robo(link)
+
+
+_FORA = re.compile(r"cr2\.site|cr2site\.com|cr2\.co\b|cr2transparencia|facebook|instagram|youtube|google|whatsapp|twitter|"
+                   r"wp-json|xmlrpc|/feed/|\.(css|js|png|jpe?g|svg|ico|woff2?)(\?|$)", re.I)
+
+
+def links_do_site(http: Http, link: str) -> list[str]:
+    """Os links para fora de um site WordPress da CR2 (a folha está num deles), na ordem da página."""
+    st, corpo = http.chamar(link, cabecalhos={"Accept": "text/html"})
+    if st != 200:
+        raise ConnectionError(f"{link}: {st}")
+    h = corpo.decode("utf-8", "replace")
+    out = []
+    for href in re.findall(r'<a[^>]+href="([^"#]+)"', h):
+        u = htmllib.unescape(href).strip()
+        if not u.startswith("http") or _FORA.search(u):
+            continue
+        if "portalcr2.com.br" in u and "relacao-remuneracao" not in u:
+            continue  # leis, estagiários...
+        out.append(u)
+    return list(dict.fromkeys(out))
 
 
 def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Linha], dict]:
     http = http or Http()
+    if orgao.get("empresa") in SITES_CR2:  # site WordPress da CR2: a folha é um dos links da página
+        links = []
+        for u in links_do_site(http, orgao["link"]):
+            links += destinos(http, u) if "portalcr2.com.br" in u else [u]
+        if not links:
+            raise SemConsulta("o site da CR2 não tem link para a folha")
     # Link do PNTP que já é a folha de um destino conhecido (ex.: folha.rpmsolucoes.com.br): lê direto.
-    links = [orgao["link"]] if _leitor(orgao["link"]) else destinos(http, orgao["link"])
-    if not links:
-        raise SemConsulta("a página da CR2 não tem link para a folha")
+    elif _leitor(orgao["link"]):
+        links = [orgao["link"]]
+    else:
+        links = destinos(http, orgao["link"])
+        if not links:
+            raise SemConsulta("a página da CR2 não tem link para a folha")
     usaveis = [(u, _leitor(u)) for u in links if _leitor(u)]
     if not usaveis:
-        hosts = ", ".join(dict.fromkeys(_host(u) or u[:60] for u in links))
+        hosts = ", ".join(list(dict.fromkeys(_host(u) or u[:60] for u in links))[:5])
         raise SemConsulta(f"folha em outro site, sem robô: {hosts}")
     falhas = []
     for link, leitor in usaveis:
+        if not callable(leitor):  # o robô de outra empresa: ele lê a folha inteira e devolve as linhas prontas
+            try:
+                linhas, resumo = leitor.coletar({**orgao, "link": link}, meses)
+            except (SemConsulta, ConnectionError, KeyError, ValueError) as e:
+                falhas.append(e)
+                continue
+            for li in linhas:
+                li.empresa = orgao.get("empresa") or "cr2"
+            resumo = {**resumo, "consulta": link}
+            if not any(li.bruto for li in linhas) and resumo.get("meses_publicados"):
+                falhas.append(SemConsulta(f"{_host(link)}: folha sem eleitos"))
+                ultimo = (linhas, resumo)
+                continue
+            return linhas, resumo
         try:
             regs, publicados, fonte = leitor(http, link, orgao, meses)
         except (SemConsulta, ConnectionError, KeyError, ValueError) as e:

@@ -1384,7 +1384,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200050,GO,Abadia de Goiás,prefeitura,1,True,True,nucleogov,assinatura,https://acessoainformacao.abadiadegoias.go.gov.br/cidadao/transparencia/sgservidores,https://abadiadegoias.go.gov.br
 5200100,GO,Abadiânia,camara,5572,True,True,nucleogov,assinatura,https://acessoainformacao.abadiania.go.leg.br/cidadao/transparencia/mgservidores,https://abadiania.go.leg.br
 5200100,GO,Abadiânia,prefeitura,3,True,True,nucleogov,endereço,https://acessoainformacao.abadiania.go.gov.br/cidadao/transparencia/mgservidores,https://www.abadiania.go.gov.br/
-5200134,GO,Acreúna,camara,5597,True,True,outra:amazonaws.com,endereço,https://nucleogov.s3.us-east-2.amazonaws.com/cm_acreuna/outros/f39a8f6cfab385164ac945ad8b500924.pdf,https://camaraacreuna.go.gov.br/
+5200134,GO,Acreúna,camara,5597,True,True,nucleogov,correção,https://acessoainformacao.camaraacreuna.go.gov.br/cidadao/transparencia/servidores_cnt,https://camaraacreuna.go.gov.br/
 5200134,GO,Acreúna,prefeitura,28,True,True,site-proprio,endereço,https://transparencia.acreuna.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://acreuna.go.gov.br/
 5200159,GO,Adelândia,camara,5601,True,True,megasoft,endereço,https://camaraadelandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://camaradeadelandia.go.gov.br/
 5200159,GO,Adelândia,prefeitura,32,True,True,nucleogov,assinatura,https://acessoainformacao.adelandia.go.gov.br/cidadao/transparencia/mgservidores,https://adelandia.go.gov.br
@@ -1566,7 +1566,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5208608,GO,Goianésia,prefeitura,1924,True,True,nucleogov,assinatura,https://acessoainformacao.goianesia.go.gov.br/cidadao/transparencia/sgservidores,https://goianesia.go.gov.br/
 5209101,GO,Goiatuba,camara,7501,True,True,nucleogov,assinatura,https://acessoainformacao.goiatuba.go.leg.br/cidadao/transparencia/sgservidores,https://goiatuba.go.leg.br/
 5209101,GO,Goiatuba,prefeitura,1932,True,True,nucleogov,assinatura,https://acessoainformacao.goiatuba.go.gov.br/cidadao/transparencia/sgservidores,https://goiatuba.go.gov.br
-5208905,GO,Goiás,camara,7499,True,True,outra:transparencia,endereço,transparencia/mgservidores?_ga=2.93034973.1311479512.1784914728-507421275.1784914728,https://camaragoias.go.gov.br/
+5208905,GO,Goiás,camara,7499,True,True,nucleogov,correção,https://acessoainformacao.camaragoias.go.gov.br/cidadao/transparencia/mgservidores,https://camaragoias.go.gov.br/
 5208905,GO,Goiás,prefeitura,1930,True,True,megasoft,endereço,https://cidadedegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://goias.go.gov.br/
 5208707,GO,Goiânia,camara,7495,True,True,outra:nucleogov.com.br,endereço,https://camaragoiania.nucleogov.com.br/cidadao/transparencia/servidores_cnt,https://www.goiania.go.leg.br/
 5208707,GO,Goiânia,prefeitura,1926,True,True,outra:bsit-br.com.br,endereço,https://goiania.bsit-br.com.br/portal/employee-transparency-simplified.jsf,https://www.goiania.go.gov.br/
@@ -1583,7 +1583,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5209606,GO,Heitoraí,camara,7621,True,True,nucleogov,assinatura,https://acessoainformacao.heitorai.go.leg.br/cidadao/transparencia/servidores_cnt,https://heitorai.go.leg.br/
 5209606,GO,Heitoraí,prefeitura,2052,True,True,site-proprio,endereço,https://heitorai.go.gov.br/transparencia/tabela-de-cargos.php,https://heitorai.go.gov.br/
 5209804,GO,Hidrolina,camara,7630,True,True,nucleogov,assinatura,https://acessoainformacao.hidrolina.go.leg.br/cidadao/transparencia/mgservidores,https://hidrolina.go.leg.br
-5209804,GO,Hidrolina,prefeitura,2061,True,True,outra:transparencia,endereço,transparencia/mgservidores,https://hidrolina.go.gov.br/
+5209804,GO,Hidrolina,prefeitura,2061,True,True,nucleogov,correção,https://acessoainformacao.hidrolina.go.gov.br/cidadao/transparencia/mgservidores,https://hidrolina.go.gov.br/
 5209705,GO,Hidrolândia,camara,7628,True,True,outra:sigep.com.br,endereço,https://camarahidrolandia.sigep.com.br/portal/employee-transparency.jsf,https://hidrolandia.go.leg.br
 5209705,GO,Hidrolândia,prefeitura,2059,False,False,outra:bsit-br.com.br,endereço,http://hidrolandia.bsit-br.com.br/portal/employee-transparency.jsf,https://www.hidrolandia.go.gov.br/
 5209903,GO,Iaciara,camara,7642,True,True,nucleogov,assinatura,https://acessoainformacao.iaciara.go.leg.br/cidadao/transparencia/servidores_cnt,https://iaciara.go.leg.br
@@ -1605,7 +1605,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5210406,GO,Itaberaí,camara,7857,True,True,nucleogov,assinatura,https://acessoainformacao.itaberai.go.leg.br/cidadao/transparencia/servidores_cnt,https://itaberai.go.leg.br/
 5210406,GO,Itaberaí,prefeitura,2288,True,True,nucleogov,assinatura,https://acessoainformacao.itaberai.go.gov.br/cidadao/transparencia/sgservidores,https://itaberai.go.gov.br
 5210562,GO,Itaguari,camara,7880,False,False,nucleogov,assinatura,https://acessoainformacao.itaguari.go.leg.br/cidadao/transparencia/mgservidores,https://www.itaguari.go.leg.br/
-5210562,GO,Itaguari,prefeitura,2311,True,True,outra:transparencia,endereço,transparencia/mgservidores,https://itaguari.go.gov.br/
+5210562,GO,Itaguari,prefeitura,2311,True,True,nucleogov,correção,https://acessoainformacao.itaguari.go.gov.br/cidadao/transparencia/mgservidores,https://itaguari.go.gov.br/
 5210604,GO,Itaguaru,camara,7881,True,True,nucleogov,assinatura,https://acessoainformacao.itaguaru.go.leg.br/cidadao/transparencia/mgservidores,https://itaguaru.go.leg.br
 5210604,GO,Itaguaru,prefeitura,2312,True,True,nucleogov,assinatura,https://acessoainformacao.itaguaru.go.gov.br/cidadao/transparencia/mgservidores,https://itaguaru.go.gov.br/
 5210802,GO,Itajá,camara,7893,True,True,nucleogov,assinatura,https://acessoainformacao.itaja.go.leg.br/cidadao/transparencia/servidores_cnt,https://itaja.go.leg.br
@@ -1729,7 +1729,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5216007,GO,Panamá,camara,9123,True,True,nucleogov,assinatura,https://acessoainformacao.panama.go.leg.br/cidadao/transparencia/servidores_cnt,https://www.panama.go.leg.br/
 5216007,GO,Panamá,prefeitura,3554,True,True,nucleogov,assinatura,https://acessoainformacao.panama.go.gov.br/cidadao/transparencia/servidores_cnt,https://panama.go.gov.br
 5216304,GO,Paranaiguara,camara,9160,True,True,nucleogov,assinatura,https://acessoainformacao.paranaiguara.go.leg.br/cidadao/transparencia/servidores_cnt,https://paranaiguara.go.leg.br
-5216304,GO,Paranaiguara,prefeitura,3591,True,True,outra:transparencia,endereço,transparencia/servidores_cnt,https://paranaiguara.go.gov.br/
+5216304,GO,Paranaiguara,prefeitura,3591,True,True,nucleogov,correção,https://acessoainformacao.paranaiguara.go.gov.br/cidadao/transparencia/servidores_cnt,https://paranaiguara.go.gov.br/
 5216403,GO,Paraúna,camara,9176,True,True,nucleogov,assinatura,https://acessoainformacao.camaraparauna.go.gov.br/cidadao/transparencia/mgservidores,https://www.camaraparauna.go.gov.br
 5216403,GO,Paraúna,prefeitura,3607,True,True,nucleogov,assinatura,https://acessoainformacao.parauna.go.gov.br/cidadao/transparencia/mgservidores,https://www.parauna.go.gov.br/
 5216452,GO,Perolândia,camara,9324,True,True,nucleogov,assinatura,https://acessoainformacao.perolandia.go.leg.br/cidadao/transparencia/servidores_cnt,https://perolandia.go.leg.br
@@ -1859,7 +1859,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5221908,GO,Varjão,camara,11010,True,True,nucleogov,assinatura,https://acessoainformacao.varjao.go.leg.br/cidadao/transparencia/servidores_cnt,https://www.varjao.go.leg.br
 5221908,GO,Varjão,prefeitura,5441,True,True,nucleogov,endereço,https://acessoainformacao.varjao.go.gov.br/cidadao/transparencia/servidores_cnt,https://varjao.go.gov.br
 5222005,GO,Vianópolis,camara,11057,True,True,nucleogov,assinatura,https://acessoainformacao.camaravianopolis.go.gov.br/cidadao/transparencia/mgservidores,https://camaravianopolis.go.gov.br/
-5222005,GO,Vianópolis,prefeitura,5488,True,True,outra:transparencia,endereço,transparencia/mgservidores,https://vianopolis.go.gov.br/
+5222005,GO,Vianópolis,prefeitura,5488,True,True,nucleogov,correção,https://acessoainformacao.vianopolis.go.gov.br/cidadao/transparencia/mgservidores,https://vianopolis.go.gov.br/
 5222054,GO,Vicentinópolis,camara,11061,True,True,site-proprio,endereço,https://www.camaravicentinopolis.go.gov.br/transparencia/api/recursos-humanos/servidores-autoridades-e-membros,https://www.camaravicentinopolis.go.gov.br/
 5222054,GO,Vicentinópolis,prefeitura,5492,True,True,nucleogov,endereço,https://acessoainformacao.vicentinopolis.go.gov.br/cidadao/transparencia/mgservidores,https://vicentinopolis.go.gov.br/
 5222203,GO,Vila Boa,camara,11073,True,True,nucleogov,assinatura,https://acessoainformacao.vilaboa.go.leg.br/cidadao/transparencia/folhas,https://vilaboa.go.leg.br

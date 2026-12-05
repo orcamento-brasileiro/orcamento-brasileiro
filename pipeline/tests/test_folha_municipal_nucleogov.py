@@ -133,9 +133,9 @@ class MegaFalso:
         return 404, b""
 
 
-def roda(responder, meses=2, status=200, mega=None):
+def roda(responder, meses=2, status=200, mega=None, orgao=ORGAO):
     http = HttpFalso(responder, status)
-    return ng.coletar(ORGAO, meses, ng.NucleoGov(ng.base_do_link(ORGAO["link"]), http), mega or SemRede()), http
+    return ng.coletar(orgao, meses, ng.NucleoGov(ng.base_do_link(ORGAO["link"]), http), mega or SemRede()), http
 
 
 class Eleito(unittest.TestCase):
@@ -167,7 +167,7 @@ class Megasoft(unittest.TestCase):
 
 class ServidoresCnt(unittest.TestCase):
     def test_folha_mensal_e_sem_assessor(self):
-        (linhas, resumo), _ = roda(cnt, meses=1)
+        (linhas, resumo), _ = roda(cnt, meses=1, orgao={**ORGAO, "orgao": "camara"})  # folha de vereadores
         self.assertEqual(resumo["consulta"], "servidores_cnt")
         self.assertEqual(sorted((x.nome, x.bruto) for x in linhas), [("CÉSAR", 6857.4), ("MARIA", 9000.0)])
         self.assertEqual({x.mandato for x in linhas}, {"vereador"})
@@ -177,7 +177,7 @@ class ServidoresCnt(unittest.TestCase):
         velho = ng.PAGINA
         ng.PAGINA = 1
         try:
-            (linhas, _), _ = roda(cnt, meses=1)
+            (linhas, _), _ = roda(cnt, meses=1, orgao={**ORGAO, "orgao": "camara"})
         finally:
             ng.PAGINA = velho
         self.assertEqual(len(linhas), 2)

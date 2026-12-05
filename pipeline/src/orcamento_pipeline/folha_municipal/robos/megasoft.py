@@ -233,11 +233,15 @@ def ler_folha(cliente, meses: int, cargos: list[dict]):
 def montar(orgao: dict, empresa: str, modulo: str, ultimo, por_mes: dict, fonte: str) -> tuple[list[Linha], dict]:
     """Uma Linha por pessoa e mês (a folha mensal) e o resumo para o estado."""
     hoje = date.today().isoformat()
+    # a Câmara só paga vereador e a prefeitura só prefeito e vice: alguns portais de Câmara mostram a folha da
+    # prefeitura (Itaguari, Campestre de Goiás), e esses nomes não podem entrar como se fossem da Câmara
+    do_orgao = {"vereador"} if orgao["orgao"] == "camara" else {"prefeito", "vice-prefeito"}
     out = []
     for (ano, mes), regs in sorted(por_mes.items(), reverse=True):
         grupos: dict[tuple, list[dict]] = {}
         for r in regs:
-            if eleito(r["cargo"] or "") and _num(r["bruto"]) is not None and r["pago"].upper() != "NÃO PAGO":
+            if (eleito(r["cargo"] or "") in do_orgao and _num(r["bruto"]) is not None
+                    and r["pago"].upper() != "NÃO PAGO"):
                 grupos.setdefault((r["id"], (r["nome"] or "").strip(), r["cargo"].strip()), []).append(r)
         for (_, nome, cargo), rs in grupos.items():
             mensal = [r for r in rs if not r["folha"] or _MENSAL.search(r["folha"])]

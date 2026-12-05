@@ -119,6 +119,16 @@ class Megasoft(unittest.TestCase):
         self.assertFalse(ms.confere({"cidade": "Implantacao", "uf": "TO", "tituloDoTopo": "Prefeitura de"},
                                     orgao("Adelândia", "GO", "camara", ""), "camaraadelandia"))
 
+    def test_camara_nao_leva_prefeito(self):
+        regs = [{"nome": "PREF", "cargo": "PREFEITO MUNICIPAL", "bruto": 20000, "liquido": 15000, "situacao": "Ativo",
+                 "pago": "PAGO", "folha": "", "id": 1},
+                {"nome": "VER", "cargo": "VEREADOR", "bruto": 9000, "liquido": 7000, "situacao": "Ativo",
+                 "pago": "PAGO", "folha": "", "id": 2}]
+        cam, _ = ms.montar(orgao("Itaguari", "GO", "camara", ""), "nucleogov", "megasoft", (2026, 11), {(2026, 11): regs}, "f")
+        pref, _ = ms.montar(orgao("Itaguari", "GO", "prefeitura", ""), "nucleogov", "megasoft", (2026, 11), {(2026, 11): regs}, "f")
+        self.assertEqual([x.nome for x in cam], ["VER"])
+        self.assertEqual([x.nome for x in pref], ["PREF"])
+
     def test_eleito_agente_politico(self):
         self.assertEqual(ms.eleito("AGENTE POLITICO (PREFEITO)"), "prefeito")
         self.assertEqual(ms.eleito("AGENTE POLITICO I (VICE-PREFEITO)"), "vice-prefeito")

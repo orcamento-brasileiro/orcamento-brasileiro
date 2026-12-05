@@ -9749,8 +9749,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3509403,SP,Cajuru,prefeitura,901,False,False,outra:etransparencia.com.br,correção,https://transparencia.cajuru.sp.gov.br/tdaportalclient.aspx?418,https://www.cajuru.sp.gov.br/
 3509452,SP,Campina do Monte Alegre,camara,6513,True,True,site-proprio,endereço,https://www.cmcampinamtealegre.sp.gov.br/?pag=T1RjPU9EZz1PVFU9T0dVPU9HST1PVEE9T0dFPU9HRT0=&idmenu=11,https://www.cmcampinamtealegre.sp.gov.br/?pag=#
 3509452,SP,Campina do Monte Alegre,prefeitura,944,True,True,site-proprio,endereço,https://transparencia.campinadomontealegre.sp.gov.br/resultado-recursoshumanos,https://www.campinadomontealegre.sp.gov.br/
-3509502,SP,Campinas,camara,6518,True,True,site-camara,endereço,https://transparencia.campinas.sp.leg.br/recursos-humanos/remuneracao-de-servidores/,https://www.campinas.sp.leg.br/pagina_inicial
-3509502,SP,Campinas,prefeitura,949,False,False,site-proprio,endereço,https://remuneracoes-pmc.campinas.sp.gov.br/publico,https://campinas.sp.gov.br/
+3509502,SP,Campinas,camara,6518,True,True,campinas,correção,https://transparencia.campinas.sp.leg.br/recursos-humanos/remuneracao-de-servidores/,https://www.campinas.sp.leg.br/pagina_inicial
+3509502,SP,Campinas,prefeitura,949,False,False,campinas,correção,https://remuneracoes-pmc.campinas.sp.gov.br/publico,https://campinas.sp.gov.br/
 3509601,SP,Campo Limpo Paulista,camara,6546,True,True,outra:cidade360.cloud,endereço,https://webapp1-campolimpopaulista.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camaracampolimpo.sp.gov.br/
 3509601,SP,Campo Limpo Paulista,prefeitura,977,True,True,outra:cidade360.cloud,endereço,https://webapp1-campolimpopaulista.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://campolimpopaulista.sp.gov.br/
 3509809,SP,Campos Novos Paulista,camara,6563,True,True,outra:transparenciacidadao.com.br,endereço,https://transparenciacidadao.com.br/faces/paginas/rh_novo.xhtml?idCidade=37,https://www.cmcamposnovos.sp.gov.br/
@@ -9958,7 +9958,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3518701,SP,Guarujá,camara,7602,False,False,outra:geosiap.net.br,endereço,https://cmguaruja.geosiap.net.br/cmguaruja/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.camaraguaruja.sp.gov.br/
 3518701,SP,Guarujá,prefeitura,2033,True,True,outra:etransparencia.com.br,correção,https://transparencia.guaruja.sp.gov.br/tdaportalclient.aspx?418,https://www.guaruja.sp.gov.br/
 3518800,SP,Guarulhos,camara,7604,True,True,betha,endereço,https://transparencia.betha.cloud/#/46wMLySRDZ2HgMfzt6LipQ==/consulta/65499,https://www.guarulhos.sp.leg.br/
-3518800,SP,Guarulhos,prefeitura,2035,True,True,site-proprio,endereço,https://www.guarulhos.sp.gov.br/transparencia/funcionalismo,https://www.guarulhos.sp.gov.br/
+3518800,SP,Guarulhos,prefeitura,2035,True,True,guarulhos,correção,https://www.guarulhos.sp.gov.br/transparencia/funcionalismo,https://www.guarulhos.sp.gov.br/
 3517703,SP,Guará,camara,7567,True,True,site-proprio,correção,https://camaraguara.sp.gov.br,camaraguara.sp.gov.br
 3517703,SP,Guará,prefeitura,1998,True,True,fiorilli,correção,https://servicos.guara.sp.gov.br/Transparencia/?AcessoIndividual=LnkServidores,https://www.guara.sp.gov.br/site/
 3518859,SP,Guatapará,camara,7606,True,True,fora-do-ar,visita,http://200.153.101.18:5656/transparencia/,https://www.guatapara.sp.leg.br/
@@ -10508,7 +10508,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3543303,SP,Ribeirão Pires,camara,9745,True,False,site-proprio,endereço,https://www.camararp.sp.gov.br/imprensa/transparencia/Cargos-e-Salarios,https://www.camararp.sp.gov.br/
 3543303,SP,Ribeirão Pires,prefeitura,4176,True,True,smarapd,endereço,https://transparencia-ribeiraopires.smarapd.com.br/#/dinamico/pagamentos/pagamentoaservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.ribeiraopires.sp.gov.br/
 3543402,SP,Ribeirão Preto,camara,9746,True,True,site-proprio,endereço,https://www.camararibeiraopreto.sp.gov.br/consulta-remuneracao,https://www.camararibeiraopreto.sp.gov.br/
-3543402,SP,Ribeirão Preto,prefeitura,4177,True,True,site-proprio,endereço,https://www.ribeiraopreto.sp.gov.br/administracao/quadro-funcional-salarios-completo,https://www.ribeiraopreto.sp.gov.br/portal/
+3543402,SP,Ribeirão Preto,prefeitura,4177,True,True,ribeiraopreto,correção,https://www.ribeiraopreto.sp.gov.br/administracao/quadro-funcional-salarios-completo,https://www.ribeiraopreto.sp.gov.br/portal/
 3543204,SP,Ribeirão do Sul,camara,9743,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=24,https://www.cmribeiraodosul.sp.gov.br/
 3543204,SP,Ribeirão do Sul,prefeitura,4174,True,True,outra:transparenciacidadao.com.br,correção,http://www.transparenciacidadao.com.br/PortalDaTransparencia/?idCidade=8,https://www.ribeiraodosul.sp.gov.br/
 3543238,SP,Ribeirão dos Índios,camara,9742,True,True,site-proprio,correção,https://www.cmri.sp.gov.br/?pag=,https://www.cmri.sp.gov.br/?pag=
@@ -10606,7 +10606,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3547700,SP,Santo Anastácio,camara,10101,True,True,fiorilli,endereço,http://186.233.125.85:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarasantoanastacio.sp.gov.br/
 3547700,SP,Santo Anastácio,prefeitura,4532,True,True,fiorilli,correção,https://transparencia.santoanastacio.sp.gov.br/transparencia/,https://www.santoanastacio.sp.gov.br/
 3547809,SP,Santo André,camara,10103,True,True,outra:presconinformatica.com.br,endereço,"https://gpmodsantoandre.presconinformatica.com.br/GPMODSTA/f?p=109:7:774233183342::NO::P7_CONSULTA,MENU:6",https://www.cmsandre.sp.gov.br/
-3547809,SP,Santo André,prefeitura,4534,True,True,site-proprio,endereço,https://www.santoandre.sp.gov.br/transparencia/wp_psa_folha_v3/index.php#,https://web.santoandre.sp.gov.br/
+3547809,SP,Santo André,prefeitura,4534,True,True,santoandre,correção,https://www.santoandre.sp.gov.br/transparencia/wp_psa_folha_v3/index.php,https://web.santoandre.sp.gov.br/
 3547908,SP,Santo Antônio da Alegria,camara,10106,True,True,fiorilli,correção,http://170.254.76.192:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.santoantoniodaalegria.sp.leg.br/
 3547908,SP,Santo Antônio da Alegria,prefeitura,4537,True,True,outra:etransparencia.com.br,correção,https://transparencia.santoantoniodaalegria.sp.gov.br/TDAPortalClient.aspx?417,https://santoantoniodaalegria.sp.gov.br/site/
 3548005,SP,Santo Antônio de Posse,camara,10116,False,False,sem-link,endereço,,
@@ -10646,7 +10646,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3552106,SP,Socorro,camara,10645,True,True,betha,endereço,https://transparencia.betha.cloud/#/qAUzOqUs6ULd-Orj4hpVjA==/consulta/323905,https://www.socorro.sp.leg.br/
 3552106,SP,Socorro,prefeitura,5076,True,False,betha,endereço,https://transparencia.betha.cloud/#/tKlXuajIGypoR96RZoPlkg==/consulta/322033,https://www.socorro.sp.gov.br/
 3552205,SP,Sorocaba,camara,10656,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/sorocaba.camara.sp/TDAPortalClient.aspx?413,https://www.camarasorocaba.sp.gov.br/
-3552205,SP,Sorocaba,prefeitura,5087,True,True,site-proprio,endereço,https://transparencia.sorocaba.sp.gov.br/,https://www.sorocaba.sp.gov.br/
+3552205,SP,Sorocaba,prefeitura,5087,True,True,outra:etransparencia.com.br,correção,https://transparencia.sorocaba.sp.gov.br/tdaportalclient.aspx?418,https://www.sorocaba.sp.gov.br/
 3552304,SP,Sud Mennucci,camara,10665,True,True,site-proprio,endereço,https://camarasudmennucci.sp.gov.br/,www.camaramunicipaldesudmennucci.sp.gov.br
 3552304,SP,Sud Mennucci,prefeitura,5096,True,True,fiorilli,endereço,http://200.152.89.34:8079/Transparencia/?AcessoIndividual=LnkServidores,https://www.sudmennucci.sp.gov.br/portal/
 3552403,SP,Sumaré,camara,10668,True,True,outra:citynex.com.br,endereço,"https://gpmodsumare.citynex.com.br/GPMODSMR/f?p=109:7:4699450271371::NO::P7_CONSULTA,MENU:6",https://www.camarasumare.sp.gov.br/
@@ -10657,8 +10657,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3552551,SP,Suzanápolis,prefeitura,5104,True,True,fiorilli,endereço,http://45.180.40.151:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.suzanapolis.sp.gov.br/index
 3548609,SP,São Bento do Sapucaí,camara,10158,True,True,fiorilli,endereço,http://sbsamendola.ddns.net:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarasbs.sp.gov.br/
 3548609,SP,São Bento do Sapucaí,prefeitura,4589,True,True,outra:amendolaeamendola.com.br,endereço,https://saobento.amendolaeamendola.com.br/transparencia/?AcessoIndividual=LnkServidores,https://saobentodosapucai.sp.gov.br/
-3548708,SP,São Bernardo do Campo,camara,10165,True,False,site-proprio,endereço,https://trp.camarasbc.sp.gov.br/#,https://www.camarasbc.sp.gov.br/
-3548708,SP,São Bernardo do Campo,prefeitura,4596,True,True,site-proprio,endereço,https://www.saobernardo.sp.gov.br/web/transparencia/gastos-com-pessoal,https://www.saobernardo.sp.gov.br
+3548708,SP,São Bernardo do Campo,camara,10165,True,False,saobernardo,correção,https://trp.camarasbc.sp.gov.br/,https://www.camarasbc.sp.gov.br/
+3548708,SP,São Bernardo do Campo,prefeitura,4596,True,True,saobernardo,correção,https://www.saobernardo.sp.gov.br/web/transparencia/gastos-com-pessoal,https://www.saobernardo.sp.gov.br
 3548807,SP,São Caetano do Sul,camara,10172,True,True,smarapd,endereço,https://transparencia-cmsaocaetanodosul.smarapd.com.br/#/dinamico/pagamentos/pagamentoservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=100&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.camarascs.sp.gov.br/
 3548807,SP,São Caetano do Sul,prefeitura,4603,True,True,smarapd,endereço,https://transparencia-saocaetanodosul.smarapd.com.br/#/dinamico/17/pagamentoaservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%,https://www.saocaetanodosul.sp.gov.br/home
 3548906,SP,São Carlos,camara,10174,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/saocarlos.camara.sp/tdaportalclient.aspx?418,https://camarasaocarlos.sp.gov.br/artigo/?ent=70792&p=feed
@@ -10674,9 +10674,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3549706,SP,São José do Rio Pardo,camara,10355,True,True,ipm,assinatura,https://camarasjriopardo.sp.gov.br/doc/?doc=1341,https://camarasjriopardo.sp.gov.br/artigo/?ent=70952&p=feed
 3549706,SP,São José do Rio Pardo,prefeitura,4786,True,True,ipm,endereço,https://saojosedoriopardo.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://saojosedoriopardo.sp.gov.br/
 3549805,SP,São José do Rio Preto,camara,10356,True,True,site-camara,endereço,https://riopreto.sp.leg.br/ContaPublica/Listar/1265,https://www.riopreto.sp.leg.br/
-3549805,SP,São José do Rio Preto,prefeitura,4787,True,True,site-proprio,endereço,https://riopreto.sp.gov.br/transparencia/pessoal/remuneracao,https://www.riopreto.sp.gov.br/
+3549805,SP,São José do Rio Preto,prefeitura,4787,True,True,riopreto,correção,https://riopreto.sp.gov.br/transparencia/pessoal/remuneracao,https://www.riopreto.sp.gov.br/
 3549904,SP,São José dos Campos,camara,10360,True,True,outra:geosiap.net.br,correção,https://portal.camarasjc.sp.gov.br/cmsjc/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.camarasjc.sp.gov.br/
-3549904,SP,São José dos Campos,prefeitura,4791,True,True,site-proprio,endereço,https://www.sjc.sp.gov.br/servicos/governanca/portal-da-transparencia/recursos-humanos/consulta-de-salarios/,https://www.sjc.sp.gov.br/
+3549904,SP,São José dos Campos,prefeitura,4791,True,True,saojosedoscampos,correção,https://www.sjc.sp.gov.br/servicos/governanca/portal-da-transparencia/recursos-humanos/consulta-de-salarios/,https://www.sjc.sp.gov.br/
 3549102,SP,São João da Boa Vista,camara,10256,True,True,interlegis,assinatura,https://www.saojoaodaboavista.sp.leg.br/links-auxiliares/despesas-com-servidores,https://www.saojoaodaboavista.sp.leg.br/
 3549102,SP,São João da Boa Vista,prefeitura,4687,True,True,smarapd,endereço,https://transparencia-saojoaodaboavista.smarapd.com.br/#/dinamico/servidor/pagamentoservidores?periodicidade=MENSAL&periodo=MAIO&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://saojoao.sp.gov.br/
 3549201,SP,São João das Duas Pontes,camara,10265,True,True,fiorilli,correção,https://srv.sjduaspontes.sp.gov.br/transparenciaCAMARA/Default.aspx?AcessoIndividual=LnkServidores,https://cmsaojoaoddpontes.sp.gov.br/

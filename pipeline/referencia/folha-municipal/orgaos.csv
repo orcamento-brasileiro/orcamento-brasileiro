@@ -321,8 +321,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1302504,AM,Manacapuru,prefeitura,2880,True,True,betha,endereço,https://transparencia.betha.cloud/#/c__jWVln4DUOYDYfhXSJnA==/consultas/26547,https://www.manacapuru.am.gov.br/
 1302553,AM,Manaquiri,camara,8451,False,False,site-proprio,endereço,https://camarademanaquiri.am.gov.br/folha-de-pagamento/,https://camarademanaquiri.am.gov.br/
 1302553,AM,Manaquiri,prefeitura,2882,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/manaquiri/t/servidores-publicos,https://manaquiri.am.gov.br/
-1302603,AM,Manaus,camara,8453,True,True,site-proprio,endereço,https://www.cmm.am.gov.br/transparencia/#remuneracao-nominal-servidores,https://www.cmm.am.gov.br/
-1302603,AM,Manaus,prefeitura,2884,True,True,site-proprio,endereço,https://transparencia.manaus.am.gov.br/transparencia/v2/#/servidores/pessoal,https://www.manaus.am.gov.br/
+1302603,AM,Manaus,camara,8453,True,True,manaus,correção,https://www.cmm.am.gov.br/transparencia/#remuneracao-nominal-servidores,https://www.cmm.am.gov.br/
+1302603,AM,Manaus,prefeitura,2884,True,True,manaus,correção,https://transparencia.manaus.am.gov.br/transparencia/v2/#/servidores/pessoal,https://www.manaus.am.gov.br/
 1302702,AM,Manicoré,camara,8465,True,True,sem-consulta,correção,https://am-cmmanicore.oliveiraegois.com.br/transparencia/recursos-humanos/remuneracao,https://www.manicore.am.leg.br/
 1302702,AM,Manicoré,prefeitura,2896,True,False,outra:perseusdata2.com,endereço,https://www.perseusdata2.com/manicore/servidor/#1FczUj6CiyOpbv7yq_Tr694vyz8u68Ljg,https://manicore.am.gov.br/
 1302801,AM,Maraã,camara,8475,True,True,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2181g106/,https://camaramaraa.am.gov.br/
@@ -1064,8 +1064,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2927200,BA,Ruy Barbosa,prefeitura,,,,outra:io.org.br,correção,https://portal.io.org.br/ba/ruybarbosa/leis-atos-normativos,https://www.ruybarbosa.ba.gov.br/
 2927309,BA,Salinas da Margarida,camara,,,,outra:sudoesteinformatica.com.br,correção,https://transparencia.sudoesteinformatica.com.br/portalCmSalinas/,https://camarasalinasdamargarida.ba.gov.br/
 2927309,BA,Salinas da Margarida,prefeitura,4315,True,True,fora-do-ar,visita,https://transparencia.salinasdasmargaridas.ba.gov.br/cargos,https://www.salinasdamargarida.ba.gov.br/
-2927408,BA,Salvador,camara,9900,True,True,site-proprio,endereço,https://www.cms.ba.gov.br/uploads/rh/EFETIVOS%20E%20CARGOS%20EM%20COMISSAO%20NOVEMBRO%202025.pdf,https://www.cms.ba.gov.br/
-2927408,BA,Salvador,prefeitura,4331,False,False,site-proprio,endereço,https://transparencia.salvador.ba.gov.br/#/PessoalDadosAbertos,https://salvador.ba.gov.br/
+2927408,BA,Salvador,camara,9900,True,True,salvador,correção,https://www.cms.ba.gov.br/transparencia/recursos-humanos,https://www.cms.ba.gov.br/
+2927408,BA,Salvador,prefeitura,4331,False,False,salvador,correção,https://transparencia.salvador.ba.gov.br/#/RemuneracaoDadosFuncionais,https://salvador.ba.gov.br/
 2927606,BA,Santa Brígida,camara,9925,True,True,site-camara,visita,https://transparencia.camarasantabrigida.ba.gov.br/,https://camarasantabrigida.ba.gov.br/
 2927606,BA,Santa Brígida,prefeitura,4356,True,True,site-proprio,endereço,https://portaldatransparencia.santabrigida.ba.gov.br/folha-pagamento,http://www.santabrigida.ba.gov.br/
 2927507,BA,Santa Bárbara,camara,,,,outra:transparenciaoficialba.com.br,correção,https://cmsantabarbara.transparenciaoficialba.com.br/pagina?ref=home,https://camarasantabarbara.ba.gov.br/
@@ -1347,8 +1347,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2304301,CE,Farias Brito,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll?entcod=149,https://fariasbrito.ce.gov.br/
 2304350,CE,Forquilha,camara,7398,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230435002/foff/listar-por/funcionarios/202604,https://www.camaraforquilha.ce.gov.br/
 2304350,CE,Forquilha,prefeitura,1829,True,True,assesi,assinatura,https://www.forquilha.ce.gov.br/recursoshumanos.php,https://www.forquilha.ce.gov.br/
-2304400,CE,Fortaleza,camara,7400,True,True,site-proprio,endereço,https://portaltransparencia.cmfor.ce.gov.br/servidores/remuneracao,https://www.cmfor.ce.gov.br/home
-2304400,CE,Fortaleza,prefeitura,1831,True,True,site-proprio,endereço,https://dados.fortaleza.ce.gov.br/dataset/servidores,https://www.fortaleza.ce.gov.br/
+2304400,CE,Fortaleza,camara,7400,True,True,fortaleza,correção,https://portaltransparencia.cmfor.ce.gov.br/servidores/remuneracao,https://www.cmfor.ce.gov.br/home
+2304400,CE,Fortaleza,prefeitura,1831,True,True,fortaleza,correção,https://dados.fortaleza.ce.gov.br/dataset/servidores,https://www.fortaleza.ce.gov.br/
 2304459,CE,Fortim,camara,7404,True,True,assesi,assinatura,https://www.fortim.ce.leg.br/folhadepagamento.php,https://www.fortim.ce.leg.br/
 2304459,CE,Fortim,prefeitura,1835,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230445901/foff/listar-por/funcionarios/,https://www.fortim.ce.gov.br/
 2304509,CE,Frecheirinha,camara,7424,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230450902/foff/listar-por/funcionarios/202602,https://camarafrecheirinha.ce.gov.br/
@@ -5813,8 +5813,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2611507,PE,Quipapá,prefeitura,4083,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=34&mgmenu=21020,https://quipapa.pe.gov.br
 2611533,PE,Quixaba,camara,9657,True,True,idata,assinatura,http://quixaba.pe.leg.br/transparencia/servidores/folha-pagamentos/servidoresAtivos,https://quixaba.pe.leg.br/
 2611533,PE,Quixaba,prefeitura,4088,False,False,site-proprio,correção,https://quixaba.pe.gov.br/transparencia,https://quixaba.pe.gov.br/
-2611606,PE,Recife,camara,9678,True,True,interlegis,assinatura,https://transparencia.recife.pe.leg.br/rh/servidores/remuneracao,https://www.recife.pe.leg.br/
-2611606,PE,Recife,prefeitura,4109,True,True,site-proprio,endereço,https://transparencia.recife.pe.gov.br//codigos/web/remuneracaoServidores/remuneracaoServidores.php,https://www2.recife.pe.gov.br/
+2611606,PE,Recife,camara,9678,True,True,recife,correção,https://transparenciacamara.recife.pe.gov.br/codigos/web/camara/remuneracaoServidores.php,https://www.recife.pe.leg.br/
+2611606,PE,Recife,prefeitura,4109,True,True,recife,correção,https://transparencia.recife.pe.gov.br/codigos/web/remuneracaoServidores/remuneracaoServidores.php,https://www2.recife.pe.gov.br/
 2611705,PE,Riacho das Almas,camara,9716,True,True,fora-do-ar,visita,https://transparencia.riachodasalmas.pe.leg.br/app/pe/riacho-das-almas/2/servidores/remuneracao-dos-servidores,https://riachodasalmas.pe.leg.br/
 2611705,PE,Riacho das Almas,prefeitura,4147,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=180&mgmenu=21020,https://cloud.tenosoft.com.br/portal/pt_conexao/pt_conexao.php?appURL=p_index&entidade=180
 2611804,PE,Ribeirão,camara,9733,True,True,fora-do-ar,visita,https://transparencia.ribeirao.pe.leg.br/app/pe/ribeirao/2/servidores/remuneracao-dos-servidores,https://ribeirao.pe.leg.br/

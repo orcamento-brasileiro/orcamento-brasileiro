@@ -2811,8 +2811,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3106655,MG,Berizal,prefeitura,609,True,True,outra:cidadesmg.com.br,endereço,https://pmberizal.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://berizal.mg.gov.br/
 3106606,MG,Bertópolis,camara,6185,True,False,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/menu,https://camarabertopolis.mg.gov.br
 3106606,MG,Bertópolis,prefeitura,616,True,False,site-proprio,endereço,https://www.bertopolis.mg.gov.br/transparencia/folhas-de-pagamento/detalhes?IDE_FLPGO_id=293&ano=2026,https://www.bertopolis.mg.gov.br/
-3106705,MG,Betim,camara,6189,True,True,site-proprio,endereço,https://www.camarabetim.mg.gov.br/Transpar%C3%AAncia/Execu%C3%A7%C3%A3o%20Or%C3%A7ament%C3%A1ria/Informa%C3%A7%C3%A3o%20de%20pessoal%20civil%20e%20encargos/Remunera%C3%A7%C3%A3o?returnUrl=Transpar%C3%AAncia/Execu%C3%A7%C3%A3o%20Or%C3%A7ament%C3%A1ria/Informa%C3%A7%C3%A3o%20de%20pessoal%20civil%20e%20encargos%3Fa%3D0,https://www.camarabetim.mg.gov.br/
-3106705,MG,Betim,prefeitura,620,True,True,site-proprio,endereço,https://servicos.betim.mg.gov.br/transparencia/#/gestao-pessoas,https://www.betim.mg.gov.br/
+3106705,MG,Betim,camara,6189,True,True,betim,correção,https://www.camarabetim.mg.gov.br/downloads/Transparencia/pessoal/despesas/,https://www.camarabetim.mg.gov.br/
+3106705,MG,Betim,prefeitura,620,True,True,betim,correção,https://servicos.betim.mg.gov.br/transparencia/#/gestao-pessoas/remuneracao-pmb,https://www.betim.mg.gov.br/
 3106804,MG,Bias Fortes,camara,6191,True,True,siplan,endereço,https://cm-biasfortes.publicacao.siplanweb.com.br/pessoal/detalhamentos/1280_2?exercicio=2026&mes=3,https://camarabiasfortes.mg.gov.br/
 3106804,MG,Bias Fortes,prefeitura,622,True,True,siplan,endereço,https://pm-biasfortes.publicacao.siplanweb.com.br/pessoal,https://www.biasfortes.mg.gov.br/
 3106903,MG,Bicas,camara,6192,True,False,siplan,endereço,https://cm-bicas.publicacao.siplanweb.com.br/pessoal,https://www.bicas.mg.leg.br/
@@ -3075,8 +3075,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3118403,MG,Conselheiro Pena,prefeitura,1367,True,True,memory,endereço,https://ilai.memory.com.br/#/99CJHD/1/share?resource=public/pessoal/gastopessoal,https://www.conselheiropena.mg.gov.br/
 3118502,MG,Consolação,camara,6937,True,True,outra:adpmnet.com.br,endereço,http://www.adpmnet.com.br/index.php?option=com_contpubl&submenu=1&cnpj=2403436000157&idreg=&tpformtab=jos_coputvcb1&tpformpdf=51&tpform=2&idorg=61&dsorg=C%C3%A2mara%20Municipal%20de%20Consola%C3%A7%C3%A3o&dsufe=Estado%20de%20Minas%20Gerais&brasao=P311850.GIF&titulo=Remunera%C3%A7%C3%A3o%20Mensal%20dos%20Servidores%20P%C3%BAblicos&idtpc=0&nome_mat=1&nao_proventos=0&nao_descontos=0,https://www.camaraconsolacao.mg.gov.br/
 3118502,MG,Consolação,prefeitura,1368,True,False,site-proprio,endereço,https://www.consolacao.mg.gov.br/,https://www.consolacao.mg.gov.br/
-3118601,MG,Contagem,camara,6939,True,False,site-proprio,endereço,http://www.cmc.mg.gov.br/transparencia/transparencia/,https://www.cmc.mg.gov.br/
-3118601,MG,Contagem,prefeitura,1370,True,True,site-proprio,endereço,https://maxnet.contagem.mg.gov.br/PortalTransparenciaSm/remuFunc.html?chave=9897b1e8e133e3e774e3b5afb0b47536,https://portal.contagem.mg.gov.br/
+3118601,MG,Contagem,camara,6939,True,False,contagem,correção,https://www.cmc.mg.gov.br/transparencia/control_folha/,https://www.cmc.mg.gov.br/
+3118601,MG,Contagem,prefeitura,1370,True,True,contagem,correção,https://maxnet.contagem.mg.gov.br/PortalTransparenciaSm/remuFunc.html?chave=9897b1e8e133e3e774e3b5afb0b47536,https://portal.contagem.mg.gov.br/
 3118700,MG,Coqueiral,camara,6942,True,True,outra:portalfacil.com.br,endereço,https://cmcoqueiraltp.portalfacil.com.br/servidores-por-cargos,https://coqueiral.mg.leg.br/
 3118700,MG,Coqueiral,prefeitura,1373,True,True,outra:portalfacil.com.br,endereço,https://coqueiraltp.portalfacil.com.br/servidores-por-nomes,https://www.coqueiral.mg.gov.br/
 3118809,MG,Coração de Jesus,camara,6946,True,True,outra:cidadesmg.com.br,endereço,https://cmcoracaodejesus.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.camaracoracaodejesus.mg.gov.br
@@ -3505,8 +3505,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3136306,MG,João Pinheiro,prefeitura,2595,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.joaopinheiro.mg.gov.br/
 3136652,MG,Juatuba,camara,8189,True,True,outra:portaltransp.com.br,endereço,https://portaltransp.com.br/remuneracao/consulta-ao-servidor/?data=cjtb&valuable=2026,https://cmjuatuba.mg.gov.br/
 3136652,MG,Juatuba,prefeitura,2620,True,True,outra:portaltransp.com.br,endereço,https://portaltransp.com.br/remuneracao/servidores/?data=pjtb&valuable=2026,https://www.juatuba.mg.gov.br/
-3136702,MG,Juiz de Fora,camara,8199,True,True,site-proprio,endereço,https://www.camarajf.mg.gov.br/transparencia/remuneracaoServidores.php,https://www.camarajf.mg.gov.br/
-3136702,MG,Juiz de Fora,prefeitura,2630,True,True,site-proprio,correção,https://www.pjf.mg.gov.br/transparencia/servidores/pesquisar.php?orgao_pesq=PJF,https://www.pjf.mg.gov.br
+3136702,MG,Juiz de Fora,camara,8199,True,True,juizdefora,correção,https://www.camarajf.mg.gov.br/transparencia/remuneracaoServidores.php,https://www.camarajf.mg.gov.br/
+3136702,MG,Juiz de Fora,prefeitura,2630,True,True,juizdefora,correção,https://www.pjf.mg.gov.br/transparencia/servidores/pesquisar.php?orgao_pesq=PJF,https://www.pjf.mg.gov.br
 3136801,MG,Juramento,camara,8216,True,True,outra:contassconsultoria.com.br,endereço,https://transparencia.cmjuramento.contassconsultoria.com.br:8443/folhadepagamentos?name=Folha%20de%20Pagamento,https://www.juramento.mg.leg.br/
 3136801,MG,Juramento,prefeitura,2647,True,True,site-proprio,visita,https://juramento.mg.gov.br/transparencia/,https://juramento.mg.gov.br/
 3136900,MG,Juruaia,camara,8223,True,False,portaltp,correção,https://cmjuruaia-mg.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.juruaia.cam.mg.gov.br/
@@ -4316,7 +4316,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3170107,MG,Uberaba,camara,10925,False,False,outra:sonner.com.br,correção,https://cidadao.camarauberaba.mg.gov.br/portalcidadao/#78c3e513dd43cb27d8a3e2f376196ffc656d7ea577b2c6fbcf18dd69678%C4%B6%C4%B07a7900cb%C4%B0333f814f16504f332380ed7d4c1e393c3e452e4a7828a5d7f66a3329cd13abdaa4a0e122195757b11826994f445371450cda9e679eada45f7e698354c5947bc5857fc0dd6c0cd1098baede0c01bffed18c6f94d30cea2165ec32759cd79fc36dc2a9e941a3e887062fc8d475e6f55bd3436a447f0d8c7ddca640133b06d239197686ce48fac45e130d5fb4a17c76a1ea1aab714243306335760be95015f1a0db055f5c5240fbd07296300c3e1e455a20214e011175da73a2a27020075f478b16f0e9fa35c27fc9b0d4c12f226c,https://portal.camarauberaba.mg.gov.br/
 3170107,MG,Uberaba,prefeitura,5356,True,True,outra:sonner.com.br,correção,https://prefeitura.uberaba.mg.gov.br/portalcidadao/#78c3e513dd43cb27d8a3e2f376196ffc656d7ea577b2c6fbfded70f09916%C4%B5%C5%A640362a4f%C4%B256bcfe7b3d5b9eb%C4%B6760102%C4%B978a00c9654e5613988274fb82ffffd7d682f44ca419d266147bae2ba03ed7869a1804a28e05f02ab74293cec962bfc38e3e6a9dd4e28ae856e08930314d848c34470150a7b27424d1f0cdabb72cdb4d8463c102ff7ed3acc9c6d9fa6c645aabd98c0297335bdedc9c3823bb4f5c9adcc77f3be84d1719f7ad73520654f15f2b0cdc40fa95eb6f53a67a5225edab7127cf7ab8cad2363f713d921c17049101d29f6504c0fd8f28941e3a5243f94147fbe882854a2dc4b3509dbeb42d78c3b38106706142bcb94566188eb5a57e5d912a1eba6f92662fcd170ca,https://portal.uberaba.mg.gov.br/
 3170206,MG,Uberlândia,camara,10926,True,True,interlegis,assinatura,https://www.camarauberlandia.mg.gov.br/transparencia/recursos-humanos,https://www.camarauberlandia.mg.gov.br/
-3170206,MG,Uberlândia,prefeitura,5357,True,True,outra:leismunicipais.com.br,endereço,https://leismunicipais.com.br/a1/mg/u/uberlandia/lei-complementar/2023/76/751/lei-complementar-n-751-2023-estabelece-a-estrutura-organica-da-administracao-publica-do-poder-executivo-do-municipio-de-uberlandia-e-da-outras-providencias?q=2023,https://www.uberlandia.mg.gov.br/
+3170206,MG,Uberlândia,prefeitura,5357,True,True,uberlandia,correção,https://www.uberlandia.mg.gov.br/portal-da-transparencia/servidor/,https://www.uberlandia.mg.gov.br/
 3169901,MG,Ubá,camara,10916,True,True,outra:cidadesmg.com.br,endereço,https://cmuba.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.uba.mg.leg.br/
 3169901,MG,Ubá,prefeitura,5347,True,True,portal-facil,assinatura,https://transparencia.uba.mg.gov.br/servidores,https://transparencia.uba.mg.gov.br/
 3170305,MG,Umburatiba,camara,10940,False,False,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://camaraumburatiba.mg.gov.br/
@@ -7197,7 +7197,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3300902,RJ,Cambuci,camara,6497,True,True,betha,endereço,https://transparencia.betha.cloud/#/PMUARVjwyTNHVEV17wLCUQ==/consulta/34613,https://camaracambuci.rj.gov.br/home
 3300902,RJ,Cambuci,prefeitura,928,True,False,betha,endereço,https://transparencia.betha.cloud/#/baM3Nyc-kmWHRz1MC5602A==/consulta/33947,https://www.prefeituradecambuci.rj.gov.br/
 3301009,RJ,Campos dos Goytacazes,camara,6559,False,False,portaltp,correção,https://cmcamposdosgoytacazes-rj.portaltp.com.br,https://www.camaracampos.rj.gov.br/site/
-3301009,RJ,Campos dos Goytacazes,prefeitura,990,True,False,site-proprio,endereço,https://sistemas.campos.rj.gov.br/area-do-servidor/consulta_publica_servidores,https://www.campos.rj.gov.br/
+3301009,RJ,Campos dos Goytacazes,prefeitura,990,True,False,camposdosgoytacazes,correção,https://sistemas.campos.rj.gov.br/area-do-servidor/consulta_publica_servidores,https://www.campos.rj.gov.br/
 3301108,RJ,Cantagalo,camara,6610,True,True,portaltp,endereço,https://cmcantagalo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.cmcantagalo.rj.gov.br/
 3301108,RJ,Cantagalo,prefeitura,1041,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cantagalo,https://www.cantagalo.rj.gov.br/
 3300936,RJ,Carapebus,camara,6665,True,True,fora-do-ar,visita,https://pt.carapebus.rj.leg.br/Folha,https://www.carapebus.rj.leg.br/
@@ -7263,7 +7263,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3303203,RJ,Nilópolis,camara,8833,True,True,interlegis,correção,https://www.nilopolis.rj.leg.br/transparencia/recursos-humanos,
 3303203,RJ,Nilópolis,prefeitura,3264,True,True,outra:geosiap.net.br,endereço,https://pmnilopolis.geosiap.net.br/pmnilopolis/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://nilopolis.rj.gov.br/
 3303302,RJ,Niterói,camara,8840,True,True,fiorilli,endereço,http://177.47.119.130:8079/transparencia/,https://camaraniteroi.rj.gov.br/site/
-3303302,RJ,Niterói,prefeitura,3271,True,True,site-proprio,endereço,https://transparencia.niteroi.rj.gov.br/#/folha-pagamento,https://niteroi.rj.gov.br/
+3303302,RJ,Niterói,prefeitura,3271,True,True,niteroi,correção,https://transparencia.niteroi.rj.gov.br/#/folha-pagamento,https://niteroi.rj.gov.br/
 3303401,RJ,Nova Friburgo,camara,8892,True,True,portaltp,endereço,https://cmnovafriburgo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.novafriburgo.rj.leg.br/
 3303401,RJ,Nova Friburgo,prefeitura,3323,True,True,portaltp,endereço,https://novafriburgo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.pmnf.rj.gov.br/
 3303500,RJ,Nova Iguaçu,camara,8899,True,True,outra:geosiap.net.br,endereço,https://pmnovaiguacu.geosiap.net.br/pmnovaiguacu/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.cmni.rj.gov.br/site/

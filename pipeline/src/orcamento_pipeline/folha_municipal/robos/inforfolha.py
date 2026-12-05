@@ -1,5 +1,5 @@
 """Robô da Inforfolha (www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=...): prefeituras e
-Câmaras do Maranhão.
+Câmaras do Maranhão, também as que publicam pelo domínio icontroler.com.br.
 
 O portal é JSF/PrimeFaces, sem captcha e sem login. Cada órgão tem um token (o do link do PNTP); os links
 `servidornominal.xhtml?token=` do mesmo órgão abrem a mesma folha em `remuneracao.xhtml?token=`, que tem os filtros.
@@ -34,7 +34,9 @@ from datetime import date
 
 from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("outra:inforfolha.com.br",)
+# O mesmo sistema também aparece no domínio icontroler.com.br (mesmo caminho /inforfolha/...); o token desses órgãos
+# abre a mesma folha em www.inforfolha.com.br, que é onde o robô sempre vai.
+EMPRESAS = ("outra:inforfolha.com.br", "outra:icontroler.com.br")
 PAGINA = "https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token={token}"
 FORM = "formrRemuneraoCaoadastro"
 TABELA = "dataTableFuncionarioLotacaoLancamento"
@@ -100,6 +102,26 @@ def _num(v: str) -> float | None:
         return float(s)
     except ValueError:
         return None
+
+
+_LINK_NO_SITE = re.compile(r"/inforfolha/contracheque/[a-z]+\.xhtml\?token=([0-9a-fA-F-]{20,})")
+
+
+def link_do_site(orgao: dict, http: Http | None = None) -> str:
+    """O link com token tirado do site do órgão, quando o link do PNTP vem sem ele (ex.: Sucupira do Riachão)."""
+    site = (orgao.get("site") or "").strip().rstrip("/")
+    if not site:
+        raise SemConsulta(f"link sem o token do órgão e sem site para procurar: {orgao.get('link')}")
+    http = http or Http(pausa=0.5, tempo=20, tentativas=2)
+    for caminho in ("/transparencia", ""):
+        try:
+            st, corpo = http.chamar(site + caminho, cabecalhos={"Accept": "text/html"})
+        except ConnectionError:
+            continue
+        achados = set(_LINK_NO_SITE.findall(corpo.decode("utf-8", "replace"))) if st == 200 else set()
+        if len(achados) == 1:
+            return PAGINA.format(token=achados.pop())
+    raise SemConsulta(f"link sem o token do órgão, e o site não mostra um só link da folha: {orgao.get('link')}")
 
 
 def token(link: str) -> str:
@@ -254,7 +276,9 @@ def _mes_da_linha(r: dict) -> tuple[int, int] | None:
 
 def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
-    p = p or Portal(orgao["link"])
+    if not p:
+        link = orgao["link"] if re.search(r"[?&]token=", orgao.get("link") or "") else link_do_site(orgao)
+        p = Portal(link)
     if not p.periodos:
         raise SemConsulta("a página não tem nenhum mês de folha publicado")
     janela = set(p.periodos[:meses])

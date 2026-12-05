@@ -162,6 +162,21 @@ class TesteInforfolha(unittest.TestCase):
         self.assertEqual({x.competencia for x in linhas}, {"2026-11"})
         self.assertEqual(resumo["ultimo_mes"], "2026-11")
 
+    def test_token_pelo_site_quando_o_link_vem_sem(self):
+        class Site:
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                if url == "https://sucupira.ma.gov.br/transparencia":
+                    return 200, (b'<a href="http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml'
+                                 b'?token=6d6146da-e176-46d2-91cd-401b6ffe9f34">Folha</a>')
+                return 404, b""
+        o = ORGAO | {"link": "http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml",
+                     "site": "https://sucupira.ma.gov.br/"}
+        self.assertEqual(inforfolha.link_do_site(o, Site()),
+                         "https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml"
+                         "?token=6d6146da-e176-46d2-91cd-401b6ffe9f34")
+        with self.assertRaises(SemConsulta):
+            inforfolha.link_do_site(o | {"site": "https://outro.ma.gov.br"}, Site())
+
     def test_sem_periodos_e_sem_formulario(self):
         with self.assertRaises(SemConsulta):
             self.coletar(pagina=_pagina(periodos=[]))

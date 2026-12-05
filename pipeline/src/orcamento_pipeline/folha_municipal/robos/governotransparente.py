@@ -141,6 +141,25 @@ def mandato_gt(cargo: str) -> str | None:
     return mandato(p.group(1)) if p else None
 
 
+# Na Câmara o presidente às vezes tem o cargo só "PRESIDENTE" (ou "VICE-PRESIDENTE"). Esse cargo é pedido, mas a
+# pessoa só conta como vereador se o vínculo for de eleito (servidor "PRESIDENTE" de comissão, não).
+_MESA = re.compile(r"^\s*(\d+\s*[-–.]\s*)?(VICE[\s\-]*)?PRESIDENTE(\s+DA\s+(MESA|CAMARA)(\s+MUNICIPAL)?)?\s*$")
+_VINCULO_ELEITO = re.compile(r"ELETIV|POLITIC|VEREAD|MANDAT")
+
+
+def cargo_pedido(cargo: str, camara: bool) -> bool:
+    return bool(mandato_gt(cargo)) or (camara and bool(_MESA.match(sem_acento(cargo))))
+
+
+def mandato_linha(cargo: str, vinculo: str, camara: bool) -> str | None:
+    m = mandato_gt(cargo)
+    if m:
+        return m
+    if camara and _MESA.match(sem_acento(cargo)) and _VINCULO_ELEITO.search(sem_acento(vinculo)):
+        return "vereador"
+    return None
+
+
 # --- achar o código do órgão ---
 
 def _esperado(orgao: dict) -> str:
@@ -204,8 +223,10 @@ def abrir(p: Portal, orgao: dict) -> tuple[str, str]:
             vistos.append(f"{cod}: sem folha")
             continue
         nome = sem_acento(titulo(h))
+        # Só recusa quando o título diz claramente o outro órgão; alguns portais mostram só "ENTIDADE".
         camara = "CAMARA" in nome or "LEGISLATIV" in nome
-        if nome and camara != (orgao.get("orgao") == "camara"):
+        prefeitura = re.search(r"PREFEITURA|MUNICIPIO|FUNDO|INSTITUTO|PREVID", nome) and not camara
+        if (camara and orgao.get("orgao") != "camara") or (prefeitura and orgao.get("orgao") == "camara"):
             vistos.append(f"{cod}: é de outro órgão ({titulo(h)})")
             continue
         if not cod.startswith(ibge) and sem_acento(orgao.get("municipio", "")) not in nome:
@@ -223,7 +244,8 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
     base, h = abrir(p, orgao)
     vazio = "?" + urllib.parse.urlencode({"nome": NINGUEM})
     cargos = opcoes(h, "tipo_cargo")
-    eleitos = {v: t for v, t in cargos.items() if mandato_gt(t)}
+    camara = orgao.get("orgao") == "camara"
+    eleitos = {v: t for v, t in cargos.items() if cargo_pedido(t, camara)}
 
     # Os meses do ano aberto vêm na página; os de cada ano anterior, abrindo o ano (AAAA01).
     achados = meses_da(h)
@@ -260,7 +282,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
                     regs += mais
             for r in regs:
                 cargo = _col(r, r"^CARGO$", r"^CARGO")
-                m = mandato_gt(cargo)
+                m = mandato_linha(cargo, _col(r, r"^VINCULO"), camara)
                 if not m:
                     continue
                 nome = _col(r, r"^NOME")

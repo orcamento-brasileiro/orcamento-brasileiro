@@ -9,6 +9,7 @@ import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
 import es from "../../../analises/emendas-saude/resultados.json";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
+import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -27,6 +28,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "juro-inflacao",
+    titulo: "O juro alto segura a inflação?",
+    resposta: RESPOSTA_JURO,
+    resumo: RESUMO_JURO,
+    data: "2026-12-05",
+    temas: ["Juros", "Inflação", "Banco Central"],
+    fontes: "Banco Central (SGS, Focus e Copom), BIS",
+    github: `${REPO}/juro-inflacao`,
+  },
   {
     slug: "folha-ministerios",
     titulo: "De cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço?",

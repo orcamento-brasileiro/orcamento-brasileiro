@@ -27,10 +27,11 @@ class ClienteFalso(equiplano.Cliente):
 
     def __init__(self, rotas):
         super().__init__(pausa=0)
-        self.rotas, self.pedidos = rotas, []
+        self.rotas, self.pedidos, self.cabecalhos = rotas, [], []
 
     def chamar(self, url, corpo=None, cabecalhos=None, form=None):
         self.pedidos.append((url, form))
+        self.cabecalhos.append((url, cabecalhos or {}))
         for trecho, resp in self.rotas:
             if trecho in url:
                 r = resp(url, form) if callable(resp) else resp
@@ -128,6 +129,33 @@ class Antigo(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             equiplano.coletar(orgao, 3, c)
 
+    def test_sem_detalhado_usa_a_relacao_simples(self):
+        # Santa Amélia: a relação detalhada da Câmara volta a página com um aviso; a simples tem a folha
+        aviso = ("<html><div id='mensagem'><div class='alert alert-danger alert-dismissable'><p>Regra de "
+                 "neg&oacute;cio: N&atilde;o existe configura&ccedil;&atilde;o de Vincula&ccedil;&atilde;o verbas"
+                 "</p></div></div></html>").encode()
+        regs = [{"matriculaServidor": 150006, "nmServidor": "ANDRE", "nmCargoServidor": "VEREADOR",
+                 "vlSalarioBruto": 4000.0, "vlDescontos": 1424.58, "vlLiquido": 2575.4200000000001},
+                {"matriculaServidor": 150004, "nmServidor": "EDUARDO", "nmCargoServidor": "ASSISTENTE LEGISLATIVO",
+                 "vlSalarioBruto": 5179.24, "vlDescontos": 292.24, "vlLiquido": 4887.0}]
+
+        def simples(url, form):
+            vazio = int(form["formulario.exercicio"]) == 2026 and form["formulario.mes"] in ("DEZEMBRO", "NOVEMBRO")
+            r = [] if vazio else regs
+            return {"paginacao": {"quantidadeTotal": len(r), "registros": r}}
+
+        pagina_simples = PAGINA.split(b'<select name="formulario.ano"')[0] + b"</form>"
+        c = ClienteFalso([(f"{equiplano.DETALHADO}Ajax", aviso), (equiplano.DETALHADO, PAGINA),
+                          (f"{equiplano.SIMPLES}Ajax", simples), (equiplano.SIMPLES, pagina_simples)])
+        orgao = {"uf": "PR", "municipio": "Cafeara", "orgao": "camara", "ibge": "4103404", "link": BASE}
+        linhas, resumo = equiplano.coletar(orgao, 2, c)
+        self.assertEqual(resumo["ultimo_mes"], "2026-10")
+        self.assertIn("Vinculação verbas", resumo["consulta"])
+        self.assertEqual([(l.nome, l.competencia, l.bruto, l.liquido) for l in linhas],
+                         [("ANDRE", "2026-10", 4000.0, 2575.42), ("ANDRE", "2026-09", 4000.0, 2575.42)])
+        self.assertTrue(linhas[0].fonte.endswith(f"{equiplano.SIMPLES}/listData?formulario.codEntidade=620"
+                                                 "&formulario.exercicio=2026&formulario.mes=OUTUBRO"))
+
     def test_valores_sem_total(self):
         r = {"tpGrupoUm": "V", "codigoValorUm": 1000.0, "tpGrupoDois": "V", "codigoValorDois": 500.5,
              "tpGrupoTres": "D", "codigoValorTres": 200.0, "valorTotalDesconto": 200.0}
@@ -157,8 +185,9 @@ class Novo(unittest.TestCase):
                               "dsSituacao": "Ativo", "valorFormatadoCampo3": "3.000,00"}]}
 
         c = ClienteFalso([
+            # o domínio é da Câmara, mas a entidade padrão dele é a prefeitura (como no portal de Capanema)
             ("dominio/check/legislativo-alvorada-do-sul", {"sucesso": True, "dados": {
-                "valido": True, "municipioClienteUuid": "m", "clienteUuid": "c", "entidade": {"uuid": "cam-1"}}}),
+                "valido": True, "municipioClienteUuid": "m", "clienteUuid": "c", "entidade": {"uuid": "pref-1"}}}),
             ("entidade_por_exercicio", {"sucesso": True, "dados": [
                 {"chave": "pref-1", "valor": "Prefeitura Municipal de Alvorada do Sul", "tipo": {"nome": "Prefeitura"}},
                 {"chave": "cam-1", "valor": "Câmara Municipal de Alvorada do Sul", "tipo": {"nome": "Câmara"}}]}),
@@ -177,6 +206,9 @@ class Novo(unittest.TestCase):
                          ("MARIA", "vereador", 8430.14, 6285.1))
         self.assertIn("mes=FEVEREIRO", maria.fonte)
         self.assertEqual(resumo["cargos"], "Presidente da Câmara; Vereadora")
+        # a API responde pela entidade do cabeçalho: meses e folha vão com o da Câmara
+        h = [cab["x-entity-uuid"] for u, cab in c.cabecalhos if "listMes" in u or "listServidores" in u]
+        self.assertTrue(h and set(h) == {"cam-1"}, h)
 
 
 class Link(unittest.TestCase):
@@ -186,6 +218,14 @@ class Link(unittest.TestCase):
         orgao = {"link": "https://www.cruzeirodoiguacu.pr.leg.br/transparencia/rh", "ibge": "1"}
         self.assertEqual(equiplano.achar_portal(orgao, c),
                          ("antigo", "http://cruzeirodoiguacupr.equiplano.com.br:7417/transparencia"))
+
+    def test_site_do_outro_orgao(self):
+        # Capanema (PR): o site da Câmara não leva ao portal; o da prefeitura leva ao portal novo, que tem a Câmara
+        c = ClienteFalso([("capanema.pr.leg.br", b"<p>sem link</p>"),
+                          ("capanema.pr.gov.br", b'<a href="https://portal-prefeitura-capanema.equiplano.cloud/">')])
+        orgao = {"link": "https://www.capanema.pr.leg.br/institucional/geral/pessoal/remuneracao-dos-agentes-publicos",
+                 "ibge": "4104501", "orgao": "camara"}
+        self.assertEqual(equiplano.achar_portal(orgao, c), ("novo", "prefeitura-capanema"))
 
     def test_portais(self):
         self.assertEqual(equiplano._portal("https://portal-camara-imbau.equiplano.cloud/inicio"),
@@ -200,6 +240,19 @@ class Link(unittest.TestCase):
         self.assertEqual(equiplano.mandato_local("PRESIDENTE DE CÂMARA"), "vereador")
         self.assertEqual(equiplano.mandato_local("Vice-Prefeito"), "vice-prefeito")
         self.assertIsNone(equiplano.mandato_local("PRESIDENTE DE COMISSAO"))
+        # Inácio Martins
+        self.assertEqual(equiplano.mandato_local("Subsidio de Vereador"), "vereador")
+        self.assertEqual(equiplano.mandato_local("Subsidio Presidente Camara"), "vereador")
+        self.assertIsNone(equiplano.mandato_local("Assessor Juridico Presidencia"))
+
+    def test_entidade_certa(self):
+        # Foz do Jordão: o fundo de previdência também tem "MUNICIPIO" no nome; a Câmara antiga diz "NÃO USAR"
+        ents = [("494", "REGIME PROPRIO DE PREV SOCIAL DO MUNICIPIO DE FOZ DO JORDAO - PREVFOZ"),
+                ("492", "Município de Foz do Jordão"), ("518", "Câmara Municipal de Foz do Jordão"),
+                ("493", "*** NÂO USAR *** CÂMARA MUNICIPAL DE FOZ DO JORDÃO")]
+        for orgao, esperado in (("prefeitura", "492"), ("camara", "518")):
+            self.assertEqual(max(ents, key=lambda e: equiplano._eh_orgao(e[1], orgao))[0], esperado, orgao)
+            self.assertEqual(sum(equiplano._eh_orgao(n, orgao) > 0 for _, n in ents), 1, orgao)
 
 
 if __name__ == "__main__":

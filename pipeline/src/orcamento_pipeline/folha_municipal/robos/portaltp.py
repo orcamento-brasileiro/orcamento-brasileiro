@@ -34,6 +34,8 @@ MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+|das\s+)?(vencimentos|proventos|remunera)")
 # Sem nenhum total (Câmaras de Apiacá-ES e Itarana-ES), o bruto é a soma das verbas que não são desconto, total
 # nem líquido ("Remuneracao Mensal" + "Auxilio Alimentacao" + ...): em Itarana dá exatamente líquido + descontos.
+# Sumidouro-RJ: o cargo vem como "Subsídios (Prefeito)"; vale o que está entre parênteses.
+SUBSIDIO = re.compile(r"subs[ií]dios?\s*\((.+?)\)", re.I)
 TOTAL_DESCONTOS = r"total\s+d[eo]s?\s+desconto"
 DESCONTO = re.compile(r"desc|previd|inss|irrf|irff|imposto|abate|l[ií]quid|total|pens[aã]o\s+aliment", re.I)
 
@@ -127,10 +129,11 @@ def verba(r: dict, rx: str | tuple[str, ...]) -> float | None:
 
 def bruto(r: dict) -> float | None:
     v = verba(r, BRUTO)
-    if v is None:
+    if not v:  # sem verba de bruto, ou com ela zerada e o salário preenchido (Câmaras de Nova Friburgo-RJ, Águia Branca-ES)
         ganhos = [_num(r.get(f"valor_rem{i:02d}")) for i in range(1, 41)
                   if r.get(f"nome_rem{i:02d}") and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
-        v = round(sum(g or 0 for g in ganhos), 2) if ganhos else None
+        soma = round(sum(g or 0 for g in ganhos), 2) if ganhos else None
+        v = soma if soma or v is None else v
     # Câmara de Itabirinha-MG: os nomes das verbas estão deslocados dos valores ("Salario Bruto" traz o IRRF). Bruto
     # menor que o líquido não existe; aí o bruto é o líquido mais o total de descontos.
     liq, desc = verba(r, r"l[ií]quid"), verba(r, TOTAL_DESCONTOS)
@@ -156,7 +159,7 @@ def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | Non
         publicados.append((ano, mes))
         for r in regs:
             cargo = str(r.get("cargo") or r.get("profissao") or "").strip()
-            m = mandato(cargo)
+            m = mandato(cargo) or mandato(" ".join(SUBSIDIO.findall(cargo)))
             if m not in aceitos:
                 continue
             cargos.add(cargo)

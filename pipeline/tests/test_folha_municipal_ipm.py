@@ -1,0 +1,66 @@
+"""Robô da IPM/Atende.Net sem rede: as funções puras (URL, meses e leitura da resposta do `processaDados`).
+
+    uv run python -m unittest tests.test_folha_municipal_ipm
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from orcamento_pipeline.folha_municipal.robos import ipm
+
+ORGAO = {
+    "uf": "MG", "municipio": "Bom Despacho", "orgao": "prefeitura", "ibge": "3107406", "empresa": "ipm",
+    "link": "https://bomdespacho.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo",
+}
+DADOS = {
+    "total": 4,
+    "dados": [
+        {"valor": {"cardescricao": "PREFEITO", "uninomerazao": "FULANO", "provento": "18.000,00",
+                   "liquido": "13.000,50", "PeriodoFolha.odoMesAno": "202611"}},
+        {"valor": {"cardescricao": "VEREADORA PRESIDENTE", "uninomerazao": "BELTRANA", "provento": "8.000,00",
+                   "liquido": "6.000,00", "odomesano": "202611"}},
+        {"valor": {"cardescricao": "ASSESSOR DE VEREADOR", "uninomerazao": "CAIO", "provento": "3.000,00"}},
+        {"valor": {"cardescricao": "MOTORISTA DO VICE-PREFEITO", "uninomerazao": "DUDA", "provento": "2.000,00"}},
+    ],
+}
+
+
+class Ipm(unittest.TestCase):
+    def test_url_do_relatorio(self):
+        self.assertEqual(ipm.url_do_relatorio(ORGAO["link"]),
+                         "https://bomdespacho.atende.net/transparencia/item/relacao-funcionario-x-salario")
+        self.assertEqual(ipm.url_do_relatorio(
+            "https://campobelo.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo"),
+            "https://campobelo.atende.net/transparencia/item/relacao-funcionario-x-salario")
+
+    def test_meses_mais_recentes(self):
+        textos = ["11/2026", "10/2026", "09/2026", "01/2026", "lixo", ""]
+        self.assertEqual(ipm.meses_mais_recentes(textos, 2), [("11/2026", "2026-11"), ("10/2026", "2026-10")])
+        self.assertEqual(ipm.meses_mais_recentes(["12/2025", "01/2026"], 5),
+                         [("01/2026", "2026-01"), ("12/2025", "2025-12")])
+
+    def test_so_eleitos(self):
+        linhas = ipm.linhas_da_resposta(ORGAO, DADOS, "2026-11", "https://fonte", hoje="2026-12-05")
+        self.assertEqual([l.mandato for l in linhas], ["prefeito", "vereador"])
+        self.assertEqual([l.nome for l in linhas], ["FULANO", "BELTRANA"])
+        self.assertEqual(linhas[0].bruto, 18000.0)
+        self.assertEqual(linhas[0].liquido, 13000.5)
+        self.assertEqual(linhas[0].competencia, "2026-11")
+        self.assertEqual(linhas[0].uf, "MG")
+        self.assertEqual(linhas[0].ibge, 3107406)
+        self.assertEqual(linhas[0].coletado_em, "2026-12-05")
+
+    def test_num(self):
+        self.assertEqual(ipm._num("1.234,56"), 1234.56)
+        self.assertEqual(ipm._num("1234.56"), 1234.56)
+        self.assertEqual(ipm._num(18000), 18000.0)
+        self.assertIsNone(ipm._num(""))
+        self.assertIsNone(ipm._num(None))
+
+    def test_resposta_sem_dados_vira_vazio_na_leitura(self):
+        self.assertEqual(ipm.linhas_da_resposta(ORGAO, {"retorno": {"msg": "erro"}}, "2026-11", "x"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

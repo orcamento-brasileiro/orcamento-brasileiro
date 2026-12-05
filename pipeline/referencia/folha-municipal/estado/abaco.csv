@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Nova Lima,prefeitura,3144805,outra:abaco.com.br,sem-consulta,,,,0,,o portal https://mgnl.abaco.com.br/transparencia/ não tem a API de servidores (Abaco antiga?),2026-12-05,https://mgnl.abaco.com.br/transparencia/servlet/wmservidores?0
+SP,Diadema,camara,3513801,outra:abaco.com.br,coletado,https://spdiacam.abaco.com.br/transparencia/,2026-12,12,252,VEREADOR,,2026-12-05,https://spdiacam.abaco.com.br/transparencia/#/servidores/servidores

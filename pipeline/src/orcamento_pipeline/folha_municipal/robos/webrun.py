@@ -2,7 +2,8 @@
 
 Os três hospedeiros usam o mesmo motor (`form.jsp?sys=...&action=openform&formID=...`), em dois sistemas:
 
-- KBF Sistemas (`folhadepagamento.kbfsistemas.com.br/<órgão>/` e `folha.kbfsistemas.com.br/<órgão>/`): sistema FOL,
+- KBF Sistemas (`folhadepagamento.kbfsistemas.com.br/<órgão>/` e `folha.kbfsistemas.com.br/<órgão>/`) e e-Social
+  Consultoria (`folha.esocialconsultoria.com/<órgão>/`, Antas e Pindaí): sistema FOL,
   formulário 278 "Transparência - Remuneração", um endereço por órgão. Filtra por "Cargo/Função" (trecho do nome),
   mês, ano e tipo de cálculo (o padrão da tela é "1 - Pagamento Mensal").
 - Solarinfo e Sistemas Online (`portaldatransparencia.<hospedeiro>/webrun5/`): sistema PTP, formulário 464568161
@@ -52,7 +53,8 @@ def _contexto_tls():
         _tls = contexto_tls_com_intermediario(*INTERMEDIARIOS)
     return _tls
 
-EMPRESAS = ("outra:kbfsistemas.com.br", "outra:solarinfo.com.br", "outra:sistemasonline.net.br")
+EMPRESAS = ("outra:kbfsistemas.com.br", "outra:solarinfo.com.br", "outra:sistemasonline.net.br",
+            "outra:esocialconsultoria.com")   # e-Social Consultoria (BA): o mesmo FOL 278 da KBF (05/12/2026)
 FORM_PTP = "464568161"
 REGRA_PTP_ENTRAR = "Portal Remuneração Servidores - Ao Entrar"
 TIPO_MENSAL = "1"   # "1 - Pagamento Mensal" na lista de tipos de cálculo do KBF
@@ -101,7 +103,7 @@ class Sessao(Http):
 def ler_link(link: str) -> dict:
     """{base, sys, form, extra}: a pasta do Webrun, o sistema, o formulário de remuneração e os parâmetros do órgão."""
     u = urllib.parse.urlsplit((link or "").strip())
-    if not re.search(r"(kbfsistemas\.com\.br|solarinfo\.com\.br|sistemasonline\.net\.br)$", u.netloc):
+    if not re.search(r"(kbfsistemas\.com\.br|solarinfo\.com\.br|sistemasonline\.net\.br|esocialconsultoria\.com)$", u.netloc):
         raise SemConsulta(f"link fora dos portais Webrun conhecidos: {link}")
     if not u.path.endswith("form.jsp"):
         raise SemConsulta(f"link sem form.jsp do Webrun: {link}")

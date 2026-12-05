@@ -57,7 +57,8 @@ from datetime import date
 
 from ..comum import UA, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("outra:giap.com.br", "outra:meumunicipio.digital")   # valores da coluna `empresa` do orgaos.csv
+EMPRESAS = ("outra:giap.com.br", "outra:meumunicipio.digital",
+            "outra:obaratec.com.br")   # obaratec: o mesmo ORDS/APEX em capivari.obaratec.com.br (05/12/2026)   # valores da coluna `empresa` do orgaos.csv
 
 _LINK = re.compile(r"^(https?://[^/]+/ords/[^/]+/)f\?p=(\d+):(\d+)", re.I)
 # Partes do bruto quando o portal não traz a coluna "Salário Bruto" (modelo da Câmara de Cotia)

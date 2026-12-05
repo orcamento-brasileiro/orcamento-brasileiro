@@ -53,7 +53,9 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
                  "consulta": resumo.get("consulta", ""), "ultimo_mes": resumo.get("ultimo_mes", ""),
                  "meses_publicados": resumo.get("meses_publicados", ""), "cargos": resumo.get("cargos", ""),
                  "linhas": len(linhas), "erro": falha[1] if falha else ""}
-            e["situacao"] = falha[0] if falha else ("coletado" if any(x.bruto for x in linhas) else "sem-eleitos")
+            # "com valor": bruto ou líquido (há portais que só mostram um dos dois)
+            com_valor = any(x.bruto or x.liquido for x in linhas)
+            e["situacao"] = falha[0] if falha else ("coletado" if com_valor else "sem-eleitos")
             est[k] = e
             if not falha:
                 novas += linhas

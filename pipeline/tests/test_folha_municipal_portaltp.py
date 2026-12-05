@@ -115,6 +115,15 @@ class PortalTP(unittest.TestCase):
                 self.assertEqual([x.nome for x in linhas], ["PREFEITO X"])
                 self.assertLessEqual(len(http.urls), 3)
 
+    def test_cargo_subsidios(self):
+        # Sumidouro-RJ: "Subsídios (Prefeito)" e "Subsídios (Vice-Prefeito)"
+        folha = [_servidor("A", "Subsídios (Prefeito)", 20000, 15000),
+                 _servidor("B", "Subsídios (Vice-Prefeito)", 10000, 8000),
+                 _servidor("C", "Subsídios (Secretário Municipal)", 9000, 7000)]
+        (linhas, _), _ = self._coletar(PREF, {(2026, 11): folha}, meses=1)
+        self.assertEqual([(x.nome, x.mandato, x.cargo) for x in linhas],
+                         [("A", "prefeito", "Subsídios (Prefeito)"), ("B", "vice-prefeito", "Subsídios (Vice-Prefeito)")])
+
     def test_sem_folha_publicada(self):
         with self.assertRaises(SemConsulta):
             self._coletar(PREF, {})
@@ -166,6 +175,16 @@ class PortalTP(unittest.TestCase):
         r = {f"nome_rem{i:02d}": n for i, n in enumerate(nomes, 1)} | \
             {f"valor_rem{i:02d}": v for i, v in enumerate(valores, 1)}
         self.assertEqual(portaltp.bruto(r), 6542.31)
+        # Câmara de Nova Friburgo-RJ: "Salário Bruto" zerado com o salário preenchido; soma os ganhos
+        r = {"nome_rem01": "Salário Base", "valor_rem01": 15500.0, "nome_rem02": "Vantagens Pessoais",
+             "valor_rem02": 1050.0, "nome_rem03": "Salário Bruto", "valor_rem03": 0.0,
+             "nome_rem04": "Desconto Previdenciário", "valor_rem04": 988.07, "nome_rem05": "Salário Líquido",
+             "valor_rem05": 0.0}
+        self.assertEqual(portaltp.bruto(r), 16550.0)
+        # tudo zerado continua zero (Juruaia-MG publica o prefeito sem valores)
+        r = {"nome_rem01": "Salario Base", "valor_rem01": 0.0, "nome_rem02": "Salario Bruto", "valor_rem02": 0.0,
+             "nome_rem03": "Desconto de Imposto de Renda", "valor_rem03": 4272.34}
+        self.assertEqual(portaltp.bruto(r), 0.0)
 
     def test_xml_com_caracteres_escapados(self):
         regs = [_servidor("JOÃO D'ÁVILA & FILHOS <JR>", "PREFEITO", 1, 1)]

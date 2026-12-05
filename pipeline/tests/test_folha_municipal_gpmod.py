@@ -154,6 +154,13 @@ class TestLeitura(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             gpmod.ler_link("https://www.exemplo.sp.gov.br/transparencia")
 
+    def test_empresas(self):
+        self.assertEqual(set(gpmod.EMPRESAS), {"outra:presconinformatica.com.br", "outra:citynex.com.br",
+                                               "outra:intertecsolucoes.com.br"})
+        base, ent = gpmod.ler_link("https://gpmodiracemapolis.intertecsolucoes.com.br/GPMODIRC/f?p=109:70:1492333761417"
+                                   "::NO:RIR::")
+        self.assertEqual((base, ent), ("https://gpmodiracemapolis.intertecsolucoes.com.br/GPMODIRC/", None))
+
     def test_entidade_do_orgao(self):
         self.assertTrue(gpmod._e_do_orgao("Câmara Municipal de Hortolândia", "camara"))
         self.assertTrue(gpmod._e_do_orgao("MUNICIPIO DE ITAPECERICA DA SERRA", "prefeitura"))

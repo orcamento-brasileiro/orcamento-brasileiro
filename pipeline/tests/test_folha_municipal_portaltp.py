@@ -158,6 +158,14 @@ class PortalTP(unittest.TestCase):
         r = {"nome_rem01": "Salario Base", "valor_rem01": 10000.0, "nome_rem02": "Vale alimentação",
              "valor_rem02": 979.08, "nome_rem03": "Total das Remunerações", "valor_rem03": 10979.08}
         self.assertEqual(portaltp.bruto(r), 10979.08)
+        # Câmara de Itabirinha-MG: nomes deslocados dos valores; bruto menor que o líquido vira líquido + descontos
+        nomes = ["Salario Base", "Ferias", "Decimo Terceiro Salario", "Outras Remuneracoes", "Vantagens Pesoais",
+                 "Indenizacoes", "Salario Bruto", "Outros Descontos", "Total de Descontos", "Salario Liquido",
+                 "Outros Descontos", "Total dos Descontos", "Salario Liquido"]
+        valores = [6542.31, 0.0, 0.0, 0.0, 6542.31, 717.42, 585.57, 1001.98, 2304.97, 4237.34, 0.0, 0.0, 0.0]
+        r = {f"nome_rem{i:02d}": n for i, n in enumerate(nomes, 1)} | \
+            {f"valor_rem{i:02d}": v for i, v in enumerate(valores, 1)}
+        self.assertEqual(portaltp.bruto(r), 6542.31)
 
     def test_xml_com_caracteres_escapados(self):
         regs = [_servidor("JOÃO D'ÁVILA & FILHOS <JR>", "PREFEITO", 1, 1)]

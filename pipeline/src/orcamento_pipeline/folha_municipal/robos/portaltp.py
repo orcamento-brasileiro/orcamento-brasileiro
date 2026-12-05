@@ -34,6 +34,7 @@ MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+|das\s+)?(vencimentos|proventos|remunera)")
 # Sem nenhum total (Câmaras de Apiacá-ES e Itarana-ES), o bruto é a soma das verbas que não são desconto, total
 # nem líquido ("Remuneracao Mensal" + "Auxilio Alimentacao" + ...): em Itarana dá exatamente líquido + descontos.
+TOTAL_DESCONTOS = r"total\s+d[eo]s?\s+desconto"
 DESCONTO = re.compile(r"desc|previd|inss|irrf|irff|imposto|abate|l[ií]quid|total|pens[aã]o\s+aliment", re.I)
 
 
@@ -126,11 +127,16 @@ def verba(r: dict, rx: str | tuple[str, ...]) -> float | None:
 
 def bruto(r: dict) -> float | None:
     v = verba(r, BRUTO)
-    if v is not None:
-        return v
-    ganhos = [_num(r.get(f"valor_rem{i:02d}")) for i in range(1, 41)
-              if r.get(f"nome_rem{i:02d}") and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
-    return round(sum(g or 0 for g in ganhos), 2) if ganhos else None
+    if v is None:
+        ganhos = [_num(r.get(f"valor_rem{i:02d}")) for i in range(1, 41)
+                  if r.get(f"nome_rem{i:02d}") and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
+        v = round(sum(g or 0 for g in ganhos), 2) if ganhos else None
+    # Câmara de Itabirinha-MG: os nomes das verbas estão deslocados dos valores ("Salario Bruto" traz o IRRF). Bruto
+    # menor que o líquido não existe; aí o bruto é o líquido mais o total de descontos.
+    liq, desc = verba(r, r"l[ií]quid"), verba(r, TOTAL_DESCONTOS)
+    if v is not None and liq is not None and desc is not None and liq > v:
+        return round(liq + desc, 2)
+    return v
 
 
 def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | None = None) -> tuple[list[Linha], dict]:

@@ -1627,8 +1627,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3201159,ES,Brejetuba,prefeitura,,,,betha,correção,https://transparencia.betha.cloud/#/qIPGcDGReG3tNCskwTFdxg==,https://brejetuba.es.gov.br/
 3201209,ES,Cachoeiro de Itapemirim,camara,6425,True,True,site-camara,endereço,https://transparencia.cachoeirodeitapemirim.es.leg.br/transparencia/rh/servidores,https://www.cachoeirodeitapemirim.es.leg.br/
 3201209,ES,Cachoeiro de Itapemirim,prefeitura,856,True,True,agape,assinatura,https://transparencia.cachoeiro.es.gov.br/transparencia/rh/servidores,https://www.cachoeiro.es.gov.br/
-3201308,ES,Cariacica,camara,,,,site-camara,correção,https://camaracariacica.es.gov.br/documento?documento_tipo=2,https://camaracariacica.es.gov.br/
-3201308,ES,Cariacica,prefeitura,1112,True,True,site-proprio,endereço,https://transparencia.cariacica.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=6&exercicio=2026&periodicidade=Mensal&periodo=tpAbril,https://www.cariacica.es.gov.br/
+3201308,ES,Cariacica,camara,,,,transparenciaweb,correção,https://transparenciacmc.cariacica.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=5&exercicio=2026&periodicidade=Mensal&periodo=tpAbril,https://camaracariacica.es.gov.br/
+3201308,ES,Cariacica,prefeitura,1112,True,True,transparenciaweb,correção,https://transparencia.cariacica.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=6&exercicio=2026&periodicidade=Mensal&periodo=tpAbril,https://www.cariacica.es.gov.br/
 3201407,ES,Castelo,camara,6743,True,True,portaltp,endereço,https://cmcastelo-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.cmcastelo.es.gov.br/
 3201407,ES,Castelo,prefeitura,1174,True,True,portaltp,endereço,https://castelo-es.portaltp.com.br/consultas/pessoal/planocarreiras.aspx,https://castelo.es.gov.br/
 3201506,ES,Colatina,camara,6870,True,False,agape,assinatura,https://camaracolatina.es.gov.br/transparencia/rh/servidores/?csrf_site_name=29391957e951050b8f8bc4adcc314182&comp_ano=2026&cargo=&secretaria=&regime=&vinculo=&situacao=&local_trabalho=&matricula=&nome=,https://camaracolatina.es.gov.br/
@@ -1724,7 +1724,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3204609,ES,Santa Teresa,camara,10078,True,True,portaltp,endereço,https://cmsantateresa-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camarasantateresa.es.gov.br/
 3204609,ES,Santa Teresa,prefeitura,4509,True,True,portaltp,endereço,https://santateresa-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.santateresa.es.gov.br/
 3205002,ES,Serra,camara,10560,True,True,ipm,endereço,https://camaraserra.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.camaraserra.es.gov.br/
-3205002,ES,Serra,prefeitura,4991,True,True,site-proprio,endereço,https://transparencia.serra.es.gov.br/Pessoal.Servidor.aspx?&ctbUnidadeGestoraId=1&exercicio=2026&periodicidade=Mensal&periodo=tpJaneiro,https://www.serra.es.gov.br/
+3205002,ES,Serra,prefeitura,4991,True,True,transparenciaweb,correção,https://transparencia.serra.es.gov.br/Pessoal.Servidor.aspx?ctbUnidadeGestoraId=1&exercicio=2026&periodicidade=Mensal&periodo=tpJaneiro,https://www.serra.es.gov.br/
 3205010,ES,Sooretama,camara,10655,True,True,portaltp,endereço,https://cmsooretama-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|6D4F0092A76E4070BBE8535C14662BC9|2026|04|000335|01,https://www.camarasooretama.es.gov.br/
 3205010,ES,Sooretama,prefeitura,5086,True,True,portaltp,endereço,https://sooretama-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.sooretama.es.gov.br/
 3204658,ES,São Domingos do Norte,camara,10191,True,True,portaltp,endereço,https://cmsaodomingosdonorte-es.portaltp.com.br/consultas/pessoal/planocarreiras.aspx,https://www.camarasdn.es.gov.br/
@@ -1747,8 +1747,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3205150,ES,Vila Pavão,prefeitura,5512,True,True,portaltp,endereço,https://vilapavao-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.vilapavao.es.gov.br/
 3205176,ES,Vila Valério,camara,11084,True,True,portaltp,endereço,https://cmvilavalerio-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camaravilavalerio.es.gov.br/
 3205176,ES,Vila Valério,prefeitura,5515,True,True,portaltp,endereço,https://vilavalerio-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|B73079B82F784B2B9F012250D1CD77D0|2026|04|003587|01,https://www.vilavalerio.es.gov.br/
-3205200,ES,Vila Velha,camara,11085,True,True,site-proprio,endereço,https://transparenciacmvv.vilavelha.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=3&exercicio=2026&periodicidade=Mensal&periodo=tpMarco,https://www.cmvv.es.gov.br/
-3205200,ES,Vila Velha,prefeitura,5516,True,True,site-proprio,endereço,https://transparencia.vilavelha.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=2&exercicio=2026&periodicidade=Mensal&periodo=tpAbril,https://www.vilavelha.es.gov.br/
+3205200,ES,Vila Velha,camara,11085,True,True,transparenciaweb,correção,https://transparenciacmvv.vilavelha.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=3&exercicio=2026&periodicidade=Mensal&periodo=tpMarco,https://www.cmvv.es.gov.br/
+3205200,ES,Vila Velha,prefeitura,5516,True,True,transparenciaweb,correção,https://transparencia.vilavelha.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=2&exercicio=2026&periodicidade=Mensal&periodo=tpAbril,https://www.vilavelha.es.gov.br/
 3205309,ES,Vitória,camara,11101,True,True,agape,assinatura,https://www.cmv.es.gov.br/transparencia/rh/servidores,https://www.cmv.es.gov.br/
 3205309,ES,Vitória,prefeitura,5532,True,True,sem-consulta,correção,https://transparencia.vitoria.es.gov.br/Pessoal.Servidor.aspx,https://vitoria.es.gov.br/
 3200169,ES,Água Doce do Norte,camara,5625,True,True,portaltp,endereço,https://cmaguadocedonorte-es.portaltp.com.br/consultas/pessoal/servidores.aspx,http://www.aguadocedonorte.es.leg.br/
@@ -7184,14 +7184,14 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3300407,RJ,Barra Mansa,prefeitura,537,True,True,outra:gp.srv.br,endereço,https://www.gp.srv.br/transparencia_barramansa/servlet/folha_pagamento_v2?1,https://portal.barramansa.rj.gov.br/inicio
 3300308,RJ,Barra do Piraí,camara,6097,True,True,outra:geosiap.net.br,endereço,https://barradopirai.geosiap.net.br/cmbarradopirai/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.barradopirai.rj.leg.br/
 3300308,RJ,Barra do Piraí,prefeitura,528,True,True,outra:geosiap.net.br,endereço,https://barradopirai.geosiap.net.br/pmbarradopirai/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://barradopirai.rj.gov.br/inicio
-3300456,RJ,Belford Roxo,camara,6156,True,True,site-proprio,endereço,https://transparencia.cmbr.rj.gov.br/?serv=1151,https://www.belfordroxo.rj.leg.br/
-3300456,RJ,Belford Roxo,prefeitura,587,True,True,site-proprio,endereço,https://transparencia.prefeituradebelfordroxo.rj.gov.br/?serv=1805,https://prefeituradebelfordroxo.rj.gov.br/
+3300456,RJ,Belford Roxo,camara,6156,True,True,webrunlai,correção,https://transparencia.cmbr.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.belfordroxo.rj.leg.br/
+3300456,RJ,Belford Roxo,prefeitura,587,True,True,webrunlai,correção,https://transparencia.prefeituradebelfordroxo.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://prefeituradebelfordroxo.rj.gov.br/
 3300506,RJ,Bom Jardim,camara,6239,True,True,portaltp,endereço,https://cmbomjardim-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.bomjardim.rj.leg.br/
 3300506,RJ,Bom Jardim,prefeitura,670,False,False,site-proprio,correção,https://www.bomjardim.rj.gov.br/,http://www.bomjardim.rj.gov.br/
 3300605,RJ,Bom Jesus do Itabapoana,camara,6257,True,True,fiorilli,correção,http://transparencia.cmbji.rj.gov.br:8081/transparencia/?AcessoIndividual=LnkServidores,https://cmbji.rj.gov.br/home
 3300605,RJ,Bom Jesus do Itabapoana,prefeitura,688,False,False,site-proprio,endereço,https://bomjesus.rj.gov.br/home,https://bomjesus.rj.gov.br/home
 3300704,RJ,Cabo Frio,camara,6396,True,True,outra:supernova.com.br,correção,http://cmcf.ddns.net:8090/contaspublicas/relacao_funcionarios.xhtml?exercicio=2026,https://cabofrio.rj.leg.br/
-3300704,RJ,Cabo Frio,prefeitura,827,True,True,site-proprio,endereço,https://transparencia.cabofrio.rj.gov.br/?serv=95,https://cabofrio.rj.gov.br/
+3300704,RJ,Cabo Frio,prefeitura,827,True,True,webrunlai,correção,https://transparencia.cabofrio.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://cabofrio.rj.gov.br/
 3300803,RJ,Cachoeiras de Macacu,camara,6421,False,False,betha,endereço,https://transparencia.betha.cloud/#/5eaPQOgKwm61v5-aLo-0DA==/consulta/68161,https://www.cachoeirasdemacacu.rj.leg.br/
 3300803,RJ,Cachoeiras de Macacu,prefeitura,852,True,False,betha,endereço,https://transparencia.betha.cloud/#/VZIcwd3tEQSz63QIK2HkQw==*/consulta/31185,https://www.prefeituracachoeiras.com/
 3300902,RJ,Cambuci,camara,6497,True,True,betha,endereço,https://transparencia.betha.cloud/#/PMUARVjwyTNHVEV17wLCUQ==/consulta/34613,https://camaracambuci.rj.gov.br/home
@@ -7216,8 +7216,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3301504,RJ,Cordeiro,prefeitura,1380,True,True,portaltp,endereço,https://cordeiro-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://cordeiro.rj.gov.br/
 3301603,RJ,Duas Barras,camara,7201,True,True,portaltp,endereço,https://cmduasbarras-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.duasbarras.rj.leg.br/
 3301603,RJ,Duas Barras,prefeitura,1632,True,True,portaltp,endereço,https://duasbarras-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://duasbarras.rj.gov.br/site/
-3301702,RJ,Duque de Caxias,camara,7206,True,True,site-proprio,endereço,https://transparencia.cmdc.rj.gov.br/?serv=1237,https://www.cmdc.rj.gov.br/
-3301702,RJ,Duque de Caxias,prefeitura,1637,True,True,site-proprio,endereço,https://transparencia.duquedecaxias.rj.gov.br/?serv=94,https://www.duquedecaxias.rj.gov.br/
+3301702,RJ,Duque de Caxias,camara,7206,True,True,webrunlai,correção,https://transparencia.cmdc.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.cmdc.rj.gov.br/
+3301702,RJ,Duque de Caxias,prefeitura,1637,True,True,webrunlai,correção,https://transparencia.duquedecaxias.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.duquedecaxias.rj.gov.br/
 3301801,RJ,Engenheiro Paulo de Frontin,camara,7237,True,True,betha,endereço,https://transparencia.betha.cloud/#/NCYWkPd6LZ2O83gXR_3ipw==,https://www.engenheiropaulodefrontin.rj.leg.br/
 3301801,RJ,Engenheiro Paulo de Frontin,prefeitura,1668,True,False,betha,endereço,https://transparencia.betha.cloud/#/SE0RO8pH3Ex6Ujq7fenukA==/consulta/67260?esconderCabecalho=S&esconderMenu=S&esconderRodape=S,https://paulodefrontin.rj.gov.br/
 3301850,RJ,Guapimirim,camara,7562,True,True,outra:portalfacil.com.br,endereço,https://cmguapimirimtp.portalfacil.com.br/servidores-por-nomes,https://www.camaradeguapimirim.rj.gov.br/
@@ -7245,7 +7245,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3302452,RJ,Macuco,camara,8414,True,False,site-proprio,endereço,https://cmmacuco.rj.gov.br/cmm/portal-da-transparencia/recursos-humanos/#tab-98783,https://cmmacuco.rj.gov.br/cmm/
 3302452,RJ,Macuco,prefeitura,2845,False,False,outra:cidade360.cloud,endereço,https://webapp1-macuco.cidade360.cloud/pronimtb/index.asp?acao=4&item=1,https://prefeituramacuco.rj.gov.br/novo
 3302502,RJ,Magé,camara,8427,False,False,portaltp,endereço,https://cmmage-rj.portaltp.com.br/,https://portal.camaramage.rj.gov.br/
-3302502,RJ,Magé,prefeitura,2858,False,False,site-proprio,endereço,https://transparencia.mage.rj.gov.br/?serv=1495,https://mage.rj.gov.br/
+3302502,RJ,Magé,prefeitura,2858,False,False,webrunlai,correção,https://transparencia.mage.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://mage.rj.gov.br/
 3302601,RJ,Mangaratiba,camara,8461,True,False,interlegis,assinatura,https://www.mangaratiba.rj.leg.br/transparencia/gestao-de-pessoas/cargos/ano-2026/abril-2026/view,https://www.mangaratiba.rj.leg.br/
 3302601,RJ,Mangaratiba,prefeitura,2892,True,True,outra:geosiap.net.br,endereço,https://mangaratiba.geosiap.net.br/pmmangaratiba/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://prefeitura.mangaratiba.rj.gov.br/
 3302700,RJ,Maricá,camara,8525,True,True,elotech,endereço,https://cmmarica.eloweb.net/portaltransparencia/1/servidores,https://marica.rj.leg.br/
@@ -7330,8 +7330,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3305158,RJ,São José do Vale do Rio Preto,prefeitura,4798,False,False,outra:oppcloud.com.br,correção,https://contabilidadesjvriopreto.oppcloud.com.br/transparencia/,https://www.sjvriopreto.rj.gov.br/
 3305000,RJ,São João da Barra,camara,10255,True,True,fiorilli,correção,http://186.237.51.50:8063/transparencia/?AcessoIndividual=LnkServidores,http://transparencia.sjb.rj.gov.br:8076/transparencia/
 3305000,RJ,São João da Barra,prefeitura,4686,True,True,fiorilli,endereço,http://transparencia.sjb.rj.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.sjb.rj.gov.br/home
-3305109,RJ,São João de Meriti,camara,10272,True,True,site-camara,endereço,https://transparencia.saojoaodemeriti.rj.leg.br/?serv=1321,https://www.saojoaodemeriti.rj.leg.br/
-3305109,RJ,São João de Meriti,prefeitura,4703,True,True,site-proprio,endereço,https://transparencia.meriti.rj.gov.br/?serv=1127,https://meriti.rj.gov.br/inicio/
+3305109,RJ,São João de Meriti,camara,10272,True,True,webrunlai,correção,https://transparencia.saojoaodemeriti.rj.leg.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.saojoaodemeriti.rj.leg.br/
+3305109,RJ,São João de Meriti,prefeitura,4703,True,True,webrunlai,correção,https://transparencia.meriti.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://meriti.rj.gov.br/inicio/
 3305208,RJ,São Pedro da Aldeia,camara,10428,True,True,site-proprio,endereço,https://portal.cmspa.rj.gov.br/?serv=88,https://cmspa.rj.gov.br/
 3305208,RJ,São Pedro da Aldeia,prefeitura,4859,True,True,site-proprio,endereço,https://transparencia.pmspa.rj.gov.br/?serv=95,https://pmspa.rj.gov.br/
 3305307,RJ,São Sebastião do Alto,camara,10462,False,False,site-camara,correção,https://www.saosebastiaodoalto.rj.leg.br/transparencia/folha-de-pagamento#content,https://www.saosebastiaodoalto.rj.leg.br/

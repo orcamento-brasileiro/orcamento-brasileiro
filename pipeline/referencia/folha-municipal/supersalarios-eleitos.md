@@ -153,6 +153,62 @@ decisão judicial, verba indenizatória não separada pelo portal ou acúmulo pe
 
 Fica em aberto **Diamantino/MT** (R$ 9.300 do bruto sem verba listada).
 
+## A lei da cidade, nos 7 casos mais fortes (fontes públicas, 05/12/2026)
+
+Busca só em fonte pública: site e SAPL das Câmaras, diários oficiais e notícias. Sem pedido de LAI, sem formulário,
+sem login. Em todos os 7 casos o **subsídio fixado na lei fica no limite da Constituição ou abaixo dele**. O que
+passa do limite vem de **outras leis ou resoluções da própria cidade** (auxílios, gratificação, "verba
+indenizatória", parcela do presidente) ou de um ato que não foi achado.
+
+| cidade | o ato do subsídio diz | o portal mostra | de onde vem a diferença | ponto em aberto |
+|---|---|---|---|---|
+| **Boa Vista/RR, Câmara** | Res. 253/2023: R$ 20.864,78 (60% do deputado estadual), desde fev/2025 | vereador 26.364,78; presidente 47.229,56 | Res. 211/2017: "auxílio-transporte" de R$ 5.500 fixo, em dinheiro, "não sendo considerado remuneração" | **o presidente recebe mais um subsídio inteiro (R$ 20.864,78), e nenhum ato foi achado para isso.** A Res. 190/2015 dá 8/10 do subsídio aos outros membros da Mesa, não ao presidente, e ninguém aparece com esses 8/10 na folha |
+| **Cacoal/RO, Prefeitura** | Lei 5.504/2024: prefeito R$ 33.000, vice **R$ 24.500**, sem extras | vice 90.937,21 (fev/2026) e 82.699,10 (mar/2026) | nada achado: nenhuma lei, resolução ou notícia explica 3,4 a 3,7 vezes o subsídio | **ato não achado**; só o contracheque detalhado mostra o que foi pago |
+| **Cuiabá/MT, Câmara** | Lei 7.038/2024: R$ 26.080,98 (75% do deputado estadual), com 13º | 38.339,04 por mês; presidente 85.284,80 em jan/2026 | Lei 6.904/2023: **gratificação de comissão de 35%** (9.128,34); Lei 6.758/2022: auxílio-saúde de 12% (3.129,72). A soma bate no centavo. Fora da folha: verba indenizatória de 75% sem prestação de contas, **em dobro para o presidente** (Leis 6.910 e 6.919/2023). Jan/2026: provável venda de 30 dias de férias (Lei 7.442/2025) | a CF art. 39, §4º veda gratificação somada ao subsídio |
+| **Nobres/MT, Câmara** | Lei 1.820/2024 (R$ 12.000) reduzida pelo Dec. Leg. 4/2025 a **R$ 10.430** (30% do deputado estadual) | 19.688 a 20.488 | Lei 1.751/2023: **verba indenizatória de 60% sem comprovação de gasto**; auxílio-alimentação de 1.000 a 1.800 (Lei 1.800/2024); auxílio-saúde de 1.000 (Lei 1.799/2024); gratificação de comissão de até 1.000 (Lei 1.801/2024). A soma bate exato | verba "indenizatória" fixa e sem comprovação; gratificação somada ao subsídio |
+| **Arcoverde/PE, Câmara** | Lei 2.740/2024: R$ 13.909 (no limite), com 13º | presidente 29.218; colegas 15.309 | Lei 2.740/2024, art. 5º: ao presidente, "verba de natureza indenizatória" de **100% do subsídio**; Lei 2.792/2025: auxílio-alimentação de R$ 1.400, "indenizatório" | a lei chama de indenizatória uma parcela fixa de 100% do subsídio; o portal a lança como "verba de representação" |
+| **Garanhuns/PE, Câmara** | Lei 5.245/2024: R$ 17.387,32 (no limite) | vereador 18.387,32; presidente 35.774,64 | Lei 5.315/2024: auxílio-alimentação de R$ 1.000, "indenizatório"; Lei 5.311/2024: férias com 1/3 em janeiro | **o presidente recebe mais um subsídio inteiro, e nenhum ato foi achado.** A Câmara declara no portal que de 2021 a 2026 não criou verba indenizatória. O valor do presidente passa também o do prefeito, R$ 34.774,64 (Lei 5.246/2024), que é o limite no município (CF art. 37, XI) |
+| **Nossa Senhora do Socorro/SE, Câmara** | **lei dos vereadores de 2025–2028 não achada** (a Lei 1.770/2024 é candidata; a lista de atos da Câmara pula de julho a dezembro de 2024) | 22.603,52 = 1,3 × 17.387,32 para os 21 | não achado. O valor varia com o mês (1,0× em janeiro, 1,15× em julho), o que sugere uma parcela por sessão. A página de verba indenizatória da Câmara diz "NÃO HOUVE" | **lei e origem dos 30% não achadas** |
+
+Fontes:
+- **Boa Vista:**
+  [Res. 253/2023](https://sapl.boavista.rr.leg.br/media/sapl/public/normajuridica/2023/4107/res-253-2023.pdf),
+  [Res. 211/2017](https://sapl.boavista.rr.leg.br/media/sapl/public/normajuridica/2017/533/533_texto_integral.pdf),
+  [Res. 190/2015](https://sapl.boavista.rr.leg.br/media/sapl/public/normajuridica/2015/161/161_texto_integral.pdf)
+- **Cacoal:**
+  [Lei 5.504/2024](https://sapl.cacoal.ro.leg.br/media/sapl/public/normajuridica/2024/3550/lei_no_5.504_-_pmc-2024.pdf)
+- **Cuiabá:**
+  [Lei 7.038/2024](https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L70382024.html),
+  [Lei 6.904/2023](https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L69042023.html),
+  [Lei 6.910/2023](https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L69102023.html),
+  [Lei 7.442/2025](https://legislativo.camaracuiaba.mt.gov.br/Arquivo/Documents/legislacao/html/L74422025.html)
+- **Nobres:**
+  [Lei 1.820/2024](https://amm.diariomunicipal.org/publicacao/1447810/),
+  [Dec. Leg. 4/2025](https://amm.diariomunicipal.org/publicacao/1569008/),
+  [Lei 1.751/2023](https://amm.diariomunicipal.org/publicacao/1214438/)
+- **Arcoverde:**
+  [Lei 2.740/2024](https://www.arcoverde.pe.leg.br/docs/legislacao/LEI_2740.pdf),
+  [Lei 2.792/2025](https://www.arcoverde.pe.leg.br/docs/legislacao/LEI_2792.pdf)
+- **Garanhuns:**
+  [Lei 5.245/2024](http://cloud.it-solucoes.inf.br/transparenciaMunicipal/download/34-20240503120729.pdf),
+  [Lei 5.315/2024](http://cloud.it-solucoes.inf.br/transparenciaMunicipal/download/34-20241230130859.pdf),
+  [Lei 5.246/2024](http://cloud.it-solucoes.inf.br/transparenciaMunicipal/download/34-20240503120808.pdf)
+- **Nossa Senhora do Socorro:**
+  [Lei 1.772/2024, do prefeito](https://doem.org.br/se/nossasenhoradosocorro/diarios/previsualizar/g3aBz5a1)
+
+**A lei diz / o órgão publicou / os dados mostram.** A Constituição diz que o subsídio é parcela única, sem
+gratificação nem verba de representação (art. 39, §4º), e que verba indenizatória prevista em lei não conta para o
+teto (art. 37, §11). As Câmaras publicaram leis que chamam de "indenizatórias" parcelas fixas, pagas todo mês e sem
+comprovação de gasto: auxílio-transporte, auxílio-alimentação, 60% ou 100% do subsídio. Se essas parcelas são mesmo
+indenizatórias é uma questão para o Tribunal de Contas e o Ministério Público; este relatório não decide isso. Os
+dados mostram que, somadas ao subsídio, elas levam o pagamento mensal acima do limite da Constituição.
+
+Os três pontos sem ato achado, que um pedido de apuração pode levantar sem acusar ninguém:
+
+- a parcela extra dos presidentes de Boa Vista e Garanhuns;
+- os pagamentos do vice de Cacoal em fev/2026 e mar/2026;
+- os 30% de Nossa Senhora do Socorro.
+
 ## O que isso quer dizer para o site
 
 - **Não mostrar "acima do teto" pelo bruto.** Nos vinte abertos, perto da metade dos "acima" era auxílio, diária,

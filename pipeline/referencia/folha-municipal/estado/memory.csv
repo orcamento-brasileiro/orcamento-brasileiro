@@ -89,7 +89,8 @@ MG,Ibiá,prefeitura,3129509,memory,coletado,9AEG3L/1,2026-11,12,24,PREFEITO MUNI
 MG,Inhaúma,camara,3131000,memory,sem-consulta,,,,0,,portal 9AJ1N2/2 sem lista de servidores (2024–2026),2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Inhaúma,prefeitura,3131000,memory,sem-consulta,,,,0,,código do portal Memory não achado no link nem no site do órgão,2026-12-04,https://ilai.memory.com.br/#/public/inicio
 MG,Ipanema,camara,3131208,memory,coletado,9AJM12/1,2026-11,12,120,Presidente Camara; Vereador,,2026-12-04,https://ilai.memory.com.br/#/9AJM12/1/share?resource=public/pessoal/gastopessoal
-MG,Itambé do Mato Dentro,prefeitura,3132800,memory,coletado,9AZHG1/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
+MG,Itambé do Mato Dentro,camara,3132800,memory,sem-consulta,,,,0,,portal 9AZHG2/2 sem lista de servidores (2024–2026),2026-12-05,https://ilai.memory.com.br/#/entidades/login/9AZHG2/2/
+MG,Itambé do Mato Dentro,prefeitura,3132800,memory,coletado,9AZHG1/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Itanhomi,camara,3133204,memory,coletado,9APZUY/2,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/entidades/login/9APZUY/2/
 MG,Itueta,camara,3134103,memory,coletado,9ASGNU/2,2026-11,12,107,PRESIDENTE DA CAMARA; VEREADOR A,,2026-12-04,https://ilai.memory.com.br/#/9ASGNU/2/share?resource=public/pessoal/gastopessoal
 MG,Jequitibá,camara,3135704,memory,coletado,9B1D32/2,2026-11,12,108,VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
@@ -101,7 +102,8 @@ MG,Josenópolis,camara,3136579,memory,coletado,9B42HE/2,2026-11,12,108,VEREADOR,
 MG,Josenópolis,prefeitura,3136579,memory,coletado,9B42HD/1,2026-10,12,22,PREFEITO  MUNICIPAL; VICE PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/menu
 MG,José Raydan,camara,3136553,memory,sem-consulta,,,,0,,portal 9B4006/2 sem lista de servidores (2024–2026),2026-12-04,https://ilai.memory.com.br/#/entidades/login/9B4006/2/
 MG,José Raydan,prefeitura,3136553,memory,sem-consulta,,,,0,,portal 9B4005/1 sem lista de servidores (2024–2026),2026-12-04,https://ilai.memory.com.br/#/public/pessoal/padraoremuneratorio
-MG,João Pinheiro,prefeitura,3136306,memory,coletado,9B37S9/1,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
+MG,João Pinheiro,camara,3136306,memory,coletado,9B37SA/2,2026-10,12,157,PRESIDENTE DA CAMARA MUNICIPAL; VEREADOR; VEREADOR/SUPLENTE,,2026-12-05,https://ilai.memory.com.br/#/entidades/login/9B37SA/2/
+MG,João Pinheiro,prefeitura,3136306,memory,coletado,9B37S9/1,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Lagoa Grande,camara,3137536,memory,coletado,9B7002/2,2026-10,12,96,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/public/inicio
 MG,Lagoa Grande,prefeitura,3137536,memory,coletado,9B7001/1,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/9B7001/1/share?resource=public/pessoal/servidor
 MG,Luisburgo,camara,3138674,memory,coletado,9BAF4A/2,2026-10,12,96,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/entidades/login/9BAF4A/2/
@@ -125,7 +127,8 @@ MG,Morro do Pilar,camara,3143708,memory,coletado,9BPQNY/2,2026-11,12,108,VEREADO
 MG,Mutum,camara,3144003,memory,coletado,9BQNHE/2,2026-10,12,134,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/9BQNHE/2/share?resource=public/pessoal/gastopessoal
 MG,Mutum,prefeitura,3144003,memory,coletado,9BQNHD/1,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/entidades/login/9BQNHD/1/
 MG,Mário Campos,camara,3140159,memory,sem-consulta,,,,0,,código do portal Memory não achado no link nem no site do órgão,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
-MG,Natalândia,camara,3144375,memory,sem-consulta,,,,0,,código do portal Memory não achado no link nem no site do órgão,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/gastopessoal
+MG,Natalândia,camara,3144375,memory,coletado,9BRRRU/2,2026-11,12,108,VEREADOR; VEREADOR PRESIDENTE; VEREADOR VICE PRESIDENTE,,2026-12-05,https://ilai.memory.com.br/#/public/pessoal/gastopessoal
+MG,Natalândia,prefeitura,3144375,memory,coletado,9BRRRT/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://ilai.memory.com.br/#/9BRRRT/1/share?resource=public/pessoal/servidor
 MG,Nova Era,prefeitura,3144706,memory,coletado,9BSS69/1,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Nova Módica,prefeitura,3144904,memory,sem-consulta,,,,0,,portal 9BTFH1/1 sem lista de servidores (2024–2026),2026-12-04,https://ilai.memory.com.br/#/public/pessoal/menu
 MG,Nova Serrana,camara,3145208,memory,coletado,9BUD72/6,2026-11,12,204,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/entidades/login/9BUD72/6/

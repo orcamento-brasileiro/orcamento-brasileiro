@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from unittest import mock
 import uuid
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
@@ -195,6 +196,17 @@ class TesteSmarapd(unittest.TestCase):
     def test_link_de_outro_portal(self):
         with self.assertRaises(SemConsulta):
             sm.coletar(ORGAO | {"link": "https://exemplo.com.br/folha"}, 12, PortalFalso())
+
+    def test_pai_em_dominio_proprio(self):
+        # o PAI no domínio da prefeitura vale pela rota; o cliente recebe o mesmo endereço
+        orgao = ORGAO | {"link": "https://transparencia.x.sp.gov.br/#/dinamico/servidor/remuneracao?exercicio=2026"}
+        with mock.patch.object(sm, "Smarapd") as cls:
+            cls.return_value = PortalFalso()
+            try:
+                sm.coletar(orgao, 12)
+            except SemConsulta:
+                pass
+        cls.assert_called_once_with("https://transparencia.x.sp.gov.br")
 
     def test_campos(self):
         bauru = [{"NomeColuna": "Nome do Servidor", "FonteDados": "nomefuncionario"},

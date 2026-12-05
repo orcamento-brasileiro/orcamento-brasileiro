@@ -247,7 +247,10 @@ def ler_mes(cliente: Smarapd, mod: str, vis: str, c: dict, ano: int, mes: int,
 def coletar(orgao: dict, meses: int, cliente: Smarapd | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     u = urlparse(orgao.get("link") or "")
-    if not u.netloc.endswith("smarapd.com.br"):
+    # O PAI também roda no domínio da prefeitura (transparencia.osasco.sp.gov.br/#/dinamico/...): aí vale o
+    # endereço com a rota do PAI (#/dinamico/ ou #/fixo/).
+    pai = bool(u.netloc) and re.match(r"/(dinamico|fixo)/", u.fragment or "")
+    if not (u.netloc.endswith("smarapd.com.br") or pai):
         raise SemConsulta(f"link fora do portal SMARapd: {orgao.get('link')}")
     cliente = cliente or Smarapd(f"https://{u.netloc}")
     link = orgao.get("link") or ""

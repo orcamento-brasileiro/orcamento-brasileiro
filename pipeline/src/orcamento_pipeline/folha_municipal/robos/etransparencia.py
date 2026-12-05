@@ -82,9 +82,13 @@ class Sessao(Http):
 def base_do_link(link: str) -> str:
     """https://leideacesso.etransparencia.com.br/itapeva.prefeitura.sp/tdaportalclient.aspx?418 -> .../itapeva.prefeitura.sp/"""
     m = re.match(r"https?://([^/]*etransparencia\.com\.br)/([^/?#]+)", (link or "").strip(), re.I)
-    if not m:
-        raise SemConsulta(f"link fora do etransparencia.com.br: {link}")
-    return f"https://{m.group(1).lower()}/{m.group(2)}/"
+    if m:
+        return f"https://{m.group(1).lower()}/{m.group(2)}/"
+    # O mesmo Portal TDA no domínio da prefeitura ou da Câmara: https://transparencia.itu.sp.gov.br/tdaportalclient.aspx?418
+    m = re.match(r"(https?://[^/?#]+/(?:[^?#]*/)?)tdaportalclient\.aspx", (link or "").strip(), re.I)
+    if m:
+        return m.group(1)
+    raise SemConsulta(f"link fora do etransparencia.com.br: {link}")
 
 
 def _sistema(alias: str, valor: str) -> dict:

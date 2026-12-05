@@ -96,6 +96,11 @@ class TestEtransparencia(unittest.TestCase):
                          "https://leideacesso.etransparencia.com.br/embuguacu.camara.sp/")
         with self.assertRaises(SemConsulta):
             etransparencia.base_do_link("https://s2.asp.srv.br/etransparencia.pm.x.sp/servlet/portal")
+        # o mesmo TDA no domínio do órgão
+        self.assertEqual(etransparencia.base_do_link("http://transparencia.x.sp.gov.br/tdaportalclient.aspx?417"),
+                         "http://transparencia.x.sp.gov.br/")
+        self.assertEqual(etransparencia.base_do_link("https://camarax.sp.gov.br/portal/TDAPortalClient.aspx"),
+                         "https://camarax.sp.gov.br/portal/")
 
     def test_coleta(self):
         s = SessaoFalsa()

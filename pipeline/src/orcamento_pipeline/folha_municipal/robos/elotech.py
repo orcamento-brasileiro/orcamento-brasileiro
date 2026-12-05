@@ -110,7 +110,9 @@ def ler_link(link: str) -> tuple[str, int | None]:
     m = re.search(r"/portaltransparencia/(\d+)(/|$)", u.path)
     if not m:
         m = re.search(r"entidadeOrigem=(\d+)", u.query)
-    return f"https://{u.netloc}", int(m.group(1)) if m else None
+    # Nos endereços da Elotech vale sempre https; no servidor do próprio órgão (IP e porta, às vezes só http), o do link.
+    elotech = re.search(r"(elotech\.com\.br|eloweb\.net)(:\d+)?$", u.netloc)
+    return f"{'https' if elotech else u.scheme or 'https'}://{u.netloc}", int(m.group(1)) if m else None
 
 
 def escolher_entidade(lista: list[dict], orgao: str, do_link: int | None) -> int:

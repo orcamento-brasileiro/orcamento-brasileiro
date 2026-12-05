@@ -1,4 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Murici,camara,2705507,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://sai.io.org.br/al/camaramurici/site
 BA,Candeias,prefeitura,2906501,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://portal.io.org.br/folha-pagamento
 BA,Caravelas,camara,2906907,outra:io.org.br,sem-consulta,,,,0,,a folha de pagamento do portal está vazia (nenhum mês publicado),2026-12-05,https://portal.io.org.br/ba/camaracaravelas/homepage
 BA,Glória,camara,2911402,outra:io.org.br,coletado,https://portal.io.org.br/ba/camaragloria/folha-pagamento,2026-04,12,165,Agente Político,,2026-12-05,https://portal.io.org.br/folha-pagamento
+BA,Seabra,prefeitura,2929909,outra:io.org.br,sem-consulta,,,,0,,"a folha não tem o nome do cargo, só o tipo do TCM-BA: na prefeitura, prefeito, vice e secretários vêm todos como 'Agente Político' e não há como saber quem é o prefeito",2026-12-05,https://sai.io.org.br/ba/seabra/site/DiarioOficial

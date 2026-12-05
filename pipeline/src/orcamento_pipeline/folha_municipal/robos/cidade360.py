@@ -292,15 +292,21 @@ def _num(v) -> float | None:
 
 
 def app_do_link(link: str) -> str:
-    """https://webapp1-x.cidade360.cloud/pronimtb/index.asp?... -> https://webapp1-x.cidade360.cloud/pronimtb"""
+    """https://webapp1-x.cidade360.cloud/pronimtb/index.asp?... -> https://webapp1-x.cidade360.cloud/pronimtb
+
+    Também aceita o Pronim TB em domínio próprio: http://177.72.80.6/pronimtb/index.asp -> http://177.72.80.6/pronimtb."""
     u = urllib.parse.urlsplit((link or "").strip())
     # O portal novo (transparenciabrasil-cidadao) mostra o Pronim antigo dentro de uma moldura: ?urlMenu=<endereço>.
     dentro = urllib.parse.parse_qs(u.query).get("urlMenu")
     if dentro and "cidade360.cloud" in dentro[0]:
         return app_do_link(dentro[0])
-    if not u.netloc.endswith("cidade360.cloud"):
-        raise SemConsulta(f"link fora da cidade360: {link}")
     pasta = u.path.strip("/").split("/")[0] if u.path.strip("/") else ""
+    if not u.netloc.endswith("cidade360.cloud"):
+        # O mesmo Pronim TB em servidor da prefeitura ou da Câmara (transparenciapm.montesclaros.mg.gov.br/pronimtb,
+        # 177.72.80.6/pronimtb). O reCAPTCHA do "Gerar" também fica desligado nesses endereços (só liga em govbr.cloud).
+        if u.netloc and pasta.lower().startswith("pronimtb"):
+            return f"{u.scheme or 'http'}://{u.netloc}/{pasta}"
+        raise SemConsulta(f"link fora da cidade360: {link}")
     if not pasta or pasta.lower().startswith("transparenciabrasil"):
         raise SemConsulta(f"portal cidade360 novo (sem Pronim TB), ainda sem robô: {link}")
     return f"https://{u.netloc}/{pasta}"

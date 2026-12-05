@@ -1,6 +1,7 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 BA,Belo Campo,prefeitura,2903508,portaltp,coletado,json_servidores,2025-05,5,10,PREFEITO; VICE PREFEITO,,2026-12-04,https://belocampo-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Caturama,camara,2907558,portaltp,coletado,json_servidores,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR (a),,2026-12-04,https://cmcaturama-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Gongogi,prefeitura,2911501,portaltp,sem-consulta,,,,0,,gongogi-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://gongogi-ba.portaltp.com.br/consultas/receitas/execucaoReceitasAgrup.aspx
 BA,Itabuna,camara,2914802,portaltp,coletado,json_servidores,2026-10,12,273,VEREADOR,,2026-12-05,https://cmitabuna-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Itabuna,prefeitura,2914802,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO MUNICIPAL,,2026-12-05,https://itabuna-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Itacaré,prefeitura,2914901,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://itacare-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -96,6 +97,7 @@ ES,Ponto Belo,prefeitura,3204252,portaltp,coletado,json_servidores,2026-11,12,22
 ES,Presidente Kennedy,camara,3204302,portaltp,coletado,json_servidores,2026-11,12,105,VEREADOR 2025-2028,,2026-12-05,http://cmpresidentekennedy-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Presidente Kennedy,prefeitura,3204302,portaltp,coletado,json_servidores,2026-10,12,13,PREFEITO,,2026-12-05,https://presidentekennedy-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Rio Bananal,prefeitura,3204351,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://riobananal-es.portaltp.com.br/consultas/pessoal/servidores.aspx
+ES,Rio Novo do Sul,camara,3204401,portaltp,coletado,json_servidores,2025-12,12,115,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://cmrionovodosul-es.portaltp.com.br/consultas/pessoal.aspx
 ES,Rio Novo do Sul,prefeitura,3204401,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,http://rionovodosul-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Santa Leopoldina,camara,3204500,portaltp,coletado,json_servidores,2026-11,12,108,VEREADOR; VEREADOR - PRESIDENTE CAMARA,,2026-12-05,https://cmsantaleopoldina-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Santa Leopoldina,prefeitura,3204500,portaltp,coletado,json_servidores,2026-11,12,20,PREFEITO MUNICIPAL; VICE  PREFEITO,,2026-12-05,https://santaleopoldina-es.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -191,6 +193,7 @@ MG,Jacuí,prefeitura,3134806,portaltp,coletado,json_servidores,2026-11,12,24,PRE
 MG,João Monlevade,camara,3136207,portaltp,coletado,json_servidores,2026-11,12,180,PRESIDENTE CAMARA; VEREADOR,,2026-12-05,https://portaltransparenciacamarajm.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,João Monlevade,prefeitura,3136207,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://portaltransparenciajm.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Juruaia,prefeitura,3136900,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://juruaia-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
+MG,Lajinha,camara,3137700,portaltp,coletado,json_servidores,2026-09,12,132,VEREADOR,,2026-12-05,https://cmlajinha-mg.portaltp.com.br/consultas/pessoal.aspx
 MG,Lajinha,prefeitura,3137700,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://lajinha-mg.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
 MG,Manhuaçu,camara,3139409,portaltp,coletado,json_servidores,2026-10,12,204,Vereador (A),,2026-12-05,https://cmmanhuacu-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Manhuaçu,prefeitura,3139409,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://manhuacu-mg.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|46A7D0EFBC5242DB8C1D58E983C61414|2026|04|10669901|01
@@ -238,9 +241,11 @@ MG,São José do Divino,prefeitura,3163300,portaltp,coletado,json_servidores,202
 MG,São João Evangelista,prefeitura,3162807,portaltp,coletado,json_servidores,2026-10,12,21,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://saojoaoevangelista-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,São João do Manteninha,camara,3162575,portaltp,coletado,json_servidores,2026-02,9,93,VEREADOR,,2026-12-05,https://cmsaojoaodomanteninha-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,São João do Manteninha,prefeitura,3162575,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://saojoaodomanteninha-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
+MG,São João do Paraíso,camara,3162708,portaltp,coletado,json_servidores,2026-06,12,132,Vereador; Vereador Presidente; Vereador vice presidente,,2026-12-05,https://cmsaojoaodoparaiso-mg.portaltp.com.br/
 MG,São João do Paraíso,prefeitura,3162708,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://saojoaodoparaiso-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,São Pedro da União,camara,3163904,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://cmsaopedrodauniao-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,São Pedro da União,prefeitura,3163904,portaltp,coletado,json_servidores,2026-11,12,22,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://saopedrodauniao-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
+MG,São Pedro dos Ferros,camara,3164001,portaltp,coletado,json_servidores,2026-08,12,108,VEREADOR; VEREADOR - PRESIDENTE DA CAMARA; VEREADOR - VICE PRESIDENTE DA CAMARA,,2026-12-05,https://cmsaopedrodosferros-mg.portaltp.com.br
 MG,São Pedro dos Ferros,prefeitura,3164001,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://saopedrodosferros-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,São Sebastião do Maranhão,camara,3164506,portaltp,coletado,json_servidores,2026-11,12,96,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,http://cmsaosebastiaodomaranhao-mg.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
 MG,São Sebastião do Maranhão,prefeitura,3164506,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,http://saosebastiaodomaranhao-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -248,6 +253,7 @@ MG,São Tomás de Aquino,prefeitura,3165107,portaltp,coletado,json_servidores,20
 MG,Tabuleiro,camara,3167905,portaltp,coletado,json_servidores,2026-05,12,108,VEREADOR; VEREADOR PRESIDENTE; VEREADOR VICE PRESIDENTE,,2026-12-05,https://cmtabuleiro-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Taiobeiras,camara,3168002,portaltp,coletado,json_servidores,2026-08,12,156,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://cmtaiobeiras-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Taiobeiras,prefeitura,3168002,portaltp,coletado,json_servidores,2026-11,12,5,PREFEITO MUNICIPAL,,2026-12-05,https://taiobeiras-mg.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
+MG,Três Corações,camara,3169307,portaltp,coletado,json_servidores,2026-01,12,145,Presidente da Camara; Vereador(a),,2026-12-05,https://cmtrescoracoes-mg.portaltp.com.br/
 MG,Três Corações,prefeitura,3169307,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://trescoracoes-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Vargem Alegre,camara,3170578,portaltp,coletado,json_servidores,2026-11,12,88,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,http://cmvargemalegre-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Vargem Alegre,prefeitura,3170578,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,vargemalegre-mg.portaltp.com.br/consultas/pessoal/servidores.aspx

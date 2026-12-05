@@ -132,12 +132,27 @@ class Megasoft:
         return None
 
 
-def confere(cfg: dict, orgao: dict) -> bool:
-    """A configuração do portal é deste órgão? Cidade, UF e prefeitura ou Câmara."""
-    titulo = sem_acento(cfg.get("tituloDoTopo") or "")
-    cidade = re.sub(r"\s*-\s*[A-Za-z]{2}\s*$", "", cfg.get("cidade") or "")  # "ADELÂNDIA - GO"
-    e_camara = "CAMARA" in titulo or "LEGISLATIV" in titulo
-    return (_slug(cidade) == _slug(orgao["municipio"]) and (cfg.get("uf") or "").upper() == orgao["uf"].upper()
+ESTADOS = {"AC": "acre", "GO": "goias", "MS": "matogrossodosul", "PA": "para", "TO": "tocantins"}
+
+
+def confere(cfg: dict, orgao: dict, sub: str = "") -> bool:
+    """A configuração do portal é deste órgão? Cidade, UF e prefeitura ou Câmara.
+
+    A cidade às vezes vem com o estado ("ADELÂNDIA - GO", "DARCINÓPOLIS/TO", "NATIVIDADE DO TOCANTINS"), e o título
+    às vezes não diz se é a Câmara ("Municipal"): aí vale o endereço (camara<cidade>), se o título não disser prefeitura.
+    """
+    titulo = sem_acento(cfg.get("tituloDoTopo") or "").upper()
+    cidade = _slug(re.sub(r"\s*[-/]\s*[A-Za-z]{2}\s*$", "", cfg.get("cidade") or ""))
+    m, uf = _slug(orgao["municipio"]), orgao["uf"].upper()
+    est = ESTADOS.get(uf, "")
+    cidades = {m} | ({m + est, m + "do" + est, m + "de" + est} if est else set())
+    if "CAMARA" in titulo or "LEGISLATIV" in titulo:
+        e_camara = True
+    elif "PREFEIT" in titulo or "MUNICIPIO" in titulo:
+        e_camara = False
+    else:
+        e_camara = sub.startswith(("camara", "cm"))
+    return (cidade in cidades and (cfg.get("uf") or "").upper() == uf
             and e_camara == (orgao["orgao"] == "camara"))
 
 
@@ -175,7 +190,7 @@ def achar(orgao: dict, http: Http | None = None, pelo_link: bool = True) -> tupl
         vistos.add(sub)
         m = Megasoft(sub, http)
         cfg = m.config()
-        if cfg and confere(cfg, orgao):
+        if cfg and confere(cfg, orgao, sub):
             return m, ""
         if cfg:
             outros.append(f"{sub} é de {cfg.get('tituloDoTopo') or ''} {cfg.get('cidade') or ''}".strip())

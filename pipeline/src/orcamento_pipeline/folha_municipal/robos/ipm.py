@@ -43,6 +43,7 @@ FORMULARIO = "article.consulta_padrao"
 MES = 'select[aria-label="Mês/Ano"]'
 CONSULTAR = 'span[name="consultar"]'
 REGISTROS = 5000
+ACTION = "3344_101_processaDados"
 CAPSOLVER = "https://api.capsolver.com"
 FLOPPY = "https://api.floppydata.net/v2"
 ESPERA_CAPTCHA = 60
@@ -96,12 +97,20 @@ GANCHO = """
             if (typeof window.turnstile.render === "function") {
                 var render0 = window.turnstile.render;
                 window.turnstile.render = function (cont, params) {
+                    window.__rhPedeToken = true;
                     try {
                         var p = params || {};
                         window.__rhRenderParams = { sitekey: p.sitekey, action: p.action, cdata: p.cdata };
                         if (typeof p.callback === "function") window.__rhRenderCallback = p.callback;
                     } catch (erro) {}
                     return render0.apply(this, arguments);
+                };
+            }
+            if (typeof window.turnstile.execute === "function") {
+                var ex0 = window.turnstile.execute;
+                window.turnstile.execute = function () {
+                    window.__rhPedeToken = true;
+                    return ex0.apply(this, arguments);
                 };
             }
             if (typeof window.turnstile.getResponse === "function") {
@@ -374,12 +383,22 @@ def _esperar_resposta(frame) -> dict:
 
 
 def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy) -> dict:
+    frame.evaluate("() => { window.__rhResp = null; window.__rhPedeToken = false; window.__rhToken = null; }")
     frame.select_option(MES, label=texto_mes)
-    frame.evaluate("() => { window.__rhResp = null; }")
-    token = _resolver(chave, pagina, sitekey, action, proxy)
-    frame.evaluate("t => { window.__rhToken = t; }", token)
     _clicar(frame)
-    _disparar_callback(frame, token)
+    # O portal só pede Turnstile a cada ~6 consultas; esperamos ele pedir (render/execute) ou já responder.
+    pediu = False
+    for _ in range(60):
+        if frame.evaluate("window.__rhPedeToken === true"):
+            pediu = True
+            break
+        if frame.evaluate("window.__rhResp || null"):
+            break
+        frame.wait_for_timeout(250)
+    if pediu:
+        token = _resolver(chave, pagina, sitekey, action, proxy)
+        frame.evaluate("t => { window.__rhToken = t; }", token)
+        frame.evaluate("t => { if (window.__rhRenderCallback) { try { window.__rhRenderCallback(t); } catch (e) {} } }", token)
     return _esperar_resposta(frame)
 
 
@@ -421,7 +440,7 @@ def _executar(orgao, meses, chave, proxy):
             if not sitekey:
                 raise SemConsulta("a consulta não tem o sitekey do Turnstile")
             pagina = frame.evaluate("location.href")
-            action = _descobrir_action(frame)
+            action = ACTION
 
             out = []
             for texto_mes, iso in escolhidos:

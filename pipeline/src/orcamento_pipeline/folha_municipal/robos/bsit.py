@@ -162,7 +162,11 @@ def _sem_codigo(rotulo: str) -> str:
 
 
 def _instituicoes(opcoes: list[tuple[str, str]], orgao: str) -> list[tuple[str, str]]:
-    """As instituições do select que são o órgão: a Câmara, ou a prefeitura/município (sem fundos)."""
+    """As instituições do select que são o órgão: a Câmara, ou a prefeitura/município (sem fundos).
+
+    Goiânia lista ~120 instituições (cada secretaria, fundo e companhia) e paga prefeito e vice na "01 - SECRETARIA
+    MUNICIPAL DE GOVERNO" (lotação "GABINETE DO PREFEITO"): por isso a prefeitura também pega Governo, Gabinete e
+    Casa Civil, e deixa de fora companhias, procuradoria e controladoria (que nunca pagam o prefeito)."""
     out = []
     for v, t in opcoes:
         n = sem_acento(_sem_codigo(t))
@@ -170,8 +174,9 @@ def _instituicoes(opcoes: list[tuple[str, str]], orgao: str) -> list[tuple[str, 
             continue
         if orgao == "camara" and re.search(r"\bCAMARA\b", n):
             out.append((v, t))
-        elif orgao == "prefeitura" and re.search(r"\b(PREFEITURA|MUNICIPIO)\b", n) and not re.search(
-                r"\b(CAMARA|FUNDO|FUNDEB|PREV)", n):
+        elif orgao == "prefeitura" and re.search(
+                r"\b(PREFEITURA|MUNICIPIO)\b|SECRETARIA MUNICIPAL DE GOVERNO$|\bGABINETE\b|\bCASA CIVIL\b", n
+        ) and not re.search(r"\b(CAMARA|FUNDO|FUNDEB|PREV)|\b(COMPANHIA|CIA|PROCURADORIA|CONTROLADORIA)\b", n):
             out.append((v, t))
     return out
 

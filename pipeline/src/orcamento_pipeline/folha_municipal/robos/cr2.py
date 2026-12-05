@@ -36,7 +36,9 @@ from ..comum import mandato as _mandato_comum
 
 # "outra:rpmsolucoes.com.br": órgãos cujo link do PNTP já é a folha da RPM (sem a página da CR2 no meio).
 # "outra:cr2.site" e "outra:cr2site.com": os sites WordPress que a CR2 faz para as prefeituras e Câmaras.
-SITES_CR2 = ("outra:cr2.site", "outra:cr2site.com")
+SITES_CR2 = ("outra:cr2.site", "outra:cr2site.com",
+             # 05/12/2026: os mesmos sites WordPress da CR2 em outros domínios dela
+             "outra:cr2.online", "outra:cr2transparencia.com.br", "outra:cr2.net.br", "outra:cr2.dev.br")
 EMPRESAS = ("cr2", "outra:rpmsolucoes.com.br") + SITES_CR2
 CR2 = "https://www.portalcr2.com.br/api/1.1/obj"
 LAYOUT = "https://apitransparencia.layoutsistemas.com.br/api"

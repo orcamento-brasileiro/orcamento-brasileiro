@@ -90,6 +90,13 @@ class TestSonner(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "rever o robô"):
             coletar(HttpFalso(raiz=raiz))
 
+    def test_tabela_de_salarios_nao_e_folha(self):
+        # Câmara de Osasco: documentos sobre salários (estatuto, tabela de cargos) não são a folha nominal
+        raiz = RAIZ + [dict(item(91, "Tabela de Cargos e Salários 2026", None), itemType="LINK"),
+                       dict(item(92, "Estatuto do Servidor (Funcionário) Público.", None), itemType="LINK")]
+        with self.assertRaisesRegex(SemConsulta, "reCAPTCHA"):
+            coletar(HttpFalso(raiz=raiz))
+
     def test_portal_antigo_pede_revisao(self):
         with self.assertRaisesRegex(RuntimeError, "antigo"):
             coletar(HttpFalso(novo="false"))

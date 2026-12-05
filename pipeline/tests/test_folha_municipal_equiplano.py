@@ -227,6 +227,18 @@ class Link(unittest.TestCase):
                  "ibge": "4104501", "orgao": "camara"}
         self.assertEqual(equiplano.achar_portal(orgao, c), ("novo", "prefeitura-capanema"))
 
+    def test_portal_antigo_no_servidor_da_prefeitura(self):
+        # Campina do Simão (PR): o portal antigo roda em sistema.campinadosimao.com:7474, sem "equiplano" no endereço
+        pagina = (b"<link href='/transparencia/static/equiplano/css/fonts.css?1' />"
+                  b"<img src='/transparencia/static/img/equiplano_logo.png'>")
+        c = ClienteFalso([("campinadosimao.com", pagina)])
+        orgao = {"link": "http://sistema.campinadosimao.com:7474/transparencia/srhRelacaoDeServidoresSalarios",
+                 "ibge": "4104451", "orgao": "camara"}
+        self.assertEqual(equiplano.achar_portal(orgao, c),
+                         ("antigo", "http://sistema.campinadosimao.com:7474/transparencia"))
+        # sem a marca da Equiplano na página, o endereço com /transparencia não basta
+        self.assertIsNone(equiplano.portal_proprio("http://x.gov.br/transparencia/", "<p>outro portal</p>"))
+
     def test_portais(self):
         self.assertEqual(equiplano._portal("https://portal-camara-imbau.equiplano.cloud/inicio"),
                          ("novo", "camara-imbau"))

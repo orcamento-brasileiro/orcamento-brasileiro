@@ -153,6 +153,7 @@ GO,Goianésia,prefeitura,5208608,nucleogov,sem-consulta,,,,0,,"a API do portal n
 GO,Goiatuba,camara,5209101,nucleogov,sem-consulta,,,,0,,"a API do portal não tem folha (nem Megasoft, nem servidores_cnt, nem servidores_frl); a folha deve estar em outro sistema",2026-12-05,https://acessoainformacao.goiatuba.go.leg.br/cidadao/transparencia/sgservidores
 GO,Goiatuba,prefeitura,5209101,nucleogov,sem-consulta,,,,0,,"a API do portal não tem folha (nem Megasoft, nem servidores_cnt, nem servidores_frl); a folha deve estar em outro sistema",2026-12-05,https://acessoainformacao.goiatuba.go.gov.br/cidadao/transparencia/sgservidores
 GO,Goiás,camara,5208905,nucleogov,coletado,megasoft,2026-11,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://acessoainformacao.camaragoias.go.gov.br/cidadao/transparencia/mgservidores
+GO,Goiânia,camara,5208707,nucleogov,coletado,servidores_cnt,2026-11,12,447,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-05,https://camaragoiania.nucleogov.com.br/cidadao/transparencia/servidores_cnt
 GO,Gouvelândia,camara,5209150,nucleogov,coletado,servidores_cnt,2026-10,10,80,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://acessoainformacao.camaragouvelandia.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Gouvelândia,prefeitura,5209150,nucleogov,coletado,servidores_cnt,2026-11,9,18,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://acessoainformacao.gouvelandia.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Guapó,camara,5209200,nucleogov,coletado,servidores_cnt,2026-11,6,66,VEREADOR - 19,,2026-12-05,https://acessoainformacao.guapo.go.leg.br/cidadao/transparencia/servidores_cnt
@@ -351,6 +352,7 @@ GO,Santo Antônio da Barra,camara,5219712,nucleogov,coletado,megasoft,2026-11,12
 GO,Santo Antônio da Barra,prefeitura,5219712,nucleogov,coletado,megasoft,2026-11,12,12,PREFEITO MUNICIPAL,,2026-12-05,https://acessoainformacao.santoantoniodabarra.go.gov.br/cidadao/transparencia/mgservidores
 GO,Santo Antônio de Goiás,prefeitura,5219738,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://acessoainformacao.santoantoniodegoias.go.gov.br/cidadao/transparencia/mgservidores
 GO,Santo Antônio do Descoberto,camara,5219753,nucleogov,coletado,servidores_cnt,2026-11,12,180,VEREADOR,,2026-12-05,https://acessoainformacao.camarasad.go.gov.br/cidadao/transparencia/padraoremuneratorio
+GO,Santo Antônio do Descoberto,prefeitura,5219753,nucleogov,coletado,servidores_cnt,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://acessoainformacao.santoantoniododescoberto.go.gov.br/cidadao/transparencia/folhas
 GO,Senador Canedo,camara,5220454,nucleogov,coletado,servidores_cnt,2026-11,12,156,VEREADOR,,2026-12-05,https://acessoainformacao.senadorcanedo.go.leg.br/cidadao/transparencia/servidores_cnt
 GO,Senador Canedo,prefeitura,5220454,nucleogov,coletado,servidores_frl,2026-11,12,12,Vice Prefeito,,2026-12-05,https://acessoainformacao.senadorcanedo.go.gov.br/cidadao/transparencia/servidores_frl
 GO,Serranópolis,prefeitura,5220504,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://acessoainformacao.serranopolis.go.gov.br/cidadao/transparencia/mgservidores

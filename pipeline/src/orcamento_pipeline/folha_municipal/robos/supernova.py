@@ -48,9 +48,12 @@ def _num(s: str) -> float | None:
 def endereco(link: str) -> str:
     """A tela de folha do órgão (sem o ano), a partir do link do PNTP."""
     u = urllib.parse.urlsplit((link or "").strip())
-    if not u.netloc.lower().split(":")[0].endswith("supernova.com.br"):
-        raise SemConsulta(f"link fora da Supernova: {link}")
-    return f"https://{u.netloc}{PAGINA}"
+    if u.netloc.lower().split(":")[0].endswith("supernova.com.br"):
+        return f"https://{u.netloc}{PAGINA}"
+    # o mesmo sistema no servidor do próprio órgão (Câmara de Cabo Frio: http://cmcf.ddns.net:8090/contaspublicas/...)
+    if u.netloc and u.path.lower().startswith("/contaspublicas/"):
+        return f"{u.scheme or 'https'}://{u.netloc}{PAGINA}"
+    raise SemConsulta(f"link fora da Supernova: {link}")
 
 
 def _viewstate(texto: str) -> str | None:

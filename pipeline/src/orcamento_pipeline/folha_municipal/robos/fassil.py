@@ -5,7 +5,9 @@ servidores de outras empresas, cada cidade num endereço e numa porta própria:
 - Fassil (`fassilcloud.net`, MT): Campos de Júlio, Comodoro, Nossa Senhora do Livramento;
 - OPP Cloud (`oppcloud.com.br`, RJ), TABS Assessoria (`tabsassessoria.com.br`, PE), CEGEP (`cegep.inf.br`, PE),
   `transparenciabr.net` (AP e PA), RCM Suporte (`rcmsuporte.com.br`, MS) e MS Gestão Pública
-  (`msgestaopublica.app.br`, RS).
+  (`msgestaopublica.app.br`, RS);
+- e, desde 05/12/2026, os domínios da lista EMPRESAS abaixo (SIAFIC do Amapá, NAAP, SIG Araguaia, domínios das
+  próprias prefeituras...) e os órgãos marcados `scpi-terceiros` no correcoes.csv (servidores em DNS dinâmico).
 A página `Servidores.aspx` é a mesma dos outros 542 órgãos da Fiorilli, então o robô usa o código de
 `robos/fiorilli.py` (troca de mês pelo formulário, filtro da coluna Cargo, troca de exercício e, na Câmara, a
 entidade da Câmara). Outros órgãos nessas nuvens já marcados `fiorilli` no PNTP ficam com aquele robô.
@@ -36,7 +38,18 @@ from ..comum import Linha, SemConsulta, sem_acento
 from . import fiorilli
 
 EMPRESAS = ("outra:fassilcloud.net", "outra:oppcloud.com.br", "outra:tabsassessoria.com.br", "outra:cegep.inf.br",
-            "outra:transparenciabr.net", "outra:rcmsuporte.com.br", "outra:msgestaopublica.app.br")
+            "outra:transparenciabr.net", "outra:rcmsuporte.com.br", "outra:msgestaopublica.app.br",
+            # 05/12/2026 (cauda das empresas): o mesmo SCPI em mais hospedeiros e domínios das prefeituras
+            "outra:fassilcloud.com.br", "outra:siaficcutias.net", "outra:siaficmazagao.net",
+            "outra:siaficpedrabranca.net", "outra:siaficpracuuba.net", "outra:siaficsantana.net", "outra:naap.app.br",
+            "outra:sigaraguaia.com.br", "outra:sistemacentrooeste.com.br", "outra:dcsistemasweb.app.br",
+            "outra:transparenciagov.cloud", "outra:adtrcloud.com.br", "outra:informatizi.com.br", "outra:iepe.app.br",
+            "outra:amendolaeamendola.com.br", "outra:regentesistema.com.br", "outra:pmmarau.com.br",
+            "outra:prefsrpq.com.br", "outra:pmariranha.com.br", "outra:brtransparenciapublica.com.br",
+            "outra:transparenciacmipirangapi.com.br",
+            # correção à mão (correcoes.csv) para o SCPI em DNS dinâmico (ddns.net, dyndns.org, mynetname.net), onde o
+            # domínio não diz o sistema
+            "scpi-terceiros")
 _CAMARA = re.compile(r"CAMARA|LEGISLATIV|VEREADORES")
 
 

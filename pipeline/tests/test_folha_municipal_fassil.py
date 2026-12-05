@@ -66,7 +66,12 @@ class RoboFassil(unittest.TestCase):
     def test_empresas_e_base(self):
         self.assertIn("outra:fassilcloud.net", fassil.EMPRESAS)
         self.assertIn("outra:msgestaopublica.app.br", fassil.EMPRESAS)
-        self.assertEqual(len(fassil.EMPRESAS), 7)
+        self.assertIn("outra:siaficpedrabranca.net", fassil.EMPRESAS)   # 05/12/2026: SCPI em mais hospedeiros
+        self.assertIn("scpi-terceiros", fassil.EMPRESAS)                 # correção à mão (DNS dinâmico)
+        self.assertEqual(len(fassil.EMPRESAS), len(set(fassil.EMPRESAS)))
+        self.assertEqual(fiorilli.base("https://pmaraputangamt.fassilcloud.com.br/transparencia//Default.aspx"
+                                       "?AcessoIndividual=LnkServidores"),
+                         "https://pmaraputangamt.fassilcloud.com.br/transparencia/")
         self.assertEqual(fiorilli.base(ORGAO["link"]), "https://pmcomodoro.fassilcloud.net:865/transparencia/")
         self.assertEqual(fiorilli.base("https://appsaogabriel.rcmsuporte.com.br:8086/transparenciacm/#"),
                          "https://appsaogabriel.rcmsuporte.com.br:8086/transparenciacm/")

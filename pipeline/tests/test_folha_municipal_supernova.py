@@ -117,8 +117,12 @@ class TestSupernova(unittest.TestCase):
         self.assertEqual(
             supernova.endereco("https://webtangua.supernova.com.br:8443/contaspublicas/relacao_cargos.xhtml?exercicio=2026"),
             "https://webtangua.supernova.com.br:8443/contaspublicas/relacao_funcionarios.xhtml")
+        # o mesmo sistema no servidor da Câmara de Cabo Frio (http, porta própria)
+        self.assertEqual(
+            supernova.endereco("http://cmcf.ddns.net:8090/contaspublicas/relacao_funcionarios.xhtml?exercicio=2026"),
+            "http://cmcf.ddns.net:8090/contaspublicas/relacao_funcionarios.xhtml")
         with self.assertRaises(SemConsulta):
-            supernova.endereco("https://outro.com.br/contaspublicas/")
+            supernova.endereco("https://outro.com.br/transparencia/")
 
     def test_formulario_filtros_de_mandato(self):
         f = supernova.formulario(_pagina(2026))

@@ -16,6 +16,8 @@
 
 Quando o link do PNTP é o site da prefeitura ou da Câmara, procuramos nele o link do portal da Equiplano; se não
 houver, usamos o portal da Equiplano do outro órgão da mesma cidade (o portal antigo serve prefeitura e Câmara).
+O portal antigo também roda no servidor da própria prefeitura (`<host>:<porta>/transparencia`, sem "equiplano" no
+endereço): ele é reconhecido pela página (logo e estilos da Equiplano).
 Nenhum dos dois portais mostra CPF.
 """
 
@@ -190,10 +192,22 @@ def _portal_do_link(link: str, cli: Cliente) -> tuple[str, str] | None:
         st, corpo = cli.chamar(link, cabecalhos={"Accept": "text/html"})
     except ConnectionError:
         return None
-    achados = [_portal(u) for u in re.findall(r"""https?://[^"'\s<>]*equiplano[^"'\s<>]*""",
-                                              corpo.decode("utf-8", "replace"))] if st < 400 else []
+    texto = corpo.decode("utf-8", "replace") if st < 400 else ""
+    achados = [_portal(u) for u in re.findall(r"""https?://[^"'\s<>]*equiplano[^"'\s<>]*""", texto)]
     achados = [a for a in achados if a]
-    return max(achados, key=achados.count) if achados else None
+    if achados:
+        return max(achados, key=achados.count)
+    return portal_proprio(link, texto)
+
+
+def portal_proprio(link: str, pagina: str) -> tuple[str, str] | None:
+    """O portal antigo instalado no servidor da própria prefeitura (Campina do Simão:
+    `http://sistema.campinadosimao.com:7474/transparencia/`): a página é a da Equiplano (logo e estilos dela), mas o
+    endereço não tem "equiplano"."""
+    m = re.match(r"(https?://[^/?#]+/transparencia)(?:[/?#]|$)", link or "", re.I)
+    if m and re.search(r"equiplano_logo|/equiplano/css/", pagina or ""):
+        return "antigo", m.group(1)
+    return None
 
 
 def achar_portal(orgao: dict, cli: Cliente) -> tuple[str, str]:

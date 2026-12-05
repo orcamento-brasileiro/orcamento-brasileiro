@@ -289,3 +289,17 @@ RJ,Trajano de Moraes,prefeitura,3305901,portaltp,coletado,json_servidores,2026-0
 RJ,Volta Redonda,camara,3306305,portaltp,sem-eleitos,json_servidores,2026-07,12,253,VEREADOR,,2026-12-05,https://cmvoltaredonda-rj.portaltp.com.br/consultas/pessoal/
 RO,Porto Velho,camara,1100205,portaltp,coletado,json_servidores,2026-10,12,279,VEREADOR,,2026-12-05,https://cmportovelho-ro.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
 SP,Leme,camara,3526704,portaltp,sem-eleitos,json_servidores,2026-05,12,156,VEREADOR,,2026-12-05,https://cmleme-sp.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Aurelino Leal,camara,2902401,portaltp,coletado,json_servidores,2026-11,12,120,VEREADOR,,2026-12-05,https://cmaurelinoleal-ba.portaltp.com.br/consultas/repasses/intraorcamentarias.aspx
+BA,Barro Preto,camara,2903300,portaltp,sem-consulta,,,,0,,cmbarropreto-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmbarropreto-ba.portaltp.com.br/
+BA,Caetanos,prefeitura,2905156,portaltp,sem-consulta,,,,0,,caetanos-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,http://caetanos-ba.portaltp.com.br/
+BA,Canavieiras,prefeitura,2906303,portaltp,coletado,json_servidores,2026-10,12,22,PREFEITO; VICE PREFEITO,,2026-12-05,https://canavieiras-ba.portaltp.com.br/consultas/pessoal.aspx
+BA,Dom Basílio,prefeitura,2910107,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,http://dombasilio-ba.portaltp.com.br/
+BA,Firmino Alves,camara,2910909,portaltp,sem-consulta,,,,0,,cmfirminoalves-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmfirminoalves-ba.portaltp.com.br/
+BA,Firmino Alves,prefeitura,2910909,portaltp,coletado,json_servidores,2026-09,12,20,PREFEITO; VICE-PREFEITO,,2026-12-05,https://firminoalves-ba.portaltp.com.br/
+BA,Gongogi,camara,2911501,portaltp,coletado,json_servidores,2026-09,12,108,VEREADOR,,2026-12-05,https://cmgongogi-ba.portaltp.com.br/consultas/repasses/duodecimoCamara.aspx
+BA,Itapitanga,camara,2916609,portaltp,sem-consulta,,,,0,,cmitapitanga-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmitapitanga-ba.portaltp.com.br/
+BA,Nova Canaã,camara,2922706,portaltp,sem-consulta,,,,0,,cmnovacanaa-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmnovacanaa-ba.portaltp.com.br/
+BA,Nova Canaã,prefeitura,2922706,portaltp,sem-consulta,,,,0,,novacanaa-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://novacanaa-ba.portaltp.com.br/mapasite.aspx
+BA,São José da Vitória,camara,2929354,portaltp,sem-consulta,,,,0,,cmsaojosedavitoria-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmsaojosedavitoria-ba.portaltp.com.br/
+ES,Ponto Belo,camara,3204252,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR,,2026-12-05,https://cmpontobelo-es.portaltp.com.br/consultas/pessoal.aspx
+MG,Barão do Monte Alto,prefeitura,3105509,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://baraodemontealto-mg.portaltp.com.br/

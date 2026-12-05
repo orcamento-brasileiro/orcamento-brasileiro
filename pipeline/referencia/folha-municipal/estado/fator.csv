@@ -1,50 +1,65 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+BA,Abaré,camara,2900207,fator,sem-consulta,,,,0,,cm_abare: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_abare#
 BA,Abaré,prefeitura,2900207,fator,coletado,pm_abare,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_abare
+BA,Abaíra,prefeitura,2900108,fator,coletado,pm_abaira,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_abaira
 BA,Aiquara,prefeitura,2900603,fator,coletado,pm_aiquara,2026-11,12,29,ATENDENTE DE CLASSE 40H - LEI 486/10 / PREFEITO - LEI 663/2024; VICE-PREFEITO - LEI 663/2024,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_aiquara
 BA,Alagoinhas,prefeitura,2900702,fator,coletado,pm_alagoinhas,2026-11,12,24,PREFEITO; VICE-PREFEITO; VICE-PREFEITO / SECRETARIO MUNICIPAL,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_alagoinhas
+BA,Almadina,camara,2900900,fator,sem-consulta,,,,0,,cm_almadina: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_almadina#
 BA,Almadina,prefeitura,2900900,fator,coletado,pm_almadina,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_almadina
 BA,América Dourada,prefeitura,2901155,fator,sem-consulta,,,,0,,pm_americadourada: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.americadourada.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios
 BA,Andorinha,camara,2901353,fator,coletado,cmandorinha,2026-11,11,172,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cmandorinha
 BA,Andorinha,prefeitura,2901353,fator,coletado,pm_andorinha,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_andorinha
+BA,Antônio Cardoso,prefeitura,2901700,fator,coletado,pm_antoniocardoso,2026-11,12,26,PREFEITO(A); VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_antoniocardoso
 BA,Araci,prefeitura,2902104,fator,coletado,pm_araci,2026-11,12,15,PREFEITA MUNICIPAL; VICE PREFEITA,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_araci
 BA,Araçás,prefeitura,2902054,fator,coletado,pm_aracas,2026-11,10,20,PREFEITO(A); VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_aracas
 BA,Baianópolis,camara,2902500,fator,coletado,cm_baianopolis,2026-11,11,135,VEREADOR,,2026-12-04,https://camaradebaianopolis.ba.gov.br/transparencia/recursos-humanos/folha-de-pagamento/#
 BA,Baianópolis,prefeitura,2902500,fator,coletado,pm_baianopolis,2026-05,10,18,PREFEITO(A) MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_baianopolis
+BA,Baixa Grande,camara,2902609,fator,sem-consulta,,,,0,,cm_baixagrande: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_baixagrande
 BA,Banzaê,prefeitura,2902658,fator,coletado,pm_banzae,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.banzae.ba.gov.br/pagina/43/folha-de-pagamento
 BA,Barra,camara,2902708,fator,coletado,cm_barra,2026-11,12,225,VEREADOR,,2026-12-04,https://cmbarra.ba.gov.br/transparencia/remuneracao-nominal-folha-de-pag/
 BA,Barra,prefeitura,2902708,fator,coletado,pm_barra,2026-11,12,28,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_barra
 BA,Barra da Estiva,prefeitura,2902807,fator,coletado,pm_barra_da_estiva,2026-10,12,26,PREFEITO(A); VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_barra_da_estiva
+BA,Barra do Choça,camara,2902906,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_barra_do_choca),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_barra_do_choca
 BA,Barra do Choça,prefeitura,2902906,fator,coletado,pm_barradochoca,2026-11,12,28,PREFEITO; VICE-PREFEITO,,2026-12-04,https://portaldatransparencia.barradochoca.ba.gov.br/v1/131-links/folha
 BA,Barra do Rocha,prefeitura,2903102,fator,coletado,pm_barradorocha,2026-04,9,3,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_barradorocha
 BA,Barro Alto,camara,2903235,fator,sem-consulta,,,,0,,cm_barroalto: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.camarabarroalto.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios
 BA,Boa Vista do Tupim,camara,2903805,fator,sem-consulta,,,,0,,cm_boavistadotupim: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.camaraboavistadotupim.ba.gov.br/rh/
 BA,Boa Vista do Tupim,prefeitura,2903805,fator,coletado,pm_boavistadotupim,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=pm_boavistadotupim
+BA,Bom Jesus da Serra,prefeitura,2903953,fator,coletado,pm_bomjesusdaserra,2026-11,12,26,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_bomjesusdaserra
 BA,Boquira,camara,2904100,fator,coletado,cm_boquira,2026-08,12,154,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_boquira
 BA,Brejões,camara,2904308,fator,coletado,cm_brejoes,2026-11,12,127,VEREADOR(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_brejoes
 BA,Brejões,prefeitura,2904308,fator,coletado,pm_brejoes,2026-10,12,28,PREFEITO; VICE-PREFEITO-2,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_brejoes
 BA,Brotas de Macaúbas,camara,2904506,fator,sem-consulta,,,,0,,cm_brotasmacaubas: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_brotasmacaubas
+BA,Buerarema,prefeitura,2904704,fator,coletado,pm_buerarema,2026-11,12,30,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=pm_buerarema#
 BA,Buritirama,prefeitura,2904753,fator,coletado,pm_buritirama,2026-11,12,24,PREFEITO MUNICIPAL; VICE - PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_buritirama
+BA,Caatiba,camara,2904803,fator,coletado,cm_caatiba,2026-11,12,126,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_caatiba
 BA,Cachoeira,prefeitura,2904902,fator,coletado,pm_cachoeira,2026-11,12,14,PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cachoeira
 BA,Caculé,prefeitura,2905008,fator,coletado,pm_cacule,2026-11,12,26,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cacule
 BA,Caetité,prefeitura,2905206,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: pm_caetite),2026-12-04,https://caetite.ba.gov.br/convenios-repasses-e-acordos/
 BA,Cafarnaum,prefeitura,2905305,fator,coletado,pm_cafarnaum,2026-11,11,22,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cafarnaum
 BA,Camacan,prefeitura,2905602,fator,coletado,pm_camacan,2026-11,12,24,PREFEITO(A); VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_camacan
+BA,Campo Alegre de Lourdes,camara,2905909,fator,coletado,cm_campoalegredelourdes,2026-04,2,26,VEREADOR,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/licitacao.php?id=cm_campoalegredelourdes
+BA,Campo Alegre de Lourdes,prefeitura,2905909,fator,sem-consulta,,,,0,,"nenhum código da Fator deste órgão (candidatos: pm_campoalegredelourdes, pmcampoalegredelourdes)",2026-12-05,https://campoalegredelourdes.ba.gov.br/
 BA,Campo Formoso,prefeitura,2906006,fator,coletado,pm_campoformoso,2026-11,12,29,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/index.php?id=pm_campoformoso#
 BA,Canarana,prefeitura,2906204,fator,coletado,pm_canarana,2026-10,10,24,Prefeito; Vice-Prefeito,,2026-12-04,https://canarana.ba.gov.br/folha-de-pagamento-pagina/
 BA,Canápolis,prefeitura,2906105,fator,coletado,pm_canapolis,2026-11,12,24,PREFEITO (A); VIGILANTE PATRIMÔNIO / VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=pm_canapolis#
 BA,Capim Grosso,prefeitura,2906873,fator,coletado,pm_capimgrosso,2026-11,12,26,PREFEITO(A) - 40H; VICE-PREFEITO - 40H,,2026-12-04,https://transparencia.capimgrosso.ba.gov.br/folha-de-pessoal/
 BA,Caraíbas,camara,2906899,fator,coletado,cm_caraibas,2026-08,11,106,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_caraibas
+BA,Caraíbas,prefeitura,2906899,fator,coletado,pm_caraibas,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_caraibas#
 BA,Castro Alves,camara,2907301,fator,coletado,cm_castroalves,2026-08,6,104,VEREADOR,,2026-12-04,https://www.camaracastroalves.ba.gov.br/Site/LinkExterno/1417
 BA,Catolândia,camara,2907400,fator,coletado,cm_catolandia,2026-05,12,135,VEREADOR(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_catolandia
 BA,Caém,prefeitura,2905107,fator,coletado,pm_caem,2026-08,10,20,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.caem.ba.gov.br/transparencia/publicacoes.php?id_cat=8&id_sub=50&id_ite=0
 BA,Chorrochó,prefeitura,2907707,fator,coletado,pm_chorrocho,2026-10,12,27,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.transparencia.chorrocho.ba.gov.br/folha_pagamento
 BA,Cipó,prefeitura,2907905,fator,coletado,pm_cipo,2026-10,6,12,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cipo
+BA,Coaraci,camara,2908002,fator,sem-consulta,,,,0,,cm_coaraci: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_coaraci#
 BA,Coaraci,prefeitura,2908002,fator,coletado,pm_coaraci,2026-11,12,27,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_coaraci
 BA,Conceição da Feira,camara,2908200,fator,coletado,cm_conceicaodafeira,2026-11,12,165,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_conceicaodafeira
 BA,Conceição do Jacuípe,prefeitura,2908507,fator,coletado,pm_conceicaodojacuipe,2026-08,5,10,PREFEITO (A); VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_conceicaodojacuipe
 BA,Conde,prefeitura,2908606,fator,coletado,pm_conde,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_conde
 BA,Coribe,camara,2909109,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_coribe),2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_coribe#
+BA,Coribe,prefeitura,2909109,fator,coletado,pm_coribe,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_coribe
 BA,Correntina,camara,2909307,fator,coletado,cm_correntina,2026-10,10,129,VEREADOR(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_correntina
+BA,Cravolândia,camara,2909505,fator,sem-consulta,,,,0,,cm_cravolandia: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_cravolandia
 BA,Cravolândia,prefeitura,2909505,fator,coletado,pm_cravolandia,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cravolandia
 BA,Cristópolis,prefeitura,2909703,fator,sem-consulta,,,,0,,pm_cristopolis: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.cristopolis.ba.gov.br/folha-de-pessoal/
 BA,Cícero Dantas,prefeitura,2907806,fator,coletado,pm_cicerodantas,2026-04,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cicerodantas
@@ -58,20 +73,29 @@ BA,Fátima,prefeitura,2910750,fator,coletado,pm_fatima,2026-12,12,24,PREFEITO; V
 BA,Governador Mangabeira,camara,2911600,fator,coletado,cm_govmangabeira,2026-11,11,145,VEREADOR,,2026-12-04,https://transparencia.governadormangabeira.ba.leg.br/recursos-humanos/servidores/
 BA,Guaratinga,camara,2911808,fator,coletado,cm_guaratinga,2026-11,11,144,Vereador,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_guaratinga
 BA,Heliópolis,prefeitura,2911857,fator,coletado,pm_heliopolis,2026-09,9,16,PREFEITO; VICE-PREFEITO(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_heliopolis
+BA,Ibicaraí,camara,2912103,fator,coletado,cm_ibicarai,2026-10,11,121,VEREADOR; VEREADOR / PRESIDENTE,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_ibicarai#
 BA,Ibicaraí,prefeitura,2912103,fator,coletado,pm_ibicarai,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ibicarai
 BA,Ibicoara,camara,2912202,fator,sem-consulta,,,,0,,cm_ibicoara: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://camaraibicoara.ba.gov.br/folha-de-pessoal
+BA,Ibicuí,camara,2912301,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (vistos: pm_ibicui=PREFEITURA MUNICIPAL DE IBICUI),2026-12-05,https://www.camaraibicui.ba.gov.br/
+BA,Ibicuí,prefeitura,2912301,fator,coletado,pm_ibicui,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ibicui
 BA,Ibipeba,camara,2912400,fator,sem-consulta,,,,0,,cm_ibipeba: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://camaraibipeba.ba.gov.br/gestao-pessoal-rh/
 BA,Ibirapitanga,prefeitura,2912707,fator,coletado,pm_ibirapitanga,2026-09,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ibirapitanga
 BA,Ibirataia,prefeitura,2912905,fator,coletado,pm_ibirataia,2026-11,12,22,PREFEITO; VICE PREFEITO / Secretário Municipal de Educação,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=pm_ibirataia#
+BA,Ichu,camara,2913309,fator,sem-consulta,,,,0,,cm_ichu: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/duodecimo.php?id=cm_ichu
+BA,Ichu,prefeitura,2913309,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: nenhum),2026-12-05,https://www.fatorsistemas.com.br/fatorrh/index.php?pm=pmichu#
+BA,Igaporã,camara,2913408,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_canapolis),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_canapolis
 BA,Igaporã,prefeitura,2913408,fator,coletado,pm_igapora,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://igapora.ba.gov.br/transparencia
 BA,Igrapiúna,camara,2913457,fator,coletado,cm_igrapiuna,2026-11,12,120,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_igrapiuna#
+BA,Iguaí,prefeitura,2913507,fator,coletado,pm_iguai,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_iguai
 BA,Ilhéus,camara,2913606,fator,sem-eleitos,cm_ilheus,2026-11,1,0,,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ilheus
 BA,Inhambupe,prefeitura,2913705,fator,coletado,pminhambupe,2026-11,12,28,PREFEITO; Vice-Prefeito,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pminhambupe
 BA,Ipirá,camara,2914000,fator,coletado,cm_ipira,2026-11,12,210,Vereador,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ipira
+BA,Irajuba,camara,2914208,fator,coletado,cm_irajuba,2026-12,11,117,VEREADOR,,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_irajuba
 BA,Iraquara,prefeitura,2914406,fator,sem-consulta,,,,0,,pm_iraquara: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.iraquara.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios
 BA,Irecê,prefeitura,2914604,fator,coletado,pm_irece,2026-11,12,28,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_irece
 BA,Itaberaba,camara,2914703,fator,coletado,cm_itaberaba,2025-11,3,45,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_itaberaba#
 BA,Itaberaba,prefeitura,2914703,fator,coletado,pm_itaberaba,2026-11,12,26,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_itaberaba
+BA,Itaju do Colônia,camara,2915403,fator,sem-consulta,,,,0,,cm_itajudocolonia: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_itajudocolonia
 BA,Itaju do Colônia,prefeitura,2915403,fator,coletado,pm_itajudocolonia,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=pm_itajudocolonia#
 BA,Itamaraju,prefeitura,2915601,fator,coletado,pm_itamaraju,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=pm_itamaraju#
 BA,Itamari,prefeitura,2915700,fator,coletado,pm_itamari,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-04,itamari.ba.gov.br
@@ -96,25 +120,32 @@ BA,Maetinga,prefeitura,2919959,fator,coletado,pm_maetinga,2026-11,12,24,PREFEITO
 BA,Mairi,prefeitura,2920106,fator,coletado,pm_mairi,2026-11,12,26,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_mairi
 BA,Malhada,camara,2920205,fator,coletado,cm_malhada,2026-10,8,110,VEREADOR; VEREADOR / PRESIDENTE,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_malhada
 BA,Mansidão,camara,2920452,fator,coletado,cm_mansidao,2026-11,10,99,VEREADOR,,2026-12-04,https://camarademansidao.ba.gov.br/transparencia/recursos-humanos-2/folha-de-pagamento/
+BA,Maragogipe,camara,2920601,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_maragogipe),2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_maragogipe
+BA,Mata de São João,camara,2921005,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: nenhum),2026-12-05,https://www.fatorsistemas.com.br/fatorrh/index.php?cm=cmmatasaojoao
 BA,Miguel Calmon,camara,2921203,fator,coletado,cm_miguelcalmon,2026-11,10,132,VEREADOR; VEREADOR PRESIDENTE,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_miguelcalmon
 BA,Mirangaba,prefeitura,2921401,fator,coletado,pm_mirangaba,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_mirangaba
 BA,Mirante,prefeitura,2921450,fator,coletado,pm_mirante,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_mirante
 BA,Monte Santo,prefeitura,2921500,fator,coletado,pm_montesanto,2026-06,12,26,PREFEITA; VICE PREFEITA,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_montesanto
+BA,Muquém do São Francisco,camara,2922250,fator,sem-consulta,,,,0,,cm_muquemdosaofranciso: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_muquemdosaofranciso#
 BA,Mutuípe,camara,2922409,fator,coletado,cm_mutuipe,2026-12,12,130,VEREADOR(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_mutuipe
 BA,Nilo Peçanha,camara,2922607,fator,coletado,cm_nilopecanha,2026-12,10,96,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_nilopecanha
 BA,Nordestina,camara,2922656,fator,coletado,cm_nordestina,2026-09,12,167,PRESIDENTE DA CÂMARA; VEREADOR (A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_nordestina
 BA,Nova Ibiá,camara,2922755,fator,coletado,cm_novaibia,2026-11,12,135,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_novaibia#
 BA,Nova Itarana,camara,2922805,fator,coletado,cm_novaitarana,2026-12,12,104,VEREADOR(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_novaitarana
 BA,Palmas de Monte Alto,prefeitura,2923407,fator,coletado,pm_palmasmontealto,2026-10,11,22,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.palmasdemontealto.ba.gov.br/transparencia
+BA,Paratinga,camara,2923704,fator,sem-consulta,,,,0,,cm_paratinga: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_paratinga
 BA,Paripiranga,prefeitura,2923803,fator,coletado,pm_paripiranga,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_paripiranga
 BA,Pau Brasil,camara,2923902,fator,coletado,cm_paubrasil,2026-11,10,90,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_paubrasil
 BA,Pau Brasil,prefeitura,2923902,fator,coletado,pm_paubrasil,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=pm_paubrasil#
+BA,Pindaí,camara,2924504,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_pindai),2026-12-05,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=cm_pindai
 BA,Piritiba,prefeitura,2924801,fator,coletado,pm_piritiba,2026-11,12,28,PROFESSOR / PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/folhapagiframe.php?id=pm_piritiba
 BA,Planalto,prefeitura,2925006,fator,coletado,pm_planalto,2026-10,12,21,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_planalto
+BA,Pojuca,camara,2925204,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_pojuca),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_pojuca
 BA,Pojuca,prefeitura,2925204,fator,coletado,pm_pojuca,2026-11,12,29,PREFEITO; VICE - PREFEITO,,2026-12-04,https://www.pojuca.ba.gov.br/transparencia/#top
 BA,Ponto Novo,camara,2925253,fator,sem-eleitos,cm_pontonovo,2026-07,1,0,,,2026-12-04,https://camaradepontonovo.ba.gov.br/portal-da-transparencia/
 BA,Ponto Novo,prefeitura,2925253,fator,coletado,pm_ponto_novo,2026-07,9,18,PREFEITO(A); VICE-PREFEITO,,2026-12-04,https://www.pontonovo.ba.gov.br/transparencia/publicacoes.php?id_cat=8&id_sub=50&id_ite=0
 BA,Porto Seguro,prefeitura,2925303,fator,coletado,pm_portoseguro,2026-10,12,26,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_portoseguro
+BA,Quixabeira,camara,2925931,fator,sem-consulta,,,,0,,cm_quixabeira: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/index.php?id=cm_quixabeira
 BA,Rafael Jambeiro,prefeitura,2925956,fator,coletado,pm_rafaeljambeiro,2026-10,12,27,PREFEITO(A); VICE PREFEITO(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_rafaeljambeiro
 BA,Remanso,prefeitura,2926004,fator,coletado,pm_remanso,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO / SECRETARIO MUNICIPAL,,2026-12-04,https://transparencia.fatorsistemas.com.br/index.php?id=pm_remanso#
 BA,Riacho de Santana,camara,2926400,fator,coletado,cm_riachodesantana,2026-11,12,181,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/index.php?id=cm_riachodesantana
@@ -122,10 +153,14 @@ BA,Riachão das Neves,camara,2926202,fator,coletado,cm_riachaodasneves,2026-11,1
 BA,Riachão das Neves,prefeitura,2926202,fator,coletado,pm_riachaodasneves,2026-11,12,26,PREFEITO; VICE PREFEITO; VICE PREFEITO / PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_riachaodasneves
 BA,Ribeira do Amparo,prefeitura,2926509,fator,coletado,pm_ribeiradoamparo,2026-11,12,29,PREFEITO(A); VICE-PREFEITO (A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ribeiradoamparo
 BA,Ribeirão do Largo,prefeitura,2926657,fator,coletado,pm_ribeiraodolargo,2026-11,12,12,Prefeito Municipal,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ribeiraodolargo
+BA,Rio de Contas,camara,2926707,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_riodecontas),2026-12-05,https://transparencia.fatorsistemas.com.br/dados/contrato.php?id=cm_riodecontas
+BA,Rio do Pires,camara,2926905,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_canapolis),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_canapolis
 BA,Rio do Pires,prefeitura,2926905,fator,coletado,pm_riodopires,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_riodopires
+BA,Rodelas,prefeitura,2927101,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: pm_rodelas),2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_rodelas#
 BA,Santa Cruz da Vitória,prefeitura,2927804,fator,coletado,pm_santacruzdavitoria,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santacruzdavitoria
 BA,Santa Inês,prefeitura,2927903,fator,coletado,pm_santaines,2026-11,11,11,PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santaines
 BA,Santa Luzia,prefeitura,2928059,fator,coletado,pm_santa_luzia,2026-11,12,26,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santa_luzia
+BA,Santa Maria da Vitória,prefeitura,2928109,fator,coletado,pm_santamariavitoria,2026-11,12,25,PREFEITO; VICE-PREFEITO; VICE-PREFEITO / SECRETARIO (A),,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santamariavitoria
 BA,Santa Rita de Cássia,camara,2928406,fator,coletado,cm_santaritadecassia,2026-11,12,143,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_santaritadecassia
 BA,Santa Rita de Cássia,prefeitura,2928406,fator,coletado,pm_santaritadecassia,2026-11,12,15,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santaritadecassia
 BA,Santaluz,camara,2928000,fator,sem-consulta,,,,0,,cm_santaluz: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://transparencia.fatorsistemas.com.br/index.php?id=cm_santaluz#
@@ -136,6 +171,7 @@ BA,Santo Estêvão,prefeitura,2928802,fator,coletado,pm_santoestevao,2026-11,12,
 BA,Saúde,prefeitura,2929800,fator,coletado,pm_saude,2026-11,11,22,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.pmsaude.ba.gov.br/transparencia/
 BA,Sento Sé,prefeitura,2930204,fator,coletado,pm_sento_se,2026-11,12,24,PREFEITO(A); VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_sento_se
 BA,Serra do Ramalho,prefeitura,2930154,fator,coletado,pm_serradoramalho,2026-11,12,24,"PREFEITO (LEI Nº393, DE 12 SETEMBRO DE 2016); VICE-PREFEITO (LEI Nº393, DE 12 SETEMBRO DE 2016)",,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_serradoramalho
+BA,Serrolândia,camara,2930600,fator,coletado,cm_serrolandia,2026-11,12,135,PRESIDENTE DA CAMARA; VEREADOR; VEREADOR / PRESIDENTE DA CAMARA,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_serrolandia
 BA,Serrolândia,prefeitura,2930600,fator,coletado,pm_serrolandia,2026-11,12,28,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_serrolandia
 BA,Souto Soares,prefeitura,2930808,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: pm_soutosoares),2026-12-04,https://www.soutosoares.ba.gov.br/transparencia/servidores.php
 BA,São Desidério,prefeitura,2928901,fator,coletado,pm_sao_desiderio,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_sao_desiderio
@@ -146,6 +182,8 @@ BA,Sítio do Mato,camara,2930758,fator,coletado,cm_sitiodomato,2026-09,12,119,PR
 BA,Sítio do Quinto,prefeitura,2930766,fator,coletado,pm_sitiodoquinto,2026-11,12,30,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_sitiodoquinto
 BA,Tanhaçu,prefeitura,2931004,fator,coletado,pm_tanhacu,2026-06,9,18,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_tanhacu
 BA,Taperoá,camara,2931202,fator,coletado,cm_taperoa,2026-11,10,110,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_taperoa#
+BA,Teofilândia,prefeitura,2931509,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: nenhum),2026-12-05,https://www.fatorsistemas.com.br/fatorrh/index.php?pm=pmteofilandia
+BA,Terra Nova,prefeitura,2931707,fator,coletado,pm_terranova,2026-10,12,26,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_terranova#
 BA,Uauá,camara,2932002,fator,coletado,cm_uaua,2026-12,12,154,Presidente da Camara; VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_uaua
 BA,Uauá,prefeitura,2932002,fator,coletado,pm_uaua,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://www.uaua.ba.gov.br/pagina/10/folha-de-pagamento
 BA,Urandi,prefeitura,2932606,fator,sem-consulta,,,,0,,pm_urandi: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_urandi
@@ -154,6 +192,7 @@ BA,Vereda,prefeitura,2933257,fator,coletado,pm_vereda,2026-11,12,27,PREFEITO; VI
 BA,Várzea Nova,camara,2933158,fator,coletado,cm_varzeanova,2026-11,10,99,VEREADOR,,2026-12-04,https://camaravarzeanova.ba.gov.br/recursos-humanos/folha-de-pagamento/
 BA,Várzea da Roça,camara,2933059,fator,coletado,cm_varzeadaroca,2026-02,8,99,VEREADOR; VEREADOR PRESIDENTE,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_varzeadaroca#
 BA,Várzea da Roça,prefeitura,2933059,fator,coletado,pm_varzea_da_roca,2026-10,12,26,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://www.varzeadaroca.ba.gov.br/transparencia
+BA,Várzea do Poço,camara,2933109,fator,coletado,cm_varzeadopoco,2026-12,12,127,PRESIDENTE / VEREADOR; VEREADOR,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_varzeadopoco
 BA,Wanderley,camara,2933455,fator,coletado,cm_wanderley,2026-11,12,108,VEREADOR,,2026-12-04,https://portaldatransparencia.camaradewanderley.ba.gov.br/folha-de-pagamento/
 BA,Wanderley,prefeitura,2933455,fator,coletado,pm_wanderley,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_wanderley
 BA,Érico Cardoso,camara,2900504,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_ericocardoso),2026-12-04,https://www.camaraericocardoso.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios

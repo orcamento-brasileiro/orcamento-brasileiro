@@ -1,4 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+BA,Itaguaçu da Bahia,prefeitura,2915353,outra:centi.com.br,sem-consulta,,,,0,,link fora da Centi: https://itaguacudabahia.ba.gov.br/,2026-12-05,https://itaguacudabahia.ba.gov.br/
+BA,Xique-Xique,camara,2933604,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://ba.centi.com.br/servidor/remuneracao dá 404),2026-12-05,http://ba.centi.com.br/camaraxiquexique/portalservicos/#/login
 GO,Cachoeira Dourada,camara,5204250,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://cachoeiradourada.centi.com.br/servidor/remuneracao?idorgao=11
 GO,Itumbiara,camara,5211503,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://camaraitumbiara.centi.com.br/servidor/remuneracao
 GO,Matrinchã,camara,5212956,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://camaramatrincha.centi.com.br/servidor/remuneracao dá 404),2026-12-05,https://camaramatrincha.centi.com.br/servidor/remuneracao

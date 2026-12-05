@@ -42,7 +42,7 @@ _CAMARA = re.compile(r"CAMARA|LEGISLATIV|VEREAD")
 _PREFEITURA = re.compile(r"MUNICIPIO|PREFEIT|\bPREF\b|^PM\b|PODER EXECUTIVO|ADMINISTRACAO DIRETA")
 _VELHA = re.compile(r"^\W*ATE\s+\w+/\d{4}")   # "*ATÉ DEZ/2017 - PREFEITURA MUNICIPAL DE ...": não publica mais
 _OUTRA = re.compile(r"ESTAGI|FUNDO|PREVID|INSTITUTO|AUTARQ|SAAE|DAE\b|CONSORCIO|HOSPITAL|FUNDACAO|RPPS|IPREM|"
-                    r"SERVICO|AGUA|ESGOTO|COMPANHIA|EMPRESA|PENSION|INATIV|APOSENT")
+                    r"SERVICO|\bAGUA|ESGOTO|COMPANHIA|EMPRESA|PENSION|INATIV|APOSENT")
 
 
 class Sessao(Http):
@@ -206,7 +206,7 @@ def ler_ativos(pagina: str) -> list[dict]:
 def coletar_ativos(orgao: dict, meses: int, c: Cidade360, app: str) -> tuple[list[Linha], dict]:
     a = Ativos(app, c.s)
     todas = a.entidades()
-    entidades = escolher_entidades(todas, orgao["orgao"], app)
+    entidades = escolher_entidades(todas, orgao["orgao"], app, orgao.get("municipio", ""))
     if not entidades:
         raise SemConsulta(f"Servidores Ativos: nenhuma entidade de {orgao['orgao']}: {'; '.join(n for _, n in todas)}")
     hoje, fonte = date.today().isoformat(), f"{app}/{CONSULTA3}"
@@ -312,9 +312,14 @@ def app_do_link(link: str) -> str:
     return f"https://{u.netloc}/{pasta}"
 
 
-def escolher_entidades(entidades: list[tuple[str, str]], orgao: str, app: str) -> list[tuple[str, str]]:
-    """As entidades do órgão: a Câmara para 'camara'; a prefeitura (administração direta) para 'prefeitura'."""
-    nomes = [(c, n, sem_acento(n)) for c, n in entidades if not _VELHA.search(sem_acento(n))]
+def escolher_entidades(entidades: list[tuple[str, str]], orgao: str, app: str,
+                       municipio: str = "") -> list[tuple[str, str]]:
+    """As entidades do órgão: a Câmara para 'camara'; a prefeitura (administração direta) para 'prefeitura'.
+
+    O nome da cidade sai do nome da entidade antes de procurar "CÂMARA" ("PREFEITURA DE GENERAL CÂMARA")."""
+    cidade = sem_acento(municipio).strip()
+    nomes = [(c, n, sem_acento(n).replace(cidade, " ") if cidade else sem_acento(n)) for c, n in entidades
+             if not _VELHA.search(sem_acento(n))]
     if orgao == "camara":
         achadas = [(c, n) for c, n, s in nomes if _CAMARA.search(s) and not re.search(r"ESTAGI", s)]
         if not achadas and re.search(r"_cm|(^|/)cm-", app, re.I):
@@ -351,7 +356,7 @@ def coletar(orgao: dict, meses: int, c: Cidade360 | None = None) -> tuple[list[L
             return coletar_ativos(orgao, meses, c, app)
         except SemConsulta as e3:
             raise SemConsulta(f"{e}; {e3}") from None
-    entidades = escolher_entidades(todas, orgao["orgao"], app)
+    entidades = escolher_entidades(todas, orgao["orgao"], app, orgao.get("municipio", ""))
     if not entidades:
         raise SemConsulta(f"nenhuma entidade de {orgao['orgao']} na consulta: {'; '.join(n for _, n in todas)}")
     hoje = date.today().isoformat()
@@ -489,7 +494,7 @@ def _mes_menos(comp: str, n: int) -> str:
 
 def coletar_novo(orgao: dict, meses: int, n: Novo) -> tuple[list[Linha], dict]:
     todas = n.entidades()
-    entidades = escolher_entidades(todas, orgao["orgao"], n.t)
+    entidades = escolher_entidades(todas, orgao["orgao"], n.t, orgao.get("municipio", ""))
     if not entidades:
         raise SemConsulta(f"portal novo: nenhuma entidade de {orgao['orgao']}: {'; '.join(x for _, x in todas)}")
     hoje, fonte = date.today().isoformat(), f"{n.base}/servidores-ativos/"

@@ -239,16 +239,28 @@ def visitar(orgaos: list[dict], paralelo: int = 12) -> None:
 CAMPOS = ["ibge", "uf", "municipio", "orgao", "entidade_pntp", "publica", "exporta", "empresa", "como", "link", "site"]
 
 
-def aplicar_correcoes(orgaos: list[dict], caminho=CORRECOES) -> int:
-    """Troca empresa e link dos órgãos listados em correcoes.csv (ibge + orgao). Devolve quantos trocou."""
+def aplicar_correcoes(orgaos: list[dict], caminho=CORRECOES, ufs: set[str] | None = None) -> int:
+    """Troca empresa e link dos órgãos listados em correcoes.csv (ibge + orgao). Devolve quantos trocou ou acrescentou.
+
+    Um órgão da lista que não está no mapa (o PNTP não o avaliou, e o portal foi achado à mão) entra no mapa, desde
+    que a UF dele esteja sendo montada agora (`ufs`; None = todas)."""
     if not caminho.exists():
         return 0
     trocas = {(str(c["ibge"]), c["orgao"]): c for c in ler_csv(caminho)}
     n = 0
+    vistos = set()
     for o in orgaos:
-        c = trocas.get((str(o["ibge"]), o["orgao"]))
+        k = (str(o["ibge"]), o["orgao"])
+        vistos.add(k)
+        c = trocas.get(k)
         if c:
             o["empresa"], o["link"], o["como"] = c["empresa"], c["link"], "correção"
+            n += 1
+    for k, c in trocas.items():
+        if k not in vistos and (not ufs or c["uf"] in ufs):
+            orgaos.append({"ibge": c["ibge"], "uf": c["uf"], "municipio": c["municipio"], "orgao": c["orgao"],
+                           "entidade_pntp": "", "publica": "", "exporta": "", "empresa": c["empresa"],
+                           "como": "correção", "link": c["link"], "site": ""})
             n += 1
     return n
 
@@ -257,7 +269,7 @@ def main(ano: int = ANO_PNTP, ufs: set[str] | None = None, visitar_sites: bool =
     orgaos = montar(ano, ufs)
     if visitar_sites:
         visitar(orgaos)
-    aplicar_correcoes(orgaos)
+    aplicar_correcoes(orgaos, ufs=ufs)
     if ufs:  # mantém os outros estados de um mapa anterior
         orgaos += [o for o in ler_csv(ORGAOS) if o["uf"] not in ufs]
     orgaos.sort(key=lambda o: (o["uf"], o["municipio"] or "", o["orgao"]))

@@ -12,7 +12,8 @@ Como a página faz, sem captcha nem login:
   * "folha-de-pagamento-contratos", o Gespam (`Usuario/ContratosFolhaPagamento/...`): `ListaCargosScroll` busca os
     cargos por trecho do nome, `ListaValoresContratoFuncionario` traz as linhas (bruto em `cal_valor`) e
     `BuscaInformacoesPorContratoPeriodo` o líquido. Folha mensal = `rec_execucao` 5.
-  O robô tenta primeiro o sistema do link e depois o outro.
+  O robô tenta primeiro o sistema do link; se ele não tem eleitos ou o último mês é velho, tenta o outro e fica
+  com o mês mais recente (há cidades que trocaram de sistema e deixaram a folha antiga no ar).
 - Se a API responde 429 ou 403, a página mostra um captcha. O robô não passa por ele: para e avisa.
 
 Só a folha mensal entra (13º, adiantamentos, folha avulsa e rescisão ficam de fora). Só os cargos de mandato
@@ -278,12 +279,23 @@ class Gespam:
 
 # --- coletar ---
 
+def _mes_corte(hoje: date, atras: int) -> tuple[int, int]:
+    n = hoje.year * 12 + hoje.month - 1 - atras
+    return n // 12, n % 12 + 1
+
+
 def coletar(orgao: dict, meses: int, a: Abase | None = None, com_liquido: bool = True) -> tuple[list[Linha], dict]:
-    """Os eleitos do órgão nos últimos `meses` meses publicados da folha mensal."""
+    """Os eleitos do órgão nos últimos `meses` meses publicados da folha mensal.
+
+    Tenta primeiro o sistema do link. Se ele não tem eleitos, ou se o último mês dele é velho (mais de 3 meses
+    atrás), tenta o outro e fica com o que tem o mês mais recente: há cidades que trocaram de sistema e deixaram
+    a folha antiga no ar.
+    """
     a = a or Abase()
     sistema, codigo, ent_link = ler_link(orgao["link"])
     ordem = [Usuario, Gespam] if sistema != "gespam" else [Gespam, Usuario]
-    motivos = []
+    corte = _mes_corte(date.today(), 3)
+    motivos, achados = [], []
     for Sistema in ordem:
         s = Sistema(a, codigo)
         try:
@@ -322,25 +334,34 @@ def coletar(orgao: dict, meses: int, a: Abase | None = None, com_liquido: bool =
                   "ultimo_mes": f"{todos_meses[0][0]}-{todos_meses[0][1]:02d}" if todos_meses else "",
                   "cargos": "; ".join(sorted(nomes_cargo))}
         if not todos_meses:
-            if Sistema is ordem[-1] or brutas:
-                return [], resumo
-            motivos.append(f"{s.nome}: cargos sem linhas na entidade {entidade}")
+            if brutas:
+                achados.append(((0, 0), s, Sistema, entidade, brutas, todos_meses, resumo))
+            else:
+                motivos.append(f"{s.nome}: cargos sem linhas na entidade {entidade}")
             continue
-        hoje = date.today().isoformat()
-        fonte = f"{PORTAL}{'folha-de-pagamento-contratos' if Sistema is Gespam else 'folha-de-pagamento'}/" \
-                f"{urllib.parse.quote(codigo, safe='=!')}?entidade={entidade}"
-        escolhidos = set(todos_meses)
-        out = []
-        for r in sorted(brutas, key=lambda r: (r["ano"], r["mes"], str(r["nome"]))):
-            if (r["ano"], r["mes"]) not in escolhidos:
-                continue
-            cargo = str(r["cargo"] or "").strip()
-            out.append(Linha(
-                ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="abase", mandato=mandato(cargo),
-                nome=re.sub(r"\s+", " ", str(r["nome"] or "")).strip(), cargo=cargo,
-                competencia=f"{r['ano']}-{r['mes']:02d}", bruto=r["bruto"],
-                liquido=s.liquido(r) if com_liquido else None,
-                situacao=str(r["situacao"] or "").strip(), fonte=fonte, coletado_em=hoje))
-        return out, resumo
-    raise SemConsulta("; ".join(motivos) or "nenhum sistema de folha respondeu")
+        achados.append((todos_meses[0], s, Sistema, entidade, brutas, todos_meses, resumo))
+        if todos_meses[0] >= corte:
+            break
+    if not achados:
+        raise SemConsulta("; ".join(motivos) or "nenhum sistema de folha respondeu")
+    # o mês mais recente ganha; no empate, o primeiro sistema tentado
+    _, s, Sistema, entidade, brutas, todos_meses, resumo = max(achados, key=lambda x: x[0])
+    if not todos_meses:
+        return [], resumo
+    hoje = date.today().isoformat()
+    fonte = f"{PORTAL}{'folha-de-pagamento-contratos' if Sistema is Gespam else 'folha-de-pagamento'}/" \
+            f"{urllib.parse.quote(codigo, safe='=!')}?entidade={entidade}"
+    escolhidos = set(todos_meses)
+    out = []
+    for r in sorted(brutas, key=lambda r: (r["ano"], r["mes"], str(r["nome"]))):
+        if (r["ano"], r["mes"]) not in escolhidos:
+            continue
+        cargo = str(r["cargo"] or "").strip()
+        out.append(Linha(
+            ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+            municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="abase", mandato=mandato(cargo),
+            nome=re.sub(r"\s+", " ", str(r["nome"] or "")).strip(), cargo=cargo,
+            competencia=f"{r['ano']}-{r['mes']:02d}", bruto=r["bruto"],
+            liquido=s.liquido(r) if com_liquido else None,
+            situacao=str(r["situacao"] or "").strip(), fonte=fonte, coletado_em=hoje))
+    return out, resumo

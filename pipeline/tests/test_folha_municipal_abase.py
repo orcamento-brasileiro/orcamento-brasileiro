@@ -5,8 +5,10 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import unittest
+import unittest.mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import abase
@@ -14,6 +16,12 @@ from orcamento_pipeline.folha_municipal.robos import abase
 ENTIDADES = [{"cod_Entidade": 0, "prefeitura": "PREFEITURA MUNICIPAL DE EXEMPLO"},
              {"cod_Entidade": 1, "prefeitura": "REGIME PROPRIO DE PREVIDENCIA SOCIAL-EXEMPLO/RS"},
              {"cod_Entidade": 2, "prefeitura": "CAMARA MUNICIPAL DE VEREADORES - EXEMPLO"}]
+
+
+class DataFixa(datetime.date):
+    @classmethod
+    def today(cls):
+        return cls(2026, 12, 5)
 
 
 class AbaseFalsa:
@@ -164,6 +172,21 @@ class SistemaGespam(unittest.TestCase):
         out, _ = abase.coletar(o, 1, AbaseFalsa(_gespam()), com_liquido=False)
         self.assertEqual({l.nome for l in out}, {"JOAO", "CLARICE"})
         self.assertTrue(all(l.liquido is None for l in out))
+
+    def test_sistema_velho_perde(self):
+        # o link é do sistema "folha-de-pagamento", mas lá o último mês é de 2025; o Gespam tem 2026 e ganha
+        velho = [{"codigo": 7, "nome": "ANTIGO", "ano": 2025, "mes": 5, "cargo": "PREFEITO", "salario": 15000.0,
+                  "situacao": "Ativo"}]
+        rotas = _usuario({}) | _gespam() | {
+            "Usuario/Cargos_salarios/listaCargos": lambda p, f: {"status": "success", "data": ["PREFEITO"]},
+            "Usuario/Cargos_salarios/ListaFolhaPagamento": lambda p, f: {"status": "success", "recordsFiltered": 1,
+                                                                         "data": velho if f["start"] == "0" else []}}
+        o = ORGAO | {"orgao": "prefeitura", "link": "https://transparencia.abase.com.br/folha-de-pagamento/x=?entidade=0"}
+        with unittest.mock.patch.object(abase, "date", DataFixa):
+            out, resumo = abase.coletar(o, 12, AbaseFalsa(rotas), com_liquido=False)
+        self.assertIn("folha-de-pagamento-contratos", resumo["consulta"])
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertNotIn("ANTIGO", {l.nome for l in out})
 
     def test_sem_cargos(self):
         rotas = _gespam() | {"Usuario/ContratosFolhaPagamento/ListaCargosScroll":

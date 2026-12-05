@@ -85,10 +85,33 @@ class TestSonner(unittest.TestCase):
         with self.assertRaisesRegex(SemConsulta, "login"):
             coletar(HttpFalso(raiz=raiz, pastas={}))
 
-    def test_folha_de_outro_tipo_pede_revisao(self):
-        raiz = RAIZ + [dict(item(90, "Folha de pagamento (PDF)", None), itemType="LINK")]
-        with self.assertRaisesRegex(RuntimeError, "rever o robô"):
+    def test_outros_itens_de_pessoal_vao_na_mensagem(self):
+        # Prefeitura de Uberaba e Suzano: links, páginas e telas de outro tipo junto das telas com reCAPTCHA
+        raiz = RAIZ + [dict(item(81, "Comparativo Quantidade de Servidores", None), itemType="LINK"),
+                       dict(item(108, "Lei e Tabela Remuneratória Cargos e Funções", None), itemType="HTML"),
+                       item(59, "Cadastro Funcionários do Acordo do Terceiro Setor", "gts-cadastro-funcionarios",
+                            login=True)]
+        with self.assertRaisesRegex(SemConsulta, "reCAPTCHA") as c:
             coletar(HttpFalso(raiz=raiz))
+        msg = str(c.exception)
+        self.assertIn("que o robô não lê: Cadastro Funcionários do Acordo do Terceiro Setor (tela, com login); "
+                      "Comparativo Quantidade de Servidores (link)", msg)
+        self.assertNotIn("Tabela Remuneratória", msg)
+
+    def test_so_arquivos_de_pessoal_viram_sem_consulta(self):
+        # Câmara de Uberaba: nenhuma tela de folha, só arquivos (relação de servidores, vereadores, cargos)
+        pasta_rh = pasta(9, "transparencia-relacao-nominal-de-servidores-p7ox32", "Relação Nominal de Servidores")
+        arquivos = [dict(item(150 + i, t, None, "TRANSPARENCIA"), itemType="ARQUIVO")
+                    for i, t in enumerate(["Servidores Efetivos 2026", "Vereadores - Legislatura 2025/2028",
+                                           "Relatório dos funcionários terceirizados 2026.", "Cargos e salários",
+                                           "Servidores Efetivos 2025", "Servidores Cedidos 2025",
+                                           "Servidores Cedidos 2026", "Servidores Efetivos 2024"])]
+        h = HttpFalso(raiz=[pasta_rh], pastas={pasta_rh["id"]: arquivos})
+        with self.assertRaisesRegex(SemConsulta, "não tem consulta de remuneração por servidor") as c:
+            coletar(h)
+        self.assertIn("(arquivo)", str(c.exception))
+        self.assertIn("e mais 2", str(c.exception))   # 8 itens, a mensagem mostra 6
+        self.assertNotIn("get-midia", " ".join(h.pedidos))   # não baixa os arquivos
 
     def test_tabela_de_salarios_nao_e_folha(self):
         # Câmara de Osasco: documentos sobre salários (estatuto, tabela de cargos) não são a folha nominal

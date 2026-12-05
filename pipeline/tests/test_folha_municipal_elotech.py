@@ -165,6 +165,12 @@ class Elotech(unittest.TestCase):
         self.assertEqual(elotech.mandato_do_cargo("Subsidio de Vereador"), "vereador")
         self.assertEqual(elotech.mandato_do_cargo("Subsidio Presidente da Câmara"), "vereador")
         self.assertIsNone(elotech.mandato_do_cargo("Assessor de Vereador"))
+        # só "PRESIDENTE": na Câmara é o vereador presidente; fora dela, não é mandato
+        self.assertEqual(elotech.mandato_do_cargo("PRESIDENTE ", "camara"), "vereador")
+        self.assertEqual(elotech.mandato_do_cargo("Presidente da Mesa", "camara"), "vereador")
+        self.assertIsNone(elotech.mandato_do_cargo("PRESIDENTE "))
+        self.assertIsNone(elotech.mandato_do_cargo("PRESIDENTE", "prefeitura"))
+        self.assertIsNone(elotech.mandato_do_cargo("PRESIDENTE DA COMISSAO DE LICITACAO", "camara"))
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "prefeitura", None), 1)
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "prefeitura", 11), 1)  # "NAO USAR"
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "camara", 2), 6)

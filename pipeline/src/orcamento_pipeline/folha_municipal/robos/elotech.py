@@ -36,8 +36,15 @@ POR_PAGINA = 100
 _SUBSIDIO = re.compile(r"^\s*SUBS[IÍ]DIO\s+(D[EOA]S?\s+)?", re.I)
 
 
-def mandato_do_cargo(cargo: str) -> str | None:
-    return mandato(_SUBSIDIO.sub("", cargo or ""))
+# Na Câmara, o vereador que preside a Casa pode vir com o cargo só "PRESIDENTE" (Câmara de Alto Piquiri, PR).
+_PRESIDENTE = re.compile(r"^\s*PRESIDENTE(\s+DA\s+MESA)?\s*$", re.I)
+
+
+def mandato_do_cargo(cargo: str, orgao: str | None = None) -> str | None:
+    c = _SUBSIDIO.sub("", cargo or "")
+    if orgao == "camara" and _PRESIDENTE.match(c):
+        return "vereador"
+    return mandato(c)
 
 
 class Elotech:
@@ -175,7 +182,7 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
         pessoas = {}
         for trecho in BUSCA_CARGOS:
             for s in e.servidores(entidade, ano, trecho):
-                if mandato_do_cargo(s.get("descricaoCargo")) in aceitos:
+                if mandato_do_cargo(s.get("descricaoCargo"), orgao["orgao"]) in aceitos:
                     pessoas[(s.get("matricula"), s.get("vinculo"), s.get("entidade"))] = s
         for s in pessoas.values():
             achou_eleito = True
@@ -206,7 +213,7 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
             cargo = (s.get("descricaoCargo") or "").strip()
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="elotech", mandato=mandato_do_cargo(cargo),
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="elotech", mandato=mandato_do_cargo(cargo, orgao["orgao"]),
                 nome=(s.get("nome") or "").strip(), cargo=cargo, competencia=f"{ano}-{mes:02d}",
                 bruto=bruto, liquido=round(bruto - desc, 2), situacao=str(s.get("situacao") or ""),
                 fonte=fonte, coletado_em=hoje))

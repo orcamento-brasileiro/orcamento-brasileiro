@@ -194,6 +194,21 @@ def mes_da_pagina(pagina: str) -> tuple[int, int] | None:
     return (int(m.group(2)), MESES[nome]) if nome in MESES else None
 
 
+def entidades(pagina: str) -> list[tuple[str, str]]:
+    """(código, nome) das entidades na janela "Trocar Entidade/Exercício"."""
+    a = pagina.find('id="cmbEntidadeContabil_DDD_L')
+    z = pagina.find("ASPxClientListBox(\\'cmbEntidadeContabil_DDD_L\\')")
+    z = z if z >= 0 else pagina.find("ASPxClientListBox('cmbEntidadeContabil_DDD_L')")
+    if a < 0 or z < 0:
+        return []
+    nomes = [html.unescape(x).replace("\xa0", " ").strip()
+             for x in re.findall(r'<td[^>]*class="dxeListBoxItem[^"]*"[^>]*>([^<]*)</td>', pagina[a:z])]
+    nomes = [x for x in nomes if x]
+    vals = re.search(r"itemsValue=\[([^\]]*)\]", pagina[z:])
+    vals = re.findall(r"'([^']*)'", vals.group(1)) if vals else []
+    return list(zip(vals, nomes)) if len(vals) == len(nomes) else []
+
+
 def ler_callback(resp: str) -> tuple[str | None, str, str | None]:
     """A resposta do callback: (nova __EVENTVALIDATION, HTML da tabela, erro do servidor)."""
     ev = None
@@ -238,12 +253,13 @@ class Fiorilli:
         self.url = url_base + "Servidores.aspx"
         self.pagina = ""
         self.estado: dict[str, str] = {}
+        self.entidade: str | None = None  # "CAMARA" quando a entidade foi escolhida pelo nome
 
     def abrir(self) -> str:
         # Primeira visita curta: um portal fora do ar (ou atrás da Cloudflare na porta 8079, que ela não aceita)
         # faria o urllib esperar o tempo inteiro em cada endereço do site, três vezes.
         st, p = self.http.pedir(self.url, tentativas=1, tempo=30)
-        if st == 200 and "gridPessoal" not in p:  # alguns pedem a página inicial antes (sessão)
+        if st >= 500 or (st == 200 and "gridPessoal" not in p):  # alguns pedem a página inicial antes (sessão)
             self.http.pedir(self.base + "Default.aspx")
             st, p = self.http.pedir(self.url)
         if re.search(r"(?i)/erro\.aspx", self.http.url_final):
@@ -264,8 +280,11 @@ class Fiorilli:
                 self.estado[k] = hoje
         self.estado["DXScript"] = ",".join(re.findall(r'<script[^>]*src="[^"]*DXR\.axd\?r=([0-9_,]+)-', p))
 
-    def trocar_exercicio(self, ano: int) -> None:
-        """A janela "Trocar Entidade/Exercício" da página inicial; alguns portais abrem no ano seguinte."""
+    def trocar_exercicio(self, ano: int, tipo: str | None = None) -> None:
+        """A janela "Trocar Entidade/Exercício" da página inicial; alguns portais abrem no ano seguinte.
+
+        `tipo` ("CAMARA" ou "PREFEITURA") escolhe a entidade pelo nome: há portais da Câmara que abrem
+        mostrando a folha da prefeitura até alguém escolher a entidade, e portais com as duas na lista."""
         st, d = self.http.pedir(self.base + "Default.aspx")
         ent = re.search(r'id="hfCodigoEntidade"[^>]*value="(\d*)"', d)
         nome = re.search(r'id="lblNome">([^<]*)<', d)
@@ -274,6 +293,9 @@ class Fiorilli:
             return
         f = campos(t)
         v, n = ent.group(1), html.unescape(nome.group(1)).strip()
+        if tipo:
+            v, n = next(((cv, cn) for cv, cn in entidades(t) if tipo in _sem_acento(cn).upper()), (v, n))
+        self.entidade = tipo or self.entidade
         f.update({"cmbExercicio_VI": str(ano), "cmbExercicio": str(ano), "cmbExercicio$DDD$L": str(ano),
                   "cmbEntidadeContabil_VI": v, "cmbEntidadeContabil": n, "cmbEntidadeContabil$DDD$L": v,
                   "btnOk": "OK"})
@@ -329,7 +351,13 @@ def _num(v) -> float | None:
     s = str(v or "").replace("R$", "").strip()
     if not s:
         return None
-    s = s.replace(".", "").replace(",", ".") if "," in s else s
+    # o portal escreve no idioma do servidor: "3.990,00" (Brasil) ou "3,990.00" (EUA). O separador
+    # decimal é o último sinal, desde que venha com 1 ou 2 casas; com 3 casas é separador de milhar.
+    ult = max(s.rfind(","), s.rfind("."))
+    if ult >= 0 and len(s) - ult - 1 in (1, 2):
+        s = re.sub(r"[.,]", "", s[:ult]) + "." + s[ult + 1:]
+    else:
+        s = re.sub(r"[.,]", "", s)
     try:
         return float(s)
     except ValueError:
@@ -341,13 +369,20 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
     f = f or Fiorilli(base(orgao["link"]))
     p = f.abrir()
     atual = mes_da_pagina(p)
-    if atual and atual[0] > date.today().year:  # portal aberto no exercício do ano que vem
-        f.trocar_exercicio(date.today().year)
+    if not atual and "cmbMes_VI" in f.estado:  # abre "à Pesquisar...": escolher o mês corrente
+        f.trocar_mes(date.today().month)
+        p, atual = f.pagina, mes_da_pagina(f.pagina)
+    camara = orgao.get("orgao") == "camara"
+    if atual and (atual[0] > date.today().year or camara):
+        # o ano que vem (portal aberto no exercício seguinte) ou, na Câmara, a entidade certa
+        f.trocar_exercicio(min(atual[0], date.today().year), "CAMARA" if camara else None)
         p, atual = f.pagina, mes_da_pagina(f.pagina)
     cc = campo_cargo(p)
     cols = colunas(p)
-    if not atual or not cc:
-        raise SemConsulta("a consulta de servidores não mostra o mês ou o cargo")
+    if not atual:
+        raise SemConsulta("a consulta de servidores não tem a escolha do mês (versão antiga do portal)")
+    if not cc:
+        raise SemConsulta("a tabela de servidores não mostra o cargo")
     cargo, campo = cc
     ano, mes = atual
     hoje = date.today().isoformat()
@@ -358,7 +393,7 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
             break
         if mes == 0:  # janeiro feito: o ano anterior, pela troca de exercício
             ano, mes = ano - 1, 12
-            f.trocar_exercicio(ano)
+            f.trocar_exercicio(ano, f.entidade)
             if (mes_da_pagina(f.pagina) or (0, 0))[0] != ano:
                 break  # o portal não deixa ver o ano anterior
         if mes_da_pagina(f.pagina) != (ano, mes):
@@ -389,11 +424,14 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
                     nome=(r.get("NOME") or "").strip(), cargo=c, competencia=f"{ano}-{mes:02d}",
                     bruto=bruto(r), liquido=_num(r.get("LIQUIDO")),
                     situacao=(r.get("REFERENCIA_NOME") or "").strip(), fonte=f.url, coletado_em=hoje))
-        if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e sempre os dois principais)
-            termos = [t for t in TERMOS if t in achou or t in ("PREFEIT", "VEREAD")]
+        if len(publicados) == 1:  # nos outros meses, só os trechos que acharam alguém (e o principal do órgão)
+            principal = "VEREAD" if orgao.get("orgao") == "camara" else "PREFEIT"
+            termos = [t for t in TERMOS if t in achou or t == principal]
         mes -= 1
     if not publicados:
-        raise SemConsulta(f"a folha está vazia em todos os meses consultados (até {mes + 1:02d}/{ano})")
+        de = (ano, mes + 1) if mes < 12 else (ano + 1, 1)  # o mês mais antigo que chegou a ser consultado
+        raise SemConsulta("a folha está vazia em todos os meses consultados (de %02d/%d a %02d/%d)"
+                          % (de[1], de[0], atual[1], atual[0]))
     resumo = {"consulta": f.url, "meses_publicados": len(publicados),
               "ultimo_mes": "%d-%02d" % publicados[0], "cargos": "; ".join(sorted(cargos))}
     return out, resumo

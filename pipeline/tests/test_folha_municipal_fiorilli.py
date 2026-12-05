@@ -135,6 +135,12 @@ class Fiorilli(unittest.TestCase):
         self.assertEqual(fiorilli.base("portal.ddns.net:8079/transparencia"), "http://portal.ddns.net:8079/transparencia/")
         self.assertEqual(fiorilli.base("http://a/transparencia/Servidores.aspx"), "http://a/transparencia/")
 
+    def test_valores_no_formato_do_brasil_e_dos_eua(self):
+        for texto, valor in [("3.990,00", 3990.0), ("3,990.00", 3990.0), ("R$ 18.952,10", 18952.1),
+                             ("47,229.56", 47229.56), ("1.234.567,8", 1234567.8), ("605", 605.0),
+                             ("24.000", 24000.0), ("367.38", 367.38), ("0,00", 0.0), ("", None)]:
+            self.assertEqual(fiorilli._num(texto), valor, texto)
+
     def test_parametro_do_callback(self):
         self.assertEqual(fiorilli.parametro("APPLYCOLUMNFILTER", "12", "VEREAD"),
                          "c0:GB|32;17|APPLYCOLUMNFILTER2|126|VEREAD;")
@@ -173,7 +179,7 @@ class Fiorilli(unittest.TestCase):
         self.coletar(s, meses=2)
         out = [re.search(r"\|(\w+);$", f["__CALLBACKPARAM"]).group(1) for _, f in s.pedidos
                if f and "APPLYCOLUMNFILTER" in f.get("__CALLBACKPARAM", "")]
-        self.assertEqual(out[len(fiorilli.TERMOS):], ["PREFEIT", "VEREAD", "PRESIDENTE"])
+        self.assertEqual(out[len(fiorilli.TERMOS):], ["VEREAD", "PRESIDENTE"])  # Câmara: sem PREFEIT
 
     def test_pula_mes_sem_folha_e_respeita_o_limite(self):
         s = SessaoFalsa(mes_inicial=12)  # dezembro aberto, mas sem folha
@@ -253,6 +259,33 @@ class Fiorilli(unittest.TestCase):
         self.assertTrue(linhas)
         self.assertEqual(resumo["ultimo_mes"], f"{date.today().year}-11")
 
+    def test_camara_escolhe_a_entidade_pelo_nome(self):
+        """Portal com prefeitura e Câmara na lista (Aramina/SP): a Câmara pede a entidade da Câmara."""
+        lista = ('<table id="cmbEntidadeContabil_DDD_L_LBT"><tr><td class="dxeListBoxItem_DevEx">&nbsp;</td></tr>'
+                 '<tr><td class="dxeListBoxItem_DevEx">CAMARA MUNICIPAL DE &nbsp;TESTE</td></tr>'
+                 '<tr><td class="dxeListBoxItem_DevEx">PREFEITURA MUNICIPAL DE TESTE</td></tr></table>'
+                 "<script>dxo = new ASPxClientListBox('cmbEntidadeContabil_DDD_L'); dxo.itemsValue=['2','1'];</script>")
+        self.assertEqual(fiorilli.entidades(lista), [("2", "CAMARA MUNICIPAL DE  TESTE"),
+                                                     ("1", "PREFEITURA MUNICIPAL DE TESTE")])
+
+        class Compartilhado(SessaoFalsa):
+            pediu = None
+
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("Default.aspx"):
+                    return 200, '<input type="hidden" id="hfCodigoEntidade" value="1" /><span id="lblNome">PREFEITURA</span>'
+                if url.endswith("TrocarEntidadeExercicio.aspx"):
+                    if form:
+                        self.pediu = (form["cmbEntidadeContabil_VI"], form["cmbEntidadeContabil"])
+                    return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />' + lista
+                if url.endswith("RecuperarDados"):
+                    return 200, '{"d":0}'
+                return super().pedir(url, form, **kw)
+        s = Compartilhado()
+        linhas, _ = self.coletar(s, meses=1)
+        self.assertEqual(s.pediu, ("2", "CAMARA MUNICIPAL DE  TESTE"))
+        self.assertTrue(linhas)
+
     def test_volta_para_o_ano_anterior(self):
         class DoisAnos(SessaoFalsa):
             trocou = None
@@ -267,7 +300,8 @@ class Fiorilli(unittest.TestCase):
                     return 200, '<input type="hidden" name="__VIEWSTATE" value="x" />'
                 if url.endswith("RecuperarDados"):
                     if self.trocou == int(kw["json_"]["strExercicio"]):
-                        self.ano, self.mes = self.trocou, 11  # o portal reabre em novembro do ano escolhido
+                        # no mesmo ano o portal fica no mês aberto; no anterior, reabre em novembro
+                        self.ano, self.mes = self.trocou, (self.mes if self.trocou == self.ano else 11)
                     return 200, '{"d":0}'
                 return super().pedir(url, form, **kw)
         folhas = {2026: {2: FOLHA[11], 1: FOLHA[10]},

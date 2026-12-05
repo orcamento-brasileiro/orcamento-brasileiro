@@ -14,6 +14,7 @@ from __future__ import annotations
 import http.cookiejar
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -29,11 +30,14 @@ MESES_VAZIOS = 6    # meses seguidos sem folha, depois do primeiro publicado, an
 
 
 class Sessao:
-    def __init__(self, pausa: float = 0.6, tentativas: int = 3, tempo: int = 90, cabecalhos: dict | None = None):
+    def __init__(self, pausa: float = 0.6, tentativas: int = 3, tempo: int = 90, cabecalhos: dict | None = None,
+                 tls: ssl.SSLContext | None = None):
+        """`tls`: contexto TLS próprio (por exemplo `fontes.CONTEXTO_TLS`, com a lista de raízes da Mozilla)."""
         self.pausa, self.tentativas, self.tempo, self._ultima = pausa, tentativas, tempo, 0.0
         self.cabecalhos = cabecalhos or {}
         self.cookies = http.cookiejar.CookieJar()
-        self._op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies))
+        extra = [urllib.request.HTTPSHandler(context=tls)] if tls else []
+        self._op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies), *extra)
 
     def pedir(self, url: str, form: dict | None = None, json_corpo=None,
               cabecalhos: dict | None = None) -> tuple[int, str, bytes]:

@@ -1,4 +1,5 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+RS,Caxias do Sul,camara,4305108,outra:admrh.inf.br,coletado,https://portaltransparenciacamara.caxias.rs.gov.br/rhsysportaltransp/,2026-11,12,280,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://portaltransparenciacamara.caxias.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes
 RS,Porto Alegre,camara,4314902,outra:admrh.inf.br,coletado,https://cmpoatransparencia.admrh.inf.br/rhsysportaltransp/,2026-11,12,433,VEREADOR; VEREADOR SUPLENTE,,2026-12-05,https://cmpoatransparencia.admrh.inf.br/rhsysportaltransp/#!/relacaoservidoresmes
 RS,Santo Antônio da Patrulha,camara,4317608,outra:thema.cloud,coletado,http://admrh.pmsap.thema.cloud:9091/rhsysportaltransp/,2026-11,12,149,VEREADOR,,2026-12-05,http://admrh.pmsap.thema.cloud:9091/rhsysportaltransp/#!/relacaoservidoresmes
 RS,Santo Antônio da Patrulha,prefeitura,4317608,outra:thema.cloud,coletado,http://admrh.pmsap.thema.cloud:9090/rhsysportaltransp/,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,http://admrh.pmsap.thema.cloud:9090/rhsysportaltransp/#!/relacaoservidoresmes

@@ -19,6 +19,7 @@ import json
 import re
 import urllib.parse
 
+from ...fontes import CONTEXTO_TLS   # a raiz Sectigo R46 (Câmara de Caxias do Sul) não está na lista do macOS
 from ..comum import SemConsulta, mandato
 from ._mensal import DO_ORGAO, Sessao, num, percorrer
 
@@ -37,13 +38,17 @@ def bruto_liquido(valores: dict) -> tuple[float | None, float | None]:
     liquido = num(valores.get("vlrendimentoliquido"))
     if liquido is None:
         return None, None
-    ded = sum(num(valores.get(k)) or 0 for k in ("vldeducoesobrigatorias", "vldeducoesteto", "vldeducoeseventuais"))
+    chaves = ("vldeducoesobrigatorias", "vldeducoesteto", "vldeducoeseventuais")
+    if not any(k in valores for k in chaves) and num(valores.get("vltotalcreditos")) is not None:
+        # outro modelo de colunas (Câmara de Caxias do Sul): "Total Créditos", "Total Débitos", "Total Líquido"
+        return num(valores.get("vltotalcreditos")), liquido
+    ded = sum(num(valores.get(k)) or 0 for k in chaves)
     return round(liquido + ded, 2), liquido
 
 
 class Portal:
     def __init__(self, base_url: str, s: Sessao | None = None):
-        self.base, self.s = base_url, s or Sessao(cabecalhos={"Accept": "application/json"})
+        self.base, self.s = base_url, s or Sessao(cabecalhos={"Accept": "application/json"}, tls=CONTEXTO_TLS)
         self.com_tipo = True
 
     def api(self, caminho: str, params: dict | None = None):

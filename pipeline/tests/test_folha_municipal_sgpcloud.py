@@ -188,8 +188,11 @@ class ParteFiorilliCorrecoes(unittest.TestCase):
         f = sgpcloud.FiorilliSgp("https://portal.sgpcloud.net:9166/transparencia/", s)
         p = f.abrir()
         self.assertEqual(fiorilli.mes_da_pagina(p), (2026, 11))
+        # o robô da Fiorilli já tenta Default.aspx uma vez; sem RecuperarDados o 500 volta, e aí o da SGP grava a
+        # entidade e o ano (RecuperarDados) e abre de novo
         self.assertEqual([x[0] for x in s.pedidos],
-                         ["Servidores.aspx", "Default.aspx", "RecuperarDados", "Servidores.aspx"])
+                         ["Servidores.aspx", "Default.aspx", "Servidores.aspx",
+                          "Default.aspx", "RecuperarDados", "Servidores.aspx"])
 
     def test_pagina_sem_mes_pesquisa_o_mes_corrente(self):
         s = SessaoFiorilliFalsa(erro_sem_sessao=False, sem_mes=True)

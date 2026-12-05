@@ -37,7 +37,7 @@ CONSULTA = "index.asp?acao=4&item=5"    # Gestão de Pessoas > Salários por Col
 # O comum.UA tem acento ("públicos"); o urllib manda o cabeçalho em latin-1 e o portal novo responde 400 a isso.
 UA_ASCII = unicodedata.normalize("NFKD", UA).encode("ascii", "ignore").decode()
 
-_CAMARA = re.compile(r"CAMARA|LEGISLATIV")
+_CAMARA = re.compile(r"CAMARA|LEGISLATIV|VEREAD")
 # "GAB GABINETE DA PREF MUN", "GABINETE DO VICE PREFEITO": cidades grandes separam a folha por secretaria.
 _PREFEITURA = re.compile(r"MUNICIPIO|PREFEIT|\bPREF\b|^PM\b|PODER EXECUTIVO|ADMINISTRACAO DIRETA")
 _VELHA = re.compile(r"^\W*ATE\s+\w+/\d{4}")   # "*ATÉ DEZ/2017 - PREFEITURA MUNICIPAL DE ...": não publica mais

@@ -169,6 +169,11 @@ class Cidade360(unittest.TestCase):
                          [("A0", "PODER LEGISLATIVO")])
         self.assertEqual(c3.escolher_entidades([("A0", "FOLHA PAGAMENTO")], "prefeitura", "https://h/pronimtb"),
                          [("A0", "FOLHA PAGAMENTO")])
+        # Teodoro Sampaio (SP): os vereadores ficam numa entidade à parte, "VEREADORES"
+        ent = [("A0", "CAMARA"), ("A1", "VEREADORES")]
+        self.assertEqual(c3.escolher_entidades(ent, "camara", "https://h/pronimtb"), ent)
+        self.assertEqual(c3.escolher_entidades(ent + [("A2", "PREFEITURA DE X")], "prefeitura", "https://h/pronimtb"),
+                         [("A2", "PREFEITURA DE X")])
 
 
 PUBLICACAO = ('<html><script>globalThis["__cidade360Publish"]={"tenantId":"cm-x-cidade360",'

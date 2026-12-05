@@ -384,14 +384,20 @@ def coletar(orgao: dict, meses: int, f: Fiorilli | None = None) -> tuple[list[Li
 
 def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tuple[list[Linha], dict]:
     p = f.abrir()
-    atual = mes_da_pagina(p)
-    if not atual and "cmbMes_VI" in f.estado:  # abre "à Pesquisar...": escolher o mês corrente
-        f.trocar_mes(date.today().month)
-        p, atual = f.pagina, mes_da_pagina(f.pagina)
-    if atual and (atual[0] > date.today().year or entidade):
-        # o ano que vem (portal aberto no exercício seguinte) ou a entidade escolhida pelo nome
+
+    def escolher_mes():  # abre "à Pesquisar...": escolher o mês corrente
+        if not mes_da_pagina(f.pagina) and "cmbMes_VI" in f.estado:
+            f.trocar_mes(date.today().month)
+        return f.pagina, mes_da_pagina(f.pagina)
+
+    p, atual = escolher_mes()
+    vazio = not re.search(r'id="gridPessoal_DXDataRow\d+"', p)
+    if atual and (atual[0] > date.today().year or entidade or vazio):
+        # o ano que vem (portal aberto no exercício seguinte), a entidade escolhida pelo nome, ou a
+        # tabela vazia: há portais de Câmara (Bofete/SP, Alcinópolis/MS) que mostram todos os meses
+        # do ano vazios até alguém escolher o exercício na página inicial
         f.trocar_exercicio(min(atual[0], date.today().year), entidade)
-        p, atual = f.pagina, mes_da_pagina(f.pagina)
+        p, atual = escolher_mes()
     cc = campo_cargo(p)
     cols = colunas(p)
     if not atual:

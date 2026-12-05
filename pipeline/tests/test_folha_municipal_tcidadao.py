@@ -208,7 +208,7 @@ class TestColetar(unittest.TestCase):
     def test_sem_folha_publicada(self):
         (linhas, resumo), s = _coletar(ORGAO_CAMARA, {})
         self.assertEqual((linhas, resumo["meses_publicados"], resumo["ultimo_mes"]), ([], 0, ""))
-        self.assertLess(len(s.pedidos), 20)   # desiste depois de alguns meses vazios
+        self.assertLess(len(s.pedidos), 2 * tcidadao.MESES_VAZIOS + 2)   # desiste depois de meses vazios
 
     def test_sem_tipos_de_folha(self):
         with self.assertRaises(SemConsulta):

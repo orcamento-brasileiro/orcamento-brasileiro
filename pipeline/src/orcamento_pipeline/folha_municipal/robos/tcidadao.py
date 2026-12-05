@@ -33,7 +33,7 @@ PAGINA = "/faces/paginas/rh_novo.xhtml"
 P = "formRh:tabViewEmpenhos:"
 TABELA = P + "tblColaboradores"
 POR_PAGINA = 20
-MESES_VAZIOS = 6
+MESES_VAZIOS = 24  # meses seguidos sem folha antes de desistir (a Câmara de Ubirajara parou em 2025)
 # Pastas antigas que hoje dão 404, com o idCidade que o site do próprio órgão aponta hoje (05/12/2026: o site da
 # Câmara de Águas de Santa Bárbara leva a /camaguasdesantabarbara, que abre o portal com idCidade=33).
 PASTAS = {"/cam-aguas-santa-barbara": "33"}   # meses seguidos sem folha antes de desistir de achar o último publicado

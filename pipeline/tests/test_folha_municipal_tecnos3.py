@@ -148,6 +148,16 @@ class Tecnos3Teste(unittest.TestCase):
         with self.assertRaises(SemConsulta):  # página sem o formulário da folha
             tecnos3.coletar(ORGAO, 1, tecnos3.MunicipioOnline(http=Falso(pagina="<html></html>"), http_site=Site({})))
 
+    def test_folha_vazia_e_sem_consulta(self):
+        f = Falso(folha=[])
+        with self.assertRaisesRegex(SemConsulta, "vazia"):
+            tecnos3.coletar(ORGAO, 2, tecnos3.MunicipioOnline(http=f, http_site=Site({})))
+
+    def test_folha_sem_eleitos(self):
+        f = Falso(folha=[pessoa("CAIO", "ASSESSOR DE VEREADOR", "Comissionado")])
+        linhas, resumo = tecnos3.coletar(ORGAO, 2, tecnos3.MunicipioOnline(http=f, http_site=Site({})))
+        self.assertEqual((linhas, resumo["ultimo_mes"]), ([], ""))
+
     def test_valores(self):
         self.assertEqual(tecnos3._num("R$ 26.483,60"), 26483.6)
         self.assertIsNone(tecnos3._num("-"))

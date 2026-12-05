@@ -191,6 +191,12 @@ class MunicipioOnline:
             if not dados or inicio >= int((r or {}).get("recordsFiltered") or 0):
                 return out
 
+    def total(self, p: Pagina, ano: int, mes: int) -> int:
+        """Quantas pessoas a folha normal do mês tem (todos os cargos); 0 = mês sem folha publicada."""
+        r = self.json(f"{p.url}/dados?cn={p.cnpj}&a={ano}&m={mes:02d}&tf=1&tc=0&b=&v=&uo=0&aa=0",
+                      {"draw": 1, "start": 0, "length": 1, "pageNumber": 1}, {"X-token": p.token})
+        return int((r or {}).get("recordsFiltered") or 0)
+
 
 def _num(v) -> float | None:
     if v is None:
@@ -257,6 +263,8 @@ def coletar(orgao: dict, meses: int, mo: MunicipioOnline | None = None) -> tuple
                  if any(eleitos(mo.linhas(p, ano, mes, 0, b)) for ano, mes in alvo[:ESPERA + 1])]
         if uteis:
             por_mes = percorrer(lambda ano, mes: [r for b in uteis for r in mo.linhas(p, ano, mes, 0, b)])
+        elif not any(mo.total(p, ano, mes) for ano, mes in alvo[:ESPERA + 1]):
+            raise SemConsulta(f"{p.url}: a folha está vazia (nenhum servidor nos meses mais recentes)")
 
     com_dados = sorted((k for k, v in por_mes.items() if v), reverse=True)
     cargos = sorted({str(r.get("nm_cargo") or "").strip() for v in por_mes.values() for r in v})

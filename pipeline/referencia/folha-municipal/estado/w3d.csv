@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PE,Lagoa do Ouro,camara,2608602,outra:w3d.app.br,coletado,https://w3d.app.br/transparencia/camlagoadoouro/Consulta_Folha_Servidor_Remuneracao/,2026-10,12,108,VEREADOR,,2026-12-05,https://w3d.app.br/camlagoadoouro/recursos-humanos/servidores-e-remuneracoes/
+PE,Manari,prefeitura,2609154,outra:w3d.app.br,coletado,https://w3d.app.br/transparencia/manari/Consulta_Folha_Servidor_Remuneracao/,2025-12,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://w3d.app.br/manari/recursos-humanos/servidores-e-remuneracoes/
+PE,Águas Belas,camara,2600500,outra:w3d.app.br,coletado,https://w3d.app.br/transparencia/camaguasbelas/Consulta_Folha_Servidor_Remuneracao/,2026-10,12,166,PRESIDENTE; VEREADOR,,2026-12-05,https://w3d.app.br/camaguasbelas/recursos-humanos/servidores-e-remuneracoes/

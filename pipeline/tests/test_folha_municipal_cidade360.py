@@ -160,6 +160,15 @@ class Cidade360(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             c3.app_do_link("https://transparenciabrasil-cidadao.cidade360.cloud/transparenciabrasil-cidadao/x/camara/")
 
+    def test_pronim_em_dominio_proprio(self):
+        # o mesmo Pronim TB no servidor da prefeitura ou da Câmara: guarda o esquema do link
+        self.assertEqual(c3.app_do_link("http://transparencia.x.mg.gov.br/pronimtb/index.asp?acao=4&item=3"),
+                         "http://transparencia.x.mg.gov.br/pronimtb")
+        self.assertEqual(c3.app_do_link("https://portal.camarax.sp.gov.br/PronimTB_CM/"),
+                         "https://portal.camarax.sp.gov.br/PronimTB_CM")
+        with self.assertRaises(SemConsulta):
+            c3.app_do_link("https://www.x.mg.gov.br/transparencia/folha")
+
     def test_escolher_entidades(self):
         ent = [("A0", "PREFEITURA MUNICIPAL DE X"), ("A1", "FOLHA PAGAMENTO 2"), ("A2", "FUNDO MUNICIPAL DE SAUDE")]
         self.assertEqual(c3.escolher_entidades(ent, "prefeitura", "https://h/pronimtb"), [ent[0]])

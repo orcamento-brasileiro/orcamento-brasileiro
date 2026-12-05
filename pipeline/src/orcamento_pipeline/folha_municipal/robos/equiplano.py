@@ -180,6 +180,11 @@ def _portal(link: str) -> tuple[str, str] | None:
     m = re.match(r"(https?://[^/?#]*equiplano[^/?#]*)(?:/+|$)", link)
     if m:
         return "antigo", m.group(1) + "/transparencia"
+    # O portal antigo em servidor do órgão (http://187.95.103.124:7474/transparencia/srhRelacaoDeServidores...):
+    # o caminho /transparencia/srh... é só da Equiplano.
+    m = re.match(r"(https?://[^/?#]+)/+transparencia/+srh", link, re.I)
+    if m:
+        return "antigo", m.group(1) + "/transparencia"
     return None
 
 

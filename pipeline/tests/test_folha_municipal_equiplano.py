@@ -247,6 +247,9 @@ class Link(unittest.TestCase):
         self.assertEqual(equiplano._portal("https://equiplano.toledo.pr.gov.br:7443/transparencia/srhX"),
                          ("antigo", "https://equiplano.toledo.pr.gov.br:7443/transparencia"))
         self.assertIsNone(equiplano._portal("https://www.capanema.pr.gov.br/transparencia"))
+        # o portal antigo no servidor do próprio órgão, sem "equiplano" no endereço
+        self.assertEqual(equiplano._portal("http://186.1.2.3:8080/transparencia/srh?a=1"),
+                         ("antigo", "http://186.1.2.3:8080/transparencia"))
 
     def test_mandato_local(self):
         self.assertEqual(equiplano.mandato_local("PRESIDENTE DE CÂMARA"), "vereador")

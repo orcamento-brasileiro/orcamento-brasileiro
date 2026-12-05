@@ -162,6 +162,11 @@ class Elotech(unittest.TestCase):
         link = ("https://terraboa.eloweb.net/portaltransparencia/servidores/detalhes?vinculo=null&matricula=1"
                 "&entidadeOrigem=1")
         self.assertEqual(elotech.ler_link(link), ("https://terraboa.eloweb.net", 1))
+        # domínio da Elotech sempre em https; domínio próprio guarda o esquema do link
+        self.assertEqual(elotech.ler_link("http://a.eloweb.net/portaltransparencia/2/servidores"),
+                         ("https://a.eloweb.net", 2))
+        self.assertEqual(elotech.ler_link("http://transparencia.x.pr.gov.br:8080/portaltransparencia/1/servidores"),
+                         ("http://transparencia.x.pr.gov.br:8080", 1))
         self.assertEqual(elotech.mandato_do_cargo("Subsidio de Vereador"), "vereador")
         self.assertEqual(elotech.mandato_do_cargo("Subsidio Presidente da Câmara"), "vereador")
         self.assertIsNone(elotech.mandato_do_cargo("Assessor de Vereador"))

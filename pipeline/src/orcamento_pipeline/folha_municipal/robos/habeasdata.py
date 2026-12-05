@@ -20,6 +20,7 @@ A tela não mostra CPF; matrícula e datas de admissão e desligamento não são
 
 from __future__ import annotations
 
+import difflib
 import html
 import http.cookiejar
 import re
@@ -146,7 +147,21 @@ def confere(nome: str, orgao: dict) -> bool:
     if not n:
         return True   # sem nome na página: não dá para conferir, segue
     camara = "CAMARA" in n or "LEGISLATIV" in n
-    return camara == (orgao["orgao"] == "camara") and _so_letras(orgao["municipio"]) in _so_letras(n)
+    return camara == (orgao["orgao"] == "camara") and _tem_cidade(_so_letras(orgao["municipio"]), _so_letras(n))
+
+
+def _tem_cidade(cidade: str, nome: str) -> bool:
+    """A cidade está no nome, aceitando uma letra trocada, a mais ou a menos (a Prefeitura de Abadia dos Dourados se
+    chama "Prefeitura Municipal De Abadias Dos Dourados" no portal)."""
+    if cidade in nome:
+        return True
+    if len(cidade) < 8:
+        return False
+    for tam in (len(cidade) - 1, len(cidade) + 1):
+        for i in range(max(0, len(nome) - tam) + 1):
+            if difflib.SequenceMatcher(None, cidade, nome[i:i + tam]).ratio() >= 0.94:
+                return True
+    return False
 
 
 def _num(s: str) -> float | None:

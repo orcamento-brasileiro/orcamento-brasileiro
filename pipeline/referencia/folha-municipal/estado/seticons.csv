@@ -2,6 +2,7 @@ uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,li
 MT,Rondolândia,camara,5107578,outra:siteseticons.com.br,coletado,04222548000137,2023-07,7,63,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml
 PB,Aguiar,prefeitura,2500205,outra:siteseticons.com.br,sem-consulta,,,,0,,"a lista de servidores não mostra valores (só nome, cargo e lotação)",2026-12-05,https://siteseticons.com.br/portal/faces/pages/despesa/pessoal.xhtml
 PB,Bonito de Santa Fé,camara,2502409,outra:siteseticons.com.br,sem-consulta,,,,0,,o portal não tem nenhum ano de folha publicado,2026-12-05,https://siteseticons.com.br/portal/ws/empresa/MTI3MjI0NjgwMDAxNzk=/servidores
+PB,Cacimbas,prefeitura,2503555,outra:siteseticons.com.br,coletado,01612686000134,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTI2ODYwMDAxMzQ=/servidores
 PB,Cajazeirinhas,camara,2503753,outra:siteseticons.com.br,coletado,01615254000187,2026-06,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTUyNTQwMDAxODc=/servidores
 PB,Cajazeirinhas,prefeitura,2503753,outra:siteseticons.com.br,coletado,01612687000189,2023-12,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTI2ODcwMDAxODk=/servidores
 PB,Catingueira,camara,2504207,outra:siteseticons.com.br,coletado,04146736000123,2020-11,11,88,VEREADOR,,2026-12-05,https://siteseticons.com.br/portal/faces/pages/despesa/pessoal.xhtml

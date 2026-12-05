@@ -38,6 +38,9 @@ CONSULTAS_FOLHA = {
     "grh-dados-funcionario": "Dados do funcionário",
 }
 _PALAVRAS_FOLHA = ("SALARI", "REMUNERA", "FOLHA", "SERVIDOR", "FUNCIONARI")
+# Documentos que falam de salário mas não são a folha nominal (Câmara de Osasco: "Estatuto do Servidor", "Tabela de
+# Cargos e Salários 2026", "Tabela de Remuneração de Cargos Efetivos"): não pedem revisão.
+_NAO_NOMINAL = ("ESTATUTO", "TABELA", "PLANO DE CARGOS", "LEI ")
 MAX_PASTAS = 40
 
 
@@ -98,7 +101,8 @@ def examinar(itens: list[dict], base: str) -> None:
     # Outro tipo de item que pareça folha (link, PDF, página): pode ser uma consulta sem captcha; alguém olha.
     outros = [x for x in itens if x.get("level") == "item" and x not in folha
               and not str(x.get("componentKey") or "").startswith(("grh-", "ctp-", "pdf-"))
-              and any(p in sem_acento(x.get("title") or "") for p in _PALAVRAS_FOLHA)]
+              and any(p in sem_acento(x.get("title") or "") for p in _PALAVRAS_FOLHA)
+              and not any(p in sem_acento(x.get("title") or "") for p in _NAO_NOMINAL)]
     if outros:
         nomes = "; ".join(sorted({str(x.get("title")) for x in outros}))
         raise RuntimeError(f"{base}: item de folha de outro tipo ({nomes}): rever o robô")

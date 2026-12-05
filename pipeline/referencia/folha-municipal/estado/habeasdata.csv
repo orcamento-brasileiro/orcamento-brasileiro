@@ -1,5 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 MG,Abadia dos Dourados,camara,3100104,outra:habeasdata.com.br,coletado,cod_empre=100; vínculos: AG.POLITICO,2026-11,12,108,VEREADOR,,2026-12-05,https://apps.habeasdata.com.br/t_cam_abd_remun
+MG,Abadia dos Dourados,prefeitura,3100104,outra:habeasdata.com.br,coletado,"cod_empre=99; vínculos: CARGO ELETIVO, Prefeito/Vice",2026-10,12,20,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia-hd.com.br/consulta/remuneracao?cod_empre=99
 MG,Aguanil,camara,3100807,outra:habeasdata.com.br,coletado,cod_empre=91; vínculos: AG.POLITICO,2026-11,12,108,PRESIDENTE CÂMARA; VEREADOR; VICE PRESIDENTE CÂMARA,,2026-12-05,https://apps.habeasdata.com.br/t_cm_agu_remum
 MG,Aguanil,prefeitura,3100807,outra:habeasdata.com.br,coletado,cod_empre=43; vínculos: Prefeito/Vice,2026-10,12,24,Prefeito Municipal; Vice Prefeito,,2026-12-05,https://apps.habeasdata.com.br/t_pref_agnl_remse
 MG,Divino,camara,3122009,outra:habeasdata.com.br,coletado,cod_empre=87; vínculos: AG.POLITICO,2026-11,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://apps.habeasdata.com.br/t_cmdiv_remse

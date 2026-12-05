@@ -106,6 +106,11 @@ class TestLeitura(unittest.TestCase):
         self.assertTrue(hd.confere("Prefeitura Municipal De Divino", ORGAO))
         self.assertFalse(hd.confere("Câmara Municipal De Divino", ORGAO))
         self.assertFalse(hd.confere("Prefeitura Municipal De Matutina", ORGAO))
+        # o portal escreve "Abadias Dos Dourados": uma letra a mais ainda é a cidade; outra cidade parecida não é
+        abadia = {"orgao": "prefeitura", "municipio": "Abadia dos Dourados"}
+        self.assertTrue(hd.confere("Prefeitura Municipal De Abadias Dos Dourados", abadia))
+        self.assertFalse(hd.confere("Prefeitura Municipal De Monte Alegre", {"orgao": "prefeitura",
+                                                                            "municipio": "Monte Carmelo"}))
 
     def test_proxima_pagina(self):
         self.assertTrue(hd.tem_proxima(resultado([], 1, 3), 1))

@@ -1,0 +1,884 @@
+{
+ "dados_ate": "2026-10",
+ "insumos_baixados_em": "2026-12-05",
+ "credito": {
+  "de": "2012-03",
+  "ate": "2026-10",
+  "repasse": {
+   "total": 1.02,
+   "familias": 1.9,
+   "empresas": 1.07,
+   "com_regra": 0.34
+  },
+  "mesmo_lado_pct": {
+   "total": 96.5,
+   "familias": 94.4,
+   "empresas": 98.6,
+   "com_regra": 92.3
+  },
+  "meses_selic_andou": 143,
+  "episodios": [
+   {
+    "de": "2011-08",
+    "ate": "2013-01",
+    "selic": -5.3,
+    "familias": -8.7,
+    "empresas": -6.6,
+    "com_regra": -2.7
+   },
+   {
+    "de": "2013-01",
+    "ate": "2015-08",
+    "selic": 7.0,
+    "familias": 20.9,
+    "empresas": 8.8,
+    "com_regra": 2.7
+   },
+   {
+    "de": "2015-08",
+    "ate": "2020-09",
+    "selic": -12.2,
+    "familias": -22.7,
+    "empresas": -17.0,
+    "com_regra": -3.1
+   },
+   {
+    "de": "2020-09",
+    "ate": "2022-09",
+    "selic": 11.8,
+    "familias": 15.3,
+    "empresas": 11.4,
+    "com_regra": 3.5
+   },
+   {
+    "de": "2022-09",
+    "ate": "2024-06",
+    "selic": -3.2,
+    "familias": -0.2,
+    "empresas": -2.0,
+    "com_regra": 0.0
+   },
+   {
+    "de": "2024-06",
+    "ate": "2025-07",
+    "selic": 4.5,
+    "familias": 5.8,
+    "empresas": 4.2,
+    "com_regra": 1.5
+   }
+  ]
+ },
+ "altas": {
+  "lista": [
+   {
+    "de": "2001-02",
+    "ate": "2003-03",
+    "selic_de": 15.2,
+    "selic_ate": 26.3,
+    "inflacao_inicio": 6.27,
+    "inflacao_fim": 16.57,
+    "inflacao_1_ano": 5.89,
+    "inflacao_2_anos": 7.54
+   },
+   {
+    "de": "2004-05",
+    "ate": "2005-06",
+    "selic_de": 15.8,
+    "selic_ate": 19.8,
+    "inflacao_inicio": 5.15,
+    "inflacao_fim": 7.27,
+    "inflacao_1_ano": 4.03,
+    "inflacao_2_anos": 3.69
+   },
+   {
+    "de": "2007-10",
+    "ate": "2008-10",
+    "selic_de": 11.2,
+    "selic_ate": 13.7,
+    "inflacao_inicio": 4.12,
+    "inflacao_fim": 6.41,
+    "inflacao_1_ano": 4.17,
+    "inflacao_2_anos": 5.2
+   },
+   {
+    "de": "2009-08",
+    "ate": "2011-08",
+    "selic_de": 8.7,
+    "selic_ate": 12.4,
+    "inflacao_inicio": 4.36,
+    "inflacao_fim": 7.23,
+    "inflacao_1_ano": 5.24,
+    "inflacao_2_anos": 6.09
+   },
+   {
+    "de": "2013-01",
+    "ate": "2015-08",
+    "selic_de": 7.1,
+    "selic_ate": 14.2,
+    "inflacao_inicio": 6.15,
+    "inflacao_fim": 9.53,
+    "inflacao_1_ano": 8.97,
+    "inflacao_2_anos": 2.46
+   },
+   {
+    "de": "2020-09",
+    "ate": "2022-09",
+    "selic_de": 1.9,
+    "selic_ate": 13.7,
+    "inflacao_inicio": 3.14,
+    "inflacao_fim": 7.17,
+    "inflacao_1_ano": 5.19,
+    "inflacao_2_anos": 4.42
+   },
+   {
+    "de": "2024-06",
+    "ate": "2025-07",
+    "selic_de": 10.4,
+    "selic_ate": 14.9,
+    "inflacao_inicio": 4.23,
+    "inflacao_fim": 5.23,
+    "inflacao_1_ano": 4.44,
+    "inflacao_2_anos": null
+   }
+  ],
+  "subiu_durante": 7,
+  "menor_1_ano": 7,
+  "com_1_ano": 7
+ },
+ "grupos_juro_real": {
+  "de": "2005-01",
+  "ate": "2024-10",
+  "cortes": [
+   4.3,
+   7.4
+  ],
+  "grupos": [
+   {
+    "grupo": "perto",
+    "meses": 79,
+    "juro_real": 1.8,
+    "inflacao_mes": 5.0,
+    "inflacao_2_anos": 6.7,
+    "dolar_2_anos": 22.8
+   },
+   {
+    "grupo": "meio",
+    "meses": 79,
+    "juro_real": 5.9,
+    "inflacao_mes": 6.0,
+    "inflacao_2_anos": 5.6,
+    "dolar_2_anos": 14.1
+   },
+   {
+    "grupo": "acima",
+    "meses": 80,
+    "juro_real": 9.6,
+    "inflacao_mes": 5.9,
+    "inflacao_2_anos": 4.5,
+    "dolar_2_anos": -2.5
+   }
+  ]
+ },
+ "descontando_dolar": [
+  {
+   "preco": "geral",
+   "sem_dolar": -0.34,
+   "margem_sem": 0.22,
+   "com_dolar": -0.06,
+   "margem_com": 0.17,
+   "dolar_10pct": 0.13,
+   "margem_dolar_10pct": 0.44
+  },
+  {
+   "preco": "comercializaveis",
+   "sem_dolar": -0.5,
+   "margem_sem": 0.44,
+   "com_dolar": 0.03,
+   "margem_com": 0.27,
+   "dolar_10pct": 0.11,
+   "margem_dolar_10pct": 0.34
+  },
+  {
+   "preco": "livres",
+   "sem_dolar": -0.31,
+   "margem_sem": 0.28,
+   "com_dolar": -0.09,
+   "margem_com": 0.25,
+   "dolar_10pct": -0.04,
+   "margem_dolar_10pct": 0.42
+  },
+  {
+   "preco": "servicos",
+   "sem_dolar": -0.2,
+   "margem_sem": 0.17,
+   "com_dolar": -0.43,
+   "margem_com": 0.19,
+   "dolar_10pct": -0.55,
+   "margem_dolar_10pct": 0.34
+  }
+ ],
+ "altas_do_dolar": {
+  "limite_pct": 20.0,
+  "lista": [
+   {
+    "de": "2002-01",
+    "ate": "2003-04",
+    "comercializaveis": -0.9,
+    "servicos": -0.1
+   },
+   {
+    "de": "2008-10",
+    "ate": "2009-07",
+    "comercializaveis": -1.9,
+    "servicos": 0.3
+   },
+   {
+    "de": "2012-05",
+    "ate": "2012-08",
+    "comercializaveis": 0.6,
+    "servicos": 0.4
+   },
+   {
+    "de": "2014-02",
+    "ate": "2014-02",
+    "comercializaveis": 1.6,
+    "servicos": 0.2
+   },
+   {
+    "de": "2015-03",
+    "ate": "2016-02",
+    "comercializaveis": 0.7,
+    "servicos": 0.1
+   },
+   {
+    "de": "2018-08",
+    "ate": "2018-09",
+    "comercializaveis": 0.1,
+    "servicos": 0.0
+   },
+   {
+    "de": "2020-03",
+    "ate": "2021-02",
+    "comercializaveis": 2.5,
+    "servicos": -2.0
+   },
+   {
+    "de": "2024-12",
+    "ate": "2025-01",
+    "comercializaveis": 0.6,
+    "servicos": 1.4
+   }
+  ],
+  "total": 8,
+  "comercializaveis_aceleraram": 6,
+  "servicos_media": 0.0
+ },
+ "quanto_explica": {
+  "tudo": {
+   "de": "2003-06",
+   "ate": "2026-10",
+   "dolar_e_mundo": 49,
+   "so_dolar": 16,
+   "juro": 1
+  },
+  "sem_2003_2004": {
+   "de": "2005-01",
+   "ate": "2026-10",
+   "dolar_e_mundo": 38,
+   "so_dolar": 9,
+   "juro": 17
+  }
+ },
+ "surpresas": {
+  "reunioes": 167,
+  "desde": "2006",
+  "como_esperado_pct": 82.0,
+  "surpresas": 30,
+  "para_cima": 14,
+  "para_baixo": 16,
+  "tamanhos": [
+   0.25,
+   0.5
+  ],
+  "para_cima_em_2008_e_2014": 5
+ },
+ "teste_surpresas": {
+  "por_surpresa_de": 0.25,
+  "efeitos": {
+   "focus": {
+    "geral": {
+     "12": {
+      "efeito": 0.5,
+      "margem": 0.64,
+      "passa": false
+     },
+     "24": {
+      "efeito": 0.71,
+      "margem": 1.11,
+      "passa": false
+     },
+     "36": {
+      "efeito": 0.58,
+      "margem": 0.89,
+      "passa": false
+     }
+    },
+    "livres": {
+     "12": {
+      "efeito": 0.26,
+      "margem": 0.58,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.02,
+      "margem": 1.24,
+      "passa": false
+     },
+     "36": {
+      "efeito": -0.59,
+      "margem": 1.1,
+      "passa": false
+     }
+    },
+    "servicos": {
+     "12": {
+      "efeito": 0.38,
+      "margem": 0.37,
+      "passa": true
+     },
+     "24": {
+      "efeito": 0.16,
+      "margem": 0.75,
+      "passa": false
+     },
+     "36": {
+      "efeito": -0.6,
+      "margem": 0.89,
+      "passa": false
+     }
+    },
+    "atividade": {
+     "12": {
+      "efeito": -1.36,
+      "margem": 1.43,
+      "passa": false
+     },
+     "24": {
+      "efeito": -3.09,
+      "margem": 2.12,
+      "passa": true
+     },
+     "36": {
+      "efeito": -2.55,
+      "margem": 2.11,
+      "passa": true
+     }
+    },
+    "dolar": {
+     "12": {
+      "efeito": 5.56,
+      "margem": 7.51,
+      "passa": false
+     },
+     "24": {
+      "efeito": 8.03,
+      "margem": 8.84,
+      "passa": false
+     },
+     "36": {
+      "efeito": 4.91,
+      "margem": 7.66,
+      "passa": false
+     }
+    }
+   },
+   "swap30": {
+    "geral": {
+     "12": {
+      "efeito": 0.28,
+      "margem": 0.7,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.03,
+      "margem": 1.23,
+      "passa": false
+     },
+     "36": {
+      "efeito": -0.55,
+      "margem": 1.12,
+      "passa": false
+     }
+    },
+    "livres": {
+     "12": {
+      "efeito": -0.27,
+      "margem": 0.71,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.96,
+      "margem": 1.36,
+      "passa": false
+     },
+     "36": {
+      "efeito": -1.65,
+      "margem": 0.92,
+      "passa": true
+     }
+    },
+    "servicos": {
+     "12": {
+      "efeito": 0.03,
+      "margem": 0.45,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.32,
+      "margem": 0.6,
+      "passa": false
+     },
+     "36": {
+      "efeito": -1.13,
+      "margem": 1.08,
+      "passa": true
+     }
+    },
+    "atividade": {
+     "12": {
+      "efeito": -1.33,
+      "margem": 1.24,
+      "passa": true
+     },
+     "24": {
+      "efeito": -1.89,
+      "margem": 2.55,
+      "passa": false
+     },
+     "36": {
+      "efeito": 0.15,
+      "margem": 2.93,
+      "passa": false
+     }
+    },
+    "dolar": {
+     "12": {
+      "efeito": 3.31,
+      "margem": 10.69,
+      "passa": false
+     },
+     "24": {
+      "efeito": -1.43,
+      "margem": 12.72,
+      "passa": false
+     },
+     "36": {
+      "efeito": -8.66,
+      "margem": 13.94,
+      "passa": false
+     }
+    }
+   },
+   "swap360": {
+    "geral": {
+     "12": {
+      "efeito": -0.01,
+      "margem": 0.27,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.23,
+      "margem": 0.48,
+      "passa": false
+     },
+     "36": {
+      "efeito": -0.53,
+      "margem": 0.54,
+      "passa": false
+     }
+    },
+    "livres": {
+     "12": {
+      "efeito": -0.37,
+      "margem": 0.39,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.77,
+      "margem": 0.71,
+      "passa": true
+     },
+     "36": {
+      "efeito": -1.0,
+      "margem": 0.72,
+      "passa": true
+     }
+    },
+    "servicos": {
+     "12": {
+      "efeito": -0.01,
+      "margem": 0.22,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.27,
+      "margem": 0.29,
+      "passa": false
+     },
+     "36": {
+      "efeito": -0.67,
+      "margem": 0.43,
+      "passa": true
+     }
+    },
+    "atividade": {
+     "12": {
+      "efeito": -0.29,
+      "margem": 0.78,
+      "passa": false
+     },
+     "24": {
+      "efeito": -0.29,
+      "margem": 1.36,
+      "passa": false
+     },
+     "36": {
+      "efeito": 0.39,
+      "margem": 1.8,
+      "passa": false
+     }
+    },
+    "dolar": {
+     "12": {
+      "efeito": -0.37,
+      "margem": 4.38,
+      "passa": false
+     },
+     "24": {
+      "efeito": -2.52,
+      "margem": 6.39,
+      "passa": false
+     },
+     "36": {
+      "efeito": -6.93,
+      "margem": 7.69,
+      "passa": false
+     }
+    }
+   }
+  },
+  "resumo": {
+   "geral": {
+    "meses": 36,
+    "passam": 0,
+    "medidas": 3,
+    "menor": -0.55,
+    "maior": 0.58,
+    "todas_negativas": false
+   },
+   "livres": {
+    "meses": 36,
+    "passam": 2,
+    "medidas": 3,
+    "menor": -1.65,
+    "maior": -0.59,
+    "todas_negativas": true
+   },
+   "servicos": {
+    "meses": 36,
+    "passam": 2,
+    "medidas": 3,
+    "menor": -1.13,
+    "maior": -0.6,
+    "todas_negativas": true
+   },
+   "atividade": {
+    "meses": 24,
+    "passam": 1,
+    "medidas": 3,
+    "menor": -3.09,
+    "maior": -0.29,
+    "todas_negativas": true
+   },
+   "dolar": {
+    "meses": 24,
+    "passam": 0,
+    "medidas": 3,
+    "menor": -2.52,
+    "maior": 8.03,
+    "todas_negativas": false
+   }
+  }
+ },
+ "dolar_no_dia": {
+  "reunioes": 167,
+  "depois_de_surpresa_para_cima": -0.08,
+  "caiu_depois_de_surpresa_para_cima_pct": 50.0,
+  "depois_de_surpresa_para_baixo": 0.25,
+  "sem_surpresa_variacao_tipica": 0.68,
+  "por_ponto_de_surpresa": -0.74,
+  "margem": 1.46
+ },
+ "custo": [
+  {
+   "ano": 2015,
+   "juros_pib": 8.37,
+   "selic_media": 13.4
+  },
+  {
+   "ano": 2016,
+   "juros_pib": 6.49,
+   "selic_media": 14.1
+  },
+  {
+   "ano": 2017,
+   "juros_pib": 6.09,
+   "selic_media": 10.1
+  },
+  {
+   "ano": 2018,
+   "juros_pib": 5.41,
+   "selic_media": 6.5
+  },
+  {
+   "ano": 2019,
+   "juros_pib": 4.97,
+   "selic_media": 5.9
+  },
+  {
+   "ano": 2020,
+   "juros_pib": 4.11,
+   "selic_media": 2.8
+  },
+  {
+   "ano": 2021,
+   "juros_pib": 4.98,
+   "selic_media": 4.4
+  },
+  {
+   "ano": 2022,
+   "juros_pib": 5.82,
+   "selic_media": 12.4
+  },
+  {
+   "ano": 2023,
+   "juros_pib": 6.56,
+   "selic_media": 13.2
+  },
+  {
+   "ano": 2024,
+   "juros_pib": 8.07,
+   "selic_media": 10.8
+  },
+  {
+   "ano": 2025,
+   "juros_pib": 7.91,
+   "selic_media": 14.3
+  }
+ ],
+ "inflacao_desde_2005": {
+  "menor": 1.88,
+  "maior": 12.13
+ },
+ "paises": {
+  "de": 2010,
+  "ate": 2024,
+  "paises": 37,
+  "juro_mais_baixo": [
+   "AR",
+   "TR"
+  ],
+  "inflacao_mais_alta": [
+   "AR",
+   "TR"
+  ],
+  "brasil_posicao_juro_mais_alto": 1,
+  "lista": [
+   {
+    "pais": "AR",
+    "juro_real": -12.6,
+    "inflacao": 49.3
+   },
+   {
+    "pais": "TR",
+    "juro_real": -7.6,
+    "inflacao": 21.0
+   },
+   {
+    "pais": "GB",
+    "juro_real": -1.9,
+    "inflacao": 3.0
+   },
+   {
+    "pais": "CZ",
+    "juro_real": -1.8,
+    "inflacao": 3.5
+   },
+   {
+    "pais": "DK",
+    "juro_real": -1.6,
+    "inflacao": 1.8
+   },
+   {
+    "pais": "SE",
+    "juro_real": -1.5,
+    "inflacao": 2.2
+   },
+   {
+    "pais": "US",
+    "juro_real": -1.3,
+    "inflacao": 2.6
+   },
+   {
+    "pais": "NO",
+    "juro_real": -1.2,
+    "inflacao": 2.7
+   },
+   {
+    "pais": "HK",
+    "juro_real": -1.0,
+    "inflacao": 2.7
+   },
+   {
+    "pais": "CA",
+    "juro_real": -0.9,
+    "inflacao": 2.3
+   },
+   {
+    "pais": "PL",
+    "juro_real": -0.7,
+    "inflacao": 3.6
+   },
+   {
+    "pais": "CH",
+    "juro_real": -0.5,
+    "inflacao": 0.4
+   },
+   {
+    "pais": "HU",
+    "juro_real": -0.5,
+    "inflacao": 4.6
+   },
+   {
+    "pais": "RO",
+    "juro_real": -0.5,
+    "inflacao": 4.4
+   },
+   {
+    "pais": "KW",
+    "juro_real": -0.3,
+    "inflacao": 2.8
+   },
+   {
+    "pais": "AU",
+    "juro_real": -0.3,
+    "inflacao": 2.7
+   },
+   {
+    "pais": "IL",
+    "juro_real": -0.2,
+    "inflacao": 1.5
+   },
+   {
+    "pais": "KR",
+    "juro_real": -0.0,
+    "inflacao": 2.1
+   },
+   {
+    "pais": "NZ",
+    "juro_real": -0.0,
+    "inflacao": 2.5
+   },
+   {
+    "pais": "CL",
+    "juro_real": 0.1,
+    "inflacao": 4.0
+   },
+   {
+    "pais": "TH",
+    "juro_real": 0.1,
+    "inflacao": 1.6
+   },
+   {
+    "pais": "SA",
+    "juro_real": 0.2,
+    "inflacao": 2.3
+   },
+   {
+    "pais": "IN",
+    "juro_real": 0.3,
+    "inflacao": 6.0
+   },
+   {
+    "pais": "PE",
+    "juro_real": 0.3,
+    "inflacao": 3.4
+   },
+   {
+    "pais": "MK",
+    "juro_real": 0.5,
+    "inflacao": 3.0
+   },
+   {
+    "pais": "PH",
+    "juro_real": 0.5,
+    "inflacao": 3.4
+   },
+   {
+    "pais": "RS",
+    "juro_real": 0.6,
+    "inflacao": 5.2
+   },
+   {
+    "pais": "CO",
+    "juro_real": 0.7,
+    "inflacao": 4.8
+   },
+   {
+    "pais": "MA",
+    "juro_real": 0.7,
+    "inflacao": 1.8
+   },
+   {
+    "pais": "IS",
+    "juro_real": 0.8,
+    "inflacao": 4.1
+   },
+   {
+    "pais": "MY",
+    "juro_real": 0.8,
+    "inflacao": 2.0
+   },
+   {
+    "pais": "ZA",
+    "juro_real": 0.9,
+    "inflacao": 5.1
+   },
+   {
+    "pais": "MX",
+    "juro_real": 1.5,
+    "inflacao": 4.5
+   },
+   {
+    "pais": "ID",
+    "juro_real": 1.6,
+    "inflacao": 4.1
+   },
+   {
+    "pais": "RU",
+    "juro_real": 2.0,
+    "inflacao": 7.1
+   },
+   {
+    "pais": "CN",
+    "juro_real": 2.6,
+    "inflacao": 2.1
+   },
+   {
+    "pais": "BR",
+    "juro_real": 3.8,
+    "inflacao": 5.9
+   }
+  ]
+ }
+}

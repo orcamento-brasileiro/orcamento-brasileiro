@@ -314,10 +314,15 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
         if not total and not pessoas:
             continue
         publicados.append((ano, mes))
+        vistos = set()  # em dezembro o portal lista a pessoa uma vez por folha (Normal, 13º), com o mesmo Detalhe
         for p in pessoas:
             m = mandato(p["cargo"])
             if not m or (do_orgao and m not in do_orgao):
                 continue
+            chave = tuple(sorted(p["detalhe"].items()))
+            if chave in vistos:
+                continue
+            vistos.add(chave)
             normal, nota = _mensal(s.detalhe(p["detalhe"]))
             cargos.add(p["cargo"])
             out.append(Linha(

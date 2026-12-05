@@ -19,7 +19,9 @@ from urllib.parse import urlparse
 from openpyxl import load_workbook
 
 from ..cidades import RAIZ
-from .comum import MUNICIPIOS, ORGAOS, UA, gravar_csv, ler_csv, sem_acento
+from .comum import MUNICIPIOS, ORGAOS, PASTA_REF, UA, gravar_csv, ler_csv, sem_acento
+
+CORRECOES = PASTA_REF / "correcoes.csv"  # trocas de link feitas à mão; sobrevivem a um mapa novo
 
 ANO_PNTP = 2026
 URL_PNTP = "https://cdn.atricon.org.br/2026/11/dados_pntp_{ano}.zip"
@@ -232,10 +234,25 @@ def visitar(orgaos: list[dict], paralelo: int = 12) -> None:
 CAMPOS = ["ibge", "uf", "municipio", "orgao", "entidade_pntp", "publica", "exporta", "empresa", "como", "link", "site"]
 
 
+def aplicar_correcoes(orgaos: list[dict], caminho=CORRECOES) -> int:
+    """Troca empresa e link dos órgãos listados em correcoes.csv (ibge + orgao). Devolve quantos trocou."""
+    if not caminho.exists():
+        return 0
+    trocas = {(str(c["ibge"]), c["orgao"]): c for c in ler_csv(caminho)}
+    n = 0
+    for o in orgaos:
+        c = trocas.get((str(o["ibge"]), o["orgao"]))
+        if c:
+            o["empresa"], o["link"], o["como"] = c["empresa"], c["link"], "correção"
+            n += 1
+    return n
+
+
 def main(ano: int = ANO_PNTP, ufs: set[str] | None = None, visitar_sites: bool = False) -> None:
     orgaos = montar(ano, ufs)
     if visitar_sites:
         visitar(orgaos)
+    aplicar_correcoes(orgaos)
     if ufs:  # mantém os outros estados de um mapa anterior
         orgaos += [o for o in ler_csv(ORGAOS) if o["uf"] not in ufs]
     orgaos.sort(key=lambda o: (o["uf"], o["municipio"] or "", o["orgao"]))

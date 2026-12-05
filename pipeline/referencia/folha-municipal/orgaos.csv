@@ -2093,7 +2093,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2107456,MA,Olinda Nova do Maranhão,camara,9014,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=aa4c80947d387e77e2f59614745c76c4f77b6860,https://cmolindanovadomaranhao.ma.gov.br/
 2107456,MA,Olinda Nova do Maranhão,prefeitura,3445,False,False,sem-link,endereço,,https://www.olindanova.ma.gov.br/
 2107605,MA,Palmeirândia,camara,9108,True,True,site-proprio,endereço,https://www.cmpalmeirandia.ma.gov.br/,https://www.cmpalmeirandia.ma.gov.br/
-2107704,MA,Paraibano,camara,9142,False,False,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=ca35720e-c46b-46e1-a548-0b7152eeeebf,https://paraibano.ma.leg.br/
+2107704,MA,Paraibano,camara,9142,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/v2/folhadomaranhao?token=cf32b6ff2f299a0793280b414e616082382d03de,https://paraibano.ma.leg.br/
 2107704,MA,Paraibano,prefeitura,3573,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8badce3b-249d-4056-ac08-9a81824a54ab,https://paraibano.ma.gov.br/
 2107803,MA,Parnarama,camara,9192,True,True,site-camara,endereço,https://parnarama.ma.leg.br/transparencia/padrao-de-remuneracao,https://parnarama.ma.leg.br
 2107902,MA,Passagem Franca,camara,9198,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8b0914a8-5a88-4f18-8feb-45dd3001279e,https://cmpassagemfranca.ma.gov.br/

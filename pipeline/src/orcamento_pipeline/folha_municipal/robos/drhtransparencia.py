@@ -19,7 +19,8 @@ from ._tabela import texto
 
 EMPRESAS = ("outra:drhtransparencia.com.br",)
 RAIZ = "http://www.drhtransparencia.com.br/"
-UNIDADES = {"d5215023c7e116864efd4f4965fe6b91": "15062"}   # Capanema
+UNIDADES = {"d5215023c7e116864efd4f4965fe6b91": "15062",   # Capanema
+            "09ee0d0176bfd7a94b7cb9a926ab74cc": "15023"}   # Câmara de Ananindeua (o número só aparece num onclick)
 VALOR = r"(\d{1,3}(?:\.\d{3})*,\d{2})"
 PESSOA = re.compile(r"Nome:\s*(.*?)\s+V[ií]nculo:\s*(.*?)\s+Cargo/Fun[cç][aã]o:\s*(.*?)\s+U\.O\.:.*?Dias Trab\.:\s*\d+\s+"
                     + VALOR + r"\s+" + VALOR + r"\s+" + VALOR + r"\s+" + VALOR)

@@ -157,6 +157,16 @@ class TestLink(unittest.TestCase):
         ops = [("2", "3 - MUNICIPIO DE INDIARA"), ("9", "9 - FUNPRESI - INDIARA"),
                ("4", "4 - FUNPRESP DE PALMINOPOLIS")]
         self.assertEqual([v for v, _ in bsit._instituicoes(ops, "prefeitura")], ["2"])
+        # Goiânia: uma instituição por secretaria; prefeito e vice estão na Secretaria de Governo
+        goiania = [("1", "01 - SECRETARIA MUNICIPAL DE GOVERNO"), ("2", "02 - PROCURADORIA GERAL DO MUNICIPIO"),
+                   ("13", "13 - CONTROLADORIA GERAL DO MUNICIPIO"), ("90", "51 - SECRETARIA MUNICIPAL DA CASA CIVIL"),
+                   ("97", "91 - COMPANHIA DE ILUMINACAO DO MUNICIPIO DE GOIANIA"),
+                   ("36", "110 - CIA DE PROCESSAMENTO DE DADOS DO MUNICIPIO DE GOIANIA"),
+                   ("100", "130 - CAMARA MUNICIPAL DE GOIANIA"), ("19", "36 - INSTITUTO DE PREVIDÊNCIA DOS "
+                                                                       "SERVIDORES DO MUNICÍPIO DE GOIÂNIA"),
+                   ("8", "10 - SECRETARIA MUNICIPAL DE SAUDE"), ("66", "1000 - PREFEITURA DE GOIÂNIA")]
+        self.assertEqual([v for v, _ in bsit._instituicoes(goiania, "prefeitura")], ["1", "90", "66"])
+        self.assertEqual([v for v, _ in bsit._instituicoes(goiania, "camara")], ["100"])
 
 
 class TestColeta(unittest.TestCase):

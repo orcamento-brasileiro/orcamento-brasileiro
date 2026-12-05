@@ -29,7 +29,9 @@ from __future__ import annotations
 import html
 import json
 import http.cookiejar
+import ipaddress
 import re
+import socket
 import ssl
 import time
 import urllib.error
@@ -59,6 +61,17 @@ class Sessao(Http):
         self.url_final = ""
         self._op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies),
                                                urllib.request.HTTPSHandler(context=_SSL))
+
+    def alcancavel(self, url: str, tempo: int = 15) -> bool:
+        """A porta do portal aceita conexão? Nome que não existe conta como sim: o pedido diz o erro certo."""
+        u = urllib.parse.urlsplit(url)
+        try:
+            socket.create_connection((u.hostname, u.port or (443 if u.scheme == "https" else 80)), tempo).close()
+        except socket.gaierror:
+            return True
+        except OSError:
+            return False
+        return True
 
     def pedir(self, url: str, form: dict | None = None, tentativas: int | None = None,
               tempo: int | None = None, json_: dict | None = None) -> tuple[int, str]:
@@ -260,13 +273,66 @@ class Fiorilli:
         self.estado: dict[str, str] = {}
         self.entidade: str | None = None  # "CAMARA" quando a entidade foi escolhida pelo nome
 
+    def _mudar_base(self, b: str) -> None:
+        self.base, self.url = b, b + "Servidores.aspx"
+
+    def _primeira(self) -> tuple[int, str]:
+        """A primeira visita, com uma tentativa só: um portal fora do ar faria o urllib esperar o tempo inteiro, três
+        vezes. Antes, um teste rápido da porta; fechada, tenta o mesmo endereço sem a porta (portais que saíram da
+        8079 para o https comum, como os do msgestaopublica.app.br). Com a porta aberta, espera até 90 s: há
+        servidores que levam quase um minuto para montar a primeira página."""
+        u = urllib.parse.urlsplit(self.base)
+        host = (u.hostname or "").lower()
+        try:
+            interno = ipaddress.ip_address(host).is_private
+        except ValueError:
+            interno = host == "localhost" or host.endswith((".intranet", ".local", ".localdomain"))
+        if interno:  # nunca visitar: o "localhost" seria esta máquina, e o resto, a rede de quem roda o robô
+            raise ConnectionError(f"o link do PNTP aponta para um endereço interno da rede do órgão ({u.netloc})")
+        alcancavel = getattr(self.http, "alcancavel", None)
+        if alcancavel and u.port and not alcancavel(self.url):
+            for b in (f"https://{u.hostname}{u.path}", f"http://{u.hostname}{u.path}"):
+                if not alcancavel(b):
+                    continue
+                try:
+                    st, p = self.http.pedir(b + "Servidores.aspx", tentativas=1, tempo=30)
+                except ConnectionError:
+                    continue
+                if st < 400 and "gridPessoal" in p:
+                    self._mudar_base(b)
+                    return st, p
+            raise ConnectionError(f"o portal não responde na porta {u.port} (nem sem a porta)")
+        try:
+            return self.http.pedir(self.url, tentativas=1, tempo=90)
+        except ConnectionError as e:  # link com https numa porta que só fala http (Jaú: :8079)
+            if "WRONG_VERSION_NUMBER" not in str(e) or u.scheme != "https":
+                raise
+            self._mudar_base("http://" + self.base[len("https://"):])
+            return self.http.pedir(self.url, tentativas=1, tempo=90)
+
     def abrir(self) -> str:
-        # Primeira visita curta: um portal fora do ar (ou atrás da Cloudflare na porta 8079, que ela não aceita)
-        # faria o urllib esperar o tempo inteiro em cada endereço do site, três vezes.
-        st, p = self.http.pedir(self.url, tentativas=1, tempo=30)
+        st, p = self._primeira()
         if st >= 500 or (st == 200 and "gridPessoal" not in p):  # alguns pedem a página inicial antes (sessão)
-            self.http.pedir(self.base + "Default.aspx")
+            _, d = self.http.pedir(self.base + "Default.aspx")
             st, p = self.http.pedir(self.url)
+            final = self.http.url_final
+            if (st >= 500 or "gridPessoal" not in p) and not re.search(r"(?i)/erro\.aspx", final):
+                # portais em que a página inicial abre ServidoresTeste.aspx e Servidores.aspx dá erro 500
+                st2, p2 = (self.http.pedir(self.base + "ServidoresTeste.aspx") if "ServidoresTeste.aspx" in (d or "")
+                           else (404, ""))
+                if st2 < 400 and "gridPessoal" in p2 and mes_da_pagina(p2):
+                    self.url, st, p = self.base + "ServidoresTeste.aspx", st2, p2
+                elif st2 < 400 and "gridPessoal" in p2:
+                    raise SemConsulta("Servidores.aspx dá erro e a outra consulta do portal (ServidoresTeste.aspx) "
+                                      "só mostra registro e nome, sem cargo nem valores")
+                else:  # o link "Servidores" da página inicial diz para onde a consulta vai
+                    alvo = re.search(r'id="LnkServidores"[^>]*LinkPagAlvo="([^"]*)"', d or "")
+                    alvo = html.unescape(alvo.group(1)).strip() if alvo else None
+                    if alvo == "":
+                        raise SemConsulta("o link Servidores do portal não leva a página nenhuma")
+                    if alvo and not re.fullmatch(r"(?i)servidores(teste)?\.aspx", alvo):
+                        raise SemConsulta(f"o portal manda a consulta de servidores para outro site: {alvo}")
+            self.http.url_final = final
         if re.search(r"(?i)/erro\.aspx", self.http.url_final):
             raise ConnectionError("o portal só abre a página de erro (Erro.aspx)")
         if st >= 500:

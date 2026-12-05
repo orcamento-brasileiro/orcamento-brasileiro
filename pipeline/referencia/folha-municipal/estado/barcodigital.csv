@@ -27,6 +27,7 @@ TO,Nazaré,prefeitura,1714302,barco-digital,coletado,megasoft:nazare,2026-10,12,
 TO,Novo Acordo,camara,1715101,barco-digital,coletado,megasoft:camaranovoacordo,2026-12,12,108,PRESIDENTE DA CAMARA; VEREADOR (A),,2026-12-05,https://www.novoacordo.to.leg.br/transparencia/servidores
 TO,Palmeiras do Tocantins,camara,1713809,barco-digital,coletado,megasoft:camarapalmeirasdotocantins,2026-10,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://www.palmeirasdotocantins.to.leg.br/transparencia/servidores
 TO,Pindorama do Tocantins,camara,1717008,barco-digital,sem-consulta,,,,0,,"a folha fica na Centi (camarapindorama.centi.com.br), que pede captcha para consultar",2026-12-05,https://www.pindoramadotocantins.to.leg.br/transparencia
+TO,Pugmil,prefeitura,1718451,barco-digital,sem-consulta,,,,0,,"a folha fica em outra empresa, aberta dentro do site: transparencia.pugmil.to.gov.br",2026-12-05,https://www.pugmil.to.gov.br/
 TO,Recursolândia,camara,1718501,barco-digital,coletado,megasoft:camararecursolandia (configuração do portal em implantação),2026-11,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://www.recursolandia.to.leg.br/transparencia/servidores-1
 TO,Recursolândia,prefeitura,1718501,barco-digital,coletado,megasoft:recursolandia,2026-10,12,12,PREFEITO,,2026-12-05,https://www.recursolandia.to.gov.br/transparencia/servidores
 TO,Riachinho,camara,1718550,barco-digital,erro,,,,0,,ConnectionError: http://177.54.228.139:8079/transparencia/Default.aspx: <urlopen error timed out>,2026-12-05,https://www.riachinho.to.leg.br/transparencia/servidores

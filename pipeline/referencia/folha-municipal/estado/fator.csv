@@ -98,7 +98,7 @@ BA,Igaporã,camara,2913408,fator,sem-consulta,,,,0,,nenhum código da Fator dest
 BA,Igaporã,prefeitura,2913408,fator,coletado,pm_igapora,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://igapora.ba.gov.br/transparencia
 BA,Igrapiúna,camara,2913457,fator,coletado,cm_igrapiuna,2026-11,12,120,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_igrapiuna#
 BA,Iguaí,prefeitura,2913507,fator,coletado,pm_iguai,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_iguai
-BA,Ilhéus,camara,2913606,fator,sem-eleitos,cm_ilheus,2026-11,1,0,,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ilheus
+BA,Ilhéus,camara,2913606,fator,sem-eleitos,cm_ilheus,2026-11,1,0,,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ilheus
 BA,Inhambupe,prefeitura,2913705,fator,coletado,pminhambupe,2026-11,12,28,PREFEITO; Vice-Prefeito,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pminhambupe
 BA,Ipirá,camara,2914000,fator,coletado,cm_ipira,2026-11,12,210,Vereador,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ipira
 BA,Irajuba,camara,2914208,fator,coletado,cm_irajuba,2026-12,11,117,VEREADOR,,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_irajuba
@@ -157,7 +157,7 @@ BA,Piritiba,prefeitura,2924801,fator,coletado,pm_piritiba,2026-11,12,28,PROFESSO
 BA,Planalto,prefeitura,2925006,fator,coletado,pm_planalto,2026-10,12,21,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_planalto
 BA,Pojuca,camara,2925204,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_pojuca),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_pojuca
 BA,Pojuca,prefeitura,2925204,fator,coletado,pm_pojuca,2026-11,12,29,PREFEITO; VICE - PREFEITO,,2026-12-04,https://www.pojuca.ba.gov.br/transparencia/#top
-BA,Ponto Novo,camara,2925253,fator,sem-eleitos,cm_pontonovo,2026-07,1,0,,,2026-12-04,https://camaradepontonovo.ba.gov.br/portal-da-transparencia/
+BA,Ponto Novo,camara,2925253,fator,sem-eleitos,cm_pontonovo,2026-07,1,0,,,2026-12-05,https://camaradepontonovo.ba.gov.br/portal-da-transparencia/
 BA,Ponto Novo,prefeitura,2925253,fator,coletado,pm_ponto_novo,2026-07,9,18,PREFEITO(A); VICE-PREFEITO,,2026-12-04,https://www.pontonovo.ba.gov.br/transparencia/publicacoes.php?id_cat=8&id_sub=50&id_ite=0
 BA,Porto Seguro,prefeitura,2925303,fator,coletado,pm_portoseguro,2026-10,12,26,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_portoseguro
 BA,Pé de Serra,prefeitura,2924058,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: pm_pedeserra),2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_pedeserra#

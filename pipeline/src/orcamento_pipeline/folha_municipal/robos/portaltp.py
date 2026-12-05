@@ -31,7 +31,11 @@ MANDATOS = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
 # O nome da verba do bruto muda de portal para portal: "Salario Bruto" (quase todos), "Total de Vencimentos"
 # (Belo Campo-BA). Em Itapé-BA há as duas, e lá "Total de vencimentos" são só as verbas além do salário: "bruto"
 # vence quando existe. Os descontos nunca casam ("Total de Descontos").
-BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+)?(vencimentos|proventos)")
+BRUTO = (r"brut[oa]", r"total\s+(de\s+|dos\s+|das\s+)?(vencimentos|proventos|remunera)")
+# Sem nenhum total (Câmaras de Apiacá-ES e Itarana-ES), o bruto é a soma das verbas que não são desconto, total
+# nem líquido ("Remuneracao Mensal" + "Auxilio Alimentacao" + ...): em Itarana dá exatamente líquido + descontos.
+TOTAL_DESCONTOS = r"total\s+d[eo]s?\s+desconto"
+DESCONTO = re.compile(r"desc|previd|inss|irrf|irff|imposto|abate|l[ií]quid|total|pens[aã]o\s+aliment", re.I)
 
 
 def host_do_link(link: str) -> str:
@@ -43,6 +47,8 @@ def host_do_link(link: str) -> str:
 
 def ler_resposta(corpo: bytes) -> list[dict]:
     """O ASMX devolve `<string xmlns=...>[{...}]</string>`; dentro, o JSON."""
+    if b"carregando-portal" in corpo or b"Aviso de instabilidade" in corpo:
+        raise ConnectionError("portal fora do ar (página de instabilidade da PortalTP)")
     try:
         texto = ET.fromstring(corpo).text or "[]"
     except ET.ParseError as e:
@@ -119,6 +125,20 @@ def verba(r: dict, rx: str | tuple[str, ...]) -> float | None:
     return None
 
 
+def bruto(r: dict) -> float | None:
+    v = verba(r, BRUTO)
+    if v is None:
+        ganhos = [_num(r.get(f"valor_rem{i:02d}")) for i in range(1, 41)
+                  if r.get(f"nome_rem{i:02d}") and not DESCONTO.search(str(r[f"nome_rem{i:02d}"]))]
+        v = round(sum(g or 0 for g in ganhos), 2) if ganhos else None
+    # Câmara de Itabirinha-MG: os nomes das verbas estão deslocados dos valores ("Salario Bruto" traz o IRRF). Bruto
+    # menor que o líquido não existe; aí o bruto é o líquido mais o total de descontos.
+    liq, desc = verba(r, r"l[ií]quid"), verba(r, TOTAL_DESCONTOS)
+    if v is not None and liq is not None and desc is not None and liq > v:
+        return round(liq + desc, 2)
+    return v
+
+
 def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     host = host_do_link(orgao["link"])
@@ -145,7 +165,7 @@ def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | Non
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="portaltp", mandato=m,
                 nome=nome, cargo=cargo, competencia=f"{ano}-{mes:02d}",
-                bruto=verba(r, BRUTO), liquido=verba(r, r"l[ií]quid"),
+                bruto=bruto(r), liquido=verba(r, r"l[ií]quid"),
                 situacao=str(r.get("situacao") or "").strip(), fonte=fonte, coletado_em=hoje.isoformat()))
         if len(publicados) >= meses:
             break

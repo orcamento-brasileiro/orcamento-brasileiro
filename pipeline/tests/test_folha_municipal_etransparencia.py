@@ -131,6 +131,26 @@ class TestEtransparencia(unittest.TestCase):
         self.assertEqual(len(g), 1)
         self.assertEqual(g[0]["Salário Bruto"], "1.000,50")
 
+    def test_link_dash_traz_os_codigos(self):
+        # a página nova (Portal/Dash.html?<site>,<órgão>,<painel>,1) já traz o código do órgão: não abre a inicial
+        link = "https://leideacesso.etransparencia.com.br/cajuru.camara.sp/Portal/Dash.html?2,496,296,1"
+        s = SessaoFalsa(pagina="<html></html>")
+        linhas, resumo = etransparencia.coletar(dict(ORGAO, link=link), 3, etransparencia.Portal(link, s))
+        self.assertEqual(resumo["ultimo_mes"], "2026-10")
+        self.assertFalse(any(u.endswith("login.aspx") for u, _ in s.pedidos))
+        self.assertEqual(linhas[0].fonte, link)
+
+    def test_primeira_lista_de_filtros_nao_se_repete(self):
+        s = SessaoFalsa()
+        etransparencia.coletar(ORGAO, 1, etransparencia.Portal(LINK, s))
+        filtros = [json.loads(json.loads(f["LayerInfo"])[0]["info"]) for _, f in s.pedidos if f]
+        filtros = [_parm(i, "exe")[0] for i in filtros if i["AreaType"] == "filter"]
+        self.assertEqual(len(filtros), len(set(filtros)))
+
+    def test_tempo_limite(self):
+        with self.assertRaises(TimeoutError):
+            etransparencia.coletar(ORGAO, 3, etransparencia.Portal(LINK, SessaoFalsa(), limite=-1))
+
     def test_coluna_remuneracao(self):
         # Câmaras como a de Cajuru mostram só "Remuneração" (com ponto decimal): vira o bruto, sem líquido
         r = {"Nome": "X", "Cargo": "VEREADOR", "Tipo Folha": "Pagamento Mensal", "Remuneração": "6266.00"}

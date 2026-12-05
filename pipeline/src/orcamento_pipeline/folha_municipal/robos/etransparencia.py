@@ -38,6 +38,9 @@ EMPRESAS = ("outra:etransparencia.com.br",)
 PAINEL_RH = "296"        # o painel "Recursos humanos - onde estão lotados os servidores públicos?" (modelo comum)
 VISAO_DETALHE = "2311"   # o quadro "Servidores - Detalhe" desse painel
 _MENSAL = re.compile(r"mensal|normal", re.I)
+# Alguns servidores levam 10 a 30 s por quadro (Itapevi, Tietê: uns 5 min por órgão). Passado este tempo, o órgão
+# vira "erro" com o motivo, em vez de prender a coleta.
+LIMITE_ORGAO = 20 * 60
 
 
 class Sessao(Http):
@@ -146,13 +149,20 @@ def ler_grade(h: str) -> list[dict]:
 
 
 class Portal:
-    def __init__(self, link: str, sessao: Sessao | None = None):
+    def __init__(self, link: str, sessao: Sessao | None = None, limite: float = LIMITE_ORGAO):
         self.base = base_do_link(link)
         self.s = sessao or Sessao()
         self.site, self.orgao = "2", None
+        # A página nova (Portal/Dash.html?<site>,<órgão>,<painel>,1) já traz os códigos no link.
+        m = re.search(r"/Dash\.html\?(\d+),(\d+),", link or "", re.I)
+        if m:
+            self.site, self.orgao = m.group(1), m.group(2)
+        self.fim = time.monotonic() + limite
 
     def abrir(self) -> None:
         """A página inicial dá o código do órgão (Usuario_SubSite) e do site (SITCCOD)."""
+        if self.orgao:
+            return
         st, pg = self.s.pedir(self.base + "login.aspx")
         if st >= 400:
             raise ConnectionError(f"etransparencia {self.base}: {st}")
@@ -167,6 +177,9 @@ class Portal:
             self.site = s.group(1)
 
     def quadros(self, quadros: list[dict]) -> list[dict]:
+        if time.monotonic() > self.fim:
+            raise TimeoutError(f"etransparencia {self.base}: o portal passou de {LIMITE_ORGAO // 60} min sem terminar "
+                               "(servidor lento)")
         st, txt = self.s.pedir(self.base + "awsgetcontentareas.aspx", {"LayerInfo": json.dumps(quadros)})
         if st >= 400:
             raise ConnectionError(f"etransparencia awsgetcontentareas: {st} {txt[:150]!r}")
@@ -220,7 +233,8 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     p = p or Portal(orgao["link"])
     p.abrir()
-    anos = sorted((int(v) for v, _ in p.opcoes(str(date.today().year)).get("exe", []) if v.isdigit()), reverse=True)
+    primeira = p.opcoes(str(date.today().year))
+    anos = sorted((int(v) for v, _ in primeira.get("exe", []) if v.isdigit()), reverse=True)
     if not anos:
         raise SemConsulta("o painel de Recursos Humanos não tem anos publicados")
     hoje = date.today().isoformat()
@@ -231,7 +245,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
     for ano in anos:
         if len(publicados) >= meses or vazios >= 12:
             break
-        op = p.opcoes(str(ano))
+        op = primeira if ano == date.today().year else p.opcoes(str(ano))   # o ano corrente já veio
         lista = sorted((int(v) for v, _ in op.get("mes", []) if v.isdigit()), reverse=True)
         cargos = [(v, t) for v, t in op.get("car", []) if v and mandato(t)]
         cargos_vistos |= {t for _, t in cargos}

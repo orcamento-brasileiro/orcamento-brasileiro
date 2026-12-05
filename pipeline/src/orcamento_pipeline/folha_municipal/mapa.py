@@ -116,10 +116,15 @@ def _tipo_e_cidade(nome: str) -> tuple[str | None, str | None]:
 
 
 def _links(*celulas) -> list[str]:
+    """Os links de uma célula do PNTP. A vírgula só separa links quando vem antes de outro link ou de espaço:
+    `folha.php?db=X,&idinst=1` (Publicsoft) é um link só. `ttps://` (o "h" perdido na digitação) vira `https://`."""
     out = []
     for c in celulas:
         if c:
-            out += [x for x in re.split(r"[\s;,]+", str(c)) if x.strip()]
+            for x in re.split(r"[\s;]+|,(?=\s*(?:h?ttps?://|www\.)|\s)", str(c)):
+                x = x.strip().rstrip(",")
+                if x:
+                    out.append(re.sub(r"^ttp(s?)://", r"http\1://", x))
     return out
 
 

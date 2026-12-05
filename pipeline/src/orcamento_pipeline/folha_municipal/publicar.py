@@ -19,8 +19,8 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_POLITICOS, PENDENTES, POLITICOS,
-                    gravar_csv, ler_csv, ler_estado)
+from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_ESTADO, PASTA_POLITICOS, PENDENTES,
+                    POLITICOS, gravar_csv, ler_csv, ler_estado)
 
 BUCKET = "orcamento-brasileiro-dados"
 PREFIXO = "folha-municipal"
@@ -50,9 +50,16 @@ def _b2(*args: str) -> None:
 
 
 def juntar() -> None:
-    """politicos/<robô>.csv → politicos.csv e estado/<robô>.csv → estado.csv, os arquivos que vão para o bucket."""
+    """politicos/<robô>.csv → politicos.csv e estado/<robô>.csv → estado.csv, os arquivos que vão para o bucket.
+
+    Só entra a folha dos robôs que já têm estado/<robô>.csv neste ramo: a pasta de dados é comum a todas as sessões,
+    e a folha de um robô ainda não juntado (nem conferido) fica de fora."""
+    juntados = {f.stem for f in PASTA_ESTADO.glob("*.csv")}
     linhas = []
     for f in sorted(PASTA_POLITICOS.glob("*.csv")):
+        if f.stem not in juntados:
+            print(f"  fora: politicos/{f.name} (robô ainda não juntado)")
+            continue
         linhas += ler_csv(f)
     linhas.sort(key=lambda r: (r["uf"], r["municipio"], r["orgao"], r["mandato"], r["nome"], r["competencia"]))
     gravar_csv(POLITICOS, linhas, CAMPOS)

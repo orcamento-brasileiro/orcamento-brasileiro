@@ -29,8 +29,8 @@ PASTA_POLITICOS = PASTA_DADOS / "politicos"
 POLITICOS = PASTA_DADOS / "politicos.csv"   # a junção de todos os robôs, montada pelo publicar
 ESTADO_JUNTO = PASTA_DADOS / "estado.csv"   # idem
 MUNICIPIOS = PASTA_REF / "municipios-ibge.json"
-UA = "Mozilla/5.0 (compatible; orcamentobrasileiro.com.br; dados públicos de transparência)"
-
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/131.0.0.0 Safari/537.36")
 
 class SemConsulta(Exception):
     """O portal existe, mas não tem a remuneração por mês com cargo e valor (vira 'sem-consulta' no estado)."""

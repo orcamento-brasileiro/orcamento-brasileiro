@@ -125,6 +125,19 @@ class Agili(unittest.TestCase):
         self.assertTrue(resumo["consulta"].startswith("transparencia.nobres.mt.gov.br/camnobres-mt"))
         self.assertTrue(linhas[0].fonte.startswith("https://transparencia.nobres.mt.gov.br/camnobres-mt/"))
 
+    def test_aviso_com_host_errado(self):
+        # Assú/RN: o 410 manda para agilicloud.agilirn.com.br, que não tem o órgão; o certo é transparencia.agilirn
+        class Http(HttpFalso):
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                if "//agilicloud.agilirn.com.br/" in url:
+                    return 404, b"{}"
+                return super().chamar(url, corpo, cabecalhos)
+
+        h = Http(ucs={"camassu-rn"}, mudou={"camassu-velho": "https://agilicloud.agilirn.com.br/camassu-rn"})
+        o = ORGAO | {"link": "https://transparencia.agilicloud.com.br/camassu-velho/pessoal/servidores"}
+        _, resumo = agili.coletar(o, 1, agili.Agili(h), HOJE)
+        self.assertTrue(resumo["consulta"].startswith("transparencia.agilirn.com.br/camassu-rn"))
+
     def test_orgao_que_nao_existe(self):
         o = ORGAO | {"link": "https://portal.prefsanharo-pe.agilicloud.com.br/Cidadao/ConsultaServidores.aspx"}
         with self.assertRaises(SemConsulta):
@@ -144,6 +157,23 @@ class Agili(unittest.TestCase):
         r = {"idFormaIngressoFunc": -4}
         self.assertIsNone(agili.eleito(r, "CONSELHEIRO TUTELAR", {"orgao": "prefeitura"}))
         self.assertEqual(agili.eleito(r, "PRESIDENTE", {"orgao": "camara"}), "vereador")
+
+    def test_folha_sem_eleitos(self):
+        # a folha existe, mas não tem prefeito, vice nem vereador: sem-eleitos (lista vazia), não sem-consulta
+        global FOLHA
+        antes, FOLHA = FOLHA, [r for r in FOLHA if r["id"] == 4]
+        try:
+            linhas, resumo = agili.coletar(ORGAO | {"orgao": "prefeitura"}, 2, agili.Agili(HttpFalso()), HOJE)
+        finally:
+            FOLHA = antes
+        self.assertEqual((linhas, resumo["ultimo_mes"]), ([], "2026-09"))
+
+    def test_mes_vazio_nao_pede_folha_inteira(self):
+        h = HttpFalso()
+        agili.coletar(ORGAO, 2, agili.Agili(h), HOJE)
+        sem_filtro = [c for _, _, c in h.pedidos if c and not any(x["value"] for x in c
+                                                                   if x["field"] not in ("Ano", "Mes"))]
+        self.assertEqual(sem_filtro, [])
 
     def test_paginas(self):
         a = agili.Agili(HttpFalso())

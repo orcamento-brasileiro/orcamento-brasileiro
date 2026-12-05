@@ -135,8 +135,8 @@ class Agili:
     def achar(self, orgao: dict) -> tuple[str, str, list[dict]]:
         """(host, órgão no portal, filtros da tela de servidores), seguindo mudanças de endereço."""
         host, uc = ler_link(orgao["link"])
-        tentados = []
-        for _ in range(4):
+        tentados, reserva = [], None
+        for _ in range(5):
             tentados.append(f"{host}/{uc}")
             try:
                 filtros = self.chamar(host, uc, FILTROS)
@@ -149,7 +149,18 @@ class Agili:
                 if not n.netloc:
                     raise SemConsulta(f"{host}/{uc}: o portal mudou de endereço, sem dizer para onde") from None
                 host, uc = n.netloc.lower(), ([t for t in n.path.split("/") if t] or [uc])[0]
+                # o aviso às vezes erra o host (Assú/RN: "agilicloud.agilirn.com.br" no lugar de
+                # "transparencia.agilirn.com.br"); se o do aviso falhar, tenta transparencia.<domínio>
+                primeiro, _, dominio = host.partition(".")
+                reserva = f"transparencia.{dominio}" if primeiro != "transparencia" and "." in dominio else None
+            except ConnectionError:
+                if not reserva:
+                    raise
+                host, reserva = reserva, None
             except NaoExiste:
+                if reserva:
+                    host, reserva = reserva, None
+                    continue
                 outro = self.pelo_seletor(host, orgao, uc)
                 if not outro or f"{host}/{outro}" in tentados:
                     raise SemConsulta(f"{' → '.join(tentados)}: o órgão não existe no portal da Agili") from None
@@ -232,11 +243,27 @@ def _linha(orgao: dict, r: dict, cargo: str, m: str, ano: int, mes: int, fonte: 
         fonte=fonte, coletado_em=hoje.isoformat())
 
 
+def _sem_eleitos(a: Agili, host: str, uc: str, campos: list[dict], hoje: date) -> dict:
+    """Nenhum eleito em BUSCA_MESES meses: há folha publicada (o órgão fica sem-eleitos) ou não (sem-consulta)?"""
+    ano, mes = (hoje.year, hoje.month - 3) if hoje.month > 3 else (hoje.year - 1, hoje.month + 9)
+    for _ in range(3):
+        try:
+            if a.buscar(host, uc, campos, ano, mes, tamanho=1)[0]:
+                return {"consulta": f"{host}/{uc}", "meses_publicados": "", "cargos": "",
+                        "ultimo_mes": f"{ano}-{mes:02d}"}
+        except ConnectionError:
+            pass
+        ano, mes = (ano, mes - 1) if mes > 1 else (ano - 1, 12)
+    raise SemConsulta(f"{host}/{uc}: nenhuma folha publicada nos últimos {BUSCA_MESES} meses")
+
+
 def coletar(orgao: dict, meses: int, a: Agili | None = None, hoje: date | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado.
 
-    Um mês conta como publicado se tem a folha mensal dos eleitos ou, sem eleitos, alguma folha. Um mês que só tem o
-    13º ou um adiantamento (a folha mensal ainda não saiu) não conta, e o robô procura um mês mais para trás.
+    Um mês conta como publicado se tem a folha mensal dos eleitos. Um mês que só tem o 13º ou um adiantamento (a
+    folha mensal ainda não saiu) não conta, e o robô procura um mês mais para trás. A folha inteira sem filtro só é
+    pedida uma vez, quando não há eleito nenhum (para separar "sem eleitos" de "sem folha"): num mês ainda vazio esse
+    pedido trava o servidor da Agili, que devolve 500 depois de ~30 s.
     """
     a = a or Agili()
     hoje = hoje or date.today()
@@ -267,14 +294,14 @@ def coletar(orgao: dict, meses: int, a: Agili | None = None, hoje: date | None =
                     outras[tipo or "?"] += 1
                     continue
                 do_mes.append(_linha(orgao, r, cargo, m, ano, mes, fonte, hoje))
-        if do_mes or (not outras and a.buscar(host, uc, campos, ano, mes, tamanho=1)[0]):
+        if do_mes:
             publicados.append((ano, mes))
             out += do_mes
             cargos |= {x.cargo for x in do_mes}
             fora += outras
         ano, mes = (ano, mes - 1) if mes > 1 else (ano - 1, 12)
     if not publicados:
-        raise SemConsulta(f"{host}/{uc}: nenhuma folha publicada nos últimos {BUSCA_MESES} meses")
+        return [], _sem_eleitos(a, host, uc, campos, hoje)
     resumo = {"consulta": f"{host}/{uc}", "meses_publicados": len(publicados),
               "ultimo_mes": f"{publicados[0][0]}-{publicados[0][1]:02d}", "cargos": "; ".join(sorted(cargos))}
     if fora:  # as folhas que não são a do mês (13º, férias...) ficam fora; o estado diz quantas

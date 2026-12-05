@@ -20,6 +20,9 @@ def linha(tipo, nome, cargo, provento, liquido):
     return r
 
 
+FERIAS = {10: [linha("40 - Férias", "RICARDO ROCHA DE FARIA", "CAG15A - Prefeito", "39.936,48", "28.544,31"),
+               linha("40 - Férias", "SICRANA", "SMMJ - Secretário Municipal", "20.690,81", "15.344,47")],
+          11: [linha("40 - Férias", "RICARDO ROCHA DE FARIA", "CAG15A - Prefeito", "1,00", "1,00")]}
 FOLHA = {11: [linha("1 - Normal (Mensal)", "RICARDO ROCHA DE FARIA", "CAG15A - Prefeito", "30.089,86", "21.405,51"),
               linha("4 - 13º Salário", "RICARDO ROCHA DE FARIA", "CAG15A - Prefeito", "15.000,00", "12.000,00"),
               linha("1 - Normal (Mensal)", "FULANO", "DAM-12 - DAM-12", "9.000,00", "7.000,00")],
@@ -39,7 +42,8 @@ class SessaoFalsa:
     def pedir(self, url, form=None, **kw):
         self.urls.append(url)
         mes = int(url.split("&mes=")[1].split("&")[0])
-        regs = FOLHA.get(mes, []) if "ano=2026" in url else []
+        tipo = url.split("&tipoFolha=")[1]
+        regs = {"1": FOLHA, "40": FERIAS}[tipo].get(mes, []) if "ano=2026" in url else []
         return 200, "application/json", json.dumps({"tabelaRelFunc": json.dumps(regs)}).encode()
 
 
@@ -52,12 +56,15 @@ class TestContagem(unittest.TestCase):
         self.assertEqual(ct.chave(ORGAO["link"]), "abc123")
         self.assertEqual(ct.chave(""), ct.CHAVE)
 
-    def test_so_folha_normal_do_prefeito(self):
+    def test_folha_normal_e_ferias_de_quem_falta_na_normal(self):
         s = SessaoFalsa()
         linhas, resumo = ct.coletar(ORGAO, 12, s, hoje=HOJE)
         self.assertEqual([(x.competencia, x.mandato, x.nome, x.cargo, x.bruto, x.liquido) for x in linhas],
-                         [("2026-11", "prefeito", "RICARDO ROCHA DE FARIA", "Prefeito", 30089.86, 21405.51)])
-        # outubro foi publicado, ainda que sem prefeito na folha
+                         [("2026-11", "prefeito", "RICARDO ROCHA DE FARIA", "Prefeito", 30089.86, 21405.51),
+                          # em outubro o salário saiu só na folha de férias; o 13º continua de fora
+                          ("2026-10", "prefeito", "RICARDO ROCHA DE FARIA", "Prefeito", 39936.48, 28544.31)])
+        self.assertIn("férias", linhas[1].situacao)
+        self.assertNotIn("férias", linhas[0].situacao)
         self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 2))
         # dezembro passa do último mês publicado e nem é pedido
         self.assertFalse(any("mes=12" in u and "ano=2026" in u for u in s.urls))

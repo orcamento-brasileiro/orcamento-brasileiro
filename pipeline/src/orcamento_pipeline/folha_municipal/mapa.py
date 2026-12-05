@@ -19,7 +19,9 @@ from urllib.parse import urlparse
 from openpyxl import load_workbook
 
 from ..cidades import RAIZ
-from .comum import MUNICIPIOS, ORGAOS, UA, gravar_csv, ler_csv, sem_acento
+from .comum import MUNICIPIOS, ORGAOS, PASTA_REF, UA, gravar_csv, ler_csv, sem_acento
+
+CORRECOES = PASTA_REF / "correcoes.csv"  # trocas de link feitas à mão; sobrevivem a um mapa novo
 
 ANO_PNTP = 2026
 URL_PNTP = "https://cdn.atricon.org.br/2026/11/dados_pntp_{ano}.zip"
@@ -49,6 +51,9 @@ EMPRESAS = [
     ("memory", r"memory\.com\.br"),
     ("siplan", r"siplanweb|siplan\.com\.br"),
     ("fator", r"fatorsistemas"),
+    # Portal da Núcleo Gov: acessoainformacao.<órgão>.<uf>.gov.br|leg.br/cidadao/transparencia/<módulo>. Antes só era
+    # achado pela marca na página, e quem não respondeu à visita ficava como site próprio ou fora do ar.
+    ("nucleogov", r"^acessoainformacao\.[^/]+/cidadao/transparencia/"),
 ]
 # Marca na página (endereço final, domínios externos, "desenvolvido por", generator), para sites .gov.br/.leg.br.
 ASSINATURAS = [
@@ -94,7 +99,7 @@ def _norm(s: str) -> str:
 
 def municipios() -> dict[tuple[str, str], tuple[int, str]]:
     if not MUNICIPIOS.exists():
-        with urllib.request.urlopen(urllib.request.Request(URL_IBGE, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+        with urllib.request.urlopen(urllib.request.Request(URL_IBGE, headers={"User-Agent": UA}), timeout=60) as r:
             d = json.load(r)
         MUNICIPIOS.parent.mkdir(parents=True, exist_ok=True)
         MUNICIPIOS.write_text(json.dumps(
@@ -111,10 +116,15 @@ def _tipo_e_cidade(nome: str) -> tuple[str | None, str | None]:
 
 
 def _links(*celulas) -> list[str]:
+    """Os links de uma célula do PNTP. A vírgula só separa links quando vem antes de outro link ou de espaço:
+    `folha.php?db=X,&idinst=1` (Publicsoft) é um link só. `ttps://` (o "h" perdido na digitação) vira `https://`."""
     out = []
     for c in celulas:
         if c:
-            out += [x for x in re.split(r"[\s;,]+", str(c)) if x.strip()]
+            for x in re.split(r"[\s;]+|,(?=\s*(?:h?ttps?://|www\.)|\s)", str(c)):
+                x = x.strip().rstrip(",")
+                if x:
+                    out.append(re.sub(r"^ttp(s?)://", r"http\1://", x))
     return out
 
 
@@ -123,7 +133,7 @@ def baixar_pntp(ano: int = ANO_PNTP):
     if not z.exists():
         z.parent.mkdir(parents=True, exist_ok=True)
         print("baixando", URL_PNTP.format(ano=ano), "(~300 MB)")
-        req = urllib.request.Request(URL_PNTP.format(ano=ano), headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(URL_PNTP.format(ano=ano), headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=900) as r, z.open("wb") as f:
             while bloco := r.read(1 << 20):
                 f.write(bloco)
@@ -192,7 +202,7 @@ def _assinatura(link: str) -> str | None:
     """Abre a página uma vez (sem rodar JS) e devolve a empresa pela marca dela, "fora-do-ar" ou None."""
     u = link if re.match(r"https?://", link) else "http://" + link
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "pt-BR"})
+        req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "pt-BR"})
         with urllib.request.urlopen(req, timeout=25, context=_CTX) as r:
             html, final = r.read(800_000).decode("utf-8", "replace"), r.url
     except Exception:  # noqa: BLE001  (qualquer falha de rede = fora do ar para esta visita)
@@ -229,10 +239,25 @@ def visitar(orgaos: list[dict], paralelo: int = 12) -> None:
 CAMPOS = ["ibge", "uf", "municipio", "orgao", "entidade_pntp", "publica", "exporta", "empresa", "como", "link", "site"]
 
 
+def aplicar_correcoes(orgaos: list[dict], caminho=CORRECOES) -> int:
+    """Troca empresa e link dos órgãos listados em correcoes.csv (ibge + orgao). Devolve quantos trocou."""
+    if not caminho.exists():
+        return 0
+    trocas = {(str(c["ibge"]), c["orgao"]): c for c in ler_csv(caminho)}
+    n = 0
+    for o in orgaos:
+        c = trocas.get((str(o["ibge"]), o["orgao"]))
+        if c:
+            o["empresa"], o["link"], o["como"] = c["empresa"], c["link"], "correção"
+            n += 1
+    return n
+
+
 def main(ano: int = ANO_PNTP, ufs: set[str] | None = None, visitar_sites: bool = False) -> None:
     orgaos = montar(ano, ufs)
     if visitar_sites:
         visitar(orgaos)
+    aplicar_correcoes(orgaos)
     if ufs:  # mantém os outros estados de um mapa anterior
         orgaos += [o for o in ler_csv(ORGAOS) if o["uf"] not in ufs]
     orgaos.sort(key=lambda o: (o["uf"], o["municipio"] or "", o["orgao"]))

@@ -16,6 +16,9 @@ Em Altinho os nomes de cargo vêm com um número da secretaria na frente ("01 PR
 CPF: as duas telas mascaram o CPF na tela, mas o campo escondido `cpf` dos formulários traz o CPF inteiro. Na tela
 nova o robô não lê esse campo. Na antiga o botão "detalhes" só funciona com ele: o robô devolve ao portal os campos
 escondidos da linha, como o próprio botão faz, sem guardar, imprimir ou gravar o CPF.
+
+Alguns órgãos têm o mesmo portal da Net Use num domínio próprio, na raiz do site (`DOMINIOS_PROPRIOS`): a Câmara do
+Cabo de Santo Agostinho (transparencia.cabodesantoagostinho.pe.leg.br).
 """
 
 from __future__ import annotations
@@ -88,9 +91,15 @@ def _mandato(cargo: str) -> str | None:
     return mandato(_cargo_limpo(cargo))
 
 
+# O mesmo sistema da Net Use num domínio do próprio órgão, na raiz do site (achados à mão em 12/2026).
+DOMINIOS_PROPRIOS = {"transparencia.cabodesantoagostinho.pe.leg.br"}   # Câmara do Cabo de Santo Agostinho (PE)
+
+
 def ler_link(link: str) -> str:
     """A pasta do órgão (`/inhapi/transparencia/`) a partir do link do PNTP."""
     u = urllib.parse.urlsplit((link or "").strip())
+    if u.netloc in DOMINIOS_PROPRIOS:
+        return f"https://{u.netloc}/"
     if not u.netloc.endswith("portaldatransparencia.inf.br"):
         raise SemConsulta(f"link fora do portaldatransparencia.inf.br: {link}")
     m = re.match(r"(/[^/]+/transparencia/)", u.path)

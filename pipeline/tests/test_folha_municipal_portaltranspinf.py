@@ -175,6 +175,9 @@ class TestLer(unittest.TestCase):
             p.ler_link("https://outro.com.br/inhapi/transparencia/")
         with self.assertRaises(SemConsulta):
             p.ler_link("https://portaldatransparencia.inf.br/")
+        # o mesmo sistema num domínio do órgão, na raiz (Câmara do Cabo de Santo Agostinho)
+        self.assertEqual(p.ler_link("https://transparencia.cabodesantoagostinho.pe.leg.br/index.php?link=83"),
+                         "https://transparencia.cabodesantoagostinho.pe.leg.br/")
 
     def test_numeros_e_cargos(self):
         self.assertEqual(p._num("20.800,00"), 20800.0)

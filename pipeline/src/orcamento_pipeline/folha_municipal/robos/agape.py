@@ -51,7 +51,7 @@ class Agape:
     def __init__(self, http: Http | None = None, http_csv: Http | None = None):
         # Primeira visita curta: um site fora do ar não pode prender a coleta. O CSV do serviço demora mais.
         self.http = http or Http(pausa=0.5, tentativas=2, tempo=20)
-        self.http_csv = http_csv or Http(pausa=0.5, tentativas=2, tempo=90)
+        self.http_csv = http_csv or Http(pausa=0.5, tentativas=2, tempo=180)
         self._visto: dict[str, tuple[int, str]] = {}  # a página achada é lida de novo na coleta
 
     def pagina(self, url: str, csv_: bool = False) -> tuple[int, str]:
@@ -204,9 +204,13 @@ def ler_csv(texto: str):
             val = dict(zip([r for r in rotulos if r], rs)) if len(rotulos) == len(rs) else {}
             bruto = next((v for r, v in val.items() if "BRUT" in r), None)
             liquido = next((v for r, v in val.items() if "LIQ" in r), None)
+            so_base = False
+            if val and bruto is None:  # o órgão só publica salário base e descontos (Câmara de Cumbe/SE)
+                bruto = next((v for r, v in val.items() if "BASE" in r), None)
+                so_base = bruto is not None
             if not val:  # sem cabeçalho que bata: [base,] bruto, descontos, líquido
                 bruto, liquido = (rs[-3], rs[-1]) if len(rs) >= 3 else (rs[0], None)
-            yield {"nome": nome, "cargo": cargo_l, "funcao": funcao_l, "vinculo": vinculo,
+            yield {"nome": nome, "cargo": cargo_l, "funcao": funcao_l, "vinculo": vinculo, "so_base": so_base,
                    "mes": int(cel[i]), "ano": int(cel[i + 1]), "bruto": _num(bruto), "liquido": _num(liquido)}
         elif not rs and re.search(r"[A-Za-z]", juntos) and \
                 not re.search(r"Total de Registros|P.gina\b|Recursos Humanos|Apresentados", juntos):
@@ -236,6 +240,9 @@ def achar_portal(orgao: dict, a: Agape) -> tuple[str, str]:
         m = re.search(r"(https?://[^\"'?#\s]*?/transparencia/rh)/servidores", pag)
         if m and _origem(m.group(1)) == _origem(url):
             return "es", m.group(1)
+        for outra in re.findall(r"(?:src|href)=[\"'](https?://[^\"'?#]+" + FOLHA_SE + r")", pag):
+            if outra not in paginas:  # iframe para o portal noutro domínio (Câmara de Estância/SE)
+                paginas.append(outra)
         for al in aliases(pag):
             if al not in vistos:
                 vistos.add(al)
@@ -290,7 +297,8 @@ def coletar_se(orgao: dict, meses: int, a: Agape, url: str) -> tuple[list[Linha]
             cargo = r["cargo"] if (mandato(r["cargo"]) or not mandato(r["funcao"])) else r["funcao"]
             cargos.add(cargo)
             chave = (r["nome"], ano, mes)
-            situacao = r["vinculo"] + ("; outra linha no mesmo mês" if chave in vistos else "")
+            situacao = r["vinculo"] + ("; outra linha no mesmo mês" if chave in vistos else "") + \
+                ("; bruto = salário base (o portal não mostra o bruto nem o líquido)" if r["so_base"] else "")
             vistos.add(chave)
             out.append(_linha(orgao, m, r["nome"], cargo, ano, mes, r["bruto"], r["liquido"], situacao.strip("; "),
                               url, hoje))
@@ -300,11 +308,13 @@ def coletar_se(orgao: dict, meses: int, a: Agape, url: str) -> tuple[list[Linha]
 
 # --- modelo ES ---
 
-def opcoes_cargo(pagina: str) -> list[str]:
+def opcoes_cargo(pagina: str) -> list[tuple[str, str]]:
+    """(valor do filtro, nome do cargo). Quase sempre o valor é o próprio nome; em Piúma é um código."""
     m = re.search(r"<select[^>]*id=\"cargo\"[^>]*>(.*?)</select>", pagina, re.S)
     if not m:
         return []
-    return [html.unescape(v).strip() for v in re.findall(r"<option value=['\"]([^'\"]*)['\"]", m.group(1)) if v.strip()]
+    ops = re.findall(r"<option value=['\"]([^'\"]*)['\"][^>]*>(.*?)</option>", m.group(1), re.S)
+    return [(html.unescape(v).strip(), _texto(t) or html.unescape(v).strip()) for v, t in ops if v.strip()]
 
 
 def pessoas(pagina: str) -> list[dict]:
@@ -377,13 +387,19 @@ def coletar_es(orgao: dict, meses: int, a: Agape, raiz: str) -> tuple[list[Linha
     st, pag = a.pagina(raiz + "/servidores/")
     if st != 200:
         raise ConnectionError(f"{raiz}/servidores/: {st}")
-    cargos = [c for c in opcoes_cargo(pag) if eleito(c, "", orgao["orgao"])]
+    opcoes = opcoes_cargo(pag)
+    cargos = [(v, t) for v, t in opcoes if eleito(t, "", orgao["orgao"])]
     if not cargos:  # sem a lista de cargos: tenta os nomes de sempre
-        cargos = ["VEREADOR"] if orgao["orgao"] == "camara" else ["PREFEITO", "VICE-PREFEITO", "VICE PREFEITO"]
+        cargos = [(c, c) for c in (["VEREADOR"] if orgao["orgao"] == "camara"
+                                   else ["PREFEITO", "VICE-PREFEITO", "VICE PREFEITO"])]
+    teto = 60 if orgao["orgao"] == "camara" else 6  # mais gente que isso num cargo: o filtro foi ignorado
     gente: dict[str, dict] = {}
-    for c in cargos:
-        for p in listar_es(a, raiz, c):
-            p["cargo"] = p["cargo"] or c
+    for valor, nome_cargo in cargos:
+        lista = listar_es(a, raiz, valor)
+        for p in lista:
+            if not p["cargo"] and (not opcoes or len(lista) > teto):  # sem a coluna de cargo, só confia num
+                continue                                               # filtro que veio da lista do portal
+            p["cargo"] = p["cargo"] or nome_cargo
             if eleito(p["cargo"], "", orgao["orgao"]):
                 gente.setdefault(re.sub(r"comp_ano=\d*&?", "", p["link"]), p)
     resumo = {"consulta": raiz + "/servidores", "meses_publicados": 0, "ultimo_mes": "",

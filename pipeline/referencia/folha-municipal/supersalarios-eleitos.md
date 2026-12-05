@@ -203,11 +203,26 @@ comprovação de gasto: auxílio-transporte, auxílio-alimentação, 60% ou 100%
 indenizatórias é uma questão para o Tribunal de Contas e o Ministério Público; este relatório não decide isso. Os
 dados mostram que, somadas ao subsídio, elas levam o pagamento mensal acima do limite da Constituição.
 
-Os três pontos sem ato achado, que um pedido de apuração pode levantar sem acusar ninguém:
+**Santa Terezinha/MT, prefeito (pesquisa à parte, 05/12/2026).**
+- [Lei 978/2025](https://santaterezinha.mt.gov.br/publicacoes/lei-municipal-no-978-2025/), de 30/01/2025, cria uma
+  "verba de natureza indenizatória" de **45% do subsídio**, "para auxílio alimentação e despesas pessoais de qualquer
+  natureza". A prestação de contas é um relatório mensal, e a lei proíbe pagar a verba nas férias (art. 6º, I). No
+  portal, os R$ 10.225,37 são 45% de R$ 22.723,86.
+- **O TCE-MT já apura essa verba:** uma denúncia à Ouvidoria e uma cautelar negada pelo relator em 30/04/2026
+  ([VG Notícias, 04/05/2026](https://www.vgnoticias.com.br/cidades/tce-apura-verba-de-r-10-mil-para-alimentacao-de-prefeito/145832)).
+- A lei do subsídio de R$ 22.723,86 não foi achada. O site da Prefeitura não publica as leis de 2024, e a lista da
+  Câmara (NúcleoGov) só abre no navegador.
+- A matrícula do cargo efetivo (R$ 20.791,17, "afastamento para exercício de mandato eletivo") não aparece na
+  reportagem. Ela aparece todos os meses, de dez/2025 a nov/2026, e como "Licença" desde jun/2026. Em jul/2026, a
+  matrícula de prefeito tem 1,5 vez o mês normal.
+- **Ponto em aberto:** se as duas remunerações foram pagas juntas (CF art. 38, II).
+
+Os pontos sem ato achado, que um pedido de apuração pode levantar sem acusar ninguém:
 
 - a parcela extra dos presidentes de Boa Vista e Garanhuns;
 - os pagamentos do vice de Cacoal em fev/2026 e mar/2026;
-- os 30% de Nossa Senhora do Socorro.
+- os 30% de Nossa Senhora do Socorro;
+- as duas remunerações do prefeito de Santa Terezinha.
 
 ## O que isso quer dizer para o site
 

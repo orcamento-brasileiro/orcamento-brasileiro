@@ -7380,7 +7380,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2401453,RN,Baraúna,prefeitura,496,True,False,top-solutions-rn,correção,https://pmbaraunarn.transparencia.topsolutionsrn.com.br/servidores?data=07/2026,https://www.barauna.rn.gov.br/
 2401503,RN,Barcelona,camara,6071,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/camara/barcelona/cidadao/servidor,https://cmbarcelona.rn.gov.br
 2401503,RN,Barcelona,prefeitura,502,False,False,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br:5656/RNPMBARCELONA/Default.aspx?AcessoIndividual=LnkServidores,https://barcelona.rn.gov.br/
-2401404,RN,Baía Formosa,camara,6024,True,True,site-camara,endereço,https://baiaformosa.rn.leg.br/portal-da-transparencia/?a=16&b=158&t=folha-de-pagamento-padrao-remuneratorio,https://baiaformosa.rn.leg.br/
+2401404,RN,Baía Formosa,camara,6024,True,True,sispublic,correção,https://baiaformosa.rn.leg.br/portal-da-transparencia/?a=16&b=158&t=folha-de-pagamento-padrao-remuneratorio,https://baiaformosa.rn.leg.br/
 2401404,RN,Baía Formosa,prefeitura,455,True,True,top-solutions-rn,endereço,https://pmbaiaformosarn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://baiaformosa.rn.gov.br/
 2401602,RN,Bento Fernandes,camara,6174,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/camara/bentofernandes/cidadao/servidor,https://www.cmbentofernandes.rn.gov.br/
 2401602,RN,Bento Fernandes,prefeitura,,,,outra:instar.com.br,correção,https://www.bentofernandes.rn.gov.br/,https://www.bentofernandes.rn.gov.br/
@@ -7442,10 +7442,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2403905,RN,Francisco Dantas,prefeitura,1847,True,True,site-proprio,endereço,https://www.franciscodantas.rn.gov.br/recursoshumanos.php,https://www.franciscodantas.rn.gov.br/
 2404002,RN,Frutuoso Gomes,camara,,,,e-publica,correção,https://frutuosogomes.rn.leg.br/transparencia.php,https://frutuosogomes.rn.leg.br/
 2404002,RN,Frutuoso Gomes,prefeitura,1869,True,True,assesi,assinatura,https://frutuosogomes.rn.gov.br/resumofolhacargo.php,https://frutuosogomes.rn.gov.br/
-2404101,RN,Galinhos,camara,7445,True,True,site-camara,endereço,https://galinhos.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,http://galinhos.rn.leg.br/
+2404101,RN,Galinhos,camara,7445,True,True,sispublic,correção,https://galinhos.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,http://galinhos.rn.leg.br/
 2404101,RN,Galinhos,prefeitura,1876,True,True,outra:damsete.com.br,endereço,http://www.damsete.com.br/portal_transparencia/empresa/08110991000177,https://www.galinhos.rn.gov.br/
 2404200,RN,Goianinha,camara,7496,True,True,top-solutions-rn,endereço,https://cmgoianinharn.transparencia.topsolutionsrn.com.br/servidores,https://goianinha.rn.leg.br/
-2404200,RN,Goianinha,prefeitura,1927,True,True,site-proprio,endereço,https://goianinha.rn.gov.br/transparencia-municipal/?a=15&b=140&t=folha-de-pagamento-padrao-remuneratorio,https://goianinha.rn.gov.br/
+2404200,RN,Goianinha,prefeitura,1927,True,True,sispublic,correção,https://goianinha.rn.gov.br/transparencia-municipal/?a=15&b=140&t=folha-de-pagamento-padrao-remuneratorio,https://goianinha.rn.gov.br/
 2404309,RN,Governador Dix-Sept Rosado,camara,7512,True,True,outra:lemarq.inf.br,endereço,https://transparenciarh.lemarq.inf.br/00_treemenu/?rhportal_empresa=5,https://www.governadordixseptrosado.rn.leg.br/
 2404309,RN,Governador Dix-Sept Rosado,prefeitura,1943,False,False,outra:lemarq.inf.br,endereço,https://transparencia.lemarq.inf.br/menu/?uf=rn&rnp=RNP049,https://prefeituradegovdixsept.rn.gov.br/
 2404408,RN,Grossos,camara,,,,interlegis,correção,https://www.grossos.rn.leg.br:443/,https://www.grossos.rn.leg.br:443/
@@ -7484,7 +7484,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2405900,RN,João Dias,prefeitura,2589,False,False,outra:layoutsistemas.com.br,correção,https://transparencia.layoutsistemas.com.br/?codigo_entidade=672901,https://joaodias.rn.gov.br/
 2406106,RN,Jucurutu,camara,8197,True,True,interlegis,assinatura,https://www.jucurutu.rn.leg.br/transparencia/recursos-humanos/folhas-de-pagamento,https://www.jucurutu.rn.leg.br/
 2406106,RN,Jucurutu,prefeitura,2628,True,True,top-solutions-rn,endereço,https://pmjucuruturn.transparencia.topsolutionsrn.com.br/servidores/0001007/2026-04-01T00:00:00/0/1986-07-01T00:00:00,https://jucurutu.rn.gov.br/
-2406155,RN,Jundiá,camara,8206,True,True,site-camara,endereço,https://jundia.rn.leg.br/portal-da-transparencia/?a=16&b=153&t=folha-de-pagamento-padrao-remuneratorio,https://jundia.rn.leg.br/
+2406155,RN,Jundiá,camara,8206,True,True,sispublic,correção,https://jundia.rn.leg.br/portal-da-transparencia/?a=16&b=153&t=folha-de-pagamento-padrao-remuneratorio,https://jundia.rn.leg.br/
 2406155,RN,Jundiá,prefeitura,2637,True,True,top-solutions-rn,endereço,https://pmjundiarn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://jundia.rn.gov.br/
 2406502,RN,Lagoa Nova,camara,8271,True,True,top-solutions-rn,endereço,https://cmlagoanovarn.transparencia.topsolutionsrn.com.br/servidores?data=07/2026,https://www.camaralagoanova.com.br/?utm_source=chatgpt.com
 2406502,RN,Lagoa Nova,prefeitura,2702,True,True,top-solutions-rn,endereço,https://pmlagoanovarn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://lagoanova.rn.gov.br/
@@ -7492,8 +7492,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2406601,RN,Lagoa Salgada,prefeitura,2705,True,True,outra:damsete.com.br,endereço,https://damsete.com.br/portal_transparencia/empresa/08162869000144,https://lagoasalgada.rn.gov.br/
 2406205,RN,Lagoa d'Anta,camara,,,,assesi,correção,https://cmlagoadanta.rn.gov.br/,https://cmlagoadanta.rn.gov.br/
 2406205,RN,Lagoa d'Anta,prefeitura,2680,False,False,assesi,assinatura,https://www.lagoadanta.rn.gov.br/folhadepagamento.php,www.lagoadanta.rn.gov.br/
-2406304,RN,Lagoa de Pedras,camara,8253,True,True,site-proprio,endereço,https://camaradelagoadepedras.rn.gov.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://camaradelagoadepedras.rn.gov.br/
-2406304,RN,Lagoa de Pedras,prefeitura,2684,True,True,site-proprio,endereço,https://lagoadepedras.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://lagoadepedras.rn.gov.br/
+2406304,RN,Lagoa de Pedras,camara,8253,True,True,sispublic,correção,https://camaradelagoadepedras.rn.gov.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://camaradelagoadepedras.rn.gov.br/
+2406304,RN,Lagoa de Pedras,prefeitura,2684,True,True,sispublic,correção,https://lagoadepedras.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://lagoadepedras.rn.gov.br/
 2406403,RN,Lagoa de Velhos,camara,8255,True,True,top-solutions-rn,endereço,https://cmlagoavelhosrn.transparencia.topsolutionsrn.com.br/arquivos/servidores,https://lagoadevelhos.rn.leg.br/
 2406403,RN,Lagoa de Velhos,prefeitura,2686,True,True,fiorilli,endereço,http://138.36.4.80:8079/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.lagoadevelhos.rn.gov.br/
 2406700,RN,Lajes,camara,8298,True,True,top-solutions-rn,endereço,https://cmlajesrn.transparencia.topsolutionsrn.com.br/servidores,https://www.lajes.rn.leg.br/
@@ -7518,12 +7518,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2407500,RN,Maxaranguape,prefeitura,3031,True,True,top-solutions-rn,endereço,https://pmmaxaranguapern.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://site.maxaranguape.rn.gov.br/
 2407609,RN,Messias Targino,camara,,,,outra:publicsoft.com.br,correção,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDg0OTEyNTAwMDAxODM,&idinst=2",https://www.cmmessiastargino.rn.gov.br/
 2407609,RN,Messias Targino,prefeitura,3052,False,False,fora-do-ar,visita,https://www.messiastargino.rn.gov.br/,https://www.messiastargino.rn.gov.br/
-2407708,RN,Montanhas,camara,8698,True,True,site-proprio,endereço,https://cmmontanhas.rn.gov.br/portal-da-transparencia/?a=16&b=152&t=folha-de-pagamento-padrao-remuneratorio,https://cmmontanhas.rn.gov.br/
+2407708,RN,Montanhas,camara,8698,True,True,sispublic,correção,https://sispublic.com/site/portal/?grupo=ny2MwCN%2F%2FKRUR%2Bsyzc8MP6zGKLVkYZ5eBsXrUlAgU8g%3D&usu=IVrZAgPrnCdOwYtpXPXohBRxmvJl9F9R4waEh2QZEaap8AH%2Bjuog6tta4FIZlIvvZsWB7ksqMrLeNsl8bbJ1Og%3D%3D&info=n9sgj2sjbUJDLLhXj2VnkDUJp9kfoDcjDVt1FurCPXo%3D,https://cmmontanhas.rn.gov.br/
 2407708,RN,Montanhas,prefeitura,3129,True,True,top-solutions-rn,endereço,https://pmmontanhasrn.transparencia.topsolutionsrn.com.br/servidores?data=07/2026,https://montanhas.rn.gov.br/
 2407807,RN,Monte Alegre,camara,8700,True,True,top-solutions-rn,endereço,https://cmmontealegrern.transparencia.topsolutionsrn.com.br/servidores,https://cmmontealegre.rn.gov.br/
 2407807,RN,Monte Alegre,prefeitura,3131,True,True,top-solutions-rn,endereço,https://pmmontealegrern.transparencia.topsolutionsrn.com.br/servidores,https://www.montealegre.rn.gov.br/
-2407906,RN,Monte das Gameleiras,camara,8718,True,True,site-proprio,endereço,https://cmmontedasgameleiras.rn.gov.br/instrumentos-de-transparencia/?a=16&t=folha-de-pagamento,https://cmmontedasgameleiras.rn.gov.br/
-2407906,RN,Monte das Gameleiras,prefeitura,3149,True,True,site-proprio,endereço,https://montedasgameleiras.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://montedasgameleiras.rn.gov.br
+2407906,RN,Monte das Gameleiras,camara,8718,True,True,sispublic,correção,https://cmmontedasgameleiras.rn.gov.br/instrumentos-de-transparencia/?a=16&t=folha-de-pagamento,https://cmmontedasgameleiras.rn.gov.br/
+2407906,RN,Monte das Gameleiras,prefeitura,3149,True,True,sispublic,correção,https://montedasgameleiras.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://montedasgameleiras.rn.gov.br
 2408003,RN,Mossoró,camara,8765,True,True,outra:lemarq.inf.br,endereço,https://transparenciarh.lemarq.inf.br/grid_rhfec_fichafinanceira/grid_rhfec_fichafinanceira.php,https://www.mossoro.rn.leg.br/
 2408003,RN,Mossoró,prefeitura,3196,False,False,outra:prefeiturademossoro.com.br,endereço,https://prefeiturademossoro.com.br/transparencia/recursos-humanos,https://prefeiturademossoro.com.br/
 2408102,RN,Natal,camara,8807,False,False,fiorilli,correção,http://187.19.200.217:5656/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.cmnat.rn.gov.br/
@@ -7531,7 +7531,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2408300,RN,Nova Cruz,camara,8881,True,True,top-solutions-rn,endereço,https://cmnovacruzrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.novacruz.rn.leg.br/
 2408300,RN,Nova Cruz,prefeitura,3312,True,True,assesi,assinatura,https://www.novacruz.rn.gov.br/folhadepagamento.php,https://www.novacruz.rn.gov.br/
 2408201,RN,Nísia Floresta,camara,8839,False,False,outra:aossoftware.com.br,correção,http://transparencia.aossoftware.com.br/CMNISIAFLORESTA/?AcessoIndividual=LnkServidoresv,https://nisiafloresta.rn.leg.br/
-2408201,RN,Nísia Floresta,prefeitura,3270,True,True,site-proprio,endereço,https://nisiafloresta.rn.gov.br/portal-da-transparencia/?a=13&b=139&t=folha-de-pagamento-padrao-remuneratorio,https://nisiafloresta.rn.gov.br/
+2408201,RN,Nísia Floresta,prefeitura,3270,True,True,sispublic,correção,https://nisiafloresta.rn.gov.br/portal-da-transparencia/?a=13&b=139&t=folha-de-pagamento-padrao-remuneratorio,https://nisiafloresta.rn.gov.br/
 2408409,RN,Olho d'Água do Borges,camara,9006,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/camara/olhodaguadoborges/cidadao/servidor,https://www.camaraolhodaguadoborges.rn.gov.br/
 2408409,RN,Olho d'Água do Borges,prefeitura,,,,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/rn/prefeitura/olhodaguadoborges/servidor/login,https://olhodaguadoborges.rn.gov.br/
 2408508,RN,Ouro Branco,camara,9050,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/240850802/foff/,https://cmob.rn.gov.br/
@@ -7541,7 +7541,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2408805,RN,Parazinho,camara,9177,True,True,top-solutions-rn,endereço,https://cmparazinhorn.transparencia.topsolutionsrn.com.br/servidores,https://cmparazinho.rn.gov.br/
 2408805,RN,Parazinho,prefeitura,3608,True,True,top-solutions-rn,endereço,https://pmparazinhorn.transparencia.topsolutionsrn.com.br/servidores?data=01/2025,https://parazinho.rn.gov.br/
 2408706,RN,Paraú,camara,9174,True,True,top-solutions-rn,endereço,https://cmparaurn.transparencia.topsolutionsrn.com.br/servidores/0000019/2026-04-01T00:00:00/0/2025-01-01T00:00:00,https://www.parau.rn.leg.br/
-2408706,RN,Paraú,prefeitura,3605,True,True,site-proprio,endereço,https://parau.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://parau.rn.gov.br/
+2408706,RN,Paraú,prefeitura,3605,True,True,sispublic,correção,https://parau.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://parau.rn.gov.br/
 2408904,RN,Parelhas,camara,9181,True,True,top-solutions-rn,endereço,https://cmparelhasrn.transparencia.topsolutionsrn.com.br/servidores/0000003/2026-04-01T00:00:00/0/2021-01-01T00:00:00,https://www.parelhas.rn.leg.br/
 2408904,RN,Parelhas,prefeitura,3612,True,True,outra:ageassessoria.com.br,endereço,https://pmparelhas.ageassessoria.com.br/c/aa6a502e-3de8-4d62-b861-8a063a351163/mpod2bo42js/mpvkmqst85q,https://parelhas.rn.gov.br/indexx.php
 2403251,RN,Parnamirim,camara,9191,True,True,top-solutions-rn,correção,https://cmparnamirimrn.transparencia.topsolutionsrn.com.br/servidores,https://camaraparnamirim.rn.gov.br/
@@ -7558,9 +7558,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2409506,RN,Pedra Grande,prefeitura,3695,False,False,governo-transparente,correção,http://site.pedragrande.rn.gov.br/transparencia/,https://site.pedragrande.rn.gov.br/
 2409605,RN,Pedra Preta,camara,9271,True,True,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/campedrapreta-rn/pessoal/servidores,https://pedrapreta.rn.leg.br/
 2409605,RN,Pedra Preta,prefeitura,3702,True,False,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/prefpedrapreta-rn/pessoal/servidores,https://pedrapreta.rn.gov.br
-2409704,RN,Pedro Avelino,camara,9284,True,True,site-proprio,endereço,https://cmpedroavelino.rn.gov.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://cmpedroavelino.rn.gov.br/
+2409704,RN,Pedro Avelino,camara,9284,True,True,sispublic,correção,https://cmpedroavelino.rn.gov.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://cmpedroavelino.rn.gov.br/
 2409704,RN,Pedro Avelino,prefeitura,3715,True,True,top-solutions-rn,endereço,https://pmpedroavelinorn.transparencia.topsolutionsrn.com.br/servidores/0000010/2026-04-01T00:00:00/0/1987-03-01T00:00:00,https://www.pedroavelino.rn.gov.br/
-2409803,RN,Pedro Velho,camara,9295,True,True,site-proprio,endereço,https://camarapedrovelho.rn.gov.br/portal-da-transparencia/?a=12&b=156&t=folha-de-pagamento-padrao-remuneratorio,https://camarapedrovelho.rn.gov.br/
+2409803,RN,Pedro Velho,camara,9295,True,True,sispublic,correção,https://sispublic.com/site/portal/?grupo=O7PvtldMhANxktMSX1ii4m0yvRdx7JiAy6R2X2xT8MU%3D&usu=Z6533UebExYUBgOeiu2sSIoXi3KDTa4hhlaFEJ%2BDs2IgBSX388%2BiKtGBuA2DH0ua&info=rgaAXCZAkk6yF0FKnHQNR6%2Bqa8A9i1zPNt8EZOEmqWE%3D,https://camarapedrovelho.rn.gov.br/
 2409803,RN,Pedro Velho,prefeitura,3726,True,True,top-solutions-rn,endereço,https://pmpedrovelhorn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://pedrovelho.rn.gov.br/
 2409902,RN,Pendências,camara,9304,True,False,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/campendencias-rn/pessoal/servidores,https://www.pendencias.rn.leg.br/
 2409902,RN,Pendências,prefeitura,3735,True,True,top-solutions-rn,endereço,https://pmpendenciasrn.transparencia.topsolutionsrn.com.br/servidores?data=03/2026,https://pendencias.rn.gov.br/
@@ -7572,8 +7572,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2410256,RN,Porto do Mangue,prefeitura,3957,False,False,e-publica,endereço,https://transparencia.e-publica.net/epublica-portal/#/porto_mangue/portal/gestaoDePessoal/servidoresTable?entidade=1204,https://www.portodomangue.rn.gov.br/
 2410108,RN,Poço Branco,camara,9457,True,True,outra:icontainer.run,endereço,https://transparencia.vps7615.panel.icontainer.run/camara-municipal-de-poco-brancorn/remuneracao,https://cmpocobranco.rn.gov.br/
 2410108,RN,Poço Branco,prefeitura,3888,True,True,top-solutions-rn,endereço,https://pmpocobrancorn.transparencia.topsolutionsrn.com.br/servidores,https://pocobranco.rn.gov.br/
-2410405,RN,Pureza,camara,9621,True,True,site-proprio,endereço,https://camaradepureza.rn.gov.br/portal-da-transparencia/?a=12&b=158&t=folha-de-pagamento-padrao-remuneratorio,https://camaradepureza.rn.gov.br/
-2410405,RN,Pureza,prefeitura,4052,True,True,site-proprio,endereço,https://pureza.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://pureza.rn.gov.br/
+2410405,RN,Pureza,camara,9621,True,True,sispublic,correção,https://camaradepureza.rn.gov.br/portal-da-transparencia/?a=12&b=158&t=folha-de-pagamento-padrao-remuneratorio,https://camaradepureza.rn.gov.br/
+2410405,RN,Pureza,prefeitura,4052,True,True,sispublic,correção,https://pureza.rn.gov.br/transparencia-municipal/?a=13&t=folha-de-pagamento,https://pureza.rn.gov.br/
 2410504,RN,Rafael Fernandes,camara,9664,True,True,outra:municipioonline.com.br,endereço,https://municipioonline.com.br/rn/camara/rafaelfernandes/cidadao/servidor,https://www.rafaelfernandes.rn.leg.br
 2410504,RN,Rafael Fernandes,prefeitura,4095,False,False,outra:portaldcsolucoes.com.br,correção,https://portaldcsolucoes.com.br/folhapmrafaelfernandes/menu.php,https://www.rafaelfernandes.rn.gov.br/
 2410603,RN,Rafael Godeiro,camara,9665,True,True,outra:lemarq.inf.br,endereço,https://transparencia.sispub.lemarq.inf.br/RNC112/2026/rh/transparencia/servidores,https://www.rafaelgodeiro.rn.leg.br/
@@ -7584,8 +7584,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2410801,RN,Riacho de Santana,prefeitura,4149,True,True,outra:municipioonline.com.br,endereço,https://municipioonline.com.br/rn/prefeitura/riachodesantana/cidadao/servidor,https://www.riachodesantana.rn.gov.br/
 2410900,RN,Riachuelo,camara,9723,True,True,outra:aossoftware.com.br,endereço,https://ecom.aossoftware.com.br/CM_RIACHUELO/Default.aspx?AcessoIndividual=LnkServidores,https://www.riachuelo.rn.leg.br/
 2410900,RN,Riachuelo,prefeitura,4154,False,False,scpi-terceiros,correção,http://6f3808a2283b.sn.mynetname.net:8076/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.riachuelo.rn.gov.br/
-2408953,RN,Rio do Fogo,camara,9779,True,True,site-camara,visita,https://cmriodofogo.rn.gov.br/portal-da-transparencia/?a=12&b=197&t=folha-de-pagamento-padrao-remuneratorio,https://cmriodofogo.rn.gov.br
-2408953,RN,Rio do Fogo,prefeitura,4210,True,True,site-proprio,endereço,https://riodofogo.rn.gov.br/portal-da-transparencia/?a=21&b=139&t=folha-de-pagamento-padrao-remuneratorio,https://riodofogo.rn.gov.br/
+2408953,RN,Rio do Fogo,camara,9779,True,True,sispublic,correção,https://cmriodofogo.rn.gov.br/portal-da-transparencia/?a=12&b=197&t=folha-de-pagamento-padrao-remuneratorio,https://cmriodofogo.rn.gov.br
+2408953,RN,Rio do Fogo,prefeitura,4210,True,True,sispublic,correção,https://riodofogo.rn.gov.br/portal-da-transparencia/?a=21&b=139&t=folha-de-pagamento-padrao-remuneratorio,https://riodofogo.rn.gov.br/
 2411007,RN,Rodolfo Fernandes,camara,9828,True,True,outra:ageassessoria.com.br,endereço,https://cmrodolfofernandes.ageassessoria.com.br/c/4a4458b5-ad08-4851-9844-45057a48ceed,https://www.rodolfofernandes.rn.leg.br/
 2411007,RN,Rodolfo Fernandes,prefeitura,4259,True,True,outra:layoutsistemas.com.br,correção,https://transparencia.layoutsistemas.com.br/?codigo_entidade=682501,https://www.rodolfofernandes.rn.gov.br/
 2411106,RN,Ruy Barbosa,camara,9861,True,False,top-solutions-rn,endereço,https://cmruybarbosarn.transparencia.topsolutionsrn.com.br/arquivos/servidores,https://cmruybarbosa.rn.gov.br/
@@ -7599,11 +7599,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2411429,RN,Santana do Seridó,camara,10043,True,True,outra:ageassessoria.com.br,endereço,https://cmsantanadoserido.ageassessoria.com.br/c/a3571f71-70a6-4400-83e8-133ac5f31d66,https://www.santanadoserido.rn.leg.br/
 2411429,RN,Santana do Seridó,prefeitura,4474,True,True,top-solutions-rn,endereço,https://pmsantanaseridorn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.pmsantanadoserido.rn.gov.br/
 2411502,RN,Santo Antônio,camara,10105,True,True,outra:damsete.com.br,endereço,http://www.damsete.com.br/portal_transparencia/empresa/08539819000133,https://santoantonio.rn.leg.br
-2411502,RN,Santo Antônio,prefeitura,4536,True,True,site-proprio,endereço,https://santoantonio.rn.gov.br/portal-da-transparencia/?a=43&t=folha-de-pagamento,https://santoantonio.rn.gov.br/
+2411502,RN,Santo Antônio,prefeitura,4536,True,True,sispublic,correção,https://santoantonio.rn.gov.br/portal-da-transparencia/?a=43&t=folha-de-pagamento,https://santoantonio.rn.gov.br/
 2413102,RN,Senador Elói de Souza,camara,10534,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/241310202/fon/listar-por/funcionarios/202401,https://www.senadoreloidesouza.rn.leg.br/
 2413102,RN,Senador Elói de Souza,prefeitura,4965,True,True,site-proprio,endereço,https://senadoreloidesouza.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php,https://senadoreloidesouza.rn.gov.br/transparencia.php
-2413201,RN,Senador Georgino Avelino,camara,10536,True,True,site-camara,endereço,https://senadorgeorginoavelino.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://senadorgeorginoavelino.rn.leg.br/
-2413201,RN,Senador Georgino Avelino,prefeitura,4967,True,True,site-proprio,endereço,https://pmsenadorgeorginoavelino.rn.gov.br/portal-da-transparencia/?a=13&b=151&t=folha-de-pagamento-padrao-remuneratorio,https://pmsenadorgeorginoavelino.rn.gov.br/
+2413201,RN,Senador Georgino Avelino,camara,10536,True,True,sispublic,correção,https://senadorgeorginoavelino.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://senadorgeorginoavelino.rn.leg.br/
+2413201,RN,Senador Georgino Avelino,prefeitura,4967,True,True,sispublic,correção,https://pmsenadorgeorginoavelino.rn.gov.br/portal-da-transparencia/?a=13&b=151&t=folha-de-pagamento-padrao-remuneratorio,https://pmsenadorgeorginoavelino.rn.gov.br/
 2410306,RN,Serra Caiada,camara,10565,True,True,top-solutions-rn,endereço,https://cmserracaiadarn.transparencia.topsolutionsrn.com.br/servidores,https://cmserracaiada.rn.gov.br/
 2410306,RN,Serra Caiada,prefeitura,4996,True,True,assesi,assinatura,https://www.serracaiada.rn.gov.br/servidores_nominal.php,https://www.serracaiada.rn.gov.br/
 2413409,RN,Serra Negra do Norte,camara,10578,True,True,top-solutions-rn,endereço,https://cmserranegranortern.transparencia.topsolutionsrn.com.br/servidores,https://cmserranegradonorte.rn.gov.br/
@@ -7612,14 +7612,14 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2413300,RN,Serra de São Bento,prefeitura,4999,True,True,governo-transparente,endereço,https://www.governotransparente.com.br/transparencia/folha/68699490,https://serradesaobento.rn.gov.br/
 2413359,RN,Serra do Mel,camara,10569,True,True,outra:lemarq.inf.br,endereço,https://cmserramel.portalfolha.lemarq.inf.br/remuneracoes,https://www.serradomel.rn.leg.br/
 2413359,RN,Serra do Mel,prefeitura,5000,True,True,outra:lemarq.inf.br,endereço,https://transparenciarh.lemarq.inf.br/00_treemenu/?rhportal_empresa=16,https://serradomel.rn.gov.br/
-2413508,RN,Serrinha,camara,10590,True,True,site-proprio,endereço,https://camserrinha.rn.gov.br/portal-da-transparencia/?a=12&b=12&t=folha-de-pagamento,https://camserrinha.rn.gov.br/
+2413508,RN,Serrinha,camara,10590,True,True,sispublic,correção,https://camserrinha.rn.gov.br/portal-da-transparencia/?a=12&b=12&t=folha-de-pagamento,https://camserrinha.rn.gov.br/
 2413508,RN,Serrinha,prefeitura,5021,False,False,site-proprio,endereço,https://www.serrinha.rn.gov.br/transparencia/servidor,https://serrinha.rn.gov.br/
 2413557,RN,Serrinha dos Pintos,camara,10592,True,True,outra:portaldcsolucoes.com.br,endereço,https://portaldcsolucoes.com.br/folhacmserrinha/consulta_folhas_list.php?orderby=dAno%3BdMES,https://serrinhadospintos.rn.leg.br/
 2413557,RN,Serrinha dos Pintos,prefeitura,5023,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/prefeitura/serrinhadospintos/cidadao/servidor,https://serrinhadospintos.rn.gov.br/
 2413607,RN,Severiano Melo,camara,10609,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/inicio,https://camaraseverianomelo.rn.gov.br/
 2413607,RN,Severiano Melo,prefeitura,5040,True,False,site-proprio,endereço,https://severianomelo.rn.gov.br/portaria.php,https://severianomelo.rn.gov.br/
 2411601,RN,São Bento do Norte,camara,10157,False,False,top-solutions-rn,endereço,https://cmsaobentonortern.transparencia.topsolutionsrn.com.br/servidores,https://cmsaobentodonorte.rn.gov.br/
-2411601,RN,São Bento do Norte,prefeitura,4588,True,True,site-proprio,endereço,https://saobentodonorte.rn.gov.br/transparencia-municipal/?a=13&b=132&t=folha-de-pagamento-padrao-remuneratorio,https://saobentodonorte.rn.gov.br/
+2411601,RN,São Bento do Norte,prefeitura,4588,True,True,sispublic,correção,https://saobentodonorte.rn.gov.br/transparencia-municipal/?a=13&b=132&t=folha-de-pagamento-padrao-remuneratorio,https://saobentodonorte.rn.gov.br/
 2411700,RN,São Bento do Trairí,camara,10161,True,True,top-solutions-rn,endereço,https://cmsaobentotrairirn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.saobentodotrairi.rn.leg.br/
 2411700,RN,São Bento do Trairí,prefeitura,4592,True,True,top-solutions-rn,endereço,https://pmsaobentotrairirn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.pmsbt.rn.gov.br
 2411809,RN,São Fernando,camara,10204,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo,https://www.cmsaofernando.rn.gov.br/
@@ -7628,8 +7628,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2411908,RN,São Francisco do Oeste,prefeitura,4653,True,False,layout,assinatura,https://saofranciscodooeste.rn.gov.br/planoscargos.php,https://saofranciscodooeste.rn.gov.br/
 2412005,RN,São Gonçalo do Amarante,camara,10238,True,True,outra:lemarq.inf.br,correção,https://portalfolha.lemarq.inf.br,https://cmsga.rn.gov.br/#/
 2412005,RN,São Gonçalo do Amarante,prefeitura,4669,True,True,assesi,assinatura,https://www.saogoncalo.rn.gov.br/folhadepagamento.php,https://saogoncalo.rn.gov.br/
-2412203,RN,São José de Mipibu,camara,10325,True,True,site-camara,endereço,https://saojosedemipibu.rn.leg.br/portal-da-transparencia/?a=16&b=173&t=folha-de-pagamento-padrao-remuneratorio,https://saojosedemipibu.rn.leg.br/
-2412203,RN,São José de Mipibu,prefeitura,4756,False,False,site-proprio,endereço,https://saojosedemipibu.rn.gov.br/portal-da-transparencia/?a=13&b=13&t=folha-de-pagamento,https://saojosedemipibu.rn.gov.br/
+2412203,RN,São José de Mipibu,camara,10325,True,True,sispublic,correção,https://saojosedemipibu.rn.leg.br/portal-da-transparencia/?a=16&b=173&t=folha-de-pagamento-padrao-remuneratorio,https://saojosedemipibu.rn.leg.br/
+2412203,RN,São José de Mipibu,prefeitura,4756,False,False,sispublic,correção,https://saojosedemipibu.rn.gov.br/portal-da-transparencia/?a=13&b=13&t=folha-de-pagamento,https://saojosedemipibu.rn.gov.br/
 2412302,RN,São José do Campestre,camara,10336,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/241230202/foff/listar-por/funcionarios/202602/0/0/2,https://camarasjc.rn.gov.br/#
 2412302,RN,São José do Campestre,prefeitura,4767,True,True,top-solutions-rn,endereço,https://pmsaojosecampestrern.transparencia.topsolutionsrn.com.br/servidores,https://saojosedocampestre.rn.gov.br/
 2412401,RN,São José do Seridó,camara,10362,True,True,outra:lemarq.inf.br,endereço,https://cmsjserido.portalfolha.lemarq.inf.br/remuneracoes,https://www.saojosedoserido.rn.leg.br/
@@ -7638,7 +7638,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2412104,RN,São João do Sabugi,prefeitura,4724,False,False,fiorilli,endereço,http://pmfinancas.viafibrapb.com:8079/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://saojoaodosabugi.rn.gov.br/
 2412500,RN,São Miguel,camara,10398,True,True,assesi,assinatura,https://www.camarasaomiguel.rn.gov.br/recursoshumanos?ano=2026&mes=04FN,https://camarasaomiguel.rn.gov.br/
 2412500,RN,São Miguel,prefeitura,4829,True,True,site-proprio,endereço,https://www.saomiguel.rn.gov.br/folhadepagamento.php,https://www.saomiguel.rn.gov.br/
-2412559,RN,São Miguel do Gostoso,camara,10409,True,True,site-proprio,endereço,https://cmsaomigueldogostoso.rn.gov.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://cmsaomigueldogostoso.rn.gov.br/
+2412559,RN,São Miguel do Gostoso,camara,10409,True,True,sispublic,correção,https://saomigueldogostoso.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://cmsaomigueldogostoso.rn.gov.br/
 2412559,RN,São Miguel do Gostoso,prefeitura,4840,True,True,top-solutions-rn,endereço,https://pmsaomiguelgostosorn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://site.saomigueldogostoso.rn.gov.br/
 2412609,RN,São Paulo do Potengi,camara,10424,True,True,top-solutions-rn,endereço,https://cmsaopaulopotengirn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://camaraspp.rn.gov.br/
 2412609,RN,São Paulo do Potengi,prefeitura,4855,True,True,top-solutions-rn,endereço,https://pmsaopaulopotengirn.transparencia.topsolutionsrn.com.br/servidores,https://saopaulodopotengi.rn.gov.br/

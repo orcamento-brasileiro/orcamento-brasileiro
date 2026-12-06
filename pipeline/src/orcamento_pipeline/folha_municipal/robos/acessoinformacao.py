@@ -5,7 +5,8 @@ A página "Folha de Pessoal" lê um pedaço de HTML, sem captcha nem login:
 `<base>/wp-includes/ExternalApps/FolhaPagamentos/data.php?_f[search]=1&_f[funcao]=PREFEIT&_f[mes_referencia]=10
 &_f[ano_referencia]=2026` (a base é `https://<host>/<uf>/<cidade>`). O filtro de cargo é por trecho ("PREFEIT" traz o
 prefeito e o vice); a tabela tem Funcionário, Cargo, Lotação, Mês de Referência, Salário Bruto, Previdência e
-Salário Líquido, em páginas (`page=N`). Embaixo de cada linha há um bloco escondido com parte do CPF, vínculo e
+Salário Líquido, em páginas (`page=N`). O mesmo WordPress está também no domínio do próprio órgão (Câmaras de
+Macajuba, Laje e Aratuípe, Prefeitura de Tucano...), com o `data.php` na raiz do site. Embaixo de cada linha há um bloco escondido com parte do CPF, vínculo e
 admissão: o robô não lê esse bloco.
 """
 
@@ -26,9 +27,14 @@ ABREV = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "
 def base(link: str) -> str:
     u = urllib.parse.urlsplit((link or "").strip())
     partes = [p for p in u.path.split("/") if p]
-    if "acessoinformacao" not in u.netloc or len(partes) < 2:
+    if re.fullmatch(r"(www\.)?acessoinformacao\.(com|org)\.br", u.netloc):
+        if len(partes) < 2:
+            raise SemConsulta(f"o link não é do portal Acesso à Informação: {link}")
+        return f"{u.scheme}://{u.netloc}/{partes[0]}/{partes[1]}"
+    if not u.netloc:
         raise SemConsulta(f"o link não é do portal Acesso à Informação: {link}")
-    return f"{u.scheme}://{u.netloc}/{partes[0]}/{partes[1]}"
+    # o mesmo WordPress no domínio do órgão (camaramacajuba.ba.gov.br, acessoainformacao.tucano.ba.gov.br...)
+    return f"{u.scheme or 'https'}://{u.netloc}"
 
 
 def ler(pagina: str) -> list[dict]:

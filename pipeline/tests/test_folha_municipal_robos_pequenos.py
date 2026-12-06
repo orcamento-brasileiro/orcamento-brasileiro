@@ -154,6 +154,8 @@ class TestTabelas(unittest.TestCase):
                                                          "ref": "Out/2026"}])
         self.assertEqual(acessoinformacao.base("https://www.acessoinformacao.com.br/ba/jacobina/folha-de-pessoal/"),
                          "https://www.acessoinformacao.com.br/ba/jacobina")
+        self.assertEqual(acessoinformacao.base("https://camaramacajuba.ba.gov.br/folha-de-pessoal"),
+                         "https://camaramacajuba.ba.gov.br")   # o mesmo WordPress no domínio do órgão
         s = SessaoFalsa({"mes_referencia%5D=10": pagina, "data.php": pagina.replace("Out/2026", "Out/2026")})
         linhas, r = acessoinformacao.coletar(orgao(link="https://acessoinformacao.org.br/ba/x/folha"), 12, s)
         self.assertEqual([x.competencia for x in linhas], ["2026-10"])   # os outros meses devolvem outubro: ficam fora

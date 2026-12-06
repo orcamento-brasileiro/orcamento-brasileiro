@@ -132,7 +132,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2704104,AL,Lagoa da Canoa,camara,8247,False,False,legislativo-al,correção,http://lagoadacanoa.al.leg.br/servidores,https://www.lagoadacanoa.al.leg.br
 2704104,AL,Lagoa da Canoa,prefeitura,2678,False,False,site-proprio,correção,https://transparencia.lagoadacanoa.al.gov.br/servidores/,https://lagoadacanoa.al.gov.br
 2704203,AL,Limoeiro de Anadia,camara,,,,outra:jpcms.com.br,correção,http://www.limoeirodeanadia.al.leg.br/lai/12/categoria/2595/Folha-de-Pagamento,https://limoeirodeanadia.al.leg.br/
-2704203,AL,Limoeiro de Anadia,prefeitura,2776,True,True,site-proprio,endereço,https://www.limoeirodeanadia.al.gov.br/pagina/5/folha-de-pagamentos,https://www.limoeirodeanadia.al.gov.br/
+2704203,AL,Limoeiro de Anadia,prefeitura,2776,True,True,publicfolha,correção,https://limoeirodeanadia.al.gov.br/public/folha/index.php,https://www.limoeirodeanadia.al.gov.br/
 2704302,AL,Maceió,camara,8407,True,True,maceio,correção,https://www.maceio.al.leg.br/transparencia/portal/salarios-subsidiosx,https://www.maceio.al.leg.br/
 2704302,AL,Maceió,prefeitura,2838,True,True,maceio,correção,https://portal.transparencia.maceio.al.gov.br/portal/#/pessoal/remuneracao,https://maceio.al.gov.br/
 2704401,AL,Major Isidoro,camara,8434,True,True,legislativo-al,correção,https://majorisidoro.al.leg.br/servidores,https://www.majorisidoro.al.leg.br/
@@ -453,7 +453,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2902203,BA,Aramari,prefeitura,324,True,True,outra:io.org.br,correção,https://transparencia.aramari.ba.gov.br/cargos,https://www.aramari.ba.gov.br/site
 2902252,BA,Arataca,camara,5922,False,False,portaltp,correção,https://cmarataca-ba.portaltp.com.br/,https://www.camaraarataca.ba.gov.br/
 2902252,BA,Arataca,prefeitura,353,True,True,outra:io.org.br,correção,https://transparencia.arataca.ba.gov.br/cargos,https://www.arataca.ba.gov.br/
-2902302,BA,Aratuípe,camara,5925,False,False,site-proprio,endereço,https://camaraaratuipe.ba.gov.br/#acessoinformacao,https://camaraaratuipe.ba.gov.br/
+2902302,BA,Aratuípe,camara,5925,False,False,outra:acessoinformacao.com.br,correção,https://camaraaratuipe.ba.gov.br/folha-de-pessoal,https://camaraaratuipe.ba.gov.br/
 2902302,BA,Aratuípe,prefeitura,356,True,True,outra:io.org.br,correção,https://transparencia.aratuipe.ba.gov.br/cargos,https://www.aratuipe.ba.gov.br/
 2902054,BA,Araçás,camara,,,,outra:io.org.br,correção,https://www.camaraaracas.ba.gov.br/,https://www.camaraaracas.ba.gov.br/
 2902054,BA,Araçás,prefeitura,297,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_aracas,https://www.aracas.ba.gov.br/
@@ -844,7 +844,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2918704,BA,Lafaiete Coutinho,prefeitura,2671,True,True,outra:radarpublico.com,endereço,https://lc131.radarpublico.com/portal.php?nomeentidade=pm_lcoutinho&modulo=pagamentoservidor,https://transparencia.lafaietecoutinho.ba.gov.br/homepage
 2918753,BA,Lagoa Real,camara,8273,True,True,outra:solarinfo.com.br,endereço,https://portaldatransparencia.solarinfo.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=20&dataConnection=PM_Lagoa_Real&numerotc=638,https://lagoareal.ba.leg.br/
 2918753,BA,Lagoa Real,prefeitura,2704,True,True,outra:sistemasonline.net.br,endereço,https://portaldatransparencia.sistemasonline.net.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Lagoa_Real&numerotc=223,https://lagoareal.ba.gov.br/
-2918803,BA,Laje,camara,8287,False,False,site-proprio,endereço,https://camaralaje.ba.gov.br/folha-de-pessoal,https://camaralaje.ba.gov.br/
+2918803,BA,Laje,camara,8287,False,False,outra:acessoinformacao.com.br,correção,https://camaralaje.ba.gov.br/folha-de-pessoal,https://camaralaje.ba.gov.br/
 2918803,BA,Laje,prefeitura,,,,outra:acessoinformacao.com.br,correção,https://laje.ba.gov.br/folha-de-pessoal,https://laje.ba.gov.br/
 2919009,BA,Lajedinho,camara,,,,outra:municipioonline.com.br,correção,https://municipioonline.com.br/ba/cm/lajedinho/cidadao/servidor,https://www.camaralajedinho.ba.gov.br/
 2919009,BA,Lajedinho,prefeitura,2725,True,True,outra:io.org.br,correção,https://transparencia.lajedinho.ba.gov.br/servidores,https://www.lajedinho.ba.gov.br/
@@ -866,7 +866,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2919504,BA,Livramento de Nossa Senhora,prefeitura,2787,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_livramento,https://www.livramentodenossasenhora.ba.gov.br/
 2919553,BA,Luís Eduardo Magalhães,camara,8378,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cmlem,https://cmlem.ba.gov.br/
 2919553,BA,Luís Eduardo Magalhães,prefeitura,2809,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_lem,https://www.luiseduardomagalhaes.ba.gov.br/
-2919603,BA,Macajuba,camara,8396,True,True,site-proprio,endereço,https://camaramacajuba.ba.gov.br/folha-de-pessoal,https://camaramacajuba.ba.gov.br/
+2919603,BA,Macajuba,camara,8396,True,True,outra:acessoinformacao.com.br,correção,https://camaramacajuba.ba.gov.br/folha-de-pessoal,https://camaramacajuba.ba.gov.br/
 2919603,BA,Macajuba,prefeitura,2827,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_macajuba,https://macajuba.ba.gov.br/#
 2919702,BA,Macarani,camara,,,,fora-do-ar,correção,https://www.cmmacarani.ba.gov.br/,https://www.cmmacarani.ba.gov.br/
 2919702,BA,Macarani,prefeitura,,,,site-proprio,correção,https://www.macarani.ba.gov.br/,https://www.macarani.ba.gov.br/
@@ -1180,7 +1180,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2931806,BA,Tremedal,camara,10845,True,True,outra:transparencia.net.br,endereço,https://www.transparencia.net.br/portal/2024/pessoal/folha,https://www.camaratremedal.ba.gov.br/
 2931806,BA,Tremedal,prefeitura,5276,True,False,sem-consulta,correção,https://portalgov.srv.br/transparencia/public/prefeitura-tremedal/despesas/folha-pagamento,https://tremedal.ba.gov.br/
 2931905,BA,Tucano,camara,10877,True,True,outra:io.org.br,correção,https://transparencia.camaratucano.ba.gov.br/cargos,https://www.camaratucano.ba.gov.br/
-2931905,BA,Tucano,prefeitura,5308,True,True,site-proprio,endereço,https://acessoainformacao.tucano.ba.gov.br/folha-de-pessoal,https://www.tucano.ba.gov.br/
+2931905,BA,Tucano,prefeitura,5308,True,True,outra:acessoinformacao.com.br,correção,https://acessoainformacao.tucano.ba.gov.br/folha-de-pessoal,https://www.tucano.ba.gov.br/
 2932002,BA,Uauá,camara,10915,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_uaua,https://www.camarauaua.ba.gov.br/
 2932002,BA,Uauá,prefeitura,5346,True,True,fator,assinatura,https://www.uaua.ba.gov.br/pagina/10/folha-de-pagamento,https://www.uaua.ba.gov.br
 2932200,BA,Ubaitaba,camara,,,,outra:io.org.br,correção,https://www.camaraubaitaba.ba.gov.br/,https://www.camaraubaitaba.ba.gov.br/
@@ -10667,7 +10667,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3549003,SP,São Francisco,prefeitura,4639,False,False,fiorilli,correção,http://45.175.170.67:5656/Transparencia/?AcessoIndividual=LnkServidores,https://www.saofrancisco.sp.gov.br/
 3549409,SP,São Joaquim da Barra,camara,10302,True,True,fiorilli,correção,https://gam.saojoaquimdabarra.sp.gov.br:879/Transparenciacamara/,https://www.camarasaojoaquimdabarra.sp.gov.br/
 3549409,SP,São Joaquim da Barra,prefeitura,4733,True,True,fiorilli,correção,https://gam.saojoaquimdabarra.sp.gov.br:879/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.saojoaquimdabarra.sp.gov.br/index
-3549508,SP,São José da Bela Vista,camara,10311,True,True,site-proprio,endereço,https://www.camarasjbelavista.sp.gov.br/,https://www.camarasjbelavista.sp.gov.br/
+3549508,SP,São José da Bela Vista,camara,10311,True,True,outra:acessoinformacao.com.br,correção,https://camarasjbelavista.sp.gov.br/folha-de-pessoal,https://www.camarasjbelavista.sp.gov.br/
 3549508,SP,São José da Bela Vista,prefeitura,4742,True,True,site-proprio,endereço,https://app.sjbelavista.sp.gov.br/transparencia/020000/#/transparencia/portal,https://saojosedabelavista.sp.gov.br/
 3549607,SP,São José do Barreiro,camara,10331,True,False,betha,endereço,https://e-gov.betha.com.br/transparencia/01037-154/con_servidoresefetivos.faces?mun=3Zf5gpktMUTFw_DMnTzq3p1at_z8ET-z,https://www.saojosedobarreiro.sp.leg.br/
 3549607,SP,São José do Barreiro,prefeitura,4762,True,True,betha,endereço,https://e-gov.betha.com.br/transparencia/01037-172/con_servidoresefetivos.faces,https://www.saojosedobarreiro.sp.gov.br/

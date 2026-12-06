@@ -5934,7 +5934,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2200301,PI,Alto Longá,camara,5725,True,True,sts,assinatura,https://transparencia.altolonga.pi.leg.br/altolonga,https://altolonga.pi.leg.br/altolonga
 2200301,PI,Alto Longá,prefeitura,156,True,True,site-proprio,endereço,https://transparencia.altolonga.pi.gov.br/#!/tabela/ServidorFolha/listar,https://altolonga.pi.gov.br/
 2200400,PI,Altos,camara,5736,True,True,fiorilli,assinatura,https://altos.pi.leg.br/transparencia/servidores,https://altos.pi.leg.br
-2200400,PI,Altos,prefeitura,167,True,True,site-proprio,endereço,https://transparencia.altos.pi.gov.br/v2/servidores/210881,https://altos.pi.gov.br/
+2200400,PI,Altos,prefeitura,167,True,True,portalv2pi,correção,https://transparencia.altos.pi.gov.br/v2/servidores,https://altos.pi.gov.br/
 2200459,PI,Alvorada do Gurguéia,camara,5751,True,True,site-camara,endereço,https://transparencia.alvoradadogurgueia.pi.leg.br/public/human-resources,https://alvoradadogurgueia.pi.leg.br/
 2200459,PI,Alvorada do Gurguéia,prefeitura,182,True,True,sts,assinatura,http://transparencia.alvoradadogurgueia.pi.gov.br/alvoradadogurgueia/servidores,https://www.alvoradadogurgueia.pi.gov.br/
 2200509,PI,Amarante,camara,5762,True,True,sts,assinatura,https://amarante.pi.leg.br/camaraamarante/servidores,https://amarante.pi.leg.br/camaraamarante/transparencia
@@ -5959,12 +5959,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2201150,PI,Baixa Grande do Ribeiro,prefeitura,459,True,True,outra:appm.org.br,endereço,https://transparencia.appm.org.br/baixagrandedoribeiro/servidores?situacao_status=A,https://baixagrandedoribeiro.pi.gov.br/index/
 2201176,PI,Barra D'Alcântara,camara,6080,False,False,fiorilli,correção,https://sistemas.barradalcantara.pi.gov.br/cmbarradalcantara/,https://barradalcantara.pi.leg.br/
 2201176,PI,Barra D'Alcântara,prefeitura,511,True,True,fiorilli,correção,https://sistemas.barradalcantara.pi.gov.br/pmbarradalcantara/?AcessoIndividual=LnkServidores,https://barradalcantara.pi.gov.br/
-2201200,PI,Barras,camara,6107,True,True,site-camara,endereço,https://transparencia.barras.pi.leg.br/v2/servidores,https://barras.pi.leg.br/
+2201200,PI,Barras,camara,6107,True,True,portalv2pi,correção,https://transparencia.barras.pi.leg.br/v2/servidores,https://barras.pi.leg.br/
 2201200,PI,Barras,prefeitura,538,True,True,site-proprio,endereço,https://transparencia.barras.pi.gov.br/#!/tabela/ServidorFolha/listar,https://www.barras.pi.gov.br/
 2201309,PI,Barreiras do Piauí,camara,6111,False,False,site-camara,correção,https://transparencia.camarabarreirasdopiaui.pi.gov.br/servidores,https://barreirasdopiaui.pi.leg.br/
 2201309,PI,Barreiras do Piauí,prefeitura,542,True,True,fiorilli,correção,http://scpi.transparencia.barreirasdopiaui.pi.gov.br/pm-barreiras-do-piaui/,https://barreirasdopiaui.pi.gov.br/
 2201408,PI,Barro Duro,camara,6121,True,True,nucleogov,assinatura,https://acessoainformacao.barroduro.pi.leg.br/cidadao/transparencia/servidores_frl,https://barroduro.pi.leg.br/
-2201408,PI,Barro Duro,prefeitura,552,True,True,site-proprio,endereço,https://transparencia.barroduro.pi.gov.br/v2/servidores/29968,https://barroduro.pi.gov.br/
+2201408,PI,Barro Duro,prefeitura,552,True,True,portalv2pi,correção,https://transparencia.barroduro.pi.gov.br/v2/servidores,https://barroduro.pi.gov.br/
 2201507,PI,Batalha,camara,6131,True,True,site-camara,endereço,https://transparencia.batalha.pi.leg.br/#!/tabela/ServidorFolha/listar,https://www.batalha.pi.leg.br/
 2201507,PI,Batalha,prefeitura,562,True,True,fora-do-ar,visita,https://transparencia.batalha.pi.gov.br/batalha/servidores,https://batalha.pi.gov.br/batalha
 2201556,PI,Bela Vista do Piauí,camara,6147,True,True,site-camara,endereço,https://belavista.pi.leg.br/index.php/transparencia/servidores/folha-de-pagamento,https://belavista.pi.leg.br/
@@ -5999,7 +5999,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2202026,PI,Buriti dos Montes,prefeitura,805,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=BURITI_DOS_MONTES,http://buritidosmontes.pi.gov.br
 2202059,PI,Cabeceiras do Piauí,camara,6392,False,False,fiorilli,assinatura,https://transparencia.cabeceirasdopiaui.pi.leg.br/servidores,https://cabeceirasdopiaui.pi.leg.br/
 2202059,PI,Cabeceiras do Piauí,prefeitura,823,False,False,fora-do-ar,visita,http://transparencia.cabeceirasdopiaui.pi.gov.br/servidores,https://www.cabeceirasdopiaui.pi.gov.br/
-2202075,PI,Cajazeiras do Piauí,camara,6464,True,True,site-camara,endereço,https://transparencia.cajazeirasdopiaui.pi.leg.br/v2/servidores,https://cajazeirasdopiaui.pi.leg.br/
+2202075,PI,Cajazeiras do Piauí,camara,6464,True,True,portalv2pi,correção,https://transparencia.cajazeirasdopiaui.pi.leg.br/v2/servidores,https://cajazeirasdopiaui.pi.leg.br/
 2202075,PI,Cajazeiras do Piauí,prefeitura,895,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/PMCAJAZEIRASPI/Default.aspx?AcessoIndividual=LnkServidores,https://cajazeirasdopiaui.pi.gov.br/
 2202083,PI,Cajueiro da Praia,camara,6468,True,False,interlegis,assinatura,https://www.cajueirodapraia.pi.leg.br/transparencia/recursos-humanos,https://www.cajueirodapraia.pi.leg.br/
 2202083,PI,Cajueiro da Praia,prefeitura,899,True,True,fiorilli,correção,https://scpi.transparencia.cajueirodapraia.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://cajueirodapraia.pi.gov.br/
@@ -6011,13 +6011,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2202117,PI,Campo Alegre do Fidalgo,prefeitura,958,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/pmcampoalegredofidalgo/?AcessoIndividual=LnkServidores,https://campoalegredofidalgo.pi.gov.br/
 2202133,PI,Campo Grande do Piauí,camara,6542,True,True,site-camara,endereço,https://transparencia.campograndedopiaui.pi.leg.br/#!/tabela/ServidorFolha/ver,https://www.campograndedopiaui.pi.leg.br/
 2202133,PI,Campo Grande do Piauí,prefeitura,973,True,True,outra:acessoainformacao.org,endereço,https://transparencia.acessoainformacao.org/campograndedopiaui/servidores?situacao_status=A,https://campograndedopiaui.pi.gov.br/
-2202174,PI,Campo Largo do Piauí,camara,6544,True,True,site-proprio,endereço,https://transparencia.camaracampolargodopiaui.pi.gov.br/v2/servidores,https://camaracampolargodopiaui.pi.gov.br/
-2202174,PI,Campo Largo do Piauí,prefeitura,975,True,True,site-proprio,endereço,https://transparencia.campolargo.pi.gov.br/v2/servidores,https://campolargo.pi.gov.br/
+2202174,PI,Campo Largo do Piauí,camara,6544,True,True,portalv2pi,correção,https://transparencia.camaracampolargodopiaui.pi.gov.br/v2/servidores,https://camaracampolargodopiaui.pi.gov.br/
+2202174,PI,Campo Largo do Piauí,prefeitura,975,True,True,portalv2pi,correção,https://transparencia.campolargo.pi.gov.br/v2/servidores,https://campolargo.pi.gov.br/
 2202208,PI,Campo Maior,camara,6548,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-campo-maior,https://campomaior.pi.leg.br/
 2202208,PI,Campo Maior,prefeitura,979,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/servidor_pensionista_listar.xhtml?p=CAMPO_MAIOR,https://administracaotransparente.com.br/portaltransparencia/?p=campo_maior
 2202251,PI,Canavieira,camara,6579,True,True,sts,assinatura,https://canavieira.pi.leg.br/camaracanavieira/servidores,https://canavieira.pi.leg.br/camaracanavieira
 2202251,PI,Canavieira,prefeitura,1010,True,True,fora-do-ar,visita,https://transparencia.canavieira.pi.gov.br/canavieira/servidores,https://canavieira.pi.gov.br/canavieira
-2202307,PI,Canto do Buriti,camara,6612,True,True,site-camara,endereço,https://transparencia.cantodoburiti.pi.leg.br/v2/servidores,https://cantodoburiti.pi.leg.br/
+2202307,PI,Canto do Buriti,camara,6612,True,True,portalv2pi,correção,https://transparencia.cantodoburiti.pi.leg.br/v2/servidores,https://cantodoburiti.pi.leg.br/
 2202307,PI,Canto do Buriti,prefeitura,1043,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=CANTO_DO_BURITI,https://www.cantodoburiti.pi.gov.br/
 2202455,PI,Capitão Gervásio Oliveira,camara,6644,True,True,sts,assinatura,https://capitaogervasiooliveira.pi.leg.br/capitaogervasiooliveira/servidores,https://capitaogervasiooliveira.pi.leg.br/capitaogervasiooliveira
 2202455,PI,Capitão Gervásio Oliveira,prefeitura,1075,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-capitao-gervasio-oliveira,https://capitaogervasiooliveira.pi.gov.br/
@@ -6061,8 +6061,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2203230,PI,Currais,prefeitura,1511,True,True,sts,assinatura,https://transparencia.currais.pi.gov.br/currais/servidores?situacao_status=A,https://currais.pi.gov.br
 2203271,PI,Curral Novo do Piauí,camara,7086,True,True,fora-do-ar,visita,https://curralnovodopiaui.pi.leg.br/curralnovodopiaui/servidores,https://curralnovodopiaui.pi.leg.br/curralnovodopiaui
 2203271,PI,Curral Novo do Piauí,prefeitura,1517,True,True,sts,assinatura,https://transparencia.curralnovo.pi.gov.br/curralnovo/servidores,https://curralnovo.pi.gov.br/curralnovo/portalnoticias
-2203255,PI,Curralinhos,camara,7085,False,False,site-camara,correção,https://transparencia.curralinhos.pi.leg.br/v2/servidores,https://curralinhos.pi.leg.br/
-2203255,PI,Curralinhos,prefeitura,1516,True,True,site-proprio,endereço,https://transparencia.curralinhos.pi.gov.br/v2/servidores,https://curralinhos.pi.gov.br/
+2203255,PI,Curralinhos,camara,7085,False,False,portalv2pi,correção,https://transparencia.curralinhos.pi.leg.br/v2/servidores,https://curralinhos.pi.leg.br/
+2203255,PI,Curralinhos,prefeitura,1516,True,True,portalv2pi,correção,https://transparencia.curralinhos.pi.gov.br/v2/servidores,https://curralinhos.pi.gov.br/
 2203305,PI,Demerval Lobão,camara,7108,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-demerval-lobao,https://www.demervallobao.pi.leg.br/
 2203305,PI,Demerval Lobão,prefeitura,1539,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-demerval-lobao,https://demervallobao.pi.gov.br/
 2203354,PI,Dirceu Arcoverde,camara,7135,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/cmdirceuarcoverde/?AcessoIndividual=LnkServidores,https://dirceuarcoverde.pi.leg.br/
@@ -6075,8 +6075,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2203420,PI,Domingos Mourão,prefeitura,1598,True,True,sts,assinatura,https://transparencia.domingosmourao.pi.gov.br/domingosmourao/servidores,https://domingosmourao.pi.gov.br/domingosmourao/portalnoticias
 2203503,PI,Elesbão Veloso,camara,7217,True,True,fiorilli,correção,https://scpi.transparencia.elesbaoveloso.pi.leg.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.elesbaoveloso.pi.leg.br/
 2203503,PI,Elesbão Veloso,prefeitura,1648,True,True,fora-do-ar,visita,https://transparencia.elesbaoveloso.pi.gov.br/transparencia/,https://elesbaoveloso.pi.gov.br/
-2203602,PI,Eliseu Martins,camara,7219,True,False,site-camara,endereço,https://transparencia.eliseumartins.pi.leg.br/v2/servidores,https://eliseumartins.pi.leg.br/
-2203602,PI,Eliseu Martins,prefeitura,1650,True,True,site-proprio,endereço,https://transparencia.eliseumartins.pi.gov.br/v2/servidores,https://eliseumartins.pi.gov.br/
+2203602,PI,Eliseu Martins,camara,7219,True,False,portalv2pi,correção,https://transparencia.eliseumartins.pi.leg.br/v2/servidores,https://eliseumartins.pi.leg.br/
+2203602,PI,Eliseu Martins,prefeitura,1650,True,True,portalv2pi,correção,https://transparencia.eliseumartins.pi.gov.br/v2/servidores,https://eliseumartins.pi.gov.br/
 2203701,PI,Esperantina,camara,7267,True,False,fiorilli,correção,http://177.107.22.134:8079/transparenciacamara/Default.aspx?AcessoIndividual=lnkReceitaExtraOrcamentaria,https://www.esperantina.pi.leg.br/
 2203701,PI,Esperantina,prefeitura,1698,True,True,fora-do-ar,visita,https://transparencia.esperantina.pi.gov.br/esperantina/servidores,https://esperantina.pi.gov.br/esperantina
 2203750,PI,Fartura do Piauí,camara,7314,True,True,sts,assinatura,https://farturadopiaui.pi.leg.br/camarafarturadopiaui/servidores?situacao_status=A,https://farturadopiaui.pi.leg.br/camarafarturadopiaui
@@ -6089,7 +6089,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2203909,PI,Floriano,prefeitura,1810,False,False,fora-do-ar,visita,https://transparencia.floriano.pi.gov.br/floriano/servidores?situacao_status=A,https://www.floriano.pi.gov.br/
 2204006,PI,Francinópolis,camara,7411,True,True,sts,assinatura,http://transparencia.francinopolis.pi.leg.br/francinopolis/servidores,https://francinopolis.pi.leg.br/francinopolis
 2204006,PI,Francinópolis,prefeitura,1842,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-francinopolis,https://francinopolis.pi.gov.br/
-2204105,PI,Francisco Ayres,camara,7413,True,True,site-proprio,endereço,https://transparencia.camarafranciscoayres.pi.gov.br/v2/servidores,https://camarafranciscoayres.pi.gov.br/
+2204105,PI,Francisco Ayres,camara,7413,True,True,portalv2pi,correção,https://transparencia.camarafranciscoayres.pi.gov.br/v2/servidores,https://camarafranciscoayres.pi.gov.br/
 2204105,PI,Francisco Ayres,prefeitura,1844,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-francisco-ayres,https://franciscoayres.pi.gov.br/
 2204154,PI,Francisco Macedo,camara,7418,True,True,sts,assinatura,https://franciscomacedo.pi.leg.br/camarafranciscomacedo/servidores,https://franciscomacedo.pi.leg.br/camarafranciscomacedo
 2204154,PI,Francisco Macedo,prefeitura,1849,True,True,fora-do-ar,visita,https://transparencia.franciscomacedo.pi.gov.br/franciscomacedo/transparencia/documentos/?layout=transparencia&tipo=24,https://transparencia.franciscomacedo.pi.gov.br/franciscomacedo/portaldatransparencia
@@ -6099,13 +6099,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2204303,PI,Fronteiras,prefeitura,1866,True,True,sts,assinatura,https://fronteiras.pi.gov.br/fronteiras/servidores,https://fronteiras.pi.gov.br/fronteiras/portalnoticias
 2204352,PI,Geminiano,camara,7465,True,True,site-camara,visita,https://geminiano.pi.leg.br/index.php/transparencia-inicio/servidores/folha-de-pagamento,https://geminiano.pi.leg.br/
 2204352,PI,Geminiano,prefeitura,1896,True,True,fiorilli,endereço,https://scpi.barrosesantos.com/PM_GEMINIANO/?AcessoIndividual=LnkServidores,https://geminiano.pi.gov.br/
-2204402,PI,Gilbués,camara,7476,True,True,site-camara,endereço,https://transparencia.gilbues.pi.leg.br/v2/servidores,https://gilbues.pi.leg.br/
+2204402,PI,Gilbués,camara,7476,True,True,portalv2pi,correção,https://transparencia.gilbues.pi.leg.br/v2/servidores,https://gilbues.pi.leg.br/
 2204402,PI,Gilbués,prefeitura,1907,False,False,fiorilli,correção,https://scpi.transparencia.gilbues.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.gilbues.pi.gov.br/
 2204501,PI,Guadalupe,camara,7544,False,False,nucleogov,correção,https://acessoainformacao.guadalupe.pi.leg.br/cidadao/transparencia/cidadao/transparencia/padraoremuneratorio,https://www.guadalupe.pi.leg.br/
 2204501,PI,Guadalupe,prefeitura,1975,True,True,fora-do-ar,visita,https://transparencia.guadalupe.pi.gov.br/guadalupe/servidores?situacao_status=A,https://transparencia.guadalupe.pi.gov.br/guadalupe/transparencia
 2204550,PI,Guaribas,camara,7600,True,True,sts,assinatura,https://guaribas.pi.leg.br/guaribas/servidores,https://guaribas.pi.leg.br/guaribas
 2204550,PI,Guaribas,prefeitura,2031,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=GUARIBAS,https://www.guaribas.pi.gov.br/
-2204600,PI,Hugo Napoleão,camara,7636,True,True,site-proprio,endereço,https://transparencia.camarahugonapoleao.pi.gov.br/v2/servidores,https://camarahugonapoleao.pi.gov.br/
+2204600,PI,Hugo Napoleão,camara,7636,True,True,portalv2pi,correção,https://transparencia.camarahugonapoleao.pi.gov.br/v2/servidores,https://camarahugonapoleao.pi.gov.br/
 2204600,PI,Hugo Napoleão,prefeitura,2067,True,True,site-proprio,endereço,https://hugonapoleao.pi.gov.br/transparencia/servidores,https://hugonapoleao.pi.gov.br/
 2204659,PI,Ilha Grande,camara,7737,False,False,outra:aossoftware.com.br,correção,https://transparencia.aossoftware.com.br/CMILHAGRANDE/,https://www.ilhagrande.pi.leg.br/
 2204659,PI,Ilha Grande,prefeitura,2168,True,True,fora-do-ar,visita,https://transparencia.ilhagrande.pi.gov.br/ilhagrande/servidores,https://ilhagrande.pi.gov.br/ilhagrande
@@ -6114,7 +6114,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2204808,PI,Ipiranga do Piauí,camara,7805,True,True,outra:transparenciacmipirangapi.com.br,endereço,https://transparenciacmipirangapi.com.br/CMIPIRANGA/?AcessoIndividual=LnkServidores,https://www.ipirangadopiaui.pi.leg.br/
 2204808,PI,Ipiranga do Piauí,prefeitura,2236,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/pmipirangadopi/?AcessoIndividual=LnkServidores,https://ipiranga.pi.gov.br/
 2204907,PI,Isaías Coelho,camara,7847,False,False,interlegis,assinatura,https://www.isaiascoelho.pi.leg.br/transparencia/recursos-humanos,https://www.isaiascoelho.pi.leg.br/
-2204907,PI,Isaías Coelho,prefeitura,2278,True,True,site-proprio,endereço,https://transparencia.isaiascoelho.pi.gov.br/v2/servidores,https://isaiascoelho.pi.gov.br/
+2204907,PI,Isaías Coelho,prefeitura,2278,True,True,portalv2pi,correção,https://transparencia.isaiascoelho.pi.gov.br/v2/servidores,https://isaiascoelho.pi.gov.br/
 2205003,PI,Itainópolis,camara,7886,True,False,site-camara,endereço,https://www.itainopolis.pi.leg.br/transparencia/licitacoes-e-contratos,https://www.itainopolis.pi.leg.br/
 2205003,PI,Itainópolis,prefeitura,2317,True,True,site-proprio,endereço,https://transparencia.itainopolis.pi.gov.br/#!/tabela/ServidorFolha/listar?tab=servidor,https://www.itainopolis.pi.gov.br/
 2205102,PI,Itaueira,camara,7993,True,True,sts,assinatura,https://itaueira.pi.leg.br/camaraitaueira/servidores,https://itaueira.pi.leg.br/camaraitaueira
@@ -6125,7 +6125,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2205201,PI,Jaicós,prefeitura,2504,True,True,fora-do-ar,visita,https://transparencia.jaicos.pi.gov.br/jaicos/servidores,https://jaicos.pi.gov.br/jaicos
 2205250,PI,Jardim do Mulato,camara,8110,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/CMJARDIMDOMULATO/#,https://www.jardimdomulato.pi.leg.br/
 2205250,PI,Jardim do Mulato,prefeitura,2541,True,True,site-proprio,endereço,https://jardimdomulato.pi.gov.br/transparencia/folha-pagamento,https://jardimdomulato.pi.gov.br/
-2205276,PI,Jatobá do Piauí,camara,8125,True,False,site-camara,endereço,https://transparencia.jatobadopiaui.pi.leg.br/v2/servidores,https://jatobadopiaui.pi.leg.br/
+2205276,PI,Jatobá do Piauí,camara,8125,True,False,portalv2pi,correção,https://transparencia.jatobadopiaui.pi.leg.br/v2/servidores,https://jatobadopiaui.pi.leg.br/
 2205276,PI,Jatobá do Piauí,prefeitura,2556,True,True,site-proprio,endereço,https://transparencia.jatobadopiaui.pi.gov.br/#!/tabela/ServidorFolha/listar?tab=servidor,https://jatobadopiaui.pi.gov.br/
 2205300,PI,Jerumenha,camara,8143,True,True,sts,assinatura,https://jerumenha.pi.leg.br/camarajerumenha/servidores,https://jerumenha.pi.leg.br/camarajerumenha
 2205300,PI,Jerumenha,prefeitura,2574,False,False,fora-do-ar,visita,https://transparencia.jerumenha.pi.gov.br/jerumenha/servidores,https://transparencia.jerumenha.pi.gov.br/jerumenha
@@ -6139,7 +6139,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2205359,PI,João Costa,prefeitura,2588,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-joao-costa,https://joaocosta.pi.gov.br/
 2205516,PI,Juazeiro do Piauí,camara,8193,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=bd31c9302abcecd5725bedaedf9f31714330420f,https://camarajuazeirodopiaui.pi.gov.br/
 2205516,PI,Juazeiro do Piauí,prefeitura,2624,False,False,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=17ea0c36671c4dc6a7c99d8490c47b86sd34wb,https://juazeirodopiaui.pi.gov.br/
-2205532,PI,Jurema,camara,8218,True,True,site-camara,endereço,https://transparencia.jurema.pi.leg.br/v2/servidores,https://jurema.pi.leg.br/
+2205532,PI,Jurema,camara,8218,True,True,portalv2pi,correção,https://transparencia.jurema.pi.leg.br/v2/servidores,https://jurema.pi.leg.br/
 2205532,PI,Jurema,prefeitura,2649,True,True,fora-do-ar,visita,https://transparencia.jurema.pi.gov.br/jurema/servidores,https://jurema.pi.gov.br/jurema
 2205524,PI,Júlio Borges,camara,8200,True,True,site-camara,endereço,https://transparencia.julioborges.pi.leg.br/public/human-resources,https://www.julioborges.pi.leg.br/
 2205524,PI,Júlio Borges,prefeitura,2631,True,True,sts,assinatura,https://julioborges.pi.gov.br/julioborges/servidores,https://julioborges.pi.gov.br/julioborges/portal
@@ -6150,14 +6150,14 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2205565,PI,Lagoa do Barro do Piauí,camara,8256,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-lagoa-do-barro,https://lagoadobarrodopiaui.pi.leg.br/
 2205565,PI,Lagoa do Barro do Piauí,prefeitura,2687,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-lagoa-do-barro-do-piaui,https://lagoadobarro.pi.gov.br/
 2205581,PI,Lagoa do Piauí,camara,8260,False,False,fora-do-ar,visita,https://transparencia.lagoadopiaui.pi.leg.br/recursos-humanos#recursos-humanos-folha-de-pagamento,https://www.lagoadopiaui.pi.leg.br/
-2205581,PI,Lagoa do Piauí,prefeitura,2691,True,True,site-proprio,endereço,https://transparencia.lagoadopiaui.pi.gov.br/v2/servidores,https://lagoadopiaui.pi.gov.br/
+2205581,PI,Lagoa do Piauí,prefeitura,2691,True,True,portalv2pi,correção,https://transparencia.lagoadopiaui.pi.gov.br/v2/servidores,https://lagoadopiaui.pi.gov.br/
 2205599,PI,Lagoa do Sítio,camara,8262,False,False,fora-do-ar,visita,https://www.lagoadositio.pi.leg.br/transparencia?tab=folha&id_repre=9&id_rep=9,https://www.lagoadositio.pi.leg.br/
 2205599,PI,Lagoa do Sítio,prefeitura,2693,True,True,fiorilli,correção,https://scpi.transparencia.lagoadositio.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://lagoadositio.pi.gov.br/
 2205540,PI,Lagoinha do Piauí,camara,8283,False,False,fora-do-ar,visita,https://transparencia.lagoinhadopiaui.pi.leg.br/servidores,https://www.lagoinhadopiaui.pi.leg.br/
 2205540,PI,Lagoinha do Piauí,prefeitura,2714,False,False,site-proprio,correção,http://transparencia.lagoinhadopiaui.pi.gov.br,
 2205607,PI,Landri Sales,camara,8305,True,True,outra:transparenciainstitucional.com.br,endereço,https://landrisales.transparenciainstitucional.com.br/servidores.php,https://www.landrisales.pi.leg.br/
 2205607,PI,Landri Sales,prefeitura,2736,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=LANDRI_SALES,https://landrisales.pi.gov.br/
-2205805,PI,Luzilândia,camara,8392,True,True,site-proprio,endereço,https://transparencia.camaraluzilandia.pi.gov.br/v2/servidores,https://camaraluzilandia.pi.gov.br/
+2205805,PI,Luzilândia,camara,8392,True,True,portalv2pi,correção,https://transparencia.camaraluzilandia.pi.gov.br/v2/servidores,https://camaraluzilandia.pi.gov.br/
 2205805,PI,Luzilândia,prefeitura,2823,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/PMLUZILANDIA/?AcessoIndividual=LnkServidores,https://luzilandia.pi.gov.br/
 2205706,PI,Luís Correia,camara,8376,False,False,fiorilli,endereço,https://portalcontreina.dcfiorilli.com.br:871/Transparencia/,https://www.luiscorreia.pi.leg.br/
 2205706,PI,Luís Correia,prefeitura,2807,True,True,fiorilli,endereço,http://170.80.82.218:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.luiscorreia.pi.gov.br/
@@ -6175,15 +6175,15 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206100,PI,Matias Olímpio,prefeitura,3004,False,False,site-proprio,correção,https://matiasolimpio.pi.gov.br/transparencia/,https://matiasolimpio.pi.gov.br/
 2206209,PI,Miguel Alves,camara,8622,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=cb3937227fda160280185469cb4a0faa5af72a84,https://miguelalves.pi.leg.br/
 2206209,PI,Miguel Alves,prefeitura,3053,True,True,fiorilli,correção,https://transparencia.miguelalves.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://miguelalves.pi.gov.br/
-2206308,PI,Miguel Leão,camara,8624,True,True,site-camara,endereço,https://transparencia.miguelleao.pi.leg.br/v2/servidores,https://miguelleao.pi.leg.br/
-2206308,PI,Miguel Leão,prefeitura,3055,True,True,site-proprio,endereço,https://transparencia.miguelleao.pi.gov.br/v2/servidores,https://miguelleao.pi.gov.br/
+2206308,PI,Miguel Leão,camara,8624,True,True,portalv2pi,correção,https://transparencia.miguelleao.pi.leg.br/v2/servidores,https://miguelleao.pi.leg.br/
+2206308,PI,Miguel Leão,prefeitura,3055,True,True,portalv2pi,correção,https://transparencia.miguelleao.pi.gov.br/v2/servidores,https://miguelleao.pi.gov.br/
 2206357,PI,Milton Brandão,camara,8631,True,True,site-camara,endereço,https://transparencia.miltonbrandao.pi.leg.br/#!/tabela/ServidorFolha/listar,https://www.miltonbrandao.pi.leg.br/
 2206357,PI,Milton Brandão,prefeitura,3062,True,True,sts,assinatura,https://transparencia.miltonbrandao.pi.gov.br/miltonbrandao/servidores,https://miltonbrandao.pi.gov.br/miltonbrandao/portalnoticias
-2206407,PI,Monsenhor Gil,camara,8691,True,False,site-camara,endereço,https://transparencia.monsenhorgil.pi.leg.br/v2/servidores,https://monsenhorgil.pi.leg.br/
+2206407,PI,Monsenhor Gil,camara,8691,True,False,portalv2pi,correção,https://transparencia.monsenhorgil.pi.leg.br/v2/servidores,https://monsenhorgil.pi.leg.br/
 2206407,PI,Monsenhor Gil,prefeitura,3122,True,True,fiorilli,endereço,https://scpi.barrosesantos.com/PM_MONSENHOR/?AcessoIndividual=LnkServidores,https://monsenhorgil.pi.gov.br/
 2206506,PI,Monsenhor Hipólito,camara,8692,False,False,interlegis,assinatura,https://www.monsenhorhipolito.pi.leg.br/transparencia/recursos-humanos,https://www.monsenhorhipolito.pi.leg.br/
 2206506,PI,Monsenhor Hipólito,prefeitura,3123,True,True,sts,assinatura,https://transparencia.monsenhorhipolito.pi.gov.br/monsenhorhipolito/transparencia/documentos?layout=transparencia&tipo=24,https://monsenhorhipolito.pi.gov.br/monsenhorhipolito/portalnoticias
-2206605,PI,Monte Alegre do Piauí,camara,8705,True,True,site-proprio,endereço,https://transparencia.camaramontealegredopiaui.pi.gov.br/v2/servidores,https://www.montealegredopiaui.pi.leg.br/
+2206605,PI,Monte Alegre do Piauí,camara,8705,True,True,portalv2pi,correção,https://transparencia.camaramontealegredopiaui.pi.gov.br/v2/servidores,https://www.montealegredopiaui.pi.leg.br/
 2206605,PI,Monte Alegre do Piauí,prefeitura,3136,True,True,site-proprio,endereço,https://transparencia.montealegredopiaui.pi.gov.br/public/human-resources,https://montealegredopiaui.pi.gov.br/
 2206654,PI,Morro Cabeça no Tempo,camara,8752,True,True,site-camara,endereço,https://transparencia.morrocabecanotempo.pi.leg.br/public/human-resources,https://www.morrocabecanotempo.pi.leg.br/
 2206654,PI,Morro Cabeça no Tempo,prefeitura,3183,True,True,site-proprio,endereço,https://transparencia.morrocabecanotempo.pi.gov.br/public/human-resources,https://morrocabecanotempo.pi.gov.br/
@@ -6191,9 +6191,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206670,PI,Morro do Chapéu do Piauí,prefeitura,3187,True,True,sts,assinatura,https://transparencia.morrodochapeu.pi.gov.br/morrodochapeu/transparencia/documentos?layout=transparencia&tipo=24,https://morrodochapeu.pi.gov.br/morrodochapeu/portalnoticias
 2206696,PI,Murici dos Portelas,camara,8793,True,True,sts,assinatura,https://transparencia.muricidosportelas.pi.leg.br/muricidosportelas/servidores,https://www.muricidosportelas.pi.leg.br/
 2206696,PI,Murici dos Portelas,prefeitura,3224,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-murici-dos-portelas,https://muricidosportelas.pi.gov.br/
-2206704,PI,Nazaré do Piauí,camara,8819,True,True,site-camara,endereço,https://nazaredopiaui.pi.leg.br/,https://nazaredopiaui.pi.leg.br/
-2206704,PI,Nazaré do Piauí,prefeitura,3250,True,True,site-proprio,endereço,https://transparencia.nazaredopiaui.pi.gov.br/v2/servidores,https://nazaredopiaui.pi.gov.br/
-2206720,PI,Nazária,camara,8823,True,False,site-camara,endereço,https://transparencia.nazaria.pi.leg.br/v2/servidores,https://nazaria.pi.leg.br/
+2206704,PI,Nazaré do Piauí,camara,8819,True,True,portalv2pi,correção,https://transparencia.nazaredopiaui.pi.leg.br/v2/servidores,https://nazaredopiaui.pi.leg.br/
+2206704,PI,Nazaré do Piauí,prefeitura,3250,True,True,portalv2pi,correção,https://transparencia.nazaredopiaui.pi.gov.br/v2/servidores,https://nazaredopiaui.pi.gov.br/
+2206720,PI,Nazária,camara,8823,True,False,portalv2pi,correção,https://transparencia.nazaria.pi.leg.br/v2/servidores,https://nazaria.pi.leg.br/
 2206720,PI,Nazária,prefeitura,3254,True,True,site-proprio,correção,https://transparencia.nazaria.pi.gov.br/transparencia/folha-pagamento,https://nazaria.pi.gov.br/
 2206753,PI,Nossa Senhora de Nazaré,camara,8851,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=2cfbdcee10d5cab750cccad50c948a664b3c1aeb,https://camaranossasenhoradenazare.pi.gov.br/
 2206753,PI,Nossa Senhora de Nazaré,prefeitura,3282,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=77af21c5bfaeb849483edad4db147b0c8f5d01cc,https://nossasenhoradenazare.pi.gov.br/
@@ -6207,8 +6207,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206951,PI,Novo Santo Antônio,prefeitura,3420,True,True,site-proprio,endereço,https://transparencia.novosantoantonio.pi.gov.br/servidores.php,https://novosantoantonio.pi.gov.br/
 2207009,PI,Oeiras,camara,8998,True,True,assesi,assinatura,https://oeiras.pi.leg.br/recursoshumanos,https://oeiras.pi.leg.br/
 2207009,PI,Oeiras,prefeitura,3429,True,True,fora-do-ar,visita,https://transparencia.oeiras.pi.gov.br/oeiras/servidores,https://oeiras.pi.gov.br/oeiras
-2207108,PI,Olho D'Água do Piauí,camara,9008,False,False,site-camara,endereço,https://transparencia.olhodaguadopiaui.pi.leg.br/v2,https://www.olhodaguadopiaui.pi.leg.br/
-2207108,PI,Olho D'Água do Piauí,prefeitura,3439,True,True,site-proprio,endereço,https://transparencia.olhodaguadopiaui.pi.gov.br/v2/servidores/27288,https://olhodaguadopiaui.pi.gov.br/
+2207108,PI,Olho D'Água do Piauí,camara,9008,False,False,portalv2pi,correção,https://transparencia.olhodaguadopiaui.pi.leg.br/v2/servidores,https://www.olhodaguadopiaui.pi.leg.br/
+2207108,PI,Olho D'Água do Piauí,prefeitura,3439,True,True,portalv2pi,correção,https://transparencia.olhodaguadopiaui.pi.gov.br/v2/servidores,https://olhodaguadopiaui.pi.gov.br/
 2207207,PI,Padre Marcos,camara,9074,True,True,fora-do-ar,visita,http://transparencia.padremarcos.pi.leg.br/servidores,https://padremarcos.pi.leg.br/
 2207207,PI,Padre Marcos,prefeitura,3505,True,True,site-proprio,endereço,https://transparencia.padremarcos.pi.gov.br/transparencia/recursos-humanos,https://www.padremarcos.pi.gov.br/
 2207306,PI,Paes Landim,camara,9076,True,True,site-camara,endereço,https://paeslandim.pi.leg.br/transparencia/folha-pagamento,https://paeslandim.pi.leg.br/
@@ -6243,13 +6243,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2208007,PI,Picos,prefeitura,3772,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-picos,https://www2.picos.pi.gov.br/
 2208106,PI,Pimenteiras,camara,9359,True,True,fora-do-ar,visita,https://transparencia.pimenteiras.pi.leg.br/pimenteiras/servidores,https://pimenteiras.pi.leg.br/pimenteiras
 2208106,PI,Pimenteiras,prefeitura,3790,True,True,fiorilli,correção,https://scpi.transparencia.pimenteiras.pi.gov.br/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.pimenteiras.pi.gov.br/
-2208205,PI,Pio IX,camara,9389,True,False,site-proprio,endereço,https://transparencia.camarapioix.pi.gov.br/v2/servidores,https://camarapioix.pi.gov.br/
+2208205,PI,Pio IX,camara,9389,True,False,portalv2pi,correção,https://transparencia.camarapioix.pi.gov.br/v2/servidores,https://camarapioix.pi.gov.br/
 2208205,PI,Pio IX,prefeitura,3820,True,True,site-proprio,endereço,https://transparencia.pioix.pi.gov.br/transparencia/folha-pagamento,https://pioix.pi.gov.br/
 2208304,PI,Piracuruca,camara,9398,True,True,sts,assinatura,https://piracuruca.pi.leg.br/camarapiracuruca/servidores,https://piracuruca.pi.leg.br/camarapiracuruca
 2208304,PI,Piracuruca,prefeitura,3829,True,True,fora-do-ar,visita,https://transparencia.piracuruca.pi.gov.br/piracuruca/servidores,https://piracuruca.pi.gov.br/piracuruca
 2208403,PI,Piripiri,camara,9429,False,False,fiorilli,endereço,https://portalcontreina.dcfiorilli.com.br:875/Transparencia/?AcessoIndividual=LnkServidores,https://www.camaradepiripiri.pi.gov.br/
 2208403,PI,Piripiri,prefeitura,3860,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br:8443/portaltransparencia/faces/v2/recursos_humanos/servidor_pensionista_listar.xhtml?p=PIRIPIRI,https://www.piripiri.pi.gov.br/
-2208502,PI,Porto,camara,9513,True,True,site-camara,endereço,https://transparencia.porto.pi.leg.br/v2/servidores,https://porto.pi.leg.br/
+2208502,PI,Porto,camara,9513,True,True,portalv2pi,correção,https://transparencia.porto.pi.leg.br/v2/servidores,https://porto.pi.leg.br/
 2208502,PI,Porto,prefeitura,3944,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/pmporto/?AcessoIndividual=LnkServidores,https://www.porto.pi.gov.br/
 2208551,PI,Porto Alegre do Piauí,camara,9517,False,False,fora-do-ar,visita,https://camaradeportoalegredopiaui.pi.gov.br/servidores-folha/,https://camaradeportoalegredopiaui.pi.gov.br/
 2208551,PI,Porto Alegre do Piauí,prefeitura,3948,True,True,fiorilli,endereço,https://sistemas.portoalegredopiaui.pi.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://portoalegredopiaui.pi.gov.br/
@@ -6272,7 +6272,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2209104,PI,Santa Cruz do Piauí,camara,9949,True,True,site-camara,endereço,https://www.santacruzdopiaui.pi.leg.br/servidores,https://www.santacruzdopiaui.pi.leg.br/
 2209104,PI,Santa Cruz do Piauí,prefeitura,4380,True,True,outra:acessoainformacao.org,endereço,https://transparencia.acessoainformacao.org/santacruzdopiaui/servidores,https://santacruzdopiaui.pi.gov.br/santacruzdopiaui/portalnoticias
 2209153,PI,Santa Cruz dos Milagres,camara,9951,True,True,outra:transparenciainstitucional.com.br,endereço,https://santacruzdosmilagres.transparenciainstitucional.com.br/servidores.php,https://www.santacruzdosmilagres.pi.leg.br/
-2209153,PI,Santa Cruz dos Milagres,prefeitura,4382,True,True,site-proprio,endereço,https://transparencia.prefeiturasantacruzdosmilagres.pi.gov.br/v2/servidores/51667,https://prefeiturasantacruzdosmilagres.pi.gov.br/
+2209153,PI,Santa Cruz dos Milagres,prefeitura,4382,True,True,portalv2pi,correção,https://transparencia.prefeiturasantacruzdosmilagres.pi.gov.br/v2/servidores,https://prefeiturasantacruzdosmilagres.pi.gov.br/
 2209203,PI,Santa Filomena,camara,9962,True,False,site-camara,endereço,https://transparencia.santafilomena.pi.leg.br/cidadao/servidores,https://santafilomena.pi.leg.br/
 2209203,PI,Santa Filomena,prefeitura,4393,True,True,fiorilli,endereço,https://picontreina5.dcfiorilli.com.br:876/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://santafilomena.pi.gov.br/santafilomena/portalnoticias
 2209302,PI,Santa Luz,camara,9986,True,False,interlegis,assinatura,https://www.santaluz.pi.leg.br/transparencia/despesas/folhas-de-pagamento,https://www.santaluz.pi.leg.br/
@@ -6283,8 +6283,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2209351,PI,Santana do Piauí,prefeitura,4471,True,True,sts,assinatura,http://transparencia.santanadopiaui.pi.gov.br/santanadopiaui/servidores,https://santanadopiaui.pi.gov.br/pmsp/
 2209401,PI,Santo Antônio de Lisboa,camara,10114,True,True,sts,assinatura,https://santoantoniodelisboa.pi.leg.br/camarasantoantoniodelisboa/servidores,https://santoantoniodelisboa.pi.leg.br/camarasantoantoniodelisboa/noticia
 2209401,PI,Santo Antônio de Lisboa,prefeitura,4545,True,True,fora-do-ar,visita,https://transparencia.santoantoniodelisboa.pi.gov.br/santoantoniodelisboa/servidores,https://www.santoantoniodelisboa.pi.gov.br/santoantoniodelisboa
-2209450,PI,Santo Antônio dos Milagres,camara,10136,True,True,site-proprio,endereço,https://transparencia.camarasantoantoniodosmilagres.pi.gov.br/v2/servidores,https://camarasantoantoniodosmilagres.pi.gov.br/
-2209450,PI,Santo Antônio dos Milagres,prefeitura,4567,False,False,site-proprio,endereço,https://transparencia.santoantoniodosmilagres.pi.gov.br/v2/servidores,https://santoantoniodosmilagres.pi.gov.br/
+2209450,PI,Santo Antônio dos Milagres,camara,10136,True,True,portalv2pi,correção,https://transparencia.camarasantoantoniodosmilagres.pi.gov.br/v2/servidores,https://camarasantoantoniodosmilagres.pi.gov.br/
+2209450,PI,Santo Antônio dos Milagres,prefeitura,4567,False,False,portalv2pi,correção,https://transparencia.santoantoniodosmilagres.pi.gov.br/v2/servidores,https://santoantoniodosmilagres.pi.gov.br/
 2209500,PI,Santo Inácio do Piauí,camara,10146,True,True,outra:transparenciainstitucional.com.br,endereço,https://santoinaciodopiaui.transparenciainstitucional.com.br/servidores.php,https://www.santoinaciodopiaui.pi.leg.br/
 2209500,PI,Santo Inácio do Piauí,prefeitura,4577,True,True,sts,assinatura,https://transparencia.santoinaciodopiaui.pi.gov.br/santoinaciodopiaui/servidores?situacao_status=A,https://santoinaciodopiaui.pi.gov.br/
 2210623,PI,Sebastião Barros,camara,10521,True,False,site-camara,endereço,https://transparencia.sebastiaobarros.pi.leg.br/cidadao/servidores,https://sebastiaobarros.pi.leg.br/
@@ -6363,8 +6363,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2211506,PI,Vera Mendes,prefeitura,5471,True,True,outra:publicsoft.com.br,endereço,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDE2MTI2MTUwMDAxMzE,&idinst=1",https://veramendes.pi.gov.br/
 2211605,PI,Vila Nova do Piauí,camara,11078,True,True,site-camara,endereço,https://vilanovadopiaui.pi.leg.br/index.php/transparencia/servidores/folha-de-pagamento,https://vilanovadopiaui.pi.leg.br/
 2211605,PI,Vila Nova do Piauí,prefeitura,5509,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=bfa42126b5720ea7651162bd782aba9c03b46278,https://www.vilanovadopiaui.pi.gov.br/
-2211357,PI,Várzea Branca,camara,11017,True,True,site-camara,endereço,https://transparencia.varzeabranca.pi.leg.br/v2/servidores,https://varzeabranca.pi.leg.br/
-2211357,PI,Várzea Branca,prefeitura,5448,True,True,site-proprio,endereço,https://transparencia.varzeabranca.pi.gov.br/v2/servidores,https://varzeabranca.pi.gov.br/
+2211357,PI,Várzea Branca,camara,11017,True,True,portalv2pi,correção,https://transparencia.varzeabranca.pi.leg.br/v2/servidores,https://varzeabranca.pi.leg.br/
+2211357,PI,Várzea Branca,prefeitura,5448,True,True,portalv2pi,correção,https://transparencia.varzeabranca.pi.gov.br/v2/servidores,https://varzeabranca.pi.gov.br/
 2211407,PI,Várzea Grande,camara,11022,True,True,sts,assinatura,https://varzeagrande.pi.leg.br/varzeagrande/portaldatransparencia,https://varzeagrande.pi.leg.br/varzeagrande/portaldatransparencia
 2211407,PI,Várzea Grande,prefeitura,5453,True,True,fiorilli,correção,https://scpi.transparencia.varzeagrande.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://varzeagrande.pi.gov.br/
 2211704,PI,Wall Ferraz,camara,11117,True,True,sts,assinatura,https://transparencia.wallferraz.pi.leg.br/wallferraz/servidores,https://wallferraz.pi.leg.br/wallferraz

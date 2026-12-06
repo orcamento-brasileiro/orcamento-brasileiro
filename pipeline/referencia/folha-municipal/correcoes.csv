@@ -1636,7 +1636,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2708600,AL,São Miguel dos Campos,camara,site-camara,https://saomigueldoscampos.al.leg.br/,o PNTP não avaliou; link achado no site da Câmara (saomigueldoscampos.al.leg.br),2026-12-05
 2900108,BA,Abaíra,camara,site-camara,https://camaraabaira.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaraabaira.ba.gov.br),2026-12-05
 2900306,BA,Acajutiba,prefeitura,outra:io.org.br,https://www.acajutiba.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.acajutiba.ba.gov.br); site feito pela IMAP (portal io.org.br),2026-12-05
-2901106,BA,Amélia Rodrigues,camara,site-camara,https://www.camaraameliarodrigues.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaraameliarodrigues.ba.gov.br),2026-12-05
+2901106,BA,Amélia Rodrigues,camara,sem-consulta,https://www.camaraameliarodrigues.ba.gov.br/,"o site da Câmara é um aplicativo Angular sobre Firebase (legis-app) que só carrega o conteúdo com o token do Firebase App Check, um desafio anti-robô; sem ele a página fica em branco (06/12/2026)",2026-12-06
 2901155,BA,América Dourada,camara,site-camara,https://camaradeamericadourada.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaradeamericadourada.ba.gov.br),2026-12-05
 2901205,BA,Anagé,camara,site-camara,https://cmanage.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmanage.ba.gov.br),2026-12-05
 2901205,BA,Anagé,prefeitura,outra:saatri.com.br,https://anage.ba.gov.br/transparencia/pessoal,o PNTP não avaliou; link achado no site da prefeitura (anage.ba.gov.br); site e portal feitos pela saatri.com.br,2026-12-05
@@ -1804,7 +1804,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4311718,RS,Maçambará,prefeitura,ipm,https://macambara.atende.net/,o PNTP não avaliou; link achado no site da prefeitura (macambara.atende.net),2026-12-05
 4312658,RS,Não-Me-Toque,camara,site-camara,https://camara.naometoque.rs.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camara.naometoque.rs.gov.br),2026-12-05
 4312658,RS,Não-Me-Toque,prefeitura,site-proprio,http://portalfaps.naometoque.rs.gov.br:9191/rhsysweb/public/xcp/XcpPortal.xhtml,o PNTP não avaliou; link achado no site da prefeitura (naometoque.rs.gov.br),2026-12-05
-4314050,RS,Parobé,camara,site-camara,https://www.parobe.rs.leg.br/,o PNTP não avaliou; link achado no site da Câmara (www.parobe.rs.leg.br),2026-12-05
+4314050,RS,Parobé,camara,sem-consulta,https://www.parobe.rs.leg.br/,"o site da Câmara é um aplicativo Angular sobre Firebase (legis-app) que só carrega o conteúdo com o token do Firebase App Check, um desafio anti-robô; sem ele a página fica em branco (06/12/2026)",2026-12-06
 4315008,RS,Porto Lucena,camara,outra:softcam.com.br,https://www.camaraportolucena.rs.gov.br/imprensa/transparencia/Audiencia-Publica/1/2026,o PNTP não avaliou; link achado no site da Câmara (www.camaraportolucena.rs.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4315131,RS,Pouso Novo,camara,outra:cespro.com.br,https://www.camarapousonovo.rs.gov.br/categoria/contas-publicas/remuneracao-dos-agentes-publicos/,o PNTP não avaliou; link achado no site da Câmara (www.camarapousonovo.rs.gov.br); site e portal feitos pela cespro.com.br,2026-12-05
 4322103,RS,Tucunduva,camara,outra:softcam.com.br,https://www.camaratucunduva.rs.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaratucunduva.rs.gov.br); site e portal feitos pela softcam.com.br,2026-12-05

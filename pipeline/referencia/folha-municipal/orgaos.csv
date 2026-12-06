@@ -421,7 +421,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2900900,BA,Almadina,prefeitura,120,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_almadina,https://www.almadina.ba.gov.br/
 2901007,BA,Amargosa,camara,5764,True,True,outra:io.org.br,correção,https://transparencia.camaraamargosa.ba.gov.br/folha-pagamento,https://www.camaraamargosa.ba.gov.br/
 2901007,BA,Amargosa,prefeitura,195,True,True,fator,correção,https://fatorsistemas.com.br/pmamargosa,https://www.amargosa.ba.gov.br/
-2901106,BA,Amélia Rodrigues,camara,,,,site-camara,correção,https://www.camaraameliarodrigues.ba.gov.br/,https://www.camaraameliarodrigues.ba.gov.br/
+2901106,BA,Amélia Rodrigues,camara,,,,sem-consulta,correção,https://www.camaraameliarodrigues.ba.gov.br/,https://www.camaraameliarodrigues.ba.gov.br/
 2901106,BA,Amélia Rodrigues,prefeitura,197,False,False,sem-link,endereço,,https://www.ameliarodrigues.ba.gov.br/
 2901155,BA,América Dourada,camara,,,,site-camara,correção,https://camaradeamericadourada.ba.gov.br/,https://camaradeamericadourada.ba.gov.br/
 2901155,BA,América Dourada,prefeitura,198,False,False,fator,assinatura,https://www.americadourada.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios,https://www.americadourada.ba.gov.br/
@@ -8420,7 +8420,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4314027,RS,Paraíso do Sul,prefeitura,3580,True,True,outra:cidade360.cloud,endereço,https://webapp1-paraisodosul.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.paraisodosul.rs.gov.br/
 4314035,RS,Pareci Novo,camara,9179,True,True,fora-do-ar,visita,https://transparencia.parecinovo.rs.gov.br/multi24/sistemas/transparencia/index?entidade=2&secao=servidores_salarios,https://www.parecinovo.rs.leg.br/
 4314035,RS,Pareci Novo,prefeitura,3610,True,True,fora-do-ar,visita,https://transparencia.parecinovo.rs.gov.br/multi24/sistemas/transparencia/index?entidade=1&secao=servidores_salarios,https://www.parecinovo.rs.gov.br/site/
-4314050,RS,Parobé,camara,,,,site-camara,correção,https://www.parobe.rs.leg.br/,https://www.parobe.rs.leg.br/
+4314050,RS,Parobé,camara,,,,sem-consulta,correção,https://www.parobe.rs.leg.br/,https://www.parobe.rs.leg.br/
 4314050,RS,Parobé,prefeitura,3624,False,False,ipm,correção,https://parobe.atende.net/,https://parobe.atende.net/
 4314068,RS,Passa Sete,camara,9201,True,True,ipm,endereço,https://portalcamarapassasete.atende.net/transparencia/item/agente-publico#conteudo,https://site.camarapassasete.rs.gov.br/site/
 4314068,RS,Passa Sete,prefeitura,3632,True,True,ipm,endereço,https://passasete.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://passasete.rs.gov.br/portal/

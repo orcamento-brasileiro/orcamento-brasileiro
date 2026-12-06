@@ -3219,7 +3219,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3124401,MG,Espírito Santo do Dourado,prefeitura,1704,False,False,outra:portalfacil.com.br,correção,https://espiritosantododouradotp.portalfacil.com.br/,http://www.espdourado.mg.gov.br/
 3124500,MG,Estiva,camara,7282,True,True,outra:sgpcloud.net,correção,https://portal.sgpcloud.net:9099/transparenciaCAMARA/Home.aspx,
 3124500,MG,Estiva,prefeitura,1713,True,True,outra:sgpcloud.net,endereço,https://portal.sgpcloud.net:9099/transparencia/,https://estiva.mg.gov.br/
-3124609,MG,Estrela Dalva,camara,7286,True,True,site-proprio,endereço,https://www.camara.estreladalva.mg.gov.br/quadro-de-funcionarios/,https://www.camaraestreladalva.mg.gov.br/
+3124609,MG,Estrela Dalva,camara,7286,True,True,ptmg,correção,http://pt.camaraestreladalva.mg.gov.br/Folha,https://www.camaraestreladalva.mg.gov.br/
 3124609,MG,Estrela Dalva,prefeitura,1717,True,True,fora-do-ar,visita,https://estreladalva.mg.gov.br/transparencia/pessoal,https://www.estreladalva.mg.gov.br
 3124708,MG,Estrela do Indaiá,camara,7289,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/menu,https://www.estreladoindaia.cam.mg.gov.br/
 3124708,MG,Estrela do Indaiá,prefeitura,1720,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.estreladoindaia.mg.gov.br/

@@ -40,6 +40,7 @@ MG,Dores de Campos,camara,3123007,ptmg,coletado,http://pt.doresdecampos.cam.mg.g
 MG,Dores de Campos,prefeitura,3123007,ptmg,coletado,https://pt.doresdecampos.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://pt.doresdecampos.mg.gov.br/Folha
 MG,Entre Rios de Minas,camara,3123908,ptmg,coletado,https://pt.entreriosdeminas.mg.leg.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.entreriosdeminas.mg.leg.br/Folha
 MG,Entre Rios de Minas,prefeitura,3123908,ptmg,coletado,https://pt.entreriosdeminas.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.entreriosdeminas.mg.gov.br/Folha
+MG,Estrela Dalva,camara,3124609,ptmg,erro,,,,0,,ConnectionError: http://pt.camaraestreladalva.mg.gov.br/Folha: <urlopen error timed out>,2026-12-06,http://pt.camaraestreladalva.mg.gov.br/Folha
 MG,Guarará,camara,3128501,ptmg,coletado,http://transparencia.guarara.mg.leg.br/Folha,2026-10,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://transparencia.guarara.mg.leg.br/Folha
 MG,Ibituruna,camara,3130002,ptmg,coletado,https://pt.camaraibituruna.mg.gov.br/Folha,2026-11,12,96,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://pt.camaraibituruna.mg.gov.br/Folha
 MG,Ibituruna,prefeitura,3130002,ptmg,coletado,https://pt.ibituruna.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.ibituruna.mg.gov.br/Folha

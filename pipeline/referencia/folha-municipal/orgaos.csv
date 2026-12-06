@@ -1928,7 +1928,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5208004,GO,Formosa,camara,7389,True,True,outra:bsit-br.com.br,endereço,http://gestaopublica.camara.formosa.bsit-br.com.br/portal/employee-transparency.jsf,https://www.formosa.go.leg.br/
 5208004,GO,Formosa,prefeitura,1820,True,True,nucleogov,assinatura,https://acessoainformacao.formosa.go.gov.br/cidadao/transparencia/sgservidores,https://formosa.go.gov.br/
 5208103,GO,Formoso,camara,7395,True,True,nucleogov,assinatura,https://acessoainformacao.formoso.go.leg.br/cidadao/transparencia/mgservidores,https://formoso.go.leg.br/
-5208103,GO,Formoso,prefeitura,1826,True,True,site-proprio,endereço,https://formoso.go.gov.br/transparencia/servidores,https://formoso.go.gov.br/
+5208103,GO,Formoso,prefeitura,1826,True,True,publixel,correção,https://formoso.go.gov.br/transparencia/servidores,https://formoso.go.gov.br/
 5208152,GO,Gameleira de Goiás,camara,7448,True,True,nucleogov,assinatura,https://acessoainformacao.gameleiradegoias.go.leg.br/cidadao/transparencia/mgservidores,https://gameleiradegoias.go.leg.br/
 5208152,GO,Gameleira de Goiás,prefeitura,1879,True,True,nucleogov,assinatura,https://acessoainformacao.gameleiradegoias.go.gov.br/cidadao/transparencia/mgservidores,https://gameleiradegoias.go.gov.br/
 5208509,GO,Goiandira,camara,7492,True,True,nucleogov,assinatura,https://acessoainformacao.goiandira.go.leg.br/cidadao/transparencia/mgservidores,https://goiandira.go.leg.br/
@@ -2045,7 +2045,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5213707,GO,Montes Claros de Goiás,prefeitura,3164,True,True,nucleogov,assinatura,https://acessoainformacao.montesclarosdegoias.go.gov.br/cidadao/transparencia/mgservidores,https://montesclarosdegoias.go.gov.br/
 5213756,GO,Montividiu,camara,8736,True,True,fiorilli,endereço,http://45.182.54.130:8079/transparencia/?AcessoIndividual=LnkServidores,https://montividiu.go.leg.br/
 5213756,GO,Montividiu,prefeitura,3167,True,True,nucleogov,assinatura,https://acessoainformacao.montividiu.go.gov.br/cidadao/transparencia/servidores_frl,https://montividiu.go.gov.br
-5213772,GO,Montividiu do Norte,camara,8737,True,True,site-camara,endereço,https://montividiudonorte.go.leg.br/transparencia/servidores,https://montividiudonorte.go.leg.br/
+5213772,GO,Montividiu do Norte,camara,8737,True,True,publixel,correção,https://montividiudonorte.go.leg.br/transparencia/servidores,https://montividiudonorte.go.leg.br/
 5213772,GO,Montividiu do Norte,prefeitura,3168,True,True,nucleogov,assinatura,https://acessoainformacao.montividiudonorte.go.gov.br/cidadao/transparencia/mgservidores,https://montividiudonorte.go.gov.br
 5213806,GO,Morrinhos,camara,8748,True,True,nucleogov,assinatura,https://acessoainformacao.morrinhos.go.leg.br/cidadao/transparencia/mgservidores,https://morrinhos.go.leg.br
 5213806,GO,Morrinhos,prefeitura,3179,True,True,nucleogov,assinatura,https://acessoainformacao.morrinhos.go.gov.br/cidadao/transparencia/sgservidores,https://morrinhos.go.gov.br
@@ -2214,7 +2214,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5221403,GO,Trindade,camara,10867,True,True,nucleogov,endereço,https://acessoainformacao.camaratrindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.camaratrindade.go.gov.br/
 5221403,GO,Trindade,prefeitura,5298,True,True,nucleogov,assinatura,https://acessoainformacao.trindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://trindade.go.gov.br
 5221452,GO,Trombas,camara,10874,True,True,nucleogov,assinatura,https://acessoainformacao.camaramunicipaldetrombas.go.gov.br/cidadao/transparencia/mgservidores,https://camaramunicipaldetrombas.go.gov.br/
-5221452,GO,Trombas,prefeitura,5305,True,True,site-proprio,endereço,https://trombas.go.gov.br/transparencia/servidores,https://trombas.go.gov.br/
+5221452,GO,Trombas,prefeitura,5305,True,True,publixel,correção,https://trombas.go.gov.br/transparencia/servidores,https://trombas.go.gov.br/
 5221304,GO,Três Ranchos,camara,10861,True,True,nucleogov,assinatura,https://acessoainformacao.tresranchos.go.leg.br/cidadao/transparencia/mgservidores,https://tresranchos.go.leg.br
 5221304,GO,Três Ranchos,prefeitura,5292,True,True,megasoft,endereço,https://tresranchos.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=06,https://www.tresranchos.go.gov.br/
 5221551,GO,Turvelândia,camara,10909,True,True,nucleogov,assinatura,https://acessoainformacao.turvelandia.go.leg.br/cidadao/transparencia/mgservidores,https://turvelandia.go.leg.br
@@ -3976,7 +3976,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3156205,MG,Rochedo de Minas,camara,9823,True,True,siplan,correção,https://cm-rminas.publicacao.siplanweb.com.br/,https://camararochedo.mg.gov.br/
 3156205,MG,Rochedo de Minas,prefeitura,4254,True,True,siplan,endereço,https://pm-rochedo.publicacao.siplanweb.com.br/pessoal,https://www.rochedodeminas.mg.gov.br/
 3156304,MG,Rodeiro,camara,9826,True,True,siplan,endereço,https://cm-rodeiro.publicacao.siplanweb.com.br/pessoal,https://rodeiro.mg.leg.br/
-3156304,MG,Rodeiro,prefeitura,4257,True,True,site-proprio,endereço,https://transparencia.rodeiro.mg.gov.br/folhas-de-pagamento?page=1&query=&matricula=&ano=&mes=&vinculo=&cargo=&situacao=1,https://www.rodeiro.mg.gov.br/
+3156304,MG,Rodeiro,prefeitura,4257,True,True,siplan,correção,https://pm-rodeiro.publicacao.siplanweb.com.br/pessoal/servidores,https://www.rodeiro.mg.gov.br/
 3156403,MG,Romaria,camara,9834,True,True,outra:publicenter.com.br,correção,http://177.69.240.133:8441/#/cargosDetalhe,https://www.romaria.mg.leg.br/
 3156403,MG,Romaria,prefeitura,4265,False,False,outra:publicenter.com.br,correção,http://177.69.240.133:8444/#/cargos,https://romaria.mg.gov.br/
 3156452,MG,Rosário da Limeira,camara,9847,True,True,siplan,endereço,https://cm-rlimeira.publicacao.siplanweb.com.br/dados-abertos/consulta,https://www.cmrosariodalimeira.mg.gov.br/
@@ -7698,7 +7698,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1100346,RO,Alvorada D'Oeste,prefeitura,181,True,True,site-proprio,endereço,https://sistema-web.alvoradadooeste.ro.gov.br/servidores/tipo/ativos/,https://www.alvoradadooeste.ro.gov.br/
 1100023,RO,Ariquemes,camara,5951,True,True,site-proprio,endereço,https://legislacao.camaradeariquemes.ro.gov.br/consolidacao/8/,https://www.camaradeariquemes.ro.gov.br/
 1100023,RO,Ariquemes,prefeitura,382,True,True,site-proprio,endereço,https://transparencia.ariquemes.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/servidor/07/001/003360/3840?referencia_ano=2026&perPage=10&page=1,https://ariquemes.ro.gov.br/
-1100452,RO,Buritis,camara,6379,False,False,site-camara,endereço,https://transparencia.buritis.ro.leg.br/transparencia/index.php,https://www.buritis.ro.leg.br/
+1100452,RO,Buritis,camara,6379,False,False,publicaro,correção,https://transparencia.buritis.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.buritis.ro.leg.br/
 1100452,RO,Buritis,prefeitura,810,True,True,site-proprio,endereço,https://transparencia.buritis.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento?column=VALORSALARIO&empresa=001&order=desc&page=1&perPage=10&referencia_ano=2026&tipo_referencia=1906,http://www.buritis.ro.gov.br/
 1100031,RO,Cabixi,camara,6394,True,True,site-proprio,endereço,https://transparencia.cabixi.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/cargos?empresa=002&nome_mes=Abril&referencia_ano=2026&referencia_mes=04&perPage=10&page=1,https://cabixi.ro.leg.br/
 1100031,RO,Cabixi,prefeitura,825,True,True,site-proprio,endereço,https://transparencia.cabixi.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento?column=TOTALPROVENTOS&empresa=001&order=desc&page=1&perPage=10&referencia_ano=2026&referencia_mes=07&tipo_referencia=1975,https://cabixi.ro.gov.br/
@@ -7727,7 +7727,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1100098,RO,Espigão D'Oeste,camara,7270,True,True,site-proprio,endereço,https://transparencia.espigaodooeste.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento?empresa=005&page=1&perPage=50&referencia_ano=2026&referencia_mes=04&tipo_referencia=2441,https://www.espigaodoeste.ro.leg.br/
 1100098,RO,Espigão D'Oeste,prefeitura,1701,True,True,site-proprio,endereço,https://transparencia.espigaodooeste.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento?empresa=001&nome=maria&page=1&perPage=10&referencia_ano=2024&referencia_mes=12&tipo_referencia=2276,https://www.espigaodooeste.ro.gov.br/
 1101005,RO,Governador Jorge Teixeira,camara,7515,True,True,site-camara,endereço,https://transparencia.governadorjorgeteixeira.ro.leg.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento?tipo_referencia=3914&perPage=10&page=1,https://governadorjorgeteixeira.ro.leg.br/
-1101005,RO,Governador Jorge Teixeira,prefeitura,1946,True,True,site-proprio,endereço,https://transparencia.governadorjorgeteixeira.ro.gov.br/transparencia/index.php?link=aplicacoes/pessoal/lista_servidor&nomeaplicacao=pessoal,https://governadorjorgeteixeira.ro.gov.br/
+1101005,RO,Governador Jorge Teixeira,prefeitura,1946,True,True,publicaro,correção,https://transparencia.governadorjorgeteixeira.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://governadorjorgeteixeira.ro.gov.br/
 1100106,RO,Guajará-Mirim,camara,7553,True,True,site-proprio,endereço,https://transparencia.guajaramirim.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento?empresa=010&estabelecimento=16&page=1&perPage=10&referencia_ano=2026&referencia_mes=04&tipo_referencia=4807,https://www.guajaramirim.ro.leg.br/
 1100106,RO,Guajará-Mirim,prefeitura,1984,True,True,site-proprio,endereço,https://transparencia.guajaramirim.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento?tipo_referencia=4800&perPage=10&page=1,https://guajaramirim.ro.gov.br/
 1101104,RO,Itapuã do Oeste,camara,7963,True,True,site-proprio,endereço,https://transparencia.itapuadooeste.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento?tipo_referencia=1054&perPage=10&page=1,https://www.itapuadooeste.ro.leg.br/
@@ -7767,7 +7767,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1101476,RO,Primavera de Rondônia,camara,9607,True,True,betha,assinatura,https://transparencia.primaveraderondonia.ro.leg.br/pagina/folha-de-pagamento,https://primaveraderondonia.ro.leg.br/
 1101476,RO,Primavera de Rondônia,prefeitura,4038,True,True,betha,assinatura,https://transparencia.primavera.ro.gov.br/pagina/servidores-e-remuneracoes,https://primavera.ro.gov.br
 1100262,RO,Rio Crespo,camara,9768,True,True,site-proprio,endereço,https://transparencia.riocrespo.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento?page=1&perPage=10&tipo_referencia=991,https://www.riocrespo.ro.leg.br/
-1100262,RO,Rio Crespo,prefeitura,4199,True,True,site-proprio,endereço,https://transparencia.riocrespo.ro.gov.br/transparencia/index.php?link=aplicacoes/pessoal/lista_servidor&nomeaplicacao=pessoal,https://riocrespo.ro.gov.br/
+1100262,RO,Rio Crespo,prefeitura,4199,True,True,publicaro,correção,https://transparencia.riocrespo.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://riocrespo.ro.gov.br/
 1100288,RO,Rolim de Moura,camara,9833,True,True,elotech,correção,https://transparencia.rolimdemoura.ro.gov.br/portaltransparencia/16/servidores/detalhes?vinculo=FUNCIONARIO&matricula=500286&entidadeOrigem=0,https://www.rolimdemoura.ro.leg.br/
 1100288,RO,Rolim de Moura,prefeitura,4264,True,True,elotech,correção,https://transparencia.rolimdemoura.ro.gov.br/portaltransparencia/1/servidores,https://rolimdemoura.ro.gov.br/
 1100296,RO,Santa Luzia D'Oeste,camara,9991,True,True,betha,endereço,https://transparencia.betha.cloud/#/lzHHJ_3eoN7vUqwhh_JDKQ==/agrupador/198240,https://www.santaluziadoeste.ro.leg.br/
@@ -7789,7 +7789,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1101757,RO,Vale do Anari,camara,10984,True,False,site-proprio,endereço,https://transparencia.camaravaledoanari.ro.gov.br/PortalTransparencia/Servidores/Detalhe/633463484723d81c28b44d7e,https://www.camaravaledoanari.ro.gov.br/
 1101757,RO,Vale do Anari,prefeitura,5415,True,True,elotech,correção,https://transparencia.valedoanari.ro.gov.br/portaltransparencia/1/servidores,https://www.valedoanari.ro.gov.br/
 1101807,RO,Vale do Paraíso,camara,10985,True,True,site-proprio,endereço,https://transparencia.valedoparaiso.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento?tipo_referencia=2355,https://www.valedoparaiso.ro.leg.br/
-1101807,RO,Vale do Paraíso,prefeitura,5416,True,True,site-proprio,endereço,https://transparencia.valedoparaiso.ro.gov.br/transparencia/index.php?link=aplicacoes/pessoal/lista_servidor&nomeaplicacao=pessoal,https://valedoparaiso.ro.gov.br
+1101807,RO,Vale do Paraíso,prefeitura,5416,True,True,publicaro,correção,https://transparencia.valedoparaiso.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://valedoparaiso.ro.gov.br
 1100304,RO,Vilhena,camara,11086,True,True,elotech,correção,https://transparencia.vilhena.ro.gov.br/portaltransparencia/14/servidores,https://www.vilhena.ro.leg.br/
 1100304,RO,Vilhena,prefeitura,5517,True,True,elotech,correção,https://transparencia.vilhena.ro.gov.br/portaltransparencia/1/servidores,https://vilhena.ro.gov.br/
 1400050,RR,Alto Alegre,camara,5711,True,True,site-camara,endereço,https://altoalegre.rr.leg.br/transparencia/servidores,https://altoalegre.rr.leg.br/
@@ -9691,7 +9691,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3506904,SP,Bofete,prefeitura,664,True,True,fiorilli,endereço,http://transparencia.bofete.sp.gov.br:8079/transparencia/,https://www.bofete.sp.gov.br/
 3507001,SP,Boituva,camara,6234,True,True,outra:cidade360.cloud,endereço,https://webapp1-boituva.cidade360.cloud/pronimtb_CM/index.asp,https://www.camaraboituva.sp.gov.br/
 3507001,SP,Boituva,prefeitura,665,True,True,outra:cidade360.cloud,endereço,https://webapp1-boituva.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://webapp1-boituva.cidade360.cloud/pronimtb/
-3507100,SP,Bom Jesus dos Perdões,camara,6260,True,False,site-proprio,correção,http://200.98.169.8/transparencia/(S(lbly230twbfwqiyaazmsubk3))/HOME.aspx?id=12,http://www.camarabjperdoes.sp.gov.br/
+3507100,SP,Bom Jesus dos Perdões,camara,6260,True,False,sfuncionarios,correção,http://200.98.169.8/transparencia/HOME.aspx?id=12,http://www.camarabjperdoes.sp.gov.br/
 3507100,SP,Bom Jesus dos Perdões,prefeitura,691,False,False,site-proprio,endereço,https://transparencia.bjperdoes.sp.gov.br/filtros-recursoshumanos,https://www.bjperdoes.sp.gov.br/
 3507159,SP,Bom Sucesso de Itararé,camara,6274,True,False,outra:transparenciacidadao.com.br,correção,http://www.transparenciacidadao.com.br/PortalDaTransparencia/?idCidade=38,https://www.camarabomsucesso.sp.gov.br/
 3507159,SP,Bom Sucesso de Itararé,prefeitura,705,True,True,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=47,https://www.bomsucessoitarare.sp.gov.br/
@@ -9791,7 +9791,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3511409,SP,Cerqueira César,prefeitura,1226,True,True,fiorilli,endereço,http://45.162.155.24:8079/transparencia/,https://www.cerqueiracesar.sp.gov.br/
 3511508,SP,Cerquilho,camara,6796,True,True,site-camara,endereço,https://transparencia.cerquilho.sp.leg.br/filtros-recursoshumanos,https://cerquilho.sp.leg.br/
 3511508,SP,Cerquilho,prefeitura,1227,True,True,site-proprio,endereço,https://transparencia.cerquilho.sp.gov.br/resultado-recursoshumanos,https://www.cerquilho.sp.gov.br/
-3511607,SP,Cesário Lange,camara,6805,True,True,site-proprio,endereço,http://200.98.169.8/transparencia_v1/(S(vnogyvturidpnxeruoxsxm0u))/Web_SFUNCIONARIOS.aspx,https://www.camaracesariolange.sp.gov.br/
+3511607,SP,Cesário Lange,camara,6805,True,True,sfuncionarios,correção,http://200.98.169.8/transparencia_v1/HOME.aspx?id=2,https://www.camaracesariolange.sp.gov.br/
 3511607,SP,Cesário Lange,prefeitura,1236,True,True,site-proprio,endereço,https://transparencia.cesariolange.sp.gov.br/resultado-recursoshumanos,https://www.cesariolange.sp.gov.br/
 3511706,SP,Charqueada,camara,6824,True,True,fiorilli,correção,http://186.250.144.166:5656/transparencia/Default.aspx,https://camaracharqueada.sp.gov.br/
 3511706,SP,Charqueada,prefeitura,1255,True,True,outra:cidade360.cloud,endereço,https://webapp1-charqueada.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.charqueada.sp.gov.br/
@@ -10115,7 +10115,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3525300,SP,Jaú,prefeitura,2557,True,True,fiorilli,endereço,http://servicos.jau.sp.gov.br:8079/transparencia/,https://www.jau.sp.gov.br/
 3525409,SP,Jeriquara,camara,8141,True,True,fiorilli,endereço,http://200.77.179.8:8079/Transparencia/,https://camarajeriquara.sp.gov.br/
 3525409,SP,Jeriquara,prefeitura,2572,True,True,fiorilli,assinatura,https://www.jeriquara.sp.gov.br/,https://www.jeriquara.sp.gov.br/
-3525508,SP,Joanópolis,camara,8154,True,False,site-proprio,endereço,http://200.98.169.8/transparencia/(S(rzwjdegkn1m0r2tfbleugqhj))/Web_DOCUMENTOS.aspx?MOD=10,https://camarajoanopolis.sp.gov.br/
+3525508,SP,Joanópolis,camara,8154,True,False,sfuncionarios,correção,http://200.98.169.8/transparencia/HOME.aspx?id=9,https://camarajoanopolis.sp.gov.br/
 3525508,SP,Joanópolis,prefeitura,2585,False,False,site-proprio,endereço,https://transparencia.joanopolis.sp.gov.br/resultado-recursoshumanos,https://www.joanopolis.sp.gov.br/
 3525706,SP,José Bonifácio,camara,8178,True,True,fiorilli,correção,https://portaltransparencia.camarajosebonifacio.sp.gov.br:5656/transparencia/?AcessoIndividual=LnkServidores,https://camarajosebonifacio.sp.gov.br/
 3525706,SP,José Bonifácio,prefeitura,2609,True,True,fiorilli,correção,https://transparencia.josebonifacio.sp.gov.br/?AcessoIndividual=LnkServidores,https://www.josebonifacio.sp.gov.br/
@@ -10157,7 +10157,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3527256,SP,Lourdes,prefeitura,2797,True,True,fiorilli,endereço,http://45.232.77.243:8079/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.lourdes.sp.gov.br/
 3527306,SP,Louveira,camara,8367,True,False,fora-do-ar,visita,https://sistemas.louveira.sp.leg.br/portalcidadao/#78c3e513dd43cb27d8a3e2f376196ffc656d7ea577b2c6fb682e930ab0f81863edb363c49fecd447cbd604%C5%A52cdf9489e7a5b62ad16f6933728bd1b8fce849da6f1a4fe082ea18c22835c01aadc41aba0e07966f03bded8aebedcb14430e9ebd94643399d3cf7ccae8e8cb967096fe0063cea5f099422910d50aff3aefbb1ae87ced4378b535a7dba046f3c0f77f827a34adaff24fefcc250b41124db7c7569f9d344302a4869a1e20b7dd3e045c9bd4d466d57f6b217bb876daf96349b54569a7a57d1639d7283a6f2336345fbc4fc5003925e75595dd37ff5682e340fe16134ee04bed9a8a108b800269a4d2ff91d6c09534f5a32e04123e0e9b18423605826b56c427648bb5d86,https://www.camaralouveira.sp.gov.br/
 3527306,SP,Louveira,prefeitura,2798,True,False,fora-do-ar,visita,https://prefeitura.louveira.sp.gov.br/portalcidadao/#78c3e513dd43cb27d8a3e2f376196ffc656d7ea577b2c6fb8b9c6853292%C4%B3%C5%A49f3f2f29%C4%B6190d4cc3c2c0c5e%C4%B7a14b6c%C4%B314a4fb33da8ad2bc3af5ba17d6bbe56bf6a0d4ba56943f28958065c7b56e0056afab23b2ae3f83cc7cee13210e71ea10ebfcfb71bc4bf45b6dc1df5bdd17dc022bb8805aa7c05b63ac3c262106472c17fdba82ed970f7efad6cf1e1d50d02634bc135e3067ebc5975489fc3c4cc3d84ffc9ffa207cefa19dea92427dc8ccf65275cf23e605d34cfe9330d444a093d7575877829d8f9aac2a90f9afd9e7282675e79f3f881449badfbe06b2a691d6a27b33be2ec38bc18f44155f3a0af366a2453969ae53e111ef0460959b361b170f4041ebe97663ea13d8154,https://www.louveira.sp.gov.br/
-3527504,SP,Lucianópolis,camara,8371,True,True,site-proprio,endereço,http://186.224.13.244:5640/Transparencia/,https://www.camaralucianopolis.sp.gov.br/
+3527504,SP,Lucianópolis,camara,8371,True,True,sem-consulta,correção,http://186.224.13.244:5640/Transparencia/Servidores.aspx,https://www.camaralucianopolis.sp.gov.br/
 3527504,SP,Lucianópolis,prefeitura,2802,True,True,fiorilli,correção,http://transparencia.lucianopolis.sp.gov.br:63742/Transparencia/?AcessoIndividual=LnkServidores,https://www.lucianopolis.sp.gov.br/
 3527405,SP,Lucélia,camara,8369,True,False,fiorilli,correção,http://187.120.189.253:5656/transparencia/?AcessoIndividual=LnkServidores,https://camaralucelia.sp.gov.br/
 3527405,SP,Lucélia,prefeitura,2800,True,True,site-proprio,endereço,https://transparencia.lucelia.sp.gov.br/resultado-recursoshumanos,https://lucelia.sp.gov.br/
@@ -10175,7 +10175,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3528106,SP,Macaubal,prefeitura,2835,False,False,fiorilli,correção,https://macaubalsp1.dcfiorilli.com.br:879/transparencia/,https://macaubal.sp.gov.br/
 3528205,SP,Macedônia,camara,8406,True,True,fiorilli,endereço,http://179.124.248.16:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camaramacedonia.sp.gov.br/
 3528205,SP,Macedônia,prefeitura,2837,True,True,fiorilli,endereço,http://179.124.248.16:8079/transparencia/?AcessoIndividual=LnkServidores,www.macedonia.sp.gov.br
-3528304,SP,Magda,camara,8426,True,True,site-proprio,correção,https://digital.magda.sp.gov.br/transparenciaCamara/#,https://camaramagda.sp.gov.br/
+3528304,SP,Magda,camara,8426,True,True,fiorilli,correção,https://digital.magda.sp.gov.br/transparenciaCamara/,https://camaramagda.sp.gov.br/
 3528304,SP,Magda,prefeitura,2857,True,True,fiorilli,endereço,http://45.173.134.192:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.magda.sp.gov.br/index
 3528403,SP,Mairinque,camara,8430,True,True,outra:cecam.com.br,correção,https://portal.camaramairinque.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamento.aspx,https://www.camaramairinque.sp.gov.br/
 3528403,SP,Mairinque,prefeitura,2861,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-mairinque,https://www.mairinque.sp.gov.br/
@@ -10441,7 +10441,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3540408,SP,Populina,prefeitura,3931,True,True,fiorilli,endereço,http://45.180.136.101:8079/transparencia/?AcessoIndividual=LnkServidores,http://45.180.136.101:6565/
 3540507,SP,Porangaba,camara,9502,True,False,site-proprio,endereço,https://transparencia.camaraporangaba.sp.gov.br/home,https://www.camaraporangaba.sp.gov.br/
 3540507,SP,Porangaba,prefeitura,3933,True,False,site-proprio,endereço,https://transparencia.porangaba.sp.gov.br/home,https://www.porangaba.sp.gov.br/
-3540606,SP,Porto Feliz,camara,9530,False,False,site-proprio,endereço,http://200.98.169.8/transparencia/(S(qn5xwwfjf3sngjep3uztbhp4))/Web_SFUNCIONARIOS.aspx,https://www.portofeliz.sp.leg.br/
+3540606,SP,Porto Feliz,camara,9530,False,False,sfuncionarios,correção,http://200.98.169.8/transparencia/HOME.aspx?id=7,https://www.portofeliz.sp.leg.br/
 3540606,SP,Porto Feliz,prefeitura,3961,True,True,outra:cidade360.cloud,endereço,https://webapp1-portofeliz.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.portofeliz.sp.gov.br/
 3540705,SP,Porto Ferreira,camara,9531,False,False,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/portoferreira.camara.sp/tdaportalclient.aspx?418,https://cmportoferreira.gwlegis.com.br/
 3540705,SP,Porto Ferreira,prefeitura,3962,True,True,site-proprio,endereço,"https://transparencia.portoferreira.sp.gov.br/GPMODPRF/f?p=109:7:6461596629939::NO::P7_CONSULTA,MENU:6",https://www.portoferreira.sp.gov.br/
@@ -10849,7 +10849,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1700400,TO,Almas,prefeitura,121,True,True,megasoft,assinatura,https://almas.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://almas.to.gov.br/
 1700707,TO,Alvorada,camara,5748,True,True,outra:7focus.inf.br,correção,https://cmalvorada.7focus.inf.br/cmalvorada/#/portal-transparencia/menu-transparencia/portal-folha-pagamento,https://alvorada.to.leg.br
 1700707,TO,Alvorada,prefeitura,179,True,True,nucleogov,assinatura,https://acessoainformacao.alvorada.to.gov.br/cidadao/transparencia/folhas,https://alvorada.to.gov.br
-1701002,TO,Ananás,camara,5787,True,True,site-camara,endereço,https://ananas.to.leg.br/transparencia/tabela-remuneratoria-de-cargos,https://ananas.to.leg.br/
+1701002,TO,Ananás,camara,5787,True,True,barco-digital,correção,https://ananas.to.leg.br/transparencia/servidores,https://ananas.to.leg.br/
 1701002,TO,Ananás,prefeitura,218,True,True,megasoft,correção,https://ananas.megasofttransparencia.com.br/,https://www.ananas.to.gov.br/
 1701051,TO,Angico,camara,5810,True,True,megasoft,correção,https://camaraangico.megasofttransparencia.com.br/,https://www.angico.to.leg.br/
 1701051,TO,Angico,prefeitura,241,True,True,megasoft,correção,https://angico.megasofttransparencia.com.br/,https://www.angico.to.gov.br/
@@ -10870,7 +10870,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1702307,TO,Arapoema,camara,5901,True,True,megasoft,correção,https://camaraarapoema.megasofttransparencia.com.br/,https://www.arapoema.to.leg.br/
 1702307,TO,Arapoema,prefeitura,332,True,True,fora-do-ar,visita,https://arapoema.to.gov.br/transparencia/servidores,https://arapoema.to.gov.br/
 1702406,TO,Arraias,camara,5962,True,True,megasoft,assinatura,https://arraias.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://www.arraias.to.leg.br/
-1702406,TO,Arraias,prefeitura,393,True,True,site-proprio,endereço,https://arraias.to.gov.br/transparencia/servidores,https://arraias.to.gov.br/
+1702406,TO,Arraias,prefeitura,393,True,True,publixel,correção,https://arraias.to.gov.br/transparencia/servidores,https://arraias.to.gov.br/
 1702554,TO,Augustinópolis,camara,5993,True,True,megasoft,assinatura,https://augustinopolis.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://augustinopolis.to.leg.br/
 1702554,TO,Augustinópolis,prefeitura,424,True,True,megasoft,endereço,https://augustinopolis.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2025&mes=02,https://augustinopolis.to.gov.br/
 1702703,TO,Aurora do Tocantins,camara,6004,True,True,outra:7focus.inf.br,correção,https://cmaurora.7focus.inf.br/cmaurora/#/portal-cargos/,https://auroradotocantins.to.leg.br/
@@ -10919,8 +10919,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1716703,TO,Colméia,prefeitura,1308,True,True,megasoft,correção,https://colmeia.megasofttransparencia.com.br/,https://www.colmeia.to.gov.br/
 1705557,TO,Combinado,camara,6888,True,True,megasoft,assinatura,https://combinado.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://combinado.to.leg.br/
 1705557,TO,Combinado,prefeitura,1319,True,True,megasoft,assinatura,https://combinado.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://www.combinado.to.gov.br/
-1705607,TO,Conceição do Tocantins,camara,6913,True,True,site-camara,endereço,https://conceicaodotocantins.to.leg.br/transparencia/servidores?ano=2023&mes=08,https://conceicaodotocantins.to.leg.br/
-1705607,TO,Conceição do Tocantins,prefeitura,1344,True,True,site-proprio,endereço,https://conceicaodotocantins.to.gov.br/transparencia/servidores?ano=2026&mes=07,https://conceicaodotocantins.to.gov.br/
+1705607,TO,Conceição do Tocantins,camara,6913,True,True,publixel,correção,https://conceicaodotocantins.to.leg.br/transparencia/servidores,https://conceicaodotocantins.to.leg.br/
+1705607,TO,Conceição do Tocantins,prefeitura,1344,True,True,publixel,correção,https://conceicaodotocantins.to.gov.br/transparencia/servidores,https://conceicaodotocantins.to.gov.br/
 1706001,TO,Couto Magalhães,camara,7009,True,True,megasoft,correção,https://camaracoutomagalhaes.megasofttransparencia.com.br/,https://www.coutodemagalhaes.to.leg.br/
 1706001,TO,Couto Magalhães,prefeitura,1440,True,True,megasoft,correção,https://coutomagalhaes.megasofttransparencia.com.br/,https://www.coutomagalhaes.to.gov.br/
 1706100,TO,Cristalândia,camara,7025,True,True,site-camara,endereço,https://transparencia.cristalandia.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://cristalandia.to.leg.br/
@@ -10979,7 +10979,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1712157,TO,Lavandeira,prefeitura,2751,True,True,megasoft,assinatura,https://lavandeira.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://www.lavandeira.to.gov.br
 1712405,TO,Lizarda,camara,8357,True,True,barco-digital,assinatura,https://www.lizarda.to.leg.br/transparencia/servidores,https://www.lizarda.to.leg.br/
 1712405,TO,Lizarda,prefeitura,2788,True,True,megasoft,correção,https://lizarda.megasofttransparencia.com.br/,https://www.lizarda.to.gov.br/
-1712454,TO,Luzinópolis,camara,8393,True,True,site-camara,endereço,https://luzinopolis.to.leg.br/transparencia/servidores,https://luzinopolis.to.leg.br/
+1712454,TO,Luzinópolis,camara,8393,True,True,outra:7focus.inf.br,correção,https://cmluzinopolis.7focus.inf.br/cmluzinopolis/#/portal-folha-pagamento,https://luzinopolis.to.leg.br/
 1712454,TO,Luzinópolis,prefeitura,2824,True,True,megasoft,correção,https://luzinopolis.megasofttransparencia.com.br/,https://www.luzinopolis.to.gov.br/
 1712504,TO,Marianópolis do Tocantins,camara,8522,True,True,site-camara,endereço,https://transparencia.marianopolisdotocantins.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.marianopolisdotocantins.to.leg.br/
 1712504,TO,Marianópolis do Tocantins,prefeitura,2953,True,True,site-proprio,endereço,https://transparencia.marianopolis.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.marianopolis.to.gov.br/
@@ -11001,7 +11001,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1714203,TO,Natividade,prefeitura,3241,True,True,nucleogov,assinatura,https://acessoainformacao.natividade.to.gov.br/cidadao/transparencia/mgservidores,https://www.natividade.to.gov.br/
 1714302,TO,Nazaré,camara,8817,True,True,barco-digital,assinatura,https://www.nazare.to.leg.br/transparencia/servidores,https://www.nazare.to.leg.br/
 1714302,TO,Nazaré,prefeitura,3248,True,True,barco-digital,assinatura,https://www.nazare.to.gov.br/transparencia/servidores,https://www.nazare.to.gov.br/
-1714880,TO,Nova Olinda,camara,8923,True,True,site-camara,endereço,https://novaolinda.to.leg.br/transparencia/servidores,https://novaolinda.to.leg.br/
+1714880,TO,Nova Olinda,camara,8923,True,True,barco-digital,correção,https://novaolinda.to.leg.br/transparencia/servidores,https://novaolinda.to.leg.br/
 1714880,TO,Nova Olinda,prefeitura,3354,True,True,megasoft,correção,https://novaolinda.megasofttransparencia.com.br/,https://www.novaolinda.to.gov.br/
 1715002,TO,Nova Rosalândia,camara,8940,True,True,site-camara,endereço,https://transparencia.novarosalandia.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://novarosalandia.to.leg.br/
 1715002,TO,Nova Rosalândia,prefeitura,3371,True,True,site-proprio,endereço,https://transparencia.novarosalandia.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://novarosalandia.to.gov.br/
@@ -11015,7 +11015,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1715507,TO,Oliveira de Fátima,prefeitura,3449,False,False,outra:7focus.inf.br,endereço,https://oliveiradefatima.7focus.inf.br/oliveiradefatima/#/portal-cargos,https://oliveiradefatima.to.gov.br/
 1721000,TO,Palmas,camara,9097,True,True,nucleogov,assinatura,https://acessoainformacao.palmas.to.leg.br/cidadao/transparencia/sgservidores,https://palmas.to.leg.br/
 1721000,TO,Palmas,prefeitura,3528,True,True,nucleogov,assinatura,https://acessoainformacao.palmas.to.gov.br/cidadao/transparencia/sgservidores,http://palmas.to.gov.br
-1715705,TO,Palmeirante,camara,9109,True,True,site-camara,endereço,https://www.palmeirante.to.leg.br/transparencia/servidores,https://www.palmeirante.to.leg.br/
+1715705,TO,Palmeirante,camara,9109,True,True,barco-digital,correção,https://www.palmeirante.to.leg.br/transparencia/servidores,https://www.palmeirante.to.leg.br/
 1715705,TO,Palmeirante,prefeitura,3540,True,True,megasoft,correção,https://palmeirante.megasofttransparencia.com.br/,https://www.palmeirante.to.gov.br/
 1713809,TO,Palmeiras do Tocantins,camara,9112,True,True,barco-digital,assinatura,https://www.palmeirasdotocantins.to.leg.br/transparencia/servidores,https://www.palmeirasdotocantins.to.leg.br/transparencia/concursos-processos-seletivos-e-resultados
 1713809,TO,Palmeiras do Tocantins,prefeitura,3543,True,True,megasoft,endereço,https://palmeirasdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=03,https://www.palmeirasdotocantins.to.gov.br/index.php
@@ -11042,7 +11042,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1717800,TO,Ponte Alta do Bom Jesus,camara,9487,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=1429,https://pontealtadobomjesus.to.leg.br/
 1717800,TO,Ponte Alta do Bom Jesus,prefeitura,3918,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=613,https://www.pontealtadobomjesus.to.gov.br/
 1717909,TO,Ponte Alta do Tocantins,camara,9489,True,True,nucleogov,assinatura,https://acessoainformacao.pontealtadotocantins.to.leg.br/cidadao/transparencia/mgservidores,https://pontealtadotocantins.to.leg.br
-1717909,TO,Ponte Alta do Tocantins,prefeitura,3920,True,True,site-proprio,endereço,https://pontealtadotocantins.to.gov.br/transparencia/servidores,https://pontealtadotocantins.to.gov.br/
+1717909,TO,Ponte Alta do Tocantins,prefeitura,3920,True,True,barco-digital,correção,https://pontealtadotocantins.to.gov.br/transparencia/servidores,https://pontealtadotocantins.to.gov.br/
 1718006,TO,Porto Alegre do Tocantins,camara,9518,False,False,megasoft,endereço,https://camaraportoalegredotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04&codigoDoOrgao=1,https://portoalegredotocantins.to.leg.br/diario-oficial/
 1718006,TO,Porto Alegre do Tocantins,prefeitura,3949,True,True,megasoft,endereço,https://portoalegre.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://portoalegre.to.gov.br/
 1718204,TO,Porto Nacional,camara,9538,True,True,interlegis,assinatura,https://www.portonacional.to.leg.br/faq,www.portonacional.to.leg.br
@@ -11073,8 +11073,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1718881,TO,Santa Maria do Tocantins,prefeitura,4443,True,True,barco-digital,assinatura,https://santamariadotocantins.to.gov.br/transparencia/servidores,https://santamariadotocantins.to.gov.br/
 1718899,TO,Santa Rita do Tocantins,camara,10065,True,True,nucleogov,assinatura,https://acessoainformacao.santaritadotocantins.to.leg.br/cidadao/transparencia/mgservidores,https://www.santaritadotocantins.to.leg.br/
 1718899,TO,Santa Rita do Tocantins,prefeitura,4496,True,True,nucleogov,assinatura,https://acessoainformacao.santaritadotocantins.to.gov.br/cidadao/transparencia/mgservidores,https://santaritadotocantins.to.gov.br/
-1718907,TO,Santa Rosa do Tocantins,camara,10076,True,True,site-camara,endereço,https://santarosadotocantins.to.leg.br/transparencia/servidores,https://santarosadotocantins.to.leg.br/
-1718907,TO,Santa Rosa do Tocantins,prefeitura,4507,True,True,site-proprio,endereço,https://santarosa.to.gov.br/transparencia/servidores,https://santarosa.to.gov.br/
+1718907,TO,Santa Rosa do Tocantins,camara,10076,True,True,publixel,correção,https://santarosadotocantins.to.leg.br/transparencia/servidores,https://santarosadotocantins.to.leg.br/
+1718907,TO,Santa Rosa do Tocantins,prefeitura,4507,True,True,publixel,correção,https://santarosa.to.gov.br/transparencia/servidores,https://santarosa.to.gov.br/
 1719004,TO,Santa Tereza do Tocantins,camara,10083,True,True,outra:7focus.inf.br,endereço,https://cmsantatereza.7focus.inf.br/cmsantatereza/#/portal-folha-pagamento,https://www.santaterezadotocantins.to.leg.br/
 1719004,TO,Santa Tereza do Tocantins,prefeitura,4514,True,True,site-proprio,endereço,https://transparencia.santaterezadotocantins.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://santaterezadotocantins.to.gov.br/
 1720002,TO,Santa Terezinha do Tocantins,camara,10091,True,True,megasoft,correção,https://camarasantaterezinhadotocantins.megasofttransparencia.com.br/,https://www.santaterezinhadotocantins.to.leg.br/
@@ -11083,7 +11083,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1720655,TO,Silvanópolis,prefeitura,5047,True,True,barco-digital,assinatura,https://www.silvanopolis.to.gov.br/transparencia/servidores,https://www.silvanopolis.to.gov.br/
 1720853,TO,Sucupira,camara,10662,True,True,nucleogov,assinatura,https://acessoainformacao.sucupira.to.leg.br/cidadao/transparencia/folhas,https://sucupira.to.leg.br
 1720853,TO,Sucupira,prefeitura,5093,True,True,nucleogov,assinatura,https://acessoainformacao.sucupira.to.gov.br/cidadao/transparencia/folhas,https://www.sucupira.to.gov.br/
-1720101,TO,São Bento do Tocantins,camara,10160,True,True,site-camara,endereço,https://saobentodotocantins.to.leg.br/transparencia/servidores,https://saobentodotocantins.to.leg.br/
+1720101,TO,São Bento do Tocantins,camara,10160,True,True,outra:7focus.inf.br,correção,https://cmsaobento.7focus.inf.br/cmsaobento/#/portal-folha-pagamento,https://saobentodotocantins.to.leg.br/
 1720101,TO,São Bento do Tocantins,prefeitura,4591,True,True,outra:7focus.inf.br,correção,https://saobento.7focus.inf.br/saobento/#/portal-folha-pagamento,https://saobentodotocantins.to.gov.br/
 1720150,TO,São Félix do Tocantins,camara,10202,True,True,barco-digital,assinatura,https://www.saofelixdotocantins.to.leg.br/transparencia/servidores,https://www.saofelixdotocantins.to.leg.br/
 1720150,TO,São Félix do Tocantins,prefeitura,4633,True,True,nucleogov,assinatura,https://acessoainformacao.saofelix.to.gov.br/cidadao/transparencia/mgservidores,https://saofelix.to.gov.br

@@ -2305,7 +2305,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2101806,MA,Benedito Leite,camara,,,,governo-transparente,correção,https://www.governotransparente.com.br/21179588,https://www.beneditoleite.ma.leg.br:443/
 2101806,MA,Benedito Leite,prefeitura,599,True,True,governo-transparente,assinatura,https://www.beneditoleite.ma.gov.br/transparencia,https://beneditoleite.ma.gov.br/
 2101905,MA,Bequimão,camara,6176,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=93e817916062e2d5237b2348f5651bdf52bb2d42,https://cmbequimao.ma.gov.br/
-2101905,MA,Bequimão,prefeitura,607,False,False,site-proprio,correção,https://www.bequimao.ma.gov.br/Transparencia/RH/folha,https://www.bequimao.ma.gov.br/
+2101905,MA,Bequimão,prefeitura,607,False,False,sem-consulta,correção,https://www.bequimao.ma.gov.br/Transparencia/RH/folha,https://www.bequimao.ma.gov.br/
 2101939,MA,Bernardo do Mearim,camara,6181,True,True,site-proprio,endereço,https://transparencia.cmbernardodomearim.ma.gov.br/index.php?class=embed&key=211,https://cmbernardodomearim.ma.gov.br/
 2101939,MA,Bernardo do Mearim,prefeitura,612,False,False,site-proprio,endereço,https://transparencia.bernardodomearim.ma.gov.br/index.php?class=ServidoresList,https://bernardodomearim.ma.gov.br/
 2101970,MA,Boa Vista do Gurupi,camara,,,,site-camara,correção,https://cmboavistadogurupi.ma.gov.br/portal#servidores,https://cmboavistadogurupi.ma.gov.br/

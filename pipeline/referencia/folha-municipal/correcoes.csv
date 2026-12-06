@@ -135,7 +135,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 5218300,GO,Posse,camara,nucleogov,https://acessoainformacao.posse.go.leg.br/cidadao/transparencia/servidores_cnt,achado no site do órgão; o robô nucleogov coletou 39 linhas com salário em 05/12 (VEREADOR),2026-12-05
 2100907,MA,Araioses,prefeitura,outra:administracaopublica.com.br,https://www.administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=5c136c3f734f2803458fab83d854303a7504735d,achado no site do órgão; o robô admpublica não coletou: sem eleitos nos últimos 3 meses,2026-12-05
 2101251,MA,Bacabeira,prefeitura,site-proprio,https://bacabeira.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
-2101905,MA,Bequimão,prefeitura,site-proprio,https://www.bequimao.ma.gov.br/Transparencia/RH/folha,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
+2101905,MA,Bequimão,prefeitura,sem-consulta,https://www.bequimao.ma.gov.br/Transparencia/RH/folha,o site novo (Transparencia/RH/Dados/dados.php) só tem a folha da educação de jan e fev/2025; o portal antigo (transparencia.bequimao.ma.gov.br/servidor/folha) vai só até 06/2023,2026-12-06
 2102002,MA,Bom Jardim,camara,site-proprio,https://cmbomjardim.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2103125,MA,Central do Maranhão,prefeitura,site-proprio,https://centraldomaranhao.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2104503,MA,Governador Archer,prefeitura,site-proprio,https://governadorarcher.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05

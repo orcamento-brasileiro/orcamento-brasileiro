@@ -94,6 +94,16 @@ class TestAcharOrgao(unittest.TestCase):
         gov, info = ioorg.achar_orgao(api, GLORIA)
         self.assertEqual((gov, info["cod_orgao_org"]), ("ba/camaragloria", 2245))
 
+    def test_link_em_dominio_proprio_entra_nos_candidatos(self):
+        # Câmaras da Bahia com o portal io.org.br no próprio domínio (transparencia.<câmara>.ba.gov.br)
+        o = {"ibge": "2925303", "uf": "BA", "municipio": "Porto Seguro", "orgao": "camara",
+             "link": "https://transparencia.cmexemplo.ba.gov.br/folha", "site": "https://www.cmexemplo.ba.gov.br/"}
+        cands = ioorg.candidatos(o)
+        self.assertEqual(cands[0], "ba/camaraportoseguro")
+        self.assertEqual(cands[-2:], ["transparencia.cmexemplo.ba.gov.br", "www.cmexemplo.ba.gov.br"])
+        # o domínio do próprio io.org.br não é candidato
+        self.assertNotIn("portal.io.org.br", ioorg.candidatos(GLORIA))
+
     def test_dominio_que_aponta_outro_orgao_nao_vale(self):
         # Sem ba/camaragloria, só o domínio do site responde, e com a prefeitura: não serve para a Câmara.
         infos = {k: v for k, v in INFOS.items() if k != "ba/camaragloria"}

@@ -78,7 +78,7 @@ def _slug(s: str) -> str:
 
 
 def candidatos(orgao: dict) -> list[str]:
-    """Os `gov-path` a tentar: o do link (/ba/<órgão>/...), senão o nome da cidade e o domínio do site."""
+    """Os `gov-path` a tentar: o do link (/ba/<órgão>/...), senão o nome da cidade e os domínios do link e do site."""
     link = urllib.parse.urlsplit((orgao.get("link") or "").strip())
     partes = [p for p in link.path.split("/") if p]
     if len(partes) >= 2 and len(partes[0]) == 2 and partes[0].isalpha():
@@ -88,9 +88,10 @@ def candidatos(orgao: dict) -> list[str]:
         out = [f"{uf}/camara{cid}", f"{uf}/cm{cid}", f"{uf}/camaramunicipal{cid}"]
     else:
         out = [f"{uf}/{cid}", f"{uf}/prefeitura{cid}", f"{uf}/pm{cid}"]
-    site = urllib.parse.urlsplit((orgao.get("site") or "").strip()).netloc.lower()
-    if site:
-        out.append(site)
+    # sites próprios: o domínio do link (transparencia.cmps.ba.gov.br) e o do site do órgão
+    for h in (link.netloc.lower(), urllib.parse.urlsplit((orgao.get("site") or "").strip()).netloc.lower()):
+        if h and "io.org.br" not in h and h not in out:
+            out.append(h)
     return out
 
 

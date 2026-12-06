@@ -1,0 +1,2 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+GO,Valparaíso de Goiás,camara,5221858,ortrel,coletado,https://api.transparencia.camaravalparaiso.go.gov.br/api/dados/rh/folha_de_pagamento,2026-12,12,129,AGENTE POLITICO - VEREADOR,,2026-12-06,https://transparencia.camaravalparaiso.go.gov.br/rh/folha_de_pagamento

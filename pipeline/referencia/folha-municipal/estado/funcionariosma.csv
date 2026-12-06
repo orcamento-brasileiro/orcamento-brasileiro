@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MA,Açailândia,camara,2100055,funcionariosma,coletado,https://www.cmacailandia.ma.gov.br/funcionarios,2026-11,12,202,VEREADOR,,2026-12-06,https://www.cmacailandia.ma.gov.br/funcionarios
+MA,Timon,camara,2112209,funcionariosma,coletado,https://timon.ma.leg.br/funcionarios,2026-10,12,275,VEREADOR,,2026-12-06,https://timon.ma.leg.br/funcionarios
+MA,Timon,prefeitura,2112209,funcionariosma,coletado,https://transparencia.timon.ma.gov.br/servidores-func,2026-08,12,22,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.timon.ma.gov.br/servidores-func

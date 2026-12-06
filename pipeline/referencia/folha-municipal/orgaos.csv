@@ -3182,7 +3182,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3122801,MG,Dom Viçoso,camara,7175,True,True,siplan,endereço,https://cm-dvicoso.publicacao.siplanweb.com.br/pessoal/detalhamentos/268_2?exercicio=2026&mes=4&tipoCalc=2,https://camaradomvicoso.mg.gov.br/
 3122801,MG,Dom Viçoso,prefeitura,1606,True,True,siplan,endereço,https://pm-dvicoso.publicacao.siplanweb.com.br/pessoal/detalhamentos/19_2?exercicio=2026&mes=4&tipoCalc=2,https://domvicoso.mg.gov.br/v1/
 3122900,MG,Dona Euzébia,camara,7177,True,True,siplan,endereço,https://cm-deuzebia.publicacao.siplanweb.com.br/pessoal,https://cmdonaeuzebia.mg.gov.br/
-3122900,MG,Dona Euzébia,prefeitura,1608,True,False,site-proprio,visita,https://donaeuzebia.mg.gov.br/transparencia/gestao-de-pessoal/folha-salarial-servidores/selecionar/,https://donaeuzebia.mg.gov.br/
+3122900,MG,Dona Euzébia,prefeitura,1608,True,False,workstation,correção,https://donaeuzebia.mg.gov.br/transparencia/gestao-de-pessoal/folha-salarial-servidores/,https://donaeuzebia.mg.gov.br/
 3123007,MG,Dores de Campos,camara,7180,True,True,ptmg,correção,http://pt.doresdecampos.cam.mg.gov.br/Folha,https://doresdecampos.cam.mg.gov.br/
 3123007,MG,Dores de Campos,prefeitura,1611,True,True,ptmg,correção,https://pt.doresdecampos.mg.gov.br/Folha,https://pt.doresdecampos.mg.gov.br/
 3123106,MG,Dores de Guanhães,camara,7181,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/gastopessoal,https://camaradoresdeguanhaes.mg.gov.br/
@@ -3245,8 +3245,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3125804,MG,Fernandes Tourinho,prefeitura,1772,True,True,fora-do-ar,visita,https://www.fernandestourinho.mg.gov.br/servidores-por-nomes,https://www.fernandestourinho.mg.gov.br/principal
 3125903,MG,Ferros,camara,7351,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.ferros.cam.mg.gov.br/
 3125903,MG,Ferros,prefeitura,1782,False,False,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://ferros.mg.gov.br/
-3125952,MG,Fervedouro,camara,7352,True,False,site-camara,visita,https://camarafervedouro.mg.gov.br/transparencia/gestao-de-pessoal/folha-salarial-servidores/relatorio/?get_mes_folha_salarial=01,https://camarafervedouro.mg.gov.br/
-3125952,MG,Fervedouro,prefeitura,1783,True,True,site-proprio,visita,https://fervedouro.mg.gov.br/transparencia/gestao-de-pessoal/folha-salarial-servidores/selecionar/,https://fervedouro.mg.gov.br/
+3125952,MG,Fervedouro,camara,7352,True,False,workstation,correção,https://camarafervedouro.mg.gov.br/transparencia/gestao-de-pessoal/folha-salarial-servidores/,https://camarafervedouro.mg.gov.br/
+3125952,MG,Fervedouro,prefeitura,1783,True,True,workstation,correção,https://fervedouro.mg.gov.br/transparencia/gestao-de-pessoal/folha-salarial-servidores/,https://fervedouro.mg.gov.br/
 3126000,MG,Florestal,camara,7377,False,False,memory,endereço,https://ilai.memory.com.br/#/public/execucaodespesa/despesaempenho,https://www.camaraflorestal.mg.gov.br/
 3126000,MG,Florestal,prefeitura,1808,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/gastopessoal,https://www.florestal.mg.gov.br/
 3126109,MG,Formiga,camara,7387,True,True,betha,assinatura,https://www.formiga.mg.leg.br/transparencia/recursos-humanos/folhas-de-pagamento,https://www.formiga.mg.leg.br/
@@ -3408,7 +3408,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3132503,MG,Itamarandiba,camara,7903,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-itamarandiba,https://itamarandiba.mg.leg.br/
 3132503,MG,Itamarandiba,prefeitura,2334,True,True,outra:cidadesmg.com.br,endereço,https://pmitamarandiba.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.itamarandiba.mg.gov.br/
 3132602,MG,Itamarati de Minas,camara,7905,True,True,siplan,endereço,https://cm-itamarati.publicacao.siplanweb.com.br/pessoal,https://camaraitamarati.mg.gov.br/
-3132602,MG,Itamarati de Minas,prefeitura,2336,True,True,site-proprio,endereço,http://www.itamaratideminas.mg.gov.br/,http://www.itamaratideminas.mg.gov.br/
+3132602,MG,Itamarati de Minas,prefeitura,2336,True,True,fiorilli,correção,https://itamaratideminas-scpi.sigmix.net/transparencia/,http://www.itamaratideminas.mg.gov.br/
 3132701,MG,Itambacuri,camara,7907,True,True,portaltp,endereço,http://cmitambacuri-mg.portaltp.com.br/consultas/pessoal.aspx,https://www.itambacuri.cam.mg.gov.br/
 3132701,MG,Itambacuri,prefeitura,2338,True,True,portaltp,endereço,https://itambacuri-mg.portaltp.com.br/consultas/pessoal.aspx,https://itambacuri.mg.gov.br/
 3132800,MG,Itambé do Mato Dentro,camara,7912,True,False,memory,correção,https://ilai.memory.com.br/#/entidades/login/9AZHG2/2/,www.camaraitambedomatodentro.mg.gov.br

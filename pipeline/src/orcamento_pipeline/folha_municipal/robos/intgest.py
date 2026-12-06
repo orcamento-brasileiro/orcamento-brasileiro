@@ -110,12 +110,26 @@ def linhas_nova(dados: list, orgao: str) -> list[dict]:
     return out
 
 
+def periodos(pagina: str) -> set[tuple[int, int]] | None:
+    """{(ano, mês)} do seletor `periodo` da página da remuneração; None se a página não o tiver."""
+    i = pagina.find('name="periodo"')
+    if i < 0:
+        return None
+    return {(int(v[:4]), int(v[4:])) for v in re.findall(r'<option[^>]*value="(\d{6})"', pagina[i:pagina.find("</select>", i)])}
+
+
 def coletar_nova(orgao: dict, meses: int, s: Sessao, b: str, antiga: SemConsulta, espera: float
                  ) -> tuple[list, dict]:
     """A versão nova do site (ver o começo do arquivo)."""
     url = b + CAMINHO_NOVO
+    # Período fora da lista da página (o mês corrente, ainda sem folha) devolve o último publicado, sem dizer qual:
+    # só se pedem os períodos do <select name="periodo">.
+    st, _, corpo = s.pedir(url)
+    publicados = periodos(corpo.decode("utf-8", "replace")) if st < 400 else None
 
     def buscar(ano, mes):
+        if publicados is not None and (ano, mes) not in publicados:
+            return []
         for i in range(4):
             st, _, corpo = s.pedir(f"{url}?format=json&periodo={ano}{mes:02d}")
             if st != 429:

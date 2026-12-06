@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
@@ -42,7 +42,12 @@ class SessaoFalsa:
         if urlsplit(url).path == intgest.CAMINHO_NOVO:
             if self.nova is None:
                 return 404, "", b""
-            return 200, "application/json", json.dumps({"dados": self.nova.get(q["periodo"][0], [])}).encode()
+            if "periodo" not in q:   # a página, com o seletor dos períodos publicados
+                opcoes = "".join(f'<option value="{p}">{p}</option>' for p in sorted(self.nova, reverse=True))
+                return 200, "text/html", f'<select name="periodo">{opcoes}</select>'.encode()
+            # período fora da lista: o site devolve o último publicado
+            p = q["periodo"][0] if q["periodo"][0] in self.nova else max(self.nova)
+            return 200, "application/json", json.dumps({"dados": self.nova[p]}).encode()
         if self.nova is not None:
             return 404, "", b""
         assert urlsplit(url).path == intgest.CAMINHO + "export/" and q["format"] == ["json"], url
@@ -91,6 +96,15 @@ class TestIntgest(unittest.TestCase):
         linhas, _ = intgest.coletar({**CAMARA, "orgao": "prefeitura"}, 1, s)
         self.assertEqual([(x.mandato, x.nome, x.bruto, x.liquido) for x in linhas],
                          [("prefeito", "TIAGO", 16000.0, 11844.52), ("vice-prefeito", "MARIA", 12000.0, 8892.38)])
+
+    def test_versao_nova_so_pede_os_periodos_da_pagina(self):
+        r = {"Nome": "TIAGO", "Cargo": "PREFEITO MUNICIPAL", "Folha": "Normal", "Remuneração Bruta": "16000.00",
+             "Remuneração Líquida": "11844.52"}
+        anterior = date(HOJE.year, HOJE.month, 1) - timedelta(days=1)
+        s = SessaoFalsa({}, nova={f"{anterior.year}{anterior.month:02d}": [r]})
+        linhas, _ = intgest.coletar({**CAMARA, "orgao": "prefeitura"}, 2, s)
+        self.assertEqual([x.competencia for x in linhas], [f"{anterior.year}-{anterior.month:02d}"])
+        self.assertFalse(any(f"periodo={HOJE.year}{HOJE.month:02d}" in u for u in s.pedidos))
 
     def test_sem_a_pagina(self):
         with self.assertRaises(SemConsulta):

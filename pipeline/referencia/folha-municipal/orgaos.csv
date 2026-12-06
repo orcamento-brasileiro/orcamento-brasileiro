@@ -476,7 +476,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2903102,BA,Barra do Rocha,camara,6101,False,False,outra:io.org.br,correção,https://transparencia.camarabarradorocha.ba.gov.br/folha-pagamento,https://www.camarabarradorocha.ba.gov.br/
 2903102,BA,Barra do Rocha,prefeitura,532,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_barradorocha,https://www.barradorocha.ba.gov.br/
 2903201,BA,Barreiras,camara,6110,True,True,mtransparente,correção,https://portaldatransparencia.cmbarreiras.ba.gov.br/relacao-de-servidores/,https://www.camaradebarreiras.ba.gov.br/
-2903201,BA,Barreiras,prefeitura,541,True,True,mtransparente,correção,https://portaldatransparencia.barreiras.ba.gov.br/relacao-de-servidores/,https://barreiras.ba.gov.br/
+2903201,BA,Barreiras,prefeitura,541,True,True,fator,correção,https://portaldatransparencia.barreiras.ba.gov.br/rh-geral/,https://barreiras.ba.gov.br/
 2903235,BA,Barro Alto,camara,6119,True,True,fator,assinatura,https://www.camarabarroalto.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios,https://www.camarabarroalto.ba.gov.br/
 2903235,BA,Barro Alto,prefeitura,550,True,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_barroalto,
 2903300,BA,Barro Preto,camara,,,,portaltp,correção,https://cmbarropreto-ba.portaltp.com.br/,https://www.camarabarropreto.ba.gov.br/
@@ -4956,7 +4956,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1504307,PA,Maracanã,prefeitura,2913,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-maracana,https://maracana.pa.gov.br/
 1504406,PA,Marapanim,camara,8491,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-marapanim,https://camarademarapanim.pa.gov.br/
 1504406,PA,Marapanim,prefeitura,2922,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-marapanim,https://marapanim.pa.gov.br/
-1504422,PA,Marituba,camara,8538,True,True,sem-consulta,correção,https://www.camaramarituba.pa.gov.br/transparencia/item/folha-de-pagamento,https://www.camaramarituba.pa.gov.br/
+1504422,PA,Marituba,camara,8538,True,True,outra:rpmsolucoes.com.br,correção,https://rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=01615610000162,https://www.camaramarituba.pa.gov.br/
 1504422,PA,Marituba,prefeitura,2969,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-marituba,https://marituba.pa.gov.br/site/
 1504455,PA,Medicilândia,camara,8606,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-medicilandia,https://medicilandia.pa.leg.br/
 1504455,PA,Medicilândia,prefeitura,3037,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-medicilandia,https://medicilandia.pa.gov.br/

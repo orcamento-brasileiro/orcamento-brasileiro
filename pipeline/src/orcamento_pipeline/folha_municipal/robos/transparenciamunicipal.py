@@ -16,7 +16,9 @@ aviso, para alguém olhar a página e ensinar o robô.
 
 from __future__ import annotations
 
+from ...fontes import CONTEXTO_TLS
 from ..comum import Http, Linha, SemConsulta
+from ._mensal import Sessao
 
 EMPRESAS = ("outra:transparenciamunicipal.online",)
 DESAFIO = ("desafio anti-robô da Cloudflare ('Just a moment...', 403) em todo o portal; só passa com o JavaScript "
@@ -37,8 +39,21 @@ def desafio(status: int, corpo: bytes) -> bool:
     return status in (403, 429, 503) and any(m in corpo[:20000] for m in _MARCAS)
 
 
+class _HttpTLS:
+    """`chamar` como o de `comum.Http`, com a lista de raízes da Mozilla (certifi): o portal da Prefeitura de
+    Paulista (transparencia.paulista.pe.gov.br, certificado "Cloudflare TLS Issuing ECC CA 4") não fecha a cadeia
+    com as raízes do sistema e dava erro de certificado antes de chegar ao desafio."""
+
+    def __init__(self):
+        self.s = Sessao(pausa=1.0, tentativas=2, tempo=60, tls=CONTEXTO_TLS)
+
+    def chamar(self, url: str, corpo=None, cabecalhos: dict | None = None) -> tuple[int, bytes]:
+        st, _, c = self.s.pedir(url, cabecalhos=cabecalhos)
+        return st, c
+
+
 def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Linha], dict]:
-    http = http or Http(pausa=1.0, tentativas=2, tempo=30)
+    http = http or _HttpTLS()
     link = _link(orgao.get("link"))
     if not link.startswith("http"):
         raise SemConsulta("sem link para o portal")

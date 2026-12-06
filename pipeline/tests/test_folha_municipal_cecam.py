@@ -81,6 +81,12 @@ class TestCecam(unittest.TestCase):
         with self.assertRaisesRegex(SemConsulta, "grade"):
             cecam.coletar(ORGAO, 12, http=HttpFalso(200, "<html>início</html>" + popup(True)))
 
+    def test_versao_sem_grade_na_pagina(self):
+        # versão 1.35 (Câmara de Mogi das Cruzes): sem a grade, mas com o título da tela e o captcha
+        pagina = "<span>Folha de Pagamento por Servidor e Salário</span>" + popup(True)
+        with self.assertRaisesRegex(SemConsulta, "captcha"):
+            cecam.coletar(ORGAO, 12, http=HttpFalso(200, pagina))
+
     def test_sem_captcha_pede_revisao(self):
         with self.assertRaisesRegex(RuntimeError, "rever o robô"):
             cecam.coletar(ORGAO, 12, http=HttpFalso(200, CAPTCHA_FECHADO))

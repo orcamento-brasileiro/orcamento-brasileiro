@@ -30,6 +30,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
+from ...fontes import CONTEXTO_TLS
 from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento
 
 EMPRESAS = ("outra:cidade360.cloud",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
@@ -50,7 +51,10 @@ class Sessao(Http):
 
     def __init__(self, pausa: float = 0.5, tentativas: int = 3, tempo: int = 120):
         super().__init__(pausa, tentativas, tempo)
-        self._abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        # Lista de raízes da Mozilla (certifi): o Pronim de Santa Maria (gestaodepessoal.santamaria.rs.gov.br) usa a
+        # raiz GlobalSign R46, que a lista padrão do Python não tem (CERTIFICATE_VERIFY_FAILED); o navegador abre.
+        self._abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
+                                                    urllib.request.HTTPSHandler(context=CONTEXTO_TLS))
 
     def pedir(self, url: str, form: dict | None = None, corpo=None) -> tuple[int, str]:
         """GET; POST de formulário (`form`, em cp1252 como o Pronim) ou de JSON (`corpo`, portal novo)."""

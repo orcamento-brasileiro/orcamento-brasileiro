@@ -423,15 +423,19 @@ def coletar(orgao: dict, meses: int, g: GeoSiap | None = None) -> tuple[list[Lin
             raise SemConsulta(f"o portal deste endereço é de outra entidade ({nome})")
         ent = None
     todos = g.meses(base, ent)
+    if not todos:  # Câmara de Taubaté (12/2026): a entidade está no seletor, mas sem nenhum mês
+        raise SemConsulta(f"a entidade {ent['nome'] if ent else nome_do_portal(pagina)} não tem nenhum mês de "
+                          f"remuneração publicado em {base + CONSULTA}")
     escolhidos = todos[:meses]
     fonte = base + CONSULTA
     resumo = {"consulta": f"{fonte} | {ent['nome'] if ent else nome_do_portal(pagina)}",
               "meses_publicados": len(todos),
               "ultimo_mes": f"{escolhidos[0][0]}-{escolhidos[0][1]:02d}" if escolhidos else "", "cargos": ""}
     hoje = date.today().isoformat()
-    out, cargos = [], set()
+    out, cargos, lidas = [], set(), 0
     for ano, mes in escolhidos:
         for r in g.folha(base, ent, ano, mes):
+            lidas += 1
             m = mandato_geosiap(r["cargo"], r["vinculo"], orgao["orgao"], r.get("funcao", ""))
             if not m:
                 continue
@@ -444,5 +448,11 @@ def coletar(orgao: dict, meses: int, g: GeoSiap | None = None) -> tuple[list[Lin
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=orgao.get("empresa") or EMPRESAS[0],
                 mandato=m, nome=r["nome"], cargo=r["cargo"], competencia=f"{ano}-{mes:02d}",
                 bruto=bruto if bruto is not None else r["bruto"], liquido=liquido, situacao=r["vinculo"], fonte=fonte, coletado_em=hoje))
+    if lidas and not out:
+        # Câmaras de São José dos Campos e Jacareí (12/2026): a folha publicada é só a dos servidores; nem o cargo
+        # nem os nomes dos vereadores eleitos aparecem nela, em nenhum mês
+        quem = "vereador" if orgao["orgao"] == "camara" else "prefeito nem vice-prefeito"
+        raise SemConsulta(f"a folha publicada ({lidas} linhas em {len(escolhidos)} meses, até "
+                          f"{resumo['ultimo_mes']}) não traz nenhum {quem}: só os servidores estão nesta consulta")
     resumo["cargos"] = "; ".join(sorted(cargos))
     return out, resumo

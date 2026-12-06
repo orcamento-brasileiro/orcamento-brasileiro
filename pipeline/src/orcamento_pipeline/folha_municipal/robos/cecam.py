@@ -60,7 +60,8 @@ def examinar(status: int, pagina: str, url: str) -> None:
         raise ConnectionError(f"{url}: {status} (o portal da Cecam está fora do ar)")
     if status != 200:
         raise ConnectionError(f"{url}: {status}")
-    if "gvwFolhaPagamento" not in pagina:
+    # A versão 1.35 (Câmara de Mogi das Cruzes, 06/12/2026) não traz a grade na página, só o título da tela.
+    if "gvwFolhaPagamento" not in pagina and "Folha de Pagamento por Servidor" not in pagina:
         raise SemConsulta("a tela da folha da Cecam não tem a grade da folha de pagamento")
     if tem_captcha(pagina):
         raise SemConsulta("a folha de pagamento da Cecam abre com captcha de imagem (é preciso digitá-lo para pesquisar)")

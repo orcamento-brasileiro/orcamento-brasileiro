@@ -7792,9 +7792,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1101807,RO,Vale do Paraíso,prefeitura,5416,True,True,site-proprio,endereço,https://transparencia.valedoparaiso.ro.gov.br/transparencia/index.php?link=aplicacoes/pessoal/lista_servidor&nomeaplicacao=pessoal,https://valedoparaiso.ro.gov.br
 1100304,RO,Vilhena,camara,11086,True,True,elotech,correção,https://transparencia.vilhena.ro.gov.br/portaltransparencia/14/servidores,https://www.vilhena.ro.leg.br/
 1100304,RO,Vilhena,prefeitura,5517,True,True,elotech,correção,https://transparencia.vilhena.ro.gov.br/portaltransparencia/1/servidores,https://vilhena.ro.gov.br/
-1400050,RR,Alto Alegre,camara,5711,True,True,site-camara,endereço,https://altoalegre.rr.leg.br/transparencia/servidores,https://altoalegre.rr.leg.br/
-1400050,RR,Alto Alegre,prefeitura,142,True,True,site-proprio,endereço,https://www.altoalegre.rr.gov.br/transparencia/servidores,https://www.altoalegre.rr.gov.br/
-1400027,RR,Amajari,camara,5754,True,True,site-camara,endereço,https://amajari.rr.leg.br/transparencia/servidores,https://amajari.rr.leg.br/
+1400050,RR,Alto Alegre,camara,5711,True,True,sem-consulta,correção,https://altoalegre.rr.leg.br/transparencia/servidores,https://altoalegre.rr.leg.br/
+1400050,RR,Alto Alegre,prefeitura,142,True,True,sem-consulta,correção,https://www.altoalegre.rr.gov.br/transparencia/servidores,https://www.altoalegre.rr.gov.br/
+1400027,RR,Amajari,camara,5754,True,True,sem-consulta,correção,https://amajari.rr.leg.br/transparencia/servidores,https://amajari.rr.leg.br/
 1400027,RR,Amajari,prefeitura,185,True,True,outra:portalfacil.com.br,endereço,https://amajariportaltransparencia.portalfacil.com.br/servidores-por-nomes,https://amajari.rr.gov.br/
 1400100,RR,Boa Vista,camara,6212,True,True,fiorilli,endereço,http://138.219.130.108:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.boavista.rr.leg.br/
 1400100,RR,Boa Vista,prefeitura,643,True,True,fiorilli,correção,https://transparencia.pmbv.rr.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://boavista.rr.gov.br/
@@ -7815,13 +7815,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1400456,RR,Pacaraima,camara,9066,True,True,interlegis,correção,https://www.pacaraima.rr.leg.br/transparencia/servidores,https://www.pacaraima.rr.leg.br/
 1400456,RR,Pacaraima,prefeitura,3497,True,True,fiorilli,endereço,https://pacaraima.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://pacaraima.rr.gov.br/
 1400472,RR,Rorainópolis,camara,9844,True,True,scpi-terceiros,correção,https://rorainopolis.scpiweb.com.br/TransparenciaCamara/,https://www.legisrorainopolis.com.br/
-1400472,RR,Rorainópolis,prefeitura,4275,True,True,site-proprio,endereço,https://rorainopolis.rr.gov.br/transparencia/servidores,https://rorainopolis.rr.gov.br/
+1400472,RR,Rorainópolis,prefeitura,4275,True,True,sem-consulta,correção,https://rorainopolis.rr.gov.br/transparencia/servidores,https://rorainopolis.rr.gov.br/
 1400506,RR,São João da Baliza,camara,10254,False,False,interlegis,correção,https://www.saojoaodabaliza.rr.leg.br/,https://www.saojoaodabaliza.rr.leg.br/
 1400506,RR,São João da Baliza,prefeitura,4685,True,True,fiorilli,endereço,https://sjbaliza.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://saojoaodabaliza.rr.gov.br/
 ,RR,São Luiz,camara,10384,True,False,site-proprio,endereço,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,https://www.portalcamara.saoluiz.rr.gov.br/
 ,RR,São Luiz,prefeitura,4815,False,False,site-proprio,correção,https://saoluiz.rr.gov.br/,https://saoluiz.rr.gov.br/
 1400605,RR,São Luiz do Anauá,prefeitura,,,,site-proprio,correção,https://transparencia.saoluiz.rr.gov.br/categoria/8?sub=48,
-1400704,RR,Uiramutã,camara,10932,False,False,site-camara,endereço,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
+1400704,RR,Uiramutã,camara,10932,False,False,sem-consulta,correção,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
 1400704,RR,Uiramutã,prefeitura,5363,True,True,fiorilli,endereço,https://uiramuta.scpiweb.com.br/transparencia/?AcessoIndividual=LnkServidores,https://uiramuta.rr.gov.br/
 4300034,RS,Aceguá,camara,,,,interlegis,correção,https://www.acegua.rs.leg.br:443/,https://www.acegua.rs.leg.br:443/
 4300034,RS,Aceguá,prefeitura,24,True,False,ipm,endereço,https://acegua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,http://www.acegua.rs.gov.br/

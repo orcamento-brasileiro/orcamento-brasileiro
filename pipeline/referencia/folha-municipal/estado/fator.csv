@@ -83,7 +83,8 @@ BA,Cravolândia,prefeitura,2909505,fator,coletado,pm_cravolandia,2026-11,12,24,P
 BA,Cristópolis,camara,2909703,fator,coletado,cm_cristopolis,2026-11,12,135,VEREADOR (A),,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_cristopolis
 BA,Cristópolis,prefeitura,2909703,fator,sem-consulta,,,,0,,pm_cristopolis: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.cristopolis.ba.gov.br/folha-de-pessoal/
 BA,Cícero Dantas,prefeitura,2907806,fator,coletado,pm_cicerodantas,2026-04,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cicerodantas
-BA,Encruzilhada,prefeitura,2910404,fator,coletado,pm_encruzilhada,2026-11,12,26,PREFEITO (A); VICE-PREFEITO (A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=pm_encruzilhada
+BA,Encruzilhada,camara,2910404,fator,coletado,cm_encruzilhada,2026-11,12,165,VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_encruzilhada
+BA,Encruzilhada,prefeitura,2910404,fator,coletado,pm_encruzilhada,2026-11,12,26,PREFEITO (A); VICE-PREFEITO (A),,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=pm_encruzilhada
 BA,Entre Rios,prefeitura,2910503,fator,coletado,pm_entrerios,2026-10,12,26,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_entrerios
 BA,Esplanada,prefeitura,2910602,fator,coletado,pm_esplanada,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_esplanada
 BA,Euclides da Cunha,prefeitura,2910701,fator,coletado,pm_euclidesdacunha,2026-11,12,28,PREFEITO (A); VICE-PREFEITO,,2026-12-04,https://transparencia.euclidesdacunha.ba.gov.br/portal-da-transparencia/despesas-com-pessoal/
@@ -141,6 +142,7 @@ BA,Livramento de Nossa Senhora,prefeitura,2919504,fator,coletado,pm_livramento,2
 BA,Luís Eduardo Magalhães,camara,2919553,fator,coletado,cmlem,2026-11,12,257,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cmlem
 BA,Luís Eduardo Magalhães,prefeitura,2919553,fator,coletado,pm_lem,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_lem
 BA,Macajuba,prefeitura,2919603,fator,coletado,pm_macajuba,2026-11,12,28,FISCAL DE TRIBUTOS / VICE-PREFEITO; PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_macajuba
+BA,Macarani,prefeitura,2919702,fator,coletado,pm_macarani,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_macarani
 BA,Macururé,prefeitura,2919900,fator,sem-consulta,,,,0,,pm_macurure: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.macurure.ba.gov.br/
 BA,Maetinga,prefeitura,2919959,fator,coletado,pm_maetinga,2026-11,12,24,PREFEITO MUNICIPAL; VICE - PREFEITO,,2026-12-04,https://maetinga.ba.gov.br/transparencia/
 BA,Maiquinique,prefeitura,2920007,fator,coletado,pm_maiquinique,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_maiquinique#
@@ -233,6 +235,7 @@ BA,Várzea da Roça,camara,2933059,fator,coletado,cm_varzeadaroca,2026-02,8,99,V
 BA,Várzea da Roça,prefeitura,2933059,fator,coletado,pm_varzea_da_roca,2026-10,12,26,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://www.varzeadaroca.ba.gov.br/transparencia
 BA,Várzea do Poço,camara,2933109,fator,coletado,cm_varzeadopoco,2026-12,12,127,PRESIDENTE / VEREADOR; VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_varzeadopoco
 BA,Várzea do Poço,prefeitura,2933109,fator,coletado,pm_varzeadopoco,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_varzeadopoco
+BA,Wagner,prefeitura,2933406,fator,coletado,pm_wagner,2026-11,12,21,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_wagner
 BA,Wanderley,camara,2933455,fator,coletado,cm_wanderley,2026-11,12,108,VEREADOR,,2026-12-04,https://portaldatransparencia.camaradewanderley.ba.gov.br/folha-de-pagamento/
 BA,Wanderley,prefeitura,2933455,fator,coletado,pm_wanderley,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_wanderley
 BA,Érico Cardoso,camara,2900504,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_ericocardoso),2026-12-04,https://www.camaraericocardoso.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios

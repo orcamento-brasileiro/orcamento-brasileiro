@@ -1,0 +1,7 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+RO,Alto Paraíso,camara,1100403,datafull,coletado,https://servicosweb.camaradealtoparaiso.ro.gov.br/servidores/todos/,2026-11,12,132,VEREADOR; VEREADOR-PRESIDENTE,,2026-12-06,https://servicosweb.camaradealtoparaiso.ro.gov.br/servidores/todos/
+RO,Alvorada D'Oeste,prefeitura,1100346,datafull,coletado,https://sistema-web.alvoradadooeste.ro.gov.br/servidores/tipo/ativos/,2026-03,12,23,PREFEITO; VICE PREFEITO,,2026-12-06,https://sistema-web.alvoradadooeste.ro.gov.br/servidores/tipo/ativos/
+RO,Ariquemes,camara,1100023,datafull,coletado,https://web.camaradeariquemes.ro.gov.br/servidores/todos/,2026-09,12,84,VEREADOR,,2026-12-06,https://web.camaradeariquemes.ro.gov.br/servidores/todos/
+RO,Costa Marques,prefeitura,1100080,datafull,coletado,https://servicos-web.costamarques.ro.gov.br/servidores/tipo/ativos/,2025-12,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://servicos-web.costamarques.ro.gov.br/servidores/tipo/ativos/
+RO,Monte Negro,camara,1101401,datafull,coletado,https://web.camarademontenegro.ro.gov.br/servidores/tipo/ativos/,2026-02,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://web.camarademontenegro.ro.gov.br/servidores/tipo/ativos/
+RO,Monte Negro,prefeitura,1101401,datafull,coletado,https://servicos.montenegro.ro.gov.br/servidores/tipo/ativos/,2026-08,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://servicos.montenegro.ro.gov.br/servidores/tipo/ativos/

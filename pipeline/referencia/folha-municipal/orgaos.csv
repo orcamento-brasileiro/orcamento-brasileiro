@@ -7692,11 +7692,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1100015,RO,Alta Floresta D'Oeste,prefeitura,132,True,True,elotech,correção,https://transparencia.altafloresta.ro.gov.br/portaltransparencia/1/servidores,https://altafloresta.ro.gov.br/
 1100379,RO,Alto Alegre dos Parecis,camara,5715,True,True,betha,assinatura,https://transparencia.altoalegredoparecis.ro.leg.br/pagina/servidores-e-remuneracoes,https://www.altoalegredoparecis.ro.leg.br/
 1100379,RO,Alto Alegre dos Parecis,prefeitura,146,True,True,betha,correção,https://transparencia.betha.cloud/#/WeerxPAE2Itk0yk24e-hTw==/,https://www.altoalegre.ro.gov.br/
-1100403,RO,Alto Paraíso,camara,5728,True,True,site-proprio,endereço,https://servicosweb.camaradealtoparaiso.ro.gov.br/servidores/listar/202604/000484/002/,https://www.camaradealtoparaiso.ro.gov.br/
+1100403,RO,Alto Paraíso,camara,5728,True,True,datafull,correção,https://servicosweb.camaradealtoparaiso.ro.gov.br/servidores/todos/,https://www.camaradealtoparaiso.ro.gov.br/
 1100403,RO,Alto Paraíso,prefeitura,159,True,True,publicaro,correção,https://transparencia.altoparaiso.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://www.altoparaiso.ro.gov.br/
 1100346,RO,Alvorada D'Oeste,camara,5750,True,True,betha,assinatura,https://transparencia.alvoradadooeste.ro.leg.br/pagina/servidores-publicos-ativos,https://www.alvoradadooeste.ro.leg.br/
-1100346,RO,Alvorada D'Oeste,prefeitura,181,True,True,site-proprio,endereço,https://sistema-web.alvoradadooeste.ro.gov.br/servidores/tipo/ativos/,https://www.alvoradadooeste.ro.gov.br/
-1100023,RO,Ariquemes,camara,5951,True,True,site-proprio,endereço,https://legislacao.camaradeariquemes.ro.gov.br/consolidacao/8/,https://www.camaradeariquemes.ro.gov.br/
+1100346,RO,Alvorada D'Oeste,prefeitura,181,True,True,datafull,correção,https://sistema-web.alvoradadooeste.ro.gov.br/servidores/tipo/ativos/,https://www.alvoradadooeste.ro.gov.br/
+1100023,RO,Ariquemes,camara,5951,True,True,datafull,correção,https://web.camaradeariquemes.ro.gov.br/servidores/todos/,https://www.camaradeariquemes.ro.gov.br/
 1100023,RO,Ariquemes,prefeitura,382,True,True,publicaro,correção,https://transparencia.ariquemes.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://ariquemes.ro.gov.br/
 1100452,RO,Buritis,camara,6379,False,False,site-camara,endereço,https://transparencia.buritis.ro.leg.br/transparencia/index.php,https://www.buritis.ro.leg.br/
 1100452,RO,Buritis,prefeitura,810,True,True,publicaro,correção,https://transparencia.buritis.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,http://www.buritis.ro.gov.br/
@@ -7708,7 +7708,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1100049,RO,Cacoal,prefeitura,862,True,True,elotech,correção,https://transparencia.cacoal.ro.gov.br/portaltransparencia/1/servidores,https://transparencia.cacoal.ro.gov.br/portaltransparencia/1/
 1100700,RO,Campo Novo de Rondônia,camara,6551,True,True,publicaro,correção,https://transparencia.camponovo.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.camponovoderondonia.ro.leg.br/
 1100700,RO,Campo Novo de Rondônia,prefeitura,982,True,True,publicaro,correção,https://transparencia.camponovo.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://camponovo.ro.gov.br/
-1100809,RO,Candeias do Jamari,camara,6584,False,False,site-camara,endereço,https://transparencia.candeiasdojamari.ro.leg.br/gestao-pessoas/?aba=trabalhadores&exercicio=2026&mes=06&referencia=,https://www.candeiasdojamari.ro.leg.br/
+1100809,RO,Candeias do Jamari,camara,6584,False,False,sem-consulta,correção,https://transparencia.candeiasdojamari.ro.leg.br/gestao-pessoas/?aba=trabalhadores&exercicio=2026&mes=06&referencia=,https://www.candeiasdojamari.ro.leg.br/
 1100809,RO,Candeias do Jamari,prefeitura,1015,True,True,betha,correção,https://transparencia.betha.cloud/#/Smu2XfTVqYdhO0jVvRWuWw==/,https://transparencia.candeiasdojamari.ro.gov.br/
 1100908,RO,Castanheiras,camara,6741,True,True,elotech,correção,https://transparencia.castanheiras.ro.gov.br/portaltransparencia/8/servidores,https://www.castanheiras.ro.leg.br/
 1100908,RO,Castanheiras,prefeitura,1172,True,True,elotech,correção,https://transparencia.castanheiras.ro.gov.br/portaltransparencia/1/servidores,https://castanheiras.ro.gov.br/
@@ -7721,7 +7721,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1100072,RO,Corumbiara,camara,6997,True,True,publicaro,correção,https://transparencia.corumbiara.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.corumbiara.ro.leg.br/
 1100072,RO,Corumbiara,prefeitura,1428,True,True,publicaro,correção,https://transparencia.corumbiara.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://corumbiara.ro.gov.br/
 1100080,RO,Costa Marques,camara,7002,True,True,betha,correção,https://transparencia.betha.cloud/#/NnrK6wuCEBqByhx54JiuRw==/,http://www.camara.costamarques.ro.gov.br/
-1100080,RO,Costa Marques,prefeitura,1433,True,True,site-proprio,endereço,https://servicos-web.costamarques.ro.gov.br/servidores/matricula/08CD0A736AFD93178C0BD654691DB6FD34E75F24F7D989/,https://www.costamarques.ro.gov.br/
+1100080,RO,Costa Marques,prefeitura,1433,True,True,datafull,correção,https://servicos-web.costamarques.ro.gov.br/servidores/tipo/ativos/,https://www.costamarques.ro.gov.br/
 1100940,RO,Cujubim,camara,7064,True,True,publicaro,correção,https://transparencia.cujubim.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.cujubim.ro.leg.br/
 1100940,RO,Cujubim,prefeitura,1495,True,True,publicaro,correção,https://transparencia.cujubim.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://cujubim.ro.gov.br/
 1100098,RO,Espigão D'Oeste,camara,7270,True,True,publicaro,correção,https://transparencia.espigaodooeste.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.espigaodoeste.ro.leg.br/
@@ -7742,8 +7742,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1101203,RO,Ministro Andreazza,prefeitura,3072,True,True,elotech,correção,https://transparencia.ministroandreazza.ro.gov.br/portaltransparencia/1/servidores/detalhes?vinculo=undefined&matricula=8601&entidadeOrigem=1,https://www.ministroandreazza.ro.gov.br/
 1101302,RO,Mirante da Serra,camara,8660,True,True,publicaro,correção,https://transparencia.mirantedaserra.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.mirantedaserra.ro.leg.br/
 1101302,RO,Mirante da Serra,prefeitura,3091,True,True,publicaro,correção,https://transparencia.mirantedaserra.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://mirantedaserra.ro.gov.br/
-1101401,RO,Monte Negro,camara,8727,True,True,site-proprio,endereço,https://web.camarademontenegro.ro.gov.br/servidores/listar/E6F47D7A13722F189E2EA7834C116B2667BB86A965A0FA968B64204935799C714E08CFF216D1DC0226E63C96FF11385D75F8C02F6B5F7A28349DB3B95E0FBDB7B3615A17CDD6/,https://www.camarademontenegro.ro.gov.br/
-1101401,RO,Monte Negro,prefeitura,3158,True,True,site-proprio,endereço,https://servicos.montenegro.ro.gov.br/servidores/tipo/ativos/,https://montenegro.ro.gov.br/
+1101401,RO,Monte Negro,camara,8727,True,True,datafull,correção,https://web.camarademontenegro.ro.gov.br/servidores/tipo/ativos/,https://www.camarademontenegro.ro.gov.br/
+1101401,RO,Monte Negro,prefeitura,3158,True,True,datafull,correção,https://servicos.montenegro.ro.gov.br/servidores/tipo/ativos/,https://montenegro.ro.gov.br/
 1100148,RO,Nova Brasilândia D'Oeste,camara,8870,True,True,elotech,correção,https://transparencia.novabrasilandia.ro.gov.br/portaltransparencia/7/servidores,https://www.novabrasilandiadoeste.ro.leg.br/
 1100148,RO,Nova Brasilândia D'Oeste,prefeitura,3301,True,True,elotech,correção,https://transparencia.novabrasilandia.ro.gov.br/portaltransparencia/1/servidores,https://novabrasilandia.ro.gov.br/
 1100338,RO,Nova Mamoré,camara,8912,True,True,publicaro,correção,https://transparencia.novamamore.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,https://www.novamamore.ro.leg.br/

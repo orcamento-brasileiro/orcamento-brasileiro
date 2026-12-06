@@ -124,6 +124,11 @@ class Partes(unittest.TestCase):
             ("https://terradeareia.multi24h.com.br/multi24/sistemas/transparencia/index", "3", "dinamico"))
         self.assertEqual(multi24h.ler_link("https://nuvem.multi24h.com.br/pmivora/sistemas/transparencia/?secao=x")[0],
                          "https://nuvem.multi24h.com.br/pmivora/sistemas/transparencia/index")
+        self.assertEqual(multi24h.ler_link(
+            "https://transparencia.capitao.rs.gov.br/?secao=servidores_salarios&action=consultar&entidade=1&ano=2026"),
+            ("https://transparencia.capitao.rs.gov.br/index", "1", "servidores_salarios"))
+        with self.assertRaises(SemConsulta):
+            multi24h.ler_link("https://capeladesantana.rs.leg.br/")
 
     def test_ler_tabela(self):
         t = multi24h.ler_tabela(_tabela({"Câmara": [("ANA", "VEREADOR", "Cálculo Mensal", "3.342,72", "2.143,15")]}))

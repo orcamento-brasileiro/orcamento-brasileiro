@@ -1,5 +1,8 @@
 """Robô da Multi24h (Soluções Globais, RS): `<cidade>.multi24h.com.br/multi24/sistemas/transparencia/...`.
 
+Algumas instalações ficam na raiz de um domínio do órgão (`transparencia.capitao.rs.gov.br/?secao=...`, ou um IP com
+porta): a consulta é a mesma, em `<raiz>/index`.
+
 Como a página faz, sem captcha nem login:
 - A consulta é `index?entidade=<E>&secao=servidores_salarios`. `entidade` é o portal: quase sempre 1 = prefeitura;
   algumas Câmaras têm portal próprio (2 ou 3). Dentro do portal, o filtro `id_entidade_salario` separa as folhas
@@ -198,11 +201,15 @@ def ler_link(link: str) -> tuple[str, str | None, str]:
     """(endereço da consulta '.../sistemas/transparencia/index', entidade do link, seção do link)."""
     u = urllib.parse.urlsplit(link or "")
     m = re.match(r"(.*?/sistemas)/", u.path)
-    if not u.netloc or not m:
-        raise SemConsulta(f"link fora do padrão da multi24h: {link}")
     q = urllib.parse.parse_qs(u.query)
-    return (f"{u.scheme}://{u.netloc}{m.group(1)}/transparencia/index", (q.get("entidade") or [None])[0],
-            (q.get("secao") or [""])[0])
+    if u.netloc and m:
+        base = f"{u.scheme}://{u.netloc}{m.group(1)}/transparencia/index"
+    elif u.netloc and re.fullmatch(r"/?(index)?", u.path) and ("secao" in q or "entidade" in q):
+        # o mesmo sistema na raiz de um domínio do órgão (transparencia.capitao.rs.gov.br/?secao=..., 06/12/2026)
+        base = f"{u.scheme}://{u.netloc}/index"
+    else:
+        raise SemConsulta(f"link fora do padrão da multi24h: {link}")
+    return base, (q.get("entidade") or [None])[0], (q.get("secao") or [""])[0]
 
 
 # --- achar a folha do órgão ---

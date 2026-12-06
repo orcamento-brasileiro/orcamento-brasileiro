@@ -7396,13 +7396,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2402006,RN,Caicó,prefeitura,886,False,False,siaspnominal,correção,https://caico.rn.gov.br/servidores_nominal.php,https://caico.rn.gov.br/
 2401859,RN,Caiçara do Norte,camara,6453,True,True,outra:aossoftware.com.br,endereço,https://ecom.aossoftware.com.br/CM_CAICARADONORTE/?AcessoIndividual=LnkServidores,https://cmcaicaradonorte.rn.gov.br/
 2401859,RN,Caiçara do Norte,prefeitura,884,True,True,outra:damsete.com.br,endereço,http://www.damsete.com.br/portal_transparencia/empresa/01612375000175,https://caicaradonorte.rn.gov.br/
-2401909,RN,Caiçara do Rio do Vento,camara,6454,False,False,site-camara,endereço,https://caicaradoriodovento.rn.leg.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://caicaradoriodovento.rn.leg.br/
+2401909,RN,Caiçara do Rio do Vento,camara,6454,False,False,pluginrhrn,correção,https://caicaradoriodovento.rn.leg.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://caicaradoriodovento.rn.leg.br/
 2401909,RN,Caiçara do Rio do Vento,prefeitura,885,True,True,assesi,assinatura,https://www.caicaradoriodovento.rn.gov.br/folhadepagamento.php,https://www.caicaradoriodovento.rn.gov.br/
 2401305,RN,Campo Grande,camara,6540,True,True,top-solutions-rn,endereço,https://cmcampograndern.transparencia.topsolutionsrn.com.br/servidores,https://www.cmcampogrande.rn.gov.br/
 2401305,RN,Campo Grande,prefeitura,971,True,True,top-solutions-rn,endereço,https://pmcampograndern.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.campogrande.rn.gov.br/
 2402105,RN,Campo Redondo,camara,6553,True,True,assesi,assinatura,https://www.camporedondo.rn.leg.br/folhadepagamento,https://camporedondo.rn.leg.br/
 2402105,RN,Campo Redondo,prefeitura,984,True,True,top-solutions-rn,endereço,https://pmcamporedondorn.transparencia.topsolutionsrn.com.br/servidores,https://www.camporedondo.rn.gov.br/
-2402204,RN,Canguaretama,camara,6597,False,False,site-camara,endereço,https://canguaretama.rn.leg.br/plugin.php?slug=recursos_humanos&page=index.php,https://canguaretama.rn.leg.br/
+2402204,RN,Canguaretama,camara,6597,False,False,pluginrhrn,correção,https://canguaretama.rn.leg.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://canguaretama.rn.leg.br/
 2402204,RN,Canguaretama,prefeitura,,,,outra:lemarq.inf.br,correção,https://transparenciarh.lemarq.inf.br/00_treemenu/?rhportal_empresa=18,https://canguaretama.rn.gov.br/
 2402303,RN,Caraúbas,camara,6669,True,True,top-solutions-rn,endereço,https://cmcaraubasrn.transparencia.topsolutionsrn.com.br/servidores,https://www.caraubas.rn.leg.br/
 2402303,RN,Caraúbas,prefeitura,1100,True,True,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/prefcaraubas-rn/pessoal/servidores,https://caraubas.rn.gov.br/
@@ -7601,7 +7601,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2411502,RN,Santo Antônio,camara,10105,True,True,outra:damsete.com.br,endereço,http://www.damsete.com.br/portal_transparencia/empresa/08539819000133,https://santoantonio.rn.leg.br
 2411502,RN,Santo Antônio,prefeitura,4536,True,True,sispublic,correção,https://santoantonio.rn.gov.br/portal-da-transparencia/?a=43&t=folha-de-pagamento,https://santoantonio.rn.gov.br/
 2413102,RN,Senador Elói de Souza,camara,10534,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/241310202/fon/listar-por/funcionarios/202401,https://www.senadoreloidesouza.rn.leg.br/
-2413102,RN,Senador Elói de Souza,prefeitura,4965,True,True,site-proprio,endereço,https://senadoreloidesouza.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php,https://senadoreloidesouza.rn.gov.br/transparencia.php
+2413102,RN,Senador Elói de Souza,prefeitura,4965,True,True,pluginrhrn,correção,https://senadoreloidesouza.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://senadoreloidesouza.rn.gov.br/transparencia.php
 2413201,RN,Senador Georgino Avelino,camara,10536,True,True,sispublic,correção,https://senadorgeorginoavelino.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://senadorgeorginoavelino.rn.leg.br/
 2413201,RN,Senador Georgino Avelino,prefeitura,4967,True,True,sispublic,correção,https://pmsenadorgeorginoavelino.rn.gov.br/portal-da-transparencia/?a=13&b=151&t=folha-de-pagamento-padrao-remuneratorio,https://pmsenadorgeorginoavelino.rn.gov.br/
 2410306,RN,Serra Caiada,camara,10565,True,True,top-solutions-rn,endereço,https://cmserracaiadarn.transparencia.topsolutionsrn.com.br/servidores,https://cmserracaiada.rn.gov.br/
@@ -7681,7 +7681,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2414803,RN,Vera Cruz,camara,11038,True,True,top-solutions-rn,endereço,https://cmveracruzrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://veracruz.rn.leg.br/
 2414803,RN,Vera Cruz,prefeitura,5469,True,True,top-solutions-rn,endereço,https://pmveracruzrn.transparencia.topsolutionsrn.com.br/servidores,https://veracruz.rn.gov.br/
 2415008,RN,Vila Flor,camara,11074,True,True,governo-transparente,assinatura,https://vilaflor.rn.leg.br/transparente/index/folhas-de-pagamento/,https://vilaflor.rn.leg.br/
-2415008,RN,Vila Flor,prefeitura,5505,True,True,site-proprio,endereço,https://vilaflor.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://diariooficial.vilaflor.rn.gov.br/wolf/
+2415008,RN,Vila Flor,prefeitura,5505,True,True,pluginrhrn,correção,https://vilaflor.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://diariooficial.vilaflor.rn.gov.br/wolf/
 2414902,RN,Viçosa,camara,11064,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo,https://camaravicosa.rn.gov.br/
 2414902,RN,Viçosa,prefeitura,5495,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/prefeitura/vicosa/cidadao/servidor,https://www.vicosa.rn.gov.br
 2414704,RN,Várzea,camara,11014,True,True,fora-do-ar,visita,https://www.varzea.rn.leg.br/transparencia/recursos-humanos/folha-de-pagamento,https://www.varzea.rn.leg.br/

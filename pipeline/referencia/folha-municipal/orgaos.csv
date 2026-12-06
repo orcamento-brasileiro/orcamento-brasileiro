@@ -7254,8 +7254,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3302809,RJ,Mendes,prefeitura,3041,True,True,outra:oppcloud.com.br,endereço,https://contabilidademendes.oppcloud.com.br/transparencia/,https://www.mendes.rj.gov.br/
 3302858,RJ,Mesquita,camara,8618,True,True,assesi,correção,https://portal.mesquita.rj.leg.br/recursoshumanos,https://mesquita.rj.leg.br/
 3302858,RJ,Mesquita,prefeitura,3049,True,True,webrunlai,correção,https://transparencia.mesquita.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://prefeitura.mesquita.rj.gov.br/
-3302908,RJ,Miguel Pereira,camara,8626,True,True,site-camara,endereço,https://transparencia.miguelpereira.rj.leg.br/?serv=1321,https://www.miguelpereira.rj.leg.br/
-3302908,RJ,Miguel Pereira,prefeitura,3057,False,False,site-proprio,endereço,https://transparencia.miguelpereira.rj.gov.br/,https://transparencia.miguelpereira.rj.gov.br/
+3302908,RJ,Miguel Pereira,camara,8626,True,True,webrunlai,correção,https://transparencia.miguelpereira.rj.leg.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.miguelpereira.rj.leg.br/
+3302908,RJ,Miguel Pereira,prefeitura,3057,False,False,webrunlai,correção,https://transparencia.miguelpereira.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://transparencia.miguelpereira.rj.gov.br/
 3303005,RJ,Miracema,camara,8644,True,True,outra:cidade360.cloud,endereço,https://webapp1-miracema.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://cmmiracema.rj.gov.br/
 3303005,RJ,Miracema,prefeitura,3075,True,False,outra:cidade360.cloud,endereço,https://webapp1-miracema.cidade360.cloud/pronimtb/index.asp?acao=4&item=3&visao=1&numpag=1,https://www.miracema.rj.gov.br/
 3303104,RJ,Natividade,camara,8811,True,True,scpi-terceiros,correção,https://portal-cm-natividade.transpgp.com.br/transparencia/,https://www.camaranatividade.rj.gov.br/
@@ -7287,7 +7287,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3304110,RJ,Porto Real,camara,9539,True,False,betha,endereço,https://transparencia.betha.cloud/#/JxlRPL6ESq-3VqZeBsc6ZQ==/consulta/208581,https://www.cmportoreal.rj.gov.br/
 3304110,RJ,Porto Real,prefeitura,3970,True,True,fora-do-ar,visita,https://transparencia.portoreal.rj.gov.br/?serv=94,https://portoreal.rj.gov.br/
 3304128,RJ,Quatis,camara,9631,True,True,betha,endereço,https://transparencia.betha.cloud/#/IVQN1rmu6LhOae80clDR7Q==/consulta/34747,https://www.quatis.rj.leg.br/
-3304128,RJ,Quatis,prefeitura,4062,True,True,site-proprio,endereço,https://transparencia.quatis.rj.gov.br/?serv=88,https://quatis.rj.gov.br/
+3304128,RJ,Quatis,prefeitura,4062,True,True,webrunlai,correção,https://transparencia.quatis.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://quatis.rj.gov.br/
 3304144,RJ,Queimados,camara,9640,False,False,webrunlai,correção,https://camara.queimados.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.queimados.rj.leg.br/
 3304144,RJ,Queimados,prefeitura,4071,True,True,webrunlai,correção,https://transparencia.queimados.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://queimados.rj.gov.br/
 3304151,RJ,Quissamã,camara,9654,True,False,outra:cidade360.cloud,endereço,https://webapp1-quissama.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=3,https://www.quissama.rj.leg.br/
@@ -7311,7 +7311,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3305406,RJ,Sapucaia,camara,10499,False,False,betha,endereço,https://transparencia.betha.cloud/#/ix3RNN5GG6zcoN62WrwzOw==/agrupador/76107,https://cms.rj.gov.br/
 3305406,RJ,Sapucaia,prefeitura,4930,True,False,outra:amazonsistemas.com.br,endereço,https://app.amazonsistemas.com.br/transparenciaMunicipalSapucaia/servidores.jsp,https://sapucaia.rj.gov.br/
 3305505,RJ,Saquarema,camara,10503,True,True,assesi,assinatura,https://transparencia.saquarema.rj.leg.br/recursoshumanos,https://saquarema.rj.leg.br/
-3305505,RJ,Saquarema,prefeitura,4934,True,True,site-proprio,endereço,https://transparencia.saquarema.rj.gov.br/prefeitura/quadro-de-pessoal/,https://www.saquarema.rj.gov.br/
+3305505,RJ,Saquarema,prefeitura,4934,True,True,webrunlai,correção,https://portaltransparencia.saquarema.rj.gov.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.saquarema.rj.gov.br/
 3305554,RJ,Seropédica,camara,10559,True,False,assesi,assinatura,https://www.camaraseropedica.rj.gov.br/publicacoes/1452,https://camaraseropedica.rj.gov.br/acessoainformacao
 3305554,RJ,Seropédica,prefeitura,4990,True,False,site-proprio,endereço,https://transparencia.seropedica.rj.gov.br/publicacoes?cat=150&ta=3,https://seropedica.rj.gov.br/
 3305604,RJ,Silva Jardim,camara,10614,True,True,outra:cidade360.cloud,endereço,https://webapp1-silvajardim.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://cmsilvajardim.rj.gov.br/

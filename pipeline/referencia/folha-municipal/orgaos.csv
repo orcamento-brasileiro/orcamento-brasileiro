@@ -7471,7 +7471,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2405504,RN,Jardim de Angicos,camara,8108,False,False,assesi,assinatura,https://www.cmjardimdeangicos.rn.gov.br/folhadepagamento.php,https://cmjardimdeangicos.rn.gov.br/
 2405504,RN,Jardim de Angicos,prefeitura,2539,False,False,assesi,assinatura,https://jardimdeangicos.rn.gov.br/planoscargos.php,https://jardimdeangicos.rn.gov.br/
 2405603,RN,Jardim de Piranhas,camara,8109,True,True,outra:lemarq.inf.br,endereço,https://transparenciarh.lemarq.inf.br/00_treemenu/?rhportal_empresa=10,https://camarajardimdepiranhas.rn.gov.br/
-2405603,RN,Jardim de Piranhas,prefeitura,2540,False,False,site-proprio,endereço,http://187.64.1.239:8033/datapublic/transparencia/jardimdepiranhas/Funcionarios/Funcionario.aspx,http://187.64.1.239:8033/datapublic/transparencia/jardimdepiranhas/Sistema/EscolheUG.aspx
+2405603,RN,Jardim de Piranhas,prefeitura,2540,False,False,sem-consulta,correção,http://187.64.1.239:8033/datapublic/transparencia/jardimdepiranhas/Funcionarios/Funcionario.aspx,http://187.64.1.239:8033/datapublic/transparencia/jardimdepiranhas/Sistema/EscolheUG.aspx
 2405702,RN,Jardim do Seridó,camara,8111,True,True,top-solutions-rn,endereço,https://cmjardimseridorn.transparencia.topsolutionsrn.com.br/,https://wwwnovo.jardimdoserido.rn.leg.br/
 2405702,RN,Jardim do Seridó,prefeitura,2542,True,True,top-solutions-rn,endereço,https://pmjardimseridorn.transparencia.topsolutionsrn.com.br/servidores?data=03/2026,https://jardimdoserido.rn.gov.br/
 2405009,RN,Jaçanã,camara,8037,True,True,top-solutions-rn,endereço,https://cmjacanarn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.jacana.rn.leg.br/

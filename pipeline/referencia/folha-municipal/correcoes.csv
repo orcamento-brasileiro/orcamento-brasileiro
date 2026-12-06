@@ -1638,7 +1638,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2900306,BA,Acajutiba,prefeitura,outra:io.org.br,https://www.acajutiba.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.acajutiba.ba.gov.br); site feito pela IMAP (portal io.org.br),2026-12-05
 2901106,BA,Amélia Rodrigues,camara,site-camara,https://www.camaraameliarodrigues.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaraameliarodrigues.ba.gov.br),2026-12-05
 2901155,BA,América Dourada,camara,site-camara,https://camaradeamericadourada.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaradeamericadourada.ba.gov.br),2026-12-05
-2901205,BA,Anagé,camara,site-camara,https://cmanage.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmanage.ba.gov.br),2026-12-05
+2901205,BA,Anagé,camara,outra:airdoc.com.br,https://cmanage.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
 2901205,BA,Anagé,prefeitura,outra:saatri.com.br,https://anage.ba.gov.br/transparencia/pessoal,o PNTP não avaliou; link achado no site da prefeitura (anage.ba.gov.br); site e portal feitos pela saatri.com.br,2026-12-05
 2901304,BA,Andaraí,camara,site-camara,https://portaldatransparencia.camaraandarai.ba.gov.br/sic-servico-de-informacao-ao-cidadao/,o PNTP não avaliou; link achado no site da Câmara (camaraandarai.ba.gov.br),2026-12-05
 2901700,BA,Antônio Cardoso,camara,site-camara,https://camaraantoniocardoso.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaraantoniocardoso.ba.gov.br),2026-12-05
@@ -1647,13 +1647,13 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2903276,BA,Barrocas,camara,outra:acessoinformacao.com.br,https://camarabarrocas.ba.gov.br/folha-de-pessoal-wp,o PNTP não avaliou; link achado no site da Câmara (camarabarrocas.ba.gov.br); site e portal feitos pela acessoinformacao.com.br,2026-12-05
 2903904,BA,Bom Jesus da Lapa,camara,outra:procede.org,https://camarabomjesusdalapa.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da Câmara (camarabomjesusdalapa.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
 2903904,BA,Bom Jesus da Lapa,prefeitura,outra:procede.org,https://bomjesusdalapa.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da prefeitura (bomjesusdalapa.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
-2905503,BA,Caldeirão Grande,camara,site-camara,https://camaracaldeiraogrande.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (camaracaldeiraogrande.ba.gov.br),2026-12-05
+2905503,BA,Caldeirão Grande,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_caldeiraogrande,o site da Câmara aponta para a Fator (cm_caldeiraogrande); a folha com cargo e valor está lá,2026-12-06
 2906204,BA,Canarana,camara,outra:portaliop.org.br,https://cmcanarana.ba.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (cmcanarana.ba.gov.br); site e portal feitos pela portaliop.org.br,2026-12-05
 2906501,BA,Candeias,camara,site-camara,https://camaracandeias.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (camaracandeias.ba.gov.br),2026-12-05
 2906873,BA,Capim Grosso,camara,site-camara,https://www.camaracapimgrosso.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaracapimgrosso.ba.gov.br),2026-12-05
 2907608,BA,Central,camara,site-camara,https://cmcentral.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmcentral.ba.gov.br),2026-12-05
 2907608,BA,Central,prefeitura,site-proprio,https://central.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (central.ba.gov.br),2026-12-05
-2908705,BA,Condeúba,camara,site-camara,https://camaracondeuba.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (camaracondeuba.ba.gov.br),2026-12-05
+2908705,BA,Condeúba,camara,outra:airdoc.com.br,https://camaracondeuba.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
 2908903,BA,Coração de Maria,camara,site-camara,https://camaracoracaodemaria.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaracoracaodemaria.ba.gov.br),2026-12-05
 2910404,BA,Encruzilhada,camara,site-camara,https://camaraencruzilhada.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaraencruzilhada.ba.gov.br),2026-12-05
 2910776,BA,Feira da Mata,prefeitura,outra:procede.org,https://feiradamata.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da prefeitura (feiradamata.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
@@ -1671,7 +1671,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2919405,BA,Licínio de Almeida,camara,outra:procede.org,https://camaraliciniodealmeida.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da Câmara (camaraliciniodealmeida.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
 2919405,BA,Licínio de Almeida,prefeitura,outra:procede.org,https://liciniodealmeida.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da prefeitura (liciniodealmeida.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
 2919702,BA,Macarani,prefeitura,site-proprio,https://www.macarani.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.macarani.ba.gov.br),2026-12-05
-2920007,BA,Maiquinique,camara,site-camara,https://cmmaiquinique.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmmaiquinique.ba.gov.br),2026-12-05
+2920007,BA,Maiquinique,camara,outra:airdoc.com.br,https://cmmaiquinique.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
 2920106,BA,Mairi,camara,site-camara,https://camaramairi.ba.gov.br/transparencia-pagina/,o PNTP não avaliou; link achado no site da Câmara (camaramairi.ba.gov.br),2026-12-05
 2920700,BA,Maraú,prefeitura,outra:io.org.br,https://www.marau.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.marau.ba.gov.br); site feito pela IMAP (portal io.org.br),2026-12-05
 2920809,BA,Marcionílio Souza,camara,site-camara,https://marcioniliosouza.ba.leg.br/login,o PNTP não avaliou; link achado no site da Câmara (marcioniliosouza.ba.leg.br),2026-12-05
@@ -1683,9 +1683,9 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2923407,BA,Palmas de Monte Alto,camara,site-camara,https://cmpalmasdemontealto.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (cmpalmasdemontealto.ba.gov.br),2026-12-05
 2923704,BA,Paratinga,prefeitura,site-proprio,https://paratinga.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (paratinga.ba.gov.br),2026-12-05
 2924678,BA,Piraí do Norte,prefeitura,site-proprio,https://piraidonorte.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (piraidonorte.ba.gov.br),2026-12-05
-2925402,BA,Potiraguá,prefeitura,site-proprio,https://potiragua.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (potiragua.ba.gov.br),2026-12-05
+2925402,BA,Potiraguá,prefeitura,outra:airdoc.com.br,https://potiragua.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
 2925709,BA,Presidente Jânio Quadros,camara,site-camara,http://www.camarapresidentejanioquadros.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camarapresidentejanioquadros.ba.gov.br),2026-12-05
-2925758,BA,Presidente Tancredo Neves,camara,site-camara,https://cmpresidentetancredoneves.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmpresidentetancredoneves.ba.gov.br),2026-12-05
+2925758,BA,Presidente Tancredo Neves,camara,outra:airdoc.com.br,https://cmpresidentetancredoneves.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
 2925808,BA,Queimadas,camara,site-camara,https://camaraqueimadas.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaraqueimadas.ba.gov.br),2026-12-05
 2926400,BA,Riacho de Santana,prefeitura,outra:procede.org,https://riachodesantana.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da prefeitura (riachodesantana.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
 2927507,BA,Santa Bárbara,prefeitura,site-proprio,https://santabarbara.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (santabarbara.ba.gov.br),2026-12-05
@@ -1695,7 +1695,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2930758,BA,Sítio do Mato,prefeitura,outra:procede.org,https://sitiodomato.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da prefeitura (sitiodomato.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
 2931004,BA,Tanhaçu,camara,site-camara,https://camaratanhacu.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaratanhacu.ba.gov.br),2026-12-05
 2931053,BA,Tanque Novo,camara,outra:procede.org,https://camaratanquenovo.ba.gov.br/transparencia/servidores/,o PNTP não avaliou; link achado no site da Câmara (camaratanquenovo.ba.gov.br); site e portal feitos pela procede.org,2026-12-05
-2931608,BA,Teolândia,camara,site-camara,https://camarateolandia.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camarateolandia.ba.gov.br),2026-12-05
+2931608,BA,Teolândia,camara,outra:airdoc.com.br,https://camarateolandia.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
 2932408,BA,Uibaí,camara,site-camara,https://cmuibai.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmuibai.ba.gov.br),2026-12-05
 2932408,BA,Uibaí,prefeitura,site-proprio,https://uibai.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (uibai.ba.gov.br),2026-12-05
 2932457,BA,Umburanas,camara,outra:io.org.br,https://camaraumburanas.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (camaraumburanas.ba.gov.br); site feito pela IMAP (portal io.org.br),2026-12-05
@@ -2572,3 +2572,23 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3306305,RJ,Volta Redonda,camara,cmvoltaredonda,https://www.voltaredonda.rj.leg.br/transparencia/portal-da-transparencia/recursos-humanos/vereadores,na PortalTP todas as verbas vêm zeradas em 2026; o site da Câmara publica o PDF mensal Subsídio Vereadores: robô cmvoltaredonda,2026-12-06
 3551009,SP,São Vicente,camara,saovicente,https://transparencia.saovicente.sp.gov.br/servidor/por-tipo/SERVIDORES,"o portal GeoSIAP antigo (online.saovicente.sp.gov.br) saiu do DNS; a folha de Prefeitura e Câmara está no portal WebPúblico da Prefeitura, filtrando pelo cargo na janela ""Pesquisar"" (o vereador é ""12 - VEREADOR""): robô saovicente",2026-12-06
 3551009,SP,São Vicente,prefeitura,saovicente,https://transparencia.saovicente.sp.gov.br/servidor/por-tipo/SERVIDORES,"o portal GeoSIAP antigo (online.saovicente.sp.gov.br) saiu do DNS; a folha de Prefeitura e Câmara está no portal WebPúblico da Prefeitura, filtrando pelo cargo na janela ""Pesquisar"" (o vereador é ""12 - VEREADOR""): robô saovicente",2026-12-06
+2700805,AL,Belém,prefeitura,kalana,https://transparencia.belem.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2702009,AL,Coité do Nóia,prefeitura,kalana,https://transparencia.coitedonoia.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2702405,AL,Delmiro Gouveia,camara,kalana,https://transparencia.delmirogouveia.al.leg.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2702405,AL,Delmiro Gouveia,prefeitura,kalana,https://transparencia.delmirogouveia.al.gov.br/servidores/,"portal da transparência da Kalana (versão nova): a folha do mês em JSON em /servidores/exportar/servidoresjson.php, com cargo e valores",2026-12-06
+2702553,AL,Estrela de Alagoas,prefeitura,kalana,https://transparencia.estreladealagoas.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2704609,AL,Maravilha,prefeitura,kalana,https://transparencia.maravilha.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2705408,AL,Monteirópolis,prefeitura,kalana,https://transparencia.monteiropolis.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2706422,AL,Pariconha,prefeitura,kalana,https://transparencia.pariconha.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2709103,AL,Taquarana,prefeitura,kalana,https://transparencia.taquarana.al.gov.br/servidores/,"portal da transparência da Kalana: a página Servidores exporta a folha do mês em JSON (servidoresjson.php), com cargo e valores",2026-12-06
+2900306,BA,Acajutiba,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_acajutiba,"o portal da Câmara lê a Fator (cm_acajutiba, impublicacoes apifator), que não tem folha publicada",2026-12-06
+2903953,BA,Bom Jesus da Serra,camara,outra:airdoc.com.br,https://cmbomjesusdaserra.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
+2905503,BA,Caldeirão Grande,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_caldeiraogrande,o portal da transparência do site (folhadepagamento) lê a Fator; a folha com cargo e valor está na Fator (pm_caldeiraogrande),2026-12-06
+2905602,BA,Camacan,camara,outra:airdoc.com.br,https://camaracamaca.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
+2911600,BA,Governador Mangabeira,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_govmangabeira,o portal aponta para o Fator RH; a folha está na Fator com o código pm_govmangabeira,2026-12-06
+2918506,BA,Jussara,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_jussara,"o portal aponta para a Fator (pm_jussara), que não tem folha publicada",2026-12-06
+2918704,BA,Lafaiete Coutinho,camara,outra:airdoc.com.br,https://www.camaralafaietecoutinho.ba.gov.br/,site da AirDoc (sem folha); o robô airdoc procura a folha no Transparência 131 do IM Publicações,2026-12-06
+2923209,BA,Oliveira dos Brejinhos,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_oliveiradosbrejinhos,o portal da transparência lê a folha da Fator (pm_oliveiradosbrejinhos),2026-12-06
+2923308,BA,Ouriçangas,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ouricangas,o portal da Câmara lê a folha da Fator (cm_ouricangas),2026-12-06
+2930774,BA,Sobradinho,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_sobradinho,o portal da transparência lê a folha da Fator (pm_sobradinho),2026-12-06
+2933109,BA,Várzea do Poço,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_varzeadopoco,"o portal da transparência aponta para a Fator (pm_varzeadopoco), com a folha mensal",2026-12-06

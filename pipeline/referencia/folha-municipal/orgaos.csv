@@ -58,7 +58,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2700904,AL,Belo Monte,camara,6163,True,True,legislativo-al,correção,https://belomonte.al.leg.br/servidores,https://www.belomonte.al.leg.br
 2700904,AL,Belo Monte,prefeitura,594,True,True,site-proprio,visita,https://www.belomonte.al.gov.br/transparencia/servidores/folhas/servidores/prefeitura/,https://www.belomonte.al.gov.br/
 2700805,AL,Belém,camara,,,,outra:j2transparencia.com.br,correção,https://transparencia.belem.al.leg.br/esic,https://belem.al.leg.br/
-2700805,AL,Belém,prefeitura,582,True,True,site-proprio,endereço,https://transparencia.belem.al.gov.br/convenios/#visul_convenio,https://belem.al.gov.br/
+2700805,AL,Belém,prefeitura,582,True,True,kalana,correção,https://transparencia.belem.al.gov.br/servidores/,https://belem.al.gov.br/
 2701001,AL,Boca da Mata,camara,6222,True,False,outra:tcgestaopublica.com.br,correção,https://portalcmbocadamata.tcgestaopublica.com.br/Folha,https://bocadamata.al.leg.br/
 2701001,AL,Boca da Mata,prefeitura,653,True,True,3tecnos,assinatura,https://bocadamata.al.gov.br/portaltransparencia/?servico=cidadao/servidor,https://www.bocadamata.al.gov.br/
 2701100,AL,Branquinha,camara,,,,outra:tcgestaopublica.com.br,correção,http://portalcmbranquinha.tcgestaopublica.com.br/Principal,https://branquinha.al.leg.br/
@@ -82,7 +82,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2701902,AL,Chã Preta,camara,6823,True,True,site-camara,visita,https://www.portal.chapreta.al.leg.br/servidores,https://www.chapreta.leg.br
 2701902,AL,Chã Preta,prefeitura,1254,True,False,site-proprio,endereço,https://www.chapreta.al.gov.br/arquivo/66/12/4704/pdf,https://chapreta.al.gov.br/
 2702009,AL,Coité do Nóia,camara,,,,outra:j2transparencia.com.br,correção,https://transparencia.coitedonoia.al.leg.br/esic,https://coitedonoia.al.leg.br/
-2702009,AL,Coité do Nóia,prefeitura,1298,True,False,site-proprio,endereço,https://transparencia.coitedonoia.al.gov.br/servidores/,https://transparencia.coitedonoia.al.gov.br/informacoesinstitucionais/
+2702009,AL,Coité do Nóia,prefeitura,1298,True,False,kalana,correção,https://transparencia.coitedonoia.al.gov.br/servidores/,https://transparencia.coitedonoia.al.gov.br/informacoesinstitucionais/
 2702108,AL,Colônia Leopoldina,camara,6883,True,True,legislativo-al,correção,https://colonialeopoldina.al.leg.br/servidores,https://www.colonialeopoldina.al.leg.br/
 2702108,AL,Colônia Leopoldina,prefeitura,1314,True,True,site-proprio,visita,https://www.colonialeopoldina.al.gov.br/transparencia/servidores/folhas/servidores/,https://www.colonialeopoldina.al.gov.br/
 2702207,AL,Coqueiro Seco,camara,6945,True,True,site-camara,visita,https://www.coqueiroseco.al.leg.br/transparencia/servidores/folhas/servidores/,https://www.coqueiroseco.al.leg.br/
@@ -91,12 +91,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2702306,AL,Coruripe,prefeitura,1430,True,True,jp-sistemas,correção,https://transparencia.coruripe.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.coruripe.al.gov.br/
 2702355,AL,Craíbas,camara,7013,True,True,site-camara,endereço,https://www.craibas.al.leg.br/transparencia/pessoal-e-remuneracao,https://www.craibas.al.leg.br/
 2702355,AL,Craíbas,prefeitura,1444,True,True,legislativo-al,correção,https://craibas.al.gov.br/servidores,https://craibas.al.gov.br/
-2702405,AL,Delmiro Gouveia,camara,7106,True,True,site-camara,endereço,https://transparencia.delmirogouveia.al.leg.br/servidores/,https://delmirogouveia.al.leg.br/
-2702405,AL,Delmiro Gouveia,prefeitura,1537,True,True,site-proprio,endereço,https://transparencia.delmirogouveia.al.gov.br/servidores/,https://delmirogouveia.al.gov.br/
+2702405,AL,Delmiro Gouveia,camara,7106,True,True,kalana,correção,https://transparencia.delmirogouveia.al.leg.br/servidores/,https://delmirogouveia.al.leg.br/
+2702405,AL,Delmiro Gouveia,prefeitura,1537,True,True,kalana,correção,https://transparencia.delmirogouveia.al.gov.br/servidores/,https://delmirogouveia.al.gov.br/
 2702504,AL,Dois Riachos,camara,7156,True,False,site-camara,endereço,https://transparencia.doisriachos.al.leg.br/servidores.php?sec=remuneracao,https://www.doisriachos.al.leg.br/
 2702504,AL,Dois Riachos,prefeitura,1587,True,True,municipio-online,assinatura,https://transparencia.doisriachos.al.gov.br/servidores,https://doisriachos.al.gov.br/
 2702553,AL,Estrela de Alagoas,camara,7287,True,True,outra:tcgestaopublica.com.br,endereço,https://portalcmestrela.tcgestaopublica.com.br/Folha,https://www.estreladealagoas.al.leg.br/acesso_lai/3
-2702553,AL,Estrela de Alagoas,prefeitura,1718,True,True,site-proprio,endereço,https://transparencia.estreladealagoas.al.gov.br/servidores/,https://estreladealagoas.al.gov.br/
+2702553,AL,Estrela de Alagoas,prefeitura,1718,True,True,kalana,correção,https://transparencia.estreladealagoas.al.gov.br/servidores/,https://estreladealagoas.al.gov.br/
 2702603,AL,Feira Grande,camara,7328,True,False,site-camara,endereço,https://www.feiragrande.al.leg.br/conteudo/servidores,https://www.feiragrande.al.leg.br/camara/home
 2702603,AL,Feira Grande,prefeitura,1759,True,True,site-proprio,visita,https://feiragrande.al.gov.br/servidores/remuneracao,https://feiragrande.al.gov.br/
 2702702,AL,Feliz Deserto,camara,7337,True,True,legislativo-al,correção,https://felizdeserto.al.leg.br/servidores,https://www.felizdeserto.al.leg.br/
@@ -142,7 +142,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2704500,AL,Maragogi,camara,,,,interlegis,correção,https://www.maragogi.al.leg.br/,https://www.maragogi.al.leg.br/
 2704500,AL,Maragogi,prefeitura,2916,True,True,fora-do-ar,visita,https://transparencia.maragogi.al.gov.br/app/al/maragogi/1/servidores/remuneracao-dos-servidores,https://maragogi.al.gov.br/
 2704609,AL,Maravilha,camara,8499,True,False,site-camara,endereço,https://transparencia.maravilha.al.leg.br/servidores/,https://maravilha.al.leg.br/
-2704609,AL,Maravilha,prefeitura,2930,True,True,site-proprio,endereço,https://transparencia.maravilha.al.gov.br/servidores/index.php,https://www.maravilha.al.gov.br/
+2704609,AL,Maravilha,prefeitura,2930,True,True,kalana,correção,https://transparencia.maravilha.al.gov.br/servidores/,https://www.maravilha.al.gov.br/
 2704708,AL,Marechal Deodoro,camara,,,,interlegis,correção,https://www.marechaldeodoro.al.leg.br:443/,https://www.marechaldeodoro.al.leg.br:443/
 2704708,AL,Marechal Deodoro,prefeitura,2942,True,True,outra:cr2.site,endereço,https://marechaldeodoro.cr2.site/portal-da-transparencia/despesas-com-pessoal/,https://marechaldeodoro.al.gov.br/
 2704807,AL,Maribondo,camara,,,,outra:jpcms.com.br,correção,https://maribondo.al.leg.br/,https://maribondo.al.leg.br/
@@ -156,7 +156,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2705309,AL,Minador do Negrão,camara,8635,True,True,fora-do-ar,visita,https://www.portal.minadordonegrao.al.leg.br/servidores,https://www.minadordonegrao.al.leg.br/
 2705309,AL,Minador do Negrão,prefeitura,3066,False,False,outra:tcgestaopublica.com.br,endereço,https://portalminadordonegrao.tcgestaopublica.com.br/Folha,https://lai.minadordonegrao.al.gov.br/acesso_lai/2
 2705408,AL,Monteirópolis,camara,8724,True,True,fora-do-ar,visita,https://www.portal.monteiropolis.al.leg.br/servidores,https://www.monteiropolis.al.leg.br
-2705408,AL,Monteirópolis,prefeitura,3155,True,True,site-proprio,endereço,https://transparencia.monteiropolis.al.gov.br/servidores/,https://monteiropolis.al.gov.br/
+2705408,AL,Monteirópolis,prefeitura,3155,True,True,kalana,correção,https://transparencia.monteiropolis.al.gov.br/servidores/,https://monteiropolis.al.gov.br/
 2705507,AL,Murici,camara,8792,True,True,outra:io.org.br,correção,https://sai.io.org.br/al/camaramurici/site,https://www.murici.al.leg.br/
 2705507,AL,Murici,prefeitura,3223,True,True,outra:io.org.br,correção,https://transparencia.murici.al.gov.br/homepage,https://www.murici.al.gov.br/
 2705606,AL,Novo Lino,camara,,,,fora-do-ar,correção,https://www.camaradenovolino.com.br/,https://camaradenovolino.com.br/
@@ -176,7 +176,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2706307,AL,Palmeira dos Índios,camara,9106,True,True,site-camara,endereço,https://palmeiradosindios.al.leg.br/home/folha-de-pagamento-2026/,https://palmeiradosindios.al.leg.br/home/
 2706307,AL,Palmeira dos Índios,prefeitura,3537,False,False,outra:tcgestaopublica.com.br,endereço,https://portalpmpalmeira.tcgestaopublica.com.br/Folha,https://palmeiradosindios.al.gov.br/
 2706422,AL,Pariconha,camara,,,,site-camara,correção,http://pariconha.al.leg.br/servidores/,https://pariconha.al.leg.br/
-2706422,AL,Pariconha,prefeitura,3613,True,True,site-proprio,endereço,https://transparencia.pariconha.al.gov.br/servidores/index.php,https://pariconha.al.gov.br/
+2706422,AL,Pariconha,prefeitura,3613,True,True,kalana,correção,https://transparencia.pariconha.al.gov.br/servidores/,https://pariconha.al.gov.br/
 2706448,AL,Paripueira,camara,9185,True,False,interlegis,assinatura,http://94.136.170.50/paripueira.al.leg.br/transparencia/?folha_pagamento,https://www.paripueira.al.leg.br/
 2706448,AL,Paripueira,prefeitura,,,,outra:solarinfo.com.br,correção,https://paripueira.al.gov.br/,https://paripueira.al.gov.br/
 2706505,AL,Passo de Camaragibe,camara,9205,True,True,fora-do-ar,visita,https://www.portal.passodecamaragibe.al.leg.br/servidores,https://www.passodecamaragibe.al.leg.br
@@ -236,7 +236,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2709004,AL,Tanque d'Arca,camara,10714,False,False,site-camara,correção,https://acessoainformacao.tanquedarca.al.leg.br/servidores/,https://tanquedarca.al.leg.br/
 2709004,AL,Tanque d'Arca,prefeitura,5145,True,True,jp-sistemas,correção,https://transparencia.tanquedarca.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.tanquedarca.al.gov.br/
 2709103,AL,Taquarana,camara,10737,True,True,fora-do-ar,visita,https://portal.taquarana.al.leg.br/servidores,https://taquarana.al.leg.br/
-2709103,AL,Taquarana,prefeitura,5168,True,True,site-proprio,endereço,https://transparencia.taquarana.al.gov.br/servidores/,https://taquarana.al.gov.br/
+2709103,AL,Taquarana,prefeitura,5168,True,True,kalana,correção,https://transparencia.taquarana.al.gov.br/servidores/,https://taquarana.al.gov.br/
 2709152,AL,Teotônio Vilela,camara,10776,True,True,fora-do-ar,visita,https://portal.teotoniovilela.al.leg.br/servidores,https://www.teotoniovilela.al.leg.br/
 2709152,AL,Teotônio Vilela,prefeitura,5207,True,True,3tecnos,assinatura,https://www.teotoniovilela.al.gov.br/portaltransparencia/?servico=cidadao/servidor,https://www.teotoniovilela.al.gov.br/
 2709202,AL,Traipu,camara,10839,True,True,fora-do-ar,visita,https://camaratraipu.al.gov.br/folha-de-pagamento/busca?mes=Abril&anos=2026,https://camaratraipu.al.gov.br/
@@ -407,7 +407,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2900207,BA,Abaré,prefeitura,8,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_abare,https://www.abare.ba.gov.br/
 2900108,BA,Abaíra,camara,,,,site-camara,correção,https://camaraabaira.ba.gov.br/,https://camaraabaira.ba.gov.br/
 2900108,BA,Abaíra,prefeitura,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_abaira,https://www.abaira.ba.gov.br/
-2900306,BA,Acajutiba,camara,5587,False,False,site-camara,visita,https://transparencia.camaraacajutiba.ba.gov.br/rh?tipo=cargos,https://camaraacajutiba.ba.gov.br/
+2900306,BA,Acajutiba,camara,5587,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_acajutiba,https://camaraacajutiba.ba.gov.br/
 2900306,BA,Acajutiba,prefeitura,,,,outra:io.org.br,correção,https://www.acajutiba.ba.gov.br/,https://www.acajutiba.ba.gov.br/
 2900355,BA,Adustina,camara,5604,True,True,outra:io.org.br,correção,https://transparencia.camaraadustina.ba.gov.br/cargos,https://transparencia.camaraadustina.ba.gov.br/homepage
 2900355,BA,Adustina,prefeitura,35,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_adustina,
@@ -425,7 +425,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2901106,BA,Amélia Rodrigues,prefeitura,197,False,False,sem-link,endereço,,https://www.ameliarodrigues.ba.gov.br/
 2901155,BA,América Dourada,camara,,,,site-camara,correção,https://camaradeamericadourada.ba.gov.br/,https://camaradeamericadourada.ba.gov.br/
 2901155,BA,América Dourada,prefeitura,198,False,False,fator,assinatura,https://www.americadourada.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios,https://www.americadourada.ba.gov.br/
-2901205,BA,Anagé,camara,,,,site-camara,correção,https://cmanage.ba.gov.br/,https://cmanage.ba.gov.br/
+2901205,BA,Anagé,camara,,,,outra:airdoc.com.br,correção,https://cmanage.ba.gov.br/,https://cmanage.ba.gov.br/
 2901205,BA,Anagé,prefeitura,,,,outra:saatri.com.br,correção,https://anage.ba.gov.br/transparencia/pessoal,https://anage.ba.gov.br/home
 2901304,BA,Andaraí,camara,,,,site-camara,correção,https://portaldatransparencia.camaraandarai.ba.gov.br/sic-servico-de-informacao-ao-cidadao/,https://camaraandarai.ba.gov.br/
 2901304,BA,Andaraí,prefeitura,227,True,True,outra:solarinfo.com.br,endereço,https://portaldatransparencia.solarinfo.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Andarai&numerotc=16,https://www.andarai.ba.gov.br/
@@ -495,7 +495,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2903805,BA,Boa Vista do Tupim,prefeitura,652,True,False,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=pm_boavistadotupim,https://www.boavistadotupim.ba.gov.br/
 2903904,BA,Bom Jesus da Lapa,camara,,,,outra:procede.org,correção,https://camarabomjesusdalapa.ba.gov.br/transparencia/servidores/,https://camarabomjesusdalapa.ba.gov.br/
 2903904,BA,Bom Jesus da Lapa,prefeitura,,,,outra:procede.org,correção,https://bomjesusdalapa.ba.gov.br/transparencia/servidores/,https://bomjesusdalapa.ba.gov.br/
-2903953,BA,Bom Jesus da Serra,camara,6251,True,True,site-proprio,endereço,https://cmbomjesusdaserra.ba.gov.br/,https://cmbomjesusdaserra.ba.gov.br/home
+2903953,BA,Bom Jesus da Serra,camara,6251,True,True,outra:airdoc.com.br,correção,https://cmbomjesusdaserra.ba.gov.br/,https://cmbomjesusdaserra.ba.gov.br/home
 2903953,BA,Bom Jesus da Serra,prefeitura,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_bomjesusdaserra,https://www.bomjesusdaserra.ba.gov.br/
 2904001,BA,Boninal,camara,6281,True,True,outra:io.org.br,correção,https://transparencia.camaraboninal.ba.gov.br/servidores,https://www.camaraboninal.ba.gov.br/
 2904001,BA,Boninal,prefeitura,712,True,True,betha,endereço,https://transparencia.betha.cloud/#/sJulosbJt5Y7Vw6pfWk21A==/consulta/69566,https://www.boninal.ba.gov.br/
@@ -532,9 +532,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2905305,BA,Cafarnaum,prefeitura,872,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cafarnaum,https://cafarnaum.ba.gov.br/
 2905404,BA,Cairu,camara,6457,True,True,municipio-online,assinatura,https://www.camaracairu.ba.gov.br/Site/LinkExterno/1389,https://www.camaracairu.ba.gov.br/
 2905404,BA,Cairu,prefeitura,888,True,True,outra:io.org.br,correção,https://transparencia.cairu.ba.gov.br/adm-pagina-dinamica?desSessaoSeo=folha-de-pagamento,https://www.cairu.ba.gov.br
-2905503,BA,Caldeirão Grande,camara,,,,site-camara,correção,https://camaracaldeiraogrande.ba.gov.br/transparencia,https://camaracaldeiraogrande.ba.gov.br/
-2905503,BA,Caldeirão Grande,prefeitura,908,True,True,site-proprio,visita,https://www.caldeiraogrande.ba.gov.br/transparencia,https://www.caldeiraogrande.ba.gov.br/
-2905602,BA,Camacan,camara,6482,False,False,site-proprio,endereço,https://camaracamaca.ba.gov.br/,https://camaracamaca.ba.gov.br/
+2905503,BA,Caldeirão Grande,camara,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_caldeiraogrande,https://camaracaldeiraogrande.ba.gov.br/
+2905503,BA,Caldeirão Grande,prefeitura,908,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_caldeiraogrande,https://www.caldeiraogrande.ba.gov.br/
+2905602,BA,Camacan,camara,6482,False,False,outra:airdoc.com.br,correção,https://camaracamaca.ba.gov.br/,https://camaracamaca.ba.gov.br/
 2905602,BA,Camacan,prefeitura,913,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_camacan,https://camacan.ba.gov.br/
 2905800,BA,Camamu,camara,,,,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/ba/camara/camamu/cidadao/transparencia,https://www.camaracamamu.ba.gov.br/
 2905800,BA,Camamu,prefeitura,917,False,False,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/ba/prefeitura/camamu/servidor/requisicao/unid-gestora,https://www.camamu.ba.gov.br/
@@ -604,7 +604,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2908507,BA,Conceição do Jacuípe,prefeitura,1338,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_conceicaodojacuipe,https://www.conceicaodojacuipe.ba.gov.br/
 2908606,BA,Conde,camara,,,,outra:io.org.br,correção,https://www.camaraconde.ba.gov.br/,https://www.camaraconde.ba.gov.br/
 2908606,BA,Conde,prefeitura,1351,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_conde,https://www.conde.ba.gov.br/
-2908705,BA,Condeúba,camara,,,,site-camara,correção,https://camaracondeuba.ba.gov.br/transparencia,https://camaracondeuba.ba.gov.br/
+2908705,BA,Condeúba,camara,,,,outra:airdoc.com.br,correção,https://camaracondeuba.ba.gov.br/,https://camaracondeuba.ba.gov.br/
 2908705,BA,Condeúba,prefeitura,1353,True,True,site-proprio,endereço,https://portal.condeuba.ba.gov.br:8383/sys523/publico/remuneracao.xhtml,https://condeuba.ba.gov.br/
 2908804,BA,Contendas do Sincorá,camara,,,,elotech,correção,https://camaracontendasdosincora.oxy.elotech.com.br/portaltransparencia/1/,https://camaracontendasdosincora.ba.gov.br/
 2908804,BA,Contendas do Sincorá,prefeitura,,,,elotech,correção,https://contendasdosincora.oxy.elotech.com.br/portaltransparencia/2/servidores,https://contendasdosincora.ba.gov.br/
@@ -679,7 +679,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2911501,BA,Gongogi,camara,,,,portaltp,correção,https://cmgongogi-ba.portaltp.com.br/consultas/repasses/duodecimoCamara.aspx,https://www.camaragongogi.ba.gov.br/
 2911501,BA,Gongogi,prefeitura,1937,True,True,portaltp,correção,https://gongogi-ba.portaltp.com.br/consultas/receitas/execucaoReceitasAgrup.aspx,https://www.gongogi.ba.gov.br/
 2911600,BA,Governador Mangabeira,camara,7518,False,False,fator,assinatura,https://transparencia.governadormangabeira.ba.leg.br/recursos-humanos/servidores/,https://governadormangabeira.ba.leg.br/
-2911600,BA,Governador Mangabeira,prefeitura,1949,True,True,site-proprio,endereço,https://transparencia.governadormangabeira.ba.gov.br/recursos-humanos/servidores/folha-de-pagamento/,https://governadormangabeira.ba.gov.br/
+2911600,BA,Governador Mangabeira,prefeitura,1949,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_govmangabeira,https://governadormangabeira.ba.gov.br/
 2911659,BA,Guajeru,camara,,,,outra:impublicacoes.org,correção,http://impublicacoes.org/transparencia131/chart.php?id=ba_cm_guajeru,https://www.camaraguajeru.ba.gov.br/
 2911659,BA,Guajeru,prefeitura,1985,True,True,site-proprio,endereço,https://portaldatransparencia.governodeguajeru.ba.gov.br/v1/1/61/Recursos%20Humanos?sub=121,https://governodeguajeru.ba.gov.br/portal/
 2911709,BA,Guanambi,camara,7557,True,True,elotech,endereço,https://guanambi.oxy.elotech.com.br/portaltransparencia/1/servidores,https://www.camaraguanambi.ba.gov.br/
@@ -835,12 +835,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2918456,BA,Jucuruçu,camara,,,,outra:io.org.br,correção,https://www.camarajucurucu.ba.gov.br/,https://www.camarajucurucu.ba.gov.br/
 2918456,BA,Jucuruçu,prefeitura,2627,False,False,outra:sigafi.com.br,correção,https://pmjucurucuservidor.sigafi.com.br/portal/main/credenciamento/index?esqueci=1,
 2918506,BA,Jussara,camara,8227,True,True,fator,assinatura,https://camarajussara.ba.gov.br/cronologia-de-pagamento/,http://www.camarajussara.ba.gov.br/
-2918506,BA,Jussara,prefeitura,2658,True,True,site-proprio,visita,https://www.transparencia.jussara.ba.gov.br/,http://www.jussara.ba.gov.br/
+2918506,BA,Jussara,prefeitura,2658,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_jussara,http://www.jussara.ba.gov.br/
 2918555,BA,Jussari,camara,,,,outra:io.org.br,correção,https://www.camarajussari.ba.gov.br/,https://www.camarajussari.ba.gov.br/
 2918555,BA,Jussari,prefeitura,,,,outra:io.org.br,correção,https://transparencia.jussari.ba.gov.br/,https://transparencia.jussari.ba.gov.br/
 2918605,BA,Jussiape,camara,,,,fora-do-ar,correção,https://www.camarajussiape.ba.gov.br/,https://www.camarajussiape.ba.gov.br/
 2918605,BA,Jussiape,prefeitura,,,,site-proprio,correção,http://jussiape.ba.gov.br/,http://jussiape.ba.gov.br/
-2918704,BA,Lafaiete Coutinho,camara,8240,True,False,site-proprio,endereço,https://www.camaralafaietecoutinho.ba.gov.br/pagina-customizada/9562,https://www.camaralafaietecoutinho.ba.gov.br/
+2918704,BA,Lafaiete Coutinho,camara,8240,True,False,outra:airdoc.com.br,correção,https://www.camaralafaietecoutinho.ba.gov.br/,https://www.camaralafaietecoutinho.ba.gov.br/
 2918704,BA,Lafaiete Coutinho,prefeitura,2671,True,True,outra:radarpublico.com,endereço,https://lc131.radarpublico.com/portal.php?nomeentidade=pm_lcoutinho&modulo=pagamentoservidor,https://transparencia.lafaietecoutinho.ba.gov.br/homepage
 2918753,BA,Lagoa Real,camara,8273,True,True,outra:solarinfo.com.br,endereço,https://portaldatransparencia.solarinfo.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=20&dataConnection=PM_Lagoa_Real&numerotc=638,https://lagoareal.ba.leg.br/
 2918753,BA,Lagoa Real,prefeitura,2704,True,True,outra:sistemasonline.net.br,endereço,https://portaldatransparencia.sistemasonline.net.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Lagoa_Real&numerotc=223,https://lagoareal.ba.gov.br/
@@ -878,7 +878,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2919926,BA,Madre de Deus,prefeitura,2849,False,False,sem-link,endereço,,https://www.madrededeus.ba.gov.br/
 2919959,BA,Maetinga,camara,8422,True,True,outra:io.org.br,correção,https://transparencia.camaramaetinga.ba.gov.br/folha-pagamento,https://www.camaramaetinga.ba.gov.br/
 2919959,BA,Maetinga,prefeitura,2853,True,False,fator,assinatura,https://maetinga.ba.gov.br/transparencia/,https://maetinga.ba.gov.br/
-2920007,BA,Maiquinique,camara,,,,site-camara,correção,https://cmmaiquinique.ba.gov.br/,https://cmmaiquinique.ba.gov.br/
+2920007,BA,Maiquinique,camara,,,,outra:airdoc.com.br,correção,https://cmmaiquinique.ba.gov.br/,https://cmmaiquinique.ba.gov.br/
 2920007,BA,Maiquinique,prefeitura,2859,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_maiquinique#,https://www.maiquinique.ba.gov.br/site/
 2920106,BA,Mairi,camara,,,,site-camara,correção,https://camaramairi.ba.gov.br/transparencia-pagina/,https://camaramairi.ba.gov.br/
 2920106,BA,Mairi,prefeitura,2860,True,False,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_mairi,https://mairi.ba.gov.br/
@@ -964,8 +964,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2923100,BA,Olindina,camara,9015,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_olindina#,https://camaraolindina.ba.gov.br/
 2923100,BA,Olindina,prefeitura,3446,True,True,fora-do-ar,visita,https://www.olindina.ba.gov.br/Folha,https://www.olindina.ba.gov.br/
 2923209,BA,Oliveira dos Brejinhos,camara,9019,False,False,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/DesCovid19.php?id=ba_cm_saude&covLay,https://camaraoliveiradosbrejinhos.ba.gov.br/
-2923209,BA,Oliveira dos Brejinhos,prefeitura,3450,True,True,site-proprio,visita,https://transparencia.oliveiradosbrejinhos.ba.gov.br/,https://transparencia.oliveiradosbrejinhos.ba.gov.br/
-2923308,BA,Ouriçangas,camara,9042,False,False,site-camara,visita,https://transparencia.camaraouricangas.ba.gov.br/,https://camaraouricangas.ba.gov.br/
+2923209,BA,Oliveira dos Brejinhos,prefeitura,3450,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_oliveiradosbrejinhos,https://transparencia.oliveiradosbrejinhos.ba.gov.br/
+2923308,BA,Ouriçangas,camara,9042,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ouricangas,https://camaraouricangas.ba.gov.br/
 2923308,BA,Ouriçangas,prefeitura,3473,True,True,outra:io.org.br,correção,https://transparencia.pmouricangas.ba.gov.br/homepage,www.pmouricangas.ba.gov.br
 2923357,BA,Ourolândia,camara,9053,True,True,outra:io.org.br,correção,https://transparencia.camaradeourolandia.ba.gov.br/folha-pagamento,https://www.camaradeourolandia.ba.gov.br/
 2923357,BA,Ourolândia,prefeitura,3484,True,True,outra:io.org.br,correção,https://transparencia.ourolandia.ba.gov.br/folha-pagamento,https://www.ourolandia.ba.gov.br/
@@ -1014,7 +1014,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2925303,BA,Porto Seguro,camara,9543,False,False,outra:io.org.br,correção,https://transparencia.cmps.ba.gov.br/cargos,https://www.cmps.ba.gov.br
 2925303,BA,Porto Seguro,prefeitura,3974,True,False,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_portoseguro,https://portoseguro.ba.gov.br/
 2925402,BA,Potiraguá,camara,9554,False,False,outra:airdoc.com.br,endereço,https://www.airdoc.com.br/PORTALMUNICIPIO/ba/cmpotiragua/estrutura-administrativa,https://www.airdoc.com.br/PORTALMUNICIPIO/ba/cmpotiragua
-2925402,BA,Potiraguá,prefeitura,,,,site-proprio,correção,https://potiragua.ba.gov.br/,https://potiragua.ba.gov.br/
+2925402,BA,Potiraguá,prefeitura,,,,outra:airdoc.com.br,correção,https://potiragua.ba.gov.br/,https://potiragua.ba.gov.br/
 2925105,BA,Poções,camara,9462,True,True,portaltp,endereço,https://cmpocoes-ba.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camarapocoes.ba.gov.br
 2925105,BA,Poções,prefeitura,3893,False,False,portaltp,endereço,https://pocoes-ba.portaltp.com.br/consultas/pessoal/servsecretarias.aspx,https://www.pocoes.ba.gov.br/
 2925501,BA,Prado,camara,9564,False,False,outra:io.org.br,correção,https://transparencia.camaraprado.ba.gov.br/cargos,https://transparencia.camaraprado.ba.gov.br/homepage
@@ -1023,7 +1023,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2925600,BA,Presidente Dutra,prefeitura,4016,False,False,site-proprio,endereço,https://presidentedutra.ba.gov.br/,https://www.presidentedutra.ba.gov.br/
 2925709,BA,Presidente Jânio Quadros,camara,,,,site-camara,correção,http://www.camarapresidentejanioquadros.ba.gov.br/,http://www.camarapresidentejanioquadros.ba.gov.br/
 2925709,BA,Presidente Jânio Quadros,prefeitura,,,,outra:portalfacil.com.br,correção,http://portalfacil.com.br,https://presidentejanioquadros.ba.gov.br/
-2925758,BA,Presidente Tancredo Neves,camara,,,,site-camara,correção,https://cmpresidentetancredoneves.ba.gov.br/,https://cmpresidentetancredoneves.ba.gov.br/
+2925758,BA,Presidente Tancredo Neves,camara,,,,outra:airdoc.com.br,correção,https://cmpresidentetancredoneves.ba.gov.br/,https://cmpresidentetancredoneves.ba.gov.br/
 2925758,BA,Presidente Tancredo Neves,prefeitura,4033,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/ba/prefeitura/presidentetancredoneves/cidadao/servidor?tab=FolhaPagamento#folhapagamento,https://www.presidentetancredoneves.ba.gov.br
 2924058,BA,Pé de Serra,prefeitura,3684,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_pedeserra#,https://www.pedeserra.ba.gov.br/
 2925808,BA,Queimadas,camara,,,,site-camara,correção,https://camaraqueimadas.ba.gov.br/,https://camaraqueimadas.ba.gov.br/
@@ -1122,7 +1122,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2930709,BA,Simões Filho,camara,10625,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/ba/cm/simoesfilho/cidadao/servidor,https://camarasimoesfilho.ba.gov.br/
 2930709,BA,Simões Filho,prefeitura,5056,True,True,municipio-online,assinatura,https://simoesfilho.ba.gov.br/folha-de-pagamento/,https://simoesfilho.ba.gov.br
 2930774,BA,Sobradinho,camara,,,,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/DesCovid19.php?id=ba_cm_saude&covLay,https://camarasobradinho.ba.gov.br/
-2930774,BA,Sobradinho,prefeitura,5072,True,True,site-proprio,visita,https://www.transparencia.sobradinho.ba.gov.br/servidoreseautoridades,https://www.sobradinho.ba.gov.br/
+2930774,BA,Sobradinho,prefeitura,5072,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_sobradinho,https://www.sobradinho.ba.gov.br/
 2930808,BA,Souto Soares,camara,10661,True,True,site-proprio,endereço,https://cmsoutosoares.ba.gov.br/transparencia/servidores.php,https://cmsoutosoares.ba.gov.br/
 2930808,BA,Souto Soares,prefeitura,5092,True,True,fator,assinatura,https://www.soutosoares.ba.gov.br/transparencia/servidores.php,https://www.soutosoares.ba.gov.br/
 2929701,BA,Sátiro Dias,camara,10510,False,False,outra:io.org.br,correção,https://transparencia.camarasatirodias.ba.gov.br/homepage,https://www.camarasatirodias.ba.gov.br/
@@ -1173,7 +1173,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2931400,BA,Teodoro Sampaio,prefeitura,5203,False,False,site-proprio,correção,https://teodorosampaio.ba.gov.br/portal-da-transparencia/,https://teodorosampaio.ba.gov.br/
 2931509,BA,Teofilândia,camara,,,,outra:io.org.br,correção,https://transparencia.camarateofilandia.ba.gov.br/homepage,https://www.camarateofilandia.ba.gov.br/
 2931509,BA,Teofilândia,prefeitura,,,,fator,correção,https://www.fatorsistemas.com.br/fatorrh/index.php?pm=pmteofilandia,https://www.teofilandia.ba.gov.br/
-2931608,BA,Teolândia,camara,,,,site-camara,correção,https://camarateolandia.ba.gov.br/,https://camarateolandia.ba.gov.br/
+2931608,BA,Teolândia,camara,,,,outra:airdoc.com.br,correção,https://camarateolandia.ba.gov.br/,https://camarateolandia.ba.gov.br/
 2931608,BA,Teolândia,prefeitura,5206,False,False,site-proprio,correção,https://www.teolandia.ba.gov.br/,http://www.teolandia.ba.gov.br/
 2931707,BA,Terra Nova,camara,,,,outra:io.org.br,correção,https://www.camaraterranova.ba.gov.br/,https://www.camaraterranova.ba.gov.br/
 2931707,BA,Terra Nova,prefeitura,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_terranova#,http://terranova.ba.gov.br/
@@ -1218,7 +1218,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2933059,BA,Várzea da Roça,camara,11019,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/?id=cm_varzeadaroca#,https://cmvarzeadaroca.ba.gov.br/
 2933059,BA,Várzea da Roça,prefeitura,5450,True,False,fator,assinatura,https://www.varzeadaroca.ba.gov.br/transparencia,https://www.varzeadaroca.ba.gov.br/transparencia
 2933109,BA,Várzea do Poço,camara,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_varzeadopoco,https://transparenciaoficial.com/cidade3.php?q=3&id=80
-2933109,BA,Várzea do Poço,prefeitura,5451,True,True,site-proprio,visita,https://transparencia.varzeadopoco.ba.gov.br/,https://www.varzeadopoco.ba.gov.br/
+2933109,BA,Várzea do Poço,prefeitura,5451,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_varzeadopoco,https://www.varzeadopoco.ba.gov.br/
 2933406,BA,Wagner,camara,,,,outra:portaliop.org.br,correção,https://cmwagner.ba.gov.br/portal-da-transparencia/,https://cmwagner.ba.gov.br/
 2933406,BA,Wagner,prefeitura,5547,True,False,site-proprio,endereço,https://www.tcm.ba.gov.br/municipio-post/wagner/,https://prefeiturawagner.ba.portaliop.org.br/
 2933455,BA,Wanderley,camara,11119,True,True,fator,assinatura,https://portaldatransparencia.camaradewanderley.ba.gov.br/folha-de-pagamento/,https://camaradewanderley.ba.gov.br/?playlist=daee445&video=24451ff

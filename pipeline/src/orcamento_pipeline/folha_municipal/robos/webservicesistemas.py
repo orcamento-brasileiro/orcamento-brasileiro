@@ -193,7 +193,8 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, robos: dict | None
     s = s or Sessao(tempo=60)
     scpi_coletar = (robos or {}).get("scpi", fassil.coletar)
     itens = menu(s, orgao)
-    folha = [u for _, d, u in itens if "FOLHA" in sem_acento(d)]
+    # o item às vezes se chama "Relação Nominal dos Servidores" (Câmara de Vitorino Freire): vale também pelo endereço
+    folha = [u for _, d, u in itens if "FOLHA" in sem_acento(d) or f"class={CLASSE}" in u]
     motivos = []
     for url in dict.fromkeys(folha):
         if f"class={CLASSE}" in url:

@@ -155,6 +155,17 @@ class TestColetar(unittest.TestCase):
                          "http://dcscpi.adtrcloud.com.br:8038/Transparencia/Default.aspx?AcessoIndividual=LnkServidores")
         self.assertTrue(resumo["consulta"].startswith("SCPI (Fiorilli)"))
 
+    def test_item_de_folha_com_outro_nome(self):
+        # Câmara de Vitorino Freire: o item se chama "Relação Nominal Dos Servidores"; vale pelo endereço
+        paginas = api("cmtufilandia.ma.gov.br", FOLHA)
+        chave = next(k for k in paginas if "/api/transparencia" in k)
+        paginas[chave] = paginas[chave].replace("Folha De Pagamento", "Relação Nominal Dos Servidores")
+        paginas[ENGINE] = FORM
+        pagina = tr(1, "TANIA AIRES", "VEREADOR (A)", "10/2026", "5.000,00", "2.748,50")
+        out, _ = w.coletar(CAMARA, 1, Sessao(paginas, lambda u, f: pagina if f["meses"] == "10" else ""),
+                           hoje=date(2026, 12, 6))
+        self.assertEqual([(x.competencia, x.nome) for x in out], [("2026-10", "TANIA AIRES")])
+
     def test_adianti_vazio_sem_scpi(self):
         paginas = api("cmtufilandia.ma.gov.br", FOLHA)
         paginas[ENGINE] = FORM.replace("2025", "2023").replace("2026", "2024")

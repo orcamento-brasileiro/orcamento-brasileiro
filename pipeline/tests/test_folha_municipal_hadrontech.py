@@ -45,6 +45,7 @@ class TestHadronTech(unittest.TestCase):
         s = SessaoFalsa({(2026, 3): [item("Ana de Sousa", "Normal", 4000, 2032.09),
                                      item("ANA DE SOUSA", "13º Salário", 4000, 4000),
                                      item("BRUNO LIMA", "Normal", 5175, 3077.24),
+                                     item("BRUNO LIMA", "Normal", 0, 0),   # matrícula zerada
                                      item("JOSE ASSESSOR", "Normal", 1621, 1499.43)]})
         with mock.patch.object(ht, "eleitos_2024", return_value=ELEITOS):
             linhas, resumo = ht.coletar(CAMARA, 12, s, hoje=HOJE)

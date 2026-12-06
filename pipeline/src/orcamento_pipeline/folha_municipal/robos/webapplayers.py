@@ -19,7 +19,7 @@ import urllib.parse
 from datetime import date
 
 from ..comum import SemConsulta, sem_acento
-from ._mensal import Sessao, percorrer
+from ._mensal import Sessao, num, percorrer
 
 EMPRESAS = ("webapplayers",)
 CAMINHO = "/transparencia/folha-pagamento"
@@ -75,6 +75,9 @@ def registros(pagina: str) -> list[dict]:
     for r in ler(pagina):
         if sem_acento(_col(r, "FOLHA")) not in FOLHAS_MENSAIS:
             continue
+        bruto, liquido = num(_col(r, "REMUNER")), num(_col(r, "R. LIQ", "LIQUID"))
+        if not bruto and not liquido:
+            continue   # na folha com tudo zerado (vereador de licença no mês, como em Picos)
         out.append({"nome": _col(r, "SERVIDOR", "NOME"), "cargo": _col(r, "CARGO"),
                     "bruto": _col(r, "REMUNER"), "liquido": _col(r, "R. LIQ", "LIQUID") or None})
     return out

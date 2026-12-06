@@ -11,7 +11,8 @@ A página é um SPA Angular que lê uma API JSON aberta, sem login nem captcha, 
 
 A folha não tem cargo. O robô fica com as linhas cujo nome é idêntico (sem acento) ao de um eleito de 2024 do órgão
 no TSE, como o `fiorilli` faz quando falta o cargo; o cargo gravado é o do TSE. Assim fica de fora quem tem o nome
-escrito de outro jeito na folha e quem não está na lista do TSE (suplente que assumiu). Só a folha "Normal" entra.
+escrito de outro jeito na folha e quem não está na lista do TSE (suplente que assumiu). Só a folha "Normal" entra, e
+a linha com bruto e líquido zerados (uma segunda matrícula ao lado da que paga) fica de fora.
 """
 
 from __future__ import annotations
@@ -51,6 +52,8 @@ def registros(dados: list[dict], nomes: dict[str, str]) -> list[dict]:
         tipo = ((x.get("tipo_folha") or {}).get("descricao") or "").strip().upper()
         if tipo not in ("NORMAL", "MENSAL"):
             continue
+        if not x.get("remuneracao_total") and not x.get("remuneracao_liquida"):
+            continue   # matrícula zerada ao lado da que paga (Morro Cabeça no Tempo, jan e fev/2025)
         nome = (x.get("nome_servidor") or "").strip()
         cargo = nomes.get(so_letras(nome))
         out.append({"nome": nome, "cargo": f"{cargo} (pelo nome, TSE 2024)" if cargo else "",

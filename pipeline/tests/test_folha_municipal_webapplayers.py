@@ -44,7 +44,8 @@ class SessaoFalsa:
 class TestWebAppLayers(unittest.TestCase):
     def test_ler_e_folha_mensal(self):
         regs = wl.registros(pagina(9, 2026, [("ANA SOUZA", "VEREADOR(A)", "Normal", "3.800,00", "3.455,42"),
-                                             ("ANA SOUZA", "VEREADOR(A)", "13º Salário", "3.800,00", "3.455,42")]))
+                                             ("ANA SOUZA", "VEREADOR(A)", "13º Salário", "3.800,00", "3.455,42"),
+                                             ("BETO LICENCA", "VEREADOR", "Normal", "0,00", "0,00")]))
         self.assertEqual(regs, [{"nome": "ANA SOUZA", "cargo": "VEREADOR(A)", "bruto": "3.800,00",
                                  "liquido": "3.455,42"}])
         self.assertEqual(wl.selecionado(pagina(9, 2025, []), "mes"), "09")

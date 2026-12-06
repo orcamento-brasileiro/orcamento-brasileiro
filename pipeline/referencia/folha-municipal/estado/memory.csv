@@ -31,6 +31,7 @@ MG,Campestre,camara,3111002,memory,sem-consulta,,,,0,,código do portal Memory n
 MG,Campestre,prefeitura,3111002,memory,coletado,98M0P9/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Campos Altos,prefeitura,3111507,memory,coletado,98NY3D/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/gastopessoal
 MG,Cana Verde,prefeitura,3111903,memory,coletado,98ZZZT/1,2026-11,12,24,PREFEITO; VICE PREFEITO MUNIC.,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
+MG,Candeias,camara,3112000,memory,sem-consulta,,,,0,,portal 98P282/2 sem lista de servidores (2024–2026),2026-12-06,https://ilai.memory.com.br/#/entidades/login/98P282/2/
 MG,Candeias,prefeitura,3112000,memory,coletado,98P281/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Capetinga,camara,3112406,memory,coletado,98Q9SQ/2,2026-10,12,96,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Capitão Andrade,camara,3112653,memory,sem-consulta,,,,0,,código do portal Memory não achado no link nem no site do órgão,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/gastopessoal
@@ -164,6 +165,7 @@ MG,Pocrane,prefeitura,3151909,memory,coletado,9CYRJL/1,2026-10,12,24,PREFEITO; V
 MG,Ponte Nova,prefeitura,3152105,memory,coletado,9CJEZ5/1,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Porteirinha,camara,3152204,memory,coletado,9CJZDY/2,2026-10,12,156,Presidente da Câmara; Vereador,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/menu
 MG,Porteirinha,prefeitura,3152204,memory,coletado,9CJZDH/1,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/9CJZDH/1/share?resource=public/pessoal/servidor
+MG,Presidente Olegário,camara,3153400,memory,coletado,9CND72/2,2026-11,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://www.cmpo.mg.gov.br
 MG,Presidente Olegário,prefeitura,3153400,memory,coletado,9CND71/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/servidor
 MG,Prudente de Morais,camara,3153608,memory,coletado,9CZ1H2/2,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://ilai.memory.com.br/#/entidades/login/9CZ1H2/2
 MG,Prudente de Morais,prefeitura,3153608,memory,coletado,9CZ1H1/1,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://ilai.memory.com.br/#/public/pessoal/gastopessoal

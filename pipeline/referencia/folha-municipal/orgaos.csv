@@ -2699,7 +2699,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3101631,MG,Alfredo Vasconcelos,prefeitura,114,True,True,site-proprio,endereço,https://pt.alfredovasconcelos.mg.gov.br/Folha,https://alfredovasconcelos.mg.gov.br/
 3101706,MG,Almenara,camara,5692,True,True,outra:sigafi.com.br,endereço,https://camaraalmenara.sigafi.com.br/portal/main/Folha/infoRemuneracaoNominal/?&json=true&tipo=todos&title=Remunera%C3%A7%C3%A3o%20Nominal&json=true&&id=MTAzNw==,https://www.camaraalmenara.mg.gov.br/
 3101706,MG,Almenara,prefeitura,123,True,True,portaltp,endereço,http://almenara-mg.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|E5A4C444237846CBB693CA1EDDE70492|2026|04|021001|01,https://www.almenara.mg.gov.br/
-3101805,MG,Alpercata,camara,5697,True,False,site-proprio,endereço,https://camaraalpercata.mg.gov.br/,https://camaraalpercata.mg.gov.br/
+3101805,MG,Alpercata,camara,5697,True,False,sem-consulta,correção,https://camaraalpercata.mg.gov.br/,https://camaraalpercata.mg.gov.br/
 3101805,MG,Alpercata,prefeitura,128,True,True,outra:portaldatransparencia.info,endereço,https://alpercata.portaldatransparencia.info/servidores/,https://www.alpercata.mg.gov.br/principal
 3101904,MG,Alpinópolis,camara,5699,True,True,portal-facil,assinatura,https://transparencia.alpinopolis.mg.leg.br/servidores-por-nomes,www.alpinopolis.mg.leg.br
 3101904,MG,Alpinópolis,prefeitura,130,True,True,outra:portalfacil.com.br,endereço,https://alpinopolisportaltransparencia.portalfacil.com.br/servidores,https://alpinopolis.mg.gov.br/
@@ -2927,7 +2927,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3111903,MG,Cana Verde,prefeitura,1009,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://canaverde.mg.gov.br/
 3111705,MG,Canaã,camara,6568,True,False,siplan,endereço,https://cm-canaa.publicacao.siplanweb.com.br/pessoal,https://canaa.mg.leg.br/
 3111705,MG,Canaã,prefeitura,999,True,True,siplan,endereço,https://pm-canaa.publicacao.siplanweb.com.br/pessoal,https://canaa.mg.gov.br/
-3112000,MG,Candeias,camara,6582,True,True,site-proprio,correção,https://www.camaracandeias.mg.gov.br/,https://www.camaracandeias.mg.gov.br/
+3112000,MG,Candeias,camara,6582,True,True,memory,correção,https://ilai.memory.com.br/#/entidades/login/98P282/2/,https://www.camaracandeias.mg.gov.br/
 3112000,MG,Candeias,prefeitura,1013,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,www.candeias.mg.gov.br
 3112059,MG,Cantagalo,camara,6609,True,True,outra:gwtransparencia.com.br,endereço,https://cmcantagalo.gwtransparencia.com.br/servidores,https://cmcantagalo.mg.gov.br/
 3112059,MG,Cantagalo,prefeitura,1040,True,False,fora-do-ar,visita,https://www.cantagalo.mg.gov.br/transparencia/folhas-de-pagamento/colaboradores/151563,https://www.cantagalo.mg.gov.br/
@@ -3915,7 +3915,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3153202,MG,Presidente Juscelino,prefeitura,4021,True,True,portaltp,endereço,http://presidentejuscelino-mg.portaltp.com.br/consultas/pessoal.aspx,https://www.presidentejuscelino.mg.gov.br/
 3153301,MG,Presidente Kubitschek,camara,9594,True,True,outra:cidadesmg.com.br,endereço,https://cmpresidentekubitschek.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://cmpresidentekubitschek.mg.gov.br/transparencia
 3153301,MG,Presidente Kubitschek,prefeitura,4025,True,True,outra:cidadesmg.com.br,endereço,https://pmpresidentekubitschek.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://pk.mg.gov.br/site/
-3153400,MG,Presidente Olegário,camara,9599,True,True,site-proprio,correção,https://www.cmpo.mg.gov.br,www.cmpo.mg.gov.br
+3153400,MG,Presidente Olegário,camara,9599,True,True,memory,correção,https://www.cmpo.mg.gov.br,www.cmpo.mg.gov.br
 3153400,MG,Presidente Olegário,prefeitura,4030,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.presidenteolegario.mg.gov.br/
 3153608,MG,Prudente de Morais,camara,9618,True,True,memory,endereço,https://ilai.memory.com.br/#/entidades/login/9CZ1H2/2,https://prudentedemorais.cam.mg.gov.br/
 3153608,MG,Prudente de Morais,prefeitura,4049,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/gastopessoal,https://www.prudentedemorais.mg.gov.br/site/
@@ -4196,7 +4196,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3163409,MG,São José do Goiabal,camara,10342,True,True,fiorilli,endereço,https://saojosedogoiabal-scpi.masterpublica.net/transparenciacamara/,https://www.saojosedogoiabal.mg.leg.br/
 3163409,MG,São José do Goiabal,prefeitura,4773,True,False,outra:transparenciafacil.com.br,endereço,https://www.transparenciafacil.com.br/servidores-por-nomes/0208302#openfilter,https://www.saojosedogoiabal.mg.gov.br/
 3163508,MG,São José do Jacuri,camara,10347,False,False,fora-do-ar,visita,https://camarasaojosedojacuri.mg.gov.br/transparencia/folhas-de-pagamento/colaboradores/2277,https://www.camarasaojosedojacuri.mg.gov.br/
-3163508,MG,São José do Jacuri,prefeitura,4778,True,True,site-proprio,visita,https://www.transparencia.saojosedojacuri.mg.gov.br/servidores/,https://www.saojosedojacuri.mg.gov.br/
+3163508,MG,São José do Jacuri,prefeitura,4778,True,True,sem-consulta,correção,https://www.transparencia.saojosedojacuri.mg.gov.br/servidores/,https://www.saojosedojacuri.mg.gov.br/
 3163607,MG,São José do Mantimento,camara,10348,False,False,outra:transparenciafacil.com.br,correção,http://www.transparenciafacil.com.br/0208501,https://cmsjmantimento.mg.gov.br/
 3163607,MG,São José do Mantimento,prefeitura,4779,True,False,outra:cidadesmg.com.br,endereço,https://pmsaojosedomantimento.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://pmsjmantimento.mg.gov.br/principal
 3162203,MG,São João Batista do Glória,camara,10253,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.camaragloria.mg.gov.br/
@@ -8834,7 +8834,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4201000,SC,Anita Garibaldi,prefeitura,251,False,False,ipm,correção,https://anitagaribaldi.atende.net/transparencia/,
 4201109,SC,Anitápolis,camara,,,,outra:softcam.com.br,correção,https://www.camaraanitapolis.sc.gov.br/,https://www.camaraanitapolis.sc.gov.br/
 4201109,SC,Anitápolis,prefeitura,252,True,True,betha,endereço,https://transparencia.betha.cloud/#/2OCUR6obVTy8GTXEwZ7N1A==/consulta/72339,https://anitapolis.sc.gov.br/
-4201208,SC,Antônio Carlos,camara,5830,False,False,site-proprio,correção,https://www.cmac.sc.gov.br/,https://www.cmac.sc.gov.br/
+4201208,SC,Antônio Carlos,camara,5830,False,False,betha-municipio,correção,https://transparencia.betha.cloud/#/q_R-5YOqyl8aeSrTTyBQuw==/consulta/95019,https://www.cmac.sc.gov.br/
 4201208,SC,Antônio Carlos,prefeitura,261,True,False,betha,endereço,https://transparencia.betha.cloud/#/q_R-5YOqyl8aeSrTTyBQuw==/consulta/95019,https://transparencia.betha.cloud/#/q_R-5YOqyl8aeSrTTyBQuw==
 4201257,SC,Apiúna,camara,5850,True,True,ipm,endereço,https://camaraapiuna.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.camaraapiuna.sc.gov.br/
 4201257,SC,Apiúna,prefeitura,281,True,True,ipm,endereço,https://apiuna.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.apiuna.sc.gov.br/
@@ -9079,7 +9079,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4208906,SC,Jaraguá do Sul,prefeitura,2533,True,True,betha,endereço,https://transparencia.betha.cloud/#/eGpEZiz7rOS-yefKWGP5Gg==/consulta/8768,https://www.jaraguadosul.sc.gov.br/
 4208955,SC,Jardinópolis,camara,8113,False,False,ipm,endereço,https://camarajardinopolis.atende.net/transparencia/item/relacao-matricula-x-cargo-x-salario#conteudo,https://www.camarajardinopolis.sc.gov.br/
 4208955,SC,Jardinópolis,prefeitura,2544,False,False,ipm,endereço,https://jardinopolis.atende.net/transparencia/item/plano-de-cargos-e-salarios#conteudo,https://jardinopolis.atende.net/cidadao
-4209003,SC,Joaçaba,camara,8151,True,False,site-proprio,endereço,https://www.cmj.sc.gov.br/imprensa/transparencia/Recursos-Humanos/1/2026,https://www.cmj.sc.gov.br/
+4209003,SC,Joaçaba,camara,8151,True,False,betha-municipio,correção,https://transparencia.betha.cloud/#/AzQDhiowZcmI7oY7AtGuJQ==/consulta/79546,https://www.cmj.sc.gov.br/
 4209003,SC,Joaçaba,prefeitura,2582,True,True,betha,endereço,https://transparencia.betha.cloud/#/AzQDhiowZcmI7oY7AtGuJQ==/consulta/79546,https://joacaba.sc.gov.br/
 4209102,SC,Joinville,camara,8174,True,True,e-publica,endereço,https://transparencia.joinville.sc.gov.br/epublica-portal/#/joinville/portal/gestaoDePessoal/servidoresTable?entidade=19,https://transparencia.joinville.sc.gov.br/epublica-portal/#/joinville/portal?entidade=19
 4209102,SC,Joinville,prefeitura,2605,True,True,e-publica,endereço,https://transparencia.joinville.sc.gov.br/epublica-portal/#/joinville/portal/gestaoDePessoal/servidoresTable?entidade=650,https://www.joinville.sc.gov.br/
@@ -9313,7 +9313,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4216701,SC,São José do Cedro,prefeitura,4768,True,True,ipm,endereço,https://saojosedocedro.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://saojosedocedro.atende.net/cidadao
 4216800,SC,São José do Cerrito,camara,10338,True,True,betha,endereço,https://transparencia.betha.cloud/#/jIV0QwNX7LNzge_mvahjQg==/consulta/10870,https://www.camaracerrito.sc.gov.br/
 4216800,SC,São José do Cerrito,prefeitura,4769,True,True,betha,endereço,https://transparencia.betha.cloud/#/jIV0QwNX7LNzge_mvahjQg==/consulta/10323,https://cerrito.sc.gov.br/
-4216305,SC,São João Batista,camara,,,,site-camara,correção,https://camarasjb.sc.gov.br/transparencia,https://camarasjb.sc.gov.br/
+4216305,SC,São João Batista,camara,,,,betha-municipio,correção,https://transparencia.betha.cloud/#/145yviZlok8IkOt49v9D7w==/consulta/30496,https://camarasjb.sc.gov.br/
 4216305,SC,São João Batista,prefeitura,4683,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-sao-joao-batista,https://sjbatista.sc.gov.br/
 4216354,SC,São João do Itaperiú,camara,10279,True,True,ipm,endereço,https://camarasaojoaodoitaperiu.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.camarasji.sc.gov.br/
 4216354,SC,São João do Itaperiú,prefeitura,4710,True,True,ipm,endereço,https://saojoaodoitaperiu.atende.net/transparencia/item/relacao-funcionario-x-salario,https://saojoaodoitaperiu.atende.net/cidadao
@@ -10507,7 +10507,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3543253,SP,Ribeirão Grande,prefeitura,4175,True,True,outra:cecam.com.br,correção,http://177.55.95.54:8080/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoMatricula.aspx,https://ribeiraogrande.sp.gov.br/
 3543303,SP,Ribeirão Pires,camara,9745,True,False,camararibeiraopires,correção,https://www.camararp.sp.gov.br/imprensa/transparencia/Cargos-e-Salarios,https://www.camararp.sp.gov.br/
 3543303,SP,Ribeirão Pires,prefeitura,4176,True,True,smarapd,endereço,https://transparencia-ribeiraopires.smarapd.com.br/#/dinamico/pagamentos/pagamentoaservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.ribeiraopires.sp.gov.br/
-3543402,SP,Ribeirão Preto,camara,9746,True,True,site-proprio,endereço,https://www.camararibeiraopreto.sp.gov.br/consulta-remuneracao,https://www.camararibeiraopreto.sp.gov.br/
+3543402,SP,Ribeirão Preto,camara,9746,True,True,sem-consulta,correção,https://www.camararibeiraopreto.sp.gov.br/consulta-remuneracao,https://www.camararibeiraopreto.sp.gov.br/
 3543402,SP,Ribeirão Preto,prefeitura,4177,True,True,ribeiraopreto,correção,https://www.ribeiraopreto.sp.gov.br/administracao/quadro-funcional-salarios-completo,https://www.ribeiraopreto.sp.gov.br/portal/
 3543204,SP,Ribeirão do Sul,camara,9743,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=24,https://www.cmribeiraodosul.sp.gov.br/
 3543204,SP,Ribeirão do Sul,prefeitura,4174,True,True,outra:transparenciacidadao.com.br,correção,http://www.transparenciacidadao.com.br/PortalDaTransparencia/?idCidade=8,https://www.ribeiraodosul.sp.gov.br/

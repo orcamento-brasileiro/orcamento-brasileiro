@@ -65,7 +65,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2701100,AL,Branquinha,prefeitura,746,True,False,outra:jpcms.com.br,endereço,https://www.jpcms.com.br/lai062020/#list-176,www.branquinha.al.gov.br
 2701209,AL,Cacimbinhas,camara,6429,True,True,fora-do-ar,visita,https://portal.cacimbinhas.al.leg.br/servidores,https://www.cacimbinhas.al.leg.br/
 2701209,AL,Cacimbinhas,prefeitura,860,True,True,jp-sistemas,correção,https://transparencia.cacimbinhas.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.cacimbinhas.al.gov.br/
-2701308,AL,Cajueiro,camara,6467,False,False,site-camara,endereço,https://www.cajueiro.al.leg.br/pagina/36/3567/Folha-de-Pagamento,https://www.cajueiro.al.leg.br/
+2701308,AL,Cajueiro,camara,6467,False,False,sem-consulta,correção,https://www.cajueiro.al.leg.br/pagina/36/3567/Folha-de-Pagamento,https://www.cajueiro.al.leg.br/
 2701308,AL,Cajueiro,prefeitura,898,True,True,portalal,correção,https://www.cajueiro.al.gov.br/transparencia/servidores/folhas/servidores/,https://www.cajueiro.al.gov.br/
 2701357,AL,Campestre,camara,,,,site-camara,correção,https://transparencia.campestre.al.leg.br/,https://www.campestre.al.leg.br/
 2701357,AL,Campestre,prefeitura,937,True,False,legislativo-al,correção,https://campestre.al.gov.br/servidores,https://campestre.al.gov.br/
@@ -114,19 +114,19 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2703304,AL,Inhapi,camara,7776,True,True,legislativo-al,correção,https://inhapi.al.leg.br/servidores,https://www.inhapi.al.leg.br/
 2703304,AL,Inhapi,prefeitura,2207,True,True,outra:portaldatransparencia.inf.br,endereço,https://portaldatransparencia.inf.br/inhapi/transparencia/index.php?link=36,https://inhapi.al.gov.br/
 2703403,AL,Jacaré dos Homens,camara,8041,True,True,legislativo-al,correção,https://jacaredoshomens.al.leg.br/servidores,https://www.jacaredoshomens.al.leg.br/
-2703403,AL,Jacaré dos Homens,prefeitura,2472,False,False,site-proprio,endereço,https://transparencia.jacaredoshomens.al.gov.br/servidores/76?competencia=4_2026,https://jacaredoshomens.al.gov.br
+2703403,AL,Jacaré dos Homens,prefeitura,2472,False,False,servidoresdetalhe,correção,https://transparencia.jacaredoshomens.al.gov.br/servidores,https://jacaredoshomens.al.gov.br
 2703502,AL,Jacuípe,camara,8051,True,True,site-camara,endereço,https://www.jacuipe.al.leg.br/transparencia/portal/salarios-subsidios-detalhes&matricula=00000005&mes=05&ano=2026,https://www.jacuipe.al.leg.br/
 2703502,AL,Jacuípe,prefeitura,2482,True,True,fiorilli,endereço,https://sistemas.jacuipe.al.gov.br:8079/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://jacuipe.al.gov.br/
 2703601,AL,Japaratinga,camara,,,,interlegis,correção,https://www.japaratinga.al.leg.br:443/,https://www.japaratinga.al.leg.br:443/
 2703601,AL,Japaratinga,prefeitura,2520,True,True,legislativo-al,correção,https://japaratinga.al.gov.br/servidores,https://japaratinga.al.gov.br/
 2703700,AL,Jaramataia,camara,,,,interlegis,correção,https://www.jaramataia.al.leg.br:443/,https://www.jaramataia.al.leg.br:443/
-2703700,AL,Jaramataia,prefeitura,2535,True,False,site-proprio,endereço,https://www.jaramataia.al.gov.br/portal-transparencia/pages/servidores.php,https://www.jaramataia.al.gov.br
+2703700,AL,Jaramataia,prefeitura,2535,True,False,servidoresphp,correção,https://www.jaramataia.al.gov.br/portal-transparencia/pages/servidores.php,https://www.jaramataia.al.gov.br
 2703759,AL,Jequiá da Praia,camara,8134,False,False,3tecnos,assinatura,https://jequiadapraia.al.gov.br/,https://www.jequiadapraia.al.gov.br/
 2703759,AL,Jequiá da Praia,prefeitura,2565,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-jequia-da-praia,https://www.jequiadapraia.al.gov.br/
 2703809,AL,Joaquim Gomes,camara,8167,True,True,kalanacnpj,correção,https://kalana.com.br/transparencia/35373950000146/0000/servidores,https://joaquimgomes.al.leg.br/
 2703809,AL,Joaquim Gomes,prefeitura,,,,site-proprio,correção,https://transparencia.joaquimgomes.al.gov.br/acesso-a-informacao,https://joaquimgomes.al.gov.br/
-2703908,AL,Jundiá,camara,8207,True,True,site-camara,endereço,https://www.jundia.al.leg.br/transparencia/portal/folhax,https://www.jundia.al.leg.br/
-2703908,AL,Jundiá,prefeitura,2638,True,True,site-proprio,endereço,https://www.jundia.al.gov.br/transparencia/portal/folhax,https://www.jundia.al.gov.br/
+2703908,AL,Jundiá,camara,8207,True,True,folhaxpdf,correção,https://www.jundia.al.leg.br/transparencia/portal/folhax,https://www.jundia.al.leg.br/
+2703908,AL,Jundiá,prefeitura,2638,True,True,folhaxpdf,correção,https://www.jundia.al.gov.br/transparencia/portal/folhax,https://www.jundia.al.gov.br/
 2704005,AL,Junqueiro,camara,8210,True,False,interlegis,assinatura,https://www.junqueiro.al.leg.br/,https://www.junqueiro.al.leg.br/
 2704005,AL,Junqueiro,prefeitura,2641,True,True,site-proprio,visita,https://transparencia.junqueiro.al.gov.br/recursos-humanos/folha-de-pagamento/,https://junqueiro.al.gov.br/
 2704104,AL,Lagoa da Canoa,camara,8247,False,False,legislativo-al,correção,http://lagoadacanoa.al.leg.br/servidores,https://www.lagoadacanoa.al.leg.br
@@ -208,9 +208,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2707701,AL,Rio Largo,camara,9794,True,True,fora-do-ar,visita,https://www.riolargo.al.leg.br/lai/12/Folha-de-Pagamento,https://riolargo.al.leg.br/
 2707701,AL,Rio Largo,prefeitura,4225,True,True,jp-sistemas,correção,https://transparencia.riolargo.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.riolargo.al.gov.br/
 2707800,AL,Roteiro,camara,9853,False,False,outra:tcgestaopublica.com.br,endereço,http://portalcmroteiro.tcgestaopublica.com.br/Folha,https://www.roteiro.al.leg.br/
-2707800,AL,Roteiro,prefeitura,4284,True,True,site-proprio,endereço,https://roteiro.al.gov.br/transparencia/_view/_demostrativos/list_folha_pagamento.php,https://roteiro.al.gov.br/portal/
+2707800,AL,Roteiro,prefeitura,4284,True,True,folhapornome,correção,https://roteiro.al.gov.br/transparencia/_view/_demostrativos/list_folha_pagamento.php,https://roteiro.al.gov.br/portal/
 2707909,AL,Santa Luzia do Norte,camara,,,,interlegis,correção,https://www.santaluziadonorte.al.leg.br:443/,https://www.santaluziadonorte.al.leg.br:443/
-2707909,AL,Santa Luzia do Norte,prefeitura,4424,True,False,site-proprio,endereço,https://santaluziadonorte.al.gov.br/portal-da-transparencia/folha-de-pessoal/,https://santaluziadonorte.al.gov.br/
+2707909,AL,Santa Luzia do Norte,prefeitura,4424,True,False,folhawptabelas,correção,https://santaluziadonorte.al.gov.br/portal-da-transparencia/folha-de-pessoal/,https://santaluziadonorte.al.gov.br/
 2708006,AL,Santana do Ipanema,camara,10031,True,True,fora-do-ar,visita,https://portal.santanadoipanema.al.leg.br/servidores,https://www.santanadoipanema.al.leg.br/
 2708006,AL,Santana do Ipanema,prefeitura,4462,True,False,site-proprio,endereço,https://santanadoipanema.al.gov.br/pessoal,https://www.santanadoipanema.al.gov.br/
 2708105,AL,Santana do Mundaú,camara,10038,False,False,legislativo-al,correção,https://santanadomundau.al.leg.br/servidores,https://www.santanadomundau.al.leg.br/
@@ -233,7 +233,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2708709,AL,São Miguel dos Milagres,prefeitura,4847,True,True,jp-sistemas,correção,https://transparencia.saomigueldosmilagres.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.saomigueldosmilagres.al.gov.br/
 2708808,AL,São Sebastião,camara,10454,False,False,fora-do-ar,visita,https://saosebastiao.al.leg.br/transparencia/servidores/folhas/servidores/,https://saosebastiao.al.leg.br/
 2708808,AL,São Sebastião,prefeitura,4885,True,True,site-proprio,visita,https://transparencia.saosebastiao.al.gov.br/servidores/folhas/servidores/,https://saosebastiao.al.gov.br/
-2709004,AL,Tanque d'Arca,camara,10714,False,False,site-camara,correção,https://acessoainformacao.tanquedarca.al.leg.br/servidores/,https://tanquedarca.al.leg.br/
+2709004,AL,Tanque d'Arca,camara,10714,False,False,sem-consulta,correção,https://acessoainformacao.tanquedarca.al.leg.br/servidores/,https://tanquedarca.al.leg.br/
 2709004,AL,Tanque d'Arca,prefeitura,5145,True,True,jp-sistemas,correção,https://transparencia.tanquedarca.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.tanquedarca.al.gov.br/
 2709103,AL,Taquarana,camara,10737,True,True,fora-do-ar,visita,https://portal.taquarana.al.leg.br/servidores,https://taquarana.al.leg.br/
 2709103,AL,Taquarana,prefeitura,5168,True,True,site-proprio,endereço,https://transparencia.taquarana.al.gov.br/servidores/,https://taquarana.al.gov.br/

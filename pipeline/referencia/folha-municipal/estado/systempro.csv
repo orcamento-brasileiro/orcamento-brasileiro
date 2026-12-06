@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+RS,Erechim,camara,4307005,systempro,coletado,SystemPro: https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml (CAMARA MUNICIPAL DE VEREADORES DE ERECHIM; agentes políticos),2026-11,12,208,Vereador; Vereador Suplente,,2026-12-06,https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml
+RS,Erechim,prefeitura,4307005,systempro,coletado,SystemPro: https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml (PREFEITURA MUNICIPAL DE ERECHIM; agentes políticos),2026-11,12,25,Prefeito Municipal; Vice-Prefeito Municipal,,2026-12-06,https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml

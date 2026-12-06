@@ -11,6 +11,14 @@ A página é um app Quasar (Vue) que lê uma API JSON no mesmo endereço, sem ca
    "Agentes Políticos" (prefeito, vice e ex-prefeitos pensionistas); sem o tipo, a API não devolve nada.
 A janela de datas escolhe o mês. Só a rotina FOL entra.
 
+O mesmo sistema serve prefeituras e Câmaras de MG com outro visual (achado em 06/12/2026: Patos de Minas, prefeitura
+em transparencia.patosdeminas.mg.gov.br e Câmara em transparencia.camarapatos.mg.gov.br; Câmara de Araxá em
+transparencia.araxa.mg.leg.br). Na Câmara, o tipo AGE traz os vereadores; os da Mesa podem vir só com o cargo da Mesa
+("Presidente", "Vice Presidente", "1º Secretário"), e esses entram como "VEREADOR (<cargo>)".
+
+Os servidores de Araxá mandam a cadeia até uma raiz que não está na lista do sistema: a sessão usa a lista de raízes
+da Mozilla (`fontes.CONTEXTO_TLS`), e a verificação do certificado continua.
+
 Cuidado: cada linha da resposta traz dados pessoais além dos usados aqui. O robô lê só nome, cargo, mês, rotina,
 situação e valores, e não guarda a resposta.
 """
@@ -19,15 +27,18 @@ from __future__ import annotations
 
 import calendar
 import json
+import re
 import urllib.parse
 
-from ..comum import SemConsulta
+from ...fontes import CONTEXTO_TLS
+from ..comum import SemConsulta, mandato, sem_acento
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("outra:publicenter.com.br",)
 EMPRESA = "publicenter"
 POR_PAGINA = 100
 TIPO = "AGE"
+_MESA = re.compile(r"^\s*(VICE[\s\-]*)?PRESIDENTE\b|^\s*\d*\s*[OoºªA]?\s*SECRETARI[OA]\s*$|^\s*\d+\s*[ºOª]?\s*SECRETARI")
 
 
 def base(link: str) -> str:
@@ -37,20 +48,29 @@ def base(link: str) -> str:
     return f"{u.scheme or 'https'}://{u.netloc}"
 
 
-def linhas(resposta: dict, ano: int, mes: int) -> list[dict]:
+def cargo_camara(cargo: str) -> str:
+    """Na Câmara, o cargo da Mesa sem a palavra "vereador" vira "VEREADOR (<cargo>)"."""
+    cargo = re.sub(r"\s+", " ", str(cargo or "")).strip()
+    if not mandato(cargo) and _MESA.search(sem_acento(cargo)):
+        return f"VEREADOR ({cargo})"
+    return cargo
+
+
+def linhas(resposta: dict, ano: int, mes: int, camara: bool = False) -> list[dict]:
     """Só nome, cargo, situação e valores da folha mensal (FOL) do mês pedido."""
     out = []
     for x in resposta.get("content") or []:
         if str(x.get("mesReferencia")) != f"{ano}{mes:02d}" or (x.get("indRotina") or "FOL") != "FOL":
             continue
-        out.append({"nome": x.get("nomServidor"), "cargo": x.get("nomCargo"), "situacao": x.get("desSituacao") or "",
+        cargo = cargo_camara(x.get("nomCargo")) if camara else x.get("nomCargo")
+        out.append({"nome": x.get("nomServidor"), "cargo": cargo, "situacao": x.get("desSituacao") or "",
                     "bruto": x.get("vlrSalarioBruto"), "liquido": x.get("vlrSalarioLiquido")})
     return out
 
 
 def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dict]:
     b = base(orgao["link"])
-    s = s or Sessao(cabecalhos={"Accept": "application/json"})
+    s = s or Sessao(cabecalhos={"Accept": "application/json"}, tls=CONTEXTO_TLS)
 
     def api(caminho: str, **q):
         st, _, corpo = s.pedir(b + caminho + ("?" + urllib.parse.urlencode(q) if q else ""))
@@ -74,7 +94,7 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dic
                         indTipoClassificacao=TIPO, codCargo=0, indSituacao="null",
                         datAberturaInicio=f"{ano}-{mes:02d}-01", datAberturaFim=f"{ano}-{mes:02d}-{fim:02d}",
                         codAdministracao=ent) or {}
-                out += linhas(r, ano, mes)
+                out += linhas(r, ano, mes, camara=orgao["orgao"] == "camara")
                 if r.get("last", True) or pagina >= int(r.get("totalPages") or 1):
                     break
                 pagina += 1

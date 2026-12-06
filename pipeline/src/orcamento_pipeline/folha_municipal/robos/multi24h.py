@@ -16,6 +16,10 @@ Como a página faz, sem captcha nem login:
 Só os cargos de mandato são pedidos (um pedido por cargo e mês). A tabela não mostra CPF.
 Fica só a folha mensal ("Cálculo Mensal"); as outras são anotadas no resumo.
 Prefeitura e Câmara costumam estar no mesmo servidor: uma chamada por vez em cada servidor, com pausa.
+
+Quando a folha com o nome do órgão (em outro portal) não traz nenhum eleito e o link aponta outro portal, o robô tenta
+o portal do link com todas as folhas. Achado em Sapucaia do Sul (06/12/2026): o portal 3 tem a folha "Câmara
+Municipal", vazia; a da Câmara é o portal 1, com uma folha por mês ("OUTUBRO 2026").
 """
 
 from __future__ import annotations
@@ -203,8 +207,18 @@ def ler_link(link: str) -> tuple[str, str | None, str]:
 
 # --- achar a folha do órgão ---
 
-def achar_folha(portal: Portal, base: str, tipo: str, ent_link: str | None, secao: str) -> dict:
-    """Escolhe o portal (entidade) e as folhas (id_entidade_salario) do órgão."""
+def achar_folha(portal: Portal, base: str, tipo: str, ent_link: str | None, secao: str,
+                so_link: bool = False) -> dict:
+    """Escolhe o portal (entidade) e as folhas (id_entidade_salario) do órgão. `so_link`: usa o portal do link com
+    todas as folhas que não são de outro órgão."""
+    if so_link:
+        pag, _ = portal.pagina(f"{base}?entidade={ent_link}&secao=servidores_salarios")
+        anos = sorted({int(v) for v, _ in opcoes(pag, "ano") if v.isdigit()}, reverse=True)
+        outro = "prefeitura" if tipo == "camara" else "camara"
+        nomes = [n for _, n in opcoes(pag, "id_entidade_salario") if classe(n) not in ("fora", outro)]
+        if not anos:
+            raise SemConsulta(f"o portal entidade={ent_link} não tem a consulta de salários com algum ano")
+        return {"entidade": ent_link, "anos": anos, "ids": [], "nomes": nomes, "todas": True}
     ordem = list(dict.fromkeys([e for e in (ent_link, "1", "2", "3") if e]))
     vistos, sem_anos = [], []
     for e in ordem:
@@ -269,14 +283,27 @@ def coletar(orgao: dict, meses: int, portal: Portal | None = None, hoje: date | 
             ) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     portal = portal or Portal()
+    out, resumo = _coletar(orgao, meses, portal, hoje)
+    _, ent_link, _ = ler_link(orgao["link"])
+    if not out and ent_link and not resumo["consulta"].startswith(f"entidade={ent_link};"):
+        out2, resumo2 = _coletar(orgao, meses, portal, hoje, so_link=True)
+        if out2:
+            return out2, resumo2
+    return out, resumo
+
+
+def _coletar(orgao: dict, meses: int, portal: Portal, hoje: date | None = None, so_link: bool = False
+             ) -> tuple[list[Linha], dict]:
     hoje = hoje or date.today()
     tipo = orgao["orgao"]
     base, ent_link, secao = ler_link(orgao["link"])
-    esc = achar_folha(portal, base, tipo, ent_link, secao)
+    esc = achar_folha(portal, base, tipo, ent_link, secao, so_link=so_link)
     e = esc["entidade"]
     id_folha = esc["ids"][0] if len(esc["ids"]) == 1 else ""
 
     folhas = ", ".join(esc["nomes"]) or "todas"
+    if so_link and len(esc["nomes"]) > 3:
+        folhas = f"todas as {len(esc['nomes'])} do portal do link ({esc['nomes'][-1]}...)"
     resumo = {"consulta": f"entidade={e}; folha: {folhas}", "meses_publicados": 0, "ultimo_mes": "", "cargos": ""}
     juntas: dict[tuple, Linha] = {}
     outras_folhas: set[str] = set()

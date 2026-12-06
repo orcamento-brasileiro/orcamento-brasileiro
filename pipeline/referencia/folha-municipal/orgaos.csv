@@ -2397,6 +2397,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2104404,MA,Gonçalves Dias,prefeitura,1936,True,True,governo-transparente,assinatura,https://transparencia.goncalvesdias.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,https://www.goncalvesdias.ma.gov.br/
 2104503,MA,Governador Archer,camara,7510,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=23071fe8-4b6a-4ace-a697-4bfbedd86bcf,https://cmgovernadorarcher.ma.gov.br/
 2104503,MA,Governador Archer,prefeitura,1941,False,False,outra:webservicesistemas.com.br,correção,https://governadorarcher.ma.gov.br/transparencia,https://governadorarcher.ma.gov.br/
+2104552,MA,Governador Edison Lobão,camara,7513,True,False,funcionariosma,correção,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios,https://cmgovernadoredisonlobao.ma.gov.br/
 ,MA,Governador Edison Lobão,prefeitura,1944,True,True,site-proprio,correção,https://saoluiz.rr.gov.br/,https://www.governadoredisonlobao.ma.gov.br/
 2104602,MA,Governador Eugênio Barros,camara,7514,True,True,outra:siganet.net.br,correção,https://transparencia.cmgovernadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,https://cmgovernadoreugeniobarros.ma.gov.br/
 2104602,MA,Governador Eugênio Barros,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.governadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,https://governadoreugeniobarros.ma.gov.br/
@@ -7818,6 +7819,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1400506,RR,São João da Baliza,camara,10254,False,False,interlegis,correção,https://www.saojoaodabaliza.rr.leg.br/,https://www.saojoaodabaliza.rr.leg.br/
 1400506,RR,São João da Baliza,prefeitura,4685,True,True,fiorilli,endereço,https://sjbaliza.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://saojoaodabaliza.rr.gov.br/
 ,RR,São Luiz,camara,10384,True,False,site-proprio,endereço,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,https://www.portalcamara.saoluiz.rr.gov.br/
+1400605,RR,São Luiz,camara,,,,categoria-folha,correção,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,
 ,RR,São Luiz,prefeitura,4815,False,False,site-proprio,correção,https://saoluiz.rr.gov.br/,https://saoluiz.rr.gov.br/
 1400605,RR,São Luiz do Anauá,prefeitura,,,,sem-consulta,correção,https://transparencia.saoluiz.rr.gov.br/categoria/8?sub=48,
 1400704,RR,Uiramutã,camara,10932,False,False,sem-consulta,correção,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
@@ -11116,5 +11118,3 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1722081,TO,Wanderlândia,prefeitura,5549,True,True,nucleogov,assinatura,https://acessoainformacao.wanderlandia.to.gov.br/cidadao/transparencia/mgservidores,https://wanderlandia.to.gov.br
 1722107,TO,Xambioá,camara,11125,True,True,outra:7focus.inf.br,endereço,https://cmxambioa.7focus.inf.br/cmxambioa/#/portal-transparencia/menu-transparencia/portal-folha-pagamento,https://xambioa.to.leg.br/portal-da-transparencia/
 1722107,TO,Xambioá,prefeitura,5556,True,True,nucleogov,endereço,https://acessoainformacao.xambioa.to.gov.br/cidadao/transparencia/mgservidores,https://xambioa.to.gov.br
-2104552,MA,Governador Edison Lobão,camara,7513,True,False,funcionariosma,correção,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios,https://cmgovernadoredisonlobao.ma.gov.br/
-1400605,RR,São Luiz,camara,,,,categoria-folha,correção,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,

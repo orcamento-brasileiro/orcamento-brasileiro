@@ -1,0 +1,21 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Flexeiras,prefeitura,2702801,logicaapp,sem-eleitos,https://transparenciapm.flexeiras.al.gov.br/folha.php,2026-09,12,0,,,2026-12-06,https://transparenciapm.flexeiras.al.gov.br/folha.php
+PE,Belo Jardim,camara,2601706,logicaapp,coletado,https://transparencia.belojardim.pe.leg.br/folha,2026-11,12,180,VEREADOR,,2026-12-06,https://transparencia.belojardim.pe.leg.br/folha.php
+PE,Frei Miguelinho,camara,2605806,logicaapp,coletado,https://transparencia.freimiguelinho.pe.leg.br/folha,2026-10,12,108,VEREADOR,,2026-12-06,https://transparencia.freimiguelinho.pe.leg.br/folha.php
+PE,Jaqueira,camara,2607950,logicaapp,coletado,https://transparencia.jaqueira.pe.leg.br/folha,2026-11,12,108,VEREADOR,,2026-12-06,https://transparencia.jaqueira.pe.leg.br/folha.php
+PE,Jatobá,camara,2608057,logicaapp,coletado,https://transparencia.jatoba.pe.leg.br/folha,2026-10,12,108,VEREADOR,,2026-12-06,https://transparencia.jatoba.pe.leg.br/folha.php
+PE,Lagoa dos Gatos,camara,2608701,logicaapp,coletado,https://transparencia.lagoadosgatos.pe.leg.br/folha.php,2026-10,12,108,Vereador,,2026-12-06,https://transparencia.lagoadosgatos.pe.leg.br/folha.php
+PE,Lagoa dos Gatos,prefeitura,2608701,logicaapp,coletado,https://transparenciapm.lagoadosgatos.pe.gov.br/folha.php,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparenciapm.lagoadosgatos.pe.gov.br/folha.php
+PE,Maraial,camara,2609204,logicaapp,coletado,https://transparencia.maraial.pe.leg.br/folha.php,2026-09,12,108,VEREADOR,,2026-12-06,https://transparencia.maraial.pe.leg.br/folha.php
+PE,Rio Formoso,camara,2611903,logicaapp,coletado,https://transparencia.rioformoso.pe.leg.br/folha.php,2026-09,12,132,VEREADOR,,2026-12-06,https://transparencia.rioformoso.pe.leg.br/folha.php
+PE,Rio Formoso,prefeitura,2611903,logicaapp,coletado,https://transparenciapm.rioformoso.pe.gov.br/folha.php,2026-09,12,24,PREFEITO; VICEPREFEITO,,2026-12-06,https://transparenciapm.rioformoso.pe.gov.br/folha.php
+PE,Salgadinho,camara,2612109,logicaapp,coletado,https://transparencia.salgadinho.pe.leg.br/folha.php,2026-09,12,108,VEREADOR,,2026-12-06,https://transparencia.salgadinho.pe.leg.br/folha.php
+PE,Salgadinho,prefeitura,2612109,logicaapp,coletado,https://transparenciapm.salgadinho.pe.gov.br/folha.php,2025-08,8,16,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparenciapm.salgadinho.pe.gov.br/folha.php
+PE,Santa Cruz do Capibaribe,camara,2612505,logicaapp,coletado,https://transparencia.santacruzdocapibaribe.pe.leg.br/folha.php,2026-09,12,204,VEREADOR,,2026-12-06,https://transparencia.santacruzdocapibaribe.pe.leg.br/folha.php
+PE,Santa Maria do Cambucá,camara,2612703,logicaapp,coletado,https://transparencia.santamariadocambuca.pe.leg.br/folha.php,2026-09,12,108,VEREADOR(A),,2026-12-06,https://transparencia.santamariadocambuca.pe.leg.br/folha.php
+PE,Sirinhaém,camara,2614204,logicaapp,coletado,https://transparencia.sirinhaem.pe.leg.br/folha.php,2026-09,12,156,VEREADOR(A); VEREADOR(A) PRESIDENTE; VEREADOR(A) VICE-PRESIDENTE,,2026-12-06,https://transparencia.sirinhaem.pe.leg.br/folha.php?ano=2023
+PE,São Caitano,camara,2613107,logicaapp,coletado,https://transparencia.saocaitano.pe.leg.br/folha.php,2026-09,12,154,VEREADOR(A); VEREADOR(A) PRESIDENTE,,2026-12-06,https://transparencia.saocaitano.pe.leg.br/folha.php
+PE,Tacaimbó,camara,2614709,logicaapp,coletado,https://transparencia.tacaimbo.pe.leg.br/folha.php,2026-09,12,108,VEREADOR,,2026-12-06,https://transparencia.tacaimbo.pe.leg.br/folha.php
+PE,Taquaritinga do Norte,camara,2615003,logicaapp,coletado,https://transparencia.taquaritingadonorte.pe.leg.br/folha.php,2026-09,12,132,VEREADOR,,2026-12-06,https://transparencia.taquaritingadonorte.pe.leg.br/folha.php
+PE,Toritama,camara,2615409,logicaapp,coletado,https://transparencia.toritama.pe.leg.br/folha.php,2026-09,12,156,VEREADOR(A),,2026-12-06,https://transparencia.toritama.pe.leg.br/folha.php
+PE,Vertentes,camara,2616209,logicaapp,coletado,https://transparencia.vertentes.pe.leg.br/folha,2026-11,12,132,VEREADOR (A),,2026-12-06,https://transparencia.vertentes.pe.leg.br/folha.php

@@ -1,0 +1,5 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PE,Carnaíba,camara,2603900,publicopessoal,coletado,https://transparencia.camaradecarnaiba.pe.gov.br/publico/pessoal/filterpublic,2026-10,12,133,VEREADOR (1C),,2026-12-06,https://transparencia.camaradecarnaiba.pe.gov.br/publico/pessoal
+PE,Iguaracy,camara,2606903,publicopessoal,coletado,https://transparencia.iguaracy.pe.leg.br/publico/pessoal/filterpublic,2026-11,12,107,VEREADOR; VEREADOR (1C); VEREADOR(A),,2026-12-06,https://transparencia.iguaracy.pe.leg.br/publico/pessoal
+PE,Itacuruba,camara,2607406,publicopessoal,coletado,https://transparencia.itacuruba.pe.leg.br/publico/pessoal/filterpublic,2026-10,12,108,VEREADOR(A); VEREADOR(A) PRESIDENTE,,2026-12-06,https://transparencia.itacuruba.pe.leg.br/publico/pessoal
+PE,Tuparetama,camara,2615904,publicopessoal,coletado,https://transparencia.tuparetama.pe.leg.br/publico/pessoal/filterpublic,2026-10,12,108,VEREADOR; VEREADOR (1C),,2026-12-06,https://transparencia.tuparetama.pe.leg.br/publico/pessoal

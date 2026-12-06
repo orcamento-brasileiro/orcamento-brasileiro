@@ -5967,7 +5967,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2201408,PI,Barro Duro,prefeitura,552,True,True,site-proprio,endereço,https://transparencia.barroduro.pi.gov.br/v2/servidores/29968,https://barroduro.pi.gov.br/
 2201507,PI,Batalha,camara,6131,True,True,site-camara,endereço,https://transparencia.batalha.pi.leg.br/#!/tabela/ServidorFolha/listar,https://www.batalha.pi.leg.br/
 2201507,PI,Batalha,prefeitura,562,True,True,fora-do-ar,visita,https://transparencia.batalha.pi.gov.br/batalha/servidores,https://batalha.pi.gov.br/batalha
-2201556,PI,Bela Vista do Piauí,camara,6147,True,True,site-camara,endereço,https://belavista.pi.leg.br/index.php/transparencia/servidores/folha-de-pagamento,https://belavista.pi.leg.br/
+2201556,PI,Bela Vista do Piauí,camara,6147,True,True,listaservidores,correção,https://belavista.pi.leg.br/listaservidores/,https://belavista.pi.leg.br/
 2201556,PI,Bela Vista do Piauí,prefeitura,578,True,True,fora-do-ar,visita,https://belavistadopiaui.pi.gov.br/belavistadopiaui/servidores,https://transparencia.belavistadopiaui.pi.gov.br/belavistadopiaui/portaldatransparencia
 2201572,PI,Belém do Piauí,camara,6154,False,False,site-camara,endereço,https://transparencia.belemdopiaui.pi.leg.br/servidores,https://www.belemdopiaui.pi.leg.br/
 2201572,PI,Belém do Piauí,prefeitura,585,True,True,fiorilli,correção,http://scpi.transparencia.belemdopiaui.pi.gov.br/pm-belem-2026/,https://belemdopiaui.pi.gov.br/
@@ -6097,7 +6097,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2204204,PI,Francisco Santos,prefeitura,1853,True,True,sts,assinatura,https://transparencia.franciscosantos.pi.gov.br/franciscosantos/servidores,https://franciscosantos.pi.gov.br/franciscosantos/portalnoticias
 2204303,PI,Fronteiras,camara,7435,True,True,outra:gestaofiscal.org,endereço,https://gestaofiscal.org/fronteiras/servidores,https://fronteiras.pi.leg.br/fronteiras
 2204303,PI,Fronteiras,prefeitura,1866,True,True,sts,assinatura,https://fronteiras.pi.gov.br/fronteiras/servidores,https://fronteiras.pi.gov.br/fronteiras/portalnoticias
-2204352,PI,Geminiano,camara,7465,True,True,site-camara,visita,https://geminiano.pi.leg.br/index.php/transparencia-inicio/servidores/folha-de-pagamento,https://geminiano.pi.leg.br/
+2204352,PI,Geminiano,camara,7465,True,True,listaservidores,correção,https://geminiano.pi.leg.br/listaservidores/,https://geminiano.pi.leg.br/
 2204352,PI,Geminiano,prefeitura,1896,True,True,fiorilli,endereço,https://scpi.barrosesantos.com/PM_GEMINIANO/?AcessoIndividual=LnkServidores,https://geminiano.pi.gov.br/
 2204402,PI,Gilbués,camara,7476,True,True,site-camara,endereço,https://transparencia.gilbues.pi.leg.br/v2/servidores,https://gilbues.pi.leg.br/
 2204402,PI,Gilbués,prefeitura,1907,False,False,fiorilli,correção,https://scpi.transparencia.gilbues.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.gilbues.pi.gov.br/
@@ -6319,7 +6319,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2210102,PI,São José do Peixe,prefeitura,4782,True,True,sts,assinatura,https://transparencia.saojosedopeixe.pi.gov.br/saojosedopeixe/servidores,https://saojosedopeixe.pi.gov.br/
 2210201,PI,São José do Piauí,camara,10352,True,True,sts,assinatura,https://saojosedopiaui.pi.leg.br/saojosedopiaui/servidores?situacao_status=A,https://saojosedopiaui.pi.leg.br/saojosedopiaui
 2210201,PI,São José do Piauí,prefeitura,4783,True,True,fora-do-ar,visita,https://transparencia.saojosedopiaui.pi.gov.br/saojosedopiaui/servidores,https://transparencia.saojosedopiaui.pi.gov.br/saojosedopiaui
-2209856,PI,São João da Canabrava,camara,10257,True,True,site-camara,endereço,https://saojoaodacanabrava.pi.leg.br/index.php/transparencia/servidores/folha-de-pagamento,https://saojoaodacanabrava.pi.leg.br/
+2209856,PI,São João da Canabrava,camara,10257,True,True,listaservidores,correção,https://saojoaodacanabrava.pi.leg.br/listaservidores/,https://saojoaodacanabrava.pi.leg.br/
 2209856,PI,São João da Canabrava,prefeitura,4688,True,True,fora-do-ar,visita,https://transparencia.saojoaodacanabrava.pi.gov.br/saojoaodacanabrava/servidores,https://saojoaodacanabrava.pi.gov.br/saojoaodacanabrava
 2209872,PI,São João da Fronteira,camara,10258,True,True,sts,assinatura,https://transparencia.saojoaodafronteira.pi.leg.br/saojoaodafronteira/servidores,https://www.saojoaodafronteira.pi.leg.br/
 2209872,PI,São João da Fronteira,prefeitura,4689,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-sao-joao-da-fronteira,https://saojoaodafronteira.pi.gov.br/
@@ -6361,7 +6361,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2211308,PI,Valença do Piauí,prefeitura,5420,True,True,fiorilli,correção,https://scpi.transparencia.valencadopiaui.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://valencadopiaui.pi.gov.br/
 2211506,PI,Vera Mendes,camara,11040,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/,https://veramendes.pi.leg.br/
 2211506,PI,Vera Mendes,prefeitura,5471,True,True,outra:publicsoft.com.br,endereço,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDE2MTI2MTUwMDAxMzE,&idinst=1",https://veramendes.pi.gov.br/
-2211605,PI,Vila Nova do Piauí,camara,11078,True,True,site-camara,endereço,https://vilanovadopiaui.pi.leg.br/index.php/transparencia/servidores/folha-de-pagamento,https://vilanovadopiaui.pi.leg.br/
+2211605,PI,Vila Nova do Piauí,camara,11078,True,True,listaservidores,correção,https://vilanovadopiaui.pi.leg.br/listaservidores/,https://vilanovadopiaui.pi.leg.br/
 2211605,PI,Vila Nova do Piauí,prefeitura,5509,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=bfa42126b5720ea7651162bd782aba9c03b46278,https://www.vilanovadopiaui.pi.gov.br/
 2211357,PI,Várzea Branca,camara,11017,True,True,site-camara,endereço,https://transparencia.varzeabranca.pi.leg.br/v2/servidores,https://varzeabranca.pi.leg.br/
 2211357,PI,Várzea Branca,prefeitura,5448,True,True,site-proprio,endereço,https://transparencia.varzeabranca.pi.gov.br/v2/servidores,https://varzeabranca.pi.gov.br/

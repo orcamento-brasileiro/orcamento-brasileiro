@@ -73,17 +73,19 @@ def host(url: str) -> str:
     return (urlsplit(url).hostname or "").lower()
 
 
-def repassar(orgao: dict, meses: int, url: str, coletar: Callable, nome: str, empresa: str
-             ) -> tuple[list[Linha], dict]:
-    """Coleta pelo robô de destino (`coletar(orgao, meses)`) com `link=url` e devolve as linhas com a `empresa` do site."""
+def repassar(orgao: dict, meses: int, url: str, coletar: Callable, nome: str, empresa: str,
+             antes: str = "") -> tuple[list[Linha], dict]:
+    """Coleta pelo robô de destino (`coletar(orgao, meses)`) com `link=url` e devolve as linhas com a `empresa` do site.
+
+    `antes`: o que explicar no começo da coluna `consulta` (por exemplo, por que o portal original não serviu)."""
     try:
         linhas, resumo = coletar({**orgao, "link": url}, meses)
     except SemConsulta as e:
-        raise SemConsulta(f"{nome} ({url}): {e}") from None
+        raise SemConsulta(f"{antes}{nome} ({url}): {e}") from None
     quero = DO_ORGAO[orgao["orgao"]]
     fora = sum(x.mandato not in quero for x in linhas)
     linhas = [dataclasses.replace(x, empresa=empresa) for x in linhas if x.mandato in quero]
-    consulta = f"{nome} ({url}): {resumo.get('consulta', '')}"
+    consulta = f"{antes}{nome} ({url}): {resumo.get('consulta', '')}"
     if fora:
         consulta += f"; {fora} linhas de mandato do outro órgão ficaram de fora"
     return linhas, {**resumo, "consulta": consulta, "cargos": "; ".join(sorted({x.cargo for x in linhas}))}

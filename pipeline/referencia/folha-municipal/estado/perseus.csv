@@ -1,5 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
-AM,Autazes,prefeitura,1300300,outra:perseusdata2.com,sem-consulta,,,,0,,nenhum arquivo de folha mensal nas pastas de 2024 para cá,2026-12-05,https://www.perseusdata2.com/pmautazes/servidores/
+AM,Autazes,camara,1300300,outra:perseusdata2.com,sem-eleitos,https://www.perseusdata2.com/camaraautazes/servidores/,,0,0,,,2026-12-06,https://www.perseusdata2.com/camaraautazes/servidores/
+AM,Autazes,prefeitura,1300300,outra:perseusdata2.com,sem-consulta,,,,0,,nenhum arquivo de folha mensal nas pastas de 2024 para cá,2026-12-06,https://www.perseusdata2.com/pmautazes/servidores/
 AM,Barreirinha,camara,1300508,outra:perseusdata2.com,coletado,https://www.perseusdata2.com/camarabarreirinha/servidores/,2026-08,10,113,VEREADOR; VEREADOR (A); VEREADOR PRESIDENTE; VEREADOR VICE PRESIDENTE,,2026-12-05,https://www.perseusdata2.com/camarabarreirinha/servidores/
 AM,Humaitá,camara,1301704,outra:perseusdata2.com,coletado,https://www.perseusdata2.com/camarahumaita/servidores/,2026-03,12,180,VEREADOR,,2026-12-05,https://www.perseusdata2.com/camarahumaita/servidores/
 AM,Manicoré,prefeitura,1302702,outra:perseusdata2.com,coletado,https://www.perseusdata2.com/manicore/servidor/,2026-02,12,22,PREFEITO; VICE-PREFEITO,,2026-12-05,https://www.perseusdata2.com/manicore/servidor/#1FczUj6CiyOpbv7yq_Tr694vyz8u68Ljg

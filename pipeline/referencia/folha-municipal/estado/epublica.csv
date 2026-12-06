@@ -76,4 +76,4 @@ SC,Pinheiro Preto,prefeitura,4213005,e-publica,coletado,transparencia.e-publica.
 SC,Romelândia,camara,4215208,e-publica,coletado,transparencia.e-publica.net/romelandia,2026-11,12,109,Presidente da Camara; Vereador,,2026-12-05,https://transparencia.e-publica.net/epublica-portal/#/romelandia/portal/gestaoDePessoal/servidoresTable?params=%7B%7D
 SC,Romelândia,prefeitura,4215208,e-publica,coletado,transparencia.e-publica.net/romelandia,2026-11,12,22,Prefeito Municipal; Vice Prefeito Municipal,,2026-12-05,https://transparencia.e-publica.net/epublica-portal/#/romelandia/portal/gestaoDePessoal/servidoresView?params=%7B%22id%22:%22MTQ1MDgxXzNfMV8wM18yMDI2%22
 SC,Timbó Grande,prefeitura,4218251,e-publica,sem-eleitos,transparencia.e-publica.net/timbo_grande,2026-11,12,0,,,2026-12-05,https://transparencia.e-publica.net/epublica-portal/#/timbo_grande/portal
-SC,Urupema,camara,4218954,e-publica,erro,,,,0,,ConnectionError: site https://camurupema.e-publica.net/: 403,2026-12-05,https://camurupema.e-publica.net/
+SC,Urupema,camara,4218954,e-publica,erro,,,,0,,ConnectionError: site https://camurupema.e-publica.net/: 403,2026-12-06,https://camurupema.e-publica.net/

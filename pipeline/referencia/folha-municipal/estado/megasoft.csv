@@ -58,6 +58,7 @@ TO,Araguanã,camara,1702158,megasoft,coletado,camaraaraguana,2026-11,11,99,VEREA
 TO,Araguanã,prefeitura,1702158,megasoft,coletado,araguana,2026-11,12,24,Prefeito; Vice Prefeito,,2026-12-05,https://araguana.megasofttransparencia.com.br/
 TO,Araguatins,prefeitura,1702208,megasoft,coletado,araguatins,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://araguatins.megasofttransparencia.com.br/
 TO,Arapoema,camara,1702307,megasoft,coletado,camaraarapoema,2026-11,12,96,VEREADOR,,2026-12-05,https://camaraarapoema.megasofttransparencia.com.br/
+TO,Arapoema,prefeitura,1702307,megasoft,coletado,arapoema,2026-11,12,24,Prefeito (a); Vice-Prefeito (a),,2026-12-07,https://www.arapoema.to.gov.br/transparencia/api/legislacao-e-publicacoes/legislacao-municipal-megasoft?
 TO,Arraias,camara,1702406,megasoft,coletado,camaraarraias,2026-11,12,108,PRESIDENTE DA CAMARA MUNICIPAL; VEREADOR,,2026-12-05,https://arraias.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Augustinópolis,camara,1702554,megasoft,coletado,camaraaugustinopolis,2026-11,12,132,VEREADOR; VEREADOR - PRESIDENTE,,2026-12-05,https://augustinopolis.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores
 TO,Augustinópolis,prefeitura,1702554,megasoft,coletado,augustinopolis,2026-11,12,12,PREFEITO,,2026-12-05,https://augustinopolis.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2025&mes=02
@@ -131,6 +132,7 @@ TO,Novo Jardim,camara,1715259,megasoft,coletado,camaranovojardim,2026-11,12,108,
 TO,Novo Jardim,prefeitura,1715259,megasoft,coletado,novojardim,2026-10,12,24,PREFEITO (A) MUNICIPAL; VICE PREFEITO,,2026-12-05,https://novojardim.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Palmeirante,prefeitura,1715705,megasoft,coletado,palmeirante,2026-10,12,23,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://palmeirante.megasofttransparencia.com.br/
 TO,Palmeiras do Tocantins,prefeitura,1713809,megasoft,coletado,palmeirasdotocantins,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://palmeirasdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=03
+TO,Pau D'Arco,camara,1716307,megasoft,erro,,,,0,,UnicodeEncodeError: 'idna' codec can't encode character '\x2e' in position 0: label empty,2026-12-07,https://.megasoftarrecadanet.com.br/home
 TO,Pedro Afonso,camara,1716505,megasoft,coletado,camarapedroafonso,2026-11,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://camarapedroafonso.megasofttransparencia.com.br/orgaos-e-servidores/servidor
 TO,Pedro Afonso,prefeitura,1716505,megasoft,coletado,pedroafonso,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pedroafonso.megasofttransparencia.com.br/orgaos-e-servidores/servidor
 TO,Peixe,camara,1716604,megasoft,coletado,camarapeixe,2026-11,11,99,VEREADOR,,2026-12-05,https://www.peixe.to.leg.br/transparencia/recursos-humanos/relacao-de-servidores

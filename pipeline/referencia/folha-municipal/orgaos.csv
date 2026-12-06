@@ -2457,7 +2457,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2106102,MA,Loreto,camara,8365,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1394,https://cmloreto.ma.gov.br/
 2106102,MA,Loreto,prefeitura,2796,True,True,outra:siganet.net.br,correção,http://transparencia.loreto.ma.gov.br/acessoInformacao/folha/folha,https://www.loreto.ma.gov.br/
 2106201,MA,Luís Domingues,camara,8377,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=e45448914e0294f9b3f195657e11ec9dfabbab60,https://cmluisdomingues.ma.gov.br/
-2106201,MA,Luís Domingues,prefeitura,2808,True,True,site-proprio,visita,https://www.luisdomingues.ma.gov.br/Transparencia/RH/folha,https://www.luisdomingues.ma.gov.br/
+2106201,MA,Luís Domingues,prefeitura,2808,True,True,luisdomingues,correção,https://www.luisdomingues.ma.gov.br/Transparencia/RH/folha,https://www.luisdomingues.ma.gov.br/
 2106300,MA,Magalhães de Almeida,camara,8425,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-magalhaes-de-almeida,https://camarademagalhaesdealmeida.ma.gov.br/
 2106300,MA,Magalhães de Almeida,prefeitura,2856,True,True,outra:administracaopublica.com.br,endereço,https://www.administracaopublica.com.br/v2/folhadomaranhao?token=6069edaf75829cbacfd2b7e3c53cd16393a8eec8,https://magalhaesdealmeida.ma.gov.br/
 2106326,MA,Maracaçumé,camara,8478,True,True,assesi,assinatura,https://www.cmmaracacume.ma.gov.br/recursoshumanos,https://www.cmmaracacume.ma.gov.br

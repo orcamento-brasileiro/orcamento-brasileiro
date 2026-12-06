@@ -10021,7 +10021,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3520905,SP,Ipaussu,prefeitura,2223,True,True,site-proprio,endereço,https://transparencia.ipaussu.sp.gov.br/compartilhar/resultado/7279104a-b0a3-4ac7-82c7-93d901c35ad4,https://www.ipaussu.sp.gov.br/
 3521002,SP,Iperó,camara,7795,False,False,gcasp,correção,https://transparencia2.camaraipero.sp.gov.br/filtros-recursoshumanos,https://camaraipero.sp.gov.br/
 3521002,SP,Iperó,prefeitura,2226,True,True,gcasp,correção,https://transparencia.ipero.sp.gov.br/filtros-recursoshumanos,https://www.ipero.sp.gov.br/
-3521101,SP,Ipeúna,camara,7796,True,True,site-proprio,endereço,https://www.camaraipeuna.sp.gov.br/ContaPublica/Listar/938,https://camaraipeuna.sp.gov.br/
+3521101,SP,Ipeúna,camara,7796,True,True,siscam,correção,https://www.camaraipeuna.sp.gov.br/ContaPublica/Listar/938,https://camaraipeuna.sp.gov.br/
 3521101,SP,Ipeúna,prefeitura,2227,True,True,outra:eportal.net.br,correção,https://transparencia.ipeunapref.eportal.net.br/transparencia/Resto/BuscaRestos,ipeuna.sp.gov.br
 3521150,SP,Ipiguá,camara,7799,False,False,bw,correção,http://187.9.195.187:6767/G1?IDMENU=7,https://www.ipigua.sp.leg.br
 3521150,SP,Ipiguá,prefeitura,2230,True,True,site-proprio,endereço,https://www.ipigua.sp.gov.br/portal/contas_publicas/1/77/0/0/0/0/,https://www.ipigua.sp.gov.br/
@@ -10029,7 +10029,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3521200,SP,Iporanga,prefeitura,2244,True,False,gcasp,correção,https://transparencia.iporanga.sp.gov.br/filtros-recursoshumanos,https://iporanga.sp.gov.br/site3/
 3521309,SP,Ipuã,camara,7815,True,False,fiorilli,assinatura,https://www.camaraipua.sp.gov.br/,https://www.camaraipua.sp.gov.br/
 3521309,SP,Ipuã,prefeitura,2246,True,True,fiorilli,endereço,http://fiorilli.ddns.net:2626/transparencia/?AcessoIndividual=LnkServidores,https://www.ipua.sp.gov.br/
-3521408,SP,Iracemápolis,camara,7827,True,False,site-proprio,endereço,https://www.camarairacemapolis.sp.gov.br/ContasPublicas/Anos?tipoId=10,https://www.camarairacemapolis.sp.gov.br/
+3521408,SP,Iracemápolis,camara,7827,True,False,siscam,correção,https://www.camarairacemapolis.sp.gov.br/ContasPublicas/Anos?tipoId=10,https://www.camarairacemapolis.sp.gov.br/
 3521408,SP,Iracemápolis,prefeitura,2258,True,True,outra:intertecsolucoes.com.br,endereço,https://gpmodiracemapolis.intertecsolucoes.com.br/GPMODIRC/f?p=109:70:1492333761417::NO:RIR::,https://www.iracemapolis.sp.gov.br/
 3521606,SP,Irapuru,camara,7836,True,True,gcasp,correção,https://transparencia.camarairapuru.sp.gov.br/filtros-recursoshumanos,https://www.camarairapuru.sp.gov.br/
 3521606,SP,Irapuru,prefeitura,2267,True,False,gcasp,correção,https://transparencia.irapuru.sp.gov.br/filtros-recursoshumanos,https://www.irapuru.sp.gov.br/
@@ -10271,7 +10271,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3532504,SP,Neves Paulista,prefeitura,3259,True,False,fora-do-ar,visita,http://192.168.168.253:6565/G1/GA?idMenu=7&idSubMenu=6&tipo=GDP,https://www.nevespaulista.sp.gov.br/
 3532603,SP,Nhandeara,camara,8830,True,True,betha,endereço,https://transparencia.betha.cloud/#/8kr_NjPGutb5F1chLegWfw==/consultas/83433,https://www.camaranhandeara.sp.gov.br/
 3532603,SP,Nhandeara,prefeitura,3261,True,True,betha,endereço,https://transparencia.betha.cloud/#/5vDZGs6QZw1gwbU-t7mXvA==/consulta/313414,https://www.nhandeara.sp.gov.br/
-3532702,SP,Nipoã,camara,8837,True,True,site-proprio,correção,https://www.camaranipoa.sp.gov.br/home/PortalTransparencia,
+3532702,SP,Nipoã,camara,8837,True,True,siscam,correção,https://www.camaranipoa.sp.gov.br/ContaPublica/Listar/1370,
 3532702,SP,Nipoã,prefeitura,3268,True,True,betha,endereço,https://transparencia.betha.cloud/#/IuhWNG95kRUrKn-5ku-0rQ==/consulta/196098,https://www.nipoa.sp.gov.br/
 3532801,SP,Nova Aliança,camara,8855,False,False,site-proprio,endereço,https://camaranovaalianca.sp.gov.br/publicacoes/index/1/pag/20,www.camaranovaalianca.sp.gov.br
 3532801,SP,Nova Aliança,prefeitura,3286,True,True,fiorilli,correção,http://200.95.195.94:5656/transparencia/,https://novaalianca.sp.gov.br/

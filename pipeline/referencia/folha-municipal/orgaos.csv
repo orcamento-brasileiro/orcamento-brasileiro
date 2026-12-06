@@ -1760,7 +1760,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200100,GO,Abadiânia,camara,5572,True,True,nucleogov,assinatura,https://acessoainformacao.abadiania.go.leg.br/cidadao/transparencia/mgservidores,https://abadiania.go.leg.br
 5200100,GO,Abadiânia,prefeitura,3,True,True,nucleogov,endereço,https://acessoainformacao.abadiania.go.gov.br/cidadao/transparencia/mgservidores,https://www.abadiania.go.gov.br/
 5200134,GO,Acreúna,camara,5597,True,True,nucleogov,correção,https://acessoainformacao.camaraacreuna.go.gov.br/cidadao/transparencia/servidores_cnt,https://camaraacreuna.go.gov.br/
-5200134,GO,Acreúna,prefeitura,28,True,True,site-proprio,endereço,https://transparencia.acreuna.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://acreuna.go.gov.br/
+5200134,GO,Acreúna,prefeitura,28,True,True,ortrel,correção,https://transparencia.acreuna.go.gov.br/rh/folha_de_pagamento,https://acreuna.go.gov.br/
 5200159,GO,Adelândia,camara,5601,True,True,megasoft,endereço,https://camaraadelandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://camaradeadelandia.go.gov.br/
 5200159,GO,Adelândia,prefeitura,32,True,True,nucleogov,assinatura,https://acessoainformacao.adelandia.go.gov.br/cidadao/transparencia/mgservidores,https://adelandia.go.gov.br
 5200308,GO,Alexânia,camara,5679,True,True,nucleogov,assinatura,https://acessoainformacao.alexania.go.leg.br/cidadao/transparencia/mgservidores?_ga=2.241594946.1118942983.1778673399-932498934.1759254799,https://alexania.go.leg.br
@@ -1769,7 +1769,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200506,GO,Aloândia,prefeitura,127,True,True,nucleogov,assinatura,https://acessoainformacao.aloandia.go.gov.br/cidadao/transparencia/mgservidores,https://aloandia.go.gov.br/
 5200555,GO,Alto Horizonte,camara,5723,True,True,nucleogov,assinatura,https://acessoainformacao.altohorizonte.go.leg.br/cidadao/transparencia/mgservidores,https://altohorizonte.go.leg.br
 5200555,GO,Alto Horizonte,prefeitura,154,True,True,site-proprio,endereço,https://acessoainformacao.altohorizonte.go.gov.br/recursos-humanos?mes=04&exercicio=2023,https://altohorizonte.go.gov.br/
-5200605,GO,Alto Paraíso de Goiás,camara,5730,True,True,site-camara,endereço,https://transparencia.altoparaisodegoias.go.leg.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://altoparaisodegoias.go.leg.br/
+5200605,GO,Alto Paraíso de Goiás,camara,5730,True,True,ortrel,correção,https://transparencia.altoparaisodegoias.go.leg.br/rh/folha_de_pagamento,https://altoparaisodegoias.go.leg.br/
 5200605,GO,Alto Paraíso de Goiás,prefeitura,161,True,True,megasoft,endereço,https://altoparaisodegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://altoparaiso.go.gov.br/
 5200803,GO,Alvorada do Norte,camara,5752,True,True,nucleogov,assinatura,https://acessoainformacao.alvoradadonorte.go.leg.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.leg.br
 5200803,GO,Alvorada do Norte,prefeitura,183,True,True,nucleogov,endereço,https://acessoainformacao.alvoradadonorte.go.gov.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.gov.br/
@@ -1877,7 +1877,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5205455,GO,Cezarina,prefeitura,1238,True,True,nucleogov,assinatura,https://acessoainformacao.cezarina.go.gov.br/cidadao/transparencia/mgservidores?_ga=2.23949946.1958521201.1779732712-1631878512.1733338102,https://cezarina.go.gov.br/
 5205471,GO,Chapadão do Céu,camara,6818,True,True,nucleogov,assinatura,https://acessoainformacao.chapadaodoceu.go.leg.br/cidadao/transparencia/servidores_cnt,https://chapadaodoceu.go.leg.br
 5205471,GO,Chapadão do Céu,prefeitura,1249,True,True,nucleogov,endereço,https://acessoainformacao.chapadaodoceu.go.gov.br/cidadao/transparencia/servidores_cnt,https://chapadaodoceu.go.gov.br/
-5205497,GO,Cidade Ocidental,camara,6842,True,True,site-camara,endereço,https://transparencia.cidadeocidental.go.leg.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://cidadeocidental.go.leg.br/
+5205497,GO,Cidade Ocidental,camara,6842,True,True,ortrel,correção,https://transparencia.cidadeocidental.go.leg.br/rh/folha_de_pagamento,https://cidadeocidental.go.leg.br/
 5205497,GO,Cidade Ocidental,prefeitura,1273,True,True,nucleogov,assinatura,https://acessoainformacao.cidadeocidental.go.gov.br/cidadao/transparencia/sgservidores,https://cidadeocidental.go.gov.br
 5205513,GO,Cocalzinho de Goiás,camara,6861,True,True,nucleogov,endereço,https://acessoainformacao.cocalzinhodegoias.go.leg.br/cidadao/transparencia/mgservidores,https://cocalzinhodegoias.go.leg.br/
 5205513,GO,Cocalzinho de Goiás,prefeitura,1292,True,True,nucleogov,assinatura,https://acessoainformacao.cocalzinho.go.gov.br/cidadao/transparencia/mgservidores,https://www.cocalzinho.go.gov.br
@@ -2182,12 +2182,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5220603,GO,Silvânia,camara,10615,True,True,nucleogov,assinatura,https://acessoainformacao.silvania.go.leg.br/cidadao/transparencia/mgservidores,https://silvania.go.leg.br
 5220603,GO,Silvânia,prefeitura,5046,False,False,nucleogov,assinatura,https://acessoainformacao.silvania.go.gov.br/cidadao/transparencia/mgservidores,https://silvania.go.gov.br
 5220686,GO,Simolândia,camara,10626,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=01508,https://www.simolandia.go.leg.br/
-5220686,GO,Simolândia,prefeitura,5057,True,True,site-proprio,endereço,https://transparencia.simolandia.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://simolandia.go.gov.br/
+5220686,GO,Simolândia,prefeitura,5057,True,True,ortrel,correção,https://transparencia.simolandia.go.gov.br/rh/folha_de_pagamento,https://simolandia.go.gov.br/
 5219803,GO,São Domingos,camara,10184,True,True,outra:centi.com.br,endereço,https://camarasaodomingos.centi.com.br/servidor/remuneracao,https://saodomingos.go.leg.br/
 5219803,GO,São Domingos,prefeitura,4615,True,True,nucleogov,endereço,http://acessoainformacao.saodomingos.go.gov.br/cidadao/transparencia/servidores_cnt,https://saodomingos.go.gov.br
 5219902,GO,São Francisco de Goiás,camara,10212,True,True,nucleogov,assinatura,https://acessoainformacao.saofranciscodegoias.go.leg.br/cidadao/transparencia/servidores_sgp,https://saofranciscodegoias.go.leg.br/
 5219902,GO,São Francisco de Goiás,prefeitura,4643,True,True,nucleogov,assinatura,https://acessoainformacao.saofranciscodegoias.go.gov.br/cidadao/transparencia/servidores_sgp,https://saofranciscodegoias.go.gov.br/
-5220009,GO,São João d'Aliança,camara,10260,True,True,site-camara,endereço,https://transparencia.saojoaodalianca.go.leg.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://saojoaodalianca.go.leg.br/
+5220009,GO,São João d'Aliança,camara,10260,True,True,ortrel,correção,https://transparencia.saojoaodalianca.go.leg.br/rh/folha_de_pagamento,https://saojoaodalianca.go.leg.br/
 5220009,GO,São João d'Aliança,prefeitura,4691,True,True,nucleogov,assinatura,https://acessoainformacao.saojoaodalianca.go.gov.br/cidadao/transparencia/mgservidores,www.saojoaodalianca.go.gov.br
 5220058,GO,São João da Paraúna,camara,10262,True,True,megasoft,endereço,https://camarasaojoaodaparauna.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://saojoaodaparauna.go.leg.br/
 5220058,GO,São João da Paraúna,prefeitura,4693,True,True,megasoft,endereço,https://saojoaodaparauna.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=06,https://www.saojoaodaparauna.go.gov.br/
@@ -2210,7 +2210,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5221080,GO,Teresina de Goiás,camara,10779,True,True,nucleogov,assinatura,http://acessoainformacao.teresinadegoias.go.leg.br/cidadao/transparencia/mgservidores,https://teresinadegoias.go.leg.br
 5221080,GO,Teresina de Goiás,prefeitura,5210,True,True,nucleogov,assinatura,https://acessoainformacao.teresinadegoias.go.gov.br/cidadao/transparencia/mgservidores,https://www.teresinadegoias.go.gov.br/
 5221197,GO,Terezópolis de Goiás,camara,10782,True,True,nucleogov,assinatura,https://acessoainformacao.terezopolis.go.leg.br/cidadao/transparencia/mgservidores,https://terezopolis.go.leg.br/
-5221197,GO,Terezópolis de Goiás,prefeitura,5213,True,True,site-proprio,endereço,https://transparencia.terezopolis.go.gov.br/rh/folha_de_pagamento?ano=2026&situacao=Ativo,https://terezopolis.go.gov.br/
+5221197,GO,Terezópolis de Goiás,prefeitura,5213,True,True,ortrel,correção,https://transparencia.terezopolis.go.gov.br/rh/folha_de_pagamento,https://terezopolis.go.gov.br/
 5221403,GO,Trindade,camara,10867,True,True,nucleogov,endereço,https://acessoainformacao.camaratrindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.camaratrindade.go.gov.br/
 5221403,GO,Trindade,prefeitura,5298,True,True,nucleogov,assinatura,https://acessoainformacao.trindade.go.gov.br/cidadao/transparencia/servidores_cnt,https://trindade.go.gov.br
 5221452,GO,Trombas,camara,10874,True,True,nucleogov,assinatura,https://acessoainformacao.camaramunicipaldetrombas.go.gov.br/cidadao/transparencia/mgservidores,https://camaramunicipaldetrombas.go.gov.br/

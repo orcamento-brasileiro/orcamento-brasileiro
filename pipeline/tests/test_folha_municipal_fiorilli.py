@@ -200,6 +200,95 @@ class Fiorilli(unittest.TestCase):
         with self.assertRaises(ConnectionError):
             self.coletar(Quebrado())
 
+    def test_consulta_em_servidores_teste(self):
+        class Novo(SessaoFalsa):  # Servidores.aspx dá 500; a consulta está em ServidoresTeste.aspx
+            def pedir(self, url, form=None, **kw):
+                if url.endswith("/Servidores.aspx"):
+                    self.url_final = url
+                    return 500, "Erro no tempo de execução"
+                if url.endswith("/Default.aspx"):
+                    self.url_final = url
+                    return 200, ('<a href="#" id="LnkServidores" LinkPagAlvo="Servidores.ASPX">Servidores</a>'
+                                 "<input onclick=\"AbrePagina('ServidoresTeste.aspx', '900px');\" />")
+                if url.endswith("/ServidoresTeste.aspx"):
+                    r = super().pedir(url.replace("ServidoresTeste", "Servidores"), form)
+                    self.url_final = url
+                    return r
+                return super().pedir(url, form)
+        s = Novo()
+        linhas, resumo = self.coletar(s)
+        self.assertEqual(resumo["meses_publicados"], 3)
+        self.assertTrue(any(x.mandato == "vereador" for x in linhas))
+
+    def test_servidores_teste_so_com_registro_e_nome(self):
+        class Reduzida(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                self.url_final = url
+                if url.endswith("/Default.aspx"):
+                    return 200, "<input onclick=\"AbrePagina('ServidoresTeste.aspx', '900px');\" />"
+                if url.endswith("/ServidoresTeste.aspx"):
+                    return 200, "new ASPxClientGridView('gridPessoal'); REGISTRO REFERENCIA NOME"
+                return 500, "Erro no tempo de execução"
+        with self.assertRaisesRegex(fiorilli.SemConsulta, "só mostra registro e nome"):
+            self.coletar(Reduzida())
+
+    def test_link_servidores_leva_para_outro_site_ou_para_nada(self):
+        def portal(alvo):
+            class Fora(SessaoFalsa):
+                def pedir(self, url, form=None, **kw):
+                    self.url_final = url
+                    if url.endswith("/Default.aspx"):
+                        return 200, f'<a href="#" id="LnkServidores" LinkPagAlvo="{alvo}">Servidores</a>'
+                    return 500, "Erro no tempo de execução"
+            return Fora()
+        with self.assertRaisesRegex(fiorilli.SemConsulta, "outro site: http://www.camara.leg.br/folha.php"):
+            self.coletar(portal("http://www.camara.leg.br/folha.php"))
+        with self.assertRaisesRegex(fiorilli.SemConsulta, "página nenhuma"):
+            self.coletar(portal(""))
+        with self.assertRaisesRegex(ConnectionError, "500"):  # aponta para a consulta, que está quebrada
+            self.coletar(portal("Servidores.ASPX"))
+
+    def test_https_numa_porta_que_so_fala_http(self):
+        class SoHttp(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                if url.startswith("https://"):
+                    raise ConnectionError(f"{url}: <urlopen error [SSL: WRONG_VERSION_NUMBER] wrong version number>")
+                return super().pedir(url, form)
+        s = SoHttp()
+        org = dict(ORGAO, link="https://1.2.3.4:8079/TransparenciaCamara/")
+        linhas, resumo = fiorilli.coletar(org, 12, fiorilli.Fiorilli(fiorilli.base(org["link"]), http=s))
+        self.assertEqual(resumo["meses_publicados"], 3)
+        self.assertTrue(all(u.startswith("http://") for u, f in s.pedidos[1:]))
+
+    def test_endereco_interno_nao_e_visitado(self):
+        for link in ("http://10.0.0.6:8079/transparencia/", "http://192.168.2.56:8079/transparencia/",
+                     "http://localhost:8079/transparencia/", "http://fiorilli.santarita.intranet:8079/transparencia/"):
+            s = SessaoFalsa()
+            org = dict(ORGAO, link=link)
+            with self.assertRaisesRegex(ConnectionError, "endereço interno"):
+                fiorilli.coletar(org, 12, fiorilli.Fiorilli(fiorilli.base(link), http=s))
+            self.assertEqual(s.pedidos, [], link)
+
+    def test_porta_fechada_tenta_o_endereco_sem_a_porta(self):
+        class Mudou(SessaoFalsa):  # a 8079 não aceita mais conexão; o portal está no https comum
+            def alcancavel(self, url, tempo=15):
+                return ":8079" not in url
+
+            def pedir(self, url, form=None, **kw):
+                if ":8079" in url or url.startswith("http://"):
+                    raise ConnectionError(f"{url}: timed out")
+                return super().pedir(url, form)
+        s = Mudou()
+        linhas, resumo = self.coletar(s)
+        self.assertEqual(resumo["meses_publicados"], 3)
+        self.assertEqual(linhas[0].fonte, "https://1.2.3.4/TransparenciaCamara/Servidores.aspx")
+
+        class Morto(Mudou):
+            def alcancavel(self, url, tempo=15):
+                return False
+        with self.assertRaisesRegex(ConnectionError, "não responde na porta 8079"):
+            self.coletar(Morto())
+
     def test_erro_do_portal_no_callback(self):
         with self.assertRaises(ConnectionError):
             self.coletar(SessaoFalsa(erro_callback=True))

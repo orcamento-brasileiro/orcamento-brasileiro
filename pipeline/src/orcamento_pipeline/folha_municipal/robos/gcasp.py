@@ -96,20 +96,22 @@ def ler_csv(texto: str) -> list[dict]:
 
 
 def colunas_de_valor(cab: list[str]) -> dict[str, str | None]:
-    """{bruto, liquido, desconto}: o nome da coluna de cada um (ou None)."""
+    """{bruto, liquido, desconto}: o nome da coluna de cada um (ou None). Sem coluna "bruto", a de proventos (a grade
+    das Câmaras de Pereiras e Tupi Paulista: só Proventos e Descontos)."""
     liq = next((c for c in cab if "LIQUID" in c), None)
-    return {"liquido": liq,
-            "bruto": next((c for c in cab if "BRUT" in c and c != liq), None),   # BRUTO e BRUTA
-            "desconto": next((c for c in cab if c.startswith("DESCONTO")), None)}
+    bruto = next((c for c in cab if "BRUT" in c and c != liq), None) \
+        or next((c for c in cab if c.startswith("PROVENTO")), None)   # BRUTO e BRUTA
+    return {"liquido": liq, "bruto": bruto, "desconto": next((c for c in cab if c.startswith("DESCONTO")), None)}
 
 
 def valores(ln: dict, col: dict) -> tuple[float | None, float | None]:
     liquido = num(ln.get(col["liquido"])) if col["liquido"] else None
     bruto = num(ln.get(col["bruto"])) if col["bruto"] else None
-    if bruto is None and liquido is not None and col["desconto"]:
-        desconto = num(ln.get(col["desconto"]))
-        if desconto is not None:
-            bruto = round(liquido + abs(desconto), 2)
+    desconto = num(ln.get(col["desconto"])) if col["desconto"] else None
+    if desconto is not None and bruto is None and liquido is not None:
+        bruto = round(liquido + abs(desconto), 2)
+    elif desconto is not None and liquido is None and bruto is not None:
+        liquido = round(bruto - abs(desconto), 2)
     return bruto, liquido
 
 
@@ -225,9 +227,17 @@ def pela_tela(orgao: dict, meses: int, p: Portal, empresa: str, fonte: str, tela
         raise SemConsulta(f"o CSV não traz valor, e a tela do portal é de outro órgão ({cliente})")
     quero = {"vereador"} if orgao["orgao"] == "camara" else {"prefeito", "vice-prefeito"}
     t = tela or _gcasp_tela.Tela(p.base)
+    eleitos = None   # {so_letras(nome): cargo}: a tela só pede se não tiver o filtro de função
+
+    def pelo_nome() -> dict[str, str]:
+        nonlocal eleitos
+        if eleitos is None:
+            eleitos = {so_letras(n): f"{c} (pelo nome, TSE 2024)"
+                       for c, n in eleitos_2024(orgao["uf"], orgao["municipio"]) if mandato(c) in quero}
+        return eleitos
 
     def mes(a, m):
-        ls = t.folha(a, m, quero)
+        ls = t.folha(a, m, quero, pelo_nome)
         if ls and ls[0].get("NOME") == "-":
             return [{"nome": "-", "cargo": ls[0]["FUNCAO"], "bruto": None, "liquido": None}]
         try:

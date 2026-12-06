@@ -11,6 +11,10 @@ O filtro e a grade só andam pelo AJAX do GeneXus, então isto usa um Chromium h
 2. escolhe o mês e cada função de mandato (`comum.mandato`: "VEREADOR", "PRESIDENTE DA CAMARA", "PREFEITO
    MUNICIPAL"...) e clica em Confirmar (`#W0012BTNENTER`);
 3. espera a grade se encher (por AJAX, ~1 s depois da página) e lê `GridContainerTbl` (5 linhas por página; "Seg" passa a página, "Página 1 de 3" diz o total).
+Portal sem o combo Função (Câmaras de Pereiras e Tupi Paulista, 06/12/2026): a grade não tem cargo, só Matrícula,
+Nome (escondido em janela estreita), Organograma, Vínculo, Proventos e Descontos. O robô lê a grade inteira do mês (sem
+filtro) e fica com as linhas cujo nome é igual, sem acento, ao de um eleito de 2024 do órgão (TSE); o cargo gravado diz
+de onde veio ("VEREADOR (pelo nome, TSE 2024)"). Quem a folha escreve diferente do TSE fica de fora.
 As linhas voltam como as do CSV (os títulos sem acento e em maiúsculas: NOME, FUNCAO, VINCULO, SALARIO BRUTO...), para
 o `gcasp.para_percorrer`. Não há CPF na grade.
 """
@@ -19,7 +23,7 @@ from __future__ import annotations
 
 import re
 
-from ..comum import UA, SemConsulta, mandato, sem_acento
+from ..comum import UA, SemConsulta, mandato, sem_acento, so_letras
 
 FILTROS = "/filtros-recursoshumanos"
 MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
@@ -36,6 +40,7 @@ GRADE_PRONTA = """() => {
 }"""
 OPCOES = "(sel) => [...document.querySelectorAll(sel + ' a[dsc]')].map(a => a.getAttribute('dsc'))"
 _APOSENTADO = re.compile(r"APOSENTAD|PENSION|INATIV")
+VOLTA = re.compile(r"/(?:resultado-recursoshumanos|home)(?:[/?#]|$)")   # o resultado, ou a página inicial
 
 
 def titulo(c: str) -> str:
@@ -58,6 +63,15 @@ def grade_em_linhas(linhas: list[list[str]]) -> list[dict]:
 def paginas(barra: str) -> tuple[int, int]:
     m = re.search(r"P[áa]gina\s+(\d+)\s+de\s+(\d+)", barra or "")
     return (int(m.group(1)), int(m.group(2))) if m else (1, 1)
+
+
+def eleitos_na_grade(linhas: list[dict], eleitos: dict[str, str]) -> list[dict]:
+    """As linhas da grade cujo NOME é igual, sem acento, ao de um eleito ({so_letras(nome): cargo}), com a FUNCAO do
+    eleito. Mês sem nenhum: uma linha só com a marca, para o mês contar como publicado."""
+    if linhas and "NOME" not in linhas[0]:
+        raise SemConsulta("a grade da consulta de servidores não mostra a função nem o nome")
+    out = [{**ln, "FUNCAO": eleitos[so_letras(ln["NOME"])]} for ln in linhas if so_letras(ln.get("NOME", "")) in eleitos]
+    return out or [{"NOME": "-", "FUNCAO": "(mês publicado; nenhum nome de eleito de 2024 na grade)"}]
 
 
 def funcoes_de_mandato(opcoes: list[str], quero: set[str]) -> list[str]:
@@ -94,10 +108,11 @@ class Tela:
             p.wait_for_timeout(500)
 
     def opcoes(self, ano: int) -> tuple[list[str], list[str]]:
-        """(meses publicados, funções) do exercício."""
+        """(meses publicados, funções) do exercício; [] para o combo que o portal não tem."""
         if ano not in self._opcoes:
             self._filtros(ano)
-            self._opcoes[ano] = (self._lista("MES"), self._lista("FUNCAO"))
+            self._opcoes[ano] = tuple(self._lista(c) if self.pagina.query_selector(
+                f"#W0012COMBO_{c}Container_btnGroupDrop") else [] for c in ("MES", "FUNCAO"))
         return self._opcoes[ano]
 
     def _lista(self, combo: str) -> list[str]:
@@ -138,26 +153,38 @@ class Tela:
             atual, total = paginas(g["barra"])
         return out
 
-    def folha(self, ano: int, mes: int, quero: set[str]) -> list[dict]:
+    def folha(self, ano: int, mes: int, quero: set[str], eleitos=None) -> list[dict]:
         """As linhas das funções de mandato no mês; [] se o mês não foi publicado. Mês publicado sem nenhuma função de
-        mandato: uma linha só com a marca, para o mês contar como publicado."""
+        mandato: uma linha só com a marca, para o mês contar como publicado. Sem o combo Função, a grade inteira do mês
+        e só os nomes dos eleitos (`eleitos()` dá {so_letras(nome): cargo}; só é chamado nesse caso)."""
         meses, funcoes = self.opcoes(ano)
         nome_mes = MESES[mes - 1]
         if nome_mes not in meses:
             return []
+        if not funcoes:
+            return eleitos_na_grade(self._consulta(ano, nome_mes), eleitos() if eleitos else {})
         alvo = funcoes_de_mandato(funcoes, quero)
         if not alvo:
             return [{"NOME": "-", "FUNCAO": "(mês publicado, sem função de mandato no filtro)"}]
         out = []
         for f in alvo:
-            self._filtros(ano)
-            self._escolher("MES", nome_mes)
-            self._escolher("FUNCAO", f)
-            self.pagina.click("#W0012BTNENTER")
-            self.pagina.wait_for_url("**/resultado-recursoshumanos**")
-            self.pagina.wait_for_load_state("networkidle")
-            out += self._grade()
+            out += self._consulta(ano, nome_mes, "FUNCAO", f)
         return out
+
+    def _consulta(self, ano: int, nome_mes: str, combo: str | None = None, valor: str = "") -> list[dict]:
+        """A grade do mês, com um valor escolhido num combo (a Função) ou sem filtro."""
+        self._filtros(ano)
+        self._escolher("MES", nome_mes)
+        if combo:
+            self._escolher(combo, valor)
+        self.pagina.click("#W0012BTNENTER")
+        # a Câmara de Rafard (06/12/2026) volta para /home ao confirmar, também no navegador: é falha do portal
+        self.pagina.wait_for_url(VOLTA)
+        if "resultado-recursoshumanos" not in self.pagina.url:
+            raise ConnectionError(f"{self.base}: ao confirmar a consulta de servidores, o portal volta para a "
+                                  f"página inicial em vez de mostrar o resultado (também no navegador)")
+        self.pagina.wait_for_load_state("networkidle")
+        return self._grade()
 
     def fechar(self) -> None:
         self._nav.close()

@@ -5935,7 +5935,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2200301,PI,Alto Longá,prefeitura,156,True,True,site-proprio,endereço,https://transparencia.altolonga.pi.gov.br/#!/tabela/ServidorFolha/listar,https://altolonga.pi.gov.br/
 2200400,PI,Altos,camara,5736,True,True,fiorilli,assinatura,https://altos.pi.leg.br/transparencia/servidores,https://altos.pi.leg.br
 2200400,PI,Altos,prefeitura,167,True,True,site-proprio,endereço,https://transparencia.altos.pi.gov.br/v2/servidores/210881,https://altos.pi.gov.br/
-2200459,PI,Alvorada do Gurguéia,camara,5751,True,True,site-camara,endereço,https://transparencia.alvoradadogurgueia.pi.leg.br/public/human-resources,https://alvoradadogurgueia.pi.leg.br/
+2200459,PI,Alvorada do Gurguéia,camara,5751,True,True,hadrontech,correção,https://transparencia.alvoradadogurgueia.pi.leg.br/public/human-resources,https://alvoradadogurgueia.pi.leg.br/
 2200459,PI,Alvorada do Gurguéia,prefeitura,182,True,True,sts,assinatura,http://transparencia.alvoradadogurgueia.pi.gov.br/alvoradadogurgueia/servidores,https://www.alvoradadogurgueia.pi.gov.br/
 2200509,PI,Amarante,camara,5762,True,True,sts,assinatura,https://amarante.pi.leg.br/camaraamarante/servidores,https://amarante.pi.leg.br/camaraamarante/transparencia
 2200509,PI,Amarante,prefeitura,193,True,True,fora-do-ar,visita,https://transparencia.amarante.pi.gov.br/amarante/servidores,https://amarante.pi.gov.br/amarante
@@ -5953,7 +5953,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2201002,PI,Arraial,prefeitura,391,True,True,fora-do-ar,visita,https://transparencia.arraial.pi.gov.br/arraial/servidores,https://arraial.pi.gov.br/arraial
 2201051,PI,Assunção do Piauí,camara,5983,True,True,fora-do-ar,visita,https://transparencia.assuncaodopiaui.pi.leg.br/assuncaodopiaui/servidores,https://www.camara.assuncaodopiaui.pi.gov.br/index.html
 2201051,PI,Assunção do Piauí,prefeitura,414,True,True,outra:appm.org.br,endereço,http://transparencia.appm.org.br/assuncaodopiaui/servidores?offset=15&ano=2026&mes=05&situacao_status=A&tipo_vinculo=Todos&fonte_recurso=Todos&link=servidor&page=3,https://www.assuncaodopiaui.pi.gov.br/
-2201101,PI,Avelino Lopes,camara,6010,False,False,site-camara,endereço,https://transparencia.avelinolopes.pi.leg.br/public/human-resources,https://avelinolopes.pi.leg.br/
+2201101,PI,Avelino Lopes,camara,6010,False,False,hadrontech,correção,https://transparencia.avelinolopes.pi.leg.br/public/human-resources,https://avelinolopes.pi.leg.br/
 2201101,PI,Avelino Lopes,prefeitura,441,False,False,outra:administracaopublica.com.br,correção,https://www.administracaopublica.com.br/v2/folhadopiaui?token=60179798bc5446b78623db7cd7706a306csaq,https://avelinolopes.pi.gov.br/
 2201150,PI,Baixa Grande do Ribeiro,camara,6028,True,True,site-camara,endereço,https://baixagrandedoribeiro.pi.leg.br/recursos-humanos,https://baixagrandedoribeiro.pi.leg.br/
 2201150,PI,Baixa Grande do Ribeiro,prefeitura,459,True,True,outra:appm.org.br,endereço,https://transparencia.appm.org.br/baixagrandedoribeiro/servidores?situacao_status=A,https://baixagrandedoribeiro.pi.gov.br/index/
@@ -5981,7 +5981,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2201770,PI,Boa Hora,prefeitura,637,True,False,fiorilli,correção,https://sistemas.boahora.pi.gov.br/pmboahora/,https://boahora.pi.gov.br/
 2201804,PI,Bocaina,camara,6225,True,True,webapplayers,correção,https://bocaina.pi.leg.br/transparencia/folha-pagamento,https://bocaina.pi.leg.br
 2201804,PI,Bocaina,prefeitura,656,True,True,fora-do-ar,visita,https://bocaina.pi.gov.br/index.php/transparencia/servidores/folha-de-pagamento,https://bocaina.pi.gov.br/
-2201903,PI,Bom Jesus,camara,6245,True,True,site-camara,endereço,https://transparencia.bomjesus.pi.leg.br/public/staff-roll,https://www.bomjesus.pi.leg.br/
+2201903,PI,Bom Jesus,camara,6245,True,True,hadrontech,correção,https://transparencia.bomjesus.pi.leg.br/public/human-resources,https://www.bomjesus.pi.leg.br/
 2201903,PI,Bom Jesus,prefeitura,676,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br:8443/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=BOM_JESUS,https://www.bomjesus.pi.gov.br/
 2201919,PI,Bom Princípio do Piauí,camara,6266,True,True,fora-do-ar,visita,https://transparencia.bomprincipiodopiaui.pi.leg.br/bomprincipiodopiaui/servidores?situacao_status=A,https://www.bomprincipiodopiaui.pi.leg.br/
 2201919,PI,Bom Princípio do Piauí,prefeitura,697,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=BOM_PRINCIPIO,https://bomprincipiodopiaui.pi.gov.br/
@@ -6041,7 +6041,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2202729,PI,Cocal dos Alves,prefeitura,1289,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=COCAL_DOS_ALVES,https://cocaldosalves.pi.gov.br/
 2202737,PI,Coivaras,camara,6868,False,False,assesi,assinatura,https://coivaras.pi.leg.br/recursoshumanos,https://coivaras.pi.leg.br/
 2202737,PI,Coivaras,prefeitura,1299,False,False,fiorilli,endereço,https://picontreina16.dcfiorilli.com.br:874/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://coivaras.pi.gov.br/coivaras/portalnoticias
-2202752,PI,Colônia do Gurguéia,camara,6881,True,True,site-camara,endereço,https://transparencia.coloniadogurgueia.pi.leg.br/public/payroll?search=&ano=2026&mes=6&cpf_servidor=&page=1,https://www.coloniadogurgueia.pi.leg.br/
+2202752,PI,Colônia do Gurguéia,camara,6881,True,True,hadrontech,correção,https://transparencia.coloniadogurgueia.pi.leg.br/public/human-resources,https://www.coloniadogurgueia.pi.leg.br/
 2202752,PI,Colônia do Gurguéia,prefeitura,1312,True,True,sts,assinatura,https://coloniadogurgueia.pi.gov.br/coloniadogurgueia/servidores?situacao_status=A,https://coloniadogurgueia.pi.gov.br/coloniadogurgueia/portalnoticias
 2202778,PI,Colônia do Piauí,camara,6882,True,True,webapplayers,correção,https://coloniadopiaui.pi.leg.br/transparencia/folha-pagamento,https://coloniadopiaui.pi.leg.br
 2202778,PI,Colônia do Piauí,prefeitura,1313,True,True,sts,assinatura,https://transparencia.coloniadopiaui.pi.gov.br/coloniadopiaui/servidores,https://coloniadopiaui.pi.gov.br/coloniadopiaui/portalnoticias
@@ -6141,7 +6141,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2205516,PI,Juazeiro do Piauí,prefeitura,2624,False,False,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=17ea0c36671c4dc6a7c99d8490c47b86sd34wb,https://juazeirodopiaui.pi.gov.br/
 2205532,PI,Jurema,camara,8218,True,True,site-camara,endereço,https://transparencia.jurema.pi.leg.br/v2/servidores,https://jurema.pi.leg.br/
 2205532,PI,Jurema,prefeitura,2649,True,True,fora-do-ar,visita,https://transparencia.jurema.pi.gov.br/jurema/servidores,https://jurema.pi.gov.br/jurema
-2205524,PI,Júlio Borges,camara,8200,True,True,site-camara,endereço,https://transparencia.julioborges.pi.leg.br/public/human-resources,https://www.julioborges.pi.leg.br/
+2205524,PI,Júlio Borges,camara,8200,True,True,hadrontech,correção,https://transparencia.julioborges.pi.leg.br/public/human-resources,https://www.julioborges.pi.leg.br/
 2205524,PI,Júlio Borges,prefeitura,2631,True,True,sts,assinatura,https://julioborges.pi.gov.br/julioborges/servidores,https://julioborges.pi.gov.br/julioborges/portal
 2205557,PI,Lagoa Alegre,camara,8245,True,True,sts,assinatura,https://transparencia.lagoaalegre.pi.leg.br/lagoaalegre/servidores,https://www.lagoaalegre.pi.leg.br/
 2205557,PI,Lagoa Alegre,prefeitura,2676,True,False,sts,assinatura,https://transparencia.lagoaalegre.pi.gov.br/lagoaalegre/servidores?situacao_status=A,https://lagoaalegre.pi.gov.br/lagoaalegre/portalnoticias
@@ -6184,9 +6184,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206506,PI,Monsenhor Hipólito,camara,8692,False,False,interlegis,assinatura,https://www.monsenhorhipolito.pi.leg.br/transparencia/recursos-humanos,https://www.monsenhorhipolito.pi.leg.br/
 2206506,PI,Monsenhor Hipólito,prefeitura,3123,True,True,sts,assinatura,https://transparencia.monsenhorhipolito.pi.gov.br/monsenhorhipolito/transparencia/documentos?layout=transparencia&tipo=24,https://monsenhorhipolito.pi.gov.br/monsenhorhipolito/portalnoticias
 2206605,PI,Monte Alegre do Piauí,camara,8705,True,True,site-proprio,endereço,https://transparencia.camaramontealegredopiaui.pi.gov.br/v2/servidores,https://www.montealegredopiaui.pi.leg.br/
-2206605,PI,Monte Alegre do Piauí,prefeitura,3136,True,True,site-proprio,endereço,https://transparencia.montealegredopiaui.pi.gov.br/public/human-resources,https://montealegredopiaui.pi.gov.br/
-2206654,PI,Morro Cabeça no Tempo,camara,8752,True,True,site-camara,endereço,https://transparencia.morrocabecanotempo.pi.leg.br/public/human-resources,https://www.morrocabecanotempo.pi.leg.br/
-2206654,PI,Morro Cabeça no Tempo,prefeitura,3183,True,True,site-proprio,endereço,https://transparencia.morrocabecanotempo.pi.gov.br/public/human-resources,https://morrocabecanotempo.pi.gov.br/
+2206605,PI,Monte Alegre do Piauí,prefeitura,3136,True,True,hadrontech,correção,https://transparencia.montealegredopiaui.pi.gov.br/public/human-resources,https://montealegredopiaui.pi.gov.br/
+2206654,PI,Morro Cabeça no Tempo,camara,8752,True,True,hadrontech,correção,https://transparencia.morrocabecanotempo.pi.leg.br/public/human-resources,https://www.morrocabecanotempo.pi.leg.br/
+2206654,PI,Morro Cabeça no Tempo,prefeitura,3183,True,True,hadrontech,correção,https://transparencia.morrocabecanotempo.pi.gov.br/public/human-resources,https://morrocabecanotempo.pi.gov.br/
 2206670,PI,Morro do Chapéu do Piauí,camara,8756,False,False,sts,correção,https://morrodochapeudopiaui.pi.leg.br/morrodochapeudopiaui/servidores,
 2206670,PI,Morro do Chapéu do Piauí,prefeitura,3187,True,True,sts,assinatura,https://transparencia.morrodochapeu.pi.gov.br/morrodochapeu/transparencia/documentos?layout=transparencia&tipo=24,https://morrodochapeu.pi.gov.br/morrodochapeu/portalnoticias
 2206696,PI,Murici dos Portelas,camara,8793,True,True,sts,assinatura,https://transparencia.muricidosportelas.pi.leg.br/muricidosportelas/servidores,https://www.muricidosportelas.pi.leg.br/

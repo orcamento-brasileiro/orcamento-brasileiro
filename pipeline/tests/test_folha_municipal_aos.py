@@ -224,6 +224,25 @@ class TestAos(unittest.TestCase):
         with self.assertRaisesRegex(SemConsulta, "vazia"):
             aos.coletar(ORGAO, 12, aos.Aos(BASE, s))
 
+    def test_menu_pessoal_desligado_fica_sem_consulta(self):
+        s = SessaoFalsa()
+        escondido = INICIO.replace('<a id="LnkServidores"', '<li id="LnkMenuPessoal" class="fonteAcessibilidade" '
+                                   'style="display:none;"><a id="LnkServidores"')
+        s_pedir = s.pedir
+        s.pedir = lambda url, form=None, corpo_json=None: (
+            (200, "text/html", escondido.encode()) if url.endswith("Default.aspx") else s_pedir(url, form, corpo_json))
+        with self.assertRaisesRegex(SemConsulta, "menu Pessoal"):
+            aos.coletar(ORGAO, 12, aos.Aos(BASE, s))
+        # com o menu à vista, segue normal
+        s = SessaoFalsa()
+        visivel = INICIO.replace('<a id="LnkServidores"', '<li id="LnkMenuPessoal" class="fonteAcessibilidade">'
+                                 '<a id="LnkServidores"')
+        s_pedir2 = s.pedir
+        s.pedir = lambda url, form=None, corpo_json=None: (
+            (200, "text/html", visivel.encode()) if url.endswith("Default.aspx") else s_pedir2(url, form, corpo_json))
+        linhas, _ = aos.coletar(ORGAO, 3, aos.Aos(BASE, s))
+        self.assertTrue(linhas)
+
     def test_sem_exercicio_na_pagina_usa_o_ano_de_hoje(self):
         s = SessaoFalsa()
         a = aos.Aos(BASE, s)

@@ -202,6 +202,10 @@ class Aos:
         bloq = re.search(r'id="LnkServidores"[^>]*\bBloqueado="([^"]*)"', pagina, re.I)
         if bloq and bloq.group(1).strip().lower() in ("true", "1", "s", "sim"):
             raise SemConsulta("a entidade bloqueou a página de servidores")
+        if re.search(r'<li[^>]*id="LnkMenuPessoal"[^>]*display:\s*none', pagina, re.I):
+            # A entidade desligou o menu Pessoal: a página de servidores responde 500 (Câmaras de Ilha Grande e
+            # Bertolínia, PI, dez/2026). O portal não publica a folha; não é falha a tentar de novo.
+            raise SemConsulta("a entidade desligou o menu Pessoal no portal (sem a folha por pessoa)")
         return entidade, int(ano) if (ano or "").isdigit() else date.today().year
 
     def folha_do_ano(self, entidade: str, ano: int) -> list[dict] | None:

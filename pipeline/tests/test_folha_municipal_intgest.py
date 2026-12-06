@@ -31,14 +31,20 @@ FOLHA = [reg("ANA SILVA", "VEREADOR", "AGENTE POLÍTICO", "10.000,00", "2.500,50
 
 
 class SessaoFalsa:
-    def __init__(self, folhas, status=None):
-        self.folhas, self.status, self.pedidos = folhas, list(status or []), []
+    def __init__(self, folhas, status=None, nova=None):
+        self.folhas, self.status, self.pedidos, self.nova = folhas, list(status or []), [], nova
 
     def pedir(self, url, form=None, json_corpo=None, cabecalhos=None):
         self.pedidos.append(url)
         if self.status:
             return self.status.pop(0), "", b""
         q = parse_qs(urlsplit(url).query)
+        if urlsplit(url).path == intgest.CAMINHO_NOVO:
+            if self.nova is None:
+                return 404, "", b""
+            return 200, "application/json", json.dumps({"dados": self.nova.get(q["periodo"][0], [])}).encode()
+        if self.nova is not None:
+            return 404, "", b""
         assert urlsplit(url).path == intgest.CAMINHO + "export/" and q["format"] == ["json"], url
         return 200, "application/json", json.dumps(self.folhas.get((int(q["ano"][0]), int(q["mes"][0])), [])).encode()
 
@@ -74,6 +80,17 @@ class TestIntgest(unittest.TestCase):
         s = SessaoFalsa({(HOJE.year, HOJE.month): FOLHA}, status=[429])
         linhas, _ = intgest.coletar(CAMARA, 1, s, espera=0)
         self.assertEqual(len(linhas), 2)
+
+    def test_versao_nova(self):
+        r = {"Nome": "TIAGO", "Matrícula": "1", "Folha": "Normal", "Cargo": "PREFEITO MUNICIPAL",
+             "Vínculo": "NAO EFETIVO", "Remuneração Bruta": "16000.00", "Total Descontos": "4155.48",
+             "Remuneração Líquida": "11844.52"}
+        vice = {**r, "Nome": "MARIA", "Cargo": "VICEPREFEITO", "Remuneração Bruta": "12000.00",
+                "Remuneração Líquida": "8892.38"}
+        s = SessaoFalsa({}, nova={f"{HOJE.year}{HOJE.month:02d}": [r, vice, {**r, "Cargo": "ASSESSOR"}]})
+        linhas, _ = intgest.coletar({**CAMARA, "orgao": "prefeitura"}, 1, s)
+        self.assertEqual([(x.mandato, x.nome, x.bruto, x.liquido) for x in linhas],
+                         [("prefeito", "TIAGO", 16000.0, 11844.52), ("vice-prefeito", "MARIA", 12000.0, 8892.38)])
 
     def test_sem_a_pagina(self):
         with self.assertRaises(SemConsulta):

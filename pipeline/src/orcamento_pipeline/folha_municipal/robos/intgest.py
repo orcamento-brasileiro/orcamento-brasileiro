@@ -11,6 +11,12 @@ Mês sem folha volta como lista vazia.
 O líquido é o bruto menos os descontos. O presidente da Câmara aparece às vezes só como "PRESIDENTE" com vínculo
 "AGENTE POLÍTICO": conta como vereador. O servidor responde 429 quando os pedidos vêm depressa: o robô espera e tenta
 de novo.
+
+Versão nova do site (Prefeitura de São Luís do Curu, 06/12/2026): quando a página antiga não existe (404), a
+"Remuneração Nominal" fica em `/transparencia/recursos-humanos/remuneracao/`, e a exportação é a mesma página com
+`?format=json&periodo=AAAAMM`: {"metadata": {...}, "dados": [{Nome, Matrícula, Folha ("Normal"...), Cargo, Setor,
+Lotação, Vínculo, ..., "Remuneração Bruta", "Total Descontos", "Remuneração Líquida"}]}, o mês inteiro. A matrícula
+não é lida.
 """
 
 from __future__ import annotations
@@ -25,6 +31,7 @@ from ._mensal import Sessao, num, percorrer
 
 EMPRESAS = ("outra:intgest.com.br",)
 CAMINHO = "/transparencia/portal-transparencia-recursos-humanos/"
+CAMINHO_NOVO = "/transparencia/recursos-humanos/remuneracao/"
 MESES = ["JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
          "NOVEMBRO", "DEZEMBRO"]
 
@@ -84,4 +91,44 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, espera: float = 20
             raise SemConsulta(f"a exportação da folha não é JSON ({b + CAMINHO})") from None
         return linhas(dados, orgao["orgao"])
 
-    return percorrer(orgao, "intgest", b + CAMINHO, meses, buscar)
+    try:
+        return percorrer(orgao, "intgest", b + CAMINHO, meses, buscar)
+    except SemConsulta as e:
+        if "não tem a consulta da folha" not in str(e):
+            raise
+        return coletar_nova(orgao, meses, s, b, e, espera)
+
+
+def linhas_nova(dados: list, orgao: str) -> list[dict]:
+    out = []
+    for r in dados or []:
+        if not isinstance(r, dict) or not folha_mensal(r):
+            continue
+        out.append({"nome": r.get("Nome") or "", "cargo": cargo_de({**r, "Cargo / Função": r.get("Cargo")}, orgao),
+                    "bruto": num(r.get("Remuneração Bruta")), "liquido": num(r.get("Remuneração Líquida")),
+                    "situacao": str(r.get("Vínculo") or "").strip()})
+    return out
+
+
+def coletar_nova(orgao: dict, meses: int, s: Sessao, b: str, antiga: SemConsulta, espera: float
+                 ) -> tuple[list, dict]:
+    """A versão nova do site (ver o começo do arquivo)."""
+    url = b + CAMINHO_NOVO
+
+    def buscar(ano, mes):
+        for i in range(4):
+            st, _, corpo = s.pedir(f"{url}?format=json&periodo={ano}{mes:02d}")
+            if st != 429:
+                break
+            time.sleep(espera * (i + 1))
+        if st == 404:
+            raise antiga
+        if st >= 400:
+            raise ConnectionError(f"{url}: {st}")
+        try:
+            dados = json.loads(corpo or b"{}")
+        except ValueError:
+            raise SemConsulta(f"a exportação da remuneração não é JSON ({url})") from None
+        return linhas_nova(dados.get("dados") if isinstance(dados, dict) else [], orgao["orgao"])
+
+    return percorrer(orgao, "intgest", url, meses, buscar)

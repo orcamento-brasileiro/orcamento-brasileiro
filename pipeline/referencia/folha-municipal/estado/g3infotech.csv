@@ -1,0 +1,5 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PI,Alagoinha do Piauí,camara,2200251,g3infotech,sem-eleitos,https://municipality.g3infotech.app/api/public-employee-payrolls?governmentEntity=6a109909a4b8a694988e6a51,2026-09,12,0,,,2026-12-06,https://alagoinhadopiaui.pi.leg.br/servidores
+PI,Inhuma,camara,2204709,g3infotech,coletado,https://municipality.g3infotech.app/api/public-employee-payrolls?governmentEntity=697b7f33bc985005f2d41cb1,2026-10,12,180,VEREADOR; VEREADOR - PRESIDENTE; VEREADOR - SECRETARIO MESA DIRETORA,,2026-12-06,https://inhuma.pi.leg.br/servidores
+PI,Santa Cruz do Piauí,camara,2209104,g3infotech,coletado,https://municipality.g3infotech.app/api/public-employee-payrolls?governmentEntity=6a0c605720ec0cb59e2ffb2e,2026-10,12,108,VEREADOR,,2026-12-06,https://www.santacruzdopiaui.pi.leg.br/servidores
+PI,São Julião,camara,2210300,g3infotech,coletado,https://municipality.g3infotech.app/api/public-employee-payrolls?governmentEntity=6a1444f6a4b8a694988e6a97,2026-09,12,108,VEREADOR,,2026-12-06,https://www.saojuliao.pi.leg.br/relacao-nominal-remuneracao

@@ -2726,7 +2726,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3102803,MG,Andrelândia,camara,5802,True,True,siplan,endereço,https://cm-andrelandia.publicacao.siplanweb.com.br/pessoal,https://camaradeandrelandia.mg.gov.br/
 3102803,MG,Andrelândia,prefeitura,233,True,True,siplan,endereço,https://pm-andrelandia.publicacao.siplanweb.com.br/pessoal,https://www.andrelandia.mg.gov.br/
 3102852,MG,Angelândia,camara,5804,False,False,outra:cidadesmg.com.br,endereço,https://cmangelandia.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/cargos.xhtml,https://cmangelandia.transparencianacional.com.br
-3102852,MG,Angelândia,prefeitura,235,True,True,site-proprio,endereço,https://www.angelandia.mg.gov.br/portal/servidores,angelandia.mg.gov.br
+3102852,MG,Angelândia,prefeitura,235,True,True,outra:minastransparente.com.br,correção,https://minastransparente.com.br/portal/servidores?municipioId=prefeitura-angelandia,angelandia.mg.gov.br
 3102902,MG,Antônio Carlos,camara,5829,True,True,site-camara,endereço,https://pt.antoniocarlos.mg.leg.br/Folha,https://antoniocarlos.mg.leg.br/
 3102902,MG,Antônio Carlos,prefeitura,260,True,True,site-proprio,endereço,https://pt.municipioantoniocarlos.mg.gov.br/Principal,https://municipioantoniocarlos.mg.gov.br/
 3103009,MG,Antônio Dias,camara,5831,True,False,betha,endereço,https://transparencia.betha.cloud/#/3Ggnphkui8C704avE6WAfw==/consulta/52590,https://www.camaraantoniodias.mg.gov.br/
@@ -3135,8 +3135,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3119906,MG,Córrego do Bom Jesus,prefeitura,1414,True,True,outra:sgpcloud.net,endereço,https://portal.sgpcloud.net:9142/transparencia/,https://corregodobomjesus.mg.gov.br/
 3117836,MG,Cônego Marinho,camara,6924,True,True,outra:cidadesmg.com.br,endereço,https://cmconegomarinho.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://camaraconego.mg.gov.br/
 3117836,MG,Cônego Marinho,prefeitura,1355,True,True,outra:cidadesmg.com.br,endereço,https://pmconegomarinho.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.conegomarinho.mg.gov.br/#
-3121001,MG,Datas,camara,7100,True,True,site-proprio,endereço,https://camaradatas.mg.gov.br/portal/servidores,https://minastransparente.com.br/portal?municipioId=camara-municipal-de-datas
-3121001,MG,Datas,prefeitura,1531,True,True,site-proprio,endereço,https://www.datas.mg.gov.br/portal/servidores,https://minastransparente.com.br/portal?municipioId=municipio-de-datas
+3121001,MG,Datas,camara,7100,True,True,outra:minastransparente.com.br,correção,https://minastransparente.com.br/portal/servidores?municipioId=camara-municipal-de-datas,https://minastransparente.com.br/portal?municipioId=camara-municipal-de-datas
+3121001,MG,Datas,prefeitura,1531,True,True,outra:minastransparente.com.br,correção,https://minastransparente.com.br/portal/servidores?municipioId=municipio-de-datas,https://minastransparente.com.br/portal?municipioId=municipio-de-datas
 3121100,MG,Delfim Moreira,camara,7104,True,True,siplan,endereço,https://cm-dmoreira.publicacao.siplanweb.com.br/pessoal,https://www.delfimmoreira.mg.leg.br/
 3121100,MG,Delfim Moreira,prefeitura,1535,True,True,siplan,endereço,https://pm-dmoreira.publicacao.siplanweb.com.br/pessoal,https://www.delfimmoreira.mg.gov.br/
 3121209,MG,Delfinópolis,camara,7105,False,False,interlegis,correção,https://www.delfinopolis.mg.leg.br/,https://www.delfinopolis.mg.leg.br/
@@ -3269,7 +3269,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3126802,MG,Frei Gaspar,prefeitura,1857,True,True,portaltp,endereço,https://freigaspar-mg.portaltp.com.br/consultas/pessoal/cargosconfianca.aspx,https://www.freigaspar.mg.gov.br/
 3126901,MG,Frei Inocêncio,camara,7427,True,False,outra:gwtransparencia.com.br,correção,https://cmfreiinocencio.gwtransparencia.com.br/,https://www.camarafreiinocencio.mg.gov.br/
 3126901,MG,Frei Inocêncio,prefeitura,1858,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/gastopessoal,https://freiinocencio.mg.gov.br/
-3126950,MG,Frei Lagonegro,camara,7428,True,True,site-proprio,endereço,https://www.camarafreilagonegro.mg.gov.br/portal/servidores,https://www.camarafreilagonegro.mg.gov.br/
+3126950,MG,Frei Lagonegro,camara,7428,True,True,outra:minastransparente.com.br,correção,https://minastransparente.com.br/portal/servidores?municipioId=camara-municipal-de-frei-lagonegro,https://www.camarafreilagonegro.mg.gov.br/
 3126950,MG,Frei Lagonegro,prefeitura,1859,True,True,outra:cidadesmg.com.br,endereço,https://pmfreilagonegro.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://freilagonegro.mg.gov.br/
 3127008,MG,Fronteira,camara,7433,True,False,outra:horusdm.com.br,correção,https://cmfronteira.horusdm.com.br/transparencia,https://www.camarafronteira.mg.gov.br/
 3127008,MG,Fronteira,prefeitura,1864,True,True,outra:horusdm.com.br,endereço,https://pmfronteira.horusdm.com.br/pagina/despesas-com-pessoal?FANO=2026&FMES=1,https://fronteira.mg.gov.br/
@@ -5927,7 +5927,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2200053,PI,Acauã,prefeitura,23,False,False,fiorilli,correção,http://45.71.136.89:8079/transparencia/,https://acaua.pi.gov.br/
 2200103,PI,Agricolândia,camara,5612,True,True,site-camara,endereço,https://transparencia.agricolandia.pi.leg.br/#!/tabela/ServidorFolha/listar,https://www.agricolandia.pi.leg.br
 2200103,PI,Agricolândia,prefeitura,43,True,True,site-proprio,endereço,https://transparencia.agricolandia.pi.gov.br/#!/tabela/ServidorFolha/listar?tab=servidor,https://www.agricolandia.pi.gov.br/
-2200251,PI,Alagoinha do Piauí,camara,5661,True,False,site-camara,endereço,https://alagoinhadopiaui.pi.leg.br/servidores,https://alagoinhadopiaui.pi.leg.br/
+2200251,PI,Alagoinha do Piauí,camara,5661,True,False,g3infotech,correção,https://alagoinhadopiaui.pi.leg.br/servidores,https://alagoinhadopiaui.pi.leg.br/
 2200251,PI,Alagoinha do Piauí,prefeitura,92,True,True,sts,assinatura,https://alagoinha.pi.gov.br/alagoinha/servidores,https://alagoinha.pi.gov.br/
 2200277,PI,Alegrete do Piauí,camara,5674,True,True,sts,assinatura,https://www.alegretedopiaui.pi.leg.br/alegretedopiaui/servidores,https://alegretedopiaui.pi.leg.br/
 2200277,PI,Alegrete do Piauí,prefeitura,105,True,True,sts,assinatura,https://transparencia.alegretedopiaui.pi.gov.br/alegretedopiaui/servidores,https://alegretedopiaui.pi.gov.br/alegretedopiaui/portalnoticias
@@ -6109,7 +6109,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2204600,PI,Hugo Napoleão,prefeitura,2067,True,True,site-proprio,endereço,https://hugonapoleao.pi.gov.br/transparencia/servidores,https://hugonapoleao.pi.gov.br/
 2204659,PI,Ilha Grande,camara,7737,False,False,outra:aossoftware.com.br,correção,https://transparencia.aossoftware.com.br/CMILHAGRANDE/,https://www.ilhagrande.pi.leg.br/
 2204659,PI,Ilha Grande,prefeitura,2168,True,True,fora-do-ar,visita,https://transparencia.ilhagrande.pi.gov.br/ilhagrande/servidores,https://ilhagrande.pi.gov.br/ilhagrande
-2204709,PI,Inhuma,camara,7779,True,True,site-camara,endereço,https://inhuma.pi.leg.br/servidores,https://inhuma.pi.leg.br/
+2204709,PI,Inhuma,camara,7779,True,True,g3infotech,correção,https://inhuma.pi.leg.br/servidores,https://inhuma.pi.leg.br/
 2204709,PI,Inhuma,prefeitura,2210,True,True,fora-do-ar,visita,https://transparencia.inhuma.pi.gov.br/inhuma/servidores,https://inhuma.pi.gov.br/inhuma
 2204808,PI,Ipiranga do Piauí,camara,7805,True,True,outra:transparenciacmipirangapi.com.br,endereço,https://transparenciacmipirangapi.com.br/CMIPIRANGA/?AcessoIndividual=LnkServidores,https://www.ipirangadopiaui.pi.leg.br/
 2204808,PI,Ipiranga do Piauí,prefeitura,2236,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/pmipirangadopi/?AcessoIndividual=LnkServidores,https://ipiranga.pi.gov.br/
@@ -6210,7 +6210,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2207108,PI,Olho D'Água do Piauí,camara,9008,False,False,site-camara,endereço,https://transparencia.olhodaguadopiaui.pi.leg.br/v2,https://www.olhodaguadopiaui.pi.leg.br/
 2207108,PI,Olho D'Água do Piauí,prefeitura,3439,True,True,site-proprio,endereço,https://transparencia.olhodaguadopiaui.pi.gov.br/v2/servidores/27288,https://olhodaguadopiaui.pi.gov.br/
 2207207,PI,Padre Marcos,camara,9074,True,True,fora-do-ar,visita,http://transparencia.padremarcos.pi.leg.br/servidores,https://padremarcos.pi.leg.br/
-2207207,PI,Padre Marcos,prefeitura,3505,True,True,site-proprio,endereço,https://transparencia.padremarcos.pi.gov.br/transparencia/recursos-humanos,https://www.padremarcos.pi.gov.br/
+2207207,PI,Padre Marcos,prefeitura,3505,True,True,sem-consulta,correção,https://transparencia.padremarcos.pi.gov.br/transparencia/recursos-humanos,https://www.padremarcos.pi.gov.br/
 2207306,PI,Paes Landim,camara,9076,True,True,site-camara,endereço,https://paeslandim.pi.leg.br/transparencia/folha-pagamento,https://paeslandim.pi.leg.br/
 2207306,PI,Paes Landim,prefeitura,3507,True,False,sts,assinatura,https://transparencia.paeslandim.pi.gov.br/paeslandim/servidores?situacao_status=A,https://transparencia.paeslandim.pi.gov.br/paeslandim/transparencia/documentos?layout=transparencia&tipo=12
 2207355,PI,Pajeú do Piauí,camara,9085,True,True,sts,assinatura,https://pajeudopiaui.pi.leg.br/camarapajeudopiaui/servidores,https://pajeudopiaui.pi.leg.br/camarapajeudopiaui
@@ -6269,7 +6269,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2208908,PI,Ribeiro Gonçalves,prefeitura,4180,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-ribeiro-goncalves,https://ribeirogoncalves.pi.gov.br/
 2209005,PI,Rio Grande do Piauí,camara,9792,True,True,cr2,assinatura,https://riograndedopiaui.pi.leg.br/transparencia/servidores,https://riograndedopiaui.pi.leg.br/
 2209005,PI,Rio Grande do Piauí,prefeitura,4223,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-rio-grande-do-piaui,https://riograndedopiaui.pi.gov.br/
-2209104,PI,Santa Cruz do Piauí,camara,9949,True,True,site-camara,endereço,https://www.santacruzdopiaui.pi.leg.br/servidores,https://www.santacruzdopiaui.pi.leg.br/
+2209104,PI,Santa Cruz do Piauí,camara,9949,True,True,g3infotech,correção,https://www.santacruzdopiaui.pi.leg.br/servidores,https://www.santacruzdopiaui.pi.leg.br/
 2209104,PI,Santa Cruz do Piauí,prefeitura,4380,True,True,outra:acessoainformacao.org,endereço,https://transparencia.acessoainformacao.org/santacruzdopiaui/servidores,https://santacruzdopiaui.pi.gov.br/santacruzdopiaui/portalnoticias
 2209153,PI,Santa Cruz dos Milagres,camara,9951,True,True,outra:transparenciainstitucional.com.br,endereço,https://santacruzdosmilagres.transparenciainstitucional.com.br/servidores.php,https://www.santacruzdosmilagres.pi.leg.br/
 2209153,PI,Santa Cruz dos Milagres,prefeitura,4382,True,True,site-proprio,endereço,https://transparencia.prefeiturasantacruzdosmilagres.pi.gov.br/v2/servidores/51667,https://prefeiturasantacruzdosmilagres.pi.gov.br/
@@ -6331,7 +6331,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2209971,PI,São João do Arraial,prefeitura,4706,True,True,sts,assinatura,https://transparencia.saojoaodoarraial.pi.gov.br/saojoaodoarraial/servidores?situacao_status=A,https://saojoaodoarraial.pi.gov.br/saojoaodoarraial/portalnoticias
 2210003,PI,São João do Piauí,camara,10290,True,True,outra:aossoftware.com.br,endereço,https://transparencia.aossoftware.com.br/CMSAOJOAODOPI/?AcessoIndividual=LnkServidores,https://www.saojoaodopiaui.pi.leg.br/
 2210003,PI,São João do Piauí,prefeitura,4721,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-sao-joao-do-piaui,https://saojoaodopiaui.pi.gov.br/
-2210300,PI,São Julião,camara,10369,False,False,site-camara,endereço,https://www.saojuliao.pi.leg.br/relacao-nominal-remuneracao,https://www.saojuliao.pi.leg.br/
+2210300,PI,São Julião,camara,10369,False,False,g3infotech,correção,https://www.saojuliao.pi.leg.br/relacao-nominal-remuneracao,https://www.saojuliao.pi.leg.br/
 2210300,PI,São Julião,prefeitura,4800,True,True,site-proprio,correção,https://transparencia.saojuliao.pi.gov.br,
 2210359,PI,São Lourenço do Piauí,camara,10375,True,True,sts,assinatura,https://saolourencodopiaui.pi.leg.br/camarasaolourencodopiaui/servidores?situacao_status=A,https://saolourencodopiaui.pi.leg.br/camarasaolourencodopiaui
 2210359,PI,São Lourenço do Piauí,prefeitura,4806,True,True,fora-do-ar,visita,https://transparencia.saolourencodopiaui.pi.gov.br/saolourencodopiaui/servidores,https://saolourencodopiaui.pi.gov.br/saolourencodopiaui
@@ -10863,7 +10863,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1702158,TO,Araguanã,prefeitura,317,True,True,megasoft,correção,https://araguana.megasofttransparencia.com.br/,https://www.araguana.to.gov.br/
 1702208,TO,Araguatins,camara,5890,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=1506,https://araguatins.to.leg.br/
 1702208,TO,Araguatins,prefeitura,321,True,True,megasoft,correção,https://araguatins.megasofttransparencia.com.br/,https://www.araguatins.to.gov.br/
-1702000,TO,Araguaçu,camara,5882,True,True,site-camara,endereço,https://araguacu.to.leg.br/transparencia/servidores,https://araguacu.to.leg.br/
+1702000,TO,Araguaçu,camara,5882,True,True,outra:7focus.inf.br,correção,https://cmaraguacu.7focus.inf.br/cmaraguacu/#/portal-folha-pagamento,https://araguacu.to.leg.br/
 1702000,TO,Araguaçu,prefeitura,313,True,True,nucleogov,assinatura,https://acessoainformacao.araguacu.to.gov.br/cidadao/transparencia/folhas,https://araguacu.to.gov.br/
 1702109,TO,Araguaína,camara,5884,True,True,nucleogov,assinatura,https://acessoainformacao.araguaina.to.leg.br/cidadao/transparencia/mgservidores,https://araguaina.to.leg.br/
 1702109,TO,Araguaína,prefeitura,315,True,True,barco-digital,assinatura,https://transparencia.araguaina.to.gov.br/transparencia/servidores,https://araguaina.to.gov.br/
@@ -10911,7 +10911,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1704105,TO,Centenário,prefeitura,1216,True,True,barco-digital,assinatura,https://www.centenario.to.gov.br/transparencia/tabela-remuneratoria,https://www.centenario.to.gov.br/transparencia
 1705102,TO,Chapada da Natividade,camara,6813,True,True,megasoft,endereço,https://camarachapadadanatividade.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.chapadadanatividade.to.leg.br/
 1705102,TO,Chapada da Natividade,prefeitura,1244,True,True,megasoft,assinatura,https://transparencia.chapadadanatividade.to.gov.br/iframe?url=https://chapadadanatividade.megasofttransparencia.com.br/orgaos-e-servidores/servidor&grupo=3,https://chapadadanatividade.to.gov.br/
-1704600,TO,Chapada de Areia,camara,6814,True,False,site-camara,endereço,https://chapadadeareia.to.leg.br/transparencia/servidor-folha-pagamento,https://chapadadeareia.to.leg.br/
+1704600,TO,Chapada de Areia,camara,6814,True,False,outra:7focus.inf.br,correção,https://cmchapadadeareia.7focus.inf.br/cmchapadadeareia/#/portal-folha-pagamento,https://chapadadeareia.to.leg.br/
 1704600,TO,Chapada de Areia,prefeitura,1245,True,True,site-proprio,endereço,https://chapadadeareia.to.gov.br/transparencia/servidores-folha-pagamento,https://chapadadeareia.to.gov.br/
 1705508,TO,Colinas do Tocantins,camara,6876,True,True,megasoft,correção,https://camaracolinasdotocantins.megasofttransparencia.com.br/,https://www.colinasdotocantins.to.leg.br/
 1705508,TO,Colinas do Tocantins,prefeitura,1307,True,True,megasoft,endereço,https://colinasdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=05,https://colinas.to.gov.br/

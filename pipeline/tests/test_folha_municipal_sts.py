@@ -60,9 +60,9 @@ def _detalhe(normal, decimo=None):
 class PortalFalso(sts.Http):
     """Uma Câmara com folha publicada até 09/2026 (outubro em diante: Total 0) e três pessoas Eletivas por mês."""
 
-    def __init__(self, sem_form=False):
+    def __init__(self, sem_form=False, erro_500=()):
         super().__init__(pausa=0)
-        self.pedidos, self.sem_form = [], sem_form
+        self.pedidos, self.sem_form, self.erro_500 = [], sem_form, erro_500
 
     def chamar(self, url, corpo=None, cabecalhos=None):
         self.pedidos.append((url, corpo))
@@ -71,6 +71,8 @@ class PortalFalso(sts.Http):
         if url.endswith("/servidores") and corpo:
             assert corpo["_token"] == "TOKEN123" and corpo["tipo_vinculo"] == "3"
             ano, mes = int(corpo["ano"]), int(corpo["mes"])
+            if ("busca", ano, mes) in self.erro_500:
+                return 500, b"erro"
             if (ano, mes) > (2026, 9):
                 return 200, _lista([], 0).encode()
             pessoas = [("JOAO DA SILVA", "VEREADOR", "Y29kMQ==", mes, ano),
@@ -83,6 +85,8 @@ class PortalFalso(sts.Http):
                 return 200, _lista([("LUCAS LIMA", "VEREADOR(A)", "Y29kNQ==", mes, ano)], 6).encode()
             return 200, _lista(pessoas, 6).encode()
         if "/servidores/detalhe?" in url:
+            if "detalhe" in self.erro_500 and "cpf=Y29kMQ" in url:
+                return 500, b"erro"
             if "cpf=Y29kMg%3D%3D" in url and "mes=12" in url:
                 return 200, _detalhe(("9.000,00", "7.000,00"), decimo="9.000,00").encode()
             if "cpf=Y29kMg%3D%3D" in url:
@@ -153,6 +157,23 @@ class Robo(unittest.TestCase):
         buscas = [(c["ano"], c["mes"]) for u, c in http.pedidos if c]
         self.assertEqual(buscas[:4], [("2026", "12"), ("2026", "11"), ("2026", "10"), ("2026", "9")])
 
+    def test_portais_appm_no_mesmo_robo(self):
+        self.assertIn("outra:appm.org.br", sts.EMPRESAS)
+        self.assertIn("outra:acessoainformacao.org", sts.EMPRESAS)
+        orgao = ORGAO | {"orgao": "camara", "empresa": "outra:appm.org.br",
+                         "link": "http://transparencia.appm.org.br/assuncaodopiaui/servidores?offset=15&ano=2026"}
+        self.assertEqual(sts.base_do_link(orgao["link"]), "http://transparencia.appm.org.br/assuncaodopiaui")
+        linhas, _ = sts.coletar(orgao, 1, sts.Sts(sts.base_do_link(orgao["link"]), PortalFalso()), hoje=date(2026, 12, 4))
+        self.assertEqual({x.empresa for x in linhas}, {"outra:appm.org.br"})
+
+    def test_erro_500_pula_o_mes_e_marca_o_detalhe(self):
+        _, (linhas, resumo) = self.coletar(meses=2, erro_500=[("busca", 2026, 9), "detalhe"])
+        self.assertEqual(sorted({x.competencia for x in linhas}), ["2026-07", "2026-08"])
+        self.assertIn("pulados: 2026-09", resumo["consulta"])
+        joao = [x for x in linhas if x.nome == "JOAO DA SILVA"]
+        self.assertTrue(joao and all(x.bruto is None and "erro" in x.situacao for x in joao))
+        self.assertTrue(any(x.bruto for x in linhas))
+
     def test_portal_sem_formulario(self):
         with self.assertRaises(SemConsulta):
             self.coletar(sem_form=True)
@@ -168,6 +189,17 @@ class Robo(unittest.TestCase):
         for _ in range(10):
             srv.falhou()
         self.assertEqual(srv.pausa, sts.PAUSA_MAXIMA)
+        for _ in range(30):
+            srv.respondeu()
+        self.assertEqual(srv.pausa, sts.PAUSA_SERVIDOR)
+
+    def test_orgao_lento_vira_erro(self):
+        antes, sts.TEMPO_MAXIMO_ORGAO = sts.TEMPO_MAXIMO_ORGAO, -1
+        try:
+            with self.assertRaises(TimeoutError):
+                self.coletar()
+        finally:
+            sts.TEMPO_MAXIMO_ORGAO = antes
 
     def test_erro_sem_endereco_do_detalhe(self):
         self.assertEqual(sts._sem_consulta_url("https://x.pi.gov.br/x/servidores/detalhe?cpf=abc&mes=1"),

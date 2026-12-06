@@ -2745,8 +2745,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3103751,MG,Araporã,prefeitura,335,True,False,site-proprio,endereço,https://transparencia.arapora.mg.gov.br/#/servidores,https://www.arapora.mg.gov.br/
 3103801,MG,Arapuá,camara,5906,True,True,site-camara,endereço,https://transparencia.arapua.mg.leg.br/#/servidores,https://www.arapua.mg.leg.br/institucional#acontent
 3103801,MG,Arapuá,prefeitura,337,True,True,site-proprio,endereço,https://transparencia.arapua.mg.gov.br/#/servidores,https://arapua.mg.gov.br/
-3104007,MG,Araxá,camara,5929,True,True,site-camara,endereço,https://transparencia.araxa.mg.leg.br/#/servidores,https://www.araxa.mg.leg.br/
-3104007,MG,Araxá,prefeitura,360,True,True,site-proprio,endereço,https://transparencia.araxa.mg.gov.br/#/servidores,https://araxa.mg.gov.br/
+3104007,MG,Araxá,camara,5929,True,True,outra:publicenter.com.br,correção,https://transparencia.araxa.mg.leg.br/#/servidores,https://www.araxa.mg.leg.br/
+3104007,MG,Araxá,prefeitura,360,True,True,outra:publicenter.com.br,correção,https://transparencia.araxa.mg.gov.br/#/servidores,https://araxa.mg.gov.br/
 3103207,MG,Araçaí,camara,5863,False,False,site-proprio,correção,https://cmaracai.mg.gov.br/,
 3103207,MG,Araçaí,prefeitura,294,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/gastopessoal,https://www.aracai.mg.gov.br/
 3103405,MG,Araçuaí,camara,5877,True,True,portaltp,endereço,https://cmaracuai-mg.portaltp.com.br/consultas/pessoal/servidores.aspx,https://camaradearacuai.mg.gov.br/
@@ -2783,7 +2783,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3105202,MG,Bandeira,prefeitura,479,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-bandeira,https://www.bandeira.mg.gov.br/
 3105301,MG,Bandeira do Sul,camara,6049,True,True,betha,endereço,https://transparencia.betha.cloud/#/Qdqq-KeKbFFeUyhvF5ICAA==/consulta/255627,http://bandeiradosul.cam.mg.gov.br
 3105301,MG,Bandeira do Sul,prefeitura,480,True,True,betha,endereço,https://transparencia.betha.cloud/#/KjBxLfY6_LzZ24KLJGm8Nw==/consulta/26838,https://bandeiradosul.mg.gov.br/
-3105608,MG,Barbacena,camara,6066,True,True,site-proprio,endereço,https://camarabarbacena.mg.gov.br/relacao-nominal-de-remuneracao-dos-servidores/,https://camarabarbacena.mg.gov.br/
+3105608,MG,Barbacena,camara,6066,True,True,betha,correção,https://transparencia.betha.cloud/#/yIAbURfXqqlgOYNVY7XyHQ==/consulta/405460,https://camarabarbacena.mg.gov.br/
 3105608,MG,Barbacena,prefeitura,497,True,True,betha,endereço,https://transparencia.betha.cloud/#/XeZsCiVEdRP_pW2Y3zfH4Q==/consulta/4884,https://www1.barbacena.mg.gov.br/
 3105707,MG,Barra Longa,camara,6105,True,True,siplan,endereço,https://cm-blonga.publicacao.siplanweb.com.br/pessoal,https://www.camaradebarralonga.mg.gov.br/
 3105707,MG,Barra Longa,prefeitura,536,True,True,siplan,endereço,https://pm-blonga.publicacao.siplanweb.com.br/pessoal,https://barralonga.mg.gov.br/
@@ -3791,8 +3791,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3147907,MG,Passos,prefeitura,3640,True,True,outra:portalfacil.com.br,endereço,https://passosportaltransparencia.portalfacil.com.br/servidores,https://www.passos.mg.gov.br/
 3147956,MG,Patis,camara,9212,True,True,outra:cidadesmg.com.br,endereço,https://cmpatis.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.patis.mg.leg.br/
 3147956,MG,Patis,prefeitura,3643,True,True,outra:cidadesmg.com.br,endereço,https://pmpatis.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.patis.mg.gov.br/
-3148004,MG,Patos de Minas,camara,9216,True,True,site-proprio,endereço,https://transparencia.camarapatos.mg.gov.br/#/servidores,https://camarapatos.mg.gov.br/
-3148004,MG,Patos de Minas,prefeitura,3647,True,True,site-proprio,endereço,https://transparencia.patosdeminas.mg.gov.br/#/transparencia,https://www.patosdeminas.mg.gov.br/
+3148004,MG,Patos de Minas,camara,9216,True,True,outra:publicenter.com.br,correção,https://transparencia.camarapatos.mg.gov.br/#/servidores,https://camarapatos.mg.gov.br/
+3148004,MG,Patos de Minas,prefeitura,3647,True,True,outra:publicenter.com.br,correção,https://transparencia.patosdeminas.mg.gov.br/#/servidores,https://www.patosdeminas.mg.gov.br/
 3148103,MG,Patrocínio,camara,9218,True,True,form-remuneracao,correção,http://735c07fc277d.sn.mynetname.net:9595/Form/RemuneracaoServidores,https://www.patrocinio.mg.leg.br/
 3148103,MG,Patrocínio,prefeitura,3649,True,True,form-remuneracao,correção,http://735c07fc277d.sn.mynetname.net:8086/Form/RemuneracaoServidores,https://www.pmp.patrocinio.mg.gov.br/
 3148202,MG,Patrocínio do Muriaé,camara,9219,True,False,siplan,correção,https://cm-pmuriae.publicacao.siplanweb.com.br/,https://cmpatrociniodomuriae.mg.gov.br/
@@ -6475,8 +6475,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4103602,PR,Cambará,prefeitura,923,True,True,elotech,endereço,https://cambara.eloweb.net/portaltransparencia/1/servidores,https://cambara.pr.gov.br/
 4103800,PR,Cambira,camara,6495,True,True,elotech,endereço,https://cambira.eloweb.net/portaltransparencia/5/servidores,https://www.cambira.pr.leg.br/
 4103800,PR,Cambira,prefeitura,926,True,True,elotech,endereço,https://cambira.eloweb.net/portaltransparencia/1/servidores/detalhes?vinculo=undefined&matricula=20390&entidadeOrigem=1,https://www.cambira.pr.gov.br/
-4103701,PR,Cambé,camara,6494,True,True,site-proprio,endereço,https://transparencia.cambe.pr.gov.br:8443/portal/camara/administrativa/pessoal/relacao_remuneracao_servidores_erh.xhtml,https://www.cambe.pr.leg.br/
-4103701,PR,Cambé,prefeitura,925,True,True,site-proprio,endereço,https://transparencia.cambe.pr.gov.br:8443/portal/administrativa/pessoal/relacao_remuneracao_servidores_erh.xhtml,https://www.cambe.pr.gov.br/
+4103701,PR,Cambé,camara,6494,True,True,cambe,correção,https://transparencia.cambe.pr.gov.br:8443/portal/camara/administrativa/pessoal/relacao_remuneracao_servidores_erh.xhtml,https://www.cambe.pr.leg.br/
+4103701,PR,Cambé,prefeitura,925,True,True,cambe,correção,https://transparencia.cambe.pr.gov.br:8443/portal/administrativa/pessoal/relacao_remuneracao_servidores_erh.xhtml,https://www.cambe.pr.gov.br/
 4104006,PR,Campina Grande do Sul,camara,6516,True,True,elotech,endereço,https://campinagrandedosul.oxy.elotech.com.br/portaltransparencia/5/servidores,https://www.campinagrandedosul.pr.leg.br/
 4104006,PR,Campina Grande do Sul,prefeitura,947,True,True,elotech,endereço,https://campinagrandedosul.oxy.elotech.com.br/portaltransparencia/1/servidores,https://www.campinagrandedosul.pr.gov.br/
 4103909,PR,Campina da Lagoa,camara,6511,True,True,elotech,endereço,https://campinadalagoa.eloweb.net/portaltransparencia/2/servidores,https://www.camaracampinadalagoa.pr.gov.br/
@@ -7877,8 +7877,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4301404,RS,Arvorezinha,prefeitura,405,True,False,outra:cidade360.cloud,endereço,https://webapp1-arvorezinha.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.arvorezinha.rs.gov.br/
 4301503,RS,Augusto Pestana,camara,5996,True,True,outra:cidade360.cloud,endereço,https://webapp1-augustopestana.cidade360.cloud/pronimtb/index.asp?acao=4&item=5&visao=2&CdMatricula=46752&sqContrato=4&tpCalculo=9&dtCompetencia=01/12/2025,https://www.camaraaugustopestana.rs.gov.br/
 4301503,RS,Augusto Pestana,prefeitura,427,True,True,outra:cidade360.cloud,endereço,https://webapp1-augustopestana.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://augustopestana.rs.gov.br/
-4301602,RS,Bagé,camara,6021,True,True,site-proprio,endereço,https://transparencia.bage.rs.gov.br/#/folha-pagamento,https://www.camvbage.rs.gov.br/
-4301602,RS,Bagé,prefeitura,452,True,True,site-proprio,endereço,http://transparencia.bage.rs.gov.br/#/folha-pagamento,https://www.bage.rs.gov.br/
+4301602,RS,Bagé,camara,6021,True,True,outra:dbseller.com.br,correção,https://transparencia.bage.rs.gov.br/api/folha_pagamentos,https://www.camvbage.rs.gov.br/
+4301602,RS,Bagé,prefeitura,452,True,True,outra:dbseller.com.br,correção,https://transparencia.bage.rs.gov.br/api/folha_pagamentos,https://www.bage.rs.gov.br/
 4301636,RS,Balneário Pinhal,camara,6039,True,True,site-proprio,endereço,http://45.181.135.34:22800/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://balneariopinhal.rs.leg.br/
 4301636,RS,Balneário Pinhal,prefeitura,470,True,True,site-proprio,endereço,http://45.181.135.34:22800/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://balneariopinhal.rs.gov.br/
 4301958,RS,Barra Funda,camara,6104,True,True,site-proprio,endereço,https://transparencia.barrafunda.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camarabarrafunda.rs.gov.br/site
@@ -7939,7 +7939,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4302907,RS,Cacequi,prefeitura,836,False,False,outra:hardsoftsfa.com.br,endereço,https://sistemas.hardsoftsfa.com.br/transparencia/cacequipm/pessoal/folha/funcao/,https://www.cacequi.rs.gov.br/
 4303004,RS,Cachoeira do Sul,camara,,,,interlegis,correção,https://www.cachoeiradosul.rs.leg.br:443/,https://www.cachoeiradosul.rs.leg.br:443/
 4303004,RS,Cachoeira do Sul,prefeitura,,,,outra:cidade360.cloud,correção,https://webapp1-cachoeira.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,
-4303103,RS,Cachoeirinha,camara,,,,site-camara,correção,https://cmcachoeirinha.rs.gov.br/prestacao-contas/departamento-pessoal-6,https://cmcachoeirinha.rs.gov.br/
+4303103,RS,Cachoeirinha,camara,,,,ipm,correção,https://camaracachoeirinha.atende.net/transparencia/,https://cmcachoeirinha.rs.gov.br/
 4303103,RS,Cachoeirinha,prefeitura,,,,ipm,correção,https://previdenciacachoeirinha.atende.net/,https://cachoeirinha.rs.gov.br/
 4303202,RS,Cacique Doble,camara,6430,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.camara.caciquedoble-rs/Inicio_.aspx,https://www.camaracaciquedoble.rs.gov.br/index.php
 4303202,RS,Cacique Doble,prefeitura,861,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.caciquedoble-RS/Pessoal_Executivo.ASPX,https://caciquedoble.rs.gov.br/
@@ -8113,8 +8113,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4306932,RS,Entre-Ijuís,prefeitura,,,,outra:cidade360.cloud,correção,https://webapp1-entreijuis.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,
 4306973,RS,Erebango,camara,7249,True,True,site-proprio,endereço,https://transparencia.erebango.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://camaraerebango.rs.gov.br/
 4306973,RS,Erebango,prefeitura,1680,True,True,site-proprio,endereço,https://transparencia.erebango.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://erebango.rs.gov.br/
-4307005,RS,Erechim,camara,7250,True,True,site-proprio,endereço,https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://www.erechim.rs.leg.br/
-4307005,RS,Erechim,prefeitura,1681,True,True,site-proprio,endereço,https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://www.pmerechim.rs.gov.br/
+4307005,RS,Erechim,camara,7250,True,True,systempro,correção,https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://www.erechim.rs.leg.br/
+4307005,RS,Erechim,prefeitura,1681,True,True,systempro,correção,https://www.erechim.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://www.pmerechim.rs.gov.br/
 4307054,RS,Ernestina,camara,7254,True,True,outra:digifred.net.br,endereço,https://sim.digifred.net.br/cmernestina/camara/camara/quadro_salario_servidores,https://www.cmernestina.rs.gov.br/
 4307054,RS,Ernestina,prefeitura,1685,True,True,outra:digifred.net.br,endereço,https://sim.digifred.net.br/ernestina/contas/relatorios/quadro_salario_servidores,https://ernestina.rs.gov.br/
 4307203,RS,Erval Grande,camara,,,,outra:sinsoft.com.br,correção,https://sistema.sinsoft.com.br/portal.camara.ervalgrande-rs/Pessoal_Legislativo.ASPX,
@@ -8581,7 +8581,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4317509,RS,Santo Ângelo,prefeitura,,,,abase,correção,https://transparencia.abase.com.br/home/NRqnxAcx2gw=,https://www.santoangelo.rs.gov.br/
 4319901,RS,Sapiranga,camara,10497,True,False,site-proprio,endereço,https://transparencia.camarasapiranga.rs.gov.br/#/folha-pagamento,https://www.camarasapiranga.rs.gov.br/
 4319901,RS,Sapiranga,prefeitura,4928,True,True,site-proprio,endereço,https://transparencia.sapiranga.rs.gov.br/#/folha-pagamento,https://www.sapiranga.rs.gov.br/
-4320008,RS,Sapucaia do Sul,camara,,,,site-camara,correção,https://www.cmsapucaiadosul.rs.gov.br/,https://www.cmsapucaiadosul.rs.gov.br/
+4320008,RS,Sapucaia do Sul,camara,,,,outra:multi24h.com.br,correção,https://sapucaiadosul.multi24h.com.br/multi24/sistemas/transparencia/index?entidade=1&secao=servidores_salarios,https://www.cmsapucaiadosul.rs.gov.br/
 4320008,RS,Sapucaia do Sul,prefeitura,,,,outra:multi24h.com.br,correção,https://sapucaiadosul.multi24h.com.br/multi24/sistemas/portal/?atalho=consulta-debitos-deslogado&base=1,https://www.sapucaiadosul.rs.gov.br/
 4320107,RS,Sarandi,camara,10505,True,True,site-proprio,endereço,http://177.70.69.227:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://sarandi.rs.leg.br/
 4320107,RS,Sarandi,prefeitura,4936,True,True,site-proprio,endereço,http://177.70.69.227:8080/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://sarandi.rs.gov.br/
@@ -8904,7 +8904,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4202875,SC,Brunópolis,camara,6356,True,True,betha,endereço,https://transparencia.betha.cloud/#/Ab58hgQamQlhOVAqV97F8Q==/consultas/31306,https://www.camarabrunopolis.sc.gov.br/
 4202875,SC,Brunópolis,prefeitura,787,True,True,betha,endereço,https://transparencia.betha.cloud/#/h9opAOPWIIumamBvGtPAfg==/consulta/46298,https://brunopolis.sc.gov.br/
 4202909,SC,Brusque,camara,6357,True,True,ipm,endereço,https://camarabrusque.atende.net/transparencia/item/relacao-de-funcionarios#conteudo,https://www.camarabrusque.sc.gov.br/
-4202909,SC,Brusque,prefeitura,788,True,True,site-proprio,endereço,https://www.brusque.sc.gov.br/transparencia/item/relacao-funcionario-x-salario,https://www.brusque.sc.gov.br/
+4202909,SC,Brusque,prefeitura,788,True,True,ipm,correção,https://www.brusque.sc.gov.br/transparencia/item/relacao-funcionario-x-salario,https://www.brusque.sc.gov.br/
 4203105,SC,Caibi,camara,6450,True,True,ipm,endereço,https://camaracaibi.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.camaracaibi.sc.gov.br/
 4203105,SC,Caibi,prefeitura,881,True,True,ipm,endereço,https://caibi.atende.net/transparencia/preview/chave/eyJHcnVwby5jb2RpZ28iOiI0IiwiY29kaWdvIjoiOSIsInRpcG8iOiIxIn0=/hash/9a8ef93e8cc69256682c4aa3c3e7cec2,https://caibi.atende.net/
 4203154,SC,Calmon,camara,6480,True,True,e-publica,endereço,https://transparencia.e-publica.net/epublica-portal/#/calmon/portal/gestaoDePessoal/servidoresTable?entidade=1071,https://www.camaracalmon.sc.gov.br/

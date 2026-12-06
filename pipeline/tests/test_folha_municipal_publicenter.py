@@ -43,6 +43,16 @@ class TestPublicenter(unittest.TestCase):
         self.assertEqual(len(pc.linhas(r, 2026, 10)), 1)
         self.assertNotIn("outro", pc.linhas(r, 2026, 10)[0])
 
+    def test_mesa_da_camara_conta_como_vereador(self):
+        r = {"content": [reg("A", "Vereador", 202610, "FOL", 1, 1), reg("B", "Presidente", 202610, "FOL", 1, 1),
+                         reg("C", "Vice Presidente", 202610, "FOL", 1, 1),
+                         reg("D", "Assessor da Presidência", 202610, "FOL", 1, 1)]}
+        self.assertEqual([x["cargo"] for x in pc.linhas(r, 2026, 10, camara=True)],
+                         ["Vereador", "VEREADOR (Presidente)", "VEREADOR (Vice Presidente)",
+                          "Assessor da Presidência"])
+        # na prefeitura, "Presidente" (de autarquia, conselho) não vira vereador
+        self.assertEqual(pc.linhas(r, 2026, 10)[1]["cargo"], "Presidente")
+
     def test_coleta(self):
         s = SessaoFalsa()
         linhas, resumo = pc.coletar(ORGAO, 12, s)

@@ -204,6 +204,18 @@ class Coletar(unittest.TestCase):
                              PortalFalso(forms), HOJE)
         self.assertIn("sem nenhum ano", str(e.exception))
 
+    def test_folha_com_nome_do_orgao_vazia_usa_o_portal_do_link(self):
+        # Sapucaia do Sul: o portal 3 tem a folha "Câmara Municipal" vazia; a Câmara é o portal 1 (uma folha por mês)
+        forms = {"1": _form([2026], [("99", "SETEMBRO 2026"), ("100", "OUTUBRO 2026")]),
+                 "3": _form([2026], [("81", "Prefeitura Municipal"), ("82", "Câmara Municipal"), ("83", "FAPS")])}
+        pessoas = {"OUTUBRO 2026": [("ANA LIMA", "Vereador", "Cálculo Mensal", "13.455,17", "1.941,38")]}
+        linhas, resumo = multi24h.coletar(
+            _orgao("camara", BASE + "?entidade=1&secao=servidores_salarios"), 1,
+            PortalFalso(forms, pessoas=pessoas), HOJE)
+        self.assertEqual([(l.nome, l.mandato, l.bruto, l.liquido) for l in linhas],
+                         [("ANA LIMA", "vereador", 13455.17, 1941.38)])
+        self.assertTrue(resumo["consulta"].startswith("entidade=1;"))
+
     def test_cargo_com_acento_vai_em_latin1(self):
         pessoas = {"Município de Cidade": [("JOSÉ", "PREFEITO MUNICIPAL - GESTÃO", "Cálculo Mensal", "1,00", "1,00")]}
         p = PortalFalso(pessoas=pessoas)

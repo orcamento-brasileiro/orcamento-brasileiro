@@ -1,2 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Araxá,camara,3104007,outra:publicenter.com.br,coletado,https://transparencia.araxa.mg.leg.br/publico/servidor (tipo AGE),2026-11,12,180,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://transparencia.araxa.mg.leg.br/#/servidores
+MG,Araxá,prefeitura,3104007,outra:publicenter.com.br,erro,,,,0,,ConnectionError: https://transparencia.araxa.mg.gov.br/publico/buscarEntidades: 500,2026-12-06,https://transparencia.araxa.mg.gov.br/#/servidores
+MG,Patos de Minas,camara,3148004,outra:publicenter.com.br,coletado,https://transparencia.camarapatos.mg.gov.br/publico/servidor (tipo AGE),2026-11,12,204,VEREADOR (Presidente); VEREADOR (Vice Presidente); Vereador,,2026-12-06,https://transparencia.camarapatos.mg.gov.br/#/servidores
+MG,Patos de Minas,prefeitura,3148004,outra:publicenter.com.br,coletado,https://transparencia.patosdeminas.mg.gov.br/publico/servidor (tipo AGE),2026-11,12,16,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://transparencia.patosdeminas.mg.gov.br/#/servidores
 PA,Marabá,prefeitura,1504208,outra:publicenter.com.br,coletado,https://transparenciarh.maraba.pa.gov.br/publico/servidor (tipo AGE),2026-11,12,12,VICE PREFEITO,,2026-12-05,https://transparenciarh.maraba.pa.gov.br/#/servidores

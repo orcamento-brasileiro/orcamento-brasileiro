@@ -1,0 +1,10 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Belém,prefeitura,2700805,kalana,coletado,https://transparencia.belem.al.gov.br/servidores/servidoresjson.php,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.belem.al.gov.br/servidores/
+AL,Coité do Nóia,prefeitura,2702009,kalana,sem-eleitos,https://transparencia.coitedonoia.al.gov.br/servidores/servidoresjson.php,2026-03,12,0,,,2026-12-06,https://transparencia.coitedonoia.al.gov.br/servidores/
+AL,Delmiro Gouveia,camara,2702405,kalana,coletado,https://transparencia.delmirogouveia.al.leg.br/servidores/servidoresjson.php,2026-06,12,158,VEREADOR,,2026-12-06,https://transparencia.delmirogouveia.al.leg.br/servidores/
+AL,Delmiro Gouveia,prefeitura,2702405,kalana,coletado,https://transparencia.delmirogouveia.al.gov.br/servidores/exportar/servidoresjson.php,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.delmirogouveia.al.gov.br/servidores/
+AL,Estrela de Alagoas,prefeitura,2702553,kalana,coletado,https://transparencia.estreladealagoas.al.gov.br/servidores/servidoresjson.php,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.estreladealagoas.al.gov.br/servidores/
+AL,Maravilha,prefeitura,2704609,kalana,sem-eleitos,https://transparencia.maravilha.al.gov.br/servidores/servidoresjson.php,2026-02,12,0,,,2026-12-06,https://transparencia.maravilha.al.gov.br/servidores/
+AL,Monteirópolis,prefeitura,2705408,kalana,coletado,https://transparencia.monteiropolis.al.gov.br/servidores/servidoresjson.php,2026-09,12,24,PREFEITA; VICE PREFEITO,,2026-12-06,https://transparencia.monteiropolis.al.gov.br/servidores/
+AL,Pariconha,prefeitura,2706422,kalana,coletado,https://transparencia.pariconha.al.gov.br/servidores/servidoresjson.php,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.pariconha.al.gov.br/servidores/
+AL,Taquarana,prefeitura,2709103,kalana,coletado,https://transparencia.taquarana.al.gov.br/servidores/servidoresjson.php,2026-09,12,22,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.taquarana.al.gov.br/servidores/

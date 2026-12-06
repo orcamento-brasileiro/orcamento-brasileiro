@@ -8,7 +8,7 @@ BA,Alagoinhas,prefeitura,2900702,fator,coletado,pm_alagoinhas,2026-11,12,24,PREF
 BA,Almadina,camara,2900900,fator,sem-consulta,,,,0,,cm_almadina: nenhuma folha publicada nos últimos 14 meses,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_almadina#
 BA,Almadina,prefeitura,2900900,fator,coletado,pm_almadina,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_almadina
 BA,Amargosa,prefeitura,2901007,fator,sem-consulta,,,,0,,"site próprio não abriu: https://fatorsistemas.com.br/pmamargosa: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'fatorsistemas.com.br'. (_ssl.c:1147)>",2026-12-06,https://fatorsistemas.com.br/pmamargosa
-BA,América Dourada,prefeitura,2901155,fator,sem-consulta,,,,0,,pm_americadourada: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.americadourada.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios
+BA,América Dourada,prefeitura,2901155,fator,sem-consulta,,,,0,,pm_americadourada: nenhuma folha publicada nos últimos 14 meses,2026-12-06,https://www.americadourada.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios
 BA,Andorinha,camara,2901353,fator,coletado,cmandorinha,2026-11,11,172,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cmandorinha
 BA,Andorinha,prefeitura,2901353,fator,coletado,pm_andorinha,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_andorinha
 BA,Antônio Cardoso,prefeitura,2901700,fator,coletado,pm_antoniocardoso,2026-11,12,26,PREFEITO(A); VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_antoniocardoso
@@ -54,7 +54,7 @@ BA,Canarana,prefeitura,2906204,fator,coletado,pm_canarana,2026-10,10,24,Prefeito
 BA,Candeias,camara,2906501,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: nenhum),2026-12-06,https://camaracandeias.ba.gov.br/transparencia
 BA,Canápolis,camara,2906105,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_canapolis),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_canapolis
 BA,Canápolis,prefeitura,2906105,fator,coletado,pm_canapolis,2026-11,12,24,PREFEITO (A); VIGILANTE PATRIMÔNIO / VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=pm_canapolis#
-BA,Capim Grosso,prefeitura,2906873,fator,coletado,pm_capimgrosso,2026-11,12,26,PREFEITO(A) - 40H; VICE-PREFEITO - 40H,,2026-12-04,https://transparencia.capimgrosso.ba.gov.br/folha-de-pessoal/
+BA,Capim Grosso,prefeitura,2906873,fator,coletado,pm_capimgrosso,2026-11,12,26,PREFEITO(A) - 40H; VICE-PREFEITO - 40H,,2026-12-06,https://transparencia.capimgrosso.ba.gov.br/folha-de-pessoal/
 BA,Caraíbas,camara,2906899,fator,coletado,cm_caraibas,2026-08,11,106,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_caraibas
 BA,Caraíbas,prefeitura,2906899,fator,coletado,pm_caraibas,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_caraibas#
 BA,Cardeal da Silva,prefeitura,2907004,fator,coletado,pm_cardealdasilva,2026-11,12,24,PREFEITO(A); VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cardealdasilva
@@ -82,7 +82,7 @@ BA,Cravolândia,prefeitura,2909505,fator,coletado,pm_cravolandia,2026-11,12,24,P
 BA,Cristópolis,camara,2909703,fator,coletado,cm_cristopolis,2026-11,12,135,VEREADOR (A),,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_cristopolis
 BA,Cristópolis,prefeitura,2909703,fator,sem-consulta,,,,0,,pm_cristopolis: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://www.cristopolis.ba.gov.br/folha-de-pessoal/
 BA,Cícero Dantas,prefeitura,2907806,fator,coletado,pm_cicerodantas,2026-04,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cicerodantas
-BA,Encruzilhada,prefeitura,2910404,fator,coletado,pm_encruzilhada,2026-11,12,26,PREFEITO (A); VICE-PREFEITO (A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=pm_encruzilhada
+BA,Encruzilhada,prefeitura,2910404,fator,coletado,pm_encruzilhada,2026-11,12,26,PREFEITO (A); VICE-PREFEITO (A),,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/despesa.php?id=pm_encruzilhada
 BA,Entre Rios,prefeitura,2910503,fator,coletado,pm_entrerios,2026-10,12,26,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_entrerios
 BA,Esplanada,prefeitura,2910602,fator,coletado,pm_esplanada,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_esplanada
 BA,Euclides da Cunha,prefeitura,2910701,fator,coletado,pm_euclidesdacunha,2026-11,12,28,PREFEITO (A); VICE-PREFEITO,,2026-12-04,https://transparencia.euclidesdacunha.ba.gov.br/portal-da-transparencia/despesas-com-pessoal/
@@ -91,7 +91,7 @@ BA,Formosa do Rio Preto,camara,2911105,fator,coletado,cm_formosariopreto,2026-12
 BA,Formosa do Rio Preto,prefeitura,2911105,fator,coletado,pm_formosariopreto,2026-11,12,26,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_formosariopreto
 BA,Fátima,prefeitura,2910750,fator,coletado,pm_fatima,2026-12,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_fatima
 BA,Gavião,prefeitura,2911253,fator,coletado,pm_gaviao,2026-11,12,26,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_gaviao
-BA,Governador Mangabeira,camara,2911600,fator,coletado,cm_govmangabeira,2026-11,11,145,VEREADOR,,2026-12-04,https://transparencia.governadormangabeira.ba.leg.br/recursos-humanos/servidores/
+BA,Governador Mangabeira,camara,2911600,fator,coletado,cm_govmangabeira,2026-11,11,145,VEREADOR,,2026-12-06,https://transparencia.governadormangabeira.ba.leg.br/recursos-humanos/servidores/
 BA,Guaratinga,camara,2911808,fator,coletado,cm_guaratinga,2026-11,11,144,Vereador,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_guaratinga
 BA,Heliópolis,prefeitura,2911857,fator,coletado,pm_heliopolis,2026-09,9,16,PREFEITO; VICE-PREFEITO(A),,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_heliopolis
 BA,Ibicaraí,camara,2912103,fator,coletado,cm_ibicarai,2026-10,11,121,VEREADOR; VEREADOR / PRESIDENTE,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=cm_ibicarai#
@@ -107,7 +107,7 @@ BA,Ichu,camara,2913309,fator,sem-consulta,,,,0,,cm_ichu: nenhuma folha publicada
 BA,Ichu,prefeitura,2913309,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: nenhum),2026-12-05,https://www.fatorsistemas.com.br/fatorrh/index.php?pm=pmichu#
 BA,Igaporã,camara,2913408,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_canapolis),2026-12-05,https://transparencia.fatorsistemas.com.br/?id=cm_canapolis
 BA,Igaporã,prefeitura,2913408,fator,coletado,pm_igapora,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://igapora.ba.gov.br/transparencia
-BA,Igrapiúna,camara,2913457,fator,coletado,cm_igrapiuna,2026-11,12,120,VEREADOR,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_igrapiuna#
+BA,Igrapiúna,camara,2913457,fator,coletado,cm_igrapiuna,2026-11,12,120,VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/?id=cm_igrapiuna#
 BA,Iguaí,prefeitura,2913507,fator,coletado,pm_iguai,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_iguai
 BA,Ilhéus,camara,2913606,fator,sem-eleitos,cm_ilheus,2026-11,1,0,,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ilheus
 BA,Inhambupe,prefeitura,2913705,fator,coletado,pminhambupe,2026-11,12,28,PREFEITO; Vice-Prefeito,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pminhambupe
@@ -133,7 +133,7 @@ BA,Ituberá,camara,2917300,fator,sem-consulta,,,,0,,cm_itubera: nenhuma folha pu
 BA,Ituberá,prefeitura,2917300,fator,coletado,pm_itubera,2026-11,12,24,PREFEITO(A); VICE PREFEITO(A),,2026-12-05,https://transparencia.fatorsistemas.com.br/?id=pm_itubera#
 BA,Jaguarari,prefeitura,2917706,fator,coletado,pm_jaguarari,2026-11,11,28,PREFEITO; PREFEITO EM EXERCÍCIO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_jaguarari
 BA,Jaguaripe,camara,2917805,fator,sem-consulta,,,,0,,cm_jaguaripe: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://camarajaguaripe.ba.gov.br/folha-de-pessoal
-BA,Jussara,camara,2918506,fator,sem-consulta,,,,0,,cm_jussara: nenhuma folha publicada nos últimos 14 meses,2026-12-04,https://camarajussara.ba.gov.br/cronologia-de-pagamento/
+BA,Jussara,camara,2918506,fator,sem-consulta,,,,0,,cm_jussara: nenhuma folha publicada nos últimos 14 meses,2026-12-06,https://camarajussara.ba.gov.br/cronologia-de-pagamento/
 BA,Lajedo do Tabocal,prefeitura,2919058,fator,coletado,pm_lagedodotabocal,2026-11,11,22,PREFEITO; VICE - PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_lagedodotabocal
 BA,Lapão,prefeitura,2919157,fator,coletado,pm_lapao,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_lapao
 BA,Livramento de Nossa Senhora,prefeitura,2919504,fator,coletado,pm_livramento,2026-11,12,24,PREFEITO(A) MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_livramento
@@ -231,7 +231,23 @@ BA,Vereda,prefeitura,2933257,fator,coletado,pm_vereda,2026-11,12,27,PREFEITO; VI
 BA,Várzea Nova,camara,2933158,fator,coletado,cm_varzeanova,2026-11,10,99,VEREADOR,,2026-12-04,https://camaravarzeanova.ba.gov.br/recursos-humanos/folha-de-pagamento/
 BA,Várzea da Roça,camara,2933059,fator,coletado,cm_varzeadaroca,2026-02,8,99,VEREADOR; VEREADOR PRESIDENTE,,2026-12-04,https://transparencia.fatorsistemas.com.br/?id=cm_varzeadaroca#
 BA,Várzea da Roça,prefeitura,2933059,fator,coletado,pm_varzea_da_roca,2026-10,12,26,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://www.varzeadaroca.ba.gov.br/transparencia
-BA,Várzea do Poço,camara,2933109,fator,coletado,cm_varzeadopoco,2026-12,12,127,PRESIDENTE / VEREADOR; VEREADOR,,2026-12-05,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_varzeadopoco
+BA,Várzea do Poço,camara,2933109,fator,coletado,cm_varzeadopoco,2026-12,12,127,PRESIDENTE / VEREADOR; VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_varzeadopoco
 BA,Wanderley,camara,2933455,fator,coletado,cm_wanderley,2026-11,12,108,VEREADOR,,2026-12-04,https://portaldatransparencia.camaradewanderley.ba.gov.br/folha-de-pagamento/
 BA,Wanderley,prefeitura,2933455,fator,coletado,pm_wanderley,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_wanderley
 BA,Érico Cardoso,camara,2900504,fator,sem-consulta,,,,0,,nenhum código da Fator deste órgão (candidatos: cm_ericocardoso),2026-12-04,https://www.camaraericocardoso.ba.gov.br/portal-da-transparencia/remuneracao-nominal-dos-funcionarios
+BA,Acajutiba,camara,2900306,fator,sem-consulta,,,,0,,cm_acajutiba: nenhuma folha publicada nos últimos 14 meses,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_acajutiba
+BA,América Dourada,camara,2901155,fator,sem-consulta,,,,0,,cm_americadourada: nenhuma folha publicada nos últimos 14 meses,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_americadourada
+BA,Caldeirão Grande,camara,2905503,fator,coletado,cm_caldeiraogrande,2026-11,11,111,VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_caldeiraogrande
+BA,Caldeirão Grande,prefeitura,2905503,fator,coletado,pm_caldeiraogrande,2026-10,10,18,PREFEITO; VICE - PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_caldeiraogrande
+BA,Capim Grosso,camara,2906873,fator,sem-consulta,,,,0,,cm_capimgrosso: nenhuma folha publicada nos últimos 14 meses,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_capimgrosso
+BA,Encruzilhada,camara,2910404,fator,coletado,cm_encruzilhada,2026-11,12,165,VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_encruzilhada
+BA,Governador Mangabeira,prefeitura,2911600,fator,coletado,pm_govmangabeira,2026-11,12,28,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_govmangabeira
+BA,Igrapiúna,prefeitura,2913457,fator,coletado,pm_igrapiuna,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_igrapiuna
+BA,Jussara,prefeitura,2918506,fator,sem-consulta,,,,0,,pm_jussara: nenhuma folha publicada nos últimos 14 meses,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_jussara
+BA,Macarani,prefeitura,2919702,fator,coletado,pm_macarani,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_macarani
+BA,Malhada de Pedras,camara,2920304,fator,coletado,cm_malhada_de_pedras,2026-05,12,135,VEREADOR,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_malhada_de_pedras
+BA,Oliveira dos Brejinhos,prefeitura,2923209,fator,coletado,pm_oliveiradosbrejinhos,2026-11,12,26,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_oliveiradosbrejinhos
+BA,Ouriçangas,camara,2923308,fator,coletado,cm_ouricangas,2026-11,9,90,VEREADOR(A),,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ouricangas
+BA,Sobradinho,prefeitura,2930774,fator,coletado,pm_sobradinho,2026-11,12,26,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_sobradinho
+BA,Várzea do Poço,prefeitura,2933109,fator,coletado,pm_varzeadopoco,2026-11,12,28,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_varzeadopoco
+BA,Wagner,prefeitura,2933406,fator,coletado,pm_wagner,2026-11,12,21,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_wagner

@@ -1,0 +1,9 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PB,Bom Sucesso,camara,2502300,dcsite,coletado,https://bomsucesso.pb.leg.br/transparenciafolha/,2025-05,5,42,VEREADOR (A); VEREADOR-PRESIDENTE,,2026-12-06,https://bomsucesso.pb.leg.br/transparenciafolha/
+PB,Brejo dos Santos,camara,2502904,dcsite,coletado,https://brejodossantos.pb.leg.br/transparenciafolha/,2026-06,12,108,VEREADOR,,2026-12-06,https://brejodossantos.pb.leg.br/transparenciafolha/index.php
+PB,Brejo dos Santos,prefeitura,2502904,dcsite,coletado,https://brejodossantos.pb.gov.br/transparenciafolha/,2025-01,7,7,PREFEITA,,2026-12-06,https://brejodossantos.pb.gov.br/transparenciafolha/
+PB,Catolé do Rocha,camara,2504306,dcsite,coletado,https://catoledorocha.pb.leg.br/transparenciafolha/,2026-06,12,156,VEREADOR; VEREADOR - PRESIDENTE,,2026-12-06,https://catoledorocha.pb.leg.br/transparenciafolha/
+PB,Mato Grosso,prefeitura,2509370,dcsite,coletado,https://matogrosso.pb.gov.br/transparenciafolha/,2026-11,12,24,PREFEITO (A); VICE-PREFEITO,,2026-12-06,https://matogrosso.pb.gov.br/transparenciafolha/
+PB,São José do Brejo do Cruz,prefeitura,2514651,dcsite,coletado,https://saojosedobrejodocruz.pb.gov.br/transparenciafolha/,2026-11,12,24,PREFEITO(A); VICE PREFEITO,,2026-12-06,https://saojosedobrejodocruz.pb.gov.br/transparenciafolha/
+RN,Antônio Martins,camara,2400901,dcsite,coletado,https://antoniomartins.rn.leg.br/transparenciafolha/,2026-02,1,9,VEREADOR,,2026-12-06,https://antoniomartins.rn.leg.br/transparenciafolha/
+RN,Macaíba,camara,2407104,dcsite,coletado,https://macaiba.rn.leg.br/transparenciafolha/,2026-11,12,205,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://macaiba.rn.leg.br/transparenciafolha/

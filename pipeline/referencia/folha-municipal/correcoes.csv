@@ -1680,7 +1680,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2922052,BA,Mulungu do Morro,prefeitura,outra:saatri.com.br,https://transparencia.mulungudomorro.ba.gov.br,o PNTP não avaliou; link achado no site da prefeitura (mulungudomorro.ba.gov.br); site e portal feitos pela saatri.com.br,2026-12-05
 2922102,BA,Mundo Novo,camara,site-camara,https://camarademundonovo.ba.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (camarademundonovo.ba.gov.br),2026-12-05
 2922854,BA,Nova Redenção,prefeitura,site-proprio,https://novaredencao.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (novaredencao.ba.gov.br),2026-12-05
-2923407,BA,Palmas de Monte Alto,camara,site-camara,https://cmpalmasdemontealto.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (cmpalmasdemontealto.ba.gov.br),2026-12-05
+2923407,BA,Palmas de Monte Alto,camara,laravelpessoal,https://cmpalmasdemontealto.ba.gov.br/transparencia/pessoal/folha-pagamento,o PNTP não avaliou; o site da Câmara é o portal Laravel /transparencia/pessoal (sem valores na folha em 06/12/2026),2026-12-06
 2923704,BA,Paratinga,prefeitura,site-proprio,https://paratinga.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (paratinga.ba.gov.br),2026-12-05
 2924678,BA,Piraí do Norte,prefeitura,site-proprio,https://piraidonorte.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (piraidonorte.ba.gov.br),2026-12-05
 2925402,BA,Potiraguá,prefeitura,site-proprio,https://potiragua.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (potiragua.ba.gov.br),2026-12-05

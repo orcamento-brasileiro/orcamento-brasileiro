@@ -969,7 +969,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2923308,BA,Ouriçangas,prefeitura,3473,True,True,outra:io.org.br,correção,https://transparencia.pmouricangas.ba.gov.br/homepage,www.pmouricangas.ba.gov.br
 2923357,BA,Ourolândia,camara,9053,True,True,outra:io.org.br,correção,https://transparencia.camaradeourolandia.ba.gov.br/folha-pagamento,https://www.camaradeourolandia.ba.gov.br/
 2923357,BA,Ourolândia,prefeitura,3484,True,True,outra:io.org.br,correção,https://transparencia.ourolandia.ba.gov.br/folha-pagamento,https://www.ourolandia.ba.gov.br/
-2923407,BA,Palmas de Monte Alto,camara,,,,site-camara,correção,https://cmpalmasdemontealto.ba.gov.br/transparencia,https://cmpalmasdemontealto.ba.gov.br/
+2923407,BA,Palmas de Monte Alto,camara,,,,laravelpessoal,correção,https://cmpalmasdemontealto.ba.gov.br/transparencia/pessoal/folha-pagamento,https://cmpalmasdemontealto.ba.gov.br/
 2923407,BA,Palmas de Monte Alto,prefeitura,3530,True,True,fator,assinatura,https://www.palmasdemontealto.ba.gov.br/transparencia,https://www.palmasdemontealto.ba.gov.br//
 2923506,BA,Palmeiras,camara,9110,True,False,outra:io.org.br,correção,https://www.camarapalmeiras.ba.gov.br/Account/Login?ReturnUrl=%2FHome,https://www.camarapalmeiras.ba.gov.br/Home
 2923506,BA,Palmeiras,prefeitura,3541,False,False,outra:io.org.br,correção,https://transparencia.palmeiras.ba.gov.br/homepage,https://transparencia.palmeiras.ba.gov.br/homepage

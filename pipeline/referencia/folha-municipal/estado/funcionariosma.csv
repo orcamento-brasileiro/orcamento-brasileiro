@@ -1,4 +1,31 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MA,Amarante do Maranhão,camara,2100600,funcionariosma,coletado,https://cmamarante.ma.gov.br/funcionarios,2026-08,12,144,VEREADOR,,2026-12-06,https://cmamarante.ma.gov.br/funcionarios
+MA,Amarante do Maranhão,prefeitura,2100600,funcionariosma,coletado,http://amarante.ma.gov.br/funcionarios-inforbyte,2026-11,12,24,0011 - VICE PREFEITO(A); 0072 - PREFEITO(A) MUNICIPAL,,2026-12-06,http://amarante.ma.gov.br/funcionarios-inforbyte
+MA,Arame,camara,2100956,funcionariosma,coletado,https://cmarame.ma.gov.br/funcionarios,2026-09,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://cmarame.ma.gov.br/funcionarios
 MA,Açailândia,camara,2100055,funcionariosma,coletado,https://www.cmacailandia.ma.gov.br/funcionarios,2026-11,12,202,VEREADOR,,2026-12-06,https://www.cmacailandia.ma.gov.br/funcionarios
+MA,Cajari,camara,2102507,funcionariosma,coletado,https://www.cmcajari.ma.gov.br/funcionarios,2026-06,12,132,VEREADOR,,2026-12-06,https://www.cmcajari.ma.gov.br/funcionarios
+MA,Campestre do Maranhão,prefeitura,2102556,funcionariosma,coletado,https://www.campestredomaranhao.ma.gov.br/funcionarios,2026-11,12,24,PREFEITO(A) MUNICIPAL; VICE-PREFEITO (A),,2026-12-06,https://www.campestredomaranhao.ma.gov.br/funcionarios
+MA,Capinzal do Norte,camara,2102754,funcionariosma,coletado,https://cmcapinzaldonorte.ma.gov.br/funcionarios,2026-08,12,109,VEREADOR,,2026-12-06,https://cmcapinzaldonorte.ma.gov.br/funcionarios
+MA,Cedral,prefeitura,2103109,funcionariosma,sem-consulta,,,,0,,a lista de meses da folha está vazia em https://www.cedral.ma.gov.br/funcionarios,2026-12-06,https://www.cedral.ma.gov.br/funcionarios
+MA,Cidelândia,camara,2103257,funcionariosma,coletado,https://www.cmcidelandia.ma.gov.br/funcionarios,2025-06,6,54,VEREADOR,,2026-12-06,https://www.cmcidelandia.ma.gov.br/funcionarios
+MA,Estreito,camara,2104057,funcionariosma,coletado,https://www.cmestreito.ma.gov.br/funcionarios,2026-11,12,156,VEREADOR,,2026-12-06,https://www.cmestreito.ma.gov.br/funcionarios
+MA,Formosa da Serra Negra,camara,2104099,funcionariosma,coletado,https://cmformosadaserranegra.ma.gov.br/funcionarios,2026-11,12,132,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://cmformosadaserranegra.ma.gov.br/funcionarios
+MA,Formosa da Serra Negra,prefeitura,2104099,funcionariosma,coletado,https://www.formosadaserranegra.ma.gov.br/funcionarios,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://www.formosadaserranegra.ma.gov.br/funcionarios
+MA,Governador Edison Lobão,camara,2104552,funcionariosma,coletado,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios,2026-10,12,132,VEREADOR,,2026-12-06,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios
+MA,Itinga do Maranhão,prefeitura,2105427,funcionariosma,coletado,https://www.itinga.ma.gov.br/funcionarios,2026-10,12,24,Prefeita; Vice-Prefeito,,2026-12-06,https://www.itinga.ma.gov.br/funcionarios
+MA,João Lisboa,prefeitura,2105500,funcionariosma,coletado,https://joaolisboa.ma.gov.br/funcionarios,2026-07,12,24,PREFEITO MUNICIPAL; VICE PREFEITO(A),,2026-12-06,https://joaolisboa.ma.gov.br/funcionarios
+MA,Lajeado Novo,prefeitura,2105989,funcionariosma,coletado,https://www.lajeadonovo.ma.gov.br/funcionarios,2026-11,12,24,PREFEITO(A); VICE PREFEITO(A),,2026-12-06,https://www.lajeadonovo.ma.gov.br/funcionarios
+MA,Nova Colinas,camara,2107258,funcionariosma,coletado,https://cmnovacolinas.ma.gov.br/funcionarios,2026-11,12,96,VEREADOR,,2026-12-06,https://cmnovacolinas.ma.gov.br/funcionarios
+MA,Penalva,prefeitura,2108306,funcionariosma,coletado,https://www.penalva.ma.gov.br/funcionarios,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://www.penalva.ma.gov.br/funcionarios
+MA,Porto Franco,camara,2109007,funcionariosma,coletado,https://www.cmportofranco.ma.gov.br/funcionarios,2026-11,12,130,VEREADOR PRESIDENTE; VEREADOR(A),,2026-12-06,https://www.cmportofranco.ma.gov.br/funcionarios
+MA,Presidente Sarney,prefeitura,2109270,funcionariosma,coletado,https://presidentesarney.ma.gov.br/funcionarios,2026-09,12,24,PREFEITO; Vice-Prefeito,,2026-12-06,https://presidentesarney.ma.gov.br/funcionarios
+MA,Ribamar Fiquene,prefeitura,2109551,funcionariosma,coletado,https://www.ribamarfiquene.ma.gov.br/funcionarios,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://www.ribamarfiquene.ma.gov.br/funcionarios
+MA,Santa Luzia,prefeitura,2110005,funcionariosma,coletado,https://santaluzia.ma.gov.br/funcionarios,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://santaluzia.ma.gov.br/funcionarios
+MA,Santa Luzia do Paruá,camara,2110039,funcionariosma,coletado,https://cmsantaluziadoparua.ma.gov.br/funcionarios,2026-09,12,172,VEREADOR,,2026-12-06,https://cmsantaluziadoparua.ma.gov.br/funcionarios
+MA,Santo Antônio dos Lopes,camara,2110302,funcionariosma,coletado,https://cmsantoantoniodoslopes.ma.gov.br/funcionarios,2026-11,12,108,VEREADOR,,2026-12-06,https://cmsantoantoniodoslopes.ma.gov.br/funcionarios
+MA,São João do Paraíso,camara,2111052,funcionariosma,coletado,https://cmsaojoaodoparaiso.ma.gov.br/funcionarios,2026-11,12,108,VEREADOR,,2026-12-06,https://cmsaojoaodoparaiso.ma.gov.br/funcionarios
+MA,São Pedro da Água Branca,camara,2111532,funcionariosma,coletado,https://www.cmsaopedrodaaguabranca.ma.gov.br/funcionarios,2026-10,12,108,VEREADOR,,2026-12-06,https://www.cmsaopedrodaaguabranca.ma.gov.br/funcionarios
+MA,São Pedro dos Crentes,prefeitura,2111573,funcionariosma,coletado,https://www.saopedrodoscrentes.ma.gov.br/funcionarios,2026-10,12,23,PREFEITO; VICE-PREFEITO,,2026-12-06,https://www.saopedrodoscrentes.ma.gov.br/funcionarios
+MA,Sítio Novo,camara,2111805,funcionariosma,coletado,https://www.sitionovo.ma.leg.br/funcionarios,2026-10,12,132,Vereador,,2026-12-06,https://www.sitionovo.ma.leg.br/funcionarios
 MA,Timon,camara,2112209,funcionariosma,coletado,https://timon.ma.leg.br/funcionarios,2026-10,12,275,VEREADOR,,2026-12-06,https://timon.ma.leg.br/funcionarios
 MA,Timon,prefeitura,2112209,funcionariosma,coletado,https://transparencia.timon.ma.gov.br/servidores-func,2026-08,12,22,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.timon.ma.gov.br/servidores-func

@@ -1,0 +1,5 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PI,Palmeira do Piauí,camara,2207405,cidadaopi,coletado,https://transparencia.palmeiradopiaui.pi.leg.br/cidadao/folhapagamento,2026-07,12,108,VEREADOR; VEREADOR - MEMBRO MESA,,2026-12-06,https://transparencia.palmeiradopiaui.pi.leg.br/cidadao/folhapagamento
+PI,Parnaguá,camara,2207603,cidadaopi,coletado,https://transparencia.parnagua.pi.leg.br/cidadao/folhapagamento,2026-05,6,55,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://transparencia.parnagua.pi.leg.br/cidadao/folhapagamento
+PI,Santa Filomena,camara,2209203,cidadaopi,coletado,https://transparencia.santafilomena.pi.leg.br/cidadao/folhapagamento,2026-01,12,108,VEREADOR (A); VEREADOR PRESIDENTE,,2026-12-06,https://transparencia.santafilomena.pi.leg.br/cidadao/folhapagamento
+PI,Sebastião Barros,camara,2210623,cidadaopi,coletado,https://transparencia.sebastiaobarros.pi.leg.br/cidadao/folhapagamento,2026-02,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://transparencia.sebastiaobarros.pi.leg.br/cidadao/folhapagamento

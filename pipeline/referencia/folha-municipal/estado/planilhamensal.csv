@@ -1,0 +1,7 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+GO,Goianésia,camara,5208608,planilha-mensal,coletado,https://acessoainformacao.camaragoianesia.go.gov.br/folha-de-pagamento-pd/,2026-12,12,182,VEREADOR; VEREADOR / PRESIDENTE DA CAMARA,,2026-12-06,https://acessoainformacao.camaragoianesia.go.gov.br/folha-de-pagamento-pd/
+MG,Inimutaba,camara,3131109,planilha-mensal,coletado,https://inimutaba.mg.leg.br/,2026-05,1,9,Vereador,,2026-12-06,https://inimutaba.mg.leg.br/
+MG,São Sebastião da Vargem Alegre,prefeitura,3164431,planilha-mensal,coletado,https://saosebastiaodavargemalegre.mg.gov.br/pessoal/folha-salarial,2026-09,12,24,Prefeito Municipal; Vice-prefeito,,2026-12-06,https://saosebastiaodavargemalegre.mg.gov.br/pessoal/folha-salarial
+PA,Ourilândia do Norte,camara,1505437,planilha-mensal,coletado,https://portal.ourilandiadonorte.pa.leg.br/folha-de-pagamento/export,2026-11,12,156,VEREADOR(A),,2026-12-06,https://portal.ourilandiadonorte.pa.leg.br/folha-de-pagamento
+SP,Itapeva,camara,3522406,planilha-mensal,coletado,https://www.camaraitapeva.sp.gov.br/site/transparencia/rh/remuneracao/lista/csv,2026-11,12,180,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://www.camaraitapeva.sp.gov.br/site/transparencia/rh/remuneracao
+SP,Pradópolis,camara,3540903,planilha-mensal,coletado,https://www.pradopolis.sp.leg.br/transparencia/recursos-humanos/relacao-nominal,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://www.pradopolis.sp.leg.br/transparencia/recursos-humanos/relacao-nominal

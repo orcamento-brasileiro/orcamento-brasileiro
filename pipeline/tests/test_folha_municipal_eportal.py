@@ -126,6 +126,10 @@ class TestEportal(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             ep.raiz("https://transparencia.exemplo.com.br/Colaborador")
 
+    def test_portal_no_dominio_do_orgao(self):
+        self.assertEqual(ep.raiz("https://transparencia.mogimirim.sp.gov.br/transparencia/Colaborador/Colaboradores"),
+                         "https://transparencia.mogimirim.sp.gov.br")
+
     def test_txt_nao_guarda_matricula_nem_admissao(self):
         r = ep.ler_txt(_txt([("ANA", "VEREADOR", "Agente Politico", "1.234,56", "1.000,00")], matricula=True)
                        .decode("cp1252"))

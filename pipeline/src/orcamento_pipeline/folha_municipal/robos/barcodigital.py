@@ -80,9 +80,15 @@ def item_do_link(link: str) -> str:
     return m.group(1) if m else ""
 
 
+# Os sites mais novos (06/12/2026: Ananás, Luzinópolis, Nova Olinda...) não trazem mais o VITE_API no HTML; a API
+# aparece nas imagens de pré-visualização: <meta property="og:image" content="https://api-<órgão>.barcodigital.com.br/api/publico/favicon">.
+_API_IMAGEM = re.compile(r"(https://api-[\w-]+\.barcodigital\.com\.br/api)/publico/")
+
+
 def api_do_site(base: str, http: Http) -> str:
     st, corpo = http.chamar(base + "/transparencia", None, {"Accept": "text/html,*/*"})
-    m = _API.search(corpo.decode("utf-8", "replace")) if st < 400 else None
+    pagina = corpo.decode("utf-8", "replace") if st < 400 else ""
+    m = _API.search(pagina) or _API_IMAGEM.search(pagina)
     if not m:
         raise SemConsulta(f"o site {base} não mostra a API da Barco Digital ({st})")
     return m.group(1).replace("\\/", "/").rstrip("/")

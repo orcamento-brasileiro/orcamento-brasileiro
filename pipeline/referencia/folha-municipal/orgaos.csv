@@ -7879,10 +7879,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4301503,RS,Augusto Pestana,prefeitura,427,True,True,outra:cidade360.cloud,endereço,https://webapp1-augustopestana.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://augustopestana.rs.gov.br/
 4301602,RS,Bagé,camara,6021,True,True,outra:dbseller.com.br,correção,https://transparencia.bage.rs.gov.br/api/folha_pagamentos,https://www.camvbage.rs.gov.br/
 4301602,RS,Bagé,prefeitura,452,True,True,outra:dbseller.com.br,correção,https://transparencia.bage.rs.gov.br/api/folha_pagamentos,https://www.bage.rs.gov.br/
-4301636,RS,Balneário Pinhal,camara,6039,True,True,site-proprio,endereço,http://45.181.135.34:22800/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://balneariopinhal.rs.leg.br/
-4301636,RS,Balneário Pinhal,prefeitura,470,True,True,site-proprio,endereço,http://45.181.135.34:22800/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://balneariopinhal.rs.gov.br/
-4301958,RS,Barra Funda,camara,6104,True,True,site-proprio,endereço,https://transparencia.barrafunda.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camarabarrafunda.rs.gov.br/site
-4301958,RS,Barra Funda,prefeitura,535,True,True,site-proprio,endereço,https://transparencia.barrafunda.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.barrafunda.rs.gov.br/
+4301636,RS,Balneário Pinhal,camara,6039,True,True,tche,correção,http://45.181.135.34:22800/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://balneariopinhal.rs.leg.br/
+4301636,RS,Balneário Pinhal,prefeitura,470,True,True,tche,correção,http://45.181.135.34:22800/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://balneariopinhal.rs.gov.br/
+4301958,RS,Barra Funda,camara,6104,True,True,tche,correção,https://transparencia.barrafunda.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camarabarrafunda.rs.gov.br/site
+4301958,RS,Barra Funda,prefeitura,535,True,True,tche,correção,https://transparencia.barrafunda.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.barrafunda.rs.gov.br/
 4301859,RS,Barra do Guarita,camara,6093,True,True,ipm,endereço,https://barradoguarita.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://www.camarabarradoguarita.rs.gov.br/
 4301859,RS,Barra do Guarita,prefeitura,524,True,True,ipm,endereço,https://barradoguarita.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://barradoguarita.atende.net/cidadao
 4301875,RS,Barra do Quaraí,camara,6098,True,False,betha,assinatura,https://www.barradoquarai.rs.leg.br/transparencia/recursos-humanos/demonstrativo-cargos-padroes-e-vencimentos,https://www.barradoquarai.rs.leg.br/
@@ -8022,7 +8022,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4305207,RS,Cerro Largo,camara,6803,True,True,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento-contratos/31UmxuPIjBA=?ano=2026&mes=4&entidade=2&tipoFolhaFiltro=5&tipocontrato=null&situacao-contrato=null&mes=4,https://www.camaracerrolargo.rs.gov.br/
 4305207,RS,Cerro Largo,prefeitura,1234,True,True,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento-contratos/4b!dSkwz8x8=?ano=2026&mes=4&entidade=0&tipoFolhaFiltro=5&tipocontrato=null&situacao-contrato=null&mes=4,https://www.cerrolargo.rs.gov.br/site
 4305306,RS,Chapada,camara,,,,outra:cespro.com.br,correção,https://camarachapada.rs.gov.br/pt-br,https://camarachapada.rs.gov.br/pt-br
-4305306,RS,Chapada,prefeitura,,,,site-proprio,correção,https://portal.chapada.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wtransparencia,https://chapada.rs.gov.br/
+4305306,RS,Chapada,prefeitura,,,,tche,correção,https://portal.chapada.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://chapada.rs.gov.br/
 4305355,RS,Charqueadas,camara,,,,outra:cespro.com.br,correção,https://charqueadas.rs.leg.br/servidores,https://charqueadas.rs.leg.br/
 4305355,RS,Charqueadas,prefeitura,,,,site-proprio,correção,https://www.charqueadas.rs.gov.br/,https://www.charqueadas.rs.gov.br/
 4305371,RS,Charrua,camara,6826,True,True,outra:multi24h.com.br,correção,http://143.255.0.18:8080/multi24/sistemas/transparencia/index.php?secao=servidores_salarios&action=consultar&ano=2025&mes=2&id_entidade_salario=5&nome_servidor=&cargo_servidor=,https://camaracharrua.rs.gov.br/
@@ -8047,8 +8047,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4305801,RS,Constantina,prefeitura,1369,True,True,betha,endereço,https://transparencia.betha.cloud/#/159QqGVl71_EB_c3xVJKdg==/consulta/87772,https://constantina.rs.gov.br/
 4305835,RS,Coqueiro Baixo,camara,6943,True,True,outra:multi24h.com.br,correção,https://multi24.coqueirobaixo.rs.gov.br/multi24/sistemas/transparencia/index?secao=servidores_salarios&action=consultar&entidade=1&ano=2026&mes=4&id_entidade_salario=29&nome_servidor=&cargo_servidor=&tipo_salario=,https://coqueirobaixo.rs.leg.br/
 4305835,RS,Coqueiro Baixo,prefeitura,1374,True,True,outra:multi24h.com.br,correção,https://multi24.coqueirobaixo.rs.gov.br/multi24/sistemas/transparencia/?entidade=1&secao=servidores_salarios,https://coqueirobaixo.rs.gov.br/
-4305850,RS,Coqueiros do Sul,camara,6944,True,True,site-proprio,endereço,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.leg.br/
-4305850,RS,Coqueiros do Sul,prefeitura,1375,True,True,site-proprio,endereço,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.gov.br/
+4305850,RS,Coqueiros do Sul,camara,6944,True,True,tche,correção,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.leg.br/
+4305850,RS,Coqueiros do Sul,prefeitura,1375,True,True,tche,correção,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.gov.br/
 4305871,RS,Coronel Barros,camara,6965,True,True,outra:cidade360.cloud,correção,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.coronelbarros.rs.leg.br/
 4305871,RS,Coronel Barros,prefeitura,1396,True,True,outra:cidade360.cloud,endereço,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.coronelbarros.rs.gov.br/
 4305900,RS,Coronel Bicaco,camara,,,,ipm,correção,https://camaraigrejinha.atende.net/,https://camaraigrejinha.atende.net/
@@ -8105,8 +8105,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4306809,RS,Encantado,prefeitura,1659,True,True,outra:multi24h.com.br,endereço,https://encantado.multi24h.com.br/multi24/sistemas/transparencia/index?entidade=1&secao=servidores_salarios,https://www.encantado.rs.gov.br/
 4306908,RS,Encruzilhada do Sul,camara,7231,True,True,outra:cidade360.cloud,endereço,https://webapp1-encruzilhadadosul.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=3,https://www.encruzilhadadosul.rs.leg.br/
 4306908,RS,Encruzilhada do Sul,prefeitura,1662,True,True,outra:cidade360.cloud,endereço,https://webapp1-encruzilhadadosul.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.encruzilhadadosul.rs.gov.br/
-4306924,RS,Engenho Velho,camara,7238,True,True,site-proprio,endereço,https://transparencia.engenhovelho.rs.gov.br:8443/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wtransparencia,https://www.engenhovelho.rs.leg.br/
-4306924,RS,Engenho Velho,prefeitura,1669,True,True,site-proprio,endereço,https://transparencia.engenhovelho.rs.gov.br:8443/TransparenciaJavaEnvironment/com.tche.transparencia.wtransparencia,https://engenhovelho.rs.gov.br/
+4306924,RS,Engenho Velho,camara,7238,True,True,tche,correção,https://transparencia.engenhovelho.rs.gov.br:8443/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.engenhovelho.rs.leg.br/
+4306924,RS,Engenho Velho,prefeitura,1669,True,True,tche,correção,https://transparencia.engenhovelho.rs.gov.br:8443/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://engenhovelho.rs.gov.br/
 4306957,RS,Entre Rios do Sul,camara,7245,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.camara.entreriosdosul-rs/Pessoal_Legislativo.ASPX,https://www.cmentreriosdosul.rs.gov.br/site/
 4306957,RS,Entre Rios do Sul,prefeitura,1676,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.entreriosdosul-rs/Pessoal_Executivo.ASPX,https://entreriosdosul.rs.gov.br/
 4306932,RS,Entre-Ijuís,camara,,,,outra:cidade360.cloud,correção,https://webapp1-entreijuis.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,
@@ -8363,8 +8363,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4312807,RS,Nova Araçá,prefeitura,3293,True,True,outra:cittaweb.com.br,endereço,https://novaaraca.cittaweb.com.br/citta/#/transparencia/pessoal/folhaFuncao/servidores,https://www.novaaraca.rs.gov.br/
 4312906,RS,Nova Bassano,camara,8866,True,True,outra:multi24h.com.br,endereço,https://novabassano.multi24h.com.br/multi24/sistemas/transparencia/?secao=servidores_salarios&action=consultar&entidade=1&ano=2026&mes=5&id_entidade_salario=2&nome_servidor=&cargo_servidor=&tipo_salario=,https://www.novabassano.rs.leg.br/
 4312906,RS,Nova Bassano,prefeitura,3297,True,True,outra:multi24h.com.br,endereço,https://novabassano.multi24h.com.br/multi24/sistemas/transparencia/?secao=servidores_salarios&action=consultar&entidade=1&ano=2026&mes=4&id_entidade_salario=&nome_servidor=&cargo_servidor=&tipo_salario=,https://www.novabassano.rs.gov.br/
-4312955,RS,Nova Boa Vista,camara,8868,True,True,site-proprio,endereço,https://portal.novaboavista.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camaranovaboavista.rs.gov.br/
-4312955,RS,Nova Boa Vista,prefeitura,3299,True,True,site-proprio,endereço,https://portal.novaboavista.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://novaboavista.rs.gov.br/pt_BR
+4312955,RS,Nova Boa Vista,camara,8868,True,True,tche,correção,https://portal.novaboavista.rs.gov.br/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camaranovaboavista.rs.gov.br/
+4312955,RS,Nova Boa Vista,prefeitura,3299,True,True,tche,correção,https://portal.novaboavista.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://novaboavista.rs.gov.br/pt_BR
 4313003,RS,Nova Bréscia,camara,8871,True,True,outra:multi24h.com.br,correção,https://multi24.novabrescia.rs.gov.br/multi24/sistemas/transparencia/?secao=servidores_salarios&action=consultar&entidade=1&ano=2026&mes=4&id_entidade_salario=2&nome_servidor=&cargo_servidor=&tipo_salario=,https://novabrescia.rs.leg.br/
 4313003,RS,Nova Bréscia,prefeitura,3302,True,True,outra:multi24h.com.br,correção,https://multi24.novabrescia.rs.gov.br/multi24/sistemas/transparencia/?secao=servidores_salarios&action=consultar&entidade=1&ano=2026&mes=4&id_entidade_salario=&nome_servidor=&cargo_servidor=&tipo_salario=,https://novabrescia.rs.gov.br/
 4313011,RS,Nova Candelária,camara,8876,False,False,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento/GMvFw!hlIjY=?entidade=2,https://camaranovacandelaria.rs.gov.br/site
@@ -8387,8 +8387,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4313359,RS,Nova Roma do Sul,prefeitura,3370,True,True,outra:cidade360.cloud,endereço,https://webapp1-novaromadosul.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.novaromadosul.rs.gov.br/
 4313375,RS,Nova Santa Rita,camara,8945,True,True,ipm,endereço,https://camaranovasantarita.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://novasantarita.rs.leg.br/
 4313375,RS,Nova Santa Rita,prefeitura,3376,True,True,ipm,endereço,https://novasantarita.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://novasantarita.atende.net/cidadao
-4313490,RS,Novo Barreiro,camara,8964,True,True,site-proprio,endereço,http://server.novobarreiro.rs.gov.br:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camaranovobarreiro.rs.gov.br/
-4313490,RS,Novo Barreiro,prefeitura,3395,True,True,site-proprio,endereço,http://server.novobarreiro.rs.gov.br:8080/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.novobarreiro.rs.gov.br/portal/
+4313490,RS,Novo Barreiro,camara,8964,True,True,tche,correção,http://server.novobarreiro.rs.gov.br:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camaranovobarreiro.rs.gov.br/
+4313490,RS,Novo Barreiro,prefeitura,3395,True,True,tche,correção,http://server.novobarreiro.rs.gov.br:8080/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.novobarreiro.rs.gov.br/portal/
 4313391,RS,Novo Cabrais,camara,8966,True,True,outra:cidade360.cloud,endereço,https://webapp1-novocabrais.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://camaranovocabrais.rs.gov.br/
 4313391,RS,Novo Cabrais,prefeitura,3397,True,True,outra:cidade360.cloud,endereço,https://webapp1-novocabrais.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://novocabrais.rs.gov.br/
 4313409,RS,Novo Hamburgo,camara,8969,True,True,outra:dbseller.com.br,correção,https://transparenciarh.camaranh.rs.gov.br/api/folha_pagamentos,https://portal.camaranh.rs.gov.br/pm3
@@ -8463,7 +8463,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4314787,RS,Ponte Preta,camara,9492,True,True,site-proprio,endereço,https://sistema.pontepreta.rs.gov.br:8282/sys523/publico/remuneracao.xhtml,https://www.camarapontepreta.rs.gov.br/site/
 4314787,RS,Ponte Preta,prefeitura,3923,True,True,site-proprio,endereço,https://sistema.pontepreta.rs.gov.br:8282/sys523/publico/remuneracaoFG.xhtml,https://www.pontepreta.rs.gov.br/site/
 4314779,RS,Pontão,camara,9484,True,True,site-proprio,endereço,https://cmpontao.rs.gov.br/pt-br/remuneracao-nominal-autoridade-servidor,www.cmpontao.com.br
-4314779,RS,Pontão,prefeitura,3915,True,False,site-proprio,endereço,https://portal.pontao.rs.gov.br:8443/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://pontao.rs.gov.br/
+4314779,RS,Pontão,prefeitura,3915,True,False,tche,correção,https://portal.pontao.rs.gov.br:8443/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://pontao.rs.gov.br/
 4314902,RS,Porto Alegre,camara,9515,True,False,outra:admrh.inf.br,endereço,https://cmpoatransparencia.admrh.inf.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.camarapoa.rs.gov.br/
 4314902,RS,Porto Alegre,prefeitura,3946,True,True,portoalegre,correção,https://portaltransparenciapmpa.procempa.com.br/portalpmpa/fpRemuneracaoPesquisa.do?viaMenu=true,https://prefeitura.poa.br/
 4315008,RS,Porto Lucena,camara,,,,outra:softcam.com.br,correção,https://www.camaraportolucena.rs.gov.br/imprensa/transparencia/Audiencia-Publica/1/2026,https://www.camaraportolucena.rs.gov.br/
@@ -8521,7 +8521,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4316105,RS,Ronda Alta,camara,9837,True,True,outra:digifred.net.br,endereço,https://sim.digifred.net.br/cmrondaalta/contas/relatorios/quadro_salario_servidores,https://www.rondaalta.rs.leg.br/
 4316105,RS,Ronda Alta,prefeitura,4268,True,True,outra:digifred.net.br,endereço,https://sim.digifred.net.br/rondaalta/contas/relatorios/quadro_salarios,https://www.rondaalta.rs.gov.br/site
 4316204,RS,Rondinha,camara,9838,False,False,site-camara,correção,https://rondinha.rs.leg.br/servidores,https://rondinha.rs.leg.br/
-4316204,RS,Rondinha,prefeitura,4269,False,False,site-proprio,correção,http://200.71.123.65:8081/TransparenciaJavaEnvironment/servlet/com.tche.transparencia.wtransparencia,https://www.rondinha.rs.gov.br/site
+4316204,RS,Rondinha,prefeitura,4269,False,False,tche,correção,http://200.71.123.65:8081/TransparenciaJavaEnvironment/servlet/com.tche.transparencia.wfolha,https://www.rondinha.rs.gov.br/site
 4316303,RS,Roque Gonzales,camara,9843,True,True,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento/ZfmY4bzZc8M=?entidade=null,https://www.camararoquegonzales.rs.gov.br/site
 4316303,RS,Roque Gonzales,prefeitura,4274,True,True,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento/N96lpqfocyU=?entidade=0,https://www.roquegonzales.rs.gov.br/site
 4316402,RS,Rosário do Sul,camara,9850,True,True,outra:cidade360.cloud,endereço,https://webapp1-rosariodosul.cidade360.cloud/pronimtb_cm/,https://www.camararosariodosul.rs.gov.br/
@@ -8569,8 +8569,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4317707,RS,Santo Antônio das Missões,prefeitura,4541,True,True,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento/jaGdIFmo9Ec=?entidade=0,https://www.santoantoniodasmissoes.rs.gov.br/site
 4317558,RS,Santo Antônio do Palma,camara,10129,True,True,outra:cittaweb.com.br,endereço,https://cmpalma.cittaweb.com.br/citta/#/transparencia/pessoal/folhaLotacao/servidores,https://santoantoniodopalma.rs.leg.br/
 4317558,RS,Santo Antônio do Palma,prefeitura,4560,True,True,outra:cittaweb.com.br,endereço,https://palma.cittaweb.com.br/citta/#/transparencia/pessoal/folhaLotacao,http://www.pmpalma.com.br/
-4317756,RS,Santo Antônio do Planalto,camara,10132,True,True,site-proprio,endereço,http://177.22.83.194:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://cmstoaplanalto.rs.gov.br/pt-br
-4317756,RS,Santo Antônio do Planalto,prefeitura,4563,True,True,site-proprio,endereço,http://177.22.83.194:8087/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://santoantoniodoplanalto.rs.gov.br/
+4317756,RS,Santo Antônio do Planalto,camara,10132,True,True,tche,correção,http://177.22.83.194:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://cmstoaplanalto.rs.gov.br/pt-br
+4317756,RS,Santo Antônio do Planalto,prefeitura,4563,True,True,tche,correção,http://177.22.83.194:8087/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://santoantoniodoplanalto.rs.gov.br/
 4317806,RS,Santo Augusto,camara,10139,True,True,ipm,endereço,https://camarasantoaugusto.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.santoaugusto.rs.leg.br/
 4317806,RS,Santo Augusto,prefeitura,4570,True,True,ipm,endereço,https://santoaugusto.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://santoaugusto.rs.gov.br/
 4317905,RS,Santo Cristo,camara,10140,True,True,abase,endereço,https://transparencia.abase.com.br/folha-de-pagamento/VE4Gpf27TeQ=?entidade=2,https://www.camarasantocristo.rs.gov.br/site
@@ -8583,8 +8583,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4319901,RS,Sapiranga,prefeitura,4928,True,True,site-proprio,endereço,https://transparencia.sapiranga.rs.gov.br/#/folha-pagamento,https://www.sapiranga.rs.gov.br/
 4320008,RS,Sapucaia do Sul,camara,,,,outra:multi24h.com.br,correção,https://sapucaiadosul.multi24h.com.br/multi24/sistemas/transparencia/index?entidade=1&secao=servidores_salarios,https://www.cmsapucaiadosul.rs.gov.br/
 4320008,RS,Sapucaia do Sul,prefeitura,,,,outra:multi24h.com.br,correção,https://sapucaiadosul.multi24h.com.br/multi24/sistemas/portal/?atalho=consulta-debitos-deslogado&base=1,https://www.sapucaiadosul.rs.gov.br/
-4320107,RS,Sarandi,camara,10505,True,True,site-proprio,endereço,http://177.70.69.227:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://sarandi.rs.leg.br/
-4320107,RS,Sarandi,prefeitura,4936,True,True,site-proprio,endereço,http://177.70.69.227:8080/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://sarandi.rs.gov.br/
+4320107,RS,Sarandi,camara,10505,True,True,tche,correção,http://177.70.69.227:8080/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://sarandi.rs.leg.br/
+4320107,RS,Sarandi,prefeitura,4936,True,True,tche,correção,http://177.70.69.227:8080/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://sarandi.rs.gov.br/
 4320206,RS,Seberi,camara,10524,True,True,ipm,endereço,https://camaraseberi.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://camaraseberi.atende.net/
 4320206,RS,Seberi,prefeitura,4955,True,True,ipm,endereço,https://seberi.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://seberi.atende.net/cidadao
 4320230,RS,Sede Nova,prefeitura,,,,ipm,correção,https://sedenova.atende.net/transparencia/,https://sedenova.atende.net/
@@ -8628,7 +8628,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4318408,RS,São Jerônimo,prefeitura,4678,True,True,betha,endereço,https://transparencia.betha.cloud/#/hxYoKDV5KXWMsm61pHa6Aw==/consulta/185834,https://www.saojeronimo.rs.gov.br/
 4318440,RS,São Jorge,camara,10305,True,True,outra:cittaweb.com.br,endereço,https://cmsaojorge.cittaweb.com.br/citta/#/transparencia/pessoal/folhaFuncao,https://www.camarasaojorge.rs.gov.br/
 4318440,RS,São Jorge,prefeitura,4736,True,True,outra:cittaweb.com.br,endereço,https://saojorge.cittaweb.com.br/citta/#/transparencia/pessoal/remuneracaoCargo,https://saojorge.rs.gov.br/index.php
-4318457,RS,São José das Missões,camara,10318,True,True,site-proprio,endereço,https://www.camarasjm.rs.gov.br/tabela-de-cargos/,https://www.camarasjm.rs.gov.br/
+4318457,RS,São José das Missões,camara,10318,True,True,tche,correção,http://200.71.123.95:8082/TransparenciaJavaEnvironmentCM/com.tche.transparencia.wfolha,https://www.camarasjm.rs.gov.br/
 4318457,RS,São José das Missões,prefeitura,4749,True,False,site-proprio,endereço,https://saojosedasmissoes.rs.gov.br/salario/,https://saojosedasmissoes.rs.gov.br/
 4318465,RS,São José do Herval,camara,,,,outra:cidade360.cloud,correção,https://webapp1-saojosedoherval.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,
 4318465,RS,São José do Herval,prefeitura,,,,outra:cidade360.cloud,correção,https://webapp1-saojosedoherval.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,

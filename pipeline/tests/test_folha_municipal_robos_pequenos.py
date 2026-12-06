@@ -288,6 +288,10 @@ class TestApis(unittest.TestCase):
         self.assertEqual(rhsys.cargo_pelo_nome("VEREADOR", "OUTRO", eleitos), "VEREADOR")
         self.assertEqual(rhsys.cargo_pelo_nome("PREFEITO MUNICIPAL", "OUTRO", eleitos), "PREFEITO MUNICIPAL")
 
+    def test_rhsys_tls_como_o_urllib(self):
+        # Passo Fundo: o WAF responde 403 a um ClientHello sem a autenticação pós-handshake
+        self.assertTrue(rhsys.TLS.post_handshake_auth)
+
     def test_rhsys_com_captcha(self):
         s = SessaoFalsa({"check-config": json.dumps({"exigeCaptcha": "S"}), "rhsysportaltransp/": "<html></html>"})
         with self.assertRaisesRegex(SemConsulta, "captcha"):

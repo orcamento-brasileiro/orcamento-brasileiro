@@ -124,9 +124,12 @@ class Megasoft:
         return {k: self.um(**p) for k, p in pedidos.items()}  # um de cada vez, com a pausa do Http
 
     def ultimo_megasoft(self) -> tuple[int, int] | None:
-        """A API exige ano e mês: volta do mês atual até achar um mês com folha paga."""
-        for ano, mes in _antes(self.hoje.year, self.hoje.month, 4):
-            r = self.um("megasoft/servidores", ano=str(ano), mes=f"{mes:02d}", pagina=1, tamanhoDaPagina=5) or {}
+        """A API exige ano e mês: volta do mês atual até achar um mês com folha paga.
+
+        Até 12 meses, e olhando 50 registros: a Câmara de Águas Lindas de Goiás (06/12/2026) tinha a última folha
+        "PAGO" em 07/2026, e nela os primeiros registros ainda vinham "NÃO PAGO"."""
+        for ano, mes in _antes(self.hoje.year, self.hoje.month, 12):
+            r = self.um("megasoft/servidores", ano=str(ano), mes=f"{mes:02d}", pagina=1, tamanhoDaPagina=50) or {}
             if any(x.get("situacaoPagamento") == "PAGO" for x in r.get("registros") or []):
                 return ano, mes
         return None

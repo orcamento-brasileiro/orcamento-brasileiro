@@ -126,6 +126,26 @@ class TestGeoSiap(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             geosiap.coletar(_orgao(), 1, geosiap.GeoSiap(HttpFalso(pagina=so_pref)))
 
+    def test_entidade_sem_mes_publicado(self):
+        class SemMeses(HttpFalso):
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                if "combo_competencia" in url:
+                    return 200, b"</optgroup>"
+                return super().chamar(url, corpo, cabecalhos)
+
+        with self.assertRaisesRegex(SemConsulta, "nenhum mês de remuneração"):
+            geosiap.coletar(_orgao(), 2, geosiap.GeoSiap(SemMeses()))
+
+    def test_folha_da_camara_sem_vereador(self):
+        class SoServidores(HttpFalso):
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                if corpo and corpo.get("ds_schema") == "1|entidade002":
+                    return 200, folha([_tr("ASSESSOR", "Assessor Parlamentar", "Comissionado", "3.915,52")])
+                return super().chamar(url, corpo, cabecalhos)
+
+        with self.assertRaisesRegex(SemConsulta, "não traz nenhum vereador"):
+            geosiap.coletar(_orgao(), 2, geosiap.GeoSiap(SoServidores()))
+
     def test_partes(self):
         self.assertEqual(geosiap.base_do_link("http://cm.geosiap.net.br:8080//cm/websis/portal_transparencia/"
                                               "financeiro/contas_publicas/index.php?consulta=x"),

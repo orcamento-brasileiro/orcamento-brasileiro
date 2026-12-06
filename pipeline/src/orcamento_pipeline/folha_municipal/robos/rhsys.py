@@ -21,13 +21,21 @@ from __future__ import annotations
 
 import json
 import re
+import ssl
 import urllib.parse
 
-from ...fontes import CONTEXTO_TLS   # a raiz Sectigo R46 (Câmara de Caxias do Sul) não está na lista do macOS
+import certifi
+
 from ..comum import SemConsulta, eleitos_2024, mandato, so_letras
 from ._mensal import DO_ORGAO, Sessao, num, percorrer
 
 EMPRESAS = ("outra:admrh.inf.br", "outra:thema.cloud")
+# A lista de raízes da Mozilla (certifi): a raiz Sectigo R46 (Câmara de Caxias do Sul) não está na do macOS. Com as
+# mesmas opções do contexto padrão do urllib (ALPN http/1.1 e autenticação pós-handshake): o WAF da Prefeitura de Passo
+# Fundo (SafeLine) responde 403 a um ClientHello sem a extensão de pós-handshake, e 200 ao do urllib comum.
+TLS = ssl.create_default_context(cafile=certifi.where())
+TLS.set_alpn_protocols(["http/1.1"])
+TLS.post_handshake_auth = True
 BUSCA = {"prefeitura": ("PREFEIT",), "camara": ("VEREAD",)}
 
 
@@ -65,7 +73,7 @@ def bruto_liquido(valores: dict) -> tuple[float | None, float | None]:
 
 class Portal:
     def __init__(self, base_url: str, s: Sessao | None = None):
-        self.base, self.s = base_url, s or Sessao(cabecalhos={"Accept": "application/json"}, tls=CONTEXTO_TLS)
+        self.base, self.s = base_url, s or Sessao(cabecalhos={"Accept": "application/json"}, tls=TLS)
         self.com_tipo = True
 
     def api(self, caminho: str, params: dict | None = None):

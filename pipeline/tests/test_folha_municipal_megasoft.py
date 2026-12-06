@@ -87,6 +87,22 @@ class Megasoft(unittest.TestCase):
         self.assertEqual(pedidos, {"3", "2", "30"})  # nunca o assessor
         self.assertTrue(all(c is None or "User-Agent" not in c for c in http.cabecalhos))  # o UA do comum
 
+    def test_ultimo_pago_ha_meses_e_no_meio_da_lista(self):
+        # Câmara de Águas Lindas de Goiás: de 08 a 12/2026 tudo "NÃO PAGO"; em 07/2026 o "PAGO" vem no 7º registro
+        class Http(HttpFalso):
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                q = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
+                if "codigoDoCargo" not in q and "ano" in q:
+                    self.urls.append(url)
+                    regs = [{"situacaoPagamento": "NÃO PAGO"}] * 6
+                    if (q["ano"], q["mes"]) == ("2026", "07"):
+                        regs.append({"situacaoPagamento": "PAGO"})
+                    return 200, json.dumps({"total": 40, "registros": regs[:int(q["tamanhoDaPagina"])]}).encode()
+                return super().chamar(url, corpo, cabecalhos)
+
+        m = ms.Megasoft("camarafeijo", Http())
+        self.assertEqual(m.ultimo_megasoft(), (2026, 7))
+
     def test_site_da_cidade_cita_o_portal(self):
         site = "https://almas.to.leg.br/transparencia/recursos-humanos/relacao"
         http = HttpFalso({site: '<a href="https://camaraalmas.megasofttransparencia.com.br/orgaos-e-servidores/'

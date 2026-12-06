@@ -170,9 +170,10 @@ IDENTIFICACAO = re.compile(r"preencha abaixo os dados pessoais de identifica|"
 
 # Os títulos de coluna mudam um pouco entre as páginas e as versões do portal.
 # Na Câmara de Mauá não há "Remuneração Bruta": há "Fixa" e "Eventual" (fixa + eventual − desconto = líquida), e
-# uma coluna "Tipo Folha" ("Pagamento").
+# uma coluna "Tipo Folha" ("Pagamento"). Na Prefeitura de Salto o bruto se chama "Proventos" (proventos − desconto =
+# líquida).
 COLUNAS = {"nome": ("SERVIDOR", "NOME"), "cargo": ("CARGO ATUAL", "CARGO"), "matricula": ("MATRICULA",),
-           "bruto": ("REMUNERACAO BRUTA", "VALOR BRUTO"), "fixa": ("REMUNERACAO FIXA",),
+           "bruto": ("REMUNERACAO BRUTA", "VALOR BRUTO", "PROVENTOS"), "fixa": ("REMUNERACAO FIXA",),
            "eventual": ("REMUNERACAO EVENTUAL",), "liquido": ("REMUNERACAO LIQUIDA", "VALOR LIQUIDO"),
            "tipo": ("TIPO FOLHA",)}
 

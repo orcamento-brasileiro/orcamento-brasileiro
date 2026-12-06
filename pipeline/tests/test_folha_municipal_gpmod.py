@@ -190,6 +190,13 @@ class TestLeitura(unittest.TestCase):
         self.assertEqual((gpmod._bruto(ln), ln["liquido"], ln["tipo"]), (11939.38, "R$4.968,19", "Pagamento"))
         self.assertNotIn("desconto", ln)
 
+    def test_bruto_chamado_proventos(self):
+        pag = ('<table class="a-IRR-table"><tr><th>Matricula</th><th>Servidor</th><th>Cargo Atual</th>'
+               "<th>Proventos</th><th>Desconto</th><th>Remuneração Líquida</th></tr><tr ><td>1</td><td>ANA</td>"
+               "<td>998-PREFEITO</td><td>R$22.000,00</td><td>R$5.857,62</td><td>R$16.142,38</td></tr></table>")
+        ln = gpmod._tabela(pag)[0]
+        self.assertEqual((gpmod._bruto(ln), ln["liquido"]), (22000.0, "R$16.142,38"))
+
     def test_titulo_de_coluna_ordenada(self):
         pag = ('<table class="a-IRR-table"><tr><th>Matricula Crescente</th><th>Servidor</th><th>Cargo Atual</th>'
                "<th>Remuneração Bruta</th><th>Remuneração Líquida</th></tr><tr ><td>1</td><td>ANA</td>"

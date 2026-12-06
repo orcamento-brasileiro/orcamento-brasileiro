@@ -7803,11 +7803,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1400175,RR,Cantá,camara,6607,False,False,fiorilli,correção,https://canta.scpiweb.com.br/TransparenciaCamara/,https://www.canta.rr.leg.br/
 1400175,RR,Cantá,prefeitura,1038,True,True,fiorilli,endereço,https://canta.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://canta.rr.gov.br/
 1400209,RR,Caracaraí,camara,6655,True,False,outra:file,endereço,file:///C:/Users/jmariane/Downloads/REMUNERACAO%20NOMINAL%20CARGOS%20E%20FUNCOES-2.pdf,https://www.caracarai.rr.leg.br/
-1400209,RR,Caracaraí,prefeitura,1086,True,False,site-proprio,endereço,https://portal.caracarai.rr.gov.br/recursos-humanos/servidores-e-remuneracao,https://www.caracarai.rr.gov.br
+1400209,RR,Caracaraí,prefeitura,1086,True,False,gestorgov,correção,https://portal.caracarai.rr.gov.br/recursos-humanos/servidores-e-remuneracao,https://www.caracarai.rr.gov.br
 1400233,RR,Caroebe,camara,6714,True,True,site-proprio,endereço,https://transparencia.camaracaroebe.rr.gov.br/servidores/,https://camaracaroebe.rr.gov.br/
 1400233,RR,Caroebe,prefeitura,1145,False,False,fiorilli,correção,https://caroebe.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://caroebe.rr.gov.br/
 1400282,RR,Iracema,camara,,,,interlegis,correção,https://www.iracema.rr.leg.br:443/,https://www.iracema.rr.leg.br:443/
-1400282,RR,Iracema,prefeitura,2256,True,True,site-proprio,endereço,https://portal.iracema.rr.gov.br/recursos-humanos/servidores-e-remuneracao,https://portal.iracema.rr.gov.br/
+1400282,RR,Iracema,prefeitura,2256,True,True,gestorgov,correção,https://portal.iracema.rr.gov.br/recursos-humanos/servidores-e-remuneracao,https://portal.iracema.rr.gov.br/
 1400308,RR,Mucajaí,camara,8770,True,False,interlegis,correção,https://www.mucajai.rr.leg.br/transparencia/recursos-humanos,www.mucajai.rr.leg.br
 1400308,RR,Mucajaí,prefeitura,3201,True,True,fiorilli,correção,http://45.232.39.219:5025/transparencia/?AcessoIndividual=LnkServidores,https://mucajai.rr.gov.br/
 1400407,RR,Normandia,camara,8844,True,False,site-proprio,endereço,https://transparencia.camaranormandia.rr.gov.br/servidores-2/,https://camaranormandia.rr.gov.br/

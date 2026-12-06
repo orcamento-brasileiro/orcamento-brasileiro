@@ -6131,7 +6131,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2205300,PI,Jerumenha,prefeitura,2574,False,False,fora-do-ar,visita,https://transparencia.jerumenha.pi.gov.br/jerumenha/servidores,https://transparencia.jerumenha.pi.gov.br/jerumenha
 2205409,PI,Joaquim Pires,camara,8169,False,False,site-camara,endereço,https://www.joaquimpires.pi.leg.br/transparencia?tab=folha&id_repre=8&id_rep=8,https://www.joaquimpires.pi.leg.br/
 2205409,PI,Joaquim Pires,prefeitura,2600,False,False,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=4d1eb0be3b50f7750c080c9809030016e4078f16,https://www.joaquimpires.pi.gov.br/
-2205458,PI,Joca Marques,camara,8172,False,False,site-camara,endereço,https://jocamarques.pi.leg.br/servidores-folha/,https://jocamarques.pi.leg.br/
+2205458,PI,Joca Marques,camara,8172,False,False,sem-consulta,correção,https://jocamarques.pi.leg.br/servidores-folha/,https://jocamarques.pi.leg.br/
 2205458,PI,Joca Marques,prefeitura,2603,True,True,sts,assinatura,https://transparencia.jocamarques.pi.gov.br/jocamarques/servidores,https://transparencia.jocamarques.pi.gov.br/jocamarques/portal
 2205508,PI,José de Freitas,camara,8180,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-jose-de-freitas,https://www.josedefreitas.pi.leg.br/
 2205508,PI,José de Freitas,prefeitura,2611,True,True,outra:cr2site.com,endereço,https://josedefreitas.cr2site.com/folhas-de-pagamento-e-estagiarios/,https://josedefreitas.pi.gov.br/
@@ -6172,7 +6172,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206050,PI,Massapê do Piauí,camara,8556,True,True,sts,assinatura,https://massapedopiaui.pi.leg.br/massapedopiaui/servidores,https://massapedopiaui.pi.gov.br/massapedopiaui/portalnoticias/servicos
 2206050,PI,Massapê do Piauí,prefeitura,2987,True,True,sts,assinatura,https://transparencia.massapedopiaui.pi.gov.br/massapedopiaui/servidores,https://massapedopiaui.pi.gov.br
 2206100,PI,Matias Olímpio,camara,8573,False,False,site-camara,endereço,https://transparencia.matiasolimpio.pi.leg.br/servidores,https://www.matiasolimpio.pi.leg.br/
-2206100,PI,Matias Olímpio,prefeitura,3004,False,False,site-proprio,correção,https://matiasolimpio.pi.gov.br/transparencia/,https://matiasolimpio.pi.gov.br/
+2206100,PI,Matias Olímpio,prefeitura,3004,False,False,sem-consulta,correção,https://matiasolimpio.pi.gov.br/transparencia/,https://matiasolimpio.pi.gov.br/
 2206209,PI,Miguel Alves,camara,8622,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=cb3937227fda160280185469cb4a0faa5af72a84,https://miguelalves.pi.leg.br/
 2206209,PI,Miguel Alves,prefeitura,3053,True,True,fiorilli,correção,https://transparencia.miguelalves.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://miguelalves.pi.gov.br/
 2206308,PI,Miguel Leão,camara,8624,True,True,site-camara,endereço,https://transparencia.miguelleao.pi.leg.br/v2/servidores,https://miguelleao.pi.leg.br/
@@ -10600,7 +10600,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3547650,SP,Santa Salete,camara,10077,True,True,fiorilli,correção,http://45.175.170.63:5656/transparencia/?AcessoIndividual=LnkServidores,https://camarasantasalete.sp.gov.br/
 3547650,SP,Santa Salete,prefeitura,4508,True,True,fiorilli,endereço,http://179.125.61.249:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.santasalete.sp.gov.br/
 3547205,SP,Santana da Ponte Pensa,camara,10020,True,True,fiorilli,correção,http://179.125.60.155:5656/transparenciacamara/?AcessoIndividual=LnkServidores,https://cmsantanadapontepensa.sp.gov.br/
-3547205,SP,Santana da Ponte Pensa,prefeitura,4451,False,False,site-proprio,correção,https://santanapontepensa.sp.gov.br/transparencia-da-lei-paulo-gustavo/,https://santanapontepensa.sp.gov.br/
+3547205,SP,Santana da Ponte Pensa,prefeitura,4451,False,False,fiorilli,correção,http://179.125.60.155:5656/transparencia/,https://santanapontepensa.sp.gov.br/
 3547304,SP,Santana de Parnaíba,camara,10024,True,True,outra:cecam.com.br,correção,https://portalcmsp.sp.gov.br/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://camarasantanadeparnaiba.sp.gov.br/
 3547304,SP,Santana de Parnaíba,prefeitura,4455,True,True,outra:cecam.com.br,correção,https://servicos.santanadeparnaiba.sp.gov.br//cecam_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://prefeitura.santanadeparnaiba.sp.gov.br/Plataforma/busca?filtro=protocolo+
 3547700,SP,Santo Anastácio,camara,10101,True,True,fiorilli,endereço,http://186.233.125.85:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarasantoanastacio.sp.gov.br/

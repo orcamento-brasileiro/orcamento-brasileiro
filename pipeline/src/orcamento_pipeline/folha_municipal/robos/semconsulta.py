@@ -15,10 +15,12 @@ EMPRESAS = ("sem-consulta",)
 
 
 def motivo(orgao: dict, caminho=CORRECOES) -> str:
+    """O motivo da última correção do órgão (a que vale no mapa, que aplica as correções em ordem)."""
+    achado = ""
     for c in ler_csv(caminho):
         if str(c.get("ibge")) == str(orgao.get("ibge")) and c.get("orgao") == orgao.get("orgao"):
-            return (c.get("motivo") or "").strip()
-    return ""
+            achado = (c.get("motivo") or "").strip()
+    return achado
 
 
 def coletar(orgao: dict, meses: int) -> tuple[list, dict]:

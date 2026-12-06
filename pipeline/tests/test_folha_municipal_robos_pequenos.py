@@ -330,6 +330,9 @@ class TestSemConsulta(unittest.TestCase):
                            "1234567,XX,Cidade,camara,sem-consulta,http://x,só PDF,2026-12-05\n", encoding="utf-8")
             self.assertEqual(semconsulta.motivo(orgao("camara"), arq), "só PDF")
             self.assertEqual(semconsulta.motivo(orgao("prefeitura"), arq), "")
+            with arq.open("a", encoding="utf-8") as f:   # vale a última correção do órgão, como no mapa
+                f.write("1234567,XX,Cidade,camara,sem-consulta,http://x,responde 406,2026-12-06\n")
+            self.assertEqual(semconsulta.motivo(orgao("camara"), arq), "responde 406")
         with self.assertRaises(SemConsulta):
             semconsulta.coletar(orgao("camara"), 12)
 

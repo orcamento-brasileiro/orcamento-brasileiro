@@ -146,6 +146,12 @@ class TestDestino(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             softcam.coletar(CAMARA, 2, s)
 
+    def test_verificacao_anti_robo(self):
+        pagina = "<title>Bot Verification</title><form id='lsrecaptcha-form'></form><script>grecaptcha.execute(c)</script>"
+        s = SessaoFalsa(paginas={"https://www.maquine.rs.leg.br/transparencia": (200, pagina)})
+        with self.assertRaisesRegex(SemConsulta, "anti-robô"):
+            softcam.coletar(CAMARA, 2, s)
+
 
 class TestOutrosRobos(unittest.TestCase):
     def test_passa_o_endereco_ao_robo_e_fica_so_com_o_orgao(self):

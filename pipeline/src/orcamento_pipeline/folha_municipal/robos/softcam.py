@@ -72,7 +72,10 @@ def destino(base: str, s: Sessao) -> str:
     st, _, corpo = s.pedir(base + "/transparencia")
     if st >= 400:
         raise ConnectionError(f"{base}/transparencia: {st}")
-    url = destino_da_pagina(corpo.decode("utf-8", "replace"), base)
+    pagina = corpo.decode("utf-8", "replace")
+    if "lsrecaptcha" in pagina or "grecaptcha.execute" in pagina:
+        raise SemConsulta(f"{base} abre com verificação anti-robô (\"Bot Verification\", reCAPTCHA); não contornada")
+    url = destino_da_pagina(pagina, base)
     if not url:
         raise SemConsulta(f"{base}/transparencia não leva a um portal da transparência")
     return url

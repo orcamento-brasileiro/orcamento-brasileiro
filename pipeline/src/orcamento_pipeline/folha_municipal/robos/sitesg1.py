@@ -391,7 +391,7 @@ def _json(s: Sessao, url: str, **kw):
     st, _, corpo = s.pedir(url, cabecalhos={"Accept": "application/json"} | kw.pop("cabecalhos", {}), **kw)
     if st >= 400:
         raise ConnectionError(f"{url}: {st}")
-    return json.loads(corpo.decode("utf-8", "replace") or "null")
+    return json.loads(corpo.decode("utf-8-sig", "replace") or "null")   # há JSON com BOM (Igarapé do Meio)
 
 
 def _html(s: Sessao, url: str, **kw) -> str:

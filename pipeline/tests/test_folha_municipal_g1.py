@@ -232,6 +232,14 @@ class TesteSitesg1Sites(unittest.TestCase):
         ls = sitesg1.majorisidoro(Sessao({"salarios-subsidios": corpo}), "https://f", 2026, 10, {})
         self.assertEqual(ls, [{"nome": "FULANO", "cargo": "PREFEITO", "bruto": None, "liquido": "R$ 15.879,93"}] * 2)
 
+    def test_json_com_bom(self):
+        corpo = "\ufeff" + json.dumps([{"nome": "FULANA", "cargo_funcao": "PREFEITO(A)", "valor": 1.0,
+                                         "liquido": 0.5, "tipo_folha": "MENSAL"}])
+        pagina = "<option value='abc-1.json'>FOLHA 09/2026</option>"
+        s = Sessao({"/storage/folhas/abc-1.json": corpo.encode("utf-8"), "/folha": pagina})
+        ls = sitesg1.wee(s, "https://igarapedomeio.ma.gov.br", 2026, 9, {})
+        self.assertEqual(ls[0]["nome"], "FULANA")
+
     def test_por_coluna_pelo_cabecalho(self):
         pagina = ("<table><thead><tr><th>Código</th><th>Nome do servidor</th><th>Função / cargo</th>"
                   "<th>Bruto (R$)</th><th>Descontos</th><th>Líquido (R$)</th><th>Valor global</th></tr></thead>"

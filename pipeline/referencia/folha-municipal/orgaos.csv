@@ -247,12 +247,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2709400,AL,Viçosa,prefeitura,5494,True,True,jp-sistemas,correção,https://transparencia.vicosa.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.vicosa.al.gov.br/
 2700102,AL,Água Branca,camara,5620,True,True,fora-do-ar,visita,https://portal.aguabranca.al.leg.br/servidores,https://www.aguabranca.al.leg.br/
 2700102,AL,Água Branca,prefeitura,51,True,True,legislativo-al,correção,https://aguabranca.al.gov.br/servidores,https://aguabranca.al.gov.br/
-1300029,AM,Alvarães,camara,5740,False,False,site-proprio,endereço,https://camaradealvaraes.am.gov.br/folha-de-pagamento/,https://camaradealvaraes.am.gov.br/
-1300029,AM,Alvarães,prefeitura,171,True,True,site-proprio,endereço,https://www.alvaraes.am.gov.br/folha-de-pagamento/,www.alvaraes.am.gov.br
-1300060,AM,Amaturá,camara,5765,True,True,site-proprio,endereço,https://camaraamatura.am.gov.br/folha-de-pagamento/,https://camaraamatura.am.gov.br/
-1300060,AM,Amaturá,prefeitura,196,True,True,site-proprio,endereço,https://amatura.am.gov.br/recursos-humanos-folha-de-pagamento/,https://amatura.am.gov.br/
+1300029,AM,Alvarães,camara,5740,False,False,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-alvaraes/recursos-humanos/subcategoria/4875,https://camaradealvaraes.am.gov.br/
+1300029,AM,Alvarães,prefeitura,171,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-alvaraes/recursos_humanos/subcategoria/4946,www.alvaraes.am.gov.br
+1300060,AM,Amaturá,camara,5765,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/camara-amatura/recursos-humanos/folha_pagamento,https://camaraamatura.am.gov.br/
+1300060,AM,Amaturá,prefeitura,196,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-amatura/recursos_humanos/folha_pagamento,https://amatura.am.gov.br/
 1300086,AM,Anamã,camara,5786,True,True,site-proprio,endereço,https://cmanama.am.gov.br/servidores-remuneracao,https://cmanama.am.gov.br
-1300086,AM,Anamã,prefeitura,217,True,True,site-proprio,endereço,https://anama.am.gov.br/folha-de-pagamento/,https://anama.am.gov.br/
+1300086,AM,Anamã,prefeitura,217,True,True,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-anama/recursos-humanos/folha_de_pagamento,https://anama.am.gov.br/
 1300102,AM,Anori,camara,5822,True,False,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2001g106/,https://camaraanori.am.gov.br/
 1300102,AM,Anori,prefeitura,253,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/anori/t/servidores-publicos,
 1300144,AM,Apuí,camara,5856,True,True,fiorilli,endereço,http://160.19.249.69:8079/TransparenciaCamara/Default.aspx?AcessoIndividual=LnkServidores,https://www.apui.am.leg.br/
@@ -264,33 +264,33 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1300409,AM,Barcelos,camara,6072,True,True,site-proprio,endereço,https://cmbarcelos.am.gov.br/servidores-remuneracao,https://cmbarcelos.am.gov.br/
 1300409,AM,Barcelos,prefeitura,503,True,True,outra:transparenciamunicipalaam.org.br,correção,https://transparenciamunicipalaam.org.br/p/barcelos,https://www.barcelos.am.gov.br/
 1300508,AM,Barreirinha,camara,6112,True,False,outra:perseusdata2.com,endereço,https://www.perseusdata2.com/camarabarreirinha/servidores/,https://camarabarreirinha.am.gov.br/
-1300508,AM,Barreirinha,prefeitura,543,True,True,site-proprio,endereço,https://barreirinha.am.gov.br/folha-de-pagamento/,https://barreirinha.am.gov.br/
+1300508,AM,Barreirinha,prefeitura,543,True,True,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-barreirinha/servidores_publicos/folha_de_pagamento,https://barreirinha.am.gov.br/
 1300607,AM,Benjamin Constant,camara,6171,True,True,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2006g106/,https://camarabenjaminconstant.am.gov.br/
-1300607,AM,Benjamin Constant,prefeitura,602,True,True,site-proprio,endereço,https://benjaminconstant.am.gov.br/folha-de-pagamento/,https://benjaminconstant.am.gov.br/
+1300607,AM,Benjamin Constant,prefeitura,602,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-benjamin/recursos_humanos/folha_pagamento,https://benjaminconstant.am.gov.br/
 1300631,AM,Beruri,camara,6186,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-beruri,https://beruri.am.leg.br/
 1300631,AM,Beruri,prefeitura,617,True,True,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2178g106/,https://pmberuri.am.gov.br/
 1300680,AM,Boa Vista do Ramos,camara,6219,True,True,fora-do-ar,visita,https://boavistadoramos.am.leg.br/transparencia,https://boavistadoramos.am.leg.br/
 1300680,AM,Boa Vista do Ramos,prefeitura,650,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/boavistadoramos/t/servidores-publicos,https://www.portalbvr.com.br/
 1300706,AM,Boca do Acre,camara,6223,True,False,interlegis,assinatura,https://www.bocadoacre.am.leg.br/,https://www.bocadoacre.am.leg.br/
-1300706,AM,Boca do Acre,prefeitura,654,True,True,site-proprio,endereço,https://bocadoacre.am.gov.br/folha-de-pagamento/,https://bocadoacre.am.gov.br/
+1300706,AM,Boca do Acre,prefeitura,654,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-bocadoacre/recursos-humanos/folha-pagamento,https://bocadoacre.am.gov.br/
 1300805,AM,Borba,camara,6296,True,True,fora-do-ar,visita,https://borba.am.leg.br/transparencia/recursos-humanos/remuneracao,https://borba.am.leg.br
 1300805,AM,Borba,prefeitura,727,False,False,site-proprio,correção,https://borba.am.gov.br/404.html,https://borba.am.gov.br/
 1300839,AM,Caapiranga,camara,6384,True,False,interlegis,assinatura,https://www.caapiranga.am.leg.br/transparencia/servidores,https://www.caapiranga.am.leg.br/
 1300839,AM,Caapiranga,prefeitura,815,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/caapiranga/t/servidores-publicos,https://caapiranga.am.gov.br/
 1300904,AM,Canutama,camara,6615,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/canutama-camara/t/documentos-oficiais,https://transparenciamunicipalaam.org.br/p/canutama-camara
 1300904,AM,Canutama,prefeitura,1046,False,False,outra:transparenciamunicipalaam.org.br,correção,https://transparenciamunicipalaam.org.br/p/canutama/t/canutama/t/servidores-publicos,https://canutama.am.gov.br/
-1301001,AM,Carauari,camara,6668,True,True,site-proprio,endereço,https://camaradecarauari.am.gov.br/folha-de-pagamento/,https://camaradecarauari.am.gov.br/
-1301001,AM,Carauari,prefeitura,1099,True,True,site-proprio,endereço,https://www.carauari.am.gov.br/folha-de-pagamento/,www.carauari.am.gov.br
+1301001,AM,Carauari,camara,6668,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/camara-carauari/recursos-humanos/folha_pagamento,https://camaradecarauari.am.gov.br/
+1301001,AM,Carauari,prefeitura,1099,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-carauari/servidores-publicos/folha-pagamento,www.carauari.am.gov.br
 1301100,AM,Careiro,camara,6679,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/careiro-camara,www.careiro.am.leg.br
-1301100,AM,Careiro,prefeitura,1110,True,True,site-proprio,endereço,https://careiro.am.gov.br/folha-de-pagamento/,https://careiro.am.gov.br/
+1301100,AM,Careiro,prefeitura,1110,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-careirocastanho/recursos_humanos/folha_pagamento,https://careiro.am.gov.br/
 1301159,AM,Careiro da Várzea,camara,6680,True,False,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2018g106/,https://camaracareirodavarzea.am.gov.br/
-1301159,AM,Careiro da Várzea,prefeitura,1111,True,True,site-proprio,endereço,https://careirodavarzea.am.gov.br/folha-de-pagamento/,https://careirodavarzea.am.gov.br/
+1301159,AM,Careiro da Várzea,prefeitura,1111,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-careiro/servidores_publicos/folha_de_pagamento,https://careirodavarzea.am.gov.br/
 1301209,AM,Coari,camara,6855,False,False,outra:transparenciamunicipalaam.org.br,correção,https://transparenciamunicipalaam.org.br/p/coari-camara/t/servidores-publicos,https://www.coari.am.leg.br/
 1301209,AM,Coari,prefeitura,1286,False,False,site-proprio,endereço,https://transparencia.coari.am.gov.br/index.php?class=CargoSalarioPortalList&method=onShow,https://prefeitura.coari.am.gov.br/
 1301308,AM,Codajás,camara,6863,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/codajas-camara/t/servidores-publicos,
 1301308,AM,Codajás,prefeitura,1294,False,False,site-proprio,correção,https://www.codajas.am.gov.br/,
 1301407,AM,Eirunepé,camara,7212,False,False,interlegis,correção,https://www.eirunepe.am.leg.br/transparencia,
-1301407,AM,Eirunepé,prefeitura,1643,True,True,site-proprio,endereço,https://eirunepe.am.gov.br/folha-de-pagamento/,https://eirunepe.am.gov.br/
+1301407,AM,Eirunepé,prefeitura,1643,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-eirunepe/recursos_humanos/folha_pagamento,https://eirunepe.am.gov.br/
 1301506,AM,Envira,camara,7246,False,False,barco-digital,assinatura,https://www.envira.am.leg.br/transparencia/servidores,https://www.envira.am.leg.br/
 1301506,AM,Envira,prefeitura,1677,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/envira/t/servidores-publicos,https://envira.am.gov.br/
 1301605,AM,Fonte Boa,camara,7385,True,True,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2022g106/,https://camarafonteboa.am.gov.br/
@@ -309,17 +309,17 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1301951,AM,Itamarati,prefeitura,2335,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/itamarati/t/servidores-publicos,https://itamarati.am.gov.br/
 1302009,AM,Itapiranga,camara,7947,True,True,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2030g106/,https://camaraitapiranga.am.gov.br/
 1302009,AM,Itapiranga,prefeitura,2378,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2184g24/,https://itapiranga.am.gov.br/transparencia/
-1302108,AM,Japurá,camara,8098,False,False,site-proprio,correção,https://camarajapura.am.gov.br/transparencia/,https://camarajapura.am.gov.br/
+1302108,AM,Japurá,camara,8098,False,False,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/camara_japura/recursos-humanos/subcategoria/2826,https://camarajapura.am.gov.br/
 1302108,AM,Japurá,prefeitura,2529,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/japura/t/servidores-publicos,https://transparenciamunicipalaam.org.br/p/japura
-1302207,AM,Juruá,camara,8222,True,True,site-proprio,endereço,https://camarajurua.am.gov.br/folha-de-pagamento/,https://camarajurua.am.gov.br/
-1302207,AM,Juruá,prefeitura,2653,False,False,site-proprio,correção,https://jurua.am.gov.br/transparencia/,https://jurua.am.gov.br/
+1302207,AM,Juruá,camara,8222,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-jurua/recursos-humanos/folha_pagamento,https://camarajurua.am.gov.br/
+1302207,AM,Juruá,prefeitura,2653,False,False,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-jurua/servidores_publicos/subcategoria/3056,https://jurua.am.gov.br/
 1302306,AM,Jutaí,camara,8232,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2197g106/,https://camarajutai.am.gov.br/transparencia/
 1302306,AM,Jutaí,prefeitura,2663,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2187g24/,https://jutai.am.gov.br/
 1302405,AM,Lábrea,camara,8236,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/labrea-camara/t/servidores-publicos,https://www.labrea.am.leg.br/
 1302405,AM,Lábrea,prefeitura,2667,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/labrea/t/servidores-publicos,https://labrea.am.gov.br/
 1302504,AM,Manacapuru,camara,8449,True,True,fora-do-ar,visita,https://camaramanacapuru.am.gov.br/transparencia/recursos-humanos/remuneracao,https://www.manacapuru.am.leg.br/
 1302504,AM,Manacapuru,prefeitura,2880,True,True,betha,endereço,https://transparencia.betha.cloud/#/c__jWVln4DUOYDYfhXSJnA==/consultas/26547,https://www.manacapuru.am.gov.br/
-1302553,AM,Manaquiri,camara,8451,False,False,site-proprio,endereço,https://camarademanaquiri.am.gov.br/folha-de-pagamento/,https://camarademanaquiri.am.gov.br/
+1302553,AM,Manaquiri,camara,8451,False,False,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-manaquiri/recursos-humanos/folha_pagamento,https://camarademanaquiri.am.gov.br/
 1302553,AM,Manaquiri,prefeitura,2882,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/manaquiri/t/servidores-publicos,https://manaquiri.am.gov.br/
 1302603,AM,Manaus,camara,8453,True,True,manaus,correção,https://www.cmm.am.gov.br/transparencia/#remuneracao-nominal-servidores,https://www.cmm.am.gov.br/
 1302603,AM,Manaus,prefeitura,2884,True,True,manaus,correção,https://transparencia.manaus.am.gov.br/transparencia/v2/#/servidores/pessoal,https://www.manaus.am.gov.br/
@@ -329,19 +329,19 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1302801,AM,Maraã,prefeitura,2906,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/maraa/t/servidores-publicos,
 1302900,AM,Maués,camara,8596,True,True,outra:perseusdata2.com,endereço,https://www.perseusdata2.com/camaramaues/servidores/,https://maues.camaramunicipal.org/
 1302900,AM,Maués,prefeitura,3027,True,True,outra:dcsistemasweb.app.br,endereço,https://maues.dcsistemasweb.app.br:921/transparencia/?AcessoIndividual=LnkServidores,https://www.maues.am.gov.br/
-1303007,AM,Nhamundá,camara,8829,True,True,site-proprio,endereço,https://camaranhamunda.am.gov.br/folha-de-pagamento/,https://camaranhamunda.am.gov.br/
-1303007,AM,Nhamundá,prefeitura,3260,True,True,site-proprio,endereço,https://nhamunda.am.gov.br/folha-de-pagamento/,https://nhamunda.am.gov.br/
+1303007,AM,Nhamundá,camara,8829,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-nhamunda/recursos-humanos/folha_pagamento,https://camaranhamunda.am.gov.br/
+1303007,AM,Nhamundá,prefeitura,3260,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-nhamunda/recursos-humanos/folha_de_pagamento,https://nhamunda.am.gov.br/
 1303106,AM,Nova Olinda do Norte,camara,8926,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-nova-olinda-do-norte,https://camaranovaolindadonorte.am.gov.br
 1303106,AM,Nova Olinda do Norte,prefeitura,3357,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-nova-olinda-do-norte,https://novaolindadonorte.am.gov.br/
 1303205,AM,Novo Airão,camara,8961,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/novoairao-camara/t/servidores-publicos,https://v0-camaramunicipaldenovoairao.vercel.app/
 1303205,AM,Novo Airão,prefeitura,3392,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/novo-airao/t/servidores-publicos,https://www.novoairao.am.gov.br/
-1303304,AM,Novo Aripuanã,camara,8963,True,True,site-proprio,endereço,https://camaranovoaripuana.am.gov.br/folha-de-pagamento/,https://camaranovoaripuana.am.gov.br/
+1303304,AM,Novo Aripuanã,camara,8963,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/camara-aripuana/recursos-humanos/folha_pagamento,https://camaranovoaripuana.am.gov.br/
 1303304,AM,Novo Aripuanã,prefeitura,3394,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/download/pdf/eyJpdiI6IkI3UDB6NTRCdHQ1aGs5cGhwMjRaOGc9PSIsInZhbHVlIjoiZ04wRGNkc1dXaDkzZnZTVnlRQWY5UXJqaTVwZ0UzajJzTWNzU2ZSUWt6RHdQVWE1SWx6dU14WmtMSk5SR0t6NkR5NmtUZ2hXdW5XWXArTHFHZkRpKzY4Szd3b0J2K2FHdytXNUhrMDB0eUI0S2dtQVl5SkNDRmtaNjdQTm9rK2lhUXlMTHZkd0plUUJtb1lHUWxkaGFsYmtJSU9jdnE1QWY2OHh4XC9CNlFsZz0iLCJtYWMiOiIwZDkzMTMzMTIzNjhkOWU2NzE5NzZjYTk1NDU4MTUzNTFmZjI5MmU2NTBlMGI1YjE1MDZjY2UzMjI3OGMwMzg0In0%3D,https://novoaripuana.am.gov.br
 1303403,AM,Parintins,camara,9183,True,True,fora-do-ar,visita,https://www.parintins.am.leg.br/transparencia/recursos-humanos/remuneracao,https://www.parintins.am.leg.br/
 1303403,AM,Parintins,prefeitura,3614,True,True,site-proprio,endereço,https://transparencia.parintins.am.gov.br/?q=517-lista-8550-folha-de-pagamento,https://parintins.am.gov.br/
 1303502,AM,Pauini,camara,9229,False,False,outra:ancweb.com.br,endereço,https://www.ancweb.com.br/PAUINI/CM/FOLHA_REMUNERACAO/2026/FOLPAG-01-2026.PDF,
 1303502,AM,Pauini,prefeitura,3660,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/pauini/t/servidores-publicos,https://www.pauini.am.gov.br/
-1303536,AM,Presidente Figueiredo,camara,9587,True,True,site-proprio,endereço,https://cmpfg.am.gov.br/folha-de-pagamento/,https://cmpfg.am.gov.br/
+1303536,AM,Presidente Figueiredo,camara,9587,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/camara-presidente/recursos-humanos/folha_pagamento,https://cmpfg.am.gov.br/
 1303536,AM,Presidente Figueiredo,prefeitura,4018,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/presidente-figueiredo/t/servidores-publicos,https://www.presidentefigueiredo.am.gov.br/
 1303569,AM,Rio Preto da Eva,camara,9808,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/riopretodaeva-camara/t/servidores-publicos,https://www.riopretodaeva.am.leg.br/
 1303569,AM,Rio Preto da Eva,prefeitura,4239,True,True,fiorilli,endereço,http://187.45.182.92:8079/transparencia/?AcessoIndividual=LnkServidores,https://riopretodaeva.am.gov.br/
@@ -354,11 +354,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1303809,AM,São Gabriel da Cachoeira,camara,10228,True,False,barco-digital,assinatura,https://saogabrieldacachoeira.am.leg.br/transparencia/servidores,https://saogabrieldacachoeira.am.leg.br/
 1303809,AM,São Gabriel da Cachoeira,prefeitura,4659,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/sao-gabriel-da-cachoeira/t/servidores-publicos,
 1303908,AM,São Paulo de Olivença,camara,10423,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2204g107/,http://www.camarasaopaulodeolivenca.am.gov.br/
-1303908,AM,São Paulo de Olivença,prefeitura,4854,True,True,site-proprio,endereço,https://saopaulodeolivenca.am.gov.br/folha-de-pagamento/,https://saopaulodeolivenca.am.gov.br/
+1303908,AM,São Paulo de Olivença,prefeitura,4854,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-sao-paulo-de-olivenca/recursos_humanos/folha_pagamento,https://saopaulodeolivenca.am.gov.br/
 1303957,AM,São Sebastião do Uatumã,camara,10472,True,False,outra:transparencia-am.com.br,endereço,http://transparencia-am.com.br/a2049g107/,https://camarauatuma.am.gov.br/
 1303957,AM,São Sebastião do Uatumã,prefeitura,4903,False,False,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2050g106/,https://saosebastiaodouatuma.am.gov.br/
-1304062,AM,Tabatinga,camara,10679,True,True,site-proprio,endereço,https://camaradetabatinga.am.gov.br/folha-de-pagamento/,https://camaradetabatinga.am.gov.br/
-1304062,AM,Tabatinga,prefeitura,5110,True,True,site-proprio,endereço,https://tabatinga.am.gov.br/folha-de-pagamento/,https://tabatinga.am.gov.br/transparencia/
+1304062,AM,Tabatinga,camara,10679,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-tabatinga/recursos-humanos/folha_pagamento,https://camaradetabatinga.am.gov.br/
+1304062,AM,Tabatinga,prefeitura,5110,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-tabatinga/recursos_humanos/folha_pagamento,https://tabatinga.am.gov.br/transparencia/
 1304104,AM,Tapauá,camara,10719,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/tapaua-camara/t/servidores-publicos,https://cmtapaua.am.gov.br/
 1304104,AM,Tapauá,prefeitura,5150,True,True,outra:transparenciamunicipalaam.org.br,endereço,http://transparenciamunicipalaam.org.br/p/tapaua/t/servidores-publicos,https://www.tapaua.am.gov.br/
 1304203,AM,Tefé,camara,10757,True,False,outra:perseusdata2.com,endereço,https://www.perseusdata2.com/camaratefe/servidores/,https://www.tefe.am.leg.br/
@@ -366,9 +366,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1304237,AM,Tonantins,camara,10828,False,False,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2202g107/,https://camaratonantins.transparencia-am.com.br/
 1304237,AM,Tonantins,prefeitura,5259,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2191g24/,https://tonantins.am.gov.br/
 1304260,AM,Uarini,camara,10914,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/uarini-camara/t/servidores-publicos,https://cmuarini.am.gov.br/
-1304260,AM,Uarini,prefeitura,5345,True,True,site-proprio,endereço,https://uarini.am.gov.br/folha-de-pagamento/,https://uarini.am.gov.br/
+1304260,AM,Uarini,prefeitura,5345,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/prefeitura-uarini/recursos_humanos/folha_pagamento,https://uarini.am.gov.br/
 1304302,AM,Urucará,camara,10969,True,False,outra:perseusdata2.com,endereço,https://www.perseusdata2.com/pmcamurucara/servidores/,https://www.urucara.am.leg.br/
-1304302,AM,Urucará,prefeitura,5400,True,True,site-proprio,endereço,https://urucara.am.gov.br/folha-de-pagamento/,https://urucara.am.gov.br/
+1304302,AM,Urucará,prefeitura,5400,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-urucara/recursos_humanos/folha_de_pagamento,https://urucara.am.gov.br/
 1304401,AM,Urucurituba,camara,10973,True,True,site-proprio,endereço,https://cmurucurituba.am.gov.br/,https://cmurucurituba.am.gov.br/
 1304401,AM,Urucurituba,prefeitura,5404,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/urucurituba/t/servidores-publicos,https://urucurituba.am.gov.br/prefeitura
 1600105,AP,Amapá,camara,5756,True,True,outra:transparencia.net.br,endereço,https://www.transparencia.net.br/portal/1345/pessoal/folha,https://www.amapa.ap.leg.br.sistemas.assesi.com/

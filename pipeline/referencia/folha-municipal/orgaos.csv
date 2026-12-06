@@ -1613,7 +1613,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3200508,ES,Apiacá,prefeitura,277,True,True,portaltp,endereço,https://apiaca-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://site.apiaca.es.gov.br/
 3200607,ES,Aracruz,camara,5875,True,True,smarapd,endereço,https://transparencia-camaraaracruz.smarapd.com.br/#/dinamico/servidor/folhapagamento?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22nomefuncionario%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.aracruz.es.leg.br/
 3200607,ES,Aracruz,prefeitura,306,True,True,transparenciaweb,correção,https://transparencia.aracruz.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=3&exercicio=2026&periodicidade=Mensal&periodo=tpAgosto,https://www.aracruz.es.gov.br/
-3200706,ES,Atílio Vivácqua,camara,5992,False,False,site-proprio,endereço,https://www.cmav.es.gov.br/transparencia/rh/cargos_e_salarios_popup/1/01637153000107,https://www.cmav.es.gov.br/
+3200706,ES,Atílio Vivácqua,camara,5992,False,False,agape,correção,https://www.cmav.es.gov.br/transparencia/rh/servidores,https://www.cmav.es.gov.br/
 3200706,ES,Atílio Vivácqua,prefeitura,423,True,True,agape,assinatura,https://www.pmav.es.gov.br/transparencia/rh/servidores/?csrf_site_name=27d5c84de3856473eb555cfa046d5a34&comp_ano=&cnpj=1&cargo=&secretaria=&regime=&situacao=Ativo&local_trabalho=&matricula=&nome=KARLA+RICARDIAN,https://www.pmav.es.gov.br/
 3200805,ES,Baixo Guandu,camara,6030,True,True,portaltp,endereço,https://cmbaixoguandu-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.baixoguandu.es.leg.br/
 3200805,ES,Baixo Guandu,prefeitura,461,True,True,portaltp,endereço,https://baixoguandu-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://pmbg.es.gov.br/
@@ -1665,7 +1665,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3202652,ES,Irupi,prefeitura,2277,True,True,portaltp,endereço,https://irupi-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.irupi.es.gov.br/
 3202702,ES,Itaguaçu,camara,7875,True,True,portaltp,endereço,https://cmitaguacu-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camaraitaguacu.es.gov.br/
 3202702,ES,Itaguaçu,prefeitura,2306,True,True,portaltp,endereço,https://itaguacu-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://itaguacu.es.gov.br/principal
-3202801,ES,Itapemirim,camara,7935,True,True,site-proprio,endereço,https://www.camaraitapemirim.es.gov.br/transparencia/rh/servidores,https://www.camaraitapemirim.es.gov.br/
+3202801,ES,Itapemirim,camara,7935,True,True,agape,correção,https://www.camaraitapemirim.es.gov.br/transparencia/rh/servidores,https://www.camaraitapemirim.es.gov.br/
 3202801,ES,Itapemirim,prefeitura,2366,True,True,portaltp,endereço,https://itapemirim-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.itapemirim.es.gov.br
 3202900,ES,Itarana,camara,7973,True,True,portaltp,endereço,https://cmitarana-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camaraitarana.es.gov.br/
 3202900,ES,Itarana,prefeitura,2404,True,True,portaltp,endereço,https://itarana-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.itarana.es.gov.br/
@@ -1683,7 +1683,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3203205,ES,Linhares,prefeitura,2784,True,True,portaltp,endereço,https://linhares-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://linhares.es.gov.br/
 3203304,ES,Mantenópolis,camara,8473,True,True,portaltp,endereço,https://cmmantenopolis-es.portaltp.com.br/consultas/pessoal/planocarreiras.aspx,https://www.cmm.es.gov.br/
 3203304,ES,Mantenópolis,prefeitura,2904,True,True,portaltp,endereço,https://mantenopolis-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://mantenopolis.es.gov.br/
-3203320,ES,Marataízes,camara,8495,True,True,site-proprio,endereço,https://www.cmmarataizes.es.gov.br/transparencia/rh/servidores,https://www.cmmarataizes.es.gov.br/
+3203320,ES,Marataízes,camara,8495,True,True,agape,correção,https://www.cmmarataizes.es.gov.br/transparencia/rh/servidores,https://www.cmmarataizes.es.gov.br/
 3203320,ES,Marataízes,prefeitura,2926,True,True,agape,assinatura,https://www.marataizes.es.gov.br/transparencia/rh/servidores,https://marataizes.es.gov.br/
 3203346,ES,Marechal Floriano,camara,8512,True,True,portaltp,endereço,https://cmmarechalfloriano-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|EC46A297F9E94A7FAFF8E7D044578EBA|2026|04|10023601|01,https://www.marechalfloriano.es.leg.br/
 3203346,ES,Marechal Floriano,prefeitura,2943,True,True,portaltp,endereço,https://marechalfloriano-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|1CCA1ECD10EB4F9CB63F7FD5DD6B1231|2026|04|00753901|01,https://www.marechalfloriano.es.gov.br/
@@ -1695,7 +1695,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3203502,ES,Montanha,prefeitura,3128,True,True,portaltp,endereço,https://montanha-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://montanha.es.gov.br/
 3203601,ES,Mucurici,camara,8775,True,False,portaltp,correção,http://cmmucurici-es.portaltp.com.br/,https://www.mucurici.es.leg.br/
 3203601,ES,Mucurici,prefeitura,3206,True,True,portaltp,endereço,https://mucurici-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|AFDAF076DA594E749D24296835E54444|2026|04|003228|01,https://mucurici.es.gov.br/
-3203700,ES,Muniz Freire,camara,8787,True,True,site-proprio,endereço,https://www.camaramunizfreire.es.gov.br/transparencia/rh/servidores,https://www.camaramunizfreire.es.gov.br/
+3203700,ES,Muniz Freire,camara,8787,True,True,agape,correção,https://www.camaramunizfreire.es.gov.br/transparencia/rh/servidores,https://www.camaramunizfreire.es.gov.br/
 3203700,ES,Muniz Freire,prefeitura,3218,True,True,portaltp,endereço,https://munizfreire-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.munizfreire.es.gov.br/principal
 3203809,ES,Muqui,camara,8789,True,True,portaltp,endereço,https://cmmuqui-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camaramuqui.es.gov.br/
 3203809,ES,Muqui,prefeitura,3220,True,True,portaltp,endereço,https://muqui-es.portaltp.com.br/consultas/documentos.aspx?id=1431,https://muqui.es.gov.br/

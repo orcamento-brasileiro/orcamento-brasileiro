@@ -1046,7 +1046,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2926301,BA,Riachão do Jacuípe,prefeitura,4142,True,True,3tecnos,assinatura,https://www.riachaodojacuipe.ba.gov.br/portaltransparencia/?servico=cidadao/servidor,https://www.riachaodojacuipe.ba.gov.br/
 2926509,BA,Ribeira do Amparo,camara,9730,False,False,outra:transparencia.net.br,endereço,https://www.transparencia.net.br/portal/2926509/pessoal/folha,https://www.camararibeiradoamparo.ba.gov.br/
 2926509,BA,Ribeira do Amparo,prefeitura,4161,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ribeiradoamparo,https://www.ribeiradoamparo.ba.gov.br/site
-2926608,BA,Ribeira do Pombal,camara,9732,False,False,outra:portaliop.org.br,correção,https://camararibeiradopombal.ba.gov.br/recursos-humanos/remuneracao-nominal-dos-servidores-folha-de-pagamento/,https://camararibeiradopombal.ba.gov.br/
+2926608,BA,Ribeira do Pombal,camara,9732,False,False,simweb,correção,https://esocialpombal.simweb.srv.br/transparencia/folhapagamento,https://camararibeiradopombal.ba.gov.br/
 2926608,BA,Ribeira do Pombal,prefeitura,4163,True,False,outra:io.org.br,correção,https://transparencia.ribeiradopombal.ba.gov.br/servidores,https://ribeiradopombal.ba.gov.br/
 2926657,BA,Ribeirão do Largo,camara,,,,outra:io.org.br,correção,https://www.camararibeiraodolargo.ba.gov.br/,https://www.camararibeiraodolargo.ba.gov.br/
 2926657,BA,Ribeirão do Largo,prefeitura,4171,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_ribeiraodolargo,https://www.ribeiraodolargo.ba.gov.br/

@@ -3731,7 +3731,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3145406,MG,Olaria,prefeitura,3432,True,True,siplan,endereço,https://pm-olaria.publicacao.siplanweb.com.br/pessoal,https://www.olaria.mg.gov.br/
 3145455,MG,Olhos-d'Água,camara,9010,False,False,outra:cidadesmg.com.br,correção,https://cmolhosdagua.cidadesmg.com.br/portaltransparencia/publica/saude/conselhoSaude/composicaoConselhoSaude.xhtml;jsessionid=jgwEEgx6oSvdcnm4KbeSVbRX2jjgLC5Mwt4ZVjfi.transp,https://camaraolhosdagua.mg.gov.br/
 3145455,MG,Olhos-d'Água,prefeitura,3441,True,True,outra:cidadesmg.com.br,correção,https://pmolhosdagua.cidadesmg.com.br/portaltransparencia/publica/saude/conselhoSaude/composicaoConselhoSaude.xhtml;jsessionid=1uQRfmJB12FJYeneEPqH7Oq6b_tveZJ96ALaaeKi.transp,https://www.olhosdagua.mg.gov.br/
-3145604,MG,Oliveira,camara,9017,True,True,site-proprio,endereço,http://177.8.219.30:100/Cidadao/ConsultaServidores.aspx,https://www.oliveira.cam.mg.gov.br/
+3145604,MG,Oliveira,camara,9017,True,True,outra:agili-cidade-digital,correção,http://177.8.219.30:100/Cidadao/ConsultaServidores.aspx,https://www.oliveira.cam.mg.gov.br/
 3145604,MG,Oliveira,prefeitura,3448,True,True,ipm,endereço,https://oliveira.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://oliveira.atende.net/
 3145703,MG,Oliveira Fortes,camara,9020,True,True,siplan,endereço,https://cm-oliveirafortes.publicacao.siplanweb.com.br/pessoal/servidores,https://oliveirafortes.cam.mg.gov.br/
 3145703,MG,Oliveira Fortes,prefeitura,3451,True,False,siplan,endereço,https://pm-oliveirafortes.publicacao.siplanweb.com.br/pessoal,https://oliveirafortes.mg.gov.br/
@@ -4710,7 +4710,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5106257,MT,Nova Xavantina,camara,8959,True,True,betha,endereço,https://transparencia.betha.cloud/#/lTEq4CGeaJeNl_Guih2IMQ==/consulta/79766,https://www.novaxavantina.mt.leg.br/
 5106257,MT,Nova Xavantina,prefeitura,3390,True,True,betha,endereço,https://transparencia.betha.cloud/#/vsosj_6ujbgJOmYURVPviQ==/consulta/29411,https://www.novaxavantina.mt.gov.br/
 5106273,MT,Novo Horizonte do Norte,camara,8973,False,False,site-proprio,endereço,https://www.camaranovohorizontedonorte.mt.gov.br/transparencia/folha-de-pagamentos/51,https://www.camaranovohorizontedonorte.mt.gov.br/
-5106273,MT,Novo Horizonte do Norte,prefeitura,3404,True,True,site-proprio,endereço,http://131.108.128.102/Cidadao/ConsultaServidores.aspx,https://www.novohorizontedonorte.mt.gov.br/home
+5106273,MT,Novo Horizonte do Norte,prefeitura,3404,True,True,outra:agili-cidade-digital,correção,http://131.108.128.102/Cidadao/ConsultaServidores.aspx,https://www.novohorizontedonorte.mt.gov.br/home
 5106265,MT,Novo Mundo,camara,8980,True,True,agili,endereço,https://transparencia.agilicloud.com.br/camnovomundo-mt/pessoal/servidores,https://www.novomundo.mt.leg.br/
 5106265,MT,Novo Mundo,prefeitura,3411,True,True,agili,endereço,https://transparencia.agilicloud.com.br/prefnovomundo-mt/pessoal/servidores,https://www.novomundo.mt.gov.br/
 5106315,MT,Novo Santo Antônio,camara,8988,True,True,site-camara,visita,https://novosantoantonio.mt.leg.br/sic-gestao-de-pessoas,https://novosantoantonio.mt.leg.br/

@@ -2720,3 +2720,5 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3202801,ES,Itapemirim,camara,agape,https://www.camaraitapemirim.es.gov.br/transparencia/rh/servidores,"Câmara do ES com o portal da Ágape, modelo ES (/transparencia/rh/servidores, CodeIgniter): robô agape",2026-12-06
 3203320,ES,Marataízes,camara,agape,https://www.cmmarataizes.es.gov.br/transparencia/rh/servidores,"Câmara do ES com o portal da Ágape, modelo ES (/transparencia/rh/servidores, CodeIgniter): robô agape",2026-12-06
 3203700,ES,Muniz Freire,camara,agape,https://www.camaramunizfreire.es.gov.br/transparencia/rh/servidores,"Câmara do ES com o portal da Ágape, modelo ES (/transparencia/rh/servidores, CodeIgniter): robô agape",2026-12-06
+3145604,MG,Oliveira,camara,outra:agili-cidade-digital,http://177.8.219.30:100/Cidadao/ConsultaServidores.aspx,Cidade Digital antigo da Agili (ASP.NET + DevExpress) em IP próprio: robô cidadedigital,2026-12-06
+5106273,MT,Novo Horizonte do Norte,prefeitura,outra:agili-cidade-digital,http://131.108.128.102/Cidadao/ConsultaServidores.aspx,Cidade Digital antigo da Agili (ASP.NET + DevExpress) em IP próprio: robô cidadedigital,2026-12-06

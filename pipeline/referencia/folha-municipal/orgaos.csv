@@ -7676,7 +7676,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2414506,RN,Umarizal,prefeitura,5368,True,True,outra:lemarq.inf.br,endereço,https://pmumarizal.portalfolha.lemarq.inf.br/remuneracoes,https://www.umarizal.rn.gov.br/
 2414605,RN,Upanema,camara,10956,True,True,outra:lemarq.inf.br,endereço,https://cmupanema.portalfolha.lemarq.inf.br/pessoal,https://www.upanema.rn.leg.br/
 2414605,RN,Upanema,prefeitura,5387,True,False,top-solutions-rn,endereço,https://pmupanemarn.transparencia.topsolutionsrn.com.br/arquivos/servidores,https://upanema.rn.gov.br
-2414753,RN,Venha-Ver,camara,11031,False,False,site-proprio,endereço,https://camaravenhaver.rn.gov.br/acessoainformacao/,https://camaravenhaver.rn.gov.br/
+2414753,RN,Venha-Ver,camara,11031,False,False,outra:layoutsistemas.com.br,correção,https://transparencia.layoutsistemas.com.br/servidores/resumo?codigo_entidade=690441,https://camaravenhaver.rn.gov.br/
 2414753,RN,Venha-Ver,prefeitura,5462,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo,https://venhaver.rn.gov.br
 2414803,RN,Vera Cruz,camara,11038,True,True,top-solutions-rn,endereço,https://cmveracruzrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://veracruz.rn.leg.br/
 2414803,RN,Vera Cruz,prefeitura,5469,True,True,top-solutions-rn,endereço,https://pmveracruzrn.transparencia.topsolutionsrn.com.br/servidores,https://veracruz.rn.gov.br/
@@ -9796,7 +9796,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3511706,SP,Charqueada,camara,6824,True,True,fiorilli,correção,http://186.250.144.166:5656/transparencia/Default.aspx,https://camaracharqueada.sp.gov.br/
 3511706,SP,Charqueada,prefeitura,1255,True,True,outra:cidade360.cloud,endereço,https://webapp1-charqueada.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.charqueada.sp.gov.br/
 3557204,SP,Chavantes,camara,6828,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=22,https://www.camarachavantes.sp.gov.br/
-3557204,SP,Chavantes,prefeitura,1259,True,False,site-proprio,endereço,https://www.chavantes.sp.gov.br/,https://www.chavantes.sp.gov.br/
+3557204,SP,Chavantes,prefeitura,1259,True,False,outra:transparenciacidadao.com.br,correção,https://www.transparenciacidadao.com.br/faces/paginas/rh_novo.xhtml?idCidade=6,https://www.chavantes.sp.gov.br/
 3511904,SP,Clementina,camara,6852,True,True,fiorilli,endereço,http://177.92.249.22:8079/transparenciaCAMARA/?AcessoIndividual=LnkServidores,https://www.camaraclementina.sp.gov.br/portal
 3511904,SP,Clementina,prefeitura,1283,True,True,fiorilli,endereço,http://177.92.249.22:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.clementina.sp.gov.br/
 3512001,SP,Colina,camara,6872,True,True,fiorilli,endereço,https://colinasp.dcfiorilli.com.br:879/transparenciacamara/,https://www.camaracolina.sp.gov.br/
@@ -10163,7 +10163,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3527405,SP,Lucélia,prefeitura,2800,True,True,gcasp,correção,https://transparencia.lucelia.sp.gov.br/filtros-recursoshumanos,https://lucelia.sp.gov.br/
 3527702,SP,Luiziânia,camara,8383,False,False,fiorilli,endereço,http://164.163.237.199:8079//transparenciacamara/,https://www.camaraluiziania.sp.gov.br/
 3527702,SP,Luiziânia,prefeitura,2814,True,True,fiorilli,endereço,http://164.163.237.199:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.luiziania.sp.gov.br/
-3527801,SP,Lupércio,camara,8386,True,True,site-proprio,endereço,https://cmlupercio.sp.gov.br/transparencia,https://cmlupercio.sp.gov.br/
+3527801,SP,Lupércio,camara,8386,True,True,fiorilli,correção,http://45.163.114.15:5656/transparencia/,https://cmlupercio.sp.gov.br/
 3527801,SP,Lupércio,prefeitura,2817,True,True,fiorilli,endereço,http://4bf104d6d4e6.sn.mynetname.net:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.lupercio.sp.gov.br/
 3527900,SP,Lutécia,camara,8388,True,False,fiorilli,correção,http://177.128.60.106:5656/transparencia/,https://camaralutecia.sp.gov.br/
 3527900,SP,Lutécia,prefeitura,2819,True,True,fiorilli,endereço,https://pmlutecia.dcfiorilli.com.br:879/transparencia/?AcessoIndividual=LnkServidores,https://www.lutecia.sp.gov.br/

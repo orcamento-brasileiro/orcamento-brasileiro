@@ -42,7 +42,9 @@ from datetime import date
 
 from ..comum import UA, Http, Linha, SemConsulta, mandato
 
-EMPRESAS = ("sts",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
+# valores da coluna `empresa` do orgaos.csv que este robô atende. acessoainformacao.org e appm.org.br são o mesmo
+# sistema ("Portal de Transparência - APPM"), no mesmo servidor 107.190.141.98: num robô só, uma trava só para ele.
+EMPRESAS = ("sts", "outra:acessoainformacao.org", "outra:appm.org.br")
 LIMITE_MESES = 24     # quantos meses para trás procurar folha publicada, a partir do mês de hoje
 POR_PAGINA = 50
 PAUSA_SERVIDOR = 3.0  # segundos entre duas chamadas ao mesmo servidor (todos os órgãos dele somados)
@@ -51,6 +53,10 @@ TEMPO_MAXIMO_ORGAO = 30 * 60  # segundos: um órgão que passa disso vira erro, 
 FALHAS_PARA_DESISTIR = 3
 # Cada órgão só com os seus mandatos: a Câmara de Cristalândia do Piauí lista um "VICE PREFEITO MUNICIPAL".
 DO_ORGAO = {"prefeitura": {"prefeito", "vice-prefeito"}, "camara": {"vereador"}}
+
+
+class ErroDoPortal(ConnectionError):
+    """Erro 500 do portal num mês ou num Detalhe (acontece em dezembro): pula aquilo e segue o órgão."""
 
 
 def _sem_consulta_url(url: str) -> str:
@@ -263,6 +269,8 @@ class Sts:
                 self.abrir()
                 reaberto = True
                 continue
+            if st >= 500:
+                raise ErroDoPortal(f"({st}) busca {ano}-{mes:02d}")
             if st >= 400:
                 raise ConnectionError(f"{'portal recusou ' if st in (401, 403, 429) else ''}({st}) busca {ano}-{mes:02d}")
             pagina = dados.decode("utf-8", "replace")
@@ -276,8 +284,10 @@ class Sts:
     def detalhe(self, codigos: dict) -> list[dict]:
         url = self.base + "/servidores/detalhe?" + urllib.parse.urlencode(codigos | {"detalhamento": ""})
         st, dados = self.http.chamar(url)
+        # sem o endereço nas mensagens: ele leva o CPF
+        if st >= 500:
+            raise ErroDoPortal(f"({st}) detalhe")
         if st >= 400:
-            # sem o endereço: ele leva o CPF
             raise ConnectionError(f"{'portal recusou ' if st in (401, 403, 429) else ''}({st}) detalhe")
         return _folhas(dados.decode("utf-8", "replace"))
 
@@ -330,13 +340,17 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
     resumo = {"consulta": fonte + (" (sem o filtro Eletivos)" if not eletivos else ""),
               "ultimo_mes": "", "meses_publicados": 0, "cargos": ""}
     do_orgao = DO_ORGAO.get(orgao["orgao"])
-    publicados, out, cargos = [], [], set()
+    publicados, out, cargos, meses_com_erro = [], [], set(), []
     coletado_em = date.today().isoformat()
     for ano, mes in _meses_para_tras(hoje, LIMITE_MESES, primeiro_ano):
         if len(publicados) >= meses:
             break
         no_prazo()
-        total, pessoas = s.listar(ano, mes, vinculo)
+        try:
+            total, pessoas = s.listar(ano, mes, vinculo)
+        except ErroDoPortal:
+            meses_com_erro.append(f"{ano}-{mes:02d}")
+            continue
         if not total and not pessoas:
             continue
         publicados.append((ano, mes))
@@ -350,11 +364,14 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
                 continue
             vistos.add(chave)
             no_prazo()
-            normal, nota = _mensal(s.detalhe(p["detalhe"]))
+            try:
+                normal, nota = _mensal(s.detalhe(p["detalhe"]))
+            except ErroDoPortal as e:
+                normal, nota = None, f"o Detalhe deu erro no portal {e}"
             cargos.add(p["cargo"])
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
-                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="sts", mandato=m,
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=orgao.get("empresa") or "sts", mandato=m,
                 nome=p["nome"], cargo=p["cargo"], competencia=f"{ano}-{mes:02d}",
                 bruto=normal["bruto"] if normal else None, liquido=normal["liquido"] if normal else None,
                 situacao=nota, fonte=fonte, coletado_em=coletado_em))
@@ -363,4 +380,6 @@ def coletar(orgao: dict, meses: int, s: Sts | None = None, hoje: date | None = N
                           f"{LIMITE_MESES} meses")
     resumo.update(ultimo_mes=f"{publicados[0][0]}-{publicados[0][1]:02d}", meses_publicados=len(publicados),
                   cargos="; ".join(sorted(cargos)))
+    if meses_com_erro:
+        resumo["consulta"] += f" (meses com erro 500 no portal, pulados: {', '.join(meses_com_erro)})"
     return out, resumo

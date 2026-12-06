@@ -7359,7 +7359,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2400505,RN,Alexandria,camara,5678,True,True,interlegis,assinatura,https://www.alexandria.rn.leg.br/transparencia/tabela-de-valores-salarial,https://www.alexandria.rn.leg.br/
 2400505,RN,Alexandria,prefeitura,109,True,True,fiorilli,correção,https://transparencia.alexandria.rn.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://alexandria.rn.gov.br/
 2400604,RN,Almino Afonso,camara,5693,True,True,outra:lemarq.inf.br,endereço,https://transparenciarh.lemarq.inf.br/00_treemenu/?rhportal_empresa=9,alminoafonso.rn.leg.br
-2400604,RN,Almino Afonso,prefeitura,124,True,False,site-proprio,endereço,https://www.alminoafonso.rn.gov.br/publicacoes.php?grupo=&cat=18&Comp=&sec=&Exerc=&Num=&ta=3&Descricao=&dtini=&dtfim=#,https://alminoafonso.rn.gov.br/
+2400604,RN,Almino Afonso,prefeitura,124,True,False,siaspnominal,correção,https://www.alminoafonso.rn.gov.br/servidores_nominal.php,https://alminoafonso.rn.gov.br/
 2400703,RN,Alto do Rodrigues,camara,5720,True,True,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/camaltorodrigues-rn/pessoal/servidores,https://altodorodrigues.rn.leg.br/pagina-inicial/c%C3%A2mara-municipal-de-alto-do-rodrigues
 2400703,RN,Alto do Rodrigues,prefeitura,151,True,True,fiorilli,correção,https://transparencia.altodorodrigues.rn.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://tgov.terrabit.com.br/sites/altodorodrigues.rn.gov.br
 2400802,RN,Angicos,camara,5811,True,True,top-solutions-rn,endereço,https://cmangicosrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.angicos.rn.leg.br/
@@ -7393,7 +7393,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2401800,RN,Brejinho,camara,6332,True,True,top-solutions-rn,endereço,https://cmbrejinhorn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://cmbrejinho.rn.gov.br/#
 2401800,RN,Brejinho,prefeitura,763,True,True,outra:damsete.com.br,endereço,http://www.damsete.com.br/portal_transparencia/empresa/08161614000167,https://brejinho.rn.gov.br/
 2402006,RN,Caicó,camara,6455,True,True,outra:ageassessoria.com.br,endereço,https://cmcaico.ageassessoria.com.br/c/8a543293-4e82-4922-a215-94d42bdfd3dc,https://www.caico.rn.leg.br/
-2402006,RN,Caicó,prefeitura,886,False,False,site-proprio,endereço,https://caico.rn.gov.br/publicacoes.php?cat=41,https://caico.rn.gov.br/
+2402006,RN,Caicó,prefeitura,886,False,False,siaspnominal,correção,https://caico.rn.gov.br/servidores_nominal.php,https://caico.rn.gov.br/
 2401859,RN,Caiçara do Norte,camara,6453,True,True,outra:aossoftware.com.br,endereço,https://ecom.aossoftware.com.br/CM_CAICARADONORTE/?AcessoIndividual=LnkServidores,https://cmcaicaradonorte.rn.gov.br/
 2401859,RN,Caiçara do Norte,prefeitura,884,True,True,outra:damsete.com.br,endereço,http://www.damsete.com.br/portal_transparencia/empresa/01612375000175,https://caicaradonorte.rn.gov.br/
 2401909,RN,Caiçara do Rio do Vento,camara,6454,False,False,site-camara,endereço,https://caicaradoriodovento.rn.leg.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://caicaradoriodovento.rn.leg.br/
@@ -7439,7 +7439,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2403806,RN,Florânia,camara,7363,True,True,top-solutions-rn,endereço,https://cmfloraniarn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.florania.rn.leg.br/
 2403806,RN,Florânia,prefeitura,1794,True,True,top-solutions-rn,endereço,https://pmfloraniarn.transparencia.topsolutionsrn.com.br/padrao-remuneratorio,https://florania.rn.gov.br/
 2403905,RN,Francisco Dantas,camara,7416,True,True,e-publica,assinatura,https://www.cmfranciscodantas.rn.gov.br/acessoainformacao,https://www.cmfranciscodantas.rn.gov.br/
-2403905,RN,Francisco Dantas,prefeitura,1847,True,True,site-proprio,endereço,https://www.franciscodantas.rn.gov.br/recursoshumanos.php,https://www.franciscodantas.rn.gov.br/
+2403905,RN,Francisco Dantas,prefeitura,1847,True,True,e-publica,correção,https://www.franciscodantas.rn.gov.br/recursoshumanos.php,https://www.franciscodantas.rn.gov.br/
 2404002,RN,Frutuoso Gomes,camara,,,,e-publica,correção,https://frutuosogomes.rn.leg.br/transparencia.php,https://frutuosogomes.rn.leg.br/
 2404002,RN,Frutuoso Gomes,prefeitura,1869,True,True,assesi,assinatura,https://frutuosogomes.rn.gov.br/resumofolhacargo.php,https://frutuosogomes.rn.gov.br/
 2404101,RN,Galinhos,camara,7445,True,True,sispublic,correção,https://galinhos.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,http://galinhos.rn.leg.br/
@@ -7503,13 +7503,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2406908,RN,Lucrécia,camara,8373,True,True,e-publica,assinatura,https://lucrecia.rn.leg.br/resumofolhacargo,https://lucrecia.rn.leg.br/
 2406908,RN,Lucrécia,prefeitura,2804,True,True,e-publica,assinatura,https://lucrecia.rn.gov.br/recursoshumanos.php?&MES=04FN&ANO=2026&funcao=139,https://www.lucrecia.rn.gov.br/
 2407005,RN,Luís Gomes,camara,8379,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo,www.camaradeluisgomes.rn.gov.br/
-2407005,RN,Luís Gomes,prefeitura,2810,True,True,site-proprio,endereço,https://www.luisgomes.rn.gov.br/servidores_nominal.php?ANO=2026&MES=03FN&setor=&funcao=&vinculo=&Descr=,https://luisgomes.rn.gov.br/
+2407005,RN,Luís Gomes,prefeitura,2810,True,True,siaspnominal,correção,https://www.luisgomes.rn.gov.br/servidores_nominal.php,https://luisgomes.rn.gov.br/
 2407203,RN,Macau,camara,8403,True,True,outra:agilirn.com.br,endereço,https://transparencia.agilirn.com.br/cammacau-rn/pessoal/servidores,https://macau.rn.leg.br/
 2407203,RN,Macau,prefeitura,2834,True,True,top-solutions-rn,endereço,https://pmmacaurn.transparencia.topsolutionsrn.com.br/servidores/0000086/2026-04-01T00:00:00/0/1997-10-01T00:00:00,https://macau.rn.gov.br/
 2407104,RN,Macaíba,camara,,,,site-camara,correção,http://portal-da-transparencia.macaiba.rn.leg.br/,https://macaiba.rn.leg.br/
 2407104,RN,Macaíba,prefeitura,2826,False,False,site-proprio,correção,https://macaiba.rn.gov.br/,https://macaiba.rn.gov.br/
 2407252,RN,Major Sales,camara,8435,True,False,e-publica,assinatura,https://camarademajorsales.rn.gov.br/servidores_nominal,https://camarademajorsales.rn.gov.br/
-2407252,RN,Major Sales,prefeitura,2866,True,True,site-proprio,endereço,https://www.majorsales.rn.gov.br/recursoshumanos.php,https://majorsales.rn.gov.br/
+2407252,RN,Major Sales,prefeitura,2866,True,True,e-publica,correção,https://www.majorsales.rn.gov.br/recursoshumanos.php,https://majorsales.rn.gov.br/
 2407302,RN,Marcelino Vieira,camara,8504,True,True,outra:lemarq.inf.br,endereço,https://transparenciarh.lemarq.inf.br/00_treemenu/?rhportal_empresa=11,https://camaramarcelinovieira.rn.gov.br/
 2407302,RN,Marcelino Vieira,prefeitura,2935,True,True,assesi,assinatura,https://www.marcelinovieira.rn.gov.br/folhadepagamento.php,https://www.marcelinovieira.rn.gov.br/
 2407401,RN,Martins,camara,,,,outra:elmartecnologia.com.br,correção,https://martins.rn.leg.br/,https://martins.rn.leg.br/
@@ -7577,7 +7577,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2410504,RN,Rafael Fernandes,camara,9664,True,True,outra:municipioonline.com.br,endereço,https://municipioonline.com.br/rn/camara/rafaelfernandes/cidadao/servidor,https://www.rafaelfernandes.rn.leg.br
 2410504,RN,Rafael Fernandes,prefeitura,4095,False,False,outra:portaldcsolucoes.com.br,correção,https://portaldcsolucoes.com.br/folhapmrafaelfernandes/menu.php,https://www.rafaelfernandes.rn.gov.br/
 2410603,RN,Rafael Godeiro,camara,9665,True,True,outra:lemarq.inf.br,endereço,https://transparencia.sispub.lemarq.inf.br/RNC112/2026/rh/transparencia/servidores,https://www.rafaelgodeiro.rn.leg.br/
-2410603,RN,Rafael Godeiro,prefeitura,4096,True,True,site-proprio,endereço,https://rafaelgodeiro.rn.gov.br/publicacoes.php?cat=30&ta=3,https://www.rafaelgodeiro.rn.gov.br/
+2410603,RN,Rafael Godeiro,prefeitura,4096,True,True,siaspnominal,correção,https://rafaelgodeiro.rn.gov.br/servidores_nominal.php,https://www.rafaelgodeiro.rn.gov.br/
 2410702,RN,Riacho da Cruz,camara,9715,True,False,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/rn/camara/riachodacruz/servidor/requisicao/unid-gestora,https://www.camaraderiachodacruz.rn.gov.br/
 2410702,RN,Riacho da Cruz,prefeitura,4146,True,True,outra:municipioonline.com.br,endereço,https://municipioonline.com.br/rn/prefeitura/riachodacruz/cidadao/servidor,https://www.riachodacruz.rn.gov.br/
 2410801,RN,Riacho de Santana,camara,9718,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/inicio,https://camarariachodesantana.rn.gov.br/
@@ -7617,7 +7617,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2413557,RN,Serrinha dos Pintos,camara,10592,True,True,outra:portaldcsolucoes.com.br,endereço,https://portaldcsolucoes.com.br/folhacmserrinha/consulta_folhas_list.php?orderby=dAno%3BdMES,https://serrinhadospintos.rn.leg.br/
 2413557,RN,Serrinha dos Pintos,prefeitura,5023,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/prefeitura/serrinhadospintos/cidadao/servidor,https://serrinhadospintos.rn.gov.br/
 2413607,RN,Severiano Melo,camara,10609,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/inicio,https://camaraseverianomelo.rn.gov.br/
-2413607,RN,Severiano Melo,prefeitura,5040,True,False,site-proprio,endereço,https://severianomelo.rn.gov.br/portaria.php,https://severianomelo.rn.gov.br/
+2413607,RN,Severiano Melo,prefeitura,5040,True,False,siaspnominal,correção,https://severianomelo.rn.gov.br/servidores_nominal.php,https://severianomelo.rn.gov.br/
 2411601,RN,São Bento do Norte,camara,10157,False,False,top-solutions-rn,endereço,https://cmsaobentonortern.transparencia.topsolutionsrn.com.br/servidores,https://cmsaobentodonorte.rn.gov.br/
 2411601,RN,São Bento do Norte,prefeitura,4588,True,True,sispublic,correção,https://saobentodonorte.rn.gov.br/transparencia-municipal/?a=13&b=132&t=folha-de-pagamento-padrao-remuneratorio,https://saobentodonorte.rn.gov.br/
 2411700,RN,São Bento do Trairí,camara,10161,True,True,top-solutions-rn,endereço,https://cmsaobentotrairirn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.saobentodotrairi.rn.leg.br/
@@ -7637,7 +7637,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2412104,RN,São João do Sabugi,camara,10293,False,False,fora-do-ar,visita,http://186.226.6.52:8090/transparencia/?AcessoIndividual=LnkServidores,https://www.saojoaodosabugi.rn.leg.br/
 2412104,RN,São João do Sabugi,prefeitura,4724,False,False,fiorilli,endereço,http://pmfinancas.viafibrapb.com:8079/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://saojoaodosabugi.rn.gov.br/
 2412500,RN,São Miguel,camara,10398,True,True,assesi,assinatura,https://www.camarasaomiguel.rn.gov.br/recursoshumanos?ano=2026&mes=04FN,https://camarasaomiguel.rn.gov.br/
-2412500,RN,São Miguel,prefeitura,4829,True,True,site-proprio,endereço,https://www.saomiguel.rn.gov.br/folhadepagamento.php,https://www.saomiguel.rn.gov.br/
+2412500,RN,São Miguel,prefeitura,4829,True,True,siaspnominal,correção,https://www.saomiguel.rn.gov.br/servidores_nominal.php,https://www.saomiguel.rn.gov.br/
 2412559,RN,São Miguel do Gostoso,camara,10409,True,True,sispublic,correção,https://saomigueldogostoso.rn.leg.br/portal-da-transparencia/?a=12&t=folha-de-pagamento,https://cmsaomigueldogostoso.rn.gov.br/
 2412559,RN,São Miguel do Gostoso,prefeitura,4840,True,True,top-solutions-rn,endereço,https://pmsaomiguelgostosorn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://site.saomigueldogostoso.rn.gov.br/
 2412609,RN,São Paulo do Potengi,camara,10424,True,True,top-solutions-rn,endereço,https://cmsaopaulopotengirn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://camaraspp.rn.gov.br/

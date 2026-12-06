@@ -9197,7 +9197,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4212007,SC,Palma Sola,camara,,,,ipm,correção,https://www.camarapalmasola.sc.gov.br/paginas/372-servidores,https://www.camarapalmasola.sc.gov.br/
 4212007,SC,Palma Sola,prefeitura,3531,True,False,ipm,endereço,https://palmasola.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://palmasola.atende.net
 4212056,SC,Palmeira,camara,9101,False,False,e-publica,endereço,https://transparencia.e-publica.net/epublica-portal/#/palmeira/portal/despesa/avancado/categoria/modalidade/elemento/detalhamento/gastosfavorecidoTable?params=%7B%22parent%22:%2231901101%22,https://camarapalmeira.sc.gov.br/
-4212056,SC,Palmeira,prefeitura,3532,False,False,fora-do-ar,correção,https://palmeira.sc.gov.br,
+4212056,SC,Palmeira,prefeitura,3532,False,False,sem-consulta,correção,https://palmeira.sc.gov.br,
 4212106,SC,Palmitos,camara,9120,True,True,betha,endereço,https://transparencia.betha.cloud/#/fvwq-J2Nwa779KsWUt_vxw==/consultas/50823,https://www.camarapalmitos.sc.gov.br/
 4212106,SC,Palmitos,prefeitura,3551,True,True,betha,endereço,https://transparencia.betha.cloud/#/UB9hg-5IgY3uvetPMBajUw==/consulta/93078,https://palmitos.sc.gov.br/
 4212205,SC,Papanduva,camara,9131,True,True,ipm,endereço,https://camarapapanduva.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.cmpapanduva.sc.gov.br/
@@ -9254,7 +9254,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4214151,SC,Princesa,prefeitura,4042,True,True,ipm,endereço,https://princesa.atende.net/transparencia/item/relacao-de-funcionarios#conteudo,https://princesa.atende.net/cidadao
 4214201,SC,Quilombo,camara,9648,True,True,outra:softcam.com.br,correção,https://www.quilombo.sc.leg.br/imprensa/institucional/Servidores/1/2026/571,https://www.quilombo.sc.leg.br/
 4214201,SC,Quilombo,prefeitura,4079,True,True,betha,endereço,https://transparencia.betha.cloud/#/FwYynXknZC5Hnn74XdA9KQ==/consulta/49183,https://quilombo.sc.gov.br/
-4214300,SC,Rancho Queimado,camara,,,,fora-do-ar,correção,https://ranchoqueimado.sc.gov.br,
+4214300,SC,Rancho Queimado,camara,,,,sem-consulta,correção,https://ranchoqueimado.sc.gov.br,
 4214300,SC,Rancho Queimado,prefeitura,4103,True,True,betha,endereço,https://transparencia.betha.cloud/#/kEjKkWqcu05Em2eTR8CdSg==/consulta/271564,https://rq.sc.gov.br/
 4214904,SC,Rio Fortuna,camara,,,,betha,correção,https://transparencia.betha.cloud/#/LZhQIiVegkRIGObYanjVgQ==,https://www.camararf.sc.gov.br/
 4214904,SC,Rio Fortuna,prefeitura,4220,True,True,betha,endereço,https://transparencia.betha.cloud/#/9qlZpBMMvNJrNE3uC8-EfQ==/consulta/137016,https://riofortuna.sc.gov.br/
@@ -9343,7 +9343,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4216354,SC,São João do Itaperiú,camara,10279,True,True,ipm,endereço,https://camarasaojoaodoitaperiu.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.camarasji.sc.gov.br/
 4216354,SC,São João do Itaperiú,prefeitura,4710,True,True,ipm,endereço,https://saojoaodoitaperiu.atende.net/transparencia/item/relacao-funcionario-x-salario,https://saojoaodoitaperiu.atende.net/cidadao
 4216255,SC,São João do Oeste,camara,,,,sem-consulta,correção,https://www.camarasaojoao.sc.gov.br,
-4216255,SC,São João do Oeste,prefeitura,,,,fora-do-ar,correção,https://saojoao.sc.gov.br,
+4216255,SC,São João do Oeste,prefeitura,,,,sem-consulta,correção,https://saojoao.sc.gov.br,
 4216404,SC,São João do Sul,camara,10296,True,True,ipm,endereço,https://camarasaojoaodosul.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.cmsaojoaodosul.sc.gov.br/
 4216404,SC,São João do Sul,prefeitura,4727,True,True,ipm,endereço,https://saojoaodosul.atende.net/transparencia/item/relacao-funcionario-x-salario,https://saojoaodosul.atende.net/
 4216909,SC,São Lourenço do Oeste,camara,10374,True,True,betha,endereço,https://transparencia.betha.cloud/#/LxDgUNh91deFOzGZ4FftDQ==/agrupador/57395,https://www.saolourencodooeste.sc.leg.br/

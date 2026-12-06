@@ -30,7 +30,7 @@ Portal sem nenhuma coluna de valor (Juquitiba) fica `sem-consulta`; a Câmara de
 LEGISLATIVO" do portal vem vazio em todos os meses). Esses dois estão como `outra:gcaspp.com`, do robô gcaspp.
 
 O cargo é a Função. Vereador aposentado ("VEREADOR APOSENTADO", vínculo "Aposentado") não entra. Em Itapetininga a
-vice-prefeita é secretária municipal e recebe por esse cargo: não aparece como vice.
+vice-prefeita é secretária municipal e recebe por esse cargo; só aparece como "VICE PREFEITO" de 07 a 09/2026.
 """
 
 from __future__ import annotations

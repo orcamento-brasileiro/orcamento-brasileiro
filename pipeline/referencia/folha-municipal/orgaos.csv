@@ -10844,7 +10844,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1700301,TO,Aguiarnópolis,camara,5650,True,False,megasoft,assinatura,https://aguiarnopolis.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://aguiarnopolis.to.leg.br/
 1700301,TO,Aguiarnópolis,prefeitura,81,True,True,megasoft,correção,https://aguiarnopolis.megasofttransparencia.com.br/,https://www.aguiarnopolis.to.gov.br/
 1700350,TO,Aliança do Tocantins,camara,5688,True,True,outra:7focus.inf.br,endereço,https://cmalianca.7focus.inf.br/cmalianca/#/portal-folha-pagamento,https://www.aliancadotocantins.to.leg.br/
-1700350,TO,Aliança do Tocantins,prefeitura,119,True,True,site-proprio,endereço,https://alianca.to.gov.br/transparencia/servidores-folha-pagamento,https://alianca.to.gov.br/
+1700350,TO,Aliança do Tocantins,prefeitura,119,True,True,outra:7focus.inf.br,correção,https://alianca.7focus.inf.br/alianca/#/portal-folha-pagamento,https://alianca.to.gov.br/
 1700400,TO,Almas,camara,5690,True,True,megasoft,assinatura,https://almas.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://almas.to.leg.br/
 1700400,TO,Almas,prefeitura,121,True,True,megasoft,assinatura,https://almas.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://almas.to.gov.br/
 1700707,TO,Alvorada,camara,5748,True,True,outra:7focus.inf.br,correção,https://cmalvorada.7focus.inf.br/cmalvorada/#/portal-transparencia/menu-transparencia/portal-folha-pagamento,https://alvorada.to.leg.br
@@ -10912,7 +10912,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1705102,TO,Chapada da Natividade,camara,6813,True,True,megasoft,endereço,https://camarachapadadanatividade.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.chapadadanatividade.to.leg.br/
 1705102,TO,Chapada da Natividade,prefeitura,1244,True,True,megasoft,assinatura,https://transparencia.chapadadanatividade.to.gov.br/iframe?url=https://chapadadanatividade.megasofttransparencia.com.br/orgaos-e-servidores/servidor&grupo=3,https://chapadadanatividade.to.gov.br/
 1704600,TO,Chapada de Areia,camara,6814,True,False,outra:7focus.inf.br,correção,https://cmchapadadeareia.7focus.inf.br/cmchapadadeareia/#/portal-folha-pagamento,https://chapadadeareia.to.leg.br/
-1704600,TO,Chapada de Areia,prefeitura,1245,True,True,site-proprio,endereço,https://chapadadeareia.to.gov.br/transparencia/servidores-folha-pagamento,https://chapadadeareia.to.gov.br/
+1704600,TO,Chapada de Areia,prefeitura,1245,True,True,outra:7focus.inf.br,correção,https://chapadadeareia.7focus.inf.br/chapadadeareia/#/portal-folha-pagamento,https://chapadadeareia.to.gov.br/
 1705508,TO,Colinas do Tocantins,camara,6876,True,True,megasoft,correção,https://camaracolinasdotocantins.megasofttransparencia.com.br/,https://www.colinasdotocantins.to.leg.br/
 1705508,TO,Colinas do Tocantins,prefeitura,1307,True,True,megasoft,endereço,https://colinasdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=05,https://colinas.to.gov.br/
 1716703,TO,Colméia,camara,6877,True,True,barco-digital,assinatura,https://www.colmeia.to.leg.br/transparencia/servidores/128?chave=eyJwYWdpbmEiOjEsInRhbWFuaG9EYVBhZ2luYSI6NSwib3JkZW5hY2FvIjpbXSwibWF0cmljdWxhIjoxMjgsIm1lcyI6IjA0IiwiYW5vIjoyMDI2LCJtZXNJbnRlZ2VyIjo0fQ==,https://www.colmeia.to.leg.br/
@@ -10926,7 +10926,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1706100,TO,Cristalândia,camara,7025,True,True,megasoft,correção,https://camaracristalandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://cristalandia.to.leg.br/
 1706100,TO,Cristalândia,prefeitura,1456,True,True,megasoft,correção,https://cristalandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.cristalandia.to.gov.br/
 1706258,TO,Crixás do Tocantins,camara,7037,True,True,outra:7focus.inf.br,endereço,https://cmcrixas.7focus.inf.br/cmcrixas/#/portal-folha-pagamento,https://www.crixasdotocantins.to.leg.br/
-1706258,TO,Crixás do Tocantins,prefeitura,1468,True,True,site-proprio,endereço,https://crixas.to.gov.br/transparencia/folha-de-pagamento/,https://crixas.to.gov.br/
+1706258,TO,Crixás do Tocantins,prefeitura,1468,True,True,outra:7focus.inf.br,correção,https://crixas.7focus.inf.br/crixas/#/portal-folha-pagamento,https://crixas.to.gov.br/
 1706506,TO,Darcinópolis,camara,7098,True,True,megasoft,assinatura,https://www.darcinopolis.to.leg.br/transparencia/recursos-humanos/servidores,https://www.darcinopolis.to.leg.br/
 1706506,TO,Darcinópolis,prefeitura,1529,True,True,megasoft,correção,https://darcinopolis.megasofttransparencia.com.br/,https://www.darcinopolis.to.gov.br/
 1707009,TO,Dianópolis,camara,7127,True,True,megasoft,correção,https://camaradianopolis.megasofttransparencia.com.br/,https://www.dianopolis.to.leg.br/

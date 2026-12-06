@@ -4117,7 +4117,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3166600,MG,Serra da Saudade,prefeitura,4998,True,False,outra:publicenter.com.br,correção,https://transparencia.serradasaudade.mg.gov.br,https://www.serradasaudade.com/
 3166808,MG,Serra do Salitre,camara,10573,True,True,outra:publicenter.com.br,correção,https://transparencia.cmserradosalitre.mg.gov.br/#/servidores,https://www.cmserradosalitre.mg.gov.br/
 3166808,MG,Serra do Salitre,prefeitura,5004,True,False,outra:publicenter.com.br,correção,https://transparencia.serradosalitre.mg.gov.br/#/transparencia,https://serradosalitre.mg.gov.br/
-3166709,MG,Serra dos Aimorés,camara,10572,True,True,site-proprio,endereço,https://cmsa.mg.gov.br/folha-de-pagamento-2025/,https://cmsa.mg.gov.br/
+3166709,MG,Serra dos Aimorés,camara,10572,True,True,wpdatatables-folha,correção,https://cmsa.mg.gov.br/folha-de-pagamento-2026/,https://cmsa.mg.gov.br/
 3166709,MG,Serra dos Aimorés,prefeitura,5003,True,False,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/menu,https://avalia.atricon.org.br/questionarios/42678/questionario-form/
 3166907,MG,Serrania,camara,10579,True,True,betha,endereço,https://transparencia.betha.cloud/#/kmBcr4Eq-dOYOoTcgjeFFg==/consulta/238644,https://www.camaraserrania.mg.gov.br/
 3166907,MG,Serrania,prefeitura,5010,True,False,betha,endereço,https://transparencia.betha.cloud/#/6T07lStdXVecFPCSghQQMw==/consulta/42152,https://www.serrania.mg.gov.br/
@@ -4709,7 +4709,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5106240,MT,Nova Ubiratã,prefeitura,3383,True,True,agili,endereço,http://portal.prefnovaubirata-mt.agilicloud.com.br/Cidadao/ConsultaServidores.aspx,https://www.novaubirata.mt.gov.br/index.php
 5106257,MT,Nova Xavantina,camara,8959,True,True,betha,endereço,https://transparencia.betha.cloud/#/lTEq4CGeaJeNl_Guih2IMQ==/consulta/79766,https://www.novaxavantina.mt.leg.br/
 5106257,MT,Nova Xavantina,prefeitura,3390,True,True,betha,endereço,https://transparencia.betha.cloud/#/vsosj_6ujbgJOmYURVPviQ==/consulta/29411,https://www.novaxavantina.mt.gov.br/
-5106273,MT,Novo Horizonte do Norte,camara,8973,False,False,site-proprio,endereço,https://www.camaranovohorizontedonorte.mt.gov.br/transparencia/folha-de-pagamentos/51,https://www.camaranovohorizontedonorte.mt.gov.br/
+5106273,MT,Novo Horizonte do Norte,camara,8973,False,False,sem-consulta,correção,https://cdn.camaranovohorizontedonorte.mt.gov.br/api/getpublicacoes?folder=51,https://www.camaranovohorizontedonorte.mt.gov.br/
 5106273,MT,Novo Horizonte do Norte,prefeitura,3404,True,True,site-proprio,endereço,http://131.108.128.102/Cidadao/ConsultaServidores.aspx,https://www.novohorizontedonorte.mt.gov.br/home
 5106265,MT,Novo Mundo,camara,8980,True,True,agili,endereço,https://transparencia.agilicloud.com.br/camnovomundo-mt/pessoal/servidores,https://www.novomundo.mt.leg.br/
 5106265,MT,Novo Mundo,prefeitura,3411,True,True,agili,endereço,https://transparencia.agilicloud.com.br/prefnovomundo-mt/pessoal/servidores,https://www.novomundo.mt.gov.br/
@@ -7039,7 +7039,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4124004,PR,Santana do Itararé,camara,10032,True,True,betha,endereço,https://transparencia.betha.cloud/#/07nYbxqnX3TtPjYAl66hMg==/consulta/144967,https://www.santanadoitarare.pr.leg.br/
 4124004,PR,Santana do Itararé,prefeitura,4463,True,True,betha,endereço,https://transparencia.betha.cloud/#/ZAA6t2_GdA4J1ZCwMJsJgw==/agrupador/146306,https://www.santanadoitarare.pr.gov.br/portal/
 4124103,PR,Santo Antônio da Platina,camara,10109,True,True,ipm,endereço,https://camarasantoantoniodaplatina.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://www.santoantoniodaplatina.pr.leg.br/
-4124103,PR,Santo Antônio da Platina,prefeitura,4540,True,True,site-proprio,endereço,https://www.santoantoniodaplatina.pr.gov.br/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://www.santoantoniodaplatina.pr.gov.br
+4124103,PR,Santo Antônio da Platina,prefeitura,4540,True,True,ipm,correção,https://www.santoantoniodaplatina.pr.gov.br/transparencia/item/relacao-funcionario-x-pagamentos,https://www.santoantoniodaplatina.pr.gov.br
 4124202,PR,Santo Antônio do Caiuá,camara,10120,True,True,betha,endereço,https://transparencia.betha.cloud/#/n5oyZezaZsBRw39GJnzJSQ==/consulta/25069,https://www.cmsacaiua.pr.gov.br/
 4124202,PR,Santo Antônio do Caiuá,prefeitura,4551,True,True,inga-digital,endereço,https://www.ingadigital.com.br/transparencia/?id_cliente=1165,https://www.pmsac.pr.gov.br/
 4124301,PR,Santo Antônio do Paraíso,camara,10130,True,True,betha,endereço,https://transparencia.betha.cloud/#/eqsuI2kCVlMg17ivuwJU_A==/consulta/144992,https://www.santoantoniodoparaiso.pr.leg.br/
@@ -7313,7 +7313,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3305505,RJ,Saquarema,camara,10503,True,True,assesi,assinatura,https://transparencia.saquarema.rj.leg.br/recursoshumanos,https://saquarema.rj.leg.br/
 3305505,RJ,Saquarema,prefeitura,4934,True,True,site-proprio,endereço,https://transparencia.saquarema.rj.gov.br/prefeitura/quadro-de-pessoal/,https://www.saquarema.rj.gov.br/
 3305554,RJ,Seropédica,camara,10559,True,False,assesi,assinatura,https://www.camaraseropedica.rj.gov.br/publicacoes/1452,https://camaraseropedica.rj.gov.br/acessoainformacao
-3305554,RJ,Seropédica,prefeitura,4990,True,False,site-proprio,endereço,https://transparencia.seropedica.rj.gov.br/publicacoes?cat=150&ta=3,https://seropedica.rj.gov.br/
+3305554,RJ,Seropédica,prefeitura,4990,True,False,publicacoes-folha,correção,https://transparencia.seropedica.rj.gov.br/publicacoes?cat=150&ta=3,https://seropedica.rj.gov.br/
 3305604,RJ,Silva Jardim,camara,10614,True,True,outra:cidade360.cloud,endereço,https://webapp1-silvajardim.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://cmsilvajardim.rj.gov.br/
 3305604,RJ,Silva Jardim,prefeitura,5045,True,True,outra:cidade360.cloud,endereço,https://webapp1-silvajardim.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.silvajardim.rj.gov.br/
 3305703,RJ,Sumidouro,camara,10670,True,True,portaltp,endereço,https://cmsumidouro-rj.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camarasumidouro.rj.gov.br/
@@ -7819,6 +7819,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1400506,RR,São João da Baliza,camara,10254,False,False,interlegis,correção,https://www.saojoaodabaliza.rr.leg.br/,https://www.saojoaodabaliza.rr.leg.br/
 1400506,RR,São João da Baliza,prefeitura,4685,True,True,fiorilli,endereço,https://sjbaliza.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://saojoaodabaliza.rr.gov.br/
 ,RR,São Luiz,camara,10384,True,False,site-proprio,endereço,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,https://www.portalcamara.saoluiz.rr.gov.br/
+1400605,RR,São Luiz,camara,,,,categoria-folha,correção,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,
 ,RR,São Luiz,prefeitura,4815,False,False,site-proprio,correção,https://saoluiz.rr.gov.br/,https://saoluiz.rr.gov.br/
 1400605,RR,São Luiz do Anauá,prefeitura,,,,sem-consulta,correção,https://transparencia.saoluiz.rr.gov.br/categoria/8?sub=48,
 1400704,RR,Uiramutã,camara,10932,False,False,site-camara,endereço,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
@@ -8195,7 +8196,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4309407,RS,Guaporé,prefeitura,1996,True,True,outra:cidade360.cloud,endereço,https://webapp1-guapore.cidade360.cloud/Pronimtb/index.asp?acao=4&item=5,https://www.guapore.rs.gov.br/
 4309506,RS,Guarani das Missões,camara,7583,True,True,outra:cidade360.cloud,endereço,https://webapp1-guaranidasmissoes.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.camaraguaranidasmissoes.rs.gov.br/
 4309506,RS,Guarani das Missões,prefeitura,2014,True,True,outra:cidade360.cloud,endereço,https://webapp1-guaranidasmissoes.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.guaranidasmissoes.rs.gov.br/
-4309308,RS,Guaíba,camara,,,,site-camara,correção,https://www.camaraguaiba.rs.gov.br/,https://www.camaraguaiba.rs.gov.br/
+4309308,RS,Guaíba,camara,,,,ipm,correção,https://camaraguaiba.atende.net/transparencia,https://www.camaraguaiba.rs.gov.br/
 4309308,RS,Guaíba,prefeitura,,,,ipm,correção,https://guaiba.atende.net/transparencia/,https://guaiba.rs.gov.br/
 4309555,RS,Harmonia,camara,,,,outra:multi24h.com.br,correção,http://187.111.146.74/multi24/sistemas/transparencia/,https://camaraharmonia.rs.gov.br/
 4309555,RS,Harmonia,prefeitura,2051,True,False,site-proprio,endereço,http://187.111.146.74:8083/?entidade=1&secao=dinamico&id=159,https://www.harmonia.rs.gov.br/web/
@@ -8994,7 +8995,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4205555,SC,Frei Rogério,camara,7432,True,True,betha,endereço,https://transparencia.betha.cloud/#/UT5DWqhtOqq3vOG6yeSIMg==/consulta/190698,https://www.camarafreirogerio.sc.gov.br/
 4205555,SC,Frei Rogério,prefeitura,1863,True,True,betha,endereço,https://transparencia.betha.cloud/#/Q640iDe-9UnL70rwopZjkg==/consulta/191485,https://freirogerio.sc.gov.br/
 4205605,SC,Galvão,camara,7446,False,False,outra:softcam.com.br,correção,https://www.camaragalvao.sc.gov.br/imprensa/transparencia/Balanco-orcamentario/1/2026,https://www.camaragalvao.sc.gov.br/imprensa/transparencia/Balanco-orcamentario/1/2026
-4205605,SC,Galvão,prefeitura,1877,False,False,site-proprio,correção,https://www.galvao.sc.gov.br/,https://www.galvao.sc.gov.br/
+4205605,SC,Galvão,prefeitura,1877,False,False,betha,correção,https://transparencia.betha.cloud/#/vEllx6XlCgOTRK_8j3JbXw==/consulta/56554,https://www.galvao.sc.gov.br/
 4205704,SC,Garopaba,camara,7455,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-garopaba,https://www.camaragaropaba.sc.gov.br/
 4205704,SC,Garopaba,prefeitura,1886,True,True,ipm,endereço,https://garopaba.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://garopaba.atende.net/cidadao
 4205803,SC,Garuva,camara,7458,True,True,ipm,endereço,https://camaragaruva.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo,https://www.camaragaruva.sc.gov.br/

@@ -17,7 +17,10 @@ transparencia.araxa.mg.leg.br). Na Câmara, o tipo AGE traz os vereadores; os da
 ("Presidente", "Vice Presidente", "1º Secretário"), e esses entram como "VEREADOR (<cargo>)".
 
 Os servidores de Araxá mandam a cadeia até uma raiz que não está na lista do sistema: a sessão usa a lista de raízes
-da Mozilla (`fontes.CONTEXTO_TLS`), e a verificação do certificado continua.
+da Mozilla (`fontes.CONTEXTO_TLS`), e a verificação do certificado continua. Alguns poucos portais (a Câmara de
+Araporã, com certificado de outro nome; Rio Paranaíba, com a cadeia incompleta) são recusados mesmo assim: só para
+esses, depois de a verificação falhar, a sessão segue sem verificar (os dados são públicos e nada é enviado além dos
+filtros).
 
 Cuidado: cada linha da resposta traz dados pessoais além dos usados aqui. O robô lê só nome, cargo, mês, rotina,
 situação e valores, e não guarda a resposta.
@@ -28,10 +31,13 @@ from __future__ import annotations
 import calendar
 import json
 import re
+import ssl
+import urllib.error
 import urllib.parse
+import urllib.request
 
 from ...fontes import CONTEXTO_TLS
-from ..comum import SemConsulta, mandato, sem_acento
+from ..comum import UA, SemConsulta, mandato, sem_acento
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("outra:publicenter.com.br",)
@@ -39,6 +45,22 @@ EMPRESA = "publicenter"
 POR_PAGINA = 100
 TIPO = "AGE"
 _MESA = re.compile(r"^\s*(VICE[\s\-]*)?PRESIDENTE\b|^\s*\d*\s*[OoºªA]?\s*SECRETARI[OA]\s*$|^\s*\d+\s*[ºOª]?\s*SECRETARI")
+_TLS = ssl.create_default_context()
+_TLS.check_hostname = False
+_TLS.verify_mode = ssl.CERT_NONE
+
+
+def _contexto(b: str) -> ssl.SSLContext:
+    """`CONTEXTO_TLS`, ou o contexto sem verificação se o certificado do portal for recusado (veja o começo)."""
+    try:
+        urllib.request.urlopen(urllib.request.Request(b, headers={"User-Agent": UA}), timeout=30,
+                               context=CONTEXTO_TLS).close()
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            return _TLS
+    except Exception:
+        pass
+    return CONTEXTO_TLS
 
 
 def base(link: str) -> str:
@@ -70,7 +92,7 @@ def linhas(resposta: dict, ano: int, mes: int, camara: bool = False) -> list[dic
 
 def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dict]:
     b = base(orgao["link"])
-    s = s or Sessao(cabecalhos={"Accept": "application/json"}, tls=CONTEXTO_TLS)
+    s = s or Sessao(cabecalhos={"Accept": "application/json"}, tls=_contexto(b))
 
     def api(caminho: str, **q):
         st, _, corpo = s.pedir(b + caminho + ("?" + urllib.parse.urlencode(q) if q else ""))

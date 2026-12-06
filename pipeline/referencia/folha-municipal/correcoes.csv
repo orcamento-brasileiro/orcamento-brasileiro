@@ -40,7 +40,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 1300904,AM,Canutama,prefeitura,outra:transparenciamunicipalaam.org.br,https://transparenciamunicipalaam.org.br/p/canutama/t/canutama/t/servidores-publicos,"achado no site do órgão; o robô aam não coletou: SemConsulta: AAM canutama: só PDF da folha, sem consulta nem planilha; último mês publicado 2026-10",2026-12-05
 1301209,AM,Coari,camara,outra:transparenciamunicipalaam.org.br,https://transparenciamunicipalaam.org.br/p/coari-camara/t/servidores-publicos,"achado no site do órgão; o robô aam não coletou: SemConsulta: AAM coari-camara: só PDF da folha, sem consulta nem planilha; último mês publicado 2025-12",2026-12-05
 1301308,AM,Codajás,prefeitura,site-proprio,https://www.codajas.am.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-1301407,AM,Eirunepé,camara,site-camara,https://www.eirunepe.am.leg.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 1302009,AM,Itapiranga,prefeitura,outra:transparencia-am.com.br,https://transparencia-am.com.br/a2184g24/,achado no site do órgão; o robô transparenciaam não coletou: SemConsulta: os arquivos TXT da folha estão num formato que o robô não lê (['?']),2026-12-05
 1302108,AM,Japurá,camara,site-proprio,https://camarajapura.am.gov.br/transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 1302207,AM,Juruá,prefeitura,site-proprio,https://jurua.am.gov.br/transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
@@ -56,7 +55,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2903706,BA,Boa Nova,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_boanova,achado no site do órgão; o robô fator coletou 6 linhas com salário em 05/12 (VICE-PREFEITO(A); PREFEITO(A)),2026-12-05
 2904100,BA,Boquira,prefeitura,fator,https://transparencia.fatorsistemas.com.br/index.php?id=pm_boquira,achado no site do órgão; o robô fator coletou 4 linhas com salário em 05/12 (PREFEITO MUNICIPAL; VICE PREFEITO (A) / SECRETARIO(A) MUN. DE INFRAES. COLABORATIVA E ESTRADA-SEMIC),2026-12-05
 2904407,BA,Brejolândia,prefeitura,fator,https://transparencia.fatorsistemas.com.br/?id=pm_brejolandia#,achado no site do órgão; o robô fator coletou 4 linhas com salário em 05/12 (VICE PREFEITO; PREFEITO),2026-12-05
-2904902,BA,Cachoeira,camara,site-camara,https://www.cachoeira.ba.leg.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2905305,BA,Cafarnaum,camara,site-proprio,https://cmcafarnaum.ba.gov.br/folha-de-pagamento/,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2905800,BA,Camamu,prefeitura,outra:municipioonline.com.br,https://www.municipioonline.com.br/ba/prefeitura/camamu/servidor/requisicao/unid-gestora,achado no site do órgão; o robô tecnos3 coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITO(A)),2026-12-05
 2906600,BA,Candiba,camara,outra:sudoesteinformatica.com.br,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&amp;action=openform&amp;formID=500000638&amp;dataConnection=PM_Candiba&amp;numerotc=493,"achado no site do órgão; o robô sudoeste não coletou: SemConsulta: a consulta de remuneração abre, mas não tem folha publicada em nenhum dos últimos 15 meses",2026-12-05
@@ -68,7 +66,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2907004,BA,Cardeal da Silva,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cardealdasilva,"a página receitadespesa_link.html do site da Prefeitura aponta a folha da Fator (pm_cardealdasilva), achado pelo usuário; o robô fator coletou 6 linhas com salário em 05/12 (PREFEITO(A); VICE PREFEITO)",2026-12-05
 2907202,BA,Casa Nova,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_casanova,achado no site do órgão; o robô fator coletou 6 linhas com salário em 05/12 (PREFEITO MUNICIPAL; VICE-PREFEITO),2026-12-05
 2908200,BA,Conceição da Feira,prefeitura,outra:transparenciaoficialba.com.br,http://www.pmconceicaodafeira.transparenciaoficialba.com.br/pagina.php?ref=lc,achado no site do órgão; o robô transpoficialba coletou 3 linhas com salário em 05/12 (PREFEITO),2026-12-05
-2909000,BA,Cordeiros,prefeitura,site-proprio,https://transparencia.cordeiros.ba.gov.br/homepage,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2909307,BA,Correntina,prefeitura,fator,https://transparencia.fatorsistemas.com.br/?id=pm_correntina,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 2909901,BA,Curaçá,prefeitura,outra:impublicacoes.org,https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_curaca,achado no site do órgão; o robô impublicacoes não coletou: SemConsulta: nenhuma folha publicada nos últimos 24 meses (https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_curaca),2026-12-05
 2910057,BA,Dias d'Ávila,prefeitura,nucleogov,https://acessoainformacao.diasdavila.ba.gov.br/cidadao/transparencia/cidadao/transparencia/padraoremuneratorio,página de pessoal/folha achada a partir do site; empresa com robô (link não testado no robô),2026-12-05
@@ -76,8 +73,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2910503,BA,Entre Rios,camara,outra:transparencia.net.br,https://www.transparencia.net.br/portal/1252/pessoal/folha,achado no site do órgão; o robô transparencianet coletou 39 linhas com salário em 05/12 (VEREADOR; VEREADOR / AGENTE POLÍTICO),2026-12-05
 2910800,BA,Feira de Santana,prefeitura,fora-do-ar,http://www.transparencia.feiradesantana.ba.gov.br/,"o site da Prefeitura leva ao portal de transparência, que não respondeu (curl e navegador) em 05/12",2026-12-05
 2910859,BA,Filadélfia,prefeitura,outra:impublicacoes.org,https://impublicacoes.org/transparencia131/receita_.php?id=ba_pm_filadelfia,achado no site do órgão; o robô impublicacoes coletou 6 linhas com salário em 05/12 (PREFEITO; VICE - PREFEITO),2026-12-05
-2911907,BA,Iaçu,camara,site-proprio,https://transparencia.camaraiacu.ba.gov.br/folha-pagamento,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
-2911907,BA,Iaçu,prefeitura,site-proprio,https://transparencia.iacu.ba.gov.br/homepage,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2912202,BA,Ibicoara,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_ibicoara,achado no site do órgão; o robô fator coletou 6 linhas com salário em 05/12 (PREFEITO; VICE - PREFEITO),2026-12-05
 2912509,BA,Ibipitanga,camara,outra:solarinfo.com.br,https://portaldatransparencia.solarinfo.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=20&dataConnection=PM_Ibipitanga&numerotc=566,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 2914000,BA,Ipirá,prefeitura,outra:transparenciaoficialba.com.br,https://www.pmipira.transparenciaoficialba.com.br/pagina?ref=pessoal,achado no site do órgão; o robô transpoficialba coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITO),2026-12-05
@@ -95,42 +90,32 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2918209,BA,Jiquiriçá,prefeitura,site-proprio,https://www.jiquirica.ba.gov.br/,"link do PNTP sem https://; o site recusa acesso automatizado (403) em 05/12, página de folha não verificada",2026-12-05
 2918456,BA,Jucuruçu,prefeitura,outra:sigafi.com.br,https://pmjucurucuservidor.sigafi.com.br/portal/main/credenciamento/index?esqueci=1,achado no site do órgão; o robô sigafi não coletou: ConnectionError: SIGAFI https://pmjucurucuservidor.sigafi.com.br/portal/main/Folha/ajaxFolha/?&json=true&tipo=todos&lotacao=&cargo=PREFEIT&fonte=&nome=&mes=12&a,2026-12-05
 2919207,BA,Lauro de Freitas,camara,outra:municipioonline.com.br,https://www.municipioonline.com.br/ba/cmlf/laurodefreitas/cidadao/servidor,fora do mapa; site cmlf.ba.gov.br (3Tecnos) embute a consulta do Município Online (endereço /ba/cmlf/...); o robô tecnos3 coletou 64 linhas com salário em 05/12 (VEREADOR),2026-12-05
-2919306,BA,Lençóis,camara,site-proprio,https://transparencia.camaralencois.ba.gov.br/homepage,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2919306,BA,Lençóis,prefeitura,outra:impublicacoes.org,http://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_lencois&amp;covLay,achado no site do órgão; o robô impublicacoes não coletou: SemConsulta: nenhuma folha publicada nos últimos 24 meses (https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_lencois),2026-12-05
 2919801,BA,Macaúbas,camara,outra:sudoesteinformatica.com.br,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&amp;action=openform&amp;formID=9751&amp;dataConnection=PM_Macaubas&amp;numerotc=651,achado no site do órgão; o robô sudoeste não coletou: SemConsulta: o portal da Sudoeste não tem a folha deste órgão (a regra de consulta não acha a base de pessoal; o menu Recursos Humanos > Remuneração Servidor ap,2026-12-05
-2919926,BA,Madre de Deus,camara,site-proprio,https://transparencia.camaramadrededeus.ba.gov.br/homepage,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2920601,BA,Maragogipe,prefeitura,site-proprio,https://www.maragojipe.ba.gov.br,link do PNTP corrigido (sem https:// ou com erro de digitação); responde em 05/12,2026-12-05
 2921054,BA,Matina,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_matina,achado no site do órgão; o robô fator coletou 7 linhas com salário em 05/12 (ASSISTENTE ADMINISTRATIVO / VICE-PREFEITO; PREFEITO),2026-12-05
-2921104,BA,Medeiros Neto,prefeitura,site-proprio,https://transparencia.medeirosneto.ba.gov.br,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2921807,BA,Mortugaba,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_mortugaba,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô fator coletou 8 linhas com salário em 05/12 (VICE PREFEITO (A); PREFEITO (A)),2026-12-05
 2922003,BA,Mucuri,prefeitura,site-proprio,https://mucuri.ba.gov.br/transparencia/encontre-no-portal/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2922102,BA,Mundo Novo,prefeitura,outra:municipioonline.com.br,https://www.municipioonline.com.br/ba/prefeitura/mundonovo/servidor/requisicao/unid-gestora,achado no site do órgão; o robô tecnos3 coletou 6 linhas com salário em 05/12 (PREFEITO MUNICIPAL; VICE-PREFEITO(A)),2026-12-05
 2922250,BA,Muquém do São Francisco,prefeitura,outra:impublicacoes.org,https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_muquemdosaofrancisco,achado no site do órgão; o robô impublicacoes não coletou: SemConsulta: nenhuma folha publicada nos últimos 24 meses (https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_muquemdosaofrancisco),2026-12-05
 2922805,BA,Nova Itarana,prefeitura,outra:transparenciaoficialba.com.br,https://www.pmnovaitarana.transparenciaoficialba.com.br/pagina?ref=pessoal,achado no site do órgão; o robô transpoficialba não coletou: SemConsulta: o portal não publica a folha (os itens de pessoal dizem 'Ainda não há registro publicado'),2026-12-05
 2923050,BA,Novo Triunfo,prefeitura,outra:impublicacoes.org,http://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_novo_triunfo,achado no site do órgão; o robô impublicacoes coletou 3 linhas com salário em 05/12 (PREFEITO),2026-12-05
-2923100,BA,Olindina,camara,site-proprio,https://transparencia.camaraolindina.ba.gov.br/folhadepagamento,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2923209,BA,Oliveira dos Brejinhos,camara,outra:impublicacoes.org,https://impublicacoes.org/transparencia131/DesCovid19.php?id=ba_cm_saude&covLay,achado no site do órgão; o robô impublicacoes coletou 27 linhas com salário em 05/12 (VEREADOR (A); PRESIDENTE),2026-12-05
-2923506,BA,Palmeiras,camara,site-proprio,https://www.camarapalmeiras.ba.gov.br/Account/Login?ReturnUrl=%2FHome,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-2923506,BA,Palmeiras,prefeitura,site-proprio,https://transparencia.palmeiras.ba.gov.br/homepage,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2923605,BA,Paramirim,prefeitura,outra:sudoesteinformatica.com.br,https://fpg.sudoesteinformatica.com.br/webrun/form.jsp?sys=FPG&amp;dataConnection=PM_Paramirim&amp;action=openform&amp;formID=464568318&amp;align=0&amp;mode=-1&amp;goto=-1&amp;filter=&amp;scrolling=no&amp;numerotc=288,"achado no site do órgão; o robô sudoeste não coletou: SemConsulta: o link é do sistema FPG da Sudoeste, que recusa acesso de fora ('O formulário não pode ser acessado externamente'), e o site não tem link para o po",2026-12-05
 2924207,BA,Pedro Alexandre,prefeitura,outra:transparenciaoficialba.com.br,https://www.pmpedroalexandre.transparenciaoficialba.com.br/pagina?ref=pessoal,achado no site do órgão; o robô transpoficialba coletou 6 linhas com salário em 05/12 (Vice-prefeito; Prefeito Municipal),2026-12-05
 2925600,BA,Presidente Dutra,camara,outra:docgedsistemas.com.br,https://www.docgedsistemas.com.br/portalmunicipio/ba/cmpresidentedutra/home,"site oficial (sem página de transparência achada sem JavaScript); empresa pelo domínio, sem robô",2026-12-05
 2924058,BA,Pé de Serra,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_pedeserra#,achado no site do órgão; o robô fator não coletou: SemConsulta: nenhum código da Fator deste órgão (candidatos: pm_pedeserra),2026-12-05
 2925907,BA,Quijingue,camara,outra:municipioonline.com.br,https://www.municipioonline.com.br/ba/camara/quijingue/cidadao/transparencia,achado no site do órgão; o robô tecnos3 coletou 33 linhas com salário em 05/12 (VEREADOR),2026-12-05
 2925907,BA,Quijingue,prefeitura,outra:municipioonline.com.br,https://www.municipioonline.com.br/ba/prefeitura/quijingue/servidor/requisicao/unid-gestora,achado no site do órgão; o robô tecnos3 não coletou: SemConsulta: consulta do Município Online não achada: https://www.municipioonline.com.br/ba/prefeitura/quijingue/cidadao/servidor: o órgão não contratou a folha,2026-12-05
-2925956,BA,Rafael Jambeiro,camara,site-proprio,https://transparencia.camararafaeljambeiro.ba.gov.br/folha-pagamento,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2926707,BA,Rio de Contas,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_riodecontas®️ime#,achado no site do órgão; o robô fator coletou 6 linhas com salário em 05/12 (PREFEITO; VICE-PREFEITO),2026-12-05
 2928000,BA,Santaluz,prefeitura,site-proprio,https://santaluz.ba.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2928307,BA,Santanópolis,prefeitura,site-proprio,https://www.santanopolis.ba.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-2929701,BA,Sátiro Dias,camara,site-proprio,https://transparencia.camarasatirodias.ba.gov.br/homepage,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2929057,BA,São Félix do Coribe,prefeitura,site-proprio,http://138.59.82.10:5020/TransparenciaApp/#/servidores,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2931400,BA,Teodoro Sampaio,prefeitura,site-proprio,https://teodorosampaio.ba.gov.br/portal-da-transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2931608,BA,Teolândia,prefeitura,site-proprio,https://www.teolandia.ba.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2932200,BA,Ubaitaba,prefeitura,portaltp,http://ubaitaba-ba.portaltp.com.br/consultas/pessoal/servsecretarias.aspx,achado no site do órgão; o robô portaltp coletou 6 linhas com salário em 05/12 (VICE PREFEITO; PREFEITO (A)),2026-12-05
-2933208,BA,Vera Cruz,camara,site-proprio,https://camaraveracruz.ba.gov.br/folha-de-pagamento/,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2300101,CE,Abaiara,prefeitura,governo-transparente,https://www.governotransparente.com.br/1139490,achado no site do órgão; o robô governotransparente coletou 6 linhas com salário em 05/12 (PREFEITO; VICE - PREFEITO),2026-12-05
 2301000,CE,Aquiraz,camara,assesi,https://cmaquiraz.ce.gov.br/folhadepagamento,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô assesi coletou 53 linhas com salário em 05/12 (VEREADOR(A); VEREADOR(A) SUPLENTE; VEREADOR(A) PRESIDENTE),2026-12-05
-2301257,CE,Ararendá,camara,site-proprio,https://www.camaradeararenda.ce.gov.br/folhadepagamento,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2301802,CE,Baixio,prefeitura,governo-transparente,https://www.governotransparente.com.br/transparencia/receitas/11749486,achado no site do órgão; o robô governotransparente coletou 6 linhas com salário em 05/12 (PREFEITO(A); VICE-PREFEITO(A)),2026-12-05
 2302800,CE,Canindé,prefeitura,outra:sstransparenciamunicipal.net,https://www.sstransparenciamunicipal.net/transparencia/transparenciaisapi.dll/$/?entcod=117,achado no site do órgão; o robô sstransparencia coletou 6 linhas com salário em 05/12 (VICE - PREFEITO(A); PREFEITO(A) MUNICIPAL),2026-12-05
 2304707,CE,Granja,prefeitura,outra:sstransparenciamunicipal.net,http://sstransparenciamunicipal.net:8080/ssfolha/sisfo_verusuarios.php?entcod=18,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô sstransparencia coletou 3 linhas com salário em 05/12 (VICE-PREFEITO MUNICIPAL),2026-12-05
@@ -142,7 +127,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2312304,CE,São Benedito,camara,governo-transparente,https://www.governotransparente.com.br/transparencia/receitas/14199589?clean=false,achado no site do órgão; o robô governotransparente coletou 39 linhas com salário em 05/12 (VEREADOR(A); PRESIDENTE),2026-12-05
 2313252,CE,Tarrafas,prefeitura,outra:sstransparenciamunicipal.net,http://www.sstransparenciamunicipal.net/ssfolha/sisfo_verusuarios.php?entcod=305,achado no site do órgão; o robô sstransparencia coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITO MUNICIPAL),2026-12-05
 3201100,ES,Bom Jesus do Norte,camara,portaltp,https://bomjesusdonorte-es.portaltp.com.br/,achado no site do órgão; o robô portaltp coletou 27 linhas com salário em 05/12 (VEREADOR (A)),2026-12-05
-3202108,ES,Ecoporanga,camara,site-camara,https://www.ecoporanga.es.leg.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3203601,ES,Mucurici,camara,portaltp,http://cmmucurici-es.portaltp.com.br/,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô portaltp coletou 21 linhas com salário em 05/12 (VEREADOR(A)),2026-12-05
 5201504,GO,Aporé,prefeitura,site-proprio,https://www.apore.go.gov.br/transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 5202601,GO,Aurilândia,camara,outra:prodataweb.inf.br,https://aurilandia.prodataweb.inf.br/sig/app.html#/transparencia/index,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
@@ -164,7 +148,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2105948,MA,Lago dos Rodrigues,prefeitura,site-proprio,https://lagodosrodrigues.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2106201,MA,Luís Domingues,camara,outra:administracaopublica.com.br,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=e45448914e0294f9b3f195657e11ec9dfabbab60,"página de pessoal/folha achada a partir do site; empresa com robô, que não validou este link: SemConsulta: link sem folha ou sem token: https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos",2026-12-05
 2106359,MA,Marajá do Sena,camara,site-proprio,https://cmmarajadosena.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
-2106672,MA,Milagres do Maranhão,prefeitura,site-proprio,http://transparencia.milagresdomaranhao.ma.gov.br/acessoInformacao/folha/folha,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2106805,MA,Mirinzal,camara,outra:administracaopublica.com.br,https://administracaopublica.com.br/v2/folhadomaranhao?token=4d8ac0fdd58bdc847ab2c38b4cf16f6811551f4e,achado no site do órgão; o robô admpublica coletou 21 linhas com salário em 05/12 (VEREADOR),2026-12-05
 2106805,MA,Mirinzal,prefeitura,site-proprio,https://mirinzal.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2107100,MA,Morros,prefeitura,site-proprio,https://morros.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
@@ -177,15 +160,12 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2110237,MA,Santana do Maranhão,camara,outra:administracaopublica.com.br,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=366ec5db6eac4b1b5c1018ab79baf8fca0e01474,"página de pessoal/folha achada a partir do site; empresa com robô, que não validou este link: SemConsulta: link sem folha ou sem token: https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos",2026-12-05
 2110500,MA,São Bento,prefeitura,site-proprio,https://saobento.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2110807,MA,São Félix de Balsas,prefeitura,outra:inforfolha.com.br,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=24be1d8a-44ee-47c3-a618-5d26dcc1b53d,achado no site do órgão; o robô inforfolha coletou 6 linhas com salário em 05/12 (PREFEITO; VICE PREFEITO),2026-12-05
-2111078,MA,São João do Soter,prefeitura,site-proprio,https://www.saojoaodosoter.ma.gov.br/acessoainformacao.php,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2111706,MA,São Vicente Ferrer,prefeitura,site-proprio,https://saovicenteferrer.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2112407,MA,Turiaçu,prefeitura,site-proprio,https://turiacu.ma.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3101300,MG,Alagoa,camara,siplan,https://cm-alagoa.publicacao.siplanweb.com.br/,"achado no site do órgão; o robô siplan não coletou: SemConsulta: cm-alagoa.publicacao.siplanweb.com.br: a consulta de servidores não tem ninguém em 2026, 2025, 2024",2026-12-05
 3103207,MG,Araçaí,camara,site-proprio,https://cmaracai.mg.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3106200,MG,Belo Horizonte,camara,belohorizonte,https://www.cmbh.mg.gov.br/extras/remuneracao/index.php,site próprio da Câmara (Transparência > Pessoal > Consulta à Remuneração); a consulta pede uma pergunta anti-robô (escrever a sigla de BH): não contornar; robô belohorizonte devolve sem-consulta,2026-12-05
-3107000,MG,Biquinhas,prefeitura,site-proprio,https://www.biquinhas.mg.gov.br/#,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3108107,MG,Bonfim,camara,outra:redemunicipal.com.br,https://mgcidades.redemunicipal.com.br/56/310810702/home,achado no site do órgão; o robô redemunicipal coletou 24 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CAMARA),2026-12-05
-3111507,MG,Campos Altos,camara,site-camara,https://www.camposaltos.mg.leg.br/transparencia/pessoal#content,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 3112000,MG,Candeias,camara,site-proprio,https://www.camaracandeias.mg.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3113107,MG,Caranaíba,camara,site-proprio,http://www.camaracaranaiba.mg.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3114402,MG,Carmo do Rio Claro,camara,site-proprio,"https://www.carmodorioclaro.cam.mg.gov.br/portal/proposicao/7513/Indicação-nº-319-2026---Sugere-que-analise-a-possibilidade-de-conceder-reajuste-salarial-a-todos-os-servidores-públicos-municipais,-contemplando-a-reposição-das-perdas-inflacionárias-e,-se-possível,-a-concessão-de-aumento-real.",página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
@@ -221,7 +201,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3153905,MG,Raposos,prefeitura,site-proprio,https://www.raposos.mg.gov.br/,"site oficial (endereço de costume); recusa acesso automatizado (403) em 05/12, página de folha não verificada",2026-12-05
 3155108,MG,Rio do Prado,camara,outra:sigafi.com.br,https://cmriodoprado.sigafi.com.br/portal/main/FundebPortal/listar/,achado no site do órgão; o robô sigafi coletou 27 linhas com salário em 05/12 (VEREADOR; VICE PRESIDENTE DA CAMARA MUNICIPAL; PRESIDENTE DA CAMARA),2026-12-05
 3156601,MG,Rubim,camara,outra:sigafi.com.br,https://cmrubim.sigafi.com.br/portal/main/FundebPortal/listar/,achado no site do órgão; o robô sigafi coletou 27 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CAMARA),2026-12-05
-3157104,MG,Salto da Divisa,camara,site-camara,https://www.saltodadivisa.mg.leg.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3157609,MG,Santa Fé de Minas,camara,outra:contassconsultoria.com.br,https://transparencia.cmsantafedeminas.contassconsultoria.com.br/,achado no site do órgão; o robô contass coletou 27 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CÂMARA),2026-12-05
 3157609,MG,Santa Fé de Minas,prefeitura,outra:contassconsultoria.com.br,https://transparencia.pmsantafedeminas.contassconsultoria.com.br/folhadepagamentos?name=Folha%20de%20Pagamento,achado no site do órgão; o robô contass coletou 6 linhas com salário em 05/12 (PREFEITO; VICE PREFEITO),2026-12-05
 3158805,MG,Santana do Jacaré,prefeitura,site-proprio,https://www.santanadojacare.mg.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
@@ -234,7 +213,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3161601,MG,São Geraldo da Piedade,prefeitura,portaltp,https://saogeraldodapiedade-mg.portaltp.com.br,achado no site do órgão; o robô portaltp coletou 6 linhas com salário em 05/12 (PREFEITO MUNICIPAL; VICE PREFEITO),2026-12-05
 3162955,MG,São José da Lapa,camara,site-proprio,https://sistemas.camarasjl.mg.gov.br/portalcidadao/#efb33c382dcf9e4ae2294337ce2a566034ee25478c90493e56f55878a4d19d547154abb93a539ca141901243121b0442f68667740d76583a9b6fc842805a701255f50abffb83548323feb3d4a215dcba05fc4b5b868699999c1d78af95bbbed2ae7ab27d940f9f7a8b2debb75557ba1cd7f6303c3be5a0edaecf72a00208c722773c5ec1c75725b2https://sistemas.camarasjl.mg.gov.br/portalcidadao/#efb33c382dcf9e4ae2294337ce2a566034ee25478c90493e56f55878a4d19d547154abb93a539ca141901243121b0442f68667740d76583a9b6fc842805a701255f50abffb83548323feb3d4a215dcba05fc4b5b868699999c1d78af95bbbed2ae7ab27d940f9f7a8b2debb75557ba1cd7f6303c3be5a0edaecf72a00208c722773c5ec1c75725b2,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3163003,MG,São José da Safira,prefeitura,portaltp,http://saojosedasafira-mg.portaltp.com.br/consultas/pessoal/servsecretarias.aspx,achado no site do órgão; o robô portaltp não coletou: SemConsulta: saojosedasafira-mg.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05
-3168309,MG,Taquaraçu de Minas,camara,site-proprio,https://www.taquaracudeminas.cam.mg.gov.br/#,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3169802,MG,Turvolândia,camara,outra:transparenciafacil.com.br,https://www.transparenciafacil.com.br/receitas/0215702,achado no site do órgão; o robô transparenciafacil coletou 27 linhas com salário em 05/12 (Vereador; Vice Presidente Da Camara Mun.; Vereador - Presidente),2026-12-05
 3170578,MG,Vargem Alegre,prefeitura,portaltp,https://vargemalegre-mg.portaltp.com.br/consultas/pessoal/servidores.aspx,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô portaltp coletou 6 linhas com salário em 05/12 (PREFEITO; VICE-PREFEITO),2026-12-05
 3170750,MG,Varjão de Minas,camara,outra:redemunicipal.com.br,https://mgcidades.redemunicipal.com.br/98/317075002/home,achado no site do órgão; o robô redemunicipal coletou 27 linhas com salário em 05/12 (Vereador; VICE PRESIDENTE DA CAMARA; PRESIDENTE DA CAMARA),2026-12-05
@@ -251,7 +229,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 5105622,MT,Mirassol d'Oeste,camara,fiorilli,https://scpimirassoldoeste.fassilcloud.net:879/transparenciacamara/Home.aspx,achado no site do órgão; o robô fiorilli coletou 27 linhas com salário em 05/12 (VEREADOR),2026-12-05
 5106208,MT,Nova Brasilândia,camara,agili,https://portal.camnovabrasilandia-mt.agilicloud.com.br/,achado no site do órgão; o robô agili coletou 27 linhas com salário em 05/12 (VEREADOR; VEREADOR - PRESIDENTE),2026-12-05
 5107180,MT,Ribeirão Cascalheira,camara,outra:gp.srv.br,https://www.gp.srv.br/transparencia_ribeiraocascalheira/servlet/wtelaatalhos,link do PNTP corrigido; o robô gp não coletou: SemConsulta: link fora do padrão gp.srv.br: https://www.gp.srv.br/transparencia_ribeiraocascalheira/servlet/wtelaatalhos,2026-12-05
-5107578,MT,Rondolândia,prefeitura,site-proprio,https://rondolandia.mt.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 5107792,MT,Santo Antônio do Leste,camara,site-camara,https://www.santoantoniodoleste.mt.leg.br/A-Camara/Servidores/#main-conteudo,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 1504505,PA,Melgaço,prefeitura,layout,https://www.melgaco.pa.gov.br/portaria.php?id=3005,achado no site do órgão; o robô layout coletou 6 linhas com salário em 05/12 (VICEPREFEITO MUNICIPAL; PREFEITO MUNICIPAL),2026-12-05
 1505304,PA,Oriximiná,prefeitura,agili,http://portal.preforiximina-pa.agilicloud.com.br/Error.aspx?url=Cidadao/ConsultaServidores.aspx,achado no site do órgão; o robô agili não coletou: sem eleitos nos últimos 3 meses,2026-12-05
@@ -271,16 +248,12 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2504900,PB,Cruz do Espírito Santo,prefeitura,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/Servidor/Index/ContraCheque?e=201065&#038;ctx=201065&#038;Act=CC_Online&#038;Titulo=Servidor%20-%20Contra-Cheque%20Online&#038;isModal=false,achado no site do órgão; o robô elmar coletou 6 linhas com salário em 05/12 (PREFEITO (A); VICE-PREFEITO),2026-12-05
 2505204,PB,Cuitegi,camara,outra:siteseticons.com.br,https://siteseticons.com.br/portal/ws/empresa/MDg1ODM1NzcwMDAxODU=/pessoal,achado no site do órgão; o robô seticons coletou 27 linhas com salário em 05/12 (VEREADORES; VEREADOR PRESIDENTE),2026-12-05
 2505105,PB,Cuité,prefeitura,site-proprio,https://cuite.pb.gov.br/portal-da-transparencia/padrao-remuneratorio/,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
-2505279,PB,Curral de Cima,camara,site-proprio,https://www.camaracurraldecima.pb.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2505352,PB,Damião,camara,outra:publicsoft.com.br,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbX8/folha-pagamento,achado no site do órgão; o robô publicsoft coletou 27 linhas com salário em 05/12 (VEREADOR; VEREADOR PRESIDENTE),2026-12-05
 2505402,PB,Desterro,camara,outra:siteseticons.com.br,https://siteseticons.com.br/portal/ws/empresa/MDYwNzIyNTYwMDAxOTA=/inicio,achado no site do órgão; o robô seticons coletou 24 linhas com salário em 05/12 (VEREADOR),2026-12-05
-2505709,PB,Dona Inês,camara,site-camara,https://donaines.pb.leg.br/transparencia/folha-pagamento/,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2506251,PB,Gado Bravo,prefeitura,outra:grupofbrito.com.br,https://sistema.grupofbrito.com.br/portalservidor/?Ini=PMGB,achado no site do órgão; o robô grupofbrito coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITO),2026-12-05
 2502607,PB,Igaracy,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/portal/ws/empresa/MDg4ODUxMzkwMDAxNzE=/servidores,achado no site do órgão; o robô seticons coletou 6 linhas com salário em 05/12 (PREFEITO; VICE-PREFEITO),2026-12-05
 2507200,PB,Itatuba,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/portal/ws/empresa/MDg4NjU2MjgwMDAxNjE=/inicio,achado no site do órgão; o robô seticons coletou 6 linhas com salário em 05/12 (PREFEITO; VICE-PREFEITO),2026-12-05
 2508109,PB,Lagoa,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/Servidor?e=101101&amp;ctx=101101,achado no site do órgão; o robô elmar coletou 27 linhas com salário em 05/12 (VEREADOR; VEREADOR PRESIDENTE),2026-12-05
-2508109,PB,Lagoa,prefeitura,site-proprio,https://lagoa.pb.gov.br/transparencia/folha-de-pagamento,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
-2509057,PB,Marcação,prefeitura,site-proprio,https://marcacao.pb.gov.br/portal-da-transparencia/padrao-remuneratorio/,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2509107,PB,Mari,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/portal/ws/empresa/MDg5MTcxMDYwMDAxNjY=/servidores,"achado no site do órgão; o robô seticons não coletou: SemConsulta: a lista de servidores não mostra valores (só nome, cargo e lotação)",2026-12-05
 2509370,PB,Mato Grosso,prefeitura,site-proprio,https://matogrosso.pb.gov.br/transparenciafolha/,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2509909,PB,Natuba,camara,outra:grupofbrito.com.br,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMNT,achado no site do órgão; o robô grupofbrito coletou 27 linhas com salário em 05/12 (VEREADOR(A); VEREADOR(A) PRESIDENTE),2026-12-05
@@ -289,7 +262,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2511202,PB,Pedras de Fogo,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MDkwNzI0NTUwMDAxOTc=/servidores,achado no site do órgão; o robô seticons coletou 6 linhas com salário em 05/12 (PREFEITO; VICE-PREFEITO),2026-12-05
 2511806,PB,Pirpirituba,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101146&amp;ctx=101146&amp;Tab=1&amp;isModal=false,achado no site do órgão; o robô elmar coletou 27 linhas com salário em 05/12 (VEREADOR(A); VEREADOR/PRESIDENTE),2026-12-05
 2512309,PB,Princesa Isabel,prefeitura,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201153&amp;Tab=1&amp;isModal=false&amp;ctx=201153&amp;menu=off,achado no site do órgão; o robô elmar coletou 6 linhas com salário em 05/12 (PREFEITO; VICE PREFEITO),2026-12-05
-2512408,PB,Puxinanã,camara,site-proprio,https://camarapuxinana.pb.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 2512507,PB,Queimadas,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/Servidor?e=101155&amp;ctx=101155,achado no site do órgão; o robô elmar coletou 39 linhas com salário em 05/12 (VEREADOR (A); VEREADOR (A) - PRESIDENTE),2026-12-05
 2512754,PB,Riachão do Bacamarte,prefeitura,outra:grupofbrito.com.br,https://sistema.grupofbrito.com.br/portalservidor/?Ini=PMRB,achado no site do órgão; o robô grupofbrito coletou 6 linhas com salário em 05/12 (PREFEITO; VICE PREFEITO),2026-12-05
 2512903,PB,Rio Tinto,prefeitura,elmar,https://transparencia.elmartecnologia.com.br/Servidor/Login?e=201163&DXScript=&DXCss=,achado no site do órgão; o robô elmar coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITO(A)),2026-12-05
@@ -306,11 +278,9 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2600609,PE,Alagoinha,prefeitura,outra:portaltransparencia.app.br,https://portaltransparencia.app.br/frmServidores.aspx,achado no site do órgão; o robô ptapp não coletou: SemConsulta: link fora do portaltransparencia.app.br: https://portaltransparencia.app.br/frmServidores.aspx,2026-12-05
 2601300,PE,Barra de Guabiraba,prefeitura,outra:transparenciamunicipal.online,https://barradeguabiraba.pe.transparenciamunicipal.online/app/pe/barra-de-guabiraba/1,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 2601508,PE,Belém de Maria,prefeitura,site-proprio,https://transparencia.belemdemaria.pe.gov.br/app/pe/belem-de-maria/1/fale-conosco,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
-2603801,PE,Capoeiras,prefeitura,site-proprio,https://capoeiras.pe.gov.br/transparencia/categoria/educacao,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2604403,PE,Chã de Alegria,prefeitura,outra:transparenciamunicipal.online,https://chadealegria.pe.transparenciamunicipal.online/app/pe/cha-de-alegria/1,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 2607653,PE,Itambé,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=079002&ctx=079002&Tab=2&isModal=false,achado no site do órgão; o robô elmar coletou 39 linhas com salário em 05/12 (VEREADOR),2026-12-05
 2609204,PE,Maraial,prefeitura,site-proprio,http://transparencia.maraial.pe.gov.br/app/pe/maraial/1,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
-2611533,PE,Quixaba,prefeitura,site-proprio,https://quixaba.pe.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2611804,PE,Ribeirão,prefeitura,outra:transparenciamunicipal.online,https://ribeirao.pe.transparenciamunicipal.online/app/pe/ribeirao/1/servidores/quadro-funcional-dos-servidores,"achado no site do órgão; o robô transparenciamunicipal não coletou: SemConsulta: desafio anti-robô da Cloudflare ('Just a moment...', 403) em todo o portal; só passa com o JavaScript do desafio num navegador, e o robô não o cont",2026-12-05
 2613404,PE,São José da Coroa Grande,prefeitura,outra:municipioonline.com.br,https://www.municipioonline.com.br/pe/prefeitura/saojosedacoroagrande/servidor/requisicao/unid-gestora,achado no site do órgão; o robô tecnos3 coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITO(A)),2026-12-05
 2615508,PE,Tracunhaém,prefeitura,outra:bm4contabilidade.com.br,https://transparenciatracunhaem.bm4contabilidade.com.br/Prefeitura/servidores.html,"página de pessoal/folha achada a partir do site; empresa pelo domínio, sem robô",2026-12-05
@@ -319,7 +289,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2201705,PI,Bertolínia,prefeitura,site-proprio,https://transparencia.bertolinia.pi.gov.br/bertolinia/servidores/?situacao_status=A,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2201945,PI,Boqueirão do Piauí,prefeitura,fiorilli,https://picontreina4.dcfiorilli.com.br:877/transparencia/,achado no site do órgão; o robô fiorilli coletou 6 linhas com salário em 05/12 (PREFEITO(A) MUNICIPAL; VICE PREFEITO),2026-12-05
 2202802,PI,Conceição do Canindé,camara,site-camara,https://www.conceicaodocaninde.pi.leg.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-2203107,PI,Cristino Castro,camara,site-camara,https://www.cristinocastro.pi.leg.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2203255,PI,Curralinhos,camara,site-camara,https://transparencia.curralinhos.pi.leg.br/v2/servidores,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2203701,PI,Esperantina,camara,fiorilli,http://177.107.22.134:8079/transparenciacamara/Default.aspx?AcessoIndividual=lnkReceitaExtraOrcamentaria,achado no site do órgão; o robô fiorilli não coletou: ConnectionError: o portal respondeu com erro 500,2026-12-05
 2204501,PI,Guadalupe,camara,nucleogov,https://acessoainformacao.guadalupe.pi.leg.br/cidadao/transparencia/cidadao/transparencia/padraoremuneratorio,página de pessoal/folha achada a partir do site; empresa com robô (link não testado no robô),2026-12-05
@@ -341,26 +310,21 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4121307,PR,Rancho Alegre,camara,equiplano,https://ranchoalegrepr.equiplano.com.br:7369/transparencia/srhRelacaoDeServidoresSalarios,achado no site do órgão; o robô equiplano coletou 27 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CÂMARA; VEREADOR 1º SECRETARIO),2026-12-05
 3300506,RJ,Bom Jardim,prefeitura,site-proprio,https://www.bomjardim.rj.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3301009,RJ,Campos dos Goytacazes,camara,portaltp,https://cmcamposdosgoytacazes-rj.portaltp.com.br,achado no site do órgão; o robô portaltp coletou 83 linhas com salário em 05/12 (VEREADOR(A)),2026-12-05
-3301876,RJ,Iguaba Grande,camara,site-camara,https://www.iguabagrande.rj.leg.br/portlets/transparencia/contratacoes-aquisicoes-covid-19-lei-no-13-979-2020,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3302270,RJ,Japeri,camara,outra:englobatransparencia.com.br,https://www.englobatransparencia.com.br/servidores,"link ""Portal da Transparência"" do site da Câmara (Wix): portal Engloba Transparência com página /servidores; sem robô",2026-12-05
 3303203,RJ,Nilópolis,camara,interlegis,https://www.nilopolis.rj.leg.br/transparencia/recursos-humanos,site Interlegis da Câmara: Transparência > Recursos Humanos > Folha de Pagamento por ano; o robô interlegis não achou arquivo por mês (a página leva a outro sistema),2026-12-05
 3304508,RJ,Rio das Flores,prefeitura,betha,https://transparencia.betha.cloud/#/6pate64yBjikfhmXWCPx0Q==/estrutura-organizacional,achado no site do órgão; o robô betha coletou 6 linhas com salário em 05/12 (VICE PREFEITO MUNICIPAL; PREFEITO MUNICIPAL),2026-12-05
-3304607,RJ,Santa Maria Madalena,camara,site-camara,https://www.santamariamadalena.rj.leg.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3304755,RJ,São Francisco de Itabapoana,camara,site-proprio,https://camarasfi.rj.gov.br/portal-transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3305133,RJ,São José de Ubá,camara,fiorilli,http://transparencia.cmsjuba.rj.gov.br:8079/transparencia/,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô fiorilli coletou 18 linhas com salário em 05/12 (VEREADOR),2026-12-05
 3305158,RJ,São José do Vale do Rio Preto,prefeitura,outra:oppcloud.com.br,https://contabilidadesjvriopreto.oppcloud.com.br/transparencia/,achado no site do órgão; o robô fassil coletou 6 linhas com salário em 05/12 (VICE PREFEITO; PREFEITO),2026-12-05
-3305307,RJ,São Sebastião do Alto,camara,site-camara,https://www.saosebastiaodoalto.rj.leg.br/transparencia/folha-de-pagamento#content,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 2405900,RN,João Dias,camara,top-solutions-rn,https://cmjoaodiasrn.transparencia.topsolutionsrn.com.br/,achado no site do órgão; o robô topsolutions não coletou: SemConsulta: cmjoaodiasrn.transparencia.topsolutionsrn.com.br: a consulta de servidores está vazia (a folha pode estar só em arquivos),2026-12-05
 2407104,RN,Macaíba,prefeitura,site-proprio,https://macaiba.rn.gov.br/,"site oficial; recusa o UA do robô (403) em 05/12, página de folha não verificada",2026-12-05
 2408607,RN,Paraná,camara,outra:layoutsistemas.com.br,https://transparencia.layoutsistemas.com.br/inicio,achado no site do órgão; o robô layout não coletou: SemConsulta: o portal não mostra a folha: Por favor entrar em contato com o setor de recursos humanos!,2026-12-05
-2409506,RN,Pedra Grande,prefeitura,site-proprio,http://site.pedragrande.rn.gov.br/transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 2410009,RN,Pilões,prefeitura,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/Servidor?e=880106&amp;ctx=880106,achado no site do órgão; o robô elmar coletou 6 linhas com salário em 05/12 (VICE-PREFEITO; PREFEITA MUNICIPAL),2026-12-05
 2410504,RN,Rafael Fernandes,prefeitura,outra:portaldcsolucoes.com.br,https://portaldcsolucoes.com.br/folhapmrafaelfernandes/menu.php,achado no site do órgão; o robô portaldc coletou 6 linhas com salário em 05/12 (Prefeito; Vice-Prefeito),2026-12-05
 2410702,RN,Riacho da Cruz,camara,outra:municipioonline.com.br,https://www.municipioonline.com.br/rn/camara/riachodacruz/servidor/requisicao/unid-gestora,achado no site do órgão; o robô tecnos3 coletou 27 linhas com salário em 05/12 (VEREADOR; VEREADOR PRESIDENTE),2026-12-05
 2411007,RN,Rodolfo Fernandes,prefeitura,outra:layoutsistemas.com.br,https://transparencia.layoutsistemas.com.br/?codigo_entidade=682501,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô layout coletou 6 linhas com salário em 05/12 (PREFEITO; VICE-PREFEITA),2026-12-05
 1400175,RR,Cantá,camara,fiorilli,https://canta.scpiweb.com.br/TransparenciaCamara/,achado no site do órgão; o robô fiorilli não coletou: ConnectionError: o portal respondeu com erro 500,2026-12-05
 1400233,RR,Caroebe,prefeitura,fiorilli,https://caroebe.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,achado no site do órgão; o robô fiorilli não coletou: SemConsulta: a folha está vazia em todos os meses consultados (de 05/2026 a 11/2026),2026-12-05
-1400506,RR,São João da Baliza,camara,site-camara,https://www.saojoaodabaliza.rr.leg.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 ,RR,São Luiz,prefeitura,site-proprio,https://saoluiz.rr.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 4305405,RS,Chiapetta,prefeitura,betha,https://transparencia.betha.cloud/#/EVOm0BN1ETd7hWcPS3182A==,"link ""Transparência"" do site oficial; empresa com robô, que não validou este link: SemConsulta: portal EVOm0BN1ETd7hWcPS3182A==: nenhuma consulta de remuneração com cargo e valor",2026-12-05
 4306072,RS,Cristal do Sul,camara,site-camara,https://cmcristaldosul.com.br/institucional/servidores,"site da Câmara em domínio .com.br (cmcristaldosul.com.br): página ""Servidores""; empresa não identificada pelo HTML",2026-12-05
@@ -368,12 +332,8 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4308656,RS,Garruchos,prefeitura,outra:cidade360.cloud,https://webapp1-garruchos.cidade360.cloud/PortalServidor#/,"achado no site do órgão; o robô cidade360 não coletou: ConnectionError: cidade360 index.asp?acao=4&item=5: 404 '<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Strict//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict",2026-12-05
 4308854,RS,Gentil,prefeitura,outra:cittaweb.com.br,https://gentil.cittaweb.com.br:443/citta/#/pessoal,achado no site do órgão; o robô cittaweb coletou 6 linhas com salário em 05/12 (PREFEITO MUNICIPAL; VICE-PREFEITO),2026-12-05
 4309258,RS,Guabiju,prefeitura,outra:cittaweb.com.br,https://guabiju.cittaweb.com.br/pessoal,achado no site do órgão; o robô cittaweb coletou 6 linhas com salário em 05/12 (PREFEITO MUNICIPAL; VICE PREFEITO),2026-12-05
-4311130,RS,Jari,camara,site-proprio,https://www.camarajari.rs.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-4311601,RS,Liberato Salzano,camara,site-camara,https://www.liberatosalzano.rs.leg.br/transparencia/copy_of_subsidios-e-remuneracao#content,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 4311791,RS,Maratá,prefeitura,outra:multi24h.com.br,https://marata.multi24h.com.br/multi24/sistemas/transparencia/?secao=servidores_salarios,achado no site do órgão; o robô multi24h coletou 6 linhas com salário em 05/12 (Prefeito(a); Vice-Prefeito),2026-12-05
-4313805,RS,Palmitinho,camara,site-camara,https://palmitinho.rs.leg.br/menu/transparencia/a0a523dc2cfb88235632790b9603ced4,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 4314050,RS,Parobé,prefeitura,ipm,https://parobe.atende.net/,site oficial (sem página de transparência achada sem JavaScript); empresa com robô (link não testado no robô),2026-12-05
-4314175,RS,Pedras Altas,camara,site-proprio,https://www.camarapedrasaltas.rs.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 4314209,RS,Pedro Osório,prefeitura,outra:cidade360.cloud,https://webapp1-pedroosorio.cidade360.cloud/pronimtb/,achado no site do órgão; o robô cidade360 coletou 6 linhas com salário em 05/12 (Vice Prefeito; Prefeito),2026-12-05
 4315172,RS,Protásio Alves,camara,outra:cittaweb.com.br,https://protasio.cittaweb.com.br/citta/#/transparencia,achado no site do órgão; o robô cittaweb coletou 28 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CÂMARA),2026-12-05
 4316204,RS,Rondinha,camara,site-camara,https://rondinha.rs.leg.br/servidores,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
@@ -389,38 +349,26 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4322855,RS,Vespasiano Corrêa,camara,outra:multi24h.com.br,https://vespasianocorrea.multi24h.com.br:4443/multi24/sistemas/transparencia/?secao=servidores_salarios,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô multi24h coletou 29 linhas com salário em 05/12 (Vereadores),2026-12-05
 4201000,SC,Anita Garibaldi,prefeitura,ipm,https://anitagaribaldi.atende.net/transparencia/,"portal da transparência da IPM (Atende.Net) em anitagaribaldi.atende.net, achado pelo endereço de costume; IPM: só anotado, o robô não foi rodado",2026-12-05
 4201208,SC,Antônio Carlos,camara,site-proprio,https://www.cmac.sc.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-4201307,SC,Araquari,prefeitura,site-proprio,http://araquari.sc.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-4204400,SC,Coronel Freitas,camara,site-proprio,https://www.camaracoronelfreitas.sc.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 4205605,SC,Galvão,prefeitura,site-proprio,https://www.galvao.sc.gov.br/,"site oficial (endereço de costume); recusa acesso automatizado (403) em 05/12, página de folha não verificada",2026-12-05
 4212601,SC,Peritiba,prefeitura,e-publica,https://transparencia.e-publica.net/epublica-portal/#/peritiba/portal/gestaoDePessoal/servidoresTable,link do PNTP corrigido (faltava o https:// ou havia erro de digitação); o robô epublica coletou 6 linhas com salário em 05/12 (VICE PREFEITO MUNICIPAL; PREFEITO MUNICIPAL),2026-12-05
 4213302,SC,Ponte Alta,prefeitura,site-proprio,https://pontealta.sc.gov.br/,"site oficial (endereço de costume); recusa acesso automatizado (403) em 05/12, página de folha não verificada",2026-12-05
 4213807,SC,Praia Grande,prefeitura,ipm,https://praiagrande.atende.net/transparencia/,"fora do mapa; portal da transparência da IPM (Atende.Net) em praiagrande.atende.net (a IPM atende SC; a Praia Grande de SP usa o e-Transparência); IPM: só anotado, o robô não foi rodado",2026-12-05
-4215059,SC,Rio Rufino,camara,site-camara,https://www.riorufino.sc.leg.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 4215059,SC,Rio Rufino,prefeitura,site-proprio,https://riorufino.sc.gov.br/,"site oficial (endereço de costume); recusa acesso automatizado (403) em 05/12, página de folha não verificada",2026-12-05
-4217303,SC,Saudades,camara,site-proprio,https://www.camarasaudades.sc.gov.br/transparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 4215752,SC,São Bernardino,camara,betha,https://e-gov.betha.com.br/transparencia/01037-173/con_totalfolhapagamento.faces,"página de pessoal/folha achada a partir do site; empresa com robô, que não validou este link: SemConsulta: link sem código de portal: https://e-gov.betha.com.br/transparencia/01037-173/con_totalfolhapagamento.faces",2026-12-05
-4215901,SC,São Bonifácio,camara,site-proprio,https://www.camarasaobonifacio.sc.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-4218251,SC,Timbó Grande,camara,site-proprio,https://www.camaratimbogrande.sc.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 4218855,SC,União do Oeste,prefeitura,site-proprio,https://www.uniaodooeste.sc.gov.br/,"site oficial (endereço de costume); recusa acesso automatizado (403) em 05/12, página de folha não verificada",2026-12-05
-4219150,SC,Vargem,camara,site-proprio,https://www.camaravargem.sc.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 4200606,SC,Águas Mornas,camara,betha,http://e-gov.betha.com.br/transparencia/01030-010/con_gastodiretoporprojeto.faces?mun=zkvaYesxR7D_G50BTy42RDxAG4vb5jDd,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 3503802,SP,Artur Nogueira,prefeitura,site-proprio,https://www.arturnogueira.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3504305,SP,Avaí,prefeitura,fiorilli,http://200.158.133.154:8079/scpi9/,link do PNTP corrigido; o robô fiorilli não coletou: ConnectionError: http://200.158.133.154:8079/scpi9/Servidores.aspx: <urlopen error timed out>,2026-12-05
 3507100,SP,Bom Jesus dos Perdões,camara,site-proprio,http://200.98.169.8/transparencia/(S(lbly230twbfwqiyaazmsubk3))/HOME.aspx?id=12,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3509007,SP,Caieiras,camara,outra:lawsystem.com.br,https://cmcaieiras.transparencia.lawsystem.com.br,site da Câmara aponta o portal de transparência da Lawsystem (cmcaieiras.transparencia.lawsystem.com.br); sem robô,2026-12-05
-3509106,SP,Caiuá,camara,site-proprio,https://camaracaiua.sp.gov.br/?pag=Tm1RPU9HTT1PVFk9T1RrPU9EWT1PVGs9TmprPU9UZz1PV1E9T1dFPU9UQT1ZVEE9T0RRPU9UUT1PVEU9&id_cat_btn_web=1,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3509809,SP,Campos Novos Paulista,prefeitura,outra:transparenciacidadao.com.br,https://transparenciacidadao.com.br/?idCidade=64,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 3510153,SP,Canitar,camara,outra:transparenciacidadao.com.br,https://transparenciacidadao.com.br/?idCidade=76,achado no site do órgão; o robô tcidadao coletou 27 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CAMARA),2026-12-05
 3510609,SP,Carapicuíba,prefeitura,outra:giap.com.br,https://carapicuiba.giap.com.br/ords/carapi/f?p=839:1::::::,achado no site do órgão; o robô giap coletou 3 linhas com salário em 05/12 (PREFEITO),2026-12-05
-3511201,SP,Catiguá,camara,site-proprio,https://www.camaracatigua.sp.gov.br/home/transparencia/cargos-existentes,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
-3511201,SP,Catiguá,prefeitura,site-proprio,https://www.catigua.sp.gov.br/transparencia/cargos-e-remuneracoes,página de pessoal/folha achada a partir do site; empresa não identificada pelo HTML,2026-12-05
 3514502,SP,Duartina,camara,fiorilli,http://186.224.0.34:8079/transparenciacamara/Home.aspx,achado no site do órgão; o robô fiorilli coletou 9 linhas com salário em 05/12 (VEREADOR),2026-12-05
-3515905,SP,Floreal,camara,site-proprio,https://www.camarafloreal.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3516309,SP,Francisco Morato,prefeitura,outra:intertecsolucoes.com.br,https://gpmodfranciscomorato.intertecsolucoes.com.br/GPMODFMT/f?p=109:70,"transparencia.franciscomorato.sp.gov.br redireciona para o GPMOD da Intertec; o robô gpmod falhou em 05/12: o relatório mudou de colunas (MATRICULA, SERVIDOR, CARGO ATUAL, SALARIO BASE)",2026-12-05
 3516804,SP,Gastão Vidigal,prefeitura,site-proprio,https://www.gastaovidigal.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3517307,SP,Guaimbê,camara,site-proprio,https://www.cmguaimbe.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3517604,SP,Guapiara,prefeitura,outra:cecam.com.br,https://guapiara-prefeitura.cecam.com.br/CECAM_sistemas_port/Pages/Geral/wfFolhaPagamentoServidor.aspx,achado no site do órgão; o robô cecam não coletou: SemConsulta: a folha de pagamento da Cecam abre com captcha de imagem (é preciso digitá-lo para pesquisar),2026-12-05
-3517703,SP,Guará,camara,site-proprio,https://camaraguara.sp.gov.br,link do PNTP corrigido (sem https:// ou com erro de digitação); responde em 05/12,2026-12-05
 3521101,SP,Ipeúna,prefeitura,outra:eportal.net.br,https://transparencia.ipeunapref.eportal.net.br/transparencia/Resto/BuscaRestos,link do PNTP corrigido; o robô eportal não coletou: sem eleitos nos últimos 3 meses,2026-12-05
 3522158,SP,Itaoca,camara,betha,https://transparencia.betha.cloud/#/exeT_nMc7kYJ7Ugr2k6t4A==,"link ""Transparência"" do site oficial; empresa com robô, que não validou este link: SemConsulta: portal exeT_nMc7kYJ7Ugr2k6t4A==: nenhuma consulta de remuneração com cargo e valor",2026-12-05
 3522653,SP,Itapirapuã Paulista,camara,fiorilli,http://45.231.90.69:8079/transparenciaCamara/,achado no site do órgão; o robô fiorilli não coletou: ConnectionError: o portal respondeu com erro 500,2026-12-05
@@ -431,10 +379,8 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3530102,SP,Mirandópolis,prefeitura,fiorilli,http://138.0.140.51:5656/transparencia/,"link ""Transparência"" do site: SCPI da Fiorilli em IP da Prefeitura (porta 5656); o robô fiorilli coletou 4 linhas com salário em 05/12 (PREFEITO; VICE)",2026-12-05
 3532009,SP,Morungaba,prefeitura,fiorilli,https://morungabascpi.dcfiorilli.com.br:879/transparencia,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 3532702,SP,Nipoã,camara,site-proprio,https://www.camaranipoa.sp.gov.br/home/PortalTransparencia,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
-3533007,SP,Nova Granada,prefeitura,site-proprio,https://transparenciamunicipal.novagranada.sp.gov.br/transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3538204,SP,Pinhalzinho,camara,outra:amendolaeamendola.com.br,https://pinhalzinho.amendolaeamendola.com.br/transparenciacamara/Home.aspx,achado no site do órgão; o robô fassil coletou 27 linhas com salário em 05/12 (Vereador),2026-12-05
 3538501,SP,Piquete,prefeitura,outra:etransparencia.com.br,https://leideacesso.etransparencia.com.br/piquete.prefeitura.sp/TDAPortalClient.aspx?413,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
-3539608,SP,Planalto,camara,site-camara,https://www.planalto.sp.leg.br/transparencia/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3540408,SP,Populina,camara,site-proprio,https://cmpopulina.sp.gov.br,link do PNTP corrigido (sem https:// ou com erro de digitação); responde em 05/12,2026-12-05
 3541000,SP,Praia Grande,camara,outra:etransparencia.com.br,https://leideacesso.etransparencia.com.br/PraiaGrande.Camara.SP/tdaportalclient.aspx?418,"link ""Transparência"" do site da Câmara; o robô etransparencia coletou 69 linhas com salário em 05/12 (VEREADOR)",2026-12-05
 3541000,SP,Praia Grande,prefeitura,outra:etransparencia.com.br,https://leideacesso.etransparencia.com.br/praiagrande.prefeitura.sp/tdaportalclient.aspx?418,"o site aponta transparencia.praiagrande.sp.gov.br (Portal TDA da W5 em domínio próprio); o mesmo portal responde em leideacesso.etransparencia.com.br, onde o robô etransparencia coletou 3 linhas (PREFEITO; VICE) em 05/12",2026-12-05
@@ -444,13 +390,11 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3543238,SP,Ribeirão dos Índios,camara,site-proprio,https://www.cmri.sp.gov.br/?pag=,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3544004,SP,Rio das Pedras,camara,fiorilli,https://scpi9-riodaspedras.aibrazil.net.br/transparenciacamara/Home.aspx,achado no site do órgão; o robô fiorilli não coletou: SemConsulta: a tabela de servidores não mostra o cargo,2026-12-05
 3544905,SP,Sales Oliveira,camara,fiorilli,http://189.112.90.177:8079/transparenciacamara/Home.aspx,achado no site do órgão; o robô fiorilli não coletou: ConnectionError: troca de mês falhou (500),2026-12-05
-3546009,SP,Santa Branca,camara,site-proprio,https://www.camarasantabranca.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3546108,SP,Santa Clara d'Oeste,prefeitura,fiorilli,http://45.236.38.226:8079/transparencia/,"link ""Transparência"" do site oficial; empresa com robô (link não testado no robô)",2026-12-05
 3546702,SP,Santa Gertrudes,camara,betha,https://transparencia.betha.cloud/#/9uh932YVexsCk8mzBoyIsw==,achado no site do órgão; o robô betha coletou 18 linhas com salário em 05/12 (VEREADOR),2026-12-05
 3547205,SP,Santana da Ponte Pensa,prefeitura,site-proprio,https://santanapontepensa.sp.gov.br/transparencia-da-lei-paulo-gustavo/,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3548302,SP,Santo Expedito,camara,site-proprio,https://www.camarasantoexpedito.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
 3551306,SP,Sebastianópolis do Sul,camara,site-proprio,https://www.camarasebastianopolisdosul.sp.gov.br/,site oficial (sem página de transparência achada sem JavaScript); empresa não identificada pelo HTML,2026-12-05
-3550100,SP,São Manuel,camara,site-proprio,https://www.camarasaomanuel.sp.gov.br/imprensa/transparencia/Pecas-Orcamentarias/1/0/3012,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3550100,SP,São Manuel,prefeitura,site-proprio,https://transparencia.saomanuel.sp.gov.br/home,"link ""Transparência"" do site oficial; empresa não identificada pelo HTML",2026-12-05
 3551009,SP,São Vicente,camara,fora-do-ar,https://online.saovicente.sp.gov.br/pmsaovicente/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,"o ""Portal da Transparência"" do site da Câmara leva ao portal GeoSIAP no servidor da Prefeitura (online.saovicente.sp.gov.br), que não respondeu em 05/12; a Câmara deve estar no seletor de entidade da consulta de remunerações",2026-12-05
 3554508,SP,Tietê,camara,outra:etransparencia.com.br,https://leideacesso.etransparencia.com.br/tiete.camara.sp/tdaportalclient.aspx?418,achado no site do órgão; o robô etransparencia coletou 30 linhas com salário em 05/12 (VEREADOR; PRESIDENTE DA CAMARA),2026-12-05
@@ -1693,7 +1637,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2704807,AL,Maribondo,camara,outra:jpcms.com.br,https://maribondo.al.leg.br/,o PNTP não avaliou; link achado no site da Câmara (maribondo.al.leg.br); site e portal feitos pela jpcms.com.br,2026-12-05
 2706422,AL,Pariconha,camara,site-camara,http://pariconha.al.leg.br/servidores/,o PNTP não avaliou; link achado no site da Câmara (pariconha.al.leg.br),2026-12-05
 2706703,AL,Penedo,camara,site-camara,https://transparencia.camarapenedo.al.gov.br/acesso-a-informacao,o PNTP não avaliou; link achado no site da Câmara (transparencia.camarapenedo.al.gov.br),2026-12-05
-2707305,AL,Porto Calvo,camara,site-camara,https://portal.camaradeportocalvo.al.gov.br/,o PNTP não avaliou; link achado no site da Câmara (portal.camaradeportocalvo.al.gov.br),2026-12-05
 2708600,AL,São Miguel dos Campos,camara,site-camara,https://saomigueldoscampos.al.leg.br/,o PNTP não avaliou; link achado no site da Câmara (saomigueldoscampos.al.leg.br),2026-12-05
 2900108,BA,Abaíra,camara,site-camara,https://camaraabaira.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaraabaira.ba.gov.br),2026-12-05
 2900306,BA,Acajutiba,prefeitura,outra:io.org.br,https://www.acajutiba.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.acajutiba.ba.gov.br); site feito pela IMAP (portal io.org.br),2026-12-05
@@ -1726,7 +1669,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2918357,BA,João Dourado,camara,outra:esocialconsultoria.com,https://folha.esocialconsultoria.com/cmjd/form.jsp?sys=FOL&action=openform&formID=229&popup=true,o PNTP não avaliou; link achado no site da Câmara (cmjoaodourado.com.br),2026-12-05
 2918357,BA,João Dourado,prefeitura,site-proprio,https://joaodourado.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (joaodourado.ba.gov.br),2026-12-05
 2918555,BA,Jussari,camara,outra:io.org.br,https://www.camarajussari.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camarajussari.ba.gov.br); site feito pela IMAP (portal io.org.br),2026-12-05
-2918555,BA,Jussari,prefeitura,site-proprio,https://transparencia.jussari.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (transparencia.jussari.ba.gov.br),2026-12-05
 2918605,BA,Jussiape,prefeitura,site-proprio,http://jussiape.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (jussiape.ba.gov.br),2026-12-05
 2918803,BA,Laje,prefeitura,outra:acessoinformacao.com.br,https://laje.ba.gov.br/folha-de-pessoal,o PNTP não avaliou; link achado no site da prefeitura (laje.ba.gov.br); site e portal feitos pela acessoinformacao.com.br,2026-12-05
 2919108,BA,Lamarão,camara,outra:acessoinformacao.com.br,https://camaralamarao.ba.gov.br/folha-de-pessoal-wp,o PNTP não avaliou; link achado no site da Câmara (camaralamarao.ba.gov.br); site e portal feitos pela acessoinformacao.com.br,2026-12-05
@@ -1744,9 +1686,7 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2922854,BA,Nova Redenção,prefeitura,site-proprio,https://novaredencao.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (novaredencao.ba.gov.br),2026-12-05
 2923407,BA,Palmas de Monte Alto,camara,site-camara,https://cmpalmasdemontealto.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (cmpalmasdemontealto.ba.gov.br),2026-12-05
 2923704,BA,Paratinga,prefeitura,site-proprio,https://paratinga.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (paratinga.ba.gov.br),2026-12-05
-2924652,BA,Pintadas,camara,site-camara,https://transparencia.camarapintadas.ba.gov.br,o PNTP não avaliou; link achado no site da Câmara (camarapintadas.ba.gov.br),2026-12-05
 2924678,BA,Piraí do Norte,prefeitura,site-proprio,https://piraidonorte.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (piraidonorte.ba.gov.br),2026-12-05
-2924801,BA,Piritiba,camara,site-camara,https://camaradepiritiba.ba.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (camaradepiritiba.ba.gov.br),2026-12-05
 2925402,BA,Potiraguá,prefeitura,site-proprio,https://potiragua.ba.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (potiragua.ba.gov.br),2026-12-05
 2925709,BA,Presidente Jânio Quadros,camara,site-camara,http://www.camarapresidentejanioquadros.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camarapresidentejanioquadros.ba.gov.br),2026-12-05
 2925758,BA,Presidente Tancredo Neves,camara,site-camara,https://cmpresidentetancredoneves.ba.gov.br/,o PNTP não avaliou; link achado no site da Câmara (cmpresidentetancredoneves.ba.gov.br),2026-12-05
@@ -1767,34 +1707,25 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2933406,BA,Wagner,camara,outra:portaliop.org.br,https://cmwagner.ba.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (cmwagner.ba.gov.br); site e portal feitos pela portaliop.org.br,2026-12-05
 2300101,CE,Abaiara,camara,outra:duosoftware.com.br,https://camaraabaiara.ce.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (camaraabaiara.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
 2300804,CE,Antonina do Norte,camara,outra:duosoftware.com.br,https://cmantoninadonorte.ce.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (cmantoninadonorte.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
-2301505,CE,Arneiroz,camara,site-camara,https://camaraarneiroz.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (camaraarneiroz.ce.gov.br),2026-12-05
 2301851,CE,Banabuiú,camara,site-camara,https://camarabanabuiu.ce.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camarabanabuiu.ce.gov.br),2026-12-05
 2302503,CE,Brejo Santo,camara,outra:softcam.com.br,https://www.camarabrejosanto.ce.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camarabrejosanto.ce.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 2302503,CE,Brejo Santo,prefeitura,outra:duosoftware.com.br,https://www.brejosanto.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da prefeitura (www.brejosanto.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
-2302800,CE,Canindé,camara,site-camara,https://www.cmcaninde.ce.gov.br/acessoainformacao,o PNTP não avaliou; link achado no site da Câmara (www.cmcaninde.ce.gov.br),2026-12-05
 2303204,CE,Caririaçu,camara,outra:intgest.com.br,https://camaracaririacu.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (camaracaririacu.ce.gov.br); site e portal feitos pela intgest.com.br,2026-12-05
 2304103,CE,Crateús,camara,site-camara,https://camaracrateus.ce.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaracrateus.ce.gov.br),2026-12-05
-2304251,CE,Cruz,prefeitura,site-proprio,https://prefeitura.cruz.ce.gov.br/transparencia-municipal/,o PNTP não avaliou; link achado no site da prefeitura (prefeitura.cruz.ce.gov.br),2026-12-05
 2306603,CE,Itatira,camara,outra:ctssistemas-ce.com.br,http://ctssistemas-ce.com.br/SIGEP/transparencia024.asp,o PNTP não avaliou; link achado no site da Câmara (camaraitatira.ce.gov.br),2026-12-05
 2306900,CE,Jaguaribe,camara,outra:intgest.com.br,https://camarajaguaribe.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (camarajaguaribe.ce.gov.br); site e portal feitos pela intgest.com.br,2026-12-05
 2307205,CE,Jati,camara,site-camara,https://camarajati.ce.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (camarajati.ce.gov.br),2026-12-05
 2309003,CE,Mucambo,camara,outra:duosoftware.com.br,https://camaramucambo.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (camaramucambo.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
 2309003,CE,Mucambo,prefeitura,outra:duosoftware.com.br,https://mucambo.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da prefeitura (mucambo.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
-2309201,CE,Nova Olinda,camara,site-camara,https://camaranovaolinda.ce.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (camaranovaolinda.ce.gov.br),2026-12-05
-2309458,CE,Ocara,camara,site-camara,https://cmocara.ce.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (cmocara.ce.gov.br),2026-12-05
-2310308,CE,Parambu,camara,site-camara,https://camaraparambu.ce.gov.br/CAMARAPARAMBU/faces/jsp/portaltransparencia.jsp,o PNTP não avaliou; link achado no site da Câmara (camaraparambu.ce.gov.br),2026-12-05
 2310605,CE,Penaforte,camara,outra:duosoftware.com.br,https://camarapenaforte.ce.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (camarapenaforte.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
 2310605,CE,Penaforte,prefeitura,outra:bssistemasweb.com.br,http://www.bssistemasweb.com.br/portal-p133-n/?ug=999999999,o PNTP não avaliou; link achado no site da prefeitura (penaforte.ce.gov.br),2026-12-05
-2310951,CE,Pires Ferreira,camara,site-camara,https://cmpiresferreira.ce.gov.br/transparencia.php,o PNTP não avaliou; link achado no site da Câmara (cmpiresferreira.ce.gov.br),2026-12-05
 2311108,CE,Porteiras,camara,outra:duosoftware.com.br,https://camaraporteiras.ce.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (camaraporteiras.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
-2311702,CE,Reriutaba,camara,site-camara,https://camarareriutaba.ce.gov.br/transparencia.php,o PNTP não avaliou; link achado no site da Câmara (camarareriutaba.ce.gov.br),2026-12-05
 2312106,CE,Santana do Cariri,camara,outra:duosoftware.com.br,https://camarasantanadocariri.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (camarasantanadocariri.ce.gov.br); site e portal feitos pela duosoftware.com.br,2026-12-05
 2312809,CE,Senador Sá,camara,fora-do-ar,https://camarasenadorsa.ce.gov.br/cgi-sys/suspendedpage.cgi,"o PNTP não avaliou; o site da Câmara (camarasenadorsa.ce.gov.br) está suspenso, vazio ou pede login",2026-12-05
 2312809,CE,Senador Sá,prefeitura,site-proprio,https://senadorsa.ce.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (senadorsa.ce.gov.br),2026-12-05
 2313252,CE,Tarrafas,camara,outra:flsistemas.net,https://flsistemas.net/folha/recursoshumanos/recursoshumanos.php?codigom=166,o PNTP não avaliou; link achado no site da Câmara (camaratarrafas.ce.gov.br),2026-12-05
 2313807,CE,Uruburetama,camara,outra:intgest.com.br,https://camarauruburetama.ce.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (camarauruburetama.ce.gov.br); site e portal feitos pela intgest.com.br,2026-12-05
 3201308,ES,Cariacica,camara,site-camara,https://camaracariacica.es.gov.br/documento?documento_tipo=2,o PNTP não avaliou; link achado no site da Câmara (camaracariacica.es.gov.br),2026-12-05
-2100303,MA,Aldeias Altas,prefeitura,site-proprio,https://aldeiasaltas.ma.gov.br/portal-transparencia,o PNTP não avaliou; link achado no site da prefeitura (aldeiasaltas.ma.gov.br),2026-12-05
 2100873,MA,Araguanã,camara,outra:siganet.net.br,http://transparencia.cmaraguana.ma.gov.br/acessoInformacao/folha/folha,o PNTP não avaliou; link achado no site da Câmara (cmaraguana.ma.gov.br); site e portal feitos pela siganet.net.br,2026-12-05
 2100873,MA,Araguanã,prefeitura,outra:siganet.net.br,http://transparencia.araguana.ma.gov.br/acessoInformacao/folha/folha,o PNTP não avaliou; link achado no site da prefeitura (araguana.ma.gov.br); site e portal feitos pela siganet.net.br,2026-12-05
 2101202,MA,Bacabal,camara,outra:webservicesistemas.com.br,https://cmbacabal.ma.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (cmbacabal.ma.gov.br); site e portal feitos pela webservicesistemas.com.br,2026-12-05
@@ -1834,34 +1765,20 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 5108105,MT,Tesouro,prefeitura,outra:sigaraguaia.com.br,https://pmtesouroweb.sigaraguaia.com.br/transparencia/,o PNTP não avaliou; link achado no site da prefeitura (www.tesouro.mt.gov.br),2026-12-05
 2502151,PB,Boa Vista,camara,site-camara,https://www.boavista.pb.leg.br/,o PNTP não avaliou; link achado no site da Câmara (www.boavista.pb.leg.br),2026-12-05
 2502300,PB,Bom Sucesso,camara,site-camara,https://bomsucesso.pb.leg.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara (bomsucesso.pb.leg.br),2026-12-05
-2503605,PB,Caiçara,camara,site-camara,https://www.cmcaicara.pb.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (www.cmcaicara.pb.gov.br),2026-12-05
-2503605,PB,Caiçara,prefeitura,site-proprio,https://www.caicara.pb.gov.br/portal-da-transparencia/quadro-funcional/,o PNTP não avaliou; link achado no site da prefeitura (www.caicara.pb.gov.br),2026-12-05
-2504157,PB,Casserengue,camara,site-camara,https://cmcasserengue.pb.gov.br/folha-de-pagamento-2/,o PNTP não avaliou; link achado no site da Câmara (cmcasserengue.pb.gov.br),2026-12-05
 2505907,PB,Emas,camara,site-camara,https://www.camaraemas.pb.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaraemas.pb.gov.br),2026-12-05
-2506251,PB,Gado Bravo,camara,site-camara,https://camaradegadobravo.pb.gov.br/transparencia-fiscal/,o PNTP não avaliou; link achado no site da Câmara (camaradegadobravo.pb.gov.br),2026-12-05
 2506400,PB,Gurinhém,camara,outra:full.services,https://cmgurinhem.pb.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (cmgurinhem.pb.gov.br); site e portal feitos pela full.services,2026-12-05
 2506400,PB,Gurinhém,prefeitura,outra:full.services,https://www.gurinhem.pb.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da prefeitura (www.gurinhem.pb.gov.br); site e portal feitos pela full.services,2026-12-05
-2508406,PB,Lastro,camara,site-camara,https://camaralastro.pb.gov.br/acessoainformacao/,o PNTP não avaliou; link achado no site da Câmara (camaralastro.pb.gov.br),2026-12-05
-2508554,PB,Logradouro,camara,site-camara,https://www.cmlogradouro.pb.gov.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (www.cmlogradouro.pb.gov.br),2026-12-05
-2509339,PB,Matinhas,camara,site-camara,https://transparencia.camaradematinhas.pb.gov.br,o PNTP não avaliou; link achado no site da Câmara (camaradematinhas.pb.gov.br),2026-12-05
-2512721,PB,Pedro Régis,camara,site-camara,https://cmpedroregis.pb.gov.br/portal-da-transparencia,o PNTP não avaliou; link achado no site da Câmara (cmpedroregis.pb.gov.br),2026-12-05
-2511301,PB,Piancó,camara,site-camara,https://pianco.pb.leg.br/acessoainformacao/,o PNTP não avaliou; link achado no site da Câmara (pianco.pb.leg.br),2026-12-05
 2511509,PB,Pilar,camara,outra:full.services,https://cmpilar.pb.gov.br/transparencia-fiscal-hub/folha-de-pessoal/,o PNTP não avaliou; link achado no site da Câmara (cmpilar.pb.gov.br); site e portal feitos pela full.services,2026-12-05
-2511707,PB,Pilõezinhos,camara,site-camara,https://cmpiloezinhos.pb.gov.br/portal-da-transparencia,o PNTP não avaliou; link achado no site da Câmara (cmpiloezinhos.pb.gov.br),2026-12-05
 2512036,PB,Poço Dantas,camara,site-camara,https://camarapocodantas.pb.gov.br/?cm_trans_view=carta-servicos#transparencia,o PNTP não avaliou; link achado no site da Câmara (camarapocodantas.pb.gov.br),2026-12-05
 2512705,PB,Remígio,camara,fora-do-ar,https://remigio.pb.leg.br/404.html,"o PNTP não avaliou; o site da Câmara (remigio.pb.leg.br) está suspenso, vazio ou pede login",2026-12-05
 2512903,PB,Rio Tinto,camara,outra:full.services,https://camaraderiotinto.pb.gov.br/transparencia-fiscal-hub/folha-de-pessoal/,o PNTP não avaliou; link achado no site da Câmara (camaraderiotinto.pb.gov.br); site e portal feitos pela full.services,2026-12-05
-2514552,PB,São José de Princesa,camara,site-camara,https://transparencia.camarasaojosedeprincesa.pb.gov.br/publico,o PNTP não avaliou; link achado no site da Câmara (camarasaojosedeprincesa.pb.gov.br),2026-12-05
 2514107,PB,São João do Tigre,camara,site-camara,https://camaradesaojoaodotigre.pb.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camaradesaojoaodotigre.pb.gov.br),2026-12-05
-2516607,PB,Tavares,camara,site-camara,https://tavares.pb.gov.br/assuntos/portal-da-transparencia,o PNTP não avaliou; link achado no site da Câmara (camaratavares.pb.gov.br),2026-12-05
 2516904,PB,Uiraúna,camara,site-camara,https://camarauirauna.pb.gov.br/?cm_trans_view=carta-servicos#transparencia,o PNTP não avaliou; link achado no site da Câmara (camarauirauna.pb.gov.br),2026-12-05
 4107108,PR,Diamante do Norte,prefeitura,outra:instar.com.br,https://www.diamantedonorte.pr.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.diamantedonorte.pr.gov.br); site e portal feitos pela instar.com.br,2026-12-05
 2401453,RN,Baraúna,camara,site-camara,https://www.barauna.rn.leg.br/servidores,o PNTP não avaliou; link achado no site da Câmara (www.barauna.rn.leg.br),2026-12-05
 2401602,RN,Bento Fernandes,prefeitura,outra:instar.com.br,https://www.bentofernandes.rn.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.bentofernandes.rn.gov.br); site e portal feitos pela instar.com.br,2026-12-05
-2404002,RN,Frutuoso Gomes,camara,site-camara,https://frutuosogomes.rn.leg.br/plugin.php?slug=publicacoes&page=visualizar.php&publication_slug=fecam-2413-33828272,o PNTP não avaliou; link achado no site da Câmara (frutuosogomes.rn.leg.br),2026-12-05
 2407104,RN,Macaíba,camara,site-camara,http://portal-da-transparencia.macaiba.rn.leg.br/,o PNTP não avaliou; link achado no site da Câmara (macaiba.rn.leg.br),2026-12-05
 2409308,RN,Patu,prefeitura,site-proprio,https://patu.rn.gov.br/#,o PNTP não avaliou; link achado no site da prefeitura (patu.rn.gov.br),2026-12-05
-2411056,RN,Tibau,camara,site-camara,https://tibau.rn.leg.br/portal-da-transparencia/,o PNTP não avaliou; link achado no site da Câmara (tibau.rn.leg.br),2026-12-05
 4300307,RS,Alecrim,prefeitura,ipm,https://alecrim.atende.net/,o PNTP não avaliou; link achado no site da prefeitura (alecrim.atende.net),2026-12-05
 4300505,RS,Alpestre,camara,site-camara,https://camaraalpestre.com.br/institucional/servidores,o PNTP não avaliou; link achado no site da Câmara (camaraalpestre.com.br),2026-12-05
 4302378,RS,Bom Progresso,camara,ipm,https://bomprogresso.atende.net/?pg=transparencia#!/,o PNTP não avaliou; link achado no site da Câmara (bomprogresso.rs.leg.br),2026-12-05
@@ -1876,7 +1793,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4305355,RS,Charqueadas,prefeitura,site-proprio,https://www.charqueadas.rs.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (www.charqueadas.rs.gov.br),2026-12-05
 4305900,RS,Coronel Bicaco,camara,ipm,https://camaraigrejinha.atende.net/,o PNTP não avaliou; link achado no site da Câmara (camaraigrejinha.atende.net),2026-12-05
 4305900,RS,Coronel Bicaco,prefeitura,ipm,https://coronelbicaco.atende.net/?pg=transparencia,o PNTP não avaliou; link achado no site da prefeitura (coronelbicaco.atende.net),2026-12-05
-4306429,RS,Dois Irmãos das Missões,camara,site-camara,https://camaradoisirmaosdasmissoes.rs.gov.br/categoria/contas-publicas/remuneracao-dos-agentes-publicos/,o PNTP não avaliou; link achado no site da Câmara (camaradoisirmaosdasmissoes.rs.gov.br),2026-12-05
 4306759,RS,Doutor Ricardo,camara,outra:icamaras.com.br,https://doutorricardo.rs.leg.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (doutorricardo.rs.leg.br); site e portal feitos pela icamaras.com.br,2026-12-05
 4309308,RS,Guaíba,camara,site-camara,https://www.camaraguaiba.rs.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaraguaiba.rs.gov.br),2026-12-05
 4309308,RS,Guaíba,prefeitura,ipm,https://guaiba.atende.net/transparencia/,o PNTP não avaliou; link achado no site da prefeitura (guaiba.rs.gov.br),2026-12-05
@@ -1893,10 +1809,8 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4312658,RS,Não-Me-Toque,camara,site-camara,https://camara.naometoque.rs.gov.br/,o PNTP não avaliou; link achado no site da Câmara (camara.naometoque.rs.gov.br),2026-12-05
 4312658,RS,Não-Me-Toque,prefeitura,site-proprio,http://portalfaps.naometoque.rs.gov.br:9191/rhsysweb/public/xcp/XcpPortal.xhtml,o PNTP não avaliou; link achado no site da prefeitura (naometoque.rs.gov.br),2026-12-05
 4314050,RS,Parobé,camara,site-camara,https://www.parobe.rs.leg.br/,o PNTP não avaliou; link achado no site da Câmara (www.parobe.rs.leg.br),2026-12-05
-4314456,RS,Pinhal,camara,site-camara,https://camarapinhal.rs.gov.br/categoria/remuneracao-dos-agentes-publicos/,o PNTP não avaliou; link achado no site da Câmara (camarapinhal.rs.gov.br),2026-12-05
 4315008,RS,Porto Lucena,camara,outra:softcam.com.br,https://www.camaraportolucena.rs.gov.br/imprensa/transparencia/Audiencia-Publica/1/2026,o PNTP não avaliou; link achado no site da Câmara (www.camaraportolucena.rs.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4315131,RS,Pouso Novo,camara,outra:cespro.com.br,https://www.camarapousonovo.rs.gov.br/categoria/contas-publicas/remuneracao-dos-agentes-publicos/,o PNTP não avaliou; link achado no site da Câmara (www.camarapousonovo.rs.gov.br); site e portal feitos pela cespro.com.br,2026-12-05
-4315800,RS,Roca Sales,camara,site-camara,https://rocasales.rs.leg.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (rocasales.rs.leg.br),2026-12-05
 4322103,RS,Tucunduva,camara,outra:softcam.com.br,https://www.camaratucunduva.rs.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaratucunduva.rs.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4322186,RS,Tupanci do Sul,camara,outra:softcam.com.br,https://www.camaratupancidosul.rs.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaratupancidosul.rs.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4322525,RS,Vale Verde,camara,outra:icamaras.com.br,https://valeverde.rs.leg.br/servidores,o PNTP não avaliou; link achado no site da Câmara (valeverde.rs.leg.br); site e portal feitos pela icamaras.com.br,2026-12-05
@@ -1918,18 +1832,14 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4210209,SC,Major Gercino,camara,outra:softcam.com.br,https://www.camaramajorgercino.sc.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaramajorgercino.sc.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4210704,SC,Matos Costa,camara,outra:softcam.com.br,https://www.camaramatoscosta.sc.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaramatoscosta.sc.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4211751,SC,Otacílio Costa,camara,outra:softcam.com.br,https://www.camaraotaciliocosta.sc.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaraotaciliocosta.sc.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
-4212007,SC,Palma Sola,camara,site-camara,https://www.camarapalmasola.sc.gov.br/paginas/372-servidores,o PNTP não avaliou; link achado no site da Câmara (www.camarapalmasola.sc.gov.br),2026-12-05
 4213153,SC,Planalto Alegre,camara,ipm,https://planaltoalegre.atende.net/?pg=transparencia,o PNTP não avaliou; link achado no site da Câmara (www.camaraplanaltoalegre.sc.gov.br),2026-12-05
 4213807,SC,Praia Grande,camara,outra:softcam.com.br,https://www.camarapraiagrande.sc.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camarapraiagrande.sc.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4214003,SC,Presidente Getúlio,camara,ipm,https://camarapresidentegetulio.atende.net/?pg=transparencia#!/,o PNTP não avaliou; link achado no site da Câmara (www.camarapresidentegetulio.sc.gov.br),2026-12-05
 4215679,SC,Santa Terezinha,camara,outra:softcam.com.br,https://www.camarasantaterezinha.sc.gov.br/imprensa/transparencia/Servidores-Efetivos--Comissionado-Vencimentos/1/2020/0,o PNTP não avaliou; link achado no site da Câmara (www.camarasantaterezinha.sc.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 4218350,SC,Treviso,camara,ipm,https://camaratreviso.atende.net/#!/,o PNTP não avaliou; link achado no site da Câmara (www.camaradetreviso.sc.gov.br),2026-12-05
 4219408,SC,Witmarsum,camara,ipm,https://camarawitmarsum.atende.net/,o PNTP não avaliou; link achado no site da Câmara (www.camarawitmarsum.sc.gov.br),2026-12-05
-4219853,SC,Zortéa,prefeitura,site-proprio,https://zortea.sc.gov.br/,o PNTP não avaliou; link achado no site da prefeitura (zortea.sc.gov.br),2026-12-05
 2802601,SE,Graccho Cardoso,prefeitura,site-proprio,https://gracchocardoso.se.gov.br/transparencia/recursoshumanos/concurso,o PNTP não avaliou; link achado no site da prefeitura (gracchocardoso.se.gov.br),2026-12-05
-3501509,SP,Alvinlândia,camara,site-camara,https://cmalvinlandia.sp.gov.br/contabiliza.php?dest=portal_transparencia,o PNTP não avaliou; link achado no site da Câmara (cmalvinlandia.sp.gov.br),2026-12-05
 3503604,SP,Areiópolis,prefeitura,outra:jlsoft.com.br,https://transparencia.areiopolis.sp.gov.br,o PNTP não avaliou; link achado no site da prefeitura (areiopolis.sp.gov.br); site e portal feitos pela jlsoft.com.br,2026-12-05
-3505401,SP,Barra do Turvo,prefeitura,site-proprio,https://www.barradoturvo.sp.gov.br/portal-da-transparencia,o PNTP não avaliou; link achado no site da prefeitura (barradoturvo.sp.gov.br),2026-12-05
 3509254,SP,Cajati,camara,outra:jlsoft.com.br,https://camaracajati.sp.gov.br/?pag=T1RjPU9EZz1PVFU9T0dVPU9HST1PVEE9T0dFPU9HRT0=&idmenu=258,o PNTP não avaliou; link achado no site da Câmara (camaracajati.sp.gov.br); site e portal feitos pela jlsoft.com.br,2026-12-05
 3514809,SP,Eldorado,prefeitura,outra:instar.com.br,https://www.eldorado.sp.gov.br/portal/secretarias/19/recursos-humanos,o PNTP não avaliou; link achado no site da prefeitura (www.eldorado.sp.gov.br); site e portal feitos pela instar.com.br,2026-12-05
 3517000,SP,Getulina,camara,outra:imprensaoficialmunicipal.com.br,http://transparencia.camaragetulina.sp.gov.br:5656/transparenciacamara/,o PNTP não avaliou; link achado no site da Câmara (camaragetulina.sp.gov.br); site e portal feitos pela imprensaoficialmunicipal.com.br,2026-12-05
@@ -1937,7 +1847,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3521200,SP,Iporanga,camara,outra:softcam.com.br,https://www.camaraiporanga.sp.gov.br/,o PNTP não avaliou; link achado no site da Câmara (www.camaraiporanga.sp.gov.br); site e portal feitos pela softcam.com.br,2026-12-05
 3530409,SP,Mirassolândia,prefeitura,outra:instar.com.br,http://186.227.16.54:5656/Transparencia/,o PNTP não avaliou; link achado no site da prefeitura (www.mirassolandia.sp.gov.br); site e portal feitos pela instar.com.br,2026-12-05
 3534906,SP,Pacaembu,prefeitura,site-proprio,https://transparencia.pacaembu.sp.gov.br/home,o PNTP não avaliou; link achado no site da prefeitura (transparencia.pacaembu.sp.gov.br),2026-12-05
-3538303,SP,Piquerobi,prefeitura,site-proprio,https://piquerobi.sp.gov.br/portalTransparencia/,o PNTP não avaliou; link achado no site da prefeitura (piquerobi.sp.gov.br),2026-12-05
 3548302,SP,Santo Expedito,prefeitura,outra:imprensaoficialmunicipal.com.br,https://transparencia.santoexpedito.sp.gov.br/transparencia/,o PNTP não avaliou; link achado no site da prefeitura (santoexpedito.sp.gov.br); site e portal feitos pela imprensaoficialmunicipal.com.br,2026-12-05
 2904209,BA,Botuporã,camara,fora-do-ar,https://www.cmbotupora.ba.gov.br/,o PNTP não avaliou; o site da Câmara (www.cmbotupora.ba.gov.br) existe mas não respondeu daqui (HTTPError HTTP Error 522: <none>): fora do ar ou bloqueio de IP de fora do Brasil,2026-12-05
 2909901,BA,Curaçá,camara,fora-do-ar,https://www.curaca.ba.leg.br/,o PNTP não avaliou; o site da Câmara (www.curaca.ba.leg.br) existe mas não respondeu daqui (URLError <urlopen error timed out>): fora do ar ou bloqueio de IP de fora do Brasil,2026-12-05
@@ -1989,7 +1898,6 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 4215505,SC,Santa Cecília,camara,betha,https://transparencia.betha.cloud/#/mxFmGI_GAmfa0_zMVPV8Pg==,"o PNTP não avaliou; portal da Betha, achado no site da Câmara (www.camarasc.sc.gov.br)",2026-12-05
 2923035,BA,Novo Horizonte,camara,site-camara,https://transparencia.cmnh.ba.gov.br,o PNTP não avaliou; link achado no site da Câmara (cmnh.ba.gov.br),2026-12-05
 2930006,BA,Sebastião Laranjeiras,camara,outra:procede.org,https://cmsl.ba.gov.br/transparencia/,o PNTP não avaliou; link achado no site da Câmara; site e portal feitos pela procede.org (cmsl.ba.gov.br),2026-12-05
-4211256,SC,Morro Grande,camara,site-camara,https://www.camaramg.sc.gov.br/,"o PNTP não avaliou; site da Câmara (endereço abreviado), sem link de folha na página (www.camaramg.sc.gov.br)",2026-12-05
 4216305,SC,São João Batista,camara,site-camara,https://camarasjb.sc.gov.br/transparencia,o PNTP não avaliou; link achado no site da Câmara (camarasjb.sc.gov.br),2026-12-05
 2705606,AL,Novo Lino,camara,fora-do-ar,https://www.camaradenovolino.com.br/,o PNTP não avaliou; o site da Câmara existe mas respondeu erro 500 (camaradenovolino.com.br),2026-12-05
 2511103,PB,Pedra Lavrada,camara,fora-do-ar,https://pedralavrada.pb.leg.br/,o PNTP não avaliou; o site da Câmara (pedralavrada.pb.leg.br) existe mas não respondeu daqui: fora do ar ou bloqueio de IP de fora do Brasil,2026-12-05
@@ -2195,13 +2103,11 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2925303,BA,Porto Seguro,camara,outra:io.org.br,https://transparencia.cmps.ba.gov.br/cargos,portal do io.org.br no domínio da Câmara; a API acha o órgão pelo domínio do link,2026-12-06
 2910727,BA,Eunápolis,camara,outra:io.org.br,https://transparencia.camaraeunapolis.ba.gov.br/servidores,portal do io.org.br no domínio da Câmara; a API acha o órgão pelo domínio do link,2026-12-06
 2924009,BA,Paulo Afonso,camara,outra:io.org.br,https://transparencia.cmpa.ba.gov.br/ba/camarapauloafonso/folha-pagamento,portal do io.org.br no domínio da Câmara (ba/camarapauloafonso),2026-12-06
-2903201,BA,Barreiras,prefeitura,mtransparente,https://portaldatransparencia.barreiras.ba.gov.br/relacao-de-servidores/,WordPress com o plugin mtransparente: a folha de cada mês em PDF; o robô lê o texto do PDF da folha normal,2026-12-06
 2903201,BA,Barreiras,camara,mtransparente,https://portaldatransparencia.cmbarreiras.ba.gov.br/relacao-de-servidores/,"WordPress com o plugin mtransparente: a folha de cada mês em PDF, o mesmo da Prefeitura de Barreiras",2026-12-06
 1301902,AM,Itacoatiara,prefeitura,itacoatiara,https://transparencia.itacoatiara.am.gov.br/folha-pagamento/,"portal próprio (WordPress) com ano, mês e nome na URL; sem cargo, acha prefeito e vice pelo nome (TSE)",2026-12-06
 1100122,RO,Ji-Paraná,prefeitura,publicaro,https://transparencia.ji-parana.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,"portal Laravel/Inertia: JSON da folha mensal pelo cabeçalho X-Inertia, filtrado pelo vínculo de agente político; só o bruto",2026-12-06
 1100122,RO,Ji-Paraná,camara,publicaro,https://transparencia.ji-parana.ro.gov.br/novo/LEGISLATIVO/2026/18/recursos-humanos/folha-pagamento,"portal Laravel/Inertia, o mesmo da Prefeitura de Ji-Paraná (unidade do Legislativo); só o bruto",2026-12-06
 1501303,PA,Barcarena,camara,docxpert,https://barcarena.pa.leg.br/pg-folhapag2.php,"site da DocXpert: buscaRemuneracao.php por ano e mês, aberto",2026-12-06
-1504422,PA,Marituba,camara,sem-consulta,https://www.camaramarituba.pa.gov.br/transparencia/item/folha-de-pagamento,"olhado à mão em 06/12/2026: a página da folha embute telasistema-folha.php, que dá 404; o item só tem a tabela de cargos e salários e o portal do servidor pede login",2026-12-06
 5107958,MT,Tangará da Serra,camara,cmtangara,https://transparencia.tangaradaserra.mt.leg.br/recurso_humano/index.php,"portal próprio da Câmara: consulta de servidores por ano, mês e folha (MENSAL) na URL",2026-12-06
 5221858,GO,Valparaíso de Goiás,camara,ortrel,https://transparencia.camaravalparaiso.go.gov.br/rh/folha_de_pagamento,"portal da Ortrel: a API da folha responde sem token (06/12/2026), uma chamada com 2022 em diante",2026-12-06
 2201309,PI,Barreiras do Piauí,camara,site-camara,https://transparencia.camarabarreirasdopiaui.pi.gov.br/servidores,o site da Câmara aponta para portal próprio (não é Fiorilli); o link anterior era o SCPI de São Braz do Piauí,2026-12-06
@@ -2225,3 +2131,419 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 3500600,SP,Águas de São Pedro,prefeitura,fiorilli,https://aguasdesaopedro.amendola.cloud/transparencia/,o endereço do PNTP (scpiaguasdesaopedro.dcfiorilli.com.br) não existe mais; endereço novo achado em aguasdesaopedro.sp.gov.br,2026-12-06
 4322806,RS,Veranópolis,camara,elotech,https://veranopolis.oxy.elotech.com.br/portaltransparencia/2,o endereço Fiorilli do PNTP (msgestaopublica.app.br) não existe mais; a Câmara é a entidade 2 do portal Elotech do município,2026-12-06
 4322806,RS,Veranópolis,prefeitura,elotech,https://veranopolis.oxy.elotech.com.br/portaltransparencia/1,o endereço Fiorilli do PNTP (msgestaopublica.app.br) não existe mais; veranopolis.rs.gov.br aponta para o portal Elotech (entidade 1),2026-12-06
+1301407,AM,Eirunepé,camara,interlegis,https://www.eirunepe.am.leg.br/transparencia,assinatura de interlegis na página da folha,2026-12-06
+2904902,BA,Cachoeira,camara,interlegis,https://www.cachoeira.ba.leg.br/,assinatura de interlegis na página da folha,2026-12-06
+2909000,BA,Cordeiros,prefeitura,outra:io.org.br,https://transparencia.cordeiros.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2911907,BA,Iaçu,camara,outra:io.org.br,https://transparencia.camaraiacu.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2911907,BA,Iaçu,prefeitura,outra:io.org.br,https://transparencia.iacu.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2919306,BA,Lençóis,camara,outra:io.org.br,https://transparencia.camaralencois.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2919926,BA,Madre de Deus,camara,outra:io.org.br,https://transparencia.camaramadrededeus.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2921104,BA,Medeiros Neto,prefeitura,outra:io.org.br,https://transparencia.medeirosneto.ba.gov.br,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923100,BA,Olindina,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_olindina#,assinatura de fator na página da folha,2026-12-06
+2923506,BA,Palmeiras,camara,outra:io.org.br,https://www.camarapalmeiras.ba.gov.br/Account/Login?ReturnUrl=%2FHome,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923506,BA,Palmeiras,prefeitura,outra:io.org.br,https://transparencia.palmeiras.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2925956,BA,Rafael Jambeiro,camara,outra:io.org.br,https://transparencia.camararafaeljambeiro.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2929701,BA,Sátiro Dias,camara,outra:io.org.br,https://transparencia.camarasatirodias.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2933208,BA,Vera Cruz,camara,municipio-online,https://camaraveracruz.ba.gov.br/folha-de-pagamento/,assinatura de municipio-online na página da folha,2026-12-06
+2301257,CE,Ararendá,camara,assesi,https://www.camaradeararenda.ce.gov.br/folhadepagamento,assinatura de assesi na página da folha,2026-12-06
+3202108,ES,Ecoporanga,camara,interlegis,https://www.ecoporanga.es.leg.br/transparencia,assinatura de interlegis na página da folha,2026-12-06
+2106672,MA,Milagres do Maranhão,prefeitura,outra:siganet.net.br,http://transparencia.milagresdomaranhao.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2111078,MA,São João do Soter,prefeitura,assesi,https://www.saojoaodosoter.ma.gov.br/acessoainformacao.php,assinatura de assesi na página da folha,2026-12-06
+3107000,MG,Biquinhas,prefeitura,portal-facil,https://www.biquinhas.mg.gov.br/,assinatura de portal-facil na página da folha,2026-12-06
+3111507,MG,Campos Altos,camara,interlegis,https://www.camposaltos.mg.leg.br/transparencia/pessoal#content,assinatura de interlegis na página da folha,2026-12-06
+3157104,MG,Salto da Divisa,camara,interlegis,https://www.saltodadivisa.mg.leg.br/transparencia,assinatura de interlegis na página da folha,2026-12-06
+3168309,MG,Taquaraçu de Minas,camara,portal-facil,https://www.taquaracudeminas.cam.mg.gov.br/,assinatura de portal-facil na página da folha,2026-12-06
+5107578,MT,Rondolândia,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MDQyMjE0ODYwMDAxNDk=/servidores,assinatura de outra:siteseticons.com.br na página da folha,2026-12-06
+2505279,PB,Curral de Cima,camara,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MDE2MTYzMzYwMDAxNDY=/servidores,assinatura de outra:siteseticons.com.br na página da folha,2026-12-06
+2505709,PB,Dona Inês,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101075&ctx=101075&Tab=1&isModal=false,assinatura de outra:elmartecnologia.com.br na página da folha,2026-12-06
+2508109,PB,Lagoa,prefeitura,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201101&header=off&Menu=off,assinatura de outra:elmartecnologia.com.br na página da folha,2026-12-06
+2509057,PB,Marcação,prefeitura,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201112&ctx=201112&Tab=1&isModal=false,assinatura de outra:elmartecnologia.com.br na página da folha,2026-12-06
+2512408,PB,Puxinanã,camara,publicsoft,https://camarapuxinana.pb.gov.br/novo/,assinatura de publicsoft na página da folha,2026-12-06
+2603801,PE,Capoeiras,prefeitura,idata,https://capoeiras.pe.gov.br/transparencia/categoria/educacao,assinatura de idata na página da folha,2026-12-06
+2611533,PE,Quixaba,prefeitura,idata,https://quixaba.pe.gov.br/transparencia/,assinatura de idata na página da folha,2026-12-06
+2203107,PI,Cristino Castro,camara,interlegis,https://www.cristinocastro.pi.leg.br/transparencia,assinatura de interlegis na página da folha,2026-12-06
+3301876,RJ,Iguaba Grande,camara,interlegis,https://www.iguabagrande.rj.leg.br/portlets/transparencia/contratacoes-aquisicoes-covid-19-lei-no-13-979-2020,assinatura de interlegis na página da folha,2026-12-06
+3304607,RJ,Santa Maria Madalena,camara,interlegis,https://www.santamariamadalena.rj.leg.br/transparencia,assinatura de interlegis na página da folha,2026-12-06
+3305307,RJ,São Sebastião do Alto,camara,interlegis,https://www.saosebastiaodoalto.rj.leg.br/transparencia/folha-de-pagamento#content,assinatura de interlegis na página da folha,2026-12-06
+2409506,RN,Pedra Grande,prefeitura,governo-transparente,http://site.pedragrande.rn.gov.br/transparencia/,assinatura de governo-transparente na página da folha,2026-12-06
+1400506,RR,São João da Baliza,camara,interlegis,https://www.saojoaodabaliza.rr.leg.br/,assinatura de interlegis na página da folha,2026-12-06
+4311130,RS,Jari,camara,outra:softcam.com.br,https://www.camarajari.rs.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4311601,RS,Liberato Salzano,camara,ipm,https://www.liberatosalzano.rs.leg.br/transparencia/copy_of_subsidios-e-remuneracao#content,assinatura de ipm na página da folha,2026-12-06
+4313805,RS,Palmitinho,camara,ipm,https://palmitinho.rs.leg.br/pagina/portal-da-transparencia,assinatura de ipm na página da folha,2026-12-06
+4314175,RS,Pedras Altas,camara,outra:cidade360.cloud,https://webapp1-pedrasaltas.cidade360.cloud/pronimtb/index.asp,assinatura de outra:cidade360.cloud na página da folha,2026-12-06
+4201307,SC,Araquari,prefeitura,ipm,http://araquari.sc.gov.br/,assinatura de ipm na página da folha,2026-12-06
+4204400,SC,Coronel Freitas,camara,outra:softcam.com.br,https://www.camaracoronelfreitas.sc.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4215059,SC,Rio Rufino,camara,outra:softcam.com.br,https://www.riorufino.sc.leg.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4217303,SC,Saudades,camara,ipm,https://camarasaudades.atende.net/,assinatura de ipm na página da folha,2026-12-06
+4215901,SC,São Bonifácio,camara,outra:softcam.com.br,https://www.camarasaobonifacio.sc.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4218251,SC,Timbó Grande,camara,outra:softcam.com.br,https://www.camaratimbogrande.sc.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4219150,SC,Vargem,camara,outra:softcam.com.br,https://www.camaravargem.sc.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+3509106,SP,Caiuá,camara,fiorilli,http://www.portalcamaracaiua.sp.gov.br:5656/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3511201,SP,Catiguá,camara,fiorilli,https://transparencia.camaracatigua.sp.gov.br:2053/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3511201,SP,Catiguá,prefeitura,fiorilli,https://transparencia.catigua.sp.gov.br:2053/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3515905,SP,Floreal,camara,fiorilli,https://transparencia.fernandoprestes.sp.gov.br:8443/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3517703,SP,Guará,camara,fiorilli,https://servicos.guara.sp.gov.br/TransparenciaCamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3533007,SP,Nova Granada,prefeitura,fiorilli,https://transparenciamunicipal.novagranada.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3539608,SP,Planalto,camara,interlegis,https://www.planalto.sp.leg.br/transparencia/,assinatura de interlegis na página da folha,2026-12-06
+3546009,SP,Santa Branca,camara,outra:geosiap.net.br,https://pmsantabranca.geosiap.net.br/portal-transparencia/home,assinatura de outra:geosiap.net.br na página da folha,2026-12-06
+3550100,SP,São Manuel,camara,outra:softcam.com.br,https://www.camarasaomanuel.sp.gov.br/imprensa/transparencia/Pecas-Orcamentarias/1/0/3012,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+2707305,AL,Porto Calvo,camara,jp-sistemas,https://portal.camaradeportocalvo.al.gov.br/recursos-humanos/folha-de-pagamento,assinatura de jp-sistemas na página da folha,2026-12-06
+2918555,BA,Jussari,prefeitura,outra:io.org.br,https://transparencia.jussari.ba.gov.br/,assinatura de outra:io.org.br na página da folha,2026-12-06
+2924652,BA,Pintadas,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_pintadas,assinatura de fator na página da folha,2026-12-06
+2924801,BA,Piritiba,camara,outra:impublicacoes.org,https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_cm_piritiba,assinatura de outra:impublicacoes.org na página da folha,2026-12-06
+2301505,CE,Arneiroz,camara,outra:sstransparenciamunicipal.net,http://www.sstransparenciamunicipal.net:90/transparencia/index.html?entcod=85,assinatura de outra:sstransparenciamunicipal.net na página da folha,2026-12-06
+2302800,CE,Canindé,camara,governo-transparente,https://www.cmcaninde.ce.gov.br/acessoainformacao/,assinatura de governo-transparente na página da folha,2026-12-06
+2304251,CE,Cruz,prefeitura,governo-transparente,https://prefeitura.cruz.ce.gov.br/transparencia-municipal/,assinatura de governo-transparente na página da folha,2026-12-06
+2309201,CE,Nova Olinda,camara,governo-transparente,https://camaranovaolinda.ce.gov.br/portal-da-transparencia/,assinatura de governo-transparente na página da folha,2026-12-06
+2309458,CE,Ocara,camara,governo-transparente,https://folha.governotransparente.com.br/230945802/foff,assinatura de governo-transparente na página da folha,2026-12-06
+2310308,CE,Parambu,camara,outra:tudotransparente.com.br,https://parambu.tudotransparente.com.br/,assinatura de outra:tudotransparente.com.br na página da folha,2026-12-06
+2310951,CE,Pires Ferreira,camara,governo-transparente,https://cmpiresferreira.ce.gov.br/transparencia.php,assinatura de governo-transparente na página da folha,2026-12-06
+2311702,CE,Reriutaba,camara,governo-transparente,https://camarareriutaba.ce.gov.br/transparencia.php,assinatura de governo-transparente na página da folha,2026-12-06
+2100303,MA,Aldeias Altas,prefeitura,governo-transparente,https://aldeiasaltas.ma.gov.br/portal-transparencia,assinatura de governo-transparente na página da folha,2026-12-06
+2503605,PB,Caiçara,camara,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MDg1ODQxMzgwMDAxOTc=/inicio,assinatura de outra:siteseticons.com.br na página da folha,2026-12-06
+2503605,PB,Caiçara,prefeitura,outra:siteseticons.com.br,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,assinatura de outra:siteseticons.com.br na página da folha,2026-12-06
+2504157,PB,Casserengue,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101055&header=off&menu=off&footer=off,assinatura de outra:elmartecnologia.com.br na página da folha,2026-12-06
+2506251,PB,Gado Bravo,camara,outra:transparenciaativa.com.br,https://sigp.transparenciaativa.com.br/Index/2506251/1,assinatura de outra:transparenciaativa.com.br na página da folha,2026-12-06
+2508406,PB,Lastro,camara,outra:publicsoft.com.br,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/Mt1P/recursos-humanos,assinatura de outra:publicsoft.com.br na página da folha,2026-12-06
+2508554,PB,Logradouro,camara,outra:publicsoft.com.br,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=NbE%2B,assinatura de outra:publicsoft.com.br na página da folha,2026-12-06
+2509339,PB,Matinhas,camara,outra:publicsoft.com.br,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=NbDl,assinatura de outra:publicsoft.com.br na página da folha,2026-12-06
+2512721,PB,Pedro Régis,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/?e=101140,assinatura de outra:elmartecnologia.com.br na página da folha,2026-12-06
+2511301,PB,Piancó,camara,outra:publicsoft.com.br,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=N9U5,assinatura de outra:publicsoft.com.br na página da folha,2026-12-06
+2511707,PB,Pilõezinhos,camara,outra:elmartecnologia.com.br,https://transparencia.elmartecnologia.com.br/?e=101145,assinatura de outra:elmartecnologia.com.br na página da folha,2026-12-06
+2514552,PB,São José de Princesa,camara,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MDE2OTg5MjIwMDAxODc=/servidores,assinatura de outra:siteseticons.com.br na página da folha,2026-12-06
+2516607,PB,Tavares,camara,publicsoft,https://transparencia.tavares.pb.gov.br/,assinatura de publicsoft na página da folha,2026-12-06
+2404002,RN,Frutuoso Gomes,camara,e-publica,https://frutuosogomes.rn.leg.br/transparencia.php,assinatura de e-publica na página da folha,2026-12-06
+2411056,RN,Tibau,camara,outra:portaldcsolucoes.com.br,https://portaldcsolucoes.com.br/folhacmtibau/consulta_folhas_list.php?orderby=dAno%3BdMES,assinatura de outra:portaldcsolucoes.com.br na página da folha,2026-12-06
+4306429,RS,Dois Irmãos das Missões,camara,ipm,https://camaradoisirmaosdasmissoes.rs.gov.br/categoria/contas-publicas/remuneracao-dos-agentes-publicos/,assinatura de ipm na página da folha,2026-12-06
+4314456,RS,Pinhal,camara,ipm,https://camarapinhal.atende.net/transparencia/item/relacao-funcionario-x-salario-liquido,assinatura de ipm na página da folha,2026-12-06
+4315800,RS,Roca Sales,camara,outra:multi24h.com.br,https://rocasales.multi24h.com.br/multi24/sistemas/transparencia/?entidade=2&secao=servidores_salarios,assinatura de outra:multi24h.com.br na página da folha,2026-12-06
+4212007,SC,Palma Sola,camara,ipm,https://www.camarapalmasola.sc.gov.br/paginas/372-servidores,assinatura de ipm na página da folha,2026-12-06
+4219853,SC,Zortéa,prefeitura,ipm,https://zortea.sc.gov.br/,assinatura de ipm na página da folha,2026-12-06
+3501509,SP,Alvinlândia,camara,fiorilli,http://cma.m3solucoestecnologicas.com.br:8079/Transparencia/,assinatura de fiorilli na página da folha,2026-12-06
+3505401,SP,Barra do Turvo,prefeitura,outra:cecam.com.br,https://barradoturvo-prefeitura.cecam.com.br/CECAM_SISTEMAS_PORT/?AspxAutoDetectCookieSupport=1,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3538303,SP,Piquerobi,prefeitura,fiorilli,http://45.166.149.112:5656/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+4211256,SC,Morro Grande,camara,outra:softcam.com.br,https://www.camaramg.sc.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+2700706,AL,Batalha,prefeitura,outra:tcgestaopublica.com.br,https://portalbatalha.tcgestaopublica.com.br/Folha,assinatura de outra:tcgestaopublica.com.br na página da folha,2026-12-06
+2701001,AL,Boca da Mata,camara,outra:tcgestaopublica.com.br,https://portalcmbocadamata.tcgestaopublica.com.br/Folha,assinatura de outra:tcgestaopublica.com.br na página da folha,2026-12-06
+2701357,AL,Campestre,prefeitura,legislativo-al,https://campestre.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2701704,AL,Capela,prefeitura,legislativo-al,https://capela.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2701803,AL,Carneiros,prefeitura,legislativo-al,https://carneiros.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2702355,AL,Craíbas,prefeitura,legislativo-al,https://craibas.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2703106,AL,Igaci,prefeitura,outra:io.org.br,https://transparencia.igaci.al.gov.br/adm-pagina-dinamica?desSessaoSeo=paginadinamica-010720191555332207-Folha-Salarial-dos-Servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2703601,AL,Japaratinga,prefeitura,legislativo-al,https://japaratinga.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2704104,AL,Lagoa da Canoa,camara,legislativo-al,http://lagoadacanoa.al.leg.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2704906,AL,Mar Vermelho,camara,jp-sistemas,https://www.marvermelho.al.leg.br/recursos-humanos/folha-de-pagamento?mes=Mar%C3%A7o&anos=2026,assinatura de jp-sistemas na página da folha,2026-12-06
+2705002,AL,Mata Grande,prefeitura,legislativo-al,https://matagrande.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2705507,AL,Murici,prefeitura,outra:io.org.br,https://transparencia.murici.al.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2705705,AL,Olho d'Água das Flores,prefeitura,legislativo-al,https://olhodaguadasflores.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2706000,AL,Olivença,prefeitura,outra:tcgestaopublica.com.br,https://portalolivenca.tcgestaopublica.com.br/Folha,assinatura de outra:tcgestaopublica.com.br na página da folha,2026-12-06
+2706109,AL,Ouro Branco,prefeitura,legislativo-al,https://ourobranco.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2706703,AL,Penedo,prefeitura,outra:io.org.br,https://transparencia.penedo.al.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2707206,AL,Poço das Trincheiras,prefeitura,legislativo-al,https://pocodastrincheiras.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2707701,AL,Rio Largo,prefeitura,jp-sistemas,https://transparencia.riolargo.al.gov.br/recursos-humanos/folha-de-pagamento,assinatura de jp-sistemas na página da folha,2026-12-06
+2708105,AL,Santana do Mundaú,prefeitura,outra:tcgestaopublica.com.br,https://portalsantanadomundau.tcgestaopublica.com.br/Folha,assinatura de outra:tcgestaopublica.com.br na página da folha,2026-12-06
+2708907,AL,Satuba,prefeitura,legislativo-al,https://satuba.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+2709202,AL,Traipu,prefeitura,jp-sistemas,https://transparencia.traipu.al.gov.br/recursos-humanos/folha-de-pagamento,assinatura de jp-sistemas na página da folha,2026-12-06
+2700102,AL,Água Branca,prefeitura,legislativo-al,https://aguabranca.al.gov.br/servidores,assinatura de legislativo-al na página da folha,2026-12-06
+1302306,AM,Jutaí,camara,outra:transparencia-am.com.br,https://transparencia-am.com.br/a2197g106/,assinatura de outra:transparencia-am.com.br na página da folha,2026-12-06
+1303908,AM,São Paulo de Olivença,camara,outra:transparencia-am.com.br,https://transparencia-am.com.br/a2204g107/,assinatura de outra:transparencia-am.com.br na página da folha,2026-12-06
+1600501,AP,Oiapoque,camara,outra:7focus.inf.br,https://cmoiapoque.7focus.inf.br/cmaurora/#/portal-folha-pagamento,assinatura de outra:7focus.inf.br na página da folha,2026-12-06
+1600055,AP,Serra do Navio,camara,fiorilli,http://contabil.siaficserradonavio.net/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+1600055,AP,Serra do Navio,prefeitura,fiorilli,http://contabil.siaficserradonavio.net/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+2900355,BA,Adustina,camara,outra:io.org.br,https://transparencia.camaraadustina.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2900603,BA,Aiquara,camara,outra:io.org.br,https://transparencia.camaraaiquara.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2901007,BA,Amargosa,camara,outra:io.org.br,https://transparencia.camaraamargosa.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2901007,BA,Amargosa,prefeitura,fator,https://fatorsistemas.com.br/pmamargosa,assinatura de fator na página da folha,2026-12-06
+2901601,BA,Antas,camara,outra:io.org.br,https://transparencia.antas.ba.leg.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2901809,BA,Antônio Gonçalves,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_antoniogoncalves,assinatura de fator na página da folha,2026-12-06
+2901957,BA,Apuarema,camara,outra:io.org.br,https://transparencia.camaraapuarema.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2901957,BA,Apuarema,prefeitura,outra:io.org.br,https://transparencia.apuarema.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2902203,BA,Aramari,prefeitura,outra:io.org.br,https://transparencia.aramari.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2902252,BA,Arataca,prefeitura,outra:io.org.br,https://transparencia.arataca.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2902302,BA,Aratuípe,prefeitura,outra:io.org.br,https://transparencia.aratuipe.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2902401,BA,Aurelino Leal,prefeitura,outra:io.org.br,https://transparencia.aurelinoleal.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2902658,BA,Banzaê,camara,outra:io.org.br,https://transparencia.banzae.ba.leg.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2903003,BA,Barra do Mendes,prefeitura,outra:io.org.br,https://transparencia.barradomendes.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2903102,BA,Barra do Rocha,camara,outra:io.org.br,https://transparencia.camarabarradorocha.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2903201,BA,Barreiras,prefeitura,fator,https://portaldatransparencia.barreiras.ba.gov.br/rh-geral/,assinatura de fator na página da folha,2026-12-06
+2903300,BA,Barro Preto,prefeitura,outra:io.org.br,https://transparencia.barropreto.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2904001,BA,Boninal,camara,outra:io.org.br,https://transparencia.camaraboninal.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2904050,BA,Bonito,camara,outra:io.org.br,https://transparencia.camarabonito.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2905404,BA,Cairu,prefeitura,outra:io.org.br,https://transparencia.cairu.ba.gov.br/adm-pagina-dinamica?desSessaoSeo=folha-de-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2906006,BA,Campo Formoso,camara,outra:io.org.br,https://transparencia.camaracampoformoso.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2906303,BA,Canavieiras,camara,outra:io.org.br,https://transparencia.camaracanavieiras.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2907103,BA,Carinhanha,camara,outra:io.org.br,https://transparencia.camaracarinhanha.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2907301,BA,Castro Alves,prefeitura,outra:io.org.br,https://transparencia.castroalves.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2907400,BA,Catolândia,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_catolandia,assinatura de fator na página da folha,2026-12-06
+2907509,BA,Catu,camara,outra:io.org.br,https://transparencia.camaracatu.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2909000,BA,Cordeiros,camara,outra:io.org.br,https://transparencia.camaracordeiros.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2909406,BA,Cotegipe,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_cotegipe,assinatura de fator na página da folha,2026-12-06
+2909406,BA,Cotegipe,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_cotegipe#,assinatura de fator na página da folha,2026-12-06
+2909703,BA,Cristópolis,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_cristopolis,assinatura de fator na página da folha,2026-12-06
+2907806,BA,Cícero Dantas,camara,outra:io.org.br,https://transparencia.camaracicerodantas.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2910057,BA,Dias d'Ávila,camara,outra:io.org.br,https://transparencia.camaradiasdavila.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2910206,BA,Dom Macedo Costa,prefeitura,outra:io.org.br,https://transparencia.dommacedocosta.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2910305,BA,Elísio Medrado,camara,outra:io.org.br,https://transparencia.camaraelisiomedrado.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2910305,BA,Elísio Medrado,prefeitura,outra:io.org.br,https://transparencia.elisiomedrado.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2911006,BA,Floresta Azul,prefeitura,outra:io.org.br,https://transparencia.florestaazul.ba.gov.br,assinatura de outra:io.org.br na página da folha,2026-12-06
+2911105,BA,Formosa do Rio Preto,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_formosariopreto,assinatura de fator na página da folha,2026-12-06
+2911808,BA,Guaratinga,prefeitura,outra:io.org.br,https://transparencia.guaratinga.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2911857,BA,Heliópolis,camara,outra:io.org.br,https://transparencia.camaraheliopolis.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2912400,BA,Ibipeba,prefeitura,outra:io.org.br,https://transparencia.ibipeba.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2912905,BA,Ibirataia,camara,outra:io.org.br,https://transparencia.camaraibirataia.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2913101,BA,Ibititá,camara,outra:io.org.br,https://transparencia.camaraibitita.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2913200,BA,Ibotirama,camara,outra:io.org.br,https://transparencia.camaraibotirama.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2913200,BA,Ibotirama,prefeitura,outra:io.org.br,https://transparencia.ibotirama.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2914307,BA,Iramaia,camara,outra:io.org.br,https://transparencia.camarairamaia.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2914307,BA,Iramaia,prefeitura,outra:io.org.br,https://transparencia.iramaia.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2914406,BA,Iraquara,camara,fator,https://www.camarairaquara.ba.gov.br/portal-da-transparencia/cargos-e-salarios,assinatura de fator na página da folha,2026-12-06
+2914653,BA,Itabela,camara,outra:io.org.br,https://transparencia.camaraitabela.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2914653,BA,Itabela,prefeitura,outra:io.org.br,https://transparencia.itabela.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2915106,BA,Itagi,camara,outra:io.org.br,https://transparencia.camaraitagi.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2915205,BA,Itagibá,camara,outra:io.org.br,https://www.camaraitagiba.ba.gov.br/sai/CargosSalarios/index,assinatura de outra:io.org.br na página da folha,2026-12-06
+2915205,BA,Itagibá,prefeitura,outra:io.org.br,https://transparencia.itagiba.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2915502,BA,Itajuípe,prefeitura,outra:io.org.br,https://transparencia.itajuipe.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2916005,BA,Itanhém,camara,outra:io.org.br,https://transparencia.camaraitanhem.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2916302,BA,Itapebi,prefeitura,outra:io.org.br,https://transparencia.itapebi.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2916500,BA,Itapicuru,camara,outra:io.org.br,https://transparencia.camaraitapicuru.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2916609,BA,Itapitanga,prefeitura,outra:io.org.br,https://transparencia.itapitanga.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2916856,BA,Itatim,camara,outra:io.org.br,https://transparencia.camaraitatim.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2916856,BA,Itatim,prefeitura,outra:io.org.br,https://transparencia.itatim.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2917003,BA,Itiúba,camara,outra:io.org.br,https://transparencia.camaraitiuba.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2917102,BA,Itororó,prefeitura,outra:io.org.br,https://transparencia.itororo.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2917359,BA,Jaborandi,camara,outra:io.org.br,https://transparencia.camarajaborandi.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2918100,BA,Jeremoabo,camara,outra:io.org.br,https://transparencia.camarajeremoabo.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2918209,BA,Jiquiriçá,camara,outra:io.org.br,https://transparencia.camarajiquirica.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2918308,BA,Jitaúna,camara,outra:io.org.br,https://transparencia.camarajitauna.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2918308,BA,Jitaúna,prefeitura,outra:io.org.br,https://transparencia.jitauna.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2919009,BA,Lajedinho,prefeitura,outra:io.org.br,https://transparencia.lajedinho.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2919058,BA,Lajedo do Tabocal,camara,outra:io.org.br,https://transparencia.camaralagedodotabocal.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2919959,BA,Maetinga,camara,outra:io.org.br,https://transparencia.camaramaetinga.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2920007,BA,Maiquinique,prefeitura,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_maiquinique#,assinatura de fator na página da folha,2026-12-06
+2920502,BA,Maracás,camara,outra:io.org.br,https://transparencia.camaramaracas.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2921005,BA,Mata de São João,prefeitura,outra:io.org.br,https://transparencia.matadesaojoao.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2921203,BA,Miguel Calmon,prefeitura,interlegis,https://transparencia.miguelcalmon.ba.gov.br/folha-de-pessoal/,assinatura de interlegis na página da folha,2026-12-06
+2921302,BA,Milagres,prefeitura,outra:io.org.br,https://transparencia.milagres.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2921401,BA,Mirangaba,camara,outra:io.org.br,https://transparencia.camaramirangaba.ba.gov.br/adm-pagina-dinamica?desSessaoSeo=relaco-de-servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2921708,BA,Morro do Chapéu,prefeitura,outra:io.org.br,https://transparencia.morrodochapeu.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2922201,BA,Muniz Ferreira,prefeitura,outra:io.org.br,https://transparencia.munizferreira.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2922607,BA,Nilo Peçanha,prefeitura,outra:io.org.br,https://transparencia.nilopecanha.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2922656,BA,Nordestina,prefeitura,outra:io.org.br,https://transparencia.nordestina.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2922904,BA,Nova Soure,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_novasoure,assinatura de fator na página da folha,2026-12-06
+2922904,BA,Nova Soure,prefeitura,outra:io.org.br,https://transparencia.novasoure.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923001,BA,Nova Viçosa,camara,outra:io.org.br,https://transparencia.camaranovavicosa.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923001,BA,Nova Viçosa,prefeitura,outra:io.org.br,https://transparencia.novavicosa.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923308,BA,Ouriçangas,prefeitura,outra:io.org.br,https://transparencia.pmouricangas.ba.gov.br/homepage,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923357,BA,Ourolândia,camara,outra:io.org.br,https://transparencia.camaradeourolandia.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923357,BA,Ourolândia,prefeitura,outra:io.org.br,https://transparencia.ourolandia.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2923605,BA,Paramirim,camara,outra:io.org.br,https://transparencia.camaraparamirim.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2924306,BA,Piatã,camara,outra:io.org.br,https://transparencia.camarapiata.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2924306,BA,Piatã,prefeitura,outra:io.org.br,https://transparencia.piata.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2924603,BA,Pindobaçu,prefeitura,outra:io.org.br,https://www.transparencia.pindobacu.ba.gov.br/,assinatura de outra:io.org.br na página da folha,2026-12-06
+2924702,BA,Piripá,prefeitura,outra:io.org.br,https://transparencia.piripa.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2925501,BA,Prado,camara,outra:io.org.br,https://transparencia.camaraprado.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2925931,BA,Quixabeira,prefeitura,outra:io.org.br,https://transparencia.quixabeira.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2926301,BA,Riachão do Jacuípe,camara,outra:io.org.br,https://transparencia.camaraderiachaodojacuipe.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2926608,BA,Ribeira do Pombal,prefeitura,outra:io.org.br,https://transparencia.ribeiradopombal.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2927101,BA,Rodelas,camara,outra:io.org.br,https://transparencia.camararodelas.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2927200,BA,Ruy Barbosa,camara,outra:io.org.br,https://transparencia.camararuybarbosa.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2927606,BA,Santa Brígida,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_santabrigida#,assinatura de fator na página da folha,2026-12-06
+2927606,BA,Santa Brígida,prefeitura,outra:io.org.br,https://portaldatransparencia.santabrigida.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2927903,BA,Santa Inês,camara,outra:io.org.br,https://transparencia.camarasantaines.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2928109,BA,Santa Maria da Vitória,camara,outra:io.org.br,https://transparencia.camarasantamariadavitoria.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2928505,BA,Santa Terezinha,camara,outra:io.org.br,https://transparencia.camarasantaterezinha.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2929750,BA,Saubara,prefeitura,outra:io.org.br,https://transparencia.saubara.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2929909,BA,Seabra,camara,outra:io.org.br,https://transparencia.camaraseabra.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2930303,BA,Serra Dourada,prefeitura,outra:io.org.br,https://transparencia.serradourada.ba.gov.br/adm-pagina-dinamica?desSessaoSeo=folha,assinatura de outra:io.org.br na página da folha,2026-12-06
+2930154,BA,Serra do Ramalho,camara,outra:io.org.br,https://transparencia.camaraserradoramalho.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2928901,BA,São Desidério,camara,fator,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_saodesiderio,assinatura de fator na página da folha,2026-12-06
+2929206,BA,São Francisco do Conde,camara,interlegis,https://cmsfc.ba.gov.br/recursos-humanos,assinatura de interlegis na página da folha,2026-12-06
+2929503,BA,São Sebastião do Passé,camara,outra:io.org.br,https://transparencia.camarassp.ba.gov.br/ba/camarasaosebastiaodopasse/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2930907,BA,Tabocas do Brejo Velho,prefeitura,outra:solarinfo.com.br,https://portaldatransparencia.solarinfo.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Tabocas&numerotc=380,assinatura de outra:solarinfo.com.br na página da folha,2026-12-06
+2931103,BA,Tanquinho,camara,outra:io.org.br,https://transparencia.camaratanquinho.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2931202,BA,Taperoá,prefeitura,outra:io.org.br,https://transparencia.taperoa.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2931905,BA,Tucano,camara,outra:io.org.br,https://transparencia.camaratucano.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2932309,BA,Ubatã,camara,outra:io.org.br,https://transparencia.camaraubata.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2932309,BA,Ubatã,prefeitura,outra:io.org.br,https://www.ubata.ba.gov.br/site/paginadinamica/paginadinamica-300520191416091907-Folha-de-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2932457,BA,Umburanas,prefeitura,outra:io.org.br,https://transparencia.umburanas.ba.gov.br/cargos,assinatura de outra:io.org.br na página da folha,2026-12-06
+2932507,BA,Una,camara,outra:io.org.br,https://transparencia.camarauna.ba.gov.br/folha-pagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2933158,BA,Várzea Nova,prefeitura,outra:io.org.br,https://transparencia.varzeanova.ba.gov.br/servidores,assinatura de outra:io.org.br na página da folha,2026-12-06
+2933604,BA,Xique-Xique,prefeitura,interlegis,https://transparencia.xiquexique.ba.gov.br/folha-de-pessoal,assinatura de interlegis na página da folha,2026-12-06
+3200607,ES,Aracruz,prefeitura,transparenciaweb,https://transparencia.aracruz.es.gov.br/Pessoal.Servidor.aspx?municipioId=1&ctbUnidadeGestoraId=3&exercicio=2026&periodicidade=Mensal&periodo=tpAgosto,assinatura de transparenciaweb na página da folha,2026-12-06
+5215801,GO,Palmelo,camara,megasoft,https://transparencia.palmelo.go.leg.br/orgaos-e-servidores/servidor?ano=2026&mes=03,assinatura de megasoft na página da folha,2026-12-06
+2100105,MA,Afonso Cunha,camara,outra:siganet.net.br,https://transparencia.camaradeafonsocunha.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2100550,MA,Amapá do Maranhão,camara,outra:siganet.net.br,https://transparencia.cmamapa.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2101350,MA,Bacurituba,prefeitura,outra:siganet.net.br,https://transparencia.bacurituba.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2101772,MA,Bela Vista do Maranhão,camara,outra:solucoespublicas.com,https://www.cmbelavista.ma.gov.br/transparencia/remuneracao-nominal,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+2101731,MA,Belágua,camara,outra:siganet.net.br,http://transparencia.cmbelagua.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2101731,MA,Belágua,prefeitura,outra:siganet.net.br,https://transparencia.belagua.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2102408,MA,Cajapió,prefeitura,outra:siganet.net.br,https://cajapio.ma.gov.br/,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2102507,MA,Cajari,prefeitura,outra:siganet.net.br,https://transparencia.cajari.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2102754,MA,Capinzal do Norte,prefeitura,outra:portaldatransparenciama.com.br,https://capinzal.portaldatransparenciama.com.br,assinatura de outra:portaldatransparenciama.com.br na página da folha,2026-12-06
+2104081,MA,Fernando Falcão,prefeitura,outra:siganet.net.br,https://transparencia.fernandofalcao.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2104602,MA,Governador Eugênio Barros,camara,outra:siganet.net.br,https://transparencia.cmgovernadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2106102,MA,Loreto,prefeitura,outra:siganet.net.br,http://transparencia.loreto.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2107605,MA,Palmeirândia,camara,governo-transparente,https://www.cmpalmeirandia.ma.gov.br/transparencia,assinatura de governo-transparente na página da folha,2026-12-06
+2108306,MA,Penalva,camara,outra:solucoespublicas.com,https://www.cmpenalva.ma.gov.br/transparencia/folha-de-pagamento,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+2108603,MA,Pinheiro,camara,outra:solucoespublicas.com,https://www.cmpinheiro.ma.gov.br/transparencia/folha-de-pagamento,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+2109601,MA,Rosário,camara,outra:solucoespublicas.com,https://www.cmrosario.ma.gov.br/padrao-remuneratorio-de-cargos-e-funcoes----,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+2110203,MA,Santa Rita,camara,outra:solucoespublicas.com,https://www.cmsantarita.ma.gov.br/transparencia/cargos-funcoes,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+2110658,MA,São Domingos do Azeitão,camara,outra:siganet.net.br,https://transparencia.cmsaodomingosdoazeitao.ma.gov.br/acessoInformacao/tabelaremuneratoria/tabelaremuneratoria,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2110658,MA,São Domingos do Azeitão,prefeitura,outra:siganet.net.br,http://transparencia.saodomingosdoazeitao.ma.gov.br/acessoInformacao/tabelaremuneratoria/tabelaremuneratoria,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2112407,MA,Turiaçu,camara,outra:solucoespublicas.com,https://www.cmturiacu.ma.gov.br/transparencia/folha-de-pagamento,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+2112605,MA,Urbano Santos,camara,outra:siganet.net.br,https://transparencia.cmurbanosantos.ma.gov.br/acessoInformacao/folha/folha,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2112605,MA,Urbano Santos,prefeitura,outra:siganet.net.br,http://transparencia.urbanosantos.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,assinatura de outra:siganet.net.br na página da folha,2026-12-06
+2112803,MA,Viana,camara,outra:solucoespublicas.com,https://www.cmviana.ma.gov.br/transparencia/folha-de-pagamento,assinatura de outra:solucoespublicas.com na página da folha,2026-12-06
+3103306,MG,Aracitaba,camara,siplan,https://cm-aracitaba.publicacao.siplanweb.com.br/pessoal,assinatura de siplan na página da folha,2026-12-06
+3103751,MG,Araporã,camara,outra:publicenter.com.br,http://transparencia.arapora.mg.leg.br/#/cargos,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3103751,MG,Araporã,prefeitura,outra:publicenter.com.br,https://transparencia.arapora.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3103801,MG,Arapuá,camara,outra:publicenter.com.br,https://transparencia.arapua.mg.leg.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3103801,MG,Arapuá,prefeitura,outra:publicenter.com.br,https://transparencia.arapua.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3104304,MG,Areado,camara,portal-facil,https://camaradeareado.mg.gov.br/atual/transparencia.php,assinatura de portal-facil na página da folha,2026-12-06
+3107307,MG,Bocaiúva,camara,interlegis,https://www.bocaiuva.mg.leg.br/transparencia/recursos-humanos,assinatura de interlegis na página da folha,2026-12-06
+3107703,MG,Bom Jesus do Amparo,camara,interlegis,https://www.bomjesusdoamparo.mg.leg.br/,assinatura de interlegis na página da folha,2026-12-06
+3110905,MG,Campanha,camara,interlegis,https://www.campanha.mg.leg.br/transparencia/recursos-humanos,assinatura de interlegis na página da folha,2026-12-06
+3111408,MG,Campo Florido,camara,outra:publicenter.com.br,https://transparencia.camaracampoflorido.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3111408,MG,Campo Florido,prefeitura,outra:publicenter.com.br,https://transparencia.campoflorido.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3114303,MG,Carmo do Paranaíba,camara,outra:publicenter.com.br,http://sistemas.carmodoparanaiba.mg.gov.br:8441/#/servidor,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3114303,MG,Carmo do Paranaíba,prefeitura,outra:publicenter.com.br,http://sistemas.carmodoparanaiba.mg.gov.br:8444/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3115805,MG,Centralina,camara,outra:publicenter.com.br,https://transparencia.camaradecentralina.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3115805,MG,Centralina,prefeitura,outra:publicenter.com.br,https://transparencia.centralina.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3117306,MG,Conceição das Alagoas,camara,outra:publicenter.com.br,https://transparencia.camaraconceicao.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3117306,MG,Conceição das Alagoas,prefeitura,outra:publicenter.com.br,https://transparencia.conceicaodasalagoas.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3118205,MG,Conquista,camara,outra:publicenter.com.br,https://transparencia.camaraconquista.mg.gov.br/#/servidor,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3118205,MG,Conquista,prefeitura,outra:publicenter.com.br,https://transparencia.conquista.mg.gov.br/#/servidor,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3119302,MG,Coromandel,camara,outra:publicenter.com.br,https://transparencia.coromandel.mg.leg.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3119302,MG,Coromandel,prefeitura,outra:publicenter.com.br,https://transparencia.coromandel.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3120706,MG,Cruzeiro da Fortaleza,prefeitura,outra:publicenter.com.br,https://transparencia.cruzeirodafortaleza.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3121209,MG,Delfinópolis,camara,interlegis,https://www.delfinopolis.mg.leg.br/,assinatura de interlegis na página da folha,2026-12-06
+3121258,MG,Delta,prefeitura,outra:publicenter.com.br,https://transparencia.delta.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3122702,MG,Dom Silvério,camara,outra:adpmnet.com.br,http://www.adpmnet.com.br/index.php?option=com_contpubl&submenu=1&cnpj=1759101000103&idreg=&tpformtab=jos_coputvcb1&tpformpdf=51&tpform=2&idorg=462&dsorg=C%C3%A2mara%20Municipal%20de%20Dom%20Silv%C3%A9rio&dsufe=Estado%20de%20Minas%20Gerais&brasao=P312270.GIF&titulo=Remunera%C3%A7%C3%A3o%20Mensal%20dos%20Servidores%20P%C3%BAblicos&idtpc=0&nome_mat=1&nao_proventos=0&nao_descontos=0,assinatura de outra:adpmnet.com.br na página da folha,2026-12-06
+3124807,MG,Estrela do Sul,camara,outra:publicenter.com.br,https://transparencia.camaraestreladosul.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3124807,MG,Estrela do Sul,prefeitura,outra:publicenter.com.br,https://transparencia.estreladosul.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3126901,MG,Frei Inocêncio,camara,outra:gwtransparencia.com.br,https://cmfreiinocencio.gwtransparencia.com.br/,assinatura de outra:gwtransparencia.com.br na página da folha,2026-12-06
+3127008,MG,Fronteira,camara,outra:horusdm.com.br,https://cmfronteira.horusdm.com.br/transparencia,assinatura de outra:horusdm.com.br na página da folha,2026-12-06
+3127602,MG,Gouveia,camara,outra:cidadesmg.com.br,https://cmgouveia.cidadesmg.com.br/portaltransparencia/,assinatura de outra:cidadesmg.com.br na página da folha,2026-12-06
+3127909,MG,Grupiara,camara,outra:publicenter.com.br,http://45.237.130.115:8454/#/servidor,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3127909,MG,Grupiara,prefeitura,outra:publicenter.com.br,http://45.237.130.115:8444/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3128501,MG,Guarará,prefeitura,siplan,https://pm-guarara.publicacao.siplanweb.com.br/pessoal,assinatura de siplan na página da folha,2026-12-06
+3130309,MG,Iguatama,prefeitura,outra:publicenter.com.br,https://transparencia.iguatama.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3130705,MG,Indianópolis,prefeitura,outra:publicenter.com.br,https://transparencia.indianopolis.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3131604,MG,Iraí de Minas,camara,outra:publicenter.com.br,https://transparencia.camarairaideminas.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3131604,MG,Iraí de Minas,prefeitura,outra:publicenter.com.br,https://transparencia.iraideminas.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3134400,MG,Iturama,camara,interlegis,https://www.iturama.mg.leg.br/institucional/estrutura/pagina-padrao,assinatura de interlegis na página da folha,2026-12-06
+3134400,MG,Iturama,prefeitura,outra:publicenter.com.br,https://transparencia.iturama.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3136801,MG,Juramento,prefeitura,outra:contassconsultoria.com.br,https://transparencia.pmjuramento.contassconsultoria.com.br:8443,assinatura de outra:contassconsultoria.com.br na página da folha,2026-12-06
+3137106,MG,Lagamar,prefeitura,outra:publicenter.com.br,https://transparencia.lagamar.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3137502,MG,Lagoa Formosa,camara,outra:publicenter.com.br,https://transparencia.camaralagoa.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3137502,MG,Lagoa Formosa,prefeitura,outra:publicenter.com.br,https://transparencia.lagoaformosa.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3144672,MG,Nova Belém,camara,outra:gwtransparencia.com.br,https://cmnovabelem.gwtransparencia.com.br/servidores,assinatura de outra:gwtransparencia.com.br na página da folha,2026-12-06
+3145000,MG,Nova Ponte,camara,outra:publicenter.com.br,https://transparencia.cmnp.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3147501,MG,Passabém,camara,outra:adpmnet.com.br,https://www.adpmnet.com.br/index.php?option=com_contpubl&submenu=1&cnpj=4251412000155&idreg=&tpformtab=jos_coputvcb1&tpformpdf=51&tpform=2&idorg=383&dsorg=Camara%20Municipal%20de%20Passab%C3%A9m&dsufe=Estado%20de%20Minas%20Gerais&brasao=P316480.GIF&titulo=Remunera%C3%A7%C3%A3o%20Mensal%20dos%20Servidores%20P%C3%BAblicos&idtpc=0&nome_mat=1&nao_proventos=0&nao_descontos=0,assinatura de outra:adpmnet.com.br na página da folha,2026-12-06
+3149200,MG,Pedrinópolis,camara,outra:publicenter.com.br,https://transparencia.pedrinopolis.mg.leg.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3149200,MG,Pedrinópolis,prefeitura,outra:publicenter.com.br,https://transparencia.pedrinopolis.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3149804,MG,Perdizes,prefeitura,outra:publicenter.com.br,https://transparencia.perdizes.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3153004,MG,Pratinha,prefeitura,outra:publicenter.com.br,http://187.94.241.253:8445/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3155504,MG,Rio Paranaíba,camara,outra:publicenter.com.br,http://sistemas.rioparanaiba.mg.gov.br:8446/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3155504,MG,Rio Paranaíba,prefeitura,outra:publicenter.com.br,https://transparencia.rioparanaiba.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3156403,MG,Romaria,camara,outra:publicenter.com.br,http://177.69.240.133:8441/#/cargosDetalhe,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3156403,MG,Romaria,prefeitura,outra:publicenter.com.br,http://177.69.240.133:8444/#/cargos,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3166600,MG,Serra da Saudade,prefeitura,outra:publicenter.com.br,https://transparencia.serradasaudade.mg.gov.br,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3166808,MG,Serra do Salitre,camara,outra:publicenter.com.br,https://transparencia.cmserradosalitre.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3166808,MG,Serra do Salitre,prefeitura,outra:publicenter.com.br,https://transparencia.serradosalitre.mg.gov.br/#/transparencia,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3162104,MG,São Gotardo,camara,outra:publicenter.com.br,http://179.189.92.32:8444/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3168101,MG,Tapira,camara,outra:publicenter.com.br,https://transparencia.tapira.mg.leg.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3168101,MG,Tapira,prefeitura,outra:publicenter.com.br,https://transparencia.tapira.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3168200,MG,Tapiraí,prefeitura,outra:publicenter.com.br,https://transparencia.tapirai.mg.gov.br/#/cargos,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3169604,MG,Tupaciguara,prefeitura,outra:publicenter.com.br,https://transparencia.tupaciguara.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3171105,MG,Veríssimo,camara,outra:publicenter.com.br,https://transparencia.camaraverissimo.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+3171105,MG,Veríssimo,prefeitura,outra:publicenter.com.br,https://transparencia.verissimo.mg.gov.br/#/servidores,assinatura de outra:publicenter.com.br na página da folha,2026-12-06
+5002100,MS,Bela Vista,camara,outra:qualitysistemas.com.br,https://web.qualitysistemas.com.br/folha-de-pagamento/camara_municipal_de_bela_vista,assinatura de outra:qualitysistemas.com.br na página da folha,2026-12-06
+5005152,MS,Juti,prefeitura,fiorilli,http://177.73.104.96:5656/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+5008404,MS,Vicentina,camara,outra:transparencia-ocmblue.com.br,https://transparencia-ocmblue.com.br/cam_vicentina,assinatura de outra:transparencia-ocmblue.com.br na página da folha,2026-12-06
+5102504,MT,Cáceres,camara,fiorilli,https://scpi.caceres.mt.leg.br/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+5106828,MT,Porto Esperidião,camara,fiorilli,http://177.222.235.98:8079/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+5108006,MT,Tapurah,camara,outra:gp.srv.br,https://www.gp.srv.br/transparencia_tapurah/servlet/folha_pagamento_v2?2,assinatura de outra:gp.srv.br na página da folha,2026-12-06
+5108204,MT,Torixoréu,camara,fiorilli,http://45.161.37.1:8079/transparenciacamara//Default.aspx?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+1501253,PA,Bannach,camara,outra:rpmsolucoes.com.br,https://folha.rpmsolucoes.com.br/transparencia?cnpj=01617946000164&aba=servidores,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1502004,PA,Cachoeira do Arari,camara,outra:rpmsolucoes.com.br,https://www.rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=15255243000148,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1504422,PA,Marituba,camara,outra:rpmsolucoes.com.br,https://rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=01615610000162,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1504604,PA,Mocajuba,camara,outra:rpmsolucoes.com.br,https://folha.rpmsolucoes.com.br/transparencia?cnpj=08645099000190&aba=servidores,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1506138,PA,Redenção,camara,outra:rpmsolucoes.com.br,https://www.rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=04846515000168,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1506138,PA,Redenção,prefeitura,outra:rpmsolucoes.com.br,https://folha.rpmsolucoes.com.br/transparencia?cnpj=04144168000121,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1506161,PA,Rio Maria,prefeitura,outra:rpmsolucoes.com.br,https://folha.rpmsolucoes.com.br/transparencia?cnpj=04144176000178,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1506708,PA,Santana do Araguaia,camara,outra:rpmsolucoes.com.br,https://www.rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=04846317000102,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1507151,PA,São Domingos do Araguaia,camara,outra:rpmsolucoes.com.br,https://folha.rpmsolucoes.com.br/transparencia?cnpj=84139617000182,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+1508100,PA,Tucuruí,camara,governo-transparente,https://www.camaratucurui.pa.gov.br/site/1_transparencia.php,assinatura de governo-transparente na página da folha,2026-12-06
+1508407,PA,Xinguara,camara,fiorilli,http://177.36.246.33:5656/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+1500347,PA,Água Azul do Norte,prefeitura,outra:rpmsolucoes.com.br,https://www.rpmsolucoes.com.br/wc/transparenciarh.aspx?idCNPJ=34671057000134,assinatura de outra:rpmsolucoes.com.br na página da folha,2026-12-06
+2500601,PB,Alhandra,prefeitura,outra:publicsoft.com.br,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbIy/folha-pagamento,assinatura de outra:publicsoft.com.br na página da folha,2026-12-06
+2501005,PB,Araruna,prefeitura,outra:publicsoft.com.br,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDg5MjcxMDUwMDAxMDA,&idinst=1",assinatura de outra:publicsoft.com.br na página da folha,2026-12-06
+2501203,PB,Areial,prefeitura,outra:transparenciaativa.com.br,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2501203/0,assinatura de outra:transparenciaativa.com.br na página da folha,2026-12-06
+2502102,PB,Boa Ventura,camara,outra:siteseticons.com.br,https://siteseticons.com.br/api/portal/MjQyMjczNzMwMDAxNjg=/pessoal,assinatura de outra:siteseticons.com.br na página da folha,2026-12-06
+2502300,PB,Bom Sucesso,prefeitura,outra:portaldcsolucoes.com.br,https://portaldcsolucoes.com.br/folhapmbomsucesso/consulta_folhas_list.php?orderby=dAno%3BdMES,assinatura de outra:portaldcsolucoes.com.br na página da folha,2026-12-06
+2508505,PB,Livramento,prefeitura,outra:transparenciaativa.com.br,https://transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=60,assinatura de outra:transparenciaativa.com.br na página da folha,2026-12-06
+2515104,PB,São Sebastião de Lagoa de Roça,camara,outra:transparenciaativa.com.br,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2515104/1,assinatura de outra:transparenciaativa.com.br na página da folha,2026-12-06
+2515104,PB,São Sebastião de Lagoa de Roça,prefeitura,outra:transparenciaativa.com.br,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2515104/0,assinatura de outra:transparenciaativa.com.br na página da folha,2026-12-06
+2606200,PE,Goiana,camara,fiorilli,http://45.237.219.18:5656/Transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+2615607,PE,Trindade,prefeitura,outra:adtrcloud.com.br,http://transparencia.adtrcloud.com.br/saudetrindadepe/?AcessoIndividual=LnkServidores#new_tab,assinatura de outra:adtrcloud.com.br na página da folha,2026-12-06
+2202539,PI,Caraúbas do Piauí,prefeitura,fiorilli,https://transparencia.caraubas.pi.gov.br/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+4113304,PR,Laranjeiras do Sul,camara,equiplano,https://portal.ls.pr.gov.br/transparencia/menuCustomizavel?idAcao=50008,assinatura de equiplano na página da folha,2026-12-06
+4116059,PR,Missal,prefeitura,equiplano,https://app.missal.pr.gov.br/transparencia/srhRelacaoDeServidoresSalariosDetalhado,assinatura de equiplano na página da folha,2026-12-06
+4117453,PR,Ouro Verde do Oeste,prefeitura,ipm,https://www.ouroverdedooeste.pr.gov.br/transparencia/item/relacao-funcionario-x-salario#conteudo,assinatura de ipm na página da folha,2026-12-06
+4127403,PR,Terra Roxa,prefeitura,ipm,https://www.terraroxa.pr.gov.br/transparencia/item/relacao-funcionario-x-salario#conteudo,assinatura de ipm na página da folha,2026-12-06
+4128534,PR,Ventania,camara,equiplano,http://177.92.1.11:7474/transparencia/srhRelacaoDeServidoresSalariosDetalhado,assinatura de equiplano na página da folha,2026-12-06
+4128534,PR,Ventania,prefeitura,equiplano,http://177.92.1.11:7474/transparencia/srhRelacaoDeServidoresSalarios/listData?formulario.codEntidade=94&formulario.exercicio=2026&formulario.mes=JULHO,assinatura de equiplano na página da folha,2026-12-06
+2403756,RN,Fernando Pedroza,camara,outra:lemarq.inf.br,https://transparencia.sispub.lemarq.inf.br/RNC043?anobase=2026,assinatura de outra:lemarq.inf.br na página da folha,2026-12-06
+2408201,RN,Nísia Floresta,camara,outra:aossoftware.com.br,http://transparencia.aossoftware.com.br/CMNISIAFLORESTA/?AcessoIndividual=LnkServidoresv,assinatura de outra:aossoftware.com.br na página da folha,2026-12-06
+1400456,RR,Pacaraima,camara,interlegis,https://www.pacaraima.rr.leg.br/transparencia/servidores,assinatura de interlegis na página da folha,2026-12-06
+4302659,RS,Brochier,camara,outra:multi24h.com.br,https://web.multi24h.com.br/cmbrochier/sistemas/transparencia/?entidade=1,assinatura de outra:multi24h.com.br na página da folha,2026-12-06
+4304671,RS,Capivari do Sul,camara,outra:dbseller.com.br,https://transparencia.capivaridosul.rs.gov.br/folha_pagamentos#:~:text=Principal%20%3E%20Folha%20de%20Pagamento%20/%20Pessoal,assinatura de outra:dbseller.com.br na página da folha,2026-12-06
+4304671,RS,Capivari do Sul,prefeitura,outra:dbseller.com.br,https://transparencia.capivaridosul.rs.gov.br/folha_pagamentos/index?instituicao=1&ano=2023&mes=9&demitidos=0&cargo=&lotacao=&vinculo=&matricula=&nome=https://transparencia.capivaridosul.rs.gov.br/cms/menus/getContent/23,assinatura de outra:dbseller.com.br na página da folha,2026-12-06
+4310330,RS,Imbé,camara,outra:admrh.inf.br,https://transprhcamara.imbe.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,assinatura de outra:admrh.inf.br na página da folha,2026-12-06
+4311759,RS,Manoel Viana,camara,outra:softcam.com.br,https://www.cmvmanoelviana.rs.gov.br/imprensa/transparencia/Estrutura-Remuneratoria-/1/2026/1186,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4312104,RS,Mata,camara,outra:softcam.com.br,https://www.camaramata.rs.gov.br/imprensa/transparencia/Recursos-Humanos/1/2026/389,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4314803,RS,Portão,camara,outra:softcam.com.br,https://www.camaraportao.rs.gov.br/imprensa/transparencia/Remuneracao-Nominal-Folha-de-Pagamento/1/2026/5796,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4318002,RS,São Borja,camara,outra:dbseller.com.br,https://transparencia.saoborja.rs.gov.br/folha_pagamentos/pesquisar?instituicao=2&ano=2026&mes=4&demitidos=0&cargo=&lotacao=&vinculo=&matricula=&nome=,assinatura de outra:dbseller.com.br na página da folha,2026-12-06
+4318002,RS,São Borja,prefeitura,outra:dbseller.com.br,https://transparencia.saoborja.rs.gov.br/folha_pagamentos/view/260529,assinatura de outra:dbseller.com.br na página da folha,2026-12-06
+4318200,RS,São Francisco de Paula,camara,outra:admrh.inf.br,http://146.235.52.81:9097/rhsysportaltransp/#!/relacaoservidoresmes,assinatura de outra:admrh.inf.br na página da folha,2026-12-06
+4321204,RS,Taquara,camara,outra:softcam.com.br,https://www.camarataquara.rs.gov.br/imprensa/transparencia/Salarios/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4321204,RS,Taquara,prefeitura,outra:admrh.inf.br,https://transparencia.taquara.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,assinatura de outra:admrh.inf.br na página da folha,2026-12-06
+4322608,RS,Venâncio Aires,camara,outra:admrh.inf.br,https://transparenciarhcamara.venancioaires.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,assinatura de outra:admrh.inf.br na página da folha,2026-12-06
+4322608,RS,Venâncio Aires,prefeitura,outra:admrh.inf.br,https://transparenciarh.venancioaires.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,assinatura de outra:admrh.inf.br na página da folha,2026-12-06
+4323309,RS,Vila Flores,camara,outra:softcam.com.br,https://www.camaravilaflores.rs.gov.br/imprensa/transparencia/Folhas-de-Pagamento/1/2026,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4205605,SC,Galvão,camara,outra:softcam.com.br,https://www.camaragalvao.sc.gov.br/imprensa/transparencia/Balanco-orcamentario/1/2026,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+4214201,SC,Quilombo,camara,outra:softcam.com.br,https://www.quilombo.sc.leg.br/imprensa/institucional/Servidores/1/2026/571,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+2800407,SE,Arauá,prefeitura,outra:sitesagapesistemas.com.br,https://portal.sitesagapesistemas.com.br/agape2/portal/?alias=pmaraua&p=iFolha,assinatura de outra:sitesagapesistemas.com.br na página da folha,2026-12-06
+2801702,SE,Cristinápolis,prefeitura,outra:io.org.br,https://transparencia.cristinapolis.se.gov.br/RecursosHumanos/FolhaPagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2802106,SE,Estância,prefeitura,outra:io.org.br,https://transparencia.estancia.se.gov.br/RecursosHumanos/FolhaPagamento,assinatura de outra:io.org.br na página da folha,2026-12-06
+2806305,SE,Santa Luzia do Itanhy,prefeitura,outra:municipioonline.com.br,https://www.municipioonline.com.br/se/prefeitura/santaluziadoitanhy/cidadao/servidor,assinatura de outra:municipioonline.com.br na página da folha,2026-12-06
+3502754,SP,Araçariguama,prefeitura,outra:cecam.com.br,http://45.231.154.227/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoMatricula.aspx,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3503901,SP,Arujá,camara,outra:cecam.com.br,https://aruja-camara.cecam.com.br/PORTAL_TRANSPARENCIA/Pages/Geral/wfDespesaFolhaPagamentoExibicao.aspx,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3503901,SP,Arujá,prefeitura,outra:cecam.com.br,https://srvlvr.prefeituradearuja.sp.gov.br/CECAM_SISTEMAS_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoMatricula.aspx,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3505351,SP,Barra do Chapéu,camara,interlegis,https://www.barradochapeu.sp.leg.br/,assinatura de interlegis na página da folha,2026-12-06
+3505351,SP,Barra do Chapéu,prefeitura,fiorilli,http://45.231.88.88:8079/transparencia/Home.aspx,assinatura de fiorilli na página da folha,2026-12-06
+3505906,SP,Batatais,camara,outra:softcam.com.br,https://www.camarabatatais.sp.gov.br/imprensa/transparencia/Pessoal/1/2026,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+3514957,SP,Embaúba,camara,outra:softcam.com.br,https://www.camaraembauba.sp.gov.br/,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+3515608,SP,Fernando Prestes,camara,outra:softcam.com.br,https://www.camarafernandoprestes.sp.gov.br/imprensa/transparencia/Servidores/1/2026/470,assinatura de outra:softcam.com.br na página da folha,2026-12-06
+3515806,SP,Flora Rica,prefeitura,fiorilli,http://186.208.132.180:5656/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3516507,SP,Gabriel Monteiro,camara,fiorilli,http://177.92.249.163:5656/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3519402,SP,Ibirá,camara,fiorilli,https://transparencia.ibira.sp.gov.br/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3520103,SP,Igarapava,prefeitura,fiorilli,http://138.117.189.204:5656/transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3525607,SP,João Ramalho,camara,fiorilli,http://192.140.68.36:5656/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3527207,SP,Lorena,camara,outra:geosiap.net.br,https://siap.lorena.sp.gov.br/pmlorena/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,assinatura de outra:geosiap.net.br na página da folha,2026-12-06
+3527504,SP,Lucianópolis,prefeitura,fiorilli,http://transparencia.lucianopolis.sp.gov.br:63742/Transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3532843,SP,Nova Canaã Paulista,camara,fiorilli,http://131.100.127.251:5050/transparencia_camara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3534807,SP,Ouro Verde,camara,fiorilli,http://187.17.193.128:5656/transparenciacamara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3539400,SP,Piratininga,camara,fiorilli,http://transparencia.piratininga.sp.gov.br:5656/transparencia_camara/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3543253,SP,Ribeirão Grande,camara,outra:cecam.com.br,http://177.55.95.54:8082/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamento.aspx,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3543253,SP,Ribeirão Grande,prefeitura,outra:cecam.com.br,http://177.55.95.54:8080/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoMatricula.aspx,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3551801,SP,Sete Barras,prefeitura,outra:cecam.com.br,http://179.0.124.129:8080/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,assinatura de outra:cecam.com.br na página da folha,2026-12-06
+3553203,SP,Taiúva,prefeitura,fiorilli,http://45.235.186.19:8079/Transparencia/?AcessoIndividual=LnkServidores,assinatura de fiorilli na página da folha,2026-12-06
+3555406,SP,Ubatuba,camara,outra:presconinformatica.com.br,https://gpmodubatuba.presconinformatica.com.br/gpmodubt/f?p=104:1:::::ID_ENTIDADE:14,assinatura de outra:presconinformatica.com.br na página da folha,2026-12-06
+1702703,TO,Aurora do Tocantins,camara,outra:7focus.inf.br,https://cmaurora.7focus.inf.br/cmaurora/#/portal-cargos/,assinatura de outra:7focus.inf.br na página da folha,2026-12-06
+1702901,TO,Axixá do Tocantins,camara,outra:portaldatransparenciama.com.br,https://cmaxixadotocantins.servidores.portaldatransparenciama.com.br/,assinatura de outra:portaldatransparenciama.com.br na página da folha,2026-12-06
+1711803,TO,Juarina,camara,outra:fenix.com.br,https://www.fenix.com.br/transparencia/FP?cliente=1451,assinatura de outra:fenix.com.br na página da folha,2026-12-06
+1720804,TO,Sítio Novo do Tocantins,camara,outra:7focus.inf.br,https://cmsitionovo.7focus.inf.br/cmsitionovo/#/portal-transparencia/menu-transparencia/portal-folha-pagamento,assinatura de outra:7focus.inf.br na página da folha,2026-12-06
+1720804,TO,Sítio Novo do Tocantins,prefeitura,outra:7focus.inf.br,https://sitionovo.7focus.inf.br/sitionovo/#/portal-folha-pagamento,assinatura de outra:7focus.inf.br na página da folha,2026-12-06
+1721257,TO,Tupirama,camara,outra:7focus.inf.br,https://cmtupirama.7focus.inf.br/cmtupirama/#/portal-folha-pagamento,assinatura de outra:7focus.inf.br na página da folha,2026-12-06

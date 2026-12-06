@@ -14,7 +14,7 @@ import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from openpyxl import load_workbook
 
@@ -66,6 +66,15 @@ ASSINATURAS = [
     ("barco-digital", r"barcodigital"), ("fiorilli", r"fiorilli|:8079"), ("ipm", r"atende\.net"),
     ("elotech", r"elotech|eloweb"), ("cr2", r"cr2\.co|\bcr2\b"), ("equiplano", r"equiplano"),
     ("e-publica", r"e-publica"), ("interlegis", r"interlegis|plone"),
+    # achadas nos sites próprios em 06/12/2026 (empresas com robô, que o mapa só via pelo domínio do portal)
+    ("outra:siganet.net.br", r"siganet"), ("outra:solucoespublicas.com", r"solucoespublicas"),
+    ("outra:softcam.com.br", r"softcam"), ("outra:tcgestaopublica.com.br", r"tcgestaopublica"),
+    ("jp-sistemas", r"jpsistemasal"), ("outra:io.org.br", r"\bio\.org\.br|\bimap\.org\.br"),
+]
+# Sistemas que rodam no domínio da prefeitura e só se reconhecem pelos arquivos do próprio app (nomes com o hash da
+# versão: mudam quando a empresa publica outra versão). O portal Angular da IMAP (API sai2.io.org.br) é o caso.
+ASSINATURAS_APP = [
+    ("outra:io.org.br", r"main\.f7e0280e19ae155d\.js|polyfills\.30538f9090ffc844\.js"),
 ]
 NUVEM = r"drive\.google|docs\.google|dropbox|onedrive|sharepoint|1drv\.ms|imgur|prnt\.sc|youtube"
 COMUNS = (r"google|gstatic|facebook|instagram|twitter|youtube|jquery|bootstrap|cloudflare|jsdelivr|unpkg|fontawesome"
@@ -198,17 +207,11 @@ _CTX = ssl.create_default_context()
 _CTX.check_hostname, _CTX.verify_mode = False, ssl.CERT_NONE
 
 
-def _assinatura(link: str) -> str | None:
-    """Abre a página uma vez (sem rodar JS) e devolve a empresa pela marca dela, "fora-do-ar" ou None."""
-    u = link if re.match(r"https?://", link) else "http://" + link
-    try:
-        req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "pt-BR"})
-        with urllib.request.urlopen(req, timeout=25, context=_CTX) as r:
-            html, final = r.read(800_000).decode("utf-8", "replace"), r.url
-    except Exception:  # noqa: BLE001  (qualquer falha de rede = fora do ar para esta visita)
-        return "fora-do-ar"
+def _marca(html: str, final: str) -> str | None:
+    """A empresa pela marca da página: o endereço final, os domínios de fora (scripts, links, iframes), o
+    "desenvolvido por" e o meta generator. None se nenhuma assinatura casar."""
     externos = set()
-    for x in re.findall(r'(?:src|href)=["\'](https?://[^"\'/]+)', html, re.I):
+    for x in re.findall(r'(?:src|href|action)\s*=\s*["\'](https?://[^"\'/]+)', html, re.I):
         h = urlparse(x).netloc.lower().split(":")[0]
         if h and not re.search(COMUNS, h):
             externos.add(h)
@@ -219,7 +222,90 @@ def _assinatura(link: str) -> str | None:
     for nome, rx in ASSINATURAS:
         if re.search(rx, alvo):
             return nome
+    for nome, rx in ASSINATURAS_APP:
+        if re.search(rx, html):
+            return nome
     return None
+
+
+# Texto ou endereço de um link que leva à folha. "servidores" sozinho também vale: muitos menus só dizem isso.
+_FOLHA = re.compile(r"folha|remunera|holerite|contracheque|subs[ií]dio|servidores|pessoal|recursos.?humanos", re.I)
+_NAO_FOLHA = re.compile(r"\.(pdf|jpe?g|png|docx?|xlsx?|zip|rar)(\?|$)|^(mailto|tel|javascript):|facebook|instagram|"
+                        r"youtube|whatsapp|portaldatransparencia\.gov\.br|\.jus\.br|tce\.|tcm\.", re.I)
+
+
+def _links_da_folha(html: str, base: str) -> list[str]:
+    """Os links da página que levam à folha: os iframes primeiro (a folha de outra empresa costuma vir numa moldura),
+    depois os links com "folha", "remuneração", "servidores"... no texto ou no endereço, os que mudam de domínio antes."""
+    host = urlparse(base).netloc.lower()
+    vistos, molduras, links = {base}, [], []
+    for s in re.findall(r'<i?frame[^>]+src\s*=\s*["\']([^"\']+)', html, re.I):
+        u = urljoin(base, s.strip())
+        if u.startswith("http") and u not in vistos and not _NAO_FOLHA.search(u):
+            vistos.add(u)
+            molduras.append(u)
+    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", html, re.I | re.S):
+        h = re.search(r'href\s*=\s*["\']([^"\']+)["\']', m.group(1), re.I)
+        if not h or h.group(1).startswith("#") and not h.group(1).startswith(("#/", "#!")):
+            continue
+        u = urljoin(base, h.group(1).strip().replace("&amp;", "&"))
+        texto = re.sub(r"<[^>]+>", " ", m.group(2)) + " " + m.group(1)
+        if u in vistos or not u.startswith("http") or _NAO_FOLHA.search(u) or not _FOLHA.search(texto + " " + u):
+            continue
+        vistos.add(u)
+        fora = urlparse(u).netloc.lower() != host
+        forte = bool(re.search(r"folha|remunera|holerite|contracheque|subs[ií]dio", texto + " " + u, re.I))
+        links.append((-(2 * fora + forte), len(links), u))
+    return molduras + [u for _, _, u in sorted(links)]
+
+
+def _onde(html: str, final: str, empresa: str) -> str:
+    """O endereço do portal da empresa citado na página (moldura ou link), senão a própria página."""
+    for x in re.findall(r'(?:src|href)\s*=\s*["\'](https?://[^"\']+)', html, re.I):
+        x = x.replace("&amp;", "&")
+        if empresa_do_link(x) == empresa and not _NAO_FOLHA.search(x):
+            return x
+    return final
+
+
+def _abrir(u: str, timeout: int = 20) -> tuple[str, str]:
+    req = urllib.request.Request(u, headers={"User-Agent": UA, "Accept-Language": "pt-BR"})
+    with urllib.request.urlopen(req, timeout=timeout, context=_CTX) as r:
+        return r.read(800_000).decode("utf-8", "replace"), r.url
+
+
+def assinatura_da_folha(link: str, pedidos: int = 3) -> tuple[str | None, str | None]:
+    """Abre a página (sem rodar JS) e, se ela não tiver marca de empresa, segue os links da folha (até `pedidos`
+    páginas ao todo). Devolve (empresa, endereço onde a achou) — a empresa pela marca ou pelo endereço do portal para
+    onde o link da folha leva (uma empresa conhecida ou "outra:<domínio>") —, ("fora-do-ar", None) ou (None, None)."""
+    u = link if re.match(r"https?://", link) else "http://" + link
+    try:
+        html, final = _abrir(u)
+    except Exception:  # noqa: BLE001  (qualquer falha de rede = fora do ar para esta visita)
+        return "fora-do-ar", None
+    if m := _marca(html, final):
+        return m, _onde(html, final, m)
+    for prox in _links_da_folha(html, final)[:max(0, pedidos - 1)]:
+        e = empresa_do_link(prox)
+        if e not in ("site-proprio", "site-camara", "print", "sem-link"):
+            return e, prox  # a folha está no portal de uma empresa (conhecida ou "outra:<domínio>")
+        try:
+            h2, f2 = _abrir(prox)
+        except Exception:  # noqa: BLE001
+            continue
+        if m := _marca(h2, f2):
+            return m, _onde(h2, f2, m)
+    return None, None
+
+
+def _assinatura(link: str) -> str | None:
+    """Abre a página uma vez (sem rodar JS) e devolve a empresa pela marca dela, "fora-do-ar" ou None."""
+    u = link if re.match(r"https?://", link) else "http://" + link
+    try:
+        html, final = _abrir(u, timeout=25)
+    except Exception:  # noqa: BLE001  (qualquer falha de rede = fora do ar para esta visita)
+        return "fora-do-ar"
+    return _marca(html, final)
 
 
 def visitar(orgaos: list[dict], paralelo: int = 12) -> None:
@@ -229,11 +315,14 @@ def visitar(orgaos: list[dict], paralelo: int = 12) -> None:
     # portais (Goiás, sobretudo) recusam visitas seguidas ou de fora do Brasil e a resposta varia de um dia para outro.
     antes = {(o["uf"], o["ibge"], o["orgao"]): o for o in ler_csv(ORGAOS) if o.get("como") == "assinatura"}
     with ThreadPoolExecutor(paralelo) as ex:
-        for o, e in zip(alvo, ex.map(lambda o: _assinatura(o["link"]), alvo)):
+        for o, (e, onde) in zip(alvo, ex.map(lambda o: assinatura_da_folha(o["link"]), alvo)):
             if e == "fora-do-ar" and (a := antes.get((o["uf"], str(o["ibge"]), o["orgao"]))):
                 o["empresa"], o["como"] = a["empresa"], "assinatura"
             elif e:
                 o["empresa"], o["como"] = e, "assinatura" if e != "fora-do-ar" else "visita"
+                # a marca achada no portal de outra empresa (o link da folha saiu do site): o robô precisa desse endereço
+                if onde and urlparse(onde).netloc.lower() != urlparse(o["link"]).netloc.lower():
+                    o["link"] = onde
 
 
 CAMPOS = ["ibge", "uf", "municipio", "orgao", "entidade_pntp", "publica", "exporta", "empresa", "como", "link", "site"]

@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AM,Anamã,camara,1300086,plenarium,coletado,https://api-transparencia.plenariumdigital.com.br/api/servidores/remuneracao/publica/camara-municipal-de-anama,2026-05,5,45,VEREADOR (A),,2026-12-06,https://cmanama.am.gov.br/servidores-remuneracao
+AM,Barcelos,camara,1300409,plenarium,coletado,https://api-transparencia.plenariumdigital.com.br/api/servidores/remuneracao/publica/camara-municipal-de-barcelos,2026-07,1,11,VEREADOR (A),,2026-12-06,https://cmbarcelos.am.gov.br/servidores-remuneracao
+AM,Silves,camara,1304005,plenarium,sem-consulta,,,,0,,a Câmara não publicou nenhuma folha no portal da Plenarium (/servidores-remuneracao vazio),2026-12-06,https://cmsilves.am.gov.br/servidores-remuneracao

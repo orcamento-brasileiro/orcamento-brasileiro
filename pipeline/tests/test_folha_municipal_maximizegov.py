@@ -52,9 +52,24 @@ class TestMaximizeGov(unittest.TestCase):
         self.assertEqual(mx.ler(p), [{"nome": "ANA PREFEITA", "cargo": "PREFEITO", "bruto": "17500",
                                       "liquido": "12924,58"}])
 
-    def test_camara_nao_esta_no_portal(self):
+    def test_tabela_de_tres_colunas(self):
+        p = ("<h3>COMPETÊNCIA: Setembro/2026</h3><table><thead><tr><th>RELAÇÃO</th></tr></thead><tbody>"
+             "<tr><td>ENOQUE</td><td>PREFEITO (A)</td><td>R$ 23.000,00</td></tr></tbody></table>")
+        self.assertEqual(mx.ler(p), [{"nome": "ENOQUE", "cargo": "PREFEITO (A)", "bruto": "R$ 23.000,00",
+                                      "liquido": None}])
+
+    def test_camara_de_caxias_nao_esta_no_portal(self):
         with self.assertRaises(SemConsulta):
-            mx.coletar({**ORGAO, "orgao": "camara"}, 12, SessaoFalsa(), hoje=HOJE)
+            mx.coletar({**ORGAO, "orgao": "camara", "link": "https://transparencia.caxias.ma.gov.br/x"}, 12,
+                       SessaoFalsa(), hoje=HOJE)
+
+    def test_camara_com_portal_proprio(self):
+        class Camara(SessaoFalsa):
+            def texto(self, url, form=None, **kw):
+                return pagina("Julho", 2026, [("ANA PREFEITA", "PREFEITO", "1", "0", "1"),
+                                              ("DUDA", "VEREADOR", "8.000,00", "1.000,00", "7.000,00")])
+        linhas, _ = mx.coletar({**ORGAO, "orgao": "camara", "municipio": "Chapadinha"}, 1, Camara(), hoje=HOJE)
+        self.assertEqual([(x.mandato, x.nome, x.bruto) for x in linhas], [("vereador", "DUDA", 8000.0)])
 
 
 if __name__ == "__main__":

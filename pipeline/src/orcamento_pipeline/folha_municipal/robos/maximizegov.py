@@ -7,6 +7,10 @@ links `?ano=AAAA&mes=M`; um mês ainda não publicado volta a página sem a tabe
 (`mes=13`), que o robô não pede. Não há filtro de cargo: o mês vem todo (uns 3.500 nomes) e só os cargos de
 mandato ficam. A Câmara de Caxias não está neste portal.
 
+O mesmo portal está no site de outras prefeituras e Câmaras do Maranhão (Buriti, Chapadinha, Colinas, Pastos Bons...),
+sempre em `<site>/transparencia/servidores/remuneracao` (olhado em 06/12/2026); a Câmara tem o seu, no site dela.
+Em alguns a tabela tem só três colunas (RELAÇÃO DE SERVIDORES, CARGO/FUNÇÃO e TOTALPROVENTOS): o líquido fica vazio.
+
 Em alguns meses (09 e 11/2025) a tabela mistura folhas sem dizer qual é qual: cada pessoa aparece duas ou três vezes.
 O prefeito e o vice vêm duas vezes com o mesmo bruto, e a segunda linha desconta metade do salário a mais. O robô
 fica com a primeira linha de cada pessoa no mês, a de descontos iguais aos dos outros meses (olhado em 06/12/2026).
@@ -41,16 +45,17 @@ def ler(pagina: str) -> list[dict]:
     """Uma linha por pessoa e cargo: a primeira da tabela (ver a nota sobre 09 e 11/2025 no começo do arquivo)."""
     out, vistos = [], set()
     for c in linhas(pagina):
-        if len(c) == 5 and re.search(r"\d", c[2]) and (c[0], c[1]) not in vistos:
+        if len(c) in (3, 5) and re.search(r"\d", c[2]) and (c[0], c[1]) not in vistos:
             vistos.add((c[0], c[1]))
-            out.append({"nome": c[0], "cargo": c[1], "bruto": c[2], "liquido": c[4]})
+            # 3 colunas (Pastos Bons): nome, cargo e total de proventos, sem o líquido
+            out.append({"nome": c[0], "cargo": c[1], "bruto": c[2], "liquido": c[4] if len(c) == 5 else None})
     return out
 
 
 def coletar(orgao: dict, meses: int, s: Sessao | None = None, hoje: date | None = None) -> tuple[list, dict]:
-    if orgao.get("orgao") != "prefeitura":
-        raise SemConsulta("o portal da MaximizeGov em Caxias é o da Prefeitura; a Câmara não está nele")
     u = urllib.parse.urlsplit((orgao.get("link") or "").strip())
+    if orgao.get("orgao") != "prefeitura" and "caxias.ma.gov.br" in u.netloc:
+        raise SemConsulta("o portal da MaximizeGov em Caxias é o da Prefeitura; a Câmara não está nele")
     if not u.netloc:
         raise SemConsulta(f"link sem endereço: {orgao.get('link')}")
     url = f"{u.scheme or 'https'}://{u.netloc}{u.path}"

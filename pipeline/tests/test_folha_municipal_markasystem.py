@@ -46,6 +46,12 @@ class TesteMarka(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             mk.ler_csv(b"<html>erro</html>")
 
+    def test_ler_csv_de_oito_colunas(self):   # Prefeitura de Junqueiro: a remuneração é a última coluna
+        csv8 = ("Secretaria;Servidor;CPF;Função;Carga Horária;Admissão;Lotação;Remuneração\r\n"
+                "GABINETE;FULANO;***.***.***-**;PREFEITO;40;01/01/2025;GABINETE;20.000,00\r\n").encode("cp1252")
+        self.assertEqual(mk.ler_csv(csv8), [{"nome": "FULANO", "cargo": "PREFEITO", "bruto": "20.000,00",
+                                              "liquido": None}])
+
     def test_coletar(self):
         s = Sessao()
         linhas, resumo = mk.coletar(CAMARA, 2, s, hoje=date(2026, 12, 6))

@@ -20,7 +20,7 @@ import re
 from datetime import date
 from urllib.parse import urlsplit
 
-from ..comum import SemConsulta
+from ..comum import SemConsulta, sem_acento
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("outra:markasystem.com.br",)
@@ -52,8 +52,13 @@ def ler_csv(corpo: bytes) -> list[dict]:
     linhas = list(csv.reader(io.StringIO(texto), delimiter=";"))
     if not linhas or len(linhas[0]) < 6 or "Servidor" not in linhas[0][1]:
         raise SemConsulta("a exportação CSV não veio no formato esperado (Secretaria;Servidor;CPF;Cargo;...)")
-    # colunas: 0 secretaria, 1 servidor, 2 CPF (não lido), 3 cargo, 4 admissão, 5 remuneração
-    return [{"nome": x[1], "cargo": x[3], "bruto": x[5], "liquido": None} for x in linhas[1:] if len(x) >= 6]
+    # colunas pelo cabeçalho: Secretaria;Servidor;CPF (não lido);Cargo;Admissão;Remuneração ou, na Prefeitura de
+    # Junqueiro, Secretaria;Servidor;CPF;Função;Carga Horária;Admissão;Lotação;Remuneração
+    cab = [sem_acento(c).strip().upper() for c in linhas[0]]
+    cargo = next((i for i, c in enumerate(cab) if c in ("CARGO", "FUNCAO")), 3)
+    bruto = next((i for i, c in enumerate(cab) if c.startswith("REMUNERA")), 5)
+    n = max(cargo, bruto) + 1
+    return [{"nome": x[1], "cargo": x[cargo], "bruto": x[bruto], "liquido": None} for x in linhas[1:] if len(x) >= n]
 
 
 def coletar(orgao: dict, meses: int, s: Sessao | None = None, hoje: date | None = None) -> tuple:

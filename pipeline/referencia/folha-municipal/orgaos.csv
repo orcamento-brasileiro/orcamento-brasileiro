@@ -2383,7 +2383,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2104057,MA,Estreito,prefeitura,1715,False,False,site-proprio,endereço,https://transparencia.estreito.ma.gov.br/index.php?class=ServidoresList,https://estreito.ma.gov.br/
 2104073,MA,Feira Nova do Maranhão,camara,7331,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=37297c75-1479-47a3-8cd0-b71fd95891dd,https://cmfeiranovadomaranhao.ma.gov.br/
 2104073,MA,Feira Nova do Maranhão,prefeitura,1762,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8181fcfc-2076-45d1-b1e1-155fab35f58c,https://feiranovadomaranhao.ma.gov.br/
-2104081,MA,Fernando Falcão,camara,7343,True,True,site-proprio,endereço,https://cmfernandofalcao.ma.gov.br/portal/portal-remuneracao-servidores,https://cmfernandofalcao.ma.gov.br/
+2104081,MA,Fernando Falcão,camara,7343,True,True,cmremuneracaoma,correção,https://cmfernandofalcao.ma.gov.br/portal/portal-remuneracao-servidores,https://cmfernandofalcao.ma.gov.br/
 2104081,MA,Fernando Falcão,prefeitura,1774,True,True,outra:siganet.net.br,correção,https://transparencia.fernandofalcao.ma.gov.br/acessoInformacao/folha/folha,https://www.fernandofalcao.ma.gov.br/
 2104099,MA,Formosa da Serra Negra,camara,7390,True,True,funcionariosma,correção,https://cmformosadaserranegra.ma.gov.br/funcionarios,https://cmformosadaserranegra.ma.gov.br/
 2104099,MA,Formosa da Serra Negra,prefeitura,1821,True,True,funcionariosma,correção,https://www.formosadaserranegra.ma.gov.br/funcionarios,https://www.formosadaserranegra.ma.gov.br/
@@ -2614,7 +2614,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2111250,MA,São José dos Basílios,prefeitura,4790,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=3e74809a18d1799084260bb75ffa01a248581d2b,https://www.saojosedosbasilios.ma.gov.br/
 2111003,MA,São João Batista,camara,10251,False,False,assesi,assinatura,https://www.cmsaojoaobatista.ma.gov.br/recursoshumanos,https://www.cmsaojoaobatista.ma.gov.br/
 2111003,MA,São João Batista,prefeitura,4682,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=12c0b316-8c0f-4c05-a57e-4880152dec67,https://saojoaobatista.ma.gov.br/
-2111029,MA,São João do Carú,camara,10278,True,True,site-proprio,endereço,https://cmsaojoaodocaru.ma.gov.br/portal/portal-remuneracao-servidores,https://cmsaojoaodocaru.ma.gov.br/
+2111029,MA,São João do Carú,camara,10278,True,True,cmremuneracaoma,correção,https://cmsaojoaodocaru.ma.gov.br/portal/portal-remuneracao-servidores,https://cmsaojoaodocaru.ma.gov.br/
 2111029,MA,São João do Carú,prefeitura,4709,False,False,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/servidornominal.xhtml?token=0295e54c-52ab-4ffc-8d7d-8b9fced08003,https://saojoaodocaru.ma.gov.br/
 2111052,MA,São João do Paraíso,camara,10287,True,True,funcionariosma,correção,https://cmsaojoaodoparaiso.ma.gov.br/funcionarios,https://cmsaojoaodoparaiso.ma.gov.br/
 2111052,MA,São João do Paraíso,prefeitura,4718,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=ff4c466b-1e33-455b-be4e-106416a7548f,https://www.saojoaodoparaiso.ma.gov.br/

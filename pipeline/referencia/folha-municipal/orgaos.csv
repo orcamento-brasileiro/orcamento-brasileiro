@@ -9550,7 +9550,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2807600,SE,Umbaúba,camara,10938,True,True,agape,assinatura,https://camaradeumbauba.se.gov.br/portal/documentos?f=30512,https://camaradeumbauba.se.gov.br/portal
 2807600,SE,Umbaúba,prefeitura,5369,True,True,agape,assinatura,https://umbauba.se.gov.br/portal/render?url=eyJjYXRfY29kaWdvIjoyOTg3NiwiYWdjIjoxMDMsInRpcG8iOjAsImNhdF9zdWJjYXQiOjI5MDYxLCJjYXRfdGlwbyI6MSwiZnVuX2NvZGlnbyI6MCwiY2F0X3RpdHVsbyI6IkZPTEhBIEFOVEVSSU9SRVMgQSAyMDI1IiwiY2F0X3N1YnRpdHVsbyI6bnVsbCwiY2F0X3BhbGF2cmFjaGF2ZSI6IiIsImNhdF9mb3RvIjpudWxsLCJjYXRfdXJsIjoiaHR0cHM6XC9cL3RyYW5zcGFyZW5jaWEubmV0LmJyXC9wb3J0YWxcLzk3M1wvcGVzc29hbFwvZm9saGEiLCJjYXRfYWJyaXIiOjAsImNhdF9kZXNjcmljYW8iOiIiLCJjYXRfZGF0YV9wdWJsaWNhY2FvIjoiMjAyNi0wNS0yMiIsImNhdF9hbmV4byI6bnVsbCwiY2F0X2ljb24iOiIiLCJjYXRfZGF0YV9jYWRhc3RybyI6IjIwMjYtMDUtMjIgMDA6MDA6MDAiLCJjYXRfc2l0dWFjYW8iOjAsImNhdF9vcmRlbSI6MCwiY2F0X2FncnVwYW1lbnRvIjozLCJjYXRfdGlwb19tb2R1bG8iOjAsImNhdF9pY29uZV9mayI6bnVsbCwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMjJUMjA6MDU6MjkuMDAwMDAwWiIsInVwZGF0ZWRfYXQiOiIyMDI2LTA1LTIyVDIwOjA1OjI5LjAwMDAwMFoifQ==,https://umbauba.se.gov.br/
 3500105,SP,Adamantina,camara,5600,False,False,interlegis,assinatura,https://www.adamantina.sp.leg.br/institucional/padrao-remuneratorio-1,https://www.adamantina.sp.leg.br/
-3500105,SP,Adamantina,prefeitura,31,True,True,site-proprio,endereço,https://transparencia.adamantina.sp.gov.br/home?Receitas#Recursos-Humanos,https://www.adamantina.sp.gov.br/
+3500105,SP,Adamantina,prefeitura,31,True,True,gcasp,correção,https://transparencia.adamantina.sp.gov.br/filtros-recursoshumanos,https://www.adamantina.sp.gov.br/
 3500204,SP,Adolfo,camara,5602,True,False,site-proprio,endereço,http://www.camaraadolfo.sp.gov.br/Contato/859,http://www.camaraadolfo.sp.gov.br/Contato/859
 3500204,SP,Adolfo,prefeitura,33,True,True,fora-do-ar,visita,http://186.225.130.168:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.adolfo.sp.gov.br/
 3500303,SP,Aguaí,camara,5628,True,True,betha,endereço,https://transparencia.betha.cloud/#/9bxLKoVED9Lnkp2n_SrGJA==/consulta/320033,https://aguai.sp.leg.br/
@@ -9581,8 +9581,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3501806,SP,Américo de Campos,prefeitura,202,True,True,fiorilli,correção,http://45.177.240.40:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.americodecampos.sp.gov.br/
 3502002,SP,Analândia,camara,5785,True,True,betha,endereço,https://transparencia.betha.cloud/#/Ma9nesLPoClYBEKYMaR2dA==/consulta/177617,https://camaraanalandia.sp.gov.br/artigo/?ent=61392&p=feed
 3502002,SP,Analândia,prefeitura,216,True,True,betha,endereço,https://transparencia.betha.cloud/#/oI0Y6pLx_u9DrYFQBKXfEg==/consultas/61923,https://analandia.sp.gov.br
-3502101,SP,Andradina,camara,5800,True,True,site-proprio,endereço,https://transparencia.camaraandradina.sp.gov.br/filtros-recursoshumanos,https://www.camaraandradina.sp.gov.br/
-3502101,SP,Andradina,prefeitura,231,True,True,site-proprio,endereço,https://transparencia.andradina.sp.gov.br/resultado-recursoshumanos,https://www.andradina.sp.gov.br/
+3502101,SP,Andradina,camara,5800,True,True,gcasp,correção,https://transparencia.camaraandradina.sp.gov.br/filtros-recursoshumanos,https://www.camaraandradina.sp.gov.br/
+3502101,SP,Andradina,prefeitura,231,True,True,gcasp,correção,https://transparencia.andradina.sp.gov.br/filtros-recursoshumanos,https://www.andradina.sp.gov.br/
 3502200,SP,Angatuba,camara,5803,True,True,smarapd,endereço,https://transparencia-cmangatuba.smarapd.com.br/#/dinamico/cargos_e_salarios/pagamentosaservidores?periodicidade=MENSAL&periodo=MARCO&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22Matricula%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.camaradeangatuba.sp.gov.br/
 3502200,SP,Angatuba,prefeitura,234,True,True,smarapd,endereço,https://transparencia-angatuba.smarapd.com.br/#/,https://www.angatuba.sp.gov.br/
 3502309,SP,Anhembi,camara,5816,True,True,fiorilli,endereço,https://anhembisp.dcfiorilli.com.br:879/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camaraanhembi.sp.gov.br/
@@ -9617,7 +9617,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3503406,SP,Arealva,prefeitura,367,True,True,fiorilli,correção,https://portaltransp.arealva.sp.gov.br:5885/transparencia/?AcessoIndividual=LnkServidores,https://www.arealva.sp.gov.br/
 3503505,SP,Areias,camara,5942,True,True,betha,endereço,https://transparencia.betha.cloud/#/9Qzk4H2ZKprkeVhAoyHgZg==/consulta/114286,https://www.areias.sp.leg.br/
 3503505,SP,Areias,prefeitura,373,True,True,betha,endereço,https://transparencia.betha.cloud/#/GoRfGQmtjayfyhyNYoyGOw==/consulta/106401,https://www.areias.sp.gov.br/
-3503604,SP,Areiópolis,camara,5943,True,True,site-proprio,endereço,https://transparencia.camaraareiopolis.sp.gov.br/resultado-recursoshumanos,https://camaraareiopolis.sp.gov.br/
+3503604,SP,Areiópolis,camara,5943,True,True,gcasp,correção,https://transparencia.camaraareiopolis.sp.gov.br/filtros-recursoshumanos,https://camaraareiopolis.sp.gov.br/
 3503604,SP,Areiópolis,prefeitura,,,,outra:jlsoft.com.br,correção,https://transparencia.areiopolis.sp.gov.br,https://areiopolis.sp.gov.br/
 3503703,SP,Ariranha,camara,5952,True,True,outra:pmariranha.com.br,endereço,https://transparencia.pmariranha.com.br/transparenciaCamara/?AcessoIndividual=LnkServidores,http://www.camaraariranha.sp.gov.br/
 3503703,SP,Ariranha,prefeitura,383,True,True,outra:pmariranha.com.br,endereço,https://transparencia.pmariranha.com.br/transparencia/?AcessoIndividual=LnkServidores,https://www.pmariranha.com.br/
@@ -9692,13 +9692,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3507001,SP,Boituva,camara,6234,True,True,outra:cidade360.cloud,endereço,https://webapp1-boituva.cidade360.cloud/pronimtb_CM/index.asp,https://www.camaraboituva.sp.gov.br/
 3507001,SP,Boituva,prefeitura,665,True,True,outra:cidade360.cloud,endereço,https://webapp1-boituva.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://webapp1-boituva.cidade360.cloud/pronimtb/
 3507100,SP,Bom Jesus dos Perdões,camara,6260,True,False,site-proprio,correção,http://200.98.169.8/transparencia/(S(lbly230twbfwqiyaazmsubk3))/HOME.aspx?id=12,http://www.camarabjperdoes.sp.gov.br/
-3507100,SP,Bom Jesus dos Perdões,prefeitura,691,False,False,site-proprio,endereço,https://transparencia.bjperdoes.sp.gov.br/filtros-recursoshumanos,https://www.bjperdoes.sp.gov.br/
+3507100,SP,Bom Jesus dos Perdões,prefeitura,691,False,False,gcasp,correção,https://transparencia.bjperdoes.sp.gov.br/filtros-recursoshumanos,https://www.bjperdoes.sp.gov.br/
 3507159,SP,Bom Sucesso de Itararé,camara,6274,True,False,outra:transparenciacidadao.com.br,correção,http://www.transparenciacidadao.com.br/PortalDaTransparencia/?idCidade=38,https://www.camarabomsucesso.sp.gov.br/
 3507159,SP,Bom Sucesso de Itararé,prefeitura,705,True,True,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=47,https://www.bomsucessoitarare.sp.gov.br/
 3507308,SP,Boracéia,camara,6295,True,True,fiorilli,endereço,http://187.62.177.106:8079/Transparencia/#,https://www.camaraboraceia.sp.gov.br/?pag=
 3507308,SP,Boracéia,prefeitura,726,True,False,fiorilli,correção,http://187.62.176.190:5656/transparencia/,https://www.boraceia.sp.gov.br/
 3507407,SP,Borborema,camara,6297,True,True,betha,endereço,https://transparencia.betha.cloud/#/2POSDIr2s0M221okH9j6hQ==/consulta/139048,https://camaraborborema.sp.gov.br/
-3507407,SP,Borborema,prefeitura,728,True,True,site-proprio,endereço,https://transparencia.borborema.sp.gov.br/filtros-recursoshumanos,https://www.borborema.sp.gov.br/
+3507407,SP,Borborema,prefeitura,728,True,True,gcasp,correção,https://transparencia.borborema.sp.gov.br/filtros-recursoshumanos,https://www.borborema.sp.gov.br/
 3507456,SP,Borebi,camara,6300,True,True,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/?idCidade=68,https://www.camaraborebi.sp.gov.br/
 3507456,SP,Borebi,prefeitura,731,True,False,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.borebi.sp/servlet/portal,https://borebi.sp.gov.br/
 3507209,SP,Borá,camara,6294,True,True,fora-do-ar,visita,https://www.camarabora.sp.gov.br/,https://www.camarabora.sp.gov.br/
@@ -9715,8 +9715,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3507803,SP,Brodowski,prefeitura,782,True,True,site-proprio,endereço,https://brodowski.sp.gov.br/remuneracao-dos-servidores-publicos/,https://brodowski.sp.gov.br/
 3507902,SP,Brotas,camara,6352,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.cm.brotas.sp/servlet/wppessoalconsulta,https://www.camarabrotas.sp.gov.br/
 3507902,SP,Brotas,prefeitura,783,False,False,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.brotas.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuOCy3dIG+AZ2kY0EdFoey9oTCbin8R70XH5n0qmO2o6c,https://www.brotas.sp.gov.br/
-3508009,SP,Buri,camara,6366,True,True,site-proprio,endereço,https://transparencia.cmburi.sp.gov.br/filtros-recursoshumanos,https://www.cmburi.sp.gov.br/?pag=
-3508009,SP,Buri,prefeitura,797,True,True,site-proprio,endereço,https://transparencia.buri.sp.gov.br/filtros-recursoshumanos,https://www.buri.sp.gov.br/
+3508009,SP,Buri,camara,6366,True,True,gcasp,correção,https://transparencia.cmburi.sp.gov.br/filtros-recursoshumanos,https://www.cmburi.sp.gov.br/?pag=
+3508009,SP,Buri,prefeitura,797,True,True,gcasp,correção,https://transparencia.buri.sp.gov.br/filtros-recursoshumanos,https://www.buri.sp.gov.br/
 3508108,SP,Buritama,camara,6367,True,True,outra:asp.srv.br,endereço,https://s52.asp.srv.br/adm.buritama.sp/com.asp.transparencia.wpconsultafuncionario?ExtraParm=%257B%25221%2522%253A%25220041%2522%252C%25222%2522%253A2026%252C%25223%2522%253A3%252C%2522Mes%2522%253A0%252C%252250%2522%253A46%252C%2522124%2522%253A1%252C%2522131%2522%253A1%252C%2522188%2522%253A%2522%2522%257D&TipoRedirecionamento=0,https://www.buritama.sp.leg.br/
 3508108,SP,Buritama,prefeitura,798,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.buritama.sp/servlet/wppessoalconsulta,https://buritama.sp.gov.br/
 3508207,SP,Buritizal,camara,6381,True,False,fiorilli,endereço,http://camaraburitizal.ddns.net:8079/transparencia/,https://camaraburitizal.sp.gov.br/
@@ -9742,13 +9742,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3509205,SP,Cajamar,camara,6459,False,False,outra:cecam.com.br,correção,http://transparencia.camaracajamar.sp.gov.br:9090/portal_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://cmdc.sp.gov.br/
 3509205,SP,Cajamar,prefeitura,890,True,True,site-proprio,visita,https://transparencia.cajamar.sp.gov.br/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://cajamar.sp.gov.br/
 3509254,SP,Cajati,camara,,,,outra:jlsoft.com.br,correção,https://camaracajati.sp.gov.br/?pag=T1RjPU9EZz1PVFU9T0dVPU9HST1PVEE9T0dFPU9HRT0=&idmenu=258,https://camaracajati.sp.gov.br/
-3509254,SP,Cajati,prefeitura,893,True,False,site-proprio,endereço,https://transparencia.cajati.sp.gov.br/resultado-recursoshumanos,https://www.cajati.sp.gov.br/
+3509254,SP,Cajati,prefeitura,893,True,False,gcasp,correção,https://transparencia.cajati.sp.gov.br/filtros-recursoshumanos,https://www.cajati.sp.gov.br/
 3509304,SP,Cajobi,camara,6466,True,True,fiorilli,endereço,http://transparencia.camaracajobi.sp.gov.br:8079/transparencia/,https://www.camaracajobi.sp.gov.br/
 3509304,SP,Cajobi,prefeitura,897,True,False,site-proprio,endereço,https://www.cajobi.sp.gov.br/,https://www.cajobi.sp.gov.br/
 3509403,SP,Cajuru,camara,6470,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/cajuru.camara.sp/TDAPortalClient.aspx?417#,https://www.camaradecajuru.wls.com.br/
 3509403,SP,Cajuru,prefeitura,901,False,False,outra:etransparencia.com.br,correção,https://transparencia.cajuru.sp.gov.br/tdaportalclient.aspx?418,https://www.cajuru.sp.gov.br/
 3509452,SP,Campina do Monte Alegre,camara,6513,True,True,site-proprio,endereço,https://www.cmcampinamtealegre.sp.gov.br/?pag=T1RjPU9EZz1PVFU9T0dVPU9HST1PVEE9T0dFPU9HRT0=&idmenu=11,https://www.cmcampinamtealegre.sp.gov.br/?pag=#
-3509452,SP,Campina do Monte Alegre,prefeitura,944,True,True,site-proprio,endereço,https://transparencia.campinadomontealegre.sp.gov.br/resultado-recursoshumanos,https://www.campinadomontealegre.sp.gov.br/
+3509452,SP,Campina do Monte Alegre,prefeitura,944,True,True,gcasp,correção,https://transparencia.campinadomontealegre.sp.gov.br/filtros-recursoshumanos,https://www.campinadomontealegre.sp.gov.br/
 3509502,SP,Campinas,camara,6518,True,True,campinas,correção,https://transparencia.campinas.sp.leg.br/recursos-humanos/remuneracao-de-servidores/,https://www.campinas.sp.leg.br/pagina_inicial
 3509502,SP,Campinas,prefeitura,949,False,False,campinas,correção,https://remuneracoes-pmc.campinas.sp.gov.br/publico,https://campinas.sp.gov.br/
 3509601,SP,Campo Limpo Paulista,camara,6546,True,True,outra:cidade360.cloud,endereço,https://webapp1-campolimpopaulista.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camaracampolimpo.sp.gov.br/
@@ -9767,7 +9767,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3510302,SP,Capela do Alto,prefeitura,1059,True,True,fiorilli,endereço,https://scpicapeladoalto.dcfiorilli.com.br:879/transparencia/?AcessoIndividual=LnkServidores,https://www.capeladoalto.sp.gov.br/
 3510401,SP,Capivari,camara,6648,True,True,outra:obaratec.com.br,endereço,https://capivari.obaratec.com.br/ords/capivari/f?p=839:1:::::P1_MODAL:0,https://capivari.sp.leg.br/
 3510401,SP,Capivari,prefeitura,1079,True,True,outra:obaratec.com.br,endereço,https://capivari.obaratec.com.br/ords/capivari/f?p=839:8,https://capivari.sp.gov.br/portal/
-3510203,SP,Capão Bonito,camara,6619,True,True,site-proprio,endereço,https://transparencia.camaracb.sp.gov.br/resultado-recursoshumanos,https://www.camaracb.sp.gov.br/
+3510203,SP,Capão Bonito,camara,6619,True,True,gcasp,correção,https://transparencia.camaracb.sp.gov.br/filtros-recursoshumanos,https://www.camaracb.sp.gov.br/
 3510203,SP,Capão Bonito,prefeitura,1050,True,True,site-proprio,endereço,https://transparencia.capaobonito.sp.gov.br/,https://capaobonito.sp.gov.br/
 3510500,SP,Caraguatatuba,camara,6658,True,True,outra:geosiap.net.br,endereço,https://caraguatatuba.geosiap.net.br/pmcaraguatatuba/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://caraguatatuba.sp.leg.br/
 3510500,SP,Caraguatatuba,prefeitura,1089,True,True,outra:geosiap.net.br,endereço,https://caraguatatuba.geosiap.net.br/pmcaraguatatuba/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.caraguatatuba.sp.gov.br/pmc/
@@ -9789,10 +9789,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3511300,SP,Cedral,prefeitura,1209,True,False,fiorilli,correção,http://200.95.195.86:8081/transparencia/?AcessoIndividual=LnkServidores,https://cedral.sp.gov.br/
 3511409,SP,Cerqueira César,camara,6795,True,True,fiorilli,endereço,http://45.162.155.24:8079/transparenciacamara/Default.aspx?AcessoIndividual=LnkServidores,https://camaracerqueiracesar.sp.gov.br/
 3511409,SP,Cerqueira César,prefeitura,1226,True,True,fiorilli,endereço,http://45.162.155.24:8079/transparencia/,https://www.cerqueiracesar.sp.gov.br/
-3511508,SP,Cerquilho,camara,6796,True,True,site-camara,endereço,https://transparencia.cerquilho.sp.leg.br/filtros-recursoshumanos,https://cerquilho.sp.leg.br/
-3511508,SP,Cerquilho,prefeitura,1227,True,True,site-proprio,endereço,https://transparencia.cerquilho.sp.gov.br/resultado-recursoshumanos,https://www.cerquilho.sp.gov.br/
+3511508,SP,Cerquilho,camara,6796,True,True,gcasp,correção,https://transparencia.cerquilho.sp.leg.br/filtros-recursoshumanos,https://cerquilho.sp.leg.br/
+3511508,SP,Cerquilho,prefeitura,1227,True,True,gcasp,correção,https://transparencia.cerquilho.sp.gov.br/filtros-recursoshumanos,https://www.cerquilho.sp.gov.br/
 3511607,SP,Cesário Lange,camara,6805,True,True,site-proprio,endereço,http://200.98.169.8/transparencia_v1/(S(vnogyvturidpnxeruoxsxm0u))/Web_SFUNCIONARIOS.aspx,https://www.camaracesariolange.sp.gov.br/
-3511607,SP,Cesário Lange,prefeitura,1236,True,True,site-proprio,endereço,https://transparencia.cesariolange.sp.gov.br/resultado-recursoshumanos,https://www.cesariolange.sp.gov.br/
+3511607,SP,Cesário Lange,prefeitura,1236,True,True,gcasp,correção,https://transparencia.cesariolange.sp.gov.br/filtros-recursoshumanos,https://www.cesariolange.sp.gov.br/
 3511706,SP,Charqueada,camara,6824,True,True,fiorilli,correção,http://186.250.144.166:5656/transparencia/Default.aspx,https://camaracharqueada.sp.gov.br/
 3511706,SP,Charqueada,prefeitura,1255,True,True,outra:cidade360.cloud,endereço,https://webapp1-charqueada.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.charqueada.sp.gov.br/
 3557204,SP,Chavantes,camara,6828,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=22,https://www.camarachavantes.sp.gov.br/
@@ -9907,8 +9907,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3515905,SP,Floreal,prefeitura,1798,True,True,site-proprio,endereço,https://www.floreal.sp.gov.br/portal/contas_publicas,https://www.floreal.sp.gov.br/
 3516101,SP,Florínea,camara,7384,True,True,fiorilli,endereço,http://187.85.219.179:8079/transparencia/,https://www.camaraflorinea.sp.gov.br/
 3516101,SP,Florínea,prefeitura,1815,True,True,fiorilli,endereço,http://transparencia.florinea.sp.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://florinea.sp.gov.br/
-3516002,SP,Flórida Paulista,camara,7383,True,True,site-proprio,endereço,https://transparencia.camarafloridapta.sp.gov.br/filtros-recursoshumanos,https://www.camarafloridapta.sp.gov.br/
-3516002,SP,Flórida Paulista,prefeitura,1814,True,True,site-proprio,endereço,https://transparencia.floridapaulista.sp.gov.br/resultado-recursoshumanos,https://www.floridapaulista.sp.gov.br/
+3516002,SP,Flórida Paulista,camara,7383,True,True,gcasp,correção,https://transparencia.camarafloridapta.sp.gov.br/filtros-recursoshumanos,https://www.camarafloridapta.sp.gov.br/
+3516002,SP,Flórida Paulista,prefeitura,1814,True,True,gcasp,correção,https://transparencia.floridapaulista.sp.gov.br/filtros-recursoshumanos,https://www.floridapaulista.sp.gov.br/
 3516200,SP,Franca,camara,7410,True,True,outra:sinoinformatica.com.br,correção,https://franca.sp.leg.br/ContasPublicas/File?tipoId=36&ano=2026,https://franca.sp.leg.br/
 3516200,SP,Franca,prefeitura,1841,True,True,franca,correção,https://www.franca.sp.gov.br/portal-transparencia/paginas/publica/servidores.xhtml,https://www3.franca.sp.gov.br
 3516309,SP,Francisco Morato,camara,7419,False,False,outra:cecam.com.br,correção,http://138.255.109.162/portaldatransparencia/Pages/Geral/wfDespesaFolhaPagamentoExibicao.aspx,https://www.camarafranciscomorato.sp.gov.br/
@@ -9977,8 +9977,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3519071,SP,Hortolândia,prefeitura,2066,True,True,outra:presconinformatica.com.br,endereço,https://gpmodhortolandia.presconinformatica.com.br/GPMODHTL/f?p=109:70:4430734348467::NO:RIR::,https://www.hortolandia.sp.gov.br/
 3519105,SP,Iacanga,camara,7641,False,False,fiorilli,endereço,https://scpiiacanga.dcfiorilli.com.br:879/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.iacanga.sp.leg.br/
 3519105,SP,Iacanga,prefeitura,2072,True,True,fiorilli,endereço,https://scpiiacanga.dcfiorilli.com.br:879/transparencia/,https://www.iacanga.sp.gov.br/
-3519204,SP,Iacri,camara,7643,True,True,site-proprio,endereço,https://transparencia.camaraiacri.sp.gov.br/filtros-recursoshumanos,https://camaraiacri.sp.gov.br/
-3519204,SP,Iacri,prefeitura,2074,True,True,site-proprio,endereço,https://transparencia.iacri.sp.gov.br/maistransparencia-consulta-documentos,https://www.iacri.sp.gov.br/
+3519204,SP,Iacri,camara,7643,True,True,gcasp,correção,https://transparencia.camaraiacri.sp.gov.br/filtros-recursoshumanos,https://camaraiacri.sp.gov.br/
+3519204,SP,Iacri,prefeitura,2074,True,True,gcasp,correção,https://transparencia.iacri.sp.gov.br/filtros-recursoshumanos,https://www.iacri.sp.gov.br/
 3519253,SP,Iaras,camara,7646,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=41,https://www.iaras.sp.leg.br/
 3519253,SP,Iaras,prefeitura,2077,True,True,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=50,https://www.iaras.sp.gov.br/
 3519303,SP,Ibaté,camara,7651,True,True,fiorilli,endereço,https://scpi.ibate.sp.gov.br:566/transparenciaCAMARA/?AcessoIndividual=LnkServidores,https://www.camaraibate.sp.gov.br/
@@ -9990,21 +9990,21 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3519600,SP,Ibitinga,camara,7688,True,True,fiorilli,correção,https://transparencia.ibitinga.sp.gov.br/transparenciaCamara/,https://www.ibitinga.sp.leg.br/
 3519600,SP,Ibitinga,prefeitura,2119,True,True,fiorilli,endereço,http://164.163.52.93:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.ibitinga.sp.gov.br/
 3519709,SP,Ibiúna,camara,7693,True,True,fiorilli,endereço,http://transparenciaci.ddns.net:8079/transparencia/,https://www.ibiuna.sp.leg.br/
-3519709,SP,Ibiúna,prefeitura,2124,True,True,site-proprio,endereço,https://transparencia.ibiuna.sp.gov.br/resultado-recursoshumanos,https://ibiuna.sp.gov.br/
+3519709,SP,Ibiúna,prefeitura,2124,True,True,gcasp,correção,https://transparencia.ibiuna.sp.gov.br/filtros-recursoshumanos,https://ibiuna.sp.gov.br/
 3519808,SP,Icém,camara,7700,True,False,fora-do-ar,visita,http://transparencia.icem.sp.gov.br:5656/transparenciaCAMARA/,https://www.camaraicem.sp.gov.br/site/
 3519808,SP,Icém,prefeitura,,,,outra:imprensaoficialmunicipal.com.br,correção,https://transparencia.icem.sp.gov.br,https://icem.sp.gov.br/index
 3519907,SP,Iepê,camara,7705,False,False,site-proprio,endereço,https://www.camaraiepe.sp.gov.br/financeiro/arquivos//financeiro/72/Publica%C3%A7%C3%A3o%20Cargos%20e%20Vencimentos%202026.pdf,https://www.camaraiepe.sp.gov.br/
 3519907,SP,Iepê,prefeitura,2136,True,True,outra:iepe.app.br,endereço,http://transparencia.iepe.app.br:8024/transparencia/?AcessoIndividual=LnkServidores,https://www.iepe.sp.gov.br/
 3520103,SP,Igarapava,camara,7710,True,True,fiorilli,endereço,http://138.117.189.242:8079/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.igarapava.sp.leg.br/
 3520103,SP,Igarapava,prefeitura,2141,True,False,fiorilli,correção,http://138.117.189.204:5656/transparencia/?AcessoIndividual=LnkServidores,https://igarapava.sp.gov.br/site/
-3520202,SP,Igaratá,camara,7717,True,False,site-proprio,endereço,https://transparencia.camaraigarata.sp.gov.br/resultado-recursoshumanos,https://camaraigarata.sp.gov.br/
-3520202,SP,Igaratá,prefeitura,2148,True,True,site-proprio,endereço,https://transparencia.igarata.sp.gov.br/filtros-recursoshumanos,https://www.igarata.sp.gov.br/
+3520202,SP,Igaratá,camara,7717,True,False,gcasp,correção,https://transparencia.camaraigarata.sp.gov.br/filtros-recursoshumanos,https://camaraigarata.sp.gov.br/
+3520202,SP,Igaratá,prefeitura,2148,True,True,gcasp,correção,https://transparencia.igarata.sp.gov.br/filtros-recursoshumanos,https://www.igarata.sp.gov.br/
 3520004,SP,Igaraçu do Tietê,camara,7708,True,True,site-proprio,endereço,https://camaraigaracudotiete.sp.gov.br/?pag=T0RRPU9UST1PVEU9T1RrPU9EWT1PV0U9T0RZPU9Uaz1PV1U9T0dRPU9UYz1PVFk9T1RBPU9UQT1ZVEk9&idtipo=15,https://camaraigaracudotiete.sp.gov.br/
 3520004,SP,Igaraçu do Tietê,prefeitura,,,,outra:etransparencia.com.br,correção,https://leideacesso.etransparencia.com.br/Igaracudotiete.Prefeitura.SP/tdaportalclient.aspx?418,https://www.igaracudotiete.sp.gov.br/
 3520301,SP,Iguape,camara,7724,False,False,outra:cecam.com.br,correção,http://131.196.106.235/PORTAL_TRANSPARENCIA_CAMARA/Pages/Geral/wfFolhaPagamentoMatricula.aspx,https://www.iguape.sp.leg.br/
 3520301,SP,Iguape,prefeitura,2155,True,True,outra:cecam.com.br,correção,http://pmiguape.ddns.net:81/PortaldaTransparencia/Pages/Geral/wfFolhaPagamento.aspx,https://www.iguape.sp.gov.br/
 3520426,SP,Ilha Comprida,camara,,,,interlegis,correção,https://www.ilhacomprida.sp.leg.br:443/,https://www.ilhacomprida.sp.leg.br:443/
-3520426,SP,Ilha Comprida,prefeitura,2165,True,True,site-proprio,endereço,https://transparencia.ilhacomprida.sp.gov.br/home#Despesas,https://www.ilhacomprida.sp.gov.br/
+3520426,SP,Ilha Comprida,prefeitura,2165,True,True,gcasp,correção,https://transparencia.ilhacomprida.sp.gov.br/filtros-recursoshumanos,https://www.ilhacomprida.sp.gov.br/
 3520442,SP,Ilha Solteira,camara,7738,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-ilha-solteira,https://www.cmilhasolteira.sp.gov.br/
 3520442,SP,Ilha Solteira,prefeitura,2169,False,False,fiorilli,correção,https://www.transparencia.ilhasolteira.sp.gov.br/transparencia/,https://ilhasolteira.sp.gov.br/
 3520400,SP,Ilhabela,camara,7733,True,True,site-camara,visita,https://www.camarailhabela.sp.gov.br/portal_transparencia_contas_publicas.php,https://www.camarailhabela.sp.gov.br/
@@ -10017,22 +10017,22 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3520707,SP,Indiaporã,prefeitura,2197,True,True,fiorilli,correção,http://transparencia.indiapora.sp.gov.br:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.indiapora.sp.gov.br/
 3520806,SP,Inúbia Paulista,camara,7783,False,False,fiorilli,endereço,http://portaltransparencia.camarainubiapaulista.sp.gov.br:8079/transparenciaCamara/?AcessoIndividual=LnkQuadroFuncional,https://camarainubiapaulista.sp.gov.br/
 3520806,SP,Inúbia Paulista,prefeitura,2214,True,True,fiorilli,endereço,http://187.120.185.245:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.inubiapaulista.sp.gov.br/
-3520905,SP,Ipaussu,camara,7792,False,False,site-proprio,endereço,https://transparencia.camaraipaussu.sp.gov.br/resultado-recursoshumanos,https://www.camaraipaussu.sp.gov.br/
+3520905,SP,Ipaussu,camara,7792,False,False,gcasp,correção,https://transparencia.camaraipaussu.sp.gov.br/filtros-recursoshumanos,https://www.camaraipaussu.sp.gov.br/
 3520905,SP,Ipaussu,prefeitura,2223,True,True,site-proprio,endereço,https://transparencia.ipaussu.sp.gov.br/compartilhar/resultado/7279104a-b0a3-4ac7-82c7-93d901c35ad4,https://www.ipaussu.sp.gov.br/
-3521002,SP,Iperó,camara,7795,False,False,site-proprio,endereço,https://transparencia2.camaraipero.sp.gov.br/resultado-recursoshumanos,https://camaraipero.sp.gov.br/
-3521002,SP,Iperó,prefeitura,2226,True,True,site-proprio,endereço,https://transparencia.ipero.sp.gov.br/filtros-recursoshumanos,https://www.ipero.sp.gov.br/
+3521002,SP,Iperó,camara,7795,False,False,gcasp,correção,https://transparencia2.camaraipero.sp.gov.br/filtros-recursoshumanos,https://camaraipero.sp.gov.br/
+3521002,SP,Iperó,prefeitura,2226,True,True,gcasp,correção,https://transparencia.ipero.sp.gov.br/filtros-recursoshumanos,https://www.ipero.sp.gov.br/
 3521101,SP,Ipeúna,camara,7796,True,True,site-proprio,endereço,https://www.camaraipeuna.sp.gov.br/ContaPublica/Listar/938,https://camaraipeuna.sp.gov.br/
 3521101,SP,Ipeúna,prefeitura,2227,True,True,outra:eportal.net.br,correção,https://transparencia.ipeunapref.eportal.net.br/transparencia/Resto/BuscaRestos,ipeuna.sp.gov.br
 3521150,SP,Ipiguá,camara,7799,False,False,site-proprio,endereço,http://187.9.195.187:6767/G1/GA?idMenu=7&idSubMenu=235&tipo=329,https://www.ipigua.sp.leg.br
 3521150,SP,Ipiguá,prefeitura,2230,True,True,site-proprio,endereço,https://www.ipigua.sp.gov.br/portal/contas_publicas/1/77/0/0/0/0/,https://www.ipigua.sp.gov.br/
 3521200,SP,Iporanga,camara,,,,outra:softcam.com.br,correção,https://www.camaraiporanga.sp.gov.br/,https://www.camaraiporanga.sp.gov.br/
-3521200,SP,Iporanga,prefeitura,2244,True,False,site-proprio,endereço,https://transparencia.iporanga.sp.gov.br/home,https://iporanga.sp.gov.br/site3/
+3521200,SP,Iporanga,prefeitura,2244,True,False,gcasp,correção,https://transparencia.iporanga.sp.gov.br/filtros-recursoshumanos,https://iporanga.sp.gov.br/site3/
 3521309,SP,Ipuã,camara,7815,True,False,fiorilli,assinatura,https://www.camaraipua.sp.gov.br/,https://www.camaraipua.sp.gov.br/
 3521309,SP,Ipuã,prefeitura,2246,True,True,fiorilli,endereço,http://fiorilli.ddns.net:2626/transparencia/?AcessoIndividual=LnkServidores,https://www.ipua.sp.gov.br/
 3521408,SP,Iracemápolis,camara,7827,True,False,site-proprio,endereço,https://www.camarairacemapolis.sp.gov.br/ContasPublicas/Anos?tipoId=10,https://www.camarairacemapolis.sp.gov.br/
 3521408,SP,Iracemápolis,prefeitura,2258,True,True,outra:intertecsolucoes.com.br,endereço,https://gpmodiracemapolis.intertecsolucoes.com.br/GPMODIRC/f?p=109:70:1492333761417::NO:RIR::,https://www.iracemapolis.sp.gov.br/
-3521606,SP,Irapuru,camara,7836,True,True,site-proprio,endereço,https://transparencia.camarairapuru.sp.gov.br/filtros-recursoshumanos,https://www.camarairapuru.sp.gov.br/
-3521606,SP,Irapuru,prefeitura,2267,True,False,site-proprio,endereço,https://transparencia.irapuru.sp.gov.br/filtros-recursoshumanos,https://www.irapuru.sp.gov.br/
+3521606,SP,Irapuru,camara,7836,True,True,gcasp,correção,https://transparencia.camarairapuru.sp.gov.br/filtros-recursoshumanos,https://www.camarairapuru.sp.gov.br/
+3521606,SP,Irapuru,prefeitura,2267,True,False,gcasp,correção,https://transparencia.irapuru.sp.gov.br/filtros-recursoshumanos,https://www.irapuru.sp.gov.br/
 3521507,SP,Irapuã,camara,7835,True,True,fiorilli,correção,https://transparencia.camarairapua.sp.gov.br/transparencia/Default.aspx#,https://www.camarairapua.sp.gov.br/?pag=T0RRPU9UST1PVEU9T1RrPU9EWT1PV0U9T0RZPU9Uaz1PV1U9T0dRPU9UYz1PVFk9T1RBPU9UQT1ZVEk9
 3521507,SP,Irapuã,prefeitura,2266,True,True,fiorilli,correção,http://170.0.49.246:5656/transparencia/?AcessoIndividual=LnkServidores,https://irapua.sp.gov.br/
 3521705,SP,Itaberá,camara,7855,True,True,fiorilli,endereço,http://transparencia.itabera.sp.leg.br:8079/transparencia/,https://www.itabera.sp.leg.br/
@@ -10065,10 +10065,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3522901,SP,Itapuí,prefeitura,2396,True,True,fiorilli,endereço,http://itapui.ddns.net:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.itapui.sp.gov.br/
 3523107,SP,Itaquaquecetuba,camara,7968,True,True,outra:etransparencia.com.br,correção,https://transparencia.camaraitaquaquecetuba.sp.gov.br/tdaportalclient.aspx?418,https://www.camaraitaquaquecetuba.sp.gov.br/
 3523107,SP,Itaquaquecetuba,prefeitura,2399,True,False,outra:etransparencia.com.br,correção,https://transparencia.itaquaquecetuba.sp.gov.br/tdaportalclient.aspx?418,www.itaquaquecetuba.sp.gov.br
-3523206,SP,Itararé,camara,7975,True,True,site-proprio,endereço,https://transparencia.camaraitarare.sp.gov.br/resultado-recursoshumanos,https://www.camaraitarare.sp.gov.br/
+3523206,SP,Itararé,camara,7975,True,True,gcasp,correção,https://transparencia.camaraitarare.sp.gov.br/filtros-recursoshumanos,https://www.camaraitarare.sp.gov.br/
 3523206,SP,Itararé,prefeitura,2406,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-itarare,https://itarare.sp.gov.br/
-3523305,SP,Itariri,camara,7977,True,True,site-proprio,endereço,https://transparencia.camaradeitariri.sp.gov.br/filtros-recursoshumanos,https://www.camaradeitariri.sp.gov.br/
-3523305,SP,Itariri,prefeitura,2408,True,True,site-proprio,endereço,https://transparencia.itariri.sp.gov.br/filtros-recursoshumanos,https://www.itariri.sp.gov.br/
+3523305,SP,Itariri,camara,7977,True,True,gcasp,correção,https://transparencia.camaradeitariri.sp.gov.br/filtros-recursoshumanos,https://www.camaradeitariri.sp.gov.br/
+3523305,SP,Itariri,prefeitura,2408,True,True,gcasp,correção,https://transparencia.itariri.sp.gov.br/filtros-recursoshumanos,https://www.itariri.sp.gov.br/
 3523404,SP,Itatiba,camara,7982,True,True,smarapd,endereço,https://transparencia-camaraitatiba.smarapd.com.br/#/dinamico/pagamentos/pagamentosaservidores,https://camaraitatiba.sp.gov.br/
 3523404,SP,Itatiba,prefeitura,2413,True,True,smarapd,endereço,https://transparencia-itatiba.smarapd.com.br/#/dinamico/folha_pagamento_detalhes/pagamentoaservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://itatiba.sp.gov.br/
 3523503,SP,Itatinga,camara,7985,True,False,outra:cecam.com.br,endereço,https://itatinga-camara.cecam.com.br/cecam_sistemas_port/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.camaraitatinga.sp.gov.br/
@@ -10116,13 +10116,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3525409,SP,Jeriquara,camara,8141,True,True,fiorilli,endereço,http://200.77.179.8:8079/Transparencia/,https://camarajeriquara.sp.gov.br/
 3525409,SP,Jeriquara,prefeitura,2572,True,True,fiorilli,assinatura,https://www.jeriquara.sp.gov.br/,https://www.jeriquara.sp.gov.br/
 3525508,SP,Joanópolis,camara,8154,True,False,site-proprio,endereço,http://200.98.169.8/transparencia/(S(rzwjdegkn1m0r2tfbleugqhj))/Web_DOCUMENTOS.aspx?MOD=10,https://camarajoanopolis.sp.gov.br/
-3525508,SP,Joanópolis,prefeitura,2585,False,False,site-proprio,endereço,https://transparencia.joanopolis.sp.gov.br/resultado-recursoshumanos,https://www.joanopolis.sp.gov.br/
+3525508,SP,Joanópolis,prefeitura,2585,False,False,gcasp,correção,https://transparencia.joanopolis.sp.gov.br/filtros-recursoshumanos,https://www.joanopolis.sp.gov.br/
 3525706,SP,José Bonifácio,camara,8178,True,True,fiorilli,correção,https://portaltransparencia.camarajosebonifacio.sp.gov.br:5656/transparencia/?AcessoIndividual=LnkServidores,https://camarajosebonifacio.sp.gov.br/
 3525706,SP,José Bonifácio,prefeitura,2609,True,True,fiorilli,correção,https://transparencia.josebonifacio.sp.gov.br/?AcessoIndividual=LnkServidores,https://www.josebonifacio.sp.gov.br/
 3525607,SP,João Ramalho,camara,8165,True,False,fiorilli,correção,http://192.140.68.36:5656/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarajr.sp.gov.br/
 3525607,SP,João Ramalho,prefeitura,2596,True,True,fiorilli,correção,http://192.140.68.36:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.joaoramalho.sp.gov.br/
-3525854,SP,Jumirim,camara,8203,True,True,site-proprio,endereço,https://transparencia.camarajumirim.sp.gov.br/resultado-recursoshumanos,https://www.camarajumirim.sp.gov.br/
-3525854,SP,Jumirim,prefeitura,2634,True,True,site-proprio,endereço,https://transparencia.jumirim.sp.gov.br/filtros-recursoshumanos,https://www.jumirim.sp.gov.br/
+3525854,SP,Jumirim,camara,8203,True,True,gcasp,correção,https://transparencia.camarajumirim.sp.gov.br/filtros-recursoshumanos,https://www.camarajumirim.sp.gov.br/
+3525854,SP,Jumirim,prefeitura,2634,True,True,gcasp,correção,https://transparencia.jumirim.sp.gov.br/filtros-recursoshumanos,https://www.jumirim.sp.gov.br/
 3525904,SP,Jundiaí,camara,8208,True,True,jundiai,correção,https://portalservidor.jundiai.sp.leg.br/transparencia/consulta3.php,https://www.jundiai.sp.leg.br/
 3525904,SP,Jundiaí,prefeitura,2639,True,True,jundiai,correção,https://web21.cijun.sp.gov.br/PMJ/YC/Funcionalismo/Remuneracao,https://jundiai.sp.gov.br/
 3526001,SP,Junqueirópolis,camara,8211,True,True,scpi-terceiros,correção,http://camarajunqueiropolis.dyndns.org:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.cmjunqueiropolis.sp.gov.br/
@@ -10160,7 +10160,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3527504,SP,Lucianópolis,camara,8371,True,True,site-proprio,endereço,http://186.224.13.244:5640/Transparencia/,https://www.camaralucianopolis.sp.gov.br/
 3527504,SP,Lucianópolis,prefeitura,2802,True,True,fiorilli,correção,http://transparencia.lucianopolis.sp.gov.br:63742/Transparencia/?AcessoIndividual=LnkServidores,https://www.lucianopolis.sp.gov.br/
 3527405,SP,Lucélia,camara,8369,True,False,fiorilli,correção,http://187.120.189.253:5656/transparencia/?AcessoIndividual=LnkServidores,https://camaralucelia.sp.gov.br/
-3527405,SP,Lucélia,prefeitura,2800,True,True,site-proprio,endereço,https://transparencia.lucelia.sp.gov.br/resultado-recursoshumanos,https://lucelia.sp.gov.br/
+3527405,SP,Lucélia,prefeitura,2800,True,True,gcasp,correção,https://transparencia.lucelia.sp.gov.br/filtros-recursoshumanos,https://lucelia.sp.gov.br/
 3527702,SP,Luiziânia,camara,8383,False,False,fiorilli,endereço,http://164.163.237.199:8079//transparenciacamara/,https://www.camaraluiziania.sp.gov.br/
 3527702,SP,Luiziânia,prefeitura,2814,True,True,fiorilli,endereço,http://164.163.237.199:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.luiziania.sp.gov.br/
 3527801,SP,Lupércio,camara,8386,True,True,site-proprio,endereço,https://cmlupercio.sp.gov.br/transparencia,https://cmlupercio.sp.gov.br/
@@ -10191,8 +10191,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3528858,SP,Marapoama,prefeitura,2923,True,False,scpi-terceiros,correção,http://177.21.40.57:5656/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.marapoama.sp.gov.br/
 3529104,SP,Marinópolis,camara,8533,True,True,fiorilli,endereço,http://131.100.127.184:8079/transparenciaCAMARA/Default.aspx?AcessoIndividual=LnkServidores,https://cmmarinopolis.sp.gov.br/
 3529104,SP,Marinópolis,prefeitura,2964,True,True,fiorilli,endereço,http://131.100.127.184:8079/transparencia/?AcessoIndividual=LnkServidores,https://marinopolis.sp.gov.br/
-3528908,SP,Mariápolis,camara,8523,True,True,site-proprio,endereço,https://transparencia.camaramariapolis.sp.gov.br/filtros-recursoshumanos,secretaria@camaramariapolis.sp.gov.br
-3528908,SP,Mariápolis,prefeitura,2954,True,True,site-proprio,endereço,https://transparencia.mariapolis.sp.gov.br/resultado-recursoshumanos,https://www.mariapolis.sp.gov.br/
+3528908,SP,Mariápolis,camara,8523,True,True,gcasp,correção,https://transparencia.camaramariapolis.sp.gov.br/filtros-recursoshumanos,secretaria@camaramariapolis.sp.gov.br
+3528908,SP,Mariápolis,prefeitura,2954,True,True,gcasp,correção,https://transparencia.mariapolis.sp.gov.br/filtros-recursoshumanos,https://www.mariapolis.sp.gov.br/
 3529203,SP,Martinópolis,camara,8547,True,True,fiorilli,correção,https://transparencia.martinopolis.sp.leg.br/transparenciacamara/Default.aspx?AcessoIndividual=LnkServidores,https://www.camaramartinopolis.sp.gov.br/
 3529203,SP,Martinópolis,prefeitura,2978,True,True,fiorilli,endereço,http://177.91.125.85:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.martinopolis.sp.gov.br/
 3529005,SP,Marília,camara,8530,True,True,outra:geosiap.net.br,correção,https://cmmarilia.geosiap.net.br/cmmarilia/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.marilia.sp.leg.br/
@@ -10214,7 +10214,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3530003,SP,Mira Estrela,camara,8649,True,True,fiorilli,correção,http://179.124.248.110:5656/TransparenciaCAMARA/,https://camaramiraestrela.sp.gov.br/
 3530003,SP,Mira Estrela,prefeitura,3080,True,True,fiorilli,correção,http://179.124.248.110:5656/transparencia,https://www.miraestrela.sp.gov.br
 3529906,SP,Miracatu,camara,8643,True,True,site-proprio,endereço,https://transpcamara.miracatu.sp.gov.br/resultado-recursoshumanos,https://www.miracatu.sp.leg.br/
-3529906,SP,Miracatu,prefeitura,3074,True,True,site-proprio,endereço,https://transparencia.miracatu.sp.gov.br/filtros-recursoshumanos,https://www.miracatu.sp.gov.br/
+3529906,SP,Miracatu,prefeitura,3074,True,True,gcasp,correção,https://transparencia.miracatu.sp.gov.br/filtros-recursoshumanos,https://www.miracatu.sp.gov.br/
 3530102,SP,Mirandópolis,camara,8656,True,True,fiorilli,correção,http://138.0.140.50:5656/transparencia/,https://www.cmmirandopolis.sp.gov.br
 3530102,SP,Mirandópolis,prefeitura,3087,False,False,fiorilli,correção,http://138.0.140.51:5656/transparencia/,https://www.mirandopolis.sp.gov.br/
 3530201,SP,Mirante do Paranapanema,camara,8661,True,True,betha,endereço,https://transparencia.betha.cloud/#/4g-bPlSqfCc2jVqkKAqarA==/consulta/67280,https://www.cmmirantedoparanapanema.sp.gov.br/
@@ -10232,7 +10232,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3530607,SP,Mogi das Cruzes,camara,8677,True,True,outra:cecam.com.br,correção,http://38.226.184.75:8181/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,http://www.cmmc.com.br/
 3530607,SP,Mogi das Cruzes,prefeitura,3108,True,True,mogidascruzes,correção,https://portaldatransparencia.mogidascruzes.sp.gov.br/gestao-de-pessoas/folha-pagamento,https://www.mogidascruzes.sp.gov.br/
 3530904,SP,Mombuca,camara,8685,True,True,site-proprio,endereço,https://transparencia.camaramombuca.sp.gov.br/resultado-recursoshumanos,https://www.camaramombuca.sp.gov.br/site/Home-Level_Detail
-3530904,SP,Mombuca,prefeitura,3116,True,False,site-proprio,endereço,https://transparencia.mombuca.sp.gov.br/filtros-recursoshumanos,https://www.mombuca.sp.gov.br/site/Home-Level_Detail
+3530904,SP,Mombuca,prefeitura,3116,True,False,gcasp,correção,https://transparencia.mombuca.sp.gov.br/filtros-recursoshumanos,https://www.mombuca.sp.gov.br/site/Home-Level_Detail
 3531100,SP,Mongaguá,camara,8689,True,True,fiorilli,endereço,http://transparencia.mongagua.sp.gov.br:8079/transparenciacamara/,https://camaramongagua.sp.gov.br/
 3531100,SP,Mongaguá,prefeitura,3120,True,True,fiorilli,correção,http://transparencia.mongagua.sp.gov.br:5656/transparencia/?AcessoIndividual=LnkServidores,https://mongagua.sp.gov.br/
 3531209,SP,Monte Alegre do Sul,camara,8707,True,True,outra:cidade360.cloud,correção,http://transparencia.cmmontealegredosul.sp.gov.br/pronimtb_cm/index.asp?acao=4&item=5,https://cmmontealegredosul.sp.gov.br/index.php/en/
@@ -10246,7 +10246,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3531605,SP,Monte Castelo,camara,8717,False,False,fiorilli,endereço,http://187.17.196.243:8079/transparenciacamara/,https://camaramontecastelo.sp.gov.br/
 3531605,SP,Monte Castelo,prefeitura,3148,True,True,fiorilli,endereço,http://187.17.196.243:8079/transparencia/,https://www.montecastelo.sp.gov.br/
 3531803,SP,Monte Mor,camara,8725,True,True,fora-do-ar,visita,https://cecam.montemor.sp.leg.br/portal_transparencia/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.montemor.sp.leg.br/
-3531803,SP,Monte Mor,prefeitura,3156,True,True,site-proprio,endereço,https://transparencia.montemor.sp.gov.br/filtros-recursoshumanos,https://www.montemor.sp.gov.br/
+3531803,SP,Monte Mor,prefeitura,3156,True,True,gcasp,correção,https://transparencia.montemor.sp.gov.br/filtros-recursoshumanos,https://www.montemor.sp.gov.br/
 3531704,SP,Monteiro Lobato,camara,8723,True,False,site-camara,visita,https://www.camaramonteirolobato.sp.gov.br/camara/estatuto-do-servidor,https://www.camaramonteirolobato.sp.gov.br/
 3531704,SP,Monteiro Lobato,prefeitura,3154,True,True,fiorilli,correção,http://201.28.168.194:9000/transparencia/default.aspx,https://www.monteirolobato.sp.gov.br/index
 3531001,SP,Monções,camara,8687,False,False,fora-do-ar,visita,http://192.168.1.116:6565/,https://www.camaramoncoes.sp.gov.br/
@@ -10258,7 +10258,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3532058,SP,Motuca,camara,8767,True,False,fiorilli,endereço,http://177.52.80.26:8079/transparenciaCAMARA/#,https://www.camaramotuca.sp.gov.br/
 3532058,SP,Motuca,prefeitura,3198,True,False,fiorilli,endereço,http://177.52.80.26:8079/transparencia/?AcessoIndividual=LnkServidores,https://motuca.sp.gov.br/
 3532108,SP,Murutinga do Sul,camara,8796,True,True,fiorilli,endereço,http://177.92.255.48:8079/transparencia/Default.aspx,https://www.cmmurutingadosul.sp.gov.br/index2.php
-3532108,SP,Murutinga do Sul,prefeitura,3227,True,True,site-proprio,endereço,https://transparencia.murutingadosul.sp.gov.br/compartilhar/resultado/b736048c-1327-4c7f-b70c-f484c9497d12,https://www.murutingadosul.sp.gov.br/
+3532108,SP,Murutinga do Sul,prefeitura,3227,True,True,gcasp,correção,https://transparencia.murutingadosul.sp.gov.br/filtros-recursoshumanos,https://www.murutingadosul.sp.gov.br/
 3532157,SP,Nantes,camara,8802,True,True,fiorilli,endereço,http://45.190.112.137:8079/transparenciaCAMARA/,https://www.camaranantes.sp.gov.br/
 3532157,SP,Nantes,prefeitura,3233,True,True,outra:cr2site.com,endereço,https://nantes.cr2site.com/folhas-de-pagamento-e-estagiarios/,https://nantes.sp.gov.br/
 3532207,SP,Narandiba,camara,8806,True,False,fiorilli,endereço,https://mbsistemas.dcfiorilli.com.br:878/transparenciacamara/,https://www.camaranarandiba.sp.gov.br/
@@ -10288,7 +10288,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3533106,SP,Nova Guataporanga,camara,8896,True,False,fiorilli,endereço,http://187.17.196.250:8079/transparencia/?AcessoIndividual=LnkServidores,https://cmnovaguataporanga.sp.gov.br/
 3533106,SP,Nova Guataporanga,prefeitura,3327,True,True,fiorilli,endereço,http://servidorguata.no-ip.org:8079/transparencia/?Acessoindividual=lnkServidores,https://novaguataporanga.sp.gov.br/
 3533205,SP,Nova Independência,camara,8901,True,True,fiorilli,endereço,http://cmnindependencia.ddns.net:8079/transparencia/,https://mail.cmnindependencia.sp.gov.br/
-3533205,SP,Nova Independência,prefeitura,3332,True,False,site-proprio,endereço,https://transparencia.novaindependencia.sp.gov.br/resultado-recursoshumanos,https://www.novaindependencia.sp.gov.br/
+3533205,SP,Nova Independência,prefeitura,3332,True,False,gcasp,correção,https://transparencia.novaindependencia.sp.gov.br/filtros-recursoshumanos,https://www.novaindependencia.sp.gov.br/
 3533304,SP,Nova Luzitânia,camara,8911,True,False,site-proprio,endereço,https://camaranovaluzitania.sp.gov.br/contas-publicas?busca=ok&abre=atas&tipo=remuneracao,https://camaranovaluzitania.sp.gov.br/
 3533304,SP,Nova Luzitânia,prefeitura,3342,False,False,site-proprio,endereço,http://207.191.160.28:6565/,https://www.novaluzitania.sp.gov.br/
 3533403,SP,Nova Odessa,camara,8919,True,True,smarapd,endereço,https://transparencia-cmnovaodessa.smarapd.com.br/#/dinamico/servidor/pagamentoservidores?periodicidade=MENSAL&periodo=MARCO&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.camaranovaodessa.sp.gov.br/
@@ -10316,15 +10316,15 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3534500,SP,Oscar Bressane,camara,9037,True,True,fiorilli,endereço,https://oscarbressane.dcfiorilli.com.br:879/TransparenciaCamara/,https://www.camaraoscarbressane.sp.gov.br/
 3534500,SP,Oscar Bressane,prefeitura,3468,True,True,fiorilli,endereço,https://oscarbressane.dcfiorilli.com.br:879/transparencia/?AcessoIndividual=LnkServidores,https://www.oscarbressane.sp.gov.br/
 3534609,SP,Osvaldo Cruz,camara,9039,True,True,outra:cidade360.cloud,endereço,https://webapp1-osvaldocruz.cidade360.cloud/Pronimtb/index.asp?acao=4&item=5,https://www.camocruz.sp.gov.br/
-3534609,SP,Osvaldo Cruz,prefeitura,3470,True,True,site-proprio,endereço,https://transparencia.osvaldocruz.sp.gov.br/resultado-recursoshumanos,https://www.osvaldocruz.sp.gov.br/
+3534609,SP,Osvaldo Cruz,prefeitura,3470,True,True,gcasp,correção,https://transparencia.osvaldocruz.sp.gov.br/filtros-recursoshumanos,https://www.osvaldocruz.sp.gov.br/
 3534708,SP,Ourinhos,camara,9045,True,True,smarapd,endereço,https://transparencia-cmourinhos.smarapd.com.br/#/dinamico/pagamentos/pagamentosservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22Nome%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.camaraourinhos.sp.gov.br/
 3534708,SP,Ourinhos,prefeitura,3476,True,True,smarapd,endereço,https://transparencia-ourinhos.smarapd.com.br/#/,https://www.ourinhos.sp.gov.br/
 3534807,SP,Ouro Verde,camara,9058,True,False,fiorilli,correção,http://187.17.193.128:5656/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camaraouroverde.sp.gov.br/
 3534807,SP,Ouro Verde,prefeitura,3489,True,True,fiorilli,correção,https://transparencia.ouroverde.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://www.ouroverde.sp.gov.br/
 3534757,SP,Ouroeste,camara,9051,True,True,fiorilli,correção,http://pm.ouroeste.sp.gov.br:8079/transparenciaCAMARA/,https://camaraouroeste.sp.gov.br/
 3534757,SP,Ouroeste,prefeitura,3482,True,True,fiorilli,correção,http://pm.ouroeste.sp.gov.br:8079/transparencia/,https://www.ouroeste.sp.gov.br/
-3534906,SP,Pacaembu,camara,9063,True,True,site-proprio,endereço,https://transparencia.camarapacaembu.sp.gov.br/filtros-recursoshumanos,https://www.camarapacaembu.sp.gov.br/
-3534906,SP,Pacaembu,prefeitura,,,,site-proprio,correção,https://transparencia.pacaembu.sp.gov.br/home,https://transparencia.pacaembu.sp.gov.br/home
+3534906,SP,Pacaembu,camara,9063,True,True,gcasp,correção,https://transparencia.camarapacaembu.sp.gov.br/filtros-recursoshumanos,https://www.camarapacaembu.sp.gov.br/
+3534906,SP,Pacaembu,prefeitura,,,,gcasp,correção,https://transparencia.pacaembu.sp.gov.br/filtros-recursoshumanos,https://transparencia.pacaembu.sp.gov.br/home
 3535002,SP,Palestina,camara,9086,True,False,outra:asp.srv.br,endereço,https://s140.asp.srv.br/adm.cm.palestina.sp/com.asp.transparencia.wpconsultafuncionario?ExtraParm=%257B%25221%2522%253A%25220014%2522%252C%25222%2522%253A2026%252C%25223%2522%253A3%252C%2522Mes%2522%253A0%252C%252250%2522%253A46%252C%2522124%2522%253A1%252C%2522131%2522%253A1%252C%2522188%2522%253A%2522%2522%257D&TipoRedirecionamento=0,https://www.camarapalestina.sp.gov.br/
 3535002,SP,Palestina,prefeitura,3517,True,True,site-proprio,endereço,http://transparencia.palestina.sp.gov.br:9090/G1?IDMENU=7,https://www.palestina.sp.gov.br/
 3535101,SP,Palmares Paulista,camara,9096,True,False,fiorilli,correção,http://177.39.154.162:8077/transparencia/?AcessoIndividual=LnkServidores,https://www.camarapalmarespaulista.sp.gov.br/newv/
@@ -10344,7 +10344,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3535903,SP,Paranapuã,camara,9164,True,True,site-proprio,endereço,http://45.180.136.182:6767/G1/GA?idMenu=7&idSubMenu=125&tipo=GDP&idTipoGestao=0,https://cmparanapua.sp.gov.br/
 3535903,SP,Paranapuã,prefeitura,3595,True,True,site-proprio,endereço,http://45.180.136.182:6565/G1/GA?idMenu=7&idSubMenu=235&tipo=328&idTipoGestao=0,https://paranapua.sp.gov.br/
 3536000,SP,Parapuã,camara,9170,True,True,interlegis,assinatura,https://www.parapua.sp.leg.br/transparencia/pessoal/quadro-funcional,https://www.parapua.sp.leg.br/
-3536000,SP,Parapuã,prefeitura,3601,True,True,site-proprio,endereço,https://transparencia.parapua.sp.gov.br/compartilhar/resultado/67aa31a6-279b-47f7-897f-b59670728ad4,https://www.parapua.sp.gov.br/
+3536000,SP,Parapuã,prefeitura,3601,True,True,gcasp,correção,https://transparencia.parapua.sp.gov.br/filtros-recursoshumanos,https://www.parapua.sp.gov.br/
 3535705,SP,Paraíso,camara,9146,True,True,fiorilli,correção,http://177.52.27.38:8069/transparencia/,https://www.camaraparaiso.sp.gov.br/home
 3535705,SP,Paraíso,prefeitura,3577,True,True,fiorilli,endereço,http://transparencia.pmparaiso.com.br:8079/Transparencia/,https://www.paraiso.sp.gov.br/
 3536109,SP,Pardinho,camara,9178,True,True,outra:cecam.com.br,correção,http://177.20.167.138:7878/CECAM_TRANSPARENCIA/Shared/wfDashBoard.aspx,https://www.camarapardinho.sp.gov.br/
@@ -10381,10 +10381,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3537305,SP,Penápolis,prefeitura,3734,True,False,site-proprio,endereço,https://www.penapolis.sp.gov.br/arquivos/transparencia_abril_2026_30095522.pdf,https://www.penapolis.sp.gov.br/
 3537404,SP,Pereira Barreto,camara,9314,True,True,fiorilli,endereço,http://187.8.5.218:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.camarapereirabarreto.sp.gov.br/
 3537404,SP,Pereira Barreto,prefeitura,3745,True,True,fiorilli,correção,https://portaldatransparencia.pereirabarreto.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://pereirabarreto.sp.gov.br/
-3537503,SP,Pereiras,camara,9315,True,True,site-proprio,endereço,https://transparencia.camarapereiras.sp.gov.br/resultado-recursoshumanos,https://www.camarapereiras.sp.gov.br/#
-3537503,SP,Pereiras,prefeitura,3746,True,True,site-proprio,endereço,https://transparencia.pereiras.sp.gov.br/filtros-recursoshumanos,https://www.pereiras.sp.gov.br/prefeitura/detalhe-departamento/10/controle-interno/
-3537602,SP,Peruíbe,camara,9325,True,True,site-proprio,endereço,https://transparencia.camaraperuibe.sp.gov.br/compartilhar/resultado/65542786-25c8-4326-999c-b7077959b1f3,https://camaraperuibe.sp.gov.br/
-3537602,SP,Peruíbe,prefeitura,3756,True,True,site-proprio,endereço,https://transparencia.peruibe2.sp.gov.br/filtros-recursoshumanos,https://www.peruibe.sp.gov.br/
+3537503,SP,Pereiras,camara,9315,True,True,gcasp,correção,https://transparencia.camarapereiras.sp.gov.br/filtros-recursoshumanos,https://www.camarapereiras.sp.gov.br/#
+3537503,SP,Pereiras,prefeitura,3746,True,True,gcasp,correção,https://transparencia.pereiras.sp.gov.br/filtros-recursoshumanos,https://www.pereiras.sp.gov.br/prefeitura/detalhe-departamento/10/controle-interno/
+3537602,SP,Peruíbe,camara,9325,True,True,gcasp,correção,https://transparencia.camaraperuibe.sp.gov.br/filtros-recursoshumanos,https://camaraperuibe.sp.gov.br/
+3537602,SP,Peruíbe,prefeitura,3756,True,True,gcasp,correção,https://transparencia.peruibe2.sp.gov.br/filtros-recursoshumanos,https://www.peruibe.sp.gov.br/
 3537701,SP,Piacatu,camara,9335,True,True,fiorilli,correção,http://164.163.239.235:5656/transparenciaCAMARA/,https://camarapiacatu.sp.gov.br/
 3537701,SP,Piacatu,prefeitura,3766,True,True,fiorilli,correção,http://164.163.239.235:5656/transparencia/?AcessoIndividual=LnkServidores,https://piacatu.sp.gov.br/?pag=
 3537800,SP,Piedade,camara,9343,True,True,fora-do-ar,visita,http://45.225.195.14/CAMARA/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.piedade.sp.leg.br/
@@ -10439,8 +10439,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3540309,SP,Pontes Gestal,prefeitura,3926,True,True,fiorilli,correção,http://177.39.87.101:5656/transparencia/#,https://www.pontesgestal.sp.gov.br/
 3540408,SP,Populina,camara,9500,True,False,site-proprio,correção,https://cmpopulina.sp.gov.br,cmpopulina.sp.gov.br
 3540408,SP,Populina,prefeitura,3931,True,True,fiorilli,endereço,http://45.180.136.101:8079/transparencia/?AcessoIndividual=LnkServidores,http://45.180.136.101:6565/
-3540507,SP,Porangaba,camara,9502,True,False,site-proprio,endereço,https://transparencia.camaraporangaba.sp.gov.br/home,https://www.camaraporangaba.sp.gov.br/
-3540507,SP,Porangaba,prefeitura,3933,True,False,site-proprio,endereço,https://transparencia.porangaba.sp.gov.br/home,https://www.porangaba.sp.gov.br/
+3540507,SP,Porangaba,camara,9502,True,False,gcasp,correção,https://transparencia.camaraporangaba.sp.gov.br/filtros-recursoshumanos,https://www.camaraporangaba.sp.gov.br/
+3540507,SP,Porangaba,prefeitura,3933,True,False,gcasp,correção,https://transparencia.porangaba.sp.gov.br/filtros-recursoshumanos,https://www.porangaba.sp.gov.br/
 3540606,SP,Porto Feliz,camara,9530,False,False,site-proprio,endereço,http://200.98.169.8/transparencia/(S(qn5xwwfjf3sngjep3uztbhp4))/Web_SFUNCIONARIOS.aspx,https://www.portofeliz.sp.leg.br/
 3540606,SP,Porto Feliz,prefeitura,3961,True,True,outra:cidade360.cloud,endereço,https://webapp1-portofeliz.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.portofeliz.sp.gov.br/
 3540705,SP,Porto Ferreira,camara,9531,False,False,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/portoferreira.camara.sp/tdaportalclient.aspx?418,https://cmportoferreira.gwlegis.com.br/
@@ -10451,14 +10451,14 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3540804,SP,Potirendaba,prefeitura,3986,False,False,fiorilli,correção,https://transparencia.potirendaba.sp.gov.br:879/transparencia/,https://www.potirendaba.sp.gov.br/
 3539806,SP,Poá,camara,9453,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/poa.camara.sp/tdaportalclient.aspx?418,https://camarapoa.sp.gov.br/
 3539806,SP,Poá,prefeitura,3884,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/poa.prefeitura.sp/TDAPortalClient.aspx?416,https://poa.sp.gov.br/
-3540853,SP,Pracinha,camara,9562,True,True,site-proprio,endereço,https://transparencia.camarapracinha.sp.gov.br/resultado-recursoshumanos,https://www.camarapracinha.sp.gov.br/
-3540853,SP,Pracinha,prefeitura,3993,True,True,site-proprio,endereço,https://transparencia.pracinha.sp.gov.br/filtros-recursoshumanos,https://pracinha.sp.gov.br/
+3540853,SP,Pracinha,camara,9562,True,True,gcasp,correção,https://transparencia.camarapracinha.sp.gov.br/filtros-recursoshumanos,https://www.camarapracinha.sp.gov.br/
+3540853,SP,Pracinha,prefeitura,3993,True,True,gcasp,correção,https://transparencia.pracinha.sp.gov.br/filtros-recursoshumanos,https://pracinha.sp.gov.br/
 3540903,SP,Pradópolis,camara,9566,True,True,site-camara,endereço,https://www.pradopolis.sp.leg.br/transparencia/recursos-humanos/relacao-nominal?mes=4&exercicio=2026&nome=,http://pradopolis.sp.leg.br/
 3540903,SP,Pradópolis,prefeitura,3997,False,False,scpi-terceiros,correção,http://pradopolis.ddns.net:5656/transparencia/?AcessoIndividual=LnkServidores,https://www.pradopolis.sp.gov.br/
 3541000,SP,Praia Grande,camara,9568,True,True,outra:etransparencia.com.br,correção,https://leideacesso.etransparencia.com.br/PraiaGrande.Camara.SP/tdaportalclient.aspx?418,https://www.praiagrande.sp.leg.br/onepage
 3541000,SP,Praia Grande,prefeitura,3999,True,True,outra:etransparencia.com.br,correção,https://leideacesso.etransparencia.com.br/praiagrande.prefeitura.sp/tdaportalclient.aspx?418,https://www2.praiagrande.sp.gov.br/
 3541059,SP,Pratânia,camara,9576,True,False,site-proprio,correção,https://www.camarapratania.sp.gov.br/servidores,
-3541059,SP,Pratânia,prefeitura,4007,True,True,site-proprio,endereço,https://transparencia.pratania.sp.gov.br/filtros-recursoshumanos,https://www.pratania.sp.gov.br/
+3541059,SP,Pratânia,prefeitura,4007,True,True,gcasp,correção,https://transparencia.pratania.sp.gov.br/filtros-recursoshumanos,https://www.pratania.sp.gov.br/
 3541109,SP,Presidente Alves,camara,9579,True,True,site-proprio,endereço,https://camara.presidentealves.sp.gov.br/transparencia/,https://cmpresidentealves.sp.gov.br/
 3541109,SP,Presidente Alves,prefeitura,4010,True,True,fiorilli,correção,https://transparencia.presidentealves.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://www.presidentealves.sp.gov.br/
 3541208,SP,Presidente Bernardes,camara,9580,True,True,fora-do-ar,visita,https://www.camarabernardes.sp.gov.br/index.php,https://www.camarabernardes.sp.gov.br/index.php
@@ -10481,8 +10481,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3541901,SP,Queluz,prefeitura,4073,True,True,outra:geosiap.net.br,endereço,https://pmqueluz.geosiap.net.br/pmqueluz/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://queluz.sp.gov.br
 3542008,SP,Quintana,camara,9650,False,False,fiorilli,endereço,http://transparencia.camaraquintana.sp.gov.br:8079/transparenciaCAMARA/,https://www.camaraquintana.sp.gov.br/
 3542008,SP,Quintana,prefeitura,4081,False,False,fiorilli,correção,http://201.62.65.253:8079/transparencia/,https://www.quintana.sp.gov.br/
-3542107,SP,Rafard,camara,9667,True,True,site-camara,visita,https://transparencia.camararafard.sp.gov.br/resultado-recursoshumanos,https://www.camararafard.sp.gov.br/
-3542107,SP,Rafard,prefeitura,4098,True,False,site-proprio,visita,https://transparencia.rafard.sp.gov.br/home,https://rafard.sp.gov.br/
+3542107,SP,Rafard,camara,9667,True,True,gcasp,correção,https://transparencia.camararafard.sp.gov.br/filtros-recursoshumanos,https://www.camararafard.sp.gov.br/
+3542107,SP,Rafard,prefeitura,4098,True,False,gcasp,correção,https://transparencia.rafard.sp.gov.br/filtros-recursoshumanos,https://rafard.sp.gov.br/
 3542206,SP,Rancharia,camara,9669,False,False,fiorilli,endereço,https://scpi-camara.rancharia.sp.gov.br/transparencia/#,https://www.camararancharia.sp.gov.br/
 3542206,SP,Rancharia,prefeitura,4100,True,True,fiorilli,correção,https://transparencia-prefeitura.rancharia.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://www.rancharia.sp.gov.br/
 3542305,SP,Redenção da Serra,camara,9683,True,True,outra:geosiap.net.br,endereço,https://redencaodaserra.geosiap.net.br/pmredencaodaserra/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://camaraderedencaodaserra.sp.gov.br/
@@ -10491,16 +10491,16 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3542404,SP,Regente Feijó,prefeitura,4119,True,False,outra:cidade360.cloud,endereço,https://webapp1-regentefeijo.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.regentefeijo.sp.gov.br/
 3542503,SP,Reginópolis,camara,9689,True,True,fiorilli,endereço,http://transparencia.reginopolis.sp.gov.br:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarareginopolis.sp.gov.br/
 3542503,SP,Reginópolis,prefeitura,4120,True,False,fiorilli,correção,https://transparencia.reginopolis.sp.gov.br:8080/transparencia/,https://reginopolis.sp.gov.br/
-3542602,SP,Registro,camara,9690,True,True,site-camara,endereço,https://transparencia.registro.sp.leg.br/,https://www.registro.sp.leg.br/
-3542602,SP,Registro,prefeitura,4121,True,False,site-proprio,endereço,https://transparencia.registro.sp.gov.br/compartilhar/resultado/377c9e5d-61b2-425f-b204-69d8fac6bd09,https://registro.sp.gov.br/
+3542602,SP,Registro,camara,9690,True,True,gcasp,correção,https://transparencia.registro.sp.leg.br/filtros-recursoshumanos,https://www.registro.sp.leg.br/
+3542602,SP,Registro,prefeitura,4121,True,False,gcasp,correção,https://transparencia.registro.sp.gov.br/filtros-recursoshumanos,https://registro.sp.gov.br/
 3542701,SP,Restinga,camara,9703,True,True,site-proprio,endereço,https://app.restinga.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa/1/1/2026/TODAS,https://www.camararestinga.sp.gov.br/
 3542701,SP,Restinga,prefeitura,4134,True,True,site-proprio,endereço,https://app.restinga.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa/1/1/2026/TODAS,https://www.restinga.sp.gov.br/
-3542800,SP,Ribeira,camara,9729,True,True,site-proprio,endereço,https://transparencia.camararibeira.sp.gov.br/filtros-recursoshumanos,https://www.camararibeira.sp.gov.br/
-3542800,SP,Ribeira,prefeitura,4160,True,True,site-proprio,endereço,https://transparencia.ribeira.sp.gov.br/filtros-recursoshumanos,https://institucionalribeira.sp.gov.br/
+3542800,SP,Ribeira,camara,9729,True,True,gcasp,correção,https://transparencia.camararibeira.sp.gov.br/filtros-recursoshumanos,https://www.camararibeira.sp.gov.br/
+3542800,SP,Ribeira,prefeitura,4160,True,True,gcasp,correção,https://transparencia.ribeira.sp.gov.br/filtros-recursoshumanos,https://institucionalribeira.sp.gov.br/
 3542909,SP,Ribeirão Bonito,camara,9734,False,False,outra:cr2site.com,endereço,https://cmrb.cr2site.com/folhas-de-pagamento-e-estagiarios/,https://www.cmrb.sp.gov.br/index
 3542909,SP,Ribeirão Bonito,prefeitura,4165,True,True,fiorilli,endereço,http://terminal.ribeiraobonito.sp.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.ribeiraobonito.sp.gov.br/index
-3543006,SP,Ribeirão Branco,camara,9735,True,True,site-proprio,endereço,https://transparencia.camararb.sp.gov.br/home#Recursos-Humanos,https://www.camararb.sp.gov.br/
-3543006,SP,Ribeirão Branco,prefeitura,4166,True,True,site-proprio,endereço,https://transparencia.ribeiraobranco.sp.gov.br/filtros-recursoshumanos,https://ribeiraobranco.sp.gov.br/
+3543006,SP,Ribeirão Branco,camara,9735,True,True,gcasp,correção,https://transparencia.camararb.sp.gov.br/filtros-recursoshumanos,https://www.camararb.sp.gov.br/
+3543006,SP,Ribeirão Branco,prefeitura,4166,True,True,gcasp,correção,https://transparencia.ribeiraobranco.sp.gov.br/filtros-recursoshumanos,https://ribeiraobranco.sp.gov.br/
 3543105,SP,Ribeirão Corrente,camara,9738,True,True,fiorilli,endereço,http://200.146.222.249:8079/transparencia/,https://www.camararibeiraocorrente.sp.gov.br/
 3543105,SP,Ribeirão Corrente,prefeitura,4169,True,False,fiorilli,endereço,http://187.72.128.177:8079/transparencia/,https://www.ribeiraocorrente.sp.gov.br/index
 3543253,SP,Ribeirão Grande,camara,9744,False,False,outra:cecam.com.br,correção,http://177.55.95.54:8082/PORTAL_TRANSPARENCIA/Pages/Geral/wfFolhaPagamento.aspx,https://www.ribeiraogrande.sp.leg.br/
@@ -10517,8 +10517,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3543600,SP,Rifaina,prefeitura,4182,True,True,fiorilli,endereço,http://45.189.205.200:8079/Transparencia/Default.aspx,http://www.rifaina.sp.gov.br/index.php
 3543709,SP,Rincão,camara,9752,True,True,site-proprio,endereço,https://app.camararincao.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa/1/1/2026/TODAS,https://www.camararincao.sp.gov.br/
 3543709,SP,Rincão,prefeitura,4183,True,True,betha,correção,https://transparencia.betha.cloud/#/EXlkhAb9L2exwaUVGCJRvQ==,https://www.rincao.sp.gov.br/
-3543808,SP,Rinópolis,camara,9753,True,True,site-proprio,endereço,https://transparencia.camararinopolis.sp.gov.br/filtros-recursoshumanos,https://camararinopolis.sp.gov.br/
-3543808,SP,Rinópolis,prefeitura,4184,True,True,site-proprio,endereço,https://transparencia.rinopolis.sp.gov.br/compartilhar/resultado/ea8d272c-d500-4bba-a37b-b408fa8e2c51,https://rinopolis.sp.gov.br/
+3543808,SP,Rinópolis,camara,9753,True,True,gcasp,correção,https://transparencia.camararinopolis.sp.gov.br/filtros-recursoshumanos,https://camararinopolis.sp.gov.br/
+3543808,SP,Rinópolis,prefeitura,4184,True,True,gcasp,correção,https://transparencia.rinopolis.sp.gov.br/filtros-recursoshumanos,https://rinopolis.sp.gov.br/
 3543907,SP,Rio Claro,camara,9766,True,False,betha,endereço,https://transparencia.betha.cloud/#/HuO64XT5KTwFqvskWdXe2g==/consulta/335130,https://rioclaro.sp.leg.br/
 3543907,SP,Rio Claro,prefeitura,4197,True,True,outra:etransparencia.com.br,correção,https://transparencia.rioclaro.sp.gov.br/tdaportalclient.aspx?418,https://rioclaro.sp.gov.br/
 3544103,SP,Rio Grande da Serra,camara,9791,True,True,outra:presconinformatica.com.br,endereço,https://gpmodriograndedaserra.presconinformatica.com.br/GPMODRGS/f?p=109:70:3316497520434::NO:RIR::,https://camarargserra.sp.gov.br/
@@ -10539,16 +10539,16 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3544400,SP,Rubiácea,prefeitura,4286,True,True,fiorilli,endereço,http://189.57.227.10:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.rubiacea.sp.gov.br/
 3544608,SP,Sabino,camara,9865,True,False,fiorilli,endereço,http://170.0.48.10:8079/transparenciacamara/,https://www.camarasabino.sp.gov.br/
 3544608,SP,Sabino,prefeitura,4296,True,True,fiorilli,correção,http://170.0.48.10:5656/Transparencia/?AcessoIndividual=LnkServidores,https://www.sabino.sp.gov.br/
-3544707,SP,Sagres,camara,9870,True,False,site-camara,endereço,https://transparencia.sagres.sp.leg.br/resultado-recursoshumanos,https://www.sagres.sp.leg.br/
-3544707,SP,Sagres,prefeitura,4301,True,True,site-proprio,endereço,https://transparencia.sagres.sp.gov.br/resultado-recursoshumanos,https://site.sagres.sp.gov.br/
+3544707,SP,Sagres,camara,9870,True,False,gcasp,correção,https://transparencia.sagres.sp.leg.br/filtros-recursoshumanos,https://www.sagres.sp.leg.br/
+3544707,SP,Sagres,prefeitura,4301,True,True,gcasp,correção,https://transparencia.sagres.sp.gov.br/filtros-recursoshumanos,https://site.sagres.sp.gov.br/
 3544806,SP,Sales,camara,9873,True,True,fiorilli,endereço,http://170.0.48.169:8079/transparenciacamara/Default.aspx?AcessoIndividual=LnkServidores,https://www.camarasales.sp.gov.br/index
 3544806,SP,Sales,prefeitura,4304,True,True,fiorilli,correção,https://transparencia.sales.sp.gov.br/transparencia/,https://transparencia.sales.sp.gov.br/transparencia/
 3544905,SP,Sales Oliveira,camara,9874,False,False,fiorilli,correção,http://189.112.90.177:8079/transparenciacamara/Home.aspx,https://cmso.sp.gov.br/
 3544905,SP,Sales Oliveira,prefeitura,4305,True,True,fiorilli,endereço,http://189.112.90.177:8079/Transparencia/,https://www.salesoliveira.sp.gov.br/
 3545001,SP,Salesópolis,camara,9875,True,True,outra:geosiap.net.br,endereço,https://pmsalesopolis.geosiap.net.br/portal-transparencia/rh/servidores/ativos,https://www.camarasalesopolis.sp.gov.br/
 3545001,SP,Salesópolis,prefeitura,4306,True,True,outra:geosiap.net.br,endereço,https://pmsalesopolis.geosiap.net.br/pmsalesopolis/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://salesopolis.sp.gov.br/
-3545100,SP,Salmourão,camara,9887,True,True,site-camara,endereço,https://transparencia.salmourao.sp.leg.br/filtros-recursoshumanos,https://www.salmourao.sp.leg.br/
-3545100,SP,Salmourão,prefeitura,4318,True,True,site-proprio,endereço,https://transparencia.salmourao.sp.gov.br/filtros-recursoshumanos,https://www.salmourao.sp.gov.br/portal-da-transparencia
+3545100,SP,Salmourão,camara,9887,True,True,gcasp,correção,https://transparencia.salmourao.sp.leg.br/filtros-recursoshumanos,https://www.salmourao.sp.leg.br/
+3545100,SP,Salmourão,prefeitura,4318,True,True,gcasp,correção,https://transparencia.salmourao.sp.gov.br/filtros-recursoshumanos,https://www.salmourao.sp.gov.br/portal-da-transparencia
 3545159,SP,Saltinho,camara,9890,True,True,fiorilli,correção,https://transparencia.saltinho.sp.gov.br:879/transparenciacamara/,https://www.camarasaltinho.sp.gov.br/
 3545159,SP,Saltinho,prefeitura,4321,True,True,fiorilli,correção,https://transparencia.saltinho.sp.gov.br:879/transparencia/Default.aspx,https://www.saltinho.sp.gov.br/index
 3545209,SP,Salto,camara,9891,True,True,outra:giap.com.br,endereço,"https://cmsalto.giap.com.br/ords/cmsalto/f?p=839:8::PESQUISAR:::P8_PESQUISA,P8_CARGO,P8_UNIDADE,P8_DESCRICAO,P8_ORGAO:2,,,GERAL",https://www.camarasalto.sp.gov.br/
@@ -10622,9 +10622,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3548500,SP,Santos,camara,10148,True,True,portaltp,correção,https://cmsantos-sp.portaltp.com.br/consultas/pessoal/,https://www.camarasantos.sp.gov.br/onepage
 3548500,SP,Santos,prefeitura,4579,True,True,santos,correção,https://folha.santos.sp.gov.br/QvAJAXZfc/opendoc.htm?document=TRANSPARENCIA%20-%20SERVIDORES.qvw&anonymous=true&sheet=FOLHA,https://www.santos.sp.gov.br/
 3548401,SP,Santópolis do Aguapeí,camara,10147,True,True,fora-do-ar,visita,https://transparencia.cmsantopolisdoaguapei.sp.gov.br/compartilhar/detalhe/3f60ef0f-6801-4890-8b2d-f5a6188e22da,https://cmsantopolisdoaguapei.sp.gov.br/
-3548401,SP,Santópolis do Aguapeí,prefeitura,4578,True,True,site-proprio,endereço,https://transparencia.santopolisdoaguapei.sp.gov.br/filtros-recursoshumanos,https://www.santopolisdoaguapei.sp.gov.br/
-3551108,SP,Sarapuí,camara,10506,True,True,site-proprio,endereço,https://transparencia.camarasarapui.sp.gov.br/filtros-recursoshumanos,https://www.camarasarapui.sp.gov.br/
-3551108,SP,Sarapuí,prefeitura,4937,True,True,site-proprio,endereço,https://transparencia.sarapui.sp.gov.br/filtros-recursoshumanos,https://sarapui.sp.gov.br/
+3548401,SP,Santópolis do Aguapeí,prefeitura,4578,True,True,gcasp,correção,https://transparencia.santopolisdoaguapei.sp.gov.br/filtros-recursoshumanos,https://www.santopolisdoaguapei.sp.gov.br/
+3551108,SP,Sarapuí,camara,10506,True,True,gcasp,correção,https://transparencia.camarasarapui.sp.gov.br/filtros-recursoshumanos,https://www.camarasarapui.sp.gov.br/
+3551108,SP,Sarapuí,prefeitura,4937,True,True,gcasp,correção,https://transparencia.sarapui.sp.gov.br/filtros-recursoshumanos,https://sarapui.sp.gov.br/
 3551207,SP,Sarutaiá,camara,10508,True,False,outra:transparenciacidadao.com.br,endereço,https://transparenciacidadao.com.br/faces/paginas/rh_novo.xhtml?idCidade=25,https://www.camarasarutaia.sp.gov.br/
 3551207,SP,Sarutaiá,prefeitura,4939,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh_novo.xhtml?idCidade=9,https://www.sarutaia.sp.gov.br/
 3551306,SP,Sebastianópolis do Sul,camara,10520,False,False,site-proprio,correção,https://www.camarasebastianopolisdosul.sp.gov.br/,https://www.camarasebastianopolisdosul.sp.gov.br/
@@ -10685,14 +10685,14 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3549250,SP,São João de Iracema,prefeitura,4701,False,False,site-proprio,endereço,http://138.117.167.182:9090/Content/Arquivos/GDP/2026/maio/55cca680-8f35-4f90-a705-be8cfef0c56f-Relatorio_de_Funcionarios_e_Cargos.pdf,https://saojoaodeiracema.sp.gov.br/
 3549300,SP,São João do Pau d'Alho,camara,10289,True,True,fiorilli,correção,http://187.17.196.151:5656/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarapaudalho.sp.gov.br/
 3549300,SP,São João do Pau d'Alho,prefeitura,4720,True,True,fiorilli,correção,http://187.17.196.151:5656/transparencia/,https://www.paudalho.sp.gov.br/
-3549953,SP,São Lourenço da Serra,camara,10373,True,False,site-proprio,endereço,https://transparencia.cmsls.sp.gov.br/resultado-recursoshumanos,https://cmsls.sp.gov.br/
-3549953,SP,São Lourenço da Serra,prefeitura,4804,True,True,site-proprio,endereço,https://transparencia.saolourencodaserra.sp.gov.br/resultado-recursoshumanos,https://saolourencodaserra.sp.gov.br/novo/
+3549953,SP,São Lourenço da Serra,camara,10373,True,False,gcasp,correção,https://transparencia.cmsls.sp.gov.br/filtros-recursoshumanos,https://cmsls.sp.gov.br/
+3549953,SP,São Lourenço da Serra,prefeitura,4804,True,True,gcasp,correção,https://transparencia.saolourencodaserra.sp.gov.br/filtros-recursoshumanos,https://saolourencodaserra.sp.gov.br/novo/
 3550001,SP,São Luiz do Paraitinga,camara,10386,True,True,betha,endereço,https://transparencia.betha.cloud/#/xBDUapYTe4vYPwogw5mn3w==/consulta/314364,https://www.camarasaoluizdoparaitinga.sp.gov.br/index
 3550001,SP,São Luiz do Paraitinga,prefeitura,4817,True,True,fiorilli,endereço,http://177.124.9.225:8079/transparencia/?AcessoIndividual=LnkServidores,https://saoluizdoparaitinga.sp.gov.br/
 3550100,SP,São Manuel,camara,10390,True,False,outra:softcam.com.br,correção,https://www.camarasaomanuel.sp.gov.br/imprensa/transparencia/Pecas-Orcamentarias/1/0/3012,:
-3550100,SP,São Manuel,prefeitura,4821,True,True,site-proprio,correção,https://transparencia.saomanuel.sp.gov.br/home,
-3550209,SP,São Miguel Arcanjo,camara,10399,True,True,site-proprio,endereço,https://transparencia.camarasma.sp.gov.br/filtros-recursoshumanos,https://www.camarasma.sp.gov.br/
-3550209,SP,São Miguel Arcanjo,prefeitura,4830,True,True,site-proprio,endereço,https://transparencia.saomiguelarcanjo.sp.gov.br/filtros-recursoshumanos,https://www.saomiguelarcanjo.sp.gov.br/
+3550100,SP,São Manuel,prefeitura,4821,True,True,gcasp,correção,https://transparencia.saomanuel.sp.gov.br/filtros-recursoshumanos,
+3550209,SP,São Miguel Arcanjo,camara,10399,True,True,gcasp,correção,https://transparencia.camarasma.sp.gov.br/filtros-recursoshumanos,https://www.camarasma.sp.gov.br/
+3550209,SP,São Miguel Arcanjo,prefeitura,4830,True,True,gcasp,correção,https://transparencia.saomiguelarcanjo.sp.gov.br/filtros-recursoshumanos,https://www.saomiguelarcanjo.sp.gov.br/
 3550308,SP,São Paulo,camara,10421,False,False,saopaulo,correção,https://www.saopaulo.sp.leg.br/transparencia/salarios-abertos/,https://www.saopaulo.sp.leg.br/
 3550308,SP,São Paulo,prefeitura,4852,True,True,saopaulo,correção,https://dados.prefeitura.sp.gov.br/dataset/remuneracao-servidores-prefeitura-de-sao-paulo,https://prefeitura.sp.gov.br/
 3550407,SP,São Pedro,camara,10425,True,False,outra:cidade360.cloud,correção,https://www.camarasaopedro.sp.gov.br/camara/organograma,https://www.camarasaopedro.sp.gov.br/
@@ -10715,7 +10715,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3552700,SP,Tabatinga,prefeitura,5109,True,True,fiorilli,endereço,http://189.20.141.242:8079/Transparencia/?AcessoIndividual=LnkServidores,https://tabatinga.sp.gov.br/index
 3552809,SP,Taboão da Serra,camara,10681,True,True,outra:cecam.com.br,correção,http://transparencia.camarataboao.sp.gov.br/PortaldaTransparencia/Pages/Geral/wfDespesaFolhaPagamentoExibicao.aspx,https://camarataboao.sp.gov.br/
 3552809,SP,Taboão da Serra,prefeitura,5112,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/taboaodaserra.prefeitura.sp/tdaportalclient.aspx?418,https://www.ts.sp.gov.br/
-3552908,SP,Taciba,camara,10689,True,True,site-proprio,endereço,https://transparencia.camarataciba.sp.gov.br/resultado-recursoshumanos,https://www.camarataciba.sp.gov.br/index.php
+3552908,SP,Taciba,camara,10689,True,True,gcasp,correção,https://transparencia.camarataciba.sp.gov.br/filtros-recursoshumanos,https://www.camarataciba.sp.gov.br/index.php
 3552908,SP,Taciba,prefeitura,5120,True,True,fora-do-ar,visita,https://transparencia.taciba.sp.gov.br/recursoshumanosremuneracaoretrato-detalhe-relatorio,https://taciba.sp.gov.br/
 3553005,SP,Taguaí,camara,10692,True,True,fiorilli,correção,http://177.223.98.14:5656/transparenciaCamara/?AcessoIndividual=LnkServidores,https://www.taguai.sp.leg.br/
 3553005,SP,Taguaí,prefeitura,5123,True,True,fiorilli,correção,http://portal.taguai.sp.gov.br:5656/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.taguai.sp.gov.br
@@ -10741,8 +10741,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3553856,SP,Taquarivaí,prefeitura,5173,True,True,fora-do-ar,visita,https://transparencia.taquarivai.sp.gov.br/filtros-recursoshumanos,https://taquarivai.sp.gov.br/
 3553906,SP,Tarabai,camara,10745,True,True,fiorilli,endereço,http://177.91.121.59:8079/transparenciacamara/,https://camaratarabai.sp.gov.br/
 3553906,SP,Tarabai,prefeitura,5176,True,True,fiorilli,correção,http://177.91.121.59:8079/transparencia/,https://tarabai.sp.gov.br/
-3553955,SP,Tarumã,camara,10749,True,True,site-camara,endereço,https://transparencia.taruma.sp.leg.br/filtros-recursoshumanos,https://www.taruma.sp.leg.br/
-3553955,SP,Tarumã,prefeitura,5180,True,True,site-proprio,endereço,https://transparencia.taruma.sp.gov.br/filtros-recursoshumanos,https://www.taruma.sp.gov.br/
+3553955,SP,Tarumã,camara,10749,True,True,gcasp,correção,https://transparencia.taruma.sp.leg.br/filtros-recursoshumanos,https://www.taruma.sp.leg.br/
+3553955,SP,Tarumã,prefeitura,5180,True,True,gcasp,correção,https://transparencia.taruma.sp.gov.br/filtros-recursoshumanos,https://www.taruma.sp.gov.br/
 3554003,SP,Tatuí,camara,10752,True,True,outra:gcaspp.com,correção,https://transparencia.camaratatui.sp.gov.br/home,https://www.camaratatui.sp.gov.br/
 3554003,SP,Tatuí,prefeitura,5183,False,False,gcasp,correção,https://transparencia.tatui.sp.gov.br/filtros-recursoshumanos,https://portal.tatui.sp.gov.br/
 3554102,SP,Taubaté,camara,10754,False,False,outra:geosiap.net.br,correção,https://taubate.geosiap.net.br/pmtaubate/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.camarataubate.sp.gov.br/
@@ -10769,8 +10769,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3554904,SP,Três Fronteiras,prefeitura,5286,True,True,site-proprio,endereço,http://143.0.124.201:6565/Content/Arquivos/GDP/2026/abril/00c4b43b-3b1b-4325-bc23-de833b94e805-FOLHA_DE_PAGAMENTO_ABRIL_2026.pdf,https://tresfronteiras.sp.gov.br/
 3554953,SP,Tuiuti,camara,10882,True,True,outra:cidade360.cloud,endereço,https://webapp1-tuiuti.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camaratuiuti.sp.gov.br/
 3554953,SP,Tuiuti,prefeitura,5313,True,True,outra:cidade360.cloud,endereço,https://webapp1-tuiuti.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://tuiuti.sp.gov.br/
-3555109,SP,Tupi Paulista,camara,10898,True,True,site-proprio,endereço,https://transparencia.camaratupipta.sp.gov.br/resultado-recursoshumanos,www.camaratupipta.sp.gov.br
-3555109,SP,Tupi Paulista,prefeitura,5329,True,True,site-proprio,endereço,https://transparencia.tupipaulista.sp.gov.br/filtros-recursoshumanos,https://www.tupipaulista.sp.gov.br/
+3555109,SP,Tupi Paulista,camara,10898,True,True,gcasp,correção,https://transparencia.camaratupipta.sp.gov.br/filtros-recursoshumanos,www.camaratupipta.sp.gov.br
+3555109,SP,Tupi Paulista,prefeitura,5329,True,True,gcasp,correção,https://transparencia.tupipaulista.sp.gov.br/filtros-recursoshumanos,https://www.tupipaulista.sp.gov.br/
 3555000,SP,Tupã,camara,10889,True,True,fiorilli,endereço,http://sistemas.tupa.sp.gov.br:8079/transparenciaCAMARA/,https://www.camaratupa.sp.gov.br/
 3555000,SP,Tupã,prefeitura,5320,True,True,fiorilli,endereço,http://sistemas.tupa.sp.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://tupa.sp.gov.br/
 3555208,SP,Turiúba,camara,10903,False,False,site-proprio,endereço,http://45.171.141.160:7575/Content/Arquivos/GDP/2025/dezembro/3ab51a5e-3664-41de-9930-769f5b0f8ec9-e8782c46-dc80-4c46-ba2a-3dc577df2721-PUBLICACAO_SALARIOS_E_SUBSIDIOS_-_Copia.pdf,https://www.turiuba.sp.leg.br/
@@ -10783,8 +10783,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3555406,SP,Ubatuba,prefeitura,5355,True,True,outra:presconinformatica.com.br,endereço,https://gpmodubatuba.presconinformatica.com.br/gpmodubt/f?p=104:7:17490256370022:::::,https://www.ubatuba.sp.gov.br/
 3555505,SP,Ubirajara,camara,10927,True,True,outra:transparenciacidadao.com.br,endereço,https://transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=85,https://www.camaraubirajara.sp.gov.br/
 3555505,SP,Ubirajara,prefeitura,5358,True,False,outra:transparenciacidadao.com.br,endereço,https://transparenciacidadao.com.br/faces/paginas/rh_novo.xhtml?idCidade=84,https://www.ubirajara.sp.gov.br/
-3555604,SP,Uchoa,camara,10930,True,True,site-proprio,endereço,https://transparencia.camarauchoa.sp.gov.br/filtros-recursoshumanos,https://www.camarauchoa.sp.gov.br/site/Home-Level_Detail
-3555604,SP,Uchoa,prefeitura,5361,True,True,site-proprio,endereço,https://transparencia.uchoa.sp.gov.br/filtros-recursoshumanos,https://www.uchoa.sp.gov.br/
+3555604,SP,Uchoa,camara,10930,True,True,gcasp,correção,https://transparencia.camarauchoa.sp.gov.br/filtros-recursoshumanos,https://www.camarauchoa.sp.gov.br/site/Home-Level_Detail
+3555604,SP,Uchoa,prefeitura,5361,True,True,gcasp,correção,https://transparencia.uchoa.sp.gov.br/filtros-recursoshumanos,https://www.uchoa.sp.gov.br/
 3555703,SP,União Paulista,camara,10953,True,True,site-proprio,endereço,https://camarauniaopaulista.sp.gov.br/portal/contas_publicas/1/69/0/0/0/0/,https://camarauniaopaulista.sp.gov.br/
 3555703,SP,União Paulista,prefeitura,5384,True,True,site-proprio,endereço,https://uniaopaulista.sp.gov.br/publicos/relaCao_de_cargos_e_salarios_2025_19082124.pdf,https://uniaopaulista.sp.gov.br/
 3555901,SP,Uru,camara,10961,True,False,fiorilli,endereço,http://prefeituradeuru.ddns.net:8079/transparenciaCamara/,https://camarauru.sp.gov.br/?pag=T1RjPU9EZz1PVFU9T0dVPU9HST1PVEE9T0dFPU9HRT0=&idmenu=221

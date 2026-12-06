@@ -1,0 +1,2 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+GO,Santa Cruz de Goiás,camara,5219209,api-documents,coletado,https://transparencia.santacruzdegoias.go.leg.br/api/documents.php?type=servidores,2026-11,12,109,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://transparencia.santacruzdegoias.go.leg.br/

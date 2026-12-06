@@ -29,10 +29,12 @@ CAMINHO = "/transparencia/Colaborador/"
 
 
 def raiz(link: str) -> str:
-    """http(s)://transparencia.<órgão>.eportal.net.br, com o esquema do link (Casa Branca só responde em http)."""
+    """http(s)://transparencia.<órgão>.eportal.net.br, com o esquema do link (Casa Branca só responde em http).
+    O mesmo portal também roda no domínio do órgão (Prefeitura de Mogi Mirim: transparencia.mogimirim.sp.gov.br): aí
+    vale o link que já aponta para a consulta de colaboradores (`/transparencia/Colaborador/...`)."""
     p = urllib.parse.urlsplit((link or "").strip())
     host = p.netloc.lower()
-    if not host.endswith("." + DOMINIO):
+    if not (host.endswith("." + DOMINIO) or (host and p.path.startswith(CAMINHO))):
         raise SemConsulta(f"link fora do ePortal: {link}")
     return f"{p.scheme or 'https'}://{host}"
 

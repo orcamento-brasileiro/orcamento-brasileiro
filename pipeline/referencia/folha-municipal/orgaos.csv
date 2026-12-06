@@ -109,7 +109,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2703007,AL,Ibateguara,prefeitura,2083,True,True,portalal,correção,https://www.ibateguara.al.gov.br/transparencia/servidores/folhas/servidores/,https://www.ibateguara.al.gov.br/
 2703106,AL,Igaci,camara,7706,False,False,fora-do-ar,visita,https://www.igaci.al.leg.br/transparencia/pessoal-e-remuneracao,https://www.igaci.al.leg.br/
 2703106,AL,Igaci,prefeitura,2137,True,True,outra:io.org.br,correção,https://transparencia.igaci.al.gov.br/adm-pagina-dinamica?desSessaoSeo=paginadinamica-010720191555332207-Folha-Salarial-dos-Servidores,https://www.igaci.al.gov.br/
-2703205,AL,Igreja Nova,camara,7720,False,False,outra:kalana.com.br,correção,https://www.kalana.com.br/transparencia/24180473000186/0000/despesas?m=false,https://www.igrejanova.al.leg.br/
+2703205,AL,Igreja Nova,camara,7720,False,False,kalanacnpj,correção,https://www.kalana.com.br/transparencia/24180473000186/0000/servidores?m=false,https://www.igrejanova.al.leg.br/
 2703205,AL,Igreja Nova,prefeitura,2151,True,True,sem-consulta,correção,https://agora.app.br/igreja-nova/transparencia/remuneracao-nominal,https://igrejanova.al.gov.br/
 2703304,AL,Inhapi,camara,7776,True,True,legislativo-al,correção,https://inhapi.al.leg.br/servidores,https://www.inhapi.al.leg.br/
 2703304,AL,Inhapi,prefeitura,2207,True,True,outra:portaldatransparencia.inf.br,endereço,https://portaldatransparencia.inf.br/inhapi/transparencia/index.php?link=36,https://inhapi.al.gov.br/
@@ -2398,6 +2398,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2104503,MA,Governador Archer,camara,7510,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=23071fe8-4b6a-4ace-a697-4bfbedd86bcf,https://cmgovernadorarcher.ma.gov.br/
 2104503,MA,Governador Archer,prefeitura,1941,False,False,outra:webservicesistemas.com.br,correção,https://governadorarcher.ma.gov.br/transparencia,https://governadorarcher.ma.gov.br/
 2104552,MA,Governador Edison Lobão,camara,7513,True,False,funcionariosma,correção,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios,https://cmgovernadoredisonlobao.ma.gov.br/
+2104552,MA,Governador Edison Lobão,prefeitura,1944,True,True,funcionariosma,correção,https://www.governadoredisonlobao.ma.gov.br/servidores-func,https://www.governadoredisonlobao.ma.gov.br/
 2104602,MA,Governador Eugênio Barros,camara,7514,True,True,outra:siganet.net.br,correção,https://transparencia.cmgovernadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,https://cmgovernadoreugeniobarros.ma.gov.br/
 2104602,MA,Governador Eugênio Barros,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.governadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,https://governadoreugeniobarros.ma.gov.br/
 2104628,MA,Governador Luiz Rocha,camara,7517,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=a61317bd-0e5e-4c3a-9594-c9c72bacdd6e,https://cmgovernadorluizrocha.ma.gov.br/
@@ -7370,8 +7371,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2401107,RN,Areia Branca,camara,,,,interlegis,correção,https://www.areiabranca.rn.leg.br:443/,https://www.areiabranca.rn.leg.br:443/
 2401107,RN,Areia Branca,prefeitura,,,,top-solutions-rn,correção,https://pmareiabrancarn.transparencia.topsolutionsrn.com.br/,https://areiabranca.rn.gov.br/
 2401206,RN,Arez,camara,,,,top-solutions-rn,correção,https://cmaresrn.transparencia.topsolutionsrn.com.br/servidores,https://camaramunicipaldearez.rn.gov.br/
-2401206,RN,Arês,prefeitura,377,True,True,sitesg1,correção,https://arez.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://arez.rn.gov.br/index.php
 ,RN,Arês,camara,5946,True,True,top-solutions-rn,endereço,https://cmaresrn.transparencia.topsolutionsrn.com.br/servidores,https://camaramunicipaldearez.rn.gov.br/
+2401206,RN,Arês,prefeitura,377,True,True,sitesg1,correção,https://arez.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://arez.rn.gov.br/index.php
 2400208,RN,Assú,camara,5598,True,True,agili,endereço,https://transparencia.agilicloud.com.br/camassu-rn/pessoal/servidores,https://www.acu.rn.leg.br/
 2400208,RN,Assú,prefeitura,29,True,True,top-solutions-rn,endereço,https://pmassurn.transparencia.topsolutionsrn.com.br/servidores/0000008/2026-04-01T00:00:00/0/2026-01-16T00:00:00,https://assu.rn.gov.br/
 2401453,RN,Baraúna,camara,,,,top-solutions-rn,correção,https://cmbaraunarn.transparencia.topsolutionsrn.com.br/servidores,https://www.barauna.rn.leg.br/
@@ -7383,6 +7384,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2401602,RN,Bento Fernandes,camara,6174,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/camara/bentofernandes/cidadao/servidor,https://www.cmbentofernandes.rn.gov.br/
 2401602,RN,Bento Fernandes,prefeitura,,,,outra:instar.com.br,correção,https://www.bentofernandes.rn.gov.br/,https://www.bentofernandes.rn.gov.br/
 ,RN,Boa Saúde,camara,8087,True,True,outra:portaldcsolucoes.com.br,endereço,https://portaldcsolucoes.com.br/folhacmboasaude/consulta_folhas_list.php?orderby=dAno%3BdMES,https://boasaude.rn.leg.br/
+2405306,RN,Boa Saúde,prefeitura,2518,True,True,top-solutions-rn,correção,https://pmboasaudern.transparencia.topsolutionsrn.com.br/servidores,https://boasaude.rn.gov.br/
 2401651,RN,Bodó,camara,6230,True,True,top-solutions-rn,endereço,https://cmbodorn.transparencia.topsolutionsrn.com.br/servidores?data=05/2026,https://www.bodo.rn.leg.br/
 2401651,RN,Bodó,prefeitura,,,,top-solutions-rn,correção,https://pmbodorn.transparencia.topsolutionsrn.com.br/,https://bodo.rn.gov.br/
 2401701,RN,Bom Jesus,camara,6247,True,True,top-solutions-rn,endereço,https://cmbomjesusrn.transparencia.topsolutionsrn.com.br/servidores,https://camarabomjesus.rn.gov.br/
@@ -11115,5 +11117,3 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1722081,TO,Wanderlândia,prefeitura,5549,True,True,nucleogov,assinatura,https://acessoainformacao.wanderlandia.to.gov.br/cidadao/transparencia/mgservidores,https://wanderlandia.to.gov.br
 1722107,TO,Xambioá,camara,11125,True,True,outra:7focus.inf.br,endereço,https://cmxambioa.7focus.inf.br/cmxambioa/#/portal-transparencia/menu-transparencia/portal-folha-pagamento,https://xambioa.to.leg.br/portal-da-transparencia/
 1722107,TO,Xambioá,prefeitura,5556,True,True,nucleogov,endereço,https://acessoainformacao.xambioa.to.gov.br/cidadao/transparencia/mgservidores,https://xambioa.to.gov.br
-2104552,MA,Governador Edison Lobão,prefeitura,1944,True,True,funcionariosma,correção,https://www.governadoredisonlobao.ma.gov.br/servidores-func,https://www.governadoredisonlobao.ma.gov.br/
-2405306,RN,Boa Saúde,prefeitura,2518,True,True,top-solutions-rn,correção,https://pmboasaudern.transparencia.topsolutionsrn.com.br/servidores,https://boasaude.rn.gov.br/

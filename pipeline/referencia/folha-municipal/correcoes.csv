@@ -3713,3 +3713,4 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 2413508,RN,Serrinha,prefeitura,governo-transparente,https://folha.governotransparente.com.br/241350801,a folha da prefeitura está no Governo Transparente,2026-12-06
 2414456,RN,Triunfo Potiguar,camara,outra:aossoftware.com.br,https://transparencia.aossoftware.com.br:8026/transparencia_cm_triunfo_potiguar/?AcessoIndividual=LnkServidores,o portal da transparência da Câmara é o da AOS Software,2026-12-06
 2805208,SE,Pinhão,prefeitura,agape,https://pinhao.se.gov.br/,o site da prefeitura é da Ágape Sistemas,2026-12-06
+2703205,AL,Igreja Nova,camara,kalanacnpj,https://www.kalana.com.br/transparencia/24180473000186/0000/servidores?m=false,"o link era a página de despesas do portal novo da Kalana (por CNPJ); a de servidores é do robô kalanacnpj",2026-12-06

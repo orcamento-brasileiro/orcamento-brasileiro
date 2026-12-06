@@ -5969,7 +5969,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2201507,PI,Batalha,prefeitura,562,True,True,fora-do-ar,visita,https://transparencia.batalha.pi.gov.br/batalha/servidores,https://batalha.pi.gov.br/batalha
 2201556,PI,Bela Vista do Piauí,camara,6147,True,True,listaservidores,correção,https://belavista.pi.leg.br/listaservidores/,https://belavista.pi.leg.br/
 2201556,PI,Bela Vista do Piauí,prefeitura,578,True,True,fora-do-ar,visita,https://belavistadopiaui.pi.gov.br/belavistadopiaui/servidores,https://transparencia.belavistadopiaui.pi.gov.br/belavistadopiaui/portaldatransparencia
-2201572,PI,Belém do Piauí,camara,6154,False,False,site-camara,endereço,https://transparencia.belemdopiaui.pi.leg.br/servidores,https://www.belemdopiaui.pi.leg.br/
+2201572,PI,Belém do Piauí,camara,6154,False,False,sem-consulta,correção,https://transparencia.belemdopiaui.pi.leg.br/servidores,https://www.belemdopiaui.pi.leg.br/
 2201572,PI,Belém do Piauí,prefeitura,585,True,True,fiorilli,correção,http://scpi.transparencia.belemdopiaui.pi.gov.br/pm-belem-2026/,https://belemdopiaui.pi.gov.br/
 2201606,PI,Beneditinos,camara,6167,True,True,outra:transparenciainstitucional.com.br,endereço,https://beneditinos.transparenciainstitucional.com.br/servidores.php,https://www.beneditinos.pi.leg.br/
 2201606,PI,Beneditinos,prefeitura,598,False,False,fiorilli,correção,https://transparencia.beneditinos.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://beneditinos.pi.gov.br/
@@ -6021,7 +6021,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2202307,PI,Canto do Buriti,prefeitura,1043,True,True,outra:administracaotransparente.com.br,endereço,https://administracaotransparente.com.br/portaltransparencia/faces/v2/recursos_humanos/folha_pagamento_listar.xhtml?p=CANTO_DO_BURITI,https://www.cantodoburiti.pi.gov.br/
 2202455,PI,Capitão Gervásio Oliveira,camara,6644,True,True,sts,assinatura,https://capitaogervasiooliveira.pi.leg.br/capitaogervasiooliveira/servidores,https://capitaogervasiooliveira.pi.leg.br/capitaogervasiooliveira
 2202455,PI,Capitão Gervásio Oliveira,prefeitura,1075,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-capitao-gervasio-oliveira,https://capitaogervasiooliveira.pi.gov.br/
-2202406,PI,Capitão de Campos,camara,6642,False,False,site-camara,endereço,https://transparencia.capitaodecampos.pi.leg.br/servidores,https://capitaodecampos.pi.leg.br/
+2202406,PI,Capitão de Campos,camara,6642,False,False,sem-consulta,correção,https://transparencia.capitaodecampos.pi.leg.br/servidores,https://capitaodecampos.pi.leg.br/
 2202406,PI,Capitão de Campos,prefeitura,1073,True,True,fiorilli,correção,https://scpi.transparencia.capitaodecampos.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://capitaodecampos.pi.gov.br/
 2202505,PI,Caracol,camara,6656,True,True,fiorilli,endereço,https://sistemas.caracol.pi.gov.br:8079/transparencia_Camara/,https://www.caracol.pi.leg.br/
 2202505,PI,Caracol,prefeitura,1087,True,True,fiorilli,endereço,https://sistemas.caracol.pi.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://caracol.pi.gov.br/
@@ -6171,7 +6171,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206001,PI,Marcos Parente,prefeitura,2939,True,True,fora-do-ar,visita,https://transparencia.marcosparente.pi.gov.br/marcosparente/servidores,https://transparencia.marcosparente.pi.gov.br/marcosparente
 2206050,PI,Massapê do Piauí,camara,8556,True,True,sts,assinatura,https://massapedopiaui.pi.leg.br/massapedopiaui/servidores,https://massapedopiaui.pi.gov.br/massapedopiaui/portalnoticias/servicos
 2206050,PI,Massapê do Piauí,prefeitura,2987,True,True,sts,assinatura,https://transparencia.massapedopiaui.pi.gov.br/massapedopiaui/servidores,https://massapedopiaui.pi.gov.br
-2206100,PI,Matias Olímpio,camara,8573,False,False,site-camara,endereço,https://transparencia.matiasolimpio.pi.leg.br/servidores,https://www.matiasolimpio.pi.leg.br/
+2206100,PI,Matias Olímpio,camara,8573,False,False,sem-consulta,correção,https://transparencia.matiasolimpio.pi.leg.br/servidores,https://www.matiasolimpio.pi.leg.br/
 2206100,PI,Matias Olímpio,prefeitura,3004,False,False,site-proprio,correção,https://matiasolimpio.pi.gov.br/transparencia/,https://matiasolimpio.pi.gov.br/
 2206209,PI,Miguel Alves,camara,8622,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadopiaui?token=cb3937227fda160280185469cb4a0faa5af72a84,https://miguelalves.pi.leg.br/
 2206209,PI,Miguel Alves,prefeitura,3053,True,True,fiorilli,correção,https://transparencia.miguelalves.pi.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://miguelalves.pi.gov.br/

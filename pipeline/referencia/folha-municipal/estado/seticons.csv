@@ -1,13 +1,17 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 MT,Rondolândia,camara,5107578,outra:siteseticons.com.br,coletado,04222548000137,2023-07,7,63,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml
+MT,Rondolândia,prefeitura,5107578,outra:siteseticons.com.br,coletado,04221486000149,2026-06,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-06,https://siteseticons.com.br/api/portal/MDQyMjE0ODYwMDAxNDk=/servidores
 PB,Aguiar,prefeitura,2500205,outra:siteseticons.com.br,sem-consulta,,,,0,,"a lista de servidores não mostra valores por pessoa (só nome, cargo e lotação; o portal dá só o total do mês)",2026-12-05,https://siteseticons.com.br/portal/faces/pages/despesa/pessoal.xhtml
 PB,Alagoinha,prefeitura,2500502,outra:siteseticons.com.br,coletado,08926263000138,2023-12,12,12,PREFEITA,,2026-12-05,https://siteseticons.com.br/api/portal/MDg5MjYyNjMwMDAxMzg=/servidores
 PB,Arara,camara,2500908,outra:siteseticons.com.br,sem-consulta,,,,0,,"não achei o código do órgão no portal da Seticons (link, busca por nome e site)",2026-12-05,https://arara.pb.leg.br/
 PB,Areia de Baraúnas,camara,2501153,outra:siteseticons.com.br,coletado,07837470000153,2024-11,12,108,VEREADOR,,2026-12-05,https://siteseticons.com.br/portal/ws/empresa/MDc4Mzc0NzAwMDAxNTM=/pessoal
 PB,Belém,camara,2501906,outra:siteseticons.com.br,sem-consulta,,,,0,,o portal não tem nenhum ano de folha publicado,2026-12-05,https://www.cmbelem.pb.gov.br/
+PB,Boa Ventura,camara,2502102,outra:siteseticons.com.br,coletado,24227373000168,2026-06,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://siteseticons.com.br/api/portal/MjQyMjczNzMwMDAxNjg=/pessoal
 PB,Bonito de Santa Fé,camara,2502409,outra:siteseticons.com.br,sem-consulta,,,,0,,"a página de servidores está vazia, sem nenhum ano (ela só mostra a folha feita no sistema da e-TICons)",2026-12-05,https://siteseticons.com.br/portal/ws/empresa/MTI3MjI0NjgwMDAxNzk=/servidores
 PB,Cacimbas,camara,2503555,outra:siteseticons.com.br,coletado,08579973000139,2020-12,12,108,VEREADOR; VEREADOR-PRESIDENTE,,2026-12-05,https://camaracacimbas.pb.gov.br/
 PB,Cacimbas,prefeitura,2503555,outra:siteseticons.com.br,coletado,01612686000134,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTI2ODYwMDAxMzQ=/servidores
+PB,Caiçara,camara,2503605,outra:siteseticons.com.br,sem-consulta,,,,0,,"a lista de servidores não mostra valores por pessoa (só nome, cargo e lotação; o portal dá só o total do mês)",2026-12-06,https://siteseticons.com.br/api/portal/MDg1ODQxMzgwMDAxOTc=/inicio
+PB,Caiçara,prefeitura,2503605,outra:siteseticons.com.br,coletado,09070624000150,2023-12,12,12,VICE-PREFEITO,,2026-12-06,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml
 PB,Cajazeirinhas,camara,2503753,outra:siteseticons.com.br,coletado,01615254000187,2026-06,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTUyNTQwMDAxODc=/servidores
 PB,Cajazeirinhas,prefeitura,2503753,outra:siteseticons.com.br,coletado,01612687000189,2023-12,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTI2ODcwMDAxODk=/servidores
 PB,Caldas Brandão,camara,2503803,outra:siteseticons.com.br,coletado,12913653000140,2026-08,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://cmcaldasbrandao.pb.gov.br/
@@ -18,6 +22,7 @@ PB,Coremas,camara,2504801,outra:siteseticons.com.br,coletado,01822324000178,2026
 PB,Cuitegi,camara,2505204,outra:siteseticons.com.br,coletado,08583577000185,2026-11,12,108,VEREADOR PRESIDENTE; VEREADORES,,2026-12-05,https://siteseticons.com.br/portal/ws/empresa/MDg1ODM1NzcwMDAxODU=/pessoal
 PB,Cuitegi,prefeitura,2505204,outra:siteseticons.com.br,coletado,08781791000146,2024-10,12,24,PREFEITO(A); VICE PREFEITO,,2026-12-05,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml
 PB,Curral Velho,camara,2505303,outra:siteseticons.com.br,coletado,01367156000178,2024-12,12,108,VEREADOR; VEREADOR - PRESIDENTE,,2026-12-05,http://siteseticons.com.br/portal/ws/empresa/MDEzNjcxNTYwMDAxNzg=
+PB,Curral de Cima,camara,2505279,outra:siteseticons.com.br,sem-consulta,,,,0,,"a página de servidores está vazia, sem nenhum ano (ela só mostra a folha feita no sistema da e-TICons)",2026-12-06,https://siteseticons.com.br/api/portal/MDE2MTYzMzYwMDAxNDY=/servidores
 PB,Curral de Cima,prefeitura,2505279,outra:siteseticons.com.br,sem-consulta,,,,0,,"a lista de servidores não mostra valores por pessoa (só nome, cargo e lotação; o portal dá só o total do mês)",2026-12-05,https://siteseticons.com.br/api/portal/MDE2MTIzNzIwMDAxMzE=/
 PB,Desterro,camara,2505402,outra:siteseticons.com.br,coletado,06072256000190,2016-11,12,96,VEREADOR,,2026-12-05,https://siteseticons.com.br/portal/ws/empresa/MDYwNzIyNTYwMDAxOTA=/inicio
 PB,Desterro,prefeitura,2505402,outra:siteseticons.com.br,coletado,08925968000130,2023-05,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDg5MjU5NjgwMDAxMzA=/servidores
@@ -61,6 +66,7 @@ PB,São José de Caiana,camara,2514305,outra:siteseticons.com.br,coletado,245083
 PB,São José de Caiana,prefeitura,2514305,outra:siteseticons.com.br,coletado,08891541000169,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDg4OTE1NDEwMDAxNjk=/servidores
 PB,São José de Espinharas,camara,2514404,outra:siteseticons.com.br,coletado,24232399000102,2026-06,12,97,VEREADOR (A),,2026-12-05,https://siteseticons.com.br/api/portal/MjQyMzIzOTkwMDAxMDI=/pessoal
 PB,São José de Espinharas,prefeitura,2514404,outra:siteseticons.com.br,coletado,08882730000175,2026-06,12,24,PREFEITO (A); VICE PREFEITO,,2026-12-05,https://siteseticons.com.br/api/portal/MDg4ODI3MzAwMDAxNzU=/pessoal
+PB,São José de Princesa,camara,2514552,outra:siteseticons.com.br,coletado,01698922000187,2026-09,12,108,VEREADOR,,2026-12-06,https://siteseticons.com.br/api/portal/MDE2OTg5MjIwMDAxODc=/servidores
 PB,São José de Princesa,prefeitura,2514552,outra:siteseticons.com.br,coletado,01612684000145,2024-03,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://saojosedeprincesa.pb.gov.br/
 PB,São José do Bonfim,prefeitura,2514602,outra:siteseticons.com.br,coletado,08882862000105,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,http://www.siteseticons.com.br/portal/ws/empresa/MDg4ODI4NjIwMDAxMDU=
 PB,São José do Sabugi,camara,2514701,outra:siteseticons.com.br,sem-consulta,,,,0,,"a lista de servidores não mostra valores por pessoa (só nome, cargo e lotação; o portal dá só o total do mês)",2026-12-05,https://siteseticons.com.br/api/portal/MDIwODQzNDMwMDAxMDc=/pessoal

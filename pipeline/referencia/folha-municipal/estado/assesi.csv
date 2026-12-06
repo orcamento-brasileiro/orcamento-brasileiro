@@ -14,6 +14,7 @@ CE,Aquiraz,prefeitura,2301000,assesi,coletado,https://www.aquiraz.ce.gov.br/recu
 CE,Aracati,prefeitura,2301109,assesi,coletado,https://aracati.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,22,PREFEITO; VICE-PREFEITO,,2026-12-04,https://aracati.ce.gov.br/recursoshumanos.php
 CE,Aracoiaba,camara,2301208,assesi,coletado,https://www.camaraaracoiaba.ce.gov.br/recursoshumanos (novo),2026-09,12,138,VEREADOR,,2026-12-04,https://www.camaraaracoiaba.ce.gov.br/recursoshumanos
 CE,Aracoiaba,prefeitura,2301208,assesi,coletado,https://www.aracoiaba.ce.gov.br/recursoshumanos.php (antigo),2026-09,12,25,PREFEITO MUNICIPAL; VICE - PREFEITO,,2026-12-04,https://www.aracoiaba.ce.gov.br/recursoshumanos.php
+CE,Ararendá,camara,2301257,assesi,sem-consulta,,,,0,,portal Assesi (modelo novo) sem folha normal publicada,2026-12-06,https://www.camaradeararenda.ce.gov.br/folhadepagamento
 CE,Aratuba,prefeitura,2301406,assesi,sem-consulta,,,,0,,"portal Assesi (modelo antigo): a folha não mostra valores, só nome, cargo e setor",2026-12-04,https://www.aratuba.ce.gov.br/folhadepagamento.php
 CE,Assaré,prefeitura,2301604,assesi,coletado,https://www.assare.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,22,PREFEITO; VICE-PREFEITO,,2026-12-04,https://www.assare.ce.gov.br/recursoshumanos.php
 CE,Aurora,camara,2301703,assesi,coletado,https://www.cmaurora.ce.gov.br/recursoshumanos (novo),2026-11,12,132,VEREADOR; VEREADOR PRESIDENTE,,2026-12-04,https://www.cmaurora.ce.gov.br/folhadepagamento.php
@@ -205,6 +206,7 @@ MA,Sambaíba,prefeitura,2109700,assesi,coletado,https://www.sambaiba.ma.gov.br/r
 MA,Santa Luzia do Paruá,prefeitura,2110039,assesi,coletado,https://www.santaluziadoparua.ma.gov.br/recursoshumanos.php (antigo),2026-09,12,24,PREFEITO(A) MUNICIPAL; VICE-PREFEITO(A),,2026-12-04,https://www.santaluziadoparua.ma.gov.br/recursoshumanos
 MA,Santa Quitéria do Maranhão,camara,2110104,assesi,sem-eleitos,https://www.cmsantaquiteria.ma.gov.br/recursoshumanos (novo),2026-09,12,0,,,2026-12-05,https://www.cmsantaquiteria.ma.gov.br/recursoshumanos.php
 MA,São João Batista,camara,2111003,assesi,sem-eleitos,https://www.cmsaojoaobatista.ma.gov.br/recursoshumanos (novo),2026-06,12,0,,,2026-12-05,https://www.cmsaojoaobatista.ma.gov.br/recursoshumanos
+MA,São João do Soter,prefeitura,2111078,assesi,erro,,,,0,,ConnectionError: https://www.saojoaodosoter.ma.gov.br/recursoshumanos.php: sem filtro de mês; Assesi https://www.saojoaodosoter.ma.gov.br/recursoshumanos: 500,2026-12-06,https://www.saojoaodosoter.ma.gov.br/acessoainformacao.php
 MA,São Pedro dos Crentes,camara,2111573,assesi,coletado,https://cmsaopedrodoscrentes.ma.gov.br/recursoshumanos (novo),2026-09,12,96,VEREADOR(A),,2026-12-04,https://cmsaopedrodoscrentes.ma.gov.br/recursoshumanos
 MA,Trizidela do Vale,camara,2112233,assesi,coletado,https://cmtrizideladovale.ma.gov.br/recursoshumanos (novo),2026-10,12,132,VEREADOR,,2026-12-04,https://cmtrizideladovale.ma.gov.br/recursoshumanos
 MA,Trizidela do Vale,prefeitura,2112233,assesi,coletado,https://www.trizideladovale.ma.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.trizideladovale.ma.gov.br/recursoshumanos

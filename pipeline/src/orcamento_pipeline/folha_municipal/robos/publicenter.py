@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import calendar
 import json
+import ssl
 import urllib.parse
 
 from ..comum import SemConsulta
@@ -28,6 +29,11 @@ EMPRESAS = ("outra:publicenter.com.br",)
 EMPRESA = "publicenter"
 POR_PAGINA = 100
 TIPO = "AGE"
+# Câmaras e prefeituras de Minas servem o portal com a cadeia do certificado incompleta (Araporã, 06/12/2026): o urllib
+# não acha o intermediário e recusa. Os dados são públicos e nada é enviado além dos filtros.
+_TLS = ssl.create_default_context()
+_TLS.check_hostname = False
+_TLS.verify_mode = ssl.CERT_NONE
 
 
 def base(link: str) -> str:
@@ -50,7 +56,7 @@ def linhas(resposta: dict, ano: int, mes: int) -> list[dict]:
 
 def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dict]:
     b = base(orgao["link"])
-    s = s or Sessao(cabecalhos={"Accept": "application/json"})
+    s = s or Sessao(cabecalhos={"Accept": "application/json"}, tls=_TLS)
 
     def api(caminho: str, **q):
         st, _, corpo = s.pedir(b + caminho + ("?" + urllib.parse.urlencode(q) if q else ""))

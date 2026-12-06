@@ -99,6 +99,8 @@ def _num(s: str | None) -> float | None:
     if not s:
         return None
     s = re.sub(r"[\s\xa0R$]", "", s)
+    if re.fullmatch(r"-?\d+\.\d{1,2}", s):  # ponto decimal ("6152.23", tabela da Câmara de Pindamonhangaba)
+        return float(s)
     if not re.fullmatch(r"-?[\d.]*\d(,\d+)?", s):
         return None
     return float(s.replace(".", "").replace(",", "."))

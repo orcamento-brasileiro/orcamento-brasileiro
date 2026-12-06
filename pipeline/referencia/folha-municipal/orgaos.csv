@@ -251,7 +251,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1300029,AM,Alvarães,prefeitura,171,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-alvaraes/recursos_humanos/subcategoria/4946,www.alvaraes.am.gov.br
 1300060,AM,Amaturá,camara,5765,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/camara-amatura/recursos-humanos/folha_pagamento,https://camaraamatura.am.gov.br/
 1300060,AM,Amaturá,prefeitura,196,True,True,diretoriodigital,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-amatura/recursos_humanos/folha_pagamento,https://amatura.am.gov.br/
-1300086,AM,Anamã,camara,5786,True,True,site-proprio,endereço,https://cmanama.am.gov.br/servidores-remuneracao,https://cmanama.am.gov.br
+1300086,AM,Anamã,camara,5786,True,True,plenarium,correção,https://cmanama.am.gov.br/servidores-remuneracao,https://cmanama.am.gov.br
 1300086,AM,Anamã,prefeitura,217,True,True,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-anama/recursos-humanos/folha_de_pagamento,https://anama.am.gov.br/
 1300102,AM,Anori,camara,5822,True,False,outra:transparencia-am.com.br,endereço,https://transparencia-am.com.br/a2001g106/,https://camaraanori.am.gov.br/
 1300102,AM,Anori,prefeitura,253,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/anori/t/servidores-publicos,
@@ -261,7 +261,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1300201,AM,Atalaia do Norte,prefeitura,419,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/atalaia-do-norte/t/servidores-publicos#content,https://atalaiadonorte.am.gov.br/transparencia/
 1300300,AM,Autazes,camara,6005,False,False,sem-link,endereço,,
 1300300,AM,Autazes,prefeitura,436,False,False,outra:perseusdata2.com,correção,https://www.perseusdata2.com/pmautazes/servidores/,https://autazes.am.gov.br/
-1300409,AM,Barcelos,camara,6072,True,True,site-proprio,endereço,https://cmbarcelos.am.gov.br/servidores-remuneracao,https://cmbarcelos.am.gov.br/
+1300409,AM,Barcelos,camara,6072,True,True,plenarium,correção,https://cmbarcelos.am.gov.br/servidores-remuneracao,https://cmbarcelos.am.gov.br/
 1300409,AM,Barcelos,prefeitura,503,True,True,outra:transparenciamunicipalaam.org.br,correção,https://transparenciamunicipalaam.org.br/p/barcelos,https://www.barcelos.am.gov.br/
 1300508,AM,Barreirinha,camara,6112,True,False,outra:perseusdata2.com,endereço,https://www.perseusdata2.com/camarabarreirinha/servidores/,https://camarabarreirinha.am.gov.br/
 1300508,AM,Barreirinha,prefeitura,543,True,True,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/pm-barreirinha/servidores_publicos/folha_de_pagamento,https://barreirinha.am.gov.br/
@@ -349,7 +349,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1303601,AM,Santa Isabel do Rio Negro,prefeitura,4409,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/santa-isabel-do-rio-negro/t/servidores-publicos,https://santaisabeldorionegro.am.gov.br/
 1303700,AM,Santo Antônio do Içá,camara,10123,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/santo-antonio-do-ica-camara/t/servidores-publicos,http://www.camarasantoantoniodoica.am.gov.br/
 1303700,AM,Santo Antônio do Içá,prefeitura,4554,False,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/santo-antonio-do-ica,https://prefeiturasantoantoniodoica.org/
-1304005,AM,Silves,camara,10620,False,False,site-proprio,endereço,https://cmsilves.am.gov.br/servidores-remuneracao,https://cmsilves.am.gov.br
+1304005,AM,Silves,camara,10620,False,False,plenarium,correção,https://cmsilves.am.gov.br/servidores-remuneracao,https://cmsilves.am.gov.br
 1304005,AM,Silves,prefeitura,5051,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/download/pdf/eyJpdiI6ImJTd2ZuT3IwdWtVV1lqbjFyQVVEYlE9PSIsInZhbHVlIjoiMFNzbGpmd3Q1dXltbDhPSmNLSE5EUnhDNjk3S1wvQzBYRWtFMEpsVzZZSUpVdkthbFVnY21Ndm4rOTRONmdIT3FPZlVoQ0Y5dlpuQXFBZDJNTjZ1QzljSDVVcCtnS000Rmtub1RxYThRNkRjbFQrQXdCZStOanVaM0tOTTFqZVFseUFTSHdKbXdTRUJjOHVHaXBhSmNvZz09IiwibWFjIjoiZDZlZjBkNDk2MjA1ZmRjNWY3ZjExZmEyYjQ0NzQ1YmEyMTRlNmRiYzMzNzdmZTc2OThiNDUxZjI2NzU1MWUyZSJ9,https://silves.am.gov.br/
 1303809,AM,São Gabriel da Cachoeira,camara,10228,True,False,barco-digital,assinatura,https://saogabrieldacachoeira.am.leg.br/transparencia/servidores,https://saogabrieldacachoeira.am.leg.br/
 1303809,AM,São Gabriel da Cachoeira,prefeitura,4659,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/sao-gabriel-da-cachoeira/t/servidores-publicos,

@@ -1,0 +1,115 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Alfredo Vasconcelos,camara,3101631,ptmg,coletado,https://pt.camaraalfredovasconcelos.mg.gov.br/Folha,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camaraalfredovasconcelos.mg.gov.br/Folha
+MG,Alfredo Vasconcelos,prefeitura,3101631,ptmg,coletado,https://pt.alfredovasconcelos.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://pt.alfredovasconcelos.mg.gov.br/Folha
+MG,Alto Rio Doce,camara,3102100,ptmg,coletado,http://pt.altoriodoce.mg.leg.br/Folha,2026-11,12,109,VEREADOR (A); VEREADOR - PRESIDENTE,,2026-12-06,http://pt.altoriodoce.mg.leg.br/Folha
+MG,Antônio Carlos,camara,3102902,ptmg,coletado,https://pt.antoniocarlos.mg.leg.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.antoniocarlos.mg.leg.br/Folha
+MG,Antônio Carlos,prefeitura,3102902,ptmg,coletado,https://pt.municipioantoniocarlos.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.municipioantoniocarlos.mg.gov.br/Folha
+MG,Barroso,camara,3105905,ptmg,coletado,https://pt.camarabarroso.mg.gov.br/Folha,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camarabarroso.mg.gov.br/Folha
+MG,Barroso,prefeitura,3105905,ptmg,coletado,https://pt.barroso.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.barroso.mg.gov.br/Folha
+MG,Belo Vale,camara,3106408,ptmg,coletado,https://pt.camarabelovale.mg.gov.br/Folha,2026-11,12,112,VEREADOR; VEREADOR PRESIDENTE DA CAMARA,,2026-12-06,https://pt.camarabelovale.mg.gov.br/Folha
+MG,Belo Vale,prefeitura,3106408,ptmg,coletado,https://pt.belovale.mg.gov.br/Folha,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.belovale.mg.gov.br/Folha
+MG,Camacho,camara,3110400,ptmg,coletado,https://transparencia.camaracamacho.mg.gov.br/Folha,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADORES,,2026-12-06,https://transparencia.camaracamacho.mg.gov.br/Folha
+MG,Camacho,prefeitura,3110400,ptmg,coletado,http://pt.camacho.mg.gov.br/Folha,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,http://pt.camacho.mg.gov.br/Folha
+MG,Capela Nova,camara,3112208,ptmg,coletado,http://pt.camaracapelanova.mg.gov.br/Folha,2026-07,12,108,VEREADOR,,2026-12-06,http://pt.camaracapelanova.mg.gov.br/Folha
+MG,Capela Nova,prefeitura,3112208,ptmg,coletado,http://transparencia.capelanova.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,http://transparencia.capelanova.mg.gov.br/Folha
+MG,Caranaíba,camara,3113107,ptmg,coletado,https://pt.camaracaranaiba.mg.gov.br/Folha,2026-05,12,108,VEREADOR,,2026-12-06,https://pt.camaracaranaiba.mg.gov.br/Folha
+MG,Caranaíba,prefeitura,3113107,ptmg,coletado,https://pt.caranaiba.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://pt.caranaiba.mg.gov.br/Folha
+MG,Carandaí,camara,3113206,ptmg,coletado,https://pt.camaracarandai.mg.gov.br/Folha,2026-11,12,120,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camaracarandai.mg.gov.br/Folha
+MG,Carandaí,prefeitura,3113206,ptmg,coletado,http://pt.carandai.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,http://pt.carandai.mg.gov.br/Folha
+MG,Careaçu,camara,3113602,ptmg,coletado,http://pt.careacu.mg.leg.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,http://pt.careacu.mg.leg.br/Folha
+MG,Careaçu,prefeitura,3113602,ptmg,coletado,https://pt.careacu.mg.gov.br/Folha,2026-11,12,24,PREFEITO(A); VICE PREFEITO,,2026-12-06,https://pt.careacu.mg.gov.br/Folha
+MG,Carrancas,camara,3114600,ptmg,coletado,https://pt.camaradecarrancas.mg.gov.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,https://pt.camaradecarrancas.mg.gov.br/Folha
+MG,Carrancas,prefeitura,3114600,ptmg,coletado,https://ptn.carrancas.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://ptn.carrancas.mg.gov.br/Folha
+MG,Casa Grande,camara,3114907,ptmg,coletado,https://pt.camaracasagrande.mg.gov.br/Folha,2025-09,10,81,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,https://pt.camaracasagrande.mg.gov.br/Folha
+MG,Casa Grande,prefeitura,3114907,ptmg,coletado,https://pt.casagrande.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.casagrande.mg.gov.br/Folha
+MG,Catas Altas da Noruega,camara,3115409,ptmg,coletado,https://pt.camaracatasaltasdanoruega.mg.gov.br/Folha,2025-05,5,45,PRESIDENTE DA CÂMARA; VEREADOR (A),,2026-12-06,https://pt.camaracatasaltasdanoruega.mg.gov.br/Folha
+MG,Catas Altas da Noruega,prefeitura,3115409,ptmg,coletado,https://pt.catasaltasdanoruega.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://pt.catasaltasdanoruega.mg.gov.br/Folha
+MG,Conceição da Barra de Minas,camara,3115201,ptmg,coletado,https://pt.camaracbm.mg.gov.br/Folha,2026-11,12,111,VEREADOR,,2026-12-06,https://pt.camaracbm.mg.gov.br/Folha
+MG,Conceição da Barra de Minas,prefeitura,3115201,ptmg,coletado,https://ptn.cbm.mg.gov.br/Folha,2026-10,12,23,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://ptn.cbm.mg.gov.br/Folha
+MG,Conceição dos Ouros,camara,3117801,ptmg,coletado,https://pt.conceicaodosouros.mg.leg.br/Folha,2026-10,12,108,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,https://pt.conceicaodosouros.mg.leg.br/Folha
+MG,Conceição dos Ouros,prefeitura,3117801,ptmg,coletado,https://pt.conceicaodosouros.mg.gov.br/Folha,2026-09,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.conceicaodosouros.mg.gov.br/Folha
+MG,Coronel Xavier Chaves,camara,3119708,ptmg,coletado,https://pt.coronelxavierchaves.mg.gov.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.coronelxavierchaves.mg.gov.br/Folha
+MG,Coronel Xavier Chaves,prefeitura,3119708,ptmg,coletado,https://pt.coronelxavierchaves.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.coronelxavierchaves.mg.gov.br/Folha
+MG,Cristiano Otoni,camara,3120409,ptmg,coletado,http://transparencia.cristianootoni.cam.mg.gov.br/Folha,2026-11,12,109,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://transparencia.cristianootoni.cam.mg.gov.br/Folha
+MG,Cristiano Otoni,prefeitura,3120409,ptmg,coletado,http://transparencia.cristianootoni.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,http://transparencia.cristianootoni.mg.gov.br/Folha
+MG,Descoberto,camara,3121308,ptmg,coletado,https://pt.descoberto.mg.leg.br/Folha,2026-05,12,96,VEREADOR,,2026-12-06,https://pt.descoberto.mg.leg.br/Folha
+MG,Descoberto,prefeitura,3121308,ptmg,coletado,https://pt.descoberto.mg.gov.br/Folha,2026-10,12,24,"AGENTE ADMINISTRAÇÃO 2 (PREFEITO pelo nome, TSE 2024); FARMACEUTICO/BIOQUIMICO NIVEL VI GRAU G (VICE-PREFEITO pelo nome, TSE 2024)",,2026-12-06,https://pt.descoberto.mg.gov.br/Folha
+MG,Desterro de Entre Rios,camara,3121407,ptmg,coletado,http://pt.desterrodeentrerios.cam.mg.gov.br/Folha,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://pt.desterrodeentrerios.cam.mg.gov.br/Folha
+MG,Desterro de Entre Rios,prefeitura,3121407,ptmg,coletado,https://pt.desterrodeentrerios.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.desterrodeentrerios.mg.gov.br/Folha
+MG,Dores de Campos,camara,3123007,ptmg,coletado,http://pt.doresdecampos.cam.mg.gov.br/Folha,2026-10,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://pt.doresdecampos.cam.mg.gov.br/Folha
+MG,Dores de Campos,prefeitura,3123007,ptmg,coletado,https://pt.doresdecampos.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://pt.doresdecampos.mg.gov.br/Folha
+MG,Entre Rios de Minas,camara,3123908,ptmg,coletado,https://pt.entreriosdeminas.mg.leg.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.entreriosdeminas.mg.leg.br/Folha
+MG,Entre Rios de Minas,prefeitura,3123908,ptmg,coletado,https://pt.entreriosdeminas.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.entreriosdeminas.mg.gov.br/Folha
+MG,Estrela Dalva,camara,3124609,ptmg,erro,,,,0,,ConnectionError: http://pt.camaraestreladalva.mg.gov.br/Folha: <urlopen error timed out>,2026-12-06,http://pt.camaraestreladalva.mg.gov.br/Folha
+MG,Guarará,camara,3128501,ptmg,coletado,http://transparencia.guarara.mg.leg.br/Folha,2026-10,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://transparencia.guarara.mg.leg.br/Folha
+MG,Ibituruna,camara,3130002,ptmg,coletado,https://pt.camaraibituruna.mg.gov.br/Folha,2026-11,12,96,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://pt.camaraibituruna.mg.gov.br/Folha
+MG,Ibituruna,prefeitura,3130002,ptmg,coletado,https://pt.ibituruna.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.ibituruna.mg.gov.br/Folha
+MG,Ijaci,prefeitura,3130408,ptmg,coletado,https://transparencia.ijaci.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://transparencia.ijaci.mg.gov.br/Folha
+MG,Ingaí,camara,3130804,ptmg,coletado,https://pt.camaraingai.mg.gov.br/Folha,2026-10,12,120,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camaraingai.mg.gov.br/Folha
+MG,Ingaí,prefeitura,3130804,ptmg,coletado,https://pt.ingai.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-06,https://pt.ingai.mg.gov.br/Folha
+MG,Itaverava,camara,3133907,ptmg,coletado,https://pt.camaraitaverava.mg.gov.br/Folha,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camaraitaverava.mg.gov.br/Folha
+MG,Itaverava,prefeitura,3133907,ptmg,coletado,https://pt.itaverava.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://pt.itaverava.mg.gov.br/Folha
+MG,Itumirim,camara,3134301,ptmg,coletado,https://pt.camaraitumirim.mg.gov.br/Folha,2026-10,12,109,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camaraitumirim.mg.gov.br/Folha
+MG,Itumirim,prefeitura,3134301,ptmg,coletado,http://pt.itumirim.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,http://pt.itumirim.mg.gov.br/Folha
+MG,Itutinga,camara,3134509,ptmg,coletado,http://pt.itutinga.cam.mg.gov.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,http://pt.itutinga.cam.mg.gov.br/Folha
+MG,Itutinga,prefeitura,3134509,ptmg,coletado,https://ptn.itutinga.mg.gov.br/Folha,2026-11,12,23,PREFEITO; VICE-PREFEITO,,2026-12-06,https://ptn.itutinga.mg.gov.br/Folha
+MG,Jeceaba,camara,3135407,ptmg,coletado,http://pt.camarajeceaba.mg.gov.br/Folha,2026-11,12,112,PRESIDENTE DA CAMARA; PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,http://pt.camarajeceaba.mg.gov.br/Folha
+MG,Jeceaba,prefeitura,3135407,ptmg,coletado,http://pt.jeceaba.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,http://pt.jeceaba.mg.gov.br/Folha
+MG,Jequitinhonha,camara,3135803,ptmg,coletado,https://transparencia.camarajequitinhonha.mg.gov.br/Folha,2026-10,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://transparencia.camarajequitinhonha.mg.gov.br/Folha
+MG,Lagoa Dourada,camara,3137403,ptmg,coletado,http://ptn.lagoadourada.mg.leg.br/Folha,2026-11,12,108,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,http://ptn.lagoadourada.mg.leg.br/Folha
+MG,Lagoa Dourada,prefeitura,3137403,ptmg,coletado,http://pt.lagoadourada.mg.gov.br/Folha,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-06,http://pt.lagoadourada.mg.gov.br/Folha
+MG,Luminárias,camara,3138708,ptmg,coletado,http://pt.luminarias.cam.mg.gov.br/Folha,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://pt.luminarias.cam.mg.gov.br/Folha
+MG,Luminárias,prefeitura,3138708,ptmg,coletado,https://pt.luminarias.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.luminarias.mg.gov.br/Folha
+MG,Madre de Deus de Minas,camara,3139102,ptmg,coletado,https://ptn.madrededeusdeminas.cam.mg.gov.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,https://ptn.madrededeusdeminas.cam.mg.gov.br/Folha
+MG,Madre de Deus de Minas,prefeitura,3139102,ptmg,coletado,https://pt.madrededeusdeminas.mg.gov.br/Folha,2026-11,12,17,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.madrededeusdeminas.mg.gov.br/Folha
+MG,Moeda,camara,3142304,ptmg,coletado,https://pt.camaramoeda.mg.gov.br/Folha,2026-10,12,108,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,https://pt.camaramoeda.mg.gov.br/Folha
+MG,Nazareno,camara,3144508,ptmg,coletado,https://pt.camaranazareno.mg.gov.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,https://pt.camaranazareno.mg.gov.br/Folha
+MG,Nazareno,prefeitura,3144508,ptmg,coletado,https://pt.nazareno.mg.gov.br/Folha,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.nazareno.mg.gov.br/Folha
+MG,Pedra Azul,camara,3148707,ptmg,coletado,https://pt.camarapedraazul.mg.gov.br/Folha,2026-10,12,120,VEREADOR,,2026-12-06,https://pt.camarapedraazul.mg.gov.br/Folha
+MG,Pedralva,camara,3149101,ptmg,coletado,https://transparencia.pedralva.mg.leg.br/Folha,2026-11,12,109,VEREADOR,,2026-12-06,https://transparencia.pedralva.mg.leg.br/Folha
+MG,Piedade do Rio Grande,camara,3150307,ptmg,coletado,http://pt.piedadedoriogrande.cam.mg.gov.br/Folha,2026-10,12,109,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://pt.piedadedoriogrande.cam.mg.gov.br/Folha
+MG,Piedade do Rio Grande,prefeitura,3150307,ptmg,coletado,http://ptn.piedadedoriogrande.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,http://ptn.piedadedoriogrande.mg.gov.br/Folha
+MG,Piedade dos Gerais,prefeitura,3150406,ptmg,coletado,https://pt.piedadedosgerais.mg.gov.br/Folha,2026-07,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.piedadedosgerais.mg.gov.br/Folha
+MG,Prados,camara,3152709,ptmg,coletado,https://pt.prados.cam.mg.gov.br/Folha,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.prados.cam.mg.gov.br/Folha
+MG,Prados,prefeitura,3152709,ptmg,coletado,https://pt.prados.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.prados.mg.gov.br/Folha
+MG,Queluzito,camara,3153806,ptmg,coletado,https://pt.camaraqueluzito.mg.gov.br/Folha,2026-06,12,96,VEREADOR,,2026-12-06,https://pt.camaraqueluzito.mg.gov.br/Folha
+MG,Queluzito,prefeitura,3153806,ptmg,coletado,https://pt.queluzito.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.queluzito.mg.gov.br/Folha
+MG,Recreio,camara,3154101,ptmg,coletado,http://transparencia.recreio.mg.leg.br/Folha,2026-10,12,108,VEREADOR(A); VEREADOR(A) PRESIDENTE,,2026-12-06,http://transparencia.recreio.mg.leg.br/Folha
+MG,Resende Costa,camara,3154200,ptmg,coletado,https://pt.camaraderesendecosta.mg.gov.br/Folha,2026-10,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.camaraderesendecosta.mg.gov.br/Folha
+MG,Resende Costa,prefeitura,3154200,ptmg,coletado,https://pt.resendecosta.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.resendecosta.mg.gov.br/Folha
+MG,Ressaquinha,camara,3154408,ptmg,coletado,https://pt.camaraderessaquinha.mg.gov.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,https://pt.camaraderessaquinha.mg.gov.br/Folha
+MG,Ressaquinha,prefeitura,3154408,ptmg,coletado,https://pt.ressaquinha.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.ressaquinha.mg.gov.br/Folha
+MG,Rio Acima,camara,3154804,ptmg,coletado,https://pt.cmrioacima.mg.gov.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.cmrioacima.mg.gov.br/Folha
+MG,Ritápolis,camara,3156106,ptmg,coletado,http://pt.ritapolis.mg.leg.br/Folha,2026-11,12,111,VEREADOR,,2026-12-06,http://pt.ritapolis.mg.leg.br/Folha
+MG,Ritápolis,prefeitura,3156106,ptmg,coletado,https://pt.ritapolis.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.ritapolis.mg.gov.br/Folha
+MG,Santa Bárbara do Tugúrio,camara,3157302,ptmg,coletado,https://pt.cmsantabarbaradotugurio.mg.gov.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.cmsantabarbaradotugurio.mg.gov.br/Folha
+MG,Santa Cruz de Minas,camara,3157336,ptmg,coletado,http://pt.camarasantacruzdeminas.mg.gov.br/Folha,2026-10,12,92,VEREADOR,,2026-12-06,http://pt.camarasantacruzdeminas.mg.gov.br/Folha
+MG,Santa Cruz de Minas,prefeitura,3157336,ptmg,coletado,https://pt.santacruzdeminas.mg.gov.br/Folha,2026-09,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.santacruzdeminas.mg.gov.br/Folha
+MG,Santana de Cataguases,camara,3158409,ptmg,coletado,https://pt.camarasantana.mg.gov.br/Folha,2026-04,12,108,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,https://pt.camarasantana.mg.gov.br/Folha
+MG,Santana de Cataguases,prefeitura,3158409,ptmg,coletado,https://pt.santanadecataguases.mg.gov.br/Folha,2026-11,12,23,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.santanadecataguases.mg.gov.br/Folha
+MG,Santana do Garambéu,camara,3158706,ptmg,coletado,https://pt.santanadogarambeu.cam.mg.gov.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.santanadogarambeu.cam.mg.gov.br/Folha
+MG,Santana do Jacaré,camara,3158805,ptmg,coletado,http://pt.santanadojacare.mg.leg.br/Folha,2026-07,12,109,VEREADOR,,2026-12-06,http://pt.santanadojacare.mg.leg.br/Folha
+MG,Santana do Jacaré,prefeitura,3158805,ptmg,coletado,https://pt.santanadojacare.mg.gov.br/Folha,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://pt.santanadojacare.mg.gov.br/Folha
+MG,Santana dos Montes,camara,3159100,ptmg,coletado,https://pt.camarasantanadosmontes.mg.gov.br/Folha,2026-03,8,72,VEREADOR,,2026-12-06,https://pt.camarasantanadosmontes.mg.gov.br/Folha
+MG,Santana dos Montes,prefeitura,3159100,ptmg,coletado,https://pt.santanadosmontes.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.santanadosmontes.mg.gov.br/Folha
+MG,Senhora dos Remédios,camara,3166204,ptmg,coletado,http://pt.senhoradosremedios.mg.leg.br/Folha,2026-09,12,96,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://pt.senhoradosremedios.mg.leg.br/Folha
+MG,Senhora dos Remédios,prefeitura,3166204,ptmg,coletado,https://transparencia.senhoradosremedios.mg.gov.br/Folha,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://transparencia.senhoradosremedios.mg.gov.br/Folha
+MG,Silveirânia,camara,3167301,ptmg,coletado,https://pt.silveirania.cam.mg.gov.br/Folha,2025-09,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,https://pt.silveirania.cam.mg.gov.br/Folha
+MG,Silvianópolis,camara,3167400,ptmg,coletado,https://transparencia.silvianopolis.mg.leg.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,https://transparencia.silvianopolis.mg.leg.br/Folha
+MG,São Brás do Suaçuí,camara,3160900,ptmg,coletado,http://pt.saobrasdosuacui.cam.mg.gov.br/Folha,2026-07,12,115,VEREADOR,,2026-12-06,http://pt.saobrasdosuacui.cam.mg.gov.br/Folha
+MG,São Francisco de Paula,camara,3161205,ptmg,coletado,http://transparencia.camarasaofranciscodepaula.mg.gov.br/Folha,2026-11,12,109,VEREADOR; VEREADOR (PRESIDENTE),,2026-12-06,http://transparencia.camarasaofranciscodepaula.mg.gov.br/Folha
+MG,São Francisco de Paula,prefeitura,3161205,ptmg,coletado,https://ptn.saofranciscodepaula.mg.gov.br/Folha,2026-10,12,24,PREFEITO MUNICIPAL; VICE - PREFEITO,,2026-12-06,https://ptn.saofranciscodepaula.mg.gov.br/Folha
+MG,São Geraldo,camara,3161502,ptmg,coletado,https://pt.saogeraldo.mg.leg.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.saogeraldo.mg.leg.br/Folha
+MG,São Geraldo,prefeitura,3161502,ptmg,coletado,https://pt.saogeraldo.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.saogeraldo.mg.gov.br/Folha
+MG,São João Nepomuceno,camara,3162906,ptmg,coletado,http://pt.saojoaonepomuceno.mg.leg.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,http://pt.saojoaonepomuceno.mg.leg.br/Folha
+MG,São João del Rei,camara,3162500,ptmg,coletado,https://ptn.camarasaojoaodelrei.mg.gov.br/Folha,2026-11,12,156,VEREADOR; VEREADOR(A),,2026-12-06,https://ptn.camarasaojoaodelrei.mg.gov.br/Folha
+MG,São João del Rei,prefeitura,3162500,ptmg,coletado,https://ptn.saojoaodelrei.mg.gov.br/Folha,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://ptn.saojoaodelrei.mg.gov.br/Folha
+MG,São Tiago,camara,3165008,ptmg,coletado,https://pt.camarasaotiago.mg.gov.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,https://pt.camarasaotiago.mg.gov.br/Folha
+MG,São Tiago,prefeitura,3165008,ptmg,coletado,https://ptn.saotiago.mg.gov.br/Folha,2026-10,12,23,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://ptn.saotiago.mg.gov.br/Folha
+MG,São Vicente de Minas,camara,3165305,ptmg,coletado,https://transparencia.camarasvm.mg.gov.br/Folha,2026-10,12,109,VEREADOR,,2026-12-06,https://transparencia.camarasvm.mg.gov.br/Folha
+MG,Tiradentes,camara,3168804,ptmg,coletado,https://pt.camaratiradentes.mg.gov.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.camaratiradentes.mg.gov.br/Folha
+MG,Tiradentes,prefeitura,3168804,ptmg,coletado,https://ptn.tiradentes.mg.gov.br/Folha,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://ptn.tiradentes.mg.gov.br/Folha
+MG,Visconde do Rio Branco,prefeitura,3172004,ptmg,coletado,https://pt.viscondedoriobranco.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.viscondedoriobranco.mg.gov.br/Folha
+RJ,Carapebus,prefeitura,3300936,ptmg,coletado,https://pt.carapebus.rj.gov.br/Folha,2026-08,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.carapebus.rj.gov.br/Folha
+RJ,Conceição de Macabu,camara,3301405,ptmg,coletado,https://pt.conceicaodemacabu.rj.leg.br/Folha,2026-11,12,156,VEREADOR,,2026-12-06,https://pt.conceicaodemacabu.rj.leg.br/Folha
+RJ,Conceição de Macabu,prefeitura,3301405,ptmg,coletado,https://pt.conceicaodemacabu.rj.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.conceicaodemacabu.rj.gov.br/Folha

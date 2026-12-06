@@ -7551,7 +7551,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2409209,RN,Passagem,camara,9196,True,True,top-solutions-rn,endereço,https://cmpassagemrn.transparencia.topsolutionsrn.com.br/padrao-remuneratorio,https://www.cmpassagem.rn.gov.br/
 2409209,RN,Passagem,prefeitura,3627,True,True,top-solutions-rn,endereço,https://pmpassagemrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://passagem.rn.gov.br/
 2409308,RN,Patu,camara,9221,True,True,outra:lemarq.inf.br,endereço,https://cmpatu.portalfolha.lemarq.inf.br/remuneracoes,https://cmpatu.rn.gov.br/
-2409308,RN,Patu,prefeitura,,,,site-proprio,correção,https://patu.rn.gov.br/#,https://patu.rn.gov.br/
+2409308,RN,Patu,prefeitura,,,,outra:lemarq.inf.br,correção,https://pmpatu.portalfolha.lemarq.inf.br/remuneracoes,https://patu.rn.gov.br/
 2409407,RN,Pau dos Ferros,camara,9228,True,True,top-solutions-rn,endereço,https://cmpauferrosrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://www.camarapaudosferros.rn.gov.br/
 2409407,RN,Pau dos Ferros,prefeitura,3659,True,True,top-solutions-rn,endereço,https://pmpauferrosrn.transparencia.topsolutionsrn.com.br/servidores?data=08/2026,https://paudosferros.rn.gov.br/
 2409506,RN,Pedra Grande,camara,9264,True,True,outra:aossoftware.com.br,endereço,https://ecom.aossoftware.com.br/CM_PEDRAGRANDE/Default.aspx?AcessoIndividual=LnkServidores,https://camarapedragrande.rn.gov.br/
@@ -10486,7 +10486,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3542206,SP,Rancharia,camara,9669,False,False,fiorilli,endereço,https://scpi-camara.rancharia.sp.gov.br/transparencia/#,https://www.camararancharia.sp.gov.br/
 3542206,SP,Rancharia,prefeitura,4100,True,True,fiorilli,correção,https://transparencia-prefeitura.rancharia.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://www.rancharia.sp.gov.br/
 3542305,SP,Redenção da Serra,camara,9683,True,True,outra:geosiap.net.br,endereço,https://redencaodaserra.geosiap.net.br/pmredencaodaserra/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://camaraderedencaodaserra.sp.gov.br/
-3542305,SP,Redenção da Serra,prefeitura,4114,False,False,site-proprio,endereço,https://redencaodaserra.sp.gov.br/transparencia-municipal/recursos-humanos,https://www.redencaodaserra.sp.gov.br/
+3542305,SP,Redenção da Serra,prefeitura,4114,False,False,outra:geosiap.net.br,correção,https://redencaodaserra.geosiap.net.br/pmredencaodaserra/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.redencaodaserra.sp.gov.br/
 3542404,SP,Regente Feijó,camara,9688,True,True,outra:cidade360.cloud,endereço,https://webapp1-regentefeijo.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camararegentefeijo.sp.gov.br/
 3542404,SP,Regente Feijó,prefeitura,4119,True,False,outra:cidade360.cloud,endereço,https://webapp1-regentefeijo.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.regentefeijo.sp.gov.br/
 3542503,SP,Reginópolis,camara,9689,True,True,fiorilli,endereço,http://transparencia.reginopolis.sp.gov.br:8079/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarareginopolis.sp.gov.br/
@@ -10756,7 +10756,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3554508,SP,Tietê,camara,10800,False,False,outra:etransparencia.com.br,correção,https://leideacesso.etransparencia.com.br/tiete.camara.sp/tdaportalclient.aspx?418,https://www.camaratiete.sp.gov.br/
 3554508,SP,Tietê,prefeitura,5231,False,False,outra:etransparencia.com.br,endereço,"https://leideacesso.etransparencia.com.br/tiete.prefeitura.sp/Portal/Dash.html?2,159,96,1",https://www.tiete.sp.gov.br/diario-oficial
 3554607,SP,Timburi,camara,10810,True,False,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=26,https://www.camaratimburi.sp.gov.br/?pag=
-3554607,SP,Timburi,prefeitura,5241,True,True,site-proprio,endereço,https://www.timburi.sp.gov.br/,https://www.timburi.sp.gov.br/
+3554607,SP,Timburi,prefeitura,5241,True,True,outra:transparenciacidadao.com.br,correção,https://www.transparenciacidadao.com.br/faces/paginas/rh_novo.xhtml?idCidade=10,https://www.timburi.sp.gov.br/
 3554656,SP,Torre de Pedra,camara,10832,True,False,outra:cecam.com.br,correção,http://192.141.225.147/TRANSPARENCIA_TORREDEPEDRA_CM/Shared/wfDashBoard.aspx,https://www.camaratorredepedra.sp.gov.br/index2.php?pag=
 3554656,SP,Torre de Pedra,prefeitura,5263,True,True,fora-do-ar,visita,http://45.233.213.106/transparencia_torredepedra/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.torredepedra.sp.gov.br/
 3554706,SP,Torrinha,camara,10834,True,False,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.cm.torrinha.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuJ_JdTXjeBY5Nz0JFcSZ2UqB3zuoibLXhHovZ2YuNP3M,https://www.camaratorrinha.sp.gov.br/?pag=

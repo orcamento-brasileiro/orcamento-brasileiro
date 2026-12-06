@@ -5574,7 +5574,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2601003,PE,Angelim,prefeitura,237,True,True,fora-do-ar,visita,http://162.214.186.142:16444/transparencia/angelim/prefeitura/remuneracao.faces,https://angelim.pe.gov.br/
 2601102,PE,Araripina,camara,5918,True,True,fora-do-ar,visita,https://www.araripina.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.araripina.pe.leg.br/
 2601102,PE,Araripina,prefeitura,349,True,True,e-publica,endereço,https://transparencia.e-publica.net/epublica-portal/#/araripina/portal/gestaoDePessoal/servidoresTable,https://www.araripina.pe.gov.br/
-2601052,PE,Araçoiaba,camara,5873,True,True,site-proprio,endereço,http://162.214.186.142:16444/transparencia/aracoiaba/camara/remuneracaodosservidores.faces,https://aracoiaba.pe.leg.br/
+2601052,PE,Araçoiaba,camara,5873,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/aracoiaba/camara/remuneracaodosservidores.faces,https://aracoiaba.pe.leg.br/
 2601052,PE,Araçoiaba,prefeitura,304,True,True,outra:portaldatransparencia.inf.br,endereço,https://portaldatransparencia.inf.br/aracoiaba/transparencia/index.php?link=40,https://aracoiaba.pe.gov.br/
 2601201,PE,Arcoverde,camara,5933,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=666&mgmenu=21018,https://www.arcoverde.pe.leg.br/
 2601201,PE,Arcoverde,prefeitura,364,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=96&mgmenu=21020,https://cloud.tenosoft.com.br/portal/pt_conexao/pt_conexao.php?appURL=p_index&entidade=96
@@ -5616,7 +5616,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2603009,PE,Cabrobó,prefeitura,831,True,True,idata,assinatura,https://cabrobo.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=1&ano=2026,https://cabrobo.pe.gov.br/
 2603108,PE,Cachoeirinha,camara,6422,True,True,fora-do-ar,visita,https://transparencia.cachoeirinha.pe.leg.br/app/pe/cachoeirinha/2/servidores/remuneracao-dos-servidores,https://cachoeirinha.pe.leg.br/
 2603108,PE,Cachoeirinha,prefeitura,853,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=120&mgmenu=21020,https://cloud.tenosoft.com.br/portal/pt_conexao/pt_conexao.php?appURL=p_index&entidade=120
-2603207,PE,Caetés,camara,6439,True,True,site-proprio,endereço,http://162.214.186.142:16444/transparencia/caetes/camara/remuneracaodosservidores.faces,https://camaracaetes.pe.gov.br/
+2603207,PE,Caetés,camara,6439,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/caetes/camara/remuneracaodosservidores.faces,https://camaracaetes.pe.gov.br/
 2603207,PE,Caetés,prefeitura,870,True,True,outra:tecnosolutions.inf.br,endereço,https://www.tecnosolutions.inf.br/transparencia/caetes/prefeitura/remuneracao.faces,https://caetes.pe.gov.br/
 2603405,PE,Calumbi,camara,6481,True,True,idata,assinatura,https://calumbi.pe.leg.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=1&ano=2026,https://calumbi.pe.leg.br
 2603405,PE,Calumbi,prefeitura,912,True,True,idata,assinatura,https://calumbi.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=&ano=2026,https://calumbi.pe.gov.br
@@ -5634,13 +5634,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2603801,PE,Capoeiras,prefeitura,1083,False,False,idata,correção,https://capoeiras.pe.gov.br/transparencia/categoria/educacao,https://capoeiras.pe.gov.br/
 2603926,PE,Carnaubeira da Penha,camara,6711,True,True,idata,assinatura,https://carnaubeiradapenha.pe.leg.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=1&ano=2026,https://carnaubeiradapenha.pe.leg.br/
 2603926,PE,Carnaubeira da Penha,prefeitura,1142,True,True,idata,assinatura,https://carnaubeiradapenha.pe.gov.br/transparencia/servidores/folha-pagamentos/listarServidores?ug-codigo=2&ano=2026,https://carnaubeiradapenha.pe.gov.br/
-2603900,PE,Carnaíba,camara,6707,True,True,site-proprio,endereço,https://transparencia.camaradecarnaiba.pe.gov.br/publico/pessoal,https://camaradecarnaiba.pe.gov.br/
+2603900,PE,Carnaíba,camara,6707,True,True,publicopessoal,correção,https://transparencia.camaradecarnaiba.pe.gov.br/publico/pessoal,https://camaradecarnaiba.pe.gov.br/
 2603900,PE,Carnaíba,prefeitura,1138,True,True,idata,assinatura,https://carnaiba.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=7&ano=2026,https://carnaiba.pe.gov.br
 2604007,PE,Carpina,camara,6716,True,True,outra:tabsassessoria.com.br,endereço,http://pmcarpina.tabsassessoria.com.br:8891/transparenciacamara/Default.aspx?AcessoIndividual=LnkServidores,https://carpina.pe.leg.br/
 2604007,PE,Carpina,prefeitura,1147,True,True,outra:tabsassessoria.com.br,endereço,https://pmcarpina.tabsassessoria.com.br:10041/transparencia/?AcessoIndividual=LnkServidores,https://www.carpina.pe.gov.br
 2604106,PE,Caruaru,camara,6720,False,False,caruaru,correção,https://transparencia.caruaru.pe.leg.br/folha,https://www.caruaru.pe.leg.br/
 2604106,PE,Caruaru,prefeitura,1151,True,True,e-publica,assinatura,https://caruaru.pe.gov.br/portal-da-transparencia/quadro-funcional/,https://caruaru.pe.gov.br/
-2604155,PE,Casinhas,camara,6734,True,True,site-proprio,endereço,http://162.214.186.142:16444/transparencia/casinhas/camara/remuneracao.faces,https://casinhas.pe.leg.br/v1/#
+2604155,PE,Casinhas,camara,6734,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/casinhas/camara/remuneracao.faces,https://casinhas.pe.leg.br/v1/#
 2604155,PE,Casinhas,prefeitura,1165,True,True,publicsoft,assinatura,https://casinhas.pe.gov.br/transparencia/folha-de-pagamento-assistencia/,https://casinhas.pe.gov.br/
 2604205,PE,Catende,camara,6756,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=128&mgmenu=21020,https://www.catende.pe.leg.br/
 2604205,PE,Catende,prefeitura,1187,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=420&mgmenu=21020,https://catende.pe.gov.br
@@ -5687,11 +5687,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2606101,PE,Glória do Goitá,prefeitura,1915,True,True,fora-do-ar,visita,https://transparencia.gloriadogoita.pe.gov.br/app/pe/gloria-do-goita/1/servidores/remuneracao-dos-servidores,https://www.gloriadogoita.pe.gov.br/
 2606200,PE,Goiana,camara,7489,True,True,fiorilli,correção,http://45.237.219.18:5656/Transparencia/?AcessoIndividual=LnkServidores,https://portal.goiana.pe.leg.br/
 2606200,PE,Goiana,prefeitura,1920,True,True,outra:cegep.inf.br,endereço,https://gestao.cegep.inf.br:29901/Transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://goiana.pe.gov.br/
-2606309,PE,Granito,camara,7530,True,True,site-camara,endereço,https://www.granito.pe.leg.br/transparencia/recursos-humanos/remuneracao?utm_source=chatgpt.com,https://www.granito.pe.leg.br/
-2606309,PE,Granito,prefeitura,1961,True,True,site-proprio,endereço,https://www.granito.pe.gov.br/transparencia/recursos-humanos/remuneracao,https://www.granito.pe.gov.br/
+2606309,PE,Granito,camara,7530,True,True,inertiape,correção,https://www.granito.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.granito.pe.leg.br/
+2606309,PE,Granito,prefeitura,1961,True,True,inertiape,correção,https://www.granito.pe.gov.br/transparencia/recursos-humanos/remuneracao,https://www.granito.pe.gov.br/
 2606408,PE,Gravatá,camara,7535,True,True,fora-do-ar,visita,https://transparencia.gravata.pe.leg.br/app/pe/gravata/2/servidores/remuneracao-dos-servidores,https://www.gravata.pe.leg.br/
 2606408,PE,Gravatá,prefeitura,1966,True,True,fora-do-ar,visita,https://transparencia.gravata.pe.gov.br/app/pe/gravata/1/servidores/remuneracao-dos-servidores,https://gravata.pe.gov.br/
-2606507,PE,Iati,camara,7647,True,True,site-proprio,endereço,http://162.214.186.142:16444/transparencia/iati/camara/remuneracao.faces,https://camaraiati.pe.gov.br/
+2606507,PE,Iati,camara,7647,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/iati/camara/remuneracao.faces,https://camaraiati.pe.gov.br/
 2606507,PE,Iati,prefeitura,2078,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=43&mgmenu=21019,https://cloud.tenosoft.com.br/portal/pt_conexao/pt_conexao.php?appURL=p_index&entidade=43
 2606606,PE,Ibimirim,camara,7668,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=151&mgmenu=21018,https://www.ibimirim.pe.leg.br/
 2606606,PE,Ibimirim,prefeitura,2099,True,True,fora-do-ar,visita,https://transparencia.ibimirim.pe.gov.br/app/pe/ibimirim/1/servidores/remuneracao-dos-servidores,https://ibimirim.pe.gov.br/
@@ -5699,7 +5699,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2606705,PE,Ibirajuba,prefeitura,2109,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/fol2_RemuneracaoNominalServidor/fol2_RemuneracaoNominalServidor.php,https://ibirajuba.pe.gov.br/
 2606804,PE,Igarassu,camara,7716,True,True,outra:transparenciamunicipal.online,endereço,https://igarassu.pe.transparenciamunicipal.online/app/pe/igarassu/2/servidores/remuneracao-dos-servidores,https://www.igarassu.pe.leg.br/
 2606804,PE,Igarassu,prefeitura,2147,True,True,outra:transparenciagovernamental.com.br,endereço,https://transparenciagovernamental.com.br/ui/#/igarassu/detail/recursos-humanos/folha-de-pagamento-relacao-nominal-dos-servidores,https://igarassu.pe.gov.br/#
-2606903,PE,Iguaracy,camara,7726,True,True,site-camara,endereço,https://transparencia.iguaracy.pe.leg.br/publico/pessoal,https://iguaracy.pe.leg.br/
+2606903,PE,Iguaracy,camara,7726,True,True,publicopessoal,correção,https://transparencia.iguaracy.pe.leg.br/publico/pessoal,https://iguaracy.pe.leg.br/
 2606903,PE,Iguaracy,prefeitura,2157,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=4&p_i=40&p_t=0,https://www.iguaracy.pe.gov.br/#gsc.tab=0
 2607604,PE,Ilha de Itamaracá,camara,7736,True,True,fora-do-ar,visita,https://transparencia.ilhadeitamaraca.pe.leg.br/app/pe/itamaraca/2/servidores/remuneracao-dos-servidores,https://www.ilhadeitamaraca.pe.leg.br/
 2607604,PE,Ilha de Itamaracá,prefeitura,2167,True,True,municipio-online,assinatura,https://ilhadeitamaraca.pe.gov.br/transparencia/recursos-humanos,https://ilhadeitamaraca.pe.gov.br/
@@ -5711,7 +5711,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2607208,PE,Ipojuca,prefeitura,2240,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.ipojuca.pe/servlet/wppessoalconsulta?,https://s2.asp.srv.br/etransparencia.pm.ipojuca.pe/servlet/portal
 2607307,PE,Ipubi,camara,7817,True,True,fora-do-ar,visita,https://www.ipubi.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.ipubi.pe.leg.br/
 2607307,PE,Ipubi,prefeitura,2248,True,True,outra:mdinfor.com.br,endereço,https://mdinfor.com.br/espelhorh/folhapub/index.php,https://www.ipubi.pe.gov.br/2026/
-2607406,PE,Itacuruba,camara,7869,True,True,site-camara,endereço,https://transparencia.itacuruba.pe.leg.br/publico/pessoal,https://itacuruba.pe.leg.br/
+2607406,PE,Itacuruba,camara,7869,True,True,publicopessoal,correção,https://transparencia.itacuruba.pe.leg.br/publico/pessoal,https://itacuruba.pe.leg.br/
 2607406,PE,Itacuruba,prefeitura,2300,True,True,idata,assinatura,https://itacuruba.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=3&ano=2026,https://itacuruba.pe.gov.br/
 2607653,PE,Itambé,camara,7910,True,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=079002&ctx=079002&Tab=2&isModal=false,
 2607653,PE,Itambé,prefeitura,2341,True,True,outra:systemainformatica.com.br,endereço,https://sgrh2.systemainformatica.com.br/ui/#/relatorio/public/remuneracoes/pmitambe,https://itambe.pe.gov.br/
@@ -5719,7 +5719,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2607703,PE,Itapetim,prefeitura,2369,True,True,idata,assinatura,https://itapetim.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=1&ano=2026,https://itapetim.pe.gov.br/
 2607752,PE,Itapissuma,camara,7952,True,True,fora-do-ar,visita,https://transparencia.itapissuma.pe.leg.br/app/pe/itapissuma/2,https://transparencia.itapissuma.pe.leg.br/app/pe/itapissuma/2
 2607752,PE,Itapissuma,prefeitura,2383,True,True,fora-do-ar,visita,https://transparencia.itapissuma.pe.leg.br/app/pe/itapissuma/1/servidores/remuneracao-dos-servidores,https://itapissuma.pe.gov.br/
-2607802,PE,Itaquitinga,camara,7972,True,True,site-proprio,endereço,http://162.214.186.142:16444/transparencia/itaquitinga/camara/remuneracaodosservidores.faces,https://itaquitinga.pe.leg.br/
+2607802,PE,Itaquitinga,camara,7972,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/itaquitinga/camara/remuneracaodosservidores.faces,https://itaquitinga.pe.leg.br/
 2607802,PE,Itaquitinga,prefeitura,2403,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php,https://www.itaquitinga.pe.gov.br/
 2607505,PE,Itaíba,camara,7884,True,True,outra:tenosoft.com.br,correção,https://cloud.tenosoft.com.br/portal/pt_conexao/pt_conexao.php?appURL=p_index&entidade=59,https://www.itaiba.pe.leg.br/
 2607505,PE,Itaíba,prefeitura,2315,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=55&mgmenu=21020,itaiba.pe.gov.br
@@ -5825,7 +5825,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2612000,PE,Sairé,prefeitura,4302,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/,https://saire.pe.gov.br/
 2612109,PE,Salgadinho,camara,9877,True,True,logicaapp,correção,https://transparencia.salgadinho.pe.leg.br/folha.php,https://www.salgadinho.pe.leg.br/
 2612109,PE,Salgadinho,prefeitura,4308,True,True,logicaapp,correção,https://transparenciapm.salgadinho.pe.gov.br/folha.php,https://salgadinho.pe.gov.br/
-2612208,PE,Salgueiro,camara,9882,True,True,site-camara,endereço,https://www.salgueiro.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.bing.com/ck/a?!&&p=837dd5c6ef4e01fa9c34d5f9cfbc6b9af4314b37262160772abc40952edc2324JmltdHM9MTc3NzkzOTIwMA&ptn=3&ver=2&hsh=4&fclid=051be17b-6578-66d6-0c0c-f63064a16724&psq=camara+municipal+salgueiro-pe&u=a1aHR0cHM6Ly93d3cuc2FsZ3VlaXJvLnBlLmxlZy5ici8
+2612208,PE,Salgueiro,camara,9882,True,True,inertiape,correção,https://www.salgueiro.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.bing.com/ck/a?!&&p=837dd5c6ef4e01fa9c34d5f9cfbc6b9af4314b37262160772abc40952edc2324JmltdHM9MTc3NzkzOTIwMA&ptn=3&ver=2&hsh=4&fclid=051be17b-6578-66d6-0c0c-f63064a16724&psq=camara+municipal+salgueiro-pe&u=a1aHR0cHM6Ly93d3cuc2FsZ3VlaXJvLnBlLmxlZy5ici8
 2612208,PE,Salgueiro,prefeitura,4313,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php,https://www.salgueiro.pe.gov.br/
 2612307,PE,Saloá,camara,9888,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=&p_i=6&p_t=1,https://saloa.pe.leg.br/
 2612307,PE,Saloá,prefeitura,4319,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=8&p_i=23&p_t=0,https://saloa.pe.gov.br/
@@ -5839,7 +5839,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2612505,PE,Santa Cruz do Capibaribe,prefeitura,4378,True,True,outra:transparenciamunicipal.online,endereço,https://santacruzdocapibaribe.pe.transparenciamunicipal.online/app/pe/santa-cruz-do-capibaribe/1/servidores/remuneracao-dos-servidores,https://www.santacruzdocapibaribe.pe.gov.br/
 2612554,PE,Santa Filomena,camara,9961,True,True,idata,assinatura,https://santafilomena.pe.leg.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=2&ano=2026,https://santafilomena.pe.leg.br/
 2612554,PE,Santa Filomena,prefeitura,4392,True,True,fora-do-ar,visita,https://transparencia.santafilomena.pe.gov.br/app/pe/santa-filomena/1/servidores/remuneracao-dos-servidores,https://santafilomena.pe.gov.br/
-2612604,PE,Santa Maria da Boa Vista,camara,10000,True,True,site-camara,endereço,https://santamariadaboavista.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://santamariadaboavista.pe.leg.br/
+2612604,PE,Santa Maria da Boa Vista,camara,10000,True,True,inertiape,correção,https://santamariadaboavista.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://santamariadaboavista.pe.leg.br/
 2612604,PE,Santa Maria da Boa Vista,prefeitura,4431,True,True,fiorilli,endereço,http://sistemas-smbv.ddns.net:8079/transparencia/?AcessoIndividual=LnkServidores,https://santamariadaboavista.pe.gov.br/
 2612703,PE,Santa Maria do Cambucá,camara,10006,True,True,logicaapp,correção,https://transparencia.santamariadocambuca.pe.leg.br/folha.php,https://santamariadocambuca.pe.leg.br/
 2612703,PE,Santa Maria do Cambucá,prefeitura,4437,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=682&mgmenu=21020,https://www.santamariadocambuca.pe.gov.br/
@@ -5849,7 +5849,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2613909,PE,Serra Talhada,prefeitura,5020,True,True,idata,assinatura,https://serratalhada.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=&ano=2023,https://serratalhada.pe.gov.br/
 2614006,PE,Serrita,camara,10593,True,True,outra:naap.app.br,endereço,https://naap2.naap.app.br:885/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.serrita.pe.leg.br/
 2614006,PE,Serrita,prefeitura,5024,True,True,outra:naap.app.br,endereço,https://naap2.naap.app.br:885/transparencia/?AcessoIndividual=LnkServidores,https://www.serrita.pe.gov.br/
-2614105,PE,Sertânia,camara,10597,True,True,site-camara,endereço,https://www.sertania.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.sertania.pe.leg.br/
+2614105,PE,Sertânia,camara,10597,True,True,inertiape,correção,https://www.sertania.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://www.sertania.pe.leg.br/
 2614105,PE,Sertânia,prefeitura,5028,True,True,idata,assinatura,https://sertania.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=1&ano=2026,https://www.sertania.pe.gov.br/
 2614204,PE,Sirinhaém,camara,10632,True,True,logicaapp,correção,https://transparencia.sirinhaem.pe.leg.br/folha.php?ano=2023,https://sirinhaem.pe.leg.br/
 2614204,PE,Sirinhaém,prefeitura,5063,True,True,fora-do-ar,visita,https://transparencia.sirinhaem.pe.gov.br/app/pe/sirinhaem/1/publicacoes-servidor?do_search=1&tipo_ato_oficial=84,https://sirinhaem.pe.gov.br
@@ -5875,7 +5875,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2613206,PE,São João,prefeitura,4680,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=8&p_i=12&p_t=0,http://www.saojoao.pe.gov.br/
 2613701,PE,São Lourenço da Mata,camara,10372,True,True,fora-do-ar,visita,https://transparencia.saolourencodamata.pe.leg.br/app/pe/sao-lourenco-da-mata/2/servidores/remuneracao-dos-servidores,https://www.saolourencodamata.pe.leg.br/
 2613701,PE,São Lourenço da Mata,prefeitura,4803,True,True,fora-do-ar,visita,https://transparencia.saolourencodamata.pe.gov.br/app/pe/sao-lourenco-da-mata/1/servidores/remuneracao-dos-servidores,https://saolourencodamata.pe.gov.br/
-2613800,PE,São Vicente Férrer,camara,10493,True,True,site-proprio,endereço,http://162.214.186.142:16444/transparencia/saovicente/camara/remuneracaodosservidores.faces,https://camarasaovicenteferrer.pe.gov.br/
+2613800,PE,São Vicente Férrer,camara,10493,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/saovicente/camara/remuneracaodosservidores.faces,https://camarasaovicenteferrer.pe.gov.br/
 2613800,PE,São Vicente Férrer,prefeitura,4924,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=469&mgmenu=21020,https://saovicenteferrer.pe.gov.br/
 2614600,PE,Tabira,camara,10680,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=&p_i=59&p_t=1,https://tabira.pe.leg.br/
 2614600,PE,Tabira,prefeitura,5111,False,False,outra:publicsoft.com.br,endereço,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MTAzNDkwNDEwMDAxNDE,&idinst=1",https://tabira.pe.gov.br/
@@ -5897,13 +5897,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2615409,PE,Toritama,prefeitura,5260,True,True,outra:transparenciamunicipal.online,endereço,https://toritama.pe.transparenciamunicipal.online/app/pe/toritama/1/servidores/remuneracao-dos-servidores,https://toritama.pe.gov.br/
 2615508,PE,Tracunhaém,camara,10838,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=310&mgmenu=21020,https://tracunhaem.pe.leg.br/
 2615508,PE,Tracunhaém,prefeitura,5269,False,False,outra:bm4contabilidade.com.br,correção,https://transparenciatracunhaem.bm4contabilidade.com.br/Prefeitura/servidores.html,https://tracunhaem.pe.gov.br
-2615607,PE,Trindade,camara,10866,True,True,site-camara,endereço,https://trindade.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://trindade.pe.leg.br/
+2615607,PE,Trindade,camara,10866,True,True,inertiape,correção,https://trindade.pe.leg.br/transparencia/recursos-humanos/remuneracao,https://trindade.pe.leg.br/
 2615607,PE,Trindade,prefeitura,5297,True,True,outra:adtrcloud.com.br,correção,http://transparencia.adtrcloud.com.br/saudetrindadepe/?AcessoIndividual=LnkServidores#new_tab,https://trindade.pe.gov.br/
 2615706,PE,Triunfo,camara,10870,True,True,idata,assinatura,https://triunfo.pe.leg.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=1&ano=2026,https://triunfo.pe.leg.br/
 2615706,PE,Triunfo,prefeitura,5301,True,True,idata,assinatura,https://triunfo.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=&ano=2026,https://triunfo.pe.gov.br
 2615805,PE,Tupanatinga,camara,10891,True,True,outra:tenosoft.com.br,endereço,https://cloudlet.tenosoft.com.br/portal/fol2_RemuneracaoNominalServidor/fol2_RemuneracaoNominalServidor.php,https://www.tupanatinga.pe.leg.br/
 2615805,PE,Tupanatinga,prefeitura,5322,True,True,idata,assinatura,https://tupanatinga.pe.gov.br/transparencia/servidores/folha-pagamentos/servidoresAtivos?ug-codigo=15&ano=2026,https://tupanatinga.pe.gov.br/
-2615904,PE,Tuparetama,camara,10896,True,True,site-camara,endereço,https://transparencia.tuparetama.pe.leg.br/publico/pessoal,https://tuparetama.pe.leg.br/
+2615904,PE,Tuparetama,camara,10896,True,True,publicopessoal,correção,https://transparencia.tuparetama.pe.leg.br/publico/pessoal,https://tuparetama.pe.leg.br/
 2615904,PE,Tuparetama,prefeitura,5327,False,False,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=4&p_i=18&p_t=0,https://tuparetama.pe.gov.br/
 2616001,PE,Venturosa,camara,11033,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=619&mgmenu=21020,https://www.venturosa.pe.leg.br/
 2616001,PE,Venturosa,prefeitura,5464,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https%3A%2F%2Fventurosa.pe.gov.br%2F,https://venturosa.pe.gov.br/

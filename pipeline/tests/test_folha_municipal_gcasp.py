@@ -13,7 +13,7 @@ from datetime import date
 from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
-from orcamento_pipeline.folha_municipal.robos import _mensal, gcasp
+from orcamento_pipeline.folha_municipal.robos import _gcasp_tela, _mensal, gcasp
 
 
 class Hoje(date):
@@ -117,6 +117,31 @@ class TestPartes(unittest.TestCase):
             gcasp.para_percorrer(gcasp.ler_csv("Matrícula;Nome;Organograma;Função;Vínculo\r\n"
                                                "1;ANA;LEGISLATIVO;VEREADOR;Cargo Eletivo - INSS\r\n"))
 
+    ELEITOS = [("PREFEITO", "CRISTIANO BENEDITO"), ("VICE-PREFEITO", "DINIZ ROMANO"), ("VEREADOR", "ANA LIMA")]
+
+    @mock.patch.object(gcasp, "eleitos_2024", lambda uf, m: TestPartes.ELEITOS)
+    def test_csv_sem_funcao_usa_o_nome_do_tse(self):
+        csv_ = ("Nome;Sal. Bruto;Sal. Liquido;Descontos\r\nCRISTIANO BENEDITO;12.268,30;9.086,90;3.181,40\r\n"
+                "JOSE SILVA;1.000,00;900,00;100,00\r\n")
+        r = gcasp.para_percorrer(gcasp.ler_csv(csv_), {"uf": "SP", "municipio": "Joanópolis", "orgao": "prefeitura"})
+        self.assertEqual([(x["nome"], x["cargo"], x["bruto"]) for x in r],
+                         [("CRISTIANO BENEDITO", "PREFEITO (pelo nome, TSE 2024)", 12268.3), ("JOSE SILVA", "", 1000.0)])
+
+    @mock.patch.object(gcasp, "eleitos_2024", lambda uf, m: TestPartes.ELEITOS)
+    def test_csv_sem_nome_e_presidente_sozinho(self):
+        csv_ = ("Função;Salario Bruto\r\nPREFEITO MUNICIPAL;33.600,00\r\nVICE PREFEITO;14.100,00\r\n"
+                "PROFESSOR;3.000,00\r\n")
+        r = gcasp.para_percorrer(gcasp.ler_csv(csv_), {"uf": "SP", "municipio": "Monte Mor", "orgao": "prefeitura"})
+        self.assertEqual([(x["nome"], x["cargo"]) for x in r[:2]],
+                         [("CRISTIANO BENEDITO", "PREFEITO MUNICIPAL"), ("DINIZ ROMANO", "VICE PREFEITO")])
+        self.assertIn("TSE", r[0]["situacao"])
+        self.assertEqual(r[2]["nome"], "")
+        camara = ("Nome;Função;Vínculo;Remuneração Bruta\r\nNICOLAS;PRESIDENTE;Cargo Eletivo - INSS;9.900,00\r\n"
+                  "JOAO;PRESIDENTE;Comissão;1,00\r\n")
+        r = gcasp.para_percorrer(gcasp.ler_csv(camara), {"uf": "SP", "municipio": "Cajati", "orgao": "camara"})
+        self.assertTrue(r[0]["cargo"].startswith("PRESIDENTE DA CAMARA"))
+        self.assertEqual(r[1]["cargo"], "PRESIDENTE")
+
 
 @mock.patch.object(_mensal, "date", Hoje)
 class TestColetar(unittest.TestCase):
@@ -184,6 +209,96 @@ class TestColetar(unittest.TestCase):
         link = "https://x.sp.gov.br/"
         with self.assertRaisesRegex(SemConsulta, "GCASP"):
             gcasp.coletar(orgao("camara", link), 12, gcasp.Portal(link, Outra([], {})))
+
+
+class TelaFalsa:
+    """A grade da tela: novembro e outubro publicados (outubro sem vereador no filtro), dezembro não."""
+
+    def __init__(self):
+        self.pedidos, self.fechada = [], False
+
+    def folha(self, ano, mes, quero, eleitos=None):
+        self.pedidos.append((ano, mes, tuple(sorted(quero))))
+        if (ano, mes) == (2026, 11):
+            return _gcasp_tela.grade_em_linhas([
+                ["", "Matrícula", "Nome", "", "Função", "Vínculo", "Salário Bruto", "Desconto Total", "Salário Líquido"],
+                [""],
+                ["", "296001", "ALLAN MARCELINO", "2", "VEREADOR", "Cargo Eletivo - INSS", "13.318,94", "-6.821,33",
+                 "6.497,61"]])
+        if (ano, mes) == (2026, 10):
+            return [{"NOME": "-", "FUNCAO": "(mês publicado, sem função de mandato no filtro)"}]
+        return []
+
+    def fechar(self):
+        self.fechada = True
+
+
+@mock.patch.object(_mensal, "date", Hoje)
+class TestTela(unittest.TestCase):
+    def test_partes(self):
+        self.assertEqual(_gcasp_tela.paginas("Ant 1 2 3 Seg Página 2 de 3"), (2, 3))
+        self.assertEqual(_gcasp_tela.funcoes_de_mandato(
+            ["GERAL", "ASSESSOR DE GABINETE DA PRESIDENCIA", "PRESIDENTE DA CAMARA", "VEREADOR", "VEREADOR APOSENTADO",
+             "PREFEITO MUNICIPAL"], {"vereador"}), ["PRESIDENTE DA CAMARA", "VEREADOR"])
+        self.assertEqual(_gcasp_tela.grade_em_linhas([["", "Nome", "Salário Bruto"], ["", "A", "1,00"], [""]]),
+                         [{"NOME": "A", "SALARIO BRUTO": "1,00"}])
+        grade = [{"NOME": "JOSÉ CLAUDEMIR TAVARES DE CAMPOS", "PROVENTOS": "3.732,02"}, {"NOME": "TALITA", "PROVENTOS": "1"}]
+        eleitos = {"JOSE CLAUDEMIR TAVARES DE CAMPOS": "VEREADOR (pelo nome, TSE 2024)"}
+        self.assertEqual(_gcasp_tela.eleitos_na_grade(grade, eleitos),
+                         [{"NOME": "JOSÉ CLAUDEMIR TAVARES DE CAMPOS", "PROVENTOS": "3.732,02",
+                           "FUNCAO": "VEREADOR (pelo nome, TSE 2024)"}])
+        self.assertEqual(_gcasp_tela.eleitos_na_grade(grade[1:], eleitos)[0]["NOME"], "-")
+        with self.assertRaises(SemConsulta):
+            _gcasp_tela.eleitos_na_grade([{"MATRICULA": "1", "PROVENTOS": "1"}], eleitos)
+        self.assertTrue(_gcasp_tela.VOLTA.search("https://x.sp.gov.br/home"))
+        self.assertTrue(_gcasp_tela.VOLTA.search("https://x.sp.gov.br/resultado-recursoshumanos?a=1"))
+        self.assertFalse(_gcasp_tela.VOLTA.search("https://x.sp.gov.br/filtros-recursoshumanos"))
+
+    @mock.patch.object(gcasp, "eleitos_2024", lambda uf, m: [("VEREADOR", "JOSE CLAUDEMIR TAVARES DE CAMPOS"),
+                                                              ("PREFEITO", "OUTRO NOME")])
+    def test_tela_sem_funcao_le_pelo_nome(self):
+        """Câmara de Pereiras: a grade só tem Matrícula, Organograma, Vínculo, Proventos e Descontos."""
+        sem_valor = "Matrícula;Nome;Organograma;Função;Vínculo\r\n1;X;VEREADORES;VEREADOR;Cargo Eletivo\r\n"
+        link = "https://transparencia.camarapereiras.sp.gov.br/filtros-recursoshumanos"
+        s = SessaoFalsa(ITAPETININGA, {("1", 2026, 11): sem_valor})
+        tela = TelaFalsa()
+
+        def folha(a, m, q, eleitos=None):
+            if (a, m) != (2026, 11):
+                return []
+            grade = _gcasp_tela.grade_em_linhas([
+                ["", "Matrícula", "Nome", "Organograma", "Vínculo", "Proventos", "Descontos"],
+                ["", "493002", "JOSÉ CLAUDEMIR TAVARES DE CAMPOS", "VEREADORES", "Cargo Eletivo - INSS", "3.732,02",
+                 "-336,43"],
+                ["", "575001", "ADELERMO", "ADMINISTRAÇÃO GERAL", "CLT - Mensal", "4.682,99", "-1.324,77"]])
+            return _gcasp_tela.eleitos_na_grade(grade, eleitos())
+        tela.folha = folha
+        linhas, _ = gcasp._coletar(orgao("camara", link), 1, gcasp.Portal(link, s), tela)
+        self.assertEqual([(x.nome, x.cargo, x.mandato, x.bruto, x.liquido) for x in linhas],
+                         [("JOSÉ CLAUDEMIR TAVARES DE CAMPOS", "VEREADOR (pelo nome, TSE 2024)", "vereador", 3732.02,
+                           3395.59)])
+
+    def test_csv_sem_valor_le_a_tela(self):
+        sem_valor = "Matrícula;Nome;Organograma;Função;Vínculo\r\n1;ALLAN;LEGISLATIVO;VEREADOR;Cargo Eletivo\r\n"
+        link = "https://transparencia.camaraandradina.sp.gov.br/filtros-recursoshumanos"
+        s = SessaoFalsa(ITAPETININGA, {("1", 2026, 11): sem_valor, ("1", 2026, 10): sem_valor})
+        tela = TelaFalsa()
+        linhas, resumo = gcasp._coletar(orgao("camara", link), 2, gcasp.Portal(link, s), tela)
+        self.assertEqual([(x.competencia, x.nome, x.bruto, x.liquido) for x in linhas],
+                         [("2026-11", "ALLAN MARCELINO", 13318.94, 6497.61)])
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 2))
+        self.assertIn("tela", resumo["consulta"])
+        self.assertEqual(tela.pedidos[0], (2026, 12, ("vereador",)))
+        self.assertFalse(tela.fechada)   # quem passou a tela a fecha
+
+    def test_tela_sem_valor_e_sem_consulta(self):
+        sem_valor = "Matrícula;Nome;Organograma;Função;Vínculo\r\n1;ALLAN;LEGISLATIVO;VEREADOR;Cargo Eletivo\r\n"
+        link = "https://transparencia.pacaembu.sp.gov.br/filtros-recursoshumanos"
+        s = SessaoFalsa(ITAPETININGA, {("2", 2026, 11): sem_valor})
+        tela = TelaFalsa()
+        tela.folha = lambda a, m, q, e=None: [{"NOME": "X", "FUNCAO": "PREFEITO", "VINCULO": "Eletivo"}] if m == 11 else []
+        with self.assertRaisesRegex(SemConsulta, "nem o CSV nem a tela"):
+            gcasp._coletar(orgao("prefeitura", link), 2, gcasp.Portal(link, s), tela)
 
 
 if __name__ == "__main__":

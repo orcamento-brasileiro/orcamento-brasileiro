@@ -43,7 +43,7 @@ import re
 import threading
 import urllib.parse
 
-from ..comum import SemConsulta, sem_acento
+from ..comum import SemConsulta, eleitos_2024, mandato, sem_acento, so_letras
 from ._mensal import Sessao, num, percorrer
 
 EMPRESAS = ("gcasp",)   # "outra:gcaspp.com" (Juquitiba, Câmara de Tatuí) é do robô gcaspp
@@ -96,38 +96,66 @@ def ler_csv(texto: str) -> list[dict]:
 
 
 def colunas_de_valor(cab: list[str]) -> dict[str, str | None]:
-    """{bruto, liquido, desconto}: o nome da coluna de cada um (ou None)."""
+    """{bruto, liquido, desconto}: o nome da coluna de cada um (ou None). Sem coluna "bruto", a de proventos (a grade
+    das Câmaras de Pereiras e Tupi Paulista: só Proventos e Descontos)."""
     liq = next((c for c in cab if "LIQUID" in c), None)
-    return {"liquido": liq,
-            "bruto": next((c for c in cab if "BRUTO" in c and c != liq), None),
-            "desconto": next((c for c in cab if c.startswith("DESCONTO")), None)}
+    bruto = next((c for c in cab if "BRUT" in c and c != liq), None) \
+        or next((c for c in cab if c.startswith("PROVENTO")), None)   # BRUTO e BRUTA
+    return {"liquido": liq, "bruto": bruto, "desconto": next((c for c in cab if c.startswith("DESCONTO")), None)}
 
 
 def valores(ln: dict, col: dict) -> tuple[float | None, float | None]:
     liquido = num(ln.get(col["liquido"])) if col["liquido"] else None
     bruto = num(ln.get(col["bruto"])) if col["bruto"] else None
-    if bruto is None and liquido is not None and col["desconto"]:
-        desconto = num(ln.get(col["desconto"]))
-        if desconto is not None:
-            bruto = round(liquido + abs(desconto), 2)
+    desconto = num(ln.get(col["desconto"])) if col["desconto"] else None
+    if desconto is not None and bruto is None and liquido is not None:
+        bruto = round(liquido + abs(desconto), 2)
+    elif desconto is not None and liquido is None and bruto is not None:
+        liquido = round(bruto - abs(desconto), 2)
     return bruto, liquido
 
 
-def para_percorrer(linhas: list[dict]) -> list[dict]:
-    """As linhas no formato do `_mensal.percorrer`, sem aposentados e pensionistas."""
+def para_percorrer(linhas: list[dict], orgao: dict | None = None) -> list[dict]:
+    """As linhas no formato do `_mensal.percorrer`, sem aposentados e pensionistas.
+
+    Com o `orgao`, cobre três CSVs fora do padrão (vistos em 06/12/2026):
+    - sem a coluna Função (Joanópolis: só nome e valores): o cargo vem do nome idêntico ao de um eleito de 2024 (TSE);
+    - sem a coluna Nome (Monte Mor: função e valores): o prefeito e o vice, um de cada no mês, recebem o nome do
+      eleito de 2024 (TSE), com a nota na situação; vereador sem nome não entra;
+    - a função "PRESIDENTE" sozinha, com vínculo de cargo eletivo, na Câmara (Cajati): é o vereador presidente."""
     if not linhas:
         return []
-    col = colunas_de_valor(list(linhas[0]))
+    cab = list(linhas[0])
+    col = colunas_de_valor(cab)
     if not col["bruto"] and not col["liquido"]:
         raise SemConsulta("o CSV da folha do portal não tem nenhuma coluna de valor (só nome, cargo e vínculo)")
+    eleitos = eleitos_2024(orgao["uf"], orgao["municipio"]) if orgao and ("FUNCAO" not in cab or "NOME" not in cab) \
+        else []
+    pelo_nome = {}
+    if "FUNCAO" not in cab:
+        quero = {"VEREADOR"} if (orgao or {}).get("orgao") == "camara" else {"PREFEITO", "VICE-PREFEITO"}
+        pelo_nome = {so_letras(n): f"{c} (pelo nome, TSE 2024)" for c, n in eleitos if c in quero}
+        if not pelo_nome:
+            raise SemConsulta("o CSV da folha do portal não tem a função (cargo), e não há a lista de eleitos do TSE")
     out = []
     for ln in linhas:
-        cargo, vinculo = ln.get("FUNCAO", ""), ln.get("VINCULO", "")
+        cargo, vinculo = ln.get("FUNCAO") or pelo_nome.get(so_letras(ln.get("NOME", "")), ""), ln.get("VINCULO", "")
         if _FORA.search(sem_acento(cargo + " " + vinculo)):
             continue
+        if (orgao or {}).get("orgao") == "camara" and sem_acento(cargo).strip() == "PRESIDENTE" \
+                and "ELETIV" in sem_acento(vinculo):
+            cargo = "PRESIDENTE DA CAMARA (no portal: PRESIDENTE, cargo eletivo)"
         bruto, liquido = valores(ln, col)
         out.append({"nome": ln.get("NOME", ""), "cargo": cargo, "bruto": bruto, "liquido": liquido,
                     "situacao": vinculo})
+    if "NOME" not in cab and eleitos:
+        for m, c_tse in (("prefeito", "PREFEITO"), ("vice-prefeito", "VICE-PREFEITO")):
+            deste = [r for r in out if mandato(r["cargo"]) == m]
+            nomes = [n for c, n in eleitos if c == c_tse]
+            if len(deste) == 1 and len(nomes) == 1:
+                deste[0]["nome"] = nomes[0]
+                deste[0]["situacao"] = (deste[0]["situacao"] + "; nome do eleito de 2024 (TSE): o CSV não traz o "
+                                        "nome").strip("; ")
     return out
 
 
@@ -171,7 +199,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list, dic
         return _coletar(orgao, meses, p)
 
 
-def _coletar(orgao: dict, meses: int, p: Portal | None) -> tuple[list, dict]:
+def _coletar(orgao: dict, meses: int, p: Portal | None, tela=None) -> tuple[list, dict]:
     p = p or Portal(orgao["link"])
     p.abrir()
     if not p.orgaos:
@@ -179,5 +207,57 @@ def _coletar(orgao: dict, meses: int, p: Portal | None) -> tuple[list, dict]:
     codigo, nome = escolher_orgao(p.orgaos, orgao["orgao"])
     empresa = orgao.get("empresa") or EMPRESAS[0]
     fonte = f"{p.base}{FILTROS}"
-    linhas, resumo = percorrer(orgao, empresa, fonte, meses, lambda a, m: para_percorrer(p.folha(codigo, a, m)))
+    try:
+        linhas, resumo = percorrer(orgao, empresa, fonte, meses,
+                                   lambda a, m: para_percorrer(p.folha(codigo, a, m), orgao))
+    except SemConsulta as e:
+        if "coluna de valor" not in str(e):
+            raise
+        return pela_tela(orgao, meses, p, empresa, fonte, tela)
     return linhas, {**resumo, "consulta": f"{resumo['consulta']} (CSV do órgão {codigo}: {nome})"}
+
+
+def pela_tela(orgao: dict, meses: int, p: Portal, empresa: str, fonte: str, tela=None) -> tuple[list, dict]:
+    """O CSV não traz valor: lê a grade da tela (`_gcasp_tela`), que em vários portais mostra bruto e líquido.
+
+    A tela mostra só o órgão dono do portal (o cliente do GCASP): ele tem de ser o órgão pedido."""
+    from . import _gcasp_tela
+    cliente = sem_acento(_cliente(p))
+    if cliente and (not _DO_ORGAO[orgao["orgao"]].search(cliente) or _NAO.search(cliente)):
+        raise SemConsulta(f"o CSV não traz valor, e a tela do portal é de outro órgão ({cliente})")
+    quero = {"vereador"} if orgao["orgao"] == "camara" else {"prefeito", "vice-prefeito"}
+    t = tela or _gcasp_tela.Tela(p.base)
+    eleitos = None   # {so_letras(nome): cargo}: a tela só pede se não tiver o filtro de função
+
+    def pelo_nome() -> dict[str, str]:
+        nonlocal eleitos
+        if eleitos is None:
+            eleitos = {so_letras(n): f"{c} (pelo nome, TSE 2024)"
+                       for c, n in eleitos_2024(orgao["uf"], orgao["municipio"]) if mandato(c) in quero}
+        return eleitos
+
+    def mes(a, m):
+        ls = t.folha(a, m, quero, pelo_nome)
+        if ls and ls[0].get("NOME") == "-":
+            return [{"nome": "-", "cargo": ls[0]["FUNCAO"], "bruto": None, "liquido": None}]
+        try:
+            return para_percorrer(ls, orgao)
+        except SemConsulta as e:
+            raise SemConsulta("nem o CSV nem a tela da consulta de servidores mostram valor (só nome, cargo e "
+                              "vínculo)") from e
+    try:
+        linhas, resumo = percorrer(orgao, empresa, fonte, meses, mes)
+    finally:
+        if tela is None:
+            t.fechar()
+    return linhas, {**resumo, "consulta": f"{resumo['consulta']} (o CSV não traz valor: lido na tela do resultado)"}
+
+
+def _cliente(p: Portal) -> str:
+    """O nome do cliente (o órgão dono do portal), do GXState da página inicial; vazio se não achar."""
+    from .gcaspp import ler_cliente
+    try:
+        st, _, corpo = p.s.pedir(p.base + "/home")
+        return str(ler_cliente(corpo.decode("utf-8", "replace")).get("ClienteNome") or "")
+    except (ConnectionError, SemConsulta):
+        return ""

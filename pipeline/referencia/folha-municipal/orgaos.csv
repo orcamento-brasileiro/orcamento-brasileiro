@@ -584,7 +584,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2907558,BA,Caturama,prefeitura,1197,True,True,outra:sudoesteinformatica.com.br,endereço,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=9738&dataConnection=PM_Caturama&numerotc=92,https://caturama.ba.gov.br/
 2905107,BA,Caém,camara,,,,outra:impublicacoes.org,correção,http://impublicacoes.org/transparencia131/despesa_.php?id=ba_cm_caem,https://www.camaradecaem.ba.gov.br/
 2905107,BA,Caém,prefeitura,866,True,True,fator,assinatura,https://www.caem.ba.gov.br/transparencia/publicacoes.php?id_cat=8&id_sub=50&id_ite=0,https://www.caem.ba.gov.br/
-2907608,BA,Central,camara,,,,site-camara,correção,https://cmcentral.ba.gov.br/,https://cmcentral.ba.gov.br/
+2907608,BA,Central,camara,,,,sem-consulta,correção,https://cmcentral.ba.gov.br/pagina/servidores-35,https://cmcentral.ba.gov.br/
 2907608,BA,Central,prefeitura,,,,site-proprio,correção,https://central.ba.gov.br/,https://central.ba.gov.br/
 2907707,BA,Chorrochó,camara,,,,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/chart.php?id=ba_cm_chorrocho,https://www.camarachorrocho.ba.gov.br/
 2907707,BA,Chorrochó,prefeitura,1266,True,True,fator,assinatura,https://www.transparencia.chorrocho.ba.gov.br/folha_pagamento,https://www.chorrocho.ba.gov.br/
@@ -608,7 +608,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2908705,BA,Condeúba,prefeitura,1353,True,True,site-proprio,endereço,https://portal.condeuba.ba.gov.br:8383/sys523/publico/remuneracao.xhtml,https://condeuba.ba.gov.br/
 2908804,BA,Contendas do Sincorá,camara,,,,elotech,correção,https://camaracontendasdosincora.oxy.elotech.com.br/portaltransparencia/1/,https://camaracontendasdosincora.ba.gov.br/
 2908804,BA,Contendas do Sincorá,prefeitura,,,,elotech,correção,https://contendasdosincora.oxy.elotech.com.br/portaltransparencia/2/servidores,https://contendasdosincora.ba.gov.br/
-2908903,BA,Coração de Maria,camara,,,,site-camara,correção,https://camaracoracaodemaria.ba.gov.br/,https://camaracoracaodemaria.ba.gov.br/
+2908903,BA,Coração de Maria,camara,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_coracaodemaria,https://camaracoracaodemaria.ba.gov.br/
 2908903,BA,Coração de Maria,prefeitura,,,,outra:sudoesteinformatica.com.br,correção,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=20&dataConnection=PM_Coracao_de_Maria&numerotc=106,https://coracaodemaria.ba.gov.br/
 2909000,BA,Cordeiros,camara,6951,True,True,outra:io.org.br,correção,https://transparencia.camaracordeiros.ba.gov.br/folha-pagamento,https://www.camaracordeiros.ba.gov.br/
 2909000,BA,Cordeiros,prefeitura,1382,False,False,outra:io.org.br,correção,https://transparencia.cordeiros.ba.gov.br/homepage,https://transparencia.cordeiros.ba.gov.br/homepage
@@ -671,7 +671,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2911204,BA,Gandu,camara,,,,outra:io.org.br,correção,https://www.camaragandu.ba.gov.br/,https://www.camaragandu.ba.gov.br/
 2911204,BA,Gandu,prefeitura,1881,False,False,fora-do-ar,visita,https://www.gandu.ba.gov.br/transparencia,https://www.gandu.ba.gov.br/principal
 2911253,BA,Gavião,camara,,,,interlegis,correção,https://camaragaviao.ba.gov.br/,https://camaragaviao.ba.gov.br/
-2911253,BA,Gavião,prefeitura,,,,site-proprio,correção,https://gaviao.ba.gov.br/,https://gaviao.ba.gov.br/
+2911253,BA,Gavião,prefeitura,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_gaviao,https://gaviao.ba.gov.br/
 2911303,BA,Gentio do Ouro,camara,,,,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/ba/camara/gentiodoouro/cidadao/transparencia,https://camaragentiodoouro.ba.gov.br/
 2911303,BA,Gentio do Ouro,prefeitura,,,,outra:instar.com.br,correção,https://www.gentiodoouro.ba.gov.br/portal/transparencia,https://www.gentiodoouro.ba.gov.br/
 2911402,BA,Glória,camara,7481,False,False,outra:io.org.br,endereço,https://portal.io.org.br/folha-pagamento,https://www.gloria.ba.leg.br/
@@ -815,7 +815,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2917607,BA,Jaguaquara,camara,,,,outra:impublicacoes.org,correção,http://impublicacoes.org/transparencia131/chart.php?id=ba_cm_jaguaquara,https://www.camarajaguaquara.ba.gov.br/
 2917607,BA,Jaguaquara,prefeitura,2489,True,True,municipio-online,assinatura,https://transparencia.jaguaquara.ba.gov.br/#,https://jaguaquara.ba.gov.br/
 2917706,BA,Jaguarari,camara,8061,True,True,outra:kbfsistemas.com.br,endereço,https://folhadepagamento.kbfsistemas.com.br/cmjaguarari/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://www.camarajaguarari.ba.gov.br/
-2917706,BA,Jaguarari,prefeitura,2492,True,False,site-proprio,correção,https://www.jaguarari.ba.gov.br/,
+2917706,BA,Jaguarari,prefeitura,2492,True,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_jaguarari,
 2917805,BA,Jaguaripe,camara,8068,False,False,fator,assinatura,https://camarajaguaripe.ba.gov.br/folha-de-pessoal,https://camarajaguaripe.ba.gov.br/
 2917805,BA,Jaguaripe,prefeitura,,,,outra:sudoesteinformatica.com.br,correção,https://fpg.pmjaguaripe.sudoesteinformatica.com.br/webrun/portalPmJaguaripe/,https://www.jaguaripe.ba.gov.br/
 2917904,BA,Jandaíra,camara,,,,outra:transparencia.net.br,correção,https://www.transparencia.net.br/portal/2029/pessoal/folha,https://cmjandaira.datagov.com.br/
@@ -952,7 +952,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2922805,BA,Nova Itarana,camara,8906,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_novaitarana,https://www.camaranovaitarana.ba.gov.br/
 2922805,BA,Nova Itarana,prefeitura,3337,False,False,outra:transparenciaoficialba.com.br,correção,https://www.pmnovaitarana.transparenciaoficialba.com.br/pagina?ref=pessoal,
 2922854,BA,Nova Redenção,camara,8936,True,False,site-proprio,endereço,https://cmnovaredencao.ba.gov.br/wp-content/uploads/2026/02/Tabela-de-cargos.pdf,https://cmnovaredencao.ba.gov.br/
-2922854,BA,Nova Redenção,prefeitura,,,,site-proprio,correção,https://novaredencao.ba.gov.br/,https://novaredencao.ba.gov.br/
+2922854,BA,Nova Redenção,prefeitura,,,,outra:kbfsistemas.com.br,correção,https://folhadepagamento.kbfsistemas.com.br/pmnovaredencao/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://novaredencao.ba.gov.br/
 2922904,BA,Nova Soure,camara,8948,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_novasoure,https://transparencia.camaranovasoure.ba.gov.br/
 2922904,BA,Nova Soure,prefeitura,3379,True,True,outra:io.org.br,correção,https://transparencia.novasoure.ba.gov.br/folha-pagamento,https://www.novasoure.ba.gov.br/
 2923001,BA,Nova Viçosa,camara,8958,True,True,outra:io.org.br,correção,https://transparencia.camaranovavicosa.ba.gov.br/folha-pagamento,https://camaranovavicosa.ba.gov.br/
@@ -1026,7 +1026,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2925758,BA,Presidente Tancredo Neves,camara,,,,site-camara,correção,https://cmpresidentetancredoneves.ba.gov.br/,https://cmpresidentetancredoneves.ba.gov.br/
 2925758,BA,Presidente Tancredo Neves,prefeitura,4033,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/ba/prefeitura/presidentetancredoneves/cidadao/servidor?tab=FolhaPagamento#folhapagamento,https://www.presidentetancredoneves.ba.gov.br
 2924058,BA,Pé de Serra,prefeitura,3684,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_pedeserra#,https://www.pedeserra.ba.gov.br/
-2925808,BA,Queimadas,camara,,,,site-camara,correção,https://camaraqueimadas.ba.gov.br/,https://camaraqueimadas.ba.gov.br/
+2925808,BA,Queimadas,camara,,,,sem-consulta,correção,https://camaraqueimadas.ba.gov.br/transparencia,https://camaraqueimadas.ba.gov.br/
 2925808,BA,Queimadas,prefeitura,4070,True,True,outra:kbfsistemas.com.br,endereço,https://folhadepagamento.kbfsistemas.com.br/pmqueimadas/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://queimadas.ba.gov.br/
 2925907,BA,Quijingue,camara,9647,False,False,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/ba/camara/quijingue/cidadao/transparencia,
 2925907,BA,Quijingue,prefeitura,4078,True,True,outra:municipioonline.com.br,correção,https://www.municipioonline.com.br/ba/prefeitura/quijingue/servidor/requisicao/unid-gestora,https://www.diario.quijingue.ba.gov.br/homepage
@@ -1036,7 +1036,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2925956,BA,Rafael Jambeiro,prefeitura,4097,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_rafaeljambeiro,https://www.rafaeljambeiro.ba.gov.br/
 2926004,BA,Remanso,camara,,,,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/DesCovid19.php?id=ba_cm_remanso&covLay,https://camararemanso.ba.gov.br/
 2926004,BA,Remanso,prefeitura,4123,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/index.php?id=pm_remanso#,https://www.remanso.ba.gov.br/
-2926103,BA,Retirolândia,camara,9705,True,True,site-proprio,endereço,https://camararetirolandia.ba.gov.br/transparencia,https://camararetirolandia.ba.gov.br/
+2926103,BA,Retirolândia,camara,9705,True,True,outra:esocialconsultoria.com,correção,https://folha.esocialconsultoria.com/cmretirolandia/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://camararetirolandia.ba.gov.br/
 2926103,BA,Retirolândia,prefeitura,,,,fora-do-ar,correção,https://www.retirolandia.ba.gov.br/,https://www.retirolandia.ba.gov.br/
 2926400,BA,Riacho de Santana,camara,9717,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/index.php?id=cm_riachodesantana,https://www.camaraderiachodesantana.ba.gov.br/
 2926400,BA,Riacho de Santana,prefeitura,,,,outra:procede.org,correção,https://riachodesantana.ba.gov.br/transparencia/servidores/,https://riachodesantana.ba.gov.br/
@@ -1069,7 +1069,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2927606,BA,Santa Brígida,camara,9925,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_santabrigida#,https://camarasantabrigida.ba.gov.br/
 2927606,BA,Santa Brígida,prefeitura,4356,True,True,outra:io.org.br,correção,https://portaldatransparencia.santabrigida.ba.gov.br/folha-pagamento,http://www.santabrigida.ba.gov.br/
 2927507,BA,Santa Bárbara,camara,,,,outra:transparenciaoficialba.com.br,correção,https://cmsantabarbara.transparenciaoficialba.com.br/pagina?ref=home,https://camarasantabarbara.ba.gov.br/
-2927507,BA,Santa Bárbara,prefeitura,,,,site-proprio,correção,https://santabarbara.ba.gov.br/,https://santabarbara.ba.gov.br/
+2927507,BA,Santa Bárbara,prefeitura,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santabarbara,https://santabarbara.ba.gov.br/
 2927705,BA,Santa Cruz Cabrália,camara,,,,outra:io.org.br,correção,https://www.camarasantacruzcabralia.ba.gov.br/,https://www.camarasantacruzcabralia.ba.gov.br/
 2927705,BA,Santa Cruz Cabrália,prefeitura,4367,True,True,fora-do-ar,visita,https://www.cabralia.ba.gov.br/contas-publicas/relatorio/salarios/7,www.cabralia.ba.gov.br
 2927804,BA,Santa Cruz da Vitória,camara,,,,outra:io.org.br,correção,https://www.camarasantacruzdavitoria.ba.gov.br/,https://www.camarasantacruzdavitoria.ba.gov.br/
@@ -1085,11 +1085,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2928505,BA,Santa Terezinha,camara,10086,False,False,outra:io.org.br,correção,https://transparencia.camarasantaterezinha.ba.gov.br/servidores,https://www.camarasantaterezinha.ba.gov.br/
 2928505,BA,Santa Terezinha,prefeitura,4517,True,False,site-proprio,correção,https://santateresinha.ba.gov.br/transparencia/pessoal,
 2928000,BA,Santaluz,camara,9985,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/index.php?id=cm_santaluz#,https://camarasantaluz.ba.gov.br/
-2928000,BA,Santaluz,prefeitura,4416,False,False,site-proprio,correção,https://santaluz.ba.gov.br/,https://santaluz.ba.gov.br/
+2928000,BA,Santaluz,prefeitura,4416,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santaluz,https://santaluz.ba.gov.br/
 2928208,BA,Santana,camara,10017,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_santana,https://www.camarasantana.ba.gov.br/site
 2928208,BA,Santana,prefeitura,,,,outra:procede.org,correção,https://santana.ba.gov.br/transparencia/servidores/,https://santana.ba.gov.br/
 2928307,BA,Santanópolis,camara,10046,True,False,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_santanopolis#,https://diario.indap.org.br/?estado_id=5&cidade_id=2173&cidade=Santan%C3%B3polis&estado=BA&orgao=Camara
-2928307,BA,Santanópolis,prefeitura,4477,False,False,site-proprio,correção,https://www.santanopolis.ba.gov.br/,https://www.santanopolis.ba.gov.br/
+2928307,BA,Santanópolis,prefeitura,4477,False,False,fator,correção,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_santanopolis,https://www.santanopolis.ba.gov.br/
 2928604,BA,Santo Amaro,camara,,,,outra:transparenciaoficialba.com.br,correção,https://cmsantoamaro.transparenciaoficialba.com.br/pagina?ref=transparencia,https://camarasantoamaro.ba.gov.br/
 2928604,BA,Santo Amaro,prefeitura,,,,outra:transparenciaoficialba.com.br,correção,https://pmsantoamaro.transparenciaoficialba.com.br/pagina?ref=transparencia,https://santoamaro.ba.gov.br/
 2928703,BA,Santo Antônio de Jesus,camara,10112,True,False,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_santoantonio,https://www.camarasaj.ba.gov.br/

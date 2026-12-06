@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+RS,Doutor Ricardo,camara,4306759,outra:icamaras.com.br,erro,,,,0,,ConnectionError: CittaWeb pessoal/unidades: 504 b'<html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n<hr><center>nginx/1.30.8</center>\r\n<',2026-12-06,https://doutorricardo.rs.leg.br/transparencia
+RS,Vale Verde,camara,4322525,outra:icamaras.com.br,coletado,"portal da System (CÂMARA MUNICIPAL DE VEREADORES DE VALE VERDE, agentes políticos): https://sistema.valeverde.rs.gov.br:8185/sys523/publico/remuneracao.xhtml",2026-11,12,108,Vereador(a),,2026-12-06,https://valeverde.rs.leg.br/servidores

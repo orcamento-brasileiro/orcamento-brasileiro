@@ -298,18 +298,37 @@ def ler_exportacao(t: str) -> list:
     return out
 
 
+def exportacao_quebrada(dados: list) -> bool:
+    """O mês publicado com o mesmo nome em todas as linhas (Câmara de Mesquita, RJ, set/2026: 100 linhas, todas com o
+    mesmo funcionário e o líquido igual à remuneração; a página do mês mostra o mesmo). Esse mês não conta."""
+    nomes = [str(_campo(r, r"^funcion|^nome") or "").strip() for r in dados if isinstance(r, dict)]
+    return len(nomes) >= 5 and len(set(nomes)) == 1
+
+
 def _novo(a: Assesi, base: str, primeira: str, orgao: dict, meses: int):
     url = base + "/recursoshumanos"
-    lista, _ = ultimos_meses(a, lambda ano: f"{url}?ano={ano}", "ano", "mes", meses, primeira)
-    if not lista:
-        raise SemConsulta("portal Assesi (modelo novo) sem folha normal publicada")
     hoje, cargos = date.today().isoformat(), set()
     vistos: dict[tuple[int, int], list[dict]] = {}   # (ano, mês) -> eleitos da lista do mês
-    for ano, mes, cod in lista:
-        dados = ler_exportacao(a.pagina(f"{url}/export?exp=json&ano={ano}&mes={cod}"))
-        eleitos = [r for r in dados if isinstance(r, dict) and mandato_novo(str(r.get("Cargo") or ""))]
-        vistos[(ano, mes)] = eleitos
-        cargos |= {str(r["Cargo"]).strip() for r in eleitos}
+    lista, quebrados, lidos, pedir = [], [], set(), meses
+    while True:   # um mês quebrado é trocado pelo mês anterior a todos os já lidos
+        candidatos, _ = ultimos_meses(a, lambda ano: f"{url}?ano={ano}", "ano", "mes", pedir, primeira)
+        novos = [c for c in candidatos if c not in lidos]
+        for ano, mes, cod in novos:
+            lidos.add((ano, mes, cod))
+            dados = ler_exportacao(a.pagina(f"{url}/export?exp=json&ano={ano}&mes={cod}"))
+            if exportacao_quebrada(dados):
+                quebrados.append((ano, mes, cod))
+                continue
+            lista.append((ano, mes, cod))
+            eleitos = [r for r in dados if isinstance(r, dict) and mandato_novo(str(r.get("Cargo") or ""))]
+            vistos[(ano, mes)] = eleitos
+            cargos |= {str(r["Cargo"]).strip() for r in eleitos}
+        if not novos or not quebrados or len(lista) >= meses:
+            break
+        pedir = meses + len(quebrados)
+    if not lista:
+        raise SemConsulta("portal Assesi (modelo novo) sem folha normal publicada" +
+                          (" que preste: os meses vêm com o mesmo nome em todas as linhas" if quebrados else ""))
     # Quando o portal mostra os valores, a exportação já traz remuneração e líquido. Senão, a página de cada pessoa
     # traz a remuneração do ano inteiro: uma visita por pessoa e ano.
     valores: dict[tuple[str, int], dict] = {}

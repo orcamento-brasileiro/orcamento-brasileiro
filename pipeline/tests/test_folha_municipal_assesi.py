@@ -234,6 +234,20 @@ class Novo(unittest.TestCase):
         self.assertEqual([(x.nome, x.bruto, x.liquido) for x in linhas], [("ANA", 10400.0, 7732.38)])
         self.assertFalse([u for u in a.pedidos if "_FN_" in u])
 
+    def test_mes_com_o_mesmo_nome_em_todas_as_linhas(self):
+        # Câmara de Mesquita, set/2026: todas as linhas com o mesmo funcionário; o mês não conta e entra o anterior
+        p = dict(PAGINAS_NOVO)
+        p[f"{N}/export?exp=json&ano=2026&mes=03FN"] = _lista(*[("YURI", "VEREADOR" if i % 2 else "ASSESSOR", str(i))
+                                                               for i in range(6)])
+        p[f"{N}/export?exp=json&ano=2026&mes=01FN"] = _lista(("ANA", "VEREADOR", "201-7"))
+        p[f"{N}/201-7_02_2026_FN_?id_ano=2026"] = _historico([("Fevereiro/2026", "6.950,00"),
+                                                              ("Janeiro/2026", "6.950,00")])
+        p[f"{N}/202_02_2026_FN_?id_ano=2026"] = _historico([("Fevereiro/2026", "7.500,00")])
+        linhas, resumo = assesi.coletar(self.orgao, 2, AssesiFalso(p))
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-02", 2))
+        self.assertEqual(sorted({x.competencia for x in linhas}), ["2026-01", "2026-02"])
+        self.assertNotIn("YURI", {x.nome for x in linhas})
+
     def test_exportacao_sem_virgula(self):
         t = '[\n{"Cargo":"VEREADOR","Matrícula":"1"},\n{"Cargo":"VEREADOR","Matrícula":"2"}\n{"Cargo":"X"}\n]'
         self.assertEqual([r["Cargo"] for r in assesi.ler_exportacao(t)], ["VEREADOR", "VEREADOR", "X"])

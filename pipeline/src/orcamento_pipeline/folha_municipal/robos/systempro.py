@@ -15,16 +15,24 @@ O robô pede a "Folha de Pagamento" (a mensal) só dos agentes políticos, mês 
 prefeitura e vereadores (inclusive suplente em exercício) na Câmara. "Total de Proventos" vira o bruto; a tabela não
 mostra o líquido (o detalhe de cada pessoa avisa que só traz parte das verbas), então o líquido fica vazio.
 A tabela não mostra CPF.
+
+Vários servidores (Barão de Cotegipe, Canela, Coxilha, Gaurama...) mandam só o próprio certificado, sem o
+intermediário: o robô busca o intermediário no endereço "CA Issuers" do certificado (como o navegador faz) e o junta
+aos confiáveis. A verificação continua ligada: o intermediário só vale se for assinado por uma raiz confiável.
 """
 
 from __future__ import annotations
 
 import html as html_lib
 import re
+import socket
+import ssl
+import threading
 import urllib.parse
+import urllib.request
 
-from ..comum import SemConsulta, sem_acento
-from ._mensal import Sessao, percorrer
+from ..comum import UA, SemConsulta, mandato, sem_acento
+from ._mensal import DO_ORGAO, Sessao, percorrer
 
 EMPRESAS = ("systempro",)
 EMPRESA = "systempro"
@@ -35,6 +43,51 @@ _CAMARA = re.compile(r"CAMARA|LEGISLATIV|VEREADOR")
 _PREFEITURA = re.compile(r"PREFEITURA|MUNICIPIO|EXECUTIVO")
 _MESES = ("JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
           "NOVEMBRO", "DEZEMBRO")
+
+
+_AIA = re.compile(rb"(https?://[\x21-\x7e]+?\.(?:crt|cer|der))")
+_TLS: dict[str, ssl.SSLContext | None] = {}
+_TLS_TRAVA = threading.Lock()
+
+
+def contexto_tls(url: str) -> ssl.SSLContext | None:
+    """None se o servidor manda a cadeia inteira; senão, um contexto com o intermediário que faltava."""
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https":
+        return None
+    host, porta = u.hostname, u.port or 443
+    with _TLS_TRAVA:
+        if host in _TLS:
+            return _TLS[host]
+    ctx = None
+    try:
+        with socket.create_connection((host, porta), timeout=30) as s, \
+                ssl.create_default_context().wrap_socket(s, server_hostname=host):
+            pass
+    except ssl.SSLCertVerificationError as e:
+        if "issuer" not in str(e):
+            raise
+        sem = ssl.create_default_context()
+        sem.check_hostname, sem.verify_mode = False, ssl.CERT_NONE
+        with socket.create_connection((host, porta), timeout=30) as s, sem.wrap_socket(s, server_hostname=host) as t:
+            der = t.getpeercert(binary_form=True)
+        ctx, vistos = ssl.create_default_context(), set()
+        for _ in range(3):  # o intermediário pode precisar de outro
+            url_ca = next((x.decode() for x in _AIA.findall(der or b"") if x.decode() not in vistos), None)
+            if not url_ca:
+                break
+            vistos.add(url_ca)
+            with urllib.request.urlopen(urllib.request.Request(url_ca, headers={"User-Agent": UA}), timeout=30) as r:
+                der = r.read()
+            try:
+                ctx.load_verify_locations(cadata=der if der[:1] == b"\x30" else der.decode())
+            except (ssl.SSLError, UnicodeDecodeError):
+                break   # não é um certificado só (PKCS#7...): fica o que já se juntou
+    except OSError:
+        pass   # fora do ar: a coleta mostra o erro
+    with _TLS_TRAVA:
+        _TLS[host] = ctx
+    return ctx
 
 
 def endereco(link: str) -> str:
@@ -121,7 +174,7 @@ def tabela(resposta: str, cab: list[str] | None = None) -> tuple[list[dict], int
 
 def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dict]:
     url = endereco(orgao.get("link"))
-    s = s or Sessao(tempo=60)
+    s = s or Sessao(tempo=60, tls=contexto_tls(url))
     pagina = s.texto(url)
     vs = re.search(r'name="javax\.faces\.ViewState"[^>]*value="([^"]+)"', pagina)
     if not vs:
@@ -129,11 +182,16 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dic
     c = campos(pagina, orgao["orgao"])
     ent_campo, ent_valor, ent_nome = c["entidade"]
 
-    def form(ano: int, mes: int) -> dict:
+    # Algumas prefeituras não põem o prefeito no regime "Agentes Políticos" (Carlos Gomes, Mato Castelhano): enquanto o
+    # filtro não trouxe ninguém (no máximo 3 meses), o mês vazio é pedido de novo com todos os regimes; se aparecer
+    # alguém de mandato, os outros meses seguem sem o filtro.
+    regime = {"politicos": bool(c["vinculo"]), "tentativas": 3}
+
+    def form(ano: int, mes: int, politicos: bool | None = None) -> dict:
         f = {"form1": "form1", ent_campo: ent_valor, c["mes"][0]: c["mes"][1].get(mes, str(mes)),
              c["ano"][0]: str(ano), c["tipo"][0]: c["tipo"][1], "javax.faces.ViewState": vs.group(1)}
         if c["vinculo"]:
-            f[c["vinculo"][0]] = c["vinculo"][1]
+            f[c["vinculo"][0]] = c["vinculo"][1] if (regime["politicos"] if politicos is None else politicos) else ""
         return f
 
     def ajax(dados: dict) -> str:
@@ -145,7 +203,19 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dic
     def buscar(ano: int, mes: int) -> list[dict]:
         if ano not in c["ano"][1]:
             return []
-        f = form(ano, mes)
+        regs = buscar_regime(ano, mes, regime["politicos"])
+        if regs:
+            regime["tentativas"] = 0   # o filtro funciona neste portal
+        elif regime["politicos"] and regime["tentativas"] > 0:
+            regime["tentativas"] -= 1
+            todos = buscar_regime(ano, mes, False)
+            if any(mandato(x.get("cargo") or "") in DO_ORGAO[orgao["orgao"]] for x in todos):
+                regime["politicos"] = False
+                return todos
+        return regs
+
+    def buscar_regime(ano: int, mes: int, politicos: bool) -> list[dict]:
+        f = form(ano, mes, politicos)
         r = ajax(f | {"javax.faces.partial.ajax": "true", "javax.faces.source": "form1:btnPesquisar:btnPesquisar",
                       "javax.faces.partial.execute": "form1:btnPesquisar:btnPesquisar form1:parametros",
                       "javax.faces.partial.render": "form1:parametros form1:tabela1 form1:mensagem",
@@ -169,5 +239,5 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dic
         return [x for x in regs if x["nome"]] or ([{"nome": "", "cargo": ""}] if total else [])
 
     linhas, resumo = percorrer(orgao, EMPRESA, url, meses, buscar)
-    filtro = "agentes políticos" if c["vinculo"] else "todos os regimes"
+    filtro = "agentes políticos" if regime["politicos"] else "todos os regimes"
     return linhas, {**resumo, "consulta": f"SystemPro: {resumo['consulta']} ({ent_nome}; {filtro})"}

@@ -122,9 +122,25 @@ class Coletar(unittest.TestCase):
                           ("2026-11", "vice-prefeito", "FLÁVIO TIRELLO", 22698.35, None),
                           ("2026-10", "prefeito", "PAULO POLIS", 33327.5, None)])
         self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 2))
-        # só a folha mensal dos agentes políticos é pedida
-        self.assertTrue(all(f["form1:tipo_proc_input"] == "5" and f["form1:vinculo_input"] == "P"
-                            for f in s.pedidos))
+        # só a folha mensal é pedida, e só dos agentes políticos depois do primeiro mês com eles
+        self.assertTrue(all(f["form1:tipo_proc_input"] == "5" for f in s.pedidos))
+        regimes = [f["form1:vinculo_input"] for f in s.pedidos]
+        self.assertEqual(regimes[:3], ["P", "", "P"])   # 12/2026 vazio: tenta uma vez com todos os regimes
+        self.assertEqual(set(regimes[3:]), {"P"})
+        self.assertIn("agentes políticos", resumo["consulta"])
+
+    def test_prefeito_fora_dos_agentes_politicos(self):
+        class SemRegime(SessaoFalsa):
+            def pedir(self, url, form=None, cabecalhos=None):
+                if form.get("form1:vinculo_input") == "P" and form["form1:j_idt109_input"] == "0":
+                    self.pedidos.append(form)
+                    return 200, "text/xml", _resposta([], 0).encode()
+                return super().pedir(url, form, cabecalhos)
+        s = SemRegime()
+        linhas, resumo = sp.coletar(ORGAO, 12, s)
+        self.assertEqual([(x.competencia, x.nome) for x in linhas],
+                         [("2026-11", "PAULO POLIS"), ("2026-11", "FLÁVIO TIRELLO"), ("2026-10", "PAULO POLIS")])
+        self.assertIn("todos os regimes", resumo["consulta"])
 
     def test_camara_pagina_a_tabela(self):
         s = SessaoFalsa()

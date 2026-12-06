@@ -311,7 +311,6 @@ RJ,Sumidouro,prefeitura,3305703,portaltp,coletado,json_servidores,2026-09,12,24,
 RJ,São Gonçalo,camara,3304904,portaltp,coletado,json_servidores,2026-10,12,324,VEREADOR,,2026-12-05,https://cmsaogoncalo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Trajano de Moraes,camara,3305901,portaltp,coletado,json_servidores,2026-10,12,108,VEREADORES,,2026-12-05,https://cmtrajanodemoraes-rj.portaltp.com.br/
 RJ,Trajano de Moraes,prefeitura,3305901,portaltp,coletado,json_servidores,2026-06,12,22,Prefeito Municipal; Vice-Prefeito Municipal,,2026-12-05,https://trajanodemoraes-rj.portaltp.com.br/consultas/pessoal/consultaServidores.aspx
-RJ,Volta Redonda,camara,3306305,portaltp,sem-eleitos,json_servidores,2026-07,12,253,VEREADOR,,2026-12-05,https://cmvoltaredonda-rj.portaltp.com.br/consultas/pessoal/
 RO,Porto Velho,camara,1100205,portaltp,coletado,json_servidores,2026-10,12,279,VEREADOR,,2026-12-05,https://cmportovelho-ro.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
 SP,Leme,camara,3526704,portaltp,coletado,json_servidores,2026-05,12,156,VEREADOR,,2026-12-05,https://cmleme-sp.portaltp.com.br/consultas/pessoal/servidores.aspx
 SP,Santos,camara,3548500,portaltp,coletado,json_servidores,2026-10,12,256,VEREADOR,,2026-12-06,https://cmsantos-sp.portaltp.com.br/consultas/pessoal/

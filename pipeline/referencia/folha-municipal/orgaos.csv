@@ -681,7 +681,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2911600,BA,Governador Mangabeira,camara,7518,False,False,fator,assinatura,https://transparencia.governadormangabeira.ba.leg.br/recursos-humanos/servidores/,https://governadormangabeira.ba.leg.br/
 2911600,BA,Governador Mangabeira,prefeitura,1949,True,True,site-proprio,endereço,https://transparencia.governadormangabeira.ba.gov.br/recursos-humanos/servidores/folha-de-pagamento/,https://governadormangabeira.ba.gov.br/
 2911659,BA,Guajeru,camara,,,,outra:impublicacoes.org,correção,http://impublicacoes.org/transparencia131/chart.php?id=ba_cm_guajeru,https://www.camaraguajeru.ba.gov.br/
-2911659,BA,Guajeru,prefeitura,1985,True,True,site-proprio,endereço,https://portaldatransparencia.governodeguajeru.ba.gov.br/v1/1/61/Recursos%20Humanos?sub=121,https://governodeguajeru.ba.gov.br/portal/
+2911659,BA,Guajeru,prefeitura,1985,True,True,sem-consulta,correção,https://portaldatransparencia.governodeguajeru.ba.gov.br/v1/portal/guajeru/1/61/Recursos%20Humanos,https://governodeguajeru.ba.gov.br/portal/
 2911709,BA,Guanambi,camara,7557,True,True,elotech,endereço,https://guanambi.oxy.elotech.com.br/portaltransparencia/1/servidores,https://www.camaraguanambi.ba.gov.br/
 2911709,BA,Guanambi,prefeitura,1988,True,True,outra:sudoesteinformatica.com.br,endereço,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Guanambi&numerotc=142,https://www.guanambi.ba.gov.br/
 2911808,BA,Guaratinga,camara,7594,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_guaratinga,https://www.camaraguaratinga.ba.gov.br/
@@ -885,7 +885,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2920205,BA,Malhada,camara,8438,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_malhada,https://www.camaramalhada.ba.gov.br/diario_oficial
 2920205,BA,Malhada,prefeitura,2869,False,False,outra:sudoesteinformatica.com.br,correção,https://www.malhada.ba.gov.br/transparencia,https://www.malhada.ba.gov.br/
 2920304,BA,Malhada de Pedras,camara,8439,True,True,site-proprio,endereço,https://www.camaramalhadadepedras.ba.gov.br/v1/131-links/folha,https://www.camaramalhadadepedras.ba.gov.br/
-2920304,BA,Malhada de Pedras,prefeitura,2870,True,True,site-proprio,endereço,https://portaldatransparencia.malhadadepedras.ba.gov.br/v1/1/61/Recursos%20Humanos?sub=121,https://www.malhadadepedras.ba.gov.br/portal/
+2920304,BA,Malhada de Pedras,prefeitura,2870,True,True,sem-consulta,correção,https://portaldatransparencia.malhadadepedras.ba.gov.br/v1/portal/malhada-de-pedras/1/61/Recursos%20Humanos,https://www.malhadadepedras.ba.gov.br/portal/
 2920403,BA,Manoel Vitorino,camara,,,,interlegis,correção,https://www.manoelvitorino.ba.leg.br:443/,https://www.manoelvitorino.ba.leg.br:443/
 2920403,BA,Manoel Vitorino,prefeitura,2901,True,True,outra:transparencia.net.br,endereço,https://transparencia.net.br/portal/1575/pessoal/folha,https://www.manoelvitorino.ba.gov.br/
 2920452,BA,Mansidão,camara,8471,True,True,fator,assinatura,https://camarademansidao.ba.gov.br/transparencia/recursos-humanos-2/folha-de-pagamento/,https://www.camarademansidao.ba.gov.br/
@@ -917,9 +917,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2921500,BA,Monte Santo,prefeitura,3160,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pm_montesanto,https://montesanto.ba.gov.br/
 2921609,BA,Morpará,camara,8745,True,True,outra:sudoesteinformatica.com.br,endereço,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Morpara&numerotc=674,https://www.camaramorpara.ba.gov.br/
 2921609,BA,Morpará,prefeitura,3176,True,True,outra:sudoesteinformatica.com.br,endereço,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=464568161&dataConnection=PM_Morpara&numerotc=259,https://www.morpara.ba.gov.br/
-2921708,BA,Morro do Chapéu,camara,8755,True,True,site-proprio,endereço,https://portaldatransparencia.camaramorrodochapeu.ba.gov.br/v1/1/61/Recursos%20Humanos,https://www.camaramorrodochapeu.ba.gov.br/portal/
+2921708,BA,Morro do Chapéu,camara,8755,True,True,sem-consulta,correção,https://portaldatransparencia.camaramorrodochapeu.ba.gov.br/v1/portal/camara-morro-do-chapeu/1/61/Recursos%20Humanos,https://www.camaramorrodochapeu.ba.gov.br/portal/
 2921708,BA,Morro do Chapéu,prefeitura,3186,True,True,outra:io.org.br,correção,https://transparencia.morrodochapeu.ba.gov.br/folha-pagamento,https://www.morrodochapeu.ba.gov.br/
-2921807,BA,Mortugaba,camara,8762,True,True,site-proprio,endereço,https://portaldatransparencia.camaramortugaba.ba.gov.br/v1/1/61/recursos-humanos,https://camaramortugaba.ba.gov.br/portal/
+2921807,BA,Mortugaba,camara,8762,True,True,sem-consulta,correção,https://portaldatransparencia.camaramortugaba.ba.gov.br/v1/portal/camara-mortugaba/1/61/recursos-humanos,https://camaramortugaba.ba.gov.br/portal/
 2921807,BA,Mortugaba,prefeitura,3193,True,True,fator,correção,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_mortugaba,https://www.mortugaba.ba.gov.br/
 2921906,BA,Mucugê,camara,,,,site-camara,correção,https://camaramucuge.ba.gov.br/,https://camaramucuge.ba.gov.br/
 2921906,BA,Mucugê,prefeitura,3203,True,False,outra:impublicacoes.org,endereço,https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_pm_mucuge,http://www.mucuge.ba.gov.br/

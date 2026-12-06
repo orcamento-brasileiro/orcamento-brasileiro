@@ -10839,8 +10839,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3501400,SP,Álvaro de Carvalho,prefeitura,175,True,True,fiorilli,endereço,http://transparencia.alvarodecarvalho.sp.gov.br:8079/transparencia/Default.aspx,https://www.alvarodecarvalho.sp.gov.br/
 3533809,SP,Óleo,camara,9002,True,True,outra:transparenciacidadao.com.br,endereço,https://transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=28,https://camaraoleo.sp.gov.br
 3533809,SP,Óleo,prefeitura,3433,True,True,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=12,https://www.pmoleo.sp.gov.br/
-1700251,TO,Abreulândia,camara,5584,True,True,site-camara,endereço,https://transparencia.abreulandia.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.abreulandia.to.leg.br/
-1700251,TO,Abreulândia,prefeitura,15,True,True,site-proprio,endereço,https://transparencia.abreulandia.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://www.abreulandia.to.gov.br/
+1700251,TO,Abreulândia,camara,5584,True,True,megasoft,correção,https://camaraabreulandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.abreulandia.to.leg.br/
+1700251,TO,Abreulândia,prefeitura,15,True,True,megasoft,correção,https://abreulandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.abreulandia.to.gov.br/
 1700301,TO,Aguiarnópolis,camara,5650,True,False,megasoft,assinatura,https://aguiarnopolis.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://aguiarnopolis.to.leg.br/
 1700301,TO,Aguiarnópolis,prefeitura,81,True,True,megasoft,correção,https://aguiarnopolis.megasofttransparencia.com.br/,https://www.aguiarnopolis.to.gov.br/
 1700350,TO,Aliança do Tocantins,camara,5688,True,True,outra:7focus.inf.br,endereço,https://cmalianca.7focus.inf.br/cmalianca/#/portal-folha-pagamento,https://www.aliancadotocantins.to.leg.br/
@@ -10884,13 +10884,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1703073,TO,Barra do Ouro,camara,6096,True,True,megasoft,correção,https://camarabarradoouro.megasofttransparencia.com.br/,https://www.barradoouro.to.leg.br//
 1703073,TO,Barra do Ouro,prefeitura,527,True,True,megasoft,correção,https://barradoouro.megasofttransparencia.com.br/,https://www.barradoouro.to.gov.br/
 1703107,TO,Barrolândia,camara,6122,True,True,megasoft,endereço,https://camarabarrolandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=08,https://www.barrolandia.to.leg.br/
-1703107,TO,Barrolândia,prefeitura,553,True,True,site-proprio,endereço,https://transparencia.barrolandia.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.barrolandia.to.gov.br/
+1703107,TO,Barrolândia,prefeitura,553,True,True,megasoft,correção,https://barrolandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.barrolandia.to.gov.br/
 1703206,TO,Bernardo Sayão,camara,6182,False,False,megasoft,assinatura,https://www.bernardosayao.to.leg.br/embed-content/servidores-autoridades-e-membros,https://www.bernardosayao.to.leg.br/
 1703206,TO,Bernardo Sayão,prefeitura,613,True,True,outra:comtransparencia.com.br,endereço,https://bernardosayao.comtransparencia.com.br/servidor/,https://www.bernardosayao.to.gov.br/
 1703305,TO,Bom Jesus do Tocantins,camara,6262,False,False,megasoft,correção,https://camarabomjesusdotocantins.megasofttransparencia.com.br/,https://www.bomjesusdotocantins.to.leg.br/
 1703305,TO,Bom Jesus do Tocantins,prefeitura,693,True,True,megasoft,correção,https://bomjesusdotocantins.megasofttransparencia.com.br/,https://www.bomjesus.to.gov.br/
 1703602,TO,Brasilândia do Tocantins,camara,6319,True,True,datta,correção,https://transparencia.brasilandiadotocantins.to.leg.br/transparencia/servidor/folhaMensal,https://brasilandiadotocantins.to.leg.br/
-1703602,TO,Brasilândia do Tocantins,prefeitura,750,True,True,site-proprio,endereço,https://transparencia1.brasilandiadotocantins.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://brasilandiadotocantins.to.gov.br
+1703602,TO,Brasilândia do Tocantins,prefeitura,750,True,True,controlcid,correção,https://www.controlcid.com.br/folhaweb/despesa-pessoal/37420718000147,https://brasilandiadotocantins.to.gov.br
 1703701,TO,Brejinho de Nazaré,camara,6334,True,True,nucleogov,assinatura,https://acessoainformacao.brejinhodenazare.to.leg.br/cidadao/transparencia/mgservidores,https://brejinhodenazare.to.leg.br/
 1703701,TO,Brejinho de Nazaré,prefeitura,765,True,True,nucleogov,assinatura,https://acessoainformacao.brejinhodenazare.to.gov.br/cidadao/transparencia/mgservidores,https://brejinhodenazare.to.gov.br
 1703800,TO,Buriti do Tocantins,camara,6375,True,True,megasoft,assinatura,https://buritidotocantins.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://buritidotocantins.to.leg.br/
@@ -10905,8 +10905,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1703883,TO,Carmolândia,prefeitura,1135,True,True,barco-digital,assinatura,https://www.carmolandia.to.gov.br/transparencia/servidores/1?chave=eyJwYWdpbmEiOjEsInRhbWFuaG9EYVBhZ2luYSI6NSwib3JkZW5hY2FvIjpbXSwibWF0cmljdWxhIjoxLCJtZXMiOiIwNCIsImFubyI6MjAyNiwibWVzSW50ZWdlciI6NH0=,https://www.carmolandia.to.gov.br
 1703891,TO,Carrasco Bonito,camara,6719,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=01507,https://www.carrascobonito.to.leg.br/transparencia
 1703891,TO,Carrasco Bonito,prefeitura,1150,True,True,datta,correção,https://transparencia.carrascobonito.to.gov.br/transparencia/servidor/folhaMensal,https://www.carrascobonito.to.gov.br/
-1703909,TO,Caseara,camara,6731,True,True,site-camara,endereço,https://transparencia.caseara.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://www.caseara.to.leg.br/
-1703909,TO,Caseara,prefeitura,1162,True,True,site-proprio,endereço,https://transparencia.caseara.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.caseara.to.gov.br/
+1703909,TO,Caseara,camara,6731,True,True,megasoft,correção,https://camaracaseara.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.caseara.to.leg.br/
+1703909,TO,Caseara,prefeitura,1162,True,True,megasoft,correção,https://caseara.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.caseara.to.gov.br/
 1704105,TO,Centenário,camara,6785,True,True,barco-digital,assinatura,https://www.centenario.to.leg.br/transparencia/servidores/15?chave=eyJwYWdpbmEiOjEsInRhbWFuaG9EYVBhZ2luYSI6NSwib3JkZW5hY2FvIjpbXSwibWF0cmljdWxhIjoxNSwibWVzIjoiMDQiLCJhbm8iOjIwMjYsIm1lc0ludGVnZXIiOjR9,https://www.centenario.to.leg.br/
 1704105,TO,Centenário,prefeitura,1216,True,True,barco-digital,assinatura,https://www.centenario.to.gov.br/transparencia/tabela-remuneratoria,https://www.centenario.to.gov.br/transparencia
 1705102,TO,Chapada da Natividade,camara,6813,True,True,megasoft,endereço,https://camarachapadadanatividade.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.chapadadanatividade.to.leg.br/
@@ -10923,18 +10923,18 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1705607,TO,Conceição do Tocantins,prefeitura,1344,True,True,site-proprio,endereço,https://conceicaodotocantins.to.gov.br/transparencia/servidores?ano=2026&mes=07,https://conceicaodotocantins.to.gov.br/
 1706001,TO,Couto Magalhães,camara,7009,True,True,megasoft,correção,https://camaracoutomagalhaes.megasofttransparencia.com.br/,https://www.coutodemagalhaes.to.leg.br/
 1706001,TO,Couto Magalhães,prefeitura,1440,True,True,megasoft,correção,https://coutomagalhaes.megasofttransparencia.com.br/,https://www.coutomagalhaes.to.gov.br/
-1706100,TO,Cristalândia,camara,7025,True,True,site-camara,endereço,https://transparencia.cristalandia.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://cristalandia.to.leg.br/
-1706100,TO,Cristalândia,prefeitura,1456,True,True,site-proprio,endereço,https://transparencia.cristalandia.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.cristalandia.to.gov.br/
+1706100,TO,Cristalândia,camara,7025,True,True,megasoft,correção,https://camaracristalandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://cristalandia.to.leg.br/
+1706100,TO,Cristalândia,prefeitura,1456,True,True,megasoft,correção,https://cristalandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.cristalandia.to.gov.br/
 1706258,TO,Crixás do Tocantins,camara,7037,True,True,outra:7focus.inf.br,endereço,https://cmcrixas.7focus.inf.br/cmcrixas/#/portal-folha-pagamento,https://www.crixasdotocantins.to.leg.br/
 1706258,TO,Crixás do Tocantins,prefeitura,1468,True,True,site-proprio,endereço,https://crixas.to.gov.br/transparencia/folha-de-pagamento/,https://crixas.to.gov.br/
 1706506,TO,Darcinópolis,camara,7098,True,True,megasoft,assinatura,https://www.darcinopolis.to.leg.br/transparencia/recursos-humanos/servidores,https://www.darcinopolis.to.leg.br/
 1706506,TO,Darcinópolis,prefeitura,1529,True,True,megasoft,correção,https://darcinopolis.megasofttransparencia.com.br/,https://www.darcinopolis.to.gov.br/
 1707009,TO,Dianópolis,camara,7127,True,True,megasoft,correção,https://camaradianopolis.megasofttransparencia.com.br/,https://www.dianopolis.to.leg.br/
 1707009,TO,Dianópolis,prefeitura,1558,True,True,megasoft,correção,https://dianopolis.megasofttransparencia.com.br/,https://www.dianopolis.to.gov.br/
-1707108,TO,Divinópolis do Tocantins,camara,7145,True,True,site-camara,endereço,https://transparencia.divinopolisdotocantins.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.divinopolisdotocantins.to.leg.br/
+1707108,TO,Divinópolis do Tocantins,camara,7145,True,True,megasoft,correção,https://camaradivinopolisdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.divinopolisdotocantins.to.leg.br/
 1707108,TO,Divinópolis do Tocantins,prefeitura,1576,True,True,barco-digital,assinatura,https://www.divinopolisdotocantins.to.gov.br/transparencia/tabela-rermuneratoria,https://www.divinopolisdotocantins.to.gov.br/
-1707207,TO,Dois Irmãos do Tocantins,camara,7154,True,True,site-camara,endereço,https://transparencia.doisirmaosdotocantins.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.doisirmaosdotocantins.to.leg.br/
-1707207,TO,Dois Irmãos do Tocantins,prefeitura,1585,True,True,site-proprio,endereço,https://transparencia.doisirmaos.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.doisirmaos.to.gov.br/
+1707207,TO,Dois Irmãos do Tocantins,camara,7154,True,True,megasoft,correção,https://camaradoisirmaosdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.doisirmaosdotocantins.to.leg.br/
+1707207,TO,Dois Irmãos do Tocantins,prefeitura,1585,True,True,megasoft,correção,https://doisirmaos.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.doisirmaos.to.gov.br/
 1707306,TO,Dueré,camara,7203,True,True,barco-digital,assinatura,https://www.duere.to.leg.br/transparencia/servidores,https://www.duere.to.leg.br/
 1707306,TO,Dueré,prefeitura,1634,True,True,nucleogov,assinatura,https://acessoainformacao.duere.to.gov.br/cidadao/transparencia/folhas,https://www.duere.to.gov.br
 1707405,TO,Esperantina,camara,7266,True,True,megasoft,assinatura,https://www.esperantina.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://www.esperantina.to.leg.br/
@@ -10945,8 +10945,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1707702,TO,Filadélfia,prefeitura,1789,True,True,fiorilli,endereço,https://filadelfia.regentesistema.com.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://filadelfia.to.gov.br/
 1708205,TO,Formoso do Araguaia,camara,7396,True,True,nucleogov,assinatura,https://acessoainformacao.formosodoaraguaia.to.leg.br/cidadao/transparencia/folhas,https://formosodoaraguaia.to.leg.br/
 1708205,TO,Formoso do Araguaia,prefeitura,1827,True,True,megasoft,endereço,https://formosodoaraguaia.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=02,https://formosodoaraguaia.to.gov.br/
-1707553,TO,Fátima,camara,7316,True,True,site-camara,endereço,https://transparencia.fatima.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.fatima.to.leg.br/
-1707553,TO,Fátima,prefeitura,1747,True,True,site-proprio,endereço,https://transparencia.fatima.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.fatima.to.gov.br/
+1707553,TO,Fátima,camara,7316,True,True,megasoft,correção,https://camarafatima.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.fatima.to.leg.br/
+1707553,TO,Fátima,prefeitura,1747,True,True,megasoft,correção,https://fatima.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.fatima.to.gov.br/
 1708304,TO,Goianorte,camara,7498,True,True,megasoft,correção,https://camaragoianorte.megasofttransparencia.com.br/,https://www.goianorte.to.leg.br//
 1708304,TO,Goianorte,prefeitura,1929,True,True,megasoft,correção,https://goianorte.megasofttransparencia.com.br/,https://www.goianorte.to.gov.br/
 1709005,TO,Goiatins,camara,7500,True,True,nucleogov,endereço,https://acessoainformacao.goiatins.to.leg.br/cidadao/transparencia/mgservidores,https://goiatins.to.leg.br
@@ -10961,7 +10961,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1710508,TO,Itacajá,prefeitura,2295,True,True,megasoft,correção,https://transparencia.itacaja.to.gov.br/transparencia/servidor/folhaMensal,https://itacaja.to.gov.br/
 1710706,TO,Itaguatins,camara,7882,True,True,barco-digital,assinatura,https://www.itaguatins.to.leg.br/transparencia/servidores,https://www.itaguatins.to.leg.br/
 1710706,TO,Itaguatins,prefeitura,2313,True,True,megasoft,correção,https://itaguatins.megasofttransparencia.com.br/,https://www.itaguatins.to.gov.br/
-1710904,TO,Itapiratins,camara,7951,True,True,site-camara,endereço,https://transparencia.itapiratins.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://itapiratins.to.leg.br/
+1710904,TO,Itapiratins,camara,7951,True,True,megasoft,correção,https://camaraitapiratins.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://itapiratins.to.leg.br/
 1710904,TO,Itapiratins,prefeitura,2382,True,True,nucleogov,assinatura,https://acessoainformacao.itapiratins.to.gov.br/cidadao/transparencia/mgservidores,https://itapiratins.to.gov.br/
 1711100,TO,Itaporã do Tocantins,camara,7958,True,True,megasoft,correção,https://camaraitaporadotocantins.megasofttransparencia.com.br/,https://www.itaporadotocantins.to.leg.br/
 1711100,TO,Itaporã do Tocantins,prefeitura,2389,True,True,megasoft,correção,https://itaporadotocantins.megasofttransparencia.com.br/,https://www.itapora.to.gov.br/
@@ -10969,7 +10969,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1711506,TO,Jaú do Tocantins,prefeitura,2558,True,True,nucleogov,assinatura,https://acessoainformacao.jau.to.gov.br/cidadao/transparencia/folhas,https://jau.to.gov.br
 1711803,TO,Juarina,camara,8188,False,False,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=1451,https://juarina.to.leg.br/
 1711803,TO,Juarina,prefeitura,2619,True,True,nucleogov,assinatura,https://acessoainformacao.juarina.to.gov.br/cidadao/transparencia/mgservidores,https://juarina.to.gov.br/
-1711902,TO,Lagoa da Confusão,camara,8248,True,True,site-camara,endereço,https://transparencia.lagoadaconfusao.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.lagoadaconfusao.to.leg.br/
+1711902,TO,Lagoa da Confusão,camara,8248,True,True,megasoft,correção,https://camaralagoadaconfusao.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.lagoadaconfusao.to.leg.br/
 1711902,TO,Lagoa da Confusão,prefeitura,2679,True,True,barco-digital,assinatura,https://www.lagoadaconfusao.to.gov.br/transparencia/servidores,https://www.lagoadaconfusao.to.gov.br/
 1711951,TO,Lagoa do Tocantins,camara,8265,True,True,datta,correção,https://transparencia.lagoadotocantins.to.leg.br/transparencia/servidor/folhaMensal,https://lagoadotocantins.to.leg.br/
 1711951,TO,Lagoa do Tocantins,prefeitura,2696,True,True,datta,correção,https://transparencia.lagoadotocantins.to.gov.br/transparencia/servidor/folhaMensal,https://lagoadotocantins.to.gov.br/
@@ -10981,8 +10981,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1712405,TO,Lizarda,prefeitura,2788,True,True,megasoft,correção,https://lizarda.megasofttransparencia.com.br/,https://www.lizarda.to.gov.br/
 1712454,TO,Luzinópolis,camara,8393,True,True,site-camara,endereço,https://luzinopolis.to.leg.br/transparencia/servidores,https://luzinopolis.to.leg.br/
 1712454,TO,Luzinópolis,prefeitura,2824,True,True,megasoft,correção,https://luzinopolis.megasofttransparencia.com.br/,https://www.luzinopolis.to.gov.br/
-1712504,TO,Marianópolis do Tocantins,camara,8522,True,True,site-camara,endereço,https://transparencia.marianopolisdotocantins.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.marianopolisdotocantins.to.leg.br/
-1712504,TO,Marianópolis do Tocantins,prefeitura,2953,True,True,site-proprio,endereço,https://transparencia.marianopolis.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://www.marianopolis.to.gov.br/
+1712504,TO,Marianópolis do Tocantins,camara,8522,True,True,megasoft,correção,https://marianopolisdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?codigoDoOrgao=1,https://www.marianopolisdotocantins.to.leg.br/
+1712504,TO,Marianópolis do Tocantins,prefeitura,2953,True,True,megasoft,correção,https://marianopolisdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.marianopolis.to.gov.br/
 1712702,TO,Mateiros,camara,8566,True,True,barco-digital,assinatura,https://www.mateiros.to.leg.br/transparencia/servidores,https://www.mateiros.to.leg.br/
 1712702,TO,Mateiros,prefeitura,2997,True,True,barco-digital,assinatura,https://www.mateiros.to.gov.br/transparencia/servidores,https://www.mateiros.to.gov.br/
 1712801,TO,Maurilândia do Tocantins,camara,8598,True,True,megasoft,assinatura,https://www.maurilandiadotocantins.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://www.maurilandiadotocantins.to.leg.br/
@@ -11003,10 +11003,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1714302,TO,Nazaré,prefeitura,3248,True,True,barco-digital,assinatura,https://www.nazare.to.gov.br/transparencia/servidores,https://www.nazare.to.gov.br/
 1714880,TO,Nova Olinda,camara,8923,True,True,site-camara,endereço,https://novaolinda.to.leg.br/transparencia/servidores,https://novaolinda.to.leg.br/
 1714880,TO,Nova Olinda,prefeitura,3354,True,True,megasoft,correção,https://novaolinda.megasofttransparencia.com.br/,https://www.novaolinda.to.gov.br/
-1715002,TO,Nova Rosalândia,camara,8940,True,True,site-camara,endereço,https://transparencia.novarosalandia.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://novarosalandia.to.leg.br/
-1715002,TO,Nova Rosalândia,prefeitura,3371,True,True,site-proprio,endereço,https://transparencia.novarosalandia.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://novarosalandia.to.gov.br/
+1715002,TO,Nova Rosalândia,camara,8940,True,True,megasoft,correção,https://camaranovarosalandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://novarosalandia.to.leg.br/
+1715002,TO,Nova Rosalândia,prefeitura,3371,True,True,megasoft,correção,https://novarosalandia.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://novarosalandia.to.gov.br/
 1715101,TO,Novo Acordo,camara,8960,True,True,barco-digital,assinatura,https://www.novoacordo.to.leg.br/transparencia/servidores,https://www.novoacordo.to.leg.br/
-1715101,TO,Novo Acordo,prefeitura,3391,True,True,site-proprio,endereço,https://transparencia.novoacordo.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://www.novoacordo.to.gov.br/
+1715101,TO,Novo Acordo,prefeitura,3391,True,True,megasoft,correção,https://novoacordo.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.novoacordo.to.gov.br/
 1715150,TO,Novo Alegre,camara,8962,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=1413,https://novoalegre.to.leg.br
 1715150,TO,Novo Alegre,prefeitura,3393,True,True,outra:7focus.inf.br,correção,https://novoalegre.7focus.inf.br/novoalegre/#/portal-folha-pagamento,https://novoalegre.to.gov.br/
 1715259,TO,Novo Jardim,camara,8977,True,True,megasoft,assinatura,https://novojardim.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao,https://novojardim.to.leg.br/
@@ -11027,8 +11027,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1716109,TO,Paraíso do Tocantins,prefeitura,3581,True,True,nucleogov,assinatura,https://acessoainformacao.paraiso.to.gov.br/cidadao/transparencia/servidores_cnt,https://paraiso.to.gov.br
 1716307,TO,Pau D'Arco,camara,9226,True,True,fora-do-ar,visita,https://paudarco.to.leg.br/transparencia/servidores,https://paudarco.to.leg.br/
 1716307,TO,Pau D'Arco,prefeitura,3657,True,True,nucleogov,assinatura,https://acessoainformacao.paudarco.to.gov.br/cidadao/transparencia/mgservidores,https://paudarco.to.gov.br/
-1716505,TO,Pedro Afonso,camara,9282,True,True,site-camara,endereço,https://transparencia.pedroafonso.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://pedroafonso.to.leg.br/
-1716505,TO,Pedro Afonso,prefeitura,3713,True,True,site-proprio,endereço,https://transparencia.pedroafonso.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://pedroafonso.to.gov.br/
+1716505,TO,Pedro Afonso,camara,9282,True,True,megasoft,correção,https://camarapedroafonso.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://pedroafonso.to.leg.br/
+1716505,TO,Pedro Afonso,prefeitura,3713,True,True,megasoft,correção,https://pedroafonso.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://pedroafonso.to.gov.br/
 1716604,TO,Peixe,camara,9296,True,True,megasoft,assinatura,https://www.peixe.to.leg.br/transparencia/recursos-humanos/relacao-de-servidores,https://www.peixe.to.leg.br/
 1716604,TO,Peixe,prefeitura,3727,True,True,megasoft,correção,https://peixe.megasofttransparencia.com.br/,https://www.peixe.to.gov.br/
 1716653,TO,Pequizeiro,camara,9310,True,True,megasoft,correção,https://camarapequizeiro.megasofttransparencia.com.br/,https://www.pequizeiro.to.leg.br//
@@ -11049,9 +11049,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1718204,TO,Porto Nacional,prefeitura,3969,True,True,outra:prodataweb.inf.br,endereço,https://portonacional.prodataweb.inf.br/sig/app.html#/transparencia/transparencia-folha-pagamento/,https://portonacional.to.gov.br/?ID=24
 1718303,TO,Praia Norte,camara,9570,True,True,megasoft,assinatura,https://www.praianorte.to.leg.br/transparencia/gestao-de-pessoas/quadro-de-servidores,https://www.praianorte.to.leg.br/
 1718303,TO,Praia Norte,prefeitura,4001,True,False,megasoft,assinatura,https://www.praianorte.to.gov.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://www.praianorte.to.gov.br/
-1718402,TO,Presidente Kennedy,camara,9592,True,True,site-camara,endereço,https://transparencia.presidentekennedy.to.leg.br/atividades/28/folha-de-pagamento-servidores,https://www.presidentekennedy.to.leg.br/
-1718402,TO,Presidente Kennedy,prefeitura,4023,True,False,site-proprio,endereço,https://transparencia.presidentekennedy.to.gov.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://presidentekennedy.to.gov.br/
-1718451,TO,Pugmil,camara,9620,True,True,site-camara,endereço,https://transparencia1.pugmil.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://pugmil.to.leg.br/
+1718402,TO,Presidente Kennedy,camara,9592,True,True,megasoft,correção,https://camarapresidentekennedy.megasofttransparencia.com.br/orgaos-e-servidores/servidor?codigoDoOrgao=1,https://www.presidentekennedy.to.leg.br/
+1718402,TO,Presidente Kennedy,prefeitura,4023,True,False,megasoft,correção,https://presidentekennedy.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://presidentekennedy.to.gov.br/
+1718451,TO,Pugmil,camara,9620,True,True,datta,correção,https://transparencia.pugmil.to.leg.br/transparencia/servidor/folhaMensal,https://pugmil.to.leg.br/
 1718451,TO,Pugmil,prefeitura,4051,True,True,barco-digital,correção,https://www.pugmil.to.gov.br/,https://www.pugmil.to.gov.br/
 1718501,TO,Recursolândia,camara,9680,True,True,barco-digital,assinatura,https://www.recursolandia.to.leg.br/transparencia/servidores-1,https://www.recursolandia.to.leg.br
 1718501,TO,Recursolândia,prefeitura,4111,True,True,barco-digital,assinatura,https://www.recursolandia.to.gov.br/transparencia/servidores,https://www.recursolandia.to.gov.br/
@@ -11061,7 +11061,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1718758,TO,Rio Sono,prefeitura,4243,True,True,outra:7focus.inf.br,endereço,https://riosono.7focus.inf.br/riosono/#/portal-folha-pagamento,https://riosono.to.gov.br/
 1718659,TO,Rio da Conceição,camara,9769,True,True,megasoft,assinatura,https://www.riodaconceicao.to.leg.br/transparencia/recursos-humanos/relacao-e-remuneracao-de-servidores,https://www.riodaconceicao.to.leg.br/
 1718659,TO,Rio da Conceição,prefeitura,4200,True,True,megasoft,endereço,https://riodaconceicao.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://riodaconceicao.to.gov.br/
-1718709,TO,Rio dos Bois,camara,9783,True,True,site-camara,endereço,https://transparencia.riodosbois.to.leg.br/atividades/28/folha-de-pagamento-servidores?last_card=recursos-humanos,https://www.riodosbois.to.leg.br/
+1718709,TO,Rio dos Bois,camara,9783,True,True,outra:7focus.inf.br,correção,https://cmriodosbois.7focus.inf.br/cmriodosbois/#/portal-folha-pagamento,https://www.riodosbois.to.leg.br/
 1718709,TO,Rio dos Bois,prefeitura,4214,True,True,outra:centi.com.br,endereço,https://riodosbois.centi.com.br/servidor/remuneracao,https://www.riodosbois.to.gov.br/
 1718808,TO,Sampaio,camara,9905,True,True,megasoft,assinatura,https://www.sampaio.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores,https://www.sampaio.to.leg.br/
 1718808,TO,Sampaio,prefeitura,4336,True,True,datta,correção,https://transparencia.sampaio.to.gov.br/transparencia/servidor/folhaMensal,https://sampaio.to.gov.br/
@@ -11076,7 +11076,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1718907,TO,Santa Rosa do Tocantins,camara,10076,True,True,site-camara,endereço,https://santarosadotocantins.to.leg.br/transparencia/servidores,https://santarosadotocantins.to.leg.br/
 1718907,TO,Santa Rosa do Tocantins,prefeitura,4507,True,True,site-proprio,endereço,https://santarosa.to.gov.br/transparencia/servidores,https://santarosa.to.gov.br/
 1719004,TO,Santa Tereza do Tocantins,camara,10083,True,True,outra:7focus.inf.br,endereço,https://cmsantatereza.7focus.inf.br/cmsantatereza/#/portal-folha-pagamento,https://www.santaterezadotocantins.to.leg.br/
-1719004,TO,Santa Tereza do Tocantins,prefeitura,4514,True,True,site-proprio,endereço,https://transparencia.santaterezadotocantins.to.gov.br/atividades/28/folha-de-pagamento-servidores,https://santaterezadotocantins.to.gov.br/
+1719004,TO,Santa Tereza do Tocantins,prefeitura,4514,True,True,outra:7focus.inf.br,correção,https://santatereza.7focus.inf.br/santatereza/#/portal-folha-pagamento,https://santaterezadotocantins.to.gov.br/
 1720002,TO,Santa Terezinha do Tocantins,camara,10091,True,True,megasoft,correção,https://camarasantaterezinhadotocantins.megasofttransparencia.com.br/,https://www.santaterezinhadotocantins.to.leg.br/
 1720002,TO,Santa Terezinha do Tocantins,prefeitura,4522,True,True,megasoft,correção,https://santaterezinhadotocantins.megasofttransparencia.com.br/,https://www.santaterezinha.to.gov.br/
 1720655,TO,Silvanópolis,camara,10616,True,True,barco-digital,assinatura,https://www.silvanopolis.to.leg.br/transparencia/servidores,https://www.silvanopolis.to.leg.br/

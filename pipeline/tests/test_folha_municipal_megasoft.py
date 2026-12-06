@@ -135,6 +135,16 @@ class Megasoft(unittest.TestCase):
         self.assertFalse(ms.confere({"cidade": "Implantacao", "uf": "TO", "tituloDoTopo": "Prefeitura de"},
                                     orgao("Adelândia", "GO", "camara", ""), "camaraadelandia"))
 
+    def test_confere_portal_do_municipio_inteiro(self):
+        # Marianópolis do Tocantins: um portal "Município de", com a cidade sem o "do Tocantins"; a Câmara entra
+        # pelo filtro codigoDoOrgao do link, que o portal do Tocantins (/atividades/28) aponta
+        cfg = {"cidade": "Marianópolis", "uf": "TO", "tituloDoTopo": "Município de"}
+        link = "https://marianopolisdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor"
+        self.assertTrue(ms.confere(cfg, orgao("Marianópolis do Tocantins", "TO", "prefeitura", link)))
+        self.assertTrue(ms.confere(cfg, orgao("Marianópolis do Tocantins", "TO", "camara", link + "?codigoDoOrgao=1")))
+        self.assertFalse(ms.confere(cfg, orgao("Marianópolis do Tocantins", "TO", "camara", link)))
+        self.assertFalse(ms.confere(cfg, orgao("Marianópolis", "GO", "prefeitura", link)))
+
     def test_camara_nao_leva_prefeito(self):
         regs = [{"nome": "PREF", "cargo": "PREFEITO MUNICIPAL", "bruto": 20000, "liquido": 15000, "situacao": "Ativo",
                  "pago": "PAGO", "folha": "", "id": 1},

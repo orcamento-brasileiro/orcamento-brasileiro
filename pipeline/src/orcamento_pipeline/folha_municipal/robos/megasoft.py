@@ -143,19 +143,25 @@ def confere(cfg: dict, orgao: dict, sub: str = "") -> bool:
 
     A cidade às vezes vem com o estado ("ADELÂNDIA - GO", "DARCINÓPOLIS/TO", "NATIVIDADE DO TOCANTINS"), e o título
     às vezes não diz se é a Câmara ("Municipal"): aí vale o endereço (camara<cidade>), se o título não disser prefeitura.
+    A cidade também pode vir sem o "do Tocantins" do nome oficial ("Marianópolis" para Marianópolis do Tocantins).
+    Um portal com título "Município de" e o nome do órgão na URL (`codigoDoOrgao`, o caso de Marianópolis do Tocantins,
+    06/12/2026) é do município inteiro, com prefeitura e Câmara: vale para os dois (o `montar` já separa os cargos).
     """
     titulo = sem_acento(cfg.get("tituloDoTopo") or "").upper()
     cidade = _slug(re.sub(r"\s*[-/]\s*[A-Za-z]{2}\s*$", "", cfg.get("cidade") or ""))
     m, uf = _slug(orgao["municipio"]), orgao["uf"].upper()
     est = ESTADOS.get(uf, "")
     cidades = {m} | ({m + est, m + "do" + est, m + "de" + est} if est else set())
+    curta = bool(est) and cidade and m in {cidade + "do" + est, cidade + "de" + est}
     if "CAMARA" in titulo or "LEGISLATIV" in titulo:
         e_camara = True
-    elif "PREFEIT" in titulo or "MUNICIPIO" in titulo:
+    elif "PREFEIT" in titulo:
         e_camara = False
+    elif "MUNICIPIO" in titulo:
+        e_camara = orgao["orgao"] == "camara" and "codigodoorgao=" in (orgao.get("link") or "").lower()
     else:
         e_camara = sub.startswith(("camara", "cm"))
-    return (cidade in cidades and (cfg.get("uf") or "").upper() == uf
+    return ((cidade in cidades or curta) and (cfg.get("uf") or "").upper() == uf
             and e_camara == (orgao["orgao"] == "camara"))
 
 

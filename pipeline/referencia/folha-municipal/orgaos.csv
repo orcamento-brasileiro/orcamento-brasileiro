@@ -9886,7 +9886,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3515194,SP,Espírito Santo do Turvo,prefeitura,1706,True,True,outra:transparenciacidadao.com.br,endereço,https://www.transparenciacidadao.com.br/faces/paginas/rh.xhtml?idCidade=15,https://www.espiritosantodoturvo.sp.gov.br/
 3557303,SP,Estiva Gerbi,camara,7283,True,True,outra:cidade360.cloud,endereço,https://webapp1-estivagerbi.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5&visao=2&CdMatricula=906&sqContrato=1&tpCalculo=9&dtCompetencia=01/05/2026,https://www.camaraestivagerbi.sp.gov.br/
 3557303,SP,Estiva Gerbi,prefeitura,1714,True,True,outra:cidade360.cloud,endereço,https://webapp1-estivagerbi.cidade360.cloud/pronimtb/index.asp?acao=4&item=7,https://www.estivagerbi.sp.gov.br/
-3515202,SP,Estrela d'Oeste,camara,7288,True,True,bwsistemas,correção,http://138.117.167.193:6565/G1?IDMENU=7,https://camaraestrela.sp.gov.br/
+3515202,SP,Estrela d'Oeste,camara,7288,True,True,bw,correção,http://138.117.167.193:6565/G1?IDMENU=7,https://camaraestrela.sp.gov.br/
 3515202,SP,Estrela d'Oeste,prefeitura,1719,True,True,fiorilli,endereço,http://201.28.106.170:8079/transparencia/,https://www.pmestrela.sp.gov.br/
 3515301,SP,Estrela do Norte,camara,,,,outra:cidade360.cloud,correção,https://webapp1-estreladonorte.cidade360.cloud/pronimtb_cm/,https://cmestreladonorte.sp.gov.br/
 3515301,SP,Estrela do Norte,prefeitura,1722,True,True,outra:cidade360.cloud,endereço,https://webapp1-estreladonorte.cidade360.cloud/pronimtb/index.asp?acao=4&item=5&visao=1&CdMatricula=5533&sqContrato=1&tpCalculo=9&dtCompetencia=01/04/2026&historico=true,https://www.estreladonorte.sp.gov.br/
@@ -10683,7 +10683,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3549201,SP,São João das Duas Pontes,camara,10265,True,True,fiorilli,correção,https://srv.sjduaspontes.sp.gov.br/transparenciaCAMARA/Default.aspx?AcessoIndividual=LnkServidores,https://cmsaojoaoddpontes.sp.gov.br/
 3549201,SP,São João das Duas Pontes,prefeitura,4696,False,False,fiorilli,correção,https://srv.sjduaspontes.sp.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://www.sjduaspontes.sp.gov.br/index
 3549250,SP,São João de Iracema,camara,10270,True,True,bw,correção,http://138.117.167.182:7575/G1?IDMENU=7,https://cmsaojoaodeiracema.sp.gov.br/
-3549250,SP,São João de Iracema,prefeitura,4701,False,False,bwsistemas,correção,http://138.117.167.182:9090/G1?IDMENU=7,https://saojoaodeiracema.sp.gov.br/
+3549250,SP,São João de Iracema,prefeitura,4701,False,False,bw,correção,http://138.117.167.182:9090/G1?IDMENU=7,https://saojoaodeiracema.sp.gov.br/
 3549300,SP,São João do Pau d'Alho,camara,10289,True,True,fiorilli,correção,http://187.17.196.151:5656/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.camarapaudalho.sp.gov.br/
 3549300,SP,São João do Pau d'Alho,prefeitura,4720,True,True,fiorilli,correção,http://187.17.196.151:5656/transparencia/,https://www.paudalho.sp.gov.br/
 3549953,SP,São Lourenço da Serra,camara,10373,True,False,gcasp,correção,https://transparencia.cmsls.sp.gov.br/filtros-recursoshumanos,https://cmsls.sp.gov.br/
@@ -10767,14 +10767,14 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3554805,SP,Tremembé,camara,10846,True,True,outra:geosiap.net.br,endereço,http://cmtremembe.geosiap.net.br:8080//cmtremembe/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://www.tremembe.sp.leg.br/
 3554805,SP,Tremembé,prefeitura,5277,True,True,outra:presconinformatica.com.br,endereço,https://gpmodtremembe.presconinformatica.com.br/GPMODTRB/f?p=109:1:::::id_entidade:1,https://tremembe.sp.gov.br/
 3554904,SP,Três Fronteiras,camara,10855,True,True,fiorilli,endereço,http://143.0.124.209:8079/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://camaratresfronteiras.sp.gov.br/
-3554904,SP,Três Fronteiras,prefeitura,5286,True,True,bwsistemas,correção,http://143.0.124.201:6565/G1?IDMENU=7,https://tresfronteiras.sp.gov.br/
+3554904,SP,Três Fronteiras,prefeitura,5286,True,True,bw,correção,http://143.0.124.201:6565/G1?IDMENU=7,https://tresfronteiras.sp.gov.br/
 3554953,SP,Tuiuti,camara,10882,True,True,outra:cidade360.cloud,endereço,https://webapp1-tuiuti.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camaratuiuti.sp.gov.br/
 3554953,SP,Tuiuti,prefeitura,5313,True,True,outra:cidade360.cloud,endereço,https://webapp1-tuiuti.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://tuiuti.sp.gov.br/
 3555109,SP,Tupi Paulista,camara,10898,True,True,gcasp,correção,https://transparencia.camaratupipta.sp.gov.br/filtros-recursoshumanos,www.camaratupipta.sp.gov.br
 3555109,SP,Tupi Paulista,prefeitura,5329,True,True,gcasp,correção,https://transparencia.tupipaulista.sp.gov.br/filtros-recursoshumanos,https://www.tupipaulista.sp.gov.br/
 3555000,SP,Tupã,camara,10889,True,True,fiorilli,endereço,http://sistemas.tupa.sp.gov.br:8079/transparenciaCAMARA/,https://www.camaratupa.sp.gov.br/
 3555000,SP,Tupã,prefeitura,5320,True,True,fiorilli,endereço,http://sistemas.tupa.sp.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://tupa.sp.gov.br/
-3555208,SP,Turiúba,camara,10903,False,False,bwsistemas,correção,http://45.171.141.160:7575/G1?IDMENU=7,https://www.turiuba.sp.leg.br/
+3555208,SP,Turiúba,camara,10903,False,False,bw,correção,http://45.171.141.160:7575/G1?IDMENU=7,https://www.turiuba.sp.leg.br/
 3555208,SP,Turiúba,prefeitura,5334,False,False,outra:instar.com.br,correção,https://www.turiuba.sp.gov.br/,https://www.turiuba.sp.gov.br/
 3555307,SP,Turmalina,camara,10904,True,False,bw,correção,http://45.180.136.124:6767/G1?IDMENU=7,https://camaraturmalina.sp.gov.br/
 3555307,SP,Turmalina,prefeitura,5335,False,False,bw,correção,http://45.180.136.124:6565/G1?IDMENU=7,https://www.turmalina.sp.gov.br/

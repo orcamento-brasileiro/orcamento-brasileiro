@@ -1,5 +1,0 @@
-uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
-SP,Estrela d'Oeste,camara,3515202,bwsistemas,coletado,http://138.117.167.193:6565/G1?IDMENU=7,2026-08,12,108,VEREADOR; VEREADOR (PRESIDENTE),,2026-12-06,http://138.117.167.193:6565/G1?IDMENU=7
-SP,São João de Iracema,prefeitura,3549250,bwsistemas,sem-consulta,,,,0,,"os PDFs de folha do portal da BW só têm nome e cargo, ou a tabela de cargos e salários, sem o valor de cada pessoa (ex.: http://138.117.167.182:9090/Content/Arquivos/GDP/2026/maio/55cca680-8f35-4f90-a705-be8cfef0c56f-Relatorio_de_Funcionarios_e_Cargos.pdf)",2026-12-06,http://138.117.167.182:9090/G1?IDMENU=7
-SP,Três Fronteiras,prefeitura,3554904,bwsistemas,coletado,http://143.0.124.201:6565/G1?IDMENU=7,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,http://143.0.124.201:6565/G1?IDMENU=7
-SP,Turiúba,camara,3555208,bwsistemas,sem-consulta,,,,0,,o portal da BW não tem PDF de folha mensal em Gestão Pessoal (http://45.171.141.160:7575),2026-12-06,http://45.171.141.160:7575/G1?IDMENU=7

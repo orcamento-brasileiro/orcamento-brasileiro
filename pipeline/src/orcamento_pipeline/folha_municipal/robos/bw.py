@@ -33,6 +33,11 @@ Planalto (SP) põe o mesmo relatório no site da prefeitura, na página de conta
 por um `<meta http-equiv="refresh">` (o portal BW dela, `:6565`, não respondia em 06/12/2026). Quando o link do órgão
 não é de um portal `/G1`, o robô lê essa página. Em Nova Luzitânia (o portal BW tem as listas vazias) o link diz só
 "30/11/2026 Remuneração Individualizada (Arquivo I)": o mês vem do cabeçalho do PDF ("Ano: 2026 / Mês: 11").
+Em União Paulista (site da Instar) o link diz só "Julho (Arquivo I)": o mês e o ano vêm do título do bloco
+("JULHO de 2026 Remuneração Individualizada").
+Os outros relatórios do sistema de folha da BW ("Relação de Líquido do Mês" de Três Fronteiras, a "Folha Mensal"
+com "Total Bruto", o holerite) são lidos pelo `bwsistemas.ler`, que veio do lote G2; os órgãos dele passaram a este
+robô em 06/12/2026, para a BW ter um robô só.
 Na Câmara, o cargo "PRESIDENTE" sozinho é o vereador presidente (Paranapuã), e "AGENTE POLITICO" é o vereador
 (Dolcinópolis).
 """
@@ -47,6 +52,7 @@ from urllib.parse import urljoin, urlsplit
 
 from ..comum import SemConsulta, eleitos_2024, mandato, sem_acento, so_letras
 from ._mensal import Sessao, num, percorrer
+from . import bwsistemas
 
 EMPRESAS = ("bw",)
 MENU = "/G1?IDMENU=7"
@@ -117,12 +123,25 @@ def itens(pagina: str, url: str) -> list[tuple[int, int, str, str]]:
 
 
 def itens_do_site(pagina: str, url: str) -> list[tuple[int, int, str, str]]:
-    """[(ano, mês, descrição, link)] dos links de remuneração ou folha com "MÊS DE ANO" no texto (site de Planalto)."""
+    """[(ano, mês, descrição, link)] dos links de remuneração ou folha com "MÊS DE ANO" no texto (site de Planalto).
+
+    No site da Instar de União Paulista o link diz só "Julho (Arquivo I)": o mês e o ano estão no título do bloco, no
+    texto logo antes do link ("JULHO de 2026 Remuneração Individualizada Julho DOWNLOADS Arquivos"), e valem esses.
+    """
     out = []
-    for href, tx in re.findall(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", pagina or "", re.S | re.I):
+    fim = 0
+    for a in re.finditer(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", pagina or "", re.S | re.I):
+        href, tx = a.group(1), a.group(2)
+        antes = sem_acento(re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", (pagina or "")[fim:a.start()]))))
+        fim = a.end()
         tx = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", tx))).strip()
         t = sem_acento(tx)
         if not re.search(r"REMUNERA|FOLHA", t):
+            titulo = _MES_ANO.findall(antes)
+            if not (titulo and re.search(r"\bARQUIVO\b", t) and re.search(r"REMUNERA|FOLHA", antes)):
+                continue
+            ano, mes = int(titulo[-1][1]), MESES.index(titulo[-1][0]) + 1
+            out.append((ano, mes, f"{titulo[-1][0]} DE {ano} {tx}", urljoin(url, html.unescape(href))))
             continue
         link = urljoin(url, html.unescape(href))
         m = _MES_ANO.search(t)
@@ -200,6 +219,9 @@ def ler_pdf(texto: str, orgao: dict) -> list[dict] | None:
     if not tipo and "Folha Ordin" in texto:
         return _ordinaria(texto, orgao)
     if not tipo:
+        regs = bwsistemas.ler(texto, orgao["orgao"])   # "Relação de Líquido do Mês" e outros (Três Fronteiras)
+        if regs:
+            return regs
         raise SemConsulta("o PDF da folha não é o relatório BW Folha Pagamento (outro formato)")
     if "FOLHA MENSAL" not in tipo:
         return None

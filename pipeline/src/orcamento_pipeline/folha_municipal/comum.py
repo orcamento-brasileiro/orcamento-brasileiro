@@ -55,12 +55,24 @@ def politicos_do_robo(robo: str) -> Path:
     return PASTA_POLITICOS / f"{robo}.csv"
 
 
-def ler_estado() -> list[dict]:
-    """O estado de todos os robôs juntos (um órgão aparece no arquivo do robô que o coletou)."""
-    linhas = []
-    for f in sorted(PASTA_ESTADO.glob("*.csv")):
-        linhas += ler_csv(f)
-    return linhas
+def ler_estado(pasta: Path | None = None, orgaos: Path | None = None) -> list[dict]:
+    """O estado de todos os robôs juntos, uma linha por órgão.
+
+    Quando um órgão muda de robô, a linha antiga fica no estado do robô anterior (ex.: a Câmara de Arcos, "sem-consulta"
+    no interlegis e "coletado" no cidade360). Vale a linha cuja empresa é a do órgão hoje no orgaos.csv; empatando,
+    a coletada e depois a mais recente."""
+    atual = {}
+    arq_orgaos = orgaos or ORGAOS
+    if arq_orgaos.exists():
+        atual = {chave_orgao(o["uf"], o["municipio"], o["orgao"]): o["empresa"] for o in ler_csv(arq_orgaos)}
+    melhor: dict[tuple[str, str, str], dict] = {}
+    for f in sorted((pasta or PASTA_ESTADO).glob("*.csv")):
+        for r in ler_csv(f):
+            k = chave_orgao(r["uf"], r["municipio"], r["orgao"])
+            peso = (r.get("empresa") == atual.get(k), r.get("situacao") == "coletado", r.get("atualizado_em") or "")
+            if k not in melhor or peso > melhor[k][0]:
+                melhor[k] = (peso, r)
+    return [r for _, r in melhor.values()]
 
 
 def sem_acento(s: str) -> str:

@@ -115,6 +115,19 @@ class TestPartes(unittest.TestCase):
         self.assertEqual([(a, m) for a, m, _, _ in its], [(2026, 10), (2022, 11)])
         self.assertEqual(its[0][3], "https://www.planalto.sp.gov.br/portal/download/contas-publicas-1/qsxPLj/")
 
+    def test_itens_do_site_com_o_mes_no_titulo(self):
+        pg = """<a href="/portal/remuneracao">Remuneração individualizada</a> 54 registros
+        <span>JULHO de 2026</span> Remuneração Individualizada Julho DOWNLOADS Arquivos
+        <a href="/portal/download/contas-publicas-1/RsjTo/"><img alt="Julho (Arquivo I)"><span>Julho (Arquivo I)</span></a>
+        <span>DEZEMBRO de 2022</span> Remuneração Individualizada 13º <a href="/portal/download/g/">13º dezembro 2022 (Arquivo I)</a>
+        <span>MARÇO de 2026</span> Licitações <a href="/portal/download/l/">Março (Arquivo I)</a>"""
+        u = "https://uniaopaulista.sp.gov.br/portal/contas_publicas/1/79/0/0/0/0/"
+        its = bw.itens_do_site(pg, u)
+        self.assertEqual([(a, m) for a, m, _, _ in its], [(2026, 7), (2022, 12)])
+        self.assertEqual(its[0][3], "https://uniaopaulista.sp.gov.br/portal/download/contas-publicas-1/RsjTo/")
+        self.assertEqual([i[:2] for i in bw.da_folha(its, hoje=date(2026, 12, 6), fora=bw._NAO_FOLHA_SITE)],
+                         [(2026, 7)])
+
     def test_leiaute_1(self):
         regs = bw.ler_pdf(LEIAUTE_1.format(tipo="Folha Mensal"), ORGAO)
         self.assertEqual([(r["nome"], r["cargo"], r["bruto"], r["liquido"]) for r in regs], [

@@ -2625,7 +2625,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2111300,MA,São Luís,camara,10378,True,True,outra:portalremuneracao.com.br,endereço,https://cmsaoluis.portalremuneracao.com.br/,https://www.cmsaoluis.ma.gov.br/
 2111300,MA,São Luís,prefeitura,4809,False,False,outra:giap.com.br,endereço,https://saoluis.giap.com.br/ords/saoluis/f?p=1618:1,https://www.saoluis.ma.gov.br/
 2111409,MA,São Luís Gonzaga do Maranhão,camara,10383,True,True,fiorilli,endereço,http://143.137.254.24:5656/scpiweb_cmsaoluizgonzaga/Default.aspx?AcessoIndividual=LnkServidores,https://www.cmsaoluisgonzaga.ma.gov.br/
-2111409,MA,São Luís Gonzaga do Maranhão,prefeitura,4814,True,True,site-proprio,endereço,https://www.saoluisgonzaga.ma.gov.br/pessoal,https://www.saoluisgonzaga.ma.gov.br/
+2111409,MA,São Luís Gonzaga do Maranhão,prefeitura,4814,True,True,saoluisgonzaga,correção,https://www.saoluisgonzaga.ma.gov.br/pessoal,https://www.saoluisgonzaga.ma.gov.br/
 2111508,MA,São Mateus do Maranhão,camara,10396,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8136295f-1e15-46df-a395-c09684b70744,https://cmsaomateus.ma.gov.br/
 2111508,MA,São Mateus do Maranhão,prefeitura,4827,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=be54a949-6a20-45c2-9584-7f2e0059cf6b&indexTab=2,https://www.saomateus.ma.gov.br/
 2111532,MA,São Pedro da Água Branca,camara,10427,True,True,funcionariosma,correção,https://www.cmsaopedrodaaguabranca.ma.gov.br/funcionarios,https://www.cmsaopedrodaaguabranca.ma.gov.br/
@@ -2667,7 +2667,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2112803,MA,Viana,camara,11055,True,True,outra:solucoespublicas.com,correção,https://www.cmviana.ma.gov.br/transparencia/folha-de-pagamento,https://www.cmviana.ma.gov.br/
 2112803,MA,Viana,prefeitura,5486,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=40c86c40b280ad723c77e753387d5e9ce9a15599,https://viana.ma.gov.br/
 2112852,MA,Vila Nova dos Martírios,camara,11079,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=001367,https://cmvilanovadosmartirios.ma.gov.br/
-2112852,MA,Vila Nova dos Martírios,prefeitura,5510,False,False,site-proprio,endereço,https://www.vilanovadosmartirios.ma.gov.br/recursoshumanos,https://www.vilanovadosmartirios.ma.gov.br/
+2112852,MA,Vila Nova dos Martírios,prefeitura,5510,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/v2/folhadomaranhao?token=b2d5a8cfc36cef5cb2cc8498a6661c4264f8df84,https://www.vilanovadosmartirios.ma.gov.br/
 2113009,MA,Vitorino Freire,camara,11110,True,True,site-proprio,endereço,https://transparencia.cmvitorinofreire.ma.gov.br/index.php?class=folhaPagamentoList,https://cmvitorinofreire.ma.gov.br/
 2113009,MA,Vitorino Freire,prefeitura,5541,False,False,site-proprio,endereço,https://transparencia.vitorinofreire.ma.gov.br/index.php?class=ServidoresList,https://vitorinofreire.ma.gov.br/
 2112902,MA,Vitória do Mearim,camara,11107,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/211290202/foff/listar-por/funcionarios/202599,https://www.vitoriadomearim.ma.leg.br/

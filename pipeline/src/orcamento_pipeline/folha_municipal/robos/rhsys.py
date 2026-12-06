@@ -11,6 +11,10 @@ sessão (JSESSIONID), sem login; o robô só segue se `api/tracking/check-config
 5. `api/relacaoservidores/folha?matricula=&referencia=&tipofolha=1`: a folha da pessoa no mês; `valoresColunas` traz
    vlremuneracaobasica, vlrendimentoliquido e as deduções. Onde `tipofolha` dá erro 500 (Santo Antônio), sem ele.
 O bruto é o líquido mais as deduções (obrigatórias, teto e eventuais). A busca por nome/CPF do portal não é usada.
+
+A Prefeitura de Rio Grande (transparencia.riogrande.rs.gov.br) põe a prefeita e o vice no mesmo cargo,
+"PREFEITO/VICE-PREFEITO": aí o mandato vem do nome idêntico na lista de eleitos de 2024 do TSE, e quem não está nela
+fica de fora (não dá para saber se é prefeito ou vice).
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ import re
 import urllib.parse
 
 from ...fontes import CONTEXTO_TLS   # a raiz Sectigo R46 (Câmara de Caxias do Sul) não está na lista do macOS
-from ..comum import SemConsulta, mandato
+from ..comum import SemConsulta, eleitos_2024, mandato, so_letras
 from ._mensal import DO_ORGAO, Sessao, num, percorrer
 
 EMPRESAS = ("outra:admrh.inf.br", "outra:thema.cloud")
@@ -32,6 +36,19 @@ def base(link: str) -> str:
     if not m:
         raise SemConsulta(f"o link não é do rhsysportaltransp: {link}")
     return m.group(1)
+
+
+_CARGO_DUPLO = re.compile(r"PREFEIT[OA]\s*/\s*VICE")
+
+
+def cargo_pelo_nome(cargo: str, nome: str, eleitos: list[tuple[str, str]]) -> str | None:
+    """O cargo a usar: o do portal, ou, se ele junta prefeito e vice ("PREFEITO/VICE-PREFEITO"), o do TSE pelo nome
+    idêntico ("VICE-PREFEITO (pelo nome, TSE 2024)"); None se o nome não está entre os eleitos."""
+    if not _CARGO_DUPLO.search(str(cargo or "").upper()):
+        return cargo
+    tse = {so_letras(n): c for c, n in eleitos if c in ("PREFEITO", "VICE-PREFEITO")}
+    c = tse.get(so_letras(nome))
+    return f"{c} (pelo nome, TSE 2024)" if c else None
 
 
 def bruto_liquido(valores: dict) -> tuple[float | None, float | None]:
@@ -112,6 +129,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list, dic
     cargos = p.cargos(orgao["orgao"])
     if not cargos:
         raise SemConsulta(f"a lista de cargos de {p.base} não tem os cargos de mandato")
+    eleitos = eleitos_2024(orgao["uf"], orgao["municipio"]) if orgao["orgao"] == "prefeitura" else []
 
     def buscar(ano, mes):
         ref = refs.get((ano, mes))
@@ -128,7 +146,10 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list, dic
                     continue
                 nome = str(pe.get("nmfuncionario") or "")
                 nome = nome.split(" - ", 1)[1] if re.match(r"^\d+ - ", nome) else nome
-                out.append({"nome": nome, "cargo": pe.get("nmcargo"), "bruto": bruto, "liquido": liquido,
+                cargo = cargo_pelo_nome(pe.get("nmcargo") or "", nome, eleitos)
+                if cargo is None:
+                    continue
+                out.append({"nome": nome, "cargo": cargo, "bruto": bruto, "liquido": liquido,
                             "situacao": pe.get("nmvinculo") or ""})
         return out
 

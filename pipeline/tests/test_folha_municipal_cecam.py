@@ -57,6 +57,12 @@ class TestCecam(unittest.TestCase):
             cecam.ler_link("https://www.barueri.sp.gov.br/Transparencia/Demonstrativos.aspx")
         with self.assertRaises(SemConsulta):
             cecam.ler_link("https://x-camara.cecam.com.br/Pages/Geral/wfFolhaPagamento.aspx")
+        # portal na raiz do domínio próprio (Câmara de Itu)
+        self.assertEqual(
+            cecam.ler_link("https://transparencia.camaraitu.sp.gov.br/Pages/Geral/wfFolhaPagamento.aspx"),
+            "https://transparencia.camaraitu.sp.gov.br/Pages/Geral/wfFolhaPagamentoServidor.aspx")
+        with self.assertRaises(SemConsulta):   # na raiz, só as telas da folha
+            cecam.ler_link("https://transparencia.camaraitu.sp.gov.br/Pages/Geral/wfReceitas.aspx")
 
     def test_captcha(self):
         self.assertTrue(cecam.tem_captcha(COM_CAPTCHA))

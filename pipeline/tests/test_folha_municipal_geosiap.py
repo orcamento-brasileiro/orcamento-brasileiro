@@ -134,6 +134,10 @@ class TestGeoSiap(unittest.TestCase):
         self.assertEqual(geosiap._num("4 847,76"), 4847.76)
         self.assertEqual(geosiap._num("13.330,89"), 13330.89)
         self.assertIsNone(geosiap._num(""))
+        # Câmara de Pindamonhangaba: a tabela traz o valor com ponto decimal
+        self.assertEqual(geosiap._num("6152.23"), 6152.23)
+        self.assertEqual(geosiap._num("13382.5"), 13382.5)
+        self.assertEqual(geosiap._num("1.234"), 1234.0)
         self.assertEqual(geosiap.meses_do_combo(COMBO), [(2026, 2), (2026, 1), (2025, 12)])
 
 

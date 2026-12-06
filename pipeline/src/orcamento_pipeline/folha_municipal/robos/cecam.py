@@ -34,11 +34,15 @@ def ler_link(link: str) -> str:
     """A tela da folha por servidor, a partir de qualquer página do portal: <host>/<pasta>/Pages/Geral/...
 
     Em cecam.com.br qualquer pasta serve. Em domínio próprio do órgão (portal.barueri.sp.leg.br/portaldatransparencia,
-    um IP com porta...) o link tem de ter o formato da Cecam, `/<pasta>/Pages/...` ou `/<pasta>/Shared/...`.
+    um IP com porta...) o link tem de ter o formato da Cecam, `/<pasta>/Pages/...` ou `/<pasta>/Shared/...`, ou o
+    portal na raiz do domínio, `/Pages/Geral/wfFolhaPagamento....aspx` (Câmara de Itu: transparencia.camaraitu.sp.gov.br).
     """
     u = urllib.parse.urlsplit((link or "").strip())
     host = (u.hostname or "").lower()
     partes = [p for p in u.path.split("/") if p]
+    if (host and not host.endswith(".cecam.com.br") and len(partes) >= 3 and partes[0].lower() == "pages"
+            and partes[1].lower() == "geral" and partes[2].lower().startswith(("wffolhapagamento", "wfdespesafolha"))):
+        return urllib.parse.urlunsplit((u.scheme or "https", u.netloc, f"/{TELA}", "", ""))
     if not host or not partes or partes[0].lower() in ("pages", "shared"):
         raise SemConsulta(f"link sem a pasta do portal da Cecam: {link}")
     if not host.endswith(".cecam.com.br") and (len(partes) < 2 or partes[1].lower() not in ("pages", "shared")):

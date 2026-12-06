@@ -277,6 +277,17 @@ class TestApis(unittest.TestCase):
         self.assertEqual([(x.competencia, x.nome, x.bruto, x.liquido) for x in linhas], [("2026-11", "ANA", 150.0, 100.0)])
         self.assertFalse(any("cargo=2" in u for u, _ in s.pedidos))   # o assessor não foi pedido
 
+    def test_rhsys_cargo_duplo_pelo_nome(self):
+        # Prefeitura de Rio Grande: prefeita e vice no mesmo cargo "PREFEITO/VICE-PREFEITO"
+        eleitos = [("VICE-PREFEITO", "PAULO RENATO"), ("PREFEITO", "DARLENE PEREIRA"), ("VEREADOR", "ANA")]
+        self.assertEqual(rhsys.cargo_pelo_nome("PREFEITO/VICE-PREFEITO", "Darlene Pereira", eleitos),
+                         "PREFEITO (pelo nome, TSE 2024)")
+        self.assertEqual(rhsys.cargo_pelo_nome("PREFEITO/VICE-PREFEITO", "PAULO RENATO", eleitos),
+                         "VICE-PREFEITO (pelo nome, TSE 2024)")
+        self.assertIsNone(rhsys.cargo_pelo_nome("PREFEITO/VICE-PREFEITO", "OUTRO", eleitos))
+        self.assertEqual(rhsys.cargo_pelo_nome("VEREADOR", "OUTRO", eleitos), "VEREADOR")
+        self.assertEqual(rhsys.cargo_pelo_nome("PREFEITO MUNICIPAL", "OUTRO", eleitos), "PREFEITO MUNICIPAL")
+
     def test_rhsys_com_captcha(self):
         s = SessaoFalsa({"check-config": json.dumps({"exigeCaptcha": "S"}), "rhsysportaltransp/": "<html></html>"})
         with self.assertRaisesRegex(SemConsulta, "captcha"):

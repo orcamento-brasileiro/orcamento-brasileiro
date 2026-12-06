@@ -1,6 +1,7 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 AL,Anadia,prefeitura,2700201,outra:tcgestaopublica.com.br,coletado,https://portalanadia.tcgestaopublica.com.br/Folha,2026-06,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://portalanadia.tcgestaopublica.com.br/Folha
 AL,Atalaia,camara,2700409,outra:tcgestaopublica.com.br,sem-eleitos,https://portalcmatalaia.tcgestaopublica.com.br/Folha,,0,0,,,2026-12-05,http://portalcmatalaia.tcgestaopublica.com.br/Folha
+AL,Branquinha,camara,2701100,outra:tcgestaopublica.com.br,coletado,https://portalcmbranquinha.tcgestaopublica.com.br/Folha,2026-11,12,108,VEREADOR,,2026-12-06,http://portalcmbranquinha.tcgestaopublica.com.br/Principal
 AL,Canapi,prefeitura,2701605,outra:tcgestaopublica.com.br,coletado,https://portalpmcanapi.tcgestaopublica.com.br/Folha,2026-04,12,30,PREFEITO; VICE PREFEITO,,2026-12-05,https://portalpmcanapi.tcgestaopublica.com.br/Folha
 AL,Estrela de Alagoas,camara,2702553,outra:tcgestaopublica.com.br,coletado,https://portalcmestrela.tcgestaopublica.com.br/Folha,2026-10,12,132,Vereador,,2026-12-05,https://portalcmestrela.tcgestaopublica.com.br/Folha
 AL,Flexeiras,camara,2702801,outra:tcgestaopublica.com.br,sem-eleitos,https://portalcmflexeiras.tcgestaopublica.com.br/Folha,,0,0,,,2026-12-05,http://portalcmflexeiras.tcgestaopublica.com.br/Folha

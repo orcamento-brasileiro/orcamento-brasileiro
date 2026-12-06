@@ -1,2 +1,5 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MA,Bacuri,camara,2101301,outra:solucoespublicas.com,coletado,https://www.cmbacuri.ma.gov.br/tce-ma-api-folha,2025-06,6,60,VEREADOR; VEREADORA,,2026-12-06,https://www.cmbacuri.ma.gov.br/transparencia
+MA,Cândido Mendes,camara,2102606,outra:solucoespublicas.com,sem-consulta,,,,0,,o site não tem a folha do padrão TCE-MA (https://www.cmcandidomendes.ma.gov.br/tce-ma-api-folha: 404),2026-12-06,https://www.cmcandidomendes.ma.gov.br/transparencia
+MA,Presidente Juscelino,camara,2109205,outra:solucoespublicas.com,coletado,https://www.cmpresidentejuscelino.ma.gov.br/tce-ma-api-folha,2026-11,12,108,VEREADOR; VEREADOR - PRESIDENTE,,2026-12-06,https://www.cmpresidentejuscelino.ma.gov.br/transparencia/padrao-remuneratorio-cargos-funcoes
 MA,São José de Ribamar,camara,2111201,outra:solucoespublicas.com,coletado,https://www.cmsaojosederibamar.ma.gov.br/tce-ma-api-folha,2026-11,12,252,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://www.cmsaojosederibamar.ma.gov.br/transparencia/folha-anterior-a-2023

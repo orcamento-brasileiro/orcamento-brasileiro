@@ -5234,7 +5234,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2504801,PB,Coremas,camara,6956,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://camaracoremas.pb.gov.br/
 2504801,PB,Coremas,prefeitura,1387,True,True,elmar,assinatura,https://www.coremas.pb.gov.br/transparenciafiscal.php?id=5&emed=1,https://www.coremas.pb.gov.br/
 2504850,PB,Coxixola,camara,7012,True,True,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2504850/1,http://www.camaradecoxixola.pb.gov.br/
-2504850,PB,Coxixola,prefeitura,1443,False,False,site-proprio,correção,https://coxixola.pb.gov.br/,https://coxixola.pb.gov.br/
+2504850,PB,Coxixola,prefeitura,1443,False,False,elmar,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?Tab=1&isModal=false&e=201064&ctx=201064,https://coxixola.pb.gov.br/
 2504900,PB,Cruz do Espírito Santo,camara,,,,outra:publicsoft.com.br,correção,https://cmcruzdoespiritosanto.pb.gov.br/,https://cmcruzdoespiritosanto.pb.gov.br/
 2504900,PB,Cruz do Espírito Santo,prefeitura,1477,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor/Index/ContraCheque?e=201065&#038;ctx=201065&#038;Act=CC_Online&#038;Titulo=Servidor%20-%20Contra-Cheque%20Online&#038;isModal=false,https://cruzdoespiritosanto.pb.gov.br/
 2505006,PB,Cubati,camara,7059,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMC,https://camaracubati.pb.gov.br/
@@ -5273,8 +5273,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2506301,PB,Guarabira,prefeitura,1999,False,False,elmar,assinatura,https://www.guarabira.pb.gov.br/portal-transparencia/quadro-pessoal,https://www.guarabira.pb.gov.br/
 2506400,PB,Gurinhém,camara,,,,outra:full.services,correção,https://cmgurinhem.pb.gov.br/portal-da-transparencia/,https://cmgurinhem.pb.gov.br/
 2506400,PB,Gurinhém,prefeitura,,,,outra:full.services,correção,https://www.gurinhem.pb.gov.br/portal-da-transparencia/,https://www.gurinhem.pb.gov.br/
-2506509,PB,Gurjão,camara,7616,True,True,site-proprio,endereço,https://camaradegurjao.pb.gov.br/transparencia,https://camaradegurjao.pb.gov.br/
-2506509,PB,Gurjão,prefeitura,2047,True,True,site-proprio,endereço,https://www.gurjao.pb.gov.br/transparencia,https://www.gurjao.pb.gov.br/
+2506509,PB,Gurjão,camara,7616,True,True,elmar,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?Tab=1&isModal=false&e=101084&ctx=101084,https://camaradegurjao.pb.gov.br/
+2506509,PB,Gurjão,prefeitura,2047,True,True,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=PMGJ,https://www.gurjao.pb.gov.br/
 2506608,PB,Ibiara,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/N9Y0/folha-pagamento,https://camaraibiara.pb.gov.br/
 2506608,PB,Ibiara,prefeitura,2092,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://ibiara.pb.gov.br/
 2502607,PB,Igaracy,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Frota?e=101146&tabs=off&menu=off&header=off&footer=off,https://camaraigaracy.pb.gov.br/
@@ -5374,7 +5374,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2510600,PB,Ouro Velho,camara,,,,e-publica,correção,https://transparencia.e-publica.net/epublica-portal/#/ouro_velho/portal/despesa/avancado/empenhosTable?entidade=1674,https://cmourovelho.pb.gov.br/
 2510600,PB,Ouro Velho,prefeitura,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/views_control/index.php?cidade=O5w=&uf=PB,https://ourovelho.pb.gov.br/
 2510659,PB,Parari,camara,9171,True,True,elmar,correção,https://camaradeparari.pb.gov.br/transparencia/#folha-de-pagamento,https://camaradeparari.pb.gov.br/
-2510659,PB,Parari,prefeitura,3602,False,False,site-proprio,correção,https://www.parari.pb.gov.br/,https://www.parari.pb.gov.br/
+2510659,PB,Parari,prefeitura,3602,False,False,outra:transparenciaativa.com.br,correção,https://transparenciaativa.com.br/TipoServidor.aspx?Entidade=63,https://www.parari.pb.gov.br/
 2510709,PB,Passagem,camara,9197,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MjQyMzMxOTkwMDAxNjY=/servidores,https://camarapassagem.pb.gov.br/
 2510709,PB,Passagem,prefeitura,,,,outra:siteseticons.com.br,correção,https://passagem.pb.gov.br/,https://passagem.pb.gov.br/
 2510808,PB,Patos,camara,9215,True,True,publicsoft,correção,https://transparencia.camarapatos.pb.gov.br/?secao=pessoal-diarias&item=relacao-nominal-dos-servidores-autoridades-membros,https://camarapatos.pb.gov.br/
@@ -5490,7 +5490,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2513968,PB,São Domingos,camara,,,,interlegis,correção,https://www.saodomingos.pb.leg.br:443/,https://www.saodomingos.pb.leg.br:443/
 2513968,PB,São Domingos,prefeitura,4613,True,False,elmar,assinatura,https://saodomingos.pb.gov.br/transparencia/folha-de-pagamento,https://saodomingos.pb.gov.br/
 2513943,PB,São Domingos do Cariri,camara,10189,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101180%2C101180&ctx=101180%2C101180&Tab=1&isModal=false,https://www.saodomingosdocariri.pb.leg.br/
-2513943,PB,São Domingos do Cariri,prefeitura,4620,False,False,site-proprio,correção,https://www.saodomingosdocariri.pb.gov.br/,https://www.saodomingosdocariri.pb.gov.br/
+2513943,PB,São Domingos do Cariri,prefeitura,4620,False,False,elmar,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?Tab=1&isModal=false&e=201180&ctx=201180,https://www.saodomingosdocariri.pb.gov.br/
 2513984,PB,São Francisco,camara,10207,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101181&ctx=101181&Tab=1&isModal=false,https://www.saofrancisco.pb.leg.br/
 2513984,PB,São Francisco,prefeitura,4638,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor?e=201181&amp;ctx=201181,https://www.saofrancisco.pb.gov.br/
 2514206,PB,São José da Lagoa Tapada,camara,10314,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101185&ctx=101185&Tab=1&isModal=false#,
@@ -5516,7 +5516,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2514008,PB,São João do Cariri,prefeitura,4708,True,True,publicsoft,assinatura,https://saojoaodocariri.pb.gov.br/transparencia/folha-pagamento/,https://saojoaodocariri.pb.gov.br/
 2500700,PB,São João do Rio do Peixe,camara,10292,False,False,elmar,assinatura,https://www.camarasjrp.pb.gov.br/recursoshumanos,https://www.camarasjrp.pb.gov.br/
 2500700,PB,São João do Rio do Peixe,prefeitura,4723,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201183,https://www.sjrp.pb.gov.br/https://www.sjrp.pb.gov.br/
-2514107,PB,São João do Tigre,camara,,,,site-camara,correção,https://camaradesaojoaodotigre.pb.gov.br/,https://camaradesaojoaodotigre.pb.gov.br/
+2514107,PB,São João do Tigre,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIyMTU2MjYwMDAxNDA=/servidores,https://camaradesaojoaodotigre.pb.gov.br/
 2514107,PB,São João do Tigre,prefeitura,4728,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://www.saojoaodotigre.pb.gov.br/
 2514909,PB,São Mamede,camara,10388,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MTE5ODM5OTYwMDAxMTk=/servidores,http://smcamara.pb.gov.br/
 2514909,PB,São Mamede,prefeitura,4819,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg5MjI3MTgwMDAxNDc=/pessoal,https://saomamede.pb.gov.br/

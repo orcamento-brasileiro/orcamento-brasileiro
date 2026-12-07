@@ -68,6 +68,29 @@ class TestInovarte(unittest.TestCase):
         self.assertIn("FOLHAPAGTO_EXER", s.urls[0])
         self.assertEqual(resumo["ultimo_mes"], f"{HOJE.year}-{HOJE.month:02d}")
 
+    def test_ler_formato_da_camara(self):
+        # Câmara de Pimenta: "\r" sozinho como fim de linha, nome na 1ª coluna (às vezes em duas) e vírgula nos centavos
+        csv_camara = ("\r\n,UF: MINAS GERAIS,,,\r\n"
+                      'FULANO DE TAL,,Vereadores,VEREADOR(A),01/01/2025,"4.058,64","0,00","0,00","0,00","0,00","0,00",'
+                      '"4.058,64","0,00","375,62","0,00","375,62","3.683,02"\r'
+                      'BELTRANO MAGELA DE,SOUZA,Presidente da Camara,PRESIDENTE DA CAMARA,01/01/2021,"4.058,64","0,00",'
+                      '"0,00","0,00","0,00","0,00","4.058,64","1.224,20","375,62","0,00","1.599,82","2.458,82"\r\n')
+        self.assertEqual(ino.ler(csv_camara.encode()), [
+            {"nome": "FULANO DE TAL", "cargo": "VEREADOR(A)", "bruto": 4058.64, "liquido": 3683.02,
+             "situacao": "Vereadores"},
+            {"nome": "BELTRANO MAGELA DE SOUZA", "cargo": "PRESIDENTE DA CAMARA", "bruto": 4058.64,
+             "liquido": 2458.82, "situacao": "Presidente da Camara"}])
+
+    def test_nome_com_tipo_de_admissao(self):
+        # Câmara de Pimenta: FOLHAPAGTO_EXER2026MES11TIPO0ADM0(CSV).csv; o TIPO0 sozinho dá 404
+        s = SessaoFalsa({})
+        s.pedir = lambda url, **kw: (s.urls.append(url) or
+                                     ((200, "text/csv", CSV.encode()) if "TIPO0ADM0" in url
+                                      else (404, "text/html", b"")))
+        linhas, _ = ino.coletar(PREF, 1, s)
+        self.assertEqual(len(linhas), 2)
+        self.assertTrue(s.urls[0].endswith("TIPO0(CSV).csv") and "TIPO0ADM0" in s.urls[1])
+
     def test_sem_folha(self):
         with self.assertRaises(SemConsulta):
             ino.coletar(PREF, 1, SessaoFalsa({}))

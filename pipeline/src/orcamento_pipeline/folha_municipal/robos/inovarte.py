@@ -4,12 +4,13 @@ Pimenta (MG): o site da Prefeitura (pimenta.mg.gov.br/portalprefeitura/) embute
 
 Sem captcha nem login. A página "Folha de Pagamento" (`index.php?act=folha`) lista, por exercício e mês, a "Folha de
 Pagamento Analítica" em PDF, XLS e CSV, em endereços que só mudam pelo ano e pelo mês:
-`<órgão>/folhapagamento/csv/FOLHAPAGTO_EXER<ano>MES<mês>TIPO0(CSV).csv` (TIPO0 = folha mensal). Mês sem folha dá 404.
+`<órgão>/folhapagamento/csv/FOLHAPAGTO_EXER<ano>MES<mês>TIPO0(CSV).csv` (TIPO0 = folha mensal; na Câmara de Pimenta
+`...TIPO0ADM0(CSV).csv`). Mês sem folha dá 404.
 
 O CSV é o relatório impresso: cabeçalho em várias linhas e uma linha por pessoa com nome, lotação, cargo, data de
-admissão e 12 valores (subsídio, vantagens, gratificações, eventuais, retroativo, auxílios, TOTAL dos rendimentos,
+admissão (na Câmara o nome começa na primeira coluna e às vezes ocupa duas) e 12 valores (subsídio, vantagens, gratificações, eventuais, retroativo, auxílios, TOTAL dos rendimentos,
 outros descontos, previdência, IR, total dos descontos e rendimento LÍQUIDO). Os valores vêm com ponto nos milhares e
-nos centavos ("22.872.86").
+nos centavos ("22.872.86") na Prefeitura e com vírgula ("4.058,64") na Câmara.
 """
 
 from __future__ import annotations
@@ -23,8 +24,11 @@ from ..comum import SemConsulta
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("outra:inovarteinfo.com.br",)
-ARQUIVO = "folhapagamento/csv/FOLHAPAGTO_EXER{ano}MES{mes}TIPO0(CSV).csv"
-_VALOR = re.compile(r"^-?\d{1,3}(?:\.\d{3})*\.\d{2}$|^-?\d+\.\d{2}$")
+# A folha mensal é o TIPO0; a Câmara de Pimenta põe também o tipo de admissão no nome (ADM0 = todos), dez/2026.
+# Os outros tipos (TIPO2 em dezembro) são o 13º e não entram.
+ARQUIVOS = ("folhapagamento/csv/FOLHAPAGTO_EXER{ano}MES{mes}TIPO0(CSV).csv",
+            "folhapagamento/csv/FOLHAPAGTO_EXER{ano}MES{mes}TIPO0ADM0(CSV).csv")
+_VALOR = re.compile(r"^-?\d{1,3}(?:\.\d{3})*[.,]\d{2}$|^-?\d+[.,]\d{2}$")
 _DATA = re.compile(r"^\d{2}/\d{2}/\d{4}$")
 
 
@@ -38,6 +42,9 @@ def pasta(link: str) -> str:
 
 
 def valor(v: str) -> float:
+    """'22.872.86' (Prefeitura de Pimenta) ou '4.058,64' (Câmara de Pimenta) -> float."""
+    if "," in v:
+        return float(v.replace(".", "").replace(",", "."))
     a, _, c = v.rpartition(".")
     return float(a.replace(".", "") + "." + c)
 
@@ -47,17 +54,21 @@ def ler(corpo: bytes) -> list[dict]:
     if "<html" in texto[:500].lower():
         return []
     out = []
+    # A Câmara de Pimenta mistura "\r\n" e "\r" sozinho como fim de linha (dez/2026)
+    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
     for r in csv.reader(io.StringIO(texto)):
-        if len(r) < 4 or not r[1].strip() or r[1].strip() == "Nome":
-            continue
         datas = [i for i, c in enumerate(r) if _DATA.match(c.strip())]
         if not datas:
+            continue
+        # Antes da data de admissão: nome (às vezes partido em duas células, Câmara de Pimenta), lotação e cargo.
+        antes = [c.strip() for c in r[:datas[0]] if c.strip()]
+        if len(antes) < 3:
             continue
         nums = [c.strip() for c in r[datas[0] + 1:] if c.strip()]
         if len(nums) < 12 or not all(_VALOR.match(n) for n in nums[:12]):
             continue
-        out.append({"nome": r[1].strip(), "cargo": r[3].strip() or r[2].strip(), "bruto": valor(nums[6]),
-                    "liquido": valor(nums[11]), "situacao": r[2].strip()})
+        out.append({"nome": " ".join(antes[:-2]), "cargo": antes[-1], "bruto": valor(nums[6]),
+                    "liquido": valor(nums[11]), "situacao": antes[-2]})
     return out
 
 
@@ -66,12 +77,14 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dic
     base = pasta(orgao.get("link") or "")
 
     def buscar(ano, mes):
-        url = base + urllib.parse.quote(ARQUIVO.format(ano=ano, mes=mes), safe="/()")
-        st, _, corpo = s.pedir(url)
-        if st == 404:
-            return []
-        if st >= 400:
-            raise ConnectionError(f"{url}: {st}")
-        return ler(corpo)
+        for arquivo in ARQUIVOS:
+            url = base + urllib.parse.quote(arquivo.format(ano=ano, mes=mes), safe="/()")
+            st, _, corpo = s.pedir(url)
+            if st == 404:
+                continue
+            if st >= 400:
+                raise ConnectionError(f"{url}: {st}")
+            return ler(corpo)
+        return []
 
     return percorrer(orgao, "outra:inovarteinfo.com.br", base + "index.php?act=folha", meses, buscar)

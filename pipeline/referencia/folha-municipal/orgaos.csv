@@ -6205,7 +6205,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2206654,PI,Morro Cabeça no Tempo,camara,8752,True,True,hadrontech,correção,https://transparencia.morrocabecanotempo.pi.leg.br/public/human-resources,https://www.morrocabecanotempo.pi.leg.br/
 2206654,PI,Morro Cabeça no Tempo,prefeitura,3183,True,True,hadrontech,correção,https://transparencia.morrocabecanotempo.pi.gov.br/public/human-resources,https://morrocabecanotempo.pi.gov.br/
 2206670,PI,Morro do Chapéu do Piauí,camara,8756,False,False,sts,correção,https://morrodochapeudopiaui.pi.leg.br/morrodochapeudopiaui/servidores,
-2206670,PI,Morro do Chapéu do Piauí,prefeitura,3187,True,True,sts,assinatura,https://transparencia.morrodochapeu.pi.gov.br/morrodochapeu/transparencia/documentos?layout=transparencia&tipo=24,https://morrodochapeu.pi.gov.br/morrodochapeu/portalnoticias
+2206670,PI,Morro do Chapéu do Piauí,prefeitura,3187,True,True,sts,correção,https://morrodochapeu.pi.gov.br/morrodochapeu/servidores,https://morrodochapeu.pi.gov.br/morrodochapeu/portalnoticias
 2206696,PI,Murici dos Portelas,camara,8793,True,True,sts,assinatura,https://transparencia.muricidosportelas.pi.leg.br/muricidosportelas/servidores,https://www.muricidosportelas.pi.leg.br/
 2206696,PI,Murici dos Portelas,prefeitura,3224,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-murici-dos-portelas,https://muricidosportelas.pi.gov.br/
 2206704,PI,Nazaré do Piauí,camara,8819,True,True,portalv2pi,correção,https://transparencia.nazaredopiaui.pi.leg.br/v2/servidores,https://nazaredopiaui.pi.leg.br/

@@ -10,6 +10,7 @@ baixar as fontes de novo.
 | [emendas-votos](emendas-votos/) | Os deputados mandam emendas para onde tiveram voto? | `uv run analise-emendas-votos` |
 | [os-saude](os-saude/) | Quanto da saúde das prefeituras vai para OS e Santas Casas? | `uv run analise-os-saude` |
 | [folha-ministerios](folha-ministerios/) | De cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço? | `uv run analise-folha-ministerios` |
+| [juro-inflacao](juro-inflacao/) | O juro alto segura a inflação? | `uv run analise-juro-inflacao` |
 | [emendas-saude](emendas-saude/) | O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe? | `uv run analise-emendas-saude` (depois de `uv run fns`) |
 
 ## Como refazer qualquer uma

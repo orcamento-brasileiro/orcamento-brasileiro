@@ -100,6 +100,8 @@ class TestProdata(unittest.TestCase):
         self.assertEqual(pd.raiz(PREF["link"]), (BASE, None))
         with self.assertRaises(SemConsulta):
             pd.raiz("https://outro.com.br/sig/app.html")
+        self.assertEqual(pd.raiz("https://mineiros.gdc.net.br/sig/app.html#/transparencia/transparencia-folha-pagamento/"),
+                         ("https://mineiros.gdc.net.br/sig", None))
 
     def test_mandato_do_cargo(self):
         self.assertEqual(pd.mandato_do_cargo("PREFEITO MUNICIPAL", False), "prefeito")

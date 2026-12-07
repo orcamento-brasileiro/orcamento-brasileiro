@@ -1,4 +1,5 @@
 """Robô do SIG da Prodata (<cidade>.prodataweb.inf.br): prefeituras de GO, RJ e TO e a Câmara de Castelândia/GO.
+O mesmo SIG também roda em <cidade>.gdc.net.br (Prefeitura de Mineiros/GO; o usuário autorizou em 07/12/2026).
 
 A tela (`/sig/app.html#/transparencia/transparencia-folha-pagamento/<gestão>`) é AngularJS e pede tudo a uma API JSON
 em `/sig/rest/<controlador>/<método>` (POST com corpo JSON). Não há captcha nem login de pessoa, mas a API só responde
@@ -34,8 +35,8 @@ from datetime import date
 
 from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
 
-EMPRESAS = ("outra:prodataweb.inf.br",)
-DOMINIO = "prodataweb.inf.br"
+EMPRESAS = ("outra:prodataweb.inf.br", "outra:gdc.net.br")
+DOMINIOS = ("prodataweb.inf.br", "gdc.net.br")
 # Os dois valores fixos que a página usa para todo visitante (app/source.js e arquitetura/source.js).
 TOKEN_MODULO_PUBLICO = "d5e5f85abdcfc21cddfc97e1fc6372db0445629f86b1a22a772a58d753bb40f8"
 CHAVE_ASSINATURA = b"request-prodata-hash-code"
@@ -46,10 +47,10 @@ _NAO_MANDATO = re.compile(r"PENS[AI]O|PENSIONIST|APOSENT|INATIV")
 
 
 def raiz(link: str) -> tuple[str, int | None]:
-    """(https://<cidade>.prodataweb.inf.br/sig, gestão do link ou None)."""
+    """(https://<cidade>.prodataweb.inf.br/sig, gestão do link ou None); também <cidade>.gdc.net.br."""
     partes = urllib.parse.urlsplit((link or "").strip())
     host = partes.netloc.lower()
-    if not host.endswith("." + DOMINIO):
+    if not any(host.endswith("." + d) for d in DOMINIOS):
         raise SemConsulta(f"link fora do SIG da Prodata: {link}")
     m = re.search(r"transparencia-folha-pagamento/(\d+)", partes.fragment or "")
     return f"https://{host}/sig", (int(m.group(1)) if m else None)

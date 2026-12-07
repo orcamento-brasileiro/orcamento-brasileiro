@@ -58,6 +58,13 @@ class TestMaximizeGov(unittest.TestCase):
         self.assertEqual(mx.ler(p), [{"nome": "ENOQUE", "cargo": "PREFEITO (A)", "bruto": "R$ 23.000,00",
                                       "liquido": None}])
 
+    def test_tabela_de_tres_colunas_so_com_o_liquido(self):
+        p = ("<h3>COMPETÊNCIA: Setembro/2026</h3><table><thead><tr><th>NOME</th><th>CARGO</th>"
+             "<th>VALOR_LIQUIDO</th></tr></thead><tbody>"
+             "<tr><td>AILTON</td><td>PREFEITO</td><td>R$ 19.723,68</td></tr></tbody></table>")
+        self.assertEqual(mx.ler(p), [{"nome": "AILTON", "cargo": "PREFEITO", "bruto": None,
+                                      "liquido": "R$ 19.723,68"}])
+
     def test_camara_de_caxias_nao_esta_no_portal(self):
         with self.assertRaises(SemConsulta):
             mx.coletar({**ORGAO, "orgao": "camara", "link": "https://transparencia.caxias.ma.gov.br/x"}, 12,

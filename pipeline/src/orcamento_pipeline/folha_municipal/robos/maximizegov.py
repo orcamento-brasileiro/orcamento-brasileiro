@@ -10,6 +10,7 @@ mandato ficam. A Câmara de Caxias não está neste portal.
 O mesmo portal está no site de outras prefeituras e Câmaras do Maranhão (Buriti, Chapadinha, Colinas, Pastos Bons...),
 sempre em `<site>/transparencia/servidores/remuneracao` (olhado em 06/12/2026); a Câmara tem o seu, no site dela.
 Em alguns a tabela tem só três colunas (RELAÇÃO DE SERVIDORES, CARGO/FUNÇÃO e TOTALPROVENTOS): o líquido fica vazio.
+Em outros a terceira coluna é VALOR_LIQUIDO (Dom Pedro): aí o bruto fica vazio.
 
 Em alguns meses (09 e 11/2025) a tabela mistura folhas sem dizer qual é qual: cada pessoa aparece duas ou três vezes.
 O prefeito e o vice vêm duas vezes com o mesmo bruto, e a segunda linha desconta metade do salário a mais. O robô
@@ -44,11 +45,18 @@ def competencia(pagina: str) -> tuple[int, int] | None:
 def ler(pagina: str) -> list[dict]:
     """Uma linha por pessoa e cargo: a primeira da tabela (ver a nota sobre 09 e 11/2025 no começo do arquivo)."""
     out, vistos = [], set()
+    # 3 colunas: a terceira é o total de proventos (Pastos Bons) ou o líquido ("VALOR_LIQUIDO", Dom Pedro, dez/2026)
+    cabecalho = " ".join(sem_acento(texto(h)) for h in re.findall(r"<th[^>]*>(.*?)</th>", pagina, re.S | re.I))
+    so_liquido = "LIQUIDO" in cabecalho and "PROVENTO" not in cabecalho and "REND" not in cabecalho
     for c in linhas(pagina):
         if len(c) in (3, 5) and re.search(r"\d", c[2]) and (c[0], c[1]) not in vistos:
             vistos.add((c[0], c[1]))
-            # 3 colunas (Pastos Bons): nome, cargo e total de proventos, sem o líquido
-            out.append({"nome": c[0], "cargo": c[1], "bruto": c[2], "liquido": c[4] if len(c) == 5 else None})
+            if len(c) == 5:
+                out.append({"nome": c[0], "cargo": c[1], "bruto": c[2], "liquido": c[4]})
+            elif so_liquido:
+                out.append({"nome": c[0], "cargo": c[1], "bruto": None, "liquido": c[2]})
+            else:
+                out.append({"nome": c[0], "cargo": c[1], "bruto": c[2], "liquido": None})
     return out
 
 

@@ -207,6 +207,16 @@ def candidatos(p: Portal, orgao: dict) -> list[tuple[str, str]]:
     return out
 
 
+def cargos_do_orgao(cargos, orgao: str | None) -> bool:
+    """Os cargos da folha são claramente do órgão: na prefeitura há prefeito ou vice e nenhum vereador; na Câmara,
+    vereador e nenhum prefeito. Serve quando o título do portal está errado (a folha da Prefeitura de Chaval/CE,
+    230390701, tem o título "CÂMARA MUNICIPAL DE CHAVAL", mas os cargos são de prefeitura)."""
+    ms = {mandato_gt(c) for c in cargos} - {None}
+    if orgao == "camara":
+        return "vereador" in ms and not ms & {"prefeito", "vice-prefeito"}
+    return bool(ms & {"prefeito", "vice-prefeito"}) and "vereador" not in ms
+
+
 def abrir(p: Portal, orgao: dict) -> tuple[str, str]:
     """A base da folha (…/listar-por/funcionariosresumo) e a página do formulário (mês mais novo, sem a tabela)."""
     vazio = "?" + urllib.parse.urlencode({"nome": NINGUEM})
@@ -226,7 +236,8 @@ def abrir(p: Portal, orgao: dict) -> tuple[str, str]:
         # Só recusa quando o título diz claramente o outro órgão; alguns portais mostram só "ENTIDADE".
         camara = "CAMARA" in nome or "LEGISLATIV" in nome
         prefeitura = re.search(r"PREFEITURA|MUNICIPIO|FUNDO|INSTITUTO|PREVID", nome) and not camara
-        if (camara and orgao.get("orgao") != "camara") or (prefeitura and orgao.get("orgao") == "camara"):
+        if ((camara and orgao.get("orgao") != "camara") or (prefeitura and orgao.get("orgao") == "camara")) \
+                and not cargos_do_orgao(opcoes(h, "tipo_cargo").values(), orgao.get("orgao")):
             vistos.append(f"{cod}: é de outro órgão ({titulo(h)})")
             continue
         if not cod.startswith(ibge) and sem_acento(orgao.get("municipio", "")) not in nome:

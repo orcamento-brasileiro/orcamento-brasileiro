@@ -30,12 +30,17 @@ EMPRESAS = ("fator",)   # valores da coluna `empresa` do orgaos.csv que este rob
 CODIGOS_CONHECIDOS = {
     ("2911600", "camara"): "cm_govmangabeira",       # Governador Mangabeira: o site aponta para o Fator RH
     ("2933059", "prefeitura"): "pm_varzea_da_roca",  # Várzea da Roça: idem
+    # Pedro Alexandre: o portal da Câmara embute este código, e o nome no portal não tem a cidade ("CÂMARA MUNICIPAL
+    # DE VEREADORES"); conferido em 07/12/2026.
+    ("2924207", "camara"): "cm_pedroalexandre",
 }
 
 _ID = re.compile(r"fatorsistemas\.com\.br[^\"'\s<>]*?[?&](?:amp;|#038;)?id=([A-Za-z0-9_\-]+)", re.I)
 _FATORRH = re.compile(r"fatorsistemas\.com\.br[^\"'\s<>]*?[?&](pm|cm)=(?:pm|cm)?([a-z0-9_]+)", re.I)
 _REGIME_POLITICO = re.compile(r"agente\s*pol|pol[ií]tic|eletiv|mandato|subs[ií]dio", re.I)
 _LIGACAO = {"DA", "DE", "DO", "DAS", "DOS", "E"}
+_ERRO_BUSCA = re.compile(r"Retorno da Busca deu", re.I)
+_ESPERA = re.compile(r"temporizado_tempo", re.I)
 MESES_PROCURA = 14   # até quantos meses para trás procurar o último mês publicado
 MESES_REGIME = 4     # até quantos meses (a partir do último) ler inteiros para achar o regime dos eleitos
 
@@ -53,6 +58,10 @@ class Fator:
         texto = corpo.decode("utf-8", "replace")
         if texto.count("�") > 20:   # página em latin-1
             texto = corpo.decode("latin-1")
+        if _ESPERA.search(texto) and "nm_entidade" not in texto:
+            # Página de espera ("Tempo restante: 30 segundos", recarrega sozinha), que a Fator manda a quem pediu
+            # demais (07/12/2026): não é código inexistente nem mês vazio. O órgão fica com erro, para tentar depois.
+            raise ConnectionError(f"Fator: página de espera (pedidos demais) em {url}")
         return texto
 
     def tela(self, codigo: str) -> tuple[str, dict[str, str]] | None:
@@ -69,7 +78,12 @@ class Fator:
         return html.unescape(m.group(1)).strip(), regimes
 
     def folha(self, codigo: str, ano: int, mes: int, regime: str = "-1") -> list[dict]:
-        return ler_tabela(self.pagina(FOLHA.format(id=codigo, mes=mes, ano=ano, regime=regime)))
+        h = self.pagina(FOLHA.format(id=codigo, mes=mes, ano=ano, regime=regime))
+        if _ERRO_BUSCA.search(h):
+            # Em 07/12/2026 toda busca voltava a tabela vazia com o alerta "o Retorno da Busca deu : Access violation":
+            # é erro do servidor, não mês sem folha (senão o órgão viraria "sem folha publicada").
+            raise ConnectionError(f"Fator: o portal respondeu erro interno na busca da folha ({codigo}, {mes}/{ano})")
+        return ler_tabela(h)
 
 
 def _rotulo(r: str) -> str:
@@ -147,6 +161,10 @@ def codigos_da_pagina(h: str) -> list[str]:
     return list(dict.fromkeys(cods))
 
 
+def _e_camara(nome_orgao: str) -> bool:
+    return bool(re.search(r"CAMARA|LEGISLATIV", sem_acento(nome_orgao)))
+
+
 def confere(nome_orgao: str, orgao: dict) -> bool:
     """O nome mostrado pelo portal é do órgão do orgaos.csv (mesma cidade, Câmara × prefeitura)?"""
     def palavras(t: str) -> str:   # sem "da/de/do": o portal escreve "VARZEA DO ROÇA" para Várzea da Roça
@@ -180,7 +198,8 @@ def achar_codigo(f: Fator, orgao: dict) -> tuple[str, str, dict[str, str]]:
         if t is None:
             continue
         vistos.append(f"{c}={t[0]}")
-        if confere(t[0], orgao):
+        # O código conhecido vale mesmo sem a cidade no nome, desde que seja do tipo certo (Câmara × prefeitura).
+        if confere(t[0], orgao) or (c == conhecido and _e_camara(t[0]) == (orgao["orgao"] == "camara")):
             return c, t[0], t[1]
     raise SemConsulta("nenhum código da Fator deste órgão" + (f" (vistos: {'; '.join(vistos)})" if vistos else
                                                              f" (candidatos: {', '.join(cands[:6]) or 'nenhum'})"))

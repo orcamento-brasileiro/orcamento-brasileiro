@@ -314,6 +314,19 @@ class ServidoresAtivos(unittest.TestCase):
         nomes = [f["txtNomeFuncionario"] for _, f in portal.pedidos if f and "txtNomeFuncionario" in f]
         self.assertEqual(nomes, ["", "Luiz Prefeito"])
 
+    def test_item_5_responde_404(self):
+        # Echaporã: o Pronim responde 404 ao "Salários por Colaborador" e tem só os "Servidores Ativos"
+        class Sem5(AtivosFalso):
+            def pedir(self, url, form=None, corpo=None):
+                if dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)).get("item") == "5":
+                    self.pedidos.append((url, form))
+                    return 404, "<html>404 - File or directory not found.</html>"
+                return super().pedir(url, form, corpo)
+
+        linhas, resumo, _ = _coletar(ORGAO, meses=2, portal=Sem5())
+        self.assertEqual(len(linhas), 2)
+        self.assertEqual(resumo["consulta"], "Servidores Ativos: PM ALTO PARAÍSO")
+
 
 if __name__ == "__main__":
     unittest.main()

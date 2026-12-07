@@ -4,7 +4,9 @@ Como a página faz, sem captcha nem login:
 1. Cada órgão tem um código ("tenant", ex.: 97R635) e um número de entidade (1 = prefeitura, 2 = Câmara). O link de
    entrada é `ilai.memory.com.br/#/entidades/login/<código>/<entidade>` ou `/#/<código>/<entidade>/share?...`.
    O link do PNTP às vezes já o traz; quando não traz (`#/public/inicio`), ele está no site do órgão, que aponta
-   para o portal. O portal grava o código em cookies (codigo_auxiliar, codigo_entidade, exercicio).
+   para o portal. Se nem o site traz, `api.memory.com.br/lai-prod/lai/portal/all/entidades` (aberta, a lista que o
+   portal usa para escolher o órgão) dá todos os órgãos atendidos, com o código IBGE do município (achado em
+   07/12/2026: 342 órgãos). O portal grava o código em cookies (codigo_auxiliar, codigo_entidade, exercicio).
 2. `api.memory.com.br/lai-prod/lai/portal/entidades` (cabeçalhos tenant-id e entidade) devolve o órgão, com o código
    IBGE do município: é como o robô confere que o código é do órgão certo (e às vezes traz o outro órgão da cidade).
 3. A tela "Servidor" chama `ilai.memory.com.br/api/cronapi/odata/v2/app/query617490?funcao=<trecho>` (OData,
@@ -100,7 +102,7 @@ class Memory:
     def __init__(self, http: Http | None = None):
         self.http = http or Http()
 
-    # --- chamadas (os testes trocam só estas três) ---
+    # --- chamadas (os testes trocam só estas quatro) ---
 
     def pagina(self, url: str) -> str:
         st, corpo = self.http.chamar(url, cabecalhos=UA_UTF8 | {"Accept": "text/html,*/*"})
@@ -134,6 +136,16 @@ class Memory:
             if not res or skip >= int(d.get("__count") or 0):
                 return out
 
+    def todas(self) -> list[dict]:
+        """Todos os órgãos do portal ({codigo_auxiliar, codigo_entidade, descricao, codigo_municipio}), uma vez por
+        execução."""
+        global _TODAS
+        if _TODAS is None:
+            st, corpo = self.http.chamar(API + "/lai/portal/all/entidades", cabecalhos=UA_UTF8)
+            dados = json.loads(corpo or b"[]") if st < 400 else []
+            _TODAS = dados if isinstance(dados, list) else []
+        return _TODAS
+
     # --- achar o código do órgão ---
 
     def candidatos(self, orgao: dict):
@@ -163,6 +175,12 @@ class Memory:
             yield from achados
         for o in irmaos(orgao):
             yield from codigos(o.get("link", ""))
+        # Por último, a lista de todos os órgãos do portal, pelo IBGE e pelo tipo (prefeitura/Câmara).
+        ibge = str(orgao.get("ibge") or "")
+        for e in self.todas() if ibge else []:
+            if str(e.get("codigo_municipio")) == ibge and tipo_entidade(e) == orgao.get("orgao") \
+                    and e.get("codigo_auxiliar") and e.get("codigo_entidade") is not None:
+                yield str(e["codigo_auxiliar"]), int(e["codigo_entidade"])
 
     def achar(self, orgao: dict) -> dict:
         """A entidade do órgão na API (com codigo_auxiliar e codigo_entidade), conferida pelo IBGE e pelo tipo."""
@@ -180,7 +198,7 @@ class Memory:
                 if (not ibge or str(e.get("codigo_municipio")) == ibge) and tipo_entidade(e) == orgao["orgao"]:
                     return e
         if not testados:
-            raise SemConsulta("código do portal Memory não achado no link nem no site do órgão")
+            raise SemConsulta("código do portal Memory não achado no link, no site do órgão nem na lista do portal")
         raise SemConsulta(f"códigos achados ({', '.join(f'{c}/{e}' for c, e in testados[:4])}) não são deste órgão")
 
     # --- ler ---
@@ -203,6 +221,7 @@ class Memory:
 
 
 _IRMAOS: dict[str, list[dict]] | None = None
+_TODAS: list[dict] | None = None
 
 
 def irmaos(orgao: dict) -> list[dict]:

@@ -76,13 +76,27 @@ def _decodificar(b: bytes, charset: str | None) -> str:
 
 # --- endereços ---
 
+# A pasta do quadro de salários quando o link do PNTP é outra página do mesmo órgão (o "Portal do Servidor",
+# `<órgão>/servidor/servidor`, ou a página inicial da Câmara, `<órgão>/camara/camara`): achado em Iraí e Saldanha
+# Marinho em 07/12/2026.
+PASTA_PADRAO = {"camara": "camara/camara", "prefeitura": "contas/relatorios"}
+
+
 def base(orgao: dict) -> str:
     """A pasta do órgão, de qualquer link do quadro de salários do orgaos.csv:
-    '.../cmfrederico/camara/camara/quadro_salario_servidores_step3/2379/3' -> '.../cmfrederico/camara/camara/'."""
+    '.../cmfrederico/camara/camara/quadro_salario_servidores_step3/2379/3' -> '.../cmfrederico/camara/camara/'.
+    Link de outra página do órgão na Digifred: a pasta padrão do tipo de órgão. A pasta `rpps<cidade>` é a do
+    fundo de previdência; a da prefeitura é `<cidade>` (Alpestre)."""
     for campo in ("link", "site"):
         m = re.match(r"https?://sim\.digifred\.net\.br/([^/]+)/(.+?)/quadro_sal", orgao.get(campo) or "")
         if m:
             return f"{SITE}{m.group(1)}/{m.group(2)}/"
+    m = re.match(r"https?://sim\.digifred\.net\.br/([a-z0-9_-]+)(?:/|$)", orgao.get("link") or "", re.I)
+    if m and orgao.get("orgao") in PASTA_PADRAO:
+        pasta = m.group(1).lower()
+        if orgao["orgao"] == "prefeitura" and pasta.startswith("rpps") and len(pasta) > 4:
+            pasta = pasta[4:]
+        return f"{SITE}{pasta}/{PASTA_PADRAO[orgao['orgao']]}/"
     raise SemConsulta("link sem o quadro de salários da Digifred")
 
 

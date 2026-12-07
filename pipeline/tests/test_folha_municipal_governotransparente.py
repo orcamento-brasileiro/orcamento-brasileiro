@@ -141,6 +141,22 @@ class GovernoTransparente(unittest.TestCase):
             gt.coletar(org, 12, gt.Portal(http, http))
         self.assertIn("outro órgão", str(e.exception))
 
+    def test_titulo_de_outro_orgao_com_cargos_do_orgao(self):
+        """Título errado (diz Câmara), mas os cargos são de prefeitura: vale a folha (Chaval/CE, 230390701)."""
+        org = {"ibge": "2303907", "uf": "CE", "municipio": "Chaval", "orgao": "prefeitura",
+               "link": f"{FOLHA}/230390701/foff"}
+        form = _form("CÂMARA MUNICIPAL DE CHAVAL - CE",
+                     {"3": "AUX. SECRETARIA", "8": "PREFEITO MUNICIPAL", "9": "VICE-PREFEITO"}, 2026, ["10"], [2026])
+        http = HttpFalso([("nome=", form),
+                          ("tipo_cargo=8", _tabela([("1", "PREFEITO Z", "8-PREFEITO MUNICIPAL", "R$ 15.000,00",
+                                                     "R$ 11.000,00")])),
+                          ("tipo_cargo=9", _tabela([]))])
+        linhas, _ = gt.coletar(org, 12, gt.Portal(http, http))
+        self.assertEqual([(l.mandato, l.competencia, l.bruto) for l in linhas], [("prefeito", "2026-10", 15000.0)])
+        # Título de prefeitura com cargos de Câmara também passa; cargos misturados não desfazem a dúvida.
+        self.assertTrue(gt.cargos_do_orgao(["VEREADOR"], "camara"))
+        self.assertFalse(gt.cargos_do_orgao(["VEREADOR", "PREFEITO"], "prefeitura"))
+
     def test_titulo_generico(self):
         """Portal cujo título é só "ENTIDADE": vale o código do IBGE do órgão."""
         org = dict(CAMARA, municipio="Crato", ibge="2304202",

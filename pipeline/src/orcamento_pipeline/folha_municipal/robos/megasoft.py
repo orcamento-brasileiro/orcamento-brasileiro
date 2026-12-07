@@ -136,6 +136,12 @@ class Megasoft:
 
 
 ESTADOS = {"AC": "acre", "GO": "goias", "MS": "matogrossodosul", "PA": "para", "TO": "tocantins"}
+# A cidade como o portal escreve, quando não bate com o nome oficial (conferido à mão em 07/12/2026 pelo site do órgão
+# citado na configuração e pelos cargos do portal): o nome antigo de São Valério e o erro de grafia de Muricilândia.
+CIDADE_NO_PORTAL = {
+    ("TO", "saovalerio"): {"saovaleriodanatividade"},   # Câmara de São Valério: "São Valério Da Natividade"
+    ("TO", "muricilandia"): {"demurilandia"},           # Prefeitura: "Prefeitura Municipal" + "de Murilândia"
+}
 
 
 def confere(cfg: dict, orgao: dict, sub: str = "") -> bool:
@@ -144,6 +150,7 @@ def confere(cfg: dict, orgao: dict, sub: str = "") -> bool:
     A cidade às vezes vem com o estado ("ADELÂNDIA - GO", "DARCINÓPOLIS/TO", "NATIVIDADE DO TOCANTINS"), e o título
     às vezes não diz se é a Câmara ("Municipal"): aí vale o endereço (camara<cidade>), se o título não disser prefeitura.
     A cidade também pode vir sem o "do Tocantins" do nome oficial ("Marianópolis" para Marianópolis do Tocantins).
+    Um portal ainda com a configuração de modelo (cidade "Implantacao") é conferido pelo endereço.
     Um portal com título "Município de" e o nome do órgão na URL (`codigoDoOrgao`, o caso de Marianópolis do Tocantins,
     06/12/2026) é do município inteiro, com prefeitura e Câmara: vale para os dois (o `montar` já separa os cargos).
     """
@@ -151,8 +158,16 @@ def confere(cfg: dict, orgao: dict, sub: str = "") -> bool:
     cidade = _slug(re.sub(r"\s*[-/]\s*[A-Za-z]{2}\s*$", "", cfg.get("cidade") or ""))
     m, uf = _slug(orgao["municipio"]), orgao["uf"].upper()
     est = ESTADOS.get(uf, "")
-    cidades = {m} | ({m + est, m + "do" + est, m + "de" + est} if est else set())
+    cidades = {m} | ({m + est, m + "do" + est, m + "de" + est} if est else set()) | CIDADE_NO_PORTAL.get((uf, m), set())
     curta = bool(est) and cidade and m in {cidade + "do" + est, cidade + "de" + est}
+    if cidade == "implantacao":
+        # Portal com a configuração ainda de modelo (cidade "Implantacao", título "Prefeitura de" até nas Câmaras), mas
+        # com a folha em dia (Câmaras de Esperantina, Nazário, São Sebastião do Tocantins..., 07/12/2026): vale o
+        # endereço, <cidade> ou camara<cidade>, com a UF da configuração.
+        sub = (sub or "").lower()
+        e_camara = sub.startswith("camara")
+        return (sub.removeprefix("camara") in cidades and (cfg.get("uf") or "").upper() == uf
+                and e_camara == (orgao["orgao"] == "camara"))
     if "CAMARA" in titulo or "LEGISLATIV" in titulo:
         e_camara = True
     elif "PREFEIT" in titulo:

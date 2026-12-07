@@ -145,6 +145,27 @@ class Megasoft(unittest.TestCase):
         self.assertFalse(ms.confere(cfg, orgao("Marianópolis do Tocantins", "TO", "camara", link)))
         self.assertFalse(ms.confere(cfg, orgao("Marianópolis", "GO", "prefeitura", link)))
 
+    def test_portal_com_configuracao_de_modelo_vale_o_endereco(self):
+        cfg = {"cidade": "Implantacao", "uf": "TO", "tituloDoTopo": "Prefeitura de"}
+        camara = orgao("São Sebastião do Tocantins", "TO", "camara", "")
+        self.assertTrue(ms.confere(cfg, camara, "camarasaosebastiaodotocantins"))
+        self.assertFalse(ms.confere(cfg, camara, "saosebastiaodotocantins"))      # endereço da prefeitura
+        self.assertFalse(ms.confere(cfg, camara, "camaraesperantina"))            # outra cidade
+        self.assertFalse(ms.confere(cfg, orgao("São Sebastião do Tocantins", "GO", "camara", ""),
+                                    "camarasaosebastiaodotocantins"))            # outra UF
+        self.assertTrue(ms.confere(cfg, orgao("Nazário", "TO", "prefeitura", ""), "nazario"))
+        self.assertFalse(ms.confere(cfg, camara, ""))
+
+    def test_cidade_escrita_de_outro_jeito_no_portal(self):
+        # São Valério com o nome antigo ("da Natividade") e Muricilândia com erro de grafia ("de Murilândia")
+        cfg = {"cidade": "São Valério Da Natividade", "uf": "TO", "tituloDoTopo": "Câmara de"}
+        self.assertTrue(ms.confere(cfg, orgao("São Valério", "TO", "camara", "")))
+        self.assertFalse(ms.confere(cfg, orgao("São Valério", "TO", "prefeitura", "")))
+        cfg = {"cidade": "de Murilândia", "uf": "TO", "tituloDoTopo": "Prefeitura Municipal"}
+        self.assertTrue(ms.confere(cfg, orgao("Muricilândia", "TO", "prefeitura", "")))
+        self.assertFalse(ms.confere(cfg, orgao("Muricilândia", "GO", "prefeitura", "")))
+        self.assertFalse(ms.confere(cfg, orgao("Murilândia", "TO", "prefeitura", "")))
+
     def test_camara_nao_leva_prefeito(self):
         regs = [{"nome": "PREF", "cargo": "PREFEITO MUNICIPAL", "bruto": 20000, "liquido": 15000, "situacao": "Ativo",
                  "pago": "PAGO", "folha": "", "id": 1},

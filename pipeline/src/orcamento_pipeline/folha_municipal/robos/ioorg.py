@@ -18,7 +18,12 @@ Sem captcha nem login na consulta (o "Entrar" do portal é a área do órgão, q
 
 O mandato sai do tipo "Agente Político": na Câmara, todos os agentes políticos são vereadores. Na prefeitura, os
 secretários também são agentes políticos e o portal não diz quem é o prefeito (em Candeias, set/2026: 25 agentes
-políticos, 24 com o mesmo subsídio): a prefeitura fica "sem-consulta", sem adivinhar pelo valor.
+políticos, 24 com o mesmo subsídio): nada se adivinha pelo valor. Em vez disso, o robô procura o prefeito e o vice
+eleitos em 2024 (lista do TSE) pelo nome: o filtro `des_nome_servidor_sa2` da API é "começa com", sem diferença de
+maiúsculas, e com o ano vazio traz todos os meses. Só valem as linhas de "Agente Político" com o nome igual ao do TSE
+(sem acento) e de 2025 em diante (antes disso a mesma pessoa pode ter sido secretário); o cargo gravado diz de onde
+veio: "PREFEITO (pelo nome, TSE 2024)". Quem a folha escreve diferente do TSE fica de fora, e a prefeitura sem
+nenhum dos dois fica "sem-consulta".
 O bruto é a soma das parcelas, como o total da tela; o 13º vira uma linha à parte (situação "13º salário").
 """
 
@@ -29,7 +34,7 @@ import re
 import urllib.parse
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, sem_acento
+from ..comum import Http, Linha, SemConsulta, eleitos_2024, sem_acento, so_letras
 
 EMPRESAS = ("outra:io.org.br",)
 API = "https://sai2.io.org.br/v3/"
@@ -60,8 +65,8 @@ class Api:
             return None
         return j if isinstance(j, dict) and j.get("cod_orgao_org") else None
 
-    def folha(self, gov: str, cod: int, ano: int | str, mes: int | str, pagina: int) -> list[dict]:
-        corpo = {"des_nome_servidor_sa2": "", "des_cpf_servidor_sa2": "", "num_competencia_sa2": str(ano),
+    def folha(self, gov: str, cod: int, ano: int | str, mes: int | str, pagina: int, nome: str = "") -> list[dict]:
+        corpo = {"des_nome_servidor_sa2": nome, "des_cpf_servidor_sa2": "", "num_competencia_sa2": str(ano),
                  "num_competencia_mes_sa2": f"{int(mes):02d}" if mes != "" else "", "data_periodo_inicial": "",
                  "data_periodo_final": "", "cod_orgao_org": cod, "pagina": pagina, "id": None}
         st, r = self.http.chamar(API + "FolhaPagamento/Listar", corpo, self._cab(gov))
@@ -75,6 +80,13 @@ class Api:
 
 def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", sem_acento(s).lower())
+
+
+def _grafia(s: str) -> str:
+    """O nome da cidade para comparar grafias antigas e novas: o portal escreve "Lagedo do Tabocal" e "Santa
+    Teresinha", o IBGE "Lajedo do Tabocal" e "Santa Terezinha" (z = s, j = g, y = i, letras dobradas uma vez só)."""
+    t = _slug(s).replace("ph", "f").replace("th", "t").translate(str.maketrans("zjy", "sgi"))
+    return re.sub(r"(.)\1+", r"\1", t)
 
 
 def candidatos(orgao: dict) -> list[str]:
@@ -103,7 +115,7 @@ def achar_orgao(api: Api, orgao: dict) -> tuple[str, dict]:
         if not info:
             continue
         vistos.append(f"{gov} → {info.get('des_nome_org')}")
-        mesmo_mun = _slug(info.get("des_nome_mun") or "") == _slug(orgao["municipio"])
+        mesmo_mun = _grafia(info.get("des_nome_mun") or "") == _grafia(orgao["municipio"])
         mesma_uf = (info.get("des_uf_est") or "").upper() == orgao["uf"].upper()
         if mesmo_mun and mesma_uf and info.get("cod_tipo_orgao_tor") == TIPO_ORGAO.get(orgao["orgao"]):
             return gov, info
@@ -167,6 +179,42 @@ class Portal:
             pagina += 1
 
 
+    def por_nome(self, nome: str) -> list[dict]:
+        """Todas as linhas (todos os anos, todas as páginas) cujo nome começa com `nome`."""
+        out, pagina = [], 1
+        while True:
+            r = self.api.folha(self.gov, self.cod, "", "", pagina, nome=nome)
+            out += r
+            if not r or len(out) >= int(r[0].get("count") or 0) or len(r) < 10:
+                return out
+            pagina += 1
+
+
+INICIO_MANDATO = "2025-01"
+TSE_MANDATOS = {"PREFEITO": "prefeito", "VICE-PREFEITO": "vice-prefeito"}
+
+
+def eleitos_pelo_nome(p: Portal, orgao: dict) -> list[dict]:
+    """O prefeito e o vice eleitos em 2024 achados pelo nome na folha: linhas úteis com mandato e cargo."""
+    out = []
+    for cargo_tse, nome in eleitos_2024(orgao["uf"], orgao["municipio"]):
+        mand = TSE_MANDATOS.get(cargo_tse)
+        if not mand:
+            continue
+        alvo = so_letras(nome)
+        achadas = []
+        for busca in dict.fromkeys([nome.strip(), alvo]):   # com acento (como o TSE) e, se nada vier, sem
+            achadas = [r for r in p.por_nome(busca) if so_letras(r.get("des_nome_servidor_sa2") or "") == alvo
+                       and agente_politico(r)]
+            if achadas:
+                break
+        for r in achadas:
+            ln = _linha_util(r)
+            if ln["competencia"] >= INICIO_MANDATO:
+                out.append(ln | {"mandato": mand, "cargo": f"{cargo_tse} (pelo nome, TSE 2024)"})
+    return out
+
+
 def _meses_para_tras(ultimo: str, n: int):
     a, m = int(ultimo[:4]), int(ultimo[5:7])
     for _ in range(n):
@@ -174,20 +222,28 @@ def _meses_para_tras(ultimo: str, n: int):
         a, m = (a, m - 1) if m > 1 else (a - 1, 12)
 
 
-def coletar(orgao: dict, meses: int, portal: Portal | None = None) -> tuple[list[Linha], dict]:
-    """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
-    p = portal or Portal(orgao)
-    if orgao["orgao"] != "camara":
-        raise SemConsulta(SEM_CARGO_PREFEITURA)
-    consulta = f"{PORTAL}/{p.gov}/folha-pagamento" if "/" in p.gov else orgao["link"]
-    hoje = date.today()
-    ultimo = None
+def _ultimo_publicado(p: Portal, hoje: date) -> str:
     for ano in range(hoje.year, hoje.year - ANOS_ATRAS - 1, -1):
         ultimo = p.ultimo_mes(ano)
         if ultimo:
-            break
-    if not ultimo:
-        raise SemConsulta("a folha de pagamento do portal está vazia (nenhum mês publicado)")
+            return ultimo
+    raise SemConsulta("a folha de pagamento do portal está vazia (nenhum mês publicado)")
+
+
+def coletar(orgao: dict, meses: int, portal: Portal | None = None) -> tuple[list[Linha], dict]:
+    """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
+    p = portal or Portal(orgao)
+    consulta = f"{PORTAL}/{p.gov}/folha-pagamento" if "/" in p.gov else orgao["link"]
+    hoje = date.today()
+    if orgao["orgao"] != "camara":
+        achados = eleitos_pelo_nome(p, orgao)
+        publicados = sorted({ln["competencia"] for ln in achados}, reverse=True)[:meses]
+        achados = [ln for ln in achados if ln["competencia"] in publicados]
+        if not achados:
+            _ultimo_publicado(p, hoje)   # folha vazia: diz isso, não a falta do cargo
+            raise SemConsulta(SEM_CARGO_PREFEITURA + ", e o prefeito e o vice eleitos não aparecem pelo nome do TSE")
+        return _montar(orgao, achados, publicados, consulta, hoje)
+    ultimo = _ultimo_publicado(p, hoje)
 
     achados: list[dict] = []
     publicados: list[str] = []
@@ -200,7 +256,11 @@ def coletar(orgao: dict, meses: int, portal: Portal | None = None) -> tuple[list
             continue
         publicados.append(f"{a}-{m:02d}")
         achados += [ln | {"mandato": "vereador"} for ln in linhas]
+    return _montar(orgao, achados, publicados, consulta, hoje)
 
+
+def _montar(orgao: dict, achados: list[dict], publicados: list[str], consulta: str,
+            hoje: date) -> tuple[list[Linha], dict]:
     out = []
     for ln in achados:
         base = dict(ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],

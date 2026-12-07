@@ -212,6 +212,42 @@ class Coletar(unittest.TestCase):
         self.assertEqual(resumo["consulta"], "cm_govmangabeira")
         self.assertFalse(any("governadormangabeira.ba.leg.br" in u for u in f.pedidos))
 
+    def test_codigo_conhecido_sem_a_cidade_no_nome(self):
+        # Pedro Alexandre: o portal chama a Câmara só de "CÂMARA MUNICIPAL DE VEREADORES"
+        pa = {"uf": "BA", "municipio": "Pedro Alexandre", "orgao": "camara", "ibge": "2924207",
+              "link": "https://transparencia.camarapedroalexandre.ba.gov.br/"}
+        f = FatorFalso({"cm_pedroalexandre": "CÂMARA MUNICIPAL DE VEREADORES"}, {(2026, 11): [PREFEITO]})
+        _, resumo = fator.coletar(pa, 1, f, hoje=self.HOJE)
+        self.assertEqual(resumo["consulta"], "cm_pedroalexandre")
+        # o mesmo nome genérico não vale para outra Câmara
+        outra = dict(pa, municipio="Abaré", ibge="2900108",
+                     link="https://transparencia.fatorsistemas.com.br/?id=cm_pedroalexandre")
+        with self.assertRaises(SemConsulta):
+            fator.coletar(outra, 1, f, hoje=self.HOJE)
+
+    def test_erro_do_servidor_nao_e_mes_vazio(self):
+        class FatorComErro(FatorFalso):
+            def pagina(self, url):
+                if "carregaFolha" in url:
+                    return ("<table id='grid'><thead><tr><th>Nome</th></tr></thead></table>"
+                            '<script>alert("o Retorno da Busca deu : Access violation at address")</script>')
+                return super().pagina(url)
+
+        with self.assertRaises(ConnectionError):
+            fator.coletar(ABARE, 12, FatorComErro({"pm_abare": "PREFEITURA MUNICIPAL DE ABARÉ"}, {}), hoje=self.HOJE)
+
+    def test_pagina_de_espera_nao_e_codigo_inexistente(self):
+        espera = ("<script>function iniciarContagemRegressiva() { var tempo = 30; "
+                  "document.getElementById('temporizado_tempo').innerText = 'Tempo restante'; location.reload(); }"
+                  "</script>")
+
+        class HttpEspera:
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                return 200, espera.encode()
+
+        with self.assertRaises(ConnectionError):
+            fator.Fator(HttpEspera()).tela("cm_coribe")
+
     def test_sem_eleitos(self):
         f = FatorFalso({"pm_abare": "PREFEITURA MUNICIPAL DE ABARÉ"}, {(2026, 11): [VIGIA, ASSESSOR]})
         linhas, resumo = fator.coletar(ABARE, 12, f, hoje=self.HOJE)

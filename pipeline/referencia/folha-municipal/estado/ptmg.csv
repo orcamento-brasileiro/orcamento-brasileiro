@@ -8,6 +8,7 @@ MG,Barroso,camara,3105905,ptmg,coletado,https://pt.camarabarroso.mg.gov.br/Folha
 MG,Barroso,prefeitura,3105905,ptmg,coletado,https://pt.barroso.mg.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.barroso.mg.gov.br/Folha
 MG,Belo Vale,camara,3106408,ptmg,coletado,https://pt.camarabelovale.mg.gov.br/Folha,2026-11,12,112,VEREADOR; VEREADOR PRESIDENTE DA CAMARA,,2026-12-06,https://pt.camarabelovale.mg.gov.br/Folha
 MG,Belo Vale,prefeitura,3106408,ptmg,coletado,https://pt.belovale.mg.gov.br/Folha,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.belovale.mg.gov.br/Folha
+MG,Bom Jesus do Amparo,camara,3107703,ptmg,coletado,https://pt.bomjesusdoamparo.mg.leg.br/Folha,2026-11,12,84,VEREADOR,,2026-12-07,https://pt.bomjesusdoamparo.mg.leg.br/Folha
 MG,Camacho,camara,3110400,ptmg,coletado,https://transparencia.camaracamacho.mg.gov.br/Folha,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADORES,,2026-12-06,https://transparencia.camaracamacho.mg.gov.br/Folha
 MG,Camacho,prefeitura,3110400,ptmg,coletado,http://pt.camacho.mg.gov.br/Folha,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,http://pt.camacho.mg.gov.br/Folha
 MG,Capela Nova,camara,3112208,ptmg,coletado,http://pt.camaracapelanova.mg.gov.br/Folha,2026-07,12,108,VEREADOR,,2026-12-06,http://pt.camaracapelanova.mg.gov.br/Folha
@@ -110,6 +111,7 @@ MG,São Vicente de Minas,camara,3165305,ptmg,coletado,https://transparencia.cama
 MG,Tiradentes,camara,3168804,ptmg,coletado,https://pt.camaratiradentes.mg.gov.br/Folha,2026-10,12,108,VEREADOR,,2026-12-06,https://pt.camaratiradentes.mg.gov.br/Folha
 MG,Tiradentes,prefeitura,3168804,ptmg,coletado,https://ptn.tiradentes.mg.gov.br/Folha,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,https://ptn.tiradentes.mg.gov.br/Folha
 MG,Visconde do Rio Branco,prefeitura,3172004,ptmg,coletado,https://pt.viscondedoriobranco.mg.gov.br/Folha,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.viscondedoriobranco.mg.gov.br/Folha
-RJ,Carapebus,prefeitura,3300936,ptmg,coletado,https://pt.carapebus.rj.gov.br/Folha,2026-08,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pt.carapebus.rj.gov.br/Folha
+RJ,Carapebus,camara,3300936,ptmg,coletado,http://pt.carapebus.rj.leg.br/Folha,2026-10,12,164,VEREADOR,,2026-12-07,http://pt.carapebus.rj.leg.br/Folha
+RJ,Carapebus,prefeitura,3300936,ptmg,coletado,https://pt.carapebus.rj.gov.br/Folha,2026-08,12,24,PREFEITO; VICE-PREFEITO,,2026-12-07,https://pt.carapebus.rj.gov.br/Folha
 RJ,Conceição de Macabu,camara,3301405,ptmg,coletado,https://pt.conceicaodemacabu.rj.leg.br/Folha,2026-11,12,156,VEREADOR,,2026-12-06,https://pt.conceicaodemacabu.rj.leg.br/Folha
 RJ,Conceição de Macabu,prefeitura,3301405,ptmg,coletado,https://pt.conceicaodemacabu.rj.gov.br/Folha,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://pt.conceicaodemacabu.rj.gov.br/Folha

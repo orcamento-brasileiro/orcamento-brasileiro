@@ -308,5 +308,105 @@ class Coletar(unittest.TestCase):
                 il.coletar(ORGAO, 12, s)
 
 
+class Host(unittest.TestCase):
+    def test_porta_padrao_e_o_mesmo_site(self):
+        # o link do PNTP "https://www.x.leg.br:443/" e os links da página sem a porta são o mesmo site
+        self.assertEqual(il._host("https://www.cacule.ba.leg.br:443/"), "cacule.ba.leg.br")
+        self.assertEqual(il._host("http://www.cacule.ba.leg.br:80/x"), "cacule.ba.leg.br")
+        self.assertEqual(il._host("https://cacule.ba.leg.br/transparencia"), "cacule.ba.leg.br")
+        self.assertEqual(il._host("http://177.39.83.130:8079/transparencia"), "177.39.83.130:8079")
+
+    def test_link_com_porta_anda_pelo_site(self):
+        link = "https://www.exemplo.al.leg.br:443/"
+        s = SiteFalso({f"{BASE}/": ("text/html", _pagina([("Folha Janeiro 2026.csv", f"{BASE}/rh/jan.csv")])),
+                       f"{BASE}/rh/jan.csv": ("text/csv", CSV_JAN)})
+        linhas, _ = il.coletar({**ORGAO, "link": link}, 12, s)
+        self.assertEqual([(x.competencia, x.nome) for x in linhas], [("2026-01", "ANA CAROLINA SILVA QUEIROZ")])
+
+
+# A "Relação de Valores" da Fiorilli: nome e valores, sem cargo (nomes inventados; o CPF já saiu do texto).
+RELACAO_VINCULOS = """CAMARA MUNICIPAL DE EXEMPLO Mês/Ano
+CNPJ: 00.000.000/0001-00 Folha Mensal 04/2026
+Relação de Valores 15/05/2026
+Matrícula Nome Proventos Descontos Líquido Banco/Agência/Conta Status
+Vínculo: 02 - COMISSIONADO
+174-1 ALINE DE SOUZA RAMOS 2.119,36 121,57 1.997,79 /-/-
+Qtde Vínculo: 1 2.119,36 121,57 1.997,79
+Vínculo: 03 - AGENTE POLÍTICO
+114-2 ADEMAR DOS SANTOS PEREIRA 6.500,00 2.025,27 4.474,73 /-/-
+128-1 CLEIDE ROCHA DIAS 1.500,00 0,00 1.500,00 /-/-
+Qtde Vínculo: 2 8.000,00 2.025,27 5.974,73
+Vínculo: 04 - TEMPORÁRIOS
+110-2 MARCOS VIEIRA LIMA 2.051,82 121,57 1.930,25 /-/-
+"""
+
+RELACAO_SEM_VINCULO = """CAMARA MUNICIPAL DE EXEMPLO Mês/Ano
+CNPJ: 00.000.000/0001-00 Folha Mensal 09/2026
+Relação de Valores 17/10/2026
+Matrícula Nome CPF Proventos Descontos Líquido Banco Agência Conta
+46-1 ANTONIO JOSE DOS SANTOS 2.000,00 155,68 1.844,32 001-Banco do Brasil S.A. 0639- 757902605-9
+3-1 FRANCISCO BORGES MACEDO 3.500,00 308,58 3.191,42 001-Banco do Brasil S.A. 0254-2 36849-0
+29-2 JOSE JOAQUIM FERREIRA FILHO 5.250,00 626,03 4.623,97 001-Banco do Brasil S.A. 0254-2 52954-0
+Qtde Total: 3 10.750,00 1.090,29 9.659,71
+"""
+
+ELEITOS = {"FRANCISCO BORGES MACEDO": ("VEREADOR", "vereador"), "JOSE JOAQUIM FERREIRA": ("VEREADOR", "vereador")}
+
+
+class RelacaoDeValores(unittest.TestCase):
+    def test_bloco_agente_politico_na_camara(self):
+        a = il.ler_texto(RELACAO_VINCULOS, "camara")
+        self.assertEqual([(x.nome, x.cargo, x.mandato, x.bruto, x.liquido) for x in a],
+                         [("ADEMAR DOS SANTOS PEREIRA", "AGENTE POLÍTICO", "vereador", 6500.0, 4474.73),
+                          ("CLEIDE ROCHA DIAS", "AGENTE POLÍTICO", "vereador", 1500.0, 1500.0)])
+        self.assertEqual(il.ler_texto(RELACAO_VINCULOS, "prefeitura"), [])
+
+    def test_pelo_nome_dos_eleitos(self):
+        a = il.ler_texto(RELACAO_SEM_VINCULO, "camara", ELEITOS)
+        # "JOSE JOAQUIM FERREIRA FILHO" não é o eleito "JOSE JOAQUIM FERREIRA": só o nome igual entra
+        self.assertEqual([(x.nome, x.cargo, x.mandato, x.bruto, x.liquido) for x in a],
+                         [("FRANCISCO BORGES MACEDO", "VEREADOR (pelo nome, TSE 2024)", "vereador", 3500.0, 3191.42)])
+        self.assertEqual(il.ler_texto(RELACAO_SEM_VINCULO, "camara"), [])
+
+    def test_lista_de_pagamentos_e_resumo_nao_entram(self):
+        # um valor só por linha (diárias, fornecedores) e as linhas de resumo por vínculo ficam de fora
+        pagamentos = ("RELAÇÃO DE PAGAMENTOS - AGOSTO 2026\nFavorecido Valor Líquido\n"
+                      "12 FRANCISCO BORGES MACEDO 900,00\n")
+        self.assertEqual(il.ler_texto(pagamentos, "camara", ELEITOS), [])
+        resumo = ("Demonstrativo da Folha Folha Completa (Sintético) Data Ref. 10/2026\n"
+                  "Vínculo: 2 - Vereador - Eletivo\n"
+                  "PROV 5 Subsidios 17.332,00 DESC 528 INSS 1.389,64\n"
+                  "6 Horas Extras 50% 3.775,45\n"
+                  "PROVENTOS: 17.332,00 VANTAGENS: 0,00 DESCONTOS: 1.389,64 LÍQUIDO: 15.942,36\n")
+        self.assertEqual(il.ler_texto(resumo, "camara", ELEITOS), [])
+
+    def test_coletar_usa_os_eleitos_do_tse(self):
+        pasta = ORGAO["link"]
+        s = SiteFalso({pasta: ("text/html", _pagina([("RELAÇÃO DE VALORES SETEMBRO-2026", f"{pasta}/rv-set.pdf")])),
+                       f"{pasta}/rv-set.pdf": ("application/pdf", b"%PDF-1.4 falso")})
+        tse = [("PREFEITO", "ANTONIO JOSE DOS SANTOS"), ("VEREADOR", "FRANCISCO BORGES MACEDO")]
+        with mock.patch.object(il, "texto_do_pdf", return_value=RELACAO_SEM_VINCULO), \
+                mock.patch.object(il, "eleitos_2024", return_value=tse):
+            linhas, _ = il.coletar(ORGAO, 12, s)
+        # na Câmara, só os vereadores eleitos: o prefeito do TSE com o mesmo nome de um servidor não entra
+        self.assertEqual([(x.nome, x.competencia, x.bruto, x.liquido) for x in linhas],
+                         [("FRANCISCO BORGES MACEDO", "2026-09", 3500.0, 3191.42)])
+
+
+class FolhaPorLotacao(unittest.TestCase):
+    def test_cargo_com_traco_e_total_embaixo(self):
+        # "FOLHA DE PAGAMENTO - LOTAÇÃO / ALFABÉTICA" (Campos Altos): o cargo vem colado no traço e o bruto, os
+        # descontos e o líquido na linha TOTAL da pessoa
+        texto = ("F O L H A D E P A G A M E N T O\nREFERENCIA: MAIO/2026\nEMPRESA: CAMARA MUNICIPAL\n"
+                 "000072 / 0 MARIA CLARA SOUTO 02 /02 -CONTADOR LEGISLATIVO 17/12/2007 CONCURSADO\n"
+                 "100 P VENCIMENTO 150,00 14.494,63\nTOTAL....: 14.494,63 4.496,36 9.998,27\n"
+                 "000503 / 7 JOAO PEDRO DAMASCENO 1 /04 -VEREADOR 01/01/2025 AGENTES POLÍTICOS\n"
+                 "103 P SUBSIDIO VEREADORES 150,00 9.000,00\n201 P I.N.S.S. 988,07\n"
+                 "TOTAL....: 9.000,00 4.105,80 4.894,20\n")
+        a = il.ler_texto(texto, "camara")
+        self.assertEqual([(x.nome, x.cargo, x.bruto, x.liquido) for x in a],
+                         [("JOAO PEDRO DAMASCENO", "VEREADOR", 9000.0, 4894.2)])
+
+
 if __name__ == "__main__":
     unittest.main()

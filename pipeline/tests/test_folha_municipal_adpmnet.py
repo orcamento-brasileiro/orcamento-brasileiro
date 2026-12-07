@@ -92,6 +92,10 @@ class TestLeitura(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             ad.orgao_da_url("https://www.formoso.mg.gov.br/")
 
+    def test_link_com_amp_do_html(self):
+        o = ad.orgao_da_url(LISTA.replace("&", "&amp;"))
+        self.assertEqual((o["idorg"], o["cnpj"]), ("61", "2403436000157"))
+
     def test_url_do_mes(self):
         q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(ad.url_mes(ad.orgao_da_url(LISTA), 2025, 12)).query))
         self.assertEqual((q["ano"], q["mes"], q["idorg"], q["tpformpdf"]), ("2025", "12", "61", "51"))

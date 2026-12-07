@@ -46,9 +46,14 @@ FOLHAS = {
 class MemoryFalso(memory.Memory):
     """Responde como o portal: o site da Câmara aponta o código; a lista de 2024 não existe (500 da API)."""
 
-    def __init__(self, site_html='<a href="https://ilai.memory.com.br/#/entidades/login/9BQNHE/2/">Portal</a>'):
+    def __init__(self, site_html='<a href="https://ilai.memory.com.br/#/entidades/login/9BQNHE/2/">Portal</a>',
+                 lista=()):
         super().__init__(http=None)
-        self.site_html, self.pedidos = site_html, []
+        self.site_html, self.pedidos, self.lista = site_html, [], list(lista)
+
+    def todas(self):
+        self.pedidos.append(("todas", None))
+        return self.lista
 
     def pagina(self, url):
         self.pedidos.append(("pagina", url))
@@ -131,6 +136,17 @@ class Coletar(unittest.TestCase):
     def test_sem_codigo(self):
         with self.assertRaisesRegex(SemConsulta, "não achado"):
             memory.coletar(ORGAO, 12, MemoryFalso(site_html="<html></html>"))
+
+    def test_codigo_pela_lista_do_portal(self):
+        """Nem o link nem o site trazem o código: vale a lista de órgãos do portal, pelo IBGE e pelo tipo."""
+        outra = {"codigo_auxiliar": "9XXXX2", "codigo_entidade": 2, "descricao": "CM X", "codigo_municipio": 3100000}
+        m = MemoryFalso(site_html="<html>sem link</html>", lista=[outra, PM, CM])
+        with mock.patch.object(memory, "irmaos", lambda o: []):
+            self.assertEqual(m.achar(ORGAO)["codigo_auxiliar"], "9BQNHE")
+            # Só o código desta cidade e deste tipo foi testado.
+            self.assertEqual([p[1] for p in m.pedidos if p[0] == "entidades"], ["9BQNHE"])
+        # Câmara cadastrada com o número 1 (Florestal, Funilândia): o tipo vem da descrição ("CM").
+        self.assertEqual(memory.tipo_entidade({"descricao": "CM Florestal", "codigo_entidade": 1}), "camara")
 
     def test_sem_lista_de_servidores(self):
         with self.assertRaisesRegex(SemConsulta, "sem lista"):

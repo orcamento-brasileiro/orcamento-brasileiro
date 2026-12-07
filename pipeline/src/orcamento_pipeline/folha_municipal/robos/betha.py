@@ -5,7 +5,10 @@ Como a página faz, sem captcha:
    devolve um token que dura ~5 min. É o mesmo pedido que o navegador faz ao abrir o portal.
 2. Cada chamada leva o token e o cabeçalho App-Context = base64({"portal": "<código do portal>"}). O código é o trecho
    depois de "#/" no link (ex.: transparencia.betha.cloud/#/wqB5jmaM9gOqTR6Nwhpxgw==/consulta/73207).
-3. A consulta de remuneração ("Servidores e Remunerações") vem do link do PNTP ou do menu do portal (`/api/menu`).
+3. A consulta de remuneração ("Servidores e Remunerações") vem do link do PNTP ou do menu do portal (`/api/menu`, com
+   os submenus); na falta dela, a "Folha de Pagamento" agrupada. Um link de incorporação (`#/<portal>/incorporacao/
+   <número em base64>`, o iframe do site do órgão) vira a consulta por `/api/incorporacao/<número>`.
+   A lista de todos os portais, com o código ("hash") e o IBGE, sai de `/transparencia/auth/portais?filter=uf = "SC"`.
 4. `/api/busca-textual/{consulta}/filtro/{campo}/MAX?limit=5000&allConfigs=true` lista todos os meses e todos os cargos;
    `POST /api/busca-textual/{consulta}?offset=&limit=` com {"competencia": [...], "cargoAtual": [...]} traz as linhas.
 
@@ -85,13 +88,15 @@ class Betha:
         # Prioridade: a folha geral ("Servidores e Remunerações") antes de uma parcial ("... - Educação"); o link do
         # PNTP desempata. Uma consulta só vale se ainda existir e tiver meses publicados (links velhos dão 410).
         candidatos: list[tuple[int, int]] = []  # (prioridade, id)
-        for grupo in self.api(portal, "/menu") or []:
-            for c in grupo.get("consultas") or []:
-                t = c.get("titulo") or ""
-                if c.get("tipo") == "CONSULTA_PADRAO" and TITULO_BOM.search(t):
-                    nota = 0 if re.search(r"remunera|sal[aá]rio", t, re.I) else 2  # "Servidores Públicos" depois
-                    nota += 4 * bool(TITULO_PARCIAL.search(t)) + (0 if c["id"] == do_link else 1)
-                    candidatos.append((nota, c["id"]))
+        for c in consultas_do_menu(self.api(portal, "/menu")):
+            t = c.get("titulo") or ""
+            if c.get("tipo") in ("CONSULTA_PADRAO", "AGRUPADOR") and TITULO_BOM.search(t):
+                nota = 0 if re.search(r"remunera|sal[aá]rio", t, re.I) else 2  # "Servidores Públicos" depois
+                nota += 4 * bool(TITULO_PARCIAL.search(t)) + (0 if c["id"] == do_link else 1)
+                # A "Folha de Pagamento" agrupada (por órgão) só quando nenhuma consulta comum servir: a busca nela
+                # é a mesma, com cargo, mês e valores (Câmara de Teixeirópolis, 07/12/2026).
+                nota += 8 * (c.get("tipo") == "AGRUPADOR")
+                candidatos.append((nota, c["id"]))
         if do_link and do_link not in {cid for _, cid in candidatos}:
             candidatos.append((9, do_link))  # fora do menu: talvez apagada
         vistos = set()
@@ -106,6 +111,18 @@ class Betha:
             except ConnectionError:
                 continue
         raise SemConsulta(f"portal {portal}: nenhuma consulta de remuneração com cargo e valor")
+
+    def incorporada(self, portal: str, link: str) -> int | None:
+        """A consulta de um link de incorporação (`#/<portal>/incorporacao/<número em base64>`), o que o site do órgão
+        põe num iframe (Prefeitura de Lucas do Rio Verde, 07/12/2026). None se o link não for desse tipo."""
+        m = re.search(r"/incorporacao/([A-Za-z0-9+/_=-]+)", link or "")
+        if not m:
+            return None
+        try:
+            num = int(base64.b64decode(m.group(1) + "=" * (-len(m.group(1)) % 4)).decode())
+            return int((self.api(portal, f"/incorporacao/{num}") or {})["consulta"]["id"])
+        except (ValueError, TypeError, KeyError, ConnectionError):
+            return None
 
     # --- ler ---
 
@@ -123,6 +140,16 @@ class Betha:
             offset += len(hits)
             if not hits or offset >= (r or {}).get("totalHits", 0):
                 return out
+
+
+def consultas_do_menu(grupos) -> list[dict]:
+    """Todas as consultas do menu, também as dos submenus. Em muitos portais (Câmara de Saltinho, Prefeitura de São
+    Pedro do Iguaçu, 07/12/2026) o grupo "Pessoal" não tem consulta própria: elas ficam em "Pessoal > Servidores"."""
+    out = []
+    for g in grupos or []:
+        out += g.get("consultas") or []
+        out += consultas_do_menu(g.get("subMenus"))
+    return out
 
 
 def _mes(competencia: str) -> tuple[int, int] | None:
@@ -155,7 +182,7 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     b = b or Betha()  # um cliente por órgão: cada um com seu token e sua pausa
     portal, do_link = ler_link(orgao["link"])
-    consulta, c = b.achar_consulta(portal, do_link)
+    consulta, c = b.achar_consulta(portal, do_link or b.incorporada(portal, orgao["link"]))
     todos_meses = sorted((m for m in (_mes(x) for x in b.valores(portal, consulta, c["competencia"])) if m),
                          reverse=True)[:meses]
     cargos = [x for x in b.valores(portal, consulta, c["cargo"]) if mandato(x)]
@@ -168,9 +195,15 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
     fonte = PORTAL.format(portal=portal, consulta=consulta)
     out = []
     for ano, mes in todos_meses:
-        filtro = {c["competencia"]: [f"{mes:02d}/{ano}"], c["cargo"]: cargos}
-        for r in b.linhas(portal, consulta, filtro):
-            cargo = str(r.get(c["cargo"]) or "")
+        comp = f"{mes:02d}/{ano}"
+        regs = [(r, "") for r in b.linhas(portal, consulta, {c["competencia"]: [comp], c["cargo"]: cargos})]
+        if any(not r.get(c["cargo"]) for r, _ in regs):
+            # A "Folha de Pagamento" agrupada (Câmara de Candiota) filtra pelo cargo, mas não o traz na linha: aí
+            # pede um cargo por vez e a linha fica com o cargo do pedido.
+            regs = [(r, cg) for cg in cargos for r in b.linhas(portal, consulta, {c["competencia"]: [comp],
+                                                                                    c["cargo"]: [cg]})]
+        for r, do_pedido in regs:
+            cargo = str(r.get(c["cargo"]) or do_pedido)
             m = mandato(cargo)
             if not m:
                 continue

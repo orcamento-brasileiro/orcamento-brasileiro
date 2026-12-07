@@ -79,6 +79,19 @@ class TestDigifred(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             digifred.base(ORGAO | {"link": "https://outro.site/folha"})
 
+    def test_base_de_outra_pagina_do_orgao(self):
+        # Iraí: a página inicial da Câmara; Saldanha Marinho: o Portal do Servidor; Alpestre: o do RPPS.
+        o = ORGAO | {"link": "https://sim.digifred.net.br/cmirai/camara/camara"}
+        self.assertEqual(digifred.base(o), "https://sim.digifred.net.br/cmirai/camara/camara/")
+        o = ORGAO | {"orgao": "prefeitura", "link": "https://sim.digifred.net.br/saldanha/servidor/servidor"}
+        self.assertEqual(digifred.base(o), "https://sim.digifred.net.br/saldanha/contas/relatorios/")
+        o = ORGAO | {"orgao": "prefeitura", "link": "https://sim.digifred.net.br/rppsalpestre/servidor/servidor/"}
+        self.assertEqual(digifred.base(o), "https://sim.digifred.net.br/alpestre/contas/relatorios/")
+        # Só o domínio, sem a pasta do órgão: sem consulta
+        o = ORGAO | {"link": "https://sim.digifred.net.br/"}
+        with self.assertRaises(SemConsulta):
+            digifred.base(o)
+
     def test_mandatos(self):
         self.assertEqual(digifred.mandato_do_cargo("P. Do Leg No Cargo de Prefeito"), "prefeito")
         self.assertEqual(digifred.mandato_do_cargo("PRESIDENTE DA C\xc2MARA"), "vereador")

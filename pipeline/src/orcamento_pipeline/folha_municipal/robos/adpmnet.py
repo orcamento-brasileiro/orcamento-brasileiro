@@ -52,8 +52,11 @@ class Adpm:
 
 
 def orgao_da_url(link: str) -> dict:
-    """Os parâmetros que identificam o órgão no link do PNTP."""
-    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit((link or "").strip()).query, keep_blank_values=True))
+    """Os parâmetros que identificam o órgão no link do PNTP.
+
+    Alguns links do PNTP vêm copiados do HTML, com `&amp;` no lugar de `&`; o robô desfaz isso antes de ler."""
+    link = html.unescape((link or "").strip())
+    q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(link).query, keep_blank_values=True))
     if "adpmnet.com.br" not in (link or "").lower() or not q.get("idorg") or not q.get("cnpj"):
         raise SemConsulta(f"o link não é de uma consulta do adpmnet.com.br com idorg e cnpj: {link}")
     return {k: q[k] for k in _DO_ORGAO if k in q}

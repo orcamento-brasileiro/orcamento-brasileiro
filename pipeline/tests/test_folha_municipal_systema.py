@@ -72,6 +72,9 @@ class HttpFalso:
 class TestSystema(unittest.TestCase):
     def test_tenant(self):
         self.assertEqual(systema.ler_tenant(LINK), "pmlimoeiro")
+        # o Portal do Servidor do mesmo órgão (link do PNTP de três órgãos de PE)
+        self.assertEqual(systema.ler_tenant("https://sgrh2.systemainformatica.com.br/ui/#/portal-servidor/camaratimbauba"),
+                         "camaratimbauba")
         with self.assertRaises(SemConsulta):
             systema.ler_tenant("https://sgrh2.systemainformatica.com.br/ui/")
         with self.assertRaises(SemConsulta):

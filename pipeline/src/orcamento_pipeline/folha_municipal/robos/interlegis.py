@@ -37,7 +37,7 @@ import urllib.request
 from dataclasses import dataclass, replace
 from datetime import date
 
-from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import UA, Http, Linha, SemConsulta, eleitos_2024, mandato, sem_acento, so_letras
 
 EMPRESAS = ("interlegis",)
 PAGINAS = 45          # páginas do site visitadas por órgão
@@ -160,7 +160,13 @@ def links(pagina: str, base: str) -> list[tuple[str, str]]:
 
 
 def _host(url: str) -> str:
-    return urllib.parse.urlsplit(url).netloc.lower().removeprefix("www.")
+    """O host sem "www." e sem a porta padrão: o link do PNTP "https://www.x.leg.br:443/" e os links da página para
+    "https://www.x.leg.br/..." são o mesmo site (antes, o robô achava que o site mandava para fora de si mesmo)."""
+    p = urllib.parse.urlsplit(url)
+    host = p.netloc.lower().removeprefix("www.")
+    if (p.scheme, p.port) in (("https", 443), ("http", 80)):
+        host = host.rsplit(":", 1)[0]
+    return host
 
 
 def _sem_view(url: str) -> str:
@@ -183,7 +189,7 @@ def _prioridade(texto: str, url: str) -> int:
 
 def explorar(site: Site, link: str) -> tuple[list[Arquivo], dict[str, str], str]:
     """Anda pelo site a partir do link: (arquivos com título, {host de fora: endereço}, endereço de saída)."""
-    inicio = _sem_view(link.strip())
+    inicio = re.sub(r"^(https://[^/:]+):443(?=/|$)|^(http://[^/:]+):80(?=/|$)", r"\1\2", _sem_view(link.strip()))
     host = _host(inicio)
     vistos: set[str] = set()
     fila: list[tuple[int, int, str]] = [(0, 0, inicio)]
@@ -570,7 +576,8 @@ _PREP = {"DE", "DO", "DA", "DOS", "DAS", "AO", "A", "GABINETE", "ASSESSOR", "ASS
 
 def _cargo_na_linha(tokens: list[str]) -> tuple[int, str] | None:
     """Onde começa o cargo de mandato na linha e o texto do cargo (até o próximo número)."""
-    up = [sem_acento(t) for t in tokens]
+    # o traço colado ao cargo sai: "1 /04 -VEREADOR 01/01/2025" (folha da Câmara de Campos Altos)
+    up = [sem_acento(t).lstrip("-") for t in tokens]
     for i in range(len(tokens)):
         if not re.match(r"[A-Z]", up[i]):
             continue  # o cargo começa numa palavra; "0002 - VEREADOR(A)" começa em VEREADOR
@@ -582,7 +589,7 @@ def _cargo_na_linha(tokens: list[str]) -> tuple[int, str] | None:
         fim = i + 1
         while fim < len(tokens) and not re.search(r"\d|R\$", tokens[fim]) and tokens[fim] != "-":
             fim += 1
-        return i, " ".join(tokens[i:fim])
+        return i, " ".join(tokens[i:fim]).lstrip("-")
     return None
 
 
@@ -605,8 +612,12 @@ def _nome_na_linha(tokens: list[str], ate: int) -> str:
     return " ".join(melhor) if len(melhor) >= 2 else ""
 
 
-def ler_texto(texto: str, orgao: str = "camara") -> list[Achado]:
-    """Eleitos do texto de um PDF: linha com nome, cargo e valores; ou nome e cargo com os totais logo abaixo."""
+def ler_texto(texto: str, orgao: str = "camara", eleitos: dict[str, tuple[str, str]] | None = None) -> list[Achado]:
+    """Eleitos do texto de um PDF: linha com nome, cargo e valores; ou nome e cargo com os totais logo abaixo.
+
+    Sem nenhum cargo de mandato no texto, duas saídas para a "Relação de Valores" da Fiorilli (só nome e valores):
+    na Câmara, as linhas do bloco "Vínculo: 03 - AGENTE POLÍTICO" (Mucajaí); e, com `eleitos` ({nome sem acento:
+    (cargo do TSE, mandato)}), a linha cujo nome é igual ao de um eleito de 2024 (Aroeiras do Itaim)."""
     linhas = [_CPF.sub(" ", l) for l in texto.splitlines()]   # o CPF nunca passa daqui
     cab = sem_acento(" ".join(linhas[:15]))
     out: list[Achado] = []
@@ -642,7 +653,66 @@ def ler_texto(texto: str, orgao: str = "camara") -> list[Achado]:
         if bruto is None and liquido is None:
             continue
         out.append(Achado(nome=_limpar_nome(nome), cargo=cargo, bruto=bruto, liquido=liquido))
+    if not out and orgao == "camara":
+        out = _por_vinculo(linhas)
+    if not out and eleitos and _CAB_FOLHA.search(cab):
+        out = _pelo_nome(linhas, eleitos)
     return out
+
+
+_VINCULO = re.compile(r"^\s*V[IÍ]NCULO\s*:\s*(?:\d+\s*-\s*)?(.*)", re.I)
+_CAB_FOLHA = re.compile(r"FOLHA|PROVENTOS|LIQUIDO|SALARIO|REMUNERA")
+
+
+def _valores_da_pessoa(tokens: list[str]) -> tuple[str, float | None, float | None]:
+    """(nome, bruto, líquido) de uma linha "matrícula NOME valores...", ou ('', None, None).
+
+    Só serve a linha que começa pela matrícula e cujos valores fecham a conta "bruto − descontos = líquido": assim
+    ficam de fora as linhas de resumo ("Horas Extras 50% 3.775,45") e as listas de pagamento com um valor só
+    (diárias, fornecedores)."""
+    if not tokens or not re.match(r"\d", tokens[0]):
+        return "", None, None
+    nome = _nome_na_linha(tokens, len(tokens))
+    valores = [numero(v) for v in _DINHEIRO.findall(" ".join(tokens))]
+    if not nome or not valores:
+        return "", None, None
+    if len(valores) == 3 and None not in valores and abs(valores[0] - valores[1] - valores[2]) < 0.02:
+        return nome, valores[0], valores[2]   # "Proventos Descontos Líquido", também com desconto 0,00
+    bruto, liquido = _bruto_liquido([v for v in valores if v is not None], "")
+    if bruto is None or liquido is None:
+        return "", None, None
+    return nome, bruto, liquido
+
+
+def _por_vinculo(linhas: list[str]) -> list[Achado]:
+    """Na Câmara, quem está no bloco "Vínculo: AGENTE POLÍTICO" (ou ELETIVO) da folha é vereador."""
+    out, bloco = [], ""
+    for l in linhas:
+        m = _VINCULO.match(l)
+        if m:
+            bloco = m.group(1).strip()
+            continue
+        if not _ELETIVO.search(sem_acento(bloco)) or re.search(r"\bTOTAL\b|\bQTDE\b", sem_acento(l)):
+            continue
+        nome, bruto, liquido = _valores_da_pessoa(l.split())
+        if nome:
+            out.append(Achado(nome=_limpar_nome(nome), cargo=bloco, bruto=bruto, liquido=liquido, mandato="vereador"))
+    return out
+
+
+def _pelo_nome(linhas: list[str], eleitos: dict[str, tuple[str, str]]) -> list[Achado]:
+    """As linhas cujo nome é igual, sem acento, ao de um eleito de 2024 ("JOSE SILVA" não pega "JOSE SILVA FILHO")."""
+    out = []
+    for l in linhas:
+        nome, bruto, liquido = _valores_da_pessoa(l.split())
+        if nome and so_letras(nome) in eleitos:
+            cargo, m = eleitos[so_letras(nome)]
+            out.append(Achado(nome=_limpar_nome(nome), cargo=f"{cargo} (pelo nome, TSE 2024)", bruto=bruto,
+                              liquido=liquido, mandato=m))
+    return out
+
+
+_TOTAL_TRES = re.compile(r"^\s*TOTAL\W*\s+" + r"\s+".join([r"(\d{1,3}(?:\.\d{3})*,\d{2})"] * 3) + r"\s*$")
 
 
 def _totais_abaixo(linhas: list[str], i: int) -> tuple[float | None, float | None]:
@@ -657,6 +727,11 @@ def _totais_abaixo(linhas: list[str], i: int) -> tuple[float | None, float | Non
             nums = [numero(v) for v in _DINHEIRO.findall(linhas[k + 1])]
             if len(nums) >= 3 and len(_DINHEIRO.findall(linhas[k + 1])) == len(linhas[k + 1].split()):
                 return nums[-3], nums[-1]
+        t = _TOTAL_TRES.match(s)
+        if t:   # "TOTAL....: 9.000,00 4.105,80 4.894,20" (proventos, descontos, líquido)
+            v = [numero(x) for x in t.groups()]
+            if abs(v[0] - v[1] - v[2]) < 0.02:
+                return v[0], v[2]
         b = _BLOCO_INLINE_BRUTO.search(s)
         q = _BLOCO_INLINE_LIQ.search(s)
         if b or q:
@@ -664,13 +739,14 @@ def _totais_abaixo(linhas: list[str], i: int) -> tuple[float | None, float | Non
     return None, None
 
 
-def ler_arquivo(dados: bytes, tipo: str, orgao: str) -> tuple[list[Achado], str]:
+def ler_arquivo(dados: bytes, tipo: str, orgao: str,
+                eleitos: dict[str, tuple[str, str]] | None = None) -> tuple[list[Achado], str]:
     """(eleitos, observação) de um arquivo."""
     if dados[:4] == b"%PDF":
         texto = texto_do_pdf(dados)
         if len(texto.strip()) < 50:
             return [], "PDF só com imagem (sem texto)"
-        return ler_texto(texto, orgao), ""
+        return ler_texto(texto, orgao, eleitos), ""
     if dados[:2] == b"PK":
         return ler_tabela(tabela(dados, "xlsx"), orgao), ""
     if dados[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
@@ -720,6 +796,7 @@ def coletar(orgao: dict, meses: int, site: Site | None = None) -> tuple[list[Lin
     hoje = date.today().isoformat()
     out: list[Linha] = []
     lidos, obs = [], []
+    eleitos = _eleitos_do_orgao(orgao)
     meses_ordem: list[tuple[int, int]] = []   # os meses com arquivo que abriu (há sites com links de meses vazios)
     for ano, mes in sorted(por_mes, reverse=True)[:meses + TENTATIVAS_A_MAIS]:
         if len(meses_ordem) >= meses:
@@ -732,7 +809,7 @@ def coletar(orgao: dict, meses: int, site: Site | None = None) -> tuple[list[Lin
                 continue
             if (ano, mes) not in meses_ordem:
                 meses_ordem.append((ano, mes))
-            achados, nota = ler_arquivo(dados, _tipo(a), orgao["orgao"])
+            achados, nota = ler_arquivo(dados, _tipo(a), orgao["orgao"], eleitos)
             if nota:
                 obs.append(f"{ano}-{mes:02d}: {nota}")
             if not achados:
@@ -763,6 +840,13 @@ def coletar(orgao: dict, meses: int, site: Site | None = None) -> tuple[list[Lin
               "meses_publicados": len(meses_ordem),
               "cargos": "; ".join(sorted({x.cargo for x in out}))}
     return out, resumo
+
+
+def _eleitos_do_orgao(orgao: dict) -> dict[str, tuple[str, str]]:
+    """{nome sem acento: (cargo do TSE, mandato)} dos eleitos de 2024 do órgão (vereadores na Câmara)."""
+    do_orgao = {"VEREADOR": "vereador"} if orgao["orgao"] == "camara" else \
+        {"PREFEITO": "prefeito", "VICE-PREFEITO": "vice-prefeito"}
+    return {so_letras(n): (c, do_orgao[c]) for c, n in eleitos_2024(orgao["uf"], orgao["municipio"]) if c in do_orgao}
 
 
 def _sem_repetir(linhas: list[Linha]) -> list[Linha]:

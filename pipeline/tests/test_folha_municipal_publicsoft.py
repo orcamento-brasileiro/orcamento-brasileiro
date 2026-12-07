@@ -233,12 +233,21 @@ class TestPartes(unittest.TestCase):
         self.assertTrue(ps.confere({"razaoSocial": "Câmara Municipal de Juru", "cidade": "JURU", "uf": "PB"}, o))
         self.assertFalse(ps.confere({"razaoSocial": "Prefeitura Municipal de Juru", "cidade": "Juru", "uf": "PB"}, o))
         self.assertFalse(ps.confere({"razaoSocial": "", "cidade": "", "uf": ""}, o))
+        # Caaporã: o cadastro tem a razão social no campo da cidade.
+        p = orgao(orgao="prefeitura")
+        self.assertTrue(ps.confere({"razaoSocial": "Prefeitura Municipal de Juru",
+                                    "cidade": "Prefeitura Municipal de Juru", "uf": "PB"}, p))
+        self.assertFalse(ps.confere({"razaoSocial": "Prefeitura Municipal de Juru",
+                                     "cidade": "Prefeitura Municipal de Outro Juru", "uf": "PB"}, p))
+        self.assertFalse(ps.confere({"razaoSocial": "Prefeitura Municipal de Juru", "cidade": "Bom Juru", "uf": "PB"}, p))
         # Um fundo "do Município de Juru" não é a prefeitura.
         p = orgao(orgao="prefeitura")
         self.assertFalse(ps.confere({"razaoSocial": "Fundo Municipal de Saúde do Município de Juru", "cidade": "Juru",
                                      "uf": "PB"}, p))
         self.assertEqual(ps.do_catalogo([{"nome": "Fundo Previdenciário do Município de Juru", "hash_id": "d" * 40},
                                          {"nome": "Prefeitura Municipal de Juru", "hash_id": "e" * 40}], p), ["e" * 40])
+        # Caaporã: "Prefetura" no catálogo
+        self.assertEqual(ps.do_catalogo([{"nome": "Prefetura Municipal de Juru", "hash_id": "f" * 40}], p), ["f" * 40])
 
 
 if __name__ == "__main__":

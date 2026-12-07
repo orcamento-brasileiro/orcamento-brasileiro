@@ -6,7 +6,9 @@ Como a página faz, sem captcha nem login:
   nos dados da página (`self.__next_f.push(...)`), 50 por página, com `meta` = {page, totalPages, total}.
 - Parâmetros: `periodo=10-2026`, `page=2` e `q=<trecho do nome>` (a busca é só pelo nome, não pelo cargo).
 - O link `/relacao-nominal?token=...` do PNTP mostra a mesma folha sem paginação; o robô usa sempre a página da folha
-  (`/v2/<folhadoXX>?token=...`), que pagina.
+  (`/v2/<folhadoXX>?token=...`), que pagina. O token do órgão vale em todas as páginas do portal: quando o link é
+  outra página (a tabela remuneratória) ou o site próprio do órgão, que liga o portal com o token em todo link (lgpd,
+  e-SIC, leis), o robô monta a folha do estado (MA ou PI) com esse token.
 - Sem `tipo_folha`, a página traz a folha mensal ("Folha Mensal" no MA, "Normal" no PI). As outras folhas (13º,
   complementar, rescisão) ficam de fora e são anotadas no resumo.
 
@@ -24,6 +26,7 @@ import json
 import re
 import threading
 import urllib.parse
+from collections import Counter
 from datetime import date
 
 from ..comum import Http, Linha, SemConsulta, mandato
@@ -56,13 +59,47 @@ class Portal:
         return corpo.decode("utf-8", "replace")
 
 
-def ler_link(link: str) -> tuple[str, str]:
+# Página da folha de cada estado. O token do órgão é o mesmo em todas as páginas do portal: o link do PNTP pode ser
+# outra página (`/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=...`) e a folha sai pelo estado.
+FOLHA_DA_UF = {"MA": "folhadomaranhao", "PI": "folhadopiaui"}
+
+
+def ler_link(link: str, uf: str = "") -> tuple[str, str]:
     """(caminho, token): 'folhadomaranhao' e o token do órgão."""
     c = re.search(r"/v2/(folhado[a-z]+)", link or "")
     t = re.search(r"[?&]token=([0-9A-Za-z]+)", link or "")
-    if not c or not t:
+    caminho = c.group(1) if c else None
+    if not caminho and "administracaopublica.com.br" in (link or ""):
+        caminho = FOLHA_DA_UF.get((uf or "").upper())
+    if not caminho or not t:
         raise SemConsulta(f"link sem folha ou sem token: {link}")
-    return c.group(1), t.group(1)
+    return caminho, t.group(1)
+
+
+_TOKEN_NO_SITE = re.compile(r"administracaopublica\.com\.br/[^\"'\s<>]*?[?&](?:amp;|#038;)?token=([0-9a-f]{20,})", re.I)
+
+
+def token_do_site(html: str) -> str | None:
+    """O token do órgão tirado dos links do site próprio para o portal (lgpd, e-SIC, leis...): o site o mostra a todo
+    visitante. Se houver mais de um, vale o mais citado. Os modelos `token={*}` do menu não contam."""
+    tokens = Counter(t.lower() for t in _TOKEN_NO_SITE.findall(html or ""))
+    return tokens.most_common(1)[0][0] if tokens else None
+
+
+def link_da_folha(orgao: dict, portal: Portal) -> str:
+    """O link do orgaos.csv, ou, quando ele é o site próprio do órgão (sem token), a folha do estado com o token que o
+    site usa nos links para o portal."""
+    link = (orgao.get("link") or "").strip()
+    caminho = FOLHA_DA_UF.get((orgao.get("uf") or "").upper())
+    if "administracaopublica.com.br" in link or not caminho or not re.match(r"https?://", link):
+        return link
+    try:
+        token = token_do_site(portal.pagina(link))
+    except ConnectionError as e:
+        raise SemConsulta(f"site próprio não abriu: {e}") from e
+    if not token:
+        raise SemConsulta(f"link sem folha ou sem token: {link} (o site não liga o portal com token)")
+    return BASE.format(caminho=caminho, token=token)
 
 
 def _so_campos(o: dict) -> dict:
@@ -116,7 +153,7 @@ def _busca(nome: str) -> str:
 def coletar(orgao: dict, meses: int, portal: Portal | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     portal = portal or Portal()
-    caminho, token = ler_link(orgao["link"])
+    caminho, token = ler_link(link_da_folha(orgao, portal), orgao.get("uf", ""))
     base = BASE.format(caminho=caminho, token=token)
     primeira = ler_pagina(portal.pagina(base))
     periodos = sorted(primeira["periodos"], reverse=True)

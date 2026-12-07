@@ -115,7 +115,8 @@ def _tipo(razao: str) -> str | None:
     r = _norm(razao)
     if re.search(r"\bCAMARA\b|\bLEGISLATIV", r):
         return "camara"
-    if re.search(r"\bPREFEITURA\b|^MUNICIPIO D", r):   # não "Fundo ... do Município de X"
+    # "Prefetura" sem o I: o nome de Caaporã/PB no catálogo
+    if re.search(r"\bPREFEI?TURA\b|^MUNICIPIO D", r):   # não "Fundo ... do Município de X"
         return "prefeitura"
     return None
 
@@ -189,7 +190,9 @@ def confere(info: dict, orgao: dict) -> bool:
     cidade, razao = _norm(info.get("cidade") or ""), info.get("razaoSocial") or ""
     if info.get("uf") and info["uf"].upper() != orgao["uf"]:
         return False
-    if cidade and cidade != _norm(orgao["municipio"]):
+    # Alguns cadastros põem a razão social no campo da cidade ("Prefeitura Municipal de Caaporã", em Caaporã/PB):
+    # vale a cidade no fim do texto.
+    if cidade and not re.search(rf"(^|\bDE |\bDO |\bDA )({re.escape(_norm(orgao['municipio']))})$", cidade):
         return False
     if not cidade and _norm(orgao["municipio"]) not in _norm(razao):
         return False

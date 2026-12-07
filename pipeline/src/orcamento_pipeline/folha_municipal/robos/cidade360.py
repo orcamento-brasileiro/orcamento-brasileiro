@@ -106,7 +106,11 @@ class Cidade360:
 
     def entidades(self) -> list[tuple[str, str]]:
         """(código, nome) das entidades da consulta de salários; abre a sessão."""
-        pagina = self._pedir(CONSULTA)
+        st, pagina = self.s.pedir(f"{self.app}/{CONSULTA}")
+        if st == 404:   # Pronim sem o item 5 (Echaporã, 07/12/2026): o coletar tenta "Servidores/Empregados Ativos"
+            raise SemConsulta("portal sem a consulta 'Salários por Colaborador' (acao=4&item=5 responde 404)")
+        if st >= 400:
+            raise ConnectionError(f"cidade360 {CONSULTA}: {st} {pagina[:150]!r}")
         novo = publicacao_do_portal_novo(pagina)
         if novo:   # o Pronim redireciona para o portal novo
             raise PortalNovo(novo)

@@ -14,7 +14,8 @@ BA,Gongogi,camara,2911501,portaltp,coletado,json_servidores,2026-09,12,108,VEREA
 BA,Gongogi,prefeitura,2911501,portaltp,sem-consulta,,,,0,,gongogi-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://gongogi-ba.portaltp.com.br/consultas/receitas/execucaoReceitasAgrup.aspx
 BA,Itabuna,camara,2914802,portaltp,coletado,json_servidores,2026-10,12,273,VEREADOR,,2026-12-05,https://cmitabuna-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Itabuna,prefeitura,2914802,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO MUNICIPAL,,2026-12-05,https://itabuna-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
-BA,Itacaré,prefeitura,2914901,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://itacare-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Itacaré,camara,2914901,portaltp,coletado,json_servidores,2025-12,12,132,VEREADOR (A),,2026-12-07,https://cmitacare-ba.portaltp.com.br/
+BA,Itacaré,prefeitura,2914901,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-07,https://itacare-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Itapitanga,camara,2916609,portaltp,sem-consulta,,,,0,,cmitapitanga-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmitapitanga-ba.portaltp.com.br/
 BA,Itapé,prefeitura,2916203,portaltp,coletado,json_servidores,2026-10,12,27,PREFEITO; VICE PREFEITO,,2026-12-04,https://itape-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Nova Canaã,camara,2922706,portaltp,sem-consulta,,,,0,,cmnovacanaa-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmnovacanaa-ba.portaltp.com.br/
@@ -54,7 +55,8 @@ ES,Domingos Martins,camara,3201902,portaltp,coletado,json_servidores,2026-11,12,
 ES,Domingos Martins,prefeitura,3201902,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://domingosmartins-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Dores do Rio Preto,camara,3202009,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR (A),,2026-12-04,http://cmdoresdoriopreto-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Dores do Rio Preto,prefeitura,3202009,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://doresdoriopreto-es.portaltp.com.br/consultas/pessoal/servidores.aspx
-ES,Ecoporanga,prefeitura,3202108,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://ecoporanga-es.portaltp.com.br/consultas/pessoal/servidores.aspx
+ES,Ecoporanga,camara,3202108,portaltp,coletado,json_servidores,2026-10,12,132,VEREADOR,,2026-12-07,https://cmecoporanga-es.portaltp.com.br/consultas/pessoal/servidores.aspx
+ES,Ecoporanga,prefeitura,3202108,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-07,https://ecoporanga-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Fundão,camara,3202207,portaltp,coletado,json_servidores,2026-10,12,132,VEREADOR,,2026-12-04,https://cmfundao-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Fundão,prefeitura,3202207,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL EM EXERCICIO; VICE PREFEITO,,2026-12-04,https://fundao-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Governador Lindenberg,camara,3202256,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR,,2026-12-04,https://cmgovernadorlindenberg-es.portaltp.com.br/consultas/pessoal/servsecretarias.aspx
@@ -305,6 +307,7 @@ RJ,Magé,camara,3302502,portaltp,coletado,json_servidores,2026-10,12,205,VEREADO
 RJ,Nova Friburgo,camara,3303401,portaltp,coletado,json_servidores,2026-08,12,252,VEREADOR,,2026-12-05,https://cmnovafriburgo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Nova Friburgo,prefeitura,3303401,portaltp,coletado,json_servidores,2026-10,12,19,PREFEITO; VICE PREFEITO,,2026-12-05,https://novafriburgo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Rio Claro,prefeitura,3304409,portaltp,coletado,json_servidores,2026-10,12,18,PREFEITO; VICE-PREFEITA,,2026-12-05,https://rioclaro-rj.portaltp.com.br/consultas/pessoal/planocarreiras.aspx
+RJ,Santa Maria Madalena,camara,3304607,portaltp,coletado,json_servidores,2025-10,10,90,VEREADOR,,2026-12-07,https://cmsantamariamadalena-rj.portaltp.com.br/
 RJ,Sumidouro,camara,3305703,portaltp,coletado,json_servidores,2026-11,12,133,VEREADOR/PRESIDENTE; VEREADORES,,2026-12-05,https://cmsumidouro-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Sumidouro,prefeitura,3305703,portaltp,coletado,json_servidores,2026-09,12,24,Subsídios (Prefeito); Subsídios (Vice-Prefeito),,2026-12-05,https://sumidouro-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,São Gonçalo,camara,3304904,portaltp,coletado,json_servidores,2026-10,12,324,VEREADOR,,2026-12-05,https://cmsaogoncalo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx

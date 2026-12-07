@@ -32,11 +32,12 @@ MESES_VAZIOS = 6   # meses seguidos sem nenhum eleito antes de desistir
 
 
 def ler_tenant(link: str) -> str:
-    """O nome do órgão no SGRH, a partir do link do PNTP (…/relatorio/public/remuneracoes/pmlimoeiro)."""
+    """O nome do órgão no SGRH, a partir do link do PNTP (…/relatorio/public/remuneracoes/pmlimoeiro) ou do Portal do
+    Servidor do mesmo órgão (…/ui/#/portal-servidor/camaratimbauba: Nazaré da Mata, Taquaritinga do Norte e Timbaúba)."""
     u = urllib.parse.urlsplit((link or "").strip())
     if "systemainformatica.com.br" not in u.netloc:
         raise SemConsulta(f"link fora do SGRH da Systema: {link}")
-    m = re.search(r"/relatorio/public/[\w-]+/([\w.-]+)", u.fragment or u.path)
+    m = re.search(r"/(?:relatorio/public/[\w-]+|portal-servidor)/([\w.-]+)", u.fragment or u.path)
     if not m:
         raise SemConsulta(f"link sem o órgão (tenant) do SGRH: {link}")
     return m.group(1)

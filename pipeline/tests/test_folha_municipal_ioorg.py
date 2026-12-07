@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import unittest
 from dataclasses import asdict
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import ioorg
@@ -56,8 +57,10 @@ class HttpFalso:
         assert self.infos[gov]["cod_orgao_org"] == corpo["cod_orgao_org"]
         linhas = self.folhas.get(corpo["cod_orgao_org"], [])
         ano, mes = corpo["num_competencia_sa2"], corpo["num_competencia_mes_sa2"]
+        nome = corpo["des_nome_servidor_sa2"].upper()   # como a API: "começa com", sem diferença de maiúsculas
         sel = [r for r in linhas if (not ano or r["num_competencia_sa2"].startswith(ano))
-               and (not mes or r["num_competencia_sa2"].endswith("/" + mes))]
+               and (not mes or r["num_competencia_sa2"].endswith("/" + mes))
+               and r["des_nome_servidor_sa2"].upper().startswith(nome)]
         sel.sort(key=lambda r: (-int(r["num_competencia_sa2"].replace("/", "")), r["des_nome_servidor_sa2"]))
         p = corpo["pagina"]
         if p < 1:
@@ -103,6 +106,18 @@ class TestAcharOrgao(unittest.TestCase):
         self.assertEqual(cands[-2:], ["transparencia.cmexemplo.ba.gov.br", "www.cmexemplo.ba.gov.br"])
         # o domínio do próprio io.org.br não é candidato
         self.assertNotIn("portal.io.org.br", ioorg.candidatos(GLORIA))
+
+    def test_grafia_antiga_do_municipio_vale(self):
+        # O portal escreve "Lagedo do Tabocal" e "Santa Teresinha"; o orgaos.csv, "Lajedo" e "Santa Terezinha".
+        infos = {"transparencia.cmlagedo.ba.gov.br": {
+            "cod_orgao_org": 2475, "des_nome_org": "Câmara Municipal de Lagedo do Tabocal",
+            "des_nome_mun": "Lagedo do Tabocal", "des_uf_est": "BA", "cod_tipo_orgao_tor": 2}}
+        o = {"ibge": "2919108", "uf": "BA", "municipio": "Lajedo do Tabocal", "orgao": "camara",
+             "link": "https://transparencia.cmlagedo.ba.gov.br/servidores", "site": ""}
+        gov, info = ioorg.achar_orgao(ioorg.Api(HttpFalso({}, infos)), o)
+        self.assertEqual(info["cod_orgao_org"], 2475)
+        self.assertEqual(ioorg._grafia("Santa Teresinha"), ioorg._grafia("Santa Terezinha"))
+        self.assertNotEqual(ioorg._grafia("Glória"), ioorg._grafia("Caravelas"))
 
     def test_dominio_que_aponta_outro_orgao_nao_vale(self):
         # Sem ba/camaragloria, só o domínio do site responde, e com a prefeitura: não serve para a Câmara.
@@ -150,12 +165,45 @@ class TestColetar(unittest.TestCase):
             self.coletar(CARAVELAS, {})
 
     def test_prefeitura_sem_cargo_nao_adivinha(self):
-        # Prefeito, vice e secretários vêm todos como "Agente Político": sem consulta, e sem varrer a folha.
+        # Prefeito, vice e secretários vêm todos como "Agente Político": sem o nome do TSE na folha, sem consulta,
+        # e sem varrer a folha.
         pref = GLORIA | {"orgao": "prefeitura"}
         folha = [_r(f"SECRETARIO {i}", "2026/09", base=21000.0) for i in range(24)] + [_r("FULANO", "2026/09", base=34774.64)]
-        with self.assertRaises(SemConsulta) as e:
-            self.coletar(pref, {2598: folha})
+        tse = [("PREFEITO", "CICRANO DE TAL"), ("VICE-PREFEITO", "BELTRANA DE TAL")]
+        with mock.patch.object(ioorg, "eleitos_2024", return_value=tse), self.assertRaises(SemConsulta) as e:
+            (_, _), http = self.coletar(pref, {2598: folha})
         self.assertIn("Agente Político", str(e.exception))
+
+    def test_prefeitura_com_folha_vazia_diz_que_esta_vazia(self):
+        pref = GLORIA | {"orgao": "prefeitura"}
+        with mock.patch.object(ioorg, "eleitos_2024", return_value=[("PREFEITO", "CICRANO DE TAL")]), \
+                self.assertRaises(SemConsulta) as e:
+            self.coletar(pref, {})
+        self.assertIn("vazia", str(e.exception))
+
+    def test_prefeitura_pelo_nome_do_tse(self):
+        # Barro Preto e Piatã: o prefeito vem como "Agente Político" sem cargo; o vice também tem um cargo efetivo
+        # (não conta), um homônimo mais longo não conta, e antes de 2025 (outro mandato) não conta. O TSE escreve
+        # "JOÃO" e a folha "JOAO": a segunda busca, sem acento, acha.
+        pref = GLORIA | {"orgao": "prefeitura"}
+        folha = [_r("SECRETARIO 1", c, base=9000.0) for c in ("2026/09", "2026/08")]
+        folha += [_r("JOAO DA SILVA", c, base=20000.0) for c in ("2026/09", "2026/08", "2026/07", "2024/12")]
+        folha += [_r("JOAO DA SILVA SOBRINHO", "2026/09", base=5000.0)]
+        folha += [_r("MARIA SOUZA", c, base=10000.0) for c in ("2026/09", "2026/08")]
+        folha += [_r("MARIA SOUZA", "2026/09", tipo="Cargo Efetivo", base=2026.25)]
+        tse = [("PREFEITO", "JOÃO DA SILVA"), ("VICE-PREFEITO", "MARIA SOUZA"), ("VEREADOR", "SECRETARIO 1")]
+        with mock.patch.object(ioorg, "eleitos_2024", return_value=tse):
+            (linhas, resumo), http = self.coletar(pref, {2598: folha}, meses=2)
+        self.assertEqual(resumo["meses_publicados"], 2)
+        self.assertEqual(resumo["ultimo_mes"], "2026-09")
+        par = sorted((ln.mandato, ln.competencia, ln.bruto) for ln in linhas)
+        self.assertEqual(par, [("prefeito", "2026-08", 20000.0), ("prefeito", "2026-09", 20000.0),
+                               ("vice-prefeito", "2026-08", 10000.0), ("vice-prefeito", "2026-09", 10000.0)])
+        self.assertEqual({ln.cargo for ln in linhas},
+                         {"PREFEITO (pelo nome, TSE 2024)", "VICE-PREFEITO (pelo nome, TSE 2024)"})
+        # Só buscas pelo nome, com o ano vazio: a folha inteira nunca é varrida.
+        buscas = [c for u, c, g in http.pedidos if c]
+        self.assertTrue(buscas and all(c["des_nome_servidor_sa2"] and c["num_competencia_sa2"] == "" for c in buscas))
 
     def test_orgao_desconhecido(self):
         orgao = {"ibge": "1", "uf": "BA", "municipio": "Nenhures", "orgao": "camara",

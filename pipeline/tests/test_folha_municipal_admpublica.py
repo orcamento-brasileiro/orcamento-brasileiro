@@ -63,6 +63,41 @@ class LerPagina(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             admpublica.ler_link("https://administracaopublica.com.br/v2/folhadopiaui")
 
+    def test_link_de_outra_pagina_do_portal_usa_a_folha_do_estado(self):
+        # O PNTP às vezes liga a tabela remuneratória; o token do órgão serve para a folha do estado.
+        outra = "https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=abc123"
+        self.assertEqual(admpublica.ler_link(outra, "MA"), ("folhadomaranhao", "abc123"))
+        self.assertEqual(admpublica.ler_link(outra, "PI"), ("folhadopiaui", "abc123"))
+        with self.assertRaises(SemConsulta):   # estado sem página de folha conhecida
+            admpublica.ler_link(outra, "CE")
+        with self.assertRaises(SemConsulta):   # site próprio do órgão, sem token
+            admpublica.ler_link("https://cmexemplo.ma.gov.br/", "MA")
+
+    def test_token_tirado_do_site_proprio(self):
+        site = ('<a href="https://administracaopublica.com.br/lgpd?token=ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12">LGPD</a>'
+                '<a href="https://administracaopublica.com.br/admpublica/decreto?token={*}">Decretos</a>'
+                '<a href="https://administracaopublica.com.br/e-sic?amp;token=ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12">')
+        self.assertEqual(admpublica.token_do_site(site), "ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12")
+        self.assertIsNone(admpublica.token_do_site('<a href="https://administracaopublica.com.br/x?token={*}">'))
+
+        class SiteFalso(admpublica.Portal):
+            def __init__(self, html):
+                self.html, self.pedidos = html, []
+
+            def pagina(self, url):
+                self.pedidos.append(url)
+                return self.html
+
+        orgao = {**ORGAO, "uf": "MA", "link": "https://cmexemplo.ma.gov.br/"}
+        self.assertEqual(admpublica.link_da_folha(orgao, SiteFalso(site)),
+                         "https://administracaopublica.com.br/v2/folhadomaranhao?token=ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12")
+        with self.assertRaises(SemConsulta):   # site sem link para o portal
+            admpublica.link_da_folha(orgao, SiteFalso("<html>sem portal</html>"))
+        # link que já é do portal: não abre o site
+        p = SiteFalso(site)
+        self.assertEqual(admpublica.link_da_folha(ORGAO, p), ORGAO["link"])
+        self.assertEqual(p.pedidos, [])
+
 
 class Coletar(unittest.TestCase):
     def test_camara_pequena_le_tudo_todo_mes(self):

@@ -2803,10 +2803,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3105905,MG,Barroso,prefeitura,557,True,True,ptmg,correção,https://pt.barroso.mg.gov.br/Folha,https://www.barroso.mg.gov.br/
 3105400,MG,Barão de Cocais,camara,6058,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.cmbaraodecocais.mg.gov.br/principal
 3105400,MG,Barão de Cocais,prefeitura,489,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/gastopessoal,https://www.baraodecocais.mg.gov.br/principal
-,MG,Barão de Monte Alto,camara,6062,True,True,site-proprio,endereço,http://transparencia.cmbaraodomontealto.mg.gov.br/Folha,https://cmbaraodomontealto.mg.gov.br/
-,MG,Barão de Monte Alto,prefeitura,493,True,True,site-proprio,correção,https://saoluiz.rr.gov.br/,https://baraodomontealto.mg.gov.br/
-3105509,MG,Barão do Monte Alto,camara,,,,outra:sh3,correção,http://transparencia.cmbaraodomontealto.mg.gov.br/Folha,https://cmbaraodomontealto.mg.gov.br/
-3105509,MG,Barão do Monte Alto,prefeitura,,,,portaltp,correção,https://baraodemontealto-mg.portaltp.com.br/,https://baraodomontealto.mg.gov.br/
+3105509,MG,Barão do Monte Alto,camara,6062,True,True,outra:sh3,correção,http://transparencia.cmbaraodomontealto.mg.gov.br/Folha,https://cmbaraodomontealto.mg.gov.br/
+3105509,MG,Barão do Monte Alto,prefeitura,493,True,True,portaltp,correção,https://baraodemontealto-mg.portaltp.com.br/,https://baraodomontealto.mg.gov.br/
 3106002,MG,Bela Vista de Minas,camara,6144,True,True,outra:cidadesmg.com.br,endereço,https://cmbelavistademinas.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.camarabelavista.mg.gov.br/
 3106002,MG,Bela Vista de Minas,prefeitura,575,True,True,outra:cidadesmg.com.br,endereço,https://pmbelavistademinas.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.belavistademinas.mg.gov.br/
 3106101,MG,Belmiro Braga,camara,6157,True,True,siplan,endereço,https://cm-bbraga.publicacao.siplanweb.com.br/pessoal,https://belmirobraga.cam.mg.gov.br/
@@ -7388,8 +7386,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2401008,RN,Apodi,prefeitura,282,True,True,top-solutions-rn,endereço,https://pmapodirn.transparencia.topsolutionsrn.com.br/padrao-remuneratorio,https://apodi.rn.gov.br/
 2401107,RN,Areia Branca,camara,,,,interlegis,correção,https://www.areiabranca.rn.leg.br:443/,https://www.areiabranca.rn.leg.br:443/
 2401107,RN,Areia Branca,prefeitura,,,,top-solutions-rn,correção,https://pmareiabrancarn.transparencia.topsolutionsrn.com.br/,https://areiabranca.rn.gov.br/
-2401206,RN,Arez,camara,,,,top-solutions-rn,correção,https://cmaresrn.transparencia.topsolutionsrn.com.br/servidores,https://camaramunicipaldearez.rn.gov.br/
-,RN,Arês,camara,5946,True,True,top-solutions-rn,endereço,https://cmaresrn.transparencia.topsolutionsrn.com.br/servidores,https://camaramunicipaldearez.rn.gov.br/
+2401206,RN,Arez,camara,5946,True,True,top-solutions-rn,correção,https://cmaresrn.transparencia.topsolutionsrn.com.br/servidores,https://camaramunicipaldearez.rn.gov.br/
 2401206,RN,Arês,prefeitura,377,True,True,sitesg1,correção,https://arez.rn.gov.br/plugin.php?slug=recursos_humanos&page=index.php&aba=servidores,https://arez.rn.gov.br/index.php
 2400208,RN,Assú,camara,5598,True,True,agili,endereço,https://transparencia.agilicloud.com.br/camassu-rn/pessoal/servidores,https://www.acu.rn.leg.br/
 2400208,RN,Assú,prefeitura,29,True,True,top-solutions-rn,endereço,https://pmassurn.transparencia.topsolutionsrn.com.br/servidores/0000008/2026-04-01T00:00:00/0/2026-01-16T00:00:00,https://assu.rn.gov.br/
@@ -7401,7 +7398,6 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2401404,RN,Baía Formosa,prefeitura,455,True,True,top-solutions-rn,endereço,https://pmbaiaformosarn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://baiaformosa.rn.gov.br/
 2401602,RN,Bento Fernandes,camara,6174,True,True,outra:municipioonline.com.br,endereço,https://www.municipioonline.com.br/rn/camara/bentofernandes/cidadao/servidor,https://www.cmbentofernandes.rn.gov.br/
 2401602,RN,Bento Fernandes,prefeitura,,,,outra:instar.com.br,correção,https://www.bentofernandes.rn.gov.br/,https://www.bentofernandes.rn.gov.br/
-,RN,Boa Saúde,camara,8087,True,True,outra:portaldcsolucoes.com.br,endereço,https://portaldcsolucoes.com.br/folhacmboasaude/consulta_folhas_list.php?orderby=dAno%3BdMES,https://boasaude.rn.leg.br/
 2405306,RN,Boa Saúde,prefeitura,2518,True,True,top-solutions-rn,correção,https://pmboasaudern.transparencia.topsolutionsrn.com.br/servidores,https://boasaude.rn.gov.br/
 2401651,RN,Bodó,camara,6230,True,True,top-solutions-rn,endereço,https://cmbodorn.transparencia.topsolutionsrn.com.br/servidores?data=05/2026,https://www.bodo.rn.leg.br/
 2401651,RN,Bodó,prefeitura,,,,top-solutions-rn,correção,https://pmbodorn.transparencia.topsolutionsrn.com.br/,https://bodo.rn.gov.br/
@@ -7483,7 +7479,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2405108,RN,Jandaíra,prefeitura,2511,True,True,top-solutions-rn,endereço,https://pmjandairarn.transparencia.topsolutionsrn.com.br/servidores,https://www.jandaira.rn.gov.br/
 2405207,RN,Janduís,camara,8083,True,True,top-solutions-rn,endereço,https://cmjanduisrn.transparencia.topsolutionsrn.com.br/servidores?data=04/2026,https://cmjanduis.rn.gov.br/
 2405207,RN,Janduís,prefeitura,2514,False,False,top-solutions-rn,endereço,https://pmjanduisrn.transparencia.topsolutionsrn.com.br/arquivos/servidores,https://janduis.rn.gov.br/
-2405306,RN,Januário Cicco,camara,,,,sem-consulta,correção,https://boasaude.rn.leg.br/transparencia/servidores/,
+2405306,RN,Januário Cicco,camara,8087,True,True,sem-consulta,correção,https://boasaude.rn.leg.br/transparencia/servidores/,https://boasaude.rn.leg.br/
 2405405,RN,Japi,camara,8092,True,True,top-solutions-rn,endereço,https://cmjapirn.transparencia.topsolutionsrn.com.br/servidores,https://www.cmdejapi.rn.gov.br/
 2405405,RN,Japi,prefeitura,2523,True,True,top-solutions-rn,endereço,https://pmjapirn.transparencia.topsolutionsrn.com.br/servidores,https://japi.rn.gov.br/
 2405504,RN,Jardim de Angicos,camara,8108,False,False,assesi,assinatura,https://www.cmjardimdeangicos.rn.gov.br/folhadepagamento.php,https://cmjardimdeangicos.rn.gov.br/
@@ -7836,10 +7832,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1400472,RR,Rorainópolis,prefeitura,4275,True,True,sem-consulta,correção,https://rorainopolis.rr.gov.br/transparencia/servidores,https://rorainopolis.rr.gov.br/
 1400506,RR,São João da Baliza,camara,10254,False,False,interlegis,correção,https://www.saojoaodabaliza.rr.leg.br/,https://www.saojoaodabaliza.rr.leg.br/
 1400506,RR,São João da Baliza,prefeitura,4685,True,True,fiorilli,endereço,https://sjbaliza.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://saojoaodabaliza.rr.gov.br/
-,RR,São Luiz,camara,10384,True,False,site-proprio,endereço,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,https://www.portalcamara.saoluiz.rr.gov.br/
-1400605,RR,São Luiz,camara,,,,categoria-folha,correção,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,
-,RR,São Luiz,prefeitura,4815,False,False,site-proprio,correção,https://saoluiz.rr.gov.br/,https://saoluiz.rr.gov.br/
-1400605,RR,São Luiz do Anauá,prefeitura,,,,sem-consulta,correção,https://transparencia.saoluiz.rr.gov.br/categoria/8?sub=48,
+1400605,RR,São Luiz,camara,10384,True,False,categoria-folha,correção,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,https://www.portalcamara.saoluiz.rr.gov.br/
+1400605,RR,São Luiz do Anauá,prefeitura,4815,False,False,sem-consulta,correção,https://transparencia.saoluiz.rr.gov.br/categoria/8?sub=48,https://saoluiz.rr.gov.br/
 1400704,RR,Uiramutã,camara,10932,False,False,sem-consulta,correção,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
 1400704,RR,Uiramutã,prefeitura,5363,True,True,fiorilli,endereço,https://uiramuta.scpiweb.com.br/transparencia/?AcessoIndividual=LnkServidores,https://uiramuta.rr.gov.br/
 4300034,RS,Aceguá,camara,,,,interlegis,correção,https://www.acegua.rs.leg.br:443/,https://www.acegua.rs.leg.br:443/
@@ -9472,10 +9466,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2802403,SE,Gararu,prefeitura,1883,True,True,agape,assinatura,https://gararu.se.gov.br/portal/RecursosHumanos/FolhaPagamento,https://gararu.se.gov.br/site
 2802502,SE,General Maynard,camara,7469,True,True,agape,assinatura,https://camaradegeneralmaynard.se.gov.br/portal/documentos?alias=cmgeneral&f=77,https://camaradegeneralmaynard.se.gov.br/portal
 2802502,SE,General Maynard,prefeitura,1900,True,True,agape,assinatura,https://transparencia.generalmaynard.se.gov.br/portal/RecursosHumanos/FolhaPagamento,https://generalmaynard.se.gov.br/
-2802601,SE,Graccho Cardoso,camara,,,,agape,correção,https://cmgraccho.se.gov.br/portal/RecursosHumanos/FolhaPagamento,
-2802601,SE,Graccho Cardoso,prefeitura,,,,sem-consulta,correção,https://gracchocardoso.se.gov.br/transparencia/recursoshumanos/folhapagamento,https://gracchocardoso.se.gov.br/
-,SE,Gracho Cardoso,camara,7524,True,True,agape,assinatura,https://cmgraccho.se.gov.br/portal/RecursosHumanos/FolhaPagamento,https://cmgraccho.se.gov.br/portal
-,SE,Gracho Cardoso,prefeitura,1955,True,True,site-proprio,correção,https://saoluiz.rr.gov.br/,https://gracchocardoso.se.gov.br/
+2802601,SE,Graccho Cardoso,camara,7524,True,True,agape,correção,https://cmgraccho.se.gov.br/portal/RecursosHumanos/FolhaPagamento,https://cmgraccho.se.gov.br/portal
+2802601,SE,Graccho Cardoso,prefeitura,1955,True,True,outra:sitesagapesistemas.com.br,correção,https://portal.sitesagapesistemas.com.br/agape2/portal/ext/folha/?alias=pmgraccho&p=iFolha&base=70&matricula=&pg=1&tipo=pdf&nome=&cargo=&regime=&mesano=3%2F2025&v=,https://gracchocardoso.se.gov.br/
 2802700,SE,Ilha das Flores,camara,7735,True,True,3tecnos,assinatura,https://www.camaradeilhadasflores.se.gov.br/portaltransparencia/?servico=cidadao/servidor,https://camaradeilhadasflores.se.gov.br/
 2802700,SE,Ilha das Flores,prefeitura,2166,True,True,municipio-online,assinatura,https://ilhadasflores.se.gov.br/?p=folha,https://ilhadasflores.se.gov.br/
 2802809,SE,Indiaroba,camara,7768,True,True,3tecnos,assinatura,https://cmindiaroba.se.gov.br/portaltransparencia/?servico=cidadao/servidor,https://cmindiaroba.se.gov.br/

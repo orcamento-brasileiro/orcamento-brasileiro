@@ -117,6 +117,24 @@ def municipios() -> dict[tuple[str, str], tuple[int, str]]:
     return {(x["uf"], _norm(x["nome"])): (x["ibge"], x["nome"]) for x in json.loads(MUNICIPIOS.read_text())}
 
 
+# Nomes que o PNTP usa e o IBGE não (grafia antiga, nome popular): (uf, nome normalizado) -> nome do IBGE.
+# Sem isto o órgão entra no mapa sem código IBGE, ao lado do mesmo órgão com código.
+NOMES_ANTIGOS = {
+    ("MG", "BARAO DE MONTE ALTO"): "Barão do Monte Alto",
+    ("RN", "ARES"): "Arez",
+    ("RN", "BOA SAUDE"): "Januário Cicco",
+    ("RR", "SAO LUIZ"): "São Luiz do Anauá",
+    ("SE", "GRACHO CARDOSO"): "Graccho Cardoso",
+}
+
+
+def codigo_ibge(ibge: dict, uf: str, cidade: str) -> tuple[int | None, str]:
+    """(código, nome do IBGE) de uma cidade escrita como o PNTP escreve; (None, cidade) se não achar."""
+    n = _norm(cidade)
+    n = _norm(NOMES_ANTIGOS.get((uf, n), cidade))
+    return ibge.get((uf, n), (None, cidade))
+
+
 def _tipo_e_cidade(nome: str) -> tuple[str | None, str | None]:
     m = re.match(r"(?i)\s*(prefeitura|c[aâ]mara)\s+(municipal\s+)?(de|do|da|dos|das)\s+(.+)$", nome)
     if not m:
@@ -186,7 +204,7 @@ def montar(ano: int = ANO_PNTP, ufs: set[str] | None = None) -> list[dict]:
         tipo, cidade = _tipo_e_cidade(str(o["nome"]))
         if not tipo:
             continue  # consórcios, autarquias, estatais
-        cod, nome_ibge = ibge.get((o["uf"], _norm(cidade)), (None, cidade))
+        cod, nome_ibge = codigo_ibge(ibge, o["uf"], cidade)
         disp = o["itens"].get("Disponibilidade", (None, []))
         grav = o["itens"].get("Gravação de Relatórios", (None, []))
         candidatos = disp[1] + [x for _, ls in o["itens"].values() for x in ls]
@@ -200,6 +218,24 @@ def montar(ano: int = ANO_PNTP, ufs: set[str] | None = None) -> list[dict]:
         saida.append({"ibge": cod, "uf": o["uf"], "municipio": nome_ibge, "orgao": tipo,
                       "entidade_pntp": o["entidade_id"], "publica": disp[0], "exporta": grav[0],
                       "empresa": empresa, "como": "endereço", "link": link, "site": o["site"]})
+    return juntar_repetidos(saida)
+
+
+def juntar_repetidos(orgaos: list[dict]) -> list[dict]:
+    """Um órgão por (código IBGE, órgão): o PNTP às vezes avalia o mesmo órgão duas vezes, com nomes diferentes da
+    cidade. Fica o que tem link de empresa conhecida; depois, o que tem algum link; empate, o primeiro."""
+    def peso(o):
+        e = o["empresa"]
+        return 2 if not e.startswith(("site-", "outra:", "sem-link", "print")) else 1 if o["link"] else 0
+    saida, pos = [], {}
+    for o in orgaos:
+        k = (str(o["ibge"]), o["orgao"]) if o["ibge"] else None
+        if k is None or k not in pos:
+            if k:
+                pos[k] = len(saida)
+            saida.append(o)
+        elif peso(o) > peso(saida[pos[k]]):
+            saida[pos[k]] = o
     return saida
 
 
@@ -335,7 +371,8 @@ def aplicar_correcoes(orgaos: list[dict], caminho=CORRECOES, ufs: set[str] | Non
     que a UF dele esteja sendo montada agora (`ufs`; None = todas)."""
     if not caminho.exists():
         return 0
-    trocas = {(str(c["ibge"]), c["orgao"]): c for c in ler_csv(caminho)}
+    # sem código IBGE a chave ("", órgão) casaria com todo órgão sem código do país; correção assim não vale
+    trocas = {(str(c["ibge"]), c["orgao"]): c for c in ler_csv(caminho) if str(c["ibge"]).strip()}
     n = 0
     vistos = set()
     for o in orgaos:

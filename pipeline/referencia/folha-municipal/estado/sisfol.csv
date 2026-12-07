@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PE,Aliança,camara,2600708,outra:sisfol.com.br,coletado,"Sisfol (ALIANÇA, CÂMARA MUNICIPAL, tabela inteira): https://sisfol.com.br/portal/folhapagamento.jsf",2026-11,12,119,VEREADOR,,2026-12-06,http://sisfol.com.br/portal/principal.jsf
+PE,Aliança,prefeitura,2600708,outra:sisfol.com.br,coletado,"Sisfol (PREFEITURA MUNICIPAL DE ALIANÇA, busca pelo nome do prefeito e do vice eleitos em 2024): https://sisfol.com.br/portal/folhapagamento.jsf",2026-10,12,12,VICE PREFEITO,,2026-12-06,http://sisfol.com.br/portal/principal.jsf
+PE,Angelim,prefeitura,2601003,outra:sisfol.com.br,sem-consulta,,,,0,,o portal da Sisfol não tem a tela da folha de pagamento,2026-12-07,http://sisfol.com.br/portal/?cnpj=10130755000164

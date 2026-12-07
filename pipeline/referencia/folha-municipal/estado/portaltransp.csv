@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Diamantina,prefeitura,3121605,outra:portaltransp.com.br,coletado,https://portaltransp.com.br/remuneracao/servidores/?data=pdmt,2026-08,12,24,PREFEITO; PREFEITO / N�vel PREFEI; VICE PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL / N�vel VICEPR,,2026-12-06,https://portaltransp.com.br/remuneracao/servidores/?data=pdmt
+MG,Juatuba,camara,3136652,outra:portaltransp.com.br,coletado,https://portaltransp.com.br/remuneracao/servidores/?data=cjtb,2026-11,12,94,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://portaltransp.com.br/remuneracao/consulta-ao-servidor/?data=cjtb&valuable=2026
+MG,Juatuba,prefeitura,3136652,outra:portaltransp.com.br,coletado,https://portaltransp.com.br/remuneracao/servidores/?data=pjtb,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://portaltransp.com.br/remuneracao/servidores/?data=pjtb&valuable=2026

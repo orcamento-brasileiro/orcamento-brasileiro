@@ -10,6 +10,7 @@ dependencies = [
     "duckdb>=1.1",
     "numpy>=2.0",
     "openpyxl>=3.1.5",
+    "pdfplumber>=0.11.11",
 ]
 
 [project.scripts]
@@ -87,11 +88,17 @@ precos = "orcamento_pipeline.precos:main"
 precos-pncp = "orcamento_pipeline.precos_pncp:main"
 politicos = "orcamento_pipeline.politicos:main"
 lai = "orcamento_pipeline.lai.cli:main"
+folha-municipal = "orcamento_pipeline.folha_municipal.cli:main"
+folha-municipal-site = "orcamento_pipeline.folha_municipal.site:main"
 analise-emendas-votos = "orcamento_pipeline.analise_emendas_votos:main"
 
 [project.optional-dependencies]
 lai = [
     "playwright>=1.65.2",
+]
+atende = [
+    "playwright>=1.65.2",
+    "requests>=2.31",
 ]
 
 [build-system]

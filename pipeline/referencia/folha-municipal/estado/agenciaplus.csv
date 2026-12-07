@@ -1,0 +1,4 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MA,Bacabal,prefeitura,2101202,agenciaplus,coletado,https://www.bacabal.ma.gov.br/pessoal/<ano>/<mês>/1/PREFEIT,2026-07,12,24,PREFEITO; PREFEITO MUNICIPAL; VICE PREFEITO; VICE PREFEITO MUNICIPAL,,2026-12-06,https://www.bacabal.ma.gov.br/pessoal
+MA,Bacabeira,camara,2101251,agenciaplus,coletado,https://www.cmbacabeira.ma.gov.br/pessoal/<ano>/<mês>/1/VEREAD,2026-04,12,132,VEREADOR(A); VEREADORES MUNICIPAIS,,2026-12-06,https://www.cmbacabeira.ma.gov.br/pessoal
+MA,Santo Antônio dos Lopes,prefeitura,2110302,agenciaplus,coletado,https://www.stoantoniodoslopes.ma.gov.br/pessoal/<ano>/<mês>/1/PREFEIT,2026-04,12,24,PREFEITA; VICE- PREFEITO(A),,2026-12-07,https://www.stoantoniodoslopes.ma.gov.br/pessoal

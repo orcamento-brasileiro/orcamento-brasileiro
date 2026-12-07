@@ -1,0 +1,18 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Felixlândia,camara,3125705,syssolution,coletado,https://cmfelixlandia.mg.gov.br/transparencia/1790921346,2026-10,12,99,VEREADOR; VEREADOR-PRESIDENTE,,2026-12-06,https://cmfelixlandia.mg.gov.br/transparencia/1790921346
+MG,Presidente Juscelino,camara,3153202,syssolution,coletado,https://cmpresidentejuscelino.mg.gov.br/transparencia/2788221432,2026-08,12,108,VEREADOR,,2026-12-06,https://cmpresidentejuscelino.mg.gov.br/transparencia/2788221432
+SP,Caconde,camara,3508702,syssolution,erro,,,,0,,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://app.caconde.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA
+Call log:
+  - navigating to ""https://app.caconde.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA"", wa",2026-12-06,https://app.caconde.sp.gov.br/transparencia/010000/
+SP,Caconde,prefeitura,3508702,syssolution,erro,,,,0,,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://app.caconde.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA
+Call log:
+  - navigating to ""https://app.caconde.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA"", wa",2026-12-06,https://app.caconde.sp.gov.br/transparencia/020000/
+SP,Cristais Paulista,camara,3513207,syssolution,coletado,https://app.cristaispaulista.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa,2026-09,12,108,VEREADOR; VEREADOR-PRESIDENTE,,2026-12-06,https://app.cristaispaulista.sp.gov.br/transparencia/010000/
+SP,Cristais Paulista,prefeitura,3513207,syssolution,coletado,https://app.cristaispaulista.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://app.cristaispaulista.sp.gov.br/transparencia/020000/
+SP,Pedregulho,camara,3537008,syssolution,coletado,http://186.249.47.20/transparencia/010000/#/transparencia/folha-pagamento/pesquisa,2026-04,12,132,VEREADOR,,2026-12-06,http://186.249.47.20/transparencia/010000/
+SP,Pedregulho,prefeitura,3537008,syssolution,coletado,http://186.249.47.20/transparencia/020000/#/transparencia/folha-pagamento/pesquisa,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-06,http://186.249.47.20/transparencia/020000/
+SP,Restinga,camara,3542701,syssolution,coletado,https://app.restinga.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa,2026-11,12,108,PRESIDENTE DA CAMARA (no relatório: PRESIDENTE); VEREADOR,,2026-12-06,https://app.restinga.sp.gov.br/transparencia/010000/
+SP,Restinga,prefeitura,3542701,syssolution,coletado,https://app.restinga.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://app.restinga.sp.gov.br/transparencia/020000/
+SP,Rincão,camara,3543709,syssolution,coletado,https://app.camararincao.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa,2026-10,12,108,VEREADOR,,2026-12-06,https://app.camararincao.sp.gov.br/transparencia/010000/
+SP,São José da Bela Vista,prefeitura,3549508,syssolution,coletado,https://app.sjbelavista.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa,2026-10,12,22,PREFEITO; VICE PREFEITO,,2026-12-06,https://app.sjbelavista.sp.gov.br/transparencia/020000/
+SP,Tapiratiba,prefeitura,3553609,syssolution,coletado,https://app.tapiratiba.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://app.tapiratiba.sp.gov.br/transparencia/020000/

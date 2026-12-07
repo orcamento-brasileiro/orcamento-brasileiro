@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Juiz de Fora,camara,3136702,juizdefora,coletado,https://www.camarajf.mg.gov.br/transparencia/remuneracaoServidores.php,2026-10,12,275,VEREADOR; Vereador,,2026-12-05,https://www.camarajf.mg.gov.br/transparencia/remuneracaoServidores.php
+MG,Juiz de Fora,prefeitura,3136702,juizdefora,coletado,https://www.pjf.mg.gov.br/transparencia/servidores/pesquisar.php?orgao_pesq=PJF,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://www.pjf.mg.gov.br/transparencia/servidores/pesquisar.php?orgao_pesq=PJF

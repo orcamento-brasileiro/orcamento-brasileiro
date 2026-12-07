@@ -1,0 +1,123 @@
+"""uv run folha-municipal mapa | coletar | estado | pendentes | publicar (ver __init__.py)."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+from . import mapa, pendentes, publicar, robos
+from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
+                    ler_csv, ler_estado)
+
+
+def estado_base() -> dict:
+    """A situação de cada órgão: a do robô que o coletou ou, sem robô, a que o mapa permite dizer."""
+    est = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_estado()}
+    for o in ler_csv(ORGAOS):
+        k = chave_orgao(o["uf"], o["municipio"], o["orgao"])
+        if k not in est:
+            est[k] = {"uf": o["uf"], "municipio": o["municipio"], "orgao": o["orgao"], "ibge": o["ibge"],
+                      "empresa": o["empresa"], "link": o["link"],
+                      "situacao": "fonte-conhecida" if o["link"] else "sem-fonte"}
+    return est
+
+
+def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: int | None,
+            municipios: set[str] | None = None) -> None:
+    robo = robos.carregar()[nome]
+    orgaos = [o for o in ler_csv(ORGAOS) if o["empresa"] in robo.EMPRESAS and o["link"]
+              and (not ufs or o["uf"] in ufs) and (not municipios or o["municipio"] in municipios)]
+    if limite:
+        orgaos = orgaos[:limite]
+    print(f"{nome}: {len(orgaos)} órgãos", flush=True)
+    arq = estado_do_robo(nome)
+    est = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_csv(arq)}
+    novas, refeitos = [], set()
+
+    def um(o):
+        try:
+            linhas, resumo = robo.coletar(o, meses)
+            return o, linhas, resumo, None
+        except SemConsulta as e:
+            return o, [], {}, ("sem-consulta", str(e))
+        except Exception as e:  # noqa: BLE001  (um portal quebrado não para os outros)
+            return o, [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+
+    with ThreadPoolExecutor(paralelo) as ex:
+        for i, (o, linhas, resumo, falha) in enumerate(ex.map(um, orgaos), 1):
+            k = chave_orgao(o["uf"], o["municipio"], o["orgao"])
+            e = {"uf": o["uf"], "municipio": o["municipio"], "orgao": o["orgao"], "ibge": o["ibge"],
+                 "empresa": o["empresa"], "link": o["link"], "atualizado_em": date.today().isoformat(),
+                 "consulta": resumo.get("consulta", ""), "ultimo_mes": resumo.get("ultimo_mes", ""),
+                 "meses_publicados": resumo.get("meses_publicados", ""), "cargos": resumo.get("cargos", ""),
+                 "linhas": len(linhas), "erro": falha[1] if falha else ""}
+            # "com valor": bruto ou líquido (há portais que só mostram um dos dois)
+            com_valor = any(x.bruto or x.liquido for x in linhas)
+            e["situacao"] = falha[0] if falha else ("coletado" if com_valor else "sem-eleitos")
+            est[k] = e
+            if not falha:
+                novas += linhas
+                refeitos.add(k)
+            print(f"[{i}/{len(orgaos)}] {o['uf']} {o['municipio']} ({o['orgao']}): {e['situacao']}"
+                  f" {len(linhas)} linhas {e['erro'][:80]}", flush=True)
+            if i % 50 == 0:  # grava de tempos em tempos: uma coleta longa interrompida não perde tudo
+                gravar_csv(arq, sorted(est.values(), key=lambda r: (r["uf"], r["municipio"], r["orgao"])),
+                           CAMPOS_ESTADO)
+    total = juntar_politicos(nome, novas, refeitos)
+    gravar_csv(arq, sorted(est.values(), key=lambda r: (r["uf"], r["municipio"], r["orgao"])), CAMPOS_ESTADO)
+    print(f"politicos/{nome}.csv: {total} linhas; estado/{nome}.csv atualizado")
+    situacao = Counter(r["situacao"] for r in est.values())
+    print("  " + ", ".join(f"{s} {n}" for s, n in situacao.most_common()))
+
+
+def estado(ufs: set[str] | None) -> None:
+    est = [r for r in estado_base().values() if not ufs or r["uf"] in ufs]
+    print(f"{len(est)} órgãos")
+    for s, n in Counter(r["situacao"] for r in est).most_common():
+        print(f"  {s:16s} {n}")
+    col = [r for r in est if r["situacao"] == "coletado"]
+    print(f"cidades com prefeitura coletada: {len({r['ibge'] for r in col if r['orgao'] == 'prefeitura'})}; "
+          f"com Câmara coletada: {len({r['ibge'] for r in col if r['orgao'] == 'camara'})}")
+    por_empresa = Counter(r["empresa"] for r in est if r["situacao"] == "fonte-conhecida")
+    print("sem robô ainda (órgãos com link):", ", ".join(f"{e} {n}" for e, n in por_empresa.most_common(15)))
+
+
+def main() -> None:
+    nomes = sorted(robos.carregar())
+    p = argparse.ArgumentParser(prog="folha-municipal", description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    m = sub.add_parser("mapa", help="PNTP → empresa de cada órgão")
+    m.add_argument("--uf", nargs="*")
+    m.add_argument("--ano", type=int, default=mapa.ANO_PNTP)
+    m.add_argument("--visitar", action="store_true", help="abre os sites próprios para achar a empresa")
+    c = sub.add_parser("coletar", help="baixa prefeito, vice e vereadores")
+    c.add_argument("--robo", "--empresa", dest="robo", required=True, choices=nomes)
+    c.add_argument("--uf", nargs="*")
+    c.add_argument("--municipio", nargs="*", help="só estes municípios (nome como no orgaos.csv)")
+    c.add_argument("--meses", type=int, default=12)
+    c.add_argument("--paralelo", type=int, default=4)
+    c.add_argument("--limite", type=int)
+    e = sub.add_parser("estado", help="situação dos órgãos")
+    e.add_argument("--uf", nargs="*")
+    sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
+    pb = sub.add_parser("publicar", help="envia ao bucket público numa pasta nova e grava espelho.json")
+    pb.add_argument("--sem-enviar", action="store_true", help="só monta os arquivos e o espelho.json, sem enviar")
+    a = p.parse_args()
+    ufs = {u.upper() for u in a.uf} if getattr(a, "uf", None) else None
+    if a.cmd == "mapa":
+        mapa.main(a.ano, ufs, a.visitar)
+    elif a.cmd == "coletar":
+        coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None)
+    elif a.cmd == "estado":
+        estado(ufs)
+    elif a.cmd == "pendentes":
+        pendentes.main()
+    else:
+        pendentes.main()
+        publicar.main(enviar=not a.sem_enviar)
+
+
+if __name__ == "__main__":
+    main()

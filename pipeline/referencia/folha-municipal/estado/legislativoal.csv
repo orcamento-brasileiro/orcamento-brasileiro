@@ -1,0 +1,28 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Anadia,camara,2700201,legislativo-al,coletado,servidores,2026-11,12,108,VEREADOR,,2026-12-05,https://anadia.al.leg.br/servidores
+AL,Batalha,camara,2700706,legislativo-al,sem-consulta,,,,0,,a Câmara não publica a folha dos vereadores nos últimos 3 anos (o último mês na página é 03/2024),2026-12-05,https://batalha.al.leg.br/servidores
+AL,Belo Monte,camara,2700904,legislativo-al,coletado,pdf,2026-11,11,99,VEREADOR(A),,2026-12-05,https://belomonte.al.leg.br/servidores
+AL,Campestre,prefeitura,2701357,legislativo-al,sem-consulta,,,,0,,a Câmara não publica a folha dos vereadores nos últimos 3 anos (o último mês na página é 01/2023),2026-12-06,https://campestre.al.gov.br/servidores
+AL,Campo Alegre,camara,2701407,legislativo-al,coletado,servidores,2026-09,12,156,VEREADOR,,2026-12-05,https://campoalegre.al.leg.br/servidores
+AL,Capela,prefeitura,2701704,legislativo-al,coletado,servidores,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-06,https://capela.al.gov.br/servidores
+AL,Carneiros,camara,2701803,legislativo-al,coletado,servidores,2026-09,11,99,VEREADOR,,2026-12-05,https://carneiros.al.leg.br/servidores
+AL,Carneiros,prefeitura,2701803,legislativo-al,coletado,servidores,2026-11,12,12,VICE PREFEITO,,2026-12-06,https://carneiros.al.gov.br/servidores
+AL,Colônia Leopoldina,camara,2702108,legislativo-al,coletado,servidores,2026-10,12,132,VEREADOR,,2026-12-05,https://colonialeopoldina.al.leg.br/servidores
+AL,Craíbas,prefeitura,2702355,legislativo-al,coletado,servidores,2026-10,12,25,PREFEITO; VICE PREFEITO,,2026-12-06,https://craibas.al.gov.br/servidores
+AL,Feira Grande,prefeitura,2702603,legislativo-al,sem-eleitos,servidores,,0,0,,,2026-12-06,https://feiragrande.al.gov.br/servidores
+AL,Feliz Deserto,camara,2702702,legislativo-al,coletado,servidores,2026-09,12,108,VEREADOR,,2026-12-05,https://felizdeserto.al.leg.br/servidores
+AL,Inhapi,camara,2703304,legislativo-al,coletado,servidores,2026-09,12,132,VEREADOR,,2026-12-05,https://inhapi.al.leg.br/servidores
+AL,Jacaré dos Homens,camara,2703403,legislativo-al,coletado,pdf,2026-09,12,108,VEREADOR(A),,2026-12-05,https://jacaredoshomens.al.leg.br/servidores
+AL,Japaratinga,prefeitura,2703601,legislativo-al,sem-consulta,,,,0,,a página /servidores mostra outra coisa (errors/404),2026-12-06,https://japaratinga.al.gov.br/servidores
+AL,Lagoa da Canoa,camara,2704104,legislativo-al,coletado,pdf,2026-09,12,132,VEREADOR(A),,2026-12-06,http://lagoadacanoa.al.leg.br/servidores
+AL,Major Isidoro,camara,2704401,legislativo-al,coletado,pdf,2026-09,11,121,VEREADOR(A),,2026-12-05,https://majorisidoro.al.leg.br/servidores
+AL,Mata Grande,camara,2705002,legislativo-al,coletado,servidores,2026-10,12,132,VEREADOR,,2026-12-05,https://matagrande.al.leg.br/servidores
+AL,Mata Grande,prefeitura,2705002,legislativo-al,coletado,servidores,2025-12,12,12,PREFEITO,,2026-12-06,https://matagrande.al.gov.br/servidores
+AL,Olho d'Água das Flores,prefeitura,2705705,legislativo-al,coletado,servidores,2026-09,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://olhodaguadasflores.al.gov.br/servidores
+AL,Ouro Branco,prefeitura,2706109,legislativo-al,coletado,servidores,2026-06,12,24,PREFEITA; VICE PREFEITO,,2026-12-06,https://ourobranco.al.gov.br/servidores
+AL,Poço das Trincheiras,prefeitura,2707206,legislativo-al,coletado,servidores,2026-11,10,20,PREFEITO; VICE-PREFEITO,,2026-12-06,https://pocodastrincheiras.al.gov.br/servidores
+AL,Santana do Mundaú,camara,2708105,legislativo-al,coletado,servidores,2026-10,12,108,VEREADOR,,2026-12-05,https://santanadomundau.al.leg.br/servidores
+AL,Satuba,camara,2708907,legislativo-al,coletado,pdf,2026-08,12,132,VEREADOR,,2026-12-05,https://satuba.al.leg.br/servidores
+AL,Satuba,prefeitura,2708907,legislativo-al,sem-eleitos,servidores,,0,0,,,2026-12-06,https://satuba.al.gov.br/servidores
+AL,São José da Tapera,camara,2708402,legislativo-al,coletado,servidores,2026-10,12,156,VEREADOR,,2026-12-05,https://saojosedatapera.al.leg.br/servidores
+AL,Água Branca,prefeitura,2700102,legislativo-al,sem-eleitos,servidores,,0,0,,,2026-12-06,https://aguabranca.al.gov.br/servidores

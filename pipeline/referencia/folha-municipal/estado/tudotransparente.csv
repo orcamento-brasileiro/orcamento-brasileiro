@@ -1,0 +1,5 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+CE,Eusébio,camara,2304285,outra:tudotransparente.com.br,coletado,https://cmeusebio.tudotransparente.com.br/servidores,2026-10,12,180,VEREADOR,,2026-12-05,https://cmeusebio.tudotransparente.com.br/servidores
+CE,Parambu,camara,2310308,outra:tudotransparente.com.br,sem-eleitos,https://parambu.tudotransparente.com.br/servidores,2026-09,12,0,,,2026-12-07,https://parambu.tudotransparente.com.br/
+CE,Parambu,prefeitura,2310308,outra:tudotransparente.com.br,coletado,https://parambu.tudotransparente.com.br/servidores,2026-09,12,12,PREFEITO MUNICIPAL EM EXERCICIO; VICEPREFEITO,,2026-12-07,https://parambu.tudotransparente.com.br/servidores
+CE,Santana do Cariri,prefeitura,2312106,outra:tudotransparente.com.br,coletado,https://santanadocariri.tudotransparente.com.br/servidores,2026-08,12,24,PREFEITO MUNICIPAL; VICEPREFEITO,,2026-12-05,https://santanadocariri.tudotransparente.com.br/servidores/data/2026/03

@@ -1,0 +1,5 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+SP,Bom Jesus dos Perdões,camara,3507100,sfuncionarios,coletado,http://200.98.169.8/transparencia/HOME.aspx?id=12,2026-02,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-06,http://200.98.169.8/transparencia/HOME.aspx?id=12
+SP,Cesário Lange,camara,3511607,sfuncionarios,coletado,http://200.98.169.8/transparencia_v1/HOME.aspx?id=2,2026-11,12,127,VEREADOR,,2026-12-06,http://200.98.169.8/transparencia_v1/HOME.aspx?id=2
+SP,Joanópolis,camara,3525508,sfuncionarios,sem-consulta,,,,0,,"a folha mostra cargo e valores, mas não o nome (http://200.98.169.8/transparencia/(S(aypl5gowo4ho1oprsceuxbql))/Web_SFUNCIONARIOS.aspx)",2026-12-06,http://200.98.169.8/transparencia/HOME.aspx?id=9
+SP,Porto Feliz,camara,3540606,sfuncionarios,coletado,http://200.98.169.8/transparencia/HOME.aspx?id=7,2026-11,12,78,VEREADOR,,2026-12-06,http://200.98.169.8/transparencia/HOME.aspx?id=7

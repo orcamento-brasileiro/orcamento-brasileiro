@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+MG,Contagem,camara,3118601,contagem,sem-consulta,,,,0,,"a folha de pagamento da Câmara de Contagem só abre depois de informar nome completo, CPF e e-mail de quem consulta (cmc.mg.gov.br/transparencia/control_folha/)",2026-12-05,https://www.cmc.mg.gov.br/transparencia/control_folha/
+MG,Contagem,prefeitura,3118601,contagem,coletado,https://maxnet.contagem.mg.gov.br/PortalTransparenciaSm/remuFunc.html?chave=9897b1e8e133e3e774e3b5afb0b47536,2026-11,12,16,Prefeita; Prefeito; Vice Prefeito,,2026-12-05,https://maxnet.contagem.mg.gov.br/PortalTransparenciaSm/remuFunc.html?chave=9897b1e8e133e3e774e3b5afb0b47536

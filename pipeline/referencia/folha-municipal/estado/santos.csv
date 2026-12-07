@@ -1,0 +1,2 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+SP,Santos,prefeitura,3548500,santos,sem-consulta,,,,0,,"a folha da Prefeitura de Santos só está num painel QlikView (folha.santos.sp.gov.br), sem exportação simples nem API",2026-12-05,https://folha.santos.sp.gov.br/QvAJAXZfc/opendoc.htm?document=TRANSPARENCIA%20-%20SERVIDORES.qvw&anonymous=true&sheet=FOLHA

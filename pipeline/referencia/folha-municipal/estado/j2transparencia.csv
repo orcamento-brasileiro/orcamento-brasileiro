@@ -1,0 +1,3 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+AL,Belém,camara,2700805,outra:j2transparencia.com.br,sem-consulta,,,,0,,"o portal da J2 (https://transparencia.belem.al.leg.br) tem a consulta de servidores, mas nenhuma folha carregada (a API devolve null em todos os meses)",2026-12-06,https://transparencia.belem.al.leg.br/esic
+AL,Coité do Nóia,camara,2702009,outra:j2transparencia.com.br,sem-consulta,,,,0,,"o portal da J2 (https://transparencia.coitedonoia.al.leg.br) tem a consulta de servidores, mas nenhuma folha carregada (a API devolve null em todos os meses)",2026-12-06,https://transparencia.coitedonoia.al.leg.br/esic

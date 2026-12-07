@@ -2,7 +2,7 @@
 /**
  * Quanto ganham o prefeito, o vice e os vereadores (lib/salario-eleitos.ts): o salário típico de cada cargo, quem
  * recebe quanto no último mês publicado, a comparação com as cidades da mesma faixa de população e o mês a mês do
- * prefeito. A fonte (o link da folha no portal de cada órgão) fica à vista. Quando falta a folha de um dos órgãos, a
+ * prefeito. A fonte (o link da folha no portal de cada órgão) vai para o "Como lemos este número". Quando falta a folha de um dos órgãos, a
  * página só diz que ainda não conseguimos coletar, sem o motivo técnico.
  */
 import { nomeDoCadastro } from "../../lib/formato";
@@ -49,7 +49,6 @@ const orgaos = [p && { nome: "Prefeitura", o: p }, c && { nome: "Câmara", o: c 
 const de = orgaos.map((x) => x.o.de).sort()[0];
 const ate = orgaos.map((x) => x.o.ate).sort().at(-1);
 const coleta = orgaos.map((x) => x.o.coleta).sort().at(-1);
-const quemPublica = p && c ? `pela Prefeitura e pela Câmara de ${nome} no portal de transparência de cada uma` : p ? `pela Prefeitura de ${nome} no portal de transparência` : `pela Câmara de ${nome} no portal de transparência`;
 
 // É muito ou pouco: a barra vai de zero ao dobro da mediana (a mediana fica no meio).
 const cmpP = p ? comparar(cidade, "prefeito", p.prefeito) : null;
@@ -81,7 +80,7 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
         {!c && <>O salário dos vereadores <strong>ainda não conseguimos coletar</strong>.</>}
       </p>
     ) : (
-      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}. Estamos trabalhando nisso.</p>
+      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}.</p>
     )}
 
     {(p || c) && (
@@ -107,7 +106,7 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
           <div class="cartao sem">
             <span class="rot">Prefeito e vice</span>
             <strong>Sem dado</strong>
-            <span>Ainda não conseguimos coletar a folha da Prefeitura de {nome}. Estamos trabalhando nisso.</span>
+            <span>Ainda não conseguimos coletar a folha da Prefeitura de {nome}.</span>
           </div>
         )}
         {c ? (
@@ -122,7 +121,7 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
           <div class="cartao sem">
             <span class="rot">Vereadores</span>
             <strong>Sem dado</strong>
-            <span>Ainda não conseguimos coletar a folha da Câmara de {nome}. Estamos trabalhando nisso.</span>
+            <span>Ainda não conseguimos coletar a folha da Câmara de {nome}.</span>
           </div>
         )}
         {completo && (
@@ -155,11 +154,6 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
             O bruto é o salário antes dos descontos. O líquido muda de pessoa para pessoa por causa do imposto de renda, da
             previdência e de descontos pessoais, como empréstimo consignado.
           </p>
-          <div class="fonte-folha">
-            <p><strong>Fonte:</strong> folha de pagamento publicada {quemPublica}.</p>
-            <p class="links">{orgaos.map((x) => x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">Folha da {x.nome} ↗</a> : null)}</p>
-            <p class="meses">Meses: {mesExtenso(de)} a {mesExtenso(ate!)} · coletado em {data(coleta!)}</p>
-          </div>
         </div>
 
         {(cmpP || cmpC) && (
@@ -222,6 +216,13 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
         de fora. O valor de cada cargo é o de um mês comum (a mediana dos meses), para o 13º e as férias não contarem como salário.
       </p>
     )}
+    {(p || c) && (
+      <p class="fonte">
+        Fonte: folha de pagamento {orgaos.map((x, i) => (
+          <>{i > 0 && " e "}da {x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}</>
+        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}.
+      </p>
+    )}
   </section>
 )}
 
@@ -261,10 +262,6 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
   .cargo-celular { display: none; }
   .nota-lista { font-size: 14px !important; }
 
-  .fonte-folha { background: #fff; border: 1px solid var(--regra-leve); border-left: 4px solid var(--verde); padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
-  .fonte-folha p { font-size: 14px; line-height: 1.5; }
-  .fonte-folha .links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-  .fonte-folha .meses { color: var(--texto-3); }
 
   .cmp { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
   .cmp-rot { font-size: 14px; font-weight: 600; }

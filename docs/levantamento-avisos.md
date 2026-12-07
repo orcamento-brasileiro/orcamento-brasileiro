@@ -99,7 +99,11 @@ mínimo: 16 em educação e 5 em saúde (Itaituba e Paranaguá nas duas).
 
 **Estados:** nenhum abaixo do mínimo em 2024 nem em 2025.
 
-## 2. Vários anos seguidos gastando mais do que arrecada
+## 2. Vários anos seguidos gastando mais do que arrecada (fora do site desde 07/12/2026)
+
+> Tirado do site em 07/12/2026. Despesa empenhada acima da receita arrecadada não separa a prefeitura
+> que gasta o que guardou em anos anteriores da que está se endividando: sem o caixa, o aviso vira um
+> "talvez" com cara de alarme. Um substituto mais firme seria restos a pagar acima do caixa (LRF, art. 42).
 
 Fonte: `mapa/serie.json`, que já está no site. É a despesa empenhada e a receita arrecadada da
 prestação de contas anual (DCA), ano a ano.

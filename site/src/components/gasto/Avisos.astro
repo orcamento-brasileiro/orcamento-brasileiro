@@ -5,10 +5,9 @@
  * lib/avisos.ts; o levantamento, em docs/levantamento-avisos.md.
  */
 import Termo from "../Termo.astro";
-import { moedaCurta } from "../../lib/formato";
 import {
-  ANOS_SEM_AVISO_EDUCACAO, avisosDe, DADO_DESDE, DADO_DIFERENCA, DADO_ESCALA, DEFICIT_ANOS, DEFICIT_CORTE, MINIMOS,
-  type AvisoDado, type AvisoDeficit, type AvisoMinimo, type Motivo,
+  ANOS_SEM_AVISO_EDUCACAO, avisosDe, DADO_DESDE, DADO_DIFERENCA, DADO_ESCALA, MINIMOS,
+  type AvisoDado, type AvisoMinimo, type Motivo,
 } from "../../lib/avisos";
 
 interface Props {
@@ -28,16 +27,11 @@ const aPropria = mun && !ehDF ? "a própria prefeitura" : "o próprio governo";
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf1.format(v)}%`;
-const nf1fixo = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const NUMEROS = ["", "Um ponto", "Dois pontos", "Três pontos", "Quatro pontos"];
 const lista = (xs: (string | number)[]) => (xs.length < 2 ? String(xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
 
 const minimos = avisos.filter((a): a is AvisoMinimo => a.tipo === "minimo");
-const deficit = avisos.find((a): a is AvisoDeficit => a.tipo === "deficit");
 const dado = avisos.find((a): a is AvisoDado => a.tipo === "dado");
-
-// --- déficit
-const escalaDeficit = deficit ? Math.max(...deficit.anos.map((a) => a.razao)) : 1;
 
 // --- dado
 const soFalta = dado?.anos.every((a) => a.motivos.every((m) => m.tipo === "falta")) ?? false;
@@ -129,37 +123,6 @@ const linhasDado = dado?.anos.map((a) => ({
         );
       })}
 
-      {deficit && (
-        <li class="aviso">
-          <span class="rotulo forte">Contas no vermelho</span>
-          <h3>Gastou mais do que arrecadou por {deficit.anos.length} anos seguidos</h3>
-          <p>
-            De {deficit.anos[0].ano} a {deficit.anos.at(-1)!.ano}, a despesa passou a receita todos os anos.
-            {" "}Em {deficit.anos.at(-1)!.ano}, foram {moedaCurta(deficit.anos.at(-1)!.despesa - deficit.anos.at(-1)!.receita)} a mais.
-          </p>
-          <ol class="anos" aria-label="Quanto a despesa passou a receita, ano a ano">
-            {deficit.anos.map((a) => (
-              <li title={`${a.ano}: despesa de ${moedaCurta(a.despesa)}, receita de ${moedaCurta(a.receita)}`}>
-                <span class="num ano">{a.ano}</span>
-                <span class="trilho"><span class="barra" style={`width:${(a.razao / escalaDeficit) * 100}%`}></span></span>
-                <strong class="num">{nf1fixo.format(a.razao * 100)}%</strong>
-              </li>
-            ))}
-          </ol>
-          <p class="nota-barras">Quanto a despesa passou a receita, em % da receita.</p>
-          <dl>
-            <dt>Regra</dt>
-            <dd>
-              Aparece quando a despesa <Termo id="empenho">empenhada</Termo> passa a receita arrecadada em mais de {nf0.format(DEFICIT_CORTE * 100)}%
-              por pelo menos {DEFICIT_ANOS} anos seguidos, até o último ano entregue. Um ano só não basta: o governo pode usar dinheiro
-              que sobrou de anos anteriores. Parte da despesa também só é paga no ano seguinte, como <Termo id="restos-a-pagar">restos a pagar</Termo>.
-              Anos com aviso sobre o dado não contam.
-            </dd>
-            <dt>Fonte</dt>
-            <dd>Despesa empenhada e receita arrecadada da Declaração de Contas Anuais (DCA), entregue ao Tesouro Nacional pelo SICONFI.</dd>
-          </dl>
-        </li>
-      )}
 
       {dado && (
         <li class="aviso">
@@ -211,11 +174,6 @@ const linhasDado = dado?.anos.map((a) => ({
   .medida .trilho { width: min(320px, 100%); background: var(--areia-clara); }
   .barra { display: block; height: 100%; background: #a3401a; }
   .limite { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--tinta); }
-  .anos { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-width: 520px; }
-  .anos li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 14px; }
-  .anos .ano { color: var(--texto-3); }
-  .anos strong { text-align: right; font-weight: 600; }
-  .nota-barras { font-size: 13px !important; color: var(--texto-3) !important; }
   .anos-dado { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 1.5; color: var(--texto-2); }
   .anos-dado strong { color: var(--tinta); margin-right: 6px; }
   dl { margin: 4px 0 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; font-size: 14px; line-height: 1.5; }

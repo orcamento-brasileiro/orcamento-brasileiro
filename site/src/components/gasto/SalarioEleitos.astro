@@ -81,7 +81,7 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
         {!c && <>O salário dos vereadores <strong>ainda não conseguimos coletar</strong>.</>}
       </p>
     ) : (
-      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}. Estamos trabalhando nisso.</p>
+      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}.</p>
     )}
 
     {(p || c) && (
@@ -107,7 +107,7 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
           <div class="cartao sem">
             <span class="rot">Prefeito e vice</span>
             <strong>Sem dado</strong>
-            <span>Ainda não conseguimos coletar a folha da Prefeitura de {nome}. Estamos trabalhando nisso.</span>
+            <span>Ainda não conseguimos coletar a folha da Prefeitura de {nome}.</span>
           </div>
         )}
         {c ? (
@@ -122,7 +122,7 @@ const temSerie = serie.filter((s) => s.v !== null).length >= 3;
           <div class="cartao sem">
             <span class="rot">Vereadores</span>
             <strong>Sem dado</strong>
-            <span>Ainda não conseguimos coletar a folha da Câmara de {nome}. Estamos trabalhando nisso.</span>
+            <span>Ainda não conseguimos coletar a folha da Câmara de {nome}.</span>
           </div>
         )}
         {completo && (

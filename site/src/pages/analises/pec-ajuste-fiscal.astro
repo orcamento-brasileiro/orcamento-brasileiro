@@ -1,0 +1,620 @@
+---
+/**
+ * Análise preliminar: o pacote fiscal anunciado em 07/12/2026. Os números vêm de lib/analise-pec.ts
+ * (analises/pec-ajuste-fiscal/resultados.json, gravado por `uv run analise-pec-ajuste-fiscal`). Método, limites e
+ * como refazer: analises/pec-ajuste-fiscal/README.md. O texto separa o que o governo diz (a coletiva), o que a lei diz
+ * hoje e o que os dados mostram. Quando o texto da PEC sair, a página precisa ser refeita.
+ */
+import Base from "../../layouts/Base.astro";
+import { ANALISES, dataPorExtenso } from "../../lib/analises";
+import { PEC as d } from "../../lib/analise-pec";
+
+const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
+const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
+---
+
+<Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
+  <div class="wrap analise">
+    <p class="caminho">
+      <a href="/analises">← Análises</a>
+      <span>{dataPorExtenso(analise.data)}</span>
+      <span>{analise.temas.join(" · ")}</span>
+    </p>
+
+    <div class="colunas">
+      <article>
+        <h1>{analise.titulo}</h1>
+
+        <div class="aviso">
+          <p class="rotulo">Análise preliminar</p>
+          <p>
+            O governo anunciou o pacote em uma entrevista, mas o texto da proposta ainda não foi publicado. Aqui conferimos o
+            que foi dito com os números oficiais que já existem. Quando o texto sair, refazemos as contas.
+          </p>
+        </div>
+
+        <div class="resposta">
+          <p class="rotulo">Resposta curta</p>
+          <p>
+            O limite de gasto de 2027 cai {d.limite.corte}, isso é certo. Já a economia é promessa: R$ {d.anunciado.incerto100}{" "}
+            de cada R$ 100 dependem de estimativa do governo ou de voto do Congresso. Se não vier, o aperto cai nas obras, na
+            manutenção e na saúde, que já está no mínimo.
+          </p>
+        </div>
+
+        <p class="texto abre">
+          O governo gasta mais do que arrecada, e a dívida está crescendo. Em {d.coletiva.data.split("-").reverse().join("/")},
+          o Ministério da Fazenda anunciou uma mudança na Constituição para frear o gasto e um projeto para arrecadar mais.
+          Fomos aos números para responder três perguntas: de onde sai o dinheiro, quem aperta se ele não vier, e o que pode
+          dar errado.
+        </p>
+
+        <div class="vozes">
+          <div class="voz-curta">
+            <p class="rotulo">O governo diz</p>
+            <p>
+              Enquanto a dívida subir, o gasto só poderá crescer 1,8% acima da inflação. Isso economiza {d.anunciado.despesa}{" "}
+              em 2027, e mais {d.anunciado.receita} vêm de impostos novos sobre bancos, grandes empresas de internet e
+              investimentos hoje isentos.
+            </p>
+            <a href={d.coletiva.video}>Entrevista de 7 de dezembro de 2026</a>
+          </div>
+          <div class="voz-curta">
+            <p class="rotulo">A lei diz, hoje</p>
+            <p>
+              O gasto cresce 70% do que a arrecadação crescer, entre 0,6% e 2,5% acima da inflação. A saúde e a educação têm
+              um mínimo. Para mudar a Constituição, é preciso o voto de 3 em cada 5 deputados e senadores, duas vezes.
+            </p>
+            <a href={LC200}>Lei Complementar 200, de 2023</a>
+          </div>
+          <div class="voz-curta dados">
+            <p class="rotulo">Os dados mostram</p>
+            <p>
+              A regra já começaria valendo: a dívida subiu em 2025. O corte no limite confere com o projeto de orçamento. As
+              maiores economias, no INSS, no BPC e nas dívidas judiciais, não têm conta pública para conferir.
+            </p>
+            <a href="#refaca">É o que esta página mostra</a>
+          </div>
+        </div>
+
+        <section class="cartoes" aria-label="Os números principais">
+          <div class="cartao">
+            <h2>A regra nova já começaria valendo?</h2>
+            <dl>
+              <dt class="num">Sim</dt>
+              <dd>a dívida foi de <strong>{d.gatilho.de2024}%</strong> para <strong>{d.gatilho.de2025}%</strong> de tudo o que o país produz, de 2024 para 2025</dd>
+              <dt class="num fraco">{d.gatilho.ultimo}%</dt>
+              <dd>em {d.gatilho.ultimoMes}: continua subindo</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>De cada R$ 100 que o governo gasta, quanto dá para cortar?</h2>
+            <dl>
+              <dt class="num">R$ {d.limite.livre100}</dt>
+              <dd>são <strong>gasto livre</strong>: obras, manutenção, pesquisa e as emendas</dd>
+              <dt class="num fraco">R$ {d.limite.obrigatorio100}</dt>
+              <dd>são <strong>obrigatórios</strong>: aposentadorias, salários, saúde e educação mínimas</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>De cada R$ 100 da economia prometida, quanto dá para conferir?</h2>
+            <dl>
+              <dt class="num fraco">R$ {d.anunciado.incerto100}</dt>
+              <dd>dependem de <strong>estimativa do governo</strong> ou de <strong>voto do Congresso</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Se a escola pobre recebe R$ 100 da União pelo FUNDEB, quanto pode virar merenda?</h2>
+            <dl>
+              <dt class="num fraco">até R$ {d.fundeb.maximo100}</dt>
+              <dd>para <strong>merenda e ônibus escolar</strong>, que hoje a União paga por fora</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>O gasto com o BPC cresceu quanto?</h2>
+            <dl>
+              <dt class="num">{d.bpc.vezes} vezes</dt>
+              <dd>de {d.bpc.de2021} em 2021 para <strong>{d.bpc.ate2025}</strong> em 2025</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>A meta de economia do INSS e do BPC é do tamanho de quantos benefícios?</h2>
+            <dl>
+              <dt class="num fraco">1 em {d.bpc.umEm}</dt>
+              <dd>cerca de <strong>{d.bpc.metaBeneficios} BPCs</strong>, se a meta de {d.bpc.meta} viesse só daí</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="parte">
+          <h2>O que foi anunciado</h2>
+          <p class="texto">
+            <strong>O que muda?</strong> Hoje o gasto do governo pode crescer até 2,5% acima da inflação por ano. A proposta cria
+            um freio na Constituição: <strong>se a dívida subir, o máximo cai para 1,8%</strong>. Enquanto o freio estiver
+            ligado, as emendas dos parlamentares, o custeio da máquina e o fundo dos partidos caem 30%.
+          </p>
+          <p class="texto">
+            Outras medidas valem sempre, com ou sem freio: uma meta de economia no INSS e no BPC escrita na Constituição, regras
+            para o juiz conceder benefício, a merenda e o ônibus escolar pagos pelo FUNDEB e uma conferência dos precatórios,
+            as dívidas que o governo perdeu na Justiça, antes de entrarem no orçamento.
+          </p>
+          <p class="texto">
+            Somado, o governo diz que economiza {d.anunciado.despesa} em 2027 e arrecada mais {d.anunciado.receita}: um total
+            de {d.anunciado.total}. De 2027 a 2030, seriam {d.anunciado.despesa4anos} de economia e {d.anunciado.receita4anos}{" "}
+            de imposto novo.
+          </p>
+          <p class="texto">
+            <strong>Não é a mesma coisa que a lei aprovada em novembro?</strong> Não. A Lei Complementar 239 deixa o governo
+            segurar gasto ao longo do ano, se ele quiser. A proposta nova aperta sozinha, já no orçamento, e alcança o que só a
+            Constituição pode mudar: emendas, FUNDEB, precatórios e BPC. O governo diz que as duas juntas levam o gasto a cerca
+            de 1,5% acima da inflação.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>O freio já nasce puxado</h2>
+          <p class="texto">
+            <strong>Quando o freio liga?</strong> Quando a dívida, comparada com tudo o que o país produz, cresce. A conta olha
+            dois anos para trás: para o orçamento de 2027, compara o fim de 2025 com o fim de 2024.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 que o país produz no ano, quanto é a dívida do governo, em dezembro</figcaption>
+            <div class="partes" role="img" aria-label={d.gatilho.anos.map((x) => `${x.ano}: ${x.pct}%`).join("; ")}>
+              {d.gatilho.anos.map((x) => (
+                <>
+                  <span>{x.ano}</span>
+                  <div class="barra"><i class="ruim" style={`width: ${(x.pct / 100) * 100}%`}></i><strong>R$ {String(x.pct).replace(".", ",")}</strong></div>
+                </>
+              ))}
+              <span>{d.gatilho.ultimoMes}</span>
+              <div class="barra"><i class="claro-ruim" style={`width: ${Number(d.gatilho.ultimo.replace(",", "."))}%`}></i><strong>R$ {d.gatilho.ultimo}</strong></div>
+            </div>
+            <p class="nota">Dívida bruta do governo geral (União, estados e municípios), Banco Central.</p>
+          </figure>
+          <p class="texto">
+            A dívida subiu todos os anos desde 2022, e em 2026 continua subindo. Ou seja, o freio liga em 2027 e, nesse ritmo,
+            continua ligado em 2028.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Se a economia não vier, quem aperta?</h2>
+          <p class="texto">
+            <strong>Quanto o limite encolhe?</strong> O projeto de orçamento de 2027 já usa o máximo de hoje, 2,5%: {d.limite.projeto}.
+            Refeito com 1,8%, fica em {d.limite.comPec}. São <strong>{d.limite.corte} a menos</strong>. O governo falou em R$ 17,3
+            bilhões; a diferença é de arredondamento.
+          </p>
+          <p class="texto">
+            Esse corte no limite é certo: está na regra. As economias que deveriam pagar por ele, não. Se elas falharem, o
+            dinheiro sai do único pedaço que dá para mexer de um ano para o outro. De cada R$ 100 do gasto do governo, só R$ {d.limite.livre100}{" "}
+            são livres: obras, estradas, manutenção, bolsas de pesquisa, compra de equipamento e as emendas. Esse pedaço soma{" "}
+            {d.limite.livre} em 2027, e perderia <strong>{d.limite.cortePct}%</strong>.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Cada promessa, conferida</h2>
+          <p class="texto">
+            <strong>Os números do governo batem?</strong> Os pequenos, sim. Os grandes não têm como conferir de fora.
+          </p>
+          <figure>
+            <figcaption>O que o governo disse para 2027 e o que dá para conferir nos números oficiais</figcaption>
+            <div class="rolar">
+              <table class="esq medidas">
+                <thead>
+                  <tr><th scope="col">Medida</th><th scope="col">O governo diz</th><th scope="col">Nos dados</th><th scope="col">Situação</th></tr>
+                </thead>
+                <tbody>
+                  {d.medidas.map((m) => (
+                    <tr>
+                      <th scope="row">{m.nome}{m.gatilho && <small>só com o freio ligado</small>}<small>{m.nota}</small></th>
+                      <td>{m.governo}</td>
+                      <td>{m.dados}</td>
+                      <td class:list={["forte", m.cor]}>{m.situacao}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="nota">
+              Nos dados: projeto de orçamento de 2027 (Informativo das consultorias de orçamento do Congresso) e FNDE. As
+              receitas novas, {d.anunciado.receita}, dependem de o Congresso aprovar o projeto de lei, que também não foi
+              publicado.
+            </p>
+          </figure>
+          <p class="texto">
+            <strong>E os {d.anunciado.total} vão todos para as contas?</strong> Talvez não. Enquanto a dívida subir, metade da
+            economia de gasto pode ir para um fundo de investimento. Se for, o alívio nas contas fica em {d.anunciado.minimo}; se
+            não for, em {d.anunciado.maximo}.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Saúde: no mínimo, e com emenda dentro</h2>
+          <p class="texto">
+            <strong>A saúde e a educação ficam de fora do corte?</strong> Elas têm um mínimo que a Constituição garante. Mas
+            mínimo não é folga. Em 2025 o governo gastou com saúde {d.saude.folga2025} acima do mínimo. No projeto de 2027,{" "}
+            <strong>a saúde está exatamente no mínimo</strong>: {d.saude.programado2027}. A educação está {d.educacao.folga2027}{" "}
+            acima.
+          </p>
+          <p class="texto">
+            <strong>E o que as emendas têm a ver com isso?</strong> Metade das emendas individuais dos parlamentares tem de ir
+            para a saúde, e esse dinheiro conta para o mínimo. No projeto de 2027, são {d.emendas.saude} de emendas dentro da
+            saúde. Se o corte de 30% for igual em todas as emendas, a saúde perde até {d.emendas.corteSaude}.
+          </p>
+          <p class="texto">
+            Como a saúde está no mínimo, o governo teria de repor esse dinheiro com outro gasto. Aí a economia das emendas cai
+            de {d.emendas.corte} para uns <strong>{d.emendas.sobra}</strong>. A não ser que a proposta mude a regra das emendas
+            da saúde, o que só o texto vai dizer.
+          </p>
+          <figure>
+            <figcaption>Quanto o governo gasta acima do mínimo</figcaption>
+            <div class="rolar">
+              <table>
+                <thead>
+                  <tr><th scope="col"></th><th scope="col">2025, o que foi gasto</th><th scope="col">2027, o que está no projeto</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Saúde</th><td>{d.saude.folga2025}</td><td class="forte ruim">nada</td></tr>
+                  <tr><th scope="row">Educação</th><td>{d.educacao.folga2025}</td><td class="forte">{d.educacao.folga2027}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="nota">
+              2025: Ministério da Fazenda e relatório do Ministério da Saúde (os dois números da saúde mudam conforme se conta o
+              que foi pago ou o que foi contratado). 2027: projeto de orçamento. Mínimo da saúde em 2027: {d.saude.minimo2027};
+              da educação: {d.educacao.minimo2027}.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>FUNDEB: a merenda muda de bolso</h2>
+          <p class="texto">
+            <strong>O que é o FUNDEB?</strong> É o fundo que paga a maior parte da educação pública básica: salário de professor,
+            escola, material. Estados e cidades põem dinheiro nele, e a União completa nas redes mais pobres, sobretudo no Norte
+            e no Nordeste. Essa parte da União, a complementação, foi de {d.fundeb.complementacao} em {d.fundeb.ano} e deve
+            chegar a {d.fundeb.complementacao2027} em 2027.
+          </p>
+          <p class="texto">
+            <strong>O que muda?</strong> Hoje a merenda e o ônibus escolar são pagos pela União por fora do FUNDEB, para todas as
+            redes, conforme o número de alunos. Só a merenda custou {d.fundeb.pnae} em {d.fundeb.pnaeAno}. A proposta deixa a
+            União pagar os dois com a complementação do FUNDEB, até {d.fundeb.maximo100}% dela. São {d.fundeb.merenda} por ano.
+          </p>
+          <p class="texto">
+            <strong>"Não estamos tirando R$ 1 do FUNDEB", disse o governo.</strong> É verdade: o fundo continua do mesmo tamanho. Mas
+            o que ele paga aumenta. Se uma rede pobre recebe R$ 100 da União pelo FUNDEB, até R$ {d.fundeb.maximo100} passam a
+            pagar merenda e ônibus, que antes vinham por fora. Sobram menos para professor e escola. E a merenda das redes que não
+            recebem complementação continua tendo de ser paga de algum jeito, o que o texto vai ter de dizer.
+          </p>
+          <p class="texto">
+            Somando a regra nova que manda o FUNDEB gastar {d.fundeb.integralPara}% com escola em tempo integral, em vez de{" "}
+            {d.fundeb.integralDe}% ({d.fundeb.integral} a mais, segundo o governo), uns <strong>{d.fundeb.fixo}</strong> do fundo
+            ganham destino definido em Brasília.
+          </p>
+          <p class="texto">
+            <strong>Por que isso economiza, se o dinheiro é o mesmo?</strong> Porque a complementação do FUNDEB fica fora do limite
+            de gasto, e a merenda fica dentro. Passar a merenda para o FUNDEB abre {d.fundeb.merenda} no limite sem cortar nada no
+            papel. Hoje a lei da educação diz que merenda não conta como gasto de ensino; a proposta vai ter de mudar isso.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>BPC: o pente-fino com meta na Constituição</h2>
+          <p class="texto">
+            <strong>O que é o BPC?</strong> É um salário mínimo por mês, R$ {d.bpc.valor} em 2027, para idosos a partir de 65 anos
+            e pessoas com deficiência de família muito pobre. Não é aposentadoria: não precisa ter contribuído.
+          </p>
+          <p class="texto">
+            <strong>Por que o governo mira nele?</strong> Porque o gasto quase dobrou em quatro anos. Foi de {d.bpc.de2021} em 2021
+            para {d.bpc.ate2025} em 2025. O número de benefícios assistenciais cresceu {d.bpc.cresceu2124}% de 2021 a 2024.
+          </p>
+          <figure>
+            <figcaption>Quanto o governo gastou com o BPC por ano, em R$ bilhões</figcaption>
+            <div class="partes anos" role="img" aria-label={d.bpc.serie.map((x) => `${x.ano}: R$ ${x.txt} bilhões`).join("; ")}>
+              {d.bpc.serie.map((x) => (
+                <>
+                  <span>{x.ano}</span>
+                  <div class="barra"><i class={x.ano >= 2022 ? "ruim" : "neutra"} style={`width: ${x.largura.toFixed(1)}%`}></i><strong>{x.txt}</strong></div>
+                </>
+              ))}
+            </div>
+            <p class="nota">Resultado do Tesouro Nacional, valores de cada ano, sem descontar a inflação.</p>
+          </figure>
+          <p class="texto">
+            <strong>E já está freando?</strong> Em 2025, com as regras novas de cadastro, o número de benefícios quase parou: subiu{" "}
+            {d.bpc.cresceu2025}%. Em 2026 voltou a subir: {d.bpc.cresceu2026}% até {d.bpc.ultimoMes}.
+          </p>
+          <figure>
+            <figcaption>Benefícios assistenciais pagos, em milhões</figcaption>
+            <div class="rolar">
+              <table>
+                <thead><tr>{d.bpc.beneficios.map((x) => <th scope="col">{x.quando}</th>)}</tr></thead>
+                <tbody><tr>{d.bpc.beneficios.map((x) => <td class="forte">{x.milhoes}</td>)}</tr></tbody>
+              </table>
+            </div>
+            <p class="nota">Boletim Estatístico da Previdência Social. Inclui o BPC e a renda mensal vitalícia, que está acabando.</p>
+          </figure>
+          <p class="texto">
+            <strong>O que a proposta faz?</strong> Escreve na Constituição uma meta de economia no INSS e no BPC: {d.bpc.meta} em
+            2027, com combate a fraude, revisão de benefícios e menos atrasados pagos. É só {d.bpc.parteInss}% do que o INSS gasta.
+            Mas, se viesse toda do BPC, seriam uns <strong>{d.bpc.metaBeneficios} benefícios cortados, 1 em cada {d.bpc.umEm}</strong>.
+            A meta mistura INSS e BPC, então isso é só para dar a escala.
+          </p>
+          <p class="texto">
+            O governo diz que a mesma linha de trabalho economizou {d.bpc.economia2026} em 2026. Esse número é a diferença entre o
+            que ele previu gastar no começo do ano e o que prevê agora. Quando a previsão inicial é alta, qualquer revisão parece
+            economia.
+          </p>
+          <h3>O que aconteceu nas outras vezes</h3>
+          <div class="rolar">
+            <table class="esq">
+              <thead><tr><th scope="col">Quando</th><th scope="col">O que se prometeu</th><th scope="col">O que se sabe</th></tr></thead>
+              <tbody>
+                {d.pentes.map((p) => (
+                  <tr>
+                    <th scope="row">{p.quando}<small>{p.o_que}</small></th>
+                    <td>{p.prometido}</td>
+                    <td>{p.aconteceu} <span class="links">{p.fontes.map((u, i) => <a href={u}>[{i + 1}]</a>)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="texto">
+            <strong>Então pente-fino não funciona?</strong> Funciona para cancelar benefícios: em 2016–2018, quase 8 em cada 10
+            revisados foram cortados. O que nunca apareceu foi a conta completa: quanto voltou pela Justiça, quanto custou o bônus
+            pago a quem revisa, e quantos tinham direito. Em 2025, a maior parte da economia esperada viria de cadastro
+            desatualizado, não de fraude comprovada.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Precatórios: a conta pode só mudar de ano</h2>
+          <p class="texto">
+            <strong>O que são precatórios?</strong> São as dívidas que o governo perdeu na Justiça e tem de pagar. O projeto de
+            2027 prevê {d.precatorios.projeto} delas, mais {d.precatorios.rpv} das pequenas. O governo quer que o Conselho Nacional
+            de Justiça confira cada uma antes de entrar no orçamento, e espera economizar {d.precatorios.prometido} por ano.
+          </p>
+          <p class="texto">
+            Seria como achar erro em <strong>R$ {d.precatorios.de100} de cada R$ 100</strong> de precatórios. O governo não mostrou
+            de onde vem esse número. E os precatórios já ficam fora do limite de gasto: mesmo que a economia venha, ela não abre
+            espaço para o 1,8%. Se a conferência só atrasar o pagamento, a dívida não some: vai para o ano seguinte, corrigida.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Os riscos</h2>
+          <p class="texto"><strong>O que pode dar errado?</strong> Seis coisas, da mais provável para a menos:</p>
+          <ul class="limites grande">
+            <li>
+              <strong>A economia não vir e o aperto cair no gasto livre.</strong> O limite menor é certo; {d.anunciado.incerto} da
+              economia não é. Sobra para obras, manutenção de estradas, universidades e pesquisa, que perderiam até {d.limite.cortePct}%.
+            </li>
+            <li>
+              <strong>Gente com direito perder o BPC.</strong> Com uma meta em reais na Constituição, a pressão é cumprir o número.
+              Quem mais sofre com papelada é o idoso sozinho, a pessoa com deficiência e quem mora longe de uma agência.
+            </li>
+            <li>
+              <strong>A saúde ficar abaixo do mínimo, ou a reposição comer a economia.</strong> Com a saúde no mínimo, cada real de
+              emenda cortada ali tem de ser reposto. Ou o corte é menor do que parece, ou a regra das emendas muda.
+            </li>
+            <li>
+              <strong>As redes de ensino pobres ficarem com menos para professor.</strong> Até {d.fundeb.merenda} por ano saem da parte
+              do FUNDEB que vai só para elas.
+            </li>
+            <li>
+              <strong>O Congresso não aprovar a parte dele.</strong> As emendas são dos parlamentares, e os impostos novos dependem
+              de voto. No pacote de 2024, o Congresso tirou parte das regras do BPC, e a Fazenda baixou a economia esperada delas
+              pela metade.
+            </li>
+            <li>
+              <strong>O fundo de investimento ficar com metade.</strong> Se for usado, o alívio nas contas cai de {d.anunciado.maximo}{" "}
+              para {d.anunciado.minimo}.
+            </li>
+          </ul>
+        </section>
+
+        <section class="parte">
+          <h2>Por que desconfiar, e o que o pacote tem de sólido</h2>
+          <p class="texto">
+            <strong>Por que desconfiar?</strong> Porque as três maiores economias, INSS e BPC, Justiça e precatórios, são números do
+            governo sem a conta aberta. Porque os pentes-finos anteriores prometeram e nunca mostraram o resultado líquido. E
+            porque a economia de 2026 que serve de exemplo é uma diferença entre duas previsões, não um gasto que caiu.
+          </p>
+          <p class="texto">
+            <strong>O que é sólido?</strong> O freio é ligado pela dívida, e não por escolha do governo de plantão. O corte no
+            limite, nas emendas e no fundo dos partidos confere com o projeto de orçamento. E o argumento do governo tem base: se a
+            dívida parar de subir, os juros tendem a cair, e os juros são o maior gasto que não entra no limite, {d.juros}{" "}
+            previstos para 2027.
+          </p>
+        </section>
+
+        <section class="caixa">
+          <h2>O que ainda não dá para dizer</h2>
+          <ul class="limites">
+            <li><strong>Se as economias vão acontecer.</strong> INSS, BPC, Justiça e precatórios são estimativas do governo, sem cálculo publicado.</li>
+            <li><strong>O que é "custeio da máquina".</strong> O governo não deu o valor, e sem o texto não se sabe se inclui manutenção de estradas ou funcionamento de universidades.</li>
+            <li><strong>Quanto cada rede de ensino perde.</strong> Depende de como a merenda vai entrar no FUNDEB.</li>
+            <li><strong>Se o corte das emendas atinge a saúde.</strong> Supomos que o corte seja igual em todas as emendas; o texto pode mudar isso.</li>
+            <li><strong>Os números da saúde e da educação de 2025.</strong> Vêm de resumos do Ministério da Fazenda e do Ministério da Saúde: o relatório completo da União ainda não está na base do Tesouro.</li>
+          </ul>
+        </section>
+
+        <section class="caixa clara">
+          <h2>O que conferir quando o texto sair</h2>
+          <ol class="limites">
+            <li>O corte de 30% das emendas mexe na regra que manda metade das emendas individuais para a saúde?</li>
+            <li>O que entra em "custeio da máquina"?</li>
+            <li>Como a merenda passa a contar no FUNDEB? A parte da União continua indo só para as redes mais pobres?</li>
+            <li>A meta do INSS e do BPC tem algum limite, como valer só para fraude comprovada? O bônus pago por revisão continua?</li>
+            <li>O corte de 20% nos benefícios de imposto alcança o imposto novo da reforma tributária?</li>
+            <li>Quem escolhe os projetos do fundo de investimento?</li>
+          </ol>
+        </section>
+      </article>
+
+      <aside aria-label="Refazer esta análise">
+        <div class="lado principal" id="refaca">
+          <p class="rotulo">Refaça esta análise</p>
+          <p>Não precisa acreditar na gente. As contas, os dados e o passo a passo estão abertos. Quem quiser pode refazer tudo.</p>
+          <a class="botao-linha" href={analise.github}>Ver como foi feita, no GitHub →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">No site</p>
+          <a href="/regra-fiscal">Como funciona o limite de gasto →</a>
+          <a href="/gastos-obrigatorios">O que o governo é obrigado a pagar →</a>
+          <a href="/divida">Por que a dívida cresce →</a>
+          <a href="/previsoes">O projeto de orçamento costuma acertar? →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Fontes</p>
+          <ul>
+            <li><a href={d.coletiva.video}>Entrevista do governo</a>, 7 de dezembro de 2026: {d.coletiva.quem}.</li>
+            <li><a href={d.fontes.ploa_2027}>Informativo das consultorias de orçamento</a> sobre o projeto de orçamento de 2027.</li>
+            <li>Tesouro Nacional: gasto com o BPC e com o FUNDEB por ano.</li>
+            <li>Previdência Social: benefícios assistenciais pagos por mês.</li>
+            <li>Banco Central: a dívida do governo.</li>
+            <li><a href={d.fontes.pnae}>FNDE</a>: a merenda de {d.fundeb.pnaeAno}.</li>
+            <li>Saúde e educação de 2025: <a href={d.fontes.pisos_2025[1]}>Ministério da Saúde</a> e resumos do Ministério da Fazenda.</li>
+            <li>Dados até {d.gatilho.ultimoMes}.</li>
+          </ul>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Achou um erro?</p>
+          <p>
+            <a href="https://github.com/orcamento-brasileiro/orcamento-brasileiro/issues">Avise a gente.</a> A conta é
+            aberta justamente para alguém conferir.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .analise { padding-top: 36px; padding-bottom: 88px; }
+  .caminho { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-3); }
+  .caminho a { font-weight: 600; }
+  .colunas { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 0 56px; align-items: start; }
+  article { min-width: 0; max-width: 820px; }
+  h1 { font-size: 48px; line-height: 1.08; }
+  .texto { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-2); }
+  .texto strong { color: var(--tinta); }
+  .texto.abre { margin-top: 24px; }
+  .rotulo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .resposta { margin-top: 28px; padding: 22px 24px; background: var(--tinta); color: var(--papel); display: flex; flex-direction: column; gap: 10px; }
+  .resposta .rotulo { color: #8fc1a3; }
+  .resposta p:last-child { margin: 0; font-family: var(--serifa); font-size: 23px; line-height: 1.4; }
+
+  .vozes { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 28px; }
+  .voz-curta { border-top: 1px solid var(--regra); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .voz-curta .rotulo { color: var(--texto-3); }
+  .voz-curta p:not(.rotulo) { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .voz-curta a { font-size: 13px; }
+  .voz-curta.dados { border-top: 2px solid var(--verde); padding-top: 11px; }
+  .voz-curta.dados .rotulo { color: var(--verde); }
+
+  .cartoes { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 32px; }
+  .cartao { border-top: 2px solid var(--tinta); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .cartao h2 { font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+  .cartao strong { color: var(--tinta); }
+  .cartao dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+  .cartao dt { font-family: var(--serifa); font-weight: 700; font-size: 32px; line-height: 1; color: var(--verde); white-space: nowrap; }
+  .cartao dt.menor { font-size: 24px; white-space: normal; }
+  .cartao dt.fraco { color: #a8461f; }
+  .cartao dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--texto-2); }
+
+  .parte { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; }
+  .parte h2, .caixa h2 { font-size: 30px; line-height: 1.2; }
+  figure { margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  figcaption { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .nota { margin: 0; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+
+  .rolar { overflow-x: auto; }
+  table { width: 100%; min-width: 440px; border-collapse: collapse; border-top: 1px solid var(--tinta); font-size: 15px; }
+  thead th { padding: 6px 0 6px 10px; font-size: 12px; font-weight: 600; color: var(--texto-3); text-align: right; vertical-align: bottom; }
+  thead th:first-child { padding-left: 0; text-align: left; }
+  tbody th, tbody td { padding: 8px 0 8px 10px; border-bottom: 1px solid var(--regra); text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+  tbody th { padding-left: 0; text-align: left; font-weight: 400; color: var(--tinta); }
+  tbody th small { display: block; font-size: 12px; color: var(--texto-3); }
+  table.esq thead th, table.esq tbody td { text-align: left; }
+  td.forte { font-weight: 700; color: var(--tinta); }
+  td.bom { color: var(--verde); }
+  td.ruim { color: #a8461f; }
+  td.meio { color: var(--texto-3); }
+
+  /* As barras: comprimento proporcional ao número ao lado. */
+  .grupos { display: flex; flex-direction: column; gap: 14px; }
+  .grupo { display: flex; flex-direction: column; gap: 6px; }
+  .grupo p { margin: 0; font-size: 14px; color: var(--texto-2); }
+  .grupo p strong { color: var(--tinta); }
+  .barra { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tinta); }
+  .barra i { display: block; height: 18px; flex: none; }
+  i.neutra { background: #c3bba7; }
+  i.bom { background: var(--verde); }
+  i.claro { background: #9cc5ae; }
+  i.ruim { background: #a8461f; }
+  .partes { display: grid; grid-template-columns: minmax(120px, 230px) minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 14px; color: var(--texto-2); }
+  .partes .barra i { height: 20px; }
+
+  .caixa { margin-top: 56px; padding: 24px; background: #efeadf; display: flex; flex-direction: column; gap: 14px; }
+  .caixa h2 { font-size: 26px; }
+  .limites { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .limites.grande { font-size: 17px; line-height: 1.6; }
+  .limites strong { color: var(--tinta); }
+
+  aside { display: flex; flex-direction: column; gap: 24px; margin-top: 4px; position: sticky; top: 24px; }
+  .lado { border-top: 1px solid var(--regra); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .lado.principal { border-top: 2px solid var(--verde); gap: 12px; }
+  .lado.principal .rotulo { color: var(--verde); }
+  .lado.principal p:not(.rotulo) { font-size: 14px; color: var(--texto-2); }
+  .lado p { margin: 0; }
+  .lado ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .botao-linha {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+    border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 14px;
+  }
+  .botao-linha:hover { background: var(--tinta); color: var(--papel); }
+
+  .aviso { margin-top: 24px; padding: 14px 18px; border-left: 4px solid #a8461f; background: #f6e9df; display: flex; flex-direction: column; gap: 6px; }
+  .aviso .rotulo { color: #a8461f; }
+  .aviso p:last-child { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .parte h3 { margin: 14px 0 0; font-family: var(--sans); font-size: 17px; font-weight: 700; }
+  i.claro-ruim { background: #d9a58c; }
+  .barra strong { white-space: nowrap; }
+  .partes.anos { grid-template-columns: 56px minmax(0, 1fr); }
+  table.medidas tbody th small, table.esq tbody th small { margin-top: 2px; }
+  table.medidas td:nth-child(2), table.medidas td:nth-child(3) { white-space: nowrap; }
+  .links { white-space: nowrap; font-size: 12px; }
+  .links a { margin-right: 4px; }
+  .caixa.clara { margin-top: 24px; background: transparent; border: 1px solid var(--regra); }
+
+  @media (max-width: 980px) {
+    .colunas { grid-template-columns: minmax(0, 1fr); gap: 48px 0; }
+    aside { position: static; max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .analise { padding-top: 24px; padding-bottom: 56px; }
+    h1 { font-size: 31px; line-height: 1.12; }
+    .resposta { padding: 18px; }
+    .resposta p:last-child { font-size: 19px; }
+    .texto { font-size: 16px; }
+    .parte { margin-top: 44px; }
+    .parte h2 { font-size: 25px; }
+    .caixa { margin-top: 44px; padding: 18px; }
+    .caixa h2 { font-size: 23px; }
+    .cartao dl { grid-template-columns: max-content minmax(0, 1fr); }
+    .cartao dt { font-size: 26px; }
+    .cartao dt.menor { font-size: 20px; }
+    .partes { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    table { min-width: 0; font-size: 14px; }
+    thead th { font-size: 11px; }
+    thead th:not(:first-child), tbody td { padding-left: 6px; }
+    .partes .barra { margin-bottom: 8px; }
+    .partes.anos { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 8px; }
+    .partes.anos .barra { margin-bottom: 0; }
+    table.medidas td:nth-child(2), table.medidas td:nth-child(3) { white-space: normal; }
+  }
+</style>

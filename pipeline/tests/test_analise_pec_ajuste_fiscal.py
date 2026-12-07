@@ -1,0 +1,59 @@
+"""A análise preliminar do pacote fiscal (analise_pec_ajuste_fiscal.py): as contas, com números pequenos."""
+
+from __future__ import annotations
+
+import unittest
+
+from orcamento_pipeline import analise_pec_ajuste_fiscal as ap
+
+PLOA = {
+    "limite_2027": 1025.0, "discricionarias_executivo": 80.0, "emendas_impositivas": 20.0, "parte_discricionaria_pct": 9.0,
+    "emendas_individuais": 10.0, "emendas_bancada": 6.0, "emendas_comissao_teto": 4.0, "fundo_partidario": 1.0,
+    "saude_minimo": 100.0, "saude_programado": 100.0, "saude_emendas": 10.0, "saude_emendas_individuais": 5.0,
+    "educacao_minimo": 50.0, "educacao_conta_para_minimo": 52.0, "precatorios": 30.0, "rpv": 20.0, "inss": 800.0,
+    "salario_minimo": 1000,
+}
+PISOS = {"saude_minimo": 90.0, "saude_pago": 93.0, "saude_empenhado": 94.0, "educacao_minimo": 40.0, "educacao_aplicado": 44.0}
+
+
+class Contas(unittest.TestCase):
+    def test_gatilho_compara_dezembros(self):
+        divida = {"meses": ["2024-12", "2025-06", "2025-12", "2026-03"], "dbgg_pib": [70.0, 71.0, 72.0, 71.5]}
+        g = ap.gatilho(divida)
+        self.assertTrue(g["ligado_em_2027"])
+        self.assertFalse(g["subindo_em_2026"])
+        self.assertEqual(g["ultimo_mes"], "2026-03")
+
+    def test_limite_refaz_o_crescimento_real(self):
+        # 1.025 com 2,5% → 1.018 com 1,8%: 7 a menos, sobre 100 de gasto livre.
+        lim = ap.limite(PLOA, 1.8, 2.5, 1.5)
+        self.assertEqual(lim["com_pec_bi"], 1018.0)
+        self.assertEqual(lim["corte_bi"], 7.0)
+        self.assertEqual(lim["corte_no_gasto_livre_pct"], 7.0)
+        self.assertEqual(lim["corte_com_lc239_bi"], 10.0)
+
+    def test_corte_das_emendas_tira_da_saude(self):
+        em = ap.emendas_e_saude(PLOA, PISOS)
+        self.assertEqual(em["emendas_bi"], 20.0)
+        self.assertEqual(em["corte_bi"], 6.0)
+        self.assertEqual(em["corte_na_saude_bi"], 3.0)
+        self.assertEqual(em["economia_se_repuser_bi"], 3.0)
+        self.assertEqual(em["saude"]["folga_2025_bi"], [3.0, 4.0])
+        self.assertEqual(em["saude"]["folga_2027_bi"], 0.0)
+        self.assertEqual(em["educacao"]["folga_2027_bi"], 2.0)
+
+    def test_bpc_escala_da_meta(self):
+        gasto = {"anos": [2021, 2024, 2025], "bi": {"bpc": [60.0, 100.0, 110.0]},
+                 "previdencia": {"serie": [["2021-12", 0, 0, 4_000_000], ["2024-12", 0, 0, 5_000_000],
+                                           ["2025-12", 0, 0, 5_100_000], ["2026-06", 0, 0, 5_200_000]]}}
+        col = {"medidas": [{"id": "inss_bpc", "bi": 1.2}]}
+        b = ap.bpc(gasto, PLOA, col)
+        # R$ 1,2 bi / (R$ 1.000 × 12) = 100 mil benefícios; 5,2 milhões / 100 mil = 1 em cada 52.
+        self.assertEqual(b["meta_equivale_beneficios"], 100_000)
+        self.assertEqual(b["meta_um_em_cada"], 52)
+        self.assertEqual(b["cresceu_2021_2024_pct"], 25.0)
+        self.assertEqual(b["cresceu_2025_pct"], 2.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -27,6 +27,7 @@ import OrigemDoDinheiroCidade from "../../../components/gasto/OrigemDoDinheiroCi
 import EscolasCidade from "../../../components/gasto/EscolasCidade.astro";
 import SaudeUnidades from "../../../components/gasto/SaudeUnidades.astro";
 import SaudeInternacoes from "../../../components/gasto/SaudeInternacoes.astro";
+import SalarioEleitos from "../../../components/gasto/SalarioEleitos.astro";
 import DestinoDinheiro from "../../../components/gasto/DestinoDinheiro.astro";
 import ObrasParadasCidade from "../../../components/obras/ObrasParadasCidade.astro";
 import NestaPagina, { type GrupoDaPagina } from "../../../components/NestaPagina.astro";
@@ -79,6 +80,7 @@ const parcial = temDados ? await parcialDe(c, "mun") : null;
 const P: Record<string, string> = {
   "areas": "Para onde vai o dinheiro?",
   "com-o-que": `Com o que ${pref} gasta?`,
+  "salarios": "Quanto ganham o prefeito e os vereadores?",
   "contratos": "Quantos contratos a prefeitura assinou?",
   "precos": "A prefeitura paga caro pelos remédios?",
   "pagamentos": "Para quem a prefeitura pagou?",
@@ -116,7 +118,7 @@ const P: Record<string, string> = {
 // "Como está a cidade" só existe com contas e fora do DF: sem ele, os outros não pulam um número.
 const comoEsta = temDados && !ehDF;
 const SUMARIO: GrupoDaPagina[] = ([
-  ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", "contratos", "precos", "pagamentos", "sem-licitacao"]],
+  ["em-que-gasta", "Em que gasta", ["areas", "com-o-que", ...(ehDF ? [] : ["salarios"]), "contratos", "precos", "pagamentos", "sem-licitacao"]],
   ...(comoEsta ? [["como-esta", "Como está a cidade", ["educacao", "destino-educacao", "escolas", "saude", "destino-saude", "postos", "internacoes", "seguranca", "saneamento"]]] : []),
   ["contas", "As contas fecham", ["receitas", "divida", "pessoal", "previdencia", "capag", "ano-atual"]],
   ["de-fora", "O que vem de fora", ["origem", "emendas", "emendas-estaduais", "estado-aqui", "federal-aqui", "obras-paradas"]],
@@ -173,6 +175,7 @@ const descricao = temDados
     {ctx && <h2 class="grupo-pagina" id="em-que-gasta" data-grupo="em-que-gasta">{rotulo("em-que-gasta")}</h2>}
     {ctx && <Bloco id="areas" pergunta={P["areas"]}><div class="ficha" data-parte="areas" set:html={areasHtml(ctx)} /></Bloco>}
     {ctx && <Bloco id="com-o-que" pergunta={P["com-o-que"]}><div class="ficha" data-parte="natureza" set:html={contasHtml(ctx, "natureza")} /></Bloco>}
+    {!ehDF && <Bloco id="salarios" pergunta={P["salarios"]} soPadrao="o salário do prefeito e dos vereadores"><SalarioEleitos cidade={c} faixa={faixa} /></Bloco>}
     {temDados && !ehDF && <Bloco id="contratos" pergunta={P["contratos"]} soPadrao="os contratos"><ContratosResultado cidade={c} quem={quem} /></Bloco>}
     {temDados && !ehDF && <Bloco id="precos" pergunta={P["precos"]} soPadrao="o preço dos remédios"><PrecosRemedios ibge={c.ibge} quem={quem} uf={c.uf} /></Bloco>}
     {temDados && !ehDF && <Bloco id="pagamentos" pergunta={P["pagamentos"]} soPadrao="para quem a prefeitura pagou"><PagamentosCidade cidade={c} quem={quem} /></Bloco>}

@@ -201,6 +201,9 @@ fila_cidades() {
   pipe pode-falhar "Postos e hospitais" unidades-saude --sem-baixar
   # Internações dos moradores (SIH/SUS, ~10 GB por ano lidos à mão: uv run internacoes); aqui só a cópia de referência.
   pipe pode-falhar "Internações dos moradores" internacoes --sem-baixar
+  # Salário do prefeito e dos vereadores (folha de cada prefeitura e Câmara, lida pelos robôs de folha_municipal à mão:
+  # uv run folha-municipal coletar … && publicar && folha-municipal-site); aqui só a cópia de referência.
+  pipe pode-falhar "Salário dos eleitos municipais" folha-municipal-site --sem-baixar
   # Para quem vai o dinheiro da saúde e da educação (MSC do SICONFI, ~3 h a 1 consulta por segundo): carga à mão
   # (uv run saude-entidades); aqui só a cópia de referência.
   pipe pode-falhar "Saúde e educação: para quem vai" saude-entidades --sem-baixar

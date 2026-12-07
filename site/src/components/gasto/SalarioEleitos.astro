@@ -1,0 +1,308 @@
+---
+/**
+ * Quanto ganham o prefeito, o vice e os vereadores (lib/salario-eleitos.ts): o salário típico de cada cargo, quem
+ * recebe quanto no último mês publicado, a comparação com as cidades da mesma faixa de população e o mês a mês do
+ * prefeito. A fonte (o link da folha no portal de cada órgão) fica à vista. Quando falta a folha de um dos órgãos, a
+ * página só diz que ainda não conseguimos coletar, sem o motivo técnico.
+ */
+import { nomeDoCadastro } from "../../lib/formato";
+import { comparar, docSalarios, mesCurto, mesExtenso, ROTULOS, salariosDe, type Comparacao } from "../../lib/salario-eleitos";
+import type { Cidade } from "../../lib/cidades";
+
+interface Props {
+  cidade: Cidade;
+  /** "de 50 a 100 mil moradores", "com até 5 mil moradores" (a faixa de população da página) */
+  faixa: string | null;
+}
+const { cidade, faixa } = Astro.props;
+const doc = docSalarios;
+const { p, c } = salariosDe(cidade);
+const nome = cidade.nome;
+
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nfMi = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r0 = (v: number) => `R$ ${nf0.format(Math.round(v))}`;
+const r2 = (v: number) => `R$ ${nf2.format(v)}`;
+const grande = (v: number) => (v >= 1e6 ? `R$ ${nfMi.format(v / 1e6)} ${v >= 2e6 ? "milhões" : "milhão"}` : `R$ ${nf0.format(Math.round(v / 1000))} mil`);
+const data = (iso: string) => iso.split("-").reverse().join("/");
+
+// "o prefeito" ou "a prefeita", só quando o próprio portal escreve o cargo no feminino.
+const prefeita = p?.pessoas.some((x) => x[1] === "pa") ?? false;
+const oPrefeito = prefeita ? "a prefeita" : "o prefeito";
+const doPrefeito = prefeita ? "da prefeita" : "do prefeito";
+const nomePrefeito = p?.pessoas.find((x) => x[1] === "p" || x[1] === "pa")?.[0] ?? null;
+const nomeVice = p?.pessoas.find((x) => x[1] === "v")?.[0] ?? null;
+
+// O total dos 12 meses só com as duas folhas completas na janela.
+const completo = !!(p && c && doc && p.meses === doc.meses.length && c.meses === doc.meses.length);
+const total = completo ? p!.total + c!.total : 0;
+const eleitos = (p?.pessoas.length ?? 0) + (c?.pessoas.length ?? 0);
+
+// A lista: prefeitura e Câmara, no último mês de cada uma.
+const pessoas = [...(p?.pessoas ?? []), ...(c?.pessoas ?? [])];
+const mesmoMes = !p || !c || p.ate === c.ate;
+const tituloLista = !(p ?? c) ? "" : mesmoMes ? `Quem recebe quanto, em ${mesExtenso((p ?? c)!.ate)}` : "Quem recebe quanto, no último mês publicado";
+
+// A fonte: os meses de uma ponta à outra e a coleta mais recente.
+const orgaos = [p && { nome: "Prefeitura", o: p }, c && { nome: "Câmara", o: c }].filter(Boolean) as { nome: string; o: { link: string; de: string; ate: string; coleta: string } }[];
+const de = orgaos.map((x) => x.o.de).sort()[0];
+const ate = orgaos.map((x) => x.o.ate).sort().at(-1);
+const coleta = orgaos.map((x) => x.o.coleta).sort().at(-1);
+const quemPublica = p && c ? `pela Prefeitura e pela Câmara de ${nome} no portal de transparência de cada uma` : p ? `pela Prefeitura de ${nome} no portal de transparência` : `pela Câmara de ${nome} no portal de transparência`;
+
+// É muito ou pouco: a barra vai de zero ao dobro da mediana (a mediana fica no meio).
+const cmpP = p ? comparar(cidade, "prefeito", p.prefeito) : null;
+const cmpC = c ? comparar(cidade, "vereador", c.vereador) : null;
+const largura = (v: number, k: Comparacao) => `${Math.min(100, (100 * v) / (2 * k.mediana)).toFixed(1)}%`;
+const posicao = (k: Comparacao) => (k.menor <= k.n / 2 ? `${k.menor}º menor` : k.maior === 1 ? "o maior" : `${k.maior}º maior`);
+
+// Mês a mês: o bruto do prefeito; R$ 0 e meses sem a linha dele à parte; os meses bem acima do típico, explicados.
+const serie = p && doc ? doc.meses.map((m, i) => ({ m, v: p.serie[i] })) : [];
+const topo = Math.max(p?.prefeito ?? 0, ...serie.map((s) => s.v ?? 0)) || 1;
+const zeros = serie.filter((s) => s.v === 0);
+const faltam = serie.filter((s, i) => s.v === null && i > serie.findIndex((x) => x.v !== null) && serie.slice(i).some((x) => x.v !== null));
+const acima = serie.filter((s) => p && s.v !== null && s.v > 1.3 * p.prefeito);
+const lista = (ms: { m: string }[]) => {
+  const t = ms.map((s) => mesExtenso(s.m));
+  return t.length > 1 ? `${t.slice(0, -1).join(", ")} e ${t.at(-1)}` : t[0];
+};
+const temSerie = serie.filter((s) => s.v !== null).length >= 3;
+---
+
+{doc && cidade.ibge !== 53 && (
+  <section class="sal">
+    <h2>Quanto ganham o prefeito e os vereadores?</h2>
+    {p || c ? (
+      <p class="resposta">
+        {p && <>{oPrefeito[0].toUpperCase() + oPrefeito.slice(1)} recebe <strong>{r2(p.prefeito)}</strong> brutos por mês{p.vice ? <>; o vice, {r2(p.vice)}</> : null}. </>}
+        {c && <>Cada vereador recebe <strong>{r2(c.vereador)}</strong>{p ? "" : " brutos por mês"}{c.presidente ? <>; o presidente da Câmara, {r2(c.presidente)}</> : null}. </>}
+        {!p && <>O salário {doPrefeito} <strong>ainda não conseguimos coletar</strong>.</>}
+        {!c && <>O salário dos vereadores <strong>ainda não conseguimos coletar</strong>.</>}
+      </p>
+    ) : (
+      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}. Estamos trabalhando nisso.</p>
+    )}
+
+    {(p || c) && (
+      <div class="cartoes">
+        {p ? (
+          <>
+            <div class="cartao">
+              <span class="rot">{prefeita ? "Prefeita" : "Prefeito"}</span>
+              <strong>{r0(p.prefeito)}</strong>
+              <span>por mês, bruto</span>
+              {nomePrefeito && <span class="quem">{nomeDoCadastro(nomePrefeito)}</span>}
+            </div>
+            {p.vice && (
+              <div class="cartao">
+                <span class="rot">Vice-prefeito</span>
+                <strong>{r0(p.vice)}</strong>
+                <span>por mês, bruto</span>
+                {nomeVice && <span class="quem">{nomeDoCadastro(nomeVice)}</span>}
+              </div>
+            )}
+          </>
+        ) : (
+          <div class="cartao sem">
+            <span class="rot">Prefeito e vice</span>
+            <strong>Sem dado</strong>
+            <span>Ainda não conseguimos coletar a folha da Prefeitura de {nome}. Estamos trabalhando nisso.</span>
+          </div>
+        )}
+        {c ? (
+          <div class="cartao">
+            <span class="rot">Cada vereador</span>
+            <strong>{r0(c.vereador)}</strong>
+            <span>por mês, bruto · {c.vereadores} {c.vereadores === 1 ? "vereador" : "vereadores"}</span>
+            {c.presidente ? <span class="quem">Presidente da Câmara: {r0(c.presidente)}</span>
+              : c.maior ? <span class="quem">Alguns recebem mais: até {r0(c.maior)}</span> : null}
+          </div>
+        ) : (
+          <div class="cartao sem">
+            <span class="rot">Vereadores</span>
+            <strong>Sem dado</strong>
+            <span>Ainda não conseguimos coletar a folha da Câmara de {nome}. Estamos trabalhando nisso.</span>
+          </div>
+        )}
+        {completo && (
+          <div class="cartao total">
+            <span class="rot">Os {eleitos} eleitos, em 12 meses</span>
+            <strong>{grande(total)}</strong>
+            <span>{r2(total / cidade.pop)} por morador por ano · {nf0.format((100 * c!.total) / total)}% disso é da Câmara</span>
+          </div>
+        )}
+      </div>
+    )}
+
+    {(p || c) && (
+      <div class="grade">
+        <div class="col-lista">
+          <h3>{tituloLista}</h3>
+          <div class="tabela" data-lista-longa="Ver os {n} eleitos">
+            <div class="linha cab" role="row"><span>Nome</span><span class="cargo">Cargo</span><span class="d">Bruto</span><span class="d">Líquido</span></div>
+            {pessoas.map((x) => (
+              <div class="linha" role="row">
+                <span class="nome">{nomeDoCadastro(x[0])}<small class="cargo-celular">{ROTULOS[x[1]]}</small></span>
+                <span class="cargo">{ROTULOS[x[1]]}</span>
+                <span class="d forte">{r2(x[2])}</span>
+                <span class="d">{x[3] === null ? "—" : r2(x[3])}</span>
+              </div>
+            ))}
+          </div>
+          {!mesmoMes && <p class="nota-lista">Prefeitura: {mesExtenso(p!.ate)} · Câmara: {mesExtenso(c!.ate)}.</p>}
+          <p class="menor">
+            O bruto é o salário antes dos descontos. O líquido muda de pessoa para pessoa por causa do imposto de renda, da
+            previdência e de descontos pessoais, como empréstimo consignado.
+          </p>
+          <div class="fonte-folha">
+            <p><strong>Fonte:</strong> folha de pagamento publicada {quemPublica}.</p>
+            <p class="links">{orgaos.map((x) => x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">Folha da {x.nome} ↗</a> : null)}</p>
+            <p class="meses">Meses: {mesExtenso(de)} a {mesExtenso(ate!)} · coletado em {data(coleta!)}</p>
+          </div>
+        </div>
+
+        {(cmpP || cmpC) && (
+          <div class="col-cmp">
+            <h3>É muito ou pouco?</h3>
+            <p>Perto das cidades {faixa ?? "do mesmo tamanho"} com o salário coletado:</p>
+            {cmpP && (
+              <div class="cmp">
+                <span class="cmp-rot">{prefeita ? "Prefeita" : "Prefeito"}</span>
+                <div class="trilho"><span class="barra" style={`width:${largura(p!.prefeito, cmpP)}`} /><i class="meio" /></div>
+                <div class="cmp-leg"><span>{nome}: {r0(p!.prefeito)}</span><span>metade ganha mais de {r0(cmpP.mediana)}</span></div>
+                <p>É o <strong>{posicao(cmpP)}</strong> salário de prefeito entre {cmpP.n} cidades.</p>
+              </div>
+            )}
+            {cmpC && (
+              <div class="cmp">
+                <span class="cmp-rot">Vereador</span>
+                <div class="trilho"><span class="barra" style={`width:${largura(c!.vereador, cmpC)}`} /><i class="meio" /></div>
+                <div class="cmp-leg"><span>{nome}: {r0(c!.vereador)}</span><span>metade ganha mais de {r0(cmpC.mediana)}</span></div>
+                <p>É o <strong>{posicao(cmpC)}</strong> salário de vereador entre {cmpC.n} Câmaras.</p>
+              </div>
+            )}
+            <p class="menor">
+              <strong>A lei diz</strong> que o salário do prefeito e do vice é fixado por lei de iniciativa da Câmara
+              (Constituição, art. 29, V). O dos vereadores a Câmara fixa numa legislatura para valer na seguinte, e tem um teto:
+              uma parte do salário do deputado estadual, de 20% a 75% conforme o tamanho da cidade (art. 29, VI).
+            </p>
+          </div>
+        )}
+      </div>
+    )}
+
+    {p && temSerie && (
+      <div class="mes-a-mes">
+        <h3>Mês a mês, nos últimos 12 meses</h3>
+        <div class="colunas" aria-label={`Salário bruto ${doPrefeito} em cada mês`}>
+          {serie.map((s) => (
+            <div class="col" title={s.v === null ? `${mesExtenso(s.m)}: sem dado` : `${mesExtenso(s.m)}: ${r2(s.v)}`}>
+              <div class="area">
+                {s.v === null ? <span class="c vazio" style="height:2px" />
+                  : s.v === 0 ? <span class="c zero" style="height:3px" />
+                  : <span class="c" style={`height:${((100 * s.v) / topo).toFixed(1)}%`} />}
+              </div>
+              <span class="a">{mesCurto(s.m)}</span>
+            </div>
+          ))}
+        </div>
+        <p>
+          Salário bruto {doPrefeito}.
+          {zeros.length > 0 && <> <strong class="alerta">Em {lista(zeros)} o portal mostra R$ 0</strong>, sem dizer o motivo.</>}
+          {faltam.length > 0 && <> Em {lista(faltam)} o portal não trouxe {oPrefeito}.</>}
+          {acima.length > 0 && <> Em {lista(acima)} o valor foi maior que o de costume: o portal soma no mês o 13º, as férias e os atrasados.</>}
+        </p>
+      </div>
+    )}
+
+    {(p || c) && (
+      <p class="menor">
+        <strong>Os dados mostram</strong> só o salário mensal de quem foi eleito. Verba de gabinete, diárias e assessores ficam
+        de fora. O valor de cada cargo é o de um mês comum (a mediana dos meses), para o 13º e as férias não contarem como salário.
+      </p>
+    )}
+  </section>
+)}
+
+<style>
+  .sal { border-top: 2px solid var(--tinta); padding: 28px 0; display: flex; flex-direction: column; gap: 18px; }
+  .sal h2 { font-size: 26px; line-height: 1.15; margin: 0; }
+  .sal h3 { font-size: 20px; line-height: 1.25; margin: 0 0 10px; }
+  .sal p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); max-width: 760px; }
+  .sal p strong { color: var(--tinta); }
+  .sal .resposta { font-size: 18px; }
+  .sal .menor { font-size: 14.5px; color: var(--texto-3); }
+
+  .cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .cartao { background: #fff; border: 1px solid var(--regra-leve); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .cartao strong { font-family: var(--serifa); font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cartao span { font-size: 13px; line-height: 1.45; color: var(--texto-3); }
+  .cartao .rot { color: var(--texto-2); }
+  .cartao .quem { color: var(--tinta); }
+  .cartao.sem { border: 1px dashed #a8461f; }
+  .cartao.sem strong { color: #a8461f; font-size: 24px; }
+  .cartao.sem span:last-child { color: var(--tinta); font-size: 14px; }
+  .cartao.total { background: var(--verde); border-color: var(--verde); }
+  .cartao.total span, .cartao.total strong { color: #fff; }
+  .cartao.total strong { white-space: normal; }
+
+  .grade { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .col-lista, .col-cmp { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .col-lista h3, .col-cmp h3 { margin: 0; }
+
+  .tabela { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--regra-leve); }
+  .linha { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr) 7.5rem 7.5rem; gap: 12px; align-items: baseline; padding: 9px 14px; border-bottom: 1px solid var(--regra-leve); font-size: 15px; }
+  .linha:last-child { border-bottom: 0; }
+  .cab { font-size: 11px; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 14px; }
+  .d { text-align: right; font-variant-numeric: tabular-nums; }
+  .forte { font-weight: 600; }
+  .nome { min-width: 0; overflow-wrap: anywhere; }
+  .cargo-celular { display: none; }
+  .nota-lista { font-size: 14px !important; }
+
+  .fonte-folha { background: #fff; border: 1px solid var(--regra-leve); border-left: 4px solid var(--verde); padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .fonte-folha p { font-size: 14px; line-height: 1.5; }
+  .fonte-folha .links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .fonte-folha .meses { color: var(--texto-3); }
+
+  .cmp { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .cmp-rot { font-size: 14px; font-weight: 600; }
+  .trilho { position: relative; height: 26px; background: var(--papel-escuro); }
+  .barra { display: block; height: 100%; background: var(--verde); }
+  .meio { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--tinta); }
+  .cmp-leg { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--texto-3); }
+  .cmp p { font-size: 15px; }
+
+  .mes-a-mes { display: flex; flex-direction: column; gap: 10px; }
+  .colunas { display: flex; gap: 6px; background: #fff; border: 1px solid var(--regra-leve); padding: 12px 12px 8px; }
+  .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+  .area { height: 120px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+  .c { display: block; width: 100%; background: var(--verde); }
+  .c.zero { background: #a8461f; }
+  .c.vazio { background: var(--regra); }
+  .a { font-size: 11px; color: var(--texto-3); }
+  .alerta { color: #a8461f !important; }
+
+  @media (max-width: 900px) {
+    .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grade { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  }
+  @media (max-width: 700px) {
+    .sal h2 { font-size: 22px; }
+    .sal .resposta { font-size: 16px; }
+    .cartoes { gap: 10px; }
+    .cartao { padding: 14px; }
+    .cartao strong { font-size: 24px; }
+    .linha { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 12px; }
+    .linha .cargo { display: none; }
+    .cargo-celular { display: block; font-size: 12px; color: var(--texto-3); }
+    .linha .d:last-child { grid-column: 2; font-size: 12px; color: var(--texto-3); }
+    .linha .d:last-child::before { content: "líq. "; }
+    .cab .d:last-child::before { content: ""; }
+    .cab .d:last-child { display: none; }
+    .colunas { gap: 3px; padding: 8px 8px 6px; }
+    .area { height: 80px; }
+    .a { font-size: 9.5px; }
+  }
+</style>

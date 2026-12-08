@@ -8,7 +8,8 @@ tudo e para só no que é da pessoa: login, CAPTCHA e o OK antes de enviar.
     uv run --extra lai lai enviar TCE-SE pedido.txt --direto # sem perguntar (só formulários sem CAPTCHA)
     uv run --extra lai lai prazos                        # os pedidos enviados e o prazo de cada um
     uv run --extra lai lai caixa                         # lê o e-mail (Homerow): devoluções e respostas dos órgãos
-    uv run --extra lai lai diario                        # caixa + prazos; manda um resumo por e-mail se houver novidade
+    uv run --extra lai lai portais                       # lê as respostas que só saem no site do órgão (TCE-RS)
+    uv run --extra lai lai diario                        # caixa + portais + prazos; resumo por e-mail se houver novidade
     uv run --extra lai lai inspecionar <URL>             # lista os campos de um formulário novo
 
 O arquivo do pedido: a primeira linha é "Assunto: ...", depois uma linha em branco e o texto. No texto, {nome} e
@@ -183,11 +184,12 @@ def prazos() -> None:
 
 
 def diario(para: str, dias: int = 3) -> None:
-    """O resumo da manhã (o launchd roda): o que chegou na caixa e os prazos que vencem em até `dias` dias. Manda por
-    e-mail só se houver algo."""
+    """O resumo da manhã (o launchd roda): o que chegou na caixa e nos portais dos órgãos e os prazos que vencem em até
+    `dias` dias. Manda por e-mail só se houver algo."""
+    from . import portais
     from .caixa import HOMEROW, verificar
 
-    novas = [l for l in verificar() if not l.startswith("Nada novo")]
+    novas = [l for l in verificar() + portais.verificar() if not l.startswith("Nada novo")]
     hoje = dt.date.today()
     prazos_ = []
     for r in registro.ler():
@@ -202,7 +204,7 @@ def diario(para: str, dias: int = 3) -> None:
         print("Nada novo.")
         return
     corpo = "\n".join(
-        (["Na caixa:"] + [f"- {l}" for l in novas] + [""] if novas else [])
+        (["Na caixa e nos portais:"] + [f"- {l}" for l in novas] + [""] if novas else [])
         + (["Prazos:"] + [f"- {l}" for l in prazos_] + [""] if prazos_ else [])
         + [f"Registro: {registro.ARQUIVO}"])
     subprocess.run(["python3", str(HOMEROW), "mail", "send", "--to", para, "--subject",
@@ -220,7 +222,9 @@ def main() -> None:
     c = sub.add_parser("caixa", help="lê o e-mail do Homerow e anota devoluções e respostas")
     c.add_argument("--desde", help="AAAA-MM-DD (padrão: o primeiro envio do registro)")
     c.add_argument("--sem-anotar", action="store_true", help="só mostra, não muda o registro")
-    d = sub.add_parser("diario", help="caixa + prazos; resumo por e-mail se houver novidade")
+    po = sub.add_parser("portais", help="lê a página pública dos pedidos que só respondem no site (TCE-RS)")
+    po.add_argument("--sem-anotar", action="store_true", help="só mostra, não muda o registro")
+    d = sub.add_parser("diario", help="caixa + portais + prazos; resumo por e-mail se houver novidade")
     d.add_argument("--para", default="guilherme@inout.email")
     e = sub.add_parser("enviar", help="preenche e envia um pedido")
     e.add_argument("orgao")
@@ -249,6 +253,10 @@ def main() -> None:
     elif a.cmd == "caixa":
         from .caixa import verificar
         for linha in verificar(a.desde, anotar=not a.sem_anotar):
+            print(linha)
+    elif a.cmd == "portais":
+        from . import portais
+        for linha in portais.verificar(anotar=not a.sem_anotar):
             print(linha)
     elif a.cmd == "enviar":
         if (a.ficticia or a.sem_janela) and not a.ensaio:

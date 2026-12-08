@@ -79,6 +79,7 @@ extensão não faz nada, e ela só roda nas páginas dos formulários que conhec
 ```bash
 uv run --extra lai lai caixa              # lê o e-mail do Homerow desde o primeiro envio do registro
 uv run --extra lai lai caixa --sem-anotar # só mostra
+uv run --extra lai lai portais            # as respostas que só saem no site do órgão (TCE-RS)
 ```
 
 Lê a caixa pela skill `homerow-workspace` (que já tem as credenciais), sem apagar nem marcar nada como lido. Uma
@@ -89,8 +90,16 @@ os dados chegam todos assim, então a situação não muda sozinha. As mensagens
 
 ### Toda manhã
 
-`lai diario` roda a caixa e confere os prazos (os que vencem em até 3 dias e os vencidos sem resposta, quando cabe
-recurso) e, se houver algo, manda um resumo por e-mail (padrão: guilherme@inout.email). No Mac do Guilherme, o launchd
+`lai diario` roda a caixa, lê os portais (abaixo) e confere os prazos (os que vencem em até 3 dias e os vencidos sem
+resposta, quando cabe recurso) e, se houver algo, manda um resumo por e-mail (padrão: guilherme@inout.email).
+
+O TCE-RS não responde por e-mail: o andamento, a resposta e os anexos saem só na página pública do processo
+(`portal.tce.rs.gov.br/aplicprod/f?p=20000:47:0:::RP,47:P47_NR_PROCESSO:<protocolo só com os dígitos>`). Para cada
+pedido do TCE-RS com protocolo no registro, `lai portais` (que o `lai diario` chama) lê essa página e conta como
+novidade um andamento novo, a resposta publicada ou mudada e um anexo novo. Anota no pedido como a caixa anota, sem
+mudar a situação e sem tocar nos pedidos já `respondido`. Os anexos não são baixados: o resumo só diz que há e qual o
+nome. O que já foi visto fica em `~/.config/orcamento-br/lai-portais.json`. Um recurso feito pelo formulário entra no
+registro como pedido novo, com o protocolo dele, para ser acompanhado também. No Mac do Guilherme, o launchd
 roda às 8h30: `~/Library/LaunchAgents/com.guilherme.orcamento-lai-diario.plist`, com log em
 `~/Library/Logs/orcamento-lai-diario.log`. Ele roda numa pasta só dele, `~/Projects/orcamento-br-lai` (um worktree
 do repositório, no ramo `lai-diario`), que antes de cada execução se atualiza com a `main` (`git merge --ff-only`). As

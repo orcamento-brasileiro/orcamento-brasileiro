@@ -70,6 +70,8 @@ def limite(ploa: dict, real: float, hoje: float, com_lc239: float) -> dict:
         "corte_com_lc239_bi": _r(l27 - com(com_lc239)),
         "gasto_livre_bi": _r(livre),
         "parte_discricionaria_pct": ploa["parte_discricionaria_pct"],
+        # O Informativo dá só a parte das discricionárias do Executivo no gasto primário; o gasto livre soma as emendas.
+        "parte_livre_pct": _r(100 * livre * ploa["parte_discricionaria_pct"] / 100 / ploa["discricionarias_executivo"]),
         "corte_no_gasto_livre_pct": _r(100 * corte / livre),
     }
 
@@ -180,7 +182,8 @@ def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
     em = emendas_e_saude(ploa, pisos)
     fu = fundeb(col, gasto, ins["pnae"])
     medidas = conferir(col, ploa, lim, em, fu)
-    precisa_congresso = sum(m["bi"] for m in medidas if m["id"] in ("emendas", "inss_bpc", "precatorios"))
+    # Só promessa: o que depende de voto do Congresso (emendas) ou é estimativa do governo sem conta publicada.
+    precisa_congresso = sum(m["bi"] for m in medidas if m["id"] in ("emendas", "inss_bpc", "justica", "precatorios"))
     despesa, receita = col["total_despesa_bi"], col["receitas_bi"]
     return {
         "situacao": ins["situacao"],

@@ -18,7 +18,7 @@
    {"id": "justica", "nome": "Benefícios dados pela Justiça: regras para o juiz", "bi": 5.9, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true},
    {"id": "fundeb", "nome": "Merenda e ônibus escolar pagos pelo FUNDEB", "bi": 7.0, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true},
    {"id": "precatorios", "nome": "Precatórios conferidos antes de entrar no orçamento", "bi": 15.0, "gatilho": false, "dentro_do_limite": false, "conta_no_total": true},
-   {"id": "contingenciamento", "nome": "O que falta para o 1,8% e o contingenciamento da LC 239", "bi": 12.3, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true}
+   {"id": "contingenciamento", "nome": "O que falta para o 1,8% e o gasto segurado ao longo do ano (lei de novembro)", "bi": 12.3, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true}
   ],
   "total_despesa_bi": 78.0,
   "total_despesa_2027_2030_bi": 300.0,

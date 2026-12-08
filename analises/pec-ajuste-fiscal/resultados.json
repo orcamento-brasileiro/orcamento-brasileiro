@@ -26,6 +26,7 @@
   "corte_com_lc239_bi": 25.1,
   "gasto_livre_bi": 266.9,
   "parte_discricionaria_pct": 8.3,
+  "parte_livre_pct": 10.0,
   "corte_no_gasto_livre_pct": 6.6
  },
  "medidas": [
@@ -119,7 +120,7 @@
   },
   {
    "id": "contingenciamento",
-   "nome": "O que falta para o 1,8% e o contingenciamento da LC 239",
+   "nome": "O que falta para o 1,8% e o gasto segurado ao longo do ano (lei de novembro)",
    "bi": 12.3,
    "gatilho": false,
    "dentro_do_limite": true,
@@ -129,7 +130,7 @@
    "nota": "Meio ponto de limite dá cerca de R$ 12 a 13 bi (análise da LC 239)."
   }
  ],
- "estimativa_ou_congresso_bi": 48.0,
+ "estimativa_ou_congresso_bi": 53.9,
  "anunciado": {
   "despesa_bi": 78.0,
   "receita_bi": 22.0,

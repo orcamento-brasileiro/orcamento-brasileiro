@@ -31,6 +31,8 @@ class Contas(unittest.TestCase):
         self.assertEqual(lim["corte_bi"], 7.0)
         self.assertEqual(lim["corte_no_gasto_livre_pct"], 7.0)
         self.assertEqual(lim["corte_com_lc239_bi"], 10.0)
+        # 80 de discricionárias são 9% do gasto primário (≈ 888,9); com as emendas, 100 são 11,25%.
+        self.assertEqual(lim["parte_livre_pct"], 11.2)
 
     def test_corte_das_emendas_tira_da_saude(self):
         em = ap.emendas_e_saude(PLOA, PISOS)

@@ -59,9 +59,9 @@ export const PEC = {
     corteNum: l.corte_bi,
     comLc239: bi(l.corte_com_lc239_bi),
     livre: bi(l.gasto_livre_bi),
-    /** De cada R$ 100 do gasto do governo, quantos são livres: "8,30". */
-    livre100: l.parte_discricionaria_pct.toFixed(2).replace(".", ","),
-    obrigatorio100: (100 - l.parte_discricionaria_pct).toFixed(2).replace(".", ","),
+    /** De cada R$ 100 do gasto do governo, quantos são livres (contando as emendas): "10". */
+    livre100: num(l.parte_livre_pct),
+    obrigatorio100: num(Math.round((100 - l.parte_livre_pct) * 10) / 10),
     cortePct: num(l.corte_no_gasto_livre_pct),
   },
 
@@ -76,6 +76,8 @@ export const PEC = {
     /** Quanto da economia prometida depende de estimativa do governo ou de voto do Congresso. */
     incerto: bi(r.estimativa_ou_congresso_bi, 0),
     incerto100: Math.round((r.estimativa_ou_congresso_bi / despesa) * 100),
+    /** INSS e BPC, benefícios dados pela Justiça e precatórios: números do governo sem conta publicada. */
+    semConta: bi(r.medidas.filter((m) => ["inss_bpc", "justica", "precatorios"].includes(m.id)).reduce((t, m) => t + (m.bi ?? 0), 0)),
   },
 
   medidas: r.medidas.map((m) => ({
@@ -150,7 +152,7 @@ export const PEC = {
   },
 
   pentes: r.pentes_finos,
-  juros: bi(r.juros_2027_bi, 0),
+  juros: r.juros_2027_bi >= 1000 ? `R$ ${num(r.juros_2027_bi / 1000, 2)} trilhão` : bi(r.juros_2027_bi, 0),
   fontes: r.fontes,
 };
 

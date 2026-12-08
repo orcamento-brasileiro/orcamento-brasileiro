@@ -36,9 +36,9 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <div class="resposta">
           <p class="rotulo">Resposta curta</p>
           <p>
-            O limite de gasto de 2027 cai {d.limite.corte}, isso é certo. Já a economia é promessa: R$ {d.anunciado.incerto100}{" "}
-            de cada R$ 100 dependem de estimativa do governo ou de voto do Congresso. Se não vier, o aperto cai nas obras, na
-            manutenção e na saúde, que já está no mínimo.
+            Se a proposta passar, o limite de gasto de 2027 cai {d.limite.corte}: isso é conta, não promessa. Já a economia que paga o corte é promessa: R$ {d.anunciado.incerto100}{" "}
+            de cada R$ 100 dependem de estimativa do governo ou de voto do Congresso. Se não vier, o aperto cai em obras e manutenção.
+            A saúde, que já está no mínimo, não pode perder.
           </p>
         </div>
 
@@ -53,27 +53,29 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
           <div class="voz-curta">
             <p class="rotulo">O governo diz</p>
             <p>
-              Enquanto a dívida subir, o gasto só poderá crescer 1,8% acima da inflação. Isso economiza {d.anunciado.despesa}{" "}
-              em 2027, e mais {d.anunciado.receita} vêm de impostos novos sobre bancos, grandes empresas de internet e
-              investimentos hoje isentos.
+              Enquanto a dívida subir, o máximo que o gasto pode crescer cai de 2,5% para 1,8% por ano além da inflação. Com
+              isso e outras medidas, o governo promete gastar {d.anunciado.despesa} a menos do que gastaria em 2027 e arrecadar {d.anunciado.receita}{" "}
+              a mais, com impostos sobre bancos, grandes empresas de internet e investimentos hoje isentos.
             </p>
             <a href={d.coletiva.video}>Entrevista de 7 de dezembro de 2026</a>
           </div>
           <div class="voz-curta">
             <p class="rotulo">A lei diz, hoje</p>
             <p>
-              O gasto cresce 70% do que a arrecadação crescer, entre 0,6% e 2,5% acima da inflação. A saúde e a educação têm
-              um mínimo. Para mudar a Constituição, é preciso o voto de 3 em cada 5 deputados e senadores, duas vezes.
+              Hoje o limite de gasto sobe conforme a arrecadação, entre 0,6% e 2,5% por ano além da inflação, com a dívida
+              subindo ou não. Saúde e educação têm um mínimo na Constituição. Para mudá-la, são precisos 3 em cada 5 deputados
+              e senadores, em duas votações na Câmara e duas no Senado.
             </p>
             <a href={LC200}>Lei Complementar 200, de 2023</a>
           </div>
           <div class="voz-curta dados">
             <p class="rotulo">Os dados mostram</p>
             <p>
-              A regra já começaria valendo: a dívida subiu em 2025. O corte no limite confere com o projeto de orçamento. As
-              maiores economias, no INSS, no BPC e nas dívidas judiciais, não têm conta pública para conferir.
+              Pela conta que o governo explicou, o freio ligaria já em 2027: a dívida subiu em 2025. Refeito com 1,8%, o
+              orçamento de 2027 dá o corte que o governo disse. Mas duas das maiores economias, no INSS e no BPC e nas dívidas
+              de processos que o governo perdeu, vieram sem conta para conferir.
             </p>
-            <a href="#refaca">É o que esta página mostra</a>
+            <a href="#refaca">Como refazer as contas</a>
           </div>
         </div>
 
@@ -91,23 +93,23 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             <h2>De cada R$ 100 que o governo gasta, quanto dá para cortar?</h2>
             <dl>
               <dt class="num">R$ {d.limite.livre100}</dt>
-              <dd>são <strong>gasto livre</strong>: obras, manutenção, pesquisa e as emendas</dd>
+              <dd>são <strong>gasto livre</strong>: obras, manutenção, pesquisa e as emendas dos parlamentares</dd>
               <dt class="num fraco">R$ {d.limite.obrigatorio100}</dt>
               <dd>são <strong>obrigatórios</strong>: aposentadorias, salários, saúde e educação mínimas</dd>
             </dl>
           </div>
           <div class="cartao">
-            <h2>De cada R$ 100 da economia prometida, quanto dá para conferir?</h2>
+            <h2>De cada R$ 100 da economia prometida, quanto é só promessa?</h2>
             <dl>
               <dt class="num fraco">R$ {d.anunciado.incerto100}</dt>
               <dd>dependem de <strong>estimativa do governo</strong> ou de <strong>voto do Congresso</strong></dd>
             </dl>
           </div>
           <div class="cartao">
-            <h2>Se a escola pobre recebe R$ 100 da União pelo FUNDEB, quanto pode virar merenda?</h2>
+            <h2>Se uma cidade pobre recebe R$ 100 do governo federal pelo FUNDEB, quanto pode ir para a merenda?</h2>
             <dl>
               <dt class="num fraco">até R$ {d.fundeb.maximo100}</dt>
-              <dd>para <strong>merenda e ônibus escolar</strong>, que hoje a União paga por fora</dd>
+              <dd>para <strong>merenda e ônibus escolar</strong>, que hoje o governo federal paga à parte; sobra menos para professor e escola</dd>
             </dl>
           </div>
           <div class="cartao">
@@ -131,7 +133,7 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
           <p class="texto">
             <strong>O que muda?</strong> Hoje o gasto do governo pode crescer até 2,5% acima da inflação por ano. A proposta cria
             um freio na Constituição: <strong>se a dívida subir, o máximo cai para 1,8%</strong>. Enquanto o freio estiver
-            ligado, as emendas dos parlamentares, o custeio da máquina e o fundo dos partidos caem 30%.
+            ligado, as emendas dos parlamentares, o custeio da máquina (o que os órgãos gastam para funcionar) e o fundo dos partidos caem 30%.
           </p>
           <p class="texto">
             Outras medidas valem sempre, com ou sem freio: uma meta de economia no INSS e no BPC escrita na Constituição, regras
@@ -154,8 +156,8 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <section class="parte">
           <h2>O freio já nasce puxado</h2>
           <p class="texto">
-            <strong>Quando o freio liga?</strong> Quando a dívida, comparada com tudo o que o país produz, cresce. A conta olha
-            dois anos para trás: para o orçamento de 2027, compara o fim de 2025 com o fim de 2024.
+            <strong>Quando o freio liga?</strong> Quando a dívida, comparada com tudo o que o país produz, cresce. Segundo o
+            governo, para o orçamento de 2027 a conta compara o fim de 2025 com o fim de 2024.
           </p>
           <figure>
             <figcaption>De cada R$ 100 que o país produz no ano, quanto é a dívida do governo, em dezembro</figcaption>
@@ -172,8 +174,8 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             <p class="nota">Dívida bruta do governo geral (União, estados e municípios), Banco Central.</p>
           </figure>
           <p class="texto">
-            A dívida subiu todos os anos desde 2022, e em 2026 continua subindo. Ou seja, o freio liga em 2027 e, nesse ritmo,
-            continua ligado em 2028.
+            A dívida subiu em 2023, 2024 e 2025, e em 2026 continua subindo. Ou seja, o freio ligaria em 2027 e, nesse
+            ritmo, continuaria ligado em 2028.
           </p>
         </section>
 
@@ -182,12 +184,12 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
           <p class="texto">
             <strong>Quanto o limite encolhe?</strong> O projeto de orçamento de 2027 já usa o máximo de hoje, 2,5%: {d.limite.projeto}.
             Refeito com 1,8%, fica em {d.limite.comPec}. São <strong>{d.limite.corte} a menos</strong>. O governo falou em R$ 17,3
-            bilhões; a diferença é de arredondamento.
+            bilhões; a diferença é pequena.
           </p>
           <p class="texto">
-            Esse corte no limite é certo: está na regra. As economias que deveriam pagar por ele, não. Se elas falharem, o
+            Esse corte no limite é conta feita. As economias que deveriam pagar por ele, não. Se elas falharem, o
             dinheiro sai do único pedaço que dá para mexer de um ano para o outro. De cada R$ 100 do gasto do governo, só R$ {d.limite.livre100}{" "}
-            são livres: obras, estradas, manutenção, bolsas de pesquisa, compra de equipamento e as emendas. Esse pedaço soma{" "}
+            são livres: obras, estradas, manutenção, bolsas de pesquisa, compra de equipamento e as emendas dos parlamentares. Esse pedaço soma{" "}
             {d.limite.livre} em 2027, e perderia <strong>{d.limite.cortePct}%</strong>.
           </p>
         </section>
@@ -271,31 +273,39 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <section class="parte">
           <h2>FUNDEB: a merenda muda de bolso</h2>
           <p class="texto">
-            <strong>O que é o FUNDEB?</strong> É o fundo que paga a maior parte da educação pública básica: salário de professor,
-            escola, material. Estados e cidades põem dinheiro nele, e a União completa nas redes mais pobres, sobretudo no Norte
-            e no Nordeste. Essa parte da União, a complementação, foi de {d.fundeb.complementacao} em {d.fundeb.ano} e deve
-            chegar a {d.fundeb.complementacao2027} em 2027.
+            <strong>O que é o FUNDEB?</strong> É o fundo que paga a maior parte da escola pública, da creche ao ensino médio:
+            salário de professor, prédio, material. O dinheiro vem de impostos dos estados e das cidades. Onde ele não basta, nas
+            cidades e estados mais pobres, sobretudo no Norte e no Nordeste, o governo federal (a União) põe um dinheiro a mais. Esse dinheiro a mais se
+            chama complementação: foi de {d.fundeb.complementacao} em {d.fundeb.ano} e deve chegar a{" "}
+            {d.fundeb.complementacao2027} em 2027.
           </p>
           <p class="texto">
-            <strong>O que muda?</strong> Hoje a merenda e o ônibus escolar são pagos pela União por fora do FUNDEB, para todas as
-            redes, conforme o número de alunos. Só a merenda custou {d.fundeb.pnae} em {d.fundeb.pnaeAno}. A proposta deixa a
-            União pagar os dois com a complementação do FUNDEB, até {d.fundeb.maximo100}% dela. São {d.fundeb.merenda} por ano.
+            <strong>O que muda?</strong> Hoje a União paga a merenda e o ônibus escolar à parte, fora do FUNDEB, para todas as
+            escolas públicas do país, conforme o número de alunos. A merenda, sozinha, custou {d.fundeb.pnae} em {d.fundeb.pnaeAno}. A proposta
+            deixa a União pagar a merenda e o ônibus com a complementação: até {d.fundeb.maximo100}% do dinheiro a mais que ela
+            põe no FUNDEB poderia ir para isso. São uns {d.fundeb.merenda} por ano.
           </p>
           <p class="texto">
-            <strong>"Não estamos tirando R$ 1 do FUNDEB", disse o governo.</strong> É verdade: o fundo continua do mesmo tamanho. Mas
-            o que ele paga aumenta. Se uma rede pobre recebe R$ 100 da União pelo FUNDEB, até R$ {d.fundeb.maximo100} passam a
-            pagar merenda e ônibus, que antes vinham por fora. Sobram menos para professor e escola. E a merenda das redes que não
-            recebem complementação continua tendo de ser paga de algum jeito, o que o texto vai ter de dizer.
+            <strong>Na prática, o que muda para uma cidade pobre?</strong> Hoje ela recebe R$&nbsp;100 da União pelo FUNDEB e, além
+            disso, a merenda e o ônibus. Com a proposta, dos mesmos R$&nbsp;100, até R$&nbsp;{d.fundeb.maximo100} podem ir para merenda e
+            ônibus. Sobram ao menos R$&nbsp;{100 - d.fundeb.maximo100} para professor e escola.
           </p>
           <p class="texto">
-            Somando a regra nova que manda o FUNDEB gastar {d.fundeb.integralPara}% com escola em tempo integral, em vez de{" "}
-            {d.fundeb.integralDe}% ({d.fundeb.integral} a mais, segundo o governo), uns <strong>{d.fundeb.fixo}</strong> do fundo
-            ganham destino definido em Brasília.
+            <strong>"Não estamos tirando R$ 1 do FUNDEB", disse o governo.</strong> No tamanho, é verdade: o fundo continua igual.
+            O que muda é o que ele tem de pagar. E as cidades que não recebem complementação também têm merenda e ônibus: o texto
+            vai ter de dizer quem paga a delas.
           </p>
           <p class="texto">
-            <strong>Por que isso economiza, se o dinheiro é o mesmo?</strong> Porque a complementação do FUNDEB fica fora do limite
-            de gasto, e a merenda fica dentro. Passar a merenda para o FUNDEB abre {d.fundeb.merenda} no limite sem cortar nada no
-            papel. Hoje a lei da educação diz que merenda não conta como gasto de ensino; a proposta vai ter de mudar isso.
+            <strong>Por que isso economiza?</strong> A União já é obrigada pela Constituição a pagar a complementação; a
+            merenda, ela pagava por fora. Se a merenda passa a sair da complementação, a União gasta {d.fundeb.merenda} a menos.
+            E como a merenda conta no limite de gasto e a complementação não, esses mesmos {d.fundeb.merenda} ajudam a caber no
+            limite menor. Para as cidades pobres, é corte: o mesmo dinheiro passa a pagar mais coisas.
+          </p>
+          <p class="texto">
+            Tem mais uma regra nova: {d.fundeb.integralPara}% de todo o FUNDEB, e não mais {d.fundeb.integralDe}%, teriam de ir
+            para escola em tempo integral: {d.fundeb.integral} com destino carimbado, segundo o governo, não dinheiro novo. Somando as duas, uns{" "}
+            <strong>{d.fundeb.fixo}</strong> do fundo passam a ter destino decidido em Brasília, em vez de cada rede escolher.
+            Hoje a lei da educação diz que merenda não conta como gasto de ensino; a proposta vai ter de mudar isso.
           </p>
         </section>
 
@@ -322,7 +332,7 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             <p class="nota">Resultado do Tesouro Nacional, valores de cada ano, sem descontar a inflação.</p>
           </figure>
           <p class="texto">
-            <strong>E já está freando?</strong> Em 2025, com as regras novas de cadastro, o número de benefícios quase parou: subiu{" "}
+            <strong>E já está freando?</strong> Em 2025, ano das regras novas de cadastro, o número de benefícios quase parou de crescer: subiu{" "}
             {d.bpc.cresceu2025}%. Em 2026 voltou a subir: {d.bpc.cresceu2026}% até {d.bpc.ultimoMes}.
           </p>
           <figure>
@@ -337,7 +347,7 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
           </figure>
           <p class="texto">
             <strong>O que a proposta faz?</strong> Escreve na Constituição uma meta de economia no INSS e no BPC: {d.bpc.meta} em
-            2027, com combate a fraude, revisão de benefícios e menos atrasados pagos. É só {d.bpc.parteInss}% do que o INSS gasta.
+            2027, com combate a fraude, revisão de benefícios e menos valores atrasados pagos de uma vez. É só {d.bpc.parteInss}% do que o INSS gasta.
             Mas, se viesse toda do BPC, seriam uns <strong>{d.bpc.metaBeneficios} benefícios cortados, 1 em cada {d.bpc.umEm}</strong>.
             A meta mistura INSS e BPC, então isso é só para dar a escala.
           </p>
@@ -363,7 +373,7 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
           </div>
           <p class="texto">
             <strong>Então pente-fino não funciona?</strong> Funciona para cancelar benefícios: em 2016–2018, quase 8 em cada 10
-            revisados foram cortados. O que nunca apareceu foi a conta completa: quanto voltou pela Justiça, quanto custou o bônus
+            revisados foram cortados. O que não achamos foi a conta completa: quanto voltou pela Justiça, quanto custou o bônus
             pago a quem revisa, e quantos tinham direito. Em 2025, a maior parte da economia esperada viria de cadastro
             desatualizado, não de fraude comprovada.
           </p>
@@ -385,10 +395,10 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
 
         <section class="parte">
           <h2>Os riscos</h2>
-          <p class="texto"><strong>O que pode dar errado?</strong> Seis coisas, da mais provável para a menos:</p>
+          <p class="texto"><strong>O que pode dar errado?</strong> Seis coisas:</p>
           <ul class="limites grande">
             <li>
-              <strong>A economia não vir e o aperto cair no gasto livre.</strong> O limite menor é certo; {d.anunciado.incerto} da
+              <strong>A economia não vir e o aperto cair no gasto livre.</strong> O limite menor é conta; {d.anunciado.incerto} da
               economia não é. Sobra para obras, manutenção de estradas, universidades e pesquisa, que perderiam até {d.limite.cortePct}%.
             </li>
             <li>
@@ -418,15 +428,20 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <section class="parte">
           <h2>Por que desconfiar, e o que o pacote tem de sólido</h2>
           <p class="texto">
-            <strong>Por que desconfiar?</strong> Porque as três maiores economias, INSS e BPC, Justiça e precatórios, são números do
-            governo sem a conta aberta. Porque os pentes-finos anteriores prometeram e nunca mostraram o resultado líquido. E
+            <strong>Por que desconfiar?</strong> Porque INSS e BPC, precatórios e benefícios dados pela Justiça, {d.anunciado.semConta}, são
+            números do governo sem a conta aberta. Porque, nos pentes-finos anteriores, não achamos a conta descontando o que
+            voltou pela Justiça. E
             porque a economia de 2026 que serve de exemplo é uma diferença entre duas previsões, não um gasto que caiu.
           </p>
           <p class="texto">
             <strong>O que é sólido?</strong> O freio é ligado pela dívida, e não por escolha do governo de plantão. O corte no
-            limite, nas emendas e no fundo dos partidos confere com o projeto de orçamento. E o argumento do governo tem base: se a
-            dívida parar de subir, os juros tendem a cair, e os juros são o maior gasto que não entra no limite, {d.juros}{" "}
-            previstos para 2027.
+            limite, nas emendas e no fundo dos partidos confere com o projeto de orçamento.
+          </p>
+          <p class="texto">
+            <strong>E os juros?</strong> O governo diz que, com o gasto sob controle, os juros vão cair. Isso não dá para
+            conferir: é uma aposta, e depende do Banco Central. O que é conta é outra coisa: os juros são o maior gasto que fica
+            fora do limite, {d.juros} previstos para 2027, e quanto menos a dívida crescer, menor essa conta, mesmo com o juro
+            igual.
           </p>
         </section>
 
@@ -448,7 +463,7 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             <li>O que entra em "custeio da máquina"?</li>
             <li>Como a merenda passa a contar no FUNDEB? A parte da União continua indo só para as redes mais pobres?</li>
             <li>A meta do INSS e do BPC tem algum limite, como valer só para fraude comprovada? O bônus pago por revisão continua?</li>
-            <li>O corte de 20% nos benefícios de imposto alcança o imposto novo da reforma tributária?</li>
+            <li>O gatilho também autoriza cortar 20% dos benefícios de imposto. Esse corte alcança o imposto novo da reforma tributária?</li>
             <li>Quem escolhe os projetos do fundo de investimento?</li>
           </ol>
         </section>
@@ -585,6 +600,8 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
   i.claro-ruim { background: #d9a58c; }
   .barra strong { white-space: nowrap; }
   .partes.anos { grid-template-columns: 56px minmax(0, 1fr); }
+  /* a barra mais longa ocupa a largura toda; o valor dela fica no espaço da direita */
+  .partes.anos .barra { padding-right: 52px; }
   table.medidas tbody th small, table.esq tbody th small { margin-top: 2px; }
   table.medidas td:nth-child(2), table.medidas td:nth-child(3) { white-space: nowrap; }
   .links { white-space: nowrap; font-size: 12px; }

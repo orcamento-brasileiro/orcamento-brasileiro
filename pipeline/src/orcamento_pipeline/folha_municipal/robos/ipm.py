@@ -175,6 +175,28 @@ GANCHO = """
 })();
 """
 
+# Evasões básicas contra detecção de automação (navigator.webdriver, chrome runtime, plugins, WebGL).
+STEALTH = """
+(function () {
+    try {
+        Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
+        Object.defineProperty(navigator, 'languages', {get: () => ['pt-BR', 'pt', 'en-US', 'en']});
+        Object.defineProperty(navigator, 'plugins', {get: () => [1, 2, 3, 4, 5]});
+        window.chrome = window.chrome || {runtime: {}};
+        var q = navigator.permissions && navigator.permissions.query;
+        if (q) navigator.permissions.query = function (p) {
+            return p.name === 'notifications' ? Promise.resolve({state: 'denied'}) : q(p);
+        };
+        var gp = WebGLRenderingContext.prototype.getParameter;
+        WebGLRenderingContext.prototype.getParameter = function (p) {
+            if (p === 37445) return 'Intel Inc.';
+            if (p === 37446) return 'Intel Iris OpenGL Engine';
+            return gp.apply(this, arguments);
+        };
+    } catch (e) {}
+})();
+"""
+
 
 RELATORIOS = ["relacao-funcionario-x-salario", "relacao-funcionario-x-pagamentos",
               "relacao-funcionario-x-salario-liquido", "relacao-de-funcionarios",
@@ -356,7 +378,7 @@ def _resolver(chave: str, pagina: str, sitekey: str, action: str, proxy: dict | 
 
 def _lancar(pw, proxy: dict | None):
     headless = os.environ.get("IPM_HEADLESS", "1").strip().lower() not in ("0", "nao", "no", "false")
-    opcoes = {"headless": headless, "args": ["--disable-blink-features=AutomationControlled"]}
+    opcoes = {"headless": headless, "args": ["--disable-blink-features=AutomationControlled", "--no-sandbox"]}
     canal = os.environ.get("IPM_CHANNEL", "").strip()
     if canal:   # ex.: "chrome" usa o Chrome instalado (mais parecido com um navegador de verdade)
         opcoes["channel"] = canal
@@ -367,6 +389,8 @@ def _lancar(pw, proxy: dict | None):
         }
     navegador = pw.chromium.launch(**opcoes)
     contexto = navegador.new_context(user_agent=UA, locale="pt-BR")
+    if os.environ.get("IPM_STEALTH", "1").strip().lower() not in ("0", "nao", "no", "false"):
+        contexto.add_init_script(STEALTH)
     contexto.add_init_script(GANCHO)   # roda antes do JS do site: pega o turnstile.render/execute já no começo
     pagina = contexto.new_page()
     return navegador, pagina
@@ -418,8 +442,18 @@ def _nuvem_parar(sessao: str) -> None:
         pass
 
 
+def _keepalive(alvo) -> None:
+    """Um request leve para o Browser API não matar a sessão por inatividade (300 s de rede)."""
+    try:
+        alvo.evaluate("() => { try { fetch(location.href, {method: 'HEAD', cache: 'no-store'}); } catch (e) {} }")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _achar_frame(page, limite: int = 120):
     for _ in range(limite):
+        if _ % 30 == 0:
+            _keepalive(page)
         for frame in page.frames:
             try:
                 if frame.query_selector(f"{FORMULARIO} {MES}"):
@@ -523,6 +557,8 @@ def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, caps
     if nativo:
         # Deixa o widget do Turnstile resolver sozinho e a própria página mandar o token (sem CapSolver).
         for i in range(360):   # até ~3 min
+            if i % 80 == 0:
+                _keepalive(frame)
             if frame.evaluate("window.__rhResp || null"):
                 return _esperar_resposta(frame)
             corpo = _texto(frame)
@@ -553,17 +589,25 @@ def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, caps
     return _esperar_resposta(frame)
 
 
-def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nativo=False):
-    from playwright.sync_api import sync_playwright
+def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nativo=False, wss=None):
+    try:
+        from rebrowser_playwright.sync_api import sync_playwright
+    except ImportError:
+        from playwright.sync_api import sync_playwright
 
     url = url_do_relatorio(orgao.get("link"))
     sessao = None
     with sync_playwright() as pw:
-        if nuvem:
-            sessao, conecta = _nuvem_navegador()
+        if nuvem or wss:
+            if wss:
+                conecta = wss
+            else:
+                sessao, conecta = _nuvem_navegador()
             navegador = pw.chromium.connect_over_cdp(conecta)
             contexto = navegador.contexts[0] if navegador.contexts else navegador.new_context()
             try:
+                if os.environ.get("IPM_STEALTH", "1").strip().lower() not in ("0", "nao", "no", "false"):
+                    contexto.add_init_script(STEALTH)
                 contexto.add_init_script(GANCHO)
             except Exception:  # noqa: BLE001 — contexto remoto pode recusar
                 pass
@@ -584,7 +628,10 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                     print("    debug /proxy/check falhou:", erro, flush=True)
                 page.goto("https://api.ipify.org/?format=json", timeout=60000)
                 print("    debug browser ip:", page.inner_text("body")[:160], flush=True)
-            from playwright.sync_api import Error as PlaywrightError
+            try:
+                from rebrowser_playwright.sync_api import Error as PlaywrightError
+            except ImportError:
+                from playwright.sync_api import Error as PlaywrightError
 
             frame = None
             for item in candidatos(orgao.get("link")):
@@ -594,7 +641,7 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                 except PlaywrightError:
                     continue
                 try:
-                    frame = _achar_frame(page, limite=20)   # 20 s por item; o relatório certo aparece rápido
+                    frame = _achar_frame(page, limite=45)   # 45 s por item: o unblocking do Browser API pode demorar
                     break
                 except _Transitorio:
                     frame = None
@@ -660,11 +707,16 @@ def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Lin
     tentativas = max(1, int(os.environ.get("IPM_TENTATIVAS", "4")))
     capsolver_proxy = os.environ.get("IPM_CAPSOLVER_PROXY", "").strip() or None
     nuvem = os.environ.get("IPM_BROWSER_NUVEM", "").strip().lower() in ("1", "sim", "true")
+    wss = None
+    if os.environ.get("IPM_BROWSER_BRIGHTDATA", "").strip().lower() in ("1", "sim", "true"):
+        wss = os.environ.get("BRIGHTDATA_BROWSER_WSS", "").strip()
+        if not wss:
+            raise RuntimeError("IPM_BROWSER_BRIGHTDATA=1 exige BRIGHTDATA_BROWSER_WSS")
     # Padrão: proxy residencial compartilhado por browser e CapSolver (o token do Turnstile casa com o IP).
     # `IPM_USAR_PROXY=0` desliga (vai direto); `IPM_BROWSER_NUVEM=1` usa o Cloud Browser.
     usar_proxy = os.environ.get("IPM_USAR_PROXY", "1").strip().lower() not in ("0", "nao", "no", "false")
     proxy, ultimo = None, None
-    if usar_proxy and not capsolver_proxy and not nuvem:
+    if usar_proxy and not capsolver_proxy and not nuvem and not wss:
         try:
             proxy = proxy_floppydata()
         except _Transitorio as erro:
@@ -673,14 +725,16 @@ def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Lin
     for _ in range(tentativas):
         if nativo:
             print("    captcha: widget nativo (sem CapSolver)", flush=True)
-        if nuvem:
+        if wss:
+            print("    browser: Bright Data Scraping Browser (CDP)", flush=True)
+        elif nuvem:
             print("    browser: Floppydata Cloud Browser (CDP, proxy residencial)", flush=True)
         elif capsolver_proxy:
             print("    proxy: CapSolver via " + capsolver_proxy.split(":")[0] + ":... (browser direto)", flush=True)
         else:
             print("    proxy: " + (f"{proxy['host']}:{proxy['port']}" if proxy else "direto"), flush=True)
         try:
-            return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo)
+            return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo, wss)
         except (_CaptchaRecusado, _Transitorio) as erro:
             ultimo = erro
             print(f"    falha transitória ({erro}); rotacionando IP e refazendo o órgão", flush=True)

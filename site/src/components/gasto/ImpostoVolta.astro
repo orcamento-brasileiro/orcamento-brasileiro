@@ -1,0 +1,56 @@
+---
+/**
+ * "Quanto se paga de imposto aqui, e quanto volta?", por morador: o que saiu em impostos (União, ICMS e os impostos da
+ * prefeitura), o que voltou em gasto da prefeitura e pagamentos da União às pessoas, e a diferença. O gasto do governo
+ * do estado na cidade fica de fora (quase nenhum estado publica por cidade), e o texto do "Voltou" diz isso.
+ * Cartão da aba "A cidade" (lib/resumo-cidade.ts faz a conta).
+ */
+import type { ImpostoVolta } from "../../lib/resumo-cidade";
+
+interface Props { imposto: ImpostoVolta; uf: string }
+const { imposto: imp, uf } = Astro.props;
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const reais = (v: number) => `R$ ${nf0.format(Math.round(v))}`;
+const estado = uf === "SP" ? "São Paulo" : "o estado";
+const saiuMais = imp.saldo < 0;
+---
+
+<section class="cc">
+  <p class="cc-canto">Por morador, {imp.ano}</p>
+  <div class="cc-tres">
+    <div style="--c:var(--tinta)">
+      <span>Pagou em impostos</span>
+      <strong>{reais(imp.pagou)}</strong>
+      <small>à União, ao estado e à prefeitura</small>
+    </div>
+    <div style="--c:var(--verde)">
+      <span>Voltou</span>
+      <strong>{reais(imp.voltou)}</strong>
+      <small>
+        pelo menos, em serviços, aposentadorias e benefícios.{" "}
+        {imp.estadoPublica
+          ? "Sem contar o que o governo do estado gasta aqui, que está em Os moradores e a União"
+          : `Falta o que o governo do estado gasta aqui, que ${estado} não publica por cidade: o número real é maior`}
+      </small>
+    </div>
+    <div style="--c:#b45309">
+      <span>Saldo</span>
+      <strong>{saiuMais ? "− " : ""}{reais(Math.abs(imp.saldo))}</strong>
+      <small>{saiuMais ? "saiu mais do que voltou" : "voltou mais do que saiu"}, sem contar o gasto do estado</small>
+    </div>
+  </div>
+  <p class="cc-link"><a href="#saiu-voltou">O que volta, parte por parte, em Os moradores e a União ↓</a></p>
+  <p class="menor">
+    Pagou: os impostos federais recolhidos aqui ({reais(imp.uniao)} por morador), o ICMS
+    ({reais(imp.icms.porMorador)}{imp.icms.oficial ? ", da Secretaria da Fazenda" : ", estimado pela parte que a prefeitura recebe"})
+    e o ISS e o IPTU ({reais(imp.prefeitura)}). O imposto é contado onde a empresa recolhe. IPVA, ITBI e taxas ficaram de fora.
+    Voltou: tudo o que a prefeitura gastou (que já inclui o que recebeu da União e do estado) e o que a União paga direto
+    às pessoas e às entidades daqui, como aposentadorias do INSS e Bolsa Família.
+  </p>
+</section>
+
+<style>
+  .cc { position: static; }
+  .cc-canto { position: absolute; top: 30px; right: 26px; margin: 0; font-size: 14px; color: var(--texto-3); }
+  @media (max-width: 900px) { .cc-canto { position: static; } }
+</style>

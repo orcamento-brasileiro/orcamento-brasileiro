@@ -11,15 +11,64 @@ import { gastoEstadualEm } from "../../lib/estadual";
 
 interface Props {
   cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade } = Astro.props;
+const { cidade, cartao = false } = Astro.props;
 const g = await gastoEstadualEm(cidade);
 const areas = g ? g.areas.slice(0, 6) : [];
 const outras = g ? g.areas.slice(6).reduce((s, a) => s + a.valor, 0) : 0;
 const gastoDaPrefeitura = cidade.total?.[0] ?? 0;
+// O cartão: as áreas numa barra dividida, com as mesmas cores das barras; "Outras áreas" em cinza.
+const fatias = g
+  ? [...areas.map((a, k) => ({ nome: a.nome, valor: a.valor, cor: corDaRampa(Math.min(1, k / 5)) })), ...(outras > 0 ? [{ nome: "Outras áreas", valor: outras, cor: "#c3bba7" }] : [])]
+  : [];
 ---
 
-{g && (
+{cartao && g && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {g.ano}, o governo {deUf(cidade.uf)} {g.texto?.resumo ?? "comprometeu"} <strong>{moedaExtenso(g.local)}</strong>{" "}
+      {g.texto?.onde ?? "em obras, serviços e compras registrados em"} {cidade.nome}, ou <strong>{porPessoa(g.local / cidade.pop)} por morador</strong>.
+      {gastoDaPrefeitura > 0 && <> A prefeitura gastou {moedaExtenso(gastoDaPrefeitura)} no mesmo ano.</>}
+    </p>
+    {fatias.length > 0 && (
+      <>
+        <div class="cc-seg alta" role="img" aria-label={fatias.map((f) => `${f.nome} ${moedaCurta(f.valor)}`).join("; ")}>
+          {fatias.map((f) => <span style={`width:${(f.valor / g.local) * 100}%;background:${f.cor}`} title={`${f.nome}: ${moedaCompleta(f.valor)}`}></span>)}
+        </div>
+        <div class="cc-leg">
+          {fatias.map((f) => <span><i style={`background:${f.cor}`}></i>{f.nome} {moedaCurta(f.valor)} · {pct(f.valor / g.local)}</span>)}
+        </div>
+      </>
+    )}
+    {g.maiores.length > 0 && (
+      <>
+        <h4>{g.texto?.maiores ?? (g.maiores.some((m) => m.credor) ? "As maiores despesas" : "Os maiores programas")}</h4>
+        <ol class="cc-ls" data-lista-longa="Ver as {n} maiores" data-mostra="3">
+          {g.maiores.map((m) => (
+            <li>
+              <div><span>{m.acao}</span>{(m.credor || m.orgao) && <small>{[m.credor, m.orgao].filter(Boolean).join(" · ")}</small>}</div>
+              <strong title={moedaCompleta(m.valor)}>{moedaCurta(m.valor)}</strong>
+            </li>
+          ))}
+        </ol>
+      </>
+    )}
+    {g.texto ? (
+      <p class="menor">{g.texto.nota}</p>
+    ) : (
+      <p class="menor">
+        Soma dos empenhos do estado que indicam este município. Não inclui salários: a folha é registrada na sede de cada
+        órgão{g.folha > 0 && <> ({moedaCurta(g.folha)} aparecem aqui por esse motivo)</>}. Uma obra que atende várias cidades
+        pode estar registrada inteira em uma delas, e compras centralizadas ficam na capital.
+      </p>
+    )}
+    <p class="fonte">Fonte: {g.fonte}, {g.ano}.{g.texto ? g.texto.aviso && ` ${g.texto.aviso}` : " Pessoas físicas aparecem somadas, sem nome."}</p>
+  </section>
+)}
+
+{!cartao && g && (
   <section class="estadual">
     <div class="texto">
       <h2>O que o governo do estado gastou aqui</h2>

@@ -16,12 +16,16 @@ interface Props {
   quem: string;
   /** "das cidades parecidas", "dos estados"; null para não comparar */
   grupo: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ibge, esfera, quem, grupo } = Astro.props;
+const { ibge, esfera, quem, grupo, cartao = false } = Astro.props;
 const p = previdenciaDe(ibge, esfera);
 const mun = esfera === "mun";
 const ente = mun ? "a prefeitura" : "o governo";
 const daEnte = mun ? "da prefeitura" : "do governo";
+const enteCartao = mun ? "a prefeitura" : "o governo do estado";
+const daEnteCartao = mun ? "da prefeitura" : "do governo do estado";
 const Quem = quem.charAt(0).toUpperCase() + quem.slice(1);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
@@ -43,9 +47,105 @@ const escala = f && f.falta !== null ? Math.max(provisoes, aplicado) : 0;
 const larguraPrecisa = escala ? `width:${(provisoes / escala) * 100}%` : "";
 const larguraTem = escala ? `width:${Math.max(0.5, (aplicado / escala) * 100)}%` : "";
 const classe = (n: string | null) => (n ? `n${n.toLowerCase()}` : "nsem");
-const SIGNIFICADO: Record<string, string> = { A: "a melhor das quatro", B: "a segunda melhor", C: "a segunda pior", D: "a pior das quatro" };---
+const SIGNIFICADO: Record<string, string> = { A: "a melhor das quatro", B: "a segunda melhor", C: "a segunda pior", D: "a pior das quatro" };
+// O quadro do cartão: a coluna da mediana só com um grupo para comparar ("Parecidas", "Estados").
+const comMediana = !!(f && f.mediana !== null && grupo);
+const rotGrupo = !grupo ? "" : /parecidas/.test(grupo) ? "Parecidas" : ((g) => g.charAt(0).toUpperCase() + g.slice(1))(grupo.replace(/^(das|dos) /, ""));
+---
 
-{p && (
+{cartao && p && (
+  <section class="cc">
+    {p.tipo === "inss" && (
+      <p class="cc-resp">
+        <strong>Pelo INSS</strong>, como os trabalhadores das empresas: {enteCartao} não tem um fundo próprio de aposentadoria
+        (o <Termo id="rpps">regime próprio de previdência</Termo>) e, por isso, não tem esse tipo de rombo.
+      </p>
+    )}
+    {p.tipo === "inss" && <p class="cc-mi">{Quem} paga ao INSS a contribuição de patrão sobre os salários, como qualquer empregador.</p>}
+    {p.tipo === "extincao" && (
+      <p class="cc-resp">
+        Os novos servidores se aposentam pelo <strong>INSS</strong>. {Quem} está fechando o seu fundo próprio (o <Termo id="rpps">regime próprio de previdência</Termo>),
+        mas continua a pagar as aposentadorias e pensões de quem se aposentou pelo regime antigo, até a última delas.
+      </p>
+    )}
+    {f && (
+      <>
+        <p class="cc-resp">
+          Um <strong>fundo próprio</strong> {daEnteCartao}.
+          {f.falta !== null && f.falta > 0 && (
+            <> Pelas contas do fundo{f.anoDraa && <>, de {f.anoDraa}</>}, faltam <strong>{moedaExtenso(f.falta)}</strong> para pagar o que já foi prometido.</>
+          )}
+          {f.falta !== null && f.falta <= 0 && (
+            <> Pelas contas do fundo{f.anoDraa && <>, de {f.anoDraa}</>}, o dinheiro aplicado <strong>cobre o que já foi prometido</strong>.</>
+          )}
+        </p>
+        {f.falta === null && (
+          <p class="cc-aviso">
+            {f.provisoes === null
+              ? "O fundo não entregou ao Ministério da Previdência a avaliação atuarial dos dois últimos anos; por isso não dá para dizer quanto falta para pagar o que já foi prometido."
+              : "Os números que o fundo entregou ao Ministério da Previdência não fecham entre si (o dinheiro aplicado declarado é maior do que três anos de receita); por isso esta página não calcula quanto falta."}
+          </p>
+        )}
+        {f.falta !== null && f.falta > 0 && f.anos !== null && (
+          <table class="cc-qd">
+            <thead><tr><th scope="col">O que falta no fundo</th><th scope="col">Aqui</th>{comMediana && <th scope="col">{rotGrupo}</th>}</tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Em anos de receita<small>{moedaCurta(f.falta)} ÷ receita corrente líquida</small></th>
+                <td class="aq">{anos(f.anos)}</td>
+                {comMediana && <td>{anos(f.mediana ?? 0)}</td>}
+              </tr>
+            </tbody>
+          </table>
+        )}
+        {f.falta !== null && f.falta <= 0 && (
+          <table class="cc-qd">
+            <thead><tr><th scope="col">O fundo, pelas contas dele</th><th scope="col">Valor</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Precisaria ter<small>o que já foi prometido</small></th><td class="aq">{moedaCurta(provisoes)}</td></tr>
+              <tr><th scope="row">Tem aplicado</th><td class="aq">{moedaCurta(aplicado)}</td></tr>
+            </tbody>
+          </table>
+        )}
+        {antigo && f.falta !== null && <p class="cc-aviso">O fundo não entregou a avaliação de {f.anoIsp}; estas contas são as do ano anterior.</p>}
+        {financeiro && f.falta !== null && f.falta > 0 && (
+          <p class="cc-mi">
+            Do compromisso, {financeiro >= provisoes * 0.95 ? "quase tudo é" : `${moedaCurta(financeiro)} são`} de um grupo, em geral o dos
+            servidores mais antigos, que {enteCartao} decidiu pagar com o dinheiro de cada ano, sem juntar fundo
+            (o <Termo id="plano-financeiro">plano financeiro</Termo>): para esse grupo, o rombo é esperado e vai sendo coberto pelo caixa.
+          </p>
+        )}
+        <p class="menor">
+          O fundo próprio é o <Termo id="rpps">regime próprio de previdência</Termo>: paga a aposentadoria e a pensão dos servidores no lugar do INSS.
+          {f.falta !== null && f.falta > 0 && <> Pelas contas do fundo, ele precisaria ter {moedaCurta(provisoes)} e tem {moedaCurta(aplicado)} aplicados; a diferença é o que falta.
+            Em anos de receita: quantos anos de toda a receita corrente líquida {daEnteCartao} cobririam essa diferença.</>}
+          {comMediana && f.falta !== null && f.falta > 0 && f.anos !== null && <> A coluna "{rotGrupo}" é a mediana {grupo} com fundo próprio.</>}
+          {f.falta !== null && <> O rombo (o <Termo id="deficit-atuarial">déficit atuarial</Termo>) é uma projeção para as próximas décadas, feita por um atuário
+            contratado pelo próprio fundo: depende de premissas como os juros que o dinheiro vai render e quanto tempo os aposentados vão
+            viver, e muda bastante com elas. Não é uma conta vencida nem faz parte da dívida {daEnteCartao}: as duas não se somam. O cálculo
+            não desconta as contribuições extras que o fundo tenha aprovado para cobrir o rombo nas próximas décadas.</>}
+          {" "}{f.nota
+            ? <>Na avaliação do Ministério da Previdência de {f.anoIsp} (o <Termo id="isp">ISP</Termo>), o fundo tirou nota {f.nota}, {SIGNIFICADO[f.nota]}.</>
+            : <>O fundo ficou sem nota na avaliação do Ministério da Previdência de {f.anoIsp} (o <Termo id="isp">ISP</Termo>).</>}
+          {" "}Dos {nf0.format(f.avaliados)} fundos avaliados, {nf0.format(f.porNota.A ?? 0)} tiraram A, {nf0.format(f.porNota.B ?? 0)} B,
+          {" "}{nf0.format(f.porNota.C ?? 0)} C e {nf0.format(f.porNota.D ?? 0)} D.
+          {segurados.length > 0 && <> O fundo cobre {lista.format(segurados)}.</>}
+          {f.receita !== null && f.despesa !== null && f.anoContas && (
+            <> Em {f.anoContas}, entraram no fundo {moedaCurta(f.receita)} em contribuições dos servidores e {daEnteCartao}, e saíram {moedaCurta(f.despesa)} em
+            aposentadorias e pensões.{f.despesa > f.receita * 1.02 && <> A diferença sai do caixa {daEnteCartao} ou do dinheiro guardado.</>}</>
+          )}
+        </p>
+      </>
+    )}
+    <p class="fonte">
+      {f
+        ? <>Fonte: {f.fonte}, {f.versao}: provisões matemáticas da avaliação atuarial (DRAA) e dinheiro aplicado no fim do ano anterior (DAIR).</>
+        : <>Fonte: Ministério da Previdência Social, cadastro dos regimes próprios e Índice de Situação Previdenciária.</>}
+    </p>
+  </section>
+)}
+
+{!cartao && p && (
   <section class="previdencia">
     <div class="texto">
       <h2>A aposentadoria dos servidores</h2>
@@ -190,4 +290,8 @@ const SIGNIFICADO: Record<string, string> = { A: "a melhor das quatro", B: "a se
     .letra { width: 72px; height: 72px; font-size: 40px; }
     .barras { gap: 8px 10px; }
   }
+  /* O cartão (página "Todos os dados"): a nota do ministério menor, ao lado do texto. */
+  .nota.cc-x-nota { gap: 14px; align-items: flex-start; }
+  .nota.cc-x-nota .letra { width: 56px; height: 56px; font-size: 32px; }
+  .nota.cc-x-nota p { font-size: 14px; line-height: 1.55; }
 </style>

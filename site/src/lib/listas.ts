@@ -14,9 +14,11 @@ export function cortarListas(raiz: ParentNode = document) {
   raiz.querySelectorAll<HTMLElement>("[data-lista-longa]").forEach((lista) => {
     if (lista.dataset.cortada) return;
     const linhas = ([...lista.children] as HTMLElement[]).filter((f) => f.matches("li, [role='row']:not(.cab)"));
-    if (linhas.length < A_PARTIR_DE) return;
+    // `data-mostra` (os cartões): quantas linhas ficam à vista; corta só se sobrarem pelo menos 4.
+    const mostra = Number(lista.dataset.mostra) || MOSTRA;
+    if (linhas.length < (lista.dataset.mostra ? mostra + 4 : A_PARTIR_DE)) return;
     lista.dataset.cortada = "sim";
-    const resto = linhas.slice(MOSTRA);
+    const resto = linhas.slice(mostra);
     const rotulo = (lista.dataset.listaLonga ?? "Ver todas as {n}").replace("{n}", linhas.length.toLocaleString("pt-BR"));
     const botao = document.createElement("button");
     botao.type = "button";

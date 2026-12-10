@@ -6,14 +6,16 @@
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import ListaObras from "./ListaObras.astro";
-import { moedaCompleta, moedaExtenso } from "../../lib/formato";
+import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import type { Cidade } from "../../lib/cidades";
-import { dataBr, mesAno, obrasNaCidade, somaConvenios } from "../../lib/obras-paradas";
+import { dataBr, mesAno, mesAnoCurto, obrasNaCidade, somaConvenios } from "../../lib/obras-paradas";
 
 interface Props {
   cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade } = Astro.props;
+const { cidade, cartao = false } = Astro.props;
 const d = await obrasNaCidade(cidade);
 const ehDF = cidade.ibge === 53;
 const em = ehDF ? "no Distrito Federal" : `em ${cidade.nome}`;
@@ -24,7 +26,72 @@ const umaSo = d?.n === 1;
 const conv = d ? somaConvenios(d.obras) : null;
 ---
 
-{d && (
+{cartao && d && (
+  <section class="cc">
+    {d.n > 0 ? (
+      <p class="cc-resp">
+        Sim: <strong>{umaSo ? "uma obra" : `${nf.format(d.n)} obras`}</strong> com dinheiro federal {umaSo ? "está" : "estão"} <Termo id="obra-paralisada">parada{umaSo ? "" : "s"}</Termo>, segundo o <Termo id="tcu">TCU</Termo> ({mesAno(d.dataBase)}).
+      </p>
+    ) : (
+      <p class="cc-resp">
+        <strong>Não</strong>: {d.ativas > 0
+          ? <>nenhuma das {nf.format(d.ativas)} obras federais começadas e ainda não terminadas {em} aparece como <Termo id="obra-paralisada">parada</Termo> na lista do <Termo id="tcu">TCU</Termo> de {mesAno(d.dataBase)}.</>
+          : <>nenhuma obra federal {em} aparece como <Termo id="obra-paralisada">parada</Termo> na lista do <Termo id="tcu">TCU</Termo> de {mesAno(d.dataBase)}.</>}
+        {" "}A lista não tem todas as obras do país.
+      </p>
+    )}
+    {d.n > 0 && (
+      <div class="cc-big">
+        <div><span>{umaSo ? "Obra parada" : "Obras paradas"}</span><strong>{nf.format(d.n)}</strong><small>{d.ativas > d.n ? `de ${nf.format(d.ativas)} não terminadas` : "segundo o TCU"}</small></div>
+        <div><span>{umaSo ? "Custaria" : "Custariam"}</span><strong title={moedaCompleta(d.previsto)}>{moedaCurta(d.previsto)}</strong><small>valor previsto</small></div>
+        <div><span>Já liberado</span><strong title={moedaCompleta(d.liberado)}>{moedaCurta(d.liberado)}</strong><small>pelo governo federal</small></div>
+      </div>
+    )}
+    {d.n > 0 && (
+      <div class="cc-lista" data-titulo={umaSo ? "A obra federal parada" : "As obras federais paradas"}>
+        <p class="cc-ctx">Lista do TCU de {mesAno(d.dataBase)}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver as {n} obras" data-mostra="6">
+          {d.obras.map((o) => (
+            <li>
+              <div>
+                <span>{o.nome}</span>
+                <small>{o.quemPaga}{o.feito !== null && <> · {o.feito}% feita</>} · parada desde {mesAnoCurto(o.desde)}{o.desde === primeira && " ou antes"}</small>
+              </div>
+              <strong title={`Custaria ${moedaCompleta(o.previsto)}; ${moedaCompleta(o.liberado)} liberados`}>{moedaCurta(o.previsto)}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+    {d.n > 0 && (
+      <p class="menor">
+        Segundo a lista do TCU de {mesAno(d.dataBase)}, {umaSo ? "a obra custaria" : "as obras, somadas, custariam"} {moedaExtenso(d.previsto)}, e o
+        governo federal já <Termo id="valor-liberado">liberou</Termo> {moedaExtenso(d.liberado)} ({moedaCompleta(d.liberado)}).
+        {antigas > 0 && primeira !== d.dataBase && <> {antigas === d.n ? (umaSo ? "Ela já estava parada" : "Todas já estavam paradas") : (antigas === 1 ? "Uma já estava parada" : `${nf.format(antigas)} já estavam paradas`)} em {mesAno(primeira)}, a lista mais antiga que o TCU publica.</>}
+        {conv && conv.n > 0 && d.transferegov && (
+          <> {conv.n === 1 ? (umaSo ? "Ela é paga por" : "Uma delas é paga por") : `${nf.format(conv.n)} são pagas por`} <Termo id="convenio">convênio</Termo>:
+          a União já depositou {moedaExtenso(conv.depositado)} na conta {conv.n === 1 ? "da obra" : "dessas obras"}{conv.naConta >= 1000 ? <>, e o <Termo id="saldo-em-conta">saldo parado na conta</Termo> é de {moedaExtenso(conv.naConta)}</> : ""}
+          {" "}(Transferegov, {dataBr(d.transferegov.data)}).</>
+        )}
+      </p>
+    )}
+    {d.n > 0 && (
+      <p class="menor">
+        A lista junta obras de algumas bases do governo federal (Caixa, FNDE, Funasa, Saúde, DNIT, universidades),
+        com a situação que cada órgão informou. Pode haver obra parada fora dela e obra que já voltou a andar.{" "}
+        <a href="/obras/paradas#limites">O que esta conta não diz</a>. Na lista, ao lado de cada obra, quanto ela custaria
+        (o valor previsto); "% feita" é a <Termo id="execucao-fisica">execução física</Termo>.
+      </p>
+    )}
+    <p class="menor">Todas as obras paradas do país: <a href="/obras/paradas">veja em Obras paradas</a>.</p>
+    <p class="fonte">
+      Fonte: <a href={d.url}>{d.fonte}</a>, data-base de {mesAno(d.dataBase)}.
+      {d.n > 0 && conv && conv.n > 0 && d.transferegov && <> Convênios: <a href={d.transferegov.url}>Transferegov.br</a>, dados abertos de {dataBr(d.transferegov.data)}.</>}
+    </p>
+  </section>
+)}
+
+{!cartao && d && (
   <section class="obras-paradas">
     <div class="texto">
       <h2>Obras federais paradas</h2>

@@ -17,8 +17,10 @@ interface Props {
   /** "a prefeitura de Fortaleza" */
   quem: string;
   funcao: "10" | "12";
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, quem, funcao } = Astro.props;
+const { cidade, quem, funcao, cartao = false } = Astro.props;
 const d = destinoDe(cidade, funcao);
 const saude = funcao === "10";
 const area = saude ? "saúde" : "educação";
@@ -72,9 +74,99 @@ const emLista = (p: string[]) => (p.length > 1 ? `${p.slice(0, -1).join(", ")} e
 const quemRecebeu = saude && d?.quem && privadas.length > 0 ? d.quem : null;
 const TIPO = { os: "administra unidades da prefeitura", "sem fins": "sem fins lucrativos", empresa: "empresa" } as const;
 const maior = quemRecebeu?.itens[0];
+// O cartão: três fatias, como no desenho aprovado (entidades e empresas, servidores, o resto).
+const soEntidades = !saude && privadas.every((l) => l.i === G.entidades);
+const rotuloPrivado = soEntidades ? "entidades privadas" : "entidades e empresas privadas";
+const valorFolha = d ? d.valores[G.folha] : 0;
+const valorPrivado = privadas.reduce((s, l) => s + l.valor, 0);
+const tres = d
+  ? [
+      { rotulo: soEntidades ? "Entidades" : "Entidades e empresas", valor: valorPrivado, cor: "var(--verde)" },
+      { rotulo: "Servidores", valor: valorFolha, cor: "#c3bba7" },
+      { rotulo: saude ? "Remédios, material, serviços" : "Merenda, material e obras", valor: d.total - valorPrivado - valorFolha, cor: "#ddd5c3" },
+    ].map((x) => ({ ...x, parte: x.valor / d.total })).filter((x) => x.valor > 0)
+  : [];
 ---
 
-{d && (
+{cartao && d && (
+  <section class="cc">
+    <p class="cc-resp">
+      De cada R$ 100 da {area},{" "}
+      {privadas.length > 0 ? (
+        <><strong>{de100(d.privado)} {d.privado >= 0.015 ? "foram" : "foi"} para {rotuloPrivado}</strong>{saude ? " que atendem no lugar da prefeitura" : ", como creches conveniadas"}.</>
+      ) : (
+        <><strong>nada foi para entidades ou empresas privadas</strong>: o atendimento é feito pela própria prefeitura ou por outros governos.</>
+      )}
+      {d.privadoParecidas !== null && faixa && (
+        d.privadoParecidas < 0.005
+          ? <> Na maioria das cidades parecidas, nada vai para entidades ou empresas privadas.</>
+          : <> Nas cidades parecidas, a metade fica abaixo de {de100(d.privadoParecidas)}.</>
+      )}
+    </p>
+    <table class="cc-qd">
+      <thead><tr><th scope="col">De cada R$ 100 da {area}</th><th scope="col">Aqui</th>{d.privadoParecidas !== null && faixa && <th scope="col">Parecidas</th>}</tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Para {soEntidades ? "entidades privadas" : "entidades e empresas"}<small>{saude ? "que atendem no lugar da prefeitura" : "creches conveniadas, APAEs, associações"}</small></th>
+          <td class="aq">{privadas.length > 0 ? de100(d.privado) : "R$ 0"}</td>
+          {d.privadoParecidas !== null && faixa && <td>{de100(d.privadoParecidas)}</td>}
+        </tr>
+      </tbody>
+    </table>
+    <div class="cc-seg" role="img" aria-label={`Para quem foi o dinheiro da ${area} em ${d.ano}: ${tres.map((x) => `${x.rotulo}, ${de100(x.parte)}`).join("; ")}`}>
+      {tres.map((x) => <span style={`width:${x.parte * 100}%;background:${x.cor}`} title={`${x.rotulo}: ${de100(x.parte)} (${moedaCurta(x.valor)})`}></span>)}
+    </div>
+    <div class="cc-leg">
+      {tres.map((x) => <span><i style={`background:${x.cor}`}></i>{x.rotulo} · {de100(x.parte)}</span>)}
+    </div>
+    {quemRecebeu && maior && (
+      <div class="cc-lista" data-titulo={`As entidades que receberam para cuidar da ${area}`}>
+        <p class="cc-ctx">Fornecedores de {area} entre os 15 que mais receberam em {quemRecebeu.ano}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n} que receberam" data-mostra="6">
+          {quemRecebeu.itens.map((x) => (
+            <li>
+              <div>
+                <a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos publicados no PNCP">{titulo(x.nome)}</a>
+                <small>{TIPO[x.tipo]}</small>
+              </div>
+              <strong>{moedaCurta(x.pago)}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+    {!quemRecebeu && saude && privadas.length > 0 && nomes.length > 0 && (
+      <p class="cc-mi">
+        {hospitais.length === 1 ? "O hospital" : "Os hospitais"} da cidade que não {hospitais.length === 1 ? "é" : "são"} do governo e
+        {" "}{hospitais.length === 1 ? "atende" : "atendem"} pelo SUS: <strong>{emLista(nomes)}</strong>{hospitais.length > nomes.length && ", entre outros"}.
+        {" "}{hospitais.length === 1 ? "Ele deve estar" : "Eles devem estar"} entre quem recebe, mas este dado não diz quanto vai para cada entidade.
+      </p>
+    )}
+    <p class="menor">
+      Em {d.ano}, {quem} gastou {moedaExtenso(d.total)} com {area}. De cada R$ 100:{" "}
+      {linhas.map((l) => `${/^Santas/.test(l.rotulo) ? l.rotulo : l.rotulo.charAt(0).toLowerCase() + l.rotulo.slice(1)} (${l.explica}), ${de100(l.parte)}`).join("; ")}.
+      {" "}Na barra, "{tres[2]?.rotulo}" junta tudo o que não é entidade, empresa nem salário de servidor.
+      {d.privadoParecidas !== null && faixa && <> As cidades parecidas são as {faixaFrase}; "Parecidas" é a mediana delas.</>}
+    </p>
+    {quemRecebeu && (
+      <p class="menor">
+        Na lista das entidades, tudo o que a prefeitura pagou a cada uma no ano, de qualquer área, pelos pagamentos que ela manda ao
+        Tribunal de Contas. Entram os que estão entre os 15 maiores fornecedores e têm hospital, clínica ou unidade no cadastro do SUS (CNES).
+      </p>
+    )}
+    <p class="menor">
+      {saude
+        ? "A lei do SUS permite que a prefeitura contrate hospitais e clínicas privados quando a rede pública não dá conta, com preferência para os sem fins lucrativos, como as Santas Casas. Em muitas cidades o único hospital é filantrópico. Uma parte grande não é, por si, sinal de problema: diz quem presta o serviço, e é aí que vale olhar os contratos e a prestação de contas."
+        : "A prefeitura pode fazer convênio com creches e escolas comunitárias, confessionais ou filantrópicas, que recebem por aluno do Fundeb. Uma parte grande não é, por si, sinal de problema: diz quem presta o serviço, e é aí que vale olhar os convênios e a prestação de contas."}
+    </p>
+    <p class="fonte">
+      Fonte: {d.fonte}, {d.ano}. Conta a despesa liquidada (o serviço foi entregue) da prefeitura e dos fundos dela, pela
+      forma como cada gasto foi lançado. O dinheiro que o governo do estado paga direto aos hospitais não entra aqui.
+    </p>
+  </section>
+)}
+
+{!cartao && d && (
   <section class="destino">
     <div class="texto">
       <span class="sobretitulo">Para quem vai</span>

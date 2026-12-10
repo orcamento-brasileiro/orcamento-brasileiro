@@ -15,8 +15,10 @@ interface Props {
   esfera?: "mun" | "uf";
   /** "a prefeitura de Fortaleza", "o governo do Ceará" */
   quem: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, esfera = "mun", quem } = Astro.props;
+const { cidade, esfera = "mun", quem, cartao = false } = Astro.props;
 const k = contratosDe(cidade, esfera);
 const mun = esfera === "mun";
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -53,10 +55,70 @@ const porqueFora = (motivo: string, v: number, lic: number | null, explicacao: s
       : explicacao ? `Conferimos à mão: ${explicacao}.` : "";
 // Soma maior que todo o gasto do ano mesmo sem eles: sobram tetos estimados (credenciamentos) ou erros menores.
 const passa = k && cidade.total?.[0] ? k.total > cidade.total[0] : false;
+// O maior contrato, para o "Como lemos este número" do cartão.
+const maior = k?.maiores[0] ? ((m) => {
+  const curto = (objeto(m[0]) || "sem descrição").replace(/…$/, "");
+  return { v: m[1], e: m[2], r: m[3], texto: curto.length > 90 ? curto.slice(0, curto.lastIndexOf(" ", 86)).replace(/[,;:\s–-]+$/, "") + "…" : curto };
+})(k.maiores[0]) : null;
 const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
 ---
 
-{k && k.n > 0 && (
+{cartao && k && k.n > 0 && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {k.ano}, <strong>{nf0.format(k.n)} {k.n === 1 ? "contrato" : "contratos"}</strong> {k.n === 1 ? "publicado" : "publicados"} no <Termo id="pncp">portal nacional</Termo>,
+      somando <strong>{moedaExtenso(k.total)}</strong>, {k.porHab < 1 ? "menos de R$ 1" : porPessoa(k.porHab)} por morador.
+      {fora > 0 && <> {fora === 1 ? "Outro contrato ficou" : `Outros ${nf0.format(fora)} ficaram`} fora da soma porque o valor publicado não pode estar certo.</>}
+    </p>
+    {passa && (
+      <p class="cc-aviso">
+        Mesmo assim, a soma passa de tudo o que {mun ? "a prefeitura" : "o governo"} gastou no ano ({moedaCurta(cidade.total![0])}): há contratos com
+        um teto estimado, como os <Termo id="credenciamento">credenciamentos</Termo>, ou erros de digitação menores, que não conseguimos separar. Leia com cuidado.
+      </p>
+    )}
+    <div class="cc-dupla">
+      <div class="cc-big">
+        <div><span>Contratos</span><strong>{nf0.format(k.n)}</strong><small>em {k.ano}</small></div>
+        <div><span>Somam</span><strong>{moedaCurta(k.total)}</strong><small>{k.porHab < 1 ? "menos de R$ 1" : porPessoa(k.porHab)} por morador</small></div>
+      </div>
+      <ul class="cc-ls">
+        {k.porTipo.map(([tipo, v]) => <li><span>{tipo}</span><strong>{moedaCurta(v)}</strong></li>)}
+      </ul>
+    </div>
+    <p class="cc-link"><a href={`/contratos?ente=${cidade.ibge}`}>Ver os {nf0.format(k.n + fora)} contratos, os maiores e as empresas →</a></p>
+    {fora > 0 && k.foraMaiores && k.foraMaiores.length > 0 && (
+      <div class="cc-lista" data-titulo={fora === 1 ? "O contrato que ficou fora da soma" : "Os contratos que ficaram fora da soma"}>
+        <p class="cc-ctx">
+          {fora === 1
+            ? <>Publicado com um valor que não pode estar certo, quase sempre uma vírgula no lugar errado. Continua no portal como foi publicado.</>
+            : <>{nf0.format(fora)} contratos publicados com valores que não podem estar certos, quase sempre uma vírgula no lugar errado; somados, dariam {moedaExtenso(k.fora[1])}. {fora > k.foraMaiores.length ? `Os ${k.foraMaiores.length} maiores:` : ""}</>}
+        </p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="5">
+          {k.foraMaiores.map(([o, v, lic, motivo, explicacao]) => (
+            <li><div><span>{objeto(o) || "Sem descrição"}</span><small>{porqueFora(motivo, v, lic, explicacao)}</small></div><strong title="Valor publicado, fora da soma">{moedaCurta(v)}</strong></li>
+          ))}
+        </ol>
+      </div>
+    )}
+    <p class="menor">
+      {maior && <>O maior contrato: {moedaCurta(maior.v)}{maior.e && <>, com {maior.r ? <a href={`/contratos?empresa=${maior.r}`}>{empresa(maior.e)}</a> : empresa(maior.e)}</>} ({maior.texto}).{" "}</>}
+      {!mun && <>Entram os contratos do governo do estado e dos outros órgãos estaduais (Assembleia, Justiça, Ministério Público e outros).{" "}</>}
+      O valor de um contrato é o de toda a duração dele, que pode passar de um ano: a soma não é o gasto do ano.
+      Desde a nova lei de licitações, {mun ? "as prefeituras" : "os estados"} devem publicar os contratos no portal nacional, mas{" "}
+      {mun ? "algumas" : "alguns"} ainda publicam só no próprio site, e então nem tudo aparece aqui.
+      {k.pessoas > 0 && <> Contratos com pessoas físicas e microempreendedores ({moedaCurta(k.pessoas)}) entram na soma, sem o nome.</>}
+    </p>
+    <p class="menor">
+      Os contratos grandes e os maiores de cada lugar são conferidos no portal. Um contrato fica fora da soma quando vale mais
+      que metade de todo o gasto {mun ? "da prefeitura" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
+      a licitação de onde saiu (se a licitação fala da mesma coisa e soma ao menos R$ 10 mil, ou se a diferença é exata, de 100 ou 1.000 vezes). Uns poucos,
+      em que a licitação traz o mesmo erro, foram conferidos à mão.
+    </p>
+    <p class="fonte">Fonte: {k.fonte}, assinados em {k.ano}.</p>
+  </section>
+)}
+
+{!cartao && k && k.n > 0 && (
   <section class="contratos">
     <div class="texto">
       <span class="sobretitulo">Com quem gasta</span>

@@ -10,8 +10,8 @@ import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { MINIMO_EDUCACAO, MINIMO_SAUDE, comparar, docSuper, doEstado, executivoDoEstado, sigla, tetoAtual } from "../../lib/supersalarios";
 import type { Cidade } from "../../lib/cidades";
 
-interface Props { uf: string; ente?: Cidade }
-const { uf, ente } = Astro.props;
+interface Props { uf: string; ente?: Cidade; /** Em cartão (a aba "O governo"). */ cartao?: boolean }
+const { uf, ente, cartao = false } = Astro.props;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct0 = (v: number) => `${nf0.format(v * 100)}%`;
 const mil = (v: number) => `R$\u00a0${nf0.format(Math.round(v / 1000))}\u00a0mil`;
@@ -43,7 +43,40 @@ const exeMaiorGrupo = exe
 const quantos = (n: number) => (n >= 1e6 ? `${nf1.format(n / 1e6)} ${n < 2e6 ? "milhão" : "milhões"} de` : n >= 1e4 ? `${nf0.format(Math.round(n / 1000))} mil` : nf0.format(Math.round(n / 10) * 10));
 ---
 
-{orgaos.length > 0 && (
+{cartao && orgaos.length > 0 && (
+  <section class="cc">
+    {excessoJuntos > 0
+      ? <p class="cc-resp">Em {pA.rotulo}, juízes e promotores do estado receberam <strong>{moedaExtenso(excessoJuntos)}</strong> acima do teto{ente?.pop ? <>, <strong>R$&nbsp;{nf0.format(excessoJuntos / ente.pop)} por morador</strong></> : ""}.</p>
+      : <p class="cc-resp">Em {pA.rotulo}, <strong>menos de 5</strong> juízes e promotores passaram do teto num mês típico.</p>}
+    <table class="cc-qd">
+      <thead><tr><th scope="col">{pA.rotulo[0].toUpperCase() + pA.rotulo.slice(1)}, num mês típico</th><th scope="col">Acima do teto</th><th scope="col">Somou</th></tr></thead>
+      <tbody>
+        {orgaos.map(({ id, o, a }) => (
+          <tr>
+            <th scope="row">{o.tipo === "tj" ? "Juízes" : "Promotores"} ({sigla(id)})<small>{nf0.format(a!.membros)} {quem(o.tipo)}{a!.parte !== null && ` · metade recebeu mais de ${mil(a!.mediana)} no mês`}</small></th>
+            <td class:list={["aq", { sem: a!.parte === null }]}>{a!.parte === null ? "menos de 5" : pct0(a!.parte)}</td>
+            <td>{a!.excesso ? moedaCurta(a!.excesso) : "—"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {exe && exe.acima >= 5 && (
+      <p class="cc-mi">No governo do estado, fora do Judiciário e do Ministério Público, <strong>{nf0.format(exe.acima)} dos {nf0.format(exe.vinculos)} vínculos</strong> {exe.sem_corte ? "tiveram salário bruto acima do teto" : "passaram do teto"} num mês típico, {exe.periodo}; somou {moedaCurta(exe.excesso)} em {exe.meses} meses.</p>
+    )}
+    {excessoJuntos > 0 && gastoTotal && ente?.ano && (
+      <p class="cc-mi">É o equivalente a {nf1.format((excessoJuntos / gastoTotal) * 100)}% de tudo o que o governo do estado gastou em {ente.ano}{irPerdido > 0 && <>; se tudo fosse tributado como salário, o estado teria descontado até {moedaCurta(irPerdido)} a mais de imposto de renda</>}.</p>
+    )}
+    <p class="cc-link"><a href="/supersalarios">Todos os tribunais e Ministérios Públicos do país →</a></p>
+    <p class="menor">
+      Ninguém no serviço público pode ganhar mais que um ministro do Supremo, R$ {nf0.format(tetoAtual())} por mês. No Judiciário e no
+      Ministério Público do estado, que têm orçamento próprio, muitos passam dele com pagamentos que a lei chama de indenização e deixa fora do teto.
+      Só juízes e promotores, não os servidores; sem 13º, férias e diárias.{pB && <> Os pagamentos {pB.rotulo}, com o limite do STF, estão na página dos supersalários.</>}
+    </p>
+    <p class="fonte">Fonte: DadosJusBr{exe && <>; {exe.fonte}</>}.</p>
+  </section>
+)}
+
+{!cartao && orgaos.length > 0 && (
   <section class="teto">
     <div class="texto">
       <h2>Acima do teto</h2>

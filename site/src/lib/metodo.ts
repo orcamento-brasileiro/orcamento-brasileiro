@@ -10,7 +10,7 @@
 const ABRE = /<(p|div)\b([^>]*)>/g;
 
 /** Onde termina o elemento que começa em `inicio` (a posição logo depois do fechamento), contando os aninhados. */
-function fim(html: string, tag: string, inicio: number): number {
+export function fim(html: string, tag: string, inicio: number): number {
   const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, "g");
   re.lastIndex = inicio;
   let nivel = 0;

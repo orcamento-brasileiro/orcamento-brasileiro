@@ -1,0 +1,12 @@
+---
+/** A aba "O governo" da página do estado (components/PaginaEstado.astro). O DF não tem: a página dele mostra tudo. */
+import PaginaEstado from "../../../components/PaginaEstado.astro";
+import { docEstados, type Cidade } from "../../../lib/cidades";
+
+export function getStaticPaths() {
+  return (docEstados?.cidades ?? []).filter((e) => e.ibge !== 53).map((e) => ({ params: { uf: e.uf.toLowerCase() }, props: { e } }));
+}
+const { e } = Astro.props as { e: Cidade };
+---
+
+<PaginaEstado e={e} aba="governo" />

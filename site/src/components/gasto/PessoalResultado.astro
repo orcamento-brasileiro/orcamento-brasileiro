@@ -16,11 +16,14 @@ interface Props {
   quem: string;
   /** Ano com que a página foi montada, para destacar no gráfico. */
   ano: number | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ibge, quem, ano, esfera = "uf", grupo = "dos estados" } = Astro.props;
+const { ibge, quem, ano, esfera = "uf", grupo = "dos estados", cartao = false } = Astro.props;
 const LIMITE = LIMITES_PESSOAL[esfera], PRUDENCIAL = prudencial(esfera), ALERTA = alertaPessoal(esfera);
 const mun = esfera === "mun";
 const ente = mun ? "a prefeitura" : "o governo";
+const enteCartao = mun ? "a prefeitura" : "o governo do estado";
 const p = pessoalDe(ibge, esfera);
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const pct = (v: number) => `${nf1.format(v * 100)}%`;
@@ -29,10 +32,79 @@ const escala = p ? Math.max(LIMITE * 1.15, ...p.anos.map((a) => a.razao)) : 1;
 const situacao = (r: number) => (r >= LIMITE ? "acima" : r >= PRUDENCIAL ? "prudencial" : r >= ALERTA ? "alerta" : "dentro");
 // A folha inteira (com os aposentados pagos pelo fundo de previdência), quando as partes cabem nela
 // (a diferença costuma ser a terceirização de mão de obra).
+// O quadro do cartão: a coluna da mediana só com um grupo para comparar ("Parecidas", "Estados").
+const comMediana = !!(p && p.mediana !== null && grupo);
+const rotGrupo = !grupo ? "" : /parecidas/.test(grupo) ? "Parecidas" : ((g) => g.charAt(0).toUpperCase() + g.slice(1))(grupo.replace(/^(das|dos) /, ""));
 const folha = u && u.bruta > 0 && u.ativos > 0 && u.ativos + u.inativos <= u.bruta * 1.01;
 ---
 
-{p && u && (
+{cartao && p && u && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {u.ano}, <strong>{moedaExtenso(u.dtp)}</strong> na conta da Lei de Responsabilidade Fiscal:{" "}
+      <strong>{pct(u.razao)} da receita corrente líquida</strong>,{" "}
+      {u.razao >= LIMITE
+        ? <>acima do limite de {pct(LIMITE)}.</>
+        : u.razao >= PRUDENCIAL
+        ? <>acima do limite prudencial ({pct(PRUDENCIAL)}) e perto do máximo, {pct(LIMITE)}.</>
+        : u.razao >= ALERTA
+        ? <>acima do limite de alerta ({pct(ALERTA)}); o máximo é {pct(LIMITE)}.</>
+        : <>abaixo do limite de {pct(LIMITE)}.</>}
+    </p>
+    {u.razao >= PRUDENCIAL && (
+      <p class="cc-aviso">
+        {u.razao >= LIMITE
+          ? <>Acima de {pct(LIMITE)}, {enteCartao} precisa cortar o excesso em oito meses.</>
+          : <>Acima de {pct(PRUDENCIAL)}, {enteCartao} não pode dar aumento, criar cargos nem contratar, com exceções como a reposição de {mun ? "professores e profissionais de saúde" : "professores, profissionais de saúde e policiais"}.</>}
+      </p>
+    )}
+    <table class:list={["cc-qd", { c4: comMediana }]}>
+      <thead><tr><th scope="col">% da receita corrente líquida</th><th scope="col">Aqui</th>{comMediana && <th scope="col">{rotGrupo}</th>}<th scope="col">Limite</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">{mun ? "Pessoal" : "Pessoal do Poder Executivo"}<small>na conta da LRF · {moedaCurta(u.dtp)}</small></th>
+          <td class="aq">{pct(u.razao)}</td>
+          {comMediana && <td>{pct(p.mediana ?? 0)}</td>}
+          <td>{pct(LIMITE)}</td>
+        </tr>
+      </tbody>
+    </table>
+    {p.anos.length > 1 && (
+      <>
+        <h4>O gasto com pessoal como parte da receita, ano a ano (em %)</h4>
+        <div class="cc-x-serie" role="img" aria-label={p.anos.map((a) => `${a.ano}: ${pct(a.razao)}`).join("; ")}>
+          {p.anos.map((a) => (
+            <span class:list={["cc-x-col", situacao(a.razao), { "cc-x-atual": a.ano === ano }]}
+              title={`${a.ano}: ${moedaCurta(a.dtp)} com pessoal, receita corrente líquida de ${moedaCurta(a.rcl)}`}>
+              <span class="cc-x-area">
+                <small class="cc-x-v">{nf1.format(a.razao * 100)}</small>
+                <span class="cc-x-barra" style={`height:${Math.max(0, a.razao / escala) * 80}%`}></span>
+                <i class="cc-x-lim" style={`bottom:${(LIMITE / escala) * 80}%`}></i>
+              </span>
+              <small class="cc-x-a">{a === p.anos[0] || a === p.anos.at(-1) ? a.ano : `'${String(a.ano).slice(2)}`}</small>
+            </span>
+          ))}
+        </div>
+        <p class="cc-x-nota"><i class="cc-x-traco" aria-hidden="true"></i>O limite, {pct(LIMITE)}.</p>
+      </>
+    )}
+    <p class="menor">
+      {folha && <>Na folha inteira foram {moedaCurta(u.bruta)}, dos quais {moedaCurta(u.ativos)} para os servidores na ativa
+        {u.inativos > 0 && <> e {moedaCurta(u.inativos)} para aposentados e pensionistas</>}.
+        {u.bruta > u.dtp * 1.1 && <> A conta da lei é menor porque deixa de fora, entre outras coisas, as aposentadorias pagas pelo fundo de previdência dos servidores.</>}{" "}</>}
+      {comMediana && <>A coluna "{rotGrupo}" é a mediana {grupo}.{" "}</>}
+      Esta porcentagem não é a mesma de "Com o quê gasta": lá, salários e encargos aparecem como parte de
+      todo o gasto; aqui, o gasto com pessoal da lei aparece como parte da receita corrente líquida.
+      O limite vale para o Poder Executivo ({mun ? "a Câmara de Vereadores tem o seu" : "Assembleia, Justiça e Ministério Público têm os seus"}).
+      Acima de {pct(PRUDENCIAL)}, o limite prudencial, {enteCartao} não pode dar aumento, criar cargos nem contratar, com
+      exceções como a reposição de {mun ? "professores e profissionais de saúde" : "professores, profissionais de saúde e policiais"}. Acima de {pct(LIMITE)}, precisa cortar o excesso em
+      oito meses.
+    </p>
+    <p class="fonte">Fonte: {p.fonte}.</p>
+  </section>
+)}
+
+{!cartao && p && u && (
   <section class="pessoal">
     <div class="texto">
       <h2>{mun ? "O gasto com pessoal da prefeitura" : "O gasto com pessoal do governo"}</h2>
@@ -111,5 +183,26 @@ const folha = u && u.bruta > 0 && u.ativos > 0 && u.ativos + u.inativos <= u.bru
     .pessoal { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
     .anos-pessoal { align-self: stretch; }
     .texto h2 { font-size: 28px; }
+  }
+  /* O cartão (página "Todos os dados"): os anos em colunas pequenas, com o número em cima e o traço do limite. */
+  .cc-x-serie { display: flex; gap: 3px; }
+  .cc-x-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .cc-x-area { position: relative; width: 100%; height: 80px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+  .cc-x-barra { display: block; width: 100%; background: var(--verde); }
+  .alerta .cc-x-barra { background: #c2913a; }
+  .prudencial .cc-x-barra { background: #b8642a; }
+  .acima .cc-x-barra { background: #a3401a; }
+  .acima .cc-x-v { color: #a3401a; }
+  .cc-x-lim { position: absolute; left: -2px; right: -2px; height: 2px; margin-bottom: -1px; background: var(--tinta); }
+  .cc-x-v, .cc-x-a { font-size: 10.5px; line-height: 1.2; color: var(--texto-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* O número fica no alto da coluna, fora do caminho do traço do limite. */
+  .cc-x-v { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-weight: 600; color: var(--texto-2); }
+  .cc-x-area { margin-top: 16px; }
+  .cc-x-atual .cc-x-a { color: var(--tinta); font-weight: 700; }
+  .cc .cc-x-nota { font-size: 12.5px; line-height: 1.45; color: var(--texto-3); }
+  .cc-x-traco { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--tinta); }
+  @media (max-width: 480px) {
+    .cc-x-serie { gap: 2px; }
+    .cc-x-v, .cc-x-a { font-size: 8.5px; letter-spacing: -0.02em; }
   }
 </style>

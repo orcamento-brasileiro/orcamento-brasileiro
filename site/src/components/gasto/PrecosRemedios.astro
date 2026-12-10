@@ -16,8 +16,10 @@ interface Props {
   quem: string;
   /** "do estado", para a frase sem dados */
   uf?: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ibge, esfera = "mun", quem, uf } = Astro.props;
+const { ibge, esfera = "mun", quem, uf, cartao = false } = Astro.props;
 const mun = esfera === "mun";
 const p = docPrecos ? precosDe(ibge, esfera) : null;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -27,12 +29,90 @@ const periodo = anos.length > 1 ? `${anos[0]} e ${anos.at(-1)}` : String(anos[0]
 const Quem = quem.charAt(0).toUpperCase() + quem.slice(1);
 const noRS = mun && uf === "RS";
 const normais = p ? p.n - p.n_dobro : 0;
+// No cartão: as compras acima da mediana, mas não acima do dobro (a fatia do meio).
+const acimaMediana = p ? Math.max(0, p.n - p.n_dobro - p.baratas) : 0;
 const rs = p?.rs;
 /** Quantas compras mais caras aparecem (as de maior diferença em reais). */
 const MOSTRA = 6;
 ---
 
-{docPrecos && (
+{cartao && docPrecos && (
+  <section class="cc">
+    {p && p.n > 0 ? (
+      <p class="cc-resp">
+        {p.n_dobro === 0
+          ? <>Em <strong>nenhuma das {nf0.format(p.n)} {p.n === 1 ? "compra" : "compras"}</strong> comparáveis de {periodo}, pagou mais que o dobro do que outros compradores pagaram pelo mesmo remédio.</>
+          : <>Em <strong>{nf0.format(p.n_dobro)} de {nf0.format(p.n)} compras</strong> comparáveis de {periodo}, pagou mais que o dobro do que outros compradores pagaram pelo mesmo remédio.</>}
+        {p.baratas > 0 && <> Em {nf0.format(p.baratas)}, pagou a <Termo id="mediana">mediana</Termo> ou menos.</>}
+      </p>
+    ) : (
+      <p class="cc-resp">
+        <strong>Não achamos compra</strong> dos remédios comparados aqui feita {quem.replace(/^a /, "pela ").replace(/^o /, "pelo ")} com o preço final publicado, em {periodo}.
+        {" "}Compras sem licitação, pregões presenciais e pregões ainda sem resultado não entram.
+      </p>
+    )}
+    {p && p.n > 0 && (
+      <>
+        <div class="cc-big">
+          <div><span>Compras comparáveis</span><strong>{nf0.format(p.n)}</strong><small>{periodo}</small></div>
+          <div><span>Mais que o dobro</span><strong class:list={[{ "cc-x-caro": p.n_dobro > 0 }]}>{nf0.format(p.n_dobro)}</strong><small>do que outros pagaram</small></div>
+          <div><span>Na mediana ou abaixo</span><strong>{nf0.format(p.baratas)}</strong><small>das {nf0.format(p.n)}</small></div>
+        </div>
+        <div class="cc-seg" role="img" aria-label={`Mais que o dobro: ${p.n_dobro}; acima da mediana: ${acimaMediana}; na mediana ou abaixo: ${p.baratas}`}>
+          <span style={`width:${(p.n_dobro / p.n) * 100}%;background:#b45309`}></span>
+          <span style={`width:${(acimaMediana / p.n) * 100}%;background:#c3bba7`}></span>
+          <span style={`width:${(p.baratas / p.n) * 100}%;background:#a9cdb4`}></span>
+        </div>
+        <ul class="cc-ls">
+          <li><span><i class="cc-cor" style="background:#b45309"></i>Mais que o dobro</span><strong>{nf0.format(p.n_dobro)}</strong></li>
+          <li><span><i class="cc-cor" style="background:#c3bba7"></i>Acima da mediana</span><strong>{nf0.format(acimaMediana)}</strong></li>
+          <li><span><i class="cc-cor" style="background:#a9cdb4"></i>Na mediana ou abaixo</span><strong>{nf0.format(p.baratas)}</strong></li>
+        </ul>
+      </>
+    )}
+    {p && p.caras.length > 0 && (
+      <div class="cc-lista" data-titulo={p.caras.length === 1 ? "A compra de remédio acima do dobro" : "As compras de remédio acima do dobro"}>
+        <p class="cc-ctx">Quanto {mun ? "a prefeitura" : "o governo do estado"} pagou a mais que a mediana de outros compradores.</p>
+        <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="3">
+          {p.caras.map(([cod, , data, preco, ref, , aMais, , , , link]) => (
+            <li>
+              <div>
+                <a href={`/precos/${cod}`}>{nomeRemedio(cod)}</a>
+                <small>{vezes(preco / ref)} · {precoUnit(preco)} {artigo(formaRemedio(cod))}; mediana {precoUnit(ref)} · {mesAno(data)}{link && <> · <a href={link} target="_blank" rel="noopener">ver a compra</a></>}</small>
+              </div>
+              <strong>{moedaCurta(aMais)} a mais</strong>
+            </li>
+          ))}
+        </ol>
+        {p.caras.some((x) => x[3] / x[4] >= 10) && <p class="cc-mi">Diferenças de dez vezes ou mais podem ser erro de digitação ou de unidade. Confira na compra.</p>}
+        {p.n_dobro > p.caras.length && <p class="cc-mi">Outras {nf0.format(p.n_dobro - p.caras.length)} {p.n_dobro - p.caras.length === 1 ? "compra ficou" : "compras ficaram"} acima do dobro com diferença menor em reais.</p>}
+      </div>
+    )}
+    {rs && rs.informa && (
+      <p class="cc-mi">
+        Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} itens.
+        {rs.um === 0 ? " Todos tiveram mais de uma empresa disputando." : <> Em <strong>{nf0.format(rs.um)} ({pct0(rs.um / rs.itens)})</strong>, só uma empresa fez proposta.</>}
+      </p>
+    )}
+    {rs && !rs.informa && <p class="cc-mi">A prefeitura informa ao Tribunal de Contas só a proposta de quem ganhou: não dá para saber quantas empresas disputaram os {rs.pregoes} pregões de remédio de {rs.ano}.</p>}
+    <p class="menor">
+      {p && p.n > 0 && <>São {nf0.format(p.n)} compras de {p.r} {p.r === 1 ? "remédio" : "remédios"} da farmácia básica. </>}
+      As compras comparadas são do mesmo remédio, na mesma dose, pago por comprimido, cápsula ou ampola, no mesmo ano. "Outros compradores" são as compras do mesmo
+      remédio e ano, de quantidade parecida, em todo o país; a referência é a <Termo id="mediana">mediana</Termo> delas. O "a mais" é o que se pagaria a mais comprando tudo o que foi registrado.
+      {" "}<a href="/precos">Ver o preço de cada remédio no país →</a>
+    </p>
+    <div class="nao-diz">
+      <h3>O que esta conta não diz</h3>
+      <p>
+        Preço maior não prova desperdício. Frete, quantidade, prazo de entrega, compra de emergência e marca exigida mudam o preço.
+        E num <Termo id="registro-de-preco">registro de preço</Termo> {mun ? "a prefeitura" : "o governo"} pode comprar menos do que registrou.
+      </p>
+    </div>
+    <p class="fonte">Fonte: Compras.gov.br (pesquisa de preço), pregões publicados no PNCP{noRS ? " e LicitaCon, do Tribunal de Contas do RS" : ""}.</p>
+  </section>
+)}
+
+{!cartao && docPrecos && (
   <section class="precos">
     <div class="texto">
       <span class="sobretitulo">Quanto pagou</span>
@@ -156,6 +236,7 @@ const MOSTRA = 6;
   .texto h2 { font-size: 30px; line-height: 1.1; }
   .texto p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
   .texto p strong { color: var(--tinta); }
+  .cc-x-caro { color: #b45309; }
   .nao-diz { margin-top: 6px; padding: 12px 14px; border-left: 3px solid var(--tinta); background: var(--papel-escuro); }
   .nao-diz h3 { margin: 0 0 4px; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--tinta); }
   .nao-diz p { font-size: 14px; line-height: 1.55; }

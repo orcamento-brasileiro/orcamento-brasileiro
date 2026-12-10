@@ -13,8 +13,10 @@ interface Props {
   cidade: Cidade;
   /** "a prefeitura de Fortaleza" */
   quem: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, quem } = Astro.props;
+const { cidade, quem, cartao = false } = Astro.props;
 const e = escolasDe(cidade);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -28,9 +30,47 @@ const titulo = (s: string) => s.toLowerCase().split(/\s+/).map((p, i) => {
 }).join(" ");
 const nota = (v: number | null) => (v === null ? "—" : nf1.format(v));
 const VISIVEIS = 5;
+// No cartão: "Ideb 4,8 e 4,2" (anos iniciais e finais), ou só a etapa que tem nota.
+const idebCurto = ([i, f]: [number | null, number | null]) =>
+  i !== null && f !== null ? `Ideb ${nota(i)} e ${nota(f)}` : i !== null ? `Ideb ${nota(i)} (1º ao 5º)` : f !== null ? `Ideb ${nota(f)} (6º ao 9º)` : null;
 ---
 
-{e && e.escolas.length > 0 && (
+{cartao && e && e.escolas.length > 0 && (
+  <section class="cc">
+    <p class="cc-ctx">
+      <strong>{nf0.format(e.escolas.length)} {e.escolas.length === 1 ? "escola" : "escolas"}</strong> da prefeitura em {e.censo}, com {nf0.format(e.alunos)} {e.alunos === 1 ? "aluno" : "alunos"}{e.escolas.length > 1 && ", das maiores para as menores"}.
+      {e.estaduais > 0 && <> Na cidade há também {nf0.format(e.estaduais)} {e.estaduais === 1 ? "escola" : "escolas"} do estado.</>}
+    </p>
+    <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="6">
+      {e.escolas.map((x) => (
+        <li>
+          <div>
+            <span>{titulo(x.nome)}</span>
+            {(x.bairro || idebCurto(x.ideb)) && <small>{[x.bairro ? titulo(x.bairro) : null, idebCurto(x.ideb)].filter(Boolean).join(" · ")}</small>}
+          </div>
+          <strong>{nf0.format(x.alunos)} {x.alunos === 1 ? "aluno" : "alunos"}</strong>
+        </li>
+      ))}
+    </ol>
+    {e.pdde.total > 0 && (
+      <p class="menor">
+        Em {e.anoPdde}, o governo federal mandou {moedaExtenso(e.pdde.total)} direto para{" "}
+        {nf0.format(e.pdde.conselhos)} conselhos e caixas escolares da cidade, sem passar pela prefeitura: é o <Termo id="pdde" /> (Dinheiro
+        Direto na Escola), para pequenas compras, reparos e projetos.
+        {e.pdde.casado > 0 && <> Desse total, {moedaCurta(e.pdde.casado)} foram para escolas desta lista.</>}
+      </p>
+    )}
+    <p class="menor">
+      Os alunos são os da educação básica no Censo Escolar de {e.censo}. O <Termo id="ideb" /> de cada escola é da edição de {e.edicaoIdeb},
+      numa escala de 0 a 10: o primeiro número é dos anos iniciais (1º ao 5º) e o segundo, dos finais (6º ao 9º); escola sem nota
+      teve poucos alunos avaliados ou não tem aquela etapa. O PDDE chega com o nome do conselho escolar, não o da escola, e foi
+      ligado a ela pelo nome: quando os nomes não batem, o dinheiro fica só no total. Os nomes das escolas vêm do Censo Escolar, sem acentos.
+    </p>
+    <p class="fonte">Fonte: {e.fonte}. Alunos do Censo Escolar de {e.censo}; PDDE pago em {e.anoPdde}.</p>
+  </section>
+)}
+
+{!cartao && e && e.escolas.length > 0 && (
   <section class="escolas" data-escolas data-visiveis={VISIVEIS}>
     <div class="texto">
       <span class="sobretitulo">Escola por escola</span>

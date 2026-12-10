@@ -22,6 +22,7 @@ commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada fo
 | `cena/sp-vox.html` | a cena inteira: textos declarados no HTML (`data-in` = quando entra), câmera por quadros-chave, `window.renderAtTime(t)` determinístico |
 | `eventos-trilha.json` | folhas, toques e um grave baixo nos cortes, para a trilha da skill |
 | `mixa.sh` | mistura voz + trilha baixinha (com sidechain, como o `produzir.sh`) e a versão só com voz |
+| `roteiro-proposta.md` | roteiro novo proposto: trecho de onde vem o dinheiro e frases reescritas (ainda não gravado) |
 | `render_vertical.mjs` | `--audit` (folha de 8 quadros) e o vídeo; `--gl swiftshader` para Linux sem GPU |
 
 Fica fora do git: `skill/`, `cena/assets/` (mosaicos, foto, cópias dos dados) e `saida/`.
@@ -72,8 +73,7 @@ Notas:
 
 ## Créditos e licenças (conferir antes de publicar)
 
-- **Esri World_Imagery e World_Shaded_Relief**: crédito na tela ("Satélite: Esri, Maxar, Earthstar Geographics
-  e GIS User Community"; o relevo só entrava no atlas da primeira versão). Os mosaicos foram baixados direto do servidor de tiles, fora do
+- **Esri World_Imagery**: sem crédito na tela (decisão de 10/12: na tela vai só a fonte dos dados). Os mosaicos foram baixados direto do servidor de tiles, fora do
   ArcGIS. **Os termos da Esri (Esri Master License Agreement, página do item World_Imagery) precisam ser
   conferidos para uso em vídeo de rede social antes de publicar**; não achei texto da Esri que libere isso
   de forma clara.
@@ -84,8 +84,7 @@ Notas:
 - Relevo alternativo sem Esri: dá para fazer o sombreado a partir do SRTM/Copernicus DEM (domínio público /
   licença Copernicus), com `gdaldem hillshade`.
 - **Foto**: "Sao Paulo Brazil Skyline Aerial, December 2024", de Spicypepper999, **CC0**, Wikimedia Commons
-  (https://commons.wikimedia.org/wiki/File:Sao_Paulo_Brazil_Skyline_Aerial,_December_2024.jpg). O crédito vai
-  na tela mesmo sem ser exigido.
+  (https://commons.wikimedia.org/wiki/File:Sao_Paulo_Brazil_Skyline_Aerial,_December_2024.jpg). Sem crédito na tela (CC0 não exige).
 - Contornos: IBGE (via `geo.js` do vídeo atual). Dados e fontes no rodapé de cada corte, os mesmos do vídeo
   publicado: Tesouro Nacional (Siconfi, DCA, RGF, Capag), INEP, Ministério da Saúde, IBGE, CGU, folha da prefeitura.
 - Pontos de lugar: Edifício Matarazzo e Congresso Nacional geocodificados no Nominatim (OpenStreetMap, ODbL);

@@ -649,19 +649,15 @@ function legenda(t) {
   leg.style.opacity = 1;
 }
 
-// ---------- fontes e créditos ----------
-const SAT = "Satélite: Esri, Maxar, Earthstar Geographics e GIS User Community · contornos: IBGE";
+// ---------- fontes dos dados (sem crédito de imagem na tela: decisão de 10/12) ----------
 const FONTE_C = "Gasto empenhado pela prefeitura em 2025, com a Câmara, por área. Fonte: Tesouro Nacional (DCA)";
 const RODAPE = [
-  [0, 6.4, SAT],
-  [6.4, 19.7, `Receita e gasto empenhado de 2025. Parecidas: a mediana das ${D.n_parecidas + 1} cidades com mais de 500 mil moradores. Fonte: Tesouro Nacional (Siconfi) · ${SAT}`],
-  [19.7, 24.13, "Foto: Spicypepper999, CC0, Wikimedia Commons · " + FONTE_C],
-  [24.13, 33.75, FONTE_C + " · " + SAT],
-  [33.75, 46.5, "Fontes: INEP; Ministério da Saúde (SIM, Sinasc, SIH); IBGE, Censo 2022. Parecidas: mediana das cidades com mais de 500 mil moradores · " + SAT],
-  [46.5, 55.7, "Contas de 2025. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia) · " + SAT],
-  [55.7, 64.45, "Emendas federais pagas em 2025. Fonte: CGU, Portal da Transparência · " + SAT],
-  [64.45, 71.45, `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura de São Paulo · ${SAT}`],
-  [71.45, 99, SAT],
+  [6.4, 19.7, `Receita e gasto empenhado de 2025. Parecidas: a mediana das ${D.n_parecidas + 1} cidades com mais de 500 mil moradores. Fonte: Tesouro Nacional (Siconfi)`],
+  [19.7, 33.75, FONTE_C],
+  [33.75, 46.5, "Fontes: INEP; Ministério da Saúde (SIM, Sinasc, SIH); IBGE, Censo 2022. Parecidas: mediana das cidades com mais de 500 mil moradores"],
+  [46.5, 55.7, "Contas de 2025. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)"],
+  [55.7, 64.45, "Emendas federais pagas em 2025. Fonte: CGU, Portal da Transparência"],
+  [64.45, 71.45, `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura de São Paulo`],
 ];
 
 // ---------- render determinístico ----------

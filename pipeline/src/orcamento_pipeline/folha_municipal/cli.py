@@ -27,7 +27,7 @@ def estado_base() -> dict:
 def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: int | None,
             municipios: set[str] | None = None, so_falhas: bool = False,
             pular_coletados: bool = False, manter_historico: bool = False,
-            evitar_erros: bool = False) -> None:
+            evitar_erros: bool = False, orgaos_filtro: set[str] | None = None) -> None:
     robo = robos.carregar()[nome]
     # 1º mês da janela pedida: com --manter-historico, os meses anteriores a ele ficam no politicos/<robô>.csv
     hoje = date.today()
@@ -48,7 +48,7 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
 
     orgaos = [o for o in ler_csv(ORGAOS) if o["empresa"] in robo.EMPRESAS and o["link"]
               and (not ufs or o["uf"] in ufs) and (not municipios or o["municipio"] in municipios)
-              and vale(o)]
+              and (not orgaos_filtro or o["orgao"] in orgaos_filtro) and vale(o)]
     if limite:
         orgaos = orgaos[:limite]
     print(f"{nome}: {len(orgaos)} órgãos", flush=True)
@@ -132,6 +132,7 @@ def main() -> None:
                    help="guarda os meses mais antigos que a janela de --meses (a coleta mensal)")
     c.add_argument("--evitar-erros", action="store_true",
                    help="pula órgãos que estão como 'erro' (deixa para o --so-falhas depois)")
+    c.add_argument("--orgao", nargs="*", choices=["prefeitura", "camara"])
     e = sub.add_parser("estado", help="situação dos órgãos")
     e.add_argument("--uf", nargs="*")
     sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
@@ -143,7 +144,8 @@ def main() -> None:
         mapa.main(a.ano, ufs, a.visitar)
     elif a.cmd == "coletar":
         coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None,
-                a.so_falhas, a.pular_coletados, a.manter_historico, a.evitar_erros)
+                a.so_falhas, a.pular_coletados, a.manter_historico, a.evitar_erros,
+                set(a.orgao) if a.orgao else None)
     elif a.cmd == "estado":
         estado(ufs)
     elif a.cmd == "pendentes":

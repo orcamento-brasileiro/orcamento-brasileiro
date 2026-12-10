@@ -64,11 +64,15 @@ GANCHO = """
 (function () {
     if (window.__rhWrapped) return;
     window.__rhWrapped = true;
+    function eDados(u) {
+        return !!u && (String(u).indexOf("processaDados") !== -1 || String(u).indexOf("atende.php") !== -1);
+    }
     var abrir = XMLHttpRequest.prototype.open;
     var enviar = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.open = function (metodo, url) {
         var args = Array.prototype.slice.call(arguments);
         this.__rhUrl = url;
+        this.__rhDados = eDados(url);
         try {
             if (window.__rhReg && url && String(url).indexOf("processaDados") !== -1) {
                 var trocado = String(url).replace(/([?&]registros=)\\d+/, "$1" + window.__rhReg);
@@ -80,12 +84,12 @@ GANCHO = """
     XMLHttpRequest.prototype.send = function (corpo) {
         var xhr = this;
         try {
-            if (xhr.__rhUrl && String(xhr.__rhUrl).indexOf("processaDados") !== -1) {
+            if (xhr.__rhDados) {
                 if (window.__rhAbort) {
                     window.__rhLearn = { url: xhr.__rhUrl };
                     return;
                 }
-                if (window.__rhToken) {
+                if (window.__rhToken && String(xhr.__rhUrl).indexOf("processaDados") !== -1) {
                     var texto = (corpo == null) ? "" : String(corpo);
                     texto = texto.split("&").filter(function (p) {
                         return p.indexOf("turnstile_token=") !== 0;
@@ -105,7 +109,7 @@ GANCHO = """
         window.fetch = function (entrada, init) {
             try {
                 var url = (typeof entrada === "string") ? entrada : ((entrada && entrada.url) || "");
-                if (url && String(url).indexOf("processaDados") !== -1) {
+                if (eDados(url)) {
                     if (window.__rhReg) {
                         url = String(url).replace(/([?&]registros=)\\d+/, "$1" + window.__rhReg);
                     }
@@ -114,7 +118,7 @@ GANCHO = """
                         return Promise.resolve(new Response("", { status: 200 }));
                     }
                     init = init || {};
-                    if (window.__rhToken) {
+                    if (window.__rhToken && String(url).indexOf("processaDados") !== -1) {
                         var texto = (init.body == null) ? "" : String(init.body);
                         texto = texto.split("&").filter(function (p) {
                             return p.indexOf("turnstile_token=") !== 0;

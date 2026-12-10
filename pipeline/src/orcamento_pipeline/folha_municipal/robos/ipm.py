@@ -1,29 +1,36 @@
 """Robô da IPM/Atende.Net (`<órgão>.atende.net/transparencia/item/relacao-funcionario-x-salario`).
 
-A IPM é a 3ª/4ª maior empresa de portal no PNTP 2026 (400 órgãos). O relatório "Relação Funcionário x Salário" dá
+A IPM é a 3ª/4ª maior empresa de portal no PNTP 2026 (~400 órgãos). O relatório "Relação Funcionário x Salário" dá
 nome, cargo, bruto, descontos e líquido por mês, que é o que o projeto precisa dos eleitos. A consulta é protegida por
-Cloudflare Turnstile (o mesmo `sitekey` em todas as prefeituras Atende.Net) e o `turnstile_token` é de uso único e
-**validado contra o IP de quem resolveu**. Esta é a ÚNICA exceção à regra "não contornar captcha" (decisão de
-05/12/2026): o token é resolvido pelo CapSolver, sem ação humana, e a carga é rodada à mão.
+Cloudflare Turnstile (o mesmo `sitekey` em todas as prefeituras Atende.Net) e o `turnstile_token` é de uso único: o
+token é resolvido pelo CapSolver e a carga é rodada à mão.
 
-Para o token valer, o Chrome que faz a consulta e o CapSolver que resolve o Turnstile têm de sair **pelo mesmo IP**.
-Por isso o robô abre uma conexão sticky na Floppydata (residencial, BR, sessão própria) por órgão e usa esse proxy nos
-dois: no Playwright (`proxy=` com usuário/senha) e na task `AntiTurnstileTask` do CapSolver. É usada uma sessão nova a
-cada órgão (rotaciona o IP).
+Testado em 10/12/2026: o caminho **direto** (Chrome no IP do Guilherme + CapSolver `AntiTurnstileTaskProxyLess`)
+funciona — o token não foi recusado por IP em Itabirito/MG nem em 3 órgãos de SC. O proxy Floppydata (sticky, no mesmo
+IP do Chrome, task `AntiTurnstileTask`) continua disponível para quando o IP local for bloqueado: ligue com
+`IPM_USAR_PROXY=1`. É usada uma sessão nova a cada órgão (rotaciona o IP).
+
+**Melhor caminho (10/12/2026):** `IPM_CAPTCHA_NATIVO=1` deixa o widget do Turnstile resolver sozinho, sem CapSolver e
+sem injeção de token — e sem "atividade incomum". Combinado com o Cloud Browser (`IPM_BROWSER_NUVEM=1`, Chrome real em
+IP residencial), foi o que coletou Aurora e Balneário Arroio do Silva com 0 recusas do WAF. Nesse modo o CapSolver é
+dispensável.
 
 Como funciona:
-1. Abre o relatório num Chromium headless (Playwright) pelo proxy; entra no iframe se a consulta estiver nele.
+1. Abre o relatório num Chromium headless (Playwright); entra no iframe se a consulta estiver nele.
 2. Injeta um gancho no XHR da própria página: reescreve `registros` para 5000 (o mês inteiro numa requisição), troca
    o `turnstile_token` por um token nosso e guarda a resposta JSON.
 3. Descobre a `action` do Turnstile (`rot_aca_processaDados`, ex.: `3344_101_processaDados`) interceptando a 1ª
    requisição sem enviá-la; sem a action o Cloudflare recusa o token.
-4. Para cada `Mês/Ano`, resolve um token novo no CapSolver **pelo mesmo proxy** e consulta; guarda só prefeito, vice
-   e vereador (`comum.mandato`).
+4. Para cada `Mês/Ano`, resolve um token novo no CapSolver e consulta; guarda só prefeito, vice e vereador
+   (`comum.mandato`).
 
-Precisa de `CAPSOLVER_API_KEY`, `FLOPPY_API_KEY` e do grupo opcional `atende` (playwright + requests), mais
-`uv run playwright install chromium`. Sem `FLOPPY_API_KEY` cai para "direto" (sem proxy), que costuma ser recusado
-porque o token foi resolvido noutro IP. Rodar com `--paralelo 1` e em lotes. Só os eleitos são gravados; CPF nunca é
-lido.
+Precisa de `CAPSOLVER_API_KEY` e do grupo opcional `atende` (playwright + requests), mais
+`uv run playwright install chromium`. Três modos de browser:
+- padrão: Chromium local + proxy residencial Floppydata, com o CapSolver resolvendo o Turnstile **no mesmo IP**;
+- `IPM_USAR_PROXY=0`: Chromium local direto (CapSolver ProxyLess), só para teste;
+- `IPM_BROWSER_NUVEM=1`: Chromium hospedado no Cloud Browser da Floppydata via CDP — sessões grátis, paga só o
+  tráfego do proxy residencial BR (não precisa de browser local nem de servidor); ProxyLess.
+Rodar com `--paralelo 1` e em lotes. Só os eleitos são gravados; CPF nunca é lido.
 """
 
 from __future__ import annotations
@@ -31,6 +38,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import time
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
@@ -46,6 +54,7 @@ REGISTROS = 5000
 ACTION = "3344_101_processaDados"
 CAPSOLVER = "https://api.capsolver.com"
 FLOPPY = "https://api.floppydata.net/v2"
+BROWSER_API = FLOPPY + "/browser/sessions"
 ESPERA_CAPTCHA = 60
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36")
@@ -192,7 +201,7 @@ def proxy_floppydata() -> dict | None:
     """Uma conexão residencial sticky; None se não houver FLOPPY_API_KEY. Repete em 429/5xx."""
     chave = os.environ.get("FLOPPY_API_KEY")
     if not chave:
-        print("    sem FLOPPY_API_KEY: seguindo direto (o token pode ser recusado por IP)", flush=True)
+        print("    sem FLOPPY_API_KEY: seguindo direto (CapSolver ProxyLess)", flush=True)
         return None
     import secrets
 
@@ -201,10 +210,16 @@ def proxy_floppydata() -> dict | None:
     corpo = {
         "type": os.environ.get("IPM_PROXY_TIPO", "residential"),
         "country": os.environ.get("IPM_PAIS", "BR"),
-        "protocol": "http",
+        "protocol": os.environ.get("IPM_PROXY_PROTOCOLO", "http"),
         "rotation": 15,
         "session": secrets.token_hex(6),
     }
+    # ASNs brasileiros para espalhar o tráfego; sem isso o pool cai na Claro (28573), que o Atende marca.
+    asns = [a.strip() for a in os.environ.get("IPM_PROXY_ASNS", "").split(",") if a.strip()]
+    if asns:
+        corpo["asn"] = secrets.choice(asns)
+    elif os.environ.get("IPM_PROXY_ASN"):
+        corpo["asn"] = os.environ["IPM_PROXY_ASN"]
     ultimo = None
     for tentativa in range(4):
         try:
@@ -237,14 +252,16 @@ def _com_nova_sessao(proxy: dict) -> dict:
 
 
 def _resolver(chave: str, pagina: str, sitekey: str, action: str, proxy: dict | None = None,
-              prazo: int = 180) -> str:
+              capsolver_proxy: str | None = None, prazo: int = 180) -> str:
     import requests
 
-    tipo = "AntiTurnstileTask" if proxy else "AntiTurnstileTaskProxyLess"
+    tipo = "AntiTurnstileTask" if (proxy or capsolver_proxy) else "AntiTurnstileTaskProxyLess"
     tarefa = {"type": tipo, "websiteURL": pagina, "websiteKey": sitekey}
     if action:
         tarefa["metadata"] = {"action": action}
-    if proxy:
+    if capsolver_proxy:
+        tarefa["proxy"] = capsolver_proxy
+    elif proxy:
         tarefa["proxy"] = (f"{proxy['protocol']}:{proxy['host']}:{proxy['port']}:"
                            f"{proxy['username']}:{proxy['password']}")
     for tentativa in range(2):
@@ -252,7 +269,7 @@ def _resolver(chave: str, pagina: str, sitekey: str, action: str, proxy: dict | 
                                  timeout=30).json()
         tarefa_id = resposta.get("taskId")
         if not tarefa_id:
-            raise RuntimeError(f"CapSolver createTask: {resposta}")
+            raise _Transitorio(f"CapSolver createTask: {resposta}")
         inicio = time.time()
         while time.time() - inicio < prazo:
             time.sleep(1)
@@ -266,23 +283,69 @@ def _resolver(chave: str, pagina: str, sitekey: str, action: str, proxy: dict | 
                 if tentativa == 0:
                     break
             if resultado.get("status") == "failed" or resultado.get("errorId"):
-                raise RuntimeError(f"CapSolver: {resultado}")
+                raise _Transitorio(f"CapSolver: {resultado}")
         else:
-            raise RuntimeError("CapSolver: tempo esgotado")
-    raise RuntimeError("CapSolver: não resolveu o Turnstile")
+            raise _Transitorio("CapSolver: tempo esgotado")
+    raise _Transitorio("CapSolver: não resolveu o Turnstile")
 
 
 def _lancar(pw, proxy: dict | None):
     opcoes = {"headless": True, "args": ["--disable-blink-features=AutomationControlled"]}
     if proxy:
         opcoes["proxy"] = {
-            "server": f"http://{proxy['host']}:{proxy['port']}",
+            "server": f"{proxy['protocol']}://{proxy['host']}:{proxy['port']}",
             "username": proxy["username"], "password": proxy["password"],
         }
     navegador = pw.chromium.launch(**opcoes)
     contexto = navegador.new_context(user_agent=UA, locale="pt-BR")
     pagina = contexto.new_page()
     return navegador, pagina
+
+
+def _nuvem_navegador() -> tuple[str, str]:
+    """Cria uma sessão do Cloud Browser da Floppydata (Chromium hospedado, proxy residencial BR).
+
+    Devolve (id da sessão, connectUrl para `connect_over_cdp`). As sessões são grátis; paga-se só o tráfego do proxy.
+    """
+    import requests
+
+    chave = os.environ.get("FLOPPY_API_KEY")
+    if not chave:
+        raise RuntimeError("Cloud Browser da Floppydata exige FLOPPY_API_KEY")
+    corpo = {
+        "proxy": {"type": os.environ.get("IPM_NUVEM_REDE", "residential"),
+                  "location": {"countryCode": os.environ.get("IPM_PAIS", "BR")},
+                  "rotation": {"mode": "sticky", "stickyKey": secrets.token_hex(8)}},
+        "browser": {"fingerprint": {"strategy": "custom", "locale": "pt-BR",
+                                    "timezone": "America/Sao_Paulo",
+                                    "os": os.environ.get("IPM_NUVEM_SO", "windows"),
+                                    "masking": {"canvas": "noise", "webgl": {"mode": "noise"},
+                                                "audioContext": "noise", "clientRects": "noise",
+                                                "webrtc": "proxy"}}},
+        "runtime": {"timeoutSeconds": int(os.environ.get("IPM_SESSAO_SEGUNDOS", "900"))},
+    }
+    try:
+        resposta = requests.post(BROWSER_API, headers={"X-Api-Key": chave}, json=corpo, timeout=60)
+    except requests.RequestException as erro:
+        raise _Transitorio(f"Cloud Browser: {erro}") from erro
+    if resposta.status_code == 402:
+        raise RuntimeError("Cloud Browser: sem saldo de tráfego de proxy (insufficient_balance)")
+    if resposta.status_code in (429, 500, 502, 503, 504):
+        raise _Transitorio(f"Cloud Browser: HTTP {resposta.status_code} (concorrência/limite)")
+    resposta.raise_for_status()
+    dados = resposta.json()
+    return dados["id"], dados["connectUrl"]
+
+
+def _nuvem_parar(sessao: str) -> None:
+    """Encerra a sessão do Cloud Browser (sincroniza o estado e para a cobrança de tráfego)."""
+    import requests
+
+    try:
+        requests.post(f"{BROWSER_API}/{sessao}/stop",
+                      headers={"X-Api-Key": os.environ.get("FLOPPY_API_KEY", "")}, timeout=30)
+    except Exception:  # noqa: BLE001 — encerrar é melhor-esforço
+        pass
 
 
 def _achar_frame(page):
@@ -382,10 +445,23 @@ def _esperar_resposta(frame) -> dict:
     raise RuntimeError(f"a consulta não respondeu (resp={ultimo[:160]!r}; tela={corpo!r})")
 
 
-def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy) -> dict:
+def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, capsolver_proxy=None,
+                   nativo=False) -> dict:
     frame.evaluate("() => { window.__rhResp = null; window.__rhPedeToken = false; window.__rhToken = null; }")
     frame.select_option(MES, label=texto_mes)
     _clicar(frame)
+    if nativo:
+        # Deixa o widget do Turnstile resolver sozinho e a própria página mandar o token (sem CapSolver).
+        for i in range(360):   # até ~3 min
+            if frame.evaluate("window.__rhResp || null"):
+                return _esperar_resposta(frame)
+            corpo = _texto(frame)
+            if "atividade incomum" in corpo or "restrito temporariamente" in corpo:
+                raise _CaptchaRecusado("atividade incomum")
+            if i == 60:        # ~30 s: o widget pode ter resolvido depois do clique; tenta de novo
+                _clicar(frame)
+            frame.wait_for_timeout(500)
+        return _esperar_resposta(frame)
     # O portal só pede Turnstile a cada ~6 consultas; esperamos ele pedir (render/execute) ou já responder.
     pediu = False
     for _ in range(60):
@@ -395,19 +471,27 @@ def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy) -> d
         if frame.evaluate("window.__rhResp || null"):
             break
         frame.wait_for_timeout(250)
-    if pediu:
-        token = _resolver(chave, pagina, sitekey, action, proxy)
+    if pediu or not frame.evaluate("window.__rhResp || null"):
+        # Às vezes o portal não marca render/execute: força um token e dispara o callback.
+        token = _resolver(chave, pagina, sitekey, action, proxy, capsolver_proxy)
         frame.evaluate("t => { window.__rhToken = t; }", token)
         frame.evaluate("t => { if (window.__rhRenderCallback) { try { window.__rhRenderCallback(t); } catch (e) {} } }", token)
     return _esperar_resposta(frame)
 
 
-def _executar(orgao, meses, chave, proxy):
+def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nativo=False):
     from playwright.sync_api import sync_playwright
 
     url = url_do_relatorio(orgao.get("link"))
+    sessao = None
     with sync_playwright() as pw:
-        navegador, page = _lancar(pw, proxy)
+        if nuvem:
+            sessao, conecta = _nuvem_navegador()
+            navegador = pw.chromium.connect_over_cdp(conecta)
+            contexto = navegador.contexts[0] if navegador.contexts else navegador.new_context()
+            page = contexto.pages[0] if contexto.pages else contexto.new_page()
+        else:
+            navegador, page = _lancar(pw, proxy)
         try:
             if proxy and os.environ.get("IPM_DEBUG"):
                 import requests
@@ -422,7 +506,12 @@ def _executar(orgao, meses, chave, proxy):
                     print("    debug /proxy/check falhou:", erro, flush=True)
                 page.goto("https://api.ipify.org/?format=json", timeout=60000)
                 print("    debug browser ip:", page.inner_text("body")[:160], flush=True)
-            page.goto(url, wait_until="domcontentloaded", timeout=120000)
+            from playwright.sync_api import Error as PlaywrightError
+
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=120000)
+            except PlaywrightError as erro:
+                raise _Transitorio(f"page.goto: {erro}") from erro
             frame = _achar_frame(page)
             frame.evaluate(GANCHO)
             frame.evaluate("r => { window.__rhReg = r; }", REGISTROS)
@@ -436,42 +525,62 @@ def _executar(orgao, meses, chave, proxy):
             resumo = {"consulta": url, "meses_publicados": publicados,
                       "ultimo_mes": escolhidos[0][1], "cargos": "PREFEITO; VICE; VEREADOR"}
 
-            sitekey = frame.evaluate("window.__sTurnstileSiteKey || null")
-            if not sitekey:
-                raise SemConsulta("a consulta não tem o sitekey do Turnstile")
+            sitekey = None
+            if not nativo:
+                sitekey = frame.evaluate("window.__sTurnstileSiteKey || null")
+                if not sitekey:
+                    raise SemConsulta("a consulta não tem o sitekey do Turnstile")
             pagina = frame.evaluate("location.href")
             action = ACTION
 
             out = []
             for texto_mes, iso in escolhidos:
-                dados = _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy)
+                dados = _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, capsolver_proxy,
+                                       nativo)
                 out += linhas_da_resposta(orgao, dados, iso, url)
             return out, resumo
         finally:
-            navegador.close()
+            try:
+                navegador.close()
+            except Exception:  # noqa: BLE001 — pode já ter caído
+                pass
+            if sessao:
+                _nuvem_parar(sessao)
 
 
 def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Linha], dict]:
     chave = chave or os.environ.get("CAPSOLVER_API_KEY")
-    if not chave:
-        raise RuntimeError("IPM/Atende.Net exige captcha: defina CAPSOLVER_API_KEY")
+    nativo = os.environ.get("IPM_CAPTCHA_NATIVO", "").strip().lower() in ("1", "sim", "true")
+    if not chave and not nativo:
+        raise RuntimeError("IPM/Atende.Net exige captcha: defina CAPSOLVER_API_KEY (ou IPM_CAPTCHA_NATIVO=1)")
 
     tentativas = max(1, int(os.environ.get("IPM_TENTATIVAS", "4")))
+    capsolver_proxy = os.environ.get("IPM_CAPSOLVER_PROXY", "").strip() or None
+    nuvem = os.environ.get("IPM_BROWSER_NUVEM", "").strip().lower() in ("1", "sim", "true")
+    # Padrão: proxy residencial compartilhado por browser e CapSolver (o token do Turnstile casa com o IP).
+    # `IPM_USAR_PROXY=0` desliga (vai direto); `IPM_BROWSER_NUVEM=1` usa o Cloud Browser.
+    usar_proxy = os.environ.get("IPM_USAR_PROXY", "1").strip().lower() not in ("0", "nao", "no", "false")
     proxy, ultimo = None, None
-    for _ in range(tentativas):
-        if proxy is None:
-            try:
-                proxy = proxy_floppydata()
-            except _Transitorio as erro:
-                ultimo = erro
-                print(f"    Floppydata indisponível ({erro}); tentando de novo", flush=True)
-                continue
-        print("    proxy: " + (f"{proxy['host']}:{proxy['port']}" if proxy else "direto"), flush=True)
+    if usar_proxy and not capsolver_proxy and not nuvem:
         try:
-            return _executar(orgao, meses, chave, proxy)
+            proxy = proxy_floppydata()
+        except _Transitorio as erro:
+            print(f"    Floppydata indisponível ({erro}); seguindo direto", flush=True)
+            proxy = None
+    for _ in range(tentativas):
+        if nativo:
+            print("    captcha: widget nativo (sem CapSolver)", flush=True)
+        if nuvem:
+            print("    browser: Floppydata Cloud Browser (CDP, proxy residencial)", flush=True)
+        elif capsolver_proxy:
+            print("    proxy: CapSolver via " + capsolver_proxy.split(":")[0] + ":... (browser direto)", flush=True)
+        else:
+            print("    proxy: " + (f"{proxy['host']}:{proxy['port']}" if proxy else "direto"), flush=True)
+        try:
+            return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo)
         except (_CaptchaRecusado, _Transitorio) as erro:
             ultimo = erro
             print(f"    falha transitória ({erro}); rotacionando IP e refazendo o órgão", flush=True)
-            proxy = _com_nova_sessao(proxy) if proxy else None
+            proxy = _com_nova_sessao(proxy) if (proxy and not nuvem) else None
             continue
     raise RuntimeError(f"não consegui depois de {tentativas} tentativas: {ultimo}")

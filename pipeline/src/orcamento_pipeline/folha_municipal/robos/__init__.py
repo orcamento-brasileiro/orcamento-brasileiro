@@ -12,8 +12,8 @@ O contrato de um robô (ver betha.py como exemplo e docs/folha-municipal.md, "Co
         # qualquer outra exceção vira "erro" no estado (um portal quebrado não para os outros).
 
 Regras: só pedir ao portal os cargos de mandato (comum.mandato), quando o portal deixar filtrar; nunca guardar CPF;
-nunca contornar captcha — a exceção é a IPM/Atende.Net (ipm.py), que resolve o Turnstile pelo CapSolver, decisão de
-05/12/2026; usar comum.Http (pausa entre chamadas, novas tentativas).
+usar comum.Http (pausa entre chamadas, novas tentativas); portal com captcha/Cloudflare pode usar navegador real
+(Playwright) e CapSolver, como o ipm.py.
 """
 
 from __future__ import annotations

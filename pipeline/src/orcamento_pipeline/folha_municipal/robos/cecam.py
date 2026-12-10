@@ -10,8 +10,8 @@ Todas abrem com a janela "VALIDAÇÃO CAPTCHA" na frente (`cphConteudo_captcha_p
 sem botão de fechar): uma imagem de 4 letras (`controle/ImageHandler.ashx`) que é preciso digitar antes de pesquisar. A
 página vem com a grade vazia ("No data to display") e o `__VIEWSTATE` não traz nome, cargo nem valor.
 
-Como a regra é não contornar captcha, o robô só abre a tela da folha por servidor, confere que é a folha e que o
-captcha está lá, e devolve `SemConsulta`. Se um dia a tela vier sem captcha, o robô levanta erro para alguém olhar de
+Por ora o robô só abre a tela da folha por servidor, confere que é a folha e que o captcha está lá, e devolve
+`SemConsulta`; para coletar, precisa resolver o CAPTCHA com navegador real + CapSolver. Se um dia a tela vier sem captcha, o robô levanta erro para alguém olhar de
 novo (não tenta adivinhar a pesquisa).
 
 Em 05/12/2026 os 10 órgãos em cecam.com.br tinham o captcha nas quatro telas, e também os portais Cecam em domínio

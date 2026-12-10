@@ -12,9 +12,9 @@ ano e mês), "Listagem de funcionários" (`grh-lista-funcionario`, relatório em
 (`grh-folha-pagto-sintetico`) e "Dados do funcionário" (`grh-dados-funcionario`).
 
 Os quatro formulários pedem o reCAPTCHA ("Não sou um robô") no passo 1, antes de consultar: no código da página,
-`usaCaptcha` ligado e `captchaRequiredStep` 1; conferido no Chrome em Prata. Como a regra é não contornar captcha, o
-robô só lê a lista de funcionalidades (que a página pública carrega antes de qualquer captcha), confere que as
-consultas de folha são esses componentes e devolve `SemConsulta`. Não chama a API das consultas.
+`usaCaptcha` ligado e `captchaRequiredStep` 1; conferido no Chrome em Prata. O robô lê a lista de funcionalidades
+(que a página pública carrega antes de qualquer captcha), confere que as consultas de folha são esses componentes e
+devolve `SemConsulta`; para chamar as consultas seria preciso resolver o reCAPTCHA com navegador real + CapSolver.
 
 Muitos portais têm, fora dessas telas, outros itens de pessoal: arquivos (PDF, CSV), links e páginas soltas, como
 "Comparativo Quantidade de Servidores", "Cadastro Funcionários do Acordo do Terceiro Setor", "Listagem de Servidores em

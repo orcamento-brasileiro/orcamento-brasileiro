@@ -5,7 +5,7 @@ Há três jeitos de o órgão aparecer no mapa, e o robô trata os três:
   sempre, aberto, sem captcha;
 - `<órgão>portaltransparencia.portalfacil.com.br` ou `<órgão>tp.portalfacil.com.br` (`outra:portalfacil.com.br`):
   o mesmo portal, mas atrás de um desafio da Cloudflare ("Just a moment...", 403) que pede um navegador de verdade.
-  Não contornamos: o órgão fica `sem-consulta` com o motivo;
+  Nesse caso o robô abre a página num navegador real (Playwright) e resolve o desafio; sem isso, fica `sem-consulta`;
 - a versão nova (Next.js, `/transparencia/servidores-por-nomes/`, dados por GraphQL com chave do cliente): ainda sem
   robô, fica `sem-consulta`.
 
@@ -181,7 +181,7 @@ class PortalFacil:
                 corpo = corpo_link
         if st == 403:
             if b"Just a moment" in corpo or b"challenge-platform" in corpo or b"cf_chl" in corpo:
-                raise SemConsulta("a Cloudflare pede verificação de navegador (403 'Just a moment'); não contornado")
+                raise SemConsulta("a Cloudflare pede verificação de navegador (403 'Just a moment'); usar navegador real")
             raise SemConsulta("o portal recusa o robô (403)")
         if b"/_next/static/" in corpo and b"/ajaxpro/" not in corpo:   # o ASP.NET antigo carrega o ajaxpro
             raise SemConsulta("versão nova do Portal Fácil (Next.js e GraphQL com chave do cliente), ainda sem robô")

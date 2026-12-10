@@ -6,8 +6,8 @@ logo abaixo, um widget hCaptcha. A busca é um pedido AJAX que leva o token do c
 `/js/hcaptcha-helper.js` da própria página, e outra sessão viu o captcha pedido até no Chrome). Não há exportação
 nem PDF fora da busca.
 
-Como a regra é não contornar captcha, o robô só abre a tela, confere que ela existe e que pede o captcha, e devolve
-`SemConsulta`. Se um dia a tela vier sem captcha, o robô levanta erro para alguém olhar de novo (não tenta adivinhar
+Por ora o robô só abre a tela, confere que ela existe e que pede o captcha, e devolve `SemConsulta`; para coletar,
+precisa resolver o hCaptcha com navegador real + CapSolver. Se um dia a tela vier sem captcha, o robô levanta erro para alguém olhar de novo (não tenta adivinhar
 o formato da busca).
 
 Em 05/12/2026: 9 dos 12 órgãos com a tela e o captcha; as Câmaras de Matrinchã e São Domingos (GO) não têm a tela

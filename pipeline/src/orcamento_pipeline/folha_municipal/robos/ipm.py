@@ -237,17 +237,22 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
     hoje = hoje or date.today().isoformat()
     out = []
     for item in (dados or {}).get("dados") or []:
+        if not isinstance(item, dict):   # alguns relatórios vêm com lista de strings, não de objetos
+            continue
         valor = item.get("valor") or {}
-        cargo = str(valor.get("cardescricao") or "").strip()
+        if not isinstance(valor, dict):
+            continue
+        cargo = str(valor.get("cardescricao") or valor.get("cargo") or valor.get("descricao") or "").strip()
         m = mandato(cargo)
         if not m:
             continue
         out.append(Linha(
             ibge=int(orgao["ibge"]) if orgao.get("ibge") else None,
             uf=orgao["uf"], municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="ipm",
-            mandato=m, nome=str(valor.get("uninomerazao") or "").strip(), cargo=cargo,
+            mandato=m, nome=str(valor.get("uninomerazao") or valor.get("nome") or "").strip(), cargo=cargo,
             competencia=competencia or _mes_iso(valor.get("PeriodoFolha.odoMesAno") or valor.get("odomesano")),
-            bruto=_num(valor.get("provento")), liquido=_num(valor.get("liquido")),
+            bruto=_num(valor.get("provento") if valor.get("provento") is not None else valor.get("bruto")),
+            liquido=_num(valor.get("liquido") if valor.get("liquido") is not None else valor.get("valorLiquido")),
             situacao=str(valor.get("PeriodoFolha.odoSituacao") or ""), fonte=fonte, coletado_em=hoje))
     return out
 

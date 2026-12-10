@@ -99,6 +99,40 @@ GANCHO = """
         } catch (erro) {}
         return enviar.call(this, corpo);
     };
+    if (window.fetch && !window.__rhFetch) {
+        window.__rhFetch = true;
+        var buscar0 = window.fetch;
+        window.fetch = function (entrada, init) {
+            try {
+                var url = (typeof entrada === "string") ? entrada : ((entrada && entrada.url) || "");
+                if (url && String(url).indexOf("processaDados") !== -1) {
+                    if (window.__rhReg) {
+                        url = String(url).replace(/([?&]registros=)\\d+/, "$1" + window.__rhReg);
+                    }
+                    if (window.__rhAbort) {
+                        window.__rhLearn = { url: url };
+                        return Promise.resolve(new Response("", { status: 200 }));
+                    }
+                    init = init || {};
+                    if (window.__rhToken) {
+                        var texto = (init.body == null) ? "" : String(init.body);
+                        texto = texto.split("&").filter(function (p) {
+                            return p.indexOf("turnstile_token=") !== 0;
+                        }).join("&");
+                        init = Object.assign({}, init, {
+                            body: (texto ? texto + "&" : "") + "turnstile_token=" + encodeURIComponent(window.__rhToken)
+                        });
+                    }
+                    var alvo = (typeof entrada === "string") ? url : new Request(url, entrada);
+                    return buscar0.call(this, alvo, init).then(function (resp) {
+                        try { resp.clone().text().then(function (t) { window.__rhResp = t; }); } catch (erro) {}
+                        return resp;
+                    });
+                }
+            } catch (erro) {}
+            return buscar0.apply(this, arguments);
+        };
+    }
     function enfeita() {
         if (!window.turnstile || window.__rhTurnstile) return;
         window.__rhTurnstile = true;
@@ -146,7 +180,11 @@ def url_do_relatorio(link: str) -> str:
     partes = urlsplit(link or "")
     if not partes.netloc:
         raise SemConsulta(f"link sem endereço: {link!r}")
-    return urlunsplit((partes.scheme or "https", partes.netloc, RELATORIO, "", ""))
+    # Mantém a variante do link (ex.: relacao-funcionario-x-salario-liquido da Câmara) em vez de forçar sempre a
+    # versão sem "-liquido"; só cai no RELATORIO padrão quando o link não é uma das variantes.
+    m = re.search(r"/transparencia/item/(relacao-funcionario-x-[a-z0-9\-]+)", partes.path or "")
+    caminho = m.group(0) if m else RELATORIO
+    return urlunsplit((partes.scheme or "https", partes.netloc, caminho, "", ""))
 
 
 def meses_mais_recentes(textos: list[str], meses: int) -> list[tuple[str, str]]:
@@ -252,13 +290,18 @@ def _com_nova_sessao(proxy: dict) -> dict:
 
 
 def _resolver(chave: str, pagina: str, sitekey: str, action: str, proxy: dict | None = None,
-              capsolver_proxy: str | None = None, prazo: int = 180) -> str:
+              capsolver_proxy: str | None = None, prazo: int = 180, cdata: str | None = None) -> str:
     import requests
 
     tipo = "AntiTurnstileTask" if (proxy or capsolver_proxy) else "AntiTurnstileTaskProxyLess"
     tarefa = {"type": tipo, "websiteURL": pagina, "websiteKey": sitekey}
+    meta = {}
     if action:
-        tarefa["metadata"] = {"action": action}
+        meta["action"] = action
+    if cdata:
+        meta["cdata"] = cdata
+    if meta:
+        tarefa["metadata"] = meta
     if capsolver_proxy:
         tarefa["proxy"] = capsolver_proxy
     elif proxy:
@@ -298,6 +341,7 @@ def _lancar(pw, proxy: dict | None):
         }
     navegador = pw.chromium.launch(**opcoes)
     contexto = navegador.new_context(user_agent=UA, locale="pt-BR")
+    contexto.add_init_script(GANCHO)   # roda antes do JS do site: pega o turnstile.render/execute já no começo
     pagina = contexto.new_page()
     return navegador, pagina
 
@@ -446,7 +490,7 @@ def _esperar_resposta(frame) -> dict:
 
 
 def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, capsolver_proxy=None,
-                   nativo=False) -> dict:
+                   nativo=False, cdata=None) -> dict:
     frame.evaluate("() => { window.__rhResp = null; window.__rhPedeToken = false; window.__rhToken = null; }")
     frame.select_option(MES, label=texto_mes)
     _clicar(frame)
@@ -473,9 +517,13 @@ def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, caps
         frame.wait_for_timeout(250)
     if pediu or not frame.evaluate("window.__rhResp || null"):
         # Às vezes o portal não marca render/execute: força um token e dispara o callback.
-        token = _resolver(chave, pagina, sitekey, action, proxy, capsolver_proxy)
+        token = _resolver(chave, pagina, sitekey, action, proxy, capsolver_proxy, cdata=cdata)
         frame.evaluate("t => { window.__rhToken = t; }", token)
         frame.evaluate("t => { if (window.__rhRenderCallback) { try { window.__rhRenderCallback(t); } catch (e) {} } }", token)
+        # Alguns portais só disparam a busca num novo clique depois do token no lugar.
+        frame.wait_for_timeout(1000)
+        if not frame.evaluate("window.__rhResp || null"):
+            _clicar(frame)
     return _esperar_resposta(frame)
 
 
@@ -489,6 +537,10 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
             sessao, conecta = _nuvem_navegador()
             navegador = pw.chromium.connect_over_cdp(conecta)
             contexto = navegador.contexts[0] if navegador.contexts else navegador.new_context()
+            try:
+                contexto.add_init_script(GANCHO)
+            except Exception:  # noqa: BLE001 — contexto remoto pode recusar
+                pass
             page = contexto.pages[0] if contexto.pages else contexto.new_page()
         else:
             navegador, page = _lancar(pw, proxy)
@@ -526,17 +578,29 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                       "ultimo_mes": escolhidos[0][1], "cargos": "PREFEITO; VICE; VEREADOR"}
 
             sitekey = None
+            action = ACTION
+            cdata = None
             if not nativo:
-                sitekey = frame.evaluate("window.__sTurnstileSiteKey || null")
+                # Lê o que o widget do Turnstile realmente renderizou: action/cdata/sitekey variam por portal.
+                for _ in range(40):   # até ~10 s
+                    info = frame.evaluate("() => window.__rhRenderParams || null")
+                    if info:
+                        sitekey = info.get("sitekey") or sitekey
+                        action = info.get("action") or action
+                        cdata = info.get("cdata") or cdata
+                        if sitekey:
+                            break
+                    frame.wait_for_timeout(250)
+                if not sitekey:
+                    sitekey = frame.evaluate("window.__sTurnstileSiteKey || null")
                 if not sitekey:
                     raise SemConsulta("a consulta não tem o sitekey do Turnstile")
             pagina = frame.evaluate("location.href")
-            action = ACTION
 
             out = []
             for texto_mes, iso in escolhidos:
                 dados = _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, capsolver_proxy,
-                                       nativo)
+                                       nativo, cdata)
                 out += linhas_da_resposta(orgao, dados, iso, url)
             return out, resumo
         finally:

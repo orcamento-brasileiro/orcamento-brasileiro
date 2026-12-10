@@ -151,6 +151,15 @@ def main():
     print("receitas: total", round(rec["total"] / 1e9, 2), "bi (dados.json:", round(dados["gasto"]["receita"] / 1e9, 2), ") | de cada 100:", rec["por_cem"])
 
     shutil.copy(PASTA_SP / "geo.js", ASSETS / "geo.js")
+    # água encanada (Censo 2022), do mesmo arquivo do site que dá o esgoto: no lugar da frase dos bebês (10/12)
+    san = json.load(open(SITE / "indicadores/saneamento.json"))
+    parte = {k: v[1] / v[0] for k, v in san["mun"].items() if k in grupo and v[0]}
+    esg = {k: v[2] / v[0] for k, v in san["mun"].items() if k in grupo and v[0]}
+    med = lambda xs: sorted(xs)[len(xs) // 2] if len(xs) % 2 else sum(sorted(xs)[len(xs) // 2 - 1:len(xs) // 2 + 1]) / 2
+    dados["agua"] = {"parte": parte[str(dados["ibge"])], "mediana": med(list(parte.values())), "ano": san["ano"]}
+    print("água: SP", round(dados["agua"]["parte"] * 100, 1), "% | mediana", round(dados["agua"]["mediana"] * 100, 1),
+          "% | esgoto conferido:", round(esg[str(dados["ibge"])], 4), round(med(list(esg.values())), 4), "(dados.json:",
+          round(dados["esgoto"]["parte"], 4), round(dados["esgoto"]["mediana"], 4), ")")
     (ASSETS / "dados.js").write_text("window.DADOS = " + json.dumps(dados, ensure_ascii=False) + ";\n")
     shutil.copy(AQUI / "skill/node_modules/three/build/three.min.js", ASSETS / "three.min.js")
 

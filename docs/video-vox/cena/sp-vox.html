@@ -308,7 +308,7 @@
       <div><span class="kbox" data-in="d:como" style="font-size:120px;font-weight:900;letter-spacing:-.03em">como está?</span></div>
     </div>
   </div>
-  <div class="cena" data-de="d:escolas-0.45" data-ate="d:morrem-0.25">
+  <div class="cena" data-de="d:escolas-0.45" data-ate="d:quase#2-0.25">
     <div class="bloco" style="top:330px">
       <div class="tag" data-in="d:escolas-0.2">Nota das escolas da prefeitura</div>
       <div class="giant" data-in="d:58" data-a="pop" style="font-size:320px" data-v="ideb"></div>
@@ -317,18 +317,18 @@
       <div class="stamp" data-in="d:igual" data-a="stamp" style="left:520px;top:200px" data-v="idebSelo"></div>
     </div>
   </div>
-  <div class="cena" data-de="d:morrem-0.25" data-ate="d|e">
-    <div class="card" style="top:330px" data-in="d:morrem" data-a="up">
-      <div class="strip">BEBÊS QUE MORREM ANTES DE 1 ANO</div>
-      <div class="num" data-v="mort"></div><div class="un">a cada mil nascidos</div>
-      <div class="cmp">cidades grandes: <span data-v="mortMed"></span></div>
-      <div class="stamp" data-in="d:bebes" data-a="stamp" data-v="mortSelo"></div>
+  <div class="cena" data-de="d:quase#2-0.25" data-ate="d|e">
+    <div class="card" style="top:330px" data-in="d:quase#2+0.1" data-a="up">
+      <div class="strip">MORADORES COM ÁGUA ENCANADA</div>
+      <div class="num" data-v="agua"></div><div class="un" data-v="aguaUn"></div>
+      <div class="cmp">cidades grandes: <span data-v="aguaMed"></span></div>
+      <div class="stamp" data-in="d:mais" data-a="stamp" data-v="aguaSelo"></div>
     </div>
-    <div class="card" style="top:690px" data-in="d:mais" data-a="up">
-      <div class="strip">CASAS COM ESGOTO LIGADO À REDE</div>
+    <div class="card" style="top:690px" data-in="d:esgoto" data-a="up">
+      <div class="strip">MORADORES COM ESGOTO LIGADO À REDE</div>
       <div class="num" data-v="esg"></div><div class="un" data-v="esgUn"></div>
       <div class="cmp">cidades grandes: <span data-v="esgMed"></span></div>
-      <div class="stamp" data-in="d:esgoto" data-a="stamp" data-v="esgSelo"></div>
+      <div class="stamp" data-in="d:mais+0.25" data-a="stamp" data-v="esgSelo"></div>
     </div>
     <div class="card" style="top:1050px" data-in="d:ha" data-a="up">
       <div class="strip">INTERNAÇÕES PELO SUS</div>
@@ -506,8 +506,9 @@ const V = {
   edu: "R$ " + CAIXAS[0].v, sau: "R$ " + CAIXAS[1].v, apo: "R$ " + CAIXAS[2].v, tra: "R$ " + CAIXAS[3].v, rua: "R$ " + CAIXAS[4].v, outras: "R$ " + CAIXAS[5].v,
   ideb: num(D.ideb.nota, 1), idebMed: num(D.ideb.mediana, 1), idebSub: `de 0 a 10 · ${D.ideb.etapa} · ${D.ideb.edicao}`,
   idebSelo: selo(D.ideb.nota, D.ideb.mediana, .2),
-  mort: num(D.mortalidade.taxa, 1), mortMed: num(D.mortalidade.mediana, 1), mortSelo: selo(D.mortalidade.taxa, D.mortalidade.mediana, .5),
-  esg: Math.round(D.esgoto.parte * 100) + "%", esgMed: Math.round(D.esgoto.mediana * 100) + "%", esgUn: `das casas · Censo ${D.esgoto.ano}`,
+  agua: num(D.agua.parte * 100, 1) + "%", aguaMed: num(D.agua.mediana * 100, 1) + "%", aguaUn: `dos moradores · Censo ${D.agua.ano}`,
+  aguaSelo: selo(D.agua.parte, D.agua.mediana, .02),
+  esg: num(D.esgoto.parte * 100, 1) + "%", esgMed: num(D.esgoto.mediana * 100, 1) + "%", esgUn: `dos moradores · Censo ${D.esgoto.ano}`,
   esgSelo: selo(D.esgoto.parte, D.esgoto.mediana, .02),
   int: num(D.internacoes.por_mil), intBr: num(D.internacoes.brasil), intUn: `a cada mil moradores · ${D.internacoes.ano}`,
   intSelo: selo(D.internacoes.por_mil, D.internacoes.brasil, 3),
@@ -537,7 +538,7 @@ const X = {
   ab: tt("a|b"), b1: tt("b:recebeu"), b2: tt("b:da-0.3"), b3: tt("b:uma-0.35"), bOut: tt("b:outras"), br: tt("b|r"),
   r61: tt("r:61"), r11: tt("r:11-0.25"), rEst: tt("r:estado"), r7: tt("r:7-0.25"), r4: tt("r:4-0.25"), rFed: tt("r:federal"), rc: tt("c^-0.55"),
   cT: tt("c:gastos-0.2"), cE: tt("c:22-0.05"), c14: tt("c:14-0.3"), c11: tt("c:11-0.3"), cOut: tt("c:outros-0.3"), cd: tt("c|d"),
-  d2: tt("d:escolas-0.45"), d3: tt("d:morrem-0.25"), de: tt("d|e"),
+  d2: tt("d:escolas-0.45"), d3: tt("d:quase#2-0.25"), de: tt("d|e"),
   e2: tt("e:20-0.45"), e3: tt("e:tesouro-0.45"), ef: tt("e|f"),
   f0: tt("f^"), fR: tt("f:r"), fg: tt("f|g"), g2: tt("g:2-0.25"), gh: tt("g|h"), hD: tt("h:dinheiro"), h2: tt("h:deixa-0.25"),
 };
@@ -840,7 +841,7 @@ const RODAPE = [
   [X.ab, X.br, `Receita e gasto empenhado de 2025. Outras grandes: a mediana das ${D.n_parecidas + 1} cidades com mais de 500 mil moradores. Fonte: Tesouro Nacional (Siconfi)`],
   [X.br, X.rc, `Receita de ${RC.ano} por origem, já sem as deduções. "Outras": rendimento do caixa, contribuição dos servidores à previdência, venda de bens e outras. Fonte: Tesouro Nacional (Siconfi, DCA)`],
   [X.rc, X.cd, FONTE_C],
-  [X.cd, X.de, "Fontes: INEP; Ministério da Saúde (SIM, Sinasc, SIH); IBGE, Censo 2022. Cidades grandes: mediana das cidades com mais de 500 mil moradores"],
+  [X.cd, X.de, "Fontes: INEP; IBGE, Censo 2022; Ministério da Saúde (SIH). Cidades grandes: mediana das cidades com mais de 500 mil moradores"],
   [X.de, X.ef, "Contas de 2025. Dívida consolidada líquida sobre a receita corrente líquida. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)"],
   [X.ef, X.fg, "Emendas federais pagas em 2025. Fonte: CGU, Portal da Transparência"],
   [X.fg, X.gh, `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura de São Paulo`],

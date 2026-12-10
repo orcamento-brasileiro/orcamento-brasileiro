@@ -26,7 +26,8 @@ def estado_base() -> dict:
 
 def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: int | None,
             municipios: set[str] | None = None, so_falhas: bool = False,
-            pular_coletados: bool = False, manter_historico: bool = False) -> None:
+            pular_coletados: bool = False, manter_historico: bool = False,
+            evitar_erros: bool = False) -> None:
     robo = robos.carregar()[nome]
     # 1º mês da janela pedida: com --manter-historico, os meses anteriores a ele ficam no politicos/<robô>.csv
     hoje = date.today()
@@ -40,6 +41,8 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
         if so_falhas and situacao != "erro":
             return False
         if pular_coletados and situacao == "coletado":
+            return False
+        if evitar_erros and situacao == "erro":
             return False
         return True
 
@@ -127,6 +130,8 @@ def main() -> None:
                    help="não repetir órgãos já 'coletado'")
     c.add_argument("--manter-historico", action="store_true",
                    help="guarda os meses mais antigos que a janela de --meses (a coleta mensal)")
+    c.add_argument("--evitar-erros", action="store_true",
+                   help="pula órgãos que estão como 'erro' (deixa para o --so-falhas depois)")
     e = sub.add_parser("estado", help="situação dos órgãos")
     e.add_argument("--uf", nargs="*")
     sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
@@ -138,7 +143,7 @@ def main() -> None:
         mapa.main(a.ano, ufs, a.visitar)
     elif a.cmd == "coletar":
         coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None,
-                a.so_falhas, a.pular_coletados, a.manter_historico)
+                a.so_falhas, a.pular_coletados, a.manter_historico, a.evitar_erros)
     elif a.cmd == "estado":
         estado(ufs)
     elif a.cmd == "pendentes":

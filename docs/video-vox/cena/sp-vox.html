@@ -4,10 +4,11 @@
 <meta charset="utf-8" />
 <title>Sua Cidade SP · Vox vertical</title>
 <!--
-  Vídeo "Sua Cidade" de São Paulo inteiro (frases a–h) no estilo Vox, em 1080×1920.
+  Vídeo "Sua Cidade" de São Paulo inteiro (frases a, b, r, c–h; roteiro em ../roteiro-sp-v2.json) no estilo Vox, em 1080×1920.
   Adaptado de templates/vox_scene_template.html da skill finn-vox-maps (origem no README).
   Tempos: assets/tempos.js (prepara.py, do tempos-sao-paulo.json). Números: assets/dados.js.
-  Os textos ficam no HTML, em <div class="cena" data-de data-ate>, cada peça com data-in (quando entra).
+  Os textos ficam no HTML, em <div class="cena" data-de data-ate>, cada peça com data-in (quando entra), e todos esses
+  tempos são âncoras na fala ("b:recebeu" = quando a frase b diz "recebeu"): trocar a voz não pede mexer nos números.
   Os valores entram por data-v (calculados de DADOS no script), larguras por data-w e posições por data-x.
   Para renderizar: ../render_vertical.mjs (serve esta pasta por HTTP, nunca file://).
 -->
@@ -135,53 +136,96 @@
   <div class="selo">SUA CIDADE</div>
   <div class="leg" id="leg"></div>
 
+  <!--
+    Tempos: cada data-in / data-de / data-ate é uma âncora na fala (assets/tempos.js):
+      "b:recebeu"   quando a frase b diz "recebeu" (palavras sem acento e sem pontuação; "R$" vira "r", "5,8" vira "58")
+      "c:22#2"      a 2ª vez que a frase c diz "22";  "b:dá-0.3" 0,3 s antes;  "g:mês>" o fim da palavra
+      "b^" / "b$"   começo / fim da frase b;  "b|r" o meio da pausa entre as frases b e r
+  -->
+
   <!-- b · quanto entrou e quanto saiu (a câmera desce até o prédio da prefeitura) -->
-  <div class="cena" data-de="6.40" data-ate="11.95">
+  <div class="cena" data-de="a|b" data-ate="b:dá-0.3">
     <div class="bloco" style="top:300px">
-      <div class="tag" data-in="7.18">A prefeitura recebeu</div>
-      <div class="giant" data-in="7.63" data-a="pop" data-v="receita"></div>
-      <div class="linha"><span class="kw" data-in="8.91">e gastou</span><span class="sub" data-in="9.31">quase tudo</span></div>
-      <div class="linha"><span class="red" data-in="9.99">sobraram <span data-v="saldo"></span></span></div>
+      <div class="tag" data-in="b:recebeu">A prefeitura recebeu</div>
+      <div class="giant" data-in="b:r" data-a="pop" data-v="receita"></div>
+      <div class="linha"><span class="kw" data-in="b:gastou">e gastou</span><span class="sub" data-in="b:quase">quase tudo</span></div>
+      <div class="linha"><span class="red" data-in="b:sobraram">sobraram <span data-v="saldo"></span></span></div>
     </div>
   </div>
-  <div class="cena" data-de="11.95" data-ate="15.05">
+  <div class="cena" data-de="b:dá-0.3" data-ate="b:uma-0.35">
     <div class="bloco" style="top:300px">
-      <div class="tag" data-in="12.30">Foram</div>
-      <div class="giant" data-in="12.84" data-a="pop" data-v="pm"></div>
-      <div class="sub" data-in="13.79">por morador</div>
+      <div class="tag" data-in="b:dá">Dá</div>
+      <div class="giant" data-in="b:9200" data-a="pop" data-v="pm"></div>
+      <div class="sub" data-in="b:por">por morador</div>
     </div>
   </div>
-  <div class="cena" data-de="15.05" data-ate="19.70">
+  <div class="cena" data-de="b:uma-0.35" data-ate="b|r">
     <div class="bloco" style="top:300px">
-      <div><span class="tag" data-in="15.28" data-a="pop" style="font-size:96px" data-v="razao"></span></div>
-      <div class="linha"><span class="kw" data-in="15.94">para cada</span><span class="tag dark" data-in="16.45">R$ 100</span></div>
-      <div class="linha"><span class="kw" data-in="17.10" style="font-size:48px">que gastam as cidades grandes parecidas</span></div>
+      <div><span class="kbig" data-in="b:uma" data-a="pop" style="font-size:130px">1,5 vez</span></div>
+      <div class="linha"><span class="kw" data-in="b:gastam" style="font-size:50px">o que gastam, por morador, as outras cidades grandes</span></div>
     </div>
-    <div class="bloco" style="top:1150px"><span class="strip" data-in="17.81" style="font-size:29px" data-v="grupo"></span></div>
-    <div class="barras" style="top:1225px" data-in="15.18" data-a="fade">
-      <div class="br"><div class="nm">São Paulo</div><div class="tr"><div class="fl" style="background:#f5d142" data-in="15.28" data-a="grow" data-w="pmSP"></div><div class="vl" data-in="15.6" data-v="pm" data-x="pmSP"></div></div></div>
-      <div class="br"><div class="nm">Parecidas<small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="15.5" data-a="grow" data-w="pmMed"></div><div class="vl" data-in="15.8" data-v="pmMed" data-x="pmMed"></div></div></div>
+    <div class="bloco" style="top:1150px"><span class="strip" data-in="b:outras" style="font-size:29px" data-v="grupo"></span></div>
+    <div class="barras" style="top:1225px" data-in="b:uma" data-a="fade">
+      <div class="br"><div class="nm">São Paulo</div><div class="tr"><div class="fl" style="background:#f5d142" data-in="b:uma+0.1" data-a="grow" data-w="pmSP"></div><div class="vl" data-in="b:uma+0.4" data-v="pm" data-x="pmSP"></div></div></div>
+      <div class="br"><div class="nm">Outras grandes<small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="b:uma+0.3" data-a="grow" data-w="pmMed"></div><div class="vl" data-in="b:uma+0.6" data-v="pmMed" data-x="pmMed"></div></div></div>
     </div>
   </div>
 
-  <!-- c · de cada R$ 100 -->
-  <div class="cena" data-de="19.70" data-ate="24.13">
-    <div class="photo-frame" data-in="19.70" data-a="fade">
+  <!-- r · de onde veio o dinheiro (cidade → estado → Brasil) -->
+  <div class="cena" data-de="b|r" data-ate="r:61-0.35">
+    <div class="bloco" style="top:560px">
+      <div class="kw" data-in="r^" style="font-size:110px">De onde veio</div>
+      <div><span class="kbox" data-in="r:esse" style="font-size:110px;font-weight:900;letter-spacing:-.03em">esse dinheiro?</span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="r:61-0.35" data-ate="r:11-0.25">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="r:61-0.3">impostos da própria prefeitura</div>
+      <div class="giant" data-in="r:61" data-a="pop" data-v="rPropria"></div>
+      <div class="linha"><span class="kbox" data-in="r:iss" style="font-size:44px;font-weight:900">ISS <small style="font-size:28px;color:#3c3e44">serviços</small></span><span class="kbox" data-in="r:iptu" style="font-size:44px;font-weight:900">IPTU <small style="font-size:28px;color:#3c3e44">casas e terrenos</small></span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="r:11-0.25" data-ate="r:7-0.25">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="r:11-0.1">do governo do estado</div>
+      <div class="giant" data-in="r:11" data-a="pop" data-v="rEstado"></div>
+      <div class="linha"><span class="sub" data-in="r:parte">a parte da cidade no</span></div>
+      <div class="linha"><span class="kbox" data-in="r:icms" style="font-size:44px;font-weight:900">ICMS</span><span class="kbox" data-in="r:ipva" style="font-size:44px;font-weight:900">IPVA</span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="r:7-0.25" data-ate="r:4-0.25">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="r:7-0.1">do Fundeb</div>
+      <div class="giant" data-in="r:7" data-a="pop" data-v="rFundeb"></div>
+      <div class="sub" data-in="r:fundo">o fundo da educação</div>
+    </div>
+  </div>
+  <div class="cena" data-de="r:4-0.25" data-ate="r|c">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="r:só">e só</div>
+      <div class="giant" data-in="r:4" data-a="pop" data-v="rUniao"></div>
+      <div class="sub" data-in="r:governo#2">do governo federal</div>
+    </div>
+  </div>
+
+  <!-- c · de cada R$ 100 gastos -->
+  <div class="cena" data-de="r|c" data-ate="c:14-0.3">
+    <div class="photo-frame" data-in="r|c" data-a="fade">
       <img id="foto" src="./assets/foto_sp.jpg" />
       <div class="photo-cap">São Paulo · <span data-v="popTxt"></span> de moradores</div>
     </div>
     <div class="split-copy">
-      <span class="kw" data-in="19.81">De</span><span class="kw" data-in="20.01">cada</span><br/>
-      <div class="kbig" data-in="20.30" data-a="pop">R$ 100,</div><br/>
-      <span class="kbox" data-in="21.01" data-v="edu"></span><span class="kw" data-in="21.51">para a</span><span class="kbox dark" data-in="22.07">educação</span><br/>
-      <span class="kw" data-in="22.58">e</span><span class="kbox" data-in="22.70" data-v="sau"></span><span class="kw" data-in="23.15">para a</span><span class="kbox dark" data-in="23.57">saúde.</span>
+      <span class="kw" data-in="c^">E para onde foi?</span><br/>
+      <span class="kw" data-in="c:de">De cada</span><div class="kbig" data-in="c:100" data-a="pop" style="font-size:120px">R$ 100</div><span class="kw" data-in="c:gastos">gastos,</span><br/>
+      <span class="kbox" data-in="c:22" data-v="edu"></span><span class="kw" data-in="c:para#2">para a</span><span class="kbox dark" data-in="c:educacao">educação</span><br/>
+      <span class="kw" data-in="c:e#2">e</span><span class="kbox" data-in="c:22#2" data-v="sau"></span><span class="kw" data-in="c:para#3">para a</span><span class="kbox dark" data-in="c:saude">saúde.</span>
     </div>
   </div>
-  <div class="cena" data-de="30.87" data-ate="33.75">
+  <div class="cena" data-de="c:outros-0.3" data-ate="c|d">
     <div class="bloco" style="top:330px;text-align:center">
-      <div class="tag" data-in="30.86">O resto:</div>
-      <div class="giant" data-in="30.96" data-a="pop" style="font-size:300px;transform-origin:50% 60%" data-v="outras"></div>
-      <div class="sub" data-in="32.20" style="text-align:center">dividido entre todas<br/>as outras áreas</div>
+      <div class="tag" data-in="c:outros-0.15">Os outros</div>
+      <div class="giant" data-in="c:22#3" data-a="pop" style="font-size:300px;transform-origin:50% 60%" data-v="outras"></div>
+      <div class="sub" data-in="c:dividiram" style="text-align:center">se dividiram entre todas<br/>as outras áreas</div>
     </div>
   </div>
   <div class="conta" id="conta">
@@ -189,125 +233,130 @@
     <div class="barra" id="barra"></div>
     <div class="caixas" id="caixas"></div>
   </div>
+  <div class="conta" id="entrou">
+    <div class="conta-tit">DE CADA R$ 100 QUE ENTRARAM</div>
+    <div class="barra" id="barraE"></div>
+    <div class="caixas" id="caixasE"></div>
+  </div>
 
   <!-- d · e a cidade, como está? -->
-  <div class="cena" data-de="33.75" data-ate="35.35">
+  <div class="cena" data-de="c|d" data-ate="d:escolas-0.45">
     <div class="bloco" style="top:640px">
-      <div class="kw" data-in="33.90" style="font-size:120px">E a cidade,</div>
-      <div><span class="kbox" data-in="34.41" style="font-size:120px;font-weight:900;letter-spacing:-.03em">como está?</span></div>
+      <div class="kw" data-in="d^" style="font-size:120px">E a cidade,</div>
+      <div><span class="kbox" data-in="d:como" style="font-size:120px;font-weight:900;letter-spacing:-.03em">como está?</span></div>
     </div>
   </div>
-  <div class="cena" data-de="35.35" data-ate="39.95">
+  <div class="cena" data-de="d:escolas-0.45" data-ate="d:morrem-0.25">
     <div class="bloco" style="top:330px">
-      <div class="tag" data-in="35.46">Nota das escolas da prefeitura</div>
-      <div class="giant" data-in="37.54" data-a="pop" style="font-size:320px" data-v="ideb"></div>
-      <div class="sub" data-in="37.80" data-v="idebSub"></div>
-      <div class="linha"><span class="kw" data-in="38.31">cidades parecidas:</span><span class="tag dark" data-in="38.60" data-v="idebMed"></span></div>
-      <div class="stamp" data-in="38.31" data-a="stamp" style="left:520px;top:200px" data-v="idebSelo"></div>
+      <div class="tag" data-in="d:escolas-0.2">Nota das escolas da prefeitura</div>
+      <div class="giant" data-in="d:58" data-a="pop" style="font-size:320px" data-v="ideb"></div>
+      <div class="sub" data-in="d:nota" data-v="idebSub"></div>
+      <div class="linha"><span class="kw" data-in="d:quase">outras cidades grandes:</span><span class="tag dark" data-in="d:igual" data-v="idebMed"></span></div>
+      <div class="stamp" data-in="d:igual" data-a="stamp" style="left:520px;top:200px" data-v="idebSelo"></div>
     </div>
   </div>
-  <div class="cena" data-de="39.95" data-ate="46.50">
-    <div class="card" style="top:330px" data-in="40.04" data-a="up">
+  <div class="cena" data-de="d:morrem-0.25" data-ate="d|e">
+    <div class="card" style="top:330px" data-in="d:morrem" data-a="up">
       <div class="strip">BEBÊS QUE MORREM ANTES DE 1 ANO</div>
       <div class="num" data-v="mort"></div><div class="un">a cada mil nascidos</div>
-      <div class="cmp">parecidas: <span data-v="mortMed"></span></div>
-      <div class="stamp" data-in="40.9" data-a="stamp" data-v="mortSelo"></div>
+      <div class="cmp">cidades grandes: <span data-v="mortMed"></span></div>
+      <div class="stamp" data-in="d:bebes" data-a="stamp" data-v="mortSelo"></div>
     </div>
-    <div class="card" style="top:690px" data-in="41.90" data-a="up">
+    <div class="card" style="top:690px" data-in="d:mais" data-a="up">
       <div class="strip">CASAS COM ESGOTO LIGADO À REDE</div>
       <div class="num" data-v="esg"></div><div class="un" data-v="esgUn"></div>
-      <div class="cmp">parecidas: <span data-v="esgMed"></span></div>
-      <div class="stamp" data-in="43.0" data-a="stamp" data-v="esgSelo"></div>
+      <div class="cmp">cidades grandes: <span data-v="esgMed"></span></div>
+      <div class="stamp" data-in="d:esgoto" data-a="stamp" data-v="esgSelo"></div>
     </div>
-    <div class="card" style="top:1050px" data-in="43.80" data-a="up">
+    <div class="card" style="top:1050px" data-in="d:ha" data-a="up">
       <div class="strip">INTERNAÇÕES PELO SUS</div>
       <div class="num" data-v="int"></div><div class="un" data-v="intUn"></div>
       <div class="cmp">no Brasil: <span data-v="intBr"></span></div>
-      <div class="stamp" data-in="45.6" data-a="stamp" data-v="intSelo"></div>
+      <div class="stamp" data-in="d:brasil" data-a="stamp" data-v="intSelo"></div>
     </div>
   </div>
 
   <!-- e · a dívida -->
-  <div class="cena" data-de="46.50" data-ate="49.95">
+  <div class="cena" data-de="d|e" data-ate="e:20-0.45">
     <div class="bloco" style="top:300px">
-      <div class="tag" data-in="46.88">A prefeitura deve</div>
-      <div class="giant" data-in="48.01" data-a="pop" data-v="dcl"></div>
-      <div class="sub" data-in="49.14">já descontado o dinheiro em caixa</div>
+      <div class="tag" data-in="e:prefeitura">A prefeitura deve</div>
+      <div class="giant" data-in="e:r" data-a="pop" data-v="dcl"></div>
+      <div class="sub" data-in="e:ja">já descontado o que tem em caixa</div>
     </div>
   </div>
-  <div class="cena" data-de="49.95" data-ate="53.30">
+  <div class="cena" data-de="e:20-0.45" data-ate="e:tesouro-0.45">
     <div class="bloco" style="top:330px">
-      <div class="strip" data-in="49.95">A DÍVIDA, PERTO DA RECEITA DE UM ANO</div>
-      <div class="linha"><span class="kbig" data-in="50.25" data-a="pop" data-v="dclPct"></span><span class="kw" data-in="50.78">da receita</span></div>
+      <div class="strip" data-in="e:20-0.3" style="font-size:30px">A DÍVIDA, PERTO DO QUE ELA ARRECADA NUM ANO</div>
+      <div class="linha"><span class="kbig" data-in="e:20" data-a="pop" data-v="dclPct"></span><span class="kw" data-in="e:arrecada">do que arrecada</span></div>
     </div>
     <div class="barras" style="top:820px">
-      <div style="position:relative;height:96px;border:5px solid #f4f1ea;background:rgba(246,242,232,.14);box-shadow:0 14px 30px rgba(0,0,0,.45)" data-in="50.0" data-a="fade">
-        <div class="fl" style="background:#c53636" data-in="50.25" data-a="grow" data-w="dclBar"></div>
-        <div style="position:absolute;top:-30px;bottom:-30px;border-left:6px dashed #f5d142" data-in="51.63" data-a="fade" data-x="limBar"></div>
+      <div style="position:relative;height:96px;border:5px solid #f4f1ea;background:rgba(246,242,232,.14);box-shadow:0 14px 30px rgba(0,0,0,.45)" data-in="e:20-0.25" data-a="fade">
+        <div class="fl" style="background:#c53636" data-in="e:20" data-a="grow" data-w="dclBar"></div>
+        <div style="position:absolute;top:-30px;bottom:-30px;border-left:6px dashed #f5d142" data-in="e:limite" data-a="fade" data-x="limBar"></div>
       </div>
       <div style="position:relative;height:90px">
-        <div class="tag dark" style="position:absolute;top:44px;translate:-100% 0" data-in="51.63" data-x="limBar">limite: 120%</div>
+        <div class="tag dark" style="position:absolute;top:44px;translate:-100% 0" data-in="e:limite" data-x="limBar">limite do Senado: 120%</div>
       </div>
     </div>
   </div>
-  <div class="cena" data-de="53.30" data-ate="55.70">
-    <div class="bloco" style="top:290px;text-align:center"><span class="tag dark" data-in="53.46">O Tesouro deu nota</span></div>
-    <div class="capag" data-in="54.28" data-a="stamp"><div class="t">NOTA DO TESOURO</div><div class="b" data-v="capag"></div></div>
-    <div class="escala" data-in="54.58" data-a="fade" id="escala"></div>
-    <div class="bloco" style="top:1080px;text-align:center"><span class="sub" data-in="54.90">pode pegar empréstimo com garantia da União</span></div>
+  <div class="cena" data-de="e:tesouro-0.45" data-ate="e|f">
+    <div class="bloco" style="top:290px;text-align:center"><span class="tag dark" data-in="e:tesouro-0.3">O Tesouro dá nota</span></div>
+    <div class="capag" data-in="e:b" data-a="stamp"><div class="t">NOTA DO TESOURO</div><div class="b" data-v="capag"></div></div>
+    <div class="escala" data-in="e:b+0.3" data-a="fade" id="escala"></div>
+    <div class="bloco" style="top:1080px;text-align:center"><span class="sub" data-in="e:pode">pode pegar empréstimo com garantia da União</span></div>
   </div>
 
   <!-- f · emendas -->
-  <div class="cena" data-de="55.70" data-ate="64.45">
+  <div class="cena" data-de="e|f" data-ate="f|g">
     <div class="bloco" style="top:300px">
-      <div class="tag" data-in="55.80">Deputados e senadores mandaram</div>
-      <div class="giant" data-in="57.63" data-a="pop" data-v="emendas"></div>
-      <div class="sub" data-in="58.40">milhões em emendas</div>
+      <div class="tag" data-in="f^">Deputados e senadores mandaram</div>
+      <div class="giant" data-in="f:r" data-a="pop" data-v="emendas"></div>
+      <div class="sub" data-in="f:milhoes">milhões em emendas</div>
     </div>
-    <div class="bloco" style="top:1180px"><span class="strip" data-in="60.02">POR MORADOR</span></div>
+    <div class="bloco" style="top:1180px"><span class="strip" data-in="f:sao-0.2">POR MORADOR</span></div>
     <div class="barras" style="top:1250px">
-      <div class="br" data-in="60.22" data-a="fade"><div class="nm">São Paulo</div><div class="tr"><div class="fl" style="background:#f5d142" data-in="60.22" data-a="grow" data-w="emSP"></div><div class="vl" data-in="60.5" data-v="emPm" data-x="emSP"></div></div></div>
-      <div class="br" data-in="62.58" data-a="fade"><div class="nm">Parecidas<small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="62.58" data-a="grow" data-w="emMed"></div><div class="vl" data-in="62.9" data-v="emMed" data-x="emMed"></div></div></div>
-      <div class="stamp" data-in="61.74" data-a="stamp" style="left:420px;top:-80px" data-v="emSelo"></div>
+      <div class="br" data-in="f:sao" data-a="fade"><div class="nm">São Paulo</div><div class="tr"><div class="fl" style="background:#f5d142" data-in="f:sao" data-a="grow" data-w="emSP"></div><div class="vl" data-in="f:30" data-v="emPm" data-x="emSP"></div></div></div>
+      <div class="br" data-in="f:chega" data-a="fade"><div class="nm">Outras grandes<small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="f:chega" data-a="grow" data-w="emMed"></div><div class="vl" data-in="f:chega+0.3" data-v="emMed" data-x="emMed"></div></div></div>
+      <div class="stamp" data-in="f:menos" data-a="stamp" style="left:420px;top:-80px" data-v="emSelo"></div>
     </div>
   </div>
 
   <!-- g · o prefeito -->
-  <div class="cena" data-de="64.45" data-ate="68.45">
+  <div class="cena" data-de="f|g" data-ate="g:2-0.25">
     <div class="bloco" style="top:300px">
-      <div class="tag" data-in="64.84">O prefeito recebe</div>
-      <div class="giant" data-in="65.80" data-a="pop" data-v="sal"></div>
-      <div class="sub" data-in="67.12">por mês, salário bruto</div>
+      <div class="tag" data-in="g:prefeito">O prefeito recebe</div>
+      <div class="giant" data-in="g:r" data-a="pop" data-v="sal"></div>
+      <div class="sub" data-in="g:por">por mês, antes dos descontos</div>
     </div>
   </div>
-  <div class="cena" data-de="68.45" data-ate="71.45">
+  <div class="cena" data-de="g:2-0.25" data-ate="g|h">
     <div class="bloco" style="top:300px">
-      <div><span class="kbig" data-in="68.61" data-a="pop" data-v="pos"></span></div>
-      <div class="kw" data-in="68.95" style="font-size:56px">maior salário entre</div>
-      <div class="kw" data-in="69.61" style="font-size:56px"><span data-v="salDe"></span> cidades grandes parecidas</div>
+      <div><span class="kbig" data-in="g:2" data-a="pop" data-v="pos"></span></div>
+      <div class="kw" data-in="g:maior" style="font-size:56px">maior salário entre</div>
+      <div class="kw" data-in="g:36" style="font-size:56px"><span data-v="salDe"></span> cidades grandes</div>
       <div class="quad" id="quad"></div>
     </div>
   </div>
 
   <!-- h · fecho -->
-  <div class="cena" data-de="71.45" data-ate="74.35">
+  <div class="cena" data-de="g|h" data-ate="h:deixa-0.25">
     <div class="bloco" style="top:320px">
-      <div class="kw" data-in="71.58" style="font-size:96px">E você,</div>
-      <div><span class="kbox" data-in="71.97" style="font-size:80px;font-weight:900">dividiria esse dinheiro</span></div>
-      <div class="kw" data-in="73.13" style="font-size:80px">de outro jeito?</div>
+      <div class="kw" data-in="h^" style="font-size:96px">E você,</div>
+      <div><span class="kbox" data-in="h:dividiria" style="font-size:80px;font-weight:900">dividiria esse dinheiro</span></div>
+      <div class="kw" data-in="h:de" style="font-size:80px">de outro jeito?</div>
     </div>
   </div>
-  <div class="cena" data-de="74.35" data-ate="99">
+  <div class="cena" data-de="h:deixa-0.25" data-ate="999">
     <div class="bloco" style="top:330px">
-      <div><span class="strip" data-in="74.46" style="font-size:52px">DEIXA NOS COMENTÁRIOS</span></div>
-      <div class="linha"><span class="sub" data-in="74.87">quanto iria para cada área?</span></div>
-      <div style="margin-top:80px;background:#f6f2e8;padding:26px 32px;box-shadow:0 14px 34px rgba(0,0,0,.35)" data-in="75.50">
+      <div><span class="strip" data-in="h:deixa" style="font-size:52px">DEIXA NOS COMENTÁRIOS</span></div>
+      <div class="linha"><span class="sub" data-in="h:comentarios">quanto iria para cada área?</span></div>
+      <div style="margin-top:80px;background:#f6f2e8;padding:26px 32px;box-shadow:0 14px 34px rgba(0,0,0,.35)" data-in="h:segue">
         <div style="font-size:64px;font-weight:900;color:#161b24;letter-spacing:.03em">SEGUE A PÁGINA</div>
         <div style="font-size:40px;font-weight:700;color:#3c3e44;margin-top:6px">para ver os números da sua cidade</div>
       </div>
-      <div class="mote" data-in="76.80" style="margin-top:70px">Dinheiro público é de todos.<br/>A gente mostra para onde ele vai.</div>
+      <div class="mote" data-in="h$-1.2" style="margin-top:70px">Dinheiro público é de todos.<br/>A gente mostra para onde ele vai.</div>
     </div>
-    <div class="marca" data-in="77.40">
+    <div class="marca" data-in="h$-0.6">
       <svg width="110" height="76" viewBox="0 0 124 86"><rect x="0" y="5.16" width="12" height="80.84" rx="2.5" fill="#009C3B"/><rect x="16" y="30.96" width="12" height="55.04" rx="2.5" fill="#009C3B"/><rect x="32" y="29.24" width="12" height="56.76" rx="2.5" fill="#009C3B"/><rect x="48" y="24.08" width="12" height="61.92" rx="2.5" fill="#009C3B"/><rect x="64" y="17.2" width="12" height="68.8" rx="2.5" fill="#009C3B"/><rect x="80" y="11.18" width="12" height="74.82" rx="2.5" fill="#009C3B"/><rect x="96" y="5.16" width="12" height="80.84" rx="2.5" fill="#009C3B"/><rect x="112" y="0" width="12" height="86" rx="2.5" fill="#009C3B"/><polygon points="10,43 62,9 114,43 62,77" fill="#FFDF00"/><circle cx="62" cy="43" r="20" fill="#002776"/><path d="M62,43 L62,23 A20,20 0 0 1 78.18,54.76 Z" fill="#FFFFFF"/></svg>
       <b>ORÇAMENTO<span>BRASILEIRO</span></b>
     </div>
@@ -321,6 +370,7 @@
 <script src="./assets/dados.js"></script>
 <script src="./assets/tempos.js"></script>
 <script src="./assets/parecidas.js"></script>
+<script src="./assets/receitas.js"></script>
 <script src="./assets/sat_meta.js"></script>
 <script>
 const W = 1080, H = 1920;
@@ -331,8 +381,32 @@ const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
 const easeInOut = (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 const $ = (id) => document.getElementById(id);
 
-// ---------- números: só de dados.js ----------
-const D = window.DADOS;
+// ---------- âncoras na fala ----------
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const FR = Object.fromEntries(window.FRASES.map(f => [f.id, f]));
+const PAL = {};
+for (const p of window.TEMPOS) (PAL[p.f] = PAL[p.f] || []).push({ ...p, n: norm(p.w) });
+const DURACAO = window.DURACAO;
+function tt(spec) {
+  if (typeof spec === "number" || /^-?\d/.test(spec)) return +spec;
+  const m = /^([a-z])(?:(\^|\$)|\|([a-z])|:([^#>+\-]+)(?:#(\d+))?(>)?)([+-]\d*\.?\d+)?$/.exec(spec);
+  if (!m) throw new Error("âncora inválida: " + spec);
+  const [, f, borda, g, palavra, k, fim, off] = m;
+  if (!FR[f]) throw new Error("frase sem tempo: " + spec);
+  let t;
+  if (borda) t = borda === "^" ? FR[f].t0 : FR[f].t1;
+  else if (g) t = (FR[f].t1 + FR[g].t0) / 2;
+  else {
+    const achadas = PAL[f].filter(p => p.n === norm(palavra));
+    const p = achadas[(+k || 1) - 1];
+    if (!p) throw new Error(`a frase ${f} não diz "${palavra}"${k ? " " + k + " vezes" : ""}`);
+    t = fim ? p.t1 : p.t0;
+  }
+  return t + (off ? +off : 0);
+}
+
+// ---------- números: só de dados.js e receitas.js ----------
+const D = window.DADOS, RC = window.RECEITAS;
 const num = (x, d = 0) => x.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const bi = (x) => "R$ " + num(x / 1e9, 1) + " bi";
 const reais = (x) => "R$ " + num(Math.round(x));
@@ -345,14 +419,25 @@ const CINCO = [
 ];
 const CAIXAS = CINCO.map(c => ({ ...c, v: por[c.nome].por_cem, cor: por[c.nome].cor }));
 CAIXAS.push({ nome: "outras", rot: "Outras áreas", sub: "todas juntas", v: 100 - CAIXAS.reduce((s, c) => s + c.v, 0), cor: "#b9b09a" });
+// de onde veio: as cores da página da cidade (OrigemDoDinheiroCidade)
+const PC = RC.por_cem;
+const ORIGENS = [
+  { rot: "Impostos da prefeitura", sub: "ISS, IPTU…", v: PC.propria, cor: "#0e6b3b" },
+  { rot: "Governo do estado", sub: "ICMS e IPVA", v: PC.estado, cor: "#c2410c" },
+  { rot: "Fundeb", sub: "educação", v: PC.fundeb, cor: "#7fb894" },
+  { rot: "Governo federal", sub: "SUS e outros", v: PC.uniao, cor: "#1d4ed8" },
+  { rot: "Empréstimos", sub: "bancos", v: PC.emprestimos, cor: "#6b21a8" },
+  { rot: "Outras", sub: "rendimentos…", v: PC.outras, cor: "#b9b09a" },
+];
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const mes = (s) => MESES[+s.slice(5, 7) - 1] + "/" + s.slice(0, 4);
 const g = D.gasto, POP = num(D.pop / 1e6, 1);
 const V = {
   popTxt: POP + " milhões",
-  receita: bi(g.receita), gasto: bi(g.empenhado), saldo: "R$ " + num(g.saldo / 1e6) + " milhões",
-  pm: reais(g.por_morador), pmMed: reais(g.mediana_por_morador), razao: reais(100 * g.por_morador / g.mediana_por_morador),
+  receita: bi(g.receita), saldo: "R$ " + num(g.saldo / 1e6) + " milhões",
+  pm: reais(g.por_morador), pmMed: reais(g.mediana_por_morador),
   grupo: `AS ${D.n_parecidas + 1} CIDADES COM ${D.faixa_nome.replace("habitantes", "moradores").toUpperCase()}`,
+  rPropria: "R$ " + PC.propria, rEstado: "R$ " + PC.estado, rFundeb: "R$ " + PC.fundeb, rUniao: "R$ " + PC.uniao,
   edu: "R$ " + CAIXAS[0].v, sau: "R$ " + CAIXAS[1].v, outras: "R$ " + CAIXAS[5].v,
   ideb: num(D.ideb.nota, 1), idebMed: num(D.ideb.mediana, 1), idebSub: `de 0 a 10 · ${D.ideb.etapa} · ${D.ideb.edicao}`,
   idebSelo: selo(D.ideb.nota, D.ideb.mediana, .2),
@@ -379,11 +464,19 @@ document.querySelectorAll("[data-w]").forEach(el => { el.style.width = LARG[el.d
 document.querySelectorAll("[data-x]").forEach(el => { el.style.left = LARG[el.dataset.x] + "px"; });
 $("escala").innerHTML = ["A", "B", "C", "D"].map(l => `<div class="${l === D.capag ? "on" : ""}">${l}</div>`).join("");
 $("quad").innerHTML = Array.from({ length: D.prefeito.de }, (_, i) =>
-  `<i class="${i + 1 === D.prefeito.posicao ? "sp" : ""}" data-in="${(69.9 + i * .03).toFixed(2)}" data-a="pop"></i>`).join("");
+  `<i class="${i + 1 === D.prefeito.posicao ? "sp" : ""}" data-in="${(tt("g:36") + .3 + i * .03).toFixed(2)}" data-a="pop"></i>`).join("");
 
-// ---------- tempos das falas que mexem no mapa ----------
-const T = { sao: 1.80, num: 4.05, edu22: 21.01, sau22: 22.70, apo: 24.23, tra: 27.45, rua: 29.30, resto: 31.01 };
-const ENTRA = [T.edu22, T.sau22, T.apo, T.tra, T.rua, T.resto];
+// ---------- os cortes, na fala ----------
+const X = {
+  ab: tt("a|b"), b1: tt("b:recebeu"), b2: tt("b:da-0.3"), b3: tt("b:uma-0.35"), bOut: tt("b:outras"), br: tt("b|r"),
+  r61: tt("r:61"), r11: tt("r:11-0.25"), rEst: tt("r:estado"), r7: tt("r:7-0.25"), r4: tt("r:4-0.25"), rFed: tt("r:federal"), rc: tt("r|c"),
+  c14: tt("c:14-0.3"), c11: tt("c:11-0.3"), cOut: tt("c:outros-0.3"), cd: tt("c|d"),
+  d2: tt("d:escolas-0.45"), d3: tt("d:morrem-0.25"), de: tt("d|e"),
+  e2: tt("e:20-0.45"), e3: tt("e:tesouro-0.45"), ef: tt("e|f"),
+  f0: tt("f^"), fR: tt("f:r"), fg: tt("f|g"), g2: tt("g:2-0.25"), gh: tt("g|h"), hD: tt("h:dinheiro"), h2: tt("h:deixa-0.25"),
+};
+const ENTRA = [tt("c:22"), tt("c:22#2"), tt("c:14"), tt("c:11"), tt("c:9"), tt("c:outros")];
+const ENTRA_R = [tt("r:61"), tt("r:11"), tt("r:7"), tt("r:4"), X.rFed + .5, X.rFed + .8];
 const PREF = [-46.63745, -23.54762]; // Edifício Matarazzo, sede da prefeitura
 const CONGRESSO = [-47.8640, -15.7999];
 const SE = [-46.634, -23.550];
@@ -479,7 +572,7 @@ function ponto(x, ll, p, raio, cor, alfa) {
   x.beginPath(); x.arc(px, py, raio, 0, Math.PI * 2); x.fill();
   x.shadowBlur = 0; x.lineWidth = raio * .45; x.strokeStyle = "#14161a"; x.stroke(); x.restore();
 }
-// a rota Brasília → São Paulo: curva fina com brilho (regra da skill: linhas finas)
+// rota Brasília → São Paulo: curva fina com brilho (regra da skill: linhas finas)
 function rota(x, ll, a, b, prog) {
   if (prog <= .01) return;
   const [ax, ay] = ll(a[0], a[1]), [bx, by] = ll(b[0], b[1]);
@@ -510,90 +603,109 @@ function camKeys(keys, t) {
   return keys[keys.length - 1].slice(1);
 }
 const FILTRO_D = (k) => `grayscale(${.92 * k}) contrast(${1 + .28 * k}) brightness(${lerp(.95, .74, k)}) saturate(.9)`;
+const PAINEL = "linear-gradient(to bottom, rgba(10,14,20,0) 38%, rgba(10,14,20,.78) 56%, rgba(10,14,20,.92) 100%)";
 const PLANOS = [
-  { de: 0, ate: 19.70, keys: [
-      [0, -50.5, -17.5, 26, 64, -8, 0], [3.30, -46.63, -23.62, 1.0, 52, 0, .12], [6.40, -46.63, -23.66, .84, 50, 6, .12],
-      [8.10, ...PREF, .05, 55, 0, -.06], [11.95, ...PREF, .042, 55, 12, -.06], [13.40, -46.63, -23.66, .95, 52, 4, 0],
-      [15.05, -46.63, -23.66, 1.05, 52, 0, 0], [16.70, -48.5, -14.0, 34, 72, 0, .2], [19.70, -48.8, -14.3, 32, 72, -3, .2]],
-    filtro: t => FILTRO_D(invLerp(15.05, 16.7, t)) },
-  { de: 19.70, ate: 24.13, keys: [[19.70, -46.63, -23.6, .85, 58, -6, 0], [24.13, -46.63, -23.6, .74, 58, 4, 0]], filtro: () => "grayscale(1) contrast(1.2) brightness(0.6)",
-    wash: "linear-gradient(160deg, rgba(16,22,30,.72), rgba(11,15,21,.88))" },
-  { de: 24.13, ate: 27.35, keys: [[24.13, -46.64, -23.62, .852, 56, -10, .2], [27.35, -46.63, -23.66, .739, 56, 0, .2]], filtro: () => "saturate(0.85)", painel: true },
-  { de: 27.35, ate: 30.87, keys: [[27.35, -46.60, -23.70, .682, 50, 14, .2], [30.87, -46.63, -23.66, .597, 50, 6, .2]], filtro: () => "saturate(0.7) brightness(0.9)", painel: true },
-  { de: 30.87, ate: 33.75, keys: [[30.87, -46.63, -23.68, 1.02, 60, -4, .1], [33.75, -46.63, -23.68, .88, 55, 3, .1]],
+  { de: 0, ate: X.br, keys: [
+      [0, -50.5, -17.5, 26, 64, -8, 0], [3.30, -46.63, -23.62, 1.0, 52, 0, .12], [X.ab, -46.63, -23.66, .84, 50, 6, .12],
+      [X.b1 + .9, ...PREF, .05, 55, 0, -.06], [X.b2, ...PREF, .042, 55, 12, -.06], [X.b2 + 1.45, -46.63, -23.66, .95, 52, 4, 0],
+      [X.b3, -46.63, -23.66, 1.05, 52, 0, 0], [X.b3 + 1.65, -48.5, -14.0, 34, 72, 0, .2], [X.br, -48.8, -14.3, 32, 72, -3, .2]],
+    filtro: t => FILTRO_D(invLerp(X.b3, X.b3 + 1.65, t)) },
+  { de: X.br, ate: X.rc, keys: [
+      [X.br, -46.62, -23.64, 1.15, 52, -6, .06], [X.r11, -46.63, -23.62, .95, 52, 0, .06], [X.rEst + .3, -48.4, -22.4, 7.2, 58, 0, .08],
+      [X.r4, -48.4, -22.4, 7.8, 58, 4, .08], [X.rFed + .3, -48.0, -19.3, 25, 62, 0, -.02], [X.rc, -48.2, -19.4, 26.5, 62, -3, -.02]],
+    filtro: () => "saturate(0.9) brightness(0.9)", wash: t => t < tt("r:cada-0.4") ? "linear-gradient(to bottom, rgba(10,14,20,.15), rgba(10,14,20,.5))" : PAINEL },
+  { de: X.rc, ate: X.c14, keys: [[X.rc, -46.63, -23.6, .85, 58, -6, 0], [X.c14, -46.63, -23.6, .74, 58, 4, 0]], filtro: () => "grayscale(1) contrast(1.2) brightness(0.6)",
+    wash: "linear-gradient(160deg, rgba(16,22,30,.72), rgba(11,15,21,.88))", foto: true },
+  { de: X.c14, ate: X.c11, keys: [[X.c14, -46.64, -23.62, .852, 56, -10, .2], [X.c11, -46.63, -23.66, .739, 56, 0, .2]], filtro: () => "saturate(0.85)", wash: PAINEL, painel: true },
+  { de: X.c11, ate: X.cOut, keys: [[X.c11, -46.60, -23.70, .682, 50, 14, .2], [X.cOut, -46.63, -23.66, .597, 50, 6, .2]], filtro: () => "saturate(0.7) brightness(0.9)", wash: PAINEL, painel: true },
+  { de: X.cOut, ate: X.cd, keys: [[X.cOut, -46.63, -23.68, 1.02, 60, -4, .1], [X.cd, -46.63, -23.68, .88, 55, 3, .1]],
     filtro: () => "saturate(0.75) contrast(1.15) brightness(0.68)", wash: "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.38), rgba(14,10,14,.7))" },
-  { de: 33.75, ate: 46.50, keys: [[33.75, -46.655, -23.565, .30, 38, -20, 0], [35.35, -46.645, -23.57, .26, 40, -8, 0], [39.95, -46.63, -23.58, .40, 48, 8, .05], [46.50, -46.64, -23.62, .55, 50, 18, .05]],
-    filtro: () => "saturate(0.95)", wash: t => t < 35.35 ? "linear-gradient(to bottom, rgba(10,14,20,.1), rgba(10,14,20,.55))" : "rgba(10,14,20,.6)" },
-  { de: 46.50, ate: 55.70, keys: [[46.50, ...PREF, .06, 52, -6, -.04], [49.95, ...PREF, .05, 55, 6, -.04], [53.30, -46.63, -23.62, .70, 55, 0, .1], [55.70, -46.63, -23.64, .62, 55, -4, .1]],
+  { de: X.cd, ate: X.de, keys: [[X.cd, -46.655, -23.565, .30, 38, -20, 0], [X.d2, -46.645, -23.57, .26, 40, -8, 0], [X.d3, -46.63, -23.58, .40, 48, 8, .05], [X.de, -46.64, -23.62, .55, 50, 18, .05]],
+    filtro: () => "saturate(0.95)", wash: t => t < X.d2 ? "linear-gradient(to bottom, rgba(10,14,20,.1), rgba(10,14,20,.55))" : "rgba(10,14,20,.6)" },
+  { de: X.de, ate: X.ef, keys: [[X.de, ...PREF, .06, 52, -6, -.04], [X.e2, ...PREF, .05, 55, 6, -.04], [X.e3, -46.63, -23.62, .70, 55, 0, .1], [X.ef, -46.63, -23.64, .62, 55, -4, .1]],
     filtro: () => "saturate(0.7) contrast(1.1) brightness(0.7)",
-    wash: t => t < 49.95 ? "linear-gradient(to bottom, rgba(145,26,34,.55), rgba(14,10,14,.1) 60%)" : "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.35), rgba(14,10,14,.72))" },
-  { de: 55.70, ate: 64.45, keys: [[55.70, -47.4, -19.9, 21, 60, -6, -.03], [64.45, -47.2, -20.2, 18, 58, 4, -.03]], filtro: () => FILTRO_D(1),
+    wash: t => t < X.e2 ? "linear-gradient(to bottom, rgba(145,26,34,.55), rgba(14,10,14,.1) 60%)" : "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.35), rgba(14,10,14,.72))" },
+  { de: X.ef, ate: X.fg, keys: [[X.ef, -47.4, -19.9, 21, 60, -6, -.03], [X.fg, -47.2, -20.2, 18, 58, 4, -.03]], filtro: () => FILTRO_D(1),
     wash: "linear-gradient(to bottom, rgba(10,14,20,.35), rgba(10,14,20,0) 40%, rgba(10,14,20,.7) 75%)" },
-  { de: 64.45, ate: 71.45, keys: [[64.45, -46.63, -23.62, .75, 52, 0, 0], [66.10, ...PREF, .045, 55, -4, -.06], [71.45, ...PREF, .038, 55, 10, -.06]],
+  { de: X.fg, ate: X.gh, keys: [[X.fg, -46.63, -23.62, .75, 52, 0, 0], [X.fg + 1.65, ...PREF, .045, 55, -4, -.06], [X.gh, ...PREF, .038, 55, 10, -.06]],
     filtro: () => "saturate(0.9)", wash: "linear-gradient(to bottom, rgba(10,14,20,.6), rgba(10,14,20,0) 45%)" },
-  { de: 71.45, ate: 99, keys: [[71.45, -46.63, -23.66, .9, 52, 0, .12], [75.60, -49.5, -16.5, 26, 64, -8, 0], [79.8, -50, -16, 28, 64, -10, 0]],
+  { de: X.gh, ate: 999, keys: [[X.gh, -46.63, -23.66, .9, 52, 0, .12], [X.h2 + 1.2, -49.5, -16.5, 26, 64, -8, 0], [DURACAO, -50, -16, 28, 64, -10, 0]],
     filtro: () => "saturate(0.9) brightness(0.92)",
-    wash: t => t < 74.2 ? "linear-gradient(to bottom, rgba(10,14,20,.5), rgba(10,14,20,0) 50%)" : `rgba(14,107,59,${(.9 * easeOut(invLerp(74.2, 74.8, t))).toFixed(3)})` },
+    wash: t => t < X.h2 - .15 ? "linear-gradient(to bottom, rgba(10,14,20,.5), rgba(10,14,20,0) 50%)" : `rgba(14,107,59,${(.9 * easeOut(invLerp(X.h2 - .15, X.h2 + .45, t))).toFixed(3)})` },
 ];
 
 // ---------- o que se desenha sobre o satélite, por camada ----------
 function brilhoCidade(t) {
-  if (t < 15.05) return 1;
-  if (t < 16.0) return 1 - invLerp(15.05, 16.0, t);
-  if (t >= 24.13 && t < 33.75) return 1;
-  if (t >= 53.30 && t < 55.70) return easeOut(invLerp(53.3, 53.9, t));
-  if (t >= 64.45 && t < 66.10) return 1 - invLerp(64.9, 65.6, t);
-  if (t >= 71.45) return 1 - invLerp(73.5, 75.0, t);
+  if (t < X.b3) return 1;
+  if (t < X.b3 + .95) return 1 - invLerp(X.b3, X.b3 + .95, t);
+  if (t >= X.br && t < X.rEst + .4) return 1 - invLerp(X.rEst - .2, X.rEst + .4, t);
+  if (t >= X.c14 && t < X.cd) return 1;
+  if (t >= X.e3 && t < X.ef) return easeOut(invLerp(X.e3, X.e3 + .6, t));
+  if (t >= X.fg && t < X.fg + 1.65) return 1 - invLerp(X.fg + .45, X.fg + 1.15, t);
+  if (t >= X.gh) return 1 - invLerp(X.hD, X.hD + 1.5, t);
+  return 0;
+}
+function brilhoEstado(t) {
+  if (t >= X.br && t < X.rc) return easeOut(invLerp(X.rEst - .3, X.rEst + .4, t)) * (1 - invLerp(X.rFed, X.rFed + .8, t) * .6);
   return 0;
 }
 function desenhos(t, r) {
-  const estadoP = easeOut(invLerp(.15, 1.35, t)), cidadeP = t < 6.4 ? easeOut(invLerp(1.6, 2.6, t)) : 1;
-  const fillC = t < 6.4 ? easeOut(invLerp(2.3, 2.9, t)) : .8;
-  const bc = brilhoCidade(t);
+  const estadoP = easeOut(invLerp(.15, 1.35, t)), cidadeP = t < X.ab ? easeOut(invLerp(1.6, 2.6, t)) : 1;
+  const fillC = t < X.ab ? easeOut(invLerp(2.3, 2.9, t)) : .8;
+  const bc = brilhoCidade(t), be = brilhoEstado(t);
   return (x, ll, key) => {
     if (key === "brasil") {
-      if (t < 6.4) contornoBrilho(x, aneisEstado, ll, estadoP, 3.2, 12, .12 * easeOut(invLerp(1.0, 1.6, t)));
-      if (t >= 15.05 && t < 19.70) estadosFinos(x, ll, .3 * invLerp(15.6, 16.6, t));
-      if ((t >= 55.70 && t < 64.45) || t >= 71.45) estadosFinos(x, ll, .3);
-      if (t >= 15.05 && t < 19.70) {
-        ONDA.forEach((c, i) => ponto(x, ll, c.ll, 10, "#f7f4ec", easeOut(invLerp(17.55 + 1.1 * i / ONDA.length, 17.75 + 1.1 * i / ONDA.length, t))));
-        ponto(x, ll, SPLL, 13, "#f5d142", easeOut(invLerp(15.8, 16.4, t)));
+      if (t < X.ab) contornoBrilho(x, aneisEstado, ll, estadoP, 3.2, 12, .12 * easeOut(invLerp(1.0, 1.6, t)));
+      contornoBrilho(x, aneisEstado, ll, 1, 3.2, 12, .14, be);
+      if (t >= X.b3 && t < X.br) estadosFinos(x, ll, .3 * invLerp(X.b3 + .55, X.b3 + 1.55, t));
+      if ((t >= X.rEst && t < X.rc) || (t >= X.ef && t < X.fg) || t >= X.gh) estadosFinos(x, ll, .3);
+      if (t >= X.b3 && t < X.br) {
+        ONDA.forEach((c, i) => ponto(x, ll, c.ll, 10, "#f7f4ec", easeOut(invLerp(X.bOut + 1.1 * i / ONDA.length, X.bOut + .2 + 1.1 * i / ONDA.length, t))));
+        ponto(x, ll, SPLL, 13, "#f5d142", easeOut(invLerp(X.b3 + .75, X.b3 + 1.35, t)));
       }
-      if (t >= 55.70 && t < 64.45) {
-        rota(x, ll, CONGRESSO, SPLL, easeInOut(invLerp(56.3, 57.6, t)));
-        ponto(x, ll, CONGRESSO, 7, "#f7f4ec", easeOut(invLerp(55.8, 56.2, t)));
-        ponto(x, ll, SPLL, 9, "#f5d142", easeOut(invLerp(57.3, 57.7, t)));
+      if (t >= X.rFed - .2 && t < X.rc) {
+        ponto(x, ll, CONGRESSO, 9, "#f7f4ec", easeOut(invLerp(X.rFed - .2, X.rFed + .2, t)));
+        rota(x, ll, CONGRESSO, SPLL, easeInOut(invLerp(X.rFed + .2, X.rFed + 1.2, t)));
+      }
+      if (t >= X.ef && t < X.fg) {
+        rota(x, ll, CONGRESSO, SPLL, easeInOut(invLerp(X.f0 + .5, X.f0 + 1.8, t)));
+        ponto(x, ll, CONGRESSO, 7, "#f7f4ec", easeOut(invLerp(X.f0, X.f0 + .4, t)));
+        ponto(x, ll, SPLL, 9, "#f5d142", easeOut(invLerp(X.fR - .5, X.fR - .1, t)));
       }
     } else if (key === "estado") {
-      if (t < 6.4) contornoBrilho(x, aneisEstado, ll, estadoP, 2.6, 9, 0, invLerp(1.6, 4.5, r));
+      if (t < X.ab) contornoBrilho(x, aneisEstado, ll, estadoP, 2.6, 9, 0, invLerp(1.6, 4.5, r));
+      contornoBrilho(x, aneisEstado, ll, 1, 2.6, 9, .1, be);
       contornoBrilho(x, anelCidade, ll, cidadeP, 3.4, 14, .22 * fillC, bc);
     } else if (key === "cidade") {
       contornoBrilho(x, anelCidade, ll, cidadeP, 4.5, 16, .12 * fillC, bc);
-      if (t >= 30.87 && t < 33.75) {
-        const [cx, cy] = ll(-46.63, -23.68), tpd = ll(-46.0, -23.68)[0] - cx, p = invLerp(30.87, 33.75, t);
+      if (t >= X.cOut && t < X.cd) {
+        const [cx, cy] = ll(-46.63, -23.68), tpd = ll(-46.0, -23.68)[0] - cx, p = invLerp(X.cOut, X.cd, t);
         x.save(); x.strokeStyle = "#f43f5e"; x.shadowColor = "#e11d48"; x.shadowBlur = 26; x.lineWidth = 7; x.setLineDash([22, 13]);
-        x.beginPath(); x.arc(cx, cy, tpd * (.52 + Math.sin(p * 5) * .015), 0, Math.PI * 2 * easeOut(invLerp(30.87, 31.87, t))); x.stroke(); x.restore();
+        x.beginPath(); x.arc(cx, cy, tpd * (.52 + Math.sin(p * 5) * .015), 0, Math.PI * 2 * easeOut(invLerp(X.cOut, X.cOut + 1, t))); x.stroke(); x.restore();
       }
     }
   };
 }
 const CITY_ICON = `<svg width="70" height="64" viewBox="0 0 46 42" fill="none"><path d="M7 16H17V6H31V18H40V39H7V16Z" fill="#fff" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><rect x="7" y="16" width="11" height="23" fill="#e5dfd2" stroke="#18202c" stroke-width="1.8"/><rect x="18" y="6" width="13" height="33" fill="#f8f6f0" stroke="#18202c" stroke-width="1.8"/><rect x="31" y="18" width="9" height="21" fill="#d8d1c2" stroke="#18202c" stroke-width="1.8"/><rect x="21" y="11" width="3" height="4" fill="#4d67ba"/><rect x="25" y="11" width="3" height="4" fill="#4d67ba"/><rect x="21" y="18" width="3" height="4" fill="#4d67ba"/><rect x="25" y="18" width="3" height="4" fill="#4d67ba"/></svg>`;
 const PREF_ICON = `<svg width="72" height="62" viewBox="0 0 48 42" fill="none"><path d="M4 16L24 5L44 16V38H4Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M4 16L24 5L44 16Z" fill="#e5dfd2" stroke="#18202c" stroke-width="1.8" stroke-linejoin="round"/><rect x="4" y="16" width="40" height="22" fill="#f8f6f0" stroke="#18202c" stroke-width="1.8"/><rect x="9" y="20" width="4" height="14" fill="#4d67ba"/><rect x="17" y="20" width="4" height="14" fill="#4d67ba"/><rect x="27" y="20" width="4" height="14" fill="#4d67ba"/><rect x="35" y="20" width="4" height="14" fill="#4d67ba"/></svg>`;
+const T_SAO = tt("a:sao"), T_NUM = tt("a:122");
 function pinos(t) {
   const L = [];
   const a = (t0, t1) => easeOut(invLerp(t0, t0 + .4, t)) * (t < t1 ? 1 : 0);
-  if (t < 6.6) {
-    L.push({ ll: SE, label: "São Paulo", cls: "amber", svg: CITY_ICON, alpha: a(T.sao, 6.6) * (1 - invLerp(6.4, 6.6, t)) });
-    L.push({ ll: [-46.66, -23.74], label: `${POP} milhões de moradores`, cls: "ivory", alpha: a(T.num, 6.6) * (1 - invLerp(6.4, 6.6, t)) });
+  const sai = X.ab + .2;
+  if (t < sai) {
+    L.push({ ll: SE, label: "São Paulo", cls: "amber", svg: CITY_ICON, alpha: a(T_SAO, sai) * (1 - invLerp(X.ab, sai, t)) });
+    L.push({ ll: [-46.66, -23.74], label: `${POP} milhões de moradores`, cls: "ivory", alpha: a(T_NUM, sai) * (1 - invLerp(X.ab, sai, t)) });
   }
-  if (t >= 6.4 && t < 11.95) L.push({ ll: PREF, label: "Prefeitura", cls: "dark", svg: PREF_ICON, alpha: a(6.9, 11.95) });
-  if (t >= 16.0 && t < 19.70) L.push({ ll: SPLL, label: "São Paulo", cls: "amber", alpha: a(16.2, 19.7), scale: .8 });
-  if (t >= 46.5 && t < 49.95) L.push({ ll: PREF, label: "Prefeitura", cls: "dark", svg: PREF_ICON, alpha: a(46.7, 49.95) });
-  if (t >= 55.7 && t < 64.45) {
-    L.push({ ll: CONGRESSO, label: "Congresso", cls: "dark", alpha: a(55.8, 64.45), scale: .85 });
-    L.push({ ll: SPLL, label: "São Paulo", cls: "amber", alpha: a(57.4, 64.45), scale: .85 });
+  if (t >= X.ab && t < X.b2) L.push({ ll: PREF, label: "Prefeitura", cls: "dark", svg: PREF_ICON, alpha: a(X.ab + .5, X.b2) });
+  if (t >= X.b3 && t < X.br) L.push({ ll: SPLL, label: "São Paulo", cls: "amber", alpha: a(X.b3 + .95, X.br), scale: .8 });
+  if (t >= X.rFed - .2 && t < X.rc) L.push({ ll: CONGRESSO, label: "Governo federal", cls: "dark", alpha: a(X.rFed - .1, X.rc), scale: .85 });
+  if (t >= X.de && t < X.e2) L.push({ ll: PREF, label: "Prefeitura", cls: "dark", svg: PREF_ICON, alpha: a(X.de + .2, X.e2) });
+  if (t >= X.ef && t < X.fg) {
+    L.push({ ll: CONGRESSO, label: "Congresso", cls: "dark", alpha: a(X.f0, X.fg), scale: .85 });
+    L.push({ ll: SPLL, label: "São Paulo", cls: "amber", alpha: a(X.fR - .4, X.fg), scale: .85 });
   }
-  if (t >= 64.45 && t < 71.45) L.push({ ll: PREF, label: "Prefeitura", cls: "dark", svg: PREF_ICON, alpha: a(65.2, 71.45) });
+  if (t >= X.fg && t < X.gh) L.push({ ll: PREF, label: "Prefeitura", cls: "dark", svg: PREF_ICON, alpha: a(X.fg + .75, X.gh) });
   $("pinsLayer").innerHTML = L.filter(p => p.alpha > .01).map(p => {
     const [x, y] = tela(p.ll), sc = (p.scale || 1) * (.88 + .12 * easeOut(p.alpha));
     return `<div class="vox-pin" style="left:${x.toFixed(1)}px;top:${(y + 7).toFixed(1)}px;opacity:${p.alpha.toFixed(3)};transform:translate(-50%,-100%) scale(${sc.toFixed(3)})">
@@ -603,8 +715,8 @@ function pinos(t) {
 
 // ---------- textos declarados no HTML ----------
 const CENAS = [...document.querySelectorAll(".cena")].map(el => ({
-  el, de: +el.dataset.de, ate: +el.dataset.ate,
-  itens: [...el.querySelectorAll("[data-in]")].map(x => ({ x, tin: +x.dataset.in, a: x.dataset.a || "up" })),
+  el, de: tt(el.dataset.de), ate: tt(el.dataset.ate),
+  itens: [...el.querySelectorAll("[data-in]")].map(x => ({ x, tin: tt(x.dataset.in), a: x.dataset.a || "up" })),
 }));
 function forma(tipo, a) {
   if (tipo === "pop") return `scale(${lerp(.86, 1, a)})`;
@@ -625,26 +737,28 @@ function textos(t) {
   }
 }
 
-// ---------- a conta de R$ 100 ----------
-const conta = $("conta");
-$("barra").innerHTML = CAIXAS.map((c, i) => `<div class="seg" id="seg${i}" style="background:${c.cor}"></div>`).join("");
-$("caixas").innerHTML = [0, 3, 1, 4, 2, 5].map(i => { const c = CAIXAS[i];
-  return `<div class="cx" id="cx${i}"><div class="sw" style="background:${c.cor};${c.cor === "#1b1b1b" ? "outline:2px solid #888" : ""}"></div>
-  <div class="n">R$ ${c.v}</div><div class="l">${c.rot}${c.sub ? `<small>${c.sub}</small>` : ""}</div></div>`; }).join("");
-function contas(t, todas) {
-  CAIXAS.forEach((c, i) => {
-    const a = todas ? 1 : easeOut(invLerp(ENTRA[i], ENTRA[i] + .35, t));
-    $("seg" + i).style.width = (c.v * a / 100 * 958).toFixed(1) + "px";
-    const cx = $("cx" + i); cx.style.opacity = a; cx.style.transform = `translateY(${lerp(16, 0, a)}px)`;
+// ---------- as contas de R$ 100: o que saiu (frase c e fecho) e o que entrou (frase r) ----------
+function montaConta(barra, caixas, itens, pre) {
+  $(barra).innerHTML = itens.map((c, i) => `<div class="seg" id="${pre}seg${i}" style="background:${c.cor}"></div>`).join("");
+  $(caixas).innerHTML = [0, 3, 1, 4, 2, 5].map(i => { const c = itens[i];
+    return `<div class="cx" id="${pre}cx${i}"><div class="sw" style="background:${c.cor};${c.cor === "#1b1b1b" ? "outline:2px solid #888" : ""}"></div>
+    <div class="n">R$ ${c.v}</div><div class="l">${c.rot}${c.sub ? `<small>${c.sub}</small>` : ""}</div></div>`; }).join("");
+}
+montaConta("barra", "caixas", CAIXAS, "s"); montaConta("barraE", "caixasE", ORIGENS, "e");
+function enche(itens, pre, entra, t, todas) {
+  itens.forEach((c, i) => {
+    const a = todas ? 1 : easeOut(invLerp(entra[i], entra[i] + .35, t));
+    $(pre + "seg" + i).style.width = (c.v * a / 100 * 958).toFixed(1) + "px";
+    const cx = $(pre + "cx" + i); cx.style.opacity = a; cx.style.transform = `translateY(${lerp(16, 0, a)}px)`;
   });
 }
 
 // ---------- legenda (só na abertura) ----------
-const leg = $("leg");
+const leg = $("leg"), CORTE_LEG = tt("a:cidade-0.25");
 function legenda(t) {
-  const fr = [[0, 3.2], [3.2, 6.4]].find(([a, b]) => t >= a && t < b);
-  if (!fr) { leg.style.opacity = 0; return; }
-  const ws = window.TEMPOS.filter(p => p.f === "a" && p.t0 >= fr[0] - .01 && p.t0 < fr[1]);
+  if (t >= X.ab + .1) { leg.style.opacity = 0; return; }
+  const primeira = t < CORTE_LEG;
+  const ws = window.TEMPOS.filter(p => p.f === "a" && (p.t0 < CORTE_LEG) === primeira);
   leg.innerHTML = ws.map(p => `<span class="${t >= p.t1 ? "on" : t >= p.t0 ? "now" : ""}">${p.w}</span>`).join(" ");
   leg.style.opacity = 1;
 }
@@ -652,16 +766,30 @@ function legenda(t) {
 // ---------- fontes dos dados (sem crédito de imagem na tela: decisão de 10/12) ----------
 const FONTE_C = "Gasto empenhado pela prefeitura em 2025, com a Câmara, por área. Fonte: Tesouro Nacional (DCA)";
 const RODAPE = [
-  [6.4, 19.7, `Receita e gasto empenhado de 2025. Parecidas: a mediana das ${D.n_parecidas + 1} cidades com mais de 500 mil moradores. Fonte: Tesouro Nacional (Siconfi)`],
-  [19.7, 33.75, FONTE_C],
-  [33.75, 46.5, "Fontes: INEP; Ministério da Saúde (SIM, Sinasc, SIH); IBGE, Censo 2022. Parecidas: mediana das cidades com mais de 500 mil moradores"],
-  [46.5, 55.7, "Contas de 2025. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)"],
-  [55.7, 64.45, "Emendas federais pagas em 2025. Fonte: CGU, Portal da Transparência"],
-  [64.45, 71.45, `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura de São Paulo`],
+  [X.ab, X.br, `Receita e gasto empenhado de 2025. Outras grandes: a mediana das ${D.n_parecidas + 1} cidades com mais de 500 mil moradores. Fonte: Tesouro Nacional (Siconfi)`],
+  [X.br, X.rc, `Receita de ${RC.ano} por origem, já sem as deduções. "Outras": rendimento do caixa, contribuição dos servidores à previdência, venda de bens e outras. Fonte: Tesouro Nacional (Siconfi, DCA)`],
+  [X.rc, X.cd, FONTE_C],
+  [X.cd, X.de, "Fontes: INEP; Ministério da Saúde (SIM, Sinasc, SIH); IBGE, Censo 2022. Cidades grandes: mediana das cidades com mais de 500 mil moradores"],
+  [X.de, X.ef, "Contas de 2025. Dívida consolidada líquida sobre a receita corrente líquida. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)"],
+  [X.ef, X.fg, "Emendas federais pagas em 2025. Fonte: CGU, Portal da Transparência"],
+  [X.fg, X.gh, `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura de São Paulo`],
 ];
 
+// ---------- para o render: duração e eventos da trilha (folhas nos cortes, toques nos números, graves nos clímax) ----------
+(() => {
+  const cortes = PLANOS.slice(1).map(p => p.de).concat([X.b2, X.b3, X.d2, X.d3, X.e2, X.e3, X.g2, X.h2]).sort((a, b) => a - b);
+  const toques = [T_SAO, T_NUM, ...CENAS.flatMap(c => c.itens.filter(i => i.a === "pop" || i.a === "stamp").map(i => i.tin))].sort((a, b) => a - b)
+    .filter((t, i, xs) => i === 0 || t - xs[i - 1] > .3);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  window.INFO_RENDER = { duracao: DURACAO, eventos: [
+    ...cortes.map(t => ({ type: "paper", t: r2(t) })),
+    ...toques.map(t => ({ type: "tick", t: r2(t) })),
+    { type: "boom", t: r2(tt("c:22#3")), amp: 0.22, dur: 1.5 }, { type: "boom", t: r2(tt("e:b")), amp: 0.15, dur: 1.0 },
+    { type: "boom", t: r2(tt("f:menos")), amp: 0.12, dur: 1.0 }] };
+})();
+
 // ---------- render determinístico ----------
-const dofTop = $("dofTop"), dofBot = $("dofBot"), wash = $("wash");
+const dofTop = $("dofTop"), dofBot = $("dofBot"), wash = $("wash"), conta = $("conta"), entrou = $("entrou");
 window.renderAtTime = function (t) {
   const P = PLANOS.find(p => t >= p.de && t < p.ate) || PLANOS[PLANOS.length - 1];
   const [lon, lat, r, pitch, yaw, oy] = camKeys(P.keys, t);
@@ -676,20 +804,20 @@ window.renderAtTime = function (t) {
 
   const w = typeof P.wash === "function" ? P.wash(t) : P.wash;
   wash.style.background = w || "none"; wash.style.opacity = w ? 1 : 0;
-  if (P.painel) { wash.style.background = "linear-gradient(to bottom, rgba(10,14,20,0) 38%, rgba(10,14,20,.78) 56%, rgba(10,14,20,.92) 100%)"; wash.style.opacity = 1; }
-  const foto = P.de === 19.70;
-  dofTop.style.opacity = foto ? 0 : 1; dofBot.style.opacity = P.painel || foto ? 0 : .85;
+  const painelR = P.de === X.br && t >= tt("r:cada-0.4");
+  dofTop.style.opacity = P.foto ? 0 : 1; dofBot.style.opacity = P.painel || P.foto || painelR ? 0 : .85;
 
-  // a conta: frase c (cortes 5–7) e a pergunta do fecho
-  const emC = t >= 24.13 && t < 33.75, emH = t >= 71.45 && t < 74.35;
-  conta.style.opacity = emC ? 1 : emH ? easeOut(invLerp(72.69, 73.0, t)) : 0;
-  conta.style.top = t >= 30.87 && t < 33.75 ? "990px" : "1010px";
-  if (emC) contas(t, false); else if (emH) contas(t, true);
-  $("foto").style.transform = `scale(${lerp(1.03, 1.12, invLerp(19.7, 24.13, t))})`;
+  // o que saiu: frase c (depois da foto) e a pergunta do fecho; o que entrou: frase r
+  const emC = t >= X.c14 && t < X.cd, emH = t >= X.gh && t < X.h2;
+  conta.style.opacity = emC ? 1 : emH ? easeOut(invLerp(X.hD, X.hD + .3, t)) : 0;
+  conta.style.top = t >= X.cOut && t < X.cd ? "990px" : "1010px";
+  if (emC) enche(CAIXAS, "s", ENTRA, t, false); else if (emH) enche(CAIXAS, "s", ENTRA, t, true);
+  entrou.style.opacity = painelR ? easeOut(invLerp(tt("r:cada-0.4"), tt("r:cada"), t)) : 0;
+  if (painelR) enche(ORIGENS, "e", ENTRA_R, t, false);
+  $("foto").style.transform = `scale(${lerp(1.03, 1.12, invLerp(X.rc, X.c14, t))})`;
 
   const rd = RODAPE.find(([a, b]) => t >= a && t < b);
   $("rodape").textContent = rd ? rd[2] : "";
-  $("rodape").style.opacity = t >= 74.35 ? 0 : 1;
 };
 </script>
 </body>

@@ -1,5 +1,8 @@
 # "Sua Cidade" de São Paulo no estilo Vox (10/12/2026)
 
+**Versão 2**: roteiro novo (`roteiro-sp-v2.json`) com o trecho de onde vem o dinheiro e frases reescritas, voz nova
+(Schedar, conferida pelo Whisper), 121 s. A receita por origem vem do Siconfi (DCA Anexo I-C), pelo `prepara.py`.
+
 O vídeo de São Paulo inteiro (~80 s, frases a–h, a mesma narração do vídeo publicado), refeito em 1080×1920
 com o estilo de mapa explicativo da skill **finn-vox-maps**. Começou como teste de ~21 s (frases a e c,
 commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada foi publicado.
@@ -22,40 +25,61 @@ commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada fo
 | `cena/sp-vox.html` | a cena inteira: textos declarados no HTML (`data-in` = quando entra), câmera por quadros-chave, `window.renderAtTime(t)` determinístico |
 | `eventos-trilha.json` | folhas, toques e um grave baixo nos cortes, para a trilha da skill |
 | `mixa.sh` | mistura voz + trilha baixinha (com sidechain, como o `produzir.sh`) e a versão só com voz |
-| `roteiro-proposta.md` | roteiro novo proposto: trecho de onde vem o dinheiro e frases reescritas (ainda não gravado) |
+| `roteiro-proposta.md` | o porquê do roteiro novo: trecho de onde vem o dinheiro e frases reescritas |
+| `roteiro-sp-v2.json` | o roteiro novo (frases a, b, r, c–h), no formato do `voz.py` |
 | `render_vertical.mjs` | `--audit` (folha de 8 quadros) e o vídeo; `--gl swiftshader` para Linux sem GPU |
 
 Fica fora do git: `skill/`, `cena/assets/` (mosaicos, foto, cópias dos dados) e `saida/`.
 
 ## Como refazer
 
+A voz sai na caixa mao (lá ficam a chave do OpenRouter e o `voz.py`/`tempos_whisper.py` do agente), numa pasta à parte:
+
 ```bash
-python3 docs/video-vox/prepara.py
+ssh claude@claude-browser 'mkdir -p ~/work/sua-cidade/teste-vox'
+scp docs/video-vox/roteiro-sp-v2.json claude@claude-browser:work/sua-cidade/teste-vox/roteiro.json
+ssh claude@claude-browser 'cd ~/work/sua-cidade/teste-vox && export PATH=$HOME/.local/bin:$PATH && set -a && . ~/.config/orcamento-br/openrouter.env && set +a &&
+  uv run --no-project --script ../codigo/voz.py roteiro.json narracao.wav &&
+  uv run --no-project --script ../codigo/tempos_whisper.py roteiro.json narracao.wav tempos.json medium'
+mkdir -p docs/video-vox/saida/voz-v2
+for f in narracao.wav tempos.json; do scp claude@claude-browser:work/sua-cidade/teste-vox/$f docs/video-vox/saida/voz-v2/; done
+```
+
+Depois, no Mac:
+
+```bash
+python3 docs/video-vox/prepara.py --voz docs/video-vox/saida/voz-v2
 python3 -I docs/video-vox/skill/scripts/stitch_maps.py --config docs/video-vox/mapas-sp.json --out docs/video-vox/cena/assets
 # foto: ver "Créditos" abaixo (baixada à mão do Wikimedia Commons para cena/assets/foto_sp.jpg)
+node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --info docs/video-vox/saida/info.json
+#   (a cena calcula a duração e os eventos da trilha; copie info.json → eventos para eventos-trilha.json)
 python3 -I docs/video-vox/skill/scripts/mix_vox_audio.py --vo docs/video-vox/saida/audio/narracao.wav \
   --out docs/video-vox/saida/audio/trilha --pace 1.0 --pad 0 --events docs/video-vox/eventos-trilha.json
 docs/video-vox/mixa.sh
+node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --audit 6,13.8,23,31.5,50.8,74.5,101.8,120.5 --out docs/video-vox/saida/audit.jpg
 node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html \
-  --audit 2.2,9.6,18.8,28.5,45.8,55.0,61.0,78.5 --out docs/video-vox/saida/audit-8-quadros.jpg
-node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html \
-  --audio docs/video-vox/saida/audio/mix-com-trilha.wav --duration 79.8 --out docs/video-vox/saida/sp-vox-inteiro-com-trilha.mp4
+  --audio docs/video-vox/saida/audio/mix-com-trilha.wav --out docs/video-vox/saida/sp-vox-v2-com-trilha.mp4
 ```
 
-## Os cortes
+Os tempos da cena são **âncoras na fala**, não segundos: `data-in="r:61"` é quando a frase r diz "61", `"c:22#2"` a 2ª vez
+que a frase c diz "22", `"b|r"` o meio da pausa entre b e r, `"b:dá-0.3"` 0,3 s antes. Trocar a voz (ou o roteiro, desde
+que as palavras-âncora continuem) não pede mexer em número nenhum; uma âncora que sumiu da fala dá erro no render.
 
-| tempo | o que aparece | fala |
-|---|---|---|
-| 0–6,4 | descida contínua Brasil → estado → cidade; contorno do estado e depois o da cidade; pinos "São Paulo" e "12,2 milhões de moradores" | a |
-| 6,4–11,9 | a câmera segue descendo até o prédio da prefeitura (satélite z16); "recebeu R$ 112,3 bi", "gastou quase tudo", "sobraram R$ 75 milhões" | b |
-| 11,9–15 | sobe de volta à cidade; "R$ 9.202 por morador" | b |
-| 15–19,7 | sobe até o Brasil, que fica cinza; as 44 cidades com mais de 500 mil moradores acendem em onda; "R$ 150 para cada R$ 100"; barras SP × a do meio | b |
-| 19,7–33,7 | foto + palavras; a barra de R$ 100 com as caixas; "O resto: R$ 22" (como no teste) | c |
-| 33,7–46,5 | voo baixo sobre a cidade; "E a cidade, como está?"; nota das escolas 5,8 (PERTO de 5,9); cartões de bebês, esgoto e internações com selo | d |
-| 46,5–55,7 | de novo a prefeitura, tingida de vermelho: "deve R$ 19,8 bi"; barra de 20% da receita com o limite de 120%; selo da nota B do Tesouro | e |
-| 55,7–64,4 | Brasil cinza com a rota Congresso → São Paulo; "R$ 362 milhões em emendas"; barras R$ 30 × R$ 86, carimbo "MENOS DA METADE" | f |
-| 64,4–71,4 | desce até a prefeitura; "R$ 40.824 por mês"; "2º" e uma fileira de 36 quadradinhos com o 2º aceso | g |
-| 71,4–79,8 | a barra de R$ 100 volta com a pergunta; a câmera sobe para o Brasil e entra o cartão verde: comentários, "segue a página", o mote e a marca | h |
+## Os cortes (versão 2: roteiro novo, 121 s)
+
+| frase | o que aparece |
+|---|---|
+| a | descida contínua Brasil → estado → cidade; contornos do estado e da cidade; pinos "São Paulo" e "12,2 milhões de moradores" |
+| b | a câmera desce até o prédio da prefeitura (satélite z16): "recebeu R$ 112,3 bi", "quase tudo", "sobraram R$ 75 milhões"; sobe para "R$ 9.202 por morador"; sobe até o Brasil cinza, as 44 cidades com mais de 500 mil moradores acendem, "1,5 vez" e as barras |
+| r (nova) | "De onde veio esse dinheiro?" e a barra "de cada R$ 100 que entraram": na cidade, R$ 61 dos impostos dela (ISS, IPTU); a câmera sobe ao estado, que acende: R$ 11 (ICMS, IPVA) e R$ 7 do Fundeb; sobe ao Brasil, com Brasília e a rota até São Paulo: R$ 4 do governo federal |
+| c | foto + "E para onde foi? De cada R$ 100 gastos…"; a barra do que saiu com as caixas; "Os outros R$ 22" no vermelho |
+| d | "E a cidade, como está?"; nota das escolas 5,8 com selo PERTO; cartões de bebês, esgoto e internações com selo |
+| e | prefeitura no vermelho: "deve R$ 19,8 bi"; barra de 20% com o limite do Senado de 120%; selo da nota B do Tesouro |
+| f | Brasil cinza com a rota Congresso → São Paulo; "R$ 362 milhões"; barras R$ 30 × R$ 86 e "MENOS DA METADE" |
+| g | desce até a prefeitura: "R$ 40.824 por mês, antes dos descontos"; "2º" e 36 quadradinhos |
+| h | a barra do que saiu volta com a pergunta; a câmera sobe e entra o cartão verde |
+
+A primeira versão (narração do vídeo publicado, 79,8 s, frases a–h) está no commit c0d5228e.
 
 Notas:
 - Os números vêm todos de `dados.json` (nada escrito à mão no HTML; selos PERTO/ACIMA/ABAIXO calculados).

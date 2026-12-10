@@ -1,7 +1,9 @@
 # Roteiro novo para o vídeo de São Paulo (proposta, 10/12/2026)
 
 O roteiro atual sai do `gera_cidade.py` (frases a–h). Aqui ficam duas mudanças: um trecho novo, **de onde vem o dinheiro**,
-logo depois de "gastou quase tudo", e algumas frases reescritas para soar mais naturais. Nada foi gravado ainda.
+logo depois de "gastou quase tudo", e algumas frases reescritas para soar mais naturais. Aprovado e gravado em 10/12
+(`roteiro-sp-v2.json`); a frase c passou a começar com "E para onde foi? De cada R$ 100 gastos…", para não repetir
+o "De cada R$ 100" do trecho novo.
 A voz nova sai do `voz.py` (Schedar), como no vídeo atual. Os tempos saem do Whisper, como sempre.
 
 ## O trecho novo: de onde vem o dinheiro (~17 s)
@@ -58,4 +60,4 @@ Notas:
 "Cidades grandes parecidas" aparece seis vezes hoje. A proposta diz uma vez quem são ("as outras 43 cidades com mais de
 500 mil moradores", na frase b) e depois só "as outras cidades grandes".
 
-Com o trecho novo, o vídeo passa de 78 s para ~95 s.
+Com o trecho novo, o vídeo passou de 79,8 s para 121 s (a voz nova saiu um pouco mais pausada que a do publicado).

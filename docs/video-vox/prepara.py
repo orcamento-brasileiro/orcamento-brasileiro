@@ -8,17 +8,25 @@ Lê (só leitura) a pasta do vídeo atual, fora do git:
     docs/divulgacao/videos/cidade/_cidades/sp-sao-paulo/dados.json
 e do site: site/public/data/cidades/municipios.json e mapa/municipios.geojson (as cidades da mesma faixa).
 
+e a receita por origem da prefeitura (Siconfi, DCA Anexo I-C), guardada em saida/dca-receitas-<ano>.json.
+
+Com --voz <pasta>, usa a narracao.wav e o tempos.json dessa pasta (a voz nova do roteiro-sp-v2.json, gravada
+pelo voz.py e conferida pelo tempos_whisper.py na caixa mao) em vez dos do vídeo publicado.
+
 Escreve:
     saida/audio/narracao.wav      a narração inteira, com folga no fim para o cartão final
     cena/assets/tempos.js         palavras com tempo
     cena/assets/parecidas.js      as cidades da mesma faixa de população, com um ponto de cada
+    cena/assets/receitas.js       de cada R$ 100 que entraram, quanto veio de cada origem
     cena/assets/geo.js, dados.js, three.min.js
 
-    python3 docs/video-vox/prepara.py
+    python3 docs/video-vox/prepara.py [--voz docs/video-vox/saida/voz-v2]
 """
+import argparse
 import json
 import shutil
 import subprocess
+import urllib.request
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -28,7 +36,44 @@ SAIDA_ATUAL = CID / "_saida"
 PASTA_SP = CID / "_cidades/sp-sao-paulo"
 SITE = RAIZ / "site/public/data"
 ASSETS = AQUI / "cena/assets"
-DURACAO = 79.8  # como o vídeo publicado: a fala acaba em 78,2 s e o cartão final fica mais um pouco
+FOLGA = 1.9  # o cartão final fica um pouco depois da última palavra (no publicado: 78,2 s de fala, 79,8 de vídeo)
+DCA = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/dca?an_exercicio={ano}&no_anexo=DCA-Anexo%20I-C&id_ente={ibge}"
+
+
+def receitas(ibge, ano):
+    """De onde veio a receita do ano: líquida das deduções (Fundeb e outras), como a receita de dados.json.
+
+    Grupos: impostos da prefeitura (1.1: ISS, IPTU, ITBI, imposto de renda retido e taxas), governo do estado
+    (1.7.2), Fundeb (1.7.5.1), governo federal (1.7.1), empréstimos (2.1) e o resto (rendimento do caixa,
+    contribuição dos servidores à previdência, venda de bens, transferências de capital e outras)."""
+    cache = AQUI / f"saida/dca-receitas-{ibge}-{ano}.json"
+    if not cache.exists():
+        req = urllib.request.Request(DCA.format(ano=ano, ibge=ibge), headers={"User-Agent": "orcamento-br-video"})
+        cache.write_bytes(urllib.request.urlopen(req, timeout=120).read())
+    v = {}
+    for x in json.load(open(cache))["items"]:
+        if x["cod_conta"].startswith("RI") or " - " not in x["conta"]:
+            continue  # intraorçamentárias e totais
+        cod = x["conta"].split(" - ")[0].strip()
+        sinal = 1 if x["coluna"] == "Receitas Brutas Realizadas" else -1
+        v[cod] = v.get(cod, 0) + sinal * x["valor"]
+    g = lambda c: v.get(c, 0.0)
+    total = g("1.0.0.0.00.0.0") + g("2.0.0.0.00.0.0")
+    r = {"ano": ano, "total": total,
+         "propria": g("1.1.0.0.00.0.0"), "iss": g("1.1.1.4.51.0.0"), "iptu": g("1.1.1.2.50.0.0"), "itbi": g("1.1.1.2.53.0.0"),
+         "estado": g("1.7.2.0.00.0.0") + g("2.4.2.0.00.0.0"), "icms": g("1.7.2.1.50.0.0"), "ipva": g("1.7.2.1.51.0.0"),
+         "fundeb": g("1.7.5.1.00.0.0"),
+         "uniao": g("1.7.1.0.00.0.0") + g("2.4.1.0.00.0.0"), "sus": g("1.7.1.3.50.0.0"), "fpm": g("1.7.1.1.00.0.0"),
+         "emprestimos": g("2.1.0.0.00.0.0")}
+    r["outras"] = total - sum(r[k] for k in ("propria", "estado", "fundeb", "uniao", "emprestimos"))
+    # de cada R$ 100, em inteiros que somam 100 (maiores restos)
+    ks = ["propria", "estado", "fundeb", "uniao", "emprestimos", "outras"]
+    bruto = {k: 100 * r[k] / total for k in ks}
+    cem = {k: int(bruto[k]) for k in ks}
+    for k in sorted(ks, key=lambda k: bruto[k] - cem[k], reverse=True)[:100 - sum(cem.values())]:
+        cem[k] += 1
+    r["por_cem"] = cem
+    return r
 
 
 def centro(geom):
@@ -43,13 +88,19 @@ def centro(geom):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--voz", help="pasta com narracao.wav e tempos.json (voz nova)")
+    voz = ap.parse_args().voz
+    wav, tjs = ((Path(voz) / "narracao.wav", Path(voz) / "tempos.json") if voz
+                else (SAIDA_ATUAL / "narracao-sao-paulo.wav", SAIDA_ATUAL / "tempos-sao-paulo.json"))
     ASSETS.mkdir(parents=True, exist_ok=True)
     (AQUI / "saida/audio").mkdir(parents=True, exist_ok=True)
 
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(SAIDA_ATUAL / "narracao-sao-paulo.wav"),
+    tempos = json.load(open(tjs))
+    DURACAO = round(max(p["t1"] for f in tempos["frases"] for p in f["palavras"]) + FOLGA, 2)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav),
                     "-af", f"apad=whole_dur={DURACAO}", "-ar", "48000", str(AQUI / "saida/audio/narracao.wav")], check=True)
 
-    tempos = json.load(open(SAIDA_ATUAL / "tempos-sao-paulo.json"))
     palavras = [{"f": f["id"], "w": p["w"], "t0": p["t0"], "t1": p["t1"]} for f in tempos["frases"] for p in f["palavras"]]
     frases = [{"id": f["id"], "t0": f["t0"], "t1": f["t1"], "legenda": f["legenda"]} for f in tempos["frases"]]
     (ASSETS / "tempos.js").write_text("window.TEMPOS = " + json.dumps(palavras, ensure_ascii=False) + ";\n"
@@ -69,6 +120,10 @@ def main():
         if i in grupo:
             pontos.append({"ibge": i, "nome": grupo[i]["nome"].split(" (")[0], "uf": grupo[i]["uf"], "ll": centro(f["geometry"])})
     (ASSETS / "parecidas.js").write_text("window.PARECIDAS = " + json.dumps(pontos, ensure_ascii=False) + ";\n")
+
+    rec = receitas(dados["ibge"], dados["ano"])
+    (ASSETS / "receitas.js").write_text("window.RECEITAS = " + json.dumps(rec, ensure_ascii=False) + ";\n")
+    print("receitas: total", round(rec["total"] / 1e9, 2), "bi (dados.json:", round(dados["gasto"]["receita"] / 1e9, 2), ") | de cada 100:", rec["por_cem"])
 
     shutil.copy(PASTA_SP / "geo.js", ASSETS / "geo.js")
     (ASSETS / "dados.js").write_text("window.DADOS = " + json.dumps(dados, ensure_ascii=False) + ";\n")

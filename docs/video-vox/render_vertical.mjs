@@ -6,7 +6,10 @@
  *   # folha de 8 quadros (um por corte), rápida:
  *   node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --audit 0.9,2.6,5.2,9.9,12.5,16.6,18.6,20.4 --out saida/audit.jpg
  *   # vídeo:
- *   node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --audio mix.wav --duration 21.1 --out saida/x.mp4
+ *   node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --audio mix.wav --out saida/x.mp4
+ *   # duração e eventos da trilha que a cena calcula dos tempos da fala (window.INFO_RENDER):
+ *   node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --info saida/info.json
+ * Sem --duration, usa a duração da cena (INFO_RENDER.duracao).
  *
  * Linux sem GPU: --gl swiftshader troca o ANGLE/Metal pelo WebGL em software do Chrome.
  */
@@ -71,7 +74,13 @@ console.log("WebGL:", await page.evaluate(() => {
   return d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : "?";
 }));
 
-if (args.audit) {
+const info = await page.evaluate(() => window.INFO_RENDER || {});
+if (args.info) { fs.writeFileSync(path.resolve(args.info), JSON.stringify(info, null, 1)); console.log("info ->", path.resolve(args.info)); }
+if (!args.duration && info.duracao) args.duration = info.duracao;
+
+if (args.info && !args.audit && !args.out) {
+  // só as informações (duração e eventos da trilha)
+} else if (args.audit) {
   const tempos = String(args.audit).split(",").map(Number);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vox-audit-"));
   for (let i = 0; i < tempos.length; i++) {

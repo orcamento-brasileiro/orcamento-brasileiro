@@ -86,7 +86,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
           <h3>{fora === 1 ? "O contrato que ficou fora da soma" : `Os ${nf0.format(fora)} contratos que ficaram fora da soma`}</h3>
           <p>
             {mun ? "A prefeitura publicou" : "Os órgãos do estado publicaram"} {fora === 1 ? "este contrato com um valor" : `estes contratos com valores`} que
-            não {fora === 1 ? "pode" : "podem"} estar {fora === 1 ? "certo" : "certos"}, quase sempre uma vírgula no lugar errado.
+            não {fora === 1 ? "pode" : "podem"} estar {fora === 1 ? "certo" : "certos"}, quase sempre uma vírgula no lugar errado.{" "}
             {fora === 1
               ? <>Ele continua no portal como foi publicado.</>
               : <>Somados, dariam {moedaExtenso(k.fora[1])}. Eles continuam no portal como foram publicados.</>}

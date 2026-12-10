@@ -218,10 +218,26 @@ def chave_orgao(uf: str, municipio: str, orgao: str) -> tuple[str, str, str]:
     return (uf, municipio, orgao)
 
 
-def juntar_politicos(robo: str, novas: list[Linha], refeitos: set[tuple[str, str, str]]) -> int:
-    """Troca no politicos/<robô>.csv as linhas dos órgãos coletados agora e mantém as dos outros."""
+def juntar_politicos(robo: str, novas: list[Linha], refeitos: set[tuple[str, str, str]],
+                     manter_antes_de: str | None = None) -> int:
+    """Troca no politicos/<robô>.csv as linhas dos órgãos coletados agora e mantém as dos outros.
+
+    Com `manter_antes_de` ("AAAA-MM", o 1º mês da janela consultada), um órgão refeito guarda os meses mais antigos
+    que a janela e que a coleta nova não trouxe: é a coleta mensal, que pede só os últimos meses e não pode apagar o
+    histórico. Sem ele (o padrão), o órgão refeito fica só com o que veio agora."""
     arq = politicos_do_robo(robo)
-    velhas = [r for r in ler_csv(arq) if chave_orgao(r["uf"], r["municipio"], r["orgao"]) not in refeitos]
+    meses_novos: dict[tuple[str, str, str], set[str]] = {}
+    for n in novas:
+        meses_novos.setdefault(chave_orgao(n.uf, n.municipio, n.orgao), set()).add(n.competencia)
+
+    def fica(r: dict) -> bool:
+        k = chave_orgao(r["uf"], r["municipio"], r["orgao"])
+        if k not in refeitos:
+            return True
+        return bool(manter_antes_de) and r["competencia"] < manter_antes_de \
+            and r["competencia"] not in meses_novos.get(k, set())
+
+    velhas = [r for r in ler_csv(arq) if fica(r)]
     linhas = velhas + [asdict(n) for n in novas]
     linhas.sort(key=lambda r: (r["uf"], r["municipio"], r["orgao"], r["mandato"], r["nome"], r["competencia"]))
     gravar_csv(arq, linhas, CAMPOS)

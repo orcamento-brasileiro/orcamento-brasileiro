@@ -12,20 +12,85 @@ import type { Cidade } from "../../lib/cidades";
 
 interface Props {
   cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade } = Astro.props;
+const { cidade, cartao = false } = Astro.props;
 const d = await bndesEm(cidade);
 const ehDF = cidade.ibge === 53;
 const de = ehDF ? "do Distrito Federal" : `de ${cidade.nome}`;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(Math.round(v * 100))}%`;
+const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const pct1 = (v: number) => `${nf1.format(v * 100)}%`;
+// Na legenda do cartão, o nome da faixa por extenso.
+const ROTULO: Partial<Record<string, string>> = { abaixo: "Juro abaixo do de mercado", mercado: "Juro de mercado" };
 const faixas = d?.faixas.filter((f) => f.valor > 0) ?? [];
 const abaixo = d?.faixas.find((f) => f.faixa === "abaixo")?.valor ?? 0;
 const doacao = d?.faixas.find((f) => f.faixa === "doacao")?.valor ?? 0;
 const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
 ---
 
-{d && d.total > 0 && (
+{cartao && d && d.total > 0 && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {d.ano}, <strong>{d.contratos === 1 ? "1 contrato" : `${nf0.format(d.contratos)} contratos`}</strong>, somando{" "}
+      <strong>{moedaExtenso(d.total)}</strong>.{abaixo > 0 && <> {moedaExtenso(abaixo)} com juro abaixo do de mercado.</>}
+    </p>
+    <div class="cc-big">
+      <div><span>{d.contratos === 1 ? "Contrato" : "Contratos"}</span><strong>{nf0.format(d.contratos)}</strong><small>em {d.ano}</small></div>
+      <div><span>{d.contratos === 1 ? "Soma" : "Somam"}</span><strong title={moedaCompleta(d.total)}>{moedaCurta(d.total)}</strong><small>emprestados</small></div>
+      <div><span>Juro abaixo do mercado</span><strong title={moedaCompleta(abaixo)}>{moedaCurta(abaixo)}</strong><small>{pct1(abaixo / d.total)} do total</small></div>
+    </div>
+    {faixas.length > 0 && (
+      <>
+        <div class="cc-seg" role="img" aria-label={faixas.map((f) => `${NOME_FAIXA[f.faixa]}: ${moedaCurta(f.valor)}`).join("; ")}>
+          {faixas.map((f) => <span style={`width:${(f.valor / d.total) * 100}%;background:${COR_FAIXA[f.faixa]}`} title={`${NOME_FAIXA[f.faixa]}: ${moedaCompleta(f.valor)}`}></span>)}
+        </div>
+        <ul class="cc-ls">
+          {faixas.map((f) => (
+            <li>
+              <span><i class="cc-cor" style={`background:${COR_FAIXA[f.faixa]}`}></i>{f.faixa === "tlp" ? <>Pela <Termo id="tlp">TLP</Termo></> : ROTULO[f.faixa] ?? NOME_FAIXA[f.faixa]}</span>
+              <strong title={moedaCompleta(f.valor)}>{pct1(f.valor / d.total)}</strong>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    {d.maiores.length > 0 && (
+      <div class="cc-lista" data-titulo="Quem pegou empréstimo no BNDES">
+        <p class="cc-ctx">Contratos de {d.ano}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n} maiores" data-mostra="5">
+          {d.maiores.map((m) => (
+            <li>
+              <div><span class="cc-x-nome">{m.nome}</span><small>{m.para}</small></div>
+              <strong title={moedaCompleta(m.valor)}>{moedaCurta(m.valor)}</strong>
+            </li>
+          ))}
+        </ol>
+        {d.outros[1] > 0 && (
+          <p class="cc-mi">
+            {d.outros[0] > 0 ? `Outros ${nf0.format(d.outros[0])} ${d.outros[0] === 1 ? "cliente" : "clientes"}, inclusive pessoas` : "Pessoas e outros clientes"}:{" "}
+            {moedaCurta(d.outros[1])}.
+          </p>
+        )}
+      </div>
+    )}
+    <p class="menor">
+      Empresas e órgãos {de} fecharam esses contratos de empréstimo com o BNDES.{" "}
+      {todosPorBanco ? <>Todos passaram por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>Todos foram direto com o BNDES</>}
+      {d.maquinas >= d.total * 0.3 ? <>, e {pct(d.maquinas / d.total)} do dinheiro foi para comprar máquinas, ônibus e caminhões.</> : "."}
+      {" "}Não é dinheiro dado: volta com juros{doacao > 0 && <>, menos {moedaCurta(doacao)} de doação</>}.
+    </p>
+    <p class="menor">
+      Obras que passam por várias cidades, como rodovias, não aparecem aqui: o BNDES não diz em que cidade elas ficam. Pessoas só entram
+      somadas. O BNDES no país: <a href="/bndes">veja em BNDES</a>.
+    </p>
+    <p class="fonte">Fonte: BNDES, operações contratadas (dados abertos). Valor contratado no ano; o juro é o custo financeiro de cada contrato.</p>
+  </section>
+)}
+
+{!cartao && d && d.total > 0 && (
   <section class="bndes-cidade">
     <div class="texto">
       <h2>Empréstimos do BNDES</h2>
@@ -83,6 +148,7 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
 )}
 
 <style>
+  .cc-x-nome { overflow-wrap: anywhere; }
   .bndes-cidade { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; }
   .texto { grid-column: span 5; display: flex; flex-direction: column; gap: 12px; }
   .texto h2 { font-size: 34px; }

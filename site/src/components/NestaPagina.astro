@@ -7,6 +7,9 @@
  *
  * `compacto` (páginas de cidade e de estado, com os assuntos em components/Bloco.astro): mostra só os
  * grupos, numa linha.
+ *
+ * `chips` (página da cidade em cartões): os grupos como botões com o número de assuntos, presos no topo ao rolar;
+ * o do grupo que está na tela fica escuro. Cada rótulo de grupo na página ganha o número de assuntos ao lado.
  */
 export interface GrupoDaPagina {
   /** O id do rótulo do grupo na página (`<h2 class="grupo-pagina" id=… data-grupo=…>`). */
@@ -20,18 +23,19 @@ export interface GrupoDaPagina {
 interface Props {
   grupos: GrupoDaPagina[];
   compacto?: boolean;
+  chips?: boolean;
 }
-const { grupos, compacto = false } = Astro.props;
+const { grupos, compacto = false, chips = false } = Astro.props;
 ---
 
-<nav class:list={["nesta-pagina", { compacto }]} aria-labelledby="nesta-pagina" style={`--grupos:${grupos.length}`}>
+<nav class:list={["nesta-pagina", { compacto: compacto || chips, chips }]} aria-labelledby="nesta-pagina" style={`--grupos:${grupos.length}`}>
   <h2 id="nesta-pagina">Nesta página</h2>
   <div class="grupos">
     {grupos.map((g) => (
       <div class="grupo" data-grupo={g.id}>
-        <a class="titulo-grupo" href={`#${g.id}`}>{g.n}. {g.titulo}</a>
-        {g.itens.length > 1 && !compacto && <ul>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
-        {(g.itens.length === 1 || compacto) && <ul hidden>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
+        <a class="titulo-grupo" href={`#${g.id}`}>{chips ? `${g.n} · ${g.titulo}` : `${g.n}. ${g.titulo}`}{chips && <span class="conta" data-conta></span>}</a>
+        {g.itens.length > 1 && !compacto && !chips && <ul>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
+        {(g.itens.length === 1 || compacto || chips) && <ul hidden>{g.itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}</ul>}
       </div>
     ))}
   </div>
@@ -55,9 +59,43 @@ const { grupos, compacto = false } = Astro.props;
       esconder(grupo, !algum);
       const rotulo = document.querySelector<HTMLElement>(`.grupo-pagina[data-grupo="${grupo.dataset.grupo}"]`);
       if (rotulo) esconder(rotulo, !algum);
+      // Com chips: o número de assuntos à vista, no botão e no rótulo do grupo.
+      if (nav.classList.contains("chips")) {
+        const n = [...grupo.querySelectorAll<HTMLElement>("li")].filter((li) => !li.hidden).length;
+        const conta = grupo.querySelector<HTMLElement>("[data-conta]");
+        if (conta && conta.textContent !== String(n)) conta.textContent = String(n);
+        if (rotulo) {
+          let s = rotulo.querySelector<HTMLElement>("small");
+          if (!s) { s = document.createElement("small"); rotulo.append(s); }
+          // Os cartões de lista (components/Bloco.astro) contam à parte: "2 assuntos · 1 lista".
+          const grade = rotulo.nextElementSibling;
+          const listas = grade ? [...grade.querySelectorAll<HTMLElement>("section.bloco.lista")].filter((s) => !s.hidden).length : 0;
+          const texto = `${n} ${n === 1 ? "assunto" : "assuntos"}${listas ? ` · ${listas} ${listas === 1 ? "lista" : "listas"}` : ""}`;
+          if (s.textContent !== texto) s.textContent = texto;
+        }
+      }
     }
   }
   atualizar();
+  // Com chips: escurece o botão do grupo que está na tela.
+  if (nav?.classList.contains("chips")) {
+    const rotulos = [...document.querySelectorAll<HTMLElement>(".grupo-pagina[data-grupo]")];
+    const marcar = () => {
+      const topo = nav.getBoundingClientRect().bottom + 40;
+      let atual = rotulos[0]?.dataset.grupo;
+      for (const r of rotulos) if (!r.hidden && r.getBoundingClientRect().top <= topo) atual = r.dataset.grupo;
+      if (atual === ultimo) return;
+      ultimo = atual;
+      nav.querySelectorAll<HTMLElement>(".grupo").forEach((g) => g.classList.toggle("atual", g.dataset.grupo === atual));
+      // No celular a fileira rola de lado: traz o botão do grupo atual para a vista.
+      const fileira = nav.querySelector<HTMLElement>(".grupos");
+      const botao = nav.querySelector<HTMLElement>(".grupo.atual");
+      if (fileira && botao && fileira.scrollWidth > fileira.clientWidth) fileira.scrollTo({ left: botao.offsetLeft - fileira.offsetLeft - 8, behavior: "smooth" });
+    };
+    let ultimo: string | undefined;
+    marcar();
+    addEventListener("scroll", marcar, { passive: true });
+  }
   if (nav) new MutationObserver(atualizar).observe(document.querySelector("main") ?? document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"], childList: true });
 
 </script>
@@ -80,10 +118,34 @@ const { grupos, compacto = false } = Astro.props;
   .compacto .grupos { display: flex; flex-wrap: wrap; gap: 0 24px; }
   .compacto .titulo-grupo { display: flex; align-items: center; min-height: 44px; padding: 0; font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
 
+  /* Chips: presos no topo ao rolar, um botão por grupo. */
+  .chips { position: sticky; top: 0; z-index: 5; background: var(--papel); flex-direction: row; border-top: 0; border-bottom: 1px solid var(--regra-leve); margin-top: 0; padding: 14px 0; }
+  .chips h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .chips .grupos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips .titulo-grupo {
+    min-height: 36px; padding: 0 12px; border: 1px solid var(--regra); background: #fffdf8; text-decoration: none;
+    font-size: 14px; font-weight: 600; color: var(--tinta); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .chips .titulo-grupo:hover { border-color: var(--tinta); }
+  .chips .conta { font-weight: 400; color: var(--texto-3); }
+  .chips .atual .titulo-grupo { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+  .chips .atual .conta { color: var(--regra); }
+  :global(main:has(.chips) [id]) { scroll-margin-top: 80px; }
+  /* Os rótulos de grupo da página com chips: título em serifa, com o número de assuntos à direita. */
+  :global(main:has(.chips) .grupo-pagina) {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 48px 0 0; padding: 0 0 12px; border-top: 0; border-bottom: 2px solid var(--tinta);
+    font-family: var(--serifa); font-size: 34px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; color: var(--tinta);
+  }
+  :global(main:has(.chips) .grupo-pagina small) { font-family: var(--sans); font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--texto-3); }
+
   @media (max-width: 900px) {
     .grupos { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     li a { padding: 8px 0 8px 16px; }
     .compacto .grupos { flex-direction: column; gap: 0; }
     .compacto .titulo-grupo { border-top: 1px solid var(--regra-leve); }
+    .chips { padding: 10px 0; }
+    .chips .grupos { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+    .chips .titulo-grupo { border-top: 1px solid var(--regra); font-size: 13.5px; min-height: 36px; }
+    :global(main:has(.chips) .grupo-pagina) { font-size: 26px; margin-top: 36px; }
   }
 </style>

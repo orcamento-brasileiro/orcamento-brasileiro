@@ -11,7 +11,7 @@ import { porPessoa, type Cidade } from "../../lib/cidades";
 import { emendasDe } from "../../lib/indicadores";
 import SerieAnos from "./SerieAnos.astro";
 import { ehColetivo, nomeAutor as nome } from "../../lib/autores-emendas";
-import { politicoDoAutor } from "../../lib/politicos";
+import { caminhoPolitico, docPoliticos, politicoDoAutor } from "../../lib/politicos";
 
 interface Props {
   ente: Cidade;
@@ -20,15 +20,91 @@ interface Props {
   paraOnde: string;
   /** "das cidades de 100 a 500 mil habitantes", "dos estados"; null sem comparação */
   grupo: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ente, esfera, paraOnde, grupo } = Astro.props;
+const { ente, esfera, paraOnde, grupo, cartao = false } = Astro.props;
 const e = emendasDe(ente, esfera);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const coletivo = e?.autores.some(([a]) => ehColetivo(a));
 const frente = e && e.mediana ? e.porHab / e.mediana - 1 : null;
+// A série do cartão (em colunas pequenas), em R$ milhões como a SerieAnos; os valores de cada ano vão por escrito no método.
+const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const temPreliminar = e?.serie.some((p) => p.preliminar);
+// O cartão: a comparação com o grupo em palavras ("menos da metade, por morador, do que chega às cidades parecidas").
+const temComparacao = !!(e && e.mediana !== null && e.mediana > 0 && grupo);
+const aoGrupo = grupo ? grupo.replace(/^das /, "às ").replace(/^dos /, "aos ") : "";
+const razao = temComparacao && e ? e.porHab / (e.mediana ?? 1) : null;
+const comparacao = razao === null ? null
+  : razao < 0.5 ? `menos da metade, por morador, do que chega ${aoGrupo}`
+  : razao >= 2 ? `mais que o dobro, por morador, do que chega ${aoGrupo}`
+  : Math.abs(razao - 1) < 0.1 ? `por morador, perto da mediana ${grupo}`
+  : `por morador, ${nf0.format(Math.abs(razao - 1) * 100)}% ${razao > 1 ? "acima" : "abaixo"} da mediana ${grupo}`;
+// O cargo de cada autor, pela página do político ("deputado federal", "senadora").
+const CARGO = new Map((docPoliticos?.politicos ?? []).map((p) => [caminhoPolitico(p), p.cargo.charAt(0).toLowerCase() + p.cargo.slice(1)]));
 ---
 
-{e && e.total > 0 && (
+{cartao && e && e.total > 0 && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {e.ano}, deputados e senadores mandaram <strong>{moedaExtenso(e.total)}</strong>{comparacao ? <>: {comparacao}.</> : "."}
+    </p>
+    <table class="cc-qd">
+      <thead><tr><th scope="col">Por morador, {e.ano}</th><th scope="col">Aqui</th>{temComparacao && <th scope="col">{esfera === "uf" ? "Estados" : "Parecidas"}</th>}</tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Emendas federais<small>de deputados federais e senadores · {moedaCurta(e.total)}</small></th>
+          <td class="aq">{porPessoa(e.porHab)}</td>
+          {temComparacao && <td>{porPessoa(e.mediana ?? 0)}</td>}
+        </tr>
+      </tbody>
+    </table>
+    {e.areas.length > 0 && (
+      <ul class="cc-ls" data-lista-longa="Ver as {n} áreas" data-mostra="3">
+        {e.areas.map(([area, valor]) => <li><span>{area}</span><strong>{moedaCurta(valor)}</strong></li>)}
+      </ul>
+    )}
+    {e.autores.length > 0 && (
+      <div class="cc-lista" data-titulo="Os deputados e senadores que mais mandaram">
+        <p class="cc-ctx">Emendas federais pagas {paraOnde} em {e.ano}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="5">
+          {e.autores.map(([autor, valor]) => {
+            const href = politicoDoAutor(nome(autor));
+            const cargo = ehColetivo(autor) ? "emenda coletiva" : href ? CARGO.get(href) : undefined;
+            return (
+              <li>
+                <div>{href ? <a href={href}>{nome(autor)}</a> : <span>{nome(autor)}</span>}{cargo && <small>{cargo}</small>}</div>
+                <strong>{moedaCurta(valor)}</strong>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    )}
+    <p class="menor">
+      {esfera === "mun"
+        ? <>Foram {moedaCurta(e.prefeitura)} para a prefeitura (inclusive os fundos municipais de saúde e assistência){e.entidades > 0 && <> e {moedaCurta(e.entidades)} para entidades e empresas da cidade</>}.{e.estadoEOutros > 0 && <> Fora dessa conta ficam {moedaCurta(e.estadoEOutros)} para órgãos estaduais e federais com sede aqui, que atendem o estado inteiro e contam na página do estado.</>}</>
+        : <>Foram {moedaCurta(e.prefeitura)} para as prefeituras do estado, {moedaCurta(e.estadoEOutros)} para o governo estadual e outros órgãos públicos e {moedaCurta(e.entidades)} para entidades e empresas.</>}
+      {temComparacao && <> Por morador, a mediana {grupo} é {porPessoa(e.mediana ?? 0)}.</>}
+      {coletivo && <> Comissões e bancadas são emendas coletivas, indicadas em grupo.</>}
+      {esfera === "mun" && <> Quem recebeu e quem mandou, emenda por emenda: <a href={`/emendas/buscar?ente=${ente.ibge}&ano=${e.ano}`}>veja na busca de emendas</a>.</>}
+    </p>
+    <p class="menor">
+      Emenda é a parte do orçamento federal que cada deputado, senador, bancada estadual ou comissão do Congresso indica
+      para um lugar e uma finalidade. Aqui entra o que foi de fato pago no ano, pelo lugar de quem recebeu. Uma entidade
+      da cidade pode usar o dinheiro em outro lugar, e emendas indicadas antes podem ser pagas anos depois.
+    </p>
+    {e.serie.length > 1 && (
+      <p class="menor">
+        Ano a ano, em R$ milhões: {e.serie.map((p) => `${p.ano}${p.preliminar ? "*" : ""}: ${nf1.format(p.valor)}`).join("; ")}.
+        {temPreliminar && <> * Ano em andamento: o que foi pago até agora.</>}
+      </p>
+    )}
+    <p class="fonte">Fonte: {e.fonte}.</p>
+  </section>
+)}
+
+{!cartao && e && e.total > 0 && (
   <section class="emendas">
     <div class="texto">
       <span class="sobretitulo">O que chega de Brasília</span>

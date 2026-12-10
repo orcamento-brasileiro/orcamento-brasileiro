@@ -13,8 +13,10 @@ import { dividaAtivaEm, mesPorExtenso, nomeDeEmpresa } from "../../lib/divida-at
 
 interface Props {
   cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade } = Astro.props;
+const { cidade, cartao = false } = Astro.props;
 const d = await dividaAtivaEm(cidade);
 const ehDF = cidade.ibge === 53;
 const de = ehDF ? "do Distrito Federal" : `de ${cidade.nome}`;
@@ -23,9 +25,100 @@ const pct = (v: number) => `${nf0.format(Math.round(v * 100))}%`;
 const maiorSit = d ? Math.max(...d.situacoes.map((s) => s.valor), 1) : 1;
 const situacoes = d?.situacoes.filter((s) => s.valor >= 1) ?? [];
 const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
+const cor = (k: number) => corDaRampa(Math.min(1, k / 4));
+const primeiraMaiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+// Na legenda do cartão, o nome curto da situação.
+const CURTO: Record<string, string> = {
+  "em cobrança na Justiça": "Na Justiça",
+  "em cobrança, fora da Justiça": "Em cobrança",
+  "parcelada ou negociada": "Parcelada",
+  "garantida (penhora ou depósito)": "Garantida",
+  "suspensa por decisão judicial": "Suspensa na Justiça",
+};
+const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
 ---
 
-{d && (
+{cartao && d && (
+  <section class="cc">
+    {d.total > 0 ? (
+      <p class="cc-resp">
+        <strong>{moedaExtenso(d.total)}</strong> em impostos, INSS e FGTS não pagos, de{" "}
+        <strong>{d.empresas === 1 ? "um devedor" : `${nf0.format(d.empresas)} empresas e entidades`}</strong>.
+        {d.fechadas > 0.1 * d.total && <> {pct(d.fechadas / d.total)} é de empresas que já fecharam.</>}
+      </p>
+    ) : (
+      <p class="cc-resp">
+        <strong>Nada</strong>: nenhuma empresa com endereço {ehDF ? "no DF" : "na cidade"} aparece na <Termo id="divida-ativa">dívida ativa da União</Termo>,
+        a lista do que se deve ao governo federal e não foi pago.
+      </p>
+    )}
+    {d.total > 0 && (
+      <div class="cc-big">
+        <div><span>Devem</span><strong title={moedaCompleta(d.total)}>{moedaCurta(d.total)}</strong><small>impostos, INSS e FGTS</small></div>
+        <div><span>{d.empresas === 1 ? "Devedor" : "Devedores"}</span><strong>{nf0.format(d.empresas)}</strong><small>{d.empresas === 1 ? "empresa ou entidade" : "empresas e entidades"}</small></div>
+        <div><span>De empresas fechadas</span><strong>{pct(d.fechadas / d.total)}</strong><small>da dívida</small></div>
+      </div>
+    )}
+    {d.total > 0 && situacoes.length > 0 && (
+      <>
+        <div class="cc-seg" role="img" aria-label={situacoes.map((x) => `${x.nome}: ${moedaCurta(x.valor)}`).join("; ")}>
+          {situacoes.map((x, k) => <span style={`width:${(x.valor / d.total) * 100}%;background:${cor(k)}`} title={`${primeiraMaiuscula(x.nome)}: ${moedaCompleta(x.valor)}`}></span>)}
+        </div>
+        <ul class="cc-ls">
+          {situacoes.map((x, k) => (
+            <li><span><i class="cc-cor" style={`background:${cor(k)}`}></i>{curto(x.nome)}</span><strong title={moedaCompleta(x.valor)}>{pct(x.valor / d.total)}</strong></li>
+          ))}
+        </ul>
+      </>
+    )}
+    {d.publico > 0.05 * d.total && (
+      <p class="cc-mi">{moedaExtenso(d.publico)} disso é de órgãos públicos daqui (a prefeitura, órgãos do estado, autarquias).</p>
+    )}
+    {d.maiores.length > 0 && (
+      <div class="cc-lista" data-titulo={d.maiores.length === 1 ? "A empresa que mais deve à União" : "As empresas que mais devem à União"}>
+        <p class="cc-ctx">Dívida ativa de {d.empresas === 1 ? "um devedor" : `${nf0.format(d.empresas)} empresas e entidades`} com endereço {ehDF ? "no Distrito Federal" : `em ${cidade.nome}`}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="6">
+          {d.maiores.map((e) => (
+            <li>
+              <div><span class="cc-x-nome" title={`CNPJ ${e.cnpj}`}>{nomeDeEmpresa(e.nome)}</span><small>{e.situacao}</small></div>
+              <strong title={moedaCompleta(e.valor)}>{moedaCurta(e.valor)}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+    {d.total > 0 && (
+      <p class="menor">
+        É a <Termo id="divida-ativa">dívida ativa da União</Termo>: impostos, contribuições ao INSS e FGTS que empresas {de} não
+        pagaram ao governo federal, cobrados pela Procuradoria-Geral da Fazenda Nacional.
+        {tipos.length > 0 && <> Por tipo: {tipos.map((t) => `${/^[A-Z]{2}/.test(t.nome) ? t.nome : t.nome.charAt(0).toLowerCase() + t.nome.slice(1)}, ${moedaCurta(t.valor)}`).join("; ")}.</>}
+        {" "}Na barra, a situação da dívida: {situacoes.map((x) => `${x.nome}, ${moedaCurta(x.valor)}`).join("; ")}.
+        {" "}"De empresas fechadas" é a dívida de empresas que já fecharam ou estão inativas no cadastro da Receita. No país, a maior
+        parte da dívida ativa não volta: o Tesouro dá como perdidos R$ 2,7 trilhões dos R$ 3,4 trilhões inscritos e espera recuperar
+        R$ 778 bilhões em 15 anos. Em 2025, a Procuradoria recuperou R$ 66,1 bilhões.
+      </p>
+    )}
+    {d.pessoasUf.n > 0 && (
+      <p class="menor">
+        Pessoas também devem, mas a lista não diz a cidade delas: no estado {deUf(cidade.uf)}, são{" "}
+        {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Ninguém aparece pelo nome.
+      </p>
+    )}
+    {d.maiores.length > 0 && (
+      <p class="menor">
+        Estar na lista não quer dizer que a empresa ou o órgão agiu de má-fé nem que a dívida é definitiva: parte está parcelada, garantida
+        por penhora ou depósito ou sendo discutida na Justiça. Ao lado de cada nome está a situação da maior parte da dívida.
+      </p>
+    )}
+    <p class="fonte">
+      Fonte: {d.fonte}. Posição de {mesPorExtenso(d.posicao)}. Cada dívida conta na cidade do estabelecimento devedor. Empresários
+      individuais, MEIs e produtores rurais com CNPJ entram nas somas, mas não pelo nome, porque o nome deles é o de uma pessoa. Perdas: Tesouro Nacional,
+      Relatório de Riscos Fiscais da União (8ª edição, 2026); recuperação: PGFN, resultados de 2025.
+    </p>
+  </section>
+)}
+
+{!cartao && d && (
   <section class="divida-ativa">
     <div class="texto">
       <h2>O que se deve ao governo federal</h2>
@@ -108,6 +201,7 @@ const tipos = d?.tipos.filter((t) => t.valor >= 1) ?? [];
 )}
 
 <style>
+  .cc-x-nome { overflow-wrap: anywhere; }
   .divida-ativa { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; }
   .texto { grid-column: span 5; display: flex; flex-direction: column; gap: 12px; }
   .texto h2 { font-size: 34px; }

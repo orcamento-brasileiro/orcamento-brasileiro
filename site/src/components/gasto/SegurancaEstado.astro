@@ -21,8 +21,10 @@ interface Props {
   esfera?: "uf" | "mun";
   /** "das cidades com mais de 500 mil habitantes"; o padrão é "dos estados" */
   grupo?: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { estado: e, quem, onde, esfera = "uf", grupo = "dos estados" } = Astro.props;
+const { estado: e, quem, onde, esfera = "uf", grupo = "dos estados", cartao = false } = Astro.props;
 const h = homicidiosDe(e, esfera);
 const ehDF = e.ibge === 53;
 const mun = esfera === "mun";
@@ -35,9 +37,82 @@ const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const frente = h && h.mediana !== null && !ehDF ? h.taxa / h.mediana - 1 : null;
 const muitasIndeterminadas = h ? h.indeterminadas > h.homicidios * 0.4 : false;
+// O cartão: a coluna do grupo (cidades parecidas ou estados) só aparece com grupo e mediana; no DF, nunca.
+const comGrupo = !ehDF && !!grupo && h?.mediana != null;
+const rotuloGrupo = grupo.includes("parecidas") ? "Parecidas" : mun ? "Cidades" : "Estados";
+const frenteTexto = frente === null || !comGrupo
+  ? null
+  : Math.abs(frente) < 0.05
+    ? `perto da mediana ${grupo}`
+    : `${nf0.format(Math.abs(frente) * 100)}% ${frente > 0 ? "acima" : "abaixo"} da mediana ${grupo}`;
+const maxSerie = h ? Math.max(...h.serie.map((p) => p.valor)) || 1 : 1;
+const nfSerie = h?.serieEmTaxa ? nf1 : nf0;
+const temMarca = h ? h.serie.some((p) => p.marca) : false;
 ---
 
-{h && (
+{cartao && h && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {h.ano}, <strong>{nf0.format(h.homicidios)} {h.homicidios === 1 ? "morador" : "moradores"}</strong> {h.homicidios === 1 ? "foi vítima" : "foram vítimas"} de homicídio:{" "}
+      <strong>{nf1.format(h.taxa)} a cada 100 mil</strong>{frenteTexto && <>, {frenteTexto}</>}.
+    </p>
+    <table class:list={["cc-qd", comGrupo && h.brasil !== null && "c4"]}>
+      <thead>
+        <tr>
+          <th scope="col">A cada 100 mil moradores</th>
+          <th scope="col">Aqui</th>
+          {comGrupo && <th scope="col">{rotuloGrupo}</th>}
+          {h.brasil !== null && <th scope="col">Brasil</th>}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Homicídios, {h.ano}{h.policia > 0 && <small>{nf0.format(h.policia)} em {h.policia === 1 ? "ação" : "ações"} da polícia</small>}</th>
+          <td class="aq">{nf1.format(h.taxa)}</td>
+          {comGrupo && <td>{nf1.format(h.mediana ?? 0)}</td>}
+          {h.brasil !== null && <td>{nf1.format(h.brasil)}</td>}
+        </tr>
+      </tbody>
+    </table>
+    {muitasIndeterminadas && (
+      <p class="cc-aviso">
+        Além dos homicídios, {nf0.format(h.indeterminadas)} mortes violentas ficaram sem causa definida: não se sabe se foi homicídio, acidente ou suicídio.
+        Aqui elas são muitas, então parte dos homicídios pode não estar sendo contada.
+      </p>
+    )}
+    {h.serie.length > 1 && (
+      <div>
+        <p class="cc-cols-t">{h.serieEmTaxa ? "Ano a ano, a cada 100 mil" : "Homicídios por ano (número de mortes)"}</p>
+        <div class="cc-cols" role="img" aria-label={`${h.serieEmTaxa ? "Homicídios a cada 100 mil moradores" : "Homicídios"}, ano a ano: ${h.serie.map((p) => `${p.ano}, ${nfSerie.format(p.valor)}`).join("; ")}`}>
+          {h.serie.map((p) => (
+            <div><b>{nfSerie.format(p.valor)}</b><i style={`height:${Math.round((p.valor / maxSerie) * 100)}px`}></i><span>{String(p.ano).slice(2)}{p.marca && "†"}</span></div>
+          ))}
+        </div>
+      </div>
+    )}
+    <p class="cc-mi">
+      {temMarca && <>† Ano com mais mortes violentas sem causa definida do que homicídios: parte dos homicídios não foi contada, e o número real deve ser maior. </>}
+      {mun
+        ? <>A polícia é do governo do estado{porHab !== null ? <>; a prefeitura gasta {porPessoa(porHab)} por morador em segurança.</> : "."}</>
+        : ehDF
+        ? <>As polícias do Distrito Federal são pagas em grande parte pela União{porHab !== null && <>; o governo do DF gasta {porPessoa(porHab)} por morador em segurança</>}.</>
+        : porHab !== null && <>O governo do estado, que paga as polícias, gasta {porPessoa(porHab)} por morador em segurança: <a href="#areas">veja em que o estado gasta</a>.</>}
+    </p>
+    <p class="menor">
+      {!muitasIndeterminadas && <>Além dos homicídios, {nf0.format(h.indeterminadas)} mortes violentas ficaram sem causa definida: não se sabe se foi homicídio, acidente ou suicídio. </>}
+      {mun
+        ? <>A segurança pública é tarefa principal do governo {deUf(e.uf)}, que paga as polícias militar e civil; a prefeitura pode manter uma guarda municipal e gastar com iluminação e prevenção. Numa cidade, o número de um ano muda bastante: veja a série.</>
+        : ehDF
+        ? <>No Distrito Federal, as polícias são pagas em grande parte pela União (Fundo Constitucional do DF), por isso o gasto do governo local parece baixo.</>
+        : <>A segurança pública é tarefa principal dos estados (polícias militar e civil), mas a União e as prefeituras também gastam nela.</>} O número de mortes depende de muito mais que o gasto; os dois aparecem juntos para você comparar.
+      {porHab !== null && <> Em {e.ano}, {quem} gastou {moedaCurta(gasto)} em segurança pública{total > 0 && gasto / total >= 0.001 && <>, {pct(gasto / total)} de tudo o que gastou</>}{medGasto !== null && comGrupo && <>; a mediana {grupo} é {porPessoa(medGasto)} por morador</>}.</>}
+      {comGrupo && <> "{rotuloGrupo}" é a mediana {grupo}.</>}
+    </p>
+    <p class="fonte">Fonte: {h.fonte}, {h.ano}. Homicídios: agressões e intervenções legais (CID-10 X85 a Y09, Y35 e Y36), pel{mun ? "a cidade" : "o estado"} onde a pessoa morava.{h.serieEmTaxa && <> Na série, a população de cada ano é a estimada pelo IBGE (o Censo em 2022); as estimativas até 2021, feitas antes do Censo, ficaram em muitos lugares acima da população real, o que deixa a taxa desses anos um pouco mais baixa.</>}</p>
+  </section>
+)}
+
+{!cartao && h && (
   <section class="seguranca">
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>

@@ -11,8 +11,10 @@ import { gastoFederalEm } from "../../lib/gasto-federal";
 
 interface Props {
   cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade } = Astro.props;
+const { cidade, cartao = false } = Astro.props;
 const g = await gastoFederalEm(cidade);
 const ehDF = cidade.ibge === 53;
 const onde = ehDF ? "no Distrito Federal" : `em ${cidade.nome}`;
@@ -21,9 +23,74 @@ const b = g?.brasil;
 // Brasília mais as folhas centrais sem cidade no cadastro: o que fica na sede.
 const naSede = b ? (b.brasilia + b.sem_cidade) / b.total : 0;
 const nomes = g?.orgaos.slice(0, 2).map((o) => o.nome) ?? [];
+// O cartão: as partes do gasto numa barra dividida, com as mesmas cores das barras.
+const fatias = g ? g.partes.map((p, k) => ({ ...p, cor: corDaRampa(Math.min(1, k / 2)) })) : [];
 ---
 
-{g && b && (
+{cartao && g && b && (
+  <section class="cc">
+    {g.total > 0 ? (
+      <>
+        <p class="cc-resp">
+          Além dos repasses, <strong>{moedaExtenso(g.total)}</strong> em {g.ano}, {porPessoa(g.total / cidade.pop)} por morador, com{" "}
+          {g.unidades === 1 ? "a unidade federal" : `as ${g.unidades} unidades federais`} {ehDF ? "aqui" : "na cidade"}.
+        </p>
+        {g.orgaos.length > 0 && (
+          <ul class="cc-ls" data-lista-longa="Ver os {n} órgãos" data-mostra="3">
+            {g.orgaos.map((o) => <li><span>{o.nome}</span><strong title={moedaCompleta(o.valor)}>{moedaCurta(o.valor)}</strong></li>)}
+          </ul>
+        )}
+        {g.folhaCentral > 0.05 * g.total && (
+          <p class="cc-mi">
+            {moedaExtenso(g.folhaCentral)} disso é folha de pagamento que unidades daqui pagam a servidores e militares de outras cidades.
+          </p>
+        )}
+        <p class="menor">
+          São os gastos das unidades federais com endereço {onde}, além do que a União repassa {ehDF ? "ao governo do DF" : "à prefeitura e ao estado"}:
+          salários de servidores, contas do dia a dia e obras.
+          {fatias.length > 0 && <> Por tipo: {fatias.map((f) => `${f.nome.toLowerCase()}, ${moedaCurta(f.valor)} (${pct(f.valor / g.total)})`).join("; ")}.</>}
+          {gastoDaPrefeitura > 0 && <> Para comparar, {ehDF ? "o governo do DF" : "a prefeitura"} gastou {moedaExtenso(gastoDaPrefeitura)} no mesmo ano.</>}
+        </p>
+        <p class="menor">
+          {ehDF ? (
+            <>
+              Brasília concentra {pct(b.brasilia / b.total)} de todo o gasto direto federal do país porque o gasto fica
+              registrado na cidade da unidade que paga, e as sedes estão aqui: a folha do Exército, da Polícia Federal, da
+              Receita e do INSS, os remédios e vacinas comprados pelo Ministério da Saúde e as obras do DNIT saem daqui para
+              o país todo. Também entra o Fundo Constitucional do DF, que paga a polícia e parte da saúde e da educação do DF.
+            </>
+          ) : (
+            <>
+              O gasto fica registrado na cidade da unidade que paga, e muitas pagam de longe: a folha da Polícia Federal, da
+              Receita e do INSS, os remédios e vacinas comprados pelo Ministério da Saúde e as obras do DNIT saem de Brasília,
+              onde está {pct(naSede)} de todo o gasto direto federal. Universidades e institutos federais pagam os próprios
+              servidores e aparecem inteiros na cidade da reitoria, mesmo quando têm campus em outras.
+            </>
+          )}
+        </p>
+      </>
+    ) : (
+      <>
+        <p class="cc-resp">
+          <strong>Nenhuma unidade federal</strong> tem endereço {onde}; o que a União gasta aqui fica registrado em outra cidade.
+        </p>
+        <p class="cc-mi">
+          O que a União gasta aqui (uma agência do INSS, um campus de instituto federal) fica registrado na cidade da unidade
+          que paga, em geral a capital ou Brasília, onde está {pct(naSede)} de todo o gasto direto federal.
+        </p>
+        <p class="menor">A cidade de cada unidade vem do cadastro do Compras.gov.br.</p>
+      </>
+    )}
+    <p class="fonte">
+      Fonte: {g.fonte}, {g.ano}. Valor pago no ano, com restos a pagar. Só o Poder Executivo: a Justiça Federal e o Congresso
+      não estão nesse arquivo. Não entram os repasses (veja a camada "Dinheiro federal" do <a href="/mapa/">mapa</a>), as
+      aposentadorias e benefícios do INSS, o BPC, o Bolsa Família e o seguro-desemprego (que seguem quem recebe),
+      aposentadorias e pensões de servidores, nem a dívida.
+    </p>
+  </section>
+)}
+
+{!cartao && g && b && (
   <section class="federal">
     <div class="texto">
       <h2>O que o governo federal gastou aqui</h2>

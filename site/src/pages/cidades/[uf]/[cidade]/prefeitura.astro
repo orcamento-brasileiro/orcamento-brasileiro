@@ -1,0 +1,16 @@
+---
+/** A página da cidade, aba "A prefeitura". O desenho está em components/PaginaCidade.astro. O DF não tem esta aba. */
+import PaginaCidade from "../../../../components/PaginaCidade.astro";
+import { caminhoCidade, docCidades, type Cidade } from "../../../../lib/cidades";
+
+export function getStaticPaths() {
+  return (docCidades?.cidades ?? []).filter((c) => c.ibge !== 53).map((c) => {
+    const [, , uf, cidade] = caminhoCidade(c).split("/");
+    return { params: { uf, cidade }, props: { c } };
+  });
+}
+
+const { c } = Astro.props as { c: Cidade };
+---
+
+<PaginaCidade c={c} aba="prefeitura" />

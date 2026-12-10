@@ -17,15 +17,58 @@ interface Props {
   deOnde: string;
   /** "das cidades de 100 a 500 mil habitantes"; null sem comparação */
   grupo: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade: c, deOnde, grupo, esfera = "mun" } = Astro.props;
+const { cidade: c, deOnde, grupo, esfera = "mun", cartao = false } = Astro.props;
 const ir = irMoradoresDe(c, esfera);
 const comparaveis = esfera === "uf" ? "Mediana dos estados" : "Cidades parecidas";
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const frente = ir && ir.mediana ? ir.porHab / ir.mediana - 1 : null;
 ---
 
-{ir && (
+{cartao && ir && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {ir.ano}, <strong>{moedaExtenso(ir.valor)}</strong>, ou <strong>{porPessoa(ir.porHab)} por morador</strong>{ir.mediana !== null && grupo && frente !== null ? (
+        frente >= 1
+          ? <>: {nf1.format(frente + 1)} vezes a mediana {grupo}.</>
+          : Math.abs(frente) >= 0.05
+          ? <>: {nf0.format(Math.abs(frente) * 100)}% {frente > 0 ? "acima" : "abaixo"} da mediana {grupo}.</>
+          : <>, perto da mediana {grupo}.</>
+      ) : "."}
+    </p>
+    <table class="cc-qd">
+      <thead><tr><th scope="col">Por morador, {ir.ano}</th><th scope="col">Aqui</th>{ir.mediana !== null && grupo && <th scope="col">{esfera === "uf" ? "Estados" : "Parecidas"}</th>}</tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Imposto de renda<small>{nf0.format(ir.declarantes)} declarantes · {moedaExtenso(ir.valor)} no total</small></th>
+          <td class="aq">{porPessoa(ir.porHab)}</td>
+          {ir.mediana !== null && grupo && <td>{porPessoa(ir.mediana)}</td>}
+        </tr>
+      </tbody>
+    </table>
+    {esfera === "uf" ? (
+      <p class="menor">
+        É o imposto descontado do salário mais o pago na declaração, menos o que voltou na restituição, somando as
+        declarações de quem mora em cada cidade do estado. A arrecadação federal que a Receita registra em cada estado
+        conta o imposto onde fica a sede da empresa que o recolheu, e por isso os estados com sedes de grandes empresas,
+        como São Paulo e o Distrito Federal, aparecem lá bem mais altos. Não inclui INSS nem impostos embutidos nas compras.
+      </p>
+    ) : (
+      <p class="menor">
+        É o imposto descontado do salário mais o pago na declaração, menos o que voltou na restituição, contado pela cidade
+        onde a pessoa mora, onde quer que ela trabalhe. A arrecadação federal que a Receita registra em cada cidade conta o
+        imposto onde fica a empresa que o recolheu. Por isso, numa cidade onde muita gente trabalha fora, este número é bem
+        maior que o imposto de renda registrado nela. Não inclui INSS nem impostos embutidos nas compras.
+      </p>
+    )}
+    <p class="fonte">Fonte: {ir.fonte}, ano-calendário {ir.ano}{esfera === "uf" && ", somando as cidades do estado"}.</p>
+  </section>
+)}
+
+{!cartao && ir && (
   <section class="ir-moradores">
     <div class="texto">
       <span class="sobretitulo">O que sai daqui</span>

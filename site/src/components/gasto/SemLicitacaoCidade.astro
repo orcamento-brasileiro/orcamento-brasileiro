@@ -16,8 +16,10 @@ interface Props {
   quem: string;
   /** "de 100 a 500 mil moradores", "com até 5 mil moradores"; null sem faixa. */
   faixa: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, quem, faixa } = Astro.props;
+const { cidade, quem, faixa, cartao = false } = Astro.props;
 const l = licitacaoDe(cidade);
 
 const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj", "sus", "ti"]);
@@ -40,12 +42,85 @@ const linhas = l ? [
   { nome: "Inexigibilidade", termo: "inexigibilidade", explica: "sem licitação", v: l.inexigivel, tipo: "sem" },
   { nome: "Não informado", explica: "a prefeitura não disse como comprou", v: l.naoInformado, tipo: "nada" },
 ] : [];
+// No cartão: cinco fatias, como no desenho aprovado (as licitações que não são pregão numa só) e a comparação.
+const fatias = l ? [
+  { nome: "Pregão", termo: "pregao", v: l.pregao, cor: "var(--verde)" },
+  { nome: "Outras licitações", termo: undefined, v: l.concorrencia + l.outrasLicitacoes, cor: "#a9cdb4" },
+  { nome: "Dispensa", termo: "dispensa", v: l.dispensa, cor: "#b45309" },
+  { nome: "Inexigibilidade", termo: "inexigibilidade", v: l.inexigivel, cor: "#e0a56a" },
+  { nome: "Não informou", termo: undefined, v: l.naoInformado, cor: "#ddd5c3" },
+] : [];
+const comComum = !!(l?.comum && faixa);
+const UF = cidade.uf.toUpperCase();
 const maior = Math.max(...linhas.map((x) => x.v), 1);
 const como = (x: { dispensa: number; inexigivel: number }) =>
   x.dispensa && x.inexigivel ? `dispensa (${moedaCurta(x.dispensa)}) e inexigibilidade (${moedaCurta(x.inexigivel)})` : x.dispensa ? "dispensa" : "inexigibilidade";
 ---
 
-{l && (
+{cartao && l && (
+  <section class="cc">
+    <p class="cc-resp">
+      <strong>{deCada100(sem)} de cada R$ 100</strong> pagos a fornecedores em {l.ano}
+      {l.comum && faixa ? <>, {Math.round(sem * 100) < Math.round(l.comum.valor * 100) ? "menos que" : Math.round(sem * 100) > Math.round(l.comum.valor * 100) ? "mais que" : "o mesmo que"} o comum nas cidades parecidas de {UF}</> : null}.
+      {incerto && <> Mas em <strong>{deCada100(f(l.naoInformado))}</strong> a prefeitura não disse ao Tribunal de Contas como comprou.</>}
+    </p>
+    <table class="cc-qd">
+      <thead><tr><th scope="col">De cada R$ 100 a fornecedores</th><th scope="col">Aqui</th>{comComum && <th scope="col">Parecidas de {UF}</th>}</tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sem licitação<small>dispensa e inexigibilidade</small></th>
+          <td class="aq">{deCada100(sem)}</td>
+          {comComum && <td>{deCada100(l.comum?.valor ?? 0)}</td>}
+        </tr>
+        {l.naoInformado > 0 && (
+          <tr>
+            <th scope="row">Não informou como comprou</th>
+            <td class="aq">{deCada100(f(l.naoInformado))}</td>
+            {comComum && <td>—</td>}
+          </tr>
+        )}
+      </tbody>
+    </table>
+    <div class="cc-seg" role="img" aria-label={fatias.map((x) => `${x.nome}: ${deCada100(f(x.v))} de cada R$ 100`).join("; ")}>
+      {fatias.map((x) => <span style={`width:${f(x.v) * 100}%;background:${x.cor}`}></span>)}
+    </div>
+    <ul class="cc-ls">
+      {fatias.filter((x) => x.v > 0).map((x) => (
+        <li><span title={moedaCurta(x.v)}><i class="cc-cor" style={`background:${x.cor}`}></i>{x.termo ? <Termo id={x.termo}>{x.nome}</Termo> : x.nome}</span><strong>{deCada100(f(x.v))}</strong></li>
+      ))}
+    </ul>
+    {l.semLicitacao.length > 0 && (
+      <div class="cc-lista" data-titulo="Quem mais recebeu sem licitação">
+        <p class="cc-ctx">{deCada100(sem)} de cada R$ 100 pagos a fornecedores em {l.ano} {Math.round(sem * 100) <= 1 ? "foi" : "foram"} sem licitação.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="8">
+          {l.semLicitacao.map((x) => (
+            <li>
+              <div>
+                <a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos desta empresa publicados no PNCP">{empresa(x.nome) || `CNPJ ${x.cnpj}`}</a>
+                <small>{como(x)}</small>
+              </div>
+              <strong>{moedaCurta(x.dispensa + x.inexigivel)}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+    <p class="menor">
+      <strong>A lei diz</strong> (Lei 14.133/2021, arts. 74 e 75) que a prefeitura pode comprar sem disputa em casos previstos.
+      Dispensa é quando a lei deixa de exigir a disputa, como em compras pequenas ou emergências. Inexigibilidade é quando
+      não há como competir, como um fornecedor único ou um artista contratado para um show.
+    </p>
+    <p class="menor">
+      Só conta o que foi pago a fornecedores em {l.ano} ({moedaExtenso(l.fornecedores)}). A modalidade é a que a própria prefeitura informa ao Tribunal de Contas
+      em cada pagamento. Outras licitações: concorrência ({deCada100(f(l.concorrencia))}), tomada de preços, convite, bolsa eletrônica e RDC.
+      “Não informou” inclui contas de luz e água, contratos com organizações sociais de saúde e tarifas.
+      A coluna "Parecidas de {UF}" é o comum (a mediana) nas cidades do estado {faixa ?? "da mesma faixa de população"}{l.comum ? ` (${l.comum.n} cidades)` : ""}.
+    </p>
+    <p class="fonte">Fonte: {l.fonte}, valores pagos em {l.ano} pelas unidades do município.</p>
+  </section>
+)}
+
+{!cartao && l && (
   <section class="sem-licitacao">
     <div class="texto">
       <span class="sobretitulo">Sem licitação</span>

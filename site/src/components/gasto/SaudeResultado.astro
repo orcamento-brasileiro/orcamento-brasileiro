@@ -19,8 +19,10 @@ interface Props {
   grupo: string | null;
   /** "em Fortaleza", "no Ceará" */
   onde: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ente, esfera, quem, grupo, onde } = Astro.props;
+const { ente, esfera, quem, grupo, onde, cartao = false } = Astro.props;
 const m = mortalidadeDe(ente, esfera);
 const gasto = ente.f?.["10"]?.[0] ?? 0;
 const porHab = gasto > 0 ? gasto / ente.pop : null;
@@ -30,9 +32,81 @@ const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const anos = m ? (m.anos.length > 1 ? `${m.anos.slice(0, -1).join(", ")} e ${m.anos.at(-1)}` : `${m.anos[0]}`) : "";
 const frente = m && m.taxa !== null && m.mediana !== null ? m.taxa / m.mediana - 1 : null;
+// No cartão: a coluna do grupo (cidades parecidas ou estados) só aparece quando há grupo de comparação.
+const medGastoVista = medGasto !== null && grupo ? medGasto : null;
+const comGrupo = !!grupo;
+const rotuloGrupo = esfera === "uf" ? "Estados" : "Parecidas";
+const maxSerie = m ? Math.max(...m.serie.map((p) => p.valor)) || 1 : 1;
+// "10% abaixo das cidades parecidas", "perto da mediana dos estados"…
+const frenteTexto = frente === null || !grupo
+  ? null
+  : Math.abs(frente) < 0.05
+    ? `perto da mediana ${esfera === "uf" ? "dos estados" : "das cidades parecidas"}`
+    : `${nf0.format(Math.abs(frente) * 100)}% ${frente > 0 ? "acima" : "abaixo"} ${esfera === "uf" ? "da mediana dos estados" : "das cidades parecidas"}`;
 ---
 
-{m && (
+{cartao && m && (
+  <section class="cc">
+    {m.taxa !== null ? (
+      <p class="cc-resp">
+        Em {anos}, morreram <strong>{nf0.format(m.obitos)} {m.obitos === 1 ? "bebê" : "bebês"}</strong> de mães que moram {onde}:{" "}
+        <strong>{nf1.format(m.taxa)} a cada mil nascidos</strong>{frenteTexto && <>, {frenteTexto}</>}.
+      </p>
+    ) : (
+      <p class="cc-resp">
+        Em {anos}, nasceram {nf0.format(m.nascidos)} bebês de mães que moram {onde} e <strong>{m.obitos === 0 ? "nenhum morreu" : m.obitos === 1 ? "1 morreu" : `${nf0.format(m.obitos)} morreram`}</strong> antes
+        de completar 1 ano. Com menos de {NASCIDOS_MINIMO} nascimentos, a taxa muda muito de um ano para outro e não é comparada.
+      </p>
+    )}
+    {m.taxa !== null && (
+      <table class:list={["cc-qd", comGrupo && m.brasil !== null && "c4"]}>
+        <thead>
+          <tr>
+            <th scope="col">A cada mil nascidos</th>
+            <th scope="col">Aqui</th>
+            {comGrupo && <th scope="col">{rotuloGrupo}</th>}
+            {m.brasil !== null && <th scope="col">Brasil</th>}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Mortes antes de 1 ano<small>{anos} · {nf0.format(m.nascidos)} nascidos</small></th>
+            <td class="aq">{nf1.format(m.taxa)}</td>
+            {comGrupo && <td>{m.mediana === null ? "—" : nf1.format(m.mediana)}</td>}
+            {m.brasil !== null && <td>{nf1.format(m.brasil)}</td>}
+          </tr>
+        </tbody>
+      </table>
+    )}
+    {m.taxa !== null && m.serie.length > 1 && (
+      <div>
+        <p class="cc-cols-t">Ano a ano, a cada mil nascidos</p>
+        <div class="cc-cols" role="img" aria-label={`Mortes antes de 1 ano a cada mil nascidos, ano a ano: ${m.serie.map((p) => `${p.ano}${p.preliminar ? " (preliminar)" : ""}, ${nf1.format(p.valor)}`).join("; ")}`}>
+          {m.serie.map((p) => (
+            <div><b>{nf1.format(p.valor)}</b><i style={`height:${Math.round((p.valor / maxSerie) * 100)}px`}></i><span>{String(p.ano).slice(2)}{p.preliminar && "*"}</span></div>
+          ))}
+        </div>
+      </div>
+    )}
+    {((m.taxa !== null && m.serie.some((p) => p.preliminar)) || porHab !== null) && (
+      <p class="cc-mi">
+        {m.taxa !== null && m.serie.some((p) => p.preliminar) && <>* Dados preliminares.{porHab !== null && " "}</>}
+        {porHab !== null && <>{esfera === "uf" ? "O governo do estado" : "A prefeitura"} gasta {porPessoa(porHab)} por morador em saúde: <a href={esfera === "uf" ? "#areas" : "prefeitura/#areas"}>{esfera === "uf" ? "veja em que o estado gasta" : "veja em A prefeitura"}</a>.</>}
+      </p>
+    )}
+    <p class="menor">
+      Mortalidade infantil é a parte dos bebês que morrem antes de 1 ano. Depende do pré-natal, do parto e do atendimento
+      no primeiro ano, mas também de saneamento e renda. Por isso o gasto e a mortalidade aparecem juntos para você comparar;
+      um não explica o outro sozinho. {esfera === "mun" ? "A saúde da cidade também é paga pelo governo do estado e pela União (SUS)." : "A saúde no estado também é paga pelas prefeituras e pela União (SUS)."}
+      {porHab !== null && <> Em {ente.ano}, {quem} gastou {moedaCurta(gasto)} em saúde{total > 0 && <>, {pct(gasto / total)} de tudo o que gastou</>}{medGastoVista !== null && <>; a mediana {grupo} é {porPessoa(medGastoVista)} por morador</>}.</>}
+      {" "}Os números do quadro somam {anos} para a taxa variar menos; os dados de {m.anos.join(" e ")} ainda são preliminares.
+      {comGrupo && <> "{rotuloGrupo}" é a mediana {grupo}.</>}
+    </p>
+    <p class="fonte">Fonte: {m.fonte}{m.serie.length > 1 && <>; a série vai de {m.serie[0].ano} a {m.serie.at(-1)!.ano}</>}.</p>
+  </section>
+)}
+
+{!cartao && m && (
   <section class="saude">
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>

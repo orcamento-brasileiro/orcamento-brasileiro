@@ -18,8 +18,10 @@ interface Props {
   quem: string;
   /** "de 100 a 500 mil moradores", "com até 5 mil moradores"; null sem faixa. */
   faixa: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, quem, faixa } = Astro.props;
+const { cidade, quem, faixa, cartao = false } = Astro.props;
 const o = origemDoDinheiroDe(cidade);
 
 const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj", "sus", "ti"]);
@@ -53,10 +55,76 @@ const partesDeFora = [
   ...deFora.filter((x) => !miudas.includes(x)).map((x) => `${de100(x.v)} ${DE[x.id]}`),
   ...(miudas.length ? [`menos de R$ 1 ${juntar(miudas.map((x) => DE[x.id]))}`] : []),
 ];
+// As mesmas cores dos quadradinhos, para a barra dividida do cartão.
+const COR: Record<string, string> = { caixa: "var(--verde, #0e6b3b)", fundeb: "#7fb894", uniao: "#1d4ed8", estado: "#c2410c", emenda: "#e0b400", credito: "#6b21a8", outras: "var(--texto-4)" };
+// No cartão, o nome curto de cada fatia (o desenho aprovado em 10/12).
+const CURTO: Record<string, string> = { caixa: "Dinheiro livre", fundeb: "Fundeb", uniao: "Governo federal", estado: "Estado", emenda: "Emendas", credito: "Empréstimos", outras: "Outras" };
 const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias.map((y) => y.v))[i]} ${x.nome.toLowerCase()}`).join(", ")}`;
 ---
 
-{o && (
+{cartao && o && (
+  <section class="cc">
+    <p class="cc-resp">
+      De cada R$ 100 pagos em {o.ano}, <strong>{de100(o.caixa)} {Math.round((o.caixa / o.pago) * 100) === 1 ? "era" : "eram"} dinheiro livre da prefeitura</strong>: os impostos dela e a
+      parte do ICMS, do IPVA e do FPM que a lei manda repassar.{fora > 0 && <> Os outros {de100(fora)} chegaram já com destino certo.</>}
+    </p>
+    <table class="cc-qd">
+      <thead><tr><th scope="col">De cada R$ 100 pagos, {o.ano}</th><th scope="col">Aqui</th>{o.comum && <th scope="col">Parecidas de {cidade.uf}</th>}</tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Dinheiro livre<small>impostos dela (IPTU, ISS) e repasses obrigatórios</small></th>
+          <td class="aq">{de100(o.caixa)}</td>
+          {o.comum && <td>{deCada100(o.comum.valor)}</td>}
+        </tr>
+        <tr>
+          <th scope="row">Com destino certo<small>Fundeb, programas federais e estaduais, emendas, empréstimos</small></th>
+          <td class="aq">{de100(fora)}</td>
+          {o.comum && <td>{deCada100(1 - o.comum.valor)}</td>}
+        </tr>
+      </tbody>
+    </table>
+    <div class="cc-seg" role="img" aria-label={`De cada R$ 100 pagos em ${o.ano}: ${fatias.filter((x) => x.v > 0).map((x) => `${CURTO[x.id]}, ${de100(x.v)}`).join("; ")}`}>
+      {fatias.filter((x) => x.v > 0).map((x) => <span style={`width:${(x.v / o.pago) * 100}%;background:${COR[x.id]}`} title={`${CURTO[x.id]}: ${de100(x.v)} de cada R$ 100 (${moedaCurta(x.v)})`}></span>)}
+    </div>
+    <div class="cc-leg">
+      {fatias.filter((x) => x.v > 0).map((x) => <span><i style={`background:${COR[x.id]}`}></i>{CURTO[x.id]} · {de100(x.v)}</span>)}
+    </div>
+    {o.deEmenda.length > 0 && (
+      <div class="cc-lista" data-titulo="Quem recebeu o dinheiro das emendas">
+        <p class="cc-ctx">{moedaExtenso(emendas)} de emendas pagas pela prefeitura em {o.ano}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="6">
+          {o.deEmenda.map((x) => (
+            <li>
+              <div><a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos desta empresa publicados no PNCP">{empresa(x.nome)}</a></div>
+              <strong>{moedaCurta(x.valor)}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+    <p class="menor">
+      “Dinheiro livre” é o que a prefeitura pode gastar no que quiser: os impostos que ela cobra (IPTU, ISS), a parte do ICMS, do
+      IPVA e do <Termo id="fpm">FPM</Termo> que a lei manda repassar a ela e o que os órgãos dela arrecadam. Não é dinheiro
+      guardado: é a origem do que ela pagou.{o.vereadores > 0 && <> Inclui {moedaExtenso(o.vereadores)} de emendas dos vereadores, que é dinheiro da própria prefeitura indicado pela Câmara.</>}
+      {" "}“Com destino certo” é o que chegou de fora para um uso definido:{" "}
+      {fatias.filter((x) => x.id !== "caixa").map((x) => `${x.id === "fundeb" ? x.nome : x.nome.toLowerCase()} (${x.explica}), ${x.v > 0 ? `${de100(x.v)}, ${moedaCurta(x.v)}` : `nada em ${o.ano}`}`).join("; ")}.
+    </p>
+    {o.deEmenda.length > 0 && (
+      <p class="menor">
+        Na lista, quem recebeu o dinheiro das emendas de deputados federais e senadores ({moedaCurta(o.emendasFederais)}) e de deputados
+        estaduais ({moedaCurta(o.emendasEstaduais)}). Quem mandou as emendas: <a href="#emendas">veja em Emendas</a>.
+      </p>
+    )}
+    <p class="menor">
+      Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
+      Contas em cada pagamento: a fonte do recurso e o código de aplicação, que diz, por exemplo, se o dinheiro é do Fundeb
+      ou de uma emenda da União. “Parecidas” é o comum entre as cidades do estado {faixa ?? "da mesma faixa de população"}{o.comum ? ` (${o.comum.n} cidades)` : ""}.
+    </p>
+    <p class="fonte">Fonte: {o.fonte}, valores pagos em {o.ano} pelas unidades do município.</p>
+  </section>
+)}
+
+{!cartao && o && (
   <section class="origem">
     <div class="texto">
       <span class="sobretitulo">Com que dinheiro</span>
@@ -149,6 +217,8 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
   .lista li strong { white-space: nowrap; }
   .lista .menor { margin: 8px 0 0; }
   .fonte { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--texto-3); }
+
+  /* Em cartão: o valor de cada fatia, "de cada R$ 100" em cima e o total embaixo. */
 
   @media (max-width: 900px) {
     .origem { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }

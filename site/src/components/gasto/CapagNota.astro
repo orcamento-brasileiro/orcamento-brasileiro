@@ -15,8 +15,10 @@ interface Props {
   quem: string;
   /** "das cidades de 100 a 500 mil habitantes"; para os estados, "dos estados" */
   grupo: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ente, esfera, quem, grupo } = Astro.props;
+const { ente, esfera, quem, grupo, cartao = false } = Astro.props;
 const c = capagDe(ente, esfera);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(v * 100)}%`;
@@ -35,9 +37,45 @@ const linhas: { titulo: string; texto: string; p: Parcial }[] = c
           : `sobrava em caixa, depois das contas de curto prazo, ${pct(c.liquidez.valor)} da receita` },
     ]
   : [];
+// "as cidades parecidas", "os estados": com quem a nota é comparada.
+const entre = grupo ? (esfera === "uf" ? "os estados" : `as cidades ${grupo.replace(/^das cidades /, "")}`) : null;
 ---
 
-{c && (
+{cartao && c && (
+  <section class="cc">
+    {c.nota ? (
+      <p class="cc-resp">
+        {c.anoBase ? <>Nas contas de {c.anoBase}</> : <>Na avaliação de {c.quando}</>}, <strong>nota {c.nota}</strong>:{" "}
+        {boa(c.nota)
+          ? <>{esfera === "uf" ? "o governo do estado" : "a prefeitura"} pode pegar empréstimo com a União como garantidora, o que deixa os juros mais baixos.</>
+          : <>{esfera === "uf" ? "o governo do estado" : "a prefeitura"} não pode pegar empréstimo com a União como garantidora.</>}
+      </p>
+    ) : (
+      <p class="cc-resp">
+        Na avaliação de {c.quando}, {esfera === "uf" ? "o governo do estado" : "a prefeitura"} <strong>ficou sem nota</strong>: faltaram dados entregues ao Tesouro para fazer a conta.
+      </p>
+    )}
+    <div class="cc-x-capag">
+      <span class:list={["cc-x-nota-letra", boa(c.nota) ? "boa" : c.nota ? "ruim" : "sem"]} aria-label={c.nota ? `Nota ${c.nota}` : "Sem nota"}>{c.nota ?? "—"}</span>
+      {c.boas !== null && grupo && (
+        <table class="cc-qd">
+          <thead><tr><th scope="col">{esfera === "uf" ? "Estados" : "Cidades parecidas"}</th><th scope="col">Quantas</th></tr></thead>
+          <tbody><tr><th scope="row">Com nota A ou B</th><td class="aq">{pct(c.boas)}</td></tr></tbody>
+        </table>
+      )}
+    </div>
+    {c.nota?.endsWith("+") && <p class="cc-mi">O "+" é um bônus pela boa qualidade das informações contábeis.</p>}
+    <p class="menor">
+      A nota, chamada <Termo id="capag" /> (capacidade de pagamento), junta três avaliações das contas, cada uma de A a C, e vai de A a D.
+      Com nota A ou B, {esfera === "uf" ? "o governo" : "a prefeitura"} pode pegar empréstimo com a União como garantidora; com C ou D, não.
+      {linhas.length > 0 && <> As três avaliações de {quem}, na versão de {c.quando}: {linhas.map((l, k) => `${l.titulo.toLowerCase()} ${l.p.nota ?? "sem nota"} (${l.texto})${k < linhas.length - 1 ? "; " : "."}`).join("")}</>}
+      {c.boas !== null && entre && <> A conta do quadro: entre {entre}, quantas têm nota A ou B.</>}
+    </p>
+    <p class="fonte">Fonte: {c.fonte}, versão de {c.quando}. O Tesouro avisa que o resultado é uma prévia e não vincula a decisão sobre cada empréstimo.</p>
+  </section>
+)}
+
+{!cartao && c && (
   <section class="capag">
     <div class="texto">
       <h2>A nota do Tesouro</h2>
@@ -96,7 +134,17 @@ const linhas: { titulo: string; texto: string; p: Parcial }[] = c
   .nsem { background: var(--regra); color: var(--tinta); }
   .fonte { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--texto-3); }
 
+  /* Em cartão: a letra grande, solta (laranja para C e D), ao lado do quadro das parecidas. */
+  .cc-x-capag { display: flex; gap: 28px; align-items: center; }
+  .cc-x-capag > .cc-qd { flex: 1; min-width: 0; }
+  .cc-x-capag .cc-qd thead th:first-child { width: 60%; }
+  .cc-x-nota-letra { flex: none; font-family: var(--serifa); font-size: 96px; font-weight: 700; line-height: 1; color: var(--verde); }
+  .cc-x-nota-letra.ruim { color: #b45309; }
+  .cc-x-nota-letra.sem { color: var(--texto-4, #8a8475); }
+
   @media (max-width: 900px) {
+    .cc-x-capag { gap: 18px; }
+    .cc-x-nota-letra { font-size: 72px; }
     .capag { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
     .texto h2 { font-size: 28px; }
     .letra { width: 72px; height: 72px; font-size: 40px; }

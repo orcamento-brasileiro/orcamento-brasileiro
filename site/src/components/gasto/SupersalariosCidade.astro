@@ -10,8 +10,12 @@ import { moedaExtenso } from "../../lib/formato";
 import { comparar, docMunicipios, fpmPerdido, mesExtenso, tetoDoMunicipio } from "../../lib/supersalarios";
 import type { Cidade } from "../../lib/cidades";
 
-interface Props { cidade: Cidade }
-const { cidade } = Astro.props;
+interface Props {
+  cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
+}
+const { cidade, cartao = false } = Astro.props;
 const f = fpmPerdido(cidade.ibge);
 const cmp = f ? comparar(f.perdido, cidade, "mun") : null;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -22,9 +26,74 @@ const valor = (v: number) => (v >= 1e6 ? moedaExtenso(v) : `R$ ${nf0.format(Math
 // Quem ganha mais que o prefeito (por enquanto, só as cidades da Paraíba).
 const m = tetoDoMunicipio(cidade.ibge);
 const dm = docMunicipios;
+const temTeto = !!(m && dm);
+const temFpm = !!(f && f.perdido >= 1000);
+const pctFpm = f ? `${nf2.format((f.perdido / f.recebido) * 100)}%` : "";
 ---
 
-{m && dm && (
+{cartao && (temTeto || temFpm) && (
+  <section class="cc">
+    {m && dm && (
+      <>
+        <p class="cc-resp">
+          {m.acima !== null ? (
+            <>De {mesExtenso(dm.de)} a {mesExtenso(dm.ate)}, <strong>{nf0.format(m.acima)} dos {nf0.format(m.vinculos)} vínculos</strong> da prefeitura, da câmara e das autarquias
+            ganharam mais que o prefeito num mês típico{(m.procuradores ?? 0) > 0 && <> (contando {nf0.format(m.procuradores!)} {m.procuradores === 1 ? "procurador" : "procuradores"} acima do salário do desembargador)</>}, e o que passou
+            somou <strong>{valor(m.excesso ?? 0)}</strong> em {dm.meses} meses.</>
+          ) : m.algum ? (
+            <>De {mesExtenso(dm.de)} a {mesExtenso(dm.ate)}, <strong>menos de 5</strong> dos {nf0.format(m.vinculos)} vínculos da prefeitura, da câmara e das autarquias ganharam mais que o
+            prefeito num mês típico. Com tão pouca gente, o número exato não aparece, para não apontar ninguém.</>
+          ) : (
+            <>De {mesExtenso(dm.de)} a {mesExtenso(dm.ate)}, <strong>ninguém</strong> entre os {nf0.format(m.vinculos)} vínculos da prefeitura, da câmara e das autarquias ganhou mais que o prefeito num mês típico.</>
+          )}
+        </p>
+        <div class="cc-big cc-x-big">
+          <div><span>Salário do prefeito</span><strong>R$&nbsp;{nf0.format(m.prefeito)}</strong><small>por mês: é o teto na prefeitura</small></div>
+          <div><span>Ganharam mais que ele</span><strong>{m.acima !== null ? nf0.format(m.acima) : m.algum ? "menos de 5" : "ninguém"}</strong><small>de {nf0.format(m.vinculos)} vínculos, num mês típico</small></div>
+          {m.acima !== null && <div><span>O que passou do teto</span><strong>{valor(m.excesso ?? 0)}</strong><small>em {dm.meses} meses</small></div>}
+        </div>
+        <p class="cc-mi">
+          Na prefeitura, o <Termo id="teto-constitucional">teto</Termo> é o salário do prefeito: ninguém da prefeitura, da câmara ou das autarquias
+          da cidade deveria ganhar mais que ele. Os procuradores seguem o salário do desembargador, R$&nbsp;{nf0.format(dm.teto_procuradores)}.
+        </p>
+        <p class="cc-link"><a href="/supersalarios#prefeituras">As prefeituras da Paraíba →</a></p>
+        <p class="menor">
+          A folha do Tribunal de Contas traz um valor só por pessoa e mês, sem separar 13º, férias e indenizações: a conta usa o valor típico de
+          cada um (a mediana dos meses), sem os eleitos, os aposentados e os pensionistas. É um máximo, porque o valor típico pode trazer
+          indenizações que não entram no teto.
+        </p>
+      </>
+    )}
+    {f && temFpm && (
+      <>
+        {temTeto && <h4>Os salários acima do teto e o FPM</h4>}
+        <p class={temTeto ? "cc-mi" : "cc-resp"}>
+          <strong>Até {valor(f.perdido)} por ano</strong> de <Termo id="fpm">FPM</Termo>, {pctFpm} do que recebeu em {f.anoFpm}, porque a União
+          não desconta imposto de renda do que paga acima do teto a juízes e promotores.
+        </p>
+        <div class="cc-big">
+          <div><span>Por ano</span><strong>{valor(f.perdido)}</strong><small>{pctFpm} do FPM</small></div>
+          {cmp && cmp.alunos && cmp.porAluno && cmp.alunos >= 1 && (
+            <div><span>Daria para a escola de</span><strong>{nf0.format(Math.round(cmp.alunos))} {Math.round(cmp.alunos) === 1 ? "aluno" : "alunos"}</strong><small>a R$&nbsp;{nf0.format(cmp.porAluno)} cada</small></div>
+          )}
+        </div>
+        <p class="menor">
+          Juízes e promotores pagos pela União (Justiça Federal, do Trabalho e o Ministério Público da União) recebem, acima do{" "}
+          <Termo id="teto-constitucional">teto</Termo>, pagamentos chamados de <Termo id="verba-indenizatoria">indenização</Termo>, sem imposto de renda.
+          Se tudo fosse tributado como salário, a União teria descontado até {moedaExtenso(f.irUniao)} a mais em {f.ano}, e 25,5% disso iria
+          para as prefeituras pelo FPM: até {moedaExtenso(f.fpmPais)} no país. A parte de {cidade.nome} segue a mesma divisão do FPM que a
+          prefeitura recebeu em {f.anoFpm} ({moedaExtenso(f.recebido)}).
+          {cmp && cmp.alunos && cmp.porAluno && cmp.alunos >= 1 && <> Os alunos são os das escolas da prefeitura, ao gasto por aluno de {cmp.anoContas}{cmp.diasSaude && cmp.diasSaude >= 0.5 && <>; o mesmo valor paga {nf1d.format(cmp.diasSaude)} {cmp.diasSaude < 1.95 ? "dia" : "dias"} de toda a saúde da cidade</>}.</>}
+          {" "}"Até" porque a conta trata como salário também o que é indenização de verdade. O imposto que os estados deixam de descontar dos seus
+          próprios juízes e promotores não entra aqui: ele seria do estado, não é repartido com as prefeituras.{" "}
+          <a href="/supersalarios#custo">Quanto isso custa no país →</a>
+        </p>
+      </>
+    )}
+  </section>
+)}
+
+{!cartao && m && dm && (
   <section class="bloco-teto">
     <div class="texto">
       <h2>Mais que o prefeito</h2>
@@ -58,7 +127,7 @@ const dm = docMunicipios;
   </section>
 )}
 
-{f && f.perdido >= 1000 && (
+{!cartao && f && f.perdido >= 1000 && (
   <section class="bloco-teto">
     <div class="texto">
       <h2>Salários acima do teto e o FPM</h2>
@@ -87,6 +156,7 @@ const dm = docMunicipios;
 )}
 
 <style>
+  .cc-x-big strong { font-size: 24px; white-space: nowrap; }
   .bloco-teto { border-top: 2px solid var(--tinta); padding: 32px 0; }
   .texto { max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
   .texto h2 { font-size: 34px; }

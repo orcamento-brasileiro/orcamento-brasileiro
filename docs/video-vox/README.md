@@ -1,7 +1,8 @@
-# Teste: "Sua Cidade" de São Paulo no estilo Vox (10/12/2026)
+# "Sua Cidade" de São Paulo no estilo Vox (10/12/2026)
 
-Um trecho de ~21 s do vídeo de São Paulo (frase a, "Para onde foi o dinheiro…", e frase c, "De cada R$ 100…"),
-refeito em 1080×1920 com o estilo de mapa explicativo da skill **finn-vox-maps**. É só um teste: nada foi publicado.
+O vídeo de São Paulo inteiro (~80 s, frases a–h, a mesma narração do vídeo publicado), refeito em 1080×1920
+com o estilo de mapa explicativo da skill **finn-vox-maps**. Começou como teste de ~21 s (frases a e c,
+commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada foi publicado.
 
 ## De onde veio a skill
 
@@ -16,9 +17,9 @@ refeito em 1080×1920 com o estilo de mapa explicativo da skill **finn-vox-maps*
 
 | arquivo | o que faz |
 |---|---|
-| `prepara.py` | corta a narração real (voz Schedar) nas frases a + c, desloca os tempos do `tempos-sao-paulo.json`, copia `geo.js`, `dados.json` e o three.js para `cena/assets/`, confere os números das caixas |
-| `mapas-sp.json` | recortes dos mosaicos Esri: Brasil (z6), estado (z8), cidade (z11) e relevo (z11) |
-| `cena/sp-vox.html` | a cena: 7 cortes, `window.renderAtTime(t)` determinístico |
+| `prepara.py` | copia a narração real (voz Schedar) com folga até 79,8 s, passa os tempos do `tempos-sao-paulo.json` para `tempos.js`, tira um ponto de cada uma das 44 cidades da faixa (do `municipios.json` e `municipios.geojson` do site), copia `geo.js`, `dados.json` e o three.js para `cena/assets/`, confere os números das caixas |
+| `mapas-sp.json` | recortes dos mosaicos Esri: Brasil (z6), estado (z8), cidade (z11) e centro (z16, em volta do Edifício Matarazzo, sede da prefeitura) |
+| `cena/sp-vox.html` | a cena inteira: textos declarados no HTML (`data-in` = quando entra), câmera por quadros-chave, `window.renderAtTime(t)` determinístico |
 | `eventos-trilha.json` | folhas, toques e um grave baixo nos cortes, para a trilha da skill |
 | `mixa.sh` | mistura voz + trilha baixinha (com sidechain, como o `produzir.sh`) e a versão só com voz |
 | `render_vertical.mjs` | `--audit` (folha de 8 quadros) e o vídeo; `--gl swiftshader` para Linux sem GPU |
@@ -31,38 +32,43 @@ Fica fora do git: `skill/`, `cena/assets/` (mosaicos, foto, cópias dos dados) e
 python3 docs/video-vox/prepara.py
 python3 -I docs/video-vox/skill/scripts/stitch_maps.py --config docs/video-vox/mapas-sp.json --out docs/video-vox/cena/assets
 # foto: ver "Créditos" abaixo (baixada à mão do Wikimedia Commons para cena/assets/foto_sp.jpg)
-python3 -I docs/video-vox/skill/scripts/mix_vox_audio.py --vo docs/video-vox/saida/audio/narracao-ac.wav \
+python3 -I docs/video-vox/skill/scripts/mix_vox_audio.py --vo docs/video-vox/saida/audio/narracao.wav \
   --out docs/video-vox/saida/audio/trilha --pace 1.0 --pad 0 --events docs/video-vox/eventos-trilha.json
 docs/video-vox/mixa.sh
 node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html \
-  --audit 0.9,2.6,5.2,9.9,12.8,16.6,18.6,20.4 --out docs/video-vox/saida/audit-8-quadros.jpg
+  --audit 2.2,9.6,18.8,28.5,45.8,55.0,61.0,78.5 --out docs/video-vox/saida/audit-8-quadros.jpg
 node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html \
-  --audio docs/video-vox/saida/audio/mix-com-trilha.wav --duration 21.1 --out docs/video-vox/saida/sp-vox-com-trilha.mp4
+  --audio docs/video-vox/saida/audio/mix-com-trilha.wav --duration 79.8 --out docs/video-vox/saida/sp-vox-inteiro-com-trilha.mp4
 ```
 
 ## Os cortes
 
-| tempo | modo da skill | o que aparece | fala |
-|---|---|---|---|
-| 0–6,55 | A, satélite inclinado, **um plano só** | descida Brasil → estado → cidade (chega em 3,3 s); o contorno do estado acende e depois se apaga quando o da cidade acende; pino "São Paulo" e, sobre o mesmo mapa, "12,2 milhões de moradores" | frase a inteira |
-| 6,55–11 | C, foto + palavras | foto da cidade; "De cada R$ 100, R$ 22 educação, R$ 22 saúde" palavra por palavra | "De cada R$ 100…" |
-| 11–14,2 e 14,2–17,7 | A + caixas | satélite da cidade; a barra de R$ 100 se enche e entram as caixas | "R$ 14… R$ 11… R$ 9…" |
-| 17,7–21,1 | E, número grande | "O resto: R$ 22" sobre o satélite tingido de vermelho | "O resto se dividiu…" |
+| tempo | o que aparece | fala |
+|---|---|---|
+| 0–6,4 | descida contínua Brasil → estado → cidade; contorno do estado e depois o da cidade; pinos "São Paulo" e "12,2 milhões de moradores" | a |
+| 6,4–11,9 | a câmera segue descendo até o prédio da prefeitura (satélite z16); "recebeu R$ 112,3 bi", "gastou quase tudo", "sobraram R$ 75 milhões" | b |
+| 11,9–15 | sobe de volta à cidade; "R$ 9.202 por morador" | b |
+| 15–19,7 | sobe até o Brasil, que fica cinza; as 44 cidades com mais de 500 mil moradores acendem em onda; "R$ 150 para cada R$ 100"; barras SP × a do meio | b |
+| 19,7–33,7 | foto + palavras; a barra de R$ 100 com as caixas; "O resto: R$ 22" (como no teste) | c |
+| 33,7–46,5 | voo baixo sobre a cidade; "E a cidade, como está?"; nota das escolas 5,8 (PERTO de 5,9); cartões de bebês, esgoto e internações com selo | d |
+| 46,5–55,7 | de novo a prefeitura, tingida de vermelho: "deve R$ 19,8 bi"; barra de 20% da receita com o limite de 120%; selo da nota B do Tesouro | e |
+| 55,7–64,4 | Brasil cinza com a rota Congresso → São Paulo; "R$ 362 milhões em emendas"; barras R$ 30 × R$ 86, carimbo "MENOS DA METADE" | f |
+| 64,4–71,4 | desce até a prefeitura; "R$ 40.824 por mês"; "2º" e uma fileira de 36 quadradinhos com o 2º aceso | g |
+| 71,4–79,8 | a barra de R$ 100 volta com a pergunta; a câmera sobe para o Brasil e entra o cartão verde: comentários, "segue a página", o mote e a marca | h |
 
 Notas:
-- Os números vêm de `dados.json` (Educação 22, Saúde 22, Aposentadorias 14, Transporte 11, Ruas e praças 9;
-  "Outras áreas" = 100 − 78 = 22, que bate com a soma das 9 áreas menores).
+- Os números vêm todos de `dados.json` (nada escrito à mão no HTML; selos PERTO/ACIMA/ABAIXO calculados).
+  Caixas: Educação 22, Saúde 22, Aposentadorias 14, Transporte 11, Ruas e praças 9; "Outras áreas" = 100 − 78 = 22.
 - Nas caixas usei as palavras da narração ("Educação", "Transporte"), não "Escola" e "Ônibus": a função
   Transporte inclui mais que ônibus, e a caixa não deve dizer mais do que o dado.
-- Os tempos vêm do `tempos-sao-paulo.json` (Whisper), deslocados −13,15 s na frase c. O `--analyze` da skill
-  (silencedetect, que soma 0,18 s) mostrou que o Whisper adianta "R$ 14" em ~0,2 s; corrigi esse ponto à mão.
-- A legenda de baixo só aparece na abertura; nos outros o texto da tela já é a fala.
-- A primeira versão cortava em 1,75 s e 3,3 s e punha o atlas de papel (modo B) em "A cidade tem 12,2 milhões".
-  Trocamos por uma descida contínua: a fala continua o mesmo assunto, e o corte quebrava a ida até a cidade.
-  Na abertura os três satélites (Brasil z6, estado z8, cidade z11) ficam no mesmo espaço, um sobre o outro,
-  com a borda esfumada e a opacidade pela distância da câmera. O código do atlas está no commit 564e6215.
-- Nas cenas da cidade, o satélite do estado fica num plano por baixo do da cidade, para a câmera inclinada
-  não mostrar a borda do mosaico (a regra de "bleed" da skill).
+- Os tempos vêm do `tempos-sao-paulo.json` (Whisper). O `--analyze` da skill (silencedetect, que soma 0,18 s)
+  mostrou que o Whisper adianta "R$ 14" em ~0,2 s; corrigi esse ponto à mão.
+- "Parecidas": 44 cidades na faixa de mais de 500 mil moradores (São Paulo e as 43 de `n_parecidas`). No
+  `municipios.json` o Distrito Federal tem o código "53", e no geojson "5300108"; o `prepara.py` casa os dois.
+- A legenda de baixo só aparece na abertura; nos outros cortes o texto da tela já é a fala.
+- Os quatro satélites (Brasil z6, estado z8, cidade z11, centro z16) ficam no mesmo espaço, um sobre o outro,
+  com a borda esfumada e a opacidade pela distância da câmera; por isso a câmera pode ir do país até o prédio
+  sem corte. O código do atlas de papel (modo B), que saiu da abertura, está no commit 564e6215.
 
 ## Créditos e licenças (conferir antes de publicar)
 
@@ -80,7 +86,10 @@ Notas:
 - **Foto**: "Sao Paulo Brazil Skyline Aerial, December 2024", de Spicypepper999, **CC0**, Wikimedia Commons
   (https://commons.wikimedia.org/wiki/File:Sao_Paulo_Brazil_Skyline_Aerial,_December_2024.jpg). O crédito vai
   na tela mesmo sem ser exigido.
-- Contornos: IBGE (via `geo.js` do vídeo atual). Dados: Tesouro Nacional (DCA), como no site.
+- Contornos: IBGE (via `geo.js` do vídeo atual). Dados e fontes no rodapé de cada corte, os mesmos do vídeo
+  publicado: Tesouro Nacional (Siconfi, DCA, RGF, Capag), INEP, Ministério da Saúde, IBGE, CGU, folha da prefeitura.
+- Pontos de lugar: Edifício Matarazzo e Congresso Nacional geocodificados no Nominatim (OpenStreetMap, ODbL);
+  só a coordenada, nenhum mapa do OSM aparece.
 - Trilha: sintetizada localmente pelo `mix_vox_audio.py` (sem amostras de terceiros).
 
 ## Render

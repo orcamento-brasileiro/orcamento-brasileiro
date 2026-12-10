@@ -1,32 +1,69 @@
 ---
 /**
- * As abas "A cidade | A prefeitura" no topo da página da cidade (e "O estado | O governo" na do estado). Na aba aberta, ao lado do nome, quantos assuntos
- * ela mostra (os blocos com conteúdo, sem os cartões de lista, contados no navegador, que esconde os vazios).
+ * As abas de pasta do topo da página da cidade ("A cidade | A prefeitura") e do estado ("O estado | O governo"),
+ * desenho escolhido em 10/12/2026 (prancha Cabecalho do artifact Ls3bnXpufhb8uSru8e86d7, opção C). A aba aberta fica
+ * grudada numa caixa que diz o que tem nela, com o número de assuntos (os blocos com conteúdo, sem os cartões de lista,
+ * contados no navegador, que esconde os vazios). A busca de nomes entra no slot "busca": à direita das abas no
+ * computador, embaixo da caixa no celular. O que mais precisar ficar na caixa entra no slot padrão.
  */
+interface Aba { url: string; nome: string; sub: string }
 interface Props {
-  ativo: "cidade" | "prefeitura";
-  cidade: string;
-  prefeitura: string;
-  /** Na página do estado: ["O estado", "O governo"]. */
-  nomes?: [string, string];
+  ativo: 0 | 1;
+  abas: [Aba, Aba];
+  /** O que tem na aba aberta, sem ponto final: "Imposto, escola, saúde, violência, água e esgoto". */
+  texto: string;
+  /** Depois do número de assuntos: "Comparado com as cidades com mais de 500 mil moradores." */
+  depois?: string;
 }
-const { ativo, cidade, prefeitura, nomes = ["A cidade", "A prefeitura"] } = Astro.props;
+const { ativo, abas, texto, depois } = Astro.props;
 ---
 
-<nav class="abas" aria-label="Como ver a cidade">
-  <a href={cidade} aria-current={ativo === "cidade" ? "page" : undefined}>{nomes[0]}{ativo === "cidade" && <span class="n" data-n-assuntos hidden></span>}</a>
-  <a href={prefeitura} aria-current={ativo === "prefeitura" ? "page" : undefined}>{nomes[1]}{ativo === "prefeitura" && <span class="n" data-n-assuntos hidden></span>}</a>
-</nav>
+<div class="pasta">
+  <nav class="abas" aria-label="Abas desta página">
+    {abas.map((a, k) => (
+      <a href={a.url} aria-current={k === ativo ? "page" : undefined}>{a.nome}<small>{a.sub}</small></a>
+    ))}
+  </nav>
+  {Astro.slots.has("busca") && <div class="busca"><slot name="busca" /></div>}
+  <div class="painel">
+    <p>{texto}<span data-n-assuntos>.</span>{depois && ` ${depois}`}</p>
+    <slot />
+  </div>
+</div>
 
 <script>
   const n = document.querySelectorAll("main section.bloco:not(.lista)").length;
-  document.querySelectorAll<HTMLElement>("[data-n-assuntos]").forEach((el) => { el.textContent = ` · ${n} assuntos`; el.hidden = n === 0; });
+  document.querySelectorAll<HTMLElement>("[data-n-assuntos]").forEach((el) => { if (n > 0) el.textContent = `, em ${n} ${n === 1 ? "assunto" : "assuntos"}.`; });
 </script>
 
 <style>
-  .abas { display: flex; gap: 28px; border-bottom: 1px solid var(--regra); margin-top: 8px; }
-  .abas a { padding: 12px 0; color: var(--texto-2); text-decoration: none; font-size: 16px; margin-bottom: -1px; border-bottom: 3px solid transparent; }
-  .abas a:hover { color: var(--tinta); }
-  .abas a[aria-current="page"] { color: var(--tinta); font-weight: 700; border-bottom-color: var(--verde); }
-  .n { font-weight: 400; color: var(--texto-3); }
+  .pasta {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "abas busca" "painel painel";
+    align-items: end; margin-top: 24px;
+  }
+  .abas { grid-area: abas; display: flex; gap: 6px; }
+  .abas a {
+    display: block; padding: 12px 26px 10px; margin-bottom: -2px; position: relative;
+    border: 1px solid var(--regra); border-bottom: 0; background: var(--papel-escuro, #efeadf);
+    font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--texto-2); text-decoration: none;
+  }
+  .abas a small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--texto-3); }
+  .abas a:hover { color: var(--tinta); border-color: var(--tinta); }
+  .abas a[aria-current="page"] {
+    z-index: 1; background: #fffdf8; color: var(--tinta);
+    border: 2px solid var(--tinta); border-top: 5px solid var(--verde); border-bottom: 2px solid #fffdf8;
+  }
+  .abas a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  .busca { grid-area: busca; justify-self: end; padding-bottom: 10px; }
+  .painel { grid-area: painel; padding: 16px 24px 18px; background: #fffdf8; border: 2px solid var(--tinta); }
+  .painel p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--texto-2); max-width: none; }
+
+  @media (max-width: 700px) {
+    .pasta { grid-template-columns: minmax(0, 1fr); grid-template-areas: "abas" "painel" "busca"; }
+    .abas a { flex: 1; padding: 10px 10px 8px; font-size: 17px; text-align: center; }
+    .abas a small { font-size: 12px; }
+    .painel { padding: 12px 14px; }
+    .painel p { font-size: 14px; }
+    .busca { justify-self: stretch; padding: 12px 0 0; }
+  }
 </style>

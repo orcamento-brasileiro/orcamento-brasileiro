@@ -48,7 +48,7 @@ for f in narracao.wav tempos.json; do scp claude@claude-browser:work/sua-cidade/
 Depois, no Mac:
 
 ```bash
-python3 docs/video-vox/prepara.py --voz docs/video-vox/saida/voz-v2 --respiro r:2.0   # 2 s a mais depois da frase r
+python3 docs/video-vox/prepara.py --voz docs/video-vox/saida/voz-v2 --respiro r:1.0   # 1 s a mais depois da frase r
 python3 -I docs/video-vox/skill/scripts/stitch_maps.py --config docs/video-vox/mapas-sp.json --out docs/video-vox/cena/assets
 # foto: ver "Créditos" abaixo (baixada à mão do Wikimedia Commons para cena/assets/foto_sp.jpg)
 node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --info docs/video-vox/saida/info.json

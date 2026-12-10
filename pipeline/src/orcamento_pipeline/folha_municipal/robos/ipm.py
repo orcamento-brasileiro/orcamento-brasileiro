@@ -553,6 +553,10 @@ def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Lin
     nativo = os.environ.get("IPM_CAPTCHA_NATIVO", "").strip().lower() in ("1", "sim", "true")
     if not chave and not nativo:
         raise RuntimeError("IPM/Atende.Net exige captcha: defina CAPSOLVER_API_KEY (ou IPM_CAPTCHA_NATIVO=1)")
+    if os.environ.get("IPM_SO_ATENDE", "").strip().lower() in ("1", "sim", "true"):
+        host = (urlsplit(orgao.get("link") or "").hostname or "").lower()
+        if not host.endswith(".atende.net"):
+            raise SemConsulta(f"link fora do *.atende.net ({host}); tratar à parte")
 
     tentativas = max(1, int(os.environ.get("IPM_TENTATIVAS", "4")))
     capsolver_proxy = os.environ.get("IPM_CAPSOLVER_PROXY", "").strip() or None

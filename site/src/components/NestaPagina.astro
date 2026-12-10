@@ -10,6 +10,9 @@
  *
  * `chips` (página da cidade em cartões): os grupos como botões com o número de assuntos, presos no topo ao rolar;
  * o do grupo que está na tela fica escuro. Cada rótulo de grupo na página ganha o número de assuntos ao lado.
+ *
+ * `semBotoes` (com `chips`, desde 10/12/2026): os botões não aparecem, para não tirar a atenção das abas do topo
+ * (components/AbasCidade.astro); fica o resto: esconder os grupos vazios e o número de assuntos em cada rótulo.
  */
 export interface GrupoDaPagina {
   /** O id do rótulo do grupo na página (`<h2 class="grupo-pagina" id=… data-grupo=…>`). */
@@ -24,11 +27,12 @@ interface Props {
   grupos: GrupoDaPagina[];
   compacto?: boolean;
   chips?: boolean;
+  semBotoes?: boolean;
 }
-const { grupos, compacto = false, chips = false } = Astro.props;
+const { grupos, compacto = false, chips = false, semBotoes = false } = Astro.props;
 ---
 
-<nav class:list={["nesta-pagina", { compacto: compacto || chips, chips }]} aria-labelledby="nesta-pagina" style={`--grupos:${grupos.length}`}>
+<nav class:list={["nesta-pagina", { compacto: compacto || chips, chips, "sem-botoes": semBotoes }]} aria-labelledby="nesta-pagina" style={`--grupos:${grupos.length}`}>
   <h2 id="nesta-pagina">Nesta página</h2>
   <div class="grupos">
     {grupos.map((g) => (
@@ -78,7 +82,7 @@ const { grupos, compacto = false, chips = false } = Astro.props;
   }
   atualizar();
   // Com chips: escurece o botão do grupo que está na tela.
-  if (nav?.classList.contains("chips")) {
+  if (nav?.classList.contains("chips") && !nav.classList.contains("sem-botoes")) {
     const rotulos = [...document.querySelectorAll<HTMLElement>(".grupo-pagina[data-grupo]")];
     const marcar = () => {
       const topo = nav.getBoundingClientRect().bottom + 40;
@@ -131,6 +135,8 @@ const { grupos, compacto = false, chips = false } = Astro.props;
   .chips .atual .titulo-grupo { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
   .chips .atual .conta { color: var(--regra); }
   :global(main:has(.chips) [id]) { scroll-margin-top: 80px; }
+  .sem-botoes { display: none; }
+  :global(main:has(.sem-botoes) [id]) { scroll-margin-top: 16px; }
   /* Os rótulos de grupo da página com chips: título em serifa, com o número de assuntos à direita. */
   :global(main:has(.chips) .grupo-pagina) {
     display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 48px 0 0; padding: 0 0 12px; border-top: 0; border-bottom: 2px solid var(--tinta);

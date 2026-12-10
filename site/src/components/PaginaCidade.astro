@@ -163,9 +163,10 @@ const descricao = !temDados
   : aba === "prefeitura"
     ? `Como ${quem} usa o dinheiro: em ${c.ano}, ${moedaExtenso(emp)}, ${porPessoa(perCapita)} por morador. De onde vem, se as contas fecham, os servidores e a quem ela paga.`
     : `Como é morar em ${c.nome}: quanto se paga de imposto e em que a prefeitura gasta, escola, saúde, violência, água e esgoto.`;
-const intro = aba === "prefeitura"
-  ? `Como ${quem} usa o dinheiro: em que gasta, de onde ele vem, se as contas fecham, quanto custam os servidores e a quem ela paga. Com os nomes, para conferir.`
-  : `Como é morar em ${c.nome}: quanto se paga de imposto e em que a prefeitura gasta, escola, saúde, violência, água e esgoto.${faixa ? ` Comparado com as cidades ${faixa}.` : ""}`;
+// A caixa embaixo das abas: o que tem na aba aberta (o número de assuntos entra no navegador).
+const painel = aba === "prefeitura"
+  ? { texto: `Em que ${quem} gasta, de onde vem o dinheiro, se as contas fecham, os servidores e a quem ela paga`, depois: "Com os nomes, para conferir." }
+  : { texto: "Imposto, escola, saúde, violência, água e esgoto", depois: faixa ? `Comparado com as cidades ${faixa}.` : undefined };
 const k = r?.contas ?? null;
 const titulo = aba === "prefeitura" ? `${c.nome} (${c.uf}), a prefeitura · Orçamento Brasileiro` : `${ehDF ? c.nome : `${c.nome} (${c.uf})`} · Orçamento Brasileiro`;
 ---
@@ -183,11 +184,11 @@ const titulo = aba === "prefeitura" ? `${c.nome} (${c.uf}), a prefeitura · Orç
         {ctx && (
           <div class="topo-acoes">
             {anos.length > 1 && (
-              <label class="escolha-ano">Ano das contas
+              <label class="escolha-ano"><span class="rotulo-ano">Ano das contas</span>
                 <select id="ano-ficha">{anos.map((a) => <option value={a} selected={a === c.ano}>{a}</option>)}</select>
               </label>
             )}
-            {!ehDF && <a class="comparar-com" href={`/comparar?a=${c.ibge}`}><span aria-hidden="true">⇄</span> Comparar com outra cidade</a>}
+            {!ehDF && <a class="comparar-com" href={`/comparar?a=${c.ibge}`}><span aria-hidden="true">⇄</span> Comparar<span class="visually-hidden"> com outra cidade</span></a>}
             <Seguir
               nome={ehDF ? "o Distrito Federal" : c.nome}
               deNome={ehDF ? "do Distrito Federal" : undefined}
@@ -198,14 +199,17 @@ const titulo = aba === "prefeitura" ? `${c.nome} (${c.uf}), a prefeitura · Orç
           </div>
         )}
       </div>
-      {aba !== "tudo" && <AbasCidade ativo={aba} cidade={urlCidade} prefeitura={urlPrefeitura} />}
-      {!ctx && <p>{quem[0].toUpperCase() + quem.slice(1)} não entregou ao Tesouro a prestação de contas anual de nenhum ano entre {doc.anos[0]} e {doc.anos.at(-1)}.</p>}
-      {ctx && aba !== "tudo" && (
-        <div class="topo2">
-          <p class="intro">{intro}</p>
-          <BuscaNomes exemplo={aba === "cidade" ? "Escola, hospital, obra, empresa…" : "Fornecedor, vereador, deputado, entidade…"} />
-        </div>
+      {aba !== "tudo" && (
+        <AbasCidade
+          ativo={aba === "cidade" ? 0 : 1}
+          abas={[{ url: urlCidade, nome: "A cidade", sub: "como é morar aqui" }, { url: urlPrefeitura, nome: "A prefeitura", sub: "como ela usa o dinheiro" }]}
+          texto={ctx ? painel.texto : "Os dados da cidade"}
+          depois={ctx ? painel.depois : undefined}
+        >
+          {ctx && <BuscaNomes slot="busca" exemplo={aba === "cidade" ? "Escola, hospital, obra, empresa…" : "Fornecedor, vereador, deputado, entidade…"} />}
+        </AbasCidade>
       )}
+      {!ctx && <p>{quem[0].toUpperCase() + quem.slice(1)} não entregou ao Tesouro a prestação de contas anual de nenhum ano entre {doc.anos[0]} e {doc.anos.at(-1)}.</p>}
     </section>
 
     {ctx && <p class="aviso-ano" id="aviso-ano" hidden></p>}
@@ -219,7 +223,7 @@ const titulo = aba === "prefeitura" ? `${c.nome} (${c.uf}), a prefeitura · Orç
       </div>
     )}
 
-    {ctx && <NestaPagina grupos={SUMARIO} chips />}
+    {ctx && <NestaPagina grupos={SUMARIO} chips semBotoes />}
 
     {grupos.map(([g, , , ids]) => (
       <>
@@ -311,8 +315,6 @@ const titulo = aba === "prefeitura" ? `${c.nome} (${c.uf}), a prefeitura · Orç
   .cabeca .topo-acoes { margin: 0; }
   .cabeca p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
   .cabeca p strong { color: var(--tinta); }
-  .topo2 { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 8px; }
-  .cabeca .topo2 .intro { font-size: 16px; line-height: 1.5; color: var(--texto-2); max-width: 820px; }
 
   /* Os três números do topo de "A prefeitura". */
   .faixa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 28px 0 0; }
@@ -338,7 +340,6 @@ const titulo = aba === "prefeitura" ? `${c.nome} (${c.uf}), a prefeitura · Orç
     .cabeca { padding: 24px 0 0; }
     .cabeca h1 { font-size: 40px; }
     .cabeca p { font-size: 17px; }
-    .topo2 { flex-direction: column; align-items: stretch; gap: 14px; }
     .faixa { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .faixa a { padding: 14px; }
     .faixa strong { font-size: 26px; }

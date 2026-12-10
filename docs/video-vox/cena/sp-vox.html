@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Sua Cidade SP · teste Vox vertical</title>
+<!--
+  Trecho a + c do vídeo "Sua Cidade" de São Paulo no estilo Vox, em 1080×1920.
+  Adaptado de templates/vox_scene_template.html da skill finn-vox-maps (origem no README).
+  Os tempos vêm de assets/tempos.js (prepara.py); os números, de assets/dados.js.
+  Para renderizar: ../render_vertical.mjs (serve esta pasta por HTTP, nunca file://).
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0c1015;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0c1015; }
+  #glCanvas, #paperCanvas { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+  #glCanvas { z-index: 4; }
+  #paperCanvas { display: none; z-index: 5; }
+
+  .dof-top, .dof-bot { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 12; opacity: 0; }
+  .dof-top { top: 0; height: 560px; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 42%, transparent 100%); }
+  .dof-bot { bottom: 0; height: 420px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 38%, transparent 100%); }
+  .wash { position: absolute; inset: 0; pointer-events: none; z-index: 14; opacity: 0; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 16;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,10,14,.5) 100%); }
+  .grain { position: absolute; inset: 0; pointer-events: none; z-index: 17; opacity: .055;
+    background-image: radial-gradient(rgba(255,255,255,.6) .75px, transparent 0); background-size: 3px 3px; mix-blend-mode: overlay; }
+
+  /* selo da série */
+  .selo { position: absolute; left: 60px; top: 196px; z-index: 40; background: #f5d142; color: #14161a;
+    font-weight: 900; font-size: 30px; letter-spacing: .06em; padding: 8px 18px; transform: rotate(-2deg);
+    box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+
+  /* pinos presos ao mapa 3D */
+  #pinsLayer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .vox-pin { position: absolute; display: flex; flex-direction: column; align-items: center;
+    filter: drop-shadow(0 10px 16px rgba(0,0,0,.58)); }
+  .vox-pin-icon { margin-bottom: -4px; }
+  .vox-pin-pill { background: #4d67ba; color: #fff; font-weight: 800; font-size: 40px; letter-spacing: .01em;
+    padding: 8px 22px; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.45); white-space: nowrap; }
+  .vox-pin-pill.dark { background: #191d24; border: 2px solid rgba(255,255,255,.28); }
+  .vox-pin-pill.amber { background: #f5d142; color: #14161a; font-weight: 900; }
+  .vox-pin-stem { width: 3px; height: 18px; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.9); }
+  .vox-pin-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #fb923c;
+    box-shadow: 0 0 12px rgba(251,146,60,.95); }
+
+  /* legenda das cenas de mapa (a série é vista sem som) */
+  .leg { position: absolute; left: 60px; right: 60px; top: 1330px; z-index: 30; opacity: 0;
+    background: rgba(246,242,232,.96); color: #8d877a; font-size: 46px; font-weight: 700; line-height: 1.22;
+    letter-spacing: -.01em; padding: 20px 28px 24px; box-shadow: 0 14px 34px rgba(0,0,0,.4); }
+  .leg .on { color: #17181c; }
+  .leg .now { color: #17181c; background: #f5d142; }
+
+  /* Modo C: foto em cima, palavras embaixo */
+  .split { position: absolute; inset: 0; z-index: 24; opacity: 0; pointer-events: none; }
+  .photo-frame { position: absolute; left: 56px; top: 300px; width: 968px; height: 560px; border: 7px solid #f4f1ea;
+    box-shadow: 0 28px 72px rgba(0,0,0,.58); overflow: hidden; background: #0e1116; }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; display: block; }
+  .photo-cap { position: absolute; left: 18px; bottom: 18px; background: rgba(16,18,22,.86); color: #f4f1ea;
+    font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 7px 14px;
+    border-left: 5px solid #f5d142; }
+  .split-copy { position: absolute; left: 64px; right: 40px; top: 910px; font-size: 72px; font-weight: 700;
+    line-height: 1.12; letter-spacing: -.025em; color: #f9f6f0; text-shadow: 0 4px 18px rgba(0,0,0,.32); }
+  .kw { display: inline-block; margin-right: 14px; opacity: 0; }
+  .kbox { display: inline-block; background: #f6f2e8; color: #b52b27; padding: 2px 16px 6px; margin: 4px 12px 4px 0;
+    border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.28); opacity: 0; }
+  .kbox.dark { color: #161b24; }
+  .kbig { display: inline-block; font-size: 170px; font-weight: 900; line-height: .94; letter-spacing: -.04em;
+    background: #f6f2e8; color: #b52b27; padding: 8px 26px; margin: 14px 0 18px; border-radius: 3px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.38); opacity: 0; transform-origin: 0 50%; }
+
+  /* contas: barra de R$ 100 e caixas */
+  .conta { position: absolute; left: 56px; right: 56px; top: 1010px; z-index: 26; opacity: 0; }
+  .conta-tit { display: inline-block; background: #17181c; color: #f7f4ec; font-weight: 900; font-size: 40px;
+    letter-spacing: .04em; padding: 8px 20px; transform: rotate(-1.5deg); box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .barra { position: relative; margin-top: 22px; height: 74px; width: 968px; background: rgba(246,242,232,.16);
+    border: 5px solid #f4f1ea; box-shadow: 0 14px 30px rgba(0,0,0,.45); display: flex; overflow: hidden; }
+  .seg { height: 100%; width: 0; border-right: 3px solid #f4f1ea; }
+  .caixas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; margin-top: 24px; }
+  .cx { display: flex; align-items: center; gap: 14px; background: #f6f2e8; padding: 10px 16px; min-height: 92px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.4); opacity: 0; }
+  .cx .sw { width: 22px; align-self: stretch; flex: 0 0 22px; }
+  .cx .n { color: #b52b27; font-weight: 900; font-size: 56px; letter-spacing: -.03em; white-space: nowrap; }
+  .cx .l { color: #161b24; font-weight: 800; font-size: 32px; line-height: 1.05; }
+  .cx .l small { display: block; font-size: 22px; font-weight: 600; color: #5b5d63; margin-top: 2px; }
+
+  /* Modo E: número grande */
+  .climax { position: absolute; left: 0; right: 0; top: 330px; z-index: 26; display: flex; flex-direction: column;
+    align-items: center; opacity: 0; }
+  .climax-top { align-self: flex-start; margin-left: 150px; margin-bottom: -6px; background: #f6f2e8; color: #b52b27;
+    font-size: 48px; font-weight: 900; padding: 6px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.45); opacity: 0; }
+  .climax-giant { font-size: 300px; font-weight: 900; letter-spacing: -.05em; line-height: .95; color: #fff;
+    text-shadow: 0 18px 54px rgba(0,0,0,.72), 0 4px 14px rgba(0,0,0,.55); opacity: 0; }
+  .climax-sub { margin-top: 14px; background: #f6f2e8; color: #161b24; font-size: 46px; font-weight: 800;
+    padding: 10px 22px; text-align: center; box-shadow: 0 10px 26px rgba(0,0,0,.45); opacity: 0; }
+  .climax-red { margin-top: 16px; background: #c53636; color: #fff; font-size: 46px; font-weight: 800; padding: 10px 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; }
+
+  /* créditos e fonte */
+  .rodape { position: absolute; left: 60px; right: 60px; top: 1548px; z-index: 41; color: rgba(246,242,232,.82);
+    font-size: 21px; font-weight: 600; line-height: 1.35; text-shadow: 0 2px 8px rgba(0,0,0,.85); }
+  .rodape.papel { color: rgba(40,40,40,.78); text-shadow: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="glCanvas" width="1080" height="1920"></canvas>
+  <canvas id="paperCanvas" width="1080" height="1920"></canvas>
+  <div class="dof-top" id="dofTop"></div>
+  <div class="dof-bot" id="dofBot"></div>
+  <div class="wash" id="wash"></div>
+  <div class="vignette" id="vig"></div>
+  <div class="grain"></div>
+  <div id="pinsLayer"></div>
+  <div class="selo">SUA CIDADE</div>
+  <div class="leg" id="leg"></div>
+
+  <!-- Modo C: foto + "De cada R$ 100, R$ 22 educação, R$ 22 saúde" -->
+  <div class="split" id="split">
+    <div class="photo-frame">
+      <img id="foto" src="./assets/foto_sp.jpg" />
+      <div class="photo-cap">São Paulo · 12,2 milhões de moradores</div>
+    </div>
+    <div class="split-copy">
+      <span class="kw" id="w1">De</span><span class="kw" id="w2">cada</span><br/>
+      <div class="kbig" id="w100">R$ 100,</div><br/>
+      <span class="kbox" id="w22a">R$ 22</span><span class="kw" id="w3">para a</span><span class="kbox dark" id="wedu">educação</span><br/>
+      <span class="kw" id="w4">e</span><span class="kbox" id="w22b">R$ 22</span><span class="kw" id="w5">para a</span><span class="kbox dark" id="wsau">saúde.</span>
+    </div>
+  </div>
+
+  <!-- barra e caixas -->
+  <div class="conta" id="conta">
+    <div class="conta-tit">DE CADA R$ 100 GASTOS</div>
+    <div class="barra" id="barra"></div>
+    <div class="caixas" id="caixas"></div>
+  </div>
+
+  <!-- Modo E -->
+  <div class="climax" id="climax">
+    <div class="climax-top" id="clTop">O resto:</div>
+    <div class="climax-giant" id="clGiant">R$ 22</div>
+    <div class="climax-sub" id="clSub">dividido entre todas<br/>as outras áreas</div>
+  </div>
+
+  <div class="rodape" id="rodape"></div>
+</div>
+
+<script src="./assets/three.min.js"></script>
+<script src="./assets/geo.js"></script>
+<script src="./assets/dados.js"></script>
+<script src="./assets/tempos.js"></script>
+<script src="./assets/sat_meta.js"></script>
+<script>
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const invLerp = (a, b, v) => clamp((v - a) / (b - a));
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOut = (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+// ---------- tempos (s, no trecho novo). Vêm do tempos-sao-paulo.json deslocado e conferido com o silencedetect ----------
+const CORTE = [0, 1.75, 3.30, 6.55, 10.98, 14.20, 17.72, 21.10];
+const T = {
+  sao: 1.80, cidade: 3.42, num: 4.05,
+  de: 6.66, cem: 7.15, edu22: 7.86, edu: 8.92, sau22: 9.55, sau: 10.42,
+  apo: 11.08, apoL: 12.0, tra: 14.30, traL: 15.40, rua: 16.15, ruaL: 16.70,
+  resto: 17.86, outras: 19.45,
+};
+
+// ---------- números: só de dados.js ----------
+const D = window.DADOS;
+const por = Object.fromEntries(D.areas.map(a => [a.nome, a]));
+const brl = (n) => "R$ " + n;
+const CINCO = [
+  { nome: "Educação", rot: "Educação" },
+  { nome: "Saúde", rot: "Saúde" },
+  { nome: "Aposentadorias dos servidores", rot: "Aposentadorias", sub: "dos servidores" },
+  { nome: "Transporte", rot: "Transporte" },
+  { nome: "Ruas e praças", rot: "Ruas e praças" },
+];
+const CAIXAS = CINCO.map(c => ({ ...c, v: por[c.nome].por_cem, cor: por[c.nome].cor }));
+CAIXAS.push({ nome: "outras", rot: "Outras áreas", sub: "todas juntas", v: 100 - CAIXAS.reduce((s, c) => s + c.v, 0), cor: "#b9b09a" });
+const ENTRA = [T.edu22, T.sau22, T.apo, T.tra, T.rua, T.resto];
+const POP = (D.pop / 1e6).toFixed(1).replace(".", ",");
+
+// ---------- imagens ----------
+const imgs = {};
+const specs = Object.entries(window.SAT_META_V3).map(([k, m]) => [k, m.file]).concat([["foto", "./assets/foto_sp.jpg"]]);
+window.__ASSETS_READY = Promise.all(specs.map(([k, src]) => new Promise((res, rej) => {
+  const im = new Image(); im.onload = () => { imgs[k] = im; res(); }; im.onerror = rej; im.src = src;
+})));
+
+// ---------- WebGL ----------
+const glCanvas = document.getElementById("glCanvas");
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1118);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 400);
+const TEX = 2048;
+const mapTexCanvas = document.createElement("canvas"); mapTexCanvas.width = TEX; mapTexCanvas.height = TEX;
+const mctx = mapTexCanvas.getContext("2d");
+const mapTexture = new THREE.CanvasTexture(mapTexCanvas);
+mapTexture.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+mapTexture.minFilter = THREE.LinearMipmapLinearFilter; mapTexture.magFilter = THREE.LinearFilter;
+const PLANE_W = 32;
+const earthPlane = new THREE.Mesh(new THREE.PlaneGeometry(PLANE_W, PLANE_W), new THREE.MeshBasicMaterial({ map: mapTexture }));
+earthPlane.rotation.x = -Math.PI / 2;
+scene.add(earthPlane);
+// plano de fundo, maior e mais grosso (o satélite do estado), para a câmera inclinada nunca ver a borda do plano da cidade
+const baseCanvas = document.createElement("canvas"); baseCanvas.width = TEX; baseCanvas.height = TEX;
+const bctx = baseCanvas.getContext("2d");
+const baseTexture = new THREE.CanvasTexture(baseCanvas);
+baseTexture.anisotropy = mapTexture.anisotropy; baseTexture.minFilter = THREE.LinearMipmapLinearFilter;
+const basePlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: baseTexture }));
+basePlane.rotation.x = -Math.PI / 2; basePlane.position.y = -0.02; basePlane.visible = false;
+scene.add(basePlane);
+let baseKeyAtual = "";
+
+function lonLatToTileF(lon, lat, z) {
+  const n = 2 ** z, r = lat * Math.PI / 180;
+  return [(lon + 180) / 360 * n, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n];
+}
+function llToMetaPx(meta, lon, lat) { const [tx, ty] = lonLatToTileF(lon, lat, meta.z); return [(tx - meta.x0) * 256, (ty - meta.y0) * 256]; }
+
+function paintSatPlane(key, filterCss = "none", baseKey = null) {
+  const meta = window.SAT_META_V3[key];
+  const planeH = PLANE_W * (meta.h / meta.w);
+  earthPlane.scale.set(1, planeH / PLANE_W, 1);
+  basePlane.visible = !!baseKey;
+  if (baseKey) {
+    const B = window.SAT_META_V3[baseKey], f = 2 ** (meta.z - B.z);
+    const bw = B.w * f / meta.w * PLANE_W, bh = B.h * f / meta.w * PLANE_W;
+    const bx = ((B.x0 * f - meta.x0) * 256 / meta.w) * PLANE_W - PLANE_W / 2 + bw / 2;
+    const bz = ((B.y0 * f - meta.y0) * 256 / meta.w) * PLANE_W - planeH / 2 + bh / 2;
+    basePlane.scale.set(bw, bh, 1); basePlane.position.set(bx, -0.02, bz);
+    if (baseKeyAtual !== baseKey + filterCss) {
+      bctx.save(); bctx.filter = filterCss; bctx.drawImage(imgs[baseKey], 0, 0, TEX, TEX); bctx.restore();
+      baseTexture.needsUpdate = true; baseKeyAtual = baseKey + filterCss;
+    }
+  }
+  mctx.save(); mctx.filter = filterCss; mctx.drawImage(imgs[key], 0, 0, TEX, TEX); mctx.restore();
+  const llToTex = (lon, lat) => { const [px, py] = llToMetaPx(meta, lon, lat); return [px * TEX / meta.w, py * TEX / meta.h]; };
+  const llToWorld = (lon, lat) => { const [u, v] = llToTex(lon, lat); return new THREE.Vector3((u / TEX - 0.5) * PLANE_W, 0, (v / TEX - 0.5) * planeH); };
+  return { llToTex, llToWorld, texPerDeg: TEX / meta.w * 256 * 2 ** meta.z / 360 };
+}
+// câmera inclinada: alcance, inclinação (graus acima do chão) e giro (0 = olhando para o norte)
+function camAt(llToWorld, lon, lat, range, pitch, yaw = 0, fogK = 0, oy = 0) {
+  // oy > 0 sobe o alvo na tela (o painel de baixo fica livre)
+  if (oy) camera.setViewOffset(W, H, 0, oy * H, W, H); else camera.clearViewOffset();
+  const t = llToWorld(lon, lat), p = pitch * Math.PI / 180, y = yaw * Math.PI / 180;
+  camera.position.set(t.x + Math.sin(y) * Math.cos(p) * range, Math.sin(p) * range, t.z + Math.cos(y) * Math.cos(p) * range);
+  camera.lookAt(t.x, 0, t.z); camera.updateMatrixWorld();
+  scene.fog = fogK ? new THREE.Fog(0x0b1118, range * fogK, range * (fogK + 1.6)) : null;
+}
+function worldToScreen(v3) { const v = v3.clone().project(camera); return [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H]; }
+
+// ---------- geometria do projeto (IBGE, via geo.js do vídeo atual) ----------
+const G = window.GEO;
+const CIDADE = String(D.ibge);
+const anelCidade = G.mun.filter(m => m.id === CIDADE).map(m => m.r);
+const aneisEstado = G.estados.filter(e => e.id === "35").map(e => e.r);
+const SE = [-46.634, -23.550]; // praça da Sé
+
+function tracarAneis(ctx, aneis, proj) {
+  ctx.beginPath();
+  for (const r of aneis) { r.forEach(([lo, la], i) => { const [x, y] = proj(lo, la); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+}
+// contorno brilhante (núcleo creme + brilho âmbar), desenhado até a fração `prog`
+function contornoBrilho(ctx, aneis, proj, prog, core = 4, glow = 16, fill = 0) {
+  if (prog <= 0.01) return;
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (fill > 0) { tracarAneis(ctx, aneis, proj); ctx.fillStyle = `rgba(245,209,66,${fill})`; ctx.fill(); }
+  for (const r of aneis) {
+    const n = Math.max(2, Math.floor(r.length * clamp(prog)));
+    const path = () => { ctx.beginPath(); for (let i = 0; i < n; i++) { const [x, y] = proj(r[i][0], r[i][1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } if (prog >= 1) ctx.closePath(); };
+    ctx.shadowColor = "#f97316"; ctx.shadowBlur = glow * 1.8; ctx.strokeStyle = "#f97316"; ctx.globalAlpha = .65; ctx.lineWidth = core * 2.2; path(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.strokeStyle = "#fffbeb"; ctx.lineWidth = core; path(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const CITY_ICON = `<svg width="70" height="64" viewBox="0 0 46 42" fill="none"><path d="M7 16H17V6H31V18H40V39H7V16Z" fill="#fff" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><rect x="7" y="16" width="11" height="23" fill="#e5dfd2" stroke="#18202c" stroke-width="1.8"/><rect x="18" y="6" width="13" height="33" fill="#f8f6f0" stroke="#18202c" stroke-width="1.8"/><rect x="31" y="18" width="9" height="21" fill="#d8d1c2" stroke="#18202c" stroke-width="1.8"/><rect x="21" y="11" width="3" height="4" fill="#4d67ba"/><rect x="25" y="11" width="3" height="4" fill="#4d67ba"/><rect x="21" y="18" width="3" height="4" fill="#4d67ba"/><rect x="25" y="18" width="3" height="4" fill="#4d67ba"/></svg>`;
+const pinsLayer = document.getElementById("pinsLayer");
+function setPins(list) {
+  pinsLayer.innerHTML = list.filter(p => p.alpha > .01).map(p => {
+    const sc = (p.scale || 1) * (.88 + .12 * easeOut(p.alpha));
+    return `<div class="vox-pin" style="left:${p.x.toFixed(1)}px;top:${(p.y + 7).toFixed(1)}px;opacity:${p.alpha.toFixed(3)};transform:translate(-50%,-100%) scale(${sc.toFixed(3)})">
+      ${p.svg ? `<div class="vox-pin-icon">${p.svg}</div>` : ""}<div class="vox-pin-pill ${p.cls || ""}">${p.label}</div>
+      <div class="vox-pin-stem"></div><div class="vox-pin-dot"></div></div>`;
+  }).join("");
+}
+
+// ---------- papel (Modo B) ----------
+const paperCanvas = document.getElementById("paperCanvas");
+const pctx = paperCanvas.getContext("2d");
+function rotuloPapel(ctx, x, y, text, ang, alpha, size = 64, fundo = "#17181c", cor = "#f7f4ec") {
+  if (alpha <= .01) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang * Math.PI / 180);
+  const s = .9 + .1 * alpha; ctx.scale(s, s);
+  ctx.font = `900 ${size}px 'Helvetica Neue', Helvetica, Arial, sans-serif`;
+  const tw = ctx.measureText(text).width, padX = size * .38, bh = size * 1.3;
+  ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+  ctx.fillStyle = fundo; ctx.fillRect(-tw / 2 - padX, -bh / 2, tw + padX * 2, bh);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.fillStyle = cor; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, 0, size * .04); ctx.restore();
+}
+
+// ---------- legenda ----------
+const leg = document.getElementById("leg");
+const FRASES_LEG = [[0, 3.2], [3.2, 6.4]]; // as duas frases do trecho a
+function legenda(t) {
+  const fr = FRASES_LEG.find(([a, b]) => t >= a && t < b);
+  if (!fr) { leg.style.opacity = 0; return; }
+  const ws = window.TEMPOS.filter(p => p.f === "a" && p.t0 >= fr[0] - .01 && p.t0 < fr[1]);
+  leg.innerHTML = ws.map(p => `<span class="${t >= p.t1 ? "on" : t >= p.t0 ? "now" : ""}">${p.w}</span>`).join(" ");
+  leg.style.opacity = 1;
+}
+
+// ---------- DOM ----------
+const $ = (id) => document.getElementById(id);
+const dofTop = $("dofTop"), dofBot = $("dofBot"), wash = $("wash"), vig = $("vig"), split = $("split"), foto = $("foto");
+const conta = $("conta"), barra = $("barra"), caixas = $("caixas"), climax = $("climax"), rodape = $("rodape");
+barra.innerHTML = CAIXAS.map((c, i) => `<div class="seg" id="seg${i}" style="background:${c.cor}"></div>`).join("");
+caixas.innerHTML = [0, 3, 1, 4, 2, 5].map(i => { const c = CAIXAS[i];
+  return `<div class="cx" id="cx${i}"><div class="sw" style="background:${c.cor};${c.cor === "#1b1b1b" ? "outline:2px solid #888" : ""}"></div>
+  <div class="n">${brl(c.v)}</div><div class="l">${c.rot}${c.sub ? `<small>${c.sub}</small>` : ""}</div></div>`; }).join("");
+
+function animWords(list, t) {
+  for (const [id, wt, big] of list) {
+    const el = $(id), a = easeOut(invLerp(wt, wt + .22, t));
+    el.style.opacity = a;
+    el.style.transform = big ? `scale(${lerp(.86, 1, a)})` : `translateY(${lerp(12, 0, a)}px)`;
+  }
+}
+function contas(t, todas) {
+  let soma = 0;
+  CAIXAS.forEach((c, i) => {
+    const a = todas ? 1 : easeOut(invLerp(ENTRA[i], ENTRA[i] + .35, t));
+    $("seg" + i).style.width = (c.v * a / 100 * 958).toFixed(1) + "px";
+    const cx = $("cx" + i); cx.style.opacity = a; cx.style.transform = `translateY(${lerp(16, 0, a)}px)`;
+    soma += c.v * a;
+  });
+}
+const CRED_SAT = "Satélite: Esri, Maxar, Earthstar Geographics e GIS User Community · contornos: IBGE";
+const CRED_FONTE = "Gasto empenhado pela prefeitura em 2025, com a Câmara, por área. Fonte: Tesouro Nacional (DCA)";
+
+// ---------- render determinístico ----------
+window.renderAtTime = function (t) {
+  paperCanvas.style.display = "none"; glCanvas.style.display = "block";
+  dofTop.style.opacity = 0; dofBot.style.opacity = 0; wash.style.opacity = 0; vig.style.opacity = 1;
+  split.style.opacity = 0; conta.style.opacity = 0; climax.style.opacity = 0;
+  rodape.className = "rodape"; rodape.textContent = CRED_SAT;
+  setPins([]); legenda(t);
+
+  // CORTE 1 · Brasil em satélite, o estado de SP acende
+  if (t < CORTE[1]) {
+    const p = invLerp(CORTE[0], CORTE[1], t), e = easeInOut(p);
+    const { llToTex, llToWorld } = paintSatPlane("brasil", "saturate(0.9) brightness(0.92)");
+    mctx.save(); mctx.globalAlpha = .35; mctx.strokeStyle = "#f7f4ec"; mctx.lineWidth = 1.6;
+    for (const est of G.estados) { tracarAneis(mctx, [est.r], llToTex); mctx.stroke(); } mctx.restore();
+    contornoBrilho(mctx, aneisEstado, llToTex, easeOut(invLerp(.15, 1.35, t)), 3.2, 12, .12 * easeOut(invLerp(1.0, 1.6, t)));
+    mapTexture.needsUpdate = true;
+    camAt(llToWorld, lerp(-50.5, -48.6, e), lerp(-17.5, -22.6, e), lerp(26, 13, e), lerp(62, 52, e), lerp(-8, 0, e), 1.3);
+    renderer.render(scene, camera);
+    dofTop.style.opacity = 1; dofBot.style.opacity = 1;
+  }
+
+  // CORTE 2 · estado de SP em satélite, o contorno da cidade acende
+  else if (t < CORTE[2]) {
+    const p = invLerp(CORTE[1], CORTE[2], t), e = easeInOut(p);
+    const { llToTex, llToWorld } = paintSatPlane("estado");
+    contornoBrilho(mctx, aneisEstado, llToTex, 1, 1.6, 5);
+    contornoBrilho(mctx, anelCidade, llToTex, easeOut(invLerp(1.78, 2.6, t)), 3.4, 14, .22 * easeOut(invLerp(2.3, 2.9, t)));
+    mapTexture.needsUpdate = true;
+    camAt(llToWorld, lerp(-47.4, -46.65, e), lerp(-22.9, -23.62, e), lerp(14, 6.5, e), lerp(54, 48, e), lerp(6, -4, e), 1.4);
+    renderer.render(scene, camera);
+    dofTop.style.opacity = 1; dofBot.style.opacity = 1;
+    const [sx, sy] = worldToScreen(llToWorld(SE[0], SE[1]));
+    setPins([{ x: sx, y: sy, label: "São Paulo", cls: "amber", svg: CITY_ICON, alpha: easeOut(invLerp(T.sao, T.sao + .4, t)) }]);
+  }
+
+  // CORTE 3 · atlas de papel com relevo: a cidade em destaque
+  else if (t < CORTE[3]) {
+    glCanvas.style.display = "none"; paperCanvas.style.display = "block"; vig.style.opacity = .25;
+    rodape.className = "rodape papel"; rodape.textContent = "Relevo: Esri · contornos dos municípios: IBGE";
+    const p = invLerp(CORTE[2], CORTE[3], t), e = easeInOut(p);
+    const mR = window.SAT_META_V3.relevo;
+    const [rcx, rcy] = llToMetaPx(mR, lerp(-46.60, -46.63, e), lerp(-23.66, -23.70, e));
+    const zoom = lerp(.70, .80, e);
+    const toP = (lo, la) => { const [px, py] = llToMetaPx(mR, lo, la); return [W / 2 + (px - rcx) * zoom, H * .47 + (py - rcy) * zoom]; };
+    pctx.fillStyle = "#d9e3eb"; pctx.fillRect(0, 0, W, H);
+    tracarAneis(pctx, aneisEstado, toP); pctx.fillStyle = "#f2efe7"; pctx.fill();
+    const fill = easeOut(invLerp(T.cidade - .2, T.cidade + .3, t));
+    if (fill > .01) { tracarAneis(pctx, anelCidade, toP); pctx.save(); pctx.globalAlpha = fill; pctx.fillStyle = "#c96c4c"; pctx.fill(); pctx.restore(); }
+    pctx.save(); pctx.globalCompositeOperation = "multiply"; pctx.globalAlpha = .5;
+    pctx.translate(W / 2, H * .47); pctx.scale(zoom, zoom); pctx.translate(-rcx, -rcy); pctx.drawImage(imgs.relevo, 0, 0); pctx.restore();
+    pctx.save(); pctx.strokeStyle = "#a9a294"; pctx.lineWidth = 1.3;
+    for (const m of G.mun) { if (m.id === CIDADE) continue; tracarAneis(pctx, [m.r], toP); pctx.stroke(); } pctx.restore();
+    tracarAneis(pctx, aneisEstado, toP); pctx.strokeStyle = "#7d8a96"; pctx.lineWidth = 2; pctx.stroke();
+    tracarAneis(pctx, anelCidade, toP); pctx.strokeStyle = "#242424"; pctx.lineWidth = 3.4; pctx.stroke();
+    pctx.save(); pctx.font = "italic 700 44px Georgia, serif"; pctx.fillStyle = "#6c86a0"; pctx.textAlign = "center";
+    const [ox, oy] = toP(-46.36, -24.26); pctx.fillText("Oceano Atlântico", ox, oy); pctx.restore();
+    const [lx, ly] = toP(-46.63, -23.56);
+    rotuloPapel(pctx, lx, ly - 40, "SÃO PAULO", -4, easeOut(invLerp(T.cidade, T.cidade + .35, t)), 78);
+    rotuloPapel(pctx, lx + 10, ly + 70, `${POP} MILHÕES DE MORADORES`, -2, easeOut(invLerp(T.num, T.num + .35, t)), 44, "#f6f2e8", "#b52b27");
+  }
+
+  // CORTE 4 · Modo C: foto + palavras
+  else if (t < CORTE[4]) {
+    const p = invLerp(CORTE[3], CORTE[4], t);
+    const { llToWorld } = paintSatPlane("cidade", "grayscale(1) contrast(1.2) brightness(0.6)", "estado");
+    mapTexture.needsUpdate = true;
+    camAt(llToWorld, -46.63, -23.6, lerp(30, 26, p), 58, lerp(-6, 4, p), 1.5);
+    renderer.render(scene, camera);
+    wash.style.background = "linear-gradient(160deg, rgba(16,22,30,.72), rgba(11,15,21,.88))"; wash.style.opacity = 1;
+    split.style.opacity = 1; foto.style.transform = `scale(${lerp(1.03, 1.12, p)})`;
+    rodape.textContent = "Foto: Spicypepper999, CC0, Wikimedia Commons · " + CRED_FONTE;
+    animWords([["w1", T.de, 0], ["w2", T.de + .2, 0], ["w100", T.cem, 1], ["w22a", T.edu22, 0], ["w3", T.edu22 + .5, 0],
+               ["wedu", T.edu, 0], ["w4", T.sau22 - .12, 0], ["w22b", T.sau22, 0], ["w5", T.sau22 + .45, 0], ["wsau", T.sau, 0]], t);
+  }
+
+  // CORTES 5 e 6 · satélite da cidade + a conta se completa
+  else if (t < CORTE[6]) {
+    const c5 = t < CORTE[5];
+    const p = c5 ? invLerp(CORTE[4], CORTE[5], t) : invLerp(CORTE[5], CORTE[6], t), e = easeInOut(p);
+    const { llToTex, llToWorld } = paintSatPlane("cidade", c5 ? "saturate(0.85)" : "saturate(0.7) brightness(0.9)", "estado");
+    contornoBrilho(mctx, anelCidade, llToTex, 1, 4.5, 16, .1);
+    mapTexture.needsUpdate = true;
+    if (c5) camAt(llToWorld, lerp(-46.64, -46.63, e), lerp(-23.62, -23.66, e), lerp(30, 26, e), 56, lerp(-10, 0, e), 1.6, .2);
+    else camAt(llToWorld, lerp(-46.60, -46.63, e), lerp(-23.70, -23.66, e), lerp(24, 21, e), 50, lerp(14, 6, e), 1.6, .2);
+    renderer.render(scene, camera);
+    dofTop.style.opacity = 1;
+    wash.style.background = "linear-gradient(to bottom, rgba(10,14,20,0) 38%, rgba(10,14,20,.78) 56%, rgba(10,14,20,.92) 100%)"; wash.style.opacity = 1;
+    conta.style.opacity = 1; contas(t, false);
+    rodape.textContent = CRED_FONTE + " · " + CRED_SAT;
+  }
+
+  // CORTE 7 · Modo E: o resto
+  else {
+    const p = invLerp(CORTE[6], CORTE[7], t);
+    const { llToTex, llToWorld } = paintSatPlane("cidade", "saturate(0.75) contrast(1.15) brightness(0.68)", "estado");
+    const [cx, cy] = llToTex(-46.63, -23.68);
+    const tpd = llToTex(-46.0, -23.68)[0] - cx;
+    mctx.save(); mctx.strokeStyle = "#f43f5e"; mctx.shadowColor = "#e11d48"; mctx.shadowBlur = 26; mctx.lineWidth = 7; mctx.setLineDash([22, 13]);
+    mctx.beginPath(); mctx.arc(cx, cy, tpd * (.52 + Math.sin(p * 5) * .015), 0, Math.PI * 2 * easeOut(invLerp(CORTE[6], CORTE[6] + 1, t))); mctx.stroke(); mctx.restore();
+    contornoBrilho(mctx, anelCidade, llToTex, 1, 3, 10);
+    mapTexture.needsUpdate = true;
+    camAt(llToWorld, -46.63, -23.68, lerp(36, 31, easeInOut(p)), lerp(60, 55, p), lerp(-4, 3, p), 1.6, .1);
+    renderer.render(scene, camera);
+    dofTop.style.opacity = .85; dofBot.style.opacity = .85;
+    wash.style.background = "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.38), rgba(14,10,14,.7))"; wash.style.opacity = 1;
+    climax.style.opacity = 1;
+    const g = easeOut(invLerp(T.resto - .05, T.resto + .3, t));
+    $("clTop").style.opacity = easeOut(invLerp(T.resto - .15, T.resto + .2, t));
+    $("clGiant").style.opacity = g; $("clGiant").style.transform = `scale(${lerp(.9, 1, g)})`;
+    $("clSub").style.opacity = easeOut(invLerp(T.outras - .4, T.outras, t));
+    conta.style.opacity = 1; conta.style.top = "990px"; contas(t, false);
+    rodape.textContent = CRED_FONTE + " · " + CRED_SAT;
+    return;
+  }
+  conta.style.top = "1010px";
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[
+ {"type":"paper","t":1.75},{"type":"paper","t":3.30},{"type":"paper","t":6.55},{"type":"paper","t":10.98},{"type":"paper","t":14.20},{"type":"paper","t":17.72},
+ {"type":"tick","t":1.85},{"type":"tick","t":3.42},{"type":"tick","t":4.05},{"type":"tick","t":7.15},{"type":"tick","t":7.86},{"type":"tick","t":9.55},
+ {"type":"tick","t":11.08},{"type":"tick","t":14.30},{"type":"tick","t":16.15},
+ {"type":"boom","t":17.86,"amp":0.22,"dur":1.5}
+]

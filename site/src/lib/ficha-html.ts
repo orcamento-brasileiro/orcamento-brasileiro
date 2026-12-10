@@ -244,7 +244,7 @@ export function areasSeisHtml(ctx: Contexto): string {
     <p class="cc-resp">As 6 áreas que mais levam dinheiro, por morador, em ${ctx.ano}.${se > 0 ? ` Saúde e educação levam <strong>R$ ${Math.round((se / emp) * 100)} de cada R$ 100</strong>${acima.length ? ";" : "."}` : ""}${acima.length ? ` ${lista.format(acima).replace(/^./, (x) => (se > 0 ? x : x.toUpperCase()))} ${acima.length > 1 ? "ficam" : "fica"} bem acima ${parecidas ?? "das cidades parecidas"}.` : ""}</p>
     <div class="cc-arq"><span class="h">Por morador, ${ctx.ano}</span><span class="h"></span><span class="h">Aqui</span><span class="h">${temMediana ? (mun ? "Parecidas" : "Estados") : ""}</span>${seis.map(linha).join("")}</div>
     ${temMediana && parecidas ? `<p class="cc-mi"><span class="cc-traco"></span>o traço na barra é o comum ${esc(parecidas.replace(/^das /, "nas "))}</p>` : ""}
-    <p class="cc-link"><a href="${mun ? "prefeitura" : "governo"}/#areas">As ${todas.length} áreas, em ${mun ? "A prefeitura" : "O governo"} →</a></p>
+    <p class="cc-link"><a href="#areas">As ${todas.length} áreas, mais abaixo em ${mun ? "A prefeitura" : "O governo"} ↓</a></p>
     <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a Câmara. As áreas são as funções do orçamento declaradas ao Tesouro.</p>
   </section>`);
 }

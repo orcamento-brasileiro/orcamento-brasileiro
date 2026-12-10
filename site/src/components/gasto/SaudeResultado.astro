@@ -91,7 +91,7 @@ const frenteTexto = frente === null || !grupo
     {((m.taxa !== null && m.serie.some((p) => p.preliminar)) || porHab !== null) && (
       <p class="cc-mi">
         {m.taxa !== null && m.serie.some((p) => p.preliminar) && <>* Dados preliminares.{porHab !== null && " "}</>}
-        {porHab !== null && <>{esfera === "uf" ? "O governo do estado" : "A prefeitura"} gasta {porPessoa(porHab)} por morador em saúde: <a href={esfera === "uf" ? "#areas" : "prefeitura/#areas"}>{esfera === "uf" ? "veja em que o estado gasta" : "veja em A prefeitura"}</a>.</>}
+        {porHab !== null && <>{esfera === "uf" ? "O governo do estado" : "A prefeitura"} gasta {porPessoa(porHab)} por morador em saúde: <a href="#areas">{esfera === "uf" ? "veja em que o estado gasta" : "veja em A prefeitura"}</a>.</>}
       </p>
     )}
     <p class="menor">

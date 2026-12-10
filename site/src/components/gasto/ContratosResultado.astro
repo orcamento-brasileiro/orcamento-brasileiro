@@ -25,6 +25,8 @@ const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 
 // Siglas que ficam em maiúsculas quando o texto vem todo em caixa alta.
 const SIGLAS = new Set(["sus", "ubs", "upa", "psf", "esf", "cras", "creas", "caps", "samu", "emef", "cmei", "pnae", "fnde", "glp", "led", "ti", "epi", "epis", "me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj"]);
+// Números romanos que vêm em caixa alta ("nível III-A", "lote II"); "i", "v" e "x" sozinhos ficam como estão.
+const ROMANOS = /^(ii|iii|iv|vi|vii|viii|ix)(-[a-z])?[,;:.)]?$/;
 const pequenas = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"]);
 const caixaAlta = (s: string) => s === s.toUpperCase() && /[A-ZÀ-Ú]{4}/.test(s);
 /** "CONTRATAÇÃO DE EMPRESA PARA COLETA DE LIXO" → "Contratação de empresa para coleta de lixo". */
@@ -32,7 +34,7 @@ const objeto = (bruto: string) => {
   // Travessões e aspas que se perderam na publicação chegam como "¿".
   const s = bruto.replace(/\s*¿\s*/g, " – ").replace(/\s+/g, " ").trim();
   let t = caixaAlta(s)
-    ? s.toLowerCase().split(" ").map((p) => (SIGLAS.has(p.replace(/[,;:.()]/g, "")) ? p.toUpperCase() : p)).join(" ")
+    ? s.toLowerCase().split(" ").map((p) => (SIGLAS.has(p.replace(/[,;:.()]/g, "")) || ROMANOS.test(p) ? p.toUpperCase() : p)).join(" ")
     : s;
   t = t.charAt(0).toUpperCase() + t.slice(1);
   if (t.length <= 150) return t;
@@ -42,7 +44,16 @@ const objeto = (bruto: string) => {
 const empresa = (s: string) => (caixaAlta(s)
   ? s.toLowerCase().split(" ").map((p, i) => (SIGLAS.has(p) && p !== "ltda." ? p.toUpperCase() : i > 0 && pequenas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(" ")
   : s);
-// Soma maior que todo o gasto do ano: sobram valores digitados errado ou tetos estimados (credenciamentos).
+// Contratos com valor que não pode estar certo ficam fora da soma (pipeline/…/contratos.py, motivo_fora) e aparecem
+// à parte: o que o órgão publicou e por que não entra.
+const fora = k?.fora[0] ?? 0;
+const porqueFora = (motivo: string, v: number, lic: number | null, explicacao: string | null) =>
+  motivo === "licitacao" && lic
+    ? `A licitação de onde ele saiu, publicada pelo mesmo órgão, previa ${moedaCurta(lic)}: o contrato vale ${nf0.format(v / lic)} vezes isso.`
+    : motivo === "gasto"
+      ? `É mais que metade de tudo o que ${mun ? "a prefeitura" : "o governo"} gastou no ano.`
+      : explicacao ? `Conferimos à mão: ${explicacao}.` : "";
+// Soma maior que todo o gasto do ano mesmo sem eles: sobram tetos estimados (credenciamentos) ou erros menores.
 const passa = k && cidade.total?.[0] ? k.total > cidade.total[0] : false;
 // O maior contrato, para o "Como lemos este número" do cartão.
 const maior = k?.maiores[0] ? ((m) => {
@@ -98,12 +109,13 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
         {mun ? "assinou" : "assinaram"} e {mun ? "publicou" : "publicaram"} no <Termo id="pncp">Portal Nacional de Contratações Públicas</Termo>{" "}
         <strong>{nf0.format(k.n)} {k.n === 1 ? "contrato" : "contratos"}</strong>, que somam{" "}
         <strong>{moedaExtenso(k.total)}</strong> ({k.porHab < 1 ? "menos de R$ 1" : porPessoa(k.porHab)} por morador).
+        {fora > 0 && <> {fora === 1 ? "Outro contrato ficou" : `Outros ${nf0.format(fora)} ficaram`} fora da soma porque o valor publicado não pode estar certo.</>}
       </p>
       {passa && (
         <p class="aviso">
-          A soma passa de tudo o que {mun ? "a prefeitura" : "o governo"} gastou no ano ({moedaCurta(cidade.total![0])}). Isso
-          acontece quando há contratos com valor digitado errado ou com um teto estimado, como os <Termo id="credenciamento">credenciamentos</Termo>, em que
-          o valor publicado é o máximo que se pode gastar. Leia esses números com cuidado.
+          Mesmo assim, a soma passa de tudo o que {mun ? "a prefeitura" : "o governo"} gastou no ano ({moedaCurta(cidade.total![0])}). Isso
+          acontece quando há contratos com um teto estimado, como os <Termo id="credenciamento">credenciamentos</Termo>, em que
+          o valor publicado é o máximo que se pode gastar, ou erros de digitação menores, que não conseguimos separar. Leia esses números com cuidado.
         </p>
       )}
       <ul class="tipos">
@@ -111,12 +123,40 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
           <li><span>{tipo}</span><strong class="num">{moedaCurta(v)}</strong><i style={`width:${(v / maiorTipo) * 100}%`}></i></li>
         ))}
       </ul>
+      {fora > 0 && (
+        <div class="fora" data-dado>
+          <h3>{fora === 1 ? "O contrato que ficou fora da soma" : `Os ${nf0.format(fora)} contratos que ficaram fora da soma`}</h3>
+          <p>
+            {mun ? "A prefeitura publicou" : "Os órgãos do estado publicaram"} {fora === 1 ? "este contrato com um valor" : `estes contratos com valores`} que
+            não {fora === 1 ? "pode" : "podem"} estar {fora === 1 ? "certo" : "certos"}, quase sempre uma vírgula no lugar errado.
+            {fora === 1
+              ? <>Ele continua no portal como foi publicado.</>
+              : <>Somados, dariam {moedaExtenso(k.fora[1])}. Eles continuam no portal como foram publicados.</>}
+            {fora > (k.foraMaiores?.length ?? 0) && (k.foraMaiores?.length ?? 0) > 0 && <> {k.foraMaiores!.length === 1 ? "O maior" : `Os ${k.foraMaiores!.length} maiores`}:</>}
+          </p>
+          {k.foraMaiores && k.foraMaiores.length > 0 && (
+            <ol>
+              {k.foraMaiores.map(([o, v, lic, motivo, explicacao]) => (
+                <li>
+                  <div><span>{objeto(o) || "Sem descrição"}</span><small>{porqueFora(motivo, v, lic, explicacao)}</small></div>
+                  <strong class="num" title="Valor publicado, fora da soma">{moedaCurta(v)}</strong>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
       <p class="menor">
         O valor de um contrato é o de toda a duração dele, que pode passar de um ano: a soma não é o gasto do ano.
         Desde a nova lei de licitações, {mun ? "as prefeituras" : "os estados"} devem publicar os contratos no portal nacional, mas{" "}
         {mun ? "algumas" : "alguns"} ainda publicam só no próprio site, e então nem tudo aparece aqui.
         {k.pessoas > 0 && <> Contratos com pessoas físicas e microempreendedores ({moedaCurta(k.pessoas)}) entram na soma, sem o nome.</>}
-        {k.fora[0] > 0 && <> {k.fora[0] === 1 ? "Um contrato" : `${nf0.format(k.fora[0])} contratos`} com valor maior que metade de todo o gasto {mun ? "da prefeitura" : "do governo estadual"} no ano, quase certamente erro de digitação, {k.fora[0] === 1 ? "ficou" : "ficaram"} de fora.</>}
+      </p>
+      <p class="menor">
+        Os contratos grandes e os maiores de cada lugar são conferidos no portal. Um contrato fica fora da soma quando vale mais
+        que metade de todo o gasto {mun ? "da prefeitura" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
+        a licitação de onde saiu (se a licitação fala da mesma coisa e soma ao menos R$ 10 mil, ou se a diferença é exata, de 100 ou 1.000 vezes). Uns poucos,
+        em que a licitação traz o mesmo erro, foram conferidos à mão.
       </p>
     </div>
     <div class="lado">
@@ -151,7 +191,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
         </div>
       )}
     </div>
-    <p class="fonte"><a href={`/contratos?ente=${cidade.ibge}`}><strong>Ver todos os {nf0.format(k.n)} contratos {mun ? `de ${cidade.nome}` : "do estado"} →</strong></a> · Fonte: {k.fonte}, assinados em {k.ano}.</p>
+    <p class="fonte"><a href={`/contratos?ente=${cidade.ibge}`}><strong>Ver todos os {nf0.format(k.n + fora)} contratos {mun ? `de ${cidade.nome}` : "do estado"} →</strong></a> · Fonte: {k.fonte}, assinados em {k.ano}.</p>
   </section>
 )}
 
@@ -163,6 +203,15 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
   .texto p strong { color: var(--tinta); }
   .texto .menor { font-size: 14px; color: var(--texto-3); }
   .texto .aviso { font-size: 15px; padding: 10px 12px; background: var(--marca-texto-fundo, #fdf3c4); color: var(--tinta); }
+  .fora { border: 1px solid var(--regra); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .fora h3 { margin: 0; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--tinta); }
+  .texto .fora p { font-size: 14px; line-height: 1.5; }
+  .fora ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--regra); }
+  .fora li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--regra); font-size: 14px; }
+  .fora li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fora li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .fora li small { font-size: 13px; color: var(--texto-3); }
+  .fora li strong { white-space: nowrap; color: var(--texto-3); text-decoration: line-through; text-decoration-thickness: 1px; }
   .tipos { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
   .tipos li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 7px 0 11px; border-bottom: 1px solid var(--regra); font-size: 15px; }
   .tipos li i { position: absolute; left: 0; bottom: 3px; height: 4px; background: var(--verde, #0e6b3b); }

@@ -176,14 +176,31 @@ GANCHO = """
 """
 
 
-def url_do_relatorio(link: str) -> str:
+RELATORIOS = ["relacao-funcionario-x-salario", "relacao-funcionario-x-pagamentos",
+              "relacao-funcionario-x-salario-liquido", "relacao-de-funcionarios",
+              "agente-publico", "salario-bruto", "relacao-matricula-x-cargo-x-salario"]
+
+
+def candidatos(link: str) -> list[str]:
+    """Itens de folha a tentar, começando pelo item do link do PNTP (que às vezes aponta para o lugar errado)."""
+    m = re.search(r"/transparencia/item/([A-Za-z0-9\-_]+)", urlsplit(link or "").path or "")
+    vistos, unicos = set(), []
+    for x in (([m.group(1)] if m else []) + RELATORIOS):
+        if x not in vistos:
+            vistos.add(x)
+            unicos.append(x)
+    return unicos
+
+
+def url_do_relatorio(link: str, relatorio: str | None = None) -> str:
     partes = urlsplit(link or "")
     if not partes.netloc:
         raise SemConsulta(f"link sem endereço: {link!r}")
-    # Mantém a variante do link (ex.: relacao-funcionario-x-salario-liquido da Câmara) em vez de forçar sempre a
-    # versão sem "-liquido"; só cai no RELATORIO padrão quando o link não é uma das variantes.
-    m = re.search(r"/transparencia/item/(relacao-funcionario-x-[a-z0-9\-]+)", partes.path or "")
-    caminho = m.group(0) if m else RELATORIO
+    if relatorio:
+        caminho = f"/transparencia/item/{relatorio}"
+    else:
+        m = re.search(r"/transparencia/item/([A-Za-z0-9\-_]+)", partes.path or "")
+        caminho = f"/transparencia/item/{m.group(1)}" if m else RELATORIO
     return urlunsplit((partes.scheme or "https", partes.netloc, caminho, "", ""))
 
 
@@ -333,7 +350,11 @@ def _resolver(chave: str, pagina: str, sitekey: str, action: str, proxy: dict | 
 
 
 def _lancar(pw, proxy: dict | None):
-    opcoes = {"headless": True, "args": ["--disable-blink-features=AutomationControlled"]}
+    headless = os.environ.get("IPM_HEADLESS", "1").strip().lower() not in ("0", "nao", "no", "false")
+    opcoes = {"headless": headless, "args": ["--disable-blink-features=AutomationControlled"]}
+    canal = os.environ.get("IPM_CHANNEL", "").strip()
+    if canal:   # ex.: "chrome" usa o Chrome instalado (mais parecido com um navegador de verdade)
+        opcoes["channel"] = canal
     if proxy:
         opcoes["proxy"] = {
             "server": f"{proxy['protocol']}://{proxy['host']}:{proxy['port']}",
@@ -392,8 +413,8 @@ def _nuvem_parar(sessao: str) -> None:
         pass
 
 
-def _achar_frame(page):
-    for _ in range(120):
+def _achar_frame(page, limite: int = 120):
+    for _ in range(limite):
         for frame in page.frames:
             try:
                 if frame.query_selector(f"{FORMULARIO} {MES}"):
@@ -560,11 +581,20 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                 print("    debug browser ip:", page.inner_text("body")[:160], flush=True)
             from playwright.sync_api import Error as PlaywrightError
 
-            try:
-                page.goto(url, wait_until="domcontentloaded", timeout=120000)
-            except PlaywrightError as erro:
-                raise _Transitorio(f"page.goto: {erro}") from erro
-            frame = _achar_frame(page)
+            frame = None
+            for item in candidatos(orgao.get("link")):
+                url = url_do_relatorio(orgao.get("link"), item)
+                try:
+                    page.goto(url, wait_until="domcontentloaded", timeout=90000)
+                except PlaywrightError:
+                    continue
+                try:
+                    frame = _achar_frame(page, limite=20)   # 20 s por item; o relatório certo aparece rápido
+                    break
+                except _Transitorio:
+                    frame = None
+            if frame is None:
+                raise _Transitorio("não carregou a consulta em nenhum item candidato")
             frame.evaluate(GANCHO)
             frame.evaluate("r => { window.__rhReg = r; }", REGISTROS)
 

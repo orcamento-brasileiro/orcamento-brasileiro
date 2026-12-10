@@ -302,10 +302,22 @@
   </div>
 
   <!-- d · e a cidade, como está? -->
-  <div class="cena" data-de="c|d" data-ate="d:escolas-0.45">
+  <div class="cena" data-de="c|d" data-ate="d:gasta-0.45">
     <div class="bloco" style="top:640px">
       <div class="kw" data-in="d^" style="font-size:120px">E a cidade,</div>
       <div><span class="kbox" data-in="d:como" style="font-size:120px;font-weight:900;letter-spacing:-.03em">como está?</span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="d:gasta-0.45" data-ate="d:escolas-0.45">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="d:gasta-0.3">A prefeitura gasta, por aluno, a cada ano</div>
+      <div class="giant" data-in="d:25" data-a="pop" data-v="aluno"></div>
+      <div class="sub" data-in="d:aluno">contando as creches conveniadas</div>
+    </div>
+    <div class="bloco" style="top:1150px"><span class="strip" data-in="d:outras-0.2">GASTO EM EDUCAÇÃO POR ALUNO, POR ANO</span></div>
+    <div class="barras" style="top:1225px">
+      <div class="br" data-in="d:25" data-a="fade"><div class="nm">São Paulo</div><div class="tr"><div class="fl" style="background:#f5d142" data-in="d:25" data-a="grow" data-w="alSP"></div><div class="vl" data-in="d:25+0.4" data-v="aluno" data-x="alSP"></div></div></div>
+      <div class="br" data-in="d:outras" data-a="fade"><div class="nm">Outras grandes<small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="d:15" data-a="grow" data-w="alMed"></div><div class="vl" data-in="d:15+0.4" data-v="alunoMed" data-x="alMed"></div></div></div>
     </div>
   </div>
   <div class="cena" data-de="d:escolas-0.45" data-ate="d:quase#2-0.25">
@@ -313,7 +325,7 @@
       <div class="tag" data-in="d:escolas-0.2">Nota das escolas da prefeitura</div>
       <div class="giant" data-in="d:58" data-a="pop" style="font-size:320px" data-v="ideb"></div>
       <div class="sub" data-in="d:nota" data-v="idebSub"></div>
-      <div class="linha"><span class="kw" data-in="d:quase">outras cidades grandes:</span><span class="tag dark" data-in="d:igual" data-v="idebMed"></span></div>
+      <div class="linha"><span class="kw" data-in="d:quase">as outras grandes:</span><span class="tag dark" data-in="d:igual" data-v="idebMed"></span></div>
       <div class="stamp" data-in="d:igual" data-a="stamp" style="left:520px;top:200px" data-v="idebSelo"></div>
     </div>
   </div>
@@ -506,6 +518,7 @@ const V = {
   edu: "R$ " + CAIXAS[0].v, sau: "R$ " + CAIXAS[1].v, apo: "R$ " + CAIXAS[2].v, tra: "R$ " + CAIXAS[3].v, rua: "R$ " + CAIXAS[4].v, outras: "R$ " + CAIXAS[5].v,
   ideb: num(D.ideb.nota, 1), idebMed: num(D.ideb.mediana, 1), idebSub: `de 0 a 10 · ${D.ideb.etapa} · ${D.ideb.edicao}`,
   idebSelo: selo(D.ideb.nota, D.ideb.mediana, .2),
+  aluno: reais(D.aluno.por_aluno), alunoMed: reais(D.aluno.mediana),
   agua: num(D.agua.parte * 100, 1) + "%", aguaMed: num(D.agua.mediana * 100, 1) + "%", aguaUn: `dos moradores · Censo ${D.agua.ano}`,
   aguaSelo: selo(D.agua.parte, D.agua.mediana, .02),
   esg: num(D.esgoto.parte * 100, 1) + "%", esgMed: num(D.esgoto.mediana * 100, 1) + "%", esgUn: `dos moradores · Censo ${D.esgoto.ano}`,
@@ -523,6 +536,7 @@ const emMax = Math.max(D.emendas.por_morador, D.emendas.mediana_por_morador);
 const LARG = {
   pmSP: MAX, pmMed: MAX * g.mediana_por_morador / g.por_morador,
   emSP: MAX * D.emendas.por_morador / emMax, emMed: MAX * D.emendas.mediana_por_morador / emMax,
+  alSP: MAX, alMed: MAX * D.aluno.mediana / D.aluno.por_aluno,
   dclBar: 942 * D.divida.parte / ESC_DIV, limBar: 942 * LIM / ESC_DIV,
 };
 document.querySelectorAll("[data-v]").forEach(el => { el.textContent = V[el.dataset.v]; });
@@ -538,7 +552,7 @@ const X = {
   ab: tt("a|b"), b1: tt("b:recebeu"), b2: tt("b:da-0.3"), b3: tt("b:uma-0.35"), bOut: tt("b:outras"), br: tt("b|r"),
   r61: tt("r:61"), r11: tt("r:11-0.25"), rEst: tt("r:estado"), r7: tt("r:7-0.25"), r4: tt("r:4-0.25"), rFed: tt("r:federal"), rc: tt("c^-0.55"),
   cT: tt("c:gastos-0.2"), cE: tt("c:22-0.05"), c14: tt("c:14-0.3"), c11: tt("c:11-0.3"), cOut: tt("c:outros-0.3"), cd: tt("c|d"),
-  d2: tt("d:escolas-0.45"), d3: tt("d:quase#2-0.25"), de: tt("d|e"),
+  dA: tt("d:gasta-0.45"), d2: tt("d:escolas-0.45"), d3: tt("d:quase#2-0.25"), de: tt("d|e"),
   e2: tt("e:20-0.45"), e3: tt("e:tesouro-0.45"), ef: tt("e|f"),
   f0: tt("f^"), fR: tt("f:r"), fg: tt("f|g"), g2: tt("g:2-0.25"), gh: tt("g|h"), hD: tt("h:dinheiro"), h2: tt("h:deixa-0.25"),
 };
@@ -692,7 +706,7 @@ const PLANOS = [
   { de: X.cOut, ate: X.cd, keys: [[X.cOut, -46.63, -23.68, 1.02, 60, -4, .1], [X.cd, -46.63, -23.68, .88, 55, 3, .1]],
     filtro: () => "saturate(0.75) contrast(1.15) brightness(0.68)", wash: "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.38), rgba(14,10,14,.7))" },
   { de: X.cd, ate: X.de, keys: [[X.cd, -46.655, -23.565, .30, 38, -20, 0], [X.d2, -46.645, -23.57, .26, 40, -8, 0], [X.d3, -46.63, -23.58, .40, 48, 8, .05], [X.de, -46.64, -23.62, .55, 50, 18, .05]],
-    filtro: () => "saturate(0.95)", wash: t => t < X.d2 ? "linear-gradient(to bottom, rgba(10,14,20,.1), rgba(10,14,20,.55))" : "rgba(10,14,20,.6)" },
+    filtro: () => "saturate(0.95)", wash: t => t < X.dA ? "linear-gradient(to bottom, rgba(10,14,20,.1), rgba(10,14,20,.55))" : "rgba(10,14,20,.6)" },
   { de: X.de, ate: X.ef, keys: [[X.de, ...PREF, .06, 52, -6, -.04], [X.e2, ...PREF, .05, 55, 6, -.04], [X.e3, -46.63, -23.62, .70, 55, 0, .1], [X.ef, -46.63, -23.64, .62, 55, -4, .1]],
     filtro: () => "saturate(0.7) contrast(1.1) brightness(0.7)",
     wash: t => t < X.e2 ? "linear-gradient(to bottom, rgba(145,26,34,.55), rgba(14,10,14,.1) 60%)" : "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.35), rgba(14,10,14,.72))" },
@@ -841,7 +855,7 @@ const RODAPE = [
   [X.ab, X.br, `Receita e gasto empenhado de 2025. Outras grandes: a mediana das ${D.n_parecidas + 1} cidades com mais de 500 mil moradores. Fonte: Tesouro Nacional (Siconfi)`],
   [X.br, X.rc, `Receita de ${RC.ano} por origem, já sem as deduções. "Outras": rendimento do caixa, contribuição dos servidores à previdência, venda de bens e outras. Fonte: Tesouro Nacional (Siconfi, DCA)`],
   [X.rc, X.cd, FONTE_C],
-  [X.cd, X.de, "Fontes: INEP; IBGE, Censo 2022; Ministério da Saúde (SIH). Cidades grandes: mediana das cidades com mais de 500 mil moradores"],
+  [X.cd, X.de, "Por aluno: gasto em educação de 2025 dividido pelos alunos da rede municipal e das creches e escolas conveniadas com a prefeitura. Fontes: Tesouro Nacional; INEP; IBGE, Censo 2022; Ministério da Saúde (SIH). Cidades grandes: mediana das cidades com mais de 500 mil moradores"],
   [X.de, X.ef, "Contas de 2025. Dívida consolidada líquida sobre a receita corrente líquida. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)"],
   [X.ef, X.fg, "Emendas federais pagas em 2025. Fonte: CGU, Portal da Transparência"],
   [X.fg, X.gh, `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura de São Paulo`],
@@ -849,7 +863,7 @@ const RODAPE = [
 
 // ---------- para o render: duração e eventos da trilha (folhas nos cortes, toques nos números, graves nos clímax) ----------
 (() => {
-  const cortes = PLANOS.slice(1).map(p => p.de).concat([X.b2, X.b3, X.d2, X.d3, X.e2, X.e3, X.g2, X.h2]).sort((a, b) => a - b);
+  const cortes = PLANOS.slice(1).map(p => p.de).concat([X.b2, X.b3, X.dA, X.d2, X.d3, X.e2, X.e3, X.g2, X.h2]).sort((a, b) => a - b);
   const toques = [T_SAO, T_NUM, ...CENAS.flatMap(c => c.itens.filter(i => i.a === "pop" || i.a === "stamp").map(i => i.tin))].sort((a, b) => a - b)
     .filter((t, i, xs) => i === 0 || t - xs[i - 1] > .3);
   const r2 = (x) => Math.round(x * 100) / 100;

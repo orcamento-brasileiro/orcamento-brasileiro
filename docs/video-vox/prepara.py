@@ -160,6 +160,10 @@ def main():
     print("água: SP", round(dados["agua"]["parte"] * 100, 1), "% | mediana", round(dados["agua"]["mediana"] * 100, 1),
           "% | esgoto conferido:", round(esg[str(dados["ibge"])], 4), round(med(list(esg.values())), 4), "(dados.json:",
           round(dados["esgoto"]["parte"], 4), round(dados["esgoto"]["mediana"], 4), ")")
+    # gasto por aluno com as creches conveniadas (aluno.py, que lê o Censo Escolar)
+    arq_aluno = AQUI / f"aluno-{dados['ibge']}-{dados['ano']}.json"
+    dados["aluno"] = json.load(open(arq_aluno))
+    print("por aluno: SP", round(dados["aluno"]["por_aluno"]), "| mediana", round(dados["aluno"]["mediana"]))
     (ASSETS / "dados.js").write_text("window.DADOS = " + json.dumps(dados, ensure_ascii=False) + ";\n")
     shutil.copy(AQUI / "skill/node_modules/three/build/three.min.js", ASSETS / "three.min.js")
 

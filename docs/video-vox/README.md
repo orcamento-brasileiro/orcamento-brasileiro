@@ -26,6 +26,8 @@ commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada fo
 | `eventos-trilha.json` | folhas, toques e um grave baixo nos cortes, para a trilha da skill |
 | `mixa.sh` | mistura voz + trilha baixinha (com sidechain, como o `produzir.sh`) e a versão só com voz |
 | `roteiro-proposta.md` | o porquê do roteiro novo: trecho de onde vem o dinheiro e frases reescritas |
+| `aluno.py` | gasto em educação por aluno contando as creches e escolas conveniadas (Censo Escolar, aba 1.3), para a cidade e as do mesmo porte |
+| `aluno-3550308-2025.json` | o resultado do aluno.py para São Paulo |
 | `emenda.py` | troca uma frase da narração por outra gravada sozinha, com as mesmas pausas |
 | `roteiro-sp-v2.json` | o roteiro novo (frases a, b, r, c–h), no formato do `voz.py` |
 | `render_vertical.mjs` | `--audit` (folha de 8 quadros) e o vídeo; `--gl swiftshader` para Linux sem GPU |
@@ -50,8 +52,9 @@ Depois, no Mac:
 
 ```bash
 # a frase d foi regravada sozinha (roteiro só com ela) e emendada no lugar da antiga:
-python3 docs/video-vox/emenda.py docs/video-vox/saida/voz-v2 d saida/voz-d/narracao-d.wav saida/voz-d/tempos-d.json docs/video-vox/saida/voz-v3
-python3 docs/video-vox/prepara.py --voz docs/video-vox/saida/voz-v3 --respiro r:1.0   # 1 s a mais depois da frase r
+python3 docs/video-vox/emenda.py docs/video-vox/saida/voz-v2 d saida/voz-d2/narracao-d2.wav saida/voz-d2/tempos-d2.json docs/video-vox/saida/voz-v4
+(cd pipeline && uv run python ../docs/video-vox/aluno.py)   # gasto por aluno com as conveniadas → aluno-3550308-2025.json
+python3 docs/video-vox/prepara.py --voz docs/video-vox/saida/voz-v4 --respiro r:1.0   # 1 s a mais depois da frase r
 python3 -I docs/video-vox/skill/scripts/stitch_maps.py --config docs/video-vox/mapas-sp.json --out docs/video-vox/cena/assets
 # foto: ver "Créditos" abaixo (baixada à mão do Wikimedia Commons para cena/assets/foto_sp.jpg)
 node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html --info docs/video-vox/saida/info.json
@@ -76,7 +79,7 @@ que as palavras-âncora continuem) não pede mexer em número nenhum; uma âncor
 | b | a câmera desce até o prédio da prefeitura (satélite z16): "recebeu R$ 112,3 bi", "quase tudo", "sobraram R$ 75 milhões"; sobe para "R$ 9.202 por morador"; sobe até o Brasil cinza, as 44 cidades com mais de 500 mil moradores acendem, "1,5 vez" e as barras |
 | r (nova) | "De onde veio esse dinheiro?" e a barra "de cada R$ 100 que entraram": na cidade, R$ 61 dos impostos dela (ISS, IPTU); a câmera sobe ao estado, que acende: R$ 11 (ICMS, IPVA) e R$ 7 do Fundeb; sobe ao Brasil, com Brasília e a rota até São Paulo: R$ 4 do governo federal |
 | c | foto + "E para onde foi? De cada R$ 100 gastos…"; depois, para cada área, um desenho animado (escola, hospital, aposentado, ônibus, praça) com o valor, enquanto a barra do que saiu enche embaixo; "Os outros R$ 22" no vermelho |
-| d | "E a cidade, como está?"; nota das escolas 5,8 com selo PERTO; cartões de água encanada, esgoto e internações com selo (a frase dos bebês saiu em 10/12) |
+| d | "E a cidade, como está?"; gasto por aluno (R$ 25.273, com as creches conveniadas) contra o das outras grandes (R$ 15.069), em barras; nota das escolas 5,8; cartões de água encanada, esgoto e internações com selo (a frase dos bebês saiu em 10/12) |
 | e | prefeitura no vermelho: "deve R$ 19,8 bi"; barra de 20% com o limite do Senado de 120%; selo da nota B do Tesouro |
 | f | Brasil cinza com a rota Congresso → São Paulo; "R$ 362 milhões"; barras R$ 30 × R$ 86 e "MENOS DA METADE" |
 | g | desce até a prefeitura: "R$ 40.824 por mês, antes dos descontos"; "2º" e 36 quadradinhos |

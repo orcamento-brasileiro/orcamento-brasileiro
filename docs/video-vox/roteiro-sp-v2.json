@@ -2,7 +2,7 @@
   "titulo": "Sua Cidade: São Paulo",
   "fonte": "Página de São Paulo no site (Tesouro Nacional/Siconfi DCA, RGF e Capag; INEP; Ministério da Saúde; IBGE; CGU; folha da Prefeitura)",
   "voz": "Gemini TTS, voz Schedar. Estilo: Português do Brasil. Jornalista explicando um dado com clareza: voz calma e firme, ritmo ágil de vídeo curto, sem dramatizar. Pausa curta entre as frases.",
-  "nota": "Cada trecho é [o que a voz fala, o que a legenda mostra]. As falas juntas são exatamente o texto narrado. Uma frase por folha do vídeo. Versão 2 (10/12/2026, vídeo Vox): trecho r (de onde vem o dinheiro) e frases reescritas; ver docs/video-vox/roteiro-proposta.md. Em 10/12 a frase sobre os bebês trocou por água encanada e esgoto (gravada só a frase d, emendada na narração).",
+  "nota": "Cada trecho é [o que a voz fala, o que a legenda mostra]. As falas juntas são exatamente o texto narrado. Uma frase por folha do vídeo. Versão 2 (10/12/2026, vídeo Vox): trecho r (de onde vem o dinheiro) e frases reescritas; ver docs/video-vox/roteiro-proposta.md. Em 10/12 a frase sobre os bebês trocou por água encanada e esgoto (gravada só a frase d, emendada na narração); depois entrou o gasto por aluno, com as creches conveniadas (aluno.py).",
   "frases": [
     {
       "id": "a",
@@ -96,8 +96,12 @@
           "E a cidade, como está?"
         ],
         [
-          "As escolas da prefeitura tiraram cinco vírgula oito na nota do MEC, quase igual às outras cidades grandes.",
-          "As escolas da prefeitura tiraram 5,8 na nota do MEC, quase igual às outras cidades grandes."
+          "A prefeitura gasta vinte e cinco mil reais por aluno a cada ano; as outras cidades grandes, quinze mil.",
+          "A prefeitura gasta R$ 25 mil por aluno a cada ano; as outras cidades grandes, R$ 15 mil."
+        ],
+        [
+          "As escolas da prefeitura tiraram cinco vírgula oito na nota do MEC, quase igual às outras.",
+          "As escolas da prefeitura tiraram 5,8 na nota do MEC, quase igual às outras."
         ],
         [
           "Quase todo mundo tem água encanada e esgoto, mais do que nas outras cidades grandes.",

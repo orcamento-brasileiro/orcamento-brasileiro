@@ -10,6 +10,9 @@ e do site: site/public/data/cidades/municipios.json e mapa/municipios.geojson (a
 
 e a receita por origem da prefeitura (Siconfi, DCA Anexo I-C), guardada em saida/dca-receitas-<ano>.json.
 
+Com --respiro r:2.0, põe 2 s de silêncio na pausa depois da frase r (para a animação terminar antes do corte)
+e atrasa os tempos de tudo o que vem depois.
+
 Com --voz <pasta>, usa a narracao.wav e o tempos.json dessa pasta (a voz nova do roteiro-sp-v2.json, gravada
 pelo voz.py e conferida pelo tempos_whisper.py na caixa mao) em vez dos do vídeo publicado.
 
@@ -20,7 +23,7 @@ Escreve:
     cena/assets/receitas.js       de cada R$ 100 que entraram, quanto veio de cada origem
     cena/assets/geo.js, dados.js, three.min.js
 
-    python3 docs/video-vox/prepara.py [--voz docs/video-vox/saida/voz-v2]
+    python3 docs/video-vox/prepara.py [--voz docs/video-vox/saida/voz-v2] [--respiro r:2.0]
 """
 import argparse
 import json
@@ -90,16 +93,38 @@ def centro(geom):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voz", help="pasta com narracao.wav e tempos.json (voz nova)")
-    voz = ap.parse_args().voz
+    ap.add_argument("--respiro", action="append", default=[], help="frase:segundos de silêncio depois dela, ex. r:2.0")
+    arg = ap.parse_args()
+    voz = arg.voz
     wav, tjs = ((Path(voz) / "narracao.wav", Path(voz) / "tempos.json") if voz
                 else (SAIDA_ATUAL / "narracao-sao-paulo.wav", SAIDA_ATUAL / "tempos-sao-paulo.json"))
     ASSETS.mkdir(parents=True, exist_ok=True)
     (AQUI / "saida/audio").mkdir(parents=True, exist_ok=True)
 
     tempos = json.load(open(tjs))
+    # respiros: silêncio no meio da pausa depois de uma frase; tudo o que vem depois anda junto
+    cortes = []
+    for r in arg.respiro:
+        fid, seg = r.split(":")
+        fs = tempos["frases"]
+        i = next(k for k, f in enumerate(fs) if f["id"] == fid)
+        ponto = (fs[i]["t1"] + fs[i + 1]["t0"]) / 2
+        cortes.append((ponto, float(seg)))
+        for f in fs:
+            for obj in [f] + f["palavras"]:
+                for k in ("t0", "t1"):
+                    if obj[k] > ponto:
+                        obj[k] = round(obj[k] + float(seg), 3)
+    cortes.sort()
     DURACAO = round(max(p["t1"] for f in tempos["frases"] for p in f["palavras"]) + FOLGA, 2)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav),
-                    "-af", f"apad=whole_dur={DURACAO}", "-ar", "48000", str(AQUI / "saida/audio/narracao.wav")], check=True)
+    pedacos, ini, filtros = [], 0.0, []
+    for k, (ponto, seg) in enumerate(cortes):
+        filtros.append(f"[0]atrim={ini}:{ponto},asetpts=PTS-STARTPTS[p{k}];anullsrc=r=24000:cl=mono,atrim=0:{seg}[s{k}]")
+        pedacos += [f"[p{k}]", f"[s{k}]"]; ini = ponto
+    filtros.append(f"[0]atrim=start={ini},asetpts=PTS-STARTPTS[fim]"); pedacos.append("[fim]")
+    grafo = ";".join(filtros) + ";" + "".join(pedacos) + f"concat=n={len(pedacos)}:v=0:a=1,aresample=48000,apad=whole_dur={DURACAO}"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-filter_complex", grafo,
+                    "-ar", "48000", str(AQUI / "saida/audio/narracao.wav")], check=True)
 
     palavras = [{"f": f["id"], "w": p["w"], "t0": p["t0"], "t1": p["t1"]} for f in tempos["frases"] for p in f["palavras"]]
     frases = [{"id": f["id"], "t0": f["t0"], "t1": f["t1"], "legenda": f["legenda"]} for f in tempos["frases"]]

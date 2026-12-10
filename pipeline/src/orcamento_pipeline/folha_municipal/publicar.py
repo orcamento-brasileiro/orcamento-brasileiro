@@ -6,7 +6,9 @@ publicar duas vezes os mesmos dados dá a mesma pasta. O endereço da versão at
 pipeline/referencia/folha-municipal/espelho.json (commitar junto).
 
 Vai para o bucket: politicos.csv (os eleitos, mês a mês), orgaos.csv (o mapa), estado.csv (a situação de cada
-órgão), pendentes.csv (os que faltam e por quê) e LEIA-ME.md. Nada de servidor que não seja eleito; nada de CPF.
+órgão), pendentes.csv (os que faltam e por quê) e LEIA-ME.md. Além disso, a pasta politicos/ (os brutos de cada robô)
+vai para .../por-robo/, sem versão e com --compare-versions size, para não reenviar ~127 MB a cada publicação.
+Nada de servidor que não seja eleito; nada de CPF.
 """
 
 from __future__ import annotations
@@ -37,6 +39,8 @@ Código: pipeline/src/orcamento_pipeline/folha_municipal/ no repositório orcame
   e a empresa que faz o portal.
 - estado.csv: a situação de cada órgão (coletado, sem-consulta, sem-eleitos, erro, fonte-conhecida, sem-fonte).
 - pendentes.csv: os órgãos ainda sem dado e o motivo; foco_final=sim marca os que nenhum robô resolve sozinho.
+- por-robo/<robô>.csv: os brutos de cada robô (mesmo formato do politicos.csv), guardados à parte; inclui as linhas
+  sem nome e sem valor, que ficam fora do politicos.csv.
 
 Os valores são os que o portal mostra. Bruto pode incluir 13º, férias e atrasados no mês em que foram pagos.
 Nome, cargo e remuneração de agentes públicos são públicos (Lei 12.527/2011, art. 8º; STF, ARE 652.777).
@@ -101,8 +105,14 @@ def main(enviar: bool = True) -> dict:
                                                         cobertura=cobertura))
         if enviar:
             _b2("sync", "--compare-versions", "size", str(pasta), f"b2://{BUCKET}/{PREFIXO}/{versao}")
+            if PASTA_POLITICOS.exists():
+                brutos = sorted(PASTA_POLITICOS.glob("*.csv"))
+                _b2("sync", "--compare-versions", "size", str(PASTA_POLITICOS),
+                    f"b2://{BUCKET}/{PREFIXO}/por-robo")
+                print(f"por-robo/: {len(brutos)} arquivos de robô")
     ponteiro = {"versao": versao, "publicado_em": date.today().isoformat(), "cobertura": cobertura,
-                "arquivos": {a.name: f"{URL}/{versao}/{a.name}" for a in [*arquivos, Path("LEIA-ME.md")]}}
+                "arquivos": {a.name: f"{URL}/{versao}/{a.name}" for a in [*arquivos, Path("LEIA-ME.md")]},
+                "por_robo": f"{URL}/por-robo/"}
     ESPELHO.write_text(json.dumps(ponteiro, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(ponteiro, ensure_ascii=False, indent=2))
     return ponteiro

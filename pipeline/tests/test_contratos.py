@@ -21,6 +21,12 @@ class MotivoFora(unittest.TestCase):
         # centavos digitados como reais: exatamente 1.000 vezes, mesmo sem palavra em comum
         self.assertEqual(k.motivo_fora("x", 6_350_400_000.0, 76e9, [6_350_400_000.0, 1.0, 6_350_400.0, False]), "licitacao")
 
+    def test_licitacao_com_preco_de_uma_unidade_nao_serve_de_regua(self):
+        # agente de integração do estado do RJ: a licitação traz R$ 27,17 por estagiário, o contrato soma as bolsas
+        self.assertIsNone(k.motivo_fora("x", 127_869_804.0, 98e9, [127_869_804.0, 3.0, 27.17, True]))
+        # mas a diferença exata continua valendo: publicidade de R$ 1 bilhão numa licitação de R$ 1,00
+        self.assertEqual(k.motivo_fora("x", 1e9, 48.9e9, [1e9, 1.0, 1.0, True]), "licitacao")
+
     def test_concessao_longa_divide_pelos_anos(self):
         # PPP de 20 anos: a licitação estima um ano, o contrato soma os 20
         self.assertIsNone(k.motivo_fora("x", 1_611_282_070.0, 10.3e9, [1_611_282_070.0, 20.0, 22_120_000.0, True]))

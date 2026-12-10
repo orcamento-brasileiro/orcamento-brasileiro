@@ -87,7 +87,9 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
           <p>
             {mun ? "A prefeitura publicou" : "Os órgãos do estado publicaram"} {fora === 1 ? "este contrato com um valor" : `estes contratos com valores`} que
             não {fora === 1 ? "pode" : "podem"} estar {fora === 1 ? "certo" : "certos"}, quase sempre uma vírgula no lugar errado.
-            Somados, dariam {moedaExtenso(k.fora[1])}. {fora === 1 ? "Ele continua" : "Eles continuam"} no portal como foram publicados.
+            {fora === 1
+              ? <>Ele continua no portal como foi publicado.</>
+              : <>Somados, dariam {moedaExtenso(k.fora[1])}. Eles continuam no portal como foram publicados.</>}
             {fora > (k.foraMaiores?.length ?? 0) && (k.foraMaiores?.length ?? 0) > 0 && <> {k.foraMaiores!.length === 1 ? "O maior" : `Os ${k.foraMaiores!.length} maiores`}:</>}
           </p>
           {k.foraMaiores && k.foraMaiores.length > 0 && (
@@ -111,7 +113,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
       <p class="menor">
         Os contratos grandes e os maiores de cada lugar são conferidos no portal. Um contrato fica fora da soma quando vale mais
         que metade de todo o gasto {mun ? "da prefeitura" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
-        a licitação de onde saiu (se a licitação fala da mesma coisa ou se a diferença é exata, de 100 ou 1.000 vezes). Uns poucos,
+        a licitação de onde saiu (se a licitação fala da mesma coisa e soma ao menos R$ 10 mil, ou se a diferença é exata, de 100 ou 1.000 vezes). Uns poucos,
         em que a licitação traz o mesmo erro, foram conferidos à mão.
       </p>
     </div>

@@ -28,7 +28,9 @@ Valores que não podem estar certos ficam fora da soma, contados e listados à p
     numa licitação de R$ 166 milhões, e muitos contratos que valem exatamente 100 vezes a licitação
     (centavos digitados como reais). Às vezes o contrato aponta para a licitação errada (100 ônibus elétricos
     ligados a uma compra de água mineral): só vale se a licitação fala da mesma coisa (uma palavra em comum
-    com os itens) ou se a diferença é exata, 100 ou 1.000 vezes;
+    com os itens) ou se a diferença é exata, 100 ou 1.000 vezes. Licitação de menos de R$ 10 mil costuma
+    trazer o preço de uma unidade, uma taxa ou um desconto (R$ 27,17 por estagiário, R$ 0,01): aí só vale a
+    diferença exata;
   - "mao": conferido à mão (VALOR_ERRADO), quando a licitação traz o mesmo erro e a comparação não pega.
 Para isso, os contratos grandes (R$ 100 milhões ou mais, ou 5% do gasto do ente no ano) e os 5 maiores que
 sobram na conta de cada ente são conferidos no portal: o valor de hoje (o órgão pode ter corrigido), a vigência
@@ -90,6 +92,7 @@ CONFERIR_FATIA = 0.05
 CONFERIR_MINIMO = 1e6
 CONFERIR_MAIORES = 5
 VEZES_LICITACAO = 50
+LICITACAO_MINIMA = 10_000
 # Palavras que não dizem o que se compra, ignoradas ao ver se contrato e licitação falam da mesma coisa.
 GENERICAS = set("""contratacao contratar contrato empresa empresas especializada especializado especializadas aquisicao
 aquisicoes servico servicos prestacao para futura futuras eventual eventuais registro precos preco municipio municipal
@@ -101,6 +104,9 @@ publico publicas publicos novo novos nova novas tipo tipos incluindo inclusive g
 VALOR_ERRADO = {
     "62823257000109-2-000102/2026": "a licitação conta 347 milhões de inscrições no Vestibulinho, a R$ 50 cada; "
                                     "o estado tem 46 milhões de moradores",
+    "00368105000106-2-000049/2026": "a manutenção dos carros da Polícia Civil por três anos sairia R$ 9,4 bilhões, quase um "
+                                    "quinto de tudo o que o governo do Pará gastou no ano; a licitação traz só o preço de "
+                                    "uma unidade (R$ 103)",
 }
 PAUSA = 1.0   # segundos entre um pedido e outro de cada linha de download, para não passar do limite do portal
 MEI = re.compile(r"^\d{2}\.?\d{3}\.?\d{3}\s")   # "53.796.566 FRANCISCO …": a razão social do MEI leva o nome da pessoa
@@ -260,8 +266,8 @@ def motivo_fora(ident: str, valor: float, gasto: float | None, conferido: list |
         return "mao"
     if conferido and conferido[2] and valor / max(1.0, conferido[1] or 0) > VEZES_LICITACAO * conferido[2]:
         vezes = valor / conferido[2]
-        exata = any(abs(vezes / 10 ** k - 1) < 0.01 for k in (2, 3, 4, 5, 6))
-        if conferido[3] or exata:
+        exata = any(abs(vezes / 10 ** k - 1) < 0.01 for k in range(2, 13))
+        if exata or (conferido[3] and conferido[2] >= LICITACAO_MINIMA):
             return "licitacao"
     if gasto and valor > gasto * FATIA_MAXIMA:
         return "gasto"

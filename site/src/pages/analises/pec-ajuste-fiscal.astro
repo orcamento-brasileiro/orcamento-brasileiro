@@ -28,8 +28,36 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <div class="aviso">
           <p class="rotulo">Análise preliminar</p>
           <p>
-            O governo anunciou o pacote em uma entrevista, mas o texto da proposta ainda não foi publicado. Aqui conferimos o
-            que foi dito com os números oficiais que já existem. Quando o texto sair, refazemos as contas.
+            O governo anunciou o pacote em uma entrevista em 7 de dezembro. Esta página confere o que foi dito naquele dia com
+            os números oficiais que já existem. O Congresso já mudou partes do texto (veja abaixo); quando a votação terminar,
+            refazemos as contas com o texto aprovado.
+          </p>
+        </div>
+
+        <div class="aviso atualizacao">
+          <p class="rotulo">Atualização · 10 de dezembro de 2026</p>
+          <p>
+            <strong>Câmara.</strong> Em 9 de dezembro, os deputados aprovaram o projeto dos impostos (PL 6.155/2026): 5% sobre a
+            receita das grandes empresas de tecnologia, imposto dos bancos (CSLL) de 20% para 25% e imposto de renda de 5% sobre
+            LCI, LCA, CRI e CRA emitidas depois da lei. O governo prevê cerca de R$&nbsp;18 bilhões em 2027. O projeto foi ao Senado.
+          </p>
+          <p>
+            <strong>Senado.</strong> O relator da mudança na Constituição (PEC 26/2026), Camilo Santana, mudou o texto: o corte
+            nas emendas dos parlamentares caiu de 30% para 10%; saiu a regra que deixava pagar merenda e ônibus escolar com o
+            dinheiro do FUNDEB; e o fundo dos partidos saiu do corte (o das campanhas continua com 30% a menos). O texto também
+            volta a permitir doação de empresas a campanhas, que o STF proibiu em 2015. Até a manhã de 10 de dezembro, o Senado
+            ainda não tinha votado.
+          </p>
+          <p>
+            <strong>Pela nossa conta</strong>, com os números da entrevista do governo: a saúde pode perder até R$&nbsp;2,2 bilhões
+            com as emendas (eram R$&nbsp;6,7 bilhões com o corte de 30%); as cidades pobres não perdem os R$&nbsp;7 bilhões da
+            merenda; e o gasto a menos prometido para 2027 cai de R$&nbsp;78 bilhões para uns R$&nbsp;59 bilhões. O resto da
+            página ainda mostra o pacote como foi anunciado.
+          </p>
+          <p class="fontes-atualizacao">
+            Fontes: <a href="https://www25.senado.leg.br/web/atividade/materias/-/materia/176820">PEC 26/2026 no Senado</a>,{" "}
+            <a href="https://www12.senado.leg.br/noticias/materias/2026/12/10/votacao-da-pec-do-ajuste-fiscal-deve-ser-retomada-as-10h-desta-quinta-feira">Agência Senado</a>,{" "}
+            <a href="https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/camara-aprova-projeto-de-pacote-fiscal-do-governo">Agência Brasil</a>.
           </p>
         </div>
 
@@ -596,6 +624,10 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
   .aviso { margin-top: 24px; padding: 14px 18px; border-left: 4px solid #a8461f; background: #f6e9df; display: flex; flex-direction: column; gap: 6px; }
   .aviso .rotulo { color: #a8461f; }
   .aviso p:last-child { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .atualizacao { margin-top: 12px; border-left-color: #0a4a29; background: #e6efe8; gap: 10px; }
+  .atualizacao .rotulo { color: #0a4a29; }
+  .atualizacao p:not(.rotulo) { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .atualizacao .fontes-atualizacao { font-size: 13px; }
   .parte h3 { margin: 14px 0 0; font-family: var(--sans); font-size: 17px; font-weight: 700; }
   i.claro-ruim { background: #d9a58c; }
   .barra strong { white-space: nowrap; }

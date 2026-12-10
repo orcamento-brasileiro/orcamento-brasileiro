@@ -44,9 +44,7 @@ node docs/video-vox/render_vertical.mjs --html docs/video-vox/cena/sp-vox.html \
 
 | tempo | modo da skill | o que aparece | fala |
 |---|---|---|---|
-| 0–1,75 | A, satélite inclinado | Brasil; o contorno do estado de SP acende | "Para onde foi o dinheiro…" |
-| 1,75–3,3 | A | estado de SP; o contorno do município acende, pino "São Paulo" | "…de São Paulo em 2025?" |
-| 3,3–6,55 | B, atlas de papel com relevo | municípios em papel marfim, São Paulo em terracota, "12,2 milhões de moradores" | "A cidade tem 12,2 milhões…" |
+| 0–6,55 | A, satélite inclinado, **um plano só** | descida Brasil → estado → cidade (chega em 3,3 s); o contorno do estado acende e depois se apaga quando o da cidade acende; pino "São Paulo" e, sobre o mesmo mapa, "12,2 milhões de moradores" | frase a inteira |
 | 6,55–11 | C, foto + palavras | foto da cidade; "De cada R$ 100, R$ 22 educação, R$ 22 saúde" palavra por palavra | "De cada R$ 100…" |
 | 11–14,2 e 14,2–17,7 | A + caixas | satélite da cidade; a barra de R$ 100 se enche e entram as caixas | "R$ 14… R$ 11… R$ 9…" |
 | 17,7–21,1 | E, número grande | "O resto: R$ 22" sobre o satélite tingido de vermelho | "O resto se dividiu…" |
@@ -58,14 +56,18 @@ Notas:
   Transporte inclui mais que ônibus, e a caixa não deve dizer mais do que o dado.
 - Os tempos vêm do `tempos-sao-paulo.json` (Whisper), deslocados −13,15 s na frase c. O `--analyze` da skill
   (silencedetect, que soma 0,18 s) mostrou que o Whisper adianta "R$ 14" em ~0,2 s; corrigi esse ponto à mão.
-- A legenda de baixo só aparece nos cortes de mapa (1–3); nos outros o texto da tela já é a fala.
+- A legenda de baixo só aparece na abertura; nos outros o texto da tela já é a fala.
+- A primeira versão cortava em 1,75 s e 3,3 s e punha o atlas de papel (modo B) em "A cidade tem 12,2 milhões".
+  Trocamos por uma descida contínua: a fala continua o mesmo assunto, e o corte quebrava a ida até a cidade.
+  Na abertura os três satélites (Brasil z6, estado z8, cidade z11) ficam no mesmo espaço, um sobre o outro,
+  com a borda esfumada e a opacidade pela distância da câmera. O código do atlas está no commit 564e6215.
 - Nas cenas da cidade, o satélite do estado fica num plano por baixo do da cidade, para a câmera inclinada
   não mostrar a borda do mosaico (a regra de "bleed" da skill).
 
 ## Créditos e licenças (conferir antes de publicar)
 
 - **Esri World_Imagery e World_Shaded_Relief**: crédito na tela ("Satélite: Esri, Maxar, Earthstar Geographics
-  e GIS User Community"; "Relevo: Esri"). Os mosaicos foram baixados direto do servidor de tiles, fora do
+  e GIS User Community"; o relevo só entrava no atlas da primeira versão). Os mosaicos foram baixados direto do servidor de tiles, fora do
   ArcGIS. **Os termos da Esri (Esri Master License Agreement, página do item World_Imagery) precisam ser
   conferidos para uso em vídeo de rede social antes de publicar**; não achei texto da Esri que libere isso
   de forma clara.
@@ -83,7 +85,7 @@ Notas:
 
 ## Render
 
-- Mac M1 Pro, Chrome com ANGLE/Metal: 633 quadros (21,1 s a 30 fps) em 40,7 s, ou 0,064 s por quadro.
+- Mac M1 Pro, Chrome com ANGLE/Metal: 633 quadros (21,1 s a 30 fps) em 43 s, ou 0,068 s por quadro.
   O `--audit` de 8 quadros leva ~6 s. Um vídeo inteiro de 80 s levaria ~2,5 min.
 - WebGL em software (SwiftShader, `--gl swiftshader`), testado no mesmo Mac: 0,69 s por quadro, ~11× mais
   lento, e o quadro sai igual. Para 21 s, ~7 min; para 80 s, ~28 min (numa caixa Linux o número muda com a CPU).

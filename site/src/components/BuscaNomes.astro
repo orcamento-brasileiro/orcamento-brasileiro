@@ -1,6 +1,6 @@
 ---
 /**
- * "Procure um nome": procura nas listas da aba aberta (os cartões de lista de components/Bloco.astro) e mostra
+ * "Procure um nome": procura nas listas da página (os cartões de lista de components/Bloco.astro) e mostra
  * as linhas que batem. Ao escolher uma, abre a lista inteira se for preciso, rola até a linha e a destaca.
  */
 interface Props { exemplo: string }
@@ -34,7 +34,7 @@ const { exemplo } = Astro.props;
       if (!achados.length) {
         const vazio = document.createElement("li");
         vazio.className = "vazio";
-        vazio.textContent = "Nenhum nome nas listas desta aba.";
+        vazio.textContent = "Nenhum nome nas listas desta página.";
         res.append(vazio);
       }
       for (const li of achados) {

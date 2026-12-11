@@ -11,7 +11,7 @@ META=${META:-3}
 MAX=${MAX:-8}          # tentativas por dia, para um dia ruim não gastar a noite inteira
 PRODUZIR=${PRODUZIR:-$C/vox/produzir_vox.sh}
 SAIDAS=${SAIDAS:-$RAIZ/cidades-vox}
-POR_CIDADE=${POR_CIDADE:-5400}   # segundos por cidade (voz, render em software e o olho)
+POR_CIDADE=${POR_CIDADE:-6600}   # segundos por cidade: voz ~10 min, render ~0,72 s/quadro (~50–65 min), olho; 3 cidades cabem nas 6 h do serviço
 MAIL=$HOME/work/linkedin/agent-mail.sh
 export PATH=$HOME/.local/bin:$PATH
 mkdir -p "$RAIZ/logs" "$RAIZ/prontos" "$SAIDAS"

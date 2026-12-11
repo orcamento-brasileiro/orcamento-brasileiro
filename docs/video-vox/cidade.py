@@ -530,7 +530,7 @@ def prefeitura(ibge, rs, perto):
             continue
         if nm.lower() in PREF_ANTIGA:  # prédio que foi sede e virou outra coisa
             continue
-        if t.get("townhall:type") == "city":
+        if t.get("townhall:type") == "city" and not any(f in nm.lower() for f in fora):  # Salvador: um "Anexo" vinha marcado como sede
             nota = 0
         elif nm.lower().startswith(("prefeitura", "paço", "paco", "centro administrativo", "palácio")) and not any(f in nm.lower() for f in fora):
             nota = 1

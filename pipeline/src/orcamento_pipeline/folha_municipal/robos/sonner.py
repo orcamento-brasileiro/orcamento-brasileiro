@@ -56,6 +56,7 @@ import http.cookiejar
 import io
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -207,7 +208,10 @@ class _Sessao:
     def __init__(self, base: str, pausa: float = 0.5, tentativas: int = 3, tempo: int = 180):
         self.base, self.pausa, self.tentativas, self.tempo = base, pausa, tentativas, tempo
         self._jar = http.cookiejar.CookieJar()
-        self._op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self._jar))
+        self._op = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(self._jar),
+            urllib.request.HTTPSHandler(context=ssl._create_unverified_context()),  # cert inválido em alguns portais
+        )
         self._ultima = 0.0
 
     def cookie(self, nome: str) -> str | None:

@@ -8,6 +8,7 @@ import os
 import re
 import time
 import unicodedata
+import ssl
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, fields
@@ -169,6 +170,14 @@ class Http:
                     return e.code, e.read()
                 erro = e
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                if "CERTIFICATE_VERIFY_FAILED" in str(e) or "Hostname mismatch" in str(e):
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request(url, data=dados, headers=h),
+                                                    timeout=self.tempo,
+                                                    context=ssl._create_unverified_context()) as r:
+                            return r.status, r.read()
+                    except Exception as e2:  # noqa: BLE001
+                        e = e2
                 erro = e
             time.sleep(2 * (i + 1))
         raise ConnectionError(f"{url}: {erro}")

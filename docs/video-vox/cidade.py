@@ -690,7 +690,14 @@ def monta(ibge):
     if str(ibge) in FOTO_ESCOLHIDA:  # foto escolhida à mão (a do vídeo aprovado) vem antes da do Wikidata
         imgs = ["https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(FOTO_ESCOLHIDA[str(ibge)])] + imgs
     centro_ll = wd_ll if wd_ll and dentro(wd_ll, rs) else centroide({"type": "MultiPolygon", "coordinates": [[r] for r in rs]})
-    pref, pref_nome = prefeitura(ibge, rs, centro_ll)
+    # guardado na pasta: o Overpass às vezes volta incompleto, e a mesma cidade trocava "Prefeitura" por "Centro" (11/12)
+    pj = pasta / "prefeitura.json"
+    if pj.exists():
+        pref, pref_nome = json.loads(pj.read_text())
+    else:
+        pref, pref_nome = prefeitura(ibge, rs, centro_ll)
+        if pref:
+            pj.write_text(json.dumps([pref, pref_nome], ensure_ascii=False))
     d["prefeitura_ll"] = pref
     print("centro:", centro_ll, "| prefeitura:", pref, pref_nome)
     k = max(0.15, min(2.5, ext_c / SP["ext"]))

@@ -57,11 +57,12 @@ const run = (cmd, a) => new Promise((res, rej) => spawn(cmd, a, { stdio: "inheri
 const args = parseArgs(process.argv);
 const html = path.resolve(args.html);
 const { srv, port } = await servidor(path.dirname(html));
-const gl = args.gl === "swiftshader" ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+// sem placa de vídeo: WebGL no SwiftShader e o resto da página composto pela CPU (2 s → 0,65 s por quadro na caixa mao, 11/12)
+const gl = args.gl === "swiftshader" ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-gpu-compositing"]
   : ["--use-gl=angle", "--use-angle=metal"];
 const browser = await puppeteer.launch({
   executablePath: chrome(), headless: "new",
-  args: ["--no-sandbox", ...gl, "--enable-webgl", "--ignore-gpu-blocklist", `--window-size=${W},${H}`],
+  args: ["--no-sandbox", ...gl, ...(process.env.VOX_CHROME_ARGS ? process.env.VOX_CHROME_ARGS.split(" ") : []), "--enable-webgl", "--ignore-gpu-blocklist", `--window-size=${W},${H}`],
 });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
@@ -78,7 +79,19 @@ const info = await page.evaluate(() => window.INFO_RENDER || {});
 if (args.info) { fs.writeFileSync(path.resolve(args.info), JSON.stringify(info, null, 1)); console.log("info ->", path.resolve(args.info)); }
 if (!args.duration && info.duracao) args.duration = info.duracao;
 
-if (args.info && !args.audit && !args.out) {
+if (args.perfil) {
+  // quanto leva cada parte de um quadro: a cena (camadas, WebGL) e a captura da tela
+  const tempos = String(args.perfil).split(",").map(Number);
+  if (args.sem) await page.addStyleTag({ content: args.sem + " { display: none !important }" });  // para medir o que um elemento custa
+  let cena = 0, foto = 0;
+  for (const t of tempos) {
+    let a = Date.now(); await page.evaluate(t => window.renderAtTime(t), t); cena += Date.now() - a;
+    a = Date.now(); await page.screenshot({ type: "jpeg", quality: 94, optimizeForSpeed: !!args.rapido, captureBeyondViewport: !args.rapido }); foto += Date.now() - a;
+  }
+  const P = await page.evaluate(() => window.__PERF);
+  const n = tempos.length, ms = v => (v / n).toFixed(0) + " ms";
+  console.log(`por quadro: cena ${ms(cena)} (camadas ${ms(P.camadas)}, ${(P.refeitas / n).toFixed(1)} refeitas, gl ${ms(P.gl)}), captura ${ms(foto)}`);
+} else if (args.info && !args.audit && !args.out) {
   // só as informações (duração e eventos da trilha)
 } else if (args.audit) {
   const tempos = String(args.audit).split(",").map(Number);

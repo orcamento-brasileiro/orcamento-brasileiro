@@ -9,6 +9,7 @@ import re
 import unittest
 import urllib.parse
 from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import gpmod
@@ -247,11 +248,24 @@ class TestColeta(unittest.TestCase):
         self.assertEqual(len({a["matricula"] for a in achadas}), 30)
         self.assertEqual(sum("wwv_flow.ajax" in u for u in s.pedidos), 2)
 
-    def test_identificacao_pedida_e_sem_consulta(self):
-        s = SessaoFalsa(identificacao=True)
-        with self.assertRaises(SemConsulta) as e:
-            gpmod.coletar(_orgao(), 1, gpmod.Portal(BASE, s), hoje=date(2026, 12, 5))
-        self.assertIn("CPF", str(e.exception))
+    def test_identificacao_pede_codigo_e_mostra_a_folha(self):
+        s = SessaoFalsa()
+        p = gpmod.Portal(BASE, s)
+        p.abrir("1")
+        pagina_identificacao = ('<html>preencha abaixo os dados pessoais de identificação'
+                                '<input id="P70_STRNOME" name="P70_STRNOME">'
+                                '<input id="P70_INTCPF" name="P70_INTCPF"></html>')
+        otp = '<html><input id="P70_INTCODIGOVALIDACAORETORNO" name="P70_INTCODIGOVALIDACAORETORNO"></html>'
+        relatorio = '<html><div id="ir_70_funcionarios_ir"></div></html>'
+        with mock.patch.object(gpmod, "_uids_antes", return_value=set()), \
+             mock.patch.object(gpmod, "_identidade", return_value={"P70_STRNOME": "X"}), \
+             mock.patch.object(gpmod, "_apex", side_effect=[(200, "", otp), (200, "", relatorio)]) as apex, \
+             mock.patch.object(gpmod, "_codigo", return_value="123456") as codigo:
+            self.assertEqual(p.identificar(pagina_identificacao), relatorio)
+        self.assertEqual(apex.call_count, 2)
+        self.assertEqual(apex.call_args_list[1].args[3], "BTN_VALIDAR")
+        self.assertEqual(apex.call_args_list[1].args[4], {"P70_INTCODIGOVALIDACAORETORNO": "123456"})
+        codigo.assert_called_once()
 
     def test_camara_achada_pelo_nome(self):
         s = SessaoFalsa()

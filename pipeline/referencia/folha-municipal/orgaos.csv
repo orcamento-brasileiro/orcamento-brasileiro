@@ -2673,7 +2673,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2112506,MA,Tutóia,prefeitura,5344,True,True,laravelpessoal,correção,https://tutoia.ma.gov.br/transparencia/pessoal/folha-pagamento,https://tutoia.ma.gov.br/home
 2112605,MA,Urbano Santos,camara,10960,False,False,outra:siganet.net.br,correção,https://transparencia.cmurbanosantos.ma.gov.br/acessoInformacao/folha/folha,https://cmurbanosantos.ma.gov.br/
 2112605,MA,Urbano Santos,prefeitura,5391,True,True,outra:siganet.net.br,correção,http://transparencia.urbanosantos.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,https://www.urbanosantos.ma.gov.br/
-2112704,MA,Vargem Grande,camara,11005,True,True,sem-consulta,correção,https://www.vargemgrande.legislativo.website/transparencia/remuneracao-nominal,https://www.cmvargemgrande.ma.gov.br/
+2112704,MA,Vargem Grande,camara,11005,True,True,aspecfolha,correção,https://www.vargemgrande.legislativo.website/transparencia/remuneracao-nominal,https://www.cmvargemgrande.ma.gov.br/
 2112704,MA,Vargem Grande,prefeitura,5436,False,False,assesi,assinatura,https://www.vargemgrande.ma.gov.br/recursoshumanos,https://www.vargemgrande.ma.gov.br/
 2112803,MA,Viana,camara,11055,True,True,outra:solucoespublicas.com,correção,https://www.cmviana.ma.gov.br/transparencia/folha-de-pagamento,https://www.cmviana.ma.gov.br/
 2112803,MA,Viana,prefeitura,5486,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=40c86c40b280ad723c77e753387d5e9ce9a15599,https://viana.ma.gov.br/

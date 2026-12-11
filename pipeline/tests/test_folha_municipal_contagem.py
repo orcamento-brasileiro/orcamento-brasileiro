@@ -1,12 +1,12 @@
-"""Robô de Contagem (portal Maxnet da Prefeitura; Câmara sem consulta aberta), sem rede."""
+"""Robô de Contagem (portal Maxnet da Prefeitura; Câmara por identificação), sem rede."""
 
 from __future__ import annotations
 
 import json
 import unittest
 from datetime import date
+from unittest import mock
 
-from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import contagem as ct
 
 ORGAO = {"uf": "MG", "municipio": "Contagem", "orgao": "prefeitura", "ibge": "3118601",
@@ -69,10 +69,17 @@ class TestContagem(unittest.TestCase):
         # dezembro passa do último mês publicado e nem é pedido
         self.assertFalse(any("mes=12" in u and "ano=2026" in u for u in s.urls))
 
-    def test_camara_pede_cpf(self):
-        with self.assertRaises(SemConsulta) as e:
-            ct.coletar({**ORGAO, "orgao": "camara"}, 12, SessaoFalsa(), hoje=HOJE)
-        self.assertIn("CPF", str(e.exception))
+    def test_camara_le_codigo_do_email(self):
+        novas = [{"id": "x", "from": "validacao@cmc.mg.gov.br",
+                  "text": "Código de Verificação Olá ORÇAMENTO BRASILEIRO 960482"}]
+        with mock.patch.object(ct, "_mensagens", return_value=novas):
+            self.assertEqual(ct._codigo_novo(set(), 0, tentativas=1), "960482")
+
+    def test_camara_usa_a_coleta_com_identificacao(self):
+        resposta = ([], {"consulta": ct.CAMARA})
+        with mock.patch.object(ct, "_coletar_camara", return_value=resposta) as coletar:
+            self.assertEqual(ct.coletar({**ORGAO, "orgao": "camara"}, 1, SessaoFalsa(), hoje=HOJE), resposta)
+        coletar.assert_called_once()
 
 
 if __name__ == "__main__":

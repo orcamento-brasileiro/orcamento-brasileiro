@@ -18,13 +18,24 @@ Como a página faz, sem captcha nem login:
    os termos de mandato e confere o cargo com `comum.mandato`.
 4. O relatório mostra 25 a 200 linhas por vez; as seguintes vêm do mesmo pedido AJAX que o botão "Próximo" faz
    (`wwv_flow.ajax`, ação PAGE).
+
+Alguns portais (prefeitura de Itapecerica da Serra) põem antes um portão de identificação: nome, CPF e telefone de
+quem consulta e um código de 6 dígitos enviado por e-mail. O robô usa a identidade autorizada do requerente (é o CPF
+dele; `~/.config/orcamento-br/identidade.env`; os dados só entram no POST) e manda o formulário APEX como o botão
+faria (`wwv_flow.accept`, com os checksums da página). O código é lido pela caixa definida em
+`~/.config/homerow/workspace.env` por IMAP, porque a API do agente do Homerow guarda só os primeiros 200 caracteres da
+mensagem e o código do GPMOD fica no fim do e-mail (a leitura por IMAP traz o corpo inteiro). Sem essa caixa, o robô
+tenta o endereço do agente (`REQUERENTE_EMAIL`) pela API do Homerow.
 """
 
 from __future__ import annotations
 
+import email
 import html
 import http.cookiejar
+import imaplib
 import json
+import os
 import re
 import ssl
 import time
@@ -32,6 +43,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
+from pathlib import Path
 
 from ..comum import BUSCA_CARGOS, UA, Linha, SemConsulta, mandato, sem_acento
 
@@ -162,10 +174,210 @@ def _anos(pagina: str) -> set[int]:
     return {int(a) for a in re.findall(r'<option value="(\d{4})"', m.group(1))} if m else set()
 
 
-# Alguns portais (prefeitura de Itapecerica da Serra) pedem nome, CPF e e-mail antes de abrir a folha. O robô não
-# preenche: é um portão de identificação, como um login.
-IDENTIFICACAO = re.compile(r"preencha abaixo os dados pessoais de identifica|"
-                           r'id="P0_BLNSOLICITAIDENTIFICACAO" value="1"')
+# Alguns portais (prefeitura de Itapecerica da Serra) pedem nome, CPF e telefone antes de abrir a folha e mandam um
+# código de 6 dígitos para o e-mail informado. A identificação usa a identidade autorizada do requerente (é o CPF
+# dele); os dados vêm de `~/.config/orcamento-br/identidade.env` e só entram no POST, nunca em arquivo ou log.
+# O portão é reconhecido pelos campos do formulário, não pelo `P0_BLNSOLICITAIDENTIFICACAO`, que continua "1" na
+# própria página do relatório já autenticada.
+IDENTIFICACAO = re.compile(r'id="P70_INTCPF"|id="P70_STRNOME"|id="P70_INTCODIGOVALIDACAORETORNO"')
+
+
+def _identificacao(pagina: str) -> bool:
+    return bool(IDENTIFICACAO.search(pagina)) and f'id="{REGIAO}' not in pagina
+
+
+def _env(nome: str) -> str:
+    return (os.environ.get(nome) or "").strip()
+
+
+def _num_tel() -> str:
+    d = re.sub(r"\D", "", _env("REQUERENTE_TELEFONE"))
+    return d[2:] if d.startswith("55") and len(d) > 11 else d
+
+
+def _campos(pagina: str) -> dict[str, str]:
+    """Os campos nomeados da página APEX (inputs e selects com o valor escolhido)."""
+    campos: dict[str, str] = {}
+    for m in re.finditer(r"<input\b[^>]*>", pagina, re.I):
+        tag = m.group(0)
+        n = re.search(r'\bname="([^"]*)"', tag)
+        if not n:
+            continue
+        tipo = (re.search(r'\btype="([^"]*)"', tag) or [None, "text"])[1].lower()
+        if tipo in ("button", "submit", "image", "file"):
+            continue
+        v = re.search(r'\bvalue="([^"]*)"', tag)
+        campos[n.group(1)] = html.unescape(v.group(1)) if v else ""
+    for m in re.finditer(r'<select\b[^>]*\bname="([^"]*)"[^>]*>(.*?)</select>', pagina, re.S | re.I):
+        opcoes = re.findall(r"<option([^>]*)>", m.group(2))
+        valores = [re.search(r'value="([^"]*)"', o) for o in opcoes]
+        escolhido = [v.group(1) for v, o in zip(valores, opcoes) if "selected" in o and v]
+        campos[m.group(1)] = html.unescape(escolhido[0]) if escolhido else ""
+    return campos
+
+
+def _oculto(pagina: str, id_elemento: str) -> str:
+    for m in re.finditer(r"<input\b[^>]*>", pagina, re.I):
+        tag = m.group(0)
+        if re.search(r'\bid="%s"' % re.escape(id_elemento), tag):
+            v = re.search(r'\bvalue="([^"]*)"', tag)
+            return html.unescape(v.group(1)) if v else ""
+    return ""
+
+
+def _apex(portal: "Portal", pagina: int, texto: str, request: str,
+          trocas: dict[str, str]) -> tuple[int, str, str]:
+    """Manda a página APEX como o botão `request` faria (o `p_json` com os itens e os checksums) e segue o
+    `redirectURL` que o `wwv_flow.accept` devolve."""
+    campos = _campos(texto)
+    checksums = {m.group(1): m.group(2) for m in
+                 re.finditer(r'<input[^>]*data-for="([^"]*)"[^>]*value="([^"]*)"', texto, re.I)}
+    campos.update(trocas)
+    itens = [{"n": n, "v": v, **({"ck": checksums[n]} if n in checksums else {})}
+             for n, v in campos.items() if not n.startswith("p_")]
+    pj = {"pageItems": {"itemsToSubmit": itens, "protected": _oculto(texto, "pPageItemsProtected"),
+                        "rowVersion": _oculto(texto, "pPageItemsRowVersion"),
+                        "formRegionChecksums": json.loads(_oculto(texto, "pPageFormRegionChecksums") or "[]")},
+          "salt": _oculto(texto, "pSalt")}
+    form = {"p_flow_id": APP, "p_flow_step_id": str(pagina), "p_instance": portal.sessao or "",
+            "p_debug": "", "p_request": request, "p_reload_on_submit": "S",
+            "p_page_submission_id": _oculto(texto, "pPageSubmissionId"), "p_json": json.dumps(pj)}
+    acao = re.search(r'<form\b[^>]*action="([^"]*)"', texto, re.I)
+    url = urllib.parse.urljoin(portal.base, html.unescape(acao.group(1))) if acao else portal.base
+    st, url_final, resposta = portal.s.pedir(url, form)
+    try:
+        redir = json.loads(resposta).get("redirectURL")
+    except (ValueError, AttributeError):
+        redir = None
+    if redir:
+        st, url_final, resposta = portal.s.pedir(urllib.parse.urljoin(portal.base, redir))
+    portal.sessao = _instancia(url_final) or portal.sessao
+    return st, url_final, resposta
+
+
+def _instancia(url: str) -> str | None:
+    m = re.search(r"f\?p=%s:%d:(\d+)" % (APP, PAGINA), url)
+    return m.group(1) if m else None
+
+
+# --- código de verificação por e-mail ---
+
+def _workspace() -> dict[str, str]:
+    """As credenciais da caixa do Homerow (`~/.config/homerow/workspace.env`), quando existirem."""
+    cfg: dict[str, str] = {}
+    arq = Path.home() / ".config" / "homerow" / "workspace.env"
+    if arq.exists():
+        for linha in arq.read_text(encoding="utf-8").splitlines():
+            if linha and not linha.startswith("#") and "=" in linha:
+                k, v = linha.split("=", 1)
+                cfg[k.strip()] = v.strip().strip('"').strip("'")
+    for k in ("HOMEROW_EMAIL", "HOMEROW_PASSWORD"):
+        cfg[k] = _env(k) or cfg.get(k, "")
+    return cfg
+
+
+def _email_otp() -> str:
+    """O e-mail que recebe o código. Quando a caixa do Homerow está configurada, usa o endereço dela (o código
+    chega inteiro por IMAP); senão, o REQUERENTE_EMAIL do ambiente (o código é lido pela API do Homerow)."""
+    ws = _workspace()
+    return ws["HOMEROW_EMAIL"] if ws.get("HOMEROW_EMAIL") and ws.get("HOMEROW_PASSWORD") \
+        else _env("REQUERENTE_EMAIL")
+
+
+def _imap_uids(ws: dict[str, str], remetente: str) -> list[str]:
+    M = imaplib.IMAP4_SSL(ws.get("HOMEROW_IMAP_HOST", "mail.inout.email"), 993,
+                          ssl_context=ssl.create_default_context(), timeout=60)
+    try:
+        M.login(ws["HOMEROW_EMAIL"], ws["HOMEROW_PASSWORD"])
+        M.select("INBOX", readonly=True)
+        _, res = M.uid("SEARCH", "FROM", remetente)
+        return [u.decode() for u in (res[0].split() if res and res[0] else [])]
+    finally:
+        M.logout()
+
+
+def _imap_codigo(ws: dict[str, str], remetente: str, antes: set[str]) -> str | None:
+    M = imaplib.IMAP4_SSL(ws.get("HOMEROW_IMAP_HOST", "mail.inout.email"), 993,
+                          ssl_context=ssl.create_default_context(), timeout=60)
+    try:
+        M.login(ws["HOMEROW_EMAIL"], ws["HOMEROW_PASSWORD"])
+        M.select("INBOX", readonly=True)
+        _, res = M.uid("SEARCH", "FROM", remetente)
+        novos = [u.decode() for u in (res[0].split() if res and res[0] else []) if u.decode() not in antes]
+        for uid in reversed(novos):
+            _, data = M.uid("FETCH", uid, "(RFC822)")
+            msg = email.message_from_bytes(data[0][1])
+            for parte in msg.walk():
+                if parte.get_content_type() in ("text/html", "text/plain"):
+                    corpo = parte.get_payload(decode=True) or b""
+                    texto = corpo.decode(parte.get_content_charset() or "utf-8", "replace")
+                    nums = re.findall(r"\b(\d{4,8})\b", re.sub(r"<[^>]+>", " ", texto))
+                    if nums:
+                        return nums[-1]
+        return None
+    finally:
+        M.logout()
+
+
+def _dominio(base: str) -> str:
+    """O domínio do portal, que é também o do remetente do código ("...@presconinformatica.com.br")."""
+    host = urllib.parse.urlsplit(base).hostname or ""
+    return ".".join(host.split(".")[-2:])
+
+
+def _homerow_antes() -> set[str]:
+    base, chave = _env("HOMEROW_API_BASE").rstrip("/"), _env("HOMEROW_AGENT_KEY")
+    if not base or not chave:
+        return set()
+    req = urllib.request.Request(f"{base}/v1/agents/me/messages?unacked=0&limit=100",
+                                 headers={"X-Api-Key": chave, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return {m.get("id") for m in (json.loads(r.read() or b"{}").get("messages") or [])}
+
+
+def _homerow_codigo(remetente: str, antes: set[str]) -> str | None:
+    base, chave = _env("HOMEROW_API_BASE").rstrip("/"), _env("HOMEROW_AGENT_KEY")
+    if not base or not chave:
+        return None
+    req = urllib.request.Request(f"{base}/v1/agents/me/messages?unacked=0&limit=100",
+                                 headers={"X-Api-Key": chave, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        msgs = json.loads(r.read() or b"{}").get("messages") or []
+    for m in reversed(msgs):
+        if m.get("id") in antes or remetente not in (m.get("from") or ""):
+            continue
+        nums = re.findall(r"\b(\d{4,8})\b", m.get("text") or "")
+        if nums:
+            return nums[-1]
+    return None
+
+
+def _uids_antes(remetente: str) -> set[str]:
+    ws = _workspace()
+    if ws.get("HOMEROW_EMAIL") and ws.get("HOMEROW_PASSWORD"):
+        return set(_imap_uids(ws, remetente))
+    return _homerow_antes()
+
+
+def _codigo(remetente: str, antes: set[str], tentativas: int = 60) -> str:
+    ws = _workspace()
+    for _ in range(tentativas):
+        if ws.get("HOMEROW_EMAIL") and ws.get("HOMEROW_PASSWORD"):
+            codigo = _imap_codigo(ws, remetente, antes)
+        else:
+            codigo = _homerow_codigo(remetente, antes)
+        if codigo:
+            return codigo
+        time.sleep(3)
+    raise SemConsulta("o portal enviou o código, mas ele não chegou à caixa de e-mail configurada")
+
+
+def _identidade() -> dict[str, str]:
+    nome, cpf, email, tel = (_env("REQUERENTE_NOME"), _env("REQUERENTE_CPF"), _email_otp(), _num_tel())
+    if not (nome and cpf and email and tel):
+        raise SemConsulta("o portal pede nome, CPF e telefone de quem consulta (identidade.env)")
+    return {"P70_STRNOME": nome, "P70_INTFONE": tel, "P70_INTCPF": re.sub(r"\D", "", cpf),
+            "P70_STREMAIL": email}
 
 
 # Os títulos de coluna mudam um pouco entre as páginas e as versões do portal.
@@ -267,6 +479,27 @@ class Portal:
         self.intmes = self.intmes or "P70_INTMES" in pag
         return _meses_publicados(pag), _anos(pag)
 
+    def identificar(self, pagina: str) -> str:
+        """Passa pelo portão de identificação (nome, CPF e telefone + código por e-mail) e devolve a página do
+        relatório. Os dados do requerente só vão no POST, nunca são gravados ou logados."""
+        remetente = _dominio(self.base)
+        antes = _uids_antes(remetente)
+        st, _, otp = _apex(self, PAGINA, pagina, "BTN_PROSSEGUIR", _identidade())
+        if st != 200:
+            raise ConnectionError(f"identificação do GPMOD: {st}")
+        if re.search(r'id="P70_INTCODIGOVALIDACAORETORNO"', otp):
+            codigo = _codigo(remetente, antes)
+            st, _, resposta = _apex(self, PAGINA, otp, "BTN_VALIDAR",
+                                    {"P70_INTCODIGOVALIDACAORETORNO": codigo})
+            if st != 200:
+                raise ConnectionError(f"código do GPMOD: {st}")
+            if _identificacao(resposta):
+                raise SemConsulta("o portal recusou a identificação (dados do requerente ou código)")
+            return resposta
+        if _identificacao(otp):
+            raise SemConsulta("o portal recusou a identificação (dados do requerente)")
+        return otp
+
     def buscar(self, ano: int, mes: int, termo: str) -> list[dict]:
         """As linhas do mês em que alguma coluna contém `termo`."""
         itens = {"INT_EXERCICIO": ano, "MES_CONSULTA": mes} | ({"P70_INTMES": mes} if self.intmes else {})
@@ -274,8 +507,8 @@ class Portal:
         st, _, pag = self.s.pedir(self.url(PAGINA, itens))
         if st != 200:
             raise ConnectionError(f"servidores de {ano}-{mes:02d}: {st}")
-        if IDENTIFICACAO.search(pag):
-            raise SemConsulta("o portal pede nome, CPF e e-mail de quem consulta antes de mostrar os servidores")
+        if _identificacao(pag):
+            pag = self.identificar(pag)
         if f'id="{REGIAO}' not in pag:
             raise SemConsulta(f"o portal não tem a lista de servidores do mês (página {PAGINA})")
         rotulo = re.search(r"Funcion.rios do M.s:\s*([A-Za-zÀ-ÿ]+)", _texto(pag))

@@ -1,2 +1,2 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
-SP,Indaiatuba,prefeitura,3520509,indaiatuba,sem-consulta,,,,0,,"a Folha de Pagamento de Indaiatuba pede CPF, data de nascimento e nome da mãe de quem consulta, mais um captcha",2026-12-05,https://www.indaiatuba.sp.gov.br/administracao/rh/pessoal/folha-de-pagamento/
+SP,Indaiatuba,prefeitura,3520509,indaiatuba,sem-consulta,,,,0,,Indaiatuba: leu a folha (0 linhas) mas não achou prefeito/vice/vereador,2026-12-11,https://www.indaiatuba.sp.gov.br/administracao/rh/pessoal/folha-de-pagamento/

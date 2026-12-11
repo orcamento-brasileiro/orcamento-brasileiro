@@ -1,9 +1,10 @@
-"""Robô da Sonner sem rede: respostas falsas da lista de funcionalidades do Portal Cidadão."""
+"""Robô da Sonner sem rede: respostas falsas da lista de funcionalidades e da folha sintética."""
 
 import json
 import unittest
+from datetime import date
 
-from orcamento_pipeline.folha_municipal.comum import SemConsulta
+from orcamento_pipeline.folha_municipal.comum import Linha, SemConsulta
 from orcamento_pipeline.folha_municipal.robos import sonner
 
 BASE = "https://prata.sonner.com.br"
@@ -59,6 +60,28 @@ def coletar(http):
     return sonner.coletar(ORGAO, 12, sonner.Sonner(BASE, http))
 
 
+def sem_sintetico(itens):
+    """Os itens sem o componente da folha sintética (para testar o SemConsulta das outras telas)."""
+    return [x for x in itens if x.get("componentKey") != sonner.FOLHA_SINTETICO]
+
+
+class SessaoFalsa:
+    """A API `/folha-pagto-sintetico` falsa: folhas por mês e um PDF de mentira para o `/gerar`."""
+
+    def __init__(self, base, folhas_por_mes):
+        self.base, self.folhas_por_mes, self.pedidos = base, folhas_por_mes, []
+
+    def csrf(self):
+        pass
+
+    def post(self, item, caminho, dados, pdf=False):
+        self.pedidos.append(caminho)
+        if caminho.endswith("/folhas"):
+            return 200, json.dumps(self.folhas_por_mes.get(dados["referenciaFolha"][:7], [])).encode()
+        assert caminho.endswith("/gerar"), caminho
+        return 200, b"%PDF-1.4"
+
+
 class TestSonner(unittest.TestCase):
     def test_raiz(self):
         self.assertEqual(sonner.raiz(ORGAO["link"]), BASE)
@@ -66,8 +89,40 @@ class TestSonner(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             sonner.raiz("")
 
-    def test_consultas_com_recaptcha_viram_sem_consulta(self):
+    def test_folha_sintetica_e_usada(self):
+        hoje = date.today()
+        competencia = f"{hoje.year}-{hoje.month:02d}"
+        folha = {"ano": hoje.year, "mes": hoje.month, "referencia": competencia + "-01", "tipoFolha": "FN",
+                 "numeroFolha": 1, "nomeFolha": "Folha de Pagamento"}
+        sessao = SessaoFalsa(BASE, {competencia: [folha]})
+        linha = Linha(3152808, "MG", "Prata", "prefeitura", "outra:sonner.com.br", "prefeito", "Fulano",
+                      "1-PREFEITO", competencia, 1000.0, 900.0, "", "fonte", hoje.isoformat())
         h = HttpFalso()
+        orig_sessao, orig_ler = sonner._Sessao, sonner._ler_pdf
+        sonner._Sessao = lambda base: sessao
+        sonner._ler_pdf = lambda pdf, folha, orgao, base, item_id: ([linha], True)
+        try:
+            linhas, resumo = sonner.coletar(ORGAO, 1, sonner.Sonner(BASE, h))
+        finally:
+            sonner._Sessao, sonner._ler_pdf = orig_sessao, orig_ler
+        self.assertEqual(linhas, [linha])
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), (competencia, 1))
+        # só a lista de funcionalidades na parte pública; a folha sintética usa a sessão da API
+        self.assertTrue(all(sonner.FUNCIONALIDADE in u or sonner.NOVO_ATIVO in u for u in h.pedidos))
+
+    def test_folha_sintetica_sem_publicacao_e_sem_consulta(self):
+        h = HttpFalso()
+        orig = sonner._Sessao
+        sonner._Sessao = lambda base: SessaoFalsa(base, {})
+        try:
+            with self.assertRaisesRegex(SemConsulta, "não publicou"):
+                sonner.coletar(ORGAO, 1, sonner.Sonner(BASE, h))
+        finally:
+            sonner._Sessao = orig
+
+    def test_consultas_com_recaptcha_viram_sem_consulta(self):
+        # Sem a folha sintética, as outras telas `grh-*` pedem reCAPTCHA e o robô não tenta chamá-las.
+        h = HttpFalso(raiz=sem_sintetico(RAIZ), pastas={k: sem_sintetico(v) for k, v in PASTAS.items()})
         with self.assertRaisesRegex(SemConsulta, "reCAPTCHA") as c:
             coletar(h)
         self.assertIn("Visualização de salários", str(c.exception))
@@ -92,7 +147,8 @@ class TestSonner(unittest.TestCase):
                        item(59, "Cadastro Funcionários do Acordo do Terceiro Setor", "gts-cadastro-funcionarios",
                             login=True)]
         with self.assertRaisesRegex(SemConsulta, "reCAPTCHA") as c:
-            coletar(HttpFalso(raiz=raiz))
+            coletar(HttpFalso(raiz=sem_sintetico(raiz),
+                              pastas={k: sem_sintetico(v) for k, v in PASTAS.items()}))
         msg = str(c.exception)
         self.assertIn("que o robô não lê: Cadastro Funcionários do Acordo do Terceiro Setor (tela, com login); "
                       "Comparativo Quantidade de Servidores (link)", msg)
@@ -118,7 +174,8 @@ class TestSonner(unittest.TestCase):
         raiz = RAIZ + [dict(item(91, "Tabela de Cargos e Salários 2026", None), itemType="LINK"),
                        dict(item(92, "Estatuto do Servidor (Funcionário) Público.", None), itemType="LINK")]
         with self.assertRaisesRegex(SemConsulta, "reCAPTCHA"):
-            coletar(HttpFalso(raiz=raiz))
+            coletar(HttpFalso(raiz=sem_sintetico(raiz),
+                              pastas={k: sem_sintetico(v) for k, v in PASTAS.items()}))
 
     def test_portal_antigo_pede_revisao(self):
         with self.assertRaisesRegex(RuntimeError, "antigo"):

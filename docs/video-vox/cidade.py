@@ -508,8 +508,9 @@ def prefeitura(ibge, rs, perto):
             break
         except Exception:  # noqa: BLE001
             time.sleep(6 * (i + 1))
-    if els is None:
-        raise SystemExit("Overpass não respondeu: rode de novo daqui a pouco")
+    if els is None:  # sem o prédio o pino fica no centro ("Centro"); o agente não perde a noite por isso
+        print("aviso: Overpass não respondeu; o pino vai no centro da cidade", file=sys.stderr)
+        return None, None
     fora = ("sub", "regional", "anexo", "secretaria", "câmara", "camara", "região", "aeron", "poupa", "descomplica")
     melhor = []
     for e in els:

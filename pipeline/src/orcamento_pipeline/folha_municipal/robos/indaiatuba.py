@@ -257,34 +257,8 @@ MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "A
          "NOVEMBRO", "DEZEMBRO"]
 
 
-def _de_tabela(pg, orgao: dict, competencia: str, hoje: str) -> list[Linha]:
-    tabelas = pg.eval_on_selector_all(
-        "table", "ts=>ts.map(t=>[...t.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('th,td')]"
-                 ".map(c=>c.innerText.trim())))")
-    out: list[Linha] = []
-    for linhas in tabelas:
-        if len(linhas) < 2:
-            continue
-        cabecalho = [sem_acento(c) for c in linhas[0]]
-        i_nome = next((i for i, c in enumerate(cabecalho) if "NOME" in c), None)
-        i_cargo = next((i for i, c in enumerate(cabecalho) if "CARGO" in c or "FUNCAO" in c), None)
-        if i_nome is None or i_cargo is None:
-            continue
-        i_liq = next((i for i, c in enumerate(cabecalho) if "LIQUIDO" in c), None)
-        cols_valor = [i for i, c in enumerate(cabecalho)
-                      if any(k in c for k in ("SALARIO", "VANTAGEM", "PROVENTO", "VENCIMENTO", "BRUTO"))]
-        for celulas in linhas[1:]:
-            if len(celulas) <= max(i_nome, i_cargo):
-                continue
-            bruto = None
-            if cols_valor:
-                valores = [v for i in cols_valor if i < len(celulas) for v in [_numero(celulas[i])] if v is not None]
-                bruto = sum(valores) if valores else None
-            linha = _linha(orgao, celulas[i_nome], celulas[i_cargo], competencia, bruto,
-                           _numero(celulas[i_liq]) if i_liq is not None and i_liq < len(celulas) else None, URL, hoje)
-            if linha:
-                out.append(linha)
-    return out
+MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
+         "NOVEMBRO", "DEZEMBRO"]
 
 
 def _ultimos(pg, meses: int) -> list[tuple[int, int]]:
@@ -300,16 +274,73 @@ def _ultimos(pg, meses: int) -> list[tuple[int, int]]:
     return out
 
 
+def _tabela_toda(pg, orgao: dict, competencia: str, hoje: str) -> tuple[list[Linha], list[dict]]:
+    tabelas = pg.eval_on_selector_all(
+        "table", "ts=>ts.map(t=>[...t.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('th,td')]"
+                 ".map(c=>c.innerText.trim())))")
+    eleitos: list[Linha] = []
+    todos: list[dict] = []
+    for linhas in tabelas:
+        if len(linhas) < 2:
+            continue
+        cabecalho = [sem_acento(c) for c in linhas[0]]
+        i_nome = next((i for i, c in enumerate(cabecalho) if "NOME" in c), None)
+        i_cargo = next((i for i, c in enumerate(cabecalho) if "CARGO" in c or "FUNCAO" in c), None)
+        if i_nome is None or i_cargo is None:
+            continue
+        i_sal = next((i for i, c in enumerate(cabecalho) if "SALARIO" in c or "VENCIMENTO" in c), None)
+        i_vant = next((i for i, c in enumerate(cabecalho) if "VANTAGEM" in c), None)
+        i_prov = next((i for i, c in enumerate(cabecalho) if "PROVENTO" in c), None)
+        i_provimento = next((i for i, c in enumerate(cabecalho) if "PROVIMENTO" in c), None)
+
+        def valor(celulas, i):
+            return _numero(celulas[i]) if i is not None and i < len(celulas) else None
+
+        for celulas in linhas[1:]:
+            if len(celulas) <= max(i_nome, i_cargo):
+                continue
+            salario, vantagens, proventos = valor(celulas, i_sal), valor(celulas, i_vant), valor(celulas, i_prov)
+            valores = [v for v in (salario, vantagens, proventos) if v is not None]
+            bruto = sum(valores) if valores else None
+            nome, cargo = celulas[i_nome], celulas[i_cargo]
+            todos.append({"competencia": competencia, "nome": nome, "cargo": cargo, "salario_base": salario,
+                          "vantagens": vantagens, "proventos": proventos, "bruto": bruto,
+                          "provimento": celulas[i_provimento] if i_provimento is not None and i_provimento < len(celulas) else ""})
+            m = mandato(cargo)
+            if m:
+                eleitos.append(Linha(ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+                                     municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="indaiatuba",
+                                     mandato=m, nome=nome, cargo=cargo, competencia=competencia, bruto=bruto,
+                                     liquido=None, situacao="", fonte=URL, coletado_em=hoje))
+    return eleitos, todos
+
+
+def _salvar_todos(orgao: dict, todos: list[dict]) -> None:
+    import csv
+    from ..comum import PASTA_DADOS
+
+    pasta = PASTA_DADOS / "indaiatuba"
+    pasta.mkdir(parents=True, exist_ok=True)
+    arq = pasta / "todos.csv"
+    campos = ["ibge", "uf", "municipio", "competencia", "nome", "cargo", "salario_base", "vantagens", "proventos",
+              "bruto", "provimento"]
+    existe = arq.exists()
+    with arq.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=campos)
+        if not existe:
+            w.writeheader()
+        for t in todos:
+            w.writerow({**t, "ibge": orgao.get("ibge"), "uf": orgao["uf"], "municipio": orgao["municipio"]})
+
+
 def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha], dict]:
-    """Lê CSV(s) que a tela ofereça ou, sem eles, escolhe mês/ano, clica "Listar Todos" e pagina a tabela."""
+    """Lê CSV(s) se houver; senão usa "Listar Todos" mês a mês e pagina a tabela, salvando todos os servidores."""
     hoje = date.today().isoformat()
+    vistos: list[Linha] = []
+    todos: list[dict] = []
     links = pg.eval_on_selector_all("a", "as=>as.map(a=>({href:a.href, texto:a.innerText, classe:a.className}))")
     csvs = [x for x in links if ".csv" in x["href"].lower() or "csv" in str(x["classe"]).lower()]
-    vistos, links_vistos = [], set()
     for link in csvs:
-        if link["href"] in links_vistos:
-            continue
-        links_vistos.add(link["href"])
         competencia = _competencia(f"{link['texto']} {link['href']}") or date.today().strftime("%Y-%m")
         try:
             resposta = pg.request.get(link["href"])
@@ -318,36 +349,32 @@ def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha],
         except Exception:  # noqa: BLE001
             continue
     if not vistos:
-        # "Listar Cargos" lista os cargos com um link "Listar"; clicamos só nos de mandato (prefeito/vice/vereador),
-        # evitando paginar todos os servidores.
+        limite = int(_env("INDAIATUBA_MAX_PAGINAS") or 0)
         for ano, mes in _ultimos(pg, meses):
-            competencia = f"{ano}-{mes:02d}"
             try:
                 pg.select_option("#pesquisa_mes", label=MESES[mes - 1].title())
                 pg.select_option("#pesquisa_ano", label=str(ano))
-                pg.click("input[name='pesquisar_cargos']")
+                pg.click("input[name='pesquisar_todos']")
             except Exception:  # noqa: BLE001
                 continue
             pg.wait_for_timeout(2500)
-            try:
-                linhas = pg.eval_on_selector_all(
-                    "table tr", "rs=>rs.map(tr=>[...tr.querySelectorAll('td,th')].map(c=>c.innerText.trim()))")
-            except Exception:  # noqa: BLE001
-                continue
-            cargos = [linha[0] for linha in linhas[1:] if linha and mandato(linha[0])]
-            for cargo in cargos:
+            competencia, paginas = f"{ano}-{mes:02d}", 0
+            while True:
+                e, t = _tabela_toda(pg, orgao, competencia, hoje)
+                vistos += e
+                todos += t
+                paginas += 1
+                if limite and paginas >= limite:
+                    break
+                seguinte = pg.query_selector("#next")
+                if not seguinte or seguinte.get_attribute("disabled") is not None:
+                    break
                 try:
-                    pg.locator("tr", has_text=cargo).first.locator(
-                        "a, input[type='submit'], button").first.click(timeout=5000)
+                    seguinte.click()
+                    pg.wait_for_timeout(700)
                 except Exception:  # noqa: BLE001
-                    continue
-                pg.wait_for_timeout(2500)
-                vistos += _de_tabela(pg, orgao, competencia, hoje)
-                try:
-                    pg.click("input[name='pesquisar_cargos']")
-                    pg.wait_for_timeout(2500)
-                except Exception:  # noqa: BLE001
-                    pass
+                    break
+    _salvar_todos(orgao, todos)
     unicos, chaves = [], set()
     for linha in vistos:
         chave = (sem_acento(linha.nome), linha.competencia, linha.mandato)
@@ -355,8 +382,7 @@ def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha],
             chaves.add(chave)
             unicos.append(linha)
     if not unicos:
-        raise SemConsulta("Indaiatuba liberou a consulta, mas o robô não encontrou a tabela/CSV da folha "
-                          "(a tela mudou; conferir à mão)")
+        raise SemConsulta(f"Indaiatuba: leu a folha ({len(todos)} linhas) mas não achou prefeito/vice/vereador")
     competencias = sorted({x.competencia for x in unicos})
     return unicos, {"consulta": URL, "ultimo_mes": competencias[-1], "meses_publicados": len(competencias),
                     "cargos": "; ".join(sorted({x.cargo for x in unicos if x.cargo}))}

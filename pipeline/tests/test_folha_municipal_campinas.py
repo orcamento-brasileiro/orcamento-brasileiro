@@ -1,10 +1,12 @@
-"""Robô dos portais de Campinas (API da Câmara; a Prefeitura pede CPF de quem consulta), sem rede."""
+"""Robô dos portais de Campinas (API da Câmara; a Prefeitura pede identificação de quem consulta), sem rede."""
 
 from __future__ import annotations
 
 import json
+import os
 import unittest
 from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import campinas as c
@@ -56,10 +58,32 @@ class TestCampinas(unittest.TestCase):
         self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), (c1, 2))
         self.assertFalse(any("mes=13" in u for u in s.urls))   # o 13º não é pedido
 
-    def test_prefeitura_pede_cpf(self):
-        with self.assertRaises(SemConsulta) as e:
-            c.coletar({**ORGAO, "orgao": "prefeitura"}, 12, SessaoFalsa())
+    def test_prefeitura_sem_identidade_pede_cpf(self):
+        vazio = {"REQUERENTE_NOME": "", "REQUERENTE_CPF": "", "REQUERENTE_NASCIMENTO": ""}
+        with mock.patch.dict(os.environ, vazio):
+            with self.assertRaises(SemConsulta) as e:
+                c.coletar({**ORGAO, "orgao": "prefeitura"}, 1)
         self.assertIn("CPF", str(e.exception))
+
+    def test_data_de_nascimento_no_formato_do_form(self):
+        self.assertEqual(c._iso_nascimento("01/02/1990"), "1990-02-01")
+        self.assertEqual(c._iso_nascimento("1990-02-01"), "1990-02-01")
+        with self.assertRaises(SemConsulta):
+            c._iso_nascimento("fevereiro")
+
+    def test_ler_prefeitura_so_mandato_e_valores_em_reais(self):
+        dados = [
+            {"nmServidorExtenso": "DARIO JORGE GIOLO SAADI", "nmExtensoCrg": "PREFEITO MUNICIPAL            ",
+             "total": "3708236", "deducoes": "0", "ajusteTetoSalarial": "0", "encargosSociais": "1080841"},
+            {"nmServidorExtenso": "WANDERLEY DE ALMEIDA", "nmExtensoCrg": "VICE-PREFEITO                 ",
+             "total": "2781177", "deducoes": "2595765", "ajusteTetoSalarial": "0", "encargosSociais": "0"},
+            {"nmServidorExtenso": "SECRETARIO MUNICIPAL", "nmExtensoCrg": "SECRETARIO MUNICIPAL",
+             "total": "2000000", "deducoes": "0", "ajusteTetoSalarial": "0", "encargosSociais": "0"},
+        ]
+        linhas = c.ler_prefeitura(dados)
+        self.assertEqual([(x["nome"], x["cargo"], x["bruto"], x["liquido"]) for x in linhas],
+                         [("DARIO JORGE GIOLO SAADI", "PREFEITO MUNICIPAL", 37082.36, 37082.36),
+                          ("WANDERLEY DE ALMEIDA", "VICE-PREFEITO", 27811.77, 1854.12)])
 
 
 if __name__ == "__main__":

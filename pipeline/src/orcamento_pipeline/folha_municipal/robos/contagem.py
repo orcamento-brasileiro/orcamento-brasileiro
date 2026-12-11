@@ -17,15 +17,22 @@ mês mais o 1/3). Quem tem mandato e não está na folha Normal do mês entra pe
 líquido. A matrícula não é guardada.
 
 Câmara — a "Folha de pagamento" do portal da Câmara (`transparencia/control_folha/`) só abre depois de o cidadão
-informar nome completo, CPF e e-mail ("Acesso Controlado"); o contracheque (`transparencia/folha/`) pede matrícula,
-CPF e data de nascimento do servidor. O órgão fica `sem-consulta`.
+informar nome completo, CPF e e-mail ("Acesso Controlado"), e o portal manda um código de 6 dígitos para o e-mail.
+O robô usa a identidade autorizada do requerente (é o CPF dele; os dados vêm de `~/.config/orcamento-br/identidade.env`
+e só entram no POST), lê o código pela API do Homerow e consulta a folha "Agente Público" (beneficiário 5), que na
+Câmara tem só os vereadores. O relatório é um grid do ScriptCase, paginado; o robô percorre as páginas. O portal mostra
+a remuneração líquida; o bruto não aparece. O contracheque (`transparencia/folha/`) pede matrícula, CPF e data de
+nascimento do servidor e não é usado.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+import time
 import urllib.parse
+import urllib.request
 from datetime import date
 
 from ..comum import SemConsulta, mandato
@@ -71,10 +78,116 @@ def juntar_ferias(normal: list[dict], ferias: list[dict]) -> list[dict]:
     return normal + extra
 
 
+# --- Câmara: identificação + grid do ScriptCase ---
+
+CAMARA = "https://www.cmc.mg.gov.br/transparencia/control_folha/"
+LER_GRID = """() => [...document.querySelectorAll('tr.scGridFieldOdd, tr.scGridFieldEven')].map(tr => {
+  const g = n => { const e = tr.querySelector('[id^="id_sc_field_' + n + '_"]'); return e ? e.innerText.trim() : ''; };
+  return {nome: g('fol_servidor'), cargo: g('fol_funcao') || g('fol_juridico'),
+          situacao: [g('fol_folha'), g('fol_beneficiario')].filter(Boolean).join('; '),
+          liquido: g('fol_liquido')};
+}).filter(r => r.nome)"""
+
+
+def _env(nome: str) -> str:
+    return (os.environ.get(nome) or "").strip()
+
+
+def _mensagens() -> list[dict]:
+    base, chave = _env("HOMEROW_API_BASE").rstrip("/"), _env("HOMEROW_AGENT_KEY")
+    if not base or not chave:
+        raise SemConsulta("a Câmara de Contagem manda o código por e-mail; configure HOMEROW_API_BASE/HOMEROW_AGENT_KEY")
+    req = urllib.request.Request(f"{base}/v1/agents/me/messages?unacked=0&limit=100",
+                                 headers={"X-Api-Key": chave, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read() or b"{}").get("messages") or []
+
+
+def _codigo_novo(antes: set[str], desde: float, tentativas: int = 60) -> str | None:
+    for _ in range(tentativas):
+        for m in reversed(_mensagens()):
+            if m.get("id") in antes or "cmc.mg.gov.br" not in (m.get("from") or ""):
+                continue
+            try:
+                veio = date.fromisoformat((m.get("receivedAt") or "")[:10]).toordinal()
+                if veio < date.fromtimestamp(desde).toordinal():
+                    continue
+            except ValueError:
+                pass
+            nums = re.findall(r"\b(\d{4,8})\b", m.get("text") or "")
+            if nums:
+                return nums[-1]
+        time.sleep(3)
+    return None
+
+
+def _autenticar(pg) -> None:
+    nome, cpf, email = _env("REQUERENTE_NOME"), _env("REQUERENTE_CPF"), _env("REQUERENTE_EMAIL")
+    if not (nome and cpf and email):
+        raise SemConsulta("a Câmara de Contagem pede nome, CPF e e-mail de quem consulta (identidade.env)")
+    antes = {m.get("id") for m in _mensagens()}
+    t0 = time.time()
+    pg.goto(CAMARA, wait_until="domcontentloaded", timeout=90000)
+    pg.fill("#nome", nome)
+    pg.fill("#cpf", cpf)
+    pg.fill("#email", email)
+    pg.click("#btnEnviar")
+    pg.wait_for_timeout(2000)
+    codigo = _codigo_novo(antes, t0)
+    if not codigo:
+        raise SemConsulta("a Câmara de Contagem enviou o código, mas ele não chegou à caixa do Homerow")
+    pg.fill("input[name='codigo_verificador']", codigo)
+    pg.click("button[name='btn_validar']")
+    pg.wait_for_timeout(2500)
+    if pg.locator("select[name='beneficiario']").count() == 0:
+        raise SemConsulta("a Câmara de Contagem recusou a identificação (dados do requerente ou código)")
+
+
+def _mes(pg, ano: int, mes: int) -> list[dict]:
+    """A folha de "Agente Público" (beneficiário 5) do mês, página a página, como {nome, cargo, liquido, situacao}."""
+    pg.goto(CAMARA, wait_until="domcontentloaded", timeout=90000)
+    pg.select_option("select[name='beneficiario']", "5")
+    pg.select_option("select[name='mes']", f"{mes:02d}")
+    pg.select_option("select[name='ano']", str(ano))
+    with pg.expect_navigation(timeout=90000):
+        pg.click("button[name='btn_finalizar']")
+    pg.wait_for_timeout(1000)
+    if "grid_folha" not in pg.url:
+        return []
+    linhas = pg.evaluate(LER_GRID)
+    for pagina in range(2, 61):
+        link = pg.locator("a.scGridToolbarNav", has_text=re.compile(r"^%d$" % pagina))
+        if link.count() == 0:
+            break
+        link.first.click()
+        pg.wait_for_timeout(1500)
+        linhas += pg.evaluate(LER_GRID)
+    vistas, out = set(), []
+    for r in linhas:
+        chave_ = (r["nome"], r["cargo"], r["liquido"])
+        if chave_ in vistas:
+            continue
+        vistas.add(chave_)
+        out.append(r)
+    return out
+
+
+def _coletar_camara(orgao: dict, meses: int, hoje: date | None) -> tuple[list, dict]:
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled", "--no-sandbox"])
+        pg = nav.new_page(locale="pt-BR")
+        try:
+            _autenticar(pg)
+            return percorrer(orgao, EMPRESAS[0], CAMARA, meses, lambda a, m: _mes(pg, a, m), hoje=hoje)
+        finally:
+            nav.close()
+
+
 def coletar(orgao: dict, meses: int, s: Sessao | None = None, hoje: date | None = None) -> tuple[list, dict]:
     if orgao.get("orgao") == "camara":
-        raise SemConsulta("a folha de pagamento da Câmara de Contagem só abre depois de informar nome completo, CPF e "
-                          "e-mail de quem consulta (cmc.mg.gov.br/transparencia/control_folha/)")
+        return _coletar_camara(orgao, meses, hoje)
     s = s or Sessao(pausa=1.0, tempo=240)
     k = chave(orgao.get("link", ""))
     tela = json.loads(s.texto(f"{BASE}src/generico.jsp?acao=carregaTela&chave={k}"))

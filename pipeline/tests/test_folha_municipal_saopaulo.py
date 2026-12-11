@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import unittest
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import saopaulo as sp
@@ -71,10 +73,30 @@ class TestColetar(unittest.TestCase):
         with self.assertRaises(SemConsulta):
             sp.coletar(ORGAO, 12, PACOTE, lambda urls: [])
 
-    def test_camara_pede_cpf(self):
-        with self.assertRaises(SemConsulta) as e:
-            sp.coletar({**ORGAO, "orgao": "camara"}, 12, PACOTE, lambda urls: [])
+    def test_camara_sem_cpf(self):
+        with mock.patch.dict(os.environ, {"REQUERENTE_CPF": ""}):
+            with self.assertRaises(SemConsulta) as e:
+                sp.coletar({**ORGAO, "orgao": "camara"}, 1, PACOTE, lambda urls: [])
         self.assertIn("CPF", str(e.exception))
+
+    def test_camara_identifica_e_mapeia_o_gabinete(self):
+        html = """<html><body><table>
+        <tr><td>01º GABINETE DE VEREADOR</td></tr>
+        <tr><th>Matrícula</th><th>Cargo</th><th>Função</th><th>Admissão no mês</th><th>Exoneração</th>
+        <th>Remuneração líquida do mês de 10/2026</th></tr>
+        <tr><td>100</td><td>VEREADOR</td><td>VEREADOR</td><td></td><td></td><td>R$ 19.101,09</td></tr>
+        <tr><td>02º GABINETE DE VEREADOR</td></tr>
+        <tr><td>200</td><td>VEREADOR</td><td>VEREADOR</td><td></td><td></td><td>R$ 19.101,09</td></tr>
+        </table></body></html>"""
+        with mock.patch.dict(os.environ, {"REQUERENTE_CPF": "00000000000"}), \
+             mock.patch.object(sp, "_post_cpf", return_value=html) as post, \
+             mock.patch.object(sp, "_gabinetes", return_value={1: ["FULANO"], 2: ["BELTRANO"]}), \
+             mock.patch.object(sp, "_detalhe", return_value=(26080.98, 19101.09)):
+            linhas, resumo = sp.coletar({**ORGAO, "orgao": "camara"}, 1)
+        self.assertEqual([(x.nome, x.competencia, x.bruto, x.liquido) for x in linhas],
+                         [("FULANO", "2026-10", 26080.98, 19101.09), ("BELTRANO", "2026-10", 26080.98, 19101.09)])
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-10", 1))
+        post.assert_called_once()
 
 
 if __name__ == "__main__":

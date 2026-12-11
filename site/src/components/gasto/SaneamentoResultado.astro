@@ -17,8 +17,10 @@ interface Props {
   grupo: string | null;
   /** "em Fortaleza", "no Ceará" */
   onde: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ente, esfera, quem, grupo, onde } = Astro.props;
+const { ente, esfera, quem, grupo, onde, cartao = false } = Astro.props;
 const s = saneamentoDe(ente, esfera);
 const gasto = ente.f?.["17"]?.[0] ?? 0;
 const porHab = gasto > 0 ? gasto / ente.pop : null;
@@ -26,9 +28,74 @@ const medGasto = grupo ? medianaDa(ente, "17", esfera === "uf" ? docEstados : do
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const p = (v: number) => `${nf0.format(v * 100)}%`;
 const comparaveis = esfera === "uf" ? "Mediana dos estados" : "Cidades parecidas";
+// O cartão: a coluna do grupo (cidades parecidas ou estados) só aparece com grupo e mediana.
+const comMediana = !!s && !!grupo && (s.medianaAgua !== null || s.medianaEsgoto !== null);
+const rotuloGrupo = esfera === "uf" ? "Estados" : "Parecidas";
+const linhasCartao = s
+  ? [
+      { rotulo: "Água da rede", aqui: s.agua, mediana: s.medianaAgua, brasil: s.brasilAgua },
+      { rotulo: "Esgoto ligado à rede", aqui: s.esgoto, mediana: s.medianaEsgoto, brasil: s.brasilEsgoto },
+    ]
+  : [];
 ---
 
-{s && (
+{cartao && s && (
+  <section class="cc">
+    <p class="cc-resp">
+      No Censo de {s.ano}, <strong>{p(s.agua)} dos moradores</strong> recebiam água da rede e <strong>{p(s.esgoto)}</strong> tinham
+      esgoto ligado à rede.
+    </p>
+    <table class:list={["cc-qd", comMediana && "c4"]}>
+      <thead>
+        <tr>
+          <th scope="col">Moradores, Censo {s.ano}</th>
+          <th scope="col">Aqui</th>
+          {comMediana && <th scope="col">{rotuloGrupo}</th>}
+          <th scope="col">Brasil</th>
+        </tr>
+      </thead>
+      <tbody>
+        {linhasCartao.map((l) => (
+          <tr>
+            <th scope="row">{l.rotulo}</th>
+            <td class="aq">{p(l.aqui)}</td>
+            {comMediana && <td>{l.mediana === null ? "—" : p(l.mediana)}</td>}
+            <td>{p(l.brasil)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="cc-dupla">
+      {linhasCartao.map((l) => (
+        <div>
+          <h4>{l.rotulo}</h4>
+          <div class="cc-hb">
+            {[
+              { rot: "Aqui", v: l.aqui, cor: "var(--verde)" },
+              ...(comMediana && l.mediana !== null ? [{ rot: rotuloGrupo, v: l.mediana, cor: "#a9cdb4" }] : []),
+              { rot: "Brasil", v: l.brasil, cor: "#c3bba7" },
+            ].map((b) => (
+              <div><span>{b.rot}</span><span><i style={`width:${(b.v * 100).toFixed(1)}%;background:${b.cor}`}></i></span><strong>{p(b.v)}</strong></div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="menor">
+      Na maior parte do país, água e esgoto são serviço de uma empresa estadual, de uma autarquia ou de uma concessionária
+      privada, paga pela conta de água. Por isso o gasto {esfera === "uf" ? "do governo" : "da prefeitura"} em saneamento
+      costuma ser pequeno e não mostra tudo o que se investe {onde}.
+      {porHab !== null
+        ? <> Em {ente.ano}, {quem} gastou {porPessoa(porHab)} por morador em saneamento ({moedaCurta(gasto)}).{medGasto !== null && grupo && <> A mediana {grupo} é {porPessoa(medGasto)}.</>}</>
+        : <> Em {ente.ano}, {quem} não registrou gasto em saneamento.</>}
+      {" "}Esgoto ligado à rede também não quer dizer esgoto tratado: o Censo não mede o tratamento.
+      {comMediana && <> "{rotuloGrupo}" é a mediana {grupo}.</>}
+    </p>
+    <p class="fonte">Fonte: {s.fonte}. Gasto: função Saneamento na prestação de contas ao Tesouro.</p>
+  </section>
+)}
+
+{!cartao && s && (
   <section class="saneamento">
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>

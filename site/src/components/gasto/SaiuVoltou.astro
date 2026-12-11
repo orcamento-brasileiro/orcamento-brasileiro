@@ -19,8 +19,10 @@ interface Props {
   deOnde: string;
   /** "em São Paulo", "no Piauí", "no Distrito Federal" */
   onde: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { esfera, chave, deOnde, onde } = Astro.props;
+const { esfera, chave, deOnde, onde, cartao = false } = Astro.props;
 const s = await saiuVoltou(esfera, chave);
 const ehDF = chave === "53" || chave === "DF";
 const ehRio = chave === "3304557";
@@ -37,6 +39,9 @@ const alto = r !== null && re !== null ? Math.max(r, re) : r;
 const sede = s?.estimado ? s.saiu / s.estimado : null;
 const topo = s?.partes.slice(0, 3) ?? [];
 const listaFrase = topo.map((p) => `${pm(p.valor)} ${p.frase}`);
+const inss = s?.partes.find((p) => p.nome.includes("INSS")) ?? null;
+const fraseTodas = (s?.partes ?? []).map((p) => `${pm(p.valor)} ${p.frase}`);
+const frasePartesTodas = fraseTodas.length > 1 ? `${fraseTodas.slice(0, -1).join(", ")} e ${fraseTodas.at(-1)}` : fraseTodas[0];
 const frasePartes = listaFrase.length > 1 ? `${listaFrase.slice(0, -1).join(", ")} e ${listaFrase.at(-1)}` : listaFrase[0];
 const barras = s
   ? [
@@ -46,9 +51,88 @@ const barras = s
     ]
   : [];
 const maior = Math.max(1, ...barras.map((b) => b.valor));
+const faixa = re !== null && baixo !== alto && Math.round(baixo! * 100) !== Math.round(alto! * 100);
+const balanco = r === null ? ""
+  : baixo! > 1
+    ? "Chega mais do que sai: a diferença vem dos lugares que mandam mais do que recebem."
+    : alto! < 1
+      ? "Sai mais do que chega: a diferença vai para lugares que recebem mais do que mandam e para o que não tem endereço numa cidade."
+      : r > 1
+        ? "Pelo imposto recolhido aqui, chega mais do que sai. Se o imposto seguisse a riqueza produzida aqui, sairia mais do que chega."
+        : "Pelo imposto recolhido aqui, sai mais do que chega. Se o imposto seguisse a riqueza produzida aqui, chegaria mais do que sai.";
+const fraseSede = ehDF
+  ? "Aqui o governo federal recolhe o imposto de renda e o INSS descontados de todos os servidores federais do país, e ficam as sedes dos bancos públicos."
+  : sede !== null && sede > 1.25
+    ? `Parte do que saiu foi gerada em outros lugares: as empresas recolhem o imposto ${estado ? "no estado" : "na cidade"} da sede, inclusive o das filiais e o descontado do salário de quem trabalha em outro lugar.`
+    : sede !== null && sede < 0.8
+      ? `Saiu menos do que se gera aqui: o imposto embutido no que se compra aqui é recolhido onde ficam as fábricas e os atacadistas, e o de quem trabalha numa empresa de ${estado ? "outro estado" : "outra cidade"} fica lá.`
+      : "";
 ---
 
-{s && r !== null && (
+{cartao && s && r !== null && (
+  <section class="cc">
+    <p class="cc-resp">
+      De cada R$ 100 em impostos federais que saíram {deOnde} em {s.ano}, voltaram{" "}
+      {faixa ? <strong>entre {deCem(baixo!)} e {deCem(alto!)}</strong> : <strong>{deCem(r)}</strong>}. No Brasil, voltam {deCem(s.brasil.razao)}.
+    </p>
+    <div class="cc-big">
+      <div><span>Saiu</span><strong title={moedaCompleta(s.saiu)}>{pm(s.saiu)}</strong><small>por morador</small></div>
+      <div><span>Voltou</span><strong title={moedaCompleta(s.voltou)}>{pm(s.voltou)}</strong><small>por morador</small></div>
+      {inss && <div><span>INSS no que voltou</span><strong title={moedaCompleta(inss.valor)}>{pm(inss.valor)}</strong><small>por morador</small></div>}
+    </div>
+    {ehDF && (
+      <p class="cc-mi">
+        Do que os órgãos federais gastaram aqui, só o Fundo Constitucional do DF ({moedaExtenso(s.brasil.fcdf)}), que paga a
+        polícia e parte da saúde e da educação do DF, entra na conta. Os outros {moedaExtenso(s.brasil.fora_brasilia)} pagam
+        salários, compras e obras do país inteiro.
+      </p>
+    )}
+    {ehRio && (
+      <p class="cc-mi">
+        Não entra a folha da Marinha e da Aeronáutica paga daqui a militares do país todo ({moedaExtenso(s.brasil.fora_rio)}).
+      </p>
+    )}
+    <p class="menor">
+      Saiu: o que a Receita Federal recolheu {onde} em impostos federais, contando o INSS: {moedaExtenso(s.saiu)} no ano.
+      {s.estimado && <> Se o imposto seguisse a riqueza produzida aqui (a parte {deOnde} no <Termo id="pib" /> do país), seriam {pm(s.estimado)} por morador; por isso a resposta dá duas contas.</>}
+      {fraseSede && <> {fraseSede}</>} {balanco} No Brasil, voltam {deCem(s.brasil.razao)} de cada R$ 100
+      {estado ? " para alguma cidade ou para os governos estaduais" : " para alguma cidade"}.
+    </p>
+    <p class="menor">
+      Voltou: {moedaExtenso(s.voltou)} da União, ou {pm(s.voltou)} por morador: {frasePartesTodas}.
+      {s.emendas > 0 && <> As <Termo id="emenda-parlamentar">emendas parlamentares</Termo> somam {moedaExtenso(s.emendas)} do que voltou.</>}{" "}
+      Para onde vai cada imposto: <a href="/impostos#siga-o-seu-imposto">veja em Impostos</a>.
+    </p>
+    <div class="nao-diz">
+      <h3>O que esta conta não diz</h3>
+      <p>
+        <strong>Onde o imposto foi gerado.</strong> A Receita registra o imposto onde ele é recolhido. As empresas recolhem na
+        sede, e o imposto embutido nos preços é pago pela fábrica e pelo atacadista. São Paulo, Rio e Brasília recolhem metade
+        do imposto federal do país. A conta pelo <Termo id="pib" /> é uma estimativa: quem ganha mais paga mais imposto de
+        renda, e a economia informal paga menos.
+      </p>
+      <p>
+        <strong>Tudo o que a União gasta aqui.</strong> Metade do que os órgãos federais gastam fica registrada em Brasília,
+        onde estão as sedes: a folha da Polícia Federal, do INSS e da Receita, os remédios e vacinas do Ministério da Saúde e
+        as obras do DNIT.
+      </p>
+      <p>
+        <strong>Onde mora quem se aposentou.</strong> O INSS fica na cidade da agência que paga. Quem mora numa cidade sem
+        agência aparece na cidade vizinha.
+      </p>
+      <p>
+        <strong>O que não tem cidade.</strong> As aposentadorias dos servidores federais, o seguro-desemprego, o abono, os juros
+        da dívida e os subsídios ao crédito rural não têm dado por cidade.{!estado && " O que a União repassa ao governo do estado (o FPE, por exemplo) também ajuda a pagar escolas e polícia aqui, mas aparece só na página do estado."}
+      </p>
+    </div>
+    <p class="fonte">
+      Fontes: {s.fonte}, {s.ano}; PIB de {s.anoPib}, usado só para repartir o imposto do país. Repasses e gasto direto: valor pago no ano.
+      INSS: valor líquido dos benefícios.
+    </p>
+  </section>
+)}
+
+{!cartao && s && r !== null && (
   <section class="saiu-voltou">
     <div class="texto">
       <span class="sobretitulo">O caminho dos impostos</span>

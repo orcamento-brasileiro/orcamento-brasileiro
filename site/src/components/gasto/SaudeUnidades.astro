@@ -14,8 +14,10 @@ interface Props {
   cidade: Cidade;
   /** "a prefeitura de Fortaleza" */
   quem: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, quem } = Astro.props;
+const { cidade, quem, cartao = false } = Astro.props;
 const u = unidadesSaudeDe(cidade);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const titulo = nomeDoCadastro;
@@ -95,9 +97,160 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
   if (!partes.length && x.valor <= 0) return "";
   return [partes.join(" e "), x.valor > 0 ? `${moedaCurta(x.valor)} pela tabela` : ""].filter(Boolean).join(" · ");
 };
+// O cartão: os tipos de unidade da prefeitura com nome curto (os 5 maiores; o resto junto em "Outras").
+const ROTULO: Record<string, string> = {
+  "Posto ou unidade básica": "Postos de saúde",
+  "Urgência": "Unidades de urgência",
+  "Hospital": "Hospitais da prefeitura",
+  "Especialidades": "Centros de especialidades",
+  "Exames": "Unidades de exames",
+  "Saúde mental (CAPS)": "CAPS",
+  "Atenção domiciliar": "Atenção domiciliar",
+  "Vigilância em saúde": "Vigilância em saúde",
+  "Vacinação": "Centros de vacinação",
+  "Academia da saúde": "Academias da saúde",
+};
+const CURTO: Record<string, string> = {
+  "Posto ou unidade básica": "postos", "Urgência": "urgência", "Hospital": "hospitais", "Especialidades": "especialidades",
+  "Exames": "exames", "Saúde mental (CAPS)": "CAPS", "Atenção domiciliar": "atenção em casa", "Vigilância em saúde": "vigilância",
+  "Vacinação": "vacinação", "Academia da saúde": "academias",
+};
+const grupos = u?.porGrupo ?? [];
+// Com hospitais, as unidades ficam fechadas em "Ver as N unidades"; sem hospitais, a lista é só delas.
+const CaixaUnidades = u && u.hospitais.length > 0 ? "details" : "div";
+// Os tipos que o leitor procura vêm primeiro (postos, urgência, especialidades, CAPS, hospitais); o resto, por tamanho.
+const ORDEM = ["Posto ou unidade básica", "Urgência", "Especialidades", "Saúde mental (CAPS)", "Hospital"];
+const ordenados = [...grupos].sort((a, b) =>
+  (ORDEM.indexOf(a[0]) + 1 || 99) - (ORDEM.indexOf(b[0]) + 1 || 99) || b[1] - a[1]);
+const gruposCartao: [string, number][] = (ordenados.length > 6
+  ? [...ordenados.slice(0, 5), ["Outras", ordenados.slice(5).reduce((s, [, n]) => s + n, 0)] as [string, number]]
+  : ordenados).map(([g, n]) => [g === "Outras" ? "Outras" : ROTULO[g] ?? g, n]);
+const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase()).join(", ") + (ordenados.length > 3 ? "…" : "");
 ---
 
-{u && (u.unidades.length > 0 || u.hospitais.length > 0) && (
+{cartao && u && (u.unidades.length > 0 || u.hospitais.length > 0) && (
+  <section class="cc">
+    <p class="cc-resp">
+      {u.unidades.length > 0 && <><strong>{nf0.format(u.unidades.length)} {u.unidades.length === 1 ? "unidade de saúde" : "unidades de saúde"}</strong> da prefeitura.{u.hospitais.length > 0 && " "}</>}
+      {u.hospitais.length > 0 && <>Em {u.ano}, {u.hospitais.length === 1 ? "o hospital da cidade fez" : `os ${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
+      <strong>{nf0.format(internacoes)} {internacoes === 1 ? "internação" : "internações"}</strong> pelo SUS.</>}
+    </p>
+    <div class="cc-big">
+      {u.unidades.length > 0 && (
+        <div><span>Unidades da prefeitura</span><strong>{nf0.format(u.unidades.length)}</strong><small>{tiposCurtos}</small></div>
+      )}
+      <div><span>Hospitais na cidade</span><strong>{nf0.format(u.hospitais.length)}</strong><small>que atendem pelo SUS</small></div>
+      {u.hospitais.length > 0 && (
+        <div><span>Internações, {u.ano}</span><strong>{nf0.format(internacoes)}</strong><small>pelo SUS</small></div>
+      )}
+    </div>
+    {gruposCartao.length > 0 && (
+      <ul class="cc-ls">
+        {gruposCartao.map(([g, n]) => <li><span>{g}</span><strong>{nf0.format(n)}</strong></li>)}
+      </ul>
+    )}
+    {(u.hospitais.length > 0 || u.unidades.length > 0) && (
+      <div class="cc-lista" data-titulo={u.hospitais.length > 0 ? "Os hospitais da cidade" : "As unidades da prefeitura"}>
+        {u.hospitais.length > 0 && (
+          <>
+            <p class="cc-ctx">Internações pelo SUS em {u.ano}, por hospital.</p>
+            <ol class="cc-ls" data-lista-longa="Ver os {n} hospitais" data-mostra="6">
+              {u.hospitais.map((h) => (
+                <li>
+                  <div><span>{titulo(h.nome)}</span><small>{h.quem}{h.bairro && ` · ${titulo(h.bairro)}`}</small></div>
+                  <strong>{nf0.format(h.internacoes)}</strong>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+        {u.unidades.length > 0 && (
+          <CaixaUnidades class="cc-x-unidades" data-cc-busca>
+            {u.hospitais.length > 0 && <summary class="ver-todas">Ver as {nf0.format(u.unidades.length)} unidades da prefeitura</summary>}
+            {u.unidades.length >= 7 && (
+              <label class="cc-x-busca">
+                <span>Procure pelo nome ou pelo bairro</span>
+                <input type="search" data-cc-filtro placeholder="Ex.: Centro, UPA" autocomplete="off" />
+              </label>
+            )}
+            <ul class="cc-ls">
+              {u.unidades.map((x) => (
+                <li data-cc-item={`${x.nome} ${x.bairro} ${x.grupo}`.toLowerCase()}>
+                  <div>
+                    <span>{titulo(x.nome)}</span>
+                    <small>{x.grupo}{x.bairro && ` · ${titulo(x.bairro)}`}</small>
+                    {linhaAb({ ...x.ab, vacinas: x.vacinas }) && <small class="cc-x-producao">{linhaAb({ ...x.ab, vacinas: x.vacinas })}</small>}
+                    {producao(x) && <small class="cc-x-producao">{producao(x)}</small>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </CaixaUnidades>
+        )}
+      </div>
+    )}
+    {temAb && (
+      <p class="menor">
+        Em {u.ano}, as unidades da prefeitura lançaram no sistema da atenção básica (SISAB){" "}
+        {contagem(ab.atendimentos, "atendimento", "atendimentos")} de médicos, enfermeiros e outros profissionais
+        {ab.dentista > 0 && <>, {contagem(ab.dentista, "atendimento de dentista", "atendimentos de dentista")}</>}
+        {ab.visitas > 0 && <> e {contagem(ab.visitas, "visita", "visitas")} às casas dos moradores</>}
+        {ab.procedimentos > 0 && <>, além de {contagem(ab.procedimentos, "procedimento", "procedimentos")}, como medir a pressão ou fazer um curativo</>}.
+        {pProf && <> Contando todas as unidades da cidade, {pctInteiro(pProf.medico)} dos atendimentos foram com médico{pProf.outros >= 0.5
+          ? <>, {pctInteiro(pProf.enfermeiro)} com enfermeiro e {pctInteiro(pProf.outros)} com outros profissionais, como psicólogo, nutricionista ou fisioterapeuta.</>
+          : <> e {pctInteiro(pProf.enfermeiro)} com enfermeiro.</>}{pBrasil && <> No Brasil todo, {pctInteiro(pBrasil.medico)} com médico e {pctInteiro(pBrasil.enfermeiro)} com enfermeiro.</>}</>}
+      </p>
+    )}
+    {cob && cob.populacao > 0 && (
+      <p class="menor">
+        {cob.capacidade > 0 ? (
+          <>
+            Em {quandoCob}, {equipes}{" "}
+            {cob.pct >= 100
+              ? <>{davam} conta de acompanhar todos os moradores</>
+              : <>{davam} conta de acompanhar {pct(cob.pct)} dos moradores ({nf0.format(cob.capacidade)} de {nf0.format(cob.populacao)} pessoas)</>}, pela conta do Ministério da Saúde; no Brasil, {pct(cob.brasil)}.
+          </>
+        ) : (
+          <>Em {quandoCob}, a cidade não tinha equipes de saúde da família ou de atenção primária registradas no Ministério da Saúde.</>
+        )}
+      </p>
+    )}
+    {((vac && vac.doses > 0) || (col && col.moradores > 0)) && (
+      <p class="menor">
+        {vac && vac.doses > 0 && <>Em {u.ano}, as unidades da cidade aplicaram {contagem(vac.doses, "dose de vacina", "doses de vacina")}{vacPrefeitura > 0 && vacPrefeitura < vac.doses && <>, {nf0.format(vacPrefeitura)} delas nas unidades da prefeitura</>}:{" "}{porMorador(vac.doses / cidade.pop)} dose por morador no ano. No Brasil todo, {porMorador(vac.brasilPorMorador)}. </>}
+        {col && col.moradores > 0 && <>As equipes da cidade também fizeram {contagem(col.moradores, "atividade em grupo", "atividades em grupo")} com os moradores, como palestras, grupos de gestantes ou de hipertensos e ações nas escolas, que somaram {contagem(col.participantes, "participação", "participações")}{col.reunioes > 0 && <>, além de {contagem(col.reunioes, "reunião da equipe", "reuniões da equipe")}</>}.</>}
+      </p>
+    )}
+    {(amb.v > 0 || u.hospitais.length > 0) && (
+      <p class="menor">
+        {amb.v > 0 && <>No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
+        {([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])
+          .filter(([n]) => n > 0).map(([n, um, varios]) => contagem(n, um, varios)).reduce((s, t, i, l) => s + (i === 0 ? "" : i === l.length - 1 ? " e " : ", ") + t, "")},
+        pelos quais o SUS pagou {moedaExtenso(amb.v)} pela tabela. </>}
+        {u.hospitais.length > 0 && <>Pelas {nf0.format(internacoes)} internações de {u.ano}, o SUS pagou {moedaExtenso(valor)} pela tabela aos hospitais da cidade. Entram também os hospitais do estado e os sem fins lucrativos, como as Santas Casas, que atendem gente de toda a região.</>}
+      </p>
+    )}
+    <p class="menor">
+      O que cada número conta: um <em>atendimento</em> é uma pessoa atendida por um profissional (médico, enfermeiro,
+      psicólogo, dentista). Um <em>procedimento</em> é cada coisa feita: medir a pressão, aplicar um remédio, fazer um
+      curativo e, no SIA, a própria consulta; por isso há muito mais procedimentos do que atendimentos. Uma <em>visita</em> é a ida de um
+      agente comunitário ou de outro profissional a uma casa. Do SISAB entram só os registros aprovados pelo Ministério; eles
+      não têm valor em reais, porque o SUS paga os postos pelo número de moradores e de equipes, não por consulta.
+      {prof && " A divisão entre médico e enfermeiro vem do relatório de produção do SISAB, que só existe por cidade: conta todas as unidades, também as do estado, e não dá para ver posto por posto."}
+      {vac && " As doses de vacina vêm do sistema nacional de vacinação (SI-PNI), que recebe as vacinas de todos os sistemas usados pelas cidades; cada dose conta uma vez, não entram as vacinas pagas em clínicas particulares, e quem mora numa cidade vizinha e se vacina aqui também conta."}
+      {col && " As atividades em grupo da cidade vêm do relatório de atividades coletivas do SISAB, que também conta todas as unidades; uma pessoa que vai a cinco encontros soma cinco participações. Na linha de cada posto, as atividades em grupo incluem as reuniões da equipe."}
+      {cob && " A cobertura conta 3.500 pessoas para cada equipe de saúde da família e menos para as de atenção primária (2.625 ou 1.750, conforme as horas); passa de 100% em muitas cidades pequenas e aparece como todos os moradores."}
+    </p>
+    <p class="menor">
+      O valor das internações e dos procedimentos do SIA é o que o SUS paga pela tabela nacional; não é o custo da
+      unidade, que tem salários e outras despesas pagas por fora, sobretudo nas públicas. Os nomes vêm do cadastro, às vezes sem acentos.
+      Unidades da prefeitura no cadastro do SUS de {quando}.
+    </p>
+    <p class="fonte">Fonte: {u.fonte}. Cadastro de {quando}; internações e atendimentos de {u.ano}{quandoCob && `; cobertura de ${quandoCob}`}.</p>
+  </section>
+)}
+
+{!cartao && u && (u.unidades.length > 0 || u.hospitais.length > 0) && (
   <section class="unidades" data-unidades data-visiveis={VISIVEIS}>
     <div class="texto">
       <span class="sobretitulo">Unidade por unidade</span>
@@ -233,6 +386,18 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
 )}
 
 <script>
+  // No cartão: a busca na lista das unidades (aberta em "Ver as N unidades") mostra só as que batem.
+  document.querySelectorAll<HTMLElement>("[data-cc-busca]").forEach((s) => {
+    const campo = s.querySelector<HTMLInputElement>("[data-cc-filtro]");
+    if (!campo) return;
+    const itens = [...s.querySelectorAll<HTMLElement>("[data-cc-item]")];
+    const sem = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    campo.addEventListener("input", () => {
+      const termo = sem(campo.value.trim());
+      itens.forEach((l) => { l.style.display = termo && !sem(l.dataset.ccItem!).includes(termo) ? "none" : ""; });
+    });
+  });
+
   document.querySelectorAll<HTMLElement>("[data-unidades]").forEach((s) => {
     const itens = [...s.querySelectorAll<HTMLElement>("[data-busca]")];
     const campo = s.querySelector<HTMLInputElement>("[data-filtro]");
@@ -252,6 +417,14 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
 </script>
 
 <style>
+  .cc-x-busca { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-3); }
+  .cc-x-busca input { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--tinta); background: var(--papel, #fff); color: var(--tinta); }
+  .cc-x-producao { color: var(--texto-2) !important; font-variant-numeric: tabular-nums; }
+  .cc-x-unidades { display: flex; flex-direction: column; gap: 10px; }
+  .cc-x-unidades > summary { display: inline-flex; align-items: center; list-style: none; margin: 6px 0 14px; }
+  .cc-x-unidades > summary::-webkit-details-marker { display: none; }
+  .cc-x-unidades[open] > summary { margin-bottom: 4px; }
+
   .unidades { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px 32px; }
   .texto { grid-column: span 5; display: flex; flex-direction: column; gap: 12px; }
   .texto h2 { font-size: 30px; line-height: 1.1; }

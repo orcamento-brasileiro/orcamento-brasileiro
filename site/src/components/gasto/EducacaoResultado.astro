@@ -14,8 +14,10 @@ interface Props {
   cidade: Cidade;
   /** "de 100 a 500 mil habitantes"; null quando não há grupo de comparação. */
   faixa: string | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, faixa } = Astro.props;
+const { cidade, faixa, cartao = false } = Astro.props;
 const ideb = idebDe(cidade);
 const aluno = porAlunoDe(cidade);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
@@ -46,9 +48,116 @@ const linhas = ideb
       { rotulo: "Anos finais (6º ao 9º ano)", x: ideb.mf },
     ].filter((l) => l.x && l.x.nota !== null)
   : [];
+// O cartão: as linhas do quadro (rede municipal ao lado das escolas do estado na mesma cidade) e as séries.
+const quadro = ideb
+  ? [
+      { rotulo: "Anos iniciais (1º ao 5º)", x: ideb.mi, est: ideb.ei },
+      { rotulo: "Anos finais (6º ao 9º)", x: ideb.mf, est: ideb.ef },
+    ].filter((l) => l.x?.nota != null || (estadual && l.est?.nota != null))
+  : [];
+const series = linhas
+  .filter(({ x }) => x!.serie.length > 2)
+  .map(({ rotulo, x }) => ({ titulo: rotulo.split(" (")[0], x: x! }));
+// "perto da mediana das cidades parecidas" (até 0,1 de diferença), "acima…", "abaixo…" ou um de cada.
+const lado = (x: NotaIdeb | null) => {
+  if (!x || x.nota === null || x.mediana === null) return null;
+  const d = Math.round((x.nota - x.mediana) * 10) / 10;
+  return Math.abs(d) <= 0.1 ? "perto" : d > 0 ? "acima" : "abaixo";
+};
+const lados = [lado(ideb?.mi ?? null), lado(ideb?.mf ?? null)];
+const ladosCom = lados.filter((l): l is string => l !== null);
+const veredito = !faixa || ladosCom.length === 0
+  ? null
+  : ladosCom.every((l) => l === ladosCom[0])
+    ? `${ladosCom[0]} da mediana das cidades parecidas`
+    : `${lados[0]} da mediana das cidades parecidas do 1º ao 5º e ${lados[1]} do 6º ao 9º`;
+// O gasto por aluno frente à mediana das parecidas: "mais que o dobro da mediana", "30% acima da mediana"…
+function frenteGasto(v: number, m: number | null): string | null {
+  if (m === null || m <= 0 || !faixa) return null;
+  const r = v / m;
+  if (r >= 2) return "mais que o dobro da mediana";
+  if (r <= 0.5) return "menos da metade da mediana";
+  const p = Math.round((r - 1) * 100);
+  return Math.abs(p) < 5 ? "perto da mediana" : `${Math.abs(p)}% ${p > 0 ? "acima" : "abaixo"} da mediana`;
+}
+const notaGasto = aluno
+  ? [`A prefeitura gasta ${porPessoa(aluno.porAluno)} por aluno`, frenteGasto(aluno.porAluno, aluno.mediana)].filter(Boolean).join(", ")
+  : porHab !== null
+    ? [`A prefeitura gasta ${porPessoa(porHab)} por morador em educação`, frenteGasto(porHab, medianaGasto)].filter(Boolean).join(", ")
+    : null;
 ---
 
-{ideb && (municipal || estadual) && (
+{cartao && ideb && (municipal || estadual) && (
+  <section class="cc">
+    {municipal ? (
+      <p class="cc-resp">
+        No <Termo id="ideb" /> de {ideb.edicao}, as escolas da prefeitura tiraram{" "}
+        {ideb.mi?.nota != null && <><strong>{n(ideb.mi.nota)}</strong> do 1º ao 5º ano</>}
+        {ideb.mi?.nota != null && ideb.mf?.nota != null && " e "}
+        {ideb.mf?.nota != null && <><strong>{n(ideb.mf.nota)}</strong> do 6º ao 9º</>}{veredito ? <>, {veredito}</> : ", numa escala de 0 a 10"}.
+      </p>
+    ) : (
+      <p class="cc-resp">As escolas da prefeitura não tiveram nota no <Termo id="ideb" /> de {ideb.edicao} (poucos alunos avaliados ou rede sem essas séries).</p>
+    )}
+    <table class:list={["cc-qd", estadual && "c4"]}>
+      <thead>
+        <tr>
+          <th scope="col">Rede municipal · Ideb {ideb.edicao}</th>
+          <th scope="col">Aqui</th>
+          <th scope="col">Parecidas</th>
+          {estadual && <th scope="col">Estado, aqui</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {quadro.map(({ rotulo, x, est }) => {
+          const sub = x ? [tendencia(x), frente(x.nota, x.mediana)].filter(Boolean).join(" · ") : "";
+          return (
+            <tr>
+              <th scope="row">{rotulo}{sub && <small>{sub}</small>}</th>
+              <td class:list={["aq", x?.nota == null && "sem"]}>{n(x?.nota)}</td>
+              <td>{n(x?.mediana)}</td>
+              {estadual && <td>{n(est?.nota)}</td>}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+    {series.length > 0 && (
+      <div class:list={[series.length > 1 && "cc-dupla"]}>
+        {series.map(({ titulo, x }) => {
+          const mx = Math.max(...x.serie.map((p) => p.valor)) || 1;
+          return (
+            <div>
+              <p class="cc-cols-t">{titulo}, edição a edição</p>
+              <div class="cc-cols" role="img" aria-label={`Ideb da rede municipal, ${titulo.toLowerCase()}: ${x.serie.map((p) => `${p.ano}, ${n(p.valor)}`).join("; ")}`}>
+                {x.serie.map((p) => (
+                  <div><b>{n(p.valor)}</b><i style={`height:${Math.round((p.valor / mx) * 100)}px`}></i><span>{String(p.ano).slice(2)}</span></div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    )}
+    {(estadual || notaGasto) && (
+      <p class="cc-mi">
+        {estadual && <>"Estado, aqui" são as escolas do governo do estado na mesma cidade.{notaGasto && " "}</>}
+        {notaGasto && <>{notaGasto}: <a href="#areas">veja em A prefeitura</a>.</>}
+      </p>
+    )}
+    <p class="menor">
+      O Ideb junta a nota dos alunos numa prova nacional com a taxa de aprovação, numa escala de 0 a 10. A nota e o
+      gasto aparecem juntos para você comparar; um não explica o outro sozinho: cidades com alunos mais pobres ou mais
+      espalhados precisam gastar mais para chegar à mesma nota.
+      {aluno
+        ? <> O gasto por aluno divide tudo o que a prefeitura gastou em educação em {cidade.ano} ({moedaCurta(gasto)}{total > 0 && <>, {pct(gasto / total)} de tudo o que gastou</>}, inclusive merenda, transporte e salários) pelos {nf0.format(aluno.alunos)} alunos das escolas dela no Censo Escolar de {aluno.ano}, da creche ao ensino fundamental. Creches conveniadas, pagas pela prefeitura mas registradas como escolas privadas, não entram nas matrículas; nas cidades que usam muito esse modelo, como São Paulo, e nas que pagam aposentadorias de professores com o dinheiro da educação, o valor por aluno fica mais alto.</>
+        : <> O gasto é por morador, não por aluno.</>}
+    </p>
+    <p class="fonte">Fonte: {ideb.fonte}, edição de {ideb.edicao}{aluno && <>; matrículas: {aluno.fonte}, {aluno.ano}</>}. "Parecidas" é a mediana da rede municipal nas cidades {faixa ?? "do mesmo porte"}.</p>
+  </section>
+)}
+
+{!cartao && ideb && (municipal || estadual) && (
   <section class="resultado">
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>

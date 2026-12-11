@@ -6,7 +6,7 @@
  * Fonte: pipeline/…/pagamentos.py e os coletores de cada estado (pagamentos_qlik.py, pagamentos_tcepe.py, pagamentos_am.py, …).
  */
 import Resposta from "../Resposta.astro";
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { moedaCurta, moedaExtenso, pct as pct1 } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import type { Cidade } from "../../lib/cidades";
 import { pagamentosDe } from "../../lib/pagamentos";
@@ -15,8 +15,10 @@ interface Props {
   cidade: Cidade;
   /** "a prefeitura de João Pessoa" */
   quem: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade, quem } = Astro.props;
+const { cidade, quem, cartao = false } = Astro.props;
 const p = pagamentosDe(cidade);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(Math.round(v * 100))}%`;
@@ -41,7 +43,66 @@ const maior = p ? Math.max(p.fornecedores, p.pessoas.valor, p.outros.total) : 1;
 const semFolha = p ? diferenca < -0.05 && p.outros.folha < 0.1 * p.pago : false;
 ---
 
-{p && (
+{cartao && p && (
+  <section class="cc">
+    <p class="cc-resp">
+      Dos {moedaExtenso(p.pago)} pagos em {p.ano}, <strong>{moedaExtenso(p.fornecedores)} foram para {nf0.format(p.nFornecedores)} {p.nFornecedores === 1 ? "fornecedor" : "fornecedores"}</strong>.
+      {p.fornecedores > 0 && p.credores.length >= 5 && <> Os 5 maiores ficaram com {pct(p.cinco)} disso.</>}
+    </p>
+    {semFolha && (
+      <p class="cc-aviso">
+        O total fica {pct(Math.abs(diferenca))} abaixo do que a prefeitura declarou ao Tesouro ({moedaCurta(dca!)}): a folha dos servidores quase não aparece
+        no que ela mandou ao Tribunal de Contas. Os fornecedores não são afetados.
+      </p>
+    )}
+    {!semFolha && Math.abs(diferenca) > 0.05 && (
+      <p class="cc-aviso">
+        O total fica {pct(Math.abs(diferenca))} {diferenca < 0 ? "abaixo" : "acima"} do que a prefeitura declarou ao Tesouro como pago em {p.ano} ({moedaCurta(dca!)}). Leia com cuidado.
+      </p>
+    )}
+    <div class="cc-big">
+      <div><span>Pago em {p.ano}</span><strong>{moedaCurta(p.pago)}</strong><small>tudo o que saiu</small></div>
+      <div><span>A fornecedores</span><strong>{moedaCurta(p.fornecedores)}</strong><small>{pct1(p.fornecedores / p.pago)} do pago</small></div>
+      <div><span>Fornecedores</span><strong>{nf0.format(p.nFornecedores)}</strong><small>{p.fornecedores > 0 && p.credores.length >= 5 ? <>os 5 maiores: {pct(p.cinco)}</> : "empresas e entidades"}</small></div>
+    </div>
+    <div class="cc-seg" role="img" aria-label={`Fornecedores ${pct1(p.fornecedores / p.pago)}; pessoas físicas ${pct1(p.pessoas.valor / p.pago)}; folha, previdência, dívida e repasses ${pct1(p.outros.total / p.pago)}`}>
+      <span style={`width:${(p.fornecedores / p.pago) * 100}%;background:var(--verde)`}></span>
+      <span style={`width:${(p.pessoas.valor / p.pago) * 100}%;background:#a9cdb4`}></span>
+      <span style={`width:${(p.outros.total / p.pago) * 100}%;background:#c3bba7`}></span>
+    </div>
+    <ul class="cc-ls">
+      <li><span><i class="cc-cor" style="background:var(--verde)"></i>Fornecedores</span><strong>{pct1(p.fornecedores / p.pago)}</strong></li>
+      <li><span><i class="cc-cor" style="background:#a9cdb4"></i>Pessoas</span><strong>{pct1(p.pessoas.valor / p.pago)}</strong></li>
+      <li><span><i class="cc-cor" style="background:#c3bba7"></i>Folha, previdência, dívida e repasses</span><strong>{pct1(p.outros.total / p.pago)}</strong></li>
+    </ul>
+    {p.credores.length > 0 && (
+      <div class="cc-lista" data-titulo="Os fornecedores que mais receberam">
+        <p class="cc-ctx">{moedaExtenso(p.fornecedores)} para {nf0.format(p.nFornecedores)} {p.nFornecedores === 1 ? "fornecedor" : "fornecedores"} em {p.ano}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="6">
+          {p.credores.map((x) => (
+            <li>
+              <div>
+                <a href={`/contratos?empresa=${x.cnpj.slice(0, 8)}`} title="Ver os contratos desta empresa publicados no PNCP">{empresa(x.nome)}</a>
+                <small>{nf0.format(x.empenhos)} {x.empenhos === 1 ? "empenho" : "empenhos"}</small>
+              </div>
+              <strong>{moedaCurta(x.pago)}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+    <p class="menor">
+      Somam {p.entra ?? "a prefeitura, a Câmara, os fundos e, onde existe, o instituto de previdência"}. Pessoas são {nf0.format(p.pessoas.n)} pessoas físicas
+      ({moedaCurta(p.pessoas.valor)}: autônomos, aluguéis, auxílios, diárias), que aparecem só no total, sem os nomes. O que não é fornecedor:
+      folha de pagamento {moedaCurta(p.outros.folha)}, previdência {moedaCurta(p.outros.previdencia)}, dívida e bancos {moedaCurta(p.outros.divida)} e
+      outros órgãos públicos {moedaCurta(p.outros.orgaos)}. Conta só o que foi <Termo id="pagamento">pago</Termo> de fato, não o que foi <Termo id="empenho">empenhado</Termo>.
+      O nome de cada fornecedor leva aos contratos dele no <Termo id="pncp">Portal Nacional de Contratações Públicas</Termo>.
+    </p>
+    <p class="fonte">Fonte: {p.fonte}, valores pagos em {p.ano} pelas unidades do município.</p>
+  </section>
+)}
+
+{!cartao && p && (
   <section class="pagamentos">
     <div class="texto">
       <span class="sobretitulo">Para quem pagou</span>

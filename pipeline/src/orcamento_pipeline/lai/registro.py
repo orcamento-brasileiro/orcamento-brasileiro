@@ -26,6 +26,14 @@ def ler(arquivo: Path = ARQUIVO) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def gravar(linhas: list[dict], arquivo: Path = ARQUIVO) -> None:
+    """Reescreve o registro inteiro. O csv grava com CRLF, como o arquivo sempre foi."""
+    with arquivo.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLUNAS)
+        w.writeheader()
+        w.writerows(linhas)
+
+
 def anotar(orgao: str, assunto: str, canal: str, protocolo: str | None, obs: str = "",
            enviado: dt.date | None = None, arquivo: Path = ARQUIVO) -> dict:
     enviado = enviado or dt.date.today()

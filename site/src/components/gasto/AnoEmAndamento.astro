@@ -15,8 +15,10 @@ interface Props {
   esfera: Esfera;
   /** "a prefeitura de Fortaleza", "o governo do Ceará" */
   quem: string;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ente, esfera, quem } = Astro.props;
+const { ente, esfera, quem, cartao = false } = Astro.props;
 const parcial = await parcialDe(ente, esfera);
 
 const NUMEROS = ["", "", "dois", "", "quatro", "", "seis", "", "oito", "", "dez", "", "doze"];
@@ -27,13 +29,40 @@ const andamento = parcial
       { rotulo: "Gasto já pago", de: "do orçamento do ano", v: parcial.pago, total: parcial.dotacao },
     ]
   : [];
+// Quem arrecadou, no cartão (a pergunta já diz de quem é a conta): "a prefeitura", "o governo do estado".
+const sujeito = esfera === "uf" ? "o governo do estado" : quem.startsWith("a prefeitura") ? "a prefeitura" : quem;
 const variacao = (agora: number, antes: number) => {
   const d = agora / antes - 1;
   return `${pct(Math.abs(d))} ${d >= 0 ? "maior" : "menor"}`;
 };
 ---
 
-{parcial && (
+{cartao && parcial && (
+  <section class="cc" data-so-padrao={`o andamento de ${parcial.ano}`}>
+    <p class="cc-resp">
+      Até {parcial.ate}, {sujeito} arrecadou <strong>{pct(parcial.receita / parcial.receitaPrevista)} do previsto</strong> para o ano e
+      comprometeu <strong>{pct(parcial.empenhado / parcial.dotacao)} do orçamento</strong>.{" "}
+      {parcial.ate.charAt(0).toUpperCase() + parcial.ate.slice(1)} é {Math.round((parcial.meses / 12) * 100)}% do ano.
+    </p>
+    <div class="cc-big">
+      <div><span>Arrecadou</span><strong title={moedaCompleta(parcial.receita)}>{pct(parcial.receita / parcial.receitaPrevista)}</strong><small>do previsto para {parcial.ano}</small></div>
+      <div><span>Comprometeu</span><strong title={moedaCompleta(parcial.empenhado)}>{pct(parcial.empenhado / parcial.dotacao)}</strong><small>do orçamento de {parcial.ano}</small></div>
+    </div>
+    <p class="menor">
+      Nos {NUMEROS[parcial.meses]} primeiros meses de {parcial.ano}, {quem} arrecadou {moedaExtenso(parcial.receita)} de
+      {" "}{moedaExtenso(parcial.receitaPrevista)} previstos para o ano, comprometeu {moedaExtenso(parcial.empenhado)} de um orçamento de
+      {" "}{moedaExtenso(parcial.dotacao)} e já pagou {moedaExtenso(parcial.pago)} ({pct(parcial.pago / parcial.dotacao)} do orçamento).
+      {parcial.receitaAntes > 0 && parcial.empenhadoAntes > 0 && (
+        <> Frente ao mesmo período de {parcial.ano - 1}, a receita foi {variacao(parcial.receita, parcial.receitaAntes)} e
+        o gasto comprometido, {variacao(parcial.empenhado, parcial.empenhadoAntes)}, sem descontar a inflação.</>
+      )}
+      {" "}Números parciais do relatório bimestral (RREO), que ainda podem ser corrigidos. O gasto comprometido costuma andar à
+      frente do ano porque contratos do ano inteiro são comprometidos de uma vez.
+    </p>
+  </section>
+)}
+
+{!cartao && parcial && (
   <section class="bloco" data-so-padrao={`o andamento de ${parcial.ano}`}>
     <div class="texto">
       <h2>E em {parcial.ano}, até {parcial.ate}</h2>

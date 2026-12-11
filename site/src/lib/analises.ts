@@ -9,6 +9,8 @@ import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
 import es from "../../../analises/emendas-saude/resultados.json";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
+import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
+import { RESPOSTA_PEC, RESUMO_PEC } from "./analise-pec";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -27,6 +29,26 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "pec-ajuste-fiscal",
+    titulo: "Novo pacote fiscal: de onde sai o corte, e o que pode dar errado?",
+    resposta: RESPOSTA_PEC,
+    resumo: RESUMO_PEC,
+    data: "2026-12-08",
+    temas: ["Regra fiscal", "BPC", "FUNDEB", "Preliminar"],
+    fontes: "Projeto de orçamento de 2027, Tesouro Nacional, Previdência, Banco Central, FNDE",
+    github: `${REPO}/pec-ajuste-fiscal`,
+  },
+  {
+    slug: "juro-inflacao",
+    titulo: "O juro alto segura a inflação?",
+    resposta: RESPOSTA_JURO,
+    resumo: RESUMO_JURO,
+    data: "2026-12-05",
+    temas: ["Juros", "Inflação", "Banco Central"],
+    fontes: "Banco Central (SGS, Focus e Copom), BIS",
+    github: `${REPO}/juro-inflacao`,
+  },
   {
     slug: "folha-ministerios",
     titulo: "De cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço?",

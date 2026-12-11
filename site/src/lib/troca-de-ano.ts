@@ -5,7 +5,7 @@
  * Partes que só existem para o ano mais recente (data-so-padrao) somem, com um aviso.
  * O ano escolhido vai para o endereço (?ano=2018), para dar para compartilhar.
  */
-import { areasHtml, contasHtml, fraseHtml, numerosHtml, type Contexto } from "./ficha-html";
+import { areasCartaoHtml, areasSeisHtml, areasHtml, contasHtml, destaquesHtml, fraseHtml, inssCartaoHtml, naturezaCartaoHtml, numerosHtml, receitasCartaoHtml, type Contexto } from "./ficha-html";
 import type { Ficha, Pacote } from "./ficha";
 import { cortarListas } from "./listas";
 
@@ -40,7 +40,7 @@ export function arquivoDoAno(ano: number, grupo: string): Promise<ArquivoDoAno |
 // "contas" é o bloco inteiro (página do estado); a página da cidade o divide em três pedaços.
 const PARTES: [string, (ctx: Contexto) => string][] = [
   ["frase", fraseHtml], ["numeros", numerosHtml], ["areas", areasHtml], ["contas", (c) => contasHtml(c)],
-  ["natureza", (c) => contasHtml(c, "natureza")], ["receitas", (c) => contasHtml(c, "receitas")], ["inss", (c) => contasHtml(c, "inss")],
+  ["natureza", (c) => contasHtml(c, "natureza")], ["areas-cartao", areasCartaoHtml], ["areas-seis", areasSeisHtml], ["destaques", destaquesHtml], ["natureza-cartao", naturezaCartaoHtml], ["receitas-cartao", receitasCartaoHtml], ["inss-cartao", inssCartaoHtml], ["receitas", (c) => contasHtml(c, "receitas")], ["inss", (c) => contasHtml(c, "inss")],
 ];
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 

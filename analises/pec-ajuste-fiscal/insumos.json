@@ -1,0 +1,118 @@
+{
+ "situacao": "Preliminar. Em 07/12/2026, às 20h, o texto da PEC e o do projeto de lei ainda não estavam registrados no Senado nem na Câmara (APIs de dados abertos). O que o governo disse vem da coletiva; o resto, de documentos oficiais.",
+ "atualizado_em": "2026-12-08",
+ "coletiva": {
+  "data": "2026-12-07",
+  "video": "https://www.youtube.com/watch?v=9raDZMX-BDI",
+  "quem": "Dario Durigan (Fazenda), Bruno Moretti (Planejamento), Luiz Carlos Trabuco (futuro ministro da Fazenda) e Paulo Pimenta (líder do governo)",
+  "nota": "Números ditos na coletiva (legenda automática do YouTube, conferida contra as respostas dos ministros). R$ bilhões em 2027.",
+  "limite_real_pct": 1.8,
+  "limite_real_hoje_pct": 2.5,
+  "limite_com_lc239_pct": 1.5,
+  "medidas": [
+   {"id": "limite", "nome": "Limite de 1,8% acima da inflação", "bi": 17.3, "gatilho": true, "dentro_do_limite": true, "conta_no_total": false},
+   {"id": "emendas", "nome": "Emendas parlamentares: 30% a menos", "bi": 17.0, "gatilho": true, "dentro_do_limite": true, "conta_no_total": true},
+   {"id": "custeio", "nome": "Custeio da máquina: 30% a menos (fora saúde e educação)", "bi": null, "gatilho": true, "dentro_do_limite": true, "conta_no_total": true},
+   {"id": "fundo_partidario", "nome": "Fundo partidário e eleitoral: 30% a menos", "bi": 0.5, "gatilho": true, "dentro_do_limite": true, "conta_no_total": true},
+   {"id": "inss_bpc", "nome": "INSS e BPC: meta de economia na Constituição", "bi": 16.0, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true},
+   {"id": "justica", "nome": "Benefícios dados pela Justiça: regras para o juiz", "bi": 5.9, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true},
+   {"id": "fundeb", "nome": "Merenda e ônibus escolar pagos pelo FUNDEB", "bi": 7.0, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true},
+   {"id": "precatorios", "nome": "Precatórios conferidos antes de entrar no orçamento", "bi": 15.0, "gatilho": false, "dentro_do_limite": false, "conta_no_total": true},
+   {"id": "contingenciamento", "nome": "O que falta para o 1,8% e o gasto segurado ao longo do ano (lei de novembro)", "bi": 12.3, "gatilho": false, "dentro_do_limite": true, "conta_no_total": true}
+  ],
+  "total_despesa_bi": 78.0,
+  "total_despesa_2027_2030_bi": 300.0,
+  "receitas_bi": 22.0,
+  "receitas_2027_2030_bi": 90.0,
+  "lc239_2027_2030_bi": 255.0,
+  "inss_bpc_bruto_bi": 17.0,
+  "inss_mais_verba_bi": 1.0,
+  "inss_economia_2026_bi": 10.0,
+  "fundeb_complementacao_2027_bi": 74.0,
+  "fundeb_parcela_max": 0.10,
+  "fundeb_tempo_integral_de_pct": 4,
+  "fundeb_tempo_integral_para_pct": 8,
+  "fundeb_tempo_integral_bi": [12, 13],
+  "metade_para_investimento": true
+ },
+ "ploa_2027": {
+  "fonte": "Consultorias de orçamento da Câmara e do Senado, Informativo do Projeto de Lei Orçamentária de 2027 (PLN 24/2026), setembro de 2026",
+  "url": "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ploainformativo2027.pdf",
+  "nota": "R$ bilhões. Seção do Informativo entre parênteses.",
+  "limite_2026": 2392.574,
+  "limite_2027": 2576.5446,
+  "gasto_primario": 2830.1,
+  "discricionarias_executivo": 222.1,
+  "emendas_impositivas": 44.8,
+  "parte_discricionaria_pct": 8.3,
+  "emendas_individuais": 28.5,
+  "emendas_bancada": 16.3,
+  "emendas_comissao_teto": 12.7,
+  "fundo_partidario": 1.5,
+  "saude_minimo": 272.2,
+  "saude_programado": 272.2,
+  "saude_emendas": 22.4,
+  "saude_emendas_individuais": 14.2,
+  "educacao_minimo": 138.8,
+  "educacao_conta_para_minimo": 141.2,
+  "precatorios": 51.3,
+  "rpv": 46.4,
+  "inss": 1215.1,
+  "juros_nominais": 1154.0,
+  "salario_minimo": 1741,
+  "secoes": "limite (4), resultados (3), saúde e educação (7), fundo partidário (12), emendas (13), sentenças judiciais (14)"
+ },
+ "pisos_2025": {
+  "nota": "R$ bilhões. O RREO da União (anexos 8 e 12) não está na API do SICONFI; os números são do RREO em Foco de dezembro de 2025 e do relatório quadrimestral do Ministério da Saúde. Conferir no RREO do 6º bimestre.",
+  "saude_minimo": 227.66,
+  "saude_pago": 234.5,
+  "saude_empenhado": 236.1,
+  "educacao_minimo": 122.1,
+  "educacao_aplicado": 129.9,
+  "fontes": [
+   "https://www.brasil247.com/economia/investimentos-federais-em-educacao-e-saude-superam-pisos-constitucionais-em-2025-ufr0zazl/",
+   "https://bvsms.saude.gov.br/bvs/publicacoes/3_rqpc_2025.pdf",
+   "https://capitalflutuante.com.br/gasto-da-uniao-com-manutencao-e-desenvolvimento-do-ensino-atinge-1064-do-minimo-constitucional-ministerio-da-fazenda/"
+  ]
+ },
+ "pnae": {
+  "ano": 2026,
+  "bi": 6.7,
+  "fonte": "FNDE, Resolução CD/FNDE nº 1/2026 (reajuste do PNAE)",
+  "url": "https://agenciagov.ebc.com.br/noticias/202602/publicada-a-resolucao-que-reajusta-valores-do-programa-nacional-de-alimentacao-escolar"
+ },
+ "pentes_finos": [
+  {
+   "quando": "2016 a 2018",
+   "o_que": "Revisão de auxílios-doença e aposentadorias por invalidez sem perícia recente",
+   "prometido": "Economia com o fim de benefícios irregulares",
+   "aconteceu": "Cerca de 8 de cada 10 benefícios revisados foram cancelados; economia divulgada de R$ 13,8 a 14,5 bilhões no período. No Congresso, a crítica foi que a conta não descontava o custo das ações na Justiça e servia para justificar o bônus pago por revisão.",
+   "fontes": [
+    "https://diariodonordeste.verdesmares.com.br/negocios/auxilio-doenca-inss-cancela-82-dos-beneficios-1.1632610",
+    "https://www.agazeta.com.br/economia/pente-fino-do-inss-governo-cancelou-quase-9-mil-beneficios-no-es-0119",
+    "https://legis.senado.leg.br/sdleg-getter/documento/download/d1615749-9561-4572-afdd-ced04d45e689"
+   ]
+  },
+  {
+   "quando": "2019",
+   "o_que": "Medida provisória 871, a \"MP antifraude\"",
+   "prometido": "R$ 10 bilhões por ano, segundo o presidente; o INSS falou em 3 milhões de benefícios irregulares",
+   "aconteceu": "Não achamos balanço oficial que confirme a economia prometida.",
+   "fontes": [
+    "https://jovempan.com.br/brasil/mp-contra-fraudes-no-inss-vai-economizar-r-10-bi-por-ano-diz-bolsonaro/",
+    "https://jornalcontabil.com.br/noticia/inss-estima-encontrar-3-milhoes-de-beneficios-irregulares-em-pente-fino/"
+   ]
+  },
+  {
+   "quando": "2024 a 2025",
+   "o_que": "Pacote de corte de gastos: biometria e cadastro atualizado no BPC",
+   "prometido": "R$ 6,4 bilhões no BPC em 2025, com 670 mil cancelamentos previstos; R$ 4,3 bilhões disso viriam de quem estava com o cadastro desatualizado",
+   "aconteceu": "O Congresso tirou parte das regras e a Fazenda baixou a estimativa delas de R$ 4 bilhões para R$ 2 bilhões. Não achamos o total realizado.",
+   "fontes": [
+    "https://www.contabeis.com.br/noticias/66846/bpc-e-aposta-de-corte-de-gastos-do-governo-em-2025/",
+    "https://www.aosfatos.org/noticias/governo-corte-670-mil-bpc/",
+    "https://www.gazetadopovo.com.br/economia/fazenda-mudancas-congresso-tiram-r-21-bilhoes-pacote-fiscal/"
+   ]
+  }
+ ]
+}

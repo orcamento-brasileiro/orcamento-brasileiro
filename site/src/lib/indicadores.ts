@@ -635,9 +635,15 @@ interface ContratosCidade {
   /** [nome, valor, contratos, raiz do CNPJ] */
   empresas: [string, number, number, string?][];
   pessoas: number;
-  /** [contratos, valor] com valor maior que todo o gasto da prefeitura no ano: erro de digitação */
+  /** [contratos, valor publicado] que ficaram fora da soma porque o valor não pode estar certo */
   fora: [number, number];
+  /** quantos ficaram de fora por motivo (pipeline/…/contratos.py, motivo_fora) */
+  foraPor?: Partial<Record<MotivoFora, number>>;
+  /** os maiores que ficaram de fora: [objeto, valor publicado, valor da licitação (só no motivo "licitacao"), motivo, explicação (só no "mao")] */
+  foraMaiores?: [string, number, number | null, MotivoFora, string | null][];
 }
+/** licitacao: vale 50 vezes ou mais a licitação de onde saiu; gasto: mais que metade do gasto do ano; mao: conferido à mão */
+export type MotivoFora = "licitacao" | "gasto" | "mao";
 interface DocContratos { fonte: string; ano: number; tipos: string[]; mun: Record<string, ContratosCidade>; uf?: Record<string, ContratosCidade> }
 const arquivosContratos = import.meta.glob<DocContratos>("../../public/data/indicadores/contratos.json", { eager: true, import: "default" });
 const docContratos: DocContratos | null = Object.values(arquivosContratos)[0] ?? null;

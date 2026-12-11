@@ -1,0 +1,190 @@
+/*
+ * O vocabulário dos cartões de "Todos os dados" (o desenho do resumo): a resposta com o número, uma barra
+ * dividida ou uma lista curta, e uma nota pequena. Usado pelos componentes com `cartao` e por lib/ficha-html.ts.
+ */
+.cc { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cc p { margin: 0; }
+.cc .cc-resp { font-size: 17px; line-height: 1.55; color: var(--tinta); }
+.cc .cc-resp strong { color: var(--tinta); }
+.cc .cc-mi { font-size: 14px; line-height: 1.55; color: var(--texto-2); }
+.cc .cc-aviso { font-size: 14.5px; line-height: 1.5; padding: 10px 12px; background: var(--marca-texto-fundo, #fdf3c4); color: var(--tinta); }
+.cc h4 { margin: 4px 0 -4px; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--texto-3); }
+
+/* Barra dividida em fatias e a legenda dela. */
+.cc-seg { display: flex; height: 24px; gap: 1px; background: var(--papel); }
+.cc-seg.alta { height: 36px; }
+.cc-seg > span { display: block; min-width: 2px; }
+.cc-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--texto-2); }
+.cc-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+
+/* Lista curta: nome à esquerda, valor à direita. */
+.cc-ls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cc-ls > li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--regra-leve); font-size: 15px; }
+.cc-ls > li:last-child { border-bottom: 0; }
+.cc-ls > li > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cc-ls small { font-size: 13px; color: var(--texto-3); }
+.cc-ls strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Dois ou três números grandes em caixas. */
+.cc-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cc-big > div { background: var(--papel); padding: 12px 14px; display: flex; flex-direction: column; gap: 1px; }
+.cc-big span { font-size: 13.5px; color: var(--texto-2); }
+.cc-big strong { font-family: var(--serifa); font-size: 25px; white-space: nowrap; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cc-big small { font-size: 12.5px; color: var(--texto-3); line-height: 1.4; }
+.cc-big .sem strong { color: var(--texto-4, #8a8475); }
+
+/* Barras por área com o traço da mediana (o cartão "Para onde vai o dinheiro?"). */
+.cc-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.cc-areas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cc-areas li { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr) 72px 76px; gap: 10px; align-items: center; font-size: 14.5px; }
+.cc-areas li > span:first-child { line-height: 1.3; }
+.cc-areas li strong, .cc-areas li small { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-areas li small { font-size: 13px; color: var(--texto-3); }
+.cc-trilho { position: relative; height: 16px; background: var(--papel-escuro, #eee9dd); }
+.cc-trilho > span { display: block; height: 100%; }
+.cc-trilho > i { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--tinta); }
+.cc-traco { display: inline-block; width: 3px; height: 13px; background: var(--tinta); vertical-align: -2px; margin-right: 6px; }
+
+/* Duas colunas dentro de um cartão largo (saúde e educação). */
+.cc-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; }
+.cc-duas h4 { margin: 0 0 2px; font-family: var(--serifa); font-size: 19px; font-weight: 700; color: var(--tinta); }
+.cc-sub { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.cc-sub li { display: flex; flex-direction: column; gap: 3px; font-size: 14.5px; }
+.cc-sub li > span { display: flex; justify-content: space-between; gap: 12px; }
+.cc-sub li strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cc-sub li i { display: block; height: 8px; min-width: 2px; }
+
+/* Mês a mês em colunas pequenas. */
+.cc-meses { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 56px; }
+.cc-meses span { display: block; background: var(--verde); min-height: 2px; }
+.cc-meses span.zero { background: #b45309; }
+.cc-meses-rot { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font-size: 11px; color: var(--texto-3); text-align: center; }
+
+.cc-link { font-size: 14.5px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .cc .cc-resp { font-size: 16px; }
+  .cc-areas, .cc-duas { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cc-areas li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; }
+  .cc-areas li .cc-trilho { grid-column: 1 / -1; grid-row: 2; height: 10px; }
+  .cc-big strong { font-size: 24px; }
+}
+.cc-cor { display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: 0; }
+
+/* A cidade ao lado do comum (as cidades parecidas): linhas com o assunto e as duas colunas de número. */
+.cc-vs { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cc-vs th, .cc-vs td { padding: 9px 0 9px 12px; border-bottom: 1px solid var(--regra-leve); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-vs th[scope="row"] { text-align: left; font-weight: 500; padding-left: 0; white-space: normal; width: 55%; }
+.cc-vs thead th { font-size: 12.5px; font-weight: 600; color: var(--texto-3); padding-top: 0; }
+.cc-vs tbody tr:last-child > * { border-bottom: 0; }
+.cc-vs td strong { font-weight: 700; }
+.cc-vs .bom { color: var(--verde); } .cc-vs .ruim { color: #b45309; }
+
+/* Uma série no tempo em colunas pequenas (anos ou meses), com os rótulos embaixo. */
+.cc-serie { display: flex; align-items: flex-end; gap: 3px; height: 64px; }
+.cc-serie > span { flex: 1; background: var(--verde); min-height: 2px; }
+.cc-serie > span.fraco { background: #a9cdb4; }
+.cc-serie-rot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--texto-3); }
+
+/* ---- Desenho de 10/12/2026 (abas A cidade e A prefeitura; mock Ls3bnXpufhb8uSru8e86d7): números maiores. ---- */
+.cc-seg { height: 34px; }
+.cc-seg.alta { height: 36px; }
+.cc-leg { font-size: 14px; gap: 8px 18px; }
+.cc-leg i { width: 12px; height: 12px; }
+.cc-ls > li { font-size: 16px; padding: 8px 0; }
+.cc-cor { width: 12px; height: 12px; }
+.cc-big > div { padding: 14px 16px; }
+.cc-big span { font-size: 14px; }
+.cc-big small { font-size: 13px; }
+.cc-big strong { font-size: 32px; }
+
+/* O quadro "Aqui × Parecidas", como o do site antes dos cartões: o número daqui grande, os outros ao lado,
+   e embaixo do nome uma linha curta ("subiu 0,2 desde 2023 · 0,1 abaixo da mediana"). */
+.cc-qd { width: 100%; border-collapse: collapse; }
+.cc-qd thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-3); font-weight: 600; text-align: right; padding: 0 0 8px 12px; border-bottom: 1px solid var(--tinta); white-space: nowrap; }
+.cc-qd thead th:first-child { text-align: left; padding-left: 0; white-space: normal; width: 52%; }
+.cc-qd.c4 thead th:first-child { width: 43%; }
+.cc-qd tbody th { text-align: left; font-weight: 600; font-size: 16px; padding: 14px 0; border-bottom: 1px solid var(--regra-leve); vertical-align: middle; }
+.cc-qd tbody th small { display: block; font-weight: 400; font-size: 13px; color: var(--texto-3); margin-top: 2px; }
+.cc-qd td { text-align: right; padding: 14px 0 14px 12px; border-bottom: 1px solid var(--regra-leve); font-family: var(--serifa); font-size: 22px; color: var(--texto-3); font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: middle; }
+.cc-qd td.aq { font-size: 36px; font-weight: 700; color: var(--tinta); line-height: 1; }
+.cc-qd td.aq.sem { font-size: 22px; font-weight: 400; color: var(--texto-4, #8a8475); }
+.cc-qd tbody tr:last-child > * { border-bottom: 0; }
+
+/* Série ano a ano em colunas, com o valor em cima e o ano embaixo; a última coluna, mais escura. */
+.cc-cols-t { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.cc-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: end; height: 150px; }
+.cc-cols > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; min-width: 0; }
+.cc-cols i { display: block; width: 100%; background: #a9cdb4; }
+.cc-cols > div:last-child i { background: var(--verde); }
+.cc-cols b { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cc-cols span { font-size: 11px; color: var(--texto-3); white-space: nowrap; }
+
+/* Duas colunas lado a lado num cartão comum (as duas séries do Ideb, água e esgoto). */
+.cc-dupla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.cc-dupla h4 { margin: 0 0 6px; }
+
+/* Barras horizontais curtas: aqui, parecidas, Brasil. */
+.cc-hb { display: flex; flex-direction: column; gap: 8px; }
+.cc-hb > div { display: grid; grid-template-columns: 76px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 13px; }
+.cc-hb > div > span:nth-child(2) { height: 22px; background: var(--papel-escuro); }
+.cc-hb > div > span:nth-child(2) > i { display: block; height: 100%; }
+.cc-hb strong { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Cinco caixas com a cor da fatia em cima (de onde veio o dinheiro). */
+.cc-big5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.cc-big5 > div { background: var(--papel); padding: 14px 16px; display: flex; flex-direction: column; border-top: 4px solid var(--c); }
+.cc-big5 span { font-size: 14px; color: var(--texto-2); }
+.cc-big5 strong { font-family: var(--serifa); font-size: 30px; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cc-big5 small { font-size: 13px; color: var(--texto-3); }
+
+/* Três caixas grandes com uma régua de cor em cima (o imposto que se paga e o que volta). */
+.cc-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cc-tres > div { background: var(--papel); padding: 18px 20px; border-top: 4px solid var(--c); display: flex; flex-direction: column; gap: 2px; }
+.cc-tres span { font-size: 14px; color: var(--texto-2); }
+.cc-tres strong { font-family: var(--serifa); font-size: 36px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-tres small { font-size: 14px; color: var(--texto-3); line-height: 1.45; }
+
+/* Posição entre as parecidas: um quadradinho por cidade, do menor para o maior. */
+.cc-rank { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; }
+.cc-rank i { height: 28px; background: #e4ddcc; }
+.cc-rank i.aqui { background: var(--verde); }
+.cc-rank-rot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--texto-3); margin-top: 6px; }
+.cc-rank-rot strong { color: var(--verde); }
+
+/* As áreas, por morador, com as duas colunas de número (aqui e parecidas). Cada linha é um <div class="l">,
+   que no computador some (display: contents) e no celular vira uma grade própria. */
+.cc-arq { display: grid; grid-template-columns: 22% minmax(0, 1fr) 130px 120px; gap: 12px 18px; align-items: center; }
+.cc-arq > .l { display: contents; }
+.cc-arq .l > span { font-size: 16px; font-weight: 600; }
+.cc-arq .l > strong { font-family: var(--serifa); font-size: 28px; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+.cc-arq .l > small { font-family: var(--serifa); font-size: 20px; color: var(--texto-3); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cc-arq .h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-3); font-weight: 600; text-align: right; border-bottom: 1px solid var(--tinta); padding-bottom: 8px; }
+.cc-arq .h:first-child { text-align: left; }
+.cc-arq .cc-trilho { height: 28px; }
+.cc-arq .cc-trilho > i { top: -4px; bottom: -4px; }
+
+/* A lista que fica num cartão ao lado do número (components/Bloco.astro tira de dentro do componente). */
+.cc-lista { display: flex; flex-direction: column; gap: 10px; }
+.cc-ctx { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); background: var(--papel); padding: 10px 14px; }
+
+@media (max-width: 900px) {
+  .cc-big strong { font-size: 26px; }
+  .cc-qd td { font-size: 17px; }
+  .cc-qd td.aq { font-size: 28px; }
+  .cc-qd tbody th { font-size: 15px; }
+  .cc-qd thead th { font-size: 11px; white-space: normal; padding-left: 8px; }
+  .cc-qd thead th:first-child, .cc-qd.c4 thead th:first-child { width: auto; }
+  .cc-qd td { padding-left: 8px; }
+  .cc-qd tbody th small { font-size: 12px; }
+  .cc-dupla { grid-template-columns: minmax(0, 1fr); }
+  .cc-tres { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cc-tres strong { font-size: 30px; }
+  .cc-big5 strong { font-size: 24px; }
+  .cc-arq { grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px 12px; }
+  .cc-arq .h:nth-child(2) { display: none; }
+  .cc-arq > .l { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; gap: 6px 12px; align-items: baseline; }
+  .cc-arq .l > .cc-trilho { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+  .cc-arq .l > strong { font-size: 22px; }
+  .cc-arq .l > small { font-size: 16px; }
+}

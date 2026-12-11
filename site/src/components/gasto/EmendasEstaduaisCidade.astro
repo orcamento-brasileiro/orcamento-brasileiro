@@ -11,8 +11,12 @@ import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { NOMES_UF, porPessoa, type Cidade } from "../../lib/cidades";
 import { anoDaConta, docEmendasEstaduais, emendasEstaduaisDe, estadosComEmendas } from "../../lib/emendas-estaduais";
 
-interface Props { cidade: Cidade }
-const { cidade: c } = Astro.props;
+interface Props {
+  cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
+}
+const { cidade: c, cartao = false } = Astro.props;
 const df = c.ibge === 53;
 const e = emendasEstaduaisDe(c);
 const doc = docEmendasEstaduais;
@@ -34,9 +38,89 @@ const partes = g ? [
 ].filter(Boolean) as string[] : [];
 const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0]);
 const temGrupo = e?.autores.some((a) => a.coletiva);
+// A série do cartão (em colunas pequenas), em R$ milhões como a SerieAnos; os valores de cada ano vão por escrito no método.
+const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const temPreliminar = e?.serie.some((p) => p.preliminar);
+const temMarca = e?.serie.some((p) => p.marca);
+const nPessoas = e ? e.autores.filter((a) => !a.coletiva).length : 0;
+const anoEstado = estado ? anoDaConta(estado) : null;
 ---
 
-{e ? (
+{cartao && (e ? (
+  <section class="cc">
+    <p class="cc-resp">
+      {e.pago
+        ? <>Em {e.ano}{e.andamento && ", até agora"}, o governo {deUf} pagou <strong>{moedaExtenso(e.item.v)}</strong> em emendas de {deputados}.</>
+        : <>Em {e.ano}{e.andamento && ", até agora"}, {deputados} indicaram <strong>{moedaExtenso(e.item.v)}</strong> em emendas do orçamento {deUf}.</>}
+    </p>
+    {!df && (
+      <table class="cc-qd">
+        <thead><tr><th scope="col">Por morador, {e.ano}</th><th scope="col">Aqui</th>{e.mediana !== null && <th scope="col">Parecidas de {c.uf}</th>}</tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Emendas estaduais<small>{e.item.nAut > 0 && <>{e.item.nAut === 1 ? "1 deputado mandou" : `${nf0.format(e.item.nAut)} deputados mandaram`} · </>}{moedaCurta(e.item.v)}{!e.pago && " indicados"}</small></th>
+            <td class="aq">{porPessoa(e.porHab)}</td>
+            {e.mediana !== null && <td>{porPessoa(e.mediana)}</td>}
+          </tr>
+        </tbody>
+      </table>
+    )}
+    {e.autores.length > 0 && (
+      <div class="cc-lista" data-titulo={`Os ${deputados} que mais mandaram`}>
+        <p class="cc-ctx">Emendas {df ? "distritais" : "estaduais"} {e.pago ? "pagas" : "indicadas"} em {e.ano}{e.item.nAut > nPessoas && `, ${nf0.format(e.item.nAut)} ${df ? "deputados distritais" : "deputados"} no total`}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="5">
+          {e.autores.map((a) => <li><div>{a.href ? <a href={a.href}>{a.nome}</a> : <span>{a.nome}</span>}</div><strong>{moedaCurta(a.valor)}</strong></li>)}
+        </ol>
+        {temGrupo && <p class="cc-mi">Emendas em grupo são as de blocos, bancadas ou de mais de um deputado.</p>}
+      </div>
+    )}
+    <p class="menor">
+      {e.pago ? <>O valor indicado foi {moedaCurta(e.item.i)}.</> : e.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "O governo do estado não publica quanto já pagou."}
+      {partes.length > 0 && <> Foram {juntar(partes)}.</>}
+      {e.item.areas.length > 0 && <> Para quê: {e.item.areas.map(([area, valor]) => `${area}, ${moedaCurta(valor)}`).join("; ")}.</>}
+      {!!e.item.pix && e.item.pix > 0 && (
+        <> Desse total, {moedaCurta(e.item.pix)} foram por transferência especial, a <Termo id="emenda-pix">emenda Pix</Termo>: o
+        dinheiro cai direto no caixa da prefeitura, sem um convênio que diga antes em que será gasto.</>
+      )}
+      {e.mediana !== null && <> “Parecidas” é a mediana das cidades {deUf} do mesmo tamanho.</>}
+    </p>
+    <p class="menor">
+      A emenda é uma indicação: o deputado diz para onde quer que vá uma parte do orçamento {df ? "do Distrito Federal" : "do estado"}, e
+      o governo é quem paga. {e.pago ? `Aqui entra o que já foi pago das emendas de ${e.ano}` : "Aqui entra o valor indicado"}, pelo lugar
+      de quem recebeu.{e.andamento && <> O ano ainda está em andamento: o número vai mudar até dezembro.</>}{e.estado.nota && <> {e.estado.nota}</>}
+    </p>
+    {e.serie.length > 1 && (
+      <p class="menor">
+        Ano a ano, em R$ milhões: {e.serie.map((p) => `${p.ano}${p.preliminar ? "*" : ""}${p.marca ? "†" : ""}: ${nf1.format(p.valor)}`).join("; ")}.
+        {temPreliminar && <> * {e.estado.pago ? "Ano em andamento: o que foi pago até agora." : "Ano em andamento: o que foi indicado até agora."}</>}
+        {temMarca && <> † Valor indicado: o estado não publica o pago completo desse ano.</>}
+      </p>
+    )}
+    <div class="nao-diz">
+      <h3>O que esta conta não diz</h3>
+      <ul>
+        <li>A emenda só vira dinheiro quando o governo {df ? "do Distrito Federal" : "do estado"} paga. Uma emenda indicada num ano pode ser paga no seguinte, ou não ser paga.</li>
+        <li>Cada estado publica de um jeito, e muitos ainda não publicam com a cidade.{listaCobertos && <> Por enquanto a conta tem {listaCobertos}.</>}</li>
+        <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar; e o que foi para o estado inteiro, sem uma cidade, não entra.</li>
+        <li>Estas são as emendas ao orçamento {df ? "do Distrito Federal" : "do estado"}. As de deputados federais e senadores estão no cartão das emendas parlamentares.</li>
+      </ul>
+    </div>
+    <p class="fonte">Fonte: <a href={e.estado.url} rel="noopener">{e.estado.fonte}</a>. Nomes de quem recebeu não são guardados, só os totais.</p>
+  </section>
+) : (
+  <section class="cc">
+    {estado ? (
+      <p class="cc-resp">
+        <strong>Nada.</strong> Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoEstado}{(anoEstado ?? 0) >= new Date().getFullYear() && " até agora"}, nenhuma tem {c.nome} como destino.
+      </p>
+    ) : (
+      <p class="cc-resp">Ainda não temos as emendas dos {deputados} {deUf}.</p>
+    )}
+    {!estado && listaCobertos && <p class="cc-mi">Cada estado publica de um jeito, e por enquanto a conta tem {listaCobertos}.</p>}
+  </section>
+))}
+
+{!cartao && (e ? (
   <section class="emendas-est">
     <div class="texto">
       <span class="sobretitulo">O que chega do governo {df ? "do Distrito Federal" : "do estado"}</span>
@@ -105,7 +189,7 @@ const temGrupo = e?.autores.some((a) => a.coletiva);
         : <>Ainda não temos as emendas dos deputados estaduais {deUf}. Cada estado publica de um jeito, e por enquanto a conta tem {listaCobertos}.</>}
     </p>
   </section>
-)}
+))}
 
 <style>
   .emendas-est { border-top: 2px solid var(--tinta); padding: 32px 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px 32px; }

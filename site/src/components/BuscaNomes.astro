@@ -1,0 +1,75 @@
+---
+/**
+ * "Procure um nome": procura nas listas da página (os cartões de lista de components/Bloco.astro) e mostra
+ * as linhas que batem. Ao escolher uma, abre a lista inteira se for preciso, rola até a linha e a destaca.
+ */
+interface Props { exemplo: string }
+const { exemplo } = Astro.props;
+---
+
+<div class="busca-nomes">
+  <label for="busca-nomes">Procure um nome</label>
+  <input id="busca-nomes" type="search" placeholder={exemplo} autocomplete="off" aria-controls="busca-nomes-res" />
+  <ul id="busca-nomes-res" role="listbox" hidden></ul>
+</div>
+
+<script>
+  const campo = document.getElementById("busca-nomes") as HTMLInputElement | null;
+  const res = document.getElementById("busca-nomes-res") as HTMLUListElement | null;
+  const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  if (campo && res) {
+    const linhas = () => [...document.querySelectorAll<HTMLElement>("section.lista .cc-ls > li")].filter((li) => !li.closest("[hidden]"));
+    const ir = (li: HTMLElement) => {
+      if (li.classList.contains("lista-oculta")) li.closest(".corpo")?.querySelector<HTMLButtonElement>(".ver-todas")?.click();
+      li.scrollIntoView({ behavior: "smooth", block: "center" });
+      li.classList.add("achado");
+      setTimeout(() => li.classList.remove("achado"), 2500);
+      res.hidden = true;
+    };
+    campo.addEventListener("input", () => {
+      const q = sem(campo.value.trim());
+      res.replaceChildren();
+      if (q.length < 2) { res.hidden = true; return; }
+      const achados = linhas().filter((li) => sem(li.querySelector("a, div, span")?.textContent ?? li.textContent ?? "").includes(q)).slice(0, 8);
+      if (!achados.length) {
+        const vazio = document.createElement("li");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum nome nas listas desta página.";
+        res.append(vazio);
+      }
+      for (const li of achados) {
+        const item = document.createElement("li");
+        const botao = document.createElement("button");
+        botao.type = "button";
+        const nome = document.createElement("strong");
+        nome.textContent = (li.querySelector("a, div > span, div")?.textContent ?? li.textContent ?? "").trim();
+        const onde = document.createElement("small");
+        onde.textContent = li.closest("section")?.querySelector(".pergunta")?.textContent ?? "";
+        botao.append(nome, onde);
+        botao.addEventListener("click", () => ir(li));
+        item.append(botao);
+        res.append(item);
+      }
+      res.hidden = false;
+    });
+    document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest(".busca-nomes")) res.hidden = true; });
+    campo.addEventListener("keydown", (e) => { if (e.key === "Escape") res.hidden = true; });
+  }
+</script>
+
+<style>
+  .busca-nomes { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 380px; }
+  label { font-size: 13px; font-weight: 600; }
+  input { height: 44px; border: 1px solid #8a8475; background: #fffdf8; padding: 0 14px; font: inherit; font-size: 15px; color: var(--tinta); }
+  input:focus-visible { outline: 2px solid var(--tinta); outline-offset: 1px; }
+  ul { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin: 4px 0 0; padding: 0; list-style: none; background: #fffdf8; border: 1px solid var(--tinta); max-height: 360px; overflow-y: auto; }
+  ul[hidden] { display: none; }
+  li + li { border-top: 1px solid var(--regra-leve); }
+  button { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+  button:hover, button:focus-visible { background: var(--papel); }
+  strong { font-size: 15px; }
+  small { font-size: 13px; color: var(--texto-3); }
+  .vazio { padding: 10px 14px; font-size: 14px; color: var(--texto-3); }
+  :global(.cc-ls > li.achado) { background: var(--marca-texto-fundo); transition: background 0.3s; }
+  @media (max-width: 900px) { .busca-nomes { min-width: 0; width: 100%; } }
+</style>

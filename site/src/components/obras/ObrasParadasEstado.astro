@@ -14,8 +14,10 @@ import { dataBr, mesAno, obrasNoEstado } from "../../lib/obras-paradas";
 
 interface Props {
   uf: string;
+  /** Em cartão (a aba "O estado"). */
+  cartao?: boolean;
 }
-const { uf } = Astro.props;
+const { uf, cartao = false } = Astro.props;
 const d = await obrasNoEstado(uf);
 const ehDF = uf === "DF";
 const no = ehDF ? "no Distrito Federal" : "no estado";
@@ -29,7 +31,49 @@ const maiorPaga = Math.max(1, ...(d?.quemPaga ?? []).map((q) => q.n));
 const primeira = d?.datas[0] ?? "";
 ---
 
-{d && (
+{cartao && d && (
+  <section class="cc">
+    {d.n > 0
+      ? <p class="cc-resp">Sim: <strong>{d.n === 1 ? "uma obra" : `${nf.format(d.n)} obras`}</strong> com dinheiro federal {d.n === 1 ? "está parada" : "estão paradas"} {naUf}, {pct(d.n / Math.max(d.ativas, 1))} das {nf.format(d.ativas)} obras federais em andamento {no}, segundo o TCU.</p>
+      : <p class="cc-resp"><strong>Não</strong>: nenhuma obra federal {no} aparece como parada na lista do TCU de {mesAno(d.dataBase)}.</p>}
+    {d.n > 0 && (
+      <>
+        <div class="cc-big">
+          <div><span>Obras paradas</span><strong>{nf.format(d.n)}</strong>{!ehDF && d.cidadesComObra > 0 && <small>em {nf.format(d.cidadesComObra)} {d.cidadesComObra === 1 ? "cidade" : "cidades"}</small>}</div>
+          <div><span>Custariam</span><strong>{moedaCurta(d.previsto)}</strong></div>
+          <div><span>Já liberado</span><strong>{moedaCurta(d.liberado)}</strong><small>pelo governo federal</small></div>
+        </div>
+        <p class="cc-cols-t">Quem paga as obras paradas · quantas e quanto custariam</p>
+        <ul class="cc-ls">
+          {d.quemPaga.slice(0, 6).map((q) => <li><span>{q.nome}</span><strong>{nf.format(q.n)} · {moedaCurta(q.previsto)}</strong></li>)}
+        </ul>
+        {d.convenios && d.convenios.n > 0 && d.transferegov && (
+          <p class="cc-mi">{d.convenios.n === 1 ? "Uma é paga" : `${nf.format(d.convenios.n)} são pagas`} por convênio: o saldo parado na conta dessas obras é de <strong>{moedaCurta(d.convenios.naConta)}</strong> (Transferegov, {dataBr(d.transferegov.data)}).</p>
+        )}
+        {cidades.length > 1 && (
+          <div class="cc-lista" data-titulo="As cidades com mais obras federais paradas">
+            <p class="cc-ctx">{nf.format(d.n)} obras paradas{d.semCidade.length > 0 && <>; {nf.format(d.semCidade.length)} delas (estradas, universidades e outras) aparecem só com o estado</>}.</p>
+            <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="8">
+              {cidades.map((c) => (
+                <li><div><a href={caminhoCidade(c.cidade!)}>{c.cidade!.nome}</a><small>{moedaCurta(c.previsto)}</small></div><strong>{nf.format(c.n)} {c.n === 1 ? "obra" : "obras"}</strong></li>
+              ))}
+            </ol>
+          </div>
+        )}
+        <div class="cc-lista" data-titulo={d.maiores.length === 1 ? "A obra parada" : "As maiores obras federais paradas"}>
+          <ListaObras obras={d.maiores} mostrar={5} comLocal={true} primeira={primeira} />
+        </div>
+      </>
+    )}
+    <p class="menor">
+      A lista junta obras de algumas bases do governo federal, com a situação que cada órgão informou: pode haver obra parada fora
+      dela e obra que já voltou a andar. <a href="/obras/paradas#limites">O que esta conta não diz</a> · <a href="/obras/paradas">O Brasil todo</a>.
+    </p>
+    <p class="fonte">Fonte: <a href={d.url}>{d.fonte}</a>, data-base de {mesAno(d.dataBase)}.</p>
+  </section>
+)}
+
+{!cartao && d && (
   <section class="obras-paradas">
     <div class="texto">
       <h2>Obras federais paradas</h2>

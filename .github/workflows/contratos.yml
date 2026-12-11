@@ -99,7 +99,8 @@ jobs:
             | xargs -r -I{} cp "data/raw/pncp/${{ matrix.pasta }}/{}" "$RUNNER_TEMP/saida/pncp/${{ matrix.pasta }}/"
           if [ -z "${{ matrix.opcao }}" ]; then
             mkdir -p "$RUNNER_TEMP/saida/referencia"
-            cp pipeline/referencia/contratos.json "$RUNNER_TEMP/saida/referencia/"
+            # contratos-conferidos.json: os contratos grandes já conferidos no portal (valor x licitação)
+            cp pipeline/referencia/contratos.json pipeline/referencia/contratos-conferidos.json "$RUNNER_TEMP/saida/referencia/"
           fi
 
       - uses: actions/upload-artifact@v4
@@ -141,7 +142,9 @@ jobs:
           [ -s "$RUNNER_TEMP/dias.txt" ] && wget -q -x -nH --cut-dirs=3 -P data/raw -i "$RUNNER_TEMP/dias.txt"
           mkdir -p data/raw/pncp
           cp -r "$RUNNER_TEMP/novos/pncp/." data/raw/pncp/ 2>/dev/null || true
-          [ -f "$RUNNER_TEMP/novos/referencia/contratos.json" ] && cp "$RUNNER_TEMP/novos/referencia/contratos.json" pipeline/referencia/
+          for f in contratos contratos-conferidos; do
+            [ -f "$RUNNER_TEMP/novos/referencia/$f.json" ] && cp "$RUNNER_TEMP/novos/referencia/$f.json" pipeline/referencia/
+          done
           echo "NOVOS=$(find "$RUNNER_TEMP/novos/pncp" -name '*.json.gz' 2>/dev/null | wc -l)" >> "$GITHUB_ENV"
 
       # O explorador só é refeito com o download completo inteiro: sem os federais, o Parquet sairia menor
@@ -163,7 +166,7 @@ jobs:
         id: mudou
         run: |
           git status --short pipeline/referencia/
-          if git diff --quiet -- pipeline/referencia/contratos.json pipeline/referencia/contratos-resumo.json; then
+          if git diff --quiet -- pipeline/referencia/contratos.json pipeline/referencia/contratos-resumo.json pipeline/referencia/contratos-conferidos.json; then
             echo "mudou=nao" >> "$GITHUB_OUTPUT"
           else
             echo "mudou=sim" >> "$GITHUB_OUTPUT"
@@ -178,6 +181,7 @@ jobs:
           path: |
             pipeline/referencia/contratos.json
             pipeline/referencia/contratos-resumo.json
+            pipeline/referencia/contratos-conferidos.json
             data/publico/
           if-no-files-found: ignore
           retention-days: 7
@@ -220,7 +224,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$RAMO"
-          git add pipeline/referencia/contratos.json pipeline/referencia/contratos-resumo.json
+          git add pipeline/referencia/contratos.json pipeline/referencia/contratos-resumo.json pipeline/referencia/contratos-conferidos.json
           git commit -q -m "Contratos de $ANO: dias do PNCP até $(date -u +%d/%m/%Y)"
           git push -f origin "$RAMO"
           {

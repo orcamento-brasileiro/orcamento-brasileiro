@@ -1,0 +1,142 @@
+---
+/**
+ * As abas de pasta da página da cidade ("A cidade | A prefeitura") e do estado ("O estado | O governo"), presas no
+ * topo ao rolar (desenho aprovado em 10/12/2026, pranchas RolarAbas do artifact Ls3bnXpufhb8uSru8e86d7).
+ *
+ * Os dois endereços mostram a mesma página, com as duas partes uma depois da outra (`id` de cada parte em `alvo`).
+ * No navegador: a aba acende conforme a rolagem, e o endereço e o título da aba do navegador acompanham
+ * (um link copiado abre onde a pessoa estava); clicar numa aba rola até a parte dela; o endereço da segunda
+ * parte abre já rolado até ela. Presas, as abas ganham o nome do lugar ao lado (no computador).
+ *
+ * A busca de nomes entra no slot "busca": à direita das abas no computador; no celular fica em cima delas e sai
+ * da tela ao rolar (a barra presa mostra só as abas).
+ */
+interface Aba {
+  url: string;
+  nome: string;
+  sub: string;
+  /** O id da parte da página que a aba mostra. */
+  alvo: string;
+  /** O título da aba do navegador quando esta parte está na tela. */
+  titulo: string;
+}
+interface Props {
+  ativo: 0 | 1;
+  abas: [Aba, Aba];
+  /** O nome do lugar, ao lado das abas presas. */
+  nome: string;
+}
+const { ativo, abas, nome } = Astro.props;
+---
+
+<div class="barra-abas" data-barra-abas>
+  <div class="fila">
+    <span class="nome-preso" aria-hidden="true">{nome}</span>
+    <nav class="abas" aria-label="Partes desta página">
+      {abas.map((a, k) => (
+        <a href={a.url} data-alvo={a.alvo} data-titulo={a.titulo} aria-current={k === ativo ? "location" : undefined}>{a.nome}<small>{a.sub}</small></a>
+      ))}
+    </nav>
+    {Astro.slots.has("busca") && <div class="busca"><slot name="busca" /></div>}
+  </div>
+</div>
+
+<script>
+  const barra = document.querySelector<HTMLElement>("[data-barra-abas]");
+  if (barra) {
+    const links = [...barra.querySelectorAll<HTMLAnchorElement>("a[data-alvo]")];
+    const partes = links.map((a) => document.getElementById(a.dataset.alvo!));
+    const busca = barra.querySelector<HTMLElement>(".busca");
+    const celular = matchMedia("(max-width: 900px)");
+    const calmo = matchMedia("(prefers-reduced-motion: reduce)");
+    let altura = 0;
+    let topo = 0;
+    let atual = Math.max(0, links.findIndex((a) => a.hasAttribute("aria-current")));
+
+    // No celular a busca fica em cima das abas e sai da tela: a barra prende com o topo negativo.
+    const medir = () => {
+      topo = celular.matches && busca ? -(busca.offsetHeight + 12) : 0;
+      barra.style.top = `${topo}px`;
+      altura = barra.offsetHeight + topo;
+      // Os links para um assunto (#emendas) param embaixo da barra, não atrás dela.
+      document.documentElement.style.scrollPaddingTop = `${altura + 12}px`;
+    };
+
+    const marcar = (k: number) => {
+      if (k === atual) return;
+      atual = k;
+      links.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+      history.replaceState(history.state, "", links[k].pathname + location.search);
+      document.title = links[k].dataset.titulo!;
+    };
+
+    let pedido = 0;
+    const olhar = () => {
+      pedido = 0;
+      barra.classList.toggle("preso", scrollY > 0 && barra.getBoundingClientRect().top <= topo + 0.5);
+      let k = 0;
+      partes.forEach((p, i) => { if (p && i > 0 && p.getBoundingClientRect().top <= altura + 40) k = i; });
+      marcar(k);
+    };
+    const depois = () => { if (!pedido) pedido = requestAnimationFrame(olhar); };
+
+    links.forEach((a, i) => a.addEventListener("click", (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || !partes[i]) return;
+      ev.preventDefault();
+      // A primeira parte começa logo embaixo da barra; as outras, com um respiro.
+      const alvo = partes[i]!.getBoundingClientRect().top + scrollY - altura - (i > 0 ? 12 : 0);
+      scrollTo({ top: Math.max(0, alvo), behavior: calmo.matches ? "auto" : "smooth" });
+    }));
+
+    medir();
+    // O endereço da segunda parte (…/prefeitura/, …/governo/) abre já rolado até ela, a não ser que o link
+    // aponte para um assunto (#emendas) ou o navegador tenha guardado a posição.
+    let mexeu = false;
+    for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, () => { mexeu = true; }, { once: true, passive: true });
+    const abrirNaParte = () => {
+      const p = partes[atual];
+      if (atual > 0 && p && !location.hash && !mexeu) p.scrollIntoView();
+    };
+    if (scrollY === 0) abrirNaParte();
+    addEventListener("load", () => { if (!mexeu) abrirNaParte(); olhar(); }, { once: true });
+    olhar();
+    addEventListener("scroll", depois, { passive: true });
+    addEventListener("resize", () => { medir(); depois(); });
+  }
+</script>
+
+<style>
+  .barra-abas { position: sticky; top: 0; z-index: 6; margin-top: 24px; background: var(--papel); }
+  .barra-abas.preso { box-shadow: 0 10px 14px -12px rgba(25, 25, 25, 0.4); }
+  .fila { display: flex; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--tinta); }
+  .nome-preso {
+    flex-shrink: 0; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; padding-bottom: 12px;
+    font-family: var(--serifa); font-size: 20px; font-weight: 700; color: var(--tinta);
+    transition: max-width 0.2s, opacity 0.2s;
+  }
+  .preso .nome-preso { max-width: 360px; opacity: 1; margin-right: 8px; }
+  .abas { display: flex; gap: 6px; flex-shrink: 0; }
+  .abas a {
+    display: block; padding: 12px 26px 10px; margin-bottom: -2px;
+    border: 1px solid var(--regra); border-bottom: 0; background: var(--papel-escuro, #efeadf);
+    font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--texto-2); text-decoration: none; white-space: nowrap;
+  }
+  .abas a small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--texto-3); }
+  .abas a:hover { color: var(--tinta); border-color: var(--tinta); }
+  .abas a[aria-current] {
+    background: var(--papel); color: var(--tinta);
+    border: 2px solid var(--tinta); border-top: 5px solid var(--verde); border-bottom: 2px solid var(--papel);
+  }
+  .abas a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+  .busca { margin-left: auto; padding-bottom: 10px; }
+
+  @media (max-width: 900px) {
+    .barra-abas { margin-top: 18px; }
+    .fila { flex-direction: column; align-items: stretch; gap: 12px; }
+    .nome-preso { display: none; }
+    .busca { order: -1; margin-left: 0; padding-bottom: 0; }
+    .abas a { flex: 1; padding: 10px 8px 8px; font-size: 17px; text-align: center; }
+    .abas a small { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .nome-preso { transition: none; } }
+</style>

@@ -13,15 +13,44 @@ interface Props {
   estado: Cidade;
   /** "o governo do Ceará" */
   quem: string;
+  /** Em cartão (a aba "O estado"). */
+  cartao?: boolean;
 }
-const { estado, quem } = Astro.props;
+const { estado, quem, cartao = false } = Astro.props;
 const conta = porAlunoEstado(estado, docEstados?.cidades ?? []);
 const ehDF = estado.ibge === 53;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : null;
 ---
 
-{conta && (
+{cartao && conta && (
+  <section class="cc">
+    <p class="cc-resp">
+      Em {conta.ano}, {quem} gastou <strong>{porPessoa(conta.porAluno)} por aluno</strong> das escolas {ehDF ? "públicas do Distrito Federal" : "estaduais"}
+      ({nf0.format(conta.alunos)} alunos).{frente !== null && !ehDF && (
+        Math.abs(frente) < 0.05 ? <> É perto da mediana dos estados.</> : <> É {nf0.format(Math.abs(frente) * 100)}% {frente > 0 ? "acima" : "abaixo"} da mediana dos estados.</>
+      )}
+    </p>
+    <table class="cc-qd">
+      <thead><tr><th scope="col">Por aluno, {conta.ano}</th><th scope="col">Aqui</th><th scope="col">{ehDF ? "" : "Estados"}</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Educação básica<small>{moedaCurta(conta.basica)} no total{!ehDF && ` · ${conta.posicao}º de ${conta.de} estados`}</small></th>
+          <td class="aq">{porPessoa(conta.porAluno)}</td>
+          <td>{ehDF || conta.mediana === null ? "—" : porPessoa(conta.mediana)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="menor">
+      A conta divide o gasto em educação pelas matrículas das escolas {ehDF ? "do Distrito Federal" : "estaduais"} no Censo Escolar
+      de {conta.ano}, {ehDF ? "da creche ao ensino médio, porque no DF o governo cuida de todas as etapas" : "a maioria no ensino médio"}.{conta.superior > 0 && <> O gasto com universidades {ehDF ? "distritais" : "estaduais"} ({moedaCurta(conta.superior)}) fica de fora, porque os alunos delas não entram nessas matrículas.</>}
+      {" "}Entram salários, merenda, transporte e, em alguns estados, aposentadorias de professores, o que aumenta o valor por aluno.
+      A coluna "Estados" é a mediana dos estados.
+    </p>
+  </section>
+)}
+
+{!cartao && conta && (
   <section class="educacao">
     <div class="texto">
       <span class="sobretitulo verde">Gasto e situação</span>

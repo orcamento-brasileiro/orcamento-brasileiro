@@ -13,25 +13,105 @@ interface Props {
   ibge: number;
   /** "uf" (padrão) ou "mun", para uma prefeitura */
   esfera?: "uf" | "mun";
-  /** "das cidades de 100 a 500 mil habitantes"; o padrão é "dos estados" */
-  grupo?: string;
+  /** "das cidades de 100 a 500 mil habitantes"; o padrão é "dos estados"; null para não comparar (o DF) */
+  grupo?: string | null;
   /** "o governo do Ceará" */
   quem: string;
   /** Ano com que a página foi montada, para destacar no gráfico. */
   ano: number | null;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { ibge, quem, ano, esfera = "uf", grupo = "dos estados" } = Astro.props;
+const { ibge, quem, ano, esfera = "uf", grupo = "dos estados", cartao = false } = Astro.props;
 const LIMITE = LIMITES[esfera], ALERTA = alerta(esfera);
 const ente = esfera === "mun" ? "a prefeitura" : "o estado";
+const enteCartao = esfera === "mun" ? "a prefeitura" : "o governo do estado";
 const d = dividaDe(ibge, esfera);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(v * 100)}%`;
 const u = d?.ultimo;
 const escala = d ? Math.max(LIMITE * 1.15, ...d.anos.map((a) => a.razao)) : 1;
 const situacao = (r: number) => (r >= LIMITE ? "acima" : r >= ALERTA ? "alerta" : "dentro");
+const semDividaAlgumAno = d ? d.anos.some((a) => a.razao < 0) : false;
+// O cabeçalho da coluna da mediana no quadro do cartão: "Parecidas", "Prefeituras", "Estados".
+const rotGrupo = !grupo ? "" : /parecidas/.test(grupo) ? "Parecidas" : ((g) => g.charAt(0).toUpperCase() + g.slice(1))(grupo.replace(/^(das|dos) /, ""));
+const comMediana = !!(d && d.mediana !== null && grupo);
 ---
 
-{d && u && (
+{cartao && d && u && (
+  <section class="cc">
+    {u.liquida > 0 ? (
+      <p class="cc-resp">
+        No fim de {u.ano}, devia <strong>{moedaExtenso(u.liquida)}</strong>, já descontado o caixa:{" "}
+        <strong>{pct(u.razao)} da <Termo id="receita-corrente-liquida">receita corrente líquida</Termo></strong>,{" "}
+        {u.razao >= LIMITE
+          ? <>acima do limite de {pct(LIMITE)} fixado pelo Senado.</>
+          : u.razao >= ALERTA
+          ? <>acima do limite de alerta ({pct(ALERTA)}) e perto do limite de {pct(LIMITE)}.</>
+          : u.razao < LIMITE / 2
+          ? <>longe do limite de {pct(LIMITE)} fixado pelo Senado.</>
+          : <>abaixo do limite de {pct(LIMITE)} fixado pelo Senado.</>}
+      </p>
+    ) : (
+      <p class="cc-resp">
+        <strong>Não tinha dívida líquida</strong> no fim de {u.ano}: o que tinha em caixa e aplicações era maior que a dívida de longo prazo
+        ({moedaCurta(u.bruta)}).
+      </p>
+    )}
+    {u.razao >= ALERTA && (
+      <p class="cc-aviso">
+        {u.razao >= LIMITE
+          ? <>Acima do limite, {enteCartao} não pode contratar novos empréstimos até voltar a ele.</>
+          : <>Perto do limite: se passar de {pct(LIMITE)}, {enteCartao} fica sem poder contratar novos empréstimos até voltar a ele.</>}
+      </p>
+    )}
+    <table class:list={["cc-qd", { c4: comMediana }]}>
+      <thead><tr><th scope="col">% da receita corrente líquida</th><th scope="col">Aqui</th>{comMediana && <th scope="col">{rotGrupo}</th>}<th scope="col">Limite</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Dívida, descontado o caixa<small>fim de {u.ano} · {u.liquida > 0 ? moedaCurta(u.liquida) : "caixa maior que a dívida"}</small></th>
+          {u.razao > 0 ? <td class="aq">{pct(u.razao)}</td> : <td class="aq cc-x-zero">sem dívida</td>}
+          {comMediana && <td>{(d.mediana ?? 0) > 0 ? pct(d.mediana ?? 0) : "sem dívida"}</td>}
+          <td>{pct(LIMITE)}</td>
+        </tr>
+      </tbody>
+    </table>
+    {d.anos.length > 1 && (
+      <>
+        <h4>A dívida líquida como parte da receita, ano a ano (em %)</h4>
+        <div class="cc-x-serie" role="img" aria-label={d.anos.map((a) => `${a.ano}: ${a.razao < 0 ? "sem dívida líquida" : pct(a.razao)}`).join("; ")}>
+          {d.anos.map((a) => (
+            <span class:list={["cc-x-col", situacao(a.razao), { "cc-x-atual": a.ano === ano }]}
+              title={`${a.ano}: dívida líquida de ${moedaCurta(a.liquida)}, receita corrente líquida de ${moedaCurta(a.rcl)}`}>
+              <span class="cc-x-area">
+                <small class="cc-x-v">{a.razao < 0 ? "–" : nf0.format(a.razao * 100)}</small>
+                <span class="cc-x-barra" style={`height:${Math.max(0, a.razao / escala) * 80}%`}></span>
+                <i class="cc-x-lim" style={`bottom:${(LIMITE / escala) * 80}%`}></i>
+              </span>
+              <small class="cc-x-a">{a === d.anos[0] || a === d.anos.at(-1) ? a.ano : `'${String(a.ano).slice(2)}`}</small>
+            </span>
+          ))}
+        </div>
+        <p class="cc-x-nota">
+          <i class="cc-x-traco" aria-hidden="true"></i>O limite, {pct(LIMITE)}.
+          {semDividaAlgumAno && <> – Sem dívida líquida: o caixa era maior que a dívida.</>}
+        </p>
+      </>
+    )}
+    <p class="menor">
+      <Termo id="divida-consolidada-liquida" /> é tudo o que {enteCartao} deve a prazo maior que um ano, menos o dinheiro em caixa e aplicações.{" "}
+      {u.bruta > 0 && <>Sem descontar o caixa, a dívida era {moedaCurta(u.bruta)}, {pct(u.bruta / u.rcl)} da receita corrente líquida: é essa a conta da nota do Tesouro.
+        Ela inclui empréstimos, precatórios (dívidas reconhecidas na Justiça) e parcelamentos, por isso costuma ser maior que a dívida com empréstimos do balanço.{" "}</>}
+      A <Termo id="lrf" /> limita a dívida líquida a {esfera === "mun" ? "1,2 vez" : "duas vezes"} a receita corrente líquida
+      (a receita do dia a dia, sem o que é só de passagem). Acima do limite, {enteCartao} não pode contratar novos empréstimos até voltar a ele.
+      {comMediana && <> A coluna "{rotGrupo}" é a mediana {grupo}.</>}
+      {esfera === "mun" && <> A maioria das prefeituras deve pouco: metade deve menos de 5% da receita, e muitas têm mais dinheiro em caixa do que dívidas. As cidades grandes costumam dever mais, mas as poucas que passam do limite são cidades pequenas e médias.</>}
+    </p>
+    <p class="fonte">Fonte: {d.fonte}.</p>
+  </section>
+)}
+
+{!cartao && d && u && (
   <section class="divida">
     <div class="texto">
       <h2>{esfera === "mun" ? "A dívida da prefeitura" : "A dívida do governo"}</h2>
@@ -47,13 +127,13 @@ const situacao = (r: number) => (r >= LIMITE ? "acima" : r >= ALERTA ? "alerta" 
             : u.razao >= ALERTA
             ? <>acima do limite de alerta ({pct(ALERTA)}) e perto do limite de {pct(LIMITE)}.</>
             : <>abaixo do limite de {pct(LIMITE)} fixado pelo Senado.</>}
-          {d.mediana !== null && <> A mediana {grupo} é {pct(d.mediana)}.</>}
+          {d.mediana !== null && grupo && <> A mediana {grupo} é {pct(d.mediana)}.</>}
         </p>
       ) : (
         <p>
           No fim de {u.ano}, o que {quem} tinha em caixa e aplicações era maior que a dívida de longo prazo
           ({moedaCurta(u.bruta)}): não havia dívida líquida.
-          {d.mediana !== null && <> A mediana {grupo} é {pct(d.mediana)} da receita corrente líquida.</>}
+          {d.mediana !== null && grupo && <> A mediana {grupo} é {pct(d.mediana)} da receita corrente líquida.</>}
         </p>
       )}
       <p class="menor">
@@ -113,5 +193,26 @@ const situacao = (r: number) => (r >= LIMITE ? "acima" : r >= ALERTA ? "alerta" 
     .divida { display: flex; flex-direction: column; gap: 20px; padding: 28px 0; }
     .anos-divida { align-self: stretch; }
     .texto h2 { font-size: 28px; }
+  }
+  /* O cartão (página "Todos os dados"): os anos em colunas pequenas, com o número em cima e o traço do limite. */
+  .cc-x-serie { display: flex; gap: 3px; }
+  .cc-x-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .cc-x-area { position: relative; width: 100%; height: 80px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+  .cc-x-barra { display: block; width: 100%; background: var(--verde); }
+  .alerta .cc-x-barra { background: #c2913a; }
+  .acima .cc-x-barra { background: #a3401a; }
+  .acima .cc-x-v { color: #a3401a; }
+  .cc-x-lim { position: absolute; left: -2px; right: -2px; height: 2px; margin-bottom: -1px; background: var(--tinta); }
+  .cc-x-v, .cc-x-a { font-size: 10.5px; line-height: 1.2; color: var(--texto-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* O número fica no alto da coluna, fora do caminho do traço do limite. */
+  .cc-x-v { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-weight: 600; color: var(--texto-2); }
+  .cc-x-area { margin-top: 16px; }
+  .cc-x-atual .cc-x-a { color: var(--tinta); font-weight: 700; }
+  .cc .cc-x-nota { font-size: 12.5px; line-height: 1.45; color: var(--texto-3); }
+  .cc-qd td.cc-x-zero { font-size: 22px; font-weight: 600; color: var(--verde); }
+  .cc-x-traco { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: 3px; background: var(--tinta); }
+  @media (max-width: 480px) {
+    .cc-x-serie { gap: 2px; }
+    .cc-x-v, .cc-x-a { font-size: 9px; }
   }
 </style>

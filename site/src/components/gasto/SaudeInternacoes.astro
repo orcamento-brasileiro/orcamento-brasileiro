@@ -11,8 +11,10 @@ import { caminhoCidade, type Cidade } from "../../lib/cidades";
 
 interface Props {
   cidade: Cidade;
+  /** Em cartão (página "Todos os dados"): a versão curta, com o mesmo dado. */
+  cartao?: boolean;
 }
-const { cidade } = Astro.props;
+const { cidade, cartao = false } = Astro.props;
 const x = internacoesDe(cidade);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pctInt = (n: number) => `${nf0.format(Math.round(n))}%`;
@@ -45,9 +47,95 @@ const antes = serie.find((s) => s.ano === 2019) ?? null;
 const brAntes = x?.brasil.serie.find((s) => s.ano === 2019) ?? null;
 const poucas = x ? x.n < 2000 : false;
 const evitaveisLista = x?.evitaveisPorTipo ?? [];
+// No meio da frase: "Gravidez e parto" → "gravidez e parto"; siglas ("AVC") ficam como estão.
+const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 ---
 
-{x && (
+{cartao && x && (
+  <section class="cc">
+    <p class="cc-resp">
+      <strong>{nf0.format(x.n)} {x.n === 1 ? "internação" : "internações"}</strong> de moradores pelo SUS em {x.ano}{porMil !== null && <>: {nf0.format(porMil)} a cada mil moradores (no Brasil, {nf0.format(x.brasil.porMil)})</>}.{" "}
+      {x.naCidade === 0 ? (
+        <><strong>Todas foram fora da cidade</strong>{maiorFora && <>, a maior parte em {lugar(maiorFora)}</>}.</>
+      ) : forasPct >= 50 ? (
+        <><strong>{pctInt(forasPct)} foram fora da cidade</strong>{maiorFora && <>, sobretudo em {lugar(maiorFora)}</>}.</>
+      ) : forasPct >= 0.5 ? (
+        <><strong>{pctInt(naCidadePct)} foram na própria cidade.</strong></>
+      ) : (
+        <><strong>Praticamente todas foram na própria cidade.</strong></>
+      )}
+    </p>
+    {x.naCidade > 0 && x.naCidade < x.n && (
+      <>
+        <div class="cc-seg" style="height:24px" role="img" aria-label={`Na cidade, ${nf0.format(x.naCidade)} internações (${pctInt(naCidadePct)}); em outras cidades, ${nf0.format(x.n - x.naCidade)} (${pctInt(forasPct)})`}>
+          <span style={`width:${naCidadePct.toFixed(1)}%;background:var(--verde)`}></span>
+          <span style={`width:${forasPct.toFixed(1)}%;background:#c3bba7`}></span>
+        </div>
+        <div class="cc-leg">
+          <span><i style="background:var(--verde)"></i>Na cidade · {nf0.format(x.naCidade)}</span>
+          <span><i style="background:#c3bba7"></i>Em outras cidades · {nf0.format(x.n - x.naCidade)}</span>
+        </div>
+      </>
+    )}
+    {fora.length > 0 && (
+      <>
+        <h4>Fora de {nome}, as cidades mais procuradas</h4>
+        <ul class="cc-ls">
+          {fora.slice(0, 4).map((o) => <li><span>{lugar(o)}</span><strong>{nf0.format(o.n)}</strong></li>)}
+        </ul>
+      </>
+    )}
+    <p class="menor">
+      O SUS pagou ao hospital, em média, R$&nbsp;{nf0.format(medio)} por internação (no Brasil, R$&nbsp;{nf0.format(x.brasil.valorMedio)}).
+      {fora.length > 4 && <> Fora as quatro cidades acima, {fora.slice(4, 8).map((o) => `${lugar(o)} (${nf0.format(o.n)})`).join(", ")}{(fora.length > 8 || x.outras > 0) && " e outras"}.</>}
+    </p>
+    {x.causas.length > 0 && (
+      <p class="menor">
+        Do que os moradores foram internados em {x.ano}:{" "}
+        {x.causas.filter((c) => c.n !== null).slice(0, 5).map((c) => `${minuscula(c.nome)} (${nf0.format(c.n ?? 0)})`).join(", ")}.
+        {principal && principal.n !== null && <> {principal.nome} é a maior causa: {pctInt((100 * principal.n) / x.n)} das internações (no Brasil, {pctInt(principal.brasilPct)}).</>}
+      </p>
+    )}
+    <p class="menor">
+      {nf0.format(x.evitaveis)} de {nf0.format(x.n)} internações ({pctInt(evPct)}) eram de doenças que quase nunca chegam ao hospital
+      quando o posto acompanha a pessoa, como pressão alta, diabetes e asma. No Brasil, {pctInt(x.brasil.evitaveis)}.
+      {antes && antes.n > 0 && <> Em 2019, antes da pandemia, eram {pctInt(antes.pct)}{brAntes && <> (no Brasil, {pctInt(brAntes.pct)})</>}.</>}
+      {antes && antes.n > 0 && poucas && " Com poucas internações, o número pula de um ano para o outro."}
+      {evitaveisLista.length > 0 && <> As que mais apareceram: {evitaveisLista.map((e) => `${minuscula(e.nome)} (${nf0.format(e.n)})`).join(", ")}.</>}
+    </p>
+    <p class="menor">
+      Toda internação paga pelo SUS gera uma ficha com a cidade onde o paciente mora, o diagnóstico e o hospital. Aqui estão
+      {" "}as fichas dos moradores de {nome} em {x.ano}, em qualquer hospital do país. Quem foi internado por plano de saúde ou
+      {" "}particular não aparece.
+    </p>
+    {porMil !== null && (
+      <p class="menor">
+        {porMil < x.brasil.porMil
+          ? "Internar menos pelo SUS que a média não quer dizer, sozinho, que a cidade é mais saudável: pode ser que mais moradores tenham plano de saúde, ou que o hospital fique longe e as pessoas demorem a ir."
+          : "Internar mais que a média não quer dizer, sozinho, que a cidade adoece mais: pode ser também que o hospital fique perto e atenda gente que, em outro lugar, seria tratada sem internar."}
+      </p>
+    )}
+    <p class="menor">
+      O valor é o que a tabela nacional do SUS paga ao hospital pela internação ({moedaExtenso(x.valor)} no ano, somando as dos
+      {" "}moradores); não é o que a prefeitura gasta, porque salários e outras despesas do hospital são pagos por fora.
+    </p>
+    <p class="menor">
+      O Ministério da Saúde tem uma lista de doenças que quase nunca deveriam chegar ao hospital quando o posto acompanha a
+      {" "}pessoa: pressão alta, diabetes, asma, infecção urinária, diarreia. Quando muita gente é internada por elas, é sinal de
+      {" "}que o posto não está dando conta. Conta como evitável a internação cujo diagnóstico principal está nessa lista
+      {" "}(Portaria SAS/MS 221/2008). Os grupos "as que mais apareceram" juntam diagnósticos parecidos; a pneumonia comum (sem a
+      {" "}bactéria identificada) não entra na lista e fica de fora.
+    </p>
+    <p class="menor">
+      Cada ficha conta uma vez, pela primeira autorização da internação (as de continuação, de internações longas, não somam).
+      {" "}A cidade do hospital vem do cadastro de estabelecimentos do SUS (CNES). Causas, cidades e hospitais com menos de 5
+      {" "}internações não aparecem sozinhos, para ninguém ser identificado.
+    </p>
+    <p class="fonte">Fonte: {x.fonte}. Internações de {x.ano}; a série vai de {serie[0]?.ano} a {x.ano}.</p>
+  </section>
+)}
+
+{!cartao && x && (
   <>
     <section class="int">
       <span class="sobretitulo">Internações dos moradores</span>

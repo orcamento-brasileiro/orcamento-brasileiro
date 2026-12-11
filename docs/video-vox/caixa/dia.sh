@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Prepara os vídeos do dia: baixa os dados do site e produz cidades, das maiores para as menores, até haver
+# $META vídeos prontos esperando publicação. Rodado pelo timer sua-cidade-produzir (04:00 de Brasília).
+# Desde 11/12/2026 produz no estilo Vox (codigo/vox/produzir_vox.sh, o molde de docs/video-vox); o antigo fica em
+# codigo/agente/produzir.sh (PRODUZIR=$C/agente/produzir.sh SAIDAS=$RAIZ/cidades para voltar a ele).
+set -uo pipefail
+RAIZ=${RAIZ:-$HOME/work/sua-cidade}
+C=$RAIZ/codigo
+D=$RAIZ/dados
+META=${META:-3}
+MAX=${MAX:-8}          # tentativas por dia, para um dia ruim não gastar a noite inteira
+PRODUZIR=${PRODUZIR:-$C/vox/produzir_vox.sh}
+SAIDAS=${SAIDAS:-$RAIZ/cidades-vox}
+POR_CIDADE=${POR_CIDADE:-5400}   # segundos por cidade (voz, render em software e o olho)
+MAIL=$HOME/work/linkedin/agent-mail.sh
+export PATH=$HOME/.local/bin:$PATH
+mkdir -p "$RAIZ/logs" "$RAIZ/prontos" "$SAIDAS"
+LOG=$RAIZ/logs/dia-$(date +%F).log
+exec >> "$LOG" 2>&1
+echo "=== $(date -Is)"
+[ -e "$RAIZ/PAUSADO" ] && { echo "pausado"; exit 0; }
+
+# os dados: os mesmos arquivos que o site serve
+SITE=https://orcamentobrasileiro.com.br/data
+for f in cidades/municipios.json cidades/divida.json mapa/estados.geojson mapa/municipios.geojson \
+         indicadores/ideb.json indicadores/saude.json indicadores/saneamento.json indicadores/internacoes.json \
+         indicadores/capag.json indicadores/emendas.json indicadores/folha-municipal.json; do
+  mkdir -p "$D/$(dirname $f)"
+  curl -sSf --retry 3 -o "$D/$f.novo" "$SITE/$f" && mv "$D/$f.novo" "$D/$f" || echo "não baixou $f (fica o de antes)"
+done
+for ano in $(python3 -c "import json;print(' '.join(sorted({str(c['ano']) for c in json.load(open('$D/cidades/municipios.json'))['cidades'] if c.get('ano')})))"); do
+  mkdir -p "$D/mapa/anos"
+  curl -sSf --retry 3 -o "$D/mapa/anos/$ano.json.novo" "$SITE/mapa/anos/$ano.json" && mv "$D/mapa/anos/$ano.json.novo" "$D/mapa/anos/$ano.json" || true
+done
+
+touch "$RAIZ/registro.tsv"
+feitos=""; tentativas=0; resumo=""
+while :; do
+  prontos=$(ls -1d "$RAIZ"/prontos/*/ 2>/dev/null | wc -l)
+  [ "$prontos" -ge "$META" ] && break
+  [ "$tentativas" -ge "$MAX" ] && { echo "chegou a $MAX tentativas"; break; }
+  # a próxima cidade: a maior que ainda não foi publicada, nem pulada, nem está pronta, nem falhou duas vezes
+  IBGE=$(python3 - "$RAIZ" "$D" "$feitos" <<'EOF'
+import json, sys, collections
+raiz, dados, hoje = sys.argv[1], sys.argv[2], set(sys.argv[3].split())
+reg = [l.rstrip("\n").split("\t") for l in open(f"{raiz}/registro.tsv") if l.strip()]
+fim = {r[1] for r in reg if r[2] in ("publicado", "pulada", "recusada", "pronto")}
+erros = collections.Counter(r[1] for r in reg if r[2] in ("erro", "voz"))
+cid = json.load(open(f"{dados}/cidades/municipios.json"))["cidades"]
+for c in sorted(cid, key=lambda c: -c["pop"]):
+    i = str(c["ibge"])
+    if i == "53" or i in hoje or i in fim or erros[i] >= 2:
+        continue
+    print(i); break
+EOF
+)
+  [ -z "$IBGE" ] && { echo "acabou a lista"; break; }
+  feitos="$feitos $IBGE"; tentativas=$((tentativas + 1))
+  echo "--- $IBGE $(date +%T)"
+  timeout "$POR_CIDADE" "$PRODUZIR" "$IBGE"; st=$?
+  case $st in
+    0) s=pronto;; 2) s=pulada;; 3) s=voz;; 4) s=recusada;; *) s=erro;;
+  esac
+  W=$(ls -1dt "$SAIDAS"/*/ 2>/dev/null | head -1); W=${W%/}
+  motivo=""
+  [ "$s" = recusada ] && motivo=$(python3 -c "import json;print(json.load(open('$W/veredito.json')).get('motivo',''))" 2>/dev/null)
+  printf '%s\t%s\t%s\t%s\n' "$(date -Is)" "$IBGE" "$s" "$motivo" >> "$RAIZ/registro.tsv"
+  resumo="$resumo
+$IBGE $(basename "$W"): $s $motivo"
+  echo "--- $IBGE: $s $(date +%T)"
+done
+
+prontos=$(ls -1 "$RAIZ/prontos" 2>/dev/null | tr '\n' ' ')
+"$MAIL" send "Sua Cidade: vídeos de $(date +%d/%m)" "Prontos para hoje (8h, 12h30 e 19h): ${prontos:-nenhum}
+Feito nesta madrugada:${resumo:- nada}
+
+Log: $LOG
+Para pausar: touch $RAIZ/PAUSADO na caixa mao." || true

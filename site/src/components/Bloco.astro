@@ -5,16 +5,31 @@
  * dentro do componente ("Sobrou dinheiro no ano", "Saúde") viram subtítulos, um degrau abaixo da pergunta.
  * Se o componente não desenhou nada (sem dados para aquele lugar), o bloco inteiro some.
  */
-import { recolherMetodo } from "../lib/metodo";
+import { fim, recolherMetodo } from "../lib/metodo";
 
 interface Props {
   id: string;
   pergunta: string;
   /** Para a parte que só existe no ano mais recente: some ao escolher outro ano (lib/troca-de-ano.ts). */
   soPadrao?: string;
+  /** Em cartão (os grupos já passados para o desenho do resumo); `largo` ocupa a linha inteira da grade. */
+  cartao?: boolean;
+  largo?: boolean;
+  /** O cartão inteiro é uma lista (o fundo mais claro e as linhas numeradas). */
+  lista?: boolean;
 }
-const { id, pergunta, soPadrao } = Astro.props;
+const { id, pergunta, soPadrao, cartao = false, largo = false, lista = false } = Astro.props;
 let corpo = (await Astro.slots.render("default")).trim();
+// A lista de nomes ao lado do número: o componente a marca com <div class="cc-lista" data-titulo="…">, e ela sai do
+// cartão para um cartão próprio, logo depois (na grade, fica ao lado).
+const listas: { titulo: string; html: string }[] = [];
+for (let i = corpo.indexOf('<div class="cc-lista"'); cartao && i >= 0; i = corpo.indexOf('<div class="cc-lista"')) {
+  const f = fim(corpo, "div", i);
+  const html = corpo.slice(i, f);
+  listas.push({ titulo: /data-titulo="([^"]*)"/.exec(html)?.[1] ?? "", html });
+  corpo = (corpo.slice(0, i) + corpo.slice(f)).trim();
+}
+if (corpo.replace(/<[^>]+>/g, "").trim() === "") corpo = "";
 // O título do componente repete a pergunta: marca o primeiro, que o CSS esconde dentro do bloco.
 // As partes de lib/ficha-html.ts já vêm marcadas (o navegador as redesenha ao trocar de ano).
 if (corpo && !corpo.includes("data-titulo-bloco")) corpo = corpo.replace(/<h2\b/, "<h2 data-titulo-bloco");
@@ -24,11 +39,18 @@ if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
 ---
 
 {corpo && (
-  <section class="bloco" id={id} data-so-padrao={soPadrao}>
+  <section class:list={["bloco", cartao && "cartao", largo && "largo", lista && "lista"]} id={id} data-so-padrao={soPadrao}>
     <h3 class="pergunta">{pergunta}</h3>
     <div class="corpo" set:html={corpo} />
   </section>
 )}
+{corpo && listas.map((l, k) => (
+  <section class="bloco cartao lista" id={`${id}-lista${k ? `-${k + 1}` : ""}`} data-so-padrao={soPadrao}>
+    <h3 class="pergunta" set:html={l.titulo} />
+    <div class="corpo" set:html={l.html} />
+    <p class="pe-lista"><a href={`#${id}`}>De onde vem esta lista</a></p>
+  </section>
+))}
 
 <script>
   import { cortarListas } from "../lib/listas";
@@ -79,7 +101,32 @@ if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
   }
   .corpo :global(.metodo-corpo ul) { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.6; color: var(--texto-3); }
 
+  /* Em cartão (o desenho do resumo): fundo claro, borda fina, a pergunta em serifa e "Como lemos este número" no pé. */
+  .cartao { border: 1px solid var(--regra-leve); background: #fffdf8; padding: 24px 26px 4px; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  .cartao.largo { grid-column: 1 / -1; }
+  .cartao .pergunta { font-family: var(--serifa); font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 12px; }
+  .cartao .corpo { flex: 1; display: flex; flex-direction: column; }
+  .cartao .corpo > :global(*:first-child) { flex: 1; }
+  .cartao .corpo :global(details.metodo) { margin: 16px 0 6px; }
+  .cartao .corpo :global(.ver-todas) { margin-top: 2px; }
+
+  /* Cartão de lista: fundo mais claro, linhas numeradas, o nome como link e o valor à direita. */
+  .lista { background: #fbf8f1; }
+  .lista .corpo :global(.cc-ls) { counter-reset: linha; }
+  .lista .corpo :global(.cc-ls > li) {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline;
+    padding: 9px 0; font-size: 15px; counter-increment: linha;
+  }
+  .lista .corpo :global(.cc-ls > li::before) { content: counter(linha); font-size: 13px; color: var(--texto-4, #8a8475); font-variant-numeric: tabular-nums; }
+  .lista .corpo :global(.cc-ls a) { color: var(--tinta); text-decoration-color: var(--regra); }
+  .lista .corpo :global(.cc-ls small) { display: block; }
+  .lista .corpo :global(.cc-ls strong) { text-align: right; }
+  .pe-lista { margin: auto 0 0; padding: 14px 0 18px; border-top: 1px solid var(--regra-leve); font-size: 14.5px; font-weight: 600; }
+  .lista .corpo :global(.ver-todas) { margin: 6px 0 14px; }
+
   @media (max-width: 900px) {
+    .cartao { padding: 20px 18px 4px; }
+    .cartao .pergunta { font-size: 22px; }
     .bloco { padding-top: 22px; }
     .pergunta { margin-bottom: 14px; font-size: 26px; }
     .corpo :global(h2:not([data-titulo-bloco])) { font-size: 20px !important; }

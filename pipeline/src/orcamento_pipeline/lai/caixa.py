@@ -7,7 +7,6 @@ As mensagens já vistas ficam em ~/.config/orcamento-br/lai-caixa.json, para a m
 
 from __future__ import annotations
 
-import csv
 import json
 import os
 import re
@@ -82,10 +81,7 @@ def verificar(desde: str | None = None, anotar: bool = True) -> list[str]:
                     break
         vistos.add(m["uid"])
     if anotar:
-        with registro.ARQUIVO.open("w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=registro.COLUNAS)
-            w.writeheader()
-            w.writerows(linhas)
+        registro.gravar(linhas)
         VISTOS.parent.mkdir(parents=True, exist_ok=True)
         VISTOS.write_text(json.dumps(sorted(vistos)))
     return relato or ["Nada novo dos órgãos na caixa."]

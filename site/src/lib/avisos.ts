@@ -5,9 +5,10 @@
  *
  * 1. Mínimo em saúde e em educação não aplicado: o percentual que o próprio governo apurou (RREO Anexo 14,
  *    6º bimestre), lido no build de pipeline/…/minimos.py.
- * 2. Vários anos seguidos gastando mais do que arrecada: despesa empenhada × receita arrecadada da DCA
- *    (mapa/serie.json).
- * 3. Dado com cara de erro: a mesma série, olhando o dado e não o governo.
+ * 2. Dado com cara de erro: despesa e receita da DCA (mapa/serie.json), olhando o dado e não o governo.
+ *
+ * Havia um terceiro, "contas no vermelho" (despesa acima da receita por 3 anos seguidos). Saiu em 07/12/2026:
+ * sem olhar o caixa, ele não separa a prefeitura que gasta o que guardou da que está se endividando.
  *
  * Sem os arquivos, não há aviso.
  */
@@ -43,10 +44,6 @@ const serie = (arquivos["../../public/data/mapa/serie.json"] as DocSerie) ?? nul
 export const MINIMOS = { saude: { mun: 15, uf: 12 }, educacao: { mun: 25, uf: 25 } } as const;
 /** EC 119/2022: sem punição por não aplicar o mínimo em educação nesses anos (pandemia). */
 export const ANOS_SEM_AVISO_EDUCACAO = [2020, 2021];
-/** Déficit: pelo menos tantos anos seguidos, até o último entregue… */
-export const DEFICIT_ANOS = 3;
-/** …com a despesa acima da receita em mais desta fração da receita, em cada um. */
-export const DEFICIT_CORTE = 0.02;
 /** Dado: anos a partir deste. */
 export const DADO_DESDE = 2016;
 /** Dado: receita e despesa diferentes em mais desta fração da receita. */
@@ -114,7 +111,7 @@ function avisosMinimo(ibge: number, esfera: Esfera): AvisoMinimo[] {
   return avisos;
 }
 
-// ---- 3. dado com cara de erro ----------------------------------------------------------------------------
+// ---- 2. dado com cara de erro ----------------------------------------------------------------------------
 
 export type Motivo =
   | { tipo: "falta" }
@@ -166,41 +163,15 @@ function motivosDoDado(ibge: number, esfera: Esfera): Map<number, Motivo[]> {
   return motivos;
 }
 
-// ---- 2. vários anos gastando mais do que arrecada --------------------------------------------------------
-
-export interface AvisoDeficit {
-  tipo: "deficit";
-  /** Do mais antigo para o mais recente: (despesa − receita) ÷ receita. */
-  anos: { ano: number; razao: number; despesa: number; receita: number }[];
-}
-
-function avisoDeficit(ibge: number, esfera: Esfera, suspeitos: Map<number, Motivo[]>): AvisoDeficit | null {
-  const s = serie?.[esfera]?.[String(ibge)];
-  if (!serie || !s) return null;
-  const [desp, rec] = s;
-  let i = desp.findLastIndex((v) => !!v);
-  // Só vale se o último ano entregue é recente: o atual ou o anterior.
-  if (i < 0 || serie.anos[i] < serie.anos.at(-1)! - 1) return null;
-  const anos: AvisoDeficit["anos"] = [];
-  for (; i >= 0; i--) {
-    const d = desp[i], r = rec[i], ano = serie.anos[i];
-    // Um ano de dado suspeito não conta e interrompe a sequência.
-    if (!d || !r || suspeitos.has(ano) || (d - r) / r <= DEFICIT_CORTE) break;
-    anos.unshift({ ano, razao: (d - r) / r, despesa: d, receita: r });
-  }
-  return anos.length >= DEFICIT_ANOS ? { tipo: "deficit", anos } : null;
-}
-
 // ---- tudo junto ------------------------------------------------------------------------------------------
 
-export type Aviso = AvisoMinimo | AvisoDeficit | AvisoDado;
+export type Aviso = AvisoMinimo | AvisoDado;
 
-/** Os avisos de um ente, na ordem da página: mínimos, déficit e, por último, os do dado. */
+/** Os avisos de um ente, na ordem da página: mínimos e, por último, os do dado. */
 export function avisosDe(ibge: number, esfera: Esfera): Aviso[] {
   const motivos = motivosDoDado(ibge, esfera);
-  const deficit = avisoDeficit(ibge, esfera, motivos);
   const dado: AvisoDado | null = motivos.size
     ? { tipo: "dado", anos: [...motivos].sort(([a], [b]) => a - b).map(([ano, m]) => ({ ano, motivos: m })) }
     : null;
-  return [...avisosMinimo(ibge, esfera), ...(deficit ? [deficit] : []), ...(dado ? [dado] : [])];
+  return [...avisosMinimo(ibge, esfera), ...(dado ? [dado] : [])];
 }

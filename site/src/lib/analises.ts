@@ -31,12 +31,12 @@ export const GITHUB_ANALISES = REPO;
 export const ANALISES: Analise[] = [
   {
     slug: "pec-ajuste-fiscal",
-    titulo: "Novo pacote fiscal: de onde sai o corte, e o que pode dar errado?",
+    titulo: "Pacote fiscal aprovado: o que entrou, o que saiu e quem fica com o dinheiro?",
     resposta: RESPOSTA_PEC,
     resumo: RESUMO_PEC,
-    data: "2026-12-08",
-    temas: ["Regra fiscal", "BPC", "FUNDEB", "Preliminar"],
-    fontes: "Projeto de orçamento de 2027, Tesouro Nacional, Previdência, Banco Central, FNDE",
+    data: "2026-12-11",
+    temas: ["Regra fiscal", "Emendas", "Campanhas", "BPC"],
+    fontes: "Texto da PEC 26/2026, Câmara, projeto de orçamento de 2027, Tesouro Nacional, Previdência, Banco Central, TSE",
     github: `${REPO}/pec-ajuste-fiscal`,
   },
   {

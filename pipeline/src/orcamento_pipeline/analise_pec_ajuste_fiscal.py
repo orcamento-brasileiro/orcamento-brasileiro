@@ -1,10 +1,12 @@
-"""Análise preliminar: o pacote fiscal de 07/12/2026 (PEC do limite de 1,8% e projeto de lei de receitas).
+"""O pacote fiscal aprovado em 11/12/2026: a PEC 26/2026 (freio de 1,8%) e o projeto de lei dos impostos.
 
     uv run analise-pec-ajuste-fiscal
 
-Confere o que o governo disse na coletiva contra os números oficiais. Não baixa nada: lê
+Compara o que o governo anunciou em 07/12/2026 com o texto aprovado e faz as contas com os números oficiais. Não baixa
+nada: lê
 
-- analises/pec-ajuste-fiscal/insumos.json: o que o governo disse (coletiva de 07/12/2026), os números do
+- analises/pec-ajuste-fiscal/insumos.json: o texto aprovado (o que cada medida virou, votos, o que a Câmara tirou), o
+  que o governo disse (coletiva de 07/12/2026 e o cálculo preliminar de 11/12), os números do
   Informativo das consultorias de orçamento sobre o projeto de orçamento de 2027 (PLN 24/2026), os mínimos de saúde
   e educação de 2025, o PNAE de 2026 e os pentes-finos anteriores no INSS, cada um com a fonte;
 - pipeline/referencia/gasto-obrigatorio.json: o Resultado do Tesouro Nacional (BPC, complementação do FUNDEB) e o
@@ -13,7 +15,8 @@ Confere o que o governo disse na coletiva contra os números oficiais. Não baix
   /divida;
 - pipeline/referencia/regra-fiscal.json: o limite de gasto de 2026 e 2027, o mesmo de /regra-fiscal.
 
-Preliminar: o texto da PEC ainda não tinha sido publicado. Quando sair, conferir as perguntas do README.
+A redação final da Câmara ainda não estava publicada em 11/12: o texto é o que o Senado enviou, menos os trechos que a
+Câmara tirou. Quando ela sair, conferir as perguntas do README.
 
 Saída: data/analises/pec-ajuste-fiscal/resultados.json, com cópia em analises/pec-ajuste-fiscal/resultados.json.
 """
@@ -76,18 +79,26 @@ def limite(ploa: dict, real: float, hoje: float, com_lc239: float) -> dict:
     }
 
 
-def emendas_e_saude(ploa: dict, pisos: dict) -> dict:
-    """Quanto o corte de 30% das emendas tira da saúde, que no projeto de 2027 está no mínimo."""
+def emendas_e_saude(ploa: dict, pisos: dict, corte_anuncio: float = 0.3, corte_aprovado: float = 0.1) -> dict:
+    """O corte das emendas no anúncio (30%) e no texto aprovado (10%): quanto os parlamentares mantêm, e quanto disso
+    fica na saúde, que no projeto de 2027 está no mínimo. Supõe o mesmo corte em todas as emendas."""
     total = ploa["emendas_individuais"] + ploa["emendas_bancada"] + ploa["emendas_comissao_teto"]
-    corte = 0.3 * total
-    na_saude = 0.3 * ploa["saude_emendas"]
+    anuncio, aprovado = corte_anuncio * total, corte_aprovado * total
+    a_mais = anuncio - aprovado
+    saude_a_mais = (corte_anuncio - corte_aprovado) * ploa["saude_emendas"]
+    na_saude = corte_aprovado * ploa["saude_emendas"]
     return {
         "emendas_bi": _r(total),
-        "corte_bi": _r(corte, 2),
+        "corte_anuncio_pct": round(100 * corte_anuncio), "corte_aprovado_pct": round(100 * corte_aprovado),
+        "corte_anuncio_bi": _r(anuncio, 2),
+        "corte_bi": _r(aprovado, 2),
+        "parlamentares_mantem_bi": _r(a_mais),
+        "dos_quais_na_saude_bi": _r(saude_a_mais),
+        "dos_quais_fora_da_saude_bi": _r(a_mais - saude_a_mais),
         "saude_emendas_bi": ploa["saude_emendas"],
         "saude_emendas_individuais_bi": ploa["saude_emendas_individuais"],
         "corte_na_saude_bi": _r(na_saude),
-        "economia_se_repuser_bi": _r(corte - na_saude),
+        "economia_se_repuser_bi": _r(aprovado - na_saude),
         "saude": {
             "folga_2025_bi": [_r(pisos["saude_pago"] - pisos["saude_minimo"]), _r(pisos["saude_empenhado"] - pisos["saude_minimo"])],
             "minimo_2025_bi": pisos["saude_minimo"],
@@ -104,29 +115,24 @@ def emendas_e_saude(ploa: dict, pisos: dict) -> dict:
 
 
 def fundeb(col: dict, gasto: dict, pnae: dict) -> dict:
-    """Merenda e ônibus pagos com a complementação da União: quanto pesa nela e quanto do fundo ganha destino fixo."""
+    """O Fundeb no texto aprovado: a merenda saiu (o que o governo queria economizar), ficou o tempo integral."""
     i = gasto["anos"].index(max(gasto["anos"]))
-    comp = col["fundeb_complementacao_2027_bi"]
-    merenda = next(m["bi"] for m in col["medidas"] if m["id"] == "fundeb")
-    integral = sum(col["fundeb_tempo_integral_bi"]) / 2
     return {
         "complementacao_ano": gasto["anos"][i],
         "complementacao_bi": gasto["bi"]["fundeb"][i],
-        "complementacao_2027_bi": comp,
-        "merenda_e_onibus_bi": merenda,
+        "complementacao_2027_bi": col["fundeb_complementacao_2027_bi"],
+        "merenda_e_onibus_bi": next(m["bi"] for m in col["medidas"] if m["id"] == "fundeb"),
         "pnae_ano": pnae["ano"],
         "pnae_bi": pnae["bi"],
-        "parte_da_complementacao_pct": _r(100 * merenda / comp),
         "parcela_maxima_pct": _r(100 * col["fundeb_parcela_max"], 0),
-        "tempo_integral_de_pct": col["fundeb_tempo_integral_de_pct"],
         "tempo_integral_para_pct": col["fundeb_tempo_integral_para_pct"],
         "tempo_integral_bi": col["fundeb_tempo_integral_bi"],
-        "destino_fixo_bi": _r(merenda + integral, 0),
     }
 
 
 def bpc(gasto: dict, ploa: dict, col: dict) -> dict:
-    """O gasto com o BPC (RTN), o número de benefícios assistenciais (Boletim da Previdência) e a escala da meta."""
+    """O gasto com o BPC (RTN), o número de benefícios assistenciais (Boletim da Previdência) e a escala da meta que o
+    governo anunciou. A meta em reais não entrou no texto aprovado; fica a escala do que o governo diz esperar."""
     anos = gasto["anos"]
     serie = [{"ano": a, "bi": gasto["bi"]["bpc"][k]} for k, a in enumerate(anos) if a >= 2015]
     beneficios = {m: assist for m, _total, _rgps, assist in gasto["previdencia"]["serie"]}
@@ -150,55 +156,61 @@ def bpc(gasto: dict, ploa: dict, col: dict) -> dict:
     }
 
 
-def conferir(col: dict, ploa: dict, lim: dict, em: dict, fu: dict) -> list[dict]:
-    """Cada medida da coletiva ao lado do que o número oficial permite conferir."""
-    oficial = {
-        "limite": (lim["corte_bi"], "confere", "Limite de 2027 do projeto refeito com 1,8% em vez de 2,5%."),
-        "emendas": (em["corte_bi"], "depende do Congresso",
-                    f"30% de R$ {em['emendas_bi']} bi: individuais, de bancada e o teto das de comissão no projeto de 2027."),
-        "custeio": (None, "sem como conferir", "O governo não deu o valor; sem o texto, não dá para saber o que é \"custeio administrativo\"."),
-        "fundo_partidario": (_r(0.3 * ploa["fundo_partidario"], 2), "confere", f"30% dos R$ {ploa['fundo_partidario']} bi do fundo partidário no projeto; 2027 não tem fundo eleitoral."),
-        "inss_bpc": (None, "estimativa do governo", "Não há base pública para conferir. Ver a parte do BPC."),
-        "justica": (None, "estimativa do governo", "Não há base pública para conferir."),
-        "fundeb": (fu["pnae_bi"], "confere, mas é troca de bolso", f"A merenda (PNAE) custou R$ {fu['pnae_bi']} bi em {fu['pnae_ano']}, mais o transporte."),
-        "precatorios": (None, "estimativa do governo",
-                        f"Seriam {round(100 * PRECATORIOS / ploa['precatorios'])}% dos R$ {ploa['precatorios']} bi de precatórios do projeto de 2027."),
-        "contingenciamento": (None, "plausível", "Meio ponto de limite dá cerca de R$ 12 a 13 bi (análise da LC 239)."),
+def conta_final(col: dict, apr: dict) -> dict:
+    """Com os números do próprio anúncio, quanto valia o que saiu do texto, contra o que o governo diz que caiu."""
+    medida = {m["id"]: m["bi"] for m in col["medidas"]}
+    corte_anuncio, corte_aprovado = 0.3, 1 - apr["freio"]["emendas"]
+    saiu = {
+        "emendas": _r(medida["emendas"] * (corte_anuncio - corte_aprovado) / corte_anuncio, 2),
+        "merenda": medida["fundeb"],
+        "fundo_partidario": medida["fundo_partidario"],
     }
-    linhas = []
-    for m in col["medidas"]:
-        valor, situacao, nota = oficial[m["id"]]
-        linhas.append({**m, "oficial_bi": valor, "situacao": situacao, "nota": nota})
-    return linhas
+    total = sum(saiu.values())
+    return {
+        "anuncio_bi": col["total_despesa_bi"],
+        "anuncio_detalhado_bi": apr["governo_antes_bi"],
+        "governo_agora_bi": apr["governo_depois_bi"],
+        "governo_diz_que_caiu_bi": _r(apr["governo_antes_bi"] - apr["governo_depois_bi"]),
+        "saiu_bi": saiu,
+        "saiu_total_bi": _r(total),
+        "diferenca_bi": _r(total - (apr["governo_antes_bi"] - apr["governo_depois_bi"])),
+        "receitas_bi": apr["impostos"]["governo_bi"],
+        "com_impostos_bi": apr["governo_depois_bi"] + apr["impostos"]["governo_bi"],
+        "fonte": apr["governo_depois_fonte"], "url": apr["governo_depois_url"],
+    }
 
 
 def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
-    col, ploa, pisos = ins["coletiva"], ins["ploa_2027"], ins["pisos_2025"]
+    col, ploa, pisos, apr = ins["coletiva"], ins["ploa_2027"], ins["pisos_2025"], ins["aprovado"]
     limites = {a["ano"]: a["limite"] / 1000 for a in regra["anos"] if a.get("limite")}
     # O limite do projeto no Informativo é o mesmo da página /regra-fiscal; se divergir, uma das duas fontes mudou.
     if 2027 in limites and abs(limites[2027] - ploa["limite_2027"]) > 1:
         raise ValueError(f"limite de 2027: Informativo {ploa['limite_2027']} × regra-fiscal.json {limites[2027]:.1f}")
-    lim = limite(ploa, col["limite_real_pct"], col["limite_real_hoje_pct"], col["limite_com_lc239_pct"])
-    em = emendas_e_saude(ploa, pisos)
+    lim = limite(ploa, apr["freio"]["limite_real_pct"], col["limite_real_hoje_pct"], col["limite_com_lc239_pct"])
+    em = emendas_e_saude(ploa, pisos, 0.3, round(1 - apr["freio"]["emendas"], 4))
     fu = fundeb(col, gasto, ins["pnae"])
-    medidas = conferir(col, ploa, lim, em, fu)
-    # Só promessa: o que depende de voto do Congresso (emendas) ou é estimativa do governo sem conta publicada.
-    precisa_congresso = sum(m["bi"] for m in medidas if m["id"] in ("emendas", "inss_bpc", "justica", "precatorios"))
     despesa, receita = col["total_despesa_bi"], col["receitas_bi"]
     return {
         "situacao": ins["situacao"],
         "atualizado_em": ins["atualizado_em"],
         "coletiva": {k: col[k] for k in ("data", "video", "quem")},
+        "aprovado": {
+            "texto_senado": apr["texto_senado"], "tramitacao_camara": apr["tramitacao_camara"], "votos": apr["votos"],
+            "tirado_na_camara": apr["tirado_na_camara"], "medidas": apr["medidas"], "impostos": apr["impostos"],
+        },
+        "conta_final": conta_final(col, apr),
+        "fundo_eleitoral": {
+            "dotacao_2026_bi": apr["fundo_eleitoral_2026_bi"],
+            "corte_pct": round(100 * (1 - apr["freio"]["fundo_eleitoral"])),
+            "corte_bi": _r(apr["fundo_eleitoral_2026_bi"] * (1 - apr["freio"]["fundo_eleitoral"]), 2),
+            "fonte": apr["fundo_eleitoral_fonte"],
+        },
         "gatilho": gatilho(divida),
         "limite": lim,
-        "medidas": medidas,
-        "estimativa_ou_congresso_bi": precisa_congresso,
         "anunciado": {
             "despesa_bi": despesa, "receita_bi": receita, "total_bi": despesa + receita,
             "despesa_2027_2030_bi": col["total_despesa_2027_2030_bi"], "receita_2027_2030_bi": col["receitas_2027_2030_bi"],
             "lc239_2027_2030_bi": col["lc239_2027_2030_bi"],
-            # Enquanto a dívida subir, metade da economia de despesa pode ir para o fundo de investimento.
-            "efeito_minimo_bi": receita + despesa / 2, "efeito_maximo_bi": receita + despesa,
         },
         "emendas_e_saude": em,
         "fundeb": fu,
@@ -227,7 +239,10 @@ def main() -> None:
     g, l, e = doc["gatilho"], doc["limite"], doc["emendas_e_saude"]
     print(f"dívida bruta: {g['dezembro']['2024']}% → {g['dezembro']['2025']}% do PIB; gatilho ligado em 2027: {g['ligado_em_2027']}")
     print(f"limite 2027: R$ {l['projeto_bi']} bi → R$ {l['com_pec_bi']} bi (−{l['corte_bi']}; {l['corte_no_gasto_livre_pct']}% do gasto livre)")
-    print(f"saúde 2027: folga R$ {e['saude']['folga_2027_bi']} bi; corte de emendas tira R$ {e['corte_na_saude_bi']} bi da saúde")
+    print(f"emendas: corte de R$ {e['corte_anuncio_bi']} bi → R$ {e['corte_bi']} bi; parlamentares mantêm R$ {e['parlamentares_mantem_bi']} bi "
+          f"(R$ {e['dos_quais_na_saude_bi']} bi na saúde)")
+    cf = doc["conta_final"]
+    print(f"conta final: governo diz −R$ {cf['governo_diz_que_caiu_bi']} bi; o que saiu somava R$ {cf['saiu_total_bi']} bi")
     print(f"saída: {SAIDA.relative_to(c.RAIZ)} e {COPIA.relative_to(c.RAIZ)}")
 
 

@@ -1,16 +1,16 @@
 ---
 /**
- * Análise preliminar: o pacote fiscal anunciado em 07/12/2026. Os números vêm de lib/analise-pec.ts
- * (analises/pec-ajuste-fiscal/resultados.json, gravado por `uv run analise-pec-ajuste-fiscal`). Método, limites e
- * como refazer: analises/pec-ajuste-fiscal/README.md. O texto separa o que o governo diz (a coletiva), o que a lei diz
- * hoje e o que os dados mostram. Quando o texto da PEC sair, a página precisa ser refeita.
+ * O pacote fiscal aprovado em 11/12/2026: a PEC 26/2026 (freio de 1,8%) e o projeto de lei dos impostos. Os números
+ * vêm de lib/analise-pec.ts (analises/pec-ajuste-fiscal/resultados.json, gravado por `uv run analise-pec-ajuste-fiscal`).
+ * Método, limites e como refazer: analises/pec-ajuste-fiscal/README.md. O texto separa o que o texto aprovado diz, o que
+ * o governo diz e o que as nossas contas mostram. Saiu em 08/12 como análise preliminar (só com o anúncio) e foi refeita
+ * com o texto aprovado.
  */
 import Base from "../../layouts/Base.astro";
 import { ANALISES, dataPorExtenso } from "../../lib/analises";
 import { PEC as d } from "../../lib/analise-pec";
 
 const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
-const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
 ---
 
 <Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
@@ -26,54 +26,54 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <h1>{analise.titulo}</h1>
 
         <div class="aviso">
-          <p class="rotulo">Análise preliminar</p>
+          <p class="rotulo">Refeita com o texto aprovado</p>
           <p>
-            O governo anunciou o pacote em uma entrevista, mas o texto da proposta ainda não foi publicado. Aqui conferimos o
-            que foi dito com os números oficiais que já existem. Quando o texto sair, refazemos as contas.
+            Esta análise saiu em 8 de dezembro com os números do anúncio. Depois da votação, refizemos as contas com o texto
+            que o Congresso aprovou. A PEC ainda vai ser promulgada, e o projeto dos impostos foi para a sanção. A versão final
+            da Câmara ainda não tinha sido publicada: usamos o <a href={d.aprovado.textoSenado}>texto que o Senado enviou</a>,
+            menos os três trechos que a Câmara tirou, conforme a <a href={d.aprovado.tramitacao}>tramitação oficial</a>.
           </p>
         </div>
 
         <div class="resposta">
           <p class="rotulo">Resposta curta</p>
           <p>
-            Se a proposta passar, o limite de gasto de 2027 cai {d.limite.corte}: isso é conta, não promessa. Já a economia que paga o corte é promessa: R$ {d.anunciado.incerto100}{" "}
-            de cada R$ 100 dependem de estimativa do governo ou de voto do Congresso. Se não vier, o aperto cai em obras e manutenção.
-            A saúde, que já está no mínimo, não pode perder.
+            O freio passou: com a dívida subindo, o limite de gasto de 2027 cai {d.limite.corte}, e isso é conta. A economia que
+            deveria pagar por ele encolheu no Congresso. O governo diz que ela caiu {d.conta.caiu}; só o que saiu do texto
+            somava {d.conta.saiu}. Se faltar, o aperto cai nos R$ {d.limite.livre100} de cada R$ 100 que não são obrigatórios.
           </p>
         </div>
 
         <p class="texto abre">
-          O governo gasta mais do que arrecada, e a dívida está crescendo. Em {d.coletiva.data.split("-").reverse().join("/")},
-          o Ministério da Fazenda anunciou uma mudança na Constituição para frear o gasto e um projeto para arrecadar mais.
-          Fomos aos números para responder três perguntas: de onde sai o dinheiro, quem aperta se ele não vier, e o que pode
-          dar errado.
+          Em 7 de dezembro, o governo anunciou um pacote para frear o gasto público. Em quatro dias, o Congresso aprovou: a
+          mudança na Constituição passou no Senado ({d.aprovado.senado}) e na Câmara ({d.aprovado.camara}), em dois turnos
+          cada, e o projeto dos impostos foi para a sanção. No caminho, quase tudo mudou. Lemos o texto aprovado e fizemos as
+          contas em reais: o que entrou, o que saiu e quem fica com o dinheiro.
         </p>
 
         <div class="vozes">
           <div class="voz-curta">
-            <p class="rotulo">O governo diz</p>
+            <p class="rotulo">O texto diz</p>
             <p>
-              Enquanto a dívida subir, o máximo que o gasto pode crescer cai de 2,5% para 1,8% por ano além da inflação. Com
-              isso e outras medidas, o governo promete gastar {d.anunciado.despesa} a menos do que gastaria em 2027 e arrecadar {d.anunciado.receita}{" "}
-              a mais, com impostos sobre bancos, grandes empresas de internet e investimentos hoje isentos.
+              Se o Banco Central apurar que a dívida subiu no ano anterior, o gasto só pode crescer 1,8% acima da inflação, e o
+              orçamento corta custeio, emendas, benefícios de imposto e fundo eleitoral. O que se economiza vai para o resultado
+              das contas.
             </p>
-            <a href={d.coletiva.video}>Entrevista de 7 de dezembro de 2026</a>
+            <a href={d.aprovado.textoSenado}>Texto da PEC 26/2026</a>
           </div>
           <div class="voz-curta">
-            <p class="rotulo">A lei diz, hoje</p>
+            <p class="rotulo">O governo diz</p>
             <p>
-              Hoje o limite de gasto sobe conforme a arrecadação, entre 0,6% e 2,5% por ano além da inflação, com a dívida
-              subindo ou não. Saúde e educação têm um mínimo na Constituição. Para mudá-la, são precisos 3 em cada 5 deputados
-              e senadores, em duas votações na Câmara e duas no Senado.
+              Com as mudanças do Congresso, o gasto a menos em 2027 cai de {d.conta.antes} para uns {d.conta.agora}, e os impostos
+              novos rendem uns {d.aprovado.impostosBi}. A conta item por item não foi publicada.
             </p>
-            <a href={LC200}>Lei Complementar 200, de 2023</a>
+            <a href={d.conta.fonte}>Cálculo preliminar do governo, 11 de dezembro</a>
           </div>
           <div class="voz-curta dados">
-            <p class="rotulo">Os dados mostram</p>
+            <p class="rotulo">As nossas contas mostram</p>
             <p>
-              Pela conta que o governo explicou, o freio ligaria já em 2027: a dívida subiu em 2025. Refeito com 1,8%, o
-              orçamento de 2027 dá o corte que o governo disse. Mas duas das maiores economias, no INSS e no BPC e nas dívidas
-              de processos que o governo perdeu, vieram sem conta para conferir.
+              O limite de 2027 refeito com 1,8% dá o corte que o governo diz. Mas, com os números do próprio anúncio, só o que
+              saiu do texto somava {d.conta.saiu}, mais que o dobro do que o governo diz que a economia caiu.
             </p>
             <a href="#refaca">Como refazer as contas</a>
           </div>
@@ -81,12 +81,10 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
 
         <section class="cartoes" aria-label="Os números principais">
           <div class="cartao">
-            <h2>A regra nova já começaria valendo?</h2>
+            <h2>O freio já começa ligado?</h2>
             <dl>
               <dt class="num">Sim</dt>
               <dd>a dívida foi de <strong>{d.gatilho.de2024}%</strong> para <strong>{d.gatilho.de2025}%</strong> de tudo o que o país produz, de 2024 para 2025</dd>
-              <dt class="num fraco">{d.gatilho.ultimo}%</dt>
-              <dd>em {d.gatilho.ultimoMes}: continua subindo</dd>
             </dl>
           </div>
           <div class="cartao">
@@ -99,17 +97,26 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             </dl>
           </div>
           <div class="cartao">
-            <h2>De cada R$ 100 da economia prometida, quanto é só promessa?</h2>
+            <h2>Quanto os parlamentares ficam a mais para indicar?</h2>
             <dl>
-              <dt class="num fraco">R$ {d.anunciado.incerto100}</dt>
-              <dd>dependem de <strong>estimativa do governo</strong> ou de <strong>voto do Congresso</strong></dd>
+              <dt class="num fraco">{d.emendas.mantem.replace(" bilhões", " bi")}</dt>
+              <dd>o corte das emendas caiu de <strong>30% para 10%</strong>; uns {d.emendas.naSaude} disso ficam na saúde</dd>
             </dl>
           </div>
           <div class="cartao">
-            <h2>Se uma cidade pobre recebe R$ 100 do governo federal pelo FUNDEB, quanto pode ir para a merenda?</h2>
+            <h2>A economia caiu quanto?</h2>
             <dl>
-              <dt class="num fraco">até R$ {d.fundeb.maximo100}</dt>
-              <dd>para <strong>merenda e ônibus escolar</strong>, que hoje o governo federal paga à parte; sobra menos para professor e escola</dd>
+              <dt class="num">{d.conta.caiu.replace(" bilhões", " bi")}</dt>
+              <dd>diz o <strong>governo</strong></dd>
+              <dt class="num fraco">{d.conta.saiu.replace(" bilhões", " bi")}</dt>
+              <dd>somava <strong>só o que saiu</strong> do texto, com os números do anúncio</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Quantos votos eram precisos para manter o teto das doações de empresas?</h2>
+            <dl>
+              <dt class="num fraco">308</dt>
+              <dd>o teto teve <strong>212</strong> e caiu; a doação de empresas volta sem limite total</dd>
             </dl>
           </div>
           <div class="cartao">
@@ -119,45 +126,55 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
               <dd>de {d.bpc.de2021} em 2021 para <strong>{d.bpc.ate2025}</strong> em 2025</dd>
             </dl>
           </div>
-          <div class="cartao">
-            <h2>A meta de economia do INSS e do BPC é do tamanho de quantos benefícios?</h2>
-            <dl>
-              <dt class="num fraco">1 em {d.bpc.umEm}</dt>
-              <dd>cerca de <strong>{d.bpc.metaBeneficios} BPCs</strong>, se a meta de {d.bpc.meta} viesse só daí</dd>
-            </dl>
-          </div>
         </section>
 
         <section class="parte">
-          <h2>O que foi anunciado</h2>
+          <h2>O que foi aprovado</h2>
           <p class="texto">
-            <strong>O que muda?</strong> Hoje o gasto do governo pode crescer até 2,5% acima da inflação por ano. A proposta cria
-            um freio na Constituição: <strong>se a dívida subir, o máximo cai para 1,8%</strong>. Enquanto o freio estiver
-            ligado, as emendas dos parlamentares, o custeio da máquina (o que os órgãos gastam para funcionar) e o fundo dos partidos caem 30%.
+            <strong>São duas peças.</strong> A primeira é uma mudança na Constituição, a PEC 26/2026. Ela mexe no gasto e
+            precisou de 3 em cada 5 votos, em dois turnos, na Câmara e no Senado. A segunda é um projeto de lei, que mexe nos
+            impostos e passou com maioria simples.
           </p>
+          <figure>
+            <figcaption>Cada medida: o que o governo anunciou em 7 de dezembro e o que ficou no texto aprovado</figcaption>
+            <div class="rolar">
+              <table class="esq medidas">
+                <thead>
+                  <tr><th scope="col">Medida</th><th scope="col">No anúncio</th><th scope="col">No texto aprovado</th><th scope="col"></th></tr>
+                </thead>
+                <tbody>
+                  {d.aprovado.medidas.map((m) => (
+                    <tr>
+                      <th scope="row">{m.nome}{m.onde && <small>{m.onde}</small>}</th>
+                      <td>{m.anuncio}</td>
+                      <td>{m.aprovado}</td>
+                      <td class:list={["forte", m.cor]}>{m.txt}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="nota">
+              Os cortes de custeio, emendas, benefícios de imposto e fundo eleitoral só valem nos anos em que o freio estiver
+              ligado. "—": não estava na lista do anúncio. Os artigos são da Constituição como fica com a PEC.
+            </p>
+          </figure>
           <p class="texto">
-            Outras medidas valem sempre, com ou sem freio: uma meta de economia no INSS e no BPC escrita na Constituição, regras
-            para o juiz conceder benefício, a merenda e o ônibus escolar pagos pelo FUNDEB e uma conferência dos precatórios,
-            as dívidas que o governo perdeu na Justiça, antes de entrarem no orçamento.
+            <strong>O que a Câmara tirou?</strong> Três trechos do texto do Senado. Para um trecho ficar, eram precisos 308 votos,
+            3 em cada 5 deputados.
           </p>
-          <p class="texto">
-            Somado, o governo diz que economiza {d.anunciado.despesa} em 2027 e arrecada mais {d.anunciado.receita}: um total
-            de {d.anunciado.total}. De 2027 a 2030, seriam {d.anunciado.despesa4anos} de economia e {d.anunciado.receita4anos}{" "}
-            de imposto novo.
-          </p>
-          <p class="texto">
-            <strong>Não é a mesma coisa que a lei aprovada em novembro?</strong> Não. A Lei Complementar 239 deixa o governo
-            segurar gasto ao longo do ano, se ele quiser. A proposta nova aperta sozinha, já no orçamento, e alcança o que só a
-            Constituição pode mudar: emendas, FUNDEB, precatórios e BPC. O governo diz que as duas juntas levam o gasto a cerca
-            de 1,5% acima da inflação.
-          </p>
+          <ul class="limites">
+            {d.aprovado.tirado.map((t) => (
+              <li><strong>{t.o_que}.</strong> {t.destaque}: {t.sim} votos para manter, {t.nao} para tirar.</li>
+            ))}
+          </ul>
         </section>
 
         <section class="parte">
           <h2>O freio já nasce puxado</h2>
           <p class="texto">
-            <strong>Quando o freio liga?</strong> Quando a dívida, comparada com tudo o que o país produz, cresce. Segundo o
-            governo, para o orçamento de 2027 a conta compara o fim de 2025 com o fim de 2024.
+            <strong>Quando o freio liga?</strong> Quando o Banco Central apura que a dívida, comparada com tudo o que o país
+            produz, cresceu. Para o orçamento de 2027, a conta compara o fim de 2025 com o fim de 2024.
           </p>
           <figure>
             <figcaption>De cada R$ 100 que o país produz no ano, quanto é a dívida do governo, em dezembro</figcaption>
@@ -174,150 +191,136 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             <p class="nota">Dívida bruta do governo geral (União, estados e municípios), Banco Central.</p>
           </figure>
           <p class="texto">
-            A dívida subiu em 2023, 2024 e 2025, e em 2026 continua subindo. Ou seja, o freio ligaria em 2027 e, nesse
-            ritmo, continuaria ligado em 2028.
+            A dívida subiu em 2023, 2024 e 2025, e em 2026 continua subindo. Então o freio liga em 2027 e, nesse ritmo, continua
+            ligado em 2028. O projeto de orçamento de 2027 já estava no Congresso: o texto deixa fazer o corte desse ano
+            bloqueando verbas do orçamento aprovado.
+          </p>
+          <p class="texto">
+            <strong>E quando o freio desliga?</strong> O texto diz que, com o freio ligado vários anos seguidos, o desconto não
+            se acumula: cada ano parte do limite cheio. No primeiro ano sem freio, a conta parte do último limite com desconto.
           </p>
         </section>
 
         <section class="parte">
           <h2>Se a economia não vier, quem aperta?</h2>
           <p class="texto">
-            <strong>Quanto o limite encolhe?</strong> O projeto de orçamento de 2027 já usa o máximo de hoje, 2,5%: {d.limite.projeto}.
-            Refeito com 1,8%, fica em {d.limite.comPec}. São <strong>{d.limite.corte} a menos</strong>. O governo falou em R$ 17,3
-            bilhões; a diferença é pequena.
+            <strong>Quanto o limite encolhe?</strong> O projeto de orçamento de 2027 já usa o máximo de hoje, 2,5% acima da
+            inflação: {d.limite.projeto}. Refeito com 1,8%, fica em {d.limite.comPec}. São <strong>{d.limite.corte} a menos</strong>.
+            O freio está na Constituição: com a PEC promulgada, isso acontece de qualquer jeito.
           </p>
           <p class="texto">
-            Esse corte no limite é conta feita. As economias que deveriam pagar por ele, não. Se elas falharem, o
-            dinheiro sai do único pedaço que dá para mexer de um ano para o outro. De cada R$ 100 do gasto do governo, só R$ {d.limite.livre100}{" "}
-            são livres: obras, estradas, manutenção, bolsas de pesquisa, compra de equipamento e as emendas dos parlamentares. Esse pedaço soma{" "}
-            {d.limite.livre} em 2027, e perderia <strong>{d.limite.cortePct}%</strong>.
+            Já a economia que deveria abrir espaço embaixo desse limite é estimativa. Se ela vier menor, o limite continua
+            valendo, e o corte tem de sair de outro lugar. De cada R$ 100 do gasto do governo, uns R$ {d.limite.obrigatorio100}{" "}
+            são obrigatórios: aposentadorias, salários, os mínimos da saúde e da educação. Sobram uns R$ {d.limite.livre100}{" "}
+            para obras, estradas, manutenção, bolsas de pesquisa e as emendas dos parlamentares. Esse pedaço soma {d.limite.livre}{" "}
+            em 2027. Se pagasse o freio sozinho, perderia <strong>{d.limite.cortePct}%</strong>.
           </p>
         </section>
 
         <section class="parte">
-          <h2>Cada promessa, conferida</h2>
+          <h2>A conta final não fecha</h2>
           <p class="texto">
-            <strong>Os números do governo batem?</strong> Os pequenos, sim. Os grandes não têm como conferir de fora.
+            <strong>Quanto o pacote economiza agora?</strong> Pelo cálculo preliminar do governo, as mudanças do Congresso baixaram o gasto a menos
+            de 2027 de {d.conta.antes} para uns {d.conta.agora}. Com os impostos novos, o pacote daria uns {d.conta.comImpostos}.
+          </p>
+          <p class="texto">
+            Mas, com os números que o próprio governo apresentou no anúncio, só o que saiu do texto já somava{" "}
+            <strong>{d.conta.saiu}</strong>: {d.conta.saiuEmendas} das emendas (dois terços dos R$ 17 bilhões que o governo previa, porque o corte caiu de 30% para 10%), {d.conta.saiuMerenda}{" "}
+            da merenda e {d.conta.saiuPartidario} do fundo partidário. O governo diz que a economia caiu {d.conta.caiu}. Sobra uma
+            diferença de {d.conta.diferenca} que não foi explicada.
           </p>
           <figure>
-            <figcaption>O que o governo disse para 2027 e o que dá para conferir nos números oficiais</figcaption>
-            <div class="rolar">
-              <table class="esq medidas">
-                <thead>
-                  <tr><th scope="col">Medida</th><th scope="col">O governo diz</th><th scope="col">Nos dados</th><th scope="col">Situação</th></tr>
-                </thead>
-                <tbody>
-                  {d.medidas.map((m) => (
-                    <tr>
-                      <th scope="row">{m.nome}{m.gatilho && <small>só com o freio ligado</small>}<small>{m.nota}</small></th>
-                      <td>{m.governo}</td>
-                      <td>{m.dados}</td>
-                      <td class:list={["forte", m.cor]}>{m.situacao}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <figcaption>Gasto a menos em 2027, em R$ bilhões</figcaption>
+            <div class="partes" role="img" aria-label={d.conta.barras.map((x) => `${x.rot}: R$ ${x.txt} bilhões`).join("; ")}>
+              {d.conta.barras.map((x) => (
+                <>
+                  <span>{x.rot}<small>{x.sub}</small></span>
+                  <div class="barra"><i class={x.cls} style={`width: ${(x.largura * 0.85).toFixed(1)}%`}></i><strong>{x.txt}</strong></div>
+                </>
+              ))}
             </div>
             <p class="nota">
-              Nos dados: projeto de orçamento de 2027 (Informativo das consultorias de orçamento do Congresso) e FNDE. As
-              receitas novas, {d.anunciado.receita}, dependem de o Congresso aprovar o projeto de lei, que também não foi
-              publicado.
+              A última barra tira do anúncio só o que saiu do texto, com os valores que o governo deu para cada item. Não conta o
+              que o Congresso pôs de novo, como o limite ao gasto com pessoal; o governo não disse quanto isso rende.
             </p>
           </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Emendas: quem fica com o dinheiro</h2>
           <p class="texto">
-            <strong>E os {d.anunciado.total} vão todos para as contas?</strong> Talvez não. Enquanto a dívida subir, metade da
-            economia de gasto pode ir para um fundo de investimento. Se for, o alívio nas contas fica em {d.anunciado.minimo}; se
-            não for, em {d.anunciado.maximo}.
+            <strong>O que mudou?</strong> O governo queria cortar 30% das emendas dos parlamentares nos anos de freio. O Senado
+            baixou para 10%, e a Câmara manteve. No projeto de 2027, as emendas somam {d.emendas.total}. O corte de 30% tiraria{" "}
+            {d.emendas.corteAnuncio}; o de 10% tira {d.emendas.corte}.
+          </p>
+          <p class="texto">
+            Na prática, os parlamentares ficam com uns <strong>{d.emendas.mantem} a mais</strong> para indicar. Uma parte fica
+            na saúde, porque o governo cumpre parte do mínimo da saúde com dinheiro de emendas: pela nossa conta, uns{" "}
+            {d.emendas.naSaude}. O resto, uns {d.emendas.foraSaude}, vai para o que cada parlamentar escolher.
+          </p>
+          <p class="texto">
+            E o texto diz que o corte vale só no ano do freio: no ano seguinte, a conta das emendas volta ao tamanho cheio.
           </p>
         </section>
 
         <section class="parte">
           <h2>Saúde: no mínimo, e com emenda dentro</h2>
           <p class="texto">
-            <strong>A saúde e a educação ficam de fora do corte?</strong> Elas têm um mínimo que a Constituição garante. Mas
-            mínimo não é folga. Em 2025 o governo gastou com saúde {d.saude.folga2025} acima do mínimo. No projeto de 2027,{" "}
+            <strong>A saúde e a educação ficam de fora do corte?</strong> Do corte no custeio, sim. Mas mínimo não é folga. Em
+            2025 o governo gastou com saúde {d.saude.folga2025} acima do mínimo. No projeto de 2027,{" "}
             <strong>a saúde está exatamente no mínimo</strong>: {d.saude.programado2027}. A educação está {d.educacao.folga2027}{" "}
             acima.
           </p>
           <p class="texto">
-            <strong>E o que as emendas têm a ver com isso?</strong> Metade das emendas individuais dos parlamentares tem de ir
-            para a saúde, e esse dinheiro conta para o mínimo. No projeto de 2027, são {d.emendas.saude} de emendas dentro da
-            saúde. Se o corte de 30% for igual em todas as emendas, a saúde perde até {d.emendas.corteSaude}.
-          </p>
-          <p class="texto">
-            Como a saúde está no mínimo, o governo teria de repor esse dinheiro com outro gasto. Aí a economia das emendas cai
-            de {d.emendas.corte} para uns <strong>{d.emendas.sobra}</strong>. A não ser que a proposta mude a regra das emendas
-            da saúde, o que só o texto vai dizer.
-          </p>
-          <figure>
-            <figcaption>Quanto o governo gasta acima do mínimo</figcaption>
-            <div class="rolar">
-              <table>
-                <thead>
-                  <tr><th scope="col"></th><th scope="col">2025, o que foi gasto</th><th scope="col">2027, o que está no projeto</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">Saúde</th><td>{d.saude.folga2025}</td><td class="forte ruim">nada</td></tr>
-                  <tr><th scope="row">Educação</th><td>{d.educacao.folga2025}</td><td class="forte">{d.educacao.folga2027}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="nota">
-              2025: Ministério da Fazenda e relatório do Ministério da Saúde (os dois números da saúde mudam conforme se conta o
-              que foi pago ou o que foi contratado). 2027: projeto de orçamento. Mínimo da saúde em 2027: {d.saude.minimo2027};
-              da educação: {d.educacao.minimo2027}.
-            </p>
-          </figure>
-        </section>
-
-        <section class="parte">
-          <h2>FUNDEB: a merenda muda de bolso</h2>
-          <p class="texto">
-            <strong>O que é o FUNDEB?</strong> É o fundo que paga a maior parte da escola pública, da creche ao ensino médio:
-            salário de professor, prédio, material. O dinheiro vem de impostos dos estados e das cidades. Onde ele não basta, nas
-            cidades e estados mais pobres, sobretudo no Norte e no Nordeste, o governo federal (a União) põe um dinheiro a mais. Esse dinheiro a mais se
-            chama complementação: foi de {d.fundeb.complementacao} em {d.fundeb.ano} e deve chegar a{" "}
-            {d.fundeb.complementacao2027} em 2027.
-          </p>
-          <p class="texto">
-            <strong>O que muda?</strong> Hoje a União paga a merenda e o ônibus escolar à parte, fora do FUNDEB, para todas as
-            escolas públicas do país, conforme o número de alunos. A merenda, sozinha, custou {d.fundeb.pnae} em {d.fundeb.pnaeAno}. A proposta
-            deixa a União pagar a merenda e o ônibus com a complementação: até {d.fundeb.maximo100}% do dinheiro a mais que ela
-            põe no FUNDEB poderia ir para isso. São uns {d.fundeb.merenda} por ano.
-          </p>
-          <p class="texto">
-            <strong>Na prática, o que muda para uma cidade pobre?</strong> Hoje ela recebe R$&nbsp;100 da União pelo FUNDEB e, além
-            disso, a merenda e o ônibus. Com a proposta, dos mesmos R$&nbsp;100, até R$&nbsp;{d.fundeb.maximo100} podem ir para merenda e
-            ônibus. Sobram ao menos R$&nbsp;{100 - d.fundeb.maximo100} para professor e escola.
-          </p>
-          <p class="texto">
-            <strong>"Não estamos tirando R$ 1 do FUNDEB", disse o governo.</strong> No tamanho, é verdade: o fundo continua igual.
-            O que muda é o que ele tem de pagar. E as cidades que não recebem complementação também têm merenda e ônibus: o texto
-            vai ter de dizer quem paga a delas.
-          </p>
-          <p class="texto">
-            <strong>Por que isso economiza?</strong> A União já é obrigada pela Constituição a pagar a complementação; a
-            merenda, ela pagava por fora. Se a merenda passa a sair da complementação, a União gasta {d.fundeb.merenda} a menos.
-            E como a merenda conta no limite de gasto e a complementação não, esses mesmos {d.fundeb.merenda} ajudam a caber no
-            limite menor. Para as cidades pobres, é corte: o mesmo dinheiro passa a pagar mais coisas.
-          </p>
-          <p class="texto">
-            Tem mais uma regra nova: {d.fundeb.integralPara}% de todo o FUNDEB, e não mais {d.fundeb.integralDe}%, teriam de ir
-            para escola em tempo integral: {d.fundeb.integral} com destino carimbado, segundo o governo, não dinheiro novo. Somando as duas, uns{" "}
-            <strong>{d.fundeb.fixo}</strong> do fundo passam a ter destino decidido em Brasília, em vez de cada rede escolher.
-            Hoje a lei da educação diz que merenda não conta como gasto de ensino; a proposta vai ter de mudar isso.
+            No projeto de 2027, são {d.emendas.saude} de emendas dentro da saúde. Se o corte de 10% for igual em todas as emendas,
+            a saúde perde até {d.emendas.corteSaude}, e o governo teria de repor com outro gasto. Aí a economia das emendas cai de{" "}
+            {d.emendas.corte} para uns <strong>{d.emendas.sobra}</strong>.
           </p>
         </section>
 
         <section class="parte">
-          <h2>BPC: o pente-fino com meta na Constituição</h2>
+          <h2>Campanhas: menos dinheiro público, doação de empresa de volta</h2>
+          <p class="texto">
+            <strong>O que muda no fundo eleitoral?</strong> Nos anos de freio, o texto limita o fundo eleitoral, o dinheiro
+            público das campanhas, a 70% do valor de 2026 corrigido pela inflação. O fundo de 2026 foi de {d.fundoEleitoral.dotacao};
+            30% são uns {d.fundoEleitoral.corte}. Como o fundo só existe em ano de eleição, o corte vale a partir de 2028, se o freio
+            estiver ligado.
+          </p>
+          <p class="texto">
+            <strong>E as empresas?</strong> O texto volta a permitir doação de empresas para campanhas, o que o Supremo tinha
+            proibido em 2015. O Senado tinha posto duas travas: as doações de empresas,
+            somadas, não podiam passar de 30% do fundo eleitoral, e só valeriam nos anos de freio. Na Câmara, um destaque de sete
+            partidos tirou as duas travas: {d.aprovado.tirado[0].sim} votos para manter, quando eram precisos 308. Pelo texto
+            aprovado, a doação de empresas é permitida em qualquer ano, sem limite para o total. As regras dependem de uma lei.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Escola, estados e cidades</h2>
+          <p class="texto">
+            <strong>E a merenda?</strong> O governo queria pagar a merenda e o ônibus escolar com até {d.fundeb.maximo100}% do
+            dinheiro que a União põe no Fundeb, o fundo da educação básica ({d.fundeb.complementacao2027} em 2027). Isso
+            economizaria uns {d.fundeb.merenda}. O Senado tirou: a merenda continua paga à parte, como hoje. A merenda sozinha
+            custou {d.fundeb.pnae} em {d.fundeb.pnaeAno}.
+          </p>
+          <p class="texto">
+            Ficou a regra de que estados e cidades ponham pelo menos {d.fundeb.integral}% do Fundeb em vagas de escola em tempo
+            integral, até atingir as metas do Plano Nacional de Educação. O governo fala em {d.fundeb.integralBi} com esse destino;
+            não é dinheiro novo.
+          </p>
+          <p class="texto">
+            O Senado também tinha posto um limite, até 2030, para os repasses da União aos fundos dos estados e das cidades (FPE e
+            FPM) e ao Fundeb, quando a arrecadação passasse do previsto. A Câmara tirou, por {d.aprovado.tirado[1].nao} votos a{" "}
+            {d.aprovado.tirado[1].sim}.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>BPC e INSS: a meta saiu, a revisão ficou</h2>
           <p class="texto">
             <strong>O que é o BPC?</strong> É um salário mínimo por mês, R$ {d.bpc.valor} em 2027, para idosos a partir de 65 anos
-            e pessoas com deficiência de família muito pobre. Não é aposentadoria: não precisa ter contribuído.
-          </p>
-          <p class="texto">
-            <strong>Por que o governo mira nele?</strong> Porque o gasto quase dobrou em quatro anos. Foi de {d.bpc.de2021} em 2021
-            para {d.bpc.ate2025} em 2025. O número de benefícios assistenciais cresceu {d.bpc.cresceu2124}% de 2021 a 2024.
+            e pessoas com deficiência de família muito pobre. Não é aposentadoria: não precisa ter contribuído. O gasto quase
+            dobrou em quatro anos.
           </p>
           <figure>
             <figcaption>Quanto o governo gastou com o BPC por ano, em R$ bilhões</figcaption>
@@ -332,31 +335,21 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
             <p class="nota">Resultado do Tesouro Nacional, valores de cada ano, sem descontar a inflação.</p>
           </figure>
           <p class="texto">
-            <strong>E já está freando?</strong> Em 2025, ano das regras novas de cadastro, o número de benefícios quase parou de crescer: subiu{" "}
+            <strong>O que o texto diz?</strong> No anúncio, o governo pôs uma meta de {d.bpc.meta} de economia no INSS e no BPC
+            dentro da Constituição. No texto aprovado não há valor: fica um programa permanente de revisão de benefícios, contra
+            fraude e pagamento indevido, e o projeto de orçamento passa a ter de trazer metas para ele. O mesmo programa vale para
+            os benefícios de imposto dados a empresas.
+          </p>
+          <p class="texto">
+            Na Justiça, a perícia passa a usar os mesmos critérios do INSS, o juiz que discordar do laudo do INSS tem de explicar
+            por quê, e o benefício é pago a partir da data do pedido ao INSS. O texto também deixa uma lei descontar certas
+            rendas e despesas na conta da renda que dá direito ao BPC.
+          </p>
+          <p class="texto">
+            <strong>E o número de benefícios?</strong> Em 2025, ano das regras novas de cadastro, quase parou de crescer: subiu{" "}
             {d.bpc.cresceu2025}%. Em 2026 voltou a subir: {d.bpc.cresceu2026}% até {d.bpc.ultimoMes}.
           </p>
-          <figure>
-            <figcaption>Benefícios assistenciais pagos, em milhões</figcaption>
-            <div class="rolar">
-              <table>
-                <thead><tr>{d.bpc.beneficios.map((x) => <th scope="col">{x.quando}</th>)}</tr></thead>
-                <tbody><tr>{d.bpc.beneficios.map((x) => <td class="forte">{x.milhoes}</td>)}</tr></tbody>
-              </table>
-            </div>
-            <p class="nota">Boletim Estatístico da Previdência Social. Inclui o BPC e a renda mensal vitalícia, que está acabando.</p>
-          </figure>
-          <p class="texto">
-            <strong>O que a proposta faz?</strong> Escreve na Constituição uma meta de economia no INSS e no BPC: {d.bpc.meta} em
-            2027, com combate a fraude, revisão de benefícios e menos valores atrasados pagos de uma vez. É só {d.bpc.parteInss}% do que o INSS gasta.
-            Mas, se viesse toda do BPC, seriam uns <strong>{d.bpc.metaBeneficios} benefícios cortados, 1 em cada {d.bpc.umEm}</strong>.
-            A meta mistura INSS e BPC, então isso é só para dar a escala.
-          </p>
-          <p class="texto">
-            O governo diz que a mesma linha de trabalho economizou {d.bpc.economia2026} em 2026. Esse número é a diferença entre o
-            que ele previu gastar no começo do ano e o que prevê agora. Quando a previsão inicial é alta, qualquer revisão parece
-            economia.
-          </p>
-          <h3>O que aconteceu nas outras vezes</h3>
+          <h3>O que aconteceu nas outras revisões</h3>
           <div class="rolar">
             <table class="esq">
               <thead><tr><th scope="col">Quando</th><th scope="col">O que se prometeu</th><th scope="col">O que se sabe</th></tr></thead>
@@ -371,100 +364,116 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section class="parte">
+          <h2>Precatórios: conferência e acordo com desconto</h2>
           <p class="texto">
-            <strong>Então pente-fino não funciona?</strong> Funciona para cancelar benefícios: em 2016–2018, quase 8 em cada 10
-            revisados foram cortados. O que não achamos foi a conta completa: quanto voltou pela Justiça, quanto custou o bônus
-            pago a quem revisa, e quantos tinham direito. Em 2025, a maior parte da economia esperada viria de cadastro
-            desatualizado, não de fraude comprovada.
+            <strong>O que são precatórios?</strong> São as dívidas que o governo perdeu na Justiça e tem de pagar. O projeto de
+            2027 prevê {d.precatorios.projeto} delas.
+          </p>
+          <p class="texto">
+            <strong>O que o texto diz?</strong> O governo pode pedir que um órgão do Conselho Nacional de Justiça confira um
+            precatório antes de ele entrar no orçamento; enquanto isso, ele não é pago. Os precatórios grandes passam por uma
+            câmara de conciliação, que oferece acordo com desconto mínimo, igual para todos da mesma faixa. E os pagamentos de
+            contratos de concessão saem da fila dos precatórios.
+          </p>
+          <p class="texto">
+            O governo disse, no anúncio, que a conferência economiza {d.precatorios.prometido} por ano: seria achar erro em R${" "}
+            {d.precatorios.de100} de cada R$ 100 de precatórios. Ele não mostrou de onde vem esse número. Se a conferência só
+            atrasar o pagamento, a dívida não some: vai para o ano seguinte.
           </p>
         </section>
 
         <section class="parte">
-          <h2>Precatórios: a conta pode só mudar de ano</h2>
+          <h2>Os impostos</h2>
           <p class="texto">
-            <strong>O que são precatórios?</strong> São as dívidas que o governo perdeu na Justiça e tem de pagar. O projeto de
-            2027 prevê {d.precatorios.projeto} delas, mais {d.precatorios.rpv} das pequenas. O governo quer que o Conselho Nacional
-            de Justiça confira cada uma antes de entrar no orçamento, e espera economizar {d.precatorios.prometido} por ano.
+            <strong>O que o projeto de lei faz?</strong> Três coisas, e o governo diz que rendem uns {d.aprovado.impostosBi} em
+            2027. O presidente ainda pode vetar partes.
           </p>
+          <ul class="limites">
+            {d.aprovado.impostos.map((i) => <li>{i[0].toUpperCase() + i.slice(1)}.</li>)}
+          </ul>
           <p class="texto">
-            Seria como achar erro em <strong>R$ {d.precatorios.de100} de cada R$ 100</strong> de precatórios. O governo não mostrou
-            de onde vem esse número. E os precatórios já ficam fora do limite de gasto: mesmo que a economia venha, ela não abre
-            espaço para o 1,8%. Se a conferência só atrasar o pagamento, a dívida não some: vai para o ano seguinte, corrigida.
+            A PEC mexe em mais dois pontos de imposto, só nos anos de freio: os benefícios de imposto dados a empresas e setores
+            ficam em 80% do que estava previsto, menos os que estão na própria Constituição, e fica proibido pagar as contribuições
+            da seguridade social, como a Cofins e a CSLL, com crédito de outro imposto federal. Quanto isso rende, o governo não disse.
           </p>
+        </section>
+
+        <section class="parte">
+          <h2>O que entrou e quase ninguém falou</h2>
+          <ul class="limites grande">
+            <li><strong>Salário nome a nome.</strong> Todo pagamento a quem trabalha para o governo, em qualquer Poder, vai ser publicado de forma individual, num portal nacional.</li>
+            <li><strong>Nada de piso novo até 2030.</strong> Fica proibido criar gasto mínimo obrigatório ou carimbar receita nova.</li>
+            <li><strong>Gasto novo com fonte.</strong> Lei que crie gasto obrigatório ou dê benefício de imposto tem de vir com a conta de três anos e com a compensação, salvo exceções; senão, é nula.</li>
+            <li><strong>Um fundo de investimentos.</strong> A União vai criar um fundo para infraestrutura, indústria e tecnologia, com dinheiro do orçamento e dentro do limite de gasto. As bancadas e as comissões do Congresso sugerem os investimentos.</li>
+            <li><strong>Um conselho fiscal.</strong> Os chefes dos três Poderes, do TCU, da Fazenda, do Planejamento, da AGU, da PGR e da Defensoria passam a acompanhar as contas.</li>
+            <li><strong>Choque de energia.</strong> Desconto de imposto dado para segurar o preço da energia por causa de conflito lá fora pode ser compensado com a receita extra que o mesmo choque trouxer.</li>
+          </ul>
         </section>
 
         <section class="parte">
           <h2>Os riscos</h2>
-          <p class="texto"><strong>O que pode dar errado?</strong> Seis coisas:</p>
           <ul class="limites grande">
             <li>
-              <strong>A economia não vir e o aperto cair no gasto livre.</strong> O limite menor é conta; {d.anunciado.incerto} da
-              economia não é. Sobra para obras, manutenção de estradas, universidades e pesquisa, que perderiam até {d.limite.cortePct}%.
+              <strong>A economia não vir e o aperto cair no gasto livre.</strong> O limite menor é conta; a economia que paga por
+              ele, não. Sobra para obras, manutenção de estradas, universidades e pesquisa.
             </li>
             <li>
-              <strong>Gente com direito perder o BPC.</strong> Com uma meta em reais na Constituição, a pressão é cumprir o número.
-              Quem mais sofre com papelada é o idoso sozinho, a pessoa com deficiência e quem mora longe de uma agência.
+              <strong>A saúde ficar abaixo do mínimo, ou a reposição comer a economia.</strong> Com a saúde no mínimo, cada real
+              de emenda cortada ali tem de ser reposto.
             </li>
             <li>
-              <strong>A saúde ficar abaixo do mínimo, ou a reposição comer a economia.</strong> Com a saúde no mínimo, cada real de
-              emenda cortada ali tem de ser reposto. Ou o corte é menor do que parece, ou a regra das emendas muda.
+              <strong>Dinheiro de empresa sem limite nas campanhas.</strong> O teto que o Senado pôs caiu, e a doação vale com ou
+              sem freio. O tamanho do efeito depende da lei que vai regular as doações.
             </li>
             <li>
-              <strong>As redes de ensino pobres ficarem com menos para professor.</strong> Até {d.fundeb.merenda} por ano saem da parte
-              do FUNDEB que vai só para elas.
-            </li>
-            <li>
-              <strong>O Congresso não aprovar a parte dele.</strong> As emendas são dos parlamentares, e os impostos novos dependem
-              de voto. No pacote de 2024, o Congresso tirou parte das regras do BPC, e a Fazenda baixou a economia esperada delas
-              pela metade.
-            </li>
-            <li>
-              <strong>O fundo de investimento ficar com metade.</strong> Se for usado, o alívio nas contas cai de {d.anunciado.maximo}{" "}
-              para {d.anunciado.minimo}.
+              <strong>Gente com direito perder benefício.</strong> A revisão do INSS e do BPC passa a ter metas no orçamento. Quem
+              mais sofre com papelada é o idoso sozinho, a pessoa com deficiência e quem mora longe de uma agência.
             </li>
           </ul>
         </section>
 
         <section class="parte">
-          <h2>Por que desconfiar, e o que o pacote tem de sólido</h2>
+          <h2>Por que desconfiar, e o que é sólido</h2>
           <p class="texto">
-            <strong>Por que desconfiar?</strong> Porque INSS e BPC, precatórios e benefícios dados pela Justiça, {d.anunciado.semConta}, são
-            números do governo sem a conta aberta. Porque, nos pentes-finos anteriores, não achamos a conta descontando o que
-            voltou pela Justiça. E
-            porque a economia de 2026 que serve de exemplo é uma diferença entre duas previsões, não um gasto que caiu.
+            <strong>Por que desconfiar?</strong> Porque o governo não publicou quanto rende cada corte, nem como a economia caiu
+            só {d.conta.caiu} se o que saiu do texto valia {d.conta.saiu}. E porque, nas revisões de benefício anteriores, não
+            achamos a conta descontando o que voltou pela Justiça.
           </p>
           <p class="texto">
             <strong>O que é sólido?</strong> O freio é ligado pela dívida, e não por escolha do governo de plantão. O corte no
-            limite, nas emendas e no fundo dos partidos confere com o projeto de orçamento.
+            limite confere com o projeto de orçamento. E o texto manda o orçamento mostrar quanto o gasto foi reduzido, com um
+            relatório a cada dois meses a partir de março.
           </p>
           <p class="texto">
             <strong>E os juros?</strong> O governo diz que, com o gasto sob controle, os juros vão cair. Isso não dá para
             conferir: é uma aposta, e depende do Banco Central. O que é conta é outra coisa: os juros são o maior gasto que fica
-            fora do limite, {d.juros} previstos para 2027, e quanto menos a dívida crescer, menor essa conta, mesmo com o juro
-            igual.
+            fora do limite, {d.juros} previstos para 2027.
           </p>
         </section>
 
         <section class="caixa">
           <h2>O que ainda não dá para dizer</h2>
           <ul class="limites">
-            <li><strong>Se as economias vão acontecer.</strong> INSS, BPC, Justiça e precatórios são estimativas do governo, sem cálculo publicado.</li>
-            <li><strong>O que é "custeio da máquina".</strong> O governo não deu o valor, e sem o texto não se sabe se inclui manutenção de estradas ou funcionamento de universidades.</li>
-            <li><strong>Quanto cada rede de ensino perde.</strong> Depende de como a merenda vai entrar no FUNDEB.</li>
-            <li><strong>Se o corte das emendas atinge a saúde.</strong> Supomos que o corte seja igual em todas as emendas; o texto pode mudar isso.</li>
-            <li><strong>Os números da saúde e da educação de 2025.</strong> Vêm de resumos do Ministério da Fazenda e do Ministério da Saúde: o relatório completo da União ainda não está na base do Tesouro.</li>
+            <li><strong>Quanto rende cada corte.</strong> Custeio, benefícios de imposto, pessoal, INSS e BPC, Justiça e precatórios: o governo não publicou a conta.</li>
+            <li><strong>O que é "custeio administrativo".</strong> Quem define é a lei de diretrizes do orçamento.</li>
+            <li><strong>Se o corte das emendas atinge a saúde.</strong> Supomos que o corte seja igual em todas as emendas.</li>
+            <li><strong>Como vão ser as doações de empresas.</strong> Depende de uma lei que ainda não existe.</li>
+            <li><strong>O texto final da Câmara.</strong> Usamos o texto do Senado menos os três trechos tirados; a versão final pode ter ajustes de redação.</li>
           </ul>
         </section>
 
         <section class="caixa clara">
-          <h2>O que conferir quando o texto sair</h2>
+          <h2>O que conferir a partir de agora</h2>
           <ol class="limites">
-            <li>O corte de 30% das emendas mexe na regra que manda metade das emendas individuais para a saúde?</li>
-            <li>O que entra em "custeio da máquina"?</li>
-            <li>Como a merenda passa a contar no FUNDEB? A parte da União continua indo só para as redes mais pobres?</li>
-            <li>A meta do INSS e do BPC tem algum limite, como valer só para fraude comprovada? O bônus pago por revisão continua?</li>
-            <li>O gatilho também autoriza cortar 20% dos benefícios de imposto. Esse corte alcança o imposto novo da reforma tributária?</li>
-            <li>Quem escolhe os projetos do fundo de investimento?</li>
+            <li>O texto promulgado é o que está aqui?</li>
+            <li>O que o presidente vetou no projeto dos impostos?</li>
+            <li>O orçamento de 2027 traz o quadro com a redução do gasto, como o texto manda? Quanto vem de cada corte?</li>
+            <li>O primeiro relatório de março mostra a economia acontecendo?</li>
+            <li>A lei das doações de empresas põe algum limite?</li>
+            <li>As metas da revisão do INSS e do BPC aparecem no orçamento? Em reais?</li>
           </ol>
         </section>
       </article>
@@ -485,13 +494,15 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
         <div class="lado">
           <p class="rotulo">Fontes</p>
           <ul>
-            <li><a href={d.coletiva.video}>Entrevista do governo</a>, 7 de dezembro de 2026: {d.coletiva.quem}.</li>
+            <li><a href={d.aprovado.textoSenado}>Texto da PEC 26/2026</a> enviado pelo Senado à Câmara, e a <a href={d.aprovado.tramitacao}>tramitação na Câmara</a>, com os destaques.</li>
+            <li><a href={d.coletiva.video}>Entrevista do governo</a>, 7 de dezembro de 2026.</li>
+            <li><a href={d.conta.fonte}>Agência O Globo</a>: o cálculo preliminar do governo depois das mudanças, 11 de dezembro.</li>
             <li><a href={d.fontes.ploa_2027}>Informativo das consultorias de orçamento</a> sobre o projeto de orçamento de 2027.</li>
-            <li>Tesouro Nacional: gasto com o BPC e com o FUNDEB por ano.</li>
+            <li><a href={d.fundoEleitoral.fonte}>TSE</a>: o fundo eleitoral de 2026.</li>
+            <li>Tesouro Nacional: gasto com o BPC e com o Fundeb por ano.</li>
             <li>Previdência Social: benefícios assistenciais pagos por mês.</li>
             <li>Banco Central: a dívida do governo.</li>
             <li><a href={d.fontes.pnae}>FNDE</a>: a merenda de {d.fundeb.pnaeAno}.</li>
-            <li>Saúde e educação de 2025: <a href={d.fontes.pisos_2025[1]}>Ministério da Saúde</a> e resumos do Ministério da Fazenda.</li>
             <li>Dados até {d.gatilho.ultimoMes}.</li>
           </ul>
         </div>
@@ -573,6 +584,7 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
   i.ruim { background: #a8461f; }
   .partes { display: grid; grid-template-columns: minmax(120px, 230px) minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 14px; color: var(--texto-2); }
   .partes .barra i { height: 20px; }
+  .partes span small { display: block; font-size: 12px; color: var(--texto-3); }
 
   .caixa { margin-top: 56px; padding: 24px; background: #efeadf; display: flex; flex-direction: column; gap: 14px; }
   .caixa h2 { font-size: 26px; }
@@ -603,7 +615,10 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
   /* a barra mais longa ocupa a largura toda; o valor dela fica no espaço da direita */
   .partes.anos .barra { padding-right: 52px; }
   table.medidas tbody th small, table.esq tbody th small { margin-top: 2px; }
-  table.medidas td:nth-child(2), table.medidas td:nth-child(3) { white-space: nowrap; }
+  table.medidas th[scope="row"] { width: 36%; }
+  table.medidas td:nth-child(2) { width: 22%; }
+  table.medidas td:nth-child(4) { width: 4.5em; text-align: right; }
+  table.medidas td { vertical-align: top; }
   .links { white-space: nowrap; font-size: 12px; }
   .links a { margin-right: 4px; }
   .caixa.clara { margin-top: 24px; background: transparent; border: 1px solid var(--regra); }
@@ -632,6 +647,5 @@ const LC200 = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp200.htm";
     .partes .barra { margin-bottom: 8px; }
     .partes.anos { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 8px; }
     .partes.anos .barra { margin-bottom: 0; }
-    table.medidas td:nth-child(2), table.medidas td:nth-child(3) { white-space: normal; }
   }
 </style>

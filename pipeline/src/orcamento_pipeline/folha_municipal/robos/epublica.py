@@ -21,7 +21,7 @@ Dois caminhos, conforme o link do PNTP:
    Só a "FOLHA NORMAL" (FN) entra; 13º, adiantamentos e folhas complementares ficam de fora.
    Se o site não for SIASP, mas tiver links para o portal e-Pública, o robô segue pelo caminho 1.
 
-Portais atrás de captcha (Balneário Camboriú usa o WAF da Amazon com desafio) ficam `sem-consulta`: nada de contornar.
+Portais atrás de captcha (Balneário Camboriú usa o WAF da Amazon com desafio) ficam `sem-consulta` até ter navegador real + CapSolver.
 """
 
 from __future__ import annotations

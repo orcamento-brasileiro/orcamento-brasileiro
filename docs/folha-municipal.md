@@ -25,9 +25,9 @@ Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-munic
 5. **Publicar** (`folha-municipal publicar`): junta os arquivos de todos os robôs e envia ao bucket público, numa pasta
    nova a cada vez (`b2://orcamento-brasileiro-dados/folha-municipal/<versão>/`); o endereço fica em `espelho.json`.
 
-Regras: não contornar captcha (fica para LAI ou para o Guilherme na mão) — a exceção é a IPM/Atende.Net, que resolve o
-Turnstile pelo CapSolver sem ação humana (carga à mão, ver "Feito"); ir devagar (uma chamada por vez em cada portal);
-guardar só os eleitos; nunca guardar CPF.
+Regras: ir devagar (uma chamada por vez em cada portal); guardar só os eleitos; nunca guardar CPF. Portal com captcha ou
+Cloudflare: usar navegador real (Playwright) e resolver o Turnstile/CAPTCHA (CapSolver) quando necessário. O CapSolver
+não resolve hCaptcha; nesse caso o Bright Data Browser API resolve (ver a seção da Centi, abaixo).
 
 ## Tamanho do desafio (mapa de 04/12/2026, PNTP 2026)
 
@@ -47,7 +47,8 @@ empresas diferentes ao mesmo tempo.
    `outra:cidade360.cloud`...). Abra três ou quatro links dessa empresa, de estados diferentes, de prefeitura e de Câmara.
 2. **Descubra como a página busca os dados.** Quase todo portal novo chama uma API JSON por baixo (veja as chamadas de
    rede no navegador). Procure: a lista dos meses, a lista dos cargos (ou um filtro por cargo) e a busca paginada.
-   Se o portal pedir captcha para consultar, pare: o órgão fica `sem-consulta` com o motivo, e nada de contornar.
+   Se o portal pedir captcha para consultar, o robô resolve com navegador real + CapSolver; sem isso, o órgão fica
+   `sem-consulta` com o motivo.
 3. **Crie `pipeline/src/orcamento_pipeline/folha_municipal/robos/<empresa>.py`** com:
    - `EMPRESAS = ("<valor da coluna empresa>", ...)`;
    - `coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]`, que devolve os eleitos dos últimos `meses` meses
@@ -66,22 +67,63 @@ empresas diferentes ao mesmo tempo.
 
 Regras de sempre: ir devagar (`--paralelo 4` no máximo, uma chamada por vez em cada portal); guardar só os eleitos
 (nome, cargo e valores são públicos: Lei 12.527/2011, art. 8º; STF, ARE 652.777); nunca pedir nem guardar CPF; não
-contornar captcha nem login; não mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR à parte).
+mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR à parte).
 
 ## Feito
 
 - **Betha** (04/12/2026): acesso anônimo igual ao do navegador, sem captcha. Acre: 34 de 35 órgãos coletados,
   2.400 linhas (12 meses). A Câmara de cada cidade mostra de 7 a 14 vereadores por mês. Falha: Acrelândia
   (prefeitura) só publica a "remuneração contratual", sem mês.
-- **IPM/Atende.Net** (05/12/2026): o relatório "Relação Funcionário x Salário" pede Cloudflare Turnstile e o token é
-  validado **contra o IP de quem resolveu**. O robô abre um Chromium headless (Playwright) por um proxy residencial
-  sticky da Floppydata e resolve o Turnstile no CapSolver **pelo mesmo proxy** (task `AntiTurnstileTask`), chamando o
-  callback do widget com o token; descobre a `action` (`rot_aca_processaDados`) na 1ª requisição e pede `registros=5000`
-  para trazer o mês inteiro. Se a WAF recusar, troca o `session-<id>` do proxy (novo IP) e refaz o órgão. A exceção à
-  regra do captcha foi decidida em 05/12/2026. Guarda só prefeito, vice e vereador. Rodar à mão, `--paralelo 1`:
+- **IPM/Atende.Net** (05/12/2026; direto em 10/12/2026): o relatório "Relação Funcionário x Salário" pede Cloudflare
+  Turnstile. O robô abre um Chromium headless (Playwright), resolve o Turnstile no CapSolver e chama o callback do
+  widget com o token; descobre a `action` (`rot_aca_processaDados`) na 1ª requisição e pede `registros=5000` para
+  trazer o mês inteiro. **O padrão agora é o proxy residencial compartilhado** (`IPM_USAR_PROXY` ligado): o Chromium
+  local e o CapSolver saem pelo mesmo IP (task `AntiTurnstileTask`), que é o que mais reduz "atividade incomum";
+  `IPM_USAR_PROXY=0` vai direto (ProxyLess), só para teste. Guarda só prefeito, vice e vereador. Rodar em lotes:
   `uv sync --project pipeline --extra atende`, `uv run --project pipeline playwright install chromium` e
-  `FLOPPY_API_KEY=... CAPSOLVER_API_KEY=... uv run --project pipeline folha-municipal coletar --robo ipm --uf MG --limite 3 --paralelo 1`.
-  Custo ~US$0,0012 por token (um por mês e órgão) mais o tráfego do proxy (de olho no saldo).
+  `CAPSOLVER_API_KEY=... uv run --project pipeline folha-municipal coletar --robo ipm --paralelo 1`.
+  Custo ~US$0,0012 por token (um por mês e órgão, só quando o portal pede).
+- **IPM no Cloud Browser (10/12/2026):** `IPM_BROWSER_NUVEM=1` usa o Chromium hospedado da Floppydata via CDP
+  (`POST /v2/browser/sessions` com proxy residencial BR, depois `connect_over_cdp`), sem browser nem servidor local;
+  sessões grátis, paga só o   tráfego do proxy. Só precisa de `FLOPPY_API_KEY` com saldo (a chave antiga estava com
+  0 GB). O CapSolver continua resolvendo o Turnstile (ProxyLess).
+- **IPM com o widget nativo (10/12/2026):** `IPM_CAPTCHA_NATIVO=1` deixa o Turnstile resolver sozinho no Chrome
+  (sem CapSolver e sem injetar token), de preferência com o Cloud Browser. No teste, Aurora e Balneário Arroio do
+  Silva coletaram com 0 "atividade incomum"; os erros que sobraram foram "não carregou" (proxy/portal). É o caminho
+  que deve virar o padrão.
+
+## Centi: Bright Data resolve o hCaptcha (11/12/2026)
+
+A busca da Centi (`POST /servidor/remuneracao`) exige hCaptcha. O sitekey é o mesmo nos 9 portais vivos:
+`75fe64cc-53ce-4838-ba1a-8130a498d7c4`. O token vai em dois lugares, como o navegador manda: no campo
+`h-captcha-response` e no cabeçalho `X-HCaptcha-Response`. Sem token, o servidor responde 403
+`{"success":false,"captcha":"necessario"}`; com token inválido, 403 `{"captcha":"invalido"}`. Mês sem folha
+publicada responde 400.
+
+O POST é form-urlencoded (`idorgao`, `mes`, `ano`, `nome`, `cargo`, `decreto`, `admissao`, `pagina`,
+`itensporpagina`) para a própria URL da tela e devolve o fragmento HTML da tabela (nome, cargo, bruto, líquido). O
+`?idorgao=N` do link escolhe o órgão; sem ele, o robô escolhe o option que casa com Câmara/Prefeitura (a Câmara de
+Itumbiara, por exemplo, tem link sem `idorgao` e o primeiro option é a prefeitura). O token do Centi vale ~1 min no
+servidor (o `/js/hcaptcha-helper.js` diz que o ticket de 1 min dispensa o token seguinte); passado isso, precisa de
+outro.
+
+**O CapSolver não resolve hCaptcha** (`ERROR_INVALID_TASK_DATA: We don't support this service`), então o `centi.py`
+usa o **Bright Data Browser API**:
+
+- `playwright.chromium.connect_over_cdp(BRIGHTDATA_BROWSER_WSS)` abre a tela no navegador remoto e espera o resolver
+  embutido do Bright Data (`Captcha.solve` via CDP é o fallback se o automático demorar);
+- a consulta é submetida pelo próprio formulário/JS da página (o handler jQuery põe o token e faz o AJAX), mês a mês,
+  não por POST cru;
+- a tabela vai a 1000 linhas por página e o robô percorre as páginas restantes;
+- se o ticket de 1 min vencer e o servidor devolver 403, o robô pede outro captcha ao Bright Data e repete o mês;
+- o caminho direto com `CENTI_HCAPTCHA_TOKEN` (token manual) continua disponível, sem navegador.
+
+Precisa de `BRIGHTDATA_BROWSER_WSS`, do grupo `atende` (playwright) e de `--paralelo 1` (uma sessão do Bright Data por
+vez; o navegador remoto demora ~30-90 s para resolver o hCaptcha).
+
+Testado em 11/12/2026 (novembro/2026, último mês publicado): Cachoeira Dourada/GO (Câmara) 9 linhas — 8 vereadores e
+o presidente da Câmara, R$ 6.601,27; Itumbiara/GO (Câmara) 13 linhas de VEREADOR (R$ 19,6-20,3 mil); Araguacema/TO
+(Prefeitura) prefeito R$ 15.000,00 e vice R$ 7.500,00. Dezembro/2026 ainda respondia 400 e foi pulado.
 
 ## Próximos passos
 
@@ -97,3 +139,5 @@ contornar captcha nem login; não mexer nos arquivos de outro robô nem no `orga
 7. Página no site: o custo do mandato na página de cada cidade e um placar nacional da cobertura.
 8. Onde guardar: o Acre deu 500 KB para 12 meses; o país inteiro passaria de 50 MB. O `politicos.csv` nacional vai
    para `data/` e o espelho (dados.orcamentobrasileiro.com.br), e o git fica só com o mapa e o estado.
+9. ~~Centi (9 órgãos)~~: fechado em 11/12/2026 com o Bright Data Browser API (ver a seção da Centi); rodar o robô
+   nos 9 órgãos com `--paralelo 1`.

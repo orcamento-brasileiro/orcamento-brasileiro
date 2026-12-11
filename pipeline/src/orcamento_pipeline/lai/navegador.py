@@ -48,7 +48,7 @@ def assentar(pagina, segundos: float = 10) -> None:
 
 
 def esperar_pessoa(motivo: str) -> None:
-    """Para e espera a pessoa fazer algo no navegador (login, CAPTCHA). O script nunca resolve nem contorna isso."""
+    """Para e espera a pessoa fazer algo no navegador (login, CAPTCHA). O script aguarda a ação humana."""
     if ENSAIO:
         print(f"  (ensaio) pausa: {motivo}")
         return

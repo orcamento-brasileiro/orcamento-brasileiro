@@ -5,7 +5,7 @@ que o PNTP nem avaliou. A coluna `foco_final` marca as que nenhum robô vai reso
 captcha, fora do ar...): essas pedem trabalho à mão, LAI ou outra fonte. As de `foco_final = nao` só esperam o robô
 da empresa delas.
 
-A coluna `bloqueio` separa os órgãos que publicam a folha, mas atrás de uma barreira que os robôs não contornam
+A coluna `bloqueio` separa os órgãos que publicam a folha, mas atrás de uma barreira que o robô ainda não venceu
 (pedido de 06/12/2026): `cpf` (pede o CPF de quem consulta), `captcha`, `login`, `anti-robo` (desafio do Cloudflare e
 parecidos) e `token` (a página só responde com um token de sessão ou de aplicativo). Ela sai do motivo que o robô
 gravou. Esses órgãos vão também para `bloqueados.csv`, com o link, para o trabalho à mão; os do IPM ficam fora dessa

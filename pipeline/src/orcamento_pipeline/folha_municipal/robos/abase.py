@@ -44,7 +44,7 @@ SITUACAO_GESPAM = {1: "Ativo", 2: "Afastado", 3: "Exonerado"}
 
 
 class Recusa(ConnectionError):
-    """A API pediu captcha (429/403): parar, sem contornar."""
+    """A API pediu captcha (429/403): parar esta coleta e tentar de novo com navegador/CapSolver."""
 
 
 class ForaDoAr(ConnectionError):
@@ -67,7 +67,7 @@ class Abase:
 
     def _chamar(self, caminho: str, params: dict, form: dict | None, post: bool) -> dict:
         if _RECUSADO.is_set():
-            raise Recusa("Abase: a API já pediu captcha nesta coleta; parado sem contornar")
+            raise Recusa("Abase: a API já pediu captcha nesta coleta; parado para nova tentativa com navegador/CapSolver")
         url = API + caminho + "?" + urllib.parse.urlencode(params)
         h = {"User-Agent": UA, "Accept": "application/json", "Origin": PORTAL.rstrip("/"), "Referer": PORTAL}
         dados = None

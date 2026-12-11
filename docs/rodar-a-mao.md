@@ -36,8 +36,8 @@ PR. A publicação seguinte põe no ar.
 
 ### Regras para quem roda (pessoa ou Claude)
 
-- **Captcha:** quem resolve é o Guilherme, no navegador. Um Claude para, avisa e diz qual página abrir. Ninguém
-  contorna o captcha (troca de endereço, de navegador falso etc.).
+- **Captcha:** nos robôs de folha municipal, usar navegador real (Playwright) e CapSolver (como o `robos/ipm.py`). Nas
+  cargas de LAI, quem resolve é o Guilherme, no navegador; um Claude para, avisa e diz qual página abrir.
 - **"Só responde do Brasil":** rodar de uma máquina no Brasil. A máquina de casa que já roda o CE, o AL e o PI (ver
   `.github/scripts/fora-do-github/`) serve. Não usar proxy.
 - **Bucket B2:** enviar ao bucket público (`uv run espelho`) é publicar. Um Claude pede o OK do Guilherme antes.

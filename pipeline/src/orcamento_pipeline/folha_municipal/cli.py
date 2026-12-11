@@ -25,16 +25,40 @@ def estado_base() -> dict:
 
 
 def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: int | None,
-            municipios: set[str] | None = None) -> None:
+            municipios: set[str] | None = None, so_falhas: bool = False,
+            pular_coletados: bool = False, manter_historico: bool = False,
+            evitar_erros: bool = False, orgaos_filtro: set[str] | None = None) -> None:
     robo = robos.carregar()[nome]
+    # 1º mês da janela pedida: com --manter-historico, os meses anteriores a ele ficam no politicos/<robô>.csv
+    hoje = date.today()
+    n = hoje.year * 12 + hoje.month - 1 - (meses - 1)
+    desde = f"{n // 12}-{n % 12 + 1:02d}" if manter_historico else None
+    arq = estado_do_robo(nome)
+    est = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_csv(arq)}
+
+    def vale(o):
+        situacao = (est.get(chave_orgao(o["uf"], o["municipio"], o["orgao"])) or {}).get("situacao", "")
+        if so_falhas and situacao != "erro":
+            return False
+        if pular_coletados and situacao == "coletado":
+            return False
+        if evitar_erros and situacao == "erro":
+            return False
+        return True
+
     orgaos = [o for o in ler_csv(ORGAOS) if o["empresa"] in robo.EMPRESAS and o["link"]
-              and (not ufs or o["uf"] in ufs) and (not municipios or o["municipio"] in municipios)]
+              and (not ufs or o["uf"] in ufs) and (not municipios or o["municipio"] in municipios)
+              and (not orgaos_filtro or o["orgao"] in orgaos_filtro) and vale(o)]
     if limite:
         orgaos = orgaos[:limite]
     print(f"{nome}: {len(orgaos)} órgãos", flush=True)
-    arq = estado_do_robo(nome)
-    est = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_csv(arq)}
     novas, refeitos = [], set()
+
+    def despejar():
+        nonlocal novas, refeitos
+        if refeitos:
+            juntar_politicos(nome, novas, refeitos, desde)
+            novas, refeitos = [], set()
 
     def um(o):
         try:
@@ -62,10 +86,11 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
                 refeitos.add(k)
             print(f"[{i}/{len(orgaos)}] {o['uf']} {o['municipio']} ({o['orgao']}): {e['situacao']}"
                   f" {len(linhas)} linhas {e['erro'][:80]}", flush=True)
-            if i % 50 == 0:  # grava de tempos em tempos: uma coleta longa interrompida não perde tudo
+            if i % 10 == 0:  # grava de tempos em tempos: uma coleta longa interrompida não perde tudo
+                despejar()
                 gravar_csv(arq, sorted(est.values(), key=lambda r: (r["uf"], r["municipio"], r["orgao"])),
                            CAMPOS_ESTADO)
-    total = juntar_politicos(nome, novas, refeitos)
+    total = juntar_politicos(nome, novas, refeitos, desde)
     gravar_csv(arq, sorted(est.values(), key=lambda r: (r["uf"], r["municipio"], r["orgao"])), CAMPOS_ESTADO)
     print(f"politicos/{nome}.csv: {total} linhas; estado/{nome}.csv atualizado")
     situacao = Counter(r["situacao"] for r in est.values())
@@ -99,6 +124,15 @@ def main() -> None:
     c.add_argument("--meses", type=int, default=12)
     c.add_argument("--paralelo", type=int, default=4)
     c.add_argument("--limite", type=int)
+    c.add_argument("--so-falhas", action="store_true",
+                   help="só os órgãos que estão como 'erro' no estado atual")
+    c.add_argument("--pular-coletados", action="store_true",
+                   help="não repetir órgãos já 'coletado'")
+    c.add_argument("--manter-historico", action="store_true",
+                   help="guarda os meses mais antigos que a janela de --meses (a coleta mensal)")
+    c.add_argument("--evitar-erros", action="store_true",
+                   help="pula órgãos que estão como 'erro' (deixa para o --so-falhas depois)")
+    c.add_argument("--orgao", nargs="*", choices=["prefeitura", "camara"])
     e = sub.add_parser("estado", help="situação dos órgãos")
     e.add_argument("--uf", nargs="*")
     sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
@@ -109,7 +143,9 @@ def main() -> None:
     if a.cmd == "mapa":
         mapa.main(a.ano, ufs, a.visitar)
     elif a.cmd == "coletar":
-        coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None)
+        coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None,
+                a.so_falhas, a.pular_coletados, a.manter_historico, a.evitar_erros,
+                set(a.orgao) if a.orgao else None)
     elif a.cmd == "estado":
         estado(ufs)
     elif a.cmd == "pendentes":

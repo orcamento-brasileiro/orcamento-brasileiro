@@ -74,7 +74,7 @@ def destino(base: str, s: Sessao) -> str:
         raise ConnectionError(f"{base}/transparencia: {st}")
     pagina = corpo.decode("utf-8", "replace")
     if "lsrecaptcha" in pagina or "grecaptcha.execute" in pagina:
-        raise SemConsulta(f"{base} abre com verificação anti-robô (\"Bot Verification\", reCAPTCHA); não contornada")
+        raise SemConsulta(f"{base} abre com verificação anti-robô (\"Bot Verification\", reCAPTCHA); precisa de navegador real + CapSolver")
     url = destino_da_pagina(pagina, base)
     if not url:
         raise SemConsulta(f"{base}/transparencia não leva a um portal da transparência")

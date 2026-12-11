@@ -19,7 +19,7 @@ O portal publica só o total pago no mês, sem separar folhas: dezembro traz o 1
 e o mês de férias traz o terço. A outra API (`/pessoal?exercicio&periodo`, por rubrica) também não diz a folha e traz
 CPF; o robô não a usa.
 A Prefeitura de Vitória usa o mesmo sistema, mas a página responde com o desafio anti-robô F5 (TSPD) a quem não roda
-JavaScript: o robô não contorna e devolve sem-consulta.
+JavaScript: precisa de navegador real; sem isso, devolve sem-consulta.
 """
 
 from __future__ import annotations
@@ -187,7 +187,7 @@ class Portal:
         if "aspnetForm" not in pag:
             if re.search(r"TSPD|window\[\"bobcmn\"\]|/TSbd/", pag):
                 raise SemConsulta("o portal responde com o desafio anti-robô F5 (TSPD) a quem não roda JavaScript: "
-                                  "não contornar")
+                                  "precisa de navegador real")
             raise ConnectionError(f"{self.link}: {st}, sem o formulário da folha")
         self.api = ler_api(pag)
         self.api_ok = bool(self.api)

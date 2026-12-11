@@ -7,8 +7,8 @@ prefeitura, 2 a Câmara). O Cabo de Santo Agostinho usa o mesmo sistema no domí
 Em 05/12/2026 todos esses endereços, em qualquer caminho (página inicial, `/api/`, a página de remuneração),
 respondiam 403 com o desafio anti-robô da Cloudflare ("Just a moment...", cabeçalho `cf-mitigated: challenge`), que
 só passa executando o JavaScript do desafio num navegador. Isso vale para o cliente HTTP do Python e para o curl,
-com o mesmo user-agent. Só o `robots.txt` abre. O robô não contorna o desafio: o órgão fica `sem-consulta` com o
-motivo.
+com o mesmo user-agent. Só o `robots.txt` abre. Com navegador real (Playwright) o desafio pode ser vencido; sem isso,
+o órgão fica `sem-consulta` com o motivo.
 
 Se um dia o portal abrir sem o desafio, o robô não sabe ler a página (nunca foi vista): devolve `erro` com esse
 aviso, para alguém olhar a página e ensinar o robô.
@@ -22,7 +22,7 @@ from ._mensal import Sessao
 
 EMPRESAS = ("outra:transparenciamunicipal.online",)
 DESAFIO = ("desafio anti-robô da Cloudflare ('Just a moment...', 403) em todo o portal; só passa com o JavaScript "
-           "do desafio num navegador, e o robô não o contorna")
+           "do desafio num navegador real (Playwright)")
 
 # Marcas da página de desafio ou de bloqueio da Cloudflare.
 _MARCAS = (b"Just a moment", b"_cf_chl_opt", b"challenge-platform", b"cf-challenge", b"Attention Required",

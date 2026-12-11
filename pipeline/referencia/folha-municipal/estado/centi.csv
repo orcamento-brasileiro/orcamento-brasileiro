@@ -1,14 +1,20 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
-BA,Itaguaçu da Bahia,prefeitura,2915353,outra:centi.com.br,sem-consulta,,,,0,,link fora da Centi: https://itaguacudabahia.ba.gov.br/,2026-12-05,https://itaguacudabahia.ba.gov.br/
-BA,Xique-Xique,camara,2933604,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://ba.centi.com.br/servidor/remuneracao dá 404),2026-12-05,http://ba.centi.com.br/camaraxiquexique/portalservicos/#/login
-GO,Cachoeira Dourada,camara,5204250,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://cachoeiradourada.centi.com.br/servidor/remuneracao?idorgao=11
-GO,Itumbiara,camara,5211503,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://camaraitumbiara.centi.com.br/servidor/remuneracao
-GO,Matrinchã,camara,5212956,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://camaramatrincha.centi.com.br/servidor/remuneracao dá 404),2026-12-05,https://camaramatrincha.centi.com.br/servidor/remuneracao
-GO,São Domingos,camara,5219803,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://camarasaodomingos.centi.com.br/servidor/remuneracao dá 404),2026-12-05,https://camarasaodomingos.centi.com.br/servidor/remuneracao
-MT,Alto Boa Vista,camara,5100359,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://camaraaltoboavista.centi.com.br/servidor/remuneracao
-MT,Alto Boa Vista,prefeitura,5100359,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://altoboavista.centi.com.br/servidor/remuneracao
-MT,Luciara,camara,5105309,outra:centi.com.br,erro,,,,0,,ConnectionError: https://camaraluciara.centi.com.br/servidor/remuneracao: 500 (o portal da Centi está fora do ar),2026-12-06,https://camaraluciara.centi.com.br/servidor/remuneracao
-MT,Nova Lacerda,camara,5106182,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://camaranovalacerda.centi.com.br/servidor/remuneracao
+BA,Itaguaçu da Bahia,prefeitura,2915353,outra:centi.com.br,sem-consulta,,,,0,,link fora da Centi: https://itaguacudabahia.ba.gov.br/,2026-12-11,https://itaguacudabahia.ba.gov.br/
+BA,Xique-Xique,camara,2933604,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://ba.centi.com.br/servidor/remuneracao dá 404),2026-12-11,http://ba.centi.com.br/camaraxiquexique/portalservicos/#/login
+GO,Cachoeira Dourada,camara,5204250,outra:centi.com.br,coletado,https://cachoeiradourada.centi.com.br/servidor/remuneracao?idorgao=11,2026-11,2,18,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-11,https://cachoeiradourada.centi.com.br/servidor/remuneracao?idorgao=11
+GO,Itumbiara,camara,5211503,outra:centi.com.br,coletado,https://camaraitumbiara.centi.com.br/servidor/remuneracao,2026-11,2,25,VEREADOR,,2026-12-11,https://camaraitumbiara.centi.com.br/servidor/remuneracao
+GO,Matrinchã,camara,5212956,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://camaramatrincha.centi.com.br/servidor/remuneracao dá 404),2026-12-11,https://camaramatrincha.centi.com.br/servidor/remuneracao
+GO,São Domingos,camara,5219803,outra:centi.com.br,sem-consulta,,,,0,,o portal da Centi não tem a tela de remuneração (https://camarasaodomingos.centi.com.br/servidor/remuneracao dá 404),2026-12-11,https://camarasaodomingos.centi.com.br/servidor/remuneracao
+MT,Alto Boa Vista,camara,5100359,outra:centi.com.br,erro,,,,0,,_FalhaTransitoria: não consegui depois de 3 tentativas: o Bright Data não resolveu o hCaptcha (solve_failed),2026-12-11,https://camaraaltoboavista.centi.com.br/servidor/remuneracao
+MT,Alto Boa Vista,prefeitura,5100359,outra:centi.com.br,sem-eleitos,https://altoboavista.centi.com.br/servidor/remuneracao,,0,0,,,2026-12-11,https://altoboavista.centi.com.br/servidor/remuneracao
+MT,Luciara,camara,5105309,outra:centi.com.br,erro,,,,0,,"Error: Page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://camaraluciara.centi.com.br/servidor/remuneracao
+Call log:
+  - navigating to ""https://camaraluciara.centi.com.br/servidor/remuneracao"", waiting until ""domcontentloaded""
+",2026-12-11,https://camaraluciara.centi.com.br/servidor/remuneracao
+MT,Nova Lacerda,camara,5106182,outra:centi.com.br,erro,,,,0,,"Error: Page.goto: net::ERR_TIMED_OUT at https://camaranovalacerda.centi.com.br/servidor/remuneracao
+Call log:
+  - navigating to ""https://camaranovalacerda.centi.com.br/servidor/remuneracao"", waiting until ""domcontentloaded""
+",2026-12-11,https://camaranovalacerda.centi.com.br/servidor/remuneracao
 MT,São Félix do Araguaia,prefeitura,5107859,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://saofelixdoaraguaia.centi.com.br/servidor/remuneracao
 MT,São José do Xingu,camara,5107354,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://camarasaojosedoxingu.centi.com.br/servidor/remuneracao
 TO,Araguacema,prefeitura,1701903,outra:centi.com.br,sem-consulta,,,,0,,a busca de remuneração da Centi pede hCaptcha (o servidor recusa a busca sem ele),2026-12-05,https://araguacema.centi.com.br/servidor/remuneracao

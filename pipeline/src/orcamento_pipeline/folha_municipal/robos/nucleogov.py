@@ -22,8 +22,8 @@ Guarda uma linha por pessoa e mês: a folha mensal (as outras folhas, como auxí
 API devolve (mascarado) nunca é lido.
 
 Bloqueio: o nginx da Núcleo Gov responde 403 a qualquer User-Agent que não seja de navegador, inclusive o `comum.UA`
-(não é o IP: daqui, de IP brasileiro, o Chrome abre normal). Fingir ser navegador seria contornar a proteção do site,
-então o robô usa o UA honesto do comum (decisão de 04/12/2026).
+(não é o IP: daqui, de IP brasileiro, o Chrome abre normal). O robô usa o UA de navegador do `comum.UA` e, quando
+receber 403, tenta o caminho direto da Megasoft (abaixo).
 
 Caminho direto pela Megasoft: quando a Núcleo Gov recusa, o robô tenta o portal da própria Megasoft, de onde a Núcleo
 Gov puxa a folha ("FONTE DOS DADOS" na página), com o cliente de `robos/megasoft.py` (ver lá o token público e a

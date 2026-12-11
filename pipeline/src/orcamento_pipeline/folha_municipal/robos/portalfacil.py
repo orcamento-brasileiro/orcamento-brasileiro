@@ -4,8 +4,10 @@ Há três jeitos de o órgão aparecer no mapa, e o robô trata os três:
 - domínio próprio (`www.<cidade>.mg.gov.br/servidores-por-nomes`, `empresa = portal-facil`): o portal ASP.NET de
   sempre, aberto, sem captcha;
 - `<órgão>portaltransparencia.portalfacil.com.br` ou `<órgão>tp.portalfacil.com.br` (`outra:portalfacil.com.br`):
-  o mesmo portal, mas atrás de um desafio da Cloudflare ("Just a moment...", 403) que pede um navegador de verdade.
-  Não contornamos: o órgão fica `sem-consulta` com o motivo;
+  o mesmo portal, mas atrás de um desafio da Cloudflare ("Just a moment...", 403) que derruba o cliente HTTP. Nesse
+  caso o robô abre a página no **Bright Data Scraping Browser** (Playwright via CDP, `BRIGHTDATA_BROWSER_WSS`) e faz
+  as chamadas da API **dentro da página** (`fetch`), no mesmo IP e com os cookies (`cf_clearance`) da sessão; sem o
+  Bright Data configurado, fica `sem-consulta`;
 - a versão nova (Next.js, `/transparencia/servidores-por-nomes/`, dados por GraphQL com chave do cliente): ainda sem
   robô, fica `sem-consulta`.
 
@@ -28,6 +30,7 @@ from __future__ import annotations
 
 import http.cookiejar
 import json
+import os
 import re
 import time
 import urllib.error
@@ -79,6 +82,85 @@ class Sessao(Http):
                 erro = e
             time.sleep(2 * (i + 1))
         raise ConnectionError(f"{url}: {erro}")
+
+
+DESAFIO = re.compile(rb"Just a moment|Um momento|challenge-platform|cf_chl|verifica\xc3\xa7\xc3\xa3o de seguran|"
+                     rb"security verification|checking your browser", re.I)
+# O `fetch` roda na própria página do portal: mesma origem (os cookies vão junto) e o mesmo IP do browser.
+FETCH = """
+async (pedido) => {
+    const opcoes = {method: pedido.metodo, credentials: 'include', headers: pedido.cabecalhos || {}};
+    if (pedido.corpo !== null && pedido.corpo !== undefined) opcoes.body = pedido.corpo;
+    const r = await fetch(pedido.url, opcoes);
+    return {status: r.status, texto: await r.text()};
+}
+"""
+
+
+class SessaoBrightData:
+    """O `Http` pelos olhos do Bright Data Scraping Browser: navega até a página (passa a Cloudflare) e faz cada
+    chamada com `fetch` dentro dela — mesmo IP, mesmos cookies e mesma sessão do desafio."""
+
+    def __init__(self, wss: str):
+        from playwright.sync_api import sync_playwright
+
+        self.pausa, self.tentativas, self.tempo = 0.4, 3, 120
+        self._ultima = 0.0
+        self._pw = sync_playwright().start()
+        self._br = self._pw.chromium.connect_over_cdp(wss)
+        self._ctx = self._br.contexts[0] if self._br.contexts else self._br.new_context()
+        self._page = self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page()
+        self._page.set_default_timeout(self.tempo * 1000)
+
+    def navegar(self, url: str) -> None:
+        """Abre `url` e espera o desafio da Cloudflare cair (o Bright Data o resolve sozinho, ~20-25 s)."""
+        self._page.goto(url, wait_until="domcontentloaded", timeout=self.tempo * 1000)
+        prazo = time.monotonic() + self.tempo
+        while time.monotonic() < prazo:
+            try:
+                titulo = self._page.title() or ""
+                corpo = self._page.inner_text("body")
+            except Exception:  # noqa: BLE001 — a página recarregou no meio da verificação
+                self._page.wait_for_timeout(1000)
+                continue
+            if not _desafio((titulo + "\n" + corpo).encode("utf-8")):
+                return
+            self._page.wait_for_timeout(1000)
+        raise SemConsulta("a Cloudflare não liberou a navegação do Portal Fácil via Bright Data")
+
+    def chamar(self, url: str, corpo=None, cabecalhos: dict | None = None) -> tuple[int, bytes]:
+        espera = self.pausa - (time.monotonic() - self._ultima)
+        if espera > 0:
+            time.sleep(espera)
+        self._ultima = time.monotonic()
+        h = {"Accept": "application/json"} | (cabecalhos or {})
+        if corpo is not None:
+            h["Content-Type"] = "application/json; charset=utf-8"
+        pedido = {"url": url, "metodo": "POST" if corpo is not None else "GET",
+                  "corpo": json.dumps(corpo) if corpo is not None else None, "cabecalhos": h}
+        erro = None
+        for i in range(self.tentativas):
+            try:
+                r = self._page.evaluate(FETCH, pedido)
+                return int(r["status"]), str(r["texto"]).encode("utf-8")
+            except Exception as e:  # noqa: BLE001 — página ocupada/recarregando: tenta de novo
+                erro = e
+            time.sleep(1.5 * (i + 1))
+        raise ConnectionError(f"Bright Data {url}: {erro}")
+
+    def fechar(self) -> None:
+        try:
+            self._br.close()
+        except Exception:  # noqa: BLE001 — encerrar é melhor-esforço
+            pass
+        try:
+            self._pw.stop()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _desafio(corpo: bytes) -> bool:
+    return bool(DESAFIO.search(corpo or b""))
 
 
 def _texto(corpo: bytes) -> str:
@@ -172,16 +254,34 @@ class PortalFacil:
     def __init__(self, base: str, http: Http | None = None):
         self.base, self.http = base.rstrip("/"), http or Sessao()
 
+    def fechar(self) -> None:
+        """Encerra a sessão do Bright Data, quando ela foi aberta."""
+        if isinstance(self.http, SessaoBrightData):
+            self.http.fechar()
+
+    def _pegar(self, url: str) -> tuple[int, bytes]:
+        """GET na página; se a Cloudflare derrubar o cliente HTTP, refaz pelo Bright Data (e continua nele)."""
+        st, corpo = self.http.chamar(url, cabecalhos={"Accept": "text/html"})
+        if isinstance(self.http, SessaoBrightData):
+            return st, corpo
+        if (st == 403 or _desafio(corpo)) and os.environ.get("BRIGHTDATA_BROWSER_WSS", "").strip():
+            print("    portalfacil: Cloudflare; abrindo pelo Bright Data Scraping Browser", flush=True)
+            self.http = SessaoBrightData(os.environ["BRIGHTDATA_BROWSER_WSS"].strip())
+            self.http.navegar(url)
+            st, corpo = self.http.chamar(url, cabecalhos={"Accept": "text/html"})
+        return st, corpo
+
     def abrir(self, link: str = "") -> None:
         """Abre a página dos servidores (dá o cookie) e diz se é o portal que o robô sabe ler."""
-        st, corpo = self.http.chamar(self.base + "/servidores-por-cargos", cabecalhos={"Accept": "text/html"})
+        st, corpo = self._pegar(self.base + "/servidores-por-cargos")
         if st == 404 and link and link.rstrip("/") != self.base:
-            _, corpo_link = self.http.chamar(link, cabecalhos={"Accept": "text/html"})
+            st, corpo_link = self._pegar(link)
             if b"/_next/static/" in corpo_link:
                 corpo = corpo_link
         if st == 403:
-            if b"Just a moment" in corpo or b"challenge-platform" in corpo or b"cf_chl" in corpo:
-                raise SemConsulta("a Cloudflare pede verificação de navegador (403 'Just a moment'); não contornado")
+            if _desafio(corpo):
+                raise SemConsulta("a Cloudflare pede verificação de navegador (403) e o Bright Data não resolveu; "
+                                  "defina BRIGHTDATA_BROWSER_WSS")
             raise SemConsulta("o portal recusa o robô (403)")
         if b"/_next/static/" in corpo and b"/ajaxpro/" not in corpo:   # o ASP.NET antigo carrega o ajaxpro
             raise SemConsulta("versão nova do Portal Fácil (Next.js e GraphQL com chave do cliente), ainda sem robô")
@@ -259,7 +359,16 @@ class PortalFacil:
 
 def coletar(orgao: dict, meses: int, p: PortalFacil | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
+    criado = p is None
     p = p or PortalFacil(base_do_link(orgao["link"]))
+    try:
+        return _coletar(orgao, meses, p)
+    finally:
+        if criado:
+            p.fechar()
+
+
+def _coletar(orgao: dict, meses: int, p: PortalFacil) -> tuple[list[Linha], dict]:
     p.abrir(orgao["link"])
     q = urllib.parse.parse_qs(urllib.parse.urlsplit(orgao["link"]).query)
     ent = p.entidade(orgao["orgao"], (q.get("idEntidade") or [None])[0])

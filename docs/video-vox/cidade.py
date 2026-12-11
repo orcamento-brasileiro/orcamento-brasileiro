@@ -451,11 +451,13 @@ def roteiro(d):
     h = Frase("h")
     h.t("E você, dividiria esse dinheiro de outro jeito?")
     h.t("Deixa nos comentários.")
-    # o site no fim, falado e na tela: o vídeo também vai para outras redes, onde "segue a página" não serve (11/12)
-    h.t("E veja os números da sua cidade no orçamento brasileiro ponto com ponto bê erre.",
-        "E veja os números da sua cidade em orcamentobrasileiro.com.br")
+    # os dois convites, falados e na tela: seguir a página e ver o site (o vídeo vai também para outras redes; 11/12)
+    h.t("Segue a página para ver a próxima cidade.")
+    h.t("E veja os números da sua no orçamento brasileiro ponto com ponto bê erre.",
+        "E veja os números da sua em orcamentobrasileiro.com.br")
     M["hDividiria"], M["hDinheiro"], M["hDe"] = h.m(0, "dividiria"), h.m(0, "dinheiro"), h.m(0, "de")
-    M["hDeixa"], M["hComentarios"], M["hSegue"], M["hPagina"] = h.m(1, "Deixa"), h.m(1, "comentários."), h.m(2, "veja"), h.m(2, "orcamentobrasileiro.com.br")
+    M["hDeixa"], M["hComentarios"] = h.m(1, "Deixa"), h.m(1, "comentários.")
+    M["hSegue"], M["hProxima"], M["hVeja"], M["hPagina"] = h.m(2, "Segue"), h.m(2, "próxima"), h.m(3, "veja"), h.m(3, "orcamentobrasileiro.com.br")
     F.append(h)
 
     # as fronteiras entre as frases (as que a cidade não tem somem: o corte vai direto para a seguinte)

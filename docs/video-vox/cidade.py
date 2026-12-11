@@ -494,6 +494,10 @@ def wikidata(ibge):
     return ll, imgs
 
 
+# antigas sedes que o OpenStreetMap ainda marca como prefeitura
+PREF_ANTIGA = {"paço da liberdade"}  # Manaus: hoje Museu da Cidade
+
+
 def prefeitura(ibge, rs, perto):
     """O prédio da prefeitura no OpenStreetMap (Overpass): as "townhall" dentro do município, a sede primeiro
     (townhall:type=city), depois as que se chamam Prefeitura, Paço ou Centro Administrativo (sem sub-prefeituras,
@@ -521,6 +525,8 @@ def prefeitura(ibge, rs, perto):
         if not dentro(ll, rs):
             continue
         if any(f in nm.lower() for f in ("câmara", "camara", "assembleia")):
+            continue
+        if nm.lower() in PREF_ANTIGA:  # prédio que foi sede e virou outra coisa
             continue
         if t.get("townhall:type") == "city":
             nota = 0

@@ -253,6 +253,10 @@ def _de_csv(conteudo: bytes, orgao: dict, competencia: str, hoje: str) -> list[L
     return out
 
 
+MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
+         "NOVEMBRO", "DEZEMBRO"]
+
+
 def _de_tabela(pg, orgao: dict, competencia: str, hoje: str) -> list[Linha]:
     tabelas = pg.eval_on_selector_all(
         "table", "ts=>ts.map(t=>[...t.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('th,td')]"
@@ -266,45 +270,84 @@ def _de_tabela(pg, orgao: dict, competencia: str, hoje: str) -> list[Linha]:
         i_cargo = next((i for i, c in enumerate(cabecalho) if "CARGO" in c or "FUNCAO" in c), None)
         if i_nome is None or i_cargo is None:
             continue
-        i_bruto = next((i for i, c in enumerate(cabecalho)
-                        if "BRUTO" in c or "BRUTA" in c or "PROVENTO" in c or "VENCIMENTO" in c), None)
-        i_liquido = next((i for i, c in enumerate(cabecalho) if "LIQUIDO" in c), None)
+        i_liq = next((i for i, c in enumerate(cabecalho) if "LIQUIDO" in c), None)
+        cols_valor = [i for i, c in enumerate(cabecalho)
+                      if any(k in c for k in ("SALARIO", "VANTAGEM", "PROVENTO", "VENCIMENTO", "BRUTO"))]
         for celulas in linhas[1:]:
             if len(celulas) <= max(i_nome, i_cargo):
                 continue
-            linha = _linha(orgao, celulas[i_nome], celulas[i_cargo], competencia,
-                           _numero(celulas[i_bruto]) if i_bruto is not None and i_bruto < len(celulas) else None,
-                           _numero(celulas[i_liquido]) if i_liquido is not None and i_liquido < len(celulas) else None,
-                           URL, hoje)
+            bruto = None
+            if cols_valor:
+                valores = [v for i in cols_valor if i < len(celulas) for v in [_numero(celulas[i])] if v is not None]
+                bruto = sum(valores) if valores else None
+            linha = _linha(orgao, celulas[i_nome], celulas[i_cargo], competencia, bruto,
+                           _numero(celulas[i_liq]) if i_liq is not None and i_liq < len(celulas) else None, URL, hoje)
             if linha:
                 out.append(linha)
     return out
 
 
+def _ultimos(pg, meses: int) -> list[tuple[int, int]]:
+    anos = [int(t) for t in pg.eval_on_selector_all("#pesquisa_ano option", "os=>os.map(o=>o.text.trim())")
+            if t.strip().isdigit()]
+    hoje, out, ano, mes = date.today(), [], date.today().year, date.today().month
+    for _ in range(max(1, meses)):
+        if ano in anos:
+            out.append((ano, mes))
+        mes -= 1
+        if mes == 0:
+            ano, mes = ano - 1, 12
+    return out
+
+
 def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha], dict]:
-    """Lê os arquivos CSV que a tela oferece (um por mês) ou, sem eles, a tabela HTML do mês aberto."""
+    """Lê CSV(s) que a tela ofereça ou, sem eles, escolhe mês/ano, clica "Listar Todos" e pagina a tabela."""
     hoje = date.today().isoformat()
-    links = pg.eval_on_selector_all(
-        "a", "as=>as.map(a=>({href:a.href, texto:a.innerText, classe:a.className}))")
+    links = pg.eval_on_selector_all("a", "as=>as.map(a=>({href:a.href, texto:a.innerText, classe:a.className}))")
     csvs = [x for x in links if ".csv" in x["href"].lower() or "csv" in str(x["classe"]).lower()]
-    vistos, vistos_links = [], set()
+    vistos, links_vistos = [], set()
     for link in csvs:
-        if link["href"] in vistos_links:
+        if link["href"] in links_vistos:
             continue
-        vistos_links.add(link["href"])
+        links_vistos.add(link["href"])
         competencia = _competencia(f"{link['texto']} {link['href']}") or date.today().strftime("%Y-%m")
         try:
             resposta = pg.request.get(link["href"])
-            if not resposta.ok:
-                continue
-            vistos += _de_csv(resposta.body(), orgao, competencia, hoje)
-        except Exception:  # noqa: BLE001 — um CSV que falhou não derruba os outros
+            if resposta.ok:
+                vistos += _de_csv(resposta.body(), orgao, competencia, hoje)
+        except Exception:  # noqa: BLE001
             continue
-        if len({x.competencia for x in vistos}) >= max(1, meses):
-            break
     if not vistos:
-        texto = re.sub(r"<[^>]+>", " ", html)
-        vistos = _de_tabela(pg, orgao, _competencia(texto) or date.today().strftime("%Y-%m"), hoje)
+        # "Listar Cargos" lista os cargos com um link "Listar"; clicamos só nos de mandato (prefeito/vice/vereador),
+        # evitando paginar todos os servidores.
+        for ano, mes in _ultimos(pg, meses):
+            competencia = f"{ano}-{mes:02d}"
+            try:
+                pg.select_option("#pesquisa_mes", label=MESES[mes - 1].title())
+                pg.select_option("#pesquisa_ano", label=str(ano))
+                pg.click("input[name='pesquisar_cargos']")
+            except Exception:  # noqa: BLE001
+                continue
+            pg.wait_for_timeout(2500)
+            try:
+                linhas = pg.eval_on_selector_all(
+                    "table tr", "rs=>rs.map(tr=>[...tr.querySelectorAll('td,th')].map(c=>c.innerText.trim()))")
+            except Exception:  # noqa: BLE001
+                continue
+            cargos = [linha[0] for linha in linhas[1:] if linha and mandato(linha[0])]
+            for cargo in cargos:
+                try:
+                    pg.locator("tr", has_text=cargo).first.locator(
+                        "a, input[type='submit'], button").first.click(timeout=5000)
+                except Exception:  # noqa: BLE001
+                    continue
+                pg.wait_for_timeout(2500)
+                vistos += _de_tabela(pg, orgao, competencia, hoje)
+                try:
+                    pg.click("input[name='pesquisar_cargos']")
+                    pg.wait_for_timeout(2500)
+                except Exception:  # noqa: BLE001
+                    pass
     unicos, chaves = [], set()
     for linha in vistos:
         chave = (sem_acento(linha.nome), linha.competencia, linha.mandato)
@@ -313,11 +356,10 @@ def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha],
             unicos.append(linha)
     if not unicos:
         raise SemConsulta("Indaiatuba liberou a consulta, mas o robô não encontrou a tabela/CSV da folha "
-                          "(a tela de resultado mudou; conferir à mão)")
+                          "(a tela mudou; conferir à mão)")
     competencias = sorted({x.competencia for x in unicos})
-    resumo = {"consulta": URL, "ultimo_mes": competencias[-1], "meses_publicados": len(competencias),
-              "cargos": "; ".join(sorted({x.cargo for x in unicos if x.cargo}))}
-    return unicos, resumo
+    return unicos, {"consulta": URL, "ultimo_mes": competencias[-1], "meses_publicados": len(competencias),
+                    "cargos": "; ".join(sorted({x.cargo for x in unicos if x.cargo}))}
 
 
 def coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]:

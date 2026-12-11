@@ -26,7 +26,8 @@ Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-munic
    nova a cada vez (`b2://orcamento-brasileiro-dados/folha-municipal/<versão>/`); o endereço fica em `espelho.json`.
 
 Regras: ir devagar (uma chamada por vez em cada portal); guardar só os eleitos; nunca guardar CPF. Portal com captcha ou
-Cloudflare: usar navegador real (Playwright) e resolver o Turnstile/CAPTCHA (CapSolver) quando necessário.
+Cloudflare: usar navegador real (Playwright) e resolver o Turnstile/CAPTCHA (CapSolver) quando necessário. O CapSolver
+não resolve hCaptcha; nesse caso o Bright Data Browser API resolve (ver a seção da Centi, abaixo).
 
 ## Tamanho do desafio (mapa de 04/12/2026, PNTP 2026)
 
@@ -91,6 +92,39 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
   Silva coletaram com 0 "atividade incomum"; os erros que sobraram foram "não carregou" (proxy/portal). É o caminho
   que deve virar o padrão.
 
+## Centi: Bright Data resolve o hCaptcha (11/12/2026)
+
+A busca da Centi (`POST /servidor/remuneracao`) exige hCaptcha. O sitekey é o mesmo nos 9 portais vivos:
+`75fe64cc-53ce-4838-ba1a-8130a498d7c4`. O token vai em dois lugares, como o navegador manda: no campo
+`h-captcha-response` e no cabeçalho `X-HCaptcha-Response`. Sem token, o servidor responde 403
+`{"success":false,"captcha":"necessario"}`; com token inválido, 403 `{"captcha":"invalido"}`. Mês sem folha
+publicada responde 400.
+
+O POST é form-urlencoded (`idorgao`, `mes`, `ano`, `nome`, `cargo`, `decreto`, `admissao`, `pagina`,
+`itensporpagina`) para a própria URL da tela e devolve o fragmento HTML da tabela (nome, cargo, bruto, líquido). O
+`?idorgao=N` do link escolhe o órgão; sem ele, o robô escolhe o option que casa com Câmara/Prefeitura (a Câmara de
+Itumbiara, por exemplo, tem link sem `idorgao` e o primeiro option é a prefeitura). O token do Centi vale ~1 min no
+servidor (o `/js/hcaptcha-helper.js` diz que o ticket de 1 min dispensa o token seguinte); passado isso, precisa de
+outro.
+
+**O CapSolver não resolve hCaptcha** (`ERROR_INVALID_TASK_DATA: We don't support this service`), então o `centi.py`
+usa o **Bright Data Browser API**:
+
+- `playwright.chromium.connect_over_cdp(BRIGHTDATA_BROWSER_WSS)` abre a tela no navegador remoto e espera o resolver
+  embutido do Bright Data (`Captcha.solve` via CDP é o fallback se o automático demorar);
+- a consulta é submetida pelo próprio formulário/JS da página (o handler jQuery põe o token e faz o AJAX), mês a mês,
+  não por POST cru;
+- a tabela vai a 1000 linhas por página e o robô percorre as páginas restantes;
+- se o ticket de 1 min vencer e o servidor devolver 403, o robô pede outro captcha ao Bright Data e repete o mês;
+- o caminho direto com `CENTI_HCAPTCHA_TOKEN` (token manual) continua disponível, sem navegador.
+
+Precisa de `BRIGHTDATA_BROWSER_WSS`, do grupo `atende` (playwright) e de `--paralelo 1` (uma sessão do Bright Data por
+vez; o navegador remoto demora ~30-90 s para resolver o hCaptcha).
+
+Testado em 11/12/2026 (novembro/2026, último mês publicado): Cachoeira Dourada/GO (Câmara) 9 linhas — 8 vereadores e
+o presidente da Câmara, R$ 6.601,27; Itumbiara/GO (Câmara) 13 linhas de VEREADOR (R$ 19,6-20,3 mil); Araguacema/TO
+(Prefeitura) prefeito R$ 15.000,00 e vice R$ 7.500,00. Dezembro/2026 ainda respondia 400 e foi pulado.
+
 ## Próximos passos
 
 1. Betha no Brasil todo (657 órgãos) e conferir os casos estranhos (ex.: "PREFEITO EM EXERCÍCIO" com R$ 1.600 em
@@ -105,3 +139,5 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
 7. Página no site: o custo do mandato na página de cada cidade e um placar nacional da cobertura.
 8. Onde guardar: o Acre deu 500 KB para 12 meses; o país inteiro passaria de 50 MB. O `politicos.csv` nacional vai
    para `data/` e o espelho (dados.orcamentobrasileiro.com.br), e o git fica só com o mapa e o estado.
+9. ~~Centi (9 órgãos)~~: fechado em 11/12/2026 com o Bright Data Browser API (ver a seção da Centi); rodar o robô
+   nos 9 órgãos com `--paralelo 1`.

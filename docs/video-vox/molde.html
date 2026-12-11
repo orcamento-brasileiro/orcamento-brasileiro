@@ -5,8 +5,9 @@
 <title>Sua Cidade · Vox vertical</title>
 <!--
   Molde do vídeo "Sua Cidade" no estilo Vox, para qualquer cidade (o de São Paulo, aprovado em 11/12/2026, é a origem).
-  O cidade.py troca cada marca entre chaves duplas pela âncora na fala (marcas.json), põe as cenas das áreas em <!--AREAS--> e tira
-  os blocos <!--se:x--> que a cidade não tem (dívida, nota do Tesouro, emendas, salário do prefeito, foto, Fundeb).
+  O cidade.py troca cada marca entre chaves duplas pela âncora na fala (marcas.json), põe as cenas das áreas no lugar
+  marcado AREAS e tira os blocos "se:x" que a cidade não tem (dívida, nota do Tesouro, emendas, salário do prefeito, foto,
+  Fundeb). Nada de marcador de comentário aqui dentro: o primeiro fecho encerra o comentário e o resto vira texto na tela.
   Números e textos: assets/dados.js e assets/cidade.js (V). Lugares e escala da câmera: assets/cidade.js.
   Para renderizar: ../../../render_vertical.mjs (serve esta pasta por HTTP, nunca file://).
 -->
@@ -563,7 +564,11 @@ const specs = CHAVES.map(k_ => [k_, window.SAT_META_V3[k_].file]).concat(T.foto 
 window.__ASSETS_READY = Promise.all(specs.map(([k_, src]) => new Promise((res, rej) => {
   const im = new Image(); im.onload = () => { imgs[k_] = im; res(); }; im.onerror = rej; im.src = src;
 }))).then(() => Promise.all(["400 40px \"Vox Sans\"", "700 40px \"Vox Sans\"", "700 40px \"Vox Serif\""].map(f => document.fonts.load(f, "Rç"))))
-  .then(r => { if (r.some(x => !x.length)) throw new Error("fontes que não carregaram (assets/fontes)"); });
+  .then(r => { if (r.some(x => !x.length)) throw new Error("fontes que não carregaram (assets/fontes)"); })
+  .then(() => { // texto solto direto no body (ex.: comentário HTML fechado antes da hora) aparece no topo do vídeo
+    const solto = [...document.body.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim().slice(0, 80));
+    if (solto.length) throw new Error("texto solto na página: " + solto.join(" | "));
+  });
 
 // ---------- WebGL: cinco satélites (Brasil, estado, cidade, bairro, prédio) no mesmo espaço ----------
 // O do Brasil é a referência; os mais finos ficam por cima, com a borda esfumada e opacidade pela distância da câmera.

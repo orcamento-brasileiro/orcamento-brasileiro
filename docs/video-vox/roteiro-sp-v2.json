@@ -1,0 +1,181 @@
+{
+  "titulo": "Sua Cidade: São Paulo",
+  "fonte": "Página de São Paulo no site (Tesouro Nacional/Siconfi DCA, RGF e Capag; INEP; Ministério da Saúde; IBGE; CGU; folha da Prefeitura)",
+  "voz": "Gemini TTS, voz Schedar. Estilo: Português do Brasil. Jornalista explicando um dado com clareza: voz calma e firme, ritmo ágil de vídeo curto, sem dramatizar. Pausa curta entre as frases.",
+  "nota": "Cada trecho é [o que a voz fala, o que a legenda mostra]. As falas juntas são exatamente o texto narrado. Uma frase por folha do vídeo. Versão 2 (10/12/2026, vídeo Vox): trecho r (de onde vem o dinheiro) e frases reescritas; ver docs/video-vox/roteiro-proposta.md. Em 10/12 a frase sobre os bebês trocou por água encanada e esgoto (gravada só a frase d, emendada na narração); depois entrou o gasto por aluno, com as creches conveniadas (aluno.py).",
+  "frases": [
+    {
+      "id": "a",
+      "trechos": [
+        [
+          "Para onde foi o dinheiro da prefeitura de São Paulo em dois mil e vinte e cinco?",
+          "Para onde foi o dinheiro da prefeitura de São Paulo em 2025?"
+        ],
+        [
+          "A cidade tem doze milhões e duzentos mil moradores.",
+          "A cidade tem 12,2 milhões de moradores."
+        ]
+      ]
+    },
+    {
+      "id": "b",
+      "trechos": [
+        [
+          "A prefeitura recebeu cento e doze bilhões de reais",
+          "A prefeitura recebeu R$ 112 bilhões"
+        ],
+        [
+          "e gastou quase tudo: sobraram setenta e cinco milhões.",
+          "e gastou quase tudo: sobraram R$ 75 milhões."
+        ],
+        [
+          "Dá nove mil e duzentos reais por morador.",
+          "Dá R$ 9.200 por morador."
+        ],
+        [
+          "É uma vez e meia o que gastam, por morador, as outras quarenta e três cidades com mais de quinhentos mil habitantes.",
+          "É uma vez e meia o que gastam, por morador, as outras 43 cidades com mais de 500 mil habitantes."
+        ]
+      ]
+    },
+    {
+      "id": "r",
+      "trechos": [
+        [
+          "De onde veio esse dinheiro?",
+          "De onde veio esse dinheiro?"
+        ],
+        [
+          "De cada cem reais, sessenta e um são impostos que a própria prefeitura cobra, como o ISS e o IPTU.",
+          "De cada R$ 100, R$ 61 são impostos que a própria prefeitura cobra, como o ISS e o IPTU."
+        ],
+        [
+          "Onze vieram do governo do estado: a parte da cidade no ICMS e no IPVA.",
+          "R$ 11 vieram do governo do estado: a parte da cidade no ICMS e no IPVA."
+        ],
+        [
+          "Sete vieram do Fundeb, o fundo da educação.",
+          "R$ 7 vieram do Fundeb, o fundo da educação."
+        ],
+        [
+          "E só quatro vieram do governo federal.",
+          "E só R$ 4 vieram do governo federal."
+        ]
+      ]
+    },
+    {
+      "id": "c",
+      "trechos": [
+        [
+          "E para onde foi? De cada cem reais gastos, vinte e dois foram para a educação",
+          "E para onde foi? De cada R$ 100 gastos, R$ 22 foram para a educação"
+        ],
+        [
+          "e vinte e dois para a saúde.",
+          "e R$ 22 para a saúde."
+        ],
+        [
+          "Catorze foram para a aposentadoria dos servidores,",
+          "R$ 14 foram para a aposentadoria dos servidores,"
+        ],
+        [
+          "onze para o transporte e nove para ruas e praças.",
+          "R$ 11 para o transporte e R$ 9 para ruas e praças."
+        ],
+        [
+          "Os outros vinte e dois se dividiram entre todas as outras áreas.",
+          "Os outros R$ 22 se dividiram entre todas as outras áreas."
+        ]
+      ]
+    },
+    {
+      "id": "d",
+      "trechos": [
+        [
+          "E a cidade, como está?",
+          "E a cidade, como está?"
+        ],
+        [
+          "A prefeitura gasta vinte e cinco mil reais por aluno a cada ano; as outras cidades grandes, quinze mil.",
+          "A prefeitura gasta R$ 25 mil por aluno a cada ano; as outras cidades grandes, R$ 15 mil."
+        ],
+        [
+          "As escolas da prefeitura tiraram cinco vírgula oito na nota do MEC, quase igual às outras.",
+          "As escolas da prefeitura tiraram 5,8 na nota do MEC, quase igual às outras."
+        ],
+        [
+          "Quase todo mundo tem água encanada e esgoto, mais do que nas outras cidades grandes.",
+          "Quase todo mundo tem água encanada e esgoto, mais do que nas outras cidades grandes."
+        ],
+        [
+          "E há menos internações pelo SUS do que no Brasil.",
+          "E há menos internações pelo SUS do que no Brasil."
+        ]
+      ]
+    },
+    {
+      "id": "e",
+      "trechos": [
+        [
+          "A prefeitura deve dezenove vírgula oito bilhões de reais, já descontado o que tem em caixa.",
+          "A prefeitura deve R$ 19,8 bilhões, já descontado o que tem em caixa."
+        ],
+        [
+          "É vinte por cento do que ela arrecada num ano; o limite do Senado é cento e vinte.",
+          "É 20% do que ela arrecada num ano; o limite do Senado é 120%."
+        ],
+        [
+          "O Tesouro dá nota B: ela pode pegar empréstimo com garantia da União.",
+          "O Tesouro dá nota B: ela pode pegar empréstimo com garantia da União."
+        ]
+      ]
+    },
+    {
+      "id": "f",
+      "trechos": [
+        [
+          "Deputados e senadores mandaram trezentos e sessenta e dois milhões em emendas.",
+          "Deputados e senadores mandaram R$ 362 milhões em emendas."
+        ],
+        [
+          "São trinta reais por morador,",
+          "São R$ 30 por morador,"
+        ],
+        [
+          "menos da metade do que chega às outras cidades grandes.",
+          "menos da metade do que chega às outras cidades grandes."
+        ]
+      ]
+    },
+    {
+      "id": "g",
+      "trechos": [
+        [
+          "E o prefeito recebe quarenta mil e oitocentos reais por mês, antes dos descontos:",
+          "E o prefeito recebe R$ 40.824 por mês, antes dos descontos:"
+        ],
+        [
+          "o segundo maior salário entre trinta e seis cidades grandes.",
+          "o 2º maior salário entre 36 cidades grandes."
+        ]
+      ]
+    },
+    {
+      "id": "h",
+      "trechos": [
+        [
+          "E você, dividiria esse dinheiro de outro jeito?",
+          "E você, dividiria esse dinheiro de outro jeito?"
+        ],
+        [
+          "Deixa nos comentários.",
+          "Deixa nos comentários."
+        ],
+        [
+          "E segue a página para ver os números da sua cidade.",
+          "E segue a página para ver os números da sua cidade."
+        ]
+      ]
+    }
+  ]
+}

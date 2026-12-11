@@ -11,9 +11,13 @@
   Para renderizar: ../../../render_vertical.mjs (serve esta pasta por HTTP, nunca file://).
 -->
 <style>
+  /* fontes junto da cena, para o vídeo sair igual no Mac e na caixa Linux (11/12): Nimbus Sans (URW, o Helvetica livre) e Source Serif 4 */
+  @font-face { font-family: "Vox Sans"; src: url("./assets/fontes/NimbusSans-Regular.otf"); font-weight: 100 600; font-display: block; }
+  @font-face { font-family: "Vox Sans"; src: url("./assets/fontes/NimbusSans-Bold.otf"); font-weight: 700 900; font-display: block; }
+  @font-face { font-family: "Vox Serif"; src: url("./assets/fontes/SourceSerif4-Bold-latin.woff2"); font-weight: 100 900; font-display: block; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0c1015;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    font-family: "Vox Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0c1015; }
   #glCanvas { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; z-index: 4; }
   .dof-top, .dof-bot { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 12; opacity: 0; }
@@ -116,7 +120,7 @@
   .quad i.sp { background: #f5d142; box-shadow: 0 0 16px rgba(245,209,66,.9); }
 
   /* fecho */
-  .mote { font-family: "Source Serif 4", Georgia, serif; font-size: 50px; font-weight: 700; color: #f7f4ec; line-height: 1.25; }
+  .mote { font-family: "Vox Serif", "Source Serif 4", Georgia, serif; font-size: 50px; font-weight: 700; color: #f7f4ec; line-height: 1.25; }
   .marca { position: absolute; left: 64px; top: 1300px; background: #fff; border-radius: 22px; padding: 22px 30px; display: flex; align-items: center; gap: 22px; box-shadow: 0 14px 36px rgba(0,0,0,.35); }
   .marca b { font-size: 40px; font-weight: 800; color: #1b1b1b; letter-spacing: .02em; } .marca b span { font-weight: 300; }
 
@@ -206,13 +210,22 @@
     </div>
   </div>
 <!--/se:fundeb-->
-  <div class="cena" data-de="{{rUn}}-0.25" data-ate="c^-0.55">
+  <div class="cena" data-de="{{rUn}}-0.25" data-ate="{{rUnFim}}">
     <div class="bloco" style="top:260px">
       <div class="tag" data-in="{{rSo}}" data-v="rSoTxt"></div>
       <div class="giant" data-in="{{rUn}}" data-a="pop" data-v="rUniao"></div>
       <div class="sub" data-in="{{rGov}}">do governo federal</div>
     </div>
   </div>
+<!--se:resto-->
+  <div class="cena" data-de="{{rOutros}}-0.25" data-ate="c^-0.55">
+    <div class="bloco" style="top:260px">
+      <div class="tag" data-in="{{rOutros}}-0.15">os outros</div>
+      <div class="giant" data-in="{{rOutros}}" data-a="pop" data-v="rResto"></div>
+      <div class="sub" data-in="{{rEmp}}" data-v="rRestoSub"></div>
+    </div>
+  </div>
+<!--/se:resto-->
 
   <!-- c · de cada R$ 100 gastos -->
   <div class="cena" data-de="c^-0.55" data-ate="{{cV0}}-0.05">
@@ -393,14 +406,15 @@
       <div class="linha"><span class="sub" data-in="{{hComentarios}}">quanto iria para cada área?</span></div>
       <div style="margin-top:44px;display:flex;align-items:center;gap:26px">
         <div style="background:#f6f2e8;padding:20px 28px;box-shadow:0 14px 34px rgba(0,0,0,.35)" data-in="{{hSegue}}">
-          <div style="font-size:54px;font-weight:900;color:#161b24;letter-spacing:.03em">SEGUE A PÁGINA</div>
-          <div style="font-size:32px;font-weight:700;color:#3c3e44;margin-top:4px">para ver os números da sua cidade</div>
+          <div style="font-size:54px;font-weight:900;color:#161b24;letter-spacing:.03em">VEJA A SUA CIDADE</div>
+          <div style="font-size:32px;font-weight:700;color:#3c3e44;margin-top:4px">os números de todas estão no site</div>
         </div>
       </div>
       <div class="marca" data-in="{{hPagina}}" style="position:relative;left:0;top:0;display:inline-flex;margin-top:30px">
         <svg width="110" height="76" viewBox="0 0 124 86"><rect x="0" y="5.16" width="12" height="80.84" rx="2.5" fill="#009C3B"/><rect x="16" y="30.96" width="12" height="55.04" rx="2.5" fill="#009C3B"/><rect x="32" y="29.24" width="12" height="56.76" rx="2.5" fill="#009C3B"/><rect x="48" y="24.08" width="12" height="61.92" rx="2.5" fill="#009C3B"/><rect x="64" y="17.2" width="12" height="68.8" rx="2.5" fill="#009C3B"/><rect x="80" y="11.18" width="12" height="74.82" rx="2.5" fill="#009C3B"/><rect x="96" y="5.16" width="12" height="80.84" rx="2.5" fill="#009C3B"/><rect x="112" y="0" width="12" height="86" rx="2.5" fill="#009C3B"/><polygon points="10,43 62,9 114,43 62,77" fill="#FFDF00"/><circle cx="62" cy="43" r="20" fill="#002776"/><path d="M62,43 L62,23 A20,20 0 0 1 78.18,54.76 Z" fill="#FFFFFF"/></svg>
         <b>ORÇAMENTO<span>BRASILEIRO</span></b>
       </div>
+      <div data-in="{{hPagina}}+0.5" style="margin-top:18px"><span class="strip" style="font-size:50px;letter-spacing:.01em;text-transform:none">orcamentobrasileiro.com.br</span></div>
       <div class="mote" data-in="h$-1.2" style="margin-top:30px;font-size:40px;text-shadow:0 2px 12px rgba(0,0,0,.7)">Dinheiro público é de todos.<br/>A gente mostra para onde ele vai.</div>
     </div>
   </div>
@@ -464,7 +478,7 @@ const ORIGENS = [
   { rot: "Fundeb", sub: "educação", v: PC.fundeb, cor: "#7fb894" },
   { rot: "Governo federal", sub: "SUS e outros", v: PC.uniao, cor: "#1d4ed8" },
   { rot: "Empréstimos", sub: "bancos", v: PC.emprestimos, cor: "#6b21a8" },
-  { rot: "Outras", sub: "rendimentos…", v: PC.outras, cor: "#b9b09a" },
+  { rot: "Outras", sub: "caixa e outras", v: PC.outras, cor: "#b9b09a" },
 ];
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const mes = (s) => MESES[+s.slice(5, 7) - 1] + "/" + s.slice(0, 4);
@@ -520,7 +534,7 @@ const X = {
 X.e2 = T.e ? tt(MK.e2) : X.ef; X.e3 = T.e ? tt(MK.e3) : X.ef;
 X.f0 = T.f ? tt("f^") : X.fg; X.fR = T.f ? tt(MK.fR) : X.fg; X.g2 = T.g ? tt(MK.g2) : X.gh;
 const ENTRA = [MK.cV0, MK.cV1, MK.cV2, MK.cV3, MK.cV4, MK.cOutros].map(tt);
-const ENTRA_R = [tt(MK.rProp), tt(MK.rEst), T.fundeb ? tt(MK.rFun) : tt(MK.rUn), tt(MK.rUn), X.rFed + .5, X.rFed + .8];
+const ENTRA_R = [tt(MK.rProp), tt(MK.rEst), T.fundeb ? tt(MK.rFun) : tt(MK.rUn), tt(MK.rUn), tt(MK.rEmp), tt(MK.rCaixa)];  // o resto entra quando a voz fala dele
 
 // ---------- lugares: a coreografia foi feita em São Paulo; aqui ela vai para a cidade, na escala dela ----------
 // S(): um ponto da cidade de SP vira o mesmo ponto relativo nesta (k = tamanho desta / tamanho de SP);
@@ -535,8 +549,8 @@ const kp = (t, r, p, y, oy) => [t, ...PREF, r, p, y, oy];
 const kt = (t, dx, dy, r, p, y, oy) => [t, CENTRO[0] + dx * k, CENTRO[1] + dy * k, r * k, p, y, oy]; // perto do centro
 const kf = (t, r, p, y, oy) => [t, ...C.fedAlvo, r, p, y, oy];
 const ke_ = (t, r, p, y, oy) => [t, ...C.emAlvo, r, p, y, oy];
-// o Brasil inteiro, puxado 35% na direção da cidade (para o pino dela não sair da tela)
-const kbr = (t, lon, lat, r, p, y, oy) => [t, lon + .35 * (C.alvo[0] - C.spAlvo[0]), lat + .35 * (C.alvo[1] - C.spAlvo[1]), r, p, y, oy];
+// o Brasil inteiro, puxado 60% na direção da cidade (para o pino dela não sair da tela)
+const kbr = (t, lon, lat, r, p, y, oy) => [t, lon + .6 * (C.alvo[0] - C.spAlvo[0]), lat + .6 * (C.alvo[1] - C.spAlvo[1]), r, p, y, oy];
 
 // ---------- imagens ----------
 const CHAVES = ["brasil", "estado", "cidade", "bairro", "centro"];
@@ -544,7 +558,8 @@ const imgs = {};
 const specs = CHAVES.map(k_ => [k_, window.SAT_META_V3[k_].file]).concat(T.foto ? [["foto", "./assets/foto.jpg"]] : []);
 window.__ASSETS_READY = Promise.all(specs.map(([k_, src]) => new Promise((res, rej) => {
   const im = new Image(); im.onload = () => { imgs[k_] = im; res(); }; im.onerror = rej; im.src = src;
-})));
+}))).then(() => Promise.all(["400 40px \"Vox Sans\"", "700 40px \"Vox Sans\"", "700 40px \"Vox Serif\""].map(f => document.fonts.load(f, "Rç"))))
+  .then(r => { if (r.some(x => !x.length)) throw new Error("fontes que não carregaram (assets/fontes)"); });
 
 // ---------- WebGL: cinco satélites (Brasil, estado, cidade, bairro, prédio) no mesmo espaço ----------
 // O do Brasil é a referência; os mais finos ficam por cima, com a borda esfumada e opacidade pela distância da câmera.
@@ -817,7 +832,7 @@ function enche(itens, pre, entra, t, todas) {
   itens.forEach((c, i) => {
     const a = todas ? 1 : easeOut(invLerp(entra[i], entra[i] + .35, t));
     $(pre + "seg" + i).style.width = (c.v * a / 100 * 958).toFixed(1) + "px";
-    const cx = $(pre + "cx" + i); cx.style.opacity = a; cx.style.transform = `translateY(${lerp(16, 0, a)}px)`;
+    const cx = $(pre + "cx" + i); cx.style.opacity = c.v > 0 ? a : 0; cx.style.transform = `translateY(${lerp(16, 0, a)}px)`;
   });
 }
 
@@ -900,7 +915,8 @@ window.renderAtTime = function (t) {
   entrou.style.opacity = painelR ? easeOut(invLerp(X.rCada - .4, X.rCada, t)) : 0;
   if (painelR) enche(ORIGENS, "e", ENTRA_R, t, false);
   // no fim da frase r o quadro desce e fica só a barra, para o mapa mostrar Brasília → a cidade
-  const baixa = easeInOut(invLerp(X.rFed - .3, X.rFed + .2, t));
+  // no "governo federal" as caixas saem para a rota aparecer; no "os outros" voltam, com a conta fechando R$ 100
+  const baixa = easeInOut(invLerp(X.rFed - .3, X.rFed + .2, t)) * (T.resto ? 1 - easeInOut(invLerp(tt(MK.rOutros) - .3, tt(MK.rOutros) + .2, t)) : 1);
   entrou.style.top = (painelR ? lerp(1010, 1180, baixa) : 1010) + "px";
   $("caixasE").style.opacity = painelR ? 1 - baixa : 1;
   if (fotoQ) $("foto").style.transform = `scale(${lerp(1.03, 1.12, invLerp(X.rc, X.cE, t))})`;

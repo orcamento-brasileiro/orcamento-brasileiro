@@ -26,6 +26,14 @@ node render_vertical.mjs --html saida/cidades/am-manaus/index.html \
 | `audita.mjs` | os instantes da folha de contato de uma cidade, tirados das marcas |
 | `aluno-todas-2025.json` | gasto por aluno (com conveniadas) de 5.509 cidades e a mediana de cada faixa |
 
+Fontes da cena (11/12): Nimbus Sans (URW, o Helvetica livre; pacote Debian `fonts-urw-base35`) e Source Serif 4
+(Google Fonts, OFL), em `cena/assets/fontes/` (fora do git), carregadas pela própria cena: o vídeo sai igual no Mac e na caixa.
+
+Na caixa mao: `caixa/produzir_vox.sh <ibge>` faz o mesmo que o `produzir.sh` do agente (mesmos códigos de saída e a
+mesma pasta em `prontos/`), com o olho lendo `caixa/agente/olhar.md`; `caixa/dia.sh` é o dia.sh do agente chamando ele.
+Instalado em `~/work/sua-cidade/codigo/vox/` (com `comum/` = brasil.jpg, sat_meta.js, three.min.js e fontes/). **Ainda
+não ligado**: em 11/12 o render em software (SwiftShader, 2 núcleos) levou 4,4 s por quadro, ~5 h por vídeo.
+
 Foto: primeiro a do Wikidata (P18); se não servir (PNG, colagem, estreita), uma busca por vista da cidade no Commons.
 Só entra JPEG deitado, largo, de 1990 para cá, com CC0, domínio público, CC BY ou CC BY-SA; `foto.json` guarda
 arquivo, autor e licença, e CC BY/BY-SA levam o crédito pequeno no canto da foto (a licença exige). Sem foto boa,

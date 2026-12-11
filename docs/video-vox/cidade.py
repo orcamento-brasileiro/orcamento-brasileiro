@@ -20,6 +20,7 @@ agente usa (site/public/data), mais aluno-todas-<ano>.json (aluno.py --todas) e 
 """
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -36,10 +37,12 @@ truststore.inject_into_ssl()
 sys.dont_write_bytecode = True  # a pasta do agente (docs/divulgacao/videos/cidade) é só leitura
 AQUI = Path(__file__).resolve().parent
 RAIZ = Path.home() / "Projects/orcamento-br"
-CID = RAIZ / "docs/divulgacao/videos/cidade"
-SITE = RAIZ / "site/public/data"
-SAIDA = AQUI / "saida/cidades"
-COMUM = AQUI / "cena/assets"  # brasil.jpg e three.min.js do vídeo de São Paulo
+# no Mac, os caminhos do repositório; na caixa mao (o agente), o video.sh da caixa passa os de lá
+CID = Path(os.environ.get("VOX_CODIGO", RAIZ / "docs/divulgacao/videos/cidade"))   # dados_cidade.py e gera_cidade.py
+SITE = Path(os.environ.get("VOX_DADOS", RAIZ / "site/public/data"))                # os arquivos que o site serve
+SAIDA = Path(os.environ.get("VOX_SAIDA", AQUI / "saida/cidades"))
+COMUM = Path(os.environ.get("VOX_COMUM", AQUI / "cena/assets"))  # brasil.jpg, sat_meta.js, three.min.js e fontes/
+SKILL = Path(os.environ.get("VOX_SKILL", AQUI / "skill"))       # stitch_maps.py da finn-vox-maps
 sys.path.insert(0, str(CID))
 sys.path.insert(0, str(AQUI))
 from dados_cidade import coletar  # noqa: E402
@@ -52,6 +55,8 @@ FOLGA = 1.9
 # referência: São Paulo, para quem a coreografia da câmera foi feita (alvo = centro do retângulo da cidade)
 SP = {"alvo": [-46.5945, -23.6825], "ext": 0.639, "est_alvo": [-48.6355, -22.5475], "est_ext": 8.2557}
 CONGRESSO = [-47.8640, -15.7999]
+# fotos escolhidas à mão, no lugar da automática: São Paulo usa a do vídeo aprovado em 10/12 (CC0, sem crédito)
+FOTO_ESCOLHIDA = {"3550308": "Sao Paulo Brazil Skyline Aerial, December 2024.jpg"}
 
 # como cada área aparece: (falado depois de "para", rótulo na tela, linha de baixo)
 AREA = {
@@ -204,10 +209,14 @@ def roteiro(d):
     verbo = "sobraram" if S >= 0 else "faltaram"
     b.t(f"A prefeitura recebeu {rf}" + (" de reais" if rf.endswith(("ões", "ão")) else ""), f"A prefeitura recebeu {rl}")
     M["bR"] = b.m(0, "R$")
-    if abs(S) / R < 0.02:
+    if 0 <= S / R < 0.02:
         b.t(f"e gastou quase tudo: {verbo} {sf}.", f"e gastou quase tudo: {verbo} {sl}.")
         M["bQuase"] = b.m(1, "quase")
         V["gastou"] = "quase tudo"
+    elif -0.02 < S / R < 0:  # gastou mais do que recebeu, por pouco: "quase tudo" com "faltaram" se contradizia (BH, 11/12)
+        b.t(f"e gastou um pouco mais: {verbo} {sf}.", f"e gastou um pouco mais: {verbo} {sl}.")
+        M["bQuase"] = b.m(1, "pouco")
+        V["gastou"] = "um pouco mais"
     else:
         gf, gl = dinheiro(G)
         b.t(f"e gastou {gf}: {verbo} {sf}.", f"e gastou {gl}: {verbo} {sl}.")
@@ -262,6 +271,20 @@ def roteiro(d):
     i = r.t(f"E {'só ' if so else ''}{ext(pc['uniao'])} {ve(pc['uniao'])} do governo federal.", f"E {'só ' if so else ''}R$ {pc['uniao']} {ve(pc['uniao'])} do governo federal.")
     M["rSo"], M["rUn"], M["rGov"], M["rFederal"] = r.m(i, "só" if so else "E"), r.m(i, str(pc["uniao"])), r.m(i, "governo"), r.m(i, "federal.")
     V["rSoTxt"] = "e só" if so else "e"
+    # o resto, para fechar os R$ 100 (sem isso a conta parava em ~83 e ninguém dizia de onde vinha o resto; 11/12)
+    resto = 100 - pc["propria"] - pc["estado"] - pc["fundeb"] - pc["uniao"]
+    if resto > 0:
+        de_onde = ("de empréstimos, do rendimento do dinheiro em caixa e de outras receitas" if pc["emprestimos"] >= 1
+                   else "do rendimento do dinheiro em caixa, da contribuição dos servidores para a aposentadoria e de outras receitas")
+        i = r.t(f"Os outros {ext(resto)} vieram {de_onde}.", f"Os outros R$ {resto} vieram {de_onde}.")
+        M["rOutros"], M["rCaixa"] = r.m(i, str(resto)), r.m(i, "caixa,")
+        M["rEmp"] = r.m(i, "empréstimos,") if pc["emprestimos"] >= 1 else M["rOutros"]
+        M["rUnFim"] = M["rOutros"] + "-0.25"
+        V["rResto"] = f"R$ {resto}"
+        V["rRestoSub"] = "empréstimos, caixa e outras" if pc["emprestimos"] >= 1 else "rendimento do caixa e outras"
+    else:
+        M["rOutros"] = M["rCaixa"] = M["rEmp"] = M["rFederal"]
+        M["rUnFim"] = "c^-0.55"
     F.append(r)
 
     # c · para onde foi
@@ -350,7 +373,7 @@ def roteiro(d):
     # e · dívida e nota do Tesouro
     dv, capag = d["divida"], d["capag"]
     e = Frase("e")
-    tem = {}
+    tem = {"resto": "rResto" in V}
     if dv and dv["dcl"] > 0:
         df, dl = dinheiro(dv["dcl"])
         e.t(f"A prefeitura deve {df}" + (" de reais" if df.endswith(("ões", "ão")) else "") + ", já descontado o que tem em caixa.",
@@ -428,9 +451,11 @@ def roteiro(d):
     h = Frase("h")
     h.t("E você, dividiria esse dinheiro de outro jeito?")
     h.t("Deixa nos comentários.")
-    h.t("E segue a página para ver os números da sua cidade.")
+    # o site no fim, falado e na tela: o vídeo também vai para outras redes, onde "segue a página" não serve (11/12)
+    h.t("E veja os números da sua cidade no orçamento brasileiro ponto com ponto bê erre.",
+        "E veja os números da sua cidade em orcamentobrasileiro.com.br")
     M["hDividiria"], M["hDinheiro"], M["hDe"] = h.m(0, "dividiria"), h.m(0, "dinheiro"), h.m(0, "de")
-    M["hDeixa"], M["hComentarios"], M["hSegue"], M["hPagina"] = h.m(1, "Deixa"), h.m(1, "comentários."), h.m(2, "segue"), h.m(2, "página")
+    M["hDeixa"], M["hComentarios"], M["hSegue"], M["hPagina"] = h.m(1, "Deixa"), h.m(1, "comentários."), h.m(2, "veja"), h.m(2, "orcamentobrasileiro.com.br")
     F.append(h)
 
     # as fronteiras entre as frases (as que a cidade não tem somem: o corte vai direto para a seguinte)
@@ -526,7 +551,8 @@ def foto(imgs, pasta, nome):
     api = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=20&srsearch="
            + urllib.parse.quote(q))
     busca = [x["title"][5:] for x in json.loads(baixa(api))["query"]["search"]]
-    candidatos = [(t, ii, 1000, 1.25, 2.4) for t, ii in info_de(p18)] if p18 else []
+    fixas = set(FOTO_ESCOLHIDA.values())  # escolhida à mão: vale até panorama (o quadro corta as pontas)
+    candidatos = [(t, ii, 1000, 1.25, 4.0 if t.replace("_", " ") in fixas else 2.4) for t, ii in info_de(p18)] if p18 else []
     candidatos += [(t, ii, 1600, 1.3, 2.1) for t, ii in (info_de(busca) if busca else [])]
     for arq, ii, larg, r0, r1 in candidatos:
         if not ii or ii.get("mime") != "image/jpeg" or ii.get("width", 0) < larg or not r0 <= ii["width"] / ii["height"] <= r1:
@@ -577,7 +603,7 @@ def mapas(pasta, d, alvo, k, est_alvo, ke, est_box, pref):
     if not meta_ok:
         cfg, out = str(pasta / "mapas.json"), str(pasta / "assets")
         roda = ("import sys, runpy, truststore; truststore.inject_into_ssl(); "
-                f"sys.argv = ['stitch_maps.py', '--config', {cfg!r}, '--out', {out!r}]; runpy.run_path({str(AQUI / 'skill/scripts/stitch_maps.py')!r}, run_name='__main__')")
+                f"sys.argv = ['stitch_maps.py', '--config', {cfg!r}, '--out', {out!r}]; runpy.run_path({str(SKILL / 'scripts/stitch_maps.py')!r}, run_name='__main__')")
         subprocess.run([sys.executable, "-c", roda], check=True)
         (pasta / "mapas.ok").write_text(json.dumps(m))
     # o Brasil é o mesmo para todas as cidades (o do vídeo de São Paulo)
@@ -621,6 +647,7 @@ def cena(pasta, d, F, M, V, areas, tem, geo):
     (pasta / "assets/cidade.js").write_text("window.CIDADE = " + json.dumps(cfg, ensure_ascii=False) + ";\n")
     (pasta / "assets/dados.js").write_text("window.DADOS = " + json.dumps(d, ensure_ascii=False) + ";\n")
     shutil.copy(COMUM / "three.min.js", pasta / "assets/three.min.js")
+    shutil.copytree(COMUM / "fontes", pasta / "assets/fontes", dirs_exist_ok=True)
 
 
 def monta(ibge):
@@ -660,6 +687,8 @@ def monta(ibge):
 
     # o centro (Wikidata), o prédio da prefeitura (OpenStreetMap) e a foto (Wikimedia Commons)
     wd_ll, imgs = wikidata(ibge)
+    if str(ibge) in FOTO_ESCOLHIDA:  # foto escolhida à mão (a do vídeo aprovado) vem antes da do Wikidata
+        imgs = ["https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(FOTO_ESCOLHIDA[str(ibge)])] + imgs
     centro_ll = wd_ll if wd_ll and dentro(wd_ll, rs) else centroide({"type": "MultiPolygon", "coordinates": [[r] for r in rs]})
     pref, pref_nome = prefeitura(ibge, rs, centro_ll)
     d["prefeitura_ll"] = pref
@@ -687,10 +716,39 @@ def monta(ibge):
            "frases": [{"id": f.id, "trechos": f.trechos} for f in F]}
     (pasta / "roteiro.json").write_text(json.dumps(rot, ensure_ascii=False, indent=1))
     (pasta / "marcas.json").write_text(json.dumps(M, ensure_ascii=False, indent=1))
+    legendas(pasta, d, F, tem)
     (pasta / "dados.json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
     for f in F:
         print(f"[{f.id}] " + " ".join(t[1] for t in f.trechos))
     print(pasta)
+
+
+def legendas(pasta, d, F, tem):
+    """legenda.txt (Instagram) e youtube.json (Short), como o agente espera: o texto é o mesmo que aparece no vídeo,
+    frase a frase (a legenda de cada trecho, com os números escritos), mais o convite, as fontes, o mote e as tags."""
+    nome, ano = d["nome"], d["ano"]
+    de_nome = ("do " if nome in DO else "de ") + nome
+    txt = {f.id: " ".join(t[1] for t in f.trechos) for f in F}
+    tag = "#" + slug(nome).replace("-", "")
+    linhas = [f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}? 🏙️", ""]
+    for fid in ("b", "r", "c", "d", "e", "f", "g"):
+        if fid in txt:
+            linhas += [txt[fid], ""]
+    linhas += ["E você, dividiria esse dinheiro de outro jeito? Quanto iria para cada área? Conta aqui nos comentários 👇", "",
+               "Fontes: Tesouro Nacional (Siconfi: DCA, Relatório de Gestão Fiscal e Capag), INEP (Censo Escolar e Ideb), "
+               "Ministério da Saúde (SIH), IBGE (Censo 2022), CGU (Portal da Transparência)"
+               + ("; salário do prefeito pela folha de pagamento da Prefeitura" if "g" in txt else "") + f". Dados de {ano}.", "",
+               "🔎 Os números da sua cidade: orcamentobrasileiro.com.br", "",
+               "📍 Segue a página para ver os números da sua cidade.", "",
+               "Dinheiro público é de todos. A gente mostra para onde ele vai.", "",
+               f"{tag} #suacidade #orcamentopublico #dinheiropublico #prefeitura #transparencia"]
+    legenda = "\n".join(linhas)
+    (pasta / "legenda.txt").write_text(legenda + "\n")
+    desc = (legenda.replace("📍 Segue a página para ver os números da sua cidade.", "📍 Se inscreve no canal para ver os números da sua cidade.")
+            .replace(tag + " #suacidade", "#Shorts " + tag + " #suacidade"))
+    (pasta / "youtube.json").write_text(json.dumps({
+        "titulo": f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}?"[:100], "descricao": desc,
+        "tags": [nome, f"prefeitura {de_nome}", "orçamento público", "dinheiro público", "Sua Cidade"]}, ensure_ascii=False, indent=1))
 
 
 def audio(pasta, respiros=(("r", 1.0),)):

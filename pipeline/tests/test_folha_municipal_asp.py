@@ -6,6 +6,7 @@ import re
 import unittest
 import urllib.parse
 from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.robos import asp
 
@@ -46,16 +47,24 @@ class PortalAntigo:
 
     BASE = "https://s2.asp.srv.br/etransparencia.pm.teste.sp/servlet/"
 
-    def __init__(self, folha=None, lgpd=False, fora=False, cargos=CARGOS_PM):
+    def __init__(self, folha=None, lgpd=False, fora=False, cargos=CARGOS_PM, identidade=None, lgpd_enter=0):
         self.folha = FOLHA_ANTIGA if folha is None else folha
         self.cargos = cargos
         self.lgpd, self.fora = lgpd, fora
+        self.identidade = identidade   # (nome, CPF, e-mail) que a tela de LGPD aceita
+        self.lgpd_enter = lgpd_enter    # quantas buscas ainda reabrem a LGPD (portal instável)
+        self.autorizado = False
         self.pedidos = []
         self.url_final = ""
 
     def _consulta(self):
         corpo = '<input type="text" name="vEXERCICIO" value="2026"/><div id="TXBSERVIDOR">Relação de Servidores</div>'
         return _pagina({"GX_AJAX_KEY": "x"}, corpo, "wppessoalconsulta")
+
+    def _lgpd(self):
+        corpo = ('<input type="text" name="vNOME" value=""/><input type="text" name="vCPF" value=""/>'
+                 '<input type="email" name="vEMAIL" value=""/>')
+        return _pagina({"GX_AJAX_KEY": "x"}, corpo, "wpcontrolelgpd?tok")
 
     def _servidor(self, ano, linhas=(), inicio=0, mes=11, cargo="0"):
         props = [[f"{c}_0001", ""] for c in COLS]
@@ -81,10 +90,18 @@ class PortalAntigo:
         if self.fora:
             return 404, "Not Found"
         if url.endswith("wppessoalconsulta") and form is None:
-            if self.lgpd:
+            if self.lgpd and not self.autorizado:
                 self.url_final = self.BASE + "wpcontrolelgpd?abc"
-                return 200, _pagina({}, "Nome CPF E-mail", "wpcontrolelgpd")
+                return 200, self._lgpd()
             return 200, self._consulta()
+        if "wpcontrolelgpd" in url and form is not None:
+            assert json.loads(form["GXState"])["_EventName"] == "EENTER."
+            if (form.get("vNOME"), form.get("vCPF"), form.get("vEMAIL")) == self.identidade:
+                self.autorizado = True
+                self.url_final = self.BASE + "wppessoalconsulta"
+                return 200, self._consulta()
+            self.url_final = self.BASE + "wpcontrolelgpd?abc"
+            return 200, self._lgpd()
         estado = json.loads(form["GXState"])
         ev = estado["_EventName"]
         if ev == "E'SERVIDOR'.":
@@ -95,6 +112,10 @@ class PortalAntigo:
             return 200, self._servidor(ano)
         ano = int(re.search(r"ano(\d+)", url).group(1))
         if ev == "EENTER.":
+            if self.lgpd_enter > 0:  # portal instável: reabre a LGPD na busca, como o de Tambaú
+                self.lgpd_enter -= 1
+                self.url_final = self.BASE + "wwpessoalservidor?gated"
+                return 200, self._lgpd()
             mes, cargo = int(form["vMES"]), form["vSERVIDORCARGOID"]
             assert form["vSERVIDORREGIMEID"] == "0"
             assert estado["GRID1_nFirstRecordOnPage"] == "0", "a busca parte da página do ano"
@@ -151,9 +172,38 @@ class Antigo(unittest.TestCase):
         self.assertEqual(resumo["ultimo_mes"], "2026-11")
         self.assertNotIn("2026-12", {x.competencia for x in linhas})
 
-    def test_portal_que_pede_cpf_fica_sem_consulta(self):
-        with self.assertRaisesRegex(asp.SemConsulta, "CPF"):
+    def test_portal_que_pede_cpf_sem_identidade_fica_sem_consulta(self):
+        with mock.patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(asp.SemConsulta, "CPF"):
             asp.coletar(ORGAO_PM, 2, PortalAntigo(lgpd=True), HOJE)
+
+    def test_preenche_lgpd_com_a_identidade_do_ambiente(self):
+        ident = {"REQUERENTE_NOME": "Fulano de Teste", "REQUERENTE_CPF": "00000000000",
+                 "REQUERENTE_EMAIL": "fulano@example.com"}
+        s = PortalAntigo(lgpd=True, identidade=(ident["REQUERENTE_NOME"], ident["REQUERENTE_CPF"],
+                                                ident["REQUERENTE_EMAIL"]))
+        with mock.patch.dict("os.environ", ident):
+            linhas, resumo = asp.coletar(ORGAO_PM, 2, s, HOJE)
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertTrue(any(x.nome == "JOAO" for x in linhas))
+        lgpd = [f for u, f in s.pedidos if f and "wpcontrolelgpd" in u]
+        self.assertEqual(len(lgpd), 1)
+        self.assertEqual((lgpd[0]["vNOME"], lgpd[0]["vCPF"]), (ident["REQUERENTE_NOME"], ident["REQUERENTE_CPF"]))
+        self.assertNotIn(ident["REQUERENTE_CPF"], str(linhas))  # o CPF não vaza para as linhas
+
+    def test_lgpd_recusado_fica_sem_consulta(self):
+        ident = {"REQUERENTE_NOME": "Fulano", "REQUERENTE_CPF": "00000000000", "REQUERENTE_EMAIL": "f@example.com"}
+        with mock.patch.dict("os.environ", ident), self.assertRaisesRegex(asp.SemConsulta, "LGPD"):
+            asp.coletar(ORGAO_PM, 2, PortalAntigo(lgpd=True, identidade=("Outro", "111", "o@example.com")), HOJE)
+
+    def test_portal_instavel_que_reabre_lgpd_na_busca_ainda_coleta(self):
+        ident = {"REQUERENTE_NOME": "Fulano de Teste", "REQUERENTE_CPF": "00000000000",
+                 "REQUERENTE_EMAIL": "fulano@example.com"}
+        s = PortalAntigo(lgpd=True, identidade=(ident["REQUERENTE_NOME"], ident["REQUERENTE_CPF"],
+                                                ident["REQUERENTE_EMAIL"]), lgpd_enter=3)
+        with mock.patch.dict("os.environ", ident):
+            linhas, resumo = asp.coletar(ORGAO_PM, 1, s, HOJE)
+        self.assertEqual(resumo["ultimo_mes"], "2026-11")
+        self.assertTrue(linhas)
 
     def test_portal_fora_do_ar(self):
         with self.assertRaisesRegex(asp.SemConsulta, "404"):

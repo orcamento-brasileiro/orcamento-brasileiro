@@ -5,6 +5,9 @@ um "evento". O robô faz o que o navegador faz sem JavaScript: manda o formulár
 `GXState` e lê a resposta, que é a página inteira de novo.
 
 1. Versão antiga (`s2.asp.srv.br/etransparencia.<pm|cm>.<cidade>.<uf>/servlet/...`):
+   - Alguns órgãos põem antes uma tela de LGPD (`wpcontrolelgpd`): a consulta só abre depois de informar nome, CPF e
+     e-mail de quem consulta. O robô preenche com `REQUERENTE_NOME`/`REQUERENTE_CPF`/`REQUERENTE_EMAIL` do ambiente e
+     manda o evento `ENTER`; esses dados só vão no POST e nunca são lidos de volta nem gravados.
    - `wppessoalconsulta` tem o campo do exercício e o evento `'SERVIDOR'`, que leva (redirecionando) à
      `wwpessoalservidor?<parâmetros cifrados>` daquele ano ("Relação de Servidores").
    - Na `wwpessoalservidor`, o evento `ENTER` com `vMES` e `vSERVIDORCARGOID` filtra o mês e o cargo; a lista de
@@ -28,6 +31,7 @@ from __future__ import annotations
 import html
 import http.cookiejar
 import json
+import os
 import re
 import time
 import urllib.error
@@ -168,6 +172,24 @@ def _meses_para_tras(hoje: date, n: int):
         a, m = (a, m - 1) if m > 1 else (a - 1, 12)
 
 
+def _identidade() -> dict[str, str]:
+    """Nome, CPF e e-mail de quem consulta, para o formulário de LGPD de alguns órgãos.
+
+    Vêm do ambiente (`REQUERENTE_NOME`, `REQUERENTE_CPF`, `REQUERENTE_EMAIL`) e são usados só no POST do formulário:
+    nunca são gravados em arquivo, estado, cache ou log."""
+    nomes = ("REQUERENTE_NOME", "REQUERENTE_CPF", "REQUERENTE_EMAIL")
+    d = {n: (os.environ.get(n) or "").strip() for n in nomes}
+    if not all(d.values()):
+        raise SemConsulta("o portal pede nome, CPF e e-mail de quem consulta para mostrar a folha (LGPD) e a "
+                          "identidade (REQUERENTE_NOME/REQUERENTE_CPF/REQUERENTE_EMAIL) não está configurada")
+    return d
+
+
+def _eh_lgpd(p: Pagina) -> bool:
+    """A tela de LGPD: o formulário de identificação com os campos de CPF e e-mail de quem consulta."""
+    return 'name="vCPF"' in p.texto and 'name="vEMAIL"' in p.texto
+
+
 # --- versão antiga: etransparencia ---
 
 class Antigo:
@@ -179,6 +201,15 @@ class Antigo:
         self.base = f"https://{m.group(1)}/{m.group(2)}/servlet/"
         self.anos: dict[int, Pagina | None] = {}
 
+    def _lgpd(self, p: Pagina) -> Pagina:
+        """Preenche a tela de LGPD (nome, CPF e e-mail de quem consulta) e segue para a folha."""
+        i = _identidade()
+        r = evento(self.s, p, "ENTER", {"vNOME": i["REQUERENTE_NOME"], "vCPF": i["REQUERENTE_CPF"],
+                                        "vEMAIL": i["REQUERENTE_EMAIL"]})
+        if _eh_lgpd(r):
+            raise SemConsulta("o portal recusou a identificação no formulário de LGPD")
+        return r
+
     def pagina_do_ano(self, ano: int) -> Pagina | None:
         if ano not in self.anos:
             st, texto = self.s.pedir(self.base + "wppessoalconsulta")
@@ -186,23 +217,38 @@ class Antigo:
                 raise SemConsulta("o portal não existe mais neste endereço (404)")
             if st >= 400:
                 raise ConnectionError(f"ASP: {st} em {self.base}wppessoalconsulta")
-            if "wpcontrolelgpd" in self.s.url_final:
-                raise SemConsulta("o portal pede nome, CPF e e-mail de quem consulta para mostrar a folha (LGPD)")
             consulta = Pagina(texto, self.s.url_final)
+            if _eh_lgpd(consulta):
+                consulta = self._lgpd(consulta)
             if "TXBSERVIDOR" not in consulta.texto:
                 raise SemConsulta("o portal não tem a Relação de Servidores")
             p = evento(self.s, consulta, "'SERVIDOR'", {"vUNIDADEGESTORARHEXERCICIO": ano, "vEXERCICIO": ano})
-            if "wpcontrolelgpd" in p.url:
-                raise SemConsulta("o portal pede nome, CPF e e-mail de quem consulta para mostrar a folha (LGPD)")
+            if _eh_lgpd(p):
+                p = self._lgpd(p)
             ok = "wwpessoalservidor" in p.url and "vSERVIDORCARGOID" in p.texto
             self.anos[ano] = p if ok and str(p.campos().get("vUNIDADEGESTORARHEXERCICIO")) == str(ano) else None
         return self.anos[ano]
 
     def linhas(self, ano: int, mes: int, cargo_id: str) -> list[dict]:
+        filtro = {"vMES": mes, "vSERVIDORCARGOID": cargo_id, "vSERVIDORREGIMEID": "0"}
         p = self.pagina_do_ano(ano)
-        r = evento(self.s, p, "ENTER", {"vMES": mes, "vSERVIDORCARGOID": cargo_id, "vSERVIDORREGIMEID": "0"})
+        if p is None:
+            return []
+        r = evento(self.s, p, "ENTER", filtro)
+        # Alguns portais (Tambaú) reabrem a tela de LGPD a cada consulta e voltam ao filtro padrão. Refazer a
+        # navegação (consulta → Relação de Servidores → LGPD) e repetir a busca costuma resolver na 2ª/3ª vez.
+        for _ in range(6):
+            if not _eh_lgpd(r):
+                break
+            self.anos.pop(ano, None)
+            p = self.pagina_do_ano(ano)
+            if p is None:
+                return []
+            r = evento(self.s, p, "ENTER", filtro)
         out, vistas = [], set()
         for _ in range(MAX_PAGINAS):
+            if _eh_lgpd(r):
+                break
             novas = ler_grade_antiga(r)
             chave = tuple(json.dumps(x, sort_keys=True) for x in novas)
             if chave in vistas:

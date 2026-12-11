@@ -65,6 +65,12 @@ def sem_sintetico(itens):
     return [x for x in itens if x.get("componentKey") != sonner.FOLHA_SINTETICO]
 
 
+def como_login(itens):
+    """As telas de folha pedindo login (para o SemConsulta do examinar)."""
+    folha = {sonner.VISUALIZA_SALARIO, sonner.LISTA_FUNCIONARIO, sonner.FOLHA_SINTETICO}
+    return [dict(x, requerAutenticacao=True) if x.get("componentKey") in folha else x for x in itens]
+
+
 class SessaoFalsa:
     """A API `/folha-pagto-sintetico` falsa: folhas por mês e um PDF de mentira para o `/gerar`."""
 
@@ -80,6 +86,42 @@ class SessaoFalsa:
             return 200, json.dumps(self.folhas_por_mes.get(dados["referenciaFolha"][:7], [])).encode()
         assert caminho.endswith("/gerar"), caminho
         return 200, b"%PDF-1.4"
+
+
+class SessaoAPI:
+    """A API `/visualiza-salario` e `/lista-funcionario` falsa (e também a folha sintética, para o fallback)."""
+
+    def __init__(self, base, folhas_por_mes=None, funcionarios=None, anos=None, registros=None,
+                 iniciar=(200, b"{}")):
+        self.base = base
+        self.folhas_por_mes = folhas_por_mes or {}
+        self.funcionarios = funcionarios or []
+        self.anos = anos or []
+        self.registros = registros or []
+        self.iniciar = iniciar
+        self.chamadas = []
+
+    def csrf(self):
+        pass
+
+    def post(self, item, caminho, dados, pdf=False):
+        self.chamadas.append(caminho)
+        if caminho.endswith("/folhas"):
+            return 200, json.dumps(self.folhas_por_mes.get(dados["referenciaFolha"][:7], [])).encode()
+        assert caminho.endswith("/gerar"), caminho
+        return 200, b"%PDF-1.4"
+
+    def get(self, item, caminho, pdf=False):
+        self.chamadas.append(caminho)
+        if caminho.endswith("/iniciar"):
+            return self.iniciar
+        if "/funcionario?" in caminho:
+            return 200, json.dumps(self.funcionarios).encode()
+        if "/anos-folha?" in caminho:
+            return 200, json.dumps(self.anos).encode()
+        if "/matriculafolhas?" in caminho:
+            return 200, json.dumps(self.registros).encode()
+        return 200, b"[]"
 
 
 class TestSonner(unittest.TestCase):
@@ -110,25 +152,40 @@ class TestSonner(unittest.TestCase):
         # só a lista de funcionalidades na parte pública; a folha sintética usa a sessão da API
         self.assertTrue(all(sonner.FUNCIONALIDADE in u or sonner.NOVO_ATIVO in u for u in h.pedidos))
 
-    def test_folha_sintetica_sem_publicacao_e_sem_consulta(self):
+    def test_folha_sintetica_sem_publicacao_cai_na_visualizacao(self):
+        # A folha sintética existe mas não publicou mês: o robô usa a Visualização de salários.
         h = HttpFalso()
-        orig = sonner._Sessao
-        sonner._Sessao = lambda base: SessaoFalsa(base, {})
+        sessao = SessaoAPI(
+            BASE, folhas_por_mes={},
+            funcionarios=[{"matricula": "1", "nome": "FULANO DE TAL", "vinculo": "3"}],
+            anos=[{"ano": 2026, "mes": 11}],
+            registros=[{"nome": "FULANO DE TAL", "nomeFuncao": "PREFEITO", "tituloFolha": "FOLHA NORMAL",
+                        "tipoFolha": "FN", "ano": 2026, "mes": 11, "totalProventos": 1000.0, "liquido": 900.0}])
+        orig_sessao, orig_eleitos = sonner._Sessao, sonner.eleitos_2024
+        sonner._Sessao, sonner.eleitos_2024 = lambda base: sessao, lambda uf, muni: [("PREFEITO", "FULANO DE TAL")]
         try:
-            with self.assertRaisesRegex(SemConsulta, "não publicou"):
-                sonner.coletar(ORGAO, 1, sonner.Sonner(BASE, h))
+            linhas, resumo = sonner.coletar(ORGAO, 1, sonner.Sonner(BASE, h))
         finally:
-            sonner._Sessao = orig
+            sonner._Sessao, sonner.eleitos_2024 = orig_sessao, orig_eleitos
+        self.assertEqual([(x.nome, x.mandato, x.bruto) for x in linhas], [("FULANO DE TAL", "prefeito", 1000.0)])
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 1))
 
-    def test_consultas_com_recaptcha_viram_sem_consulta(self):
-        # Sem a folha sintética, as outras telas `grh-*` pedem reCAPTCHA e o robô não tenta chamá-las.
+    def test_visualizacao_por_nome_e_usada(self):
+        # Sem a folha sintética, a Visualização de salários acha o eleito pelo nome do TSE.
         h = HttpFalso(raiz=sem_sintetico(RAIZ), pastas={k: sem_sintetico(v) for k, v in PASTAS.items()})
-        with self.assertRaisesRegex(SemConsulta, "reCAPTCHA") as c:
-            coletar(h)
-        self.assertIn("Visualização de salários", str(c.exception))
-        # só a lista de funcionalidades: nenhuma chamada às consultas de folha
-        self.assertTrue(all(sonner.FUNCIONALIDADE in u or sonner.NOVO_ATIVO in u for u in h.pedidos))
-        self.assertIn(BASE + sonner.FUNCIONALIDADE + "?node=transparencia-folha-de-pagamento-kyzjyb", h.pedidos)
+        sessao = SessaoAPI(
+            BASE, funcionarios=[{"matricula": "1", "nome": "FULANO DE TAL", "vinculo": "3"}],
+            anos=[{"ano": 2026, "mes": 11}],
+            registros=[{"nome": "FULANO DE TAL", "nomeFuncao": "PREFEITO", "tituloFolha": "FOLHA NORMAL",
+                        "tipoFolha": "FN", "ano": 2026, "mes": 11, "totalProventos": 1000.0, "liquido": 900.0}])
+        orig_sessao, orig_eleitos = sonner._Sessao, sonner.eleitos_2024
+        sonner._Sessao, sonner.eleitos_2024 = lambda base: sessao, lambda uf, muni: [("PREFEITO", "FULANO DE TAL")]
+        try:
+            linhas, _ = sonner.coletar(ORGAO, 1, sonner.Sonner(BASE, h))
+        finally:
+            sonner._Sessao, sonner.eleitos_2024 = orig_sessao, orig_eleitos
+        self.assertEqual(linhas[0].nome, "FULANO DE TAL")
+        self.assertFalse(any("lista-funcionario" in c for c in sessao.chamadas))
 
     def test_sem_consulta_de_folha(self):
         h = HttpFalso(pastas={"transparencia-licitacao-xz0eug": PASTAS["transparencia-licitacao-xz0eug"]})
@@ -141,14 +198,14 @@ class TestSonner(unittest.TestCase):
             coletar(HttpFalso(raiz=raiz, pastas={}))
 
     def test_outros_itens_de_pessoal_vao_na_mensagem(self):
-        # Prefeitura de Uberaba e Suzano: links, páginas e telas de outro tipo junto das telas com reCAPTCHA
+        # Prefeitura de Uberaba e Suzano: links, páginas e telas de outro tipo junto das telas de folha (com login)
         raiz = RAIZ + [dict(item(81, "Comparativo Quantidade de Servidores", None), itemType="LINK"),
                        dict(item(108, "Lei e Tabela Remuneratória Cargos e Funções", None), itemType="HTML"),
                        item(59, "Cadastro Funcionários do Acordo do Terceiro Setor", "gts-cadastro-funcionarios",
                             login=True)]
-        with self.assertRaisesRegex(SemConsulta, "reCAPTCHA") as c:
-            coletar(HttpFalso(raiz=sem_sintetico(raiz),
-                              pastas={k: sem_sintetico(v) for k, v in PASTAS.items()}))
+        with self.assertRaisesRegex(SemConsulta, "login") as c:
+            coletar(HttpFalso(raiz=como_login(sem_sintetico(raiz)),
+                              pastas={k: como_login(sem_sintetico(v)) for k, v in PASTAS.items()}))
         msg = str(c.exception)
         self.assertIn("que o robô não lê: Cadastro Funcionários do Acordo do Terceiro Setor (tela, com login); "
                       "Comparativo Quantidade de Servidores (link)", msg)
@@ -173,9 +230,36 @@ class TestSonner(unittest.TestCase):
         # Câmara de Osasco: documentos sobre salários (estatuto, tabela de cargos) não são a folha nominal
         raiz = RAIZ + [dict(item(91, "Tabela de Cargos e Salários 2026", None), itemType="LINK"),
                        dict(item(92, "Estatuto do Servidor (Funcionário) Público.", None), itemType="LINK")]
-        with self.assertRaisesRegex(SemConsulta, "reCAPTCHA"):
-            coletar(HttpFalso(raiz=sem_sintetico(raiz),
-                              pastas={k: sem_sintetico(v) for k, v in PASTAS.items()}))
+        with self.assertRaisesRegex(SemConsulta, "login") as c:
+            coletar(HttpFalso(raiz=como_login(sem_sintetico(raiz)),
+                              pastas={k: como_login(sem_sintetico(v)) for k, v in PASTAS.items()}))
+        self.assertNotIn("Tabela de Cargos", str(c.exception))
+
+    def test_listagem_sem_visualizacao_vira_sem_consulta(self):
+        # Canápolis/Santa Juliana: só a Listagem (nome e cargo), que não tem remuneração.
+        raiz = [item(22, "Listagem de funcionários", "grh-lista-funcionario")]
+        sessao = SessaoAPI(BASE)
+        orig_sessao, orig_eleitos, orig_ler = sonner._Sessao, sonner.eleitos_2024, sonner._ler_listagem
+        sonner._Sessao, sonner.eleitos_2024 = lambda base: sessao, lambda uf, muni: []
+        sonner._ler_listagem = lambda pdf: [("FULANO DE TAL", "PREFEITO")]
+        try:
+            with self.assertRaisesRegex(SemConsulta, "não traz remuneração") as c:
+                coletar(HttpFalso(raiz=raiz, pastas={}))
+        finally:
+            sonner._Sessao, sonner.eleitos_2024, sonner._ler_listagem = orig_sessao, orig_eleitos, orig_ler
+        self.assertIn("PREFEITO", str(c.exception))
+
+    def test_visualizacao_que_pede_login(self):
+        # Itajubá (Câmara): a tela é pública no menu, mas o backend responde "Autenticação obrigatória".
+        raiz = [item(21, "Visualização de salários", "grh-visualiza-salario-funcionario")]
+        sessao = SessaoAPI(BASE, iniciar=(409, json.dumps({"errors": ["Autenticação obrigatória"]}).encode()))
+        orig_sessao, orig_eleitos = sonner._Sessao, sonner.eleitos_2024
+        sonner._Sessao, sonner.eleitos_2024 = lambda base: sessao, lambda uf, muni: [("PREFEITO", "FULANO DE TAL")]
+        try:
+            with self.assertRaisesRegex(SemConsulta, "pede login"):
+                coletar(HttpFalso(raiz=raiz, pastas={}))
+        finally:
+            sonner._Sessao, sonner.eleitos_2024 = orig_sessao, orig_eleitos
 
     def test_portal_antigo_pede_revisao(self):
         with self.assertRaisesRegex(RuntimeError, "antigo"):

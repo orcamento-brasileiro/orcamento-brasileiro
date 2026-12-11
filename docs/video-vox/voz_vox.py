@@ -1,0 +1,32 @@
+# /// script
+# dependencies = ["faster-whisper", "numpy", "num2words"]
+# ///
+"""O voz.py do agente (~/work/sua-cidade/codigo/voz.py, na caixa mao) com a conferência pelo Whisper mais justa.
+Três jeitos de escrever que recusavam um áudio certo:
+- "pra"/"pro" contam como "para"/"para o" (a voz fala "pra"; numa frase com sete "para" a nota caía abaixo de 0,85);
+- "12º" vira "décimo segundo" (o Whisper escreve o ordinal em algarismo);
+- "por cento" sai das duas listas (o roteiro fala "noventa e sete, esgoto" e o Whisper escreve "97%").
+
+    uv run --no-project --script voz_vox.py <roteiro.json> <saida.wav>
+"""
+import importlib.util
+import os
+import re
+
+from num2words import num2words
+
+spec = importlib.util.spec_from_file_location("voz", os.path.expanduser("~/work/sua-cidade/codigo/voz.py"))
+voz = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(voz)
+_palavras = voz.palavras
+TROCA = {"pra": ["para"], "pro": ["para", "o"], "pros": ["para", "os"], "pras": ["para", "as"]}
+
+
+def palavras(s):
+    s = re.sub(r"(\d+)\s*[ºª°]", lambda m: " " + num2words(int(m.group(1)), lang="pt_BR", to="ordinal") + " ", s)
+    ws = [x for w in _palavras(s) for x in TROCA.get(w, [w])]
+    return [w for i, w in enumerate(ws) if not (w == "por" and ws[i + 1:i + 2] == ["cento"]) and not (w == "cento" and ws[i - 1:i] == ["por"])]
+
+
+voz.palavras = palavras
+voz.main()

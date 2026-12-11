@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Sua Cidade · Vox vertical</title>
+<!--
+  Molde do vídeo "Sua Cidade" no estilo Vox, para qualquer cidade (o de São Paulo, aprovado em 11/12/2026, é a origem).
+  O cidade.py troca cada marca entre chaves duplas pela âncora na fala (marcas.json), põe as cenas das áreas em <!--AREAS--> e tira
+  os blocos <!--se:x--> que a cidade não tem (dívida, nota do Tesouro, emendas, salário do prefeito, foto, Fundeb).
+  Números e textos: assets/dados.js e assets/cidade.js (V). Lugares e escala da câmera: assets/cidade.js.
+  Para renderizar: ../../../render_vertical.mjs (serve esta pasta por HTTP, nunca file://).
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0c1015;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0c1015; }
+  #glCanvas { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; z-index: 4; }
+  .dof-top, .dof-bot { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 12; opacity: 0; }
+  .dof-top { top: 0; height: 560px; backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 42%, transparent 100%); }
+  .dof-bot { bottom: 0; height: 420px; backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 38%, transparent 100%); }
+  .wash { position: absolute; inset: 0; pointer-events: none; z-index: 14; opacity: 0; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 16; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,10,14,.5) 100%); }
+  .grain { position: absolute; inset: 0; pointer-events: none; z-index: 17; opacity: .055;
+    background-image: radial-gradient(rgba(255,255,255,.6) .75px, transparent 0); background-size: 3px 3px; mix-blend-mode: overlay; }
+  .selo { position: absolute; left: 60px; top: 196px; z-index: 40; background: #f5d142; color: #14161a; font-weight: 900; font-size: 30px;
+    letter-spacing: .06em; padding: 8px 18px; rotate: -2deg; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+
+  /* pinos presos ao mapa */
+  #pinsLayer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .vox-pin { position: absolute; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 10px 16px rgba(0,0,0,.58)); }
+  .vox-pin-icon { margin-bottom: -4px; }
+  .vox-pin-pill { background: #4d67ba; color: #fff; font-weight: 800; font-size: 40px; padding: 8px 22px; border-radius: 4px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+  .vox-pin-pill.dark { background: #191d24; border: 2px solid rgba(255,255,255,.28); }
+  .vox-pin-pill.amber { background: #f5d142; color: #14161a; font-weight: 900; }
+  .vox-pin-pill.ivory { background: #f6f2e8; color: #b52b27; font-weight: 900; }
+  .vox-pin-stem { width: 3px; height: 18px; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.9); }
+  .vox-pin-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #fb923c; box-shadow: 0 0 12px rgba(251,146,60,.95); }
+
+  .leg { position: absolute; left: 60px; right: 60px; top: 1330px; z-index: 30; opacity: 0; background: rgba(246,242,232,.96); color: #8d877a;
+    font-size: 46px; font-weight: 700; line-height: 1.22; letter-spacing: -.01em; padding: 20px 28px 24px; box-shadow: 0 14px 34px rgba(0,0,0,.4); }
+  .leg .on { color: #17181c; } .leg .now { color: #17181c; background: #f5d142; }
+
+  /* peças de texto (Vox: palavras brancas, caixas marfim com número vermelho, faixas pretas) */
+  .cena { position: absolute; inset: 0; z-index: 26; display: none; pointer-events: none; }
+  .bloco { position: absolute; left: 64px; right: 64px; }
+  [data-in] { opacity: 0; }
+  .tag { display: inline-block; white-space: nowrap; background: #f6f2e8; color: #b52b27; font-size: 48px; font-weight: 900; padding: 6px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .tag.dark { color: #161b24; }
+  .giant { font-size: 200px; font-weight: 900; letter-spacing: -.05em; line-height: .95; color: #fff; white-space: nowrap;
+    text-shadow: 0 18px 54px rgba(0,0,0,.72), 0 4px 14px rgba(0,0,0,.55); transform-origin: 0 60%; }
+  .sub { display: inline-block; background: #f6f2e8; color: #161b24; font-size: 44px; font-weight: 800; padding: 10px 22px; box-shadow: 0 10px 26px rgba(0,0,0,.45); }
+  .red { display: inline-block; background: #c53636; color: #fff; font-size: 48px; font-weight: 800; padding: 10px 24px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  .kw { display: inline-block; color: #f9f6f0; font-size: 64px; font-weight: 700; letter-spacing: -.02em; text-shadow: 0 4px 18px rgba(0,0,0,.6); margin-right: 12px; }
+  .strip { display: inline-block; background: #17181c; color: #f7f4ec; font-weight: 900; font-size: 36px; letter-spacing: .04em; padding: 8px 20px;
+    rotate: -1.5deg; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .stamp { position: absolute; color: #d33a2c; border: 6px solid #d33a2c; font-size: 44px; font-weight: 900; letter-spacing: .06em; padding: 4px 16px;
+    background: rgba(246,242,232,.92); rotate: -7deg; box-shadow: 0 8px 20px rgba(0,0,0,.35); white-space: nowrap; }
+  .linha { margin-top: 18px; }
+
+  /* barras (comparações) */
+  .barras { position: absolute; left: 64px; right: 64px; }
+  .br { display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 16px; margin-top: 16px; }
+  .br .nm { color: #f7f4ec; font-size: 34px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,.9); line-height: 1.05; }
+  .br .nm small { display: block; font-size: 24px; font-weight: 600; opacity: .85; }
+  .br .tr { position: relative; height: 70px; }
+  .fl { position: absolute; left: 0; top: 0; bottom: 0; transform-origin: 0 50%; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+  .br .vl { position: absolute; top: 50%; translate: 0 -50%; font-size: 46px; font-weight: 900; color: #f7f4ec; padding-left: 16px; white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0,0,0,.95); }
+
+  /* Modo C (frase c): foto + palavras */
+  .photo-frame { position: absolute; left: 56px; top: 300px; width: 968px; height: 560px; border: 7px solid #f4f1ea; box-shadow: 0 28px 72px rgba(0,0,0,.58); overflow: hidden; background: #0e1116; }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; display: block; }
+  .photo-cred { position: absolute; right: 12px; top: 10px; background: rgba(16,18,22,.7); color: rgba(244,241,234,.85); font-size: 17px; font-weight: 600; padding: 4px 10px; max-width: 760px; }
+  .photo-cap { position: absolute; left: 18px; bottom: 18px; background: rgba(16,18,22,.86); color: #f4f1ea; font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 7px 14px; border-left: 5px solid #f5d142; }
+  .split-copy { position: absolute; left: 64px; right: 40px; top: 910px; font-size: 72px; font-weight: 700; line-height: 1.12; letter-spacing: -.025em; color: #f9f6f0; text-shadow: 0 4px 18px rgba(0,0,0,.32); }
+  .split-copy .kw { font-size: 72px; margin-right: 14px; }
+  .kbox { display: inline-block; background: #f6f2e8; color: #b52b27; padding: 2px 16px 6px; margin: 4px 12px 4px 0; border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+  .kbox.dark { color: #161b24; }
+  .kbig { display: inline-block; font-size: 170px; font-weight: 900; line-height: .94; letter-spacing: -.04em; background: #f6f2e8; color: #b52b27;
+    padding: 8px 26px; margin: 14px 0 18px; border-radius: 3px; box-shadow: 0 14px 36px rgba(0,0,0,.38); transform-origin: 0 50%; }
+
+  /* a conta de R$ 100 (frase c e fecho) */
+  .conta { position: absolute; left: 56px; right: 56px; top: 1010px; z-index: 26; opacity: 0; }
+  .conta-tit { display: inline-block; background: #17181c; color: #f7f4ec; font-weight: 900; font-size: 40px; letter-spacing: .04em; padding: 8px 20px; rotate: -1.5deg; box-shadow: 0 8px 20px rgba(0,0,0,.4); }
+  .barra { position: relative; margin-top: 22px; height: 74px; width: 968px; background: rgba(246,242,232,.16); border: 5px solid #f4f1ea; box-shadow: 0 14px 30px rgba(0,0,0,.45); display: flex; overflow: hidden; }
+  .seg { height: 100%; width: 0; border-right: 3px solid #f4f1ea; }
+  .caixas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; margin-top: 24px; }
+  .cx { display: flex; align-items: center; gap: 14px; background: #f6f2e8; padding: 10px 16px; min-height: 92px; box-shadow: 0 8px 22px rgba(0,0,0,.4); opacity: 0; }
+  .cx .sw { width: 22px; align-self: stretch; flex: 0 0 22px; }
+  .cx .n { color: #b52b27; font-weight: 900; font-size: 56px; letter-spacing: -.03em; white-space: nowrap; }
+  .cx .l { color: #161b24; font-weight: 800; font-size: 32px; line-height: 1.05; }
+  .cx .l small { display: block; font-size: 22px; font-weight: 600; color: #5b5d63; margin-top: 2px; }
+
+  /* cartões da frase d */
+  .card { position: absolute; left: 56px; right: 56px; height: 290px; background: rgba(246,242,232,.97); box-shadow: 0 18px 40px rgba(0,0,0,.5); padding: 26px 30px; }
+  .card .strip { position: absolute; left: -10px; top: -26px; font-size: 32px; }
+  .card .num { color: #b52b27; font-size: 130px; font-weight: 900; letter-spacing: -.04em; line-height: 1; margin-top: 22px; }
+  .card .un { color: #161b24; font-size: 32px; font-weight: 700; margin-top: 6px; }
+  .card .cmp { position: absolute; right: 34px; bottom: 30px; color: #3c3e44; font-size: 34px; font-weight: 800; }
+  .card .stamp { right: 30px; top: 40px; }
+
+  /* nota do Tesouro */
+  .capag { position: absolute; left: 50%; top: 380px; width: 470px; height: 470px; margin-left: -235px; border-radius: 50%; background: #f6f2e8; border: 16px solid #0e6b3b;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; rotate: -8deg; }
+  .capag .t { color: #0e6b3b; font-size: 25px; font-weight: 900; letter-spacing: .08em; }
+  .capag .b { color: #0e6b3b; font-size: 280px; font-weight: 900; line-height: .9; }
+  .escala { position: absolute; left: 50%; translate: -50% 0; top: 920px; display: flex; gap: 16px; }
+  .escala div { width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 900;
+    color: rgba(246,242,232,.7); border: 5px solid rgba(246,242,232,.55); }
+  .escala div.on { background: #0e6b3b; color: #fff; border-color: #f6f2e8; }
+
+  /* posição do salário */
+  .quad { display: flex; gap: 4px; margin-top: 26px; }
+  .quad i { width: 22px; height: 56px; background: rgba(246,242,232,.35); }
+  .quad i.sp { background: #f5d142; box-shadow: 0 0 16px rgba(245,209,66,.9); }
+
+  /* fecho */
+  .mote { font-family: "Source Serif 4", Georgia, serif; font-size: 50px; font-weight: 700; color: #f7f4ec; line-height: 1.25; }
+  .marca { position: absolute; left: 64px; top: 1300px; background: #fff; border-radius: 22px; padding: 22px 30px; display: flex; align-items: center; gap: 22px; box-shadow: 0 14px 36px rgba(0,0,0,.35); }
+  .marca b { font-size: 40px; font-weight: 800; color: #1b1b1b; letter-spacing: .02em; } .marca b span { font-weight: 300; }
+
+  .rodape { position: absolute; left: 60px; right: 60px; top: 1548px; z-index: 41; color: rgba(246,242,232,.82); font-size: 21px; font-weight: 600; line-height: 1.35; text-shadow: 0 2px 8px rgba(0,0,0,.85); }
+  .area { position: absolute; left: 56px; right: 40px; display: flex; align-items: center; gap: 34px; }
+  .icone { flex: 0 0 300px; width: 300px; height: 300px; border-radius: 50%; background: #f6f2e8; border: 12px solid var(--cor, #f5d142);
+    box-shadow: 0 18px 44px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; }
+  .icone svg { width: 236px; height: 236px; overflow: visible; }
+  .area-txt .kbig { font-size: 150px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="glCanvas" width="1080" height="1920"></canvas>
+  <div class="dof-top" id="dofTop"></div>
+  <div class="dof-bot" id="dofBot"></div>
+  <div class="wash" id="wash"></div>
+  <div class="vignette" id="vig"></div>
+  <div class="grain"></div>
+  <div id="pinsLayer"></div>
+  <div class="selo">SUA CIDADE</div>
+  <div class="leg" id="leg"></div>
+
+  <!--
+    Tempos: cada data-in / data-de / data-ate é uma âncora na fala (assets/tempos.js):
+      "b:recebeu"   quando a frase b diz "recebeu" (palavras sem acento e sem pontuação; "R$" vira "r", "5,8" vira "58")
+      "c:22#2"      a 2ª vez que a frase c diz "22";  "{{bDa}}-0.3" 0,3 s antes;  "g:mês>" o fim da palavra
+      "b^" / "b$"   começo / fim da frase b;  "b|r" o meio da pausa entre as frases b e r
+  -->
+
+  <!-- b · quanto entrou e quanto saiu (a câmera desce até o prédio da prefeitura) -->
+  <div class="cena" data-de="a|b" data-ate="{{bDa}}-0.3">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="b:recebeu">A prefeitura recebeu</div>
+      <div class="giant" data-in="{{bR}}" data-a="pop" data-v="receita"></div>
+      <div class="linha"><span class="kw" data-in="{{bGastou}}">e gastou</span><span class="sub" data-in="{{bQuase}}" data-v="gastou"></span></div>
+      <div class="linha"><span class="red" data-in="{{bSobra}}"><span data-v="saldoVerbo"></span> <span data-v="saldo"></span></span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{bDa}}-0.3" data-ate="{{bUma}}-0.35">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="{{bDa}}">Dá</div>
+      <div class="giant" data-in="{{bPm}}" data-a="pop" data-v="pm"></div>
+      <div class="sub" data-in="{{bPor}}">por morador</div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{bUma}}-0.35" data-ate="b|r">
+    <div class="bloco" style="top:300px">
+      <div><span class="kbig" data-in="{{bUma}}" data-a="pop" style="font-size:130px" data-v="razao"></span></div>
+      <div class="linha"><span class="kw" data-in="{{bGastam}}" style="font-size:50px" data-v="razaoKw"></span></div>
+    </div>
+    <div class="bloco" style="top:1150px"><span class="strip" data-in="{{bOutras}}" style="font-size:29px" data-v="grupo"></span></div>
+    <div class="barras" style="top:1225px" data-in="{{bUma}}" data-a="fade">
+      <div class="br"><div class="nm" data-v="nome"></div><div class="tr"><div class="fl" style="background:#f5d142" data-in="{{bUma}}+0.1" data-a="grow" data-w="pmSP"></div><div class="vl" data-in="{{bUma}}+0.4" data-v="pm" data-x="pmSP"></div></div></div>
+      <div class="br"><div class="nm"><span data-v="outrasRot"></span><small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="{{bUma}}+0.3" data-a="grow" data-w="pmMed"></div><div class="vl" data-in="{{bUma}}+0.6" data-v="pmMed" data-x="pmMed"></div></div></div>
+    </div>
+  </div>
+
+  <!-- r · de onde veio o dinheiro (cidade → estado → Brasil) -->
+  <div class="cena" data-de="b|r" data-ate="{{rProp}}-0.35">
+    <div class="bloco" style="top:560px">
+      <div class="kw" data-in="r^" style="font-size:110px">De onde veio</div>
+      <div><span class="kbox" data-in="{{rEsse}}" style="font-size:110px;font-weight:900;letter-spacing:-.03em">esse dinheiro?</span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{rProp}}-0.35" data-ate="{{rEst}}-0.25">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="{{rProp}}-0.3">impostos da própria prefeitura</div>
+      <div class="giant" data-in="{{rProp}}" data-a="pop" data-v="rPropria"></div>
+      <div class="linha"><span class="kbox" data-in="{{rIss}}" style="font-size:44px;font-weight:900">ISS <small style="font-size:28px;color:#3c3e44">serviços</small></span><span class="kbox" data-in="{{rIptu}}" style="font-size:44px;font-weight:900">IPTU <small style="font-size:28px;color:#3c3e44">casas e terrenos</small></span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{rEst}}-0.25" data-ate="{{rDepoisEst}}-0.25">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="{{rEst}}-0.1">do governo do estado</div>
+      <div class="giant" data-in="{{rEst}}" data-a="pop" data-v="rEstado"></div>
+      <div class="linha"><span class="sub" data-in="{{rParte}}">a parte da cidade no</span></div>
+      <div class="linha"><span class="kbox" data-in="{{rIcms}}" style="font-size:44px;font-weight:900">ICMS</span><span class="kbox" data-in="{{rIpva}}" style="font-size:44px;font-weight:900">IPVA</span></div>
+    </div>
+  </div>
+<!--se:fundeb-->
+  <div class="cena" data-de="{{rFun}}-0.25" data-ate="{{rUn}}-0.25">
+    <div class="bloco" style="top:290px">
+      <div class="tag" data-in="{{rFun}}-0.1">do Fundeb</div>
+      <div class="giant" data-in="{{rFun}}" data-a="pop" data-v="rFundeb"></div>
+      <div class="sub" data-in="{{rFundo}}">o fundo da educação</div>
+    </div>
+  </div>
+<!--/se:fundeb-->
+  <div class="cena" data-de="{{rUn}}-0.25" data-ate="c^-0.55">
+    <div class="bloco" style="top:260px">
+      <div class="tag" data-in="{{rSo}}" data-v="rSoTxt"></div>
+      <div class="giant" data-in="{{rUn}}" data-a="pop" data-v="rUniao"></div>
+      <div class="sub" data-in="{{rGov}}">do governo federal</div>
+    </div>
+  </div>
+
+  <!-- c · de cada R$ 100 gastos -->
+  <div class="cena" data-de="c^-0.55" data-ate="{{cV0}}-0.05">
+<!--se:foto-->
+    <div class="photo-frame" id="fotoQuadro" data-in="c^-0.55" data-a="fade">
+      <img id="foto" src="./assets/foto.jpg" />
+      <div class="photo-cap"><span data-v="nome"></span> · <span data-v="popTxt"></span></div><div class="photo-cred" data-v="fotoCredito"></div>
+    </div>
+<!--/se:foto-->
+    <div class="split-copy" id="fotoTexto">
+      <span class="kw" data-in="c^">E para onde foi?</span><br/>
+      <span class="kw" data-in="{{cDe}}">De cada</span><div class="kbig" data-in="{{c100}}" data-a="pop" style="font-size:120px">R$ 100</div><span class="kw" data-in="{{c100}}+0.25">gastos…</span>
+    </div>
+  </div>
+  <!-- c · cada área do gasto com um desenho que entra quando a voz diz o valor (o cidade.py põe as cenas aqui) -->
+<!--AREAS-->
+  <div class="cena" data-de="{{cOutros}}-0.3" data-ate="c|d">
+    <div class="bloco" style="top:330px;text-align:center">
+      <div class="tag" data-in="{{cOutros}}-0.15">Os outros</div>
+      <div class="giant" data-in="{{cResto}}" data-a="pop" style="font-size:300px;transform-origin:50% 60%" data-v="outras"></div>
+      <div class="sub" data-in="{{cDividiram}}" style="text-align:center">se dividiram entre todas<br/>as outras áreas</div>
+    </div>
+  </div>
+  <div class="conta" id="conta">
+    <div class="conta-tit">DE CADA R$ 100 GASTOS</div>
+    <div class="barra" id="barra"></div>
+    <div class="caixas" id="caixas"></div>
+  </div>
+  <div class="conta" id="entrou">
+    <div class="conta-tit">DE CADA R$ 100 QUE ENTRARAM</div>
+    <div class="barra" id="barraE"></div>
+    <div class="caixas" id="caixasE"></div>
+  </div>
+
+  <!-- d · e a cidade, como está? -->
+  <div class="cena" data-de="c|d" data-ate="{{dGasta}}-0.45">
+    <div class="bloco" style="top:640px">
+      <div class="kw" data-in="d^" style="font-size:120px">E a cidade,</div>
+      <div><span class="kbox" data-in="{{dComo}}" style="font-size:120px;font-weight:900;letter-spacing:-.03em">como está?</span></div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{dGasta}}-0.45" data-ate="{{dEscolas}}-0.45">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="{{dGasta}}-0.3">A prefeitura gasta, por aluno, a cada ano</div>
+      <div class="giant" data-in="{{dAl}}" data-a="pop" data-v="aluno"></div>
+      <div class="sub" data-in="{{dAluno}}" data-v="alunoSub"></div>
+    </div>
+    <div class="icone" data-in="{{dAluno}}-0.2" data-a="pop" style="position:absolute;left:390px;top:720px;--cor:#0e6b3b"><svg viewBox="0 0 200 200"><!--ICONE_ALUNO--></svg></div>
+    <div class="bloco" style="top:1150px"><span class="strip" data-in="{{dOutras}}-0.2">GASTO EM EDUCAÇÃO POR ALUNO, POR ANO</span></div>
+    <div class="barras" style="top:1225px">
+      <div class="br" data-in="{{dAl}}" data-a="fade"><div class="nm" data-v="nome"></div><div class="tr"><div class="fl" style="background:#f5d142" data-in="{{dAl}}" data-a="grow" data-w="alSP"></div><div class="vl" data-in="{{dAl}}+0.4" data-v="aluno" data-x="alSP"></div></div></div>
+      <div class="br" data-in="{{dOutras}}" data-a="fade"><div class="nm"><span data-v="outrasRot"></span><small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="{{dMed}}" data-a="grow" data-w="alMed"></div><div class="vl" data-in="{{dMed}}+0.4" data-v="alunoMed" data-x="alMed"></div></div></div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{dEscolas}}-0.45" data-ate="{{dAguaIn}}-0.25">
+    <div class="bloco" style="top:330px">
+      <div class="tag" data-in="{{dEscolas}}-0.2">Nota das escolas da prefeitura</div>
+      <div class="giant" data-in="{{dNota}}" data-a="pop" style="font-size:320px" data-v="ideb"></div>
+      <div class="sub" data-in="{{dNotaW}}" data-v="idebSub"></div>
+      <div class="linha"><span class="kw" data-in="{{dRel}}" data-v="outrasDois"></span><span class="tag dark" data-in="{{dRelFim}}" data-v="idebMed"></span></div>
+      <div class="stamp" data-in="{{dRelFim}}" data-a="stamp" style="left:520px;top:200px" data-v="idebSelo"></div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{dAguaIn}}-0.25" data-ate="{{de}}">
+    <div class="card" style="top:330px" data-in="{{dAguaIn}}+0.1" data-a="up">
+      <div class="strip">MORADORES COM ÁGUA ENCANADA</div>
+      <div class="num" data-v="agua"></div><div class="un" data-v="aguaUn"></div>
+      <div class="cmp"><span data-v="cmpRot"></span> <span data-v="aguaMed"></span></div>
+      <div class="stamp" data-in="{{dAguaSelo}}" data-a="stamp" data-v="aguaSelo"></div>
+    </div>
+    <div class="card" style="top:690px" data-in="{{dEsg}}" data-a="up">
+      <div class="strip">MORADORES COM ESGOTO LIGADO À REDE</div>
+      <div class="num" data-v="esg"></div><div class="un" data-v="esgUn"></div>
+      <div class="cmp"><span data-v="cmpRot"></span> <span data-v="esgMed"></span></div>
+      <div class="stamp" data-in="{{dEsgSelo}}" data-a="stamp" data-v="esgSelo"></div>
+    </div>
+    <div class="card" style="top:1050px" data-in="{{dInt}}" data-a="up">
+      <div class="strip">INTERNAÇÕES PELO SUS</div>
+      <div class="num" data-v="int"></div><div class="un" data-v="intUn"></div>
+      <div class="cmp">no Brasil: <span data-v="intBr"></span></div>
+      <div class="stamp" data-in="{{dIntSelo}}" data-a="stamp" data-v="intSelo"></div>
+    </div>
+  </div>
+
+  <!-- e · a dívida -->
+<!--se:e-->
+<!--se:dcl-->
+  <div class="cena" data-de="{{de}}" data-ate="{{e2}}">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="{{ePref}}">A prefeitura deve</div>
+      <div class="giant" data-in="{{eR}}" data-a="pop" data-v="dcl"></div>
+      <div class="sub" data-in="{{eJa}}">já descontado o que tem em caixa</div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{e2}}" data-ate="{{e3}}">
+    <div class="bloco" style="top:330px">
+      <div class="strip" data-in="{{ePct}}-0.3" style="font-size:30px">A DÍVIDA, PERTO DO QUE ELA ARRECADA NUM ANO</div>
+      <div class="linha"><span class="kbig" data-in="{{ePct}}" data-a="pop" data-v="dclPct"></span><span class="kw" data-in="{{eArrecada}}">do que arrecada</span></div>
+    </div>
+    <div class="barras" style="top:820px">
+      <div style="position:relative;height:96px;border:5px solid #f4f1ea;background:rgba(246,242,232,.14);box-shadow:0 14px 30px rgba(0,0,0,.45)" data-in="{{ePct}}-0.25" data-a="fade">
+        <div class="fl" style="background:#c53636" data-in="{{ePct}}" data-a="grow" data-w="dclBar"></div>
+        <div style="position:absolute;top:-30px;bottom:-30px;border-left:6px dashed #f5d142" data-in="{{eLimite}}" data-a="fade" data-x="limBar"></div>
+      </div>
+      <div style="position:relative;height:90px">
+        <div class="tag dark" style="position:absolute;top:44px;translate:-100% 0" data-in="{{eLimite}}" data-x="limBar">limite do Senado: 120%</div>
+      </div>
+    </div>
+  </div>
+<!--/se:dcl-->
+<!--se:semdivida-->
+  <div class="cena" data-de="{{de}}" data-ate="{{e3}}">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="{{ePref}}">A prefeitura tem</div>
+      <div class="giant" data-in="{{eCaixa}}-0.45" data-a="pop" style="font-size:150px">mais caixa</div>
+      <div class="sub" data-in="{{eCaixa}}">do que dívidas</div>
+    </div>
+  </div>
+<!--/se:semdivida-->
+<!--se:capag-->
+  <div class="cena" data-de="{{e3}}" data-ate="{{ef}}">
+    <div class="bloco" style="top:290px;text-align:center"><span class="tag dark" data-in="{{eTesouro}}-0.3">O Tesouro dá nota</span></div>
+    <div class="capag" data-in="{{eNota}}" data-a="stamp"><div class="t">NOTA DO TESOURO</div><div class="b" data-v="capag"></div></div>
+    <div class="escala" data-in="{{eNota}}+0.3" data-a="fade" id="escala"></div>
+    <div class="bloco" style="top:1080px;text-align:center"><span class="sub" data-in="{{ePode}}" data-v="capagPode"></span></div>
+  </div>
+<!--/se:capag-->
+<!--/se:e-->
+
+  <!-- f · emendas -->
+<!--se:f-->
+  <div class="cena" data-de="{{ef}}" data-ate="{{fg}}">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="f^">Deputados e senadores mandaram</div>
+      <div class="giant" data-in="{{fR}}" data-a="pop" data-v="emendas"></div>
+      <div class="sub" data-in="{{fUn}}" data-v="emUn"></div>
+    </div>
+    <div class="bloco" style="top:1180px"><span class="strip" data-in="{{fSao}}-0.2">POR MORADOR</span></div>
+    <div class="barras" style="top:1250px">
+      <div class="br" data-in="{{fSao}}" data-a="fade"><div class="nm" data-v="nome"></div><div class="tr"><div class="fl" style="background:#f5d142" data-in="{{fSao}}" data-a="grow" data-w="emSP"></div><div class="vl" data-in="{{fPm}}" data-v="emPm" data-x="emSP"></div></div></div>
+      <div class="br" data-in="{{fChega}}" data-a="fade"><div class="nm"><span data-v="outrasRot"></span><small>a do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="{{fChega}}" data-a="grow" data-w="emMed"></div><div class="vl" data-in="{{fChega}}+0.3" data-v="emMed" data-x="emMed"></div></div></div>
+      <div class="stamp" data-in="{{fRel}}" data-a="stamp" style="left:420px;top:-80px" data-v="emSelo"></div>
+    </div>
+  </div>
+<!--/se:f-->
+
+  <!-- g · o prefeito -->
+<!--se:g-->
+  <div class="cena" data-de="{{fg}}" data-ate="{{g2}}">
+    <div class="bloco" style="top:300px">
+      <div class="tag" data-in="{{gPref}}">O prefeito recebe</div>
+      <div class="giant" data-in="{{gR}}" data-a="pop" data-v="sal"></div>
+      <div class="sub" data-in="{{gPor}}">por mês, antes dos descontos</div>
+    </div>
+  </div>
+  <div class="cena" data-de="{{g2}}" data-ate="{{gh}}">
+    <div class="bloco" style="top:300px">
+      <div><span class="kbig" data-in="{{gPos}}" data-a="pop" data-v="pos"></span></div>
+      <div class="kw" data-in="{{gLado}}" style="font-size:56px" data-v="ladoTxt"></div>
+      <div class="kw" data-in="{{gDe}}" style="font-size:56px"><span data-v="salDe"></span> <span data-v="cidadesRot"></span></div>
+      <div class="quad" id="quad"></div>
+    </div>
+  </div>
+<!--/se:g-->
+
+  <!-- h · fecho -->
+  <div class="cena" data-de="{{gh}}" data-ate="{{hDeixa}}-0.25">
+    <div class="bloco" style="top:320px">
+      <div class="kw" data-in="h^" style="font-size:96px">E você,</div>
+      <div><span class="kbox" data-in="{{hDividiria}}" style="font-size:80px;font-weight:900">dividiria esse dinheiro</span></div>
+      <div class="kw" data-in="{{hDe}}" style="font-size:80px">de outro jeito?</div>
+    </div>
+  </div>
+  <!-- fecho sem tela verde: a barra do que saiu fica embaixo, o convite e a marca em cima -->
+  <div class="cena" data-de="{{hDeixa}}-0.25" data-ate="999">
+    <div class="bloco" style="top:285px">
+      <div><span class="strip" data-in="{{hDeixa}}" style="font-size:52px">DEIXA NOS COMENTÁRIOS</span></div>
+      <div class="linha"><span class="sub" data-in="{{hComentarios}}">quanto iria para cada área?</span></div>
+      <div style="margin-top:44px;display:flex;align-items:center;gap:26px">
+        <div style="background:#f6f2e8;padding:20px 28px;box-shadow:0 14px 34px rgba(0,0,0,.35)" data-in="{{hSegue}}">
+          <div style="font-size:54px;font-weight:900;color:#161b24;letter-spacing:.03em">SEGUE A PÁGINA</div>
+          <div style="font-size:32px;font-weight:700;color:#3c3e44;margin-top:4px">para ver os números da sua cidade</div>
+        </div>
+      </div>
+      <div class="marca" data-in="{{hPagina}}" style="position:relative;left:0;top:0;display:inline-flex;margin-top:30px">
+        <svg width="110" height="76" viewBox="0 0 124 86"><rect x="0" y="5.16" width="12" height="80.84" rx="2.5" fill="#009C3B"/><rect x="16" y="30.96" width="12" height="55.04" rx="2.5" fill="#009C3B"/><rect x="32" y="29.24" width="12" height="56.76" rx="2.5" fill="#009C3B"/><rect x="48" y="24.08" width="12" height="61.92" rx="2.5" fill="#009C3B"/><rect x="64" y="17.2" width="12" height="68.8" rx="2.5" fill="#009C3B"/><rect x="80" y="11.18" width="12" height="74.82" rx="2.5" fill="#009C3B"/><rect x="96" y="5.16" width="12" height="80.84" rx="2.5" fill="#009C3B"/><rect x="112" y="0" width="12" height="86" rx="2.5" fill="#009C3B"/><polygon points="10,43 62,9 114,43 62,77" fill="#FFDF00"/><circle cx="62" cy="43" r="20" fill="#002776"/><path d="M62,43 L62,23 A20,20 0 0 1 78.18,54.76 Z" fill="#FFFFFF"/></svg>
+        <b>ORÇAMENTO<span>BRASILEIRO</span></b>
+      </div>
+      <div class="mote" data-in="h$-1.2" style="margin-top:30px;font-size:40px;text-shadow:0 2px 12px rgba(0,0,0,.7)">Dinheiro público é de todos.<br/>A gente mostra para onde ele vai.</div>
+    </div>
+  </div>
+
+  <div class="rodape" id="rodape"></div>
+</div>
+
+<script src="./assets/three.min.js"></script>
+<script src="./assets/geo.js"></script>
+<script src="./assets/dados.js"></script>
+<script src="./assets/cidade.js"></script>
+<script src="./assets/tempos.js"></script>
+<script src="./assets/parecidas.js"></script>
+<script src="./assets/receitas.js"></script>
+<script src="./assets/sat_meta.js"></script>
+<script>
+const W = 1080, H = 1920;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const invLerp = (a, b, v) => b === a ? (v >= b ? 1 : 0) : clamp((v - a) / (b - a));
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOut = (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const $ = (id) => document.getElementById(id);
+
+// ---------- âncoras na fala ----------
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const FR = Object.fromEntries(window.FRASES.map(f => [f.id, f]));
+const PAL = {};
+for (const p of window.TEMPOS) (PAL[p.f] = PAL[p.f] || []).push({ ...p, n: norm(p.w) });
+const DURACAO = window.DURACAO;
+function tt(spec) {
+  if (typeof spec === "number" || /^-?\d/.test(spec)) return +spec;
+  const m = /^([a-z])(?:(\^|\$)|\|([a-z])|:([^#>+\-]+)(?:#(\d+))?(>)?)([+-]\d*\.?\d+)?$/.exec(spec);
+  if (!m) throw new Error("âncora inválida: " + spec);
+  const [, f, borda, g, palavra, k, fim, off] = m;
+  if (!FR[f]) throw new Error("frase sem tempo: " + spec);
+  let t;
+  if (borda) t = borda === "^" ? FR[f].t0 : FR[f].t1;
+  else if (g) t = (FR[f].t1 + FR[g].t0) / 2;
+  else {
+    const achadas = PAL[f].filter(p => p.n === norm(palavra));
+    const p = achadas[(+k || 1) - 1];
+    if (!p) throw new Error(`a frase ${f} não diz "${palavra}"${k ? " " + k + " vezes" : ""}`);
+    t = fim ? p.t1 : p.t0;
+  }
+  return t + (off ? +off : 0);
+}
+
+// ---------- a cidade (cidade.js) e os números (dados.js, receitas.js) ----------
+const C = window.CIDADE, T = C.tem, MK = C.M;
+const D = window.DADOS, RC = window.RECEITAS;
+const num = (x, d = 0) => x.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const dinheiro = (x) => x >= 1e9 ? "R$ " + num(x / 1e9, 1) + " bi" : x >= 1e7 ? "R$ " + num(x / 1e6) + " milhões" : x >= 1e6 ? "R$ " + num(x / 1e6, 1) + " milhões" : "R$ " + num(x / 1e3) + " mil";
+const reais = (x) => "R$ " + num(Math.round(x));
+const CAIXAS = C.areas;
+// de onde veio: as cores da página da cidade (OrigemDoDinheiroCidade)
+const PC = RC.por_cem;
+const ORIGENS = [
+  { rot: "Impostos da prefeitura", sub: "ISS, IPTU…", v: PC.propria, cor: "#0e6b3b" },
+  { rot: "Governo do estado", sub: "ICMS e IPVA", v: PC.estado, cor: "#c2410c" },
+  { rot: "Fundeb", sub: "educação", v: PC.fundeb, cor: "#7fb894" },
+  { rot: "Governo federal", sub: "SUS e outros", v: PC.uniao, cor: "#1d4ed8" },
+  { rot: "Empréstimos", sub: "bancos", v: PC.emprestimos, cor: "#6b21a8" },
+  { rot: "Outras", sub: "rendimentos…", v: PC.outras, cor: "#b9b09a" },
+];
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const mes = (s) => MESES[+s.slice(5, 7) - 1] + "/" + s.slice(0, 4);
+const g = D.gasto;
+const V = {
+  ...C.V, nome: C.nome,
+  outrasRot: C.grande ? "Outras grandes" : "Mesmo tamanho", outrasDois: C.grande ? "as outras grandes:" : "as do mesmo tamanho:",
+  cmpRot: C.grande ? "cidades grandes:" : "mesmo tamanho:", cidadesRot: C.grande ? "cidades grandes" : "cidades do mesmo tamanho",
+  receita: dinheiro(g.receita), pm: reais(g.por_morador), pmMed: reais(g.mediana_por_morador),
+  rPropria: "R$ " + PC.propria, rEstado: "R$ " + PC.estado, rFundeb: "R$ " + PC.fundeb, rUniao: "R$ " + PC.uniao,
+  outras: "R$ " + CAIXAS[5].v,
+  ideb: num(D.ideb.nota, 1), idebMed: num(D.ideb.mediana, 1), idebSub: `de 0 a 10 · ${D.ideb.etapa} · ${D.ideb.edicao}`,
+  aluno: reais(D.aluno.por_aluno), alunoMed: reais(D.aluno.mediana),
+  alunoSub: D.aluno.conveniadas > 0 ? "contando as creches conveniadas" : "alunos da rede municipal",
+  agua: num(D.agua.parte * 100, 1) + "%", aguaMed: num(D.agua.mediana * 100, 1) + "%", aguaUn: `dos moradores · Censo ${D.agua.ano}`,
+  esg: num(D.esgoto.parte * 100, 1) + "%", esgMed: num(D.esgoto.mediana * 100, 1) + "%", esgUn: `dos moradores · Censo ${D.esgoto.ano}`,
+  int: num(D.internacoes.por_mil), intBr: num(D.internacoes.brasil), intUn: `a cada mil moradores · ${D.internacoes.ano}`,
+};
+if (T.dcl) V.dcl = dinheiro(D.divida.dcl);
+if (T.capag) V.capag = D.capag;
+if (T.f) { V.emPm = reais(D.emendas.por_morador); V.emMed = reais(D.emendas.mediana_por_morador); }
+if (T.g) { V.sal = reais(D.prefeito.salario); V.ladoTxt = `${V.lado} salário entre`; }
+// larguras das barras: a maior ocupa 430 px da trilha (sobra lugar para o valor ao lado)
+const MAX = 430, LIM = 1.2, ESC_DIV = T.dcl ? Math.max(1.3, D.divida.parte * 1.1) : 1.3;
+const par = (a, b) => [MAX * a / Math.max(a, b), MAX * b / Math.max(a, b)];
+const [pmA, pmB] = par(g.por_morador, g.mediana_por_morador), [alA, alB] = par(D.aluno.por_aluno, D.aluno.mediana);
+const LARG = { pmSP: pmA, pmMed: pmB, alSP: alA, alMed: alB, limBar: 942 * LIM / ESC_DIV };
+if (T.f) [LARG.emSP, LARG.emMed] = par(D.emendas.por_morador, D.emendas.mediana_por_morador);
+if (T.dcl) LARG.dclBar = 942 * Math.min(D.divida.parte, ESC_DIV) / ESC_DIV;
+document.querySelectorAll("[data-v]").forEach(el => { if (!(el.dataset.v in V)) throw new Error("sem valor: " + el.dataset.v); el.textContent = V[el.dataset.v]; });
+document.querySelectorAll("[data-w]").forEach(el => { el.style.width = LARG[el.dataset.w] + "px"; });
+document.querySelectorAll("[data-cor]").forEach(el => { el.style.setProperty("--cor", CAIXAS[+el.dataset.cor].cor); });
+document.querySelectorAll("[data-x]").forEach(el => { el.style.left = LARG[el.dataset.x] + "px"; });
+if (T.capag) {
+  $("escala").innerHTML = ["A", "B", "C", "D"].map(l => `<div class="${l === D.capag[0] ? "on" : ""}">${l}</div>`).join("");
+  if (!"AB".includes(D.capag[0])) { // nota C ou D: vermelho
+    const cp = document.querySelector(".capag"); cp.style.borderColor = "#b52b27";
+    cp.querySelectorAll(".t, .b").forEach(el => { el.style.color = "#b52b27"; });
+    document.querySelectorAll(".escala div.on").forEach(el => { el.style.background = "#b52b27"; });
+  }
+}
+if (T.g) $("quad").innerHTML = Array.from({ length: D.prefeito.de }, (_, i) =>
+  `<i class="${i + 1 === D.prefeito.posicao ? "sp" : ""}" data-in="${(tt(MK.gDe) + .3 + i * .03).toFixed(2)}" data-a="pop"></i>`).join("");
+
+// ---------- os cortes, na fala ----------
+const X = {
+  ab: tt("a|b"), b1: tt("b:recebeu"), b2: tt(MK.bDa) - .3, b3: tt(MK.bUma) - .35, bOut: tt(MK.bOutras), br: tt("b|r"),
+  r11: tt(MK.rEst) - .25, rEst: tt(MK.rEstado), r4: tt(MK.rUn) - .25, rFed: tt(MK.rFederal), rc: tt("c^") - .55, rCada: tt(MK.rCada),
+  cT: tt(MK.cGastos) - .2, cE: tt(MK.cV0) - .05, c14: tt(MK.cV2) - .3, c11: tt(MK.cV3) - .3, cOut: tt(MK.cOutros) - .3, cd: tt("c|d"),
+  dA: tt(MK.dGasta) - .45, d2: tt(MK.dEscolas) - .45, d3: tt(MK.dAguaIn) - .25, de: tt(MK.de),
+  ef: tt(MK.ef), fg: tt(MK.fg), gh: tt(MK.gh), hD: tt(MK.hDinheiro), h2: tt(MK.hDeixa) - .25,
+};
+X.e2 = T.e ? tt(MK.e2) : X.ef; X.e3 = T.e ? tt(MK.e3) : X.ef;
+X.f0 = T.f ? tt("f^") : X.fg; X.fR = T.f ? tt(MK.fR) : X.fg; X.g2 = T.g ? tt(MK.g2) : X.gh;
+const ENTRA = [MK.cV0, MK.cV1, MK.cV2, MK.cV3, MK.cV4, MK.cOutros].map(tt);
+const ENTRA_R = [tt(MK.rProp), tt(MK.rEst), T.fundeb ? tt(MK.rFun) : tt(MK.rUn), tt(MK.rUn), X.rFed + .5, X.rFed + .8];
+
+// ---------- lugares: a coreografia foi feita em São Paulo; aqui ela vai para a cidade, na escala dela ----------
+// S(): um ponto da cidade de SP vira o mesmo ponto relativo nesta (k = tamanho desta / tamanho de SP);
+// E(): o mesmo para o estado (ke). Os quadros-chave do Brasil inteiro e os do prédio da prefeitura não mudam de escala.
+const k = C.k, ke = C.ke;
+const S = (lon, lat) => [C.alvo[0] + (lon - C.spAlvo[0]) * k, C.alvo[1] + (lat - C.spAlvo[1]) * k];
+const E = (lon, lat) => [C.estAlvo[0] + (lon - C.spEstAlvo[0]) * ke, C.estAlvo[1] + (lat - C.spEstAlvo[1]) * ke];
+const PREF = C.pref, CENTRO = C.centro, CONGRESSO = C.congresso;
+const kc = (t, lon, lat, r, p, y, oy) => [t, ...S(lon, lat), r * k, p, y, oy];
+const ks = (t, lon, lat, r, p, y, oy) => [t, ...E(lon, lat), r * ke, p, y, oy];
+const kp = (t, r, p, y, oy) => [t, ...PREF, r, p, y, oy];
+const kt = (t, dx, dy, r, p, y, oy) => [t, CENTRO[0] + dx * k, CENTRO[1] + dy * k, r * k, p, y, oy]; // perto do centro
+const kf = (t, r, p, y, oy) => [t, ...C.fedAlvo, r, p, y, oy];
+const ke_ = (t, r, p, y, oy) => [t, ...C.emAlvo, r, p, y, oy];
+// o Brasil inteiro, puxado 35% na direção da cidade (para o pino dela não sair da tela)
+const kbr = (t, lon, lat, r, p, y, oy) => [t, lon + .35 * (C.alvo[0] - C.spAlvo[0]), lat + .35 * (C.alvo[1] - C.spAlvo[1]), r, p, y, oy];
+
+// ---------- imagens ----------
+const CHAVES = ["brasil", "estado", "cidade", "bairro", "centro"];
+const imgs = {};
+const specs = CHAVES.map(k_ => [k_, window.SAT_META_V3[k_].file]).concat(T.foto ? [["foto", "./assets/foto.jpg"]] : []);
+window.__ASSETS_READY = Promise.all(specs.map(([k_, src]) => new Promise((res, rej) => {
+  const im = new Image(); im.onload = () => { imgs[k_] = im; res(); }; im.onerror = rej; im.src = src;
+})));
+
+// ---------- WebGL: cinco satélites (Brasil, estado, cidade, bairro, prédio) no mesmo espaço ----------
+// O do Brasil é a referência; os mais finos ficam por cima, com a borda esfumada e opacidade pela distância da câmera.
+const glCanvas = $("glCanvas");
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1118);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.01, 400);
+const TEX = 2048, PLANE_W = 32;
+const ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+function lonLatToTileF(lon, lat, z) { const n = 2 ** z, r = lat * Math.PI / 180; return [(lon + 180) / 360 * n, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n]; }
+function llToMetaPx(meta, lon, lat) { const [tx, ty] = lonLatToTileF(lon, lat, meta.z); return [(tx - meta.x0) * 256, (ty - meta.y0) * 256]; }
+const REF = window.SAT_META_V3.brasil, REF_H = PLANE_W * REF.h / REF.w;
+const llRef = (lon, lat) => { const [px, py] = llToMetaPx(REF, lon, lat); return new THREE.Vector3(px / REF.w * PLANE_W - PLANE_W / 2, 0, py / REF.w * PLANE_W - REF_H / 2); };
+let mascara = null;
+function fazMascara() { const c = document.createElement("canvas"); c.width = c.height = TEX; const x = c.getContext("2d"); x.filter = "blur(90px)"; x.fillStyle = "#fff"; x.fillRect(220, 220, TEX - 440, TEX - 440); return c; }
+const CAMADAS = CHAVES.map((key, i) => {
+  const meta = window.SAT_META_V3[key];
+  const cv = document.createElement("canvas"); cv.width = cv.height = TEX;
+  const tex = new THREE.CanvasTexture(cv); tex.anisotropy = ANISO; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: i > 0, depthTest: false, depthWrite: false });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+  mesh.rotation.x = -Math.PI / 2; mesh.renderOrder = i; mesh.visible = false;
+  const f = 2 ** (REF.z - meta.z), w = meta.w * f / REF.w * PLANE_W, h = meta.h * f / REF.w * PLANE_W;
+  mesh.scale.set(w, h, 1);
+  mesh.position.set((meta.x0 * f - REF.x0) * 256 / REF.w * PLANE_W - PLANE_W / 2 + w / 2, 0,
+                    (meta.y0 * f - REF.y0) * 256 / REF.w * PLANE_W - REF_H / 2 + h / 2);
+  scene.add(mesh);
+  const llToTex = (lon, lat) => { const [px, py] = llToMetaPx(meta, lon, lat); return [px * TEX / meta.w, py * TEX / meta.h]; };
+  return { key, ctx: cv.getContext("2d"), tex, mat, mesh, llToTex, esfuma: i > 0 };
+});
+// opacidade de cada camada pela distância (r, em unidades do plano do Brasil), na escala do estado e da cidade
+const OPAC = { brasil: () => 1, estado: r => easeInOut(invLerp(9 * ke, 5 * ke, r)), cidade: r => easeInOut(invLerp(2.6 * k, 1.5 * k, r)), bairro: r => easeInOut(invLerp(.24, .14, r)), centro: r => easeInOut(invLerp(.10, .055, r)) };
+const ESCONDE_BRASIL = 3 * Math.min(ke, 1); // abaixo disso o estado cobre a tela inteira
+function pintaCamada(c, opac, filtro, desenha) {
+  c.mesh.visible = opac > .005; c.mat.opacity = opac;
+  if (!c.mesh.visible) return;
+  const x = c.ctx; x.save(); x.clearRect(0, 0, TEX, TEX); x.filter = filtro; x.drawImage(imgs[c.key], 0, 0, TEX, TEX); x.restore();
+  desenha(x, c.llToTex, c.key);
+  if (c.esfuma) { mascara = mascara || fazMascara(); x.save(); x.globalCompositeOperation = "destination-in"; x.drawImage(mascara, 0, 0); x.restore(); }
+  c.tex.needsUpdate = true;
+}
+function camAt(lon, lat, range, pitch, yaw, oy, fogK = 1.4) {
+  if (oy) camera.setViewOffset(W, H, 0, oy * H, W, H); else camera.clearViewOffset();
+  camera.near = range * .02; camera.far = range * 60; camera.updateProjectionMatrix();
+  const t = llRef(lon, lat), p = pitch * Math.PI / 180, y = yaw * Math.PI / 180;
+  camera.position.set(t.x + Math.sin(y) * Math.cos(p) * range, Math.sin(p) * range, t.z + Math.cos(y) * Math.cos(p) * range);
+  camera.lookAt(t.x, 0, t.z); camera.updateMatrixWorld();
+  scene.fog = new THREE.Fog(0x0b1118, range * fogK, range * (fogK + 1.6));
+}
+function worldToScreen(v3) { const v = v3.clone().project(camera); return [(v.x * .5 + .5) * W, (-v.y * .5 + .5) * H]; }
+const tela = (ll) => worldToScreen(llRef(ll[0], ll[1]));
+
+// ---------- geometria (IBGE, via geo.js) ----------
+const G = window.GEO, CIDADE = String(D.ibge);
+const anelCidade = G.mun.filter(m => m.id === CIDADE).map(m => m.r);
+const aneisEstado = G.estados.filter(e => e.id === C.ufCod).map(e => e.r);
+function tracarAneis(ctx, aneis, proj) {
+  ctx.beginPath();
+  for (const r of aneis) { r.forEach(([lo, la], i) => { const [x, y] = proj(lo, la); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+}
+function contornoBrilho(ctx, aneis, proj, prog, core = 4, glow = 16, fill = 0, alfa = 1) {
+  if (prog <= 0.01 || alfa <= 0.01) return;
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (fill > 0) { tracarAneis(ctx, aneis, proj); ctx.fillStyle = `rgba(245,209,66,${fill * alfa})`; ctx.fill(); }
+  for (const r of aneis) {
+    const n = Math.max(2, Math.floor(r.length * clamp(prog)));
+    const path = () => { ctx.beginPath(); for (let i = 0; i < n; i++) { const [x, y] = proj(r[i][0], r[i][1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } if (prog >= 1) ctx.closePath(); };
+    ctx.shadowColor = "#f97316"; ctx.shadowBlur = glow * 1.8; ctx.strokeStyle = "#f97316"; ctx.globalAlpha = .65 * alfa; ctx.lineWidth = core * 2.2; path(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.globalAlpha = alfa; ctx.strokeStyle = "#fffbeb"; ctx.lineWidth = core; path(); ctx.stroke();
+  }
+  ctx.restore();
+}
+function estadosFinos(x, ll, alfa) {
+  if (alfa <= .01) return;
+  x.save(); x.globalAlpha = alfa; x.strokeStyle = "#f7f4ec"; x.lineWidth = 1.6;
+  for (const est of G.estados) { tracarAneis(x, [est.r], ll); x.stroke(); } x.restore();
+}
+function ponto(x, ll, p, raio, cor, alfa) {
+  if (alfa <= .01) return;
+  const [px, py] = ll(p[0], p[1]);
+  x.save(); x.globalAlpha = alfa; x.shadowColor = cor; x.shadowBlur = raio * 2.5; x.fillStyle = cor;
+  x.beginPath(); x.arc(px, py, raio, 0, Math.PI * 2); x.fill();
+  x.shadowBlur = 0; x.lineWidth = raio * .45; x.strokeStyle = "#14161a"; x.stroke(); x.restore();
+}
+// rota Brasília → cidade: curva fina com brilho (regra da skill: linhas finas)
+function rota(x, ll, a, b, prog) {
+  if (prog <= .01) return;
+  const [ax, ay] = ll(a[0], a[1]), [bx, by] = ll(b[0], b[1]);
+  const mx = (ax + bx) / 2 + (by - ay) * .28, my = (ay + by) / 2 - (bx - ax) * .28;
+  const n = 60, k_ = Math.floor(n * clamp(prog));
+  const trace = () => { x.beginPath(); for (let i = 0; i <= k_; i++) { const u = i / n; x.lineTo((1 - u) ** 2 * ax + 2 * (1 - u) * u * mx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * my + u * u * by); } };
+  x.save(); x.lineCap = "round"; x.lineJoin = "round";
+  x.shadowColor = "rgba(255,255,255,.9)"; x.shadowBlur = 14; x.strokeStyle = "rgba(255,255,255,.7)"; x.lineWidth = 5.5; trace(); x.stroke();
+  x.shadowBlur = 0; x.strokeStyle = "#fff"; x.lineWidth = 2.6; trace(); x.stroke(); x.restore();
+}
+// as cidades do grupo aparecem em onda, da mais perto para a mais longe
+const SPLL = window.PARECIDAS.find(c => c.ibge === CIDADE).ll;
+const ONDA = window.PARECIDAS.filter(c => c.ibge !== CIDADE).map(c => ({ ...c, d: Math.hypot(c.ll[0] - SPLL[0], c.ll[1] - SPLL[1]) })).sort((a, b) => a.d - b.d);
+const RAIO_ONDA = ONDA.length > 80 ? 4 : 10;
+
+// ---------- câmera por quadros-chave: [t, lon, lat, r, inclinação, giro, oy] ----------
+// Em cada trecho a distância anda em escala log e o alvo anda junto com a distância (a cidade nunca sai do quadro).
+function camKeys(keys, t) {
+  keys = keys.filter((q, i) => i === 0 || q[0] > keys[i - 1][0]); // dois quadros no mesmo instante: fica o primeiro
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (t <= b[0]) {
+      const e = easeInOut(invLerp(a[0], b[0], t));
+      const r = Math.exp(lerp(Math.log(a[3]), Math.log(b[3]), e));
+      const w = Math.abs(b[3] - a[3]) > 1e-6 ? (r - a[3]) / (b[3] - a[3]) : e;
+      return [lerp(a[1], b[1], w), lerp(a[2], b[2], w), r, lerp(a[4], b[4], e), lerp(a[5], b[5], e), lerp(a[6], b[6], e)];
+    }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+const FILTRO_D = (k_) => `grayscale(${.92 * k_}) contrast(${1 + .28 * k_}) brightness(${lerp(.95, .74, k_)}) saturate(.9)`;
+const PAINEL = "linear-gradient(to bottom, rgba(10,14,20,0) 38%, rgba(10,14,20,.78) 56%, rgba(10,14,20,.92) 100%)";
+const PLANOS = [
+  { de: 0, ate: X.br, keys: [
+      [0, -50.5, -17.5, 26, 64, -8, 0], kc(3.30, -46.63, -23.62, 1.0, 52, 0, .12), kc(X.ab, -46.63, -23.66, .84, 50, 6, .12),
+      kp(X.b1 + .9, .05, 55, 0, -.06), kp(X.b2, .042, 55, 12, -.06), kc(X.b2 + 1.45, -46.63, -23.66, .95, 52, 4, 0),
+      kc(X.b3, -46.63, -23.66, 1.05, 52, 0, 0), kbr(X.b3 + 1.65, -48.5, -14.0, 34, 72, 0, .2), kbr(X.br, -48.8, -14.3, 32, 72, -3, .2)],
+    filtro: t => FILTRO_D(invLerp(X.b3, X.b3 + 1.65, t)) },
+  { de: X.br, ate: X.rc, keys: [
+      kc(X.br, -46.62, -23.64, 1.15, 52, -6, .06), kc(X.r11, -46.63, -23.62, .95, 52, 0, .06), ks(X.rEst + .3, -48.4, -22.4, 7.2, 58, 0, .08),
+      ks(X.r4, -48.4, -22.4, 7.8, 58, 4, .08), kf(X.rFed + .1, 34, 70, 0, .03), kf(X.rc, 35.5, 70, -3, .03)],
+    filtro: () => "saturate(0.9) brightness(0.9)", wash: t => t < X.rCada - .4 ? "linear-gradient(to bottom, rgba(10,14,20,.15), rgba(10,14,20,.5))" : PAINEL },
+  // da foto para o mapa: a foto sobe e some, o satélite ganha cor e o painel de baixo entra (sem corte seco)
+  { de: X.rc, ate: X.cE, keys: [kc(X.rc, -46.63, -23.6, .85, 58, -6, 0), kc(X.cT, -46.63, -23.6, .78, 57, 0, .05), kc(X.cE, -46.64, -23.62, .9, 56, -10, .2)],
+    filtro: t => { const q = easeInOut(invLerp(X.cT, X.cE, t)); return `grayscale(${(1 - q).toFixed(3)}) contrast(${lerp(1.2, 1, q).toFixed(3)}) brightness(${lerp(.6, 1, q).toFixed(3)}) saturate(.85)`; },
+    wash: t => { const q = easeInOut(invLerp(X.cT, X.cE, t)), a = (x, y) => lerp(x, y, q).toFixed(3);
+      return `linear-gradient(to bottom, rgba(10,14,20,${a(.75, 0)}) 0%, rgba(10,14,20,${a(.8, 0)}) 38%, rgba(10,14,20,${a(.84, .78)}) 56%, rgba(10,14,20,${a(.88, .92)}) 100%)`; },
+    foto: true },
+  { de: X.cE, ate: X.c11, keys: [kc(X.cE, -46.64, -23.62, .9, 56, -10, .2), kc(X.c11, -46.63, -23.66, .739, 56, 0, .2)], filtro: () => "saturate(0.85)", wash: PAINEL, painel: true },
+  { de: X.c11, ate: X.cOut, keys: [kc(X.c11, -46.60, -23.70, .682, 50, 14, .2), kc(X.cOut, -46.63, -23.66, .597, 50, 6, .2)], filtro: () => "saturate(0.7) brightness(0.9)", wash: PAINEL, painel: true },
+  { de: X.cOut, ate: X.cd, keys: [kc(X.cOut, -46.63, -23.68, 1.02, 60, -4, .1), kc(X.cd, -46.63, -23.68, .88, 55, 3, .1)],
+    filtro: () => "saturate(0.75) contrast(1.15) brightness(0.68)", wash: "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.38), rgba(14,10,14,.7))" },
+  { de: X.cd, ate: X.de, keys: [kt(X.cd, -.021, -.015, .30, 38, -20, 0), kt(X.d2, -.011, -.02, .26, 40, -8, 0), kt(X.d3, .004, -.03, .40, 48, 8, .05), kt(X.de, -.006, -.07, .55, 50, 18, .05)],
+    filtro: () => "saturate(0.95)", wash: t => t < X.dA ? "linear-gradient(to bottom, rgba(10,14,20,.1), rgba(10,14,20,.55))" : "rgba(10,14,20,.6)" },
+];
+if (T.e) PLANOS.push({ de: X.de, ate: X.ef, keys: [kp(X.de, .06, 52, -6, -.04), kp(X.e2, .05, 55, 6, -.04), kc(X.e3, -46.63, -23.62, .70, 55, 0, .1), kc(X.ef, -46.63, -23.64, .62, 55, -4, .1)],
+    filtro: () => "saturate(0.7) contrast(1.1) brightness(0.7)",
+    wash: t => t < X.e2 ? "linear-gradient(to bottom, rgba(145,26,34,.55), rgba(14,10,14,.1) 60%)" : "radial-gradient(ellipse at 50% 40%, rgba(145,26,34,.35), rgba(14,10,14,.72))" });
+if (T.f) PLANOS.push({ de: X.ef, ate: X.fg, keys: [ke_(X.ef, C.emR, 60, -6, -.03), ke_(X.fg, C.emR * .86, 58, 4, -.03)], filtro: () => FILTRO_D(1),
+    wash: "linear-gradient(to bottom, rgba(10,14,20,.35), rgba(10,14,20,0) 40%, rgba(10,14,20,.7) 75%)" });
+if (T.g) PLANOS.push({ de: X.fg, ate: X.gh, keys: [kc(X.fg, -46.63, -23.62, .75, 52, 0, 0), kp(X.fg + 1.65, .045, 55, -4, -.06), kp(X.gh, .038, 55, 10, -.06)],
+    filtro: () => "saturate(0.9)", wash: "linear-gradient(to bottom, rgba(10,14,20,.6), rgba(10,14,20,0) 45%)" });
+PLANOS.push({ de: X.gh, ate: 999, keys: [kc(X.gh, -46.63, -23.66, .9, 52, 0, .12), kc(X.h2, -46.63, -23.68, .82, 54, 6, .1), kc(DURACAO, -46.63, -23.70, .74, 56, 12, .1)],
+    filtro: () => "saturate(0.9) brightness(0.92)",
+    wash: "linear-gradient(to bottom, rgba(10,14,20,.72), rgba(10,14,20,.3) 38%, rgba(10,14,20,.55) 52%, rgba(10,14,20,.9))", painel: true });
+
+// ---------- o que se desenha sobre o satélite, por camada ----------
+function brilhoCidade(t) {
+  if (t < X.b3) return 1;
+  if (t < X.b3 + .95) return 1 - invLerp(X.b3, X.b3 + .95, t);
+  if (t >= X.br && t < X.rEst + .4) return 1 - invLerp(X.rEst - .2, X.rEst + .4, t);
+  if (t >= X.cT && t < X.cd) return easeOut(invLerp(X.cT, X.cE, t));
+  if (T.e && t >= X.e3 && t < X.ef) return easeOut(invLerp(X.e3, X.e3 + .6, t));
+  if (T.g && t >= X.fg && t < X.fg + 1.65) return 1 - invLerp(X.fg + .45, X.fg + 1.15, t);
+  if (t >= X.gh) return 1 - invLerp(X.hD, X.hD + 1.5, t);
+  return 0;
+}
+function brilhoEstado(t) {
+  if (t >= X.br && t < X.rc) return easeOut(invLerp(X.rEst - .3, X.rEst + .4, t)) * (1 - invLerp(X.rFed, X.rFed + .8, t) * .6);
+  return 0;
+}
+function desenhos(t, r) {
+  const estadoP = easeOut(invLerp(.15, 1.35, t)), cidadeP = t < X.ab ? easeOut(invLerp(1.6, 2.6, t)) : 1;
+  const fillC = t < X.ab ? easeOut(invLerp(2.3, 2.9, t)) : .8;
+  const bc = brilhoCidade(t) * invLerp(.07, .2, r), be = brilhoEstado(t); // colado no prédio, o contorno vira faixa grossa
+  return (x, ll, key) => {
+    if (key === "brasil") {
+      if (t < X.ab) contornoBrilho(x, aneisEstado, ll, estadoP, 3.2, 12, .12 * easeOut(invLerp(1.0, 1.6, t)));
+      contornoBrilho(x, aneisEstado, ll, 1, 3.2, 12, .14, be);
+      if (t >= X.b3 && t < X.br) estadosFinos(x, ll, .3 * invLerp(X.b3 + .55, X.b3 + 1.55, t));
+      if ((t >= X.rEst && t < X.rc) || (t >= X.ef && t < X.fg) || t >= X.gh) estadosFinos(x, ll, .3);
+      if (t >= X.b3 && t < X.br) {
+        ONDA.forEach((c, i) => ponto(x, ll, c.ll, RAIO_ONDA, "#f7f4ec", easeOut(invLerp(X.bOut + 1.1 * i / ONDA.length, X.bOut + .2 + 1.1 * i / ONDA.length, t))));
+        ponto(x, ll, SPLL, 13, "#f5d142", easeOut(invLerp(X.b3 + .75, X.b3 + 1.35, t)));
+      }
+      if (t >= X.rFed - .5 && t < X.rc) {
+        ponto(x, ll, CONGRESSO, 9, "#f7f4ec", easeOut(invLerp(X.rFed - .5, X.rFed - .1, t)));
+        rota(x, ll, CONGRESSO, SPLL, easeInOut(invLerp(X.rFed - .1, X.rFed + 1.1, t)));
+        ponto(x, ll, SPLL, 11, "#f5d142", easeOut(invLerp(X.rFed + .9, X.rFed + 1.3, t)));
+      }
+      if (t >= X.ef && t < X.fg) {
+        rota(x, ll, CONGRESSO, SPLL, easeInOut(invLerp(X.f0 + .5, X.f0 + 1.8, t)));
+        ponto(x, ll, CONGRESSO, 7, "#f7f4ec", easeOut(invLerp(X.f0, X.f0 + .4, t)));
+        ponto(x, ll, SPLL, 9, "#f5d142", easeOut(invLerp(X.fR - .5, X.fR - .1, t)));
+      }
+    } else if (key === "estado") {
+      if (t < X.ab) contornoBrilho(x, aneisEstado, ll, estadoP, 2.6, 9, 0, invLerp(1.6 * ke, 4.5 * ke, r));
+      contornoBrilho(x, aneisEstado, ll, 1, 2.6, 9, .1, be);
+      contornoBrilho(x, anelCidade, ll, cidadeP, 3.4, 14, .22 * fillC, bc);
+    } else if (key === "cidade") {
+      contornoBrilho(x, anelCidade, ll, cidadeP, 4.5, 16, .12 * fillC, bc);
+      if (t >= X.cOut && t < X.cd) {
+        const [cx, cy] = ll(...S(-46.63, -23.68)), tpd = ll(...S(-46.0, -23.68))[0] - cx, p = invLerp(X.cOut, X.cd, t);
+        x.save(); x.strokeStyle = "#f43f5e"; x.shadowColor = "#e11d48"; x.shadowBlur = 26; x.lineWidth = 7; x.setLineDash([22, 13]);
+        x.beginPath(); x.arc(cx, cy, tpd * (.52 + Math.sin(p * 5) * .015), 0, Math.PI * 2 * easeOut(invLerp(X.cOut, X.cOut + 1, t))); x.stroke(); x.restore();
+      }
+    }
+  };
+}
+const CITY_ICON = `<svg width="70" height="64" viewBox="0 0 46 42" fill="none"><path d="M7 16H17V6H31V18H40V39H7V16Z" fill="#fff" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><rect x="7" y="16" width="11" height="23" fill="#e5dfd2" stroke="#18202c" stroke-width="1.8"/><rect x="18" y="6" width="13" height="33" fill="#f8f6f0" stroke="#18202c" stroke-width="1.8"/><rect x="31" y="18" width="9" height="21" fill="#d8d1c2" stroke="#18202c" stroke-width="1.8"/><rect x="21" y="11" width="3" height="4" fill="#4d67ba"/><rect x="25" y="11" width="3" height="4" fill="#4d67ba"/><rect x="21" y="18" width="3" height="4" fill="#4d67ba"/><rect x="25" y="18" width="3" height="4" fill="#4d67ba"/></svg>`;
+const PREF_ICON = `<svg width="72" height="62" viewBox="0 0 48 42" fill="none"><path d="M4 16L24 5L44 16V38H4Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M4 16L24 5L44 16Z" fill="#e5dfd2" stroke="#18202c" stroke-width="1.8" stroke-linejoin="round"/><rect x="4" y="16" width="40" height="22" fill="#f8f6f0" stroke="#18202c" stroke-width="1.8"/><rect x="9" y="20" width="4" height="14" fill="#4d67ba"/><rect x="17" y="20" width="4" height="14" fill="#4d67ba"/><rect x="27" y="20" width="4" height="14" fill="#4d67ba"/><rect x="35" y="20" width="4" height="14" fill="#4d67ba"/></svg>`;
+const T_NOME = tt(MK.aNome), T_NUM = tt(MK.aPop);
+const ROT_PREF = T.pref ? "Prefeitura" : "Centro";
+function pinos(t) {
+  const L = [];
+  const a = (t0, t1) => easeOut(invLerp(t0, t0 + .4, t)) * (t < t1 ? 1 : 0);
+  const sai = X.ab + .2;
+  if (t < sai) {
+    L.push({ ll: CENTRO, label: C.nome, cls: "amber", svg: CITY_ICON, alpha: a(T_NOME, sai) * (1 - invLerp(X.ab, sai, t)) });
+    L.push({ ll: [CENTRO[0] - .03 * k, CENTRO[1] - .19 * k], label: V.popTxt, cls: "ivory", alpha: a(T_NUM, sai) * (1 - invLerp(X.ab, sai, t)) });
+  }
+  if (t >= X.ab && t < X.b2) L.push({ ll: PREF, label: ROT_PREF, cls: "dark", svg: PREF_ICON, alpha: a(X.ab + .5, X.b2) });
+  if (t >= X.b3 && t < X.br) L.push({ ll: SPLL, label: C.nome, cls: "amber", alpha: a(X.b3 + .95, X.br), scale: .8 });
+  if (t >= X.rFed - .5 && t < X.rc) L.push({ ll: CONGRESSO, label: "Governo federal", cls: "dark", alpha: a(X.rFed - .4, X.rc), scale: .85 });
+  if (t >= X.de && t < X.e2) L.push({ ll: PREF, label: ROT_PREF, cls: "dark", svg: PREF_ICON, alpha: a(X.de + .2, X.e2) });
+  if (t >= X.ef && t < X.fg) {
+    L.push({ ll: CONGRESSO, label: "Congresso", cls: "dark", alpha: a(X.f0, X.fg), scale: .85 });
+    L.push({ ll: SPLL, label: C.nome, cls: "amber", alpha: a(X.fR - .4, X.fg), scale: .85 });
+  }
+  if (T.g && t >= X.fg && t < X.gh) L.push({ ll: PREF, label: ROT_PREF, cls: "dark", svg: PREF_ICON, alpha: a(X.fg + .75, X.gh) });
+  $("pinsLayer").innerHTML = L.filter(p => p.alpha > .01).map(p => {
+    const [x, y] = tela(p.ll), sc = (p.scale || 1) * (.88 + .12 * easeOut(p.alpha));
+    const meia = (p.label.length * 23 + 50) * sc / 2, dx = Math.min(0, W - 40 - (x + meia)) + Math.max(0, 40 - (x - meia));
+    return `<div class="vox-pin" style="left:${x.toFixed(1)}px;top:${(y + 7).toFixed(1)}px;opacity:${p.alpha.toFixed(3)};transform:translate(-50%,-100%) scale(${sc.toFixed(3)})">
+      ${p.svg ? `<div class="vox-pin-icon">${p.svg}</div>` : ""}<div class="vox-pin-pill ${p.cls}" style="transform:translateX(${(dx / sc).toFixed(1)}px)">${p.label}</div><div class="vox-pin-stem"></div><div class="vox-pin-dot"></div></div>`;
+  }).join("");
+}
+
+// ---------- textos declarados no HTML ----------
+const CENAS = [...document.querySelectorAll(".cena")].map(el => ({
+  el, de: tt(el.dataset.de), ate: tt(el.dataset.ate),
+  itens: [...el.querySelectorAll("[data-in]")].map(x => ({ x, tin: tt(x.dataset.in), a: x.dataset.a || "up" })),
+}));
+function forma(tipo, a) {
+  if (tipo === "pop") return `scale(${lerp(.86, 1, a)})`;
+  if (tipo === "grow") return `scaleX(${a})`;
+  if (tipo === "stamp") return `scale(${lerp(1.5, 1, a)})`;
+  if (tipo === "fade") return "none";
+  return `translateY(${lerp(14, 0, a)}px)`;
+}
+function textos(t) {
+  for (const c of CENAS) {
+    const on = t >= c.de && t < c.ate;
+    c.el.style.display = on ? "block" : "none";
+    if (!on) continue;
+    for (const it of c.itens) {
+      const a = easeOut(invLerp(it.tin, it.tin + (it.a === "grow" ? .7 : .25), t));
+      it.x.style.opacity = it.a === "grow" ? (a > 0 ? 1 : 0) : a; it.x.style.transform = forma(it.a, a);
+    }
+  }
+}
+
+// ---------- as contas de R$ 100: o que saiu (frase c e fecho) e o que entrou (frase r) ----------
+function montaConta(barra, caixas, itens, pre) {
+  $(barra).innerHTML = itens.map((c, i) => `<div class="seg" id="${pre}seg${i}" style="background:${c.cor}"></div>`).join("");
+  $(caixas).innerHTML = [0, 3, 1, 4, 2, 5].map(i => { const c = itens[i];
+    return `<div class="cx" id="${pre}cx${i}"><div class="sw" style="background:${c.cor};${c.cor === "#1b1b1b" ? "outline:2px solid #888" : ""}"></div>
+    <div class="n">R$ ${c.v}</div><div class="l">${c.rot}${c.sub ? `<small>${c.sub}</small>` : ""}</div></div>`; }).join("");
+}
+montaConta("barra", "caixas", CAIXAS, "s"); montaConta("barraE", "caixasE", ORIGENS, "e");
+function enche(itens, pre, entra, t, todas) {
+  itens.forEach((c, i) => {
+    const a = todas ? 1 : easeOut(invLerp(entra[i], entra[i] + .35, t));
+    $(pre + "seg" + i).style.width = (c.v * a / 100 * 958).toFixed(1) + "px";
+    const cx = $(pre + "cx" + i); cx.style.opacity = a; cx.style.transform = `translateY(${lerp(16, 0, a)}px)`;
+  });
+}
+
+// ---------- legenda (só na abertura) ----------
+const leg = $("leg"), CORTE_LEG = tt(MK.aCidade) - .25;
+function legenda(t) {
+  if (t >= X.ab + .1) { leg.style.opacity = 0; return; }
+  const primeira = t < CORTE_LEG;
+  const ws = window.TEMPOS.filter(p => p.f === "a" && (p.t0 < CORTE_LEG) === primeira);
+  leg.innerHTML = ws.map(p => `<span class="${t >= p.t1 ? "on" : t >= p.t0 ? "now" : ""}">${p.w}</span>`).join(" ");
+  leg.style.opacity = 1;
+}
+
+// ---------- fontes dos dados (sem crédito de imagem na tela: decisão de 10/12) ----------
+const ANO = D.ano, GRUPO = V.grupoTxt;
+const RODAPE = [
+  [X.ab, X.br, `Receita e gasto empenhado de ${ANO}. ${V.outrasRot}: a mediana das ${GRUPO}. Fonte: Tesouro Nacional (Siconfi)`],
+  [X.br, X.rc, `Receita de ${RC.ano} por origem, já sem as deduções. "Outras": rendimento do caixa, contribuição dos servidores à previdência, venda de bens e outras. Fonte: Tesouro Nacional (Siconfi, DCA)`],
+  [X.rc, X.cd, `Gasto empenhado pela prefeitura em ${ANO}, com a Câmara, por área. Fonte: Tesouro Nacional (DCA)`],
+  [X.cd, X.de, `Por aluno: gasto em educação de ${D.aluno.ano} dividido pelos alunos da rede municipal e das creches e escolas conveniadas com a prefeitura. Fontes: Tesouro Nacional; INEP; IBGE, Censo 2022; Ministério da Saúde (SIH). ${V.outrasRot}: mediana das ${GRUPO}`],
+  [X.de, X.ef, `Contas de ${ANO}. Dívida consolidada líquida sobre a receita corrente líquida. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)`],
+  [X.ef, X.fg, `Emendas federais pagas em ${T.f ? D.emendas.ano : ANO}. Fonte: CGU, Portal da Transparência`],
+  [X.fg, X.gh, T.g ? `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura ${C.de_nome}` : ""],
+];
+
+// ---------- para o render: duração e eventos da trilha (folhas nos cortes, toques nos números, graves nos clímax) ----------
+(() => {
+  const cortes = PLANOS.slice(1).map(p => p.de).concat([X.b2, X.b3, X.dA, X.d2, X.d3, X.e2, X.e3, X.g2, X.h2]).sort((a, b) => a - b)
+    .filter((t, i, xs) => i === 0 || t - xs[i - 1] > .3);
+  const toques = [T_NOME, T_NUM, ...CENAS.flatMap(c => c.itens.filter(i => i.a === "pop" || i.a === "stamp").map(i => i.tin))].sort((a, b) => a - b)
+    .filter((t, i, xs) => i === 0 || t - xs[i - 1] > .3);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  window.INFO_RENDER = { duracao: DURACAO, eventos: [
+    ...cortes.map(t => ({ type: "paper", t: r2(t) })),
+    ...toques.map(t => ({ type: "tick", t: r2(t) })),
+    { type: "boom", t: r2(tt(MK.cResto)), amp: 0.22, dur: 1.5 },
+    ...(T.capag ? [{ type: "boom", t: r2(tt(MK.eNota)), amp: 0.15, dur: 1.0 }] : []),
+    ...(T.f ? [{ type: "boom", t: r2(tt(MK.fRel)), amp: 0.12, dur: 1.0 }] : [])] };
+})();
+
+// ---------- os desenhos das áreas mexem um pouco enquanto estão na tela ----------
+const VIVOS = [...document.querySelectorAll("[data-vive]")];
+function vive(t) {
+  for (const el of VIVOS) {
+    const q = el.dataset.vive, s = Math.sin;
+    el.style.transform = q === "pulsa" ? `scale(${1 + .08 * Math.max(0, s(t * 7))})`
+      : q === "anda" ? `translate(${(s(t * 1.7) * 10).toFixed(1)}px, ${(-Math.abs(s(t * 9)) * 2.5).toFixed(1)}px)`
+      : q === "bandeira" ? `skewY(${(s(t * 6) * 6).toFixed(1)}deg)`
+      : q === "arvore" ? `rotate(${(s(t * 2.4) * 3).toFixed(2)}deg)`
+      : `rotate(${(s(t * 1.8) * 2.5).toFixed(2)}deg)`;
+  }
+}
+
+// ---------- render determinístico ----------
+const dofTop = $("dofTop"), dofBot = $("dofBot"), wash = $("wash"), conta = $("conta"), entrou = $("entrou");
+const fotoQ = $("fotoQuadro"), fotoT = $("fotoTexto");
+window.renderAtTime = function (t) {
+  const P = PLANOS.find(p => t >= p.de && t < p.ate) || PLANOS[PLANOS.length - 1];
+  const [lon, lat, r, pitch, yaw, oy] = camKeys(P.keys, t);
+  const filtro = P.filtro(t), des = desenhos(t, r);
+  for (const c of CAMADAS) {
+    if (c.key === "brasil" && r < ESCONDE_BRASIL) { c.mesh.visible = false; continue; } // coberto pelo estado
+    pintaCamada(c, OPAC[c.key](r), filtro, des);
+  }
+  camAt(lon, lat, r, pitch, yaw, oy);
+  renderer.render(scene, camera);
+  pinos(t); legenda(t); textos(t); vive(t);
+
+  const w = typeof P.wash === "function" ? P.wash(t) : P.wash;
+  wash.style.background = w || "none"; wash.style.opacity = w ? 1 : 0;
+  const painelR = P.de === X.br && t >= X.rCada - .4;
+  const perto = lerp(.3, 1, invLerp(.06, .3, r)); // colado no chão, o desfoque de cima e de baixo fica leve
+  dofTop.style.opacity = P.foto ? 0 : perto; dofBot.style.opacity = P.painel || P.foto || painelR ? 0 : .85 * perto;
+
+  // o que saiu: frase c (depois da foto) e a pergunta do fecho; o que entrou: frase r
+  const emC = t >= X.cT && t < X.cd, emH = t >= X.gh;
+  conta.style.opacity = emC ? easeOut(invLerp(X.cT + .35, X.cE + .2, t)) : emH ? easeOut(invLerp(X.hD, X.hD + .3, t)) : 0;
+  conta.style.top = t >= X.cOut && t < X.cd ? "990px" : t < X.cE + .2 ? lerp(1070, 1010, easeOut(invLerp(X.cT + .35, X.cE + .2, t))).toFixed(1) + "px" : "1010px";
+  if (emC) enche(CAIXAS, "s", ENTRA, t, false); else if (emH) enche(CAIXAS, "s", ENTRA, t, true);
+  entrou.style.opacity = painelR ? easeOut(invLerp(X.rCada - .4, X.rCada, t)) : 0;
+  if (painelR) enche(ORIGENS, "e", ENTRA_R, t, false);
+  // no fim da frase r o quadro desce e fica só a barra, para o mapa mostrar Brasília → a cidade
+  const baixa = easeInOut(invLerp(X.rFed - .3, X.rFed + .2, t));
+  entrou.style.top = (painelR ? lerp(1010, 1180, baixa) : 1010) + "px";
+  $("caixasE").style.opacity = painelR ? 1 - baixa : 1;
+  if (fotoQ) $("foto").style.transform = `scale(${lerp(1.03, 1.12, invLerp(X.rc, X.cE, t))})`;
+  if (t >= X.cT && t < X.cE) { // a foto e o texto sobem e somem enquanto o mapa aparece
+    const q = easeInOut(invLerp(X.cT, X.cT + .5, t)); // some antes de a barra entrar
+    if (fotoQ) { fotoQ.style.opacity = 1 - q; fotoQ.style.transform = `translateY(${(-140 * q).toFixed(1)}px) scale(${lerp(1, .86, q).toFixed(3)})`; }
+    fotoT.style.opacity = 1 - q; fotoT.style.transform = `translateY(${(-60 * q).toFixed(1)}px)`;
+  } else { fotoT.style.opacity = 1; fotoT.style.transform = "none"; }
+
+  const rd = RODAPE.find(([a, b]) => t >= a && t < b);
+  $("rodape").textContent = rd ? rd[2] : "";
+};
+</script>
+</body>
+</html>

@@ -1,4 +1,39 @@
-# "Sua Cidade" de São Paulo no estilo Vox (10/12/2026)
+# "Sua Cidade" no estilo Vox: o molde de todas as cidades (11/12/2026)
+
+O vídeo de São Paulo (versão 2, abaixo) virou o molde: `cidade.py <código IBGE>` gera roteiro, mapas, foto e cena de
+qualquer cidade a partir dos dados do site, sem nada escrito à mão para a cidade. Decisões de 11/12: satélite Esri
+sem crédito na tela; foto do Wikimedia escolhida sozinha, só com licença livre; o agente da caixa mao fica pausado
+(`~/work/sua-cidade/PAUSADO`) até ele trocar para este molde.
+
+```bash
+cd docs/video-vox
+(cd ../../pipeline && uv run python ../docs/video-vox/aluno.py --todas 2025)   # uma vez por ano: gasto por aluno de todas
+uv run --no-project --script cidade.py 1302603          # Manaus → saida/cidades/am-manaus/ (imprime o roteiro)
+./voz_caixa.sh saida/cidades/am-manaus                   # voz Schedar + tempos do Whisper, na caixa mao
+./video.sh saida/cidades/am-manaus                       # pausa, trilha, mix e saida/cidades/am-manaus/am-manaus.mp4
+node render_vertical.mjs --html saida/cidades/am-manaus/index.html \
+  --audit $(node audita.mjs saida/cidades/am-manaus) --out saida/cidades/am-manaus/audit.jpg   # folha para conferir
+```
+
+| arquivo | o que faz |
+|---|---|
+| `cidade.py` | dados da cidade (os mesmos do vídeo publicado + água/esgoto, gasto por aluno, receita por origem da DCA), roteiro com as variantes (sobrou pouco ou muito, acima ou abaixo das outras, sem dívida, sem Capag, sem emendas, sem salário do prefeito), prefeitura pelo OpenStreetMap (Overpass, prédio dentro do município, nunca a Câmara), centro e foto pelo Wikidata, mosaicos Esri (estado, cidade, bairro e prédio), e a cena |
+| `molde.html` | a cena genérica: `{{marcas}}` (âncoras na fala que dependem do roteiro), blocos `<!--se:x-->` que somem quando a cidade não tem a parte, e a câmera de SP levada para a cidade (escala pelo tamanho da cidade e do estado) |
+| `icones.py` | os desenhos das áreas (escola, hospital, aposentado, ônibus, praça, aluno e mais 12) |
+| `voz_caixa.sh` | manda o `roteiro.json` para a caixa mao, grava e traz `voz/` (só regrava se o roteiro mudou) |
+| `voz_vox.py` | o `voz.py` do agente com a conferência mais justa ("pra" = "para", "12º", "97%"); sem isso o Whisper recusava áudio certo |
+| `video.sh` | depois da voz: `cidade.py --audio`, eventos da trilha, trilha da skill, `mixa.sh <pasta>` e o mp4 |
+| `audita.mjs` | os instantes da folha de contato de uma cidade, tirados das marcas |
+| `aluno-todas-2025.json` | gasto por aluno (com conveniadas) de 5.509 cidades e a mediana de cada faixa |
+
+Foto: primeiro a do Wikidata (P18); se não servir (PNG, colagem, estreita), uma busca por vista da cidade no Commons.
+Só entra JPEG deitado, largo, de 1990 para cá, com CC0, domínio público, CC BY ou CC BY-SA; `foto.json` guarda
+arquivo, autor e licença, e CC BY/BY-SA levam o crédito pequeno no canto da foto (a licença exige). Sem foto boa,
+o corte da pergunta "E para onde foi?" fica sem foto.
+
+---
+
+# São Paulo, o vídeo que virou o molde (10/12/2026)
 
 **Versão 2**: roteiro novo (`roteiro-sp-v2.json`) com o trecho de onde vem o dinheiro e frases reescritas, voz nova
 (Schedar, conferida pelo Whisper), 121 s. A receita por origem vem do Siconfi (DCA Anexo I-C), pelo `prepara.py`.

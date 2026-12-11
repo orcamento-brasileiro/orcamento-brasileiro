@@ -9,6 +9,12 @@ Estatística: convênio com o Município ou com Estado e Município), para a cid
 mesmo porte. Usa a sinopse já baixada por `uv run matriculas` (data/raw/inep).
 
 Saída: docs/video-vox/aluno-<ibge>-<ano>.json, lida pelo prepara.py.
+
+    cd pipeline && uv run python ../docs/video-vox/aluno.py --todas [ano]
+
+faz a mesma conta para todas as cidades, cada uma contra as da sua faixa de população, e grava
+docs/video-vox/aluno-todas-<ano>.json ({"cidades": {ibge: [por_aluno, rede, conveniadas]}, "faixas": {faixa: {mediana, n}}}),
+que o cidade.py lê.
 """
 import io
 import json
@@ -36,7 +42,29 @@ def conveniadas(ano: int) -> dict[str, int]:
     return saida
 
 
+def todas(ano):
+    cidades = json.load(open(DADOS / "cidades/municipios.json"))["cidades"]
+    mat = json.load(open(DADOS / "indicadores/matriculas.json"))["anos"][str(ano)]
+    conv = conveniadas(ano)
+    out, faixas = {}, {}
+    for c in cidades:
+        k, f = str(c["ibge"]), (c.get("f") or {}).get("12", [0])[0]
+        a = mat.get(k)
+        if c["ibge"] == 53 or c.get("ano") != ano or not (a and a[0] and f):
+            continue
+        out[k] = [round(f / (a[0] + conv.get(k, 0)), 2), a[0], conv.get(k, 0)]
+        faixas.setdefault(c.get("faixa"), []).append(out[k][0])
+    doc = {"ano": ano, "fonte": "Tesouro Nacional (DCA, função Educação) e INEP, Censo Escolar (Sinopse, abas 1.2 e 1.3)",
+           "cidades": out, "faixas": {str(fx): {"mediana": round(statistics.median(v), 2), "n": len(v)} for fx, v in faixas.items()}}
+    arq = AQUI / f"aluno-todas-{ano}.json"
+    arq.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(arq.name, len(out), "cidades;", doc["faixas"])
+
+
 def main():
+    if "--todas" in sys.argv:
+        resto = [a for a in sys.argv[1:] if a != "--todas"]
+        return todas(int(resto[0]) if resto else 2025)
     ibge = sys.argv[1] if len(sys.argv) > 1 else "3550308"
     ano = int(sys.argv[2]) if len(sys.argv) > 2 else 2025
     cidades = json.load(open(DADOS / "cidades/municipios.json"))["cidades"]

@@ -6,6 +6,11 @@ bordas ("i", "j") e confundir letras parecidas. Aqui os glifos pretos são separ
 um é lido isolado pelo `ddddocr` (a leitura de um caractere por vez é bem mais firme); o texto é a concatenação da
 esquerda para a direita.
 
+Dois detalhes fazem a diferença na taxa de acerto: (1) o pingo de "i"/"j" é um componente solto, então ele é grudado
+ao corpo vizinho **somente quando é de fato um ponto** (pequeno) — nunca se fundem duas letras inteiras que se
+sobrepõem no eixo x; (2) cada recorte é binarizado antes de ir para o `ddddocr`, porque o redimensionamento pode
+apagar traços finos (um "m" virava vazio sem isso).
+
 É um script de apoio (o nome começa com "_", então `robos.carregar()` não o trata como robô): recebe o caminho de
 uma imagem e imprime o texto. Precisa de `ddddocr`, `numpy` e `Pillow` — no ambiente principal do pipeline (Python
 3.15) o `onnxruntime` do ddddocr ainda não tem roda, por isso o indaiatuba.py o chama num Python 3.13 via `uv run`.
@@ -20,9 +25,14 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
+_PRETO = 110          # os glifos de verdade são pretos; os de enfeite são cinza (~175)
+_BINARIO = 128        # limiar do recorte antes do OCR
+_PONTO_AREA = 40      # um pingo de "i"/"j" tem poucos pixels
+_PONTO_LADO = 10      # ... e nenhuma dimensão grande
+
 
 def _componentes(mascara: np.ndarray) -> list[list[int]]:
-    """As caixas dos componentes conexos pretos (8-vizinhos), já juntando o pingo ao "i"/"j"."""
+    """As caixas dos componentes conexos pretos (8-vizinhos), em ordem da esquerda para a direita."""
     altura, largura = mascara.shape
     rotulos = np.zeros((altura, largura), np.int32)
     atual = 0
@@ -46,16 +56,50 @@ def _componentes(mascara: np.ndarray) -> list[list[int]]:
         ys, xs = np.where(rotulos == i)
         if len(xs) < 6:   # ruído
             continue
-        caixas.append([int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())])
+        caixas.append([int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max()), int(xs.size)])
     caixas.sort()
-    grupos: list[list[int]] = []
-    for caixa in caixas:
-        if grupos and caixa[0] <= grupos[-1][1] - 1:   # pingo em cima do "i"/"j": mesma coluna
-            g = grupos[-1]
-            grupos[-1] = [min(g[0], caixa[0]), max(g[1], caixa[1]), min(g[2], caixa[2]), max(g[3], caixa[3])]
-        else:
-            grupos.append(caixa[:])
-    return grupos
+    return caixas
+
+
+def _agrupar(caixas: list[list[int]]) -> list[list[int]]:
+    """Junta só os pingos ao corpo da letra; deixa as letras que se sobrepõem como glifos separados."""
+    pontos = [c for c in caixas if c[4] <= _PONTO_AREA and max(c[1] - c[0], c[3] - c[2]) <= _PONTO_LADO]
+    corpos = [c for c in caixas if c not in pontos]
+    for p in pontos:
+        alvo, melhor = None, None
+        for b in corpos:
+            sobre_x = min(b[1], p[1]) - max(b[0], p[0])
+            sobre_y = min(b[3], p[3]) - max(b[2], p[2])
+            vao_y = max(b[2], p[2]) - min(b[3], p[3])
+            vao_x = max(b[0], p[0]) - min(b[1], p[1])
+            if sobre_x >= -3 and vao_y <= 6:      # ponto logo acima/abaixo do corpo
+                distancia = max(vao_y, 0) + abs((p[0] + p[1]) - (b[0] + b[1])) * 0.1
+            elif sobre_y >= -3 and vao_x <= 6:    # ponto ao lado (letra bem girada)
+                distancia = max(vao_x, 0) + abs((p[2] + p[3]) - (b[2] + b[3])) * 0.1
+            else:
+                continue
+            if melhor is None or distancia < melhor:
+                alvo, melhor = b, distancia
+        if alvo is None:
+            corpos.append(p)
+            continue
+        alvo[0], alvo[1] = min(alvo[0], p[0]), max(alvo[1], p[1])
+        alvo[2], alvo[3] = min(alvo[2], p[2]), max(alvo[3], p[3])
+        alvo[4] += p[4]
+    corpos.sort()
+    return corpos
+
+
+def _ler_glifo(cinza: np.ndarray, caixa: list[int], ocr) -> str:
+    x0, x1, y0, y1, _area = caixa
+    glifo = Image.fromarray(cinza[y0:y1 + 1, x0:x1 + 1]).point(lambda p: 0 if p < _BINARIO else 255)
+    escala = min(32 / max(1, glifo.width), 32 / max(1, glifo.height), 8)
+    glifo = glifo.resize((max(1, int(glifo.width * escala)), max(1, int(glifo.height * escala))), Image.LANCZOS)
+    quadro = Image.new("L", (64, 64), 255)
+    quadro.paste(glifo, ((64 - glifo.width) // 2, (64 - glifo.height) // 2))
+    buf = io.BytesIO()
+    quadro.save(buf, format="PNG")
+    return ocr.classification(buf.getvalue())
 
 
 def ler(caminho: str) -> str:
@@ -63,22 +107,11 @@ def ler(caminho: str) -> str:
 
     original = Image.open(caminho).convert("L")
     cinza = np.array(original)[2:-2, 2:-2]   # fora a moldura preta de 1px
-    grupos = _componentes(cinza < 110)        # só os glifos pretos; os cinza (175) ficam de fora
+    grupos = _agrupar(_componentes(cinza < _PRETO))   # só os glifos pretos; os cinza (175) ficam de fora
     if not grupos:
         return ""
     ocr = ddddocr.DdddOcr(show_ad=False)
-    texto = []
-    for x0, x1, y0, y1 in grupos:
-        glifo = Image.fromarray(cinza[y0:y1 + 1, x0:x1 + 1])
-        escala = min(32 / glifo.width, 32 / glifo.height, 8)
-        glifo = glifo.resize((max(1, int(glifo.width * escala)), max(1, int(glifo.height * escala))),
-                             Image.LANCZOS)
-        quadro = Image.new("L", (64, 64), 255)
-        quadro.paste(glifo, ((64 - glifo.width) // 2, (64 - glifo.height) // 2))
-        buf = io.BytesIO()
-        quadro.save(buf, format="PNG")
-        texto.append(ocr.classification(buf.getvalue()))
-    return "".join(texto).strip().lower()
+    return "".join(_ler_glifo(cinza, caixa, ocr) for caixa in grupos).strip().lower()
 
 
 if __name__ == "__main__":

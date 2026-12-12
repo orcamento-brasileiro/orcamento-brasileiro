@@ -92,6 +92,7 @@ lai = "orcamento_pipeline.lai.cli:main"
 folha-municipal = "orcamento_pipeline.folha_municipal.cli:main"
 folha-municipal-site = "orcamento_pipeline.folha_municipal.site:main"
 analise-emendas-votos = "orcamento_pipeline.analise_emendas_votos:main"
+agenda-congresso = "orcamento_pipeline.congresso:main"
 
 [project.optional-dependencies]
 lai = [

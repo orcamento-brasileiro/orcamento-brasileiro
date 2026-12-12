@@ -739,6 +739,9 @@ def monta(ibge):
     print(pasta)
 
 
+LEGENDA_MAX = 2200
+
+
 def legendas(pasta, d, F, tem):
     """legenda.txt (Instagram) e youtube.json (Short), como o agente espera: o texto é o mesmo que aparece no vídeo,
     frase a frase (a legenda de cada trecho, com os números escritos), mais o convite, as fontes, o mote e as tags."""
@@ -751,14 +754,23 @@ def legendas(pasta, d, F, tem):
         if fid in txt:
             linhas += [txt[fid], ""]
     linhas += ["E você, dividiria esse dinheiro de outro jeito? Quanto iria para cada área? Conta aqui nos comentários 👇", "",
-               "Fontes: Tesouro Nacional (Siconfi: DCA, Relatório de Gestão Fiscal e Capag), INEP (Censo Escolar e Ideb), "
-               "Ministério da Saúde (SIH), IBGE (Censo 2022), CGU (Portal da Transparência)"
-               + ("; salário do prefeito pela folha de pagamento da Prefeitura" if "g" in txt else "") + f". Dados de {ano}.", "",
+               "Fontes: Tesouro Nacional (Siconfi), INEP, Ministério da Saúde, IBGE, CGU"
+               + (" e a folha da prefeitura" if "g" in txt else "") + f". Dados de {ano}.", "",
                "🔎 Os números da sua cidade: orcamentobrasileiro.com.br", "",
                "📍 Segue a página para ver os números da sua cidade.", "",
                "Dinheiro público é de todos. A gente mostra para onde ele vai.", "",
                f"{tag} #suacidade #orcamentopublico #dinheiropublico #prefeitura #transparencia"]
+    # O Instagram recusa legenda com mais de 2.200 caracteres (Salvador, 12/12/2026: 2.289). Se passar, tira as frases
+    # do fim do vídeo (prefeito, emendas, dívida), uma a uma; o vídeo continua com elas.
+    for fid in ("g", "f", "e"):
+        if len("\n".join(linhas)) <= LEGENDA_MAX:
+            break
+        if fid in txt:
+            i = linhas.index(txt[fid])
+            del linhas[i:i + 2]
     legenda = "\n".join(linhas)
+    if len(legenda) > LEGENDA_MAX:
+        raise SystemExit(f"legenda com {len(legenda)} caracteres; o Instagram aceita {LEGENDA_MAX}")
     (pasta / "legenda.txt").write_text(legenda + "\n")
     desc = (legenda.replace("📍 Segue a página para ver os números da sua cidade.", "📍 Se inscreve no canal para ver os números da sua cidade.")
             .replace(tag + " #suacidade", "#Shorts " + tag + " #suacidade"))

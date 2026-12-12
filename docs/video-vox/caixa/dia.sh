@@ -19,6 +19,9 @@ LOG=$RAIZ/logs/dia-$(date +%F).log
 exec >> "$LOG" 2>&1
 echo "=== $(date -Is)"
 [ -e "$RAIZ/PAUSADO" ] && { echo "pausado"; exit 0; }
+# um lote por vez: o timer da madrugada e um lote extra (META=12 …) não podem pegar a mesma cidade
+exec 9>"$RAIZ/.dia.lock"
+flock -n 9 || { echo "outro dia.sh já está rodando"; exit 0; }
 
 # os dados: os mesmos arquivos que o site serve
 SITE=https://orcamentobrasileiro.com.br/data

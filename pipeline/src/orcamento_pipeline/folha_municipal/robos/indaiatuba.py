@@ -14,15 +14,16 @@ devolve só ângulo. O caminho que funcionou foi separar os glifos pretos por co
 `onnxruntime` do `ddddocr` ainda não tem roda para o Python 3.15 do pipeline, o robô o roda num Python 3.13 via
 `uv run` (o `uv` já é a ferramenta do repositório); sem o `uv`, cai no CapSolver (`CAPSOLVER_API_KEY`).
 
-**Estado em 11/12/2026:** com o captcha resolvido, o portal responde **"CPF não encontrado ou inválido"** para a
-identidade autorizada, em qualquer formato testado (CPF cru/mascarado, data DD/MM/AAAA, DD-MM-AAAA, AAAA-MM-DD,
-DDMMAAAA, nome da mãe em caixa alta) e também para um CPF válido gerado. A resposta é instantânea (não consulta a
-Receita na hora), o que indica uma checagem local; não há como contornar sem outro CPF. O robô mantém o fluxo pronto
-para quando a identidade for aceita: lê a folha do mês (CSV exportado pela tela, que o CSS do portal estiliza como
-`a.csv`, ou a tabela HTML) e filtra prefeito, vice e vereador por `comum.mandato`. O CPF do servidor não é lido.
+**Estado em 12/12/2026:** a identidade é aceita. O captcha é lido por glifos com boa taxa, mas como o OCR erra uma
+letra de vez em quando e o captcha é de uso único, o login roda num laço: cada tentativa recarrega a página (imagem
+nova) e só desiste depois de `MAX_CAPTCHAS`; o sucesso é reconhecido pela presença de `#pesquisa_mes` na tela. Depois
+de entrar, o robô usa "Listar Todos" mês a mês, que devolve a tabela inteira de servidores numa página só (não há
+paginação real), e filtra prefeito, vice e vereador por `comum.mandato`. Cada mês volta antes à URL, porque o
+resultado substitui o formulário (mês sem folha some com os seletores). `INDAIATUBA_MES=AAAA-MM` fixa um mês; sem
+ele, lê os últimos `meses`. O CPF do servidor não é lido.
 
-Sem identidade, o órgão continua `sem-consulta` com o motivo da recusa; se a coleta for liberada, os arquivos saem
-como os dos outros robôs.
+Sem identidade, o órgão continua `sem-consulta` com o motivo da recusa; com ela, os arquivos saem como os dos outros
+robôs.
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ EMPRESAS = ("indaiatuba",)
 URL = "https://www.indaiatuba.sp.gov.br/administracao/rh/pessoal/folha-de-pagamento/"
 _IMG_CAPTCHA = "img[src*='captcha.php']"
 CAPSOLVER = "https://api.capsolver.com"
-MAX_CAPTCHAS = 6
+MAX_CAPTCHAS = 12
 _CAMPO_CPF = "input[name='cpf_p']"
 _CAMPO_NASCIMENTO = "input[name='data_nascimento']"
 _CAMPO_MAE = "input[name='nome_mae']"
@@ -148,7 +149,12 @@ def _resolver(imagem: bytes) -> str | None:
 
 
 def _entrar(pg, cpf: str, nascimento: str, mae: str) -> str:
-    """Preenche a identificação com o captcha e devolve o HTML da tela da folha; recusa vira `SemConsulta`."""
+    """Preenche a identificação com o captcha e devolve o HTML da tela da folha; recusa vira `SemConsulta`.
+
+    O captcha é de uso único: cada laço recarrega a página para pegar uma imagem nova. Uma leitura errada do OCR
+    (o caso comum) só custa mais uma volta; só desistimos depois de `MAX_CAPTCHAS`. O sucesso é reconhecido pela
+    presença do formulário da folha (`#pesquisa_mes`), não pela ausência de erro.
+    """
     ultimo = ""
     for _ in range(MAX_CAPTCHAS):
         pg.goto(URL, wait_until="domcontentloaded", timeout=90000)
@@ -165,6 +171,7 @@ def _entrar(pg, cpf: str, nascimento: str, mae: str) -> str:
             raise SemConsulta("Indaiatuba: a tela de identificação mudou (não achei a imagem do captcha)")
         token = _resolver(elemento.screenshot())
         if not token:
+            ultimo = "não consegui ler o captcha"
             continue
         pg.fill(_CAMPO_CPF, _cpf_formatado(cpf))
         pg.fill(_CAMPO_NASCIMENTO, nascimento)
@@ -174,19 +181,21 @@ def _entrar(pg, cpf: str, nascimento: str, mae: str) -> str:
             pg.click(_BOTAO)
         pg.wait_for_timeout(1500)
         html, texto = pg.content(), pg.inner_text("body")
-        if _ERRO_CAPTCHA in texto:
-            ultimo = "o captcha foi recusado"
-            continue
+        if pg.query_selector("#pesquisa_mes") or pg.query_selector("#pesquisa_ano"):
+            return html   # entrou: a tela da folha tem os seletores de mês/ano
         if _ERRO_IDENTIDADE in texto:
             raise SemConsulta("Indaiatuba recusou a identidade autorizada: o portal respondeu "
                               f"'{_ERRO_IDENTIDADE}' mesmo com o captcha aceito (não dá para contornar sem outra "
                               "identidade)")
+        if _ERRO_CAPTCHA in texto:
+            ultimo = "o captcha foi recusado"
+            continue
         erro = _ERRO.search(html)
         if erro:
             titulo = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", erro.group(1))).strip()
             detalhe = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", erro.group(2))).strip()
             raise SemConsulta(f"Indaiatuba recusou a consulta: {titulo}: {detalhe}")
-        return html
+        ultimo = "a tela não confirmou o login"
     raise SemConsulta(f"Indaiatuba: não passei o captcha de imagem em {MAX_CAPTCHAS} tentativas"
                       + (f" ({ultimo})" if ultimo else ""))
 
@@ -257,10 +266,6 @@ MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "A
          "NOVEMBRO", "DEZEMBRO"]
 
 
-MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
-         "NOVEMBRO", "DEZEMBRO"]
-
-
 def _ultimos(pg, meses: int) -> list[tuple[int, int]]:
     anos = [int(t) for t in pg.eval_on_selector_all("#pesquisa_ano option", "os=>os.map(o=>o.text.trim())")
             if t.strip().isdigit()]
@@ -272,6 +277,15 @@ def _ultimos(pg, meses: int) -> list[tuple[int, int]]:
         if mes == 0:
             ano, mes = ano - 1, 12
     return out
+
+
+def _meses(pg, meses: int) -> list[tuple[int, int]]:
+    """Os meses a listar; `INDAIATUBA_MES=AAAA-MM` fixa um só (útil para pegar a última folha publicada)."""
+    fixo = _env("INDAIATUBA_MES")
+    m = re.fullmatch(r"(\d{4})[-/](\d{1,2})", fixo) if fixo else None
+    if m and 1 <= int(m.group(2)) <= 12:
+        return [(int(m.group(1)), int(m.group(2)))]
+    return _ultimos(pg, meses)
 
 
 def _tabela_toda(pg, orgao: dict, competencia: str, hoje: str) -> tuple[list[Linha], list[dict]]:
@@ -349,22 +363,29 @@ def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha],
         except Exception:  # noqa: BLE001
             continue
     if not vistos:
-        limite = int(_env("INDAIATUBA_MAX_PAGINAS") or 0)
-        for ano, mes in _ultimos(pg, meses):
+        max_paginas = max(1, int(_env("INDAIATUBA_MAX_PAGINAS") or 1))
+        for ano, mes in _meses(pg, meses):
+            # O resultado de um mês substitui a página e some com o formulário (principalmente quando o mês não
+            # tem folha); voltar à URL (a sessão continua valendo) restaura os seletores de mês/ano.
             try:
+                pg.goto(URL, wait_until="domcontentloaded", timeout=90000)
+                pg.wait_for_selector("#pesquisa_mes", timeout=30000)
                 pg.select_option("#pesquisa_mes", label=MESES[mes - 1].title())
                 pg.select_option("#pesquisa_ano", label=str(ano))
                 pg.click("input[name='pesquisar_todos']")
             except Exception:  # noqa: BLE001
                 continue
             pg.wait_for_timeout(2500)
-            competencia, paginas = f"{ano}-{mes:02d}", 0
-            while True:
+            competencia, paginas, anterior = f"{ano}-{mes:02d}", 0, None
+            while paginas < max_paginas:
                 e, t = _tabela_toda(pg, orgao, competencia, hoje)
+                assinatura = (len(t), t[0]["nome"] if t else "", t[-1]["nome"] if t else "")
+                if assinatura == anterior:
+                    break   # "Listar Todos" já mostrou tudo; #next não trouxe nada novo
                 vistos += e
                 todos += t
-                paginas += 1
-                if limite and paginas >= limite:
+                anterior, paginas = assinatura, paginas + 1
+                if paginas >= max_paginas:
                     break
                 seguinte = pg.query_selector("#next")
                 if not seguinte or seguinte.get_attribute("disabled") is not None:

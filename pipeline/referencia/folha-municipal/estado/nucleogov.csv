@@ -9,9 +9,11 @@ GO,Adelândia,prefeitura,5200159,nucleogov,coletado,megasoft,2026-11,12,24,PREFE
 GO,Alexânia,camara,5200308,nucleogov,coletado,megasoft,2026-11,12,132,VEREADORES - 0001,,2026-12-05,https://acessoainformacao.alexania.go.leg.br/cidadao/transparencia/mgservidores?_ga=2.241594946.1118942983.1778673399-932498934.1759254799
 GO,Aloândia,camara,5200506,nucleogov,coletado,megasoft,2026-11,12,108,VEREADOR,,2026-12-05,https://acessoainformacao.aloandia.go.leg.br/cidadao/transparencia/mgservidores
 GO,Aloândia,prefeitura,5200506,nucleogov,coletado,megasoft,2026-11,12,24,AGENTE POLITICO (PREFEITO); AGENTE POLITICO I (VICE-PREFEITO),,2026-12-05,https://acessoainformacao.aloandia.go.gov.br/cidadao/transparencia/mgservidores
-GO,Alto Horizonte,camara,5200555,nucleogov,coletado,megasoft,2026-11,12,109,VEREADOR / PRESIDENTE; VEREADOR(a),,2026-12-05,https://acessoainformacao.altohorizonte.go.leg.br/cidadao/transparencia/mgservidores
+GO,Alto Horizonte,camara,5200555,nucleogov,coletado,megasoft,2026-11,12,109,VEREADOR / PRESIDENTE; VEREADOR(a),,2026-12-13,https://acessoainformacao.altohorizonte.go.leg.br/cidadao/transparencia/mgservidores
+GO,Alto Horizonte,prefeitura,5200555,nucleogov,coletado,supabase,2026-11,1,2,PREFEITO; VICE-PREFEITO,,2026-12-13,https://acessoainformacao.altohorizonte.go.gov.br/recursos-humanos
 GO,Alvorada do Norte,camara,5200803,nucleogov,coletado,megasoft,2026-11,12,108,Presidente da Câmara; vereador,,2026-12-05,https://acessoainformacao.alvoradadonorte.go.leg.br/cidadao/transparencia/mgservidores
 GO,Alvorada do Norte,prefeitura,5200803,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO(A) MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://acessoainformacao.alvoradadonorte.go.gov.br/cidadao/transparencia/mgservidores
+GO,Amaralina,prefeitura,5200829,nucleogov,coletado,supabase,2026-11,1,2,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-13,https://acessoainformacao.amaralina.go.gov.br/recursos-humanos
 GO,Americano do Brasil,camara,5200852,nucleogov,coletado,servidores_cnt,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://acessoainformacao.americanodobrasil.go.leg.br/cidadao/transparencia/servidores_cnt
 GO,Americano do Brasil,prefeitura,5200852,nucleogov,coletado,servidores_cnt,2026-11,11,22,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://acessoainformacao.americanodobrasil.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Amorinópolis,camara,5200902,nucleogov,coletado,megasoft,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://acessoainformacao.amorinopolis.go.leg.br/cidadao/transparencia/mgservidores
@@ -80,6 +82,7 @@ GO,Campestre de Goiás,camara,5204607,nucleogov,coletado,megasoft,2026-11,10,90,
 GO,Campestre de Goiás,prefeitura,5204607,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO  MUNICIPAL; VICE PREFEITO,,2026-12-05,https://acessoainformacao.campestre.go.gov.br/cidadao/transparencia/mgservidores?_ga=2.51256544.897873597.1779362959-1014703283.1739464745
 GO,Campinaçu,camara,5204656,nucleogov,coletado,servidores_cnt,2026-11,12,107,PRESIDENTE DA CAMARA - NIVEL; VEREADOR - NIVEL,,2026-12-05,https://acessoainformacao.camaracampinacu.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Campinaçu,prefeitura,5204656,nucleogov,coletado,servidores_cnt,2026-10,1,2,PREFEITO; VICE-PREFEITO,,2026-12-05,https://acessoainformacao.campinacu.go.gov.br/cidadao/transparencia/servidores_cnt
+GO,Campinorte,prefeitura,5204706,nucleogov,coletado,supabase,2026-11,1,2,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-13,https://acessoainformacao.campinorte.go.gov.br/recursos-humanos
 GO,Campo Alegre de Goiás,camara,5204805,nucleogov,coletado,megasoft,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://acessoainformacao.campoalegredegoias.go.leg.br/cidadao/transparencia/mgservidores
 GO,Campo Alegre de Goiás,prefeitura,5204805,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO; Vice-Prefeito,,2026-12-05,https://acessoainformacao.campoalegre.go.gov.br/cidadao/transparencia/mgservidores
 GO,Campo Limpo de Goiás,camara,5204854,nucleogov,coletado,servidores_cnt,2026-11,10,80,VEREADOR,,2026-12-05,https://acessoainformacao.campolimpodegoias.go.leg.br/cidadao/transparencia/servidores_cnt

@@ -89,7 +89,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2702207,AL,Coqueiro Seco,prefeitura,1376,True,True,portalal,correção,https://coqueiroseco.al.gov.br/transparencia/servidores/folhas/servidores/,https://coqueiroseco.al.gov.br/
 2702306,AL,Coruripe,camara,6999,True,True,jp-sistemas,correção,https://site.cmcoruripe.al.gov.br/,https://site.cmcoruripe.al.gov.br/
 2702306,AL,Coruripe,prefeitura,1430,True,True,jp-sistemas,correção,https://transparencia.coruripe.al.gov.br/recursos-humanos/folha-de-pagamento,https://site.coruripe.al.gov.br/
-2702355,AL,Craíbas,camara,7013,True,True,sem-consulta,correção,https://www.craibas.al.leg.br/transparencia/pessoal-e-remuneracao,https://www.craibas.al.leg.br/
+2702355,AL,Craíbas,camara,7013,True,True,craibas,correção,https://www.craibas.al.leg.br/transparencia/pessoal-e-remuneracao,https://www.craibas.al.leg.br/
 2702355,AL,Craíbas,prefeitura,1444,True,True,legislativo-al,correção,https://craibas.al.gov.br/servidores,https://craibas.al.gov.br/
 2702405,AL,Delmiro Gouveia,camara,7106,True,True,kalana,correção,https://transparencia.delmirogouveia.al.leg.br/servidores/,https://delmirogouveia.al.leg.br/
 2702405,AL,Delmiro Gouveia,prefeitura,1537,True,True,kalana,correção,https://transparencia.delmirogouveia.al.gov.br/servidores/,https://delmirogouveia.al.gov.br/
@@ -1321,7 +1321,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2303501,CE,Cascavel,prefeitura,1160,True,True,assesi,assinatura,https://www.cascavel.ce.gov.br/folhadepagamento.php,https://www.cascavel.ce.gov.br/
 2303600,CE,Catarina,camara,6753,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230360002/foff/listar-por/funcionarios/202508,https://camaracatarina.ce.gov.br/
 2303600,CE,Catarina,prefeitura,1184,False,False,governo-transparente,endereço,https://folha.governotransparente.com.br/230360001/foff/listar-por/funcionarios,https://www.catarina.ce.gov.br
-2303659,CE,Catunda,camara,6764,True,True,sem-consulta,correção,https://camaracatunda.ce.gov.br/pagina/detalhamento-pessoal,https://camaracatunda.ce.gov.br/
+2303659,CE,Catunda,camara,6764,True,True,catunda,correção,https://camaracatunda.ce.gov.br/pagina/detalhamento-pessoal,https://camaracatunda.ce.gov.br/
 2303659,CE,Catunda,prefeitura,1195,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230365901/foff/listar-por/funcionarios/202605,https://catunda.ce.gov.br/
 2303709,CE,Caucaia,camara,,,,outra:integraltecnologia.tec.br,correção,https://transparencia.integraltecnologia.tec.br/3,https://cmcaucaia.ce.gov.br/
 2303709,CE,Caucaia,prefeitura,1200,True,True,assesi,assinatura,https://caucaia.ce.gov.br/folhadepagamento.php,https://caucaia.ce.gov.br/
@@ -1774,13 +1774,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200506,GO,Aloândia,camara,5696,True,True,nucleogov,assinatura,https://acessoainformacao.aloandia.go.leg.br/cidadao/transparencia/mgservidores,https://aloandia.go.leg.br
 5200506,GO,Aloândia,prefeitura,127,True,True,nucleogov,assinatura,https://acessoainformacao.aloandia.go.gov.br/cidadao/transparencia/mgservidores,https://aloandia.go.gov.br/
 5200555,GO,Alto Horizonte,camara,5723,True,True,nucleogov,assinatura,https://acessoainformacao.altohorizonte.go.leg.br/cidadao/transparencia/mgservidores,https://altohorizonte.go.leg.br
-5200555,GO,Alto Horizonte,prefeitura,154,True,True,sem-consulta,correção,https://acessoainformacao.altohorizonte.go.gov.br/recursos-humanos,https://altohorizonte.go.gov.br/
+5200555,GO,Alto Horizonte,prefeitura,154,True,True,nucleogov,correção,https://acessoainformacao.altohorizonte.go.gov.br/recursos-humanos,https://altohorizonte.go.gov.br/
 5200605,GO,Alto Paraíso de Goiás,camara,5730,True,True,ortrel,correção,https://transparencia.altoparaisodegoias.go.leg.br/rh/folha_de_pagamento,https://altoparaisodegoias.go.leg.br/
 5200605,GO,Alto Paraíso de Goiás,prefeitura,161,True,True,megasoft,endereço,https://altoparaisodegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://altoparaiso.go.gov.br/
 5200803,GO,Alvorada do Norte,camara,5752,True,True,nucleogov,assinatura,https://acessoainformacao.alvoradadonorte.go.leg.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.leg.br
 5200803,GO,Alvorada do Norte,prefeitura,183,True,True,nucleogov,endereço,https://acessoainformacao.alvoradadonorte.go.gov.br/cidadao/transparencia/mgservidores,https://alvoradadonorte.go.gov.br/
 5200829,GO,Amaralina,camara,5761,True,True,megasoft,endereço,https://camaraamaralina.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04,https://www.amaralina.go.leg.br/
-5200829,GO,Amaralina,prefeitura,192,False,False,sem-consulta,correção,https://acessoainformacao.amaralina.go.gov.br/recursos-humanos,https://www.amaralina.go.gov.br/
+5200829,GO,Amaralina,prefeitura,192,False,False,nucleogov,correção,https://acessoainformacao.amaralina.go.gov.br/recursos-humanos,https://www.amaralina.go.gov.br/
 5200852,GO,Americano do Brasil,camara,5769,True,True,nucleogov,assinatura,https://acessoainformacao.americanodobrasil.go.leg.br/cidadao/transparencia/servidores_cnt,https://americanodobrasil.go.leg.br
 5200852,GO,Americano do Brasil,prefeitura,200,True,True,nucleogov,assinatura,https://acessoainformacao.americanodobrasil.go.gov.br/cidadao/transparencia/servidores_cnt,https://americanodobrasil.go.gov.br
 5200902,GO,Amorinópolis,camara,5774,True,True,nucleogov,assinatura,https://acessoainformacao.amorinopolis.go.leg.br/cidadao/transparencia/mgservidores,https://amorinopolis.go.leg.br
@@ -1856,7 +1856,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5204656,GO,Campinaçu,camara,6510,True,True,nucleogov,assinatura,https://acessoainformacao.camaracampinacu.go.gov.br/cidadao/transparencia/servidores_cnt,https://camaracampinacu.go.gov.br
 5204656,GO,Campinaçu,prefeitura,941,True,True,nucleogov,assinatura,https://acessoainformacao.campinacu.go.gov.br/cidadao/transparencia/servidores_cnt,https://www.campinacu.go.gov.br/
 5204706,GO,Campinorte,camara,6522,True,True,megasoft,endereço,https://camaracampinorte.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://www.campinorte.go.leg.br/
-5204706,GO,Campinorte,prefeitura,953,True,True,sem-consulta,correção,https://acessoainformacao.campinorte.go.gov.br/recursos-humanos,https://campinorte.go.gov.br/
+5204706,GO,Campinorte,prefeitura,953,True,True,nucleogov,correção,https://acessoainformacao.campinorte.go.gov.br/recursos-humanos,https://campinorte.go.gov.br/
 5204805,GO,Campo Alegre de Goiás,camara,6525,True,True,nucleogov,assinatura,https://acessoainformacao.campoalegredegoias.go.leg.br/cidadao/transparencia/mgservidores,https://campoalegredegoias.go.leg.br
 5204805,GO,Campo Alegre de Goiás,prefeitura,956,True,True,nucleogov,assinatura,https://acessoainformacao.campoalegre.go.gov.br/cidadao/transparencia/mgservidores,https://campoalegre.go.gov.br
 5204854,GO,Campo Limpo de Goiás,camara,6545,True,True,nucleogov,assinatura,https://acessoainformacao.campolimpodegoias.go.leg.br/cidadao/transparencia/servidores_cnt,https://campolimpodegoias.go.leg.br/
@@ -2023,7 +2023,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5212253,GO,Lagoa Santa,prefeitura,2707,True,False,nucleogov,assinatura,https://acessoainformacao.lagoasanta.go.gov.br/cidadao/transparencia/servidores_cnt,https://lagoasanta.go.gov.br
 5212303,GO,Leopoldo de Bulhões,camara,8334,True,True,nucleogov,assinatura,https://acessoainformacao.leopoldodebulhoes.go.leg.br/cidadao/transparencia/mgservidores,https://leopoldodebulhoes.go.leg.br
 5212303,GO,Leopoldo de Bulhões,prefeitura,2765,True,True,nucleogov,assinatura,https://acessoainformacao.leopoldodebulhoes.go.gov.br/cidadao/transparencia/mgservidores,https://leopoldodebulhoes.go.gov.br/
-5212501,GO,Luziânia,camara,8391,True,True,sem-consulta,correção,https://transparencia.luziania.go.leg.br/rh/folha_de_pagamento,https://luziania.go.leg.br/
+5212501,GO,Luziânia,camara,8391,True,True,luziania,correção,https://transparencia.luziania.go.leg.br/rh/folha_de_pagamento,https://luziania.go.leg.br/
 5212501,GO,Luziânia,prefeitura,2822,True,True,outra:prodataweb.inf.br,endereço,https://luziania.prodataweb.inf.br/sig/app.html#/transparencia/transparencia-folha-pagamento/,www.luziania.go.gov.br
 5212600,GO,Mairipotaba,camara,8432,True,True,nucleogov,assinatura,https://acessoainformacao.mairipotaba.go.leg.br/cidadao/transparencia/mgservidores,https://mairipotaba.go.leg.br
 5212600,GO,Mairipotaba,prefeitura,2863,True,True,nucleogov,assinatura,https://acessoainformacao.mairipotaba.go.gov.br/cidadao/transparencia/mgservidores,https://mairipotaba.go.gov.br/
@@ -7806,9 +7806,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1101807,RO,Vale do Paraíso,prefeitura,5416,True,True,publicaro,correção,https://transparencia.valedoparaiso.ro.gov.br/novo/EXECUTIVO/2026/18/recursos-humanos/folha-pagamento,https://valedoparaiso.ro.gov.br
 1100304,RO,Vilhena,camara,11086,True,True,elotech,correção,https://transparencia.vilhena.ro.gov.br/portaltransparencia/14/servidores,https://www.vilhena.ro.leg.br/
 1100304,RO,Vilhena,prefeitura,5517,True,True,elotech,correção,https://transparencia.vilhena.ro.gov.br/portaltransparencia/1/servidores,https://vilhena.ro.gov.br/
-1400050,RR,Alto Alegre,camara,5711,True,True,sem-consulta,correção,https://altoalegre.rr.leg.br/transparencia/servidores,https://altoalegre.rr.leg.br/
-1400050,RR,Alto Alegre,prefeitura,142,True,True,sem-consulta,correção,https://www.altoalegre.rr.gov.br/transparencia/servidores,https://www.altoalegre.rr.gov.br/
-1400027,RR,Amajari,camara,5754,True,True,sem-consulta,correção,https://amajari.rr.leg.br/transparencia/servidores,https://amajari.rr.leg.br/
+1400050,RR,Alto Alegre,camara,5711,True,True,wd5,correção,https://altoalegre.rr.leg.br/transparencia/servidores,https://altoalegre.rr.leg.br/
+1400050,RR,Alto Alegre,prefeitura,142,True,True,wd5,correção,https://www.altoalegre.rr.gov.br/transparencia/servidores,https://www.altoalegre.rr.gov.br/
+1400027,RR,Amajari,camara,5754,True,True,wd5,correção,https://amajari.rr.leg.br/transparencia/servidores,https://amajari.rr.leg.br/
 1400027,RR,Amajari,prefeitura,185,True,True,outra:portalfacil.com.br,endereço,https://amajariportaltransparencia.portalfacil.com.br/servidores-por-nomes,https://amajari.rr.gov.br/
 1400100,RR,Boa Vista,camara,6212,True,True,fiorilli,endereço,http://138.219.130.108:8079/transparencia/?AcessoIndividual=LnkServidores,https://www.boavista.rr.leg.br/
 1400100,RR,Boa Vista,prefeitura,643,True,True,fiorilli,correção,https://transparencia.pmbv.rr.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://boavista.rr.gov.br/
@@ -7829,12 +7829,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1400456,RR,Pacaraima,camara,9066,True,True,interlegis,correção,https://www.pacaraima.rr.leg.br/transparencia/servidores,https://www.pacaraima.rr.leg.br/
 1400456,RR,Pacaraima,prefeitura,3497,True,True,fiorilli,endereço,https://pacaraima.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://pacaraima.rr.gov.br/
 1400472,RR,Rorainópolis,camara,9844,True,True,scpi-terceiros,correção,https://rorainopolis.scpiweb.com.br/TransparenciaCamara/,https://www.legisrorainopolis.com.br/
-1400472,RR,Rorainópolis,prefeitura,4275,True,True,sem-consulta,correção,https://rorainopolis.rr.gov.br/transparencia/servidores,https://rorainopolis.rr.gov.br/
+1400472,RR,Rorainópolis,prefeitura,4275,True,True,wd5,correção,https://rorainopolis.rr.gov.br/transparencia/servidores,https://rorainopolis.rr.gov.br/
 1400506,RR,São João da Baliza,camara,10254,False,False,interlegis,correção,https://www.saojoaodabaliza.rr.leg.br/,https://www.saojoaodabaliza.rr.leg.br/
 1400506,RR,São João da Baliza,prefeitura,4685,True,True,fiorilli,endereço,https://sjbaliza.scpiweb.com.br/Transparencia/?AcessoIndividual=LnkServidores,https://saojoaodabaliza.rr.gov.br/
 1400605,RR,São Luiz,camara,10384,True,False,categoria-folha,correção,https://camara.saoluiz.rr.gov.br/categoria/9?sub=52,https://www.portalcamara.saoluiz.rr.gov.br/
 1400605,RR,São Luiz do Anauá,prefeitura,4815,False,False,sem-consulta,correção,https://transparencia.saoluiz.rr.gov.br/categoria/8?sub=48,https://saoluiz.rr.gov.br/
-1400704,RR,Uiramutã,camara,10932,False,False,sem-consulta,correção,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
+1400704,RR,Uiramutã,camara,10932,False,False,wd5,correção,https://uiramuta.rr.leg.br/transparencia/servidores,https://uiramuta.rr.leg.br/
 1400704,RR,Uiramutã,prefeitura,5363,True,True,fiorilli,endereço,https://uiramuta.scpiweb.com.br/transparencia/?AcessoIndividual=LnkServidores,https://uiramuta.rr.gov.br/
 4300034,RS,Aceguá,camara,,,,interlegis,correção,https://www.acegua.rs.leg.br:443/,https://www.acegua.rs.leg.br:443/
 4300034,RS,Aceguá,prefeitura,24,True,False,ipm,endereço,https://acegua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,http://www.acegua.rs.gov.br/

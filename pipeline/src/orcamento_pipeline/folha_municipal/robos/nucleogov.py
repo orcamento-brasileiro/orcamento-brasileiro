@@ -29,14 +29,23 @@ Caminho direto pela Megasoft: quando a Núcleo Gov recusa, o robô tenta o porta
 Gov puxa a folha ("FONTE DOS DADOS" na página), com o cliente de `robos/megasoft.py` (ver lá o token público e a
 confirmação do órgão): <cidade>.megasofttransparencia.com.br para a prefeitura e camara<cidade> para a Câmara. Sem
 portal Megasoft que confirme o órgão, fica `sem-consulta` com o motivo do 403.
+
+Portal novo em React + Supabase (Alto Horizonte, Amaralina, Campinorte, 13/12/2026): a página `/recursos-humanos` é uma
+SPA servida em `<portal>/assets/index-*.js`. O JS traz a URL do Supabase (`xhbrbjkosukpuyohnhmf.supabase.co`) e a chave
+publicável (`sb_publishable_...`), e a folha está em `cached_items` (mapping_key `servidores`, `payload._normalized` com
+nome, cargo, proventos, totalLiquido e situacaoPagamento), por `tenant_id` do município. Quando o `/api` antigo responde
+o catálogo do ColibriGov em vez dos dados, o robô lê dessa tabela: a chave é pública e o mesmo pedido que o navegador faz.
 """
 
 from __future__ import annotations
 
 import json
-from urllib.parse import urlsplit
+import re
+import threading
+from datetime import date
+from urllib.parse import quote, urljoin, urlsplit
 
-from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta
+from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato
 from .megasoft import PAGINA, _antes, achar_por_nome, eleito, ler_folha, montar
 from .megasoft import Megasoft as MegasoftDireto  # noqa: F401  (nome antigo, usado nos testes)
 
@@ -45,6 +54,154 @@ achar_megasoft = achar_por_nome
 EMPRESAS = ("nucleogov",)
 MODULOS = {"megasoft": "mgservidores", "servidores_cnt": "servidores_cnt", "servidores_frl": "servidores_frl",
            "sgservidores": "sgservidores"}
+
+# O Supabase da Núcleo Gov é o mesmo para todos os portais novos; a chave publicável é pública (a que o navegador usa).
+SUPABASE_URL = "https://xhbrbjkosukpuyohnhmf.supabase.co"
+SUPABASE_CHAVE = "sb_publishable_wIc_fyJVekXHixsxtWwB-g_VHzDMLB4"
+_SUPABASE: tuple[str, str] | None = None
+_TRAVA_SUPABASE = threading.Lock()
+_RE_SUPABASE = re.compile(r"https://[a-z0-9]+\.supabase\.co")
+_RE_CHAVE = re.compile(r"sb_publishable_[A-Za-z0-9_-]+")
+_RE_BUNDLE = re.compile(r'src="([^"]*assets/index-[^"]+\.js)"')
+_FILTRO_CARGO = quote("payload->_raw->>cargo", safe="")
+
+
+def _descobrir_supabase(orgao: dict, http: Http) -> tuple[str, str] | None:
+    """(URL, chave) do Supabase que o portal novo usa, lidos do HTML/JS público; None se a página não é a SPA.
+
+    A URL já aparece num `preconnect`; a chave está no bundle `assets/index-*.js`. Cacheia o par: é o mesmo em todos os
+    portais. Se o bundle não for achado, usa a URL do HTML com a chave conhecida; sem `supabase.co` no HTML, não é o
+    portal novo (o Matrinchã, em `/recursos-humanos`, ainda usa o `/api` antigo).
+    """
+    global _SUPABASE
+    link = (orgao.get("link") or "").strip()
+    st, html = http.chamar(link, None, {"Accept": "text/html,*/*"})
+    if st >= 400 or b"supabase.co" not in html.lower():
+        return None
+    with _TRAVA_SUPABASE:
+        if _SUPABASE:
+            return _SUPABASE
+        texto = html.decode("utf-8", "replace")
+        url = (_RE_SUPABASE.search(texto) or [SUPABASE_URL])[0]
+        chave = SUPABASE_CHAVE
+        m = _RE_BUNDLE.search(texto)
+        if m:
+            st2, js = http.chamar(urljoin(link, m.group(1)), None, {"Accept": "*/*"})
+            if st2 < 400:
+                corpo = js.decode("utf-8", "replace")
+                url = (_RE_SUPABASE.search(corpo) or [url])[0]
+                achada = _RE_CHAVE.search(corpo)
+                if achada:
+                    chave = achada.group(0)
+        _SUPABASE = (url, chave)
+        return _SUPABASE
+
+
+def _num(v) -> float | None:
+    if v is None or v == "":
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).replace("R$", "").strip()
+    s = s.replace(".", "").replace(",", ".") if "," in s else s
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _get_json(url: str, http: Http, cabecalhos: dict, o_que: str):
+    st, corpo = http.chamar(url, None, cabecalhos)
+    if st >= 400:
+        raise ConnectionError(f"{o_que}: {st} {corpo[:100]!r}")
+    try:
+        return json.loads(corpo or b"null")
+    except ValueError:
+        raise SemConsulta(f"{o_que}: a resposta não é JSON (a página não é o portal novo)") from None
+
+
+def _tenant_supabase(base: str, chave: str, orgao: dict, http: Http) -> str | None:
+    """O `tenant_id` do município: pelo nome e UF; senão, pelo domínio; senão, varrendo a lista de tenants."""
+    cab = {"apikey": chave, "Authorization": f"Bearer {chave}", "Accept": "application/json"}
+    for filtro in (f"name=eq.{quote(orgao['municipio'])}&state=eq.{orgao['uf']}",
+                   f"domain=eq.{quote(urlsplit(orgao['link']).netloc)}"):
+        achados = _get_json(f"{base}/rest/v1/tenants?select=id,name,state,domain&{filtro}", http, cab,
+                            "Supabase tenants")
+        if isinstance(achados, list) and len(achados) == 1:
+            return achados[0]["id"]
+    achados = _get_json(f"{base}/rest/v1/tenants?select=id,name,state,domain&limit=1000", http, cab,
+                        "Supabase tenants")
+    alvo = (orgao["municipio"], orgao["uf"].upper())
+    host = urlsplit(orgao["link"]).netloc.lower()
+    for t in achados if isinstance(achados, list) else []:
+        dominio = (t.get("domain") or "").lower().replace("https://", "").replace("http://", "").strip("/")
+        if (t.get("name"), (t.get("state") or "").upper()) == alvo or dominio == host:
+            return t["id"]
+    return None
+
+
+def _coletar_supabase(orgao: dict, meses: int, sb: tuple[str, str], http: Http) -> tuple[list[Linha], dict]:
+    base, chave = sb
+    tid = _tenant_supabase(base, chave, orgao, http)
+    if not tid:
+        raise SemConsulta(f"o Supabase da Núcleo Gov não tem tenant para {orgao['municipio']}/{orgao['uf']}")
+    cab = {"apikey": chave, "Authorization": f"Bearer {chave}", "Accept": "application/json"}
+    do_orgao = {"vereador"} if orgao["orgao"] == "camara" else {"prefeito", "vice-prefeito"}
+    termos = ["veread", "edil", "presidente"] if orgao["orgao"] == "camara" else ["prefeit"]
+
+    def linhas_do_mes(ano: int, mes: int) -> list[dict]:
+        vistos, regs = set(), []
+        for termo in termos:
+            url = (f"{base}/rest/v1/cached_items?select=payload&tenant_id=eq.{tid}&mapping_key=eq.servidores"
+                   f"&exercicio=eq.{ano}&external_id=like.*_{ano}_{mes:02d}_{mes:02d}"
+                   f"&{_FILTRO_CARGO}=ilike.*{termo}*")
+            for r in _get_json(url, http, cab, f"Supabase cached_items {ano}-{mes:02d}"):
+                p = r.get("payload") or {}
+                p = p.get("_normalized") or p.get("_raw") or p
+                cargo = (p.get("cargo") or "").strip()
+                if mandato(cargo) not in do_orgao:
+                    continue
+                if str(p.get("situacaoPagamento") or "").upper() != "PAGO":
+                    continue
+                if _num(p.get("proventos")) is None:
+                    continue
+                chave_linha = (p.get("matricula"), (p.get("nome") or "").strip(), cargo)
+                if chave_linha in vistos:
+                    continue
+                vistos.add(chave_linha)
+                regs.append(p)
+        return regs
+
+    hoje = date.today()
+    ano, mes = hoje.year, hoje.month
+    publicados: list[tuple[int, int, list[dict]]] = []
+    tentativas = 0
+    while len(publicados) < meses and tentativas < meses + 12:
+        regs = linhas_do_mes(ano, mes)
+        if regs:
+            publicados.append((ano, mes, regs))
+        tentativas += 1
+        ano, mes = (ano - 1, 12) if mes == 1 else (ano, mes - 1)
+    if not publicados:
+        raise SemConsulta("o Supabase da Núcleo Gov não tem mês com folha paga dos eleitos")
+
+    out, cargos = [], set()
+    for ano, mes, regs in publicados:
+        for p in regs:
+            cargo = (p.get("cargo") or "").strip()
+            cargos.add(cargo)
+            out.append(Linha(
+                ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+                municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="nucleogov",
+                mandato=mandato(cargo), nome=(p.get("nome") or "").strip(), cargo=cargo,
+                competencia=f"{ano}-{mes:02d}", bruto=_num(p.get("proventos")),
+                liquido=_num(p.get("totalLiquido")),
+                situacao=(p.get("situacao") or "").strip(), fonte=orgao["link"],
+                coletado_em=date.today().isoformat()))
+    publicados.sort(reverse=True)
+    resumo = {"consulta": "supabase", "ultimo_mes": f"{publicados[0][0]}-{publicados[0][1]:02d}",
+              "meses_publicados": len({x.competencia for x in out}), "cargos": "; ".join(sorted(cargos))}
+    return out, resumo
 
 
 class Recusado(SemConsulta):
@@ -152,6 +309,10 @@ def coletar(orgao: dict, meses: int, ng: NucleoGov | None = None,
             http_megasoft: Http | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     ng = ng or NucleoGov(base_do_link(orgao["link"]))
+    if "/recursos-humanos" in (orgao.get("link") or ""):
+        sb = _descobrir_supabase(orgao, ng.http)
+        if sb:
+            return _coletar_supabase(orgao, meses, sb, ng.http)
     try:
         modulo, primeira = achar_modulo(ng)
     except Recusado as recusa:  # a Núcleo Gov recusou: tenta o portal da própria Megasoft

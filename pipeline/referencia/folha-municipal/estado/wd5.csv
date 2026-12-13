@@ -1,6 +1,6 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
-RR,Alto Alegre,camara,1400050,wd5,coletado,livewire,2026-10,1,12,VEREADOR,,2026-12-13,https://altoalegre.rr.leg.br/transparencia/servidores
+RR,Alto Alegre,camara,1400050,wd5,coletado,livewire,2026-10,11,123,VEREADOR,,2026-12-13,https://altoalegre.rr.leg.br/transparencia/servidores
 RR,Alto Alegre,prefeitura,1400050,wd5,sem-eleitos,livewire,2026-09,0,0,,,2026-12-13,https://www.altoalegre.rr.gov.br/transparencia/servidores
-RR,Amajari,camara,1400027,wd5,coletado,livewire,2026-08,1,7,VEREADOR; VEREADOR 1 SECRETARI; VEREADOR 2 SECRETARI; VEREADOR PRESIDENTE; VEREADOR VICE PRESID,,2026-12-13,https://amajari.rr.leg.br/transparencia/servidores
+RR,Amajari,camara,1400027,wd5,coletado,livewire,2026-08,12,84,VEREADOR; VEREADOR 1 SECRETARI; VEREADOR 2 SECRETARI; VEREADOR PRESIDENTE; VEREADOR VICE PRESID,,2026-12-13,https://amajari.rr.leg.br/transparencia/servidores
 RR,Rorainópolis,prefeitura,1400472,wd5,coletado,livewire,2026-10,11,22,PREFEITO; VICE PREFEITO,,2026-12-13,https://rorainopolis.rr.gov.br/transparencia/servidores
-RR,Uiramutã,camara,1400704,wd5,coletado,livewire,2026-07,1,8,VEREADOR MUNICIPAL,,2026-12-13,https://uiramuta.rr.leg.br/transparencia/servidores
+RR,Uiramutã,camara,1400704,wd5,coletado,livewire,2026-07,12,96,VEREADOR MUNICIPAL,,2026-12-13,https://uiramuta.rr.leg.br/transparencia/servidores

@@ -32,10 +32,12 @@ Como o portal funciona (sem login; o captcha que existe no app 839 não aparece 
   out/2026); a Câmara está na instituição 2 do mesmo host, mas o link do PNTP é a página inicial e a página de RH
   dela não é a 8.
 
+- São Luís (SIARH, app 1618): a consulta "Cargos e Salários" (f?p=1618:5) pede um captcha de imagem, mas a imagem é
+  um SVG com os caracteres no próprio texto; o robô abre a página num Chromium (Playwright), lê o código no SVG,
+  valida e baixa o CSV do mês (Ações → Fazer Download). A coluna de CPF do CSV nunca é lida; só saem prefeito, vice e
+  vereador. Em 12/12/2026 só o prefeito estava na folha (a vice não aparece).
+
 Órgãos que este robô não cobre (SemConsulta ou erro, com o motivo):
-- São Luís (SIARH, app 1618): a consulta de remuneração pede captcha. A página "Dados Abertos" do mesmo portal tem
-  um testador da API sem captcha, mas ele devolve no máximo 100 servidores por pedido, só filtra por nome e órgão,
-  e nem o prefeito nem a vice estão na folha que ele mostra (o gabinete da vice só tem assessores).
 - Prefeitura de Cotia (app 1839, página 8): o detalhe não mostra o nome do servidor (só matrícula, cargo e valores),
   e cada página de 15 cargos leva mais de um minuto.
 - Taubaté (meumunicipio.digital): em 05/12/2026 todos os apps do host respondiam "Aplicativo Não Disponível".
@@ -43,11 +45,15 @@ Como o portal funciona (sem login; o captcha que existe no app 839 não aparece 
 
 from __future__ import annotations
 
+import csv
 import html
 import http.cookiejar
+import io
 import json
+import os
 import re
 import ssl
+import tempfile
 import threading
 import time
 import urllib.error
@@ -405,8 +411,186 @@ def _antes(ano: int, mes: int, n: int) -> tuple[int, int]:
     return i // 12, i % 12 + 1
 
 
+# --- SIARH (app 1618, São Luís): captcha de imagem (SVG) + "Cargos e Salários" --------------------------------
+#
+# A consulta de remuneração do SIARH (f?p=1618:5) pede um captcha de imagem. A imagem é um SVG cujo texto são os
+# próprios caracteres do código (`<text>`), então não precisa de serviço de captcha: o navegador lê o SVG e digita.
+# Depois de validado, o relatório "Cargos e Salários" traz a folha do mês; o download em CSV (Ações → Fazer
+# Download) tem nome, cargo, proventos, descontos e líquido. A coluna de CPF nunca é lida: só são tiradas as colunas
+# de nome, cargo e valores, e ainda assim só as linhas de prefeito, vice e vereador.
+
+_SIARH = re.compile(r"[?&]p=1618:", re.I)
+_SIARH_CODIGO = re.compile(r'<text[^>]*>([^<]+)</text>')
+_SIARH_COLUNAS = {"nome": "Funcionário", "cargo": "Cargo Origem", "bruto": "Proventos", "liquido": "Liquido"}
+
+
+def _siarh_pagina5(pg, url5: str) -> None:
+    pg.goto(url5, wait_until="domcontentloaded", timeout=90_000)
+    try:
+        pg.wait_for_selector("#P5_INSTITUICAO", timeout=30_000)
+    except Exception:  # noqa: BLE001 — a página inicial do SIARH pode vir sem a consulta
+        raise SemConsulta(f"o SIARH não abriu a consulta 'Cargos e Salários' ({url5})") from None
+
+
+def _siarh_instituicao(pg, orgao: dict) -> str:
+    """O valor do select P5_INSTITUICAO do órgão (a prefeitura, não a companhia de limpeza)."""
+    opcoes = pg.eval_on_selector_all(
+        "#P5_INSTITUICAO option",
+        "els => els.map(e => ({v: e.value, t: (e.textContent || '').toUpperCase()}))")
+    alvo = "CAMARA" if orgao.get("orgao") == "camara" else "PREFEITURA"
+    for o in opcoes:
+        if o["v"] and alvo in o["t"]:
+            return o["v"]
+    return next((o["v"] for o in opcoes if o["v"]), "")
+
+
+def _siarh_baixar_csv(pg) -> str:
+    reg = pg.evaluate("() => { const e = document.querySelector('input[type=search]');"
+                      " return e ? e.id.replace('_search_field', '') : ''; }")
+    if not reg:
+        return ""
+    pg.locator(f"#{reg}_actions_button").click()
+    pg.wait_for_timeout(700)
+    pg.get_by_text("Fazer Download", exact=True).first.click()
+    pg.wait_for_timeout(1200)
+    dialogo = pg.locator("[role=dialog]:visible")
+    with pg.expect_download(timeout=90_000) as espera:
+        dialogo.get_by_role("button", name="Fazer Download").last.click()
+    baixado = espera.value
+    caminho = tempfile.mktemp(suffix=".csv")
+    baixado.save_as(caminho)
+    try:
+        with open(caminho, "rb") as arquivo:
+            return arquivo.read().decode("latin-1", "replace")
+    finally:
+        try:
+            os.unlink(caminho)
+        except OSError:
+            pass
+
+
+def _siarh_folha_mes(pg, base: str, app: str, inst: str, ano: int, mes: int) -> list[dict]:
+    """A folha do mês no SIARH: abre a consulta, resolve o captcha e baixa o CSV. Vazio se o mês não publicou."""
+    url5 = f"{base}f?p={app}:5"
+    for _ in range(3):
+        _siarh_pagina5(pg, url5)
+        try:
+            pg.select_option("#P5_INSTITUICAO", inst)
+            pg.select_option("#P5_EXERCICIO", str(ano))
+            pg.select_option("#P5_MES", str(mes))
+        except Exception:  # noqa: BLE001 — o ano/mês não existe no portal
+            return []
+        pg.get_by_title("Pesquisar").first.click()
+        try:
+            pg.wait_for_selector("#P5_CAPTCHA_DIGITADO", state="visible", timeout=15_000)
+        except Exception:  # noqa: BLE001
+            continue
+        svg = pg.request.get(f"{base}f?p={app}:0::APPLICATION_PROCESS%3DCAPTCHA_IMAGE").text()
+        codigo = "".join(_SIARH_CODIGO.findall(svg))
+        if not codigo:
+            continue
+        pg.fill("#P5_CAPTCHA_DIGITADO", codigo)
+        try:
+            with pg.expect_navigation(timeout=60_000):
+                pg.get_by_role("button", name="Validar").click()
+        except Exception:  # noqa: BLE001 — captcha errado: a página não navega
+            continue
+        pg.wait_for_timeout(1000)
+        try:
+            bruto = _siarh_baixar_csv(pg)
+        except Exception:  # noqa: BLE001 — captcha recusado ou relatório sem download
+            continue
+        if bruto:
+            return _siarh_ler_csv(bruto)
+    return []
+
+
+def _siarh_ler_csv(texto: str) -> list[dict]:
+    """As linhas do CSV, sem nunca tocar na coluna de CPF."""
+    leitor = csv.reader(io.StringIO(texto), delimiter=";")
+    try:
+        cab = next(leitor)
+    except StopIteration:
+        return []
+    col = {campo: next((i for i, c in enumerate(cab) if c.strip() == nome), None)
+           for campo, nome in _SIARH_COLUNAS.items()}
+    if any(v is None for v in col.values()):
+        return []
+    out = []
+    for linha in leitor:
+        if len(linha) <= max(col.values()):
+            continue
+        out.append({campo: linha[i].strip() for campo, i in col.items()})
+    return out
+
+
+def _coletar_siarh(orgao: dict, meses: int, hoje: date) -> tuple[list[Linha], dict]:
+    try:
+        from playwright.sync_api import sync_playwright   # grupo opcional `atende`
+    except ImportError as erro:
+        raise SemConsulta("o SIARH (app 1618) tem captcha e exige navegador (grupo opcional `atende`)") from erro
+
+    link = (orgao.get("link") or "").strip()
+    quero = {"camara": {"vereador"}, "prefeitura": {"prefeito", "vice-prefeito"}}.get(
+        orgao["orgao"], {"prefeito", "vice-prefeito", "vereador"})
+    out: list[Linha] = []
+    publicados: list[tuple[int, int]] = []
+    cargos: set[str] = set()
+    vistos: set[tuple[int, int, str, str]] = set()
+    coletado_em = date.today().isoformat()
+    with sync_playwright() as pw:
+        navegador = pw.chromium.launch(headless=True)
+        pg = navegador.new_page(accept_downloads=True)
+        try:
+            pg.goto(link, wait_until="domcontentloaded", timeout=90_000)
+            achado = re.search(r"f\?p=(\d+):", pg.url or "")
+            app = achado.group(1) if achado else "1618"
+            base = (pg.url or "").split("f?p=")[0]
+            if not base:
+                raise SemConsulta(f"o SIARH não abriu o endereço do portal: {link}")
+            _siarh_pagina5(pg, f"{base}f?p={app}:5")
+            inst = _siarh_instituicao(pg, orgao)
+            for i in range(max(1, meses) + 3):
+                if len(publicados) >= meses and out:
+                    break
+                ano, mes = _antes(hoje.year, hoje.month, i)
+                regs = _siarh_folha_mes(pg, base, app, inst, ano, mes)
+                eleitos = []
+                for r in regs:
+                    m = mandato(r["cargo"])
+                    if m not in quero:
+                        continue
+                    chave = (ano, mes, r["nome"], r["cargo"])
+                    if chave in vistos:
+                        continue
+                    vistos.add(chave)
+                    cargos.add(r["cargo"])
+                    eleitos.append(r)
+                if not regs:
+                    continue
+                publicados.append((ano, mes))
+                for r in eleitos:
+                    out.append(Linha(
+                        ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+                        municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="giap",
+                        mandato=mandato(r["cargo"]), nome=r["nome"], cargo=r["cargo"],
+                        competencia=f"{ano}-{mes:02d}", bruto=_num(r["bruto"]), liquido=_num(r["liquido"]),
+                        situacao="", fonte=f"{base}f?p={app}:5", coletado_em=coletado_em))
+        finally:
+            navegador.close()
+    if not publicados:
+        raise SemConsulta(f"o SIARH ({link}) não publicou folha nos últimos meses")
+    ultimo = max(publicados)
+    resumo = {"consulta": f"SIARH (Cargos e Salários, captcha de imagem SVG): {link}",
+              "ultimo_mes": f"{ultimo[0]}-{ultimo[1]:02d}", "meses_publicados": len(publicados),
+              "cargos": "; ".join(sorted(cargos))}
+    return out, resumo
+
+
 def coletar(orgao: dict, meses: int, hoje: date | None = None, apex: Apex | None = None) -> tuple[list[Linha], dict]:
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
+    if apex is None and _SIARH.search(orgao.get("link") or ""):
+        return _coletar_siarh(orgao, meses, hoje or date.today())
     host = urllib.parse.urlsplit((orgao.get("link") or "").strip()).netloc.lower()
     with _TRAVA_DAS_TRAVAS:
         trava = _TRAVAS.setdefault(host, threading.Lock())

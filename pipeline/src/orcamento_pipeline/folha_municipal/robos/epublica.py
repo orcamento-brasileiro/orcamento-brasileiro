@@ -40,6 +40,7 @@ from ..comum import mandato as _mandato_comum
 EMPRESAS = ("e-publica",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 
 LINK = re.compile(r"(?:h?t?tps?://)?([A-Za-z0-9.-]+\.[a-z]{2,})/epublica-portal/#/([A-Za-z0-9_]+)([^\s\"'<>]*)")
+SAAS = "transparencia.e-publica.net"   # o domínio SaaS da e-Pública serve os mesmos clientes sem o WAF dos portais próprios
 HTML = {"Accept": "text/html,application/json;q=0.9,*/*;q=0.8"}
 # Palavras pedidas à busca do e-Pública (ela procura o trecho no nome do cargo). "POLITIC" pega
 # "AGENTE POLITICO (PREFEITO)".
@@ -381,7 +382,17 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
         link = "h" + link
     direto = ler_link(link) if "/epublica-portal/" in link else None
     if direto:
-        return coletar_epublica(orgao, meses, EPublica(*direto, http))
+        host, alias, entidade = direto
+        try:
+            return coletar_epublica(orgao, meses, EPublica(host, alias, entidade, http))
+        except (SemConsulta, ConnectionError) as erro:
+            if host == SAAS:
+                raise
+            print(f"    e-Pública: {host} bloqueado ({erro}); tentando {SAAS}", flush=True)
+            try:
+                return coletar_epublica(orgao, meses, EPublica(SAAS, alias, entidade, http))
+            except (SemConsulta, ConnectionError):
+                raise erro from None
     # site próprio: SIASP (folha no site) ou links para o portal e-Pública
     if not re.match(r"https?://", link):
         link = "https://" + link

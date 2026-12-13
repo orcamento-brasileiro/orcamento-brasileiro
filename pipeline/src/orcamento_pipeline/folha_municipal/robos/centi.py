@@ -100,16 +100,21 @@ def _escolher_orgao(url: str, pagina: str, tipo: str) -> str:
     """O `idorgao` que o link pede: o `?idorgao=N`, senão o option que casa com o órgão (Câmara/Prefeitura).
 
     Vários portais da Centi servem prefeitura e Câmara no mesmo domínio e o primeiro option é a prefeitura; sem esta
-    escolha, a Câmara de Itumbiara (link sem `idorgao`) seria coletada como prefeitura."""
+    escolha, a Câmara de Itumbiara (link sem `idorgao`) seria coletada como prefeitura. Quando o portal não lista o
+    órgão pedido (ex.: a Prefeitura de São Félix do Araguaia só tem Câmara, Previdência e Fundo de Educação), levanta
+    SemConsulta em vez de coletar o órgão errado."""
     q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
     if q.get("idorgao", "").isdigit():
         return q["idorgao"]
     opcoes = _opcoes_orgao(pagina)
-    alvo = "CAMARA" if tipo == "camara" else "PREFEITURA"
+    alvos = ("CAMARA", "LEGISLATIV") if tipo == "camara" else ("PREFEITURA", "MUNICIPIO", "EXECUTIVO")
     for valor, texto in opcoes:
-        if alvo in sem_acento(texto):
+        if any(a in sem_acento(texto) for a in alvos):
             return valor
-    return _idorgao(url, pagina)
+    if not opcoes:   # portal sem select de órgão: fica o que a tela escolheu
+        return _idorgao(url, pagina)
+    nomes = "; ".join(t for _, t in opcoes)[:300]
+    raise SemConsulta(f"o portal da Centi não lista o órgão '{tipo}' (opções: {nomes})")
 
 
 def _post(url: str, dados: dict, token: str, prazo: int = 60) -> tuple[int, bytes]:
@@ -187,6 +192,27 @@ def tabela(pagina: str) -> list[dict]:
 def _mes_atras(hoje: date, i: int) -> tuple[int, int]:
     n = hoje.year * 12 + hoje.month - 1 - i
     return n // 12, n % 12 + 1
+
+
+def _competencias(pagina, hoje: date, meses: int) -> list[tuple[int, int]]:
+    """Os (ano, mês) a consultar, do mais novo para o mais antigo, limitados aos anos que o select `#ano` oferece.
+
+    O select é populado por AJAX (`/servidor/anos`) quando a tela carrega o órgão; alguns portais param de publicar
+    (o `#ano` de São Félix do Araguaia tinha só 2024 e 2025), então não dá para assumir o ano corrente. Sem o select,
+    volta à caminhada a partir do mês atual (`meses + 3` tentativas)."""
+    anos = pagina.eval_on_selector_all("#ano option", "els => els.map(e => e.value).filter(Boolean)")
+    anos = sorted({int(a) for a in anos if str(a).strip().isdigit()}, reverse=True)
+    if not anos:
+        return [_mes_atras(hoje, i) for i in range(max(1, meses) + 3)]
+    limite = hoje.year * 12 + hoje.month
+    piso = limite - 23   # o mesmo horizonte de 24 meses dos outros robôs
+    out = []
+    for ano in anos:
+        for mes in range(12, 0, -1):
+            n = ano * 12 + mes
+            if piso <= n <= limite:
+                out.append((ano, mes))
+    return out
 
 
 # --- caminho direto (só com um token manual em CENTI_HCAPTCHA_TOKEN) -------------------------------------------
@@ -438,6 +464,8 @@ def _coletar_brightdata(orgao: dict, meses: int) -> tuple[list[Linha], dict]:
                 raise ConnectionError(f"{url}: {status} (o portal da Centi está fora do ar)")
 
             cliente = contexto.new_cdp_session(pagina)
+            # Falha cedo se o portal não lista o órgão pedido (não vale gastar um hCaptcha para descobrir).
+            _escolher_orgao(url, pagina.content(), orgao.get("orgao", ""))
             _esperar_captcha(pagina, cliente)
             try:
                 pagina.wait_for_selector("#form-table", state="attached", timeout=60_000)
@@ -457,8 +485,11 @@ def _coletar_brightdata(orgao: dict, meses: int) -> tuple[list[Linha], dict]:
                     pagina.select_option("#idorgao", idorgao)
                 pagina.wait_for_timeout(500)
 
-            for i in range(max(1, meses)):
-                ano, mes = _mes_atras(hoje, i)
+            # Anda para trás até achar `meses` meses publicados (o mês corrente costuma ainda estar vazio e
+            # responde 400), com uma folga de 3 meses como os outros robôs.
+            for ano, mes in _competencias(pagina, hoje, meses):
+                if publicados >= meses:
+                    break
                 competencia = f"{ano}-{mes:02d}"
                 try:
                     pagina.select_option("#mes", str(mes))
@@ -511,7 +542,11 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
             return _coletar_brightdata(orgao, meses)
         except _FalhaTransitoria as erro:
             ultimo = erro
-            if tentativa < tentativas:
-                print(f"    falha transitória ({erro}); abrindo outra sessão Bright Data", flush=True)
-                time.sleep(5 * tentativa)
+        except Exception as erro:  # noqa: BLE001 — o navegador remoto às vezes fecha no meio (Target closed)
+            if "closed" not in str(erro).lower() and "target page" not in str(erro).lower():
+                raise
+            ultimo = erro
+        if tentativa < tentativas:
+            print(f"    falha transitória ({ultimo}); abrindo outra sessão Bright Data", flush=True)
+            time.sleep(5 * tentativa)
     raise _FalhaTransitoria(f"não consegui depois de {tentativas} tentativas: {ultimo}")

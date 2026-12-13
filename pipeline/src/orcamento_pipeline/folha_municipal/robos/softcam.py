@@ -229,7 +229,145 @@ def coletar_dbseller(orgao: dict, meses: int, base: str, s: Sessao) -> tuple[lis
                  "cargos": "; ".join(sorted(cargos))}
 
 
-# --- 3. O robô ----------------------------------------------------------------------------------------------------
+# --- 3. O próprio site da Softcam (tabelas HTML) e o Pronim TB da cidade360 ---------------------------------------
+
+_MESES = ("JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
+          "NOVEMBRO", "DEZEMBRO")
+_PUBLICACAO = re.compile(r'href=["\']([^"\']*/imprensa/transparencia/[^"\']*/(\d{4})/(\d+))["\'][^>]*>(.*?)</a>',
+                         re.I | re.S)
+_MES_ANO = re.compile(r"MES:\s*([A-Z]+)\s*(?:13\S*\s*)?ANO:\s*(\d{4})")
+
+
+def _texto(s: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def _num(v) -> float | None:
+    s = str(v or "").replace("R$", "").replace("\xa0", "").strip()
+    if not s:
+        return None
+    s = s.replace(".", "").replace(",", ".") if "," in s else s
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _tabelas_html(orgao: dict, meses: int, base: str, s: Sessao) -> tuple[list[Linha], dict] | None:
+    """As "TABELA HTML COM A REMUNERAÇÃO NOMINAL..." que o próprio site publica (Ribeirão do Pinhal e outras).
+
+    A publicação traz uma tabela por mês, com NOME, ADMISSÃO, CARGO, ENTIDADE, JORNADA e REMUNERAÇÃO LÍQUIDA (sem
+    bruto). Devolve None quando o site não tem esse tipo de publicação (aí o robô tenta outro caminho)."""
+    hoje = date.today()
+    achadas: list[tuple[str, int, str]] = []
+    for ano in (hoje.year, hoje.year - 1):
+        st, _, corpo = s.pedir(f"{base}/imprensa/transparencia/PUBLICACOES/1/{ano}/")
+        if st >= 400:
+            continue
+        pagina = corpo.decode("utf-8", "replace")
+        for href, ano_pub, pid, titulo in _PUBLICACAO.findall(pagina):
+            nome = _texto(titulo)
+            if re.search(r"TABELA", nome, re.I) and re.search(r"REMUNERA", nome, re.I):
+                achadas.append((href if href.startswith("http") else base + href, int(ano_pub), pid))
+    if not achadas:
+        return None
+    quero = DO_ORGAO[orgao["orgao"]]
+    hoje_iso = hoje.isoformat()
+    vistos: set[tuple[int, int, str, str]] = set()
+    por_mes: dict[tuple[int, int], list[Linha]] = {}
+    cargos: set[str] = set()
+    for url, _, _ in achadas:
+        st, _, corpo = s.pedir(url)
+        if st >= 400:
+            continue
+        pagina = corpo.decode("utf-8", "replace")
+        for tabela in re.findall(r"<table.*?</table>", pagina, re.S | re.I):
+            m = _MES_ANO.search(sem_acento(_texto(tabela)))
+            if not m or m.group(1) not in _MESES:
+                continue
+            ano, mes = int(m.group(2)), _MESES.index(m.group(1)) + 1
+            linhas_tr = re.findall(r"<tr[^>]*>(.*?)</tr>", tabela, re.S | re.I)
+            cab = None
+            for tr in linhas_tr:
+                cel = [_texto(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S | re.I)]
+                if any(c.upper() == "NOME" for c in cel) and any(c.upper() == "CARGO" for c in cel):
+                    cab = cel
+                    break
+            if cab is None:
+                continue
+            i_nome = next((i for i, h in enumerate(cab) if h.upper() == "NOME"), None)
+            i_cargo = next((i for i, h in enumerate(cab) if h.upper() == "CARGO"), None)
+            i_liq = next((i for i, h in enumerate(cab)
+                          if "REMUNERA" in sem_acento(h) and "LIQUID" in sem_acento(h)), None)
+            if i_nome is None or i_cargo is None or i_liq is None:
+                continue
+            for tr in linhas_tr:
+                cel = [_texto(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)]
+                if len(cel) <= max(i_nome, i_cargo, i_liq):
+                    continue
+                cargo = cel[i_cargo]
+                mand = mandato(cargo)
+                if mand not in quero or not cel[i_nome]:
+                    continue
+                chave = (ano, mes, cel[i_nome], cargo)
+                if chave in vistos:
+                    continue
+                vistos.add(chave)
+                cargos.add(cargo)
+                por_mes.setdefault((ano, mes), []).append(Linha(
+                    ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
+                    municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=EMPRESA, mandato=mand,
+                    nome=cel[i_nome], cargo=cargo, competencia=f"{ano}-{mes:02d}", bruto=None,
+                    liquido=_num(cel[i_liq]), situacao="remuneração líquida (tabela HTML)", fonte=url,
+                    coletado_em=hoje_iso))
+    if not por_mes:
+        return [], {"consulta": f"{base} (tabelas HTML sem eleitos)", "ultimo_mes": "", "meses_publicados": 0,
+                    "cargos": ""}
+    meses_ok = sorted(por_mes, reverse=True)[:meses]
+    linhas = [x for k in meses_ok for x in por_mes[k]]
+    resumo = {"consulta": f"{base} (tabela HTML da remuneração nominal)", "ultimo_mes": "%d-%02d" % meses_ok[0],
+              "meses_publicados": len(meses_ok), "cargos": "; ".join(sorted(cargos))}
+    return linhas, resumo
+
+
+def _app_cidade360(base: str, s: Sessao) -> str | None:
+    """O endereço do Pronim TB que o site da Câmara aponta (ex.: satanadaboavista.govbr.cloud/pronimtb).
+
+    Quando o site aponta para um host *.govbr.cloud (que só responde com reCAPTCHA e costuma estar fora do ar), o
+    mesmo portal da cidade360 atende em webapp1-<slug>.cidade360.cloud (Slug = primeiro rótulo do host)."""
+    for caminho in ("/imprensa/transparencia", "/"):
+        st, _, corpo = s.pedir(base + caminho)
+        if st >= 400:
+            continue
+        pagina = corpo.decode("utf-8", "replace")
+        m = re.search(r'https?://([\w.-]+)(/pronimtb[^"\'<>\s]*)', pagina, re.I)
+        if not m:
+            continue
+        host, pasta = m.group(1).lower(), m.group(2)
+        if host.endswith(".govbr.cloud"):
+            host = "webapp1-" + host[: -len(".govbr.cloud")] + ".cidade360.cloud"
+        return f"https://{host}{pasta}"
+    return None
+
+
+def _coletar_proprio(orgao: dict, meses: int, base: str, s: Sessao, motivo: Exception | None) -> tuple[list, dict]:
+    """O site não manda (por meta refresh) para outro sistema: tenta as tabelas HTML do próprio site e o Pronim."""
+    proprio = _tabelas_html(orgao, meses, base, s)
+    if proprio is not None:
+        return proprio
+    app = _app_cidade360(base, s)
+    if app:
+        from dataclasses import replace
+        from . import cidade360
+        linhas, resumo = cidade360.coletar({**orgao, "link": app}, meses)
+        return ([replace(x, empresa=EMPRESA) for x in linhas],
+                {**resumo, "consulta": f"cidade360:{resumo.get('consulta', '')}"})
+    if motivo is not None:
+        raise motivo
+    raise SemConsulta(f"o site {base} não tem a folha numa tabela HTML nem aponta para um sistema conhecido")
+
+
+# --- 4. O robô ----------------------------------------------------------------------------------------------------
 
 ROBOS = {"betha": betha.coletar, "abase": abase.coletar, "sinsoft": sinsoft.coletar, "fassil": fassil.coletar}
 NOMES = {"betha": "Betha", "abase": "Abase", "sinsoft": "Sinsoft", "fassil": "SCPI da Fiorilli (MS Gestão Pública)"}
@@ -240,7 +378,10 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, robos: dict | None
     s = s or Sessao()
     robos = robos or ROBOS
     base = site(orgao)
-    url = destino(base, s)
+    try:
+        url = destino(base, s)
+    except SemConsulta as erro:
+        return _coletar_proprio(orgao, meses, base, s, erro)
     host = urlsplit(url).netloc
     qual = sistema(url)
     if not qual:  # o endereço não diz: olha a página de entrada (seguindo um refresh) e a da folha do e-cidade
@@ -279,4 +420,6 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, robos: dict | None
     if qual == "gcasp":
         raise SemConsulta(f"a transparência fica no portal GCASP da prefeitura ({host}), página GeneXus sem robô; "
                           "a API pública dele não tem folha")
+    if not qual and host == urlsplit(base).netloc:
+        return _coletar_proprio(orgao, meses, base, s, None)
     raise SemConsulta(f"o site manda a transparência para outro sistema ({host}), que este robô não lê")

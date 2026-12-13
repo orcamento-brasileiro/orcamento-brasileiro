@@ -210,12 +210,35 @@ class Externos(Datas):
             ("CAIO", "PREDIDENTE DA CAMARA", "vereador", 6900.0, 1201.09)])
         self.assertNotIn("111", "".join(str(v) for x in linhas for v in vars(x).values()))  # nada de CPF
 
-    def test_7focus_e_centi_sem_consulta(self):
-        for externo, trecho in (("https://cmalmas.7focus.inf.br/cmalmas/#/portal-folha-pagamento", "7focus"),
-                                ("https://camaraalmas.centi.com.br/servidor/remuneracao", "captcha")):
+    def test_7focus_sem_consulta(self):
+        externo = "https://cmalmas.7focus.inf.br/cmalmas/#/portal-folha-pagamento"
+        http = HttpFalso([TABELA, item("servidores", "Servidores", "SemInformacao", "Barco", externo=externo)])
+        with self.assertRaisesRegex(SemConsulta, "7focus"):
+            b.coletar(orgao(), 2, http)
+
+    def test_centi_delega_ao_robo_da_centi(self):
+        from orcamento_pipeline.folha_municipal.robos import centi
+        externo = "https://camaraalmas.centi.com.br/servidor/remuneracao"
+        linha = Linha(1, "TO", "Almas", "camara", "outra:centi.com.br", "vereador", "ANA", "VEREADOR",
+                      "2026-11", 5200.0, None, "", externo, "2026-12-12")
+        chamado = {}
+
+        def falso(o, meses):
+            chamado["link"] = o["link"]
+            return [linha], {"consulta": externo, "ultimo_mes": "2026-11", "meses_publicados": 1,
+                             "cargos": "VEREADOR"}
+
+        original = centi.coletar
+        centi.coletar = falso
+        try:
             http = HttpFalso([TABELA, item("servidores", "Servidores", "SemInformacao", "Barco", externo=externo)])
-            with self.assertRaisesRegex(SemConsulta, trecho):
-                b.coletar(orgao(), 2, http)
+            linhas, resumo = b.coletar(orgao(), 2, http)
+        finally:
+            centi.coletar = original
+        self.assertEqual(chamado["link"], externo)
+        self.assertEqual([(x.nome, x.empresa, x.mandato) for x in linhas],
+                         [("ANA", "barco-digital", "vereador")])
+        self.assertTrue(resumo["consulta"].startswith("centi:"))
 
 
 class Fiorilli(Datas):

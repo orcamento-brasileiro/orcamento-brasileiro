@@ -6569,7 +6569,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4106852,PR,Cruzmaltina,camara,7057,True,True,elotech,endereço,https://cruzmaltina.eloweb.net/portaltransparencia/2/servidores/detalhes?vinculo=undefined&matricula=59&entidadeOrigem=2,https://www.cruzmaltina.pr.leg.br/
 4106852,PR,Cruzmaltina,prefeitura,1488,True,True,elotech,endereço,https://cruzmaltina.eloweb.net/portaltransparencia/1/servidores,https://www.cruzmaltina.pr.gov.br/
 4106902,PR,Curitiba,camara,7077,True,True,betha,endereço,https://transparencia.betha.cloud/#/pYH4AbLiIyAHwETflX8gpQ==/consulta/360082,http://www.cmc.pr.gov.br/
-4106902,PR,Curitiba,prefeitura,1508,True,True,sem-consulta,correção,https://www.transparencia.curitiba.pr.gov.br/conteudo/gestaodepessoal.aspx,https://www.curitiba.pr.gov.br/
+4106902,PR,Curitiba,prefeitura,1508,True,True,curitiba,correção,https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro=,https://www.curitiba.pr.gov.br/
 4107009,PR,Curiúva,camara,7079,True,True,equiplano,correção,http://179.189.26.98:7474/transparencia/srhRelacaoDeSalarios,https://www.cmcuriuva.pr.gov.br/
 4107009,PR,Curiúva,prefeitura,1510,True,True,equiplano,correção,http://179.189.26.98:7474/transparencia/srhRelacaoDeServidoresSalarios,http://www.curiuva.pr.gov.br/
 4104402,PR,Cândido de Abreu,camara,6587,True,True,equiplano,endereço,https://candidodeabreupr.equiplano.com.br:7108/transparencia/srhRelacaoDeServidoresSalarios/listEntidades,https://www.cmcandidodeabreu.pr.gov.br/

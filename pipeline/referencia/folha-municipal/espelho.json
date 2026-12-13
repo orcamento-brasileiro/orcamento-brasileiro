@@ -1,13 +1,13 @@
 {
-  "versao": "2026-12-13-628bfb81",
+  "versao": "2026-12-13-e2073be3",
   "publicado_em": "2026-12-13",
-  "cobertura": "4505 prefeituras e 4274 Câmaras com eleitos coletados",
+  "cobertura": "4506 prefeituras e 4274 Câmaras com eleitos coletados",
   "arquivos": {
-    "politicos.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-628bfb81/politicos.csv",
-    "orgaos.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-628bfb81/orgaos.csv",
-    "estado.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-628bfb81/estado.csv",
-    "pendentes.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-628bfb81/pendentes.csv",
-    "LEIA-ME.md": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-628bfb81/LEIA-ME.md"
+    "politicos.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-e2073be3/politicos.csv",
+    "orgaos.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-e2073be3/orgaos.csv",
+    "estado.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-e2073be3/estado.csv",
+    "pendentes.csv": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-e2073be3/pendentes.csv",
+    "LEIA-ME.md": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/2026-12-13-e2073be3/LEIA-ME.md"
   },
   "por_robo": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/folha-municipal/por-robo/"
 }

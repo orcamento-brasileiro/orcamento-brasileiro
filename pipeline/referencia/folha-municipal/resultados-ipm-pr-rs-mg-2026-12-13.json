@@ -1,0 +1,195 @@
+{
+  "capturado_em": "2026-12-13T04:53:05+01:00",
+  "pacote": "folha-ipm-pr-rs-mg-2026-12-13-045305.zip",
+  "arquivos": [
+    {
+      "arquivo": "ipm-servidores-mensal/eleitos-pr-rs-mg.csv",
+      "linhas": 1639,
+      "sha256": "6b6c6f326b9a79c128948507cd6cf6ea51edba3b60087d042b3e4b15288a3ccd",
+      "por_uf": {
+        "MG": 930,
+        "PR": 493,
+        "RS": 216
+      },
+      "por_orgao": {
+        "camara": 1180,
+        "prefeitura": 459
+      },
+      "competencias": [
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+      ]
+    },
+    {
+      "arquivo": "ipm-servidores-mensal/brightdata.csv",
+      "linhas": 12,
+      "sha256": "fb3edc7f3b126f0435a5be4c0f6490b5df79670a86b0a3b5c7ddf5f30a38425b",
+      "por_uf": {
+        "MG": 3,
+        "PR": 6,
+        "RS": 3
+      },
+      "por_orgao": {
+        "camara": 3,
+        "prefeitura": 9
+      },
+      "situacoes": {
+        "erro": 4,
+        "verificacao-humana": 8
+      }
+    },
+    {
+      "arquivo": "ipm-servidores-mensal/coleta.csv",
+      "linhas": 210,
+      "sha256": "51062701d21fd609fdfa28d42e95568f11f029abdfcd9ccff189875796e3eaf5",
+      "por_uf": {
+        "MG": 22,
+        "PR": 93,
+        "RS": 95
+      },
+      "por_orgao": {
+        "camara": 102,
+        "prefeitura": 108
+      },
+      "situacoes": {
+        "erro": 2,
+        "sem-exportacao": 141,
+        "verificacao-humana": 67
+      }
+    },
+    {
+      "arquivo": "ipm-salario-base/2026-12-13/salarios.csv",
+      "linhas": 1473,
+      "sha256": "ff2d4d589dff11a3429f5204fd94d16d7fd82f332252b434890b1a12eb2a5a09",
+      "por_uf": {
+        "MG": 151,
+        "PR": 572,
+        "RS": 750
+      },
+      "por_orgao": {
+        "camara": 1260,
+        "prefeitura": 213
+      }
+    },
+    {
+      "arquivo": "ipm-salario-base/2026-12-13/servidores.csv",
+      "linhas": 206832,
+      "sha256": "eaa100a50ea0cdb2deea6ed3efc1e9a1508f86e24f90ca8d4f8cb9eb184702a7",
+      "por_uf": {
+        "MG": 28079,
+        "PR": 96517,
+        "RS": 82236
+      },
+      "por_orgao": {
+        "camara": 3560,
+        "outra-entidade": 36156,
+        "prefeitura": 167116
+      }
+    },
+    {
+      "arquivo": "ipm-salario-base/2026-12-13/estado.csv",
+      "linhas": 210,
+      "sha256": "dc3b5e4267bafc7863d320f2353477a47defa4b1fc141591871fdf7dab5df836",
+      "por_uf": {
+        "MG": 22,
+        "PR": 93,
+        "RS": 95
+      },
+      "por_orgao": {
+        "camara": 102,
+        "prefeitura": 108
+      },
+      "situacoes": {
+        "coletado": 205,
+        "erro": 2,
+        "sem-valor": 3
+      }
+    },
+    {
+      "arquivo": "elotech-servidores-mensal/4118204/2025-12_2026-11/2026-12-13/servidores.csv",
+      "linhas": 27058,
+      "sha256": "d1eaa282b9d3b1886ac3eec21e3473c6bec508939a894592e698c315553a4c56",
+      "por_uf": {
+        "PR": 27058
+      },
+      "por_orgao": {
+        "camara": 1285,
+        "prefeitura": 25773
+      },
+      "competencias": [
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11"
+      ]
+    },
+    {
+      "arquivo": "elotech-servidores-mensal/4118204/2025-12_2026-11/2026-12-13/estado.csv",
+      "linhas": 3,
+      "sha256": "88c4947554139b00e5ab36b29a08fb962f6f29ba63a8fdcf80e9bb887e47f824",
+      "por_orgao": {
+        "camara": 2,
+        "prefeitura": 1
+      },
+      "situacoes": {
+        "coletado": 2,
+        "em-coleta": 1
+      }
+    },
+    {
+      "arquivo": "ipm-servidores-mensal/execucoes/folha-mensal-pr-rs-mg_2026-12-13_0417.csv",
+      "linhas": 208,
+      "sha256": "3ecbfa83309bafd1f3357fc410c7f76a1f4280c7492d452a4364287bfa8693b0",
+      "por_uf": {
+        "MG": 22,
+        "PR": 91,
+        "RS": 95
+      },
+      "por_orgao": {
+        "camara": 101,
+        "prefeitura": 107
+      },
+      "situacoes": {
+        "sem-exportacao": 141,
+        "verificacao-humana": 67
+      }
+    }
+  ],
+  "paranagua": [
+    {
+      "orgao": "camara",
+      "ano": "2026",
+      "situacao": "coletado"
+    },
+    {
+      "orgao": "camara",
+      "ano": "2025",
+      "situacao": "coletado"
+    },
+    {
+      "orgao": "prefeitura",
+      "ano": "2026",
+      "situacao": "em-coleta"
+    }
+  ],
+  "sha256_pacote": "6681d3a0c83be716f01def2710b1fb8ebfed7911c018c6418f6754b362d56fa9"
+}

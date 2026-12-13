@@ -1,5 +1,5 @@
 /**
- * Análise preliminar do pacote fiscal de 07/12/2026: os números da página /analises/pec-ajuste-fiscal.
+ * O pacote fiscal aprovado em 11/12/2026 (PEC 26/2026 e PL 6.155/2026): os números da página /analises/pec-ajuste-fiscal.
  *
  * Vêm de analises/pec-ajuste-fiscal/resultados.json, gravado por `uv run analise-pec-ajuste-fiscal`
  * (pipeline/…/analise_pec_ajuste_fiscal.py). A página não refaz conta nenhuma: só troca o formato, de bilhões e
@@ -14,6 +14,7 @@ export const bi = (v: number, casas = 1) => `R$ ${num(v, casas)} ${v < 2 ? "bilh
 /** "2026-10" → "outubro de 2026". */
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const mes = (am: string) => `${MESES[Number(am.slice(5, 7)) - 1]} de ${am.slice(0, 4)}`;
+const placar = (v: number[]) => `${v[0]} a ${v[1]}`;
 
 const g = r.gatilho;
 const l = r.limite;
@@ -21,26 +22,36 @@ const es = r.emendas_e_saude;
 const f = r.fundeb;
 const b = r.bpc;
 const a = r.anunciado;
-const despesa = a.despesa_bi;
+const cf = r.conta_final;
+const ap = r.aprovado;
 const anosDivida = Object.entries(g.dezembro).map(([ano, pct]) => ({ ano, pct }));
 const maxBpc = Math.max(...b.gasto.map((x) => x.bi));
 const benef = Object.entries(b.beneficios).map(([quando, n]) => ({ quando, n }));
 const gasto = (ano: number) => b.gasto.find((x) => x.ano === ano)!.bi;
 
-/** Como cada situação da conferência aparece na tabela: verde, cinza ou laranja. */
-const COR: Record<string, "bom" | "meio" | "ruim"> = {
-  confere: "bom",
-  plausível: "meio",
-  "depende do Congresso": "meio",
-  "confere, mas é troca de bolso": "meio",
-  "estimativa do governo": "ruim",
-  "sem como conferir": "ruim",
+/** Como cada medida aparece na tabela "anúncio × texto aprovado". */
+const COMO: Record<string, { txt: string; cor: "bom" | "meio" | "ruim" }> = {
+  ficou: { txt: "ficou", cor: "meio" },
+  mudou: { txt: "mudou", cor: "ruim" },
+  saiu: { txt: "saiu", cor: "ruim" },
+  entrou: { txt: "entrou", cor: "ruim" },
 };
 
 export const PEC = {
   situacao: r.situacao,
   atualizado: r.atualizado_em,
   coletiva: r.coletiva,
+
+  aprovado: {
+    textoSenado: ap.texto_senado,
+    tramitacao: ap.tramitacao_camara,
+    senado: `${placar(ap.votos.senado_1_turno)} e ${placar(ap.votos.senado_2_turno)}`,
+    camara: `${placar(ap.votos.camara_1_turno)} e ${placar(ap.votos.camara_2_turno)}`,
+    tirado: ap.tirado_na_camara,
+    medidas: ap.medidas.map((m) => ({ ...m, ...COMO[m.como] })),
+    impostos: ap.impostos.itens,
+    impostosBi: bi(ap.impostos.governo_bi, 0),
+  },
 
   gatilho: {
     anos: anosDivida,
@@ -57,7 +68,6 @@ export const PEC = {
     comPec: bi(l.com_pec_bi),
     corte: bi(l.corte_bi),
     corteNum: l.corte_bi,
-    comLc239: bi(l.corte_com_lc239_bi),
     livre: bi(l.gasto_livre_bi),
     /** De cada R$ 100 do gasto do governo, quantos são livres (contando as emendas): "10". */
     livre100: num(l.parte_livre_pct),
@@ -66,44 +76,52 @@ export const PEC = {
   },
 
   anunciado: {
-    despesa: bi(despesa, 0),
+    despesa: bi(a.despesa_bi, 0),
     receita: bi(a.receita_bi, 0),
     total: bi(a.total_bi, 0),
-    despesa4anos: bi(a.despesa_2027_2030_bi, 0),
-    receita4anos: bi(a.receita_2027_2030_bi, 0),
-    minimo: bi(a.efeito_minimo_bi, 0),
-    maximo: bi(a.efeito_maximo_bi, 0),
-    /** Quanto da economia prometida depende de estimativa do governo ou de voto do Congresso. */
-    incerto: bi(r.estimativa_ou_congresso_bi, 0),
-    incerto100: Math.round((r.estimativa_ou_congresso_bi / despesa) * 100),
-    /** INSS e BPC, benefícios dados pela Justiça e precatórios: números do governo sem conta publicada. */
-    semConta: bi(r.medidas.filter((m) => ["inss_bpc", "justica", "precatorios"].includes(m.id)).reduce((t, m) => t + (m.bi ?? 0), 0)),
   },
 
-  medidas: r.medidas.map((m) => ({
-    nome: m.nome,
-    governo: m.bi === null ? "não disse" : bi(m.bi),
-    dados: m.oficial_bi === null ? "—" : bi(m.oficial_bi, 2),
-    situacao: m.situacao,
-    cor: COR[m.situacao] ?? "meio",
-    nota: m.nota.replace(/R\$ (\d+)\.(\d)/g, "R$ $1,$2").replace(/ bi\b/g, " bilhões"),
-    gatilho: m.gatilho,
-  })),
+  conta: {
+    antes: bi(cf.anuncio_detalhado_bi),
+    agora: bi(cf.governo_agora_bi, 0),
+    caiu: bi(cf.governo_diz_que_caiu_bi),
+    saiu: bi(cf.saiu_total_bi),
+    saiuEmendas: bi(cf.saiu_bi.emendas),
+    saiuMerenda: bi(cf.saiu_bi.merenda, 0),
+    saiuPartidario: bi(cf.saiu_bi.fundo_partidario),
+    diferenca: bi(cf.diferenca_bi),
+    comImpostos: bi(cf.com_impostos_bi, 0),
+    fonte: cf.url,
+    /** Barras da conta: tudo na mesma escala (o anúncio é a barra cheia). */
+    barras: [
+      { rot: "No anúncio (7/12)", sub: "gasto a menos em 2027", v: cf.anuncio_detalhado_bi, cls: "neutra" },
+      { rot: "Depois das mudanças", sub: "o governo diz (11/12)", v: cf.governo_agora_bi, cls: "claro" },
+      { rot: "Se descontasse só o que saiu", sub: "nossa conta, com os números do anúncio", v: Math.round((cf.anuncio_detalhado_bi - cf.saiu_total_bi) * 10) / 10, cls: "ruim" },
+    ].map((x) => ({ ...x, txt: num(x.v), largura: (x.v / cf.anuncio_detalhado_bi) * 100 })),
+  },
 
   emendas: {
     total: bi(es.emendas_bi),
-    corte: bi(es.corte_bi, 2),
+    corteAnuncio: bi(es.corte_anuncio_bi),
+    corte: bi(es.corte_bi),
+    mantem: bi(es.parlamentares_mantem_bi),
+    naSaude: bi(es.dos_quais_na_saude_bi),
+    foraSaude: bi(es.dos_quais_fora_da_saude_bi, 0),
     saude: bi(es.saude_emendas_bi),
     corteSaude: bi(es.corte_na_saude_bi),
     sobra: bi(es.economia_se_repuser_bi),
   },
 
+  fundoEleitoral: {
+    dotacao: bi(r.fundo_eleitoral.dotacao_2026_bi, 2),
+    corte: bi(r.fundo_eleitoral.corte_bi),
+    fonte: r.fundo_eleitoral.fonte,
+  },
+
   saude: {
     folga2025: `R$ ${num(es.saude.folga_2025_bi[0])} a ${num(es.saude.folga_2025_bi[1])} bilhões`,
-    minimo2025: bi(es.saude.minimo_2025_bi),
     minimo2027: bi(es.saude.minimo_2027_bi),
     programado2027: bi(es.saude.programado_2027_bi),
-    folga2027: es.saude.folga_2027_bi,
   },
   educacao: {
     folga2025: bi(es.educacao.folga_2025_bi),
@@ -112,18 +130,13 @@ export const PEC = {
   },
 
   fundeb: {
-    ano: f.complementacao_ano,
-    complementacao: bi(f.complementacao_bi),
     complementacao2027: bi(f.complementacao_2027_bi, 0),
     merenda: bi(f.merenda_e_onibus_bi, 0),
     pnaeAno: f.pnae_ano,
     pnae: bi(f.pnae_bi),
-    parte100: Math.round(f.parte_da_complementacao_pct),
     maximo100: Math.round(f.parcela_maxima_pct),
-    integralDe: f.tempo_integral_de_pct,
-    integralPara: f.tempo_integral_para_pct,
-    integral: `R$ ${f.tempo_integral_bi[0]} a ${f.tempo_integral_bi[1]} bilhões`,
-    fixo: bi(f.destino_fixo_bi, 0),
+    integral: f.tempo_integral_para_pct,
+    integralBi: `R$ ${f.tempo_integral_bi[0]} a ${f.tempo_integral_bi[1]} bilhões`,
   },
 
   bpc: {
@@ -140,13 +153,10 @@ export const PEC = {
     meta: bi(b.meta_bi, 0),
     metaBeneficios: num(Math.round(b.meta_equivale_beneficios / 1e4) * 1e4, 0),
     umEm: b.meta_um_em_cada,
-    parteInss: num(b.meta_parte_do_inss_pct),
-    economia2026: bi(b.economia_2026_dita_bi, 0),
   },
 
   precatorios: {
     projeto: bi(r.precatorios.projeto_2027_bi),
-    rpv: bi(r.precatorios.rpv_2027_bi),
     prometido: bi(r.precatorios.prometido_bi, 0),
     de100: r.precatorios.parte_pct,
   },
@@ -157,6 +167,6 @@ export const PEC = {
 };
 
 export const RESPOSTA_PEC =
-  `O limite de gasto cai ${PEC.limite.corte} em 2027, isso é certo. Já R$ ${PEC.anunciado.incerto100} de cada R$ 100 da economia prometida dependem de estimativa do governo ou de voto do Congresso.`;
+  `O freio passou: com a dívida subindo, o limite de gasto de 2027 cai ${PEC.limite.corte}. A economia que deveria pagar por ele encolheu: o governo diz que caiu ${PEC.conta.caiu}, mas só o que saiu do texto somava ${PEC.conta.saiu}.`;
 export const RESUMO_PEC =
-  `Análise preliminar. Conferimos o que o governo anunciou em ${PEC.coletiva.data.split("-").reverse().join("/")} com o projeto de orçamento de 2027, o Tesouro e a Previdência: quem aperta se a economia não vier, o que muda no FUNDEB e o que os pentes-finos do BPC já fizeram antes.`;
+  `Lemos o texto aprovado pelo Congresso em 11/12/2026 e fizemos as contas com o projeto de orçamento de 2027: o que entrou, o que saiu, quem fica com o dinheiro das emendas e quem aperta se a economia não vier.`;

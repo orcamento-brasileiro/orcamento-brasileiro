@@ -11,7 +11,7 @@ META=${META:-3}
 MAX=${MAX:-8}          # tentativas por dia, para um dia ruim não gastar a noite inteira
 PRODUZIR=${PRODUZIR:-$C/vox/produzir_vox.sh}
 SAIDAS=${SAIDAS:-$RAIZ/cidades-vox}
-POR_CIDADE=${POR_CIDADE:-5400}   # segundos por cidade (voz, render em software e o olho)
+POR_CIDADE=${POR_CIDADE:-6600}   # segundos por cidade: voz ~10 min, render ~0,72 s/quadro (~50–65 min), olho; 3 cidades cabem nas 6 h do serviço
 MAIL=$HOME/work/linkedin/agent-mail.sh
 export PATH=$HOME/.local/bin:$PATH
 mkdir -p "$RAIZ/logs" "$RAIZ/prontos" "$SAIDAS"
@@ -19,6 +19,9 @@ LOG=$RAIZ/logs/dia-$(date +%F).log
 exec >> "$LOG" 2>&1
 echo "=== $(date -Is)"
 [ -e "$RAIZ/PAUSADO" ] && { echo "pausado"; exit 0; }
+# um lote por vez: o timer da madrugada e um lote extra (META=12 …) não podem pegar a mesma cidade
+exec 9>"$RAIZ/.dia.lock"
+flock -n 9 || { echo "outro dia.sh já está rodando"; exit 0; }
 
 # os dados: os mesmos arquivos que o site serve
 SITE=https://orcamentobrasileiro.com.br/data

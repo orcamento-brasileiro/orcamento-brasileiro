@@ -1,4 +1,4 @@
-"""A análise preliminar do pacote fiscal (analise_pec_ajuste_fiscal.py): as contas, com números pequenos."""
+"""A análise do pacote fiscal aprovado (analise_pec_ajuste_fiscal.py): as contas, com números pequenos."""
 
 from __future__ import annotations
 
@@ -35,11 +35,16 @@ class Contas(unittest.TestCase):
         self.assertEqual(lim["parte_livre_pct"], 11.2)
 
     def test_corte_das_emendas_tira_da_saude(self):
-        em = ap.emendas_e_saude(PLOA, PISOS)
+        em = ap.emendas_e_saude(PLOA, PISOS, 0.3, 0.1)
         self.assertEqual(em["emendas_bi"], 20.0)
-        self.assertEqual(em["corte_bi"], 6.0)
-        self.assertEqual(em["corte_na_saude_bi"], 3.0)
-        self.assertEqual(em["economia_se_repuser_bi"], 3.0)
+        # 30% de 20 = 6 no anúncio; 10% = 2 no texto aprovado: os parlamentares mantêm 4, dos quais 2 na saúde (20% de 10).
+        self.assertEqual(em["corte_anuncio_bi"], 6.0)
+        self.assertEqual(em["corte_bi"], 2.0)
+        self.assertEqual(em["parlamentares_mantem_bi"], 4.0)
+        self.assertEqual(em["dos_quais_na_saude_bi"], 2.0)
+        self.assertEqual(em["dos_quais_fora_da_saude_bi"], 2.0)
+        self.assertEqual(em["corte_na_saude_bi"], 1.0)
+        self.assertEqual(em["economia_se_repuser_bi"], 1.0)
         self.assertEqual(em["saude"]["folga_2025_bi"], [3.0, 4.0])
         self.assertEqual(em["saude"]["folga_2027_bi"], 0.0)
         self.assertEqual(em["educacao"]["folga_2027_bi"], 2.0)
@@ -55,6 +60,19 @@ class Contas(unittest.TestCase):
         self.assertEqual(b["meta_um_em_cada"], 52)
         self.assertEqual(b["cresceu_2021_2024_pct"], 25.0)
         self.assertEqual(b["cresceu_2025_pct"], 2.0)
+
+    def test_conta_final_com_os_numeros_do_anuncio(self):
+        col = {"total_despesa_bi": 78.0, "medidas": [{"id": "emendas", "bi": 15.0}, {"id": "fundeb", "bi": 7.0},
+                                                    {"id": "fundo_partidario", "bi": 0.5}]}
+        apr = {"freio": {"emendas": 0.9}, "governo_antes_bi": 78.0, "governo_depois_bi": 70.0, "impostos": {"governo_bi": 22.0},
+               "governo_depois_fonte": "", "governo_depois_url": ""}
+        cf = ap.conta_final(col, apr)
+        # De 30% para 10%: dois terços dos 15 do anúncio (10) voltam; com a merenda e o fundo partidário, 17,5.
+        self.assertEqual(cf["saiu_bi"]["emendas"], 10.0)
+        self.assertEqual(cf["saiu_total_bi"], 17.5)
+        self.assertEqual(cf["governo_diz_que_caiu_bi"], 8.0)
+        self.assertEqual(cf["diferenca_bi"], 9.5)
+        self.assertEqual(cf["com_impostos_bi"], 92.0)
 
 
 if __name__ == "__main__":

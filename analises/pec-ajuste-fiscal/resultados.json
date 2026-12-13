@@ -1,10 +1,210 @@
 {
- "situacao": "Preliminar. Em 07/12/2026, às 20h, o texto da PEC e o do projeto de lei ainda não estavam registrados no Senado nem na Câmara (APIs de dados abertos). O que o governo disse vem da coletiva; o resto, de documentos oficiais.",
- "atualizado_em": "2026-12-08",
+ "situacao": "Atualizada em 11/12/2026 com o texto aprovado. A PEC 26/2026 passou no Senado (10/12) e na Câmara (10 e 11/12) e vai à promulgação; o projeto de lei dos impostos (PL 6.155/2026) foi à sanção. A redação final da Câmara ainda não estava publicada: o texto aqui é o que o Senado enviou (Ofício 1.840/2026), menos os três trechos que a Câmara tirou, conforme a tramitação oficial.",
+ "atualizado_em": "2026-12-11",
  "coletiva": {
   "data": "2026-12-07",
   "video": "https://www.youtube.com/watch?v=9raDZMX-BDI",
   "quem": "Dario Durigan (Fazenda), Bruno Moretti (Planejamento), Luiz Carlos Trabuco (futuro ministro da Fazenda) e Paulo Pimenta (líder do governo)"
+ },
+ "aprovado": {
+  "texto_senado": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3214544",
+  "tramitacao_camara": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2664325",
+  "votos": {
+   "senado_1_turno": [
+    68,
+    7
+   ],
+   "senado_2_turno": [
+    66,
+    8
+   ],
+   "camara_1_turno": [
+    356,
+    116
+   ],
+   "camara_2_turno": [
+    362,
+    121
+   ],
+   "nota": "Senado: 10/12/2026. Câmara: 10/12 (1º turno) e 11/12 (2º turno), dados abertos da Câmara."
+  },
+  "tirado_na_camara": [
+   {
+    "destaque": "DTQ 14 (União, PP, PSD, Republicanos, MDB, PSDB-Cidadania e Podemos)",
+    "sim": 212,
+    "nao": 174,
+    "precisava": 308,
+    "o_que": "O teto das doações de empresas a campanhas (30% do fundo eleitoral de 2026) e a regra que só permitia essas doações com o freio ligado"
+   },
+   {
+    "destaque": "DTQ 10 (PSB)",
+    "sim": 10,
+    "nao": 446,
+    "precisava": 308,
+    "o_que": "O artigo que, até 2030, limitava aos valores do orçamento os repasses do FPE, do FPM e da complementação da União ao Fundeb"
+   },
+   {
+    "destaque": "DTQ 23 (PT), 2º turno",
+    "sim": 14,
+    "nao": 418,
+    "precisava": 308,
+    "o_que": "Um inciso sobre precatórios: a decisão que resolve a contestação do cálculo deixaria de transitar em julgado"
+   }
+  ],
+  "medidas": [
+   {
+    "id": "limite",
+    "nome": "Freio: gasto cresce até 1,8% acima da inflação quando a dívida sobe",
+    "anuncio": "1,8%",
+    "aprovado": "1,8%",
+    "como": "ficou",
+    "onde": "art. 2º, § 2º"
+   },
+   {
+    "id": "custeio",
+    "nome": "Custeio da máquina, fora saúde e educação",
+    "anuncio": "30% a menos",
+    "aprovado": "30% a menos",
+    "como": "ficou",
+    "onde": "art. 166, § 21, I"
+   },
+   {
+    "id": "emendas",
+    "nome": "Emendas dos parlamentares",
+    "anuncio": "30% a menos",
+    "aprovado": "10% a menos, só no ano",
+    "como": "mudou",
+    "onde": "art. 166, § 21, II, e § 24"
+   },
+   {
+    "id": "beneficios_tributarios",
+    "nome": "Benefícios de imposto (fora os da Constituição)",
+    "anuncio": "20% a menos",
+    "aprovado": "20% a menos",
+    "como": "ficou",
+    "onde": "art. 166, § 21, III"
+   },
+   {
+    "id": "fundo_partidario",
+    "nome": "Fundo partidário",
+    "anuncio": "30% a menos",
+    "aprovado": "fora do corte",
+    "como": "saiu",
+    "onde": ""
+   },
+   {
+    "id": "fundo_eleitoral",
+    "nome": "Fundo eleitoral",
+    "anuncio": "30% a menos",
+    "aprovado": "30% a menos",
+    "como": "ficou",
+    "onde": "art. 166, § 21, IV"
+   },
+   {
+    "id": "pessoal",
+    "nome": "Gasto com pessoal",
+    "anuncio": "—",
+    "aprovado": "só sobe pela inflação, com exceções",
+    "como": "entrou",
+    "onde": "art. 166, § 21, VI"
+   },
+   {
+    "id": "compensacao",
+    "nome": "Pagar imposto com crédito de outro imposto",
+    "anuncio": "—",
+    "aprovado": "proibido com o freio ligado",
+    "como": "entrou",
+    "onde": "art. 166, § 21, V"
+   },
+   {
+    "id": "inss_bpc",
+    "nome": "INSS e BPC",
+    "anuncio": "meta de R$ 16 bi na Constituição",
+    "aprovado": "programa permanente de revisão, com metas no orçamento, sem valor no texto",
+    "como": "mudou",
+    "onde": "art. 164-C"
+   },
+   {
+    "id": "justica",
+    "nome": "Benefício dado pela Justiça",
+    "anuncio": "regras para o juiz",
+    "aprovado": "perícia com os critérios do INSS; pagamento desde o pedido",
+    "como": "ficou",
+    "onde": "art. 195, §§ 21 a 25"
+   },
+   {
+    "id": "fundeb",
+    "nome": "Merenda e ônibus escolar pagos pelo Fundeb",
+    "anuncio": "até 10% da parte da União",
+    "aprovado": "fora do texto",
+    "como": "saiu",
+    "onde": ""
+   },
+   {
+    "id": "tempo_integral",
+    "nome": "Fundeb para escola em tempo integral",
+    "anuncio": "8%",
+    "aprovado": "pelo menos 8%",
+    "como": "ficou",
+    "onde": "art. 212-A, XV"
+   },
+   {
+    "id": "precatorios",
+    "nome": "Precatórios",
+    "anuncio": "conferência antes de entrar no orçamento",
+    "aprovado": "conferência no CNJ e acordo com desconto para os grandes",
+    "como": "ficou",
+    "onde": "art. 100, §§ 5º-A a 5º-F, e art. 3º"
+   },
+   {
+    "id": "doacao_empresas",
+    "nome": "Doação de empresas a campanhas",
+    "anuncio": "—",
+    "aprovado": "volta a ser permitida, sem teto e com ou sem freio",
+    "como": "entrou",
+    "onde": "art. 17, § 10"
+   },
+   {
+    "id": "repasses",
+    "nome": "Limite aos repasses a estados e cidades (FPE, FPM, Fundeb)",
+    "anuncio": "—",
+    "aprovado": "o Senado pôs, a Câmara tirou",
+    "como": "saiu",
+    "onde": ""
+   }
+  ],
+  "impostos": {
+   "projeto": "PL 6.155/2026, enviado à sanção em 11/12/2026",
+   "itens": [
+    "5% sobre a receita das grandes empresas de serviços digitais, com desconto de até 75% para quem emprega muita gente no Brasil",
+    "contribuição dos bancos sobre o lucro (CSLL) de 20% para 25%",
+    "5% de imposto de renda nas LCI e LCA emitidas daqui para a frente"
+   ],
+   "governo_bi": 22.0
+  }
+ },
+ "conta_final": {
+  "anuncio_bi": 78.0,
+  "anuncio_detalhado_bi": 78.4,
+  "governo_agora_bi": 70.0,
+  "governo_diz_que_caiu_bi": 8.4,
+  "saiu_bi": {
+   "emendas": 11.33,
+   "merenda": 7.0,
+   "fundo_partidario": 0.5
+  },
+  "saiu_total_bi": 18.8,
+  "diferenca_bi": 10.4,
+  "receitas_bi": 22.0,
+  "com_impostos_bi": 92.0,
+  "fonte": "Cálculo preliminar do governo, segundo a Agência O Globo (11/12/2026): a redução de despesas deverá ser de cerca de R$ 70 bi, principalmente pelo corte menor das emendas; a versão original previa ao menos R$ 78,4 bi por ano",
+  "url": "https://www.tribunadosertao.com.br/financas/2026/12/11/1042328-camara-dos-deputados-aprova-pec-fiscal-com-economia-prevista-de-r-70-bilhoes-ate-2027"
+ },
+ "fundo_eleitoral": {
+  "dotacao_2026_bi": 4.96,
+  "corte_pct": 30,
+  "corte_bi": 1.49,
+  "fonte": "https://www.tse.jus.br/eleicoes/eleicoes-2026-content/prestacao-de-contas/fundo-especial-de-financiamento-de-campanha-fefc"
  },
  "gatilho": {
   "dezembro": {
@@ -29,125 +229,27 @@
   "parte_livre_pct": 10.0,
   "corte_no_gasto_livre_pct": 6.6
  },
- "medidas": [
-  {
-   "id": "limite",
-   "nome": "Limite de 1,8% acima da inflação",
-   "bi": 17.3,
-   "gatilho": true,
-   "dentro_do_limite": true,
-   "conta_no_total": false,
-   "oficial_bi": 17.6,
-   "situacao": "confere",
-   "nota": "Limite de 2027 do projeto refeito com 1,8% em vez de 2,5%."
-  },
-  {
-   "id": "emendas",
-   "nome": "Emendas parlamentares: 30% a menos",
-   "bi": 17.0,
-   "gatilho": true,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": 17.25,
-   "situacao": "depende do Congresso",
-   "nota": "30% de R$ 57.5 bi: individuais, de bancada e o teto das de comissão no projeto de 2027."
-  },
-  {
-   "id": "custeio",
-   "nome": "Custeio da máquina: 30% a menos (fora saúde e educação)",
-   "bi": null,
-   "gatilho": true,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": null,
-   "situacao": "sem como conferir",
-   "nota": "O governo não deu o valor; sem o texto, não dá para saber o que é \"custeio administrativo\"."
-  },
-  {
-   "id": "fundo_partidario",
-   "nome": "Fundo partidário e eleitoral: 30% a menos",
-   "bi": 0.5,
-   "gatilho": true,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": 0.45,
-   "situacao": "confere",
-   "nota": "30% dos R$ 1.5 bi do fundo partidário no projeto; 2027 não tem fundo eleitoral."
-  },
-  {
-   "id": "inss_bpc",
-   "nome": "INSS e BPC: meta de economia na Constituição",
-   "bi": 16.0,
-   "gatilho": false,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": null,
-   "situacao": "estimativa do governo",
-   "nota": "Não há base pública para conferir. Ver a parte do BPC."
-  },
-  {
-   "id": "justica",
-   "nome": "Benefícios dados pela Justiça: regras para o juiz",
-   "bi": 5.9,
-   "gatilho": false,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": null,
-   "situacao": "estimativa do governo",
-   "nota": "Não há base pública para conferir."
-  },
-  {
-   "id": "fundeb",
-   "nome": "Merenda e ônibus escolar pagos pelo FUNDEB",
-   "bi": 7.0,
-   "gatilho": false,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": 6.7,
-   "situacao": "confere, mas é troca de bolso",
-   "nota": "A merenda (PNAE) custou R$ 6.7 bi em 2026, mais o transporte."
-  },
-  {
-   "id": "precatorios",
-   "nome": "Precatórios conferidos antes de entrar no orçamento",
-   "bi": 15.0,
-   "gatilho": false,
-   "dentro_do_limite": false,
-   "conta_no_total": true,
-   "oficial_bi": null,
-   "situacao": "estimativa do governo",
-   "nota": "Seriam 29% dos R$ 51.3 bi de precatórios do projeto de 2027."
-  },
-  {
-   "id": "contingenciamento",
-   "nome": "O que falta para o 1,8% e o gasto segurado ao longo do ano (lei de novembro)",
-   "bi": 12.3,
-   "gatilho": false,
-   "dentro_do_limite": true,
-   "conta_no_total": true,
-   "oficial_bi": null,
-   "situacao": "plausível",
-   "nota": "Meio ponto de limite dá cerca de R$ 12 a 13 bi (análise da LC 239)."
-  }
- ],
- "estimativa_ou_congresso_bi": 53.9,
  "anunciado": {
   "despesa_bi": 78.0,
   "receita_bi": 22.0,
   "total_bi": 100.0,
   "despesa_2027_2030_bi": 300.0,
   "receita_2027_2030_bi": 90.0,
-  "lc239_2027_2030_bi": 255.0,
-  "efeito_minimo_bi": 61.0,
-  "efeito_maximo_bi": 100.0
+  "lc239_2027_2030_bi": 255.0
  },
  "emendas_e_saude": {
   "emendas_bi": 57.5,
-  "corte_bi": 17.25,
+  "corte_anuncio_pct": 30,
+  "corte_aprovado_pct": 10,
+  "corte_anuncio_bi": 17.25,
+  "corte_bi": 5.75,
+  "parlamentares_mantem_bi": 11.5,
+  "dos_quais_na_saude_bi": 4.5,
+  "dos_quais_fora_da_saude_bi": 7.0,
   "saude_emendas_bi": 22.4,
   "saude_emendas_individuais_bi": 14.2,
-  "corte_na_saude_bi": 6.7,
-  "economia_se_repuser_bi": 10.5,
+  "corte_na_saude_bi": 2.2,
+  "economia_se_repuser_bi": 3.5,
   "saude": {
    "folga_2025_bi": [
     6.8,
@@ -171,15 +273,12 @@
   "merenda_e_onibus_bi": 7.0,
   "pnae_ano": 2026,
   "pnae_bi": 6.7,
-  "parte_da_complementacao_pct": 9.5,
   "parcela_maxima_pct": 10.0,
-  "tempo_integral_de_pct": 4,
   "tempo_integral_para_pct": 8,
   "tempo_integral_bi": [
    12,
    13
-  ],
-  "destino_fixo_bi": 20.0
+  ]
  },
  "bpc": {
   "gasto": [

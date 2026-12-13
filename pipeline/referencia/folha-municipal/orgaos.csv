@@ -6410,7 +6410,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4100905,PR,Amaporã,prefeitura,189,True,True,elotech,endereço,https://amapora.oxy.elotech.com.br/portaltransparencia/1/servidores/detalhes?vinculo=FUNCIONARIO&matricula=3131&entidadeOrigem=0,https://www.amapora.pr.gov.br/
 4101002,PR,Ampére,camara,5779,True,True,e-publica,endereço,https://transparencia.e-publica.net/epublica-portal/#/ampere/portal/gestaoDePessoal/servidoresTable?entidade=1512,https://www.camaraampere.com.br/site/
 4101002,PR,Ampére,prefeitura,210,True,True,e-publica,endereço,https://transparencia.e-publica.net/epublica-portal/#/ampere/portal/gestaoDePessoal/servidoresTable?entidade=1509,https://www.ampere.pr.gov.br/
-4101051,PR,Anahy,camara,5782,True,True,ipm,endereço,https://camaraanahy.atende.net/transparencia/item/relacao-funcionario-x-salario-liquido#conteudo,https://www.camaraanahy.pr.gov.br/
+4101051,PR,Anahy,camara,5782,True,True,ipm,correção,https://camaraanahy.atende.net/transparencia/item/relacao-funcionario-x-salario,https://www.camaraanahy.pr.gov.br/
 4101051,PR,Anahy,prefeitura,213,True,True,ipm,endereço,https://anahy.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://anahy.atende.net/transparencia
 4101101,PR,Andirá,camara,5797,True,True,elotech,endereço,https://andira.eloweb.net/portaltransparencia/4/servidores/detalhes?vinculo=undefined&matricula=13656&entidadeOrigem=5,https://www.cmandira.pr.gov.br/
 4101101,PR,Andirá,prefeitura,228,True,True,elotech,endereço,https://andira.eloweb.net/portaltransparencia/1/cargos,https://andira.pr.gov.br/
@@ -6890,8 +6890,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4117909,PR,Palotina,prefeitura,3553,True,True,elotech,endereço,https://palotina.eloweb.net/portaltransparencia/1/servidores/detalhes?vinculo=undefined&matricula=1520&entidadeOrigem=1,https://palotina.pr.gov.br/
 4118105,PR,Paranacity,camara,9157,True,True,elotech,endereço,https://paranacity.oxy.elotech.com.br/portaltransparencia/2/servidores,https://www.camaraparanacity.pr.gov.br/
 4118105,PR,Paranacity,prefeitura,3588,True,True,elotech,endereço,https://paranacity.oxy.elotech.com.br/portaltransparencia/1/servidores,https://paranacity.pr.gov.br/
-4118204,PR,Paranaguá,camara,9158,True,True,ipm,endereço,https://camaraparanagua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.paranagua.pr.leg.br/
-4118204,PR,Paranaguá,prefeitura,3589,True,True,ipm,endereço,https://paranagua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.paranagua.pr.gov.br/
+4118204,PR,Paranaguá,camara,9158,True,True,elotech,correção,https://paranagua.oxy.elotech.com.br/portaltransparencia/2/servidores,https://www.paranagua.pr.leg.br/
+4118204,PR,Paranaguá,prefeitura,3589,True,True,elotech,correção,https://paranagua.oxy.elotech.com.br/portaltransparencia/1/servidores,https://www.paranagua.pr.gov.br/
 4118303,PR,Paranapoema,camara,9163,True,True,elotech,endereço,https://paranapoema.eloweb.net/portaltransparencia/5/servidores/detalhes?vinculo=undefined&matricula=49&entidadeOrigem=5,https://www.camaraparanapoema.pr.gov.br/
 4118303,PR,Paranapoema,prefeitura,3594,True,True,elotech,endereço,https://paranapoema.eloweb.net/portaltransparencia/1/servidores,https://www.paranapoema.pr.gov.br/
 4118402,PR,Paranavaí,camara,9167,True,True,ipm,endereço,https://camaraparanavai.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo,https://camaraparanavai.atende.net/
@@ -7055,7 +7055,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4124004,PR,Santana do Itararé,camara,10032,True,True,betha,endereço,https://transparencia.betha.cloud/#/07nYbxqnX3TtPjYAl66hMg==/consulta/144967,https://www.santanadoitarare.pr.leg.br/
 4124004,PR,Santana do Itararé,prefeitura,4463,True,True,betha,endereço,https://transparencia.betha.cloud/#/ZAA6t2_GdA4J1ZCwMJsJgw==/agrupador/146306,https://www.santanadoitarare.pr.gov.br/portal/
 4124103,PR,Santo Antônio da Platina,camara,10109,True,True,ipm,endereço,https://camarasantoantoniodaplatina.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://www.santoantoniodaplatina.pr.leg.br/
-4124103,PR,Santo Antônio da Platina,prefeitura,4540,True,True,ipm,correção,https://www.santoantoniodaplatina.pr.gov.br/transparencia/item/relacao-funcionario-x-pagamentos,https://www.santoantoniodaplatina.pr.gov.br
+4124103,PR,Santo Antônio da Platina,prefeitura,4540,True,True,ipm,correção,https://santoantoniodaplatina.atende.net/transparencia/item/relacao-funcionario-x-pagamentos,https://www.santoantoniodaplatina.pr.gov.br
 4124202,PR,Santo Antônio do Caiuá,camara,10120,True,True,betha,endereço,https://transparencia.betha.cloud/#/n5oyZezaZsBRw39GJnzJSQ==/consulta/25069,https://www.cmsacaiua.pr.gov.br/
 4124202,PR,Santo Antônio do Caiuá,prefeitura,4551,True,True,inga-digital,endereço,https://www.ingadigital.com.br/transparencia/?id_cliente=1165,https://www.pmsac.pr.gov.br/
 4124301,PR,Santo Antônio do Paraíso,camara,10130,True,True,betha,endereço,https://transparencia.betha.cloud/#/eqsuI2kCVlMg17ivuwJU_A==/consulta/144992,https://www.santoantoniodoparaiso.pr.leg.br/
@@ -7953,7 +7953,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4303004,RS,Cachoeira do Sul,camara,,,,outra:cidade360.cloud,correção,https://webapp1-cachoeira.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://www.cachoeiradosul.rs.leg.br:443/
 4303004,RS,Cachoeira do Sul,prefeitura,,,,outra:cidade360.cloud,correção,https://webapp1-cachoeira.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,
 4303103,RS,Cachoeirinha,camara,,,,ipm,correção,https://camaracachoeirinha.atende.net/transparencia/,https://cmcachoeirinha.rs.gov.br/
-4303103,RS,Cachoeirinha,prefeitura,,,,ipm,correção,https://previdenciacachoeirinha.atende.net/,https://cachoeirinha.rs.gov.br/
+4303103,RS,Cachoeirinha,prefeitura,,,,ipm,correção,https://cachoeirinha.atende.net/transparencia/item/relacao-funcionario-x-salario,https://cachoeirinha.rs.gov.br/
 4303202,RS,Cacique Doble,camara,6430,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.camara.caciquedoble-rs/Inicio_.aspx,https://www.camaracaciquedoble.rs.gov.br/index.php
 4303202,RS,Cacique Doble,prefeitura,861,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.caciquedoble-RS/Pessoal_Executivo.ASPX,https://caciquedoble.rs.gov.br/
 4303301,RS,Caibaté,camara,,,,abase,correção,https://transparencia.abase.com.br/home/69xn4kR2MCg=,https://caibate.rs.leg.br/
@@ -8064,7 +8064,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4305850,RS,Coqueiros do Sul,prefeitura,1375,True,True,tche,correção,https://portal.coqueirosdosul.rs.gov.br/TransparenciaJavaEnvironment/com.tche.transparencia.wfolha,https://www.coqueirosdosul.rs.gov.br/
 4305871,RS,Coronel Barros,camara,6965,True,True,outra:cidade360.cloud,correção,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.coronelbarros.rs.leg.br/
 4305871,RS,Coronel Barros,prefeitura,1396,True,True,outra:cidade360.cloud,endereço,https://webapp1-coronelbarros.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.coronelbarros.rs.gov.br/
-4305900,RS,Coronel Bicaco,camara,,,,ipm,correção,https://camaraigrejinha.atende.net/,https://camaraigrejinha.atende.net/
+4305900,RS,Coronel Bicaco,camara,,,,ipm,correção,https://camaracoronelbicaco.atende.net/transparencia/item/relacao-funcionario-x-salario,https://camaracoronelbicaco.atende.net/
 4305900,RS,Coronel Bicaco,prefeitura,,,,ipm,correção,https://coronelbicaco.atende.net/?pg=transparencia,https://coronelbicaco.atende.net/cidadao/
 4305934,RS,Coronel Pilar,camara,6978,True,False,nucleogov,assinatura,https://acessoainformacao.coronelpilar.rs.leg.br/cidadao/transparencia/padraoremuneratorio,https://coronelpilar.rs.leg.br/
 4305934,RS,Coronel Pilar,prefeitura,1409,True,False,fora-do-ar,visita,https://www.coronelpilar.rs.gov.br/portal-da-transparencia/servidores-cargos-e-remuneracao?page=1,https://www.coronelpilar.rs.gov.br/
@@ -8077,7 +8077,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4306056,RS,Cristal,camara,7024,True,True,sem-consulta,correção,https://www.cmcristal.rs.gov.br/,https://www.cmcristal.rs.gov.br/
 4306056,RS,Cristal,prefeitura,1455,True,True,outra:cidade360.cloud,endereço,https://webapp1-cristal.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.cristal.rs.gov.br/
 4306072,RS,Cristal do Sul,camara,7027,True,False,sem-consulta,correção,https://cmcristaldosul.com.br/institucional/servidores,
-4306072,RS,Cristal do Sul,prefeitura,1458,False,False,ipm,correção,https://santamariana.atende.net/,
+4306072,RS,Cristal do Sul,prefeitura,1458,False,False,ipm,correção,https://cristaldosul.atende.net/transparencia/item/relacao-funcionario-x-salario,
 4306106,RS,Cruz Alta,camara,7043,True,True,ipm,endereço,https://camaracruzalta.atende.net/transparencia/item/plano-de-cargos-e-salarios#conteudo,https://www.camaracruzalta.rs.gov.br/
 4306106,RS,Cruz Alta,prefeitura,1474,True,True,ipm,endereço,https://cruzalta.atende.net/transparencia/item/plano-de-cargos-e-salarios#conteudo,https://cruzalta.atende.net/cidadao
 4306130,RS,Cruzaltense,camara,7044,True,True,systempro,correção,https://portal.cruzaltense.rs.gov.br:8181/sys523/publico/remuneracao.xhtml,https://www.camaracruzaltense.rs.gov.br/
@@ -8096,7 +8096,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4306379,RS,Dilermando de Aguiar,prefeitura,1560,True,True,betha,endereço,https://transparencia.betha.cloud/#/5-WlXYN0k2zCK5ZSd0ZQrw==/consulta/251704,https://dilermandodeaguiar.rs.gov.br/
 4306403,RS,Dois Irmãos,camara,7151,True,True,ipm,endereço,https://camaradoisirmaos.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://www.doisirmaos.rs.leg.br/
 4306403,RS,Dois Irmãos,prefeitura,1582,True,True,ipm,endereço,https://doisirmaos.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://doisirmaos.atende.net/
-4306429,RS,Dois Irmãos das Missões,camara,,,,ipm,correção,https://camaradoisirmaosdasmissoes.rs.gov.br/categoria/contas-publicas/remuneracao-dos-agentes-publicos/,https://camaradoisirmaosdasmissoes.rs.gov.br/
+4306429,RS,Dois Irmãos das Missões,camara,,,,ipm,correção,https://camaradoisirmaosdasmissoes.atende.net/transparencia/item/relacao-funcionario-x-salario,https://camaradoisirmaosdasmissoes.rs.gov.br/
 4306429,RS,Dois Irmãos das Missões,prefeitura,1583,True,False,ipm,endereço,https://doisirmaosdasmissoes.atende.net/?pg=transparencia#!/,https://doisirmaosdasmissoes.atende.net/cidadao
 4306452,RS,Dois Lajeados,camara,7155,True,False,fora-do-ar,visita,http://45.70.94.178:8080/multi24/sistemas/transparencia/?entidade=2&secao=dinamico&id=13303,https://www.doislajeados.rs.gov.br/pagina/informacoes-do-legislativo
 4306452,RS,Dois Lajeados,prefeitura,1586,True,True,fora-do-ar,visita,http://45.70.94.178:8080/multi24/sistemas/transparencia/?entidade=1&secao=servidores_salarios,https://www.doislajeados.rs.gov.br/
@@ -8300,7 +8300,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4311429,RS,Lajeado do Bugre,prefeitura,2721,True,False,betha,endereço,https://transparencia.betha.cloud/#/UpBeUAB6kY-TyfJSANsHxw==/consulta/85773,https://lajeadodobugre.rs.gov.br/
 4311502,RS,Lavras do Sul,camara,,,,outra:cidade360.cloud,correção,https://webapp1-lavrasdosul.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camaralavrasdosul.com.br/
 4311502,RS,Lavras do Sul,prefeitura,2755,True,True,outra:cidade360.cloud,endereço,https://webapp1-lavrasdosul.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://lavrasdosul.rs.gov.br/
-4311601,RS,Liberato Salzano,camara,8336,False,False,ipm,correção,https://www.liberatosalzano.rs.leg.br/transparencia/copy_of_subsidios-e-remuneracao#content,https://www.liberatosalzano.rs.leg.br/
+4311601,RS,Liberato Salzano,camara,8336,False,False,ipm,correção,https://camaraliberatosalzano.atende.net/transparencia/item/relacao-funcionario-x-salario,https://www.liberatosalzano.rs.leg.br/
 4311601,RS,Liberato Salzano,prefeitura,2767,True,True,ipm,endereço,https://liberatosalzano.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://liberatosalzano.atende.net/
 4311627,RS,Lindolfo Collor,camara,,,,outra:cespro.com.br,correção,https://lindolfocollor.rs.leg.br/publicacoes-oficiais-subcategoria/transparencia/5ae9dc4cc38a44aebb835897e6e8a425,https://lindolfocollor.rs.leg.br/
 4311627,RS,Lindolfo Collor,prefeitura,,,,outra:cespro.com.br,correção,https://www.lindolfocollor.rs.gov.br/portal-da-transparencia,https://www.lindolfocollor.rs.gov.br/
@@ -8422,7 +8422,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4313656,RS,Palmares do Sul,prefeitura,3526,True,True,outra:cidade360.cloud,endereço,https://webapp1-palmaresdosul.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://palmaresdosul.rs.gov.br/novosite/
 4313706,RS,Palmeira das Missões,camara,9103,True,True,ipm,endereço,https://camarapalmeiradasmissoes.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.palmeiradasmissoes.rs.leg.br/
 4313706,RS,Palmeira das Missões,prefeitura,3534,True,True,ipm,endereço,https://palmeiradasmissoes.atende.net/transparencia/grupo/pessoal#conteudo,https://palmeiradasmissoes.atende.net/cidadao
-4313805,RS,Palmitinho,camara,9119,False,False,ipm,correção,https://palmitinho.rs.leg.br/pagina/portal-da-transparencia,https://palmitinho.rs.leg.br/
+4313805,RS,Palmitinho,camara,9119,False,False,ipm,correção,https://palmitinho.atende.net/?pg=transparencia#!/,https://palmitinho.rs.leg.br/
 4313805,RS,Palmitinho,prefeitura,3550,True,True,ipm,endereço,https://palmitinho.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo,https://palmitinho.atende.net/cidadao
 4313904,RS,Panambi,camara,9124,False,False,ipm,endereço,https://camarapanambi.atende.net/transparencia/item/relacao-de-funcionarios#conteudo,https://www.camarapanambi.rs.gov.br/
 4313904,RS,Panambi,prefeitura,3555,False,False,ipm,endereço,https://panambi.atende.net/transparencia/item/relacao-de-funcionarios#conteudo,https://panambi.atende.net/

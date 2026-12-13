@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from . import mapa, pendentes, publicar, robos
+from . import comum, elotech_servidores, ipm_brightdata, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, pendentes, publicar, robos
 from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
                     ler_csv, ler_estado)
 
@@ -36,13 +37,19 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
     arq = estado_do_robo(nome)
     est = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_csv(arq)}
 
+    brightdata = nome == "ipm" and robo.usa_brightdata()
+    tentativas = {(r["ibge"], r["orgao"]): r["situacao"] for r in
+                  ler_csv(ipm_brightdata.arquivo_tentativas())} if brightdata else {}
+
     def vale(o):
         situacao = (est.get(chave_orgao(o["uf"], o["municipio"], o["orgao"])) or {}).get("situacao", "")
-        if so_falhas and situacao != "erro":
+        situacao = tentativas.get((o["ibge"], o["orgao"]), situacao)
+        falhou = situacao in ("erro", "parcial", "verificacao-humana")
+        if so_falhas and not falhou:
             return False
         if pular_coletados and situacao == "coletado":
             return False
-        if evitar_erros and situacao == "erro":
+        if evitar_erros and falhou:
             return False
         return True
 
@@ -52,6 +59,9 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
     if limite:
         orgaos = orgaos[:limite]
     print(f"{nome}: {len(orgaos)} órgãos", flush=True)
+    if brightdata:
+        ipm_brightdata.coletar_lote(orgaos, meses, paralelo, robo.coletar)
+        return
     novas, refeitos = [], set()
 
     def despejar():
@@ -133,6 +143,25 @@ def main() -> None:
     c.add_argument("--evitar-erros", action="store_true",
                    help="pula órgãos que estão como 'erro' (deixa para o --so-falhas depois)")
     c.add_argument("--orgao", nargs="*", choices=["prefeitura", "camara"])
+    es = sub.add_parser("elotech-servidores", help="folha mensal dos demais servidores de um município Elotech")
+    es.add_argument("--ibge", required=True)
+    es.add_argument("--desde", required=True, metavar="AAAA-MM")
+    es.add_argument("--ate", required=True, metavar="AAAA-MM")
+    ab = sub.add_parser("ipm-folha-aberta", help="exportação mensal IPM de eleitos e demais servidores")
+    ab.add_argument("--uf", nargs="+", choices=ipm_salario_base.UFS, default=ipm_salario_base.UFS)
+    ab.add_argument("--meses", type=int, default=12)
+    ab.add_argument("--paralelo", type=int, default=4)
+    ab.add_argument("--so-falhas", action="store_true", help="repete erros, itens sem exportação e órgãos com nova fonte")
+    im = sub.add_parser("ipm-importar-folha", help="incorpora um CSV mensal exportado do portal IPM")
+    im.add_argument("--arquivo", required=True)
+    im.add_argument("--ibge", required=True)
+    im.add_argument("--orgao", required=True, choices=["camara", "prefeitura"])
+    im.add_argument("--competencia", required=True, metavar="AAAA-MM")
+    im.add_argument("--fonte", required=True, help="URL pública do relatório exportado")
+    sub.add_parser("ipm-juntar-eleitos", help="reúne a folha mensal dos eleitos no recorte de PR, RS e MG")
+    ib = sub.add_parser("ipm-salario-base", help="salário-base vigente de servidores e eleitos na API de pessoal da IPM")
+    ib.add_argument("--uf", nargs="+", choices=ipm_salario_base.UFS, default=ipm_salario_base.UFS)
+    ib.add_argument("--paralelo", type=int, default=6)
     e = sub.add_parser("estado", help="situação dos órgãos")
     e.add_argument("--uf", nargs="*")
     sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
@@ -143,9 +172,24 @@ def main() -> None:
     if a.cmd == "mapa":
         mapa.main(a.ano, ufs, a.visitar)
     elif a.cmd == "coletar":
-        coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None,
-                a.so_falhas, a.pular_coletados, a.manter_historico, a.evitar_erros,
-                set(a.orgao) if a.orgao else None)
+        with comum.trava_gravacao(comum.PASTA_DADOS, ".ipm.lock") if a.robo == "ipm" else nullcontext():
+            coletar(a.robo, ufs, a.meses, a.paralelo, a.limite, set(a.municipio) if a.municipio else None,
+                    a.so_falhas, a.pular_coletados, a.manter_historico, a.evitar_erros,
+                    set(a.orgao) if a.orgao else None)
+    elif a.cmd == "elotech-servidores":
+        print(elotech_servidores.coletar(a.ibge, a.desde, a.ate))
+    elif a.cmd == "ipm-folha-aberta":
+        print(ipm_folha_aberta.coletar(ufs, a.meses, a.paralelo, a.so_falhas))
+    elif a.cmd == "ipm-importar-folha":
+        with comum.trava_gravacao(comum.PASTA_DADOS, ".ipm.lock"):
+            n, outros = ipm_exportacao.importar(a.arquivo, a.ibge, a.orgao, a.competencia, a.fonte)
+        print(f"{n} registros mensais de eleitos e {outros} de outros servidores incorporados")
+    elif a.cmd == "ipm-juntar-eleitos":
+        with comum.trava_gravacao(comum.PASTA_DADOS, ".ipm.lock"):
+            print(ipm_exportacao.juntar_eleitos())
+    elif a.cmd == "ipm-salario-base":
+        for caminho in ipm_salario_base.coletar(ufs, a.paralelo):
+            print(caminho)
     elif a.cmd == "estado":
         estado(ufs)
     elif a.cmd == "pendentes":

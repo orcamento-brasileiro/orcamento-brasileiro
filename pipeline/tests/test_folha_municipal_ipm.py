@@ -42,8 +42,10 @@ class Ipm(unittest.TestCase):
 
     def test_so_eleitos(self):
         linhas = ipm.linhas_da_resposta(ORGAO, DADOS, "2026-11", "https://fonte", hoje="2026-12-05")
-        self.assertEqual([l.mandato for l in linhas], ["prefeito", "vereador"])
-        self.assertEqual([l.nome for l in linhas], ["FULANO", "BELTRANA"])
+        self.assertEqual([l.mandato for l in linhas], ["prefeito"])
+        self.assertEqual([l.nome for l in linhas], ["FULANO"])
+        camara = ipm.linhas_da_resposta(dict(ORGAO, orgao="camara"), DADOS, "2026-11", "https://fonte")
+        self.assertEqual([(l.nome, l.mandato) for l in camara], [("BELTRANA", "vereador")])
         self.assertEqual(linhas[0].bruto, 18000.0)
         self.assertEqual(linhas[0].liquido, 13000.5)
         self.assertEqual(linhas[0].competencia, "2026-11")

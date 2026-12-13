@@ -226,7 +226,7 @@ def url_do_relatorio(link: str, relatorio: str | None = None) -> str:
         caminho = f"/transparencia/item/{relatorio}"
     else:
         m = re.search(r"/transparencia/item/([A-Za-z0-9\-_]+)", partes.path or "")
-        caminho = f"/transparencia/item/{m.group(1)}" if m else RELATORIO
+        caminho = f"/transparencia/item/{m.group(1)}" if m and m.group(1) in RELATORIOS else RELATORIO
     return urlunsplit((partes.scheme or "https", partes.netloc, caminho, "", ""))
 
 
@@ -270,7 +270,7 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
             continue
         cargo = str(valor.get("cardescricao") or valor.get("cargo") or valor.get("descricao") or "").strip()
         m = mandato(cargo)
-        if not m:
+        if not m or (m == "vereador") != (orgao["orgao"] == "camara"):
             continue
         out.append(Linha(
             ibge=int(orgao["ibge"]) if orgao.get("ibge") else None,
@@ -593,7 +593,7 @@ def _consultar_mes(frame, texto_mes, chave, pagina, sitekey, action, proxy, caps
     return _esperar_resposta(frame)
 
 
-def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nativo=False, wss=None):
+def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nativo=False):
     try:
         from rebrowser_playwright.sync_api import sync_playwright
     except ImportError:
@@ -602,11 +602,8 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
     url = url_do_relatorio(orgao.get("link"))
     sessao = None
     with sync_playwright() as pw:
-        if nuvem or wss:
-            if wss:
-                conecta = wss
-            else:
-                sessao, conecta = _nuvem_navegador()
+        if nuvem:
+            sessao, conecta = _nuvem_navegador()
             navegador = pw.chromium.connect_over_cdp(conecta)
             contexto = navegador.contexts[0] if navegador.contexts else navegador.new_context()
             try:
@@ -698,7 +695,14 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                 _nuvem_parar(sessao)
 
 
-def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Linha], dict]:
+def usa_brightdata():
+    return os.environ.get("IPM_BROWSER_BRIGHTDATA", "").strip().lower() in ("1", "sim", "true")
+
+
+def coletar(orgao: dict, meses: int, chave: str | None = None, *, ao_receber=None) -> tuple[list[Linha], dict]:
+    if usa_brightdata():
+        from .. import ipm_brightdata
+        return ipm_brightdata.consultar(orgao, meses, ao_receber=ao_receber)
     chave = chave or os.environ.get("CAPSOLVER_API_KEY")
     nativo = os.environ.get("IPM_CAPTCHA_NATIVO", "").strip().lower() in ("1", "sim", "true")
     if not chave and not nativo:
@@ -711,16 +715,11 @@ def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Lin
     tentativas = max(1, int(os.environ.get("IPM_TENTATIVAS", "4")))
     capsolver_proxy = os.environ.get("IPM_CAPSOLVER_PROXY", "").strip() or None
     nuvem = os.environ.get("IPM_BROWSER_NUVEM", "").strip().lower() in ("1", "sim", "true")
-    wss = None
-    if os.environ.get("IPM_BROWSER_BRIGHTDATA", "").strip().lower() in ("1", "sim", "true"):
-        wss = os.environ.get("BRIGHTDATA_BROWSER_WSS", "").strip()
-        if not wss:
-            raise RuntimeError("IPM_BROWSER_BRIGHTDATA=1 exige BRIGHTDATA_BROWSER_WSS")
     # Padrão: proxy residencial compartilhado por browser e CapSolver (o token do Turnstile casa com o IP).
     # `IPM_USAR_PROXY=0` desliga (vai direto); `IPM_BROWSER_NUVEM=1` usa o Cloud Browser.
     usar_proxy = os.environ.get("IPM_USAR_PROXY", "1").strip().lower() not in ("0", "nao", "no", "false")
     proxy, ultimo = None, None
-    if usar_proxy and not capsolver_proxy and not nuvem and not wss:
+    if usar_proxy and not capsolver_proxy and not nuvem:
         try:
             proxy = proxy_floppydata()
         except _Transitorio as erro:
@@ -729,16 +728,14 @@ def coletar(orgao: dict, meses: int, chave: str | None = None) -> tuple[list[Lin
     for _ in range(tentativas):
         if nativo:
             print("    captcha: widget nativo (sem CapSolver)", flush=True)
-        if wss:
-            print("    browser: Bright Data Scraping Browser (CDP)", flush=True)
-        elif nuvem:
+        if nuvem:
             print("    browser: Floppydata Cloud Browser (CDP, proxy residencial)", flush=True)
         elif capsolver_proxy:
             print("    proxy: CapSolver via " + capsolver_proxy.split(":")[0] + ":... (browser direto)", flush=True)
         else:
             print("    proxy: " + (f"{proxy['host']}:{proxy['port']}" if proxy else "direto"), flush=True)
         try:
-            return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo, wss)
+            return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo)
         except (_CaptchaRecusado, _Transitorio) as erro:
             ultimo = erro
             print(f"    falha transitória ({erro}); rotacionando IP e refazendo o órgão", flush=True)

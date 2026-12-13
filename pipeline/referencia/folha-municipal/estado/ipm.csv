@@ -7,7 +7,7 @@ ES,Serra,camara,3205002,ipm,sem-eleitos,https://camaraserra.atende.net/transpare
 MG,Bandeira,camara,3105202,ipm,sem-consulta,,,,0,,o relatório Relação Funcionário x Salário não tem meses publicados,2026-12-10,https://camarabandeira.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo
 MG,Bom Despacho,camara,3107406,ipm,coletado,https://camarabomdespacho.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,,,108,,,2026-12-05,https://camarabomdespacho.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 MG,Bom Despacho,prefeitura,3107406,ipm,coletado,https://bomdespacho.atende.net/transparencia/item/relacao-funcionario-x-salario,,,24,,,2026-12-05,https://bomdespacho.atende.net/transparencia/item/relacao-funcionario-x-salario
-MG,Campo Belo,camara,3111200,ipm,coletado,https://campobelo.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,109,13,PREFEITO; VICE; VEREADOR,,2026-12-05,https://campobelo.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+MG,Campo Belo,camara,3111200,ipm,erro,https://campobelo.atende.net/transparencia/item/relacao-funcionario-x-salario,,,0,,A consulta retornou a folha da prefeitura. A folha da Câmara requer verificação humana.,2026-12-13,https://campobelo.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 MG,Campo Belo,prefeitura,3111200,ipm,coletado,https://campobelo.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,109,13,PREFEITO; VICE; VEREADOR,,2026-12-05,https://campobelo.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo
 MG,Carmo do Cajuru,prefeitura,3114204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://carmodocajuru.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
@@ -38,21 +38,17 @@ PR,Arapongas,prefeitura,4101507,ipm,erro,,,,0,,"RuntimeError: não consegui depo
 Call log:
   - navigating to ""https://arapongas.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting un",2026-12-05,https://arapongas.atende.net/transparencia/item/relacao-de-funcionarios
 PR,Arapoti,camara,4101606,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: A validação automática de segurança (captcha) identificou uma atividade incomum originada da sua rede. Por motivos de segurança, seu acesso foi restrito tempora",2026-12-05,https://camaraarapoti.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Arapoti,prefeitura,4101606,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: A validação automática de segurança (captcha) identificou uma atividade incomum originada da sua rede. Por motivos de segurança, seu acesso foi restrito tempora",2026-12-05,https://arapoti.atende.net/transparencia/item/relacao-funcionario-x-salario
+PR,Arapoti,prefeitura,4101606,ipm,coletado,https://arapoti.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://arapoti.atende.net/transparencia/item/relacao-funcionario-x-salario
 PR,Araucária,camara,4101804,ipm,sem-consulta,,,,0,,o relatório Relação Funcionário x Salário não tem meses publicados,2026-12-10,https://camaraaraucaria.atende.net/transparencia/item/relacao-funcionario-x-salario-liquido#conteudo
-PR,Araucária,prefeitura,4101804,ipm,erro,,,,0,,RuntimeError: a consulta não respondeu (resp=''; tela='Entidade\t MUNICIPIO DE ARAUCARIA CÂMARA MUNICIPAL DE ARAUCÁRIA COMPANHIA MUNICIPAL DE HABITAçãO DE ARAUCáRIA COMPANHIA MUNICIPAL DE TRANSPORTE COLETIVO DE ARAUC'),2026-12-05,https://araucaria.atende.net/transparencia/item/relacao-funcionario-x-salario
+PR,Araucária,prefeitura,4101804,ipm,coletado,https://araucaria.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,12,PREFEITO; VICE; VEREADOR,,2026-12-10,https://araucaria.atende.net/transparencia/item/relacao-funcionario-x-salario
 PR,Boa Esperança do Iguaçu,camara,4103024,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_CONNECTION_CLOSED at https://camaraboaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaraboaesperancadoiguacu.atende.net/transparencia/item/relacao-",2026-12-05,https://camaraboaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Boa Esperança do Iguaçu,prefeitura,4103024,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_CONNECTION_CLOSED at https://boaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://boaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-",2026-12-05,https://boaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Boa Esperança do Iguaçu,prefeitura,4103024,ipm,coletado,https://boaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://boaesperancadoiguacu.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Campo Largo,camara,4104204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaracampolargo.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaracampolargo.atende.net/transparencia/item/relacao-funcionario-x",2026-12-05,https://camaracampolargo.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Campo Largo,prefeitura,4104204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://campolargo.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://campolargo.atende.net/transparencia/item/relacao-funcionario-x-salario"", w",2026-12-05,https://campolargo.atende.net/transparencia/item/relacao-funcionario-x-salario
+PR,Campo Largo,prefeitura,4104204,ipm,coletado,https://campolargo.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,131,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://campolargo.atende.net/transparencia/item/relacao-funcionario-x-salario
 PR,Campo Mourão,camara,4104303,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaracampomourao.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaracampomourao.atende.net/transparencia/item/relacao-funcionario",2026-12-05,https://camaracampomourao.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
@@ -75,9 +71,7 @@ Call log:
 PR,Clevelândia,camara,4105706,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaraclevelandia.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaraclevelandia.atende.net/transparencia/item/relacao-funcionario",2026-12-05,https://camaraclevelandia.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo
-PR,Clevelândia,prefeitura,4105706,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://clevelandia.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://clevelandia.atende.net/transparencia/item/relacao-funcionario-x-salario"",",2026-12-05,https://clevelandia.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Clevelândia,prefeitura,4105706,ipm,coletado,https://clevelandia.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://clevelandia.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Colombo,camara,4105805,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaracolombo.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaracolombo.atende.net/transparencia/item/relacao-funcionario-x-salar",2026-12-05,https://camaracolombo.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
@@ -87,15 +81,11 @@ Call log:
 PR,Corbélia,camara,4106308,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaracorbelia.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaracorbelia.atende.net/transparencia/item/relacao-funcionario-x-sal",2026-12-05,https://camaracorbelia.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Corbélia,prefeitura,4106308,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://corbelia.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://corbelia.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiti",2026-12-05,https://corbelia.atende.net/transparencia/item/relacao-funcionario-x-salario
+PR,Corbélia,prefeitura,4106308,ipm,coletado,https://corbelia.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://corbelia.atende.net/transparencia/item/relacao-funcionario-x-salario
 PR,Céu Azul,camara,4105300,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaraceuazul.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaraceuazul.atende.net/transparencia/item/relacao-funcionario-x-salar",2026-12-05,https://camaraceuazul.atende.net/transparencia/item/relacao-funcionario-x-pagamentos#conteudo
-PR,Céu Azul,prefeitura,4105300,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://ceuazul.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://ceuazul.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting",2026-12-05,https://ceuazul.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Céu Azul,prefeitura,4105300,ipm,coletado,https://ceuazul.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://ceuazul.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Entre Rios do Oeste,camara,4107538,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://entreriosdooeste.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://entreriosdooeste.atende.net/transparencia/item/relacao-funcionario-x",2026-12-05,https://entreriosdooeste.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
@@ -141,9 +131,7 @@ Call log:
 PR,Joaquim Távora,camara,4112801,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camarajoaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camarajoaquimtavora.atende.net/transparencia/item/relacao-funcion",2026-12-05,https://camarajoaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Joaquim Távora,prefeitura,4112801,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://joaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://joaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salar",2026-12-05,https://joaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Joaquim Távora,prefeitura,4112801,ipm,coletado,https://joaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://joaquimtavora.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Juranda,camara,4112959,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camarajuranda.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camarajuranda.atende.net/transparencia/item/relacao-funcionario-x-salar",2026-12-05,https://camarajuranda.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
@@ -165,9 +153,7 @@ Call log:
 PR,Marechal Cândido Rondon,camara,4114609,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaramcr.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaramcr.atende.net/transparencia/item/relacao-funcionario-x-salario"", wai",2026-12-05,https://camaramcr.atende.net/transparencia/item/relacao-funcionario-x-salario
-PR,Marechal Cândido Rondon,prefeitura,4114609,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://marechalcandidorondon.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://marechalcandidorondon.atende.net/transparencia/item/relacao-fun",2026-12-05,https://marechalcandidorondon.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Marechal Cândido Rondon,prefeitura,4114609,ipm,coletado,https://marechalcandidorondon.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,167,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://marechalcandidorondon.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Maripá,camara,4115358,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaramaripa.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaramaripa.atende.net/transparencia/item/relacao-funcionario-x-salario",2026-12-05,https://camaramaripa.atende.net/transparencia/item/relacao-funcionario-x-salario
@@ -183,9 +169,7 @@ Call log:
 PR,Matinhos,camara,4115705,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaramatinhos.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaramatinhos.atende.net/transparencia/item/relacao-funcionario-x-sal",2026-12-05,https://camaramatinhos.atende.net/transparencia/item/plano-de-cargos-e-salarios#conteudo
-PR,Matinhos,prefeitura,4115705,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://matinhos.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://matinhos.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiti",2026-12-05,https://matinhos.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Matinhos,prefeitura,4115705,ipm,coletado,https://matinhos.atende.net/transparencia/item/relacao-funcionario-x-salario,2026-11,93,24,PREFEITO; VICE; VEREADOR,,2026-12-10,https://matinhos.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Mercedes,camara,4115853,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaramercedes.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaramercedes.atende.net/transparencia/item/relacao-funcionario-x-sal",2026-12-05,https://camaramercedes.atende.net/transparencia/item/relacao-de-cargos
@@ -334,9 +318,7 @@ Call log:
 RS,Carazinho,prefeitura,4304705,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://carazinho.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://carazinho.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting until ""dom",2026-12-05,https://carazinho.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-RS,Coronel Bicaco,camara,4305900,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://camaraigrejinha.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://camaraigrejinha.atende.net/transparencia/item/relacao-funcionario-x-salario"", waitin",2026-12-05,https://camaraigrejinha.atende.net/
+RS,Coronel Bicaco,camara,4305900,ipm,erro,https://camaracoronelbicaco.atende.net/transparencia/item/relacao-funcionario-x-salario,,,0,,item sem botão público Dados Abertos,2026-12-13,https://camaracoronelbicaco.atende.net/transparencia/item/relacao-funcionario-x-salario
 RS,Coronel Bicaco,prefeitura,4305900,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://coronelbicaco.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://coronelbicaco.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting un",2026-12-05,https://coronelbicaco.atende.net/?pg=transparencia

@@ -11,6 +11,7 @@ import unicodedata
 import ssl
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
@@ -54,6 +55,20 @@ def estado_do_robo(robo: str) -> Path:
 
 def politicos_do_robo(robo: str) -> Path:
     return PASTA_POLITICOS / f"{robo}.csv"
+
+
+@contextmanager
+def trava_gravacao(pasta: Path, nome: str):
+    """Uma única execução pode atualizar os CSVs da mesma coleta por vez."""
+    import fcntl
+
+    pasta.mkdir(parents=True, exist_ok=True)
+    with (pasta / nome).open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as e:
+            raise RuntimeError("já existe uma coleta atualizando os mesmos arquivos") from e
+        yield
 
 
 def ler_estado(pasta: Path | None = None, orgaos: Path | None = None) -> list[dict]:

@@ -7319,7 +7319,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3304524,RJ,Rio das Ostras,camara,9772,True,True,webrunlai,correção,https://transparencia.riodasostras.rj.leg.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.riodasostras.rj.leg.br/
 3304524,RJ,Rio das Ostras,prefeitura,4203,True,True,outra:cidade360.cloud,endereço,https://webapp1-riodasostras.cidade360.cloud/pronimtb/index.asp?acao=4&item=1,https://www.riodasostras.rj.gov.br/
 3304557,RJ,Rio de Janeiro,camara,9775,True,True,site-fora-do-ar,correção,http://aplicsc.camara.rj.gov.br/scriptcase/sistemas/contracheque/Ctrl_Pesquisa/,https://www.camara.rio/
-3304557,RJ,Rio de Janeiro,prefeitura,4206,True,True,sem-consulta,correção,https://transparencia.prefeitura.rio/servidor-municipal/remuneracao/,https://prefeitura.rio/
+3304557,RJ,Rio de Janeiro,prefeitura,4206,True,True,rio,correção,https://contrachequeapi.rio.gov.br/contrachequeapi/transparencia,https://prefeitura.rio/
 3304607,RJ,Santa Maria Madalena,camara,10013,True,True,portaltp,correção,https://cmsantamariamadalena-rj.portaltp.com.br/,https://www.santamariamadalena.rj.leg.br/
 3304607,RJ,Santa Maria Madalena,prefeitura,4444,True,True,outra:cidade360.cloud,endereço,https://webapp1-santamariamadalena.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://pmsmm.rj.gov.br/
 3304706,RJ,Santo Antônio de Pádua,camara,10115,True,True,interlegis,assinatura,https://www.santoantoniodepadua.rj.leg.br/transparencia/recursos-humanos/exercicio-de-2025,https://www.santoantoniodepadua.rj.leg.br/

@@ -90,6 +90,28 @@ class TestCenti(unittest.TestCase):
         self.assertEqual(centi._escolher_orgao(url, SELECAO, "prefeitura"), "2")
         self.assertEqual(centi._escolher_orgao(ORGAO["link"], SELECAO, "camara"), "11")
 
+    def test_orgao_ausente_no_portal(self):
+        # A Prefeitura de São Félix do Araguaia não está no select (só Câmara, Previdência e Fundo).
+        so_camara = ('<select id="idorgao"><option value="3" selected>CAMARA MUNICIPAL</option>'
+                     '<option value="4">INST. DE PREVIDENCIA</option></select>')
+        with self.assertRaisesRegex(SemConsulta, "não lista o órgão 'prefeitura'"):
+            centi._escolher_orgao("https://x.centi.com.br/servidor/remuneracao", so_camara, "prefeitura")
+
+    def test_competencias_respeita_os_anos_do_select(self):
+        class Pagina:
+            def __init__(self, anos):
+                self.anos = anos
+
+            def eval_on_selector_all(self, seletor, _js):
+                return self.anos
+
+        comps = centi._competencias(Pagina(["2024", "2025"]), date(2026, 12, 13), 1)
+        self.assertEqual(comps[0], (2025, 12))
+        self.assertEqual(comps[-1], (2025, 1))   # o piso de 24 meses deixa 2024 de fora
+        # sem anos no select, volta à caminhada a partir do mês atual
+        self.assertEqual(centi._competencias(Pagina([]), date(2026, 3, 1), 1)[:2],
+                         [(2026, 3), (2026, 2)])
+
     def test_tabela(self):
         regs = centi.tabela(TABELA)
         self.assertEqual([r["cargo"] for r in regs], ["PREFEITO", "SECRETÁRIA DE SAÚDE", "VEREADORA"])

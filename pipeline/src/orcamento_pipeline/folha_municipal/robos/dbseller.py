@@ -65,14 +65,20 @@ def do_orgao(pagina: str, orgao: str) -> tuple[str, str] | None:
 
 
 def ler_detalhe(pagina: str) -> tuple[float | None, float | None]:
-    """(bruto, líquido) da folha de salário do detalhe; líquido = Total Bruto − Total Descontos."""
+    """(bruto, líquido) da folha de salário do detalhe; líquido = Total Bruto − descontos.
+
+    As versões do e-cidade escrevem o rótulo dos descontos de jeitos diferentes ("Total Descontos",
+    "Descontos Obrigatórios", "Total de Descontos")."""
     i = pagina.find("tipo-folha salario")
     parte = pagina[i:] if i >= 0 else pagina
     total = {}
-    for rotulo, valor in re.findall(r"<td>\s*(?:<strong>)?\s*(Total Bruto|Total Descontos)\s*(?:</strong>)?\s*</td>"
-                                    r"\s*<td[^>]*>.*?</td>\s*<td[^>]*>(.*?)</td>", parte, re.S):
+    for rotulo, valor in re.findall(
+            r"<td>\s*(?:<strong>)?\s*(Total Bruto|Total Descontos|Total de Descontos|Descontos Obrigat[oó]rios)"
+            r"\s*(?:</strong>)?\s*</td>\s*<td[^>]*>.*?</td>\s*<td[^>]*>(.*?)</td>", parte, re.S):
         total.setdefault(rotulo, num(texto(valor)))
-    bruto, desc = total.get("Total Bruto"), total.get("Total Descontos")
+    bruto = total.get("Total Bruto")
+    desc = next((total[r] for r in ("Total Descontos", "Total de Descontos", "Descontos Obrigatórios")
+                 if r in total), None)
     return bruto, (round(bruto - desc, 2) if bruto is not None and desc is not None else None)
 
 
@@ -125,11 +131,17 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, hoje: date | None 
     site = portal(orgao.get("link"))
     s = s or Sessao(pausa=0.8, tempo=60)
     pagina = s.texto(site + "api/folha_pagamentos")
-    if "data-sitekey" in pagina:
-        raise SemConsulta(f"a consulta da folha ({site}#/folha-pagamento) pede o reCAPTCHA do Google")
+    # Alguns portais põem o reCAPTCHA só na tela (Angular); a API segue aberta (Câmara de Tramandaí, 12/12/2026).
+    # Se o servidor de fato exigir o captcha, as chamadas abaixo respondem 403 e viram SemConsulta.
     achou = do_orgao(pagina, orgao["orgao"])
     if not achou:
         raise SemConsulta(f"a {orgao['orgao']} não está entre as instituições do portal: "
                           + "; ".join(r for _, r in instituicoes(pagina)) or "nenhuma")
-    linhas, resumo = coletar_portal(orgao, meses, site, achou[0], EMPRESAS[0], s, hoje)
+    try:
+        linhas, resumo = coletar_portal(orgao, meses, site, achou[0], EMPRESAS[0], s, hoje)
+    except Exception as erro:  # noqa: BLE001 — só interessa quando a tela tem reCAPTCHA
+        if "data-sitekey" in pagina:
+            raise SemConsulta(f"a consulta da folha ({site}#/folha-pagamento) pede o reCAPTCHA do Google "
+                              f"e a API o exige: {erro}") from None
+        raise
     return linhas, {**resumo, "consulta": f"{resumo['consulta']} ({achou[1]})"}

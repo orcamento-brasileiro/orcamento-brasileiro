@@ -358,7 +358,11 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
     if "portalremuneracao.com.br" in externo:
         return por_portalremuneracao(orgao, meses, externo, http)
     if "centi.com.br" in externo:
-        raise SemConsulta(f"a folha fica na Centi ({urlsplit(externo).netloc}), que pede captcha para consultar")
+        # A Centi exige hCaptcha; o robô da Centi resolve pelo Bright Data Scraping Browser.
+        from . import centi
+        linhas, resumo = centi.coletar({**orgao, "link": externo}, meses)
+        return [replace(x, empresa=EMPRESA, fonte=fonte) for x in linhas], {
+            **resumo, "consulta": f"centi:{resumo.get('consulta', '')}"}
     if externo:
         raise SemConsulta(f"a folha fica em outra empresa, aberta dentro do site: {urlsplit(externo).netloc}")
     raise SemConsulta(f"a folha usa um sistema que o robô não lê: {sg.get('nome') or link.get('componente')}")

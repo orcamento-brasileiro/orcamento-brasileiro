@@ -28,7 +28,7 @@ BA,Una,prefeitura,2932507,portaltp,coletado,json_servidores,2026-10,12,12,PREFEI
 BA,Vitória da Conquista,camara,2933307,portaltp,coletado,json_servidores,2026-11,12,276,VEREADOR,,2026-12-04,https://cmvitoriadaconquista-ba.portaltp.com.br/
 BA,Vitória da Conquista,prefeitura,2933307,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://vitoriadaconquista-ba.portaltp.com.br/
 ES,Afonso Cláudio,camara,3200102,portaltp,coletado,json_servidores,2026-10,12,132,VEREADOR,,2026-12-05,https://cmafonsoclaudio-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|8893853AA6264351A23E20D560786B48|2026|03|001306|01
-ES,Afonso Cláudio,prefeitura,3200102,portaltp,sem-eleitos,json_servidores,2026-11,12,12,PREFEITO MUNICIPAL,,2026-12-05,https://afonsoclaudio-es.portaltp.com.br/consultas/documentos.aspx?id=585
+ES,Afonso Cláudio,prefeitura,3200102,portaltp,coletado,json_servidores,2026-11,12,1,PREFEITO MUNICIPAL,,2026-12-05,https://afonsoclaudio-es.portaltp.com.br/consultas/documentos.aspx?id=585
 ES,Alegre,camara,3200201,portaltp,coletado,json_servidores,2026-11,12,132,VEREADOR,,2026-12-04,http://cmalegre-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Alegre,prefeitura,3200201,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://alegre-es.portaltp.com.br/consultas/pessoal/servidores.aspx
 ES,Alfredo Chaves,camara,3200300,portaltp,coletado,json_servidores,2026-11,12,108,VEREADOR,,2026-12-04,https://cmalfredochaves-es.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -155,7 +155,7 @@ MG,Abre Campo,prefeitura,3100302,portaltp,coletado,json_servidores,2026-10,12,24
 MG,Almenara,prefeitura,3101706,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO(A) MUNICIPAL; VICE PREFEITO MUNICIPAL; VICE-PREFEITO MUNIC.,,2026-12-05,http://almenara-mg.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|E5A4C444237846CBB693CA1EDDE70492|2026|04|021001|01
 MG,Araçuaí,camara,3103405,portaltp,coletado,json_servidores,2026-10,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://cmaracuai-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Araçuaí,prefeitura,3103405,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://aracuai-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
-MG,Arceburgo,camara,3104106,portaltp,sem-eleitos,json_servidores,2026-10,12,108,VEREADOR,,2026-12-05,https://cmarceburgo-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
+MG,Arceburgo,camara,3104106,portaltp,coletado,json_servidores,2026-10,12,9,VEREADOR,,2026-12-05,https://cmarceburgo-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Arceburgo,prefeitura,3104106,portaltp,coletado,json_servidores,2026-11,11,20,PREFEITO; VICE-PREFEITO,,2026-12-05,https://arceburgo-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Areado,prefeitura,3104304,portaltp,coletado,json_servidores,2026-10,11,22,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://areado-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Aricanduva,prefeitura,3104452,portaltp,coletado,json_servidores,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://aricanduva-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -282,7 +282,7 @@ MG,Três Corações,camara,3169307,portaltp,coletado,json_servidores,2026-01,12,
 MG,Três Corações,prefeitura,3169307,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://trescoracoes-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Vargem Alegre,camara,3170578,portaltp,coletado,json_servidores,2026-11,12,88,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,http://cmvargemalegre-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Vargem Alegre,prefeitura,3170578,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://vargemalegre-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
-MG,Vieiras,camara,3171402,portaltp,sem-eleitos,json_servidores,2026-10,12,129,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://cmvieiras-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
+MG,Vieiras,camara,3171402,portaltp,coletado,json_servidores,2026-10,12,11,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://cmvieiras-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Vieiras,prefeitura,3171402,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNIC.,,2026-12-05,https://vieiras-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Virgolândia,camara,3171907,portaltp,coletado,json_servidores,2026-09,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://cmvirgolandia-mg.portaltp.com.br/consultas/pessoal.aspx
 MG,Virgolândia,prefeitura,3171907,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://virgolandia-mg.portaltp.com.br/consultas/pessoal/servidores.aspx

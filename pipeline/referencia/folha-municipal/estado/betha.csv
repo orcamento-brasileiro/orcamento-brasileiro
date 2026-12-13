@@ -13,7 +13,7 @@ AC,Cruzeiro do Sul,camara,1200203,betha,coletado,186119,2026-11,12,168,VEREADOR(
 AC,Cruzeiro do Sul,prefeitura,1200203,betha,coletado,183220,2026-05,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/xsM-yGkl-WKD67QRY30E-g==/consulta/183223
 AC,Epitaciolândia,camara,1200252,betha,coletado,77168,2026-10,12,96,VEREADOR (A) - PROPORCIONAL; VEREADOR(A),,2026-12-04,https://transparencia.betha.cloud/#/Q2haBbsl1lS9YMP-pZBx0A==/consulta/350759
 AC,Epitaciolândia,prefeitura,1200252,betha,coletado,185277,2026-07,12,20,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/dFQ0kSsB6Ibbu9EEwO6rVw==/consulta/185277
-AC,Feijó,camara,1200302,megasoft,fonte-conhecida,,,,,,,,https://camarafeijo.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
+AC,Feijó,camara,1200302,megasoft,coletado,,2026-11,,13,VEREADOR; VEREADOR PRESIDENTE,,,https://camarafeijo.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
 AC,Feijó,prefeitura,1200302,betha,coletado,365389,2026-11,12,24,PREFEITO; PREFEITO EM EXERCÍCIO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/ZFgqMx5emCADMlMzW3plXg==/consulta/365389
 AC,Jordão,camara,1200328,betha,coletado,79104,2026-11,12,84,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/EVyuZLyayjAAJF37Kijxxw==/consulta/79104
 AC,Jordão,prefeitura,1200328,betha,coletado,282372,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/BWzcvwr_QHwjje3Z425KYw==/consulta/282372
@@ -21,20 +21,20 @@ AC,Manoel Urbano,camara,1200344,betha,coletado,362088,2026-11,12,109,VEREADOR; V
 AC,Manoel Urbano,prefeitura,1200344,betha,coletado,73207,2026-11,12,24,PREFEITO - 140; VICE - PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/wqB5jmaM9gOqTR6Nwhpxgw==/consulta/73207
 AC,Marechal Thaumaturgo,camara,1200351,betha,coletado,235328,2026-11,12,132,VEREADOR; VEREADOR - PRESIDENTE,,2026-12-04,https://transparencia.betha.cloud/#/Ed5RVdWiHMwPIvtS_MLzQw==/consulta/235328
 AC,Marechal Thaumaturgo,prefeitura,1200351,betha,coletado,280037,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/nKdTBqC6O9nnsaI_rzJeYQ==
-AC,Mâncio Lima,camara,1200336,megasoft,fonte-conhecida,,,,,,,,https://camaramanciolima.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
+AC,Mâncio Lima,camara,1200336,megasoft,coletado,,2026-11,,11,Vereador Presidente; Vereador(a),,,https://camaramanciolima.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
 AC,Mâncio Lima,prefeitura,1200336,betha,coletado,127214,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/I07CtYGv0HDhMI6y9xsPkQ==/consulta/127214
-AC,Plácido de Castro,camara,1200385,megasoft,fonte-conhecida,,,,,,,,https://camaraplacidodecastro.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
-AC,Plácido de Castro,prefeitura,1200385,megasoft,fonte-conhecida,,,,,,,,https://placidodecastro.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
+AC,Plácido de Castro,camara,1200385,megasoft,coletado,,2026-10,,11,VEREADOR; VEREADOR PRESIDENTE; VEREADOR SECRETÁRIO; VEREADOR SEGUNDO SECRETARIO; VEREADOR VICE PRESIDENTE,,,https://camaraplacidodecastro.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
+AC,Plácido de Castro,prefeitura,1200385,megasoft,coletado,,2026-11,,2,PREFEITO MUNICIPAL; VICE PREFEITO,,,https://placidodecastro.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
 AC,Porto Acre,camara,1200807,betha,coletado,79166,2026-12,12,116,VEREADOR; VEREADOR - I; VEREADOR - II; VEREADOR - PRESIDENTE; VEREADOR - PRESIDENTE I; VEREADOR - PRESIDENTE II; VEREADOR - SECRETARIO; VEREADOR - SECRETARIO I; VEREADOR - SECRETARIO II,,2026-12-04,https://transparencia.betha.cloud/#/4bnXA_NHh6jjje2es1-QVQ==/consulta/79157
 AC,Porto Acre,prefeitura,1200807,betha,coletado,362196,2026-09,12,24,PREFEITO; VICE PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/-5fIR1F0ObalZ00HeQY74A==/consulta/362196
 AC,Porto Walter,camara,1200393,betha,coletado,286288,2026-12,12,108,VEREADOR PRESIDENTE; VEREADORES,,2026-12-04,https://transparencia.betha.cloud/#/Nzy_8xUANKaMqMyTtxUK1A==/consulta/286288
 AC,Porto Walter,prefeitura,1200393,betha,coletado,175248,2026-10,12,24,PREFEITO - 1; PREFEITO - 282; PREFEITO EM EXERCÍCIO; VICE - PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/MwSr3UmN15dPX79sWo5aCA==/agrupador/175210
-AC,Rio Branco,camara,1200401,sem-link,sem-fonte,,,,,,,,
-AC,Rio Branco,prefeitura,1200401,site-proprio,fonte-conhecida,,,,,,,,https://transparencia.riobranco.ac.gov.br/servidor/
+AC,Rio Branco,camara,1200401,sem-link,coletado,,2026-10,,21,VEREADOR - PRESIDENTE; VEREADOR - PRIMEIRO SECRETARIO; VEREADORES,,,
+AC,Rio Branco,prefeitura,1200401,site-proprio,coletado,,2026-09,,1,1 - PREFEITO,,,https://transparencia.riobranco.ac.gov.br/servidor/
 AC,Rodrigues Alves,camara,1200427,betha,coletado,35166,2026-11,12,142,VEREADOR - PRESIDENTE; VEREADOR - PRIMEIRO SECRETARIO; VEREADORES,,2026-12-04,https://transparencia.betha.cloud/#/P-EzgFb_SaK8e71UxNFb2Q==/consulta/362345
 AC,Rodrigues Alves,prefeitura,1200427,betha,coletado,32073,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/FCateCjm-8sVS6B0Ldl8Hg==/consulta/32073
-AC,Santa Rosa do Purus,camara,1200435,megasoft,fonte-conhecida,,,,,,,,https://camarasantarosadopurus.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
-AC,Santa Rosa do Purus,prefeitura,1200435,sem-link,sem-fonte,,,,,,,,
+AC,Santa Rosa do Purus,camara,1200435,megasoft,coletado,,2026-10,,7,Vereador; Vereador Presidente; Vereador Vice Presidente,,,https://camarasantarosadopurus.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
+AC,Santa Rosa do Purus,prefeitura,1200435,sem-link,coletado,,2026-10,,2,PREFEITO MUNICIPAL - 1296; VICE PREFEITO - 1257,,,
 AC,Sena Madureira,camara,1200500,betha,coletado,298061,2026-10,12,153,VEREADOR; VEREADOR - 2009/2012,,2026-12-04,https://transparencia.betha.cloud/#/UDeYnqdfbw81YBDoLjDeuA==/consulta/298064
 AC,Sena Madureira,prefeitura,1200500,betha,coletado,172632,2026-11,12,24,PREFEITO; VICE - PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/rl1G7sp-zl6tZIwqAfr2hQ==/consulta/172635
 AC,Senador Guiomard,camara,1200450,betha,coletado,31854,2026-12,12,134,VEREADOR; VEREADOR - PRESIDENTE; VEREADOR - PRIMEIRO SECRETARIO; VEREADOR - SEGUNDO SECRETARIO; VEREADOR - SUPLENTE; VEREADOR - VICE PRESIDENTE,,2026-12-04,https://transparencia.betha.cloud/#/KIdrSULcQvxa4QpYXfRIHQ==/consulta/31854
@@ -52,12 +52,12 @@ ES,Brejetuba,camara,3201159,betha,coletado,31015,2026-10,12,108,PRESIDENTE DA C�
 ES,Brejetuba,prefeitura,3201159,betha,coletado,84314,2026-11,12,24,PREFEITO; VICE-PREFEITO - 195; VICE-PREFEITO - 88,,2026-12-05,https://transparencia.betha.cloud/#/qIPGcDGReG3tNCskwTFdxg==
 MG,Alfenas,prefeitura,3101607,betha,coletado,348488,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/J8S63hUldynPv-dwmRB_wg==/consulta/348488
 MG,Alterosa,camara,3102001,betha,coletado,85671,2026-11,12,108,Presidente da Camara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/oYAOGgbzGPOjzSlXo6AVBw==/consulta/85673
-MG,Alterosa,prefeitura,3102001,betha,sem-eleitos,19450,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/uA12YSnItzDDIAE8NxlsTA==/consulta/130174
+MG,Alterosa,prefeitura,3102001,betha,coletado,19450,2026-11,12,2,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/uA12YSnItzDDIAE8NxlsTA==/consulta/130174
 MG,Alto Caparaó,camara,3102050,betha,coletado,77639,2026-11,12,84,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/HQcTBgD8C6t2lC5m51jkdQ==/consulta/77639
 MG,Alto Caparaó,prefeitura,3102050,betha,coletado,207545,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/HOAzvg7ZXlEjlh3rZLncCg==/consulta/207548
 MG,Alvinópolis,camara,3102308,betha,coletado,406253,2026-09,12,133,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-07,https://transparencia.betha.cloud/#/6joNL5E7yhP2Q2pj2kr--g==
-MG,Andradas,camara,3102605,betha,sem-eleitos,197685,2026-11,12,96,1-1008 - Vereador; PRESIDENTE DA CAMARA,,2026-12-05,https://transparencia.betha.cloud/#/0MjIM-_p4gE3Dzg46Fu9Nw==
-MG,Andradas,prefeitura,3102605,betha,sem-eleitos,197819,2026-11,12,24,2-1245 - PREFEITO MUNICIPAL; 2-1246 - VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/NK_g7_K5Kekz5MJ8KV-i7A==/consulta/197822
+MG,Andradas,camara,3102605,betha,coletado,197685,2026-11,12,8,1-1008 - Vereador; PRESIDENTE DA CAMARA,,2026-12-05,https://transparencia.betha.cloud/#/0MjIM-_p4gE3Dzg46Fu9Nw==
+MG,Andradas,prefeitura,3102605,betha,coletado,197819,2026-11,12,2,2-1245 - PREFEITO MUNICIPAL; 2-1246 - VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/NK_g7_K5Kekz5MJ8KV-i7A==/consulta/197822
 MG,Antônio Dias,camara,3103009,betha,coletado,52590,2026-12,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/3Ggnphkui8C704avE6WAfw==/consulta/52590
 MG,Antônio Dias,prefeitura,3103009,betha,coletado,88583,2026-12,12,22,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/TkkTgSL1PPKOQhWDnL8WSw==/consulta/88583
 MG,Bandeira do Sul,camara,3105301,betha,coletado,255627,2026-10,12,108,VEREADOR; VEREADOR PRESIDENCIA,,2026-12-04,https://transparencia.betha.cloud/#/Qdqq-KeKbFFeUyhvF5ICAA==/consulta/255627
@@ -123,9 +123,9 @@ MG,Santa Maria de Itabira,prefeitura,3158003,betha,coletado,276752,2026-11,12,24
 MG,Santana da Vargem,camara,3158300,betha,coletado,33597,2026-11,12,108,VEREADOR (A); VEREADOR PRESIDENTE,,2026-12-04,https://transparencia.betha.cloud/#/qhTZtgUH53szzhaLAJF1iQ==/consulta/33597
 MG,Santana da Vargem,prefeitura,3158300,betha,coletado,131434,2026-12,12,22,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/scAgpxO8xy4nUc3zQBTl0w==/consulta/131434
 MG,Santana do Paraíso,camara,3158953,betha,coletado,52716,2026-12,12,132,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/6NE9aXirhO1tWeVzh-SN3A==/consulta/52716
-MG,Santo Antônio do Grama,prefeitura,3160108,betha,sem-consulta,,,,0,,link sem código de portal: https://www.santoantoniodograma.mg.gov.br/,2026-12-05,https://www.santoantoniodograma.mg.gov.br/
+MG,Santo Antônio do Grama,prefeitura,3160108,betha,coletado,,2026-10,,2,PREFEITO; VICE PREFEITO,,2026-12-05,https://www.santoantoniodograma.mg.gov.br/
 MG,Sarzedo,camara,3165537,betha,coletado,70779,2026-12,12,84,VEREADOR; VEREADORES RPPS,,2026-12-05,https://transparencia.betha.cloud/#/oZZlkPv0fa9x3-At8uL92Q==/consulta/70780
-MG,Sarzedo,prefeitura,3165537,betha,sem-eleitos,26842,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/JS-o__zNxUSSdWRk2z8GUg==
+MG,Sarzedo,prefeitura,3165537,betha,coletado,26842,2026-11,12,2,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/JS-o__zNxUSSdWRk2z8GUg==
 MG,Serrania,camara,3166907,betha,coletado,238644,2026-12,12,96,PRESIDENTE DA CÂMARA; Vereadores,,2026-12-04,https://transparencia.betha.cloud/#/kmBcr4Eq-dOYOoTcgjeFFg==/consulta/238644
 MG,Serrania,prefeitura,3166907,betha,coletado,42152,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/6T07lStdXVecFPCSghQQMw==/consulta/42152
 MG,São Sebastião do Oeste,prefeitura,3164605,betha,coletado,285144,2026-11,12,12,PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/OGNrQmzNtowJtMJUfDxU7A==/consulta/285144
@@ -142,7 +142,7 @@ MS,Caarapó,prefeitura,5002407,betha,sem-eleitos,70678,2026-12,12,0,PREFEITO MUN
 MS,Deodápolis,prefeitura,5003454,betha,coletado,178464,2026-11,12,22,PREFEITO (a); VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/whlvWPlYqIFeODuQD0dKgA==i
 MS,Dourados,camara,5003702,betha,coletado,137730,2026-11,12,252,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/a5NyG03gA5IdLN7_UB9meA==/consulta/137730
 MS,Dourados,prefeitura,5003702,betha,coletado,104332,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/yJ9y3J_D09niojsx99D7Dw==/consulta/104332
-MS,Fátima do Sul,camara,5003801,betha,sem-eleitos,186266,2026-12,12,142,Vereador; Vereador - Presidente; Vereador Tesoureiro,,2026-12-05,https://transparencia.betha.cloud/#/_2LvJM-2VsnvoGXexjryDA==/agrupador/186227
+MS,Fátima do Sul,camara,5003801,betha,coletado,186266,2026-12,12,11,Vereador; Vereador - Presidente,,2026-12-05,https://transparencia.betha.cloud/#/_2LvJM-2VsnvoGXexjryDA==/agrupador/186227
 MS,Fátima do Sul,prefeitura,5003801,betha,coletado,215033,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/m1BNv9tefLrJqrFooPuwlA==/consulta/215033
 MS,Itaquiraí,camara,5004601,betha,coletado,174933,2026-12,12,133,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/xqfz4MZCWhCazT-W3xM_xg==/consulta/174933
 MS,Itaquiraí,prefeitura,5004601,betha,sem-consulta,,,,0,,link sem código de portal: https://e-gov.betha.com.br/transparencia/01037-173/con_quadropessoal.faces,2026-12-05,https://e-gov.betha.com.br/transparencia/01037-173/con_quadropessoal.faces
@@ -177,19 +177,19 @@ MT,Novo Santo Antônio,prefeitura,5106315,betha,coletado,115872,2026-11,12,24,PR
 MT,Santa Terezinha,prefeitura,5107776,betha,coletado,29687,2026-11,12,36,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/pEAECnf5YJUCZD5uZeS-Qw==/consulta/29687
 MT,Sapezal,camara,5107875,betha,coletado,98286,2026-12,12,132,VEREADOR; VEREADOR (A) PRESIDENTE; VEREADOR SUPLENTE - SESSÃO,,2026-12-04,https://transparencia.betha.cloud/#/McgVfxh1fBubwF5N7wgKEg==/consulta/98286
 MT,Sapezal,prefeitura,5107875,betha,coletado,83927,2026-12,12,22,PREFEITO EM EXERCICIO; PREFEITO MUNICIPAL *; VICE PREFEITO *,,2026-12-04,https://transparencia.betha.cloud/#/bJ4SfNKnGzNAWTXTfRHgEQ==/consulta/121024
-MT,Vila Bela da Santíssima Trindade,prefeitura,5105507,betha,sem-eleitos,50581,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/pglQXBHyZHsjL76pueZf4Q==/consulta/50570
+MT,Vila Bela da Santíssima Trindade,prefeitura,5105507,betha,coletado,50581,2026-11,12,2,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/pglQXBHyZHsjL76pueZf4Q==/consulta/50570
 MT,Vila Rica,camara,5108600,betha,coletado,80083,2026-11,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-04,https://transparencia.betha.cloud/#/9PwgrcqpGV0ogRVaZkgqwg==/consulta/80083
 MT,Vila Rica,prefeitura,5108600,betha,coletado,51625,2026-12,12,18,PREFEITO MUNICIPAL; VICE - PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/_vYhW7WAYQlP3I5JNWvSdA==/consulta/51625
 PA,Placas,prefeitura,1505650,betha,coletado,362807,2026-12,10,18,001 - PREFEITO MUNICIPAL; 002 - VICE-PREFEITO,,2026-12-07,https://transparencia.betha.cloud/#/xZ6nQNUOR99OsdJiQhGJew==/consulta/362807
 PR,Adrianópolis,camara,4100202,betha,coletado,177855,2026-12,12,108,PRESIDENTE DA CAMARA; VEREADORES,,2026-12-04,https://transparencia.betha.cloud/#/JKFj0resFgs-ayL2R24QbA==/consulta/177855?esconderCabecalho=N&esconderMenu=N&esconderRodape=N
 PR,Adrianópolis,prefeitura,4100202,betha,coletado,134133,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/k7LmvDe0yL18JzGy4qfLPw==
-PR,Agudos do Sul,camara,4100301,betha,sem-eleitos,194681,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/tDjDx0YRX11oyRhKhO1KPA==/consulta/194687
+PR,Agudos do Sul,camara,4100301,betha,coletado,194681,2026-11,12,9,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/tDjDx0YRX11oyRhKhO1KPA==/consulta/194687
 PR,Agudos do Sul,prefeitura,4100301,betha,coletado,384192,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/wsvFenw8_-2paQ7nVbrX_A==/consulta/311270
 PR,Almirante Tamandaré,camara,4100400,betha,coletado,36172,2026-10,12,183,Presidente da Camara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/16biRUGRqNG_5Yb7Buc8mA==/consulta/36172
 PR,Almirante Tamandaré,prefeitura,4100400,betha,coletado,193568,2026-10,12,24,PREFEITO; VICE-PREFEITO (a),,2026-12-04,https://transparencia.betha.cloud/#/nP_k8chtD340jA5YhS5Cow==/consulta/193568
 PR,Alto Paraná,camara,4100608,betha,coletado,42554,2026-11,12,96,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/LlekpEGCy1FiDnfsvolYjQ==/consulta/42554
 PR,Alto Paraná,prefeitura,4100608,betha,coletado,25649,2026-11,12,24,Prefeito Municipal; Vice Prefeito; Vice Prefeito (desativado),,2026-12-04,https://transparencia.betha.cloud/#/5DZvUJTkFeZDu8t2APF0UA==/consulta/25647
-PR,Assaí,camara,4101903,betha,sem-eleitos,16706,2026-12,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/ynQMXqvueubq5mPqRS66jg==/consulta/16706
+PR,Assaí,camara,4101903,betha,coletado,16706,2026-12,12,9,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/ynQMXqvueubq5mPqRS66jg==/consulta/16706
 PR,Assaí,prefeitura,4101903,betha,coletado,9691,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/yyGw8hIiYdv6bs-avrzVUg==/consulta/9691
 PR,Atalaia,camara,4102208,betha,coletado,308617,2026-11,12,108,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/x6_RhpPNyS4lrYTAzv5ukA==/consulta/308617
 PR,Atalaia,prefeitura,4102208,betha,coletado,100247,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/IKR2wBO51OO0hvKMMKC60Q==/consulta/100255
@@ -216,7 +216,7 @@ PR,Curitiba,camara,4106902,betha,coletado,360083,2026-12,12,438,PRESIDENTE DA C�
 PR,Fazenda Rio Grande,camara,4107652,betha,coletado,91001,2026-12,12,181,Presidente da Camara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/-l6BWho9dyNHziT0yzQPaA==/consulta/91001
 PR,Fazenda Rio Grande,prefeitura,4107652,betha,sem-consulta,,,,0,,portal _c7j-Rm9f1usl8HbuPqJEg==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/_c7j-Rm9f1usl8HbuPqJEg==/consulta/341035
 PR,Figueira,camara,4107751,betha,coletado,144398,2026-11,12,108,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/-mtxk3bs8ox8vP96EWQQQw==/consulta/38855
-PR,Figueira,prefeitura,4107751,betha,sem-eleitos,147194,2026-12,12,22,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/Y-R--1SPlF8IKHDbgeNnUQ==/consultas/61559
+PR,Figueira,prefeitura,4107751,betha,coletado,147194,2026-11,12,2,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/Y-R--1SPlF8IKHDbgeNnUQ==/consultas/61559
 PR,Flor da Serra do Sul,camara,4107850,betha,coletado,123213,2026-11,12,111,Presidente da Camara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/MWRXHMHX5TanReJp9IGdhA==/consulta/123213
 PR,Flor da Serra do Sul,prefeitura,4107850,betha,coletado,129881,2026-11,12,24,PREFEITO; PREFEITO EM EXERCÍCIO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/cvQsSiZRsNPfVtIntlwt-A==/consulta/129881
 PR,Floraí,camara,4107801,betha,coletado,24908,2026-11,12,95,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/b3aQyVHyS5GlK64i1hI9dA==/consulta/24906
@@ -258,7 +258,7 @@ PR,Ourizona,camara,4117404,betha,coletado,29277,2026-12,12,108,VEREADOR,,2026-12
 PR,Ourizona,prefeitura,4117404,betha,coletado,195012,2026-12,12,22,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/78opr3g0jkTDh-8wyhq3wg==/consulta/195031
 PR,Palmas,camara,4117602,betha,coletado,128829,2026-11,12,108,PRESIDENTE DA CÂMARA; VEREADOR; VEREADOR.,,2026-12-04,https://transparencia.betha.cloud/#/FgtT675kKrNH7Bsg6zR0hA==/consulta/128829?esconderCabecalho=N&esconderMenu=N&esconderRodape=N
 PR,Palmas,prefeitura,4117602,betha,sem-eleitos,37353,2025-01,12,0,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/r2cpj2e4mrz8xjHlykU8bg==/consultas/19491
-PR,Paula Freitas,camara,4118600,betha,sem-consulta,,,,0,,link sem código de portal: https://www.paulafreitas.pr.leg.br/transparencia/gestao-de-pessoal,2026-12-05,https://www.paulafreitas.pr.leg.br/transparencia/gestao-de-pessoal
+PR,Paula Freitas,camara,4118600,betha,coletado,,2026-11,,9,Vereador; Vereador/Presidente,,2026-12-05,https://www.paulafreitas.pr.leg.br/transparencia/gestao-de-pessoal
 PR,Paula Freitas,prefeitura,4118600,betha,coletado,173628,2026-11,12,132,PREFEITO MUNICIPAL; PREFEITO MUNICIPAL EM EXERCICIO; VICE PREFEITO; Vereador; Vereador/Presidente; Vereador/Suplente,,2026-12-04,https://transparencia.betha.cloud/#/_rD-Q_JEAXIIwieVI88H4Q==/consulta/173628
 PR,Paulo Frontin,camara,4118709,betha,coletado,117374,2026-11,12,109,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/dJ9FwFwnf0JC-UTc_S6UOg==/consulta/117374
 PR,Paulo Frontin,prefeitura,4118709,betha,coletado,118188,2026-11,12,133,PREFEITO; PRESIDENTE DA CAMARA; VEREADOR; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/OuLdWNtnUgvdQnwIlswiVw==/consulta/118188
@@ -266,7 +266,7 @@ PR,Pinhalão,camara,4119202,betha,coletado,144756,2026-11,12,108,Presidente da C
 PR,Pinhalão,prefeitura,4119202,betha,coletado,147324,2026-12,12,22,Prefeito Municipal; Vice Prefeito,,2026-12-07,https://transparencia.betha.cloud/#/dB2cqHx0nAQcUV6jVAEXbA==/consulta/147324
 PR,Pitangueiras,camara,4119657,betha,coletado,78605,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/VHg3u7-wNxkNaG9zOOFg4g==/consulta/78594
 PR,Pitangueiras,prefeitura,4119657,betha,coletado,76779,2026-11,7,14,Prefeito; Vice Prefeito,,2026-12-04,https://transparencia.betha.cloud/#/wXyFJvbQIsQayzjXlhTq6w==/consulta/76768
-PR,Porto Vitória,camara,4120309,betha,sem-consulta,,,,0,,link sem código de portal: https://camaraportovitoria.pr.gov.br/portal-transparencia/,2026-12-05,https://camaraportovitoria.pr.gov.br/portal-transparencia/
+PR,Porto Vitória,camara,4120309,betha,coletado,,2026-11,,8,Vereador,,2026-12-05,https://camaraportovitoria.pr.gov.br/portal-transparencia/
 PR,Sabáudia,camara,4122701,betha,coletado,64555,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR(A),,2026-12-04,https://transparencia.betha.cloud/#/uhbx2S8EOQCApIMg7DPGiw==/consulta/64555
 PR,Sabáudia,prefeitura,4122701,betha,coletado,66729,2026-11,12,12,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/psLceViNSNqXqEh4NmI-9Q==/consulta/66729
 PR,Salto do Itararé,camara,4122909,betha,coletado,223184,2026-11,12,108,Presidênte da Câmara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/uz9aIX5wmZGbQyzKwgG70g==/consulta/223184
@@ -277,7 +277,7 @@ PR,Santo Antônio do Caiuá,camara,4124202,betha,coletado,25071,2026-11,12,100,V
 PR,Santo Antônio do Paraíso,camara,4124301,betha,coletado,144992,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/eqsuI2kCVlMg17ivuwJU_A==/consulta/144992
 PR,Santo Antônio do Paraíso,prefeitura,4124301,betha,coletado,146535,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/cFVgtYEEPVrO7Xy4RZ_lXg==/consultas/61409
 PR,Sertaneja,camara,4126405,betha,coletado,225874,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/vGxTQ2VaJD3stlPFzTvzXA==/consulta/225882
-PR,Siqueira Campos,camara,4126603,betha,sem-eleitos,145204,2026-12,12,108,PRESIDENTE CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/GMiDu6Z163o1wpb0AuOgHA==/consulta/145204
+PR,Siqueira Campos,camara,4126603,betha,coletado,145204,2026-12,12,9,PRESIDENTE CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/GMiDu6Z163o1wpb0AuOgHA==/consulta/145204
 PR,Siqueira Campos,prefeitura,4126603,betha,coletado,146454,2026-07,12,22,Prefeito; Vice Prefeito,,2026-12-04,https://transparencia.betha.cloud/#/zzeIrfqxoljk8CI1CJ8u-Q==/consulta/146454
 PR,São Jerônimo da Serra,camara,4124707,betha,coletado,145048,2026-12,12,108,Presidente da Câmara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/6ioL555zxJgrqPvKyGUrxw==/consulta/145048
 PR,São Jerônimo da Serra,prefeitura,4124707,betha,coletado,146487,2026-11,12,24,PREFEITO; PRESIDENTE DA CÂMARA; VEREADOR; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/bGt4VnWNiKNT6r5CBDED_Q==/consulta/146552
@@ -310,11 +310,11 @@ RJ,Itaguaí,prefeitura,3302007,betha,sem-eleitos,372146,2026-11,12,0,,,2026-12-0
 RJ,Itatiaia,camara,3302254,betha,coletado,174136,2026-12,12,156,PRESIDENTE DA CAMARA; PRESIDENTE DA CAMARA DE ITATIAIA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/roNIDxWo6nxQeFM4CjBG0Q==/consultas/65445?esconderCabecalho=S&esconderMenu=S&esconderRodape=S
 RJ,Itatiaia,prefeitura,3302254,betha,coletado,413034,2026-12,12,22,PREFEITO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/nwMZtxe2erdWagI89jUDqg==/consulta/52159?esconderCabecalho=S&esconderMenu=S&esconderRodape=S
 RJ,Paty do Alferes,camara,3303856,betha,sem-consulta,,,,0,,portal HA3PL6-OpJiWSu8wCrnhcA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/HA3PL6-OpJiWSu8wCrnhcA==/consulta/19252
-RJ,Pinheiral,camara,3303955,betha,sem-eleitos,6391,2026-12,6,54,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/7p9Aw2b9zIo-wK_0t98GwA==/consultas/12511
+RJ,Pinheiral,camara,3303955,betha,coletado,6391,2026-12,6,9,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/7p9Aw2b9zIo-wK_0t98GwA==/consultas/12511
 RJ,Pinheiral,prefeitura,3303955,betha,coletado,163883,2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/LxwrdDMDjzGjXmlXr0SUBg==/consulta/163883
 RJ,Porto Real,camara,3304110,betha,coletado,208581,2026-06,12,132,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/JxlRPL6ESq-3VqZeBsc6ZQ==/consulta/208581
 RJ,Quatis,camara,3304128,betha,coletado,34747,2026-10,12,108,VEREADOR; VEREADOR - 1º SECRETARIO; VEREADOR - 1º VICE-PRESIDENTE; VEREADOR - 2º SECRETARIO; VEREADOR - 2º VICE-PRESIDENTE; VEREADOR - PRESIDENTE,,2026-12-04,https://transparencia.betha.cloud/#/IVQN1rmu6LhOae80clDR7Q==/consulta/34747
-RJ,Resende,camara,3304201,betha,sem-eleitos,59641,2026-12,12,191,VEREADOR; VEREADOR SUPLENTE; VEREADOR/PRESIDENTE,,2026-12-05,https://transparencia.betha.cloud/#/cDHnJW1_Am1o9NsZM7gOpA==/consulta/59632
+RJ,Resende,camara,3304201,betha,coletado,59641,2026-12,12,16,VEREADOR; VEREADOR/PRESIDENTE,,2026-12-05,https://transparencia.betha.cloud/#/cDHnJW1_Am1o9NsZM7gOpA==/consulta/59632
 RJ,Resende,prefeitura,3304201,betha,coletado,5506,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/mLjqO7Hq0-hN_1MV2wA28A==/consulta/5503?esconderCabecalho=S&esconderMenu=S&esconderRodape=S
 RJ,Rio das Flores,prefeitura,3304508,betha,coletado,373634,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/6pate64yBjikfhmXWCPx0Q==/estrutura-organizacional
 RJ,Sapucaia,camara,3305406,betha,sem-consulta,,,,0,,portal ix3RNN5GG6zcoN62WrwzOw==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/ix3RNN5GG6zcoN62WrwzOw==/agrupador/76107
@@ -354,7 +354,7 @@ RS,Campo Bom,camara,4303905,betha,coletado,287435,2026-11,12,132,VEREADOR,,2026-
 RS,Campo Bom,prefeitura,4303905,betha,coletado,281840,2026-11,12,24,PREFEITO MUNICIPAL; PREFEITO MUNICIPAL  ; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/RMaF8fdJArgQasG_gfLgeA==/consultas/77033
 RS,Candiota,camara,4304358,betha,coletado,405098,2026-12,12,108,Vereador,,2026-12-07,https://transparencia.betha.cloud/#/qXxFQrjyKH66ZmO5JpxdpA==
 RS,Candiota,prefeitura,4304358,betha,sem-consulta,,,,0,,link sem código de portal: https://e-gov.betha.com.br/cdweb/resource.faces?params=HfRsTk56ztxu5oOVyy2Zgw==,2026-12-07,https://e-gov.betha.com.br/cdweb/resource.faces?params=HfRsTk56ztxu5oOVyy2Zgw==
-RS,Capão Bonito do Sul,camara,4304622,betha,sem-eleitos,259643,2026-12,12,117,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/tO3b2fVhe6yt3EDlUd7nhw==/consulta/259643
+RS,Capão Bonito do Sul,camara,4304622,betha,coletado,259643,2026-12,12,9,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/tO3b2fVhe6yt3EDlUd7nhw==/consulta/259643
 RS,Capão Bonito do Sul,prefeitura,4304622,betha,coletado,75055,2026-11,12,24,PREFEITO; PRESIDENTE DA CÂMARA NO EXERCÍCIO DO CARGO DE PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/USf7f_VyytE_Jzi6OHVxwA==/consulta/75055
 RS,Capão da Canoa,camara,4304630,betha,coletado,80928,2026-12,12,149,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/y62PfZXoTiTm0cXqs_KxDQ==/consulta/80928
 RS,Capão da Canoa,prefeitura,4304630,betha,coletado,76842,2026-12,12,22,1934 - PREFEITO EM EXERCÍCIO; 72 - PREFEITO; 94 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/kH7NvI1KDUXy19mASbGl3A==/consulta/76842
@@ -383,36 +383,36 @@ RS,Humaitá,prefeitura,4309704,betha,coletado,110601,2026-11,12,24,PREFEITO MUNI
 RS,Ibarama,camara,4309753,betha,coletado,261527,2026-12,12,119,Vereador; Vereador - Suplente,,2026-12-04,https://transparencia.betha.cloud/#/1yLXa1kwhl22AYRbRZF2Eg==/consulta/261538
 RS,Ibarama,prefeitura,4309753,betha,coletado,269834,2026-12,12,24,PREFEITO EM EXERCICIO; PREFEITO MUNICIPAL; PRESIDENTE DA CAMARA; VEREADOR; VEREADOR PRESIDENTE CAMARA; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/_bTJRV_Am_3pl8hHqxLcSQ==/consulta/269834
 RS,Jaguari,camara,4311106,betha,coletado,224706,2026-11,12,12,PRESIDENTE DA CAMARA DE VEREADORES,,2026-12-05,https://transparencia.betha.cloud/#/eliHFSmXPuKGQetWbcgLSA==
-RS,Jaguari,prefeitura,4311106,betha,sem-consulta,,,,0,,link sem código de portal: https://jaguari.rs.gov.br/,2026-12-05,https://jaguari.rs.gov.br/
+RS,Jaguari,prefeitura,4311106,betha,coletado,,2026-11,,3,81-PREFEITO; 82-VICE PREFEITO,,2026-12-05,https://jaguari.rs.gov.br/
 RS,Jari,prefeitura,4311130,betha,coletado,162450,2026-11,12,24,PREFEITO; PRESIDENTE DA CÂMARA; VEREADOR; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/_T0EofP-40Z3YMeDJ8Aj4g==/consultas/63361
 RS,Lajeado do Bugre,camara,4311429,betha,coletado,121656,2026-12,12,96,VEREADOR ,,2026-12-04,https://transparencia.betha.cloud/#/5tj-ln9fAcnsttxFwMGUNw==/consulta/121656
 RS,Lajeado do Bugre,prefeitura,4311429,betha,coletado,85773,2026-12,12,23,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/UpBeUAB6kY-TyfJSANsHxw==/consulta/85773
-RS,Lavras do Sul,camara,4311502,betha,sem-consulta,,,,0,,link sem código de portal: https://camaralavrasdosul.com.br/,2026-12-05,https://camaralavrasdosul.com.br/
+RS,Lavras do Sul,camara,4311502,betha,coletado,,2026-11,,9,Vereador,,2026-12-05,https://camaralavrasdosul.com.br/
 RS,Mampituba,camara,4311734,betha,coletado,363281,2026-11,12,24,PREFEITO MUNICIPAL; VEREADOR SUPLENTE; VICE - PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/lcuHUDSNj-567kCp2HkCcg==/consulta/117084
 RS,Mampituba,prefeitura,4311734,betha,coletado,363281,2026-11,12,24,PREFEITO MUNICIPAL; VEREADOR SUPLENTE; VICE - PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/lcuHUDSNj-567kCp2HkCcg==/consulta/117084
 RS,Mata,prefeitura,4312104,betha,coletado,57532,2026-11,12,144,PREFEITO; PRESIDENTE CAMARA DE VEREADORES; VEREADORES; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/-jofPrZPtjBO2dYvxVzn_g==/consulta/57532
 RS,Miraguaí,camara,4312302,betha,coletado,310369,2026-11,12,117,Vereador,,2026-12-04,https://transparencia.betha.cloud/#/tqmY4LCHTi_-yJ8kSDptGQ==/consulta/310369
 RS,Miraguaí,prefeitura,4312302,betha,coletado,304637,2026-11,12,24,PREFEITO; VEREADOR; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/IJqYjjp83uEWfZMDjo05fA==/consulta/304637
-RS,Monte Alegre dos Campos,camara,4312377,betha,sem-eleitos,114962,2026-11,12,108,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/21yME-UB3IjWnV7QnArfGg==/consulta/114966
+RS,Monte Alegre dos Campos,camara,4312377,betha,coletado,114962,2026-11,12,9,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/21yME-UB3IjWnV7QnArfGg==/consulta/114966
 RS,Monte Alegre dos Campos,prefeitura,4312377,betha,coletado,249778,2026-12,12,23,PREFEITO MUNICIPAL; VEREADORES; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/zpAuT6FwQ0-7Tl6QDBaF9A==/consulta/249781
 RS,Morrinhos do Sul,camara,4312443,betha,coletado,113555,2026-10,12,118,PREFEITO MUNICIPAL             (3); PRESIDENTE DA CAMARA           (3); VEREADOR (A); VICE - PREFEITO                (3),,2026-12-05,https://transparencia.betha.cloud/#/6A5a5rxAt-7G8w3BHWPYvQ==/acesso-informacao
 RS,Morrinhos do Sul,prefeitura,4312443,betha,coletado,107821,2026-12,12,22,PREFEITO MUNICIPAL (2); PREFEITO MUNICIPAL SUBSTITUTO; VICE - PREFEITO (2),,2026-12-05,https://transparencia.betha.cloud/#/wnLgied_xwNwvdrT94B5ag==
 RS,Novo Tiradentes,camara,4313441,betha,coletado,133579,2026-12,12,108,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/WAfL3g9n-izV-_T6j7D3Lw==/consultas/59926
 RS,Novo Tiradentes,prefeitura,4313441,betha,coletado,131942,2026-12,12,24,30-PREFEITO MUNICIPAL; 31-VICE-PREFEITO; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/V7PY0pr3GQ9VMQaM24Ltfw==/consultas/59853
-RS,Novo Xingu,camara,4313466,betha,sem-consulta,,,,0,,link sem código de portal: https://novoxingu.rs.leg.br/transparencia,2026-12-05,https://novoxingu.rs.leg.br/transparencia
+RS,Novo Xingu,camara,4313466,betha,coletado,,2026-11,,9,Vereador,,2026-12-05,https://novoxingu.rs.leg.br/transparencia
 RS,Pinhal da Serra,camara,4314464,betha,coletado,118825,2026-12,12,119,33-VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/skTzojoLm3HiyX8fYTBiOA==/consulta/118829
 RS,Pinhal da Serra,prefeitura,4314464,betha,coletado,23303,2026-12,12,24,123-VEREADOR; 27-PREFEITO MUNICIPAL; 28-VICE PREFEITO MUNICIPAL; 33-VEREADOR; 34-VEREADOR SUPLENTE,,2026-12-05,https://transparencia.betha.cloud/#/mzhv-N3hsYK2sYXGOjW2iA==/consulta/23303
 RS,Pinheirinho do Vale,camara,4314498,betha,sem-consulta,,,,0,,portal Satoy-_tPjp8horn-0I5Rw==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/Satoy-_tPjp8horn-0I5Rw==/consulta/113866
 RS,Pinheirinho do Vale,prefeitura,4314498,betha,sem-consulta,,,,0,,portal 4DlB9dvQPnTHfM8xikGnUA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/4DlB9dvQPnTHfM8xikGnUA==/consulta/112417
-RS,Quevedos,camara,4315321,betha,sem-eleitos,386499,2026-11,12,108,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/J1gG-fdiQIKNEUk_usuFsA==
-RS,Quevedos,prefeitura,4315321,betha,sem-eleitos,383831,2026-11,12,24,Prefeito; Vice-Prefeito,,2026-12-05,https://transparencia.betha.cloud/#/VIpcbyeoqEr3Jw4kVDSf7w==/consultas/90381
+RS,Quevedos,camara,4315321,betha,coletado,386499,2026-11,12,9,Vereador,,2026-12-05,https://transparencia.betha.cloud/#/J1gG-fdiQIKNEUk_usuFsA==
+RS,Quevedos,prefeitura,4315321,betha,coletado,383831,2026-11,12,2,Prefeito; Vice-Prefeito,,2026-12-05,https://transparencia.betha.cloud/#/VIpcbyeoqEr3Jw4kVDSf7w==/consultas/90381
 RS,Salvador das Missões,camara,4316477,betha,coletado,178036,2026-12,12,108,VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/qSXv7swfjKxVYFGzyj582A==
 RS,Salvador das Missões,prefeitura,4316477,betha,sem-consulta,,,,0,,portal pByS-_YT3yUDPiA86rlQgA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/pByS-_YT3yUDPiA86rlQgA==
 RS,Santiago,camara,4317400,betha,coletado,241360,2026-11,12,156,PRESIDENTE DA CAMARA; PRESIDENTE DA CAMARA.; VEREADOR; VEREADOR.,,2026-12-04,https://transparencia.betha.cloud/#/rgNBRbUi9lBAg6M5og89Qw==/consulta/241360
 RS,Santiago,prefeitura,4317400,betha,coletado,215660,2026-12,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/W_K-1UDGMG_QwxnOLsN04Q==/consulta/215660
 RS,Sertão Santana,camara,4320552,betha,coletado,118949,2026-11,12,108,Presidente da Câmara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/Oa7YxqBzKzcQ0mmRR0XJEg==/consulta/118949
 RS,Sertão Santana,prefeitura,4320552,betha,coletado,115940,2026-12,12,12,25-PREFEITO; 26-VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/OzmOgbiqim4AE4QqJTY_cw==/consulta/115944
-RS,São Francisco de Paula,prefeitura,4318200,betha,sem-consulta,,,,0,,link sem código de portal: https://e-gov.betha.com.br/transparencia/01037-022/recursos.faces?mun=J0xsl5oIF1ZewP0u2fLOwHbiMfHsZkRM,2026-12-07,https://e-gov.betha.com.br/transparencia/01037-022/recursos.faces?mun=J0xsl5oIF1ZewP0u2fLOwHbiMfHsZkRM
+RS,São Francisco de Paula,prefeitura,4318200,betha,coletado,,2026-11,,2,PREFEITO; VICE-PREFEITO,,2026-12-07,https://e-gov.betha.com.br/transparencia/01037-022/recursos.faces?mun=J0xsl5oIF1ZewP0u2fLOwHbiMfHsZkRM
 RS,São Jerônimo,camara,4318408,betha,coletado,322626,2026-11,12,132,VEREADOR; VEREADOR - SUPLENTE,,2026-12-04,https://transparencia.betha.cloud/#/JYeSh4ZKrkdxV7SUPLVlTA==/consulta/322626
 RS,São Jerônimo,prefeitura,4318408,betha,coletado,376293,2026-12,12,22,PREFEITO; PREFEITO EM EXERCÍCIO; VICE PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/hxYoKDV5KXWMsm61pHa6Aw==/consulta/185834
 RS,São José dos Ausentes,camara,4318622,betha,sem-consulta,,,,0,,portal q1Bben4niFWU4wBKSAOeLg==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/q1Bben4niFWU4wBKSAOeLg==/consulta/356573
@@ -421,14 +421,14 @@ RS,Taquaruçu do Sul,camara,4321329,betha,coletado,130969,2026-11,12,120,VEREADO
 RS,Taquaruçu do Sul,prefeitura,4321329,betha,coletado,131086,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/7hDJ4dCjjPMFbvxrGhctBA==/consultas/59728
 RS,Tenente Portela,camara,4321402,betha,sem-consulta,,,,0,,portal tKC__wJ3PYUnC1gibLwUOA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/tKC__wJ3PYUnC1gibLwUOA==/consultas/56921
 RS,Tenente Portela,prefeitura,4321402,betha,coletado,130723,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/Sm3i3YCAyD3NMGIJUGghPQ==/consulta/130723
-RS,Toropi,camara,4321493,betha,sem-eleitos,273133,2026-12,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/j3enY0cMTs3TaNyy_ndOqQ==/consulta/273133/detalhe/135092:2379:38394679-2379-135092-052026
-RS,Toropi,prefeitura,4321493,betha,sem-eleitos,276187,2026-12,12,24,36-VEREADOR; 50-PRESIDENTE DA CAMARA; PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/NNm_g1YzruiT-UWxUC7kEQ==/consulta/276187
+RS,Toropi,camara,4321493,betha,coletado,273133,2026-12,12,9,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/j3enY0cMTs3TaNyy_ndOqQ==/consulta/273133/detalhe/135092:2379:38394679-2379-135092-052026
+RS,Toropi,prefeitura,4321493,betha,coletado,276187,2026-12,12,2,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/NNm_g1YzruiT-UWxUC7kEQ==/consulta/276187
 RS,Torres,camara,4321501,betha,coletado,82596,2026-11,12,150,Presidente da Câmara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/db8I9ODpylTu-JUsOVjOSA==/consulta/82596
 RS,Torres,prefeitura,4321501,betha,coletado,82308,2026-12,12,22,PREFEITO; PREFEITO EM EXERCICIO; PREFEITO [Não usar]; VICE-PREFEITO; VICE-PREFEITO [Não usar],,2026-12-04,https://transparencia.betha.cloud/#/6qw94oPr_CfMG4vEdtL7rw==/consulta/82308
 RS,Três Passos,camara,4321907,betha,coletado,82533,2026-11,12,138,PRESIDENTE DA CÂMARA; VEREADOR; VEREADOR SUPLENTE,,2026-12-04,https://transparencia.betha.cloud/#/NpkaN5HMA9PyXi96NctcHQ==/consulta/82524
 RS,Três Passos,prefeitura,4321907,betha,coletado,59165,2026-12,12,12,Prefeito Municipal; Prefeito Municipal em Exercício; Vice-Prefeito Municipal,,2026-12-04,https://transparencia.betha.cloud/#/mPLVWlJZ-Gu7dz8te0yGgw==/consulta/59165
 RS,Unistalda,camara,4322376,betha,sem-consulta,,,,0,,portal CRcC1t0S92qxQajow8xvWg==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/CRcC1t0S92qxQajow8xvWg==/consultas/56034
-RS,Unistalda,prefeitura,4322376,betha,sem-eleitos,109070,2026-12,12,23,PREFEITO; VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/r9wrt5XTQ_kVRBn6duh1kA==/consulta/109073
+RS,Unistalda,prefeitura,4322376,betha,coletado,109070,2026-12,12,1,PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/r9wrt5XTQ_kVRBn6duh1kA==/consulta/109073
 RS,Vista Alegre,camara,4323507,betha,coletado,175979,2026-11,12,123,122-VEREADOR; 123-VEREADOR PRESIDENTE,,2026-12-05,https://transparencia.betha.cloud/#/Sz24NSJl__w1sqPMgKTfiA==/consulta/175979
 RS,Vista Alegre,prefeitura,4323507,betha,coletado,173568,2026-11,12,25,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/9sc0oCn1H91Yd8rJUFwPAw==/consulta/173568
 SC,Abdon Batista,camara,4200051,betha,coletado,75629,2026-11,12,111,VEREADORES,,2026-12-04,https://transparencia.betha.cloud/#/zGMBIFjERq9GoD5qnYNaYQ==/consulta/75629
@@ -494,7 +494,7 @@ SC,Dionísio Cerqueira,camara,4205001,betha,coletado,181558,2026-11,12,110,11-11
 SC,Dionísio Cerqueira,prefeitura,4205001,betha,coletado,66270,2026-12,12,122,11-11 - VEREADOR PRESIDENTE; 5-5 - VEREADORES; PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-07,https://transparencia.betha.cloud/#/QF0kCS_NbsOSuItN1x_GUg==/consulta/66270
 SC,Dona Emma,camara,4205100,betha,coletado,42571,2026-11,12,108,2 - PRESIDENTE DA CAMARA; 3 - VEREADOR; 4 - VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/1AxcXym_j1zvSaaUmqBe7g==/consulta/42571
 SC,Dona Emma,prefeitura,4205100,betha,coletado,185580,2026-12,12,123,2 - PRESIDENTE DA CAMARA; 20 - VICE-PREFEITO; 3 - VEREADOR; 33 - PREFEITO MUNICIPAL; 4 - VEREADOR; 59 - PREFEITO MUNICIPAL EM EXERCICIO,,2026-12-05,https://transparencia.betha.cloud/#/MKKGBJQ18nSWHKbPDaohEg==/consultas/15631
-SC,Entre Rios,prefeitura,4205175,betha,sem-consulta,,,,0,,link sem código de portal: https://transparencia.betha.cloud/,2026-12-05,https://transparencia.betha.cloud/
+SC,Entre Rios,prefeitura,4205175,betha,coletado,,2026-11,,2,PREFEITO MUNICIPAL EM EXERCÍCIO; PREFEITO MUNICIPAL-121,,2026-12-05,https://transparencia.betha.cloud/
 SC,Ermo,prefeitura,4205191,betha,coletado,388303,2026-12,12,22,28-PREFEITO MUNICIPAL; 29-VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/fz2WAHmQxfalQ1lqkWH5qA==/consulta/6996
 SC,Erval Velho,camara,4205209,betha,coletado,45452,2026-10,12,132,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/GQbRRqvofSOVVy-FGZEPvA==/consulta/45452
 SC,Erval Velho,prefeitura,4205209,betha,sem-consulta,,,,0,,portal 605h9YuJiBc29l9AqJ2VYw==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/605h9YuJiBc29l9AqJ2VYw==/consulta/40980
@@ -567,7 +567,7 @@ SC,Marema,camara,4210555,betha,coletado,25551,2026-11,12,108,PRESIDENTE DA CAMAR
 SC,Marema,prefeitura,4210555,betha,coletado,25546,2026-11,12,132,PREFEITO MUNICIPAL-59; PRESIDENTE DA CAMARA-1; VEREADOR-11; VEREADOR-12; VEREADOR-2; VICE PREFEITO MUNICIPAL-60,,2026-12-04,https://transparencia.betha.cloud/#/QYcXvlniSq9FHzZeNLmTNA==/consultas/19010
 SC,Matos Costa,prefeitura,4210704,betha,coletado,18122,2026-11,12,24,PREFEITO MUNCIPAL EM EXERCICIO-73; PREFEITO MUNICIPAL-70; VICE-PREFEITO-71,,2026-12-04,https://transparencia.betha.cloud/#/IBoB8fmvaMB_5LTZez-sXA==/consulta/18122
 SC,Meleiro,camara,4210803,betha,coletado,6074,2026-10,12,108,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/oVSkwOaAu5sGUSJSkkdZpA==/consultas/12432
-SC,Meleiro,prefeitura,4210803,betha,sem-eleitos,7814,2026-11,12,22,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/Q35cPlKHciZuQHd-BusTIQ==/consulta/7811?esconderCabecalho=N&esconderMenu=N&esconderRodape=N
+SC,Meleiro,prefeitura,4210803,betha,coletado,7814,2026-10,12,2,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/Q35cPlKHciZuQHd-BusTIQ==/consulta/7811?esconderCabecalho=N&esconderMenu=N&esconderRodape=N
 SC,Mondaí,camara,4211009,betha,coletado,53100,2026-12,12,99,90-90 - Vereador,,2026-12-05,https://transparencia.betha.cloud/#/EymPIMyLfc56_Hm7VWI_vA==/consulta/53089
 SC,Mondaí,prefeitura,4211009,betha,coletado,52941,2026-12,12,121,2-2 - Vice-Prefeito Municipal; 82-82 - Prefeito Municipal; 83-83 - Vice-Prefeito Municipal; 90-90 - Vereador,,2026-12-05,https://transparencia.betha.cloud/#/w38I7YCZI-gloZ3Ro_8bAw==/consulta/52941
 SC,Monte Carlo,prefeitura,4211058,betha,sem-consulta,,,,0,,portal BTpqgEshWc2__pG0wtrQWw==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/BTpqgEshWc2__pG0wtrQWw==/consulta/6357/detalhe/231:357:36971809-357-231
@@ -590,9 +590,9 @@ SC,Passos Maia,prefeitura,4212270,betha,sem-consulta,,,,0,,portal i2m8ed3vZpcPwY
 SC,Paulo Lopes,camara,4212304,betha,coletado,39032,2026-11,12,108,VEREADOR; VEREADOR SUPLENTE,,2026-12-04,https://transparencia.betha.cloud/#/vSUiQlcv-CgJTgdN074vYA==/consulta/39032
 SC,Paulo Lopes,prefeitura,4212304,betha,coletado,28296,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/QMUbRYdH5U6jyd00U97LDw==/consulta/28296
 SC,Pedras Grandes,camara,4212403,betha,coletado,50464,2026-11,12,112,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/y0CjvDvyCx4tPm3pviMNGg==/consulta/50453
-SC,Pedras Grandes,prefeitura,4212403,betha,sem-eleitos,52532,2026-12,12,22,103 - PREFEITO INTERINO; 59 - PREFEITO MUNICIPAL; 60 - VICE-PREFEITO; 61 - VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/jhJmCosyQLFRXYqA70ODqA==/consulta/52523
+SC,Pedras Grandes,prefeitura,4212403,betha,coletado,52532,2026-11,12,2,59 - PREFEITO MUNICIPAL; 60 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/jhJmCosyQLFRXYqA70ODqA==/consulta/52523
 SC,Pescaria Brava,camara,4212650,betha,sem-consulta,,,,0,,portal BUEMkV3YC2Xvx8RoNF9B1A==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/BUEMkV3YC2Xvx8RoNF9B1A==
-SC,Pescaria Brava,prefeitura,4212650,betha,sem-eleitos,68630,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/VdTtUxRt67pKdXg4cZ_WVg==/consulta/68630
+SC,Pescaria Brava,prefeitura,4212650,betha,coletado,68630,2026-11,12,2,PREFEITO; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/VdTtUxRt67pKdXg4cZ_WVg==/consulta/68630
 SC,Petrolândia,camara,4212700,betha,coletado,59171,2026-11,12,109,49 - VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/tbyePJG9YfdkivfRghrg8Q==/consulta/59171
 SC,Petrolândia,prefeitura,4212700,betha,coletado,10166,2026-11,12,25,135 - PREFEITO MUNICIPAL; 136 - VICE PREFEITO; 138 - Prefeito em Exercício.; PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/1ZKp8NxbNREt-jMTMgqDOA==/consulta/10163
 SC,Piratuba,camara,4213104,betha,sem-consulta,,,,0,,portal GkVBjnoUkQDK7CDkyCZSAA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/GkVBjnoUkQDK7CDkyCZSAA==
@@ -604,10 +604,10 @@ SC,Ponte Alta do Norte,prefeitura,4213351,betha,coletado,39964,2026-12,12,22,PRE
 SC,Ponte Serrada,camara,4213401,betha,sem-consulta,,,,0,,portal aqsnpWhFlm0m-15GJtq6sg==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/aqsnpWhFlm0m-15GJtq6sg==
 SC,Ponte Serrada,prefeitura,4213401,betha,coletado,16367,2026-12,12,112,PREFEITO MUNICIPAL-1; VEREADOR-7; VICE-PREFEITO MUNICIPAL-2,,2026-12-04,https://transparencia.betha.cloud/#/j2-AuF8AHSlAe2sY2SR3vA==/consultas/15353
 SC,Porto União,camara,4213609,betha,coletado,38550,2026-12,12,121,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/ajAPHs65BPPSeNRFv96FoQ==/consulta/38550
-SC,Porto União,prefeitura,4213609,betha,sem-eleitos,8462,2027-01,12,22,1 - PREFEITO MUNICIPAL; 2 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/xDBbA63Jo2kmKpxwx5iSsg==/consulta/8462
+SC,Porto União,prefeitura,4213609,betha,coletado,8462,2026-11,12,2,1 - PREFEITO MUNICIPAL; 2 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/xDBbA63Jo2kmKpxwx5iSsg==/consulta/8462
 SC,Pouso Redondo,camara,4213708,betha,coletado,64826,2026-12,12,99,VEREADOR; VEREADOR / PRESIDENTE DA CÂMARA,,2026-12-04,https://transparencia.betha.cloud/#/e-1XQum5RxJ0M17bLEGEQw==/consulta/64826
 SC,Presidente Castello Branco,camara,4213906,betha,coletado,55350,2026-11,12,111,VEREADOR; VEREADOR-68,,2026-12-07,https://transparencia.betha.cloud/#/dH4Xp2ofjD9HTMIFZDC8ng==
-SC,Presidente Castello Branco,prefeitura,4213906,betha,sem-eleitos,55701,2026-11,12,24,PREFEITO MUNICIPAL-70; VEREADOR                      -68; VEREADOR-239; VICE PREFEITO MUNICIPAL-69,,2026-12-07,https://transparencia.betha.cloud/#/hI8zcVDsbUovdk7azp2gxQ==/consulta/55701/detalhe/1117:2208:30150721-2208-1117-032026
+SC,Presidente Castello Branco,prefeitura,4213906,betha,coletado,55701,2026-11,12,2,PREFEITO MUNICIPAL-70; VICE PREFEITO MUNICIPAL-69,,2026-12-07,https://transparencia.betha.cloud/#/hI8zcVDsbUovdk7azp2gxQ==/consulta/55701/detalhe/1117:2208:30150721-2208-1117-032026
 SC,Quilombo,prefeitura,4214201,betha,coletado,49183,2026-11,12,27,PREFEITO MUNICIPAL EM EXERCÍCIO-118; PREFEITO MUNICIPAL-57; VICE-PREFEITO MUNICIPAL-58,,2026-12-04,https://transparencia.betha.cloud/#/FwYynXknZC5Hnn74XdA9KQ==/consulta/49183
 SC,Rancho Queimado,prefeitura,4214300,betha,coletado,271564,2026-12,12,24,1 - PREFEITO MUNICIPAL; 2 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/kEjKkWqcu05Em2eTR8CdSg==/consulta/271564
 SC,Rio Fortuna,camara,4214904,betha,sem-consulta,,,,0,,portal LZhQIiVegkRIGObYanjVgQ==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/LZhQIiVegkRIGObYanjVgQ==
@@ -632,13 +632,13 @@ SC,Schroeder,prefeitura,4217402,betha,coletado,46290,2026-09,12,24,429 - PREFEIT
 SC,Siderópolis,camara,4217600,betha,coletado,20062,2026-11,12,133,PREFEITO MUNICIPAL EM EXERCICIO; PREFEITO MUNICIPAL136; VEREADOR; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/c4BnkBx8phYUcyBpfTlVxg==
 SC,Sombrio,camara,4217709,betha,sem-consulta,,,,0,,portal VNTwR6h60jFBEVioNIigpw==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/VNTwR6h60jFBEVioNIigpw==/consulta/106953
 SC,Sombrio,prefeitura,4217709,betha,sem-consulta,,,,0,,portal VNTwR6h60jFBEVioNIigpw==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/VNTwR6h60jFBEVioNIigpw==/consulta/107007
-SC,São Bernardino,camara,4215752,betha,sem-consulta,,,,0,,link sem código de portal: https://e-gov.betha.com.br/transparencia/01037-173/con_totalfolhapagamento.faces,2026-12-05,https://e-gov.betha.com.br/transparencia/01037-173/con_totalfolhapagamento.faces
+SC,São Bernardino,camara,4215752,betha,coletado,,2026-11,,9,92-VEREADOR,,2026-12-05,https://e-gov.betha.com.br/transparencia/01037-173/con_totalfolhapagamento.faces
 SC,São Bernardino,prefeitura,4215752,betha,coletado,188060,2026-12,12,22,11-PREFEITO MUNICIPAL; 12-VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/UsfCTCO2VLutf6yeHmwrog==/consulta/188060
 SC,São Bonifácio,prefeitura,4215901,betha,sem-consulta,,,,0,,portal 6J7-FunJu5vMLtY45vYUjA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/6J7-FunJu5vMLtY45vYUjA==/consulta/96087
 SC,São Cristóvão do Sul,camara,4216057,betha,coletado,182812,2026-12,12,108,2-2 - VEREADOR,,2026-12-05,https://transparencia.betha.cloud/#/B3hvvcx8A7Ap162OzLWhGA==/consulta/182816
 SC,São Cristóvão do Sul,prefeitura,4216057,betha,coletado,161564,2026-12,12,22,107-107 - VEREADOR; 82-82 - PREFEITO; 83-83 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/2F_Gk0R_up2haic1KcZoWw==/consulta/161567
 SC,São Domingos,camara,4216107,betha,sem-consulta,,,,0,,portal g8LkTTb9DpN2cZ8b8lwhjg==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/g8LkTTb9DpN2cZ8b8lwhjg==/agrupador/134955
-SC,São Domingos,prefeitura,4216107,betha,sem-eleitos,185980,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/WvA6_fmceYUvcltn79IwBw==/consultas/68521
+SC,São Domingos,prefeitura,4216107,betha,coletado,185980,2026-11,12,2,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-05,https://transparencia.betha.cloud/#/WvA6_fmceYUvcltn79IwBw==/consultas/68521
 SC,São Joaquim,camara,4216503,betha,coletado,309430,2026-11,12,120,PRESIDENTE CÂMARA; VEREADOR; VEREADOR - REC. SECRETÁRIO DE ÓBRAS,,2026-12-04,https://transparencia.betha.cloud/#/8TgwtCy-iM3PurU86CP-Sw==/consulta/309430
 SC,São Joaquim,prefeitura,4216503,betha,coletado,114177,2026-11,12,24,4-1 PREFEITO MUNICIPAL ; 4-2 VICE-PREFEITO ; 4-38 PREFEITO EXERCICIO ; PREFEITO EM EXERCICIO_1; PREFEITO MUNICIPAL            _1; VICE-PREFEITO                 _1,,2026-12-05,https://transparencia.betha.cloud/#/ASTAfe9R6DnENcGTcQcJuQ==/consulta/114177
 SC,São José do Cerrito,camara,4216800,betha,coletado,10323,2026-11,12,132,PREFEITO; VEREADOR; VEREADOR SUPLENTE; VICE PREFEITO; VICE-PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/jIV0QwNX7LNzge_mvahjQg==/consulta/10870
@@ -723,7 +723,7 @@ SP,Jardinópolis,camara,3525102,betha,coletado,413997,2026-11,12,156,PRESIDENTE 
 SP,Jardinópolis,prefeitura,3525102,betha,coletado,194548,2026-11,12,18,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-04,https://transparencia.betha.cloud/#/D6_hWyWpyF0o_Y78sbsHwQ==/consulta/194548
 SP,Macaubal,camara,3528106,betha,sem-consulta,,,,0,,portal Zys65RmdQY8t9GLvOt7k5Q==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/Zys65RmdQY8t9GLvOt7k5Q==
 SP,Mirante do Paranapanema,camara,3530201,betha,coletado,67289,2026-12,12,99,Presidente da Camara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/4g-bPlSqfCc2jVqkKAqarA==/consulta/67280
-SP,Mirante do Paranapanema,prefeitura,3530201,betha,sem-eleitos,28636,2026-12,12,22,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/VIZSIrcok2t1cTKFbvkf5Q==/consulta/28636
+SP,Mirante do Paranapanema,prefeitura,3530201,betha,coletado,28636,2026-11,12,2,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/VIZSIrcok2t1cTKFbvkf5Q==/consulta/28636
 SP,Natividade da Serra,camara,3532306,betha,coletado,191189,2026-12,12,96,VEREADOR,,2026-12-04,https://transparencia.betha.cloud/#/UxeVq7iVkveMYhVzsFEFmQ==/consulta/191189
 SP,Natividade da Serra,prefeitura,3532306,betha,coletado,193138,2026-11,12,24,PREFEITO MUNICIPAL; VICE - PREFEITO,,2026-12-04,https://transparencia.betha.cloud/#/fY4BSLgbvDgBWd4OdJ__EQ==/consulta/193138
 SP,Nhandeara,camara,3532603,betha,coletado,313415,2026-11,12,107,1 - VEREADOR; 2 - PRESIDENTE DA CAMARA,,2026-12-05,https://transparencia.betha.cloud/#/8kr_NjPGutb5F1chLegWfw==/consultas/83433
@@ -747,7 +747,7 @@ SP,São José do Barreiro,camara,3549607,betha,coletado,413936,2026-11,12,107,Pr
 SP,São José do Barreiro,prefeitura,3549607,betha,sem-consulta,,,,0,,link sem código de portal: https://e-gov.betha.com.br/transparencia/01037-172/con_servidoresefetivos.faces,2026-12-07,https://e-gov.betha.com.br/transparencia/01037-172/con_servidoresefetivos.faces
 SP,São Luiz do Paraitinga,camara,3550001,betha,coletado,314364,2026-11,12,96,Presidente da Câmara; Vereador,,2026-12-04,https://transparencia.betha.cloud/#/xBDUapYTe4vYPwogw5mn3w==/consulta/314364
 SP,São Simão,prefeitura,3550902,betha,coletado,395973,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-07,https://transparencia.betha.cloud/#/G66rbFOVG8vuaIVm6yVlGA==
-SP,Taquaral,camara,3553658,betha,sem-eleitos,300180,2026-11,12,108,Presidente da Camara; Vereador,,2026-12-05,https://transparencia.betha.cloud/#/TOPyIeCimaDP77q-StlIUQ==
+SP,Taquaral,camara,3553658,betha,coletado,300180,2026-11,12,9,Presidente da Camara; Vereador,,2026-12-05,https://transparencia.betha.cloud/#/TOPyIeCimaDP77q-StlIUQ==
 SP,Taquaral,prefeitura,3553658,betha,coletado,406088,2026-11,12,132,Prefeito; Presidente da Camara; Vereador; Vice-prefeito,,2026-12-04,https://transparencia.betha.cloud/#/xQtWoJAi5yuRqRBm515eFw==/consulta/230638
 SP,Terra Roxa,camara,3554409,betha,sem-consulta,,,,0,,portal CQp-FdohIG4IVj7DCvC2hA==: nenhuma consulta de remuneração com cargo e valor,2026-12-05,https://transparencia.betha.cloud/#/CQp-FdohIG4IVj7DCvC2hA==
 SP,Terra Roxa,prefeitura,3554409,betha,coletado,164178,2026-11,12,24,0125 - PREFEITO MUNICIPAL; 0175 - VICE-PREFEITO,,2026-12-05,https://transparencia.betha.cloud/#/Ym-VL8iiUA8thWA6Hx39kw==/consulta/164178

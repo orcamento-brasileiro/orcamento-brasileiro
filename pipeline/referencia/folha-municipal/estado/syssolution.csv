@@ -1,9 +1,7 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
 MG,Felixlândia,camara,3125705,syssolution,coletado,https://cmfelixlandia.mg.gov.br/transparencia/1790921346,2026-10,12,99,VEREADOR; VEREADOR-PRESIDENTE,,2026-12-06,https://cmfelixlandia.mg.gov.br/transparencia/1790921346
 MG,Presidente Juscelino,camara,3153202,syssolution,coletado,https://cmpresidentejuscelino.mg.gov.br/transparencia/2788221432,2026-08,12,108,VEREADOR,,2026-12-06,https://cmpresidentejuscelino.mg.gov.br/transparencia/2788221432
-SP,Caconde,camara,3508702,syssolution,erro,,,,0,,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://app.caconde.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA
-Call log:
-  - navigating to ""https://app.caconde.sp.gov.br/transparencia/010000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA"", wa",2026-12-06,https://app.caconde.sp.gov.br/transparencia/010000/
+SP,Caconde,camara,3508702,syssolution,coletado,,2025-06,,8,VEREADOR; VEREADOR VEREADOR,,2026-12-06,https://app.caconde.sp.gov.br/transparencia/010000/
 SP,Caconde,prefeitura,3508702,syssolution,erro,,,,0,,"Error: Page.goto: net::ERR_CONNECTION_TIMED_OUT at https://app.caconde.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA
 Call log:
   - navigating to ""https://app.caconde.sp.gov.br/transparencia/020000/#/transparencia/folha-pagamento/pesquisa/1/12/2026/FOLHA"", wa",2026-12-06,https://app.caconde.sp.gov.br/transparencia/020000/

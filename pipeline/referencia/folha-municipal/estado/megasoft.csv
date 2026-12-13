@@ -106,7 +106,7 @@ TO,Goianorte,prefeitura,1708304,megasoft,coletado,goianorte,2026-11,12,23,PREFEI
 TO,Guaraí,camara,1709302,megasoft,coletado,camaraguarai,2026-11,12,135,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://camaraguarai.megasofttransparencia.com.br/
 TO,Guaraí,prefeitura,1709302,megasoft,coletado,guarai,2026-11,12,12,PREFEITO(A),,2026-12-05,https://guarai.to.gov.br/transparencia/principal/recursos-humanos-e-diarias/
 TO,Itacajá,camara,1710508,megasoft,coletado,camaraitacaja,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR (A),,2026-12-05,https://camaraitacaja.megasofttransparencia.com.br/
-TO,Itacajá,prefeitura,1710508,megasoft,sem-consulta,,,,0,,o portal citado é de outro órgão (itacaja é de Prefeitura de Implantacao),2026-12-05,https://transparencia.itacaja.to.gov.br/transparencia/servidor/folhaMensal
+TO,Itacajá,prefeitura,1710508,megasoft,coletado,,2026-10,,2,PREFEITA MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://transparencia.itacaja.to.gov.br/transparencia/servidor/folhaMensal
 TO,Itaguatins,prefeitura,1710706,megasoft,coletado,itaguatins,2026-11,11,18,PREFEITO; VICE - PREFEITO,,2026-12-05,https://itaguatins.megasofttransparencia.com.br/
 TO,Itapiratins,camara,1710904,megasoft,coletado,camaraitapiratins,2026-11,12,108,VEREADOR (A),,2026-12-06,https://camaraitapiratins.megasofttransparencia.com.br/orgaos-e-servidores/servidor
 TO,Itaporã do Tocantins,camara,1711100,megasoft,sem-consulta,,,,0,,megasoft: nenhum mês com folha paga,2026-12-05,https://camaraitaporadotocantins.megasofttransparencia.com.br/
@@ -115,7 +115,7 @@ TO,Lagoa da Confusão,camara,1711902,megasoft,coletado,camaralagoadaconfusao,202
 TO,Lavandeira,camara,1712157,megasoft,coletado,camaralavandeira,2026-10,12,108,PRESIDENTE DA CÂMARA MUNICIPAL; VEREADOR,,2026-12-05,https://lavandeira.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Lavandeira,prefeitura,1712157,megasoft,coletado,lavandeira,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://lavandeira.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Lizarda,prefeitura,1712405,megasoft,coletado,lizarda,2026-11,12,24,PREFEITO MUNICIPAL 1010001; VICE PREFEITO 1010002,,2026-12-05,https://lizarda.megasofttransparencia.com.br/
-TO,Luzinópolis,prefeitura,1712454,megasoft,sem-consulta,,,,0,,nenhum portal Megasoft do órgão,2026-12-05,https://luzinopolis.megasofttransparencia.com.br/
+TO,Luzinópolis,prefeitura,1712454,megasoft,coletado,,2026-09,,2,PREFEITO; VICE PREFEITO,,2026-12-05,https://luzinopolis.megasofttransparencia.com.br/
 TO,Marianópolis do Tocantins,camara,1712504,megasoft,coletado,marianopolisdotocantins,2026-11,11,99,VEREADOR; VEREADOR/1º SECRETARIO; VEREADOR/2º SECRETARIO; VEREADOR/PRESIDENTE; VEREADOR/TESOUREIRO; VEREADOR/VICE-PRESIDENTE,,2026-12-06,https://marianopolisdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?codigoDoOrgao=1
 TO,Marianópolis do Tocantins,prefeitura,1712504,megasoft,coletado,marianopolisdotocantins,2026-11,12,23,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-06,https://marianopolisdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor
 TO,Maurilândia do Tocantins,camara,1712801,megasoft,coletado,camaramaurilandiadotocantins,2026-11,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://www.maurilandiadotocantins.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores
@@ -163,7 +163,7 @@ TO,Taguatinga,camara,1720903,megasoft,coletado,camarataguatinga,2026-11,12,108,V
 TO,Taguatinga,prefeitura,1720903,megasoft,coletado,taguatinga,2026-10,12,24,PREFEITO (34); VICE-PREFEITO (27),,2026-12-05,https://taguatinga.to.gov.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Taipas do Tocantins,camara,1720937,megasoft,coletado,camarataipasdotocantins,2026-11,12,108,VEREADOR,,2026-12-05,https://taipasdotocantins.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Taipas do Tocantins,prefeitura,1720937,megasoft,coletado,taipasdotocantins,2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://taipasdotocantins.megasofttransparencia.com.br/orgaos-e-servidores/servidor?ano=2026&mes=04
-TO,Talismã,prefeitura,1720978,megasoft,sem-consulta,,,,0,,nenhum portal Megasoft do órgão,2026-12-05,https://talisma.megasofttransparencia.com.br/
+TO,Talismã,prefeitura,1720978,megasoft,coletado,,2026-10,,2,PREFEITO; VICE PREFEITO,,2026-12-05,https://talisma.megasofttransparencia.com.br/
 TO,Tocantinópolis,camara,1721208,megasoft,coletado,camaratocantinopolis,2026-11,12,133,PRESIDENTE DA CÂMARA; VEREADOR,,2026-12-06,https://tocantinopolis.to.leg.br/transparencia/gestao-de-pessoas/folha-pagamento-membros-servidores
 TO,Tocantínia,camara,1721109,megasoft,coletado,camaratocantinia,2026-11,12,108,Presidente da Câmara; Vereador,,2026-12-05,https://tocantinia.to.leg.br/transparencia/recursos-humanos/relacao-nominal-de-servidores-com-seus-devidos-salarios-data-de-admissao
 TO,Tocantínia,prefeitura,1721109,megasoft,sem-consulta,,,,0,,megasoft: nenhum mês com folha paga,2026-12-05,https://tocantinia.megasofttransparencia.com.br/

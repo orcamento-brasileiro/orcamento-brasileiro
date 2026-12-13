@@ -806,6 +806,17 @@ def monta(ibge):
 
 
 LEGENDA_MAX = 2200
+UF_NOME = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal",
+           "ES": "Espírito Santo", "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul",
+           "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba", "PR": "Paraná", "PE": "Pernambuco", "PI": "Piauí",
+           "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte", "RS": "Rio Grande do Sul", "RO": "Rondônia", "RR": "Roraima",
+           "SC": "Santa Catarina", "SP": "São Paulo", "SE": "Sergipe", "TO": "Tocantins"}
+
+
+def hashtags(nome, uf):
+    """A da cidade, a do estado (12/12: pedido dele; some quando é igual, como em São Paulo e Rio) e as fixas."""
+    tags = list(dict.fromkeys(["#" + slug(nome).replace("-", ""), "#" + slug(UF_NOME[uf]).replace("-", "")]))
+    return " ".join(tags + ["#suacidade", "#orcamentopublico", "#dinheiropublico", "#prefeitura", "#transparencia"])
 
 
 def legendas(pasta, d, F, tem):
@@ -814,7 +825,7 @@ def legendas(pasta, d, F, tem):
     nome, ano = d["nome"], d["ano"]
     de_nome = ("do " if nome in DO else "de ") + nome
     txt = {f.id: " ".join(t[1] for t in f.trechos) for f in F}
-    tag = "#" + slug(nome).replace("-", "")
+    hs = hashtags(nome, d["uf"])
     linhas = [f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}? 🏙️", ""]
     for fid in ("b", "r", "c", "d", "e", "f", "g"):
         if fid in txt:
@@ -825,7 +836,7 @@ def legendas(pasta, d, F, tem):
                "🔎 Os números da sua cidade: orcamentobrasileiro.com.br", "",
                "📍 Segue a página para ver os números da sua cidade.", "",
                "Dinheiro público é de todos. A gente mostra para onde ele vai.", "",
-               f"{tag} #suacidade #orcamentopublico #dinheiropublico #prefeitura #transparencia"]
+               hs]
     # O Instagram recusa legenda com mais de 2.200 caracteres (Salvador, 12/12/2026: 2.289). Se passar, tira as frases
     # do fim do vídeo (prefeito, emendas, dívida), uma a uma; o vídeo continua com elas.
     for fid in ("g", "f", "e"):
@@ -839,10 +850,10 @@ def legendas(pasta, d, F, tem):
         raise SystemExit(f"legenda com {len(legenda)} caracteres; o Instagram aceita {LEGENDA_MAX}")
     (pasta / "legenda.txt").write_text(legenda + "\n")
     desc = (legenda.replace("📍 Segue a página para ver os números da sua cidade.", "📍 Se inscreve no canal para ver os números da sua cidade.")
-            .replace(tag + " #suacidade", "#Shorts " + tag + " #suacidade"))
+            .replace(hs, "#Shorts " + hs))
     (pasta / "youtube.json").write_text(json.dumps({
         "titulo": f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}?"[:100], "descricao": desc,
-        "tags": [nome, f"prefeitura {de_nome}", "orçamento público", "dinheiro público", "Sua Cidade"]}, ensure_ascii=False, indent=1))
+        "tags": list(dict.fromkeys([nome, f"prefeitura {de_nome}", UF_NOME[d["uf"]], "orçamento público", "dinheiro público", "Sua Cidade"]))}, ensure_ascii=False, indent=1))
 
 
 def audio(pasta, respiros=(("r", 1.0),)):

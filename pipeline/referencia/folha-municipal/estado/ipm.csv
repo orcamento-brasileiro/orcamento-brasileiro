@@ -192,12 +192,8 @@ PR,Ouro Verde do Oeste,camara,4117453,ipm,erro,,,,0,,"RuntimeError: não consegu
 Call log:
   - navigating to ""https://camaraouroverdedooeste.atende.net/transparencia/item/relacao-f",2026-12-05,https://camaraouroverdedooeste.atende.net/transparencia/grupo/pessoal
 PR,Ouro Verde do Oeste,prefeitura,4117453,ipm,sem-consulta,,,,0,,link fora do *.atende.net (www.ouroverdedooeste.pr.gov.br); tratar à parte,2026-12-10,https://www.ouroverdedooeste.pr.gov.br/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Paranaguá,camara,4118204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaraparanagua.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://camaraparanagua.atende.net/transparencia/item/relacao-funcionario-x-s",2026-12-05,https://camaraparanagua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
-PR,Paranaguá,prefeitura,4118204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://paranagua.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://paranagua.atende.net/transparencia/item/relacao-funcionario-x-salario"", wai",2026-12-05,https://paranagua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Paranaguá,camara,4118204,ipm,coletado,,2026-11,,21,Vereador,,2026-12-05,https://camaraparanagua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
+PR,Paranaguá,prefeitura,4118204,ipm,coletado,,2026-11,,2,Prefeito Municipal; Vice Prefeito,,2026-12-05,https://paranagua.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 PR,Paranavaí,camara,4118402,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://camaraparanavai.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaraparanavai.atende.net/transparencia/item/relacao-funcionario-x-s",2026-12-05,https://camaraparanavai.atende.net/transparencia/item/detalhamento-de-despesas-com-pessoal#conteudo

@@ -27,7 +27,7 @@ GO,Aparecida de Goiânia,prefeitura,5201405,nucleogov,coletado,sgservidores,2026
 GO,Aparecida do Rio Doce,camara,5201454,nucleogov,coletado,servidores_cnt,2026-11,12,108,VEREADOR,,2026-12-05,https://acessoainformacao.aparecidadoriodoce.go.leg.br/cidadao/transparencia/servidores_cnt
 GO,Aparecida do Rio Doce,prefeitura,5201454,nucleogov,coletado,servidores_cnt,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://acessoainformacao.aparecidadoriodoce.go.gov.br/cidadao/transparencia/padraoremuneratorio
 GO,Aporé,camara,5201504,nucleogov,coletado,servidores_cnt,2026-11,10,82,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://acessoainformacao.apore.go.leg.br/cidadao/transparencia/servidores_cnt
-GO,Aporé,prefeitura,5201504,nucleogov,sem-eleitos,sgservidores,2022-01,11,22,PREFEITO MUNICIPAL 1-1; VICE PREFEITO 1-1,,2026-12-06,https://acessoainformacao.apore.go.gov.br/cidadao/transparencia/servidores_cnt
+GO,Aporé,prefeitura,5201504,nucleogov,coletado,sgservidores,2022-01,11,2,PREFEITO MUNICIPAL 1-1; VICE PREFEITO 1-1,,2026-12-06,https://acessoainformacao.apore.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Aragarças,camara,5201702,nucleogov,coletado,megasoft,2026-11,12,132,Presidente da Câmara; VEREADOR,,2026-12-05,https://acessoainformacao.aragarcas.go.leg.br/cidadao/transparencia/mgservidores
 GO,Aragarças,prefeitura,5201702,nucleogov,coletado,megasoft,2026-11,12,12,VICE PREFEITO,,2026-12-05,https://acessoainformacao.aragarcas.go.gov.br/cidadao/transparencia/mgservidores
 GO,Aragoiânia,camara,5201801,nucleogov,coletado,megasoft,2026-11,12,108,VEREADOR,,2026-12-05,https://acessoainformacao.aragoiania.go.leg.br/cidadao/transparencia/mgservidores
@@ -45,7 +45,7 @@ GO,Avelinópolis,camara,5202809,nucleogov,coletado,megasoft,2026-11,12,108,PRESI
 GO,Avelinópolis,prefeitura,5202809,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://acessoainformacao.avelinopolis.go.gov.br/cidadao/transparencia/mgservidores
 GO,Baliza,camara,5203104,nucleogov,coletado,megasoft,2026-11,12,96,VEREADOR,,2026-12-05,https://acessoainformacao.baliza.go.leg.br/cidadao/transparencia/mgservidores
 GO,Baliza,prefeitura,5203104,nucleogov,coletado,megasoft,2026-11,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://acessoainformacao.baliza.go.gov.br/cidadao/transparencia/mgservidores
-GO,Barro Alto,camara,5203203,nucleogov,sem-consulta,,,,0,,https://acessoainformacao.barroalto.go.leg.br/api não é a API da Núcleo Gov (resposta não é JSON),2026-12-05,https://acessoainformacao.barroalto.go.leg.br/cidadao/transparencia/mgservidores
+GO,Barro Alto,camara,5203203,nucleogov,coletado,,2026-11,,9,Presidente da Câmara; VEREADOR,,2026-12-05,https://acessoainformacao.barroalto.go.leg.br/cidadao/transparencia/mgservidores
 GO,Barro Alto,prefeitura,5203203,nucleogov,coletado,servidores_cnt,2026-09,11,22,PREFEITO; VICE-PREFEITO,,2026-12-05,https://acessoainformacao.barroalto.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Bela Vista de Goiás,camara,5203302,nucleogov,coletado,megasoft,2026-11,12,156,VEREADOR(A),,2026-12-05,https://acessoainformacao.belavistadegoias.go.leg.br/cidadao/transparencia/mgservidores
 GO,Bela Vista de Goiás,prefeitura,5203302,nucleogov,coletado,megasoft,2026-11,12,24,Prefeito (a) Municipal; Vice-Prefeito,,2026-12-05,https://acessoainformacao.belavista.go.gov.br/cidadao/transparencia/mgservidores
@@ -354,7 +354,7 @@ GO,Santa Rita do Novo Destino,prefeitura,5219456,nucleogov,coletado,megasoft,202
 GO,Santa Rosa de Goiás,camara,5219506,nucleogov,coletado,servidores_cnt,2026-07,11,99,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-05,https://acessoainformacao.santarosadegoias.go.leg.br/transparencia/servidores_cnt
 GO,Santa Rosa de Goiás,prefeitura,5219506,nucleogov,coletado,servidores_cnt,2026-11,12,24,PREFEITO(A); VICE- PREFEITO,,2026-12-05,https://acessoainformacao.santarosa.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Santa Tereza de Goiás,camara,5219605,nucleogov,coletado,servidores_cnt,2026-10,11,99,VEREADOR,,2026-12-05,https://acessoainformacao.santaterezadegoias.go.leg.br/cidadao/transparencia/servidores_sgp
-GO,Santa Tereza de Goiás,prefeitura,5219605,nucleogov,sem-consulta,,,,0,,"a API do portal não tem folha (nem Megasoft, nem servidores_cnt, servidores_frl ou sgservidores); a folha deve estar em outro sistema",2026-12-05,https://acessoainformacao.santatereza.go.gov.br/cidadao/transparencia/servidores_sgp
+GO,Santa Tereza de Goiás,prefeitura,5219605,nucleogov,coletado,,2026-09,,2,PREFEITO(A); VICE-PREFEITO(A),,2026-12-05,https://acessoainformacao.santatereza.go.gov.br/cidadao/transparencia/servidores_sgp
 GO,Santa Terezinha de Goiás,camara,5219704,nucleogov,coletado,servidores_cnt,2026-08,12,108,VEREADOR,,2026-12-07,https://acessoainformacao.camarasantaterezinha.go.gov.br/cidadao/transparencia/servidores_cnt
 GO,Santa Terezinha de Goiás,prefeitura,5219704,nucleogov,coletado,sgservidores,2024-07,8,16,PREFEITO; VICE PREFEITO A-1,,2026-12-07,https://acessoainformacao.santaterezinhadegoias.go.gov.br/cidadao/transparencia/servidores_cnt?_ga=2.217197206.1005580400.1779360808-2068198958.1755393081
 GO,Santo Antônio da Barra,camara,5219712,nucleogov,coletado,megasoft,2026-11,12,106,VEREADOR,,2026-12-05,http://acessoainformacao.santoantoniodabarra.go.leg.br/cidadao/transparencia/mgservidores

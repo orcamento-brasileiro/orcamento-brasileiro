@@ -1,11 +1,11 @@
 uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
-CE,Acarape,prefeitura,2300150,assesi,sem-consulta,,,,0,,"portal Assesi (modelo antigo): a folha não mostra valores, só nome, cargo e setor",2026-12-04,https://www.acarape.ce.gov.br/recursoshumanos.php?id=11220&MES=03FN&ANO=2026
+CE,Acarape,prefeitura,2300150,assesi,coletado,,2025-09,,2,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.acarape.ce.gov.br/recursoshumanos.php?id=11220&MES=03FN&ANO=2026
 CE,Acaraú,prefeitura,2300200,assesi,coletado,https://www.acarau.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO; VICE PREFEITO(A),,2026-12-04,https://www.acarau.ce.gov.br/recursoshumanos.php
 CE,Acopiara,prefeitura,2300309,assesi,coletado,https://www.acopiara.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://www.acopiara.ce.gov.br/folhadepagamento.php
 CE,Aiuaba,camara,2300408,assesi,coletado,https://www.cmaiuaba.ce.gov.br/recursoshumanos (novo),2026-10,12,120,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://www.cmaiuaba.ce.gov.br/folhadepagamento.php
 CE,Aiuaba,prefeitura,2300408,assesi,coletado,https://www.aiuaba.ce.gov.br/recursoshumanos.php (antigo),2026-09,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://www.aiuaba.ce.gov.br/folhadepagamento.php
 CE,Altaneira,camara,2300606,assesi,coletado,https://altaneira.ce.leg.br/recursoshumanos (novo),2026-09,12,117,VEREADOR; VEREADOR PRESIDENTE,,2026-12-04,https://altaneira.ce.leg.br/recursoshumanos
-CE,Altaneira,prefeitura,2300606,assesi,sem-consulta,,,,0,,"portal Assesi (modelo antigo): a folha não mostra valores, só nome, cargo e setor",2026-12-04,https://www.altaneira.ce.gov.br/folhadepagamento.php
+CE,Altaneira,prefeitura,2300606,assesi,coletado,,2026-10,,2,PREFEITO(A) MUNICIPAL; VICE-PREFEITO(A),,2026-12-04,https://www.altaneira.ce.gov.br/folhadepagamento.php
 CE,Alto Santo,prefeitura,2300705,assesi,coletado,https://altosanto.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITA,,2026-12-04,https://altosanto.ce.gov.br/recursoshumanos.php
 CE,Amontada,prefeitura,2300754,assesi,coletado,https://www.amontada.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://www.amontada.ce.gov.br/acessoainformacao.php
 CE,Apuiarés,camara,2300903,assesi,coletado,https://www.camaraapuiares.ce.gov.br/recursoshumanos (novo),2026-03,12,121,EADOR PRESIDENTE 111; EADOR(A) 111; EADOR(A) PRESIDENTE 111,,2026-12-04,https://www.camaraapuiares.ce.gov.br/folhadepagamento.php
@@ -53,7 +53,7 @@ CE,Frecheirinha,prefeitura,2304509,assesi,sem-consulta,,,,0,,"portal Assesi (mod
 CE,General Sampaio,camara,2304608,assesi,coletado,https://camarageneralsampaio.ce.gov.br/recursoshumanos (novo),2026-07,12,108,PRESIDENTE DA CAMARA; VEREADOR (A),,2026-12-04,https://camarageneralsampaio.ce.gov.br/recursoshumanos/1217364_05_2026_FN_
 CE,General Sampaio,prefeitura,2304608,assesi,coletado,https://www.generalsampaio.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.generalsampaio.ce.gov.br/recursoshumanos.php
 CE,Granja,camara,2304707,assesi,coletado,https://camaragranja.ce.gov.br/recursoshumanos (novo),2026-11,12,180,VEREADOR,,2026-12-05,https://camaragranja.ce.gov.br/
-CE,Granja,prefeitura,2304707,assesi,sem-eleitos,https://www.granja.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,0,,,2026-12-04,www.granja.ce.gov.br/folhadepagamento.php
+CE,Granja,prefeitura,2304707,assesi,coletado,https://www.granja.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,1,VICE-PREFEITO MUNICIPAL,,2026-12-04,www.granja.ce.gov.br/folhadepagamento.php
 CE,Granjeiro,camara,2304806,assesi,coletado,https://www.camaragranjeiro.ce.gov.br/recursoshumanos (novo),2026-05,12,108,VEREADOR,,2026-12-04,https://www.camaragranjeiro.ce.gov.br/folhadepagamento.php
 CE,Granjeiro,prefeitura,2304806,assesi,coletado,https://www.granjeiro.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://www.granjeiro.ce.gov.br/folhadepagamento.php
 CE,Graça,prefeitura,2304657,assesi,sem-consulta,,,,0,,"portal Assesi (modelo antigo): a folha não mostra valores, só nome, cargo e setor",2026-12-05,https://graca.ce.gov.br/

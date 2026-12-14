@@ -91,6 +91,12 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
   (sem CapSolver e sem injetar token), de preferência com o Cloud Browser. No teste, Aurora e Balneário Arroio do
   Silva coletaram com 0 "atividade incomum"; os erros que sobraram foram "não carregou" (proxy/portal). É o caminho
   que deve virar o padrão.
+- **TCE-MA (14/12/2026), robô `tcema`:** o painel público "Contas de Gestão" do TCE-MA (Metabase,
+  `metabase.apps.tcema.tc.br`) tem a folha que as prefeituras e Câmaras do MA mandam ao tribunal, com nome, cargo e
+  remuneração bruta (sem líquido). A API pública do painel responde por GET com filtros de ente e cargo (busca por
+  trecho: "PREFEIT", "VEREAD"). Só 2025 e 2026, um painel por ano: o de 2027 precisa entrar em `PAINEIS` no robô.
+  Ligado aos órgãos do MA que nenhum outro robô coletava (empresa `tcema` no `orgaos.csv`, troca em
+  `correcoes.csv`). O painel de 2025 às vezes demora minutos; se ele não responder, o robô fica com os meses de 2026.
 
 ## Centi: Bright Data resolve o hCaptcha (11/12/2026)
 

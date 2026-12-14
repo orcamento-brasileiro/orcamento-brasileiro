@@ -2254,13 +2254,13 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 5200258,GO,Águas Lindas de Goiás,camara,5642,True,True,megasoft,correção,https://camaraaguaslindasdegoias.megasofttransparencia.com.br/orgaos-e-servidores/servidor,https://camaradeaguaslindas.go.gov.br/
 5200258,GO,Águas Lindas de Goiás,prefeitura,73,True,True,nucleogov,assinatura,https://acessoainformacao.aguaslindasdegoias.go.gov.br/cidadao/transparencia/sgservidores,https://aguaslindasdegoias.go.gov.br/
 2100105,MA,Afonso Cunha,camara,5608,True,False,outra:siganet.net.br,correção,https://transparencia.camaradeafonsocunha.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,https://www.camaradeafonsocunha.ma.gov.br/
-2100105,MA,Afonso Cunha,prefeitura,39,True,True,maximizegov,correção,https://www.afonsocunha.ma.gov.br/transparencia/servidores/remuneracao,https://www.afonsocunha.ma.gov.br/
+2100105,MA,Afonso Cunha,prefeitura,39,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Afonso%20Cunha,https://www.afonsocunha.ma.gov.br/
 2100204,MA,Alcântara,camara,5665,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=b3a0cecd330c1d9730297ea4ac086f9d0ccd28cd&periodo=4-2026,https://cmalcantara.ma.gov.br/
 2100204,MA,Alcântara,prefeitura,96,False,False,outra:webservicesistemas.com.br,correção,https://alcantara.ma.gov.br/transparencia,https://alcantara.ma.gov.br/
 2100303,MA,Aldeias Altas,camara,5670,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210030309/foff/listar-por/funcionarios/202604,https://www.cmaldeiasaltas.ma.gov.br/
-2100303,MA,Aldeias Altas,prefeitura,,,,governo-transparente,correção,https://aldeiasaltas.ma.gov.br/portal-transparencia,https://aldeiasaltas.ma.gov.br/
+2100303,MA,Aldeias Altas,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Aldeias%20Altas,https://aldeiasaltas.ma.gov.br/
 2100402,MA,Altamira do Maranhão,camara,,,,outra:inforfolha.com.br,correção,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=4b74869a-7ffe-4dfa-890e-3c5c0439cc99,
-2100402,MA,Altamira do Maranhão,prefeitura,135,False,False,outra:webservicesistemas.com.br,correção,https://altamira.ma.gov.br/transparencia,https://altamira.ma.gov.br/
+2100402,MA,Altamira do Maranhão,prefeitura,135,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Altamira%20do%20Maranh%C3%A3o,https://altamira.ma.gov.br/
 2100436,MA,Alto Alegre do Maranhão,camara,5713,True,True,assesi,correção,https://cmaltoalegredomaranhao.ma.gov.br/recursoshumanos,https://cmaltoalegredomaranhao.ma.gov.br/
 2100436,MA,Alto Alegre do Maranhão,prefeitura,144,True,True,outra:inforfolha.com.br,endereço,http://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=42e430cf-8f97-4bc3-a85f-6cc4d60fef0c,https://altoalegredomaranhao.ma.gov.br/
 2100477,MA,Alto Alegre do Pindaré,camara,5714,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=b3566aa2fe2c094bd45189bde58f837dbcf8ab86&periodo=8-2025,https://cmaltoalegredopindare.ma.gov.br/
@@ -2274,16 +2274,16 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2100709,MA,Anajatuba,camara,5784,True,True,outra:inforfolha.com.br,endereço,http://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=e7616fe7-af8c-49a7-bff1-150e635c82e2,https://www.cmanajatuba.ma.gov.br/
 2100709,MA,Anajatuba,prefeitura,215,True,True,assesi,assinatura,https://www.anajatuba.ma.gov.br/recursoshumanos,https://www.anajatuba.ma.gov.br/
 2100808,MA,Anapurus,camara,5791,True,True,outra:siganet.net.br,correção,https://transparencia.cmanapurus.ma.gov.br/acessoInformacao/folha/folha,https://www.cmanapurus.ma.gov.br/
-2100808,MA,Anapurus,prefeitura,222,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-anapurus,https://anapurus.ma.gov.br/
+2100808,MA,Anapurus,prefeitura,222,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Anapurus,https://anapurus.ma.gov.br/
 2100832,MA,Apicum-Açu,camara,,,,outra:administracaopublica.com.br,correção,https://cmapicumacu.ma.gov.br/,https://cmapicumacu.ma.gov.br/
-2100832,MA,Apicum-Açu,prefeitura,280,False,False,outra:webservicesistemas.com.br,correção,https://apicumacu.ma.gov.br/transparencia,https://apicumacu.ma.gov.br/
+2100832,MA,Apicum-Açu,prefeitura,280,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Apicum-A%C3%A7u,https://apicumacu.ma.gov.br/
 2100873,MA,Araguanã,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmaraguana.ma.gov.br/acessoInformacao/folha/folha,https://cmaraguana.ma.gov.br/
 2100873,MA,Araguanã,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.araguana.ma.gov.br/acessoInformacao/folha/folha,https://araguana.ma.gov.br/
 2100907,MA,Araioses,camara,5891,True,True,assesi,assinatura,https://cmaraioses.ma.gov.br/recursoshumanos,https://cmaraioses.ma.gov.br/
-2100907,MA,Araioses,prefeitura,322,False,False,outra:administracaopublica.com.br,correção,https://www.administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=5c136c3f734f2803458fab83d854303a7504735d,https://www.araioses.ma.gov.br/
+2100907,MA,Araioses,prefeitura,322,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Araioses,https://www.araioses.ma.gov.br/
 2100956,MA,Arame,camara,5895,True,True,funcionariosma,correção,https://cmarame.ma.gov.br/funcionarios,https://cmarame.ma.gov.br/
 2100956,MA,Arame,prefeitura,326,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=6d02764e-be63-4b08-a901-1400b0ecbc83,https://arame.ma.gov.br/
-2101004,MA,Arari,camara,5915,True,True,outra:webservicesistemas.com.br,correção,https://cmarari.ma.gov.br/transparencia,https://cmarari.ma.gov.br/
+2101004,MA,Arari,camara,5915,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Arari,https://cmarari.ma.gov.br/
 2101004,MA,Arari,prefeitura,346,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=87454fa86e6ac8d393138b77f02107fd964b0a99,https://arari.ma.gov.br/
 2101103,MA,Axixá,camara,6012,True,True,laravelpessoal,correção,https://cmaxixa.ma.gov.br/transparencia/pessoal/folha-pagamento,https://cmaxixa.ma.gov.br/home
 2101103,MA,Axixá,prefeitura,443,True,True,laravelpessoal,correção,https://axixa.ma.gov.br/transparencia/pessoal/folha-pagamento,https://axixa.ma.gov.br/home
@@ -2295,73 +2295,73 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2101251,MA,Bacabeira,prefeitura,447,False,False,outra:webservicesistemas.com.br,correção,https://bacabeira.ma.gov.br/transparencia,https://bacabeira.ma.gov.br/
 2101301,MA,Bacuri,camara,,,,outra:solucoespublicas.com,correção,https://www.cmbacuri.ma.gov.br/transparencia,https://www.cmbacuri.ma.gov.br/
 2101301,MA,Bacuri,prefeitura,448,True,True,assesi,assinatura,https://www.bacuri.ma.gov.br/recursoshumanos,https://www.bacuri.ma.gov.br/
-2101350,MA,Bacurituba,camara,6018,False,False,fiorilli,correção,https://scpi.transparencia.cmbacurituba.ma.gov.br:8079/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://cmbacurituba.ma.gov.br/
+2101350,MA,Bacurituba,camara,6018,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Bacurituba,https://cmbacurituba.ma.gov.br/
 2101350,MA,Bacurituba,prefeitura,449,True,True,outra:siganet.net.br,correção,https://transparencia.bacurituba.ma.gov.br/acessoInformacao/folha/folha,https://www.bacurituba.ma.gov.br/
 2101400,MA,Balsas,camara,6043,True,True,assesi,assinatura,https://www.cmbalsas.ma.gov.br/recursoshumanos,https://www.cmbalsas.ma.gov.br/
 2101400,MA,Balsas,prefeitura,474,True,True,assesi,assinatura,https://www.balsas.ma.gov.br/recursoshumanos,https://www.balsas.ma.gov.br/
 2101608,MA,Barra do Corda,camara,6091,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=760aedd7dd7b967e76b070d7b273a0f2c4c0997b&periodo=5-2026,https://cmbarradocorda.ma.gov.br/
 2101608,MA,Barra do Corda,prefeitura,522,True,True,outra:portaldatransparenciama.com.br,endereço,https://barradocorda.portaldatransparenciama.com.br/,https://barradocorda.ma.gov.br/
 2101707,MA,Barreirinhas,camara,6113,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=0907fd254e88b36fb465c4b49650e2e8ab643570,https://cmbarreirinhas.ma.gov.br/
-2101707,MA,Barreirinhas,prefeitura,544,False,False,outra:webservicesistemas.com.br,correção,https://barreirinhas.ma.gov.br/transparencia,https://barreirinhas.ma.gov.br/
+2101707,MA,Barreirinhas,prefeitura,544,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Barreirinhas,https://barreirinhas.ma.gov.br/
 2101509,MA,Barão de Grajaú,camara,6060,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=2a5f8685-c9af-4d5b-8cb5-b9f773ed2893,https://cmbaraodegrajau.ma.gov.br/
 2101509,MA,Barão de Grajaú,prefeitura,491,True,True,outra:inforfolha.com.br,correção,https://www.inforfolha.com.br/inforfolha/contracheque/login.xhtml?token=ab594446-4428-4c45-8b2d-fc353fe41f8c,https://www.baraodegrajau.ma.gov.br/
 2101772,MA,Bela Vista do Maranhão,camara,6145,False,False,outra:solucoespublicas.com,correção,https://www.cmbelavista.ma.gov.br/transparencia/remuneracao-nominal,https://www.cmbelavista.ma.gov.br/
-2101772,MA,Bela Vista do Maranhão,prefeitura,576,False,False,outra:portaldomunicipio.com.br,endereço,https://belavista.portaldomunicipio.com.br/transparencia/tabela_remuneratoria,https://belavista.portaldomunicipio.com.br/home
-2101731,MA,Belágua,camara,6140,True,True,outra:siganet.net.br,correção,http://transparencia.cmbelagua.ma.gov.br/acessoInformacao/folha/folha,https://www.cmbelagua.ma.gov.br/
-2101731,MA,Belágua,prefeitura,571,False,False,outra:siganet.net.br,correção,https://transparencia.belagua.ma.gov.br/acessoInformacao/folha/folha,https://www.belagua.ma.gov.br/
+2101772,MA,Bela Vista do Maranhão,prefeitura,576,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Bela%20Vista%20do%20Maranh%C3%A3o,https://belavista.portaldomunicipio.com.br/home
+2101731,MA,Belágua,camara,6140,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Bel%C3%A1gua,https://www.cmbelagua.ma.gov.br/
+2101731,MA,Belágua,prefeitura,571,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Bel%C3%A1gua,https://www.belagua.ma.gov.br/
 2101806,MA,Benedito Leite,camara,,,,interlegis,correção,https://www.beneditoleite.ma.leg.br/transparencia/folhas-de-pagamento,https://www.beneditoleite.ma.leg.br:443/
-2101806,MA,Benedito Leite,prefeitura,599,True,True,governo-transparente,assinatura,https://www.beneditoleite.ma.gov.br/transparencia,https://beneditoleite.ma.gov.br/
+2101806,MA,Benedito Leite,prefeitura,599,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Benedito%20Leite,https://beneditoleite.ma.gov.br/
 2101905,MA,Bequimão,camara,6176,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=93e817916062e2d5237b2348f5651bdf52bb2d42,https://cmbequimao.ma.gov.br/
-2101905,MA,Bequimão,prefeitura,607,False,False,sem-consulta,correção,https://www.bequimao.ma.gov.br/Transparencia/RH/folha,https://www.bequimao.ma.gov.br/
+2101905,MA,Bequimão,prefeitura,607,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Bequim%C3%A3o,https://www.bequimao.ma.gov.br/
 2101939,MA,Bernardo do Mearim,camara,6181,True,True,governo-transparente,correção,https://folha.governotransparente.com.br/210193902/foff,https://cmbernardodomearim.ma.gov.br/
 2101939,MA,Bernardo do Mearim,prefeitura,612,False,False,outra:webservicesistemas.com.br,correção,https://bernardodomearim.ma.gov.br/transparencia,https://bernardodomearim.ma.gov.br/
 2101970,MA,Boa Vista do Gurupi,camara,,,,sitesg1,correção,https://cmboavistadogurupi.ma.gov.br/portal/portal-remuneracao-servidores,https://cmboavistadogurupi.ma.gov.br/
-2101970,MA,Boa Vista do Gurupi,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.boavistadogurupi.ma.gov.br/acessoInformacao/folha/folha,https://boavistadogurupi.ma.gov.br/
+2101970,MA,Boa Vista do Gurupi,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Boa%20Vista%20do%20Gurupi,https://boavistadogurupi.ma.gov.br/
 2102002,MA,Bom Jardim,camara,6240,False,False,outra:webservicesistemas.com.br,correção,https://cmbomjardim.ma.gov.br/transparencia,https://cmbomjardim.ma.gov.br/
-2102002,MA,Bom Jardim,prefeitura,671,True,True,assesi,assinatura,https://www.bomjardim.ma.gov.br/recursoshumanos,https://www.bomjardim.ma.gov.br/
+2102002,MA,Bom Jardim,prefeitura,671,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Bom%20Jardim,https://www.bomjardim.ma.gov.br/
 2102036,MA,Bom Jesus das Selvas,camara,6252,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=9751c0c0-e021-4194-bf01-1aff50552c31,https://cmbomjesusdasselvas.ma.gov.br/
 2102036,MA,Bom Jesus das Selvas,prefeitura,683,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=f1f6507e-b86c-4844-a024-741eb187d309,https://www.bomjesusdasselvas.ma.gov.br/
 2102077,MA,Bom Lugar,camara,6264,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210207702/foff/listar-por/funcionarios/202401,https://cmbomlugar.ma.gov.br/acamara
 2102077,MA,Bom Lugar,prefeitura,695,True,True,assesi,assinatura,https://www.bomlugar.ma.gov.br/recursoshumanos,https://www.bomlugar.ma.gov.br/
-2102101,MA,Brejo,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmbrejo.ma.gov.br/acessoInformacao/folha/folha,https://cmbrejo.ma.gov.br/
+2102101,MA,Brejo,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Brejo,https://cmbrejo.ma.gov.br/
 2102101,MA,Brejo,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.brejo.ma.gov.br/acessoInformacao/folha/folha,https://brejo.ma.gov.br/
 2102150,MA,Brejo de Areia,camara,6338,True,True,laravelpessoal,correção,https://cmbrejodeareia.ma.gov.br/transparencia/pessoal/folha-pagamento,https://cmbrejodeareia.ma.gov.br
-2102150,MA,Brejo de Areia,prefeitura,769,True,True,laravelpessoal,correção,https://brejodeareia.ma.gov.br/transparencia/pessoal/folha-pagamento,https://brejodeareia.ma.gov.br
+2102150,MA,Brejo de Areia,prefeitura,769,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Brejo%20de%20Areia,https://brejodeareia.ma.gov.br
 2102200,MA,Buriti,camara,6368,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=3aaa0c9f-c771-40bb-995e-dbacd565a46f,https://buriti.ma.leg.br/
-2102200,MA,Buriti,prefeitura,799,True,True,maximizegov,correção,https://buriti.ma.gov.br/transparencia/servidores/remuneracao,https://buriti.ma.gov.br/
+2102200,MA,Buriti,prefeitura,799,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Buriti,https://buriti.ma.gov.br/
 2102309,MA,Buriti Bravo,camara,6370,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=ecf69bd5-81b6-48b0-a53f-c015f977ce61,https://cmburitibravo.ma.gov.br/
 2102309,MA,Buriti Bravo,prefeitura,801,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=cbdde124c06cc5ad94cc8fbe12025db39e0a9fb5,https://www.buritibravo.ma.gov.br/
 2102325,MA,Buriticupu,camara,6371,True,True,assesi,assinatura,https://www.cmburiticupu.ma.gov.br/recursoshumanos,https://www.cmburiticupu.ma.gov.br/
-2102325,MA,Buriticupu,prefeitura,802,True,True,assesi,assinatura,https://buriticupu.ma.gov.br/recursoshumanos,https://buriticupu.ma.gov.br/
+2102325,MA,Buriticupu,prefeitura,802,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Buriticupu,https://buriticupu.ma.gov.br/
 2102358,MA,Buritirana,camara,6378,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1410,https://www.cmburitirana.ma.gov.br/
 2102358,MA,Buritirana,prefeitura,809,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=00428,https://www.buritirana.ma.gov.br/
 2102374,MA,Cachoeira Grande,camara,6419,True,True,laravelpessoal,correção,https://cmcachoeiragrande.ma.gov.br/transparencia/pessoal/folha-pagamento,https://cmcachoeiragrande.ma.gov.br/
 2102374,MA,Cachoeira Grande,prefeitura,850,True,True,laravelpessoal,correção,https://portalv2.cachoeiragrande.ma.gov.br/transparencia/pessoal/folha-pagamento,https://cachoeiragrande.ma.gov.br/home
 2102408,MA,Cajapió,camara,6460,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=6e43bc9a6ea906835e1c710cc909cae3a8bc1347,https://cmcajapio.ma.gov.br/
-2102408,MA,Cajapió,prefeitura,891,True,False,outra:siganet.net.br,correção,https://cajapio.ma.gov.br/,http://transparencia.cajapio.ma.gov.br/
+2102408,MA,Cajapió,prefeitura,891,True,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Cajapi%C3%B3,http://transparencia.cajapio.ma.gov.br/
 2102507,MA,Cajari,camara,6461,True,False,funcionariosma,correção,https://www.cmcajari.ma.gov.br/funcionarios,https://www.cmcajari.ma.gov.br/
 2102507,MA,Cajari,prefeitura,892,True,True,outra:siganet.net.br,correção,https://transparencia.cajari.ma.gov.br/acessoInformacao/folha/folha,https://cajari.ma.gov.br/
 2102556,MA,Campestre do Maranhão,camara,6509,True,True,assesi,assinatura,https://cmcampestre.ma.gov.br/recursoshumanos,https://cmcampestre.ma.gov.br/
 2102556,MA,Campestre do Maranhão,prefeitura,940,True,True,funcionariosma,correção,https://www.campestredomaranhao.ma.gov.br/funcionarios,https://www.campestredomaranhao.ma.gov.br/
-2102705,MA,Cantanhede,camara,6611,True,True,sem-consulta,correção,https://www.ctrinfo.com.br/portaldatransparencia/camcantanhede/,https://cmcantanhede.ma.gov.br/
-2102705,MA,Cantanhede,prefeitura,1042,False,False,assesi,assinatura,https://www.cantanhede.ma.gov.br/recursoshumanos,https://www.cantanhede.ma.gov.br/
+2102705,MA,Cantanhede,camara,6611,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Cantanhede,https://cmcantanhede.ma.gov.br/
+2102705,MA,Cantanhede,prefeitura,1042,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Cantanhede,https://www.cantanhede.ma.gov.br/
 2102754,MA,Capinzal do Norte,camara,6638,True,False,funcionariosma,correção,https://cmcapinzaldonorte.ma.gov.br/funcionarios,https://www.cmcapinzaldonorte.ma.gov.br/
 2102754,MA,Capinzal do Norte,prefeitura,1069,True,True,outra:portaldatransparenciama.com.br,correção,https://capinzal.portaldatransparenciama.com.br,https://www.capinzaldonorte.ma.gov.br/
-2102804,MA,Carolina,camara,,,,megasoft,correção,http://camaracarolina.megasofttransparencia.com.br/camaracarolina-transparencia/transparencia/index.jsf,https://www.carolina.ma.leg.br:443/
-2102804,MA,Carolina,prefeitura,1146,False,False,assesi,assinatura,https://carolina.ma.gov.br/recursoshumanos,https://carolina.ma.gov.br/
+2102804,MA,Carolina,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Carolina,https://www.carolina.ma.leg.br:443/
+2102804,MA,Carolina,prefeitura,1146,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Carolina,https://carolina.ma.gov.br/
 2102903,MA,Carutapera,camara,6721,True,True,outra:webservicesistemas.com.br,correção,https://cmcarutapera.ma.gov.br/transparencia,https://cmcarutapera.ma.gov.br/
 2102903,MA,Carutapera,prefeitura,1152,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=61bc50bfd4d38ca6ca9bbd651ec88dbfc2be21fa,https://carutapera.ma.gov.br/
 2103000,MA,Caxias,camara,6773,True,True,assesi,assinatura,https://cmcaxias.ma.gov.br/recursoshumanos,https://cmcaxias.ma.gov.br/
 2103000,MA,Caxias,prefeitura,1204,True,True,maximizegov,correção,https://transparencia.caxias.ma.gov.br/transparencia/servidores/remuneracao,https://transparencia.caxias.ma.gov.br/transparencia
-2103109,MA,Cedral,camara,6777,True,False,outra:transparenciadministrativa.com.br,endereço,http://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=0407785b-f8a5-41dc-947d-eed20e4024fc,https://cmcedral.ma.gov.br/
-2103109,MA,Cedral,prefeitura,1208,True,True,funcionariosma,correção,https://www.cedral.ma.gov.br/funcionarios,https://www.cedral.ma.gov.br/
+2103109,MA,Cedral,camara,6777,True,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Cedral,https://cmcedral.ma.gov.br/
+2103109,MA,Cedral,prefeitura,1208,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Cedral,https://www.cedral.ma.gov.br/
 2103125,MA,Central do Maranhão,camara,6789,False,False,outra:webservicesistemas.com.br,correção,https://cmcentraldomaranhao.ma.gov.br/transparencia,https://cmcentraldomaranhao.ma.gov.br/
 2103125,MA,Central do Maranhão,prefeitura,1220,False,False,outra:webservicesistemas.com.br,correção,https://centraldomaranhao.ma.gov.br/transparencia,https://centraldomaranhao.ma.gov.br/
-2103174,MA,Centro Novo do Maranhão,camara,6792,False,False,assesi,assinatura,https://cmcentronovo.ma.gov.br/recursoshumanos,https://cmcentronovo.ma.gov.br/
-2103174,MA,Centro Novo do Maranhão,prefeitura,,,,outra:webservicesistemas.com.br,correção,https://transparencia.centronovo.ma.gov.br/index.php?class=folhaPagamentoList,
+2103174,MA,Centro Novo do Maranhão,camara,6792,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Centro%20Novo%20do%20Maranh%C3%A3o,https://cmcentronovo.ma.gov.br/
+2103174,MA,Centro Novo do Maranhão,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Centro%20Novo%20do%20Maranh%C3%A3o,
 2103158,MA,Centro do Guilherme,camara,6791,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=f5dcd5876fa3124ab5e6fbf4a082634771b16e66,https://cmcentrodoguilherme.ma.gov.br/
 2103158,MA,Centro do Guilherme,prefeitura,1222,True,True,laravelpessoal,correção,https://centrodoguilherme.ma.gov.br/transparencia/pessoal/folha-pagamento,https://centrodoguilherme.ma.gov.br/home
-2103208,MA,Chapadinha,camara,,,,maximizegov,correção,https://cmchapadinha.ma.gov.br/transparencia/servidores/remuneracao,https://cmchapadinha.ma.gov.br/
+2103208,MA,Chapadinha,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Chapadinha,https://cmchapadinha.ma.gov.br/
 2103208,MA,Chapadinha,prefeitura,1252,True,True,maximizegov,correção,https://chapadinha.ma.gov.br/transparencia/servidores/remuneracao,https://chapadinha.ma.gov.br/
 2103257,MA,Cidelândia,camara,6843,False,False,funcionariosma,correção,https://www.cmcidelandia.ma.gov.br/funcionarios,https://www.cmcidelandia.ma.gov.br/
 2103257,MA,Cidelândia,prefeitura,1274,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1326,https://www.cidelandia.ma.gov.br/
@@ -2370,20 +2370,20 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2103406,MA,Coelho Neto,camara,6865,True,True,outra:portalremuneracao.com.br,endereço,https://cmcoelhoneto.portalremuneracao.com.br/,https://cmcoelhoneto.ma.gov.br/
 2103406,MA,Coelho Neto,prefeitura,1296,True,True,sitesg1,correção,https://coelhoneto.ma.gov.br/transparenciafolha/folha/index.php,https://coelhoneto.ma.gov.br/
 2103505,MA,Colinas,camara,6874,True,True,outra:inforfolha.com.br,correção,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=f944258b-8bca-42f7-af60-c64667fe2276,https://cmcolinas.ma.gov.br/
-2103505,MA,Colinas,prefeitura,1305,True,True,maximizegov,correção,https://colinas.ma.gov.br/transparencia/servidores/remuneracao,https://colinas.ma.gov.br/
+2103505,MA,Colinas,prefeitura,1305,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Colinas,https://colinas.ma.gov.br/
 2103554,MA,Conceição do Lago-Açu,camara,6908,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=1989ee636cafcb2231adcb87b47fbbe41c79a3f7,https://cmconceicaodolagoacu.ma.gov.br/
-2103554,MA,Conceição do Lago-Açu,prefeitura,1339,False,False,outra:webservicesistemas.com.br,correção,https://conceicaodolagoacu.ma.gov.br/transparencia,https://conceicaodolagoacu.ma.gov.br/
+2103554,MA,Conceição do Lago-Açu,prefeitura,1339,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Concei%C3%A7%C3%A3o%20do%20Lago-A%C3%A7u,https://conceicaodolagoacu.ma.gov.br/
 2103604,MA,Coroatá,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmcoroata.ma.gov.br/acessoInformacao/folha/folha,https://cmcoroata.ma.gov.br/
 2103604,MA,Coroatá,prefeitura,1394,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-coroata,https://coroata.ma.gov.br/
 2103703,MA,Cururupu,camara,7090,True,True,outra:portaldatransparenciama.com.br,endereço,https://cmcururupu.portaldatransparenciama.com.br/,https://cmcururupu.ma.gov.br/
 2103703,MA,Cururupu,prefeitura,1521,False,False,outra:webservicesistemas.com.br,correção,https://cururupu.ma.gov.br/transparencia,https://cururupu.ma.gov.br/
-2102606,MA,Cândido Mendes,camara,,,,outra:solucoespublicas.com,correção,https://www.cmcandidomendes.ma.gov.br/transparencia,https://www.cmcandidomendes.ma.gov.br/
-2102606,MA,Cândido Mendes,prefeitura,1020,False,False,outra:webservicesistemas.com.br,correção,https://candidomendes.ma.gov.br/transparencia,https://candidomendes.ma.gov.br/
+2102606,MA,Cândido Mendes,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=C%C3%A2ndido%20Mendes,https://www.cmcandidomendes.ma.gov.br/
+2102606,MA,Cândido Mendes,prefeitura,1020,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=C%C3%A2ndido%20Mendes,https://candidomendes.ma.gov.br/
 2103752,MA,Davinópolis,camara,7102,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=441,https://www.cmdavinopolis.ma.gov.br/
 2103752,MA,Davinópolis,prefeitura,1533,True,True,outra:7focus.inf.br,correção,https://davinopolis.7focus.inf.br/davinopolis/portal-transparencia,https://www.davinopolis.ma.gov.br/
 2103802,MA,Dom Pedro,camara,7172,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=04745efa-ffe4-4cfa-ab82-781dd54481fd,https://cmdompedro.ma.gov.br/
 2103802,MA,Dom Pedro,prefeitura,1603,True,True,maximizegov,correção,https://dompedro.ma.gov.br/transparencia/servidores/remuneracao,https://dompedro.ma.gov.br/transparencia/diario-oficial/
-2103901,MA,Duque Bacelar,camara,,,,interlegis,correção,https://www.duquebacelar.ma.leg.br:443/,https://www.duquebacelar.ma.leg.br:443/
+2103901,MA,Duque Bacelar,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Duque%20Bacelar,https://www.duquebacelar.ma.leg.br:443/
 2103901,MA,Duque Bacelar,prefeitura,1636,False,False,maximizegov,correção,https://www.duquebacelar.ma.gov.br/transparencia/servidores/remuneracao,https://www.duquebacelar.ma.gov.br/
 2104008,MA,Esperantinópolis,camara,7268,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210400803/foff/listar-por/funcionarios/202605,https://cmesperantinopolis.ma.gov.br/
 2104008,MA,Esperantinópolis,prefeitura,1699,False,False,assesi,assinatura,https://www.esperantinopolis.ma.gov.br/recursoshumanos,https://www.esperantinopolis.ma.gov.br/
@@ -2397,22 +2397,22 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2104099,MA,Formosa da Serra Negra,prefeitura,1821,True,True,funcionariosma,correção,https://www.formosadaserranegra.ma.gov.br/funcionarios,https://www.formosadaserranegra.ma.gov.br/
 2104107,MA,Fortaleza dos Nogueiras,camara,7402,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=1399,https://cmfortalezadosnogueiras.ma.gov.br/
 2104107,MA,Fortaleza dos Nogueiras,prefeitura,1833,True,True,outra:portalremuneracao.com.br,endereço,https://fortalezadosnogueiras.portalremuneracao.com.br/22/04/2022?nome=&referencia=04%2F2026,https://www.fortalezadosnogueiras.ma.gov.br/
-2104206,MA,Fortuna,camara,7405,False,False,outra:administracaopublica.com.br,endereço,https://www.administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=4467a8baabd7eb041b165faf3e4346e0aa2da10b&periodo=4-2026,https://cmfortuna.ma.gov.br/
+2104206,MA,Fortuna,camara,7405,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Fortuna,https://cmfortuna.ma.gov.br/
 2104206,MA,Fortuna,prefeitura,1836,False,False,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/servidornominal.xhtml?token=ba4f65cd-f507-4a6b-859d-e8f44a9eba22,https://fortuna.ma.gov.br/
 2104305,MA,Godofredo Viana,camara,,,,governo-transparente,correção,https://www.governotransparente.com.br/transparencia/21969584/consultarduodecimo?clean=false,https://cmgodofredoviana.ma.gov.br/
 2104305,MA,Godofredo Viana,prefeitura,1917,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210430501/foff,https://www.godofredoviana.ma.gov.br/
 2104404,MA,Gonçalves Dias,camara,7505,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=ff6141b7005b282bad3de743783f1da9f4343040,https://cmgoncalvesdias.ma.gov.br/
-2104404,MA,Gonçalves Dias,prefeitura,1936,True,True,governo-transparente,assinatura,https://transparencia.goncalvesdias.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,https://www.goncalvesdias.ma.gov.br/
+2104404,MA,Gonçalves Dias,prefeitura,1936,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Gon%C3%A7alves%20Dias,https://www.goncalvesdias.ma.gov.br/
 2104503,MA,Governador Archer,camara,7510,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=23071fe8-4b6a-4ace-a697-4bfbedd86bcf,https://cmgovernadorarcher.ma.gov.br/
-2104503,MA,Governador Archer,prefeitura,1941,False,False,outra:webservicesistemas.com.br,correção,https://governadorarcher.ma.gov.br/transparencia,https://governadorarcher.ma.gov.br/
+2104503,MA,Governador Archer,prefeitura,1941,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Governador%20Archer,https://governadorarcher.ma.gov.br/
 2104552,MA,Governador Edison Lobão,camara,7513,True,False,funcionariosma,correção,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios,https://cmgovernadoredisonlobao.ma.gov.br/
-2104552,MA,Governador Edison Lobão,prefeitura,1944,True,True,funcionariosma,correção,https://www.governadoredisonlobao.ma.gov.br/servidores-func,https://www.governadoredisonlobao.ma.gov.br/
+2104552,MA,Governador Edison Lobão,prefeitura,1944,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Governador%20Edison%20Lob%C3%A3o,https://www.governadoredisonlobao.ma.gov.br/
 2104602,MA,Governador Eugênio Barros,camara,7514,True,True,outra:siganet.net.br,correção,https://transparencia.cmgovernadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,https://cmgovernadoreugeniobarros.ma.gov.br/
 2104602,MA,Governador Eugênio Barros,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.governadoreugeniobarros.ma.gov.br/acessoInformacao/folha/folha,https://governadoreugeniobarros.ma.gov.br/
 2104628,MA,Governador Luiz Rocha,camara,7517,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=a61317bd-0e5e-4c3a-9594-c9c72bacdd6e,https://cmgovernadorluizrocha.ma.gov.br/
 2104628,MA,Governador Luiz Rocha,prefeitura,1948,True,True,sitesg1,correção,https://governadorluizrocha.ma.gov.br/transparencia/folha,https://www.governadorluizrocha.ma.gov.br/
 2104651,MA,Governador Newton Bello,camara,7519,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=18af8731cc529374fa2186e59feca68657b9ecd4,https://cmgovernadornewtonbello.ma.gov.br/
-2104651,MA,Governador Newton Bello,prefeitura,1950,True,True,assesi,assinatura,https://www.governadornewtonbello.ma.gov.br/folhadepagamento.php,https://www.governadornewtonbello.ma.gov.br/
+2104651,MA,Governador Newton Bello,prefeitura,1950,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Governador%20Newton%20Bello,https://www.governadornewtonbello.ma.gov.br/
 2104677,MA,Governador Nunes Freire,camara,7520,True,True,assesi,assinatura,https://www.cmgovernadornunesfreire.ma.gov.br/recursoshumanos,https://www.cmgovernadornunesfreire.ma.gov.br/
 2104677,MA,Governador Nunes Freire,prefeitura,,,,outra:webservicesistemas.com.br,correção,https://governadornunesfreire.ma.gov.br/transparencia,https://governadornunesfreire.ma.gov.br/
 2104800,MA,Grajaú,camara,7525,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=2fa821e2-bb7c-49fb-8e35-2cfbf6cf71bc,http://cmgrajau.ma.gov.br/
@@ -2423,18 +2423,18 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2104909,MA,Guimarães,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.guimaraes.ma.gov.br/acessoInformacao/folha/folha,https://guimaraes.ma.gov.br/
 2105005,MA,Humberto de Campos,camara,7640,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=b47f2ea8d9be764023f90a056aa55a87dd1c4d90&periodo=4-2026,https://cmhumbertodecampos.ma.gov.br/
 2105005,MA,Humberto de Campos,prefeitura,2071,False,False,outra:webservicesistemas.com.br,correção,https://humbertodecampos.ma.gov.br/transparencia,https://humbertodecampos.ma.gov.br/
-2105104,MA,Icatu,camara,,,,fiorilli,correção,https://macontreina2.dcfiorilli.com.br:876/transparenciaCAMARA/,https://cmicatu.ma.gov.br/
-2105104,MA,Icatu,prefeitura,2130,False,False,sem-consulta,correção,https://www.icatu.ma.gov.br/,https://www.icatu.ma.gov.br/
+2105104,MA,Icatu,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Icatu,https://cmicatu.ma.gov.br/
+2105104,MA,Icatu,prefeitura,2130,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Icatu,https://www.icatu.ma.gov.br/
 2105203,MA,Igarapé Grande,camara,7714,True,True,outra:webservicesistemas.com.br,correção,https://cmigarapegrande.ma.gov.br/transparencia,https://cmigarapegrande.ma.gov.br/
 2105203,MA,Igarapé Grande,prefeitura,2145,False,False,outra:webservicesistemas.com.br,correção,https://igarapegrande.ma.gov.br/transparencia,https://igarapegrande.ma.gov.br/
-2105153,MA,Igarapé do Meio,camara,,,,interlegis,correção,https://www.igarapedomeio.ma.leg.br:443/,https://www.igarapedomeio.ma.leg.br:443/
+2105153,MA,Igarapé do Meio,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Igarap%C3%A9%20do%20Meio,https://www.igarapedomeio.ma.leg.br:443/
 2105153,MA,Igarapé do Meio,prefeitura,2144,True,False,sitesg1,correção,https://igarapedomeio.ma.gov.br/folha,https://igarapedomeio.ma.gov.br
 2105302,MA,Imperatriz,camara,7752,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1113,https://www.camaraimperatriz.ma.gov.br/
 2105302,MA,Imperatriz,prefeitura,2183,True,True,imperatriz,correção,https://sti.imperatriz.ma.gov.br/remuneracao/,https://imperatriz.ma.gov.br/
 2105351,MA,Itaipava do Grajaú,camara,,,,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/v2/folhadomaranhao?token=96406f9755b335f60c312b0fafd1da500db04c24,
 2105351,MA,Itaipava do Grajaú,prefeitura,2319,False,False,outra:webservicesistemas.com.br,correção,https://itaipava.ma.gov.br/transparencia,https://itaipava.ma.gov.br/
 2105401,MA,Itapecuru Mirim,camara,7932,False,False,outra:webservicesistemas.com.br,correção,https://cmitapecurumirim.ma.gov.br/transparencia,https://cmitapecurumirim.ma.gov.br/
-2105401,MA,Itapecuru Mirim,prefeitura,2363,True,True,assesi,assinatura,https://www.itapecurumirim.ma.gov.br/acessoainformacao.php?id=72&emed=1,https://www.itapecurumirim.ma.gov.br/
+2105401,MA,Itapecuru Mirim,prefeitura,2363,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Itapecuru%20Mirim,https://www.itapecurumirim.ma.gov.br/
 2105427,MA,Itinga do Maranhão,camara,7998,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=00893,https://cmitinga.ma.gov.br/
 2105427,MA,Itinga do Maranhão,prefeitura,2429,True,True,funcionariosma,correção,https://www.itinga.ma.gov.br/funcionarios,https://www.itinga.ma.gov.br/home
 2105450,MA,Jatobá,camara,8124,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=3a0fea0b54bcaf99ff18771a5705891cc6f4362c,https://cmjatoba.ma.gov.br/
@@ -2448,9 +2448,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2105658,MA,Junco do Maranhão,camara,8204,True,True,outra:administracaopublica.com.br,endereço,https://www.administracaopublica.com.br/v2/folhadomaranhao?token=05caf3b1b5b9e73b7917ec83b041672d989cb820,https://cmjuncodomaranhao.ma.gov.br/
 2105658,MA,Junco do Maranhão,prefeitura,2635,True,True,outra:webservicesistemas.com.br,correção,https://juncodomaranhao.ma.gov.br/transparencia,https://juncodomaranhao.ma.gov.br/
 2105906,MA,Lago Verde,camara,8284,False,False,governo-transparente,endereço,https://folha.governotransparente.com.br/210590602/foff/listar-por/funcionarios/202511,https://cmlagoverde.ma.gov.br/
-2105906,MA,Lago Verde,prefeitura,,,,outra:siganet.net.br,correção,http://transparencia.lagoverde.ma.gov.br/acessoInformacao/folha/folha,https://lagoverde.ma.gov.br/
-2105708,MA,Lago da Pedra,camara,8279,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=64730e51-2900-4117-870a-cc7ac0e9f7d0,https://cmlagodapedra.ma.gov.br/
-2105708,MA,Lago da Pedra,prefeitura,2710,True,True,assesi,assinatura,https://www.lagodapedra.ma.gov.br/recursoshumanos,https://www.lagodapedra.ma.gov.br/
+2105906,MA,Lago Verde,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Lago%20Verde,https://lagoverde.ma.gov.br/
+2105708,MA,Lago da Pedra,camara,8279,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Lago%20da%20Pedra,https://cmlagodapedra.ma.gov.br/
+2105708,MA,Lago da Pedra,prefeitura,2710,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Lago%20da%20Pedra,https://www.lagodapedra.ma.gov.br/
 2105807,MA,Lago do Junco,camara,8280,True,True,outra:webservicesistemas.com.br,correção,https://cmlagodojunco.ma.gov.br/transparencia,https://cmlagodojunco.ma.gov.br/
 2105807,MA,Lago do Junco,prefeitura,2711,True,True,outra:webservicesistemas.com.br,correção,https://lagodojunco.ma.gov.br/transparencia,https://lagodojunco.ma.gov.br/
 2105948,MA,Lago dos Rodrigues,camara,8281,True,True,outra:webservicesistemas.com.br,correção,https://cmlagodosrodrigues.ma.gov.br/transparencia,https://cmlagodosrodrigues.ma.gov.br/
@@ -2462,7 +2462,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2105989,MA,Lajeado Novo,camara,8292,True,True,assesi,assinatura,https://www.cmlajeadonovo.ma.gov.br/recursoshumanos,https://www.cmlajeadonovo.ma.gov.br/
 2105989,MA,Lajeado Novo,prefeitura,2723,True,True,funcionariosma,correção,https://www.lajeadonovo.ma.gov.br/funcionarios,https://www.lajeadonovo.ma.gov.br/
 2106003,MA,Lima Campos,camara,8340,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210600302/foff/listar-por/funcionarios/202604,https://cmlimacampos.ma.gov.br/
-2106003,MA,Lima Campos,prefeitura,2771,True,True,assesi,assinatura,https://www.limacampos.ma.gov.br/acessoainformacao.php?id=72&emed=1,https://www.limacampos.ma.gov.br/
+2106003,MA,Lima Campos,prefeitura,2771,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Lima%20Campos,https://www.limacampos.ma.gov.br/
 2106102,MA,Loreto,camara,8365,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1394,https://cmloreto.ma.gov.br/
 2106102,MA,Loreto,prefeitura,2796,True,True,outra:siganet.net.br,correção,http://transparencia.loreto.ma.gov.br/acessoInformacao/folha/folha,https://www.loreto.ma.gov.br/
 2106201,MA,Luís Domingues,camara,8377,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=e45448914e0294f9b3f195657e11ec9dfabbab60,https://cmluisdomingues.ma.gov.br/
@@ -2470,19 +2470,19 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2106300,MA,Magalhães de Almeida,camara,8425,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-magalhaes-de-almeida,https://camarademagalhaesdealmeida.ma.gov.br/
 2106300,MA,Magalhães de Almeida,prefeitura,2856,True,True,outra:administracaopublica.com.br,endereço,https://www.administracaopublica.com.br/v2/folhadomaranhao?token=6069edaf75829cbacfd2b7e3c53cd16393a8eec8,https://magalhaesdealmeida.ma.gov.br/
 2106326,MA,Maracaçumé,camara,8478,True,True,assesi,assinatura,https://www.cmmaracacume.ma.gov.br/recursoshumanos,https://www.cmmaracacume.ma.gov.br
-2106326,MA,Maracaçumé,prefeitura,2909,True,True,assesi,assinatura,https://www.maracacume.ma.gov.br/recursoshumanos,https://www.maracacume.ma.gov.br/
-2106359,MA,Marajá do Sena,camara,8488,False,False,outra:webservicesistemas.com.br,correção,https://cmmarajadosena.ma.gov.br/transparencia,https://cmmarajadosena.ma.gov.br/
+2106326,MA,Maracaçumé,prefeitura,2909,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Maraca%C3%A7um%C3%A9,https://www.maracacume.ma.gov.br/
+2106359,MA,Marajá do Sena,camara,8488,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Maraj%C3%A1%20do%20Sena,https://cmmarajadosena.ma.gov.br/
 2106359,MA,Marajá do Sena,prefeitura,2919,False,False,outra:webservicesistemas.com.br,correção,https://marajadosena.ma.gov.br/transparencia,https://marajadosena.ma.gov.br/
 2106375,MA,Maranhãozinho,camara,8490,False,False,fiorilli,correção,https://transparencia.cmmaranhaozinho.ma.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://cmmaranhaozinho.ma.gov.br/
-2106375,MA,Maranhãozinho,prefeitura,2921,True,True,laravelpessoal,correção,https://maranhaozinho.ma.gov.br/transparencia/pessoal/folha-pagamento,https://maranhaozinho.ma.gov.br/home
+2106375,MA,Maranhãozinho,prefeitura,2921,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Maranh%C3%A3ozinho,https://maranhaozinho.ma.gov.br/home
 2106409,MA,Mata Roma,camara,8564,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210640902/foff,https://www.cmmataroma.ma.gov.br/transparencia
-2106409,MA,Mata Roma,prefeitura,2995,False,False,outra:webservicesistemas.com.br,correção,https://mataroma.ma.gov.br/transparencia,https://mataroma.ma.gov.br/
-2106508,MA,Matinha,camara,8575,False,False,assesi,assinatura,https://www.cmmatinha.ma.gov.br/publicacoes?cat=30,https://www.cmmatinha.ma.gov.br/
-2106508,MA,Matinha,prefeitura,3006,False,False,laravelpessoal,correção,https://matinha.ma.gov.br/transparencia/pessoal/folha-pagamento,https://matinha.ma.gov.br/home
-2106607,MA,Matões,camara,,,,fora-do-ar,correção,https://www.matoes.ma.leg.br/acl_users/credentials_cookie_auth/require_login?came_from=https%3A//www.matoes.ma.leg.br/,https://www.matoes.ma.leg.br/acl_users/credentials_cookie_auth/require_login?came_from=https%3A//www.matoes.ma.leg.br/
-2106607,MA,Matões,prefeitura,3011,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=02c17067bd86331deb3806b75d5c7768c53578a9,https://www.matoes.ma.gov.br/
-2106631,MA,Matões do Norte,camara,8581,False,False,sem-consulta,correção,https://www.ctrinfo.com.br/portaldatransparencia/cammnorte/,https://www.cmmatoesdonorte.ma.gov.br/
-2106631,MA,Matões do Norte,prefeitura,3012,True,True,assesi,assinatura,https://matoesdonorte.ma.gov.br/recursoshumanos.php,https://matoesdonorte.ma.gov.br/
+2106409,MA,Mata Roma,prefeitura,2995,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Mata%20Roma,https://mataroma.ma.gov.br/
+2106508,MA,Matinha,camara,8575,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Matinha,https://www.cmmatinha.ma.gov.br/
+2106508,MA,Matinha,prefeitura,3006,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Matinha,https://matinha.ma.gov.br/home
+2106607,MA,Matões,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Mat%C3%B5es,https://www.matoes.ma.leg.br/acl_users/credentials_cookie_auth/require_login?came_from=https%3A//www.matoes.ma.leg.br/
+2106607,MA,Matões,prefeitura,3011,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Mat%C3%B5es,https://www.matoes.ma.gov.br/
+2106631,MA,Matões do Norte,camara,8581,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Mat%C3%B5es%20do%20Norte,https://www.cmmatoesdonorte.ma.gov.br/
+2106631,MA,Matões do Norte,prefeitura,3012,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Mat%C3%B5es%20do%20Norte,https://matoesdonorte.ma.gov.br/
 2106672,MA,Milagres do Maranhão,camara,,,,outra:siganet.net.br,correção,https://transparencia.cmmilagres.ma.gov.br/acessoInformacao/folha/folha,
 2106672,MA,Milagres do Maranhão,prefeitura,3060,False,False,outra:siganet.net.br,correção,http://transparencia.milagresdomaranhao.ma.gov.br/acessoInformacao/folha/folha,https://www.milagresdomaranhao.ma.gov.br/
 2106706,MA,Mirador,camara,8647,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml?token=1d0eb72d-57a1-4268-aa8b-44d6ca04675e,https://cmmirador.ma.gov.br/
@@ -2494,11 +2494,11 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2107001,MA,Montes Altos,camara,8728,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1185,https://cmmontesaltos.ma.gov.br/
 2107001,MA,Montes Altos,prefeitura,3159,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=1402,https://www.montesaltos.ma.gov.br/
 2106904,MA,Monção,camara,,,,sitesg1,correção,https://cmmoncao.ma.gov.br/transparencia/folhapagamento,https://cmmoncao.ma.gov.br/
-2106904,MA,Monção,prefeitura,,,,outra:portalremuneracao.com.br,correção,https://moncao.portalremuneracao.com.br/,https://www.moncao.ma.gov.br/
+2106904,MA,Monção,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Mon%C3%A7%C3%A3o,https://www.moncao.ma.gov.br/
 2107100,MA,Morros,camara,8761,True,True,outra:webservicesistemas.com.br,correção,https://cmmorros.ma.gov.br/transparencia,https://cmmorros.ma.gov.br/
-2107100,MA,Morros,prefeitura,3192,False,False,outra:webservicesistemas.com.br,correção,https://morros.ma.gov.br/transparencia,https://morros.ma.gov.br/
+2107100,MA,Morros,prefeitura,3192,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Morros,https://morros.ma.gov.br/
 2107209,MA,Nina Rodrigues,camara,8834,False,False,outra:webservicesistemas.com.br,correção,https://cmninarodrigues.ma.gov.br/transparencia,https://cmninarodrigues.ma.gov.br/
-2107209,MA,Nina Rodrigues,prefeitura,3265,True,False,fora-do-ar,visita,https://transparencia.ninarodrigues.ma.gov.br/acessoInformacao/folha/folha,https://ninarodrigues.ma.gov.br/
+2107209,MA,Nina Rodrigues,prefeitura,3265,True,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Nina%20Rodrigues,https://ninarodrigues.ma.gov.br/
 2107258,MA,Nova Colinas,camara,8879,True,True,funcionariosma,correção,https://cmnovacolinas.ma.gov.br/funcionarios,https://cmnovacolinas.ma.gov.br/
 2107258,MA,Nova Colinas,prefeitura,3310,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=91ed2095-368d-405b-bc8f-da8f747a2d19,https://www.novacolinas.ma.gov.br/
 2107308,MA,Nova Iorque,camara,8902,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml?token=ed9cd95c-2ea9-4641-8dc1-f67d374a120e,https://cmnovaiorque.ma.gov.br/
@@ -2508,15 +2508,15 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2107407,MA,Olho d'Água das Cunhãs,camara,9004,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=50538d34467e622b9da079d66944384bf13f8921,https://cmolhodaguadascunhas.ma.gov.br/
 2107407,MA,Olho d'Água das Cunhãs,prefeitura,3435,False,False,outra:inforfolha.com.br,endereço,http://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=00712712-e1e9-4472-94c7-e5fc9cf663bd,https://www.olhodaguadascunhas.ma.gov.br/
 2107456,MA,Olinda Nova do Maranhão,camara,9014,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=aa4c80947d387e77e2f59614745c76c4f77b6860,https://cmolindanovadomaranhao.ma.gov.br/
-2107456,MA,Olinda Nova do Maranhão,prefeitura,3445,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=7695d600e506ea73d55215067439d3869e1945c6,https://www.olindanova.ma.gov.br/
-2107605,MA,Palmeirândia,camara,9108,True,True,outra:solucoespublicas.com,correção,https://www.palmeirandia.legislativo.website/transparencia/folha-de-pagamento,https://www.cmpalmeirandia.ma.gov.br/
-2107605,MA,Palmeirândia,prefeitura,,,,outra:webservicesistemas.com.br,correção,https://palmeirandia.ma.gov.br/transparencia,https://palmeirandia.ma.gov.br/
+2107456,MA,Olinda Nova do Maranhão,prefeitura,3445,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Olinda%20Nova%20do%20Maranh%C3%A3o,https://www.olindanova.ma.gov.br/
+2107605,MA,Palmeirândia,camara,9108,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Palmeir%C3%A2ndia,https://www.cmpalmeirandia.ma.gov.br/
+2107605,MA,Palmeirândia,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Palmeir%C3%A2ndia,https://palmeirandia.ma.gov.br/
 2107704,MA,Paraibano,camara,9142,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/v2/folhadomaranhao?token=cf32b6ff2f299a0793280b414e616082382d03de,https://paraibano.ma.leg.br/
 2107704,MA,Paraibano,prefeitura,3573,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8badce3b-249d-4056-ac08-9a81824a54ab,https://paraibano.ma.gov.br/
-2107803,MA,Parnarama,camara,9192,True,True,sem-consulta,correção,https://parnarama.ma.leg.br/transparencia/padrao-de-remuneracao,https://parnarama.ma.leg.br
+2107803,MA,Parnarama,camara,9192,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Parnarama,https://parnarama.ma.leg.br
 2107803,MA,Parnarama,prefeitura,,,,outra:administracaopublica.com.br,correção,https://parnarama.ma.gov.br/,https://parnarama.ma.gov.br/
 2107902,MA,Passagem Franca,camara,9198,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8b0914a8-5a88-4f18-8feb-45dd3001279e,https://cmpassagemfranca.ma.gov.br/
-2107902,MA,Passagem Franca,prefeitura,3629,True,True,outra:inforfolha.com.br,correção,http://www.inforfolha.com.br/inforfolha/contracheque/login.xhtml?token=3afdc0d9-4c2b-48eb-aeb1-e27a6164482f,https://www.passagemfranca.ma.gov.br/
+2107902,MA,Passagem Franca,prefeitura,3629,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Passagem%20Franca,https://www.passagemfranca.ma.gov.br/
 2108009,MA,Pastos Bons,camara,9211,True,True,maximizegov,correção,https://www.cmpastosbons.ma.gov.br/transparencia/servidores/remuneracao,https://www.cmpastosbons.ma.gov.br/
 2108009,MA,Pastos Bons,prefeitura,3642,True,True,maximizegov,correção,https://www.pastosbons.ma.gov.br/transparencia/servidores/remuneracao,https://www.pastosbons.ma.gov.br/
 2108058,MA,Paulino Neves,camara,9234,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=13916af9-9a08-4875-89f5-812ea050441b,https://camarapaulinoneves.ma.gov.br/
@@ -2532,35 +2532,35 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2108306,MA,Penalva,camara,9302,True,True,outra:solucoespublicas.com,correção,https://www.cmpenalva.ma.gov.br/transparencia/folha-de-pagamento,https://www.cmpenalva.ma.gov.br/
 2108306,MA,Penalva,prefeitura,3733,True,True,funcionariosma,correção,https://www.penalva.ma.gov.br/funcionarios,https://www.penalva.ma.gov.br/
 2108405,MA,Peri Mirim,camara,9317,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=e286ec1abb7e3bfe1bad15a6319741f49b57ea69,https://cmperimirim.ma.gov.br/
-2108405,MA,Peri Mirim,prefeitura,3748,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=8357a83488c409c095c6ffff9f143c7f717e9bc0,https://perimirim.ma.gov.br/
+2108405,MA,Peri Mirim,prefeitura,3748,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Peri%20Mirim,https://perimirim.ma.gov.br/
 2108454,MA,Peritoró,camara,9320,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=37f7d40a-9083-4d0e-b692-14bed5a32e41,https://cmperitoro.ma.gov.br/
 2108454,MA,Peritoró,prefeitura,3751,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=9de645b503b922df799865ffcb07a6ec7b9cb53e,https://peritoro.ma.gov.br/
 2108504,MA,Pindaré-Mirim,camara,9363,True,True,outra:transparenciadministrativa.com.br,endereço,http://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=2b553a56-57a9-48ce-8c5e-7e1f0e67101f,https://cmpindaremirim.ma.gov.br/
-2108504,MA,Pindaré-Mirim,prefeitura,3794,True,True,assesi,assinatura,https://www.pindaremirim.ma.gov.br/recursoshumanos,https://www.pindaremirim.ma.gov.br/
+2108504,MA,Pindaré-Mirim,prefeitura,3794,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Pindar%C3%A9-Mirim,https://www.pindaremirim.ma.gov.br/
 2108603,MA,Pinheiro,camara,9382,True,True,outra:solucoespublicas.com,correção,https://www.cmpinheiro.ma.gov.br/transparencia/folha-de-pagamento,www.cmpinheiro.ma.gov.br
 2108603,MA,Pinheiro,prefeitura,3813,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=24da53c310fa7c49125dc51909b085824ef2bd08,https://pinheiro.ma.gov.br/
 2108702,MA,Pio XII,camara,9390,True,True,assesi,assinatura,https://cmpioxii.ma.gov.br/publicacoes,https://cmpioxii.ma.gov.br/
-2108702,MA,Pio XII,prefeitura,3821,True,True,assesi,assinatura,https://pioxii.ma.gov.br/recursoshumanos,https://pioxii.ma.gov.br/
+2108702,MA,Pio XII,prefeitura,3821,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Pio%20XII,https://pioxii.ma.gov.br/
 2108801,MA,Pirapemas,camara,9412,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=94d8b9b81b03fa31c3c0daa59ea275f513ca56cb,https://cmpirapemas.ma.gov.br/
 2108801,MA,Pirapemas,prefeitura,3843,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=ba589b07ad38f9e85a890d29bda07820932bdf04,https://pirapemas.ma.gov.br/
 2109007,MA,Porto Franco,camara,9533,True,True,funcionariosma,correção,https://www.cmportofranco.ma.gov.br/funcionarios,https://www.cmportofranco.ma.gov.br/
 2109007,MA,Porto Franco,prefeitura,3964,True,True,outra:portaldatransparenciama.com.br,endereço,https://pmportofranco.servidores.portaldatransparenciama.com.br/,https://www.portofranco.ma.gov.br/
 2109056,MA,Porto Rico do Maranhão,camara,9542,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=8475f0a97b33f18ae3dfb75bf48b390b1b88f100,https://cmportorico.ma.gov.br/
-2109056,MA,Porto Rico do Maranhão,prefeitura,3973,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=4b3fbeb96f68cc039425f91dc7033cbfc066e300,https://portorico.ma.gov.br/
-2108900,MA,Poção de Pedras,camara,9455,False,False,outra:webservicesistemas.com.br,correção,https://cmpocaodepedras.ma.gov.br/transparencia,https://cmpocaodepedras.ma.gov.br/
-2108900,MA,Poção de Pedras,prefeitura,3886,False,False,assesi,assinatura,https://pocaodepedras.ma.gov.br/recursoshumanos,https://pocaodepedras.ma.gov.br/
+2109056,MA,Porto Rico do Maranhão,prefeitura,3973,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Porto%20Rico%20do%20Maranh%C3%A3o,https://portorico.ma.gov.br/
+2108900,MA,Poção de Pedras,camara,9455,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Po%C3%A7%C3%A3o%20de%20Pedras,https://cmpocaodepedras.ma.gov.br/
+2108900,MA,Poção de Pedras,prefeitura,3886,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Po%C3%A7%C3%A3o%20de%20Pedras,https://pocaodepedras.ma.gov.br/
 2109106,MA,Presidente Dutra,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmpresidentedutra.ma.gov.br/acessoInformacao/folha/folha,https://cmpresidentedutra.ma.gov.br/
 2109106,MA,Presidente Dutra,prefeitura,4015,True,True,maximizegov,correção,https://www.presidentedutra.ma.gov.br/transparencia/servidores/remuneracao,https://www.presidentedutra.ma.gov.br/
 2109205,MA,Presidente Juscelino,camara,,,,outra:solucoespublicas.com,correção,https://www.cmpresidentejuscelino.ma.gov.br/transparencia/padrao-remuneratorio-cargos-funcoes,https://www.cmpresidentejuscelino.ma.gov.br/
 2109205,MA,Presidente Juscelino,prefeitura,4022,True,True,laravelpessoal,correção,https://portalv2.presidentejuscelino.ma.gov.br/transparencia/pessoal/folha-pagamento,https://presidentejuscelino.ma.gov.br/home
 2109239,MA,Presidente Médici,camara,9597,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=b4d2b3606f9f35f42e191dcbb98a00819cb5ed32,https://cmpresidentemedici.ma.gov.br/
 2109239,MA,Presidente Médici,prefeitura,4028,True,False,outra:webservicesistemas.com.br,correção,https://presidentemedici.ma.gov.br/transparencia,https://www.presidentemedici.ma.gov.br/
-2109270,MA,Presidente Sarney,camara,9601,False,False,outra:webservicesistemas.com.br,correção,https://cmpresidentesarney.ma.gov.br/transparencia,https://cmpresidentesarney.ma.gov.br/
+2109270,MA,Presidente Sarney,camara,9601,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Presidente%20Sarney,https://cmpresidentesarney.ma.gov.br/
 2109270,MA,Presidente Sarney,prefeitura,4032,True,True,funcionariosma,correção,https://presidentesarney.ma.gov.br/funcionarios,https://presidentesarney.ma.gov.br/
 2109304,MA,Presidente Vargas,camara,9603,False,False,outra:webservicesistemas.com.br,correção,https://cmpresidentevargas.ma.gov.br/transparencia,https://cmpresidentevargas.ma.gov.br/
 2109304,MA,Presidente Vargas,prefeitura,4034,False,False,outra:siganet.net.br,correção,https://transparencia.presidentevargas.ma.gov.br/acessoInformacao/folha/folha,https://www.presidentevargas.ma.gov.br/
 2109403,MA,Primeira Cruz,camara,9609,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/210940302/foff/listar-por/funcionarios/202601,https://cmprimeiracruz.ma.gov.br/home
-2109403,MA,Primeira Cruz,prefeitura,4040,True,True,laravelpessoal,correção,https://transparencia.primeiracruz.ma.gov.br/transparencia/pessoal/folha-pagamento,https://primeiracruz.ma.gov.br/
+2109403,MA,Primeira Cruz,prefeitura,4040,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Primeira%20Cruz,https://primeiracruz.ma.gov.br/
 2109452,MA,Raposa,camara,9673,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=dae6dacf3fa59301fb57c782e880ba9fc4a0498e,https://cmraposa.ma.gov.br/
 2109452,MA,Raposa,prefeitura,4104,True,True,outra:transparenciadministrativa.com.br,endereço,http://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=6b475e3c-c541-4473-8c5f-081e0a49be2c,https://raposa.ma.gov.br/
 2109502,MA,Riachão,camara,9707,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=09ceeeb66c9c9fd89f7e2e9c28830b847dd37645,https://cmriachao.ma.gov.br/
@@ -2572,35 +2572,35 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2109700,MA,Sambaíba,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmsambaiba.ma.gov.br/acessoInformacao/folha/folha,https://cmsambaiba.ma.gov.br/
 2109700,MA,Sambaíba,prefeitura,4335,True,True,assesi,assinatura,https://www.sambaiba.ma.gov.br/recursoshumanos,https://www.sambaiba.ma.gov.br/
 2109759,MA,Santa Filomena do Maranhão,camara,9963,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=07fb288cbdff1c94895af7993b81197cce41f502&periodo=7-2026,https://cmsantafilomena.ma.gov.br/transparencia
-2109759,MA,Santa Filomena do Maranhão,prefeitura,4394,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=d0c5ebd0-b673-40d1-bc1f-955aa164a79f,https://santafilomena.ma.gov.br/
-2109809,MA,Santa Helena,camara,9967,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=01550447-b41e-469c-9f42-00f28111d0ae,https://cmsantahelena.ma.gov.br/
+2109759,MA,Santa Filomena do Maranhão,prefeitura,4394,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santa%20Filomena%20do%20Maranh%C3%A3o,https://santafilomena.ma.gov.br/
+2109809,MA,Santa Helena,camara,9967,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santa%20Helena,https://cmsantahelena.ma.gov.br/
 2109809,MA,Santa Helena,prefeitura,4398,True,True,outra:transparenciadministrativa.com.br,endereço,http://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=537415f1-6222-41b4-8c99-2159f0fb2bba,https://santahelena.ma.gov.br/
-2109908,MA,Santa Inês,camara,,,,outra:webservicesistemas.com.br,correção,https://cmsantaines.ma.gov.br/transparencia,https://cmsantaines.ma.gov.br/
+2109908,MA,Santa Inês,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santa%20In%C3%AAs,https://cmsantaines.ma.gov.br/
 2109908,MA,Santa Inês,prefeitura,4402,False,False,laravelpessoal,correção,https://santaines.ma.gov.br/transparencia/pessoal/folha-pagamento,https://santaines.ma.gov.br/home
 2110005,MA,Santa Luzia,camara,9990,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=2e71cc06-58a6-4fc0-8bcf-7d3d45f5ab4b,https://www.cmsantaluzia.ma.gov.br/
 2110005,MA,Santa Luzia,prefeitura,4421,True,True,funcionariosma,correção,https://santaluzia.ma.gov.br/funcionarios,https://www.santaluzia.ma.gov.br/
 2110039,MA,Santa Luzia do Paruá,camara,9995,True,True,funcionariosma,correção,https://cmsantaluziadoparua.ma.gov.br/funcionarios,https://www.cmsantaluziadoparua.ma.gov.br/
 2110039,MA,Santa Luzia do Paruá,prefeitura,4426,True,True,assesi,assinatura,https://www.santaluziadoparua.ma.gov.br/recursoshumanos,https://www.santaluziadoparua.ma.gov.br/
-2110104,MA,Santa Quitéria do Maranhão,camara,10048,True,True,assesi,assinatura,https://www.cmsantaquiteria.ma.gov.br/recursoshumanos.php,https://www.cmsantaquiteria.ma.gov.br/
+2110104,MA,Santa Quitéria do Maranhão,camara,10048,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santa%20Quit%C3%A9ria%20do%20Maranh%C3%A3o,https://www.cmsantaquiteria.ma.gov.br/
 2110104,MA,Santa Quitéria do Maranhão,prefeitura,4479,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao/relacao-nominal?token=864ad392456a2e1ea960e88684e083dd0593edf2&periodo=4-2026,https://www.santaquiteria.ma.gov.br/
-2110203,MA,Santa Rita,camara,10051,True,True,outra:solucoespublicas.com,correção,https://www.cmsantarita.ma.gov.br/transparencia/cargos-funcoes,https://www.cmsantarita.ma.gov.br/transparencia
+2110203,MA,Santa Rita,camara,10051,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santa%20Rita,https://www.cmsantarita.ma.gov.br/transparencia
 2110203,MA,Santa Rita,prefeitura,4482,False,False,outra:webservicesistemas.com.br,correção,https://santarita.ma.gov.br/transparencia,https://santarita.ma.gov.br/
 2110237,MA,Santana do Maranhão,camara,10036,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/admpublica/tabela-remuneratoria-dos-cargos-e-funcoes?token=366ec5db6eac4b1b5c1018ab79baf8fca0e01474,https://cmsantana.ma.gov.br/
-2110237,MA,Santana do Maranhão,prefeitura,4467,True,True,fora-do-ar,visita,https://santanadomaranhao.ma.gov.br/transparencia/relacao-de-servidores/,https://santanadomaranhao.ma.gov.br/
+2110237,MA,Santana do Maranhão,prefeitura,4467,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santana%20do%20Maranh%C3%A3o,https://santanadomaranhao.ma.gov.br/
 2110278,MA,Santo Amaro do Maranhão,camara,10100,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=c55fbc51-0a12-46ec-85a3-85d368659ccc,https://cmsantoamarodomaranhao.ma.gov.br/
-2110278,MA,Santo Amaro do Maranhão,prefeitura,4531,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/servidornominal.xhtml?token=3b3c09f6-4196-4070-ba49-e19bf58a636e,https://santoamaro.ma.gov.br/
+2110278,MA,Santo Amaro do Maranhão,prefeitura,4531,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Santo%20Amaro%20do%20Maranh%C3%A3o,https://santoamaro.ma.gov.br/
 2110302,MA,Santo Antônio dos Lopes,camara,10135,True,True,funcionariosma,correção,https://cmsantoantoniodoslopes.ma.gov.br/funcionarios,https://cmsantoantoniodoslopes.ma.gov.br/
 2110302,MA,Santo Antônio dos Lopes,prefeitura,4566,False,False,agenciaplus,correção,https://www.stoantoniodoslopes.ma.gov.br/pessoal,https://www.stoantoniodoslopes.ma.gov.br/
 2111722,MA,Satubinha,camara,10512,True,True,outra:webservicesistemas.com.br,correção,https://cmsatubinha.ma.gov.br/transparencia,https://cmsatubinha.ma.gov.br/
 2111722,MA,Satubinha,prefeitura,4943,False,False,outra:webservicesistemas.com.br,correção,https://satubinha.ma.gov.br/transparencia,https://satubinha.ma.gov.br/
 2111748,MA,Senador Alexandre Costa,camara,10530,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=7f27b9e6-8cb3-4fd7-86e1-444723bcdf67,https://www.cmsenadoralexandrecosta.ma.gov.br/
-2111748,MA,Senador Alexandre Costa,prefeitura,,,,outra:webservicesistemas.com.br,correção,https://senadoralexandrecosta.ma.gov.br/transparencia,https://senadoralexandrecosta.ma.gov.br/
+2111748,MA,Senador Alexandre Costa,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Senador%20Alexandre%20Costa,https://senadoralexandrecosta.ma.gov.br/
 2111763,MA,Senador La Rocque,camara,10540,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=00562,https://cmsenadorlarocque.ma.gov.br/
 2111763,MA,Senador La Rocque,prefeitura,4971,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/211176301/foff/listar-por/funcionarios/202604,https://www.senadorlarocque.ma.gov.br/
 2111789,MA,Serrano do Maranhão,camara,10580,True,True,outra:transparenciadministrativa.com.br,endereço,http://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=32935d60-8d47-4744-a4a6-27f69de43280,https://cmserranodomaranhao.ma.gov.br/
 2111789,MA,Serrano do Maranhão,prefeitura,5011,True,True,sitesg1,correção,https://serrano.ma.gov.br/servidores,https://www.serrano.ma.gov.br/
 2111904,MA,Sucupira do Norte,camara,10663,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml?token=d6c14fbd-58d1-43f4-a82f-002bcc1f341a,https://cmsucupiradonorte.ma.gov.br/
-2111904,MA,Sucupira do Norte,prefeitura,,,,outra:administracaopublica.com.br,correção,https://sucupiradonorte.ma.gov.br/,https://sucupiradonorte.ma.gov.br/
+2111904,MA,Sucupira do Norte,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Sucupira%20do%20Norte,https://sucupiradonorte.ma.gov.br/
 2111953,MA,Sucupira do Riachão,camara,10664,False,False,sitesg1,correção,https://cmsucupiradoriachao.ma.gov.br/transparencia/folha-de-pagamentos/,https://cmsucupiradoriachao.ma.gov.br/
 2111953,MA,Sucupira do Riachão,prefeitura,5095,True,True,outra:icontroler.com.br,endereço,http://www.icontroler.com.br/inforfolha/contracheque/remuneracao.xhtml,https://sucupiradoriachao.ma.gov.br/
 2110401,MA,São Benedito do Rio Preto,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmsaobeneditodoriopreto.ma.gov.br/acessoInformacao/folha/folha,https://cmsaobeneditodoriopreto.ma.gov.br/
@@ -2612,7 +2612,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2110658,MA,São Domingos do Azeitão,camara,10187,True,True,outra:siganet.net.br,correção,https://transparencia.cmsaodomingosdoazeitao.ma.gov.br/acessoInformacao/tabelaremuneratoria/tabelaremuneratoria,https://cmsaodomingosdoazeitao.ma.gov.br/
 2110658,MA,São Domingos do Azeitão,prefeitura,4618,True,False,outra:siganet.net.br,correção,http://transparencia.saodomingosdoazeitao.ma.gov.br/acessoInformacao/tabelaremuneratoria/tabelaremuneratoria,https://www.saodomingosdoazeitao.ma.gov.br/
 2110708,MA,São Domingos do Maranhão,camara,10190,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=91306a52-33ff-4fcc-bb18-a849ffb33e3f,https://cmsaodomingos.ma.gov.br/
-2110708,MA,São Domingos do Maranhão,prefeitura,,,,maximizegov,correção,https://saodomingosdomaranhao.ma.gov.br/transparencia/servidores/remuneracao,https://saodomingosdomaranhao.ma.gov.br/
+2110708,MA,São Domingos do Maranhão,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Domingos%20do%20Maranh%C3%A3o,https://saodomingosdomaranhao.ma.gov.br/
 2110856,MA,São Francisco do Brejão,camara,10217,True,True,outra:fenix.com.br,correção,https://www.fenix.com.br/transparencia/FP?cliente=01300,https://www.cmsaofranciscodobrejao.ma.gov.br/
 2110856,MA,São Francisco do Brejão,prefeitura,4648,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=00340,https://www.saofranciscodobrejao.ma.gov.br/
 2110906,MA,São Francisco do Maranhão,camara,,,,outra:siganet.net.br,correção,http://transparencia.cmsaofranciscodomaranhao.ma.gov.br/acessoInformacao/folha/folha,https://cmsaofranciscodomaranhao.ma.gov.br/
@@ -2620,27 +2620,27 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2110807,MA,São Félix de Balsas,camara,,,,outra:siganet.net.br,correção,http://transparencia.camaradesaofelixdebalsas.ma.gov.br/acessoInformacao/folha/folha,https://camaradesaofelixdebalsas.ma.gov.br/
 2110807,MA,São Félix de Balsas,prefeitura,4628,False,False,outra:inforfolha.com.br,correção,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=24be1d8a-44ee-47c3-a618-5d26dcc1b53d,https://www.saofelixdebalsas.ma.gov.br/
 2111201,MA,São José de Ribamar,camara,10328,True,True,outra:solucoespublicas.com,correção,https://www.cmsaojosederibamar.ma.gov.br/transparencia/folha-anterior-a-2023,https://www.cmsaojosederibamar.ma.gov.br
-2111201,MA,São José de Ribamar,prefeitura,4759,True,True,sem-consulta,correção,https://transparencia.saojosederibamar.ma.gov.br/transparencia/servidores/,https://www.saojosederibamar.ma.gov.br/
+2111201,MA,São José de Ribamar,prefeitura,4759,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Jos%C3%A9%20de%20Ribamar,https://www.saojosederibamar.ma.gov.br/
 2111250,MA,São José dos Basílios,camara,10359,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/211125002/foff/listar-por/funcionarios/202604,https://cmsaojosedosbasilios.ma.gov.br/
 2111250,MA,São José dos Basílios,prefeitura,4790,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=3e74809a18d1799084260bb75ffa01a248581d2b,https://www.saojosedosbasilios.ma.gov.br/
-2111003,MA,São João Batista,camara,10251,False,False,assesi,assinatura,https://www.cmsaojoaobatista.ma.gov.br/recursoshumanos,https://www.cmsaojoaobatista.ma.gov.br/
+2111003,MA,São João Batista,camara,10251,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Jo%C3%A3o%20Batista,https://www.cmsaojoaobatista.ma.gov.br/
 2111003,MA,São João Batista,prefeitura,4682,True,True,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=12c0b316-8c0f-4c05-a57e-4880152dec67,https://saojoaobatista.ma.gov.br/
 2111029,MA,São João do Carú,camara,10278,True,True,cmremuneracaoma,correção,https://cmsaojoaodocaru.ma.gov.br/portal/portal-remuneracao-servidores,https://cmsaojoaodocaru.ma.gov.br/
-2111029,MA,São João do Carú,prefeitura,4709,False,False,outra:transparenciadministrativa.com.br,endereço,https://www.transparenciadministrativa.com.br/inforfolha/contracheque/servidornominal.xhtml?token=0295e54c-52ab-4ffc-8d7d-8b9fced08003,https://saojoaodocaru.ma.gov.br/
+2111029,MA,São João do Carú,prefeitura,4709,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Jo%C3%A3o%20do%20Car%C3%BA,https://saojoaodocaru.ma.gov.br/
 2111052,MA,São João do Paraíso,camara,10287,True,True,funcionariosma,correção,https://cmsaojoaodoparaiso.ma.gov.br/funcionarios,https://cmsaojoaodoparaiso.ma.gov.br/
 2111052,MA,São João do Paraíso,prefeitura,4718,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=ff4c466b-1e33-455b-be4e-106416a7548f,https://www.saojoaodoparaiso.ma.gov.br/
 2111078,MA,São João do Soter,camara,,,,outra:siganet.net.br,correção,http://transparencia.camaradesaojoaodosoter.ma.gov.br/acessoInformacao/folha/folha,https://camaradesaojoaodosoter.ma.gov.br/
-2111078,MA,São João do Soter,prefeitura,4725,False,False,assesi,correção,https://www.saojoaodosoter.ma.gov.br/acessoainformacao.php,
+2111078,MA,São João do Soter,prefeitura,4725,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Jo%C3%A3o%20do%20Soter,
 2111102,MA,São João dos Patos,camara,10295,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=73cb7e4b-d1d9-4f6a-96bb-9b25b32e6719,https://www.cmsaojoaodospatos.ma.gov.br/
 2111102,MA,São João dos Patos,prefeitura,4726,True,True,sitesg1,correção,https://saojoaodospatos.ma.gov.br/folha/10-2026.php,https://saojoaodospatos.ma.gov.br/
 2111300,MA,São Luís,camara,10378,True,True,outra:portalremuneracao.com.br,endereço,https://cmsaoluis.portalremuneracao.com.br/,https://www.cmsaoluis.ma.gov.br/
 2111300,MA,São Luís,prefeitura,4809,False,False,saoluis,endereço,https://saoluis.giap.com.br/ords/saoluis/f?p=1618:1,https://www.saoluis.ma.gov.br/
-2111409,MA,São Luís Gonzaga do Maranhão,camara,10383,True,True,fiorilli,endereço,http://143.137.254.24:5656/scpiweb_cmsaoluizgonzaga/Default.aspx?AcessoIndividual=LnkServidores,https://www.cmsaoluisgonzaga.ma.gov.br/
+2111409,MA,São Luís Gonzaga do Maranhão,camara,10383,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Lu%C3%ADs%20Gonzaga%20do%20Maranh%C3%A3o,https://www.cmsaoluisgonzaga.ma.gov.br/
 2111409,MA,São Luís Gonzaga do Maranhão,prefeitura,4814,True,True,saoluisgonzaga,correção,https://www.saoluisgonzaga.ma.gov.br/pessoal,https://www.saoluisgonzaga.ma.gov.br/
 2111508,MA,São Mateus do Maranhão,camara,10396,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=8136295f-1e15-46df-a395-c09684b70744,https://cmsaomateus.ma.gov.br/
 2111508,MA,São Mateus do Maranhão,prefeitura,4827,True,True,outra:inforfolha.com.br,endereço,https://www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=be54a949-6a20-45c2-9584-7f2e0059cf6b&indexTab=2,https://www.saomateus.ma.gov.br/
 2111532,MA,São Pedro da Água Branca,camara,10427,True,True,funcionariosma,correção,https://www.cmsaopedrodaaguabranca.ma.gov.br/funcionarios,https://www.cmsaopedrodaaguabranca.ma.gov.br/
-2111532,MA,São Pedro da Água Branca,prefeitura,4858,True,True,fiorilli,assinatura,https://saopedrodaaguabranca.ma.gov.br/funcionarios,https://www.saopedrodaaguabranca.ma.gov.br/
+2111532,MA,São Pedro da Água Branca,prefeitura,4858,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Pedro%20da%20%C3%81gua%20Branca,https://www.saopedrodaaguabranca.ma.gov.br/
 2111573,MA,São Pedro dos Crentes,camara,10439,True,True,assesi,assinatura,https://cmsaopedrodoscrentes.ma.gov.br/recursoshumanos,https://cmsaopedrodoscrentes.ma.gov.br/
 2111573,MA,São Pedro dos Crentes,prefeitura,4870,True,True,funcionariosma,correção,https://www.saopedrodoscrentes.ma.gov.br/funcionarios,https://www.saopedrodoscrentes.ma.gov.br/
 2111607,MA,São Raimundo das Mangabeiras,camara,10445,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=4b85419863bc77b66da48d755fc39eadcb4bddb4,https://camarademangabeiras.ma.gov.br/
@@ -2649,10 +2649,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2111631,MA,São Raimundo do Doca Bezerra,prefeitura,4877,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/211163101/foff/listar-por/funcionarios/202505,https://www.saoraimundododocabezerra.ma.gov.br/
 2111672,MA,São Roberto,camara,10448,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=5bad353694d5b677916235bad05ad80d8912bbe0,https://cmsaoroberto.ma.gov.br/
 2111672,MA,São Roberto,prefeitura,4879,True,True,outra:transparenciadministrativa.com.br,endereço,http://www.transparenciadministrativa.com.br/inforfolha/contracheque/remuneracao.xhtml?token=d0ee6b0c-8da6-4f5b-a94a-f50f11af86a6,https://saoroberto.ma.gov.br/
-2111706,MA,São Vicente Ferrer,camara,,,,outra:administracaopublica.com.br,correção,https://cmsaovicenteferrer.ma.gov.br/,https://cmsaovicenteferrer.ma.gov.br/
+2111706,MA,São Vicente Ferrer,camara,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%A3o%20Vicente%20Ferrer,https://cmsaovicenteferrer.ma.gov.br/
 2111706,MA,São Vicente Ferrer,prefeitura,4923,False,False,outra:webservicesistemas.com.br,correção,https://saovicenteferrer.ma.gov.br/transparencia,https://saovicenteferrer.ma.gov.br/
 2111805,MA,Sítio Novo,camara,10637,True,True,funcionariosma,correção,https://www.sitionovo.ma.leg.br/funcionarios,https://www.sitionovo.ma.leg.br/
-2111805,MA,Sítio Novo,prefeitura,5068,True,True,fiorilli,assinatura,https://www.sitionovo.ma.gov.br/funcionarios,https://www.sitionovo.ma.gov.br/
+2111805,MA,Sítio Novo,prefeitura,5068,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=S%C3%ADtio%20Novo,https://www.sitionovo.ma.gov.br/
 2112001,MA,Tasso Fragoso,camara,10751,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=745,https://cmtassofragoso.ma.gov.br/
 2112001,MA,Tasso Fragoso,prefeitura,5182,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=01109,https://www.tassofragoso.ma.gov.br/
 2112100,MA,Timbiras,camara,10807,True,True,sitesg1,correção,https://camaratimbiras.ma.gov.br/transparencia/folhapagamento,https://camaratimbiras.ma.gov.br/
@@ -2672,21 +2672,21 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2112506,MA,Tutóia,camara,10913,True,True,outra:inforfolha.com.br,correção,https://www.inforfolha.com.br/inforfolha/contracheque/login.xhtml?token=9aa3dca5-bf30-40ce-9742-d5d1069c2072,https://cmtutoia.ma.gov.br/
 2112506,MA,Tutóia,prefeitura,5344,True,True,laravelpessoal,correção,https://tutoia.ma.gov.br/transparencia/pessoal/folha-pagamento,https://tutoia.ma.gov.br/home
 2112605,MA,Urbano Santos,camara,10960,False,False,outra:siganet.net.br,correção,https://transparencia.cmurbanosantos.ma.gov.br/acessoInformacao/folha/folha,https://cmurbanosantos.ma.gov.br/
-2112605,MA,Urbano Santos,prefeitura,5391,True,True,outra:siganet.net.br,correção,http://transparencia.urbanosantos.ma.gov.br/acessoInformacao/relacaoservidores/relacaoservidores,https://www.urbanosantos.ma.gov.br/
+2112605,MA,Urbano Santos,prefeitura,5391,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Urbano%20Santos,https://www.urbanosantos.ma.gov.br/
 2112704,MA,Vargem Grande,camara,11005,True,True,aspecfolha,correção,https://www.vargemgrande.legislativo.website/transparencia/remuneracao-nominal,https://www.cmvargemgrande.ma.gov.br/
-2112704,MA,Vargem Grande,prefeitura,5436,False,False,assesi,assinatura,https://www.vargemgrande.ma.gov.br/recursoshumanos,https://www.vargemgrande.ma.gov.br/
+2112704,MA,Vargem Grande,prefeitura,5436,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Vargem%20Grande,https://www.vargemgrande.ma.gov.br/
 2112803,MA,Viana,camara,11055,True,True,outra:solucoespublicas.com,correção,https://www.cmviana.ma.gov.br/transparencia/folha-de-pagamento,https://www.cmviana.ma.gov.br/
 2112803,MA,Viana,prefeitura,5486,True,True,outra:administracaopublica.com.br,endereço,https://administracaopublica.com.br/v2/folhadomaranhao?token=40c86c40b280ad723c77e753387d5e9ce9a15599,https://viana.ma.gov.br/
 2112852,MA,Vila Nova dos Martírios,camara,11079,True,True,outra:fenix.com.br,endereço,https://www.fenix.com.br/transparencia/FP?cliente=001367,https://cmvilanovadosmartirios.ma.gov.br/
-2112852,MA,Vila Nova dos Martírios,prefeitura,5510,False,False,outra:administracaopublica.com.br,correção,https://administracaopublica.com.br/v2/folhadomaranhao?token=b2d5a8cfc36cef5cb2cc8498a6661c4264f8df84,https://www.vilanovadosmartirios.ma.gov.br/
+2112852,MA,Vila Nova dos Martírios,prefeitura,5510,False,False,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Vila%20Nova%20dos%20Mart%C3%ADrios,https://www.vilanovadosmartirios.ma.gov.br/
 2113009,MA,Vitorino Freire,camara,11110,True,True,outra:webservicesistemas.com.br,correção,https://cmvitorinofreire.ma.gov.br/transparencia,https://cmvitorinofreire.ma.gov.br/
 2113009,MA,Vitorino Freire,prefeitura,5541,False,False,outra:webservicesistemas.com.br,correção,https://vitorinofreire.ma.gov.br/transparencia,https://vitorinofreire.ma.gov.br/
 2112902,MA,Vitória do Mearim,camara,11107,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/211290202/foff/listar-por/funcionarios/202599,https://www.vitoriadomearim.ma.leg.br/
 2112902,MA,Vitória do Mearim,prefeitura,5538,True,True,laravelpessoal,correção,https://portalv2.vitoriadomearim.ma.gov.br/transparencia/pessoal/folha-pagamento,https://vitoriadomearim.ma.gov.br/home
 2114007,MA,Zé Doca,camara,11137,True,True,laravelpessoal,correção,https://cmzedoca.ma.gov.br/transparencia/pessoal/folha-pagamento,https://cmzedoca.ma.gov.br/home
-2114007,MA,Zé Doca,prefeitura,,,,outra:aossoftware.com.br,correção,https://zedoca.ma.gov.br/,https://zedoca.ma.gov.br/
+2114007,MA,Zé Doca,prefeitura,,,,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=Z%C3%A9%20Doca,https://zedoca.ma.gov.br/
 2100154,MA,Água Doce do Maranhão,camara,,,,outra:siganet.net.br,correção,https://transparencia.cmaguadoce.ma.gov.br/acessoInformacao/folha/folha,
-2100154,MA,Água Doce do Maranhão,prefeitura,55,True,True,sem-consulta,correção,https://www.ctrinfo.com.br/portaldatransparencia/aguadoce/,https://aguadocedomaranhao.ma.gov.br/
+2100154,MA,Água Doce do Maranhão,prefeitura,55,True,True,tcema,correção,https://metabase.apps.tcema.tc.br/public/dashboard/2ff81b82-7741-4464-987a-49df968abada?ente=%C3%81gua%20Doce%20do%20Maranh%C3%A3o,https://aguadocedomaranhao.ma.gov.br/
 3100104,MG,Abadia dos Dourados,camara,5571,True,True,outra:habeasdata.com.br,endereço,https://apps.habeasdata.com.br/t_cam_abd_remun,https://cmabadiadosdourados.mg.gov.br/
 3100104,MG,Abadia dos Dourados,prefeitura,2,True,True,outra:habeasdata.com.br,correção,https://transparencia-hd.com.br/consulta/remuneracao?cod_empre=99,https://abadiadosdourados.mg.gov.br
 3100203,MG,Abaeté,camara,5573,True,False,outra:redemunicipal.com.br,endereço,https://mgcidades.redemunicipal.com.br/53/310020302/dados/acesso-informacao/remuneracao-mensal-servidores?ano=2026&page=0&mes=5&size=20,https://camaraabaete.mg.gov.br/

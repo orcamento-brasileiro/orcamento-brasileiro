@@ -317,7 +317,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1302306,AM,Jutaí,prefeitura,2663,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2187g24/,https://jutai.am.gov.br/
 1302405,AM,Lábrea,camara,8236,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/labrea-camara/t/servidores-publicos,https://www.labrea.am.leg.br/
 1302405,AM,Lábrea,prefeitura,2667,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/labrea/t/servidores-publicos,https://labrea.am.gov.br/
-1302504,AM,Manacapuru,camara,8449,True,True,fora-do-ar,visita,https://camaramanacapuru.am.gov.br/transparencia/recursos-humanos/remuneracao,https://www.manacapuru.am.leg.br/
+1302504,AM,Manacapuru,camara,8449,True,True,oliveiragois,correção,https://camaramanacapuru.am.gov.br/transparencia/recursos-humanos/remuneracao,https://www.manacapuru.am.leg.br/
 1302504,AM,Manacapuru,prefeitura,2880,True,True,betha,endereço,https://transparencia.betha.cloud/#/c__jWVln4DUOYDYfhXSJnA==/consultas/26547,https://www.manacapuru.am.gov.br/
 1302553,AM,Manaquiri,camara,8451,False,False,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-manaquiri/recursos-humanos/folha_pagamento,https://camarademanaquiri.am.gov.br/
 1302553,AM,Manaquiri,prefeitura,2882,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/manaquiri/t/servidores-publicos,https://manaquiri.am.gov.br/

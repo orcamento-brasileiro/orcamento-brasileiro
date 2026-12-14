@@ -4871,7 +4871,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1501303,PA,Barcarena,prefeitura,501,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-barcarena,https://barcarena.pa.gov.br/
 1501451,PA,Belterra,camara,6166,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-belterra,https://camarabelterra.pa.gov.br/
 1501451,PA,Belterra,prefeitura,597,True,True,outra:transparenciabr.net,endereço,http://contabilbelterra.transparenciabr.net/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://belterra.pa.gov.br
-1501402,PA,Belém,camara,6150,True,True,sem-consulta,correção,https://cmb.pa.gov.br/transparencia/folha-pagamento,https://cmb.pa.gov.br/
+1501402,PA,Belém,camara,6150,True,True,niatro,correção,https://web.niatrosistemas.com.br/infopublic/cmb/transparencia/,https://cmb.pa.gov.br/
 1501402,PA,Belém,prefeitura,581,True,True,belem,correção,https://sistemas.belem.pa.gov.br/folhas/,https://prefeitura.belem.pa.gov.br/
 1501501,PA,Benevides,camara,6170,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-benevides,https://www.benevides.pa.leg.br/
 1501501,PA,Benevides,prefeitura,601,True,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-benevides,https://www.benevides.pa.gov.br/

@@ -189,14 +189,17 @@ def ler_csv(texto: str):
             quebra = True
             continue
         ant = pessoas[-1] if pessoas else None
-        if quebra and ant and p["matricula"] and p["matricula"] == ant["matricula"] and \
-                all(p[k] == ant[k] for k in ("mes", "ano", "bruto", "liquido")):
+        # sinal da virada: a linha "Página x de" (desenho A) ou o nome cortado com um espaço no fim (no desenho B a
+        # página nova só muda o número de colunas: "RUSTON LUIZ ZUZARTE DOS " / "SANTOS", Laranjeiras/SE, out/2026)
+        if (quebra or (ant and ant["cortado"])) and ant and p["matricula"] and p["matricula"] == ant["matricula"] \
+                and all(p[k] == ant[k] for k in ("mes", "ano", "bruto", "liquido")):
             ant["nome"] = f"{ant['nome'].strip()} {p['nome'].strip()}".strip()
+            ant["cortado"] = p["cortado"]
         else:
             pessoas.append(p)
         quebra = False
     for p in pessoas:
-        yield {k: v for k, v in p.items() if k != "matricula"}
+        yield {k: v for k, v in p.items() if k not in ("matricula", "cortado")}
 
 
 def _ler_csv_linhas(texto: str):
@@ -238,7 +241,9 @@ def _ler_csv_linhas(texto: str):
                 so_base = bruto is not None
             if not val:  # sem cabeçalho que bata: [base,] bruto, descontos, líquido
                 bruto, liquido = (rs[-3], rs[-1]) if len(rs) >= 3 else (rs[0], None)
+            cru = row[c + 2] if c + 2 < len(row) else ""
             yield {"nome": nome, "matricula": cel[c + 1] if c + 1 < len(cel) else "",
+                   "cortado": bool(cru.strip()) and cru != cru.rstrip(),
                    "cargo": cargo_l, "funcao": funcao_l, "vinculo": vinculo, "so_base": so_base,
                    "mes": int(cel[i]), "ano": int(cel[i + 1]), "bruto": _num(bruto), "liquido": _num(liquido)}
         elif not rs and re.search(r"[A-Za-z]", juntos) and \
@@ -310,8 +315,13 @@ def coletar_se(orgao: dict, meses: int, a: Agape, url: str) -> tuple[list[Linha]
     if not b:
         raise SemConsulta(f"a lista de órgãos do portal não tem {orgao['orgao']}: "
                           + "; ".join(o["nome"] for o in bases(pag))[:150])
-    todos = meses_publicados(pag)[:meses]
-    resumo = {"consulta": f"{url} base {b['base']}", "meses_publicados": len(todos),
+    # O portal publica o 13º como uma folha "mês 13" (dez/2026). Ela não ocupa vaga na janela de meses: vem junto
+    # com os meses do ano dela e é gravada em dezembro, com a situação "13º salário".
+    publicados = meses_publicados(pag)
+    todos = [x for x in publicados if x[1] <= 12][:meses]
+    anos = {a for a, _ in todos}
+    todos += [x for x in publicados if x[1] == 13 and x[0] in anos]
+    resumo = {"consulta": f"{url} base {b['base']}", "meses_publicados": sum(1 for x in todos if x[1] <= 12),
               "ultimo_mes": f"{todos[0][0]}-{todos[0][1]:02d}" if todos else "", "cargos": ""}
     filtro = "" if orgao["orgao"] == "camara" else "PREFEIT"
     hoje, out, cargos, vistos = date.today().isoformat(), [], set(), set()
@@ -326,11 +336,12 @@ def coletar_se(orgao: dict, meses: int, a: Agape, url: str) -> tuple[list[Linha]
             cargo = r["cargo"] if (mandato(r["cargo"]) or not mandato(r["funcao"])) else r["funcao"]
             cargos.add(cargo)
             chave = (r["nome"], ano, mes)
-            situacao = r["vinculo"] + ("; outra linha no mesmo mês" if chave in vistos else "") + \
+            situacao = r["vinculo"] + ("; 13º salário" if mes == 13 else "") + \
+                ("; outra linha no mesmo mês" if chave in vistos else "") + \
                 ("; bruto = salário base (o portal não mostra o bruto nem o líquido)" if r["so_base"] else "")
             vistos.add(chave)
-            out.append(_linha(orgao, m, r["nome"], cargo, ano, mes, r["bruto"], r["liquido"], situacao.strip("; "),
-                              url, hoje))
+            out.append(_linha(orgao, m, r["nome"], cargo, ano, min(mes, 12), r["bruto"], r["liquido"],
+                              situacao.strip("; "), url, hoje))
     resumo["cargos"] = "; ".join(sorted(cargos))
     return out, resumo
 

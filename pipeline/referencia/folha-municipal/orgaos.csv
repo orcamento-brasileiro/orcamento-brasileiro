@@ -5124,40 +5124,40 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1505106,PA,Óbidos,camara,8995,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-obidos,https://cmobidos.pa.gov.br/
 1505106,PA,Óbidos,prefeitura,3426,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-obidos,https://obidos.pa.gov.br/
 2500205,PB,Aguiar,camara,5649,False,False,outra:publicsoft.com.br,endereço,https://portaldoservidor.publicsoft.com.br/login?content=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbnBqSW5zdGl0dWljYW8iOiIwOTE0MzYzNzAwMDEwMSIsIm5vbWVJbnN0aXR1aWNhbyI6IkNcdTAwZTJtYXJhIE11bmljaXBhbCBkZSBBZ3VpYXIifQ.xBCusbrda65tN7bTNVsY8LSnRl5QZXYhJ3iWbUMvzQE,https://camaraaguiar.pb.gov.br/
-2500205,PB,Aguiar,prefeitura,80,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/pessoal.xhtml,https://aguiar.pb.gov.br/
+2500205,PB,Aguiar,prefeitura,80,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://aguiar.pb.gov.br/
 2500304,PB,Alagoa Grande,camara,5657,True,True,outra:publicsoft.com.br,endereço,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MTI5MjI2MDUwMDAxMTk,&idinst=2",https://www.camaradealagoagrande.pb.gov.br/
 2500304,PB,Alagoa Grande,prefeitura,88,True,True,outra:transparenciaativa.com.br,endereço,https://transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=55&Ano=2026,https://alagoagrande.pb.gov.br/
 2500403,PB,Alagoa Nova,camara,5658,True,True,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2500403/1?ano=2026&cidade=2500403&entidade=1,https://www.camaraan.pb.gov.br/
 2500403,PB,Alagoa Nova,prefeitura,89,True,True,publicsoft,assinatura,https://alagoanova.pb.gov.br/acessoainformacao.php?id=5&emed=1,https://alagoanova.pb.gov.br/
-2500502,PB,Alagoinha,camara,5660,False,False,fora-do-ar,visita,https://cmalagoinha.pb.gov.br/transparencia/remuneracao-nominal,https://cmalagoinha.pb.gov.br/
+2500502,PB,Alagoinha,camara,5660,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmalagoinha.pb.gov.br/
 2500502,PB,Alagoinha,prefeitura,91,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg5MjYyNjMwMDAxMzg=/servidores,https://alagoinha.pb.gov.br/
-2500536,PB,Alcantil,camara,5667,True,True,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2500536/1,https://camaramunicipaldealcantil.pb.gov.br/
+2500536,PB,Alcantil,camara,5667,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaramunicipaldealcantil.pb.gov.br/
 2500536,PB,Alcantil,prefeitura,98,True,True,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores/SalarioAcumulativo/2500536/0,https://alcantil.pb.gov.br/
-2500577,PB,Algodão de Jandaíra,camara,5685,True,False,outra:transparenciaativa.com.br,correção,https://transparenciaativa.com.br/Principal.aspx?Entidade=34&Ano=2025,https://camaraalgodaodejandaira.pb.gov.br/site/
+2500577,PB,Algodão de Jandaíra,camara,5685,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaraalgodaodejandaira.pb.gov.br/site/
 2500577,PB,Algodão de Jandaíra,prefeitura,,,,outra:transparenciaativa.com.br,correção,https://www.transparenciaativa.com.br/?Entidade=44,https://algodaodejandaira.pb.gov.br/portal/
 2500601,PB,Alhandra,camara,,,,outra:publicsoft.com.br,correção,http://www.cmalhandra.pb.gov.br/,http://www.cmalhandra.pb.gov.br/
 2500601,PB,Alhandra,prefeitura,117,False,False,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbIy/folha-pagamento,https://www.alhandra.pb.gov.br/inicio
 2500734,PB,Amparo,camara,5776,False,False,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMAMPARO,https://cmamparo.pb.gov.br/
 2500734,PB,Amparo,prefeitura,207,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/,https://amparo.pb.gov.br/
-2500775,PB,Aparecida,camara,,,,interlegis,correção,https://www.aparecida.pb.leg.br:443/,https://www.aparecida.pb.leg.br:443/
-2500775,PB,Aparecida,prefeitura,269,True,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https://www.aparecida.pb.gov.br/,https://aparecida.pb.gov.br/
-2500908,PB,Arara,camara,,,,outra:siteseticons.com.br,correção,https://arara.pb.leg.br/,https://arara.pb.leg.br/
+2500775,PB,Aparecida,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.aparecida.pb.leg.br:443/
+2500775,PB,Aparecida,prefeitura,269,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://aparecida.pb.gov.br/
+2500908,PB,Arara,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://arara.pb.leg.br/
 2500908,PB,Arara,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://arara.pb.gov.br/,https://arara.pb.gov.br/
-2501005,PB,Araruna,camara,,,,outra:publicsoft.com.br,correção,https://www.camaradeararuna.pb.gov.br/,https://www.camaradeararuna.pb.gov.br/
+2501005,PB,Araruna,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.camaradeararuna.pb.gov.br/
 2501005,PB,Araruna,prefeitura,352,False,False,outra:publicsoft.com.br,correção,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDg5MjcxMDUwMDAxMDA,&idinst=1",https://www.araruna.pb.gov.br
 2500809,PB,Araçagi,camara,5862,True,True,sitesg1,correção,https://cmaracagi.pb.gov.br/portal-da-transparencia/folha-de-pagamento/,https://cmaracagi.pb.gov.br/
-2500809,PB,Araçagi,prefeitura,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br:443/sistemas/ContabilidadePublica/accessdirect.php?link=NoM4,https://aracagi.pb.gov.br/
+2500809,PB,Araçagi,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://aracagi.pb.gov.br/
 2501104,PB,Areia,camara,5937,True,False,publicsoft,assinatura,https://camaraareia.pb.gov.br/transparencia,https://camaraareia.pb.gov.br/
 2501104,PB,Areia,prefeitura,368,True,True,publicsoft,assinatura,https://areia.pb.gov.br/portal-da-transparencia/quadro-funcional-prefeitura/,https://areia.pb.gov.br/
 2501153,PB,Areia de Baraúnas,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDc4Mzc0NzAwMDAxNTM=/pessoal,https://areiadebaraunas.pb.leg.br/
 2501153,PB,Areia de Baraúnas,prefeitura,371,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor?e=201015&amp;ctx=201015,
 2501203,PB,Areial,camara,5941,True,True,outra:transparenciaativa.com.br,endereço,https://www.transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=35&Ano=2022,https://camaraareial.pb.gov.br/
 2501203,PB,Areial,prefeitura,372,True,False,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2501203/0,https://areial.pb.gov.br/
-2501302,PB,Aroeiras,camara,,,,outra:transparenciaativa.com.br,correção,http://www.transparenciaativa.com.br/?Entidade=209,https://www.aroeiras.pb.leg.br:443/
+2501302,PB,Aroeiras,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.aroeiras.pb.leg.br:443/
 2501302,PB,Aroeiras,prefeitura,389,False,False,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores,
 2501351,PB,Assunção,camara,5982,True,True,elmar,correção,https://camaradeassuncao.pb.gov.br/transparencia/#folha-de-pagamento,https://camaradeassuncao.pb.gov.br/
 2501351,PB,Assunção,prefeitura,413,True,True,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Despesas/DocumentoPagamento/2501351/0,https://www.assuncao.pb.gov.br/
-2501500,PB,Bananeiras,camara,6047,True,False,publicsoft,assinatura,https://camaraBananeiras.pb.gov.br/#transparencia,https://camaraBananeiras.pb.gov.br/
+2501500,PB,Bananeiras,camara,6047,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaraBananeiras.pb.gov.br/
 2501500,PB,Bananeiras,prefeitura,478,False,False,elmar,assinatura,https://www.bananeiras.pb.gov.br/portal-da-transparencia/quadro-funcional/quadro-funcional-a-partir-de-abril-de-2023/,https://www.bananeiras.pb.gov.br/
 2501534,PB,Baraúna,camara,6064,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=101021&ctx=101021&Tab=2&isModal=false,https://www.barauna.pb.leg.br/
 2501534,PB,Baraúna,prefeitura,495,True,True,elmar,assinatura,https://barauna.pb.gov.br/transparencia/folha-pagamento/,https://barauna.pb.gov.br/
@@ -5165,29 +5165,29 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2501609,PB,Barra de Santa Rosa,prefeitura,514,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Home/ActionLink?e=201022&amp;isModal=false&amp;linkURL=Passagens&amp;ctx=201022&amp;menu=off,https://barradesantarosa.pb.gov.br/
 2501575,PB,Barra de Santana,camara,6082,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMBS,https://www.camarabarradesantana.pb.gov.br/
 2501575,PB,Barra de Santana,prefeitura,513,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=PMB,https://barradesantana.pb.gov.br/
-2501708,PB,Barra de São Miguel,camara,,,,interlegis,correção,https://www.barradesaomiguel.pb.leg.br:443/,https://www.barradesaomiguel.pb.leg.br:443/
+2501708,PB,Barra de São Miguel,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.barradesaomiguel.pb.leg.br:443/
 2501708,PB,Barra de São Miguel,prefeitura,517,True,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201024&ctx=201024&Tab=1&isModal=false,https://www.barradesaomiguel.pb.gov.br/
 2501807,PB,Bayeux,camara,6136,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https%3A%2F%2Fbayeux.pb.leg.br%2F,https://bayeux.pb.leg.br/
 2501807,PB,Bayeux,prefeitura,567,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https%3A%2F%2Ftransparencia.bayeux.pb.gov.br%2Fapp%2Fpb%2Fbayeux%2F1%2Fslug%2Fservidores%2Ffolha-de-pagamento,https://bayeux.pb.gov.br/
 2501401,PB,Baía da Traição,camara,,,,outra:elmartecnologia.com.br,correção,https://cmbaiadatraicao.pb.gov.br/home,https://cmbaiadatraicao.pb.gov.br/home
 2501401,PB,Baía da Traição,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://baiadatraicao.pb.gov.br/,https://baiadatraicao.pb.gov.br/
-2501906,PB,Belém,camara,,,,outra:siteseticons.com.br,correção,https://www.cmbelem.pb.gov.br/,https://www.cmbelem.pb.gov.br/
+2501906,PB,Belém,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.cmbelem.pb.gov.br/
 2501906,PB,Belém,prefeitura,580,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201026&Tab=1&isModal=false&ctx=201026&menu=off,https://www.belem.pb.gov.br/
-2502003,PB,Belém do Brejo do Cruz,camara,6153,False,False,publicsoft,assinatura,https://camarabbdocruz.pb.gov.br/,https://camarabbdocruz.pb.gov.br/
-2502003,PB,Belém do Brejo do Cruz,prefeitura,584,False,False,publicsoft,assinatura,https://belemdobrejodocruz.pb.gov.br/transparencia/folha-de-pagamento,https://belemdobrejodocruz.pb.gov.br/
+2502003,PB,Belém do Brejo do Cruz,camara,6153,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarabbdocruz.pb.gov.br/
+2502003,PB,Belém do Brejo do Cruz,prefeitura,584,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://belemdobrejodocruz.pb.gov.br/
 2502052,PB,Bernardino Batista,camara,6179,True,True,outra:transparenciaativa.com.br,endereço,https://transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=168&Ano=2024,https://www.bernardinobatista.pb.leg.br/
 2502052,PB,Bernardino Batista,prefeitura,610,True,True,outra:transparenciaativa.com.br,endereço,https://www.transparenciaativa.com.br/ServidoresComSalario.aspx,https://www.bernardinobatista.pb.gov.br/
 2502102,PB,Boa Ventura,camara,6208,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MjQyMjczNzMwMDAxNjg=/pessoal,https://camaraboaventura.pb.gov.br/
 2502102,PB,Boa Ventura,prefeitura,639,False,False,outra:publicsoft.com.br,correção,http://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/views_control/index.php?cidade=Okk=&uf=PB,
-2502151,PB,Boa Vista,camara,,,,publicsoft,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbE5/folha-pagamento,https://www.boavista.pb.leg.br/
+2502151,PB,Boa Vista,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.boavista.pb.leg.br/
 2502151,PB,Boa Vista,prefeitura,642,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br//quadropessoal/?Ini=PMBV,https://boavista.pb.gov.br/
 2502201,PB,Bom Jesus,camara,6248,False,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101031,https://bomjesus.pb.leg.br/
 2502201,PB,Bom Jesus,prefeitura,679,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=201031&ctx=201031&Tab=1&isModal=false,https://www.prefeiturabomjesus.pb.gov.br/
 2502300,PB,Bom Sucesso,camara,,,,dcsite,correção,https://bomsucesso.pb.leg.br/transparenciafolha/,https://bomsucesso.pb.leg.br/
 2502300,PB,Bom Sucesso,prefeitura,703,False,False,outra:portaldcsolucoes.com.br,correção,https://portaldcsolucoes.com.br/folhapmbomsucesso/consulta_folhas_list.php?orderby=dAno%3BdMES,https://bomsucesso.pb.gov.br/
-2502409,PB,Bonito de Santa Fé,camara,6287,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/ws/empresa/MTI3MjI0NjgwMDAxNzk=/servidores,https://cmbsf.pb.gov.br/
+2502409,PB,Bonito de Santa Fé,camara,6287,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmbsf.pb.gov.br/
 2502409,PB,Bonito de Santa Fé,prefeitura,718,True,True,elmar,assinatura,https://www.bonitodesantafe.pb.gov.br/acessoainformacao.php?id=5&emed=1,https://www.bonitodesantafe.pb.gov.br/
-2502508,PB,Boqueirão,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/?e=101034,https://camaraboqueirao.pb.gov.br/
+2502508,PB,Boqueirão,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaraboqueirao.pb.gov.br/
 2502508,PB,Boqueirão,prefeitura,720,False,False,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=MLvh,https://boqueirao.pb.gov.br/
 2502706,PB,Borborema,camara,6298,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbU=/folha-pagamento,https://www.cmborborema.pb.gov.br/
 2502706,PB,Borborema,prefeitura,729,True,True,elmar,assinatura,https://www.borborema.pb.gov.br/acessoainformacao.php?id=5&emed=1,https://www.borborema.pb.gov.br/
@@ -5198,18 +5198,18 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2503001,PB,Caaporã,camara,,,,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2503001/1,https://www.caapora.pb.leg.br:443/
 2503001,PB,Caaporã,prefeitura,816,True,True,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/embed/ceec3d3cb44ee26ce6ce7db04588a0867be0c60f/servidores,https://www.caapora.pb.gov.br/
 2503100,PB,Cabaceiras,camara,6388,False,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101039&menu=off#,https://camaradecabaceiras.pb.gov.br/
-2503100,PB,Cabaceiras,prefeitura,819,True,True,publicsoft,assinatura,https://www.cabaceiras.pb.gov.br/servidores_nominal.php,https://www.cabaceiras.pb.gov.br/
+2503100,PB,Cabaceiras,prefeitura,819,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.cabaceiras.pb.gov.br/
 2503209,PB,Cabedelo,camara,6393,False,False,elmar,correção,https://cmcabedelo.pb.gov.br/portal-do-servidor/contracheque-online/,https://cmcabedelo.pb.gov.br/
 2503209,PB,Cabedelo,prefeitura,824,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201040,https://cabedelo.pb.gov.br/
 2503308,PB,Cachoeira dos Índios,camara,6415,False,False,elmar,assinatura,https://www.cachoeiradosindios.pb.leg.br/folhadepagamento,https://cachoeiradosindios.pb.leg.br/
 2503308,PB,Cachoeira dos Índios,prefeitura,846,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=201041&ctx=201041&Tab=2&isModal=false,https://www.cachoeiradosindios.pb.gov.br/
 2503407,PB,Cacimba de Areia,camara,6426,False,False,publicsoft,assinatura,https://www.cacimbadeareia.pb.leg.br/transparencia/recursos-humanos,https://www.cacimbadeareia.pb.leg.br/
 2503407,PB,Cacimba de Areia,prefeitura,857,False,False,publicsoft,assinatura,https://transparencia.cacimbadeareia.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://cacimbadeareia.pb.gov.br/
-2503506,PB,Cacimba de Dentro,camara,,,,fora-do-ar,correção,https://camaradecacimbadedentro.pb.gov.br/,
+2503506,PB,Cacimba de Dentro,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,
 2503506,PB,Cacimba de Dentro,prefeitura,858,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/Temporarios?Tab=1&isModal=false&ctx=201043,https://cacimbadedentro.pb.gov.br/
 2503555,PB,Cacimbas,camara,,,,outra:siteseticons.com.br,correção,https://camaracacimbas.pb.gov.br/,https://camaracacimbas.pb.gov.br/
 2503555,PB,Cacimbas,prefeitura,859,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDE2MTI2ODYwMDAxMzQ=/servidores,https://cacimbas.pb.gov.br/
-2503605,PB,Caiçara,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg1ODQxMzgwMDAxOTc=/inicio,https://www.cmcaicara.pb.gov.br/
+2503605,PB,Caiçara,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.cmcaicara.pb.gov.br/
 2503605,PB,Caiçara,prefeitura,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://www.caicara.pb.gov.br/
 2503704,PB,Cajazeiras,camara,6463,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=101046&ctx=101046&Tab=1&isModal=false,https://www.cajazeiras.pb.leg.br/
 2503704,PB,Cajazeiras,prefeitura,894,True,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/PCargoCarreira?Tab=1&isModal=false&ctx=201046&menu=off&footer=off,https://www.cajazeiras.pb.gov.br/
@@ -5217,12 +5217,12 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2503753,PB,Cajazeirinhas,prefeitura,896,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/api/portal/MDE2MTI2ODcwMDAxODk=/servidores,https://www.cajazeirinhas.pb.gov.br/
 2503803,PB,Caldas Brandão,camara,,,,outra:siteseticons.com.br,correção,https://cmcaldasbrandao.pb.gov.br/,https://cmcaldasbrandao.pb.gov.br/
 2503803,PB,Caldas Brandão,prefeitura,905,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg4MDkwNzEwMDAxNDE=/servidores,https://www.caldasbrandao.pb.gov.br/
-2503902,PB,Camalaú,camara,6485,False,False,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2503902/1,https://www.camaradecamalau.pb.gov.br/
-2503902,PB,Camalaú,prefeitura,916,False,False,outra:publicsoft.com.br,correção,http://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/#frameContent,https://camalau.pb.gov.br/
+2503902,PB,Camalaú,camara,6485,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.camaradecamalau.pb.gov.br/
+2503902,PB,Camalaú,prefeitura,916,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camalau.pb.gov.br/
 2504009,PB,Campina Grande,camara,6515,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MTA3NjIwMTEwMDAxNjI%2C&idinst=2,https://www.camaracg.pb.gov.br/
 2504009,PB,Campina Grande,prefeitura,946,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://campinagrande.pb.gov.br/
-2504033,PB,Capim,camara,6633,False,False,publicsoft,assinatura,https://camaracapim.pb.gov.br/folha-de-pagamento/,https://camaracapim.pb.gov.br/
-2504033,PB,Capim,prefeitura,1064,False,False,publicsoft,assinatura,https://www.capim.pb.gov.br/acessoainformacao.php?id=5&emed=1,https://capim.pb.gov.br/
+2504033,PB,Capim,camara,6633,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaracapim.pb.gov.br/
+2504033,PB,Capim,prefeitura,1064,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://capim.pb.gov.br/
 2504074,PB,Caraúbas,camara,6670,True,True,elmar,correção,https://camaradecaraubas.pb.gov.br/transparencia/#relacao-nominal-servidores-e-vereadores,https://camaradecaraubas.pb.gov.br
 2504074,PB,Caraúbas,prefeitura,1101,False,False,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores,https://www.caraubas.pb.gov.br/home
 2504108,PB,Carrapateira,camara,6718,False,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=101054&ctx=101054&Tab=2&isModal=false,https://www.carrapateira.pb.leg.br/
@@ -5235,10 +5235,10 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2504306,PB,Catolé do Rocha,prefeitura,1191,True,True,outra:portaldcsolucoes.com.br,endereço,https://portaldcsolucoes.com.br/folhapmcr/consulta_folhas_list.php?goto=10,https://catoledorocha.pb.gov.br/
 2504355,PB,Caturité,camara,6767,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e%20=101058&ctx=101058&Tab=1&isModal=false,https://camaracaturite.pb.gov.br/
 2504355,PB,Caturité,prefeitura,1198,False,False,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/portalservidor/?Ini=PMCT,https://caturite.pb.gov.br/
-2504405,PB,Conceição,camara,6893,False,False,publicsoft,assinatura,https://camaradeconceicao.pb.gov.br/links-transparencia/folha-de-pagamento/,https://camaradeconceicao.pb.gov.br/
+2504405,PB,Conceição,camara,6893,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaradeconceicao.pb.gov.br/
 2504405,PB,Conceição,prefeitura,,,,outra:publicsoft.com.br,correção,https://conceicao.pb.gov.br/,https://conceicao.pb.gov.br/
 2504504,PB,Condado,camara,6918,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101060&ctx=101060&Tab=1&isModal=false#,https://condado.pb.leg.br/
-2504504,PB,Condado,prefeitura,,,,elmar,correção,https://transparencia.elmartecnologia.com.br/?e=201060,https://condado.pb.gov.br/
+2504504,PB,Condado,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://condado.pb.gov.br/
 2504603,PB,Conde,camara,6921,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&amp;isModal=false&amp;ctx=101061&amp;menu=off,https://cmconde.pb.gov.br/
 2504603,PB,Conde,prefeitura,1352,True,True,elmar,assinatura,https://conde.pb.gov.br/portal-da-transparencia/quadro-funcional/,https://conde.pb.gov.br/
 2504702,PB,Congo,camara,6927,True,True,elmar,correção,https://camaradocongo.pb.gov.br/transparencia/#folha-de-pagamento,https://camaradocongo.pb.gov.br
@@ -5255,31 +5255,31 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2505204,PB,Cuitegi,prefeitura,1494,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://cuitegi.pb.gov.br/
 2505105,PB,Cuité,camara,7061,True,True,outra:transparenciaativa.com.br,endereço,https://www.transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=7&Ano=2025,https://camaradecuite.pb.gov.br/
 2505105,PB,Cuité,prefeitura,1492,False,False,elmar,correção,https://transparencia.elmartecnologia.com.br/ecode/201067,https://cuite.pb.gov.br/
-2505238,PB,Cuité de Mamanguape,camara,7062,False,False,publicsoft,assinatura,https://cmcuitedemamanguape.pb.gov.br/recursoshumanos,https://cmcuitedemamanguape.pb.gov.br/
+2505238,PB,Cuité de Mamanguape,camara,7062,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmcuitedemamanguape.pb.gov.br/
 2505238,PB,Cuité de Mamanguape,prefeitura,1493,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https%3A%2F%2Fwww.cuitedemamanguape.pb.gov.br%2F,https://www.cuitedemamanguape.pb.gov.br/
 2505303,PB,Curral Velho,camara,,,,outra:siteseticons.com.br,correção,http://siteseticons.com.br/portal/ws/empresa/MDEzNjcxNTYwMDAxNzg=,https://camaracurralvelho.pb.gov.br/
-2505303,PB,Curral Velho,prefeitura,,,,publicsoft,correção,https://curralvelho.pb.gov.br/,https://curralvelho.pb.gov.br/
-2505279,PB,Curral de Cima,camara,7082,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDE2MTYzMzYwMDAxNDY=/servidores,https://camaracurraldecima.pb.gov.br/home
-2505279,PB,Curral de Cima,prefeitura,1513,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDE2MTIzNzIwMDAxMzE=/,https://curraldecima.pb.gov.br/
+2505303,PB,Curral Velho,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://curralvelho.pb.gov.br/
+2505279,PB,Curral de Cima,camara,7082,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaracurraldecima.pb.gov.br/home
+2505279,PB,Curral de Cima,prefeitura,1513,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://curraldecima.pb.gov.br/
 2505352,PB,Damião,camara,7096,False,False,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbX8/folha-pagamento,https://www.cmdamiao.pb.gov.br/
 2505352,PB,Damião,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Contab/Relatorios/RREO?e=201072&ctx=201072&Tab=1&isModal=false,https://damiao.pb.gov.br/
 2505402,PB,Desterro,camara,7116,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDYwNzIyNTYwMDAxOTA=/inicio,cmdesterro.pb.gov.br
 2505402,PB,Desterro,prefeitura,1547,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/api/portal/MDg5MjU5NjgwMDAxMzA=/servidores,https://www.desterro.pb.gov.br/
 2505600,PB,Diamante,camara,7121,True,True,publicsoft,assinatura,https://camaradiamante.pb.gov.br/links-transparencia/pessoal/,https://camaradiamante.pb.gov.br/
-2505600,PB,Diamante,prefeitura,,,,outra:publicsoft.com.br,correção,https://diamante.pb.gov.br/,https://diamante.pb.gov.br/
+2505600,PB,Diamante,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://diamante.pb.gov.br/
 2505709,PB,Dona Inês,camara,7179,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101075&ctx=101075&Tab=1&isModal=false,https://donaines.pb.leg.br/
 2505709,PB,Dona Inês,prefeitura,1610,True,True,elmar,correção,https://pmdonaines.pb.gov.br/,https://pmdonaines.pb.gov.br/
 2505808,PB,Duas Estradas,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=101076&ctx=101076&Tab=2&isModal=false,https://cmduasestradas.pb.gov.br/
 2505808,PB,Duas Estradas,prefeitura,1633,True,True,elmar,assinatura,https://duasestradas.pb.gov.br/portal-da-transparencia/quadro-funcional/,https://duasestradas.pb.gov.br/
-2505907,PB,Emas,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDA3NzQ0MzMwMDAxMDI=/servidores,https://www.camaraemas.pb.gov.br/
+2505907,PB,Emas,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.camaraemas.pb.gov.br/
 2505907,PB,Emas,prefeitura,1654,False,False,publicsoft,correção,https://transparencia.emas.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://emas.pb.gov.br/
 2506004,PB,Esperança,camara,,,,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMESP,https://www.camaradeesperanca.pb.gov.br/
-2506004,PB,Esperança,prefeitura,1694,True,True,publicsoft,assinatura,https://www.esperanca.pb.gov.br/,https://www.esperanca.pb.gov.br/
+2506004,PB,Esperança,prefeitura,1694,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.esperanca.pb.gov.br/
 2506103,PB,Fagundes,camara,7304,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101079&Tab=1&isModal=false&ctx=101079,https://camarafagundes.pb.gov.br/
 2506103,PB,Fagundes,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/?e=201079,https://fagundes.pb.gov.br/
 2506202,PB,Frei Martinho,camara,7429,True,True,elmar,correção,https://camarafreimartinho.pb.gov.br/transparencia/#folha-de-pagamento,https://camarafreimartinho.pb.gov.br/
 2506202,PB,Frei Martinho,prefeitura,1860,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br//quadropessoal/?Ini=PMFM,https://www.freimartinho.pb.gov.br
-2506251,PB,Gado Bravo,camara,,,,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Index/2506251/1,https://camaradegadobravo.pb.gov.br/
+2506251,PB,Gado Bravo,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaradegadobravo.pb.gov.br/
 2506251,PB,Gado Bravo,prefeitura,1873,False,False,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/portalservidor/?Ini=PMGB,https://www.gadobravo.pb.gov.br/
 2506301,PB,Guarabira,camara,7568,False,False,elmar,assinatura,https://cmguarabira.pb.gov.br/transparencia/folha-de-pagamento/?tab=relacao-nominal,https://cmguarabira.pb.gov.br/
 2506301,PB,Guarabira,prefeitura,1999,False,False,elmar,assinatura,https://www.guarabira.pb.gov.br/portal-transparencia/quadro-pessoal,https://www.guarabira.pb.gov.br/
@@ -5287,15 +5287,15 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2506400,PB,Gurinhém,prefeitura,,,,outra:full.services,correção,https://www.gurinhem.pb.gov.br/portal-da-transparencia/,https://www.gurinhem.pb.gov.br/
 2506509,PB,Gurjão,camara,7616,True,True,elmar,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?Tab=1&isModal=false&e=101084&ctx=101084,https://camaradegurjao.pb.gov.br/
 2506509,PB,Gurjão,prefeitura,2047,True,True,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=PMGJ,https://www.gurjao.pb.gov.br/
-2506608,PB,Ibiara,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/N9Y0/folha-pagamento,https://camaraibiara.pb.gov.br/
+2506608,PB,Ibiara,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaraibiara.pb.gov.br/
 2506608,PB,Ibiara,prefeitura,2092,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://ibiara.pb.gov.br/
-2502607,PB,Igaracy,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Frota?e=101146&tabs=off&menu=off&header=off&footer=off,https://camaraigaracy.pb.gov.br/
+2502607,PB,Igaracy,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaraigaracy.pb.gov.br/
 2502607,PB,Igaracy,prefeitura,2140,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDg4ODUxMzkwMDAxNzE=/servidores,
 2506707,PB,Imaculada,camara,7743,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MjQyMzIzNzMwMDAxNTY=/pessoal,https://camaraimaculada.pb.gov.br/
 2506707,PB,Imaculada,prefeitura,,,,outra:siteseticons.com.br,correção,https://imaculada.pb.gov.br/,https://imaculada.pb.gov.br/
 2506806,PB,Ingá,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101088,https://camaradeinga.pb.gov.br/
 2506806,PB,Ingá,prefeitura,2201,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/ws/empresa/MDg4MTAzNTAwMDAxMjU=/servidores,https://inga.pb.gov.br/
-2506905,PB,Itabaiana,camara,7852,False,False,elmar,assinatura,https://portal.cmitabaiana.pb.gov.br/transparencia.php,https://portal.cmitabaiana.pb.gov.br/
+2506905,PB,Itabaiana,camara,7852,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://portal.cmitabaiana.pb.gov.br/
 2506905,PB,Itabaiana,prefeitura,2283,False,False,elmar,assinatura,https://transparencia2.itabaiana.pb.gov.br/,https://portal.itabaiana.pb.gov.br/
 2507002,PB,Itaporanga,camara,7960,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbE8/folha-pagamento,https://www.camaraitaporanga.pb.gov.br/
 2507002,PB,Itaporanga,prefeitura,2391,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https%3A%2F%2Fitaporanga.pb.gov.br%2F,https://itaporanga.pb.gov.br/
@@ -5303,39 +5303,39 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2507101,PB,Itapororoca,prefeitura,2393,True,True,elmar,assinatura,https://www.itapororoca.pb.gov.br/portal-transparencia/quadro-pessoal,https://www.itapororoca.pb.gov.br/
 2507200,PB,Itatuba,camara,7987,True,True,elmar,assinatura,https://camaradeitatuba.pb.gov.br/transparencia-fiscal-hub/folha-de-pessoal/,https://camaradeitatuba.pb.gov.br/
 2507200,PB,Itatuba,prefeitura,2418,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDg4NjU2MjgwMDAxNjE=/inicio,
-2507309,PB,Jacaraú,camara,8039,True,True,sitesg1,correção,https://186.235.48.242:8033/datapublic/transparencia/camarajacarau/Sistema/EscolheUG.aspx,https://cmjacarau.pb.gov.br/
+2507309,PB,Jacaraú,camara,8039,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmjacarau.pb.gov.br/
 2507309,PB,Jacaraú,prefeitura,2470,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201093&ctx=201093&Tab=1&isModal=false,https://www.jacarau.pb.gov.br/
 2507408,PB,Jericó,camara,8140,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101094&ctx=101094&Tab=1&isModal=false,https://www.jerico.pb.leg.br/
 2507408,PB,Jericó,prefeitura,2571,False,False,elmar,assinatura,https://jerico.pb.gov.br/transparencia/folha-de-pagamento,https://jerico.pb.gov.br/
 2513653,PB,Joca Claudino,camara,8171,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo/detalhe/22076225,https://camarajocaclaudino.pb.gov.br/
-2513653,PB,Joca Claudino,prefeitura,2602,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/page.php?url=FolhaPagamento/index.php&urlorigem=https%3A%2F%2Fwww.jocaclaudino.pb.gov.br%2F,https://www.jocaclaudino.pb.gov.br/
+2513653,PB,Joca Claudino,prefeitura,2602,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.jocaclaudino.pb.gov.br/
 2507507,PB,João Pessoa,camara,8163,True,False,joaopessoa,correção,https://joaopessoa.pb.leg.br/transparencia/recursos-humanos/,https://joaopessoa.pb.leg.br/
 2507507,PB,João Pessoa,prefeitura,2594,True,True,joaopessoa,correção,https://transparencia.joaopessoa.pb.gov.br/#/servidores/listagem,https://www.joaopessoa.pb.gov.br/
 2507606,PB,Juarez Távora,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDE3MTU5NDIwMDAxMTk=/pessoal,https://cmjuareztavora.pb.gov.br/
 2507606,PB,Juarez Távora,prefeitura,,,,outra:siteseticons.com.br,correção,https://juareztavora.pb.gov.br/,https://juareztavora.pb.gov.br/
-2507705,PB,Juazeirinho,camara,8190,True,True,elmar,correção,https://camarajuazeirinho.pb.gov.br/transparencia/#folha-de-pagamento,https://camarajuazeirinho.pb.gov.br/
+2507705,PB,Juazeirinho,camara,8190,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarajuazeirinho.pb.gov.br/
 2507705,PB,Juazeirinho,prefeitura,2621,True,False,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=PMJZ,https://juazeirinho.pb.gov.br/
-2507804,PB,Junco do Seridó,camara,8205,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIxNDAzNzUwMDAxODI=/pessoal,https://camarajunco.pb.gov.br/
-2507804,PB,Junco do Seridó,prefeitura,2636,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkwODQwNTQwMDAxNTc=/relacao_guias_orcamentarias,https://juncodoserido.pb.gov.br/
-2507903,PB,Juripiranga,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbE=/folha-pagamento,https://cmjuripiranga.pb.gov.br/
-2507903,PB,Juripiranga,prefeitura,2651,True,True,publicsoft,assinatura,https://www.juripiranga.pb.gov.br/portal-transparencia/quadro-pessoal,https://www.juripiranga.pb.gov.br/
+2507804,PB,Junco do Seridó,camara,8205,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarajunco.pb.gov.br/
+2507804,PB,Junco do Seridó,prefeitura,2636,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://juncodoserido.pb.gov.br/
+2507903,PB,Juripiranga,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmjuripiranga.pb.gov.br/
+2507903,PB,Juripiranga,prefeitura,2651,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.juripiranga.pb.gov.br/
 2508000,PB,Juru,camara,8221,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NoW8/folha-pagamento,https://camarajuru.pb.gov.br/
 2508000,PB,Juru,prefeitura,,,,outra:publicsoft.com.br,correção,https://transparencia.publicsoft.com.br/p/juru/a3f50420dab7296e38b6dbccd637661f7d819524?exercicio=2025,https://transparencia.juru.pb.gov.br/
 2508109,PB,Lagoa,camara,8244,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor?e=101101&amp;ctx=101101,https://www.lagoa.pb.leg.br/
 2508109,PB,Lagoa,prefeitura,2675,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201101&header=off&Menu=off,https://lagoa.pb.gov.br/
 2508307,PB,Lagoa Seca,camara,8277,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMLS,https://camaralagoaseca.pb.gov.br/
 2508307,PB,Lagoa Seca,prefeitura,,,,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/portalservidor/PortalServidor.dll/m?Ini=PMLS,https://lagoaseca.pb.gov.br/
-2508208,PB,Lagoa de Dentro,camara,8251,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg1ODE5ODUwMDAxMDY=/servidores,https://cmlagoadedentro.pb.gov.br/
+2508208,PB,Lagoa de Dentro,camara,8251,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmlagoadedentro.pb.gov.br/
 2508208,PB,Lagoa de Dentro,prefeitura,2682,False,False,elmar,assinatura,https://www.lagoadedentro.pb.gov.br/transparencia/servidores/?tab=remuneracao-nominal,https://www.lagoadedentro.pb.gov.br/
-2508406,PB,Lastro,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/Mt1P/recursos-humanos,https://camaralastro.pb.gov.br/
+2508406,PB,Lastro,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaralastro.pb.gov.br/
 2508406,PB,Lastro,prefeitura,2747,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/?e=201104&Tabs=off&tab=2&menu=off#,https://www.lastro.pb.gov.br/
-2508505,PB,Livramento,camara,8355,True,True,outra:transparenciaativa.com.br,correção,https://www.transparenciaativa.com.br/Principal.aspx?Entidade=47&Ano=2024,https://camaralivramento.pb.gov.br/
+2508505,PB,Livramento,camara,8355,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaralivramento.pb.gov.br/
 2508505,PB,Livramento,prefeitura,2786,True,False,outra:transparenciaativa.com.br,correção,https://transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=60,https://livramento.pb.gov.br/
-2508554,PB,Logradouro,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=NbE%2B,https://www.cmlogradouro.pb.gov.br/
-2508554,PB,Logradouro,prefeitura,2791,False,False,publicsoft,assinatura,https://logradouro.pb.gov.br/transparencia,https://www.logradouro.pb.gov.br/
+2508554,PB,Logradouro,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.cmlogradouro.pb.gov.br/
+2508554,PB,Logradouro,prefeitura,2791,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.logradouro.pb.gov.br/
 2508604,PB,Lucena,camara,,,,outra:siteseticons.com.br,correção,https://cmlucena.pb.gov.br/,https://cmlucena.pb.gov.br/
 2508604,PB,Lucena,prefeitura,,,,outra:siteseticons.com.br,correção,https://lucena.pb.gov.br/,https://lucena.pb.gov.br/
-2508802,PB,Malta,camara,8443,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIwNDQ1NjAwMDAxNzM=/servidores,https://camaramalta.pb.gov.br/
+2508802,PB,Malta,camara,8443,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaramalta.pb.gov.br/
 2508802,PB,Malta,prefeitura,2874,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkxNTE4NjEwMDAxNDU=/servidores,https://malta.pb.gov.br/
 2508901,PB,Mamanguape,camara,8444,False,False,publicsoft,assinatura,https://cmmamanguape.pb.gov.br/portal-da-transparencia/quadro-funcional/,https://cmmamanguape.pb.gov.br/
 2508901,PB,Mamanguape,prefeitura,2875,True,True,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201110,https://www.mamanguape.pb.gov.br/
@@ -5343,16 +5343,16 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2509008,PB,Manaíra,prefeitura,2881,True,True,publicsoft,correção,https://transparencia.manaira.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://manaira.pb.gov.br/
 2509057,PB,Marcação,camara,8501,True,True,elmar,assinatura,https://cmmarcacao.pb.gov.br/portal-da-transparencia/folha-de-pagamento/,https://cmmarcacao.pb.gov.br/
 2509057,PB,Marcação,prefeitura,2932,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201112&ctx=201112&Tab=1&isModal=false,https://marcacao.pb.gov.br/
-2509107,PB,Mari,camara,8515,True,True,outra:transparenciaativa.com.br,correção,https://www.transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=186&Ano=2025&ocultar=true,https://cmmari.pb.gov.br/
-2509107,PB,Mari,prefeitura,2946,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDg5MTcxMDYwMDAxNjY=/servidores,https://mari.pb.gov.br/transparencia-fiscal/
-2509156,PB,Marizópolis,camara,8539,False,False,publicsoft,assinatura,https://www.marizopolis.pb.leg.br/,https://www.marizopolis.pb.leg.br/
+2509107,PB,Mari,camara,8515,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmmari.pb.gov.br/
+2509107,PB,Mari,prefeitura,2946,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://mari.pb.gov.br/transparencia-fiscal/
+2509156,PB,Marizópolis,camara,8539,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.marizopolis.pb.leg.br/
 2509156,PB,Marizópolis,prefeitura,2970,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/MYz8/folha-pagamento,https://www.marizopolis.pb.gov.br/
-2509206,PB,Massaranduba,camara,8557,True,True,publicsoft,correção,https://camaramassaranduba.pb.gov.br/transparencia/#vereadores-e-funcionarios-remuneracao,https://camaramassaranduba.pb.gov.br/
+2509206,PB,Massaranduba,camara,8557,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaramassaranduba.pb.gov.br/
 2509206,PB,Massaranduba,prefeitura,2988,True,True,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2509206/0,https://www.massaranduba.pb.gov.br/
-2509305,PB,Mataraca,camara,8563,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/api/portal/MDE3OTk4MTUwMDAxNDU=/servidores,https://cmmataraca.pb.gov.br/
+2509305,PB,Mataraca,camara,8563,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmmataraca.pb.gov.br/
 2509305,PB,Mataraca,prefeitura,2994,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/?e=201116,https://www.mataraca.pb.gov.br/
-2509339,PB,Matinhas,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=NbDl,https://camaradematinhas.pb.gov.br/novo/
-2509339,PB,Matinhas,prefeitura,,,,publicsoft,correção,https://matinhas.pb.gov.br/,https://matinhas.pb.gov.br/
+2509339,PB,Matinhas,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaradematinhas.pb.gov.br/novo/
+2509339,PB,Matinhas,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://matinhas.pb.gov.br/
 2509370,PB,Mato Grosso,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101118,https://matogrosso.pb.leg.br/
 2509370,PB,Mato Grosso,prefeitura,3013,False,False,dcsite,correção,https://matogrosso.pb.gov.br/transparenciafolha/,https://matogrosso.pb.gov.br/
 2509396,PB,Maturéia,camara,8592,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIzMDk4MjQwMDAxNzM=/servidores,https://cmatureia.pb.gov.br/
@@ -5360,7 +5360,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2509404,PB,Mogeiro,camara,8676,False,False,outra:transparenciaativa.com.br,endereço,https://transparenciaativa.com.br/ServidoresComSalario.aspx,https://cmmogeiro.pb.gov.br/
 2509404,PB,Mogeiro,prefeitura,3107,True,True,outra:transparenciaativa.com.br,endereço,https://transparenciaativa.com.br/ServidoresComSalario.aspx,https://mogeiro.pb.gov.br/
 2509503,PB,Montadas,camara,8695,False,False,interlegis,assinatura,https://www.montadas.pb.leg.br/transparencia/recursos-humanos-1/folha-de-pagamento/folha-de-pagamento-1,https://www.montadas.pb.leg.br/
-2509503,PB,Montadas,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://montadas.pb.gov.br/,https://montadas.pb.gov.br/
+2509503,PB,Montadas,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://montadas.pb.gov.br/
 2509602,PB,Monte Horebe,camara,8721,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101122&ctx=101122&Tab=1&isModal=false,https://www.montehorebe.pb.leg.br/
 2509602,PB,Monte Horebe,prefeitura,3152,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=201122&ctx=201122&Tab=2&isModal=false,https://montehorebe.pb.gov.br/
 2509701,PB,Monteiro,camara,8722,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/ws/empresa/MTE5ODg0MjUwMDAxNzc=/servidores,https://www.camarademonteiro.pb.gov.br/
@@ -5370,45 +5370,45 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2508703,PB,Mãe d'Água,camara,8420,False,False,publicsoft,correção,https://transparencia.camaramaedagua.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://camaramaedagua.pb.gov.br/
 2508703,PB,Mãe d'Água,prefeitura,2851,True,True,publicsoft,assinatura,https://transparencia.maedagua.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://maedagua.pb.gov.br/
 2509909,PB,Natuba,camara,8813,False,False,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMNT,https://www.natuba.pb.leg.br/
-2509909,PB,Natuba,prefeitura,,,,agili,correção,https://agiliblue.agilicloud.com.br/portal/prefnatuba-pb/#autenticidade,https://www.natuba.pb.gov.br/
+2509909,PB,Natuba,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.natuba.pb.gov.br/
 2510006,PB,Nazarezinho,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101126&ctx=101126&Tab=1&isModal=false,https://camaranazarezinho.pb.gov.br/
 2510006,PB,Nazarezinho,prefeitura,3253,False,False,publicsoft,correção,https://nazarezinho.pb.gov.br/,https://nazarezinho.pb.gov.br/
 2510105,PB,Nova Floresta,camara,8891,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMNF,https://camaradenovafloresta.pb.gov.br/
 2510105,PB,Nova Floresta,prefeitura,3322,False,False,elmar,assinatura,https://www.novafloresta.pb.gov.br/portal-transparencia/quadro-pessoal,https://www.novafloresta.pb.gov.br/
-2510204,PB,Nova Olinda,camara,8922,False,False,publicsoft,assinatura,https://camaranovaolinda.pb.gov.br/links-transparencia/folha-de-pagamento/,https://camaranovaolinda.pb.gov.br/
+2510204,PB,Nova Olinda,camara,8922,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaranovaolinda.pb.gov.br/
 2510204,PB,Nova Olinda,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://novaolinda.pb.gov.br/,https://novaolinda.pb.gov.br/
 2510303,PB,Nova Palmeira,camara,8929,False,False,elmar,correção,https://camaranovapalmeira.pb.gov.br/,https://camaranovapalmeira.pb.gov.br/
 2510303,PB,Nova Palmeira,prefeitura,3360,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=PMNP,www.novapalmeira.pb.gov.br
 2510402,PB,Olho d'Água,camara,9003,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMOD,https://camaraolhodagua.pb.gov.br/
 2510402,PB,Olho d'Água,prefeitura,3434,False,False,elmar,assinatura,https://www.olhodagua.pb.gov.br/transparencia,https://www.olhodagua.pb.gov.br
 2510501,PB,Olivedos,camara,9016,True,False,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMOL,https://www.olivedos.pb.leg.br/
-2510501,PB,Olivedos,prefeitura,,,,outra:layoutsistemas.com.br,correção,https://olivedos.pb.gov.br/,https://olivedos.pb.gov.br/
-2510600,PB,Ouro Velho,camara,,,,e-publica,correção,https://transparencia.e-publica.net/epublica-portal/#/ouro_velho/portal/despesa/avancado/empenhosTable?entidade=1674,https://cmourovelho.pb.gov.br/
-2510600,PB,Ouro Velho,prefeitura,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/views_control/index.php?cidade=O5w=&uf=PB,https://ourovelho.pb.gov.br/
+2510501,PB,Olivedos,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://olivedos.pb.gov.br/
+2510600,PB,Ouro Velho,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmourovelho.pb.gov.br/
+2510600,PB,Ouro Velho,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://ourovelho.pb.gov.br/
 2510659,PB,Parari,camara,9171,True,True,elmar,correção,https://camaradeparari.pb.gov.br/transparencia/#folha-de-pagamento,https://camaradeparari.pb.gov.br/
 2510659,PB,Parari,prefeitura,3602,False,False,outra:transparenciaativa.com.br,correção,https://transparenciaativa.com.br/TipoServidor.aspx?Entidade=63,https://www.parari.pb.gov.br/
 2510709,PB,Passagem,camara,9197,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MjQyMzMxOTkwMDAxNjY=/servidores,https://camarapassagem.pb.gov.br/
 2510709,PB,Passagem,prefeitura,,,,outra:siteseticons.com.br,correção,https://passagem.pb.gov.br/,https://passagem.pb.gov.br/
-2510808,PB,Patos,camara,9215,True,True,publicsoft,correção,https://transparencia.camarapatos.pb.gov.br/?secao=pessoal-diarias&item=relacao-nominal-dos-servidores-autoridades-membros,https://camarapatos.pb.gov.br/
+2510808,PB,Patos,camara,9215,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarapatos.pb.gov.br/
 2510808,PB,Patos,prefeitura,3646,False,False,publicsoft,correção,https://transparencia.patos.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://patos.pb.gov.br/
 2510907,PB,Paulista,camara,9236,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor?e=101136&amp;ctx=101136,https://www.paulista.pb.leg.br/
 2510907,PB,Paulista,prefeitura,3667,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201136&ctx=201136&Tab=1&isModal=false,https://www.paulista.pb.gov.br/
 2511004,PB,Pedra Branca,camara,9259,False,False,publicsoft,assinatura,https://camarapedrabranca.pb.gov.br/links-transparencia/folha-de-pagamento/,https://camarapedrabranca.pb.gov.br/
 2511004,PB,Pedra Branca,prefeitura,3690,True,True,publicsoft,assinatura,https://pedrabranca.pb.gov.br/links-transparencia/folha-de-pagamento/,https://pedrabranca.pb.gov.br/
-2511103,PB,Pedra Lavrada,camara,,,,fora-do-ar,correção,https://pedralavrada.pb.leg.br/,https://pedralavrada.pb.leg.br/
-2511103,PB,Pedra Lavrada,prefeitura,3696,True,True,elmar,correção,https://pedralavrada.pb.gov.br/transparencia/folha-pagamento/,https://pedralavrada.pb.gov.br/
+2511103,PB,Pedra Lavrada,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://pedralavrada.pb.leg.br/
+2511103,PB,Pedra Lavrada,prefeitura,3696,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://pedralavrada.pb.gov.br/
 2511202,PB,Pedras de Fogo,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDgzNTQyMDEwMDAxMDc=/pessoal,
 2511202,PB,Pedras de Fogo,prefeitura,3704,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkwNzI0NTUwMDAxOTc=/servidores,https://www.pedrasdefogo.pb.gov.br/
-2512721,PB,Pedro Régis,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/?e=101140,https://cmpedroregis.pb.gov.br/
+2512721,PB,Pedro Régis,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmpedroregis.pb.gov.br/
 2512721,PB,Pedro Régis,prefeitura,3724,False,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201140&ctx=201140&Tab=1&isModal=false,https://www.pedroregis.pb.gov.br/
 2511301,PB,Piancó,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/accessdirect.php?link=N9U5,https://pianco.pb.leg.br/
 2511301,PB,Piancó,prefeitura,3767,False,False,publicsoft,correção,https://transparencia.pianco.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://pianco.pb.gov.br/
 2511400,PB,Picuí,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor?ctx=101142,https://camarapicui.pb.gov.br/
 2511400,PB,Picuí,prefeitura,3773,False,False,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores,http://www.picui.pb.gov.br/
-2511509,PB,Pilar,camara,,,,outra:full.services,correção,https://cmpilar.pb.gov.br/transparencia-fiscal-hub/folha-de-pessoal/,https://cmpilar.pb.gov.br/
+2511509,PB,Pilar,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmpilar.pb.gov.br/
 2511509,PB,Pilar,prefeitura,3781,True,False,publicsoft,assinatura,https://pilar.pb.gov.br/,https://pilar.pb.gov.br/
 2511608,PB,Pilões,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MDg1ODI2OTQwMDAxMjQ=/servidores,https://cmpiloes.pb.gov.br/
-2511608,PB,Pilões,prefeitura,3786,True,True,publicsoft,assinatura,https://www.piloes.pb.gov.br/folha-de-pagamento,www.piloes.pb.gov.br
+2511608,PB,Pilões,prefeitura,3786,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,www.piloes.pb.gov.br
 2511707,PB,Pilõezinhos,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/?e=101145,https://cmpiloezinhos.pb.gov.br/
 2511707,PB,Pilõezinhos,prefeitura,3787,True,True,elmar,assinatura,https://www.piloezinhos.pb.gov.br/acessoainformacao.php?id=5&emed=1,https://www.piloezinhos.pb.gov.br/
 2511806,PB,Pirpirituba,camara,9431,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101146&amp;ctx=101146&amp;Tab=1&amp;isModal=false,https://pirpirituba.pb.leg.br/
@@ -5419,26 +5419,26 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2512002,PB,Pocinhos,prefeitura,,,,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/portalservidor/?Ini=PMPOCINHOS,https://pocinhos.pb.gov.br/site/
 2512101,PB,Pombal,camara,9471,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101151#,https://www.pombal.pb.leg.br/
 2512101,PB,Pombal,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201151,https://www.pombal.pb.gov.br/
-2512036,PB,Poço Dantas,camara,,,,sem-consulta,correção,https://camarapocodantas.pb.gov.br/,https://camarapocodantas.pb.gov.br/
+2512036,PB,Poço Dantas,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarapocodantas.pb.gov.br/
 2512036,PB,Poço Dantas,prefeitura,3889,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=PMPD,https://www.pocodantas.pb.gov.br/
-2512077,PB,Poço de José de Moura,camara,,,,interlegis,correção,https://www.pocodejosedemoura.pb.leg.br:443/,https://www.pocodejosedemoura.pb.leg.br:443/
+2512077,PB,Poço de José de Moura,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.pocodejosedemoura.pb.leg.br:443/
 2512077,PB,Poço de José de Moura,prefeitura,3892,True,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201150&ctx=201150&Tab=1&isModal=false,https://pocodejosedemoura.pb.gov.br/
 2512200,PB,Prata,camara,9573,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/ws/empresa/MTA4NTM4NDQwMDAxMzk=/servidores,https://cmprata.pb.gov.br/
 2512200,PB,Prata,prefeitura,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkwNzQxMTMwMDAxMDY=/ldo,https://prata.pb.gov.br/
 2512309,PB,Princesa Isabel,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/ecode/101153/pessoal/folha_pagamento?themeColor=29166F&header=off&menu=off&footer=off,https://camaradeprincesaisabel.pb.gov.br/
 2512309,PB,Princesa Isabel,prefeitura,4043,True,True,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?e=201153&amp;Tab=1&amp;isModal=false&amp;ctx=201153&amp;menu=off,https://www.princesa.pb.gov.br/
-2512408,PB,Puxinanã,camara,9623,True,False,publicsoft,correção,https://camarapuxinana.pb.gov.br/novo/,
-2512408,PB,Puxinanã,prefeitura,,,,outra:elmartecnologia.com.br,correção,https://puxinana.pb.gov.br/,https://puxinana.pb.gov.br/
+2512408,PB,Puxinanã,camara,9623,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,
+2512408,PB,Puxinanã,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://puxinana.pb.gov.br/
 2512507,PB,Queimadas,camara,9638,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor?e=101155&amp;ctx=101155,https://www.camaradequeimadas.pb.gov.br/
 2512507,PB,Queimadas,prefeitura,4069,True,True,layout,assinatura,https://www.queimadas.pb.gov.br/portal-transparencia/quadro-pessoal,https://www.queimadas.pb.gov.br/
 2512606,PB,Quixaba,camara,9658,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/ws/empresa/MDg5NDIzMDYwMDAxNzk=/servidores,https://www.quixaba.pb.leg.br/
 2512606,PB,Quixaba,prefeitura,4089,False,False,publicsoft,correção,https://transparencia.quixaba.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://quixaba.pb.gov.br/
-2512705,PB,Remígio,camara,,,,fora-do-ar,correção,https://remigio.pb.leg.br/404.html,https://remigio.pb.leg.br/404.html
+2512705,PB,Remígio,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://remigio.pb.leg.br/404.html
 2512705,PB,Remígio,prefeitura,,,,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Index/2512705/0,https://www.remigio.pb.gov.br/
 2512788,PB,Riacho de Santo Antônio,camara,9719,True,True,outra:transparenciaativa.com.br,endereço,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2512788/1,https://cmriachodesantoantonio.pb.gov.br/
 2512788,PB,Riacho de Santo Antônio,prefeitura,4150,True,True,outra:transparenciaativa.com.br,correção,https://www.transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=67&Ano=2025&ocultar=true,https://www.riachodesantoantonio.pb.gov.br/
-2512804,PB,Riacho dos Cavalos,camara,9720,True,False,publicsoft,assinatura,https://cmriachodoscavalos.pb.gov.br/,https://cmriachodoscavalos.pb.gov.br/
-2512804,PB,Riacho dos Cavalos,prefeitura,,,,outra:aossoftware.com.br,correção,http://transparencia.aossoftware.com.br/PBCMRIACHODOSCAVALOS/,https://riachodoscavalos.pb.gov.br/
+2512804,PB,Riacho dos Cavalos,camara,9720,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://cmriachodoscavalos.pb.gov.br/
+2512804,PB,Riacho dos Cavalos,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://riachodoscavalos.pb.gov.br/
 2512747,PB,Riachão,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Servidor/Index/ComprovanteRendimentos?e=101158&ctx=101158&Act=RelRendimentos&Titulo=Servidor%20-%20Comprovante%20de%20Rendimentos&isModal=false,https://cmriachao.pb.gov.br/
 2512747,PB,Riachão,prefeitura,4137,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/MYpd/folha-pagamento,https://www.riachao.pb.gov.br/
 2512754,PB,Riachão do Bacamarte,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/?e=101159,https://cmriachaodobacamarte.pb.gov.br/
@@ -5455,9 +5455,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2513158,PB,Santa Cecília,prefeitura,4359,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?e=201166&ctx=201166&Tab=2&isModal=false,https://santacecilia.pb.gov.br/
 2513208,PB,Santa Cruz,camara,9934,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/?e=101167&amp;e=101167,https://www.santacruz.pb.leg.br/
 2513208,PB,Santa Cruz,prefeitura,4365,False,False,elmar,assinatura,https://santacruz.pb.gov.br/transparencia/folha-de-pagamento,https://www.santacruz.pb.gov.br/
-2513307,PB,Santa Helena,camara,9968,False,False,publicsoft,assinatura,https://www.santahelena.pb.leg.br/transparencia/folha-de-pagamento/,https://www.santahelena.pb.leg.br/
+2513307,PB,Santa Helena,camara,9968,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.santahelena.pb.leg.br/
 2513307,PB,Santa Helena,prefeitura,4399,False,False,publicsoft,assinatura,https://santahelena.pb.gov.br/transparencia/folha-de-pagamento,https://santahelena.pb.gov.br/
-2513356,PB,Santa Inês,camara,9972,False,False,assesi,assinatura,https://www.santaines.pb.leg.br/folhadepagamento,https://www.santaines.pb.leg.br/
+2513356,PB,Santa Inês,camara,9972,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.santaines.pb.leg.br/
 2513356,PB,Santa Inês,prefeitura,4403,True,True,publicsoft,assinatura,https://santaines.pb.gov.br/transparencia-fiscal/folha-de-pagamento/,https://santaines.pb.gov.br/
 2513406,PB,Santa Luzia,camara,9987,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/api/portal/MjQ1MDg2NDAwMDAxNzU=/servidores,https://camarasantaluzia.pb.gov.br/
 2513406,PB,Santa Luzia,prefeitura,4418,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDkwOTA2ODkwMDAxNjc=/servidores,https://santaluzia.pb.gov.br/
@@ -5465,7 +5465,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2513703,PB,Santa Rita,prefeitura,4483,False,False,agili,correção,https://transparencia.santarita.pb.gov.br/santaritapb/pessoal/servidores,https://santarita.pb.gov.br/
 2513802,PB,Santa Teresinha,camara,10079,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://camarasantaterezinha.pb.gov.br/
 2513802,PB,Santa Teresinha,prefeitura,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg4ODI1MjQwMDAxNjU=/pessoal,
-2513505,PB,Santana de Mangueira,camara,10023,False,False,publicsoft,assinatura,https://camarasantanademangueira.pb.gov.br/links-transparencia/folha-de-pagamento/,https://camarasantanademangueira.pb.gov.br/
+2513505,PB,Santana de Mangueira,camara,10023,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarasantanademangueira.pb.gov.br/
 2513505,PB,Santana de Mangueira,prefeitura,4454,True,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/Mt/o/folha-pagamento,https://santanademangueira.pb.gov.br/
 2513604,PB,Santana dos Garrotes,camara,10044,False,False,publicsoft,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/N9/O/folha-pagamento,https://cmsantanadosgarrotes.pb.gov.br/
 2513604,PB,Santana dos Garrotes,prefeitura,4475,False,False,publicsoft,assinatura,https://santanadosgarrotes.pb.gov.br/jornal-oficial/p16_sectionid/7,https://santanadosgarrotes.pb.gov.br/
@@ -5474,34 +5474,34 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2515302,PB,Sapé,camara,,,,outra:transparenciaativa.com.br,correção,https://www.transparenciaativa.com.br/?Entidade=196,https://sape.pb.leg.br/
 2515302,PB,Sapé,prefeitura,4925,True,True,publicsoft,correção,https://sape.pb.gov.br/,
 2515500,PB,Serra Branca,camara,10564,True,True,elmar,assinatura,https://camaradeserrabranca.pb.gov.br/transparencia/folha-de-pagamento/,https://camaradeserrabranca.pb.gov.br/
-2515500,PB,Serra Branca,prefeitura,4995,True,True,elmar,correção,https://serrabranca.pb.gov.br/transparencia/folha-pagamento/,https://serrabranca.pb.gov.br/
+2515500,PB,Serra Branca,prefeitura,4995,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://serrabranca.pb.gov.br/
 2515708,PB,Serra Grande,camara,10575,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDA4OTgyOTMwMDAxNzY=/servidores,http://camaraserragrande.pb.gov.br/
 2515708,PB,Serra Grande,prefeitura,5006,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg4OTE4MzAwMDAxNjg=/servidores,https://www.serragrande.pb.gov.br/
 2515807,PB,Serra Redonda,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/portal/ws/empresa/MTE5ODg0MzMwMDAxMTM=/servidores,https://camaradeserraredonda.pb.gov.br/
-2515807,PB,Serra Redonda,prefeitura,,,,outra:transparenciaativa.com.br,correção,https://www.transparenciaativa.com.br/frota.aspx?entidade=260,https://serraredonda.pb.gov.br/
+2515807,PB,Serra Redonda,prefeitura,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://serraredonda.pb.gov.br/
 2515609,PB,Serra da Raiz,camara,,,,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Index,https://cmserradaraiz.pb.gov.br/
 2515609,PB,Serra da Raiz,prefeitura,4997,False,False,outra:transparenciaativa.com.br,correção,https://transparenciaativa.com.br/TipoServidor.aspx,
 2515906,PB,Serraria,camara,10588,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/Contab/TransfRecebidas?e=101205&amp;ctx=101205&amp;isModal=false,cmserraria.pb.gov.br
 2515906,PB,Serraria,prefeitura,5019,False,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/?e=201205,https://serraria.pb.gov.br/
 2515930,PB,Sertãozinho,camara,,,,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/Temporarios?Tab=1&isModal=false&ctx=101206,https://cmsertaozinho.pb.gov.br/
-2515930,PB,Sertãozinho,prefeitura,5033,False,False,publicsoft,assinatura,https://www.sertaozinho.pb.gov.br/transparencia,https://www.sertaozinho.pb.gov.br
+2515930,PB,Sertãozinho,prefeitura,5033,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.sertaozinho.pb.gov.br
 2515971,PB,Sobrado,camara,10642,False,False,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/NbM=/folha-pagamento,https://camarasobrado.pb.gov.br/
 2515971,PB,Sobrado,prefeitura,5073,True,False,publicsoft,correção,https://transparencia.sobrado.pb.gov.br/,https://sobrado.pb.gov.br/
-2516102,PB,Soledade,camara,10649,True,True,elmar,correção,https://camarasoledade.pb.gov.br/transparencia/#folha-de-pagamento,https://camarasoledade.pb.gov.br/
+2516102,PB,Soledade,camara,10649,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarasoledade.pb.gov.br/
 2516102,PB,Soledade,prefeitura,5080,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201209,https://www.soledade.pb.gov.br/
 2516003,PB,Solânea,camara,10647,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=101208,https://cmsolanea.pb.gov.br/
 2516003,PB,Solânea,prefeitura,5078,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/?e=201208,https://www.solanea.pb.gov.br/
 2516151,PB,Sossêgo,camara,10658,False,False,outra:elmartecnologia.com.br,correção,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&amp;isModal=false&amp;ctx=101210,https://camarasossego.pb.gov.br/
 2516151,PB,Sossêgo,prefeitura,,,,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2516151/0,https://sossego.pb.gov.br/
-2516201,PB,Sousa,camara,10660,True,True,assesi,assinatura,https://www.camarasousa.pb.gov.br/folhadepagamento,https://www.camarasousa.pb.gov.br/
+2516201,PB,Sousa,camara,10660,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.camarasousa.pb.gov.br/
 2516201,PB,Sousa,prefeitura,5091,True,True,publicsoft,assinatura,https://sousa.pb.gov.br/transparencia/folha-de-pagamento,https://sousa.pb.gov.br/
 2516300,PB,Sumé,camara,10669,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101212&ctx=101212&Tab=1&isModal=false,https://camaradesume.pb.gov.br/
 2516300,PB,Sumé,prefeitura,5100,True,True,elmar,assinatura,https://www.sume.pb.gov.br/portal-da-transparencia/quadro-funcional/,https://www.sume.pb.gov.br/
-2513927,PB,São Bentinho,camara,10153,False,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/pessoal.xhtml,https://camarasaobentinho.pb.gov.br
+2513927,PB,São Bentinho,camara,10153,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarasaobentinho.pb.gov.br
 2513927,PB,São Bentinho,prefeitura,4584,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://www.saobentinho.pb.gov.br/
 2513901,PB,São Bento,camara,10154,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101178&ctx=101178&Tab=1&isModal=false,https://saobento.pb.leg.br/
 2513901,PB,São Bento,prefeitura,4585,False,False,elmar,correção,https://transparencia.elmartecnologia.com.br/Servidor/Index/ContraCheque?e=201178,https://saobento.pb.gov.br/
-2513968,PB,São Domingos,camara,,,,interlegis,correção,https://www.saodomingos.pb.leg.br:443/,https://www.saodomingos.pb.leg.br:443/
+2513968,PB,São Domingos,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.saodomingos.pb.leg.br:443/
 2513968,PB,São Domingos,prefeitura,4613,True,False,elmar,assinatura,https://saodomingos.pb.gov.br/transparencia/folha-de-pagamento,https://saodomingos.pb.gov.br/
 2513943,PB,São Domingos do Cariri,camara,10189,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101180%2C101180&ctx=101180%2C101180&Tab=1&isModal=false,https://www.saodomingosdocariri.pb.leg.br/
 2513943,PB,São Domingos do Cariri,prefeitura,4620,False,False,elmar,correção,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?Tab=1&isModal=false&e=201180&ctx=201180,https://www.saodomingosdocariri.pb.gov.br/
@@ -5521,17 +5521,17 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2514602,PB,São José do Bonfim,prefeitura,,,,outra:siteseticons.com.br,correção,http://www.siteseticons.com.br/portal/ws/empresa/MDg4ODI4NjIwMDAxMDU=,https://saojosedobonfim.pb.gov.br/
 2514651,PB,São José do Brejo do Cruz,camara,10334,True,True,outra:portaldcsolucoes.com.br,endereço,https://portaldcsolucoes.com.br/folhacmsjbc/,https://www.saojosedobrejodocruz.pb.leg.br/
 2514651,PB,São José do Brejo do Cruz,prefeitura,4765,True,True,dcsite,correção,https://saojosedobrejodocruz.pb.gov.br/transparenciafolha/,https://saojosedobrejodocruz.pb.gov.br/
-2514701,PB,São José do Sabugi,camara,10357,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIwODQzNDMwMDAxMDc=/pessoal,https://camarasaojosedosabugi.pb.gov.br/
+2514701,PB,São José do Sabugi,camara,10357,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarasaojosedosabugi.pb.gov.br/
 2514701,PB,São José do Sabugi,prefeitura,4788,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg4ODMyMTcwMDAxMDc=/servidores,https://saojosedosabugi.pb.gov.br/
 2514800,PB,São José dos Cordeiros,camara,10361,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMSJCO,http://www.camarasjdoscordeiros.pb.gov.br/
 2514800,PB,São José dos Cordeiros,prefeitura,4792,False,False,outra:transparenciaativa.com.br,correção,https://transparenciaativa.com.br/TipoServidor.aspx?Entidade=71&Ano=2021,https://www.saojosedoscordeiros.pb.gov.br/
-2514453,PB,São José dos Ramos,camara,,,,outra:publicsoft.com.br,correção,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/MY45/folha-pagamento,
+2514453,PB,São José dos Ramos,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,
 2514453,PB,São José dos Ramos,prefeitura,4796,True,True,outra:publicsoft.com.br,endereço,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDE2MTIzODQwMDAxNjY,&idinst=1",https://www.saojosedosramos.pb.gov.br/
-2514008,PB,São João do Cariri,camara,10277,True,True,publicsoft,correção,https://camarasjdocariri.pb.gov.br/transparencia/#folha-de-pagamento,https://camarasjdocariri.pb.gov.br/
+2514008,PB,São João do Cariri,camara,10277,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarasjdocariri.pb.gov.br/
 2514008,PB,São João do Cariri,prefeitura,4708,True,True,publicsoft,assinatura,https://saojoaodocariri.pb.gov.br/transparencia/folha-pagamento/,https://saojoaodocariri.pb.gov.br/
-2500700,PB,São João do Rio do Peixe,camara,10292,False,False,elmar,assinatura,https://www.camarasjrp.pb.gov.br/recursoshumanos,https://www.camarasjrp.pb.gov.br/
+2500700,PB,São João do Rio do Peixe,camara,10292,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.camarasjrp.pb.gov.br/
 2500700,PB,São João do Rio do Peixe,prefeitura,4723,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?Tab=1&isModal=false&ctx=201183,https://www.sjrp.pb.gov.br/https://www.sjrp.pb.gov.br/
-2514107,PB,São João do Tigre,camara,,,,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDIyMTU2MjYwMDAxNDA=/servidores,https://camaradesaojoaodotigre.pb.gov.br/
+2514107,PB,São João do Tigre,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaradesaojoaodotigre.pb.gov.br/
 2514107,PB,São João do Tigre,prefeitura,4728,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://www.saojoaodotigre.pb.gov.br/
 2514909,PB,São Mamede,camara,10388,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MTE5ODM5OTYwMDAxMTk=/servidores,http://smcamara.pb.gov.br/
 2514909,PB,São Mamede,prefeitura,4819,False,False,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg5MjI3MTgwMDAxNDc=/pessoal,https://saomamede.pb.gov.br/
@@ -5542,24 +5542,24 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2515203,PB,São Sebastião do Umbuzeiro,camara,10473,True,True,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/ws/empresa/MDE2NzgyMzIwMDAxNjY=/servidores,https://cmssumbuzeiro.pb.gov.br/
 2515203,PB,São Sebastião do Umbuzeiro,prefeitura,4904,False,False,outra:grupofbrito.com.br,correção,https://sistema.grupofbrito.com.br/portalservidor/?Ini=PMSSU,https://ssdoumbuzeiro.pb.gov.br/
 2515401,PB,São Vicente do Seridó,camara,10490,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101199&ctx=101199&Tab=1&isModal=false,https://camarasaovicentedoserido.pb.gov.br/
-2515401,PB,São Vicente do Seridó,prefeitura,4921,True,True,elmar,correção,https://saovicentedoserido.pb.gov.br/transparencia/quadro-pessoal-cargos-e-salarios/,https://saovicentedoserido.pb.gov.br/
+2515401,PB,São Vicente do Seridó,prefeitura,4921,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://saovicentedoserido.pb.gov.br/
 2516409,PB,Tacima,camara,,,,outra:siteseticons.com.br,correção,https://www.cmtacima.pb.gov.br/,https://www.cmtacima.pb.gov.br/
 2516409,PB,Tacima,prefeitura,5121,True,True,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag/Index/QuadroFuncional?Tab=1&isModal=false&ctx=201051,https://pmtacima.pb.gov.br/
 2516508,PB,Taperoá,camara,10724,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMTP,https://www.camarataperoa.pb.gov.br/
-2516508,PB,Taperoá,prefeitura,5155,True,True,outra:siteseticons.com.br,correção,https://siteseticons.com.br/api/portal/MDg3NDk1MjUwMDAxMzY=/veiculos,https://taperoa.pb.gov.br/
-2516607,PB,Tavares,camara,,,,publicsoft,correção,https://transparencia.tavares.pb.gov.br/,https://camaratavares.pb.gov.br/
-2516607,PB,Tavares,prefeitura,5187,True,False,publicsoft,assinatura,https://tavares.pb.gov.br/assuntos/portal-da-transparencia?acao=aHR0cHM6Ly9wb3J0YWxkYXRyYW5zcGFyZW5jaWEucHVibGljc29mdC5jb20uYnIvc2lzdGVtYXMvQ29udGFiaWxpZGFkZVB1YmxpY2EvTjk3NC9mb2xoYS1wYWdhbWVudG8=&m=2658,https://tavares.pb.gov.br/
-2516706,PB,Teixeira,camara,,,,outra:publicsoft.com.br,correção,http://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/controleDeAcessoAsConsultas.php?access_direct=NoW6,https://camaradeteixeira.pb.gov.br/site/
+2516508,PB,Taperoá,prefeitura,5155,True,True,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://taperoa.pb.gov.br/
+2516607,PB,Tavares,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaratavares.pb.gov.br/
+2516607,PB,Tavares,prefeitura,5187,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://tavares.pb.gov.br/
+2516706,PB,Teixeira,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camaradeteixeira.pb.gov.br/site/
 2516706,PB,Teixeira,prefeitura,5189,True,True,publicsoft,correção,https://transparencia.teixeira.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://teixeira.pb.gov.br/
 2516755,PB,Tenório,camara,10770,True,True,outra:grupofbrito.com.br,endereço,https://sistema.grupofbrito.com.br/quadropessoal/?Ini=CMTN,https://camaradetenorio.pb.gov.br/
 2516755,PB,Tenório,prefeitura,5201,False,False,elmar,correção,https://transparencia.tenorio.pb.gov.br/?secao=pessoal-diarias&item=despesas-com-pessoal,https://tenorio.pb.gov.br/
 2516805,PB,Triunfo,camara,10871,False,False,outra:elmartecnologia.com.br,endereço,https://transparencia.elmartecnologia.com.br/FolhaPag?e=101217%2C101217%2C101217%2C101217&ctx=101217%2C101217%2C101217%2C101217&Tab=1&isModal=false,https://www.triunfo.pb.leg.br/
 2516805,PB,Triunfo,prefeitura,5302,True,False,elmar,assinatura,https://www.triunfo.pb.gov.br/transparencia/pessoal/,https://www.triunfo.pb.gov.br/
-2516904,PB,Uiraúna,camara,,,,sem-consulta,correção,https://camarauirauna.pb.gov.br/,https://camarauirauna.pb.gov.br/
+2516904,PB,Uiraúna,camara,,,,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://camarauirauna.pb.gov.br/
 2516904,PB,Uiraúna,prefeitura,5365,False,False,outra:publicsoft.com.br,endereço,"https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MDg5MjQwNzgwMDAxMDQ,&idinst=1",https://www.uirauna.pb.gov.br/
 2517001,PB,Umbuzeiro,camara,,,,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2517001/1,https://www.umbuzeiro.pb.leg.br:443/
 2517001,PB,Umbuzeiro,prefeitura,5372,True,True,outra:transparenciaativa.com.br,endereço,https://www.transparenciaativa.com.br/ServidoresComSalario.aspx?Entidade=189&Ano=2025,https://www.umbuzeiro.pb.gov.br/
-2517209,PB,Vieirópolis,camara,11070,False,False,publicsoft,assinatura,https://www.vieiropolis.pb.leg.br/,https://www.vieiropolis.pb.leg.br/
+2517209,PB,Vieirópolis,camara,11070,False,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://www.vieiropolis.pb.leg.br/
 2517209,PB,Vieirópolis,prefeitura,5501,False,False,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/MLIt/folha-pagamento,https://www.vieiropolis.pb.gov.br
 2505501,PB,Vista Serrana,camara,11100,True,False,outra:siteseticons.com.br,endereço,https://siteseticons.com.br/portal/faces/pages/despesa/servidor/inicio.xhtml,https://www.vistaserrana.pb.leg.br/
 2505501,PB,Vista Serrana,prefeitura,,,,outra:siteseticons.com.br,correção,https://vistaserrana.pb.gov.br/,https://vistaserrana.pb.gov.br/

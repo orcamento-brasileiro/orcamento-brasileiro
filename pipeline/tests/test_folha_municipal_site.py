@@ -90,6 +90,21 @@ class SemFolha(unittest.TestCase):
         doc = site.com_sem_folha({"mun": {"2927408": {"c": folha}}})
         self.assertIs(doc["mun"]["2927408"]["c"], folha)
 
+    def test_por_cargo_entra_sem_nomes(self):
+        doc = site.com_sem_folha({"meses": MESES, "mun": {}})
+        p, c = doc["mun"]["3302205"]["p"], doc["mun"]["3302205"]["c"]
+        self.assertEqual((p["prefeito"], p["vice"], p["pessoas"], p["porCargo"]), (26759.61, 10292.13, [], "2026-11"))
+        self.assertEqual(p["serie"], [None] * len(MESES))
+        self.assertNotIn("empenho", p)
+        self.assertEqual((c["vereador"], c["vereadores"], c["pessoas"]), (13206.59, 13, []))
+        # De novo (a cópia diária aplica sobre o que já tem): o mesmo resultado.
+        self.assertEqual(site.com_sem_folha({"meses": MESES, "mun": {"3302205": {"p": p, "c": c}}})["mun"]["3302205"], {"p": p, "c": c})
+
+    def test_folha_da_prefeitura_ganha_do_por_cargo(self):
+        folha = {"prefeito": 25000.0, "pessoas": [["A", "p", 25000.0, None]]}
+        doc = site.com_sem_folha({"meses": MESES, "mun": {"3302205": {"p": folha}}})
+        self.assertIs(doc["mun"]["3302205"]["p"], folha)
+
 
 if __name__ == "__main__":
     unittest.main()

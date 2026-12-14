@@ -20,6 +20,11 @@ interface Orgao {
   base?: string;
   /** só quando o portal do órgão publica apenas o líquido: os valores são o líquido, depois dos descontos */
   liquido?: boolean;
+  /** só quando o portal publica o valor de cada cargo, sem o nome de quem recebe (sem-folha.csv): o mês do valor;
+   * aí não há pessoas, meses nem total, e `de`/`ate` vêm nulos */
+  porCargo?: string;
+  /** de onde sai o valor, em palavras (sem-folha.csv: por cargo ou empenho) */
+  como?: string;
 }
 export interface Prefeitura extends Orgao {
   prefeito: number;
@@ -31,8 +36,6 @@ export interface Camara extends Orgao {
   /** só quando a Câmara não publica a folha dos vereadores e o subsídio vem dos empenhos dela (sem-folha.csv):
    * a data do empenho; aí não há pessoas, meses nem total, e `de`/`ate` vêm nulos */
   empenho?: string;
-  /** como o subsídio sai do empenho, em palavras ("o 13º de cada vereador … é metade do subsídio") */
-  como?: string;
   vereador: number;
   presidente: number | null;
   maior: number | null;

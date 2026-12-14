@@ -45,20 +45,7 @@ while :; do
   [ "$prontos" -ge "$META" ] && break
   [ "$tentativas" -ge "$MAX" ] && { echo "chegou a $MAX tentativas"; break; }
   # a próxima cidade: a maior que ainda não foi publicada, nem pulada, nem está pronta, nem falhou duas vezes
-  IBGE=$(python3 - "$RAIZ" "$D" "$feitos" <<'EOF'
-import json, sys, collections
-raiz, dados, hoje = sys.argv[1], sys.argv[2], set(sys.argv[3].split())
-reg = [l.rstrip("\n").split("\t") for l in open(f"{raiz}/registro.tsv") if l.strip()]
-fim = {r[1] for r in reg if r[2] in ("publicado", "pulada", "recusada", "pronto")}
-erros = collections.Counter(r[1] for r in reg if r[2] in ("erro", "voz"))
-cid = json.load(open(f"{dados}/cidades/municipios.json"))["cidades"]
-for c in sorted(cid, key=lambda c: -c["pop"]):
-    i = str(c["ibge"])
-    if i == "53" or i in hoje or i in fim or erros[i] >= 2:
-        continue
-    print(i); break
-EOF
-)
+  IBGE=$("$C/agente/proxima.sh" "$feitos")  # reserva a cidade: o Mac também produz (mac_render.sh)
   [ -z "$IBGE" ] && { echo "acabou a lista"; break; }
   feitos="$feitos $IBGE"; tentativas=$((tentativas + 1))
   echo "--- $IBGE $(date +%T)"
@@ -70,6 +57,7 @@ EOF
   motivo=""
   [ "$s" = recusada ] && motivo=$(python3 -c "import json;print(json.load(open('$W/veredito.json')).get('motivo',''))" 2>/dev/null)
   printf '%s\t%s\t%s\t%s\n' "$(date -Is)" "$IBGE" "$s" "$motivo" >> "$RAIZ/registro.tsv"
+  rmdir "$RAIZ/reservadas/$IBGE" 2>/dev/null
   resumo="$resumo
 $IBGE $(basename "$W"): $s $motivo"
   echo "--- $IBGE: $s $(date +%T)"

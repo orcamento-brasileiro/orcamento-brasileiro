@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Sua Cidade: a linha de produção com render no Mac (docs/video-vox/mac_render.sh, copiado com render_vertical.mjs
+     e skill/ para ~/.sua-cidade-mac/bin). Instalar: cp para ~/Library/LaunchAgents/ e
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/br.orcamento.sua-cidade-mac.plist
+     Parar: touch ~/.sua-cidade-mac/PARAR (sai com 0 e o launchd não reabre). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>br.orcamento.sua-cidade-mac</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string><string>-i</string><string>-s</string>
+    <string>/bin/bash</string><string>/Users/guilherme.prokisch/.sua-cidade-mac/bin/mac_render.sh</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>300</integer>
+  <key>StandardOutPath</key><string>/Users/guilherme.prokisch/.sua-cidade-mac/mac_render.log</string>
+  <key>StandardErrorPath</key><string>/Users/guilherme.prokisch/.sua-cidade-mac/mac_render.log</string>
+</dict>
+</plist>

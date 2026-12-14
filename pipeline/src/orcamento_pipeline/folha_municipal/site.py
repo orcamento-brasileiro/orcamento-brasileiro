@@ -12,6 +12,10 @@ soma no mês em que foram pagos, não viram o salário. Um valor típico abaixo 
 funcionalismo (o salário de ministro do STF) quase sempre é erro de leitura do portal: o órgão fica como "ainda não
 coletado", sem número na página.
 
+Órgão cujo portal só publica o líquido (a Câmara do Rio, a de Guarulhos): sem nenhum bruto na janela, o líquido faz
+o papel do bruto e o órgão sai com `liquido: true`; a página diz que é o líquido, depois dos descontos, e não o compara
+com as cidades parecidas, que estão no bruto. Basta um bruto na janela para o órgão ficar só no bruto.
+
 Câmara que não publica a folha dos vereadores, mas mostra o subsídio de outro jeito (o empenho do 13º, por exemplo):
 o valor entra à mão em pipeline/referencia/folha-municipal/sem-folha.csv, sem nomes, e a página diz de onde veio. A
 folha, quando existir, sempre ganha.
@@ -125,6 +129,13 @@ def _orgao(linhas: list[dict], meses: list[str], link: str) -> dict | None:
     return out
 
 
+def _so_liquido(linhas: list[dict]) -> tuple[list[dict], bool]:
+    """Portal que só publica o líquido (nenhum bruto na janela): o líquido passa a ser o valor, e o órgão é marcado."""
+    if any(_valor(r["bruto"]) > 0 for r in linhas) or not any(_valor(r["liquido"]) > 0 for r in linhas):
+        return linhas, False
+    return [dict(r, bruto=r["liquido"], liquido="") for r in linhas], True
+
+
 def _prefeitura(linhas: list[dict], meses: list[str], link: str) -> dict | None:
     o = _orgao(linhas, meses, link)
     if not o:
@@ -188,12 +199,18 @@ def resumir() -> dict:
         # O salário-base do cadastro da IPM (ipm_cadastro.py) só vale para o órgão sem folha: com folha, fica a folha.
         folha = [r for r in linhas if r["empresa"] != CADASTRO]
         linhas = folha or linhas
+        linhas, so_liquido = _so_liquido(linhas)
         feito = (_prefeitura if orgao == "prefeitura" else _camara)(linhas, meses, links.get((ibge, orgao), ""))
         if feito and not folha:
             # Uma observação do cadastro, não a folha do mês: a página diz isso na fonte.
             feito["base"] = max(r["coletado_em"][:10] for r in linhas)
             feito["link"] = linhas[0]["fonte"].replace("/api/transparencia-pessoal-funcionarios",
                                                        "/transparencia/item/api-de-dados-abertos-de-pessoal")
+        if feito and so_liquido:
+            feito["liquido"] = True
+            if orgao == "camara":
+                # No líquido, quem "recebe mais" é quem tem menos desconto: presidente e "alguns até" ficam de fora.
+                feito["presidente"] = feito["maior"] = None
         if feito:
             mun.setdefault(ibge, {})["p" if orgao == "prefeitura" else "c"] = feito
     versao = json.loads(ESPELHO.read_text())["versao"] if ESPELHO.exists() else None

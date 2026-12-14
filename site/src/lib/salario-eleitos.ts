@@ -18,6 +18,8 @@ interface Orgao {
   total: number;
   /** só quando o valor é o salário-base do cadastro de pessoal (IPM) nesta data, não a folha do mês */
   base?: string;
+  /** só quando o portal do órgão publica apenas o líquido: os valores são o líquido, depois dos descontos */
+  liquido?: boolean;
 }
 export interface Prefeitura extends Orgao {
   prefeito: number;
@@ -84,8 +86,9 @@ function faixas() {
     const v = docSalarios?.mun[String(cid.ibge)];
     if (!v) continue;
     const g = porFaixa.get(cid.faixa) ?? { prefeito: [], vereador: [] };
-    if (v.p) g.prefeito.push(v.p.prefeito);
-    if (v.c) g.vereador.push(v.c.vereador);
+    // As parecidas ficam no bruto: o órgão que só publica o líquido não entra na comparação.
+    if (v.p && !v.p.liquido) g.prefeito.push(v.p.prefeito);
+    if (v.c && !v.c.liquido) g.vereador.push(v.c.vereador);
     porFaixa.set(cid.faixa, g);
   }
   for (const g of porFaixa.values()) { g.prefeito.sort((a, b) => a - b); g.vereador.sort((a, b) => a - b); }

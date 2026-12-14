@@ -21,7 +21,8 @@ informar nome completo, CPF e e-mail ("Acesso Controlado"), e o portal manda um 
 O robô usa a identidade autorizada do requerente (é o CPF dele; os dados vêm de `~/.config/orcamento-br/identidade.env`
 e só entram no POST), lê o código pela API do Homerow e consulta a folha "Agente Público" (beneficiário 5), que na
 Câmara tem só os vereadores. O relatório é um grid do ScriptCase, paginado; o robô percorre as páginas. O portal mostra
-a remuneração líquida; o bruto não aparece. O contracheque (`transparencia/folha/`) pede matrícula, CPF e data de
+a remuneração líquida; o bruto não aparece. As linhas do 13º e da rescisão ficam de fora (o mês que só tem o 13º
+conta como não publicado). O contracheque (`transparencia/folha/`) pede matrícula, CPF e data de
 nascimento do servidor e não é usado.
 """
 
@@ -143,6 +144,15 @@ def _autenticar(pg) -> None:
         raise SemConsulta("a Câmara de Contagem recusou a identificação (dados do requerente ou código)")
 
 
+_FORA_DO_MES = re.compile(r"13|d[ée]cimo|rescis", re.I)
+
+
+def so_do_mes(linhas: list[dict]) -> list[dict]:
+    """Tira as linhas do 13º e da rescisão (a folha vem no começo de `situacao`, "13º Salário; Agente Político").
+    Em 11/12/2026 dezembro só tinha o 13º, e o robô gravou o 13º como se fosse o salário do mês."""
+    return [r for r in linhas if not _FORA_DO_MES.search(str(r.get("situacao") or "").split(";")[0])]
+
+
 def _mes(pg, ano: int, mes: int) -> list[dict]:
     """A folha de "Agente Público" (beneficiário 5) do mês, página a página, como {nome, cargo, liquido, situacao}."""
     pg.goto(CAMARA, wait_until="domcontentloaded", timeout=90000)
@@ -169,7 +179,7 @@ def _mes(pg, ano: int, mes: int) -> list[dict]:
             continue
         vistas.add(chave_)
         out.append(r)
-    return out
+    return so_do_mes(out)
 
 
 def _coletar_camara(orgao: dict, meses: int, hoje: date | None) -> tuple[list, dict]:

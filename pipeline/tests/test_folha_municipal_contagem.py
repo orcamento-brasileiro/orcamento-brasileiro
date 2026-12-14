@@ -75,6 +75,19 @@ class TestContagem(unittest.TestCase):
         with mock.patch.object(ct, "_mensagens", return_value=novas):
             self.assertEqual(ct._codigo_novo(set(), 0, tentativas=1), "960482")
 
+    def test_camara_deixa_o_13_de_fora(self):
+        # dezembro/2026 na Câmara (11/12/2026): só a folha do 13º
+        dez = [{"nome": "Moara Correa Saboia", "cargo": "Vereador", "liquido": "16.039,13",
+                "situacao": "13º Salário; Agente Político"},
+               {"nome": "José Geraldo de Almeida", "cargo": "Vereador", "liquido": "10.809,70",
+                "situacao": "13º Salário; Agente Político"}]
+        # o rótulo da folha mensal ainda não foi visto (a coleta de 11/12 só leu dezembro); este é inventado
+        mensal = {"nome": "Moara Correa Saboia", "cargo": "Vereador", "liquido": "16.000,00",
+                  "situacao": "Folha Mensal; Agente Político"}
+        self.assertEqual(ct.so_do_mes(dez), [])
+        self.assertEqual(ct.so_do_mes(dez + [mensal]), [mensal])
+        self.assertEqual(ct.so_do_mes([{**mensal, "situacao": "Rescisão; Agente Político"}]), [])
+
     def test_camara_usa_a_coleta_com_identificacao(self):
         resposta = ([], {"consulta": ct.CAMARA})
         with mock.patch.object(ct, "_coletar_camara", return_value=resposta) as coletar:

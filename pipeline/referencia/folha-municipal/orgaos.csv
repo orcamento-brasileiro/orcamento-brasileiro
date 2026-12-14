@@ -658,7 +658,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2910776,BA,Feira da Mata,camara,7326,False,False,outra:io.org.br,correção,https://camarafeiradamata.ba.gov.br/,https://diario.camarafeiradamata.ba.gov.br/homepage
 2910776,BA,Feira da Mata,prefeitura,,,,outra:procede.org,correção,https://feiradamata.ba.gov.br/transparencia/servidores/,https://feiradamata.ba.gov.br/
 2910800,BA,Feira de Santana,camara,7327,True,True,externalapps,correção,https://www.feiradesantana.ba.leg.br/wp-includes/ExternalApps/FolhaPagamentos/data.php,https://www.feiradesantana.ba.leg.br/
-2910800,BA,Feira de Santana,prefeitura,1758,False,False,fora-do-ar,correção,http://www.transparencia.feiradesantana.ba.gov.br/,
+2910800,BA,Feira de Santana,prefeitura,1758,False,False,sem-consulta,correção,http://www.transparencia.feiradesantana.ba.gov.br/,
 2910859,BA,Filadélfia,camara,7357,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_filadelfia,https://www.camarafiladelfia.ba.gov.br/
 2910859,BA,Filadélfia,prefeitura,1788,False,False,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/receita_.php?id=ba_pm_filadelfia,https://www.filadelfia.ba.gov.br/
 2910909,BA,Firmino Alves,camara,,,,portaltp,correção,https://cmfirminoalves-ba.portaltp.com.br/,https://www.camarafirminoalves.ba.gov.br/
@@ -7265,7 +7265,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3302601,RJ,Mangaratiba,camara,8461,True,False,interlegis,assinatura,https://www.mangaratiba.rj.leg.br/transparencia/gestao-de-pessoas/cargos/ano-2026/abril-2026/view,https://www.mangaratiba.rj.leg.br/
 3302601,RJ,Mangaratiba,prefeitura,2892,True,True,outra:geosiap.net.br,endereço,https://mangaratiba.geosiap.net.br/pmmangaratiba/websis/portal_transparencia/financeiro/contas_publicas/index.php?consulta=../lei_acesso/lai_remuneracoes,https://prefeitura.mangaratiba.rj.gov.br/
 3302700,RJ,Maricá,camara,8525,True,True,elotech,endereço,https://cmmarica.eloweb.net/portaltransparencia/1/servidores,https://marica.rj.leg.br/
-3302700,RJ,Maricá,prefeitura,2956,True,True,sem-consulta,correção,https://transparencia.marica.rj.gov.br/e-cidade/folha-de-pagamentos,https://www.marica.rj.gov.br/
+3302700,RJ,Maricá,prefeitura,2956,True,True,marica,correção,https://transparencia.marica.rj.gov.br/e-cidade/folha-de-pagamentos,https://www.marica.rj.gov.br/
 3302809,RJ,Mendes,camara,8610,True,True,outra:oppcloud.com.br,endereço,https://contabilidademendes.oppcloud.com.br/transparenciacamara/?AcessoIndividual=LnkServidores,https://www.mendes.rj.leg.br/
 3302809,RJ,Mendes,prefeitura,3041,True,True,outra:oppcloud.com.br,endereço,https://contabilidademendes.oppcloud.com.br/transparencia/,https://www.mendes.rj.gov.br/
 3302858,RJ,Mesquita,camara,8618,True,True,assesi,correção,https://portal.mesquita.rj.leg.br/recursoshumanos,https://mesquita.rj.leg.br/
@@ -9841,7 +9841,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3512803,SP,Cosmópolis,camara,7000,True,True,outra:cidade360.cloud,endereço,https://webapp1-cosmopolis.cidade360.cloud/pronimtb_cmcosm/index.asp?acao=4&item=5,https://camaracosmopolis.sp.gov.br/
 3512803,SP,Cosmópolis,prefeitura,1431,True,True,fora-do-ar,visita,http://transparencia.cosmopolis.sp.gov.br/transparencia/Colaborador/Colaboradores,https://cosmopolis.sp.gov.br/
 3513009,SP,Cotia,camara,7005,True,True,outra:giap.com.br,endereço,https://cotia.giap.com.br/ords/cotia/f?p=1839:13:2970713498081::::P13_MES:4:,https://www.cotia.sp.leg.br/
-3513009,SP,Cotia,prefeitura,1436,True,False,outra:giap.com.br,endereço,https://cotia.giap.com.br/ords/cotia/f?p=1839:8:12336925002846:::8:P8_PESQUISA:0,https://cotia.sp.gov.br/
+3513009,SP,Cotia,prefeitura,1436,True,False,outra:giap.com.br,correção,https://cotia.giap.com.br/ords/cotia/f?p=1839:8,https://cotia.sp.gov.br/
 3513108,SP,Cravinhos,camara,7016,True,False,sem-consulta,correção,https://camaracravinhos.sp.gov.br/?pag=T0RjPU9HTT1PVEU9T0RZPU9UTT1PR0U9T0dNPU9UST1PV0k9T1dFPQ==&view=LIST-FIN-ARQ&tarq=financeiro&tp=5&ano=2025,https://www.camaracravinhos.sp.gov.br/
 3513108,SP,Cravinhos,prefeitura,1447,True,True,smarapd,correção,https://transparencia.cravinhos.sp.gov.br/#/dinamico/servidor/pagamentoservidores?periodicidade=MENSAL&periodo=ABRIL&exercicio=2026&pagina=1&quantidaderegistros=10&listacolunaordem=%5B%7B%22ColunaOrdem%22%3A%22NomeServidor%22%2C%22TipoOrdem%22%3A%22ascend%22%2C%22Ordem%22%3A1%7D%5D,https://www.cravinhos.sp.gov.br/
 3513207,SP,Cristais Paulista,camara,7023,True,True,syssolution,correção,https://app.cristaispaulista.sp.gov.br/transparencia/010000/,https://camaracristaispaulista.sp.gov.br/

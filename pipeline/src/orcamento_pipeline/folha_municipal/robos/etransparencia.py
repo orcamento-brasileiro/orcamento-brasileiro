@@ -15,6 +15,9 @@ O código do órgão (susccod, "Usuario_SubSite") está na página inicial do po
 
 Fica a folha do mês ("Pagamento Mensal"); férias, adiantamentos e 13º saem. Quando o filtro "Tipo de Regime" tem
 "Ativo", só os ativos são pedidos (inativos e pensionistas com cargo de vereador não entram).
+
+Na Prefeitura de Itu os cargos de mandato vêm com o prefixo de código "CC-" ("CC-PREFEITO", "CC-VICE-PREFEITO");
+`mandato_cargo` os reconhece como prefeito e vice-prefeito.
 """
 
 from __future__ import annotations
@@ -222,6 +225,15 @@ def _coluna(linha: dict, rx: re.Pattern) -> str | None:
     return next((v for k, v in linha.items() if rx.search(k)), None)
 
 
+# Alguns portais põem um código antes do cargo: "CC-PREFEITO" e "CC-VICE-PREFEITO" (Prefeitura de Itu).
+_PREFIXO_CC = re.compile(r"^\s*CC(?=[\s.\-\u2013])[\s.\-\u2013]+")
+
+
+def mandato_cargo(cargo: str) -> str | None:
+    """comum.mandato, também para os cargos com o prefixo de código "CC-" (Itu)."""
+    return mandato(cargo) or mandato(_PREFIXO_CC.sub("", cargo or ""))
+
+
 def _num(v) -> float | None:
     s = str(v or "").replace("R$", "").strip()
     if not s:
@@ -251,7 +263,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
             break
         op = primeira if ano == date.today().year else p.opcoes(str(ano))   # o ano corrente já veio
         lista = sorted((int(v) for v, _ in op.get("mes", []) if v.isdigit()), reverse=True)
-        cargos = [(v, t) for v, t in op.get("car", []) if v and mandato(t)]
+        cargos = [(v, t) for v, t in op.get("car", []) if v and mandato_cargo(t)]
         cargos_vistos |= {t for _, t in cargos}
         regime = "A" if "A" in {v for v, _ in op.get("tpr", [])} else "ALL"
         if not cargos:
@@ -260,7 +272,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
             if len(publicados) >= meses or vazios >= 12:
                 break
             linhas = [r for r in p.detalhe(str(ano), str(mes), [v for v, _ in cargos], regime)
-                      if _MENSAL.search(r.get("Tipo Folha", "")) and mandato(r.get("Cargo", ""))]
+                      if _MENSAL.search(r.get("Tipo Folha", "")) and mandato_cargo(r.get("Cargo", ""))]
             if not linhas:
                 vazios += 1
                 continue
@@ -280,7 +292,7 @@ def coletar(orgao: dict, meses: int, p: Portal | None = None) -> tuple[list[Linh
                 out.append(Linha(
                     ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                     municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=EMPRESAS[0],
-                    mandato=mandato(r["Cargo"]), nome=r["Nome"].strip(), cargo=r["Cargo"].strip(),
+                    mandato=mandato_cargo(r["Cargo"]), nome=r["Nome"].strip(), cargo=r["Cargo"].strip(),
                     competencia=f"{ano}-{mes:02d}",
                     bruto=round(sum(b for b in bruto if b is not None), 2) if any(b is not None for b in bruto) else None,
                     liquido=round(sum(x for x in liq if x is not None), 2) if any(x is not None for x in liq) else None,

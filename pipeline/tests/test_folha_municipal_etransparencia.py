@@ -8,7 +8,6 @@ from __future__ import annotations
 import html
 import json
 import unittest
-import urllib.parse
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import etransparencia
@@ -161,6 +160,13 @@ class TestEtransparencia(unittest.TestCase):
         r = {"Nome": "X", "Cargo": "VEREADOR", "Tipo Folha": "Pagamento Mensal", "Remuneração": "6266.00"}
         self.assertEqual(etransparencia._num(etransparencia._coluna(r, etransparencia._BRUTO)), 6266.0)
         self.assertIsNone(etransparencia._coluna(r, etransparencia._LIQUIDO))
+
+    def test_cargo_com_prefixo_cc(self):
+        # Prefeitura de Itu: "CC-PREFEITO" e "CC-VICE-PREFEITO" são cargos de mandato
+        self.assertEqual(etransparencia.mandato_cargo("CC-PREFEITO"), "prefeito")
+        self.assertEqual(etransparencia.mandato_cargo("CC-VICE-PREFEITO"), "vice-prefeito")
+        self.assertEqual(etransparencia.mandato_cargo("CC.ASS.DE POLITICAS PUBLICAS"), None)
+        self.assertEqual(etransparencia.mandato_cargo("CHEFE DE GABINETE DO PREFEITO"), None)
 
 
 if __name__ == "__main__":

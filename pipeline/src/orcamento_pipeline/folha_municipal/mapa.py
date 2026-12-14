@@ -55,6 +55,8 @@ EMPRESAS = [
     ("curitiba", r"transparencia\.curitiba\.pr\.gov\.br/meta4/"),
     # SIARH de São Luís (GIAP/Sisvetor, Oracle APEX 1618): captcha de imagem (SVG) na consulta "Cargos e Salários".
     ("saoluis", r"saoluis\.giap\.com\.br"),
+    # Portal próprio da Prefeitura de Maricá (Laravel sobre o e-cidade).
+    ("marica", r"transparencia\.marica\.rj\.gov\.br/e-cidade/"),
     # Portal da Núcleo Gov: acessoainformacao.<órgão>.<uf>.gov.br|leg.br/cidadao/transparencia/<módulo>. Antes só era
     # achado pela marca na página, e quem não respondeu à visita ficava como site próprio ou fora do ar.
     ("nucleogov", r"^acessoainformacao\.[^/]+/cidadao/transparencia/"),

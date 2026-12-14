@@ -40,6 +40,7 @@ EMPRESA = "outra:cecam.com.br"
 TELA = "Pages/Geral/wfFolhaPagamentoServidor.aspx"
 _CAPTCHA = re.compile(r"ASPxClientPopupControl\('cphConteudo_captcha_popupcaptcha'\)(.{0,2000}?)AfterCreate\(\)", re.S)
 _IMAGEM = re.compile(r'id="[^"]*imgvalidarTexto"[^>]*src="([^"]+)"')
+_REDIRECT = re.compile(r"\|pageRedirect\|\|([^|]+)")
 _CAPSOLVER = "https://api.capsolver.com/createTask"
 _MESES = ("", "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO",
           "OUTUBRO", "NOVEMBRO", "DEZEMBRO")
@@ -177,7 +178,9 @@ def _entrar(s: Sessao, url: str, pagina: str) -> tuple[dict, set]:
                       "ctl00$uppContent|ctl00$cphConteudo$captcha$popupcaptcha$btnValidarCaptcha",
                       {"ctl00$cphConteudo$captcha$popupcaptcha$txtImage": texto,
                        "ctl00$cphConteudo$captcha$popupcaptcha$btnValidarCaptcha": "submit"})
-    if "Captcha divergente" in resposta:
+    # Errou a imagem ("Captcha divergente") ou o servidor devolveu pageRedirect (sessão sem cookie recomeçou):
+    # em ambos a validação não vale e a sessão tem de recomeçar.
+    if "Captcha divergente" in resposta or _REDIRECT.search(resposta[:400]):
         raise _CaptchaDivergente(imagem)
     return campos, botoes
 
@@ -245,12 +248,18 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, hoje=None) -> tupl
     url = ler_link(orgao["link"])
     s = s or Sessao(tempo=120)
     campos = botoes = None
+    # A Cecam usa sessão ASP.NET sem cookie em alguns órgãos (Limeira, Itapevi...): o id vai no caminho,
+    # `(S(...))`, e o GET a `<pasta>/Pages/...` responde 302 para ele. Gravar e reusar esse endereço final é o que
+    # mantém o captcha validado e a pesquisa na mesma sessão; postar no endereço sem o id criava sessão nova a cada
+    # vez (pageRedirect) e o robô lia isso como "mês sem folha".
+    base = url
     for _ in range(8):
         status, _, corpo = s.pedir(url, cabecalhos={"Accept": "text/html,*/*"})
         pagina = corpo.decode("utf-8", "replace")
         examinar(status, pagina, url)
+        base = getattr(s, "url_final", "") or url
         try:
-            campos, botoes = _entrar(s, url, pagina)
+            campos, botoes = _entrar(s, base, pagina)
             break
         except _CaptchaDivergente:
             s = Sessao(tempo=120)
@@ -259,15 +268,17 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None, hoje=None) -> tupl
 
     def buscar(ano: int, mes: int) -> list[dict]:
         _periodo(campos, ano, mes)
-        resposta = _async(s, url, campos, botoes,
+        resposta = _async(s, base, campos, botoes,
                           "ctl00$cphConteudo$uppFolhaPagamento|ctl00$cphConteudo$btnPesquisar",
                           {"ctl00$cphConteudo$btnPesquisar": "submit"})
         if "Captcha divergente" in resposta:
             raise SemConsulta(f"o captcha da Cecam caiu no meio da coleta ({ano}-{mes:02d})")
+        if _REDIRECT.search(resposta[:400]):
+            raise ConnectionError(f"a sessão da Cecam expirou no meio da coleta ({ano}-{mes:02d})")
         total = _total(resposta)
         if total == 0:
             return []
-        texto = _exportar(s, url, campos, botoes)
+        texto = _exportar(s, base, campos, botoes)
         linhas = _linhas_txt(texto) if texto else []
         if not linhas:
             linhas = _linhas_grade(resposta)

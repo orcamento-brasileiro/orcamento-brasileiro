@@ -34,6 +34,7 @@ class Sessao:
                  tls: ssl.SSLContext | None = None):
         """`tls`: contexto TLS próprio (por exemplo `fontes.CONTEXTO_TLS`, com a lista de raízes da Mozilla)."""
         self.pausa, self.tentativas, self.tempo, self._ultima = pausa, tentativas, tempo, 0.0
+        self.url_final = ""   # endereço depois dos redirecionamentos (sessões sem cookie põem o id no caminho)
         self.cabecalhos = cabecalhos or {}
         self.cookies = http.cookiejar.CookieJar()
         extra = [urllib.request.HTTPSHandler(context=tls)] if tls else []
@@ -51,6 +52,7 @@ class Sessao:
             dados = json.dumps(json_corpo).encode()
             h["Content-Type"] = "application/json"
         erro = None
+        self.url_final = url
         for i in range(self.tentativas):
             espera = self.pausa - (time.monotonic() - self._ultima)
             if espera > 0:
@@ -58,6 +60,7 @@ class Sessao:
             self._ultima = time.monotonic()
             try:
                 with self._op.open(urllib.request.Request(url, data=dados, headers=h), timeout=self.tempo) as r:
+                    self.url_final = r.geturl() or url
                     return r.status, r.headers.get("Content-Type", ""), r.read()
             except urllib.error.HTTPError as e:
                 if e.code < 500 or i == self.tentativas - 1:

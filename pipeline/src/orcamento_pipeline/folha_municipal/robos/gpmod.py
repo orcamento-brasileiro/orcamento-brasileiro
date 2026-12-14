@@ -383,11 +383,13 @@ def _identidade() -> dict[str, str]:
 # Os títulos de coluna mudam um pouco entre as páginas e as versões do portal.
 # Na Câmara de Mauá não há "Remuneração Bruta": há "Fixa" e "Eventual" (fixa + eventual − desconto = líquida), e
 # uma coluna "Tipo Folha" ("Pagamento"). Na Prefeitura de Salto o bruto se chama "Proventos" (proventos − desconto =
-# líquida).
+# líquida). Na Prefeitura de Francisco Morato (Intertec) só há "Salário Base", sem bruto nem líquido: para prefeito
+# e vice é o subsídio; o robô grava como bruto e marca "só salário base" na situação (como o alztecnologia e o bsit).
 COLUNAS = {"nome": ("SERVIDOR", "NOME"), "cargo": ("CARGO ATUAL", "CARGO"), "matricula": ("MATRICULA",),
            "bruto": ("REMUNERACAO BRUTA", "VALOR BRUTO", "PROVENTOS"), "fixa": ("REMUNERACAO FIXA",),
            "eventual": ("REMUNERACAO EVENTUAL",), "liquido": ("REMUNERACAO LIQUIDA", "VALOR LIQUIDO"),
-           "tipo": ("TIPO FOLHA",)}
+           "tipo": ("TIPO FOLHA",), "base": ("SALARIO BASE",)}
+SO_BASE = "só salário base"
 
 
 def _tabela(pagina: str) -> list[dict]:
@@ -404,7 +406,8 @@ def _tabela(pagina: str) -> list[dict]:
     cab = [re.sub(r"\s+(DE)?CRESCENTE$", "", sem_acento(_texto(c)))
            for c in re.findall(r"<th[^>]*>(.*?)</th>", linhas[0], re.S)]
     pos = {k: next((cab.index(n) for n in nomes if n in cab), None) for k, nomes in COLUNAS.items()}
-    if pos["nome"] is None or pos["cargo"] is None or (pos["bruto"] is None and pos["fixa"] is None):
+    if pos["nome"] is None or pos["cargo"] is None or (pos["bruto"] is None and pos["fixa"] is None
+                                                       and pos["base"] is None):
         raise ConnectionError(f"o relatório mudou de colunas: {cab}")
     out = []
     for ln in linhas[1:]:
@@ -570,8 +573,15 @@ def _sem_codigo(cargo: str) -> str:
 def _bruto(ln: dict) -> float | None:
     if ln["bruto"]:
         return _num(ln["bruto"])
+    if not ln["fixa"] and ln["base"]:
+        return _num(ln["base"])
     fixa, eventual = _num(ln["fixa"]), _num(ln["eventual"])
     return None if fixa is None else round(fixa + (eventual or 0), 2)
+
+
+def _situacao(ln: dict) -> str:
+    so_base = not ln["bruto"] and not ln["fixa"] and ln["base"]
+    return "; ".join(x for x in (ln["tipo"], SO_BASE if so_base else "") if x)
 
 
 # "VEREADOR APOSENTADO", "VEREADOR(A) APOSENTADO(A)" (Campos do Jordão, Santo André): pensão de quem já foi
@@ -619,7 +629,8 @@ def coletar(orgao: dict, meses: int, portal: Portal | None = None, hoje: date | 
                     ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                     municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="gpmod",
                     mandato=m, nome=ln["nome"], cargo=cargo, competencia=f"{ano}-{mes:02d}",
-                    bruto=_bruto(ln), liquido=_num(ln["liquido"]), situacao=ln["tipo"], fonte=consulta,
+                    bruto=_bruto(ln), liquido=_num(ln["liquido"]), fonte=consulta,
+                    situacao=_situacao(ln),
                     coletado_em=date.today().isoformat()))
     resumo = {"consulta": consulta, "meses_publicados": len(publicados),
               "ultimo_mes": f"{publicados[0][0]}-{publicados[0][1]:02d}" if publicados else "",

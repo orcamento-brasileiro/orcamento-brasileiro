@@ -19,6 +19,15 @@ Só os cargos de mandato entram. O CPF não aparece nesta consulta.
 A Câmara de Ribeirão Preto publica a folha noutro servidor (transparencia.camararibeiraopreto.sp.gov.br/vencimentos/,
 num iframe de www.camararibeiraopreto.sp.gov.br/consulta-remuneracao), que estava fora do ar (sem resposta na porta
 443) em 05/12/2026; a Câmara não está ligada a este robô.
+
+Revisto em 14/12/2026 (segunda, ~19h30 de Brasília): todos os servidores próprios da Câmara (177.74.191.x e
+177.91.63.x: transparencia., transparencia.servicos., publico., legislativo., plenario., agenda.) não respondem na
+porta 443, nem daqui nem de outra rede de fora do Brasil; pode ser bloqueio a quem acessa de fora. O portal Betha da
+Câmara (transparencia.betha.cloud/#/NWABC_zThx6uYB0XNmLHJg==) só tem dados de mai-dez/2022 e não tem folha. As despesas
+desde 2023 ficam no portal da Prefeitura (detalhamento-despesas?unidade_gestora=1), com o mesmo Turnstile. A consulta
+desta tela tem a empresa "CMRP - Câmara Municipal de Ribeirão Preto": escolhida ela, o formulário fica só com nome,
+mês, ano e tipo de folha (sem cargo) e o Turnstile continua. Ligar a Câmara aqui seria resolver um Turnstile por mês,
+buscando com o nome em branco: decisão do usuário, ainda não tomada.
 """
 
 from __future__ import annotations
@@ -134,7 +143,8 @@ class _Consulta:
 
 def coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]:
     if orgao.get("orgao") == "camara":
-        raise SemConsulta("o portal de vencimentos da Câmara de Ribeirão Preto não respondia em 05/12/2026")
+        raise SemConsulta("o portal de vencimentos da Câmara de Ribeirão Preto não respondia em 05/12 e 14/12/2026; "
+                          "a folha da CMRP nesta tela pede o mesmo Turnstile")
     if not os.environ.get("CAPSOLVER_API_KEY", "").strip():
         raise SemConsulta("a consulta de remuneração de Ribeirão Preto pede Cloudflare Turnstile; defina "
                           "CAPSOLVER_API_KEY (o robô abre um Chromium local)")

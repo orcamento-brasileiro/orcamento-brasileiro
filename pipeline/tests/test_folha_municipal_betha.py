@@ -155,5 +155,22 @@ class TestCargoDoVinculo(unittest.TestCase):
             betha.coletar(CAMARA, 12, b)
 
 
+class TestMaisDeMilValores(unittest.TestCase):
+    def test_junta_max_e_min(self):
+        # Prefeitura de Itaguaí (consulta 372146, 14/12/2026): 1.568 cargos; o MAX traz de Z para C e para em 1.000.
+        maxi = {"count": 4, "buckets": [{"id": "ZELADOR ESCOLAR"}, {"id": "SUBSECRETARIO DE GOVERNO"}]}
+        mini = {"count": 4, "buckets": [{"id": "1105-PREFEITO"}, {"id": "1773-VICE PREFEITO"},
+                                        {"id": "SUBSECRETARIO DE GOVERNO"}]}
+        b = BethaFalso([("/busca-textual/1/filtro/cargoAtual/MAX", maxi),
+                        ("/busca-textual/1/filtro/cargoAtual/MIN", mini)])
+        self.assertEqual(b.valores("p", 1, "cargoAtual"),
+                         ["ZELADOR ESCOLAR", "SUBSECRETARIO DE GOVERNO", "1105-PREFEITO", "1773-VICE PREFEITO"])
+
+    def test_sem_count_nao_pede_min(self):
+        b = BethaFalso([("/busca-textual/1/filtro/cargoAtual/MAX", {"buckets": [{"id": "VEREADOR"}]})])
+        self.assertEqual(b.valores("p", 1, "cargoAtual"), ["VEREADOR"])
+        self.assertEqual(len(b.pedidos), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -142,8 +142,15 @@ class Betha:
     # --- ler ---
 
     def valores(self, portal: str, consulta: int, campo: str) -> list[str]:
-        r = self.api(portal, f"/busca-textual/{consulta}/filtro/{campo}/MAX?limit=5000&allConfigs=true")
-        return [b["id"] for b in (r or {}).get("buckets", [])]
+        """Os valores distintos do campo. A API devolve no máximo 1.000, do fim do alfabeto para o começo ("MAX");
+        quando há mais ("count"), o robô pede também do começo para o fim ("MIN") e junta. Na Prefeitura de Itaguaí
+        (consulta 372146, 14/12/2026) são 1.568 cargos e "1105-PREFEITO" e "1773-VICE PREFEITO" só vêm no MIN."""
+        r = self.api(portal, f"/busca-textual/{consulta}/filtro/{campo}/MAX?limit=5000&allConfigs=true") or {}
+        out = [b["id"] for b in r.get("buckets", [])]
+        if (r.get("count") or 0) > len(out):
+            r2 = self.api(portal, f"/busca-textual/{consulta}/filtro/{campo}/MIN?limit=5000&allConfigs=true") or {}
+            out += [b["id"] for b in r2.get("buckets", []) if b["id"] not in set(out)]
+        return out
 
     def linhas(self, portal: str, consulta: int, filtro: dict) -> list[dict]:
         out, offset = [], 0

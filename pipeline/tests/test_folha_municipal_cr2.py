@@ -102,6 +102,34 @@ class Layout(unittest.TestCase):
         # nada de CPF nas linhas
         self.assertNotIn("***", json.dumps([vars(li) for li in linhas]))
 
+    def test_cargo_de_mandato_fora_da_lista_de_cargos(self):
+        # Prefeitura de Itaituba/PA (out/2026): a lista de cargos não tem prefeito nem vice, mas a folha tem.
+        def busca(url):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            assert "cargo" not in q
+            gente = {"PREFEIT": [
+                {"id": 1, "nome": "NICODEMOS ALVES DE AGUIAR", "cpf": "***.111.222-**", "vinculo": "AGENTE POLITICO",
+                 "cargo": "PREFEITO MUNICIPAL", "departamento": "GABINETE DO PREFEITO - ADMINISTRADORES",
+                 "situacao_funcional": "ATIVO", "total_proventos": "32.280,00", "liquido": "23.595,38"},
+                {"id": 2, "nome": "DIRCEU BIOLCHI", "cpf": "***.333.444-**", "vinculo": "AGENTE POLITICO",
+                 "cargo": "VICE PREFEITO", "departamento": "GABINETE DO PREFEITO - ADMINISTRADORES",
+                 "situacao_funcional": "ATIVO", "total_proventos": "23.312,00", "liquido": "17.093,58"},
+                {"id": 3, "nome": "FULANO", "cargo": "SUB PREFEITO", "situacao_funcional": "ATIVO",
+                 "total_proventos": "4.629,74", "liquido": "4.000,00"},
+                {"id": 4, "nome": "BELTRANO", "cargo": "ASSESSOR I", "departamento": "GABINETE DO PREFEITO",
+                 "situacao_funcional": "ATIVO", "total_proventos": "2.000,00", "liquido": "1.900,00"}]}
+            return _pagina(gente.get(q["search"][0], []))
+        sem_mandato = [(r"apitransparencia.*/cargos/", _pagina([{"codigo": "285", "descricao": "SUB PREFEITO"},
+                                                                {"codigo": "001", "descricao": "VIGIA"}])),
+                       (r"apitransparencia.*/resumoservidores/", busca)]
+        http = HttpFalso(cr2_com("https://transparencia.layoutsistemas.com.br/servidores/resumo?codigo_entidade=447901")
+                         + sem_mandato + LAYOUT)
+        linhas, resumo = cr2.coletar(ORGAO, 1, http=http)
+        self.assertEqual(sorted((li.mandato, li.nome, li.bruto, li.liquido) for li in linhas),
+                         [("prefeito", "NICODEMOS ALVES DE AGUIAR", 32280.0, 23595.38),
+                          ("vice-prefeito", "DIRCEU BIOLCHI", 23312.0, 17093.58)])
+        self.assertNotIn("***", json.dumps([vars(li) for li in linhas]))
+
     def test_link_sem_entidade_procura_pelo_nome(self):
         lista = _pagina([{"id": 9, "codigo": "1", "uf": "PA", "descricao": "CAMARA MUNICIPAL DE MOJU"},
                          {"id": 168, "codigo": "447901", "uf": "PA", "descricao": "PREFEITURA MUNICIPAL DE MOJU"},
@@ -286,6 +314,26 @@ class SitesWordPress(unittest.TestCase):
         linhas, resumo = cr2.coletar(self.ORGAO, 12, http=http)
         self.assertEqual(self.robo.links, [folha])
         self.assertEqual([(li.nome, li.empresa) for li in linhas], [("FULANO", "outra:cr2.site")])
+        self.assertEqual(resumo["consulta"], folha)
+
+    def test_destino_vazio_tenta_o_proximo_link(self):
+        """Camaragibe/PE: a página da CR2 tem primeiro o Município Online do "funcamara" (sem mês nenhum) e depois
+        o da prefeitura; o vazio não pode encerrar a coleta."""
+        vazio = "https://www.municipioonline.com.br/pe/funcamara/camaragibe/cidadao/servidor"
+        folha = "https://www.municipioonline.com.br/pe/prefeitura/camaragibe/cidadao/servidor"
+
+        class Robo(RoboFalso):
+            def coletar(self, orgao, meses):
+                if orgao["link"] == vazio:
+                    self.links.append(vazio)
+                    return [], {"consulta": vazio, "ultimo_mes": "", "meses_publicados": 0, "cargos": ""}
+                return super().coletar(orgao, meses)
+
+        robo = Robo()
+        cr2._ROBOS = {"outra:municipioonline.com.br": robo}
+        linhas, resumo = cr2.coletar(ORGAO, 12, http=HttpFalso(cr2_com(vazio, folha)))
+        self.assertEqual(robo.links, [vazio, folha])
+        self.assertEqual([li.nome for li in linhas], ["FULANO"])
         self.assertEqual(resumo["consulta"], folha)
 
     def test_site_sem_robo_para_o_destino(self):

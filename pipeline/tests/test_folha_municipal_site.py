@@ -58,6 +58,23 @@ class Camara(unittest.TestCase):
 
 
 
+class SoLiquido(unittest.TestCase):
+    def test_portal_so_com_liquido_usa_o_liquido(self):
+        # Câmara do Rio: o portal publica só a remuneração líquida
+        linhas = [linha("vereador", f"V{i}", m, 0, liquido=19101.09) for i in range(5) for m in MESES]
+        linhas, marcado = site._so_liquido(linhas)
+        self.assertTrue(marcado)
+        o = site._camara(linhas, MESES, "")
+        self.assertEqual(o["vereador"], 19101.09)
+        self.assertIsNone(o["pessoas"][0][3])
+
+    def test_um_bruto_basta_para_ficar_no_bruto(self):
+        linhas = [linha("vereador", "V", m, 0, liquido=9000) for m in MESES] + [linha("vereador", "W", "2026-11", 12000)]
+        novas, marcado = site._so_liquido(linhas)
+        self.assertFalse(marcado)
+        self.assertIs(novas, linhas)
+
+
 class SemFolha(unittest.TestCase):
     """Câmara sem folha dos vereadores: o subsídio do empenho (sem-folha.csv) entra sem nomes; a folha sempre ganha."""
 
@@ -72,6 +89,21 @@ class SemFolha(unittest.TestCase):
         folha = {"vereador": 20000.0, "pessoas": [["A", "ve", 20000.0, None]]}
         doc = site.com_sem_folha({"mun": {"2927408": {"c": folha}}})
         self.assertIs(doc["mun"]["2927408"]["c"], folha)
+
+    def test_por_cargo_entra_sem_nomes(self):
+        doc = site.com_sem_folha({"meses": MESES, "mun": {}})
+        p, c = doc["mun"]["3302205"]["p"], doc["mun"]["3302205"]["c"]
+        self.assertEqual((p["prefeito"], p["vice"], p["pessoas"], p["porCargo"]), (26759.61, 10292.13, [], "2026-11"))
+        self.assertEqual(p["serie"], [None] * len(MESES))
+        self.assertNotIn("empenho", p)
+        self.assertEqual((c["vereador"], c["vereadores"], c["pessoas"]), (13206.59, 13, []))
+        # De novo (a cópia diária aplica sobre o que já tem): o mesmo resultado.
+        self.assertEqual(site.com_sem_folha({"meses": MESES, "mun": {"3302205": {"p": p, "c": c}}})["mun"]["3302205"], {"p": p, "c": c})
+
+    def test_folha_da_prefeitura_ganha_do_por_cargo(self):
+        folha = {"prefeito": 25000.0, "pessoas": [["A", "p", 25000.0, None]]}
+        doc = site.com_sem_folha({"meses": MESES, "mun": {"3302205": {"p": folha}}})
+        self.assertIs(doc["mun"]["3302205"]["p"], folha)
 
 
 if __name__ == "__main__":

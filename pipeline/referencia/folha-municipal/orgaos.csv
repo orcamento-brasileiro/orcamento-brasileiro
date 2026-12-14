@@ -317,7 +317,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1302306,AM,Jutaí,prefeitura,2663,False,False,outra:transparencia-am.com.br,correção,https://transparencia-am.com.br/a2187g24/,https://jutai.am.gov.br/
 1302405,AM,Lábrea,camara,8236,True,True,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/labrea-camara/t/servidores-publicos,https://www.labrea.am.leg.br/
 1302405,AM,Lábrea,prefeitura,2667,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/labrea/t/servidores-publicos,https://labrea.am.gov.br/
-1302504,AM,Manacapuru,camara,8449,True,True,fora-do-ar,visita,https://camaramanacapuru.am.gov.br/transparencia/recursos-humanos/remuneracao,https://www.manacapuru.am.leg.br/
+1302504,AM,Manacapuru,camara,8449,True,True,oliveiragois,correção,https://camaramanacapuru.am.gov.br/transparencia/recursos-humanos/remuneracao,https://www.manacapuru.am.leg.br/
 1302504,AM,Manacapuru,prefeitura,2880,True,True,betha,endereço,https://transparencia.betha.cloud/#/c__jWVln4DUOYDYfhXSJnA==/consultas/26547,https://www.manacapuru.am.gov.br/
 1302553,AM,Manaquiri,camara,8451,False,False,sem-consulta,correção,https://transparencia.diretoriodigital.inf.br/transparencia/cm-manaquiri/recursos-humanos/folha_pagamento,https://camarademanaquiri.am.gov.br/
 1302553,AM,Manaquiri,prefeitura,2882,True,False,outra:transparenciamunicipalaam.org.br,endereço,https://transparenciamunicipalaam.org.br/p/manaquiri/t/servidores-publicos,https://manaquiri.am.gov.br/
@@ -1174,7 +1174,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2931301,BA,Tapiramutá,camara,,,,outra:io.org.br,correção,https://www.camaratapiramuta.ba.gov.br/,https://www.camaratapiramuta.ba.gov.br/
 2931301,BA,Tapiramutá,prefeitura,5161,False,False,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/receita_.php?id=ba_pm_tapiramuta,https://tapiramuta.ba.gov.br/
 2931350,BA,Teixeira de Freitas,camara,10759,False,False,outra:kbfsistemas.com.br,endereço,https://folhadepagamento.kbfsistemas.com.br/cmteixeiradefreitas/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://www.camaratf.ba.gov.br/
-2931350,BA,Teixeira de Freitas,prefeitura,5190,True,True,outra:sudoesteinformatica.com.br,endereço,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=20&dataConnection=PM_Teixeira_de_Freitas&numerotc=386,https://www.teixeiradefreitas.ba.gov.br/
+2931350,BA,Teixeira de Freitas,prefeitura,5190,True,True,outra:kbfsistemas.com.br,correção,https://folha.kbfsistemas.com.br/pmteixeiradefreitas/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://www.teixeiradefreitas.ba.gov.br/
 2931400,BA,Teodoro Sampaio,camara,,,,outra:io.org.br,correção,https://www.camarateodorosampaio.ba.gov.br/,https://www.camarateodorosampaio.ba.gov.br/
 2931400,BA,Teodoro Sampaio,prefeitura,5203,False,False,outra:esocialconsultoria.com,correção,https://folha.esocialconsultoria.com/pmteodoro/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://teodorosampaio.ba.gov.br/
 2931509,BA,Teofilândia,camara,,,,outra:io.org.br,correção,https://transparencia.camarateofilandia.ba.gov.br/homepage,https://www.camarateofilandia.ba.gov.br/
@@ -1239,7 +1239,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2900504,BA,Érico Cardoso,prefeitura,1683,True,True,fora-do-ar,visita,https://ericocardoso.ba.gov.br/transparencia/recursos_humanos/servidores,https://www.ericocardoso.ba.gov.br/
 2300101,CE,Abaiara,camara,,,,outra:duosoftware.com.br,correção,https://camaraabaiara.ce.gov.br/portal-da-transparencia/,https://camaraabaiara.ce.gov.br/
 2300101,CE,Abaiara,prefeitura,6,False,False,governo-transparente,correção,https://www.governotransparente.com.br/1139490,https://abaiara.ce.gov.br/
-2300150,CE,Acarape,camara,,,,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net:90/transparencia/index.html?e=147,https://camaraacarape.ce.gov.br/
+2300150,CE,Acarape,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=003&exercicio_orcamento=202600,https://camaraacarape.ce.gov.br/
 2300150,CE,Acarape,prefeitura,20,True,True,assesi,assinatura,https://www.acarape.ce.gov.br/recursoshumanos.php?id=11220&MES=03FN&ANO=2026,https://www.acarape.ce.gov.br/
 2300200,CE,Acaraú,camara,5590,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230020002/foff/listar-por/funcionarios/202604,https://cmacarau.ce.gov.br/
 2300200,CE,Acaraú,prefeitura,21,True,True,assesi,assinatura,https://www.acarau.ce.gov.br/recursoshumanos.php,https://www.acarau.ce.gov.br/
@@ -1265,58 +1265,58 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2301109,CE,Aracati,prefeitura,298,True,True,assesi,assinatura,https://aracati.ce.gov.br/recursoshumanos.php,https://aracati.ce.gov.br/
 2301208,CE,Aracoiaba,camara,5872,True,True,assesi,assinatura,https://www.camaraaracoiaba.ce.gov.br/recursoshumanos,https://www.camaraaracoiaba.ce.gov.br/
 2301208,CE,Aracoiaba,prefeitura,303,True,True,assesi,assinatura,https://www.aracoiaba.ce.gov.br/recursoshumanos.php,https://www.aracoiaba.ce.gov.br/
-2301257,CE,Ararendá,camara,5914,False,False,assesi,correção,https://www.camaradeararenda.ce.gov.br/folhadepagamento,https://www.camaradeararenda.ce.gov.br/
+2301257,CE,Ararendá,camara,5914,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=180&exercicio_orcamento=202600,https://www.camaradeararenda.ce.gov.br/
 2301257,CE,Ararendá,prefeitura,345,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/?codigo_entidade=116401,https://ararenda.ce.gov.br/
 2301307,CE,Araripe,camara,5917,True,True,outra:flsistemas.net,endereço,https://flsistemas.net/folha/recursoshumanos/?codigom=016,https://www.cmararipe.ce.gov.br/
-2301307,CE,Araripe,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=269,https://araripe.ce.gov.br/
+2301307,CE,Araripe,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=016&exercicio_orcamento=202600,https://araripe.ce.gov.br/
 2301406,CE,Aratuba,camara,5924,False,False,outra:intgest.com.br,correção,https://camaraaratuba.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/,https://camaraaratuba.ce.gov.br/
-2301406,CE,Aratuba,prefeitura,355,True,True,assesi,assinatura,https://www.aratuba.ce.gov.br/folhadepagamento.php,https://www.aratuba.ce.gov.br/
+2301406,CE,Aratuba,prefeitura,355,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=017&exercicio_orcamento=202600,https://www.aratuba.ce.gov.br/
 2301505,CE,Arneiroz,camara,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/index.html?entcod=85,https://camaraarneiroz.ce.gov.br/
 2301505,CE,Arneiroz,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net/ssfolha/sisfo_login.php?entcod=49,https://arneiroz.ce.gov.br/
-2301604,CE,Assaré,camara,,,,governo-transparente,correção,https://camaraassare.ce.gov.br/,https://camaraassare.ce.gov.br/
+2301604,CE,Assaré,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=019&exercicio_orcamento=202600,https://camaraassare.ce.gov.br/
 2301604,CE,Assaré,prefeitura,409,True,True,assesi,assinatura,https://www.assare.ce.gov.br/recursoshumanos.php,https://www.assare.ce.gov.br/
 2301703,CE,Aurora,camara,6001,True,True,assesi,assinatura,https://www.cmaurora.ce.gov.br/folhadepagamento.php,https://www.cmaurora.ce.gov.br/
 2301703,CE,Aurora,prefeitura,432,True,True,assesi,assinatura,https://www.aurora.ce.gov.br/recursoshumanos.php,https://www.aurora.ce.gov.br
-2301802,CE,Baixio,camara,,,,governo-transparente,correção,http://www.governotransparente.com.br/1174590,https://camarabaixio.ce.gov.br/
+2301802,CE,Baixio,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=021&exercicio_orcamento=202600,https://camarabaixio.ce.gov.br/
 2301802,CE,Baixio,prefeitura,460,False,False,governo-transparente,correção,https://www.governotransparente.com.br/transparencia/receitas/11749486,https://baixio.ce.gov.br/
-2301851,CE,Banabuiú,camara,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=164,https://camarabanabuiu.ce.gov.br/
+2301851,CE,Banabuiú,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=022&exercicio_orcamento=202600,https://camarabanabuiu.ce.gov.br/
 2301851,CE,Banabuiú,prefeitura,476,True,False,outra:sstransparenciamunicipal.net,endereço,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=159,https://banabuiu.ce.gov.br/
 2301901,CE,Barbalha,camara,6067,True,True,assesi,assinatura,https://camaradebarbalha.ce.gov.br/recursoshumanos,https://camaradebarbalha.ce.gov.br
 2301901,CE,Barbalha,prefeitura,498,True,True,assesi,assinatura,https://www.barbalha.ce.gov.br/folhadepagamento.php,https://www.barbalha.ce.gov.br
 2301950,CE,Barreira,camara,6109,True,True,outra:intgest.com.br,correção,https://camarabarreira.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/?tab=remuneracao,https://camarabarreira.ce.gov.br/
 2301950,CE,Barreira,prefeitura,540,True,True,assesi,assinatura,https://www.barreira.ce.gov.br/folhadepagamento.php,https://barreira.ce.gov.br/
-2302008,CE,Barro,camara,,,,interlegis,correção,https://www.barro.ce.leg.br:443/,https://www.barro.ce.leg.br:443/
+2302008,CE,Barro,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=025&exercicio_orcamento=202600,https://www.barro.ce.leg.br:443/
 2302008,CE,Barro,prefeitura,,,,assesi,correção,https://barro.ce.gov.br/,https://barro.ce.gov.br/
 2302057,CE,Barroquinha,camara,6124,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230205702/foff/listar-por/funcionarios/202604,https://www.camarabarroquinha.ce.gov.br/
 2302057,CE,Barroquinha,prefeitura,555,True,True,assesi,assinatura,https://www.barroquinha.ce.gov.br/folhadepagamento.php,https://www.barroquinha.ce.gov.br/
-2302107,CE,Baturité,camara,,,,governo-transparente,correção,http://www.governotransparente.com.br/1185590,https://camarabaturite.ce.gov.br/
+2302107,CE,Baturité,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=027&exercicio_orcamento=202600,https://camarabaturite.ce.gov.br/
 2302107,CE,Baturité,prefeitura,565,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo,https://www.baturite.ce.gov.br/
 2302206,CE,Beberibe,camara,6138,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230220602/foff/listar-por/funcionarios/202604,https://www.cmbeberibe.ce.gov.br/#gsc.tab=0
 2302206,CE,Beberibe,prefeitura,569,True,True,assesi,assinatura,https://www.beberibe.ce.gov.br/recursoshumanos.php,https://www.beberibe.ce.gov.br/
-2302305,CE,Bela Cruz,camara,,,,interlegis,correção,https://www.belacruz.ce.leg.br:443/,https://www.belacruz.ce.leg.br:443/
-2302305,CE,Bela Cruz,prefeitura,570,True,True,assesi,assinatura,https://www.belacruz.ce.gov.br/folhadepagamento.php,https://www.belacruz.ce.gov.br/
-2302404,CE,Boa Viagem,camara,6210,True,True,outra:intgest.com.br,correção,https://camaraboaviagem.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/?tab=remuneracao&pessoa__nome=&matricula=&vinculo=&cargo__descricao=&lotacao=&situacao_funcional=&data_admissao_inicio=&data_admissao_fim=&data_exoneracao_desligamento_inicio=&data_exoneracao_desligamento_fim=&salario_min=&salario_max=&ano=2026&mes=5,https://camaraboaviagem.ce.gov.br/
+2302305,CE,Bela Cruz,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=029&exercicio_orcamento=202600,https://www.belacruz.ce.leg.br:443/
+2302305,CE,Bela Cruz,prefeitura,570,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=029&exercicio_orcamento=202600,https://www.belacruz.ce.gov.br/
+2302404,CE,Boa Viagem,camara,6210,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=030&exercicio_orcamento=202600,https://camaraboaviagem.ce.gov.br/
 2302404,CE,Boa Viagem,prefeitura,641,True,True,assesi,assinatura,https://www.boaviagem.ce.gov.br/folhadepagamento.php,https://www.boaviagem.ce.gov.br/
-2302503,CE,Brejo Santo,camara,,,,outra:softcam.com.br,correção,https://www.camarabrejosanto.ce.gov.br/,https://www.camarabrejosanto.ce.gov.br/
-2302503,CE,Brejo Santo,prefeitura,,,,outra:duosoftware.com.br,correção,https://www.brejosanto.ce.gov.br/transparencia/,https://www.brejosanto.ce.gov.br/
+2302503,CE,Brejo Santo,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=031&exercicio_orcamento=202600,https://www.camarabrejosanto.ce.gov.br/
+2302503,CE,Brejo Santo,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=031&exercicio_orcamento=202600,https://www.brejosanto.ce.gov.br/
 2302602,CE,Camocim,camara,6501,True,True,assesi,assinatura,https://www.camaracamocim.ce.gov.br/folhadepagamento,https://www.camaracamocim.ce.gov.br/
 2302602,CE,Camocim,prefeitura,932,True,False,governo-transparente,endereço,https://www.governotransparente.com.br/transparencia/folha/11949487,https://camocim.ce.gov.br
-2302701,CE,Campos Sales,camara,,,,interlegis,correção,https://www.campossales.ce.leg.br:443/,https://www.campossales.ce.leg.br:443/
+2302701,CE,Campos Sales,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=033&exercicio_orcamento=202600,https://www.campossales.ce.leg.br:443/
 2302701,CE,Campos Sales,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net:8080/ssfolha/sisfo_principal.php?entcod=303,https://campossales.ce.gov.br/
 2302800,CE,Canindé,camara,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=137,https://www.cmcaninde.ce.gov.br/
 2302800,CE,Canindé,prefeitura,1032,False,False,outra:sstransparenciamunicipal.net,correção,https://www.sstransparenciamunicipal.net/transparencia/transparenciaisapi.dll/$/?entcod=117,https://www.caninde.ce.gov.br/
 2302909,CE,Capistrano,camara,6639,True,True,assesi,assinatura,https://www.camaracapistrano.ce.gov.br/recursoshumanos,https://camaracapistrano.ce.gov.br/
 2302909,CE,Capistrano,prefeitura,1070,False,False,assesi,assinatura,https://www.capistrano.ce.gov.br/recursoshumanos.php,https://www.capistrano.ce.gov.br/
 2303006,CE,Caridade,camara,6682,True,True,assesi,assinatura,https://camaracaridade.ce.gov.br/folhadepagamento,https://camaracaridade.ce.gov.br/
-2303006,CE,Caridade,prefeitura,,,,assesi,correção,https://caridade.ce.gov.br/,https://caridade.ce.gov.br/
+2303006,CE,Caridade,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=036&exercicio_orcamento=202600,https://caridade.ce.gov.br/
 2303204,CE,Caririaçu,camara,,,,outra:intgest.com.br,correção,https://camaracaririacu.ce.gov.br/transparencia/,https://camaracaririacu.ce.gov.br/
-2303204,CE,Caririaçu,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net:8080/ssfolha/sisfo_login.php?entcod=143,https://caririacu.ce.gov.br/
+2303204,CE,Caririaçu,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=038&exercicio_orcamento=202600,https://caririacu.ce.gov.br/
 2303105,CE,Cariré,camara,6686,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230310502/foff/listar-por/funcionarios/202501,https://www.camaracarire.ce.gov.br/
 2303105,CE,Cariré,prefeitura,1117,True,True,assesi,assinatura,https://www.carire.ce.gov.br/servidores_nominal.php,https://www.carire.ce.gov.br
 2303303,CE,Cariús,camara,6689,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230330302/foff/listar-por/cargos/202603,https://camaracarius.ce.gov.br/
 2303303,CE,Cariús,prefeitura,1120,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230330301/foff/listar-por/funcionarios/202604,https://carius.ce.gov.br/
 2303402,CE,Carnaubal,camara,,,,assesi,correção,https://www.camaracarnaubal.ce.gov.br/folhadepagamento.php,https://www.carnaubal.ce.leg.br:443/
-2303402,CE,Carnaubal,prefeitura,,,,assesi,correção,https://carnaubal.ce.gov.br/,https://carnaubal.ce.gov.br/
+2303402,CE,Carnaubal,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=040&exercicio_orcamento=202600,https://carnaubal.ce.gov.br/
 2303501,CE,Cascavel,camara,6729,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230350102/foff/listar-por/funcionarios/202604,https://cmcascavel.ce.gov.br/
 2303501,CE,Cascavel,prefeitura,1160,True,True,assesi,assinatura,https://www.cascavel.ce.gov.br/folhadepagamento.php,https://www.cascavel.ce.gov.br/
 2303600,CE,Catarina,camara,6753,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230360002/foff/listar-por/funcionarios/202508,https://camaracatarina.ce.gov.br/
@@ -1327,7 +1327,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2303709,CE,Caucaia,prefeitura,1200,True,True,assesi,assinatura,https://caucaia.ce.gov.br/folhadepagamento.php,https://caucaia.ce.gov.br/
 2303808,CE,Cedro,camara,6779,False,False,assesi,assinatura,https://www.camaradecedro.ce.gov.br/recursoshumanos,https://www.camaradecedro.ce.gov.br/
 2303808,CE,Cedro,prefeitura,1210,True,True,assesi,assinatura,https://www.cedro.ce.gov.br/folhadepagamento.php,https://www.cedro.ce.gov.br/
-2303907,CE,Chaval,camara,,,,interlegis,correção,https://www.chaval.ce.leg.br:443/,https://www.chaval.ce.leg.br:443/
+2303907,CE,Chaval,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=045&exercicio_orcamento=202600,https://www.chaval.ce.leg.br:443/
 2303907,CE,Chaval,prefeitura,,,,governo-transparente,correção,https://folha.governotransparente.com.br/230390701/foff,https://chaval.ce.gov.br/
 2303956,CE,Chorozinho,camara,,,,governo-transparente,correção,https://folha.governotransparente.com.br/230395602/foff,https://www.chorozinho.ce.leg.br:443/
 2303956,CE,Chorozinho,prefeitura,1265,False,False,governo-transparente,assinatura,https://chorozinho.ce.gov.br/link?link=https:%2F%2Fwww.governotransparente.com.br%2F12229487?clean=true,https://www.chorozinho.ce.gov.br/
@@ -1348,9 +1348,9 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2304277,CE,Ereré,camara,7251,True,False,assesi,assinatura,https://www.camaraerere.ce.gov.br/recursoshumanos,https://www.camaraerere.ce.gov.br/
 2304277,CE,Ereré,prefeitura,1682,True,True,assesi,assinatura,https://www.erere.ce.gov.br/recursoshumanos.php,https://www.erere.ce.gov.br/
 2304285,CE,Eusébio,camara,7299,True,True,outra:tudotransparente.com.br,endereço,https://cmeusebio.tudotransparente.com.br/servidores,https://cmeusebio.ce.gov.br/
-2304285,CE,Eusébio,prefeitura,,,,outra:vercel.app,correção,https://eusebio-em-movimento.vercel.app/,https://eusebio.ce.gov.br/
+2304285,CE,Eusébio,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=054&exercicio_orcamento=202600,https://eusebio.ce.gov.br/
 2304301,CE,Farias Brito,camara,7309,True,True,assesi,assinatura,https://www.camarafariasbrito.ce.gov.br/recursoshumanos?ano=2026&mes=04FN,https://www.camarafariasbrito.ce.gov.br/
-2304301,CE,Farias Brito,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll?entcod=149,https://fariasbrito.ce.gov.br/
+2304301,CE,Farias Brito,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=055&exercicio_orcamento=202600,https://fariasbrito.ce.gov.br/
 2304350,CE,Forquilha,camara,7398,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230435002/foff/listar-por/funcionarios/202604,https://www.camaraforquilha.ce.gov.br/
 2304350,CE,Forquilha,prefeitura,1829,True,True,assesi,assinatura,https://www.forquilha.ce.gov.br/recursoshumanos.php,https://www.forquilha.ce.gov.br/
 2304400,CE,Fortaleza,camara,7400,True,True,fortaleza,correção,https://portaltransparencia.cmfor.ce.gov.br/servidores/remuneracao,https://www.cmfor.ce.gov.br/home
@@ -1358,7 +1358,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2304459,CE,Fortim,camara,7404,True,True,assesi,assinatura,https://www.fortim.ce.leg.br/folhadepagamento.php,https://www.fortim.ce.leg.br/
 2304459,CE,Fortim,prefeitura,1835,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230445901/foff/listar-por/funcionarios/,https://www.fortim.ce.gov.br/
 2304509,CE,Frecheirinha,camara,7424,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230450902/foff/listar-por/funcionarios/202602,https://camarafrecheirinha.ce.gov.br/
-2304509,CE,Frecheirinha,prefeitura,1855,True,True,assesi,assinatura,https://www.frecheirinha.ce.gov.br/recursoshumanos.php,https://www.frecheirinha.ce.gov.br/
+2304509,CE,Frecheirinha,prefeitura,1855,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=058&exercicio_orcamento=202600,https://www.frecheirinha.ce.gov.br/
 2304608,CE,General Sampaio,camara,7471,True,True,assesi,assinatura,https://camarageneralsampaio.ce.gov.br/recursoshumanos/1217364_05_2026_FN_,https://camarageneralsampaio.ce.gov.br/
 2304608,CE,General Sampaio,prefeitura,1902,True,True,assesi,assinatura,https://www.generalsampaio.ce.gov.br/recursoshumanos.php,https://www.generalsampaio.ce.gov.br/
 2304707,CE,Granja,camara,,,,assesi,correção,https://camaragranja.ce.gov.br/,https://camaragranja.ce.gov.br/
@@ -1366,7 +1366,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2304806,CE,Granjeiro,camara,7532,True,True,assesi,assinatura,https://www.camaragranjeiro.ce.gov.br/folhadepagamento.php,https://www.camaragranjeiro.ce.gov.br/
 2304806,CE,Granjeiro,prefeitura,1963,True,True,assesi,assinatura,https://www.granjeiro.ce.gov.br/folhadepagamento.php,https://www.granjeiro.ce.gov.br/
 2304657,CE,Graça,camara,7522,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230465702/foff/listar-por/funcionarios/202604,https://www.cmgraca.ce.gov.br/#
-2304657,CE,Graça,prefeitura,,,,assesi,correção,https://graca.ce.gov.br/,https://graca.ce.gov.br/
+2304657,CE,Graça,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=060&exercicio_orcamento=202600,https://graca.ce.gov.br/
 2304905,CE,Groaíras,camara,7538,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230490502/foff/listar-por/funcionarios/202604,https://www.camaragroairas.ce.gov.br/
 2304905,CE,Groaíras,prefeitura,1969,True,True,assesi,assinatura,https://www.groairas.ce.gov.br/acessoainformacao.php,https://www.groairas.ce.gov.br
 2304954,CE,Guaiúba,camara,7551,True,True,outra:intgest.com.br,correção,https://camaraguaiuba.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/?tab=remuneracao,https://camaraguaiuba.ce.gov.br/
@@ -1374,33 +1374,33 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2305001,CE,Guaraciaba do Norte,camara,7574,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230500102/foff/listar-por/funcionarios/20250,https://cmguaraciabadonorte.ce.gov.br/
 2305001,CE,Guaraciaba do Norte,prefeitura,2005,True,False,assesi,assinatura,https://www.guaraciabadonorte.ce.gov.br/folhadepagamento.php,https://www.guaraciabadonorte.ce.gov.br/
 2305100,CE,Guaramiranga,camara,7578,True,True,assesi,assinatura,https://www.camaraguaramiranga.ce.gov.br/folhadepagamento.php,https://www.camaraguaramiranga.ce.gov.br/
-2305100,CE,Guaramiranga,prefeitura,2009,False,False,assesi,assinatura,https://www.guaramiranga.ce.gov.br/folhadepagamento.php,https://www.guaramiranga.ce.gov.br/
+2305100,CE,Guaramiranga,prefeitura,2009,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=066&exercicio_orcamento=202600,https://www.guaramiranga.ce.gov.br/
 2305209,CE,Hidrolândia,camara,7629,False,False,assesi,assinatura,https://www.camarahidrolandia.ce.gov.br/recursoshumanos.php,https://www.camarahidrolandia.ce.gov.br/
 2305209,CE,Hidrolândia,prefeitura,2060,True,True,assesi,assinatura,https://www.hidrolandia.ce.gov.br/recursoshumanos.php,https://www.hidrolandia.ce.gov.br/acessoainformacao.php
-2305233,CE,Horizonte,camara,,,,interlegis,correção,https://www.horizonte.ce.leg.br:443/,https://www.horizonte.ce.leg.br:443/
-2305233,CE,Horizonte,prefeitura,2064,False,False,assesi,assinatura,https://www.horizonte.ce.gov.br/acessoainformacao.php,https://www.horizonte.ce.gov.br/
-2305266,CE,Ibaretama,camara,,,,governo-transparente,correção,https://camaraibaretama.ce.gov.br/,https://camaraibaretama.ce.gov.br/
+2305233,CE,Horizonte,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=068&exercicio_orcamento=202600,https://www.horizonte.ce.leg.br:443/
+2305233,CE,Horizonte,prefeitura,2064,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=068&exercicio_orcamento=202600,https://www.horizonte.ce.gov.br/
+2305266,CE,Ibaretama,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=069&exercicio_orcamento=202600,https://camaraibaretama.ce.gov.br/
 2305266,CE,Ibaretama,prefeitura,2081,True,True,assesi,assinatura,https://www.ibaretama.ce.gov.br/folhadepagamento.php,https://www.ibaretama.ce.gov.br/
 2305308,CE,Ibiapina,camara,7660,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230530802/foff/listar-por/funcionarios/202604,https://cmibiapina.ce.gov.br/
 2305308,CE,Ibiapina,prefeitura,2091,True,True,assesi,assinatura,https://www.ibiapina.ce.gov.br/folhadepagamento.php,https://www.ibiapina.ce.gov.br/
-2305332,CE,Ibicuitinga,camara,7667,False,False,sem-consulta,correção,https://cmibicuitinga.ce.gov.br/folha-de-pagamento-da-gestao/,https://cmibicuitinga.ce.gov.br/
+2305332,CE,Ibicuitinga,camara,7667,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=071&exercicio_orcamento=202600,https://cmibicuitinga.ce.gov.br/
 2305332,CE,Ibicuitinga,prefeitura,2098,True,True,assesi,assinatura,https://ibicuitinga.ce.gov.br/recursoshumanos.php?id=208&MES=04FN&ANO=2026,https://ibicuitinga.ce.gov.br/
 2305357,CE,Icapuí,camara,7695,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230535702/foff/listar-por/funcionarios/202613,https://cmicapui.ce.gov.br/
 2305357,CE,Icapuí,prefeitura,2126,True,True,assesi,assinatura,https://www.icapui.ce.gov.br/recursoshumanos.php,https://www.icapui.ce.gov.br/
 2305407,CE,Icó,camara,7702,True,True,assesi,assinatura,https://camaraico.ce.gov.br/recursoshumanos,https://camaraico.ce.gov.br/
 2305407,CE,Icó,prefeitura,2133,True,True,assesi,assinatura,https://www.ico.ce.gov.br/folhadepagamento.php,https://www.ico.ce.gov.br/
 2305506,CE,Iguatu,camara,7730,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230550602/foff/listar-por/funcionarios/202604,https://camaraiguatu.ce.gov.br/
-2305506,CE,Iguatu,prefeitura,,,,governo-transparente,correção,https://governotransparente.com.br/12729486,https://iguatu.ce.gov.br/
-2305605,CE,Independência,camara,,,,governo-transparente,correção,https://governotransparente.com.br/transparencia/12749585/consultarduodecimo?clean=false,https://camaraindependencia.ce.gov.br/
-2305605,CE,Independência,prefeitura,2193,False,False,assesi,assinatura,https://www.independencia.ce.gov.br/folhadepagamento.php,https://www.independencia.ce.gov.br/
+2305506,CE,Iguatu,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=074&exercicio_orcamento=202600,https://iguatu.ce.gov.br/
+2305605,CE,Independência,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=075&exercicio_orcamento=202600,https://camaraindependencia.ce.gov.br/
+2305605,CE,Independência,prefeitura,2193,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=075&exercicio_orcamento=202600,https://www.independencia.ce.gov.br/
 2305654,CE,Ipaporanga,camara,,,,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net/SSFOLHA/sisfo_login.php?entcod=187,https://camaraipaporanga.ce.gov.br/
-2305654,CE,Ipaporanga,prefeitura,2220,True,True,assesi,assinatura,https://www.ipaporanga.ce.gov.br/recursoshumanos.php,https://www.ipaporanga.ce.gov.br/
+2305654,CE,Ipaporanga,prefeitura,2220,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=076&exercicio_orcamento=202600,https://www.ipaporanga.ce.gov.br/
 2305704,CE,Ipaumirim,camara,7791,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/acesso,https://www.camaraipaumirim.ce.gov.br/
 2305704,CE,Ipaumirim,prefeitura,2222,True,True,assesi,assinatura,https://www.ipaumirim.ce.gov.br/planoscargos.php,https://www.ipaumirim.ce.gov.br/
 2305803,CE,Ipu,camara,7814,True,True,assesi,assinatura,https://www.cmipu.ce.gov.br/folhadepagamento,https://www.cmipu.ce.gov.br/
-2305803,CE,Ipu,prefeitura,,,,assesi,correção,https://ipu.ce.gov.br/,https://ipu.ce.gov.br/
+2305803,CE,Ipu,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=078&exercicio_orcamento=202600,https://ipu.ce.gov.br/
 2305902,CE,Ipueiras,camara,7819,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230590202/foff/listar-por/funcionarios/202604,https://www.camaraipueiras.ce.gov.br/
-2305902,CE,Ipueiras,prefeitura,,,,outra:layoutsistemas.com.br,correção,https://ipueiras.ce.gov.br/,https://ipueiras.ce.gov.br/
+2305902,CE,Ipueiras,prefeitura,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=079&exercicio_orcamento=202600,https://ipueiras.ce.gov.br/
 2306009,CE,Iracema,camara,7824,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/?codigo_entidade=128341,https://camarairacema.ce.gov.br/
 2306009,CE,Iracema,prefeitura,2255,True,True,assesi,assinatura,https://www.iracema.ce.gov.br/folhadepagamento.php,https://www.iracema.ce.gov.br/
 2306108,CE,Irauçuba,camara,7841,True,True,outra:intgest.com.br,correção,https://cmiraucuba.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/,https://cmiraucuba.ce.gov.br/
@@ -1411,7 +1411,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2306207,CE,Itaiçaba,prefeitura,,,,assesi,correção,https://itaicaba.ce.gov.br/,https://itaicaba.ce.gov.br/
 2306306,CE,Itapajé,camara,7926,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230630602/foff/listar-por/funcionarios/202604,https://www.cmitapaje.ce.gov.br
 2306306,CE,Itapajé,prefeitura,2357,True,True,assesi,assinatura,https://www.itapaje.ce.gov.br/recursoshumanos.php?id=0054131&MES=03FN&ANO=2026,https://itapaje.ce.gov.br/
-2306405,CE,Itapipoca,camara,,,,governo-transparente,correção,http://www.governotransparente.com.br/1292589,https://camaraitapipoca.ce.gov.br/
+2306405,CE,Itapipoca,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=084&exercicio_orcamento=202600,https://camaraitapipoca.ce.gov.br/
 2306405,CE,Itapipoca,prefeitura,2376,True,True,assesi,assinatura,https://www.itapipoca.ce.gov.br/recursoshumanos.php,https://www.itapipoca.ce.gov.br
 2306504,CE,Itapiúna,camara,7954,True,False,assesi,correção,https://www.itapiuna.ce.leg.br/folhadepagamento.php,https://www.itapiuna.ce.leg.br.sistemas.assesi.com/
 2306504,CE,Itapiúna,prefeitura,,,,outra:layoutsistemas.com.br,correção,https://itapiuna.ce.gov.br/,https://itapiuna.ce.gov.br/
@@ -1427,7 +1427,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2306900,CE,Jaguaribe,prefeitura,2498,True,True,assesi,assinatura,https://www.jaguaribe.ce.gov.br/recursoshumanos,https://www.jaguaribe.ce.gov.br/
 2307007,CE,Jaguaruana,camara,8070,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230700702/foff/listar-por/funcionarios/202602,https://cmjaguaruana.ce.gov.br/
 2307007,CE,Jaguaruana,prefeitura,2501,True,True,assesi,assinatura,https://www.jaguaruana.ce.gov.br/recursoshumanos.php?id=170268-8&MES=02FN&ANO=2026,https://www.jaguaruana.ce.gov.br/
-2307106,CE,Jardim,camara,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll?entcod=311&pagina=9,https://camarajardim.ce.gov.br/
+2307106,CE,Jardim,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=092&exercicio_orcamento=202600,https://camarajardim.ce.gov.br/
 2307106,CE,Jardim,prefeitura,2536,True,True,assesi,assinatura,https://www.jardim.ce.gov.br/recursoshumanos.php?id=18259&MES=03FN&ANO=2026,https://jardim.ce.gov.br/
 2307205,CE,Jati,camara,,,,outra:duosoftware.com.br,correção,https://camarajati.ce.gov.br/portal-da-transparencia/,https://camarajati.ce.gov.br/
 2307205,CE,Jati,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,https://www.sstransparenciamunicipal.net/ssfolha/sisfo_login.php?entcod=41,https://jati.ce.gov.br/
@@ -1440,19 +1440,19 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2307502,CE,Lavras da Mangabeira,camara,8323,True,True,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/$/?entcod=170,https://www.camaralavras.ce.gov.br/
 2307502,CE,Lavras da Mangabeira,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net/ssfolha/sisfo_login.php?entcod=169,https://lavrasdamangabeira.ce.gov.br/
 2307601,CE,Limoeiro do Norte,camara,8347,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230760102/foff/listar-por/funcionarios/202603,https://www.camaralimoeirodonorte.ce.gov.br/
-2307601,CE,Limoeiro do Norte,prefeitura,2778,True,True,assesi,assinatura,https://www.limoeirodonorte.ce.gov.br/recursoshumanos.php?id=6565&MES=03FN&ANO=2026,https://www.limoeirodonorte.ce.gov.br/
+2307601,CE,Limoeiro do Norte,prefeitura,2778,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=097&exercicio_orcamento=202600,https://www.limoeirodonorte.ce.gov.br/
 2307635,CE,Madalena,camara,8416,True,True,assesi,assinatura,https://www.camaramadalena.ce.gov.br/recursoshumanos,https://www.camaramadalena.ce.gov.br/
 2307635,CE,Madalena,prefeitura,2847,True,True,assesi,assinatura,https://www.madalena.ce.gov.br/folhadepagamento.php,https://www.madalena.ce.gov.br/
 2307650,CE,Maracanaú,camara,8483,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230765002/foff/listar-por/funcionarios/202504,https://www.camaramaracanau.ce.gov.br/
 2307650,CE,Maracanaú,prefeitura,2914,False,False,maracanau,correção,https://portaltransparencia.maracanau.ce.gov.br/,https://www.maracanau.ce.gov.br/
 2307700,CE,Maranguape,camara,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll?entcod=22,https://camaramaranguape.ce.gov.br/
-2307700,CE,Maranguape,prefeitura,2920,True,True,assesi,assinatura,https://www.maranguape.ce.gov.br/folhadepagamento.php,https://www.maranguape.ce.gov.br/
+2307700,CE,Maranguape,prefeitura,2920,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=100&exercicio_orcamento=202600,https://www.maranguape.ce.gov.br/
 2307809,CE,Marco,camara,8506,True,True,assesi,assinatura,https://www.camaramunicipaldemarco.ce.gov.br/recursoshumanos/123112-0_04_2026_FN_,https://www.camaramunicipaldemarco.ce.gov.br/
 2307809,CE,Marco,prefeitura,2937,True,True,assesi,assinatura,https://marco.ce.gov.br/recursoshumanos.php,https://marco.ce.gov.br/
 2307908,CE,Martinópole,camara,8546,False,False,governo-transparente,endereço,https://folha.governotransparente.com.br/230790802/foff/listar-por/funcionarios/202404,https://www.camaramartinopole.ce.gov.br/
-2307908,CE,Martinópole,prefeitura,2977,True,True,assesi,assinatura,https://www.martinopole.ce.gov.br/folhadepagamento.php,https://martinopole.ce.gov.br/pesquisa
+2307908,CE,Martinópole,prefeitura,2977,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=102&exercicio_orcamento=202600,https://martinopole.ce.gov.br/pesquisa
 2308005,CE,Massapê,camara,8555,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230800502/foff/listar-por/funcionarios/202413,https://camaramassape.ce.gov.br/
-2308005,CE,Massapê,prefeitura,2986,True,True,assesi,assinatura,https://www.massape.ce.gov.br/recursoshumanos.php,https://massape.ce.gov.br/
+2308005,CE,Massapê,prefeitura,2986,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=103&exercicio_orcamento=202600,https://massape.ce.gov.br/
 2308104,CE,Mauriti,camara,8599,False,False,outra:sstransparenciamunicipal.net,endereço,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/2vkzrPgpZKEeAtRKIuIvoa/PESSOALFOLHA,https://www.camarademauriti.ce.gov.br/
 2308104,CE,Mauriti,prefeitura,3030,True,True,assesi,assinatura,https://www.mauriti.ce.gov.br/recursoshumanos.php,https://www.mauriti.ce.gov.br/
 2308203,CE,Meruoca,camara,8616,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230820302/foff/listar-por/funcionarios/202601,https://camarameruoca.ce.gov.br/
@@ -1460,18 +1460,18 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2308302,CE,Milagres,camara,8628,True,True,assesi,assinatura,https://www.camaramilagres.ce.gov.br/folhadepagamento.php,https://www.camaramilagres.ce.gov.br/
 2308302,CE,Milagres,prefeitura,3059,True,True,assesi,assinatura,https://www.milagres.ce.gov.br/recursoshumanos.php,https://www.milagres.ce.gov.br/
 2308351,CE,Milhã,camara,8630,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo/detalhe/19920575,https://camaramilha.ce.gov.br/
-2308351,CE,Milhã,prefeitura,3061,True,True,assesi,assinatura,https://www.milha.ce.gov.br/recursoshumanos.php?id=122856-0&MES=04FN&ANO=2026,https://www.milha.ce.gov.br/
+2308351,CE,Milhã,prefeitura,3061,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=107&exercicio_orcamento=202600,https://www.milha.ce.gov.br/
 2308377,CE,Miraíma,camara,,,,governo-transparente,correção,https://folha.governotransparente.com.br/230837702/foff,https://cmmiraima.ce.gov.br/
 2308377,CE,Miraíma,prefeitura,3083,True,True,assesi,assinatura,https://www.miraima.ce.gov.br/folhadepagamento.php,https://www.miraima.ce.gov.br/
 2308401,CE,Missão Velha,camara,,,,assesi,correção,https://camaramissaovelha.ce.gov.br/recursoshumanos,https://www.missaovelha.ce.leg.br:443/
 2308401,CE,Missão Velha,prefeitura,3101,True,True,governo-transparente,assinatura,https://missaovelha.ce.gov.br/despesas-de-pessoal/,https://missaovelha.ce.gov.br/
 2308500,CE,Mombaça,camara,8684,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/cargos/resumo,https://camaramombaca.ce.gov.br/
 2308500,CE,Mombaça,prefeitura,3115,True,True,assesi,assinatura,https://www.mombaca.ce.gov.br/folhadepagamento.php,https://www.mombaca.ce.gov.br/
-2308609,CE,Monsenhor Tabosa,camara,8694,False,False,assesi,assinatura,https://www.cmmonsenhortabosa.ce.gov.br/folhadepagamento,https://www.cmmonsenhortabosa.ce.gov.br/
+2308609,CE,Monsenhor Tabosa,camara,8694,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=112&exercicio_orcamento=202600,https://www.cmmonsenhortabosa.ce.gov.br/
 2308609,CE,Monsenhor Tabosa,prefeitura,3125,True,True,assesi,assinatura,https://www.monsenhortabosa.ce.gov.br/recursoshumanos.php,https://www.monsenhortabosa.ce.gov.br/
-2308708,CE,Morada Nova,camara,,,,interlegis,correção,https://www.moradanova.ce.leg.br:443/,https://www.moradanova.ce.leg.br:443/
+2308708,CE,Morada Nova,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=113&exercicio_orcamento=202600,https://www.moradanova.ce.leg.br:443/
 2308708,CE,Morada Nova,prefeitura,3169,True,True,assesi,assinatura,https://www.moradanova.ce.gov.br/recursoshumanos.php,https://www.moradanova.ce.gov.br/
-2308807,CE,Moraújo,camara,,,,governo-transparente,correção,https://cmmoraujo.ce.gov.br/,https://cmmoraujo.ce.gov.br/
+2308807,CE,Moraújo,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=114&exercicio_orcamento=202600,https://cmmoraujo.ce.gov.br/
 2308807,CE,Moraújo,prefeitura,3171,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/inicio,https://www.moraujo.ce.gov.br/
 2308906,CE,Morrinhos,camara,8747,True,True,assesi,assinatura,https://www.camaramorrinhos.ce.gov.br/recursoshumanos/1100017_08_2026_FN_,https://www.camaramorrinhos.ce.gov.br/
 2308906,CE,Morrinhos,prefeitura,3178,True,True,assesi,assinatura,https://morrinhos.ce.gov.br/recursoshumanos.php,https://morrinhos.ce.gov.br/
@@ -1479,7 +1479,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2309003,CE,Mucambo,prefeitura,,,,outra:duosoftware.com.br,correção,https://mucambo.ce.gov.br/transparencia/,https://mucambo.ce.gov.br/
 2309102,CE,Mulungu,camara,8778,True,True,governo-transparente,assinatura,https://camaramulungu.ce.gov.br/folhadepagamento,https://camaramulungu.ce.gov.br/
 2309102,CE,Mulungu,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:8080/ssfolha/sisfo_login.php?entcod=62,https://mulungu.ce.gov.br/
-2309201,CE,Nova Olinda,camara,,,,governo-transparente,correção,https://camaranovaolinda.ce.gov.br/portal-da-transparencia/,https://camaranovaolinda.ce.gov.br/
+2309201,CE,Nova Olinda,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=117&exercicio_orcamento=202600,https://camaranovaolinda.ce.gov.br/
 2309201,CE,Nova Olinda,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://sstransparenciamunicipal.net:8080/ssfolha/sisfo_login.php?entcod=256,https://novaolinda.ce.gov.br/
 2309300,CE,Nova Russas,camara,8941,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230930002/foff/listar-por/funcionarios/202512,https://cmnovarussas.ce.gov.br/
 2309300,CE,Nova Russas,prefeitura,3372,True,True,assesi,assinatura,https://www.novarussas.ce.gov.br/recursoshumanos.php,https://www.novarussas.ce.gov.br/
@@ -1488,7 +1488,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2309458,CE,Ocara,camara,,,,governo-transparente,correção,https://folha.governotransparente.com.br/230945802/foff,https://cmocara.ce.gov.br/
 2309458,CE,Ocara,prefeitura,3427,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/230945801/foff/listar-por/funcionarios/202601,https://www.ocara.ce.gov.br/
 2309508,CE,Orós,camara,9034,True,True,assesi,assinatura,https://www.camaraoros.ce.gov.br/folhadepagamento.php,www.camaraoros.ce.gov.br
-2309508,CE,Orós,prefeitura,3465,True,True,assesi,assinatura,https://www.oros.ce.gov.br/folhadepagamento.php,https://www.oros.ce.gov.br/
+2309508,CE,Orós,prefeitura,3465,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=121&exercicio_orcamento=202600,https://www.oros.ce.gov.br/
 2309607,CE,Pacajus,camara,9065,True,True,assesi,assinatura,https://camarapacajus.ce.gov.br/resumofolhacargo,https://camarapacajus.ce.gov.br/
 2309607,CE,Pacajus,prefeitura,3496,True,True,assesi,assinatura,https://www.pacajus.ce.gov.br/recursoshumanos.php?MES=01FN&ANO=2026&pagina=0,https://www.pacajus.ce.gov.br/
 2309706,CE,Pacatuba,camara,9067,True,True,assesi,assinatura,https://www.cmpacatuba.ce.gov.br/,www.cmpacatuba.ce.gov.br
@@ -1498,7 +1498,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2309904,CE,Pacujá,camara,9071,True,True,governo-transparente,assinatura,https://www.camarapacuja.ce.gov.br/transparencia,https://camarapacuja.ce.gov.br/
 2309904,CE,Pacujá,prefeitura,3502,True,True,layout,assinatura,https://www.pacuja.ce.gov.br/folhapagamento.php,https://www.pacuja.ce.gov.br/
 2310001,CE,Palhano,camara,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:8080/ssfolha/sisfo_login.php?entcod=181,https://camarapalhano.ce.gov.br/
-2310001,CE,Palhano,prefeitura,3521,True,True,assesi,assinatura,https://www.palhano.ce.gov.br/folhadepagamento.php,https://www.palhano.ce.gov.br/
+2310001,CE,Palhano,prefeitura,3521,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=126&exercicio_orcamento=202600,https://www.palhano.ce.gov.br/
 2310100,CE,Palmácia,camara,9093,False,False,outra:intgest.com.br,correção,https://cmpalmacia.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/,https://cmpalmacia.ce.gov.br/
 2310100,CE,Palmácia,prefeitura,3524,True,True,assesi,assinatura,https://palmacia.ce.gov.br/recursoshumanos.php,https://www.palmacia.ce.gov.br/
 2310209,CE,Paracuru,camara,9135,True,True,outra:intgest.com.br,correção,https://camaradeparacuru.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/?tab=remuneracao,https://camaradeparacuru.ce.gov.br/
@@ -1513,26 +1513,26 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2310506,CE,Pedra Branca,prefeitura,3689,True,True,assesi,assinatura,https://www.pedrabranca.ce.gov.br/folhadepagamento.php,www.pedrabranca.ce.gov.br/
 2310605,CE,Penaforte,camara,,,,outra:duosoftware.com.br,correção,https://camarapenaforte.ce.gov.br/portal-da-transparencia/,https://camarapenaforte.ce.gov.br/
 2310605,CE,Penaforte,prefeitura,,,,outra:bssistemasweb.com.br,correção,https://bssistemasweb.com.br/portal-p133-n/execucao/gastos-pessoais/?ug=999999999,https://penaforte.ce.gov.br/
-2310704,CE,Pentecoste,camara,9307,True,True,assesi,assinatura,https://www.cmpentecoste.ce.gov.br/folhadepagamento.php,https://www.cmpentecoste.ce.gov.br/
-2310704,CE,Pentecoste,prefeitura,3738,True,True,assesi,assinatura,https://www.pentecoste.ce.gov.br/recursoshumanos.php,https://www.pentecoste.ce.gov.br/
+2310704,CE,Pentecoste,camara,9307,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=134&exercicio_orcamento=202600,https://www.cmpentecoste.ce.gov.br/
+2310704,CE,Pentecoste,prefeitura,3738,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=134&exercicio_orcamento=202600,https://www.pentecoste.ce.gov.br/
 2310803,CE,Pereiro,camara,9316,True,True,assesi,assinatura,https://www.camarapereiro.ce.gov.br/recursoshumanos?ano=2026&mes=01FN,https://www.camarapereiro.ce.gov.br/
 2310803,CE,Pereiro,prefeitura,3747,True,True,assesi,assinatura,https://www.pereiro.ce.gov.br/folhadepagamento.php,https://www.pereiro.ce.gov.br/
 2310852,CE,Pindoretama,camara,9368,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231085202/foff/listar-por/funcionarios/202699,https://camarapindoretama.ce.gov.br/
-2310852,CE,Pindoretama,prefeitura,3799,True,True,assesi,assinatura,https://www.pindoretama.ce.gov.br/recursoshumanos.php,https://pindoretama.ce.gov.br/
+2310852,CE,Pindoretama,prefeitura,3799,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=136&exercicio_orcamento=202600,https://pindoretama.ce.gov.br/
 2310902,CE,Piquet Carneiro,camara,9392,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231090202/foff/listar-por/funcionarios/202604,https://www.camarapiquetcarneiro.ce.gov.br/
 2310902,CE,Piquet Carneiro,prefeitura,3823,True,True,assesi,assinatura,https://www.piquetcarneiro.ce.gov.br/folhadepagamento.php,https://www.piquetcarneiro.ce.gov.br/
 2310951,CE,Pires Ferreira,camara,,,,governo-transparente,correção,https://cmpiresferreira.ce.gov.br/transparencia.php,https://cmpiresferreira.ce.gov.br/
 2310951,CE,Pires Ferreira,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net/SSFOLHA/sisfo_login.php?entcod=219,https://piresferreira.ce.gov.br/
 2311009,CE,Poranga,camara,9501,True,True,assesi,assinatura,https://poranga.ce.leg.br/recursoshumanos?ano=2025&mes=01FN,https://poranga.ce.leg.br/
-2311009,CE,Poranga,prefeitura,3932,False,False,assesi,assinatura,https://www.poranga.ce.gov.br/folhadepagamento.php,https://www.poranga.ce.gov.br/
-2311108,CE,Porteiras,camara,,,,outra:duosoftware.com.br,correção,https://camaraporteiras.ce.gov.br/portal-da-transparencia/,https://camaraporteiras.ce.gov.br/
+2311009,CE,Poranga,prefeitura,3932,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=139&exercicio_orcamento=202600,https://www.poranga.ce.gov.br/
+2311108,CE,Porteiras,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=140&exercicio_orcamento=202600,https://camaraporteiras.ce.gov.br/
 2311108,CE,Porteiras,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,https://www.sstransparenciamunicipal.net/nt/index.php?entcod=19,https://porteiras.ce.gov.br/
 2311207,CE,Potengi,camara,9552,True,True,assesi,assinatura,https://www.camarapotengi.ce.gov.br/folhadepagamento.php,https://www.camarapotengi.ce.gov.br/
-2311207,CE,Potengi,prefeitura,3983,True,True,assesi,assinatura,https://www.potengi.ce.gov.br/recursoshumanos.php,https://www.potengi.ce.gov.br/
+2311207,CE,Potengi,prefeitura,3983,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=141&exercicio_orcamento=202600,https://www.potengi.ce.gov.br/
 2311231,CE,Potiretama,camara,9556,True,True,assesi,assinatura,https://www.camarapotiretama.ce.gov.br/recursoshumanos,https://www.camarapotiretama.ce.gov.br/
 2311231,CE,Potiretama,prefeitura,3987,True,True,assesi,assinatura,https://www.potiretama.ce.gov.br/folhadepagamento.php,https://www.potiretama.ce.gov.br/
 2311264,CE,Quiterianópolis,camara,,,,assesi,correção,https://camaraquiterianopolis.ce.gov.br/,https://camaraquiterianopolis.ce.gov.br/
-2311264,CE,Quiterianópolis,prefeitura,4087,True,True,assesi,assinatura,https://www.quiterianopolis.ce.gov.br/folhadepagamento.php,https://www.quiterianopolis.ce.gov.br/
+2311264,CE,Quiterianópolis,prefeitura,4087,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=143&exercicio_orcamento=202600,https://www.quiterianopolis.ce.gov.br/
 2311306,CE,Quixadá,camara,9660,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231130602/foff/listar-por/funcionarios/202507,https://camaraquixada.ce.gov.br/
 2311306,CE,Quixadá,prefeitura,4091,True,True,assesi,assinatura,https://www.quixada.ce.gov.br/recursoshumanos.php,https://www.quixada.ce.gov.br/
 2311355,CE,Quixelô,camara,9661,True,False,assesi,assinatura,https://www.camaraquixelo.ce.gov.br/folhadepagamento,https://camaraquixelo.ce.gov.br/
@@ -1543,7 +1543,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2311504,CE,Quixeré,prefeitura,4094,True,True,assesi,assinatura,https://quixere.ce.gov.br/folhadepagamento.php,https://quixere.ce.gov.br/
 2311603,CE,Redenção,camara,9681,True,True,outra:intgest.com.br,correção,https://camararedencao.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/,https://camararedencao.ce.gov.br/
 2311603,CE,Redenção,prefeitura,4112,True,True,assesi,assinatura,https://www.redencao.ce.gov.br/recursoshumanos.php,www.redencao.ce.gov.br/
-2311702,CE,Reriutaba,camara,,,,governo-transparente,correção,https://camarareriutaba.ce.gov.br/transparencia.php,https://camarareriutaba.ce.gov.br/
+2311702,CE,Reriutaba,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=149&exercicio_orcamento=202600,https://camarareriutaba.ce.gov.br/
 2311702,CE,Reriutaba,prefeitura,,,,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net:90/transparencia/transparenciaisapi.dll/4G1dk-~B30s-8zB9C51QYW/PESSOALFOLHA?entcod=161,https://reriutaba.ce.gov.br/
 2311801,CE,Russas,camara,9860,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231180102/foff/listar-por/funcionarios/202602,https://camararussas.ce.gov.br/
 2311801,CE,Russas,prefeitura,4291,True,False,assesi,correção,https://www.russas.ce.gov.br/acessoainformacao.php,
@@ -1559,7 +1559,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2312106,CE,Santana do Cariri,prefeitura,4459,True,True,outra:tudotransparente.com.br,endereço,https://santanadocariri.tudotransparente.com.br/servidores/data/2026/03,https://santanadocariri.ce.gov.br/
 2312700,CE,Senador Pompeu,camara,10542,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231270002/foff/listar-por/funcionarios/202604,https://camarasenadorpompeu.ce.gov.br/
 2312700,CE,Senador Pompeu,prefeitura,4973,True,True,assesi,assinatura,https://www.senadorpompeu.ce.gov.br/recursoshumanos.php?&MES=01FN&ANO=2026,https://www.senadorpompeu.ce.gov.br/
-2312809,CE,Senador Sá,camara,,,,fora-do-ar,correção,https://camarasenadorsa.ce.gov.br/cgi-sys/suspendedpage.cgi,https://camarasenadorsa.ce.gov.br/cgi-sys/suspendedpage.cgi
+2312809,CE,Senador Sá,camara,,,,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=161&exercicio_orcamento=202600,https://camarasenadorsa.ce.gov.br/cgi-sys/suspendedpage.cgi
 2312809,CE,Senador Sá,prefeitura,,,,sitesg1,correção,https://senadorsa.ce.gov.br/transparencia/pagina/54,https://senadorsa.ce.gov.br/
 2312908,CE,Sobral,camara,10643,True,True,assesi,assinatura,https://camarasobral.ce.gov.br/recursoshumanos,https://www.camarasobral.ce.gov.br/
 2312908,CE,Sobral,prefeitura,5074,True,True,sobral,correção,https://transparencia.sobral.ce.gov.br/servidores,https://www.sobral.ce.gov.br/
@@ -1570,7 +1570,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2312403,CE,São Gonçalo do Amarante,camara,10237,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/cargos/resumo,https://cmsga.ce.gov.br/
 2312403,CE,São Gonçalo do Amarante,prefeitura,4668,True,True,assesi,assinatura,https://www.saogoncalodoamarante.ce.gov.br/folhadepagamento.php,https://www.saogoncalodoamarante.ce.gov.br/
 2312502,CE,São João do Jaguaribe,camara,10281,False,False,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/cargos/listagem,https://cmsaojoaodojaguaribe.ce.gov.br/
-2312502,CE,São João do Jaguaribe,prefeitura,4712,False,False,assesi,assinatura,https://saojoaodojaguaribe.ce.gov.br/recursoshumanos.php,https://saojoaodojaguaribe.ce.gov.br/
+2312502,CE,São João do Jaguaribe,prefeitura,4712,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=158&exercicio_orcamento=202600,https://saojoaodojaguaribe.ce.gov.br/
 2312601,CE,São Luís do Curu,camara,10380,True,True,outra:intgest.com.br,correção,https://camarasaoluisdocuru.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/?tab=remuneracao,https://camarasaoluisdocuru.ce.gov.br/
 2312601,CE,São Luís do Curu,prefeitura,4811,True,True,outra:intgest.com.br,correção,https://saoluisdocuru.ce.gov.br/transparencia/recursos-humanos/remuneracao/,https://saoluisdocuru.ce.gov.br/
 2313104,CE,Tabuleiro do Norte,camara,10686,True,True,outra:intgest.com.br,correção,https://cmtabuleiro.ce.gov.br/transparencia/portal-transparencia-despesas/,https://www.cmtabuleiro.ce.gov.br/
@@ -1581,8 +1581,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2313252,CE,Tarrafas,prefeitura,5178,True,False,outra:sstransparenciamunicipal.net,correção,http://www.sstransparenciamunicipal.net/ssfolha/sisfo_verusuarios.php?entcod=305,https://tarrafas.ce.gov.br/
 2313302,CE,Tauá,camara,,,,assesi,correção,https://camarataua.ce.gov.br/folhadepagamento,https://camarataua.ce.gov.br/
 2313302,CE,Tauá,prefeitura,5184,True,True,assesi,assinatura,https://www.taua.ce.gov.br/acessoainformacao.php,https://www.taua.ce.gov.br/
-2313351,CE,Tejuçuoca,camara,10763,True,True,sem-consulta,correção,https://cmtejuoca.sistemassc.com.br/recursos-humanos/,https://cmtejucuoca.ce.gov.br/
-2313351,CE,Tejuçuoca,prefeitura,5194,True,True,assesi,assinatura,https://tejucuoca.ce.gov.br/folhadepagamento.php,https://tejucuoca.ce.gov.br/
+2313351,CE,Tejuçuoca,camara,10763,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=168&exercicio_orcamento=202600,https://cmtejucuoca.ce.gov.br/
+2313351,CE,Tejuçuoca,prefeitura,5194,True,True,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=168&exercicio_orcamento=202600,https://tejucuoca.ce.gov.br/
 2313401,CE,Tianguá,camara,10796,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231340102/foff/listar-por/funcionarios/202604,https://camaratiangua.ce.gov.br/
 2313401,CE,Tianguá,prefeitura,5227,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231340101/foff/listar-por/funcionarios/202603,https://www.tiangua.ce.gov.br/
 2313500,CE,Trairi,camara,10841,True,True,governo-transparente,endereço,https://folha.governotransparente.com.br/231350002/foff/listar-por/funcionarios/202499,https://cmtrairi.ce.gov.br
@@ -1591,8 +1591,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2313559,CE,Tururu,prefeitura,5338,True,True,assesi,assinatura,https://www.tururu.ce.gov.br/recursoshumanos.php,https://www.tururu.ce.gov.br/
 2313609,CE,Ubajara,camara,10920,True,True,outra:intgest.com.br,correção,https://cmubajara.ce.gov.br/,https://cmubajara.ce.gov.br/
 2313609,CE,Ubajara,prefeitura,5351,True,True,assesi,assinatura,https://www.ubajara.ce.gov.br/folhadepagamento.php,https://www.ubajara.ce.gov.br/
-2313708,CE,Umari,camara,10936,False,False,assesi,assinatura,https://www.camaraumari.ce.gov.br/folhadepagamento.php,https://www.camaraumari.ce.gov.br/
-2313708,CE,Umari,prefeitura,5367,False,False,assesi,assinatura,https://www.umari.ce.gov.br/folhadepagamento.php,https://www.umari.ce.gov.br/
+2313708,CE,Umari,camara,10936,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=173&exercicio_orcamento=202600,https://www.camaraumari.ce.gov.br/
+2313708,CE,Umari,prefeitura,5367,False,False,tcece,correção,https://api-dados-abertos.tce.ce.gov.br/sim/orgaos?codigo_municipio=173&exercicio_orcamento=202600,https://www.umari.ce.gov.br/
 2313757,CE,Umirim,camara,10942,True,True,outra:intgest.com.br,correção,https://cmumirim.ce.gov.br/transparencia/portal-transparencia-recursos-humanos/?tab=remuneracao,https://cmumirim.ce.gov.br/
 2313757,CE,Umirim,prefeitura,5373,True,True,outra:layoutsistemas.com.br,endereço,https://transparencia.layoutsistemas.com.br/servidores/resumo/?codigo_entidade=130201,https://www.umirim.ce.gov.br/
 2313807,CE,Uruburetama,camara,,,,outra:intgest.com.br,correção,https://camarauruburetama.ce.gov.br/transparencia/,https://camarauruburetama.ce.gov.br/
@@ -4871,7 +4871,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1501303,PA,Barcarena,prefeitura,501,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-barcarena,https://barcarena.pa.gov.br/
 1501451,PA,Belterra,camara,6166,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-belterra,https://camarabelterra.pa.gov.br/
 1501451,PA,Belterra,prefeitura,597,True,True,outra:transparenciabr.net,endereço,http://contabilbelterra.transparenciabr.net/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://belterra.pa.gov.br
-1501402,PA,Belém,camara,6150,True,True,sem-consulta,correção,https://cmb.pa.gov.br/transparencia/folha-pagamento,https://cmb.pa.gov.br/
+1501402,PA,Belém,camara,6150,True,True,niatro,correção,https://web.niatrosistemas.com.br/infopublic/cmb/transparencia/,https://cmb.pa.gov.br/
 1501402,PA,Belém,prefeitura,581,True,True,belem,correção,https://sistemas.belem.pa.gov.br/folhas/,https://prefeitura.belem.pa.gov.br/
 1501501,PA,Benevides,camara,6170,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-benevides,https://www.benevides.pa.leg.br/
 1501501,PA,Benevides,prefeitura,601,True,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-benevides,https://www.benevides.pa.gov.br/
@@ -5008,7 +5008,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1505494,PA,Palestina do Pará,camara,9089,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-palestina-do-para,https://palestinadopara.pa.leg.br/
 1505494,PA,Palestina do Pará,prefeitura,3520,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-palestina-do-para,https://palestinadopara.pa.gov.br/
 1505502,PA,Paragominas,camara,9137,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-paragominas,https://camaraparagominas.pa.gov.br/
-1505502,PA,Paragominas,prefeitura,3568,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-paragominas,https://paragominas.pa.gov.br/
+1505502,PA,Paragominas,prefeitura,3568,False,False,webfolha,correção,http://app.paragominas.pa.gov.br:8088/TFO001/open.do?sys=TFO,https://paragominas.pa.gov.br/
 1505536,PA,Parauapebas,camara,9175,True,True,parauapebas,correção,https://transparencia.parauapebas.pa.leg.br/rh/folha-de-pagamento/,https://transparencia.parauapebas.pa.leg.br/
 1505536,PA,Parauapebas,prefeitura,3606,True,True,parauapebasrh,correção,https://transparenciarh.parauapebas.pa.gov.br/remuneracao,https://parauapebas.pa.gov.br/
 1505551,PA,Pau D'Arco,camara,9225,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-pau-darco,https://cmpd.pa.gov.br/
@@ -5888,8 +5888,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2613602,PE,São José do Egito,prefeitura,4772,True,True,elmar,assinatura,https://saojosedoegito.pe.gov.br/quadro-funcional/,https://saojosedoegito.pe.gov.br/
 2613206,PE,São João,camara,10249,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=4&p_i=47&p_t=1,https://saojoao.pe.leg.br/index.php
 2613206,PE,São João,prefeitura,4680,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=8&p_i=12&p_t=0,http://www.saojoao.pe.gov.br/
-2613701,PE,São Lourenço da Mata,camara,10372,True,True,interlegis,correção,https://www.saolourencodamata.pe.leg.br/,https://www.saolourencodamata.pe.leg.br/
-2613701,PE,São Lourenço da Mata,prefeitura,4803,True,True,sem-consulta,correção,https://transparencia.saolourencodamata.pe.gov.br/app/pe/sao-lourenco-da-mata/1/servidores/remuneracao-dos-servidores,https://saolourencodamata.pe.gov.br/
+2613701,PE,São Lourenço da Mata,camara,10372,True,True,outra:transparenciamunicipal.online,correção,https://transparencia.saolourencodamata.pe.leg.br/app/pe/sao-lourenco-da-mata/2/servidores/remuneracao-dos-servidores,https://www.saolourencodamata.pe.leg.br/
+2613701,PE,São Lourenço da Mata,prefeitura,4803,True,True,outra:transparenciamunicipal.online,correção,https://transparencia.saolourencodamata.pe.gov.br/app/pe/sao-lourenco-da-mata/1/servidores/remuneracao-dos-servidores,https://saolourencodamata.pe.gov.br/
 2613800,PE,São Vicente Férrer,camara,10493,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/saovicente/camara/remuneracaodosservidores.faces,https://camarasaovicenteferrer.pe.gov.br/
 2613800,PE,São Vicente Férrer,prefeitura,4924,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=469&mgmenu=21020,https://saovicenteferrer.pe.gov.br/
 2614600,PE,Tabira,camara,10680,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=&p_i=59&p_t=1,https://tabira.pe.leg.br/
@@ -7066,8 +7066,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4124509,PR,Santo Inácio,prefeitura,4576,False,False,equiplano,endereço,https://santoinaciopr.equiplano.com.br:7609/transparencia/srhRelacaoDeServidoresSalariosDetalhado/listServidores?formulario.codEntidade=609&formulario.exercicio=2026&formulario.mes=JUNHO,https://www.santoinacio.pr.gov.br
 4126207,PR,Sapopema,camara,10498,True,False,equiplano,correção,http://168.228.239.26:7113/transparencia/srhRelacaoDeServidoresSalarios/listMes?formulario.codEntidade=195&formulario.exercicio=2026,https://www.cmsapopema.pr.gov.br/
 4126207,PR,Sapopema,prefeitura,4929,True,True,equiplano,correção,http://168.228.239.26:7113/transparencia/srhRelacaoDeServidoresSalarios/listEntidades,https://www.sapopema.pr.gov.br/
-4126256,PR,Sarandi,camara,10504,True,True,elotech,endereço,https://sarandi.eloweb.net/portaltransparencia/3/,https://www.cms.pr.gov.br/
-4126256,PR,Sarandi,prefeitura,4935,True,True,elotech,endereço,https://sarandi.eloweb.net/portaltransparencia/1/servidores,https://www.sarandi.pr.gov.br/web/
+4126256,PR,Sarandi,camara,10504,True,True,elotech,correção,https://sarandi.oxy.elotech.com.br/portaltransparencia/3/servidores,https://www.cms.pr.gov.br/
+4126256,PR,Sarandi,prefeitura,4935,True,True,elotech,correção,https://sarandi.oxy.elotech.com.br/portaltransparencia/1/servidores,https://www.sarandi.pr.gov.br/web/
 4126272,PR,Saudade do Iguaçu,camara,10514,True,True,outra:cidade360.cloud,endereço,https://webapp1-saudadedoiguacu.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5&visao=2&CdMatricula=329&sqContrato=1&tpCalculo=9&dtCompetencia=01/03/2026,https://www.saudadedoiguacu.pr.leg.br/
 4126272,PR,Saudade do Iguaçu,prefeitura,4945,True,True,outra:cidade360.cloud,endereço,https://webapp1-saudadedoiguacu.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.saudadedoiguacu.pr.gov.br/site/
 4126306,PR,Sengés,camara,10547,False,False,equiplano,endereço,http://sengespr.equiplano.com.br:7061/transparencia/srhRelatorioQuadroFuncional,https://www.camarasenges.pr.gov.br/novo/
@@ -7318,7 +7318,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3304508,RJ,Rio das Flores,prefeitura,4202,False,False,betha,correção,https://transparencia.betha.cloud/#/6pate64yBjikfhmXWCPx0Q==/estrutura-organizacional,
 3304524,RJ,Rio das Ostras,camara,9772,True,True,webrunlai,correção,https://transparencia.riodasostras.rj.leg.br/webrun/form.jsp?sys=LAI&action=openform&formID=464569513,https://www.riodasostras.rj.leg.br/
 3304524,RJ,Rio das Ostras,prefeitura,4203,True,True,outra:cidade360.cloud,endereço,https://webapp1-riodasostras.cidade360.cloud/pronimtb/index.asp?acao=4&item=1,https://www.riodasostras.rj.gov.br/
-3304557,RJ,Rio de Janeiro,camara,9775,True,True,site-fora-do-ar,correção,http://aplicsc.camara.rj.gov.br/scriptcase/sistemas/contracheque/Ctrl_Pesquisa/,https://www.camara.rio/
+3304557,RJ,Rio de Janeiro,camara,9775,True,True,cmrio,correção,https://aplicsc.camara.rj.gov.br/scriptcase/sistemas/contracheque/Ctrl_Pesquisa/,https://www.camara.rio/
 3304557,RJ,Rio de Janeiro,prefeitura,4206,True,True,rio,correção,https://contrachequeapi.rio.gov.br/contrachequeapi/transparencia,https://prefeitura.rio/
 3304607,RJ,Santa Maria Madalena,camara,10013,True,True,portaltp,correção,https://cmsantamariamadalena-rj.portaltp.com.br/,https://www.santamariamadalena.rj.leg.br/
 3304607,RJ,Santa Maria Madalena,prefeitura,4444,True,True,outra:cidade360.cloud,endereço,https://webapp1-santamariamadalena.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://pmsmm.rj.gov.br/
@@ -8561,7 +8561,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4316758,RS,Santa Clara do Sul,camara,9932,True,True,fiorilli,correção,https://transparencia.santaclaradosul.rs.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://santaclaradosul.rs.leg.br/
 4316758,RS,Santa Clara do Sul,prefeitura,4363,True,True,fiorilli,correção,https://transparencia.santaclaradosul.rs.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.santaclaradosul.rs.gov.br/
 4316808,RS,Santa Cruz do Sul,camara,9952,False,False,sem-consulta,correção,https://www.camarasantacruz.rs.gov.br/ContasPublicas/index/termo:Quadro%20de%20Servidores,https://www.camarasantacruz.rs.gov.br/
-4316808,RS,Santa Cruz do Sul,prefeitura,4383,True,False,fora-do-ar,visita,https://portal.santacruz.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.santacruz.rs.gov.br/
+4316808,RS,Santa Cruz do Sul,prefeitura,4383,True,False,outra:admrh.inf.br,correção,https://portal.santacruz.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.santacruz.rs.gov.br/
 4316972,RS,Santa Margarida do Sul,camara,,,,outra:multi24h.com.br,correção,http://santamargaridadosul.multi24h.com.br/multi24/sistemas/transparencia/?entidade=2,https://www.camarasantamargaridadosul.rs.gov.br/home
 4316972,RS,Santa Margarida do Sul,prefeitura,,,,outra:multi24h.com.br,correção,https://santamargaridadosul.multi24h.com.br/multi24/sistemas/portal/,https://www.santamargaridadosul.rs.gov.br/
 4316907,RS,Santa Maria,camara,9998,True,True,outra:cidade360.cloud,correção,http://transparencia.camara-sm.rs.gov.br/PRONIMTB/index.asp?acao=4&item=5,https://camara-sm.rs.gov.br
@@ -10163,7 +10163,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3526506,SP,Lavínia,camara,8321,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.cm.lavinia.sp/servlet/wpcontrolelgpd?QVJE0_EgRPAQ3v+GJj7lu75Sgwh0_bRke0rl9Vd9nNdkFvYHMKcPeWzyLOHzCUd9,https://camaralavinia.sp.gov.br/
 3526506,SP,Lavínia,prefeitura,2752,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.lavinia.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuOCy3dIG+AZ2kY0EdFoey9oTCbin8R70XH5n0qmO2o6c,https://www.lavinia.sp.gov.br/
 3526704,SP,Leme,camara,8328,True,True,portaltp,endereço,https://cmleme-sp.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.leme.sp.leg.br/
-3526704,SP,Leme,prefeitura,2759,True,True,outra:cidade360.cloud,endereço,https://webapp1-leme.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.leme.sp.gov.br/
+3526704,SP,Leme,prefeitura,2759,True,True,fiorilli,correção,https://lemespscpi.dcfiorilli.com.br:879/TRANSPARENCIA/Default.aspx?AcessoIndividual=LnkServidores,https://www.leme.sp.gov.br/
 3526803,SP,Lençóis Paulista,camara,8331,True,False,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/lencoispaulista.camara.sp/TDAPortalClient.aspx?417,https://www.camaralencois.sp.gov.br/
 3526803,SP,Lençóis Paulista,prefeitura,2762,False,False,outra:etransparencia.com.br,correção,https://transparencia.lencoispaulista.sp.gov.br/tdaportalclient.aspx?418,https://www.lencoispaulista.sp.gov.br/
 3526902,SP,Limeira,camara,8342,True,True,outra:cecam.com.br,correção,http://rhweb.limeira.sp.leg.br:8081/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.limeira.sp.leg.br/

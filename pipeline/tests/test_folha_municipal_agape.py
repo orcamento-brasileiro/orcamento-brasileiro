@@ -108,6 +108,46 @@ class LerCsv(unittest.TestCase):
                          ("VEREADORA UM", "VEREADOR(A)", 6601.27, 5320.36))
         self.assertFalse(any("*" in str(v) for x in r for v in x.values()))  # o CPF não sai daqui
 
+    def test_nome_partido_na_virada_de_pagina(self):
+        # Câmara de Tobias Barreto/SE, abr/2026: a pessoa repete na página seguinte com o resto do nome
+        r = list(agape.ler_csv(CSV_QUEBRA))
+        self.assertEqual([x["nome"] for x in r], ["VEREADORA COMPRIDA DE MACEDO", "OUTRO VEREADOR"])
+        self.assertEqual(r[0]["bruto"], 13909.85)
+        self.assertNotIn("matricula", r[0])
+
+    def test_nome_cortado_sem_linha_de_pagina(self):
+        # Laranjeiras/SE, out/2026: desenho B, a página nova só muda o número de colunas
+        texto = (";CPF;Matrícula;Nome;Admissão;Vínculo;Secretaria;;Cargo;;Função;;H. Semanal;;Mês;Ano;"
+                 "Salário Base;Remun. Bruta;Desc. Legais\n"
+                 "111.***.***-**;010585;RUSTON LUIZ ZUZARTE DOS ;02/01/2025;Agente Político;VEREADORES;VEREADOR;"
+                 "VEREADOR;;10;2026;R$ 9.901,91;R$ 9.901,91;R$ 1.647,32\n"
+                 ";;;;;;;;;30;;;;;;\n"
+                 "111.***.***-**;010585;SANTOS;02/01/2025;Agente Político;VEREADORES;VEREADOR;VEREADOR;;;10;2026;"
+                 "R$ 9.901,91;R$ 9.901,91;;R$ 1.647,32\n")
+        r = list(agape.ler_csv(texto))
+        self.assertEqual([x["nome"] for x in r], ["RUSTON LUIZ ZUZARTE DOS SANTOS"])
+        self.assertNotIn("cortado", r[0])
+
+    def test_mesma_matricula_sem_quebra_continua_duas_linhas(self):
+        # sem a linha de página e sem o nome cortado (espaço no fim): são duas linhas mesmo
+        r = list(agape.ler_csv(CSV_QUEBRA.replace(";;;;;;;;;;;;;;;;;;Página 2 de;;; 3\n", "")
+                               .replace("COMPRIDA DE ;", "COMPRIDA DE;")))
+        self.assertEqual(len(r), 3)
+
+
+CSV_QUEBRA = """;;CPF;Matrícula;Nome;Admissão;Vínculo;;Secretaria;;Cargo;Função;;;H. Semanal;Mês;Ano;Salário Base;Remun. Bruta;;Desc. Legais ;Valor Liq. ;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;111.***.***-**;000086;VEREADORA COMPRIDA DE ;01/01/2025;;Eletivo ;;PLENARIO;;;;30;4;2026;R$ 13.909,85;R$ 13.909,85;;R$ 3.632,83;R$ 10.277,02;
+;;;;;;;;;;;;;;;;;;Página 2 de;;; 3
+Recursos Humanos - Relação de Servidores;;;;;;;;;;;;;;;;;;;;;;;
+;* Apresentados apenas os descontos obrigatórios (INSS, IRRF).;;;;;;;;;;;;;;;;;;;;;;
+;;CPF;Matrícula;Nome;Admissão;Vínculo;;Secretaria;;Cargo;Função;;;H. Semanal;Mês;Ano;Salário Base;Remun. Bruta;;Desc. Legais ;Valor Liq. ;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;111.***.***-**;000086;MACEDO;01/01/2025;;Eletivo ;;PLENARIO;;;;30;4;2026;R$ 13.909,85;R$ 13.909,85;;R$ 3.632,83;R$ 10.277,02;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;222.***.***-**;000036;OUTRO VEREADOR;01/01/2021;;Eletivo ;;PLENARIO;;;;30;4;2026;R$ 13.909,85;R$ 13.909,85;;R$ 3.632,83;R$ 10.277,02;
+"""
+
 
 ORGAO_SE = {"ibge": "2800670", "uf": "SE", "municipio": "Cidade", "orgao": "prefeitura", "empresa": "agape",
             "link": "https://cidade.se.gov.br/portal/RecursosHumanos/FolhaPagamento", "site": "https://cidade.se.gov.br/"}
@@ -129,6 +169,18 @@ class ModeloSE(unittest.TestCase):
         self.assertTrue(all("funcao=PREFEIT" in p for p in pedidos_csv))  # só os cargos de prefeito
         self.assertEqual(linhas[0].empresa, "agape")
         self.assertEqual(linhas[0].ibge, 2800670)
+
+    def test_folha_13_vai_para_dezembro_sem_ocupar_vaga(self):
+        # dez/2026: o portal passou a publicar o 13º como a folha "mês 13"
+        pag = pagina_se([("378", "PM", "PREFEITURA MUN. DE CIDADE", True)],
+                        {"2026": {"13": "13º Salário", "11": "Novembro", "10": "Outubro"}})
+        a = AgapeFalso([(ORGAO_SE["link"], (200, pag)),
+                        ("https://agtransparenciarhserviceprd.agapesistemas.com.br/378/", csv_do_pedido(CSV_A))])
+        linhas, resumo = agape.coletar(ORGAO_SE, 2, a)
+        self.assertEqual((resumo["ultimo_mes"], resumo["meses_publicados"]), ("2026-11", 2))
+        self.assertEqual({l.competencia for l in linhas}, {"2026-12", "2026-11", "2026-10"})
+        dez = [l for l in linhas if l.competencia == "2026-12"]
+        self.assertTrue(dez and all("13º salário" in l.situacao for l in dez))
 
     def test_camara_por_iframe(self):
         org = ORGAO_SE | {"orgao": "camara", "link": "https://camaracidade.se.gov.br/folha-de-pagamento/",

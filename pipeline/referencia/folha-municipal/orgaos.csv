@@ -5008,7 +5008,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 1505494,PA,Palestina do Pará,camara,9089,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-palestina-do-para,https://palestinadopara.pa.leg.br/
 1505494,PA,Palestina do Pará,prefeitura,3520,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-palestina-do-para,https://palestinadopara.pa.gov.br/
 1505502,PA,Paragominas,camara,9137,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-paragominas,https://camaraparagominas.pa.gov.br/
-1505502,PA,Paragominas,prefeitura,3568,False,False,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-paragominas,https://paragominas.pa.gov.br/
+1505502,PA,Paragominas,prefeitura,3568,False,False,webfolha,correção,http://app.paragominas.pa.gov.br:8088/TFO001/open.do?sys=TFO,https://paragominas.pa.gov.br/
 1505536,PA,Parauapebas,camara,9175,True,True,parauapebas,correção,https://transparencia.parauapebas.pa.leg.br/rh/folha-de-pagamento/,https://transparencia.parauapebas.pa.leg.br/
 1505536,PA,Parauapebas,prefeitura,3606,True,True,parauapebasrh,correção,https://transparenciarh.parauapebas.pa.gov.br/remuneracao,https://parauapebas.pa.gov.br/
 1505551,PA,Pau D'Arco,camara,9225,True,True,cr2,endereço,https://www.portalcr2.com.br/relacao-remuneracao/relacao-nominal-remuneracao-cm-pau-darco,https://cmpd.pa.gov.br/

@@ -6769,7 +6769,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4113601,PR,Lobato,camara,8359,True,True,betha,endereço,https://transparencia.betha.cloud/#/wiN0eyDGM7BgS7LDHF7_rQ==/consulta/61815,https://www2.camaralobato.pr.gov.br/
 4113601,PR,Lobato,prefeitura,2790,True,True,betha,endereço,https://transparencia.betha.cloud/#/Uv36Nah8nLdO0zaIRbu4pQ==/consulta/28428,https://lobato.pr.gov.br/
 4113700,PR,Londrina,camara,8361,True,True,elotech,endereço,https://cmlondrina.eloweb.net/portaltransparencia/1/servidores,https://www.cml.pr.gov.br/
-4113700,PR,Londrina,prefeitura,2792,False,False,equiplano,endereço,https://portal-prefeitura-londrina.equiplano.cloud/menu/349896d2-fc15-4c3f-8a95-c43d9ae54860?open=5&open=0&open=0&open=3&open=1&open=32&open=31,https://portal.londrina.pr.gov.br/
+4113700,PR,Londrina,prefeitura,2792,False,False,londrina,correção,https://www3.londrina.pr.gov.br/sistemas/remuneracao/,https://portal.londrina.pr.gov.br/
 4113734,PR,Luiziana,camara,8382,True,True,elotech,endereço,https://luiziana.eloweb.net/portaltransparencia/4/servidores/detalhes?vinculo=undefined&matricula=104&entidadeOrigem=4,https://camaraluiziana.pr.gov.br/index15.php
 4113734,PR,Luiziana,prefeitura,2813,True,True,elotech,endereço,https://luiziana.eloweb.net/portaltransparencia/1/servidores/detalhes?vinculo=undefined&matricula=200722&entidadeOrigem=1,https://www.luiziana.pr.gov.br/
 4113759,PR,Lunardelli,camara,8385,False,False,elotech,endereço,https://lunardelli.eloweb.net/portaltransparencia/4/servidores/detalhes?vinculo=undefined&matricula=94436&entidadeOrigem=3,https://cmlunardelli.pr.gov.br/

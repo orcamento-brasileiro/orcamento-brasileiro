@@ -101,6 +101,14 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
   trecho: "PREFEIT", "VEREAD"). Só 2025 e 2026, um painel por ano: o de 2027 precisa entrar em `PAINEIS` no robô.
   Ligado aos órgãos do MA que nenhum outro robô coletava (empresa `tcema` no `orgaos.csv`, troca em
   `correcoes.csv`). O painel de 2025 às vezes demora minutos; se ele não responder, o robô fica com os meses de 2026.
+- **TCE-CE (14/12/2026), robô `tcece`:** a API de dados abertos do SIM (`api-dados-abertos.tce.ce.gov.br/sim`,
+  Swagger em `/sim/`, sem login) tem a folha de todos os órgãos dos 184 municípios, item a item (subsídio, INSS,
+  IRRF...), e o cadastro com nome, cargo, CBO e vínculo. O robô junta os dois pelo código da pessoa (não é o CPF; é
+  trocado por um resumo com sal e nunca gravado) + vínculo + ato de posse. Bruto = proventos orçamentários da folha
+  mensal ("AN"); 13º ("AD"), complementar ("AC"), férias e diárias vão para `situacao`; líquido = proventos −
+  descontos quando o mês não tem nada à parte. A classificação de cada linha (O/E/vazio) vale mais que a tabela de
+  itens, que em alguns municípios está velha. Os dados chegam com ~2 meses de atraso (em 14/12, até 10/2026).
+  Ligado aos órgãos do CE que nenhum outro robô coletava (empresa `tcece`, troca em `correcoes.csv`).
 
 ## Centi: Bright Data resolve o hCaptcha (11/12/2026)
 

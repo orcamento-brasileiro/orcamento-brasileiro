@@ -108,6 +108,31 @@ class LerCsv(unittest.TestCase):
                          ("VEREADORA UM", "VEREADOR(A)", 6601.27, 5320.36))
         self.assertFalse(any("*" in str(v) for x in r for v in x.values()))  # o CPF não sai daqui
 
+    def test_nome_partido_na_virada_de_pagina(self):
+        # Câmara de Tobias Barreto/SE, abr/2026: a pessoa repete na página seguinte com o resto do nome
+        r = list(agape.ler_csv(CSV_QUEBRA))
+        self.assertEqual([x["nome"] for x in r], ["VEREADORA COMPRIDA DE MACEDO", "OUTRO VEREADOR"])
+        self.assertEqual(r[0]["bruto"], 13909.85)
+        self.assertNotIn("matricula", r[0])
+
+    def test_mesma_matricula_sem_quebra_continua_duas_linhas(self):
+        r = list(agape.ler_csv(CSV_QUEBRA.replace(";;;;;;;;;;;;;;;;;;Página 2 de;;; 3\n", "")))
+        self.assertEqual(len(r), 3)
+
+
+CSV_QUEBRA = """;;CPF;Matrícula;Nome;Admissão;Vínculo;;Secretaria;;Cargo;Função;;;H. Semanal;Mês;Ano;Salário Base;Remun. Bruta;;Desc. Legais ;Valor Liq. ;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;111.***.***-**;000086;VEREADORA COMPRIDA DE ;01/01/2025;;Eletivo ;;PLENARIO;;;;30;4;2026;R$ 13.909,85;R$ 13.909,85;;R$ 3.632,83;R$ 10.277,02;
+;;;;;;;;;;;;;;;;;;Página 2 de;;; 3
+Recursos Humanos - Relação de Servidores;;;;;;;;;;;;;;;;;;;;;;;
+;* Apresentados apenas os descontos obrigatórios (INSS, IRRF).;;;;;;;;;;;;;;;;;;;;;;
+;;CPF;Matrícula;Nome;Admissão;Vínculo;;Secretaria;;Cargo;Função;;;H. Semanal;Mês;Ano;Salário Base;Remun. Bruta;;Desc. Legais ;Valor Liq. ;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;111.***.***-**;000086;MACEDO;01/01/2025;;Eletivo ;;PLENARIO;;;;30;4;2026;R$ 13.909,85;R$ 13.909,85;;R$ 3.632,83;R$ 10.277,02;
+;;;;;;;;;;VEREADOR;;VEREADOR;;;;;;;;;
+;;222.***.***-**;000036;OUTRO VEREADOR;01/01/2021;;Eletivo ;;PLENARIO;;;;30;4;2026;R$ 13.909,85;R$ 13.909,85;;R$ 3.632,83;R$ 10.277,02;
+"""
+
 
 ORGAO_SE = {"ibge": "2800670", "uf": "SE", "municipio": "Cidade", "orgao": "prefeitura", "empresa": "agape",
             "link": "https://cidade.se.gov.br/portal/RecursosHumanos/FolhaPagamento", "site": "https://cidade.se.gov.br/"}

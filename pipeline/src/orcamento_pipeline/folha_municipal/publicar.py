@@ -40,7 +40,8 @@ Código: pipeline/src/orcamento_pipeline/folha_municipal/ no repositório orcame
 - estado.csv: a situação de cada órgão (coletado, sem-consulta, sem-eleitos, erro, fonte-conhecida, sem-fonte).
 - pendentes.csv: os órgãos ainda sem dado e o motivo; foco_final=sim marca os que nenhum robô resolve sozinho.
 - por-robo/<robô>.csv: os brutos de cada robô (mesmo formato do politicos.csv), guardados à parte; inclui as linhas
-  sem nome e sem valor, que ficam fora do politicos.csv.
+  sem nome e sem valor e as linhas repetidas (iguais campo a campo a outra, quando o portal lista o mês duas
+  vezes), que ficam fora do politicos.csv.
 
 Os valores são os que o portal mostra. Bruto pode incluir 13º, férias e atrasados no mês em que foram pagos.
 Nome, cargo e remuneração de agentes públicos são públicos (Lei 12.527/2011, art. 8º; STF, ARE 652.777).
@@ -60,6 +61,23 @@ def _vazia(r: dict) -> bool:
     return not (r.get("nome") or "").strip() and nada(r.get("bruto")) and nada(r.get("liquido"))
 
 
+def sem_repetidas(linhas: list[dict]) -> list[dict]:
+    """Tira a linha igual, campo a campo (menos a data da coleta), a outra já vista: o mesmo eleito no mesmo mês com
+    o mesmo cargo, valores, situação e fonte. Vem do portal que lista a folha do mês duas vezes (Câmara de Floresta
+    Azul/BA, mar/2026, no io.org.br: 24 linhas em vez de 12) e somaria o mês em dobro. Fica no arquivo do robô
+    (por-robo/), sai só do politicos.csv. Linha sem nome não entra na conta: vereadores diferentes com o mesmo
+    subsídio, num portal que esconde o nome, são iguais e não são repetição."""
+    vistas, out = set(), []
+    for r in linhas:
+        if (r.get("nome") or "").strip():
+            chave = tuple((k, r.get(k)) for k in sorted(r) if k != "coletado_em")
+            if chave in vistas:
+                continue
+            vistas.add(chave)
+        out.append(r)
+    return out
+
+
 def juntar() -> None:
     """politicos/<robô>.csv → politicos.csv e estado/<robô>.csv → estado.csv, os arquivos que vão para o bucket.
 
@@ -75,7 +93,10 @@ def juntar() -> None:
         boas = [r for r in todas if not _vazia(r)]
         if len(boas) < len(todas):
             print(f"  fora: {len(todas) - len(boas)} linhas sem nome e sem valor em politicos/{f.name}")
-        linhas += boas
+        unicas = sem_repetidas(boas)
+        if len(unicas) < len(boas):
+            print(f"  fora: {len(boas) - len(unicas)} linhas repetidas (iguais a outra) em politicos/{f.name}")
+        linhas += unicas
     linhas.sort(key=lambda r: (r["uf"], r["municipio"], r["orgao"], r["mandato"], r["nome"], r["competencia"]))
     gravar_csv(POLITICOS, linhas, CAMPOS)
     est = sorted(ler_estado(), key=lambda r: (r["uf"], r["municipio"], r["orgao"]))

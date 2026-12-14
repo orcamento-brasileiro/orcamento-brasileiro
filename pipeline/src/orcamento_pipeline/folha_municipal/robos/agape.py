@@ -177,11 +177,37 @@ def ler_csv(texto: str):
     B: tudo numa linha: CPF; matrícula; nome; admissão; vínculo; secretaria; cargo; função; mês; ano; R$...
        (às vezes sem o salário base). As horas vêm numa linha só com o número.
     Os valores "R$" seguem a ordem dos rótulos do cabeçalho depois de "Ano".
+
+    O CSV é o relatório paginado. Quando a pessoa cai na virada de página, o relatório repete a linha na página
+    seguinte com o resto do nome e a mesma matrícula e valores ("MARIA IMPERATRIZ DE" / "MACEDO", Câmara de Tobias
+    Barreto/SE, abr/2026): as duas viram uma pessoa só, com o nome inteiro.
     """
+    pessoas: list[dict] = []
+    quebra = False
+    for p in _ler_csv_linhas(texto):
+        if p is None:
+            quebra = True
+            continue
+        ant = pessoas[-1] if pessoas else None
+        if quebra and ant and p["matricula"] and p["matricula"] == ant["matricula"] and \
+                all(p[k] == ant[k] for k in ("mes", "ano", "bruto", "liquido")):
+            ant["nome"] = f"{ant['nome'].strip()} {p['nome'].strip()}".strip()
+        else:
+            pessoas.append(p)
+        quebra = False
+    for p in pessoas:
+        yield {k: v for k, v in p.items() if k != "matricula"}
+
+
+def _ler_csv_linhas(texto: str):
+    """As linhas de pessoa do CSV, na ordem, com a matrícula; None marca uma virada de página ("Página x de")."""
     cargo, funcao, rotulos = "", "", []
     for row in csv.reader(io.StringIO(texto), delimiter=";"):
         cel = [c.strip() for c in row]
         juntos = " ".join(c for c in cel if c)
+        if re.search(r"P.gina\b", juntos):
+            yield None
+            continue
         if re.search(r"\bMatr[ií]cula\b", juntos) and re.search(r"\bAno\b", juntos):
             depois = cel[max(i for i, c in enumerate(cel) if c == "Ano") + 1:]
             rotulos = [sem_acento(c) for c in depois if c]
@@ -212,7 +238,8 @@ def ler_csv(texto: str):
                 so_base = bruto is not None
             if not val:  # sem cabeçalho que bata: [base,] bruto, descontos, líquido
                 bruto, liquido = (rs[-3], rs[-1]) if len(rs) >= 3 else (rs[0], None)
-            yield {"nome": nome, "cargo": cargo_l, "funcao": funcao_l, "vinculo": vinculo, "so_base": so_base,
+            yield {"nome": nome, "matricula": cel[c + 1] if c + 1 < len(cel) else "",
+                   "cargo": cargo_l, "funcao": funcao_l, "vinculo": vinculo, "so_base": so_base,
                    "mes": int(cel[i]), "ano": int(cel[i + 1]), "bruto": _num(bruto), "liquido": _num(liquido)}
         elif not rs and re.search(r"[A-Za-z]", juntos) and \
                 not re.search(r"Total de Registros|P.gina\b|Recursos Humanos|Apresentados", juntos):

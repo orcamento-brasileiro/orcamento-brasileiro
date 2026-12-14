@@ -1174,7 +1174,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2931301,BA,Tapiramutá,camara,,,,outra:io.org.br,correção,https://www.camaratapiramuta.ba.gov.br/,https://www.camaratapiramuta.ba.gov.br/
 2931301,BA,Tapiramutá,prefeitura,5161,False,False,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/receita_.php?id=ba_pm_tapiramuta,https://tapiramuta.ba.gov.br/
 2931350,BA,Teixeira de Freitas,camara,10759,False,False,outra:kbfsistemas.com.br,endereço,https://folhadepagamento.kbfsistemas.com.br/cmteixeiradefreitas/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://www.camaratf.ba.gov.br/
-2931350,BA,Teixeira de Freitas,prefeitura,5190,True,True,outra:sudoesteinformatica.com.br,endereço,https://portaldatransparencia.sudoesteinformatica.com.br/webrun5/form.jsp?sys=PTP&action=openform&formID=20&dataConnection=PM_Teixeira_de_Freitas&numerotc=386,https://www.teixeiradefreitas.ba.gov.br/
+2931350,BA,Teixeira de Freitas,prefeitura,5190,True,True,outra:kbfsistemas.com.br,correção,https://folha.kbfsistemas.com.br/pmteixeiradefreitas/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://www.teixeiradefreitas.ba.gov.br/
 2931400,BA,Teodoro Sampaio,camara,,,,outra:io.org.br,correção,https://www.camarateodorosampaio.ba.gov.br/,https://www.camarateodorosampaio.ba.gov.br/
 2931400,BA,Teodoro Sampaio,prefeitura,5203,False,False,outra:esocialconsultoria.com,correção,https://folha.esocialconsultoria.com/pmteodoro/form.jsp?sys=FOL&action=openform&formID=278&popup=true,https://teodorosampaio.ba.gov.br/
 2931509,BA,Teofilândia,camara,,,,outra:io.org.br,correção,https://transparencia.camarateofilandia.ba.gov.br/homepage,https://www.camarateofilandia.ba.gov.br/

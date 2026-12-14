@@ -116,7 +116,7 @@
   .escala div.on { background: #0e6b3b; color: #fff; border-color: #f6f2e8; }
 
   /* posição do salário */
-  .quad { display: flex; gap: 4px; margin-top: 26px; }
+  .quad { display: flex; gap: 4px; margin-top: 44px; }
   .quad i { width: 22px; height: 56px; background: rgba(246,242,232,.35); }
   .quad i.sp { background: #f5d142; box-shadow: 0 0 16px rgba(245,209,66,.9); }
 
@@ -565,10 +565,29 @@ window.__ASSETS_READY = Promise.all(specs.map(([k_, src]) => new Promise((res, r
   const im = new Image(); im.onload = () => { imgs[k_] = im; res(); }; im.onerror = rej; im.src = src;
 }))).then(() => Promise.all(["400 40px \"Vox Sans\"", "700 40px \"Vox Sans\"", "700 40px \"Vox Serif\""].map(f => document.fonts.load(f, "Rç"))))
   .then(r => { if (r.some(x => !x.length)) throw new Error("fontes que não carregaram (assets/fontes)"); })
+  .then(() => cabe())
   .then(() => { // texto solto direto no body (ex.: comentário HTML fechado antes da hora) aparece no topo do vídeo
     const solto = [...document.body.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim().slice(0, 80));
     if (solto.length) throw new Error("texto solto na página: " + solto.join(" | "));
   });
+
+// ---------- texto que passaria da borda direita diminui até caber (Goiânia, 12/12: "R$ 715 milhõ" cortado) ----------
+function cabe() {
+  const cenas = [...document.querySelectorAll(".cena")], LIM = 1080 - 44;
+  cenas.forEach(c => { c.style.display = "block"; });
+  for (const el of document.querySelectorAll(".cena .giant, .cena .kbig, .cena .tag, .cena .sub, .cena .red, .cena .strip, .cena .kw, .cena .stamp")) {
+    for (let i = 0; i < 10; i++) {
+      // a caixa de um bloco tem a largura do bloco: mede o texto mesmo (Range), com o padding da peça
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const r = rg.getBoundingClientRect(), cx = el.getBoundingClientRect();
+      const dir = r.right + parseFloat(getComputedStyle(el).paddingRight || 0);
+      if (!r.width || dir <= LIM) break;
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = (fs * Math.max(.6, (LIM - cx.left) / (dir - cx.left)) * .98).toFixed(1) + "px";
+    }
+  }
+  cenas.forEach(c => { c.style.display = "none"; });
+}
 
 // ---------- WebGL: cinco satélites (Brasil, estado, cidade, bairro, prédio) no mesmo espaço ----------
 // O do Brasil é a referência; os mais finos ficam por cima, com a borda esfumada e opacidade pela distância da câmera.
@@ -830,6 +849,52 @@ function pinos(t) {
     return `<div class="vox-pin" style="left:${x.toFixed(1)}px;top:${(y + 7).toFixed(1)}px;opacity:${p.alpha.toFixed(3)};transform:translate(-50%,-100%) scale(${sc.toFixed(3)})">
       ${p.svg ? `<div class="vox-pin-icon">${p.svg}</div>` : ""}<div class="vox-pin-pill ${p.cls}" style="transform:translateX(${(dx / sc).toFixed(1)}px)">${p.label}</div><div class="vox-pin-stem"></div><div class="vox-pin-dot"></div></div>`;
   }).join("");
+  desvia();
+}
+// O rótulo de um pino não pode cobrir texto da cena (12/12: "Congresso" atrás de "milhões em emendas", "São Luís" sobre
+// "grandes", o cartão de moradores atrás da legenda). Primeiro sobe (a haste cresce); se não couber, desce (o rótulo
+// fica embaixo do ponto); se ainda bater, o rótulo some e fica só o ponto.
+function obstaculos() {
+  const els = [];
+  for (const c of CENAS) if (c.el.style.display === "block")
+    els.push(...c.el.querySelectorAll(".tag, .giant, .sub, .red, .kw, .kbig, .strip, .barras, .card, .stamp, .capag, .escala, .photo-frame, .split-copy, .quad"));
+  for (const el of [leg, conta, entrou, fotoQ, fotoT, document.querySelector(".selo")]) if (el && +getComputedStyle(el).opacity > .02) els.push(el);
+  return els.map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+}
+function desvia() {
+  const pins = [...$("pinsLayer").children];
+  if (!pins.length) return;
+  const obst = obstaculos(), M = 14;
+  const bate = (r, outros) => obst.concat(outros).some(o => r.left < o.right + M && r.right > o.left - M && r.top < o.bottom + M && r.bottom > o.top - M);
+  const feitos = [];
+  for (const pin of pins) {
+    const pill = pin.querySelector(".vox-pin-pill"), haste = pin.querySelector(".vox-pin-stem"), icone = pin.querySelector(".vox-pin-icon");
+    const sc = pin.getBoundingClientRect().width / pin.offsetWidth || 1;
+    const r = pill.getBoundingClientRect();
+    if (!bate(r, feitos)) { feitos.push(r); continue; }
+    const transf = pin.style.transform, y0 = parseFloat(pin.style.top);
+    const volta = () => {
+      haste.style.height = ""; pin.style.flexDirection = ""; pin.style.transform = transf; pin.style.top = y0 + "px";
+      if (icone) icone.style.display = "";
+    };
+    const tenta = (lado, d) => { // lado -1: em cima, haste mais longa; lado 1: embaixo do ponto
+      volta();
+      if (lado > 0) {
+        pin.style.flexDirection = "column-reverse";
+        pin.style.transform = transf.replace(/translate\([^)]*\)/, "translate(-50%, 0px)"); // o navegador grava com espaço
+        pin.style.top = (y0 - 14).toFixed(1) + "px";
+        if (icone) icone.style.display = "none";
+      }
+      haste.style.height = (18 + d / sc).toFixed(1) + "px";
+      const rr = pill.getBoundingClientRect();
+      return rr.top > 130 && rr.bottom < 1880 && !bate(rr, feitos);
+    };
+    // o menor desvio que deixa o rótulo livre: em cima e embaixo, de 30 em 30 px
+    let ok = false;
+    for (let d = 0; d <= 420 && !ok; d += 30) ok = (d > 0 && tenta(-1, d)) || tenta(1, d);
+    if (!ok) { pill.style.visibility = "hidden"; if (icone) icone.style.display = "none"; }
+    else feitos.push(pill.getBoundingClientRect());
+  }
 }
 
 // ---------- textos declarados no HTML ----------
@@ -885,10 +950,10 @@ function legenda(t) {
 // ---------- fontes dos dados (sem crédito de imagem na tela: decisão de 10/12) ----------
 const ANO = D.ano, GRUPO = V.grupoTxt;
 const RODAPE = [
-  [X.ab, X.br, `Receita e gasto empenhado de ${ANO}. ${V.outrasRot}: a mediana das ${GRUPO}. Fonte: Tesouro Nacional (Siconfi)`],
+  [X.ab, X.br, `Receita e gasto empenhado de ${ANO}. ${V.outrasRot}: a mediana das ${GRUPO}, contando ${C.nome}. Fonte: Tesouro Nacional (Siconfi)`],
   [X.br, X.rc, `Receita de ${RC.ano} por origem, já sem as deduções. "Outras": rendimento do caixa, contribuição dos servidores à previdência, venda de bens e outras. Fonte: Tesouro Nacional (Siconfi, DCA)`],
   [X.rc, X.cd, `Gasto empenhado pela prefeitura em ${ANO}, com a Câmara, por área. Fonte: Tesouro Nacional (DCA)`],
-  [X.cd, X.de, `Por aluno: gasto em educação de ${D.aluno.ano} dividido pelos alunos da rede municipal e das creches e escolas conveniadas com a prefeitura. Fontes: Tesouro Nacional; INEP; IBGE, Censo 2022; Ministério da Saúde (SIH). ${V.outrasRot}: mediana das ${GRUPO}`],
+  [X.cd, X.de, `Por aluno: gasto em educação de ${D.aluno.ano} dividido pelos alunos da rede municipal e das conveniadas (Tesouro Nacional; INEP). Água e esgoto: IBGE, Censo 2022. Internações: Ministério da Saúde (SIH). ${V.outrasRot}: mediana das ${GRUPO}, contando ${C.nome}`],
   [X.de, X.ef, `Contas de ${ANO}. Dívida consolidada líquida sobre a receita corrente líquida. Fonte: Tesouro Nacional (DCA, Relatório de Gestão Fiscal e Capag de set/2026, prévia)`],
   [X.ef, X.fg, `Emendas federais pagas em ${T.f ? D.emendas.ano : ANO}. Fonte: CGU, Portal da Transparência`],
   [X.fg, X.gh, T.g ? `Salário de um mês comum, de ${mes(D.prefeito.periodo[0])} a ${mes(D.prefeito.periodo[1])}. Fonte: folha de pagamento da Prefeitura ${C.de_nome}` : ""],
@@ -937,7 +1002,7 @@ window.renderAtTime = function (t) {
   let t0 = agora();
   renderer.render(scene, camera); renderer.getContext().finish();
   PERF.gl += agora() - t0; t0 = agora(); PERF.quadros++;
-  pinos(t); legenda(t); textos(t); vive(t);
+  legenda(t); textos(t); vive(t);
 
   const w = typeof P.wash === "function" ? P.wash(t) : P.wash;
   wash.style.background = w || "none"; wash.style.opacity = w ? 1 : 0;
@@ -964,6 +1029,7 @@ window.renderAtTime = function (t) {
     fotoT.style.opacity = 1 - q; fotoT.style.transform = `translateY(${(-60 * q).toFixed(1)}px)`;
   } else { fotoT.style.opacity = 1; fotoT.style.transform = "none"; }
 
+  pinos(t); // depois dos textos e dos painéis: o rótulo desvia do que está na tela
   const rd = RODAPE.find(([a, b]) => t >= a && t < b);
   $("rodape").textContent = rd ? rd[2] : "";
 };

@@ -56,7 +56,17 @@ FOLGA = 1.9
 SP = {"alvo": [-46.5945, -23.6825], "ext": 0.639, "est_alvo": [-48.6355, -22.5475], "est_ext": 8.2557}
 CONGRESSO = [-47.8640, -15.7999]
 # fotos escolhidas à mão, no lugar da automática: São Paulo usa a do vídeo aprovado em 10/12 (CC0, sem crédito)
-FOTO_ESCOLHIDA = {"3550308": "Sao Paulo Brazil Skyline Aerial, December 2024.jpg"}
+# fotos escolhidas à mão, olhando (12/12: a busca automática trouxe Belém de Lisboa, refeitório, foto dos anos 1940)
+FOTO_ESCOLHIDA = {
+    "3550308": "Sao Paulo Brazil Skyline Aerial, December 2024.jpg",
+    "5208707": "Goiânia vista do setor Bueno.jpg",
+    "4314902": "Vista da Câmara Municipal de Porto Alegre pelo Tribunal Regional Federal da 4.ª Região.jpg",
+    "3518800": "Vista do Jardim Cocaia - Guarulhos - panoramio.jpg",
+    "1501402": "A panoramic view of the historic center of Belém do Pará.jpg",
+    "3509502": "Vista aérea centro de Campinas 07.jpg",
+    "2111300": "Vista de São Luís, MA.jpg",
+    "2704302": "Ponta Verde vista da Pajuçara - panoramio.jpg",
+}
 
 # como cada área aparece: (falado depois de "para", rótulo na tela, linha de baixo)
 AREA = {
@@ -485,15 +495,17 @@ def roteiro(d):
 
 # ---------------------------------------------------------------- lugares, mapas e foto
 def wikidata(ibge):
-    q = f'SELECT ?item ?coord ?img WHERE {{ ?item wdt:P1585 "{ibge}" . OPTIONAL {{ ?item wdt:P625 ?coord }} OPTIONAL {{ ?item wdt:P18 ?img }} }}'
+    q = (f'SELECT ?item ?coord ?img ?cat WHERE {{ ?item wdt:P1585 "{ibge}" . OPTIONAL {{ ?item wdt:P625 ?coord }} '
+         f'OPTIONAL {{ ?item wdt:P18 ?img }} OPTIONAL {{ ?item wdt:P373 ?cat }} }}')
     url = "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q)
     b = json.loads(baixa(url))["results"]["bindings"]
     if not b:
-        return None, []
+        return None, [], None
     c = b[0].get("coord", {}).get("value")
     ll = [float(x) for x in re.findall(r"-?\d+\.?\d*", c)] if c else None
     imgs = list(dict.fromkeys(x["img"]["value"] for x in b if "img" in x))
-    return ll, imgs
+    cat = next((x["cat"]["value"] for x in b if "cat" in x), None)  # categoria da cidade no Commons, ex.: "Belém (Pará)"
+    return ll, imgs, cat
 
 
 # antigas sedes que o OpenStreetMap ainda marca como prefeitura
@@ -546,38 +558,92 @@ def prefeitura(ibge, rs, perto):
 LIVRES = ("cc0", "public domain", "pd", "cc by 2", "cc by 3", "cc by 4", "cc by-sa 2", "cc by-sa 3", "cc by-sa 4", "cc by 1", "cc by-sa 1")
 
 
-def foto(imgs, pasta, nome):
-    """A foto do Wikidata (P18); se não servir, uma vista da cidade buscada no Wikimedia Commons.
-    Serve: JPEG deitado, largo o bastante para o quadro (968×560), licença livre, de 1990 para cá."""
+def sem_acento(x):
+    return unicodedata.normalize("NFKD", x).encode("ascii", "ignore").decode().casefold()
+
+
+VISTA = re.compile(r"\b(skyline|panorama|panor[aâ]mica|vist[ao]s?|views?|aerial|a[ée]rea|horizon)\b", re.I)
+
+
+def foto(imgs, pasta, nome, cat=None):
+    """A foto escolhida à mão (FOTO_ESCOLHIDA) ou a do Wikidata (P18); se nenhuma servir, uma vista da cidade buscada no
+    Wikimedia Commons. Serve: JPEG deitado, largo o bastante para o quadro (968×560), licença livre, de 1990 para cá.
+    A da busca, além disso, precisa ser vista da cidade (no nome do arquivo) e estar numa categoria da própria cidade
+    no Commons: em 12/12 a busca por título trouxe Belém de Lisboa, São Luís do Paraitinga e um busto em Guarulhos."""
+    def api(params):
+        """O Commons às vezes devolve erro de limite em vez de "query": espera e tenta de novo; sem resposta, None."""
+        for espera in (0, 15, 30, 60):
+            time.sleep(espera)
+            try:
+                r = json.loads(baixa("https://commons.wikimedia.org/w/api.php?action=query&format=json&" + params))
+            except Exception:  # noqa: BLE001
+                continue
+            if "query" in r:
+                return r["query"]
+        print("Commons sem resposta:", params[:120], file=sys.stderr)
+        return None
+
     def info_de(titulos):
-        api = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|mime|size|extmetadata"
-               "&iiurlwidth=1800&titles=" + urllib.parse.quote("|".join("File:" + t for t in titulos)))
-        pgs = json.loads(baixa(api))["query"]["pages"].values()
-        por = {p_["title"][5:]: (p_.get("imageinfo") or [None])[0] for p_ in pgs}
-        return [(t, por.get(t.replace("_", " "))) for t in titulos]
+        if not titulos:
+            return []
+        q = api("prop=imageinfo|categories&iiprop=url|mime|size|extmetadata&iiurlwidth=1800&clshow=!hidden&cllimit=max&titles="
+                + urllib.parse.quote("|".join("File:" + t for t in titulos)))
+        pgs = q["pages"].values() if q else []
+        por = {p_["title"][5:]: ((p_.get("imageinfo") or [None])[0], [c_["title"][9:] for c_ in p_.get("categories", [])]) for p_ in pgs}
+        return [(t, *por.get(t.replace("_", " "), (None, []))) for t in titulos]
+
+    def procura(q):
+        r = api("list=search&srnamespace=6&srlimit=20&srsearch=" + urllib.parse.quote(q))
+        return [x["title"][5:] for x in r.get("search", [])] if r else []
+
+    def grava(candidatos):
+        for arq, ii, larg, r0, r1 in candidatos:
+            if not ii or ii.get("mime") != "image/jpeg" or ii.get("width", 0) < larg or not r0 <= ii["width"] / ii["height"] <= r1:
+                continue
+            meta = ii.get("extmetadata", {})
+            lic = meta.get("LicenseShortName", {}).get("value", "")
+            ano = re.search(r"(1[89]\d\d|20\d\d)", meta.get("DateTimeOriginal", {}).get("value", "") or "")
+            if not lic.lower().startswith(LIVRES) or (ano and int(ano.group(1)) < 1990):
+                continue
+            autor = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()
+            autor = re.sub(r"\s+", " ", autor)[:60]
+            (pasta / "assets/foto.jpg").write_bytes(baixa(ii.get("thumburl") or ii["url"], timeout=120))
+            precisa = not lic.lower().startswith(("cc0", "public domain", "pd"))
+            de = "escolhida à mão" if arq.replace("_", " ") in fixas else "Wikidata" if arq in p18 else "busca no Commons"
+            info = {"arquivo": arq, "pagina": ii.get("descriptionurl"), "licenca": lic, "autor": autor, "de": de,
+                    "credito": f"Foto: {autor} ({lic}), Wikimedia Commons" if precisa else None}
+            (pasta / "foto.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))
+            return info
+        return None
+
     p18 = [urllib.parse.unquote(u.rsplit("/", 1)[1]) for u in imgs]
-    q = f'intitle:"{nome}" (skyline OR panorama OR vista OR aerial OR aérea OR panorâmica OR centro) filemime:image/jpeg'
-    api = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=20&srsearch="
-           + urllib.parse.quote(q))
-    busca = [x["title"][5:] for x in json.loads(baixa(api))["query"]["search"]]
     fixas = set(FOTO_ESCOLHIDA.values())  # escolhida à mão: vale até panorama (o quadro corta as pontas)
-    candidatos = [(t, ii, 1000, 1.25, 4.0 if t.replace("_", " ") in fixas else 2.4) for t, ii in info_de(p18)] if p18 else []
-    candidatos += [(t, ii, 1600, 1.3, 2.1) for t, ii in (info_de(busca) if busca else [])]
-    for arq, ii, larg, r0, r1 in candidatos:
-        if not ii or ii.get("mime") != "image/jpeg" or ii.get("width", 0) < larg or not r0 <= ii["width"] / ii["height"] <= r1:
-            continue
-        meta = ii.get("extmetadata", {})
-        lic = meta.get("LicenseShortName", {}).get("value", "")
-        ano = re.search(r"(1[89]\d\d|20\d\d)", meta.get("DateTimeOriginal", {}).get("value", "") or "")
-        if not lic.lower().startswith(LIVRES) or (ano and int(ano.group(1)) < 1990):
-            continue
-        autor = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()
-        autor = re.sub(r"\s+", " ", autor)[:60]
-        (pasta / "assets/foto.jpg").write_bytes(baixa(ii.get("thumburl") or ii["url"], timeout=120))
-        precisa = not lic.lower().startswith(("cc0", "public domain", "pd"))
-        info = {"arquivo": arq, "pagina": ii.get("descriptionurl"), "licenca": lic, "autor": autor, "de": "Wikidata" if arq in p18 else "busca no Commons",
-                "credito": f"Foto: {autor} ({lic}), Wikimedia Commons" if precisa else None}
-        (pasta / "foto.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))
+    info = grava([(t, ii, 1000, 1.25, 4.0 if t.replace("_", " ") in fixas else 2.4) for t, ii, _ in info_de(p18)])
+    if info:
+        return info
+
+    vistas = "(skyline OR panorama OR vista OR aerial OR aérea OR panorâmica)"  # "centro" trazia hospital e centro cultural
+    # dentro da árvore de categorias da cidade (deepcat); a árvore desce longe (São Paulo aparece em Campinas),
+    # então toda candidata ainda precisa de uma categoria direta com o nome da cidade
+    arvore = procura(f'deepcat:"{cat}" {vistas} filemime:image/jpeg') if cat else []
+    titulo = [t for t in procura(f'intitle:"{nome}" {vistas} filemime:image/jpeg') if t not in arvore]
+
+    def da_cidade(t, cats):
+        """Vista (pelo nome do arquivo) e da cidade: uma categoria direta com a categoria da cidade ("Belém, Pará"),
+        ou, se veio da árvore da cidade, uma categoria direta com o nome dela ("Aerial photographs of Belém")."""
+        if not VISTA.search(t.replace("_", " ")):
+            return False
+        cs = [sem_acento(c_) for c_ in cats]
+        if any(sem_acento(cat or nome) in c_ for c_ in cs):
+            return True
+        return t in arvore and any(re.search(r"\b" + re.escape(sem_acento(nome)) + r"\b", c_) for c_ in cs)
+
+    achadas = info_de(arvore + titulo)
+    if os.environ.get("VOX_FOTO_DEBUG"):
+        for t, ii, cats in achadas:
+            print("  ", "ok" if da_cidade(t, cats) else "--", t[:60], ii and (ii.get("width"), ii.get("height")), cats[:3], file=sys.stderr)
+    info = grava([(t, ii, 1280, 1.3, 2.1) for t, ii, cats in achadas if da_cidade(t, cats)])
+    if info:
         return info
     (pasta / "foto.json").write_text(json.dumps({"arquivo": None, "motivo": "nenhuma foto JPEG larga com licença livre"}, ensure_ascii=False))
     return None
@@ -695,7 +761,7 @@ def monta(ibge):
     (pasta / "assets/receitas.js").write_text("window.RECEITAS = " + json.dumps(d["receitas"], ensure_ascii=False) + ";\n")
 
     # o centro (Wikidata), o prédio da prefeitura (OpenStreetMap) e a foto (Wikimedia Commons)
-    wd_ll, imgs = wikidata(ibge)
+    wd_ll, imgs, cat = wikidata(ibge)
     if str(ibge) in FOTO_ESCOLHIDA:  # foto escolhida à mão (a do vídeo aprovado) vem antes da do Wikidata
         imgs = ["https://commons.wikimedia.org/wiki/Special:FilePath/" + urllib.parse.quote(FOTO_ESCOLHIDA[str(ibge)])] + imgs
     centro_ll = wd_ll if wd_ll and dentro(wd_ll, rs) else centroide({"type": "MultiPolygon", "coordinates": [[r] for r in rs]})
@@ -712,7 +778,7 @@ def monta(ibge):
     k = max(0.15, min(2.5, ext_c / SP["ext"]))
     ke = max(0.2, min(2.5, ext_e / SP["est_ext"]))
     mapas(pasta, d, alvo, k, est_alvo, ke, est_box, pref or centro_ll)
-    fi = foto(imgs, pasta, nome)
+    fi = foto(imgs, pasta, nome, cat)
     print("foto:", fi and (fi["arquivo"], fi["licenca"]))
     if not fi and (pasta / "assets/foto.jpg").exists():
         (pasta / "assets/foto.jpg").unlink()
@@ -740,6 +806,17 @@ def monta(ibge):
 
 
 LEGENDA_MAX = 2200
+UF_NOME = {"AC": "Acre", "AL": "Alagoas", "AP": "Amapá", "AM": "Amazonas", "BA": "Bahia", "CE": "Ceará", "DF": "Distrito Federal",
+           "ES": "Espírito Santo", "GO": "Goiás", "MA": "Maranhão", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul",
+           "MG": "Minas Gerais", "PA": "Pará", "PB": "Paraíba", "PR": "Paraná", "PE": "Pernambuco", "PI": "Piauí",
+           "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte", "RS": "Rio Grande do Sul", "RO": "Rondônia", "RR": "Roraima",
+           "SC": "Santa Catarina", "SP": "São Paulo", "SE": "Sergipe", "TO": "Tocantins"}
+
+
+def hashtags(nome, uf):
+    """A da cidade, a do estado (12/12: pedido dele; some quando é igual, como em São Paulo e Rio) e as fixas."""
+    tags = list(dict.fromkeys(["#" + slug(nome).replace("-", ""), "#" + slug(UF_NOME[uf]).replace("-", "")]))
+    return " ".join(tags + ["#suacidade", "#orcamentopublico", "#dinheiropublico", "#prefeitura", "#transparencia"])
 
 
 def legendas(pasta, d, F, tem):
@@ -748,7 +825,7 @@ def legendas(pasta, d, F, tem):
     nome, ano = d["nome"], d["ano"]
     de_nome = ("do " if nome in DO else "de ") + nome
     txt = {f.id: " ".join(t[1] for t in f.trechos) for f in F}
-    tag = "#" + slug(nome).replace("-", "")
+    hs = hashtags(nome, d["uf"])
     linhas = [f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}? 🏙️", ""]
     for fid in ("b", "r", "c", "d", "e", "f", "g"):
         if fid in txt:
@@ -759,7 +836,7 @@ def legendas(pasta, d, F, tem):
                "🔎 Os números da sua cidade: orcamentobrasileiro.com.br", "",
                "📍 Segue a página para ver os números da sua cidade.", "",
                "Dinheiro público é de todos. A gente mostra para onde ele vai.", "",
-               f"{tag} #suacidade #orcamentopublico #dinheiropublico #prefeitura #transparencia"]
+               hs]
     # O Instagram recusa legenda com mais de 2.200 caracteres (Salvador, 12/12/2026: 2.289). Se passar, tira as frases
     # do fim do vídeo (prefeito, emendas, dívida), uma a uma; o vídeo continua com elas.
     for fid in ("g", "f", "e"):
@@ -773,10 +850,10 @@ def legendas(pasta, d, F, tem):
         raise SystemExit(f"legenda com {len(legenda)} caracteres; o Instagram aceita {LEGENDA_MAX}")
     (pasta / "legenda.txt").write_text(legenda + "\n")
     desc = (legenda.replace("📍 Segue a página para ver os números da sua cidade.", "📍 Se inscreve no canal para ver os números da sua cidade.")
-            .replace(tag + " #suacidade", "#Shorts " + tag + " #suacidade"))
+            .replace(hs, "#Shorts " + hs))
     (pasta / "youtube.json").write_text(json.dumps({
         "titulo": f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}?"[:100], "descricao": desc,
-        "tags": [nome, f"prefeitura {de_nome}", "orçamento público", "dinheiro público", "Sua Cidade"]}, ensure_ascii=False, indent=1))
+        "tags": list(dict.fromkeys([nome, f"prefeitura {de_nome}", UF_NOME[d["uf"]], "orçamento público", "dinheiro público", "Sua Cidade"]))}, ensure_ascii=False, indent=1))
 
 
 def audio(pasta, respiros=(("r", 1.0),)):

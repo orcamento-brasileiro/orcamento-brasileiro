@@ -8561,7 +8561,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4316758,RS,Santa Clara do Sul,camara,9932,True,True,fiorilli,correção,https://transparencia.santaclaradosul.rs.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://santaclaradosul.rs.leg.br/
 4316758,RS,Santa Clara do Sul,prefeitura,4363,True,True,fiorilli,correção,https://transparencia.santaclaradosul.rs.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.santaclaradosul.rs.gov.br/
 4316808,RS,Santa Cruz do Sul,camara,9952,False,False,sem-consulta,correção,https://www.camarasantacruz.rs.gov.br/ContasPublicas/index/termo:Quadro%20de%20Servidores,https://www.camarasantacruz.rs.gov.br/
-4316808,RS,Santa Cruz do Sul,prefeitura,4383,True,False,fora-do-ar,visita,https://portal.santacruz.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.santacruz.rs.gov.br/
+4316808,RS,Santa Cruz do Sul,prefeitura,4383,True,False,outra:admrh.inf.br,correção,https://portal.santacruz.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.santacruz.rs.gov.br/
 4316972,RS,Santa Margarida do Sul,camara,,,,outra:multi24h.com.br,correção,http://santamargaridadosul.multi24h.com.br/multi24/sistemas/transparencia/?entidade=2,https://www.camarasantamargaridadosul.rs.gov.br/home
 4316972,RS,Santa Margarida do Sul,prefeitura,,,,outra:multi24h.com.br,correção,https://santamargaridadosul.multi24h.com.br/multi24/sistemas/portal/,https://www.santamargaridadosul.rs.gov.br/
 4316907,RS,Santa Maria,camara,9998,True,True,outra:cidade360.cloud,correção,http://transparencia.camara-sm.rs.gov.br/PRONIMTB/index.asp?acao=4&item=5,https://camara-sm.rs.gov.br

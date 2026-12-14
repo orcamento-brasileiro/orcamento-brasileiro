@@ -1640,7 +1640,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3201506,ES,Colatina,camara,6870,True,False,agape,assinatura,https://camaracolatina.es.gov.br/transparencia/rh/servidores/?csrf_site_name=29391957e951050b8f8bc4adcc314182&comp_ano=2026&cargo=&secretaria=&regime=&vinculo=&situacao=&local_trabalho=&matricula=&nome=,https://camaracolatina.es.gov.br/
 3201506,ES,Colatina,prefeitura,1301,False,False,portaltp,endereço,https://colatina-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.colatina.es.gov.br/
 3201605,ES,Conceição da Barra,camara,6895,True,True,portaltp,endereço,https://cmconceicaodabarra-es.portaltp.com.br/consultas/pessoal.aspx,https://www.conceicaodabarra.es.leg.br/
-3201605,ES,Conceição da Barra,prefeitura,1326,True,True,outra:cr2.site,endereço,https://conceicaodabarra.cr2.site/portal-da-transparencia/despesas-com-pessoal/,https://conceicaodabarra.es.gov.br/
+3201605,ES,Conceição da Barra,prefeitura,1326,True,True,tcees,correção,https://dados.es.gov.br/dataset/area-tematica-pessoal,https://conceicaodabarra.es.gov.br/
 3201704,ES,Conceição do Castelo,camara,6905,True,True,portaltp,endereço,https://cmconceicaodocastelo-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.cmcc.es.gov.br/
 3201704,ES,Conceição do Castelo,prefeitura,1336,True,True,portaltp,endereço,https://conceicaodocastelo-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.conceicaodocastelo.es.gov.br/
 3201803,ES,Divino de São Lourenço,camara,7140,True,True,outra:camaramunicipaldsl.com.br,endereço,https://transparencia.camaramunicipaldsl.com.br/detalhes-folha-servidor.php?matricula=000019&ano=2026,https://camaramunicipaldsl.com.br/
@@ -1678,7 +1678,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3203007,ES,Iúna,camara,8020,True,True,portaltp,endereço,https://cmiuna-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://camaraiuna.es.gov.br/
 3203007,ES,Iúna,prefeitura,2451,True,True,portaltp,endereço,https://iuna-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|922FDC29EA73430C899543C5BBCBB9DE|2026|03|310962|01,https://iuna.es.gov.br/
 3203056,ES,Jaguaré,camara,8062,True,True,portaltp,endereço,https://cmjaguare-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.cmjaguare.es.gov.br/
-3203056,ES,Jaguaré,prefeitura,2493,True,True,sem-consulta,correção,https://transparencia.jaguare.es.gov.br/consultas/pessoal/planosCargosSalariosFuncionarios.aspx,https://www.jaguare.es.gov.br/
+3203056,ES,Jaguaré,prefeitura,2493,True,True,tcees,correção,https://dados.es.gov.br/dataset/area-tematica-pessoal,https://www.jaguare.es.gov.br/
 3203106,ES,Jerônimo Monteiro,camara,8142,True,True,portaltp,endereço,http://cmjeronimomonteiro-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://jeronimomonteiro.es.leg.br/
 3203106,ES,Jerônimo Monteiro,prefeitura,2573,True,True,portaltp,endereço,https://jeronimomonteiro-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.jeronimomonteiro.es.gov.br/
 3203130,ES,João Neiva,camara,8162,True,True,portaltp,endereço,https://cmjoaoneiva-es.portaltp.com.br/consultas/pessoal/servsecretarias.aspx,https://www.joaoneiva.es.leg.br/
@@ -1729,7 +1729,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3204559,ES,Santa Maria de Jetibá,prefeitura,4436,True,True,portaltp,endereço,https://santamariadejetiba-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://portal.pmsmj.es.gov.br/
 3204609,ES,Santa Teresa,camara,10078,True,True,portaltp,endereço,https://cmsantateresa-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.camarasantateresa.es.gov.br/
 3204609,ES,Santa Teresa,prefeitura,4509,True,True,portaltp,endereço,https://santateresa-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.santateresa.es.gov.br/
-3205002,ES,Serra,camara,10560,True,True,ipm,endereço,https://camaraserra.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.camaraserra.es.gov.br/
+3205002,ES,Serra,camara,10560,True,True,tcees,correção,https://dados.es.gov.br/dataset/area-tematica-pessoal,https://www.camaraserra.es.gov.br/
 3205002,ES,Serra,prefeitura,4991,True,True,transparenciaweb,correção,https://transparencia.serra.es.gov.br/Pessoal.Servidor.aspx?ctbUnidadeGestoraId=1&exercicio=2026&periodicidade=Mensal&periodo=tpJaneiro,https://www.serra.es.gov.br/
 3205010,ES,Sooretama,camara,10655,True,True,portaltp,endereço,https://cmsooretama-es.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|6D4F0092A76E4070BBE8535C14662BC9|2026|04|000335|01,https://www.camarasooretama.es.gov.br/
 3205010,ES,Sooretama,prefeitura,5086,True,True,portaltp,endereço,https://sooretama-es.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.sooretama.es.gov.br/

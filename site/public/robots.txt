@@ -1,0 +1,22 @@
+# Robôs de busca e de IA podem ler todas as páginas do site.
+#
+# Ficam de fora só os endereços com "?" (as buscas de contratos, de emendas,
+# o comparar, o explorador). Essas páginas são montadas no navegador a partir
+# do endereço: o HTML é o mesmo para qualquer busca, e cada empresa, autor ou
+# cidade vira um endereço novo, então os robôs nunca terminavam de visitá-las
+# (em nov–dez/2026, mais de meio milhão de acessos de robôs só nelas).
+# A página de cada busca sem "?" continua aberta.
+#
+# /npm/ não existe aqui: são robôs que pedem imports de bibliotecas no
+# endereço errado.
+
+User-agent: *
+Disallow: /*?
+Disallow: /contratos?
+Disallow: /contratos/?
+Disallow: /emendas/buscar?
+Disallow: /emendas/buscar/?
+Disallow: /comparar?
+Disallow: /comparar/?
+Disallow: /npm/
+Disallow: /api/

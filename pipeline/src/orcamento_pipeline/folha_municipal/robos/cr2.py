@@ -177,14 +177,24 @@ def layout(http: Http, link: str, orgao: dict, meses: int):
     regs = []
     for (ano, mes), tid in sorted(por_mes.items(), reverse=True)[:meses]:
         cargos = _json(http, f"{LAYOUT}/cargos/?{_q(entidade=ent['id'], transparencia=tid, page_size=5000)}")["results"]
-        for c in cargos:
-            if not mandato(c.get("descricao") or ""):
-                continue
-            url = f"{LAYOUT}/resumoservidores/?{_q(entidade=ent['id'], transparencia=tid, cargo=c['codigo'], page=1, page_size=200)}"
+        pedidos = [({"cargo": c["codigo"]}, c["descricao"]) for c in cargos if mandato(c.get("descricao") or "")]
+        if not pedidos:
+            # A lista de cargos pode não ter os de mandato, que estão na folha (Prefeitura de Itaituba/PA, 14/12/2026:
+            # "PREFEITO MUNICIPAL" e "VICE PREFEITO", vínculo AGENTE POLITICO, fora dos 178 cargos). Então busca pelo
+            # texto (`search` procura em nome, cargo e lotação) e fica só com quem tem cargo de mandato.
+            pedidos = [({"search": t}, "") for t in ("PREFEIT", "VEREAD")]
+        vistos = set()
+        for ped, descricao in pedidos:
+            url = f"{LAYOUT}/resumoservidores/?{_q(entidade=ent['id'], transparencia=tid, **ped, page=1, page_size=200)}"
             while url:
                 r = _json(http, url)
                 for p in r["results"]:
-                    regs.append({"nome": p.get("nome"), "cargo": p.get("cargo") or c["descricao"],
+                    if "search" in ped and not mandato(p.get("cargo") or ""):
+                        continue
+                    if p.get("id") is not None and p["id"] in vistos:
+                        continue
+                    vistos.add(p.get("id"))
+                    regs.append({"nome": p.get("nome"), "cargo": p.get("cargo") or descricao,
                                  "competencia": f"{ano}-{mes:02d}", "bruto": _num(p.get("total_proventos")),
                                  "liquido": _num(p.get("liquido")), "situacao": p.get("situacao_funcional") or ""})
                 url = r.get("next")

@@ -297,13 +297,17 @@ def _cnt_frl(ng: NucleoGov, meses: int, modulo: str, ult: dict):
 
 def achar_modulo(ng: NucleoGov) -> tuple[str, object]:
     """Qual módulo de folha tem dados neste portal: (nome, o que a pergunta devolveu)."""
+    # O Fiorilli vai numa segunda pergunta, só se os outros não tiverem folha: em Tangará da Serra/MT (14/12/2026) o
+    # `servidores_frl/listar` não responde (a chamada fica parada até o tempo esgotar) e levava junto a pergunta
+    # inteira, embora a folha esteja no servidores_cnt.
     r = ng.varios({"mg": {"acao": "megasoft/cargos"},
                    "cnt": {"acao": "servidores_cnt/listar", "limit": "0, 1"},
-                   "frl": {"acao": "servidores_frl/listar", "limit": "0, 1"},
                    "sg": {"acao": "sgservidores/listar", "limit": "0, 1"}})
     if isinstance(r.get("mg"), list) and r["mg"]:
         return "megasoft", r["mg"]
     for chave, modulo in (("cnt", "servidores_cnt"), ("frl", "servidores_frl"), ("sg", "sgservidores")):
+        if chave == "frl":  # a mesma ordem de antes: cnt, frl, sg
+            r["frl"] = ng.um("servidores_frl/listar", limit="0, 1")
         x = r.get(chave)
         if isinstance(x, dict) and int(x.get("total") or 0) > 0:
             return modulo, x

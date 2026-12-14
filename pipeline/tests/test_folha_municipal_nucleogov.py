@@ -196,6 +196,16 @@ class ServidoresCnt(unittest.TestCase):
         self.assertEqual({x.mandato for x in linhas}, {"vereador"})
         self.assertTrue(linhas[0].fonte.endswith("/servidores_cnt"))
 
+    def test_fiorilli_parado_nao_atrapalha(self):
+        # Tangará da Serra/MT (14/12/2026): o servidores_frl/listar fica parado até o tempo esgotar.
+        def parado(p):
+            if p["acao"] == "servidores_frl/listar":
+                raise ConnectionError("The read operation timed out")
+            return cnt(p)
+        (linhas, resumo), http = roda(parado, meses=1, orgao={**ORGAO, "orgao": "camara"})
+        self.assertEqual(resumo["consulta"], "servidores_cnt")
+        self.assertEqual(len(linhas), 2)
+
     def test_paginacao(self):
         velho = ng.PAGINA
         ng.PAGINA = 1

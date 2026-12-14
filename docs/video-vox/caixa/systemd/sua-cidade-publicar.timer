@@ -1,0 +1,13 @@
+[Unit]
+Description=Sua Cidade: publica às 8h, 11h, 13h30, 16h e 19h de Brasília
+
+[Timer]
+OnCalendar=*-*-* 08:00 America/Sao_Paulo
+OnCalendar=*-*-* 11:00 America/Sao_Paulo
+OnCalendar=*-*-* 13:30 America/Sao_Paulo
+OnCalendar=*-*-* 16:00 America/Sao_Paulo
+OnCalendar=*-*-* 19:00 America/Sao_Paulo
+Persistent=false
+
+[Install]
+WantedBy=timers.target

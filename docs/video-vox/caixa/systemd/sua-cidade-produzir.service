@@ -1,0 +1,11 @@
+[Unit]
+Description=Sua Cidade: produz os vídeos do dia (Orçamento Brasileiro)
+After=network-online.target
+[Service]
+Type=oneshot
+User=claude
+Environment=HOME=/home/claude
+Environment=META=25 MAX=8
+ExecStart=/home/claude/work/sua-cidade/codigo/agente/dia.sh
+TimeoutStartSec=12h
+Nice=10

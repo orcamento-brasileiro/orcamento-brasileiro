@@ -1,0 +1,10 @@
+[Unit]
+Description=Sua Cidade: publica no YouTube o mais antigo já postado no Instagram (yt-fila, 5 por dia: cota da API)
+After=network-online.target
+[Service]
+Type=oneshot
+User=claude
+Environment=HOME=/home/claude
+Environment=MODO=yt
+ExecStart=/home/claude/work/sua-cidade/codigo/agente/publicar.sh
+TimeoutStartSec=1h

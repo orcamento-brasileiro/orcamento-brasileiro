@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepara os vídeos do dia: baixa os dados do site e produz cidades, das maiores para as menores, até haver
-# $META vídeos prontos esperando publicação. Rodado pelo timer sua-cidade-produzir (04:00 de Brasília).
+# $META vídeos prontos esperando publicação. Rodado pelo timer sua-cidade-produzir, de hora em hora desde 15/12
+# (META=25 MAX=8 no serviço: 8 cidades × ~75 min cabem nas 12 h do serviço; a rodada seguinte continua).
 # Desde 11/12/2026 produz no estilo Vox (codigo/vox/produzir_vox.sh, o molde de docs/video-vox); o antigo fica em
 # codigo/agente/produzir.sh (PRODUZIR=$C/agente/produzir.sh SAIDAS=$RAIZ/cidades para voltar a ele).
 set -uo pipefail
@@ -18,6 +19,7 @@ mkdir -p "$RAIZ/logs" "$RAIZ/prontos" "$SAIDAS"
 LOG=$RAIZ/logs/dia-$(date +%F).log
 exec >> "$LOG" 2>&1
 echo "=== $(date -Is)"
+HORA0=$(TZ=America/Sao_Paulo date +%H)  # a hora em que esta rodada começou (o resumo sai só na da madrugada)
 [ -e "$RAIZ/PAUSADO" ] && { echo "pausado"; exit 0; }
 # um lote por vez: o timer da madrugada e um lote extra (META=12 …) não podem pegar a mesma cidade
 exec 9>"$RAIZ/.dia.lock"
@@ -74,7 +76,9 @@ $IBGE $(basename "$W"): $s $motivo"
 done
 
 prontos=$(ls -1 "$RAIZ/prontos" 2>/dev/null | tr '\n' ' ')
-"$MAIL" send "Sua Cidade: vídeos de $(date +%d/%m)" "Prontos para hoje (8h, 12h30 e 19h): ${prontos:-nenhum}
+# desde 15/12 roda de hora em hora (20 por dia no Instagram): o resumo sai só na rodada da madrugada
+[ "$HORA0" = 00 ] || exit 0
+"$MAIL" send "Sua Cidade: vídeos de $(date +%d/%m)" "Prontos na fila do Instagram: ${prontos:-nenhum}
 Feito nesta madrugada:${resumo:- nada}
 
 Log: $LOG

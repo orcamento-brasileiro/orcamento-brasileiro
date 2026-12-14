@@ -17,6 +17,8 @@ from urllib.request import Request, urlopen
 from . import comum
 
 UFS = ("PR", "RS", "MG")
+# A API de pessoal é a mesma em todo portal da IPM; o cadastro pode ser lido nos outros estados, um município por vez.
+UFS_CADASTRO = UFS + ("SC", "SP", "ES", "BA")
 ROTA = "/api/transparencia-pessoal-funcionarios"
 CHAVE = ["uf", "ibge", "municipio", "orgao"]
 CAMPOS = CHAVE + ["entidade", "mandato", "nome", "cargo", "salario_base", "fonte", "consultado_em"]
@@ -202,7 +204,7 @@ def juntar_municipios(pasta):
     return saidas
 
 
-def coletar(ufs, paralelo):
+def coletar(ufs, paralelo, municipios=None):
     if paralelo < 1:
         raise ValueError("--paralelo precisa ser positivo")
     hoje = date.today().isoformat()
@@ -210,7 +212,7 @@ def coletar(ufs, paralelo):
     situacoes = pasta / "estado.csv"
     grupos = defaultdict(dict)
     for o in comum.ler_csv(comum.ORGAOS):
-        if o["uf"] in ufs and o["empresa"] == "ipm":
+        if o["uf"] in ufs and o["empresa"] == "ipm" and (not municipios or o["municipio"] in municipios):
             grupos[o["ibge"]][o["orgao"]] = o
 
     with comum.trava_gravacao(pasta, ".lock"), ThreadPoolExecutor(paralelo) as ex:

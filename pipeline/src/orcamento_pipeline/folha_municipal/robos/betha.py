@@ -23,7 +23,7 @@ import re
 import time
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, mandato
+from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
 
 OAUTH = ("https://plataforma-oauth.betha.cloud/auth/oauth2/authorize?client_id=91a97459-f1d8-4b29-b5fa-2e51d1692623"
          "&response_type=token&redirect_uri=https%3A%2F%2Ftransparencia.betha.cloud%2Fauth-callback.html"
@@ -81,6 +81,11 @@ class Betha:
         c = {"cargo": acha(r"^cargo", r"^cargo"), "nome": acha(r"^nome(Servidor)?$", r"^nome"),
              "bruto": acha(r"bruta", r"bruta"), "liquido": acha(r"l[ií]quida", r"l[ií]quida"),
              "competencia": acha(r"^competencia$", r"compet[eê]ncia"), "situacao": acha(r"^situacao$")}
+        if not c["cargo"]:
+            # Sem cargo, o vínculo pode trazer o mandato: "Agentes Políticos Legislativo" e "Agentes Políticos Legis
+            # Pres" (Câmara de Ribeirão das Neves, consulta 61541, 14/12/2026). Só vale se o vínculo for de mandato.
+            c["cargo"] = acha(r"^vinculo", r"^v[ií]nculo")
+            c["cargo_do_vinculo"] = bool(c["cargo"])
         # há consultas só com o líquido (Câmara de Guarulhos, Engenheiro Paulo de Frontin): valem, sem o bruto
         return c if c["cargo"] and (c["bruto"] or c["liquido"]) and c["competencia"] else None
 
@@ -99,14 +104,24 @@ class Betha:
                 candidatos.append((nota, c["id"]))
         if do_link and do_link not in {cid for _, cid in candidatos}:
             candidatos.append((9, do_link))  # fora do menu: talvez apagada
-        vistos = set()
+        vistos, pelo_vinculo = set(), []
         for _, cid in sorted(candidatos):
             if cid in vistos:
                 continue
             vistos.add(cid)
             campos = self.campos(portal, cid)
+            if campos and campos.get("cargo_do_vinculo"):
+                pelo_vinculo.append((cid, campos))  # só se nenhuma consulta com cargo servir
+                continue
             try:
                 if campos and self.valores(portal, cid, campos["competencia"]):
+                    return cid, campos
+            except ConnectionError:
+                continue
+        for cid, campos in pelo_vinculo:
+            try:
+                if self.valores(portal, cid, campos["competencia"]) and \
+                        any(mandato(v) for v in self.valores(portal, cid, campos["cargo"])):
                     return cid, campos
             except ConnectionError:
                 continue
@@ -150,6 +165,14 @@ def consultas_do_menu(grupos) -> list[dict]:
         out += g.get("consultas") or []
         out += consultas_do_menu(g.get("subMenus"))
     return out
+
+
+def cargo_do_vinculo(vinculo: str, m: str) -> str:
+    """O cargo gravado quando ele vem do vínculo: "Agentes Políticos Legislativo" vira "VEREADOR" e "Agentes Políticos
+    Legis Pres" vira "PRESIDENTE DA CAMARA" (o site acha o presidente por "PRESID" no cargo)."""
+    if m == "vereador":
+        return "PRESIDENTE DA CAMARA" if re.search(r"\bPRES", sem_acento(vinculo)) else "VEREADOR"
+    return {"prefeito": "PREFEITO", "vice-prefeito": "VICE-PREFEITO"}.get(m, vinculo)
 
 
 def _mes(competencia: str) -> tuple[int, int] | None:
@@ -211,6 +234,8 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
             m = mandato(cargo)
             if not m:
                 continue
+            if c.get("cargo_do_vinculo"):
+                cargo = cargo_do_vinculo(cargo, m)
             achados.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="betha", mandato=m,

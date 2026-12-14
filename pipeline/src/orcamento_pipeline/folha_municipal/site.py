@@ -32,6 +32,7 @@ RESUMO = RAIZ / "site" / "public" / "data" / "indicadores" / "folha-municipal.js
 REFERENCIA = PASTA_REF / "site.json"
 TETO = 46366.19      # salário de ministro do STF desde fev/2025 (Lei 14.520/2023): o teto do funcionalismo
 MINIMO = 1500.0      # abaixo disso, o valor típico de um eleito é erro de leitura
+CADASTRO = "ipm-cadastro"  # salário-base do cadastro de pessoal da IPM, para órgão sem folha (ipm_cadastro.py)
 FONTE = ("Folha de pagamento publicada por cada prefeitura e Câmara no portal de transparência, lida pelo "
          "Orçamento Brasileiro (pipeline/…/folha_municipal)")
 
@@ -179,7 +180,15 @@ def resumir() -> dict:
             grupos[(r["ibge"], r["orgao"])].append(r)
     mun: dict[str, dict] = {}
     for (ibge, orgao), linhas in grupos.items():
+        # O salário-base do cadastro da IPM (ipm_cadastro.py) só vale para o órgão sem folha: com folha, fica a folha.
+        folha = [r for r in linhas if r["empresa"] != CADASTRO]
+        linhas = folha or linhas
         feito = (_prefeitura if orgao == "prefeitura" else _camara)(linhas, meses, links.get((ibge, orgao), ""))
+        if feito and not folha:
+            # Uma observação do cadastro, não a folha do mês: a página diz isso na fonte.
+            feito["base"] = max(r["coletado_em"][:10] for r in linhas)
+            feito["link"] = linhas[0]["fonte"].replace("/api/transparencia-pessoal-funcionarios",
+                                                       "/transparencia/item/api-de-dados-abertos-de-pessoal")
         if feito:
             mun.setdefault(ibge, {})["p" if orgao == "prefeitura" else "c"] = feito
     versao = json.loads(ESPELHO.read_text())["versao"] if ESPELHO.exists() else None

@@ -72,6 +72,12 @@ class TestApp(unittest.TestCase):
         self.assertEqual(syssolution.endereco(LINK), "https://app.restinga.sp.gov.br/transparencia/010000/")
         self.assertEqual(syssolution.endereco("http://186.249.47.20/transparencia/020000/#/transparencia/portal"),
                          "http://186.249.47.20/transparencia/020000/")
+        # Franca (Eddydata): a entidade vem antes de /transparencia/
+        self.assertEqual(syssolution.endereco("https://eddydata.franca.sp.gov.br/010000/transparencia/"),
+                         "https://eddydata.franca.sp.gov.br/010000/transparencia/")
+        self.assertEqual(syssolution.endereco("https://eddydata.franca.sp.gov.br/010000/transparencia/#/transparencia/"
+                                              "folha-pagamento/pesquisa/1/11/2026/FOLHA"),
+                         "https://eddydata.franca.sp.gov.br/010000/transparencia/")
         with self.assertRaises(SemConsulta):
             syssolution.endereco("https://cmaracai.mg.gov.br/")
 

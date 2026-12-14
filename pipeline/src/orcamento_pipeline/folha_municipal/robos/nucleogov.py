@@ -253,6 +253,12 @@ def _cnt_frl(ng: NucleoGov, meses: int, modulo: str, ult: dict):
     if modulo in ("servidores_frl", "sgservidores"):  # a lista de cargos dá o id exato de cada cargo de mandato
         lista = ng.um("servidores_frl/listarCargos" if modulo == "servidores_frl" else "sgservidores/cargos") or []
         termos = sorted({c.get("id") for c in lista if isinstance(c, dict) and eleito(c.get("valor") or "")})
+        if modulo == "servidores_frl":
+            # o Fiorilli busca por trecho: "PREFEITO " (com espaço no fim, Senador Canedo) só acha "Vice Prefeito ",
+            # e o prefeito ("Prefeito") fica de fora. Sem o espaço, o trecho acha os dois (o resto sai no eleito()).
+            # E a lista pode não ter o cargo que está na folha (Câmara de Santa Helena de Goiás: 15 cargos, sem
+            # VEREADOR, e a folha tem VEREADOR): soma os trechos de sempre.
+            termos = sorted(({(t or "").strip() for t in termos} | set(BUSCA_CARGOS)) - {""})
     else:
         termos = BUSCA_CARGOS  # busca por trecho do nome do cargo
     um = ult.get("ultimoMes") or {}

@@ -60,12 +60,21 @@ class TestVitoria(unittest.TestCase):
         self.assertIn("periodo=tpNovembro", linhas[0].fonte)
         self.assertTrue(all(x.empresa == "vitoria" for x in linhas))
 
-    def test_vice_que_assume_continua_vice_pelo_tse(self):
-        folhas = {(2026, 11): [servidor("CRISTHINE SAMORINI", "PREFEITO", 19217.12, 14176.91)]}
+    def test_vice_que_assume_vira_prefeito_pelo_cargo_do_mes(self):
+        """Cristhine Samorini, vice eleita: 03/2026 vice, 04/2026 secretária (vale o TSE), 05/2026 em diante prefeita."""
+        folhas = {(2026, 11): [servidor("CRISTHINE SAMORINI", "PREFEITO", 19217.12, 14176.91, "CARGO ELETIVO")],
+                  (2026, 4): [servidor("CRISTHINE SAMORINI",
+                                       "Secretário Municipal de Desenvolvimento da Cidade e Habitação",
+                                       20824.98, 13949.36, "CARGO ELETIVO")],
+                  (2026, 3): [servidor("CRISTHINE SAMORINI", "VICE PREFEITO", 16676.6, 12335.04, "CARGO ELETIVO")]}
+        folhas |= {(2026, m): [servidor("BELTRANO", "AGENTE ADMINISTRATIVO", 2315.25, 1991.11)] for m in range(5, 11)}
         with mock.patch.object(vt, "eleitos_2024", return_value=ELEITOS):
-            linhas, _ = vt.coletar(ORGAO, 1, portal=PortalFalso(folhas), hoje=date(2026, 12, 14))
-        self.assertEqual([(x.nome, x.mandato, x.cargo, x.bruto, x.liquido) for x in linhas],
-                         [("CRISTHINE SAMORINI", "vice-prefeito", "PREFEITO", 19217.12, 14176.91)])
+            linhas, _ = vt.coletar(ORGAO, 9, portal=PortalFalso(folhas), hoje=date(2026, 12, 14))
+        self.assertEqual([(x.competencia, x.mandato, x.cargo, x.bruto) for x in linhas],
+                         [("2026-11", "prefeito", "PREFEITO", 19217.12),
+                          ("2026-04", "vice-prefeito",
+                           "Secretário Municipal de Desenvolvimento da Cidade e Habitação", 20824.98),
+                          ("2026-03", "vice-prefeito", "VICE PREFEITO", 16676.6)])
 
     def test_escolhe_a_linha_do_mandato_quando_o_nome_se_repete(self):
         folhas = {(2026, 11): [

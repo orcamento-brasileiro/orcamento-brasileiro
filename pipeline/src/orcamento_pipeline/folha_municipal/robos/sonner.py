@@ -34,7 +34,8 @@ O visualiza e a listagem também vão pela API do Angular; se responderem 403 co
 robô resolve o reCAPTCHA v2 no CapSolver e repete com `X-Recaptcha-Token`, igual ao caminho da folha sintética.
 
 Para cada mês publicado (até `meses`), o robô lista as folhas (`POST .../folhas`) e gera as folhas de pagamento
-normal (`FN`) e de agentes políticos (`AP`), que é onde estão prefeito, vice e vereadores; a consulta pede o
+normal (`FN`) e de agentes políticos (`AP`), que é onde estão prefeito, vice e vereadores (sem elas, as folhas
+mensais pelo nome, como a `FM` "Folha de Pagto NORMAL" da Câmara de Uberlândia); a consulta pede o
 vínculo "Agente Político" (`vinculo: ["3"]`) para baixar só os eleitos e, se a folha não trouxer nenhum eleito,
 repete uma vez sem filtro (portais que classificam o eleito em outro vínculo). O PDF é lido com `pdfplumber` e as
 linhas passam por `comum.mandato`; o CPF nunca é lido (o relatório não o traz). Se a folha sintética não existir
@@ -310,7 +311,8 @@ def _capsolver(base: str) -> str:
 
 # A folha normal (FN) e a de agentes políticos (AP) são as que trazem prefeito, vice e vereadores.
 _FOLHAS_PADRAO = ("FN", "AP")
-_NOME_FOLHA = ("FOLHA DE PAGAMENTO", "FOLHA NORMAL", "AGENTE POLITICO", "VEREADOR", "SUBSIDIO")
+# Sem FN/AP, vale o nome. A Câmara de Uberlândia usa o tipo `FM` com o nome "Folha de Pagto NORMAL NOVEMBRO 2026".
+_NOME_FOLHA = ("FOLHA DE PAGAMENTO", "FOLHA DE PAGTO", "FOLHA NORMAL", "AGENTE POLITICO", "VEREADOR", "SUBSIDIO")
 _FOLHA_NAO_PRINCIPAL = ("FERIAS", "RESCIS", "DECIMO", "13", "VALE", "AUXILIO", "SAUDE", "ALIMENTA", "DIARIA",
                         "ADIANTAMENTO", "EXONERA", "ESTAGI", "SUPLEMENTAR", "AUTONOMO", "COMPLEMENTAR", "PARCELA")
 _CAMARA = re.compile(r"CAMARA MUNICIPAL|\bVEREADOR|\bEDIL\b")
@@ -358,8 +360,9 @@ def _gerar(sess: _Sessao, item: dict, folha: dict, filtrado: bool) -> bytes | No
 
 
 # Uma linha de servidor: matrícula opcional, nome, e os cinco valores (Outros, Patronal, Proventos, Descontos,
-# Líquido). Sem matrícula (algumas folhas não a mostram), o nome começa a linha; algumas folhas mascaram a
-# matrícula com asteriscos (Amparo: "0099*** NOME") — o prefixo não faz parte do nome.
+# Líquido) ou só três (Proventos, Descontos, Líquido: Câmara de Uberlândia). Sem matrícula (algumas folhas não a
+# mostram), o nome começa a linha; algumas folhas mascaram a matrícula com asteriscos (Amparo: "0099*** NOME") — o
+# prefixo não faz parte do nome.
 _REC = re.compile(r"^(?:[\d.*/-]{2,}\s+)?(.+?)\s+R\$")
 _VALOR = re.compile(r"R\$\s*(-?[\d.]+,\d{2})")
 
@@ -395,11 +398,6 @@ def _ler_pdf(pdf: bytes, folha: dict, orgao: dict, base: str, item_id: str) -> t
     """Os eleitos do PDF e se o relatório trouxe algum servidor (para saber se o filtro de vínculo funcionou)."""
     import pdfplumber
 
-    competencia = f"{folha['ano']}-{folha['mes']:02d}"
-    ap = str(folha.get("tipoFolha") or "").upper() == "AP" or any(
-        k in sem_acento(folha.get("nomeFolha") or "") for k in ("VEREADOR", "AGENTE POLITICO", "SUBSIDIO"))
-    fonte = f"{base}/portal/transparencia/(inline:item/{item_id})"
-    hoje = date.today().isoformat()
     linhas: list[str] = []
     try:
         with pdfplumber.open(io.BytesIO(pdf)) as doc:
@@ -407,11 +405,21 @@ def _ler_pdf(pdf: bytes, folha: dict, orgao: dict, base: str, item_id: str) -> t
                 linhas += (pagina.extract_text() or "").splitlines()
     except Exception:   # um PDF truncado não pode derrubar a coleta dos outros meses
         return [], False
+    return _ler_linhas(linhas, folha, orgao, base, item_id)
+
+
+def _ler_linhas(linhas: list[str], folha: dict, orgao: dict, base: str, item_id: str) -> tuple[list[Linha], bool]:
+    """Os eleitos das linhas de texto do PDF da folha sintética (ver `_ler_pdf`)."""
+    competencia = f"{folha['ano']}-{folha['mes']:02d}"
+    ap = str(folha.get("tipoFolha") or "").upper() == "AP" or any(
+        k in sem_acento(folha.get("nomeFolha") or "") for k in ("VEREADOR", "AGENTE POLITICO", "SUBSIDIO"))
+    fonte = f"{base}/portal/transparencia/(inline:item/{item_id})"
+    hoje = date.today().isoformat()
     out, tem_servidor = [], False
     for i, linha in enumerate(linhas):
         m = _REC.match(linha)
         valores = _VALOR.findall(linha)
-        if not m or _total(m.group(1)) or len(valores) < 5:
+        if not m or _total(m.group(1)) or len(valores) < 5 and len(valores) != 3:
             continue
         tem_servidor = True
         nome = " ".join(m.group(1).split())
@@ -421,9 +429,12 @@ def _ler_pdf(pdf: bytes, folha: dict, orgao: dict, base: str, item_id: str) -> t
             eleito = "vereador"
         if not eleito:
             continue
-        patronal, proventos, liquido = _num(valores[1]), _num(valores[2]), _num(valores[4])
-        # Nas folhas de agentes políticos o subsídio às vezes sai na coluna "Patronal".
-        bruto = proventos if proventos else patronal
+        if len(valores) >= 5:
+            patronal, proventos, liquido = _num(valores[1]), _num(valores[2]), _num(valores[4])
+            # Nas folhas de agentes políticos o subsídio às vezes sai na coluna "Patronal".
+            bruto = proventos if proventos else patronal
+        else:
+            bruto, liquido = _num(valores[0]), _num(valores[2])
         out.append(Linha(
             ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
             municipio=orgao["municipio"], orgao=orgao["orgao"],

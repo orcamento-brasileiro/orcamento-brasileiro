@@ -212,7 +212,54 @@ class Fiorilli(unittest.TestCase):
         self.assertEqual(resumo["ultimo_mes"], "2026-01")
         self.assertEqual([(x.competencia, x.bruto) for x in linhas], [("2026-01", 31681.47), ("2025-12", 31681.47)])
         termos = {p.get("cargo") for ps in http.pedidos for p in ps.values() if p["acao"] == "servidores_frl/listar"}
-        self.assertEqual(termos, {None, "PREFEITO MUNICIPAL"})
+        self.assertEqual(termos, {None, "PREFEITO MUNICIPAL", *ng.BUSCA_CARGOS})
+
+    def test_cargo_com_espaco_no_fim_acha_o_prefeito(self):
+        """Senador Canedo: a lista traz "PREFEITO " e "Vice Prefeito "; a folha diz "Prefeito" (busca por trecho)."""
+        folha = [{"matricula": "1", "nome": "FERNANDO", "cargo": "Prefeito", "tipo_folha": "Folha Mensal",
+                  "total_proventos": "29.192,80", "total_liquido": "14.623,37", "vinculo": "29 - SENAPREV"},
+                 {"matricula": "2", "nome": "VICE", "cargo": "Vice Prefeito ", "tipo_folha": "Folha Mensal",
+                  "total_proventos": "20.852,00", "total_liquido": "15.000,00"},
+                 {"matricula": "3", "nome": "CHEFE", "cargo": "Chefe de Gabinete do Prefeito",
+                  "tipo_folha": "Folha Mensal", "total_proventos": "9.000,00", "total_liquido": "7.000,00"}]
+
+        def canedo(p):
+            acao = p["acao"]
+            if acao == "servidores_frl/listarCargos":
+                return [{"id": "PREFEITO ", "valor": "PREFEITO "}, {"id": "Vice Prefeito ", "valor": "Vice Prefeito "},
+                        {"id": "PREFEITO MUNICIPAL", "valor": "PREFEITO MUNICIPAL"},
+                        {"id": "VICE-PREFEITO", "valor": "VICE-PREFEITO"}]
+            if acao == "servidores_frl/listar" and "cargo" in p:
+                d = [x for x in folha if p["cargo"].lower() in x["cargo"].lower()]
+                return {"dados": d, "total": len(d), "ultimoMes": {"ano": p["ano"], "mes": p["mes"]}}
+            if acao == "servidores_frl/listar":
+                return {"dados": [{}], "total": 300, "ultimoMes": {"ano": "2026", "mes": "11"}}
+            return frl(p)
+
+        (linhas, _), http = roda(canedo, meses=1)
+        self.assertEqual(sorted((x.mandato, x.nome, x.bruto) for x in linhas),
+                         [("prefeito", "FERNANDO", 29192.8), ("vice-prefeito", "VICE", 20852.0)])
+        termos = {p.get("cargo") for ps in http.pedidos for p in ps.values() if p["acao"] == "servidores_frl/listar"}
+        self.assertEqual(termos, {None, "PREFEITO", "Vice Prefeito", "PREFEITO MUNICIPAL", "VICE-PREFEITO", *ng.BUSCA_CARGOS})
+
+
+    def test_lista_de_cargos_sem_vereador(self):
+        """Câmara de Santa Helena de Goiás: listarCargos não traz VEREADOR, mas a folha traz."""
+        def shego(p):
+            acao = p["acao"]
+            if acao == "servidores_frl/listarCargos":
+                return [{"id": "ASSESSOR PARLAMENTAR", "valor": "ASSESSOR PARLAMENTAR"}]
+            if acao == "servidores_frl/listar" and "cargo" in p:
+                folha = [{"matricula": "9", "nome": "ANA", "cargo": "VEREADOR", "tipo_folha": "Folha Mensal",
+                          "total_proventos": "8.000,00", "total_liquido": "6.500,00"},
+                         {"matricula": "8", "nome": "BIA", "cargo": "ASSESSOR PARLAMENTAR",
+                          "tipo_folha": "Folha Mensal", "total_proventos": "3.000,00", "total_liquido": "2.500,00"}]
+                d = [x for x in folha if p["cargo"].lower() in x["cargo"].lower()]
+                return {"dados": d, "total": len(d), "ultimoMes": {"ano": p["ano"], "mes": p["mes"]}}
+            return frl(p)
+
+        (linhas, _), _ = roda(shego, meses=1, orgao={**ORGAO, "orgao": "camara"})
+        self.assertEqual([(x.mandato, x.nome, x.bruto) for x in linhas], [("vereador", "ANA", 8000.0)])
 
 
 class SgServidores(unittest.TestCase):

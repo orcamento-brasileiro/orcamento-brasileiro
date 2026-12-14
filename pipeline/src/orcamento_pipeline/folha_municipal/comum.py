@@ -100,14 +100,17 @@ def sem_acento(s: str) -> str:
 # "CHEFE DE GABINETE DO PREFEITO" nem "ASSESSOR DE VEREADOR", em que o mandato vem depois de outra palavra.
 _VICE = re.compile(r"^\s*VICE[\s\-_.]*PREFEIT[OA]\b")
 _PREFEITO = re.compile(r"^\s*PREFEIT[OA]\b")
-_VEREADOR = re.compile(r"^\s*(VEREADOR(A|ES|AS)?|EDIL)\b|^\s*PRESIDENTE\s+(DA\s+)?CAMARA\b|^\s*AGENTE\s+POLITICO\b.*VEREAD")
+_VEREADOR = re.compile(r"^\s*(VEREADOR(A|ES|AS)?|EDIL)\b|^\s*PRESIDENTE\s+(DA\s+)?CAMARA\b|^\s*PRESIDENTE\s+VEREADORA?\b"
+                       r"|^\s*AGENTE\s+POLITICO\b.*VEREAD|^\s*AGENTES?\s+POLITICOS?\s+(DO\s+)?LEGIS")
+# Prefixo de grupo antes do mandato: "CC-PREFEITO" (Itu), "Subsidio/Vereadores" (Guarapuava, cadastro da IPM).
+_PREFIXO = re.compile(r"^\s*(?:CC|SUBSIDIOS?)\s*[-/]\s*(?=[A-Z])")
 # Muitos sistemas de folha põem o código do cargo antes do nome: "1 - PREFEITO MUNICIPAL", "27-11-PREFEITO(A)",
 # "4800 - PREFEITO", "2-1246 - VICE-PREFEITO", "71  PREFEITO". Só números e traços saem; "4-CC 02 - SUB-PREFEITO" fica.
 _CODIGO = re.compile(r"^\s*\d[\d./]*(?:\s*[-\u2013]\s*\d[\d./]*)*\s*[-\u2013]?\s*(?=[A-Z])")
 
 
 def mandato(cargo: str) -> str | None:
-    c = _CODIGO.sub("", sem_acento(cargo), count=1)
+    c = _PREFIXO.sub("", _CODIGO.sub("", sem_acento(cargo), count=1), count=1)
     if _VICE.search(c):
         return "vice-prefeito"
     if _PREFEITO.search(c):

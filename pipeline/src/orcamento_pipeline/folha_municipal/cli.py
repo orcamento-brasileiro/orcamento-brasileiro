@@ -8,7 +8,7 @@ from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from . import comum, elotech_servidores, ipm_brightdata, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, pendentes, publicar, robos
+from . import comum, elotech_servidores, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, pendentes, publicar, robos
 from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
                     ler_csv, ler_estado)
 
@@ -160,8 +160,10 @@ def main() -> None:
     im.add_argument("--fonte", required=True, help="URL pública do relatório exportado")
     sub.add_parser("ipm-juntar-eleitos", help="reúne a folha mensal dos eleitos no recorte de PR, RS e MG")
     ib = sub.add_parser("ipm-salario-base", help="salário-base vigente de servidores e eleitos na API de pessoal da IPM")
-    ib.add_argument("--uf", nargs="+", choices=ipm_salario_base.UFS, default=ipm_salario_base.UFS)
+    ib.add_argument("--uf", nargs="+", choices=ipm_salario_base.UFS_CADASTRO, default=ipm_salario_base.UFS)
+    ib.add_argument("--municipio", nargs="*", help="só estes municípios (nome como no orgaos.csv)")
     ib.add_argument("--paralelo", type=int, default=6)
+    sub.add_parser("ipm-cadastro", help="leva o salário-base do cadastro da IPM aos órgãos sem folha coletada")
     e = sub.add_parser("estado", help="situação dos órgãos")
     e.add_argument("--uf", nargs="*")
     sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
@@ -188,8 +190,10 @@ def main() -> None:
         with comum.trava_gravacao(comum.PASTA_DADOS, ".ipm.lock"):
             print(ipm_exportacao.juntar_eleitos())
     elif a.cmd == "ipm-salario-base":
-        for caminho in ipm_salario_base.coletar(ufs, a.paralelo):
+        for caminho in ipm_salario_base.coletar(ufs, a.paralelo, set(a.municipio) if a.municipio else None):
             print(caminho)
+    elif a.cmd == "ipm-cadastro":
+        print(ipm_cadastro.main())
     elif a.cmd == "estado":
         estado(ufs)
     elif a.cmd == "pendentes":

@@ -60,6 +60,15 @@ EMPRESAS = [
     # Portal da Núcleo Gov: acessoainformacao.<órgão>.<uf>.gov.br|leg.br/cidadao/transparencia/<módulo>. Antes só era
     # achado pela marca na página, e quem não respondeu à visita ficava como site próprio ou fora do ar.
     ("nucleogov", r"^acessoainformacao\.[^/]+/cidadao/transparencia/"),
+    # Portal CCA Net / Fintel antigo (`transparencia.<cidade>.ccanet.com.br/transparencia`): ASP.NET + DataTables,
+    # sem captcha; a folha nominal sai de `recursoshumanos/remuneracaonominalservidor/*`.
+    ("ccanet", r"ccanet\.com\.br"),
+    # Folha mensal de todos os municípios da PB nos dados abertos do Sagres/TCE-PB (ZIP por ano).
+    ("sagres-pb", r"dados-abertos\.tce\.pb\.gov\.br|download\.tce\.pb\.gov\.br"),
+    # Portal próprio da Prefeitura de Embu das Artes (SPA, consulta por nome com Cloudflare Turnstile).
+    ("embu", r"portaldatransparencia\.cidadeembudasartes\.sp\.gov\.br"),
+    # Portal próprio da Prefeitura de Ilhéus (ASP.NET/Gaia atrás do desafio interativo da Cloudflare).
+    ("ilheus", r"transparencia\.ilheus\.ba\.gov\.br"),
 ]
 # Marca na página (endereço final, domínios externos, "desenvolvido por", generator), para sites .gov.br/.leg.br.
 ASSINATURAS = [

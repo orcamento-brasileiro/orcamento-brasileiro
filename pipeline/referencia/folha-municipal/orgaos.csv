@@ -726,7 +726,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2913507,BA,Iguaí,camara,,,,outra:io.org.br,correção,https://www.camaraiguai.ba.gov.br/,https://www.camaraiguai.ba.gov.br/
 2913507,BA,Iguaí,prefeitura,,,,fator,correção,https://transparencia.fatorsistemas.com.br/dados/receita.php?id=pm_iguai,https://www.iguai.ba.gov.br/
 2913606,BA,Ilhéus,camara,7739,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=cm_ilheus,https://www.camarailheus.ba.gov.br/
-2913606,BA,Ilhéus,prefeitura,2170,True,True,sem-consulta,correção,https://transparencia.ilheus.ba.gov.br/servidores,https://www.ilheus.ba.gov.br/principal
+2913606,BA,Ilhéus,prefeitura,2170,True,True,ilheus,correção,https://transparencia.ilheus.ba.gov.br/servidores,https://www.ilheus.ba.gov.br/principal
 2913705,BA,Inhambupe,camara,7774,True,False,sitesg1,correção,https://site.camarainhambupe.ba.gov.br/folha_pagamento.php,https://site.camarainhambupe.ba.gov.br/
 2913705,BA,Inhambupe,prefeitura,2205,True,True,fator,endereço,https://transparencia.fatorsistemas.com.br/dados/folhapag.php?id=pminhambupe,https://inhambupe.ba.gov.br/
 2913804,BA,Ipecaetá,camara,,,,sem-consulta,correção,https://www.docgedsistemas.com.br/PortalMunicipio/ba/cmipecaeta/home,
@@ -5220,7 +5220,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2503902,PB,Camalaú,camara,6485,False,False,outra:transparenciaativa.com.br,correção,https://sigp.transparenciaativa.com.br/Servidores/Servidores/2503902/1,https://www.camaradecamalau.pb.gov.br/
 2503902,PB,Camalaú,prefeitura,916,False,False,outra:publicsoft.com.br,correção,http://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/#frameContent,https://camalau.pb.gov.br/
 2504009,PB,Campina Grande,camara,6515,True,True,outra:publicsoft.com.br,endereço,https://portaldatransparencia.publicsoft.com.br/sistemas/ContabilidadePublica/views/FolhaPagamento/folha.php?db=MTA3NjIwMTEwMDAxNjI%2C&idinst=2,https://www.camaracg.pb.gov.br/
-2504009,PB,Campina Grande,prefeitura,946,True,False,sem-consulta,correção,https://transparencia.campinagrande.pb.gov.br/pessoas/quadro-funcional/servidores,https://campinagrande.pb.gov.br/
+2504009,PB,Campina Grande,prefeitura,946,True,False,sagres-pb,correção,https://dados-abertos.tce.pb.gov.br/,https://campinagrande.pb.gov.br/
 2504033,PB,Capim,camara,6633,False,False,publicsoft,assinatura,https://camaracapim.pb.gov.br/folha-de-pagamento/,https://camaracapim.pb.gov.br/
 2504033,PB,Capim,prefeitura,1064,False,False,publicsoft,assinatura,https://www.capim.pb.gov.br/acessoainformacao.php?id=5&emed=1,https://capim.pb.gov.br/
 2504074,PB,Caraúbas,camara,6670,True,True,elmar,correção,https://camaradecaraubas.pb.gov.br/transparencia/#relacao-nominal-servidores-e-vereadores,https://camaradecaraubas.pb.gov.br
@@ -7097,7 +7097,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4125456,PR,São José das Palmeiras,camara,10319,True,True,equiplano,endereço,https://saojosedaspalmeiraspr.equiplano.com.br:7382/transparencia/srhRelacaoDeServidoresSalariosDetalhado,https://www.camarasjpalmeiras.com.br/
 4125456,PR,São José das Palmeiras,prefeitura,4750,True,True,equiplano,endereço,https://saojosedaspalmeiraspr.equiplano.com.br:7382/transparencia/srhRelacaoDeServidoresSalarios,https://sjpalmeiras.pr.gov.br/
 4125506,PR,São José dos Pinhais,camara,10363,True,True,elotech,endereço,https://cmsjp.eloweb.net/portaltransparencia/1/servidores,https://www.cmsjp.pr.gov.br/
-4125506,PR,São José dos Pinhais,prefeitura,4794,True,True,sem-consulta,correção,https://transparencia.sjp.pr.gov.br/servicos/transparencia/remuneracao.php,https://www.sjp.pr.gov.br/
+4125506,PR,São José dos Pinhais,prefeitura,4794,True,True,ccanet,correção,https://transparencia.sjp.ccanet.com.br/transparencia?entidade=1,https://www.sjp.pr.gov.br/
 4124806,PR,São João,camara,10250,True,True,equiplano,correção,https://saojoaopr.equiplano.com.br:7048/transparencia/srhRelacaoDeServidoresSalarios,https://www.saojoao.pr.leg.br/
 4124806,PR,São João,prefeitura,4681,True,True,equiplano,endereço,https://saojoaopr.equiplano.com.br:7048/transparencia/srhRelacaoDeServidoresSalarios,https://saojoao.pr.gov.br/
 4124905,PR,São João do Caiuá,camara,10276,True,True,elotech,endereço,https://saojoaodocaiua.oxy.elotech.com.br/portaltransparencia/2/servidores,https://cmsaojoaodocaiua.pr.gov.br/
@@ -9893,7 +9893,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3514957,SP,Embaúba,camara,7224,True,True,outra:softcam.com.br,correção,https://www.camaraembauba.sp.gov.br/,camaraembauba.sp.gov.br
 3514957,SP,Embaúba,prefeitura,1655,True,True,fiorilli,correção,https://transparencia.embauba.sp.gov.br:2053/transparencia/,https://www.embauba.sp.gov.br/
 3515004,SP,Embu das Artes,camara,7225,True,True,outra:cecam.com.br,endereço,http://embu-camara.cecam.com.br/portal_transparencia/Shared/wfDashBoard.aspx,https://www.cmembu.sp.gov.b
-3515004,SP,Embu das Artes,prefeitura,1656,True,False,sem-consulta,correção,https://portaldatransparencia.cidadeembudasartes.sp.gov.br/remuneracao/,https://cidadeembudasartes.sp.gov.br/
+3515004,SP,Embu das Artes,prefeitura,1656,True,False,embu,correção,https://portaldatransparencia.cidadeembudasartes.sp.gov.br/remuneracao/,https://cidadeembudasartes.sp.gov.br/
 3515103,SP,Embu-Guaçu,camara,7226,True,True,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/embuguacu.camara.sp,https://www.embuguacu.sp.leg.br/
 3515103,SP,Embu-Guaçu,prefeitura,1657,True,True,outra:etransparencia.com.br,correção,https://transparencia.embuguacu.sp.gov.br/tdaportalclient.aspx?418,https://www.embuguacu.sp.gov.br/
 3515129,SP,Emilianópolis,camara,7227,True,False,outra:cidade360.cloud,endereço,https://webapp1-emilianopolis.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5,https://camaraemilianopolis.sp.gov.br/

@@ -593,24 +593,16 @@ Call log:
 SC,Botuverá,prefeitura,4202701,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://botuvera.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://botuvera.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting until ""domco",2026-12-05,https://botuvera.atende.net/transparencia/item/agente-publico#conteudo
-SC,Brusque,camara,4202909,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://camarabrusque.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://camarabrusque.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting un",2026-12-05,https://camarabrusque.atende.net/transparencia/item/relacao-de-funcionarios#conteudo
-SC,Brusque,prefeitura,4202909,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 3 tentativas: page.goto: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.brusque.sc.gov.br/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://www.brusque.sc.gov.br/transparencia/item/relacao-funcionario-x-salario"", w",2026-12-10,https://www.brusque.sc.gov.br/transparencia/item/relacao-funcionario-x-salario
+SC,Brusque,camara,4202909,ipm,erro,,,,0,,RuntimeError: a consulta não respondeu (resp=''; tela='Entidade\t CAMARA MUNICIPAL DE BRUSQUE  Mês/Ano\t 11/2026 10/2026 09/2026 08/2026 07/2026 06/2026 05/2026 04/2026 03/2026 02/2026 01/2026 12/2025 11/2025 10/2025 '),2026-12-14,https://camarabrusque.atende.net/transparencia/item/relacao-de-funcionarios#conteudo
+SC,Brusque,prefeitura,4202909,ipm,erro,,,,0,,RuntimeError: a consulta não respondeu (resp=''; tela='Entidade\t MUNICIPIO DE BRUSQUE CAMARA MUNICIPAL DE BRUSQUE FUNDAÇÃO CULTURAL DE BRUSQUE FUNDACAO ECOLOGICA E ZOOBOTANICA DE BRUSQUE FUNDACAO MUNICIPAL DE ESPORT'),2026-12-14,https://www.brusque.sc.gov.br/transparencia/item/relacao-funcionario-x-salario
 SC,Caibi,camara,4203105,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://camaracaibi.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaracaibi.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting until ",2026-12-05,https://camaracaibi.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo
 SC,Caibi,prefeitura,4203105,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://caibi.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://caibi.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting until ""domcontentl",2026-12-05,https://caibi.atende.net/transparencia/preview/chave/eyJHcnVwby5jb2RpZ28iOiI0IiwiY29kaWdvIjoiOSIsInRpcG8iOiIxIn0=/hash/9a8ef93e8cc69256682c4aa3c3e7cec2
-SC,Camboriú,camara,4203204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://camboriu.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://camboriu.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting until ""domco",2026-12-05,https://camboriu.atende.net/?pg=transparencia#!/
-SC,Camboriú,prefeitura,4203204,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://camboriu.atende.net/transparencia/item/relacao-funcionario-x-salario
-Call log:
-  - navigating to ""https://camboriu.atende.net/transparencia/item/relacao-funcionario-x-salario"", waiting until ""domco",2026-12-05,https://camboriu.atende.net/transparencia/
+SC,Camboriú,camara,4203204,ipm,erro,,,,0,,RuntimeError: a consulta não respondeu (resp=''; tela='Entidade\t MUNICIPIO DE CAMBORIU CAMBORIU CAMARA DE VEREADORES FUNDACAO CULTURAL DE CAMBORIU FUNDAÇÃO MUNICIPAL DE ESPORTES DE CAMBORIÚ FUNDAÇÃO MUNICIPAL DE MEI'),2026-12-14,https://camboriu.atende.net/?pg=transparencia#!/
+SC,Camboriú,prefeitura,4203204,ipm,erro,,,,0,,RuntimeError: a consulta não respondeu (resp=''; tela='Entidade\t MUNICIPIO DE CAMBORIU CAMBORIU CAMARA DE VEREADORES FUNDACAO CULTURAL DE CAMBORIU FUNDAÇÃO MUNICIPAL DE ESPORTES DE CAMBORIÚ FUNDAÇÃO MUNICIPAL DE MEI'),2026-12-14,https://camboriu.atende.net/transparencia/
 SC,Canoinhas,camara,4203808,ipm,erro,,,,0,,"RuntimeError: não consegui depois de 4 tentativas: page.goto: Page.goto: net::ERR_TIMED_OUT at https://camaracanoinhas.atende.net/transparencia/item/relacao-funcionario-x-salario
 Call log:
   - navigating to ""https://camaracanoinhas.atende.net/transparencia/item/relacao-funcionario-x-salario"", waitin",2026-12-05,https://camaracanoinhas.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo

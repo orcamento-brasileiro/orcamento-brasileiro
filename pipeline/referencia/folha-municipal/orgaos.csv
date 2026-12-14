@@ -7066,8 +7066,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4124509,PR,Santo Inácio,prefeitura,4576,False,False,equiplano,endereço,https://santoinaciopr.equiplano.com.br:7609/transparencia/srhRelacaoDeServidoresSalariosDetalhado/listServidores?formulario.codEntidade=609&formulario.exercicio=2026&formulario.mes=JUNHO,https://www.santoinacio.pr.gov.br
 4126207,PR,Sapopema,camara,10498,True,False,equiplano,correção,http://168.228.239.26:7113/transparencia/srhRelacaoDeServidoresSalarios/listMes?formulario.codEntidade=195&formulario.exercicio=2026,https://www.cmsapopema.pr.gov.br/
 4126207,PR,Sapopema,prefeitura,4929,True,True,equiplano,correção,http://168.228.239.26:7113/transparencia/srhRelacaoDeServidoresSalarios/listEntidades,https://www.sapopema.pr.gov.br/
-4126256,PR,Sarandi,camara,10504,True,True,elotech,endereço,https://sarandi.eloweb.net/portaltransparencia/3/,https://www.cms.pr.gov.br/
-4126256,PR,Sarandi,prefeitura,4935,True,True,elotech,endereço,https://sarandi.eloweb.net/portaltransparencia/1/servidores,https://www.sarandi.pr.gov.br/web/
+4126256,PR,Sarandi,camara,10504,True,True,elotech,correção,https://sarandi.oxy.elotech.com.br/portaltransparencia/3/servidores,https://www.cms.pr.gov.br/
+4126256,PR,Sarandi,prefeitura,4935,True,True,elotech,correção,https://sarandi.oxy.elotech.com.br/portaltransparencia/1/servidores,https://www.sarandi.pr.gov.br/web/
 4126272,PR,Saudade do Iguaçu,camara,10514,True,True,outra:cidade360.cloud,endereço,https://webapp1-saudadedoiguacu.cidade360.cloud/pronimtb_cm/index.asp?acao=4&item=5&visao=2&CdMatricula=329&sqContrato=1&tpCalculo=9&dtCompetencia=01/03/2026,https://www.saudadedoiguacu.pr.leg.br/
 4126272,PR,Saudade do Iguaçu,prefeitura,4945,True,True,outra:cidade360.cloud,endereço,https://webapp1-saudadedoiguacu.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.saudadedoiguacu.pr.gov.br/site/
 4126306,PR,Sengés,camara,10547,False,False,equiplano,endereço,http://sengespr.equiplano.com.br:7061/transparencia/srhRelatorioQuadroFuncional,https://www.camarasenges.pr.gov.br/novo/
@@ -8561,7 +8561,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4316758,RS,Santa Clara do Sul,camara,9932,True,True,fiorilli,correção,https://transparencia.santaclaradosul.rs.gov.br/transparencia/?AcessoIndividual=LnkServidores,https://santaclaradosul.rs.leg.br/
 4316758,RS,Santa Clara do Sul,prefeitura,4363,True,True,fiorilli,correção,https://transparencia.santaclaradosul.rs.gov.br/transparencia/Default.aspx?AcessoIndividual=LnkServidores,https://www.santaclaradosul.rs.gov.br/
 4316808,RS,Santa Cruz do Sul,camara,9952,False,False,sem-consulta,correção,https://www.camarasantacruz.rs.gov.br/ContasPublicas/index/termo:Quadro%20de%20Servidores,https://www.camarasantacruz.rs.gov.br/
-4316808,RS,Santa Cruz do Sul,prefeitura,4383,True,False,fora-do-ar,visita,https://portal.santacruz.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.santacruz.rs.gov.br/
+4316808,RS,Santa Cruz do Sul,prefeitura,4383,True,False,outra:admrh.inf.br,correção,https://portal.santacruz.rs.gov.br/rhsysportaltransp/#!/relacaoservidoresmes,https://www.santacruz.rs.gov.br/
 4316972,RS,Santa Margarida do Sul,camara,,,,outra:multi24h.com.br,correção,http://santamargaridadosul.multi24h.com.br/multi24/sistemas/transparencia/?entidade=2,https://www.camarasantamargaridadosul.rs.gov.br/home
 4316972,RS,Santa Margarida do Sul,prefeitura,,,,outra:multi24h.com.br,correção,https://santamargaridadosul.multi24h.com.br/multi24/sistemas/portal/,https://www.santamargaridadosul.rs.gov.br/
 4316907,RS,Santa Maria,camara,9998,True,True,outra:cidade360.cloud,correção,http://transparencia.camara-sm.rs.gov.br/PRONIMTB/index.asp?acao=4&item=5,https://camara-sm.rs.gov.br

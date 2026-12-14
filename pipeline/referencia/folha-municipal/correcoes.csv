@@ -4155,3 +4155,72 @@ ibge,uf,municipio,orgao,empresa,link,motivo,data
 1505502,PA,Paragominas,prefeitura,webfolha,http://app.paragominas.pa.gov.br:8088/TFO001/open.do?sys=TFO,o link da CR2 (ano 2017) leva ao WebFolha Transparência da prefeitura (Webrun/TFO) com remuneração por mês e cargo sem captcha: robô webfolha,2026-12-14
 1302504,AM,Manacapuru,camara,oliveiragois,https://camaramanacapuru.am.gov.br/transparencia/recursos-humanos/remuneracao,portal da Oliveira Góis (Laravel/Inertia) com a remuneração por mês e cargo; o site pede o próprio cookie (403 e redirecionamento por JS) e o usuário liberou guardar o cookie e repetir o pedido só para este órgão: robô oliveiragois,2026-12-14
 3526704,SP,Leme,prefeitura,fiorilli,https://lemespscpi.dcfiorilli.com.br:879/TRANSPARENCIA/Default.aspx?AcessoIndividual=LnkServidores,"o Pronim da cidade360 (webapp1-leme.cidade360.cloud) derruba a conexão (reset) em 14/12; o site da prefeitura agora leva ao portal SCPI da Fiorilli, sem captcha; 11/2026: prefeito bruto R$ 32.131,49 / líquido R$ 23.487,71",2026-12-14
+2503902,PB,Camalaú,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2503902,PB,Camalaú,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509107,PB,Mari,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2505279,PB,Curral de Cima,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2507705,PB,Juazeirinho,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2507804,PB,Junco do Seridó,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2507804,PB,Junco do Seridó,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2508505,PB,Livramento,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2508802,PB,Malta,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509107,PB,Mari,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509206,PB,Massaranduba,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2510808,PB,Patos,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2511103,PB,Pedra Lavrada,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2514008,PB,São João do Cariri,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2514701,PB,São José do Sabugi,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2515401,PB,São Vicente do Seridó,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2515500,PB,Serra Branca,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2516102,PB,Soledade,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2516508,PB,Taperoá,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2500908,PB,Arara,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2501005,PB,Araruna,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2500809,PB,Araçagi,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2501302,PB,Aroeiras,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2502508,PB,Boqueirão,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2505303,PB,Curral Velho,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2505600,PB,Diamante,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2506608,PB,Ibiara,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2502607,PB,Igaracy,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2507903,PB,Juripiranga,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509339,PB,Matinhas,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509503,PB,Montadas,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509909,PB,Natuba,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2510501,PB,Olivedos,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2510600,PB,Ouro Velho,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2510600,PB,Ouro Velho,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512408,PB,Puxinanã,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512804,PB,Riacho dos Cavalos,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2515807,PB,Serra Redonda,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2516706,PB,Teixeira,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2500775,PB,Aparecida,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2501708,PB,Barra de São Miguel,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2501906,PB,Belém,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512077,PB,Poço de José de Moura,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2513968,PB,São Domingos,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2504504,PB,Condado,prefeitura,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2511509,PB,Pilar,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512705,PB,Remígio,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2511103,PB,Pedra Lavrada,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2112704,MA,Vargem Grande,camara,aspecfolha,https://www.vargemgrande.legislativo.website/transparencia/remuneracao-nominal,o mapa já usa o robô aspecfolha,2026-12-14
+2505279,PB,Curral de Cima,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512408,PB,Puxinanã,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2503605,PB,Caiçara,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2506251,PB,Gado Bravo,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2508406,PB,Lastro,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2508554,PB,Logradouro,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2509339,PB,Matinhas,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512721,PB,Pedro Régis,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2516607,PB,Tavares,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2514107,PB,São João do Tigre,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2502151,PB,Boa Vista,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2505907,PB,Emas,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2512036,PB,Poço Dantas,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2516904,PB,Uiraúna,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2500577,PB,Algodão de Jandaíra,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2507309,PB,Jacaraú,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2508208,PB,Lagoa de Dentro,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2514453,PB,São José dos Ramos,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+2503506,PB,Cacimba de Dentro,camara,sagres-pb,https://dados-abertos.tce.pb.gov.br/,"folha pelo Sagres do TCE-PB, que publica a folha de todos os órgãos da Paraíba",2026-12-14
+3203056,ES,Jaguaré,prefeitura,tcees,https://dados.es.gov.br/dataset/area-tematica-pessoal,folha pelo painel de pessoal do TCE-ES,2026-12-14

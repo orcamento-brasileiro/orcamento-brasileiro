@@ -35,11 +35,13 @@ Rodar com `--paralelo 1` e em lotes. Só os eleitos são gravados; CPF nunca é 
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
 import secrets
 import time
+import urllib.request
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
@@ -230,6 +232,32 @@ def url_do_relatorio(link: str, relatorio: str | None = None) -> str:
     return urlunsplit((partes.scheme or "https", partes.netloc, caminho, "", ""))
 
 
+def acao_do_item(url: str) -> tuple[str, str] | None:
+    """A rotina e a ação do item de folha, lidas dos componentes da página (`dados="<base64>"`).
+
+    A action do Turnstile é `<rotina>_<ação>_processaDados` e varia por portal (3344 na maioria, mas 3493 no
+    Colombo, 3442 no Alvorada, 3200 no Gravataí...). Com a action errada o token é recusado como
+    "atividade incomum"."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+            pagina = r.read()
+    except Exception:  # noqa: BLE001  (sem a página, fica a action padrão)
+        return None
+    slug = urlsplit(url).path.rstrip("/").split("/")[-1]
+    corpo = pagina[pagina.find(b"<body>"):] if b"<body>" in pagina else pagina
+    for blob in re.findall(rb'\bdados="([A-Za-z0-9+/=]+)"', corpo):
+        try:
+            d = json.loads(base64.b64decode(blob))
+        except (ValueError, TypeError):
+            continue
+        if not (isinstance(d, dict) and d.get("rotina") and d.get("acao")):
+            continue
+        alvo = urlsplit(str(d.get("url") or "")).path.rstrip("/").split("/")[-1]
+        if not slug or alvo == slug:   # o componente do próprio item (a página traz o menu inteiro também)
+            return str(d["rotina"]), str(d["acao"])
+    return None
+
+
 def meses_mais_recentes(textos: list[str], meses: int) -> list[tuple[str, str]]:
     vistos = set()
     for texto in textos:
@@ -277,8 +305,11 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
             uf=orgao["uf"], municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="ipm",
             mandato=m, nome=str(valor.get("uninomerazao") or valor.get("nome") or "").strip(), cargo=cargo,
             competencia=competencia or _mes_iso(valor.get("PeriodoFolha.odoMesAno") or valor.get("odomesano")),
-            bruto=_num(valor.get("provento") if valor.get("provento") is not None else valor.get("bruto")),
-            liquido=_num(valor.get("liquido") if valor.get("liquido") is not None else valor.get("valorLiquido")),
+            bruto=_num(valor.get("provento") if valor.get("provento") is not None
+                       else valor.get("bruto") if valor.get("bruto") is not None else valor.get("salariobruto")),
+            liquido=_num(valor.get("liquido") if valor.get("liquido") is not None
+                         else valor.get("valorLiquido") if valor.get("valorLiquido") is not None
+                         else valor.get("salarioliquido")),
             situacao=str(valor.get("PeriodoFolha.odoSituacao") or ""), fonte=fonte, coletado_em=hoje))
     return out
 
@@ -638,11 +669,11 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
             for item in candidatos(orgao.get("link")):
                 url = url_do_relatorio(orgao.get("link"), item)
                 try:
-                    page.goto(url, wait_until="domcontentloaded", timeout=90000)
+                    page.goto(url, wait_until="domcontentloaded", timeout=120000)
                 except PlaywrightError:
                     continue
                 try:
-                    frame = _achar_frame(page, limite=45)   # 45 s por item: o unblocking do Browser API pode demorar
+                    frame = _achar_frame(page, limite=60)   # 60 s por item: o unblocking do Browser API pode demorar
                     break
                 except _Transitorio:
                     frame = None
@@ -661,7 +692,8 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                       "ultimo_mes": escolhidos[0][1], "cargos": "PREFEITO; VICE; VEREADOR"}
 
             sitekey = None
-            action = ACTION
+            rotina_acao = acao_do_item(url)   # a rotina certa do item: a action do Turnstile depende dela
+            action = f"{rotina_acao[0]}_{rotina_acao[1]}_processaDados" if rotina_acao else ACTION
             cdata = None
             if not nativo:
                 # Lê o que o widget do Turnstile realmente renderizou: action/cdata/sitekey variam por portal.

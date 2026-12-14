@@ -63,6 +63,14 @@ class Ipm(unittest.TestCase):
     def test_resposta_sem_dados_vira_vazio_na_leitura(self):
         self.assertEqual(ipm.linhas_da_resposta(ORGAO, {"retorno": {"msg": "erro"}}, "2026-11", "x"), [])
 
+    def test_salario_bruto_sem_liquido(self):
+        # "Salário Bruto" (ex.: Alvorada/RS) só traz `salariobruto`, sem líquido.
+        dados = {"dados": [{"valor": {"cardescricao": "PREFEITO", "uninomerazao": "FULANO",
+                                      "salariobruto": "28.408,27", "odomesano": "202611"}}]}
+        (linha,) = ipm.linhas_da_resposta(ORGAO, dados, "2026-11", "https://fonte")
+        self.assertEqual(linha.bruto, 28408.27)
+        self.assertIsNone(linha.liquido)
+
 
 if __name__ == "__main__":
     unittest.main()

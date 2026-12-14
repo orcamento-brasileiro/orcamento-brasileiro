@@ -12,6 +12,10 @@ soma no mês em que foram pagos, não viram o salário. Um valor típico abaixo 
 funcionalismo (o salário de ministro do STF) quase sempre é erro de leitura do portal: o órgão fica como "ainda não
 coletado", sem número na página.
 
+Câmara que não publica a folha dos vereadores, mas mostra o subsídio de outro jeito (o empenho do 13º, por exemplo):
+o valor entra à mão em pipeline/referencia/folha-municipal/sem-folha.csv, sem nomes, e a página diz de onde veio. A
+folha, quando existir, sempre ganha.
+
 Saída: site/public/data/indicadores/folha-municipal.json, com cópia em pipeline/referencia/folha-municipal/site.json.
 Nada além de nome, cargo, bruto e líquido dos eleitos, que são públicos (Lei 12.527/2011, art. 8º; STF, ARE 652.777).
 """
@@ -30,6 +34,7 @@ from .comum import ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_REF, POLITICOS, ler_csv,
 
 RESUMO = RAIZ / "site" / "public" / "data" / "indicadores" / "folha-municipal.json"
 REFERENCIA = PASTA_REF / "site.json"
+SEM_FOLHA = PASTA_REF / "sem-folha.csv"
 TETO = 46366.19      # salário de ministro do STF desde fev/2025 (Lei 14.520/2023): o teto do funcionalismo
 MINIMO = 1500.0      # abaixo disso, o valor típico de um eleito é erro de leitura
 CADASTRO = "ipm-cadastro"  # salário-base do cadastro de pessoal da IPM, para órgão sem folha (ipm_cadastro.py)
@@ -196,6 +201,24 @@ def resumir() -> dict:
             "meses": meses, "mun": dict(sorted(mun.items()))}
 
 
+def com_sem_folha(doc: dict) -> dict:
+    """Põe no resumo o subsídio dos vereadores de sem-folha.csv, só onde não há folha da Câmara (a folha ganha)."""
+    for r in ler_csv(SEM_FOLHA) if SEM_FOLHA.exists() else []:
+        if r["orgao"] != "camara":
+            continue
+        cidade = doc["mun"].setdefault(r["ibge"], {})
+        if "c" in cidade and "empenho" not in cidade["c"]:
+            continue
+        valor = round(float(r["vereador"]), 2)
+        if not MINIMO <= valor <= TETO:
+            raise SystemExit(f"{SEM_FOLHA.name}: valor fora da faixa em {r['municipio']}: {valor}")
+        cidade["c"] = {"link": r["link"], "de": None, "ate": None, "meses": 0, "coleta": r["data"], "pessoas": [],
+                       "total": 0, "vereador": valor, "presidente": None, "maior": None,
+                       "vereadores": int(r["vereadores"]), "empenho": r["data"], "como": r["como"]}
+    doc["mun"] = dict(sorted(doc["mun"].items()))
+    return doc
+
+
 def publicar(doc: dict) -> None:
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for destino in (RESUMO, REFERENCIA):
@@ -214,10 +237,11 @@ def main() -> None:
     a = p.parse_args()
     if a.sem_baixar:
         RESUMO.parent.mkdir(parents=True, exist_ok=True)
-        RESUMO.write_text(REFERENCIA.read_text(encoding="utf-8"), encoding="utf-8")
+        doc = com_sem_folha(json.loads(REFERENCIA.read_text(encoding="utf-8")))
+        RESUMO.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"cópia de referência: {RESUMO.relative_to(RAIZ)}")
         return
-    publicar(resumir())
+    publicar(com_sem_folha(resumir()))
 
 
 if __name__ == "__main__":

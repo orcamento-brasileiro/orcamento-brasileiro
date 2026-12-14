@@ -3,7 +3,7 @@ AC,Rio Branco,camara,1200401,portaltp,coletado,json_servidores,2026-10,12,252,VE
 BA,Arataca,camara,2902252,portaltp,sem-consulta,,,,0,,cmarataca-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmarataca-ba.portaltp.com.br/
 BA,Aurelino Leal,camara,2902401,portaltp,coletado,json_servidores,2026-11,12,120,VEREADOR,,2026-12-05,https://cmaurelinoleal-ba.portaltp.com.br/consultas/repasses/intraorcamentarias.aspx
 BA,Barro Preto,camara,2903300,portaltp,sem-consulta,,,,0,,cmbarropreto-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,https://cmbarropreto-ba.portaltp.com.br/
-BA,Belo Campo,prefeitura,2903508,portaltp,coletado,json_servidores,2025-05,5,10,PREFEITO; VICE PREFEITO,,2026-12-04,https://belocampo-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
+BA,Belo Campo,prefeitura,2903508,portaltp,coletado,json_servidores,2025-05,5,10,PREFEITO; VICE PREFEITO,,2026-12-14,https://belocampo-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
 BA,Caetanos,prefeitura,2905156,portaltp,sem-consulta,,,,0,,caetanos-ba.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05,http://caetanos-ba.portaltp.com.br/
 BA,Canavieiras,prefeitura,2906303,portaltp,coletado,json_servidores,2026-10,12,22,PREFEITO; VICE PREFEITO,,2026-12-05,https://canavieiras-ba.portaltp.com.br/consultas/pessoal.aspx
 BA,Caturama,camara,2907558,portaltp,coletado,json_servidores,2026-11,12,108,PRESIDENTE DA CAMARA; VEREADOR (a),,2026-12-04,https://cmcaturama-ba.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -167,7 +167,7 @@ MG,Brumadinho,prefeitura,3109006,portaltp,coletado,json_servidores,2026-10,12,24
 MG,Caiana,camara,3110103,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR(A),,2026-12-05,https://cmcaiana-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Caiana,prefeitura,3110103,portaltp,coletado,json_servidores,2026-09,12,24,PREFEITO; VICE- PREFEITO,,2026-12-05,https://caiana-mg.portaltp.com.br/consultas/pessoal.aspx
 MG,Caparaó,prefeitura,3112109,portaltp,coletado,json_servidores,2026-09,12,23,PREFEITO; VICE-PREFEITO,,2026-12-05,https://caparao-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
-MG,Capetinga,prefeitura,3112406,portaltp,coletado,json_servidores,2025-10,10,20,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-05,https://capetinga-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
+MG,Capetinga,prefeitura,3112406,portaltp,coletado,json_servidores,2025-10,10,20,PREFEITO MUNICIPAL; VICE PREFEITO MUNICIPAL,,2026-12-14,https://capetinga-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Carbonita,prefeitura,3113503,portaltp,coletado,json_servidores,2026-03,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-05,https://carbonita-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Central de Minas,camara,3115706,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR,,2026-12-05,https://cmcentraldeminas-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Central de Minas,prefeitura,3115706,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://centraldeminas-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -195,7 +195,7 @@ MG,Gonzaga,prefeitura,3127503,portaltp,coletado,json_servidores,2026-11,12,22,PR
 MG,Guanhães,prefeitura,3128006,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO(A) MUNICIPAL; VICE PREFEITO,,2026-12-05,https://guanhaes-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
 MG,Guapé,camara,3128105,portaltp,coletado,json_servidores,2026-10,12,108,VEREADOR,,2026-12-05,http://cmguape-mg.portaltp.com.br/consultas/detalhes/servidor.aspx?id=1|CAF4892CD33344839A7D965889B382EA|2026|04|000050|01
 MG,Guapé,prefeitura,3128105,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO; VICE-PREFEITO,,2026-12-05,https://guape-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
-MG,Ibiraci,camara,3129707,portaltp,coletado,json_servidores,2025-10,10,90,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,http://cmibiraci-mg.portaltp.com.br/consultas/pessoal.aspx
+MG,Ibiraci,camara,3129707,portaltp,coletado,json_servidores,2026-12,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-14,http://cmibiraci-mg.portaltp.com.br/consultas/pessoal.aspx
 MG,Ibiraci,prefeitura,3129707,portaltp,coletado,json_servidores,2026-05,12,24,PREFEITO; VICE PREFEITO,,2026-12-05,https://ibiraci-mg.portaltp.com.br/consultas/pessoal.aspx
 MG,Itabirinha,camara,3131802,portaltp,coletado,json_servidores,2026-12,12,108,VEREADOR; VEREADOR PRESIDENTE,,2026-12-05,https://cmitabirinha-mg.portaltp.com.br/
 MG,Itabirinha,prefeitura,3131802,portaltp,coletado,json_servidores,2026-10,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-05,https://itabirinha-mg.portaltp.com.br/consultas/pessoal/servidores.aspx
@@ -307,7 +307,7 @@ RJ,Magé,camara,3302502,portaltp,coletado,json_servidores,2026-10,12,205,VEREADO
 RJ,Nova Friburgo,camara,3303401,portaltp,coletado,json_servidores,2026-08,12,252,VEREADOR,,2026-12-05,https://cmnovafriburgo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Nova Friburgo,prefeitura,3303401,portaltp,coletado,json_servidores,2026-10,12,19,PREFEITO; VICE PREFEITO,,2026-12-05,https://novafriburgo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Rio Claro,prefeitura,3304409,portaltp,coletado,json_servidores,2026-10,12,18,PREFEITO; VICE-PREFEITA,,2026-12-05,https://rioclaro-rj.portaltp.com.br/consultas/pessoal/planocarreiras.aspx
-RJ,Santa Maria Madalena,camara,3304607,portaltp,coletado,json_servidores,2025-10,10,90,VEREADOR,,2026-12-07,https://cmsantamariamadalena-rj.portaltp.com.br/
+RJ,Santa Maria Madalena,camara,3304607,portaltp,coletado,json_servidores,2025-10,10,90,VEREADOR,,2026-12-14,https://cmsantamariamadalena-rj.portaltp.com.br/
 RJ,Sumidouro,camara,3305703,portaltp,coletado,json_servidores,2026-11,12,133,VEREADOR/PRESIDENTE; VEREADORES,,2026-12-05,https://cmsumidouro-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,Sumidouro,prefeitura,3305703,portaltp,coletado,json_servidores,2026-09,12,24,Subsídios (Prefeito); Subsídios (Vice-Prefeito),,2026-12-05,https://sumidouro-rj.portaltp.com.br/consultas/pessoal/servidores.aspx
 RJ,São Gonçalo,camara,3304904,portaltp,coletado,json_servidores,2026-10,12,324,VEREADOR,,2026-12-05,https://cmsaogoncalo-rj.portaltp.com.br/consultas/pessoal/servidores.aspx

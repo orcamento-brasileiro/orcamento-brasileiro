@@ -57,5 +57,22 @@ class Camara(unittest.TestCase):
         self.assertEqual([p[1] for p in o["pessoas"][:2]], ["pr", "vp"])
 
 
+
+class SemFolha(unittest.TestCase):
+    """Câmara sem folha dos vereadores: o subsídio do empenho (sem-folha.csv) entra sem nomes; a folha sempre ganha."""
+
+    def test_empenho_entra_onde_falta_a_folha(self):
+        c = site.com_sem_folha({"mun": {}})["mun"]["2927408"]["c"]
+        self.assertEqual((c["vereador"], c["pessoas"], c["meses"]), (26080.98, [], 0))
+        self.assertTrue(c["empenho"])
+        # De novo (a cópia diária aplica sobre o que já tem): o mesmo resultado.
+        self.assertEqual(site.com_sem_folha({"mun": {"2927408": {"c": c}}})["mun"]["2927408"]["c"], c)
+
+    def test_folha_ganha_do_empenho(self):
+        folha = {"vereador": 20000.0, "pessoas": [["A", "ve", 20000.0, None]]}
+        doc = site.com_sem_folha({"mun": {"2927408": {"c": folha}}})
+        self.assertIs(doc["mun"]["2927408"]["c"], folha)
+
+
 if __name__ == "__main__":
     unittest.main()

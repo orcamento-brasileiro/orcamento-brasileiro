@@ -204,7 +204,22 @@ class TestLeitura(unittest.TestCase):
                "<td>7-VEREADOR</td><td>R$1,00</td><td>R$0,50</td></tr></table>")
         self.assertEqual(gpmod._tabela(pag), [{"nome": "ANA", "cargo": "7-VEREADOR", "matricula": "1",
                                                "bruto": "R$1,00", "fixa": "", "eventual": "", "liquido": "R$0,50",
-                                               "tipo": ""}])
+                                               "tipo": "", "base": ""}])
+
+    def test_so_salario_base(self):
+        # Prefeitura de Francisco Morato (Intertec), novembro de 2026: a tela só tem "Salário Base".
+        pag = ('<table aria-label="x" class="a-IRR-table" id="1">\n<tr><th class="a-IRR-header u-tC" id="C1" '
+               'aria-sort="ascending"><a class="a-IRR-headerLink" href="#">Matricula<span aria-hidden="true">'
+               '</span></a></th><th id="C2"><a href="#">Servidor</a></th><th id="C3"><a href="#">Cargo Atual</a></th>'
+               '<th id="C4"><a href="#">Salário Base</a></th></tr>\n<tr ><td class=" u-tR" headers="C1" >24400</td>'
+               '<td class=" u-tL" headers="C2" >ILDO DA SILVA GUSMAO</td><td class=" u-tL" headers="C3" >'
+               '139-PREFEITO MUNICIPAL</td><td class=" u-tR" headers="C4" >R$26.421,73</td></tr><tr ><td>24401</td>'
+               "<td>FRANCISCO BERNABE DA SILVA</td><td>173-VICE - PREFEITO</td><td>R$13.210,86</td></tr></table>")
+        pref, vice = gpmod._tabela(pag)
+        self.assertEqual((gpmod._bruto(pref), gpmod._num(pref["liquido"]), gpmod._situacao(pref)),
+                         (26421.73, None, "só salário base"))
+        self.assertEqual(gpmod._sem_codigo(vice["cargo"]), "VICE - PREFEITO")
+        self.assertEqual(gpmod._bruto(vice), 13210.86)
 
 
 class TestColeta(unittest.TestCase):
@@ -236,7 +251,8 @@ class TestColeta(unittest.TestCase):
         self.assertEqual(len(achadas), 30)
         self.assertEqual(len({a["matricula"] for a in achadas}), 30)
         self.assertTrue(any("wwv_flow.ajax" in u for u in s.pedidos))
-        self.assertEqual(set(achadas[0]), {"nome", "cargo", "matricula", "bruto", "fixa", "eventual", "liquido", "tipo"})
+        self.assertEqual(set(achadas[0]), {"nome", "cargo", "matricula", "bruto", "fixa", "eventual", "liquido", "tipo",
+                                            "base"})
 
     def test_paginacao_em_varias_respostas_ajax(self):
         # 10 por página: 4 pedidos; a resposta AJAX só traz a tabela, a configuração vem da primeira página

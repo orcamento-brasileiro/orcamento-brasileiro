@@ -5888,8 +5888,8 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2613602,PE,São José do Egito,prefeitura,4772,True,True,elmar,assinatura,https://saojosedoegito.pe.gov.br/quadro-funcional/,https://saojosedoegito.pe.gov.br/
 2613206,PE,São João,camara,10249,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=4&p_i=47&p_t=1,https://saojoao.pe.leg.br/index.php
 2613206,PE,São João,prefeitura,4680,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=8&p_i=12&p_t=0,http://www.saojoao.pe.gov.br/
-2613701,PE,São Lourenço da Mata,camara,10372,True,True,interlegis,correção,https://www.saolourencodamata.pe.leg.br/,https://www.saolourencodamata.pe.leg.br/
-2613701,PE,São Lourenço da Mata,prefeitura,4803,True,True,sem-consulta,correção,https://transparencia.saolourencodamata.pe.gov.br/app/pe/sao-lourenco-da-mata/1/servidores/remuneracao-dos-servidores,https://saolourencodamata.pe.gov.br/
+2613701,PE,São Lourenço da Mata,camara,10372,True,True,outra:transparenciamunicipal.online,correção,https://transparencia.saolourencodamata.pe.leg.br/app/pe/sao-lourenco-da-mata/2/servidores/remuneracao-dos-servidores,https://www.saolourencodamata.pe.leg.br/
+2613701,PE,São Lourenço da Mata,prefeitura,4803,True,True,outra:transparenciamunicipal.online,correção,https://transparencia.saolourencodamata.pe.gov.br/app/pe/sao-lourenco-da-mata/1/servidores/remuneracao-dos-servidores,https://saolourencodamata.pe.gov.br/
 2613800,PE,São Vicente Férrer,camara,10493,True,True,jsfpe,correção,http://162.214.186.142:16444/transparencia/saovicente/camara/remuneracaodosservidores.faces,https://camarasaovicenteferrer.pe.gov.br/
 2613800,PE,São Vicente Férrer,prefeitura,4924,True,True,outra:tenosoft.com.br,endereço,https://cloud.tenosoft.com.br/portal/p_index/p_index.php?entidade=469&mgmenu=21020,https://saovicenteferrer.pe.gov.br/
 2614600,PE,Tabira,camara,10680,True,True,outra:portaltransparencia.app.br,endereço,https://portaltransparencia.app.br/servidoresMunicipal.aspx?t=&p_i=59&p_t=1,https://tabira.pe.leg.br/

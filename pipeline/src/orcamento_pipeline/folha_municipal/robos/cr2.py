@@ -403,7 +403,8 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
             for li in linhas:
                 li.empresa = orgao.get("empresa") or "cr2"
             resumo = {**resumo, "consulta": link}
-            if not any(li.bruto for li in linhas) and resumo.get("meses_publicados"):
+            # Sem eleitos (ou nem mês publicado: Camaragibe/PE tem antes o link do "funcamara", vazio): tenta o próximo.
+            if not any(li.bruto for li in linhas):
                 falhas.append(SemConsulta(f"{_host(link)}: folha sem eleitos"))
                 ultimo = (linhas, resumo)
                 continue

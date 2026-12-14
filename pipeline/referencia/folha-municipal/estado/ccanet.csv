@@ -1,0 +1,2 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+PR,São José dos Pinhais,prefeitura,4125506,ccanet,coletado,API https://transparencia.sjp.ccanet.com.br/transparencia/recursoshumanos/remuneracaonominalservidor/view (PREFEITURA MUNICIPAL DE SÃO JOSÉ DOS PINHAIS),2026-08,1,1,PR01 PREFEITO,,2026-12-14,https://transparencia.sjp.ccanet.com.br/transparencia?entidade=1

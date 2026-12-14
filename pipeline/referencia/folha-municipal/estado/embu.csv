@@ -1,0 +1,2 @@
+uf,municipio,orgao,ibge,empresa,situacao,consulta,ultimo_mes,meses_publicados,linhas,cargos,erro,atualizado_em,link
+SP,Embu das Artes,prefeitura,3515004,embu,coletado,"API https://portaldatransparencia.cidadeembudasartes.sp.gov.br/api/transparencia/remuneracao (por nome, Turnstile via CapSolver)",2026-11,1,2,PREFEITO; VICE PREFEITO,,2026-12-14,https://portaldatransparencia.cidadeembudasartes.sp.gov.br/remuneracao/

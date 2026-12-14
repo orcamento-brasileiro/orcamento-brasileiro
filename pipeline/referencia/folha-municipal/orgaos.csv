@@ -8201,7 +8201,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 4309126,RS,Gramado dos Loureiros,camara,7527,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.camara.gramadodosloureiros-rs/Pessoal_Legislativo.ASPX,https://www.camaragramadodosloureiros.rs.gov.br/
 4309126,RS,Gramado dos Loureiros,prefeitura,1958,True,True,outra:sinsoft.com.br,endereço,https://sistema.sinsoft.com.br/portal.gramadodosloureiros-rs/Pessoal_Executivo.ASPX,https://gramadodosloureiros.rs.gov.br/
 4309209,RS,Gravataí,camara,7536,True,True,ipm,endereço,https://camaragravatai.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://www.cmgravatai.rs.gov.br/
-4309209,RS,Gravataí,prefeitura,1967,True,True,ipm,endereço,https://gravatai.atende.net/transparencia/item/plano-de-cargos-e-salarios#conteudo,https://gravatai.atende.net/
+4309209,RS,Gravataí,prefeitura,1967,True,True,ipm,correção,https://gravatai.atende.net/transparencia/item/relacao-funcionario-x-salario#conteudo,https://gravatai.atende.net/
 4309258,RS,Guabiju,camara,,,,outra:cittaweb.com.br,correção,https://guabiju.cittaweb.com.br/citta/#/transparencia/pessoal,
 4309258,RS,Guabiju,prefeitura,1972,False,False,outra:cittaweb.com.br,correção,https://guabiju.cittaweb.com.br/pessoal,https://www.guabiju.rs.gov.br/
 4309407,RS,Guaporé,camara,7565,True,True,outra:cidade360.cloud,endereço,https://webapp1-guapore.cidade360.cloud/Pronimtb/index.asp?acao=4&item=5,https://guapore.rs.leg.br/

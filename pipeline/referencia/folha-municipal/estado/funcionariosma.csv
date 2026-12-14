@@ -7,11 +7,12 @@ MA,Cajari,camara,2102507,funcionariosma,coletado,https://www.cmcajari.ma.gov.br/
 MA,Campestre do Maranhão,prefeitura,2102556,funcionariosma,coletado,https://www.campestredomaranhao.ma.gov.br/funcionarios,2026-11,12,24,PREFEITO(A) MUNICIPAL; VICE-PREFEITO (A),,2026-12-06,https://www.campestredomaranhao.ma.gov.br/funcionarios
 MA,Capinzal do Norte,camara,2102754,funcionariosma,coletado,https://cmcapinzaldonorte.ma.gov.br/funcionarios,2026-08,12,109,VEREADOR,,2026-12-06,https://cmcapinzaldonorte.ma.gov.br/funcionarios
 MA,Cedral,prefeitura,2103109,funcionariosma,sem-consulta,,,,0,,a lista de meses da folha está vazia em https://www.cedral.ma.gov.br/funcionarios,2026-12-06,https://www.cedral.ma.gov.br/funcionarios
-MA,Cidelândia,camara,2103257,funcionariosma,coletado,https://www.cmcidelandia.ma.gov.br/funcionarios,2025-06,6,54,VEREADOR,,2026-12-06,https://www.cmcidelandia.ma.gov.br/funcionarios
+MA,Cidelândia,camara,2103257,funcionariosma,coletado,https://www.cmcidelandia.ma.gov.br/funcionarios,2025-06,6,54,VEREADOR,,2026-12-14,https://www.cmcidelandia.ma.gov.br/funcionarios
 MA,Estreito,camara,2104057,funcionariosma,coletado,https://www.cmestreito.ma.gov.br/funcionarios,2026-11,12,156,VEREADOR,,2026-12-06,https://www.cmestreito.ma.gov.br/funcionarios
 MA,Formosa da Serra Negra,camara,2104099,funcionariosma,coletado,https://cmformosadaserranegra.ma.gov.br/funcionarios,2026-11,12,132,VEREADOR; VEREADOR PRESIDENTE,,2026-12-06,https://cmformosadaserranegra.ma.gov.br/funcionarios
 MA,Formosa da Serra Negra,prefeitura,2104099,funcionariosma,coletado,https://www.formosadaserranegra.ma.gov.br/funcionarios,2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-06,https://www.formosadaserranegra.ma.gov.br/funcionarios
 MA,Governador Edison Lobão,camara,2104552,funcionariosma,coletado,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios,2026-10,12,132,VEREADOR,,2026-12-06,https://cmgovernadoredisonlobao.ma.gov.br/funcionarios
+MA,Governador Edison Lobão,prefeitura,2104552,funcionariosma,erro,,,,0,,o portal não respondeu: a coleta passou de 10 minutos (06/12/2026),2026-12-06,https://www.governadoredisonlobao.ma.gov.br/servidores-func
 MA,Itinga do Maranhão,prefeitura,2105427,funcionariosma,coletado,https://www.itinga.ma.gov.br/funcionarios,2026-10,12,24,Prefeita; Vice-Prefeito,,2026-12-06,https://www.itinga.ma.gov.br/funcionarios
 MA,João Lisboa,prefeitura,2105500,funcionariosma,coletado,https://joaolisboa.ma.gov.br/funcionarios,2026-07,12,24,PREFEITO MUNICIPAL; VICE PREFEITO(A),,2026-12-06,https://joaolisboa.ma.gov.br/funcionarios
 MA,Lajeado Novo,prefeitura,2105989,funcionariosma,coletado,https://www.lajeadonovo.ma.gov.br/funcionarios,2026-11,12,24,PREFEITO(A); VICE PREFEITO(A),,2026-12-06,https://www.lajeadonovo.ma.gov.br/funcionarios
@@ -29,4 +30,3 @@ MA,São Pedro dos Crentes,prefeitura,2111573,funcionariosma,coletado,https://www
 MA,Sítio Novo,camara,2111805,funcionariosma,coletado,https://www.sitionovo.ma.leg.br/funcionarios,2026-10,12,132,Vereador,,2026-12-06,https://www.sitionovo.ma.leg.br/funcionarios
 MA,Timon,camara,2112209,funcionariosma,coletado,https://timon.ma.leg.br/funcionarios,2026-10,12,275,VEREADOR,,2026-12-06,https://timon.ma.leg.br/funcionarios
 MA,Timon,prefeitura,2112209,funcionariosma,coletado,https://transparencia.timon.ma.gov.br/servidores-func,2026-08,12,22,PREFEITO; VICE PREFEITO,,2026-12-06,https://transparencia.timon.ma.gov.br/servidores-func
-MA,Governador Edison Lobão,prefeitura,2104552,funcionariosma,erro,,,,0,,o portal não respondeu: a coleta passou de 10 minutos (06/12/2026),2026-12-06,https://www.governadoredisonlobao.ma.gov.br/servidores-func

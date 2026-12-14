@@ -38,7 +38,7 @@ CE,Carnaubal,prefeitura,2303402,assesi,sem-consulta,,,,0,,portal Assesi (modelo 
 CE,Cascavel,prefeitura,2303501,assesi,coletado,https://www.cascavel.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,24,PREFEITO(A); VICE-PREFEITO,,2026-12-04,https://www.cascavel.ce.gov.br/folhadepagamento.php
 CE,Caucaia,prefeitura,2303709,assesi,coletado,https://caucaia.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://caucaia.ce.gov.br/folhadepagamento.php
 CE,Cedro,camara,2303808,assesi,coletado,https://www.camaradecedro.ce.gov.br/recursoshumanos (novo),2026-09,12,131,VEREADOR,,2026-12-04,https://www.camaradecedro.ce.gov.br/recursoshumanos
-CE,Cedro,prefeitura,2303808,assesi,coletado,https://www.cedro.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,12,VICE-PREFEITO(A) MUNICIPAL,,2026-12-04,https://www.cedro.ce.gov.br/folhadepagamento.php
+CE,Cedro,prefeitura,2303808,assesi,coletado,https://www.cedro.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,12,VICE-PREFEITO(A) MUNICIPAL,,2026-12-14,https://www.cedro.ce.gov.br/folhadepagamento.php
 CE,Coreaú,prefeitura,2304004,assesi,coletado,https://www.coreau.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO MUNICIPAL,,2026-12-04,https://www.coreau.ce.gov.br/recursoshumanos.php
 CE,Crateús,prefeitura,2304103,assesi,coletado,https://www.crateus.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITA(O) MUNICIPAL; VICE PREFEITO,,2026-12-04,https://www.crateus.ce.gov.br/folhadepagamento.php
 CE,Crato,prefeitura,2304202,assesi,coletado,https://crato.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,16,PREFEITO; VICE PREFEITO,,2026-12-04,https://crato.ce.gov.br/recursoshumanos.php?&MES=04FN&ANO=2026
@@ -137,7 +137,7 @@ CE,Potengi,camara,2311207,assesi,coletado,https://www.camarapotengi.ce.gov.br/re
 CE,Potengi,prefeitura,2311207,assesi,sem-consulta,,,,0,,"portal Assesi (modelo antigo): a folha não mostra valores, só nome, cargo e setor",2026-12-04,https://www.potengi.ce.gov.br/recursoshumanos.php
 CE,Potiretama,camara,2311231,assesi,coletado,https://www.camarapotiretama.ce.gov.br/recursoshumanos (novo),2026-09,12,114,VEREADOR (A) PRESIDENTE; VEREADOR(A),,2026-12-04,https://www.camarapotiretama.ce.gov.br/recursoshumanos
 CE,Potiretama,prefeitura,2311231,assesi,coletado,https://www.potiretama.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,24,PREFEITO; VICE PREFEITO,,2026-12-04,https://www.potiretama.ce.gov.br/folhadepagamento.php
-CE,Quiterianópolis,camara,2311264,assesi,coletado,https://camaraquiterianopolis.ce.gov.br/recursoshumanos (novo),2025-01,1,6,VEREADOR,,2026-12-05,https://camaraquiterianopolis.ce.gov.br/
+CE,Quiterianópolis,camara,2311264,assesi,coletado,https://camaraquiterianopolis.ce.gov.br/recursoshumanos (novo),2025-01,1,6,VEREADOR,,2026-12-14,https://camaraquiterianopolis.ce.gov.br/
 CE,Quiterianópolis,prefeitura,2311264,assesi,sem-consulta,,,,0,,"portal Assesi (modelo antigo): a folha não mostra valores, só nome, cargo e setor",2026-12-04,https://www.quiterianopolis.ce.gov.br/folhadepagamento.php
 CE,Quixadá,prefeitura,2311306,assesi,coletado,https://www.quixada.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://www.quixada.ce.gov.br/recursoshumanos.php
 CE,Quixelô,camara,2311355,assesi,coletado,https://www.camaraquixelo.ce.gov.br/recursoshumanos (novo),2026-11,12,156,PRESIDENTE DA CAMARA; VEREADOR,,2026-12-04,https://www.camaraquixelo.ce.gov.br/folhadepagamento
@@ -164,7 +164,7 @@ CE,Tejuçuoca,prefeitura,2313351,assesi,sem-consulta,,,,0,,"portal Assesi (model
 CE,Trairi,prefeitura,2313500,assesi,coletado,https://www.trairi.ce.gov.br/recursoshumanos.php (antigo),2026-08,12,24,PREFEITO; VICE-PREFEITO,,2026-12-04,https://www.trairi.ce.gov.br/recursoshumanos.php
 CE,Tururu,camara,2313559,assesi,coletado,https://www.camaratururu.ce.gov.br/recursoshumanos (novo),2026-11,12,132,VEREADOR,,2026-12-04,https://www.camaratururu.ce.gov.br/recursoshumanos
 CE,Tururu,prefeitura,2313559,assesi,coletado,https://www.tururu.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://www.tururu.ce.gov.br/recursoshumanos.php
-CE,Ubajara,prefeitura,2313609,assesi,coletado,https://www.ubajara.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,22,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-04,https://www.ubajara.ce.gov.br/folhadepagamento.php
+CE,Ubajara,prefeitura,2313609,assesi,coletado,https://www.ubajara.ce.gov.br/recursoshumanos.php (antigo),2026-10,12,22,PREFEITO MUNICIPAL; VICE-PREFEITO,,2026-12-14,https://www.ubajara.ce.gov.br/folhadepagamento.php
 CE,Umari,camara,2313708,assesi,sem-consulta,,,,0,,portal Assesi (modelo novo) sem folha normal publicada,2026-12-04,https://www.camaraumari.ce.gov.br/folhadepagamento.php
 CE,Umari,prefeitura,2313708,assesi,sem-consulta,,,,0,,portal Assesi sem a consulta de recursos humanos (https://www.umari.ce.gov.br/recursoshumanos.php: sem filtro de mês; https://www.umari.ce.gov.br/recursoshumanos: sem filtro de mês),2026-12-04,https://www.umari.ce.gov.br/folhadepagamento.php
 CE,Uruburetama,prefeitura,2313807,assesi,coletado,https://www.uruburetama.ce.gov.br/recursoshumanos.php (antigo),2026-11,12,24,PREFEITO MUNICIPAL; VICE PREFEITO,,2026-12-04,https://www.uruburetama.ce.gov.br/publicacoes.php?grupo=181&ta=3

@@ -243,11 +243,19 @@
   </div>
   <!-- c · cada área do gasto com um desenho que entra quando a voz diz o valor (o cidade.py põe as cenas aqui) -->
 <!--AREAS-->
-  <div class="cena" data-de="{{cOutros}}-0.3" data-ate="c|d">
+  <div class="cena" data-de="{{cOutros}}-0.3" data-ate="{{cQuer}}-0.3">
     <div class="bloco" style="top:330px;text-align:center">
       <div class="tag" data-in="{{cOutros}}-0.15">Os outros</div>
       <div class="giant" data-in="{{cResto}}" data-a="pop" style="font-size:300px;transform-origin:50% 60%" data-v="outras"></div>
       <div class="sub" data-in="{{cDividiram}}" style="text-align:center">se dividiram entre todas<br/>as outras áreas</div>
+    </div>
+  </div>
+  <!-- c · a pergunta fácil no meio do vídeo (14/12), com a barra do gasto ainda embaixo -->
+  <div class="cena" data-de="{{cQuer}}-0.3" data-ate="c|d">
+    <div class="bloco" style="top:360px;text-align:center">
+      <div class="kw" data-in="{{cQuer}}" style="font-size:92px;margin-right:0">Quer ver a</div><br/>
+      <div class="kw" data-in="{{cQuer}}+0.25" style="font-size:92px;margin-right:0">sua cidade?</div>
+      <div style="margin-top:40px"><span class="strip" data-in="{{cQuer}}+0.7" style="font-size:60px">COMENTA O NOME DELA</span></div>
     </div>
   </div>
   <div class="conta" id="conta">

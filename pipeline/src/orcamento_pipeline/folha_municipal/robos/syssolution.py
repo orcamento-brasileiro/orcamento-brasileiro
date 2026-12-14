@@ -40,10 +40,14 @@ LINHAS_DA_TABELA = "() => [...document.querySelectorAll('table tbody tr')].filte
 
 
 def endereco(link: str) -> str:
-    """`https://app.restinga.sp.gov.br/transparencia/020000/` a partir de qualquer rota do portal."""
-    m = re.match(r"(https?://[^#?]+?/transparencia/\d{6})(?:/|#|$)", (link or "").strip())
+    """`https://app.restinga.sp.gov.br/transparencia/020000/` a partir de qualquer rota do portal.
+
+    A entidade vem depois de `/transparencia/` (Restinga) ou antes (Franca, Eddydata:
+    `https://eddydata.franca.sp.gov.br/010000/transparencia/`)."""
+    m = re.match(r"(https?://[^#?]+?/(?:transparencia/\d{6}|\d{6}/transparencia))(?:/|#|$)", (link or "").strip())
     if not m:
-        raise SemConsulta(f"o link não é de um portal Syssolution (/transparencia/<entidade>/): {link}")
+        raise SemConsulta(f"o link não é de um portal Syssolution (/transparencia/<entidade>/ ou "
+                          f"/<entidade>/transparencia/): {link}")
     return m.group(1) + "/"
 
 

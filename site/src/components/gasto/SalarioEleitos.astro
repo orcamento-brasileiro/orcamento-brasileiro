@@ -47,7 +47,10 @@ const mesmoMes = !p || !c || p.ate === c.ate;
 const tituloLista = !(p ?? c) ? "" : mesmoMes ? `Quem recebe quanto, em ${mesExtenso((p ?? c)!.ate)}` : "Quem recebe quanto, no último mês publicado";
 
 // A fonte: os meses de uma ponta à outra e a coleta mais recente.
-const orgaos = [p && { nome: "Prefeitura", o: p }, c && { nome: "Câmara", o: c }].filter(Boolean) as { nome: string; o: { link: string; de: string; ate: string; coleta: string } }[];
+const todos = [p && { nome: "Prefeitura", o: p }, c && { nome: "Câmara", o: c }].filter(Boolean) as { nome: string; o: { link: string; de: string; ate: string; coleta: string; base?: string } }[];
+// Órgão sem folha que a gente consiga ler, com o salário-base do cadastro de pessoal: a fonte diz isso.
+const orgaos = todos.filter((x) => !x.o.base);
+const doCadastro = todos.filter((x) => x.o.base);
 const de = orgaos.map((x) => x.o.de).sort()[0];
 const ate = orgaos.map((x) => x.o.ate).sort().at(-1);
 const coleta = orgaos.map((x) => x.o.coleta).sort().at(-1);
@@ -151,7 +154,7 @@ const tituloCartaoLista = p && c ? `Os ${pessoas.length} eleitos` : c ? `Os ${pe
       <div class="cc-lista" data-titulo={tituloCartaoLista}>
         <p class="cc-ctx">
           Salário bruto {mesmoMes ? <>de {mesExtenso((p ?? c)!.ate)}</> : <>do último mês publicado (Prefeitura: {mesExtenso(p!.ate)} · Câmara: {mesExtenso(c!.ate)})</>},
-          {" "}{p && c ? "pelas folhas da Prefeitura e da Câmara" : c ? "pela folha da Câmara" : "pela folha da Prefeitura"}.
+          {" "}{doCadastro.length ? `${orgaos.length ? `pela folha da ${orgaos[0].nome} e ` : ""}pelo cadastro de pessoal da ${doCadastro.map((x) => x.nome).join(" e da ")}` : p && c ? "pelas folhas da Prefeitura e da Câmara" : c ? "pela folha da Câmara" : "pela folha da Prefeitura"}.
         </p>
         <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="6">
           {pessoas.map((x) => (
@@ -180,9 +183,12 @@ const tituloCartaoLista = p && c ? `Os ${pessoas.length} eleitos` : c ? `Os ${pe
     )}
     {(p || c) && (
       <p class="fonte">
-        Fonte: folha de pagamento {orgaos.map((x, i) => (
+        {orgaos.length > 0 && <>Fonte: folha de pagamento {orgaos.map((x, i) => (
           <>{i > 0 && " e "}da {x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}</>
-        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}.
+        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}. </>}
+        {doCadastro.map((x) => (
+          <>{orgaos.length > 0 ? "Da " : "Fonte: da "}{x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}, o salário-base de cada eleito no cadastro de pessoal do portal de transparência, em {data(x.o.base!)}: o valor do cargo, sem 13º, férias nem descontos, e não a folha de um mês. </>
+        ))}
       </p>
     )}
   </section>
@@ -337,9 +343,12 @@ const tituloCartaoLista = p && c ? `Os ${pessoas.length} eleitos` : c ? `Os ${pe
     )}
     {(p || c) && (
       <p class="fonte">
-        Fonte: folha de pagamento {orgaos.map((x, i) => (
+        {orgaos.length > 0 && <>Fonte: folha de pagamento {orgaos.map((x, i) => (
           <>{i > 0 && " e "}da {x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}</>
-        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}.
+        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}. </>}
+        {doCadastro.map((x) => (
+          <>{orgaos.length > 0 ? "Da " : "Fonte: da "}{x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}, o salário-base de cada eleito no cadastro de pessoal do portal de transparência, em {data(x.o.base!)}: o valor do cargo, sem 13º, férias nem descontos, e não a folha de um mês. </>
+        ))}
       </p>
     )}
   </section>

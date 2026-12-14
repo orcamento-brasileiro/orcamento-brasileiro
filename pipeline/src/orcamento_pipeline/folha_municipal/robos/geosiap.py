@@ -169,7 +169,9 @@ def meses_do_combo(corpo: str) -> list[tuple[int, int]]:
 
 def linhas_da_tabela(pagina: str) -> list[dict]:
     """As linhas da tabela `grid`: nome, cargo, vínculo, bruto e o link do holerite. Alguns clientes tiram colunas da
-    tabela (Guararema: sem remuneração; Guaratinguetá: só nome e holerite); aí a linha vem com "completa" falso."""
+    tabela (Guararema: sem remuneração; Guaratinguetá: só nome e holerite); aí a linha vem com "completa" falso.
+    Outros a personalizam (Câmara de São José dos Campos, 12/2026): sem vínculo nem holerite, com "Salário Bruto",
+    "Salário Líquido" e "Suplementar" ("Folha Normal" ou a suplementar); o tipo da folha vai em "tipo"."""
     tab = re.search(r'<table[^>]*id="grid".*?</table>', pagina, re.S)
     if not tab:
         return []
@@ -182,7 +184,9 @@ def linhas_da_tabela(pagina: str) -> list[dict]:
                 return i
         return None if nomes else padrao  # sem cabeçalho: a ordem da versão antiga
 
-    i_nome, i_cargo, i_vinc, i_valor = col(r"^NOME", 1), col(r"^CARGO", 2), col(r"^VINCULO", 3), col(r"REMUNERA", 4)
+    i_nome, i_cargo, i_vinc = col(r"^NOME", 1), col(r"^CARGO", 2), col(r"^VINCULO", 3)
+    i_valor = col(r"REMUNERA|SALARIO\s+BRUTO", 4)
+    i_liq, i_tipo = col(r"SALARIO\s+LIQUIDO", None), col(r"SUPLEMENTAR", None)
     if i_nome is None:
         return []
     corpo = re.search(r"<tbody>(.*)</tbody>", tab.group(0), re.S)
@@ -197,7 +201,8 @@ def linhas_da_tabela(pagina: str) -> list[dict]:
             continue
         h = re.search(r"(lai_folha_hollerith\.php\?hash=[^'\"]+)", tr)
         out.append({"nome": cel(i_nome), "cargo": cel(i_cargo), "funcao": "", "vinculo": cel(i_vinc),
-                    "bruto": _num(cel(i_valor)), "holerite": h.group(1) if h else "",
+                    "bruto": _num(cel(i_valor)), "liquido": _num(cel(i_liq)), "tipo": cel(i_tipo),
+                    "holerite": h.group(1) if h else "",
                     "completa": i_cargo is not None and i_valor is not None})
     return out
 
@@ -445,13 +450,15 @@ def coletar(orgao: dict, meses: int, g: GeoSiap | None = None) -> tuple[list[Lin
             # O valor da lista é a conta que cada cliente escolhe (numero_conta): em Aparecida é o total de
             # vencimentos na Câmara e o líquido na prefeitura. Com holerite, o bruto vem dele.
             bruto, liquido = g.holerite(base, r["holerite"])
+            if liquido is None:  # tabela que já traz o líquido (Câmara de São José dos Campos)
+                liquido = r.get("liquido")
             out.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa=orgao.get("empresa") or EMPRESAS[0],
                 mandato=m, nome=r["nome"], cargo=r["cargo"], competencia=f"{ano}-{mes:02d}",
-                bruto=bruto if bruto is not None else r["bruto"], liquido=liquido, situacao=r["vinculo"], fonte=fonte, coletado_em=hoje))
+                bruto=bruto if bruto is not None else r["bruto"], liquido=liquido, situacao=r["vinculo"] or r.get("tipo", ""), fonte=fonte, coletado_em=hoje))
     if lidas and not out:
-        # Câmaras de São José dos Campos e Jacareí (12/2026): a folha publicada é só a dos servidores; nem o cargo
+        # Câmara de Jacareí (12/2026): a folha publicada é só a dos servidores; nem o cargo
         # nem os nomes dos vereadores eleitos aparecem nela, em nenhum mês
         quem = "vereador" if orgao["orgao"] == "camara" else "prefeito nem vice-prefeito"
         raise SemConsulta(f"a folha publicada ({lidas} linhas em {len(escolhidos)} meses, até "

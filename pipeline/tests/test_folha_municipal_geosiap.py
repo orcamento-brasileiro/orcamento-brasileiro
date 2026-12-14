@@ -299,5 +299,46 @@ class TestHolerite(unittest.TestCase):
         self.assertEqual(presidente.bruto, 7375.0)  # a lista dizia 11.000,00; o holerite falso diz 7.375,00
 
 
+def _tr_sjc(nome, cargo, bruto, liquido, tipo="Folha Normal                  "):
+    zeros = "".join("<td>0,00</td>\n" for _ in range(7))
+    return (f"<tr>\n<td>{nome}</td>\n<td><span class='ajuste'><small>{cargo}</small></span></td>\n<td>{bruto}</td>\n"
+            f"{zeros}<td class='negativo'>0,00</td>\n<td class='negativo'>5.842,23</td>\n<td>{bruto}</td>\n"
+            f"<td>{liquido}</td>\n<td><small>{tipo}</small></td>\n</tr>")
+
+
+# Câmara de São José dos Campos (12/2026): tabela personalizada, sem vínculo nem holerite, com bruto e líquido.
+FOLHA_SJC = ("<html><body><form id=\"formRemuneracoes\"></form><table id=\"grid\" class=\"table\">\n<thead>\n<tr>\n"
+             + "".join(f"<th>{c}</th>\n" for c in (
+                 "Nome do Servidor", "Cargo", "Sal\xe1rio Base", "Plano de Carreira", "<small>Gratifica\xe7\xf5es</small>",
+                 "Benef\xedcios", "Abono", "<small>Adiantamento</small> Salarial", "F\xe9rias",
+                 "<small>D\xe9cimo Terceiro</small>", "<small>Abatimento</small> de Teto", "<small>Descontos*</small>",
+                 "Sal\xe1rio Bruto", "Sal\xe1rio L\xedquido", "<small>Suplementar</small>"))
+             + "</tr>\n</thead>\n<tbody>\n"
+             + "\n".join([_tr_sjc("AMELIA NAOMI OMURA", "VEREADOR", "18.991,68", "13.149,45"),
+                          _tr_sjc("JOSE ROBERTO DE CASTRO MORAIS", "PRESIDENTE DA CAMARA", "18.991,68", "7.631,42"),
+                          _tr_sjc("ASSESSOR", "ASSESSOR PARLAMENTAR", "6.000,00", "4.900,00")])
+             + "\n</tbody></table></body></html>").encode("latin-1")
+
+
+class HttpSJC(HttpFalso):
+    def chamar(self, url, corpo=None, cabecalhos=None):
+        if "lai_remuneracoes_api" in url or "ajax_grid" in url or "hollerith" in url:
+            raise AssertionError("a tabela da página já vem completa: " + url)
+        if corpo is not None:
+            self.pedidos.append((url, corpo))
+            return 200, FOLHA_SJC
+        return super().chamar(url, corpo, cabecalhos)
+
+
+class TestSalarioBrutoLiquido(unittest.TestCase):
+    def test_tabela_com_salario_bruto_e_liquido(self):
+        linhas, resumo = geosiap.coletar(_orgao(), 1, geosiap.GeoSiap(HttpSJC()))
+        self.assertEqual(sorted((x.nome, x.mandato, x.cargo, x.bruto, x.liquido, x.situacao) for x in linhas),
+                         [("AMELIA NAOMI OMURA", "vereador", "VEREADOR", 18991.68, 13149.45, "Folha Normal"),
+                          ("JOSE ROBERTO DE CASTRO MORAIS", "vereador", "PRESIDENTE DA CAMARA", 18991.68, 7631.42,
+                           "Folha Normal")])
+        self.assertEqual(resumo["cargos"], "PRESIDENTE DA CAMARA; VEREADOR")
+
+
 if __name__ == "__main__":
     unittest.main()

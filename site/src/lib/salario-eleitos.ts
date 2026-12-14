@@ -16,6 +16,8 @@ interface Orgao {
   coleta: string;
   pessoas: Pessoa[];
   total: number;
+  /** só quando o valor é o salário-base do cadastro de pessoal (IPM) nesta data, não a folha do mês */
+  base?: string;
 }
 export interface Prefeitura extends Orgao {
   prefeito: number;

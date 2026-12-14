@@ -13,10 +13,11 @@ sem CPF). Mês sem folha vem `[]`. A API é pública e não passa pelo TSPD, mas
 descobrir o endereço e confirmar que o desafio não barrou.
 
 O prefeito e o vice são achados pelo nome: para cada eleito de 2024 do TSE (`comum.eleitos_2024`, por `comum.so_letras`)
-o robô procura a pessoa na folha. O cargo/mandato é o do TSE (o portal mostra a função administrativa; o vice que
-assume a prefeitura aparece como "PREFEITO" na folha, mas continua vice-prefeito eleito). Quando o nome aparece em mais
-de uma linha no mês (a pessoa em outra função), vale a linha cujo cargo do portal casa com o mandato do TSE e, depois,
-a que tem valor. O CPF nunca é lido.
+o robô procura a pessoa na folha. O mandato segue o cargo do mês (`comum.mandato`): a vice que assume a prefeitura
+(Cristhine Samorini, desde 05/2026) aparece como "PREFEITO" na folha e recebe como prefeita, então vira mandato
+prefeito nesses meses. Só quando o cargo do mês não diz o mandato (a vice como "Secretário Municipal de ...",
+04/2026) vale o do TSE. Quando o nome aparece em mais de uma linha no mês (a pessoa em outra função), vale a linha
+cujo cargo é de prefeito ou vice, depois a que casa com o mandato do TSE e, depois, a que tem valor. O CPF nunca é lido.
 """
 
 from __future__ import annotations
@@ -146,6 +147,12 @@ class Portal:
             self._pw.stop()
 
 
+def _do_cargo(cargo: str) -> str | None:
+    """O mandato que o cargo do mês diz (prefeito ou vice); None se o cargo é outra função."""
+    m = mandato(cargo)
+    return m if m in ("prefeito", "vice-prefeito") else None
+
+
 def _melhores(regs: list[dict], cargos_tse: dict[str, str]) -> list[tuple]:
     """Uma linha por eleito no mês: a que melhor representa o mandato (cargo do portal casa com o do TSE, e tem valor)."""
     melhor: dict[str, tuple] = {}
@@ -157,7 +164,7 @@ def _melhores(regs: list[dict], cargos_tse: dict[str, str]) -> list[tuple]:
             continue
         cargo = _limpo(r.get("CargoNome"))
         bruto, liquido = _num(r.get("RemuneracaoBruta")), _num(r.get("RemuneracaoLiquida"))
-        peso = (mandato(cargo) == mandato(cargo_tse), bool(bruto), bool(liquido))
+        peso = (_do_cargo(cargo) is not None, mandato(cargo) == mandato(cargo_tse), bool(bruto), bool(liquido))
         if chave not in melhor or peso > melhor[chave][0]:
             melhor[chave] = (peso, nome, cargo_tse, cargo, bruto, liquido, _limpo(r.get("QuadroNome")))
     return [x[1:] for x in melhor.values()]
@@ -192,7 +199,7 @@ def coletar(orgao: dict, meses: int, portal: Portal | None = None, hoje: date | 
                 out.append(Linha(
                     ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                     municipio=orgao["municipio"], orgao="prefeitura", empresa="vitoria",
-                    mandato=mandato(cargo_tse), nome=nome, cargo=cargo, competencia=comp, bruto=bruto,
+                    mandato=_do_cargo(cargo) or mandato(cargo_tse), nome=nome, cargo=cargo, competencia=comp, bruto=bruto,
                     liquido=liquido, situacao=quadro, fonte=url_do_mes(p.pagina_url, ano, mes),
                     coletado_em=date.today().isoformat()))
         if not publicados:

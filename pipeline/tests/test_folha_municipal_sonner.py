@@ -272,6 +272,55 @@ class TestSonner(unittest.TestCase):
     def test_empresas(self):
         self.assertEqual(sonner.EMPRESAS, ("outra:sonner.com.br",))
 
+    def test_folha_fm_pelo_nome(self):
+        # Câmara de Uberlândia (nov/2026): a folha mensal é `FM` "Folha de Pagto NORMAL"; férias, rescisão e 13º não.
+        folhas = [{"tipoFolha": "FF", "numeroFolha": 456, "nomeFolha": "5ª FOLHA DE FÉRIAS SERVIDORES NOVEMBRO 2026"},
+                  {"tipoFolha": "FM", "numeroFolha": 360, "nomeFolha": "Folha de Pagto NORMAL NOVEMBRO 2026"},
+                  {"tipoFolha": "FR", "numeroFolha": 231, "nomeFolha": "2ª FOLHA DE RESCISÃO NOVEMBRO 2026"},
+                  {"tipoFolha": "DT", "numeroFolha": 40,
+                   "nomeFolha": "Folha de Pagto 2a PARCELA 13o (ou UNICA) referente a Dezembro de 2026"},
+                  {"tipoFolha": "RC", "numeroFolha": 88,
+                   "nomeFolha": "Rescisão Complementar ref. UNIMED - NOVEMBRO/2026 (devoluções - despesas)"}]
+        self.assertEqual([(f["tipoFolha"], f["numeroFolha"]) for f in sonner._selecionar_folhas(folhas)],
+                         [("FM", 360)])
+        # Com FN/AP, o nome não entra (os outros portais continuam como antes).
+        self.assertEqual([f["tipoFolha"] for f in sonner._selecionar_folhas(
+            folhas + [{"tipoFolha": "FN", "numeroFolha": 1, "nomeFolha": "FOLHA NORMAL"}])], ["FN"])
+
+    def test_pdf_de_tres_colunas(self):
+        # Câmara de Uberlândia, FM-360 (nov/2026): só Proventos, Descontos e Líquido; o mandato vem na FUNÇÃO.
+        linhas = [
+            "Matrícula Nome Proventos Descontos Liquido",
+            "013133 ADRIANO ZAGO R$ 26.080,08 R$ 7.463,98 R$ 18.616,10",
+            "ADMISSÃO: DEMISSÃO: PIS/PASEP: LOTAÇÃO:",
+            "CARGO: - C.H.: 0 h/mês - FUNÇÃO: 95-VEREADOR - C.H.: 0 h/mês",
+            "013141 EDNALDO REGIO DE LIMA R$ 26.080,08 R$ 6.979,64 R$ 19.100,44",
+            "ADMISSÃO: DEMISSÃO: PIS/PASEP: LOTAÇÃO:",
+            "CARGO: - C.H.: 0 h/mês - FUNÇÃO: 97-VEREADOR - 1º VICE-PRESIDENTE - C.H.: 0 h/mês",
+            "013622 JOAO PAULO GONCALVES R$ 2.044,24 R$ 123,66 R$ 1.920,58",
+            "ADMISSÃO: DEMISSÃO: PIS/PASEP: LOTAÇÃO:",
+            "CARGO: - C.H.: 0 h/mês - FUNÇÃO: 470-ASSESSOR PARLAMENTAR 1 - C.H.: 0 h/mês",
+            "Totais R$ 730.242,24 R$ 282.486,56 R$ 447.755,68",
+        ]
+        folha = {"ano": 2026, "mes": 11, "tipoFolha": "FM", "numeroFolha": 360,
+                 "nomeFolha": "Folha de Pagto NORMAL NOVEMBRO 2026"}
+        orgao = {"uf": "MG", "municipio": "Uberlândia", "orgao": "camara", "ibge": "3170206"}
+        eleitos, tem_servidor = sonner._ler_linhas(linhas, folha, orgao, BASE, "x")
+        self.assertTrue(tem_servidor)
+        self.assertEqual([(x.nome, x.mandato, x.cargo, x.competencia, x.bruto, x.liquido) for x in eleitos], [
+            ("ADRIANO ZAGO", "vereador", "95-VEREADOR", "2026-11", 26080.08, 18616.10),
+            ("EDNALDO REGIO DE LIMA", "vereador", "97-VEREADOR - 1º VICE-PRESIDENTE", "2026-11", 26080.08, 19100.44),
+        ])
+
+    def test_pdf_de_cinco_colunas(self):
+        # O formato de antes continua: Outros, Patronal, Proventos, Descontos, Líquido.
+        linhas = ["000123 FULANO DE TAL R$ 0,00 R$ 0,00 R$ 20.000,00 R$ 5.000,00 R$ 15.000,00",
+                  "CARGO: PREFEITO MUNICIPAL - C.H.: 0 h/mês - FUNÇÃO: - C.H.: 0 h/mês"]
+        folha = {"ano": 2026, "mes": 11, "tipoFolha": "FN", "numeroFolha": 1, "nomeFolha": "FOLHA NORMAL"}
+        orgao = {"uf": "MG", "municipio": "Prata", "orgao": "prefeitura", "ibge": "3152808"}
+        eleitos, _ = sonner._ler_linhas(linhas, folha, orgao, BASE, "x")
+        self.assertEqual([(x.mandato, x.bruto, x.liquido) for x in eleitos], [("prefeito", 20000.0, 15000.0)])
+
 
 if __name__ == "__main__":
     unittest.main()

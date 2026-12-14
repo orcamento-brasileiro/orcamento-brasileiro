@@ -833,7 +833,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 2918308,BA,Jitaúna,prefeitura,2581,False,False,outra:io.org.br,correção,https://transparencia.jitauna.ba.gov.br/folha-pagamento,https://www.jitauna.ba.gov.br/
 2918357,BA,João Dourado,camara,,,,outra:esocialconsultoria.com,correção,https://folha.esocialconsultoria.com/cmjd/form.jsp?sys=FOL&action=openform&formID=229&popup=true,https://cmjoaodourado.com.br/
 2918357,BA,João Dourado,prefeitura,,,,sem-consulta,correção,https://joaodourado.ba.gov.br/,https://joaodourado.ba.gov.br/
-2918407,BA,Juazeiro,camara,,,,sem-consulta,correção,https://www.tcm.ba.gov.br/controle-social/pessoal/,https://www.juazeiro.ba.leg.br/
+2918407,BA,Juazeiro,camara,,,,outra:impublicacoes.org,correção,https://impublicacoes.org/transparencia131/folhapag_rh.php?id=ba_cm_juazeiro,https://www.juazeiro.ba.leg.br/
 2918407,BA,Juazeiro,prefeitura,2622,True,True,outra:sudoesteinformatica.com.br,correção,https://www.juazeiro.ba.gov.br/portal-da-transparencia,https://www.juazeiro.ba.gov.br
 2918456,BA,Jucuruçu,camara,,,,outra:io.org.br,correção,https://www.camarajucurucu.ba.gov.br/,https://www.camarajucurucu.ba.gov.br/
 2918456,BA,Jucuruçu,prefeitura,2627,False,False,outra:sigafi.com.br,correção,https://pmjucurucuservidor.sigafi.com.br/portal/main/credenciamento/index?esqueci=1,
@@ -3953,7 +3953,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3154507,MG,Riacho dos Machados,prefeitura,4152,True,True,outra:cidadesmg.com.br,endereço,http://pmriachodosmachados.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://riachodosmachados.mg.gov.br/
 3154705,MG,Ribeirão Vermelho,camara,9747,True,True,memory,endereço,https://ilai.memory.com.br/#/public/pessoal/servidor,https://www.camararibeiraovermelho.mg.gov.br/
 3154705,MG,Ribeirão Vermelho,prefeitura,4178,True,False,memory,endereço,https://ilai.memory.com.br/#/9CRCL5/1/share?resource=public/inicio,https://ribeiraovermelho.mg.gov.br/
-3154606,MG,Ribeirão das Neves,camara,9739,True,True,betha,endereço,https://transparencia.betha.cloud/#/ZlorANjkGQxYdpS560r09w==/consulta/61546,https://www.cmrn.mg.gov.br/
+3154606,MG,Ribeirão das Neves,camara,9739,True,True,betha,correção,https://transparencia.betha.cloud/#/ZlorANjkGQxYdpS560r09w==/consulta/61541,https://www.cmrn.mg.gov.br/
 3154606,MG,Ribeirão das Neves,prefeitura,4170,True,True,betha,endereço,https://transparencia.betha.cloud/#/1BZNwclWQ2kdpjgt_4uUQg==/agrupador/319622,https://www.ribeiraodasneves.mg.gov.br/
 3154804,MG,Rio Acima,camara,9754,True,False,ptmg,correção,https://pt.cmrioacima.mg.gov.br/Folha,https://cmrioacima.mg.gov.br/
 3154804,MG,Rio Acima,prefeitura,4185,True,True,fora-do-ar,visita,https://pt.prefeiturarioacima.mg.gov.br/Folha,https://www.prefeiturarioacima.mg.gov.br/
@@ -4325,7 +4325,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3170008,MG,Ubaí,prefeitura,5348,True,True,outra:contassconsultoria.com.br,endereço,https://transparencia.pmubai.contassconsultoria.com.br/menurecursoshumanos?name=Recursos%20Humanos,https://ubai.mg.gov.br/
 3170107,MG,Uberaba,camara,10925,False,False,outra:sonner.com.br,correção,https://cidadao.camarauberaba.mg.gov.br/portalcidadao/#78c3e513dd43cb27d8a3e2f376196ffc656d7ea577b2c6fbcf18dd69678%C4%B6%C4%B07a7900cb%C4%B0333f814f16504f332380ed7d4c1e393c3e452e4a7828a5d7f66a3329cd13abdaa4a0e122195757b11826994f445371450cda9e679eada45f7e698354c5947bc5857fc0dd6c0cd1098baede0c01bffed18c6f94d30cea2165ec32759cd79fc36dc2a9e941a3e887062fc8d475e6f55bd3436a447f0d8c7ddca640133b06d239197686ce48fac45e130d5fb4a17c76a1ea1aab714243306335760be95015f1a0db055f5c5240fbd07296300c3e1e455a20214e011175da73a2a27020075f478b16f0e9fa35c27fc9b0d4c12f226c,https://portal.camarauberaba.mg.gov.br/
 3170107,MG,Uberaba,prefeitura,5356,True,True,outra:sonner.com.br,correção,https://prefeitura.uberaba.mg.gov.br/portalcidadao/#78c3e513dd43cb27d8a3e2f376196ffc656d7ea577b2c6fbfded70f09916%C4%B5%C5%A640362a4f%C4%B256bcfe7b3d5b9eb%C4%B6760102%C4%B978a00c9654e5613988274fb82ffffd7d682f44ca419d266147bae2ba03ed7869a1804a28e05f02ab74293cec962bfc38e3e6a9dd4e28ae856e08930314d848c34470150a7b27424d1f0cdabb72cdb4d8463c102ff7ed3acc9c6d9fa6c645aabd98c0297335bdedc9c3823bb4f5c9adcc77f3be84d1719f7ad73520654f15f2b0cdc40fa95eb6f53a67a5225edab7127cf7ab8cad2363f713d921c17049101d29f6504c0fd8f28941e3a5243f94147fbe882854a2dc4b3509dbeb42d78c3b38106706142bcb94566188eb5a57e5d912a1eba6f92662fcd170ca,https://portal.uberaba.mg.gov.br/
-3170206,MG,Uberlândia,camara,10926,True,True,interlegis,assinatura,https://www.camarauberlandia.mg.gov.br/transparencia/recursos-humanos,https://www.camarauberlandia.mg.gov.br/
+3170206,MG,Uberlândia,camara,10926,True,True,outra:sonner.com.br,correção,http://sistema.camarauberlandia.mg.gov.br/portalcidadao/,https://www.camarauberlandia.mg.gov.br/
 3170206,MG,Uberlândia,prefeitura,5357,True,True,uberlandia,correção,https://www.uberlandia.mg.gov.br/portal-da-transparencia/servidor/,https://www.uberlandia.mg.gov.br/
 3169901,MG,Ubá,camara,10916,True,True,outra:cidadesmg.com.br,endereço,https://cmuba.cidadesmg.com.br/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml,https://www.uba.mg.leg.br/
 3169901,MG,Ubá,prefeitura,5347,True,True,portal-facil,assinatura,https://transparencia.uba.mg.gov.br/servidores,https://transparencia.uba.mg.gov.br/
@@ -9930,7 +9930,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3516101,SP,Florínea,prefeitura,1815,True,True,fiorilli,endereço,http://transparencia.florinea.sp.gov.br:8079/transparencia/?AcessoIndividual=LnkServidores,https://florinea.sp.gov.br/
 3516002,SP,Flórida Paulista,camara,7383,True,True,gcasp,correção,https://transparencia.camarafloridapta.sp.gov.br/filtros-recursoshumanos,https://www.camarafloridapta.sp.gov.br/
 3516002,SP,Flórida Paulista,prefeitura,1814,True,True,gcasp,correção,https://transparencia.floridapaulista.sp.gov.br/filtros-recursoshumanos,https://www.floridapaulista.sp.gov.br/
-3516200,SP,Franca,camara,7410,True,True,outra:sinoinformatica.com.br,correção,https://franca.sp.leg.br/ContasPublicas/File?tipoId=36&ano=2026,https://franca.sp.leg.br/
+3516200,SP,Franca,camara,7410,True,True,syssolution,correção,https://eddydata.franca.sp.gov.br/010000/transparencia/,https://franca.sp.leg.br/
 3516200,SP,Franca,prefeitura,1841,True,True,franca,correção,https://www.franca.sp.gov.br/portal-transparencia/paginas/publica/servidores.xhtml,https://www3.franca.sp.gov.br
 3516309,SP,Francisco Morato,camara,7419,False,False,outra:cecam.com.br,correção,http://138.255.109.162/portaldatransparencia/Pages/Geral/wfDespesaFolhaPagamentoExibicao.aspx,https://www.camarafranciscomorato.sp.gov.br/
 3516309,SP,Francisco Morato,prefeitura,1850,True,True,outra:intertecsolucoes.com.br,correção,https://gpmodfranciscomorato.intertecsolucoes.com.br/GPMODFMT/f?p=109:70,https://www.franciscomorato.sp.gov.br/

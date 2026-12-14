@@ -105,5 +105,55 @@ class TestIncorporacao(unittest.TestCase):
         self.assertIsNone(BethaFalso([]).incorporada("abc==", "https://transparencia.betha.cloud/#/abc==/consulta/1"))
 
 
+class TestCargoDoVinculo(unittest.TestCase):
+    """Câmara de Ribeirão das Neves (consulta 61541, 14/12/2026): sem cargo; o vínculo traz o mandato."""
+
+    FILTROS_V = [{"key": "competencia", "label": "Competência"}, {"key": "nome", "label": "Nome"},
+                 {"key": "vinculoEmpregaticio", "label": "Vínculo"}]
+
+    def menu_e_consulta(self, vinculos):
+        def busca(corpo):
+            hits = [{"sourceAsMap": {"vinculoEmpregaticio": v, "nome": "FULANO " + v, "competencia": "11/2026",
+                                     "valorRemuneracaoBruta": 20864.78, "valorRemuneracaoLiquida": 12232.66}}
+                    for v in corpo["vinculoEmpregaticio"]]
+            return {"totalHits": len(hits), "hits": hits}
+
+        return [("/consulta/61541/filtros", self.FILTROS_V), ("/consulta/61541/tabular", COLUNAS),
+                ("/busca-textual/61541/filtro/competencia/", {"buckets": [{"id": "11/2026"}]}),
+                ("/busca-textual/61541/filtro/vinculoEmpregaticio/", {"buckets": [{"id": v} for v in vinculos]}),
+                ("/busca-textual/61541?", busca)]
+
+    def test_vinculo_vira_cargo(self):
+        menu = [{"nome": "Pessoal", "consultas": [
+            {"id": 61541, "tipo": "CONSULTA_PADRAO", "titulo": "Servidores e Remunerações CMRN"}]}]
+        b = BethaFalso([("/menu", menu)] + self.menu_e_consulta(
+            ["Agentes Políticos Legislativo", "Agentes Políticos Legis Pres", "Efetivo", "Comissionado"]))
+        linhas, resumo = betha.coletar(dict(CAMARA, link="https://transparencia.betha.cloud/#/abc==/consulta/61541"),
+                                       12, b)
+        self.assertEqual(resumo["consulta"], 61541)
+        self.assertEqual(sorted((x.cargo, x.mandato, x.bruto, x.liquido) for x in linhas),
+                         [("PRESIDENTE DA CAMARA", "vereador", 20864.78, 12232.66),
+                          ("VEREADOR", "vereador", 20864.78, 12232.66)])
+        buscas = [c for p, c in b.pedidos if p.startswith("/busca-textual/61541?")]
+        self.assertEqual(buscas, [{"competencia": ["11/2026"], "vinculoEmpregaticio": [
+            "Agentes Políticos Legislativo", "Agentes Políticos Legis Pres"]}])
+
+    def test_consulta_com_cargo_vem_antes(self):
+        # a consulta com cargo continua na frente, mesmo com a do vínculo melhor colocada no menu
+        menu = [{"nome": "Pessoal", "consultas": [
+            {"id": 61541, "tipo": "CONSULTA_PADRAO", "titulo": "Servidores e Remunerações"},
+            {"id": 9, "tipo": "CONSULTA_PADRAO", "titulo": "Servidores Públicos - Remuneração"}]}]
+        b = BethaFalso([("/menu", menu)] + self.menu_e_consulta(["Agentes Políticos Legislativo"])
+                       + consulta(9, ["11/2026"], ["VEREADOR"], _busca_com_cargo))
+        self.assertEqual(betha.coletar(CAMARA, 12, b)[1]["consulta"], 9)
+
+    def test_vinculo_sem_mandato_nao_serve(self):
+        menu = [{"nome": "Pessoal", "consultas": [
+            {"id": 61541, "tipo": "CONSULTA_PADRAO", "titulo": "Servidores e Remunerações"}]}]
+        b = BethaFalso([("/menu", menu)] + self.menu_e_consulta(["Efetivo", "Comissionado"]))
+        with self.assertRaises(betha.SemConsulta):
+            betha.coletar(CAMARA, 12, b)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -37,9 +37,12 @@ Como o portal funciona (sem login; o captcha que existe no app 839 não aparece 
   valida e baixa o CSV do mês (Ações → Fazer Download). A coluna de CPF do CSV nunca é lida; só saem prefeito, vice e
   vereador. Em 12/12/2026 só o prefeito estava na folha (a vice não aparece).
 
+- Prefeitura de Cotia (app 1839, página 8): o detalhe da folha não mostra o nome do servidor, só matrícula, cargo e
+  valores. Como cada mês tem uma única linha de PREFEITO e uma de VICE PREFEITO (matrículas fixas), o nome vem dos
+  eleitos de 2024 do TSE (`nomes_eleitos`). Se um mês tiver mais de uma linha do mesmo mandato (interino), a linha
+  fica sem nome.
+
 Órgãos que este robô não cobre (SemConsulta ou erro, com o motivo):
-- Prefeitura de Cotia (app 1839, página 8): o detalhe não mostra o nome do servidor (só matrícula, cargo e valores),
-  e cada página de 15 cargos leva mais de um minuto.
 - Taubaté (meumunicipio.digital): em 05/12/2026 todos os apps do host respondiam "Aplicativo Não Disponível".
 """
 
@@ -61,7 +64,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from ..comum import UA, Linha, SemConsulta, mandato, sem_acento
+from ..comum import UA, Linha, SemConsulta, eleitos_2024, mandato, sem_acento
 
 EMPRESAS = ("outra:giap.com.br", "outra:meumunicipio.digital",
             "outra:obaratec.com.br")   # obaratec: o mesmo ORDS/APEX em capivari.obaratec.com.br (05/12/2026)   # valores da coluna `empresa` do orgaos.csv
@@ -292,9 +295,26 @@ def _col(cab: dict[str, str], *ids: str, titulo: str = "") -> str | None:
     return None
 
 
-def eleitos(cab: dict[str, str], linhas: list[dict[str, str]], camara: bool) -> tuple[list[dict], int]:
+def nomes_eleitos(orgao: dict) -> dict[str, str]:
+    """{mandato: nome} dos eleitos de 2024 no município, para as folhas que não mostram o nome (Cotia)."""
+    out: dict[str, str] = {}
+    try:
+        for cargo, nome in eleitos_2024(orgao.get("uf", ""), orgao.get("municipio", "")):
+            m = mandato(cargo)
+            if m in ("prefeito", "vice-prefeito") and m not in out:
+                out[m] = nome
+    except OSError:
+        pass   # sem o arquivo do TSE no checkout: a coleta fica sem nome
+    return out
+
+
+def eleitos(cab: dict[str, str], linhas: list[dict[str, str]], camara: bool,
+            sem_nome: bool = False) -> tuple[list[dict], int]:
     """As linhas do detalhe de um cargo que são de mandato ({nome, cargo, mandato, bruto, liquido, situacao}) e
-    quantas de mandato ficaram de fora por serem de outra folha (13º, férias, rescisão)."""
+    quantas de mandato ficaram de fora por serem de outra folha (13º, férias, rescisão).
+
+    `sem_nome` vale para o detalhe que não traz a coluna do nome (Cotia): a linha entra sem nome (ele é posto depois
+    pelos eleitos do TSE), e só o cargo é exigido."""
     c_nome = _col(cab, "NOME")
     c_cargo = _col(cab, "CARGO", "DESC_CARGO")
     c_local = _col(cab, "LOCAL_TRABALHO", "DESC_LOCAL")
@@ -311,7 +331,7 @@ def eleitos(cab: dict[str, str], linhas: list[dict[str, str]], camara: bool) -> 
         vistas.add(chave)
         nome = r.get(c_nome or "", "").strip()
         cargo = r.get(c_cargo or "", "").strip()
-        if not nome or not cargo:
+        if not cargo or (not nome and not sem_nome):
             continue   # a linha de total
         regime, local = r.get(c_reg or "", "").strip(), r.get(c_local or "", "").strip()
         if _FORA.search(sem_acento(f"{cargo} {regime} {local}")):
@@ -605,7 +625,7 @@ def _coletar(orgao: dict, meses: int, hoje: date | None, apex: Apex | None) -> t
     resumo = {"consulta": f"{a.base}f?p={app}:{pag}", "ultimo_mes": "", "meses_publicados": 0, "cargos": ""}
     fonte = f"{a.base}f?p={app}:{pag}"
     por_mes: dict[tuple[int, int], list[dict]] = {}
-    ano_aberto, conferiu_nome, vazios = None, False, 0
+    ano_aberto, conferiu_nome, sem_nome, tse, vazios = None, False, False, {}, 0
     for n in range(meses + 18):
         ano, mes = _antes(hoje.year, hoje.month, n)
         if ano != ano_aberto:
@@ -626,16 +646,28 @@ def _coletar(orgao: dict, meses: int, hoje: date | None, apex: Apex | None) -> t
             prova = [c for c in cargos if cargo_de_interesse(c["DESC_CARGO"], camara)] or cargos
             cab, _ = _detalhe(a, prova[0]["_href"])
             if "NOME" not in cab:
-                raise SemConsulta(f"o detalhe da folha (f?p={app}:{pag}) não mostra o nome do servidor, só "
-                                  "matrícula, cargo e valores")
+                if camara:
+                    raise SemConsulta(f"o detalhe da folha (f?p={app}:{pag}) não mostra o nome do servidor, só "
+                                      "matrícula, cargo e valores")
+                # Prefeitura de Cotia: o detalhe não traz o nome; prefeito e vice saem dos eleitos de 2024 do TSE.
+                sem_nome = True
             conferiu_nome = True
         achados, extras = [], 0
         for c in cargos:
             if cargo_de_interesse(c["DESC_CARGO"], camara):
                 cab, linhas = _detalhe(a, c["_href"])
-                e, x = eleitos(cab, linhas, camara)
+                e, x = eleitos(cab, linhas, camara, sem_nome)
                 achados += e
                 extras += x
+        if sem_nome and achados:
+            if not tse:
+                tse = nomes_eleitos(orgao)
+            por_mandato: dict[str, int] = {}
+            for e in achados:
+                por_mandato[e["mandato"]] = por_mandato.get(e["mandato"], 0) + 1
+            for e in achados:   # só dá nome quando há uma única linha daquele mandato no mês
+                if not e["nome"] and por_mandato[e["mandato"]] == 1:
+                    e["nome"] = tse.get(e["mandato"], "")
         if (achados or extras) and not any(e["normal"] for e in achados):
             continue   # o mês só tem a folha do 13º, de férias ou uma suplementar: a folha do mês não saiu
         por_mes[(ano, mes)] = achados

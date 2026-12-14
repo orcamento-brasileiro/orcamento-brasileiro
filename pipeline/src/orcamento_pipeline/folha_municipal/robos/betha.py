@@ -184,17 +184,20 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
     portal, do_link = ler_link(orgao["link"])
     consulta, c = b.achar_consulta(portal, do_link or b.incorporada(portal, orgao["link"]))
     todos_meses = sorted((m for m in (_mes(x) for x in b.valores(portal, consulta, c["competencia"])) if m),
-                         reverse=True)[:meses]
+                         reverse=True)
     cargos = [x for x in b.valores(portal, consulta, c["cargo"]) if mandato(x)]
-    resumo = {"consulta": consulta, "meses_publicados": len(todos_meses),
-              "ultimo_mes": f"{todos_meses[0][0]}-{todos_meses[0][1]:02d}" if todos_meses else "",
+    resumo = {"consulta": consulta, "meses_publicados": 0, "ultimo_mes": "",
               "cargos": "; ".join(sorted(cargos))}
     if not cargos or not todos_meses:
         return [], resumo
     hoje = date.today().isoformat()
     fonte = PORTAL.format(portal=portal, consulta=consulta)
-    out = []
-    for ano, mes in todos_meses:
+    out, publicados = [], []
+    # A competência aparece na lista mesmo quando o mês só tem 13º/rescisão (Fazenda Rio Grande, 12/2026): um mês
+    # sem eleito não conta como publicado, e a busca segue para os meses mais antigos.
+    for ano, mes in todos_meses[:meses + 6]:
+        if len(publicados) >= meses:
+            break
         comp = f"{mes:02d}/{ano}"
         regs = [(r, "") for r in b.linhas(portal, consulta, {c["competencia"]: [comp], c["cargo"]: cargos})]
         if any(not r.get(c["cargo"]) for r, _ in regs):
@@ -202,16 +205,22 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
             # pede um cargo por vez e a linha fica com o cargo do pedido.
             regs = [(r, cg) for cg in cargos for r in b.linhas(portal, consulta, {c["competencia"]: [comp],
                                                                                     c["cargo"]: [cg]})]
+        achados = []
         for r, do_pedido in regs:
             cargo = str(r.get(c["cargo"]) or do_pedido)
             m = mandato(cargo)
             if not m:
                 continue
-            out.append(Linha(
+            achados.append(Linha(
                 ibge=int(orgao["ibge"]) if orgao.get("ibge") else None, uf=orgao["uf"],
                 municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="betha", mandato=m,
                 nome=str(r.get(c["nome"]) or "").strip() if c["nome"] else "", cargo=cargo.strip(),
                 competencia=f"{ano}-{mes:02d}", bruto=_num(r.get(c["bruto"])) if c["bruto"] else None,
                 liquido=_num(r.get(c["liquido"])) if c["liquido"] else None,
                 situacao=str(r.get(c["situacao"]) or "") if c["situacao"] else "", fonte=fonte, coletado_em=hoje))
+        if achados:
+            publicados.append((ano, mes))
+            out += achados
+    resumo["meses_publicados"] = len(publicados)
+    resumo["ultimo_mes"] = f"{publicados[0][0]}-{publicados[0][1]:02d}" if publicados else ""
     return out, resumo

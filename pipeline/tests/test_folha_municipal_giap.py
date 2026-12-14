@@ -5,6 +5,7 @@ import re
 import unittest
 import urllib.parse
 from datetime import date
+from unittest import mock
 
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import giap
@@ -198,14 +199,29 @@ class TestGiap(unittest.TestCase):
         # a lista de cargos também veio em páginas (o VEREADOR é o 21º cargo)
         self.assertTrue(any(f and f.get("p_pg_min_row") == "16" for _, f in p.pedidos))
 
-    def test_detalhe_sem_nome_e_sem_consulta(self):
+    def test_detalhe_sem_nome_na_camara_e_sem_consulta(self):
         cab = [("MATRICULA", "Matrícula"), ("CARGO", "Cargo"), ("PROVENTO", "Salário Bruto")]
         p = PortalFalso(lambda p: inicio(ano=p.ano), [("ADMINISTRADOR", 9), ("PREFEITO", 1)], None,
                         {(2026, 11): {9: [[("MATRICULA", "1"), ("CARGO", "ADMINISTRADOR"), ("PROVENTO", "1,00")]],
                                       1: [[("MATRICULA", "2"), ("CARGO", "PREFEITO"), ("PROVENTO", "9,00")]]}},
                         cab=cab)
         with self.assertRaisesRegex(SemConsulta, "nome"):
-            giap.coletar(dict(SALTO, orgao="prefeitura"), 2, hoje=HOJE, apex=p)
+            giap.coletar(SALTO, 2, hoje=HOJE, apex=p)
+
+    def test_prefeitura_sem_nome_usa_os_eleitos_do_tse(self):
+        # Prefeitura de Cotia: o detalhe não traz o nome; prefeito e vice saem dos eleitos de 2024
+        cab = [("MATRICULA", "Matrícula"), ("CARGO", "Cargo"), ("PROVENTO", "Salário Bruto")]
+        p = PortalFalso(lambda p: inicio(ano=p.ano), [("ADMINISTRADOR", 9), ("PREFEITO", 1)], None,
+                        {(2026, 11): {9: [[("MATRICULA", "1"), ("CARGO", "ADMINISTRADOR"), ("PROVENTO", "1,00")]],
+                                      1: [[("MATRICULA", "2"), ("CARGO", "PREFEITO"), ("PROVENTO", "9,00")]]}},
+                        cab=cab)
+        org = dict(SALTO, orgao="prefeitura", uf="SP", municipio="Cotia", ibge="3513009")
+        with mock.patch.object(giap, "nomes_eleitos", lambda o: {"prefeito": "PREFEITO DO TSE"}):
+            linhas, resumo = giap.coletar(org, 2, hoje=HOJE, apex=p)
+        self.assertEqual([(x.competencia, x.mandato, x.nome, x.bruto) for x in linhas],
+                         [("2026-11", "prefeito", "PREFEITO DO TSE", 9.0)])
+        self.assertEqual(resumo["meses_publicados"], 1)
+        self.assertEqual(resumo["cargos"], "PREFEITO")
 
     def test_siarh_com_captcha(self):
         p = PortalFalso(lambda p: inicio(titulo="Portal Transparência SIARH"), [], None, {})

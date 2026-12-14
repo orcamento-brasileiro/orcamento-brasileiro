@@ -143,7 +143,9 @@ class Betha(unittest.TestCase):
                                                                                {"id": "80 - CH GABINETE PREFEITO"}]})])
         betha.coletar(self.orgao, 1, b)
         buscas = [c for p, c in b.pedidos if p.startswith("/busca-textual/1?")]
-        self.assertEqual(buscas, [{"competencia": ["11/2026"], "cargoAtual": ["1 - PREFEITO MUNICIPAL"]}])
+        # como o cargo pedido não volta nas linhas, o robô procura para trás; em toda busca só vai o cargo de mandato
+        self.assertTrue(buscas)
+        self.assertEqual({tuple(c["cargoAtual"]) for c in buscas}, {("1 - PREFEITO MUNICIPAL",)})
 
     def test_link_sem_portal(self):
         with self.assertRaises(betha.SemConsulta):

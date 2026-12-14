@@ -10163,7 +10163,7 @@ ibge,uf,municipio,orgao,entidade_pntp,publica,exporta,empresa,como,link,site
 3526506,SP,Lavínia,camara,8321,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.cm.lavinia.sp/servlet/wpcontrolelgpd?QVJE0_EgRPAQ3v+GJj7lu75Sgwh0_bRke0rl9Vd9nNdkFvYHMKcPeWzyLOHzCUd9,https://camaralavinia.sp.gov.br/
 3526506,SP,Lavínia,prefeitura,2752,True,True,outra:asp.srv.br,endereço,https://s2.asp.srv.br/etransparencia.pm.lavinia.sp/servlet/wwpessoalservidor?rXGyD5hur9qZbly23+MiuOCy3dIG+AZ2kY0EdFoey9oTCbin8R70XH5n0qmO2o6c,https://www.lavinia.sp.gov.br/
 3526704,SP,Leme,camara,8328,True,True,portaltp,endereço,https://cmleme-sp.portaltp.com.br/consultas/pessoal/servidores.aspx,https://www.leme.sp.leg.br/
-3526704,SP,Leme,prefeitura,2759,True,True,outra:cidade360.cloud,endereço,https://webapp1-leme.cidade360.cloud/pronimtb/index.asp?acao=4&item=5,https://www.leme.sp.gov.br/
+3526704,SP,Leme,prefeitura,2759,True,True,fiorilli,correção,https://lemespscpi.dcfiorilli.com.br:879/TRANSPARENCIA/Default.aspx?AcessoIndividual=LnkServidores,https://www.leme.sp.gov.br/
 3526803,SP,Lençóis Paulista,camara,8331,True,False,outra:etransparencia.com.br,endereço,https://leideacesso.etransparencia.com.br/lencoispaulista.camara.sp/TDAPortalClient.aspx?417,https://www.camaralencois.sp.gov.br/
 3526803,SP,Lençóis Paulista,prefeitura,2762,False,False,outra:etransparencia.com.br,correção,https://transparencia.lencoispaulista.sp.gov.br/tdaportalclient.aspx?418,https://www.lencoispaulista.sp.gov.br/
 3526902,SP,Limeira,camara,8342,True,True,outra:cecam.com.br,correção,http://rhweb.limeira.sp.leg.br:8081/CECAM_SISTEMAS_PORT/Pages/Geral/wfFolhaPagamentoServidor.aspx,https://www.limeira.sp.leg.br/

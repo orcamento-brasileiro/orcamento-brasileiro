@@ -26,6 +26,11 @@ export interface Prefeitura extends Orgao {
   serie: (number | null)[];
 }
 export interface Camara extends Orgao {
+  /** só quando a Câmara não publica a folha dos vereadores e o subsídio vem dos empenhos dela (sem-folha.csv):
+   * a data do empenho; aí não há pessoas, meses nem total, e `de`/`ate` vêm nulos */
+  empenho?: string;
+  /** como o subsídio sai do empenho, em palavras ("o 13º de cada vereador … é metade do subsídio") */
+  como?: string;
   vereador: number;
   presidente: number | null;
   maior: number | null;

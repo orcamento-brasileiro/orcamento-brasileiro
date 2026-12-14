@@ -24,6 +24,10 @@ Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-munic
    `foco_final = sim` marca os que nenhum robô resolve sozinho (captcha, sem link, site próprio...): ficam para o fim.
 5. **Publicar** (`folha-municipal publicar`): junta os arquivos de todos os robôs e envia ao bucket público, numa pasta
    nova a cada vez (`b2://orcamento-brasileiro-dados/folha-municipal/<versão>/`); o endereço fica em `espelho.json`.
+6. **Câmara que não publica a folha dos vereadores** (`sem-folha.csv`): quando o subsídio aparece em outro documento
+   da própria Câmara (o empenho do 13º, em Salvador), o valor entra à mão nesse arquivo, sem nomes, com o documento e
+   a explicação de como sai o número. `folha-municipal-site` (com e sem `--sem-baixar`) põe na página, que diz que a
+   Câmara não publica a folha; se a folha aparecer, ela ganha.
 
 Regras: ir devagar (uma chamada por vez em cada portal); guardar só os eleitos; nunca guardar CPF. Portal com captcha ou
 Cloudflare: usar navegador real (Playwright) e resolver o Turnstile/CAPTCHA (CapSolver) quando necessário. O CapSolver

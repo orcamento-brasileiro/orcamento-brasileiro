@@ -288,6 +288,26 @@ class SitesWordPress(unittest.TestCase):
         self.assertEqual([(li.nome, li.empresa) for li in linhas], [("FULANO", "outra:cr2.site")])
         self.assertEqual(resumo["consulta"], folha)
 
+    def test_destino_vazio_tenta_o_proximo_link(self):
+        """Camaragibe/PE: a página da CR2 tem primeiro o Município Online do "funcamara" (sem mês nenhum) e depois
+        o da prefeitura; o vazio não pode encerrar a coleta."""
+        vazio = "https://www.municipioonline.com.br/pe/funcamara/camaragibe/cidadao/servidor"
+        folha = "https://www.municipioonline.com.br/pe/prefeitura/camaragibe/cidadao/servidor"
+
+        class Robo(RoboFalso):
+            def coletar(self, orgao, meses):
+                if orgao["link"] == vazio:
+                    self.links.append(vazio)
+                    return [], {"consulta": vazio, "ultimo_mes": "", "meses_publicados": 0, "cargos": ""}
+                return super().coletar(orgao, meses)
+
+        robo = Robo()
+        cr2._ROBOS = {"outra:municipioonline.com.br": robo}
+        linhas, resumo = cr2.coletar(ORGAO, 12, http=HttpFalso(cr2_com(vazio, folha)))
+        self.assertEqual(robo.links, [vazio, folha])
+        self.assertEqual([li.nome for li in linhas], ["FULANO"])
+        self.assertEqual(resumo["consulta"], folha)
+
     def test_site_sem_robo_para_o_destino(self):
         http = HttpFalso([(r"cidade\.cr2\.site", SITE_WP.replace("{folha}", "https://kalana.com.br/transparencia/1/servidores"))])
         with self.assertRaises(SemConsulta) as e:

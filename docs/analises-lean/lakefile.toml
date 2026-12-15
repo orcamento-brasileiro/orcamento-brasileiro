@@ -9,4 +9,4 @@ rev = "main"
 
 [[lean_lib]]
 name = "Analises"
-roots = ["Analises.Cacador", "Analises.Achados", "Analises.Crescer", "Analises.Familias", "Analises.Confere2025", "Analises.MesmaRenda", "Analises.Propostas.ItdRJ"]
+globs = ["Analises.+"]

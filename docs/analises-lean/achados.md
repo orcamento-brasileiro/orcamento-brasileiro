@@ -446,7 +446,65 @@ recebe uma aposentadoria maior que a dona de empresa que recolhe sobre um salár
 aluguel de quem tem mais de três imóveis e passa de R$ 240 mil; 13º da aposentadoria; o imposto
 que a pessoa paga depois, quando compra (é o estudo 1).
 
-**Próximo passo:** juntar este estudo com o das famílias e com os microdados da POF 2017-18, para
-ver quanto cada grupo (cor ou raça, sexo, região, campo e cidade, tipo de trabalho) paga de
-imposto sobre a renda e sobre o consumo. Os quadros prontos do IBGE só separam a POF de 2017-18
-por renda; a separação por grupo só existe nos microdados.
+O estudo 4, abaixo, mede o mesmo nas famílias de verdade.
+
+---
+
+# Estudo 4: o sistema de impostos pesa mais em algum grupo? (16/12/2026)
+
+**Pergunta:** de cada R$ 100 que uma família ganha, quanto vai em imposto, conforme a cor ou raça,
+o sexo, a região, o campo ou a cidade e de onde vem a renda? Arquivos:
+[Analises/Grupos.lean](Analises/Grupos.lean), dados em
+[Analises/GruposDados.lean](Analises/GruposDados.lean), gerados por [pof_grupos.py](pof_grupos.py)
+a partir dos microdados da POF 2017-2018 do IBGE.
+
+**Como:** o script segue as contas dos programas do próprio IBGE, família por família. O grupo é
+o da pessoa de referência da família. Os impostos são os do estudo 1: no consumo, a nossa
+estimativa de hoje por tipo de gasto; diretos, o que o IBGE mediu (imposto de renda, IPTU, IPVA,
+INSS). **Conferência:** separadas por faixa de renda, as famílias dos microdados dão exatamente as
+tabelas publicadas do IBGE (número de famílias, impostos diretos, os 132 gastos; a renda a menos
+de R$ 0,01). Provado em `confere_com_sidra`.
+
+| De cada R$ 100 de renda | renda média | consumo | diretos | total |
+|---|---|---|---|---|
+| Brasil | R$ 5.426 | 11,0 | 6,9 | 17,9 |
+| Branca | R$ 7.158 | 10,5 | 7,5 | 18,0 |
+| Preta ou parda | R$ 3.972 | 11,6 | 6,1 | 17,8 |
+| Chefiada por homem | R$ 5.989 | 10,9 | 7,4 | 18,3 |
+| Chefiada por mulher | R$ 4.644 | 11,0 | 6,2 | 17,2 |
+| Cidade | R$ 5.806 | 10,8 | 7,2 | 18,1 |
+| Campo | R$ 3.050 | 12,3 | 3,7 | 16,0 |
+| Vive de salário com carteira | R$ 5.511 | 11,6 | 9,6 | 21,2 |
+| Servidor público | R$ 9.675 | 9,8 | 14,7 | 24,6 |
+| Conta própria | R$ 4.552 | 12,5 | 4,5 | 17,1 |
+| Empregador | R$ 15.280 | 9,3 | 6,1 | 15,4 |
+| Aposentadoria | R$ 4.902 | 9,8 | 2,8 | 12,6 |
+| Aluguel (amostra pequena) | R$ 11.308 | 10,2 | 3,0 | 13,2 |
+| Programas sociais | R$ 1.363 | 14,7 | 1,0 | 15,8 |
+
+**Os dados mostram (provado no Lean):**
+- **Quase todo mundo entrega a mesma parte da renda**, perto de R$ 18 de cada R$ 100. Por isso o
+  imposto não diminui a distância entre os grupos: antes dele, a família branca tem 1,802 vez a
+  renda da família preta ou parda; depois, 1,797.
+- **O que muda é o tipo de imposto.** Quem ganha menos paga mais no consumo, que vem embutido no
+  preço; quem ganha mais paga mais imposto direto. A família preta ou parda paga 11,6% da renda no
+  consumo e a branca 10,5%; no campo, 12,3%, contra 10,8% na cidade.
+- **Na mesma faixa de renda, a família preta ou parda entrega um pouco menos** que a branca em seis
+  das sete faixas. A diferença entre os grupos vem da renda, não de uma regra que olhe a cor.
+- **A fonte da renda pesa mais que o grupo.** Na mesma faixa de renda, a família que vive de
+  salário com carteira entrega mais que a de conta própria e a de aposentado, em todas as sete
+  faixas. Nas famílias com mais de R$ 23.850 por mês: carteira 21,2%, conta própria 13,3%,
+  empregador 11,3%, aposentadoria 9,7%. É o que o estudo 3 mostra pela lei.
+- **A família mais pobre entrega mais que a mais rica**: 19,9% contra 16,2%.
+- **A reforma mexe pouco entre os grupos**: a família preta ou parda passa de 11,6% para 11,4% da
+  renda no consumo, a branca de 10,5% para 10,6%.
+
+**A lei diz:** nenhuma regra de imposto olha cor, sexo ou região. **Nossa leitura:** o sistema não
+tira mais de quem tem mais. Ele cobra de todos quase a mesma parte, e cobra mais de quem vive de
+salário com carteira do que de quem vive de empresa, aposentadoria ou aluguel.
+
+**Ressalvas:** dados de 2018; a carga no consumo é estimativa (supõe nota fiscal em tudo, o que
+pesa a mais nas famílias pobres); não entram o imposto que fica na empresa (IRPJ, INSS do patrão)
+nem o que a família recebe em serviços públicos. Grupos com menos de 500 famílias entrevistadas
+(amarela, indígena, sem declaração, aluguel, sem renda) têm número incerto. Os microdados não vão
+para o git (1,2 GB); o resumo por grupo fica em `pof-grupos.json`.

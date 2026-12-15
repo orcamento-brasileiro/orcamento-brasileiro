@@ -400,3 +400,53 @@ resto, a alíquota cheia. Para hoje, usamos uma estimativa grosseira da carga de
   as do Simples. Elas mudam o nível, mais nas faixas de baixo.
 - Os impostos diretos são os de 2018. A isenção do IR até R$ 5 mil (Lei 15.270/2025) baixa a
   coluna das faixas do meio a partir de 2026.
+
+---
+
+# Estudo 3: a mesma renda, de fontes diferentes (16/12/2026)
+
+**Pergunta:** duas pessoas recebem o mesmo dinheiro no ano. Uma trabalha com carteira, outra é
+dona de empresa, outra vive de aluguel, aposentadoria, dividendos ou aplicação. De cada R$ 100,
+quanto vai em imposto? Arquivo: [Analises/MesmaRenda.lean](Analises/MesmaRenda.lean).
+
+"Renda" é o que sai do bolso de quem paga, antes de qualquer imposto. No emprego, é o custo do
+patrão (com o INSS dele e o FGTS, que conta como dinheiro do trabalhador). Na empresa, o que ela
+fatura, com o serviço feito só pelo dono. Nos dividendos de empresa grande, o lucro antes do
+imposto da empresa.
+
+| De cada R$ 100 | R$ 3 mil/mês | R$ 5 mil | R$ 10 mil | R$ 30 mil | R$ 100 mil | R$ 500 mil |
+|---|---|---|---|---|---|---|
+| Emprego com carteira | 22,9 | 23,7 | 33,6 | 37,4 | 37,9 | 38,0 |
+| MEI de serviço | 2,9 | 1,7 | – | – | – | – |
+| Empresa no Simples | 11,9 | 9,6 | 9,1 | 15,5 | 19,3 | – |
+| Empresa no lucro presumido | 33,1 | 26,4 | 21,4 | 18,0 | 23,3 | 27,6 |
+| Aluguel | 0 | 0 | 14,4 | 23,1 | 26,2 | 27,2 |
+| Aposentadoria, antes dos 65 | 0 | 0 | 14,4 | 23,1 | 26,2 | 27,2 |
+| Aposentadoria, 65 anos ou mais | 0 | 0 | 9,1 | 21,4 | 25,7 | 27,1 |
+| Dividendos de empresa no lucro real | 34 | 34 | 34 | 34 | 34 | 34 |
+| Juro de CDB (mais de 2 anos) | 15 | 15 | 15 | 15 | 15 | 15 |
+| Juro de LCI ou LCA | 0 | 0 | 0 | 0 | 0 | 0 |
+
+**Os dados mostram (provado no Lean):**
+- Com R$ 10 mil por mês, quem tem carteira deixa R$ 40.268 por ano em imposto e INSS. A dona de
+  uma empresa de serviço no Simples, com o mesmo dinheiro, deixa R$ 10.896: um quarto.
+- Em todas as rendas de R$ 3 mil a R$ 402 mil por mês, de R$ 1 mil em R$ 1 mil, quem trabalha com
+  carteira paga mais que a dona de empresa no Simples e mais que quem vive de aluguel.
+- O lucro presumido só pesa mais que a carteira até R$ 6 mil por mês.
+- Quem vive de LCI ou LCA não paga nada, nem com R$ 500 mil por mês. A lei de 2025 que criou a
+  tributação mínima dos ricos deixou essas letras de fora de propósito (Lei 9.250, art. 16-A,
+  § 1º, V e VI). O mesmo dinheiro num CDB paga 15%.
+
+**A lei diz** quem paga cada imposto. **O que não medimos:** quem de fato perde o dinheiro. O
+patrão recolhe o INSS dele, mas pode pagar salário menor por causa disso; aqui ele conta no
+trabalhador. E o INSS não é só imposto: compra aposentadoria. Quem tem carteira e paga mais INSS
+recebe uma aposentadoria maior que a dona de empresa que recolhe sobre um salário mínimo.
+
+**Ficou de fora:** Sistema S e salário-educação na folha (5,8% a mais na carteira); IBS e CBS no
+aluguel de quem tem mais de três imóveis e passa de R$ 240 mil; 13º da aposentadoria; o imposto
+que a pessoa paga depois, quando compra (é o estudo 1).
+
+**Próximo passo:** juntar este estudo com o das famílias e com os microdados da POF 2017-18, para
+ver quanto cada grupo (cor ou raça, sexo, região, campo e cidade, tipo de trabalho) paga de
+imposto sobre a renda e sobre o consumo. Os quadros prontos do IBGE só separam a POF de 2017-18
+por renda; a separação por grupo só existe nos microdados.

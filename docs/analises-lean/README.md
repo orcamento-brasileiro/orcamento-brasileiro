@@ -12,6 +12,7 @@ leis: o caçador de falhas, os estudos, as propostas e as conferências com os d
 | [Analises/Cacador.lean](Analises/Cacador.lean) e [Achados.lean](Analises/Achados.lean) | caçador de degraus e brechas, e os achados provados ([achados.md](achados.md)) |
 | [Analises/Crescer.lean](Analises/Crescer.lean) | quanto custa crescer R$ 1 no MEI e no Simples |
 | [Analises/Familias.lean](Analises/Familias.lean) | quanto imposto cada família paga, por faixa de renda (POF do IBGE) |
+| [Analises/MesmaRenda.lean](Analises/MesmaRenda.lean) | a mesma renda vinda de carteira, empresa, aluguel, aposentadoria, dividendos ou aplicação |
 | [Analises/Propostas](Analises/Propostas) | propostas de mudança, como a herança do RJ por faixas |
 | [Analises/Confere2025.lean](Analises/Confere2025.lean) | a repartição da Constituição com os valores de 2025 |
 | `*.py` e `tabela_*.lean` | conferências com os dados das cidades e as tabelas que o site usa |

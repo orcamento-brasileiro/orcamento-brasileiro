@@ -48,6 +48,12 @@ sys.path.insert(0, str(AQUI))
 from dados_cidade import coletar  # noqa: E402
 from gera_cidade import DO, dinheiro, ext, ext_dec, milhar, moradores, por_pessoa, slug, tela, virgula  # noqa: E402
 from icones import ICONES  # noqa: E402
+
+
+def ext_f(n):
+    """ext() no feminino, para contar cidades: "quarenta e duas", "duzentas e uma" (Osasco saiu "quarenta e dois")."""
+    tr = {"um": "uma", "dois": "duas"}
+    return " ".join(tr.get(w, w[:-5] + "entas" if w.endswith("entos") else w) for w in ext(n).split())
 from prepara import centro as centroide, receitas  # noqa: E402
 
 UA = {"User-Agent": "orcamento-br-video/1.0"}
@@ -257,7 +263,7 @@ def roteiro(d):
     fx_fala = re.sub(r"\d+", lambda m_: ext(int(m_.group())), fx)
     com = "com " if fx.startswith(("mais", "até")) else ""
     n = d["n_parecidas"]
-    b.t(f"É {ef} gastam, por morador, as outras {ext(n)} cidades {com}{fx_fala}.", f"É {el} gastam, por morador, as outras {n} cidades {com}{fx}.")
+    b.t(f"É {ef} gastam, por morador, as outras {ext_f(n)} cidades {com}{fx_fala}.", f"É {el} gastam, por morador, as outras {n} cidades {com}{fx}.")
     M["bUma"], M["bGastam"], M["bOutras"] = b.m(3, b.trechos[3][1].split()[1]), b.m(3, "gastam,"), b.m(3, "outras")
     V["razao"], V["razaoKw"] = kb, f"{kw} {outras}"
     V["grupo"] = f"AS {n + 1} CIDADES {com.upper()}{fx.replace('habitantes', 'moradores').upper()}"
@@ -455,7 +461,7 @@ def roteiro(d):
         rl_ = f"o {lado}" if k == 1 else f"o {k}º {lado}"
         sal = pr["salario"]
         gg.t(f"E o prefeito recebe {ext(int(round(sal, -2)))} reais por mês, antes dos descontos:", f"E o prefeito recebe R$ {milhar(round(sal))} por mês, antes dos descontos:")
-        gg.t(f"{rf_} salário entre {ext(de_)} cidades {'grandes' if grande else 'do mesmo tamanho'}.", f"{rl_} salário entre {de_} cidades {'grandes' if grande else 'do mesmo tamanho'}.")
+        gg.t(f"{rf_} salário entre {ext_f(de_)} cidades {'grandes' if grande else 'do mesmo tamanho'}.", f"{rl_} salário entre {de_} cidades {'grandes' if grande else 'do mesmo tamanho'}.")
         M["gPref"], M["gR"], M["gPor"] = gg.m(0, "prefeito"), gg.m(0, "R$"), gg.m(0, "por")
         M["gPos"] = gg.m(1, f"{k}º" if k > 1 else lado)
         M["gLado"], M["gDe"] = gg.m(1, lado), gg.m(1, str(de_))

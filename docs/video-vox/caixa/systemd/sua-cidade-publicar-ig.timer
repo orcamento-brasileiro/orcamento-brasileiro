@@ -1,0 +1,28 @@
+[Unit]
+Description=Sua Cidade: 20 Reels por dia no Instagram, de 50 em 50 min, das 7h às 22h50 de Brasília
+
+[Timer]
+OnCalendar=*-*-* 07:00 America/Sao_Paulo
+OnCalendar=*-*-* 07:50 America/Sao_Paulo
+OnCalendar=*-*-* 08:40 America/Sao_Paulo
+OnCalendar=*-*-* 09:30 America/Sao_Paulo
+OnCalendar=*-*-* 10:20 America/Sao_Paulo
+OnCalendar=*-*-* 11:10 America/Sao_Paulo
+OnCalendar=*-*-* 12:00 America/Sao_Paulo
+OnCalendar=*-*-* 12:50 America/Sao_Paulo
+OnCalendar=*-*-* 13:40 America/Sao_Paulo
+OnCalendar=*-*-* 14:30 America/Sao_Paulo
+OnCalendar=*-*-* 15:20 America/Sao_Paulo
+OnCalendar=*-*-* 16:10 America/Sao_Paulo
+OnCalendar=*-*-* 17:00 America/Sao_Paulo
+OnCalendar=*-*-* 17:50 America/Sao_Paulo
+OnCalendar=*-*-* 18:40 America/Sao_Paulo
+OnCalendar=*-*-* 19:30 America/Sao_Paulo
+OnCalendar=*-*-* 20:20 America/Sao_Paulo
+OnCalendar=*-*-* 21:10 America/Sao_Paulo
+OnCalendar=*-*-* 22:00 America/Sao_Paulo
+OnCalendar=*-*-* 22:50 America/Sao_Paulo
+Persistent=false
+
+[Install]
+WantedBy=timers.target

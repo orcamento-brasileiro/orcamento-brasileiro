@@ -1,0 +1,10 @@
+[Unit]
+Description=Sua Cidade: publica o próximo vídeo pronto no Instagram (fila própria, 20 por dia)
+After=network-online.target
+[Service]
+Type=oneshot
+User=claude
+Environment=HOME=/home/claude
+Environment=MODO=ig
+ExecStart=/home/claude/work/sua-cidade/codigo/agente/publicar.sh
+TimeoutStartSec=40min

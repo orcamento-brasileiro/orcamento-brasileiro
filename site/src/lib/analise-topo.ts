@@ -1,0 +1,184 @@
+/**
+ * A análise "Quem ganha mais paga mais imposto de renda?".
+ *
+ * Os números vêm de analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo`
+ * (pipeline/…/analise_imposto_topo.py), a partir dos Grandes Números do IRPF da Receita Federal. Aqui só muda o
+ * formato: de fração para reais de cada R$ 100, e as faixas de salários mínimos para reais por mês. Nenhuma conta nova.
+ */
+import dados from "../../../analises/imposto-topo/resultados.json";
+
+interface Linha {
+  declarantes: number; renda_mes: number; renda_bi: number; ir_declaracao: number; ir: number; ir_inss: number;
+  isento: number; dividendos: number; exclusiva: number;
+}
+interface Faixa extends Linha {
+  nome: string; de_sm: number; ate_sm: number | null; de_reais: number; ate_reais: number | null;
+  empresa_15: number; empresa_34: number; com_minimo: number | null;
+}
+interface Mesma { nome: string; de_reais: number; ate_reais: number | null; com: Linha; sem: Linha }
+interface Nomeada extends Linha { nome: string }
+interface Resultados {
+  ano: number;
+  salario_minimo: number;
+  total: Linha & { imposto_bi: number };
+  faixas: Faixa[];
+  pico: { nome: string; ir: number; renda_mes: number };
+  topo: Faixa;
+  mesma_faixa: Mesma[];
+  ocupacoes: { minimo_declarantes: number; quantas_no_total: number; maiores_rendas: Nomeada[] };
+  natureza: Nomeada[];
+  sexo: Nomeada[];
+  empresa: { baixo: number; maximo: number };
+  pof: { consumo_faixa_de_cima: number; renda_faixa_de_cima: number; total_mais_pobre: number; topo_sem_empresa: number; topo_empresa_15: number; topo_empresa_34: number };
+}
+
+const r = dados as unknown as Resultados;
+
+// ---------------------------------------------------------------- formato
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+
+/** 0,114 → "R$ 11,40": reais de cada R$ 100. */
+export const rs = (parte: number) => `R$ ${nf2.format(Math.round(parte * 1000) / 10)}`;
+/** 0,775 → "R$ 77,50"; 0,39 → "R$ 39". */
+export const rsCurto = (parte: number) => {
+  const v = Math.round(parte * 1000) / 10;
+  return `R$ ${Number.isInteger(v) ? nf0.format(v) : nf2.format(v)}`;
+};
+/** Reais por mês, curto: 706 → "R$ 706"; 4.236 → "R$ 4,2 mil"; 21.180 → "R$ 21 mil"; 1.685.155 → "R$ 1,7 milhão". */
+export function mes(v: number): string {
+  if (v < 1000) return `R$ ${nf0.format(v)}`;
+  if (v < 10_000) return `R$ ${nf1.format(Math.round(v / 100) / 10)} mil`;
+  if (v < 1_000_000) return `R$ ${nf0.format(Math.round(v / 1000))} mil`;
+  const m = Math.round(v / 100_000) / 10;
+  return `R$ ${nf1.format(m)} ${m < 2 ? "milhão" : "milhões"}`;
+}
+/** 44.776 → "44.776"; 1.369.171 → "1,4 milhão"; 10.908.688 → "10,9 milhões". */
+export function pessoas(n: number): string {
+  if (n < 1_000_000) return nf0.format(n);
+  const m = Math.round(n / 100_000) / 10;
+  return `${nf1.format(m)} ${m < 2 ? "milhão" : "milhões"}`;
+}
+/** 44.776 → "44.776 declarações"; 1.369.171 → "1,4 milhão de declarações". */
+export const declaracoes = (n: number) => `${pessoas(n)}${n < 1_000_000 ? "" : " de"} declarações`;
+const faixaReais = (f: { de_reais: number; ate_reais: number | null }) =>
+  f.ate_reais === null ? `mais de ${mes(f.de_reais)}` : f.de_reais === 0 ? `até ${mes(f.ate_reais)}` : `de ${mes(f.de_reais)} a ${mes(f.ate_reais)}`;
+/** Nome de grupo como se fala: tira abreviações da Receita. */
+const NOMES: Record<string, string> = {
+  "Titular de Cartório": "Dono de cartório",
+  "Membro do Poder Judiciário e de Tribunal de Contas": "Juiz, desembargador, ministro e conselheiro de tribunal de contas",
+  "Membro do Ministério Público (Procurador e Promotor)": "Procurador e promotor",
+  "Advogado do setor público, Proc. Fazenda, Cons. Jurídico etc": "Advogado público (AGU, procuradorias)",
+  "Atleta, desportista e afins": "Atleta",
+  "Servidor das carreiras de auditoria fiscal e de fiscalização": "Auditor fiscal e fiscal",
+  "Piloto de aeronaves, comandante de embarc., oficiais de máq.": "Piloto de avião e comandante de navio",
+  "Dirigente, pres., diretor emp. indust., com. ou prest. serv.": "Dono ou diretor de empresa",
+  "Produtor na exploração agropecuária": "Produtor rural",
+  "Sociólogo e cientista político": "Sociólogo e cientista político",
+  "Dirigente ou adm. part. político, organização patronal etc": "Dirigente de partido, sindicato patronal etc.",
+  "Engenheiro, arquiteto e afins": "Engenheiro e arquiteto",
+  "Servidor das carreiras do Poder Judiciário, Of. Justiça etc": "Servidor da Justiça",
+  "Professor do ensino superior": "Professor universitário",
+  "Ator, diretor de espetáculos": "Ator e diretor de espetáculos",
+  "Empregado de empresa do setor privado, exceto de instituições financeiras": "Empregado de empresa privada",
+  "Aposentado, militar da reserva ou reformado e pensionista de previdência, exceto os abrangidos pelo código 62": "Aposentado, militar da reserva e pensionista",
+  "Proprietário de empresa ou de firma individual ou empregador-titular": "Dono de empresa",
+  "Membro ou servidor público da administração direta municipal": "Servidor municipal",
+  "Profissional liberal ou autônomo sem vínculo de emprego": "Profissional liberal ou autônomo",
+  "Natureza da ocupação não especificada anteriormente": "Outros",
+  "Membro ou servidor público da administração direta estadual e do Distrito Federal": "Servidor estadual",
+  "Microempreendedor individual (MEI)": "Microempreendedor individual (MEI)",
+  "Empregado de instituições financeiras públicas e privadas": "Bancário",
+  "Servidor público de autarquia ou fundação municipal": "Servidor de autarquia municipal",
+  "Servidor público de autarquia ou fundação estadual e do Distrito Federal": "Servidor de autarquia estadual",
+  "Militar": "Militar",
+  "Aposentado, militar reformado e pensionista de previdência oficial portador de moléstia grave": "Aposentado com doença grave (isento por lei)",
+  "Servidor público de autarquia ou fundação federal": "Servidor de autarquia federal",
+  "Membro ou servidor público da administração direta federal": "Servidor federal",
+  "Empregado de empresa pública ou de sociedade de economia mista federal, exceto de instituições financeiras": "Empregado de estatal federal",
+  "Espólio": "Espólio (declaração de quem morreu)",
+  "Empregado de empresa pública ou de soc. de economia mista estadual e do Distrito Federal, exceto de instit. Financeiras": "Empregado de estatal estadual",
+  "Empregado de empresa pública ou de sociedade de economia mista municipal": "Empregado de estatal municipal",
+  "Capitalista, que auferiu rendimentos de capital, inclusive de aluguéis": "Vive de aplicações e aluguéis",
+  "Beneficiário de pensão alimentícia": "Recebe pensão alimentícia",
+  Masculino: "Homens",
+  Feminino: "Mulheres",
+};
+const nome = (n: string) => NOMES[n] ?? n.replace(/ etc$/, " etc.");
+const porNome = (lista: Nomeada[], n: string) => lista.find((x) => x.nome === n)!;
+
+// ---------------------------------------------------------------- a análise
+
+const t = r.topo;
+const pico = r.faixas.find((f) => f.nome === r.pico.nome)!;
+const maiorIr = Math.max(...r.faixas.map((f) => f.ir));
+const exemplo = r.mesma_faixa.find((m) => m.nome === "De 10 a 15")!;
+const topoMesma = r.mesma_faixa[r.mesma_faixa.length - 1];
+const nat = (n: string) => porNome(r.natureza, n);
+const empregado = nat("Empregado de empresa do setor privado, exceto de instituições financeiras");
+const dono = nat("Proprietário de empresa ou de firma individual ou empregador-titular");
+const federal = nat("Membro ou servidor público da administração direta federal");
+const homens = porNome(r.sexo, "Masculino");
+const mulheres = porNome(r.sexo, "Feminino");
+
+export const TOPO = {
+  ano: r.ano,
+  sm: `R$ ${nf0.format(r.salario_minimo)}`,
+  declarantes: declaracoes(r.total.declarantes),
+  impostoBi: `R$ ${nf1.format(r.total.imposto_bi)} bilhões`,
+  rendaTri: `R$ ${nf2.format(r.total.renda_bi / 1000)} trilhões`,
+  pico: { faixa: faixaReais(pico), ir: rs(pico.ir), irInss: rs(pico.ir_inss), isento: rsCurto(pico.isento), pessoas: pessoas(pico.declarantes) },
+  topo: {
+    faixa: faixaReais(t), pessoas: pessoas(t.declarantes), media: mes(t.renda_mes), ir: rs(t.ir), irDecl: rs(t.ir_declaracao),
+    isento: rsCurto(t.isento), dividendos: rsCurto(t.dividendos), empresa15: rs(t.empresa_15), empresa34: rs(t.empresa_34),
+    minimo: t.com_minimo === null ? null : rs(t.com_minimo),
+  },
+  picoEmpresa34: rs(pico.empresa_34),
+  picoEmpresa15: rs(pico.empresa_15),
+  /** Cada faixa: a barra do imposto vai até a faixa que mais paga (largura 100). */
+  faixas: r.faixas.map((f) => ({
+    faixa: faixaReais(f), pessoas: declaracoes(f.declarantes), ir: rs(f.ir), largura: (100 * f.ir) / maiorIr,
+    isento: rsCurto(f.isento), larguraDiv: 100 * f.dividendos, larguraOutros: 100 * (f.isento - f.dividendos),
+    dividendos: rsCurto(f.dividendos), destaque: f.nome === pico.nome || f.nome === t.nome,
+  })),
+  mesma: {
+    faixa: faixaReais(exemplo), com: rs(exemplo.com.ir), sem: rs(exemplo.sem.ir),
+    comPessoas: pessoas(exemplo.com.declarantes), semPessoas: pessoas(exemplo.sem.declarantes),
+    comMedia: mes(exemplo.com.renda_mes), semMedia: mes(exemplo.sem.renda_mes),
+    topoCom: rs(topoMesma.com.ir), topoSem: rs(topoMesma.sem.ir),
+    linhas: r.mesma_faixa.map((m) => {
+      const maior = Math.max(...r.mesma_faixa.flatMap((x) => [x.com.ir, x.sem.ir]));
+      return { faixa: faixaReais(m), com: rs(m.com.ir), sem: rs(m.sem.ir), lCom: (100 * m.com.ir) / maior, lSem: (100 * m.sem.ir) / maior };
+    }),
+  },
+  natureza: {
+    empregado: rs(empregado.ir), dono: rs(dono.ir), donoIsento: rsCurto(dono.isento), federal: rs(federal.ir),
+    linhas: [...r.natureza]
+      .sort((a, b) => b.ir - a.ir)
+      .map((x) => ({ nome: nome(x.nome), pessoas: declaracoes(x.declarantes), media: mes(x.renda_mes), ir: rs(x.ir), isento: rsCurto(x.isento) })),
+  },
+  ocupacoes: {
+    minimo: nf0.format(r.ocupacoes.minimo_declarantes), quantas: r.ocupacoes.quantas_no_total, mostradas: r.ocupacoes.maiores_rendas.length,
+    linhas: r.ocupacoes.maiores_rendas.map((x) => ({
+      nome: nome(x.nome), pessoas: declaracoes(x.declarantes), media: mes(x.renda_mes), ir: rs(x.ir), isento: rsCurto(x.isento), dividendos: rsCurto(x.dividendos),
+    })),
+    juizes: (() => {
+      const j = r.ocupacoes.maiores_rendas.find((x) => x.nome === "Membro do Poder Judiciário e de Tribunal de Contas");
+      return j ? { isento: rsCurto(j.isento), dividendos: rsCurto(j.dividendos) } : null;
+    })(),
+  },
+  sexo: { homens: rs(homens.ir), mulheres: rs(mulheres.ir), homensMedia: mes(homens.renda_mes), mulheresMedia: mes(mulheres.renda_mes) },
+  empresa: { baixo: `${Math.round(r.empresa.baixo * 100)}%`, maximo: `${Math.round(r.empresa.maximo * 100)}%` },
+  pof: {
+    consumo: rsCurto(r.pof.consumo_faixa_de_cima / 100), rendaCima: mes(r.pof.renda_faixa_de_cima), pobre: rs(r.pof.total_mais_pobre / 100),
+    topoSem: rs(r.pof.topo_sem_empresa), topo15: rs(r.pof.topo_empresa_15), topo34: rs(r.pof.topo_empresa_34),
+  },
+};
+
+export const RESPOSTA_TOPO =
+  `Até uns R$ 28 mil por mês, sim. Depois, cada vez menos: de cada R$ 100 que recebe, quem ganha ${TOPO.pico.faixa} paga ` +
+  `${TOPO.pico.ir} de imposto de renda. Quem ganha ${TOPO.topo.faixa}, ${TOPO.topo.ir}.`;
+export const RESUMO_TOPO =
+  `Lemos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, faixa por faixa, até as ${TOPO.topo.pessoas} ` +
+  `pessoas que recebem em média ${TOPO.topo.media} por mês. E separamos quem vive de salário e quem vive de lucro de empresa.`;

@@ -11,6 +11,7 @@ import es from "../../../analises/emendas-saude/resultados.json";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
 import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
 import { RESPOSTA_PEC, RESUMO_PEC } from "./analise-pec";
+import { RESPOSTA_TOPO, RESUMO_TOPO } from "./analise-topo";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
 
@@ -29,6 +30,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "imposto-topo",
+    titulo: "Quem ganha mais paga mais imposto de renda?",
+    resposta: RESPOSTA_TOPO,
+    resumo: RESUMO_TOPO,
+    data: "2026-12-16",
+    temas: ["Impostos", "Imposto de renda"],
+    fontes: "Receita Federal (Grandes Números do IRPF 2025), IBGE (POF 2017–2018)",
+    github: `${REPO}/imposto-topo`,
+  },
   {
     slug: "pec-ajuste-fiscal",
     titulo: "Pacote fiscal aprovado: o que entrou, o que saiu e quem fica com o dinheiro?",

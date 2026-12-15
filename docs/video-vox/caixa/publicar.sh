@@ -51,6 +51,9 @@ ig=$(cat "$P/ig.txt" 2>/dev/null || true)
 if [ "$MODO" = ig ]; then
   if [ -n "$ig" ]; then
     mv "$P" "$RAIZ/yt-fila/$NOME"
+    # o rascunho (voz, quadros, ~420 MB) sai já aqui: o YouTube publica do mp4 da yt-fila, e o bucket guarda uma
+    # cópia. Com 20 no Instagram e 5 no YouTube por dia, esperar o YouTube enchia o disco (ok dele, 15/12)
+    rm -rf "${RAIZ:?}/cidades-vox/$NOME"
     printf '%s\t%s\tinstagram\t%s\t\n' "$(date -Is)" "$NOME" "$ig" >> "$RAIZ/registro.tsv"
     uv run -q --no-project --script "$C/agente/seguidores.py" >> "$RAIZ/logs/seguidores.tsv" 2>/dev/null || true
     exit 0
@@ -70,7 +73,7 @@ fi
 if [ -n "$ig" ] && [ -n "$yt" ]; then
   D=$RAIZ/publicados/$(date +%F-%H%M)-$NOME
   mv "$P" "$D"
-  # no ar nas duas redes: o rascunho (voz, quadros, ~400 MB) sai; o vídeo final fica em publicados/ (ok dele, 15/12)
+  # no ar nas duas redes (MODO=tudo): o rascunho sai; o vídeo final fica em publicados/ (ok dele, 15/12)
   rm -rf "${RAIZ:?}/cidades-vox/$NOME"
   printf '%s\t%s\tpublicado\t%s\thttps://youtube.com/shorts/%s\n' "$(date -Is)" "$NOME" "$ig" "$yt" >> "$RAIZ/registro.tsv"
   [ "$MODO" = yt ] && exit 0  # com 20 por dia, um e-mail por vídeo vira ruído; falhas continuam avisando

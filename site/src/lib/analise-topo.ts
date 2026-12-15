@@ -1,5 +1,5 @@
 /**
- * A análise "Quem ganha mais paga mais imposto de renda?".
+ * A análise "O sistema de impostos favorece alguma classe social?".
  *
  * Os números vêm de analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo`
  * (pipeline/…/analise_imposto_topo.py), a partir dos Grandes Números do IRPF da Receita Federal. Aqui só muda o
@@ -177,8 +177,9 @@ export const TOPO = {
 };
 
 export const RESPOSTA_TOPO =
-  `Até uns R$ 28 mil por mês, sim. Depois, cada vez menos: de cada R$ 100 que recebe, quem ganha ${TOPO.pico.faixa} paga ` +
-  `${TOPO.pico.ir} de imposto de renda. Quem ganha ${TOPO.topo.faixa}, ${TOPO.topo.ir}.`;
+  `Quem está no topo e recebe lucro de empresa entrega uma parte menor da renda. De cada R$ 100 que recebe, a família ` +
+  `mais pobre entrega ${TOPO.pof.pobre} em impostos; quem ganha ${TOPO.topo.faixa} por mês, no máximo ${TOPO.pof.topoSem}. ` +
+  `Com a mesma renda, quem não recebe lucro de empresa paga ${TOPO.mesma.sem} de imposto de renda; quem recebe, ${TOPO.mesma.com}.`;
 export const RESUMO_TOPO =
-  `Lemos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, faixa por faixa, até as ${TOPO.topo.pessoas} ` +
-  `pessoas que recebem em média ${TOPO.topo.media} por mês. E separamos quem vive de salário e quem vive de lucro de empresa.`;
+  `Juntamos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, até as ${TOPO.topo.pessoas} pessoas que recebem em ` +
+  `média ${TOPO.topo.media} por mês, com o imposto embutido no preço do que cada família compra, medido pelo IBGE.`;

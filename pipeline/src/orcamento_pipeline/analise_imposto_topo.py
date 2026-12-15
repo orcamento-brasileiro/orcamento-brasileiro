@@ -1,4 +1,4 @@
-"""Análise: quem ganha mais paga mais imposto de renda?
+"""Análise: o sistema de impostos favorece alguma classe social?
 
     uv run analise-imposto-topo              # baixa a planilha da Receita (19 MB) e roda
     uv run analise-imposto-topo --sem-baixar # roda com os insumos guardados no repositório, sem rede

@@ -1,4 +1,4 @@
-# Quem ganha mais paga mais imposto de renda?
+# O sistema de impostos favorece alguma classe social?
 
 16/12/2026. Página: https://orcamentobrasileiro.com.br/analises/imposto-topo
 

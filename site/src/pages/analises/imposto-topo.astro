@@ -1,6 +1,6 @@
 ---
 /**
- * Análise: quem ganha mais paga mais imposto de renda? Os números vêm de lib/analise-topo.ts
+ * Análise: o sistema de impostos favorece alguma classe social? Os números vêm de lib/analise-topo.ts
  * (analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo` a partir dos Grandes Números do
  * IRPF da Receita Federal). Método, limites e como refazer: analises/imposto-topo/README.md. O texto separa o que a
  * lei diz, o que a Receita mostra e o que os dados mostram; os artigos citados foram conferidos no texto do Planalto.
@@ -31,12 +31,32 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
         </div>
 
         <p class="texto abre">
-          Todo ano, a Receita Federal publica um resumo das declarações de imposto de renda: quantas pessoas declararam em
-          cada faixa de renda, quanto receberam e quanto imposto devem. Lemos as {d.declarantes} sobre {d.ano},
-          que somam {d.rendaTri} de renda e {d.impostoBi} de imposto devido, e fizemos a conta de cada faixa.
+          Juntamos duas fontes. A Receita Federal publica um resumo das declarações de imposto de renda: quantas pessoas
+          declararam em cada faixa de renda, quanto receberam e quanto imposto devem. Lemos as {d.declarantes} sobre{" "}
+          {d.ano}, que somam {d.rendaTri} de renda e {d.impostoBi} de imposto devido, até as {d.topo.pessoas} pessoas que
+          recebem em média {d.topo.media} por mês. O IBGE pergunta às famílias o que elas compram, e com isso dá para medir
+          o imposto embutido no preço, que a declaração não mostra.
         </p>
 
         <section class="cartoes" aria-label="Os números principais">
+          <div class="cartao">
+            <h2>De cada R$ 100 que recebem, quanto entregam em impostos?</h2>
+            <dl>
+              <dt class="num">{d.pof.pobre}</dt>
+              <dd>a <strong>família mais pobre</strong>, somando todos os impostos</dd>
+              <dt class="num fraco">{d.pof.topoSem}</dt>
+              <dd>no máximo, quem ganha <strong>{d.topo.faixa}</strong> por mês, sem contar a empresa</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Com a mesma renda, quanto cada um paga de imposto de renda?</h2>
+            <dl>
+              <dt class="num">{d.mesma.sem}</dt>
+              <dd>quem ganha {d.mesma.faixa} e <strong>não recebe lucro de empresa</strong></dd>
+              <dt class="num fraco">{d.mesma.com}</dt>
+              <dd>quem ganha o mesmo e <strong>recebe lucro de empresa</strong></dd>
+            </dl>
+          </div>
           <div class="cartao">
             <h2>De cada R$ 100 que recebem, quanto pagam de imposto de renda?</h2>
             <dl>
@@ -44,24 +64,6 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
               <dd>quem ganha <strong>{d.pico.faixa}</strong> por mês</dd>
               <dt class="num fraco">{d.topo.ir}</dt>
               <dd>quem ganha <strong>{d.topo.faixa}</strong> por mês</dd>
-            </dl>
-          </div>
-          <div class="cartao">
-            <h2>Quantas pessoas estão no topo?</h2>
-            <dl>
-              <dt class="num">{d.topo.pessoas}</dt>
-              <dd>declararam <strong>{d.topo.faixa}</strong> por mês</dd>
-              <dt class="num fraco">{d.topo.media}</dt>
-              <dd>é a <strong>renda média por mês</strong> delas</dd>
-            </dl>
-          </div>
-          <div class="cartao">
-            <h2>De cada R$ 100 que o topo recebe, quanto não paga imposto de renda?</h2>
-            <dl>
-              <dt class="num">{d.topo.isento}</dt>
-              <dd>são <strong>isentos</strong></dd>
-              <dt class="num fraco">{d.topo.dividendos}</dt>
-              <dd>desses são <strong>lucro de empresa</strong> pago ao dono</dd>
             </dl>
           </div>
         </section>
@@ -121,8 +123,8 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
         <section class="parte">
           <h2>Mesma renda, com e sem lucro de empresa</h2>
           <p class="texto">
-            Pegue duas pessoas que ganham {d.mesma.faixa} por mês. Uma vive de salário. A outra recebe parte da renda como
-            lucro da própria empresa. De cada R$ 100, a primeira paga {d.mesma.sem} de imposto de renda; a segunda,{" "}
+            Pegue duas pessoas que ganham {d.mesma.faixa} por mês. Uma vive de salário, aposentadoria ou aluguel. A outra
+            recebe parte da renda como lucro da própria empresa. De cada R$ 100, a primeira paga {d.mesma.sem} de imposto de renda; a segunda,{" "}
             {d.mesma.com}. A diferença aparece em todas as faixas. No topo, {d.mesma.topoSem} contra {d.mesma.topoCom}.
           </p>
           <figure>

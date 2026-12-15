@@ -32,11 +32,11 @@ export const GITHUB_ANALISES = REPO;
 export const ANALISES: Analise[] = [
   {
     slug: "imposto-topo",
-    titulo: "Quem ganha mais paga mais imposto de renda?",
+    titulo: "O sistema de impostos favorece alguma classe social?",
     resposta: RESPOSTA_TOPO,
     resumo: RESUMO_TOPO,
     data: "2026-12-16",
-    temas: ["Impostos", "Imposto de renda"],
+    temas: ["Impostos", "Imposto de renda", "Desigualdade"],
     fontes: "Receita Federal (Grandes Números do IRPF 2025), IBGE (POF 2017–2018)",
     github: `${REPO}/imposto-topo`,
   },

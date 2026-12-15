@@ -467,9 +467,9 @@ def roteiro(d):
     h = Frase("h")
     h.t("E você, dividiria esse dinheiro de outro jeito?")
     h.t("Deixa nos comentários.")
-    # os dois convites, falados e na tela: comentar a cidade e ver o site. A pergunta saiu do meio do vídeo e tomou
-    # o lugar de "segue a página" (15/12: no meio ficava estranho, e o Instagram já entrega os vídeos)
-    h.t("Quer ver a sua cidade? Comenta o nome dela.")
+    # os convites, falados e na tela: comentar a cidade, seguir a página e ver o site. A pergunta saiu do meio do vídeo
+    # (15/12: ficava estranho na explicação) e se juntou ao "segue a página", que traz seguidores
+    h.t("Quer ver a sua cidade? Comenta o nome dela e segue a página: ela pode ser a próxima.")
     h.t("E veja os números da sua no orçamento brasileiro ponto com ponto bê erre.",
         "E veja os números da sua em orcamentobrasileiro.com.br")
     M["hDividiria"], M["hDinheiro"], M["hDe"] = h.m(0, "dividiria"), h.m(0, "dinheiro"), h.m(0, "de")

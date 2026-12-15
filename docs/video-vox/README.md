@@ -126,7 +126,7 @@ que as palavras-âncora continuem) não pede mexer em número nenhum; uma âncor
 | e | prefeitura no vermelho: "deve R$ 19,8 bi"; barra de 20% com o limite do Senado de 120%; selo da nota B do Tesouro |
 | f | Brasil cinza com a rota Congresso → São Paulo; "R$ 362 milhões"; barras R$ 30 × R$ 86 e "MENOS DA METADE" |
 | g | desce até a prefeitura: "R$ 40.824 por mês, antes dos descontos"; "2º" e 36 quadradinhos |
-| h | a barra do que saiu volta com a pergunta e fica até o fim; em cima, "Deixa nos comentários", "Quer ver a sua? comenta o nome da cidade" (no lugar de "Segue a página" desde 15/12), a marca e o mote (sem tela verde) |
+| h | a barra do que saiu volta com a pergunta e fica até o fim; em cima, "Deixa nos comentários", "Comenta e segue: a sua cidade pode ser a próxima" (15/12), a marca e o mote (sem tela verde) |
 
 A primeira versão (narração do vídeo publicado, 79,8 s, frases a–h) está no commit c0d5228e.
 

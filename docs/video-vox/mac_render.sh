@@ -3,6 +3,7 @@
 # Em laço: reserva a próxima cidade na caixa (proxima.sh), a caixa prepara (roteiro, voz, tempos, trilha),
 # o Mac renderiza (~4 min, contra ~50 na caixa), a caixa confere (folha, capa, olho) e põe em prontos/.
 # Para quando prontos/ chega a META; volta a olhar a cada 10 min. Para de vez com: touch ~/.sua-cidade-mac/PARAR
+# Com um código IBGE como argumento, faz só essa cidade (mesmo recusada antes) e sai: mac_render.sh 3534401
 # Roda pelo LaunchAgent br.orcamento.sua-cidade-mac (caixa/launchd/), dentro de caffeinate.
 set -uo pipefail
 export PATH=/opt/homebrew/bin:/usr/local/bin:/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/usr/bin:/bin:/usr/sbin:/sbin
@@ -12,6 +13,7 @@ AQUI=$(cd "$(dirname "$0")" && pwd)     # render_vertical.mjs e skill/ (node_mod
 BASE=${BASE:-$HOME/.sua-cidade-mac}
 S=$BASE/cidades
 META=${META:-25}
+UMA=${1:-}; FEITA=""
 mkdir -p "$S"
 log() { echo "$(date '+%F %T') $*"; }
 cx() { ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 "$CAIXA" "$@"; }
@@ -33,12 +35,19 @@ registra() {  # registra <ibge> <situação> [motivo]
 }
 
 while :; do
-  [ -e "$BASE/PARAR" ] && { log "PARAR: saio"; exit 0; }
+  [ -n "$FEITA" ] && exit 0
+  [ -e "$BASE/PARAR" ] && [ -z "$UMA" ] && { log "PARAR: saio"; exit 0; }
+  if [ -n "$UMA" ]; then
+    IBGE=$UMA; FEITA=1
+    cx "mkdir -p ~/$R/reservadas/$IBGE" || exit 1
+    log "--- $IBGE (só esta)"
+  else
   est=$(cx "[ -e ~/$R/PAUSADO ] && echo pausado || ls -1d ~/$R/prontos/*/ 2>/dev/null | wc -l") || { log "caixa fora do ar"; sleep 300; continue; }
   if [ "$est" = pausado ] || [ "$est" -ge "$META" ]; then sleep 600; continue; fi
   IBGE=$(cx "~/$R/codigo/agente/proxima.sh") || { sleep 300; continue; }
   [ -z "$IBGE" ] && { log "acabou a lista"; sleep 3600; continue; }
   log "--- $IBGE (prontos: $est)"
+  fi
 
   st=$(passo "macprep-$IBGE" "~/$R/codigo/agente/prepara_mac.sh $IBGE > ~/$R/logs/prepara-$IBGE.log 2>&1")
   if [ "$st" != 0 ]; then

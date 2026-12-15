@@ -508,3 +508,62 @@ pesa a mais nas famílias pobres); não entram o imposto que fica na empresa (IR
 nem o que a família recebe em serviços públicos. Grupos com menos de 500 famílias entrevistadas
 (amarela, indígena, sem declaração, aluguel, sem renda) têm número incerto. Os microdados não vão
 para o git (1,2 GB); o resumo por grupo fica em `pof-grupos.json`.
+
+# Estudo 5: o topo, com as declarações de imposto de renda (16/12/2026)
+
+[Analises/Topo.lean](Analises/Topo.lean), dados em [Analises/TopoDados.lean](Analises/TopoDados.lean),
+gerados por [receita_faixas.py](receita_faixas.py) a partir da Tabela 8 dos **Grandes Números do
+IRPF 2025** (ano-calendário 2024), da Receita Federal:
+https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/estudos/imposto-de-renda/estudos-por-ano/grandes-numeros-do-IRPF-2008-a-2025
+
+**A pergunta:** a pesquisa do IBGE junta todo mundo acima de R$ 23.850 por mês numa faixa só. E
+quem ganha R$ 100 mil ou R$ 1 milhão por mês? A Receita mostra, por faixa de renda total
+(tributável + isenta + tributação exclusiva), quanto as 41,7 milhões de declarações receberam e
+quanto imposto devem.
+
+**As contas.** Imposto da pessoa = o imposto devido na declaração + uma estimativa nossa do imposto
+retido na fonte sobre o 13º, as aplicações, o ganho de capital e a PLR (a tabela não traz esse
+valor; usamos 15% nas aplicações, a menor alíquota). A faixa é em salários mínimos de 2024
+(R$ 1.412); o Lean confere que a renda média de cada faixa cai dentro dela.
+
+| Renda total por mês | Declarantes | Renda média | Imposto de renda | + INSS | Parte isenta | Dividendos |
+|---|---:|---:|---:|---:|---:|---:|
+| R$ 4.236 a R$ 7.060 | 10,9 mi | R$ 5.462 | 3,2% | 5,4% | 15,7% | 4,2% |
+| R$ 14.120 a R$ 21.180 | 3,0 mi | R$ 17.129 | 11,0% | 15,2% | 26,7% | 10,4% |
+| R$ 21.180 a R$ 28.240 | 1,4 mi | R$ 24.343 | **11,4%** | 15,4% | 31,8% | 14,0% |
+| R$ 42.360 a R$ 56.480 | 529 mil | R$ 48.518 | 10,6% | 13,6% | 43,0% | 21,6% |
+| R$ 112.960 a R$ 225.920 | 184 mil | R$ 153.247 | 6,8% | 7,4% | 65,3% | 36,4% |
+| R$ 338.880 a R$ 451.840 | 21 mil | R$ 389.061 | 5,3% | 5,4% | 73,4% | 43,2% |
+| **acima de R$ 451.840** | **44.776** | **R$ 1,685 milhão** | **4,5%** | 4,5% | 77,5% | 39,0% |
+
+**Os dados mostram (provado no Lean):**
+- **O imposto de renda sobe até quem ganha uns R$ 25 mil por mês e depois cai.** Quem ganha de
+  R$ 21 mil a R$ 28 mil entrega 11,4% da renda; quem ganha mais de R$ 452 mil, 4,5% (2,1% só pela
+  declaração). Em dinheiro: de cada R$ 100 que recebe, quem ganha R$ 25 mil por mês de salário
+  paga uns R$ 11 de imposto de renda; quem recebe R$ 1,7 milhão por mês paga R$ 4,50.
+- **O motivo é a renda isenta.** No topo, R$ 77,50 de cada R$ 100 não pagam imposto de renda na
+  pessoa, e R$ 39 são dividendos ou retiradas de sócio. No meio, só R$ 31,80 são isentos.
+- **A empresa pagou antes, mas não o bastante para virar o jogo.** O dividendo vem de um lucro que
+  já pagou imposto na empresa. Quanto, a Receita não publica por faixa. Se a empresa pagou 15% do
+  lucro, o topo entrega 10,7% e o meio 17,4%. Mesmo se todas tivessem pago os 34% do lucro real (o
+  máximo), o topo entregaria 20,5%, ainda abaixo do meio (21,1%).
+- **Junto com o consumo**, o topo entrega no máximo 11,2% da renda sem contar a empresa, ou 17,4%
+  se a empresa pagou 15%. A família mais pobre da pesquisa do IBGE entrega 19,9%. Só no cenário
+  de 34% em todas as empresas o topo passaria (27,2%).
+- **O mínimo de 2026** (10% para quem passa de R$ 1,2 milhão no ano) mira exatamente esse grupo.
+  Sem o redutor, ele levaria o topo de 4,5% para no máximo 7,6% da renda; com o redutor, que
+  desconta o imposto já pago pela empresa, fica entre os dois.
+
+**A lei diz:** dividendos foram isentos na pessoa até 2025 (Lei 9.249, art. 10); desde 2026 há o
+mínimo de até 10% para rendas acima de R$ 600 mil no ano (Lei 9.250, art. 16-A). **A Receita diz**
+quanto cada faixa declarou em 2024. **Nossa leitura:** o imposto de renda é progressivo até uns
+R$ 25 mil por mês e regressivo depois. Respondendo à pergunta "o pobre ou o rico é mais
+privilegiado": o muito rico, que vive de dividendos, entrega uma parte menor da renda que a classe
+média assalariada e, a não ser que as empresas dele paguem o máximo, menor que o mais pobre.
+
+**Ressalvas:** a tabela é por declarante, não por família (a do IBGE é por família); quem não
+declara (a maioria dos pobres) não aparece na Receita, por isso o mais pobre vem da pesquisa do
+IBGE, de 2018. O imposto retido na fonte e o imposto da empresa são estimativas. A faixa "até meio
+salário" tem gente com renda quase zero e não diz nada sobre pobreza. Em 3 linhas a Receita
+esconde o número de declarantes por sigilo; os valores dessas linhas entram. A planilha da Receita
+não vai para o git (19 MB); `receita_faixas.py` a lê e gera os dados.

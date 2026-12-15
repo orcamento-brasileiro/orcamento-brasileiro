@@ -70,6 +70,8 @@ fi
 if [ -n "$ig" ] && [ -n "$yt" ]; then
   D=$RAIZ/publicados/$(date +%F-%H%M)-$NOME
   mv "$P" "$D"
+  # no ar nas duas redes: o rascunho (voz, quadros, ~400 MB) sai; o vídeo final fica em publicados/ (ok dele, 15/12)
+  rm -rf "${RAIZ:?}/cidades-vox/$NOME"
   printf '%s\t%s\tpublicado\t%s\thttps://youtube.com/shorts/%s\n' "$(date -Is)" "$NOME" "$ig" "$yt" >> "$RAIZ/registro.tsv"
   [ "$MODO" = yt ] && exit 0  # com 20 por dia, um e-mail por vídeo vira ruído; falhas continuam avisando
   "$MAIL" send "Sua Cidade: $NOME no ar" "Instagram: $ig

@@ -1,0 +1,12 @@
+name = "analises"
+defaultTargets = ["Analises"]
+
+# As regras (leis) vêm do pacote público; aqui ficam só as análises que usam essas regras.
+[[require]]
+name = "legislacao_tributaria"
+git = "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean"
+rev = "main"
+
+[[lean_lib]]
+name = "Analises"
+roots = ["Analises.Cacador", "Analises.Achados", "Analises.Crescer", "Analises.Familias", "Analises.Confere2025", "Analises.Propostas.ItdRJ"]

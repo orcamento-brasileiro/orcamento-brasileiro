@@ -20,6 +20,7 @@ spec = importlib.util.spec_from_file_location("voz", os.path.expanduser("~/work/
 voz = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(voz)
 _palavras = voz.palavras
+GENERO = {"duas": "dois", "uma": "um"}
 TROCA = {"pra": ["para"], "pro": ["para", "o"], "pros": ["para", "os"], "pras": ["para", "as"]}
 
 
@@ -30,6 +31,8 @@ def palavras(s):
     s = SITE.sub(" sitedoorcamento ", s)  # "orçamento brasileiro ponto com ponto bê erre" = "orcamentobrasileiro.com.br"
     s = re.sub(r"(\d+)\s*[ºª°]", lambda m: " " + num2words(int(m.group(1)), lang="pt_BR", to="ordinal") + " ", s)
     ws = [x for w in _palavras(s) for x in TROCA.get(w, [w])]
+    # o Whisper escreve "42 cidades" e o número volta no masculino: conferir sem gênero ("duas" = "dois")
+    ws = [GENERO.get(w, w[:-5] + "entos" if w.endswith("entas") else w) for w in ws]
     return [w for i, w in enumerate(ws) if not (w == "por" and ws[i + 1:i + 2] == ["cento"]) and not (w == "cento" and ws[i - 1:i] == ["por"])]
 
 

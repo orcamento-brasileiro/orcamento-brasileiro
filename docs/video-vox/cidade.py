@@ -91,8 +91,6 @@ AREA = {
 }
 COR = {"12": "#0e6b3b", "10": "#c8331f", "09": "#1b1b1b", "26": "#e0b400", "15": "#3f6fb5", "28": "#8a7f68",
        "16": "#e58a3a", "04": "#8e5aa8", "08": "#d98aa6", "06": "#2f4a63", "17": "#4fa59a", "01": "#6b4f2a", "13": "#b7a22e"}
-# dita no meio do vídeo, depois do gasto; fica fora da legenda do post, que tem o convite no fim
-PERGUNTA_CIDADE = "Quer ver a sua cidade também? Comenta o nome dela."
 SOBRA = ["#7a9e3c", "#a3485a", "#5b7f99", "#c98d5a", "#6d6d9e", "#9c7b3a", "#3c7a6b", "#b05f8f"]
 
 
@@ -316,8 +314,6 @@ def roteiro(d):
     c.t(f"{cap(ext(v[2]))} foram para {p[2]},", f"R$ {v[2]} foram para {p[2]},")
     c.t(f"{ext(v[3])} para {p[3]} e {ext(v[4])} para {p[4]}.", f"R$ {v[3]} para {p[3]} e R$ {v[4]} para {p[4]}.")
     c.t(f"Os outros {ext(resto)} se dividiram entre todas as outras áreas.", f"Os outros R$ {resto} se dividiram entre todas as outras áreas.")
-    # a pergunta fácil no meio do vídeo (14/12): no fecho só chega quem assiste até o fim (Fortaleza: metade saiu antes de 1:06)
-    c.t(PERGUNTA_CIDADE)
     M["cDe"], M["c100"], M["cGastos"] = c.m(0, "De", 1), c.m(0, "100"), c.m(0, "gastos,")
     onde = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 1 + (v[3] == v[4]))]
     for k, (ti, nn) in enumerate(onde):
@@ -325,7 +321,6 @@ def roteiro(d):
         palavra = next(w for w in p[k].split() if w not in ("a", "o", "as", "os"))
         M[f"cW{k}"] = c.m(ti, palavra.rstrip(",."), 1)
     M["cOutros"], M["cResto"], M["cDividiram"] = c.m(4, "outros"), c.m(4, str(resto)), c.m(4, "dividiram")
-    M["cQuer"], M["cComenta"] = c.m(5, "Quer"), c.m(5, "Comenta")
     sobra = iter(SOBRA)
     areas = []
     for x in A:
@@ -472,13 +467,14 @@ def roteiro(d):
     h = Frase("h")
     h.t("E você, dividiria esse dinheiro de outro jeito?")
     h.t("Deixa nos comentários.")
-    # os dois convites, falados e na tela: seguir a página e ver o site (o vídeo vai também para outras redes; 11/12)
-    h.t("Segue a página para ver a próxima cidade.")
+    # os convites, falados e na tela: comentar a cidade, seguir a página e ver o site. A pergunta saiu do meio do vídeo
+    # (15/12: ficava estranho na explicação) e se juntou ao "segue a página", que traz seguidores
+    h.t("Quer ver a sua cidade? Comenta o nome dela e segue a página: ela pode ser a próxima.")
     h.t("E veja os números da sua no orçamento brasileiro ponto com ponto bê erre.",
         "E veja os números da sua em orcamentobrasileiro.com.br")
     M["hDividiria"], M["hDinheiro"], M["hDe"] = h.m(0, "dividiria"), h.m(0, "dinheiro"), h.m(0, "de")
     M["hDeixa"], M["hComentarios"] = h.m(1, "Deixa"), h.m(1, "comentários.")
-    M["hSegue"], M["hProxima"], M["hVeja"], M["hPagina"] = h.m(2, "Segue"), h.m(2, "próxima"), h.m(3, "veja"), h.m(3, "orcamentobrasileiro.com.br")
+    M["hQuer"], M["hComenta"], M["hVeja"], M["hPagina"] = h.m(2, "Quer"), h.m(2, "Comenta"), h.m(3, "veja"), h.m(3, "orcamentobrasileiro.com.br")
     F.append(h)
 
     # as fronteiras entre as frases (as que a cidade não tem somem: o corte vai direto para a seguinte)
@@ -835,7 +831,7 @@ def legendas(pasta, d, F, tem):
     frase a frase (a legenda de cada trecho, com os números escritos), mais o convite, as fontes, o mote e as tags."""
     nome, ano = d["nome"], d["ano"]
     de_nome = ("do " if nome in DO else "de ") + nome
-    txt = {f.id: " ".join(t[1] for t in f.trechos if t[1] != PERGUNTA_CIDADE) for f in F}
+    txt = {f.id: " ".join(t[1] for t in f.trechos) for f in F}
     hs = hashtags(nome, d["uf"])
     linhas = [f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}? 🏙️", ""]
     for fid in ("b", "r", "c", "d", "e", "f", "g"):
@@ -867,9 +863,8 @@ def legendas(pasta, d, F, tem):
         "tags": list(dict.fromkeys([nome, f"prefeitura {de_nome}", UF_NOME[d["uf"]], "orçamento público", "dinheiro público", "Sua Cidade"]))}, ensure_ascii=False, indent=1))
 
 
-def audio(pasta, respiros=(("r", 1.0), ("c", 1.2))):
-    """Depois da voz (pasta/voz/narracao.wav e tempos.json): respiros depois das frases r e c (este para a pergunta
-    "comenta o nome dela" ficar na tela; 14/12), narração com folga e tempos.js."""
+def audio(pasta, respiros=(("r", 1.0),)):
+    """Depois da voz (pasta/voz/narracao.wav e tempos.json): respiro depois da frase r, narração com folga e tempos.js."""
     pasta = Path(pasta)
     tempos = json.load(open(pasta / "voz/tempos.json"))
     fs = tempos["frases"]

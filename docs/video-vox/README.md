@@ -121,12 +121,12 @@ que as palavras-âncora continuem) não pede mexer em número nenhum; uma âncor
 | a | descida contínua Brasil → estado → cidade; contornos do estado e da cidade; pinos "São Paulo" e "12,2 milhões de moradores" |
 | b | a câmera desce até o prédio da prefeitura (satélite z16): "recebeu R$ 112,3 bi", "quase tudo", "sobraram R$ 75 milhões"; sobe para "R$ 9.202 por morador"; sobe até o Brasil cinza, as 44 cidades com mais de 500 mil moradores acendem, "1,5 vez" e as barras |
 | r (nova) | "De onde veio esse dinheiro?" e a barra "de cada R$ 100 que entraram": na cidade, R$ 61 dos impostos dela (ISS, IPTU); a câmera sobe ao estado, que acende: R$ 11 (ICMS, IPVA) e R$ 7 do Fundeb; sobe ao Brasil, com Brasília e a rota até São Paulo: R$ 4 do governo federal |
-| c | foto + "E para onde foi? De cada R$ 100 gastos…"; depois, para cada área, um desenho animado (escola, hospital, aposentado, ônibus, praça) com o valor, enquanto a barra do que saiu enche embaixo; "Os outros R$ 22" no vermelho; depois, com a barra ainda embaixo, "Quer ver a sua cidade? COMENTA O NOME DELA" (14/12: o convite do fecho só chega a quem vai até o fim) |
+| c | foto + "E para onde foi? De cada R$ 100 gastos…"; depois, para cada área, um desenho animado (escola, hospital, aposentado, ônibus, praça) com o valor, enquanto a barra do que saiu enche embaixo; "Os outros R$ 22" no vermelho |
 | d | "E a cidade, como está?"; gasto por aluno (R$ 25.273, com as creches conveniadas) contra o das outras grandes (R$ 15.069), em barras; nota das escolas 5,8; cartões de água encanada, esgoto e internações com selo (a frase dos bebês saiu em 10/12) |
 | e | prefeitura no vermelho: "deve R$ 19,8 bi"; barra de 20% com o limite do Senado de 120%; selo da nota B do Tesouro |
 | f | Brasil cinza com a rota Congresso → São Paulo; "R$ 362 milhões"; barras R$ 30 × R$ 86 e "MENOS DA METADE" |
 | g | desce até a prefeitura: "R$ 40.824 por mês, antes dos descontos"; "2º" e 36 quadradinhos |
-| h | a barra do que saiu volta com a pergunta e fica até o fim; em cima, "Deixa nos comentários", "Segue a página", a marca e o mote (sem tela verde) |
+| h | a barra do que saiu volta com a pergunta e fica até o fim; em cima, "Deixa nos comentários", "Comenta e segue: a sua cidade pode ser a próxima" (15/12), a marca e o mote (sem tela verde) |
 
 A primeira versão (narração do vídeo publicado, 79,8 s, frases a–h) está no commit c0d5228e.
 

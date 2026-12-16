@@ -1,0 +1,6161 @@
+{
+ "fonte": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/estudos/imposto-de-renda/estudos-por-ano/grandes-numeros-do-IRPF-2008-a-2025/grandes-numeros-do-irpf-2025-ano-calendario-2024-tabelas/@@download/file",
+ "ano": 2024,
+ "baixado_em": "2026-12-16",
+ "faixas": {
+  "Até 1/2": {
+   "declarantes": 1533178.0,
+   "tributavel": 886910458.33,
+   "exclusiva": 394676000.94,
+   "decimo": 40855141.66,
+   "ganho_capital": 810479.02,
+   "isentos": 494611893.02,
+   "dividendos": 54639747.49,
+   "socio_simples": 56966369.16,
+   "poupanca": 114181695.43,
+   "heranca": 2622760.4,
+   "imposto": 41016233.58,
+   "inss": 75734396.17
+  },
+  "De 1 a 2": {
+   "declarantes": 3964807.0,
+   "tributavel": 90331913808.14,
+   "exclusiva": 4535447233.77,
+   "decimo": 2896691970.55,
+   "ganho_capital": 14567726.57,
+   "isentos": 13093937120.6,
+   "dividendos": 1155955224.63,
+   "socio_simples": 2048910649.95,
+   "poupanca": 673015592.17,
+   "heranca": 85243193.48,
+   "imposto": 31156139.79,
+   "inss": 1924003039.18
+  },
+  "De 1/2 a 1": {
+   "declarantes": 579453.0,
+   "tributavel": 5840986231.13,
+   "exclusiva": 613099973.53,
+   "decimo": 187934934.98,
+   "ganho_capital": 2875077.98,
+   "isentos": 1341181237.75,
+   "dividendos": 154065857.68,
+   "socio_simples": 224226233.04,
+   "poupanca": 141162150.24,
+   "heranca": 12967206.23,
+   "imposto": 10402792.67,
+   "inss": 208369771.58
+  },
+  "De 10 a 15": {
+   "declarantes": 2954484.0,
+   "tributavel": 391921738581.66,
+   "exclusiva": 53393552033.9,
+   "decimo": 21869625942.23,
+   "ganho_capital": 1384617130.93,
+   "isentos": 161956216182.58,
+   "dividendos": 25989410552.7,
+   "socio_simples": 37468366171.75,
+   "poupanca": 8221027778.07,
+   "heranca": 6404704850.56,
+   "imposto": 58848271174.52,
+   "inss": 25598188361.31
+  },
+  "De 15 a 20": {
+   "declarantes": 1369171.0,
+   "tributavel": 234044427387.62,
+   "exclusiva": 38887115208.41,
+   "decimo": 12764524356.72,
+   "ganho_capital": 1568548924.35,
+   "isentos": 127037282399.43,
+   "dividendos": 25326224444.42,
+   "socio_simples": 30604457283.19,
+   "poupanca": 6416820705.89,
+   "heranca": 5878946462.47,
+   "imposto": 39505362522.84,
+   "inss": 15925574153.8
+  },
+  "De 160 a 240": {
+   "declarantes": 46045.0,
+   "tributavel": 22856385331.37,
+   "exclusiva": 21059278720.15,
+   "decimo": 804197414.11,
+   "ganho_capital": 4486423315.25,
+   "isentos": 107174309484.08,
+   "dividendos": 55050705619.45,
+   "socio_simples": 6862678345.38,
+   "poupanca": 5791919604.27,
+   "heranca": 12639141299.22,
+   "imposto": 5507101336.48,
+   "inss": 324171983.69
+  },
+  "De 2 a 3": {
+   "declarantes": 8787703.0,
+   "tributavel": 310732637011.19,
+   "exclusiva": 23961950370.32,
+   "decimo": 18896364735.2,
+   "ganho_capital": 37520984.27,
+   "isentos": 37088143967.11,
+   "dividendos": 3080189086.33,
+   "socio_simples": 5539136152.32,
+   "poupanca": 1768115796.24,
+   "heranca": 238607301.58,
+   "imposto": 2146987236.19,
+   "inss": 7350419642.45
+  },
+  "De 20 a 30": {
+   "declarantes": 1220520.0,
+   "tributavel": 259375518799.45,
+   "exclusiva": 53268054394.5,
+   "decimo": 13832977255.59,
+   "ganho_capital": 3173094499.37,
+   "isentos": 188071365247.23,
+   "dividendos": 45820594725.28,
+   "socio_simples": 43341096513.89,
+   "poupanca": 9538199084.65,
+   "heranca": 10141934739.1,
+   "imposto": 47217180106.65,
+   "inss": 17690177290.05
+  },
+  "De 240 a 320": {
+   "declarantes": 21076.0,
+   "tributavel": 12717744246.9,
+   "exclusiva": 13443166153.7,
+   "decimo": 377844314.95,
+   "ganho_capital": 3240603952.34,
+   "isentos": 72237179563.25,
+   "dividendos": 39425833372.25,
+   "socio_simples": 3076096495.27,
+   "poupanca": 3908364849.6,
+   "heranca": 9093636077.62,
+   "imposto": 3141453803.82,
+   "inss": 145206016.09,
+   "linhas_com_sigilo": 2
+  },
+  "De 3 a 5": {
+   "declarantes": 10908688.0,
+   "tributavel": 553547178085.92,
+   "exclusiva": 49188509476.75,
+   "decimo": 34059036361.33,
+   "ganho_capital": 179171332.91,
+   "isentos": 112297551233.77,
+   "dividendos": 10513389654.49,
+   "socio_simples": 19451031082.16,
+   "poupanca": 5096843631.62,
+   "heranca": 1217089722.36,
+   "imposto": 19659759334.53,
+   "inss": 15316028179.23
+  },
+  "De 30 a 40": {
+   "declarantes": 528766.0,
+   "tributavel": 139951675308.44,
+   "exclusiva": 35479974539.04,
+   "decimo": 7033644971.35,
+   "ganho_capital": 2920994801.82,
+   "isentos": 132423470286.49,
+   "dividendos": 38388806540.79,
+   "socio_simples": 28217408639.86,
+   "poupanca": 6777471412.16,
+   "heranca": 8478766386.62,
+   "imposto": 27013839810.12,
+   "inss": 9232384087.96
+  },
+  "De 40 a 60": {
+   "declarantes": 408200.0,
+   "tributavel": 120844908037.5,
+   "exclusiva": 42103113822.68,
+   "decimo": 5593002139.4,
+   "ganho_capital": 4670613151.66,
+   "isentos": 170870429125.93,
+   "dividendos": 58360974763.39,
+   "socio_simples": 32447162554.55,
+   "poupanca": 8628724102.69,
+   "heranca": 13175529095.16,
+   "imposto": 24250362437.06,
+   "inss": 6511195157.93
+  },
+  "De 5 a 7": {
+   "declarantes": 5134482.0,
+   "tributavel": 380090125527.38,
+   "exclusiva": 38140041098.54,
+   "decimo": 22503035663.24,
+   "ganho_capital": 320437581.03,
+   "isentos": 94222362290.1,
+   "dividendos": 9663257831.67,
+   "socio_simples": 17737469406.24,
+   "poupanca": 4967425819.32,
+   "heranca": 2432244073.44,
+   "imposto": 30379290777.58,
+   "inss": 14333840064.39
+  },
+  "De 60 a 80": {
+   "declarantes": 163394.0,
+   "tributavel": 53952578925.0,
+   "exclusiva": 24874300828.55,
+   "decimo": 2126251786.2,
+   "ganho_capital": 3411980558.49,
+   "isentos": 111311580049.36,
+   "dividendos": 42341292966.59,
+   "socio_simples": 17311082473.38,
+   "poupanca": 5522349763.17,
+   "heranca": 9728112754.24,
+   "imposto": 11250142820.5,
+   "inss": 2443348775.71
+  },
+  "De 7 a 10": {
+   "declarantes": 3828156.0,
+   "tributavel": 378469381756.91,
+   "exclusiva": 43198152409.42,
+   "decimo": 21772374580.0,
+   "ganho_capital": 652070890.66,
+   "isentos": 118318219193.51,
+   "dividendos": 14955171276.26,
+   "socio_simples": 24653972302.85,
+   "poupanca": 6220486758.89,
+   "heranca": 4061218972.44,
+   "imposto": 45106712862.53,
+   "inss": 20959940048.41
+  },
+  "De 80 a 160": {
+   "declarantes": 183592.0,
+   "tributavel": 70455794424.29,
+   "exclusiva": 46797320460.28,
+   "decimo": 2347413642.15,
+   "ganho_capital": 8089702864.15,
+   "isentos": 220366410578.9,
+   "dividendos": 98141132571.26,
+   "socio_simples": 24797227506.74,
+   "poupanca": 11326595774.19,
+   "heranca": 23863353943.61,
+   "imposto": 15606956540.66,
+   "inss": 2039394581.66
+  },
+  "Mais de 320": {
+   "declarantes": 44776.0,
+   "tributavel": 59833665499.83,
+   "exclusiva": 143913908891.03,
+   "decimo": 545613066.31,
+   "ganho_capital": 38240657620.09,
+   "isentos": 701706637782.63,
+   "dividendos": 344796113533.14,
+   "socio_simples": 8081223871.51,
+   "poupanca": 34847279643.22,
+   "heranca": 141989255384.94,
+   "imposto": 19115870563.05,
+   "inss": 277102046.6,
+   "linhas_com_sigilo": 1
+  }
+ },
+ "com_dividendos": {
+  "Até 1/2": {
+   "declarantes": 92165.0,
+   "tributavel": 57260927.38,
+   "exclusiva": 56417459.57,
+   "decimo": 906420.48,
+   "ganho_capital": 78991.49,
+   "isentos": 148301542.04,
+   "dividendos": 54639747.49,
+   "socio_simples": 56966369.16,
+   "poupanca": 13244207.14,
+   "heranca": 251083.47,
+   "imposto": 644894.96,
+   "inss": 1832362.63
+  },
+  "De 1 a 2": {
+   "declarantes": 366527.0,
+   "tributavel": 5510423403.31,
+   "exclusiva": 400739797.35,
+   "decimo": 94400036.01,
+   "ganho_capital": 2029606.74,
+   "isentos": 3817662634.48,
+   "dividendos": 1155955224.63,
+   "socio_simples": 2048910649.95,
+   "poupanca": 99169456.02,
+   "heranca": 10855212.75,
+   "imposto": 2594416.58,
+   "inss": 114100523.89
+  },
+  "De 1/2 a 1": {
+   "declarantes": 65933.0,
+   "tributavel": 313334406.56,
+   "exclusiva": 87876501.31,
+   "decimo": 5059954.25,
+   "ganho_capital": 296668.91,
+   "isentos": 454747366.9,
+   "dividendos": 154065857.68,
+   "socio_simples": 224226233.04,
+   "poupanca": 21347174.77,
+   "heranca": 1453397.06,
+   "imposto": 1077823.82,
+   "inss": 9858314.73
+  },
+  "De 10 a 15": {
+   "declarantes": 695854.0,
+   "tributavel": 54403622016.99,
+   "exclusiva": 9897194942.44,
+   "decimo": 2240544375.39,
+   "ganho_capital": 377347208.14,
+   "isentos": 80467105371.94,
+   "dividendos": 25989410552.7,
+   "socio_simples": 37468366171.75,
+   "poupanca": 2064501112.55,
+   "heranca": 1764535930.99,
+   "imposto": 6252265835.5,
+   "inss": 2677779445.14
+  },
+  "De 15 a 20": {
+   "declarantes": 420042.0,
+   "tributavel": 43179290737.84,
+   "exclusiva": 9336838229.27,
+   "decimo": 1808995382.43,
+   "ganho_capital": 481526201.01,
+   "isentos": 70753600651.95,
+   "dividendos": 25326224444.42,
+   "socio_simples": 30604457283.19,
+   "poupanca": 1861306833.08,
+   "heranca": 1708753902.56,
+   "imposto": 6011592785.01,
+   "inss": 2245981167.96
+  },
+  "De 160 a 240": {
+   "declarantes": 34419.0,
+   "tributavel": 12919646646.34,
+   "exclusiva": 14019440177.66,
+   "decimo": 231313441.24,
+   "ganho_capital": 2527442592.53,
+   "isentos": 86142480671.89,
+   "dividendos": 55050705619.45,
+   "socio_simples": 6862678345.38,
+   "poupanca": 4304036312.66,
+   "heranca": 6353877071.78,
+   "imposto": 3056896210.75,
+   "inss": 214552055.98
+  },
+  "De 2 a 3": {
+   "declarantes": 783392.0,
+   "tributavel": 21790558511.53,
+   "exclusiva": 1319299377.93,
+   "decimo": 641935741.91,
+   "ganho_capital": 6063314.38,
+   "isentos": 10268238628.29,
+   "dividendos": 3080189086.33,
+   "socio_simples": 5539136152.32,
+   "poupanca": 262649781.27,
+   "heranca": 29574950.6,
+   "imposto": 79065214.39,
+   "inss": 329437717.75
+  },
+  "De 20 a 30": {
+   "declarantes": 464708.0,
+   "tributavel": 62679553947.62,
+   "exclusiva": 15944657521.4,
+   "decimo": 2611128590.56,
+   "ganho_capital": 1073965879.66,
+   "isentos": 113417590237.34,
+   "dividendos": 45820594725.28,
+   "socio_simples": 43341096513.89,
+   "poupanca": 3258984309.33,
+   "heranca": 3167979179.02,
+   "imposto": 9943547974.29,
+   "inss": 3327562331.88
+  },
+  "De 240 a 320": {
+   "declarantes": 16211.0,
+   "tributavel": 7173351595.25,
+   "exclusiva": 9532974559.97,
+   "decimo": 95647288.59,
+   "ganho_capital": 2057993072.41,
+   "isentos": 59010205611.86,
+   "dividendos": 39425833372.25,
+   "socio_simples": 3076096495.27,
+   "poupanca": 3053461443.29,
+   "heranca": 4633180364.89,
+   "imposto": 1777337084.38,
+   "inss": 88533463.7,
+   "linhas_com_sigilo": 1
+  },
+  "De 3 a 5": {
+   "declarantes": 1314293.0,
+   "tributavel": 47340419541.67,
+   "exclusiva": 3792931825.58,
+   "decimo": 1572111086.86,
+   "ganho_capital": 33758131.81,
+   "isentos": 35997439966.14,
+   "dividendos": 10513389654.49,
+   "socio_simples": 19451031082.16,
+   "poupanca": 825311871.67,
+   "heranca": 197626732.77,
+   "imposto": 1023363236.53,
+   "inss": 987072777.93
+  },
+  "De 30 a 40": {
+   "declarantes": 243112.0,
+   "tributavel": 43398628695.44,
+   "exclusiva": 12978728184.01,
+   "decimo": 1735415214.31,
+   "ganho_capital": 1084861064.51,
+   "isentos": 85752340141.35,
+   "dividendos": 38388806540.79,
+   "socio_simples": 28217408639.86,
+   "poupanca": 2743220116.72,
+   "heranca": 2854699686.63,
+   "imposto": 7572279546.13,
+   "inss": 2310959990.29
+  },
+  "De 40 a 60": {
+   "declarantes": 227317.0,
+   "tributavel": 49059720494.04,
+   "exclusiva": 18770800723.13,
+   "decimo": 1769268084.05,
+   "ganho_capital": 1946694831.29,
+   "isentos": 119038869382.81,
+   "dividendos": 58360974763.39,
+   "socio_simples": 32447162554.55,
+   "poupanca": 4170001388.49,
+   "heranca": 4851209160.9,
+   "imposto": 9092163161.53,
+   "inss": 2345987393.06
+  },
+  "De 5 a 7": {
+   "declarantes": 730893.0,
+   "tributavel": 34968786774.13,
+   "exclusiva": 4036240250.85,
+   "decimo": 1348536452.99,
+   "ganho_capital": 70298147.83,
+   "isentos": 34518419744.21,
+   "dividendos": 9663257831.67,
+   "socio_simples": 17737469406.24,
+   "poupanca": 902063234.04,
+   "heranca": 476551535.77,
+   "imposto": 1856188721.84,
+   "inss": 1084799334.12
+  },
+  "De 60 a 80": {
+   "declarantes": 101570.0,
+   "tributavel": 25339791766.13,
+   "exclusiva": 12808316166.13,
+   "decimo": 793883005.62,
+   "ganho_capital": 1569391622.43,
+   "isentos": 80221019522.2,
+   "dividendos": 42341292966.59,
+   "socio_simples": 17311082473.38,
+   "poupanca": 3110042801.12,
+   "heranca": 3923791437.11,
+   "imposto": 4940997116.15,
+   "inss": 1043645639.19
+  },
+  "De 7 a 10": {
+   "declarantes": 687119.0,
+   "tributavel": 40937062931.27,
+   "exclusiva": 6007314409.34,
+   "decimo": 1633806801.05,
+   "ganho_capital": 163015989.71,
+   "isentos": 50570402009.59,
+   "dividendos": 14955171276.26,
+   "socio_simples": 24653972302.85,
+   "poupanca": 1319474454.1,
+   "heranca": 1018859763.89,
+   "imposto": 3403860104.7,
+   "inss": 1758687623.65
+  },
+  "De 80 a 160": {
+   "declarantes": 125755.0,
+   "tributavel": 36736739304.71,
+   "exclusiva": 27463834791.27,
+   "decimo": 900746409.07,
+   "ganho_capital": 4198614438.84,
+   "isentos": 168682042095.07,
+   "dividendos": 98141132571.26,
+   "socio_simples": 24797227506.74,
+   "poupanca": 7451152883.29,
+   "heranca": 10569974235.48,
+   "imposto": 7710204115.38,
+   "inss": 1072642243.31
+  },
+  "Mais de 320": {
+   "declarantes": 36286.0,
+   "tributavel": 37771427328.61,
+   "exclusiva": 115957111436.59,
+   "decimo": 242948777.15,
+   "ganho_capital": 30110034254.74,
+   "isentos": 582992428530.92,
+   "dividendos": 344796113533.14,
+   "socio_simples": 8081223871.51,
+   "poupanca": 28176813806.43,
+   "heranca": 106274054286.2,
+   "imposto": 13423211023.96,
+   "inss": 195154384.66,
+   "linhas_com_sigilo": 1
+  }
+ },
+ "natureza": {
+  "Aposentado, militar da reserva ou reformado e pensionista de previdência, exceto os abrangidos pelo código 62": {
+   "declarantes": 5588197.0,
+   "tributavel": 430747417492.15,
+   "exclusiva": 91309672692.96,
+   "decimo": 28710594298.27,
+   "ganho_capital": 7451483252.41,
+   "isentos": 252811717097.65,
+   "dividendos": 16417113933.46,
+   "socio_simples": 6739840782.01,
+   "poupanca": 22811002661.03,
+   "heranca": 18652706996.54,
+   "imposto": 48792461350.93,
+   "inss": 18517936103.17
+  },
+  "Aposentado, militar reformado e pensionista de previdência oficial portador de moléstia grave": {
+   "declarantes": 505227.0,
+   "tributavel": 23907851719.79,
+   "exclusiva": 8431731652.83,
+   "decimo": 2036351525.36,
+   "ganho_capital": 711621365.38,
+   "isentos": 59196551416.62,
+   "dividendos": 1613241108.7,
+   "socio_simples": 451201840.3,
+   "poupanca": 2383855625.05,
+   "heranca": 1304521588.98,
+   "imposto": 2265556597.73,
+   "inss": 2779301804.23
+  },
+  "Beneficiário de pensão alimentícia": {
+   "declarantes": 128945.0,
+   "tributavel": 5517776530.9,
+   "exclusiva": 960943177.03,
+   "decimo": 370410754.19,
+   "ganho_capital": 75888438.92,
+   "isentos": 6334551600.69,
+   "dividendos": 154993445.13,
+   "socio_simples": 135457025.34,
+   "poupanca": 198901212.24,
+   "heranca": 799707304.74,
+   "imposto": 518240058.53,
+   "inss": 237685377.85
+  },
+  "Bolsista": {
+   "declarantes": 74706.0,
+   "tributavel": 1438514046.73,
+   "exclusiva": 544595592.03,
+   "decimo": 49346650.5,
+   "ganho_capital": 18971808.09,
+   "isentos": 7798803035.44,
+   "dividendos": 435191394.83,
+   "socio_simples": 152767682.89,
+   "poupanca": 69309785.08,
+   "heranca": 619152597.38,
+   "imposto": 108042666.03,
+   "inss": 148730591.71
+  },
+  "Capitalista, que auferiu rendimentos de capital, inclusive de aluguéis": {
+   "declarantes": 159209.0,
+   "tributavel": 13394507368.44,
+   "exclusiva": 13233006400.97,
+   "decimo": 102218801.48,
+   "ganho_capital": 2870157733.45,
+   "isentos": 35456244663.59,
+   "dividendos": 7734733127.88,
+   "socio_simples": 744972522.19,
+   "poupanca": 3688658731.77,
+   "heranca": 11536896802.11,
+   "imposto": 2540515528.31,
+   "inss": 59302888.68
+  },
+  "Empregado de empresa do setor privado, exceto de instituições financeiras": {
+   "declarantes": 15034901.0,
+   "tributavel": 1051646650695.41,
+   "exclusiva": 154160409933.35,
+   "decimo": 65776303950.34,
+   "ganho_capital": 5716926834.3,
+   "isentos": 244148344764.78,
+   "dividendos": 53497659903.12,
+   "socio_simples": 28636757821.2,
+   "poupanca": 13322523662.54,
+   "heranca": 32966756974.38,
+   "imposto": 105623274345.51,
+   "inss": 35799887528.24
+  },
+  "Empregado de empresa pública ou de soc. de economia mista estadual e do Distrito Federal, exceto de instit. Financeiras": {
+   "declarantes": 223267.0,
+   "tributavel": 26430392924.64,
+   "exclusiva": 4217447587.17,
+   "decimo": 1563248345.28,
+   "ganho_capital": 117442085.27,
+   "isentos": 6761716072.1,
+   "dividendos": 960834344.47,
+   "socio_simples": 245861987.74,
+   "poupanca": 505404443.07,
+   "heranca": 475918002.39,
+   "imposto": 3663227982.51,
+   "inss": 1349787469.95
+  },
+  "Empregado de empresa pública ou de sociedade de economia mista federal, exceto de instituições financeiras": {
+   "declarantes": 340185.0,
+   "tributavel": 52590744106.8,
+   "exclusiva": 8951046775.16,
+   "decimo": 2884757773.61,
+   "ganho_capital": 214331435.08,
+   "isentos": 10931295444.65,
+   "dividendos": 1435544373.1,
+   "socio_simples": 413438657.55,
+   "poupanca": 1139126922.21,
+   "heranca": 808243236.54,
+   "imposto": 8385383857.82,
+   "inss": 2243864620.56
+  },
+  "Empregado de empresa pública ou de sociedade de economia mista municipal": {
+   "declarantes": 185846.0,
+   "tributavel": 15646275049.91,
+   "exclusiva": 1691185636.22,
+   "decimo": 944895388.72,
+   "ganho_capital": 52566268.82,
+   "isentos": 3145875316.37,
+   "dividendos": 590850255.27,
+   "socio_simples": 214775188.45,
+   "poupanca": 216402084.68,
+   "heranca": 313055105.67,
+   "imposto": 1721581204.53,
+   "inss": 763061046.07
+  },
+  "Empregado de instituições financeiras públicas e privadas": {
+   "declarantes": 1088815.0,
+   "tributavel": 123279275117.74,
+   "exclusiva": 37084637276.96,
+   "decimo": 6820647345.23,
+   "ganho_capital": 954110906.34,
+   "isentos": 42934609323.75,
+   "dividendos": 14163506982.12,
+   "socio_simples": 1551435403.81,
+   "poupanca": 2921533992.23,
+   "heranca": 4294032932.4,
+   "imposto": 17887422676.43,
+   "inss": 4938142643.7
+  },
+  "Empregado ou contratado de organismo internacional e de organização não-governamental": {
+   "declarantes": 62334.0,
+   "tributavel": 4506790217.02,
+   "exclusiva": 625291246.85,
+   "decimo": 257346383.82,
+   "ganho_capital": 37589989.33,
+   "isentos": 5083741612.43,
+   "dividendos": 288307359.05,
+   "socio_simples": 189784600.07,
+   "poupanca": 101899063.08,
+   "heranca": 149951504.41,
+   "imposto": 520280901.66,
+   "inss": 158614917.53
+  },
+  "Espólio": {
+   "declarantes": 241247.0,
+   "tributavel": 6572413460.56,
+   "exclusiva": 5670225840.67,
+   "decimo": 150895841.44,
+   "ganho_capital": 2021237528.01,
+   "isentos": 22487561620.78,
+   "dividendos": 2154989873.76,
+   "socio_simples": 137080149.79,
+   "poupanca": 1324851604.55,
+   "heranca": 1181003488.6,
+   "imposto": 1027295134.89,
+   "inss": 222134770.47
+  },
+  "Membro ou servidor público da administração direta estadual e do Distrito Federal": {
+   "declarantes": 1412659.0,
+   "tributavel": 190760889464.82,
+   "exclusiva": 21559661871.12,
+   "decimo": 11058348191.47,
+   "ganho_capital": 846172004.55,
+   "isentos": 57984058631.63,
+   "dividendos": 4546244454.7,
+   "socio_simples": 1325589663.26,
+   "poupanca": 4059213492.75,
+   "heranca": 3944212176.34,
+   "imposto": 27040473204.56,
+   "inss": 16399314968.53
+  },
+  "Membro ou servidor público da administração direta federal": {
+   "declarantes": 388609.0,
+   "tributavel": 78936243119.04,
+   "exclusiva": 10808485828.41,
+   "decimo": 4414675182.61,
+   "ganho_capital": 759328991.37,
+   "isentos": 25792940142.21,
+   "dividendos": 2347857769.18,
+   "socio_simples": 524840873.8,
+   "poupanca": 1770902857.98,
+   "heranca": 2649239958.16,
+   "imposto": 13390186289.29,
+   "inss": 7098788778.4
+  },
+  "Membro ou servidor público da administração direta municipal": {
+   "declarantes": 2462702.0,
+   "tributavel": 203989516095.54,
+   "exclusiva": 17159149508.01,
+   "decimo": 12420397685.71,
+   "ganho_capital": 503543238.16,
+   "isentos": 29170798361.72,
+   "dividendos": 3700791149.85,
+   "socio_simples": 1608880981.1,
+   "poupanca": 1913345153.16,
+   "heranca": 2527613336.35,
+   "imposto": 21041715647.6,
+   "inss": 11632576061.11
+  },
+  "Microempreendedor individual (MEI)": {
+   "declarantes": 1352886.0,
+   "tributavel": 33970705561.76,
+   "exclusiva": 2980432109.77,
+   "decimo": 333034232.81,
+   "ganho_capital": 313158859.29,
+   "isentos": 38309235228.96,
+   "dividendos": 8027070708.71,
+   "socio_simples": 16753095596.48,
+   "poupanca": 629717728.33,
+   "heranca": 6400494769.4,
+   "imposto": 540006670.03,
+   "inss": 248521085.35
+  },
+  "Militar": {
+   "declarantes": 696941.0,
+   "tributavel": 83604677621.01,
+   "exclusiva": 6850939520.5,
+   "decimo": 5119279548.13,
+   "ganho_capital": 154991241.38,
+   "isentos": 14653622684.86,
+   "dividendos": 762009893.26,
+   "socio_simples": 361653680.61,
+   "poupanca": 443147724.72,
+   "heranca": 482619832.57,
+   "imposto": 10696291717.35,
+   "inss": 7602341791.44
+  },
+  "Natureza da ocupação não especificada anteriormente": {
+   "declarantes": 2186458.0,
+   "tributavel": 109376961095.87,
+   "exclusiva": 21995288749.85,
+   "decimo": 4201671345.54,
+   "ganho_capital": 3648354967.48,
+   "isentos": 118599465212.2,
+   "dividendos": 16798979904.18,
+   "socio_simples": 5648728437.61,
+   "poupanca": 5094838855.0,
+   "heranca": 33034139178.46,
+   "imposto": 9443795545.55,
+   "inss": 2669720996.04
+  },
+  "Profissional liberal ou autônomo sem vínculo de emprego": {
+   "declarantes": 2396008.0,
+   "tributavel": 143610308210.03,
+   "exclusiva": 31458147726.93,
+   "decimo": 2204574892.53,
+   "ganho_capital": 5261013346.78,
+   "isentos": 214710681456.27,
+   "dividendos": 74268105567.7,
+   "socio_simples": 22971037762.11,
+   "poupanca": 10034967974.21,
+   "heranca": 31043265484.12,
+   "imposto": 14775883870.12,
+   "inss": 3870691973.57
+  },
+  "Proprietário de empresa ou de firma individual ou empregador-titular": {
+   "declarantes": 4767624.0,
+   "tributavel": 237728297546.6,
+   "exclusiva": 167933655745.89,
+   "decimo": 3278038021.6,
+   "ganho_capital": 39715727292.27,
+   "isentos": 1117824156127.93,
+   "dividendos": 596708555798.12,
+   "socio_simples": 211189781114.22,
+   "poupanca": 43842172362.49,
+   "heranca": 91393976697.33,
+   "imposto": 28264851905.39,
+   "inss": 5843047097.78
+  },
+  "Servidor público de autarquia ou fundação estadual e do Distrito Federal": {
+   "declarantes": 839974.0,
+   "tributavel": 95027284369.86,
+   "exclusiva": 9818177064.97,
+   "decimo": 5725260132.66,
+   "ganho_capital": 369604878.44,
+   "isentos": 23896698352.7,
+   "dividendos": 2873690382.17,
+   "socio_simples": 747596587.32,
+   "poupanca": 1344141872.01,
+   "heranca": 1789593023.46,
+   "imposto": 12226358220.4,
+   "inss": 7174312163.63
+  },
+  "Servidor público de autarquia ou fundação federal": {
+   "declarantes": 480259.0,
+   "tributavel": 68352424331.0,
+   "exclusiva": 8625271756.04,
+   "decimo": 3976969898.09,
+   "ganho_capital": 417058634.42,
+   "isentos": 19588022493.55,
+   "dividendos": 2224687693.47,
+   "socio_simples": 570707025.77,
+   "poupanca": 1342630259.61,
+   "heranca": 2103130855.45,
+   "imposto": 9959912819.37,
+   "inss": 5713877366.56
+  },
+  "Servidor público de autarquia ou fundação municipal": {
+   "declarantes": 1059500.0,
+   "tributavel": 84817653275.44,
+   "exclusiva": 7182257921.82,
+   "decimo": 5252122086.58,
+   "ganho_capital": 163409791.35,
+   "isentos": 12390196974.86,
+   "dividendos": 1512798345.59,
+   "socio_simples": 603226667.62,
+   "poupanca": 801436094.03,
+   "heranca": 973142377.69,
+   "imposto": 8399108298.03,
+   "inss": 4883435551.64
+  }
+ },
+ "ocupacao": {
+  "Advogado": {
+   "declarantes": 458445.0,
+   "tributavel": 37704349936.81,
+   "exclusiva": 14349527786.13,
+   "decimo": 1253602077.7,
+   "ganho_capital": 1993785395.79,
+   "isentos": 97153620863.97,
+   "dividendos": 54136559977.82,
+   "socio_simples": 15993166150.31,
+   "poupanca": 3923004434.09,
+   "heranca": 11295484143.4,
+   "imposto": 5459729943.23,
+   "inss": 1313184640.83
+  },
+  "Advogado do setor público, Proc. Fazenda, Cons. Jurídico etc": {
+   "declarantes": 35720.0,
+   "tributavel": 13060848469.84,
+   "exclusiva": 1716393608.74,
+   "decimo": 588981635.23,
+   "ganho_capital": 89477535.51,
+   "isentos": 4076471150.4,
+   "dividendos": 628744473.88,
+   "socio_simples": 205900960.79,
+   "poupanca": 267204794.17,
+   "heranca": 321950871.41,
+   "imposto": 2587552201.96,
+   "inss": 1181557303.52
+  },
+  "Agente de Bolsa de Valores, câmbio e outros serviços financ.": {
+   "declarantes": 14559.0,
+   "tributavel": 1004101885.98,
+   "exclusiva": 817856472.35,
+   "decimo": 50987889.44,
+   "ganho_capital": 32143875.08,
+   "isentos": 1066061086.36,
+   "dividendos": 583052194.26,
+   "socio_simples": 80165799.02,
+   "poupanca": 57440858.57,
+   "heranca": 101669178.23,
+   "imposto": 141584942.51,
+   "inss": 27882440.81
+  },
+  "Agente e representante comercial, corretor, leiloeiro, afins": {
+   "declarantes": 61311.0,
+   "tributavel": 4342413503.5,
+   "exclusiva": 725870311.54,
+   "decimo": 135369905.86,
+   "ganho_capital": 124566797.52,
+   "isentos": 3825397901.34,
+   "dividendos": 1183859085.05,
+   "socio_simples": 1404261909.45,
+   "poupanca": 150489948.38,
+   "heranca": 210475075.69,
+   "imposto": 405729902.14,
+   "inss": 92664119.71
+  },
+  "Agrônomo e afins": {
+   "declarantes": 56606.0,
+   "tributavel": 7900174808.13,
+   "exclusiva": 1697414309.17,
+   "decimo": 397059956.19,
+   "ganho_capital": 181273338.85,
+   "isentos": 5765945197.89,
+   "dividendos": 1649484608.6,
+   "socio_simples": 594735921.4,
+   "poupanca": 345710034.9,
+   "heranca": 815209779.67,
+   "imposto": 1323644066.17,
+   "inss": 314208504.4
+  },
+  "Analista de sist., desenv.de soft., adm.de redes e banco etc": {
+   "declarantes": 656674.0,
+   "tributavel": 75192846442.58,
+   "exclusiva": 14859872505.58,
+   "decimo": 4348724734.31,
+   "ganho_capital": 971988126.45,
+   "isentos": 28895664073.71,
+   "dividendos": 7618261651.66,
+   "socio_simples": 8031756492.14,
+   "poupanca": 1315067657.74,
+   "heranca": 2235864631.42,
+   "imposto": 11548090493.3,
+   "inss": 2563032193.35
+  },
+  "Antropólogo e arqueólogo": {
+   "declarantes": 2151.0,
+   "tributavel": 194423669.62,
+   "exclusiva": 44907961.55,
+   "decimo": 10845851.76,
+   "ganho_capital": 2304332.19,
+   "isentos": 384929727.81,
+   "dividendos": 17567250.75,
+   "socio_simples": 15503458.4,
+   "poupanca": 4196622.18,
+   "heranca": 10339996.33,
+   "imposto": 27043774.82,
+   "inss": 14932616.75
+  },
+  "Apresentador, artistas de artes populares e modelos": {
+   "declarantes": 3282.0,
+   "tributavel": 108103615.11,
+   "exclusiva": 31833681.15,
+   "decimo": 4583542.31,
+   "ganho_capital": 7611081.05,
+   "isentos": 133163862.08,
+   "dividendos": 47422836.87,
+   "socio_simples": 33854024.99,
+   "poupanca": 2646272.48,
+   "heranca": 5420731.78,
+   "imposto": 8148870.7,
+   "inss": 2491352.09,
+   "linhas_com_sigilo": 1
+  },
+  "Assistente social e economista doméstico": {
+   "declarantes": 87972.0,
+   "tributavel": 7675921217.54,
+   "exclusiva": 789730066.62,
+   "decimo": 470903355.26,
+   "ganho_capital": 27594318.96,
+   "isentos": 1790372335.91,
+   "dividendos": 85012491.23,
+   "socio_simples": 61953841.96,
+   "poupanca": 98508998.42,
+   "heranca": 141318796.79,
+   "imposto": 842323917.11,
+   "inss": 552852843.28
+  },
+  "Atleta, desportista e afins": {
+   "declarantes": 9330.0,
+   "tributavel": 2493913654.42,
+   "exclusiva": 474316326.61,
+   "decimo": 110862416.31,
+   "ganho_capital": 68013873.94,
+   "isentos": 1542492428.2,
+   "dividendos": 649520736.79,
+   "socio_simples": 306125354.26,
+   "poupanca": 108878069.89,
+   "heranca": 140601117.23,
+   "imposto": 593535430.25,
+   "inss": 15598262.57
+  },
+  "Ator, diretor de espetáculos": {
+   "declarantes": 5898.0,
+   "tributavel": 406263364.69,
+   "exclusiva": 279765889.23,
+   "decimo": 14303939.15,
+   "ganho_capital": 49595866.09,
+   "isentos": 1001456911.71,
+   "dividendos": 316250731.8,
+   "socio_simples": 267709372.19,
+   "poupanca": 57302835.94,
+   "heranca": 146259113.15,
+   "imposto": 73996434.19,
+   "inss": 6033142.0,
+   "linhas_com_sigilo": 1
+  },
+  "Bancário, economiário, escriturário, agente, assistente etc": {
+   "declarantes": 1728312.0,
+   "tributavel": 132873108282.68,
+   "exclusiva": 29650285486.61,
+   "decimo": 8226397383.75,
+   "ganho_capital": 729226533.38,
+   "isentos": 34355237266.96,
+   "dividendos": 5535324727.17,
+   "socio_simples": 2619230471.96,
+   "poupanca": 2471041709.67,
+   "heranca": 4843992740.42,
+   "imposto": 13813980849.8,
+   "inss": 5492455711.18
+  },
+  "Bibliotecário, documentalista, arquivólogo, museólogo": {
+   "declarantes": 18017.0,
+   "tributavel": 1949449602.65,
+   "exclusiva": 266767288.04,
+   "decimo": 118986627.61,
+   "ganho_capital": 9059152.71,
+   "isentos": 600124384.11,
+   "dividendos": 20797158.39,
+   "socio_simples": 14609162.28,
+   "poupanca": 44727094.1,
+   "heranca": 38836789.07,
+   "imposto": 254930587.5,
+   "inss": 141787766.67
+  },
+  "Biólogo, biomédico e afins": {
+   "declarantes": 89902.0,
+   "tributavel": 7870530642.29,
+   "exclusiva": 1256603994.02,
+   "decimo": 466999245.01,
+   "ganho_capital": 133776897.41,
+   "isentos": 3596902301.22,
+   "dividendos": 737288138.24,
+   "socio_simples": 401557571.6,
+   "poupanca": 182665346.83,
+   "heranca": 499873788.2,
+   "imposto": 972573953.38,
+   "inss": 413509896.49
+  },
+  "Bombeiro Militar": {
+   "declarantes": 78780.0,
+   "tributavel": 10741202865.22,
+   "exclusiva": 859272623.71,
+   "decimo": 640358928.86,
+   "ganho_capital": 15052554.78,
+   "isentos": 1894829592.87,
+   "dividendos": 68821702.28,
+   "socio_simples": 49888132.07,
+   "poupanca": 52425215.42,
+   "heranca": 154223740.21,
+   "imposto": 1512315325.6,
+   "inss": 901022154.14
+  },
+  "Cantor e compositor": {
+   "declarantes": 4681.0,
+   "tributavel": 184546562.56,
+   "exclusiva": 73061703.94,
+   "decimo": 4103669.89,
+   "ganho_capital": 7630998.08,
+   "isentos": 1129334157.28,
+   "dividendos": 898393630.7,
+   "socio_simples": 124130405.15,
+   "poupanca": 20763826.91,
+   "heranca": 30503216.73,
+   "imposto": 18449789.7,
+   "inss": 3395682.57,
+   "linhas_com_sigilo": 1
+  },
+  "Cenógrafo, decorador de interiores": {
+   "declarantes": 2439.0,
+   "tributavel": 104330186.9,
+   "exclusiva": 102793767.2,
+   "decimo": 3839419.44,
+   "ganho_capital": 55479546.69,
+   "isentos": 290258012.1,
+   "dividendos": 106947934.48,
+   "socio_simples": 42993880.0,
+   "poupanca": 13554081.08,
+   "heranca": 76454758.68,
+   "imposto": 11622247.63,
+   "inss": 2228685.1,
+   "linhas_com_sigilo": 3
+  },
+  "Cinegrafista, fotógrafos e técnicos em máq. tratam. de dados": {
+   "declarantes": 21442.0,
+   "tributavel": 849890503.64,
+   "exclusiva": 132382605.46,
+   "decimo": 45103184.8,
+   "ganho_capital": 8506605.77,
+   "isentos": 911444843.79,
+   "dividendos": 141498637.38,
+   "socio_simples": 458895063.07,
+   "poupanca": 22593542.03,
+   "heranca": 62337645.24,
+   "imposto": 56758720.2,
+   "inss": 30466727.09
+  },
+  "Comissário de bordo, guia de turismo, ag. de viagens e afins": {
+   "declarantes": 34333.0,
+   "tributavel": 2280415069.47,
+   "exclusiva": 328377135.99,
+   "decimo": 136028186.68,
+   "ganho_capital": 22235742.75,
+   "isentos": 1381899523.38,
+   "dividendos": 675371423.93,
+   "socio_simples": 191211352.09,
+   "poupanca": 33332468.93,
+   "heranca": 93872294.26,
+   "imposto": 222330111.33,
+   "inss": 81038139.78
+  },
+  "Condutor e operador de robôs, veículos e equip. movim. carga": {
+   "declarantes": 113812.0,
+   "tributavel": 5645214165.28,
+   "exclusiva": 725229032.29,
+   "decimo": 375050055.23,
+   "ganho_capital": 4544009.29,
+   "isentos": 1629760605.08,
+   "dividendos": 72116834.24,
+   "socio_simples": 60807386.63,
+   "poupanca": 31459077.67,
+   "heranca": 23779601.58,
+   "imposto": 252788309.64,
+   "inss": 228178480.36
+  },
+  "Corretor e administrador de imóveis": {
+   "declarantes": 17053.0,
+   "tributavel": 507028159.29,
+   "exclusiva": 108508803.4,
+   "decimo": 11014556.43,
+   "ganho_capital": 17052717.95,
+   "isentos": 670252572.18,
+   "dividendos": 164356957.06,
+   "socio_simples": 308455244.71,
+   "poupanca": 16180809.44,
+   "heranca": 53517382.18,
+   "imposto": 27765027.71,
+   "inss": 8527288.91
+  },
+  "Decorador e vitrinista": {
+   "declarantes": 2210.0,
+   "tributavel": 77400254.67,
+   "exclusiva": 42077426.45,
+   "decimo": 2934613.13,
+   "ganho_capital": 9938794.64,
+   "isentos": 223690339.36,
+   "dividendos": 44330728.11,
+   "socio_simples": 17533709.66,
+   "poupanca": 9792019.15,
+   "heranca": 82766367.23,
+   "imposto": 9863898.45,
+   "inss": 1686500.86,
+   "linhas_com_sigilo": 2
+  },
+  "Deleg. de Polícia e serv. carreiras de polícia, exc. militar": {
+   "declarantes": 157511.0,
+   "tributavel": 27711609051.68,
+   "exclusiva": 2852718398.1,
+   "decimo": 1564414745.49,
+   "ganho_capital": 138584105.6,
+   "isentos": 5634729601.11,
+   "dividendos": 385862933.15,
+   "socio_simples": 184688024.44,
+   "poupanca": 325963687.57,
+   "heranca": 483811844.33,
+   "imposto": 4320003474.77,
+   "inss": 3016622984.05
+  },
+  "Desenhista industrial, escultor, pintor artístico e afins": {
+   "declarantes": 61051.0,
+   "tributavel": 3380389534.1,
+   "exclusiva": 1078074397.61,
+   "decimo": 185319545.09,
+   "ganho_capital": 126990916.22,
+   "isentos": 3579003278.58,
+   "dividendos": 605892594.52,
+   "socio_simples": 956294335.56,
+   "poupanca": 119715806.75,
+   "heranca": 964804591.54,
+   "imposto": 371744454.0,
+   "inss": 109549175.53
+  },
+  "Desenhista técnico e modelista": {
+   "declarantes": 18149.0,
+   "tributavel": 1184137337.74,
+   "exclusiva": 171466261.19,
+   "decimo": 74452065.74,
+   "ganho_capital": 9558124.72,
+   "isentos": 384942678.86,
+   "dividendos": 96305259.52,
+   "socio_simples": 100835465.08,
+   "poupanca": 20765526.01,
+   "heranca": 30970476.33,
+   "imposto": 112791084.22,
+   "inss": 41492874.52
+  },
+  "Diplomata e afins": {
+   "declarantes": 3127.0,
+   "tributavel": 667882137.87,
+   "exclusiva": 225315739.13,
+   "decimo": 102715023.12,
+   "ganho_capital": 17296736.36,
+   "isentos": 1598035081.18,
+   "dividendos": 16778985.09,
+   "socio_simples": 4031414.52,
+   "poupanca": 27685813.6,
+   "heranca": 60513003.03,
+   "imposto": 119631822.89,
+   "inss": 78907924.3,
+   "linhas_com_sigilo": 4
+  },
+  "Dirigente ou adm. part. político, organização patronal etc": {
+   "declarantes": 5746.0,
+   "tributavel": 436757788.84,
+   "exclusiva": 376114765.71,
+   "decimo": 16259961.46,
+   "ganho_capital": 2994089.09,
+   "isentos": 1018746723.41,
+   "dividendos": 272320466.95,
+   "socio_simples": 36668573.22,
+   "poupanca": 119843670.3,
+   "heranca": 22063775.74,
+   "imposto": 89116083.36,
+   "inss": 12429019.57
+  },
+  "Dirigente superior da adm. pública, inclusive fundações etc": {
+   "declarantes": 90889.0,
+   "tributavel": 8684963368.98,
+   "exclusiva": 827726703.45,
+   "decimo": 513391230.95,
+   "ganho_capital": 37728758.02,
+   "isentos": 3626327630.37,
+   "dividendos": 311607524.66,
+   "socio_simples": 200666266.17,
+   "poupanca": 92955292.33,
+   "heranca": 1461563048.05,
+   "imposto": 1081850190.24,
+   "inss": 423562552.43
+  },
+  "Dirigente, pres., diretor emp. indust., com. ou prest. serv.": {
+   "declarantes": 2676957.0,
+   "tributavel": 154230338275.39,
+   "exclusiva": 126180271814.13,
+   "decimo": 2575776493.53,
+   "ganho_capital": 28592690244.26,
+   "isentos": 709114511723.79,
+   "dividendos": 391566578569.16,
+   "socio_simples": 119089635423.69,
+   "poupanca": 30197608464.62,
+   "heranca": 72033032103.18,
+   "imposto": 23292450854.52,
+   "inss": 3189335927.17
+  },
+  "Economista, administrador, contador, auditor e afins": {
+   "declarantes": 555007.0,
+   "tributavel": 64136409076.76,
+   "exclusiva": 22548809298.36,
+   "decimo": 3234855561.4,
+   "ganho_capital": 2347813937.22,
+   "isentos": 60011245667.07,
+   "dividendos": 23967292093.6,
+   "socio_simples": 8460775745.85,
+   "poupanca": 4039245086.94,
+   "heranca": 8213444791.5,
+   "imposto": 10233563813.07,
+   "inss": 2403098118.52
+  },
+  "Empresário e produtor de espetáculos": {
+   "declarantes": 11817.0,
+   "tributavel": 322555951.27,
+   "exclusiva": 97799825.74,
+   "decimo": 9684114.98,
+   "ganho_capital": 12204937.42,
+   "isentos": 2135172033.15,
+   "dividendos": 396397703.71,
+   "socio_simples": 346887712.13,
+   "poupanca": 17208267.46,
+   "heranca": 41756238.13,
+   "imposto": 22682331.16,
+   "inss": 10931800.45
+  },
+  "Enfermeiro nível sup., nutricionista, farmacêutico e afins": {
+   "declarantes": 711794.0,
+   "tributavel": 61366722926.77,
+   "exclusiva": 6038946513.47,
+   "decimo": 3677669124.21,
+   "ganho_capital": 245043998.16,
+   "isentos": 12619310824.33,
+   "dividendos": 2052091653.23,
+   "socio_simples": 1269000446.94,
+   "poupanca": 784325976.51,
+   "heranca": 1826674211.96,
+   "imposto": 6739101026.16,
+   "inss": 3339384121.01
+  },
+  "Engenheiro, arquiteto e afins": {
+   "declarantes": 676457.0,
+   "tributavel": 93165188785.57,
+   "exclusiva": 28722422167.48,
+   "decimo": 4783153217.46,
+   "ganho_capital": 3075762956.05,
+   "isentos": 83441463533.96,
+   "dividendos": 32525686048.96,
+   "socio_simples": 10649315141.2,
+   "poupanca": 4840258513.54,
+   "heranca": 15824347287.56,
+   "imposto": 16151563377.86,
+   "inss": 3252239472.34
+  },
+  "Escritor, crítico, redator": {
+   "declarantes": 9875.0,
+   "tributavel": 625536842.11,
+   "exclusiva": 191988193.68,
+   "decimo": 31331976.43,
+   "ganho_capital": 18097015.34,
+   "isentos": 1590387520.52,
+   "dividendos": 147777486.57,
+   "socio_simples": 173859615.73,
+   "poupanca": 60272888.69,
+   "heranca": 922633252.62,
+   "imposto": 78529070.21,
+   "inss": 18637143.92
+  },
+  "Filósofo": {
+   "declarantes": 1961.0,
+   "tributavel": 187278552.72,
+   "exclusiva": 51249433.88,
+   "decimo": 10765839.99,
+   "ganho_capital": 30126184.32,
+   "isentos": 91430291.21,
+   "dividendos": 5208467.4,
+   "socio_simples": 4615314.28,
+   "poupanca": 3922758.62,
+   "heranca": 15184326.78,
+   "imposto": 24939713.47,
+   "inss": 13469761.74,
+   "linhas_com_sigilo": 1
+  },
+  "Físico, químico, meteorolog., geólogo, oceanógrafo e afins": {
+   "declarantes": 49083.0,
+   "tributavel": 7103850627.6,
+   "exclusiva": 1674487012.3,
+   "decimo": 400015958.68,
+   "ganho_capital": 98519410.44,
+   "isentos": 3244580115.98,
+   "dividendos": 836762950.46,
+   "socio_simples": 370208011.15,
+   "poupanca": 244200642.11,
+   "heranca": 227609481.55,
+   "imposto": 1184282335.83,
+   "inss": 330027388.53
+  },
+  "Gerente ou superv. empresa indust., comerc. ou prest. serv.": {
+   "declarantes": 899958.0,
+   "tributavel": 90490297430.02,
+   "exclusiva": 22278850730.73,
+   "decimo": 4700076222.68,
+   "ganho_capital": 2346877395.73,
+   "isentos": 78686832216.67,
+   "dividendos": 34530318352.24,
+   "socio_simples": 14520268714.72,
+   "poupanca": 3314245152.95,
+   "heranca": 8010790504.44,
+   "imposto": 13543053234.84,
+   "inss": 2789587446.68
+  },
+  "Gerente ou superv. empresa pública e soc. de economia mista": {
+   "declarantes": 47014.0,
+   "tributavel": 6993731074.8,
+   "exclusiva": 1444662995.69,
+   "decimo": 388217704.98,
+   "ganho_capital": 34234400.29,
+   "isentos": 1999722409.6,
+   "dividendos": 222848026.38,
+   "socio_simples": 141237405.41,
+   "poupanca": 122635675.03,
+   "heranca": 92474846.27,
+   "imposto": 1103279481.28,
+   "inss": 262369802.41
+  },
+  "Geógrafo": {
+   "declarantes": 5501.0,
+   "tributavel": 580547312.17,
+   "exclusiva": 81285787.94,
+   "decimo": 34815826.29,
+   "ganho_capital": 2046815.13,
+   "isentos": 425346437.88,
+   "dividendos": 32384675.16,
+   "socio_simples": 107079589.34,
+   "poupanca": 14191765.94,
+   "heranca": 14377768.41,
+   "imposto": 79957942.68,
+   "inss": 37690969.34
+  },
+  "Historiador": {
+   "declarantes": 5432.0,
+   "tributavel": 518926838.04,
+   "exclusiva": 101784060.82,
+   "decimo": 31952545.07,
+   "ganho_capital": 3201513.55,
+   "isentos": 145238503.42,
+   "dividendos": 22294229.75,
+   "socio_simples": 13292186.59,
+   "poupanca": 16868848.94,
+   "heranca": 18695810.04,
+   "imposto": 68013478.01,
+   "inss": 36605225.56
+  },
+  "Instrutor e professor de escolas livres": {
+   "declarantes": 86672.0,
+   "tributavel": 4393951774.56,
+   "exclusiva": 642659791.8,
+   "decimo": 244483584.11,
+   "ganho_capital": 80466686.9,
+   "isentos": 2304822489.46,
+   "dividendos": 453015877.58,
+   "socio_simples": 511517377.19,
+   "poupanca": 108046313.01,
+   "heranca": 449595250.05,
+   "imposto": 319499938.47,
+   "inss": 171752712.15
+  },
+  "Joalheiro, vidreiro, ceramista e afins": {
+   "declarantes": 29153.0,
+   "tributavel": 1678361696.88,
+   "exclusiva": 205164069.91,
+   "decimo": 113661760.34,
+   "ganho_capital": 1657617.93,
+   "isentos": 250812223.01,
+   "dividendos": 17061222.99,
+   "socio_simples": 27024834.1,
+   "poupanca": 13422307.59,
+   "heranca": 60319054.92,
+   "imposto": 103440432.72,
+   "inss": 72189609.83
+  },
+  "Jornalista e repórter": {
+   "declarantes": 64435.0,
+   "tributavel": 6062013379.65,
+   "exclusiva": 2015153426.81,
+   "decimo": 339811967.94,
+   "ganho_capital": 123423407.74,
+   "isentos": 4931643837.64,
+   "dividendos": 1572343629.25,
+   "socio_simples": 900142392.67,
+   "poupanca": 260968748.51,
+   "heranca": 917399037.82,
+   "imposto": 996102245.04,
+   "inss": 238095998.83
+  },
+  "Locutor, comentarista": {
+   "declarantes": 3917.0,
+   "tributavel": 255547444.67,
+   "exclusiva": 49504760.34,
+   "decimo": 14610200.44,
+   "ganho_capital": 5725847.95,
+   "isentos": 142713881.86,
+   "dividendos": 28099708.66,
+   "socio_simples": 44771117.29,
+   "poupanca": 9598251.77,
+   "heranca": 20864405.55,
+   "imposto": 26067160.84,
+   "inss": 8476954.34,
+   "linhas_com_sigilo": 2
+  },
+  "Matemático, estatístico, atuário e afins": {
+   "declarantes": 28765.0,
+   "tributavel": 3741154101.06,
+   "exclusiva": 895322339.18,
+   "decimo": 208502156.47,
+   "ganho_capital": 68770027.21,
+   "isentos": 1354188776.1,
+   "dividendos": 492201860.73,
+   "socio_simples": 146613279.64,
+   "poupanca": 92212957.12,
+   "heranca": 145160862.76,
+   "imposto": 601960377.08,
+   "inss": 174168330.97
+  },
+  "Membro do Ministério Público (Procurador e Promotor)": {
+   "declarantes": 15249.0,
+   "tributavel": 7698829083.94,
+   "exclusiva": 1921231411.31,
+   "decimo": 385603234.5,
+   "ganho_capital": 102493943.16,
+   "isentos": 7447432708.64,
+   "dividendos": 240971708.92,
+   "socio_simples": 58002347.99,
+   "poupanca": 452092942.79,
+   "heranca": 311750148.61,
+   "imposto": 1526915133.95,
+   "inss": 905665242.44,
+   "linhas_com_sigilo": 1
+  },
+  "Membro do Poder Executivo": {
+   "declarantes": 9381.0,
+   "tributavel": 1347692064.89,
+   "exclusiva": 148824480.13,
+   "decimo": 51926067.05,
+   "ganho_capital": 44806737.35,
+   "isentos": 612598430.43,
+   "dividendos": 149590446.82,
+   "socio_simples": 26376314.36,
+   "poupanca": 20302334.79,
+   "heranca": 40703533.98,
+   "imposto": 223391024.33,
+   "inss": 52581184.78,
+   "linhas_com_sigilo": 1
+  },
+  "Membro do Poder Judiciário e de Tribunal de Contas": {
+   "declarantes": 22482.0,
+   "tributavel": 11311312608.01,
+   "exclusiva": 2991218958.52,
+   "decimo": 576699128.55,
+   "ganho_capital": 206838990.87,
+   "isentos": 11567739124.05,
+   "dividendos": 396260690.67,
+   "socio_simples": 76095017.24,
+   "poupanca": 418116928.52,
+   "heranca": 307756674.95,
+   "imposto": 2257991621.95,
+   "inss": 1285864004.15,
+   "linhas_com_sigilo": 1
+  },
+  "Membro do Poder Legislativo": {
+   "declarantes": 39439.0,
+   "tributavel": 4085089266.46,
+   "exclusiva": 314490978.46,
+   "decimo": 171410402.0,
+   "ganho_capital": 45720434.28,
+   "isentos": 1298580837.19,
+   "dividendos": 301849892.52,
+   "socio_simples": 60912392.71,
+   "poupanca": 35215146.04,
+   "heranca": 56434260.92,
+   "imposto": 526436478.94,
+   "inss": 167786296.77
+  },
+  "Militar da Aeronáutica": {
+   "declarantes": 59212.0,
+   "tributavel": 7743571955.12,
+   "exclusiva": 815146298.37,
+   "decimo": 510348433.82,
+   "ganho_capital": 20331929.43,
+   "isentos": 1866571150.45,
+   "dividendos": 104922674.8,
+   "socio_simples": 53876301.83,
+   "poupanca": 81061111.09,
+   "heranca": 136429343.16,
+   "imposto": 1085716745.36,
+   "inss": 888396332.79
+  },
+  "Militar da Marinha": {
+   "declarantes": 81048.0,
+   "tributavel": 10180838565.18,
+   "exclusiva": 908934962.91,
+   "decimo": 643188705.74,
+   "ganho_capital": 13265684.73,
+   "isentos": 2388607766.84,
+   "dividendos": 126849961.43,
+   "socio_simples": 41685425.8,
+   "poupanca": 77343764.24,
+   "heranca": 54998522.21,
+   "imposto": 1322841495.21,
+   "inss": 1200970037.3
+  },
+  "Militar do Exército": {
+   "declarantes": 137762.0,
+   "tributavel": 16826892564.25,
+   "exclusiva": 1557814652.69,
+   "decimo": 1080358116.6,
+   "ganho_capital": 39364687.31,
+   "isentos": 3572236719.51,
+   "dividendos": 152647018.87,
+   "socio_simples": 66672366.45,
+   "poupanca": 194474812.15,
+   "heranca": 108004885.25,
+   "imposto": 2280662127.08,
+   "inss": 2086656675.45
+  },
+  "Montador de aparelhos e instrumentos de precisão e musicais": {
+   "declarantes": 4366.0,
+   "tributavel": 177940296.95,
+   "exclusiva": 19881506.42,
+   "decimo": 12284276.53,
+   "ganho_capital": 151410.38,
+   "isentos": 19270498.07,
+   "dividendos": 393807.12,
+   "socio_simples": 1260548.51,
+   "poupanca": 715343.08,
+   "heranca": 482204.89,
+   "imposto": 6482746.82,
+   "inss": 5652558.13,
+   "linhas_com_sigilo": 2
+  },
+  "Motorista e condutor do transporte de passageiros": {
+   "declarantes": 721894.0,
+   "tributavel": 31787134263.13,
+   "exclusiva": 2742100047.57,
+   "decimo": 1905075031.35,
+   "ganho_capital": 57974942.46,
+   "isentos": 12836756925.45,
+   "dividendos": 373949369.68,
+   "socio_simples": 680195990.84,
+   "poupanca": 271935425.33,
+   "heranca": 264882575.19,
+   "imposto": 1191104809.06,
+   "inss": 983439822.22
+  },
+  "Médico": {
+   "declarantes": 506091.0,
+   "tributavel": 103482500504.58,
+   "exclusiva": 20281161023.56,
+   "decimo": 3466936935.7,
+   "ganho_capital": 2454253711.78,
+   "isentos": 128519625586.13,
+   "dividendos": 79627704199.19,
+   "socio_simples": 11860650853.45,
+   "poupanca": 5122644680.04,
+   "heranca": 6658969276.91,
+   "imposto": 18261558484.39,
+   "inss": 6204204297.74
+  },
+  "Músico, arranjador, regente de orquestra ou coral": {
+   "declarantes": 16443.0,
+   "tributavel": 924268491.13,
+   "exclusiva": 222520850.42,
+   "decimo": 41741561.7,
+   "ganho_capital": 39355636.95,
+   "isentos": 2884307389.68,
+   "dividendos": 2228880096.32,
+   "socio_simples": 248462419.96,
+   "poupanca": 40373484.77,
+   "heranca": 166030336.98,
+   "imposto": 104513198.19,
+   "inss": 45424008.84
+  },
+  "Odontólogo": {
+   "declarantes": 243591.0,
+   "tributavel": 25763014471.46,
+   "exclusiva": 3429693024.74,
+   "decimo": 632986473.33,
+   "ganho_capital": 568410486.89,
+   "isentos": 14382209089.58,
+   "dividendos": 4292659614.02,
+   "socio_simples": 2403149584.41,
+   "poupanca": 839577898.81,
+   "heranca": 2647338656.77,
+   "imposto": 2158924918.2,
+   "inss": 1126017874.89
+  },
+  "Operador de instalações de prod. e distribuição de energia": {
+   "declarantes": 51423.0,
+   "tributavel": 3567531510.49,
+   "exclusiva": 721484913.35,
+   "decimo": 225399196.75,
+   "ganho_capital": 4334320.08,
+   "isentos": 618476149.43,
+   "dividendos": 23630213.05,
+   "socio_simples": 19099885.85,
+   "poupanca": 37371756.18,
+   "heranca": 14456830.74,
+   "imposto": 322672685.8,
+   "inss": 150571071.08
+  },
+  "Operador de máquina agropecuária e florestal": {
+   "declarantes": 88006.0,
+   "tributavel": 4174130325.98,
+   "exclusiva": 414599545.04,
+   "decimo": 283042090.71,
+   "ganho_capital": 1926101.7,
+   "isentos": 556429944.15,
+   "dividendos": 13204013.56,
+   "socio_simples": 24799646.33,
+   "poupanca": 15992241.37,
+   "heranca": 13940235.14,
+   "imposto": 159113869.42,
+   "inss": 131718429.51
+  },
+  "Outras ocupações não especificadas anteriormente": {
+   "declarantes": 9150678.0,
+   "tributavel": 466872045854.46,
+   "exclusiva": 74373858431.0,
+   "decimo": 26272510720.61,
+   "ganho_capital": 6917790868.58,
+   "isentos": 283492170298.59,
+   "dividendos": 74254092773.62,
+   "socio_simples": 50215994468.05,
+   "poupanca": 12160337560.74,
+   "heranca": 38534836155.45,
+   "imposto": 34078236104.8,
+   "inss": 14814197870.43
+  },
+  "Outros profissionais do espetáculo e das artes": {
+   "declarantes": 25258.0,
+   "tributavel": 1388346758.13,
+   "exclusiva": 589691367.97,
+   "decimo": 69688408.23,
+   "ganho_capital": 57684611.91,
+   "isentos": 2033724925.88,
+   "dividendos": 478440814.13,
+   "socio_simples": 552153482.48,
+   "poupanca": 71952343.26,
+   "heranca": 495283998.57,
+   "imposto": 175601077.76,
+   "inss": 53369338.07
+  },
+  "Outros trabalhadores de serviços diversos": {
+   "declarantes": 1401556.0,
+   "tributavel": 65833410912.63,
+   "exclusiva": 8019972330.52,
+   "decimo": 4109805998.58,
+   "ganho_capital": 332962354.13,
+   "isentos": 21063059416.28,
+   "dividendos": 3031548701.52,
+   "socio_simples": 3331073768.74,
+   "poupanca": 731427408.95,
+   "heranca": 1655667262.79,
+   "imposto": 3565142075.77,
+   "inss": 2035305548.54
+  },
+  "Outros técnicos de nível médio": {
+   "declarantes": 746406.0,
+   "tributavel": 55167599556.6,
+   "exclusiva": 6983416864.42,
+   "decimo": 3449236740.29,
+   "ganho_capital": 170572281.78,
+   "isentos": 11965869841.68,
+   "dividendos": 1074014927.27,
+   "socio_simples": 1104120495.52,
+   "poupanca": 622221970.07,
+   "heranca": 755127690.17,
+   "imposto": 5293526124.88,
+   "inss": 2757067993.17
+  },
+  "Outros técnicos nível médio ciências fís., quím., engenharia": {
+   "declarantes": 96004.0,
+   "tributavel": 8954168921.18,
+   "exclusiva": 1459994146.2,
+   "decimo": 532397260.36,
+   "ganho_capital": 34582440.31,
+   "isentos": 1987748781.92,
+   "dividendos": 358823379.84,
+   "socio_simples": 337107075.7,
+   "poupanca": 129425476.82,
+   "heranca": 144544775.98,
+   "imposto": 1107118066.9,
+   "inss": 361147947.5
+  },
+  "Pedagogo, orientador educacional": {
+   "declarantes": 205394.0,
+   "tributavel": 18942687822.34,
+   "exclusiva": 1895849965.67,
+   "decimo": 1189056988.57,
+   "ganho_capital": 85455266.27,
+   "isentos": 4357431006.44,
+   "dividendos": 401620189.88,
+   "socio_simples": 278990399.15,
+   "poupanca": 238060673.09,
+   "heranca": 501579661.48,
+   "imposto": 2201121617.28,
+   "inss": 1229454344.9
+  },
+  "Pescador, caçador e extrativista florestal": {
+   "declarantes": 8869.0,
+   "tributavel": 257704909.79,
+   "exclusiva": 82227168.56,
+   "decimo": 6457615.64,
+   "ganho_capital": 3525987.18,
+   "isentos": 228811998.34,
+   "dividendos": 12026582.78,
+   "socio_simples": 9759674.81,
+   "poupanca": 6215572.17,
+   "heranca": 10467209.54,
+   "imposto": 15662266.7,
+   "inss": 2027004.14,
+   "linhas_com_sigilo": 2
+  },
+  "Piloto de aeronaves, comandante de embarc., oficiais de máq.": {
+   "declarantes": 15843.0,
+   "tributavel": 4569514486.66,
+   "exclusiva": 1041948572.11,
+   "decimo": 253467342.35,
+   "ganho_capital": 60445732.34,
+   "isentos": 1621092947.06,
+   "dividendos": 546460824.94,
+   "socio_simples": 271528114.07,
+   "poupanca": 87172370.84,
+   "heranca": 118986246.09,
+   "imposto": 962372644.12,
+   "inss": 101736924.71
+  },
+  "Policial Militar": {
+   "declarantes": 496743.0,
+   "tributavel": 57113025694.02,
+   "exclusiva": 4496795706.76,
+   "decimo": 3460256916.33,
+   "ganho_capital": 103862597.84,
+   "isentos": 10071672225.68,
+   "dividendos": 267350906.77,
+   "socio_simples": 224349862.23,
+   "poupanca": 266588750.19,
+   "heranca": 208754066.97,
+   "imposto": 7073790042.32,
+   "inss": 4411110957.05
+  },
+  "Presidente e diretor empresa pública e soc. economia mista": {
+   "declarantes": 10686.0,
+   "tributavel": 963199175.8,
+   "exclusiva": 168935354.49,
+   "decimo": 31643769.4,
+   "ganho_capital": 10676588.55,
+   "isentos": 837503045.01,
+   "dividendos": 349987737.33,
+   "socio_simples": 221960710.7,
+   "poupanca": 28061971.8,
+   "heranca": 53481251.49,
+   "imposto": 149569794.11,
+   "inss": 29604965.37
+  },
+  "Presidente, diretor, gerente, superv. organ. internac. e ONG": {
+   "declarantes": 15550.0,
+   "tributavel": 1694436141.84,
+   "exclusiva": 409343616.26,
+   "decimo": 74950304.95,
+   "ganho_capital": 61071868.03,
+   "isentos": 2132664311.23,
+   "dividendos": 672332695.28,
+   "socio_simples": 237217872.56,
+   "poupanca": 56606846.84,
+   "heranca": 186442200.59,
+   "imposto": 289139442.83,
+   "inss": 44692560.8
+  },
+  "Produtor na exploração agropecuária": {
+   "declarantes": 559632.0,
+   "tributavel": 40584467577.53,
+   "exclusiva": 12666931888.37,
+   "decimo": 274773648.8,
+   "ganho_capital": 3245943931.12,
+   "isentos": 130696789578.52,
+   "dividendos": 24846322040.66,
+   "socio_simples": 1677824637.23,
+   "poupanca": 5601153690.31,
+   "heranca": 11590119844.07,
+   "imposto": 5914604383.97,
+   "inss": 160248903.12
+  },
+  "Professor do ensino fundamental": {
+   "declarantes": 1405175.0,
+   "tributavel": 128328739257.97,
+   "exclusiva": 10774191676.76,
+   "decimo": 8255259291.46,
+   "ganho_capital": 201595410.47,
+   "isentos": 15692680329.64,
+   "dividendos": 606931859.81,
+   "socio_simples": 471672715.78,
+   "poupanca": 1206360108.26,
+   "heranca": 1565734605.07,
+   "imposto": 14102923070.46,
+   "inss": 7796402154.41
+  },
+  "Professor do ensino médio": {
+   "declarantes": 620158.0,
+   "tributavel": 63275810250.85,
+   "exclusiva": 5982104307.98,
+   "decimo": 4058139157.37,
+   "ganho_capital": 168730600.99,
+   "isentos": 11223030612.88,
+   "dividendos": 477664092.37,
+   "socio_simples": 372691496.59,
+   "poupanca": 765165613.7,
+   "heranca": 1005321573.87,
+   "imposto": 7613148904.11,
+   "inss": 4157683825.66
+  },
+  "Professor do ensino profissional": {
+   "declarantes": 66194.0,
+   "tributavel": 8495789422.32,
+   "exclusiva": 1265595485.92,
+   "decimo": 497560656.19,
+   "ganho_capital": 39759115.68,
+   "isentos": 1803060548.95,
+   "dividendos": 132830991.67,
+   "socio_simples": 118125093.19,
+   "poupanca": 162781582.19,
+   "heranca": 149019721.06,
+   "imposto": 1213541029.4,
+   "inss": 713910842.53
+  },
+  "Professor do ensino superior": {
+   "declarantes": 237343.0,
+   "tributavel": 43924523226.84,
+   "exclusiva": 6393141540.81,
+   "decimo": 2520581377.47,
+   "ganho_capital": 528896370.45,
+   "isentos": 17702196656.31,
+   "dividendos": 2245148582.62,
+   "socio_simples": 913796876.74,
+   "poupanca": 1182735312.87,
+   "heranca": 4398254710.68,
+   "imposto": 7297479186.41,
+   "inss": 3981462671.14
+  },
+  "Professor na educação infantil": {
+   "declarantes": 611726.0,
+   "tributavel": 45566756213.43,
+   "exclusiva": 3616605867.5,
+   "decimo": 2932909592.24,
+   "ganho_capital": 65742541.24,
+   "isentos": 4842273898.31,
+   "dividendos": 218984885.44,
+   "socio_simples": 195456544.77,
+   "poupanca": 307449283.87,
+   "heranca": 560235724.09,
+   "imposto": 4026361581.43,
+   "inss": 2619508755.05
+  },
+  "Profissional da educação física (exceto professor)": {
+   "declarantes": 50855.0,
+   "tributavel": 2449758228.99,
+   "exclusiva": 284732479.59,
+   "decimo": 114818273.13,
+   "ganho_capital": 23067805.87,
+   "isentos": 1032025865.37,
+   "dividendos": 178410225.76,
+   "socio_simples": 287123862.46,
+   "poupanca": 44600079.92,
+   "heranca": 167680048.01,
+   "imposto": 173691721.14,
+   "inss": 97893407.53
+  },
+  "Profissional de marketing, publicidade e da comercialização": {
+   "declarantes": 133890.0,
+   "tributavel": 12194797754.25,
+   "exclusiva": 3480044769.82,
+   "decimo": 665060544.03,
+   "ganho_capital": 658379520.96,
+   "isentos": 9339991488.5,
+   "dividendos": 2517542402.5,
+   "socio_simples": 2248630484.21,
+   "poupanca": 362541871.58,
+   "heranca": 1820514948.2,
+   "imposto": 1849954115.7,
+   "inss": 340571195.52
+  },
+  "Psicanalista": {
+   "declarantes": 3255.0,
+   "tributavel": 184231821.87,
+   "exclusiva": 75251154.32,
+   "decimo": 4020278.67,
+   "ganho_capital": 18576706.74,
+   "isentos": 583218032.74,
+   "dividendos": 69156874.6,
+   "socio_simples": 29179119.52,
+   "poupanca": 17100361.06,
+   "heranca": 399871525.34,
+   "imposto": 15898201.28,
+   "inss": 5004942.97,
+   "linhas_com_sigilo": 2
+  },
+  "Psicólogo": {
+   "declarantes": 207539.0,
+   "tributavel": 14375504484.01,
+   "exclusiva": 2409375536.55,
+   "decimo": 568829045.93,
+   "ganho_capital": 307173734.42,
+   "isentos": 10176669086.86,
+   "dividendos": 2169385463.4,
+   "socio_simples": 1700808119.27,
+   "poupanca": 589839404.08,
+   "heranca": 2471442747.57,
+   "imposto": 1349932590.3,
+   "inss": 654403498.01
+  },
+  "Sacerdote ou membro de ordens ou seitas religiosas": {
+   "declarantes": 59186.0,
+   "tributavel": 4243877022.29,
+   "exclusiva": 221465134.65,
+   "decimo": 38346265.52,
+   "ganho_capital": 52045751.66,
+   "isentos": 892639572.24,
+   "dividendos": 94039256.32,
+   "socio_simples": 90307070.65,
+   "poupanca": 53034274.91,
+   "heranca": 83707505.45,
+   "imposto": 411921928.88,
+   "inss": 130124635.62
+  },
+  "Servidor das carreiras de auditoria fiscal e de fiscalização": {
+   "declarantes": 67837.0,
+   "tributavel": 21611978872.68,
+   "exclusiva": 3316121449.96,
+   "decimo": 1152110480.26,
+   "ganho_capital": 189503986.16,
+   "isentos": 6359592329.48,
+   "dividendos": 407044926.93,
+   "socio_simples": 107118690.9,
+   "poupanca": 571402388.3,
+   "heranca": 467987637.76,
+   "imposto": 4029808468.03,
+   "inss": 2396349222.87
+  },
+  "Servidor das carreiras de ciência e tecnologia": {
+   "declarantes": 14808.0,
+   "tributavel": 2174974876.46,
+   "exclusiva": 308827164.44,
+   "decimo": 128347811.33,
+   "ganho_capital": 17120530.14,
+   "isentos": 670470636.77,
+   "dividendos": 126882742.31,
+   "socio_simples": 19900819.57,
+   "poupanca": 49544050.32,
+   "heranca": 59010397.35,
+   "imposto": 326384945.97,
+   "inss": 174794796.96
+  },
+  "Servidor das carreiras de gestão governamental, analista etc": {
+   "declarantes": 29563.0,
+   "tributavel": 5045958637.08,
+   "exclusiva": 627542164.11,
+   "decimo": 293188736.29,
+   "ganho_capital": 34051494.36,
+   "isentos": 1043028106.85,
+   "dividendos": 68562386.05,
+   "socio_simples": 30080877.6,
+   "poupanca": 81161691.08,
+   "heranca": 142393171.79,
+   "imposto": 809137338.88,
+   "inss": 456694262.65
+  },
+  "Servidor das carreiras do Banco Central, CVM e Susep": {
+   "declarantes": 4885.0,
+   "tributavel": 1529379680.59,
+   "exclusiva": 279709931.76,
+   "decimo": 81081448.66,
+   "ganho_capital": 19833386.0,
+   "isentos": 567228152.07,
+   "dividendos": 42550177.93,
+   "socio_simples": 18585951.51,
+   "poupanca": 52992870.17,
+   "heranca": 97299678.11,
+   "imposto": 284853393.41,
+   "inss": 157618882.12,
+   "linhas_com_sigilo": 3
+  },
+  "Servidor das carreiras do Ministério Público": {
+   "declarantes": 40504.0,
+   "tributavel": 6896871265.89,
+   "exclusiva": 810928157.33,
+   "decimo": 390895964.56,
+   "ganho_capital": 38263515.62,
+   "isentos": 2542880599.95,
+   "dividendos": 79084838.81,
+   "socio_simples": 23597693.88,
+   "poupanca": 125373050.93,
+   "heranca": 210818731.41,
+   "imposto": 1082878292.3,
+   "inss": 663368205.78
+  },
+  "Servidor das carreiras do Poder Judiciário, Of. Justiça etc": {
+   "declarantes": 229322.0,
+   "tributavel": 46179113413.57,
+   "exclusiva": 5541599805.62,
+   "decimo": 2587089867.4,
+   "ganho_capital": 271089950.29,
+   "isentos": 16816818120.21,
+   "dividendos": 455928092.57,
+   "socio_simples": 155897744.56,
+   "poupanca": 966507677.67,
+   "heranca": 1504777651.98,
+   "imposto": 7711068537.08,
+   "inss": 4678835975.98
+  },
+  "Servidor das carreiras do Poder Legislativo": {
+   "declarantes": 47663.0,
+   "tributavel": 9471947355.38,
+   "exclusiva": 1102602136.21,
+   "decimo": 534283753.87,
+   "ganho_capital": 125724356.66,
+   "isentos": 2494601666.01,
+   "dividendos": 219833067.64,
+   "socio_simples": 61481606.26,
+   "poupanca": 152263395.81,
+   "heranca": 180820334.6,
+   "imposto": 1634880882.72,
+   "inss": 899213196.26
+  },
+  "Servidor das demais carreiras da admin. pública direta etc": {
+   "declarantes": 488526.0,
+   "tributavel": 48884706420.94,
+   "exclusiva": 5164716251.83,
+   "decimo": 3029815928.33,
+   "ganho_capital": 184192966.0,
+   "isentos": 11348527183.62,
+   "dividendos": 673993399.79,
+   "socio_simples": 282250315.75,
+   "poupanca": 757800331.39,
+   "heranca": 875267699.64,
+   "imposto": 5835341813.03,
+   "inss": 3446472634.81
+  },
+  "Sociólogo e cientista político": {
+   "declarantes": 7256.0,
+   "tributavel": 814273478.79,
+   "exclusiva": 171609177.97,
+   "decimo": 46284990.65,
+   "ganho_capital": 13682981.27,
+   "isentos": 1384426598.38,
+   "dividendos": 99947134.44,
+   "socio_simples": 56458401.44,
+   "poupanca": 34148627.94,
+   "heranca": 261424808.31,
+   "imposto": 125953301.3,
+   "inss": 48138067.09
+  },
+  "Titular de Cartório": {
+   "declarantes": 10501.0,
+   "tributavel": 23794208594.46,
+   "exclusiva": 654115543.05,
+   "decimo": 21962322.16,
+   "ganho_capital": 65894452.62,
+   "isentos": 1190745524.12,
+   "dividendos": 230784107.76,
+   "socio_simples": 40162549.2,
+   "poupanca": 238143701.84,
+   "heranca": 102356344.24,
+   "imposto": 2961935856.8,
+   "inss": 73870031.21
+  },
+  "Trabalhador da fabric. de alim., beb., fumo e agroindústrias": {
+   "declarantes": 282574.0,
+   "tributavel": 16029608121.19,
+   "exclusiva": 2169638858.67,
+   "decimo": 1085353693.07,
+   "ganho_capital": 14086176.7,
+   "isentos": 2134116822.38,
+   "dividendos": 143875232.03,
+   "socio_simples": 125730689.1,
+   "poupanca": 157054911.54,
+   "heranca": 580342757.29,
+   "imposto": 1024829315.27,
+   "inss": 602514260.63
+  },
+  "Trabalhador da fabricação e instalação eletro-eletrônica": {
+   "declarantes": 66389.0,
+   "tributavel": 3949521128.39,
+   "exclusiva": 686308079.55,
+   "decimo": 270971518.34,
+   "ganho_capital": 115769295.66,
+   "isentos": 540611586.48,
+   "dividendos": 100731052.92,
+   "socio_simples": 71564790.02,
+   "poupanca": 31296289.59,
+   "heranca": 38516729.21,
+   "imposto": 291116644.78,
+   "inss": 160313245.69
+  },
+  "Trabalhador da indústria extrativa e da construção civil": {
+   "declarantes": 230135.0,
+   "tributavel": 12183432731.6,
+   "exclusiva": 1415825704.56,
+   "decimo": 810494200.94,
+   "ganho_capital": 40552864.33,
+   "isentos": 1817386944.06,
+   "dividendos": 273791227.4,
+   "socio_simples": 213293721.88,
+   "poupanca": 71089224.97,
+   "heranca": 138776850.02,
+   "imposto": 730704058.65,
+   "inss": 423984057.8
+  },
+  "Trabalhador da transformação de metais e compósitos": {
+   "declarantes": 366892.0,
+   "tributavel": 23887735143.45,
+   "exclusiva": 3740358553.22,
+   "decimo": 1591255253.71,
+   "ganho_capital": 56882275.64,
+   "isentos": 3040510270.24,
+   "dividendos": 255386511.49,
+   "socio_simples": 300000175.44,
+   "poupanca": 187144513.39,
+   "heranca": 131095627.35,
+   "imposto": 1802285168.34,
+   "inss": 1060259006.23
+  },
+  "Trabalhador das indústrias de madeira e do mobiliário": {
+   "declarantes": 77862.0,
+   "tributavel": 3786370760.68,
+   "exclusiva": 414663776.91,
+   "decimo": 259438908.98,
+   "ganho_capital": 13577002.3,
+   "isentos": 586111928.62,
+   "dividendos": 104422118.26,
+   "socio_simples": 101189183.74,
+   "poupanca": 40585301.93,
+   "heranca": 42250605.4,
+   "imposto": 170449662.52,
+   "inss": 97633688.39
+  },
+  "Trabalhador das indústrias química, petroquím., borracha etc": {
+   "declarantes": 266992.0,
+   "tributavel": 20781817782.69,
+   "exclusiva": 3189265787.45,
+   "decimo": 1320183690.95,
+   "ganho_capital": 27931350.97,
+   "isentos": 2726975303.42,
+   "dividendos": 281639323.08,
+   "socio_simples": 175484360.78,
+   "poupanca": 334590904.81,
+   "heranca": 180716878.16,
+   "imposto": 2144727833.6,
+   "inss": 852262729.83
+  },
+  "Trabalhador das indústrias têxteis, do curtimento, vest. etc": {
+   "declarantes": 150962.0,
+   "tributavel": 7958519616.4,
+   "exclusiva": 912200047.63,
+   "decimo": 540734300.11,
+   "ganho_capital": 17662805.8,
+   "isentos": 1324543669.64,
+   "dividendos": 233309515.72,
+   "socio_simples": 234228672.41,
+   "poupanca": 103571813.72,
+   "heranca": 101164497.83,
+   "imposto": 453327407.21,
+   "inss": 237464703.77
+  },
+  "Trabalhador de atendim. ao público, caixa, despachante etc": {
+   "declarantes": 361187.0,
+   "tributavel": 17765950788.7,
+   "exclusiva": 2056607507.91,
+   "decimo": 1171711922.13,
+   "ganho_capital": 50700069.15,
+   "isentos": 3335611951.18,
+   "dividendos": 386844952.54,
+   "socio_simples": 397052001.56,
+   "poupanca": 189982193.15,
+   "heranca": 331967309.27,
+   "imposto": 991033103.97,
+   "inss": 668551949.88
+  },
+  "Trabalhador de instal. e máq. de fabric. de celulose e papel": {
+   "declarantes": 43542.0,
+   "tributavel": 3379883221.91,
+   "exclusiva": 532161430.62,
+   "decimo": 213027144.09,
+   "ganho_capital": 4879289.46,
+   "isentos": 335283134.48,
+   "dividendos": 20940434.85,
+   "socio_simples": 22194527.45,
+   "poupanca": 23292050.69,
+   "heranca": 16283890.44,
+   "imposto": 335067858.29,
+   "inss": 142399315.8,
+   "linhas_com_sigilo": 2
+  },
+  "Trabalhador de instal. siderúr. e de materiais de construção": {
+   "declarantes": 76544.0,
+   "tributavel": 4845357828.51,
+   "exclusiva": 755748609.44,
+   "decimo": 317533686.55,
+   "ganho_capital": 6623808.0,
+   "isentos": 527078747.38,
+   "dividendos": 50284030.21,
+   "socio_simples": 49411280.06,
+   "poupanca": 32041221.98,
+   "heranca": 17630805.78,
+   "imposto": 350047821.3,
+   "inss": 246390073.61
+  },
+  "Trabalhador de outras instalações agroindustriais": {
+   "declarantes": 83156.0,
+   "tributavel": 4773238061.63,
+   "exclusiva": 607980878.54,
+   "decimo": 317008335.26,
+   "ganho_capital": 3935803.84,
+   "isentos": 972683957.33,
+   "dividendos": 45253369.68,
+   "socio_simples": 36981213.09,
+   "poupanca": 25133793.67,
+   "heranca": 24371332.97,
+   "imposto": 302285276.84,
+   "inss": 187725570.66
+  },
+  "Trabalhador de reparação e manutenção": {
+   "declarantes": 606075.0,
+   "tributavel": 34958990397.92,
+   "exclusiva": 4192578667.93,
+   "decimo": 2275711548.0,
+   "ganho_capital": 39820189.4,
+   "isentos": 5412666820.41,
+   "dividendos": 746462453.65,
+   "socio_simples": 1061713778.82,
+   "poupanca": 250991318.73,
+   "heranca": 184065919.91,
+   "imposto": 2387405025.58,
+   "inss": 1383452983.08
+  },
+  "Trabalhador dos serv. de embelezamento e cuidados pessoais": {
+   "declarantes": 71991.0,
+   "tributavel": 2020803723.12,
+   "exclusiva": 207320963.46,
+   "decimo": 42646298.12,
+   "ganho_capital": 32132793.89,
+   "isentos": 1565152145.93,
+   "dividendos": 313873845.47,
+   "socio_simples": 775568354.3,
+   "poupanca": 48363566.68,
+   "heranca": 104547954.46,
+   "imposto": 57312833.58,
+   "inss": 24338010.8
+  },
+  "Trabalhador dos serviços de admin., conserv. e manut. edif.": {
+   "declarantes": 155236.0,
+   "tributavel": 7501337761.11,
+   "exclusiva": 722863900.36,
+   "decimo": 514186613.74,
+   "ganho_capital": 56421356.32,
+   "isentos": 974974103.71,
+   "dividendos": 85142428.27,
+   "socio_simples": 145797560.86,
+   "poupanca": 72592903.22,
+   "heranca": 51386304.0,
+   "imposto": 347385230.84,
+   "inss": 217934105.8
+  },
+  "Trabalhador dos serviços de hotelaria e alimentação": {
+   "declarantes": 159359.0,
+   "tributavel": 7277041800.33,
+   "exclusiva": 692425114.28,
+   "decimo": 481444720.01,
+   "ganho_capital": 18848730.47,
+   "isentos": 1510454008.22,
+   "dividendos": 295227361.85,
+   "socio_simples": 283423057.22,
+   "poupanca": 51396610.46,
+   "heranca": 206696574.3,
+   "imposto": 341095246.96,
+   "inss": 193896812.65
+  },
+  "Trabalhador dos serviços de proteção e segur. (exc. militar)": {
+   "declarantes": 348599.0,
+   "tributavel": 20134038215.24,
+   "exclusiva": 1757126328.97,
+   "decimo": 1319828904.06,
+   "ganho_capital": 13436172.27,
+   "isentos": 2560038239.78,
+   "dividendos": 69744258.87,
+   "socio_simples": 82947656.6,
+   "poupanca": 93052337.95,
+   "heranca": 94320496.79,
+   "imposto": 1294576995.45,
+   "inss": 1046762831.73
+  },
+  "Trabalhador dos serviços de saúde": {
+   "declarantes": 466360.0,
+   "tributavel": 26729274665.78,
+   "exclusiva": 2269153018.51,
+   "decimo": 1741544525.2,
+   "ganho_capital": 19315282.82,
+   "isentos": 4530019014.6,
+   "dividendos": 277232381.25,
+   "socio_simples": 244882253.93,
+   "poupanca": 1133580565.8,
+   "heranca": 250723957.8,
+   "imposto": 1626275232.32,
+   "inss": 1017783122.8
+  },
+  "Trabalhador dos serviços domésticos em geral": {
+   "declarantes": 77252.0,
+   "tributavel": 2704628010.92,
+   "exclusiva": 278901326.22,
+   "decimo": 185889173.66,
+   "ganho_capital": 7681295.24,
+   "isentos": 592428584.91,
+   "dividendos": 34936654.94,
+   "socio_simples": 24217494.89,
+   "poupanca": 35395560.23,
+   "heranca": 62606583.71,
+   "imposto": 75328823.58,
+   "inss": 70957384.24
+  },
+  "Trabalhador na exploração agropecuária": {
+   "declarantes": 160167.0,
+   "tributavel": 7389359069.34,
+   "exclusiva": 853655977.72,
+   "decimo": 386045647.76,
+   "ganho_capital": 58325499.88,
+   "isentos": 6383966991.49,
+   "dividendos": 455054347.9,
+   "socio_simples": 123490987.57,
+   "poupanca": 214447648.66,
+   "heranca": 438822712.42,
+   "imposto": 399568323.79,
+   "inss": 123257937.08
+  },
+  "Tradutor, intérprete, filólogo": {
+   "declarantes": 9050.0,
+   "tributavel": 528857165.58,
+   "exclusiva": 191322759.95,
+   "decimo": 23296773.29,
+   "ganho_capital": 25879881.24,
+   "isentos": 661622120.34,
+   "dividendos": 96986155.16,
+   "socio_simples": 85002248.17,
+   "poupanca": 41704192.26,
+   "heranca": 97216711.12,
+   "imposto": 54632981.44,
+   "inss": 18411777.74
+  },
+  "Técnico da ciência da saúde animal": {
+   "declarantes": 2378.0,
+   "tributavel": 149135697.73,
+   "exclusiva": 15280463.32,
+   "decimo": 8756479.99,
+   "ganho_capital": 290672.42,
+   "isentos": 36026285.95,
+   "dividendos": 4212703.87,
+   "socio_simples": 5538339.27,
+   "poupanca": 2164207.01,
+   "heranca": 4091532.45,
+   "imposto": 12127983.7,
+   "inss": 6770105.42,
+   "linhas_com_sigilo": 1
+  },
+  "Técnico da ciência da saúde humana": {
+   "declarantes": 473759.0,
+   "tributavel": 26944556213.91,
+   "exclusiva": 2025242641.49,
+   "decimo": 1682897298.9,
+   "ganho_capital": 9351059.04,
+   "isentos": 2777967524.74,
+   "dividendos": 96231612.03,
+   "socio_simples": 94165701.04,
+   "poupanca": 108871483.55,
+   "heranca": 124354414.29,
+   "imposto": 1571669087.68,
+   "inss": 1076956235.35
+  },
+  "Técnico da produção agropecuária": {
+   "declarantes": 19035.0,
+   "tributavel": 1574803267.0,
+   "exclusiva": 211057760.77,
+   "decimo": 92911491.34,
+   "ganho_capital": 8531243.03,
+   "isentos": 605724110.94,
+   "dividendos": 125913395.04,
+   "socio_simples": 63100997.22,
+   "poupanca": 30648791.71,
+   "heranca": 54900212.18,
+   "imposto": 172476162.63,
+   "inss": 70965935.41,
+   "linhas_com_sigilo": 1
+  },
+  "Técnico das ciências administrativas e contábeis": {
+   "declarantes": 155078.0,
+   "tributavel": 10963452913.03,
+   "exclusiva": 1474550073.63,
+   "decimo": 655207846.68,
+   "ganho_capital": 53575650.38,
+   "isentos": 4156251676.68,
+   "dividendos": 761364916.54,
+   "socio_simples": 824577985.13,
+   "poupanca": 234141849.14,
+   "heranca": 612818439.18,
+   "imposto": 1035767439.32,
+   "inss": 502231560.64
+  },
+  "Técnico de bioquímica e da biotecnologia": {
+   "declarantes": 3965.0,
+   "tributavel": 275960262.85,
+   "exclusiva": 31086721.38,
+   "decimo": 17212932.66,
+   "ganho_capital": 598843.47,
+   "isentos": 61415545.79,
+   "dividendos": 13118040.12,
+   "socio_simples": 7824493.42,
+   "poupanca": 3358016.78,
+   "heranca": 4192199.49,
+   "imposto": 24502259.52,
+   "inss": 13792514.21
+  },
+  "Técnico de conservação, dissecação e empalhamento de corpos": {
+   "declarantes": 944.0,
+   "tributavel": 68405819.11,
+   "exclusiva": 5718933.37,
+   "decimo": 4207181.99,
+   "ganho_capital": 109042.59,
+   "isentos": 33553211.61,
+   "dividendos": 2523049.88,
+   "socio_simples": 483157.55,
+   "poupanca": 433760.21,
+   "heranca": 537500.0,
+   "imposto": 6161912.52,
+   "inss": 4247263.09,
+   "linhas_com_sigilo": 2
+  },
+  "Técnico de inspeção, fiscalização e coordenação administrat.": {
+   "declarantes": 39148.0,
+   "tributavel": 2869669045.07,
+   "exclusiva": 341928996.44,
+   "decimo": 185226998.5,
+   "ganho_capital": 8986447.59,
+   "isentos": 546075227.52,
+   "dividendos": 76599888.23,
+   "socio_simples": 54199469.43,
+   "poupanca": 29346335.04,
+   "heranca": 32140160.51,
+   "imposto": 280636432.03,
+   "inss": 145482626.8
+  },
+  "Técnico de labor., Raios-X e outros equipamentos diagnóstico": {
+   "declarantes": 76724.0,
+   "tributavel": 5320075268.25,
+   "exclusiva": 511099820.33,
+   "decimo": 352698363.72,
+   "ganho_capital": 8056292.27,
+   "isentos": 870852425.67,
+   "dividendos": 161125922.09,
+   "socio_simples": 89273094.09,
+   "poupanca": 86664509.72,
+   "heranca": 51730063.72,
+   "imposto": 441913196.56,
+   "inss": 256904613.14
+  },
+  "Técnico de serviços culturais": {
+   "declarantes": 4573.0,
+   "tributavel": 279980619.43,
+   "exclusiva": 37410967.46,
+   "decimo": 16504543.89,
+   "ganho_capital": 2137664.62,
+   "isentos": 102363215.07,
+   "dividendos": 15120231.14,
+   "socio_simples": 29440411.26,
+   "poupanca": 4270094.24,
+   "heranca": 10132382.61,
+   "imposto": 25808584.2,
+   "inss": 12346633.11
+  },
+  "Técnico em biologia": {
+   "declarantes": 3115.0,
+   "tributavel": 239308198.55,
+   "exclusiva": 24664729.62,
+   "decimo": 15097227.84,
+   "ganho_capital": 613159.05,
+   "isentos": 66936478.83,
+   "dividendos": 4108257.9,
+   "socio_simples": 3845457.91,
+   "poupanca": 3091537.45,
+   "heranca": 19907165.07,
+   "imposto": 22681812.7,
+   "inss": 12855632.68
+  },
+  "Técnico em ciências físicas e químicas": {
+   "declarantes": 27117.0,
+   "tributavel": 2537884595.28,
+   "exclusiva": 404580657.78,
+   "decimo": 155180041.88,
+   "ganho_capital": 5974186.46,
+   "isentos": 469559008.82,
+   "dividendos": 75565690.68,
+   "socio_simples": 40762989.7,
+   "poupanca": 40582418.29,
+   "heranca": 34105902.93,
+   "imposto": 307627385.19,
+   "inss": 105768219.06
+  },
+  "Técnico em constr. civil, edificações e obras de infra-est.": {
+   "declarantes": 44875.0,
+   "tributavel": 2712508427.91,
+   "exclusiva": 312123721.08,
+   "decimo": 168517269.16,
+   "ganho_capital": 8259213.9,
+   "isentos": 770969955.7,
+   "dividendos": 202731624.16,
+   "socio_simples": 165920969.52,
+   "poupanca": 27913388.92,
+   "heranca": 28100106.47,
+   "imposto": 231116443.57,
+   "inss": 109760592.64
+  },
+  "Técnico em eletro-eletrônica e fotônica": {
+   "declarantes": 83602.0,
+   "tributavel": 7429592148.2,
+   "exclusiva": 1347998734.48,
+   "decimo": 453040919.98,
+   "ganho_capital": 26181102.64,
+   "isentos": 2199862105.69,
+   "dividendos": 231317829.51,
+   "socio_simples": 326855614.78,
+   "poupanca": 161043753.23,
+   "heranca": 58081906.14,
+   "imposto": 897271617.32,
+   "inss": 308428403.98
+  },
+  "Técnico em informática": {
+   "declarantes": 85080.0,
+   "tributavel": 5606548943.38,
+   "exclusiva": 788546517.49,
+   "decimo": 338410254.2,
+   "ganho_capital": 26066161.46,
+   "isentos": 2048604624.97,
+   "dividendos": 434943835.24,
+   "socio_simples": 580495286.27,
+   "poupanca": 83310089.75,
+   "heranca": 156379967.44,
+   "imposto": 569212507.62,
+   "inss": 223557572.45
+  },
+  "Técnico em metalmecânica": {
+   "declarantes": 47160.0,
+   "tributavel": 4124515857.06,
+   "exclusiva": 655397866.28,
+   "decimo": 246130542.64,
+   "ganho_capital": 8820482.92,
+   "isentos": 776720187.05,
+   "dividendos": 104355272.96,
+   "socio_simples": 208698199.54,
+   "poupanca": 46298824.33,
+   "heranca": 27255938.39,
+   "imposto": 495531565.61,
+   "inss": 160792294.15
+  },
+  "Técnico em navegação aérea, marítima, fluvial e metrofer.": {
+   "declarantes": 22398.0,
+   "tributavel": 2723224169.73,
+   "exclusiva": 449382602.13,
+   "decimo": 163818662.77,
+   "ganho_capital": 17992190.85,
+   "isentos": 930424389.21,
+   "dividendos": 484424316.02,
+   "socio_simples": 35344804.81,
+   "poupanca": 49446702.24,
+   "heranca": 20086295.7,
+   "imposto": 395951099.55,
+   "inss": 118550868.62
+  },
+  "Técnico em operação aparelho sonoriz., cenografia e projeção": {
+   "declarantes": 5626.0,
+   "tributavel": 303998574.81,
+   "exclusiva": 46388040.05,
+   "decimo": 21431193.87,
+   "ganho_capital": 2136729.28,
+   "isentos": 130331742.83,
+   "dividendos": 18628919.35,
+   "socio_simples": 49944453.06,
+   "poupanca": 3374248.41,
+   "heranca": 9113245.08,
+   "imposto": 25838437.19,
+   "inss": 12301137.63,
+   "linhas_com_sigilo": 1
+  },
+  "Técnico em operação de estações de rádio e televisão": {
+   "declarantes": 8779.0,
+   "tributavel": 592061772.83,
+   "exclusiva": 78299548.05,
+   "decimo": 38087754.9,
+   "ganho_capital": 1695460.64,
+   "isentos": 112321048.82,
+   "dividendos": 18024078.67,
+   "socio_simples": 17839351.07,
+   "poupanca": 5038436.97,
+   "heranca": 7015365.5,
+   "imposto": 53227336.55,
+   "inss": 25104571.28
+  },
+  "Técnico em transportes (logística)": {
+   "declarantes": 73986.0,
+   "tributavel": 4159445221.36,
+   "exclusiva": 512083899.04,
+   "decimo": 267182023.58,
+   "ganho_capital": 6254742.48,
+   "isentos": 1082516545.75,
+   "dividendos": 123135294.43,
+   "socio_simples": 103494414.12,
+   "poupanca": 27763957.83,
+   "heranca": 34946609.96,
+   "imposto": 290719531.93,
+   "inss": 154803824.54
+  },
+  "Vendedor e prestador de serviços do comércio, ambulante etc": {
+   "declarantes": 979843.0,
+   "tributavel": 51891040700.15,
+   "exclusiva": 5500288952.19,
+   "decimo": 2799049486.47,
+   "ganho_capital": 263754294.17,
+   "isentos": 17182152223.23,
+   "dividendos": 4133323018.03,
+   "socio_simples": 4536930959.99,
+   "poupanca": 669743987.26,
+   "heranca": 1440025403.0,
+   "imposto": 4036152587.03,
+   "inss": 1491500667.79
+  },
+  "Veterinário, patologista (veterinário) e zootecnista": {
+   "declarantes": 70803.0,
+   "tributavel": 6028052828.02,
+   "exclusiva": 1196895820.79,
+   "decimo": 278870007.72,
+   "ganho_capital": 181657511.62,
+   "isentos": 4914753275.06,
+   "dividendos": 1117746178.58,
+   "socio_simples": 839725752.59,
+   "poupanca": 229034357.48,
+   "heranca": 965323651.68,
+   "imposto": 774996303.19,
+   "inss": 319638827.79
+  },
+  "NULL": {
+   "declarantes": 6615775.0,
+   "tributavel": 428180788330.09,
+   "exclusiva": 100310668796.76,
+   "decimo": 26496121593.84,
+   "ganho_capital": 11440120498.43,
+   "isentos": 341117385324.18,
+   "dividendos": 29348746091.13,
+   "socio_simples": 18431165286.93,
+   "poupanca": 25567978808.62,
+   "heranca": 27849267265.38,
+   "imposto": 46001311501.35,
+   "inss": 18282537374.92
+  },
+  "Técnico em mineralogia e geologia": {
+   "declarantes": 3951.0,
+   "tributavel": 353612319.49,
+   "exclusiva": 81882984.45,
+   "decimo": 21712146.32,
+   "ganho_capital": 1264354.66,
+   "isentos": 69882834.67,
+   "dividendos": 14004926.56,
+   "socio_simples": 4191112.79,
+   "poupanca": 5621364.14,
+   "heranca": 1118853.19,
+   "imposto": 40023602.49,
+   "inss": 16893388.59,
+   "linhas_com_sigilo": 1
+  }
+ },
+ "sexo": {
+  "Feminino": {
+   "declarantes": 18521674.0,
+   "tributavel": 1329076070176.37,
+   "exclusiva": 220450322729.14,
+   "decimo": 75805779497.25,
+   "ganho_capital": 20467875056.48,
+   "isentos": 804908149687.03,
+   "dividendos": 196751538524.88,
+   "socio_simples": 98356348191.87,
+   "poupanca": 41312837666.82,
+   "heranca": 124243011011.03,
+   "imposto": 141246552808.8,
+   "inss": 63323696611.54,
+   "linhas_com_sigilo": 6
+  },
+  "Masculino": {
+   "declarantes": 23152284.0,
+   "tributavel": 1756593774769.19,
+   "exclusiva": 412766670854.26,
+   "decimo": 91835563185.69,
+   "ganho_capital": 51926486570.31,
+   "isentos": 1564988724924.18,
+   "dividendos": 616434679702.02,
+   "socio_simples": 203547848029.09,
+   "poupanca": 78643299278.22,
+   "heranca": 125188449952.28,
+   "imposto": 207565113261.45,
+   "inss": 77022357462.12,
+   "linhas_com_sigilo": 9
+  },
+  "Não declarado": {
+   "declarantes": 2417.0,
+   "tributavel": 183724475.5,
+   "exclusiva": 34668032.11,
+   "decimo": 10045593.03,
+   "ganho_capital": 329264.1,
+   "isentos": 114013024.53,
+   "dividendos": 31539540.92,
+   "socio_simples": 14315830.28,
+   "poupanca": 3847216.78,
+   "heranca": 11913260.16,
+   "imposto": 20200422.32,
+   "inss": 9023522.55,
+   "linhas_com_sigilo": 52
+  }
+ },
+ "retido_fonte_2025": {
+  "trabalho": 231.9,
+  "capital": 160.7,
+  "remessas": 85.0,
+  "outros": 23.5
+ },
+ "pof": {
+  "fonte": "IBGE, POF 2024-2025, Primeiros Resultados, tabelas 1.1.1, 1.1.7 e 2.1.1 (Brasil)",
+  "salario_minimo": 1518,
+  "faixas_reais": [
+   0,
+   3036,
+   4554,
+   9108,
+   15180,
+   22770,
+   37950
+  ],
+  "familias": [
+   17289710.0,
+   13641084.0,
+   24922275.0,
+   12509384.0,
+   5768667.0,
+   3392876.0,
+   2037640.0
+  ],
+  "renda": [
+   2005.91,
+   3784.91,
+   6482.29,
+   11652.29,
+   18326.34,
+   28505.15,
+   68260.93
+  ],
+  "impostos_diretos": [
+   39.35,
+   87.42,
+   175.24,
+   528.28,
+   1184.7,
+   2434.9,
+   5701.22
+  ],
+  "contribuicoes": [
+   22.81,
+   65.16,
+   167.29,
+   421.5,
+   742.12,
+   1112.05,
+   1712.69
+  ],
+  "gastos": [
+   {
+    "nome": "2.1.1 Arroz",
+    "hoje": "7/100",
+    "valores": [
+     21.67,
+     24.18,
+     26.24,
+     24.1,
+     22.74,
+     19.66,
+     25.6
+    ]
+   },
+   {
+    "nome": "2.1.2 Feijão",
+    "hoje": "7/100",
+    "valores": [
+     9.77,
+     11.14,
+     11.11,
+     10.35,
+     9.99,
+     8.83,
+     10.65
+    ]
+   },
+   {
+    "nome": "2.1.3 Cereais, leguminosas e oleaginosas - orgânicos",
+    "hoje": "7/100",
+    "valores": [
+     0.07,
+     0.05,
+     0.06,
+     0.06,
+     0.11,
+     0.11,
+     0.69
+    ]
+   },
+   {
+    "nome": "2.1.4 Outros",
+    "hoje": "7/100",
+    "valores": [
+     2.53,
+     3.92,
+     5.73,
+     8.18,
+     10.11,
+     16.04,
+     19.31
+    ]
+   },
+   {
+    "nome": "2.2.1 Macarrão",
+    "hoje": "7/100",
+    "valores": [
+     6.36,
+     7.53,
+     8.86,
+     9.61,
+     11.71,
+     10.32,
+     11.4
+    ]
+   },
+   {
+    "nome": "2.2.2 Farinha de trigo",
+    "hoje": "7/100",
+    "valores": [
+     1.24,
+     1.99,
+     2.45,
+     2.76,
+     2.65,
+     1.73,
+     2.46
+    ]
+   },
+   {
+    "nome": "2.2.3 Farinha de mandioca",
+    "hoje": "7/100",
+    "valores": [
+     3.25,
+     3.61,
+     2.85,
+     2.49,
+     2.08,
+     1.84,
+     1.6
+    ]
+   },
+   {
+    "nome": "2.2.4 Outras",
+    "hoje": "7/100",
+    "valores": [
+     8.38,
+     10.57,
+     14.26,
+     19.96,
+     26.44,
+     27.29,
+     32.43
+    ]
+   },
+   {
+    "nome": "2.3.1 Batata inglesa",
+    "hoje": "0/100",
+    "valores": [
+     3.42,
+     4.88,
+     5.97,
+     7.14,
+     7.54,
+     7.89,
+     9.73
+    ]
+   },
+   {
+    "nome": "2.3.2 Cenoura",
+    "hoje": "0/100",
+    "valores": [
+     1.37,
+     1.71,
+     2.18,
+     2.95,
+     3.65,
+     3.97,
+     4.93
+    ]
+   },
+   {
+    "nome": "2.3.3 Mandioca",
+    "hoje": "0/100",
+    "valores": [
+     0.9,
+     1.25,
+     1.93,
+     1.73,
+     1.7,
+     2.02,
+     1.63
+    ]
+   },
+   {
+    "nome": "2.3.4 Outros",
+    "hoje": "0/100",
+    "valores": [
+     2.26,
+     2.99,
+     3.99,
+     4.91,
+     6.17,
+     7.1,
+     7.98
+    ]
+   },
+   {
+    "nome": "2.4.1 Açúcar refinado",
+    "hoje": "18/100",
+    "valores": [
+     3.28,
+     3.54,
+     3.87,
+     3.46,
+     2.85,
+     2.8,
+     2.59
+    ]
+   },
+   {
+    "nome": "2.4.2 Açúcar cristal",
+    "hoje": "18/100",
+    "valores": [
+     3.45,
+     4.6,
+     4.87,
+     4.1,
+     3.62,
+     2.88,
+     2.41
+    ]
+   },
+   {
+    "nome": "2.4.3 Açúcares e derivados - light e diet",
+    "hoje": "26/100",
+    "valores": [
+     0.12,
+     0.17,
+     0.27,
+     0.46,
+     1.24,
+     1.22,
+     2.56
+    ]
+   },
+   {
+    "nome": "2.4.4 Outros",
+    "hoje": "26/100",
+    "valores": [
+     9.98,
+     14.26,
+     23.36,
+     35.79,
+     49.85,
+     59.03,
+     78.77
+    ]
+   },
+   {
+    "nome": "2.5.1 Tomate",
+    "hoje": "0/100",
+    "valores": [
+     4.9,
+     6.49,
+     8.13,
+     10.31,
+     12.88,
+     13.9,
+     17.02
+    ]
+   },
+   {
+    "nome": "2.5.2 Cebola",
+    "hoje": "0/100",
+    "valores": [
+     2.92,
+     3.81,
+     4.32,
+     4.81,
+     5.39,
+     5.75,
+     7.17
+    ]
+   },
+   {
+    "nome": "2.5.3 Alface",
+    "hoje": "0/100",
+    "valores": [
+     1.22,
+     1.92,
+     2.88,
+     4.03,
+     5.39,
+     6.54,
+     8.16
+    ]
+   },
+   {
+    "nome": "2.5.4 Outros",
+    "hoje": "0/100",
+    "valores": [
+     6.33,
+     8.58,
+     12.35,
+     16.26,
+     21.33,
+     25.79,
+     36.85
+    ]
+   },
+   {
+    "nome": "2.6.1 Banana",
+    "hoje": "0/100",
+    "valores": [
+     6.89,
+     8.63,
+     11.28,
+     14.32,
+     17.65,
+     20.26,
+     22.91
+    ]
+   },
+   {
+    "nome": "2.6.2 Laranja",
+    "hoje": "0/100",
+    "valores": [
+     1.98,
+     2.75,
+     4.19,
+     5.35,
+     6.96,
+     6.74,
+     8.9
+    ]
+   },
+   {
+    "nome": "2.6.3 Maçã",
+    "hoje": "0/100",
+    "valores": [
+     2.83,
+     3.71,
+     5.44,
+     7.35,
+     8.59,
+     11.11,
+     11.43
+    ]
+   },
+   {
+    "nome": "2.6.4 Outras frutas",
+    "hoje": "0/100",
+    "valores": [
+     9.72,
+     13.36,
+     22.14,
+     32.55,
+     45.88,
+     61.82,
+     77.92
+    ]
+   },
+   {
+    "nome": "2.7.1 Carne de boi de primeira",
+    "hoje": "7/100",
+    "valores": [
+     17.26,
+     24.55,
+     40.34,
+     62.74,
+     80.18,
+     96.76,
+     137.35
+    ]
+   },
+   {
+    "nome": "2.7.2 Carne de boi de segunda",
+    "hoje": "7/100",
+    "valores": [
+     20.33,
+     26.37,
+     34.0,
+     38.15,
+     36.95,
+     33.72,
+     38.71
+    ]
+   },
+   {
+    "nome": "2.7.3 Carne de suíno",
+    "hoje": "7/100",
+    "valores": [
+     9.15,
+     12.67,
+     15.81,
+     20.24,
+     17.38,
+     21.09,
+     24.44
+    ]
+   },
+   {
+    "nome": "2.7.4 Carnes e peixes industrializados",
+    "hoje": "26/100",
+    "valores": [
+     19.86,
+     24.99,
+     35.15,
+     44.63,
+     49.82,
+     50.2,
+     55.68
+    ]
+   },
+   {
+    "nome": "2.7.5 Pescados frescos",
+    "hoje": "7/100",
+    "valores": [
+     7.66,
+     9.53,
+     10.01,
+     10.91,
+     15.27,
+     19.86,
+     25.73
+    ]
+   },
+   {
+    "nome": "2.7.7 Outros",
+    "hoje": "20/100",
+    "valores": [
+     13.52,
+     18.48,
+     21.08,
+     23.91,
+     22.91,
+     31.06,
+     30.45
+    ]
+   },
+   {
+    "nome": "2.8.1 Frango",
+    "hoje": "7/100",
+    "valores": [
+     33.69,
+     42.73,
+     51.51,
+     58.93,
+     63.81,
+     62.34,
+     60.94
+    ]
+   },
+   {
+    "nome": "2.8.2 Ovo de galinha",
+    "hoje": "0/100",
+    "valores": [
+     13.26,
+     16.33,
+     19.96,
+     23.82,
+     29.09,
+     28.61,
+     32.71
+    ]
+   },
+   {
+    "nome": "2.8.3 Aves e ovos - orgânicos",
+    "hoje": "7/100",
+    "valores": [
+     0.14,
+     0.19,
+     0.28,
+     0.52,
+     0.57,
+     0.69,
+     3.7
+    ]
+   },
+   {
+    "nome": "2.8.4 Outros",
+    "hoje": "20/100",
+    "valores": [
+     1.53,
+     1.95,
+     2.89,
+     4.61,
+     5.49,
+     7.1,
+     9.07
+    ]
+   },
+   {
+    "nome": "2.9.1 Leite de vaca",
+    "hoje": "7/100",
+    "valores": [
+     11.86,
+     16.69,
+     23.78,
+     28.83,
+     31.13,
+     32.77,
+     36.85
+    ]
+   },
+   {
+    "nome": "2.9.2 Leite em pó",
+    "hoje": "7/100",
+    "valores": [
+     7.83,
+     9.17,
+     10.05,
+     10.97,
+     10.07,
+     9.57,
+     9.35
+    ]
+   },
+   {
+    "nome": "2.9.3 Queijos",
+    "hoje": "18/100",
+    "valores": [
+     8.39,
+     13.29,
+     22.54,
+     37.1,
+     53.28,
+     61.28,
+     83.5
+    ]
+   },
+   {
+    "nome": "2.9.4 Leites e derivados - light e diet",
+    "hoje": "26/100",
+    "valores": [
+     0.38,
+     1.0,
+     1.47,
+     3.44,
+     5.06,
+     8.06,
+     7.95
+    ]
+   },
+   {
+    "nome": "2.9.5. Leites e derivados - orgânicos",
+    "hoje": "7/100",
+    "valores": [
+     0.1,
+     0.25,
+     0.31,
+     0.44,
+     0.43,
+     1.41,
+     0.92
+    ]
+   },
+   {
+    "nome": "2.9.6 Outros",
+    "hoje": "26/100",
+    "valores": [
+     10.45,
+     15.29,
+     22.74,
+     32.27,
+     43.48,
+     50.49,
+     67.79
+    ]
+   },
+   {
+    "nome": "2.10.1 Pão francês",
+    "hoje": "7/100",
+    "valores": [
+     17.64,
+     22.34,
+     27.43,
+     30.55,
+     34.9,
+     36.29,
+     34.56
+    ]
+   },
+   {
+    "nome": "2.10.2 Biscoito",
+    "hoje": "26/100",
+    "valores": [
+     11.9,
+     15.28,
+     20.27,
+     25.66,
+     28.81,
+     27.65,
+     35.76
+    ]
+   },
+   {
+    "nome": "2.10.3 Panificados - light e diet",
+    "hoje": "26/100",
+    "valores": [
+     0.13,
+     0.19,
+     0.32,
+     0.75,
+     1.28,
+     2.2,
+     3.17
+    ]
+   },
+   {
+    "nome": "2.10.4 Outros panificados",
+    "hoje": "26/100",
+    "valores": [
+     11.19,
+     15.46,
+     24.39,
+     35.94,
+     50.15,
+     57.4,
+     71.6
+    ]
+   },
+   {
+    "nome": "2.11.1 Óleo de soja",
+    "hoje": "18/100",
+    "valores": [
+     7.24,
+     8.9,
+     9.97,
+     9.81,
+     9.15,
+     7.65,
+     7.73
+    ]
+   },
+   {
+    "nome": "2.11.2 Azeite de oliva",
+    "hoje": "26/100",
+    "valores": [
+     0.84,
+     1.74,
+     3.14,
+     5.97,
+     11.75,
+     16.22,
+     25.05
+    ]
+   },
+   {
+    "nome": "2.11.3 Outros",
+    "hoje": "26/100",
+    "valores": [
+     0.91,
+     1.11,
+     1.69,
+     1.7,
+     2.74,
+     2.38,
+     5.55
+    ]
+   },
+   {
+    "nome": "2.12.1 Café moído",
+    "hoje": "7/100",
+    "valores": [
+     21.57,
+     27.61,
+     31.12,
+     32.89,
+     35.41,
+     33.27,
+     45.35
+    ]
+   },
+   {
+    "nome": "2.12.2 Refrigerantes",
+    "hoje": "35/100",
+    "valores": [
+     11.55,
+     15.45,
+     22.36,
+     31.82,
+     39.03,
+     37.81,
+     46.14
+    ]
+   },
+   {
+    "nome": "2.12.3 Bebidas não alocoólicas - light e diet",
+    "hoje": "35/100",
+    "valores": [
+     0.47,
+     0.53,
+     1.48,
+     2.57,
+     6.19,
+     4.84,
+     11.79
+    ]
+   },
+   {
+    "nome": "2.12.4 Cervejas e chopes",
+    "hoje": "40/100",
+    "valores": [
+     5.77,
+     7.57,
+     14.11,
+     21.58,
+     28.28,
+     27.71,
+     36.18
+    ]
+   },
+   {
+    "nome": "2.12.5 Outras bebidas alcoólicas",
+    "hoje": "45/100",
+    "valores": [
+     1.29,
+     2.01,
+     4.31,
+     9.68,
+     13.06,
+     23.11,
+     36.74
+    ]
+   },
+   {
+    "nome": "2.12.7 Outras",
+    "hoje": "26/100",
+    "valores": [
+     8.62,
+     12.39,
+     17.25,
+     25.57,
+     37.68,
+     44.92,
+     61.61
+    ]
+   },
+   {
+    "nome": "2.13 Enlatados e conservas",
+    "hoje": "26/100",
+    "valores": [
+     3.85,
+     4.66,
+     6.28,
+     8.74,
+     14.09,
+     12.84,
+     18.85
+    ]
+   },
+   {
+    "nome": "2.14.1 Massa de tomate",
+    "hoje": "26/100",
+    "valores": [
+     0.71,
+     1.16,
+     1.38,
+     1.69,
+     2.59,
+     1.88,
+     2.45
+    ]
+   },
+   {
+    "nome": "2.14.2 Maionese",
+    "hoje": "26/100",
+    "valores": [
+     0.85,
+     1.49,
+     2.26,
+     3.0,
+     4.06,
+     3.52,
+     4.69
+    ]
+   },
+   {
+    "nome": "2.14.3 Sal refinado",
+    "hoje": "7/100",
+    "valores": [
+     0.58,
+     0.76,
+     0.85,
+     0.86,
+     1.0,
+     0.86,
+     1.11
+    ]
+   },
+   {
+    "nome": "2.14.4 Outros",
+    "hoje": "26/100",
+    "valores": [
+     7.2,
+     9.85,
+     14.67,
+     19.15,
+     24.85,
+     26.09,
+     32.78
+    ]
+   },
+   {
+    "nome": "2.15 Alimentos preparados",
+    "hoje": "26/100",
+    "valores": [
+     11.49,
+     17.59,
+     24.24,
+     42.84,
+     67.8,
+     85.16,
+     115.94
+    ]
+   },
+   {
+    "nome": "2.16 Outros",
+    "hoje": "26/100",
+    "valores": [
+     6.83,
+     9.11,
+     13.77,
+     19.85,
+     24.57,
+     29.66,
+     19.89
+    ]
+   },
+   {
+    "nome": "3.1 Almoço e jantar",
+    "hoje": "8/100",
+    "valores": [
+     62.85,
+     102.53,
+     170.47,
+     312.55,
+     501.37,
+     763.95,
+     1255.13
+    ]
+   },
+   {
+    "nome": "3.2 Café, leite, café/leite e chocolate",
+    "hoje": "8/100",
+    "valores": [
+     1.93,
+     2.61,
+     4.4,
+     7.17,
+     11.05,
+     11.96,
+     15.34
+    ]
+   },
+   {
+    "nome": "3.3 Sanduíches e salgados",
+    "hoje": "8/100",
+    "valores": [
+     13.22,
+     17.94,
+     30.75,
+     51.2,
+     65.93,
+     82.89,
+     90.73
+    ]
+   },
+   {
+    "nome": "3.4 Refrigerantes e outras bebidas não alcoólicas",
+    "hoje": "26/100",
+    "valores": [
+     5.3,
+     7.35,
+     10.73,
+     15.5,
+     17.71,
+     25.07,
+     29.8
+    ]
+   },
+   {
+    "nome": "3.5 Lanches",
+    "hoje": "8/100",
+    "valores": [
+     2.69,
+     6.2,
+     10.46,
+     14.74,
+     32.67,
+     26.25,
+     38.44
+    ]
+   },
+   {
+    "nome": "3.6 Cervejas, chopes e outras bebidas alcoólicas",
+    "hoje": "26/100",
+    "valores": [
+     5.54,
+     10.45,
+     12.13,
+     17.53,
+     22.81,
+     31.43,
+     47.68
+    ]
+   },
+   {
+    "nome": "3.8 Alimentação fora do domicílio - light e diet",
+    "hoje": "8/100",
+    "valores": [
+     0.16,
+     0.44,
+     0.62,
+     1.2,
+     1.47,
+     1.98,
+     2.51
+    ]
+   },
+   {
+    "nome": "3.9 Outras",
+    "hoje": "8/100",
+    "valores": [
+     12.92,
+     22.86,
+     43.09,
+     66.06,
+     87.73,
+     108.11,
+     167.57
+    ]
+   },
+   {
+    "nome": "2.1.2.1.1 Aluguel monetário",
+    "hoje": "0/100",
+    "valores": [
+     131.91,
+     139.01,
+     189.76,
+     239.94,
+     302.14,
+     374.25,
+     687.89
+    ]
+   },
+   {
+    "nome": "2.1.2.1.2 Aluguel não-monetário",
+    "hoje": "0/100",
+    "valores": [
+     326.3,
+     492.03,
+     700.06,
+     1082.96,
+     1546.91,
+     2041.43,
+     3156.9
+    ]
+   },
+   {
+    "nome": "2.1.2.2 Condomínio",
+    "hoje": "5/100",
+    "valores": [
+     6.41,
+     11.55,
+     37.51,
+     95.86,
+     214.97,
+     320.99,
+     746.44
+    ]
+   },
+   {
+    "nome": "2.1.2.3.1 Energia elétrica",
+    "hoje": "24/100",
+    "valores": [
+     120.96,
+     150.97,
+     187.79,
+     230.81,
+     268.72,
+     299.89,
+     404.54
+    ]
+   },
+   {
+    "nome": "2.1.2.3.2 Telefone fixo",
+    "hoje": "25/100",
+    "valores": [
+     0.32,
+     0.57,
+     0.74,
+     0.87,
+     1.2,
+     0.95,
+     2.24
+    ]
+   },
+   {
+    "nome": "2.1.2.3.3 Telefone celular",
+    "hoje": "25/100",
+    "valores": [
+     20.08,
+     32.47,
+     54.13,
+     82.34,
+     108.58,
+     117.59,
+     153.51
+    ]
+   },
+   {
+    "nome": "2.1.2.3.4 Pacote de telefone, TV e internet",
+    "hoje": "25/100",
+    "valores": [
+     16.31,
+     24.08,
+     43.86,
+     85.1,
+     131.41,
+     187.52,
+     260.81
+    ]
+   },
+   {
+    "nome": "2.1.2.3.5 Gás doméstico",
+    "hoje": "15/100",
+    "valores": [
+     37.3,
+     42.39,
+     44.64,
+     47.55,
+     50.94,
+     61.52,
+     86.2
+    ]
+   },
+   {
+    "nome": "2.1.2.3.6 Água e esgoto",
+    "hoje": "9/100",
+    "valores": [
+     60.22,
+     72.0,
+     87.16,
+     104.69,
+     115.2,
+     135.64,
+     159.37
+    ]
+   },
+   {
+    "nome": "2.1.2.3.7 Outros",
+    "hoje": "0/100",
+    "valores": [
+     54.53,
+     68.28,
+     80.65,
+     90.88,
+     94.75,
+     103.55,
+     122.74
+    ]
+   },
+   {
+    "nome": "2.1.2.4 Manutenção do lar",
+    "hoje": "26/100",
+    "valores": [
+     33.7,
+     58.97,
+     88.47,
+     159.41,
+     311.44,
+     509.57,
+     1303.59
+    ]
+   },
+   {
+    "nome": "2.1.2.5 Artigos de limpeza",
+    "hoje": "28/100",
+    "valores": [
+     17.61,
+     26.76,
+     35.77,
+     46.53,
+     54.2,
+     62.19,
+     91.24
+    ]
+   },
+   {
+    "nome": "2.1.2.6 Mobiliários e artigos do lar",
+    "hoje": "28/100",
+    "valores": [
+     33.17,
+     46.55,
+     66.87,
+     101.27,
+     172.19,
+     195.19,
+     276.51
+    ]
+   },
+   {
+    "nome": "2.1.2.7 Eletrodomésticos",
+    "hoje": "30/100",
+    "valores": [
+     48.54,
+     64.25,
+     89.49,
+     124.38,
+     143.63,
+     183.31,
+     253.3
+    ]
+   },
+   {
+    "nome": "2.1.2.8 Consertos de artigos do lar",
+    "hoje": "8/100",
+    "valores": [
+     1.91,
+     3.05,
+     5.2,
+     9.64,
+     11.85,
+     23.7,
+     54.37
+    ]
+   },
+   {
+    "nome": "2.1.3.1 Roupa de homem",
+    "hoje": "28/100",
+    "valores": [
+     15.05,
+     22.38,
+     38.53,
+     64.15,
+     89.75,
+     119.0,
+     184.44
+    ]
+   },
+   {
+    "nome": "2.1.3.2 Roupa de mulher",
+    "hoje": "28/100",
+    "valores": [
+     15.12,
+     25.29,
+     41.38,
+     73.62,
+     101.71,
+     140.83,
+     210.45
+    ]
+   },
+   {
+    "nome": "2.1.3.3 Roupa de criança",
+    "hoje": "28/100",
+    "valores": [
+     9.18,
+     13.21,
+     22.22,
+     32.03,
+     40.06,
+     53.14,
+     75.26
+    ]
+   },
+   {
+    "nome": "2.1.3.4 Calçados e apetrechos",
+    "hoje": "28/100",
+    "valores": [
+     15.6,
+     23.76,
+     38.93,
+     61.81,
+     92.06,
+     109.78,
+     178.05
+    ]
+   },
+   {
+    "nome": "2.1.3.5 Jóias e bijuterias",
+    "hoje": "30/100",
+    "valores": [
+     1.4,
+     2.74,
+     4.63,
+     11.99,
+     22.32,
+     43.51,
+     55.49
+    ]
+   },
+   {
+    "nome": "2.1.3.6 Tecidos e armarinhos",
+    "hoje": "28/100",
+    "valores": [
+     0.44,
+     0.57,
+     1.12,
+     2.1,
+     2.24,
+     2.87,
+     3.77
+    ]
+   },
+   {
+    "nome": "2.1.4.1 Transporte urbano",
+    "hoje": "5/100",
+    "valores": [
+     62.27,
+     90.12,
+     125.39,
+     151.5,
+     163.74,
+     181.11,
+     193.01
+    ]
+   },
+   {
+    "nome": "2.1.4.2 Gasolina - veículo próprio",
+    "hoje": "35/100",
+    "valores": [
+     55.47,
+     98.9,
+     196.74,
+     343.53,
+     500.57,
+     646.72,
+     808.88
+    ]
+   },
+   {
+    "nome": "2.1.4.3 Álcool - veículo próprio",
+    "hoje": "20/100",
+    "valores": [
+     4.28,
+     9.21,
+     22.15,
+     45.24,
+     59.45,
+     81.66,
+     95.99
+    ]
+   },
+   {
+    "nome": "2.1.4.4 Manutenção e acessórios",
+    "hoje": "26/100",
+    "valores": [
+     27.76,
+     49.94,
+     103.55,
+     199.1,
+     326.58,
+     322.12,
+     434.73
+    ]
+   },
+   {
+    "nome": "2.1.4.5 Aquisição de veículos",
+    "hoje": "30/100",
+    "valores": [
+     50.84,
+     96.24,
+     236.92,
+     575.04,
+     963.97,
+     1582.91,
+     2865.11
+    ]
+   },
+   {
+    "nome": "2.1.4.6 Viagens esporádicas",
+    "hoje": "12/100",
+    "valores": [
+     11.91,
+     18.76,
+     41.24,
+     91.79,
+     193.3,
+     326.26,
+     676.3
+    ]
+   },
+   {
+    "nome": "2.1.4.7 Outras",
+    "hoje": "20/100",
+    "valores": [
+     7.33,
+     19.11,
+     40.65,
+     98.25,
+     181.57,
+     342.05,
+     462.46
+    ]
+   },
+   {
+    "nome": "2.1.5.1 Perfume",
+    "hoje": "40/100",
+    "valores": [
+     19.28,
+     27.39,
+     37.41,
+     54.74,
+     62.96,
+     73.87,
+     102.28
+    ]
+   },
+   {
+    "nome": "2.1.5.2 Produtos para cabelo",
+    "hoje": "30/100",
+    "valores": [
+     12.18,
+     17.0,
+     23.38,
+     33.36,
+     40.67,
+     48.03,
+     62.41
+    ]
+   },
+   {
+    "nome": "2.1.5.3 Sabonete",
+    "hoje": "28/100",
+    "valores": [
+     8.0,
+     10.02,
+     12.98,
+     15.82,
+     17.31,
+     18.96,
+     21.29
+    ]
+   },
+   {
+    "nome": "2.1.5.4 Instrumentos e produtos de uso pessoal",
+    "hoje": "28/100",
+    "valores": [
+     57.49,
+     74.97,
+     101.49,
+     133.62,
+     155.6,
+     190.48,
+     213.36
+    ]
+   },
+   {
+    "nome": "2.1.6.1 Remédios",
+    "hoje": "20/100",
+    "valores": [
+     91.5,
+     137.64,
+     197.73,
+     285.21,
+     398.1,
+     450.09,
+     647.94
+    ]
+   },
+   {
+    "nome": "2.1.6.2 Plano/Seguro saúde",
+    "hoje": "8/100",
+    "valores": [
+     40.62,
+     69.1,
+     175.25,
+     440.63,
+     799.59,
+     1242.59,
+     2429.91
+    ]
+   },
+   {
+    "nome": "2.1.6.3 Consulta e tratamento dentário",
+    "hoje": "7/100",
+    "valores": [
+     3.88,
+     8.71,
+     18.94,
+     29.55,
+     59.72,
+     73.14,
+     88.61
+    ]
+   },
+   {
+    "nome": "2.1.6.4 Consulta médica",
+    "hoje": "7/100",
+    "valores": [
+     39.21,
+     60.71,
+     83.1,
+     110.92,
+     119.98,
+     139.99,
+     221.6
+    ]
+   },
+   {
+    "nome": "2.1.6.5 Tratamento médico e ambulatorial",
+    "hoje": "7/100",
+    "valores": [
+     3.26,
+     6.23,
+     12.0,
+     30.15,
+     52.4,
+     41.96,
+     72.93
+    ]
+   },
+   {
+    "nome": "2.1.6.6 Serviços de cirurgia",
+    "hoje": "7/100",
+    "valores": [
+     1.78,
+     8.49,
+     22.63,
+     60.84,
+     132.86,
+     145.75,
+     237.32
+    ]
+   },
+   {
+    "nome": "2.1.6.7 Hospitalização",
+    "hoje": "7/100",
+    "valores": [
+     2.51,
+     2.78,
+     10.26,
+     29.08,
+     54.73,
+     101.21,
+     52.54
+    ]
+   },
+   {
+    "nome": "2.1.6.8 Exames diversos",
+    "hoje": "7/100",
+    "valores": [
+     12.92,
+     22.11,
+     31.02,
+     44.1,
+     52.43,
+     59.77,
+     67.37
+    ]
+   },
+   {
+    "nome": "2.1.6.9 Material de tratamento",
+    "hoje": "20/100",
+    "valores": [
+     4.05,
+     7.81,
+     12.02,
+     18.36,
+     19.41,
+     22.0,
+     43.25
+    ]
+   },
+   {
+    "nome": "2.1.6.10 Outras",
+    "hoje": "7/100",
+    "valores": [
+     2.43,
+     2.89,
+     4.46,
+     12.44,
+     23.4,
+     13.64,
+     18.27
+    ]
+   },
+   {
+    "nome": "2.1.7.1 Cursos regulares",
+    "hoje": "7/100",
+    "valores": [
+     110.16,
+     203.81,
+     311.51,
+     454.38,
+     506.98,
+     548.42,
+     746.45
+    ]
+   },
+   {
+    "nome": "2.1.7.2 Cursos superiores",
+    "hoje": "7/100",
+    "valores": [
+     15.8,
+     35.21,
+     67.96,
+     160.88,
+     222.1,
+     327.95,
+     579.13
+    ]
+   },
+   {
+    "nome": "2.1.7.3 Outros cursos e atividades",
+    "hoje": "8/100",
+    "valores": [
+     22.2,
+     37.77,
+     74.67,
+     139.97,
+     187.5,
+     300.97,
+     459.99
+    ]
+   },
+   {
+    "nome": "2.1.7.4 Livros didáticos e revistas técnicas",
+    "hoje": "0/100",
+    "valores": [
+     6.39,
+     11.82,
+     19.46,
+     26.57,
+     36.91,
+     56.67,
+     83.04
+    ]
+   },
+   {
+    "nome": "2.1.7.5 Artigos escolares",
+    "hoje": "28/100",
+    "valores": [
+     3.08,
+     4.54,
+     7.28,
+     9.77,
+     15.13,
+     14.06,
+     19.15
+    ]
+   },
+   {
+    "nome": "2.1.7.6 Outras",
+    "hoje": "20/100",
+    "valores": [
+     10.24,
+     16.38,
+     27.86,
+     31.19,
+     40.21,
+     76.48,
+     62.83
+    ]
+   },
+   {
+    "nome": "2.1.8.1 Brinquedos e jogos",
+    "hoje": "30/100",
+    "valores": [
+     1.51,
+     2.37,
+     4.56,
+     10.35,
+     16.43,
+     17.24,
+     25.0
+    ]
+   },
+   {
+    "nome": "2.1.8.2 Celular e acessórios",
+    "hoje": "28/100",
+    "valores": [
+     20.94,
+     28.51,
+     40.34,
+     63.28,
+     77.19,
+     103.32,
+     125.09
+    ]
+   },
+   {
+    "nome": "2.1.8.3 Periódicos, livros e revistas não-didáticas",
+    "hoje": "0/100",
+    "valores": [
+     0.83,
+     1.51,
+     3.52,
+     7.66,
+     14.27,
+     22.72,
+     42.58
+    ]
+   },
+   {
+    "nome": "2.1.8.4 Recreações e esportes",
+    "hoje": "10/100",
+    "valores": [
+     9.29,
+     17.9,
+     42.6,
+     88.88,
+     158.28,
+     254.99,
+     423.02
+    ]
+   },
+   {
+    "nome": "2.1.8.5 Outras",
+    "hoje": "20/100",
+    "valores": [
+     2.23,
+     9.57,
+     14.51,
+     39.82,
+     90.64,
+     155.21,
+     312.17
+    ]
+   },
+   {
+    "nome": "2.1.9 Fumo",
+    "hoje": "70/100",
+    "valores": [
+     16.19,
+     19.03,
+     24.31,
+     26.12,
+     24.81,
+     23.63,
+     25.17
+    ]
+   },
+   {
+    "nome": "2.1.10.1 Cabeleireiro",
+    "hoje": "8/100",
+    "valores": [
+     22.59,
+     34.57,
+     53.39,
+     86.66,
+     104.43,
+     133.49,
+     189.91
+    ]
+   },
+   {
+    "nome": "2.1.10.2 Manicuro e pedicuro",
+    "hoje": "8/100",
+    "valores": [
+     5.23,
+     8.45,
+     14.54,
+     26.12,
+     38.41,
+     49.52,
+     69.98
+    ]
+   },
+   {
+    "nome": "2.1.10.3 Consertos de artigos pessoais",
+    "hoje": "8/100",
+    "valores": [
+     0.9,
+     1.38,
+     2.14,
+     3.03,
+     2.76,
+     4.72,
+     5.49
+    ]
+   },
+   {
+    "nome": "2.1.10.4 Outras",
+    "hoje": "8/100",
+    "valores": [
+     3.36,
+     5.5,
+     10.98,
+     21.68,
+     50.82,
+     66.85,
+     152.18
+    ]
+   },
+   {
+    "nome": "2.1.11.1 Jogos e apostas",
+    "hoje": "0/100",
+    "valores": [
+     9.9,
+     13.84,
+     22.82,
+     27.24,
+     25.62,
+     28.14,
+     34.94
+    ]
+   },
+   {
+    "nome": "2.1.11.2 Comunicação",
+    "hoje": "15/100",
+    "valores": [
+     0.24,
+     0.31,
+     0.66,
+     1.94,
+     1.79,
+     2.17,
+     3.88
+    ]
+   },
+   {
+    "nome": "2.1.11.3 Cerimônias e festas",
+    "hoje": "10/100",
+    "valores": [
+     2.82,
+     3.46,
+     11.84,
+     30.19,
+     48.55,
+     88.49,
+     224.63
+    ]
+   },
+   {
+    "nome": "2.1.11.4 Serviços profissionais",
+    "hoje": "9/100",
+    "valores": [
+     13.57,
+     26.69,
+     42.59,
+     96.07,
+     164.52,
+     219.57,
+     547.89
+    ]
+   },
+   {
+    "nome": "2.1.11.5 Imóveis de uso ocasional",
+    "hoje": "0/100",
+    "valores": [
+     3.57,
+     5.15,
+     11.49,
+     33.57,
+     63.27,
+     78.88,
+     312.15
+    ]
+   },
+   {
+    "nome": "2.1.11.6 Outras",
+    "hoje": "20/100",
+    "valores": [
+     17.76,
+     25.82,
+     39.79,
+     60.09,
+     105.19,
+     129.97,
+     196.73
+    ]
+   }
+  ],
+  "moradia": [
+   {
+    "de_sm": 0,
+    "ate_sm": 0.5,
+    "pessoas_na_pof": 24276,
+    "partes": [
+     0.4,
+     0.1976,
+     0.267,
+     0.0859,
+     0.031,
+     0.0121,
+     0.0065
+    ]
+   },
+   {
+    "de_sm": 0.5,
+    "ate_sm": 1,
+    "pessoas_na_pof": 21527,
+    "partes": [
+     0.3013,
+     0.2211,
+     0.3226,
+     0.1065,
+     0.0281,
+     0.0136,
+     0.0067
+    ]
+   },
+   {
+    "de_sm": 1,
+    "ate_sm": 2,
+    "pessoas_na_pof": 49191,
+    "partes": [
+     0.1306,
+     0.2124,
+     0.4301,
+     0.1586,
+     0.0437,
+     0.0172,
+     0.0075
+    ]
+   },
+   {
+    "de_sm": 2,
+    "ate_sm": 3,
+    "pessoas_na_pof": 18623,
+    "partes": [
+     0.0017,
+     0.1251,
+     0.473,
+     0.2728,
+     0.0811,
+     0.0358,
+     0.0105
+    ]
+   },
+   {
+    "de_sm": 3,
+    "ate_sm": 5,
+    "pessoas_na_pof": 13604,
+    "partes": [
+     0.0012,
+     0.0044,
+     0.3323,
+     0.3995,
+     0.1667,
+     0.0722,
+     0.0238
+    ]
+   },
+   {
+    "de_sm": 5,
+    "ate_sm": 7,
+    "pessoas_na_pof": 5622,
+    "partes": [
+     0.0008,
+     0.002,
+     0.0754,
+     0.4251,
+     0.3063,
+     0.1446,
+     0.0457
+    ]
+   },
+   {
+    "de_sm": 7,
+    "ate_sm": 10,
+    "pessoas_na_pof": 3764,
+    "partes": [
+     0.0002,
+     0.0012,
+     0.0162,
+     0.2515,
+     0.4141,
+     0.2449,
+     0.072
+    ]
+   },
+   {
+    "de_sm": 10,
+    "ate_sm": 15,
+    "pessoas_na_pof": 2574,
+    "partes": [
+     0.0,
+     0.0003,
+     0.0096,
+     0.0525,
+     0.3379,
+     0.4182,
+     0.1814
+    ]
+   },
+   {
+    "de_sm": 15,
+    "ate_sm": 20,
+    "pessoas_na_pof": 996,
+    "partes": [
+     0.0006,
+     0.0,
+     0.0032,
+     0.0104,
+     0.0473,
+     0.5431,
+     0.3954
+    ]
+   },
+   {
+    "de_sm": 20,
+    "ate_sm": 30,
+    "pessoas_na_pof": 833,
+    "partes": [
+     0.0,
+     0.0,
+     0.0096,
+     0.0209,
+     0.0279,
+     0.2732,
+     0.6684
+    ]
+   },
+   {
+    "de_sm": 30,
+    "ate_sm": 40,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "de_sm": 40,
+    "ate_sm": 60,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "de_sm": 60,
+    "ate_sm": 80,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "de_sm": 80,
+    "ate_sm": 160,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "de_sm": 160,
+    "ate_sm": 240,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "de_sm": 240,
+    "ate_sm": 320,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "de_sm": 320,
+    "ate_sm": null,
+    "pessoas_na_pof": null,
+    "partes": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ]
+   }
+  ],
+  "volta": {
+   "nota": "por faixa de renda da família; benefícios em R$ milhões por ano, o resto em milhares de pessoas (sus: quem usou saúde dada pelo governo no período da pesquisa); só a divisão é usada",
+   "pessoas": [
+    35746.9,
+    33842.9,
+    70928.0,
+    38453.4,
+    17236.3,
+    10393.8,
+    6124.4
+   ],
+   "inss": [
+    59444.7,
+    115828.5,
+    262171.0,
+    157222.9,
+    76443.3,
+    50576.9,
+    34637.4
+   ],
+   "servidores": [
+    2405.8,
+    5009.9,
+    30571.5,
+    52502.4,
+    62729.8,
+    60431.8,
+    63800.9
+   ],
+   "bpc": [
+    18837.0,
+    17611.1,
+    26424.8,
+    6486.4,
+    1353.5,
+    726.9,
+    120.8
+   ],
+   "bolsa_familia": [
+    45097.3,
+    27559.4,
+    33953.6,
+    7950.1,
+    1230.0,
+    562.5,
+    70.5
+   ],
+   "trabalho": [
+    1782.8,
+    2563.9,
+    6808.2,
+    3858.4,
+    1251.1,
+    553.1,
+    308.7
+   ],
+   "sus": [
+    7899.5,
+    8155.5,
+    16136.0,
+    7280.7,
+    2513.2,
+    1118.7,
+    411.1
+   ],
+   "infantil": [
+    1436.7,
+    1336.3,
+    2694.5,
+    1196.6,
+    382.5,
+    142.8,
+    34.9
+   ],
+   "fundamental": [
+    3557.5,
+    4078.6,
+    8057.6,
+    3406.7,
+    1040.4,
+    370.7,
+    104.7
+   ],
+   "medio": [
+    1077.9,
+    1230.5,
+    3064.5,
+    1498.4,
+    456.0,
+    189.5,
+    76.5
+   ],
+   "superior": [
+    203.7,
+    236.5,
+    681.0,
+    618.9,
+    375.6,
+    267.7,
+    157.4
+   ]
+  }
+ },
+ "caminho": {
+  "ano": 2025,
+  "gerado_em": "2026-11-21T14:07:20+00:00",
+  "fonte": {
+   "rtn": {
+    "url": "https://www.tesourotransparente.gov.br/ckan/dataset/ab56485b-9c40-4efb-8563-9ce3e1973c4b/resource/527ccdb1-3059-42f3-bf23-b5e3ab4c6dc6/download/seriehistoricajul26.xlsx",
+    "arquivo": "seriehistoricajul26.xlsx",
+    "pagina": "https://www.tesourotransparente.gov.br/ckan/dataset/resultado-do-tesouro-nacional"
+   },
+   "dca": "SICONFI, Declaração de Contas Anuais, Anexo I-C (receitas orçamentárias)",
+   "faltam": {
+    "sem_dca": 60,
+    "com_ano_anterior": 49,
+    "populacao_sem_nenhuma": 185020
+   }
+  },
+  "populacao": 213.4,
+  "nos": [
+   {
+    "id": "t-ir",
+    "nome": "Imposto de renda",
+    "coluna": 0
+   },
+   {
+    "id": "t-inss",
+    "nome": "Contribuição ao INSS",
+    "coluna": 0
+   },
+   {
+    "id": "t-cofins",
+    "nome": "Cofins e PIS",
+    "coluna": 0
+   },
+   {
+    "id": "t-csll",
+    "nome": "CSLL",
+    "coluna": 0
+   },
+   {
+    "id": "t-importacao",
+    "nome": "Imposto de importação",
+    "coluna": 0
+   },
+   {
+    "id": "t-ipi",
+    "nome": "IPI",
+    "coluna": 0
+   },
+   {
+    "id": "t-iof",
+    "nome": "IOF",
+    "coluna": 0
+   },
+   {
+    "id": "t-outros-federais",
+    "nome": "Outros tributos federais",
+    "coluna": 0
+   },
+   {
+    "id": "t-royalties",
+    "nome": "Royalties do petróleo e da mineração",
+    "coluna": 0
+   },
+   {
+    "id": "t-icms",
+    "nome": "ICMS",
+    "coluna": 0
+   },
+   {
+    "id": "t-ipva",
+    "nome": "IPVA",
+    "coluna": 0
+   },
+   {
+    "id": "t-itcmd",
+    "nome": "Imposto sobre heranças e doações (ITCMD)",
+    "coluna": 0
+   },
+   {
+    "id": "t-iss",
+    "nome": "ISS",
+    "coluna": 0
+   },
+   {
+    "id": "t-iptu",
+    "nome": "IPTU",
+    "coluna": 0
+   },
+   {
+    "id": "t-itbi",
+    "nome": "ITBI",
+    "coluna": 0
+   },
+   {
+    "id": "t-taxas",
+    "nome": "Taxas e iluminação pública",
+    "coluna": 0
+   },
+   {
+    "id": "c-uniao",
+    "nome": "União",
+    "coluna": 1,
+    "esfera": "uniao"
+   },
+   {
+    "id": "c-estados",
+    "nome": "Estados e DF",
+    "coluna": 1,
+    "esfera": "estados"
+   },
+   {
+    "id": "c-prefeituras",
+    "nome": "Prefeituras",
+    "coluna": 1,
+    "esfera": "prefeituras"
+   },
+   {
+    "id": "f-uniao",
+    "nome": "União",
+    "coluna": 2,
+    "esfera": "uniao"
+   },
+   {
+    "id": "f-estados",
+    "nome": "Estados e DF",
+    "coluna": 2,
+    "esfera": "estados"
+   },
+   {
+    "id": "f-prefeituras",
+    "nome": "Prefeituras",
+    "coluna": 2,
+    "esfera": "prefeituras"
+   },
+   {
+    "id": "f-fundos",
+    "nome": "Fundos regionais",
+    "coluna": 2,
+    "esfera": "fundos"
+   }
+  ],
+  "fluxos": [
+   {
+    "id": "t-ir>c-uniao:ir",
+    "de": "t-ir",
+    "para": "c-uniao",
+    "valor": 867.3,
+    "tipo": "imposto",
+    "chave": "ir",
+    "nome": "Imposto de renda"
+   },
+   {
+    "id": "t-inss>c-uniao:inss",
+    "de": "t-inss",
+    "para": "c-uniao",
+    "valor": 709.7,
+    "tipo": "imposto",
+    "chave": "inss",
+    "nome": "Contribuição ao INSS"
+   },
+   {
+    "id": "t-cofins>c-uniao:cofins",
+    "de": "t-cofins",
+    "para": "c-uniao",
+    "valor": 497.4,
+    "tipo": "imposto",
+    "chave": "cofins",
+    "nome": "Cofins e PIS"
+   },
+   {
+    "id": "t-csll>c-uniao:csll",
+    "de": "t-csll",
+    "para": "c-uniao",
+    "valor": 177.8,
+    "tipo": "imposto",
+    "chave": "csll",
+    "nome": "CSLL"
+   },
+   {
+    "id": "t-importacao>c-uniao:importacao",
+    "de": "t-importacao",
+    "para": "c-uniao",
+    "valor": 90.4,
+    "tipo": "imposto",
+    "chave": "importacao",
+    "nome": "Imposto de importação"
+   },
+   {
+    "id": "t-ipi>c-uniao:ipi",
+    "de": "t-ipi",
+    "para": "c-uniao",
+    "valor": 88.4,
+    "tipo": "imposto",
+    "chave": "ipi",
+    "nome": "IPI"
+   },
+   {
+    "id": "t-iof>c-uniao:iof",
+    "de": "t-iof",
+    "para": "c-uniao",
+    "valor": 86.4,
+    "tipo": "imposto",
+    "chave": "iof",
+    "nome": "IOF"
+   },
+   {
+    "id": "t-outros-federais>c-uniao:outros-federais",
+    "de": "t-outros-federais",
+    "para": "c-uniao",
+    "valor": 88.2,
+    "tipo": "imposto",
+    "chave": "outros-federais",
+    "nome": "Outros tributos federais"
+   },
+   {
+    "id": "t-royalties>c-uniao:royalties",
+    "de": "t-royalties",
+    "para": "c-uniao",
+    "valor": 139.3,
+    "tipo": "imposto",
+    "chave": "royalties",
+    "nome": "Royalties do petróleo e da mineração"
+   },
+   {
+    "id": "t-icms>c-estados:icms",
+    "de": "t-icms",
+    "para": "c-estados",
+    "valor": 862.9,
+    "tipo": "imposto",
+    "chave": "icms",
+    "nome": "ICMS"
+   },
+   {
+    "id": "t-ipva>c-estados:ipva",
+    "de": "t-ipva",
+    "para": "c-estados",
+    "valor": 94.0,
+    "tipo": "imposto",
+    "chave": "ipva",
+    "nome": "IPVA"
+   },
+   {
+    "id": "t-itcmd>c-estados:itcmd",
+    "de": "t-itcmd",
+    "para": "c-estados",
+    "valor": 20.2,
+    "tipo": "imposto",
+    "chave": "itcmd",
+    "nome": "Imposto sobre heranças e doações (ITCMD)"
+   },
+   {
+    "id": "t-ir>c-estados:ir",
+    "de": "t-ir",
+    "para": "c-estados",
+    "valor": 90.6,
+    "tipo": "imposto",
+    "chave": "ir",
+    "nome": "Imposto de renda"
+   },
+   {
+    "id": "t-iss>c-estados:iss",
+    "de": "t-iss",
+    "para": "c-estados",
+    "valor": 3.9,
+    "tipo": "imposto",
+    "chave": "iss",
+    "nome": "ISS"
+   },
+   {
+    "id": "t-iptu>c-estados:iptu",
+    "de": "t-iptu",
+    "para": "c-estados",
+    "valor": 1.9,
+    "tipo": "imposto",
+    "chave": "iptu",
+    "nome": "IPTU"
+   },
+   {
+    "id": "t-taxas>c-estados:taxas",
+    "de": "t-taxas",
+    "para": "c-estados",
+    "valor": 51.8,
+    "tipo": "imposto",
+    "chave": "taxas",
+    "nome": "Taxas e iluminação pública"
+   },
+   {
+    "id": "t-iss>c-prefeituras:iss",
+    "de": "t-iss",
+    "para": "c-prefeituras",
+    "valor": 153.9,
+    "tipo": "imposto",
+    "chave": "iss",
+    "nome": "ISS"
+   },
+   {
+    "id": "t-iptu>c-prefeituras:iptu",
+    "de": "t-iptu",
+    "para": "c-prefeituras",
+    "valor": 80.4,
+    "tipo": "imposto",
+    "chave": "iptu",
+    "nome": "IPTU"
+   },
+   {
+    "id": "t-itbi>c-prefeituras:itbi",
+    "de": "t-itbi",
+    "para": "c-prefeituras",
+    "valor": 26.9,
+    "tipo": "imposto",
+    "chave": "itbi",
+    "nome": "ITBI"
+   },
+   {
+    "id": "t-ir>c-prefeituras:ir",
+    "de": "t-ir",
+    "para": "c-prefeituras",
+    "valor": 54.6,
+    "tipo": "imposto",
+    "chave": "ir",
+    "nome": "Imposto de renda"
+   },
+   {
+    "id": "t-taxas>c-prefeituras:taxas",
+    "de": "t-taxas",
+    "para": "c-prefeituras",
+    "valor": 37.7,
+    "tipo": "imposto",
+    "chave": "taxas",
+    "nome": "Taxas e iluminação pública"
+   },
+   {
+    "id": "c-uniao>f-estados:fpe",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 205.0,
+    "tipo": "obrigatorio",
+    "chave": "fpe",
+    "nome": "Fundo de Participação dos Estados (FPE)"
+   },
+   {
+    "id": "c-uniao>f-estados:ipi-exportacao",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 8.8,
+    "tipo": "obrigatorio",
+    "chave": "ipi-exportacao",
+    "nome": "IPI-exportação"
+   },
+   {
+    "id": "c-uniao>f-estados:royalties",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 35.2,
+    "tipo": "obrigatorio",
+    "chave": "royalties",
+    "nome": "Royalties"
+   },
+   {
+    "id": "c-uniao>f-estados:salario-educacao",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 8.0,
+    "tipo": "obrigatorio",
+    "chave": "salario-educacao",
+    "nome": "Salário-educação"
+   },
+   {
+    "id": "c-uniao>f-estados:fundeb-uniao",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 9.9,
+    "tipo": "obrigatorio",
+    "chave": "fundeb-uniao",
+    "nome": "Fundeb: a parte da União"
+   },
+   {
+    "id": "c-uniao>f-estados:outros-obrigatorios",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 6.7,
+    "tipo": "obrigatorio",
+    "chave": "outros-obrigatorios",
+    "nome": "Outros repasses obrigatórios"
+   },
+   {
+    "id": "c-uniao>f-estados:programas",
+    "de": "c-uniao",
+    "para": "f-estados",
+    "valor": 57.8,
+    "tipo": "programa",
+    "chave": "programas",
+    "nome": "Programas (SUS, escola, convênios, emendas)"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:fpm",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 239.6,
+    "tipo": "obrigatorio",
+    "chave": "fpm",
+    "nome": "Fundo de Participação dos Municípios (FPM)"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:itr",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 3.6,
+    "tipo": "obrigatorio",
+    "chave": "itr",
+    "nome": "Metade do ITR"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:royalties",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 35.0,
+    "tipo": "obrigatorio",
+    "chave": "royalties",
+    "nome": "Royalties"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:salario-educacao",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 13.3,
+    "tipo": "obrigatorio",
+    "chave": "salario-educacao",
+    "nome": "Salário-educação"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:fundeb-uniao",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 49.7,
+    "tipo": "obrigatorio",
+    "chave": "fundeb-uniao",
+    "nome": "Fundeb: a parte da União"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:outros-obrigatorios",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 0.8,
+    "tipo": "obrigatorio",
+    "chave": "outros-obrigatorios",
+    "nome": "Outros repasses obrigatórios"
+   },
+   {
+    "id": "c-uniao>f-prefeituras:programas",
+    "de": "c-uniao",
+    "para": "f-prefeituras",
+    "valor": 158.0,
+    "tipo": "programa",
+    "chave": "programas",
+    "nome": "Programas (SUS, escola, convênios, emendas)"
+   },
+   {
+    "id": "c-uniao>f-fundos:fundos",
+    "de": "c-uniao",
+    "para": "f-fundos",
+    "valor": 28.9,
+    "tipo": "obrigatorio",
+    "chave": "fundos",
+    "nome": "Fundos regionais (FNE, FNO, FCO)"
+   },
+   {
+    "id": "c-estados>f-prefeituras:cota-icms",
+    "de": "c-estados",
+    "para": "f-prefeituras",
+    "valor": 208.7,
+    "tipo": "obrigatorio",
+    "chave": "cota-icms",
+    "nome": "Um quarto do ICMS"
+   },
+   {
+    "id": "c-estados>f-prefeituras:cota-ipva",
+    "de": "c-estados",
+    "para": "f-prefeituras",
+    "valor": 45.8,
+    "tipo": "obrigatorio",
+    "chave": "cota-ipva",
+    "nome": "Metade do IPVA"
+   },
+   {
+    "id": "c-estados>f-prefeituras:cota-ipi",
+    "de": "c-estados",
+    "para": "f-prefeituras",
+    "valor": 6.3,
+    "tipo": "obrigatorio",
+    "chave": "cota-ipi",
+    "nome": "Parte do IPI-exportação e dos royalties do estado"
+   },
+   {
+    "id": "c-estados>f-prefeituras:fundeb",
+    "de": "c-estados",
+    "para": "f-prefeituras",
+    "valor": 78.4,
+    "tipo": "obrigatorio",
+    "chave": "fundeb",
+    "nome": "Fundeb: o que o estado põe a mais"
+   },
+   {
+    "id": "c-estados>f-prefeituras:programas",
+    "de": "c-estados",
+    "para": "f-prefeituras",
+    "valor": 47.2,
+    "tipo": "programa",
+    "chave": "programas",
+    "nome": "Programas (SUS, escola, convênios, emendas)"
+   },
+   {
+    "id": "c-uniao>f-uniao:fica",
+    "de": "c-uniao",
+    "para": "f-uniao",
+    "valor": 1884.6,
+    "tipo": "fica",
+    "chave": "fica",
+    "nome": "Fica com quem cobrou"
+   },
+   {
+    "id": "c-estados>f-estados:fica",
+    "de": "c-estados",
+    "para": "f-estados",
+    "valor": 738.7,
+    "tipo": "fica",
+    "chave": "fica",
+    "nome": "Fica com quem cobrou"
+   },
+   {
+    "id": "c-prefeituras>f-prefeituras:fica",
+    "de": "c-prefeituras",
+    "para": "f-prefeituras",
+    "valor": 353.5,
+    "tipo": "fica",
+    "chave": "fica",
+    "nome": "Fica com quem cobrou"
+   }
+  ],
+  "governos": {
+   "uniao": {
+    "cobra": 2744.9,
+    "repassa": 860.3,
+    "recebe": 0,
+    "fica": 1884.6
+   },
+   "estados": {
+    "cobra": 1125.1,
+    "repassa": 386.4,
+    "recebe": 331.4,
+    "fica": 1070.1
+   },
+   "prefeituras": {
+    "cobra": 353.5,
+    "repassa": 0,
+    "recebe": 886.4,
+    "fica": 1239.9
+   }
+  },
+  "programas": {
+   "c-uniao>f-estados": [
+    {
+     "nome": "Saúde (SUS)",
+     "valor": 37.8
+    },
+    {
+     "nome": "Outros (precatórios do antigo Fundef, segurança pública, cultura…)",
+     "valor": 13.1
+    },
+    {
+     "nome": "Convênios",
+     "valor": 4.2
+    },
+    {
+     "nome": "Educação (merenda, transporte escolar, dinheiro direto na escola)",
+     "valor": 2.1
+    },
+    {
+     "nome": "Emendas parlamentares sem destino definido (transferência especial)",
+     "valor": 0.4
+    },
+    {
+     "nome": "Assistência social",
+     "valor": 0.1
+    }
+   ],
+   "c-uniao>f-prefeituras": [
+    {
+     "nome": "Saúde (SUS)",
+     "valor": 127.1
+    },
+    {
+     "nome": "Convênios",
+     "valor": 8.8
+    },
+    {
+     "nome": "Educação (merenda, transporte escolar, dinheiro direto na escola)",
+     "valor": 6.3
+    },
+    {
+     "nome": "Outros (precatórios do antigo Fundef, segurança pública, cultura…)",
+     "valor": 6.2
+    },
+    {
+     "nome": "Emendas parlamentares sem destino definido (transferência especial)",
+     "valor": 5.8
+    },
+    {
+     "nome": "Assistência social",
+     "valor": 3.8
+    }
+   ],
+   "c-estados>f-prefeituras": [
+    {
+     "nome": "Saúde (SUS)",
+     "valor": 20.2
+    },
+    {
+     "nome": "Convênios",
+     "valor": 17.1
+    },
+    {
+     "nome": "Outros (precatórios do antigo Fundef, segurança pública, cultura…)",
+     "valor": 10.0
+    }
+   ]
+  },
+  "composicao": {
+   "outros-federais": [
+    {
+     "nome": "Salário-educação (das empresas, para a educação básica)",
+     "valor": 36.0
+    },
+    {
+     "nome": "ITR (imposto das terras rurais)",
+     "valor": 4.1
+    },
+    {
+     "nome": "CIDE dos combustíveis",
+     "valor": 3.3
+    },
+    {
+     "nome": "Outras receitas da Receita Federal (taxas, contribuições menores, multas)",
+     "valor": 44.7
+    }
+   ],
+   "taxas": [
+    {
+     "nome": "Taxas dos estados e do DF (licenças, fiscalização, cartórios, Justiça)",
+     "valor": 51.4
+    },
+    {
+     "nome": "Taxas das prefeituras (licenças, coleta de lixo)",
+     "valor": 21.0
+    },
+    {
+     "nome": "Contribuição de iluminação pública (na conta de luz)",
+     "valor": 17.1
+    }
+   ],
+   "cofins": [
+    {
+     "nome": "Cofins",
+     "valor": 391.5
+    },
+    {
+     "nome": "PIS/Pasep",
+     "valor": 105.9
+    }
+   ],
+   "ir": [
+    {
+     "nome": "Pessoas físicas (declaração anual)",
+     "valor": 78.1
+    },
+    {
+     "nome": "Empresas",
+     "valor": 294.2
+    },
+    {
+     "nome": "Descontado na fonte (salários, aplicações, remessas)",
+     "valor": 495.0
+    },
+    {
+     "nome": "Descontado dos servidores dos estados (fica com eles)",
+     "valor": 90.6
+    },
+    {
+     "nome": "Descontado dos servidores das prefeituras (fica com elas)",
+     "valor": 54.6
+    }
+   ],
+   "iptu": [
+    {
+     "nome": "IPTU das prefeituras",
+     "valor": 80.4
+    },
+    {
+     "nome": "IPTU e ITBI do Distrito Federal",
+     "valor": 1.9
+    }
+   ]
+  },
+  "fundeb": {
+   "por_uf": {
+    "11": {
+     "estado_poe": 2.48,
+     "estado_tira": 1.73,
+     "prefeituras_poem": 0.84,
+     "prefeituras_tiram": 1.6
+    },
+    "12": {
+     "estado_poe": 1.89,
+     "estado_tira": 1.37,
+     "prefeituras_poem": 0.32,
+     "prefeituras_tiram": 0.86
+    },
+    "13": {
+     "estado_poe": 4.1,
+     "estado_tira": 2.29,
+     "prefeituras_poem": 1.72,
+     "prefeituras_tiram": 3.51
+    },
+    "14": {
+     "estado_poe": 1.54,
+     "estado_tira": 0.9,
+     "prefeituras_poem": 0.34,
+     "prefeituras_tiram": 0.98
+    },
+    "15": {
+     "estado_poe": 6.55,
+     "estado_tira": 2.58,
+     "prefeituras_poem": 2.89,
+     "prefeituras_tiram": 6.89
+    },
+    "16": {
+     "estado_poe": 1.61,
+     "estado_tira": 1.09,
+     "prefeituras_poem": 0.27,
+     "prefeituras_tiram": 0.77
+    },
+    "17": {
+     "estado_poe": 2.6,
+     "estado_tira": 1.47,
+     "prefeituras_poem": 0.94,
+     "prefeituras_tiram": 2.11
+    },
+    "21": {
+     "estado_poe": 5.41,
+     "estado_tira": 1.77,
+     "prefeituras_poem": 2.84,
+     "prefeituras_tiram": 6.43
+    },
+    "22": {
+     "estado_poe": 3.08,
+     "estado_tira": 1.48,
+     "prefeituras_poem": 1.6,
+     "prefeituras_tiram": 3.2
+    },
+    "23": {
+     "estado_poe": 6.44,
+     "estado_tira": 2.43,
+     "prefeituras_poem": 3.41,
+     "prefeituras_tiram": 7.4
+    },
+    "24": {
+     "estado_poe": 3.18,
+     "estado_tira": 1.6,
+     "prefeituras_poem": 1.57,
+     "prefeituras_tiram": 3.12
+    },
+    "25": {
+     "estado_poe": 3.59,
+     "estado_tira": 1.7,
+     "prefeituras_poem": 1.95,
+     "prefeituras_tiram": 3.89
+    },
+    "26": {
+     "estado_poe": 7.25,
+     "estado_tira": 3.82,
+     "prefeituras_poem": 3.68,
+     "prefeituras_tiram": 7.08
+    },
+    "27": {
+     "estado_poe": 3.24,
+     "estado_tira": 1.26,
+     "prefeituras_poem": 1.48,
+     "prefeituras_tiram": 3.53
+    },
+    "28": {
+     "estado_poe": 2.68,
+     "estado_tira": 1.33,
+     "prefeituras_poem": 1.0,
+     "prefeituras_tiram": 2.38
+    },
+    "29": {
+     "estado_poe": 10.54,
+     "estado_tira": 4.46,
+     "prefeituras_poem": 6.21,
+     "prefeituras_tiram": 12.52
+    },
+    "31": {
+     "estado_poe": 17.08,
+     "estado_tira": 12.58,
+     "prefeituras_poem": 11.24,
+     "prefeituras_tiram": 16.01
+    },
+    "32": {
+     "estado_poe": 4.34,
+     "estado_tira": 2.1,
+     "prefeituras_poem": 2.05,
+     "prefeituras_tiram": 4.35
+    },
+    "33": {
+     "estado_poe": 11.69,
+     "estado_tira": 4.21,
+     "prefeituras_poem": 4.77,
+     "prefeituras_tiram": 12.11
+    },
+    "35": {
+     "estado_poe": 41.12,
+     "estado_tira": 27.63,
+     "prefeituras_poem": 20.86,
+     "prefeituras_tiram": 34.17
+    },
+    "41": {
+     "estado_poe": 10.47,
+     "estado_tira": 7.96,
+     "prefeituras_poem": 6.42,
+     "prefeituras_tiram": 8.9
+    },
+    "42": {
+     "estado_poe": 8.16,
+     "estado_tira": 4.68,
+     "prefeituras_poem": 4.44,
+     "prefeituras_tiram": 7.94
+    },
+    "43": {
+     "estado_poe": 9.95,
+     "estado_tira": 6.02,
+     "prefeituras_poem": 6.13,
+     "prefeituras_tiram": 10.01
+    },
+    "50": {
+     "estado_poe": 3.53,
+     "estado_tira": 1.92,
+     "prefeituras_poem": 1.74,
+     "prefeituras_tiram": 3.35
+    },
+    "51": {
+     "estado_poe": 5.12,
+     "estado_tira": 3.26,
+     "prefeituras_poem": 2.37,
+     "prefeituras_tiram": 4.29
+    },
+    "52": {
+     "estado_poe": 6.32,
+     "estado_tira": 3.95,
+     "prefeituras_poem": 3.42,
+     "prefeituras_tiram": 5.78
+    },
+    "53": {
+     "estado_poe": 3.38,
+     "estado_tira": 3.38,
+     "prefeituras_poem": 0.0,
+     "prefeituras_tiram": 0.0
+    }
+   },
+   "estados_poem": 187.3,
+   "estados_tiram": 109.0,
+   "prefeituras_poem": 94.5,
+   "prefeituras_tiram": 173.2,
+   "deducao_estados": {
+    "icms": 131.0,
+    "ipva": 9.6,
+    "itcmd": 4.0,
+    "fpe": 41.0,
+    "ipi": 1.3
+   }
+  },
+  "conferencia": [
+   {
+    "nome": "FPE, FPM e IPI-exportação",
+    "lado_manda": "Tesouro (RTN 2.1)",
+    "manda": 454.7,
+    "recebe": 453.4
+   },
+   {
+    "nome": "Salário-educação",
+    "lado_manda": "Tesouro (RTN 2.3)",
+    "manda": 21.4,
+    "recebe": 21.3
+   },
+   {
+    "nome": "Fundeb: a parte da União",
+    "lado_manda": "Tesouro (RTN 4.3.10)",
+    "manda": 59.7,
+    "recebe": 59.6
+   },
+   {
+    "nome": "Royalties",
+    "lado_manda": "Tesouro (RTN 2.4)",
+    "manda": 70.2,
+    "recebe": 41.9
+   },
+   {
+    "nome": "Royalties, com o que o Rio lança como receita própria",
+    "lado_manda": "Tesouro (RTN 2.4)",
+    "manda": 70.2,
+    "recebe": 68.2
+   },
+   {
+    "nome": "Um quarto do ICMS",
+    "lado_manda": "25% do ICMS dos estados (sem o DF)",
+    "manda": 209.1,
+    "recebe": 208.7
+   },
+   {
+    "nome": "Metade do IPVA",
+    "lado_manda": "50% do IPVA dos estados (sem o DF)",
+    "manda": 46.0,
+    "recebe": 45.8
+   },
+   {
+    "nome": "Fundeb: o que entra e o que sai do fundo",
+    "lado_manda": "estados e prefeituras põem",
+    "manda": 281.8,
+    "recebe": 282.2
+   }
+  ],
+  "deixa": {
+   "uniao": {
+    "total": 569.2,
+    "ano": 2025,
+    "estimativa": "projeção das bases efetivas de 2023",
+    "fonte": "Receita Federal, Demonstrativo dos Gastos Tributários (bases efetivas 2023, série 2021 a 2026)",
+    "url": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/relatorios/renuncia/gastos-tributarios-bases-efetivas/dgt-bases-efetivas-2023-serie-2021-a-2026-quadros.xlsx",
+    "pagina": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/relatorios/renuncia/gastos-tributarios-bases-efetivas",
+    "por_imposto": {
+     "ir": 230.1,
+     "cofins": 155.8,
+     "inss": 98.4,
+     "csll": 33.9,
+     "ipi": 31.0,
+     "iof": 10.9,
+     "importacao": 7.5,
+     "outros-federais": 1.8
+    },
+    "itens": [
+     {
+      "nome": "Simples Nacional (impostos menores para pequenas empresas)",
+      "valor": 121.4
+     },
+     {
+      "nome": "Cesta básica",
+      "valor": 42.2
+     },
+     {
+      "nome": "Deduções de despesas médicas no imposto de renda",
+      "valor": 32.3
+     },
+     {
+      "nome": "Zona Franca de Manaus",
+      "valor": 29.0
+     },
+     {
+      "nome": "Aposentadoria de quem tem doença grave (sem imposto de renda)",
+      "valor": 27.2
+     },
+     {
+      "nome": "Entidades filantrópicas (previdência)",
+      "valor": 22.7
+     },
+     {
+      "nome": "Exportação da produção rural",
+      "valor": 17.9
+     },
+     {
+      "nome": "Parte isenta da aposentadoria depois dos 65 anos",
+      "valor": 17.9
+     },
+     {
+      "nome": "Plano de saúde que a empresa paga ao empregado",
+      "valor": 17.5
+     },
+     {
+      "nome": "Desoneração da folha de salários",
+      "valor": 14.3
+     }
+    ],
+    "itens_por_imposto": {
+     "importacao": [
+      {
+       "nome": "Zona Franca de Manaus",
+       "valor": 5.8
+      },
+      {
+       "nome": "Embarcações e Aeronaves",
+       "valor": 1.4
+      }
+     ],
+     "ir": [
+      {
+       "nome": "Deduções de despesas médicas no imposto de renda",
+       "valor": 32.3
+      },
+      {
+       "nome": "Simples Nacional (impostos menores para pequenas empresas)",
+       "valor": 31.0
+      },
+      {
+       "nome": "Aposentadoria de quem tem doença grave (sem imposto de renda)",
+       "valor": 27.2
+      },
+      {
+       "nome": "Parte isenta da aposentadoria depois dos 65 anos",
+       "valor": 17.9
+      },
+      {
+       "nome": "SUDENE",
+       "valor": 13.9
+      }
+     ],
+     "ipi": [
+      {
+       "nome": "Zona Franca de Manaus",
+       "valor": 23.2
+      },
+      {
+       "nome": "Simples Nacional (impostos menores para pequenas empresas)",
+       "valor": 2.3
+      },
+      {
+       "nome": "Setor Automotivo",
+       "valor": 2.3
+      },
+      {
+       "nome": "Automóveis - Pessoas Portadoras de Deficiência",
+       "valor": 1.4
+      },
+      {
+       "nome": "Embarcações e Aeronaves",
+       "valor": 0.8
+      }
+     ],
+     "iof": [
+      {
+       "nome": "Financiamentos Habitacionais",
+       "valor": 7.3
+      },
+      {
+       "nome": "Fundos Constitucionais",
+       "valor": 2.0
+      },
+      {
+       "nome": "Seguro Rural",
+       "valor": 0.8
+      }
+     ],
+     "cofins": [
+      {
+       "nome": "Simples Nacional (impostos menores para pequenas empresas)",
+       "valor": 52.2
+      },
+      {
+       "nome": "Cesta básica",
+       "valor": 42.2
+      },
+      {
+       "nome": "Produtos Químicos e Farmacêuticos",
+       "valor": 11.4
+      },
+      {
+       "nome": "Medicamentos",
+       "valor": 9.5
+      },
+      {
+       "nome": "Agricultura e Agroindústria - Defensivos agrícolas",
+       "valor": 6.9
+      }
+     ],
+     "csll": [
+      {
+       "nome": "Simples Nacional (impostos menores para pequenas empresas)",
+       "valor": 14.3
+      },
+      {
+       "nome": "Plano de saúde que a empresa paga ao empregado",
+       "valor": 4.6
+      },
+      {
+       "nome": "Programa MOVER",
+       "valor": 3.9
+      },
+      {
+       "nome": "Inovação Tecnológica",
+       "valor": 2.6
+      },
+      {
+       "nome": "Entidades sem Fins Lucrativos - Educação",
+       "valor": 1.8
+      }
+     ],
+     "outros-federais": [
+      {
+       "nome": "Mercadorias Norte e Nordeste",
+       "valor": 1.1
+      },
+      {
+       "nome": "Amazônia Ocidental",
+       "valor": 0.6
+      }
+     ],
+     "inss": [
+      {
+       "nome": "Entidades filantrópicas (previdência)",
+       "valor": 21.6
+      },
+      {
+       "nome": "Simples Nacional (impostos menores para pequenas empresas)",
+       "valor": 21.6
+      },
+      {
+       "nome": "Exportação da produção rural",
+       "valor": 17.9
+      },
+      {
+       "nome": "Desoneração da folha de salários",
+       "valor": 14.3
+      },
+      {
+       "nome": "MEI - Microempreendedor Individual",
+       "valor": 10.4
+      }
+     ]
+    },
+    "serie": [
+     {
+      "ano": 2021,
+      "valor": 420.8,
+      "efetivo": true,
+      "pib": 4.67
+     },
+     {
+      "ano": 2022,
+      "valor": 492.5,
+      "efetivo": true,
+      "pib": 4.89
+     },
+     {
+      "ano": 2023,
+      "valor": 534.0,
+      "efetivo": true,
+      "pib": 4.88
+     },
+     {
+      "ano": 2024,
+      "valor": 546.8,
+      "efetivo": false,
+      "pib": 4.64
+     },
+     {
+      "ano": 2025,
+      "valor": 569.2,
+      "efetivo": false,
+      "pib": 4.47
+     },
+     {
+      "ano": 2026,
+      "valor": 590.2,
+      "efetivo": false,
+      "pib": 4.34
+     }
+    ]
+   },
+   "estados": {
+    "total": 258.3,
+    "ano_referencia": 2025,
+    "sem": [
+     "PR",
+     "MA"
+    ],
+    "em_2024": 258.9,
+    "fonte": "Tesouro Nacional, Boletim de Finanças dos Entes Subnacionais 2025 (projeção dos estados)",
+    "url": "https://www.tesourotransparente.gov.br/publicacoes/boletim-de-financas-dos-entes-subnacionais",
+    "serie": [
+     {
+      "ano": 2023,
+      "valor": 218.1,
+      "efetivo": true
+     },
+     {
+      "ano": 2024,
+      "valor": 259.0,
+      "efetivo": true
+     },
+     {
+      "ano": 2025,
+      "valor": 258.3,
+      "efetivo": false
+     },
+     {
+      "ano": 2026,
+      "valor": 283.2,
+      "efetivo": false
+     }
+    ]
+   }
+  }
+ },
+ "gastos_2025": {
+  "fonte": "SICONFI/Tesouro Nacional, DCA 2025 (Anexo I-E, despesa empenhada por função; Anexo I-C, receitas de transferência do SUS e do FNDE) da União, dos estados e das prefeituras; Portal da Transparência (inativos e pensões militares, em pipeline/referencia/defesa.json)",
+  "itens": {
+   "inss": 991.3,
+   "servidores": 475.8,
+   "bpc": 121.6,
+   "bolsa_familia": 158.2,
+   "trabalho": 90.1,
+   "sus": 594.2,
+   "infantil": 101.8,
+   "fundamental": 279.8,
+   "medio": 78.1,
+   "superior": 68.3,
+   "sem_nivel": 119.4
+  },
+  "partes": {
+   "saude_por_governo": {
+    "uniao": 238.6,
+    "estados": 207.8,
+    "prefeituras": 335.0
+   },
+   "seguranca_por_governo": {
+    "uniao": 16.6,
+    "estados": 140.1,
+    "prefeituras": 14.0
+   },
+   "saneamento_por_governo": {
+    "uniao": 0.8,
+    "estados": 5.1,
+    "prefeituras": 28.3
+   },
+   "estradas_por_governo": {
+    "uniao": 12.6,
+    "estados": 39.7,
+    "prefeituras": 14.9
+   },
+   "sus_da_uniao": 164.3,
+   "sus_do_estado": 23.0,
+   "fnde_sem_salario_educacao": 8.3,
+   "servidores_por_governo": {
+    "uniao": 104.6,
+    "estados": 216.9,
+    "prefeituras": 91.7
+   },
+   "militares": 62.6,
+   "educacao_total": 796.2,
+   "educacao_sem_nivel_fora": 148.8,
+   "entes_com_dca": {
+    "estados": 27,
+    "prefeituras": 5510
+   }
+  }
+ },
+ "obras": {
+  "ubs_i": {
+   "fonte": "https://www.gov.br/saude/pt-br/assuntos/novo-pac-saude/unidades-basicas-de-saude/faq-ubs/analise-habilitacao-e-selecao-das-propostas/valores-para-construcao-de-nova-ubs",
+   "por_regiao": {
+    "norte": 1887023,
+    "nordeste": 1816494,
+    "sudeste": 2012825,
+    "sul": 2026110,
+    "centro_oeste": 1881388
+   },
+   "media": 1924768
+  },
+  "creche_tipo_2": {
+   "fonte": "https://www.gov.br/fnde/pt-br/assuntos/noticias/novo-pac-para-educacao-videoconferencia-esclarece-detalhes-sobre-creches-e-transporte-escolar",
+   "valor": 3500000,
+   "criancas": 188
+  },
+  "obras_paradas": {
+   "fonte": "TCU, Painel de Obras Paralisadas (paineis.tcu.gov.br/obrasparalisadas), tabela de dados",
+   "data_base": "2026-04",
+   "obras": 4215,
+   "falta": 8207070264
+  }
+ }
+}

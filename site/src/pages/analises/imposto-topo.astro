@@ -1,0 +1,792 @@
+---
+/**
+ * Análise: o sistema de impostos favorece alguma classe social? Os números vêm de lib/analise-topo.ts
+ * (analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo` a partir dos Grandes Números do
+ * IRPF da Receita Federal, da POF 2024-2025 do IBGE e do caminho dos impostos de 2025; a parte "de onde vem o dinheiro público"
+ * está provada em Lean em analises/imposto-topo/QuemFinancia.lean). Método, limites e como refazer:
+ * analises/imposto-topo/README.md. O texto separa o que a
+ * lei diz, o que a Receita mostra e o que os dados mostram; os artigos citados foram conferidos no texto do Planalto.
+ */
+import Base from "../../layouts/Base.astro";
+import { ANALISES, dataPorExtenso } from "../../lib/analises";
+import { TOPO as d, QF, VOLTA, PROG } from "../../lib/analise-topo";
+
+const analise = ANALISES.find((a) => a.slug === "imposto-topo")!;
+const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
+---
+
+<Base title={`${analise.titulo} · Orçamento Brasileiro`} description={`${analise.resposta} ${analise.resumo}`}>
+  <div class="wrap analise">
+    <p class="caminho">
+      <a href="/analises">← Análises</a>
+      <span>{dataPorExtenso(analise.data)}</span>
+      <span>{analise.temas.join(" · ")}</span>
+    </p>
+
+    <div class="colunas">
+      <article>
+        <h1>{analise.titulo}</h1>
+
+        <div class="resposta">
+          <p class="rotulo">Resposta curta</p>
+          <p>{analise.resposta}</p>
+        </div>
+
+        <p class="texto abre">
+          Juntamos duas fontes. A Receita Federal publica um resumo das declarações de imposto de renda: quantas pessoas
+          declararam em cada faixa de renda, quanto receberam e quanto imposto devem. Lemos as {d.declarantes} sobre{" "}
+          {d.ano}, que somam {d.rendaTri} de renda e {d.impostoBi} de imposto devido, até as {d.topo.pessoas} pessoas que
+          recebem em média {d.topo.media} por mês. O IBGE pergunta às famílias o que elas compram, e com isso dá para medir
+          o imposto embutido no preço, que a declaração não mostra.
+        </p>
+
+        <section class="cartoes" aria-label="Os números principais">
+          <div class="cartao">
+            <h2>De cada R$ 100 que recebem, quanto entregam em impostos?</h2>
+            <dl>
+              <dt class="num">{d.pof.pobre}</dt>
+              <dd>a <strong>família mais pobre</strong>, somando todos os impostos</dd>
+              <dt class="num fraco">{d.pof.topoSem}</dt>
+              <dd>no máximo, quem ganha <strong>{d.topo.faixa}</strong> por mês, sem contar a empresa</dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>Com a mesma renda, quanto cada um paga de imposto de renda?</h2>
+            <dl>
+              <dt class="num">{d.mesma.sem}</dt>
+              <dd>quem ganha {d.mesma.faixa} e <strong>não recebe lucro de empresa</strong></dd>
+              <dt class="num fraco">{d.mesma.com}</dt>
+              <dd>quem ganha o mesmo e <strong>recebe lucro de empresa</strong></dd>
+            </dl>
+          </div>
+          <div class="cartao">
+            <h2>De cada R$ 100 que recebem, quanto pagam de imposto de renda?</h2>
+            <dl>
+              <dt class="num">{d.pico.ir}</dt>
+              <dd>quem ganha <strong>{d.pico.faixa}</strong> por mês</dd>
+              <dt class="num fraco">{d.topo.ir}</dt>
+              <dd>quem ganha <strong>{d.topo.faixa}</strong> por mês</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="parte">
+          <h2>Faixa por faixa</h2>
+          <p class="texto">
+            O imposto sobe com a renda até quem ganha {d.pico.faixa} por mês: de cada R$ 100, {d.pico.ir}. Daí para cima,
+            cai. Quem recebe {d.topo.faixa} paga {d.topo.ir}, menos que quem ganha de R$ 7 mil a R$ 10 mil.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 recebidos em {d.ano}, quanto foi de imposto de renda, por renda mensal</figcaption>
+            <div class="linhas" role="img" aria-label={d.faixas.map((f) => `${f.faixa}: ${f.ir}`).join("; ")}>
+              {d.faixas.map((f) => (
+                <div class:list={["lin", { destaque: f.destaque }]}>
+                  <span class="nome">{f.faixa}<small>{f.pessoas}</small></span>
+                  <span class="tr"><i class="ir" style={largura(f.largura)}></i></span>
+                  <span class="val num">{f.ir}</span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              Renda mensal = tudo o que a pessoa declarou no ano, dividido por 12: salário, aluguel, aplicações, lucro de
+              empresa, aposentadoria, herança. As faixas são as da Receita, em salários mínimos de {d.ano} ({d.sm}). A faixa
+              de baixo junta quem quase não teve renda no ano, como quem declara só porque tem bens: ela não diz nada sobre
+              pobreza.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Por que cai: a parte que não paga imposto</h2>
+          <p class="texto">
+            Parte da renda é isenta: não paga imposto de renda na pessoa. Quanto mais alto na escada, maior essa parte. Quem
+            ganha {d.pico.faixa} tem {d.pico.isento} isentos de cada R$ 100. No topo, {d.topo.isento}. O que mais pesa é o
+            lucro que a empresa paga ao dono: {d.topo.dividendos} de cada R$ 100 no topo.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 recebidos, quanto é isento de imposto de renda</figcaption>
+            <p class="legenda">
+              <span><i class="dv"></i>lucro de empresa pago ao dono</span>
+              <span><i class="ou"></i>outros isentos (indenizações, poupança, herança, aposentadoria com doença grave…)</span>
+              <span><i class="tb"></i>paga imposto</span>
+            </p>
+            <div class="linhas" role="img" aria-label={d.faixas.map((f) => `${f.faixa}: ${f.isento} isentos, ${f.dividendos} de lucro de empresa`).join("; ")}>
+              {d.faixas.map((f) => (
+                <div class:list={["lin", { destaque: f.destaque }]}>
+                  <span class="nome">{f.faixa}</span>
+                  <span class="tr"><i class="dv" style={largura(f.larguraDiv)}></i><i class="ou" style={largura(f.larguraOutros)}></i></span>
+                  <span class="val num">{f.isento}</span>
+                </div>
+              ))}
+            </div>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Mesma renda, com e sem lucro de empresa</h2>
+          <p class="texto">
+            Pegue duas pessoas que ganham {d.mesma.faixa} por mês. Uma vive de salário, aposentadoria ou aluguel. A outra
+            recebe parte da renda como lucro da própria empresa. De cada R$ 100, a primeira paga {d.mesma.sem} de imposto de renda; a segunda,{" "}
+            {d.mesma.com}. A diferença aparece em todas as faixas. No topo, {d.mesma.topoSem} contra {d.mesma.topoCom}.
+          </p>
+          <figure>
+            <figcaption>De cada R$ 100 recebidos, quanto foi de imposto de renda</figcaption>
+            <p class="legenda">
+              <span><i class="sem"></i>quem não recebeu lucro de empresa</span>
+              <span><i class="com"></i>quem recebeu</span>
+            </p>
+            <div class="linhas" role="img" aria-label={d.mesma.linhas.map((m) => `${m.faixa}: ${m.sem} sem lucro de empresa e ${m.com} com`).join("; ")}>
+              {d.mesma.linhas.map((m) => (
+                <div class="par">
+                  <span class="nome">{m.faixa}</span>
+                  <span class="tr"><i class="sem" style={largura(m.lSem)}></i></span>
+                  <span class="val num">{m.sem}</span>
+                  <span class="tr"><i class="com" style={largura(m.lCom)}></i></span>
+                  <span class="val num leve">{m.com}</span>
+                </div>
+              ))}
+            </div>
+            <p class="nota">
+              "Lucro de empresa" inclui a retirada do sócio de microempresa, que a Receita soma junto. Mostramos as faixas a partir de
+              R$ 14 mil por mês, onde o lucro de empresa pesa mais.
+            </p>
+          </figure>
+        </section>
+
+        <section class="parte">
+          <h2>Por tipo de trabalho</h2>
+          <p class="texto">
+            Na declaração, cada pessoa diz que tipo de trabalho tem. De cada R$ 100, o empregado de empresa privada paga{" "}
+            {d.natureza.empregado} de imposto de renda; o servidor federal, {d.natureza.federal}; o dono de empresa,{" "}
+            {d.natureza.dono}, porque {d.natureza.donoIsento} da renda dele são isentos.
+          </p>
+          <div class="tabela" role="table" aria-label="Imposto de renda por tipo de trabalho">
+            <div class="tl cab" role="row">
+              <span role="columnheader">Tipo de trabalho</span>
+              <span role="columnheader">Renda média por mês</span>
+              <span role="columnheader">Imposto de cada R$ 100</span>
+              <span role="columnheader">Isento de cada R$ 100</span>
+            </div>
+            {d.natureza.linhas.map((x) => (
+              <div class="tl" role="row">
+                <span role="cell" class="nome">{x.nome}<small>{x.pessoas}</small></span>
+                <span role="cell" class="num">{x.media}</span>
+                <span role="cell" class="num forte">{x.ir}</span>
+                <span role="cell" class="num">{x.isento}</span>
+              </div>
+            ))}
+          </div>
+          <p class="nota">
+            Todos os tipos com mais de 100 mil declarações, do que mais paga para o que menos paga. Homens e mulheres pagam
+            quase o mesmo: {d.sexo.homens} e {d.sexo.mulheres} de cada R$ 100, com renda média de {d.sexo.homensMedia} e{" "}
+            {d.sexo.mulheresMedia} por mês.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>As profissões com maior renda média</h2>
+          <p class="texto">
+            Entre as {d.ocupacoes.quantas} profissões com pelo menos {d.ocupacoes.minimo} declarações, as {d.ocupacoes.mostradas}{" "}
+            com maior renda média. Médicos, advogados e donos de empresa recebem boa parte como lucro de empresa e pagam menos.
+            {d.ocupacoes.juizes && (
+              <> Juízes têm {d.ocupacoes.juizes.isento} isentos de cada R$ 100, quase nada de lucro de empresa; a tabela da
+              Receita não diz de que tipo é o resto.</>
+            )}
+          </p>
+          <div class="tabela" role="table" aria-label="Imposto de renda nas profissões com maior renda média">
+            <div class="tl cab cinco" role="row">
+              <span role="columnheader">Profissão</span>
+              <span role="columnheader">Renda média por mês</span>
+              <span role="columnheader">Imposto de cada R$ 100</span>
+              <span role="columnheader">Isento de cada R$ 100</span>
+              <span role="columnheader">Lucro de empresa de cada R$ 100</span>
+            </div>
+            {d.ocupacoes.linhas.map((x) => (
+              <div class="tl cinco" role="row">
+                <span role="cell" class="nome">{x.nome}<small>{x.pessoas}</small></span>
+                <span role="cell" class="num">{x.media}</span>
+                <span role="cell" class="num forte">{x.ir}</span>
+                <span role="cell" class="num">{x.isento}</span>
+                <span role="cell" class="num">{x.dividendos}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="caixa">
+          <h2>E a empresa? Ela já pagou antes</h2>
+          <p>
+            O lucro que chega ao dono já pagou imposto na empresa. Quanto, a Receita não publica por faixa de renda. Por isso
+            fizemos a conta em dois casos.
+          </p>
+          <p>
+            <strong>Se a empresa pagou {d.empresa.baixo} do lucro</strong>, somando tudo, o topo entrega {d.topo.empresa15} de
+            cada R$ 100 e quem ganha {d.pico.faixa}, {d.picoEmpresa15}.
+          </p>
+          <p>
+            <strong>Se toda empresa tivesse pago {d.empresa.maximo}</strong>, o máximo que uma empresa grande paga, o topo
+            entregaria {d.topo.empresa34} e quem ganha {d.pico.faixa}, {d.picoEmpresa34}. Mesmo assim, o topo não passa.
+          </p>
+          <p class="nota">
+            Empresas no Simples e no lucro presumido, a maioria das pequenas e médias, pagam bem menos que {d.empresa.maximo}.
+            "Somando tudo" = imposto de renda, INSS e o imposto da empresa.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Somando o imposto no consumo</h2>
+          <p class="texto">
+            Todo mundo também paga imposto embutido no preço do que compra. A declaração não mostra isso. A pesquisa de gastos
+            das famílias do IBGE mostra, mas só até as famílias com renda média de {d.pof.rendaCima} por mês: elas entregam{" "}
+            {d.pof.consumo} de cada R$ 100 em imposto no consumo. Quem recebe {d.topo.media} por mês não gasta tudo, então a
+            parte dele é menor que essa.
+          </p>
+          <div class="quadros tres">
+            <div class="quadro"><strong class="grande num">{d.pof.pobre}</strong><span>de cada R$ 100 entrega a <strong>família mais pobre</strong>, somando todos os impostos (IBGE)</span></div>
+            <div class="quadro verde"><strong class="grande num">{d.pof.topoSem}</strong><span>no máximo, entrega o <strong>topo</strong>, sem contar a empresa</span></div>
+            <div class="quadro amarelo"><strong class="grande num">{d.pof.topo15}</strong><span>no máximo, se a empresa pagou {d.empresa.baixo} do lucro</span></div>
+          </div>
+          <p class="nota">
+            Só no caso em que toda empresa do topo pagou {d.empresa.maximo} do lucro ele passaria do mais pobre:{" "}
+            {d.pof.topo34}. A família mais pobre é a com renda de até {d.pof.ateMaisPobre} por mês na pesquisa do IBGE de
+            2024–2025.
+          </p>
+        </section>
+
+        <section class="parte" id="de-onde-vem">
+          <h2>De onde vem o dinheiro público?</h2>
+          <p class="texto">
+            Até aqui, a pergunta foi quanto cada um entrega do que recebe. Agora, a outra ponta: dos {QF.total} que União,
+            estados e prefeituras arrecadaram em 2025, quanto saiu de cada grupo de famílias? Seguimos cada imposto até a
+            família de onde ele saiu, com a pesquisa de gastos das famílias do IBGE de 2024–2025 e as declarações da Receita.
+            É só a ida: esse dinheiro volta para as famílias como posto de saúde, escola, aposentadoria e Bolsa Família.
+            Quanto volta para cada grupo é outra conta.
+          </p>
+          <p class="texto">
+            Um imposto não tem dono certo: o que as empresas pagam sobre o lucro. Ele pode sair do bolso dos donos, que
+            ficam com menos lucro, ou de quem compra, se a empresa sobe o preço para cobrir o imposto. Ninguém sabe ao
+            certo quanto vai para cada lado. Por isso as barras de imposto são duas, uma para cada jeito.
+          </p>
+          <figure>
+            <figcaption>Os grupos de famílias, pela renda da família por mês</figcaption>
+            <p class="legenda">
+              <span><i class="g-base"></i>{QF.grupos.base.nome}: {QF.grupos.base.renda}</span>
+              <span><i class="g-meio"></i>{QF.grupos.meio.nome}: {QF.grupos.meio.renda}</span>
+              <span><i class="g-alto"></i>{QF.grupos.alto.nome}: {QF.grupos.alto.renda}</span>
+              <span><i class="g-royalties"></i>royalties do petróleo e da mineração</span>
+            </p>
+            <div class="pilhas">
+              {QF.barras.map((b) => (
+                <div class="pilha" role="img" aria-label={`${b.nome}, ${b.nota}: ${b.partes.filter((x) => x.v > 0).map((x) => `${x.g} ${x.txt}`).join(", ")}`}>
+                  <span class="nome">{b.nome}<small>{b.nota}</small></span>
+                  <span class="tr">{b.partes.map((x) => x.v > 0 && <i class={`g-${x.g}`} style={largura(x.v)}></i>)}</span>
+                  <span class="valores">
+                    {b.partes.map((x) => x.v > 0 && <span><i class={`g-${x.g}`}></i>{x.txt}</span>)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </figure>
+          <p class="texto">
+            <strong>O grosso vem do meio.</strong> As {QF.grupos.meio.familias} de cada 100 famílias com renda{" "}
+            {QF.grupos.meio.renda} por mês entregam {QF.meio} de cada R$ 100. A base, {QF.grupos.base.familias} de cada 100
+            famílias, entrega {QF.base}. O alto, {QF.grupos.alto.familias} de cada 100, entrega {QF.alto}: por família,{" "}
+            {QF.vezes} vezes o que entrega uma família da base.
+          </p>
+          <p class="texto">
+            A saúde e a escola são pagas por cada governo com o dinheiro que fica com ele, depois dos repasses: o FPM e a
+            parte do ICMS que vão às prefeituras, o Fundeb, o dinheiro do SUS. A mistura quase não muda.
+          </p>
+          <div class="tabela" role="table" aria-label="De cada R$ 100 de cada governo, quanto saiu de cada grupo de famílias">
+            <div class="tl gov cab" role="row">
+              <span role="columnheader">Quem gasta (dinheiro depois dos repasses)</span>
+              <span role="columnheader">Base</span>
+              <span role="columnheader">Meio</span>
+              <span role="columnheader">Alto</span>
+            </div>
+            {QF.governos.map((g) => (
+              <div class="tl gov" role="row">
+                <span role="cell" class="nome">{g.nome}, {g.bi}<small>{g.paga}</small></span>
+                <span role="cell" class="num">{g.base}</span>
+                <span role="cell" class="num forte">{g.meio}</span>
+                <span role="cell" class="num">{g.alto}</span>
+              </div>
+            ))}
+          </div>
+          <div class="voz">
+            <p class="rotulo">A lei diz</p>
+            <p class="texto pequeno">
+              Quem deve o imposto sobre o lucro é a empresa. A lei que manda mostrar na nota o imposto embutido no preço
+              (Lei 12.741/2012, art. 1º, § 5º) lista ICMS, ISS, IPI, IOF, PIS, Cofins e Cide; o imposto de renda e a CSLL
+              da empresa foram vetados da lista.
+            </p>
+          </div>
+          <div class="voz">
+            <p class="rotulo">Os dados mostram</p>
+            <p class="texto pequeno">
+              Quanto desse imposto sai, no fim, do dono, de quem compra ou de quem trabalha, nem a lei nem os dados dizem.
+              Por isso cada número aqui vem em dois casos: com o imposto da empresa tirado do lucro do dono e com ele
+              embutido no preço. O menor e o maior são os dois casos.
+            </p>
+          </div>
+          <p class="nota">
+            Cada imposto foi repartido entre as famílias por uma regra: o imposto no preço, pelo que cada família compra; o
+            INSS, pelo que ela paga; o imposto de renda e o lucro de empresa, pelas declarações da Receita; IPTU, IPVA e
+            taxas, pela renda. A Receita conta pessoas, e o IBGE, famílias: os microdados do IBGE dizem em que família mora
+            quem tem cada renda. Sem essa correção, o alto daria {QF.semMoradia}. A conta está provada, número por número,
+            num programa de computador que confere matemática (Lean); o passo a passo está no GitHub.
+          </p>
+        </section>
+
+        <section class="parte" id="o-que-volta">
+          <h2>E o que volta?</h2>
+          <p class="texto">
+            Uma parte desse dinheiro volta para as famílias em coisas que dá para saber quem recebe: aposentadoria e
+            pensão, Bolsa Família, BPC, seguro-desemprego, o SUS e a escola pública. Em 2025, União, estados e prefeituras
+            gastaram {VOLTA.total} com isso. Seguimos cada real até as famílias que o receberam, com a mesma pesquisa do
+            IBGE: ela pergunta o que cada um recebe de benefício e quem usou escola pública e SUS.
+          </p>
+          <figure>
+            <figcaption>Os mesmos grupos de famílias</figcaption>
+            <p class="legenda">
+              <span><i class="g-base"></i>{QF.grupos.base.nome}: {QF.grupos.base.renda}</span>
+              <span><i class="g-meio"></i>{QF.grupos.meio.nome}: {QF.grupos.meio.renda}</span>
+              <span><i class="g-alto"></i>{QF.grupos.alto.nome}: {QF.grupos.alto.renda}</span>
+            </p>
+            <div class="pilhas">
+              {VOLTA.barras.map((b) => (
+                <div class="pilha" role="img" aria-label={`${b.nome}, ${b.nota}: ${b.partes.map((x) => `${x.g} ${x.txt}`).join(", ")}`}>
+                  <span class="nome">{b.nome}<small>{b.nota}</small></span>
+                  <span class="tr">{b.partes.map((x) => x.v > 0 && <i class={`g-${x.g}`} style={largura(x.v)}></i>)}</span>
+                  <span class="valores">
+                    {b.partes.map((x) => x.v > 0 && <span><i class={`g-${x.g}`}></i>{x.txt}</span>)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </figure>
+          <p class="texto">
+            <strong>A maior parte volta para a base.</strong> De cada R$ 100, {VOLTA.base} vão para a base, {VOLTA.meio}{" "}
+            para o meio e {VOLTA.alto} para o alto. Por família, por mês, fica assim:
+          </p>
+          <div class="tabela" role="table" aria-label="Por família, por mês: quanto entrega em impostos e quanto recebe de volta">
+            <div class="tl familia cab" role="row">
+              <span role="columnheader">Grupo</span>
+              <span role="columnheader">Entrega em impostos</span>
+              <span role="columnheader">Recebe de volta</span>
+            </div>
+            {VOLTA.familia.map((f) => (
+              <div class="tl familia" role="row">
+                <span role="cell" class="nome">{f.nome}<small>{f.renda} por mês</small></span>
+                <span role="cell" class="num">{f.entrega}</span>
+                <span role="cell" class="num forte">{f.recebe}</span>
+              </div>
+            ))}
+          </div>
+          <div class="voz">
+            <p class="rotulo">Os dados mostram</p>
+            <p class="texto pequeno">
+              A família da base recebe de volta mais do que entrega. A do meio e a do alto entregam mais do que recebem
+              nessas contas. Mas nem tudo volta para uma família só: os juros da dívida, a polícia, a Justiça, as estradas
+              e o salário de quem trabalha no governo servem a todos, ou a quem não dá para saber, e ficam fora daqui.
+            </p>
+          </div>
+          <p class="texto">Item por item, de cada R$ 100 gastos em cada um:</p>
+          <div class="tabela" role="table" aria-label="De cada R$ 100 de cada item, quanto vai para cada grupo de famílias">
+            <div class="tl gov cab" role="row">
+              <span role="columnheader">O que volta (gasto em 2025)</span>
+              <span role="columnheader">Base</span>
+              <span role="columnheader">Meio</span>
+              <span role="columnheader">Alto</span>
+            </div>
+            {VOLTA.itens.map((i) => (
+              <div class="tl gov" role="row">
+                <span role="cell" class="nome">{i.nome}<small>{i.valor}</small></span>
+                <span role="cell" class="num">{i.b}</span>
+                <span role="cell" class="num">{i.m}</span>
+                <span role="cell" class="num">{i.a}</span>
+              </div>
+            ))}
+          </div>
+          <p class="nota">
+            O gasto vem das contas de 2025 que União, estados e prefeituras entregam ao Tesouro; o dinheiro do SUS que a
+            União passa a estados e prefeituras conta uma vez só, no gasto de quem recebe. A divisão entre as famílias vem
+            da pesquisa do IBGE: os benefícios, pelo que cada um diz receber; a escola e o SUS, por quantas pessoas de cada
+            grupo os usaram sem pagar. Aposentadoria e pensão entram como volta, mas são, em parte, o que a pessoa pagou de
+            INSS quando trabalhava. {VOLTA.semNivel} de gasto com educação que as contas não separam por tipo de escola
+            ficaram fora. A conta também está provada em Lean.
+          </p>
+        </section>
+
+        <section class="caixa">
+          <h2>O que muda em 2026?</h2>
+          <div class="voz">
+            <p class="rotulo">A lei diz</p>
+            <p>
+              O lucro que a empresa paga ao dono foi isento de imposto de renda na pessoa até 2025 (Lei 9.249/1995, art. 10).
+              Desde 2026, quem recebe mais de R$ 600 mil no ano paga um imposto mínimo, que chega a 10% para quem passa de
+              R$ 1,2 milhão, contando o lucro de empresa. Desse mínimo se desconta o que a pessoa já pagou. E ele diminui
+              se, somado ao que a empresa pagou, passar de 34% do lucro (Lei 9.250/1995, arts. 16-A e 16-B, incluídos pela
+              Lei 15.270/2025).
+            </p>
+          </div>
+          <div class="voz">
+            <p class="rotulo">A Receita mostra</p>
+            <p>
+              Quanto cada faixa declarou em {d.ano}, o último ano antes da regra nova: quanto recebeu, quanto era isento e
+              quanto imposto devia.
+            </p>
+          </div>
+          <div class="voz">
+            <p class="rotulo">Os dados mostram</p>
+            <p>
+              {d.topo.minimo && <>Sem a redução pelo que a empresa pagou, o mínimo levaria o topo de {d.topo.ir} para no máximo{" "}
+              {d.topo.minimo} de cada R$ 100. Com ela, fica entre os dois. </>}
+              <strong>Mesmo no máximo, o topo continuaria pagando menos</strong> que quem ganha {d.pico.faixa}. Quanto a regra
+              vai arrecadar de verdade, só a declaração de 2027 vai dizer.
+            </p>
+          </div>
+        </section>
+
+        <section class="parte" id="e-se">
+          <h2>E se o imposto de renda continuasse subindo até o topo?</h2>
+          <div class="voz">
+            <p class="rotulo">A lei diz</p>
+            <p class="texto pequeno">
+              A Constituição diz que o imposto de renda "será informado pelos critérios da generalidade, da universalidade
+              e da progressividade, na forma da lei" (art. 153, § 2º, I). Progressivo quer dizer que a alíquota sobe com a
+              renda. A tabela do salário vai até 27,5%, a alíquota mais alta (Lei 11.482/2007, art. 1º).
+            </p>
+          </div>
+          <div class="voz">
+            <p class="rotulo">Os dados mostram</p>
+            <p class="texto pequeno">
+              De quem ganha R$ 4 mil até quem ganha {PROG.picoFaixa} por mês, cada vez que a renda dobra o imposto de renda
+              sobe uns {PROG.ritmo} de cada R$ 100. Depois ele para de subir e cai: o topo paga {d.topo.ir}.
+            </p>
+          </div>
+          <p class="texto">
+            Fizemos as contas com a renda que cada faixa declarou em {d.ano}: quanto imposto de renda a mais entraria em
+            um ano, e o que esse dinheiro representa perto do que os governos gastaram em 2025 com o SUS ({PROG.sus}) e
+            com segurança pública ({PROG.seguranca}).
+          </p>
+          <div class="tabela" role="table" aria-label="Quanto entraria a mais em cada cenário, perto do gasto com SUS e com segurança pública">
+            <div class="tl gov cen cab" role="row">
+              <span role="columnheader">Se…</span>
+              <span role="columnheader">Entraria por ano</span>
+              <span role="columnheader">Perto do SUS</span>
+              <span role="columnheader">Perto da segurança</span>
+            </div>
+            {PROG.cenarios.map((c) => (
+              <div class="tl gov cen" role="row">
+                <span role="cell" class="nome">{c.nome}<small>pagam mais: {c.quem}</small></span>
+                <span role="cell" class="num forte">{c.extra}</span>
+                <span role="cell" class="num">{c.sus}</span>
+                <span role="cell" class="num">{c.seguranca}</span>
+              </div>
+            ))}
+          </div>
+          <p class="texto">
+            <strong>E em obras?</strong> O TCU lista {PROG.paradas.obras} obras com dinheiro federal paradas ({PROG.paradas.data});
+            para terminar todas faltam {PROG.paradas.falta}. Em 2025, União, estados e prefeituras gastaram{" "}
+            {PROG.saneamento} com saneamento e {PROG.estradas} com estradas. O dinheiro a mais de um ano daria para pagar:
+          </p>
+          <div class="tabela" role="table" aria-label="Quantas vezes o dinheiro a mais pagaria as obras paradas, o saneamento e as estradas de 2025">
+            <div class="tl gov obr cab" role="row">
+              <span role="columnheader">Se…</span>
+              <span role="columnheader">As obras paradas</span>
+              <span role="columnheader">O saneamento de 2025</span>
+              <span role="columnheader">As estradas de 2025</span>
+            </div>
+            {PROG.cenarios.map((c) => (
+              <div class="tl gov obr" role="row">
+                <span role="cell" class="nome">{c.nome}<small>entraria: {c.extra}</small></span>
+                <span role="cell" class="num">{c.paradas}</span>
+                <span role="cell" class="num">{c.saneamento}</span>
+                <span role="cell" class="num">{c.estradas}</span>
+              </div>
+            ))}
+          </div>
+          <p class="texto">
+            <strong>Só o topo.</strong> Se as {PROG.topo.pessoas} pessoas que ganham mais de R$ 452 mil por mês pagassem os
+            mesmos {PROG.pico} de cada R$ 100 de quem ganha {PROG.picoFaixa}, entrariam mais {PROG.topo.extra} por ano: uns{" "}
+            {PROG.topo.porPessoa} por mês para cada uma, de uma renda média de {PROG.topo.media}. Dá para tirar todos os
+            impostos de {PROG.cenarios[1].semImposto} de famílias da base. É como se cada pessoa do topo pagasse os impostos
+            de {PROG.topo.familias} famílias. Ou aumentar o Bolsa Família em {PROG.cenarios[1].bolsa}. Ou construir{" "}
+            {PROG.topo.ubs} postos de saúde (UBS, a {PROG.ubsCusto} cada) ou {PROG.topo.creches} creches (a{" "}
+            {PROG.crecheCusto} cada, para {PROG.crecheCriancas} crianças): {PROG.topo.vagas} de vagas. É o custo de construir;
+            manter funcionando custa todo ano.
+          </p>
+          <p class="texto">
+            <strong>Continuando a subir.</strong> No mesmo ritmo, até no máximo {PROG.maxima}, entrariam {PROG.subindo.extra}:
+            daria para cobrar {PROG.subindo.menosPorMes} a menos de imposto por mês de cada uma das {PROG.familiasBase} de
+            famílias da base. Faixa por faixa, de cada R$ 100 que recebem:
+          </p>
+          <div class="tabela" role="table" aria-label="Imposto de renda de cada faixa hoje e no cenário em que continua subindo">
+            <div class="tl gov sub cab" role="row">
+              <span role="columnheader">Renda por mês</span>
+              <span role="columnheader">Hoje</span>
+              <span role="columnheader">Continuando a subir</span>
+              <span role="columnheader">A mais por ano</span>
+            </div>
+            {PROG.subindo.faixas.map((f) => (
+              <div class="tl gov sub" role="row">
+                <span role="cell" class="nome">{f.faixa}</span>
+                <span role="cell" class="num">{f.hoje}</span>
+                <span role="cell" class="num forte">{f.cenario}</span>
+                <span role="cell" class="num">{f.extra}</span>
+              </div>
+            ))}
+          </div>
+          <p class="nota">
+            O ritmo é uma reta pela renda média e pelo imposto de renda de cada faixa, de 3 salários mínimos até o pico,
+            com a renda em escala de dobras. A regra de 2026 é o imposto mínimo sem a redução pelo que a empresa pagou. O
+            gasto com segurança pública é a função 06 das contas de 2025 de União, estados e prefeituras; a parte que a
+            União passa aos estados pode aparecer nos dois. "Famílias da base" são as com até 6 salários mínimos de renda
+            na pesquisa do IBGE; quanto cada uma paga de imposto vem da parte "De onde vem o dinheiro público?". O custo da UBS
+            é a média das cinco regiões para uma UBS de porte I, do Ministério da Saúde; o da creche, o projeto padrão do FNDE
+            (tipo 2). Saneamento é a função 17 e estradas a subfunção 782 (transporte rodoviário) das contas de 2025; o
+            investimento das empresas estaduais de água e esgoto fica fora. A renda é de {d.ano}, a última que a Receita
+            publicou, e os gastos de 2025.
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>O que esta análise não mostra</h2>
+          <ul class="limites">
+            <li>
+              <strong>Cor ou raça.</strong> A declaração de imposto de renda não pergunta. A pesquisa do IBGE pergunta, mas não
+              vê o topo. A Receita também não publica as declarações uma a uma: só resumos por faixa de renda, sexo, idade,
+              estado, cidade, profissão e tipo de trabalho. Por isso não dá para cruzar as duas.
+            </li>
+            <li>
+              <strong>Quem não declara.</strong> A maioria dos brasileiros mais pobres não entrega declaração. Por isso a família
+              mais pobre vem da pesquisa do IBGE, que conta famílias, não pessoas.
+            </li>
+            <li>
+              <strong>O imposto descontado direto na aplicação e no 13º.</strong> A tabela traz quanto a pessoa recebeu, não
+              quanto foi descontado. Estimamos: o 13º com o mesmo peso do salário, o resto com 15%, a menor alíquota das
+              aplicações.
+            </li>
+            <li><strong>Quanto a empresa de cada um pagou.</strong> Por isso os dois casos, de {d.empresa.baixo} e de {d.empresa.maximo}.</li>
+            <li>
+              <strong>Os muito ricos na pesquisa do IBGE.</strong> As famílias de cima da pesquisa recebem em média{" "}
+              {d.pof.rendaCima} por mês; na Receita, o topo recebe {d.topo.media}. Por isso, em "de onde vem o dinheiro público", o
+              imposto de renda e o lucro de empresa vêm da Receita. O imposto no consumo e o IPTU e o IPVA vêm do IBGE e
+              ficam menores do que são no alto.
+            </li>
+            <li>
+              <strong>O imposto no consumo das empresas e do governo.</strong> Em "de onde vem o dinheiro público", todo o imposto
+              no consumo foi para as famílias, pelo que cada uma compra, mesmo o que empresas e governo pagam nas compras
+              deles. E a conta supõe nota fiscal em tudo, o que pesa mais na base.
+            </li>
+            <li>
+              <strong>Algumas contagens.</strong> Em 3 linhas da tabela a Receita esconde o número de pessoas, por sigilo. Os
+              valores em reais entram na conta.
+            </li>
+          </ul>
+        </section>
+      </article>
+
+      <aside aria-label="Refazer esta análise">
+        <div class="lado principal">
+          <p class="rotulo">Refaça esta análise</p>
+          <p>Não precisa acreditar na gente. As contas, os dados e o passo a passo estão abertos. Quem quiser pode refazer tudo.</p>
+          <a class="botao-linha" href={analise.github}>Ver como foi feita, no GitHub →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Veja também</p>
+          <a href="/impostos">De onde vem e para onde vai cada imposto →</a>
+          <a href="/impostos/carga-e-renuncias">Quanto o governo deixa de arrecadar com isenções →</a>
+          <a href="/impostos/reforma/">A reforma tributária →</a>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Fontes</p>
+          <ul>
+            <li>Receita Federal: Grandes Números do IRPF 2025, ano-calendário {d.ano}</li>
+            <li>Receita Federal: arrecadação por estado, 2025</li>
+            <li>IBGE: Pesquisa de Orçamentos Familiares 2024–2025, tabelas e microdados</li>
+            <li>Tesouro Nacional: arrecadação e repasses de 2025</li>
+            <li>TCU: Painel de Obras Paralisadas; Ministério da Saúde e FNDE: valores do Novo PAC para UBS e creche</li>
+            <li>Planalto: Constituição (art. 153) e Leis 9.249/1995, 9.250/1995, 11.482/2007, 12.741/2012 e 15.270/2025</li>
+          </ul>
+        </div>
+        <div class="lado">
+          <p class="rotulo">Achou um erro?</p>
+          <p>
+            <a href="https://github.com/orcamento-brasileiro/orcamento-brasileiro/issues">Avise a gente.</a> A conta é
+            aberta justamente para alguém conferir.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .analise { padding-top: 36px; padding-bottom: 88px; }
+  .caminho { margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-3); }
+  .caminho a { font-weight: 600; }
+  .colunas { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 0 56px; align-items: start; }
+  article { min-width: 0; max-width: 820px; }
+  h1 { font-size: 48px; line-height: 1.08; }
+  .texto { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-2); }
+  .texto.abre { margin-top: 24px; }
+  .rotulo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .resposta { margin-top: 28px; padding: 22px 24px; background: var(--tinta); color: var(--papel); display: flex; flex-direction: column; gap: 10px; }
+  .resposta .rotulo { color: #8fc1a3; }
+  .resposta p:last-child { margin: 0; font-family: var(--serifa); font-size: 23px; line-height: 1.4; }
+
+  .cartoes { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px 32px; }
+  .cartao { border-top: 2px solid var(--tinta); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .cartao h2 { font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+  .cartao strong { color: var(--tinta); }
+  .cartao dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  .cartao dd + dt { margin-top: 10px; }
+  .cartao dt { font-family: var(--serifa); font-weight: 700; font-size: 32px; line-height: 1; color: var(--verde); white-space: nowrap; }
+  .cartao dt.fraco { color: #a8461f; }
+  .cartao dd { margin: 0; font-size: 15px; line-height: 1.4; color: var(--texto-2); }
+
+  .parte { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; }
+  .parte h2, .caixa h2 { font-size: 30px; line-height: 1.2; }
+  figure { margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+  figcaption { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .nota { margin: 0; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .legenda { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--texto-2); }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { width: 14px; height: 14px; flex: none; }
+
+  /* As barras. Imposto: até a faixa que mais paga. Isentos: a barra inteira são R$ 100. */
+  i.ir { background: var(--verde); }
+  i.dv { background: #c8891a; }
+  i.ou { background: #e3c27a; }
+  i.tb { background: #ece6d8; border: 1px solid #ddd6c6; }
+  i.sem { background: var(--verde); }
+  i.com { background: #c8891a; }
+  .linhas { border-top: 1px solid var(--tinta); }
+  .lin { display: grid; grid-template-columns: 230px minmax(0, 1fr) 84px; gap: 12px; align-items: center; padding: 4px 0; border-bottom: 1px solid #e4dece; }
+  .lin.destaque .nome, .lin.destaque .val { font-weight: 700; }
+  .nome { font-size: 14px; line-height: 1.3; color: var(--tinta); display: flex; flex-direction: column; }
+  .nome small { font-size: 12px; font-weight: 400; color: var(--texto-3); }
+  .tr { display: flex; height: 16px; background: #ece6d8; }
+  .tr i { display: block; height: 100%; }
+  .val { font-size: 14px; font-weight: 600; text-align: right; color: var(--tinta); white-space: nowrap; }
+  .val.leve { font-weight: 500; color: #8a5a06; }
+  .par { display: grid; grid-template-columns: 230px minmax(0, 1fr) 84px; gap: 4px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e4dece; }
+  .par .nome { grid-row: span 2; }
+
+  .tabela { border-top: 1px solid var(--tinta); }
+  .tl { display: grid; grid-template-columns: minmax(0, 1fr) 120px 110px 110px; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid #e4dece; font-size: 14px; color: var(--texto-2); }
+  .tl.cinco { grid-template-columns: minmax(0, 1fr) 110px 96px 96px 110px; }
+  .tl > span:not(:first-child) { text-align: right; }
+  .tl.cab { font-size: 12px; font-weight: 600; color: var(--texto-3); align-items: end; }
+  .tl .forte { font-weight: 700; color: var(--tinta); }
+
+  .quadros { display: grid; gap: 16px 24px; }
+  .quadros.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quadro { border-top: 2px solid var(--tinta); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--texto-2); }
+  .quadro strong { color: var(--tinta); }
+  .quadro .grande { font-family: var(--serifa); font-size: 34px; line-height: 1; }
+  .quadro.verde { border-top-color: var(--verde); }
+  .quadro.verde .grande { color: var(--verde); }
+  .quadro.amarelo { border-top-color: #c8891a; }
+  .quadro.amarelo .grande { color: #8a5a06; }
+
+  .caixa { margin-top: 56px; padding: 24px; background: #efeadf; display: flex; flex-direction: column; gap: 14px; }
+  .caixa h2 { font-size: 26px; }
+  .caixa p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .caixa p strong { color: var(--tinta); }
+  .caixa .nota { font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .voz { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding-top: 14px; border-top: 1px solid var(--regra); }
+  .voz:first-of-type { border-top: 0; padding-top: 0; }
+  .voz .rotulo { padding-top: 5px; font-size: 12px; color: var(--texto-3); }
+
+  /* De onde vem o dinheiro público: barras de R$ 100 empilhadas, uma cor por grupo. */
+  i.g-base { background: #e3c27a; }
+  i.g-meio { background: var(--verde); }
+  i.g-alto { background: #a8461f; }
+  i.g-royalties { background: #c9c2b2; }
+  .pilhas { border-top: 1px solid var(--tinta); }
+  .pilha { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e4dece; }
+  .pilha .tr { height: 22px; }
+  .pilha .valores { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; font-weight: 600; color: var(--tinta); }
+  .pilha .valores span { display: inline-flex; align-items: center; gap: 5px; }
+  .pilha .valores i { width: 10px; height: 10px; }
+  .tl.gov { grid-template-columns: minmax(0, 1fr) repeat(3, 150px); }
+  .tl.familia { grid-template-columns: minmax(0, 1fr) 210px 150px; }
+  .texto.pequeno { font-size: 15px; }
+  .parte > .voz { border-top: 1px solid var(--regra); padding-top: 12px; margin-top: 8px; }
+
+  .limites { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .limites strong { color: var(--tinta); }
+
+  aside { display: flex; flex-direction: column; gap: 24px; margin-top: 4px; position: sticky; top: 24px; }
+  .lado { border-top: 1px solid var(--regra); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .lado.principal { border-top: 2px solid var(--verde); gap: 12px; }
+  .lado.principal .rotulo { color: var(--verde); }
+  .lado.principal p:not(.rotulo) { font-size: 14px; color: var(--texto-2); }
+  .lado p { margin: 0; }
+  .lado ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .botao-linha {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+    border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 14px;
+  }
+  .botao-linha:hover { background: var(--tinta); color: var(--papel); }
+
+  @media (max-width: 980px) {
+    .colunas { grid-template-columns: minmax(0, 1fr); gap: 48px 0; }
+    aside { position: static; max-width: 520px; }
+  }
+  @media (max-width: 640px) {
+    .analise { padding-top: 24px; padding-bottom: 56px; }
+    h1 { font-size: 31px; line-height: 1.12; }
+    .resposta { padding: 18px; }
+    .resposta p:last-child { font-size: 19px; }
+    .texto { font-size: 16px; }
+    .parte { margin-top: 44px; }
+    .parte h2 { font-size: 25px; }
+    .caixa { margin-top: 44px; padding: 18px; }
+    .caixa h2 { font-size: 23px; }
+    .cartao dt { font-size: 28px; }
+    .legenda { flex-direction: column; }
+    /* No celular o nome e o valor ficam em cima e a barra ocupa a linha de baixo inteira. */
+    .lin { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; padding: 7px 0; }
+    .lin .tr { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+    .par { grid-template-columns: minmax(0, 1fr) 76px; gap: 4px 10px; }
+    .par .nome { grid-row: auto; grid-column: 1 / -1; }
+    /* Tabelas: o nome numa linha, os números embaixo, cada um com o rótulo da coluna. */
+    .tl, .tl.cinco { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
+    .tl .nome { grid-column: 1 / -1; }
+    .tl > span:not(:first-child) { text-align: left; }
+    .tl.cab { display: none; }
+    .tl > span:nth-child(2)::before { content: "renda média: "; }
+    .tl > span:nth-child(3)::before { content: "imposto: "; }
+    .tl > span:nth-child(4)::before { content: "isento: "; }
+    .tl > span:nth-child(5)::before { content: "lucro de empresa: "; }
+    .tl > span::before { font-weight: 400; color: var(--texto-3); }
+    .quadros.tres { grid-template-columns: minmax(0, 1fr); }
+    .pilha { grid-template-columns: minmax(0, 1fr); }
+    .pilha .valores { grid-column: 1; }
+    .tl.gov { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tl.gov > span:nth-child(2)::before { content: "base: "; }
+    .tl.gov > span:nth-child(3)::before { content: "meio: "; }
+    .tl.gov > span:nth-child(4)::before { content: "alto: "; }
+    .tl.gov > span::before { display: block; }
+    .tl.gov.cen > span:nth-child(2)::before { content: "por ano: "; }
+    .tl.gov.cen > span:nth-child(3)::before { content: "do SUS: "; }
+    .tl.gov.cen > span:nth-child(4)::before { content: "da segurança: "; }
+    .tl.gov.obr > span:nth-child(2)::before { content: "obras paradas: "; }
+    .tl.gov.obr > span:nth-child(3)::before { content: "saneamento: "; }
+    .tl.gov.obr > span:nth-child(4)::before { content: "estradas: "; }
+    .tl.gov.sub > span:nth-child(2)::before { content: "hoje: "; }
+    .tl.gov.sub > span:nth-child(3)::before { content: "subindo: "; }
+    .tl.gov.sub > span:nth-child(4)::before { content: "a mais por ano: "; }
+    .tl.familia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tl.familia.cab { display: none; }
+    .tl.familia > span:nth-child(2)::before { content: "entrega: "; display: block; }
+    .tl.familia > span:nth-child(3)::before { content: "recebe: "; display: block; }
+    .voz { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .voz .rotulo { padding-top: 0; }
+  }
+</style>

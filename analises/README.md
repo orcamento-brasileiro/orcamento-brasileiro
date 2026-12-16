@@ -13,6 +13,7 @@ baixar as fontes de novo.
 | [juro-inflacao](juro-inflacao/) | O juro alto segura a inflação? | `uv run analise-juro-inflacao` |
 | [emendas-saude](emendas-saude/) | O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe? | `uv run analise-emendas-saude` (depois de `uv run fns`) |
 | [pec-ajuste-fiscal](pec-ajuste-fiscal/) | Novo pacote fiscal: de onde sai o corte, e o que pode dar errado? (preliminar) | `uv run analise-pec-ajuste-fiscal` |
+| [imposto-topo](imposto-topo/) | O sistema de impostos favorece alguma classe social? | `uv run analise-imposto-topo` |
 | [trava-beneficios](trava-beneficios/) | Com déficit nas contas, o Congresso ainda pode dar benefício de imposto? | `uv run analise-trava-beneficios` |
 
 ## Como refazer qualquer uma

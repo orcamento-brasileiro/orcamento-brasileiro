@@ -11,6 +11,7 @@ import es from "../../../analises/emendas-saude/resultados.json";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
 import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
 import { RESPOSTA_PEC, RESUMO_PEC } from "./analise-pec";
+import { RESPOSTA_TOPO, RESUMO_TOPO } from "./analise-topo";
 import { RESPOSTA_TRAVA, RESUMO_TRAVA } from "./analise-trava";
 
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/tree/main/analises";
@@ -30,6 +31,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "imposto-topo",
+    titulo: "O sistema de impostos favorece alguma classe social?",
+    resposta: RESPOSTA_TOPO,
+    resumo: RESUMO_TOPO,
+    data: "2026-12-16",
+    temas: ["Impostos", "Imposto de renda", "Desigualdade"],
+    fontes: "Receita Federal (Grandes Números do IRPF 2025, arrecadação de 2025), IBGE (POF 2024–2025), Tesouro Nacional (arrecadação e repasses de 2025)",
+    github: `${REPO}/imposto-topo`,
+  },
   {
     slug: "trava-beneficios",
     titulo: "Com déficit nas contas, o Congresso ainda pode dar benefício de imposto?",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from unittest import mock
 
 from orcamento_pipeline import fonte_recurso as fr
 from orcamento_pipeline import pagamentos_qlik as pq
@@ -62,6 +63,15 @@ class TesteFonteDoRecurso(unittest.TestCase):
     def test_rotulos_so_no_site_quando_aprovado(self):
         mun = {"1": {"fontes": [1] * len(fr.FONTES)}}
         self.assertEqual(fr.rotulos("XX", mun), {})
+
+    def test_no_site_poe_e_tira_os_rotulos(self):
+        mun = {"1": {"fontes": [1] * len(fr.FONTES)}}
+        with mock.patch.object(fr, "NO_SITE", {"XX"}):
+            doc = fr.no_site({"uf": "XX", "ano": 2025, "mun": mun})
+            self.assertEqual(doc["fontes"], fr.FONTES)
+            self.assertEqual(list(doc)[-1], "mun")
+        self.assertNotIn("fontes", fr.no_site({"uf": "XX", "fontes": fr.FONTES, "mun": mun}))
+        self.assertIn("fontes", fr.no_site({"uf": "SP", "fontes": fr.FONTES, "mun": mun}))
 
 
 if __name__ == "__main__":

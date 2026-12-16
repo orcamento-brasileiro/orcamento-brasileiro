@@ -275,11 +275,13 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
 
 
 def copiar_referencia() -> None:
-    """Um arquivo por estado: pagamentos.json (PB) e pagamentos-{uf}.json (os outros)."""
+    """Um arquivo por estado: pagamentos.json (PB) e pagamentos-{uf}.json (os outros). Os rótulos da fonte do recurso
+    só vão para os estados de fr.NO_SITE."""
     for ref in sorted(REFERENCIA.parent.glob("pagamentos*.json")):
         destino = SAIDA.with_name(ref.name)
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(ref.read_text(encoding="utf-8"), encoding="utf-8")
+        doc = fr.no_site(json.loads(ref.read_text(encoding="utf-8")))
+        destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"saída: {destino.relative_to(c.RAIZ)} (cópia de {ref.relative_to(c.RAIZ)})")
 
 

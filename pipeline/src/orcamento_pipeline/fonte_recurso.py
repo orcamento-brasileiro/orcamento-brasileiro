@@ -17,6 +17,7 @@ em São Paulo (pagamentos_sp.py) com a tabela própria do Audesp.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 
@@ -196,7 +197,7 @@ def classe(codigo: str = "", co: str = "", descricao: str = "") -> int:
 # Estados em que a marcação foi conferida com o que o Portal da Transparência diz ter chegado de emenda a cada cidade
 # (docs/levantamento-fonte-recurso-tces.md, "Qualidade"): só neles o bloco aparece no site. Nos outros, o arquivo guarda
 # a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco.
-NO_SITE: set[str] = set()
+NO_SITE: set[str] = {"PB", "ES", "PR"}
 
 
 def rotulos(uf: str, mun: dict) -> dict:
@@ -204,6 +205,16 @@ def rotulos(uf: str, mun: dict) -> dict:
     if uf in NO_SITE and any("fontes" in m for m in mun.values()):
         return {"fontes": FONTES}
     return {}
+
+
+def no_site(doc: dict) -> dict:
+    """O arquivo de um estado como vai para o site: com os rótulos se o estado está em NO_SITE, sem eles se não está.
+    Assim a lista NO_SITE vale também para os arquivos já gravados, na cópia da referência (pagamentos --sem-baixar).
+    SP grava os rótulos sozinho (pagamentos_sp.py) e fica como está."""
+    if doc.get("uf") in (None, "SP"):
+        return doc
+    resto = {k: v for k, v in doc.items() if k not in ("fontes", "mun")}
+    return {**resto, **rotulos(doc["uf"], doc.get("mun", {})), "mun": doc.get("mun", {})}
 
 
 def imprimir(contagem, maiores: int = 40) -> None:
@@ -249,17 +260,17 @@ def correlacao_postos(a: list[float], b: list[float]) -> float | None:
     return cov / (va * vb) ** 0.5 if va and vb else None
 
 
-def medir(uf: str) -> dict:
+def medir(uf: str, doc: dict | None = None) -> dict:
     """Que parte do dinheiro de emenda que o Portal da Transparência diz ter pago à prefeitura (e aos fundos dela) no ano
     aparece marcada como emenda nos pagamentos que ela informou ao tribunal. A conta não fecha por construção (o que
     chega num ano pode ser gasto no outro, e a marcação vale para o gasto, não para a chegada), mas uma marcação que
     funciona fica na mesma ordem de grandeza e nas mesmas cidades; uma que não funciona fica perto de zero."""
-    import json
 
     from . import cidades as c
 
     ref = c.RAIZ / "pipeline" / "referencia"
-    doc = json.loads((ref / ("pagamentos.json" if uf == "PB" else f"pagamentos-{uf.lower()}.json")).read_text(encoding="utf-8"))
+    if doc is None:   # o arquivo gravado do estado; ou outro, como o cache de uma carga pela metade (--cache)
+        doc = json.loads((ref / ("pagamentos.json" if uf == "PB" else f"pagamentos-{uf.lower()}.json")).read_text(encoding="utf-8"))
     ano = str(doc["ano"])
     federal = json.loads((ref / "emendas.json").read_text(encoding="utf-8"))["mun"]
     estaduais = json.loads((ref / "emendas-estaduais.json").read_text(encoding="utf-8"))
@@ -298,8 +309,14 @@ def main() -> None:
 
     ap = argparse.ArgumentParser(description="Confere a fonte do recurso de cada estado com as emendas do Portal da Transparência.")
     ap.add_argument("--uf", nargs="+", required=True)
-    for uf in ap.parse_args().uf:
-        r = medir(uf.upper())
+    ap.add_argument("--cache", help="medir pelo cache de uma carga pela metade (data/raw/tce-xx/resumos-AAAA.json), com uma --uf só")
+    args = ap.parse_args()
+    for uf in args.uf:
+        if args.cache:
+            mun = json.loads(open(args.cache, encoding="utf-8").read())
+            r = medir(uf.upper(), {"ano": int(re.search(r"(\d{4})", args.cache).group(1)), "mun": mun})
+        else:
+            r = medir(uf.upper())
         print(f"{r['uf']} {r['ano']}: {r['cidades']} cidades com a fonte; 'Outras' = {100 * r['outras'] / (r['pago'] or 1):.1f}% do pago")
         for nome in ("federal", "estadual"):
             if x := r.get(nome):

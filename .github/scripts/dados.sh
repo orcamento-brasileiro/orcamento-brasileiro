@@ -249,6 +249,9 @@ fila_mapa() {
   esperar "$MAPA_OK"
   # Emendas: precisam de nomes.json, que o passo do mapa grava (por isso aqui, e não na fila independente).
   pipe_ref "Emendas parlamentares (CGU)" pipeline/referencia/emendas.json site/public/data/indicadores/emendas.json emendas
+  # Quem as prefeituras pagaram com o dinheiro das emendas (painel do TCU): o painel-tcu-emendas.yml refaz o resumo toda
+  # semana e abre um pull request com pipeline/referencia/emendas-fornecedores.json; aqui só a cópia.
+  pipe pode-falhar "Fornecedores das emendas (TCU)" emendas-fornecedores --sem-baixar
   pipe pode-falhar "Mortalidade infantil" saude
   pipe pode-falhar "Homicídios" seguranca
   # Os Parquet do explorador vão para o bucket pelo contratos.yml; aqui só o resumo (cópia de referência).

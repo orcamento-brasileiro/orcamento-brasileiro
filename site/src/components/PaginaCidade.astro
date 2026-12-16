@@ -29,6 +29,7 @@ import SaneamentoResultado from "./gasto/SaneamentoResultado.astro";
 import SegurancaEstado from "./gasto/SegurancaEstado.astro";
 import IrMoradores from "./gasto/IrMoradores.astro";
 import EmendasResultado from "./gasto/EmendasResultado.astro";
+import EmendasFornecedores from "./gasto/EmendasFornecedores.astro";
 import EmendasEstaduaisCidade from "./gasto/EmendasEstaduaisCidade.astro";
 import ContratosResultado from "./gasto/ContratosResultado.astro";
 import PrecosRemedios from "./gasto/PrecosRemedios.astro";
@@ -121,6 +122,7 @@ const P: Record<string, string> = {
   "destino-saude": "Para quem vai o dinheiro da saúde?",
   "origem": "Com que dinheiro a prefeitura pagou as contas?",
   "emendas": "Quanto chega em emendas parlamentares?",
+  "emendas-pagou": ehDF ? "O governo do DF pagou a quem com o dinheiro das emendas?" : "A prefeitura pagou a quem com o dinheiro das emendas?",
   "emendas-estaduais": ehDF ? "Quanto chega dos deputados distritais?" : "Quanto chega dos deputados estaduais?",
   "receitas": "Sobrou ou faltou dinheiro?",
   "divida": "A prefeitura deve muito?",
@@ -149,7 +151,7 @@ const GRUPOS_CIDADE: Grupo[] = [
 ];
 const GRUPOS_PREFEITURA: Grupo[] = [
   ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${pref} gasta`, ["areas", "dentro", "com-o-que", "destino-educacao", "destino-saude"]],
-  ["de-onde", "De onde vem o dinheiro", "O que vem de fora e as emendas de deputados e senadores", ["origem", "emendas", "emendas-estaduais"]],
+  ["de-onde", "De onde vem o dinheiro", "O que vem de fora e as emendas de deputados e senadores", ["origem", "emendas", "emendas-pagou", "emendas-estaduais"]],
   ["contas", "As contas fecham?", "Sobra, dívida, a nota do Tesouro e o ano em andamento", ["receitas", "divida", "capag", "ano-atual", "teto-fpm"]],
   ["servidores", "Servidores e eleitos", "Quanto custa a folha, a aposentadoria e quanto ganham os eleitos", ["pessoal", "previdencia", "salarios"]],
   ["compras", "Compras e pagamentos", `A quem ${pref} paga, como compra e se paga caro`, ["pagamentos", "sem-licitacao", "precos", "contratos"]],
@@ -271,6 +273,7 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
               {id === "destino-saude" && temDados && !ehDF && <Bloco id="destino-saude" pergunta={P["destino-saude"]} cartao soPadrao="para quem vai o dinheiro da saúde"><DestinoDinheiro cidade={c} quem={quem} funcao="10" cartao /></Bloco>}
               {id === "origem" && temDados && !ehDF && <Bloco id="origem" pergunta={P["origem"]} cartao soPadrao="com que dinheiro a prefeitura pagou"><OrigemDoDinheiroCidade cidade={c} quem={quem} faixa={faixa} cartao /></Bloco>}
               {id === "emendas" && temDados && <Bloco id="emendas" pergunta={P["emendas"]} cartao soPadrao="as emendas parlamentares"><EmendasResultado ente={c} esfera="mun" paraOnde={ehDF ? "para o Distrito Federal" : `para ${c.nome}`} grupo={!ehDF && faixa ? "das cidades parecidas" : null} cartao /></Bloco>}
+              {id === "emendas-pagou" && <Bloco id="emendas-pagou" pergunta={P["emendas-pagou"]} cartao><EmendasFornecedores cidade={c} quem={ehDF ? "o governo do Distrito Federal" : "a prefeitura"} /></Bloco>}
               {id === "emendas-estaduais" && <Bloco id="emendas-estaduais" pergunta={P["emendas-estaduais"]} cartao soPadrao="as emendas dos deputados estaduais"><EmendasEstaduaisCidade cidade={c} cartao /></Bloco>}
               {id === "receitas" && ctx && <Bloco id="receitas" pergunta={P["receitas"]} cartao largo><div class="ficha" data-parte="receitas-cartao" set:html={receitasCartaoHtml(ctx)} /></Bloco>}
               {id === "divida" && !ehDF && <Bloco id="divida" pergunta={P["divida"]} cartao soPadrao="a dívida da prefeitura"><DividaEstado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={faixa ? "das cidades parecidas" : "das prefeituras"} cartao /></Bloco>}

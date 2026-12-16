@@ -20,6 +20,17 @@ name: Painel do TCU (fornecedores pagos com emenda)
 #   contas, sem corte (--parte-minima 0): 17 milhões de linhas, ~205 MB, divididos pela UF da cidade (SP, o maior,
 #   tem ~60 MB). Nomes fixos: depois, o cache da Cloudflare é limpo (CF_PURGE_TOKEN e CF_ZONE_ID), como no
 #   publicar.yml.
+# - explorador/emendas-fornecedores/fichas/<data da carga>/: uma ficha pequena por grupo de emendas (o que as
+#   prefeituras compraram com cada emenda, cidade por cidade), para a busca das emendas no site. Pasta nova a
+#   cada carga: o cache da Cloudflare nunca mistura duas.
+# E abre um pull request em rascunho (ramo dados/emendas-fornecedores) com pipeline/referencia/emendas-fornecedores.json,
+# o resumo por cidade da página da cidade, que aponta para a pasta das fichas da carga. O site só passa a usar a carga
+# nova quando ele entra. Precisa de "Allow GitHub Actions to create and approve pull requests" (Settings → Actions →
+# General); sem isso, o ramo sobe e o aviso traz o link para abrir à mão.
+#
+# CPF: o painel não manda CPF de pessoa física, mas o nome de um microempreendedor individual (MEI) no cadastro do
+# CNPJ às vezes traz o CPF do dono. painel_tcu_emendas.py tira o CPF do nome antes de gravar, e no site o nome do
+# MEI não aparece (só o CNPJ).
 # Em outro branch (teste), o resultado fica como artefato e nada vai para o bucket.
 on:
   schedule:
@@ -37,11 +48,13 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write        # o ramo do pull request
+  pull-requests: write   # abrir o pull request
 
 env:
   BUCKET: orcamento-brasileiro-dados
   NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+  RAMO: dados/emendas-fornecedores
 
 jobs:
   versao:
@@ -119,6 +132,7 @@ jobs:
     timeout-minutes: 60
     env:
       CARGA: ${{ needs.versao.outputs.carga }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -132,12 +146,17 @@ jobs:
       - name: Juntar nos Parquets do explorador (um por UF)
         run: uv run --project pipeline painel-tcu-emendas --juntar --parte-minima 0
 
+      - name: Resumo por cidade e fichas por emenda
+        run: uv run --project pipeline emendas-fornecedores
+
       - name: Artefato do teste
         if: env.NA_MAIN != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: resultado
-          path: data/publico/emendas-fornecedores/
+          path: |
+            data/publico/emendas-fornecedores/
+            pipeline/referencia/emendas-fornecedores.json
           retention-days: 7
 
       - name: Enviar ao bucket
@@ -152,6 +171,8 @@ jobs:
           for arq in data/publico/emendas-fornecedores/*.parquet; do
             uvx --from b2 b2 file upload --no-progress --quiet "$BUCKET" "$arq" "explorador/emendas-fornecedores/$(basename "$arq")"
           done
+          uvx --from b2 b2 sync --no-progress \
+            "data/publico/emendas-fornecedores-fichas/$CARGA" "b2://$BUCKET/explorador/emendas-fornecedores/fichas/$CARGA"
 
       # Os Parquets têm nome fixo, e a Cloudflare guarda cada arquivo por 30 dias: sem a limpeza, a borda
       # misturaria pedaços do Parquet anterior com os do novo (ver publicar.yml).
@@ -168,3 +189,33 @@ jobs:
           curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
             -H "Authorization: Bearer $CF_PURGE_TOKEN" -H "Content-Type: application/json" \
             --data '{"hosts":["dados.orcamentobrasileiro.com.br"]}'
+
+      # Um ramo fixo, refeito a partir da main a cada execução: o pull request aberto é atualizado.
+      - name: Pull request com o resumo por cidade
+        if: env.NA_MAIN == 'true'
+        run: |
+          if git diff --quiet -- pipeline/referencia/emendas-fornecedores.json && \
+             [ -z "$(git status --porcelain -- pipeline/referencia/emendas-fornecedores.json)" ]; then
+            echo "::notice::O resumo por cidade não mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMO"
+          git add pipeline/referencia/emendas-fornecedores.json
+          git commit -q -m "Fornecedores das emendas: carga do TCU de $CARGA"
+          git push -f origin "$RAMO"
+          {
+            echo "Atualização automática (workflow \`painel-tcu-emendas.yml\`) do resumo por cidade de quem as prefeituras pagaram com dinheiro de emenda: carga do TCU de **$CARGA**."
+            echo
+            echo "Os Parquets e as fichas por emenda já foram para o bucket. A página da cidade e a busca das emendas só passam a usar esta carga quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
+            echo
+            echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/corpo.md"
+          if [ "$(gh pr view "$RAMO" --json state -q .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMO" --body-file "$RUNNER_TEMP/corpo.md"
+            echo "::notice::Pull request atualizado: $(gh pr view "$RAMO" --json url -q .url)"
+          elif ! gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$RAMO" \
+                 --title "Fornecedores das emendas: carga do TCU de $CARGA" --body-file "$RUNNER_TEMP/corpo.md"; then
+            echo "::warning::O Actions não pôde abrir o pull request. Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
+          fi

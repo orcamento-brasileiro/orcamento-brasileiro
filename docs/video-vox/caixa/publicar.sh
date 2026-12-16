@@ -42,6 +42,7 @@ if [ "$MODO" != yt ] && [ ! -s "$P/ig.txt" ]; then
 import json, sys
 m = json.load(open(sys.argv[1])); m["capa_ms"] = int(sys.argv[2]); json.dump(m, open(sys.argv[1], "w"), ensure_ascii=False, indent=2)
 EOF
+  python3 "$C/agente/local.py" "$P" || true  # teste do local (16/12): metade dos posts com a cidade marcada
   out=$(uv run --no-project --script "$C/publicar_instagram.py" "$P" --postar 2>&1); echo "$out"
   ig=$(echo "$out" | sed -n 's/^Publicado: //p' | tail -1)
   [ -n "$ig" ] && echo "$ig" > "$P/ig.txt"

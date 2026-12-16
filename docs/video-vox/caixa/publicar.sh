@@ -56,6 +56,10 @@ if [ "$MODO" = ig ]; then
     # cópia. Com 20 no Instagram e 5 no YouTube por dia, esperar o YouTube enchia o disco (ok dele, 15/12)
     rm -rf "${RAIZ:?}/cidades-vox/$NOME"
     printf '%s\t%s\tinstagram\t%s\t\n' "$(date -Is)" "$NOME" "$ig" >> "$RAIZ/registro.tsv"
+    # cidades pedidas nos comentários (16/12, ok dele): lê pedidos novos, refaz pedidos.tsv e responde
+    # quem pediu esta cidade
+    uv run -q --no-project --script "$C/agente/pedidos.py" ler || true
+    uv run -q --no-project --script "$C/agente/pedidos.py" responder "$RAIZ/yt-fila/$NOME" "$ig" || true
     uv run -q --no-project --script "$C/agente/seguidores.py" >> "$RAIZ/logs/seguidores.tsv" 2>/dev/null || true
     exit 0
   fi

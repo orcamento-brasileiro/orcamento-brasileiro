@@ -10,6 +10,7 @@
 import Base from "../../layouts/Base.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
+import { docFornecedores } from "../../lib/emendas-fornecedores";
 import "../../styles/onde.css";
 import "../../styles/degraus.css";
 
@@ -25,6 +26,13 @@ interface Resumo {
 const arquivos = import.meta.glob<Resumo>("../../../public/data/emendas-explorador/resumo.json", { eager: true, import: "default" });
 const r: Resumo | null = Object.values(arquivos)[0] ?? null;
 const pequenas = new Set(["de", "da", "do", "das", "dos", "e", "o", "a", "os", "as", "em", "no", "na", "para", "com"]);
+// Quem a prefeitura pagou com o dinheiro de cada emenda (painel do TCU; pipeline/…/emendas_fornecedores.py): uma
+// pasta por carga no espelho. No servidor de desenvolvimento, a mesma pasta por um link simbólico em /data/.
+const forn = docFornecedores
+  ? { base: import.meta.env.DEV ? `/data/emendas-fornecedores-fichas/${docFornecedores.carga}` : docFornecedores.fichas,
+      tipos: { ...docFornecedores.tipos, prefeitura: "Outras contas da prefeitura", governo: "Entidades e outros governos" },
+      carga: docFornecedores.carga, ate: docFornecedores.ultima_transferencia }
+  : null;
 const titulo = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().split(/\s+/).map((p, i) => (i > 0 && pequenas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(" ") : s);
 const TIPOS: [string, string, string][] = [
   ["Individual", "Individuais", "com finalidade definida"],
@@ -38,6 +46,7 @@ const TIPOS: [string, string, string][] = [
 <Base title="Buscar emendas parlamentares · Orçamento Brasileiro" description="Procure emendas parlamentares emenda por emenda: por cidade, deputado, senador, entidade ou o que foi feito.">
   <div class="wrap"><EmendasAbas ativa="busca" /></div>
   <div class="wrap explorador" data-emendas data-pagamentos={r?.pagamentos} data-textos={r?.textos} data-copias={JSON.stringify(r?.copias ?? {})} data-fichas={r?.fichas} data-ano={r?.ano}
+    data-fornecedores={forn ? JSON.stringify(forn) : undefined}
     data-total={r?.total} data-total-texto={r ? `${moedaCurta(r.total)} pagos` : undefined}>
     <nav class="degraus" aria-label="Caminho" data-voltar hidden></nav>
     <section class="topo" data-topo>
@@ -316,6 +325,71 @@ const TIPOS: [string, string, string][] = [
         ${anos.length > 1 ? `<section><h3>Pago ano a ano</h3>${barras(anos, (x) => String(x.ano))}</section>` : ""}
       </div>` : ""}
       <p class="menor">Os valores pagos vêm do Portal da Transparência (CGU). A ficha completa da emenda, com os empenhos e os documentos, está no <a href="${portal(e, s.de)}" rel="noopener">Portal da Transparência ↗</a>.</p>`;
+    await pagouAQuem(e);
+  }
+
+  // "O que compraram com esse dinheiro?": o que saiu das contas da emenda, cidade por cidade (painel do TCU). Entra
+  // logo depois de "Para quem foi pago"; sem a ficha (emenda fora do painel, ou dados ainda não enviados), não aparece.
+  const FORN = raiz?.dataset.fornecedores ? JSON.parse(raiz.dataset.fornecedores) : null;
+  const cnpjF = (c) => (c?.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c || "");
+  const dataBr = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+  const cem = (vals) => {   // cem quadradinhos pelo maior resto: a soma dá 100
+    const t = vals.reduce((a, b) => a + b, 0) || 1, bruto = vals.map((v) => (v / t) * 100), n = bruto.map(Math.floor);
+    bruto.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - n.reduce((a, b) => a + b, 0)).forEach(([, i]) => n[i]++);
+    return n;
+  };
+  async function pagouAQuem(e) {
+    if (!FORN || !temCodigo(e)) return;
+    let d;
+    try {
+      const r = await fetch(`${FORN.base}/${e.slice(0, 8)}.json`);
+      d = r.ok ? (await r.json())[e] : null;
+    } catch { d = null; }
+    if (!d || !d.cid?.length || d.t < 1) return;
+    const lugares = await carregarLugares();
+    const nomeCid = (ibge) => lugares.porCodigo.get(ibge)?.rotulo || ibge;
+    const quemGasta = d.cid.length > 1 ? "as prefeituras" : "a prefeitura";
+    const tipos = d.tipos.map(([t, v]) => ({ rotulo: FORN.tipos[t] || t, valor: v }));
+    const n100 = cem(tipos.map((x) => x.valor));
+    const frases = tipos.map((x, i) => [n100[i], x.rotulo.toLowerCase()]).filter(([n]) => n > 0).slice(0, 3);
+    const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
+    const nEmpresas = new Set(d.cid.flatMap((c) => c[4].filter((l) => l[8] === "e").map((l) => l[1]))).size;
+    const forn = (l) => `<li><span>${l[7] ? "Microempreendedor individual" : esc(l[0])}<small>${esc(l[2].charAt(0).toLowerCase() + l[2].slice(1))}${l[7] ? "" : ` · CNPJ ${cnpjF(l[1])}`} · ${l[5] === l[6] ? l[5] : `${l[5]}–${l[6]}`}</small></span><strong>${curto(l[3])}<small class="${l[4] ? "exato" : "estimado"}">${l[4] ? "exato" : "estimado"}</small></strong></li>`;
+    const cidade = (c, i) => {
+      const [ibge, entrou, saiu, n, top] = c;
+      const maior = top.find((l) => l[8] !== "p") || top[0];
+      const resto = n - top.filter((l) => l[8] !== "p").length;
+      return `<details class="cid-pagou"${i === 0 && d.cid.length === 1 ? " open" : ""}${i >= 10 ? " data-mais hidden" : ""}>
+        <summary><span class="cn">${esc(nomeCid(ibge))}</span><span class="d">${entrou ? curto(entrou) : "—"}</span><span class="d">${curto(saiu)}</span>
+          <span class="mx">${maior ? `${maior[7] ? "Microempreendedor individual" : esc(maior[0])} · ${curto(maior[3])}${n > 1 ? ` <em>e mais ${n - 1}</em>` : ""}` : "—"}</span></summary>
+        <ol class="forn">${top.map(forn).join("")}</ol>
+        ${resto > 0 ? `<p class="menor">E mais ${resto} ${resto === 1 ? "fornecedor" : "fornecedores"} com valores menores.</p>` : ""}
+      </details>`;
+    };
+    const estimado = d.t - d.x;
+    const secao = document.createElement("section");
+    secao.className = "pagou";
+    secao.innerHTML = `<h3>O que ${quemGasta} ${d.cid.length > 1 ? "compraram" : "comprou"} com esse dinheiro</h3>
+      <p class="frase">De cada R$ 100 desta emenda que já saíram da conta, ${juntar(frases.map(([n, r]) => `<strong>R$ ${n}</strong> ${n === 1 ? "foi" : "foram"} para ${esc(r)}`))}.
+        ${nEmpresas ? `${quemGasta.charAt(0).toUpperCase() + quemGasta.slice(1)} ${d.cid.length > 1 ? "pagaram" : "pagou"} ${nf0.format(nEmpresas)} ${nEmpresas === 1 ? "empresa" : "empresas"}${d.cid.length > 1 ? ` em ${nf0.format(d.cid.length)} cidades` : ""}.` : ""}</p>
+      ${barras(tipos, (x) => esc(x.rotulo))}
+      <h3 class="sub">Cidade por cidade</h3>
+      <div class="cids-pagou">
+        <div class="cab"><span>Cidade</span><span class="d">Entrou</span><span class="d">Já saiu</span><span>Quem recebeu mais</span></div>
+        ${d.cid.map(cidade).join("")}
+      </div>
+      ${d.cid.length > 10 ? `<button type="button" class="botao-mais" data-ver-cids>Ver as ${nf0.format(d.cid.length)} cidades</button>` : ""}
+      <p class="menor">Toque numa cidade para ver quem recebeu. Os valores vêm dos extratos das contas que recebem a emenda.
+        ${estimado > d.t * 0.05 ? `Quando a conta também recebe outros repasses, o valor é <span class="estimado">estimado</span>: se R$ 10 de cada R$ 100 que entraram eram da emenda, contamos R$ 10 de cada R$ 100 que saíram. Quando a conta é só da emenda, é <span class="exato">exato</span>.` : `Aqui a conta é só da emenda: os valores são <span class="exato">exatos</span>.`}
+        Em algumas cidades "já saiu" passa um pouco de "entrou"; o extrato não diz de onde veio a diferença.
+        Só aparece quem recebeu com CNPJ; o nome do microempreendedor individual (MEI) não é mostrado, porque no cadastro ele vem com o CPF do dono.
+        Fonte: Painel de Transferências e Emendas do TCU, carga de ${dataBr(FORN.carga)}${FORN.ate ? `, pagamentos até ${dataBr(FORN.ate)}` : ""}.</p>`;
+    const depois = saida.querySelector("section");
+    depois ? depois.after(secao) : saida.prepend(secao);
+    secao.querySelector("[data-ver-cids]")?.addEventListener("click", (ev) => {
+      secao.querySelectorAll("[data-mais]").forEach((x) => x.removeAttribute("hidden"));
+      ev.currentTarget.remove();
+    });
   }
 
   /** O ano da página: o pedido no endereço, ou o último ano fechado, ou o mais recente com pagamento. */
@@ -558,6 +632,29 @@ const TIPOS: [string, string, string][] = [
     h2.grande { font-size: 48px; line-height: 1.05; }
     h3 { margin: 0 0 6px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--texto-2); }
     .menor, .nota { margin: 0; font-size: 14px; line-height: 1.6; color: var(--texto-3); }
+    .pagou { display: flex; flex-direction: column; gap: 14px; }
+    .pagou .frase { margin: 0; font-size: 18px; line-height: 1.55; max-width: 760px; }
+    .pagou h3.sub { margin-top: 8px; }
+    .pagou .estimado { color: #a8461f; } .pagou .exato { color: var(--verde); }
+    .cids-pagou { border-top: 1px solid var(--tinta); }
+    .cids-pagou .cab, .cid-pagou > summary { display: grid; grid-template-columns: minmax(0, 1.1fr) 96px 96px minmax(0, 2fr); gap: 12px; align-items: baseline; }
+    .cids-pagou .cab { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--texto-3); padding: 8px 0; border-bottom: 1px solid var(--tinta); }
+    .cid-pagou { border-bottom: 1px solid var(--regra); }
+    .cid-pagou > summary { cursor: pointer; list-style: none; padding: 11px 0; font-size: 14.5px; min-height: 44px; box-sizing: border-box; }
+    .cid-pagou > summary::-webkit-details-marker { display: none; }
+    .cid-pagou > summary .cn { font-weight: 600; }
+    .cid-pagou > summary .cn::before { content: "▸ "; color: var(--texto-3); }
+    .cid-pagou[open] > summary .cn::before { content: "▾ "; }
+    .cid-pagou > summary em { font-style: normal; color: var(--texto-3); }
+    .cid-pagou[open] { background: #fff; }
+    .forn { list-style: none; margin: 0; padding: 0 14px 10px; }
+    .forn li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--regra-leve, #ddd6c6); font-size: 14px; }
+    .forn li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .forn small { font-size: 12.5px; color: var(--texto-3); }
+    .forn strong { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .forn strong small { display: block; font-weight: 500; }
+    .forn strong small.estimado { color: #a8461f; } .forn strong small.exato { color: var(--verde); }
+    .cid-pagou .menor { padding: 0 14px 12px; }
     .nota { border-top: 1px solid var(--regra); padding: 16px 0 40px; max-width: 860px; }
     .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
     .lista li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
@@ -609,6 +706,10 @@ const TIPOS: [string, string, string][] = [
       .duas, .tres { grid-template-columns: minmax(0, 1fr); gap: 24px; }
       .numeros strong { font-size: 22px; }
       .tabela .cab { display: none; }
+      .cids-pagou .cab { display: none; }
+      .cid-pagou > summary { grid-template-columns: minmax(0, 1fr) auto; }
+      .cid-pagou > summary > :nth-child(2) { display: none; }
+      .cid-pagou > summary .mx { grid-column: 1 / -1; font-size: 13.5px; color: var(--texto-2); }
       .tabela.t3 .linha, .tabela.t4 .linha { grid-template-columns: minmax(0, 1fr) auto; }
       .tabela .linha > :nth-child(2), .tabela.t4 .linha > :nth-child(3) { grid-column: 1 / -1; }
     }

@@ -1,0 +1,117 @@
+---
+/**
+ * "A prefeitura pagou a quem com o dinheiro das emendas?": o que saiu das contas bancárias das emendas da cidade
+ * (Painel de Transferências e Emendas do TCU), de 2021 até o último pagamento. De cada R$ 100, quanto foi para
+ * empresas e quanto passou para outras contas da própria prefeitura; o que as empresas venderam; e quem mais
+ * recebeu, com o valor exato ou estimado de cada um. Só em cartão (a aba "A prefeitura").
+ * Dados: lib/emendas-fornecedores.ts. Mock aprovado em 16/12/2026 (Claude Design, "Emendas: quem a prefeitura pagou").
+ */
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { cemQuadrados } from "../../lib/pagamentos";
+import { atividade, cnpjFormatado, dataBr, docFornecedores, fornecedoresDe, rotuloTipo, type LinhaFornecedor } from "../../lib/emendas-fornecedores";
+import type { Cidade } from "../../lib/cidades";
+
+interface Props {
+  cidade: Cidade;
+  /** "a prefeitura", "o governo do Distrito Federal" */
+  quem?: string;
+}
+const { cidade, quem = "a prefeitura" } = Astro.props;
+const f = fornecedoresDe(cidade.ibge);
+const doc = docFornecedores;
+// Abaixo de R$ 10 mil, a cidade quase não tem pagamento nos extratos: o cartão não aparece.
+const tem = !!(f && doc && f.t >= 10_000);
+const [e100, p100, o100] = f ? cemQuadrados([f.e, f.p, f.o]) : [0, 0, 0];
+const reais = (n: number) => (n === 0 ? "menos de R$ 1" : `R$ ${n}`);
+// O que as empresas venderam: os cinco maiores tipos, o resto junto em "outras compras".
+const tipos = (() => {
+  if (!f) return [] as [string, number][];
+  const sem = f.tipos.filter(([t]) => t !== "outras");
+  const outras = f.tipos.filter(([t]) => t === "outras").reduce((s, [, v]) => s + v, 0) + sem.slice(5).reduce((s, [, v]) => s + v, 0);
+  const l: [string, number][] = sem.slice(0, 5).map(([t, v]) => [rotuloTipo(t), v]);
+  if (outras >= 1) l.push([rotuloTipo("outras"), outras]);
+  return l;
+})();
+const maiorTipo = Math.max(1, ...tipos.map(([, v]) => v));
+const estimado = f ? f.t - f.x : 0;
+// O exemplo do "estimado": quem mais recebeu entre os estimados, com o total das contas bem maior que a parte da emenda.
+const exemplo = f?.top.find((l) => !l[5] && l[4] > l[3] * 1.5);
+const nomeDe = (l: LinhaFornecedor) => (l[8] ? "Microempreendedor individual" : l[0]);
+const naLista = f?.top.filter((l) => l[9] === "e").length ?? 0;
+const cor = { e: "var(--verde, #0e6b3b)", p: "#c3bba7", o: "#8fc1a3" };
+const fatias = f ? [
+  { id: "e" as const, rotulo: "Empresas", n: e100, v: f.e },
+  { id: "p" as const, rotulo: "Outras contas da prefeitura", n: p100, v: f.p },
+  { id: "o" as const, rotulo: "Entidades e outros governos", n: o100, v: f.o },
+].filter((x) => x.v >= 1) : [];
+---
+
+{tem && f && doc && (
+  <section class="cc">
+    <p class="cc-resp">
+      De cada R$ 100 de emenda que {quem} já gastou desde {f.anos[0]}, <strong>{reais(e100)} foram pagos a {f.ne.toLocaleString("pt-BR")} {f.ne === 1 ? "empresa" : "empresas"}</strong>.
+      {f.p >= 1 && <> Outros {reais(p100)} passaram para outras contas da própria prefeitura, como a do fundo de saúde, e dali o extrato não mostra para quem foram.</>}
+      {f.o >= 1 && o100 > 0 && <> {reais(o100)} foram para entidades, consórcios e outros governos.</>}
+    </p>
+    <div class="cc-seg" role="img" aria-label={`De cada R$ 100: ${fatias.map((x) => `${x.rotulo}, ${reais(x.n)}`).join("; ")}`}>
+      {fatias.map((x) => <span style={`width:${(x.v / f.t) * 100}%;background:${cor[x.id]}`} title={`${x.rotulo}: ${reais(x.n)} de cada R$ 100 (${moedaCurta(x.v)})`}></span>)}
+    </div>
+    <div class="cc-leg">
+      {fatias.map((x) => <span><i style={`background:${cor[x.id]}`}></i>{x.rotulo} · {reais(x.n)}</span>)}
+    </div>
+    {tipos.length > 0 && (
+      <>
+        <h4>O que as empresas venderam</h4>
+        <ul class="cc-sub">
+          {tipos.map(([rotulo, v]) => (
+            <li><span><span>{rotulo}</span><strong>{moedaCurta(v)}</strong></span><i style={`width:${(v / maiorTipo) * 100}%;background:var(--verde, #0e6b3b)`}></i></li>
+          ))}
+        </ul>
+      </>
+    )}
+    {estimado > f.t * 0.2 && (
+      <p class="cc-aviso">
+        <strong>Por que "estimado"?</strong> Parte das emendas caiu em contas que também recebem outros repasses. Se uma conta
+        recebeu R$ 100 e R$ 10 eram de emenda, contamos R$ 10 de cada R$ 100 que ela pagou.
+        {exemplo && <> {nomeDe(exemplo)} recebeu {moedaExtenso(exemplo[4])} dessas contas; pela nossa conta, {moedaExtenso(exemplo[3])} vieram de emendas.</>}
+        {" "}Quando a conta é só da emenda, o valor é exato: aqui, {moedaExtenso(f.x)} de {moedaExtenso(f.t)}.
+      </p>
+    )}
+    {f.top.length > 0 && (
+      <div class="cc-lista" data-titulo="Quem mais recebeu o dinheiro das emendas">
+        <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda em {cidade.nome}, de {f.anos[0]} a {f.anos[1]}.</p>
+        <ol class="cc-ls">
+          {f.top.map((l) => (
+            <li>
+              <div>
+                <span>{nomeDe(l)}</span>
+                <small>{atividade(l[2])}{!l[8] && <> · CNPJ {cnpjFormatado(l[1])}</>} · {l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`}</small>
+                {!l[5] && l[4] > l[3] * 1.05 && <small>As contas das emendas pagaram {moedaCurta(l[4])} a ela ao todo.</small>}
+              </div>
+              <strong>{moedaCurta(l[3])}<small class={l[5] ? "exato" : "estimado"}>{l[5] ? "exato" : "estimado"}</small></strong>
+            </li>
+          ))}
+        </ol>
+        {f.ne > naLista && <p class="cc-ctx">E mais {(f.ne - naLista).toLocaleString("pt-BR")} {f.ne - naLista === 1 ? "empresa" : "empresas"}.</p>}
+      </div>
+    )}
+    <p class="menor">
+      Este número vem dos extratos das contas bancárias que recebem as emendas: o que entrou em cada conta e a quem ela
+      pagou. Algumas emendas caem numa conta só delas; outras, na conta do fundo municipal junto com outros repasses. Na
+      segunda, o valor é estimado: a parte da emenda em cada pagamento.
+    </p>
+    <p class="menor">
+      Só aparece quem recebeu com CNPJ: pagamentos a pessoas físicas ficam de fora, e o nome do microempreendedor
+      individual (MEI) não é mostrado, porque no cadastro ele vem com o CPF do dono.
+    </p>
+    <p class="fonte">
+      Fonte: Painel de Transferências e Emendas do TCU (versão controle social), carga de {dataBr(doc.carga)}{doc.ultima_transferencia && <>, com pagamentos até {dataBr(doc.ultima_transferencia)}</>}.
+    </p>
+  </section>
+)}
+
+<style>
+  .cc-ls strong small { display: block; font-size: 12px; font-weight: 500; text-align: right; }
+  .cc-ls strong small.estimado { color: #a8461f; }
+  .cc-ls strong small.exato { color: var(--verde, #0e6b3b); }
+</style>

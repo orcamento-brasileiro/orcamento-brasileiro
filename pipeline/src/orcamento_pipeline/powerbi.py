@@ -92,7 +92,11 @@ def ler_dsr(ds: dict) -> list[list]:
                     anterior = [None] * len(esquema_cols)
                 n = len(esquema_cols or [])
                 rep, nul = row.get("R", 0), row.get("Ø", 0)
-                vals = iter(row.get("C", []))
+                # Um valor sozinho (uma medida sem agrupamento) vem com o nome da coluna ("M0": …), sem "C".
+                c = row.get("C")
+                if c is None:
+                    c = [row[s["N"]] for s in esquema_cols or [] if s["N"] in row]
+                vals = iter(c)
                 atual = []
                 for i in range(n):
                     if rep >> i & 1:

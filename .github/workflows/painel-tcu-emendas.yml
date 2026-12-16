@@ -1,0 +1,166 @@
+name: Painel do TCU (fornecedores pagos com emenda)
+
+# Lê o Painel de Transferências e Emendas (Controle Social) do TCU: cada emenda, a conta bancária onde o dinheiro
+# caiu e os CNPJs que receberam dessa conta (pipeline/src/orcamento_pipeline/painel_tcu_emendas.py e
+# docs/levantamento-painel-tcu-emendas.md). Só CNPJ: o CPF de pessoa física nem é pedido ao painel.
+#
+# Quando roda: quinta às 18h UTC e sexta às 12h UTC. O TCU recarrega o painel às quintas: a carga de quinta,
+# 10/12/2026, saiu às 11h50 e marcou a seguinte para quinta, 17/12, às 08h30 UTC. Primeiro pergunta ao painel a
+# data da carga; se o bucket já tem essa carga, termina sem baixar nada (por isso a sexta é só uma segunda chance,
+# para a carga que atrasar).
+#
+# Dois downloads, em dois runners ao mesmo tempo: Pix e convênios (~100 mil repasses, 2 min) e fundo a fundo
+# (~2,8 milhões de linhas de extrato, 34 min com 2 s de pausa entre os pedidos, em 16/12/2026). Cabem com folga nas 6 h.
+#
+# O que sobe para o bucket (segredos B2_KEY_ID e B2_APPLICATION_KEY), só na main:
+# - brutos/painel-tcu-emendas/<data da carga>/: as tabelas como vieram, uma pasta por carga. O TCU sobrescreve
+#   o painel a cada semana; assim fica o histórico.
+# - explorador/emendas-fornecedores.parquet: emenda × conta × fornecedor, com a cidade, o valor exato que a conta
+#   pagou e o valor estimado da emenda. Nome fixo: depois, o cache da Cloudflare é limpo (CF_PURGE_TOKEN e
+#   CF_ZONE_ID), como no publicar.yml.
+# Em outro branch (teste), o resultado fica como artefato e nada vai para o bucket.
+on:
+  schedule:
+    - cron: "0 18 * * 4"
+    - cron: "0 12 * * 5"
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: Baixar mesmo que a carga do TCU já esteja no bucket
+        type: boolean
+        default: false
+
+concurrency:
+  group: painel-tcu-emendas
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BUCKET: orcamento-brasileiro-dados
+  NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  versao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      carga: ${{ steps.carga.outputs.carga }}
+      nova: ${{ steps.carga.outputs.nova }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Data da carga do TCU e se o bucket já tem
+        id: carga
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          FORCAR: ${{ inputs.forcar }}
+        run: |
+          carga=$(uv run --project pipeline painel-tcu-emendas --versao | tail -1)
+          [[ "$carga" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::data da carga inesperada: $carga"; exit 1; }
+          echo "carga=$carga" >> "$GITHUB_OUTPUT"
+          ja=0
+          if [ "$NA_MAIN" = true ]; then
+            ja=$(uvx --from b2 b2 ls "b2://$BUCKET/brutos/painel-tcu-emendas/$carga/" 2>/dev/null | wc -l)
+          fi
+          if [ "$ja" -gt 0 ] && [ "$FORCAR" != true ]; then
+            echo "::notice::A carga de $carga do TCU já está no bucket. Nada a fazer."
+            echo "nova=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Carga do TCU: $carga."
+            echo "nova=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+  baixar:
+    needs: versao
+    if: needs.versao.outputs.nova == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { pasta: pix-voluntaria, formas: "pix,voluntaria", pausa: "1" }
+          - { pasta: fundo, formas: fundo, pausa: "2" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Baixar do painel
+        run: uv run --project pipeline painel-tcu-emendas --formas "${{ matrix.formas }}" --pausa "${{ matrix.pausa }}"
+
+      # Se o TCU recarregar o painel no meio do download, as duas partes ficariam de cargas diferentes.
+      - name: Conferir a carga
+        env:
+          CARGA: ${{ needs.versao.outputs.carga }}
+        run: |
+          baixada=$(jq -r .carga "data/painel-tcu-emendas/${{ matrix.pasta }}/versao.json")
+          [ "$baixada" = "$CARGA" ] || { echo "::error::o TCU mudou a carga durante o download ($CARGA → $baixada); rode de novo"; exit 1; }
+          du -sh "data/painel-tcu-emendas/${{ matrix.pasta }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.pasta }}
+          path: |
+            data/painel-tcu-emendas/${{ matrix.pasta }}/*.parquet
+            data/painel-tcu-emendas/${{ matrix.pasta }}/versao.json
+          retention-days: 7
+
+  publicar:
+    needs: [versao, baixar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CARGA: ${{ needs.versao.outputs.carga }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # Cada artefato vira a sua pasta (data/painel-tcu-emendas/pix-voluntaria/, …/fundo/).
+      - uses: actions/download-artifact@v4
+        with:
+          path: data/painel-tcu-emendas
+
+      - name: Juntar no Parquet do explorador
+        run: uv run --project pipeline painel-tcu-emendas --juntar
+
+      - name: Artefato do teste
+        if: env.NA_MAIN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado
+          path: data/publico/emendas-fornecedores.parquet
+          retention-days: 7
+
+      - name: Enviar ao bucket
+        if: env.NA_MAIN == 'true'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          uvx --from b2 b2 sync --compare-versions size --no-progress \
+            data/painel-tcu-emendas "b2://$BUCKET/brutos/painel-tcu-emendas/$CARGA"
+          uvx --from b2 b2 file upload --no-progress --quiet "$BUCKET" \
+            data/publico/emendas-fornecedores.parquet explorador/emendas-fornecedores.parquet
+
+      # O Parquet tem nome fixo, e a Cloudflare guarda cada arquivo por 30 dias: sem a limpeza, a borda
+      # misturaria pedaços do Parquet anterior com os do novo (ver publicar.yml).
+      - name: Limpar o cache do espelho
+        if: env.NA_MAIN == 'true'
+        env:
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          if [ -z "$CF_PURGE_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
+            echo "::warning::Parquet enviado, mas o cache de dados.orcamentobrasileiro.com.br não foi limpo: faltam os segredos CF_PURGE_TOKEN e CF_ZONE_ID."
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_PURGE_TOKEN" -H "Content-Type: application/json" \
+            --data '{"hosts":["dados.orcamentobrasileiro.com.br"]}'

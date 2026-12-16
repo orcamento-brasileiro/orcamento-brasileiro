@@ -5,7 +5,8 @@ Versão Controle Social" do TCU e trazer para o pipeline? O que mais importa é 
 (quem foi pago com dinheiro de emenda, em cada cidade); depois, "Contas bancárias".
 
 Protótipo do leitor: `pipeline/src/orcamento_pipeline/painel_tcu_emendas.py` (`uv run painel-tcu-emendas`).
-Nada foi publicado no site.
+Carga semanal: `.github/workflows/painel-tcu-emendas.yml` (ainda não rodou). Nada foi publicado no site.
+O fundo a fundo foi lido na mesma noite (ver "Fundo a fundo").
 
 ## Resumo
 
@@ -14,21 +15,28 @@ Nada foi publicado no site.
   página descobre isso numa rota pública (`/public/routing/cluster/{tenant}`). Com o host certo,
   `conceptualschema` e `querydata` respondem, e as consultas podem ser montadas à mão, sem a definição
   dos visuais. `powerbi.host_do_link` faz isso para qualquer painel.
-- **Os dados vão até 30/11/2026** (última transferência). O modelo foi atualizado em 10/12/2026; a próxima
-  atualização está marcada para 17/12/2026. Começa no fim de 2021.
+- **Os dados vão até 30/11/2026** (última transferência). O modelo foi atualizado em 10/12/2026 (uma quinta); a próxima
+  atualização está marcada para quinta, 17/12/2026. Começa no fim de 2021.
 - **O painel não liga cada pagamento a uma emenda.** Ele liga a emenda à conta bancária onde o dinheiro
   caiu, e a conta aos CNPJs que receberam dela (extratos do Banco do Brasil e da Caixa). Quando a conta é
   só daquela emenda, é a mesma coisa. **No Pix e nas transferências voluntárias (convênios) quase sempre é**:
-  na conta típica, 99 a 100% do que entrou veio da emenda. No fundo a fundo da saúde, não: a conta do fundo
-  recebe a emenda junto com todo o resto, e a emenda é em média cerca de 1/6 do que entra.
+  na conta típica, 99 a 100% do que entrou veio da emenda. **No fundo a fundo, depende da conta**: em 85 mil
+  das 97 mil contas, 90% ou mais do que entrou é emenda (R$ 47 bi do dinheiro de emenda); nas outras 12 mil,
+  sobretudo os fundos de saúde que recebem a emenda junto com o custeio do SUS, a emenda é uma parte
+  pequena, e o valor por fornecedor é só uma estimativa (R$ 53 bi do dinheiro de emenda).
 - **Casa com o que já temos pelo código da emenda** (12 dígitos, igual ao Portal da Transparência) e pelo
   código IBGE (o painel usa o código SIAFI, e o `federal.siafi_para_ibge` converte). No Pix, 4.376 das
   4.377 emendas estão no arquivo da CGU do explorador, e 43.873 dos 44.120 pares emenda × cidade têm o
   mesmo valor (R$ 31,16 bi no painel, R$ 31,13 bi na CGU).
 - **O que acrescenta ao site:** o passo que faltava, de "a emenda chegou à prefeitura" para "a prefeitura
   pagou tal empresa". No Pix, R$ 17,1 bi dos R$ 31,2 bi já aparecem pagos a CNPJs, R$ 13,6 bi deles a
-  empresas; nos convênios, R$ 24,1 bi dos R$ 34,1 bi, R$ 22,8 bi a empresas. Por emenda e por cidade, com
-  nome, CNPJ e atividade (CNAE) de quem recebeu.
+  empresas; nos convênios, R$ 24,1 bi dos R$ 34,1 bi, R$ 22,8 bi a empresas. No fundo a fundo, contando só
+  as contas em que as emendas são ao menos metade do que entrou, R$ 28,4 bi pagos a CNPJ, R$ 15,8 bi a
+  empresas (remédio e material hospitalar à frente) e R$ 7,9 bi a hospitais e entidades. Por emenda e por
+  cidade, com nome, CNPJ e atividade (CNAE) de quem recebeu.
+- **No fundo a fundo de 2022–2024, o painel dá a cidade exata de cada emenda de saúde**, que hoje o
+  explorador estima pelo rateio do FNS (por parlamentar e ano). Por cidade, o painel bate com as planilhas
+  do FNS (correlação 0,995), e a diferença para o que o explorador mostra hoje é de 14% do total.
 - **CPF de pessoa física não precisa ser tocado**: o pedido já filtra "Tipo Participante = CNPJ", e o campo
   anonimizado vem vazio para CPF. Firma individual e MEI têm CNPJ e entram, como no Portal.
 
@@ -54,7 +62,8 @@ No host genérico (`wabi-brazil-south-api`), o passo 2 responde (com outro id de
 uma carga antiga de julho), mas os passos 3 e 4 dão 401. Era isso que o `powerbi.py` encontrava.
 
 Tempo: o Pix inteiro sai em uns 2 minutos; Pix mais convênios, em 1,5 a 2 minutos (cerca de 20 pedidos,
-com 1 segundo de pausa entre eles).
+com 1 segundo de pausa entre eles). O fundo a fundo leva 34 minutos com 2 segundos de pausa: 2,84
+milhões de linhas de extrato em lotes de 30 mil, uns 22 segundos cada, e o Power BI não recusou nenhum.
 
 ## As tabelas
 
@@ -132,6 +141,70 @@ No Pix, a atividade de quem mais recebe é construção: edifícios (R$ 4,8 bi),
 (R$ 1,1 bi), rodovias (R$ 0,8 bi), ruas e praças (R$ 0,6 bi), terraplenagem (R$ 0,5 bi). Depois vêm
 material de construção, carros, combustível e produção musical (R$ 0,19 bi).
 
+## Fundo a fundo
+
+`uv run painel-tcu-emendas --formas fundo --pausa 2` grava em `data/painel-tcu-emendas/fundo/` (358 MB):
+170 mil repasses, 97 mil contas, 2,71 milhões de pagamentos a CNPJ (conta × ano × CNPJ) e o cadastro de
+393 mil CNPJs. Como a mesma conta de fundo recebe muitas emendas (até 295), o rateio emenda × conta ×
+ano × CNPJ dá 34 milhões de linhas.
+
+A parte das emendas no que entrou em cada conta (`parte_emendas_conta` em `fornecedores.parquet`,
+`parte_emendas` em `contas.parquet`) separa dois mundos:
+
+| Emendas / tudo o que entrou na conta | Contas | Dinheiro de emenda |
+|---|---|---|
+| 90 a 100% | 85.019 | R$ 47,4 bi |
+| 50 a 90% | 3.457 | R$ 3,2 bi |
+| 20 a 50% | 3.640 | R$ 16,1 bi |
+| 5 a 20% | 4.524 | R$ 27,1 bi |
+| menos de 5% | 697 | R$ 6,7 bi |
+
+Somando tudo o que entrou nas 97 mil contas (R$ 618 bi), a emenda é 16%: as poucas contas grandes, dos
+fundos de saúde, pesam muito.
+
+| Fundo a fundo | Todas as contas | Contas com ≥ 50% de emenda |
+|---|---|---|
+| Repassado pela União | R$ 104,5 bi (96,2% em contas com extrato) | R$ 50,6 bi |
+| Pago a CNPJ, estimado (`pago_emenda`) | R$ 78,8 bi | R$ 28,4 bi |
+| … a empresas | R$ 34,6 bi | R$ 15,8 bi |
+| … a hospitais e entidades (terceiro setor) | R$ 18,5 bi | R$ 7,9 bi |
+| … a outras contas da prefeitura | R$ 22,7 bi | R$ 3,8 bi |
+| Empresas diferentes | 360 mil | 103 mil |
+| CNPJs diferentes | 393 mil | 120 mil |
+| Linhas (emenda × conta × CNPJ, anos somados) | 16,9 milhões | 642 mil |
+
+Entre as empresas, o que mais recebe é atacado de remédios (R$ 5,5 bi, todas as contas), material médico e
+hospitalar (R$ 2,3 bi), combustível (R$ 1,8 bi), consultas médicas (R$ 1,4 bi), construção e carros novos
+(R$ 1,1 bi cada). Entre as entidades, hospitais (R$ 8,5 bi) e apoio à gestão de saúde (R$ 2,8 bi).
+
+Limites da estimativa:
+
+- `pago_conta` é exato (o que o extrato diz que a conta pagou ao CNPJ no ano). `pago_emenda` é uma conta
+  nossa: `pago_conta` × (emenda ÷ tudo o que entrou na conta). Supõe que cada real que saiu da conta é
+  proporcional a cada real que entrou, o que não é verdade quando a emenda vem com destino certo (uma
+  compra, um hospital) e o resto é custeio.
+- Nas contas em que a emenda é pequena, o rateio espalha cada pagamento entre centenas de emendas: sem
+  corte, 10 milhões das 16,9 milhões de linhas ficam abaixo de R$ 100. Por isso o Parquet do explorador
+  (`--juntar`) leva do fundo a fundo só as contas em que as emendas são ao menos 50% do que entrou
+  (`--parte-minima`); o bruto, com tudo, fica no bucket.
+- R$ 22,7 bi foram para outras contas da própria prefeitura (folha, conta do tesouro municipal): dali em
+  diante o painel não segue.
+- Anos somados: o rateio usa tudo o que entrou na conta de 2021 a 2026, não ano a ano.
+
+Conferência com o que já temos:
+
+- **CGU, pelo código da emenda**: 13.178 das 13.191 emendas do fundo a fundo estão no arquivo da CGU do
+  explorador. Somado por emenda (2022 em diante), 12.976 de 13.022 aparecem, 10.979 com diferença de até 5%;
+  total R$ 101,7 bi no painel e R$ 104,3 bi na CGU (o ano da CGU é o do pagamento).
+- **Por emenda × cidade × ano**: em 2025 e 2026, 99% dos pares batem a menos de 5% (desde 2025 o Portal já
+  registra o fundo de saúde de destino). Em 2022–2024, só 5 a 16%: nesses anos o explorador não sabe a
+  cidade de cada emenda de saúde e a estima pelo rateio do FNS, que é por parlamentar e ano, não por emenda.
+- **FNS, por cidade** (2022–2024 somados, só os CNPJs de fundos de saúde que aparecem nas planilhas do FNS):
+  R$ 50,6 bi no painel, R$ 51,4 bi nas propostas do FNS, R$ 52,5 bi de saúde no explorador. Correlação por
+  cidade de 0,995 entre o painel e o FNS (0,913 com o explorador); 3.781 das 5.562 cidades a menos de 10% do
+  FNS (3.054 do explorador). Somando as diferenças cidade a cidade, a distância para o painel é de 8% do total no FNS e de 14% no explorador.
+  Parte da diferença do explorador é saúde que não vem por fundo a fundo; o ano do FNS é o da proposta.
+
 ## Como casa com o que já temos
 
 - **Código da emenda**: `codigoAutorEmenda` = `emenda` do `explorador_emendas.py` (o "Código da Emenda"
@@ -149,9 +222,7 @@ material de construção, carros, combustível e produção musical (R$ 0,19 bi)
   conta costuma ser só da emenda (33,7 mil das 38,2 mil contas Pix recebem uma emenda só), então o
   valor é praticamente o pago. Quando a conta recebe mais de uma emenda (4,5 mil contas Pix),
   ou tem contrapartida da prefeitura, cada fornecedor é dividido pela parte de cada emenda. No fundo a
-  fundo o rateio vira estimativa grossa: a conta do fundo de saúde recebe a emenda junto com o custeio do
-  SUS, e a emenda é cerca de 1/6 do que entra. Para o fundo a fundo seria melhor mostrar "a conta que
-  recebeu a emenda pagou…" do que "a emenda pagou…".
+  fundo, ver os limites da estimativa na seção "Fundo a fundo".
 - **A pista some quando o dinheiro muda de conta.** R$ 2,0 bi do Pix foram para outra conta da própria
   prefeitura; dali em diante o painel não segue.
 - **Só Banco do Brasil e Caixa.** Contas em outros bancos (Banco do Nordeste, bancos estaduais) aparecem
@@ -176,8 +247,29 @@ material de construção, carros, combustível e produção musical (R$ 0,19 bi)
 3. **Por fornecedor**: quais cidades e quais autores pagaram a mesma empresa (é o que a página Fornecedores
    do TCU faz). Útil para achar empresa que recebe de muitas emendas de um mesmo autor. Cuidado com o tom:
    mostrar o que os dados mostram, sem afirmar irregularidade.
-4. Fundo a fundo: só depois de decidir como mostrar o rateio; são 3,3 milhões de linhas.
+4. Fundo a fundo: as contas em que as emendas são a maior parte do que entrou podem ir como as do Pix. Nas
+   outras, mostrar "a conta do fundo que recebeu a emenda pagou…", e não "a emenda pagou…".
+5. **Trocar o rateio do FNS** (2022–2024) pela cidade que o painel dá para cada emenda de saúde.
 
-Passos para virar parte do pipeline: rodar depois de cada atualização do TCU (a última foi em 10/12 e a
-próxima está marcada para 17/12, uma semana depois), gravar no espelho como os outros Parquets do explorador, e juntar o fornecedor ao
-`emendas-pagamentos.parquet` pelo código da emenda e pelo IBGE.
+## Carga semanal
+
+`.github/workflows/painel-tcu-emendas.yml`, quinta às 18h UTC e sexta às 12h UTC, e à mão
+(`workflow_dispatch`, com a opção de forçar). O TCU recarrega às quintas: a carga de quinta, 10/12, saiu às
+11h50 UTC, e a seguinte está marcada para quinta, 17/12, às 08h30 UTC. A sexta é só uma segunda chance para
+carga atrasada:
+
+1. `painel-tcu-emendas --versao` pergunta a data da carga do TCU. Se `brutos/painel-tcu-emendas/<data>/` já
+   existe no bucket, termina sem baixar nada.
+2. Dois runners ao mesmo tempo: Pix e convênios (2 min) e fundo a fundo (uns 35 min). Cabem com folga nas
+   6 horas de uma tarefa; não foi preciso baixar só o que mudou. Cada um confere, no fim, se a carga do TCU
+   não mudou no meio do download.
+3. `painel-tcu-emendas --juntar` monta `data/publico/emendas-fornecedores.parquet` (956 mil linhas, 21 MB),
+   que sobe como `explorador/emendas-fornecedores.parquet`, com nome fixo, e o cache da Cloudflare é limpo.
+4. O bruto (as quatro tabelas de cada forma, 370 MB) vai para `brutos/painel-tcu-emendas/<data da carga>/`,
+   uma pasta por carga: o TCU sobrescreve o painel, e assim fica o histórico. O nome segue o `brutos/` que o
+   bucket já usa (contratos.yml), não `raw/`.
+
+Fora da main, nada vai para o bucket: o Parquet fica como artefato. **Ninguém testou se o Power BI aceita
+pedidos dos servidores do GitHub**: conferir na primeira execução manual.
+
+Falta, depois: juntar o fornecedor ao `emendas-pagamentos.parquet` e à ficha da emenda no site.

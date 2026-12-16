@@ -1,0 +1,187 @@
+name: Explorador e mapa das emendas
+
+# Toda semana, refaz o explorador de emendas (/emendas, /emendas/explorar, /emendas/buscar e a página de cada político)
+# e o mapa das emendas (/emendas/mapa) com o arquivo "Emendas Parlamentares" da CGU, envia o resultado ao bucket e abre
+# um pull request em rascunho com os dois resumos (pipeline/referencia/emendas-explorador-resumo.json e
+# emendas-mapa-resumo.json), para conferir antes de irem ao ar. A publicação diária só copia esses resumos
+# (dados.sh, --sem-baixar). Antes deste workflow, as duas cargas eram feitas à mão (docs/rodar-a-mao.md).
+#
+# 1. `uv run emendas`: baixa o zip da CGU (~48 MB). O casamento das cidades usa mapa/nomes.json, baixado do site no ar.
+# 2. `uv run explorador-emendas`: os Parquet dos pagamentos e dos textos, as cópias ordenadas e as fichas da busca,
+#    em data/publico/. O rateio da saúde paga pelo Banco do Brasil vem de pipeline/referencia/fns-destinos.json.gz.
+# 3. `uv run emendas-mapa`: a pasta versionada do mapa. As fotos dos parlamentares que já estão no bucket (na versão no
+#    ar) são trazidas de lá; só as de autores novos são baixadas da Câmara e do Senado.
+#
+# O que vai para o bucket (explorador/), nesta ordem:
+# - as pastas versionadas (fichas/<versão>/ e emendas-mapa/<versão>/): a versão vem do conteúdo dos Parquet, então uma
+#   carga nova cai numa pasta nova e não mexe na que está no ar. O site só passa a usá-la quando o pull request entra;
+# - os Parquet de nome fixo (emendas-pagamentos*.parquet e emendas-textos*.parquet), que o site no ar já lê: entram
+#   na hora, como os do contratos.yml. Por isso o cache da Cloudflare é limpo no fim (sem a limpeza, a borda misturaria
+#   pedaços do Parquet antigo com os do novo).
+# O zip bruto da CGU já vai para o bucket todo dia pela publicação (brutos/cgu/emendas/); aqui não é enviado de novo.
+# Nada é apagado no bucket.
+#
+# Se nada mudou na CGU, as versões saem iguais às do ar: nada é enviado e nenhum pull request é aberto.
+#
+# Quando roda: toda terça de madrugada (a CGU atualiza o arquivo ao longo da semana).
+on:
+  schedule:
+    - cron: "0 5 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: emendas-explorador
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # o branch do pull request
+  pull-requests: write   # abrir o pull request
+
+env:
+  ESPELHO: https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados
+  BUCKET: orcamento-brasileiro-dados
+  RAMO: dados/emendas-explorador
+  # Só a main grava no bucket e abre o pull request; em outro branch (teste), o resultado fica como artefato.
+  NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  emendas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # Os nomes das cidades, para casar o município que a CGU escreve com o código do IBGE (rfb.casador).
+      - name: Nomes das cidades (site no ar)
+        run: |
+          mkdir -p site/public/data/mapa
+          curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json "https://orcamentobrasileiro.com.br/data/mapa/nomes.json"
+
+      - name: Versões no ar
+        run: |
+          echo "FICHAS_ANTES=$(jq -r '.fichas | split("/") | last' pipeline/referencia/emendas-explorador-resumo.json)" >> "$GITHUB_ENV"
+          echo "MAPA_ANTES=$(jq -r .versao pipeline/referencia/emendas-mapa-resumo.json)" >> "$GITHUB_ENV"
+
+      - name: Emendas parlamentares (CGU)
+        run: uv run --project pipeline emendas
+
+      - name: Explorador de emendas
+        run: uv run --project pipeline explorador-emendas
+
+      - name: Versão nova
+        id: versao
+        run: |
+          fichas=$(jq -r '.fichas | split("/") | last' pipeline/referencia/emendas-explorador-resumo.json)
+          echo "fichas=$fichas" >> "$GITHUB_OUTPUT"
+          if [ "$fichas" = "$FICHAS_ANTES" ]; then
+            echo "mudou=nao" >> "$GITHUB_OUTPUT"
+            echo "::notice::A CGU não mudou desde a última carga (versão $fichas): nada a enviar."
+          else
+            echo "mudou=sim" >> "$GITHUB_OUTPUT"
+            echo "::notice::Versão nova: $FICHAS_ANTES → $fichas"
+          fi
+
+      # As fotos da versão no ar, para não pedir de novo à Câmara e ao Senado as ~1.300 que já temos.
+      - name: Fotos dos parlamentares (bucket)
+        if: steps.versao.outputs.mudou == 'sim'
+        run: |
+          base=$(jq -r .base pipeline/referencia/emendas-mapa-resumo.json)
+          mkdir -p data/raw/parlamentares/fotos
+          curl -fsSL --retry 3 "$base/autores.json" \
+            | jq -r '.[] | .foto // empty' | sort -u \
+            | sed "s|^|$base/|" > "$RUNNER_TEMP/fotos.txt"
+          xargs -P 8 -n 50 wget -q -nc -P data/raw/parlamentares/fotos < "$RUNNER_TEMP/fotos.txt" || true
+          echo "fotos trazidas do bucket: $(find data/raw/parlamentares/fotos -name '*.jpg' | wc -l)"
+
+      - name: Mapa das emendas
+        if: steps.versao.outputs.mudou == 'sim'
+        run: uv run --project pipeline emendas-mapa
+
+      - name: Conferir a saída
+        if: steps.versao.outputs.mudou == 'sim'
+        run: |
+          mapa=$(jq -r .versao pipeline/referencia/emendas-mapa-resumo.json)
+          echo "MAPA=$mapa" >> "$GITHUB_ENV"
+          for f in emendas-pagamentos emendas-textos; do
+            [ -s "data/publico/$f.parquet" ] || { echo "::error::falta data/publico/$f.parquet"; exit 1; }
+          done
+          [ -d "data/publico/fichas/${{ steps.versao.outputs.fichas }}" ] || { echo "::error::falta a pasta das fichas"; exit 1; }
+          [ -s "data/publico/emendas-mapa/$mapa/municipios.json" ] || { echo "::error::falta a pasta do mapa"; exit 1; }
+          git diff --stat -- pipeline/referencia/
+          du -sh data/publico/* | sort -h
+
+      - name: Artefato do teste
+        if: always() && env.NA_MAIN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado
+          path: |
+            pipeline/referencia/emendas-explorador-resumo.json
+            pipeline/referencia/emendas-mapa-resumo.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Primeiro as pastas versionadas (o site no ar não as usa ainda), depois os Parquet de nome fixo.
+      - name: Enviar ao bucket
+        if: env.NA_MAIN == 'true' && steps.versao.outputs.mudou == 'sim'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+          FICHAS: ${{ steps.versao.outputs.fichas }}
+        run: |
+          b2() { uvx --from b2 b2 "$@"; }
+          b2 sync --compare-versions size --threads 8 --no-progress \
+            "data/publico/fichas/$FICHAS" "b2://$BUCKET/explorador/fichas/$FICHAS"
+          b2 sync --compare-versions size --threads 8 --no-progress \
+            "data/publico/emendas-mapa/$MAPA" "b2://$BUCKET/explorador/emendas-mapa/$MAPA"
+          for arq in data/publico/emendas-pagamentos*.parquet data/publico/emendas-textos*.parquet; do
+            b2 file upload --no-progress --quiet "$BUCKET" "$arq" "explorador/$(basename "$arq")"
+          done
+
+      - name: Limpar o cache do espelho
+        if: env.NA_MAIN == 'true' && steps.versao.outputs.mudou == 'sim'
+        env:
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_PURGE_TOKEN" -H "Content-Type: application/json" \
+            --data '{"hosts":["dados.orcamentobrasileiro.com.br"]}'
+
+      # Um branch fixo, refeito a partir da main a cada execução: o pull request aberto é atualizado. Precisa de
+      # "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General); sem isso, o branch
+      # sobe e o aviso traz o link para abrir à mão.
+      - name: Pull request com os resumos
+        if: env.NA_MAIN == 'true' && steps.versao.outputs.mudou == 'sim'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMO"
+          git add pipeline/referencia/emendas-explorador-resumo.json pipeline/referencia/emendas-mapa-resumo.json
+          git commit -q -m "Emendas: explorador e mapa com o arquivo da CGU de $(date -u +%d/%m/%Y)"
+          git push -f origin "$RAMO"
+          {
+            echo "Atualização automática (workflow \`emendas-explorador.yml\`) do explorador e do mapa das emendas, com o arquivo \"Emendas Parlamentares\" da CGU."
+            echo
+            echo "- fichas da busca: \`$FICHAS_ANTES\` → \`${{ steps.versao.outputs.fichas }}\`"
+            echo "- mapa das emendas: \`$MAPA_ANTES\` → \`$MAPA\`"
+            echo "- total do ano fechado: $(git show HEAD~1:pipeline/referencia/emendas-explorador-resumo.json | jq -r '"R$ \(.total / 1e9 * 10 | round / 10) bi"') → $(jq -r '"R$ \(.total / 1e9 * 10 | round / 10) bi"' pipeline/referencia/emendas-explorador-resumo.json)"
+            echo
+            echo "As pastas novas e os Parquet já estão no bucket. Os Parquet de nome fixo (pagamentos e textos) já valem para o site no ar; as fichas e o mapa novos só passam a valer quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
+            echo
+            git diff --stat HEAD~1
+            echo
+            echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/corpo.md"
+          if [ "$(gh pr view "$RAMO" --json state -q .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMO" --body-file "$RUNNER_TEMP/corpo.md"
+            echo "::notice::Pull request atualizado: $(gh pr view "$RAMO" --json url -q .url)"
+          elif ! gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$RAMO" \
+                 --title "Emendas: explorador e mapa (CGU)" --body-file "$RUNNER_TEMP/corpo.md"; then
+            echo "::warning::O Actions não pôde abrir o pull request (ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General). Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
+          fi

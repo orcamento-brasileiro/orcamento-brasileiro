@@ -27,8 +27,10 @@ Tesouro Nacional (SICONFI, `msc_orcamentaria`). A de dezembro, classe 6, traz ca
 e a natureza da despesa completa, inclusive a **modalidade de aplicação**, que diz quem recebe. Nenhum relatório
 anual (DCA, RREO) cruza as duas coisas.
 
-- Conta "liquidada" = 6.2.2.1.3.03 (liquidado a pagar) + 6.2.2.1.3.04 (liquidado e pago), sem a modalidade 91
-  (operações entre órgãos da mesma prefeitura).
+- Conta "liquidada" = 6.2.2.1.3.03 (liquidado a pagar) + 6.2.2.1.3.04 (liquidado e pago) + 6.2.2.1.3.07
+  (liquidado inscrito em restos a pagar processados), sem a modalidade 91 (operações entre órgãos da mesma
+  prefeitura). No encerramento do ano, a maioria das prefeituras passa o liquidado e não pago da .03 para a .07;
+  até dezembro de 2026 a análise somava só .03 e .04 e, nessas cidades, contava o pago no lugar do liquidado.
 - **Entidades privadas** = modalidade 50 (instituições privadas sem fins lucrativos), 60 (com fins lucrativos) e
   67 (PPP). Dentro da 50, o elemento 85 é o contrato de gestão das OS; o resto, convênios e contratos com Santas
   Casas, filantrópicos, APAEs e também OS que a prefeitura lança no elemento 39. Por isso a página soma tudo.

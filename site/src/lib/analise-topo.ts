@@ -46,9 +46,12 @@ interface Cenario {
   perto_de: { sus: number; bolsa_familia: number; creche: number; seguranca: number };
   familias_da_base: { menos_por_mes: number; sem_imposto: { dono: number; preco: number } };
   por_pessoa_mes?: number; familias_por_pessoa?: { dono: number; preco: number };
+  daria_para: { ubs: number; creches: number; vagas_creche: number; obras_paradas: number; saneamento: number; estradas: number };
 }
 interface Progressivo {
   ritmo_por_dobra: number; aliquota_maxima: number; seguranca_bi: number; familias_base: number;
+  saneamento_bi: number; estradas_bi: number; ubs_custo: number; creche: { valor: number; criancas: number };
+  obras_paradas: { obras: number; falta: number; data_base: string };
   subida: { de_sm: number; ate: string; faixas: number };
   cenarios: { regra_2026: Cenario; topo_no_pico: Cenario; todos_no_pico: Cenario; continua_subindo: Cenario; meio_ritmo: Cenario };
 }
@@ -303,6 +306,9 @@ export const RESUMO_TOPO =
 const pg = r.progressivo;
 /** 0,64 → "64%"; 2,2 → "2,2 vezes" */
 const vezes = (v: number) => (v < 1 ? `${nf0.format(v * 100)}%` : `${nf1.format(v)} vezes`);
+const milhar = (n: number) => (n < 1000 ? nf0.format(n) : `${nf1.format(Math.round(n / 100) / 10)} mil`);
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mesAno = (d: string) => `${MESES[Number(d.slice(5, 7)) - 1]} de ${d.slice(0, 4)}`;
 const milhoes = (n: number) => `${nf1.format(n / 1e6)} milhões`;
 const faixaDe = (n: string) => faixaReais(r.faixas.find((f) => f.nome === n)!);
 const cen = (id: keyof Progressivo["cenarios"], nome: string, quem: string) => {
@@ -311,6 +317,8 @@ const cen = (id: keyof Progressivo["cenarios"], nome: string, quem: string) => {
     id, nome, quem, extra: bi(c.extra_bi), sus: vezes(c.perto_de.sus), seguranca: vezes(c.perto_de.seguranca),
     bolsa: vezes(c.perto_de.bolsa_familia), creche: vezes(c.perto_de.creche),
     menosPorMes: reais(c.familias_da_base.menos_por_mes),
+    paradas: vezes(c.daria_para.obras_paradas), saneamento: vezes(c.daria_para.saneamento),
+    estradas: vezes(c.daria_para.estradas),
     semImposto: `${milhoes(Math.min(c.familias_da_base.sem_imposto.dono, c.familias_da_base.sem_imposto.preco))} a ${milhoes(Math.max(c.familias_da_base.sem_imposto.dono, c.familias_da_base.sem_imposto.preco))}`,
   };
 };
@@ -321,6 +329,13 @@ export const PROG = {
   pico: rs(r.pico.ir),
   picoFaixa: faixaDe(r.pico.nome),
   seguranca: bi(pg.seguranca_bi),
+  saneamento: bi(pg.saneamento_bi),
+  estradas: bi(pg.estradas_bi),
+  paradas: { obras: nf0.format(pg.obras_paradas.obras), falta: `R$ ${nf1.format(pg.obras_paradas.falta / 1e9)} bi`,
+    data: mesAno(pg.obras_paradas.data_base) },
+  ubsCusto: `R$ ${nf1.format(pg.ubs_custo / 1e6)} milhão`,
+  crecheCusto: `R$ ${nf1.format(pg.creche.valor / 1e6)} milhões`,
+  crecheCriancas: pg.creche.criancas,
   sus: bi(vt.itens.find((i) => i.id === "sus")!.bi),
   familiasBase: `${nf0.format(Math.round(pg.familias_base / 1e6))} milhões`,
   cenarios: [
@@ -332,6 +347,7 @@ export const PROG = {
   ],
   topo: {
     pessoas: pessoas(tp.pessoas), extra: bi(tp.extra_bi), porPessoa: mes(tp.por_pessoa_mes!), media: mes(t.renda_mes),
+    ubs: milhar(tp.daria_para.ubs), creches: milhar(tp.daria_para.creches), vagas: pessoas(tp.daria_para.vagas_creche),
     familias: `${Math.min(tp.familias_por_pessoa!.dono, tp.familias_por_pessoa!.preco)} a ${Math.max(tp.familias_por_pessoa!.dono, tp.familias_por_pessoa!.preco)}`,
   },
   subindo: {

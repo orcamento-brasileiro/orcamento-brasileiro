@@ -130,7 +130,7 @@ parte "E o que volta?" (teoremas `volta_total`, `volta_grupos`, `volta_itens` e 
 
 A Constituição diz que o imposto de renda segue o critério da progressividade (art. 153, § 2º, I). Nos dados, de 3
 salários mínimos até o pico (R$ 21 mil a R$ 28 mil por mês), cada vez que a renda dobra o imposto de renda sobe uns
-R$ 3,90 de cada R$ 100; depois cai até R$ 4,50 no topo. Contas paradas, com a renda de 2024 e o gasto de 2025:
+R$ 3,90 de cada R$ 100; depois cai até R$ 4,50 no topo. Com a renda de 2024 (a última que a Receita publicou) e o gasto de 2025:
 
 | Se… | Pagam mais | Entraria por ano | Perto do SUS (R$ 594 bi) | Perto da segurança (R$ 171 bi) |
 |---|---|---|---|---|
@@ -153,8 +153,11 @@ cada faixa acima do pico vira max(hoje, alvo), com teto de 27,5%; o extra é (al
 dos estados e das prefeituras (a parte que a União repassa pode contar duas vezes). As famílias da base e quanto cada
 uma paga vêm de "De onde vem o dinheiro público".
 
-**São contas paradas, não previsões.** Com imposto maior, parte do topo mudaria a forma de receber (lucro retido na
-empresa, por exemplo) e o dinheiro não entraria todo. Cada número é o máximo do cenário.
+E em obras: o dinheiro a mais de cada cenário dividido pelo que falta pagar nas 4.215 obras federais paradas (TCU,
+abril de 2026: R$ 8,2 bi), pelo gasto de 2025 com saneamento (função 17, R$ 34,2 bi) e com estradas (subfunção 782,
+R$ 67,2 bi). No cenário do topo, quantas UBS de porte I (Ministério da Saúde, média das cinco regiões: R$ 1,92 milhão)
+ou creches tipo 2 do FNDE (R$ 3,5 milhões, 188 crianças) dá para construir. O investimento das empresas estaduais de
+água e esgoto não está na DCA.
 
 ## Como refazer
 

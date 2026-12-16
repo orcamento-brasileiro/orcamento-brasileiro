@@ -167,6 +167,29 @@ def baixar() -> dict:
         "pof": json.loads(POF_JSON.read_text()),
         "caminho": json.loads(CAMINHO.read_text()),
         "gastos_2025": gastos_2025(),
+        "obras": obras_referencia(),
+    }
+
+
+# Quanto custa construir, para os cenários de progressivo.py (valores publicados pelos órgãos; à mão)
+URL_UBS = ("https://www.gov.br/saude/pt-br/assuntos/novo-pac-saude/unidades-basicas-de-saude/faq-ubs/"
+           "analise-habilitacao-e-selecao-das-propostas/valores-para-construcao-de-nova-ubs")
+UBS_I = {"norte": 1_887_023, "nordeste": 1_816_494, "sudeste": 2_012_825, "sul": 2_026_110, "centro_oeste": 1_881_388}
+URL_CRECHE = ("https://www.gov.br/fnde/pt-br/assuntos/noticias/"
+              "novo-pac-para-educacao-videoconferencia-esclarece-detalhes-sobre-creches-e-transporte-escolar")
+CRECHE_TIPO_2 = {"valor": 3_500_000, "criancas": 188}  # "188 crianças em dois turnos", "valor médio de R$ 3,5 milhões"
+OBRAS_PARADAS = c.RAIZ / "pipeline" / "referencia" / "obras-paradas.json"
+
+
+def obras_referencia() -> dict:
+    """O custo de uma UBS e de uma creche no Novo PAC e quanto falta para terminar as obras federais paradas (TCU)."""
+    op = json.loads(OBRAS_PARADAS.read_text())
+    n, previsto, liberado = op["brasil"]["total"]
+    return {
+        "ubs_i": {"fonte": URL_UBS, "por_regiao": UBS_I, "media": round(sum(UBS_I.values()) / len(UBS_I))},
+        "creche_tipo_2": {"fonte": URL_CRECHE, **CRECHE_TIPO_2},
+        "obras_paradas": {"fonte": op["fonte"], "data_base": op["data_base"], "obras": n,
+                          "falta": round(previsto - liberado)},
     }
 
 
@@ -341,7 +364,7 @@ def analisar(ins: dict) -> dict:
             [{"nome": n, "de_sm": de, "renda": renda(fx[n]), "ir": ir_pessoa(fx[n]), "declarantes": fx[n]["declarantes"],
               "ir_minimo": com_minimo(fx[n], de) * renda(fx[n]) if aliquota_minima(12 * de * SALARIO_MINIMO) > 0 else None}
              for n, de, _ in FAIXAS],
-            pico, vt, ins["gastos_2025"], qf, ins["pof"]["familias"]),
+            pico, vt, ins["gastos_2025"], qf, ins["pof"]["familias"], ins["obras"]),
     }
 
 

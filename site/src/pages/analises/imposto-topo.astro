@@ -466,9 +466,9 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
             </p>
           </div>
           <p class="texto">
-            Fizemos algumas contas paradas: com os mesmos números de {d.ano}, como se ninguém mudasse a forma de receber.
-            Quanto imposto de renda a mais entraria em um ano, e o que esse dinheiro representa perto do que os governos
-            gastaram em 2025 com o SUS ({PROG.sus}) e com segurança pública ({PROG.seguranca}).
+            Fizemos as contas com a renda que cada faixa declarou em {d.ano}: quanto imposto de renda a mais entraria em
+            um ano, e o que esse dinheiro representa perto do que os governos gastaram em 2025 com o SUS ({PROG.sus}) e
+            com segurança pública ({PROG.seguranca}).
           </p>
           <div class="tabela" role="table" aria-label="Quanto entraria a mais em cada cenário, perto do gasto com SUS e com segurança pública">
             <div class="tl gov cen cab" role="row">
@@ -487,11 +487,35 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
             ))}
           </div>
           <p class="texto">
+            <strong>E em obras?</strong> O TCU lista {PROG.paradas.obras} obras com dinheiro federal paradas ({PROG.paradas.data});
+            para terminar todas faltam {PROG.paradas.falta}. Em 2025, União, estados e prefeituras gastaram{" "}
+            {PROG.saneamento} com saneamento e {PROG.estradas} com estradas. O dinheiro a mais de um ano daria para pagar:
+          </p>
+          <div class="tabela" role="table" aria-label="Quantas vezes o dinheiro a mais pagaria as obras paradas, o saneamento e as estradas de 2025">
+            <div class="tl gov obr cab" role="row">
+              <span role="columnheader">Se…</span>
+              <span role="columnheader">As obras paradas</span>
+              <span role="columnheader">O saneamento de 2025</span>
+              <span role="columnheader">As estradas de 2025</span>
+            </div>
+            {PROG.cenarios.map((c) => (
+              <div class="tl gov obr" role="row">
+                <span role="cell" class="nome">{c.nome}<small>entraria: {c.extra}</small></span>
+                <span role="cell" class="num">{c.paradas}</span>
+                <span role="cell" class="num">{c.saneamento}</span>
+                <span role="cell" class="num">{c.estradas}</span>
+              </div>
+            ))}
+          </div>
+          <p class="texto">
             <strong>Só o topo.</strong> Se as {PROG.topo.pessoas} pessoas que ganham mais de R$ 452 mil por mês pagassem os
             mesmos {PROG.pico} de cada R$ 100 de quem ganha {PROG.picoFaixa}, entrariam mais {PROG.topo.extra} por ano: uns{" "}
             {PROG.topo.porPessoa} por mês para cada uma, de uma renda média de {PROG.topo.media}. Dá para tirar todos os
             impostos de {PROG.cenarios[1].semImposto} de famílias da base. É como se cada pessoa do topo pagasse os impostos
-            de {PROG.topo.familias} famílias. Ou aumentar o Bolsa Família em {PROG.cenarios[1].bolsa}.
+            de {PROG.topo.familias} famílias. Ou aumentar o Bolsa Família em {PROG.cenarios[1].bolsa}. Ou construir{" "}
+            {PROG.topo.ubs} postos de saúde (UBS, a {PROG.ubsCusto} cada) ou {PROG.topo.creches} creches (a{" "}
+            {PROG.crecheCusto} cada, para {PROG.crecheCriancas} crianças): {PROG.topo.vagas} de vagas. É o custo de construir;
+            manter funcionando custa todo ano.
           </p>
           <p class="texto">
             <strong>Continuando a subir.</strong> No mesmo ritmo, até no máximo {PROG.maxima}, entrariam {PROG.subindo.extra}:
@@ -514,20 +538,16 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
               </div>
             ))}
           </div>
-          <div class="voz">
-            <p class="rotulo">Cuidado com a conta</p>
-            <p class="texto pequeno">
-              <strong>São contas paradas, não previsões.</strong> Quanto mais alto o imposto, mais gente no topo mudaria a forma
-              de receber, por exemplo deixando o lucro dentro da empresa, e uma parte desse dinheiro não entraria. Cada número
-              é o máximo do cenário. A renda é de {d.ano} e os gastos de 2025, então as comparações são de ordem de grandeza.
-            </p>
-          </div>
           <p class="nota">
             O ritmo é uma reta pela renda média e pelo imposto de renda de cada faixa, de 3 salários mínimos até o pico,
             com a renda em escala de dobras. A regra de 2026 é o imposto mínimo sem a redução pelo que a empresa pagou. O
             gasto com segurança pública é a função 06 das contas de 2025 de União, estados e prefeituras; a parte que a
             União passa aos estados pode aparecer nos dois. "Famílias da base" são as com até 6 salários mínimos de renda
-            na pesquisa do IBGE; quanto cada uma paga de imposto vem da parte "De onde vem o dinheiro público?".
+            na pesquisa do IBGE; quanto cada uma paga de imposto vem da parte "De onde vem o dinheiro público?". O custo da UBS
+            é a média das cinco regiões para uma UBS de porte I, do Ministério da Saúde; o da creche, o projeto padrão do FNDE
+            (tipo 2). Saneamento é a função 17 e estradas a subfunção 782 (transporte rodoviário) das contas de 2025; o
+            investimento das empresas estaduais de água e esgoto fica fora. A renda é de {d.ano}, a última que a Receita
+            publicou, e os gastos de 2025.
           </p>
         </section>
 
@@ -587,6 +607,7 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
             <li>Receita Federal: arrecadação por estado, 2025</li>
             <li>IBGE: Pesquisa de Orçamentos Familiares 2024–2025, tabelas e microdados</li>
             <li>Tesouro Nacional: arrecadação e repasses de 2025</li>
+            <li>TCU: Painel de Obras Paralisadas; Ministério da Saúde e FNDE: valores do Novo PAC para UBS e creche</li>
             <li>Planalto: Constituição (art. 153) e Leis 9.249/1995, 9.250/1995, 11.482/2007, 12.741/2012 e 15.270/2025</li>
           </ul>
         </div>
@@ -755,6 +776,9 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
     .tl.gov.cen > span:nth-child(2)::before { content: "por ano: "; }
     .tl.gov.cen > span:nth-child(3)::before { content: "do SUS: "; }
     .tl.gov.cen > span:nth-child(4)::before { content: "da segurança: "; }
+    .tl.gov.obr > span:nth-child(2)::before { content: "obras paradas: "; }
+    .tl.gov.obr > span:nth-child(3)::before { content: "saneamento: "; }
+    .tl.gov.obr > span:nth-child(4)::before { content: "estradas: "; }
     .tl.gov.sub > span:nth-child(2)::before { content: "hoje: "; }
     .tl.gov.sub > span:nth-child(3)::before { content: "subindo: "; }
     .tl.gov.sub > span:nth-child(4)::before { content: "a mais por ano: "; }

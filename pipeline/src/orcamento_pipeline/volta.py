@@ -77,6 +77,8 @@ def gastos_2025(dca_ie: Path, dca_ic: Path, dca_uniao: Path, defesa: Path) -> di
     fnde = sum(receita(e, c) for e in (True, False) for c in FNDE) - sum(receita(e, SALARIO_EDUCACAO) for e in (True, False))
     saude = tres("10")
     seguranca = tres("06")  # só para comparar com os cenários de progressivo.py
+    saneamento = tres("17")  # idem
+    estradas = tres("26.782")  # transporte rodoviário; idem
     niveis = {n: sum(sum(tres(c).values()) for c in cs) for n, cs in NIVEIS.items()}
     niveis["sem_nivel"] -= fnde
     serv = {"uniao": desp(un, "09.272"), "estados": esfera(True, "09.272") + esfera(True, "09.274"),
@@ -100,6 +102,8 @@ def gastos_2025(dca_ie: Path, dca_ic: Path, dca_uniao: Path, defesa: Path) -> di
         "partes": {
             "saude_por_governo": {g: bi(v) for g, v in saude.items()},
             "seguranca_por_governo": {g: bi(v) for g, v in seguranca.items()},
+            "saneamento_por_governo": {g: bi(v) for g, v in saneamento.items()},
+            "estradas_por_governo": {g: bi(v) for g, v in estradas.items()},
             "sus_da_uniao": bi(sus_uniao), "sus_do_estado": bi(sus_estado), "fnde_sem_salario_educacao": bi(fnde),
             "servidores_por_governo": {g: bi(v) for g, v in serv.items()}, "militares": bi(militares),
             "educacao_total": bi(educacao),

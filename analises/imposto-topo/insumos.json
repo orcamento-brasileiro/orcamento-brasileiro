@@ -6107,6 +6107,16 @@
     "estados": 140.1,
     "prefeituras": 14.0
    },
+   "saneamento_por_governo": {
+    "uniao": 0.8,
+    "estados": 5.1,
+    "prefeituras": 28.3
+   },
+   "estradas_por_governo": {
+    "uniao": 12.6,
+    "estados": 39.7,
+    "prefeituras": 14.9
+   },
    "sus_da_uniao": 164.3,
    "sus_do_estado": 23.0,
    "fnde_sem_salario_educacao": 8.3,
@@ -6122,6 +6132,30 @@
     "estados": 27,
     "prefeituras": 5510
    }
+  }
+ },
+ "obras": {
+  "ubs_i": {
+   "fonte": "https://www.gov.br/saude/pt-br/assuntos/novo-pac-saude/unidades-basicas-de-saude/faq-ubs/analise-habilitacao-e-selecao-das-propostas/valores-para-construcao-de-nova-ubs",
+   "por_regiao": {
+    "norte": 1887023,
+    "nordeste": 1816494,
+    "sudeste": 2012825,
+    "sul": 2026110,
+    "centro_oeste": 1881388
+   },
+   "media": 1924768
+  },
+  "creche_tipo_2": {
+   "fonte": "https://www.gov.br/fnde/pt-br/assuntos/noticias/novo-pac-para-educacao-videoconferencia-esclarece-detalhes-sobre-creches-e-transporte-escolar",
+   "valor": 3500000,
+   "criancas": 188
+  },
+  "obras_paradas": {
+   "fonte": "TCU, Painel de Obras Paralisadas (paineis.tcu.gov.br/obrasparalisadas), tabela de dados",
+   "data_base": "2026-04",
+   "obras": 4215,
+   "falta": 8207070264
   }
  }
 }

@@ -98,3 +98,14 @@ class Progressivo(unittest.TestCase):
         t = self.P["cenarios"]["topo_no_pico"]
         self.assertEqual([f["nome"] for f in t["faixas"]], [RESULTADOS["topo"]["nome"]])
         self.assertEqual(t["pessoas"], RESULTADOS["topo"]["declarantes"])
+
+    def test_o_que_daria_para_construir(self):
+        """UBS e creches inteiras pelo valor do órgão; vezes o gasto de 2025 batem com o dinheiro a mais."""
+        P = self.P
+        for c in P["cenarios"].values():
+            d, x = c["daria_para"], c["extra_bi"] * 1e9
+            self.assertLessEqual(d["ubs"] * P["ubs_custo"], x + 1e8)
+            self.assertGreater((d["ubs"] + 1) * P["ubs_custo"], x - 1e8)
+            self.assertEqual(d["vagas_creche"], d["creches"] * P["creche"]["criancas"])
+            self.assertAlmostEqual(d["saneamento"], c["extra_bi"] / P["saneamento_bi"], delta=0.02)
+            self.assertAlmostEqual(d["estradas"], c["extra_bi"] / P["estradas_bi"], delta=0.02)

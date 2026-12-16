@@ -1461,6 +1461,19 @@
   },
   "aliquota_maxima": 0.275,
   "seguranca_bi": 170.7,
+  "saneamento_bi": 34.2,
+  "estradas_bi": 67.2,
+  "ubs_custo": 1924768,
+  "creche": {
+   "fonte": "https://www.gov.br/fnde/pt-br/assuntos/noticias/novo-pac-para-educacao-videoconferencia-esclarece-detalhes-sobre-creches-e-transporte-escolar",
+   "valor": 3500000,
+   "criancas": 188
+  },
+  "obras_paradas": {
+   "obras": 4215,
+   "falta": 8207070264,
+   "data_base": "2026-04"
+  },
   "familias_base": 55853069,
   "cenarios": {
    "regra_2026": {
@@ -1498,6 +1511,14 @@
      "creche": 0.327,
      "seguranca": 0.246
     },
+    "daria_para": {
+     "ubs": 21810,
+     "creches": 11994,
+     "vagas_creche": 2254872,
+     "obras_paradas": 5.1,
+     "saneamento": 1.23,
+     "estradas": 0.62
+    },
     "familias_da_base": {
      "menos_por_mes": 63,
      "sem_imposto": {
@@ -1522,6 +1543,14 @@
      "bolsa_familia": 0.395,
      "creche": 0.487,
      "seguranca": 0.366
+    },
+    "daria_para": {
+     "ubs": 32433,
+     "creches": 17836,
+     "vagas_creche": 3353168,
+     "obras_paradas": 7.6,
+     "saneamento": 1.83,
+     "estradas": 0.93
     },
     "familias_da_base": {
      "menos_por_mes": 93,
@@ -1595,6 +1624,14 @@
      "creche": 0.86,
      "seguranca": 0.646
     },
+    "daria_para": {
+     "ubs": 57301,
+     "creches": 31512,
+     "vagas_creche": 5924256,
+     "obras_paradas": 13.4,
+     "saneamento": 3.22,
+     "estradas": 1.64
+    },
     "familias_da_base": {
      "menos_por_mes": 165,
      "sem_imposto": {
@@ -1662,6 +1699,14 @@
      "creche": 2.976,
      "seguranca": 2.235
     },
+    "daria_para": {
+     "ubs": 198233,
+     "creches": 109015,
+     "vagas_creche": 20494820,
+     "obras_paradas": 46.5,
+     "saneamento": 11.16,
+     "estradas": 5.68
+    },
     "familias_da_base": {
      "menos_por_mes": 569,
      "sem_imposto": {
@@ -1728,6 +1773,14 @@
      "bolsa_familia": 1.771,
      "creche": 2.185,
      "seguranca": 1.641
+    },
+    "daria_para": {
+     "ubs": 145530,
+     "creches": 80032,
+     "vagas_creche": 15046016,
+     "obras_paradas": 34.1,
+     "saneamento": 8.19,
+     "estradas": 4.17
     },
     "familias_da_base": {
      "menos_por_mes": 418,

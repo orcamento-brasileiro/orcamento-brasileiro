@@ -1,9 +1,7 @@
-"""E se o imposto de renda continuasse subindo até o topo? Quatro contas paradas com os números de 2024 da Receita.
+"""E se o imposto de renda continuasse subindo até o topo? Quatro cenários com os números de 2024 da Receita.
 
 Parte da análise do topo (analise_imposto_topo.py). Cada cenário diz quanto imposto de renda a mais entraria em um
-ano se, na mesma renda, cada faixa pagasse uma parte maior dela. São contas paradas: ninguém muda a forma de
-receber, ninguém sai do país, ninguém deixa o lucro dentro da empresa. Na vida real, parte desse dinheiro não
-entraria; por isso cada número é o teto do cenário, não uma previsão.
+ano se, com a mesma renda de 2024, cada faixa pagasse uma parte maior dela.
 
 1. `regra_2026`: o imposto mínimo da Lei 15.270/2025 (art. 16-A da Lei 9.250), sem o redutor do art. 16-B, como em
    `com_minimo`. Já é lei; vem aqui só para comparar.
@@ -18,7 +16,11 @@ entraria; por isso cada número é o teto do cenário, não uma previsão.
 Para comparar, o que o dinheiro a mais pagaria em 2025: o gasto com SUS, Bolsa Família e creche (volta.py), o gasto com
 segurança pública (função 06 da DCA 2025 de União, estados e prefeituras; a parte que a União passa aos estados para a
 segurança pode aparecer nos dois) e o imposto das famílias da base (quem_financia.py: famílias com até 6 salários
-mínimos de renda na POF 2024-2025). A renda é de 2024 e os gastos de 2025: as comparações são de ordem de grandeza.
+mínimos de renda na POF 2024-2025). E o que daria para construir: UBS de porte I (valor do Ministério da Saúde,
+média das cinco regiões), creches do projeto padrão do FNDE (tipo 2, 188 crianças em dois turnos), quantas vezes as
+obras federais paradas que o TCU lista (o que falta pagar nelas) e quantas vezes o que União, estados e prefeituras
+gastaram em 2025 com saneamento (função 17 da DCA) e com estradas (subfunção 782, transporte rodoviário). A renda é
+de 2024 e os gastos de 2025: as comparações são de ordem de grandeza.
 """
 
 from __future__ import annotations
@@ -41,10 +43,11 @@ def ritmo(pontos: list[tuple[float, float]]) -> float:
     return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
 
 
-def calcular(faixas_cruas: list[dict], pico: dict, volta_res: dict, gastos: dict, ida: dict, familias: list[float]) -> dict:
+def calcular(faixas_cruas: list[dict], pico: dict, volta_res: dict, gastos: dict, ida: dict, familias: list[float],
+             obras: dict) -> dict:
     """`faixas_cruas`: [{nome, de_sm, renda, ir, declarantes, ir_minimo}] em reais por ano, na ordem; `pico` como na
     análise; `volta_res` = volta.calcular; `gastos` = insumos gastos_2025; `ida` = quem_financia.calcular;
-    `familias` = famílias por faixa da POF (as 3 primeiras são a base)."""
+    `familias` = famílias por faixa da POF (as 3 primeiras são a base); `obras` = insumos obras."""
     mes = lambda f: f["renda"] / f["declarantes"] / 12  # noqa: E731
     p = pico["ir"]
     rp = pico["renda_mes"]
@@ -77,6 +80,9 @@ def calcular(faixas_cruas: list[dict], pico: dict, volta_res: dict, gastos: dict
 
     itens = {i["id"]: i["bi"] * 1e9 for i in volta_res["itens"]}
     seguranca = sum(gastos["partes"]["seguranca_por_governo"].values()) * 1e9
+    saneamento = sum(gastos["partes"]["saneamento_por_governo"].values()) * 1e9
+    estradas = sum(gastos["partes"]["estradas_por_governo"].values()) * 1e9
+    ubs, creche, paradas = obras["ubs_i"]["media"], obras["creche_tipo_2"], obras["obras_paradas"]["falta"]
     base = sum(familias[0:3])
     paga_mes = {c: ida["por_familia_mes"][c]["base"] for c in ("dono", "preco")}
     topo = faixas_cruas[-1]
@@ -85,6 +91,11 @@ def calcular(faixas_cruas: list[dict], pico: dict, volta_res: dict, gastos: dict
         c["perto_de"] = {  # o dinheiro a mais dividido pelo gasto de 2025 com cada coisa
             "sus": round(x / itens["sus"], 3), "bolsa_familia": round(x / itens["bolsa_familia"], 3),
             "creche": round(x / itens["infantil"], 3), "seguranca": round(x / seguranca, 3)}
+        c["daria_para"] = {  # só construir (manter funcionando custa todo ano); vezes o gasto de 2025
+            "ubs": int(x // ubs), "creches": int(x // creche["valor"]),
+            "vagas_creche": int(x // creche["valor"]) * creche["criancas"],
+            "obras_paradas": round(x / paradas, 1), "saneamento": round(x / saneamento, 2),
+            "estradas": round(x / estradas, 2)}
         c["familias_da_base"] = {  # quanto daria para cada família da base, ou quantas ficariam sem imposto nenhum
             "menos_por_mes": round(x / base / 12),
             "sem_imposto": {k: round(x / (v * 12)) for k, v in paga_mes.items()}}
@@ -96,6 +107,11 @@ def calcular(faixas_cruas: list[dict], pico: dict, volta_res: dict, gastos: dict
         "subida": {"de_sm": COMECO_DA_SUBIDA_SM, "ate": pico["nome"], "faixas": len(subida)},
         "aliquota_maxima": ALIQUOTA_MAXIMA,
         "seguranca_bi": _bi(seguranca),
+        "saneamento_bi": _bi(saneamento),
+        "estradas_bi": _bi(estradas),
+        "ubs_custo": ubs,
+        "creche": creche,
+        "obras_paradas": {k: obras["obras_paradas"][k] for k in ("obras", "falta", "data_base")},
         "familias_base": round(base),
         "cenarios": cen,
     }

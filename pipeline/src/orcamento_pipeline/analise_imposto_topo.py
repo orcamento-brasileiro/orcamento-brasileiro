@@ -346,6 +346,15 @@ def versao() -> str:
     return sha(*FONTES, COPIA / INSUMOS)
 
 
+def _nome_no_espelho(f: pathlib.Path) -> str:
+    """Caminho da fonte dentro de fontes/: a POF e o SICONFI com a pasta (o SICONFI tem dois 2025.json.gz)."""
+    if f.parent.name == "pof-2024-2025":
+        return f"pof-2024-2025/{f.name}"
+    if f.is_relative_to(SICONFI):
+        return str(f.relative_to(SICONFI.parent))
+    return f.name
+
+
 def publicar() -> None:
     """Envia fontes, insumos, resultados e a conta em Lean para analises/imposto-topo/<versão>/ e grava o ponteiro."""
     faltam = [str(f.relative_to(c.RAIZ)) for f in FONTES if not f.exists()]
@@ -355,9 +364,10 @@ def publicar() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         pasta = pathlib.Path(tmp)
         (pasta / "fontes").mkdir()
-        for f in FONTES:
-            destino = pasta / "fontes" / (f"pof-2024-2025/{f.name}" if f.parent.name == "pof-2024-2025" else f.name)
-            destino.parent.mkdir(exist_ok=True)
+        destinos = [pasta / "fontes" / _nome_no_espelho(f) for f in FONTES]
+        assert len(set(destinos)) == len(destinos), "duas fontes com o mesmo nome no espelho"
+        for f, destino in zip(FONTES, destinos):
+            destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, destino)
         for n in (INSUMOS, RESULTADOS, "pof-2024-2025.json", "QuemFinancia.lean"):
             shutil.copyfile(COPIA / n, pasta / n)

@@ -36,10 +36,21 @@ interface Resultados {
     de_faixa_de_cima: number; topo_sem_empresa: number; topo_empresa_15: number; topo_empresa_34: number;
   };
   quem_financia: QuemFinancia;
+  volta: Volta;
 }
 /** De cada R$ 100 (já arredondado a uma casa, como no Lean): base, meio, alto e royalties. */
 interface Grupos { base: number; meio: number; alto: number; royalties: number }
 interface Caso { total: Grupos; faixas: number[]; uniao: Grupos; estados: Grupos; prefeituras: Grupos; vezes: number }
+type Tres = { base: number; meio: number; alto: number };
+/** A volta: o que os governos gastaram em 2025 com benefícios, SUS e escola, por grupo de famílias (volta.py). */
+interface Volta {
+  total_bi: number;
+  grupos: Tres;
+  itens: ({ id: string; nome: string; bi: number } & Tres)[];
+  por_familia_mes: Tres;
+  ida_por_familia_mes: { dono: Tres; preco: Tres };
+  educacao_sem_nivel_fora_bi: number;
+}
 interface QuemFinancia {
   total_bi: number;
   familias: { base: number; meio: number; alto: number };
@@ -235,12 +246,40 @@ export const QF = {
   })),
 };
 
+// ---------------------------------------------------------------- e o que volta
+
+const vt = r.volta;
+const reais = (v: number) => `R$ ${nf0.format(v)}`;
+/** R$ bilhões → "R$ 991 bi" ou "R$ 3,08 trilhões". */
+const bi = (v: number) => (v >= 1000 ? `R$ ${nf2.format(v / 1000)} trilhões` : `R$ ${nf0.format(v)} bi`);
+
+export const VOLTA = {
+  total: bi(vt.total_bi),
+  base: r100(vt.grupos.base), meio: r100(vt.grupos.meio), alto: r100(vt.grupos.alto),
+  barras: [
+    { nome: "Famílias", nota: "de cada 100", v: { ...qf.familias, royalties: 0 } },
+    { nome: "O que volta em benefícios, SUS e escola", nota: "de cada R$ 100", v: { ...vt.grupos, royalties: 0 } },
+  ].map((b) => ({ ...b, partes: GRUPOS.map((g) => ({ g, v: b.v[g], txt: nf1.format(b.v[g]) })) })),
+  familia: GRUPOS.map((g) => {
+    const a = vt.ida_por_familia_mes.dono[g], b = vt.ida_por_familia_mes.preco[g];
+    return {
+      g, nome: QF.grupos[g].nome, renda: QF.grupos[g].renda,
+      entrega: a === b ? reais(a) : `${reais(Math.min(a, b))} a ${reais(Math.max(a, b))}`,
+      recebe: reais(vt.por_familia_mes[g]),
+      saldo: vt.por_familia_mes[g] > Math.max(a, b) ? "recebe mais" : vt.por_familia_mes[g] < Math.min(a, b) ? "entrega mais" : "empata",
+    };
+  }),
+  itens: vt.itens.map((i) => ({ ...i, valor: bi(i.bi), b: r100(i.base), m: r100(i.meio), a: r100(i.alto) })),
+  semNivel: bi(vt.educacao_sem_nivel_fora_bi),
+};
+
 export const RESPOSTA_TOPO =
   `Quem está no topo e recebe lucro de empresa entrega uma parte menor da renda. De cada R$ 100 que recebe, a família ` +
   `mais pobre entrega ${TOPO.pof.pobre} em impostos; quem ganha ${TOPO.topo.faixa} por mês, no máximo ${TOPO.pof.topoSem}. ` +
   `Com a mesma renda, quem não recebe lucro de empresa paga ${TOPO.mesma.sem} de imposto de renda; quem recebe, ${TOPO.mesma.com}. ` +
   `No total, a maior parte do dinheiro público vem do meio: de cada R$ 100 arrecadados, ${QF.meio} saem das famílias com renda ` +
-  `${QF.grupos.meio.renda} por mês.`;
+  `${QF.grupos.meio.renda} por mês. E do que volta em benefícios, SUS e escola, ${VOLTA.base} de cada R$ 100 vão para ` +
+  `as famílias com renda ${QF.grupos.base.renda}.`;
 export const RESUMO_TOPO =
   `Juntamos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, até as ${TOPO.topo.pessoas} pessoas que recebem em ` +
   `média ${TOPO.topo.media} por mês, com o imposto embutido no preço do que cada família compra, medido pelo IBGE, e ` +

@@ -1,19 +1,25 @@
 {
- "versao": "228fa56356",
- "base": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/analises/imposto-topo/228fa56356",
+ "versao": "0d6f3d9879",
+ "base": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/analises/imposto-topo/0d6f3d9879",
  "arquivos": {
-  "QuemFinancia.lean": 20436,
+  "QuemFinancia.lean": 25492,
   "fontes/Familias.lean": 28439,
   "fontes/arrecadacao-estado.csv": 2433343,
   "fontes/caminho-impostos.json": 18694,
+  "fontes/defesa.json": 6633,
   "fontes/grandes-numeros-irpf-2025-ac2024.xlsx": 19537587,
+  "fontes/pof-2024-2025/Cadastro_de_Produtos.zip": 204125,
   "fontes/pof-2024-2025/Dados_20261127.zip": 144538197,
   "fontes/pof-2024-2025/Despesas_Brasil_e_situacao_do_domicilio_XLSX.zip": 311629,
   "fontes/pof-2024-2025/Documentacao_20261127.zip": 6019182,
   "fontes/pof-2024-2025/Leiame_Microdados_POF2024_2025.pdf": 66020,
   "fontes/pof-2024-2025/Rendimentos_Brasil_e_situacao_do_domicilio_XLSX.zip": 96956,
-  "insumos.json": 133091,
-  "pof-2024-2025.json": 24951,
-  "resultados.json": 27447
+  "fontes/pof-2024-2025/Tradutores_das_Tabelas.zip": 462253,
+  "fontes/siconfi/dca-ic/2025.json.gz": 9772835,
+  "fontes/siconfi/dca-ie/2025.json.gz": 5392426,
+  "fontes/siconfi/dca-uniao/2025-I-E.json": 245398,
+  "insumos.json": 135495,
+  "pof-2024-2025.json": 26231,
+  "resultados.json": 29595
  }
 }

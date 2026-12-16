@@ -35,7 +35,7 @@ Todos os dados usados, os brutos incluídos, estão no espelho do projeto, numa 
 ## De onde vem o dinheiro público
 
 É só a ida: o dinheiro volta para as famílias como saúde, escola, aposentadoria e Bolsa Família. Quanto volta para cada
-grupo é outra conta, que esta análise não faz.
+grupo está logo abaixo, em "E o que volta?".
 
 As famílias estão em três grupos, pela renda da família em salários mínimos (POF 2024-2025; o salário mínimo era
 R$ 1.518):
@@ -92,6 +92,40 @@ A conta está em `pipeline/src/orcamento_pipeline/quem_financia.py`, com fraçõ
 [QuemFinancia.lean](QuemFinancia.lean). Os dados do Lean são gerados por [gera_lean.py](gera_lean.py) a partir de
 `insumos.json`, e o script confere que os números dos teoremas são os de `resultados.json`.
 
+## E o que volta?
+
+Em 2025, União, estados e prefeituras gastaram R$ 3,08 trilhões com coisas que dá para saber que família recebe:
+aposentadorias e pensões (INSS, servidores e militares), BPC, Bolsa Família, seguro-desemprego e abono, SUS e escola
+pública de cada nível. De cada R$ 100 disso, R$ 60,20 foram para a base, R$ 34,30 para o meio e R$ 5,50 para o alto.
+
+| Por família, por mês | Entrega em impostos | Recebe de volta |
+|---|---|---|
+| Base (até R$ 9.108) | R$ 1.634 a R$ 1.966 | R$ 2.766 |
+| Meio (R$ 9.108 a R$ 37.950) | R$ 6.975 a R$ 7.605 | R$ 4.057 |
+| Alto (mais de R$ 37.950) | R$ 32.262 a R$ 48.069 | R$ 6.952 |
+
+O que entra na ida e não volta aqui (R$ 4,22 trilhões menos R$ 3,08 trilhões, sem contar o que o governo pega
+emprestado) são juros da dívida, polícia, Justiça, estradas, administração e o salário de quem está na ativa: serve a
+todos, ou a quem não dá para saber.
+
+### A conta
+
+1. **Quanto foi gasto.** As contas anuais de 2025 entregues ao Tesouro (SICONFI, DCA, Anexo I-E, despesa empenhada
+   por função e subfunção) da União, dos 27 estados e de 5.510 prefeituras, e os inativos e pensões militares
+   (Portal da Transparência, `pipeline/referencia/defesa.json`). Para não contar o SUS duas vezes, o dinheiro que a
+   União passou a estados e prefeituras para a saúde (R$ 164 bi) e os estados às prefeituras (R$ 23 bi), lido nas
+   receitas de quem recebe (Anexo I-C), sai da conta. Da educação básica sem nível sai o FNDE repassado (R$ 8 bi), que
+   também aparece em quem recebe.
+2. **Como se divide.** Os microdados da POF 2024-2025 ([pof_volta.py](pof_volta.py)): os benefícios, pelo valor que as
+   pessoas de cada faixa dizem receber; a escola pública e o SUS, por quantas pessoas de cada faixa os usaram sem pagar
+   (forma de aquisição 7, "doado ou fornecido pelo governo"; os códigos de saúde estão em
+   [pof_saude_codigos.json](pof_saude_codigos.json)). A POF só dá a divisão; o total é o das contas.
+3. **A educação sem nível** (merenda, transporte, administração: R$ 119 bi) vai para creche, fundamental e médio, na
+   proporção do gasto de cada um. Os R$ 149 bi de educação em outras subfunções ficam fora.
+
+A conta está em `pipeline/src/orcamento_pipeline/volta.py` e de novo em [QuemFinancia.lean](QuemFinancia.lean), na
+parte "E o que volta?" (teoremas `volta_total`, `volta_grupos`, `volta_itens` e `por_familia_mes`).
+
 ## Como refazer
 
 De dentro de `pipeline/`, com o [uv](https://docs.astral.sh/uv/):
@@ -116,6 +150,7 @@ pegue tudo no espelho, e rode da raiz do repositório:
 ```bash
 uv run --script analises/imposto-topo/pof_2024_2025.py Despesas.zip Rendimentos.zip Familias.lean
 python3 -I analises/imposto-topo/pof_moradia.py Dados_20261127.zip
+python3 -I analises/imposto-topo/pof_volta.py Dados_20261127.zip
 python3 -I analises/imposto-topo/gera_lean.py
 cd analises/imposto-topo && lean QuemFinancia.lean   # Lean 4.37, sem Mathlib
 ```
@@ -182,6 +217,11 @@ Tabela 8 e prova cada número da página por faixa e o caso da empresa. A soma c
 nenhum `sorry`).
 
 ## Cuidados
+
+- **A volta não é toda a volta.** Aposentadoria e pensão contam como volta, mas são em parte o que a pessoa pagou de
+  INSS. A POF deixa de ver parte dos benefícios e quase não vê o topo; o valor que ela imputa à escola e ao SUS sobe
+  com a renda, por isso a divisão usa quantas pessoas usaram, não esse valor. A DCA de 2025 falta para 60 de 5.597
+  entes. O gasto é o empenhado.
 
 - **Declarante não é família.** A Receita conta declarações; a POF conta famílias. Por isso a comparação com o mais
   pobre usa a POF dos dois lados do consumo e só o imposto de renda da Receita.

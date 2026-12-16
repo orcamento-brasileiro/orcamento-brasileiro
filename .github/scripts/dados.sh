@@ -37,6 +37,29 @@ source "$(dirname "${BASH_SOURCE[0]}")/referencia.sh"
 # pipe_ref <nome> <cópia> <destino> <comando do pipeline…>: um passo opcional com cópia de referência.
 pipe_ref() { local nome="$1" ref="$2" dest="$3"; shift 3; passo pode-falhar "$nome" com_referencia "$ref" "$dest" uv run --project pipeline "$@"; }
 
+# Os anos dos dados de ano fechado, sem nada escrito à mão (antes era 2025 em cada passo):
+# - ANO_FECHADO: o ano anterior a partir de março, quando o Portal e os estados já fecharam dezembro; antes, o retrasado.
+# - ANO_FEDERAL (dinheiro federal por cidade, gasto federal direto, fluxo da despesa e "saiu daqui, voltou"): o ano
+#   fechado, mas só quando as somas do Bolsa Família e do BPC dele estão em pipeline/referencia/beneficios/ (12 meses de
+#   cada, baixados à mão por causa do captcha: docs/rodar-a-mao.md). Até lá, o último ano que as tem. Os quatro passos
+#   andam juntos porque o "saiu daqui, voltou" soma os três primeiros.
+ANO_FECHADO=$(( $(date -u +%Y) - ( 10#$(date -u +%m) >= 3 ? 1 : 2 ) ))
+ano_com_beneficios() {
+  local a n
+  for ((a = ANO_FECHADO; a >= 2025; a--)); do
+    n=$(find pipeline/referencia/beneficios -name "bpc-${a}[01][0-9].csv" -o -name "novo-bolsa-familia-${a}[01][0-9].csv" 2>/dev/null | wc -l)
+    [ "$n" -ge 24 ] && { echo "$a"; return; }
+  done
+  echo 2025
+}
+ANO_FEDERAL=$(ano_com_beneficios)
+# O ano da cópia de referência (cargas de ano fechado feitas à mão: PR, SC e MG).
+ano_da_copia() { python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["ano"])' "$1"; }
+ANO_MG=$(find pipeline/referencia -name 'estado-mg-*.json' | sed -E 's/.*estado-mg-([0-9]{4})\.json/\1/' | sort | tail -1)
+# ano_ou_anterior <ano> <comando…>: o comando para o ano; se falhar (o ano ainda não saiu na fonte), para o anterior.
+ano_ou_anterior() { local a="$1"; shift; uv run --project pipeline "$@" "$a" || uv run --project pipeline "$@" "$((a - 1))"; }
+echo "ano fechado: $ANO_FECHADO; ano federal: $ANO_FEDERAL; MG: $ANO_MG"
+
 fila_siconfi() {
   # Histórico dos municípios (FINBRA, baixado à mão por causa do captcha): vem do release
   # "dados-siconfi" e preenche o que falta no cache. Sem ele, o site sai sem a receita e o
@@ -85,14 +108,15 @@ fila_siconfi() {
 fila_independente() {
   pipe obrigatorio "Orçamento federal (Explorer)" orcamento
   # Gasto do governo da Paraíba e de Minas Gerais por município.
-  pipe pode-falhar "Gasto estadual localizado (PB)" estado-pb 2025
+  passo pode-falhar "Gasto estadual localizado (PB)" ano_ou_anterior "$ANO_FECHADO" estado-pb
   # MG: em 21/11/2026 a fonte passou a vir só com o cabeçalho; sem os dados, fica a cópia de referência.
-  pipe_ref "Gasto estadual localizado (MG)" pipeline/referencia/estado-mg-2025.json site/public/data/estados/mg/2025.json estado-mg 2025
+  # O ano é o da última cópia de referência (pipeline/referencia/estado-mg-AAAA.json): um ano novo entra com a cópia dele.
+  pipe_ref "Gasto estadual localizado (MG)" "pipeline/referencia/estado-mg-$ANO_MG.json" "site/public/data/estados/mg/$ANO_MG.json" estado-mg "$ANO_MG"
   # Paraná e Santa Catarina: só a folha de pagamento, pela cidade onde cada servidor trabalha. Cargas feitas
-  # à mão (uv run estado-pr 2025, uv run estado-sc 2025; o ano fechado não muda): o servidor do PR trava por
+  # à mão (uv run estado-pr <ano>, uv run estado-sc <ano>; o ano fechado não muda): o servidor do PR trava por
   # minutos depois de alguns downloads e o portal de SC leva 45 s por mês. Aqui só as cópias de referência.
-  pipe pode-falhar "Folha estadual por cidade (PR)" estado-pr 2025 --sem-baixar
-  pipe pode-falhar "Folha estadual por cidade (SC)" estado-sc 2025 --sem-baixar
+  pipe pode-falhar "Folha estadual por cidade (PR)" estado-pr "$(ano_da_copia pipeline/referencia/estado-pr.json)" --sem-baixar
+  pipe pode-falhar "Folha estadual por cidade (SC)" estado-sc "$(ano_da_copia pipeline/referencia/estado-sc.json)" --sem-baixar
   # INEP: quando recusa a conexão do GitHub, cada comando usa a cópia em pipeline/referencia/.
   pipe pode-falhar "Ideb" ideb
   pipe pode-falhar "Escolas" escolas
@@ -132,11 +156,11 @@ fila_independente() {
   pipe pode-falhar "Caminho dos impostos" caminho-impostos --sem-baixar
   # O que o governo federal gasta ele mesmo em cada cidade (execução da despesa do Portal e cidade de
   # cada unidade no Compras.gov.br). Se um dos dois não responder, usa a cópia em pipeline/referencia/.
-  pipe pode-falhar "Gasto federal direto nas cidades" gasto-federal 2025
+  pipe pode-falhar "Gasto federal direto nas cidades" gasto-federal "$ANO_FEDERAL"
   # Quando o dinheiro sai (/contas#quando): empenhado, liquidado, pago e restos a pagar mês a mês, por tipo de
   # despesa. Lê os mesmos zips mensais que o passo acima já baixou e o cache rp-{ano}.json que o "Orçamento
   # federal" grava — por isso depende dos dois e fica aqui, no fim da fila. Ano fechado, como o gasto-federal.
-  pipe pode-falhar "Fluxo mensal da despesa" fluxo 2025
+  pipe pode-falhar "Fluxo mensal da despesa" fluxo "$ANO_FEDERAL"
   # Dívida ativa da União (PGFN) por cidade, com a cidade de cada empresa no cadastro de CNPJ da Receita: carga
   # feita à mão (uv run divida-ativa; ~1,5 GB da PGFN e ~6,7 GB da Receita, lidos e apagados), uma vez por
   # trimestre. Aqui só a cópia de referência.
@@ -236,7 +260,7 @@ fila_mapa() {
   # usa a cópia em pipeline/referencia/icms-mun.json. O cache de data/raw guarda a planilha entre as execuções.
   pipe_ref "ICMS por município (SEFAZ-SP)" pipeline/referencia/icms-mun.json site/public/data/mapa/icms-mun.json icms
   pipe_ref "Imposto de renda por cidade de residência" pipeline/referencia/irpf-res.json site/public/data/mapa/irpf-res.json irpf
-  pipe pode-falhar "Dinheiro federal" federal 2025
+  pipe pode-falhar "Dinheiro federal" federal "$ANO_FEDERAL"
   pipe pode-falhar "INSS" inss
 }
 

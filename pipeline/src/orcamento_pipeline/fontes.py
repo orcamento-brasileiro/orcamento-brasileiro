@@ -7,6 +7,7 @@ import ssl
 import urllib.error
 import urllib.request
 import zipfile
+from datetime import date
 from pathlib import Path
 
 import certifi
@@ -14,6 +15,16 @@ import certifi
 # Lista de certificados da Mozilla: a do sistema pode não ter raízes usadas
 # por sites do governo (ex.: GlobalSign Root R46 no SIOP).
 CONTEXTO_TLS = ssl.create_default_context(cafile=certifi.where())
+
+
+def ano_fechado(mes_virada: int, hoje: date | None = None) -> int:
+    """O último ano fechado cujos dados já saíram: o ano anterior a partir do mês `mes_virada`; antes dele, o retrasado.
+
+    Cada fonte fecha o ano num mês diferente (as prefeituras entregam a DCA até 30 de abril e os estados até 31 de maio,
+    por exemplo), por isso o mês é de quem chama.
+    """
+    hoje = hoje or date.today()
+    return hoje.year - 1 if hoje.month >= mes_virada else hoje.year - 2
 
 
 def contexto_tls_com_intermediario(*urls_dos_certificados: str) -> ssl.SSLContext:

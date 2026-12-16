@@ -387,7 +387,7 @@
       <button type="button" class="tocar" id="tocar" aria-pressed="false">▶ Passar os anos sozinho</button>
       <p class="so-2025" id="so-parcial" hidden></p>
       <p class="so-2025" id="so-emendas" hidden>As emendas aparecem para o último ano fechado.</p>
-      <p class="so-2025" id="so-2025" hidden>O dinheiro federal por cidade está disponível só para 2025 e só para prefeituras, por enquanto.</p>
+      <p class="so-2025" id="so-2025" hidden>O dinheiro federal por cidade está disponível só para __ANO_FEDERAL__ e só para prefeituras, por enquanto.</p>
       <label class="camada"><input type="checkbox" id="real">
         <span>Corrigir pela inflação<small>Mostra os valores de todos os anos em reais de 2025 (IPCA), para comparar anos diferentes.</small></span></label>
     </fieldset>
@@ -413,7 +413,7 @@
         <button type="button" id="q-dep" data-medida="dep" aria-pressed="false"><strong>De onde vem o dinheiro</strong>
           <span>Que parte da receita chega por repasse (do governo federal, <b data-doestado>do estado</b> e do FUNDEB) e não por impostos cobrados ali mesmo. Mais escuro: mais dependente de repasses.</span></button>
         <button type="button" id="q-fed" data-medida="fed" aria-pressed="false"><strong>O que vem do governo federal</strong>
-          <span>Tudo o que o governo federal mandou para cada cidade em 2025, por morador: repasses à prefeitura e a outras entidades, e benefícios pagos direto às pessoas (aposentadorias e pensões do INSS, Bolsa Família e BPC). Não inclui o gasto direto de órgãos federais, como universidades e salários de servidores.</span></button>
+          <span>Tudo o que o governo federal mandou para cada cidade em __ANO_FEDERAL__, por morador: repasses à prefeitura e a outras entidades, e benefícios pagos direto às pessoas (aposentadorias e pensões do INSS, Bolsa Família e BPC). Não inclui o gasto direto de órgãos federais, como universidades e salários de servidores.</span></button>
         <button type="button" id="q-emd" data-medida="emd" aria-pressed="false"><strong>Emendas parlamentares</strong>
           <span>O que deputados e senadores mandaram em emendas no último ano fechado, pago a quem fica em cada lugar, por morador. Mais escuro: mais emendas.</span></button>
       </div>
@@ -487,7 +487,7 @@
 (async () => {
   window.addEventListener("unhandledrejection", () => {
     const c = document.getElementById("carregando");
-    if (c) c.textContent = "Dados do mapa não encontrados. Rode `uv run mapa` e `uv run federal 2025` no pipeline.";
+    if (c) c.textContent = "Dados do mapa não encontrados. Rode `uv run mapa` e `uv run federal __ANO_FEDERAL__` no pipeline.";
   });
   const CAPITAIS = { RO:"1100205",AC:"1200401",AM:"1302603",RR:"1400100",PA:"1501402",AP:"1600303",TO:"1721000",MA:"2111300",PI:"2211001",CE:"2304400",RN:"2408102",PB:"2507507",PE:"2611606",AL:"2704302",SE:"2800308",BA:"2927408",MG:"3106200",ES:"3205309",RJ:"3304557",SP:"3550308",PR:"4106902",SC:"4205407",RS:"4314902",MS:"5002704",MT:"5103403",GO:"5208707",DF:"5300108" };
   // Colunas de cada registro do ano: população, despesa, saúde, educação, segurança, receita, própria, União, estado, FUNDEB, empréstimos
@@ -517,7 +517,7 @@
   const SEM_FEDERAL = { ano: 0, mun: {}, meses_beneficios: { "novo-bolsa-familia": [], bpc: [] } };
   const [geoMun, geoUf, nomes, serie, ipca, rfb, federal, andamento] = await Promise.all([
     ...["municipios.geojson", "estados.geojson", "nomes.json", "serie.json", "ipca.json", "rfb.json"].map(json),
-    json("federal-2025.json").catch(() => SEM_FEDERAL),
+    json("federal-__ANO_FEDERAL__.json").catch(() => SEM_FEDERAL),
     json("andamento.json").catch(() => null),
   ]);
   // Anos com prestação de contas anual e, depois deles, o ano em andamento (relatório bimestral):
@@ -691,7 +691,7 @@
     return { uniao: peso !== null && fedUf ? fedUf * peso * k : null, uniaoMedida: false };
   }
 
-  // Dinheiro federal por município (só 2025, Portal da Transparência): repasses à prefeitura por programa,
+  // Dinheiro federal por município (só um ano, Portal da Transparência): repasses à prefeitura por programa,
   // a outras entidades da cidade e benefícios pagos direto às pessoas. Colunas na ordem de federal.colunas.
   const FED = [["FPM (já sem a parte retida para o FUNDEB)", 0, "--c-uniao"], ["SUS (saúde)", 1, "--c-uniao"], ["FUNDEB (complemento do governo federal e parte federal do fundo)", 2, "--c-fundeb"],
     ["Royalties e compensações", 3, "--c-uniao"], ["Educação (merenda, transporte…)", 4, "--c-uniao"], ["Assistência social", 5, "--c-uniao"],
@@ -1034,10 +1034,10 @@
     }
     if (fed) {
       document.getElementById("fluxo-explica").textContent = estado.sel
-        ? "As linhas mostram o que saiu de Brasília para esta cidade em 2025: para a prefeitura, para outras entidades e direto para as pessoas (INSS, Bolsa Família e BPC)."
-        : "Cada linha sai de Brasília e vai até um estado. A espessura é tudo o que o governo federal mandou para as cidades daquele estado em 2025. Clique numa cidade para ver o detalhe.";
+        ? "As linhas mostram o que saiu de Brasília para esta cidade em __ANO_FEDERAL__: para a prefeitura, para outras entidades e direto para as pessoas (INSS, Bolsa Família e BPC)."
+        : "Cada linha sai de Brasília e vai até um estado. A espessura é tudo o que o governo federal mandou para as cidades daquele estado em __ANO_FEDERAL__. Clique numa cidade para ver o detalhe.";
       document.getElementById("maiores").innerHTML = estado.sel ? "" : maiores.map(([uf, v]) => `<li>${uf}: ${curto(v)}</li>`).join("");
-      document.getElementById("rodape").innerHTML = `<strong>Dinheiro federal em 2025</strong>, pelo Portal da Transparência: repasses às prefeituras e a outras entidades, mais Bolsa Família e BPC${beneficiosParciais ? ` (estimados para o ano a partir de ${mesesBen[8]} mês de dados)` : ""}, e as aposentadorias e pensões do INSS, pelo Ministério da Previdência. Não inclui o gasto direto de órgãos federais.`;
+      document.getElementById("rodape").innerHTML = `<strong>Dinheiro federal em __ANO_FEDERAL__</strong>, pelo Portal da Transparência: repasses às prefeituras e a outras entidades, mais Bolsa Família e BPC${beneficiosParciais ? ` (estimados para o ano a partir de ${mesesBen[8]} mês de dados)` : ""}, e as aposentadorias e pensões do INSS, pelo Ministério da Previdência. Não inclui o gasto direto de órgãos federais.`;
       return;
     }
     document.getElementById("fluxo-explica").textContent = estado.sel
@@ -1214,7 +1214,7 @@
         ${q === "dep" || q === "fed" || q === "imp" || q === "emd" ? "" : `<button type="button" class="ver-fluxo" id="ver-fluxo">Ver no mapa de onde veio →</button>`}`, q === "imp" || q === "dep" || q === "rec" || q === "fed" || q === "fedrep" || q === "fedpes"));
     }
 
-    // Detalhe do dinheiro federal por programa (só 2025, só na pergunta federal).
+    // Detalhe do dinheiro federal por programa (só o ano do arquivo federal, só na pergunta federal).
     if (fd && (q === "fed" || q === "fedtudo")) {
       const tot = d3.sum(fd), maior = d3.max(fd);
       blocos.unshift(bloco(`O que o governo federal mandou em ${federal.ano}`, curto(tot), `

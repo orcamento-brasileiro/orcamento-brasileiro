@@ -62,7 +62,8 @@ const ligado = import.meta.env.PUBLIC_SEGUIR === "1";
       </form>
       <div class="seguir-pronto" hidden>
         <p class="seguir-pronto-titulo">Confira seu e-mail</p>
-        <p>Mandamos um link para <strong class="seguir-para"></strong>. Clique nele para confirmar. Se não aparecer em alguns minutos, olhe no spam.</p>
+        <p>Mandamos um link para <strong class="seguir-para"></strong>. Clique nele para confirmar.</p>
+        <p class="seguir-spam"><strong>Não chegou?</strong> Olhe no spam e, no Gmail, na aba Promoções. Se estiver lá, marque como "Não é spam" (ou arraste para a caixa principal), para os próximos e-mails chegarem direito.</p>
       </div>
     </section>
   </div>
@@ -182,6 +183,8 @@ const ligado = import.meta.env.PUBLIC_SEGUIR === "1";
   .seguir-pronto p { margin: 0; }
   .seguir-pronto-titulo { font-family: var(--serifa); font-size: 20px; font-weight: 700; color: var(--tinta); }
   .seguir-pronto strong { color: var(--tinta); word-break: break-all; }
+  .seguir-pronto .seguir-spam { padding: 10px 12px; background: var(--papel-escuro); border-left: 3px solid var(--verde); font-size: 14px; line-height: 1.45; }
+  .seguir-pronto .seguir-spam strong { word-break: normal; }
 
   /* Tela estreita: folha que sobe de baixo, com fundo escurecido. */
   @media (max-width: 1100px) {

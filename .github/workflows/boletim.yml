@@ -3,15 +3,17 @@ name: Boletim
 # O e-mail mensal de quem segue uma cidade ou um estado (.github/scripts/boletim.py).
 # Só manda para quem tem novidade desde o último e-mail; sem novidade, ninguém recebe nada.
 # Roda no dia 27, depois das cargas mensais (supersalários até o dia 25, bimestral no dia 1º e 31).
+# Todo dia, às 12h UTC, manda o único lembrete a quem pediu há 3 dias e não confirmou (--lembretes).
 on:
   schedule:
     - cron: "0 13 27 * *"
+    - cron: "0 12 * * *"
   workflow_dispatch:
     inputs:
       modo:
-        description: "ensaio (monta e guarda os e-mails, não envia) ou enviar"
+        description: "ensaio (monta e guarda os e-mails, não envia), enviar, ou os lembretes de confirmação"
         type: choice
-        options: [ensaio, enviar]
+        options: [ensaio, enviar, lembretes-ensaio, lembretes]
         default: ensaio
       teste_para:
         description: "Opcional: manda só um exemplo para este endereço, sem usar o banco"
@@ -46,8 +48,9 @@ jobs:
 
       - name: Exemplo para um endereço
         if: inputs.teste_para != ''
-        run: python3 .github/scripts/boletim.py --teste-para "$PARA" --teste-alvos "$ALVOS"
+        run: python3 .github/scripts/boletim.py $LEMBRETE --teste-para "$PARA" --teste-alvos "$ALVOS"
         env:
+          LEMBRETE: ${{ startsWith(inputs.modo, 'lembretes') && '--lembretes' || '' }}
           PARA: ${{ inputs.teste_para }}
           ALVOS: ${{ inputs.teste_alvos }}
 
@@ -55,8 +58,12 @@ jobs:
         if: inputs.teste_para == '' && inputs.modo == 'ensaio'
         run: python3 .github/scripts/boletim.py --ensaio --saida boletim-ensaio
 
+      - name: Ensaio dos lembretes
+        if: inputs.teste_para == '' && inputs.modo == 'lembretes-ensaio'
+        run: python3 .github/scripts/boletim.py --lembretes --ensaio --saida boletim-ensaio
+
       - name: Guardar o ensaio
-        if: inputs.teste_para == '' && inputs.modo == 'ensaio'
+        if: inputs.teste_para == '' && endsWith(inputs.modo, 'ensaio')
         uses: actions/upload-artifact@v4
         with:
           name: boletim-ensaio
@@ -65,5 +72,9 @@ jobs:
           retention-days: 7
 
       - name: Enviar
-        if: github.event_name == 'schedule' || (inputs.teste_para == '' && inputs.modo == 'enviar')
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 13 27 * *') || (inputs.teste_para == '' && inputs.modo == 'enviar')
         run: python3 .github/scripts/boletim.py
+
+      - name: Lembretes
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 12 * * *') || (inputs.teste_para == '' && inputs.modo == 'lembretes')
+        run: python3 .github/scripts/boletim.py --lembretes

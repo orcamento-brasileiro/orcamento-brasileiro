@@ -37,7 +37,7 @@ export const ANALISES: Analise[] = [
     resumo: RESUMO_TOPO,
     data: "2026-12-16",
     temas: ["Impostos", "Imposto de renda", "Desigualdade"],
-    fontes: "Receita Federal (Grandes Números do IRPF 2025), IBGE (POF 2017–2018)",
+    fontes: "Receita Federal (Grandes Números do IRPF 2025, arrecadação de 2025), IBGE (POF 2024–2025), Tesouro Nacional (arrecadação e repasses de 2025)",
     github: `${REPO}/imposto-topo`,
   },
   {

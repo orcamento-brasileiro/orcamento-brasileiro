@@ -4,6 +4,10 @@
 
 Todos os números da página saem de `uv run analise-imposto-topo` e estão em [resultados.json](resultados.json).
 A página não refaz conta nenhuma: só troca o formato (de fração para "de cada R$ 100", de salários mínimos para reais).
+A parte "quem sustenta o Estado" também está provada em Lean: [QuemFinancia.lean](QuemFinancia.lean).
+
+Todos os dados usados, os brutos incluídos, estão no espelho do projeto, numa pasta por versão: o endereço está em
+[espelho.json](espelho.json).
 
 ## As respostas
 
@@ -20,24 +24,101 @@ A página não refaz conta nenhuma: só troca o formato (de fração para "de ca
 5. **Contando o imposto da empresa.** Se a empresa pagou 15% do lucro antes de distribuí-lo, o topo entrega R$ 10,68
    de cada R$ 100 (imposto de renda, INSS e o da empresa) e quem ganha de R$ 21 mil a R$ 28 mil, R$ 17,42. Se toda
    empresa tivesse pago 34%, R$ 20,50 e R$ 21,06.
-6. **Somando o consumo.** Com no máximo R$ 6,70 de imposto no consumo (o das famílias mais ricas da POF), o topo
-   entrega no máximo R$ 11,24 sem contar a empresa, R$ 17,38 se ela pagou 15% e R$ 27,20 se pagou 34%. A família mais
-   pobre da POF entrega R$ 19,90.
+6. **Somando o consumo.** Com no máximo R$ 5,60 de imposto no consumo (o das famílias da faixa de cima da POF
+   2024-2025, mais de R$ 37.950 por mês), o topo entrega no máximo R$ 10,14 sem contar a empresa, R$ 16,28 se ela pagou
+   15% e R$ 26,10 se pagou 34%. A família mais pobre da POF (até R$ 3.036 por mês) entrega R$ 18,80.
 7. **O mínimo de 2026**, sem a redução do art. 16-B, levaria o topo a no máximo R$ 7,62 de cada R$ 100.
+8. **Quem sustenta o Estado.** Dos R$ 4,22 trilhões que União, estados e prefeituras arrecadaram em 2025, o meio
+   (famílias de R$ 9.108 a R$ 37.950 por mês, 27,2 de cada 100) entrega R$ 42,90 a R$ 46,80 de cada R$ 100. Detalhes
+   abaixo.
+
+## Quem sustenta o Estado
+
+As famílias estão em três grupos, pela renda da família em salários mínimos (POF 2024-2025; o salário mínimo era
+R$ 1.518):
+
+| grupo | renda da família por mês | de cada 100 famílias |
+|---|---|---|
+| base | até 6 salários mínimos (R$ 9.108) | 70,2 |
+| meio | de 6 a 25 | 27,2 |
+| alto | mais de 25 (R$ 37.950) | 2,6 |
+
+**De cada R$ 100 arrecadados em 2025**, quanto saiu de cada grupo. O imposto das empresas (IRPJ, CSLL, remessas ao
+exterior) vai em dois casos, porque nem a lei nem os dados dizem quem paga no fim:
+
+| | base | meio | alto | royalties |
+|---|---|---|---|---|
+| imposto das empresas no dono | R$ 25,90 | R$ 42,90 | R$ 27,80 | R$ 3,30 |
+| imposto das empresas no preço | R$ 31,20 | R$ 46,80 | R$ 18,70 | R$ 3,30 |
+
+- **O grosso vem do meio:** um quarto das famílias entrega R$ 43 a R$ 47 de cada R$ 100.
+- **A base, sete em cada dez famílias, entrega menos de um terço:** R$ 26 a R$ 31.
+- **Por família**, uma do alto entrega 29 vezes o que entrega uma da base (dono) ou 16 vezes (preço).
+- Os royalties do petróleo e da mineração não saem do bolso das famílias.
+
+**Depois do caminho entre os governos** (FPE, FPM, um quarto do ICMS, SUS, Fundeb…), a mistura quase não muda. A
+saúde e a educação de cada governo são pagas com o dinheiro desse governo:
+
+| quem gasta | dono: base / meio / alto | preço: base / meio / alto |
+|---|---|---|
+| União (R$ 1,88 tri) | 23,7 / 44,0 / 29,2 | 30,4 / 49,0 / 17,4 |
+| estados (R$ 1,07 tri) | 29,9 / 42,9 / 24,4 | 33,1 / 45,2 / 18,9 |
+| prefeituras (R$ 1,24 tri) | 26,4 / 41,7 / 28,0 | 30,9 / 45,0 / 20,1 |
+
+### A conta
+
+Cada imposto de 2025 é repartido entre as 7 faixas da POF por uma chave:
+
+| imposto | chave | fonte da chave |
+|---|---|---|
+| ICMS, ISS, PIS/Cofins, IPI, importação, IOF, Cide | imposto no preço do que a família compra | POF |
+| INSS, salário-educação | o INSS que a família paga | POF |
+| imposto de renda das pessoas (declaração, salário, servidores) | imposto de renda de cada faixa | Receita |
+| imposto de renda sobre aplicações | renda de aplicação | Receita |
+| IRPJ, CSLL, remessas ao exterior | **dono:** lucro de empresa recebido; **preço:** consumo | Receita / POF |
+| IPTU, IPVA, ITBI, herança, ITR, taxas, outras | a renda (suposição nossa) | POF |
+| royalties | fora | |
+
+As chaves da Receita estão em faixas de renda da pessoa; a POF, em faixas de renda da família. Os microdados da POF
+dizem em que família moram as pessoas de cada faixa (`pof_moradia.py`), e a chave da Receita é passada às famílias
+por essa tabela. Depois, o dinheiro passa pelo caminho dos impostos: cada repasse sai do imposto que a lei manda (FPE e
+FPM do imposto de renda e do IPI, cota do ICMS do ICMS…) ou, quando não há regra, do caixa geral de quem repassa, em
+proporção.
+
+A conta está em `pipeline/src/orcamento_pipeline/quem_financia.py`, com frações exatas, e de novo em Lean, em
+[QuemFinancia.lean](QuemFinancia.lean). Os dados do Lean são gerados por [gera_lean.py](gera_lean.py) a partir de
+`insumos.json`, e o script confere que os números dos teoremas são os de `resultados.json`.
 
 ## Como refazer
 
 De dentro de `pipeline/`, com o [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv run analise-imposto-topo              # baixa a planilha da Receita (19 MB) e roda
+uv run analise-imposto-topo              # baixa a planilha da Receita (19 MB) e a arrecadação de 2025, e roda
 uv run analise-imposto-topo --sem-baixar # roda com os insumos guardados aqui, sem rede
+uv run analise-imposto-topo --publicar   # envia fontes, insumos e resultados ao espelho (pasta nova por versão)
 ```
 
-Os insumos são pequenos e ficam neste repositório, em [insumos.json](insumos.json) (78 KB): as tabelas da Receita já
-somadas por faixa, tipo de trabalho, profissão e sexo. A planilha original fica em
-`data/raw/receita-federal/grandes-numeros-irpf-2025-ac2024.xlsx` depois do primeiro download. O site da Receita às
-vezes entrega o arquivo cortado; o comando baixa de novo até ele abrir.
+Os insumos ficam neste repositório, em [insumos.json](insumos.json): as tabelas da Receita já somadas por faixa, tipo
+de trabalho, profissão e sexo, o imposto retido na fonte de 2025, a POF e o caminho dos impostos. A planilha original
+fica em `data/raw/receita-federal/grandes-numeros-irpf-2025-ac2024.xlsx` depois do primeiro download. O site da
+Receita às vezes entrega o arquivo cortado; o comando baixa de novo até ele abrir.
+
+A POF entra já resumida, em [pof-2024-2025.json](pof-2024-2025.json). Para refazê-la, baixe do servidor do IBGE
+(`https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/`) os dois zip dos
+Primeiros Resultados (`Despesas_Brasil_e_situacao_do_domicilio_XLSX.zip` e
+`Rendimentos_Brasil_e_situacao_do_domicilio_XLSX.zip`) e os microdados (`Microdados/Dados_20261127.zip`, 144 MB), ou
+pegue tudo no espelho, e rode da raiz do repositório:
+
+```bash
+uv run --script analises/imposto-topo/pof_2024_2025.py Despesas.zip Rendimentos.zip Familias.lean
+python3 -I analises/imposto-topo/pof_moradia.py Dados_20261127.zip
+python3 -I analises/imposto-topo/gera_lean.py
+cd analises/imposto-topo && lean QuemFinancia.lean   # Lean 4.37, sem Mathlib
+```
+
+`Familias.lean` é o estudo das famílias de `docs/analises-lean` (PR #287): dele vem só a carga de imposto de cada um
+dos 132 gastos.
 
 ## De onde vêm os números
 
@@ -46,10 +127,15 @@ vezes entrega o arquivo cortado; o comando baixa de novo até ele abrir.
   Usamos as tabelas 8 (por faixa de renda total), 9 (a mesma, só quem recebeu lucros e dividendos ou retiradas de
   sócio de microempresa), 15 (por natureza da ocupação), 16 (por ocupação principal) e 3 (por sexo), somando
   formulário e estado. A metodologia da Receita está no arquivo "Metadados" da mesma página.
-- **IBGE, POF 2017–2018, microdados**: dois números, guardados em `POF` no comando. O imposto no consumo das famílias
-  com mais de R$ 23.850 por mês (6,7% da renda) e o total de impostos da família com até R$ 1.908 por mês (19,9%).
-  Vêm do estudo 4 da formalização das leis em Lean (`docs/analises-lean`, `Analises/Grupos.lean`), que lê os
-  microdados e confere com as tabelas do IBGE.
+- **Receita Federal, arrecadação por estado** (dados abertos, `arrecadacao-estado.csv`): o imposto de renda retido na
+  fonte de 2025, separado em salários, aplicações e remessas ao exterior.
+- **IBGE, POF 2024–2025** (coleta de nov/2024 a nov/2025, publicada em 27/11/2026): tabelas 1.1.1, 1.1.7 e 2.1.1 e
+  os microdados, em `pof-2024-2025.json`. Dela vêm o imposto no consumo das famílias com mais de R$ 37.950 por mês
+  (5,6% da renda), o total de impostos da família com até R$ 3.036 por mês (18,8%) e, para "quem sustenta o Estado",
+  o número de famílias, a renda, o INSS e o imposto no preço do que cada faixa compra. A carga de imposto de cada um
+  dos 132 gastos é a do estudo das famílias (`Analises/Familias.lean` em `docs/analises-lean`).
+- **Tesouro Nacional e SICONFI**: quanto entrou de cada imposto em 2025 e o caminho entre os governos, em
+  `pipeline/referencia/caminho-impostos.json` (o mesmo da página /impostos).
 
 ## As contas, uma a uma
 
@@ -85,8 +171,12 @@ trabalho: todos com pelo menos 100 mil declarações (Tabela 15).
 ## A mesma conta em Lean
 
 O estudo 5 da formalização das leis em Lean (`docs/analises-lean/Analises/Topo.lean`, PR #287) refaz as contas da
-Tabela 8 e prova cada número da página por faixa, o caso da empresa e a soma com o consumo. As leis estão no pacote
-público [legislacao-tributaria-em-lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean).
+Tabela 8 e prova cada número da página por faixa e o caso da empresa. A soma com o consumo, lá, ainda usa a POF
+2017–2018 (19,9% e 6,7%); aqui, a POF 2024–2025. As leis estão no pacote público
+[legislacao-tributaria-em-lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean).
+
+"Quem sustenta o Estado" está provado aqui mesmo, em [QuemFinancia.lean](QuemFinancia.lean) (Lean 4.37, sem Mathlib,
+nenhum `sorry`).
 
 ## Cuidados
 
@@ -99,3 +189,17 @@ público [legislacao-tributaria-em-lean](https://github.com/orcamento-brasileiro
 - **Sigilo.** Em 3 linhas da Tabela 8 (Simplificado, Acre e Amapá, faixas de 240 a 320 e acima de 320) a Receita
   troca o número de declarantes por "x". Os valores em reais entram; as contagens ficam um pouco menores.
 - **Estimativas.** O imposto retido na fonte e o imposto da empresa não estão na tabela.
+- **A POF quase não vê o topo:** a renda média das famílias de cima é R$ 68 mil por mês; na Receita, quem ganha mais
+  de R$ 452 mil por mês tem média de R$ 1,7 milhão. Por isso, em "quem sustenta o Estado", o imposto de renda e o
+  lucro de empresa vêm da Receita, não da POF.
+- **Pessoa e família.** Uma pessoa que ganha 15 salários mínimos, casada com alguém que ganha outros 15, mora numa
+  família do alto. Quem ganha de 10 a 15 salários mínimos mora em 18% dos casos numa família do alto. Com cada pessoa
+  na própria faixa, o alto daria R$ 1,40 a R$ 2 a menos (teorema `sem_moradia`). Acima de 30 salários mínimos a POF
+  tem poucas pessoas: vão todas para o alto, porque a família ganha pelo menos o que a pessoa ganha.
+- **O imposto no consumo** vai todo para as famílias, pela parte de cada uma no consumo, mesmo a parte paga por
+  empresas, governo e investimento. A chave supõe nota fiscal em tudo, o que pesa mais na base.
+- **O INSS** vai todo para quem trabalha, pelo INSS que a família paga, inclusive a parte do patrão: os dados do
+  caminho não separam a parte do patrão.
+- **Patrimônio e taxas** vão pela renda: a POF não separa IPTU e IPVA do imposto de renda.
+- Os valores de "quem sustenta" são proporções: os reais por família que sairiam desta conta não são a carga de cada
+  família, porque o total inclui imposto que não passa pela renda medida na POF.

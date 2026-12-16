@@ -2,8 +2,10 @@
  * A análise "O sistema de impostos favorece alguma classe social?".
  *
  * Os números vêm de analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo`
- * (pipeline/…/analise_imposto_topo.py), a partir dos Grandes Números do IRPF da Receita Federal. Aqui só muda o
- * formato: de fração para reais de cada R$ 100, e as faixas de salários mínimos para reais por mês. Nenhuma conta nova.
+ * (pipeline/…/analise_imposto_topo.py), a partir dos Grandes Números do IRPF da Receita Federal, da POF 2024-2025 do
+ * IBGE e do caminho dos impostos de 2025. A parte "quem financia o Estado" (quem_financia.py) também está provada em
+ * Lean (analises/imposto-topo/QuemFinancia.lean). Aqui só muda o formato: de fração para reais de cada R$ 100, e as
+ * faixas de salários mínimos para reais por mês. Nenhuma conta nova.
  */
 import dados from "../../../analises/imposto-topo/resultados.json";
 
@@ -29,7 +31,22 @@ interface Resultados {
   natureza: Nomeada[];
   sexo: Nomeada[];
   empresa: { baixo: number; maximo: number };
-  pof: { consumo_faixa_de_cima: number; renda_faixa_de_cima: number; total_mais_pobre: number; topo_sem_empresa: number; topo_empresa_15: number; topo_empresa_34: number };
+  pof: {
+    consumo_faixa_de_cima: number; renda_faixa_de_cima: number; total_mais_pobre: number; ate_mais_pobre: number;
+    de_faixa_de_cima: number; topo_sem_empresa: number; topo_empresa_15: number; topo_empresa_34: number;
+  };
+  quem_financia: QuemFinancia;
+}
+/** De cada R$ 100 (já arredondado a uma casa, como no Lean): base, meio, alto e royalties. */
+interface Grupos { base: number; meio: number; alto: number; royalties: number }
+interface Caso { total: Grupos; faixas: number[]; uniao: Grupos; estados: Grupos; prefeituras: Grupos; vezes: number }
+interface QuemFinancia {
+  total_bi: number;
+  familias: { base: number; meio: number; alto: number };
+  faixas_pof: { de_reais: number; ate_reais: number | null }[];
+  governos_bi: { uniao: number; estados: number; prefeituras: number; fundos: number };
+  casos: { dono: Caso; preco: Caso };
+  sem_moradia: { dono: Grupos; preco: Grupos };
 }
 
 const r = dados as unknown as Resultados;
@@ -172,14 +189,59 @@ export const TOPO = {
   empresa: { baixo: `${Math.round(r.empresa.baixo * 100)}%`, maximo: `${Math.round(r.empresa.maximo * 100)}%` },
   pof: {
     consumo: rsCurto(r.pof.consumo_faixa_de_cima / 100), rendaCima: mes(r.pof.renda_faixa_de_cima), pobre: rs(r.pof.total_mais_pobre / 100),
+    ateMaisPobre: `R$ ${nf0.format(r.pof.ate_mais_pobre)}`,
     topoSem: rs(r.pof.topo_sem_empresa), topo15: rs(r.pof.topo_empresa_15), topo34: rs(r.pof.topo_empresa_34),
   },
+};
+
+// ---------------------------------------------------------------- quem financia o Estado
+
+const qf = r.quem_financia;
+/** 25.9 → "R$ 25,90" (o valor já vem em reais de cada R$ 100). */
+const r100 = (v: number) => `R$\u00a0${nf2.format(v)}`; // sem quebra entre "R$" e o número
+/** Dois casos → "R$ 25,90 a R$ 31,20", do menor para o maior. */
+const entre = (a: number, b: number) => (a === b ? r100(a) : `${r100(Math.min(a, b))} a ${r100(Math.max(a, b))}`);
+const fxPof = qf.faixas_pof;
+const ateBase = fxPof[3].de_reais, ateMeio = fxPof[6].de_reais;
+const GRUPOS = ["base", "meio", "alto"] as const;
+const cDono = qf.casos.dono, cPreco = qf.casos.preco;
+
+export const QF = {
+  total: `R$ ${nf2.format(qf.total_bi / 1000)} trilhões`,
+  grupos: {
+    base: { nome: "Base", renda: `até ${mes(ateBase)}`, familias: nf1.format(qf.familias.base) },
+    meio: { nome: "Meio", renda: `de ${mes(ateBase)} a ${mes(ateMeio)}`, familias: nf1.format(qf.familias.meio) },
+    alto: { nome: "Alto", renda: `mais de ${mes(ateMeio)}`, familias: nf1.format(qf.familias.alto) },
+  },
+  /** As três barras de R$ 100: famílias, imposto (empresa no dono) e imposto (empresa no preço). */
+  barras: [
+    { nome: "Famílias", nota: "de cada 100", v: { ...qf.familias, royalties: 0 } },
+    { nome: "Impostos, se o da empresa sai do dono", nota: "de cada R$ 100", v: cDono.total },
+    { nome: "Impostos, se o da empresa vai no preço", nota: "de cada R$ 100", v: cPreco.total },
+  ].map((b) => ({ ...b, partes: [...GRUPOS, "royalties" as const].map((g) => ({ g, v: b.v[g], txt: nf1.format(b.v[g]) })) })),
+  base: entre(cDono.total.base, cPreco.total.base),
+  meio: entre(cDono.total.meio, cPreco.total.meio),
+  alto: entre(cDono.total.alto, cPreco.total.alto),
+  royalties: r100(cDono.total.royalties),
+  vezes: `${Math.min(cDono.vezes, cPreco.vezes)} a ${Math.max(cDono.vezes, cPreco.vezes)}`,
+  semMoradia: entre(qf.sem_moradia.dono.alto, qf.sem_moradia.preco.alto),
+  governos: ([
+    ["prefeituras", "Prefeituras", "posto de saúde, creche e escola do fundamental"],
+    ["estados", "Estados", "hospitais estaduais, ensino médio, polícia"],
+    ["uniao", "União", "parte do SUS, universidades federais, aposentadorias"],
+  ] as const).map(([g, nome, paga]) => ({
+    nome, paga, bi: `R$ ${nf2.format(qf.governos_bi[g] / 1000)} tri`,
+    base: entre(cDono[g].base, cPreco[g].base), meio: entre(cDono[g].meio, cPreco[g].meio), alto: entre(cDono[g].alto, cPreco[g].alto),
+  })),
 };
 
 export const RESPOSTA_TOPO =
   `Quem está no topo e recebe lucro de empresa entrega uma parte menor da renda. De cada R$ 100 que recebe, a família ` +
   `mais pobre entrega ${TOPO.pof.pobre} em impostos; quem ganha ${TOPO.topo.faixa} por mês, no máximo ${TOPO.pof.topoSem}. ` +
-  `Com a mesma renda, quem não recebe lucro de empresa paga ${TOPO.mesma.sem} de imposto de renda; quem recebe, ${TOPO.mesma.com}.`;
+  `Com a mesma renda, quem não recebe lucro de empresa paga ${TOPO.mesma.sem} de imposto de renda; quem recebe, ${TOPO.mesma.com}. ` +
+  `No total, quem mais sustenta o Estado é o meio: de cada R$ 100 arrecadados, ${QF.meio} saem das famílias com renda ` +
+  `${QF.grupos.meio.renda} por mês.`;
 export const RESUMO_TOPO =
   `Juntamos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, até as ${TOPO.topo.pessoas} pessoas que recebem em ` +
-  `média ${TOPO.topo.media} por mês, com o imposto embutido no preço do que cada família compra, medido pelo IBGE.`;
+  `média ${TOPO.topo.media} por mês, com o imposto embutido no preço do que cada família compra, medido pelo IBGE, e ` +
+  `seguimos os ${QF.total} arrecadados em 2025 até a família de onde saíram.`;

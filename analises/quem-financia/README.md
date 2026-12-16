@@ -22,12 +22,12 @@ remessas ao exterior) vai em dois casos, porque nem a lei nem os dados dizem que
 
 | | base | meio | alto | royalties |
 |---|---|---|---|---|
-| imposto das empresas no dono | R$ 27,40 | R$ 43,50 | R$ 25,80 | R$ 3,30 |
-| imposto das empresas no preço | R$ 32,30 | R$ 47,10 | R$ 17,30 | R$ 3,30 |
+| imposto das empresas no dono | R$ 25,90 | R$ 42,90 | R$ 27,80 | R$ 3,30 |
+| imposto das empresas no preço | R$ 31,20 | R$ 46,80 | R$ 18,70 | R$ 3,30 |
 
 - **O grosso vem do meio:** um quarto das famílias entrega R$ 43 a R$ 47 de cada R$ 100.
-- **A base, sete em cada dez famílias, entrega menos de um terço:** R$ 27 a R$ 32.
-- **Por família**, uma do alto entrega 26 vezes o que entrega uma da base (dono) ou 15 vezes (preço).
+- **A base, sete em cada dez famílias, entrega menos de um terço:** R$ 26 a R$ 31.
+- **Por família**, uma do alto entrega 29 vezes o que entrega uma da base (dono) ou 16 vezes (preço).
 - Os royalties do petróleo e da mineração não saem do bolso das famílias.
 
 **Depois do caminho entre os governos** (FPE, FPM, um quarto do ICMS, SUS, Fundeb…), a mistura
@@ -35,9 +35,9 @@ quase não muda. A saúde e a educação de cada governo são pagas com o dinhei
 
 | quem gasta | dono: base / meio / alto | preço: base / meio / alto |
 |---|---|---|
-| União (R$ 1,88 tri) | 25,0 / 44,5 / 27,3 | 31,3 / 49,1 / 16,4 |
-| estados (R$ 1,07 tri) | 31,4 / 43,4 / 22,4 | 34,3 / 45,6 / 17,3 |
-| prefeituras (R$ 1,24 tri) | 28,0 / 42,3 / 25,8 | 32,3 / 45,4 / 18,4 |
+| União (R$ 1,88 tri) | 23,7 / 44,0 / 29,2 | 30,4 / 49,0 / 17,4 |
+| estados (R$ 1,07 tri) | 29,9 / 42,9 / 24,4 | 33,1 / 45,2 / 18,9 |
+| prefeituras (R$ 1,24 tri) | 26,4 / 41,7 / 28,0 | 30,9 / 45,0 / 20,1 |
 
 ## A conta
 
@@ -64,6 +64,7 @@ Da raiz do repositório:
 ```bash
 curl -O https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv
 uv run --script analises/quem-financia/pof_2024_2025.py Despesas.zip Rendimentos.zip docs/analises-lean/Analises/Familias.lean
+python3 -I analises/quem-financia/pof_moradia.py Dados_20261127.zip   # microdados, 144 MB
 python3 -I analises/quem-financia/gera_dados.py arrecadacao-estado.csv
 cd analises/quem-financia && lean QuemFinancia.lean   # Lean 4.37, sem Mathlib
 ```
@@ -88,9 +89,13 @@ imposto de cada um dos 132 gastos.
 - **A POF quase não vê o topo:** a renda média das famílias de cima é R$ 68 mil por mês; na Receita,
   quem ganha mais de R$ 452 mil por mês tem média de R$ 1,7 milhão. Por isso o imposto de renda e o
   lucro de empresa vêm da Receita, não da POF.
-- **Pessoa e família.** A Receita conta pessoas; a POF, famílias. Uma pessoa com renda de 6 a 25
-  salários mínimos pode morar numa família com mais de 25. Por isso a conta **subestima** a parte do
-  alto.
+- **Pessoa e família.** A Receita conta pessoas; a POF, famílias. Uma pessoa que ganha 15 salários
+  mínimos, casada com alguém que ganha outros 15, mora numa família do alto. Os microdados da POF
+  dizem onde moram as pessoas de cada faixa de renda (`pof_moradia.py`); quem ganha de 10 a 15
+  salários mínimos, por exemplo, mora em 18% dos casos numa família do alto. Com cada pessoa na
+  própria faixa, o alto daria R$ 1,40 a R$ 2 a menos (teorema `sem_moradia`). Acima de 30 salários
+  mínimos a POF tem poucas pessoas: vão todas para o alto, porque a família ganha pelo menos o que
+  a pessoa ganha.
 - **O imposto no consumo** vai todo para as famílias, pela parte de cada uma no consumo, mesmo a
   parte paga por empresas, governo e investimento. A chave supõe nota fiscal em tudo, o que pesa mais
   na base.

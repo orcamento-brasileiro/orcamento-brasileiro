@@ -31,9 +31,10 @@ contas são escritas à mão. Confira com `lean QuemFinancia.lean` (Lean 4.37, s
 | royalties do petróleo e da mineração | fora: não sai do bolso das famílias | |
 
 As faixas da Receita (renda de cada pessoa, em salários mínimos) vão para as faixas da POF (renda da
-família, em salários mínimos) pela parte do intervalo que cai em cada uma. Uma pessoa com renda de
-6 a 25 salários mínimos pode morar numa família com mais de 25: por isso esta conta **subestima** a
-parte da faixa mais alta.
+família) pela tabela `moradia`: nos microdados da POF, de cada R$ 1 de renda das pessoas de uma
+faixa, quanto está em famílias de cada faixa. Quem ganha de 10 a 15 salários mínimos, por exemplo,
+mora em 18% dos casos numa família do alto. O teorema `sem_moradia` mostra a conta simples, com cada
+pessoa na própria faixa.
 
 **Ressalvas.** A POF quase não vê o topo. Ela é de nov/2024 a nov/2025 e a Receita é de 2024: as
 duas faixas se encontram em salários mínimos de cada ano (R$ 1.518 e R$ 1.412). A chave do consumo supõe nota fiscal em tudo. O imposto sobre consumo pago por
@@ -95,6 +96,28 @@ def receita : List FaixaR := [
   ⟨160, some (240), 1511 / 10, 289 / 5000, 697 / 5000, 2049 / 5000⟩,
   ⟨240, some (320), 492 / 5, 33 / 625, 683 / 5000, 4319 / 10000⟩,
   ⟨320, none, 1811 / 2, 451 / 10000, 1589 / 10000, 3897 / 10000⟩]
+
+/-- Onde mora quem está em cada faixa da Receita (POF 2024-2025, microdados, `pof_moradia.py`): de
+cada R$ 1 de renda das pessoas dessa faixa, quanto está em famílias de cada uma das 7 faixas da POF.
+Acima de 30 salários mínimos, tudo na faixa de cima (a família ganha pelo menos o que a pessoa ganha). -/
+def moradia : List (List Rat) := [
+  [2 / 5, 247 / 1250, 267 / 1000, 859 / 10000, 31 / 1000, 121 / 10000, 13 / 2000],
+  [3013 / 10000, 2211 / 10000, 1613 / 5000, 213 / 2000, 281 / 10000, 17 / 1250, 67 / 10000],
+  [653 / 5000, 531 / 2500, 4301 / 10000, 793 / 5000, 437 / 10000, 43 / 2500, 3 / 400],
+  [17 / 10000, 1251 / 10000, 473 / 1000, 341 / 1250, 811 / 10000, 179 / 5000, 21 / 2000],
+  [3 / 2500, 11 / 2500, 3323 / 10000, 799 / 2000, 1667 / 10000, 361 / 5000, 119 / 5000],
+  [1 / 1250, 1 / 500, 377 / 5000, 4251 / 10000, 3063 / 10000, 723 / 5000, 457 / 10000],
+  [1 / 5000, 3 / 2500, 81 / 5000, 503 / 2000, 4141 / 10000, 2449 / 10000, 9 / 125],
+  [0, 3 / 10000, 6 / 625, 21 / 400, 3379 / 10000, 2091 / 5000, 907 / 5000],
+  [3 / 5000, 0, 2 / 625, 13 / 1250, 473 / 10000, 5431 / 10000, 1977 / 5000],
+  [0, 0, 6 / 625, 209 / 10000, 279 / 10000, 683 / 2500, 1671 / 2500],
+  [0, 0, 0, 0, 0, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1]]
 
 inductive Chave where
   | consumo | inss | ir | aplicacao | lucro | renda | fora
@@ -202,17 +225,28 @@ def leva (f : FaixaR) (v : Rat) : List Rat :=
 
 def somaListas (ls : List (List Rat)) : List Rat := idx.map fun i => soma (ls.map (get · i))
 
-/-- A parte de cada faixa da POF em algo que a Receita mede (renda × fração). -/
-def chaveReceita (campo : FaixaR → Rat) : List Rat :=
-  partes (somaListas (receita.map fun f => leva f (f.renda * campo f)))
+/-- Como levar as pessoas da Receita às famílias da POF: pela tabela de onde elas moram (`moradia`,
+a conta principal) ou supondo que cada pessoa mora numa família da mesma faixa de renda dela (a conta
+simples, que deixa o alto menor do que é). -/
+inductive Mapa where
+  | moradia | mesmaFaixa
+  deriving DecidableEq
 
-def chave : Chave → List Rat
+/-- A parte de cada faixa da POF em algo que a Receita mede (renda × fração). -/
+def chaveReceita (m : Mapa) (campo : FaixaR → Rat) : List Rat :=
+  match m with
+  | .moradia => partes (somaListas ((receita.zip moradia).map fun (f, onde) =>
+      (partes onde).map (· * (f.renda * campo f))))
+  | .mesmaFaixa => partes (somaListas (receita.map fun f => leva f (f.renda * campo f)))
+
+def chave (k : Chave) (m : Mapa := .moradia) : List Rat :=
+  match k with
   | .consumo => chavePof consumo
   | .inss => chavePof inss
   | .renda => chavePof renda
-  | .ir => chaveReceita (·.ir)
-  | .aplicacao => chaveReceita (·.aplicacao)
-  | .lucro => chaveReceita (·.lucro)
+  | .ir => chaveReceita m (·.ir)
+  | .aplicacao => chaveReceita m (·.aplicacao)
+  | .lucro => chaveReceita m (·.lucro)
   | .fora => idx.map fun _ => 0
 
 def totalRetido : Rat := retidoTrabalho + retidoCapital + retidoRemessas + retidoOutros
@@ -287,16 +321,16 @@ def chaveDe : Caso → Pedaco → Chave
   | .preco, p => p.preco
 
 /-- Quanto de um caixa sai de cada uma das 7 faixas (R$ bilhões). -/
-def porFaixa (c : Caso) (cx : List Rat) : List Rat :=
-  somaListas ((pedacos.zip cx).map fun (p, x) => (chave (chaveDe c p)).map (· * x))
+def porFaixa (c : Caso) (cx : List Rat) (m : Mapa := .moradia) : List Rat :=
+  somaListas ((pedacos.zip cx).map fun (p, x) => (chave (chaveDe c p) m).map (· * x))
 
 /-- De cada R$ 100 do total, com uma casa (arredondado). -/
 def r100 (x total : Rat) : Rat := ((1000 * x / total + 1 / 2).floor : Rat) / 10
 
 /-- Base (até 6 salários mínimos), meio (6 a 25), alto (mais de 25) e o que não sai das famílias
 (royalties), de cada R$ 100. -/
-def resumo (c : Caso) (cx : List Rat) : Rat × Rat × Rat × Rat :=
-  let v := porFaixa c cx
+def resumo (c : Caso) (cx : List Rat) (m : Mapa := .moradia) : Rat × Rat × Rat × Rat :=
+  let v := porFaixa c cx m
   let t := soma cx
   (r100 (get v 0 + get v 1 + get v 2) t, r100 (get v 3 + get v 4 + get v 5) t, r100 (get v 6) t,
    r100 (t - soma v) t)
@@ -328,22 +362,29 @@ theorem grupos : familias100 = (70.2, 27.2, 2.6) := by native_decide
 theorem total_2025 : soma todos = 21118 / 5 := by native_decide
 
 /-- **De onde vem cada R$ 100 arrecadado em 2025.** Com o imposto das empresas no dono: a base
-entrega R$ 27,40, o meio R$ 43,50 e o alto R$ 25,80. Com ele no preço: R$ 32,30, R$ 47,10 e R$ 17,30.
+entrega R$ 25,90, o meio R$ 42,90 e o alto R$ 27,80. Com ele no preço: R$ 31,20, R$ 46,80 e R$ 18,70.
 Os royalties (R$ 3,30) não saem do bolso das famílias. -/
 theorem pais :
-    resumo .dono todos = (27.4, 43.5, 25.8, 3.3) ∧ resumo .preco todos = (32.3, 47.1, 17.3, 3.3) := by
+    resumo .dono todos = (25.9, 42.9, 27.8, 3.3) ∧ resumo .preco todos = (31.2, 46.8, 18.7, 3.3) := by
+  native_decide
+
+/-- **Sem a tabela de onde as pessoas moram**, supondo cada pessoa numa família da mesma faixa de
+renda dela, o alto daria R$ 25,80 (dono) e R$ 17,30 (preço): a tabela sobe o alto em R$ 1,40 a R$ 2. -/
+theorem sem_moradia :
+    resumo .dono todos .mesmaFaixa = (27.4, 43.5, 25.8, 3.3) ∧
+    resumo .preco todos .mesmaFaixa = (32.3, 47.1, 17.3, 3.3) := by
   native_decide
 
 /-- **Faixa por faixa** (até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15, 15 a 25, mais de 25 salários mínimos),
 de cada R$ 100 arrecadado. -/
 theorem faixas :
-    (porFaixa .dono todos).map (r100 · (soma todos)) = [4, 5.4, 18.1, 17.6, 13.5, 12.4, 25.8] ∧
-    (porFaixa .preco todos).map (r100 · (soma todos)) = [4.9, 6.4, 20.9, 19.8, 14.6, 12.7, 17.3] := by
+    (porFaixa .dono todos).map (r100 · (soma todos)) = [3.9, 5.1, 16.9, 16.9, 13.3, 12.8, 27.8] ∧
+    (porFaixa .preco todos).map (r100 · (soma todos)) = [4.9, 6.3, 20.1, 19.2, 14.5, 13.1, 18.7] := by
   native_decide
 
-/-- **Por família**, uma do alto entrega 26 vezes o que entrega uma da base (imposto das empresas
-no dono) ou 15 vezes (no preço). -/
-theorem por_familia : vezes .dono = 26 ∧ vezes .preco = 15 := by native_decide
+/-- **Por família**, uma do alto entrega 29 vezes o que entrega uma da base (imposto das empresas
+no dono) ou 16 vezes (no preço). -/
+theorem por_familia : vezes .dono = 29 ∧ vezes .preco = 16 := by native_decide
 
 /-- **O caminho fecha:** depois dos repasses, a União fica com R$ 1.884,5 bilhões, os estados com
 R$ 1.070,3, as prefeituras com R$ 1.239,9 e os fundos regionais com R$ 28,9. -/
@@ -353,17 +394,17 @@ theorem caminho_fecha :
 
 /-- **A União** (que paga, entre outras coisas, parte do SUS e as universidades federais). -/
 theorem uniao :
-    resumo .dono final.u = (25, 44.5, 27.3, 3.2) ∧ resumo .preco final.u = (31.3, 49.1, 16.4, 3.2) := by
+    resumo .dono final.u = (23.7, 44, 29.2, 3.2) ∧ resumo .preco final.u = (30.4, 49, 17.4, 3.2) := by
   native_decide
 
 /-- **Os estados** (hospitais estaduais, ensino médio, polícia). -/
 theorem estados :
-    resumo .dono final.e = (31.4, 43.4, 22.4, 2.8) ∧ resumo .preco final.e = (34.3, 45.6, 17.3, 2.8) := by
+    resumo .dono final.e = (29.9, 42.9, 24.4, 2.8) ∧ resumo .preco final.e = (33.1, 45.2, 18.9, 2.8) := by
   native_decide
 
 /-- **As prefeituras** (posto de saúde, creche e escola do fundamental). -/
 theorem prefeituras :
-    resumo .dono final.m = (28, 42.3, 25.8, 3.9) ∧ resumo .preco final.m = (32.3, 45.4, 18.4, 3.9) := by
+    resumo .dono final.m = (26.4, 41.7, 28, 3.9) ∧ resumo .preco final.m = (30.9, 45, 20.1, 3.9) := by
   native_decide
 
 end QuemFinancia

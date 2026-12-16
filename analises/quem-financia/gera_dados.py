@@ -110,6 +110,12 @@ structure FaixaR where
 w("def receita : List FaixaR := [\n" + ",\n".join(
     f"  ⟨{q(de)}, {('some (' + q(ate) + ')') if ate is not None else 'none'}, {q(r)}, {q(i)}, {q(e)}, {q(d)}⟩"
     for de, ate, r, i, e, d in faixas_r) + "]\n")
+w("""/-- Onde mora quem está em cada faixa da Receita (POF 2024-2025, microdados, `pof_moradia.py`): de
+cada R$ 1 de renda das pessoas dessa faixa, quanto está em famílias de cada uma das 7 faixas da POF.
+Acima de 30 salários mínimos, tudo na faixa de cima (a família ganha pelo menos o que a pessoa ganha). -/
+def moradia : List (List Rat) := [\n""" + ",\n".join(
+    "  [" + ", ".join(q(x) for x in m["partes"]) + "]" for m in pof["moradia"]) + "]\n")
+assert len(pof["moradia"]) == len(faixas_r)
 w("""inductive Chave where
   | consumo | inss | ir | aplicacao | lucro | renda | fora
   deriving DecidableEq, Repr

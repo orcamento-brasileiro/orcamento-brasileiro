@@ -9,6 +9,7 @@
 import Base from "../../layouts/Base.astro";
 import { ANALISES, dataPorExtenso } from "../../lib/analises";
 import { PEC as d } from "../../lib/analise-pec";
+import { TRAVA } from "../../lib/analise-trava";
 
 const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
 ---
@@ -399,6 +400,50 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
             ficam em 80% do que estava previsto, menos os que estão na própria Constituição, e fica proibido pagar as contribuições
             da seguridade social, como a Cofins e a CSLL, com crédito de outro imposto federal. Quanto isso rende, o governo não disse.
           </p>
+          <p class="texto">
+            <strong>Nossa conta para os benefícios</strong> (não é fato): o governo prevê {TRAVA.beneficios.total} de benefícios em
+            2027. Se ficarem inteiros o Simples, a Zona Franca e as entidades filantrópicas, que a Constituição prevê, o corte é
+            de <strong>{TRAVA.freio.corte}</strong>. A PEC deixa para o governo escolher quais cortar.{" "}
+            <a href="/analises/trava-beneficios">Outra trava, de 2024, já proíbe lei nova de benefício depois de déficit →</a>
+          </p>
+        </section>
+
+        <section class="parte">
+          <h2>Salários: só a inflação</h2>
+          <p class="texto">
+            <strong>O que o texto diz?</strong> Com o freio ligado, o gasto com pessoal de cada Poder só pode subir pela inflação
+            do ano anterior. Ficam fora da conta a reposição de quem sai, o que a Justiça mandar pagar e o que lei anterior já
+            mandava pagar.
+          </p>
+          <p class="texto">
+            <strong>O projeto de 2027 cabe?</strong> Comparamos o que cada Poder pôs no projeto com o que tinha em 2026,
+            corrigido pela inflação que o governo previa para 2026 ({d.pessoal.ipca}%). De cada R$ 100 de 2026, o freio deixa
+            chegar a R$ {d.pessoal.de100}. Passam disso {d.pessoal.acimaN} Poderes e órgãos, somando{" "}
+            <strong>{d.pessoal.acima}</strong>, antes de descontar o que fica fora da conta. O Executivo fica abaixo.
+          </p>
+          <div class="rolar">
+            <table>
+              <thead>
+                <tr><th scope="col">R$ bilhões</th><th scope="col">2026</th><th scope="col">Projeto de 2027</th><th scope="col">Teto do freio</th><th scope="col">Acima (+) ou abaixo (−)</th></tr>
+              </thead>
+              <tbody>
+                {d.pessoal.poderes.map((x) => (
+                  <tr>
+                    <th scope="row">{x.nome}</th>
+                    <td>{x.loa}</td>
+                    <td>{x.ploa}</td>
+                    <td>{x.teto}</td>
+                    <td class:list={["forte", x.acima ? "ruim" : "meio"]}>{x.dif}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">
+            Gasto com pessoal sem as sentenças judiciais, do Informativo das consultorias de orçamento sobre o projeto de 2027.
+            O Informativo não separa a reposição de quem sai nem o que lei anterior mandava pagar; com isso, a diferença pode
+            ser menor.
+          </p>
         </section>
 
         <section class="parte">
@@ -457,8 +502,8 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
         <section class="caixa">
           <h2>O que ainda não dá para dizer</h2>
           <ul class="limites">
-            <li><strong>Quanto rende cada corte.</strong> Custeio, benefícios de imposto, pessoal, INSS e BPC, Justiça e precatórios: o governo não publicou a conta.</li>
-            <li><strong>O que é "custeio administrativo".</strong> Quem define é a lei de diretrizes do orçamento.</li>
+            <li><strong>Quanto rende cada corte.</strong> Custeio, benefícios de imposto, pessoal, INSS e BPC, Justiça e precatórios: o governo não publicou a conta. Para benefícios e pessoal, as contas acima são nossas.</li>
+            <li><strong>O que é "custeio administrativo".</strong> Quem define é a lei de diretrizes do orçamento, e a de 2026 não define. Não é uma linha do orçamento: o Ministério do Planejamento soma limpeza, vigilância, aluguel, energia, informática e diárias depois do gasto. Em 2025, foram R$ 60,7 bilhões no Executivo, contando saúde e educação. O governo estima cortar R$ 4,1 bilhões em 2027 e não diz sobre qual base.</li>
             <li><strong>Se o corte das emendas atinge a saúde.</strong> Supomos que o corte seja igual em todas as emendas.</li>
             <li><strong>Como vão ser as doações de empresas.</strong> Depende de uma lei que ainda não existe.</li>
             <li><strong>O texto final da Câmara.</strong> Usamos o texto do Senado menos os três trechos tirados; a versão final pode ter ajustes de redação.</li>
@@ -499,6 +544,8 @@ const analise = ANALISES.find((a) => a.slug === "pec-ajuste-fiscal")!;
             <li><a href={d.conta.fonte}>Agência O Globo</a>: o cálculo preliminar do governo depois das mudanças, 11 de dezembro.</li>
             <li><a href={d.fontes.ploa_2027}>Informativo das consultorias de orçamento</a> sobre o projeto de orçamento de 2027.</li>
             <li><a href={d.fundoEleitoral.fonte}>TSE</a>: o fundo eleitoral de 2026.</li>
+            <li><a href="https://www.gov.br/planejamento/pt-br/centrais-de-conteudo/publicacoes/boletins/boletim-de-custeio-administrativo/arquivos/2025/boletim_4_trimestre_de_2025_att.pdf">Ministério do Planejamento</a>: custeio administrativo de 2025.</li>
+            <li><a href="https://www12.senado.leg.br/orcamento/documentos/outros/ni_pec_ajuste_fiscal">Consultoria de Orçamento do Senado</a>: as estimativas do governo para cada corte.</li>
             <li>Tesouro Nacional: gasto com o BPC e com o Fundeb por ano.</li>
             <li>Previdência Social: benefícios assistenciais pagos por mês.</li>
             <li>Banco Central: a dívida do governo.</li>

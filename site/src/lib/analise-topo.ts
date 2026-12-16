@@ -216,8 +216,8 @@ export const QF = {
   /** As três barras de R$ 100: famílias, imposto (empresa no dono) e imposto (empresa no preço). */
   barras: [
     { nome: "Famílias", nota: "de cada 100", v: { ...qf.familias, royalties: 0 } },
-    { nome: "Impostos, se o da empresa sai do dono", nota: "de cada R$ 100", v: cDono.total },
-    { nome: "Impostos, se o da empresa vai no preço", nota: "de cada R$ 100", v: cPreco.total },
+    { nome: "Impostos, com o das empresas pago pelos donos", nota: "de cada R$ 100", v: cDono.total },
+    { nome: "Impostos, com o das empresas pago por quem compra", nota: "de cada R$ 100", v: cPreco.total },
   ].map((b) => ({ ...b, partes: [...GRUPOS, "royalties" as const].map((g) => ({ g, v: b.v[g], txt: nf1.format(b.v[g]) })) })),
   base: entre(cDono.total.base, cPreco.total.base),
   meio: entre(cDono.total.meio, cPreco.total.meio),

@@ -75,5 +75,16 @@ class Contas(unittest.TestCase):
         self.assertEqual(cf["com_impostos_bi"], 92.0)
 
 
+
+class Pessoal(unittest.TestCase):
+    def test_so_sobe_pela_inflacao(self):
+        p = {"ipca_2026_pct": 5.0, "url": "u", "poderes": [["A", 100, 110], ["B", 200, 200]]}
+        r = ap.pessoal(p)
+        # A: teto 105, programou 110 → 5 acima; B: teto 210, programou 200 → abaixo.
+        self.assertEqual(r["poderes"][0]["acima"], 5.0)
+        self.assertEqual(r["poderes"][1]["acima"], -10.0)
+        self.assertEqual((r["acima_total"], r["acima_n"]), (5.0, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

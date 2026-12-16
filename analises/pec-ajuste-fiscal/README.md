@@ -67,6 +67,17 @@ Roda em menos de um segundo e não usa a rede. Lê:
   partidário (R$ 0,5 bi). O número do governo depois das mudanças (R$ 70 bi) inclui o que o Congresso pôs de novo, como o
   limite ao gasto com pessoal; o governo não disse quanto rende cada item.
 
+## As contas que entraram em 16/12/2026
+
+- **Salários** (art. 166, § 21, VI): o gasto com pessoal de cada Poder no projeto de 2027 comparado com o de 2026
+  corrigido pelo IPCA de 2026 que o governo projetava (5,08%), sem sentenças judiciais (Informativo, item 8.1). Quatro
+  Poderes e órgãos passam, somando R$ 2,23 bilhões, antes de descontar a reposição e o que lei anterior mandava pagar.
+- **Benefícios de imposto** (art. 166, § 21, III): a conta está na análise
+  [trava-beneficios](../trava-beneficios/) (R$ 59,2 bilhões, pela nossa lista dos benefícios da Constituição).
+- **Custeio administrativo**: não é linha do orçamento, e a lei de diretrizes de 2026 não o define. O número oficial
+  mais perto é o do boletim do Ministério do Planejamento: R$ 60,7 bilhões liquidados em 2025 pelo Executivo, contando
+  saúde e educação. Por isso não há conta.
+
 ## O que não dá para dizer
 
 - **Quanto rende cada corte.** Custeio, benefícios de imposto, pessoal, INSS e BPC, Justiça e precatórios: o governo

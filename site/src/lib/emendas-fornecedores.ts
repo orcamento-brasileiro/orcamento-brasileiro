@@ -6,9 +6,10 @@
  * emenda) e estimado (a conta misturava emenda com outros repasses: a parte da emenda em cada pagamento).
  */
 
-/** Uma linha de "quem mais recebeu": nome (vazio para MEI), CNPJ, atividade (índice), valor da emenda, tudo o que
- *  as contas pagaram a ele, exato (1/0), primeiro e último ano, MEI (1/0), grupo (e empresa, o outros). */
-export type LinhaFornecedor = [string, string, number, number, number, number, number, number, number, string];
+/** Uma linha de "quem mais recebeu": nome (do MEI, o do dono), CNPJ, atividade (índice), valor da emenda, tudo o que
+ *  as contas pagaram a ele, exato (1/0), primeiro e último ano, MEI (1/0), grupo (e empresa, o outros) e,
+ *  do MEI, o CPF do dono mascarado como no Portal da Transparência ("***.456.789-**"; vazio para as empresas). */
+export type LinhaFornecedor = [string, string, number, number, number, number, number, number, number, string, string?];
 
 export interface FornecedoresCidade {
   /** O que saiu das contas das emendas (estimado): tudo, para empresas, para a própria prefeitura, o resto. */

@@ -165,8 +165,8 @@ uv run --project pipeline federal 2025 --beneficios ~/Downloads
 - **Quando:** uma vez por ano, quando o ano fecha. Hoje só tem 2025. Para 2026, baixar os 12 meses de cada um e trocar
   o ano no comando.
 - **Cuidados:** quem baixa é o Guilherme, no navegador (captcha).
-- **Depois:** commit de `pipeline/referencia/beneficios/*.csv`. A publicação diária roda `federal 2025` e lê essas
-  somas.
+- **Depois:** commit de `pipeline/referencia/beneficios/*.csv`. Com os 12 meses de cada um, a publicação diária passa
+  sozinha para o ano novo no `/mapa`, no gasto federal direto e no "saiu daqui, voltou" ([Quando o ano vira](#quando-o-ano-vira)).
 
 ## Folha estadual do PR e de SC
 
@@ -180,8 +180,8 @@ uv run --project pipeline estado-sc 2025
 - **Quando:** uma vez por ano, para o ano fechado. 2025 já está feito e não muda.
 - **Cuidados:** o servidor do PR para de responder por alguns minutos depois de alguns downloads. O comando espera e
   tenta de novo.
-- **Depois:** commit de `pipeline/referencia/estado-pr.json` e `estado-sc.json`. Num ano novo, trocar também o ano
-  em `.github/scripts/dados.sh`.
+- **Depois:** commit de `pipeline/referencia/estado-pr.json` e `estado-sc.json`. A publicação usa o ano que estiver na
+  cópia.
 
 ## Postos e hospitais
 
@@ -325,14 +325,21 @@ cp site/public/data/estados/mg/2025.json pipeline/referencia/estado-mg-2025.json
 
 ## Quando o ano vira
 
-Vários comandos têm o ano 2025 escrito. Quando o ano de 2026 fechar, além das cargas anuais acima, trocar o ano em:
+A publicação acha o ano sozinha (`.github/scripts/dados.sh`, desde 12/2026):
 
-- `.github/scripts/dados.sh`: `estado-pb`, `estado-mg`, `estado-pr`, `estado-sc`, `gasto-federal`, `fluxo` e
-  `federal` (no `publicar.yml`, quem chama é o `dados.sh`);
-- `pipeline/src/orcamento_pipeline/pagamentos.py` (ano padrão do `--ano`);
-- `pipeline/src/orcamento_pipeline/caminho_impostos.py` (`ANO`).
+- **Ano fechado:** o anterior a partir de março; antes disso, o retrasado. Vale para o gasto do governo da Paraíba
+  (`estado-pb`; se o ano novo ainda não saiu, fica o anterior).
+- **Ano federal:** o dinheiro federal por cidade (`federal`), o gasto federal direto (`gasto-federal`), o fluxo da
+  despesa (`fluxo`) e o "saiu daqui, voltou" só passam para o ano novo quando as somas do
+  [Bolsa Família e do BPC](#bolsa-família-e-bpc) desse ano estiverem em `pipeline/referencia/beneficios/` (12 meses de
+  cada). Até lá, ficam no último ano completo. O `/mapa` segue o ano do arquivo federal.
+- **PR, SC e MG:** o ano da cópia de referência (`estado-pr.json`, `estado-sc.json`, `estado-mg-AAAA.json`). Um ano
+  novo entra quando alguém fizer a carga dele.
+- **Padrões dos comandos à mão:** `pagamentos --ano` e o `ANO` do `caminho-impostos` também são o último ano fechado
+  (`fontes.ano_fechado`).
 
-Esta lista saiu de uma leitura do código em 23/11/2026; pode faltar algum.
+O que ainda tem ano escrito: o `ANO` do `saiu_voltou.py` é só o padrão (na publicação vale o do arquivo federal), e
+as análises (`analise-*`) são estudos de um ano fixo.
 
 ---
 

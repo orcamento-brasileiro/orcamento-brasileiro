@@ -58,7 +58,7 @@ import zipfile
 from collections import Counter, defaultdict
 
 from . import cidades as c
-from .fontes import CONTEXTO_TLS, USER_AGENT
+from .fontes import CONTEXTO_TLS, USER_AGENT, ano_fechado
 
 URL = "https://download.tce.pb.gov.br/dados-abertos/dados-consolidados/despesas/despesas-{ano}.zip"
 PASTA = c.RAIZ / "data" / "raw" / "tce-pb"
@@ -268,7 +268,7 @@ def copiar_referencia() -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--ano", type=int, default=2025)
+    p.add_argument("--ano", type=int, default=ano_fechado(3), help="padrão: o último ano fechado (o anterior, a partir de março)")
     p.add_argument("--refazer", action="store_true", help="baixar o ZIP de novo, mesmo se já existir (PE: ler de novo as cidades já lidas)")
     p.add_argument("--sem-baixar", action="store_true", help="só copiar a referência versionada para o site (publicação automática)")
     p.add_argument("--uf", default="PB", choices=["PB", "AC", "SC", "PE", "AM", "TO", "SP", "CE", "ES", "MG", "PR", "RS"],

@@ -1,0 +1,10 @@
+[Unit]
+Description=Folha municipal todo dia 10 (antes do workflow do GitHub, no dia 11)
+
+[Timer]
+OnCalendar=*-*-10 01:00
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

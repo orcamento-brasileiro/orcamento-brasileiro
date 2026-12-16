@@ -1,0 +1,336 @@
+"""Protótipo: quem foi pago com dinheiro de emenda, pelo Painel de Transferências e Emendas do TCU (Controle Social).
+
+    uv run painel-tcu-emendas                      # Pix (transferências especiais), o caso mais limpo
+    uv run painel-tcu-emendas --formas pix,voluntaria
+    uv run painel-tcu-emendas --amostra 2000       # só as primeiras linhas de cada tabela, para testar
+    uv run painel-tcu-emendas --formas fundo --pausa 2   # o fundo a fundo: ~2,8 milhões de linhas, uns 35 min
+    uv run painel-tcu-emendas --versao             # só a data da carga do TCU (AAAA-MM-DD), sem baixar nada
+    uv run painel-tcu-emendas --juntar             # junta as pastas baixadas em data/publico/emendas-fornecedores/<UF>.parquet
+
+O painel (https://ir.tcu.gov.br/dji) é um Power BI público. O navegador de qualquer visitante pede os dados a
+wabi-brazil-south-d-primary-api.analysis.windows.net (o host sai de powerbi.host_do_link), sem login e sem captcha;
+aqui é feito o mesmo pedido. Ver docs/levantamento-painel-tcu-emendas.md.
+
+O painel liga três coisas:
+- fTransferências: cada repasse da União (2021 em diante) com o código da emenda (12 dígitos, o mesmo do
+  Portal da Transparência), o município (código SIAFI), o CNPJ de quem recebeu e a conta bancária (BAC =
+  banco + agência + conta) onde o dinheiro caiu;
+- fContas Correntes Participantes: o extrato dessa conta (Banco do Brasil e Caixa), somado por ano e por
+  participante: quem pôs dinheiro na conta (receita) e quem recebeu dela (despesa);
+- dParticipantes: o cadastro de cada CNPJ (nome, cidade, atividade, natureza jurídica).
+
+O painel não diz qual pagamento saiu de qual emenda: diz que a conta recebeu a emenda e pagou tais
+fornecedores. Quando a conta só recebe aquela emenda (o caso de quase todas as contas de Pix e de convênio)
+isso é a mesma coisa. Quando a conta mistura (fundo a fundo da saúde, por exemplo), o valor de cada fornecedor
+é rateado pela parte da emenda no que entrou na conta. As duas colunas saem separadas: "pago_conta" (o que a conta
+pagou ao fornecedor, valor exato do extrato, que se repete em cada emenda da mesma conta: não somar) e
+"pago_emenda" (a estimativa do rateio). "parte_emenda" é a fração da emenda no que entrou na conta, e
+"parte_emendas_conta" a de todas as emendas juntas: filtrar por ela separa as contas em que a emenda é pequena.
+
+Só entra fornecedor com CNPJ: os pedidos já filtram "Tipo Participante = CNPJ" e o CPF de pessoa física nem
+chega até aqui. Firma individual e MEI têm CNPJ e entram, como entram no Portal da Transparência.
+
+Saída (fora do git), numa pasta por conjunto de formas (data/painel-tcu-emendas/pix-voluntaria/, …/fundo/):
+transferencias.parquet, contas.parquet, fornecedores.parquet e cnpjs.parquet (o cadastro, uma linha por CNPJ).
+--juntar monta, a partir delas, os Parquets do explorador, um por UF (data/publico/emendas-fornecedores/).
+
+O fundo a fundo (--formas fundo) são uns 2,8 milhões de linhas de extrato, uns 35 minutos: use --pausa 2.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import duckdb
+
+from . import cidades as c
+from . import powerbi
+from .federal import siafi_para_ibge
+
+LINK = "eyJrIjoiZTdjYmQxZmYtNzEwYi00MmRlLWJjYTgtYzM3ZTZkZDY2Njg0IiwidCI6ImJmMTU4MTg4LTlhMTEtNDRjMi1iN2ZjLTIxZTg1NjEzYmEyNyJ9"
+PASTA = c.RAIZ / "data" / "painel-tcu-emendas"
+PUBLICO = c.RAIZ / "data" / "publico" / "emendas-fornecedores"
+
+T, E, C, P = "fTransferências", "dEmendas Parlamentares", "fContas Correntes Participantes", "dParticipantes"
+FORMAS = {"pix": "Transf. Especial", "voluntaria": "Transf. Voluntária", "fundo": "Fundo a Fundo",
+          "legal": "Transf. Legal", "outras": "Transf. outras"}
+
+
+class Consulta:
+    """Monta um SemanticQuery: cada tabela usada ganha um apelido; colunas agrupam, somas agregam."""
+
+    def __init__(self):
+        self.apelidos: dict[str, str] = {}
+        self.select: list[dict] = []
+        self.where: list[dict] = []
+
+    def _ref(self, tabela: str, coluna: str) -> dict:
+        a = self.apelidos.setdefault(tabela, f"t{len(self.apelidos)}")
+        return {"Expression": {"SourceRef": {"Source": a}}, "Property": coluna}
+
+    def coluna(self, tabela: str, coluna: str, nome: str) -> Consulta:
+        self.select.append({"Column": self._ref(tabela, coluna), "Name": nome})
+        return self
+
+    def soma(self, tabela: str, coluna: str, nome: str) -> Consulta:
+        self.select.append({"Aggregation": {"Expression": {"Column": self._ref(tabela, coluna)}, "Function": 0}, "Name": nome})
+        return self
+
+    def em(self, tabela: str, coluna: str, valores: list, negar: bool = False) -> Consulta:
+        lit = [[{"Literal": {"Value": f"'{v}'" if isinstance(v, str) else f"{v}L"}}] for v in valores]
+        cond = {"In": {"Expressions": [{"Column": self._ref(tabela, coluna)}], "Values": lit}}
+        self.where.append({"Condition": {"Not": {"Expression": cond}} if negar else cond})
+        return self
+
+    def corpo(self, modelo_id: int, janela: int, reinicio) -> dict:
+        frm = [{"Name": a, "Entity": t, "Type": 0} for t, a in self.apelidos.items()]
+        q = {"Version": 2, "From": frm, "Select": self.select}
+        if self.where:
+            q["Where"] = self.where
+        win: dict = {"Count": janela}
+        if reinicio:
+            win["RestartTokens"] = reinicio
+        cmd = {"SemanticQueryDataShapeCommand": {"Query": q, "Binding": {
+            "Primary": {"Groupings": [{"Projections": list(range(len(self.select)))}]},
+            "DataReduction": {"DataVolume": 3, "Primary": {"Window": win}}, "Version": 1}}}
+        return {"version": "1.0.0", "queries": [{"Query": {"Commands": [cmd]}}], "modelId": modelo_id}
+
+
+def ler(k: str, host: str, modelo_id: int, consulta: Consulta, amostra: int | None = None, janela: int = 30000,
+        pausa: float = 1.0) -> Iterator[list[dict]]:
+    """As linhas, uma página por vez (RestartTokens), com uma pausa entre os pedidos para não pesar no Power BI."""
+    nomes = [s["Name"] for s in consulta.select]
+    n = 0
+    reinicio = None
+    while True:
+        d = powerbi._pedir(k, "/public/reports/querydata?synchronous=true",
+                           consulta.corpo(modelo_id, min(janela, amostra or janela), reinicio), host=host)
+        res = d["results"][0]["result"]
+        dsr = res.get("data", {}).get("dsr", {})
+        if "error" in res or "DS" not in dsr or "error" in dsr["DS"][0]:
+            raise RuntimeError(f"o Power BI recusou a consulta: {json.dumps(res)[:500]}")
+        ds = dsr["DS"][0]
+        pagina = [dict(zip(nomes, l, strict=True)) for l in powerbi.ler_dsr(ds)]
+        n += len(pagina)
+        yield pagina
+        reinicio = ds.get("RT")
+        print(f"  … {n:,} linhas ({time.strftime('%H:%M:%S')})".replace(",", "."), flush=True)
+        if not reinicio or (amostra and n >= amostra):
+            break
+        time.sleep(pausa)
+
+
+def ler_versao(k: str, host: str) -> dict:
+    """O modelo, a data da carga do TCU e a data da última transferência que o painel mostra."""
+    m = powerbi._pedir(k, f"/public/reports/{k}/modelsAndExploration?preferReadOnlySession=true", host=host)["models"][0]
+    q = Consulta()
+    q.select.append({"Measure": q._ref("Medidas (Apresentação)", "Última data de transferência"), "Name": "ultima"})
+    [pagina] = list(ler(k, host, m["id"], q))
+    ms = pagina[0]["ultima"]
+    ultima = time.strftime("%Y-%m-%d", time.gmtime(ms / 1000)) if isinstance(ms, (int, float)) else ""
+    return {"modelo": m["id"], "carga": str(m["LastRefreshTime"])[:10], "atualizada_em": m["LastRefreshTime"],
+            "ultima_transferencia": ultima}
+
+
+UFS = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA", "22": "PI", "23": "CE",
+       "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP",
+       "41": "PR", "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF"}
+
+
+def juntar(parte_minima: float = 0.0) -> None:
+    """Os Parquets do explorador, um por UF da cidade que recebeu a emenda (nome fixo: data/publico/
+    emendas-fornecedores/SP.parquet, …; "sem-uf.parquet" para as poucas linhas sem cidade): emenda × conta ×
+    fornecedor (CNPJ), somados os anos, com o cadastro do fornecedor, o valor exato que a conta pagou
+    (`pago_conta`), a fração da emenda no que entrou na conta (`parte_emenda`), a de todas as emendas juntas
+    (`parte_emendas_conta`) e o valor estimado da emenda (`pago_emenda` = pago_conta × parte_emenda).
+
+    Tudo junto dá 17 milhões de linhas e 170 MB, quase todas do fundo a fundo; por UF, o navegador baixa só o
+    estado da cidade. `parte_minima` > 0 deixa de fora as contas de fundo a fundo em que as emendas são menos
+    que essa fração do que entrou (o rateio ali vira fatias de centavos)."""
+    pastas = sorted(d for d in PASTA.iterdir() if (d / "fornecedores.parquet").exists())
+    if not pastas:
+        raise SystemExit("nada baixado em data/painel-tcu-emendas/")
+    lista = lambda nome: "[" + ", ".join(f"'{d / nome}'" for d in pastas) + "]"  # noqa: E731
+    PUBLICO.mkdir(parents=True, exist_ok=True)
+    for velho in PUBLICO.glob("*.parquet"):
+        velho.unlink()
+    con = duckdb.connect()
+    con.execute(f"SET temp_directory = '{PASTA / '.duckdb'}'")
+    casos = " ".join(f"WHEN '{k}' THEN '{v}'" for k, v in UFS.items())
+    con.execute(f"""
+        CREATE TEMP TABLE j AS
+        WITH t AS (SELECT DISTINCT emenda, conta, forma FROM read_parquet({lista('transferencias.parquet')})),
+             k AS (SELECT DISTINCT cnpj, nome, esfera, natureza, atividade, municipio_fornecedor, uf_fornecedor
+                   FROM read_parquet({lista('cnpjs.parquet')}))
+        SELECT coalesce(CASE substr(f.ibge, 1, 2) {casos} END, 'sem-uf') AS uf, f.ibge, f.emenda, t.forma, f.conta, f.cnpj,
+               any_value(k.nome) AS nome, any_value(k.esfera) AS esfera, any_value(k.natureza) AS natureza,
+               any_value(k.atividade) AS atividade, any_value(k.municipio_fornecedor) AS municipio_fornecedor,
+               any_value(k.uf_fornecedor) AS uf_fornecedor,
+               min(f.ano_pagamento) AS primeiro_ano, max(f.ano_pagamento) AS ultimo_ano,
+               round(sum(f.pago_conta), 2) AS pago_conta, any_value(f.parte_emenda) AS parte_emenda,
+               any_value(f.parte_emendas_conta) AS parte_emendas_conta, round(sum(f.pago_emenda), 2) AS pago_emenda
+        FROM read_parquet({lista('fornecedores.parquet')}) f JOIN t USING (emenda, conta) LEFT JOIN k USING (cnpj)
+        WHERE t.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
+        GROUP BY f.ibge, f.emenda, t.forma, f.conta, f.cnpj
+    """)
+    total = 0
+    for (uf,) in con.execute("SELECT DISTINCT uf FROM j ORDER BY 1").fetchall():
+        destino = PUBLICO / f"{uf}.parquet"
+        con.execute(f"COPY (SELECT * FROM j WHERE uf = '{uf}' ORDER BY ibge, emenda, pago_emenda DESC) "
+                    f"TO '{destino}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 20000)")
+        total += destino.stat().st_size
+    [(n, v, maior, n_maior)] = con.execute(
+        "SELECT count(*), round(sum(pago_emenda) / 1e9, 2), arg_max(uf, c), max(c) FROM (SELECT *, count(*) OVER (PARTITION BY uf) c FROM j)"
+    ).fetchall()
+    mb_maior = (PUBLICO / f"{maior}.parquet").stat().st_size / 1e6
+    print(f"saída: {PUBLICO.relative_to(c.RAIZ)}/ ({len(list(PUBLICO.glob('*.parquet')))} arquivos; {n:,} linhas; ".replace(",", ".")
+          + f"R$ {str(v).replace('.', ',')} bi estimados; {total / 1e6:.0f} MB; o maior, {maior}, "
+          + f"{n_maior:,} linhas e {mb_maior:.0f} MB)".replace(",", "."))
+    con.close()
+
+
+def so_digitos(s) -> str:
+    return "".join(ch for ch in str(s or "") if ch.isdigit())
+
+
+class Gravador:
+    """Grava linhas em JSON (uma por linha) enquanto chegam e vira Parquet no fim, com os tipos dados."""
+
+    def __init__(self, pasta: Path, nome: str, tipos: dict[str, str]):
+        self.destino, self.tipos, self.n = pasta / f"{nome}.parquet", tipos, 0
+        self.temp = pasta / f".{nome}.json"
+        self.arq = self.temp.open("w", encoding="utf-8")
+
+    def __call__(self, linhas) -> None:
+        for linha in linhas:
+            self.arq.write(json.dumps({c: linha[c] for c in self.tipos}, ensure_ascii=False) + "\n")
+            self.n += 1
+
+    def fechar(self, con) -> None:
+        self.arq.close()
+        cols = "{" + ", ".join(f"'{c}': '{t}'" for c, t in self.tipos.items()) + "}"
+        con.execute(f"COPY (SELECT * FROM read_json('{self.temp}', format = 'newline_delimited', columns = {cols})) "
+                    f"TO '{self.destino}' (FORMAT parquet, COMPRESSION zstd)")
+        self.temp.unlink()
+        print(f"saída: {self.destino.relative_to(c.RAIZ)} ({self.n:,} linhas)".replace(",", "."))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="painel-tcu-emendas", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--formas", default="pix", help=f"separadas por vírgula: {', '.join(FORMAS)}")
+    p.add_argument("--amostra", type=int, help="para de ler cada tabela depois de N linhas")
+    p.add_argument("--pausa", type=float, default=1.0, help="segundos entre um pedido e outro (padrão 1)")
+    p.add_argument("--versao", action="store_true", help="só mostra a data da carga do TCU (AAAA-MM-DD)")
+    p.add_argument("--juntar", action="store_true", help="junta as pastas já baixadas no Parquet do explorador")
+    p.add_argument("--parte-minima", type=float, default=0.0,
+                   help="com --juntar: fundo a fundo só das contas em que as emendas são ao menos esta fração do que "
+                        "entrou (padrão 0: todas)")
+    args = p.parse_args()
+    if args.juntar:
+        juntar(args.parte_minima)
+        return
+    k, host = powerbi.chave_do_link(LINK), powerbi.host_do_link(LINK)
+    versao = ler_versao(k, host)
+    if args.versao:
+        print(versao["carga"])
+        return
+    chaves = [f.strip() for f in args.formas.split(",")]
+    formas = [FORMAS[f] for f in chaves]
+    pasta = PASTA / "-".join(chaves)
+    pasta.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect()
+    con.execute(f"SET temp_directory = '{pasta / '.duckdb'}'")
+
+    modelo_id = versao["modelo"]
+    print(f"{host}: modelo {modelo_id}, carga de {versao['carga']}, última transferência em {versao['ultima_transferencia']}")
+    (pasta / "versao.json").write_text(json.dumps(versao, ensure_ascii=False), encoding="utf-8")
+    siafi = siafi_para_ibge()
+    ler_ = lambda q: ler(k, host, modelo_id, q, args.amostra, pausa=args.pausa)  # noqa: E731
+
+    print("transferências de emenda")
+    q = (Consulta().coluna(T, "codigoAutorEmenda", "emenda").coluna(T, "Forma de Execução", "forma")
+         .coluna(T, "BAC", "conta").coluna(T, "codigoMunicipioFavorecidoFinal", "siafi")
+         .coluna(T, "cpfCnpjFavorecidoFinal", "cnpj_favorecido").coluna("Calendário (Transferência)", "Ano", "ano")
+         .soma(T, "valorFavorecidoFinal", "valor")
+         .em(T, "Forma de Execução", formas).em(E, "Tipo de Emenda Expandido", ["Não é Emenda"], negar=True))
+    g = Gravador(pasta, "transferencias", {"emenda": "VARCHAR", "forma": "VARCHAR", "conta": "VARCHAR", "siafi": "VARCHAR",
+                                            "ibge": "VARCHAR", "cnpj_favorecido": "VARCHAR", "ano": "INTEGER", "valor": "DOUBLE"})
+    for pagina in ler_(q):
+        for r in pagina:
+            r["siafi"] = so_digitos(r["siafi"]).zfill(4)
+            r["ibge"] = siafi.get(r["siafi"], "")
+            if len(so_digitos(r["cnpj_favorecido"])) != 14:  # CPF de pessoa física não é guardado
+                r["cnpj_favorecido"] = ""
+            r["valor"] = float(r["valor"] or 0)
+        g(pagina)
+    g.fechar(con)
+
+    # O extrato das contas que receberam essas emendas. Primeiro o total que entrou e saiu de cada conta
+    # (todos os participantes, para o rateio), depois só os pagamentos a CNPJ. O cadastro de cada CNPJ vai
+    # para um arquivo à parte, uma linha por CNPJ.
+    filtro = lambda q: q.em(T, "Forma de Execução", formas).em(E, "Tipo de Emenda Expandido", ["Não é Emenda"], negar=True)  # noqa: E731
+    print("contas: totais")
+    q = filtro(Consulta().coluna(C, "BAC Titular", "conta").soma(C, "Valor da Receita", "receita").soma(C, "Valor da Despesa", "despesa"))
+    g = Gravador(pasta, ".totais", {"conta": "VARCHAR", "receita": "DOUBLE", "despesa": "DOUBLE"})
+    for pagina in ler_(q):
+        g([{"conta": r["conta"], "receita": float(r["receita"] or 0), "despesa": float(r["despesa"] or 0)} for r in pagina])
+    g.fechar(con)
+
+    print("contas: pagamentos a CNPJ")
+    q = filtro(Consulta().coluna(C, "BAC Titular", "conta").coluna(C, "Ano do Pagamento", "ano")
+               .coluna(C, "cpfCnpjParticipanteAnonimizado", "cnpj").coluna(P, "Nome do Participante", "nome")
+               .coluna(P, "esferaParticipante", "esfera").coluna(P, "Natureza jurídica", "natureza")
+               .coluna(P, "Atividade Econômica Principal do Participante", "atividade")
+               .coluna(P, "Município Participante", "municipio_fornecedor").coluna(P, "UF Participante", "uf_fornecedor")
+               .soma(C, "Valor da Despesa", "pago")
+               .em(C, "Tipo Participante", ["CNPJ"]))
+    cadastro = ["nome", "esfera", "natureza", "atividade", "municipio_fornecedor", "uf_fornecedor"]
+    cnpjs: dict[str, dict] = {}
+    g = Gravador(pasta, ".pagamentos", {"conta": "VARCHAR", "ano": "INTEGER", "cnpj": "VARCHAR", "pago": "DOUBLE"})
+    for pagina in ler_(q):
+        boas = []
+        for r in pagina:
+            r["pago"] = float(r["pago"] or 0)
+            if r["pago"] > 0 and len(so_digitos(r["cnpj"])) == 14:
+                boas.append(r)
+                cnpjs.setdefault(r["cnpj"], {"cnpj": r["cnpj"]} | {x: r[x] for x in cadastro})
+        g(boas)
+    g.fechar(con)
+    g = Gravador(pasta, "cnpjs", {"cnpj": "VARCHAR"} | {x: "VARCHAR" for x in cadastro})
+    g(cnpjs.values())
+    g.fechar(con)
+
+    # Rateio, no DuckDB: a parte de cada emenda no que entrou na conta. "pago_conta" é o valor exato do extrato
+    # (o que a conta pagou ao CNPJ naquele ano); "pago_emenda" é a estimativa (pago_conta × parte_emenda).
+    con.execute(f"""
+        CREATE TEMP TABLE e AS SELECT conta, emenda, any_value(ibge) AS ibge, sum(valor) AS valor
+        FROM '{pasta}/transferencias.parquet' GROUP BY ALL;
+        CREATE TEMP TABLE k AS
+        SELECT t.conta, t.receita, t.despesa, coalesce(s.emendas, 0) AS emendas, coalesce(s.n, 0) AS n_emendas,
+               coalesce(s.emendas, 0) / greatest(t.receita, coalesce(s.emendas, 0), 0.01) AS parte_emendas
+        FROM '{pasta}/.totais.parquet' t
+        LEFT JOIN (SELECT conta, sum(valor) AS emendas, count(*) AS n FROM e GROUP BY 1) s USING (conta);
+        COPY k TO '{pasta}/contas.parquet' (FORMAT parquet, COMPRESSION zstd);
+        COPY (
+            SELECT e.emenda, p.conta, e.ibge, p.ano AS ano_pagamento, p.cnpj, round(p.pago, 2) AS pago_conta,
+                   round(e.valor / greatest(k.receita, k.emendas, 0.01), 6) AS parte_emenda,
+                   round(k.parte_emendas, 6) AS parte_emendas_conta,
+                   round(p.pago * e.valor / greatest(k.receita, k.emendas, 0.01), 2) AS pago_emenda
+            FROM '{pasta}/.pagamentos.parquet' p JOIN e USING (conta) JOIN k USING (conta)
+            ORDER BY e.emenda, p.conta, p.ano, p.cnpj
+        ) TO '{pasta}/fornecedores.parquet' (FORMAT parquet, COMPRESSION zstd);
+    """)
+    for nome in ("contas", "fornecedores"):
+        [(n,)] = con.execute(f"SELECT count(*) FROM '{pasta}/{nome}.parquet'").fetchall()
+        print(f"saída: {(pasta / nome).relative_to(c.RAIZ)}.parquet ({n:,} linhas)".replace(",", "."))
+    for temp in (".totais", ".pagamentos"):
+        (pasta / f"{temp}.parquet").unlink()
+    con.close()
+
+
+if __name__ == "__main__":
+    main()

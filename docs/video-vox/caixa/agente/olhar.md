@@ -18,10 +18,11 @@ Leia os três textos e olhe as duas imagens. Confira:
    "dezenove vírgula três bilhões" na fala; R$ 8.093 na tela e "oito mil e cem reais" na fala; gasto por aluno
    arredondado para o milhar na fala. Os "de cada R$ 100" são inteiros que somam 100.
 2. As palavras de comparação ("acima", "abaixo", "perto", "a mais", "a menos", "quase o mesmo", "o 8º maior"…) e os
-   selos ACIMA/ABAIXO/PERTO dos cartões estão de acordo com os números de `dados.json`. A posição do salário do
-   prefeito (`prefeito.posicao`) conta a partir do maior salário (1 = o maior). Na metade de cima o vídeo diz "o Nº
-   maior" com N = `posicao`; na metade de baixo conta a partir do menor: "o Nº menor" com N = `de − posicao + 1`
-   (posição 133 de 259 é "o 127º menor"). As duas formas estão certas.
+   selos ACIMA/ABAIXO/PERTO dos cartões estão de acordo com os números de `dados.json`. O salário do prefeito:
+   `prefeito.posicao` conta a partir do maior salário (1 = o maior). Entre os 10 maiores o vídeo diz "o Nº maior"
+   com N = `posicao`; entre os 10 menores, "o Nº menor" com N = `de − posicao + 1`. No resto da lista o vídeo não dá
+   a posição: compara com `prefeito.mediana` (o salário do meio, nas barras "Mesmo tamanho / o do meio"), "perto do
+   que ganham" e selo PERTO quando a diferença é de até 10%, senão "N% a mais/a menos" e ACIMA/ABAIXO.
 3. O que o Whisper ouviu diz a mesma coisa que o roteiro. A transcrição erra palavras de som parecido e escreve
    números de outro jeito ("120" por "120%", "R$ 6,2" por "seis vírgula dois", "pra" por "para"): isso não é erro da
    voz. Os números falados já foram comparados um a um por programa antes de chegar aqui. Recuse pela transcrição só

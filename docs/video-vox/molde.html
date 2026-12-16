@@ -381,7 +381,16 @@
       <div class="giant" data-in="{{gR}}" data-a="pop" data-v="sal"></div>
       <div class="sub" data-in="{{gPor}}">por mês, antes dos descontos</div>
     </div>
+<!--se:gmed-->
+    <div class="bloco" style="top:1180px"><span class="strip" data-in="{{gRel}}-0.2">SALÁRIO DO PREFEITO</span></div>
+    <div class="barras" style="top:1250px">
+      <div class="br" data-in="{{gRel}}" data-a="fade"><div class="nm" data-v="nome"></div><div class="tr"><div class="fl" style="background:#f5d142" data-in="{{gRel}}" data-a="grow" data-w="salIt"></div><div class="vl" data-in="{{gRel}}+0.3" data-v="sal" data-x="salIt"></div></div></div>
+      <div class="br" data-in="{{gGanham}}" data-a="fade"><div class="nm"><span data-v="outrasRot"></span><small>o do meio</small></div><div class="tr"><div class="fl" style="background:#f6f2e8" data-in="{{gGanham}}" data-a="grow" data-w="salMed"></div><div class="vl" data-in="{{gGanham}}+0.3" data-v="salMed" data-x="salMed"></div></div></div>
+      <div class="stamp" data-in="{{gRel}}" data-a="stamp" style="left:420px;top:-80px" data-v="salSelo"></div>
+    </div>
+<!--/se:gmed-->
   </div>
+<!--se:gpos-->
   <div class="cena" data-de="{{g2}}" data-ate="{{gh}}">
     <div class="bloco" style="top:300px">
       <div><span class="kbig" data-in="{{gPos}}" data-a="pop" data-v="pos"></span></div>
@@ -390,6 +399,7 @@
       <div class="quad" id="quad"></div>
     </div>
   </div>
+<!--/se:gpos-->
 <!--/se:g-->
 
   <!-- h · fecho -->
@@ -506,12 +516,14 @@ if (T.dcl) V.dcl = dinheiro(D.divida.dcl);
 if (T.capag) V.capag = D.capag;
 if (T.f) { V.emPm = reais(D.emendas.por_morador); V.emMed = reais(D.emendas.mediana_por_morador); }
 if (T.g) { V.sal = reais(D.prefeito.salario); V.ladoTxt = `${V.lado} salário entre`; }
+if (T.gmed) V.salMed = reais(D.prefeito.mediana);
 // larguras das barras: a maior ocupa 430 px da trilha (sobra lugar para o valor ao lado)
 const MAX = 430, LIM = 1.2, ESC_DIV = T.dcl ? Math.max(1.3, D.divida.parte * 1.1) : 1.3;
 const par = (a, b) => [MAX * a / Math.max(a, b), MAX * b / Math.max(a, b)];
 const [pmA, pmB] = par(g.por_morador, g.mediana_por_morador), [alA, alB] = par(D.aluno.por_aluno, D.aluno.mediana);
 const LARG = { pmSP: pmA, pmMed: pmB, alSP: alA, alMed: alB, limBar: 942 * LIM / ESC_DIV };
 if (T.f) [LARG.emSP, LARG.emMed] = par(D.emendas.por_morador, D.emendas.mediana_por_morador);
+if (T.gmed) [LARG.salIt, LARG.salMed] = par(D.prefeito.salario, D.prefeito.mediana);
 if (T.dcl) LARG.dclBar = 942 * Math.min(D.divida.parte, ESC_DIV) / ESC_DIV;
 document.querySelectorAll("[data-v]").forEach(el => { if (!(el.dataset.v in V)) throw new Error("sem valor: " + el.dataset.v); el.textContent = V[el.dataset.v]; });
 document.querySelectorAll("[data-w]").forEach(el => { el.style.width = LARG[el.dataset.w] + "px"; });
@@ -525,7 +537,7 @@ if (T.capag) {
     document.querySelectorAll(".escala div.on").forEach(el => { el.style.background = "#b52b27"; });
   }
 }
-if (T.g) $("quad").innerHTML = Array.from({ length: D.prefeito.de }, (_, i) =>
+if (T.gpos) $("quad").innerHTML = Array.from({ length: D.prefeito.de }, (_, i) =>
   `<i class="${i + 1 === D.prefeito.posicao ? "sp" : ""}" data-in="${(tt(MK.gDe) + .3 + i * .03).toFixed(2)}" data-a="pop"></i>`).join("");
 
 // ---------- os cortes, na fala ----------

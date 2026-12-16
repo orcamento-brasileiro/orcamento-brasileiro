@@ -40,6 +40,7 @@ class Conferir(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         self.robos = {}
+        self.situacao_nova = "coletado"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -49,7 +50,7 @@ class Conferir(unittest.TestCase):
         depois = gravar(self.coleta / "data" / "folha-municipal" / "politicos" / f"{nome}.csv", novo)
         est = self.coleta / "pipeline" / "referencia" / "folha-municipal" / "estado" / f"{nome}.csv"
         est.parent.mkdir(parents=True, exist_ok=True)
-        est.write_text("situacao\ncoletado\n")
+        est.write_text(f"uf,municipio,orgao,situacao\nSP,A,camara,{self.situacao_nova}\nSP,A,prefeitura,coletado\n")
         if mexeram_no_bucket:
             gravar(self.no_ar / f"{nome}.csv", [*no_ar, ("9999999", "camara", "2026-10", "Outro", "1", "2026-12-12")])
         self.robos[nome] = {"sha256_antes": antes, "sha256_depois": depois, "linhas_com_cpf": cpf}
@@ -95,6 +96,15 @@ class Conferir(unittest.TestCase):
         self.robos["novo"]["sha256_antes"] = None
         entraram, _, _ = self.rodar()
         self.assertEqual(entraram, ["novo"])
+
+    def test_orgao_coletado_que_falhou_agora_fica_coletado(self):
+        (self.estado / "betha.csv").write_text("uf,municipio,orgao,situacao\nSP,A,camara,coletado\nSP,A,prefeitura,erro\n")
+        self.situacao_nova = "sem-consulta"
+        self.robo("betha", self.VELHO, self.NOVO)
+        _, _, resumo = self.rodar()
+        estado = {r["orgao"]: r["situacao"] for r in csv.DictReader((self.estado / "betha.csv").open())}
+        self.assertEqual(estado, {"camara": "coletado", "prefeitura": "coletado"})
+        self.assertEqual(resumo["recuos"], ["`betha` SP A (camara): sem-consulta"])
 
     def test_coleta_velha_para_tudo(self):
         self.robo("betha", self.VELHO, self.NOVO)

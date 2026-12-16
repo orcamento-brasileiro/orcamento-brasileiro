@@ -11,7 +11,9 @@ data/folha-municipal/politicos/ (a versão no ar). Para cada robô da coleta:
 - se há algo com cara de CPF nas linhas novas, fica a do bucket;
 - se algum mês de algum órgão que está no bucket sumiria (chave ibge, órgão, competência), fica a do bucket: dado não
   se apaga sem alguém olhar;
-- senão, entram o arquivo do robô e a situação dos órgãos dele (estado/<robô>.csv).
+- senão, entram o arquivo do robô e a situação dos órgãos dele (estado/<robô>.csv). Órgão que estava "coletado" e
+  desta vez não foi (o portal não respondeu à máquina de casa, por exemplo) fica com a situação anterior: as linhas
+  dele continuam no arquivo (--manter-historico), e a página não deve passar a dizer que não há dado.
 
 Grava o resumo em Markdown para o pull request. Sai com erro se a coleta tiver mais de 5 dias (a caixa não rodou).
 """
@@ -63,12 +65,33 @@ def decidir(robo: str, info: dict, novo: Path, no_ar: Path) -> str | None:
     return None
 
 
+def juntar_estado(novo: Path, velho: Path) -> list[str]:
+    """Grava em `velho` a situação nova de cada órgão, menos onde ela recua de "coletado". Devolve esses órgãos."""
+    chave = lambda r: (r["uf"], r["municipio"], r["orgao"])  # noqa: E731
+    antes = {chave(r): r for r in csv.DictReader(velho.open(encoding="utf-8"))} if velho.exists() else {}
+    with novo.open(encoding="utf-8") as f:
+        leitor = csv.DictReader(f)
+        campos, linhas = leitor.fieldnames, list(leitor)
+    recuos = []
+    for i, r in enumerate(linhas):
+        v = antes.get(chave(r))
+        if v and v["situacao"] == "coletado" and r["situacao"] != "coletado":
+            linhas[i] = {c: v.get(c, "") for c in campos}
+            recuos.append(f"{r['uf']} {r['municipio']} ({r['orgao']}): {r['situacao']}")
+    with velho.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, campos)   # \r\n, como o gravar_csv do pipeline
+        w.writeheader()
+        w.writerows(linhas)
+    return recuos
+
+
 def aplicar(coleta: Path, agora: datetime | None = None) -> tuple[list[str], dict[str, str], dict]:
     resumo = json.loads((coleta / "data" / "folha-municipal" / "coleta.json").read_text(encoding="utf-8"))
     fim = datetime.fromisoformat(resumo["fim"])
     if (agora or datetime.now()) - fim > VALIDADE:
         raise SystemExit(f"a coleta é de {fim:%d/%m/%Y}: a máquina de casa não rodou este mês")
     entraram, ficaram = [], {}
+    resumo["recuos"] = []
     for robo, info in sorted(resumo["robos"].items()):
         novo = coleta / "data" / "folha-municipal" / "politicos" / f"{robo}.csv"
         no_ar = POLITICOS / f"{robo}.csv"
@@ -81,7 +104,7 @@ def aplicar(coleta: Path, agora: datetime | None = None) -> tuple[list[str], dic
         shutil.copy2(novo, no_ar)
         est = coleta / "pipeline" / "referencia" / "folha-municipal" / "estado" / f"{robo}.csv"
         if est.exists():
-            shutil.copy2(est, ESTADO / f"{robo}.csv")
+            resumo["recuos"] += [f"`{robo}` {o}" for o in juntar_estado(est, ESTADO / f"{robo}.csv")]
         entraram.append(robo)
     return entraram, ficaram, resumo
 
@@ -98,6 +121,12 @@ def main() -> None:
               "| Situação dos órgãos | antes | depois |", "| --- | ---: | ---: |"]
     for s in sorted(set(antes) | set(depois), key=lambda s: -depois.get(s, 0)):
         linhas.append(f"| {s} | {antes.get(s, 0)} | {depois.get(s, 0)} |")
+    if resumo["recuos"]:
+        linhas += ["", f"Órgãos que estavam coletados e desta vez não foram ({len(resumo['recuos'])}): ficam com a "
+                   "situação e os meses anteriores.", ""]
+        linhas += [f"- {o}" for o in resumo["recuos"][:50]]
+        if len(resumo["recuos"]) > 50:
+            linhas.append(f"- e mais {len(resumo['recuos']) - 50}")
     if ficaram:
         linhas += ["", "Ficaram com a cópia do bucket (olhar à mão):", ""]
         linhas += [f"- `{r}`: {m}" for r, m in ficaram.items()]

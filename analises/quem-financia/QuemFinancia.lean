@@ -11,9 +11,10 @@ contas são escritas à mão. Confira com `lean QuemFinancia.lean` (Lean 4.37, s
   `pipeline/referencia/caminho-impostos.json` (Tesouro, RTN; SICONFI). O imposto de renda retido na
   fonte é repartido entre salários, aplicações e remessas com a arrecadação de 2025 da Receita
   (dados abertos `arrecadacao-estado.csv`).
-- **As famílias por faixa de renda:** IBGE, POF 2017-2018 (tabelas 6715, 6974 e 6977), as mesmas de
-  `Analises/Familias.lean` em `docs/analises-lean`: número de famílias, renda, contribuições ao INSS e
-  o imposto no preço do que cada família compra (a nossa estimativa de hoje, `Familias.atual`).
+- **As famílias por faixa de renda:** IBGE, POF 2024-2025 (tabelas 1.1.1, 1.1.7 e 2.1.1, em
+  `pof-2024-2025.json`): número de famílias, renda, contribuições ao INSS e o imposto no preço do que
+  cada família compra (os 132 gastos vezes a carga de hoje de cada um, a mesma do estudo das famílias,
+  `Analises/Familias.lean` em `docs/analises-lean`).
 - **Quem declara imposto de renda:** Receita, Grandes Números do IRPF 2025 (ano 2024), as faixas de
   `analises/imposto-topo/resultados.json`: renda, imposto de renda, aplicações e lucro de empresa.
 
@@ -34,8 +35,8 @@ família, em salários mínimos) pela parte do intervalo que cai em cada uma. Um
 6 a 25 salários mínimos pode morar numa família com mais de 25: por isso esta conta **subestima** a
 parte da faixa mais alta.
 
-**Ressalvas.** A POF quase não vê o topo e é de 2018: as faixas valem em salários mínimos, não em
-reais de hoje. A chave do consumo supõe nota fiscal em tudo. O imposto sobre consumo pago por
+**Ressalvas.** A POF quase não vê o topo. Ela é de nov/2024 a nov/2025 e a Receita é de 2024: as
+duas faixas se encontram em salários mínimos de cada ano (R$ 1.518 e R$ 1.412). A chave do consumo supõe nota fiscal em tudo. O imposto sobre consumo pago por
 empresas, governo e investimento vai inteiro para as famílias, pela parte de cada uma no consumo.
 -/
 
@@ -49,21 +50,22 @@ def partes (l : List Rat) : List Rat := let s := soma l; l.map (· / s)
 /-! ## Os dados -/
 
 -- DADOS: início (gerado por gera_dados.py; não editar à mão)
-/-- As 7 faixas da POF, em salários mínimos de 2018 (R$ 954): até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15,
+/-- As 7 faixas da POF, em salários mínimos de 2025 (R$ 1.518): até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15,
 15 a 25, mais de 25. -/
 def limites : List Rat := [0, 2, 3, 6, 10, 15, 25]
 
-/-- Famílias em cada faixa (POF, tabela 6977). -/
-def familias : List Rat := [16737438, 13079821, 21099497, 9509008, 4256727, 2629450, 1705764]
+/-- Famílias em cada faixa (POF 2024-2025, tabela 1.1.1). -/
+def familias : List Rat := [17289710, 13641084, 24922275, 12509384, 5768667, 3392876, 2037640]
 
-/-- Renda média mensal da família (tabela 6974). -/
-def renda : List Rat := [125407 / 100, 238937 / 100, 405719 / 100, 723299 / 100, 1145881 / 100, 1806003 / 100, 1050078 / 25]
+/-- Renda média mensal da família, com a variação patrimonial (tabela 2.1.1). -/
+def renda : List Rat := [200591 / 100, 378491 / 100, 648229 / 100, 1165229 / 100, 916317 / 50, 570103 / 20, 6826093 / 100]
 
-/-- INSS e outras contribuições da família por mês (POF 2.2.2). -/
-def inss : List Rat := [87 / 5, 241 / 5, 588 / 5, 6256 / 25, 43393 / 100, 6073 / 10, 5696 / 5]
+/-- Contribuições trabalhistas (INSS e outras) da família por mês (tabela 1.1.1). -/
+def inss : List Rat := [2281 / 100, 1629 / 25, 16729 / 100, 843 / 2, 18553 / 25, 22241 / 20, 171269 / 100]
 
-/-- Imposto no preço do que a família compra, por mês (`Familias.atual`: carga de hoje × 132 gastos). -/
-def consumo : List Rat := [1064049 / 5000, 1626407 / 5000, 5177081 / 10000, 8569127 / 10000, 2347363 / 2000, 4272221 / 2500, 1415567 / 500]
+/-- Imposto no preço do que a família compra, por mês: os 132 gastos da POF 2024-2025 vezes a carga de
+hoje de cada um, a mesma de `Familias.atual`. -/
+def consumo : List Rat := [629381 / 2000, 2344313 / 5000, 3743397 / 5000, 773807 / 625, 18052879 / 10000, 6070293 / 2500, 1532593 / 400]
 
 /-- Uma faixa da Receita: de e até quantos salários mínimos (2024), renda do ano (R$ bilhões) e,
 de cada R$ 1 de renda, quanto é imposto de renda, renda de aplicação e lucro de empresa. -/
@@ -318,25 +320,25 @@ def vezes (c : Caso) : Rat :=
 
 /-! ## Os resultados, provados -/
 
-/-- **As famílias:** de cada 100, 73,8 têm renda de até 6 salários mínimos (a base), 23,8 de 6 a 25
-(o meio) e 2,5 mais de 25 (o alto). -/
-theorem grupos : familias100 = (73.8, 23.8, 2.5) := by native_decide
+/-- **As famílias:** de cada 100, 70,2 têm renda de até 6 salários mínimos (a base), 27,2 de 6 a 25
+(o meio) e 2,6 mais de 25 (o alto). -/
+theorem grupos : familias100 = (70.2, 27.2, 2.6) := by native_decide
 
 /-- **Todo o imposto de 2025: R$ 4,22 trilhões.** O total dos pedaços é o do caminho dos impostos. -/
 theorem total_2025 : soma todos = 21118 / 5 := by native_decide
 
 /-- **De onde vem cada R$ 100 arrecadado em 2025.** Com o imposto das empresas no dono: a base
-entrega R$ 30,20, o meio R$ 40 e o alto R$ 26,50. Com ele no preço: R$ 35,50, R$ 43,10 e R$ 18,10.
+entrega R$ 27,40, o meio R$ 43,50 e o alto R$ 25,80. Com ele no preço: R$ 32,30, R$ 47,10 e R$ 17,30.
 Os royalties (R$ 3,30) não saem do bolso das famílias. -/
 theorem pais :
-    resumo .dono todos = (30.2, 40, 26.5, 3.3) ∧ resumo .preco todos = (35.5, 43.1, 18.1, 3.3) := by
+    resumo .dono todos = (27.4, 43.5, 25.8, 3.3) ∧ resumo .preco todos = (32.3, 47.1, 17.3, 3.3) := by
   native_decide
 
 /-- **Faixa por faixa** (até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15, 15 a 25, mais de 25 salários mínimos),
 de cada R$ 100 arrecadado. -/
 theorem faixas :
-    (porFaixa .dono todos).map (r100 · (soma todos)) = [4.7, 6.4, 19.1, 16.4, 11.9, 11.7, 26.5] ∧
-    (porFaixa .preco todos).map (r100 · (soma todos)) = [5.8, 7.7, 22, 18.4, 12.8, 11.9, 18.1] := by
+    (porFaixa .dono todos).map (r100 · (soma todos)) = [4, 5.4, 18.1, 17.6, 13.5, 12.4, 25.8] ∧
+    (porFaixa .preco todos).map (r100 · (soma todos)) = [4.9, 6.4, 20.9, 19.8, 14.6, 12.7, 17.3] := by
   native_decide
 
 /-- **Por família**, uma do alto entrega 26 vezes o que entrega uma da base (imposto das empresas
@@ -351,18 +353,17 @@ theorem caminho_fecha :
 
 /-- **A União** (que paga, entre outras coisas, parte do SUS e as universidades federais). -/
 theorem uniao :
-    resumo .dono final.u = (28.2, 40.4, 28.2, 3.2) ∧ resumo .preco final.u = (35.1, 44.3, 17.4, 3.2) := by
+    resumo .dono final.u = (25, 44.5, 27.3, 3.2) ∧ resumo .preco final.u = (31.3, 49.1, 16.4, 3.2) := by
   native_decide
 
 /-- **Os estados** (hospitais estaduais, ensino médio, polícia). -/
 theorem estados :
-    resumo .dono final.e = (33.9, 40.3, 23, 2.8) ∧ resumo .preco final.e = (37, 42.1, 18, 2.8) := by
+    resumo .dono final.e = (31.4, 43.4, 22.4, 2.8) ∧ resumo .preco final.e = (34.3, 45.6, 17.3, 2.8) := by
   native_decide
 
 /-- **As prefeituras** (posto de saúde, creche e escola do fundamental). -/
 theorem prefeituras :
-    resumo .dono final.m = (30.4, 39.3, 26.3, 3.9) ∧ resumo .preco final.m = (35, 42, 19.1, 3.9) := by
+    resumo .dono final.m = (28, 42.3, 25.8, 3.9) ∧ resumo .preco final.m = (32.3, 45.4, 18.4, 3.9) := by
   native_decide
-
 
 end QuemFinancia

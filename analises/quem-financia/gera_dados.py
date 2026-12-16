@@ -2,9 +2,9 @@
 
 Uso, da raiz do repositório:
 
-    python3 -I analises/quem-financia/gera_dados.py docs/analises-lean/Analises/Familias.lean arrecadacao-estado.csv
+    python3 -I analises/quem-financia/gera_dados.py arrecadacao-estado.csv
 
-- `Familias.lean`: o estudo das famílias (POF 2017-2018), de `docs/analises-lean` (PR #287);
+- `pof-2024-2025.json`: as famílias por faixa de renda (IBGE, POF 2024-2025), gerado por `pof_2024_2025.py`;
 - `arrecadacao-estado.csv`: dados abertos da Receita, https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv
   (só para repartir o imposto de renda retido na fonte de 2025 entre salários, aplicações e remessas);
 - o resto já está no repositório: `pipeline/referencia/caminho-impostos.json` (impostos de 2025 e o
@@ -20,10 +20,10 @@ from fractions import Fraction as Fr
 
 AQUI = pathlib.Path(__file__).resolve().parent
 W = AQUI.parent.parent
-FAM, CSV = sys.argv[1:3]
+CSV = sys.argv[1]
 cam = json.load(open(W / "pipeline/referencia/caminho-impostos.json"))
 topo = json.load(open(W / "analises/imposto-topo/resultados.json"))
-s = open(FAM).read()
+pof = json.load(open(AQUI / "pof-2024-2025.json"))
 
 
 def retido_2025(caminho):
@@ -47,16 +47,11 @@ def q(x):
     return f"{f.numerator}" if f.denominator == 1 else f"{f.numerator} / {f.denominator}"
 
 
-def lista_lean(nome):
-    m = re.search(rf"def {nome} : List Rat := \[(.*?)\]", s, re.S)
-    return [Fr(x.replace(" ", "")) for x in m.group(1).split(",")]
-
-
-familias, renda, contrib = (lista_lean(n) for n in ("familias", "renda", "contribuicoes"))
-gastos = re.findall(r'⟨"([^"]+)", ([\d/ ]+), ([\d/ ]+), (?:true|false), "[^"]*",\s*\[(.*?)\]⟩', s, re.S)
-assert len(gastos) == 132
-consumo = [sum(Fr(h.replace(" ", "")) * Fr(vs.split(",")[i].replace(" ", "")) for _, _, h, vs in gastos)
-           for i in range(7)]
+familias = [Fr(str(x)).limit_denominator(1) for x in pof["familias"]]
+renda = [Fr(str(x)) for x in pof["renda"]]
+contrib = [Fr(str(x)) for x in pof["contribuicoes"]]
+assert len(pof["gastos"]) == 132
+consumo = [sum(Fr(g["hoje"]) * Fr(str(g["valores"][i])) for g in pof["gastos"]) for i in range(7)]
 
 comp = {k: {x["nome"]: x["valor"] for x in v} for k, v in cam["composicao"].items()}
 fl = {}
@@ -94,14 +89,14 @@ fx = [(f["de"][2:], f["para"][2:], f["chave"], f["valor"]) for f in cam["fluxos"
 
 L = []
 w = L.append
-w("""/-- As 7 faixas da POF, em salários mínimos de 2018 (R$ 954): até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15,
+w("""/-- As 7 faixas da POF, em salários mínimos de 2025 (R$ 1.518): até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15,
 15 a 25, mais de 25. -/
 def limites : List Rat := [0, 2, 3, 6, 10, 15, 25]
 """)
-w(f"/-- Famílias em cada faixa (POF, tabela 6977). -/\ndef familias : List Rat := [{', '.join(q(x) for x in familias)}]\n")
-w(f"/-- Renda média mensal da família (tabela 6974). -/\ndef renda : List Rat := [{', '.join(q(x) for x in renda)}]\n")
-w(f"/-- INSS e outras contribuições da família por mês (POF 2.2.2). -/\ndef inss : List Rat := [{', '.join(q(x) for x in contrib)}]\n")
-w(f"/-- Imposto no preço do que a família compra, por mês (`Familias.atual`: carga de hoje × 132 gastos). -/\ndef consumo : List Rat := [{', '.join(q(x) for x in consumo)}]\n")
+w(f"/-- Famílias em cada faixa (POF 2024-2025, tabela 1.1.1). -/\ndef familias : List Rat := [{', '.join(q(x) for x in familias)}]\n")
+w(f"/-- Renda média mensal da família, com a variação patrimonial (tabela 2.1.1). -/\ndef renda : List Rat := [{', '.join(q(x) for x in renda)}]\n")
+w(f"/-- Contribuições trabalhistas (INSS e outras) da família por mês (tabela 1.1.1). -/\ndef inss : List Rat := [{', '.join(q(x) for x in contrib)}]\n")
+w(f"/-- Imposto no preço do que a família compra, por mês: os 132 gastos da POF 2024-2025 vezes a carga de\nhoje de cada um, a mesma de `Familias.atual`. -/\ndef consumo : List Rat := [{', '.join(q(x) for x in consumo)}]\n")
 w("""/-- Uma faixa da Receita: de e até quantos salários mínimos (2024), renda do ano (R$ bilhões) e,
 de cada R$ 1 de renda, quanto é imposto de renda, renda de aplicação e lucro de empresa. -/
 structure FaixaR where

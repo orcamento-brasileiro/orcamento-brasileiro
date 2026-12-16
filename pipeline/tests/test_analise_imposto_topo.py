@@ -68,3 +68,33 @@ class ImpostoTopo(unittest.TestCase):
         self.assertTrue(itens["bolsa_familia"]["base"] > 80)
         self.assertTrue(itens["servidores"]["base"] < itens["servidores"]["meio"])
 
+
+
+class Progressivo(unittest.TestCase):
+    """Os cenários de "e se o imposto continuasse subindo" (progressivo.py)."""
+
+    P = RESULTADOS["progressivo"]
+
+    def test_ritmo_de_uma_reta_conhecida(self):
+        from orcamento_pipeline import progressivo
+        # 1 ponto a mais a cada vez que a renda dobra
+        self.assertAlmostEqual(progressivo.ritmo([(1000, 0.01), (2000, 0.02), (4000, 0.03)]), 0.01)
+
+    def test_cenarios_em_ordem(self):
+        c = self.P["cenarios"]
+        self.assertTrue(c["regra_2026"]["extra_bi"] < c["topo_no_pico"]["extra_bi"] < c["todos_no_pico"]["extra_bi"]
+                        < c["meio_ritmo"]["extra_bi"] < c["continua_subindo"]["extra_bi"])
+
+    def test_ninguem_passa_da_aliquota_maxima_nem_paga_menos_que_hoje(self):
+        for c in self.P["cenarios"].values():
+            for f in c["faixas"]:
+                self.assertTrue(f["hoje"] < f["cenario"] <= self.P["aliquota_maxima"], f)
+
+    def test_extra_soma_as_faixas(self):
+        for c in self.P["cenarios"].values():
+            self.assertTrue(abs(sum(f["extra_bi"] for f in c["faixas"]) - c["extra_bi"]) <= 0.1 * len(c["faixas"]))
+
+    def test_topo_no_pico_so_mexe_no_topo(self):
+        t = self.P["cenarios"]["topo_no_pico"]
+        self.assertEqual([f["nome"] for f in t["faixas"]], [RESULTADOS["topo"]["nome"]])
+        self.assertEqual(t["pessoas"], RESULTADOS["topo"]["declarantes"])

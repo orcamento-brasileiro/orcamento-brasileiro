@@ -126,6 +126,36 @@ todos, ou a quem não dá para saber.
 A conta está em `pipeline/src/orcamento_pipeline/volta.py` e de novo em [QuemFinancia.lean](QuemFinancia.lean), na
 parte "E o que volta?" (teoremas `volta_total`, `volta_grupos`, `volta_itens` e `por_familia_mes`).
 
+## E se o imposto de renda continuasse subindo?
+
+A Constituição diz que o imposto de renda segue o critério da progressividade (art. 153, § 2º, I). Nos dados, de 3
+salários mínimos até o pico (R$ 21 mil a R$ 28 mil por mês), cada vez que a renda dobra o imposto de renda sobe uns
+R$ 3,90 de cada R$ 100; depois cai até R$ 4,50 no topo. Contas paradas, com a renda de 2024 e o gasto de 2025:
+
+| Se… | Pagam mais | Entraria por ano | Perto do SUS (R$ 594 bi) | Perto da segurança (R$ 171 bi) |
+|---|---|---|---|---|
+| A regra de 2026 (já é lei) | 295.489 | R$ 42 bi | 7% | 25% |
+| O topo paga como o pico, R$ 11,40 | 44.776 | R$ 62 bi | 11% | 37% |
+| Ninguém acima do pico paga menos que R$ 11,40 | 2,6 milhões | R$ 110 bi | 19% | 65% |
+| Continua subindo, na metade do ritmo | 2,6 milhões | R$ 280 bi | 47% | 1,6 vezes |
+| Continua subindo, no mesmo ritmo (até 27,5%) | 2,6 milhões | R$ 382 bi | 64% | 2,2 vezes |
+
+Só o topo no pico dá uns R$ 116 mil por mês de cada uma das 44.776 pessoas (renda média de R$ 1,7 milhão): o que as
+famílias da base (até 6 salários mínimos) pagam de imposto em 2,6 a 3,2 milhões de famílias, ou 59 a 71 famílias por
+pessoa do topo.
+
+### A conta
+
+`pipeline/src/orcamento_pipeline/progressivo.py`. O ritmo é uma reta de mínimos quadrados da alíquota de imposto de renda
+de cada faixa da Receita contra log2 da renda média, de 3 salários mínimos até o pico. Em cada cenário, a alíquota de
+cada faixa acima do pico vira max(hoje, alvo), com teto de 27,5%; o extra é (alvo − hoje) × renda da faixa. A regra de
+2026 é o imposto mínimo sem a redução pelo que a empresa pagou. Segurança pública é a função 06 da DCA de 2025 da União,
+dos estados e das prefeituras (a parte que a União repassa pode contar duas vezes). As famílias da base e quanto cada
+uma paga vêm de "De onde vem o dinheiro público".
+
+**São contas paradas, não previsões.** Com imposto maior, parte do topo mudaria a forma de receber (lucro retido na
+empresa, por exemplo) e o dinheiro não entraria todo. Cada número é o máximo do cenário.
+
 ## Como refazer
 
 De dentro de `pipeline/`, com o [uv](https://docs.astral.sh/uv/):

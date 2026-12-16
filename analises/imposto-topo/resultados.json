@@ -1451,5 +1451,292 @@
    }
   },
   "educacao_sem_nivel_fora_bi": 148.8
+ },
+ "progressivo": {
+  "ritmo_por_dobra": 0.0387,
+  "subida": {
+   "de_sm": 3,
+   "ate": "De 15 a 20",
+   "faixas": 5
+  },
+  "aliquota_maxima": 0.275,
+  "seguranca_bi": 170.7,
+  "familias_base": 55853069,
+  "cenarios": {
+   "regra_2026": {
+    "extra_bi": 42.0,
+    "pessoas": 295489,
+    "faixas": [
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.0872,
+      "extra_bi": 6.6
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.0848,
+      "extra_bi": 4.1
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.0835,
+      "extra_bi": 3.0
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.0762,
+      "extra_bi": 28.2
+     }
+    ],
+    "perto_de": {
+     "sus": 0.071,
+     "bolsa_familia": 0.265,
+     "creche": 0.327,
+     "seguranca": 0.246
+    },
+    "familias_da_base": {
+     "menos_por_mes": 63,
+     "sem_imposto": {
+      "dono": 2141010,
+      "preco": 1779456
+     }
+    }
+   },
+   "topo_no_pico": {
+    "extra_bi": 62.4,
+    "pessoas": 44776,
+    "faixas": [
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.114,
+      "extra_bi": 62.4
+     }
+    ],
+    "perto_de": {
+     "sus": 0.105,
+     "bolsa_familia": 0.395,
+     "creche": 0.487,
+     "seguranca": 0.366
+    },
+    "familias_da_base": {
+     "menos_por_mes": 93,
+     "sem_imposto": {
+      "dono": 3183718,
+      "preco": 2646081
+     }
+    },
+    "por_pessoa_mes": 116000.0,
+    "familias_por_pessoa": {
+     "dono": 71,
+     "preco": 59
+    }
+   },
+   "todos_no_pico": {
+    "extra_bi": 110.3,
+    "pessoas": 2616369,
+    "faixas": [
+     {
+      "nome": "De 20 a 30",
+      "hoje": 0.1111,
+      "cenario": 0.114,
+      "extra_bi": 1.4
+     },
+     {
+      "nome": "De 30 a 40",
+      "hoje": 0.106,
+      "cenario": 0.114,
+      "extra_bi": 2.5
+     },
+     {
+      "nome": "De 40 a 60",
+      "hoje": 0.0924,
+      "cenario": 0.114,
+      "extra_bi": 7.2
+     },
+     {
+      "nome": "De 60 a 80",
+      "hoje": 0.0794,
+      "cenario": 0.114,
+      "extra_bi": 6.6
+     },
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.114,
+      "extra_bi": 15.7
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.114,
+      "extra_bi": 8.5
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.114,
+      "extra_bi": 6.0
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.114,
+      "extra_bi": 62.4
+     }
+    ],
+    "perto_de": {
+     "sus": 0.186,
+     "bolsa_familia": 0.697,
+     "creche": 0.86,
+     "seguranca": 0.646
+    },
+    "familias_da_base": {
+     "menos_por_mes": 165,
+     "sem_imposto": {
+      "dono": 5624874,
+      "preco": 4674997
+     }
+    }
+   },
+   "continua_subindo": {
+    "extra_bi": 381.6,
+    "pessoas": 2616369,
+    "faixas": [
+     {
+      "nome": "De 20 a 30",
+      "hoje": 0.1111,
+      "cenario": 0.133,
+      "extra_bi": 10.9
+     },
+     {
+      "nome": "De 30 a 40",
+      "hoje": 0.106,
+      "cenario": 0.1525,
+      "extra_bi": 14.3
+     },
+     {
+      "nome": "De 40 a 60",
+      "hoje": 0.0924,
+      "cenario": 0.1715,
+      "extra_bi": 26.4
+     },
+     {
+      "nome": "De 60 a 80",
+      "hoje": 0.0794,
+      "cenario": 0.1911,
+      "extra_bi": 21.2
+     },
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.2167,
+      "extra_bi": 50.4
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.249,
+      "extra_bi": 28.9
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.2687,
+      "extra_bi": 21.2
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.275,
+      "extra_bi": 208.2
+     }
+    ],
+    "perto_de": {
+     "sus": 0.642,
+     "bolsa_familia": 2.412,
+     "creche": 2.976,
+     "seguranca": 2.235
+    },
+    "familias_da_base": {
+     "menos_por_mes": 569,
+     "sem_imposto": {
+      "dono": 19459097,
+      "preco": 16173023
+     }
+    }
+   },
+   "meio_ritmo": {
+    "extra_bi": 280.1,
+    "pessoas": 2616369,
+    "faixas": [
+     {
+      "nome": "De 20 a 30",
+      "hoje": 0.1111,
+      "cenario": 0.1235,
+      "extra_bi": 6.2
+     },
+     {
+      "nome": "De 30 a 40",
+      "hoje": 0.106,
+      "cenario": 0.1332,
+      "extra_bi": 8.4
+     },
+     {
+      "nome": "De 40 a 60",
+      "hoje": 0.0924,
+      "cenario": 0.1427,
+      "extra_bi": 16.8
+     },
+     {
+      "nome": "De 60 a 80",
+      "hoje": 0.0794,
+      "cenario": 0.1526,
+      "extra_bi": 13.9
+     },
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.1653,
+      "extra_bi": 33.0
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.1815,
+      "extra_bi": 18.7
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.1913,
+      "extra_bi": 13.6
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.2323,
+      "extra_bi": 169.5
+     }
+    ],
+    "perto_de": {
+     "sus": 0.471,
+     "bolsa_familia": 1.771,
+     "creche": 2.185,
+     "seguranca": 1.641
+    },
+    "familias_da_base": {
+     "menos_por_mes": 418,
+     "sem_imposto": {
+      "dono": 14285644,
+      "preco": 11873216
+     }
+    }
+   }
+  }
  }
 }

@@ -37,6 +37,20 @@ interface Resultados {
   };
   quem_financia: QuemFinancia;
   volta: Volta;
+  progressivo: Progressivo;
+}
+/** E se o imposto de renda continuasse subindo até o topo? Contas paradas (progressivo.py). */
+interface Cenario {
+  extra_bi: number; pessoas: number;
+  faixas: { nome: string; hoje: number; cenario: number; extra_bi: number }[];
+  perto_de: { sus: number; bolsa_familia: number; creche: number; seguranca: number };
+  familias_da_base: { menos_por_mes: number; sem_imposto: { dono: number; preco: number } };
+  por_pessoa_mes?: number; familias_por_pessoa?: { dono: number; preco: number };
+}
+interface Progressivo {
+  ritmo_por_dobra: number; aliquota_maxima: number; seguranca_bi: number; familias_base: number;
+  subida: { de_sm: number; ate: string; faixas: number };
+  cenarios: { regra_2026: Cenario; topo_no_pico: Cenario; todos_no_pico: Cenario; continua_subindo: Cenario; meio_ritmo: Cenario };
 }
 /** De cada R$ 100 (já arredondado a uma casa, como no Lean): base, meio, alto e royalties. */
 interface Grupos { base: number; meio: number; alto: number; royalties: number }
@@ -284,3 +298,44 @@ export const RESUMO_TOPO =
   `Juntamos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, até as ${TOPO.topo.pessoas} pessoas que recebem em ` +
   `média ${TOPO.topo.media} por mês, com o imposto embutido no preço do que cada família compra, medido pelo IBGE, e ` +
   `seguimos os ${QF.total} arrecadados em 2025 até a família de onde saíram.`;
+
+// ── E se o imposto continuasse subindo? (progressivo.py) ─────────────────────────────────────────
+const pg = r.progressivo;
+/** 0,64 → "64%"; 2,2 → "2,2 vezes" */
+const vezes = (v: number) => (v < 1 ? `${nf0.format(v * 100)}%` : `${nf1.format(v)} vezes`);
+const milhoes = (n: number) => `${nf1.format(n / 1e6)} milhões`;
+const faixaDe = (n: string) => faixaReais(r.faixas.find((f) => f.nome === n)!);
+const cen = (id: keyof Progressivo["cenarios"], nome: string, quem: string) => {
+  const c = pg.cenarios[id];
+  return {
+    id, nome, quem, extra: bi(c.extra_bi), sus: vezes(c.perto_de.sus), seguranca: vezes(c.perto_de.seguranca),
+    bolsa: vezes(c.perto_de.bolsa_familia), creche: vezes(c.perto_de.creche),
+    menosPorMes: reais(c.familias_da_base.menos_por_mes),
+    semImposto: `${milhoes(Math.min(c.familias_da_base.sem_imposto.dono, c.familias_da_base.sem_imposto.preco))} a ${milhoes(Math.max(c.familias_da_base.sem_imposto.dono, c.familias_da_base.sem_imposto.preco))}`,
+  };
+};
+const tp = pg.cenarios.topo_no_pico, cs = pg.cenarios.continua_subindo;
+export const PROG = {
+  ritmo: rs(pg.ritmo_por_dobra),
+  maxima: rs(pg.aliquota_maxima),
+  pico: rs(r.pico.ir),
+  picoFaixa: faixaDe(r.pico.nome),
+  seguranca: bi(pg.seguranca_bi),
+  sus: bi(vt.itens.find((i) => i.id === "sus")!.bi),
+  familiasBase: `${nf0.format(Math.round(pg.familias_base / 1e6))} milhões`,
+  cenarios: [
+    cen("regra_2026", "A regra de 2026 (já é lei)", `${pessoas(pg.cenarios.regra_2026.pessoas)} pessoas`),
+    cen("topo_no_pico", `O topo paga como o pico, ${rs(r.pico.ir)}`, `${pessoas(tp.pessoas)} pessoas`),
+    cen("todos_no_pico", `Ninguém acima do pico paga menos que ${rs(r.pico.ir)}`, `${pessoas(pg.cenarios.todos_no_pico.pessoas)} de pessoas`),
+    cen("meio_ritmo", "Continua subindo, na metade do ritmo", `${pessoas(pg.cenarios.meio_ritmo.pessoas)} de pessoas`),
+    cen("continua_subindo", "Continua subindo, no mesmo ritmo", `${pessoas(cs.pessoas)} de pessoas`),
+  ],
+  topo: {
+    pessoas: pessoas(tp.pessoas), extra: bi(tp.extra_bi), porPessoa: mes(tp.por_pessoa_mes!), media: mes(t.renda_mes),
+    familias: `${Math.min(tp.familias_por_pessoa!.dono, tp.familias_por_pessoa!.preco)} a ${Math.max(tp.familias_por_pessoa!.dono, tp.familias_por_pessoa!.preco)}`,
+  },
+  subindo: {
+    extra: bi(cs.extra_bi), menosPorMes: reais(cs.familias_da_base.menos_por_mes),
+    faixas: cs.faixas.map((f) => ({ faixa: faixaDe(f.nome), hoje: rs(f.hoje), cenario: rs(f.cenario), extra: bi(f.extra_bi) })),
+  },
+};

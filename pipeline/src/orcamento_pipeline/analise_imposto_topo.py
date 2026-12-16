@@ -45,7 +45,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import cidades as c
-from . import quem_financia, volta
+from . import progressivo, quem_financia, volta
 from .divida_federal import _get
 
 PASTA = c.RAIZ / "data" / "analises" / "imposto-topo"
@@ -336,7 +336,12 @@ def analisar(ins: dict) -> dict:
             "topo_empresa_34": _r(topo["empresa_34"] + pof["consumo_faixa_de_cima"] / 100),
         },
         "quem_financia": (qf := quem_financia.calcular(ins["pof"], faixas, ins["caminho"], ins["retido_fonte_2025"])),
-        "volta": volta.calcular(ins["pof"], ins["gastos_2025"], qf),
+        "volta": (vt := volta.calcular(ins["pof"], ins["gastos_2025"], qf)),
+        "progressivo": progressivo.calcular(
+            [{"nome": n, "de_sm": de, "renda": renda(fx[n]), "ir": ir_pessoa(fx[n]), "declarantes": fx[n]["declarantes"],
+              "ir_minimo": com_minimo(fx[n], de) * renda(fx[n]) if aliquota_minima(12 * de * SALARIO_MINIMO) > 0 else None}
+             for n, de, _ in FAIXAS],
+            pico, vt, ins["gastos_2025"], qf, ins["pof"]["familias"]),
     }
 
 

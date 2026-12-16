@@ -6102,6 +6102,11 @@
     "estados": 207.8,
     "prefeituras": 335.0
    },
+   "seguranca_por_governo": {
+    "uniao": 16.6,
+    "estados": 140.1,
+    "prefeituras": 14.0
+   },
    "sus_da_uniao": 164.3,
    "sus_do_estado": 23.0,
    "fnde_sem_salario_educacao": 8.3,

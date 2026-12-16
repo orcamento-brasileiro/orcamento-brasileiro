@@ -9,7 +9,7 @@
  */
 import Base from "../../layouts/Base.astro";
 import { ANALISES, dataPorExtenso } from "../../lib/analises";
-import { TOPO as d, QF, VOLTA } from "../../lib/analise-topo";
+import { TOPO as d, QF, VOLTA, PROG } from "../../lib/analise-topo";
 
 const analise = ANALISES.find((a) => a.slug === "imposto-topo")!;
 const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
@@ -448,6 +448,89 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
           </div>
         </section>
 
+        <section class="parte" id="e-se">
+          <h2>E se o imposto de renda continuasse subindo até o topo?</h2>
+          <div class="voz">
+            <p class="rotulo">A lei diz</p>
+            <p class="texto pequeno">
+              A Constituição diz que o imposto de renda "será informado pelos critérios da generalidade, da universalidade
+              e da progressividade, na forma da lei" (art. 153, § 2º, I). Progressivo quer dizer que a alíquota sobe com a
+              renda. A tabela do salário vai até 27,5%, a alíquota mais alta (Lei 11.482/2007, art. 1º).
+            </p>
+          </div>
+          <div class="voz">
+            <p class="rotulo">Os dados mostram</p>
+            <p class="texto pequeno">
+              De quem ganha R$ 4 mil até quem ganha {PROG.picoFaixa} por mês, cada vez que a renda dobra o imposto de renda
+              sobe uns {PROG.ritmo} de cada R$ 100. Depois ele para de subir e cai: o topo paga {d.topo.ir}.
+            </p>
+          </div>
+          <p class="texto">
+            Fizemos algumas contas paradas: com os mesmos números de {d.ano}, como se ninguém mudasse a forma de receber.
+            Quanto imposto de renda a mais entraria em um ano, e o que esse dinheiro representa perto do que os governos
+            gastaram em 2025 com o SUS ({PROG.sus}) e com segurança pública ({PROG.seguranca}).
+          </p>
+          <div class="tabela" role="table" aria-label="Quanto entraria a mais em cada cenário, perto do gasto com SUS e com segurança pública">
+            <div class="tl gov cen cab" role="row">
+              <span role="columnheader">Se…</span>
+              <span role="columnheader">Entraria por ano</span>
+              <span role="columnheader">Perto do SUS</span>
+              <span role="columnheader">Perto da segurança</span>
+            </div>
+            {PROG.cenarios.map((c) => (
+              <div class="tl gov cen" role="row">
+                <span role="cell" class="nome">{c.nome}<small>pagam mais: {c.quem}</small></span>
+                <span role="cell" class="num forte">{c.extra}</span>
+                <span role="cell" class="num">{c.sus}</span>
+                <span role="cell" class="num">{c.seguranca}</span>
+              </div>
+            ))}
+          </div>
+          <p class="texto">
+            <strong>Só o topo.</strong> Se as {PROG.topo.pessoas} pessoas que ganham mais de R$ 452 mil por mês pagassem os
+            mesmos {PROG.pico} de cada R$ 100 de quem ganha {PROG.picoFaixa}, entrariam mais {PROG.topo.extra} por ano: uns{" "}
+            {PROG.topo.porPessoa} por mês para cada uma, de uma renda média de {PROG.topo.media}. Dá para tirar todos os
+            impostos de {PROG.cenarios[1].semImposto} de famílias da base. É como se cada pessoa do topo pagasse os impostos
+            de {PROG.topo.familias} famílias. Ou aumentar o Bolsa Família em {PROG.cenarios[1].bolsa}.
+          </p>
+          <p class="texto">
+            <strong>Continuando a subir.</strong> No mesmo ritmo, até no máximo {PROG.maxima}, entrariam {PROG.subindo.extra}:
+            daria para cobrar {PROG.subindo.menosPorMes} a menos de imposto por mês de cada uma das {PROG.familiasBase} de
+            famílias da base. Faixa por faixa, de cada R$ 100 que recebem:
+          </p>
+          <div class="tabela" role="table" aria-label="Imposto de renda de cada faixa hoje e no cenário em que continua subindo">
+            <div class="tl gov sub cab" role="row">
+              <span role="columnheader">Renda por mês</span>
+              <span role="columnheader">Hoje</span>
+              <span role="columnheader">Continuando a subir</span>
+              <span role="columnheader">A mais por ano</span>
+            </div>
+            {PROG.subindo.faixas.map((f) => (
+              <div class="tl gov sub" role="row">
+                <span role="cell" class="nome">{f.faixa}</span>
+                <span role="cell" class="num">{f.hoje}</span>
+                <span role="cell" class="num forte">{f.cenario}</span>
+                <span role="cell" class="num">{f.extra}</span>
+              </div>
+            ))}
+          </div>
+          <div class="voz">
+            <p class="rotulo">Cuidado com a conta</p>
+            <p class="texto pequeno">
+              <strong>São contas paradas, não previsões.</strong> Quanto mais alto o imposto, mais gente no topo mudaria a forma
+              de receber, por exemplo deixando o lucro dentro da empresa, e uma parte desse dinheiro não entraria. Cada número
+              é o máximo do cenário. A renda é de {d.ano} e os gastos de 2025, então as comparações são de ordem de grandeza.
+            </p>
+          </div>
+          <p class="nota">
+            O ritmo é uma reta pela renda média e pelo imposto de renda de cada faixa, de 3 salários mínimos até o pico,
+            com a renda em escala de dobras. A regra de 2026 é o imposto mínimo sem a redução pelo que a empresa pagou. O
+            gasto com segurança pública é a função 06 das contas de 2025 de União, estados e prefeituras; a parte que a
+            União passa aos estados pode aparecer nos dois. "Famílias da base" são as com até 6 salários mínimos de renda
+            na pesquisa do IBGE; quanto cada uma paga de imposto vem da parte "De onde vem o dinheiro público?".
+          </p>
+        </section>
+
         <section class="parte">
           <h2>O que esta análise não mostra</h2>
           <ul class="limites">
@@ -504,7 +587,7 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
             <li>Receita Federal: arrecadação por estado, 2025</li>
             <li>IBGE: Pesquisa de Orçamentos Familiares 2024–2025, tabelas e microdados</li>
             <li>Tesouro Nacional: arrecadação e repasses de 2025</li>
-            <li>Planalto: Leis 9.249/1995, 9.250/1995, 12.741/2012 e 15.270/2025</li>
+            <li>Planalto: Constituição (art. 153) e Leis 9.249/1995, 9.250/1995, 11.482/2007, 12.741/2012 e 15.270/2025</li>
           </ul>
         </div>
         <div class="lado">
@@ -669,6 +752,12 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
     .tl.gov > span:nth-child(3)::before { content: "meio: "; }
     .tl.gov > span:nth-child(4)::before { content: "alto: "; }
     .tl.gov > span::before { display: block; }
+    .tl.gov.cen > span:nth-child(2)::before { content: "por ano: "; }
+    .tl.gov.cen > span:nth-child(3)::before { content: "do SUS: "; }
+    .tl.gov.cen > span:nth-child(4)::before { content: "da segurança: "; }
+    .tl.gov.sub > span:nth-child(2)::before { content: "hoje: "; }
+    .tl.gov.sub > span:nth-child(3)::before { content: "subindo: "; }
+    .tl.gov.sub > span:nth-child(4)::before { content: "a mais por ano: "; }
     .tl.familia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tl.familia.cab { display: none; }
     .tl.familia > span:nth-child(2)::before { content: "entrega: "; display: block; }

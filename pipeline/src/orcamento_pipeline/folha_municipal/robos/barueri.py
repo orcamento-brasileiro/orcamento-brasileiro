@@ -80,11 +80,17 @@ def _num(texto: str) -> float | None:
         return None
 
 
-def _identificar(pg) -> None:
+def _requerente() -> tuple[str, str, str, str]:
+    """Nome, CPF, e-mail e telefone do requerente; só existem na memória, a caminho do POST."""
     nome, cpf, email, tel = (_env("REQUERENTE_NOME"), _env("REQUERENTE_CPF"), _env("REQUERENTE_EMAIL"),
                              _env("REQUERENTE_TELEFONE"))
     if not (nome and cpf and email and tel):
         raise SemConsulta("Barueri exige nome/CPF/e-mail/telefone do requerente (identidade.env)")
+    return nome, cpf, email, tel
+
+
+def _identificar(pg, requerente: tuple[str, str, str, str]) -> None:
+    nome, cpf, email, tel = requerente
     pg.goto(URL_ID, wait_until="domcontentloaded", timeout=90000)
     pg.wait_for_timeout(1500)
     antes = {m.get("id") for m in _mensagens()}
@@ -162,16 +168,17 @@ def _linhas(pg, orgao: dict, competencia: str, fonte: str, hoje: str) -> tuple[l
 
 
 def coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]:
+    requerente = _requerente()   # falta identidade ou Homerow: avisa antes de abrir o navegador
+    _homerow()
     from playwright.sync_api import sync_playwright
 
-    _homerow()
     linhas, todos, publicados = [], [], 0
     hoje = date.today().isoformat()
     with sync_playwright() as pw:
         navegador = pw.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled", "--no-sandbox"])
         pg = navegador.new_page(locale="pt-BR")
         try:
-            _identificar(pg)
+            _identificar(pg, requerente)
             for ano, mes in _ultimos_meses(max(1, meses)):
                 try:
                     pg.select_option("#ctl00_ContentPlaceHolder1_ddlAno", label=ano)

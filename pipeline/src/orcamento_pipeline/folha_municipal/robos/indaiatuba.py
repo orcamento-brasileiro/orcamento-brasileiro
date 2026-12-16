@@ -410,9 +410,8 @@ def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha],
 
 
 def coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]:
-    from playwright.sync_api import sync_playwright
-
     cpf, nascimento, mae = _identidade()   # falha antes de abrir o navegador se faltar a identidade
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         navegador = pw.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled",
                                                             "--no-sandbox"])

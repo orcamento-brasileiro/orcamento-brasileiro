@@ -87,7 +87,7 @@ const ESTADOS: Estado[] = [
     publica: "A folha por unidade, numa API aberta.",
     falta: "Uma tabela que diga em que cidade fica cada unidade.",
     fonte: { nome: "Remuneração dos servidores do RJ", url: "https://www.rj.gov.br/remuneracao/" },
-    prefeituras: { situacao: "parte", texto: "Os gastos de todas as prefeituras, mas só com o CNPJ de quem recebeu, sem o nome. A capital publica à parte, com o nome.", fonte: { nome: "TCE-RJ", url: "https://dados.tcerj.tc.br/" } } },
+    prefeituras: { situacao: "parte", texto: "Os gastos de todas as prefeituras, mas só com o CNPJ de quem recebeu: o nome vem do cadastro de CNPJ da Receita. A capital publica à parte, com o nome e a fonte do dinheiro.", fonte: { nome: "TCE-RJ", url: "https://dados.tcerj.tc.br/" } } },
   { uf: "ES", faixa: "folha",
     publica: "A folha da educação e da saúde por escola e hospital; obras e convênios com o município.",
     falta: "A polícia aparece só por órgão.",

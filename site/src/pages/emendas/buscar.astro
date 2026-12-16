@@ -354,14 +354,15 @@ const TIPOS: [string, string, string][] = [
     const frases = tipos.map((x, i) => [n100[i], x.rotulo.toLowerCase()]).filter(([n]) => n > 0).slice(0, 3);
     const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
     const nEmpresas = new Set(d.cid.flatMap((c) => c[4].filter((l) => l[8] === "e").map((l) => l[1]))).size;
-    const forn = (l) => `<li><span>${l[7] ? "Microempreendedor individual" : esc(l[0])}<small>${esc(l[2].charAt(0).toLowerCase() + l[2].slice(1))}${l[7] ? "" : ` · CNPJ ${cnpjF(l[1])}`} · ${l[5] === l[6] ? l[5] : `${l[5]}–${l[6]}`}</small></span><strong>${curto(l[3])}<small class="${l[4] ? "exato" : "estimado"}">${l[4] ? "exato" : "estimado"}</small></strong></li>`;
+    const nomeF = (l) => esc(l[0] || "Microempreendedor individual");
+    const forn = (l) => `<li><span>${nomeF(l)}<small>${esc(l[2].charAt(0).toLowerCase() + l[2].slice(1))}${l[9] ? ` · CPF&nbsp;${esc(l[9])}` : ""} · CNPJ&nbsp;${cnpjF(l[1])} · ${l[5] === l[6] ? l[5] : `${l[5]}–${l[6]}`}</small></span><strong>${curto(l[3])}<small class="${l[4] ? "exato" : "estimado"}">${l[4] ? "exato" : "estimado"}</small></strong></li>`;
     const cidade = (c, i) => {
       const [ibge, entrou, saiu, n, top] = c;
       const maior = top.find((l) => l[8] !== "p") || top[0];
       const resto = n - top.filter((l) => l[8] !== "p").length;
       return `<details class="cid-pagou"${i === 0 && d.cid.length === 1 ? " open" : ""}${i >= 10 ? " data-mais hidden" : ""}>
         <summary><span class="cn">${esc(nomeCid(ibge))}</span><span class="d">${entrou ? curto(entrou) : "—"}</span><span class="d">${curto(saiu)}</span>
-          <span class="mx">${maior ? `${maior[7] ? "Microempreendedor individual" : esc(maior[0])} · ${curto(maior[3])}${n > 1 ? ` <em>e mais ${n - 1}</em>` : ""}` : "—"}</span></summary>
+          <span class="mx">${maior ? `${nomeF(maior)} · ${curto(maior[3])}${n > 1 ? ` <em>e mais ${n - 1}</em>` : ""}` : "—"}</span></summary>
         <ol class="forn">${top.map(forn).join("")}</ol>
         ${resto > 0 ? `<p class="menor">E mais ${resto} ${resto === 1 ? "fornecedor" : "fornecedores"} com valores menores.</p>` : ""}
       </details>`;
@@ -382,7 +383,7 @@ const TIPOS: [string, string, string][] = [
       <p class="menor">Toque numa cidade para ver quem recebeu. Os valores vêm dos extratos das contas que recebem a emenda.
         ${estimado > d.t * 0.05 ? `Quando a conta também recebe outros repasses, o valor é <span class="estimado">estimado</span>: se R$ 10 de cada R$ 100 que entraram eram da emenda, contamos R$ 10 de cada R$ 100 que saíram. Quando a conta é só da emenda, é <span class="exato">exato</span>.` : `Aqui a conta é só da emenda: os valores são <span class="exato">exatos</span>.`}
         Em algumas cidades "já saiu" passa um pouco de "entrou"; o extrato não diz de onde veio a diferença.
-        Só aparece quem recebeu com CNPJ; o nome do microempreendedor individual (MEI) não é mostrado, porque no cadastro ele vem com o CPF do dono.
+        Só aparece quem recebeu com CNPJ. O microempreendedor individual (MEI) aparece com o nome do dono e o CPF com parte dos números escondida, como no Portal da Transparência.
         Fonte: Painel de Transferências e Emendas do TCU, carga de ${dataBr(FORN.carga)}${FORN.ate ? `, pagamentos até ${dataBr(FORN.ate)}` : ""}.</p>`;
     const depois = saida.querySelector("section");
     depois ? depois.after(secao) : saida.prepend(secao);

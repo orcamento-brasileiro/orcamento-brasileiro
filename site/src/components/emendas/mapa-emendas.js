@@ -560,8 +560,57 @@
     filtro: document.getElementById("mun-filtro"), fora: document.getElementById("mun-fora"),
     busca: document.getElementById("mun-busca"), chips: document.getElementById("mun-chips"),
     conta: document.getElementById("mun-conta"), lista: document.getElementById("mun-lista"),
-    mais: document.getElementById("mun-mais"),
+    mais: document.getElementById("mun-mais"), pagou: document.getElementById("mun-pagou"),
   };
+  // Quem a prefeitura pagou com cada emenda (painel do TCU, emendas_fornecedores.py): um arquivo por cidade,
+  // {"f": [[nome, cpf mascarado, grupo], …], "e": {emenda: [total, empresas, n, [[i, valor em R$], …]]}}. Sem ele, nada aparece.
+  const FORN = raiz.dataset.fornecedores || "", FORN_ATE = raiz.dataset.fornAte || "";
+  let munForn = null;
+  const dataBr = (iso) => (iso ? iso.split("-").reverse().slice(0, 2).join("/") : "");
+  // Em reais (o arquivo do TCU), curto: "R$ 1,4 mi", "R$ 316 mil".
+  const reais = (v) => v >= 1e6 ? brl(v / 1e3)
+    : v >= 1e3 ? `R$ ${Math.round(v / 1e3).toLocaleString("pt-BR")} mil` : `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
+  // O nome como no cadastro, sem o "Ltda" do fim (cabe numa linha). O MEI vem com o nome do dono (o CPF mascarado,
+  // em f[1], fica para a página da cidade e a ficha da emenda, onde há espaço).
+  const nomeForn = (f) => !f[0] ? "Microempreendedor individual"
+    : f[0].replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim() || f[0];
+  // A emenda caiu numa conta da prefeitura (ou do fundo municipal)? Só nesses casos o extrato do TCU a acompanha.
+  const daPrefeitura = (fav) => /munic[ií]pio|prefeitura|fundo municipal|secretaria municipal|distrito federal/i.test(fav ?? "");
+  const quemPaga = (d) => (d.ibge === "5300108" ? "O governo do DF" : "A prefeitura");
+  /** A linha amarela de cada emenda: quem a prefeitura pagou com ela. */
+  function linhaPagou(l, d) {
+    if (!munForn) return "";
+    const p = munForn.e[l[0]];
+    if (!p) return daPrefeitura(l[6]) && FORN_ATE
+      ? `<div class="pagou sem">O extrato ainda não mostra pagamento (até ${dataBr(FORN_ATE)}).</div>` : "";
+    const [, , n, top] = p;
+    const link = `/emendas/buscar?emenda=${encodeURIComponent(l[0])}`;
+    if (!top.length) return `<div class="pagou">${quemPaga(d)} passou o dinheiro para outras contas dela; dali o extrato não mostra para quem foi.</div>`;
+    const mostra = top.slice(0, 2).map(([i, v]) => `<b>${escapar(nomeForn(munForn.f[i]))}</b> ${reais(v)}`).join(", ");
+    return `<div class="pagou">${quemPaga(d)} pagou: ${mostra}${n > 2 ? ` <a href="${link}" title="Na ficha da emenda: cidade por cidade, quem recebeu">e mais ${n - 2} →</a>` : ""}</div>`;
+  }
+  /** O quadro acima da lista: das emendas que estão na lista, quanto foi para empresas e quais receberam mais. */
+  function pintarPagou(todas, d) {
+    const el = elMun.pagou;
+    if (!munForn) { el.hidden = true; return; }
+    let t = 0, e = 0;
+    const porForn = new Map();
+    for (const l of todas) {
+      const p = munForn.e[l[0]];
+      if (!p) continue;
+      t += p[0]; e += p[1];
+      for (const [i, v] of p[3]) if (munForn.f[i][2] === "e") porForn.set(i, (porForn.get(i) ?? 0) + v);
+    }
+    if (t < 1e3 || !porForn.size) { el.hidden = true; return; }
+    const top = [...porForn].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const cem = Math.round((100 * e) / t);
+    const ficha = `/cidades/${d.u.toLowerCase()}/${slugDe(d.n)}/prefeitura/#emendas-pagou`;
+    el.innerHTML = `<div class="tit"><span class="novo">NOVO</span>${escapar(quemPaga(d))} pagou a quem?</div>
+      <p>De cada R$ 100 destas emendas que ${quemPaga(d).toLowerCase()} já gastou, <b>R$ ${cem}</b> foram para empresas. As que mais receberam:</p>
+      <ol>${top.map(([i, v]) => `<li><span>${escapar(nomeForn(munForn.f[i]))}</span><b>${reais(v)}</b></li>`).join("")}</ol>
+      <a href="${ficha}">Todas as empresas, na ficha da cidade →</a>`;
+    el.hidden = false;
+  }
 
   async function abrirMunicipio(d) {
     const trocou = munSel?.ibge !== d.ibge;
@@ -577,10 +626,11 @@
     raiz.classList.toggle("cidade-limpa", !autorSel && !filtroTipo);
     desenharMarcas();
     enquadrarCidade(d);
-    if (trocou) { munDados = null; pintarMunicipio(); }
-    const [dados] = await Promise.all([d3.json(`${BASE}/mun/${d.ibge}.json`).catch(() => []), carregarPop()]);
+    if (trocou) { munDados = null; munForn = null; pintarMunicipio(); }
+    const [dados, , forn] = await Promise.all([d3.json(`${BASE}/mun/${d.ibge}.json`).catch(() => []), carregarPop(),
+      FORN ? d3.json(`${FORN}/mun/${d.ibge}.json`).catch(() => null) : null]);
     if (munSel !== d) return;
-    munDados = dados;
+    munDados = dados; munForn = forn;
     pintarMunicipio();
   }
   let antesDaCidade = null;
@@ -614,7 +664,7 @@
     svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(m.width / 2 - k * cx, m.height / 2 - k * cy).scale(k));
   }
   function fecharMunicipio() {
-    munSel = null; munDados = null;
+    munSel = null; munDados = null; munForn = null;
     main.classList.remove("com-mun"); raiz.classList.remove("cidade-limpa");
     atualizarVolta();
     desenharMarcas();
@@ -724,6 +774,7 @@
       elMun.fora.innerHTML = `<b>${brl(somaFora)}</b> são emendas ${quais}: a obra é lá, e quem recebeu`
         + ` o pagamento é que tem endereço em ${escapar(d.n)}.`;
     }
+    pintarPagou(todas, d);
     // chips por tipo, com as contagens
     const porTipo = d3.rollup(todas, (v) => v.length, (l) => l[2]);
     const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));
@@ -749,6 +800,7 @@
             : " · sem número"}</div>
           <div class="objeto${obj ? "" : " vazio"}">${obj ? escapar(obj) : "Sem objeto informado"}</div>
           <div class="para">para <b>${escapar(fav ?? "—")}</b> · ${escapar(area ?? "—")}</div>
+          ${linhaPagou(l, d)}
           ${ufFora ? `<div class="de-fora">Emenda da bancada de ${ufFora}: a obra é lá, aqui está quem recebeu</div>` : ""}
         </div>
         <div class="valor">${brl(mil)}</div>

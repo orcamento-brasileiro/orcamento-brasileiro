@@ -29,8 +29,9 @@ name: Painel do TCU (fornecedores pagos com emenda)
 # General); sem isso, o ramo sobe e o aviso traz o link para abrir à mão.
 #
 # CPF: o painel não manda CPF de pessoa física, mas o nome de um microempreendedor individual (MEI) no cadastro do
-# CNPJ às vezes traz o CPF do dono. painel_tcu_emendas.py tira o CPF do nome antes de gravar, e no site o nome do
-# MEI não aparece (só o CNPJ).
+# CNPJ às vezes traz o CPF do dono. painel_tcu_emendas.py tira o CPF do nome assim que ele chega, antes de gravar
+# qualquer arquivo, e guarda só o CPF mascarado ("***.456.789-**", coluna cpf_mascarado), como o Portal da
+# Transparência mostra. O passo "Conferir que não há CPF" barra o envio se sobrar uma sequência de 11 dígitos.
 # Em outro branch (teste), o resultado fica como artefato e nada vai para o bucket.
 on:
   schedule:
@@ -148,6 +149,11 @@ jobs:
 
       - name: Resumo por cidade e fichas por emenda
         run: uv run --project pipeline emendas-fornecedores
+
+      # Qualquer sequência de 11 dígitos (um CPF, com ou sem pontuação) num texto que vai sair daqui barra o envio. As
+      # colunas de número (CNPJ, conta, emenda, código do IBGE e do SIAFI) ficam de fora; o CPF mascarado tem só 6.
+      - name: Conferir que não há CPF
+        run: uv run --project pipeline python .github/scripts/sem-cpf.py data/painel-tcu-emendas data/publico/emendas-fornecedores data/publico/emendas-fornecedores-fichas pipeline/referencia/emendas-fornecedores.json
 
       - name: Artefato do teste
         if: env.NA_MAIN != 'true'

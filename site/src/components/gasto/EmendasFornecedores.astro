@@ -36,7 +36,7 @@ const maiorTipo = Math.max(1, ...tipos.map(([, v]) => v));
 const estimado = f ? f.t - f.x : 0;
 // O exemplo do "estimado": quem mais recebeu entre os estimados, com o total das contas bem maior que a parte da emenda.
 const exemplo = f?.top.find((l) => !l[5] && l[4] > l[3] * 1.5);
-const nomeDe = (l: LinhaFornecedor) => (l[8] ? "Microempreendedor individual" : l[0]);
+const nomeDe = (l: LinhaFornecedor) => l[0] || "Microempreendedor individual";
 const naLista = f?.top.filter((l) => l[9] === "e").length ?? 0;
 const cor = { e: "var(--verde, #0e6b3b)", p: "#c3bba7", o: "#8fc1a3" };
 const fatias = f ? [
@@ -85,7 +85,7 @@ const fatias = f ? [
             <li>
               <div>
                 <span>{nomeDe(l)}</span>
-                <small>{atividade(l[2])}{!l[8] && <> · CNPJ {cnpjFormatado(l[1])}</>} · {l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`}</small>
+                <small>{atividade(l[2])}{l[10] && <> · {`CPF\u00a0${l[10]}`}</>} · {`CNPJ\u00a0${cnpjFormatado(l[1])}`} · {l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`}</small>
                 {!l[5] && l[4] > l[3] * 1.05 && <small>As contas das emendas pagaram {moedaCurta(l[4])} a ela ao todo.</small>}
               </div>
               <strong>{moedaCurta(l[3])}<small class={l[5] ? "exato" : "estimado"}>{l[5] ? "exato" : "estimado"}</small></strong>
@@ -101,8 +101,8 @@ const fatias = f ? [
       segunda, o valor é estimado: a parte da emenda em cada pagamento.
     </p>
     <p class="menor">
-      Só aparece quem recebeu com CNPJ: pagamentos a pessoas físicas ficam de fora, e o nome do microempreendedor
-      individual (MEI) não é mostrado, porque no cadastro ele vem com o CPF do dono.
+      Só aparece quem recebeu com CNPJ: pagamentos a pessoas físicas ficam de fora. O microempreendedor individual
+      (MEI) aparece com o nome do dono e o CPF com parte dos números escondida, como no Portal da Transparência.
     </p>
     <p class="fonte">
       Fonte: Painel de Transferências e Emendas do TCU (versão controle social), carga de {dataBr(doc.carga)}{doc.ultima_transferencia && <>, com pagamentos até {dataBr(doc.ultima_transferencia)}</>}.

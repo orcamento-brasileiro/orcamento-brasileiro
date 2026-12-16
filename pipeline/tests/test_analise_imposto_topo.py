@@ -1,4 +1,4 @@
-"""A análise do topo e a conta de quem financia o Estado, refeitas com os insumos guardados no repositório."""
+"""A análise do topo e a conta de onde vem o dinheiro público, refeitas com os insumos guardados no repositório."""
 
 import json
 import unittest

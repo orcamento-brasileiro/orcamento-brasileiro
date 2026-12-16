@@ -2,7 +2,7 @@
 /**
  * Análise: o sistema de impostos favorece alguma classe social? Os números vêm de lib/analise-topo.ts
  * (analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo` a partir dos Grandes Números do
- * IRPF da Receita Federal, da POF 2024-2025 do IBGE e do caminho dos impostos de 2025; a parte "quem sustenta o Estado"
+ * IRPF da Receita Federal, da POF 2024-2025 do IBGE e do caminho dos impostos de 2025; a parte "de onde vem o dinheiro público"
  * está provada em Lean em analises/imposto-topo/QuemFinancia.lean). Método, limites e como refazer:
  * analises/imposto-topo/README.md. O texto separa o que a
  * lei diz, o que a Receita mostra e o que os dados mostram; os artigos citados foram conferidos no texto do Planalto.
@@ -253,12 +253,14 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
           </p>
         </section>
 
-        <section class="parte" id="quem-sustenta">
-          <h2>Quem sustenta o Estado?</h2>
+        <section class="parte" id="de-onde-vem">
+          <h2>De onde vem o dinheiro público?</h2>
           <p class="texto">
             Até aqui, a pergunta foi quanto cada um entrega do que recebe. Agora, a outra ponta: dos {QF.total} que União,
             estados e prefeituras arrecadaram em 2025, quanto saiu de cada grupo de famílias? Seguimos cada imposto até a
             família de onde ele saiu, com a pesquisa de gastos das famílias do IBGE de 2024–2025 e as declarações da Receita.
+            É só a ida: esse dinheiro volta para as famílias como posto de saúde, escola, aposentadoria e Bolsa Família.
+            Quanto volta para cada grupo é outra conta.
           </p>
           <figure>
             <figcaption>Os grupos de famílias, pela renda da família por mês</figcaption>
@@ -381,12 +383,12 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
             <li><strong>Quanto a empresa de cada um pagou.</strong> Por isso os dois casos, de {d.empresa.baixo} e de {d.empresa.maximo}.</li>
             <li>
               <strong>Os muito ricos na pesquisa do IBGE.</strong> As famílias de cima da pesquisa recebem em média{" "}
-              {d.pof.rendaCima} por mês; na Receita, o topo recebe {d.topo.media}. Por isso, em "quem sustenta o Estado", o
+              {d.pof.rendaCima} por mês; na Receita, o topo recebe {d.topo.media}. Por isso, em "de onde vem o dinheiro público", o
               imposto de renda e o lucro de empresa vêm da Receita. O imposto no consumo e o IPTU e o IPVA vêm do IBGE e
               ficam menores do que são no alto.
             </li>
             <li>
-              <strong>O imposto no consumo das empresas e do governo.</strong> Em "quem sustenta o Estado", todo o imposto
+              <strong>O imposto no consumo das empresas e do governo.</strong> Em "de onde vem o dinheiro público", todo o imposto
               no consumo foi para as famílias, pelo que cada uma compra, mesmo o que empresas e governo pagam nas compras
               deles. E a conta supõe nota fiscal em tudo, o que pesa mais na base.
             </li>
@@ -511,7 +513,7 @@ const largura = (v: number) => `width: ${Math.max(v, 0).toFixed(1)}%`;
   .voz:first-of-type { border-top: 0; padding-top: 0; }
   .voz .rotulo { padding-top: 5px; font-size: 12px; color: var(--texto-3); }
 
-  /* Quem sustenta o Estado: barras de R$ 100 empilhadas, uma cor por grupo. */
+  /* De onde vem o dinheiro público: barras de R$ 100 empilhadas, uma cor por grupo. */
   i.g-base { background: #e3c27a; }
   i.g-meio { background: var(--verde); }
   i.g-alto { background: #a8461f; }

@@ -4,7 +4,7 @@
 
 Todos os números da página saem de `uv run analise-imposto-topo` e estão em [resultados.json](resultados.json).
 A página não refaz conta nenhuma: só troca o formato (de fração para "de cada R$ 100", de salários mínimos para reais).
-A parte "quem sustenta o Estado" também está provada em Lean: [QuemFinancia.lean](QuemFinancia.lean).
+A parte "de onde vem o dinheiro público" também está provada em Lean: [QuemFinancia.lean](QuemFinancia.lean).
 
 Todos os dados usados, os brutos incluídos, estão no espelho do projeto, numa pasta por versão: o endereço está em
 [espelho.json](espelho.json).
@@ -28,11 +28,14 @@ Todos os dados usados, os brutos incluídos, estão no espelho do projeto, numa 
    2024-2025, mais de R$ 37.950 por mês), o topo entrega no máximo R$ 10,14 sem contar a empresa, R$ 16,28 se ela pagou
    15% e R$ 26,10 se pagou 34%. A família mais pobre da POF (até R$ 3.036 por mês) entrega R$ 18,80.
 7. **O mínimo de 2026**, sem a redução do art. 16-B, levaria o topo a no máximo R$ 7,62 de cada R$ 100.
-8. **Quem sustenta o Estado.** Dos R$ 4,22 trilhões que União, estados e prefeituras arrecadaram em 2025, o meio
+8. **De onde vem o dinheiro público.** Dos R$ 4,22 trilhões que União, estados e prefeituras arrecadaram em 2025, o meio
    (famílias de R$ 9.108 a R$ 37.950 por mês, 27,2 de cada 100) entrega R$ 42,90 a R$ 46,80 de cada R$ 100. Detalhes
    abaixo.
 
-## Quem sustenta o Estado
+## De onde vem o dinheiro público
+
+É só a ida: o dinheiro volta para as famílias como saúde, escola, aposentadoria e Bolsa Família. Quanto volta para cada
+grupo é outra conta, que esta análise não faz.
 
 As famílias estão em três grupos, pela renda da família em salários mínimos (POF 2024-2025; o salário mínimo era
 R$ 1.518):
@@ -131,7 +134,7 @@ dos 132 gastos.
   fonte de 2025, separado em salários, aplicações e remessas ao exterior.
 - **IBGE, POF 2024–2025** (coleta de nov/2024 a nov/2025, publicada em 27/11/2026): tabelas 1.1.1, 1.1.7 e 2.1.1 e
   os microdados, em `pof-2024-2025.json`. Dela vêm o imposto no consumo das famílias com mais de R$ 37.950 por mês
-  (5,6% da renda), o total de impostos da família com até R$ 3.036 por mês (18,8%) e, para "quem sustenta o Estado",
+  (5,6% da renda), o total de impostos da família com até R$ 3.036 por mês (18,8%) e, para "de onde vem o dinheiro público",
   o número de famílias, a renda, o INSS e o imposto no preço do que cada faixa compra. A carga de imposto de cada um
   dos 132 gastos é a do estudo das famílias (`Analises/Familias.lean` em `docs/analises-lean`).
 - **Tesouro Nacional e SICONFI**: quanto entrou de cada imposto em 2025 e o caminho entre os governos, em
@@ -175,7 +178,7 @@ Tabela 8 e prova cada número da página por faixa e o caso da empresa. A soma c
 2017–2018 (19,9% e 6,7%); aqui, a POF 2024–2025. As leis estão no pacote público
 [legislacao-tributaria-em-lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean).
 
-"Quem sustenta o Estado" está provado aqui mesmo, em [QuemFinancia.lean](QuemFinancia.lean) (Lean 4.37, sem Mathlib,
+"De onde vem o dinheiro público" está provado aqui mesmo, em [QuemFinancia.lean](QuemFinancia.lean) (Lean 4.37, sem Mathlib,
 nenhum `sorry`).
 
 ## Cuidados
@@ -190,7 +193,7 @@ nenhum `sorry`).
   troca o número de declarantes por "x". Os valores em reais entram; as contagens ficam um pouco menores.
 - **Estimativas.** O imposto retido na fonte e o imposto da empresa não estão na tabela.
 - **A POF quase não vê o topo:** a renda média das famílias de cima é R$ 68 mil por mês; na Receita, quem ganha mais
-  de R$ 452 mil por mês tem média de R$ 1,7 milhão. Por isso, em "quem sustenta o Estado", o imposto de renda e o
+  de R$ 452 mil por mês tem média de R$ 1,7 milhão. Por isso, em "de onde vem o dinheiro público", o imposto de renda e o
   lucro de empresa vêm da Receita, não da POF.
 - **Pessoa e família.** Uma pessoa que ganha 15 salários mínimos, casada com alguém que ganha outros 15, mora numa
   família do alto. Quem ganha de 10 a 15 salários mínimos mora em 18% dos casos numa família do alto. Com cada pessoa
@@ -201,5 +204,5 @@ nenhum `sorry`).
 - **O INSS** vai todo para quem trabalha, pelo INSS que a família paga, inclusive a parte do patrão: os dados do
   caminho não separam a parte do patrão.
 - **Patrimônio e taxas** vão pela renda: a POF não separa IPTU e IPVA do imposto de renda.
-- Os valores de "quem sustenta" são proporções: os reais por família que sairiam desta conta não são a carga de cada
+- Os valores de "de onde vem" são proporções: os reais por família que sairiam desta conta não são a carga de cada
   família, porque o total inclui imposto que não passa pela renda medida na POF.

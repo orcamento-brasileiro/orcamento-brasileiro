@@ -1,5 +1,5 @@
 /-!
-# Quem financia o Estado? (estudo, 16/12/2026)
+# De onde vem o dinheiro público? (estudo, 16/12/2026)
 
 De cada R$ 100 que os governos arrecadaram em 2025, quanto saiu de cada faixa de renda das famílias,
 e quanto disso chega à União, aos estados e às prefeituras, que pagam a saúde e a educação.

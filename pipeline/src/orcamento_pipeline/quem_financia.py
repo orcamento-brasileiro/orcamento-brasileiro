@@ -1,4 +1,4 @@
-"""Quem financia o Estado? De cada R$ 100 arrecadado em 2025, quanto saiu de cada faixa de renda das famílias.
+"""De onde vem o dinheiro público? De cada R$ 100 arrecadado em 2025, quanto saiu de cada faixa de renda das famílias.
 
 Parte da análise do topo (analise_imposto_topo.py), que chama `calcular` com os insumos já guardados. A mesma conta
 está escrita e provada em Lean em analises/imposto-topo/QuemFinancia.lean; as duas usam frações exatas e arredondam

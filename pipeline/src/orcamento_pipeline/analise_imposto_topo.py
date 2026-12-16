@@ -17,7 +17,7 @@ Tabelas usadas, somando formulário e estado:
 
 As famílias vêm da POF 2024-2025 do IBGE (analises/imposto-topo/pof-2024-2025.json, gerado por pof_2024_2025.py e
 pof_moradia.py a partir das tabelas e dos microdados): o imposto no consumo da faixa de renda mais alta, o total da
-família mais pobre e a conta "quem financia o Estado" (quem_financia.py), que reparte os impostos de 2025
+família mais pobre e a conta "de onde vem o dinheiro público" (quem_financia.py), que reparte os impostos de 2025
 (pipeline/referencia/caminho-impostos.json) entre as faixas de renda. Essa conta também está provada em Lean
 (analises/imposto-topo/QuemFinancia.lean).
 

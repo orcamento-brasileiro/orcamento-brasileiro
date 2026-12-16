@@ -3,7 +3,7 @@
  *
  * Os números vêm de analises/imposto-topo/resultados.json, gravado por `uv run analise-imposto-topo`
  * (pipeline/…/analise_imposto_topo.py), a partir dos Grandes Números do IRPF da Receita Federal, da POF 2024-2025 do
- * IBGE e do caminho dos impostos de 2025. A parte "quem financia o Estado" (quem_financia.py) também está provada em
+ * IBGE e do caminho dos impostos de 2025. A parte "de onde vem o dinheiro público" (quem_financia.py) também está provada em
  * Lean (analises/imposto-topo/QuemFinancia.lean). Aqui só muda o formato: de fração para reais de cada R$ 100, e as
  * faixas de salários mínimos para reais por mês. Nenhuma conta nova.
  */
@@ -194,7 +194,7 @@ export const TOPO = {
   },
 };
 
-// ---------------------------------------------------------------- quem financia o Estado
+// ---------------------------------------------------------------- de onde vem o dinheiro público
 
 const qf = r.quem_financia;
 /** 25.9 → "R$ 25,90" (o valor já vem em reais de cada R$ 100). */
@@ -239,7 +239,7 @@ export const RESPOSTA_TOPO =
   `Quem está no topo e recebe lucro de empresa entrega uma parte menor da renda. De cada R$ 100 que recebe, a família ` +
   `mais pobre entrega ${TOPO.pof.pobre} em impostos; quem ganha ${TOPO.topo.faixa} por mês, no máximo ${TOPO.pof.topoSem}. ` +
   `Com a mesma renda, quem não recebe lucro de empresa paga ${TOPO.mesma.sem} de imposto de renda; quem recebe, ${TOPO.mesma.com}. ` +
-  `No total, quem mais sustenta o Estado é o meio: de cada R$ 100 arrecadados, ${QF.meio} saem das famílias com renda ` +
+  `No total, a maior parte do dinheiro público vem do meio: de cada R$ 100 arrecadados, ${QF.meio} saem das famílias com renda ` +
   `${QF.grupos.meio.renda} por mês.`;
 export const RESUMO_TOPO =
   `Juntamos as ${TOPO.declarantes} de imposto de renda de ${r.ano}, até as ${TOPO.topo.pessoas} pessoas que recebem em ` +

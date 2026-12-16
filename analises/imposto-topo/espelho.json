@@ -1,0 +1,19 @@
+{
+ "versao": "228fa56356",
+ "base": "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/analises/imposto-topo/228fa56356",
+ "arquivos": {
+  "QuemFinancia.lean": 20436,
+  "fontes/Familias.lean": 28439,
+  "fontes/arrecadacao-estado.csv": 2433343,
+  "fontes/caminho-impostos.json": 18694,
+  "fontes/grandes-numeros-irpf-2025-ac2024.xlsx": 19537587,
+  "fontes/pof-2024-2025/Dados_20261127.zip": 144538197,
+  "fontes/pof-2024-2025/Despesas_Brasil_e_situacao_do_domicilio_XLSX.zip": 311629,
+  "fontes/pof-2024-2025/Documentacao_20261127.zip": 6019182,
+  "fontes/pof-2024-2025/Leiame_Microdados_POF2024_2025.pdf": 66020,
+  "fontes/pof-2024-2025/Rendimentos_Brasil_e_situacao_do_domicilio_XLSX.zip": 96956,
+  "insumos.json": 133091,
+  "pof-2024-2025.json": 24951,
+  "resultados.json": 27447
+ }
+}

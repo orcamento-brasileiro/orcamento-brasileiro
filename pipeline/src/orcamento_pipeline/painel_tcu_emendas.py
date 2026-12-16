@@ -5,8 +5,7 @@
     uv run painel-tcu-emendas --amostra 2000       # só as primeiras linhas de cada tabela, para testar
     uv run painel-tcu-emendas --formas fundo --pausa 2   # o fundo a fundo: ~2,8 milhões de linhas, uns 35 min
     uv run painel-tcu-emendas --versao             # só a data da carga do TCU (AAAA-MM-DD), sem baixar nada
-    uv run painel-tcu-emendas --juntar             # junta as pastas baixadas em data/publico/emendas-fornecedores.parquet
-                                                   # (fundo a fundo só das contas com ≥ 50% de emenda: --parte-minima)
+    uv run painel-tcu-emendas --juntar             # junta as pastas baixadas em data/publico/emendas-fornecedores/<UF>.parquet
 
 O painel (https://ir.tcu.gov.br/dji) é um Power BI público. O navegador de qualquer visitante pede os dados a
 wabi-brazil-south-d-primary-api.analysis.windows.net (o host sai de powerbi.host_do_link), sem login e sem captcha;
@@ -33,6 +32,7 @@ chega até aqui. Firma individual e MEI têm CNPJ e entram, como entram no Porta
 
 Saída (fora do git), numa pasta por conjunto de formas (data/painel-tcu-emendas/pix-voluntaria/, …/fundo/):
 transferencias.parquet, contas.parquet, fornecedores.parquet e cnpjs.parquet (o cadastro, uma linha por CNPJ).
+--juntar monta, a partir delas, os Parquets do explorador, um por UF (data/publico/emendas-fornecedores/).
 
 O fundo a fundo (--formas fundo) são uns 2,8 milhões de linhas de extrato, uns 35 minutos: use --pausa 2.
 """
@@ -53,7 +53,7 @@ from .federal import siafi_para_ibge
 
 LINK = "eyJrIjoiZTdjYmQxZmYtNzEwYi00MmRlLWJjYTgtYzM3ZTZkZDY2Njg0IiwidCI6ImJmMTU4MTg4LTlhMTEtNDRjMi1iN2ZjLTIxZTg1NjEzYmEyNyJ9"
 PASTA = c.RAIZ / "data" / "painel-tcu-emendas"
-PUBLICO = c.RAIZ / "data" / "publico" / "emendas-fornecedores.parquet"
+PUBLICO = c.RAIZ / "data" / "publico" / "emendas-fornecedores"
 
 T, E, C, P = "fTransferências", "dEmendas Parlamentares", "fContas Correntes Participantes", "dParticipantes"
 FORMAS = {"pix": "Transf. Especial", "voluntaria": "Transf. Voluntária", "fundo": "Fundo a Fundo",
@@ -136,42 +136,61 @@ def ler_versao(k: str, host: str) -> dict:
             "ultima_transferencia": ultima}
 
 
-def juntar(parte_minima: float = 0.5) -> None:
-    """Um Parquet para o explorador: emenda × conta × fornecedor (CNPJ), somados os anos, com a cidade, o
-    cadastro do fornecedor, o valor exato que a conta pagou e o valor estimado da emenda (rateio).
+UFS = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA", "22": "PI", "23": "CE",
+       "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA", "31": "MG", "32": "ES", "33": "RJ", "35": "SP",
+       "41": "PR", "42": "SC", "43": "RS", "50": "MS", "51": "MT", "52": "GO", "53": "DF"}
 
-    Do fundo a fundo só entram as contas em que as emendas são pelo menos `parte_minima` do que entrou: nas
-    outras (a conta do fundo de saúde que recebe a emenda junto com o custeio do SUS) o rateio espalha cada
-    pagamento em fatias de centavos entre centenas de emendas (sem o corte, 17 milhões de linhas, 10 milhões
-    delas abaixo de R$ 100). O bruto, com tudo, fica em data/painel-tcu-emendas/ e no bucket."""
+
+def juntar(parte_minima: float = 0.0) -> None:
+    """Os Parquets do explorador, um por UF da cidade que recebeu a emenda (nome fixo: data/publico/
+    emendas-fornecedores/SP.parquet, …; "sem-uf.parquet" para as poucas linhas sem cidade): emenda × conta ×
+    fornecedor (CNPJ), somados os anos, com o cadastro do fornecedor, o valor exato que a conta pagou
+    (`pago_conta`), a fração da emenda no que entrou na conta (`parte_emenda`), a de todas as emendas juntas
+    (`parte_emendas_conta`) e o valor estimado da emenda (`pago_emenda` = pago_conta × parte_emenda).
+
+    Tudo junto dá 17 milhões de linhas e 170 MB, quase todas do fundo a fundo; por UF, o navegador baixa só o
+    estado da cidade. `parte_minima` > 0 deixa de fora as contas de fundo a fundo em que as emendas são menos
+    que essa fração do que entrou (o rateio ali vira fatias de centavos)."""
     pastas = sorted(d for d in PASTA.iterdir() if (d / "fornecedores.parquet").exists())
     if not pastas:
         raise SystemExit("nada baixado em data/painel-tcu-emendas/")
     lista = lambda nome: "[" + ", ".join(f"'{d / nome}'" for d in pastas) + "]"  # noqa: E731
-    PUBLICO.parent.mkdir(parents=True, exist_ok=True)
+    PUBLICO.mkdir(parents=True, exist_ok=True)
+    for velho in PUBLICO.glob("*.parquet"):
+        velho.unlink()
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PASTA / '.duckdb'}'")
+    casos = " ".join(f"WHEN '{k}' THEN '{v}'" for k, v in UFS.items())
     con.execute(f"""
-        COPY (
-            WITH t AS (SELECT DISTINCT emenda, conta, forma FROM read_parquet({lista('transferencias.parquet')})),
-                 k AS (SELECT DISTINCT cnpj, nome, esfera, natureza, atividade, municipio_fornecedor, uf_fornecedor
-                       FROM read_parquet({lista('cnpjs.parquet')}))
-            SELECT f.ibge, f.emenda, t.forma, f.conta, f.cnpj, any_value(k.nome) AS nome, any_value(k.esfera) AS esfera,
-                   any_value(k.natureza) AS natureza, any_value(k.atividade) AS atividade,
-                   any_value(k.municipio_fornecedor) AS municipio_fornecedor, any_value(k.uf_fornecedor) AS uf_fornecedor,
-                   min(f.ano_pagamento) AS primeiro_ano, max(f.ano_pagamento) AS ultimo_ano,
-                   round(sum(f.pago_conta), 2) AS pago_conta, any_value(f.parte_emenda) AS parte_emenda,
-                   any_value(f.parte_emendas_conta) AS parte_emendas_conta, round(sum(f.pago_emenda), 2) AS pago_emenda
-            FROM read_parquet({lista('fornecedores.parquet')}) f JOIN t USING (emenda, conta) LEFT JOIN k USING (cnpj)
-            WHERE t.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
-            GROUP BY f.ibge, f.emenda, t.forma, f.conta, f.cnpj
-            ORDER BY f.ibge, f.emenda, pago_emenda DESC
-        ) TO '{PUBLICO}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 100000)
+        CREATE TEMP TABLE j AS
+        WITH t AS (SELECT DISTINCT emenda, conta, forma FROM read_parquet({lista('transferencias.parquet')})),
+             k AS (SELECT DISTINCT cnpj, nome, esfera, natureza, atividade, municipio_fornecedor, uf_fornecedor
+                   FROM read_parquet({lista('cnpjs.parquet')}))
+        SELECT coalesce(CASE substr(f.ibge, 1, 2) {casos} END, 'sem-uf') AS uf, f.ibge, f.emenda, t.forma, f.conta, f.cnpj,
+               any_value(k.nome) AS nome, any_value(k.esfera) AS esfera, any_value(k.natureza) AS natureza,
+               any_value(k.atividade) AS atividade, any_value(k.municipio_fornecedor) AS municipio_fornecedor,
+               any_value(k.uf_fornecedor) AS uf_fornecedor,
+               min(f.ano_pagamento) AS primeiro_ano, max(f.ano_pagamento) AS ultimo_ano,
+               round(sum(f.pago_conta), 2) AS pago_conta, any_value(f.parte_emenda) AS parte_emenda,
+               any_value(f.parte_emendas_conta) AS parte_emendas_conta, round(sum(f.pago_emenda), 2) AS pago_emenda
+        FROM read_parquet({lista('fornecedores.parquet')}) f JOIN t USING (emenda, conta) LEFT JOIN k USING (cnpj)
+        WHERE t.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
+        GROUP BY f.ibge, f.emenda, t.forma, f.conta, f.cnpj
     """)
-    [(n, v)] = con.execute(f"SELECT count(*), round(sum(pago_emenda) / 1e9, 2) FROM '{PUBLICO}'").fetchall()
-    n_ = f"{n:,}".replace(",", ".")
-    print(f"saída: {PUBLICO.relative_to(c.RAIZ)} ({n_} linhas; R$ {str(v).replace('.', ',')} bi estimados; "
-          f"{PUBLICO.stat().st_size / 1e6:.0f} MB)")
+    total = 0
+    for (uf,) in con.execute("SELECT DISTINCT uf FROM j ORDER BY 1").fetchall():
+        destino = PUBLICO / f"{uf}.parquet"
+        con.execute(f"COPY (SELECT * FROM j WHERE uf = '{uf}' ORDER BY ibge, emenda, pago_emenda DESC) "
+                    f"TO '{destino}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 20000)")
+        total += destino.stat().st_size
+    [(n, v, maior, n_maior)] = con.execute(
+        "SELECT count(*), round(sum(pago_emenda) / 1e9, 2), arg_max(uf, c), max(c) FROM (SELECT *, count(*) OVER (PARTITION BY uf) c FROM j)"
+    ).fetchall()
+    mb_maior = (PUBLICO / f"{maior}.parquet").stat().st_size / 1e6
+    print(f"saída: {PUBLICO.relative_to(c.RAIZ)}/ ({len(list(PUBLICO.glob('*.parquet')))} arquivos; {n:,} linhas; ".replace(",", ".")
+          + f"R$ {str(v).replace('.', ',')} bi estimados; {total / 1e6:.0f} MB; o maior, {maior}, "
+          + f"{n_maior:,} linhas e {mb_maior:.0f} MB)".replace(",", "."))
+    con.close()
 
 
 def so_digitos(s) -> str:
@@ -207,8 +226,9 @@ def main() -> None:
     p.add_argument("--pausa", type=float, default=1.0, help="segundos entre um pedido e outro (padrão 1)")
     p.add_argument("--versao", action="store_true", help="só mostra a data da carga do TCU (AAAA-MM-DD)")
     p.add_argument("--juntar", action="store_true", help="junta as pastas já baixadas no Parquet do explorador")
-    p.add_argument("--parte-minima", type=float, default=0.5,
-                   help="com --juntar: fundo a fundo só das contas em que as emendas são ao menos esta fração do que entrou")
+    p.add_argument("--parte-minima", type=float, default=0.0,
+                   help="com --juntar: fundo a fundo só das contas em que as emendas são ao menos esta fração do que "
+                        "entrou (padrão 0: todas)")
     args = p.parse_args()
     if args.juntar:
         juntar(args.parte_minima)

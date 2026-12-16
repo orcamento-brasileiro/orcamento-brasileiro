@@ -183,12 +183,12 @@ Limites da estimativa:
   nossa: `pago_conta` × (emenda ÷ tudo o que entrou na conta). Supõe que cada real que saiu da conta é
   proporcional a cada real que entrou, o que não é verdade quando a emenda vem com destino certo (uma
   compra, um hospital) e o resto é custeio.
-- Nas contas em que a emenda é pequena, o rateio espalha cada pagamento entre centenas de emendas: sem
-  corte, 10 milhões das 16,9 milhões de linhas ficam abaixo de R$ 100. Por isso o Parquet do explorador
-  (`--juntar`) leva do fundo a fundo só as contas em que as emendas são ao menos 50% do que entrou
-  (`--parte-minima`); o bruto, com tudo, fica no bucket.
-- R$ 22,7 bi foram para outras contas da própria prefeitura (folha, conta do tesouro municipal): dali em
-  diante o painel não segue.
+- Nas contas em que a emenda é pequena, o rateio espalha cada pagamento entre centenas de emendas: 10
+  milhões das 16,9 milhões de linhas ficam abaixo de R$ 100. Mesmo assim o explorador leva todas as contas
+  (decisão de 16/12): cada linha traz `pago_conta` (exato), `pago_emenda` (estimado), `parte_emenda` e
+  `parte_emendas_conta`, para o site marcar ou filtrar o que é estimativa. Um corte continua possível com
+  `--juntar --parte-minima 0.5`, por exemplo.
+- R$ 22,7 bi foram para outras contas da própria prefeitura: dali em diante o painel não segue.
 - Anos somados: o rateio usa tudo o que entrou na conta de 2021 a 2026, não ano a ano.
 
 Conferência com o que já temos:
@@ -263,8 +263,17 @@ carga atrasada:
 2. Dois runners ao mesmo tempo: Pix e convênios (2 min) e fundo a fundo (uns 35 min). Cabem com folga nas
    6 horas de uma tarefa; não foi preciso baixar só o que mudou. Cada um confere, no fim, se a carga do TCU
    não mudou no meio do download.
-3. `painel-tcu-emendas --juntar` monta `data/publico/emendas-fornecedores.parquet` (956 mil linhas, 21 MB),
-   que sobe como `explorador/emendas-fornecedores.parquet`, com nome fixo, e o cache da Cloudflare é limpo.
+3. `painel-tcu-emendas --juntar --parte-minima 0` monta os Parquets do explorador, com todas as contas: 17,25
+   milhões de linhas (Pix 160 mil, convênios 154 mil, fundo a fundo 16,9 milhões), R$ 120 bi estimados. Um
+   arquivo só teria 170 MB, de 4 a 8 vezes os maiores do explorador hoje (20 a 43 MB), e uma consulta por
+   emenda ou por CNPJ leria o arquivo inteiro. Por isso saem **um por UF da cidade que recebeu**, com nome fixo:
+   `explorador/emendas-fornecedores/<UF>.parquet` (205 MB ao todo). SP é o maior (4,2 milhões de linhas, 60 MB;
+   só a capital, com a conta do fundo municipal de saúde, tem 1,9 milhão), depois MG (24 MB), RS (17 MB),
+   PR e SC (15 MB); os outros têm até 11 MB. Cada arquivo vem ordenado por cidade e emenda, em grupos de 20
+   mil linhas: o navegador baixa só os pedaços da cidade pedida. Quatro linhas de 2026 cujo código SIAFI
+   ainda não está na tabela do Tesouro (os fornecedores são de Mato Grosso) ficam em `sem-uf.parquet`. Para
+   a ficha de uma emenda, o site precisa saber a UF das cidades que ela atendeu; o explorador já tem isso. Sobem um a
+   um (não com `sync`, que pularia arquivo novo do mesmo tamanho), e o cache da Cloudflare é limpo.
 4. O bruto (as quatro tabelas de cada forma, 370 MB) vai para `brutos/painel-tcu-emendas/<data da carga>/`,
    uma pasta por carga: o TCU sobrescreve o painel, e assim fica o histórico. O nome segue o `brutos/` que o
    bucket já usa (contratos.yml), não `raw/`.

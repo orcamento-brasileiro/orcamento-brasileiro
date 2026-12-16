@@ -15,9 +15,11 @@ name: Painel do TCU (fornecedores pagos com emenda)
 # O que sobe para o bucket (segredos B2_KEY_ID e B2_APPLICATION_KEY), só na main:
 # - brutos/painel-tcu-emendas/<data da carga>/: as tabelas como vieram, uma pasta por carga. O TCU sobrescreve
 #   o painel a cada semana; assim fica o histórico.
-# - explorador/emendas-fornecedores.parquet: emenda × conta × fornecedor, com a cidade, o valor exato que a conta
-#   pagou e o valor estimado da emenda. Nome fixo: depois, o cache da Cloudflare é limpo (CF_PURGE_TOKEN e
-#   CF_ZONE_ID), como no publicar.yml.
+# - explorador/emendas-fornecedores/<UF>.parquet: emenda × conta × fornecedor, com a cidade, o valor exato que a
+#   conta pagou (pago_conta), a fração da emenda na conta e o valor estimado da emenda (pago_emenda). Todas as
+#   contas, sem corte (--parte-minima 0): 17 milhões de linhas, ~205 MB, divididos pela UF da cidade (SP, o maior,
+#   tem ~60 MB). Nomes fixos: depois, o cache da Cloudflare é limpo (CF_PURGE_TOKEN e CF_ZONE_ID), como no
+#   publicar.yml.
 # Em outro branch (teste), o resultado fica como artefato e nada vai para o bucket.
 on:
   schedule:
@@ -127,15 +129,15 @@ jobs:
         with:
           path: data/painel-tcu-emendas
 
-      - name: Juntar no Parquet do explorador
-        run: uv run --project pipeline painel-tcu-emendas --juntar
+      - name: Juntar nos Parquets do explorador (um por UF)
+        run: uv run --project pipeline painel-tcu-emendas --juntar --parte-minima 0
 
       - name: Artefato do teste
         if: env.NA_MAIN != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: resultado
-          path: data/publico/emendas-fornecedores.parquet
+          path: data/publico/emendas-fornecedores/
           retention-days: 7
 
       - name: Enviar ao bucket
@@ -146,10 +148,12 @@ jobs:
         run: |
           uvx --from b2 b2 sync --compare-versions size --no-progress \
             data/painel-tcu-emendas "b2://$BUCKET/brutos/painel-tcu-emendas/$CARGA"
-          uvx --from b2 b2 file upload --no-progress --quiet "$BUCKET" \
-            data/publico/emendas-fornecedores.parquet explorador/emendas-fornecedores.parquet
+          # Um a um, e não com sync: com nome fixo, um arquivo novo do mesmo tamanho seria pulado pelo sync.
+          for arq in data/publico/emendas-fornecedores/*.parquet; do
+            uvx --from b2 b2 file upload --no-progress --quiet "$BUCKET" "$arq" "explorador/emendas-fornecedores/$(basename "$arq")"
+          done
 
-      # O Parquet tem nome fixo, e a Cloudflare guarda cada arquivo por 30 dias: sem a limpeza, a borda
+      # Os Parquets têm nome fixo, e a Cloudflare guarda cada arquivo por 30 dias: sem a limpeza, a borda
       # misturaria pedaços do Parquet anterior com os do novo (ver publicar.yml).
       - name: Limpar o cache do espelho
         if: env.NA_MAIN == 'true'
@@ -158,7 +162,7 @@ jobs:
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
         run: |
           if [ -z "$CF_PURGE_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
-            echo "::warning::Parquet enviado, mas o cache de dados.orcamentobrasileiro.com.br não foi limpo: faltam os segredos CF_PURGE_TOKEN e CF_ZONE_ID."
+            echo "::warning::Parquets enviados, mas o cache de dados.orcamentobrasileiro.com.br não foi limpo: faltam os segredos CF_PURGE_TOKEN e CF_ZONE_ID."
             exit 0
           fi
           curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \

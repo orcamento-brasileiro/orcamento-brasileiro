@@ -411,4 +411,96 @@ theorem prefeituras :
     resumo .dono final.m = (26.4, 41.7, 28, 3.9) ∧ resumo .preco final.m = (30.9, 45, 20.1, 3.9) := by
   native_decide
 
+/-! ## E o que volta?
+
+A outra ponta: de cada R$ 100 que os governos gastaram em 2025 com benefícios, SUS e escola pública,
+quanto chegou a cada faixa de renda das famílias. A mesma conta, em Python, está em
+`pipeline/src/orcamento_pipeline/volta.py`.
+
+- **Quanto foi gasto** (`gastoItens`, R$ bilhões): as contas anuais de 2025 entregues ao Tesouro
+  (SICONFI, DCA, despesa empenhada por função) da União, dos estados e das prefeituras, e as pensões e
+  a reserva dos militares. O dinheiro do SUS que a União passa a estados e prefeituras (e os estados às
+  prefeituras) conta só no gasto de quem recebe.
+- **Como se divide** (`usoVolta`, POF 2024-2025, microdados, `pof_volta.py`): os benefícios, pelo que
+  as pessoas de cada faixa dizem receber; a escola pública de cada nível e o SUS, por quantas pessoas
+  de cada faixa os usaram sem pagar.
+- O gasto com educação básica que as contas não separam por nível (`semNivel`) vai para a creche, o
+  fundamental e o médio, na proporção do gasto de cada um.
+-/
+
+-- DADOS DA VOLTA: início (gerado por gera_lean.py; não editar à mão)
+/-- Gasto de 2025 com cada item (R$ bilhões); `sem_nivel` é a educação básica sem nível. -/
+def gastoItens : List (String × Rat) := [
+  ("inss", 9913 / 10),
+  ("servidores", 2379 / 5),
+  ("bpc", 608 / 5),
+  ("bolsa_familia", 791 / 5),
+  ("trabalho", 901 / 10),
+  ("sus", 2971 / 5),
+  ("infantil", 509 / 5),
+  ("fundamental", 1399 / 5),
+  ("medio", 781 / 10),
+  ("superior", 683 / 10),
+  ("sem_nivel", 597 / 5)]
+
+def semNivel : Rat := 597 / 5
+
+/-- Como cada item se divide entre as 7 faixas na POF (benefícios: R$ milhões; o resto: milhares de pessoas). -/
+def usoVolta : List (String × List Rat) := [
+  ("inss", [594447 / 10, 231657 / 2, 262171, 1572229 / 10, 764433 / 10, 505769 / 10, 173187 / 5]),
+  ("servidores", [12029 / 5, 50099 / 10, 61143 / 2, 262512 / 5, 313649 / 5, 302159 / 5, 638009 / 10]),
+  ("bpc", [18837, 176111 / 10, 132124 / 5, 32432 / 5, 2707 / 2, 7269 / 10, 604 / 5]),
+  ("bolsa_familia", [450973 / 10, 137797 / 5, 169768 / 5, 79501 / 10, 1230, 1125 / 2, 141 / 2]),
+  ("trabalho", [8914 / 5, 25639 / 10, 34041 / 5, 19292 / 5, 12511 / 10, 5531 / 10, 3087 / 10]),
+  ("sus", [15799 / 2, 16311 / 2, 16136, 72807 / 10, 12566 / 5, 11187 / 10, 4111 / 10]),
+  ("infantil", [14367 / 10, 13363 / 10, 5389 / 2, 5983 / 5, 765 / 2, 714 / 5, 349 / 10]),
+  ("fundamental", [7115 / 2, 20393 / 5, 40288 / 5, 34067 / 10, 5202 / 5, 3707 / 10, 1047 / 10]),
+  ("medio", [10779 / 10, 2461 / 2, 6129 / 2, 7492 / 5, 456, 379 / 2, 153 / 2]),
+  ("superior", [2037 / 10, 473 / 2, 681, 6189 / 10, 1878 / 5, 2677 / 10, 787 / 5])]
+-- DADOS DA VOLTA: fim
+
+def gastoDe (k : String) : Rat := ((gastoItens.find? (·.1 = k)).map (·.2)).getD 0
+
+def basica : List String := ["infantil", "fundamental", "medio"]
+
+/-- O gasto de cada item, com o gasto sem nível espalhado pela educação básica. -/
+def gastoFinal (k : String) : Rat :=
+  if k ∈ basica then gastoDe k + semNivel * gastoDe k / soma (basica.map gastoDe) else gastoDe k
+
+/-- O gasto de um item repartido entre as 7 faixas, na proporção do uso na POF. -/
+def voltaItem (k : String) (uso : List Rat) : List Rat := (partes uso).map (· * gastoFinal k)
+
+def voltaFaixas : List Rat := somaListas (usoVolta.map fun (k, u) => voltaItem k u)
+
+def voltaTotal : Rat := soma voltaFaixas
+
+/-- De cada R$ 100: base (até 6 salários mínimos), meio (6 a 25) e alto (mais de 25). -/
+def grupos3 (v : List Rat) (t : Rat) : Rat × Rat × Rat :=
+  (r100 (get v 0 + get v 1 + get v 2) t, r100 (get v 3 + get v 4 + get v 5) t, r100 (get v 6) t)
+
+/-- Reais por mês por família de um grupo, a partir de R$ bilhões no ano. -/
+def mes (bi fam : Rat) : Rat := ((bi * 1000000000 / fam / 12 + 1 / 2).floor : Rat)
+
+def porFamilia (v : List Rat) : Rat × Rat × Rat :=
+  (mes (get v 0 + get v 1 + get v 2) (get familias 0 + get familias 1 + get familias 2),
+   mes (get v 3 + get v 4 + get v 5) (get familias 3 + get familias 4 + get familias 5),
+   mes (get v 6) (get familias 6))
+
+/-- **Tudo o que volta** em benefícios, SUS e escola, em 2025: R$ 3,08 trilhões. -/
+theorem volta_total : voltaTotal = 15393 / 5 := by native_decide
+
+/-- **De cada R$ 100 que voltam**, quanto chega à base, ao meio e ao alto. -/
+theorem volta_grupos : grupos3 voltaFaixas voltaTotal = (60.2, 34.3, 5.5) := by native_decide
+
+/-- **Item por item**, de cada R$ 100 do item: base, meio e alto. -/
+theorem volta_itens :
+    usoVolta.map (fun (k, u) => grupos3 (voltaItem k u) (gastoFinal k)) = [(57.8, 37.6, 4.6), (13.7, 63.3, 23), (87.9, 12, 0.2), (91.6, 8.4, 0.1), (65.1, 33.1, 1.8), (74, 25.1, 0.9), (75.7, 23.8, 0.5), (76.1, 23.4, 0.5), (70.8, 28.2, 1), (44.1, 49.7, 6.2)] := by
+  native_decide
+
+/-- **Por família, por mês:** quanto volta e quanto foi, nos dois casos do imposto das empresas. -/
+theorem por_familia_mes :
+    porFamilia voltaFaixas = (2766, 4057, 6952) ∧
+    porFamilia (porFaixa .dono todos) = (1634, 6975, 48069) ∧ porFamilia (porFaixa .preco todos) = (1966, 7605, 32262) := by
+  native_decide
+
 end QuemFinancia

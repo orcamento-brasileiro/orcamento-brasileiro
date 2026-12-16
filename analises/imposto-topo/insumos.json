@@ -4767,7 +4767,109 @@
      1
     ]
    }
-  ]
+  ],
+  "volta": {
+   "nota": "por faixa de renda da família; benefícios em R$ milhões por ano, o resto em milhares de pessoas (sus: quem usou saúde dada pelo governo no período da pesquisa); só a divisão é usada",
+   "pessoas": [
+    35746.9,
+    33842.9,
+    70928.0,
+    38453.4,
+    17236.3,
+    10393.8,
+    6124.4
+   ],
+   "inss": [
+    59444.7,
+    115828.5,
+    262171.0,
+    157222.9,
+    76443.3,
+    50576.9,
+    34637.4
+   ],
+   "servidores": [
+    2405.8,
+    5009.9,
+    30571.5,
+    52502.4,
+    62729.8,
+    60431.8,
+    63800.9
+   ],
+   "bpc": [
+    18837.0,
+    17611.1,
+    26424.8,
+    6486.4,
+    1353.5,
+    726.9,
+    120.8
+   ],
+   "bolsa_familia": [
+    45097.3,
+    27559.4,
+    33953.6,
+    7950.1,
+    1230.0,
+    562.5,
+    70.5
+   ],
+   "trabalho": [
+    1782.8,
+    2563.9,
+    6808.2,
+    3858.4,
+    1251.1,
+    553.1,
+    308.7
+   ],
+   "sus": [
+    7899.5,
+    8155.5,
+    16136.0,
+    7280.7,
+    2513.2,
+    1118.7,
+    411.1
+   ],
+   "infantil": [
+    1436.7,
+    1336.3,
+    2694.5,
+    1196.6,
+    382.5,
+    142.8,
+    34.9
+   ],
+   "fundamental": [
+    3557.5,
+    4078.6,
+    8057.6,
+    3406.7,
+    1040.4,
+    370.7,
+    104.7
+   ],
+   "medio": [
+    1077.9,
+    1230.5,
+    3064.5,
+    1498.4,
+    456.0,
+    189.5,
+    76.5
+   ],
+   "superior": [
+    203.7,
+    236.5,
+    681.0,
+    618.9,
+    375.6,
+    267.7,
+    157.4
+   ]
+  }
  },
  "caminho": {
   "ano": 2025,
@@ -5976,6 +6078,44 @@
       "efetivo": false
      }
     ]
+   }
+  }
+ },
+ "gastos_2025": {
+  "fonte": "SICONFI/Tesouro Nacional, DCA 2025 (Anexo I-E, despesa empenhada por função; Anexo I-C, receitas de transferência do SUS e do FNDE) da União, dos estados e das prefeituras; Portal da Transparência (inativos e pensões militares, em pipeline/referencia/defesa.json)",
+  "itens": {
+   "inss": 991.3,
+   "servidores": 475.8,
+   "bpc": 121.6,
+   "bolsa_familia": 158.2,
+   "trabalho": 90.1,
+   "sus": 594.2,
+   "infantil": 101.8,
+   "fundamental": 279.8,
+   "medio": 78.1,
+   "superior": 68.3,
+   "sem_nivel": 119.4
+  },
+  "partes": {
+   "saude_por_governo": {
+    "uniao": 238.6,
+    "estados": 207.8,
+    "prefeituras": 335.0
+   },
+   "sus_da_uniao": 164.3,
+   "sus_do_estado": 23.0,
+   "fnde_sem_salario_educacao": 8.3,
+   "servidores_por_governo": {
+    "uniao": 104.6,
+    "estados": 216.9,
+    "prefeituras": 91.7
+   },
+   "militares": 62.6,
+   "educacao_total": 796.2,
+   "educacao_sem_nivel_fora": 148.8,
+   "entes_com_dca": {
+    "estados": 27,
+    "prefeituras": 5510
    }
   }
  }

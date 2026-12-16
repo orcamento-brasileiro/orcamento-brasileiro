@@ -146,6 +146,12 @@ def calcular(pof: dict, faixas_receita: list[dict], caminho: dict, retido: dict)
         v = por_faixa(caso, todos)
         return math.floor((v[6] / fam[6]) / (sum(v[0:3]) / sum(fam[0:3])) + Fr(1, 2))
 
+    def por_familia_mes(caso: str) -> dict:
+        """Reais por família por mês, de cada grupo: o imposto do grupo dividido pelas famílias dele."""
+        v = por_faixa(caso, todos)
+        return {g: math.floor(sum(v[a:b]) * 10**9 / sum(fam[a:b]) / 12 + Fr(1, 2))
+                for g, a, b in (("base", 0, 3), ("meio", 3, 6), ("alto", 6, 7))}
+
     tf, t = sum(fam), sum(todos)
     sm = pof["salario_minimo"]
     return {
@@ -157,5 +163,6 @@ def calcular(pof: dict, faixas_receita: list[dict], caminho: dict, retido: dict)
         "casos": {c: {"total": resumo(c, todos), "faixas": [r100(x, t) for x in por_faixa(c, todos)],
                       **{g: resumo(c, fim[g]) for g in (U, E, M)}, "vezes": vezes(c)} for c in ("dono", "preco")},
         "sem_moradia": {c: resumo(c, todos, "mesmaFaixa") for c in ("dono", "preco")},
+        "por_familia_mes": {c: por_familia_mes(c) for c in ("dono", "preco")},
         "chaves": {k: [round(float(x), 4) for x in K["moradia"][k]] for k in ("consumo", "inss", "ir", "aplicacao", "lucro", "renda")},
     }

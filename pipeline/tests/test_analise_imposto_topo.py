@@ -5,6 +5,7 @@ import unittest
 
 from orcamento_pipeline import analise_imposto_topo as topo
 from orcamento_pipeline import quem_financia as qf
+from orcamento_pipeline import volta
 
 INSUMOS = json.loads((topo.COPIA / topo.INSUMOS).read_text())
 RESULTADOS = json.loads((topo.COPIA / topo.RESULTADOS).read_text())
@@ -48,3 +49,22 @@ class ImpostoTopo(unittest.TestCase):
     def test_r100_arredonda_metade_para_cima(self):
         self.assertEqual(qf.r100(qf.Fr(1, 400), qf.Fr(1)), 0.3)
         self.assertEqual(qf.r100(qf.Fr(1, 1000), qf.Fr(3)), 0.0)
+
+    def test_volta_soma_os_itens_e_fecha_cem(self):
+        v = RESULTADOS["volta"]
+        self.assertAlmostEqual(v["total_bi"], sum(INSUMOS["gastos_2025"]["itens"].values()), places=1)
+        self.assertTrue(abs(sum(v["grupos"].values()) - 100) <= 0.2)
+        for item in v["itens"]:
+            self.assertTrue(abs(item["base"] + item["meio"] + item["alto"] - 100) <= 0.2, item["id"])
+
+    def test_volta_espalha_o_gasto_sem_nivel_so_na_basica(self):
+        t = volta.totais(INSUMOS["gastos_2025"])
+        g = INSUMOS["gastos_2025"]["itens"]
+        self.assertEqual(t["superior"], qf.q(g["superior"]))
+        self.assertEqual(sum(t[n] for n in volta.BASICA), sum(qf.q(g[n]) for n in [*volta.BASICA, "sem_nivel"]))
+
+    def test_bolsa_familia_vai_mais_para_a_base_que_aposentadoria_de_servidor(self):
+        itens = {i["id"]: i for i in RESULTADOS["volta"]["itens"]}
+        self.assertTrue(itens["bolsa_familia"]["base"] > 80)
+        self.assertTrue(itens["servidores"]["base"] < itens["servidores"]["meio"])
+

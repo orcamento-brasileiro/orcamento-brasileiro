@@ -162,3 +162,38 @@ faltam = [e for e in esperado if e not in texto]
 if faltam:
     sys.exit("os teoremas não batem com resultados.json:\n  " + "\n  ".join(faltam))
 print("teoremas ok:", len(esperado), "números iguais aos de resultados.json")
+
+# A volta: o segundo bloco de dados e os números dos teoremas, que vêm de resultados.json.
+gastos, uso, vt = ins["gastos_2025"]["itens"], pof["volta"], topo["volta"]
+ITENS = [i["id"] for i in vt["itens"]]
+lean = alvo.read_text()
+bloco = "\n".join([
+    "/-- Gasto de 2025 com cada item (R$ bilhões); `sem_nivel` é a educação básica sem nível. -/",
+    "def gastoItens : List (String × Rat) := [\n" + ",\n".join(f'  ("{k}", {q(v)})' for k, v in gastos.items()) + "]\n",
+    f"def semNivel : Rat := {q(gastos['sem_nivel'])}\n",
+    "/-- Como cada item se divide entre as 7 faixas na POF (benefícios: R$ milhões; o resto: milhares de pessoas). -/",
+    "def usoVolta : List (String × List Rat) := [\n" + ",\n".join(
+        f'  ("{k}", [{", ".join(q(x) for x in uso[k])}])' for k in ITENS) + "]",
+])
+ini, fim = "-- DADOS DA VOLTA: início (gerado por gera_lean.py; não editar à mão)\n", "\n-- DADOS DA VOLTA: fim\n"
+a, b = lean.index(ini) + len(ini), lean.index(fim)
+lean = lean[:a] + bloco + lean[b:]
+t3 = lambda d: f"({n(d['base'])}, {n(d['meio'])}, {n(d['alto'])})"
+nomes = {
+    "VOLTA_TOTAL": q(Fr(str(vt["total_bi"]))),
+    "VOLTA_GRUPOS": t3(vt["grupos"]),
+    "VOLTA_ITENS": "[" + ", ".join(t3(i) for i in vt["itens"]) + "]",
+    "VOLTA_FAMILIA": t3(vt["por_familia_mes"]),
+    "IDA_DONO": t3(vt["ida_por_familia_mes"]["dono"]),
+    "IDA_PRECO": t3(vt["ida_por_familia_mes"]["preco"]),
+}
+# Na primeira vez, os teoremas da volta tinham marcadores (VOLTA_TOTAL…) no lugar dos números; depois, o script
+# só confere que os números escritos são os de resultados.json.
+for nome, valor in nomes.items():
+    lean = lean.replace(nome, valor)
+alvo.write_text(lean)
+texto = re.sub(r"\s+", " ", lean)
+faltam = [f"{k} → {v}" for k, v in nomes.items() if v not in texto]
+if faltam:
+    sys.exit("os teoremas da volta não batem com resultados.json:\n  " + "\n  ".join(faltam))
+print("volta ok:", len(ITENS), "itens; teoremas com os números de resultados.json")

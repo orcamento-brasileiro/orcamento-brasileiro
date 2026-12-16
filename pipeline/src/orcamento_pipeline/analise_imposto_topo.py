@@ -45,7 +45,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import cidades as c
-from . import quem_financia
+from . import quem_financia, volta
 from .divida_federal import _get
 
 PASTA = c.RAIZ / "data" / "analises" / "imposto-topo"
@@ -55,8 +55,13 @@ CRU_ARRECADACAO = c.RAIZ / "data" / "raw" / "receita-federal" / "arrecadacao-est
 URL_ARRECADACAO = "https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv"
 POF_JSON = COPIA / "pof-2024-2025.json"
 CAMINHO = c.RAIZ / "pipeline" / "referencia" / "caminho-impostos.json"
+DEFESA = c.RAIZ / "pipeline" / "referencia" / "defesa.json"
+SICONFI = c.RAIZ / "data" / "raw" / "siconfi"
+DCA_IE, DCA_IC = SICONFI / "dca-ie" / "2025.json.gz", SICONFI / "dca-ic" / "2025.json.gz"
+DCA_UNIAO = SICONFI / "dca-uniao" / "2025-I-E.json"
+URL_DCA_UNIAO = f"{c.URL_API}dca?an_exercicio=2025&no_anexo=DCA-Anexo%20I-E&id_ente=1"
 # Todas as fontes, como vieram, para o espelho (a POF e o estudo das famílias são baixados à mão; ver o README).
-FONTES = [CRU, CRU_ARRECADACAO, CAMINHO, *sorted((c.RAIZ / "data" / "raw" / "ibge" / "pof-2024-2025").glob("*")),
+FONTES = [CRU, CRU_ARRECADACAO, CAMINHO, DEFESA, DCA_IE, DCA_IC, DCA_UNIAO, *sorted((c.RAIZ / "data" / "raw" / "ibge" / "pof-2024-2025").glob("*")),
           c.RAIZ / "data" / "raw" / "analises-lean" / "Familias.lean"]
 BUCKET = "orcamento-brasileiro-dados"
 ESPELHO = f"https://dados.orcamentobrasileiro.com.br/file/{BUCKET}"
@@ -161,7 +166,21 @@ def baixar() -> dict:
         "retido_fonte_2025": retido_2025(),
         "pof": json.loads(POF_JSON.read_text()),
         "caminho": json.loads(CAMINHO.read_text()),
+        "gastos_2025": gastos_2025(),
     }
+
+
+def gastos_2025() -> dict:
+    """O gasto de 2025 com benefícios, SUS e escola (volta.py). A DCA dos estados e prefeituras vem do cache do
+    SICONFI (`uv run cidades` e `uv run finbra` o preenchem); a da União é uma consulta só."""
+    for f in (DCA_IE, DCA_IC):
+        if not f.exists():
+            raise SystemExit(f"falta {f.relative_to(c.RAIZ)}: rode `uv run cidades` (Anexo I-E) e `uv run finbra` (I-C)")
+    if not DCA_UNIAO.exists():
+        print("baixando a DCA 2025 da União (SICONFI)", flush=True)
+        DCA_UNIAO.parent.mkdir(parents=True, exist_ok=True)
+        DCA_UNIAO.write_bytes(_get(URL_DCA_UNIAO, timeout=120))
+    return volta.gastos_2025(DCA_IE, DCA_IC, DCA_UNIAO, DEFESA)
 
 
 def retido_2025() -> dict[str, float]:
@@ -316,7 +335,8 @@ def analisar(ins: dict) -> dict:
             "topo_empresa_15": _r(topo["empresa_15"] + pof["consumo_faixa_de_cima"] / 100),
             "topo_empresa_34": _r(topo["empresa_34"] + pof["consumo_faixa_de_cima"] / 100),
         },
-        "quem_financia": quem_financia.calcular(ins["pof"], faixas, ins["caminho"], ins["retido_fonte_2025"]),
+        "quem_financia": (qf := quem_financia.calcular(ins["pof"], faixas, ins["caminho"], ins["retido_fonte_2025"])),
+        "volta": volta.calcular(ins["pof"], ins["gastos_2025"], qf),
     }
 
 

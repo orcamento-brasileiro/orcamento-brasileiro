@@ -1266,6 +1266,18 @@
     "royalties": 3.3
    }
   },
+  "por_familia_mes": {
+   "dono": {
+    "base": 1634,
+    "meio": 6975,
+    "alto": 48069
+   },
+   "preco": {
+    "base": 1966,
+    "meio": 7605,
+    "alto": 32262
+   }
+  },
   "chaves": {
    "consumo": [
     0.0751,
@@ -1322,5 +1334,122 @@
     0.1892
    ]
   }
+ },
+ "volta": {
+  "total_bi": 3078.6,
+  "grupos": {
+   "base": 60.2,
+   "meio": 34.3,
+   "alto": 5.5
+  },
+  "faixas": [
+   12.9,
+   15.2,
+   32.1,
+   18.0,
+   9.5,
+   6.8,
+   5.5
+  ],
+  "itens": [
+   {
+    "id": "inss",
+    "nome": "Aposentadorias e pensões do INSS",
+    "bi": 991.3,
+    "base": 57.8,
+    "meio": 37.6,
+    "alto": 4.6
+   },
+   {
+    "id": "servidores",
+    "nome": "Aposentadorias e pensões de servidores e militares",
+    "bi": 475.8,
+    "base": 13.7,
+    "meio": 63.3,
+    "alto": 23.0
+   },
+   {
+    "id": "bpc",
+    "nome": "BPC, para idosos e pessoas com deficiência de baixa renda",
+    "bi": 121.6,
+    "base": 87.9,
+    "meio": 12.0,
+    "alto": 0.2
+   },
+   {
+    "id": "bolsa_familia",
+    "nome": "Bolsa Família",
+    "bi": 158.2,
+    "base": 91.6,
+    "meio": 8.4,
+    "alto": 0.1
+   },
+   {
+    "id": "trabalho",
+    "nome": "Seguro-desemprego e abono salarial",
+    "bi": 90.1,
+    "base": 65.1,
+    "meio": 33.1,
+    "alto": 1.8
+   },
+   {
+    "id": "sus",
+    "nome": "SUS",
+    "bi": 594.2,
+    "base": 74.0,
+    "meio": 25.1,
+    "alto": 0.9
+   },
+   {
+    "id": "infantil",
+    "nome": "Creche e pré-escola públicas",
+    "bi": 128.2,
+    "base": 75.7,
+    "meio": 23.8,
+    "alto": 0.5
+   },
+   {
+    "id": "fundamental",
+    "nome": "Ensino fundamental público",
+    "bi": 352.5,
+    "base": 76.1,
+    "meio": 23.4,
+    "alto": 0.5
+   },
+   {
+    "id": "medio",
+    "nome": "Ensino médio público, com o técnico",
+    "bi": 98.4,
+    "base": 70.8,
+    "meio": 28.2,
+    "alto": 1.0
+   },
+   {
+    "id": "superior",
+    "nome": "Universidade pública",
+    "bi": 68.3,
+    "base": 44.1,
+    "meio": 49.7,
+    "alto": 6.2
+   }
+  ],
+  "por_familia_mes": {
+   "base": 2766,
+   "meio": 4057,
+   "alto": 6952
+  },
+  "ida_por_familia_mes": {
+   "dono": {
+    "base": 1634,
+    "meio": 6975,
+    "alto": 48069
+   },
+   "preco": {
+    "base": 1966,
+    "meio": 7605,
+    "alto": 32262
+   }
+  },
+  "educacao_sem_nivel_fora_bi": 148.8
  }
 }

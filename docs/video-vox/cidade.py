@@ -174,6 +174,10 @@ def dados(ibge):
     else:
         d["agua"] = None
         problemas.append("sem água encanada")
+    if d.get("prefeito"):  # o salário do meio, entre os prefeitos das cidades do mesmo tamanho (o mesmo grupo da posição)
+        fo = json.load(open(SITE / "indicadores/folha-municipal.json"))
+        sal = [fo["mun"][k]["p"]["prefeito"] for k in grupo if fo["mun"].get(k, {}).get("p", {}).get("prefeito")]
+        d["prefeito"]["mediana"] = mediana(sal) if len(sal) == d["prefeito"]["de"] else None
     arq = AQUI / f"aluno-todas-{d['ano']}.json"
     al = json.load(open(arq)) if arq.exists() else None
     if al and str(ibge) in al["cidades"]:
@@ -456,11 +460,26 @@ def roteiro(d):
         rl_ = f"o {lado}" if k == 1 else f"o {k}º {lado}"
         sal = pr["salario"]
         gg.t(f"E o prefeito recebe {ext(int(round(sal, -2)))} reais por mês, antes dos descontos:", f"E o prefeito recebe R$ {milhar(round(sal))} por mês, antes dos descontos:")
-        gg.t(f"{rf_} salário entre {ext_f(de_)} cidades {'grandes' if grande else 'do mesmo tamanho'}.", f"{rl_} salário entre {de_} cidades {'grandes' if grande else 'do mesmo tamanho'}.")
         M["gPref"], M["gR"], M["gPor"] = gg.m(0, "prefeito"), gg.m(0, "R$"), gg.m(0, "por")
-        M["gPos"] = gg.m(1, f"{k}º" if k > 1 else lado)
-        M["gLado"], M["gDe"] = gg.m(1, lado), gg.m(1, str(de_))
-        V["pos"], V["lado"], V["salDe"] = f"{k}º", lado, str(de_)
+        med = pr.get("mediana")
+        if k <= 10 or not med:  # no topo ou no fim da lista, a posição
+            gg.t(f"{rf_} salário entre {ext_f(de_)} cidades {'grandes' if grande else 'do mesmo tamanho'}.", f"{rl_} salário entre {de_} cidades {'grandes' if grande else 'do mesmo tamanho'}.")
+            M["gPos"] = gg.m(1, f"{k}º" if k > 1 else lado)
+            M["gLado"], M["gDe"] = gg.m(1, lado), gg.m(1, str(de_))
+            V["pos"], V["lado"], V["salDe"] = f"{k}º", lado, str(de_)
+            tem["gpos"] = True
+        else:  # no meio da lista, a comparação com o salário do meio, como nos outros números ("127º menor" confundia)
+            rs = sal / med
+            p_ = round(abs(rs - 1) * 100)
+            if rs < 0.9 or rs > 1.1:
+                lado_ = "a mais" if rs > 1 else "a menos"
+                rf2, rl2, car = f"{ext(p_)} por cento {lado_} do que ganham", f"{p_}% {lado_} do que ganham", "ACIMA" if rs > 1 else "ABAIXO"
+            else:
+                rf2, rl2, car = "perto do que ganham", "perto do que ganham", "PERTO"
+            gg.t(f"{rf2} os prefeitos d{outras}.", f"{rl2} os prefeitos d{outras}.")
+            M["gRel"], M["gGanham"] = gg.m(1, rl2.split()[0]), gg.m(1, "ganham")
+            V["salSelo"] = car
+            tem["gmed"] = True
         F.append(gg)
 
     # h · fecho
@@ -486,14 +505,14 @@ def roteiro(d):
     M["fg"] = f"f|{prox('f')}" if "f" in ids else M["ef"]
     M["gh"] = f"g|{prox('g')}" if "g" in ids else M["fg"]
     tem.update({k: k in ids for k in "efg"})
-    for k in ("dcl", "semdivida", "capag"):
+    for k in ("dcl", "semdivida", "capag", "gpos", "gmed"):
         tem.setdefault(k, False)
     M["rDepoisEst"] = M["rFun"] if pc["fundeb"] > 0 else M["rUn"]
     if tem["e"]:
         M["e3"] = M["eTesouro"] + "-0.45" if tem["capag"] else M["ef"]
         M["e2"] = M["ePct"] + "-0.45" if tem["dcl"] else M["e3"]
     if tem["g"]:
-        M["g2"] = M["gPos"] + "-0.25"
+        M["g2"] = M["gPos"] + "-0.25" if tem["gpos"] else M["gh"]
     V["grupoTxt"] = V["grupo"].lower()[3:]
     tem["fundeb"] = pc["fundeb"] > 0
     tem["pref"] = d.get("prefeitura_ll") is not None

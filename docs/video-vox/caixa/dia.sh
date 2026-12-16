@@ -39,12 +39,16 @@ for ano in $(python3 -c "import json;print(' '.join(sorted({str(c['ano']) for c 
 done
 
 touch "$RAIZ/registro.tsv"
+# sem internet, a cidade parecia "sem dados" e virava pulada para sempre (16/12, queda da rede em casa):
+# confere a rede antes de cada cidade e não registra o que falhou enquanto ela estava fora
+rede() { curl -sS --max-time 20 -o /dev/null https://orcamentobrasileiro.com.br/ 2>/dev/null; }
 feitos=""; tentativas=0; resumo=""
 while :; do
   prontos=$(ls -1d "$RAIZ"/prontos/*/ 2>/dev/null | wc -l)
   [ "$prontos" -ge "$META" ] && break
   [ "$tentativas" -ge "$MAX" ] && { echo "chegou a $MAX tentativas"; break; }
   # a próxima cidade: a maior que ainda não foi publicada, nem pulada, nem está pronta, nem falhou duas vezes
+  rede || { echo "sem internet: para a rodada $(date +%T)"; break; }
   IBGE=$("$C/agente/proxima.sh" "$feitos")  # reserva a cidade: o Mac também produz (mac_render.sh)
   [ -z "$IBGE" ] && { echo "acabou a lista"; break; }
   feitos="$feitos $IBGE"; tentativas=$((tentativas + 1))
@@ -53,6 +57,10 @@ while :; do
   case $st in
     0) s=pronto;; 2) s=pulada;; 3) s=voz;; 4) s=recusada;; *) s=erro;;
   esac
+  if [ "$s" != pronto ] && ! rede; then
+    echo "--- $IBGE: $s com a internet fora: não registra $(date +%T)"
+    rmdir "$RAIZ/reservadas/$IBGE" 2>/dev/null; break
+  fi
   W=$(ls -1dt "$SAIDAS"/*/ 2>/dev/null | head -1); W=${W%/}
   motivo=""
   [ "$s" = recusada ] && motivo=$(python3 -c "import json;print(json.load(open('$W/veredito.json')).get('motivo',''))" 2>/dev/null)

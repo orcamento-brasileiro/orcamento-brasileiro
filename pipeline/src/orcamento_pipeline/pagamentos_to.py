@@ -45,6 +45,7 @@ import urllib.request
 from collections import Counter
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida as saida
@@ -61,8 +62,19 @@ COLUNAS = {
     "empenho": {"unidade": "Unidade Gestora", "rubrica": "Rubrica", "doc": "IdCredor", "nome": "Nome Credor",
                 "empenho": "Número Empenho", "valor": "Valor", "sinal": "Sinal"},
     "pagamento": {"unidade": "Uni. Gestora", "rubrica": "Rúbrica", "empenho": "Número Empenho",
-                  "valor": "Valor", "sinal": "Sinal"},
+                  "valor": "Valor", "sinal": "Sinal", "fonte": "Rec. Vinculado"},
 }
+# O pago de todas as cidades lidas, por fonte como veio da planilha: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
+
+
+def fonte(rec: str) -> tuple[int, str]:
+    """"16003110000000 - Emenda Parl. Individual Manutencao SUS": o primeiro dígito é o ano do dinheiro (1 do
+    exercício, 2 de anos anteriores), os três seguintes a fonte da STN (600) e os quatro seguintes o código de
+    acompanhamento (3110, emenda individual da União; 1002, saúde; 0000, nenhum)."""
+    codigo, _, descricao = rec.partition(" - ")
+    d = re.sub(r"\D", "", codigo)
+    return fr.classe(d[:4], d[4:8], descricao), d[4:8]
 LINHA = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S | re.I)
 CELULA = re.compile(r"<td[^>]*>(.*?)</td>", re.S | re.I)
 TAG = re.compile(r"<[^>]+>")
@@ -150,6 +162,11 @@ def ler_municipio(unidade: str, ano: int) -> tuple[dict, Counter, set[str]]:
             fora["n_sem_empenho"] += 1
             continue
         e.pago += valor
+        k, co = fonte(l["fonte"])
+        if e.fontes is None:
+            e.fontes = Counter()
+        e.fontes[k] += valor
+        FONTES_VISTAS[(l["fonte"][1:4], co if co in fr.CO_UNIAO | fr.CO_ESTADO else "", fr.FONTES[k])] += valor
         fora["pagamentos"] += 1
     resumo, f = pq.resumir(empenhos.values())
     fora["empenhos"] = f["linhas"]
@@ -208,4 +225,6 @@ def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -
     mun, vazios = carregar(ano, so, pausa, refazer)
     if vazios:
         print(f"  sem a planilha da prefeitura no TCE-TO (ficaram de fora): {vazios}")
+    if FONTES_VISTAS:
+        fr.imprimir(FONTES_VISTAS)
     saida.gravar("TO", FONTE, ano, mun, so)

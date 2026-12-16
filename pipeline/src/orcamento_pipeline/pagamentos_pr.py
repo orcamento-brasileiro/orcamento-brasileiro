@@ -46,6 +46,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida
@@ -99,6 +100,40 @@ def num(s: str | None) -> float:
     return float(s) if s else 0.0
 
 
+# O pago lido, por fonte como veio do arquivo: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
+_ESTADO = re.compile(r"ESTADU|DO ESTADO|ESTADO DO PARANA|\bSESA\b|\bSEED\b|\bSECID\b|\bPETE\b|FAMILIA PARANAENSE")
+_UNIAO = re.compile(r"FEDERA|UNIAO|\bSUS\b|BLOCO|FNDE|FNAS|SUAS|SALARIO.EDUCACAO|PDDE|PNAE|PNATE|ATENCAO|VIGILANCIA|ASSISTENCIA FARMAC"
+                    r"|MEDIA E ALTA|ROYALT|COMPENSAC|AGENTES COMUNITARIOS|ENFERMAGEM|ALDIR BLANC|PAULO GUSTAVO|ITAIPU|CIDE|BOLSA FAMILIA"
+                    r"|SETOR CULTURAL|LC N. 195")
+_PROPRIO = re.compile(r"\bRPPS\b|(?<!NAO )PREVIDENCI|COSIP|ILUMINACAO PUBLICA|\bTAXAS?\b|CONTRIBUICAO DE MELHORIA|TRANSITO")
+
+
+def fonte(e: dict) -> int:
+    """A classe (fonte_recurso.FONTES) de um empenho. O Paraná não usa a tabela da STN: o tribunal tem a dele
+    (cdFontePadrao, "1016 Emendas Individuais Impositivas – transferência especial"), com uma "origem" que já separa
+    os recursos livres (01), o Fundeb (02), a venda de bens (04) e as emendas parlamentares (12, inclusive as que chegam
+    pelo SUS fundo a fundo). Nas transferências (03, voluntárias; 09, de programas; 99, outras), quem mandou o dinheiro
+    sai do nome da fonte e da fonte de receita ("Vigilância em Saúde Estadual")."""
+    origem = (e.get("cdOrigemFonte") or "").strip()
+    nome = pb._sem_acento(f"{e.get('dsFontePadrao', '')} | {e.get('dsFonteReceita', '')}")
+    if origem == "12" or "EMENDA" in nome:
+        return fr.EMENDA_ESTADO if _ESTADO.search(nome) and "166-A" not in nome else fr.EMENDA_UNIAO
+    if origem == "01" or _PROPRIO.search(nome):
+        return fr.PROPRIO
+    if origem == "02" or "FUNDEB" in nome:
+        return fr.FUNDEB
+    if re.search(r"OPERAC(OES|AO) DE CREDITO", nome):
+        return fr.CREDITO
+    if origem == "04":
+        return fr.OUTRAS
+    if _ESTADO.search(nome):
+        return fr.ESTADO
+    if _UNIAO.search(nome):
+        return fr.UNIAO
+    return fr.OUTRAS
+
+
 def empenhos(z: zipfile.ZipFile, ano: int) -> tuple[dict[str, list], dict]:
     """{idEmpenho: [entidade, grupo, modalidade, elemento, tipo do documento, documento, nome, empenhado, pago]}
     dos empenhos do ano de um município, e o que ficou de fora (consórcios, restos a pagar, o pago no ano seguinte)."""
@@ -108,7 +143,8 @@ def empenhos(z: zipfile.ZipFile, ano: int) -> tuple[dict[str, list], dict]:
             continue
         emp[e["idEmpenho"]] = [e.get("nmEntidade", ""), e.get("cdGrupoNatureza", ""), e.get("cdModalidade", ""),
                                e.get("cdElemento", ""), (e.get("sgDocCredor") or "").strip(), e.get("nrDocCredor", ""),
-                               e.get("nmCredor", ""), num(e.get("vlEmpenho")), 0.0]
+                               e.get("nmCredor", ""), num(e.get("vlEmpenho")), 0.0, fonte(e),
+                               (e.get("cdOrigemFonte", ""), e.get("cdFontePadrao", "").strip(), e.get("dsFontePadrao", "")[:60])]
     for tabela, campo, data, sinal in (("EmpenhoPagamento", "vlOperacao", "dtOperacao", 1),
                                        ("EmpenhoPagamentoEstorno", "vlEstorno", "dtEstorno", -1)):
         for p in registros(z, tabela):
@@ -120,6 +156,7 @@ def empenhos(z: zipfile.ZipFile, ano: int) -> tuple[dict[str, list], dict]:
                 fora["pago no ano seguinte"] += v
             else:
                 e[8] += v
+                FONTES_VISTAS[(*e[10], fr.FONTES[e[9]])] += v
     for k in [k for k, e in emp.items() if CONSORCIO.search(pb._sem_acento(e[0]))]:
         fora["consórcios"] += emp.pop(k)[8]
     return emp, fora
@@ -131,7 +168,7 @@ def mei(nome: str) -> bool:
 
 
 def linha(chave: str, e: list) -> pq.Linha:
-    entidade, grupo, modalidade, elemento, tipo_doc, doc_bruto, nome_bruto, empenhado, pago = e
+    entidade, grupo, modalidade, elemento, tipo_doc, doc_bruto, nome_bruto, empenhado, pago, classe, _ = e
     nome = limpar_nome(nome_bruto)
     doc = re.sub(r"\D", "", doc_bruto or "")
     if tipo_doc == "CNPJ" and pb.cnpj_valido(doc.zfill(14)):
@@ -147,7 +184,8 @@ def linha(chave: str, e: list) -> pq.Linha:
     if pagamentos_saida.FOLHA_NOME.search(pb._sem_acento(nome)):
         grupo = "1"
     return pq.Linha(chave=chave, unidade=entidade, doc=doc, nome=nome, pessoa_fisica=pessoa_fisica, grupo=grupo,
-                    modalidade=(modalidade or "").zfill(2), elemento=(elemento or "").zfill(2), empenhado=empenhado, pago=pago)
+                    modalidade=(modalidade or "").zfill(2), elemento=(elemento or "").zfill(2), empenhado=empenhado, pago=pago,
+                    fontes={classe: pago})
 
 
 def rodar(ano: int, so: list[str] | None, pausa: float = 0.0, refazer: bool = False) -> None:
@@ -183,4 +221,5 @@ def rodar(ano: int, so: list[str] | None, pausa: float = 0.0, refazer: bool = Fa
         raise SystemExit("nenhuma cidade lida")
     for motivo, v in fora.most_common():
         print(f"  fora do total ({motivo}): R$ {pq.br(v / 1e6, 1)} mi")
+    fr.imprimir(FONTES_VISTAS, maiores=120)
     pagamentos_saida.gravar("PR", FONTE, ano, resultado, so)

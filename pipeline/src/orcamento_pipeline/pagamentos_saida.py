@@ -14,6 +14,7 @@ import json
 import re
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 
@@ -33,7 +34,7 @@ def gravar(uf: str, fonte: str, ano: int, mun: dict, so: list[str] | None) -> No
     if sem_nome := pq.completar_nomes(mun):
         print(f"  {sem_nome} fornecedores sem nome nem no cadastro de CNPJ: aparecem pelo CNPJ")
     for resumo in mun.values():
-        for credor in resumo["credores"]:
+        for credor in resumo["credores"] + resumo.get("deEmenda", []):
             if CPF_NO_NOME.search(credor[0]) or not pb.cnpj_valido(credor[1]):
                 raise SystemExit(f"{uf}: credor que parece pessoa física entre os fornecedores ({credor[0][:20]}…); nada foi gravado")
     destino, referencia = pq.saida(uf)
@@ -41,7 +42,7 @@ def gravar(uf: str, fonte: str, ano: int, mun: dict, so: list[str] | None) -> No
         antigo = json.loads(referencia.read_text(encoding="utf-8"))
         if antigo.get("ano") == ano:
             mun = {**antigo["mun"], **mun}
-    doc = {"fonte": fonte, "ano": ano, "uf": uf, "tipos": pb.TIPOS, "mun": dict(sorted(mun.items()))}
+    doc = {"fonte": fonte, "ano": ano, "uf": uf, "tipos": pb.TIPOS, **fr.rotulos(uf, mun), "mun": dict(sorted(mun.items()))}
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

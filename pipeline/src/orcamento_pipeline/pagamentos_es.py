@@ -44,6 +44,7 @@ import zipfile
 from collections import Counter, defaultdict
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida
@@ -99,6 +100,7 @@ def juntar(arqs, ano: int) -> tuple[dict, Counter]:
     """Soma os meses de cada empenho do ano: {município: {empenho: [atributos..., empenhado, pago]}}."""
     mun: dict[str, dict] = defaultdict(dict)
     fora: Counter = Counter()
+    fora["fontes"] = Counter()
     t0 = time.time()
     for arq in arqs:
         for i, l in enumerate(linhas(arq), 1):
@@ -108,18 +110,25 @@ def juntar(arqs, ano: int) -> tuple[dict, Counter]:
             e = mun[l["EsferaAdministrativa"]].get(chave)
             if e is None:
                 e = mun[l["EsferaAdministrativa"]][chave] = [l["UnidadeGestora"], "", "", "", l["CodigoGrupoNatureza"],
-                                                              l["CodigoModalidade"], l["CodigoElemento"], 0.0, 0.0]
+                                                              l["CodigoModalidade"], l["CodigoElemento"], 0.0, 0.0, Counter()]
             if l["NomeCredorFornecedor"].strip():
                 e[1], e[2], e[3] = l["NomeCredorFornecedor"], l["CodigoCredorFornecedor"], l["NomeIdentificacao"]
             e[7] += pb.valor(l["Empenhada"])
-            e[8] += pb.valor(l["Paga"])
+            pago = pb.valor(l["Paga"])
+            e[8] += pago
+            if pago:
+                # A fonte (três dígitos da STN) e o complemento, que traz o código das emendas (3110, 3120, 3210…).
+                fonte, co = l["CodigoFonteReduzida"], l["CodigoComplementoFontesDestinacoesRecursos"]
+                k = fr.classe(fonte, co, l["NomeFonteReduzida"])
+                e[9][k] += pago
+                fora["fontes"][(fonte, co if co in fr.CO_UNIAO | fr.CO_ESTADO else "", fr.FONTES[k])] += pago
         fora["linhas"] += i
         print(f"  {arq.name}: {pq.br(i)} linhas ({time.time() - t0:.0f} s)", flush=True)
     return mun, fora
 
 
 def linha(chave: tuple, e: list) -> pq.Linha:
-    unidade, nome, codigo, ident, grupo, modalidade, elemento, empenhado, pago = e
+    unidade, nome, codigo, ident, grupo, modalidade, elemento, empenhado, pago, fontes = e
     nome = " ".join(nome.split())
     ident = pb._sem_acento(ident)
     doc = re.sub(r"\D", "", codigo or "")
@@ -137,7 +146,7 @@ def linha(chave: tuple, e: list) -> pq.Linha:
         unidade = "Consórcio " + unidade
     return pq.Linha(chave="/".join(chave), unidade=unidade, doc=doc, nome=nome, pessoa_fisica=pessoa_fisica,
                     grupo=grupo.strip(), modalidade=modalidade.strip().zfill(2), elemento=elemento.strip().zfill(2),
-                    empenhado=empenhado, pago=pago)
+                    empenhado=empenhado, pago=pago, fontes=dict(fontes))
 
 
 def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -> None:
@@ -160,4 +169,5 @@ def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -
     if sem_ibge:
         print(f"  sem código do IBGE (ficaram de fora): {sem_ibge}")
     print(f"ES {ano}: {pq.br(fora['linhas'])} linhas lidas")
+    fr.imprimir(fora["fontes"])
     pagamentos_saida.gravar("ES", FONTE, ano, resultado, so)

@@ -45,6 +45,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from .fontes import CONTEXTO_TLS, USER_AGENT
 from .qlik import ErroQlik, Sessao
@@ -72,6 +73,8 @@ class Painel:
     # Para listar só os municípios: (campo, valor). None quando o campo do ente já só tem municípios e o estado.
     filtro_municipio: tuple[str, str] | None = None
     fora: set[str] = field(default_factory=set)   # entes que não são prefeitura (o governo do estado)
+    # A fonte do recurso de cada empenho, quando o painel traz: [código da STN, descrição].
+    dimensoes_fonte: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         assert len(self.dimensoes) == 8 and len(self.medidas) == 2
@@ -86,11 +89,15 @@ AC = Painel(
     campo_ente="NOME_ENTE",
     campos={"EMPENHO": ["NOME_ENTE", "entidade", "NUMERO_EMPENHO", "ano_empenho", "CREDOR", "NOME_CREDOR", "NOME_TIPO_CREDOR",
                         "numero_grupo_natureza_despesa", "numero_modalidade_aplicacao", "numero_elemento_despesa",
-                        "VALOR_EMPENHO", "valor_pago"]},
+                        "VALOR_EMPENHO", "valor_pago", "nome_fonte_recurso"],
+            "FONTE_DESTINACAO_RECURSO": ["CODIGO_STN"]},
     dimensoes=["NUMERO_EMPENHO", "entidade", "CREDOR", "NOME_CREDOR", "NOME_TIPO_CREDOR",
                "numero_grupo_natureza_despesa", "numero_modalidade_aplicacao", "numero_elemento_despesa"],
     medidas=["Sum(VALOR_EMPENHO)", "Sum(valor_pago)"],
     fora={"ESTADO DO ACRE"},
+    # O código da fonte no empenho é o do tribunal ("01", "47"); a tabela de fontes dá o da STN ("500", "706"). Não há o
+    # código de acompanhamento: só a emenda Pix (706 e 710) aparece como emenda.
+    dimensoes_fonte=["CODIGO_STN", "nome_fonte_recurso"],
 )
 
 SC = Painel(
@@ -137,16 +144,30 @@ class Linha:
     elemento: str
     empenhado: float
     pago: float
+    # O que foi pago, por classe de fonte (posições em fonte_recurso.FONTES), quando o tribunal publica a fonte do
+    # recurso; a soma é o pago. None quando o estado não traz a fonte.
+    fontes: dict[int, float] | None = None
+
+
+# O pago lido, por fonte como veio do painel: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
 
 
 def linha(valores: list) -> Linha:
-    chave, unidade, doc, nome, tipo, grupo, modalidade, elemento, empenhado, pago = valores
+    """[as 8 dimensões, a fonte (código da STN e descrição, se o painel traz), empenhado, pago] -> Linha."""
+    chave, unidade, doc, nome, tipo, grupo, modalidade, elemento, *fonte, empenhado, pago = valores
+    fontes = None
+    if fonte:
+        k = fr.classe(fonte[0] or "", "", fonte[1] or "")
+        fontes = {k: pago or 0.0}
+        if pago:
+            FONTES_VISTAS[(fonte[0], (fonte[1] or "")[:60], fr.FONTES[k])] += pago
     tipo = (tipo or "").upper()
     return Linha(
         chave=chave or "", unidade=unidade or "", doc=re.sub(r"\D", "", doc or "").zfill(14), nome=" ".join((nome or "").split()),
         pessoa_fisica=True if "FISICA" in pb._sem_acento(tipo) else False if "JURIDICA" in pb._sem_acento(tipo) else None,
         grupo=(grupo or "").strip(), modalidade=(modalidade or "").strip().zfill(2), elemento=(elemento or "").strip().zfill(2),
-        empenhado=empenhado or 0.0, pago=pago or 0.0,
+        empenhado=empenhado or 0.0, pago=pago or 0.0, fontes=fontes,
     )
 
 
@@ -166,6 +187,11 @@ class Resumo:
         self.m = {"pago": 0.0, "empenhado": 0.0, "n": 0, "tipos": [0.0] * len(pb.TIPOS), "intra": 0.0, "pessoas": set(),
                   "empresas": defaultdict(lambda: [Counter(), Counter(), 0.0, 0])}
         self.fora = {"linhas": 0, "consorcios": 0.0}
+        # De onde veio o dinheiro (fonte_recurso.FONTES) e, por fornecedor (raiz do CNPJ), o que ele recebeu de emenda
+        # federal ou estadual: só quando o tribunal traz a fonte.
+        self.fontes = [0.0] * len(fr.FONTES)
+        self.tem_fonte = False
+        self.de_emenda: dict[str, float] = defaultdict(float)
 
     def somar(self, l: Linha) -> None:
         m, fora = self.m, self.fora
@@ -183,6 +209,13 @@ class Resumo:
         m["pago"] += l.pago
         m["n"] += 1
         m["tipos"][t] += l.pago
+        emenda = 0.0
+        if l.fontes is not None:
+            self.tem_fonte = True
+            for k, v in l.fontes.items():
+                self.fontes[k] += v
+                if k in fr.EMENDAS:
+                    emenda += v
         if t == pb.PESSOA:
             m["pessoas"].add(l.doc)   # só para contar; jogado fora no fim
         elif t == pb.EMPRESA:
@@ -191,16 +224,26 @@ class Resumo:
             e[1][l.doc] += l.pago
             e[2] += l.pago
             e[3] += 1
+            if emenda:
+                self.de_emenda[l.doc[:8]] += emenda
 
     def fechar(self) -> dict:
         m = self.m
         empresas = sorted(m["empresas"].values(), key=lambda e: -e[2])
-        return {
+        r = {
             "pago": round(m["pago"]), "empenhado": round(m["empenhado"]), "n": m["n"],
             "tipos": [round(v) for v in m["tipos"]], "intra": round(m["intra"]),
             "pessoas": len(m["pessoas"]), "empresas": len(m["empresas"]),
             "credores": [[nome_mais_comum(e[0]), e[1].most_common(1)[0][0], round(e[2]), e[3]] for e in empresas[:pb.MAIORES]],
         }
+        if self.tem_fonte:
+            # Como em São Paulo (pagamentos_sp.py): o pago por classe de fonte e [nome, CNPJ, pago com emenda federal ou
+            # estadual] dos fornecedores que mais receberam dinheiro de emenda.
+            r["fontes"] = [round(v) for v in self.fontes]
+            maiores = sorted(self.de_emenda.items(), key=lambda kv: -kv[1])[:pb.MAIORES]
+            r["deEmenda"] = [[nome_mais_comum(m["empresas"][raiz][0]), m["empresas"][raiz][1].most_common(1)[0][0], round(v)]
+                             for raiz, v in maiores]
+        return r
 
 
 def resumir(linhas) -> tuple[dict, dict]:
@@ -238,7 +281,7 @@ def completar_nomes(mun: dict) -> int:
     cache = json.loads(CACHE_CNPJ.read_text(encoding="utf-8")) if CACHE_CNPJ.exists() else {}
     faltou = 0
     for resumo in mun.values():
-        for credor in resumo["credores"]:
+        for credor in resumo["credores"] + resumo.get("deEmenda", []):
             if not credor[0]:
                 credor[0] = nome_do_cnpj(credor[1], cache) or f"CNPJ {formatar_cnpj(credor[1])}"
                 faltou += credor[0].startswith("CNPJ ")
@@ -286,7 +329,7 @@ def ler_municipio(s: Sessao, doc: int, painel: Painel, ano: int, nome: str, medi
     s.selecionar(doc, painel.campo_ano, [ano])
     s.selecionar(doc, painel.campo_ente, [nome])
     total: list[int] = []
-    resumo, fora = resumir(linha(v) for v in s.ler_tabela(doc, painel.dimensoes, medidas, total=total))
+    resumo, fora = resumir(linha(v) for v in s.ler_tabela(doc, painel.dimensoes + painel.dimensoes_fonte, medidas, total=total))
     if fora["linhas"] != total[0]:
         raise ErroQlik(f"{nome}: o Qlik disse {total[0]} linhas e vieram {fora['linhas']}")
     return resumo, fora
@@ -344,6 +387,8 @@ def rodar(uf: str, ano: int, so: list[str] | None, pausa: float) -> None:
     mun, sem_ibge = carregar(painel, ano, so, pausa, ibge_por_nome)
     if sem_ibge:
         print(f"  sem código do IBGE (ficaram de fora): {sem_ibge}")
+    if FONTES_VISTAS:
+        fr.imprimir(FONTES_VISTAS)
     gravar(uf, painel.fonte, ano, mun, so)
 
 
@@ -359,7 +404,7 @@ def gravar(uf: str, fonte: str, ano: int, mun: dict, so: list[str] | None) -> No
         antigo = json.loads(referencia.read_text(encoding="utf-8"))
         if antigo.get("ano") == ano:
             mun = {**antigo["mun"], **mun}
-    doc = {"fonte": fonte, "ano": ano, "uf": uf, "tipos": pb.TIPOS, "mun": dict(sorted(mun.items()))}
+    doc = {"fonte": fonte, "ano": ano, "uf": uf, "tipos": pb.TIPOS, **fr.rotulos(uf, mun), "mun": dict(sorted(mun.items()))}
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,136 @@
+name: Defesa e militares
+
+# Uma vez por mês, refaz o arquivo da página /defesa (`uv run defesa`) e abre um pull request em rascunho com a cópia de
+# referência (pipeline/referencia/defesa.json), para conferir os números antes de irem ao ar. A publicação diária só
+# copia essa cópia (dados.sh, --sem-baixar).
+#
+# Fontes: o orçamento da despesa (Portal da Transparência, 2016 até o último ano fechado), o relatório do Tesouro de
+# dezembro (SICONFI), a folha dos militares de um mês (três zips do Portal, ~56 MB, lidos e apagados: trazem nome e
+# CPF parcial; só ficam as somas) e o Banco Mundial. O comando já cuida das falhas: a parte que não baixa (o Portal
+# bloqueia quem baixa muito seguido, ou a fonte está fora do ar) fica com a da cópia versionada, e, se as contas não
+# fecharem, nada muda. O pull request diz quais partes ficaram com a cópia antiga.
+#
+# A soma de cada mês da folha (data/raw/defesa/folha-v3-AAAA-MM.json, sem dado de pessoa) fica no cache do Actions,
+# para não baixar de novo os zips de um mês já somado.
+#
+# Quando roda: dia 15 de cada mês. O Portal publica a folha com uns três meses de atraso; o relatório do Tesouro de
+# dezembro sai no fim de janeiro.
+on:
+  schedule:
+    - cron: "0 9 15 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: defesa
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # o branch do pull request
+  pull-requests: write   # abrir o pull request
+
+env:
+  RAMO: dados/defesa
+  # Só a main abre o pull request; em outro branch (teste), o resultado fica como artefato.
+  NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  defesa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Cache das somas da folha
+        uses: actions/cache@v4
+        with:
+          path: data/raw/defesa
+          key: defesa-folha-${{ github.run_id }}
+          restore-keys: defesa-folha-
+
+      # Sai com 1 quando as contas não fecham (e aí a cópia de referência não muda): o passo seguinte diz o que houve.
+      - name: Refazer
+        run: uv run --project pipeline defesa 2>&1 | tee "$RUNNER_TEMP/saida.log"
+
+      - name: Ver se mudou
+        id: mudou
+        if: always()
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          novo = json.load(open("pipeline/referencia/defesa.json", encoding="utf-8"))
+          velho = json.loads(subprocess.run(["git", "show", "HEAD:pipeline/referencia/defesa.json"],
+                                            capture_output=True, text=True, check=True).stdout)
+          for d in (novo, velho):
+              d.pop("gerado_em", None)   # muda sempre
+          print(f"mudou={'sim' if novo != velho else 'nao'}")
+          print(f"mes={novo['pessoas']['mes']}")
+          print(f"mes_antes={velho['pessoas']['mes']}")
+          # Quantas pessoas em cada grupo, antes e depois: um arquivo do Portal publicado pela metade aparece aqui.
+          linhas = ["| Pessoas | antes | depois | variação |", "| --- | ---: | ---: | ---: |"]
+          for nome, chave in (("na ativa", "ativa"), ("na reserva ou reformados", "reserva"), ("pensionistas", "pensionistas")):
+              a, d = velho["pessoas"][chave]["n"], novo["pessoas"][chave]["n"]
+              var = (d - a) / a * 100 if a else 0
+              marca = " ⚠️" if abs(var) > 5 else ""
+              linhas.append(f"| {nome} | {a:,} | {d:,} | {var:+.1f}%{marca} |".replace(",", "."))
+          open("/tmp/pessoas.md", "w").write("\n".join(linhas) + "\n")
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+      - name: Artefato do teste
+        if: always() && env.NA_MAIN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: defesa
+          path: |
+            pipeline/referencia/defesa.json
+            ${{ runner.temp }}/saida.log
+
+      # Um branch fixo, refeito a partir da main a cada execução: o pull request aberto é atualizado. Precisa de
+      # "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General); sem isso, o branch
+      # sobe e o aviso traz o link para abrir à mão.
+      - name: Pull request
+        if: env.NA_MAIN == 'true' && steps.mudou.outputs.mudou == 'sim'
+        env:
+          MES: ${{ steps.mudou.outputs.mes }}
+          MES_ANTES: ${{ steps.mudou.outputs.mes_antes }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMO"
+          git add pipeline/referencia/defesa.json
+          git commit -q -m "Defesa: dados de $(date -u +%d/%m/%Y) (folha de $MES)"
+          git push -f origin "$RAMO"
+          {
+            echo "Atualização automática (workflow \`defesa.yml\`) da página /defesa."
+            echo
+            echo "- folha dos militares: $MES_ANTES → $MES"
+            echo
+            cat /tmp/pessoas.md
+            echo
+            echo "⚠️: mais de 5% de diferença. Um arquivo do Portal publicado pela metade aparece assim; vale abrir a folha do mês antes do merge."
+            echo
+            echo '```'
+            grep -E "^[0-9]{4}: Defesa|^  (Tesouro|folha de|[0-9]{4}: )" "$RUNNER_TEMP/saida.log" || true
+            echo '```'
+            if grep -q "aviso:" "$RUNNER_TEMP/saida.log"; then
+              echo
+              echo "Partes que ficaram com a cópia antiga:"
+              echo
+              grep "aviso:" "$RUNNER_TEMP/saida.log" | sed 's/^ *aviso: /- /'
+            fi
+            echo
+            echo "Confira os números antes de marcar como pronto e fazer o merge."
+            echo
+            echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/corpo.md"
+          if [ "$(gh pr view "$RAMO" --json state -q .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMO" --body-file "$RUNNER_TEMP/corpo.md"
+            echo "::notice::Pull request atualizado: $(gh pr view "$RAMO" --json url -q .url)"
+          elif ! gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$RAMO" \
+                 --title "Defesa: dados do mês" --body-file "$RUNNER_TEMP/corpo.md"; then
+            echo "::warning::O Actions não pôde abrir o pull request (ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General). Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
+          fi

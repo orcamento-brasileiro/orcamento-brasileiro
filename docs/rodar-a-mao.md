@@ -346,6 +346,7 @@ Não precisa lembrar destes. Os que abrem um PR em rascunho só pedem para você
 | `bimestral.yml` | dias 1 e 31, e toda segunda | relatório bimestral (RREO) das prefeituras, no release `dados-siconfi` | nada |
 | `rgf-prefeituras.yml` | toda segunda de março a julho; dia 1 nos outros meses | dívida e gasto com pessoal das prefeituras, no release `dados-siconfi` | nada |
 | `contratos.yml` | toda segunda de janeiro a abril | contratos do PNCP do último ano fechado; envia os Parquet ao bucket | conferir e mesclar o PR |
+| `defesa.yml` | dia 15 | /defesa: orçamento, relatório do Tesouro, folha dos militares do último mês publicado e Banco Mundial | conferir e mesclar o PR |
 | `supersalarios.yml` | dia 20 | juízes e promotores acima do teto (DadosJusBr) | conferir e mesclar o PR |
 | `supersalarios-legislativo.yml` | dia 22 | Câmara, Senado e TCU acima do teto | conferir e mesclar o PR |
 | `supersalarios-municipios.yml` | dia 23 | prefeituras da Paraíba acima do teto (TCE-PB) | conferir e mesclar o PR |

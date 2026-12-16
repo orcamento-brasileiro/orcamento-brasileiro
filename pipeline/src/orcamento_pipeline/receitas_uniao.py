@@ -461,6 +461,12 @@ def gerar(forcar: bool) -> dict:
     }
 
 
+def anos_faltando(doc: dict, referencia: dict) -> list[int]:
+    """Os anos da cópia de referência que não saíram desta vez (um zip que não baixou e não estava no cache)."""
+    novos = {a["ano"] for a in doc["anos"]}
+    return sorted(a["ano"] for a in referencia.get("anos", []) if a["ano"] not in novos)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--forcar", action="store_true", help="baixar de novo todos os anos")
@@ -475,6 +481,10 @@ def main() -> None:
     doc = gerar(args.forcar)
     if not doc["anos"]:
         raise SystemExit("nenhum ano baixado")
+    # Na publicação diária, um ano que falhou não pode sumir do site: sai com erro, e o dados.sh põe no ar a última
+    # versão boa (a que está no ar ou a cópia de referência).
+    if REFERENCIA.exists() and (faltam := anos_faltando(doc, json.loads(REFERENCIA.read_text(encoding="utf-8")))):
+        raise SystemExit(f"faltam anos que a cópia de referência tem: {', '.join(map(str, faltam))}")
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for alvo in (SAIDA, REFERENCIA):
         alvo.write_text(texto, encoding="utf-8")

@@ -103,7 +103,9 @@ fila_independente() {
   # que dizem às páginas qual versão está no ar.
   pipe pode-falhar "Explorador de emendas" explorador-emendas --sem-baixar
   pipe pode-falhar "Mapa das emendas" emendas-mapa --sem-baixar
-  pipe pode-falhar "Receitas da União" receitas-uniao --sem-baixar
+  # Receitas da União (/receitas): um zip por ano do Portal da Transparência (~25 MB no total, no cache de data/raw); o
+  # ano corrente e o anterior são baixados de novo a cada 7 dias. Se um ano não baixar, usa a última versão boa.
+  pipe_ref "Receitas da União" pipeline/referencia/receitas-uniao.json site/public/data/receitas/uniao.json receitas-uniao
   # As contas fecham? (/contas): resultado primário e nominal (Banco Central) e despesas obrigatórias e
   # discricionárias (Resultado do Tesouro). Se o download falhar, usa pipeline/referencia/contas-federal.json.
   pipe pode-falhar "Contas federais" contas-federal

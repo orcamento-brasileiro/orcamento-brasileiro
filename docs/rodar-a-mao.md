@@ -18,7 +18,6 @@ Todos os comandos rodam da raiz do repositório.
 | [Acima do teto: Executivo federal](#acima-do-teto-executivo-federal) | todo mês | `uv run --project pipeline supersalarios-federal` |
 | [Dívida ativa da União](#dívida-ativa-da-união) | a cada 3 meses | `uv run --project pipeline divida-ativa` |
 | [Benefícios fiscais por empresa](#benefícios-fiscais-por-empresa) | a cada 6 meses | `uv run --project pipeline beneficios-fiscais` |
-| [Receitas da União](#receitas-da-união) | sem data definida | `uv run --project pipeline receitas-uniao` |
 | [Pagamentos das prefeituras](#pagamentos-das-prefeituras-12-estados) | uma vez por ano | `uv run --project pipeline pagamentos --uf XX` |
 | [Bolsa Família e BPC](#bolsa-família-e-bpc) | uma vez por ano | `uv run --project pipeline federal 2025 --beneficios ~/Downloads` |
 | [Folha estadual do PR e de SC](#folha-estadual-do-pr-e-de-sc) | uma vez por ano | `uv run --project pipeline estado-pr 2025` e `estado-sc 2025` |
@@ -84,17 +83,6 @@ uv run --project pipeline beneficios-fiscais
 - **Cuidados:** grava dois Parquet em `data/publico/`, que a página `/impostos/empresas` lê do bucket.
 - **Depois:** commit de `pipeline/referencia/beneficios-fiscais.json` e [enviar ao bucket](#enviar-ao-bucket-espelho)
   (pede o OK do Guilherme).
-
-## Receitas da União
-
-```bash
-uv run --project pipeline receitas-uniao
-```
-
-- **O que baixa:** o arquivo "Receitas" do Portal da Transparência, um zip por ano (~25 MB no total). Só baixa o que
-  falta; `--forcar` baixa tudo de novo.
-- **Quando:** não tem data definida. O ano em andamento fica parado na última carga até alguém rodar.
-- **Depois:** commit de `pipeline/referencia/receitas-uniao.json`.
 
 ## Pagamentos das prefeituras (12 estados)
 
@@ -295,7 +283,8 @@ Algumas fontes rodam todo dia na publicação, mas, se falharem, o site usa uma 
 rodando o comando no computador e fazendo commit.
 
 - Estes comandos já regravam a própria cópia ao rodar: `divida-federal`, `contas-federal`, `ideb`, `escolas`,
-  `matriculas`, `saneamento`, `previdencia`, `gasto-federal 2025`, `saude`, `seguranca`, `populacao`.
+  `matriculas`, `saneamento`, `previdencia`, `gasto-federal 2025`, `saude`, `seguranca`, `populacao`,
+  `receitas-uniao`.
 - Estes não regravam: CAPAG, emendas, imposto de renda por cidade e gasto de MG. Depois de rodar `capag`, `emendas`,
   `irpf` ou `estado-mg 2025`, copie o resultado à mão:
 

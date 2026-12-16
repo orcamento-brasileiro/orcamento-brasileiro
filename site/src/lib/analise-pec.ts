@@ -161,6 +161,26 @@ export const PEC = {
     de100: r.precatorios.parte_pct,
   },
 
+  pessoal: {
+    ipca: num(r.pessoal_2027.ipca_pct, 2),
+    de100: num(100 + r.pessoal_2027.ipca_pct, 2),
+    acima: r.pessoal_2027.acima_total >= 1000 ? bi(r.pessoal_2027.acima_total / 1000, 2) : `R$ ${num(r.pessoal_2027.acima_total, 0)} milhões`,
+    acimaN: r.pessoal_2027.acima_n,
+    /** Em R$ bilhões, sem o "R$" e o "bilhões" em cada casa (vão no título da tabela): 2 casas abaixo de 10. */
+    poderes: r.pessoal_2027.poderes.map((x) => {
+      const n = (mi: number) => num(mi / 1000, Math.abs(mi) < 10000 ? 2 : 1);
+      return {
+        nome: x.nome,
+        loa: n(x.loa_2026),
+        ploa: n(x.ploa_2027),
+        teto: n(x.teto),
+        dif: `${x.acima > 0 ? "+" : "−"}${n(Math.abs(x.acima))}`,
+        acima: x.acima > 0,
+      };
+    }),
+    fonte: r.pessoal_2027.fonte,
+  },
+
   pentes: r.pentes_finos,
   juros: r.juros_2027_bi >= 1000 ? `R$ ${num(r.juros_2027_bi / 1000, 2)} trilhão` : bi(r.juros_2027_bi, 0),
   fontes: r.fontes,

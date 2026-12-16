@@ -206,7 +206,7 @@ Ordem: primeiro o que mais aparece no site e mais fica para trás. Cada item é 
 | 1 | **Explorador e mapa das emendas** (`explorador-emendas` + `emendas-mapa`) | Actions, `emendas-explorador.yml`: `emendas` (baixa o zip da CGU), `explorador-emendas`, `emendas-mapa --sem-fotos` (fotos novas só quando aparecer autor novo); Parquet e pasta versionada para `explorador/` no B2, limpeza do cache, PR com os dois resumos | semanal (segunda) | /emendas, /emendas/mapa e a página de cada político leem do bucket; a CGU muda todo dia e o explorador está parado desde 01/12. Tudo já roda no GitHub (o zip é baixado lá todo dia) |
 | 2 | **Receitas da União** (`receitas-uniao`) | publicação diária: trocar `--sem-baixar` por `pipe_ref` com a cópia de referência (o comando já rebaixa o ano corrente a cada 7 dias) | diário | /receitas fica com o ano corrente parado; é a mudança menor de todas |
 | 3 | **Ano fechado automático** no `dados.sh` (`estado-pb`, `estado-mg`, `gasto-federal`, `fluxo`, `federal`) e nos `ANO = 2025` de `caminho_impostos.py`, `saiu_voltou.py` e `pagamentos.py` | uma variável `ANO_FECHADO` (o ano anterior a partir de março, quando as fontes já fecharam; antes disso, dois anos atrás), com a cópia de referência se o ano novo ainda não tiver dado | — | sem isso, em 2027 as páginas de cidade continuam em 2025 para sempre |
-| 4 | **Folha municipal** (salário do prefeito e dos vereadores) | timer na caixa, dia 10: `folha-municipal coletar` **só com os robôs que não resolvem captcha** (lista explícita), sobe `data/folha-municipal/` para o B2 numa pasta por coleta; workflow no GitHub roda `folha-municipal publicar` + `folha-municipal-site` e abre o PR com `espelho.json` e `site.json` | mensal | a seção aparece em toda página de cidade; hoje a coleta é à mão no dia 10. A caixa tem IP do Brasil (portais que recusam o exterior) |
+| 4 | **Folha municipal** (salário do prefeito e dos vereadores) | timer na caixa, dia 10: `folha-municipal coletar` com **todos os robôs**, mas sem as chaves do CapSolver e do Bright Data no ambiente (o órgão que precisa de captcha falha e fica com a última coleta), sobe `data/folha-municipal/` para o B2 numa pasta por coleta; workflow no GitHub roda `folha-municipal publicar` + `folha-municipal-site` e abre o PR com `espelho.json` e `site.json` | mensal | a seção aparece em toda página de cidade; hoje a coleta é à mão no dia 10. A caixa tem IP do Brasil (portais que recusam o exterior) |
 | 5 | **Defesa** (`defesa`) | Actions, `defesa.yml`: três zips do Portal por mês (o bloqueio é para download em série; três por mês passam), `--sem-folha` se o Portal recusar; PR com `defesa.json` | mensal (dia 15) | /defesa mostra a folha de um mês fixo |
 | 6 | **Acima do teto no Executivo federal** (`supersalarios-federal`) | Actions no molde do `supersalarios.yml` (cache no release), em três dias seguidos (12, 13 e 14): cada rodada baixa os meses que faltam e **para quando o Portal pede captcha**, sem tentar resolver; a do dia 14 abre o PR | mensal | é a única dos "acima do teto" que não roda sozinha |
 | 7 | **BNDES** (`bndes`) | caixa, dia 20: baixa BNDES e o cadastro de CNPJ, lê e apaga; sobe os agregados (sem pessoa física) para o release `dados-bndes`; workflow monta e abre o PR | mensal | /bndes e a seção da cidade; a Receita recusa o GitHub |
@@ -225,8 +225,8 @@ Fica de fora, com o motivo:
   Portal da Transparência (chave gratuita por e-mail), que tem as somas por município; se der, vira item do Actions.
 - **FINBRA antigo** (`finbra`): captcha; só serve para refazer anos antigos.
 - **Pagamentos de MG**: verificação anti-robô no site do TCE-MG; o Guilherme baixa no navegador uma vez por ano.
-- **Robôs de folha municipal que resolvem captcha** (CapSolver, Bright Data, leitura da imagem): não entram no
-  automático. Os órgãos deles ficam com a última coleta.
+- **Captcha na folha municipal**: os robôs rodam todos, mas o job automático não tem as chaves dos resolvedores;
+  os órgãos que pedem captcha ficam com a última coleta feita à mão.
 - **Políticos, parte do TSE** (`politicos --tse`): não é periódico, mas é urgente (ver "Pontos de atenção").
 - **`rodovias`, `fns`, `defesa-manual.json`**: dados que não mudam mais.
 - **As análises** (`analise-*`): são estudos com data e ano fixos de propósito; refazer é decisão editorial, não carga.
@@ -234,12 +234,9 @@ Fica de fora, com o motivo:
 
 ## Pontos de atenção
 
-- **Captcha nos robôs de folha municipal.** A regra é não resolver nem contornar captcha, mas até 15 robôs de
-  `folha_municipal/robos/` chamam um resolvedor (CapSolver, Bright Data ou a leitura da imagem em `_captcha_glyphs.py`):
-  `ipm` (e `ipm_brightdata.py`), `centi`, `cecam`, `sonner`, `embu`, `indaiatuba`, `ribeiraopreto`, `portalfacil`,
-  `transparenciamunicipal`, `abase`, e, com uma menção só (a conferir), `campinas`, `curitiba`, `epublica`, `saoluis`
-  e `softcam`. O `docs/folha-municipal.md` e o `docs/rodar-a-mao.md` mandam usar o CapSolver. Este plano
-  deixa esses robôs fora do automático; o que fazer com eles no uso à mão é decisão do Guilherme.
+- **Captcha na folha municipal.** Alguns robôs usam CapSolver ou Bright Data quando o portal pede captcha. No
+  automático, todos os robôs rodam, mas sem essas chaves: nenhum captcha é resolvido por job, e o órgão fica com a
+  última coleta. A coleta à mão continua como hoje.
 - **Eleição de 2026.** O `politicos --tse` lê só 2018 e 2022 e a legislatura 57. Em fevereiro de 2027 começa a 58, e os
   governadores eleitos tomam posse em janeiro: /politicos e as fotos do mapa das emendas ficam errados se o código
   não mudar antes.

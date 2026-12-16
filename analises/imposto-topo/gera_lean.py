@@ -1,17 +1,14 @@
-"""Escreve os dados de QuemFinancia.lean (o bloco entre as linhas "DADOS"); as contas ficam à mão.
+"""Escreve os dados de QuemFinancia.lean (o bloco entre as linhas "DADOS") e confere os teoremas.
 
-Uso, da raiz do repositório:
+Uso, da raiz do repositório, depois de `uv run analise-imposto-topo`:
 
-    python3 -I analises/quem-financia/gera_dados.py arrecadacao-estado.csv
+    python3 -I analises/imposto-topo/gera_lean.py
+    cd analises/imposto-topo && lean QuemFinancia.lean   # Lean 4.37, sem Mathlib
 
-- `pof-2024-2025.json`: as famílias por faixa de renda (IBGE, POF 2024-2025), gerado por `pof_2024_2025.py`;
-- `arrecadacao-estado.csv`: dados abertos da Receita, https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv
-  (só para repartir o imposto de renda retido na fonte de 2025 entre salários, aplicações e remessas);
-- o resto já está no repositório: `pipeline/referencia/caminho-impostos.json` (impostos de 2025 e o
-  caminho entre os governos) e `analises/imposto-topo/resultados.json` (as faixas da Receita).
+Lê os mesmos insumos do comando (`insumos.json`: a POF 2024-2025, o caminho dos impostos de 2025 e o imposto
+retido na fonte) e as faixas da Receita de `resultados.json`. As contas do Lean são escritas à mão; este script
+confere que cada número dos teoremas é o mesmo que o comando gravou em `resultados.json` ("quem_financia").
 """
-import csv
-import io
 import json
 import pathlib
 import re
@@ -20,25 +17,11 @@ from fractions import Fraction as Fr
 
 AQUI = pathlib.Path(__file__).resolve().parent
 W = AQUI.parent.parent
-CSV = sys.argv[1]
-cam = json.load(open(W / "pipeline/referencia/caminho-impostos.json"))
-topo = json.load(open(W / "analises/imposto-topo/resultados.json"))
-pof = json.load(open(AQUI / "pof-2024-2025.json"))
+ins = json.load(open(AQUI / "insumos.json"))
+topo = json.load(open(AQUI / "resultados.json"))
+cam, pof, arr = ins["caminho"], ins["pof"], ins["retido_fonte_2025"]
 
 
-def retido_2025(caminho):
-    """Soma de 2025 do imposto de renda retido na fonte, por tipo (R$ bilhões, uma casa)."""
-    t = open(caminho, "rb").read().decode("latin1")
-    linhas = list(csv.reader(io.StringIO(t), delimiter=";"))
-    cab = linhas[0]
-    col = {k: cab.index(f"IRRF - {n}") for k, n in (("trabalho", "RENDIMENTOS DO TRABALHO"),
-           ("capital", "RENDIMENTOS DO CAPITAL"), ("remessas", "REMESSAS P/ EXTERIOR"), ("outros", "OUTROS RENDIMENTOS"))}
-    ano = [x for x in linhas[1:] if x and x[0] == "2025"]
-    assert len({x[1] for x in ano}) == 12, "faltam meses de 2025"
-    return {k: round(sum(float((x[i] or "0").replace(",", ".")) for x in ano) / 1e9, 1) for k, i in col.items()}
-
-
-arr = retido_2025(CSV)
 
 
 def q(x):
@@ -153,7 +136,29 @@ w("/-- Os repasses entre governos em 2025 (R$ bilhões): de, para, qual e quanto
 bloco = "\n".join(L)
 alvo = AQUI / "QuemFinancia.lean"
 lean = alvo.read_text()
-ini, fim = "-- DADOS: início (gerado por gera_dados.py; não editar à mão)\n", "\n-- DADOS: fim\n"
+ini, fim = "-- DADOS: início (gerado por gera_lean.py; não editar à mão)\n", "\n-- DADOS: fim\n"
 a, b = lean.index(ini) + len(ini), lean.index(fim)
 alvo.write_text(lean[:a] + bloco + lean[b:])
-print("ok:", len(P), "pedaços; retido 2025:", arr)
+print("dados ok:", len(P), "pedaços; retido 2025:", arr)
+
+# Confere os teoremas contra resultados.json.
+qf = topo["quem_financia"]
+n = lambda x: f"{x:g}"
+tupla = lambda r: f"({n(r['base'])}, {n(r['meio'])}, {n(r['alto'])}, {n(r['royalties'])})"
+esperado = [
+    f"familias100 = ({n(qf['familias']['base'])}, {n(qf['familias']['meio'])}, {n(qf['familias']['alto'])})",
+    f"resumo .dono todos = {tupla(qf['casos']['dono']['total'])}",
+    f"resumo .preco todos = {tupla(qf['casos']['preco']['total'])}",
+    f"resumo .dono todos .mesmaFaixa = {tupla(qf['sem_moradia']['dono'])}",
+    f"resumo .preco todos .mesmaFaixa = {tupla(qf['sem_moradia']['preco'])}",
+    f"vezes .dono = {qf['casos']['dono']['vezes']} ∧ vezes .preco = {qf['casos']['preco']['vezes']}",
+    *(f"(porFaixa .{c} todos).map (r100 · (soma todos)) = [{', '.join(n(x) for x in qf['casos'][c]['faixas'])}]"
+      for c in ("dono", "preco")),
+    *(f"resumo .{c} final.{dict(uniao="u", estados="e", prefeituras="m")[g]} = {tupla(qf['casos'][c][g])}" for c in ("dono", "preco")
+      for g in ("uniao", "estados", "prefeituras")),
+]
+texto = re.sub(r"\s+", " ", alvo.read_text())
+faltam = [e for e in esperado if e not in texto]
+if faltam:
+    sys.exit("os teoremas não batem com resultados.json:\n  " + "\n  ".join(faltam))
+print("teoremas ok:", len(esperado), "números iguais aos de resultados.json")

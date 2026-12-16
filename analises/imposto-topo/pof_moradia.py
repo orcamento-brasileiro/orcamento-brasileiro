@@ -1,6 +1,6 @@
 """Em que faixa de renda de família mora quem tem cada renda (POF 2024-2025, microdados).
 
-    python3 -I analises/quem-financia/pof_moradia.py Dados_20261127.zip
+    python3 -I analises/imposto-topo/pof_moradia.py Dados_20261127.zip
 
 O zip são os microdados da POF 2024-2025 (144 MB), em
 https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/
@@ -28,7 +28,7 @@ LIMITES = [0, 2, 3, 6, 10, 15, 25]
 CERTO_NO_TOPO = 30  # salários mínimos
 
 pof = json.load(open(JSON))
-receita = json.load(open(AQUI.parent / "imposto-topo" / "resultados.json"))["faixas"]
+receita = json.load(open(AQUI / "resultados.json"))["faixas"]
 
 
 def linhas(z, nome):

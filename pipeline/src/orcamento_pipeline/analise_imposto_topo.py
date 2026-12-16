@@ -2,6 +2,7 @@
 
     uv run analise-imposto-topo              # baixa a planilha da Receita (19 MB) e roda
     uv run analise-imposto-topo --sem-baixar # roda com os insumos guardados no repositório, sem rede
+    uv run analise-imposto-topo --publicar   # envia todas as fontes, insumos e resultados ao espelho (chave do B2)
 
 Fonte: Receita Federal, "Grandes Números do IRPF 2025, ano-calendário 2024, Tabelas" (as declarações de imposto de
 renda entregues em 2025, sobre o ano de 2024), em
@@ -14,9 +15,14 @@ Tabelas usadas, somando formulário e estado:
     16  por ocupação principal (médico, advogado, juiz…)
     3   por sexo
 
-Duas contas da página vêm do estudo da POF do IBGE (2017–2018) feito com a formalização das leis em Lean
-(docs/analises-lean, estudo 4): o imposto no consumo da faixa de renda mais alta da POF e o total da família mais
-pobre. Ficam em `POF`, abaixo, com a origem.
+As famílias vêm da POF 2024-2025 do IBGE (analises/imposto-topo/pof-2024-2025.json, gerado por pof_2024_2025.py e
+pof_moradia.py a partir das tabelas e dos microdados): o imposto no consumo da faixa de renda mais alta, o total da
+família mais pobre e a conta "quem financia o Estado" (quem_financia.py), que reparte os impostos de 2025
+(pipeline/referencia/caminho-impostos.json) entre as faixas de renda. Essa conta também está provada em Lean
+(analises/imposto-topo/QuemFinancia.lean).
+
+No espelho, as fontes originais (planilhas e microdados) ficam em analises/imposto-topo/<versão>/fontes/, com os
+insumos e os resultados; o repositório aponta a versão em analises/imposto-topo/espelho.json.
 
 Saída: data/analises/imposto-topo/{insumos,resultados}.json, com cópia em analises/imposto-topo/. O README da
 análise explica cada conta.
@@ -25,19 +31,36 @@ análise explica cada conta.
 from __future__ import annotations
 
 import argparse
+import csv
 import io
 import json
+import pathlib
+import shutil
+import subprocess
+import tempfile
 import time
 import urllib.error
 import zipfile
 from datetime import date
+from fractions import Fraction
 
 from . import cidades as c
+from . import quem_financia
 from .divida_federal import _get
 
 PASTA = c.RAIZ / "data" / "analises" / "imposto-topo"
 COPIA = c.RAIZ / "analises" / "imposto-topo"
 CRU = c.RAIZ / "data" / "raw" / "receita-federal" / "grandes-numeros-irpf-2025-ac2024.xlsx"
+CRU_ARRECADACAO = c.RAIZ / "data" / "raw" / "receita-federal" / "arrecadacao-estado.csv"
+URL_ARRECADACAO = "https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv"
+POF_JSON = COPIA / "pof-2024-2025.json"
+CAMINHO = c.RAIZ / "pipeline" / "referencia" / "caminho-impostos.json"
+# Todas as fontes, como vieram, para o espelho (a POF e o estudo das famílias são baixados à mão; ver o README).
+FONTES = [CRU, CRU_ARRECADACAO, CAMINHO, *sorted((c.RAIZ / "data" / "raw" / "ibge" / "pof-2024-2025").glob("*")),
+          c.RAIZ / "data" / "raw" / "analises-lean" / "Familias.lean"]
+BUCKET = "orcamento-brasileiro-dados"
+ESPELHO = f"https://dados.orcamentobrasileiro.com.br/file/{BUCKET}"
+PREFIXO = "analises/imposto-topo"
 INSUMOS = "insumos.json"
 RESULTADOS = "resultados.json"
 
@@ -66,12 +89,6 @@ COLUNAS = {
     "heranca": "rend_isentos_transf_heranca",
     "imposto": "imposto_devido_total",
     "inss": "deducao_previd_oficial",
-}
-POF = {
-    "fonte": "IBGE, POF 2017–2018, microdados; docs/analises-lean, estudo 4 (Analises/Grupos.lean)",
-    "consumo_faixa_de_cima": 6.7,   # % da renda em imposto no consumo, famílias acima de R$ 23.850 por mês
-    "renda_faixa_de_cima": 42003,   # renda média por mês dessas famílias, em reais de 2018
-    "total_mais_pobre": 19.9,       # % da renda em imposto (consumo + diretos), famílias até R$ 1.908 por mês
 }
 # Imposto que a empresa pagou sobre o lucro antes de distribuí-lo, em dois cenários: a Receita não publica por faixa.
 EMPRESA = {"baixo": 0.15, "maximo": 0.34}
@@ -141,7 +158,38 @@ def baixar() -> dict:
         "natureza": _somar(wb["Tab15"], 2),
         "ocupacao": _somar(wb["Tab16"], 1),
         "sexo": _somar(wb["Tab3"], 0),
-        "pof": POF,
+        "retido_fonte_2025": retido_2025(),
+        "pof": json.loads(POF_JSON.read_text()),
+        "caminho": json.loads(CAMINHO.read_text()),
+    }
+
+
+def retido_2025() -> dict[str, float]:
+    """Imposto de renda retido na fonte em 2025, por tipo (R$ bilhões): reparte o retido do caminho dos impostos."""
+    if not CRU_ARRECADACAO.exists():
+        print("baixando a arrecadação por estado da Receita", flush=True)
+        CRU_ARRECADACAO.write_bytes(_get(URL_ARRECADACAO, timeout=300))
+    linhas = list(csv.reader(io.StringIO(CRU_ARRECADACAO.read_bytes().decode("latin1")), delimiter=";"))
+    cab = linhas[0]
+    col = {k: cab.index(f"IRRF - {n}") for k, n in (("trabalho", "RENDIMENTOS DO TRABALHO"),
+           ("capital", "RENDIMENTOS DO CAPITAL"), ("remessas", "REMESSAS P/ EXTERIOR"), ("outros", "OUTROS RENDIMENTOS"))}
+    ano = [x for x in linhas[1:] if x and x[0] == "2025"]
+    assert len({x[1] for x in ano}) == 12, "faltam meses de 2025 na arrecadação da Receita"
+    return {k: round(sum(float((x[i] or "0").replace(",", ".")) for x in ano) / 1e9, 1) for k, i in col.items()}
+
+
+def pof_resumo(pof: dict) -> dict:
+    """A família mais pobre e a de cima na POF: imposto em % da renda (consumo = 132 gastos × carga de hoje)."""
+    consumo = [sum(float(Fraction(g["hoje"])) * g["valores"][i] for g in pof["gastos"]) for i in range(7)]
+    r, sm = pof["renda"], pof["salario_minimo"]
+    return {
+        "fonte": pof["fonte"],
+        "salario_minimo": sm,
+        "consumo_faixa_de_cima": round(100 * consumo[6] / r[6], 1),
+        "renda_faixa_de_cima": round(r[6]),
+        "de_faixa_de_cima": 25 * sm,
+        "total_mais_pobre": round(100 * (consumo[0] + pof["impostos_diretos"][0] + pof["contribuicoes"][0]) / r[0], 1),
+        "ate_mais_pobre": 2 * sm,
     }
 
 
@@ -247,7 +295,7 @@ def analisar(ins: dict) -> dict:
     natureza = sorted(ins["natureza"].items(), key=lambda x: -x[1]["declarantes"])
 
     total = {k: sum(fx[n][k] for n, _, _ in FAIXAS) for k in COLUNAS}
-    pof = ins["pof"]
+    pof = pof_resumo(ins["pof"])
     return {
         "ano": ins["ano"],
         "insumos_baixados_em": ins["baixado_em"],
@@ -268,13 +316,49 @@ def analisar(ins: dict) -> dict:
             "topo_empresa_15": _r(topo["empresa_15"] + pof["consumo_faixa_de_cima"] / 100),
             "topo_empresa_34": _r(topo["empresa_34"] + pof["consumo_faixa_de_cima"] / 100),
         },
+        "quem_financia": quem_financia.calcular(ins["pof"], faixas, ins["caminho"], ins["retido_fonte_2025"]),
     }
+
+
+def versao() -> str:
+    """Versão = conteúdo das fontes e dos insumos: dados novos vão para outra pasta no espelho."""
+    from .fichas_emendas import versao as sha
+    return sha(*FONTES, COPIA / INSUMOS)
+
+
+def publicar() -> None:
+    """Envia fontes, insumos, resultados e a conta em Lean para analises/imposto-topo/<versão>/ e grava o ponteiro."""
+    faltam = [str(f.relative_to(c.RAIZ)) for f in FONTES if not f.exists()]
+    if faltam:
+        raise SystemExit(f"faltam fontes para publicar: {faltam}")
+    v = versao()
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = pathlib.Path(tmp)
+        (pasta / "fontes").mkdir()
+        for f in FONTES:
+            destino = pasta / "fontes" / (f"pof-2024-2025/{f.name}" if f.parent.name == "pof-2024-2025" else f.name)
+            destino.parent.mkdir(exist_ok=True)
+            shutil.copyfile(f, destino)
+        for n in (INSUMOS, RESULTADOS, "pof-2024-2025.json", "QuemFinancia.lean"):
+            shutil.copyfile(COPIA / n, pasta / n)
+        comando = ["b2"] if shutil.which("b2") else ["uvx", "--from", "b2", "b2"]
+        subprocess.run(comando + ["sync", "--compare-versions", "size", "--exclude-regex", r"\.DS_Store$",
+                                  str(pasta), f"b2://{BUCKET}/{PREFIXO}/{v}"], check=True)
+        arquivos = sorted(str(p.relative_to(pasta)) for p in pasta.rglob("*") if p.is_file())
+        tamanhos = {a: (pasta / a).stat().st_size for a in arquivos}
+    (COPIA / "espelho.json").write_text(json.dumps({"versao": v, "base": f"{ESPELHO}/{PREFIXO}/{v}",
+                                                    "arquivos": tamanhos}, ensure_ascii=False, indent=1) + "\n")
+    print(f"publicado em {ESPELHO}/{PREFIXO}/{v}/ ; ponteiro em analises/imposto-topo/espelho.json (vai no commit)")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sem-baixar", action="store_true", help="usa os insumos guardados em analises/imposto-topo")
+    ap.add_argument("--publicar", action="store_true", help="só envia fontes, insumos e resultados ao espelho")
     a = ap.parse_args()
+    if a.publicar:
+        publicar()
+        return
     PASTA.mkdir(parents=True, exist_ok=True)
     COPIA.mkdir(parents=True, exist_ok=True)
     insumos = json.loads((COPIA / INSUMOS).read_text()) if a.sem_baixar else baixar()

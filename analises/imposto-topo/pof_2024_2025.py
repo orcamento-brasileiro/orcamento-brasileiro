@@ -3,7 +3,7 @@
 # ///
 """Tira das tabelas da POF 2024-2025 (IBGE) o que a conta usa e grava pof-2024-2025.json.
 
-    uv run --script analises/quem-financia/pof_2024_2025.py Despesas.zip Rendimentos.zip docs/analises-lean/Analises/Familias.lean
+    uv run --script analises/imposto-topo/pof_2024_2025.py Despesas.zip Rendimentos.zip docs/analises-lean/Analises/Familias.lean
 
 Os dois zip são os "Primeiros Resultados" da POF 2024-2025, em
 https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Primeiros_Resultados/xlsx/
@@ -63,13 +63,16 @@ for (novo, _), (velho, _) in zip(novos, gastos):
     a, b = simples(novo), simples(re.sub(r"^[\d.]+ ", "", velho))
     assert a[:6] in b or b[:6] in a, (velho, novo)
 
+antes = json.load(open(SAIDA)) if SAIDA.exists() else {}
 json.dump({
     "fonte": "IBGE, POF 2024-2025, Primeiros Resultados, tabelas 1.1.1, 1.1.7 e 2.1.1 (Brasil)",
+    "salario_minimo": 1518,
     "faixas_reais": [0, 3036, 4554, 9108, 15180, 22770, 37950],
     "familias": linha(desp, "Número de famílias"),
     "renda": linha(rend, "Rendimento total e variação patrimonial"),
     "impostos_diretos": linha(desp, "Impostos"),
     "contribuicoes": linha(desp, "Contribuições trabalhistas"),
     "gastos": [{"nome": velho, "hoje": h.replace(" ", ""), "valores": v} for (_, v), (velho, h) in zip(novos, gastos)],
+    **({"moradia": antes["moradia"]} if "moradia" in antes else {}),  # de pof_moradia.py
 }, open(SAIDA, "w"), ensure_ascii=False, indent=1)
 print("ok:", SAIDA.name, "132 gastos casados")

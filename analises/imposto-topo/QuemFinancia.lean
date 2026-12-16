@@ -4,19 +4,23 @@
 De cada R$ 100 que os governos arrecadaram em 2025, quanto saiu de cada faixa de renda das famílias,
 e quanto disso chega à União, aos estados e às prefeituras, que pagam a saúde e a educação.
 
-**Os dados** (entre as linhas "DADOS") são gerados por `gera_dados.py` a partir de três fontes; as
-contas são escritas à mão. Confira com `lean QuemFinancia.lean` (Lean 4.37, sem Mathlib, nenhum `sorry`).
+**Os dados** (entre as linhas "DADOS") são gerados por `gera_lean.py` a partir dos insumos do comando
+`uv run analise-imposto-topo` (`insumos.json` e as faixas da Receita em `resultados.json`); as contas são
+escritas à mão. A mesma conta, em Python, está em `pipeline/src/orcamento_pipeline/quem_financia.py`, e
+`gera_lean.py` confere que os números dos teoremas são os de `resultados.json`. Confira com
+`lean QuemFinancia.lean` (Lean 4.37, sem Mathlib, nenhum `sorry`).
 
 - **Quanto entrou de cada imposto em 2025** e o caminho entre os governos:
   `pipeline/referencia/caminho-impostos.json` (Tesouro, RTN; SICONFI). O imposto de renda retido na
   fonte é repartido entre salários, aplicações e remessas com a arrecadação de 2025 da Receita
   (dados abertos `arrecadacao-estado.csv`).
-- **As famílias por faixa de renda:** IBGE, POF 2024-2025 (tabelas 1.1.1, 1.1.7 e 2.1.1, em
-  `pof-2024-2025.json`): número de famílias, renda, contribuições ao INSS e o imposto no preço do que
-  cada família compra (os 132 gastos vezes a carga de hoje de cada um, a mesma do estudo das famílias,
-  `Analises/Familias.lean` em `docs/analises-lean`).
+- **As famílias por faixa de renda:** IBGE, POF 2024-2025 (tabelas 1.1.1, 1.1.7 e 2.1.1 e os
+  microdados, em `pof-2024-2025.json`): número de famílias, renda, contribuições ao INSS, o imposto no
+  preço do que cada família compra (os 132 gastos vezes a carga de hoje de cada um, a mesma do estudo
+  das famílias, `Analises/Familias.lean` em `docs/analises-lean`) e onde moram as pessoas de cada faixa
+  de renda (`pof_moradia.py`).
 - **Quem declara imposto de renda:** Receita, Grandes Números do IRPF 2025 (ano 2024), as faixas de
-  `analises/imposto-topo/resultados.json`: renda, imposto de renda, aplicações e lucro de empresa.
+  `resultados.json`: renda, imposto de renda, aplicações e lucro de empresa.
 
 **A conta.** Cada imposto é repartido entre as 7 faixas da POF por uma "chave":
 
@@ -50,7 +54,7 @@ def partes (l : List Rat) : List Rat := let s := soma l; l.map (· / s)
 
 /-! ## Os dados -/
 
--- DADOS: início (gerado por gera_dados.py; não editar à mão)
+-- DADOS: início (gerado por gera_lean.py; não editar à mão)
 /-- As 7 faixas da POF, em salários mínimos de 2025 (R$ 1.518): até 2, 2 a 3, 3 a 6, 6 a 10, 10 a 15,
 15 a 25, mais de 25. -/
 def limites : List Rat := [0, 2, 3, 6, 10, 15, 25]

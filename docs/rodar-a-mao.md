@@ -330,9 +330,13 @@ Não precisa lembrar destes. Os que abrem um PR em rascunho só pedem para você
 | `supersalarios-legislativo.yml` | dia 22 | Câmara, Senado e TCU acima do teto | conferir e mesclar o PR |
 | `supersalarios-municipios.yml` | dia 23 | prefeituras da Paraíba acima do teto (TCE-PB) | conferir e mesclar o PR |
 | `supersalarios-estados.yml` | dia 25 | Executivo de cada estado acima do teto | conferir e mesclar o PR |
+| `folha-municipal.yml` | dia 11 | salário de prefeitos, vices e vereadores: confere a coleta do dia 10, publica no bucket | conferir e mesclar o PR |
 | `politicos.yml` (PR #142) | dia 5 | cota, gabinete, assessores e emendas dos parlamentares; natureza jurídica em jan, abr, jul e out | conferir e mesclar o PR |
 | `testar-fontes.yml` | só pelo botão | testa se as fontes das cargas à mão respondem de fora do Brasil | nada |
 
 Fora do GitHub, mas também sozinho: no dia 24, a máquina de casa baixa a folha do CE, do AL e do PI, que recusam o
 GitHub (timer `supersalarios-ce-al-pi`, cópia em `.github/scripts/fora-do-github/`). Se a máquina estiver desligada
 no dia, o timer roda quando ela voltar. O workflow do dia 25 junta esses estados aos outros.
+
+No dia 10, a mesma máquina coleta a folha dos eleitos municipais com todos os robôs (timer `folha-municipal-mensal`),
+sem chave de resolvedor de captcha: o órgão que pede captcha fica como estava. O workflow do dia 11 confere e publica.

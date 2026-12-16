@@ -33,6 +33,21 @@ Regras: ir devagar (uma chamada por vez em cada portal); guardar só os eleitos;
 Cloudflare: usar navegador real (Playwright) e resolver o Turnstile/CAPTCHA (CapSolver) quando necessário. O CapSolver
 não resolve hCaptcha; nesse caso o Bright Data Browser API resolve (ver a seção da Centi, abaixo).
 
+## Coleta mensal (sozinha)
+
+Todo dia 10, a máquina de casa (no Brasil) roda todos os robôs com os 3 últimos meses e `--manter-historico`, repete
+os órgãos que deram erro e sobe o resultado para o release `dados-folha-municipal`
+(`.github/scripts/fora-do-github/folha-municipal-mensal.sh`). Roda sem as chaves do CapSolver, do Bright Data e de
+proxy: captcha fica para a coleta à mão. No dia 11, o `folha-municipal.yml` baixa a pasta `por-robo/` do bucket,
+aplica a coleta robô a robô (`.github/scripts/folha_municipal_conferir.py`), publica e abre um PR em rascunho com o
+`site.json` e o `espelho.json`. Um robô fica com a cópia do bucket, e aparece no PR, quando:
+
+- alguém publicou o mesmo robô enquanto a máquina coletava (a coleta foi feita em cima de uma versão velha);
+- há algo parecido com CPF nas linhas novas;
+- algum mês de algum órgão que está no bucket sumiria.
+
+Coleta à mão continua valendo: publicar como sempre; a do mês seguinte parte do que estiver no bucket.
+
 ## Tamanho do desafio (mapa de 04/12/2026, PNTP 2026)
 
 - Avaliados: 5.262 prefeituras e 5.015 Câmaras. 88% dizem publicar a remuneração com nome.

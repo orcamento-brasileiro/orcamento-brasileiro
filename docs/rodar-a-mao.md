@@ -18,7 +18,6 @@ Todos os comandos rodam da raiz do repositório.
 | [Acima do teto: Executivo federal](#acima-do-teto-executivo-federal) | todo mês | `uv run --project pipeline supersalarios-federal` |
 | [Dívida ativa da União](#dívida-ativa-da-união) | a cada 3 meses | `uv run --project pipeline divida-ativa` |
 | [Benefícios fiscais por empresa](#benefícios-fiscais-por-empresa) | a cada 6 meses | `uv run --project pipeline beneficios-fiscais` |
-| [Explorador de emendas](#explorador-de-emendas) | sem data definida | `uv run --project pipeline explorador-emendas` |
 | [Pagamentos das prefeituras](#pagamentos-das-prefeituras-12-estados) | uma vez por ano | `uv run --project pipeline pagamentos --uf XX` |
 | [Bolsa Família e BPC](#bolsa-família-e-bpc) | uma vez por ano | `uv run --project pipeline federal 2025 --beneficios ~/Downloads` |
 | [Folha estadual do PR e de SC](#folha-estadual-do-pr-e-de-sc) | uma vez por ano | `uv run --project pipeline estado-pr 2025` e `estado-sc 2025` |
@@ -84,21 +83,6 @@ uv run --project pipeline beneficios-fiscais
 - **Cuidados:** grava dois Parquet em `data/publico/`, que a página `/impostos/empresas` lê do bucket.
 - **Depois:** commit de `pipeline/referencia/beneficios-fiscais.json` e [enviar ao bucket](#enviar-ao-bucket-espelho)
   (pede o OK do Guilherme).
-
-## Explorador de emendas
-
-```bash
-uv run --project pipeline emendas
-uv run --project pipeline explorador-emendas
-```
-
-- **O que baixa:** o primeiro comando baixa o arquivo "Emendas Parlamentares" da CGU. O segundo lê esse arquivo e
-  monta os Parquet da página `/emendas` (pagamentos e textos) e as fichas prontas da busca.
-- **Quando:** não tem data definida. A CGU atualiza as emendas ao longo do ano, e a busca de `/emendas` fica parada na
-  última carga até alguém rodar. A página de cada político (PR #142) também lê esse Parquet do bucket.
-- **Cuidados:** os Parquet vão para `data/publico/` e precisam ir para o bucket.
-- **Depois:** commit de `pipeline/referencia/emendas-explorador-resumo.json` e
-  [enviar ao bucket](#enviar-ao-bucket-espelho) (pede o OK do Guilherme).
 
 ## Pagamentos das prefeituras (12 estados)
 
@@ -278,8 +262,7 @@ uv run --project pipeline espelho
 
 - **O que faz:** envia ao bucket público do Backblaze B2 os Parquet de `data/publico/`, os JSONs do site e as cópias
   de referência. Só manda o que mudou de tamanho; nada é apagado lá.
-- **Quando:** depois do [explorador de emendas](#explorador-de-emendas) e dos
-  [benefícios fiscais](#benefícios-fiscais-por-empresa). A publicação diária também roda o espelho, mas o computador
+- **Quando:** depois dos [benefícios fiscais](#benefícios-fiscais-por-empresa). A publicação diária também roda o espelho, mas o computador
   do GitHub não tem esses Parquet.
 - **Cuidados:**
   - é publicar: um Claude pede o OK do Guilherme antes;
@@ -334,6 +317,7 @@ Não precisa lembrar destes. Os que abrem um PR em rascunho só pedem para você
 | `publicar.yml` | todo dia, 6h de Brasília, e a cada push na `main` | roda o `dados.sh`, gera e publica o site, envia ao bucket e limpa o cache | nada |
 | `bimestral.yml` | dias 1 e 31, e toda segunda | relatório bimestral (RREO) das prefeituras, no release `dados-siconfi` | nada |
 | `rgf-prefeituras.yml` | toda segunda de março a julho; dia 1 nos outros meses | dívida e gasto com pessoal das prefeituras, no release `dados-siconfi` | nada |
+| `emendas-explorador.yml` | toda terça | explorador de emendas e mapa das emendas (CGU); envia ao bucket e limpa o cache | conferir e mesclar o PR |
 | `contratos.yml` | toda segunda de janeiro a abril | contratos do PNCP do último ano fechado; envia os Parquet ao bucket | conferir e mesclar o PR |
 | `supersalarios.yml` | dia 20 | juízes e promotores acima do teto (DadosJusBr) | conferir e mesclar o PR |
 | `supersalarios-legislativo.yml` | dia 22 | Câmara, Senado e TCU acima do teto | conferir e mesclar o PR |

@@ -64,8 +64,11 @@
       <a id="mun-ficha" href="#">Ficha da cidade →</a>
       <a id="mun-buscador" href="#">No buscador de emendas →</a>
       <button type="button" id="mun-csv">Baixar CSV ↓</button>
-      <a id="mun-pagou" href="#" hidden>Para quem a prefeitura pagou →</a>
     </p>
+    <div class="modo-mun" id="mun-modo" role="group" aria-label="O que listar" hidden>
+      <button type="button" data-modo="emendas" aria-pressed="true">Emendas</button>
+      <button type="button" data-modo="recebeu" aria-pressed="false">Quem recebeu</button>
+    </div>
     <label class="busca-linha">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
       <input type="search" id="mun-busca" placeholder="Buscar por autor, favorecido ou objeto — por exemplo, “UPA”" autocomplete="off">

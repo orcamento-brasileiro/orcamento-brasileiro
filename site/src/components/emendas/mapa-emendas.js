@@ -560,10 +560,11 @@
     filtro: document.getElementById("mun-filtro"), fora: document.getElementById("mun-fora"),
     busca: document.getElementById("mun-busca"), chips: document.getElementById("mun-chips"),
     conta: document.getElementById("mun-conta"), lista: document.getElementById("mun-lista"),
-    mais: document.getElementById("mun-mais"), pagou: document.getElementById("mun-pagou"),
+    mais: document.getElementById("mun-mais"), modo: document.getElementById("mun-modo"),
   };
   // Quem a prefeitura pagou com cada emenda (painel do TCU, emendas_fornecedores.py): um arquivo por cidade,
-  // {"f": [[nome, cpf mascarado, grupo], …], "e": {emenda: [total, empresas, n, [[i, valor em R$], …]]}}. Sem ele, nada aparece.
+  // {"f": [[nome, cpf mascarado, grupo], …], "e": {emenda: [total, empresas, n, [[i, valor em R$], …]]}, "n": quantos
+  // receberam}. Sem ele, nada aparece. Sem o "n" (carga anterior a esta versão), a chave "Quem recebeu" fica escondida.
   const FORN = raiz.dataset.fornecedores || "", FORN_ATE = raiz.dataset.fornAte || "";
   let munForn = null;
   const dataBr = (iso) => (iso ? iso.split("-").reverse().slice(0, 2).join("/") : "");
@@ -591,13 +592,86 @@
     return `<div class="pagou">pagou a ${escapar(nomeForn(munForn.f[i]))} · ${reais(v)}${n > 1
       ? ` · <a href="${link}" title="Na ficha da emenda: todos os que receberam">e mais ${n - 1}</a>` : ""}</div>`;
   }
-  /** Ao lado da ficha da cidade: o link para a lista inteira de quem a prefeitura pagou com as emendas. */
-  function pintarPagou(d) {
-    const el = elMun.pagou;
-    el.hidden = !munForn || !Object.keys(munForn.e).length;
-    el.textContent = `Para quem ${quemPaga(d).toLowerCase()} pagou →`;
-    el.href = `/cidades/${d.u.toLowerCase()}/${slugDe(d.n)}/prefeitura/#emendas-pagou`;
+
+  // ---- "Quem recebeu": a lista ao contrário ----------------------------------------------
+  // Cada um que a prefeitura pagou com dinheiro de emenda e, embaixo, as emendas que mais pagaram a ele.
+  // Vem de cid/<ibge>.json (o mesmo da lista inteira na página da cidade): {"a": [atividades], "e": [emendas],
+  // "l": [[nome, cnpj, atividade, valor, pago pela conta, exato, ano, ano, MEI, grupo, cpf mascarado, quantas
+  // emendas, [[índice em "e", valor], …]], …]}. Só é baixado ao trocar para "Quem recebeu". O CPF mascarado não
+  // aparece aqui: o MEI vai pelo nome e pelo CNPJ.
+  let munModo = "emendas", munRec = null;
+  const abertos = new Set();   // quem teve as emendas abertas em "e mais N"
+  const temRecebeu = () => !!(munForn && munForn.n);
+  const cnpjF = (c) => c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c;
+  const minuscula = (t) => (t && !/^[A-Z]{2}/.test(t) ? t[0].toLowerCase() + t.slice(1) : t || "");
+  async function carregarRecebeu(d) {
+    if (munRec?.ibge === d.ibge) return;
+    const doc = await d3.json(`${FORN}/cid/${d.ibge}.json`).catch(() => null);
+    if (munSel !== d) return;
+    munRec = doc && doc.e ? { ...doc, ibge: d.ibge } : { ibge: d.ibge, a: [], e: [], l: [], falhou: true };
   }
+  /** A emenda da lista de quem recebeu: o autor, o tipo e o ano, pela lista de emendas da cidade (mun/<ibge>.json). */
+  function linhaEmenda(num, v, porNum) {
+    const l = porNum.get(num);
+    const autor = l ? l[1] : "";
+    return `<div class="em">${autor ? cara(autor, "p") : `<span class="cara p vazia">?</span>`}
+      <div><b>${escapar(autor || `Emenda nº ${num}`)}</b>
+      <small>${[l?.[2], num.slice(0, 4)].filter(Boolean).map(escapar).join(" · ")} · <a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha da emenda nº ${escapar(num)}">ficha →</a></small></div>
+      <i>${reais(v)}</i></div>`;
+  }
+  function filtradosRecebeu(porNum) {
+    const linhas = (munRec?.l ?? []).map((l, i) => [l, i]);
+    if (!munBusca) return linhas;
+    const t = semAcento(munBusca.toLowerCase()), dig = munBusca.replace(/\D/g, "");
+    return linhas.filter(([l]) => (dig.length >= 3 && l[1].includes(dig))
+      || [l[0], munRec.a[l[2]], ...l[12].map(([i]) => porNum.get(munRec.e[i])?.[1])]
+        .some((c) => c && semAcento(String(c).toLowerCase()).includes(t)));
+  }
+  const NOTA_REC = `<li class="nota-rec">Pagamentos com o dinheiro das emendas, de todos os anos.
+    <span class="selo exato">exato</span> a emenda caiu numa conta só dela. <span class="selo estimado">estimado</span>
+    a conta tinha outros repasses: contamos a parte da emenda em cada pagamento.</li>`;
+  function pintarRecebeu(d) {
+    if (!munRec || munRec.ibge !== d.ibge) {
+      elMun.conta.textContent = "";
+      elMun.lista.innerHTML = `<li class="nada">Carregando quem recebeu…</li>`;
+      elMun.mais.hidden = true;
+      return;
+    }
+    const porNum = new Map((munDados ?? []).map((l) => [l[0], l]));
+    const f = filtradosRecebeu(porNum);
+    const anos = munRec.l.length ? [d3.min(munRec.l, (l) => l[6]), d3.max(munRec.l, (l) => l[7])] : [];
+    elMun.conta.textContent = anos.length ? (anos[0] === anos[1] ? `${anos[0]}` : `${anos[0]}–${anos[1]}`) : "";
+    elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map(([l, i]) => {
+      const [nome, cnpj, ai, v, , exato, , , , , , n, ems] = l;
+      const semNome = !cnpj;
+      const aberto = abertos.has(cnpj);
+      const mostra = ems.slice(0, aberto ? ems.length : 2);
+      const meta = semNome ? "O TCU não mostra o nome nem o CNPJ de quem recebeu."
+        : [escapar(minuscula(munRec.a[ai] ?? "")), `CNPJ ${cnpjF(cnpj)}`].filter(Boolean).join(" · ");
+      return `
+      <li class="rec${semNome ? " sem-nome" : ""}">
+        <span class="pos">${i + 1}</span>
+        <span class="nome">${escapar(semNome ? "Quem recebeu não aparece no extrato" : nomeForn([nome]))}</span>
+        <span class="valor">${reais(v)}<span class="selo ${exato ? "exato" : "estimado"}">${exato ? "exato" : "estimado"}</span></span>
+        <span class="meta">${meta}</span>
+        <div class="com"><span>Com o dinheiro de ${n === 1 ? "1 emenda" : `${n} emendas`}</span>
+          ${mostra.map(([ei, ve]) => linhaEmenda(munRec.e[ei], ve, porNum)).join("")}
+          ${!aberto && ems.length > 2 ? `<button type="button" class="mais-em" data-cnpj="${escapar(cnpj)}">e mais ${n - 2} ${n - 2 === 1 ? "emenda" : "emendas"} ↓</button>` : ""}
+          ${(aberto || ems.length <= 2) && n > ems.length ? `<span class="resto">e mais ${n - ems.length} ${n - ems.length === 1 ? "emenda" : "emendas"}, com valores menores</span>` : ""}
+        </div>
+      </li>`;
+    }).join("") + NOTA_REC
+      : `<li class="nada">${munRec.falhou ? "Não deu para carregar a lista agora." : "Ninguém com esse nome, CNPJ ou deputado."}</li>`;
+    elMun.mais.hidden = f.length <= munLimite;
+    elMun.mais.textContent = `Mostrar mais ${Math.min(60, f.length - munLimite)} de ${f.length - munLimite} restantes`;
+  }
+  elMun.modo.onclick = async (ev) => {
+    const b = ev.target.closest("button[data-modo]"); if (!b || b.dataset.modo === munModo) return;
+    munModo = b.dataset.modo; munBusca = ""; elMun.busca.value = ""; munLimite = 60; abertos.clear();
+    pintarMunicipio();
+    elMun.lista.scrollTop = 0;
+    if (munModo === "recebeu" && munSel) { const d = munSel; await carregarRecebeu(d); if (munSel === d) pintarMunicipio(); }
+  };
 
   async function abrirMunicipio(d) {
     const trocou = munSel?.ibge !== d.ibge;
@@ -613,12 +687,14 @@
     raiz.classList.toggle("cidade-limpa", !autorSel && !filtroTipo);
     desenharMarcas();
     enquadrarCidade(d);
-    if (trocou) { munDados = null; munForn = null; pintarMunicipio(); }
+    if (trocou) { munDados = null; munForn = null; munRec = null; abertos.clear(); pintarMunicipio(); }
     const [dados, , forn] = await Promise.all([d3.json(`${BASE}/mun/${d.ibge}.json`).catch(() => []), carregarPop(),
       FORN ? d3.json(`${FORN}/mun/${d.ibge}.json`).catch(() => null) : null]);
     if (munSel !== d) return;
     munDados = dados; munForn = forn;
+    if (!temRecebeu()) munModo = "emendas";
     pintarMunicipio();
+    if (munModo === "recebeu") { await carregarRecebeu(d); if (munSel === d) pintarMunicipio(); }
   }
   let antesDaCidade = null;
   function enquadrarCidade(d) {
@@ -651,7 +727,7 @@
     svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(m.width / 2 - k * cx, m.height / 2 - k * cy).scale(k));
   }
   function fecharMunicipio() {
-    munSel = null; munDados = null; munForn = null;
+    munSel = null; munDados = null; munForn = null; munRec = null;
     main.classList.remove("com-mun"); raiz.classList.remove("cidade-limpa");
     atualizarVolta();
     desenharMarcas();
@@ -761,7 +837,22 @@
       elMun.fora.innerHTML = `<b>${brl(somaFora)}</b> são emendas ${quais}: a obra é lá, e quem recebeu`
         + ` o pagamento é que tem endereço em ${escapar(d.n)}.`;
     }
-    pintarPagou(d);
+    // A chave Emendas | Quem recebeu: só com a lista de quem recebeu publicada para a cidade.
+    elMun.modo.hidden = !temRecebeu();
+    const recebeu = munModo === "recebeu" && temRecebeu();
+    for (const b of elMun.modo.querySelectorAll("button")) {
+      b.setAttribute("aria-pressed", String(b.dataset.modo === (recebeu ? "recebeu" : "emendas")));
+      b.innerHTML = b.dataset.modo === "recebeu"
+        ? `Quem recebeu <small>· ${(munForn?.n ?? 0).toLocaleString("pt-BR")}</small>`
+        : `Emendas <small>· ${todas.length.toLocaleString("pt-BR")}</small>`;
+    }
+    elMun.busca.placeholder = recebeu ? "Buscar empresa, CNPJ ou deputado" : "Buscar por autor, favorecido ou objeto — por exemplo, “UPA”";
+    document.querySelector("#mun .cab-lista span").textContent = recebeu ? "Quem recebeu, do maior para o menor" : "Emendas, da maior para a menor";
+    if (recebeu) {
+      elMun.chips.hidden = true; elMun.fora.hidden = true; elMun.filtro.hidden = true;
+      pintarRecebeu(d);
+      return;
+    }
     // chips por tipo, com as contagens
     const porTipo = d3.rollup(todas, (v) => v.length, (l) => l[2]);
     const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));
@@ -802,6 +893,10 @@
   elMun.busca.oninput = () => { munBusca = elMun.busca.value.trim(); munLimite = 60; pintarMunicipio(); };
   elMun.chips.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; munFiltro = b.dataset.t; munLimite = 60; pintarMunicipio(); };
   elMun.mais.onclick = () => { munLimite += 60; pintarMunicipio(); };
+  elMun.lista.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button.mais-em"); if (!b) return;
+    abertos.add(b.dataset.cnpj); pintarMunicipio();
+  });
   elMun.filtro.onclick = (ev) => {
     const b = ev.target.closest("button[data-filtro]"); if (!b) return;
     munTodos = b.dataset.filtro === "todos"; munFiltro = ""; munLimite = 60; pintarMunicipio();

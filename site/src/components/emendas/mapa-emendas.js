@@ -572,44 +572,31 @@
     : v >= 1e3 ? `R$ ${Math.round(v / 1e3).toLocaleString("pt-BR")} mil` : `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
   // O nome como no cadastro, sem o "Ltda" do fim (cabe numa linha). O MEI vem com o nome do dono (o CPF mascarado,
   // em f[1], fica para a página da cidade e a ficha da emenda, onde há espaço).
+  // O MEI novo vem com a raiz do CNPJ na frente ("64.319.090 Fulano"): sai na tela, o número está no CNPJ.
   const nomeForn = (f) => !f[0] ? "Microempreendedor individual"
-    : f[0].replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim() || f[0];
+    : f[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "").replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim() || f[0];
   // A emenda caiu numa conta da prefeitura (ou do fundo municipal)? Só nesses casos o extrato do TCU a acompanha.
   const daPrefeitura = (fav) => /munic[ií]pio|prefeitura|fundo municipal|secretaria municipal|distrito federal/i.test(fav ?? "");
   const quemPaga = (d) => (d.ibge === "5300108" ? "O governo do DF" : "A prefeitura");
-  /** A linha amarela de cada emenda: quem a prefeitura pagou com ela. */
+  /** A linha curta de cada emenda: a quem a prefeitura pagou com ela ("pagou a X · R$ 1,9 mi · e mais 6"). */
   function linhaPagou(l, d) {
     if (!munForn) return "";
     const p = munForn.e[l[0]];
     if (!p) return daPrefeitura(l[6]) && FORN_ATE
-      ? `<div class="pagou sem">O extrato ainda não mostra pagamento (até ${dataBr(FORN_ATE)}).</div>` : "";
+      ? `<div class="pagou">sem pagamento no extrato até ${dataBr(FORN_ATE)}</div>` : "";
     const [, , n, top] = p;
+    if (!top.length) return `<div class="pagou">foi para outras contas da prefeitura</div>`;
+    const [i, v] = top[0];
     const link = `/emendas/buscar?emenda=${encodeURIComponent(l[0])}`;
-    if (!top.length) return `<div class="pagou">${quemPaga(d)} passou o dinheiro para outras contas dela; dali o extrato não mostra para quem foi.</div>`;
-    const mostra = top.slice(0, 2).map(([i, v]) => `<b>${escapar(nomeForn(munForn.f[i]))}</b> ${reais(v)}`).join(", ");
-    return `<div class="pagou">${quemPaga(d)} pagou: ${mostra}${n > 2 ? ` <a href="${link}" title="Na ficha da emenda: cidade por cidade, quem recebeu">e mais ${n - 2} →</a>` : ""}</div>`;
+    return `<div class="pagou">pagou a ${escapar(nomeForn(munForn.f[i]))} · ${reais(v)}${n > 1
+      ? ` · <a href="${link}" title="Na ficha da emenda: todos os que receberam">e mais ${n - 1}</a>` : ""}</div>`;
   }
-  /** O quadro acima da lista: das emendas que estão na lista, quanto foi para empresas e quais receberam mais. */
-  function pintarPagou(todas, d) {
+  /** Ao lado da ficha da cidade: o link para a lista inteira de quem a prefeitura pagou com as emendas. */
+  function pintarPagou(d) {
     const el = elMun.pagou;
-    if (!munForn) { el.hidden = true; return; }
-    let t = 0, e = 0;
-    const porForn = new Map();
-    for (const l of todas) {
-      const p = munForn.e[l[0]];
-      if (!p) continue;
-      t += p[0]; e += p[1];
-      for (const [i, v] of p[3]) if (munForn.f[i][2] === "e") porForn.set(i, (porForn.get(i) ?? 0) + v);
-    }
-    if (t < 1e3 || !porForn.size) { el.hidden = true; return; }
-    const top = [...porForn].sort((a, b) => b[1] - a[1]).slice(0, 3);
-    const cem = Math.round((100 * e) / t);
-    const ficha = `/cidades/${d.u.toLowerCase()}/${slugDe(d.n)}/prefeitura/#emendas-pagou`;
-    el.innerHTML = `<div class="tit"><span class="novo">NOVO</span>${escapar(quemPaga(d))} pagou a quem?</div>
-      <p>De cada R$ 100 destas emendas que ${quemPaga(d).toLowerCase()} já gastou, <b>R$ ${cem}</b> foram para empresas. As que mais receberam:</p>
-      <ol>${top.map(([i, v]) => `<li><span>${escapar(nomeForn(munForn.f[i]))}</span><b>${reais(v)}</b></li>`).join("")}</ol>
-      <a href="${ficha}">Todas as empresas, na ficha da cidade →</a>`;
-    el.hidden = false;
+    el.hidden = !munForn || !Object.keys(munForn.e).length;
+    el.textContent = `Para quem ${quemPaga(d).toLowerCase()} pagou →`;
+    el.href = `/cidades/${d.u.toLowerCase()}/${slugDe(d.n)}/prefeitura/#emendas-pagou`;
   }
 
   async function abrirMunicipio(d) {
@@ -774,7 +761,7 @@
       elMun.fora.innerHTML = `<b>${brl(somaFora)}</b> são emendas ${quais}: a obra é lá, e quem recebeu`
         + ` o pagamento é que tem endereço em ${escapar(d.n)}.`;
     }
-    pintarPagou(todas, d);
+    pintarPagou(d);
     // chips por tipo, com as contagens
     const porTipo = d3.rollup(todas, (v) => v.length, (l) => l[2]);
     const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));

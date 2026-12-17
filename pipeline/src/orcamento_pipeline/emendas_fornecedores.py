@@ -15,6 +15,8 @@ Lê data/publico/emendas-fornecedores/<UF>.parquet (emenda × conta × CNPJ; ver
   por carga (o nome muda a cada semana, então o cache da Cloudflare nunca serve a versão velha).
 - …/fichas/<carga>/mun/<ibge>.json: por cidade, cada emenda e quem a prefeitura pagou com ela (os maiores).
   O mapa das emendas (/emendas/mapa) lê ao abrir a cidade.
+- …/fichas/<carga>/cid/<ibge>.json: por cidade, todos os que a prefeitura pagou com dinheiro de emenda (a lista
+  inteira, além dos maiores que vão na referência). A página da cidade lê ao pedir "Ver a lista inteira".
 
 Dois valores, sempre separados:
 - exato: a conta só recebeu dinheiro de emenda (ao menos 98% do que entrou), então o que ela pagou é dinheiro
@@ -248,6 +250,38 @@ def gravar_mapa(con, versao: str) -> int:
     return len(cid)
 
 
+def gravar_cidades(con, versao: str) -> int:
+    """Por cidade, a lista inteira: {"a": [atividades], "l": [linha, …]}, cada linha como as de "top" na referência
+    (nome, CNPJ, atividade como índice em "a", valor da emenda, tudo o que as contas pagaram, exato, anos, MEI, grupo,
+    CPF mascarado do MEI), do maior para o menor."""
+    pasta = FICHAS / versao / "cid"
+    pasta.mkdir(parents=True, exist_ok=True)
+    cid: dict[str, dict] = defaultdict(lambda: {"a": [], "_a": {}, "l": []})
+    for ibge, cnpj, nome, cpf, pessoa, atividade, grupo, v, pc, exato, a0, a1 in con.execute("""
+        WITH porconta AS (
+            SELECT ibge, cnpj, conta, any_value(pago_conta) AS pago_conta FROM b WHERE grupo <> 'p' GROUP BY ALL),
+        pc AS (SELECT ibge, cnpj, sum(pago_conta) AS pago_conta FROM porconta GROUP BY ALL),
+        v AS (
+            SELECT ibge, cnpj, any_value(nome) AS nome, max(cpf_mascarado) AS cpf, bool_or(pessoa) AS pessoa,
+                   any_value(atividade) AS atividade, any_value(grupo) AS grupo, sum(pago_emenda) AS v,
+                   bool_and(exato_cidade) AS exato, min(primeiro_ano) AS a0, max(ultimo_ano) AS a1
+            FROM b WHERE grupo <> 'p' GROUP BY ALL)
+        SELECT v.ibge, v.cnpj, nome, cpf, pessoa, atividade, grupo, v, pc.pago_conta, exato, a0, a1
+        FROM v JOIN pc USING (ibge, cnpj) WHERE v >= 1 ORDER BY ibge, v DESC, cnpj
+    """).fetchall():
+        d = cid[ibge]
+        a = atividade or ""
+        if a not in d["_a"]:
+            d["_a"][a] = len(d["a"])
+            d["a"].append(a)
+        d["l"].append([nome or "", cnpj, d["_a"][a], r0(v), r0(pc), int(bool(exato)), a0, a1,
+                       int(bool(pessoa)), grupo, cpf or ""])
+    for ibge, d in cid.items():
+        (pasta / f"{ibge}.json").write_text(
+            json.dumps({"a": d["a"], "l": d["l"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(cid)
+
+
 def copiar() -> None:
     if not REFERENCIA.exists():
         print(f"sem {REFERENCIA.relative_to(c.RAIZ)}: a seção fica fora do site")
@@ -270,6 +304,7 @@ def main() -> None:
     em = por_emenda(con)
     n = gravar_fichas(em, v["carga"])
     nm = gravar_mapa(con, v["carga"])
+    nc = gravar_cidades(con, v["carga"])
     # A atividade se repete muito entre cidades: vai numa lista só, e cada linha leva o índice nela.
     ativ: dict[str, int] = {}
     for d in cid.values():
@@ -283,7 +318,7 @@ def main() -> None:
     print(f"saída: {REFERENCIA.relative_to(c.RAIZ)} ({len(cid)} cidades; {REFERENCIA.stat().st_size / 1e6:.1f} MB)")
     tam = sum(f.stat().st_size for f in (FICHAS / v["carga"]).rglob("*.json"))
     print(f"saída: {(FICHAS / v['carga']).relative_to(c.RAIZ)}/ ({len(em)} emendas em {n} arquivos e {nm} cidades"
-          f" para o mapa; {tam / 1e6:.0f} MB)")
+          f" para o mapa; lista inteira de {nc} cidades; {tam / 1e6:.0f} MB)")
     copiar()
 
 

@@ -75,5 +75,31 @@ class TesteFonteDoRecurso(unittest.TestCase):
             self.assertIn("fontes", fr.no_site({"uf": uf, "fontes": fr.FONTES, "mun": mun}))
 
 
+    def test_codigo_com_acompanhamento_e_descricao(self):
+        """O que veio do classificador do PR #302 (pagamentos_fontes_stn.py), que agora só repassa para cá."""
+        casos = [
+            ("1500000100", "", "RECURSOS NAO VINCULADOS DE IMPOSTOS", fr.PROPRIO),
+            ("2706000124", "", "", fr.EMENDA_UNIAO),
+            ("16003110", "", "SUS - BLOCO DE MANUTENCAO", fr.EMENDA_UNIAO),   # CO no mesmo número
+            ("1701000139", "", "CONVENIOS DOS ESTADOS ORIGINARIAS DE EMENDAS PARLAMENTARES", fr.EMENDA_ESTADO),
+            ("1500", "", "RECURSOS ORDINARIOS - EMENDA IMPOSITIVA", fr.EMENDA_VEREADOR),
+            ("", "", "Transferências Federais", fr.UNIAO),
+            ("", "", "Recursos de Operações de Crédito Internas", fr.CREDITO),
+            ("", "", "Saúde - Emenda Constitucional 29", fr.OUTRAS),   # não é emenda parlamentar
+            ("", "", "Recursos não decorrentes de emendas", fr.OUTRAS),
+            ("572", "", "", fr.OUTRAS),   # convênio de outro município, não empréstimo
+        ]
+        for codigo, co, descricao, esperado in casos:
+            with self.subTest(codigo=codigo, descricao=descricao):
+                self.assertEqual(fr.classe(codigo, co, descricao), esperado)
+
+    def test_modulo_antigo_repassa(self):
+        from orcamento_pipeline import pagamentos_fontes_stn as stn
+        self.assertEqual(stn.classificar("1701000139", "CONVENIOS DOS ESTADOS ORIGINARIAS DE EMENDAS PARLAMENTARES"),
+                         fr.EMENDA_ESTADO)
+        self.assertEqual(stn.classificar("600", "", co="3120"), fr.EMENDA_UNIAO)
+        self.assertEqual(stn.partes("15003110"), (500, "3110"))
+        self.assertEqual(stn.partes("abc"), (None, ""))
+
 if __name__ == "__main__":
     unittest.main()

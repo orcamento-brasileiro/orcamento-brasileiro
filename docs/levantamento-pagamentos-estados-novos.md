@@ -10,7 +10,7 @@ PR, RS e SP) ficam de fora. Ponto de partida: `docs/levantamento-pagamentos-tce.
 federal "Pix" é a fonte **706** (transferência especial da União) e a estadual, a **710**; a emenda com finalidade
 definida leva o código de acompanhamento **3110** (individual) ou **3120** (bancada) junto da fonte do convênio ou do
 SUS (3210 e 3220 para as estaduais, em alguns estados). O classificador comum está em
-`pipeline/src/orcamento_pipeline/pagamentos_fontes_stn.py`.
+`pipeline/src/orcamento_pipeline/fonte_recurso.py` (`pagamentos_fontes_stn.py` só repassa para ele).
 
 "De fora do Brasil" foi testado pelo check-host.net (nós na Alemanha, França, EUA e Portugal). "Grau": **visto nos
 dados** (abri uma resposta de verdade), **visto no dicionário** (só a documentação ou a tela) ou **não achei**.

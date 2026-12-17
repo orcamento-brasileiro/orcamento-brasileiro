@@ -160,12 +160,21 @@ def _chave(s: str) -> str:
 _POR_NOME = {_chave(nome): cod for cod, nome in NOMES.items()}
 
 
+def partes(codigo: str) -> tuple[str, str]:
+    """A fonte de três dígitos da STN e o código de acompanhamento que vier junto no mesmo número.
+
+    "706" → ("706", ""); "1706" e "2706" (o ano do dinheiro na frente) → ("706", ""); "16003110" → ("600", "3110");
+    "1500000100" (fonte detalhada do Contas Rio) → ("500", "0001"). Um número que não é fonte da STN → ("", "")."""
+    d = re.sub(r"\D", "", codigo or "")
+    co = ""
+    if len(d) >= 4 and d[0] in "129":
+        d, co = d[1:4], d[4:8] if len(d) >= 8 else ""
+    return (d, co) if len(d) == 3 and "500" <= d <= "999" else ("", "")
+
+
 def codigo_stn(codigo: str) -> str:
     """O código de três dígitos da STN: "1706" e "2706" (o ano do dinheiro na frente) viram "706"."""
-    d = re.sub(r"\D", "", codigo or "")
-    if len(d) == 4 and d[0] in "129":
-        d = d[1:]
-    return d if len(d) == 3 and "500" <= d <= "999" else ""
+    return partes(codigo)[0]
 
 
 def codigo_pelo_nome(descricao: str) -> str:
@@ -181,17 +190,60 @@ def codigo_pelo_nome(descricao: str) -> str:
     return ""
 
 
+# Para as descrições que não são o nome oficial: a emenda parlamentar escrita por extenso ("convênios dos estados
+# originários de emendas parlamentares"; nunca a "Emenda Constitucional 29" da saúde) e a origem do dinheiro.
+_EMENDA = re.compile(r"(?<!NAO )(?<!SEM )\bEMENDAS?\b(?! CONSTITUCIONA)")
+_UNIAO = re.compile(r"\bUNIAO\b|FEDERA|\bFNDE\b|\bFNAS\b|\bFNS\b|SALARIO EDUCACAO|166 A")
+_ESTADO = re.compile(r"\bESTAD")
+
+
+def _pela_descricao(k: str) -> int:
+    """A classe só pela descrição, sem código e sem nome oficial ("Transferências Federais", como no Contas Rio)."""
+    if "FUNDEB" in k:
+        return FUNDEB
+    if "OPERACOES DE CREDITO" in k or "OPERACAO DE CREDITO" in k:
+        return CREDITO
+    if _UNIAO.search(k):
+        return UNIAO
+    if _ESTADO.search(k):
+        return ESTADO
+    if "NAO VINCULADOS" in k or "RECURSOS ORDINARIOS" in k:
+        return PROPRIO
+    return OUTRAS
+
+
 def classe(codigo: str = "", co: str = "", descricao: str = "") -> int:
     """A classe (posição em FONTES) de um pagamento, pela fonte da STN (o código ou, sem ele, a descrição) e pelo
-    código de acompanhamento (CO). O CO de emenda vale mais que a fonte: a emenda individual para a saúde vem na fonte
-    600 com o CO 3110."""
-    co = re.sub(r"\D", "", co or "")[:4]
+    código de acompanhamento (CO), à parte ou no mesmo número da fonte.
+
+    1. O CO de emenda vale mais que a fonte: a emenda individual para a saúde vem na fonte 600 com o CO 3110.
+    2. As fontes 706 e 710 são as transferências especiais (a "emenda Pix").
+    3. Uma descrição que fala em emenda parlamentar vira emenda do lado de onde vem a fonte (da União, do estado ou,
+       se é dinheiro da própria prefeitura, dos vereadores); sem saber o lado, "Outras".
+    4. Sem nada disso, a classe da fonte; sem código nem nome oficial, a origem escrita na descrição."""
+    fonte, co_junto = partes(codigo)
+    co = re.sub(r"\D", "", co or "")[:4] or co_junto
     if co in CO_UNIAO:
         return EMENDA_UNIAO
     if co in CO_ESTADO:
         return EMENDA_ESTADO
-    cod = codigo_stn(codigo) or codigo_pelo_nome(descricao)
-    return CLASSE_STN.get(cod, OUTRAS)
+    fonte = fonte or codigo_pelo_nome(descricao)
+    base = CLASSE_STN.get(fonte) if fonte else None
+    if base in EMENDAS:
+        return base
+    k = _chave(descricao)
+    if _EMENDA.search(k):
+        lado = base if base is not None else _pela_descricao(k)
+        if lado == ESTADO or (lado != UNIAO and _ESTADO.search(k) and not _UNIAO.search(k)):
+            return EMENDA_ESTADO
+        if lado == UNIAO or _UNIAO.search(k):
+            return EMENDA_UNIAO
+        if lado == PROPRIO:
+            return EMENDA_VEREADOR   # emenda ao orçamento da própria cidade, com dinheiro dela
+        return OUTRAS
+    if base is not None:
+        return base
+    return _pela_descricao(k) if k and not fonte else OUTRAS
 
 
 # Estados em que a marcação foi conferida com o que o Portal da Transparência diz ter chegado de emenda a cada cidade

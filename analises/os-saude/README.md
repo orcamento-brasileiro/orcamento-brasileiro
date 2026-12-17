@@ -27,8 +27,10 @@ Tesouro Nacional (SICONFI, `msc_orcamentaria`). A de dezembro, classe 6, traz ca
 e a natureza da despesa completa, inclusive a **modalidade de aplicação**, que diz quem recebe. Nenhum relatório
 anual (DCA, RREO) cruza as duas coisas.
 
-- Conta "liquidada" = 6.2.2.1.3.03 (liquidado a pagar) + 6.2.2.1.3.04 (liquidado e pago), sem a modalidade 91
-  (operações entre órgãos da mesma prefeitura).
+- Conta "liquidada" = 6.2.2.1.3.03 (liquidado a pagar) + 6.2.2.1.3.04 (liquidado e pago) + 6.2.2.1.3.07
+  (liquidado inscrito em restos a pagar processados), sem a modalidade 91 (operações entre órgãos da mesma
+  prefeitura). No encerramento do ano, a maioria das prefeituras passa o liquidado e não pago da .03 para a .07;
+  até dezembro de 2026 a análise somava só .03 e .04 e, nessas cidades, contava o pago no lugar do liquidado.
 - **Entidades privadas** = modalidade 50 (instituições privadas sem fins lucrativos), 60 (com fins lucrativos) e
   67 (PPP). Dentro da 50, o elemento 85 é o contrato de gestão das OS; o resto, convênios e contratos com Santas
   Casas, filantrópicos, APAEs e também OS que a prefeitura lança no elemento 39. Por isso a página soma tudo.
@@ -58,10 +60,10 @@ O valor de cada entidade é **tudo** o que a prefeitura pagou a ela no ano, de q
 
 ## A série de 2019 a 2025 não mede crescimento
 
-No painel das cidades com mais de 100 mil habitantes, a parte lançada como entidade privada sobe de 17% (2019) para
-33% (2025). Mas a conta de "serviço contratado" (3.3.90.39, aplicação direta) cai de 32% para 23% no mesmo período,
+No painel das cidades com mais de 100 mil habitantes, a parte lançada como entidade privada sobe de 18% (2019) para
+34% (2025). Mas a conta de "serviço contratado" (3.3.90.39, aplicação direta) cai de 31% para 22% no mesmo período,
 e a soma das duas fica entre 49% e 56%. O elemento 85 (contrato de gestão) não aparece nas MSC de 2019 a 2021 e passa
-a 21% da saúde do painel em 2022. Até 2021, muitas prefeituras lançavam o pagamento à OS ou à Santa Casa como serviço
+a 23% da saúde do painel em 2022. Até 2021, muitas prefeituras lançavam o pagamento à OS ou à Santa Casa como serviço
 contratado. Exemplo do `resultados.json` (`serie.exemplo_troca_de_conta`): São Bernardo do Campo lançou R$ 875 mi
 como serviço contratado em 2019 e R$ 1,36 bi como entidade privada em 2025, com o serviço contratado caindo para
 R$ 49 mi. Como o 3.3.90.39 também tem exames, aluguel e limpeza, não dá para separar quanto da subida é real. A página

@@ -251,7 +251,7 @@ def classe(codigo: str = "", co: str = "", descricao: str = "") -> int:
 # a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco. SP e RJ (só a
 # capital, pelo Contas Rio, PR #302) gravam os rótulos sozinhos (pagamentos_sp.py e pagamentos_rj.py) e entram aqui para
 # a cópia não tirá-los.
-NO_SITE: set[str] = {"SP", "RJ", "PB", "ES", "PR", "RS", "TO"}
+NO_SITE: set[str] = {"SP", "RJ", "PB", "ES", "PR", "RS", "TO", "GO"}
 
 
 def rotulos(uf: str, mun: dict) -> dict:

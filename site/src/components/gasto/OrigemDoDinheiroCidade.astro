@@ -23,6 +23,8 @@ interface Props {
 }
 const { cidade, quem, faixa, cartao = false } = Astro.props;
 const o = origemDoDinheiroDe(cidade);
+// Em GO os pagamentos vêm do portal de transparência da própria prefeitura (Núcleo Gov), não do tribunal.
+const aQuem = o?.fonte.startsWith("Portais") ? "no portal de transparência dela" : "ao Tribunal de Contas";
 
 const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj", "sus", "ti"]);
 const pequenas = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"]);
@@ -116,8 +118,8 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
       </p>
     )}
     <p class="menor">
-      Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
-      Contas em cada pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
+      Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa {aQuem} em cada
+      pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
       emenda da União. “Parecidas” é o comum entre as cidades do estado {faixa ?? "da mesma faixa de população"}{o.comum ? ` (${o.comum.n} cidades)` : ""}.
     </p>
     <p class="fonte">Fonte: {o.fonte}, valores pagos em {o.ano} pelas unidades do município.</p>
@@ -155,8 +157,8 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
         a lei manda repassar a ela, mais o que os órgãos dela arrecadam.{o.vereadores > 0 && <> Inclui {moedaExtenso(o.vereadores)} de emendas dos vereadores, que é dinheiro da própria prefeitura indicado pela Câmara.</>}
       </p>
       <p class="menor">
-        Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
-        Contas em cada pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
+        Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa {aQuem} em cada
+        pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
         emenda da União. A comparação é com as cidades do estado da mesma faixa de população{o.comum ? ` (${o.comum.n} cidades)` : ""}.
       </p>
     </div>

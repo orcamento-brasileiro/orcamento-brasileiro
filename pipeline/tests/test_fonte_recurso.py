@@ -71,7 +71,8 @@ class TesteFonteDoRecurso(unittest.TestCase):
             self.assertEqual(doc["fontes"], fr.FONTES)
             self.assertEqual(list(doc)[-1], "mun")
         self.assertNotIn("fontes", fr.no_site({"uf": "XX", "fontes": fr.FONTES, "mun": mun}))
-        self.assertIn("fontes", fr.no_site({"uf": "SP", "fontes": fr.FONTES, "mun": mun}))
+        for uf in ("SP", "RJ"):   # gravam os rótulos sozinhos; a cópia não pode tirá-los
+            self.assertIn("fontes", fr.no_site({"uf": uf, "fontes": fr.FONTES, "mun": mun}))
 
 
 if __name__ == "__main__":

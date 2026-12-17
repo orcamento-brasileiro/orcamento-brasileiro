@@ -196,8 +196,10 @@ def classe(codigo: str = "", co: str = "", descricao: str = "") -> int:
 
 # Estados em que a marcação foi conferida com o que o Portal da Transparência diz ter chegado de emenda a cada cidade
 # (docs/levantamento-fonte-recurso-tces.md, "Qualidade"): só neles o bloco aparece no site. Nos outros, o arquivo guarda
-# a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco.
-NO_SITE: set[str] = {"PB", "ES", "PR", "RS", "TO"}
+# a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco. SP e RJ (só a
+# capital, pelo Contas Rio, PR #302) gravam os rótulos sozinhos (pagamentos_sp.py e pagamentos_rj.py) e entram aqui para
+# a cópia não tirá-los.
+NO_SITE: set[str] = {"SP", "RJ", "PB", "ES", "PR", "RS", "TO"}
 
 
 def rotulos(uf: str, mun: dict) -> dict:
@@ -209,9 +211,8 @@ def rotulos(uf: str, mun: dict) -> dict:
 
 def no_site(doc: dict) -> dict:
     """O arquivo de um estado como vai para o site: com os rótulos se o estado está em NO_SITE, sem eles se não está.
-    Assim a lista NO_SITE vale também para os arquivos já gravados, na cópia da referência (pagamentos --sem-baixar).
-    SP grava os rótulos sozinho (pagamentos_sp.py) e fica como está."""
-    if doc.get("uf") in (None, "SP"):
+    Assim a lista NO_SITE vale também para os arquivos já gravados, na cópia da referência (pagamentos --sem-baixar)."""
+    if doc.get("uf") is None:
         return doc
     resto = {k: v for k, v in doc.items() if k not in ("fontes", "mun")}
     return {**resto, **rotulos(doc["uf"], doc.get("mun", {})), "mun": doc.get("mun", {})}

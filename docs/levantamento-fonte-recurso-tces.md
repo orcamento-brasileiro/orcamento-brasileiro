@@ -89,7 +89,7 @@ Como ler:
 
 ## No site
 
-O bloco "Com que dinheiro a prefeitura pagou as contas?" aparece nos estados que passaram: PB, ES, PR, RS e TO (e SP, que já estava). Nos outros, o arquivo guarda a fonte de cada cidade (`fontes` e `deEmenda`), mas sem os rótulos, e a página não mostra o bloco. A lista fica em `fonte_recurso.NO_SITE`; a cópia para o site (`pagamentos --sem-baixar`) aplica a lista também aos arquivos já gravados.
+O bloco "Com que dinheiro a prefeitura pagou as contas?" aparece nos estados que passaram: PB, ES, PR, RS e TO (e SP e a capital do RJ, que já estavam). Nos outros, o arquivo guarda a fonte de cada cidade (`fontes` e `deEmenda`), mas sem os rótulos, e a página não mostra o bloco. A lista fica em `fonte_recurso.NO_SITE`; a cópia para o site (`pagamentos --sem-baixar`) aplica a lista também aos arquivos já gravados.
 
 A voz continua a de SP: "a prefeitura informou que pagou com dinheiro de emenda", nunca uma afirmação.
 
@@ -100,5 +100,5 @@ A voz continua a de SP: "a prefeitura informou que pagou com dinheiro de emenda"
 - **MG:** baixar à mão o pacote de Empenhos de 2025 do TCE-MG (o captcha invisível é do dono, não do robô), rodar `uv run pagamentos --uf MG` e conferir se o robô achou as colunas da fonte e do código de acompanhamento (ele avisa quando não acha).
 - **Emenda estadual no PR:** a tabela do TCE-PR só separa a emenda federal (origem 12). A emenda de deputado estadual, se existir, está misturada em "Transferências Voluntárias Públicas Estaduais".
 - **Emendas dos vereadores:** só a partir de 2027, com os códigos 1110 a 1190 da STN.
-- **Dois classificadores:** a sessão dos 15 estados sem robô escreveu `pagamentos_fontes_stn.py` no ramo dela, com a mesma ideia. Quando os dois ramos entrarem, juntar num só.
+- **Dois classificadores:** o PR #302 (RJ e os 15 estados sem robô) trouxe `pagamentos_fontes_stn.py`, com a mesma ideia de `fonte_recurso.py`. Os dois discordam em 34 códigos de fonte; a tabela daqui segue os nomes oficiais da STN (por exemplo, a 572 é convênio de outro município na educação, não empréstimo; a 576 vem do estado, não da União; 755 a 758, venda de bens e depósitos judiciais, ficam em "Outras", como o texto do site explica). Juntar num só, com esta tabela, e refazer o RJ.
 - **A fonte 706 nem sempre é Pix:** o levantamento da MSC (docs/levantamento-emenda-siconfi.md) viu cidades que põem toda emenda individual na 706. Para o site isso não muda nada (as duas são emenda federal), mas não dá para dizer "Pix" só pela fonte.

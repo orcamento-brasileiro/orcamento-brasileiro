@@ -127,6 +127,9 @@ fila_independente() {
   # que dizem às páginas qual versão está no ar.
   pipe pode-falhar "Explorador de emendas" explorador-emendas --sem-baixar
   pipe pode-falhar "Mapa das emendas" emendas-mapa --sem-baixar
+  # Os vídeos da série "Sua Cidade" (o bloco "Em vídeo" da aba A prefeitura): a lista que o robô da série sobe ao bucket
+  # de 2 em 2 horas (docs/video-vox/caixa/videos_site.py). Se o download falhar, fica a versão no ar ou a cópia.
+  pipe_ref "Vídeos das cidades" pipeline/referencia/videos-cidade.json site/public/data/cidades/videos.json videos-cidade
   # Receitas da União (/receitas): um zip por ano do Portal da Transparência (~25 MB no total, no cache de data/raw); o
   # ano corrente e o anterior são baixados de novo a cada 7 dias. Se um ano não baixar, usa a última versão boa.
   pipe_ref "Receitas da União" pipeline/referencia/receitas-uniao.json site/public/data/receitas/uniao.json receitas-uniao

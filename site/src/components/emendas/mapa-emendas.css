@@ -106,6 +106,37 @@
   /* Quem a prefeitura pagou com cada emenda (painel do TCU): uma linha curta, sem destaque. */
   .mapa-emendas #mun-lista .pagou { margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--texto-2); }
   .mapa-emendas #mun-lista .pagou a { color: var(--verde); white-space: nowrap; }
+  /* A chave do painel da cidade: as emendas, ou quem a prefeitura pagou com elas (cada um com as emendas embaixo). */
+  .mapa-emendas .modo-mun { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; border: 1px solid var(--tinta); }
+  .mapa-emendas .modo-mun[hidden] { display: none; }
+  .mapa-emendas .modo-mun button { font: inherit; font-size: 13px; padding: 7px 6px; border: 0; background: var(--papel);
+                     color: var(--tinta); cursor: pointer; }
+  .mapa-emendas .modo-mun button small { font-size: 12px; color: var(--texto-2); }
+  .mapa-emendas .modo-mun button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); font-weight: 600; }
+  .mapa-emendas .modo-mun button[aria-pressed="true"] small { color: var(--papel-2); font-weight: 400; }
+  .mapa-emendas #mun-lista li.rec { grid-template-columns: 18px minmax(0, 1fr) auto; row-gap: 3px; padding: 12px 0; }
+  .mapa-emendas #mun-lista .rec .pos { font-size: 12px; color: var(--texto-3); padding-top: 2px; }
+  .mapa-emendas #mun-lista .rec .nome { font-family: var(--serifa); font-size: 15px; font-weight: 600; line-height: 1.25; }
+  .mapa-emendas #mun-lista .rec .valor { grid-row: 1 / span 2; grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 15px; }
+  .mapa-emendas .selo { font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: .03em; padding: 1px 6px;
+               border-radius: 9px; white-space: nowrap; }
+  .mapa-emendas .selo.exato { color: var(--verde); background: #e3efe6; }
+  .mapa-emendas .selo.estimado { color: #a8461f; background: #f6e6dc; }
+  .mapa-emendas #mun-lista .rec .meta { grid-column: 2; margin-top: 0; }
+  .mapa-emendas #mun-lista .rec.sem-nome > .nome { font-family: var(--sans); font-weight: 400; color: var(--texto-2); }
+  .mapa-emendas #mun-lista .rec .com { grid-column: 2 / -1; display: flex; flex-direction: column; margin-top: 3px; }
+  .mapa-emendas #mun-lista .rec .com > span { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--texto-3);
+                       padding-bottom: 3px; }
+  .mapa-emendas #mun-lista .rec .em { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--regra); }
+  .mapa-emendas #mun-lista .rec .em > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mapa-emendas #mun-lista .rec .em b { font-size: 12.5px; font-weight: 600; }
+  .mapa-emendas #mun-lista .rec .em small { font-size: 11px; color: var(--texto-3); }
+  .mapa-emendas #mun-lista .rec .em small a { color: var(--verde); }
+  .mapa-emendas #mun-lista .rec .em > i { font-style: normal; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .mapa-emendas #mun-lista .rec .mais-em { align-self: flex-start; font: inherit; font-size: 12px; padding: 4px 0 0; border: 0;
+                     background: none; color: var(--verde); cursor: pointer; }
+  .mapa-emendas #mun-lista .rec .resto { font-size: 11.5px; color: var(--texto-3); padding-top: 4px; }
+  .mapa-emendas #mun-lista li.nota-rec { display: block; padding: 10px 0 12px; font-size: 11.5px; line-height: 1.5; color: var(--texto-2); }
   .mapa-emendas .busca-linha { display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 12px; padding: 0 10px;
                        border: 1px solid var(--regra); background: var(--papel-2); color: var(--texto-2); }
   .mapa-emendas .busca-linha input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px;

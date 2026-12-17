@@ -8,7 +8,7 @@
  */
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { cemQuadrados } from "../../lib/pagamentos";
-import { atividade, cnpjFormatado, dataBr, docFornecedores, fornecedoresDe, rotuloTipo, type LinhaFornecedor } from "../../lib/emendas-fornecedores";
+import { atividade, cnpjFormatado, dataBr, docFornecedores, fornecedoresDe, nomeFornecedor, rotuloTipo, type LinhaFornecedor } from "../../lib/emendas-fornecedores";
 import type { Cidade } from "../../lib/cidades";
 
 interface Props {
@@ -36,7 +36,10 @@ const maiorTipo = Math.max(1, ...tipos.map(([, v]) => v));
 const estimado = f ? f.t - f.x : 0;
 // O exemplo do "estimado": quem mais recebeu entre os estimados, com o total das contas bem maior que a parte da emenda.
 const exemplo = f?.top.find((l) => !l[5] && l[4] > l[3] * 1.5);
-const nomeDe = (l: LinhaFornecedor) => l[0] || "Microempreendedor individual";
+const nomeDe = (l: LinhaFornecedor) => nomeFornecedor(l[0]);
+// A lista inteira fica num arquivo por cidade, lido só quando se pede (no servidor de desenvolvimento, pelo link
+// simbólico em /data/emendas-fornecedores-fichas/).
+const listaInteira = doc ? `${import.meta.env.DEV ? `/data/emendas-fornecedores-fichas/${doc.carga}` : doc.fichas}/cid/${cidade.ibge}.json` : "";
 const naLista = f?.top.filter((l) => l[9] === "e").length ?? 0;
 const cor = { e: "var(--verde, #0e6b3b)", p: "#c3bba7", o: "#8fc1a3" };
 const fatias = f ? [
@@ -80,19 +83,24 @@ const fatias = f ? [
     {f.top.length > 0 && (
       <div class="cc-lista" data-titulo="Quem mais recebeu o dinheiro das emendas">
         <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda em {cidade.nome}, de {f.anos[0]} a {f.anos[1]}.</p>
-        <ol class="cc-ls">
+        <ol class="cc-ls" data-lista-pagou>
           {f.top.map((l) => (
             <li>
               <div>
                 <span>{nomeDe(l)}</span>
-                <small>{atividade(l[2])}{l[10] && <> · {`CPF\u00a0${l[10]}`}</>} · {`CNPJ\u00a0${cnpjFormatado(l[1])}`} · {l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`}</small>
+                <small>{[atividade(l[2]), l[10] && `CPF\u00a0${l[10]}`, l[1] ? `CNPJ\u00a0${cnpjFormatado(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ")}</small>
                 {!l[5] && l[4] > l[3] * 1.05 && <small>As contas das emendas pagaram {moedaCurta(l[4])} a ela ao todo.</small>}
               </div>
               <strong>{moedaCurta(l[3])}<small class={l[5] ? "exato" : "estimado"}>{l[5] ? "exato" : "estimado"}</small></strong>
             </li>
           ))}
         </ol>
-        {f.ne > naLista && <p class="cc-ctx">E mais {(f.ne - naLista).toLocaleString("pt-BR")} {f.ne - naLista === 1 ? "empresa" : "empresas"}.</p>}
+        {f.ne > naLista && (
+          <div class="cc-todas" data-url={listaInteira}>
+            <p class="cc-ctx">E mais {(f.ne - naLista).toLocaleString("pt-BR")} {f.ne - naLista === 1 ? "empresa" : "empresas"}.</p>
+            <button type="button" class="cc-botao">Ver a lista inteira ↓</button>
+          </div>
+        )}
       </div>
     )}
     <p class="menor">
@@ -110,8 +118,68 @@ const fatias = f ? [
   </section>
 )}
 
+<script>
+  import { moedaCurta } from "../../lib/formato";
+
+  // "Ver a lista inteira": lê o arquivo da cidade e mostra todos, de 100 em 100, com uma busca quando são muitos.
+  type Linha = [string, string, number, number, number, number, number, number, number, string, string];
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const cnpj = (c: string) => (c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c);
+  const nome = (n: string) => (/^não consta/i.test(n) ? "Quem recebeu não aparece no extrato"
+    : n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
+  const minuscula = (a: string) => a.charAt(0).toLowerCase() + a.slice(1);
+  const PAGINA = 100;
+
+  for (const caixa of document.querySelectorAll<HTMLElement>(".cc-todas[data-url]")) {
+    const botao = caixa.querySelector("button")!;
+    const lista = caixa.parentElement!.querySelector<HTMLOListElement>("[data-lista-pagou]")!;
+    botao.addEventListener("click", async () => {
+      botao.disabled = true;
+      botao.textContent = "Carregando…";
+      let doc: { a: string[]; l: Linha[] };
+      try {
+        const r = await fetch(caixa.dataset.url!);
+        if (!r.ok) throw new Error(String(r.status));
+        doc = await r.json();
+      } catch {
+        botao.disabled = false;
+        botao.textContent = "Não carregou. Tentar de novo ↓";
+        return;
+      }
+      const linha = (l: Linha) => `<li><div><span>${esc(nome(l[0]))}</span><small>${[esc(minuscula(doc.a[l[2]] ?? "")), l[10] ? `CPF\u00a0${esc(l[10])}` : "", l[1] ? `CNPJ\u00a0${cnpj(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ")}</small>${!l[5] && l[4] > l[3] * 1.05 ? `<small>As contas das emendas pagaram ${moedaCurta(l[4])} a ela ao todo.</small>` : ""}</div><strong>${moedaCurta(l[3])}<small class="${l[5] ? "exato" : "estimado"}">${l[5] ? "exato" : "estimado"}</small></strong></li>`;
+      let busca = "", limite = PAGINA;
+      const filtradas = () => {
+        if (!busca) return doc.l;
+        const q = busca.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), d = busca.replace(/\D/g, "");
+        return doc.l.filter((l) => (d.length >= 3 && l[1].includes(d))
+          || `${l[0]} ${doc.a[l[2]] ?? ""}`.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().includes(q));
+      };
+      caixa.innerHTML = `${doc.l.length > 30 ? `<input type="search" class="cc-busca" placeholder="Buscar por nome, CNPJ ou atividade" autocomplete="off">` : ""}
+        <p class="cc-ctx cc-conta"></p><button type="button" class="cc-botao" hidden></button>`;
+      const entrada = caixa.querySelector<HTMLInputElement>("input"), conta = caixa.querySelector(".cc-conta")!;
+      const mais = caixa.querySelector<HTMLButtonElement>("button")!;
+      // A busca fica no alto da lista, a contagem e o "mostrar mais" embaixo.
+      if (entrada) lista.before(entrada);
+      const pintar = () => {
+        const f = filtradas();
+        lista.innerHTML = f.length ? f.slice(0, limite).map(linha).join("") : `<li><div><span>Ninguém com esse nome.</span></div></li>`;
+        conta.textContent = `${Math.min(limite, f.length).toLocaleString("pt-BR")} de ${f.length.toLocaleString("pt-BR")}${busca ? "" : ", do maior para o menor"}.`;
+        mais.hidden = f.length <= limite;
+        mais.textContent = `Mostrar mais ${Math.min(PAGINA, f.length - limite).toLocaleString("pt-BR")} ↓`;
+      };
+      entrada?.addEventListener("input", () => { busca = entrada.value.trim(); limite = PAGINA; pintar(); });
+      mais.addEventListener("click", () => { limite += PAGINA; pintar(); });
+      pintar();
+    });
+  }
+</script>
+
 <style>
-  .cc-ls strong small { display: block; font-size: 12px; font-weight: 500; text-align: right; }
-  .cc-ls strong small.estimado { color: #a8461f; }
-  .cc-ls strong small.exato { color: var(--verde, #0e6b3b); }
+  .cc-todas { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .cc-botao { font: inherit; font-size: 14px; color: var(--verde, #0e6b3b); background: none; border: 1px solid var(--regra); padding: 5px 10px; cursor: pointer; }
+  .cc-botao:disabled { color: var(--texto-3); cursor: default; }
+  :global(.cc-busca) { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 9px; margin-bottom: 6px; border: 1px solid var(--regra); }
+  .cc-ls :global(strong small) { display: block; font-size: 12px; font-weight: 500; text-align: right; }
+  .cc-ls :global(strong small.estimado) { color: #a8461f; }
+  .cc-ls :global(strong small.exato) { color: var(--verde, #0e6b3b); }
 </style>

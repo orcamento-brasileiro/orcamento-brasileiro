@@ -1,73 +1,73 @@
 {
  "painel": {
   "ano": 2025,
-  "cidades": 4694,
-  "saude_bi": 270.9,
-  "privado_bi": 52.3,
-  "entidades_bi": 19.1,
-  "os_bi": 32.7,
+  "cidades": 4698,
+  "saude_bi": 276.0,
+  "privado_bi": 52.7,
+  "entidades_bi": 19.4,
+  "os_bi": 32.9,
   "empresas_bi": 0.5,
-  "servidores_bi": 101.5,
-  "mais_da_metade": 57,
-  "mais_de_um_quarto": 378,
-  "nenhum": 3045,
-  "privado": 0.1932
+  "servidores_bi": 103.0,
+  "mais_da_metade": 55,
+  "mais_de_um_quarto": 377,
+  "nenhum": 3044,
+  "privado": 0.191
  },
  "por_porte": [
   {
    "faixa": "até 5 mil habitantes",
-   "cidades": 1108,
+   "cidades": 1107,
    "mediana": 0.0,
-   "parte_do_dinheiro": 0.0214,
+   "parte_do_dinheiro": 0.0213,
    "mais_da_metade": 2,
-   "mais_de_um_quarto": 18
+   "mais_de_um_quarto": 17
   },
   {
    "faixa": "de 5 a 10 mil habitantes",
-   "cidades": 1009,
+   "cidades": 1010,
    "mediana": 0.0,
-   "parte_do_dinheiro": 0.0318,
+   "parte_do_dinheiro": 0.0317,
    "mais_da_metade": 2,
    "mais_de_um_quarto": 41
   },
   {
    "faixa": "de 10 a 20 mil habitantes",
-   "cidades": 1126,
+   "cidades": 1128,
    "mediana": 0.0,
-   "parte_do_dinheiro": 0.0589,
+   "parte_do_dinheiro": 0.0586,
    "mais_da_metade": 8,
-   "mais_de_um_quarto": 90
+   "mais_de_um_quarto": 89
   },
   {
    "faixa": "de 20 a 50 mil habitantes",
-   "cidades": 908,
+   "cidades": 909,
    "mediana": 0.0003,
-   "parte_do_dinheiro": 0.0874,
+   "parte_do_dinheiro": 0.0869,
    "mais_da_metade": 15,
-   "mais_de_um_quarto": 113
+   "mais_de_um_quarto": 114
   },
   {
    "faixa": "de 50 a 100 mil habitantes",
-   "cidades": 279,
-   "mediana": 0.0072,
-   "parte_do_dinheiro": 0.1228,
-   "mais_da_metade": 10,
+   "cidades": 280,
+   "mediana": 0.0088,
+   "parte_do_dinheiro": 0.1219,
+   "mais_da_metade": 9,
    "mais_de_um_quarto": 48
   },
   {
    "faixa": "de 100 a 500 mil habitantes",
    "cidades": 226,
-   "mediana": 0.0404,
-   "parte_do_dinheiro": 0.1728,
+   "mediana": 0.0431,
+   "parte_do_dinheiro": 0.1717,
    "mais_da_metade": 14,
    "mais_de_um_quarto": 49
   },
   {
    "faixa": "mais de 500 mil habitantes",
    "cidades": 38,
-   "mediana": 0.2577,
-   "parte_do_dinheiro": 0.3804,
-   "mais_da_metade": 6,
+   "mediana": 0.257,
+   "parte_do_dinheiro": 0.3758,
+   "mais_da_metade": 5,
    "mais_de_um_quarto": 19
   }
  ],
@@ -75,145 +75,145 @@
   {
    "uf": "SP",
    "cidades": 467,
-   "privado": 0.4493,
-   "privado_bi": 29.42
+   "privado": 0.4455,
+   "privado_bi": 29.5
   },
   {
    "uf": "RJ",
    "cidades": 75,
-   "privado": 0.321,
-   "privado_bi": 6.74
+   "privado": 0.3167,
+   "privado_bi": 6.77
   },
   {
    "uf": "CE",
    "cidades": 118,
-   "privado": 0.1405,
-   "privado_bi": 0.79
+   "privado": 0.1415,
+   "privado_bi": 0.83
   },
   {
    "uf": "ES",
    "cidades": 78,
-   "privado": 0.14,
+   "privado": 0.1385,
    "privado_bi": 0.68
   },
   {
    "uf": "RS",
-   "cidades": 425,
-   "privado": 0.136,
-   "privado_bi": 2.19
+   "cidades": 426,
+   "privado": 0.1348,
+   "privado_bi": 2.22
   },
   {
    "uf": "MG",
-   "cidades": 831,
-   "privado": 0.1315,
-   "privado_bi": 5.39
+   "cidades": 832,
+   "privado": 0.1294,
+   "privado_bi": 5.48
   },
   {
    "uf": "AL",
    "cidades": 69,
    "privado": 0.1287,
-   "privado_bi": 0.5
+   "privado_bi": 0.51
   },
   {
    "uf": "SC",
-   "cidades": 293,
-   "privado": 0.1013,
-   "privado_bi": 1.25
+   "cidades": 294,
+   "privado": 0.101,
+   "privado_bi": 1.27
   },
   {
    "uf": "BA",
-   "cidades": 308,
-   "privado": 0.0935,
-   "privado_bi": 1.25
+   "cidades": 309,
+   "privado": 0.0938,
+   "privado_bi": 1.28
   },
   {
    "uf": "MT",
    "cidades": 85,
-   "privado": 0.0809,
+   "privado": 0.0813,
    "privado_bi": 0.26
   },
   {
    "uf": "MS",
    "cidades": 77,
-   "privado": 0.0786,
+   "privado": 0.0777,
    "privado_bi": 0.43
   },
   {
    "uf": "PR",
    "cidades": 385,
-   "privado": 0.0779,
-   "privado_bi": 1.42
+   "privado": 0.0776,
+   "privado_bi": 1.43
   },
   {
    "uf": "PE",
    "cidades": 174,
-   "privado": 0.0666,
-   "privado_bi": 0.65
+   "privado": 0.0656,
+   "privado_bi": 0.66
   },
   {
    "uf": "RO",
    "cidades": 51,
-   "privado": 0.0521,
+   "privado": 0.0519,
    "privado_bi": 0.13
   },
   {
    "uf": "GO",
    "cidades": 223,
-   "privado": 0.051,
-   "privado_bi": 0.5
+   "privado": 0.0517,
+   "privado_bi": 0.51
   },
   {
    "uf": "RN",
    "cidades": 152,
-   "privado": 0.0447,
-   "privado_bi": 0.22
+   "privado": 0.0443,
+   "privado_bi": 0.23
   },
   {
    "uf": "SE",
    "cidades": 74,
-   "privado": 0.0292,
+   "privado": 0.0294,
    "privado_bi": 0.07
   },
   {
    "uf": "PA",
    "cidades": 139,
-   "privado": 0.0267,
+   "privado": 0.0262,
    "privado_bi": 0.25
   },
   {
    "uf": "RR",
    "cidades": 14,
-   "privado": 0.0206,
+   "privado": 0.0219,
    "privado_bi": 0.02
   },
   {
    "uf": "PI",
    "cidades": 208,
-   "privado": 0.0167,
-   "privado_bi": 0.08
+   "privado": 0.0173,
+   "privado_bi": 0.09
   },
   {
    "uf": "AC",
    "cidades": 22,
-   "privado": 0.0124,
+   "privado": 0.0123,
    "privado_bi": 0.01
   },
   {
    "uf": "MA",
    "cidades": 212,
-   "privado": 0.008,
+   "privado": 0.0078,
    "privado_bi": 0.07
   },
   {
    "uf": "PB",
-   "cidades": 30,
-   "privado": 0.0022,
+   "cidades": 28,
+   "privado": 0.0024,
    "privado_bi": 0.0
   },
   {
    "uf": "TO",
-   "cidades": 110,
-   "privado": 0.0013,
+   "cidades": 112,
+   "privado": 0.0023,
    "privado_bi": 0.0
   },
   {
@@ -235,10 +235,10 @@
    "nome": "São Bernardo do Campo",
    "uf": "SP",
    "pop": 832347,
-   "saude": 1544643141,
-   "privado": 0.8807,
+   "saude": 1545794900,
+   "privado": 0.8803,
    "os": 1342336948,
-   "entidades": 17980235,
+   "entidades": 18501262,
    "empresas": 0,
    "servidores": 49159630
   },
@@ -247,36 +247,36 @@
    "nome": "Maricá",
    "uf": "RJ",
    "pop": 223938,
-   "saude": 1014767412,
-   "privado": 0.8468,
-   "os": 831192725,
+   "saude": 1041514242,
+   "privado": 0.8496,
+   "os": 856790834,
    "entidades": 28066995,
    "empresas": 0,
-   "servidores": 74181666
+   "servidores": 74225734
   },
   {
    "ibge": 3305505,
    "nome": "Saquarema",
    "uf": "RJ",
    "pop": 88755,
-   "saude": 514530051,
-   "privado": 0.7814,
+   "saude": 515042977,
+   "privado": 0.7807,
    "os": 401947197,
    "entidades": 131000,
    "empresas": 0,
-   "servidores": 34988510
+   "servidores": 35049429
   },
   {
    "ibge": 3303500,
    "nome": "Nova Iguaçu",
    "uf": "RJ",
    "pop": 819134,
-   "saude": 915593124,
-   "privado": 0.7731,
+   "saude": 915885367,
+   "privado": 0.7728,
    "os": 707834549,
    "entidades": 0,
    "empresas": 0,
-   "servidores": 114053667
+   "servidores": 114345910
   },
   {
    "ibge": 3547809,
@@ -295,34 +295,22 @@
    "nome": "Garça",
    "uf": "SP",
    "pop": 41395,
-   "saude": 64793440,
-   "privado": 0.7317,
+   "saude": 69993027,
+   "privado": 0.7403,
    "os": 0,
-   "entidades": 47408223,
+   "entidades": 51817259,
    "empresas": 0,
-   "servidores": 7541794
-  },
-  {
-   "ibge": 3113305,
-   "nome": "Carangola",
-   "uf": "MG",
-   "pop": 30778,
-   "saude": 123504426,
-   "privado": 0.7154,
-   "os": 0,
-   "entidades": 88357493,
-   "empresas": 0,
-   "servidores": 25226051
+   "servidores": 8163190
   },
   {
    "ibge": 3170206,
    "nome": "Uberlândia",
    "uf": "MG",
    "pop": 725536,
-   "saude": 1324674640,
-   "privado": 0.7124,
-   "os": 933604342,
-   "entidades": 8897648,
+   "saude": 1330209827,
+   "privado": 0.7115,
+   "os": 933990396,
+   "entidades": 11231244,
    "empresas": 1156474,
    "servidores": 125843141
   },
@@ -331,7 +319,7 @@
    "nome": "Carapebus",
    "uf": "RJ",
    "pop": 13360,
-   "saude": 83189798,
+   "saude": 83191879,
    "privado": 0.7085,
    "os": 671624,
    "entidades": 58268490,
@@ -339,28 +327,52 @@
    "servidores": 19125690
   },
   {
+   "ibge": 3113305,
+   "nome": "Carangola",
+   "uf": "MG",
+   "pop": 30778,
+   "saude": 127159274,
+   "privado": 0.7023,
+   "os": 0,
+   "entidades": 89300597,
+   "empresas": 0,
+   "servidores": 27245017
+  },
+  {
    "ibge": 3550308,
    "nome": "São Paulo",
    "uf": "SP",
    "pop": 12200180,
-   "saude": 23322750919,
-   "privado": 0.6755,
+   "saude": 23342248912,
+   "privado": 0.6749,
    "os": 14052472828,
-   "entidades": 1702181043,
+   "entidades": 1702201323,
    "empresas": 0,
-   "servidores": 2284537720
+   "servidores": 2284588849
   },
   {
    "ibge": 3525904,
    "nome": "Jundiaí",
    "uf": "SP",
    "pop": 459789,
-   "saude": 1020414741,
-   "privado": 0.6729,
+   "saude": 1021305017,
+   "privado": 0.6724,
    "os": 23728695,
    "entidades": 662948338,
    "empresas": 0,
-   "servidores": 209169196
+   "servidores": 209182588
+  },
+  {
+   "ibge": 3304607,
+   "nome": "Santa Maria Madalena",
+   "uf": "RJ",
+   "pop": 9704,
+   "saude": 33049704,
+   "privado": 0.6682,
+   "os": 22083057,
+   "entidades": 0,
+   "empresas": 0,
+   "servidores": 6628927
   },
   {
    "ibge": 3515186,
@@ -375,76 +387,76 @@
    "servidores": 10772612
   },
   {
-   "ibge": 3304607,
-   "nome": "Santa Maria Madalena",
-   "uf": "RJ",
-   "pop": 9704,
-   "saude": 31167738,
-   "privado": 0.654,
-   "os": 20383700,
-   "entidades": 0,
-   "empresas": 0,
-   "servidores": 6564059
-  },
-  {
    "ibge": 3507506,
    "nome": "Botucatu",
    "uf": "SP",
    "pop": 145272,
-   "saude": 184898570,
-   "privado": 0.6498,
+   "saude": 185339410,
+   "privado": 0.6482,
    "os": 88223960,
    "entidades": 31916364,
    "empresas": 0,
-   "servidores": 21821686
+   "servidores": 21831226
+  },
+  {
+   "ibge": 4308102,
+   "nome": "Feliz",
+   "uf": "RS",
+   "pop": 15174,
+   "saude": 27412331,
+   "privado": 0.6307,
+   "os": 17065728,
+   "entidades": 223631,
+   "empresas": 0,
+   "servidores": 4930128
   },
   {
    "ibge": 3536703,
    "nome": "Pederneiras",
    "uf": "SP",
    "pop": 43897,
-   "saude": 78913754,
-   "privado": 0.6266,
+   "saude": 79314990,
+   "privado": 0.6234,
    "os": 23118813,
    "entidades": 26326070,
    "empresas": 0,
-   "servidores": 15148636
+   "servidores": 15404598
   },
   {
-   "ibge": 3151701,
-   "nome": "Poço Fundo",
-   "uf": "MG",
-   "pop": 15831,
-   "saude": 50043093,
-   "privado": 0.6239,
-   "os": 2099100,
-   "entidades": 29124462,
-   "empresas": 0,
-   "servidores": 10730921
-  },
-  {
-   "ibge": 2307254,
-   "nome": "Jijoca de Jericoacoara",
+   "ibge": 2301109,
+   "nome": "Aracati",
    "uf": "CE",
-   "pop": 29472,
-   "saude": 47014255,
-   "privado": 0.6199,
-   "os": 29142264,
-   "entidades": 0,
+   "pop": 82476,
+   "saude": 96505339,
+   "privado": 0.6212,
+   "os": 48947755,
+   "entidades": 11001712,
    "empresas": 0,
-   "servidores": 12033795
+   "servidores": 17035663
   },
   {
    "ibge": 4302352,
    "nome": "Bom Princípio",
    "uf": "RS",
    "pop": 15619,
-   "saude": 25225575,
-   "privado": 0.6181,
-   "os": 14030485,
+   "saude": 25346764,
+   "privado": 0.6184,
+   "os": 14113149,
    "entidades": 1562039,
    "empresas": 0,
-   "servidores": 4555520
+   "servidores": 4580802
+  },
+  {
+   "ibge": 3133105,
+   "nome": "Itanhandu",
+   "uf": "MG",
+   "pop": 15226,
+   "saude": 59987338,
+   "privado": 0.617,
+   "os": 0,
+   "entidades": 37014550,
+   "empresas": 0,
+   "servidores": 13487655
   },
   {
    "ibge": 4304606,
@@ -471,52 +483,64 @@
    "servidores": 48666814
   },
   {
+   "ibge": 3151701,
+   "nome": "Poço Fundo",
+   "uf": "MG",
+   "pop": 15831,
+   "saude": 51313056,
+   "privado": 0.6135,
+   "os": 2099100,
+   "entidades": 29380771,
+   "empresas": 0,
+   "servidores": 11588989
+  },
+  {
    "ibge": 3201506,
    "nome": "Colatina",
    "uf": "ES",
    "pop": 124575,
-   "saude": 290950071,
-   "privado": 0.6133,
+   "saude": 291701281,
+   "privado": 0.6118,
    "os": 0,
    "entidades": 178450911,
    "empresas": 0,
-   "servidores": 59308399
+   "servidores": 59969149
   },
   {
-   "ibge": 4308102,
-   "nome": "Feliz",
-   "uf": "RS",
-   "pop": 15174,
-   "saude": 25442864,
-   "privado": 0.6125,
-   "os": 15359336,
-   "entidades": 223631,
+   "ibge": 2307254,
+   "nome": "Jijoca de Jericoacoara",
+   "uf": "CE",
+   "pop": 29472,
+   "saude": 49365343,
+   "privado": 0.6023,
+   "os": 29735025,
+   "entidades": 0,
    "empresas": 0,
-   "servidores": 4925997
-  },
-  {
-   "ibge": 3133105,
-   "nome": "Itanhandu",
-   "uf": "MG",
-   "pop": 15226,
-   "saude": 55546317,
-   "privado": 0.6117,
-   "os": 0,
-   "entidades": 33979385,
-   "empresas": 0,
-   "servidores": 12276160
+   "servidores": 13058448
   },
   {
    "ibge": 3524402,
    "nome": "Jacareí",
    "uf": "SP",
    "pop": 251591,
-   "saude": 379784422,
-   "privado": 0.6012,
-   "os": 69744483,
-   "entidades": 158581928,
+   "saude": 385020792,
+   "privado": 0.6001,
+   "os": 69805097,
+   "entidades": 161241917,
    "empresas": 0,
-   "servidores": 81023838
+   "servidores": 81092297
+  },
+  {
+   "ibge": 3507605,
+   "nome": "Bragança Paulista",
+   "uf": "SP",
+   "pop": 181556,
+   "saude": 290998398,
+   "privado": 0.5973,
+   "os": 74467568,
+   "entidades": 99352451,
+   "empresas": 0,
+   "servidores": 56968781
   },
   {
    "ibge": 3502754,
@@ -531,16 +555,16 @@
    "servidores": 13997508
   },
   {
-   "ibge": 3507605,
-   "nome": "Bragança Paulista",
+   "ibge": 3552502,
+   "nome": "Suzano",
    "uf": "SP",
-   "pop": 181556,
-   "saude": 276132301,
-   "privado": 0.5937,
-   "os": 69557539,
-   "entidades": 94384897,
+   "pop": 330710,
+   "saude": 418595277,
+   "privado": 0.5938,
+   "os": 128417261,
+   "entidades": 120148473,
    "empresas": 0,
-   "servidores": 55707116
+   "servidores": 94645168
   },
   {
    "ibge": 3538808,
@@ -555,30 +579,6 @@
    "servidores": 9246207
   },
   {
-   "ibge": 3552502,
-   "nome": "Suzano",
-   "uf": "SP",
-   "pop": 330710,
-   "saude": 402425401,
-   "privado": 0.5915,
-   "os": 117894064,
-   "entidades": 120148473,
-   "empresas": 0,
-   "servidores": 94555843
-  },
-  {
-   "ibge": 4201406,
-   "nome": "Araranguá",
-   "uf": "SC",
-   "pop": 72138,
-   "saude": 68862287,
-   "privado": 0.589,
-   "os": 0,
-   "entidades": 40560462,
-   "empresas": 0,
-   "servidores": 9279854
-  },
-  {
    "ibge": 3509700,
    "nome": "Campos do Jordão",
    "uf": "SP",
@@ -591,124 +591,112 @@
    "servidores": 12871677
   },
   {
+   "ibge": 4201406,
+   "nome": "Araranguá",
+   "uf": "SC",
+   "pop": 72138,
+   "saude": 69495712,
+   "privado": 0.5836,
+   "os": 0,
+   "entidades": 40560462,
+   "empresas": 0,
+   "servidores": 9457379
+  },
+  {
    "ibge": 3523305,
    "nome": "Itariri",
    "uf": "SP",
    "pop": 15225,
-   "saude": 26912453,
-   "privado": 0.5787,
+   "saude": 27015309,
+   "privado": 0.5765,
    "os": 15575516,
    "entidades": 0,
    "empresas": 0,
-   "servidores": 7826604
-  },
-  {
-   "ibge": 2301109,
-   "nome": "Aracati",
-   "uf": "CE",
-   "pop": 82476,
-   "saude": 82513897,
-   "privado": 0.5749,
-   "os": 36434270,
-   "entidades": 11001712,
-   "empresas": 0,
-   "servidores": 16948114
+   "servidores": 7904963
   },
   {
    "ibge": 3304151,
    "nome": "Quissamã",
    "uf": "RJ",
    "pop": 21749,
-   "saude": 111301328,
-   "privado": 0.5724,
+   "saude": 113540180,
+   "privado": 0.5717,
    "os": 0,
-   "entidades": 63708950,
+   "entidades": 64911121,
    "empresas": 0,
-   "servidores": 33411678
-  },
-  {
-   "ibge": 3510500,
-   "nome": "Caraguatatuba",
-   "uf": "SP",
-   "pop": 132558,
-   "saude": 284615026,
-   "privado": 0.5715,
-   "os": 91601801,
-   "entidades": 71062435,
-   "empresas": 0,
-   "servidores": 59447750
+   "servidores": 33462279
   },
   {
    "ibge": 3550100,
    "nome": "São Manuel",
    "uf": "SP",
    "pop": 39467,
-   "saude": 59161388,
-   "privado": 0.5702,
-   "os": 19346234,
+   "saude": 59372247,
+   "privado": 0.5686,
+   "os": 19371471,
    "entidades": 14385973,
    "empresas": 0,
-   "servidores": 13211251
+   "servidores": 13237392
   },
   {
    "ibge": 3520707,
    "nome": "Indiaporã",
    "uf": "SP",
    "pop": 4087,
-   "saude": 12704500,
-   "privado": 0.5694,
-   "os": 6639292,
+   "saude": 12755675,
+   "privado": 0.5685,
+   "os": 6657438,
    "entidades": 594503,
    "empresas": 0,
-   "servidores": 3355877
+   "servidores": 3387617
+  },
+  {
+   "ibge": 3510500,
+   "nome": "Caraguatatuba",
+   "uf": "SP",
+   "pop": 132558,
+   "saude": 288134120,
+   "privado": 0.567,
+   "os": 92131619,
+   "entidades": 71237058,
+   "empresas": 0,
+   "servidores": 59651079
   },
   {
    "ibge": 3542909,
    "nome": "Ribeirão Bonito",
    "uf": "SP",
    "pop": 11004,
-   "saude": 15927642,
-   "privado": 0.5659,
+   "saude": 15975436,
+   "privado": 0.5642,
    "os": 0,
    "entidades": 9013960,
    "empresas": 0,
-   "servidores": 2752973
+   "servidores": 2800767
   },
   {
    "ibge": 2306108,
    "nome": "Irauçuba",
    "uf": "CE",
    "pop": 23944,
-   "saude": 31829691,
-   "privado": 0.5613,
-   "os": 17866886,
+   "saude": 32387470,
+   "privado": 0.5577,
+   "os": 18061448,
    "entidades": 0,
    "empresas": 0,
-   "servidores": 8986907
+   "servidores": 9025988
   },
   {
    "ibge": 1100304,
    "nome": "Vilhena",
    "uf": "RO",
    "pop": 95599,
-   "saude": 210029461,
-   "privado": 0.557,
+   "saude": 210188381,
+   "privado": 0.5566,
    "os": 110335219,
    "entidades": 6646783,
    "empresas": 0,
-   "servidores": 54886539
-  },
-  {
-   "ibge": 3530607,
-   "nome": "Mogi das Cruzes",
-   "uf": "SP",
-   "pop": 471602,
-   "saude": 486999096,
-   "privado": 0.5551,
-   "os": 241568595,
-   "entidades": 28774311,
-   "empresas": 0,
-   "servidores": 91030864
+   "servidores": 55045459
   },
   {
    "ibge": 3546801,
@@ -723,76 +711,52 @@
    "servidores": 12637540
   },
   {
-   "ibge": 3513405,
-   "nome": "Cruzeiro",
+   "ibge": 3530607,
+   "nome": "Mogi das Cruzes",
    "uf": "SP",
-   "pop": 75592,
-   "saude": 120691564,
-   "privado": 0.5456,
-   "os": 0,
-   "entidades": 65853331,
+   "pop": 471602,
+   "saude": 498800561,
+   "privado": 0.5434,
+   "os": 242268595,
+   "entidades": 28774311,
    "empresas": 0,
-   "servidores": 41058605
-  },
-  {
-   "ibge": 3168606,
-   "nome": "Teófilo Otoni",
-   "uf": "MG",
-   "pop": 142030,
-   "saude": 330003853,
-   "privado": 0.5426,
-   "os": 0,
-   "entidades": 179046972,
-   "empresas": 0,
-   "servidores": 88698725
+   "servidores": 97057319
   },
   {
    "ibge": 4215000,
    "nome": "Rio Negrinho",
    "uf": "SC",
    "pop": 38531,
-   "saude": 85612098,
-   "privado": 0.5371,
+   "saude": 85704514,
+   "privado": 0.5365,
    "os": 0,
    "entidades": 45980431,
    "empresas": 0,
-   "servidores": 25494660
+   "servidores": 25538685
+  },
+  {
+   "ibge": 3168606,
+   "nome": "Teófilo Otoni",
+   "uf": "MG",
+   "pop": 142030,
+   "saude": 346918546,
+   "privado": 0.5355,
+   "os": 0,
+   "entidades": 185789410,
+   "empresas": 0,
+   "servidores": 90939799
   },
   {
    "ibge": 4320008,
    "nome": "Sapucaia do Sul",
    "uf": "RS",
    "pop": 130554,
-   "saude": 169874878,
-   "privado": 0.5323,
+   "saude": 171590306,
+   "privado": 0.5276,
    "os": 0,
-   "entidades": 90420953,
+   "entidades": 90537178,
    "empresas": 0,
-   "servidores": 59642333
-  },
-  {
-   "ibge": 3517703,
-   "nome": "Guará",
-   "uf": "SP",
-   "pop": 18607,
-   "saude": 32531212,
-   "privado": 0.5318,
-   "os": 0,
-   "entidades": 17301015,
-   "empresas": 0,
-   "servidores": 11943233
-  },
-  {
-   "ibge": 3505708,
-   "nome": "Barueri",
-   "uf": "SP",
-   "pop": 342613,
-   "saude": 1158920892,
-   "privado": 0.527,
-   "os": 605796026,
-   "entidades": 4936630,
-   "empresas": 0,
-   "servidores": 347871658
+   "servidores": 59907524
   },
   {
    "ibge": 3503901,
@@ -807,16 +771,28 @@
    "servidores": 32463902
   },
   {
-   "ibge": 3306206,
-   "nome": "Vassouras",
-   "uf": "RJ",
-   "pop": 38081,
-   "saude": 113629453,
-   "privado": 0.5192,
-   "os": 0,
-   "entidades": 58991476,
+   "ibge": 3505708,
+   "nome": "Barueri",
+   "uf": "SP",
+   "pop": 342613,
+   "saude": 1159596490,
+   "privado": 0.5267,
+   "os": 605796026,
+   "entidades": 4936630,
    "empresas": 0,
-   "servidores": 43334574
+   "servidores": 348213658
+  },
+  {
+   "ibge": 3541901,
+   "nome": "Queluz",
+   "uf": "SP",
+   "pop": 9387,
+   "saude": 16698752,
+   "privado": 0.523,
+   "os": 0,
+   "entidades": 8732911,
+   "empresas": 0,
+   "servidores": 4919843
   },
   {
    "ibge": 5003256,
@@ -835,48 +811,60 @@
    "nome": "Jaquirana",
    "uf": "RS",
    "pop": 3692,
-   "saude": 11160859,
-   "privado": 0.5181,
+   "saude": 11296012,
+   "privado": 0.5183,
    "os": 0,
-   "entidades": 5782526,
+   "entidades": 5855249,
    "empresas": 0,
-   "servidores": 2004074
+   "servidores": 2016971
   },
   {
-   "ibge": 3541901,
-   "nome": "Queluz",
+   "ibge": 3517703,
+   "nome": "Guará",
    "uf": "SP",
-   "pop": 9387,
-   "saude": 15544748,
-   "privado": 0.5157,
+   "pop": 18607,
+   "saude": 34102938,
+   "privado": 0.518,
    "os": 0,
-   "entidades": 8017015,
+   "entidades": 17664035,
    "empresas": 0,
-   "servidores": 4836650
+   "servidores": 12127685
   },
   {
-   "ibge": 3304557,
-   "nome": "Rio de Janeiro",
-   "uf": "RJ",
-   "pop": 6625849,
-   "saude": 7423340856,
-   "privado": 0.513,
-   "os": 3641479200,
-   "entidades": 64841698,
-   "empresas": 101529602,
-   "servidores": 2170960225
+   "ibge": 3513405,
+   "nome": "Cruzeiro",
+   "uf": "SP",
+   "pop": 75592,
+   "saude": 129230626,
+   "privado": 0.5166,
+   "os": 0,
+   "entidades": 66755504,
+   "empresas": 0,
+   "servidores": 43845485
   },
   {
    "ibge": 4214805,
    "nome": "Rio do Sul",
    "uf": "SC",
    "pop": 70952,
-   "saude": 172776062,
-   "privado": 0.5114,
+   "saude": 175984616,
+   "privado": 0.5144,
    "os": 0,
-   "entidades": 88361556,
+   "entidades": 90531948,
    "empresas": 0,
-   "servidores": 38278548
+   "servidores": 38394560
+  },
+  {
+   "ibge": 3306206,
+   "nome": "Vassouras",
+   "uf": "RJ",
+   "pop": 38081,
+   "saude": 115464870,
+   "privado": 0.5109,
+   "os": 0,
+   "entidades": 58991476,
+   "empresas": 0,
+   "servidores": 43334574
   },
   {
    "ibge": 3510401,
@@ -895,24 +883,12 @@
    "nome": "Adamantina",
    "uf": "SP",
    "pop": 34357,
-   "saude": 80420796,
-   "privado": 0.5069,
+   "saude": 81269735,
+   "privado": 0.5016,
    "os": 0,
    "entidades": 40763721,
    "empresas": 0,
-   "servidores": 20444860
-  },
-  {
-   "ibge": 3519600,
-   "nome": "Ibitinga",
-   "uf": "SP",
-   "pop": 59371,
-   "saude": 69116071,
-   "privado": 0.5021,
-   "os": 0,
-   "entidades": 34703973,
-   "empresas": 0,
-   "servidores": 21131487
+   "servidores": 20791377
   }
  ],
  "maiores_valores": [
@@ -921,34 +897,34 @@
    "nome": "São Paulo",
    "uf": "SP",
    "pop": 12200180,
-   "saude": 23322750919,
-   "privado": 0.6755,
+   "saude": 23342248912,
+   "privado": 0.6749,
    "os": 14052472828,
-   "entidades": 1702181043,
+   "entidades": 1702201323,
    "empresas": 0,
-   "servidores": 2284537720
+   "servidores": 2284588849
   },
   {
    "ibge": 3304557,
    "nome": "Rio de Janeiro",
    "uf": "RJ",
    "pop": 6625849,
-   "saude": 7423340856,
-   "privado": 0.513,
-   "os": 3641479200,
+   "saude": 7645003822,
+   "privado": 0.4986,
+   "os": 3641927445,
    "entidades": 64841698,
-   "empresas": 101529602,
-   "servidores": 2170960225
+   "empresas": 105397678,
+   "servidores": 2298641477
   },
   {
    "ibge": 3548708,
    "nome": "São Bernardo do Campo",
    "uf": "SP",
    "pop": 832347,
-   "saude": 1544643141,
-   "privado": 0.8807,
+   "saude": 1545794900,
+   "privado": 0.8803,
    "os": 1342336948,
-   "entidades": 17980235,
+   "entidades": 18501262,
    "empresas": 0,
    "servidores": 49159630
   },
@@ -957,10 +933,10 @@
    "nome": "Uberlândia",
    "uf": "MG",
    "pop": 725536,
-   "saude": 1324674640,
-   "privado": 0.7124,
-   "os": 933604342,
-   "entidades": 8897648,
+   "saude": 1330209827,
+   "privado": 0.7115,
+   "os": 933990396,
+   "entidades": 11231244,
    "empresas": 1156474,
    "servidores": 125843141
   },
@@ -969,12 +945,12 @@
    "nome": "Maricá",
    "uf": "RJ",
    "pop": 223938,
-   "saude": 1014767412,
-   "privado": 0.8468,
-   "os": 831192725,
+   "saude": 1041514242,
+   "privado": 0.8496,
+   "os": 856790834,
    "entidades": 28066995,
    "empresas": 0,
-   "servidores": 74181666
+   "servidores": 74225734
   },
   {
    "ibge": 3547809,
@@ -993,36 +969,36 @@
    "nome": "Porto Alegre",
    "uf": "RS",
    "pop": 1404269,
-   "saude": 2667220188,
-   "privado": 0.2726,
+   "saude": 2673436621,
+   "privado": 0.2719,
    "os": 0,
-   "entidades": 726966272,
+   "entidades": 726973663,
    "empresas": 0,
-   "servidores": 481401645
+   "servidores": 481426318
   },
   {
    "ibge": 3303500,
    "nome": "Nova Iguaçu",
    "uf": "RJ",
    "pop": 819134,
-   "saude": 915593124,
-   "privado": 0.7731,
+   "saude": 915885367,
+   "privado": 0.7728,
    "os": 707834549,
    "entidades": 0,
    "empresas": 0,
-   "servidores": 114053667
+   "servidores": 114345910
   },
   {
    "ibge": 2927408,
    "nome": "Salvador",
    "uf": "BA",
    "pop": 2610987,
-   "saude": 2871734595,
-   "privado": 0.2429,
+   "saude": 2881440965,
+   "privado": 0.2421,
    "os": 676452823,
    "entidades": 21169206,
    "empresas": 0,
-   "servidores": 821302495
+   "servidores": 823063080
   },
   {
    "ibge": 3518800,
@@ -1041,48 +1017,48 @@
    "nome": "Jundiaí",
    "uf": "SP",
    "pop": 459789,
-   "saude": 1020414741,
-   "privado": 0.6729,
+   "saude": 1021305017,
+   "privado": 0.6724,
    "os": 23728695,
    "entidades": 662948338,
    "empresas": 0,
-   "servidores": 209169196
+   "servidores": 209182588
   },
   {
    "ibge": 4106902,
    "nome": "Curitiba",
    "uf": "PR",
    "pop": 1871789,
-   "saude": 3235262807,
-   "privado": 0.2017,
+   "saude": 3238388804,
+   "privado": 0.2015,
    "os": 645880651,
    "entidades": 6750000,
    "empresas": 0,
-   "servidores": 789635114
+   "servidores": 790590393
   },
   {
    "ibge": 3505708,
    "nome": "Barueri",
    "uf": "SP",
    "pop": 342613,
-   "saude": 1158920892,
-   "privado": 0.527,
+   "saude": 1159596490,
+   "privado": 0.5267,
    "os": 605796026,
    "entidades": 4936630,
    "empresas": 0,
-   "servidores": 347871658
+   "servidores": 348213658
   },
   {
    "ibge": 3552205,
    "nome": "Sorocaba",
    "uf": "SP",
    "pop": 738128,
-   "saude": 1005287253,
-   "privado": 0.4859,
+   "saude": 1005738425,
+   "privado": 0.4857,
    "os": 0,
    "entidades": 488437882,
    "empresas": 0,
-   "servidores": 358371959
+   "servidores": 358799131
   },
   {
    "ibge": 3549904,
@@ -1098,54 +1074,54 @@
   }
  ],
  "serie": {
-  "cidades": 140,
+  "cidades": 127,
   "corte_habitantes": 100000,
   "anos": [
    {
     "ano": 2019,
-    "privado": 0.1694,
-    "servicos_contratados": 0.3249,
+    "privado": 0.1784,
+    "servicos_contratados": 0.3145,
     "mais_da_metade": 4
    },
    {
     "ano": 2020,
-    "privado": 0.2177,
-    "servicos_contratados": 0.3004,
+    "privado": 0.2302,
+    "servicos_contratados": 0.2899,
     "mais_da_metade": 3
    },
    {
     "ano": 2021,
-    "privado": 0.2512,
-    "servicos_contratados": 0.2924,
+    "privado": 0.262,
+    "servicos_contratados": 0.2844,
     "mais_da_metade": 5
    },
    {
     "ano": 2022,
-    "privado": 0.3034,
-    "servicos_contratados": 0.2301,
-    "mais_da_metade": 11
+    "privado": 0.3128,
+    "servicos_contratados": 0.2269,
+    "mais_da_metade": 10
    },
    {
     "ano": 2023,
-    "privado": 0.3001,
-    "servicos_contratados": 0.2384,
-    "mais_da_metade": 13
+    "privado": 0.311,
+    "servicos_contratados": 0.2323,
+    "mais_da_metade": 11
    },
    {
     "ano": 2024,
-    "privado": 0.3218,
-    "servicos_contratados": 0.2297,
-    "mais_da_metade": 13
+    "privado": 0.3326,
+    "servicos_contratados": 0.2218,
+    "mais_da_metade": 10
    },
    {
     "ano": 2025,
-    "privado": 0.3314,
-    "servicos_contratados": 0.2276,
-    "mais_da_metade": 13
+    "privado": 0.3406,
+    "servicos_contratados": 0.2216,
+    "mais_da_metade": 11
    }
   ],
   "mais_da_metade_ja_em_2019": 8,
-  "mais_da_metade_com_2019": 41,
+  "mais_da_metade_com_2019": 35,
   "desde": [
    {
     "ibge": 3548708,
@@ -1155,10 +1131,10 @@
      "2019": 0.0,
      "2020": 0.0,
      "2021": 0.0047,
-     "2022": 0.8194,
-     "2023": 0.8198,
-     "2024": 0.8303,
-     "2025": 0.8807
+     "2022": 0.8129,
+     "2023": 0.8176,
+     "2024": 0.8279,
+     "2025": 0.8803
     }
    },
    {
@@ -1167,11 +1143,11 @@
     "uf": "RJ",
     "por_ano": {
      "2020": 0.7167,
-     "2021": 0.8616,
-     "2022": 0.8542,
-     "2023": 0.8328,
-     "2024": 0.8345,
-     "2025": 0.8468
+     "2021": 0.8605,
+     "2022": 0.8539,
+     "2023": 0.8327,
+     "2024": 0.8343,
+     "2025": 0.8496
     }
    },
    {
@@ -1180,12 +1156,12 @@
     "uf": "RJ",
     "por_ano": {
      "2019": 0.0008,
-     "2020": 0.5812,
-     "2021": 0.6322,
-     "2022": 0.6495,
-     "2023": 0.7267,
-     "2024": 0.7587,
-     "2025": 0.7814
+     "2020": 0.58,
+     "2021": 0.6308,
+     "2022": 0.6444,
+     "2023": 0.7226,
+     "2024": 0.7577,
+     "2025": 0.7807
     }
    },
    {
@@ -1199,7 +1175,7 @@
      "2022": 0.0,
      "2023": 0.0,
      "2024": 0.4276,
-     "2025": 0.7731
+     "2025": 0.7728
     }
    },
    {
@@ -1220,23 +1196,10 @@
     "nome": "Garça",
     "uf": "SP",
     "por_ano": {
-     "2022": 0.398,
-     "2023": 0.7519,
-     "2024": 0.7893,
-     "2025": 0.7317
-    }
-   },
-   {
-    "ibge": 3113305,
-    "nome": "Carangola",
-    "uf": "MG",
-    "por_ano": {
-     "2019": 0.0663,
-     "2020": 0.2159,
-     "2021": 0.2403,
-     "2023": 0.0693,
-     "2024": 0.5347,
-     "2025": 0.7154
+     "2022": 0.4013,
+     "2023": 0.757,
+     "2024": 0.7888,
+     "2025": 0.7403
     }
    },
    {
@@ -1244,12 +1207,12 @@
     "nome": "Uberlândia",
     "uf": "MG",
     "por_ano": {
-     "2020": 0.6953,
-     "2021": 0.7137,
-     "2022": 0.7429,
-     "2023": 0.7069,
-     "2024": 0.7092,
-     "2025": 0.7124
+     "2020": 0.6935,
+     "2021": 0.7119,
+     "2022": 0.7407,
+     "2023": 0.7088,
+     "2024": 0.7088,
+     "2025": 0.7115
     }
    },
    {
@@ -1260,8 +1223,20 @@
      "2021": 0.0,
      "2022": 0.0,
      "2023": 0.0,
-     "2024": 0.3618,
+     "2024": 0.3616,
      "2025": 0.7085
+    }
+   },
+   {
+    "ibge": 3113305,
+    "nome": "Carangola",
+    "uf": "MG",
+    "por_ano": {
+     "2020": 0.2159,
+     "2021": 0.2403,
+     "2023": 0.0713,
+     "2024": 0.5203,
+     "2025": 0.7023
     }
    },
    {
@@ -1273,9 +1248,9 @@
      "2020": 0.6641,
      "2021": 0.7127,
      "2022": 0.7136,
-     "2023": 0.6888,
-     "2024": 0.6793,
-     "2025": 0.6755
+     "2023": 0.686,
+     "2024": 0.678,
+     "2025": 0.6749
     }
    },
    {
@@ -1284,12 +1259,25 @@
     "uf": "SP",
     "por_ano": {
      "2019": 0.0018,
-     "2020": 0.4443,
-     "2021": 0.604,
-     "2022": 0.6243,
-     "2023": 0.6471,
+     "2020": 0.443,
+     "2021": 0.6032,
+     "2022": 0.6206,
+     "2023": 0.6463,
      "2024": 0.6561,
-     "2025": 0.6729
+     "2025": 0.6724
+    }
+   },
+   {
+    "ibge": 3304607,
+    "nome": "Santa Maria Madalena",
+    "uf": "RJ",
+    "por_ano": {
+     "2020": 0.5638,
+     "2021": 0.5354,
+     "2022": 0.5785,
+     "2023": 0.5902,
+     "2024": 0.517,
+     "2025": 0.6682
     }
    },
    {
@@ -1300,22 +1288,9 @@
      "2019": 0.5113,
      "2020": 0.5601,
      "2021": 0.5235,
-     "2023": 0.6615,
-     "2024": 0.662,
+     "2023": 0.6464,
+     "2024": 0.6557,
      "2025": 0.6647
-    }
-   },
-   {
-    "ibge": 3304607,
-    "nome": "Santa Maria Madalena",
-    "uf": "RJ",
-    "por_ano": {
-     "2020": 0.5727,
-     "2021": 0.5371,
-     "2022": 0.5785,
-     "2023": 0.5954,
-     "2024": 0.5223,
-     "2025": 0.654
     }
    },
    {
@@ -1328,8 +1303,22 @@
      "2021": 0.5969,
      "2022": 0.6246,
      "2023": 0.5798,
-     "2024": 0.6108,
-     "2025": 0.6498
+     "2024": 0.6102,
+     "2025": 0.6482
+    }
+   },
+   {
+    "ibge": 4308102,
+    "nome": "Feliz",
+    "uf": "RS",
+    "por_ano": {
+     "2019": 0.4959,
+     "2020": 0.5549,
+     "2021": 0.5416,
+     "2022": 0.5399,
+     "2023": 0.6043,
+     "2024": 0.5131,
+     "2025": 0.6307
     }
    },
    {
@@ -1340,38 +1329,23 @@
      "2019": 0.547,
      "2020": 0.5844,
      "2021": 0.6178,
-     "2022": 0.6831,
      "2023": 0.6233,
-     "2024": 0.6405,
-     "2025": 0.6266
+     "2024": 0.6354,
+     "2025": 0.6234
     }
    },
    {
-    "ibge": 3151701,
-    "nome": "Poço Fundo",
-    "uf": "MG",
-    "por_ano": {
-     "2019": 0.0,
-     "2020": 0.0,
-     "2021": 0.0178,
-     "2022": 0.0558,
-     "2023": 0.4971,
-     "2024": 0.6259,
-     "2025": 0.6239
-    }
-   },
-   {
-    "ibge": 2307254,
-    "nome": "Jijoca de Jericoacoara",
+    "ibge": 2301109,
+    "nome": "Aracati",
     "uf": "CE",
     "por_ano": {
-     "2019": 0.0009,
-     "2020": 0.0005,
-     "2021": 0.0,
-     "2022": 0.0,
-     "2023": 0.1608,
-     "2024": 0.6256,
-     "2025": 0.6199
+     "2019": 0.1649,
+     "2020": 0.1262,
+     "2021": 0.1012,
+     "2022": 0.1079,
+     "2023": 0.2552,
+     "2024": 0.5606,
+     "2025": 0.6212
     }
    },
    {
@@ -1379,12 +1353,22 @@
     "nome": "Bom Princípio",
     "uf": "RS",
     "por_ano": {
-     "2019": 0.0,
-     "2020": 0.0,
-     "2021": 0.0,
-     "2022": 0.2922,
-     "2024": 0.6347,
-     "2025": 0.6181
+     "2024": 0.6342,
+     "2025": 0.6184
+    }
+   },
+   {
+    "ibge": 3133105,
+    "nome": "Itanhandu",
+    "uf": "MG",
+    "por_ano": {
+     "2019": 0.0005,
+     "2020": 0.0004,
+     "2021": 0.0021,
+     "2022": 0.5561,
+     "2023": 0.5419,
+     "2024": 0.6268,
+     "2025": 0.617
     }
    },
    {
@@ -1416,45 +1400,45 @@
     }
    },
    {
+    "ibge": 3151701,
+    "nome": "Poço Fundo",
+    "uf": "MG",
+    "por_ano": {
+     "2019": 0.0,
+     "2020": 0.0,
+     "2021": 0.0177,
+     "2022": 0.0542,
+     "2023": 0.4939,
+     "2024": 0.6277,
+     "2025": 0.6135
+    }
+   },
+   {
     "ibge": 3201506,
     "nome": "Colatina",
     "uf": "ES",
     "por_ano": {
      "2019": 0.0109,
-     "2020": 0.0863,
-     "2021": 0.1264,
-     "2022": 0.4939,
-     "2023": 0.59,
-     "2024": 0.5685,
-     "2025": 0.6133
+     "2020": 0.0851,
+     "2021": 0.1258,
+     "2022": 0.4911,
+     "2023": 0.5871,
+     "2024": 0.567,
+     "2025": 0.6118
     }
    },
    {
-    "ibge": 4308102,
-    "nome": "Feliz",
-    "uf": "RS",
+    "ibge": 2307254,
+    "nome": "Jijoca de Jericoacoara",
+    "uf": "CE",
     "por_ano": {
-     "2019": 0.4959,
-     "2020": 0.5537,
-     "2021": 0.5447,
-     "2022": 0.5198,
-     "2023": 0.6057,
-     "2024": 0.5057,
-     "2025": 0.6125
-    }
-   },
-   {
-    "ibge": 3133105,
-    "nome": "Itanhandu",
-    "uf": "MG",
-    "por_ano": {
-     "2019": 0.0005,
-     "2020": 0.0004,
-     "2021": 0.0021,
-     "2022": 0.5695,
-     "2023": 0.5563,
-     "2024": 0.6283,
-     "2025": 0.6117
+     "2019": 0.0022,
+     "2020": 0.0012,
+     "2021": 0.0,
+     "2022": 0.0,
+     "2023": 0.1965,
+     "2024": 0.6319,
+     "2025": 0.6023
     }
    },
    {
@@ -1467,8 +1451,22 @@
      "2021": 0.5916,
      "2022": 0.4705,
      "2023": 0.5594,
-     "2024": 0.5913,
-     "2025": 0.6012
+     "2024": 0.5915,
+     "2025": 0.6001
+    }
+   },
+   {
+    "ibge": 3507605,
+    "nome": "Bragança Paulista",
+    "uf": "SP",
+    "por_ano": {
+     "2019": 0.4721,
+     "2020": 0.4828,
+     "2021": 0.5095,
+     "2022": 0.5055,
+     "2023": 0.5549,
+     "2024": 0.5884,
+     "2025": 0.5973
     }
    },
    {
@@ -1485,17 +1483,15 @@
     }
    },
    {
-    "ibge": 3507605,
-    "nome": "Bragança Paulista",
+    "ibge": 3552502,
+    "nome": "Suzano",
     "uf": "SP",
     "por_ano": {
-     "2019": 0.4721,
-     "2020": 0.4828,
-     "2021": 0.5095,
-     "2022": 0.5055,
-     "2023": 0.5508,
-     "2024": 0.5918,
-     "2025": 0.5937
+     "2020": 0.2064,
+     "2021": 0.1754,
+     "2023": 0.5055,
+     "2024": 0.5615,
+     "2025": 0.5938
     }
    },
    {
@@ -1512,17 +1508,14 @@
     }
    },
    {
-    "ibge": 3552502,
-    "nome": "Suzano",
+    "ibge": 3509700,
+    "nome": "Campos do Jordão",
     "uf": "SP",
     "por_ano": {
-     "2019": 0.2041,
-     "2020": 0.2064,
-     "2021": 0.1754,
-     "2022": 0.3903,
-     "2023": 0.5055,
-     "2024": 0.5615,
-     "2025": 0.5915
+     "2021": 0.0028,
+     "2023": 0.0056,
+     "2024": 0.6196,
+     "2025": 0.5859
     }
    },
    {
@@ -1533,21 +1526,10 @@
      "2019": 0.5798,
      "2020": 0.5477,
      "2021": 0.5379,
-     "2022": 0.5663,
-     "2023": 0.5497,
-     "2024": 0.6137,
-     "2025": 0.589
-    }
-   },
-   {
-    "ibge": 3509700,
-    "nome": "Campos do Jordão",
-    "uf": "SP",
-    "por_ano": {
-     "2021": 0.0028,
-     "2023": 0.0057,
-     "2024": 0.623,
-     "2025": 0.5859
+     "2022": 0.562,
+     "2023": 0.5477,
+     "2024": 0.6102,
+     "2025": 0.5836
     }
    },
    {
@@ -1555,27 +1537,13 @@
     "nome": "Itariri",
     "uf": "SP",
     "por_ano": {
-     "2019": 0.0831,
-     "2020": 0.0883,
-     "2021": 0.0716,
-     "2022": 0.5517,
-     "2023": 0.6776,
-     "2024": 0.6751,
-     "2025": 0.5787
-    }
-   },
-   {
-    "ibge": 2301109,
-    "nome": "Aracati",
-    "uf": "CE",
-    "por_ano": {
-     "2019": 0.1655,
-     "2020": 0.1162,
-     "2021": 0.1002,
-     "2022": 0.11,
-     "2023": 0.2713,
-     "2024": 0.5706,
-     "2025": 0.5749
+     "2019": 0.0815,
+     "2020": 0.0873,
+     "2021": 0.0708,
+     "2022": 0.5434,
+     "2023": 0.6589,
+     "2024": 0.6592,
+     "2025": 0.5765
     }
    },
    {
@@ -1583,12 +1551,38 @@
     "nome": "Quissamã",
     "uf": "RJ",
     "por_ano": {
-     "2019": 0.3544,
      "2020": 0.3994,
      "2021": 0.4534,
-     "2023": 0.4767,
-     "2024": 0.5728,
-     "2025": 0.5724
+     "2023": 0.4599,
+     "2024": 0.562,
+     "2025": 0.5717
+    }
+   },
+   {
+    "ibge": 3550100,
+    "nome": "São Manuel",
+    "uf": "SP",
+    "por_ano": {
+     "2020": 0.5321,
+     "2021": 0.5799,
+     "2022": 0.5425,
+     "2023": 0.5153,
+     "2024": 0.5291,
+     "2025": 0.5686
+    }
+   },
+   {
+    "ibge": 3520707,
+    "nome": "Indiaporã",
+    "uf": "SP",
+    "por_ano": {
+     "2019": 0.0,
+     "2020": 0.0152,
+     "2021": 0.0426,
+     "2022": 0.3912,
+     "2023": 0.5346,
+     "2024": 0.5668,
+     "2025": 0.5685
     }
    },
    {
@@ -1601,35 +1595,8 @@
      "2021": 0.2633,
      "2022": 0.6093,
      "2023": 0.5858,
-     "2024": 0.5636,
-     "2025": 0.5715
-    }
-   },
-   {
-    "ibge": 3550100,
-    "nome": "São Manuel",
-    "uf": "SP",
-    "por_ano": {
-     "2020": 0.5312,
-     "2021": 0.5828,
-     "2022": 0.5512,
-     "2023": 0.5223,
-     "2024": 0.531,
-     "2025": 0.5702
-    }
-   },
-   {
-    "ibge": 3520707,
-    "nome": "Indiaporã",
-    "uf": "SP",
-    "por_ano": {
-     "2019": 0.0,
-     "2020": 0.0152,
-     "2021": 0.0426,
-     "2022": 0.3937,
-     "2023": 0.5384,
-     "2024": 0.5684,
-     "2025": 0.5694
+     "2024": 0.5555,
+     "2025": 0.567
     }
    },
    {
@@ -1637,12 +1604,12 @@
     "nome": "Ribeirão Bonito",
     "uf": "SP",
     "por_ano": {
-     "2019": 0.0708,
-     "2020": 0.081,
-     "2021": 0.0851,
-     "2023": 0.546,
-     "2024": 0.5386,
-     "2025": 0.5659
+     "2019": 0.0701,
+     "2020": 0.077,
+     "2021": 0.085,
+     "2023": 0.5384,
+     "2024": 0.5402,
+     "2025": 0.5642
     }
    },
    {
@@ -1653,10 +1620,10 @@
      "2019": 0.0,
      "2020": 0.0,
      "2021": 0.0,
-     "2022": 0.0838,
-     "2023": 0.4148,
-     "2024": 0.5122,
-     "2025": 0.5613
+     "2022": 0.1035,
+     "2023": 0.433,
+     "2024": 0.5244,
+     "2025": 0.5577
     }
    },
    {
@@ -1664,26 +1631,12 @@
     "nome": "Vilhena",
     "uf": "RO",
     "por_ano": {
-     "2019": 0.0452,
-     "2020": 0.0482,
-     "2021": 0.0388,
-     "2022": 0.0393,
-     "2023": 0.4217,
+     "2020": 0.0478,
+     "2021": 0.0382,
+     "2022": 0.0386,
+     "2023": 0.4203,
      "2024": 0.5386,
-     "2025": 0.557
-    }
-   },
-   {
-    "ibge": 3530607,
-    "nome": "Mogi das Cruzes",
-    "uf": "SP",
-    "por_ano": {
-     "2020": 0.0367,
-     "2021": 0.0399,
-     "2022": 0.0691,
-     "2023": 0.5178,
-     "2024": 0.5557,
-     "2025": 0.5551
+     "2025": 0.5566
     }
    },
    {
@@ -1701,28 +1654,16 @@
     }
    },
    {
-    "ibge": 3513405,
-    "nome": "Cruzeiro",
+    "ibge": 3530607,
+    "nome": "Mogi das Cruzes",
     "uf": "SP",
     "por_ano": {
-     "2019": 0.4959,
-     "2020": 0.5286,
-     "2021": 0.6101,
-     "2022": 0.5163,
-     "2023": 0.4734,
-     "2024": 0.5187,
-     "2025": 0.5456
-    }
-   },
-   {
-    "ibge": 3168606,
-    "nome": "Teófilo Otoni",
-    "uf": "MG",
-    "por_ano": {
-     "2022": 0.5209,
-     "2023": 0.5482,
-     "2024": 0.5947,
-     "2025": 0.5426
+     "2020": 0.0367,
+     "2021": 0.0399,
+     "2022": 0.0691,
+     "2023": 0.5178,
+     "2024": 0.546,
+     "2025": 0.5434
     }
    },
    {
@@ -1730,13 +1671,24 @@
     "nome": "Rio Negrinho",
     "uf": "SC",
     "por_ano": {
-     "2019": 0.3593,
-     "2020": 0.3571,
-     "2021": 0.4131,
-     "2022": 0.358,
-     "2023": 0.3248,
-     "2024": 0.4761,
-     "2025": 0.5371
+     "2019": 0.3496,
+     "2020": 0.3557,
+     "2021": 0.412,
+     "2022": 0.3571,
+     "2023": 0.3229,
+     "2024": 0.4759,
+     "2025": 0.5365
+    }
+   },
+   {
+    "ibge": 3168606,
+    "nome": "Teófilo Otoni",
+    "uf": "MG",
+    "por_ano": {
+     "2022": 0.5257,
+     "2023": 0.5384,
+     "2024": 0.5947,
+     "2025": 0.5355
     }
    },
    {
@@ -1744,40 +1696,12 @@
     "nome": "Sapucaia do Sul",
     "uf": "RS",
     "por_ano": {
-     "2019": 0.0,
      "2020": 0.0,
      "2021": 0.0,
-     "2022": 0.5855,
-     "2023": 0.571,
-     "2024": 0.5879,
-     "2025": 0.5323
-    }
-   },
-   {
-    "ibge": 3517703,
-    "nome": "Guará",
-    "uf": "SP",
-    "por_ano": {
-     "2019": 0.2265,
-     "2020": 0.4344,
-     "2021": 0.4646,
-     "2022": 0.4794,
-     "2023": 0.5319,
-     "2024": 0.5021,
-     "2025": 0.5318
-    }
-   },
-   {
-    "ibge": 3505708,
-    "nome": "Barueri",
-    "uf": "SP",
-    "por_ano": {
-     "2020": 0.0,
-     "2021": 0.5379,
-     "2022": 0.4836,
-     "2023": 0.5092,
-     "2024": 0.5147,
-     "2025": 0.527
+     "2022": 0.5826,
+     "2023": 0.5656,
+     "2024": 0.5846,
+     "2025": 0.5276
     }
    },
    {
@@ -1795,43 +1719,16 @@
     }
    },
    {
-    "ibge": 3306206,
-    "nome": "Vassouras",
-    "uf": "RJ",
+    "ibge": 3505708,
+    "nome": "Barueri",
+    "uf": "SP",
     "por_ano": {
-     "2019": 0.0,
      "2020": 0.0,
-     "2021": 0.0,
-     "2022": 0.0,
-     "2023": 0.5156,
-     "2024": 0.551,
-     "2025": 0.5192
-    }
-   },
-   {
-    "ibge": 5003256,
-    "nome": "Costa Rica",
-    "uf": "MS",
-    "por_ano": {
-     "2020": 0.482,
-     "2021": 0.469,
-     "2022": 0.4273,
-     "2023": 0.4839,
-     "2024": 0.5033,
-     "2025": 0.5192
-    }
-   },
-   {
-    "ibge": 4311122,
-    "nome": "Jaquirana",
-    "uf": "RS",
-    "por_ano": {
-     "2020": 0.2713,
-     "2021": 0.2836,
-     "2022": 0.3204,
-     "2023": 0.5412,
-     "2024": 0.5001,
-     "2025": 0.5181
+     "2021": 0.5379,
+     "2022": 0.4836,
+     "2023": 0.5092,
+     "2024": 0.513,
+     "2025": 0.5267
     }
    },
    {
@@ -1844,20 +1741,62 @@
      "2021": 0.0,
      "2022": 0.5416,
      "2023": 0.4411,
-     "2024": 0.481,
-     "2025": 0.5157
+     "2024": 0.4665,
+     "2025": 0.523
     }
    },
    {
-    "ibge": 3304557,
-    "nome": "Rio de Janeiro",
-    "uf": "RJ",
+    "ibge": 5003256,
+    "nome": "Costa Rica",
+    "uf": "MS",
     "por_ano": {
-     "2020": 0.1797,
-     "2021": 0.264,
-     "2023": 0.4374,
-     "2024": 0.4895,
-     "2025": 0.513
+     "2020": 0.4819,
+     "2021": 0.4686,
+     "2022": 0.4272,
+     "2023": 0.4837,
+     "2024": 0.5033,
+     "2025": 0.5192
+    }
+   },
+   {
+    "ibge": 4311122,
+    "nome": "Jaquirana",
+    "uf": "RS",
+    "por_ano": {
+     "2020": 0.2713,
+     "2021": 0.2812,
+     "2022": 0.3148,
+     "2023": 0.5376,
+     "2024": 0.4991,
+     "2025": 0.5183
+    }
+   },
+   {
+    "ibge": 3517703,
+    "nome": "Guará",
+    "uf": "SP",
+    "por_ano": {
+     "2019": 0.2213,
+     "2020": 0.4303,
+     "2021": 0.4619,
+     "2022": 0.4749,
+     "2023": 0.5099,
+     "2024": 0.4929,
+     "2025": 0.518
+    }
+   },
+   {
+    "ibge": 3513405,
+    "nome": "Cruzeiro",
+    "uf": "SP",
+    "por_ano": {
+     "2019": 0.4959,
+     "2020": 0.5286,
+     "2021": 0.6101,
+     "2022": 0.5163,
+     "2023": 0.4734,
+     "2024": 0.4825,
+     "2025": 0.5166
     }
    },
    {
@@ -1865,13 +1804,27 @@
     "nome": "Rio do Sul",
     "uf": "SC",
     "por_ano": {
-     "2019": 0.3174,
-     "2020": 0.3353,
-     "2021": 0.2611,
-     "2022": 0.2666,
-     "2023": 0.36,
-     "2024": 0.5062,
-     "2025": 0.5114
+     "2019": 0.3134,
+     "2020": 0.3311,
+     "2021": 0.2609,
+     "2022": 0.2664,
+     "2023": 0.3609,
+     "2024": 0.506,
+     "2025": 0.5144
+    }
+   },
+   {
+    "ibge": 3306206,
+    "nome": "Vassouras",
+    "uf": "RJ",
+    "por_ano": {
+     "2019": 0.0,
+     "2020": 0.0,
+     "2021": 0.0,
+     "2022": 0.0,
+     "2023": 0.5103,
+     "2024": 0.5487,
+     "2025": 0.5109
     }
    },
    {
@@ -1883,7 +1836,7 @@
      "2021": 0.2912,
      "2022": 0.2908,
      "2023": 0.3758,
-     "2024": 0.5807,
+     "2024": 0.5642,
      "2025": 0.5085
     }
    },
@@ -1892,26 +1845,13 @@
     "nome": "Adamantina",
     "uf": "SP",
     "por_ano": {
-     "2019": 0.5057,
-     "2020": 0.5215,
-     "2021": 0.5312,
-     "2022": 0.4784,
-     "2023": 0.476,
-     "2024": 0.4897,
-     "2025": 0.5069
-    }
-   },
-   {
-    "ibge": 3519600,
-    "nome": "Ibitinga",
-    "uf": "SP",
-    "por_ano": {
-     "2020": 0.5226,
-     "2021": 0.5123,
-     "2022": 0.5017,
-     "2023": 0.5108,
-     "2024": 0.521,
-     "2025": 0.5021
+     "2019": 0.5015,
+     "2020": 0.5192,
+     "2021": 0.5276,
+     "2022": 0.4717,
+     "2023": 0.4638,
+     "2024": 0.4851,
+     "2025": 0.5016
     }
    }
   ],
@@ -1919,12 +1859,12 @@
    "ibge": 3548708,
    "nome": "São Bernardo do Campo",
    "uf": "SP",
-   "servicos_2019": 874700813,
+   "servicos_2019": 875495284,
    "privado_2019": 0,
-   "servicos_ultimo": 49288932,
-   "privado_ultimo": 1360317183,
-   "saude_2019": 1042743332,
-   "saude_ultimo": 1544643141
+   "servicos_ultimo": 49397765,
+   "privado_ultimo": 1360838210,
+   "saude_2019": 1048587283,
+   "saude_ultimo": 1545794900
   }
  },
  "quem_recebe": {

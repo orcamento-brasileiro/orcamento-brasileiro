@@ -42,6 +42,7 @@ import urllib.request
 from collections import Counter
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida
@@ -59,7 +60,9 @@ PESSOAS = (PESSOA_FISICA, SERVIDOR)
 
 CHAVE = ["codigo_orgao", "codigo_unidade_orcamentaria", "data_emissao_empenho", "numero_empenho"]
 CAMPOS_EMPENHO = CHAVE + ["data_referencia_doc", "codigo_elemento_despesa", "valor_empenhado",
-                          "numero_documento_negociante", "codigo_tipo_negociante", "nome_negociante"]
+                          "numero_documento_negociante", "codigo_tipo_negociante", "nome_negociante", "codigo_fonte"]
+# O pago das cidades lidas, por fonte como veio da API: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
 CAMPOS_PAGAMENTO = CHAVE + ["numero_sub_empenho", "numero_nota_pagamento", "data_referencia_doc", "valor_nota_pagamento", "estado_de_estornado"]
 # Sem uma ordem fixa, as páginas se sobrepõem: em Fortaleza, julho de 2025 veio com 6.987 linhas, mas só
 # 4.901 empenhos diferentes (umas linhas repetidas, outras nunca vistas). Com a ordem, vêm todos.
@@ -135,11 +138,17 @@ def linha(e: dict, pago: float, de_consorcio: set) -> pq.Linha:
         doc = re.sub(r"\D", "", e.get("numero_documento_negociante") or "").zfill(14)
     k = chave(e)
     unidade = ("Consórcio " if (k[0], k[1]) in de_consorcio else "") + f"{k[0]}.{k[1]}"
+    # "600311000": a fonte da STN (600), o código de acompanhamento (3110, emenda individual da União; 1002, saúde;
+    # 0000, nenhum) e um detalhamento. O "cd_complem_fonte" da API veio sempre "0000" e não é usado.
+    fonte = (e.get("codigo_fonte") or "").strip()
+    classe = fr.classe(fonte[:3], fonte[3:7])
+    if pago:
+        FONTES_VISTAS[(fonte[:3], fonte[3:7] if fonte[3:7] in fr.CO_UNIAO | fr.CO_ESTADO else "", fr.FONTES[classe])] += pago
     return pq.Linha(
         chave="/".join(k), unidade=unidade, doc=doc, nome=nome,
         pessoa_fisica=True if tipo in PESSOAS else False if tipo == PESSOA_JURIDICA else None,
         grupo=grupo, modalidade=modalidade, elemento=elemento,
-        empenhado=float(e.get("valor_empenhado") or 0), pago=pago,
+        empenhado=float(e.get("valor_empenhado") or 0), pago=pago, fontes={classe: pago},
     )
 
 
@@ -212,4 +221,6 @@ def carregar(ano: int, so: list[str] | None, pausa: float, refazer: bool) -> dic
 
 def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -> None:
     mun = carregar(ano, so, pausa, refazer)
+    if FONTES_VISTAS:
+        fr.imprimir(FONTES_VISTAS)
     pagamentos_saida.gravar("CE", FONTE, ano, mun, so)

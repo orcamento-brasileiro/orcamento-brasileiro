@@ -61,7 +61,7 @@ class TesteCeara(unittest.TestCase):
 
 class TesteEspiritoSanto(unittest.TestCase):
     def empenho(self, nome, codigo, ident, grupo="3", modalidade="90", elemento="39", pago=100.0):
-        return ["Prefeitura Municipal de Piúma", nome, codigo, ident, grupo, modalidade, elemento, pago, pago]
+        return ["Prefeitura Municipal de Piúma", nome, codigo, ident, grupo, modalidade, elemento, pago, pago, {0: pago}]
 
     def test_classificacao(self):
         linhas = [

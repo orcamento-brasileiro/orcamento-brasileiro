@@ -34,7 +34,7 @@ como "pessoas físicas", e a que ela paga pela conta de um banco conta como "dí
 cada cidade declarou ao Tesouro (DCA) mostra o tamanho do erro no total.
 
 A capital segue as regras de São Paulo (pagamentos_sp.py), com a fonte do recurso (FONTES/deEmenda: a emenda federal
-"Pix" é a fonte 706, a estadual, 710 ou a descrição com "emenda"; pagamentos_fontes_stn.py) e a forma de contratação
+"Pix" é a fonte 706, a estadual, 710 ou a descrição com "emenda"; fonte_recurso.py) e a forma de contratação
 (MODALIDADES/semLicitacao). O pago é o líquido mais o retido (imposto e consignações descontados na fonte).
 
 **Só responde do Brasil?** A API do TCE-RJ respondeu da Alemanha, da França e dos EUA; o Contas Rio, só dos EUA
@@ -55,9 +55,9 @@ import urllib.request
 from collections import Counter, defaultdict
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_cnpj as cnpj
-from . import pagamentos_fontes_stn as stn
 from . import pagamentos_qlik as qlik
 from . import pagamentos_saida
 from . import pagamentos_sp as sp
@@ -236,7 +236,7 @@ def resumir_rio(arq, ano: int) -> tuple[dict, dict]:
             nat = re.sub(r"\D", "", l[i["Codigo_Natureza_Despesa"]])   # 339039: categoria, grupo, modalidade, elemento
             pago = valor_rio(l[i["Valor_Liquido_Pago"]]) + valor_rio(l[i["Valor_Retido_Pago"]])
             descricao_fonte = l[i["Descricao_Fonte_Recurso_Detalhada"]]
-            fonte = stn.classificar(l[i["Codigo_Fonte_Recurso_Detalhada"]], descricao_fonte)
+            fonte = fr.classe(l[i["Codigo_Fonte_Recurso_Detalhada"]], "", descricao_fonte)
             if pago:
                 fora["fontes"][(l[i["Codigo_Fonte_Recurso_Detalhada"]][:4], descricao_fonte.strip()[:70], sp.FONTES[fonte])] += pago
                 fora["favorecidos"][tipo] += pago

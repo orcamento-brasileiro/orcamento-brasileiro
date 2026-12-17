@@ -2,9 +2,9 @@
 /**
  * Com que dinheiro a prefeitura pagou as contas: de cada R$ 100 pagos no ano, quanto saiu do caixa dela e quanto chegou
  * de fora com destino certo (Fundeb, governo federal, governo do estado, emendas, empréstimos), pela fonte do recurso e
- * pelo código de aplicação que ela informa ao Tribunal de Contas em cada pagamento. Cem quadradinhos, a lista com os
+ * pelo código de acompanhamento que ela informa ao Tribunal de Contas em cada pagamento. Cem quadradinhos, a lista com os
  * valores, a comparação com as cidades do estado da mesma faixa de população e quem recebeu o dinheiro das emendas.
- * Por enquanto só SP. Fonte: pipeline/…/pagamentos_sp.py.
+ * SP e os estados cujo tribunal publica a fonte e cuja marcação passou na conferência (pipeline/…/fonte_recurso.py, NO_SITE).
  */
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
@@ -91,7 +91,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
     </div>
     {o.deEmenda.length > 0 && (
       <div class="cc-lista" data-titulo="Quem recebeu o dinheiro das emendas">
-        <p class="cc-ctx">{moedaExtenso(emendas)} de emendas pagas pela prefeitura em {o.ano}.</p>
+        <p class="cc-ctx">A prefeitura informou que pagou {moedaExtenso(emendas)} com dinheiro de emendas em {o.ano}.</p>
         <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="6">
           {o.deEmenda.map((x) => (
             <li>
@@ -117,8 +117,8 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
     )}
     <p class="menor">
       Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
-      Contas em cada pagamento: a fonte do recurso e o código de aplicação, que diz, por exemplo, se o dinheiro é do Fundeb
-      ou de uma emenda da União. “Parecidas” é o comum entre as cidades do estado {faixa ?? "da mesma faixa de população"}{o.comum ? ` (${o.comum.n} cidades)` : ""}.
+      Contas em cada pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
+      emenda da União. “Parecidas” é o comum entre as cidades do estado {faixa ?? "da mesma faixa de população"}{o.comum ? ` (${o.comum.n} cidades)` : ""}.
     </p>
     <p class="fonte">Fonte: {o.fonte}, valores pagos em {o.ano} pelas unidades do município.</p>
   </section>
@@ -135,7 +135,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
         {partesDeFora.length > 0 && <>{" "}Os outros {de100(fora)} chegaram de fora, já com destino certo: {juntar(partesDeFora)}.</>}
       </p>
       {o.comum && faixa && (
-        <p>Nas cidades de São Paulo {faixa}, o comum é <strong>{deCada100(o.comum.valor)}</strong> de cada R$ 100 saírem do caixa da prefeitura.</p>
+        <p>Nas cidades do estado {faixa}, o comum é <strong>{deCada100(o.comum.valor)}</strong> de cada R$ 100 saírem do caixa da prefeitura.</p>
       )}
       <div class="figura">
         <div class="cem" role="img" aria-label={legenda}>
@@ -156,8 +156,8 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
       </p>
       <p class="menor">
         Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
-        Contas em cada pagamento: a fonte do recurso e o código de aplicação, que diz, por exemplo, se o dinheiro é do Fundeb
-        ou de uma emenda da União. A comparação é com as cidades do estado da mesma faixa de população{o.comum ? ` (${o.comum.n} cidades)` : ""}.
+        Contas em cada pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
+        emenda da União. A comparação é com as cidades do estado da mesma faixa de população{o.comum ? ` (${o.comum.n} cidades)` : ""}.
       </p>
     </div>
     <div class="lado">

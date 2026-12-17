@@ -43,6 +43,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida as saida
@@ -53,6 +54,8 @@ FONTE = "Tribunal de Contas do Estado do Amazonas (TCE-AM), dados abertos de pag
 PASTA = c.RAIZ / "data" / "raw" / "tce-am"
 ESFERA_MUNICIPAL = 2
 PESSOA_FISICA, PESSOA_JURIDICA = 1, 2   # codTipoPessoa
+# O pago das cidades lidas, por fonte como veio da API: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
 
 
 def obter(caminho: str, tentativas: int = 4, espera: float = 20):
@@ -95,8 +98,13 @@ def somar(empenhos: dict, brutos: list[dict], ano: int, fora: Counter) -> None:
             fora["outro_ano"] += valor   # não aconteceu em 2025; fica de olho
             continue
         chave = f"{p['idUnidadeGestora']}/{p['idEmpenho']}"
+        # A fonte do recurso vem só pela descrição (o nome da tabela da STN); o complemento, que traria o código das
+        # emendas, só existe na consulta de empenhos e veio vazio nas cidades conferidas (Parintins, 2025).
+        k = fr.classe(descricao=p.get("desFonteRecurso") or "")
+        FONTES_VISTAS[((p.get("desFonteRecurso") or "")[:70], fr.FONTES[k])] += valor
         if chave in empenhos:
             empenhos[chave].pago += valor
+            empenhos[chave].fontes[k] += valor
             continue
         tipo = p.get("codTipoPessoa")
         nome = " ".join((p.get("nomCredor") or "").split())
@@ -107,7 +115,7 @@ def somar(empenhos: dict, brutos: list[dict], ano: int, fora: Counter) -> None:
             doc=re.sub(r"\D", "", p.get("cnpjCnpjCredor") or "").zfill(14),
             nome=nome, pessoa_fisica=True if tipo == PESSOA_FISICA else False if tipo == PESSOA_JURIDICA else None,
             grupo=grupo, modalidade=str(p.get("codModalidadeAplicacao") or "").zfill(2),
-            elemento=str(p.get("codElementoDespesa") or "").zfill(2), empenhado=0.0, pago=valor,
+            elemento=str(p.get("codElementoDespesa") or "").zfill(2), empenhado=0.0, pago=valor, fontes=Counter({k: valor}),
         )
 
 
@@ -168,4 +176,6 @@ def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -
     mun, sem_ibge = carregar(ano, so, pausa, refazer)
     if sem_ibge:
         print(f"  sem código do IBGE (ficaram de fora): {sem_ibge}")
+    if FONTES_VISTAS:
+        fr.imprimir(FONTES_VISTAS)
     saida.gravar("AM", FONTE, ano, mun, so)

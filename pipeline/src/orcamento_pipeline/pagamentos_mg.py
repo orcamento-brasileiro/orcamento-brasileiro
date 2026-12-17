@@ -47,9 +47,11 @@ import io
 import re
 import time
 import zipfile
+from collections import Counter
 from pathlib import Path
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida
@@ -89,18 +91,44 @@ def ler_csv(z: zipfile.ZipFile, sufixo: str):
         yield from csv.DictReader(texto, delimiter=";", quoting=csv.QUOTE_NONE)
 
 
+# O pago lido, por fonte como veio do pacote: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
+# Colunas de empenhoFonte.csv com a fonte do recurso e o código de acompanhamento (que marca as emendas). Os nomes
+# ainda não foram conferidos num pacote de 2025 (o site do TCE-MG não deixa baixar por programa e não publica o
+# dicionário): a carga procura pelo nome e diz o que achou; sem a coluna da fonte, segue sem ela.
+COL_FONTE = re.compile(r"^(cod|num|nr)_?fonte", re.I)
+COL_CO = re.compile(r"acomp|^(cod|num)_?co$|complemento", re.I)
+
+
+def colunas_fonte(cabecalho: list[str]) -> tuple[str | None, str | None]:
+    fonte = next((c for c in cabecalho if COL_FONTE.search(c)), None)
+    co = next((c for c in cabecalho if COL_CO.search(c)), None)
+    return fonte, co
+
+
 def empenhos(z: zipfile.ZipFile) -> dict[str, list]:
-    """{seq_empenho: [órgão, número, natureza, doc, nome, empenhado, pago]} de um município."""
-    emp = {l["seq_empenho"]: [l["cod_orgao"], l["num_empenho"], l["dsc_naturezadespesa"], "", "", 0.0, 0.0]
+    """{seq_empenho: [órgão, número, natureza, doc, nome, empenhado, pago, pago por classe de fonte]} de um município."""
+    emp = {l["seq_empenho"]: [l["cod_orgao"], l["num_empenho"], l["dsc_naturezadespesa"], "", "", 0.0, 0.0, None]
            for l in ler_csv(z, ".empenho.empenho.csv")}
     for l in ler_csv(z, ".empenho.credorEmpenho.csv"):
         if e := emp.get(l["seq_empenho"]):
             e[3], e[4] = l["num_doc_credor"], l["nom_credor"]
-    for l in ler_csv(z, ".empenho.empenhoFonte.csv"):
+    col_fonte = col_co = None
+    for i, l in enumerate(ler_csv(z, ".empenho.empenhoFonte.csv")):
+        if i == 0:
+            col_fonte, col_co = colunas_fonte(list(l))
         if e := emp.get(l["seq_empenho"]):
             e[5] += num(l["vlr_empenho"]) + num(l["vlr_reforco_emp"]) - num(l["vlr_anulacao_emp"])
-            e[6] += (num(l["vlr_pagamento"]) - num(l["vlr_anu_pagamento"])
-                     + num(l["vlr_outras_baixas"]) - num(l["vlr_anu_outras_baixas"]))
+            pago = (num(l["vlr_pagamento"]) - num(l["vlr_anu_pagamento"])
+                    + num(l["vlr_outras_baixas"]) - num(l["vlr_anu_outras_baixas"]))
+            e[6] += pago
+            if col_fonte and pago:
+                fonte, co = l[col_fonte], l[col_co] if col_co else ""
+                k = fr.classe(fonte, co)
+                if e[7] is None:
+                    e[7] = Counter()
+                e[7][k] += pago
+                FONTES_VISTAS[(f"{col_fonte}={fonte}", f"{col_co}={co}" if col_co else "", fr.FONTES[k])] += pago
     return emp
 
 
@@ -112,7 +140,7 @@ def limpar_nome(nome: str) -> str:
 
 
 def linha(seq: str, e: list) -> pq.Linha:
-    orgao, numero, natureza, doc_bruto, nome, empenhado, pago = e
+    orgao, numero, natureza, doc_bruto, nome, empenhado, pago, fontes = e
     nome = limpar_nome(nome)
     m = NATUREZA.match(natureza or "")
     grupo, modalidade, elemento = (m.group(2), m.group(3), m.group(4)) if m else ("", "", "")
@@ -127,7 +155,8 @@ def linha(seq: str, e: list) -> pq.Linha:
         if FOLHA_NOME.search(pb._sem_acento(nome)):
             grupo = "1"
     return pq.Linha(chave=seq, unidade=f"Órgão {orgao}", doc=doc, nome=nome, pessoa_fisica=pessoa_fisica,
-                    grupo=grupo, modalidade=modalidade, elemento=elemento, empenhado=empenhado, pago=pago)
+                    grupo=grupo, modalidade=modalidade, elemento=elemento, empenhado=empenhado, pago=pago,
+                    fontes=dict(fontes) if fontes is not None else None)
 
 
 def rodar(ano: int, so: list[str] | None, pausa: float = 0.0, refazer: bool = False) -> None:
@@ -160,4 +189,8 @@ def rodar(ano: int, so: list[str] | None, pausa: float = 0.0, refazer: bool = Fa
         print(f"  códigos do IBGE fora do cadastro de MG (ficaram de fora): {fora_do_cadastro}")
     if not resultado:
         raise SystemExit("nenhuma cidade lida")
+    if FONTES_VISTAS:
+        fr.imprimir(FONTES_VISTAS)
+    else:
+        print("  o pacote não trouxe coluna de fonte reconhecível em empenhoFonte.csv: arquivo sem a fonte do recurso")
     pagamentos_saida.gravar("MG", FONTE, ano, resultado, so)

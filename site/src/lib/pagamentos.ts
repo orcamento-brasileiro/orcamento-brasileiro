@@ -21,7 +21,7 @@ interface DocPagamentos {
     pessoas: number; empresas: number;
     /** [nome, CNPJ, pago, empenhos] dos maiores fornecedores */
     credores: [string, string, number, number][];
-    /** De onde veio o dinheiro de cada pagamento, na ordem de DocPagamentos.fontes (por enquanto só SP). */
+    /** De onde veio o dinheiro de cada pagamento, na ordem de DocPagamentos.fontes (SP e os estados cujo tribunal publica a fonte). */
     fontes?: number[];
     /** [nome, CNPJ, pago com emenda federal ou estadual] */
     deEmenda?: [string, string, number][];
@@ -119,7 +119,9 @@ function partesDaOrigem(v: DocPagamentos["mun"][string], doc: DocPagamentos) {
 export function origemDoDinheiroDe(c: Cidade): OrigemDoDinheiro | null {
   const doc = docs.find((d) => d.mun[String(c.ibge)]);
   const v = doc?.mun[String(c.ibge)];
-  if (!doc || !v?.fontes || !v.pago) return null;
+  // Sem os rótulos no arquivo, o estado tem a fonte de cada cidade mas a marcação não passou na conferência com o
+  // Portal da Transparência (pipeline/…/fonte_recurso.py, NO_SITE): o bloco não aparece.
+  if (!doc || !doc.fontes || !v?.fontes || !v.pago) return null;
   return {
     fonte: v.fonte ?? doc.fonte, ano: doc.ano, pago: v.pago, ...partesDaOrigem(v, doc),
     deEmenda: (v.deEmenda ?? []).map(([nome, cnpj, valor]) => ({ nome, cnpj, valor })),

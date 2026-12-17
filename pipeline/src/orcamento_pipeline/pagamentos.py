@@ -59,6 +59,7 @@ import zipfile
 from collections import Counter, defaultdict
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from .fontes import CONTEXTO_TLS, USER_AGENT, ano_fechado
 
 URL = "https://download.tce.pb.gov.br/dados-abertos/dados-consolidados/despesas/despesas-{ano}.zip"
@@ -179,6 +180,9 @@ def juntar(m: dict, outro: dict) -> None:
         m[k] += outro[k]
     m["tipos"] = [a + b for a, b in zip(m["tipos"], outro["tipos"])]
     m["pessoas"] |= outro["pessoas"]
+    m["fontes"] = [a + b for a, b in zip(m["fontes"], outro["fontes"])]
+    for raiz, v in outro["de_emenda"].items():
+        m["de_emenda"][raiz] += v
     for raiz, (nomes, docs, pago, n) in outro["empresas"].items():
         e = m["empresas"][raiz]
         e[0].update(nomes)
@@ -189,9 +193,10 @@ def juntar(m: dict, outro: dict) -> None:
 
 def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
     novo = lambda: {"pago": 0.0, "empenhado": 0.0, "n": 0, "tipos": [0.0] * len(TIPOS), "intra": 0.0,
-                    "pessoas": set(), "empresas": defaultdict(lambda: [Counter(), Counter(), 0.0, 0])}
+                    "pessoas": set(), "empresas": defaultdict(lambda: [Counter(), Counter(), 0.0, 0]),
+                    "fontes": [0.0] * len(fr.FONTES), "de_emenda": defaultdict(float)}
     mun: dict[str, dict] = defaultdict(novo)
-    fora = {"linhas": 0, "sem_municipio": 0.0, "consorcios": 0.0, "nomes": Counter(), "orfas": None}
+    fora = {"linhas": 0, "sem_municipio": 0.0, "consorcios": 0.0, "nomes": Counter(), "orfas": None, "fontes": Counter()}
     com_prefeitura: set[str] = set()
     for i, l in enumerate(linhas(arq), 1):
         fora["linhas"] = i
@@ -220,6 +225,11 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
         m["pago"] += pago
         m["n"] += 1
         m["tipos"][t] += pago
+        # A fonte do recurso (três dígitos da STN) e o código de acompanhamento (co), que marca as emendas.
+        fonte = fr.classe(l["codigo_fonte_recurso"], l["co"], l["descricao_fonte_recurso"])
+        m["fontes"][fonte] += pago
+        co = l["co"] if l["co"] in fr.CO_UNIAO | fr.CO_ESTADO else ""
+        fora["fontes"][(l["codigo_fonte_recurso"], co, fr.FONTES[fonte])] += pago
         doc = re.sub(r"\D", "", l["cpf_cnpj"] or "").zfill(14)
         if t == PESSOA:
             # Só para contar quantas pessoas: o número é jogado fora no fim e nunca é gravado.
@@ -230,6 +240,8 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
             e[1][doc] += pago
             e[2] += pago
             e[3] += 1
+            if fonte in fr.EMENDAS:
+                m["de_emenda"][doc[:8]] += pago
         if i % 500_000 == 0:
             print(f"  {i:,} linhas".replace(",", "."), flush=True)
 
@@ -254,16 +266,22 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
             "tipos": [round(v) for v in m["tipos"]], "intra": round(m["intra"]),
             "pessoas": len(m["pessoas"]), "empresas": len(m["empresas"]),
             "credores": [[e[0].most_common(1)[0][0], e[1].most_common(1)[0][0], round(e[2]), e[3]] for e in empresas[:MAIORES]],
+            # De onde veio o dinheiro (fonte_recurso.FONTES) e os fornecedores que mais receberam de emenda, como em SP.
+            "fontes": [round(v) for v in m["fontes"]],
+            "deEmenda": [[m["empresas"][raiz][0].most_common(1)[0][0], m["empresas"][raiz][1].most_common(1)[0][0], round(v)]
+                         for raiz, v in sorted(m["de_emenda"].items(), key=lambda kv: -kv[1])[:MAIORES]],
         }
     return saida, fora
 
 
 def copiar_referencia() -> None:
-    """Um arquivo por estado: pagamentos.json (PB) e pagamentos-{uf}.json (os outros)."""
+    """Um arquivo por estado: pagamentos.json (PB) e pagamentos-{uf}.json (os outros). Os rótulos da fonte do recurso
+    só vão para os estados de fr.NO_SITE."""
     for ref in sorted(REFERENCIA.parent.glob("pagamentos*.json")):
         destino = SAIDA.with_name(ref.name)
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(ref.read_text(encoding="utf-8"), encoding="utf-8")
+        doc = fr.no_site(json.loads(ref.read_text(encoding="utf-8")))
+        destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"saída: {destino.relative_to(c.RAIZ)} (cópia de {ref.relative_to(c.RAIZ)})")
 
 
@@ -304,7 +322,7 @@ def main() -> None:
     arq = baixar(args.ano, args.refazer)
     ibge_por_nome = {_chave(e["ente"]): str(e["cod_ibge"]) for e in c.baixar_entes() if e["esfera"] == "M" and e["uf"] == "PB"}
     mun, fora = resumir(arq, ibge_por_nome)
-    doc = {"fonte": FONTE, "ano": args.ano, "uf": "PB", "tipos": TIPOS, "mun": mun}
+    doc = {"fonte": FONTE, "ano": args.ano, "uf": "PB", "tipos": TIPOS, **fr.rotulos("PB", mun), "mun": mun}
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for destino in (SAIDA, REFERENCIA):
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -321,6 +339,7 @@ def main() -> None:
         print(f"  linhas sem município nem unidade, atribuídas a {fora['orfas'][0]} (a única cidade sem a prefeitura no arquivo): R$ {fora['orfas'][1] / 1e6:.0f} mi")
     if fora["sem_municipio"] or fora["nomes"]:
         print(f"  sem município reconhecido: R$ {fora['sem_municipio'] / 1e6:.0f} mi em {sum(fora['nomes'].values())} linhas {dict(fora['nomes'].most_common(5))}")
+    fr.imprimir(fora["fontes"])
     print(f"saída: {SAIDA.relative_to(c.RAIZ)} ({len(texto) / 1e3:.0f} KB) e {REFERENCIA.relative_to(c.RAIZ)}")
 
 

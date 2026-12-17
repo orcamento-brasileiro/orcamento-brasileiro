@@ -226,6 +226,28 @@ def mascarar_cpf(cpf: str) -> str:
     return f"***.{cpf[3:6]}.{cpf[6:9]}-**" if len(cpf) == 11 else ""
 
 
+def cnpj_valido(c: str) -> bool:
+    """Os dois dígitos verificadores do CNPJ conferem."""
+    if len(c) != 14 or not c.isdigit() or len(set(c)) == 1:
+        return False
+    for n in (12, 13):
+        pesos = list(range(n - 7, 1, -1)) + list(range(9, 1, -1))
+        r = sum(int(d) * p for d, p in zip(c[:n], pesos, strict=True)) % 11
+        if int(c[n]) != (0 if r < 2 else 11 - r):
+            return False
+    return True
+
+
+NAO_CONSTA = "Não consta dos extratos"
+
+
+def sem_identificacao(cnpj: str | None, nome: str | None) -> bool:
+    """O participante não é uma empresa identificável: o TCU o chama de "Não consta dos extratos" e, no campo do
+    CNPJ, manda 000 + um CPF (o de quem recebeu, pessoa física). O número não é guardado: o pagamento fica, com o
+    CNPJ vazio."""
+    return (nome or "").strip().lower().startswith("não consta") or not cnpj_valido(so_digitos(cnpj))
+
+
 def limpar_cadastro(pasta: Path) -> None:
     """Tira o CPF do nome em cnpjs.parquet, grava-o mascarado em `cpf_mascarado` e marca `pessoa` (MEI ou "Pessoa
     Física" no cadastro). Pode rodar de novo sobre um cadastro já limpo (as cargas antigas, de antes das colunas)."""
@@ -236,14 +258,34 @@ def limpar_cadastro(pasta: Path) -> None:
     tipos = ({x: "VARCHAR" for x in cols if x not in ("pessoa", "cpf_mascarado")}
              | {"cpf_mascarado": "VARCHAR", "pessoa": "BOOLEAN"})
     g = Gravador(pasta, "cnpjs", tipos)
-    novas = []
+    novas: dict[str, dict] = {}
+    ruins: set[str] = set()
     for l in linhas:
         r = dict(zip(cols, l, strict=True))
+        if r["cnpj"] and sem_identificacao(r["cnpj"], r["nome"]):
+            ruins.add(r["cnpj"])
+            # Todos os "Não consta" viram uma linha só, sem número (ver sem_identificacao).
+            r |= {"cnpj": "", "nome": NAO_CONSTA, "atividade": None, "municipio_fornecedor": None, "uf_fornecedor": None}
         r["nome"], cpf = tirar_cpf(r["nome"])
         r["cpf_mascarado"] = mascarar_cpf(cpf) or r.get("cpf_mascarado") or ""
         r["pessoa"] = bool(r.get("pessoa")) or bool(cpf) or r.get("esfera") == "Pessoa Física"
-        novas.append(r)
-    g(novas)
+        novas.setdefault(r["cnpj"], r)
+    # Nas cargas baixadas antes da regra, o número também está nos pagamentos: sai de lá primeiro (se parar no
+    # meio, a próxima rodada ainda acha os nomes "Não consta" no cadastro).
+    forn = pasta / "fornecedores.parquet"
+    if forn.exists():
+        ruins |= {c for (c,) in con.execute(f"SELECT DISTINCT cnpj FROM '{forn}' WHERE cnpj <> ''").fetchall()
+                  if not cnpj_valido(c)}
+        if ruins:
+            con.execute("CREATE TEMP TABLE ruins (cnpj VARCHAR)")
+            con.executemany("INSERT INTO ruins VALUES (?)", [(c,) for c in sorted(ruins)])
+            temp = pasta / ".fornecedores.parquet"
+            con.execute(f"""COPY (SELECT f.* REPLACE (CASE WHEN r.cnpj IS NULL THEN f.cnpj ELSE '' END AS cnpj)
+                            FROM '{forn}' f LEFT JOIN ruins r USING (cnpj) ORDER BY emenda, conta, ano_pagamento, cnpj)
+                            TO '{temp}' (FORMAT parquet, COMPRESSION zstd)""")
+            temp.replace(forn)
+            print(f"{forn.relative_to(c.RAIZ)}: {len(ruins)} números sem identificação tirados")
+    g(novas.values())
     g.fechar(con)
     con.close()
 
@@ -347,6 +389,8 @@ def main() -> None:
         for r in pagina:
             r["pago"] = float(r["pago"] or 0)
             if r["pago"] > 0 and len(so_digitos(r["cnpj"])) == 14:
+                if sem_identificacao(r["cnpj"], r["nome"]):  # 000 + CPF: o número não chega a nenhum arquivo
+                    r["cnpj"], r["nome"] = "", NAO_CONSTA
                 boas.append(r)
                 if r["cnpj"] not in cnpjs:
                     # O CPF do MEI sai do nome já aqui: o CPF inteiro não chega a nenhum arquivo.

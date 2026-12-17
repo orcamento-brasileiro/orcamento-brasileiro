@@ -355,8 +355,9 @@ const TIPOS: [string, string, string][] = [
     const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
     const nEmpresas = new Set(d.cid.flatMap((c) => c[4].filter((l) => l[8] === "e").map((l) => l[1]))).size;
     // O MEI novo vem com a raiz do CNPJ na frente ("64.319.090 Fulano"): o número sai, está no CNPJ.
-    const nomeF = (l) => esc(l[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
-    const forn = (l) => `<li><span>${nomeF(l)}<small>${esc(l[2].charAt(0).toLowerCase() + l[2].slice(1))}${l[9] ? ` · CPF&nbsp;${esc(l[9])}` : ""} · CNPJ&nbsp;${cnpjF(l[1])} · ${l[5] === l[6] ? l[5] : `${l[5]}–${l[6]}`}</small></span><strong>${curto(l[3])}<small class="${l[4] ? "exato" : "estimado"}">${l[4] ? "exato" : "estimado"}</small></strong></li>`;
+    const nomeF = (l) => esc(/^não consta/i.test(l[0]) ? "Quem recebeu não aparece no extrato"
+      : l[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
+    const forn = (l) => `<li><span>${nomeF(l)}<small>${[esc(l[2].charAt(0).toLowerCase() + l[2].slice(1)), l[9] ? `CPF&nbsp;${esc(l[9])}` : "", l[1] ? `CNPJ&nbsp;${cnpjF(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[5] === l[6] ? l[5] : `${l[5]}–${l[6]}`].filter(Boolean).join(" · ")}</small></span><strong>${curto(l[3])}<small class="${l[4] ? "exato" : "estimado"}">${l[4] ? "exato" : "estimado"}</small></strong></li>`;
     const cidade = (c, i) => {
       const [ibge, entrou, saiu, n, top] = c;
       const maior = top.find((l) => l[8] !== "p") || top[0];

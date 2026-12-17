@@ -6,6 +6,10 @@ Lê todo Parquet (cada coluna de texto) e todo JSON (cada texto) nas pastas dada
 números de outra coisa ficam de fora: CNPJ, conta, emenda, código do IBGE e do SIAFI. Sai com 1 e mostra os
 casos (o CPF trocado por [CPF]) se achar algum; com 0 se não achar nada. Usado pelo
 painel-tcu-emendas.yml antes de enviar ao bucket.
+
+No campo do CNPJ, o TCU manda às vezes 000 + o CPF de quem recebeu ("Não consta dos extratos"). Por isso o CNPJ
+também é conferido: um número de 14 dígitos cujos verificadores não conferem, ou um "Não consta" com número,
+conta como achado (só a contagem aparece, sem o número).
 """
 from __future__ import annotations
 
@@ -22,6 +26,17 @@ FORA = re.compile(r"(?i)^(cnpj|cnpj_favorecido|conta|emenda|ibge|siafi)$")
 CODIGO = re.compile(r"^\d{14}$|^\d{8}$|^\d{12}$|^\d{7}$")
 
 
+def cnpj_valido(c: str) -> bool:
+    if len(c) != 14 or not c.isdigit() or len(set(c)) == 1:
+        return False
+    for n in (12, 13):
+        pesos = list(range(n - 7, 1, -1)) + list(range(9, 1, -1))
+        r = sum(int(d) * p for d, p in zip(c[:n], pesos, strict=True)) % 11
+        if int(c[n]) != (0 if r < 2 else 11 - r):
+            return False
+    return True
+
+
 def esconder(s: str) -> str:
     """Nenhum dígito do CPF no aviso: o log do Actions é público, e o CPF mascarado (dígitos 4 a 9) já está nos dados."""
     return CPF.sub("[CPF]", s)
@@ -30,7 +45,17 @@ def esconder(s: str) -> str:
 def no_parquet(arq: Path, con) -> list[str]:
     achados = []
     cols = con.execute(f"DESCRIBE SELECT * FROM '{arq}'").fetchall()
+    nomes = {n for n, *_ in cols}
     for nome, tipo, *_ in cols:
+        if tipo == "VARCHAR" and nome in ("cnpj", "cnpj_favorecido"):
+            ruins = sum(1 for (v,) in con.execute(f"""SELECT DISTINCT "{nome}" FROM '{arq}' WHERE "{nome}" <> ''""").fetchall()
+                        if not cnpj_valido(v))
+            if ruins:
+                achados.append(f"{arq}: {nome} com {ruins} números que não são CNPJ")
+            if nome == "cnpj" and "nome" in nomes:
+                [(n,)] = con.execute(f"""SELECT count(*) FROM '{arq}' WHERE cnpj <> '' AND nome ILIKE 'n_o consta%'""").fetchall()
+                if n:
+                    achados.append(f"{arq}: {n} linhas \"Não consta\" com número no CNPJ")
         if tipo != "VARCHAR" or FORA.match(nome):
             continue
         for (v,) in con.execute(
@@ -52,8 +77,13 @@ def no_json(arq: Path) -> list[str]:
                     achados.append(f"{arq}: chave {esconder(k)}")
                 ver(v, k)
         elif isinstance(x, list):
+            # As linhas de fornecedor: [nome, CNPJ, …]. Um "Não consta" não pode levar número.
+            if len(x) > 1 and isinstance(x[0], str) and x[0].lower().startswith("não consta") and x[1]:
+                achados.append(f"{arq}: \"Não consta\" com número")
             for v in x:
                 ver(v, chave)
+        elif isinstance(x, str) and len(x) == 14 and x.isdigit() and x.startswith("0") and not cnpj_valido(x):
+            achados.append(f"{arq}: um número de 14 dígitos que não é CNPJ")
         elif isinstance(x, str) and not CODIGO.match(x) and not FORA.match(chave) and CPF.search(x):
             achados.append(f"{arq}: {esconder(x)}")
 

@@ -573,7 +573,7 @@
   // O nome como no cadastro, sem o "Ltda" do fim (cabe numa linha). O MEI vem com o nome do dono (o CPF mascarado,
   // em f[1], fica para a página da cidade e a ficha da emenda, onde há espaço).
   // O MEI novo vem com a raiz do CNPJ na frente ("64.319.090 Fulano"): sai na tela, o número está no CNPJ.
-  const nomeForn = (f) => !f[0] ? "Microempreendedor individual"
+  const nomeForn = (f) => !f[0] ? "Microempreendedor individual" : /^não consta/i.test(f[0]) ? "quem não aparece no extrato"
     : f[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "").replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim() || f[0];
   // A emenda caiu numa conta da prefeitura (ou do fundo municipal)? Só nesses casos o extrato do TCU a acompanha.
   const daPrefeitura = (fav) => /munic[ií]pio|prefeitura|fundo municipal|secretaria municipal|distrito federal/i.test(fav ?? "");

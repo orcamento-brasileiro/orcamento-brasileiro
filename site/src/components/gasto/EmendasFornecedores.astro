@@ -88,7 +88,7 @@ const fatias = f ? [
             <li>
               <div>
                 <span>{nomeDe(l)}</span>
-                <small>{atividade(l[2])}{l[10] && <> · {`CPF\u00a0${l[10]}`}</>} · {`CNPJ\u00a0${cnpjFormatado(l[1])}`} · {l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`}</small>
+                <small>{[atividade(l[2]), l[10] && `CPF\u00a0${l[10]}`, l[1] ? `CNPJ\u00a0${cnpjFormatado(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ")}</small>
                 {!l[5] && l[4] > l[3] * 1.05 && <small>As contas das emendas pagaram {moedaCurta(l[4])} a ela ao todo.</small>}
               </div>
               <strong>{moedaCurta(l[3])}<small class={l[5] ? "exato" : "estimado"}>{l[5] ? "exato" : "estimado"}</small></strong>
@@ -125,7 +125,8 @@ const fatias = f ? [
   type Linha = [string, string, number, number, number, number, number, number, number, string, string];
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const cnpj = (c: string) => (c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c);
-  const nome = (n: string) => n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual";
+  const nome = (n: string) => (/^não consta/i.test(n) ? "Quem recebeu não aparece no extrato"
+    : n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
   const minuscula = (a: string) => a.charAt(0).toLowerCase() + a.slice(1);
   const PAGINA = 100;
 
@@ -145,7 +146,7 @@ const fatias = f ? [
         botao.textContent = "Não carregou. Tentar de novo ↓";
         return;
       }
-      const linha = (l: Linha) => `<li><div><span>${esc(nome(l[0]))}</span><small>${esc(minuscula(doc.a[l[2]] ?? ""))}${l[10] ? ` · CPF\u00a0${esc(l[10])}` : ""} · CNPJ\u00a0${cnpj(l[1])} · ${l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`}</small>${!l[5] && l[4] > l[3] * 1.05 ? `<small>As contas das emendas pagaram ${moedaCurta(l[4])} a ela ao todo.</small>` : ""}</div><strong>${moedaCurta(l[3])}<small class="${l[5] ? "exato" : "estimado"}">${l[5] ? "exato" : "estimado"}</small></strong></li>`;
+      const linha = (l: Linha) => `<li><div><span>${esc(nome(l[0]))}</span><small>${[esc(minuscula(doc.a[l[2]] ?? "")), l[10] ? `CPF\u00a0${esc(l[10])}` : "", l[1] ? `CNPJ\u00a0${cnpj(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ")}</small>${!l[5] && l[4] > l[3] * 1.05 ? `<small>As contas das emendas pagaram ${moedaCurta(l[4])} a ela ao todo.</small>` : ""}</div><strong>${moedaCurta(l[3])}<small class="${l[5] ? "exato" : "estimado"}">${l[5] ? "exato" : "estimado"}</small></strong></li>`;
       let busca = "", limite = PAGINA;
       const filtradas = () => {
         if (!busca) return doc.l;

@@ -197,7 +197,7 @@ def classe(codigo: str = "", co: str = "", descricao: str = "") -> int:
 # Estados em que a marcação foi conferida com o que o Portal da Transparência diz ter chegado de emenda a cada cidade
 # (docs/levantamento-fonte-recurso-tces.md, "Qualidade"): só neles o bloco aparece no site. Nos outros, o arquivo guarda
 # a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco.
-NO_SITE: set[str] = {"PB", "ES", "PR"}
+NO_SITE: set[str] = {"PB", "ES", "PR", "RS", "TO"}
 
 
 def rotulos(uf: str, mun: dict) -> dict:

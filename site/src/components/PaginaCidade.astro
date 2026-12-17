@@ -46,6 +46,7 @@ import ObrasParadasCidade from "./obras/ObrasParadasCidade.astro";
 import NestaPagina, { type GrupoDaPagina } from "./NestaPagina.astro";
 import Bloco from "./Bloco.astro";
 import Seguir from "./Seguir.astro";
+import VideoCidade from "./VideoCidade.astro";
 import AbasCidade from "./AbasCidade.astro";
 import BuscaNomes from "./BuscaNomes.astro";
 import { parcialDe } from "../lib/contas";
@@ -241,6 +242,7 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
             <a href="#receitas"><span>{k.saldo >= 0 ? "Sobrou" : "Faltou"}</span><strong class:list={[k.saldo >= 0 ? "bom" : "ruim"]}>{moedaCurta(Math.abs(k.saldo))}</strong><small>{(Math.abs(k.saldo) / k.receita * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do que recebeu</small></a>
           </div>
         )}
+        {pid === "parte-prefeitura" && comAbas && <VideoCidade ibge={c.ibge} nome={c.nome} />}
     {gs.map(([g, , , ids]) => (
       <>
         {ctx && <h2 class="grupo-pagina" id={g} data-grupo={g}><span>{G[g].n} · {G[g].titulo}<span class="sub">{G[g].sub}</span></span></h2>}

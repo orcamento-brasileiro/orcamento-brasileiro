@@ -248,10 +248,10 @@ def classe(codigo: str = "", co: str = "", descricao: str = "") -> int:
 
 # Estados em que a marcação foi conferida com o que o Portal da Transparência diz ter chegado de emenda a cada cidade
 # (docs/levantamento-fonte-recurso-tces.md, "Qualidade"): só neles o bloco aparece no site. Nos outros, o arquivo guarda
-# a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco. SP e RJ (só a
-# capital, pelo Contas Rio, PR #302) gravam os rótulos sozinhos (pagamentos_sp.py e pagamentos_rj.py) e entram aqui para
-# a cópia não tirá-los.
-NO_SITE: set[str] = {"SP", "RJ", "PB", "ES", "PR", "RS", "TO"}
+# a fonte de cada cidade ("fontes" e "deEmenda"), mas sem os rótulos, e a página não mostra o bloco. SP, RJ (só a capital,
+# pelo Contas Rio, PR #302) e MT gravam os rótulos sozinhos (pagamentos_sp.py, pagamentos_rj.py e pagamentos_mt.py) e
+# entram aqui para a cópia não tirá-los.
+NO_SITE: set[str] = {"SP", "RJ", "PB", "ES", "PR", "RS", "TO", "MT"}
 
 
 def rotulos(uf: str, mun: dict) -> dict:

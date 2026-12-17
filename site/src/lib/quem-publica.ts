@@ -130,7 +130,7 @@ const ESTADOS: Estado[] = [
   { uf: "MT", faixa: "obras",
     publica: "As obras de infraestrutura, num mapa com API aberta, e os convênios.",
     fonte: { nome: "Mapa de obras de Mato Grosso", url: "https://sinfralog.sinfra.mt.gov.br/obras-gov-map/" },
-    prefeituras: { situacao: "nao", texto: "O painel do tribunal não mostra quem recebeu; os dados brutos pedem ofício e senha.", fonte: { nome: "TCE-MT", url: "https://www.tce.mt.gov.br" } } },
+    prefeituras: { situacao: "sim", texto: "O painel Radar Despesa do tribunal tem os pagamentos dos 142 municípios, com quem recebeu e a fonte do recurso, de 2020 a 2026.", fonte: { nome: "TCE-MT", url: "https://radardespesa.tce.mt.gov.br/" } } },
   { uf: "AC", faixa: "obras",
     publica: "As obras com o município e o valor pago.",
     fonte: { nome: "Portal da Transparência do Acre", url: "https://transparencia.ac.gov.br/conteudo/obras" },

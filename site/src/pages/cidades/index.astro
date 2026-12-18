@@ -2,7 +2,12 @@
 /**
  * Busca de cidades. É o link da bio do Instagram e das legendas dos vídeos "Sua Cidade": a pessoa abre no
  * celular, digita o nome e um toque leva à página da prefeitura. Por isso a página é só o campo, as
- * capitais e a última cidade vista (guardada no próprio aparelho). A lista vem de /cidades/lista.json.
+ * cidades dos vídeos desta semana e a última cidade vista (guardada no próprio aparelho). A lista vem de
+ * /cidades/lista.json.
+ *
+ * As cidades dos vídeos vêm de social/sua-cidade/videos.json no espelho, que o robô da caixa refaz de 2 em 2
+ * horas a partir do registro.tsv. A página busca esse arquivo ao abrir; se ele falhar ou não tiver nenhum vídeo
+ * dos últimos 7 dias, a fileira fica com as capitais, que já vêm na página.
  */
 import Base from "../../layouts/Base.astro";
 import { caminhoCidade, docCidades } from "../../lib/cidades";
@@ -47,13 +52,14 @@ const ultimoAno = doc?.anos.at(-1);
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
           </a>
         </section>
-        <section>
-          <h2>Capitais</h2>
-          <div class="chips">
+        <section data-fileira>
+          <h2 data-fileira-titulo>Capitais</h2>
+          <div class="chips" data-chips>
             {capitais.map((c) => (
               <a href={c.href} data-cidade={c.nome} data-uf={c.uf}>{c.nome} <span class="uf">{c.uf}</span></a>
             ))}
           </div>
+          <button type="button" class="mais" data-mais hidden></button>
         </section>
         <p class="nota">
           Os números vêm das contas que cada prefeitura entrega ao Tesouro Nacional.
@@ -66,7 +72,7 @@ const ultimoAno = doc?.anos.at(-1);
 </Base>
 
 <script>
-  type Item = [string, string, string, number];
+  type Item = [string, string, string, number, number];
   const CHAVE = "ob:ultima-cidade";
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const coluna = $("[data-coluna]");
@@ -79,14 +85,15 @@ const ultimoAno = doc?.anos.at(-1);
   const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
   // A lista começa a baixar ao abrir: quem chega aqui veio para digitar.
-  let itens: { nome: string; uf: string; href: string; pop: number; chave: string; n: string }[] | null = null;
+  type Cidade = { nome: string; uf: string; href: string; pop: number; ibge: number; chave: string; n: string };
+  let itens: Cidade[] | null = null;
   let erro = false;
   const pronta = fetch("/cidades/lista.json")
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((d: Item[]) => {
-      itens = d.map(([nome, uf, caminho, pop]) => {
+      itens = d.map(([nome, uf, caminho, pop, ibge]) => {
         const curto = nome.replace(" (Distrito Federal)", "");
-        return { nome: curto, uf, href: `${caminho}/prefeitura/`, pop, n: norm(curto), chave: norm(`${nome} ${uf}`) };
+        return { nome: curto, uf, href: `${caminho}/prefeitura/`, pop, ibge, n: norm(curto), chave: norm(`${nome} ${uf}`) };
       });
     })
     .catch(() => { erro = true; });
@@ -178,8 +185,55 @@ const ultimoAno = doc?.anos.at(-1);
     if (e.key === "Escape") { campo.value = ""; mostrar(); }
   });
   limpar.addEventListener("click", () => { campo.value = ""; mostrar(); campo.focus(); });
-  document.querySelectorAll<HTMLAnchorElement>(".chips a").forEach((a) =>
-    a.addEventListener("click", () => guardar(a.dataset.cidade!, a.dataset.uf!, a.getAttribute("href")!)));
+  const chips = $("[data-chips]");
+  chips.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-cidade]");
+    if (a) guardar(a.dataset.cidade!, a.dataset.uf!, a.getAttribute("href")!);
+  });
+
+  // Nos vídeos desta semana: as cidades dos Reels "Sua Cidade" dos últimos 7 dias (o dia de hoje e os 6
+  // anteriores, no horário de Brasília), as mais novas primeiro e, no mesmo dia, as maiores. O espelho guarda
+  // os arquivos 30 dias na Cloudflare: o "?v=" muda a cada hora para pegar a lista nova. Sem lista, sem vídeo na
+  // semana ou com erro, ficam as capitais.
+  const VIDEOS = import.meta.env.PUBLIC_VIDEOS_CIDADES
+    || "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/social/sua-cidade/videos.json";
+  // No celular, 6 cabem sem empurrar a última cidade vista para fora da tela (como no mock); o resto, num toque.
+  const PRIMEIRAS = matchMedia("(max-width: 640px)").matches ? 6 : 12;
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const desde = new Date(Date.parse(`${hoje}T12:00:00Z`) - 6 * 864e5).toISOString().slice(0, 10);
+  const videos = fetch(`${VIDEOS}?v=${Math.floor(Date.now() / 36e5)}`)
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((d: { cidades?: Record<string, { data?: unknown }> }) => d.cidades ?? {});
+  Promise.all([videos, pronta]).then(([cidades]) => {
+    if (!itens) return;
+    const porIbge = new Map(itens.map((c) => [c.ibge, c]));
+    const semana = Object.entries(cidades)
+      .flatMap(([ibge, v]) => {
+        const c = porIbge.get(Number(ibge));
+        return c && typeof v?.data === "string" && v.data >= desde ? [{ c, data: v.data }] : [];
+      })
+      .sort((a, b) => b.data.localeCompare(a.data) || b.c.pop - a.c.pop)
+      .map((x) => x.c);
+    if (!semana.length) return;
+    const chip = (c: Cidade) => {
+      const a = Object.assign(document.createElement("a"), { href: c.href });
+      a.dataset.cidade = c.nome;
+      a.dataset.uf = c.uf;
+      a.append(c.nome, " ", Object.assign(document.createElement("span"), { className: "uf", textContent: c.uf }));
+      return a;
+    };
+    // Com vídeos, a fileira sobe para antes da última cidade vista (como no mock); as capitais ficam embaixo dela.
+    atalhos.prepend($("[data-fileira]"));
+    $("[data-fileira-titulo]").textContent = "Nos vídeos desta semana";
+    chips.replaceChildren(...semana.slice(0, PRIMEIRAS).map(chip));
+    const resto = semana.slice(PRIMEIRAS);
+    const mais = $<HTMLButtonElement>("[data-mais]");
+    if (resto.length) {
+      mais.textContent = `Mais ${resto.length} ${resto.length === 1 ? "cidade" : "cidades"}`;
+      mais.hidden = false;
+      mais.addEventListener("click", () => { chips.append(...resto.map(chip)); mais.hidden = true; }, { once: true });
+    }
+  }).catch(() => { /* fica com as capitais */ });
 
   // A última cidade vista neste aparelho.
   try {
@@ -255,12 +309,20 @@ const ultimoAno = doc?.anos.at(-1);
   .ultima .nome { font-size: 18px; font-weight: 600; }
   .ultima a:hover .nome { text-decoration: underline; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chips a {
+  /* As cidades dos vídeos são criadas pelo script: as regras valem para elas também (:global). */
+  .chips :global(a) {
     display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
     border: 1px solid var(--regra); background: #fffdf8; color: var(--tinta); text-decoration: none;
     font-size: 16px; font-weight: 600;
   }
-  .chips a:hover { border-color: var(--tinta); background: var(--marca-texto-fundo); }
+  .chips :global(.uf) { font-size: 14px; font-weight: 500; color: var(--texto-3); }
+  .chips :global(a:hover) { border-color: var(--tinta); background: var(--marca-texto-fundo); }
+  .mais {
+    align-self: flex-start; min-height: 44px; margin-top: 8px; padding: 0 2px; border: 0; background: transparent;
+    font: inherit; font-size: 15px; font-weight: 600; color: var(--verde); text-decoration: underline;
+    text-underline-offset: 3px; cursor: pointer;
+  }
+  .mais[hidden] { display: none; }
   .nota { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
 
   @media (max-width: 640px) {

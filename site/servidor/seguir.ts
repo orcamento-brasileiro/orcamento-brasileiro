@@ -98,6 +98,10 @@ export const json = (dados: unknown, status = 200) =>
 export const escapar = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** Os títulos; quando cidade e estado têm o mesmo nome (Rio de Janeiro), diz qual é qual. */
+export const nomesDosLugares = (ls: ResumoCurto[]) =>
+  ls.map((l) => (ls.filter((o) => o.titulo === l.titulo).length > 1 ? `${l.titulo} (${l.esfera === "uf" ? "estado" : "cidade"})` : l.titulo));
+
 /** "Florianópolis", "Florianópolis e Santa Catarina", "A, B e C" */
 export const juntar = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
 
@@ -145,7 +149,7 @@ export function emailConfirmacao(nomes: string[], link: string): { assunto: stri
     "",
     "Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo.",
     "",
-    "Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 7 dias.",
+    "Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.",
     "",
     "Orçamento Brasileiro · orcamentobrasileiro.com.br",
   ].join("\n");
@@ -160,7 +164,7 @@ export function emailConfirmacao(nomes: string[], link: string): { assunto: stri
 <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d3a33;">Alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de <strong style="color:#191919;">${l}</strong>. Confirme no botão abaixo.</p>
 <p style="margin:0 0 24px;"><a href="${escapar(link)}" style="display:inline-block;padding:15px 26px;background:#0e6b3b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
 <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#3d3a33;">Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo: contas, contratos, emendas, a nota do Tesouro.</p>
-<p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 7 dias.</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.</p>
 </td></tr></table>
 <p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#5c574c;">Orçamento Brasileiro · dados abertos das contas públicas · orcamentobrasileiro.com.br</p>
 </td></tr></table></body></html>`;

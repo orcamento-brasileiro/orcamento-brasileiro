@@ -175,6 +175,8 @@ const rotuloGrupo = (i: number, g: [number | null, number][]) =>
     .numeros div { border-bottom: 1px solid var(--regra-leve, var(--regra)); }
     .grupos { grid-template-columns: 1fr; }
     table { font-size: 14px; }
+    /* A lista rola dentro de uma caixa: no celular ela fica mais baixa que a tela, para sobrar onde pôr o dedo e rolar a página. */
+    .tabela-rolagem { max-height: 62vh; max-height: 62svh; }
     th:nth-child(2), td:nth-child(2), th:nth-child(4), td:nth-child(4) { display: none; }
     td:first-child { min-width: 0; overflow-wrap: anywhere; }
     th, .num { white-space: normal; }

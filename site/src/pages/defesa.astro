@@ -1018,7 +1018,9 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
     .tres h2 { font-size: 21px; }
     .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .tres-itens strong { font-size: 34px; }
-    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    /* No celular o índice não desliza de lado: os assuntos viram botões que quebram em linhas. */
+    .indice { gap: 8px; margin-top: 20px; padding: 14px 0; font-size: 14.5px; }
+    .indice a { min-height: 40px; padding: 0 12px; border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
     .q-cab { padding: 16px 0 2px; }
@@ -1032,6 +1034,11 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
     .tb th, .tb td { padding: 8px 5px; }
     .tb th:first-child, .tb td:first-child { padding-left: 0; }
     .tb td strong { font-size: 15px; }
+    /* Em tela de 360px a tabela de cinco colunas passava 12px da borda e deslizava de lado. */
+    @media (max-width: 400px) {
+      .tb th { font-size: 11px; }
+      .tb th, .tb td { padding: 8px 3px; }
+    }
     .pt li, .pt.curta li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
     .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }
     .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }

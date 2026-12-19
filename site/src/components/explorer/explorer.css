@@ -104,7 +104,9 @@
   .exp-lede { font-size: 16px; }
   .exp-serie { padding-top: 0; }
   .exp-abas { gap: 10px 16px; }
-  .exp-abas-dims { gap: 14px; overflow-x: auto; flex-wrap: nowrap; flex: 1 1 100%; min-width: 0; padding-bottom: 4px; }
+  /* as divisões quebram em linhas (antes deslizavam de lado e a última ficava cortada) */
+  .exp-abas-dims { gap: 4px 16px; flex-wrap: wrap; flex: 1 1 100%; min-width: 0; }
+  .exp-abas-dims button { min-height: 34px; }
   .exp-abas-espaco { display: none; }
   .exp-controles > * { flex: 0 1 auto; }
   .pilula { padding: 0 10px; }

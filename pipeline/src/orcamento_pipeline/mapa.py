@@ -120,18 +120,7 @@ def malhas() -> None:
 
 
 def ipca(anos: list[int]) -> dict:
-    try:
-        indice = baixar_ipca(PASTA_IPCA)
-    except Exception as e:  # sem rede: usa o último arquivo baixado
-        print(f"  aviso: IPCA indisponível ({e}); usando o cache", flush=True)
-        linhas = json.loads((PASTA_IPCA / "ipca_1737.json").read_text(encoding="utf-8"))
-        indice = {}
-        for l in linhas[1:]:
-            try:
-                indice[l["D3C"]] = float(l["V"])
-            except ValueError:
-                continue
-    return fatores_ipca(indice, anos)
+    return fatores_ipca(baixar_ipca(PASTA_IPCA), anos)   # se o IBGE falhar, baixar_ipca usa a última cópia boa
 
 
 def main() -> None:

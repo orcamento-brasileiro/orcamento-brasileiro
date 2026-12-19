@@ -106,6 +106,9 @@ fila_siconfi() {
 }
 
 fila_independente() {
+  # Obrigatório: sem ele o Explorer não sai. O IPCA dele vem do IBGE, que às vezes recusa (403) as conexões do
+  # GitHub; nesse caso o programa usa a última cópia boa (o arquivo em data/raw/ipca, guardado de uma publicação
+  # para a outra, ou pipeline/referencia/ipca.json) e segue, com um aviso (fontes.baixar_ipca).
   pipe obrigatorio "Orçamento federal (Explorer)" orcamento
   # Gasto do governo da Paraíba e de Minas Gerais por município.
   passo pode-falhar "Gasto estadual localizado (PB)" ano_ou_anterior "$ANO_FECHADO" estado-pb

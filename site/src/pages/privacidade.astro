@@ -1,17 +1,18 @@
 ---
 /**
  * Política de privacidade: o que o site guarda de quem visita (quase nada), o e-mail de quem segue uma cidade
- * (functions/api/*, site/servidor/seguir.ts) e o uso dos serviços de API do YouTube para publicar os vídeos do canal,
- * que o Google pede numa página pública antes de liberar o app de publicação.
+ * (functions/api/*, site/servidor/seguir.ts), o uso dos serviços de API do YouTube para publicar os vídeos do canal,
+ * que o Google pede numa página pública antes de liberar o app de publicação, e a resposta automática às mensagens
+ * do Instagram, que a Meta pede no endereço de política de privacidade do app.
  * Ao mudar o que o site coleta, atualize esta página e a data abaixo.
  */
 import Base from "../layouts/Base.astro";
 
-const ATUALIZADA = "27 de novembro de 2026";
+const ATUALIZADA = "19 de dezembro de 2026";
 const CONTATO = "contato@orcamentobrasileiro.com.br";
 ---
 
-<Base title="Privacidade · Orçamento Brasileiro" description="O que o Orçamento Brasileiro guarda sobre quem visita o site, segue uma cidade por e-mail ou vê os nossos vídeos.">
+<Base title="Privacidade · Orçamento Brasileiro" description="O que o Orçamento Brasileiro guarda sobre quem visita o site, segue uma cidade por e-mail, vê os nossos vídeos ou manda mensagem no Instagram.">
   <div class="wrap">
     <section class="topo">
       <span class="sobretitulo">Atualizada em {ATUALIZADA}</span>
@@ -72,6 +73,28 @@ const CONTATO = "contato@orcamentobrasileiro.com.br";
         acesso à sua conta a um app nosso, pode tirar esse acesso a qualquer momento
         na <a href="https://myaccount.google.com/permissions">página de permissões da sua Conta do Google</a>.
       </p>
+    </section>
+
+    <section class="bloco">
+      <h2>Mensagens no Instagram</h2>
+      <p>
+        Se você manda uma mensagem para o <a href="https://www.instagram.com/orcamentobrasileiro/">@orcamentobrasileiro</a> no
+        Instagram com o nome de uma cidade, recebe uma resposta automática com um resumo das contas da prefeitura, o link
+        da página dela e, se já houver, o vídeo. Quem faz isso é um programa nosso: o Instagram avisa o programa quando
+        chega uma mensagem, ele lê o texto para procurar o nome da cidade e responde.
+      </p>
+      <ul>
+        <li>
+          O programa não guarda a sua mensagem nem quem você é. Ele roda na Cloudflare, que mantém por alguns dias um
+          registro técnico de cada chamada, sem o texto da mensagem.
+        </li>
+        <li>
+          A conversa fica na caixa de mensagens do Instagram, como qualquer outra, e você pode apagar as suas mensagens
+          por lá. Vale a política do Instagram.
+        </li>
+        <li>Não usamos as mensagens para mandar propaganda e não passamos nada para ninguém.</li>
+        <li>Se a mensagem não tiver o nome de uma cidade, o programa não responde, e ela é lida por uma pessoa.</li>
+      </ul>
     </section>
 
     <section class="bloco">

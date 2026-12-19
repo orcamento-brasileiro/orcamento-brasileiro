@@ -972,6 +972,14 @@ const larguraGrupos = (l: Linha) => {
   .poucos { color: var(--texto-3); font-size: 13px; }
   .eventual { font-style: normal; color: #a3401a; }
   .maior { color: var(--texto-3); font-size: 12px; }
+  /* celular estreito: a sigla e os meses do órgão em duas linhas e menos espaço entre as colunas,
+     para a tabela caber sem rolar de lado */
+  @media (max-width: 400px) {
+    thead th, tbody th, tbody td { padding: 6px 4px; }
+    tbody th { white-space: normal; }
+    tbody th small { display: block; font-size: 12px; }
+    .celula-barra { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  }
 
   .fontes { border-top: 2px solid var(--tinta); padding: 32px 0 0; display: flex; flex-direction: column; gap: 12px; max-width: 880px; scroll-margin-top: 12px; }
   .fontes h2 { font-size: 26px; }

@@ -11,8 +11,18 @@
 .ba-barra.foco { background: var(--tinta); }
 .ba-barra:focus-visible { outline-offset: 1px; }
 .ba-rotulos { display: grid; gap: 6px; font-size: 12px; color: var(--texto-3); text-align: center; white-space: nowrap; }
-.ba-rotulos span:first-child { text-align: left; }
-.ba-rotulos span:last-child { text-align: right; }
+/* Cada ano é uma caixa flexível: um rótulo mais largo que a coluna fica centrado nela (sai para os dois
+   lados), o do primeiro ano sai para a direita e o do último para a esquerda, sem passar da tela. */
+.ba-rotulos span { display: flex; justify-content: center; }
+.ba-rotulos span:first-child { justify-content: flex-start; }
+.ba-rotulos span:last-child { justify-content: flex-end; }
+/* No celular a coluna de um ano é estreita demais para dois rótulos vizinhos ("2025" e "2026*"):
+   quando o ano escolhido encosta no primeiro ou no último, só o escolhido aparece. Acima de
+   ~560px de tela os dois cabem com folga (medido em 20/12/2026). */
+@media (max-width: 560px) { .ba-rotulos span.vizinho { visibility: hidden; } }
+/* Com um rótulo por ano ("’25", "’26*"), o último sai pela direita, para a margem da página, e não
+   por cima do penúltimo. */
+.ba-rotulos.todos span:last-child { justify-content: flex-start; }
 .ba-rotulos .sel { color: var(--verde); font-weight: 700; }
 .ba-tip {
   position: absolute; top: 0; transform: translate(-50%, -100%); margin-top: -8px; z-index: 5; pointer-events: none;

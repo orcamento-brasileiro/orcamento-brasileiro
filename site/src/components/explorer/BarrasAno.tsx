@@ -31,6 +31,11 @@ export default function BarrasAno(props: Props) {
   const n = () => Math.max(1, serie().length);
   const pontoFoco = () => serie().find((p) => p.ano === foco()) ?? null;
   const idxFoco = () => serie().findIndex((p) => p.ano === foco());
+  const idxSel = () => serie().findIndex((p) => p.ano === props.anoSelecionado);
+  /** O primeiro ou o último ano, quando o escolhido é o vizinho dele: no celular os dois rótulos não
+   *  cabem lado a lado (a coluna de um ano tem ~16px em 320px), e o CSS esconde este. */
+  const vizinhoDoEscolhido = (i: number) =>
+    props.rotulos === "extremos" && (i === 0 || i === serie().length - 1) && idxSel() >= 0 && Math.abs(i - idxSel()) === 1;
 
   const rotulo = (p: Ponto, i: number) => {
     const curto = props.rotulos === "todos" ? `’${String(p.ano).slice(2)}` : String(p.ano);
@@ -73,9 +78,9 @@ export default function BarrasAno(props: Props) {
             }}
           </For>
         </div>
-        <div class="ba-rotulos" style={{ "grid-template-columns": `repeat(${n()}, minmax(0, 1fr))` }}>
+        <div class="ba-rotulos" classList={{ todos: props.rotulos === "todos" }} style={{ "grid-template-columns": `repeat(${n()}, minmax(0, 1fr))` }}>
           <For each={serie()}>
-            {(p, i) => <span classList={{ sel: p.ano === props.anoSelecionado }}>{rotulo(p, i())}</span>}
+            {(p, i) => <span classList={{ sel: p.ano === props.anoSelecionado, vizinho: vizinhoDoEscolhido(i()) }}>{rotulo(p, i())}</span>}
           </For>
         </div>
         <Show when={pontoFoco()}>

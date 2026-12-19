@@ -179,26 +179,74 @@ def baixar_rp_siop(ano: int, destino: Path, forcar: bool = False) -> dict:
 
 # IPCA, número-índice mensal (base dez/1993 = 100), tabela 1737 do SIDRA/IBGE.
 URL_IPCA = "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all/d/v2266%2013"
+# A última cópia boa, guardada no repositório: o IBGE às vezes recusa (403) as conexões que vêm do GitHub, e sem
+# o IPCA o Explorer não sai e a publicação inteira para.
+REF_IPCA = Path(__file__).resolve().parents[3] / "pipeline" / "referencia" / "ipca.json"
+FONTE_IPCA = "IBGE, SIDRA tabela 1737 (IPCA, número-índice, dez/1993 = 100)"
 
 
-def baixar_ipca(destino: Path) -> dict[str, float]:
-    """Baixa o IPCA (número-índice) e devolve {"AAAAMM": índice}. Sempre baixa de novo."""
-    import json
-
-    destino.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(URL_IPCA, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=120, context=CONTEXTO_TLS) as resp:
-        linhas = json.load(resp)
-    (destino / "ipca_1737.json").write_text(json.dumps(linhas), encoding="utf-8")
-    # A primeira linha é o cabeçalho; meses sem valor vêm como "..." ou "-".
+def _indice_do_sidra(linhas: list[dict]) -> dict[str, float]:
+    """{"AAAAMM": índice} da resposta do SIDRA. A primeira linha é o cabeçalho; mês sem valor vem como "..." ou "-"."""
     indice = {}
     for l in linhas[1:]:
         try:
             indice[l["D3C"]] = float(l["V"])
-        except ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
-    if not indice:
-        raise RuntimeError("IPCA veio vazio do SIDRA")
+    return indice
+
+
+def _copias_do_ipca(destino: Path, referencia: Path | None) -> list[tuple[str, dict[str, float]]]:
+    """As cópias guardadas do IPCA que dá para ler: o arquivo da última vez que o download deu certo e a do repositório."""
+    import json
+
+    copias = []
+    for caminho, ler in ((destino / "ipca_1737.json", _indice_do_sidra), (referencia, lambda doc: dict(doc["indice"]))):
+        if caminho is None or not caminho.exists():
+            continue
+        try:
+            indice = ler(json.loads(caminho.read_text(encoding="utf-8")))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if indice:
+            copias.append((str(caminho), indice))
+    return copias
+
+
+def baixar_ipca(destino: Path, referencia: Path | None = REF_IPCA) -> dict[str, float]:
+    """Baixa o IPCA (número-índice) e devolve {"AAAAMM": índice}. Sempre tenta baixar de novo.
+
+    Se o IBGE falhar, usa a última cópia boa em vez de parar: a que vai até o mês mais recente entre o arquivo
+    baixado antes (`destino`, que a publicação guarda de uma vez para a outra) e a cópia do repositório
+    (`referencia`). Os fatores saem dizendo até que mês o índice vai (transformar.fatores_ipca, "ultimo_mes").
+    Quando o download dá certo, a cópia do repositório é regravada se mudou; ela só vale para os outros depois
+    de commitada.
+    """
+    import json
+
+    destino.mkdir(parents=True, exist_ok=True)
+    req = urllib.request.Request(URL_IPCA, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=120, context=CONTEXTO_TLS) as resp:
+            linhas = json.load(resp)
+        indice = _indice_do_sidra(linhas)
+        if not indice:
+            raise RuntimeError("IPCA veio vazio do SIDRA")
+    except Exception as e:
+        copias = _copias_do_ipca(destino, referencia)
+        if not copias:
+            raise
+        origem, indice = max(copias, key=lambda c: max(c[1]))
+        ultimo = max(indice)
+        print(f"  aviso: IPCA indisponível no IBGE ({e}); usando a última cópia, que vai até {ultimo[4:]}/{ultimo[:4]} ({origem})", flush=True)
+        return indice
+    (destino / "ipca_1737.json").write_text(json.dumps(linhas), encoding="utf-8")
+    if referencia is not None:
+        doc = {"fonte": FONTE_IPCA, "indice": indice}
+        texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n"
+        if not referencia.exists() or referencia.read_text(encoding="utf-8") != texto:
+            referencia.parent.mkdir(parents=True, exist_ok=True)
+            referencia.write_text(texto, encoding="utf-8")
     return indice
 
 

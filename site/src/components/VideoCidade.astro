@@ -1,10 +1,10 @@
 ---
 /**
- * "Ver em vídeo": o vídeo da série Sua Cidade, no fim da aba "A prefeitura", quando a cidade já tem um.
+ * "Ver em vídeo": o vídeo da série Sua Cidade, no topo da página da cidade (antes do item 1), quando ela já tem um.
  * A lista vem de public/data/cidades/videos.json (uv run videos-cidade, na publicação de todo dia), que o robô da
  * série monta a partir do que já publicou. Cidade fora da lista: nada aparece.
  *
- * É uma faixa só, de propósito: a página é dos números, o vídeo é um convite para quem prefere assistir.
+ * É uma faixa só, de propósito: fica em cima sem empurrar os números para baixo.
  * O recorte da capa é nosso (jpg de ~80 KB no espelho). Com o Short público no YouTube, a faixa abre o vídeo
  * por cima da página, e só então o player carrega (youtube-nocookie); os links do Instagram e do YouTube ficam
  * lá dentro. Só com o Reel, a faixa leva ao Instagram.
@@ -32,12 +32,12 @@ const titulo = `Para onde foi o dinheiro da prefeitura de ${nome}`;
   <section class="video-cidade" aria-label="O vídeo da cidade" data-so-padrao="o vídeo">
     {v.youtube ? (
       <button type="button" class="faixa-video" data-abrir-video>
-        <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" loading="lazy" decoding="async" />}</span>
+        <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" decoding="async" />}</span>
         <span class="chamada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Ver em vídeo · 2 min</span></span>
       </button>
     ) : (
       <a class="faixa-video" href={v.instagram} target="_blank" rel="noopener">
-        <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" loading="lazy" decoding="async" />}</span>
+        <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" decoding="async" />}</span>
         <span class="chamada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Ver em vídeo no Instagram · 2 min</span></span>
       </a>
     )}
@@ -109,7 +109,7 @@ const titulo = `Para onde foi o dinheiro da prefeitura de ${nome}`;
 </script>
 
 <style>
-  .video-cidade { margin: 0 0 32px; }
+  .video-cidade { margin: 32px 0 0; }
   .video-cidade[hidden] { display: none; }
   .faixa-video { display: flex; align-items: center; width: 100%; height: 88px; padding: 0; border: 0; overflow: hidden; background: var(--tinta); color: #fffdf8; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
   .faixa-video .recorte { flex: none; display: block; width: 232px; height: 100%; overflow: hidden; }
@@ -146,7 +146,7 @@ const titulo = `Para onde foi o dinheiro da prefeitura de ${nome}`;
   :global(html:has(dialog.video-janela[open])) { overflow: hidden; }
 
   @media (max-width: 900px) {
-    .video-cidade { margin-bottom: 24px; }
+    .video-cidade { margin-top: 20px; }
     .faixa-video { height: 72px; }
     .faixa-video .recorte { width: 112px; }
     .faixa-video .chamada { padding: 0 14px; font-size: 16px; }

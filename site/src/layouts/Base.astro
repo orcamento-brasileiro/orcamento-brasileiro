@@ -189,26 +189,35 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
           </a>
           <details class="menu">
             <summary aria-label="Menu">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <svg class="menu-abrir" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <svg class="menu-fechar" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </summary>
             <nav aria-label="Principal no celular">
-              <a href="/">Início</a>
-              {GRUPOS.map((g) => (
-                <>
-                  <span class="menu-grupo">{g.nome}</span>
-                  {g.itens.map((i) => i.sub ? (
-                    <>
-                      <span class="menu-sub-titulo">{i.nome}</span>
-                      <div class="menu-sub">
-                        {i.sub.map((s) => <a class="menu-sub-item" href={s.href} aria-current={ativo(s.href)}>{s.nome}</a>)}
-                      </div>
-                    </>
-                  ) : <a class="menu-item" href={i.href} aria-current={ativo(i.href)}>{i.nome}</a>)}
-                </>
+              <span class="menu-topo" aria-hidden="true">Menu</span>
+              <a class="menu-inicio" href="/" aria-current={path === "/" ? "page" : undefined}>Início</a>
+              {GRUPOS.map((g, n) => (
+                <details class="menu-grupo" data-grupo={n} open={grupoAtual(g)} {...{ name: "menu-grupo" }}>
+                  <summary>
+                    {g.nome}
+                    <svg width="12" height="8" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                  </summary>
+                  <div class="menu-itens">
+                    {g.itens.map((i) => i.sub ? (
+                      <>
+                        <span class="menu-sub-titulo">{i.nome}</span>
+                        <div class="menu-sub">
+                          {i.sub.map((s) => <a class="menu-sub-item" href={s.href} aria-current={ativo(s.href)}>{s.nome}</a>)}
+                        </div>
+                      </>
+                    ) : <a class="menu-item" href={i.href} aria-current={ativo(i.href)}>{i.nome}</a>)}
+                  </div>
+                </details>
               ))}
-              <a class="menu-codigo" href="https://github.com/orcamento-brasileiro/orcamento-brasileiro">O código no GitHub</a>
-              <a class="menu-codigo" href="https://www.instagram.com/orcamentobrasileiro/">No Instagram</a>
-              <a class="menu-codigo" href="https://www.youtube.com/@orcamentobrasileiro">No YouTube</a>
+              <div class="menu-redes">
+                <a href="https://github.com/orcamento-brasileiro/orcamento-brasileiro">O código no GitHub</a>
+                <a href="https://www.instagram.com/orcamentobrasileiro/">No Instagram</a>
+                <a href="https://www.youtube.com/@orcamentobrasileiro">No YouTube</a>
+              </div>
             </nav>
           </details>
         </div>
@@ -227,6 +236,12 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     </main>
 
     <div class="wrap">
+      <nav class="rodape-nav" aria-label="Outras partes do site">
+        <span>Continue por aqui</span>
+        <ul>
+          {GRUPOS.map((g, n) => <li><a href={g.itens[0].href} data-abre-grupo={n}>{g.nome}</a></li>)}
+        </ul>
+      </nav>
       <footer class="rodape">
         <span>Dados abertos do Tesouro, da CGU, da Receita, do IBGE, do DATASUS e de outras fontes oficiais. <a href="/dados">Baixe todos os dados</a>.</span>
         <span>Projeto independente, sem vínculo com o Governo Federal. O código é aberto: <a href="https://github.com/orcamento-brasileiro/orcamento-brasileiro">veja no GitHub</a>.</span>
@@ -285,12 +300,30 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
         const d = ev.target instanceof Element ? ev.target.closest<HTMLDetailsElement>("details.grupo") : null;
         if (d?.open && ev.relatedTarget instanceof Node && !d.contains(ev.relatedTarget)) d.open = false;
       });
+      // Os grupos do rodapé abrem o menu já no grupo tocado: no celular o menu ocupa a tela; em tela maior
+      // ele fica no cabeçalho, então a página volta ao topo. Sem JavaScript, o link leva à primeira página do grupo.
+      document.querySelectorAll<HTMLAnchorElement>("[data-abre-grupo]").forEach((a) => a.addEventListener("click", (ev) => {
+        const n = Number(a.dataset.abreGrupo);
+        const menu = document.querySelector<HTMLDetailsElement>("details.menu");
+        const recolhido = !!menu?.getClientRects().length;   // o ☰ está na tela (até 1.599px)
+        const grupo = recolhido ? menu!.querySelectorAll<HTMLDetailsElement>("details.menu-grupo")[n] : document.querySelectorAll<HTMLDetailsElement>("details.grupo")[n];
+        if (!grupo) return;
+        ev.preventDefault();
+        ev.stopPropagation();   // senão o "clique fora" logo abaixo fecha o menu que acabou de abrir
+        if (recolhido) {
+          menu!.querySelectorAll<HTMLDetailsElement>("details.menu-grupo").forEach((g) => { g.open = g === grupo; });
+          menu!.open = true;
+          menu!.querySelector("nav")?.scrollTo(0, 0);
+        } else grupo.open = true;
+        if (!matchMedia("(max-width: 640px)").matches) scrollTo(0, 0);
+        grupo.querySelector("summary")?.focus({ preventScroll: true });
+      }));
       document.addEventListener("keydown", (ev) => {
         if (ev.key !== "Escape") return;
         const aberto = [...menus()].find((d) => d.open);
         if (!aberto) return;
         aberto.open = false;
-        aberto.querySelector("summary")?.focus();
+        aberto.querySelector("summary")?.focus({ preventScroll: true });   // aberto pelo rodapé, a página fica onde estava
       });
     </script>
   </body>
@@ -363,7 +396,7 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     border-bottom: 1px solid var(--regra); font-size: 13px; color: var(--texto-3);
   }
   .rodape {
-    border-top: 2px solid var(--tinta); margin-top: 48px; padding: 20px 0 28px;
+    border-top: 1px solid var(--regra); padding: 20px 0 28px;
     display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     font-size: 13px; color: var(--texto-3);
   }
@@ -374,36 +407,77 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
   .gh { width: 40px; height: 40px; display: grid; place-items: center; color: var(--tinta); flex: none; }
   .gh:hover, .gh:focus-visible { color: var(--verde); }
   .nav .gh { width: 28px; }
-  /* No celular estreito não cabem ao lado da busca e do menu: vão para dentro do menu. */
-  .menu .menu-codigo { display: none; border-top: 1px solid var(--regra-leve); }
-  @media (max-width: 420px) {
-    .nav-celular .gh { display: none; }
-    .menu nav a.menu-codigo { display: block; }
-  }
+  /* Menu recolhido (☰), do celular até 1.599px. Os seis grupos abrem e fecham, um por vez, e o grupo
+     da página atual já vem aberto: fechado, o menu inteiro cabe na tela sem rolar. Até 640px ele
+     ocupa a tela toda (a página atrás não rola); acima disso é uma caixa embaixo do botão. */
   .menu { position: relative; }
-  .menu summary {
+  .menu > summary {
     list-style: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; color: var(--tinta);
   }
-  .menu summary::-webkit-details-marker { display: none; }
-  .menu nav {
-    position: absolute; right: 0; top: 48px; z-index: 30; width: min(290px, calc(100vw - 40px));
+  .menu > summary::-webkit-details-marker, .menu-grupo > summary::-webkit-details-marker { display: none; }
+  .menu > summary .menu-fechar, .menu[open] > summary .menu-abrir { display: none; }
+  .menu[open] > summary .menu-fechar { display: block; }
+  .menu > nav {
+    position: absolute; right: 0; top: 48px; z-index: 30; width: min(340px, calc(100vw - 40px));
+    max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain;
     background: var(--papel); border: 2px solid var(--tinta); box-shadow: 6px 6px 0 var(--tinta);
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; padding: 0 18px;
   }
-  .menu nav a { padding: 14px 18px; color: var(--tinta); text-decoration: none; border-bottom: 1px solid var(--regra-leve); }
-  .menu nav a:last-child { border-bottom: 0; }
-  .menu nav { max-height: calc(100dvh - 90px); overflow-y: auto; }
-  .menu .menu-grupo {
-    padding: 14px 18px 4px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--texto-3); border-top: 1px solid var(--regra-leve);
+  .menu-topo { display: none; }
+  .menu nav a { color: var(--tinta); text-decoration: none; }
+  .menu-inicio { padding: 15px 0; font-weight: 600; border-bottom: 1px solid var(--regra); }
+  .menu-grupo { border-bottom: 1px solid var(--regra); }
+  .menu-grupo > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 52px; padding: 8px 0; font-family: var(--serifa); font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
   }
-  .menu nav a.menu-item { padding: 10px 18px 10px 30px; border-bottom: 0; }
-  /* as abas das emendas: o título e, recuadas com um fio, as três páginas */
-  .menu .menu-sub-titulo { padding: 10px 18px 2px 30px; font-weight: 600; }
-  .menu .menu-sub { display: flex; flex-direction: column; margin: 0 0 6px 30px; border-left: 2px solid var(--regra); }
-  .menu nav a.menu-sub-item { padding: 10px 18px 10px 14px; border-bottom: 0; }
+  .menu-grupo > summary svg { flex: none; color: var(--texto-3); transition: transform 0.15s; }
+  .menu-grupo[open] > summary svg { transform: rotate(180deg); }
+  .menu-grupo[open] > summary { color: var(--verde); }
+  .menu-itens { display: flex; flex-direction: column; padding: 0 0 12px; }
+  .menu nav a.menu-item { padding: 11px 12px; }
+  /* um item com páginas embaixo: o título e, recuadas com um fio, as páginas */
+  .menu-sub-titulo { padding: 11px 12px 4px; font-weight: 600; }
+  .menu-sub { display: flex; flex-direction: column; margin: 0 0 6px 12px; border-left: 2px solid var(--regra); }
+  .menu nav a.menu-sub-item { padding: 10px 12px 10px 14px; }
   .menu nav a.menu-sub-item[aria-current="page"] { margin-left: -2px; padding-left: 16px; }
   .menu nav a[aria-current="page"] { background: var(--marca-texto-fundo); box-shadow: inset 4px 0 0 var(--verde); }
+  .menu nav a.menu-inicio[aria-current="page"] { background: none; box-shadow: none; color: var(--verde); }
+  /* Os ícones do GitHub, do Instagram e do YouTube não cabem ao lado da busca e do menu no celular
+     estreito: lá, viram três linhas no fim do menu. */
+  .menu-redes { display: none; flex-direction: column; padding: 8px 0 14px; font-size: 15px; }
+  .menu-redes a { padding: 9px 0; color: var(--texto-2); }
+  @media (max-width: 420px) {
+    .nav-celular .gh { display: none; }
+    .menu-redes { display: flex; }
+  }
+  @media (max-width: 640px) {
+    :global(html:has(details.menu[open])) { overflow: hidden; }
+    .menu > nav {
+      position: fixed; inset: 0; z-index: 90; width: auto; max-height: none; border: 0; box-shadow: none;
+      padding: 0 var(--margem) 40px;
+    }
+    /* o botão vira o ✕ e fica preso no canto, no mesmo lugar do ☰ */
+    .menu[open] > summary { position: fixed; top: 8px; right: var(--margem); z-index: 91; }
+    .menu-topo {
+      display: flex; align-items: center; flex: none; height: 60px; position: sticky; top: 0; z-index: 1;
+      background: var(--papel); border-bottom: 2px solid var(--tinta);
+      font-family: var(--serifa); font-size: 19px; font-weight: 700;
+    }
+  }
+
+  /* No rodapé, os grupos do menu: quem chegou ao fim de uma página longa segue dali, sem voltar ao topo. */
+  .rodape-nav {
+    border-top: 2px solid var(--tinta); margin-top: 48px; padding: 18px 0;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 20px; font-size: 15px;
+  }
+  .rodape-nav > span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-3); }
+  .rodape-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .rodape-nav a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+    border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; font-weight: 500;
+  }
+  .rodape-nav a:hover { background: var(--tinta); color: var(--papel); }
 
   /* Entre o celular e a tela larga o menu completo não cabe ao lado da marca: fica o menu
      recolhido, como no celular (as classes so-largo e so-celular trocam em 640px). A marca, os
@@ -423,6 +497,7 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     .marca-site { font-size: 19px; gap: 10px; }
     .marca-site img { width: 30px; height: auto; }
     .dateline { font-size: 12px; padding: 8px 0; }
-    .rodape { flex-direction: column; font-size: 12px; margin-top: 32px; }
+    .rodape { flex-direction: column; font-size: 12px; }
+    .rodape-nav { margin-top: 32px; flex-direction: column; gap: 10px; }
   }
 </style>

@@ -1,9 +1,9 @@
 ---
 /**
- * Parte 1 da página /impostos, "A história": o diagrama de fluxos vai se montando passo a passo enquanto a pessoa
- * rola (o desenho fica parado ao lado do texto; no celular, ocupa a tela com o texto do passo embaixo dele, e os passos
- * da lista viram só o espaço da rolagem). Sem JavaScript, o desenho aparece
- * inteiro ao lado dos textos.
+ * Parte 1 da página /impostos, "A história": o diagrama de fluxos vai se montando passo a passo. No computador, enquanto
+ * a pessoa rola (o desenho fica parado ao lado do texto). No celular não há rolagem presa: o desenho fica do tamanho
+ * dele, com os botões "Anterior" e "Próximo" e o texto do passo embaixo (também dá para arrastar para o lado); a página
+ * rola como qualquer outra. Sem JavaScript, o desenho aparece inteiro, com todos os textos.
  */
 import Diagrama from "./Diagrama.astro";
 import Termo from "../Termo.astro";
@@ -32,8 +32,21 @@ const sus = Object.values(doc.programas ?? {}).flat().filter((i) => i.nome.start
         <Diagrama doc={doc} forma="largo" historia deixa={deixa} classe="so-largo" />
         <Diagrama doc={doc} forma="estreito" historia deixa={deixa} classe="so-estreito" />
       </div>
-      {/* No celular, o texto do passo atual fica aqui, embaixo do desenho, em vez de passar por cima dele (o script copia do passo). */}
-      <div class="legenda-passo" aria-hidden="true"></div>
+      {/* Só no celular: os botões que trocam de passo e, embaixo, o texto do passo atual (o script copia do passo). */}
+      <div class="controle" hidden>
+        <div class="progresso" aria-hidden="true"></div>
+        <div class="botoes">
+          <button type="button" class="anterior" aria-label="Passo anterior">
+            <svg width="9" height="14" viewBox="0 0 7 12" aria-hidden="true"><path d="M6 1L1 6l5 5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+          </button>
+          <span class="conta"></span>
+          <button type="button" class="proximo">
+            <span class="proximo-texto">Próximo</span>
+            <svg width="9" height="14" viewBox="0 0 7 12" aria-hidden="true"><path d="M1 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="legenda-passo" aria-live="polite"></div>
     </div>
     <ol class="passos">
       <li data-passo="1">
@@ -89,42 +102,75 @@ const sus = Object.values(doc.programas ?? {}).flat().filter((i) => i.nome.start
   .desenho { width: 100%; }
   .legenda-passo { display: none; }
 
+  .controle { display: none; }
+
   @media (max-width: 900px) {
     .rolagem { display: block; }
-    .palco { height: 100vh; height: 100svh; top: 0; z-index: 1; background: var(--papel); padding: 8px 0 12px; flex-direction: column; align-items: stretch; gap: 10px; }
-    .desenho { flex: 1 1 auto; min-height: 0; }
-    .palco :global(svg) { width: 100%; height: 100%; }
-    .legenda-passo { display: flex; flex: none; flex-direction: column; gap: 6px; max-height: 46%; overflow-y: auto; padding: 12px 14px; border: 1px solid var(--regra); border-left: 3px solid var(--tinta); background: var(--papel); }
-    .legenda-passo :global(h2) { font-size: 20px; }
-    .legenda-passo :global(p) { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
-    /* Os passos continuam na página (para quem usa leitor de tela e para medir a rolagem), mas sem aparecer. */
-    .passos { padding: 0 0 20vh; gap: 70vh; margin-top: -60vh; position: relative; z-index: 0; }
-    .passos li { opacity: 0 !important; pointer-events: none; }
+    .palco { position: static; height: auto; flex-direction: column; align-items: stretch; gap: 12px; padding: 4px 0 8px; }
+    .desenho :global(svg) { width: 100%; height: auto; }
+    /* Sem JavaScript: o desenho inteiro e, embaixo, todos os passos, um depois do outro. */
+    .passos { padding: 8px 0 0; gap: 0; }
+    .passos li { opacity: 1; padding: 16px 0; }
     .passos h2 { font-size: 22px; }
     .passos p { font-size: 15.5px; }
+    /* Com JavaScript (classe posta pelo script): um passo por vez, trocado pelos botões. */
+    .com-passos .passos { display: none; }
+    .com-passos .controle { display: flex; flex-direction: column; gap: 10px; }
+    .com-passos .controle[hidden] { display: flex; }
+    .progresso { display: flex; gap: 4px; }
+    .progresso :global(i) { flex: 1; height: 4px; background: var(--regra); }
+    .progresso :global(i[data-feito]) { background: var(--tinta); }
+    .botoes { display: flex; align-items: center; gap: 10px; }
+    .botoes button :global(svg) { flex: none; }
+    .botoes button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px;
+      border: 1px solid var(--tinta); background: var(--papel); color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .botoes .anterior { flex: none; width: 48px; align-self: stretch; }
+    .botoes .anterior:disabled { border-color: var(--regra); color: var(--regra); cursor: default; }
+    .botoes .conta { flex: none; font-size: 14px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+    .botoes .proximo { flex: 1 1 auto; min-width: 0; padding: 6px 14px; background: var(--verde); border-color: var(--verde); color: #fff; line-height: 1.2; text-align: left; }
+    .botoes .proximo-texto { min-width: 0; text-wrap: balance; }
+    .com-passos .legenda-passo { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--regra); border-left: 3px solid var(--tinta); background: var(--papel); }
+    .legenda-passo :global(h2) { font-size: 21px; }
+    .legenda-passo :global(p) { margin: 0; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
     :global(.historia-rio .so-largo) { display: none !important; }
     :global(.historia-rio .so-estreito) { display: block !important; }
   }
 </style>
 
 <script>
-  // A história: o passo cujo texto já passou de um ponto da tela manda no desenho.
+  // A história. No computador, o passo cujo texto já passou de um ponto da tela manda no desenho. No celular
+  // (até 900px), quem manda são os botões "Anterior" e "Próximo", ou um arrasto para o lado.
   function iniciar(raiz: HTMLElement) {
     const passos = [...raiz.querySelectorAll<HTMLElement>(".passos li")];
-    const desenhos = [...raiz.querySelectorAll<SVGSVGElement>(".palco svg")];
+    const desenhos = [...raiz.querySelectorAll<SVGSVGElement>(".desenho svg")];
     const legenda = raiz.querySelector<HTMLElement>(".legenda-passo")!;
-    // No celular o desenho ocupa o espaço acima da legenda: encostado embaixo, junto do texto.
-    desenhos.forEach((svg) => svg.setAttribute("preserveAspectRatio", "xMidYMax meet"));
-    const mostrar = (n: number) => {
-      passos.forEach((p) => p.toggleAttribute("data-atual", Number(p.dataset.passo) === n));
+    const palco = raiz.querySelector<HTMLElement>(".palco")!;
+    const progresso = raiz.querySelector<HTMLElement>(".progresso")!;
+    const conta = raiz.querySelector<HTMLElement>(".conta")!;
+    const anterior = raiz.querySelector<HTMLButtonElement>(".anterior")!;
+    const proximo = raiz.querySelector<HTMLButtonElement>(".proximo")!;
+    const proximoTexto = raiz.querySelector<HTMLElement>(".proximo-texto")!;
+    const estreito = matchMedia("(max-width: 900px)");
+    const numeros = passos.map((p) => Number(p.dataset.passo));
+    progresso.replaceChildren(...numeros.map(() => document.createElement("i")));
+    raiz.classList.add("com-passos");
+
+    let atual = 0;   // posição em `passos`
+    const mostrar = (i: number) => {
+      atual = i;
+      const n = numeros[i];
+      passos.forEach((p, j) => p.toggleAttribute("data-atual", j === i));
       // A legenda do celular é uma cópia do passo, sem os ids (que ficariam repetidos na página).
-      const atual = passos.find((p) => Number(p.dataset.passo) === n);
-      if (atual) {
-        legenda.replaceChildren(...[...atual.children].map((c) => c.cloneNode(true) as HTMLElement));
-        legenda.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-        legenda.querySelectorAll("[aria-describedby]").forEach((el) => el.removeAttribute("aria-describedby"));
-        legenda.scrollTop = 0;
-      }
+      legenda.replaceChildren(...[...passos[i].children].map((c) => c.cloneNode(true) as HTMLElement));
+      legenda.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      legenda.querySelectorAll("[aria-describedby]").forEach((el) => el.removeAttribute("aria-describedby"));
+      [...progresso.children].forEach((el, j) => el.toggleAttribute("data-feito", j <= i));
+      conta.textContent = `${i + 1} de ${passos.length}`;
+      anterior.disabled = i === 0;
+      const seguinte = passos[i + 1]?.querySelector("h2")?.textContent;
+      proximoTexto.textContent = seguinte ? `Próximo: ${seguinte}` : "Voltar ao começo";
       for (const svg of desenhos) {
         svg.classList.add("com-destaque");
         svg.querySelectorAll<SVGElement>("[data-desde]").forEach((el) => {
@@ -134,18 +180,30 @@ const sus = Object.values(doc.programas ?? {}).flat().filter((i) => i.nome.start
         if (!svg.querySelector("[data-em-destaque]")) svg.classList.remove("com-destaque");
       }
     };
-    // O passo atual é o último cujo texto já passou de 60% da altura da tela.
-    let ultimo = 0, pedido = false;
+    const ir = (i: number) => mostrar(Math.max(0, Math.min(passos.length - 1, i)));
+    anterior.addEventListener("click", () => ir(atual - 1));
+    proximo.addEventListener("click", () => ir(atual === passos.length - 1 ? 0 : atual + 1));
+    // Arrastar para o lado, no desenho ou no texto, também troca de passo (só no celular).
+    let x0 = 0, y0 = 0;
+    palco.addEventListener("touchstart", (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+    palco.addEventListener("touchend", (ev) => {
+      if (!estreito.matches) return;
+      const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) ir(atual + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    // No computador, o passo atual é o último cujo texto já passou de 60% da altura da tela.
+    let pedido = false;
     const medir = () => {
       pedido = false;
-      let n = Number(passos[0].dataset.passo);
-      // No celular os passos não aparecem: o passo muda quando o espaço dele chega à metade da tela.
-      const limite = innerWidth <= 900 ? 0.5 : 0.6;
-      for (const p of passos) if (p.getBoundingClientRect().top < innerHeight * limite) n = Number(p.dataset.passo);
-      if (n !== ultimo) { ultimo = n; mostrar(n); }
+      if (estreito.matches) return;
+      let i = 0;
+      passos.forEach((p, j) => { if (p.getBoundingClientRect().top < innerHeight * 0.6) i = j; });
+      if (i !== atual) mostrar(i);
     };
     addEventListener("scroll", () => { if (!pedido) { pedido = true; requestAnimationFrame(medir); } }, { passive: true });
     addEventListener("resize", () => requestAnimationFrame(medir));
+    mostrar(0);
     medir();
   }
   document.querySelectorAll<HTMLElement>(".historia-rio").forEach(iniciar);

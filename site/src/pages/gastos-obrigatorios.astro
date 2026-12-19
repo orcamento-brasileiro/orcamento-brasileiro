@@ -967,7 +967,9 @@ const descricao = "Quanto do gasto do governo federal já vem decidido por lei, 
     .tres h2 { font-size: 21px; }
     .tres-itens { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .tres-itens strong { font-size: 34px; }
-    .indice { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-top: 20px; padding: 8px 0; }
+    /* No celular o índice não desliza de lado: os assuntos viram botões que quebram em linhas. */
+    .indice { gap: 8px; margin-top: 20px; padding: 14px 0; font-size: 14.5px; }
+    .indice a { min-height: 40px; padding: 0 12px; border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; }
     .grupo { padding-top: 30px; }
     .grupo > h2 { font-size: 28px; }
     .q-cab { padding: 16px 0 2px; }

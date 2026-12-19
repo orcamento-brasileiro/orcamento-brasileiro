@@ -188,3 +188,12 @@
   .cc-arq .l > strong { font-size: 22px; }
   .cc-arq .l > small { font-size: 16px; }
 }
+
+/* Celular estreito (até 400px): o nome e o valor de uma linha da lista podem não caber lado a lado
+   ("Aposentadorias" e "R$ 170,3 bi · 72,9%" em 320px); o valor desce e fica à direita. O número
+   grande da tabela diminui um pouco para as três colunas caberem no cartão. */
+@media (max-width: 400px) {
+  .cc-ls > li { flex-wrap: wrap; column-gap: 10px; }
+  .cc-ls > li > strong { margin-left: auto; }
+  .cc-qd td.aq { font-size: 24px; }
+}

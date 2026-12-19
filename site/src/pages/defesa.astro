@@ -1037,7 +1037,10 @@ const descricao = "Quanto o governo federal gasta com as Forças Armadas, quanto
     /* Em tela de 360px a tabela de cinco colunas passava 12px da borda e deslizava de lado. */
     @media (max-width: 400px) {
       .tb th { font-size: 11px; }
-      .tb th, .tb td { padding: 8px 3px; }
+      .tb th, .tb td { padding: 8px 3px; white-space: normal; }
+      .tb td strong { font-size: 14px; }
+      /* a tabela dentro da caixa branca: menos margem na caixa para "Contribuição" caber em 320px */
+      .fig { padding: 14px 6px; }
     }
     .pt li, .pt.curta li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 3px 12px; }
     .pt.curta li { grid-template-columns: minmax(0, 1fr) auto; }

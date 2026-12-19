@@ -481,7 +481,7 @@ const descricao = a
   .caixa span { font-size: 14px; color: var(--texto-2); }
   .caixa span:first-child { font-size: 13px; color: var(--texto-3); }
   .caixa strong { font-family: var(--serifa); font-size: 32px; }
-  .lados { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px 48px; }
+  .lados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 32px 48px; }
   .lados h3 { font-size: 22px; margin-bottom: 12px; }
   .ler { max-width: 980px; }
   .ler ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.6; color: var(--texto-2); }

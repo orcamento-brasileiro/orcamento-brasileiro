@@ -496,8 +496,22 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     .topo { height: 60px; }
     .marca-site { font-size: 19px; gap: 10px; }
     .marca-site img { width: 30px; height: auto; }
+    .nav-celular { flex: none; }
     .dateline { font-size: 12px; padding: 8px 0; }
     .rodape { flex-direction: column; font-size: 12px; }
     .rodape-nav { margin-top: 32px; flex-direction: column; gap: 10px; }
+  }
+  /* Celular estreito (de 320 a ~370px): a marca, a lupa e o ☰ (44px cada) não cabem com a marca em
+     19px. A letra da marca encolhe com a tela, até ~14px em 320px, e a lupa e o ☰ continuam com 44px
+     para o dedo. A conta: sobram para o nome 100vw − 170px (20px de margem de cada lado, 8px entre a
+     marca e os botões, 88px dos dois botões, 26px da bandeira e 8px até o nome), e o nome na Source
+     Serif 4 mede 32px + 8,15 × a letra (medido em 20/12/2026: 154px em 15px, 187px em 19px), com 2px
+     de folga. Se a fonte ou o nome mudarem, essa conta muda. */
+  @media (max-width: 400px) {
+    .topo { gap: 8px; }
+    .nav-celular { gap: 0; }
+    .marca-site { min-width: 0; gap: 8px; font-size: clamp(14px, calc((100vw - 204px) / 8.15), 19px); }
+    .marca-site img { width: 26px; }
+    .marca-site span { overflow: hidden; text-overflow: ellipsis; }
   }
 </style>

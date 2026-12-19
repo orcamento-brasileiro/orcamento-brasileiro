@@ -214,5 +214,8 @@ const comMediana = !!(d && d.mediana !== null && grupo);
   @media (max-width: 480px) {
     .cc-x-serie { gap: 2px; }
     .cc-x-v, .cc-x-a { font-size: 9px; }
+    /* "sem dívida" numa linha só (22px) alargava a tabela de quatro colunas para além do cartão
+       em telas de até ~385px; aqui ele quebra em duas linhas. */
+    .cc-qd td.cc-x-zero { font-size: 19px; line-height: 1.1; white-space: normal; }
   }
 </style>

@@ -228,6 +228,8 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
 
     {partes.map(([pid, gs]) => (
       <div class="parte" id={pid}>
+        {/* O vídeo abre a página, logo abaixo das abas: uma faixa fina, que não tira o lugar dos números. */}
+        {pid === "parte-cidade" && comAbas && <VideoCidade ibge={c.ibge} nome={c.nome} />}
         {pid === "parte-prefeitura" && comAbas && (
           <div class="entrada">
             <span class="rotulo-parte">A prefeitura</span>
@@ -293,8 +295,6 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
         </div>
       </>
     ))}
-        {/* O vídeo fecha a aba: quem quer os números já passou por eles; quem prefere ver, acha aqui. */}
-        {pid === "parte-prefeitura" && comAbas && <VideoCidade ibge={c.ibge} nome={c.nome} />}
         {pid === "parte-cidade" && !ehDF && (
           <p class="unidade">
             Escolas estaduais, hospitais regionais e a polícia são do governo do estado:

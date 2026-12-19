@@ -280,8 +280,8 @@ export function responder(a: Achado, videos: Videos): Mensagem[] {
 // ---------------------------------------------------------------------------------------------------------
 // O aviso da Meta
 
-/** Uma mensagem recebida: quem mandou (o id que a Meta dá à pessoa nesta conta) e o que escreveu. */
-export interface Recebida { de: string; texto: string; botao: string | null; mid: string }
+/** Uma mensagem recebida: a nossa conta que recebeu, quem mandou (o id que a Meta dá à pessoa nesta conta) e o que escreveu. */
+export interface Recebida { conta: string; de: string; texto: string; botao: string | null; mid: string }
 
 /**
  * As mensagens de texto de um aviso do Instagram. Ficam de fora as que nós mesmos mandamos (is_echo, senão o
@@ -291,16 +291,23 @@ export function lerAviso(corpo: unknown): Recebida[] {
   const doc = corpo as { object?: unknown; entry?: unknown };
   if (doc?.object !== "instagram" || !Array.isArray(doc.entry)) return [];
   const saida: Recebida[] = [];
-  for (const e of doc.entry as { id?: unknown; messaging?: unknown }[]) {
-    if (!Array.isArray(e?.messaging)) continue;
-    for (const m of e.messaging as { sender?: { id?: unknown }; message?: Record<string, unknown> }[]) {
+  type Mensageiro = { sender?: { id?: unknown }; message?: Record<string, unknown> };
+  for (const e of doc.entry as { id?: unknown; messaging?: unknown; changes?: unknown }[]) {
+    const conta = typeof e?.id === "string" && /^\d{5,25}$/.test(e.id) ? e.id : "";
+    // Conforme o tipo de app, a Meta manda a mensagem em `messaging` ou em `changes`, com field "messages".
+    const itens: Mensageiro[] = [
+      ...(Array.isArray(e?.messaging) ? (e.messaging as Mensageiro[]) : []),
+      ...(Array.isArray(e?.changes) ? (e.changes as { field?: unknown; value?: Mensageiro }[]).filter((c) => c?.field === "messages").map((c) => c.value ?? {}) : []),
+    ];
+    for (const m of itens) {
       const msg = m?.message;
       const de = m?.sender?.id;
-      if (!msg || typeof de !== "string" || !/^\d{5,25}$/.test(de) || de === e.id) continue;
+      if (!msg || typeof de !== "string" || !/^\d{5,25}$/.test(de) || de === conta) continue;
       if (msg.is_echo || msg.is_deleted || msg.is_unsupported || (msg.reply_to as { story?: unknown } | undefined)?.story) continue;
       if (typeof msg.text !== "string" || !msg.text.trim()) continue;
       const payload = (msg.quick_reply as { payload?: unknown } | undefined)?.payload;
       saida.push({
+        conta,
         de,
         texto: msg.text.slice(0, 300),
         botao: typeof payload === "string" && PAYLOAD.test(payload) ? payload : null,

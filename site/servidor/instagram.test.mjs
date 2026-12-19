@@ -95,7 +95,14 @@ test("a resposta traz a página da prefeitura e o Reel, se houver", () => {
 const aviso = (message, de = "17841400000000001") => ({ object: "instagram", entry: [{ id: "17841499999999999", time: 1, messaging: [{ sender: { id: de }, recipient: { id: "17841499999999999" }, timestamp: 1, message }] }] });
 
 test("o aviso da Meta: só texto de outra pessoa", () => {
-  assert.deepEqual(lerAviso(aviso({ mid: "m1", text: "Campinas" })), [{ de: "17841400000000001", texto: "Campinas", botao: null, mid: "m1" }]);
+  const lida = { conta: "17841499999999999", de: "17841400000000001", texto: "Campinas", botao: null, mid: "m1" };
+  assert.deepEqual(lerAviso(aviso({ mid: "m1", text: "Campinas" })), [lida]);
+  // O mesmo aviso no outro formato que a Meta usa: `changes`, com field "messages".
+  const emChanges = { object: "instagram", entry: [{ id: "17841499999999999", time: 1, changes: [
+    { field: "messages", value: { sender: { id: "17841400000000001" }, recipient: { id: "17841499999999999" }, timestamp: 1, message: { mid: "m1", text: "Campinas" } } },
+    { field: "comments", value: { id: "1", text: "Campinas" } },
+  ] }] };
+  assert.deepEqual(lerAviso(emChanges), [lida]);
   assert.deepEqual(lerAviso(aviso({ mid: "m2", text: "Campinas", is_echo: true })), []);
   assert.deepEqual(lerAviso(aviso({ mid: "m3", text: "Campinas" }, "17841499999999999")), []);
   assert.deepEqual(lerAviso(aviso({ mid: "m4", attachments: [{ type: "image" }] })), []);

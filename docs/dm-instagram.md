@@ -18,22 +18,34 @@ A busca aceita o nome com ou sem acento, com o estado ("Campinas SP", "Bonito no
 
 ## Para ligar (uma vez)
 
-Enquanto o app não passa pelo App Review da Meta, o robô só recebe mensagens de quem tem papel no app (administrador ou testador). Dá para testar tudo assim.
+O app da Meta é o "Orçamento Brasileiro", caso de uso "Manage messaging & content on Instagram", com o "Unified login". Nesse tipo de app tudo passa por `graph.facebook.com` com o id da conta, e o token é o de usuário do sistema.
 
-1. **No Instagram**, na conta @orcamentobrasileiro: Configurações → Mensagens e respostas ao story → Controles de mensagens → Ferramentas conectadas → ligar "Permitir acesso às mensagens".
-2. **No painel do app da Meta**: pedir a permissão `instagram_manage_messages` e gerar um token da página com ela. O app de hoje só publica e lê métricas. Os nomes exatos das permissões e das telas mudam; conferir no painel.
-3. **Segredos no Pages** (só produção):
+Enquanto o app não passa pelo App Review, o robô só recebe mensagens de quem tem papel no app (administrador ou Instagram Tester). Dá para testar tudo assim.
+
+1. **Permissão de mensagens.** No painel: Casos de uso → Manage messaging & content on Instagram → Personalizar → "API setup with Unified login". Em "Edit permissions", incluir `instagram_manage_messages`. Depois, em "2. Generate access tokens", gerar um token novo: o antigo não ganha a permissão sozinho.
+2. **Segredos no Pages** (só produção). O valor entra pela área de transferência, sem aparecer na tela:
    ```bash
-   npx wrangler pages secret put IG_VERIFY_TOKEN --project-name orcamento-brasileiro
-   npx wrangler pages secret put IG_APP_SECRET --project-name orcamento-brasileiro
+   pbpaste | npx wrangler pages secret put IG_TOKEN --project-name orcamento-brasileiro
    ```
-   `IG_VERIFY_TOKEN` é uma senha qualquer, inventada na hora. `IG_APP_SECRET` é a "chave secreta do app" do painel.
-4. **Cadastrar o endereço** no painel do app, em Webhooks, objeto Instagram: `https://orcamentobrasileiro.com.br/api/instagram`, com o mesmo `IG_VERIFY_TOKEN`, campo `messages`.
-5. **Ensaio sem enviar.** Sem `IG_TOKEN`, a resposta só vai para o log. Mandar uma DM de uma segunda conta (testadora do app) e olhar o log do Pages: aparece o texto que sairia e o id de quem escreveu.
-6. **Ligar só para a conta de teste:** gravar `IG_SO_PARA` com esse id e `IG_TOKEN` com o token do passo 2. Só quem está em `IG_SO_PARA` recebe resposta.
-7. **Abrir para todos:** depois do App Review, apagar `IG_SO_PARA`.
+   O mesmo para `IG_APP_SECRET` (Configurações do app → Básico → Chave secreta do app) e `IG_VERIFY_TOKEN` (uma senha qualquer, inventada na hora, que volta a ser usada no passo 4).
+3. **Publicar o site.** Segredo novo só vale na publicação seguinte: mesclar na main ou rodar o workflow Publicar à mão.
+4. **Cadastrar o endereço.** Na mesma aba do painel, "Configure webhooks": `https://orcamentobrasileiro.com.br/api/instagram`, o `IG_VERIFY_TOKEN`, e marcar o campo `messages`.
+5. **Ligar os avisos para a conta**, uma vez, com o token do passo 1:
+   ```bash
+   curl -X POST "https://graph.facebook.com/v21.0/<id da conta>/subscribed_apps" -d "subscribed_fields=messages" -d "access_token=$IG_TOKEN"
+   ```
+6. **Pôr o app no modo Live.** A Meta só manda avisos de verdade para app publicado. Pede o endereço da política de privacidade (`/privacidade`).
+7. **Testar.** De uma segunda conta, convidada como Instagram Tester e com o convite aceito, mandar uma DM com o nome de uma cidade. Para ver o que o robô fez:
+   ```bash
+   npx wrangler pages deployment tail --project-name orcamento-brasileiro
+   ```
+8. **Abrir para todos.** Pedir o Advanced Access de `instagram_manage_messages` no App Review. Pede a verificação do negócio dono do app.
+
+Para um ensaio sem enviar nada, pular o `IG_TOKEN` no passo 2: a resposta só vai para o log, com o id de quem escreveu. Com `IG_SO_PARA` (ids separados por vírgula), só essas pessoas recebem resposta.
 
 Sem `IG_APP_SECRET` o endereço responde 503 a qualquer aviso, e sem `IG_VERIFY_TOKEN` recusa o cadastro. Por isso o código pode ir para a main sem ligar nada.
+
+A documentação da Meta lida em 19/12/2026 não mostra o endereço de envio para o Unified login. O código usa `graph.facebook.com/<id da conta>/messages`, por analogia com a publicação; só o primeiro teste confirma.
 
 ## Testar no computador
 

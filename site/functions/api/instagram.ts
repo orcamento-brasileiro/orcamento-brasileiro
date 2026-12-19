@@ -8,7 +8,8 @@
  *
  * Variáveis do projeto no Pages, todas secretas: IG_VERIFY_TOKEN, IG_APP_SECRET, IG_TOKEN. Sem IG_TOKEN a
  * resposta só vai para o log (para testar no computador e nas prévias). Opcionais: IG_API (padrão
- * https://graph.facebook.com/v21.0) e IG_SO_PARA (ids separados por vírgula: só essas pessoas recebem resposta).
+ * https://graph.facebook.com/v21.0), IG_CONTA (o id da nossa conta; sem ele vale o que vem no aviso) e
+ * IG_SO_PARA (ids separados por vírgula: só essas pessoas recebem resposta).
  */
 import { assinaturaConfere, atender, lerAviso, montarIndice, type Indice, type Item, type Mensagem, type Videos } from "../../servidor/instagram.ts";
 
@@ -18,6 +19,7 @@ interface Ambiente {
   IG_APP_SECRET?: string;
   IG_TOKEN?: string;
   IG_API?: string;
+  IG_CONTA?: string;
   IG_SO_PARA?: string;
 }
 interface Contexto { request: Request; env: Ambiente; waitUntil(p: Promise<unknown>): void }
@@ -52,7 +54,7 @@ export async function onRequestPost({ request, env, waitUntil }: Contexto): Prom
         const soPara = (env.IG_SO_PARA ?? "").split(",").map((s) => s.trim()).filter(Boolean);
         for (const m of recebidas) {
           if (soPara.length && !soPara.includes(m.de)) continue;
-          for (const msg of atender(m, ix, videos)) await mandar(env, m.de, msg);
+          for (const msg of atender(m, ix, videos)) await mandar(env, m.conta, m.de, msg);
         }
       })().catch((e) => console.error("[instagram] falha ao responder", e)),
     );
@@ -87,12 +89,13 @@ async function videosDeHoje(env: Ambiente, base: string): Promise<Videos> {
   return lista;
 }
 
-async function mandar(env: Ambiente, para: string, message: Mensagem): Promise<void> {
+async function mandar(env: Ambiente, conta: string, para: string, message: Mensagem): Promise<void> {
   if (!env.IG_TOKEN) {
     console.log(`[instagram] IG_TOKEN ausente; resposta não enviada.\nPara: ${para}\n${JSON.stringify(message, null, 1)}`);
     return;
   }
-  const r = await fetch(`${env.IG_API || "https://graph.facebook.com/v21.0"}/me/messages`, {
+  // O token da conta é endereçado pelo id dela, não por /me (como no publicar.py).
+  const r = await fetch(`${env.IG_API || "https://graph.facebook.com/v21.0"}/${env.IG_CONTA || conta || "me"}/messages`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.IG_TOKEN}` },
     body: JSON.stringify({ recipient: { id: para }, message }),

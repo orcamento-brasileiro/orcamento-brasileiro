@@ -242,7 +242,6 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
             <a href="#receitas"><span>{k.saldo >= 0 ? "Sobrou" : "Faltou"}</span><strong class:list={[k.saldo >= 0 ? "bom" : "ruim"]}>{moedaCurta(Math.abs(k.saldo))}</strong><small>{(Math.abs(k.saldo) / k.receita * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do que recebeu</small></a>
           </div>
         )}
-        {pid === "parte-prefeitura" && comAbas && <VideoCidade ibge={c.ibge} nome={c.nome} />}
     {gs.map(([g, , , ids]) => (
       <>
         {ctx && <h2 class="grupo-pagina" id={g} data-grupo={g}><span>{G[g].n} · {G[g].titulo}<span class="sub">{G[g].sub}</span></span></h2>}
@@ -294,6 +293,8 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
         </div>
       </>
     ))}
+        {/* O vídeo fecha a aba: quem quer os números já passou por eles; quem prefere ver, acha aqui. */}
+        {pid === "parte-prefeitura" && comAbas && <VideoCidade ibge={c.ibge} nome={c.nome} />}
         {pid === "parte-cidade" && !ehDF && (
           <p class="unidade">
             Escolas estaduais, hospitais regionais e a polícia são do governo do estado:

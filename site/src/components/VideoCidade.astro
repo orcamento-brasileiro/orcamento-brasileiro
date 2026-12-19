@@ -1,11 +1,13 @@
 ---
 /**
- * "Em vídeo": o vídeo da série Sua Cidade, na entrada da aba "A prefeitura", quando a cidade já tem um.
+ * "Ver em vídeo": o vídeo da série Sua Cidade, no fim da aba "A prefeitura", quando a cidade já tem um.
  * A lista vem de public/data/cidades/videos.json (uv run videos-cidade, na publicação de todo dia), que o robô da
  * série monta a partir do que já publicou. Cidade fora da lista: nada aparece.
  *
- * A capa é nossa (jpg de ~80 KB no espelho). Com o Short público no YouTube, o clique troca a capa pelo player,
- * que só então carrega (youtube-nocookie). Só com o Reel, a capa abre o Instagram numa aba nova.
+ * É uma faixa só, de propósito: a página é dos números, o vídeo é um convite para quem prefere assistir.
+ * O recorte da capa é nosso (jpg de ~80 KB no espelho). Com o Short público no YouTube, a faixa abre o vídeo
+ * por cima da página, e só então o player carrega (youtube-nocookie); os links do Instagram e do YouTube ficam
+ * lá dentro. Só com o Reel, a faixa leva ao Instagram.
  */
 interface Video {
   instagram: string;
@@ -23,94 +25,141 @@ interface Props {
 const { ibge, nome } = Astro.props;
 const v = lista[String(ibge)];
 const capa = v?.capa ?? (v?.youtube ? `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg` : null);
+const titulo = `Para onde foi o dinheiro da prefeitura de ${nome}`;
 ---
 
 {v && (
-  <section class="video-cidade" aria-labelledby="video-cidade-titulo" data-so-padrao="o vídeo">
+  <section class="video-cidade" aria-label="O vídeo da cidade" data-so-padrao="o vídeo">
     {v.youtube ? (
-      <button type="button" class="capa" data-youtube={v.youtube} aria-label={`Tocar o vídeo de ${nome}`}>
-        {capa && <img src={capa} alt="" width="540" height="960" loading="lazy" decoding="async" />}
-        <span class="tocar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
+      <button type="button" class="faixa-video" data-abrir-video>
+        <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" loading="lazy" decoding="async" />}</span>
+        <span class="chamada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Ver em vídeo · 2 min</span></span>
       </button>
     ) : (
-      <a class="capa" href={v.instagram} target="_blank" rel="noopener" aria-label={`Ver o vídeo de ${nome} no Instagram`}>
-        {capa && <img src={capa} alt="" width="540" height="960" loading="lazy" decoding="async" />}
-        <span class="tocar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
+      <a class="faixa-video" href={v.instagram} target="_blank" rel="noopener">
+        <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" loading="lazy" decoding="async" />}</span>
+        <span class="chamada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg><span>Ver em vídeo no Instagram · 2 min</span></span>
       </a>
     )}
-    <div class="texto">
-      <span class="rotulo">Em vídeo</span>
-      <h3 id="video-cidade-titulo">Para onde foi o dinheiro da prefeitura</h3>
-      <p>Os números desta página num vídeo de uns dois minutos: de onde veio o dinheiro, para onde foi e como está a cidade.</p>
-      <div class="botoes">
-        <a href={v.instagram} target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" class="ponto" /></svg>
-          Ver no Instagram
-        </a>
-        {v.youtube && (
-          <a href={`https://www.youtube.com/shorts/${v.youtube}`} target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" /><path d="M10 9v6l5-3z" class="ponto" /></svg>
-            Ver no YouTube
-          </a>
-        )}
-      </div>
-      <p class="menor">
-        {v.youtube ? "Toque na capa para ver aqui mesmo (o vídeo vem do YouTube)." : "Toque na capa para ver no Instagram."}
-        {" "}Série Sua Cidade, do <a href="https://www.instagram.com/orcamentobrasileiro/" target="_blank" rel="noopener">@orcamentobrasileiro</a>.
-      </p>
-    </div>
   </section>
 )}
 
+{v?.youtube && (
+  <dialog class="video-janela" data-youtube={v.youtube} aria-labelledby="video-janela-titulo">
+    <div class="dentro">
+      <div class="quadro" data-titulo={titulo}></div>
+      <div class="lado">
+        <button type="button" class="fechar" data-fechar-video autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+          Fechar
+        </button>
+        <span class="rotulo">Em vídeo · Série Sua Cidade</span>
+        <h3 id="video-janela-titulo">{titulo}</h3>
+        <p>O vídeo vem do YouTube.</p>
+        <div class="botoes">
+          <a href={v.instagram} target="_blank" rel="noopener" aria-label="Ver no Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" class="ponto" /></svg>
+            Instagram
+          </a>
+          <a href={`https://www.youtube.com/shorts/${v.youtube}`} target="_blank" rel="noopener" aria-label="Ver no YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" /><path d="M10 9v6l5-3z" class="ponto" /></svg>
+            YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+)}
+
 <script>
-  // O player do YouTube só entra quando a pessoa toca na capa: até lá, a página não baixa nada do YouTube.
-  document.querySelectorAll<HTMLButtonElement>(".video-cidade button.capa[data-youtube]").forEach((b) => {
-    b.addEventListener("click", () => {
-      const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.youtube}?autoplay=1&playsinline=1&rel=0`;
-      f.title = b.getAttribute("aria-label")?.replace("Tocar", "") ?? "Vídeo";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      f.className = "capa";
-      b.replaceWith(f);
-      f.focus();
+  // O player do YouTube só entra quando a pessoa pede o vídeo: até lá, a página não baixa nada do YouTube.
+  // Ao fechar, o player sai de novo, para o som parar.
+  const janela = document.querySelector<HTMLDialogElement>("dialog.video-janela");
+  const quadro = janela?.querySelector<HTMLElement>(".quadro");
+  if (janela && quadro) {
+    document.querySelectorAll<HTMLButtonElement>("[data-abrir-video]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const f = document.createElement("iframe");
+        f.src = `https://www.youtube-nocookie.com/embed/${janela.dataset.youtube}?autoplay=1&playsinline=1&rel=0`;
+        f.title = quadro.dataset.titulo ?? "Vídeo";
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        f.allowFullscreen = true;
+        quadro.replaceChildren(f);
+        janela.showModal();
+        // O foco fica no Fechar (autofocus), não no player: com o foco dentro do YouTube, o Esc não fecha a janela.
+      });
     });
-  });
+    // O player sai na hora de fechar, e não no evento "close", que o navegador solta com atraso: o som para
+    // logo e um vídeo reaberto em seguida não é apagado pelo fechamento anterior.
+    const fechar = () => {
+      quadro.replaceChildren();
+      if (janela.open) janela.close();
+    };
+    janela.querySelector("[data-fechar-video]")?.addEventListener("click", fechar);
+    // Toque fora do vídeo (no fundo escuro) também fecha.
+    janela.addEventListener("click", (e) => {
+      if (e.target === janela || (e.target as HTMLElement).classList.contains("dentro")) fechar();
+    });
+    // Esc: o navegador fecha sozinho; aqui só tiramos o player.
+    janela.addEventListener("cancel", () => quadro.replaceChildren());
+    janela.addEventListener("close", () => {
+      if (!janela.open) quadro.replaceChildren();
+    });
+  }
 </script>
 
 <style>
-  .video-cidade { display: flex; gap: 32px; align-items: center; margin-top: 16px; background: #fffdf8; border: 1px solid var(--regra-leve); padding: 24px; }
+  .video-cidade { margin: 0 0 32px; }
   .video-cidade[hidden] { display: none; }
-  .video-cidade :global(.capa) { position: relative; flex: none; display: block; width: 216px; aspect-ratio: 9 / 16; padding: 0; border: 0; background: var(--tinta); overflow: hidden; cursor: pointer; }
-  .video-cidade img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .video-cidade .tocar { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(25 25 25 / 0.82); display: flex; align-items: center; justify-content: center; transition: transform 0.15s; }
-  .video-cidade .tocar svg { width: 28px; height: 28px; fill: #fffdf8; }
-  .video-cidade .capa:hover .tocar, .video-cidade .capa:focus-visible .tocar { transform: translate(-50%, -50%) scale(1.08); }
-  .video-cidade .texto { display: flex; flex-direction: column; gap: 12px; max-width: 560px; min-width: 0; }
-  .video-cidade .rotulo { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); }
-  .video-cidade h3 { margin: 0; font-family: var(--serifa); font-size: 32px; line-height: 1.15; }
-  .video-cidade p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--texto-2); }
-  .video-cidade p.menor { font-size: 13px; line-height: 1.5; color: var(--texto-3); }
-  .video-cidade .botoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
-  .video-cidade .botoes a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; font-size: 15px; font-weight: 600; }
-  .video-cidade .botoes a:hover { background: var(--tinta); color: #fffdf8; }
-  .video-cidade .botoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .video-cidade .botoes svg .ponto { fill: currentColor; stroke: none; }
+  .faixa-video { display: flex; align-items: center; width: 100%; height: 88px; padding: 0; border: 0; overflow: hidden; background: var(--tinta); color: #fffdf8; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .faixa-video .recorte { flex: none; display: block; width: 232px; height: 100%; overflow: hidden; }
+  /* A capa é em pé (9:16): o recorte mostra a faixa do meio, onde ficam o contorno e o nome da cidade. */
+  .faixa-video img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; transition: transform 0.2s; }
+  .faixa-video .chamada { display: flex; align-items: center; gap: 10px; padding: 0 24px; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.25; }
+  .faixa-video svg { flex: none; width: 22px; height: 22px; fill: currentColor; }
+  .faixa-video:hover .chamada span, .faixa-video:focus-visible .chamada span { text-decoration: underline; text-underline-offset: 4px; }
+  .faixa-video:hover img { transform: scale(1.04); }
+  .faixa-video:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .faixa-video img { transition: none; } .faixa-video:hover img { transform: none; } }
+  .rotulo { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--verde); }
+
+  .botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+  .botoes a, .fechar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--tinta); background: transparent; color: var(--tinta); text-decoration: none; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .botoes svg, .fechar svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+  .botoes svg .ponto { fill: currentColor; stroke: none; }
+
+  /* O vídeo aberto: por cima da página, com o fundo escuro. O dialog ocupa a tela toda para o toque no fundo fechar. */
+  .video-janela { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(20 20 19 / 0.93); color: #fffdf8; }
+  .video-janela::backdrop { background: transparent; }
+  .video-janela .dentro { display: flex; align-items: center; justify-content: center; gap: 32px; width: 100%; height: 100%; padding: 24px; box-sizing: border-box; }
+  .video-janela .quadro { flex: none; height: min(624px, 100dvh - 48px); aspect-ratio: 9 / 16; background: #000; }
+  .video-janela .quadro :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .video-janela .lado { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 300px; height: min(624px, 100dvh - 48px); }
+  .video-janela .fechar { margin-bottom: auto; border-color: #fffdf8; color: #fffdf8; }
+  .video-janela .fechar:hover { background: #fffdf8; color: var(--tinta); }
+  .video-janela .rotulo { color: #8fd3aa; }
+  .video-janela h3 { margin: 0; font-family: var(--serifa); font-size: 28px; line-height: 1.15; color: #fffdf8; }
+  .video-janela p { margin: 0; font-size: 14px; line-height: 1.5; color: #d9d4c7; }
+  .video-janela .botoes { margin-top: 6px; }
+  .video-janela .botoes a { border-color: #fffdf8; color: #fffdf8; }
+  .video-janela .botoes a:hover { background: #fffdf8; color: var(--tinta); }
+  :global(html:has(dialog.video-janela[open])) { overflow: hidden; }
 
   @media (max-width: 900px) {
-    /* No celular: a capa à esquerda, o título ao lado e os botões embaixo, na largura toda. */
-    .video-cidade { display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 14px; align-items: start; padding: 16px; }
-    .video-cidade :global(.capa) { width: 140px; grid-column: 1; grid-row: 1 / span 3; }
-    .video-cidade .texto { display: contents; }
-    .video-cidade .texto > * { grid-column: 2; }
-    .video-cidade .texto > .botoes, .video-cidade .texto > .menor { grid-column: 1 / -1; }
-    .video-cidade .botoes { margin-top: 6px; }
-    .video-cidade .rotulo { font-size: 12px; }
-    .video-cidade h3 { font-size: 22px; line-height: 1.2; }
-    .video-cidade p { font-size: 15px; }
-    .video-cidade .tocar { width: 52px; height: 52px; }
-    .video-cidade .tocar svg { width: 22px; height: 22px; }
-    .video-cidade .botoes { flex-direction: column; }
-    .video-cidade .botoes a { justify-content: center; min-height: 48px; }
+    .video-cidade { margin-bottom: 24px; }
+    .faixa-video { height: 72px; }
+    .faixa-video .recorte { width: 112px; }
+    .faixa-video .chamada { padding: 0 14px; font-size: 16px; }
+    .faixa-video svg { width: 20px; height: 20px; }
+
+    .video-janela { background: rgb(20 20 19 / 0.94); }
+    /* Fechar em cima, o vídeo no meio, os dois links embaixo; o título fica de fora, a capa do vídeo já diz a cidade. */
+    .video-janela .dentro { flex-direction: column; justify-content: flex-start; gap: 14px; padding: 12px 16px 16px; }
+    .video-janela .lado { display: contents; }
+    .video-janela .lado > .rotulo, .video-janela .lado > h3, .video-janela .lado > p { display: none; }
+    .video-janela .fechar { order: 1; align-self: flex-end; margin: 0; }
+    .video-janela .quadro { order: 2; height: auto; width: min(100%, (100dvh - 146px) * 9 / 16); }
+    .video-janela .botoes { order: 3; margin: 0; align-self: stretch; flex-wrap: nowrap; }
+    .video-janela .botoes a { flex: 1 1 0; min-width: 0; }
   }
 </style>

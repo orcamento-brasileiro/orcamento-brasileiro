@@ -40,9 +40,9 @@ O que já sai por órgão:
    entrega nunca, nem mostrar a quem contesta o que vimos e quando.
 2. **Formato.** Nenhum robô grava se leu API/CSV, tabela HTML ou PDF. Hoje isso só se deduz pelo robô e não está escrito
    em lugar nenhum.
-3. **Barreira vencida.** Alguns robôs passam captcha ou Turnstile com CapSolver ou Bright Data (ver
-   `docs/folha-municipal.md`). Quando passam, o órgão fica `coletado` e a barreira desaparece do registro. Para o índice,
-   a barreira conta contra o portal mesmo quando conseguimos passar.
+3. **Barreira vencida.** Uns 25 robôs passam captcha, Turnstile ou pedido de identificação (CapSolver, Bright Data,
+   a identidade do usuário em Contagem). Quando passam, o órgão fica `coletado` e a barreira some do registro. Por isso
+   o `pendentes.csv` de 15/12 não tem nenhum órgão com `cpf`: os que pedem CPF foram justamente os que conseguimos passar.
 4. **Campos que o portal tem.** Os robôs guardam só nome, cargo, bruto e líquido. Não registram se o portal também mostra
    lotação, vínculo, ou 13º, férias e indenizações em separado.
 5. **`meses_publicados` não é comparável.** Uns robôs gravam o tamanho da janela pedida (12), outros o total de meses
@@ -98,9 +98,60 @@ precisa defender uma escolha de pesos.
 |---|---|---|
 | **Disponibilidade** | extraiu folha com valor? quantos dos últimos 12 meses vieram com valor (n/12) | sim (eleitos) |
 | **Atualidade** | atraso = mês da tentativa − último mês com valor. 0–1 mês = 100; 2 = 75; 3 = 50; 4–6 = 25; mais = 0 | sim |
-| **Formato e acesso** | API ou CSV/planilha aberta = 100; tabela HTML = 75; PDF com texto = 50; PDF digitalizado = 25; barreira (captcha, Turnstile/Cloudflare, login, CPF de quem consulta) = 0, **mesmo que o robô tenha passado** | precisa de `formatos.csv` (robô → formato) e de os robôs que resolvem captcha avisarem que resolveram |
+| **Formato** | API ou CSV/planilha aberta = 100; tabela HTML = 75; PDF com texto = 50; PDF digitalizado = 25. Só o formato do dado; a barreira vai na marca abaixo | precisa de `formatos.csv` (robô → formato) |
 | **Completude** | presença no portal de: cargo, bruto, líquido, lotação, tipo de vínculo, 13º/férias/indenizações em separado, série de 12 meses ou mais. Basta saber se a coluna existe, sem guardar o valor | parcial: cargo, bruto, líquido e série já dão; os outros pedem mudança nos robôs |
 | **Consistência** | as conferências do `qualidade.py` que apontam erro do portal (folha de outra cidade, valor fora de escala, mês no futuro, líquido maior que bruto); onde há folha inteira, soma bruta ÷ "Vencimentos e vantagens" do RGF anexo 1, e vínculos ÷ RAIS | parcial: os eleitos já dão; RGF e RAIS só no subconjunto com folha inteira, como **selo** à parte até cobrir o país |
+
+### Marca de barreira (à parte das notas)
+
+Pedido de 20/12/2026: quando o portal põe uma barreira antes da folha, isso aparece como **marca**, à vista e com nome,
+e não escondido dentro de uma nota. A marca vale **mesmo quando o nosso robô conseguiu passar**.
+
+| Marca | O que o portal faz |
+|---|---|
+| `cpf` | pede o CPF de quem consulta |
+| `login` | pede cadastro, login ou senha |
+| `captcha` | pede para provar que não é robô (captcha, Turnstile) |
+| `anti-robo` | bloqueia programas (desafio da Cloudflare, 403 para robôs) |
+| `token` | só responde com um código de sessão ou de aplicativo |
+
+A página separa as três vozes: o fato ("o portal pede o CPF de quem consulta, visto em dd/mm"), o que a lei diz, citado
+sem interpretação, e nada de "ilegal" escrito por nós. Trechos a citar:
+- LAI (Lei 12.527/2011), art. 8º, § 3º, III: os sites devem "possibilitar o acesso automatizado por sistemas externos
+  em formatos abertos, estruturados e legíveis por máquina";
+- LRF, art. 48, § 1º, II: informações da execução "em meios eletrônicos de acesso público".
+
+O PNTP não pergunta isso sobre a página da folha. O item mais perto é o 15.4 (acesso automatizado em dados abertos, no
+portal em geral), e o 12.4 trata só do e-SIC. A marca é algo que só a tentativa real mostra.
+
+Como se registra: o robô que passa uma barreira devolve `barreira` no resumo (ex.: `{"barreira": "cpf"}`), e o
+registro de tentativas grava esse valor; sem isso, vale a regra do `pendentes`, que lê o texto do erro.
+
+### Marca de quando não há dado (no lugar das notas)
+
+Pedido de 20/12/2026: o órgão sem folha não fica em branco nem com nota zero. Ele recebe uma marca que diz **o que
+aconteceu**, sem afirmar o que não sabemos. A regra de escrita: **"não achamos" nunca vira "não existe"**. Às vezes o
+portal existe e só ainda não o encontramos.
+
+| Marca | Quando | O que a página diz | Órgãos hoje* |
+|---|---|---|---:|
+| `fora-do-ar` | o portal não respondeu em pelo menos 2 tentativas, em dias diferentes, de um IP do Brasil | "O portal estava fora do ar nas nossas tentativas (dd/mm e dd/mm)." | 165 |
+| `nao-achamos` | o PNTP não tem link (ou só um print), o órgão não foi avaliado, e nós também não achamos a página da folha | "Ainda não achamos a folha deste órgão." | 3 |
+| `sem-folha-mensal` | achamos o portal, mas nele não há a remuneração por mês com cargo e valor | "No portal que achamos, não há a remuneração mês a mês com cargo e valor." | 1.230 |
+| `sem-eleitos` | achamos a folha, mas sem prefeito, vice ou vereadores | "A folha publicada não traz o prefeito, o vice nem os vereadores." | 108 |
+| `erro` | o portal respondeu, mas a coleta falhou | não aparece no site: é nosso, até repetir e conferir; vira uma das marcas acima ou dado | 312 |
+| `nao-avaliado` | tem link, mas ainda não temos robô para o portal | "Ainda não avaliamos este portal." | 1 |
+
+\* `pendentes.csv` da publicação de 15/12 (1.819 órgãos sem dado). Cuidados com esses números:
+- os 165 `fora-do-ar` vêm de **uma** visita (a do mapa), e o motivo gravado admite bloqueio de IP de fora do Brasil.
+  Com o registro de tentativas, a marca só aparece depois de 2 tentativas em dias diferentes;
+- dos `sem-folha-mensal`, parte pode ser link do PNTP apontando para outra página (o `qualidade.md` achou casos assim).
+  Antes de mostrar, cada um precisa de uma busca à mão no site oficial, e a data dessa busca entra na frase;
+- `nao-achamos` é pequeno hoje porque as correções à mão (`correcoes.csv`) acharam o link de quase todos os órgãos que o
+  PNTP deixou sem.
+
+"Não existe" só pode aparecer quando o próprio órgão disser, por escrito, que não publica (resposta oficial, citada com a
+data). Mesmo assim, a frase é "a Câmara informou que não publica", na voz do órgão.
 
 **LAI fica fora dos componentes na primeira versão.** A regra do projeto é não mandar LAI a município pequeno, porque o
 pedido revela quem pediu. Pedir LAI a 5.570 prefeituras para medir resposta seria fazer isso em massa. Se um dia entrar,
@@ -114,7 +165,7 @@ Brasil Transparente da CGU já mediu a resposta a pedidos LAI.
 | Disponibilidade | o portal declara ter? (link guardado) | o robô tirou a folha com valor, e em quantos meses |
 | Atualidade | está atualizado? | quantos meses de atraso no dia da tentativa |
 | Série histórica | tem meses anteriores? | quantos meses vieram de fato |
-| Gravação de relatórios | dá para exportar? | o formato que o robô leu, e se havia barreira |
+| Gravação de relatórios | dá para exportar? | o formato que o robô leu, e a marca de barreira |
 | Filtros de pesquisa | tem filtros? | não medimos. Filtro serve a quem busca à mão; para quem extrai, importa o formato |
 
 Publicar as duas lado a lado ("o Tribunal de Contas diz" e "os dados mostram"), seguindo a regra das três vozes. As
@@ -156,7 +207,7 @@ de 5 casos não aparece. Nunca CPF.
 ### O que decidir antes de construir
 
 1. ~~Pesos ou nota por componente?~~ **Decidido em 20/12/2026: nota por componente, sem número único.**
-2. **Barreira vencida conta zero no formato?** A proposta diz que sim.
+2. ~~Barreira vencida conta zero no formato?~~ **Decidido em 20/12/2026: a barreira vira marca à parte, com nome, e não entra na nota.**
 3. **Evidência bruta:** guardar a resposta e o print em bucket privado por 90 dias, ou só o hash?
 4. **Publicar o histórico de tentativas** junto com a folha (no bucket) ou deixá-lo só interno até haver contestação?
 5. **Nome do produto e lugar no site:** seção na página da cidade, página própria, ou os dois.
@@ -169,7 +220,7 @@ de 5 casos não aparece. Nunca CPF.
 O arquivo só cresce: nada é sobrescrito, e o `estado/<robô>.csv` e o `politicos/<robô>.csv` continuam iguais.
 
 Campos: `momento` (UTC), `duracao_s`, `robo`, `versao` (commit), `uf`, `municipio`, `orgao`, `ibge`, `empresa`,
-`link`, `situacao`, `bloqueio` (a mesma regra do `pendentes`), `consulta`, `meses_pedidos`, `ultimo_mes` (o que o robô
+`link`, `situacao`, `bloqueio` (a barreira que o robô informou no resumo, ou, sem isso, a regra do `pendentes`), `consulta`, `meses_pedidos`, `ultimo_mes` (o que o robô
 disse), `meses_com_valor`, `primeiro_mes_dados` e `ultimo_mes_dados` (calculados das linhas), `linhas`, `com_bruto`,
 `com_liquido`, `cargos`, `erro`.
 

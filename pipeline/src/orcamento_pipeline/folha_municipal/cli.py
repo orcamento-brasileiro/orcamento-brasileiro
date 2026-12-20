@@ -98,7 +98,9 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             try:  # o registro da tentativa nunca derruba a coleta
                 comum.registrar_tentativa(nome, e | comum.resumo_das_linhas(linhas) | {
                     "momento": inicio.isoformat(timespec="seconds"), "duracao_s": round(duracao, 1), "robo": nome,
-                    "versao": versao, "meses_pedidos": meses, "bloqueio": pendentes.bloqueio(e)})
+                    "versao": versao, "meses_pedidos": meses,
+                    # a barreira que o robô passou (cpf, login, captcha...) ou a que o erro dele descreve
+                    "bloqueio": resumo.get("barreira") or pendentes.bloqueio(e)})
             except OSError as x:
                 print(f"  (tentativa não registrada: {x})", flush=True)
             if not falha:

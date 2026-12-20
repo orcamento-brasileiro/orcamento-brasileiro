@@ -34,7 +34,11 @@ def coletar_falso(o, meses):
     if o["orgao"] == "prefeitura":
         raise SemConsulta("a Cloudflare pede verificação de navegador (403 'Just a moment')")
     linhas = [linha("2026-09", None, None), linha("2026-10", 10000.0, 8000.0), linha("2026-11", 10000.0, None)]
-    return linhas, {"consulta": "folha", "ultimo_mes": "2026-11", "meses_publicados": "12", "cargos": "VEREADOR"}
+    return linhas, {"consulta": "folha", "ultimo_mes": "2026-11", "meses_publicados": "12", "cargos": "VEREADOR",
+                    "barreira": BARREIRA.get("camara", "")}
+
+
+BARREIRA: dict[str, str] = {}
 
 
 class TestTentativas(unittest.TestCase):
@@ -80,6 +84,14 @@ class TestTentativas(unittest.TestCase):
         self.assertEqual((pref["situacao"], pref["bloqueio"], pref["meses_com_valor"], pref["linhas"]),
                          ("sem-consulta", "anti-robo", "0", "0"))
         self.assertIn("Cloudflare", pref["erro"])
+
+    def test_barreira_vencida_fica_marcada(self):
+        # o robô passou o pedido de CPF e coletou: a tentativa diz "coletado" e guarda a barreira
+        with patch.dict(BARREIRA, {"camara": "cpf"}):
+            self.coletar()
+        cam = next(r for r in self.tentativas() if r["orgao"] == "camara")
+        self.assertEqual((cam["situacao"], cam["bloqueio"]), ("coletado", "cpf"))
+        self.assertNotIn("barreira", comum.ler_csv(comum.estado_do_robo("falso"))[0])
 
     def test_acrescenta_sem_sobrescrever(self):
         self.coletar()

@@ -57,7 +57,7 @@ const comAbas = aba !== "tudo";
 const urlEstado = `/estados/${e.uf.toLowerCase()}/`;
 const urlGoverno = `/estados/${e.uf.toLowerCase()}/governo/`;
 
-// Em que faixa da página "Quem publica onde gasta" o estado está.
+// Em que faixa da pesquisa "Quem publica onde gasta" (lib/quem-publica.ts) o estado está.
 const publica = estadoDe(e.uf);
 const quemMaiusculo = quem.charAt(0).toUpperCase() + quem.slice(1);
 
@@ -215,7 +215,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
             {ctx && publica && (
               <p class="quem-publica">
                 {quemMaiusculo} {faixaDe(publica.faixa).frase}{publica.noSite ? `, e o site mostra ${publica.faixa === "folha" ? "essa folha" : "esse gasto"} na página de cada cidade` : ""}.{" "}
-                <a href={`/quem-publica#${e.uf.toLowerCase()}`}>Quem publica onde gasta</a>
+                <a href="#transparencia">O portal mostra os dados?</a>
               </p>
             )}
           </div>

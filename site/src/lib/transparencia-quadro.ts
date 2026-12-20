@@ -4,7 +4,7 @@
  * O mesmo HTML vai para o quadro do mapa (pages/transparencia-verificada.astro, no navegador) e para a aba da cidade
  * (components/gasto/TransparenciaCidade.astro). O estilo está em styles/transparencia-quadro.css.
  */
-import { estiloLetra, juntar, respostas, ROTULO, type Notas, type Resposta } from "./transparencia-respostas";
+import { estiloLetra, juntar, letraDe, respostas, ROTULO, type Nivel, type Notas, type Resposta } from "./transparencia-respostas";
 
 /** [uf, municipio, ibge, orgao (p|c nas cidades, g|a nos estados), portal, índice, aviso (b|m|""), texto do aviso,
  * temas, letra, barreiras] */
@@ -66,17 +66,61 @@ function celula(r: Resposta | undefined) {
   return `<td><span class="tq-resp tq-${r.nivel}">${ROTULO[r.nivel]}</span>${fato}</td>`;
 }
 
+/**
+ * O que mais conferimos num estado, abaixo do quadro: as duas perguntas da antiga página Quem publica (pesquisa à mão de
+ * 19 a 21/11/2026, lib/quem-publica.ts). Só entram na letra (`pontos`) onde um robô nosso leu o dado.
+ */
+export interface Extra {
+  pergunta: string;
+  /** quem responde: "Governo do estado", "Tribunal de Contas do Estado" */
+  quem: string;
+  nivel: Nivel;
+  fato: string;
+  url?: string;
+  /** 0 a 100 quando um robô leu o dado; null quando é só a pesquisa à mão */
+  pontos: number | null;
+  /** código da barreira vista ("captcha", "login", "token"), ou "" */
+  barreira: string;
+  /** a frase de cima quando a resposta não é Sim */
+  resumo?: string;
+}
+
+/** A letra do estado: a média dos pontos do Governo, da Assembleia e do que mais um robô leu, com as barreiras de todos. */
+export function letraDoEstado(g: Orgao | null, a: Orgao | null, extras: Extra[]): string {
+  const ns = [g?.[5], a?.[5], ...extras.map((x) => x.pontos)].filter((x): x is number => typeof x === "number");
+  const media = ns.length ? Math.round(ns.reduce((s, x) => s + x, 0) / ns.length) : null;
+  return letraDe(media, barreirasDoEstado(g, a, extras));
+}
+export function barreirasDoEstado(g: Orgao | null, a: Orgao | null, extras: Extra[]): string[] {
+  return [...new Set([...(g ? barreiras(g) : []), ...(a ? barreiras(a) : []), ...extras.map((x) => x.barreira).filter(Boolean)])];
+}
+
+function listaExtras(extras: Extra[]): string {
+  if (!extras.length) return "";
+  let h = `<div class="tq-mais"><strong class="tq-mais-titulo">O que mais conferimos</strong>`;
+  for (const x of extras) {
+    const letra = x.pontos !== null ? selo(letraDe(x.pontos, x.barreira ? [x.barreira] : []), !!x.barreira) : "";
+    const link = x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">Abrir ↗</a>` : "";
+    h += `<div class="tq-item"><div><strong>${esc(x.pergunta)}</strong><span class="tq-quem">${esc(x.quem)}</span></div>`;
+    h += `<div class="tq-item-resp">${letra}<span class="tq-resp tq-${x.nivel}">${ROTULO[x.nivel]}</span></div>`;
+    h += `<p>${esc(x.fato)}${link}</p></div>`;
+  }
+  return h + `</div>`;
+}
+
 export interface Quadro {
   /** o nome da cidade ao lado da letra; sem ele, só a letra e a frase */
   titulo?: string;
   letra: string;
   p: Orgao | null;
   c: Orgao | null;
+  /** só nos estados: o que mais conferimos, abaixo da tabela */
+  extras?: Extra[];
 }
 
-export function quadroCidade({ titulo, letra, p, c }: Quadro): string {
+export function quadroCidade({ titulo, letra, p, c, extras = [] }: Quadro): string {
   const orgaos = [p, c].filter((x): x is Orgao => !!x);
-  const algumaBarreira = orgaos.some((l) => barreiras(l).length > 0);
+  const algumaBarreira = orgaos.some((l) => barreiras(l).length > 0) || extras.some((x) => x.barreira);
   const cpf = orgaos.some((l) => barreiras(l).includes("cpf"));
   const rs = orgaos.map((l) => (l[8][0] ? respostas(l[8][0]) : null));
 
@@ -84,7 +128,8 @@ export function quadroCidade({ titulo, letra, p, c }: Quadro): string {
   h += `<div class="tq-topo">${selo(letra, algumaBarreira, "tq-selo tq-grande")}<div class="tq-texto">`;
   if (titulo) h += `<strong class="tq-titulo">${esc(titulo)}</strong>`;
   const vazio = orgaos.some((l) => l[3] === "g" || l[3] === "a") ? "este estado" : "esta cidade";
-  h += `<span>${esc(letra ? resumo(p, c) : `${resumo(p, c)} Por isso ${vazio} ainda fica sem letra.`)}</span></div></div>`;
+  const frase = [resumo(p, c), ...extras.map((x) => x.resumo ?? "")].filter(Boolean).join(" ");
+  h += `<span>${esc(letra ? frase : `${frase} Por isso ${vazio} ainda fica sem letra.`)}</span></div></div>`;
 
   h += `<table class="tq-tabela"><thead><tr><td></td>`;
   for (const l of orgaos) {
@@ -113,6 +158,7 @@ export function quadroCidade({ titulo, letra, p, c }: Quadro): string {
       : `<td><span class="tq-nada">—</span></td>`;
   }
   h += `</tr></tbody></table>`;
+  h += listaExtras(extras);
 
   if (algumaBarreira) {
     h += `<p class="tq-nota">O − marca barreira no portal${cpf ? "; pedir o CPF de quem consulta também desce uma letra" : ""}. A lei pede acesso “por sistemas externos” (Lei 12.527/2011, art. 8º, § 3º, III).</p>`;

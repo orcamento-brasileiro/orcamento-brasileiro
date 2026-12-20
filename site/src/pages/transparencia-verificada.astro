@@ -11,6 +11,7 @@
 import Base from "../layouts/Base.astro";
 import "../styles/transparencia-quadro.css";
 import { NOMES_UF } from "../lib/cidades";
+import { extrasDoEstado, QUEM_PUBLICA } from "../lib/quem-publica";
 import { COR_BARREIRA, COR_SEM_NOTA, docTransparencia as doc, estiloLetra, LETRAS, letraDe } from "../lib/transparencia-verificada";
 
 const nf = new Intl.NumberFormat("pt-BR");
@@ -214,8 +215,9 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
             <h2>Confira você mesmo</h2>
             <p>
               Cada tentativa fica registrada: quando, com que programa, o que aconteceu e por quê. O índice, as notas, os
-              avisos e o programa estão abertos, sem nome de ninguém. Para saber se o governo do estado publica onde
-              gasta, veja <a href="/quem-publica">quem publica onde gasta</a>.
+              avisos e o programa estão abertos, sem nome de ninguém. No quadro de cada estado, as perguntas sobre o gasto
+              em cada cidade e os pagamentos das prefeituras vêm de uma pesquisa feita à mão de 19 a 21 de novembro de
+              2026, portal por portal; só entram na letra onde um programa nosso também leu o dado.
             </p>
             <p class="links">
               <a href="/data/indicadores/transparencia-verificada.json">Índice e notas (JSON)</a>
@@ -230,17 +232,20 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
 </Base>
 
 <script type="application/json" id="tv-nomes-uf" set:html={JSON.stringify(NOMES_UF)} />
+<script type="application/json" id="tv-extras" set:html={JSON.stringify(Object.fromEntries(QUEM_PUBLICA.map((e) => [e.uf, extrasDoEstado(e.uf)])))} />
 <script type="application/json" id="tv-letras" set:html={JSON.stringify({ letras: LETRAS, sem: COR_SEM_NOTA })} />
 <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
   import { respostas, ROTULO } from "../lib/transparencia-respostas";
-  import { quadroCidade, type Orgao } from "../lib/transparencia-quadro";
+  import { barreirasDoEstado, letraDoEstado, quadroCidade, type Extra, type Orgao } from "../lib/transparencia-quadro";
   type NotasTema = [number | null, number | null, number | null, number | null, number | null, string,
     [number | null, string, string, string, number | null]?];
   type Linha = [string, string, number | null, "p" | "c" | "g" | "a", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
   interface Doc { orgaos: Linha[]; estados?: Linha[]; ufs: Record<string, [number, number, number | null]> }
   const POR_VEZ = 50;
   const NOMES_UF: Record<string, string> = JSON.parse(document.getElementById("tv-nomes-uf")?.textContent ?? "{}");
+  // as duas perguntas da antiga página Quem publica, por estado (lib/quem-publica.ts)
+  const EXTRAS: Record<string, Extra[]> = JSON.parse(document.getElementById("tv-extras")?.textContent ?? "{}");
   const { letras: LETRAS, sem: COR_SEM } = JSON.parse(document.getElementById("tv-letras")?.textContent ?? "{}") as { letras: { l: string; de: number; cor: string; tx: string }[]; sem: string };
   const MENOS = "−";
   // a mesma regra de lib/transparencia-verificada.ts (letraDe): barreira põe o "−", CPF ainda desce uma letra
@@ -434,20 +439,19 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     let modo: "estado" | "cidade" = "estado";
     let marcada: SVGPathElement | null = null;
 
-    // O Governo e a Assembleia de cada estado: a letra do estado é a dos dois juntos (a média dos pontos, com as
-    // barreiras dos dois), a mesma conta da cidade com a Prefeitura e a Câmara.
+    // O Governo e a Assembleia de cada estado e o que mais conferimos (o gasto em cada cidade e os pagamentos das
+    // prefeituras no Tribunal de Contas): a letra do estado é a média dos pontos do que um robô leu, com as barreiras
+    // de todos (lib/transparencia-quadro.ts, letraDoEstado).
     const porEstado = new Map<string, { g: Linha | null; a: Linha | null; letra: string; barreira: boolean }>();
     for (const l of d.estados ?? []) {
       const v = porEstado.get(l[0]) ?? { g: null, a: null, letra: "", barreira: false };
       if (l[3] === "g") v.g = l; else v.a = l;
       porEstado.set(l[0], v);
     }
-    for (const v of porEstado.values()) {
-      const ns = [v.g?.[5], v.a?.[5]].filter((x): x is number => typeof x === "number");
-      const media = ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : null;
-      const bs = [...new Set([...(v.g?.[10] ? v.g[10].split(";") : []), ...(v.a?.[10] ? v.a[10].split(";") : [])])];
-      v.letra = letraDe(media, bs);
-      v.barreira = bs.length > 0;
+    for (const [uf, v] of porEstado) {
+      const ex = EXTRAS[uf] ?? [];
+      v.letra = letraDoEstado(v.g as Orgao | null, v.a as Orgao | null, ex);
+      v.barreira = barreirasDoEstado(v.g as Orgao | null, v.a as Orgao | null, ex).length > 0;
     }
 
     function fichaEstado(sigla: string) {
@@ -462,7 +466,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
             <a class="abrir" href="#orgaos" data-ver-uf="${sigla}">Ver as Prefeituras e Câmaras</a></div>`
         : "";
       ficha.innerHTML = `<span class="rotulo">Estado</span>
-        ${e ? quadroCidade({ titulo: nome, letra: e.letra, p: e.g as Orgao | null, c: e.a as Orgao | null }) : `<h3>${escapar(nome)}</h3>`}
+        ${e ? quadroCidade({ titulo: nome, letra: e.letra, p: e.g as Orgao | null, c: e.a as Orgao | null, extras: EXTRAS[sigla] ?? [] }) : `<h3>${escapar(nome)}</h3>`}
         ${cidades}
         ${sigla !== "DF" ? `<a class="outra" href="/estados/${sigla.toLowerCase()}/governo/#transparencia">Tudo sobre o governo: ${escapar(nome)} na página do estado</a>` : ""}`;
     }

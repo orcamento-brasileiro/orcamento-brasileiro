@@ -388,8 +388,23 @@ barreira que vimos de verdade ao testar à mão em 22/11:
 O Governo do CE entrega o CSV, mas as partes do salário só aparecem na página de cada servidor, que tem desafio
 anti-robô: por isso fica B−. As Assembleias do AC e do MT ficam com "Ainda não achamos a verba".
 
-**A letra do estado** é a dos dois juntos: a média dos pontos do Governo e da Assembleia, com as barreiras dos dois. É
-a mesma conta da cidade com a Prefeitura e a Câmara.
+**O que mais conferimos (a antiga página Quem publica).** Decidido em 20/12/2026: a página `/quem-publica` entrou no
+índice e passou a levar para `/transparencia-verificada` (`site/public/_redirects`). As duas perguntas dela viram uma
+lista curta embaixo do quadro de cada estado (o jeito C do mock "Quadro do estado"):
+
+| Pergunta | Quem responde | Sim, Em parte, Não | Pontos |
+| --- | --- | --- | --- |
+| O governo diz quanto gasta em cada cidade? | Governo | cada gasto com a cidade = Sim; só a folha = Em parte; só obras ou convênios, ou quase nada = Não | 100, 50, 25, 0 |
+| O Tribunal de Contas mostra para quem as prefeituras pagaram? | Tribunal de Contas | a resposta da pesquisa | 100, 50, 0 |
+
+As respostas vêm da pesquisa feita à mão de 19 a 21/11/2026 (`site/src/lib/quem-publica.ts`). Só entram na letra onde
+um robô nosso também leu o dado: o gasto por cidade de PB, MG, PR e SC, e os pagamentos dos tribunais que têm arquivo de
+pagamentos no site. As barreiras que a pesquisa achou nos tribunais também põem o −: captcha no TCM-BA e no TCM-PA, login
+no TCE-RO e no TCE-MT, chave de acesso no TCM-GO.
+
+**A letra do estado** é a média dos pontos de tudo o que um robô leu (o Governo, a Assembleia, o gasto por cidade e os
+pagamentos das prefeituras), com as barreiras de todos. A conta fica em `site/src/lib/transparencia-quadro.ts`
+(`letraDoEstado`), a mesma no mapa e na aba "O governo".
 
 Em 20/12/2026, com a coleta de novembro:
 

@@ -6,14 +6,17 @@
  * deputados (a folha dela entra quando houver robô). Decidido em 20/12/2026.
  */
 import "../../styles/transparencia-quadro.css";
-import { quadroCidade, type Orgao } from "../../lib/transparencia-quadro";
-import { indiceDaCidade, letraDaCidade, transparenciaDoEstado } from "../../lib/transparencia-verificada";
+import { letraDoEstado, quadroCidade, type Orgao } from "../../lib/transparencia-quadro";
+import { transparenciaDoEstado } from "../../lib/transparencia-verificada";
+import { extrasDoEstado } from "../../lib/quem-publica";
 
 interface Props { uf: string; cartao?: boolean }
 const { uf } = Astro.props;
 const { g, a } = transparenciaDoEstado(uf);
-const html = g || a ? quadroCidade({ letra: letraDaCidade(g, a), p: g as Orgao | null, c: a as Orgao | null }) : "";
-const semLetra = indiceDaCidade(g, a) === null;
+const extras = extrasDoEstado(uf);
+const letra = letraDoEstado(g as Orgao | null, a as Orgao | null, extras);
+const html = g || a ? quadroCidade({ letra, p: g as Orgao | null, c: a as Orgao | null, extras }) : "";
+const semLetra = !letra;
 ---
 
 {html && (
@@ -25,7 +28,8 @@ const semLetra = indiceDaCidade(g, a) === null;
       Assembleia. A letra vai de A a D e resume quatro perguntas: publica todo mês, está em dia, dá para baixar e vem
       completo. Na folha, vem completo quer dizer trazer o órgão, as partes do salário e quanto foi cortado pelo teto;
       na verba, o deputado, o tipo de gasto e o CNPJ de quem recebeu. Barreira (captcha, login, bloqueio de programas)
-      põe o sinal de menos.{semLetra && " Onde ainda não temos programa, o portal fica sem letra: só aparece a barreira que vimos ao testar à mão."}
+      põe o sinal de menos. As duas perguntas de baixo vêm de uma pesquisa feita à mão de 19 a 21 de novembro de 2026;
+      só entram na letra onde um programa nosso também leu o dado.{semLetra && " Onde ainda não temos programa, o portal fica sem letra: só aparece a barreira que vimos ao testar à mão."}
     </p>
   </div>
 )}

@@ -1,7 +1,8 @@
 ---
 /**
  * Índice de Transparência Verificada: o portal de cada Prefeitura e Câmara entrega mesmo a folha dos políticos?
- * Um índice de 0 a 100 por órgão (a média das quatro notas), as notas e os avisos de barreira e de folha não achada,
+ * Uma letra de A a D por órgão, de um índice de 0 a 100 (a média das quatro notas), com o "−" da barreira (pedir CPF
+ * também desce uma letra), as notas e os avisos de barreira e de folha não achada,
  * medidos pelas tentativas de coleta da folha municipal (docs/indice-transparencia-verificada.md). Dados:
  * `folha-municipal indice-site` (lib/transparencia-verificada.ts). O resumo vem no build; o mapa (d3 do CDN, a malha
  * de /data/mapa, a mesma do /mapa/) e a lista de órgãos são montados no navegador, para a página não levar os 11 mil
@@ -9,7 +10,7 @@
  */
 import Base from "../layouts/Base.astro";
 import { NOMES_UF } from "../lib/cidades";
-import { COR_SEM_NOTA, docTransparencia as doc, FAIXAS_INDICE } from "../lib/transparencia-verificada";
+import { COR_BARREIRA, COR_SEM_NOTA, docTransparencia as doc, estiloLetra, LETRAS, letraDe } from "../lib/transparencia-verificada";
 
 const nf = new Intl.NumberFormat("pt-BR");
 const n = (v: number | undefined | null) => nf.format(v ?? 0);
@@ -23,8 +24,9 @@ const em100 = (parte = 0, todo = 0) => (todo ? Math.round((100 * parte) / todo) 
 const total = r?.orgaos_no_pais ?? 0;
 const pctPais = em100(r?.com_folha, total);
 const tema = doc?.temas[0];
+const letraPais = letraDe(doc?.indice ?? null, []);
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/blob/main";
-const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de transparência mostra mesmo quanto ganham os políticos? Um índice de 0 a 100, medido todo mês.";
+const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de transparência mostra mesmo quanto ganham os políticos? Uma letra de A a D, medida todo mês, com sinal para quem põe barreira.";
 ---
 <Base title="Índice de Transparência Verificada · Orçamento Brasileiro" description={descricao}>
   <div class="wrap">
@@ -34,7 +36,8 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
       <p>
         Toda prefeitura e toda Câmara tem um portal de transparência, e a lei manda publicar ali quanto ganha cada
         servidor. Nós fomos ver. Todo mês, um programa nosso abre o portal de cada uma e tenta ler quanto ganham o
-        prefeito, o vice e os vereadores. O índice, de 0 a 100, diz quanto o portal entregou.
+        prefeito, o vice e os vereadores. A letra, de A a D, diz quanto o portal entregou, e o sinal de menos marca quem
+        põe barreira no caminho.
       </p>
       {doc && <p class="menor">Última coleta: {mesExtenso(doc.mesColeta)}.</p>}
     </section>
@@ -46,8 +49,8 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
         <section class="bloco" id="mapa">
           <div class="numeros">
             <div>
-              <span class="grande-n">{doc.indice ?? "—"}</span>
-              <span>é o índice do país: a média dos {n(r?.com_indice)} órgãos com nota.</span>
+              <span class="selo grande-n" style={estiloLetra(letraPais)}>{letraPais || "—"}</span>
+              <span>é a categoria do país: {doc.indice} pontos de 100, a média dos {n(r?.com_indice)} órgãos com nota.</span>
             </div>
             <div>
               <span class="grande-n">{pctPais}%</span>
@@ -71,9 +74,9 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
                 </div>
               </div>
               <ul class="legenda">
-                <li class="titulo-legenda">Índice</li>
-                {FAIXAS_INDICE.map((f) => <li><span class="amostra" style={`background:${f.cor}`} />{f.nome}</li>)}
-                <li><span class="amostra" style={`background:${COR_SEM_NOTA}`} />Sem nota</li>
+                {LETRAS.map((f) => <li><span class="amostra letra" style={estiloLetra(f.l)}>{f.l}</span>{f.nome}</li>)}
+                <li><span class="amostra" style={`background:${COR_SEM_NOTA}`} />sem nota</li>
+                <li class="leg-barreira"><span class="amostra contorno" style={`border-color:${COR_BARREIRA}`} />põe barreira (−)</li>
               </ul>
             </div>
             <div class="ficha" id="tv-ficha" aria-live="polite">
@@ -123,8 +126,9 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
           <p>
             Em {n(r?.com_barreira)} órgãos, o portal põe uma barreira antes de mostrar os salários: pede captcha
             ({n(b.captcha)}), bloqueia programas que leem a página ({n(b["anti-robo"])}), pede login ({n(b.login)}) ou
-            pede o CPF de quem quer olhar ({n(b.cpf)}). Em muitos deles conseguimos ler mesmo assim. A barreira não
-            entra no índice: ela vira um aviso com nome, porque é outra coisa.
+            pede o CPF de quem quer olhar ({n(b.cpf)}). Em muitos deles conseguimos ler mesmo assim, mas a barreira
+            marca a categoria: ganha o sinal de menos (A vira A−). Pedir o CPF é mais grave, porque obriga a pessoa a
+            dizer quem é para ver um dado que é público: a categoria também desce uma letra (A vira B−).
           </p>
           <blockquote>
             <p>“possibilitar o acesso automatizado por sistemas externos em formatos abertos, estruturados e legíveis por máquina”</p>
@@ -138,7 +142,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
 
         <section class="bloco" id="orgaos">
           <h2>Todos os órgãos</h2>
-          <p>Cada Prefeitura e cada Câmara, com o índice, as quatro notas e o endereço do portal que achamos.</p>
+          <p>Cada Prefeitura e cada Câmara, com a categoria, os pontos, as quatro notas e o endereço do portal que achamos.</p>
           <div class="filtros">
             <label class="campo">Município
               <input id="tv-busca" type="search" placeholder="Digite o nome" autocomplete="off" />
@@ -146,9 +150,10 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
             <label class="campo uf">Estado
               <select id="tv-uf"><option value="">Todos</option></select>
             </label>
+            <label class="so-barreira"><input id="tv-barreira" type="checkbox" /> Só quem põe barreira ({n(r?.com_barreira)})</label>
             <div class="ordem" role="group" aria-label="Ordenar por">
               <span>Ordenar por</span>
-              <button type="button" data-ordem="-1" aria-pressed="true">Índice</button>
+              <button type="button" data-ordem="-1" aria-pressed="true">Categoria</button>
               <button type="button" data-ordem="0" aria-pressed="false">Publica todo mês</button>
               <button type="button" data-ordem="1" aria-pressed="false">Está em dia</button>
               <button type="button" data-ordem="2" aria-pressed="false">Dá para baixar</button>
@@ -159,7 +164,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
           <table class="lista">
             <thead>
               <tr>
-                <th scope="col">Município</th><th scope="col">Órgão</th><th scope="col">Índice</th>
+                <th scope="col">Município</th><th scope="col">Órgão</th><th scope="col">Categoria</th><th scope="col">Pontos</th>
                 <th scope="col">Publica todo mês?</th><th scope="col">Está em dia?</th><th scope="col">Dá para baixar?</th>
                 <th scope="col">Vem completo?</th><th scope="col">Aviso</th><th scope="col">Portal</th>
               </tr>
@@ -172,8 +177,11 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
         <section class="bloco">
           <h2>Como medimos</h2>
           <p>
-            O índice é a média de quatro notas, cada uma de 0 a 100, sobre o que o portal entregou ao nosso programa
-            {tema && <>quando tentamos ler a {tema.nome.toLowerCase()}</>}:
+            Cada órgão ganha uma letra: A de 90 a 100 pontos, B de 75 a 89, C de 50 a 74 e D abaixo de 50. Os pontos são a
+            média de quatro notas, cada uma de 0 a 100, sobre o que o portal entregou ao nosso programa
+            {tema && <>quando tentamos ler a {tema.nome.toLowerCase()}</>}. Se o portal põe uma barreira (captcha, login,
+            bloqueio de programas), a letra ganha o sinal de menos; se pede o CPF de quem consulta, também desce uma
+            letra. As quatro notas:
           </p>
           <div class="regras">
             <div><strong>Publica todo mês?</strong><span>Quantos dos 12 meses antes da coleta vieram com valor. 12 de 12 é 100.</span></div>
@@ -184,8 +192,9 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
           <p>
             A nota mede o que o portal entregou, não o que ele diz ter. Um portal pode ter um botão de baixar que o
             programa não usa: aí “Dá para baixar?” fica abaixo do que deveria. A folha que vem do Tribunal de Contas, e não
-            do portal do órgão, não ganha essa nota, e o índice é a média das outras três. O índice da cidade é a média da
-            Prefeitura e da Câmara; o do estado, a média dos órgãos dele. O método inteiro está
+            do portal do órgão, não ganha essa nota, e o índice é a média das outras três. Os pontos da cidade são a média da
+            Prefeitura e da Câmara, e a barreira de qualquer um dos dois marca a cidade; os do estado, a média dos
+            órgãos dele. O método inteiro está
             <a href={`${REPO}/docs/indice-transparencia-verificada.md`}>na proposta do índice</a>.
           </p>
         </section>
@@ -219,18 +228,29 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
 </Base>
 
 <script type="application/json" id="tv-nomes-uf" set:html={JSON.stringify(NOMES_UF)} />
-<script type="application/json" id="tv-faixas" set:html={JSON.stringify({ faixas: FAIXAS_INDICE, sem: COR_SEM_NOTA })} />
+<script type="application/json" id="tv-letras" set:html={JSON.stringify({ letras: LETRAS, sem: COR_SEM_NOTA })} />
 <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
+  import { respostas, ROTULO } from "../lib/transparencia-respostas";
   type NotasTema = [number | null, number | null, number | null, number | null, number | null, string];
-  type Linha = [string, string, number | null, "p" | "c", string, number | null, "" | "b" | "m", string, (NotasTema | null)[]];
+  type Linha = [string, string, number | null, "p" | "c", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
   interface Doc { orgaos: Linha[]; ufs: Record<string, [number, number, number | null]> }
   const POR_VEZ = 50;
   const NOMES_UF: Record<string, string> = JSON.parse(document.getElementById("tv-nomes-uf")?.textContent ?? "{}");
-  const { faixas: FAIXAS, sem: COR_SEM } = JSON.parse(document.getElementById("tv-faixas")?.textContent ?? "{}") as { faixas: { de: number; cor: string }[]; sem: string };
-  const corDe = (v: number | null) => (v === null ? COR_SEM : FAIXAS.find((f) => v >= f.de)?.cor ?? COR_SEM);
-  /** O selo do índice: a cor da faixa e o texto claro nas duas faixas escuras. */
-  const estiloSelo = (v: number | null) => `--cor:${corDe(v)};--tx:${v !== null && v >= 75 ? "#ffffff" : "var(--tinta)"}`;
+  const { letras: LETRAS, sem: COR_SEM } = JSON.parse(document.getElementById("tv-letras")?.textContent ?? "{}") as { letras: { l: string; de: number; cor: string; tx: string }[]; sem: string };
+  const MENOS = "−";
+  // a mesma regra de lib/transparencia-verificada.ts (letraDe): barreira põe o "−", CPF ainda desce uma letra
+  function letraDe(v: number | null, barreiras: string[]) {
+    if (v === null) return "";
+    let i = LETRAS.findIndex((f) => v >= f.de);
+    if (barreiras.includes("cpf")) i = Math.min(i + 1, LETRAS.length - 1);
+    return LETRAS[i].l + (barreiras.length ? MENOS : "");
+  }
+  const faixaDe = (letra: string) => LETRAS.find((f) => f.l === letra.replace(MENOS, ""));
+  const corDe = (letra: string) => faixaDe(letra)?.cor ?? COR_SEM;
+  const estiloSelo = (letra: string) => { const f = faixaDe(letra); return f ? `--cor:${f.cor};--tx:${f.tx}` : `--cor:${COR_SEM};--tx:var(--tinta)`; };
+  /** A ordem das categorias: A, A−, B, B−… e, dentro de cada uma, os pontos. Sem letra fica por último. */
+  const posicao = (l: Linha) => (l[9] ? (4 - LETRAS.findIndex((f) => f.l === l[9][0])) * 1000 - (l[9].endsWith(MENOS) ? 500 : 0) + (l[5] ?? 0) : -1);
   const semAcento = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const slug = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const escapar = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
@@ -241,13 +261,14 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   const corpo = document.getElementById("tv-linhas");
   const busca = document.getElementById("tv-busca") as HTMLInputElement | null;
   const uf = document.getElementById("tv-uf") as HTMLSelectElement | null;
+  const soBarreira = document.getElementById("tv-barreira") as HTMLInputElement | null;
   const contagem = document.getElementById("tv-contagem");
   const mais = document.getElementById("tv-mais") as HTMLButtonElement | null;
   const botoes = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-ordem]"));
   let linhas: Linha[] = [];
   let ordem = -1;
   let mostrar = POR_VEZ;
-  const chave = (l: Linha): number => Number((ordem < 0 ? l[5] : l[8][0]?.[ordem] ?? null) ?? -1);
+  const chave = (l: Linha): number => (ordem < 0 ? posicao(l) : Number(l[8][0]?.[ordem] ?? -1));
 
   function celula(rotulo: string, valor: string, classe = "") {
     const td = document.createElement("td");
@@ -262,7 +283,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     const q = semAcento(busca?.value.trim() ?? "");
     const estado = uf?.value ?? "";
     const filtradas = linhas
-      .filter((l) => (!estado || l[0] === estado) && (!q || semAcento(l[1]).includes(q)))
+      .filter((l) => (!estado || l[0] === estado) && (!q || semAcento(l[1]).includes(q)) && (!soBarreira?.checked || !!l[10]))
       .sort((a, b) => chave(b) - chave(a) || a[1].localeCompare(b[1], "pt-BR"));
     corpo.replaceChildren(...filtradas.slice(0, mostrar).map((l) => {
       const tr = document.createElement("tr");
@@ -274,21 +295,32 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
       a.textContent = `${l[1]} (${l[0]})`;
       td.append(a);
       tr.append(td, celula("Órgão", l[3] === "p" ? "Prefeitura" : "Câmara"));
-      const ind = celula("Índice", "", "num indice");
-      if (l[5] === null) ind.textContent = "sem nota";
+      const ind = celula("Categoria", "", "indice");
+      if (!l[9]) ind.textContent = "sem nota";
       else {
         const s = document.createElement("span");
-        s.className = "selo";
-        s.setAttribute("style", estiloSelo(l[5]));
-        s.textContent = String(l[5]);
+        s.className = l[10] ? "selo com-barreira" : "selo";
+        s.setAttribute("style", estiloSelo(l[9]));
+        s.textContent = l[9];
         ind.append(s);
       }
-      tr.append(ind);
+      tr.append(ind, celula("Pontos", l[5] === null ? "—" : String(l[5]), "num"));
       const t = l[8][0];
-      const rotulos = ["Publica todo mês?", "Está em dia?", "Dá para baixar?", "Vem completo?"];
-      for (let i = 0; i < 4; i++) {
-        const v = t?.[i] ?? null;
-        tr.append(celula(rotulos[i], v === null ? (i === 2 && t?.[5] === "tce" ? "vem do TCE" : "—") : String(v), "num"));
+      const rs = t ? respostas(t) : null;
+      for (const [i, q] of ["Publica todo mês?", "Está em dia?", "Dá para baixar?", "Vem completo?"].entries()) {
+        const td = celula(q, "", "resposta");
+        const r = rs?.[i];
+        if (r?.nivel) {
+          const s = document.createElement("span");
+          s.className = `resp ${r.nivel}`;
+          s.textContent = ROTULO[r.nivel];
+          td.append(s);
+        }
+        const f = document.createElement("span");
+        f.className = "fato";
+        f.textContent = r ? (r.nivel ? r.fato : r.fato === "não medimos" ? "—" : r.fato) : "—";
+        td.append(f);
+        tr.append(td);
       }
       const av = celula("Aviso", "");
       if (l[6]) {
@@ -329,6 +361,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   }));
   busca?.addEventListener("input", () => { mostrar = POR_VEZ; desenhar(); });
   uf?.addEventListener("change", () => { mostrar = POR_VEZ; desenhar(); });
+  soBarreira?.addEventListener("change", () => { mostrar = POR_VEZ; desenhar(); });
   mais?.addEventListener("click", () => { mostrar += POR_VEZ * 4; desenhar(); });
 
   fetch("/data/indicadores/transparencia-verificada.json")
@@ -348,28 +381,35 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     .catch(() => { if (contagem) contagem.textContent = "Não foi possível carregar a lista."; });
 
   // ——— o mapa: um só, por estado ou por cidade ———
-  interface Lugar { nome: string; uf: string; p: Linha | null; c: Linha | null; indice: number | null }
+  interface Lugar { nome: string; uf: string; p: Linha | null; c: Linha | null; indice: number | null; letra: string; barreira: boolean }
 
   // O quadro de um órgão, o mesmo do bloco da página da cidade (components/gasto/TransparenciaCidade.astro):
   // o índice, o aviso de barreira, as quatro notas em barras e o endereço do portal.
-  const PERGUNTAS = ["Publica todo mês?", "Está em dia?", "Dá para baixar?", "Vem completo?"];
   function explicaMarca(texto: string) {
     if (texto === "Em conferência") return "Ainda não conseguimos ler a folha deste portal. Pode ser limite do nosso programa: estamos conferindo.";
     if (texto === "Ainda não achamos a folha") return "Ainda não achamos a folha deste órgão. Isso não quer dizer que ela não exista.";
     return `${escapar(texto)}.`;
   }
+  /** O aviso da barreira: o fato, o que muda na categoria e o que a lei diz (sem escrever "ilegal" por nossa conta). */
+  function avisoBarreira(l: Linha) {
+    const cpf = l[10].split(";").includes("cpf");
+    const leu = l[8][0] ? " Conseguimos ler mesmo assim." : "";
+    const efeito = cpf
+      ? "Pedir o CPF obriga a pessoa a dizer quem é para ver um dado público: a categoria ganha o − e desce uma letra."
+      : "A categoria ganha o sinal de menos.";
+    return `<strong>${escapar(l[7])} antes de mostrar a folha.</strong>${leu} ${efeito}
+      <span class="lei">A lei diz que os portais devem “possibilitar o acesso automatizado por sistemas externos” (Lei 12.527/2011, art. 8º, § 3º, III).</span>`;
+  }
   function quadroOrgao(nome: string, l: Linha | null) {
     if (!l) return `<div class="orgao-q"><div class="cab"><strong>${nome}</strong></div><p class="sem-folha">Ainda não avaliamos este órgão.</p></div>`;
     const t = l[8][0];
-    let h = `<div class="orgao-q"><div class="cab"><strong>${nome}</strong>${l[5] !== null ? `<span class="selo" style="${estiloSelo(l[5])}">${l[5]}</span>` : ""}</div>`;
-    if (l[6] === "b") h += `<p class="barreira">${escapar(l[7])} antes de mostrar a folha.${t ? " Conseguimos ler mesmo assim." : ""}</p>`;
+    const pontos = l[5] !== null ? `<span class="pontos">${l[5]} pontos</span>` : "";
+    let h = `<div class="orgao-q"><div class="cab"><strong>${nome}</strong>${l[9] ? `<span class="selo${l[10] ? " com-barreira" : ""}" style="${estiloSelo(l[9])}">${l[9]}</span>` : ""}</div>${pontos}`;
+    if (l[6] === "b") h += `<div class="barreira">${avisoBarreira(l)}</div>`;
     if (t) {
-      h += `<ul class="notas">${PERGUNTAS.map((q, i) => {
-        const v = t[i];
-        return v === null
-          ? `<li><span class="q">${q}</span><span class="sem-nota">${i === 2 && t[5] === "tce" ? "a folha vem do Tribunal de Contas" : "sem nota"}</span></li>`
-          : `<li><span class="q">${q}</span><span class="barra"><span style="width:${v}%"></span></span><span class="v">${v}</span></li>`;
-      }).join("")}</ul>`;
+      h += `<ul class="notas">${respostas(t).map((r) =>
+        `<li><span class="q">${r.pergunta}</span><span class="r">${r.nivel ? `<span class="resp ${r.nivel}">${ROTULO[r.nivel]}</span>` : ""}<span class="fato">${escapar(r.fato)}</span></span></li>`
+      ).join("")}</ul>`;
     } else if (l[6] === "m") h += `<p class="sem-folha">${explicaMarca(l[7])}</p>`;
     else if (l[6] !== "b") h += `<p class="sem-folha">Ainda não lemos a folha deste órgão.</p>`;
     if (l[4]) h += `<a class="portal" href="${escapar(l[4])}" target="_blank" rel="noopener nofollow">Abrir o portal da ${nome} ↗</a>`;
@@ -386,13 +426,16 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     for (const l of d.orgaos) {
       if (l[2] === null) continue;
       const k = String(l[2]);
-      const v = lugares.get(k) ?? { nome: l[1], uf: l[0], p: null, c: null, indice: null };
+      const v = lugares.get(k) ?? { nome: l[1], uf: l[0], p: null, c: null, indice: null, letra: "", barreira: false };
       v[l[3]] = l;
       lugares.set(k, v);
     }
     for (const v of lugares.values()) {
       const ns = [v.p?.[5], v.c?.[5]].filter((x): x is number => typeof x === "number");
       v.indice = ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : null;
+      const bs = [...new Set([...(v.p?.[10] ? v.p[10].split(";") : []), ...(v.c?.[10] ? v.c[10].split(";") : [])])];
+      v.letra = letraDe(v.indice, bs);
+      v.barreira = bs.length > 0;
     }
 
     const [mun, est] = await Promise.all([d3.json("/data/mapa/municipios.geojson"), d3.json("/data/mapa/estados.geojson")]);
@@ -428,7 +471,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
         return;
       }
       ficha.innerHTML = `<span class="rotulo">Estado</span><h3>${escapar(NOMES_UF[sigla] ?? sigla)}</h3>
-        <p class="n-ficha"><span class="selo" style="${estiloSelo(u[2])}">${u[2] ?? "—"}</span> índice médio dos órgãos que entregaram a folha</p>
+        <p class="n-ficha"><span class="selo" style="${estiloSelo(letraDe(u[2], []))}">${letraDe(u[2], []) || "—"}</span> ${u[2] ?? "—"} pontos, a média dos órgãos que entregaram a folha</p>
         <p>${nf(u[1])} de ${nf(u[0])} Prefeituras e Câmaras entregaram a folha (${Math.round((100 * u[1]) / u[0])}%).</p>
         <a class="abrir" href="#orgaos" data-ver-uf="${sigla}">Ver os órgãos de ${escapar(NOMES_UF[sigla] ?? sigla)}</a>`;
     }
@@ -440,7 +483,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
         return;
       }
       ficha.innerHTML = `<span class="rotulo">Cidade</span><h3>${escapar(v.nome)} (${v.uf})</h3>
-        <p class="n-ficha"><span class="selo" style="${estiloSelo(v.indice)}">${v.indice ?? "—"}</span> índice da cidade</p>
+        <p class="n-ficha"><span class="selo${v.barreira ? " com-barreira" : ""}" style="${estiloSelo(v.letra)}">${v.letra || "—"}</span> ${v.indice === null ? "sem nota" : `${v.indice} pontos: a categoria da cidade, da Prefeitura e da Câmara juntas`}</p>
         ${quadroOrgao("Prefeitura", v.p)}${quadroOrgao("Câmara", v.c)}
         <a class="outra" href="${paginaCidade(v.uf, v.nome).replace("#transparencia", "")}">Tudo sobre ${escapar(v.nome)}: gastos, receitas e salários</a>`;
     }
@@ -456,9 +499,12 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
       el.parentNode?.appendChild(el);
     }
 
-    gMun.selectAll("path").data(mun.features).join("path")
+    // as cidades com barreira vão por último, para o contorno vermelho não ficar por baixo das vizinhas
+    const feicoes = [...mun.features].sort((a: any, b: any) => Number(!!lugares.get(String(a.properties.id))?.barreira) - Number(!!lugares.get(String(b.properties.id))?.barreira));
+    gMun.selectAll("path").data(feicoes).join("path")
       .attr("d", caminho)
-      .attr("fill", (f: any) => corDe(lugares.get(String(f.properties.id))?.indice ?? null))
+      .attr("fill", (f: any) => corDe(lugares.get(String(f.properties.id))?.letra ?? ""))
+      .classed("com-barreira", (f: any) => !!lugares.get(String(f.properties.id))?.barreira)
       .on("pointerenter", (ev: PointerEvent, f: any) => { if (modo === "cidade" && ev.pointerType === "mouse" && !marcada) fichaCidade(String(f.properties.id)); })
       .on("click", function (this: SVGPathElement, _ev: MouseEvent, f: any) {
         marcar(this);
@@ -469,7 +515,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
 
     gUf.selectAll("path").data(est.features).join("path")
       .attr("d", caminho)
-      .attr("fill", (f: any) => corDe(d.ufs[siglaDe(f)]?.[2] ?? null))
+      .attr("fill", (f: any) => corDe(letraDe(d.ufs[siglaDe(f)]?.[2] ?? null, [])))
       .on("pointerenter", (ev: PointerEvent, f: any) => { if (modo === "estado" && ev.pointerType === "mouse") fichaEstado(siglaDe(f)); })
       .on("click", (_ev: MouseEvent, f: any) => {
         if (modo !== "estado") return;
@@ -485,7 +531,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     gRot.selectAll("text").data(est.features).join("text")
       .attr("transform", (f: any) => `translate(${caminho.centroid(f)})`)
       .attr("text-anchor", "middle").attr("dominant-baseline", "central")
-      .attr("class", (f: any) => ((d.ufs[siglaDe(f)]?.[2] ?? 0) >= 90 ? "claro" : ""))
+      .attr("class", (f: any) => ((d.ufs[siglaDe(f)]?.[2] ?? 0) >= 75 ? "claro" : ""))
       .text((f: any) => (["DF", "SE", "AL", "PB", "RN", "PE", "ES", "RJ"].includes(siglaDe(f)) ? "" : siglaDe(f)));
 
     const botoesModo = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-modo]"));
@@ -527,6 +573,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 40px; }
   .numeros > div { display: flex; align-items: center; gap: 16px; }
   .grande-n { font-family: var(--serifa); font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .selo.grande-n { padding: 6px 14px; min-width: 1.4em; }
   .numeros span:last-child { font-size: 17px; line-height: 1.45; color: var(--texto-2); }
 
   .mapa-e-ficha { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
@@ -563,6 +610,12 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   .legenda li { display: flex; align-items: center; gap: 6px; }
   .legenda .titulo-legenda { font-weight: 600; color: var(--tinta); }
   .amostra { width: 14px; height: 14px; display: inline-block; }
+  .amostra.letra { width: 22px; height: 20px; background: var(--cor); color: var(--tx); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .amostra.contorno { border: 2px solid; background: transparent; }
+  .leg-barreira { color: #a8461f; }
+  :global(.selo.com-barreira) { box-shadow: inset 0 0 0 2px #a8461f; }
+  #tv-mapa :global(.muns path.com-barreira) { stroke: #a8461f; stroke-width: 1.3; }
+  #tv-mapa :global(.muns path.com-barreira:hover), #tv-mapa :global(.muns path.com-barreira.marcada) { stroke: var(--tinta); stroke-width: 2.5; }
 
   .ficha { border-top: 2px solid var(--tinta); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
   .ficha :global(h3) { margin: 0; font-family: var(--serifa); font-size: 26px; line-height: 1.15; }
@@ -573,14 +626,20 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   .ficha :global(.cab) { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .ficha :global(.cab strong) { font-family: var(--serifa); font-size: 19px; }
   .ficha :global(.cab .selo) { font-size: 16px; }
-  .ficha :global(.barreira) { background: var(--marca-texto-fundo); padding: 6px 10px; font-size: 14px; font-weight: 600; color: var(--tinta); }
+  .ficha :global(.barreira) { border-left: 3px solid #a8461f; padding: 4px 0 4px 10px; font-size: 14px; color: var(--texto-2); display: flex; flex-direction: column; gap: 4px; }
+  .ficha :global(.barreira strong) { color: #a8461f; }
+  .ficha :global(.barreira .lei) { font-size: 13px; color: var(--texto-3); }
+  .ficha :global(.pontos) { font-size: 13px; color: var(--texto-3); margin-top: -6px; }
   .ficha :global(.notas) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .ficha :global(.notas li) { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; font-size: 14px; }
-  .ficha :global(.notas .q) { grid-column: 1 / -1; color: var(--texto-2); }
-  .ficha :global(.notas .barra) { height: 8px; background: var(--papel-escuro); }
-  .ficha :global(.notas .barra span) { display: block; height: 100%; background: var(--verde); }
-  .ficha :global(.notas .v) { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; line-height: 1; }
-  .ficha :global(.notas .sem-nota) { grid-column: 1 / -1; color: var(--texto-3); font-size: 13px; }
+  .ficha :global(.notas li) { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+  .ficha :global(.notas .q) { color: var(--texto-2); }
+  .ficha :global(.notas .r) { display: flex; gap: 8px; align-items: baseline; }
+  :global(.resp) { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; line-height: 1.5; white-space: nowrap; }
+  :global(.resp.sim) { background: #3d8f5f; color: #ffffff; }
+  :global(.resp.parte) { background: #ecdca6; color: var(--tinta); }
+  :global(.resp.nao) { background: #a8461f; color: #ffffff; }
+  .lista :global(td.resposta) { gap: 3px; }
+  .lista :global(td.resposta .fato) { font-size: 13px; color: var(--texto-2); }
   .ficha :global(.sem-folha) { border: 1px dashed var(--areia); padding: 8px 10px; font-size: 14px; }
   .ficha :global(.portal) { font-size: 14px; font-weight: 600; }
   .ficha :global(.outra) { margin-top: 10px; font-size: 14px; color: var(--texto-2); }
@@ -604,6 +663,8 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   .filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
   .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-3); flex: 1 1 240px; }
   .campo.uf { flex: 0 1 140px; }
+  .so-barreira { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #a8461f; font-weight: 600; cursor: pointer; }
+  .so-barreira input { width: 18px; height: 18px; accent-color: #a8461f; margin: 0; }
   .campo input, .campo select {
     height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--tinta);
     border: 1px solid var(--areia); background: transparent; border-radius: 0;
@@ -619,7 +680,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   .lista :global(td.indice) { color: var(--texto-3); font-size: 14px; }
   .lista :global(td.mun a) { font-weight: 600; }
   .lista :global(.aviso) { display: inline-block; padding: 2px 8px; font-size: 14px; }
-  .lista :global(.aviso.barreira) { background: var(--marca-texto-fundo); font-weight: 600; }
+  .lista :global(.aviso.barreira) { color: #a8461f; border: 1px solid #a8461f; font-weight: 600; }
   .lista :global(.aviso.sem-folha) { border: 1px dashed var(--areia); color: var(--texto-2); }
   .lista :global(td.portal a) { white-space: nowrap; font-size: 14px; }
   .mais { align-self: flex-start; }

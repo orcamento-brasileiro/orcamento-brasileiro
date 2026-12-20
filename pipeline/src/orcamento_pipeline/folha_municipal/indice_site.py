@@ -52,10 +52,42 @@ def aviso(m: dict | None) -> tuple[str, str]:
     return ("m", curto) if curto else ("", "")
 
 
+# A categoria do índice: A de 90 a 100, B de 75 a 89, C de 50 a 74, D abaixo de 50 (decidido em 20/12/2026).
+LETRAS = ((90, "A"), (75, "B"), (50, "C"), (0, "D"))
+MENOS = "−"
+
+
+def letra(valor: int | None, barreiras: list[str]) -> str:
+    """A letra do índice e o sinal da barreira: qualquer barreira (captcha, bloqueio de programas, login, CPF) ganha
+    o "−"; pedir o CPF de quem consulta também desce uma letra (A vira B−). Sem índice, sem letra."""
+    if valor is None:
+        return ""
+    i = next(k for k, (de, _) in enumerate(LETRAS) if valor >= de)
+    if "cpf" in barreiras:
+        i = min(i + 1, len(LETRAS) - 1)
+    return LETRAS[i][1] + (MENOS if barreiras else "")
+
+
 def indice(valores: list[int | None]) -> int | None:
     """A média das notas que existem (a de formato falta quando a folha vem do Tribunal de Contas); None sem nota."""
     v = [x for x in valores if x is not None]
     return round(statistics.fmean(v)) if v else None
+
+
+def _mes_antes(mes: str, atraso: int | None) -> str:
+    """O último mês com valor: o mês da coleta menos o atraso ("2026-12", 1 → "2026-11")."""
+    if not mes or atraso is None:
+        return ""
+    a, m = (int(x) for x in mes.split("-")[:2])
+    total = a * 12 + m - 1 - atraso
+    return f"{total // 12}-{total % 12 + 1:02d}"
+
+
+def fatos(n: dict) -> list:
+    """O que está por trás das notas, para o site responder com palavras e não com número:
+    [meses com valor nos últimos 12, último mês com valor (AAAA-MM), formato, colunas que faltam, itens conferidos]."""
+    return [_int(n.get("meses_com_valor")), _mes_antes(n.get("mes_coleta", ""), _int(n.get("atraso_meses"))),
+            n.get("formato", ""), n.get("faltam", "").replace(" ", ""), _int(n.get("itens_conferidos"))]
 
 
 def portal(o: dict | None) -> str:
@@ -83,15 +115,17 @@ def montar() -> dict:
             # sem folha e sem marca mostrada: a falha pode ser do nosso programa, então não acusa o portal
             tipo, texto = "m", "Em conferência"
         orgao = "p" if base["orgao"] == "prefeitura" else "c"
-        # por tema: [publica, emDia, formato, completo, índice do tema, "tce" quando a folha vem do Tribunal]
+        # por tema: [publica, emDia, formato, completo, índice do tema, "tce" quando a folha vem do Tribunal, fatos]
         notas_tema = None
         if n:
             comp = [_int(n.get(c)) for c in COMPONENTES]
-            notas_tema = [*comp, indice(comp), "tce" if n.get("fonte") == "tce" else ""]
+            notas_tema = [*comp, indice(comp), "tce" if n.get("fonte") == "tce" else "", fatos(n)]
         temas = [notas_tema]
         geral = indice([t[4] for t in temas if t])
+        tipos_barreira = sorted(t.strip() for t in (m or {}).get("barreira", "").split(";") if t.strip()) \
+            if m and m.get("mostrar") == "sim" else []
         linhas.append([base["uf"], base["municipio"], _int(base.get("ibge")), orgao, portal(por_chave.get(k)), geral,
-                       tipo, texto, temas])
+                       tipo, texto, temas, letra(geral, tipos_barreira), ";".join(tipos_barreira)])
         cont["com_folha" if n else "em_conferencia" if texto == "Em conferência" else (m.get("marca") or "outro")] += 1
         if m and m.get("mostrar") == "sim" and m.get("barreira"):
             cont["com_barreira"] += 1
@@ -127,10 +161,12 @@ def montar() -> dict:
         "resumo": {**dict(cont), "orgaos_no_pais": len(orgaos), "com_indice": sum(l[5] is not None for l in linhas), "barreiras": dict(barreiras.most_common()),
                    "pntp": dict(pntp)},
         "indice": indice([l[5] for l in linhas]),
+        "letras": {l: sum(x[9].rstrip(MENOS) == l for x in linhas) for _, l in LETRAS},
         "temas": TEMAS,
         # uf: [órgãos no mapa, órgãos que entregaram a folha, índice médio dos que entregaram]
         "ufs": dict(sorted(ufs.items())),
-        "colunas": ["uf", "municipio", "ibge", "orgao", "portal", "indice", "aviso", "texto", "temas"],
+        "colunas": ["uf", "municipio", "ibge", "orgao", "portal", "indice", "aviso", "texto", "temas", "letra",
+                    "barreiras"],
         "orgaos": linhas,
     }
 

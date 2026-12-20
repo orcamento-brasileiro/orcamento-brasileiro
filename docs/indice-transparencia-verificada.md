@@ -315,7 +315,14 @@ de 5 casos não aparece. Nunca CPF.
    20/12/2026, depois de ver a página: um índice de 0 a 100 por órgão, a média simples das quatro notas** (das três
    quando a folha vem do Tribunal de Contas e não há nota de formato). As quatro notas continuam à vista. O índice da
    cidade é a média da Prefeitura e da Câmara que têm nota; o do estado e o do país, a média dos órgãos com nota.
-   Órgão sem folha fica sem índice (não zero), com o aviso do motivo. A barreira continua fora da conta.
+   Órgão sem folha fica sem índice (não zero), com o aviso do motivo. A barreira não tira pontos, mas marca a letra (item 8).
+8. **Letra no lugar do número (20/12/2026).** O que se mostra é uma categoria: A de 90 a 100 pontos, B de 75 a 89,
+   C de 50 a 74, D abaixo de 50 (os pontos ficam ao lado, menores). A barreira deixa de ficar fora da conta: qualquer
+   barreira (captcha, bloqueio de programas, login) põe o sinal de menos (A vira A−); pedir o CPF de quem consulta é
+   mais grave, porque obriga a pessoa a se identificar para ver um dado público, e também desce uma letra (A vira B−;
+   D com CPF fica D−). A cidade leva o sinal se a Prefeitura ou a Câmara põem barreira. Ao lado do aviso vai o trecho
+   da LAI (art. 8º, § 3º, III), sem escrevermos "ilegal". Com os dados de dezembro: A 4.520, B 3.076, C 1.383, D 443
+   (dos quais 366 com sinal). Regra em `letra()` de `indice_site.py` e `letraDe()` de `site/src/lib/transparencia-verificada.ts`.
 6. **Temas (20/12/2026).** O índice é montado por tema, um por tipo de dado que tentamos tirar do portal. Hoje só existe
    "Folha dos políticos". A folha de todos os servidores, as licitações e os contratos entram como temas novos quando
    houver extrator para eles, cada um com as mesmas quatro notas; o índice do órgão passa a ser a média dos temas

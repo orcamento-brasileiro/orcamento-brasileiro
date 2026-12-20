@@ -70,6 +70,31 @@ class TestIndice(unittest.TestCase):
         self.assertEqual(indice_site.portal(None), "")
 
 
+class TestFatos(unittest.TestCase):
+    def test_ultimo_mes_e_colunas(self):
+        n = dict(meses_com_valor="10", mes_coleta="2026-12", atraso_meses="1", formato="api", faltam="lotacao; vinculo",
+                 itens_conferidos="5")
+        self.assertEqual(indice_site.fatos(n), [10, "2026-11", "api", "lotacao;vinculo", 5])
+        # atraso que volta o ano
+        self.assertEqual(indice_site._mes_antes("2026-02", 3), "2025-11")
+        self.assertEqual(indice_site._mes_antes("2026-12", None), "")
+
+
+class TestLetra(unittest.TestCase):
+    def test_faixas(self):
+        self.assertEqual([indice_site.letra(v, []) for v in (100, 90, 89, 75, 74, 50, 49, 0)],
+                         ["A", "A", "B", "B", "C", "C", "D", "D"])
+        self.assertEqual(indice_site.letra(None, ["cpf"]), "")
+
+    def test_barreira_poe_menos_e_cpf_desce_uma_letra(self):
+        self.assertEqual(indice_site.letra(95, ["captcha"]), "A−")
+        self.assertEqual(indice_site.letra(95, ["anti-robo", "login"]), "A−")
+        self.assertEqual(indice_site.letra(95, ["cpf"]), "B−")
+        self.assertEqual(indice_site.letra(60, ["captcha", "cpf"]), "D−")
+        # D já é a última: com CPF continua D, com o sinal
+        self.assertEqual(indice_site.letra(30, ["cpf"]), "D−")
+
+
 class TestMontar(unittest.TestCase):
     def montar(self, orgaos, notas, marcas):
         with tempfile.TemporaryDirectory() as d:
@@ -92,11 +117,13 @@ class TestMontar(unittest.TestCase):
         linhas = {(l[1], l[3]): l for l in doc["orgaos"]}
         self.assertEqual(len(linhas), 5)
         self.assertEqual(linhas[("Beta", "p")][6:8], ["b", "Pede captcha"])
+        self.assertEqual(linhas[("Beta", "p")][10], "captcha")
+        self.assertEqual(linhas[("Alfa", "p")][9:11], ["B", ""])
         # sem folha e sem marca mostrada: aparece, sem nota e sem acusar o portal
         self.assertEqual(linhas[("Beta", "c")][5:9], [None, "m", "Em conferência", [None]])
         self.assertEqual(linhas[("Alfa", "p")][4], "https://portal.invalido/folha")
         self.assertEqual(linhas[("Alfa", "p")][5], 84)
-        self.assertEqual(linhas[("Alfa", "p")][8], [[100, 100, 85, 50, 84, ""]])
+        self.assertEqual(linhas[("Alfa", "p")][8], [[100, 100, 85, 50, 84, "", [None, "", "", "", None]]])
         gama = linhas[("Gama", "p")][8][0]
         self.assertEqual((gama[2], gama[5]), (None, "tce"))
         self.assertEqual(doc["temas"][0]["id"], "folha-politicos")

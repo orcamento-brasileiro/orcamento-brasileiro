@@ -40,6 +40,8 @@ from ..comum import Http, Linha, SemConsulta
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("outra:transparenciamunicipal.online",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): desafio da Cloudflare antes da página.
+BARREIRA = "anti-robo"
 EMPRESA = "transparenciamunicipal"
 
 # Órgãos em que o usuário liberou passar a Cloudflare num Google Chrome real (14/12/2026), um a um. Nos outros, o

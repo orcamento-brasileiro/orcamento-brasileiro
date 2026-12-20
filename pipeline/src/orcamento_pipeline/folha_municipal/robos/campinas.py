@@ -45,6 +45,8 @@ from ..comum import SemConsulta, mandato
 from ._mensal import Sessao, num, percorrer
 
 EMPRESAS = ("campinas",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): a Prefeitura pede nome, CPF e data de nascimento de quem consulta; a Câmara é aberta.
+BARREIRA = {"prefeitura": "cpf"}
 API = "https://transparencia.campinas.sp.leg.br/api/v1/recursos-humanos/remuneracao-de-servidores/"
 FONTE_CAMARA = "https://transparencia.campinas.sp.leg.br/recursos-humanos/remuneracao-de-servidores/"
 PREFEITURA = "https://remuneracoes-pmc.campinas.sp.gov.br/publico"

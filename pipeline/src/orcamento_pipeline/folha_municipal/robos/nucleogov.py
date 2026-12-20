@@ -45,7 +45,7 @@ import threading
 from datetime import date
 from urllib.parse import quote, urljoin, urlsplit
 
-from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato
+from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato, ver_colunas
 from .megasoft import PAGINA, _antes, achar_por_nome, eleito, ler_folha, montar
 from .megasoft import Megasoft as MegasoftDireto  # noqa: F401  (nome antigo, usado nos testes)
 
@@ -158,6 +158,7 @@ def _coletar_supabase(orgao: dict, meses: int, sb: tuple[str, str], http: Http) 
             for r in _get_json(url, http, cab, f"Supabase cached_items {ano}-{mes:02d}"):
                 p = r.get("payload") or {}
                 p = p.get("_normalized") or p.get("_raw") or p
+                ver_colunas(p)
                 cargo = (p.get("cargo") or "").strip()
                 if mandato(cargo) not in do_orgao:
                     continue

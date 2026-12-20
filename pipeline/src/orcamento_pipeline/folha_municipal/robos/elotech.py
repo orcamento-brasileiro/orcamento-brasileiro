@@ -26,7 +26,7 @@ import urllib.parse
 from collections import defaultdict
 from datetime import date
 
-from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato
+from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato, ver_colunas
 
 EMPRESAS = ("elotech",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 TIPO = {"prefeitura": "E", "camara": "L"}
@@ -151,6 +151,7 @@ def por_mes(financeiros: list[dict]) -> dict[tuple[int, int], tuple[float, float
             k = (int(f["anoCompetencia"]), int(f["mesCompetencia"]))
         except (KeyError, TypeError, ValueError):
             continue
+        ver_colunas(f)   # uma linha por folha do mês (normal, 13º, férias...)
         if not 1 <= k[1] <= 12 or FORA.search(f.get("descricaoTipoFolha") or ""):
             continue
         soma[k][0] += _num(f.get("vencimentos"))
@@ -187,6 +188,7 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
                 if mandato_do_cargo(s.get("descricaoCargo"), orgao["orgao"]) in aceitos:
                     pessoas[(s.get("matricula"), s.get("vinculo"), s.get("entidade"))] = s
         for s in pessoas.values():
+            ver_colunas(s, completo=True)
             achou_eleito = True
             cargos.add((s.get("descricaoCargo") or "").strip())
             d = e.detalhe(entidade, ano, s) or {}

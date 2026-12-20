@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import time
 from collections import Counter
 from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime, timezone
 
-from . import comum, elotech_servidores, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, pendentes, publicar, robos
+from . import comum, elotech_servidores, indice_site, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, marcas, notas, pendentes, publicar, robos
 from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
                     ler_csv, ler_estado)
 
@@ -63,6 +64,11 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
         ipm_brightdata.coletar_lote(orgaos, meses, paralelo, robo.coletar)
         return
     novas, refeitos = [], set()
+    versao = comum.versao_do_codigo()
+    try:
+        comum.limpar_evidencias()   # evidência de falha fica 90 dias
+    except OSError as x:
+        print(f"  (evidências antigas não apagadas: {x})", flush=True)
 
     def despejar():
         nonlocal novas, refeitos
@@ -71,16 +77,31 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             novas, refeitos = [], set()
 
     def um(o):
+        inicio, t0 = datetime.now(timezone.utc), time.monotonic()
+        comum.limpar_barreiras()
+        comum.limpar_colunas()
         try:
             linhas, resumo = robo.coletar(o, meses)
-            return o, linhas, resumo, None
+            falha = None
         except SemConsulta as e:
-            return o, [], {}, ("sem-consulta", str(e))
+            linhas, resumo, falha = [], {}, ("sem-consulta", str(e))
         except Exception as e:  # noqa: BLE001  (um portal quebrado não para os outros)
-            return o, [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+            linhas, resumo, falha = [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+        resumo = {**resumo, "colunas": comum.colunas_vistas(), "barreira": comum.juntar_barreiras(
+            comum.barreira_declarada(robo, o), comum.barreiras_vistas(), {resumo.get("barreira") or ""} - {""})}
+        duracao = time.monotonic() - t0
+        try:  # a evidência nunca derruba a coleta
+            com_valor = any(x.bruto or x.liquido for x in linhas)
+            if falha or resumo["barreira"] or not com_valor:
+                resumo["evidencia"] = comum.guardar_evidencia(nome, o, inicio.date().isoformat())
+            else:
+                resumo["evidencia"] = comum.hash_das_linhas(linhas)
+        except OSError as x:
+            resumo["evidencia"] = f"não guardada: {x}"[:200]
+        return o, linhas, resumo, falha, inicio, duracao
 
     with ThreadPoolExecutor(paralelo) as ex:
-        for i, (o, linhas, resumo, falha) in enumerate(ex.map(um, orgaos), 1):
+        for i, (o, linhas, resumo, falha, inicio, duracao) in enumerate(ex.map(um, orgaos), 1):
             k = chave_orgao(o["uf"], o["municipio"], o["orgao"])
             e = {"uf": o["uf"], "municipio": o["municipio"], "orgao": o["orgao"], "ibge": o["ibge"],
                  "empresa": o["empresa"], "link": o["link"], "atualizado_em": date.today().isoformat(),
@@ -91,6 +112,15 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             com_valor = any(x.bruto or x.liquido for x in linhas)
             e["situacao"] = falha[0] if falha else ("coletado" if com_valor else "sem-eleitos")
             est[k] = e
+            try:  # o registro da tentativa nunca derruba a coleta
+                comum.registrar_tentativa(nome, e | comum.resumo_das_linhas(linhas) | {
+                    "momento": inicio.isoformat(timespec="seconds"), "duracao_s": round(duracao, 1), "robo": nome,
+                    "versao": versao, "meses_pedidos": meses, "colunas": resumo["colunas"],
+                    "evidencia": resumo.get("evidencia", ""),
+                    # a barreira que o robô declara ou passou (cpf, login, captcha...) ou a que o erro descreve
+                    "bloqueio": resumo["barreira"] or pendentes.bloqueio(e)})
+            except OSError as x:
+                print(f"  (tentativa não registrada: {x})", flush=True)
             if not falha:
                 novas += linhas
                 refeitos.add(k)
@@ -167,6 +197,12 @@ def main() -> None:
     e = sub.add_parser("estado", help="situação dos órgãos")
     e.add_argument("--uf", nargs="*")
     sub.add_parser("pendentes", help="lista dos órgãos sem dado, com o motivo (pendentes.csv)")
+    sub.add_parser("marcas", help="marca de cada órgão sem folha e de cada portal com barreira (marcas.csv)")
+    nt = sub.add_parser("notas", help="notas por componente do índice de transparência verificada (notas.csv)")
+    nt.add_argument("--politicos", default=str(comum.POLITICOS), help="a folha juntada (politicos.csv)")
+    sub.add_parser("indice-site", help="os dados da página /transparencia-verificada (notas e avisos por órgão)")
+    rv = sub.add_parser("revisitar-fora-do-ar", help="abre de novo os sites que não responderam e grava a tentativa")
+    rv.add_argument("--paralelo", type=int, default=4)
     pb = sub.add_parser("publicar", help="envia ao bucket público numa pasta nova e grava espelho.json")
     pb.add_argument("--sem-enviar", action="store_true", help="só monta os arquivos e o espelho.json, sem enviar")
     a = p.parse_args()
@@ -198,6 +234,14 @@ def main() -> None:
         estado(ufs)
     elif a.cmd == "pendentes":
         pendentes.main()
+    elif a.cmd == "marcas":
+        marcas.main()
+    elif a.cmd == "notas":
+        notas.main(["--politicos", a.politicos])
+    elif a.cmd == "indice-site":
+        indice_site.main()
+    elif a.cmd == "revisitar-fora-do-ar":
+        marcas.revisitar_fora_do_ar(a.paralelo)
     else:
         pendentes.main()
         publicar.main(enviar=not a.sem_enviar)

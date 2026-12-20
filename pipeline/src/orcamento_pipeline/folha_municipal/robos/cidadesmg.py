@@ -27,7 +27,7 @@ import time
 import urllib.parse
 from datetime import date
 
-from ..comum import UA, Http, Linha, SemConsulta, mandato
+from ..comum import UA, Http, Linha, SemConsulta, mandato, ver_colunas
 
 EMPRESAS = ("outra:cidadesmg.com.br",)
 CAMINHO_RH = "/portaltransparencia/publica/recursosHumanos/recursosHumanos.xhtml"
@@ -293,6 +293,7 @@ def coletar(orgao: dict, meses: int, http: Http | None = None, hoje: date | None
     hoje_txt = hoje.isoformat()
     for (ano, mes), rs in sorted(por_mes.items()):
         for r in rs:
+            ver_colunas(list(r), completo=True)   # as colunas da tabela
             cargo = _campo(r, r"cargo.*")
             m = mandato(cargo)
             if not m:

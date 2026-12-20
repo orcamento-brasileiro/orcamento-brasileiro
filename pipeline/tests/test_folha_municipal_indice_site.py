@@ -1,4 +1,4 @@
-"""Dados da página /transparencia-verificada: avisos, cobertura por estado e órgãos em conferência; sem rede.
+"""Dados da página /transparencia-verificada: índice, avisos, cobertura por estado, portal e órgãos em conferência.
 
     uv run -q python -m unittest tests.test_folha_municipal_indice_site
 """
@@ -23,8 +23,9 @@ def gravar(pasta: Path, nome: str, linhas: list[dict]) -> Path:
     return p
 
 
-def org(municipio, orgao, publica="True", exporta="True", uf="SP"):
-    return dict(ibge="3500001", uf=uf, municipio=municipio, orgao=orgao, publica=publica, exporta=exporta)
+def org(municipio, orgao, publica="True", exporta="True", uf="SP", link="https://portal.invalido/folha", site=""):
+    return dict(ibge="3500001", uf=uf, municipio=municipio, orgao=orgao, publica=publica, exporta=exporta, link=link,
+                site=site)
 
 
 def nota(municipio, orgao, uf="SP", fonte="orgao", formato="85"):
@@ -52,6 +53,23 @@ class TestAviso(unittest.TestCase):
         self.assertEqual(indice_site.aviso(m), ("m", "Fora do ar em 10/12 e 21/12"))
 
 
+class TestIndice(unittest.TestCase):
+    def test_media_das_notas_que_existem(self):
+        self.assertEqual(indice_site.indice([100, 100, 85, 50]), 84)
+        # folha do Tribunal de Contas: sem a nota de formato, a média das outras três
+        self.assertEqual(indice_site.indice([100, 75, None, 50]), 75)
+        self.assertIsNone(indice_site.indice([None, None, None, None]))
+
+    def test_portal_sem_parametros(self):
+        self.assertEqual(indice_site.portal({"link": "https://a.invalido/folha", "site": "https://a.invalido"}),
+                         "https://a.invalido/folha")
+        # link com matrícula ou token não serve para outra pessoa: vai o site do órgão
+        self.assertEqual(indice_site.portal({"link": "https://a.invalido/f?matricula=1&token=x",
+                                             "site": "https://a.invalido/"}), "https://a.invalido/")
+        self.assertEqual(indice_site.portal({"link": "https://a.invalido/f?token=x", "site": ""}), "https://a.invalido/f")
+        self.assertEqual(indice_site.portal(None), "")
+
+
 class TestMontar(unittest.TestCase):
     def montar(self, orgaos, notas, marcas):
         with tempfile.TemporaryDirectory() as d:
@@ -68,15 +86,20 @@ class TestMontar(unittest.TestCase):
             [nota("Alfa", "prefeitura"), nota("Alfa", "camara"), nota("Gama", "prefeitura", uf="RJ", fonte="tce", formato="")],
             [marca("Beta", "prefeitura", barreira="captcha"), marca("Beta", "camara", marca="nao-achamos", mostrar="nao")],
         )
-        self.assertEqual(doc["ufs"], {"RJ": [1, 1], "SP": [4, 2]})
+        # [órgãos, entregaram, índice médio]: as notas de teste (100, 100, 85, 50) dão 84; sem formato, 83
+        self.assertEqual(doc["ufs"], {"RJ": [1, 1, 83], "SP": [4, 2, 84]})
         self.assertEqual(doc["resumo"]["orgaos_no_pais"], 5)
         linhas = {(l[1], l[3]): l for l in doc["orgaos"]}
         self.assertEqual(len(linhas), 5)
-        self.assertEqual(linhas[("Beta", "p")][8:10], ["b", "Pede captcha"])
-        # sem folha e sem marca mostrada: aparece, sem acusar o portal
-        self.assertEqual(linhas[("Beta", "c")][4:10], [None, None, None, None, "m", "Em conferência"])
-        self.assertEqual(linhas[("Gama", "p")][10], "tce")
-        self.assertEqual(linhas[("Gama", "p")][6], None)
+        self.assertEqual(linhas[("Beta", "p")][6:8], ["b", "Pede captcha"])
+        # sem folha e sem marca mostrada: aparece, sem nota e sem acusar o portal
+        self.assertEqual(linhas[("Beta", "c")][5:9], [None, "m", "Em conferência", [None]])
+        self.assertEqual(linhas[("Alfa", "p")][4], "https://portal.invalido/folha")
+        self.assertEqual(linhas[("Alfa", "p")][5], 84)
+        self.assertEqual(linhas[("Alfa", "p")][8], [[100, 100, 85, 50, 84, ""]])
+        gama = linhas[("Gama", "p")][8][0]
+        self.assertEqual((gama[2], gama[5]), (None, "tce"))
+        self.assertEqual(doc["temas"][0]["id"], "folha-politicos")
         self.assertEqual(doc["resumo"]["em_conferencia"], 1)
         # o que disse ao PNTP × o que entregou
         p = doc["resumo"]["pntp"]

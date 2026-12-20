@@ -84,7 +84,7 @@ Ainda assim, mostram que declarar e entregar divergem bastante, nas duas direç�
 ### Unidade e ciclo
 
 - **Unidade:** o órgão (Prefeitura e Câmara em separado, como faz o PNTP). A página da cidade mostra os dois lado a
-  lado, sem média entre eles.
+  lado e, acima, o índice da cidade (a média dos dois; ver o item 1 de "O que decidir").
 - **Ciclo:** a coleta mensal (dia 10). Uma nota por componente, por órgão e por ciclo, com pelo menos **2 tentativas em dias diferentes**
   antes de dar falha como definitiva.
 
@@ -311,7 +311,18 @@ de 5 casos não aparece. Nunca CPF.
 
 ### O que decidir antes de construir
 
-1. ~~Pesos ou nota por componente?~~ **Decidido em 20/12/2026: nota por componente, sem número único.**
+1. ~~Pesos ou nota por componente?~~ Decidido em 20/12/2026: nota por componente, sem número único. **Revisto em
+   20/12/2026, depois de ver a página: um índice de 0 a 100 por órgão, a média simples das quatro notas** (das três
+   quando a folha vem do Tribunal de Contas e não há nota de formato). As quatro notas continuam à vista. O índice da
+   cidade é a média da Prefeitura e da Câmara que têm nota; o do estado e o do país, a média dos órgãos com nota.
+   Órgão sem folha fica sem índice (não zero), com o aviso do motivo. A barreira continua fora da conta.
+6. **Temas (20/12/2026).** O índice é montado por tema, um por tipo de dado que tentamos tirar do portal. Hoje só existe
+   "Folha dos políticos". A folha de todos os servidores, as licitações e os contratos entram como temas novos quando
+   houver extrator para eles, cada um com as mesmas quatro notas; o índice do órgão passa a ser a média dos temas
+   medidos. A página mostra só os temas já medidos, sem "em breve" (`TEMAS` em
+   `pipeline/src/orcamento_pipeline/folha_municipal/indice_site.py`).
+7. **Portal (20/12/2026).** Cada órgão leva o endereço do portal que achamos (o link da folha, ou o site do órgão
+   quando o link tem parâmetros como matrícula ou token), na lista, no mapa e na página da cidade.
 2. ~~Barreira vencida conta zero no formato?~~ **Decidido em 20/12/2026: a barreira vira marca à parte, com nome, e não entra na nota.**
 3. ~~Evidência bruta~~ **Decidido em 20/12/2026: só das falhas.** Quando a coleta falha ou bate numa barreira, guarda a
    página que o link do órgão mostrava naquela hora, por 90 dias, numa pasta privada. Das coletas que deram certo, só

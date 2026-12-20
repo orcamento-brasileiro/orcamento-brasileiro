@@ -1,4 +1,4 @@
-"""Os dados da página /transparencia-verificada: notas e avisos de cada Prefeitura e Câmara.
+"""Os dados da página /transparencia-verificada: o índice, as notas e os avisos de cada Prefeitura e Câmara.
 
     uv run folha-municipal indice-site
 
@@ -10,6 +10,7 @@ a partir desses três, que estão no git. Só agregados por órgão: nenhum nome
 from __future__ import annotations
 
 import json
+import statistics
 from collections import Counter
 from datetime import date
 
@@ -18,6 +19,12 @@ from .comum import ORGAOS, PASTA_REF, chave_orgao, ler_csv
 from .notas import NOTAS
 
 MARCAS = PASTA_REF / "marcas.csv"
+
+# O que medimos, um tema por tipo de dado que tentamos tirar do portal. Hoje só a folha dos políticos; a folha de
+# todos os servidores, as licitações e os contratos entram aqui quando houver robô para eles, cada um com as
+# mesmas quatro notas (publica todo mês, está em dia, dá para baixar, vem completo).
+TEMAS = [{"id": "folha-politicos", "nome": "Folha dos políticos", "pergunta": "O portal mostra quanto ganham os políticos?"}]
+COMPONENTES = ("disponibilidade", "atualidade", "nota_formato", "completude")
 SAIDA = RAIZ / "site" / "public" / "data" / "indicadores" / "transparencia-verificada.json"
 
 # o aviso curto da lista; a frase inteira vem de marcas.csv
@@ -45,6 +52,23 @@ def aviso(m: dict | None) -> tuple[str, str]:
     return ("m", curto) if curto else ("", "")
 
 
+def indice(valores: list[int | None]) -> int | None:
+    """A média das notas que existem (a de formato falta quando a folha vem do Tribunal de Contas); None sem nota."""
+    v = [x for x in valores if x is not None]
+    return round(statistics.fmean(v)) if v else None
+
+
+def portal(o: dict | None) -> str:
+    """O endereço do portal para quem lê: a página da folha que achamos, ou o site do órgão quando o link da folha
+    leva parâmetros (matrícula, token, sessão), que não servem para abrir no navegador de outra pessoa."""
+    if not o:
+        return ""
+    link, site = (o.get("link") or "").strip(), (o.get("site") or "").strip()
+    if link.startswith("http") and "?" not in link:
+        return link
+    return site if site.startswith("http") else link.split("?")[0] if link.startswith("http") else ""
+
+
 def montar() -> dict:
     notas = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_csv(NOTAS)}
     marcas = {chave_orgao(r["uf"], r["municipio"], r["orgao"]): r for r in ler_csv(MARCAS)}
@@ -59,9 +83,15 @@ def montar() -> dict:
             # sem folha e sem marca mostrada: a falha pode ser do nosso programa, então não acusa o portal
             tipo, texto = "m", "Em conferência"
         orgao = "p" if base["orgao"] == "prefeitura" else "c"
-        notas_org = [_int(n.get(c)) if n else None for c in ("disponibilidade", "atualidade", "nota_formato", "completude")]
-        extra = "tce" if n and n.get("fonte") == "tce" else ""
-        linhas.append([base["uf"], base["municipio"], _int(base.get("ibge")), orgao, *notas_org, tipo, texto, extra])
+        # por tema: [publica, emDia, formato, completo, índice do tema, "tce" quando a folha vem do Tribunal]
+        notas_tema = None
+        if n:
+            comp = [_int(n.get(c)) for c in COMPONENTES]
+            notas_tema = [*comp, indice(comp), "tce" if n.get("fonte") == "tce" else ""]
+        temas = [notas_tema]
+        geral = indice([t[4] for t in temas if t])
+        linhas.append([base["uf"], base["municipio"], _int(base.get("ibge")), orgao, portal(por_chave.get(k)), geral,
+                       tipo, texto, temas])
         cont["com_folha" if n else "em_conferencia" if texto == "Em conferência" else (m.get("marca") or "outro")] += 1
         if m and m.get("mostrar") == "sim" and m.get("barreira"):
             cont["com_barreira"] += 1
@@ -70,10 +100,14 @@ def montar() -> dict:
     # o que o órgão disse ao PNTP × o que entregou (só os avisos que vão ao site contam como "não entregou")
     pntp = Counter()
     # cobertura: dos órgãos do mapa (todas as Prefeituras e Câmaras), quantos entregaram a folha, por estado
-    ufs: dict[str, list[int]] = {}
+    ufs: dict[str, list] = {}
+    por_uf: dict[str, list[int]] = {}
+    for l in linhas:
+        if l[5] is not None:
+            por_uf.setdefault(l[0], []).append(l[5])
     for o in orgaos:
         k = chave_orgao(o["uf"], o["municipio"], o["orgao"])
-        u = ufs.setdefault(o["uf"], [0, 0])
+        u = ufs.setdefault(o["uf"], [0, 0, None])
         u[0] += 1
         u[1] += k in notas
         diz = {("True", "True"): "publica_exporta", ("True", "False"): "publica",
@@ -85,15 +119,18 @@ def montar() -> dict:
             pntp[f"{diz}_entregou"] += 1
         elif marcas.get(k, {}).get("mostrar") == "sim":
             pntp[f"{diz}_aviso"] += 1
+    for uf, u in ufs.items():
+        u[2] = indice(por_uf.get(uf, []))
     return {
         "gerado": date.today().isoformat(),
         "mesColeta": max((r.get("mes_coleta") or "" for r in notas.values()), default=""),
-        "resumo": {**dict(cont), "orgaos_no_pais": len(orgaos), "barreiras": dict(barreiras.most_common()),
+        "resumo": {**dict(cont), "orgaos_no_pais": len(orgaos), "com_indice": sum(l[5] is not None for l in linhas), "barreiras": dict(barreiras.most_common()),
                    "pntp": dict(pntp)},
-        # uf: [órgãos no mapa, órgãos que entregaram a folha]
+        "indice": indice([l[5] for l in linhas]),
+        "temas": TEMAS,
+        # uf: [órgãos no mapa, órgãos que entregaram a folha, índice médio dos que entregaram]
         "ufs": dict(sorted(ufs.items())),
-        "colunas": ["uf", "municipio", "ibge", "orgao", "publica", "emDia", "formato", "completo", "aviso", "texto",
-                    "extra"],
+        "colunas": ["uf", "municipio", "ibge", "orgao", "portal", "indice", "aviso", "texto", "temas"],
         "orgaos": linhas,
     }
 

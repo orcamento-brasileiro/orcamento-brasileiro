@@ -175,6 +175,35 @@ portal existe e só ainda não o encontramos.
 - `nao-achamos` é pequeno hoje porque as correções à mão (`correcoes.csv`) acharam o link de quase todos os órgãos que o
   PNTP deixou sem.
 
+**Implementado (20/12/2026):** `uv run folha-municipal marcas` grava `pipeline/referencia/folha-municipal/marcas.csv`,
+uma linha por órgão sem folha e por órgão coletado atrás de barreira (`marca`, `barreira`, `mostrar`, `frase`, `datas`,
+`motivo`). `mostrar = nao` segura o que ainda não pode ir ao site:
+- `a-confirmar`: falha da coleta que pode ser nossa, ou portal fora do ar num dia só. É interna;
+- `sem-folha-mensal`: só vai ao site depois de uma busca à mão, anotada em `buscas-a-mao.csv`
+  (`ibge, orgao, data, achou, link, nota`).
+
+Além das situações acima, o texto do erro separa os `sem-consulta` em três grupos:
+- o robô não achou a página (código do portal não achado, link sem código): `nao-achamos`;
+- portal ainda sem robô: `nao-avaliado`;
+- o resto: `sem-folha-mensal`.
+
+`uv run folha-municipal revisitar-fora-do-ar` abre de novo o link de cada órgão que não respondeu. É uma chamada por
+órgão, sem robô, e a tentativa vai para `tentativas/visita.csv`. Rodado em dias diferentes, confirma `fora-do-ar` ou
+tira o órgão dela.
+
+Primeira revisita (20/12/2026, do Mac, IP do Brasil), 368 órgãos:
+- 172 não responderam e esperam o 2º dia;
+- 68 dos 165 que o mapa viu fora do ar responderam: viraram `nao-avaliado` (o site está no ar, falta robô);
+- 117 que tinham dado erro na coleta responderam: repetir a coleta.
+
+Marcas em 20/12/2026: 361 `a-confirmar`, 873 `sem-folha-mensal` (à espera da busca à mão), 224 `barreira`,
+134 `nao-avaliado`, 119 `nao-achamos`, 108 `sem-eleitos`, e 364 coletados atrás de barreira (quase todos IPM, captcha).
+Ainda não há nenhum `fora-do-ar`: a marca pede o 2º dia.
+
+Para a marca ver os 2 dias, o histórico de tentativas tem de ficar no mesmo lugar entre uma rodada e outra. Hoje ele
+está na pasta de dados do checkout principal do Mac; a rotina mensal roda na máquina de casa, com pasta própria. Juntar
+os dois (ou publicar o histórico) é a decisão 4 abaixo.
+
 "Não existe" só pode aparecer quando o próprio órgão disser, por escrito, que não publica (resposta oficial, citada com a
 data). Mesmo assim, a frase é "a Câmara informou que não publica", na voz do órgão.
 

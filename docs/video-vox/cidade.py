@@ -845,6 +845,11 @@ def hashtags(nome, uf):
     return " ".join(tags + ["#suacidade", "#orcamentopublico", "#dinheiropublico", "#prefeitura", "#transparencia"])
 
 
+# Só no Instagram: quem comenta o nome de uma cidade num post recebe as contas dela por mensagem, na hora (o robô do
+# repositório privado instagram-dm, desde 19/12/2026). YouTube e TikTok não têm isso: a linha sai da legenda deles.
+LINHA_DM = "📩 Comenta o nome da sua cidade que a gente te manda as contas dela por mensagem, na hora."
+
+
 def legendas(pasta, d, F, tem):
     """legenda.txt (Instagram) e youtube.json (Short), como o agente espera: o texto é o mesmo que aparece no vídeo,
     frase a frase (a legenda de cada trecho, com os números escritos), mais o convite, as fontes, o mote e as tags."""
@@ -852,7 +857,7 @@ def legendas(pasta, d, F, tem):
     de_nome = ("do " if nome in DO else "de ") + nome
     txt = {f.id: " ".join(t[1] for t in f.trechos) for f in F}
     hs = hashtags(nome, d["uf"])
-    linhas = [f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}? 🏙️", ""]
+    linhas = [f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}? 🏙️", "", LINHA_DM, ""]
     for fid in ("b", "r", "c", "d", "e", "f", "g"):
         if fid in txt:
             linhas += [txt[fid], ""]
@@ -875,7 +880,7 @@ def legendas(pasta, d, F, tem):
     if len(legenda) > LEGENDA_MAX:
         raise SystemExit(f"legenda com {len(legenda)} caracteres; o Instagram aceita {LEGENDA_MAX}")
     (pasta / "legenda.txt").write_text(legenda + "\n")
-    desc = (legenda.replace("📍 Segue a página para ver os números da sua cidade.", "📍 Se inscreve no canal para ver os números da sua cidade.")
+    desc = (legenda.replace(LINHA_DM + "\n\n", "").replace("📍 Segue a página para ver os números da sua cidade.", "📍 Se inscreve no canal para ver os números da sua cidade.")
             .replace(hs, "#Shorts " + hs))
     (pasta / "youtube.json").write_text(json.dumps({
         "titulo": f"Para onde foi o dinheiro da prefeitura {de_nome} em {ano}?"[:100], "descricao": desc,

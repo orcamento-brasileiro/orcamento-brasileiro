@@ -98,9 +98,43 @@ precisa defender uma escolha de pesos.
 |---|---|---|
 | **Disponibilidade** | extraiu folha com valor? quantos dos últimos 12 meses vieram com valor (n/12) | sim (eleitos) |
 | **Atualidade** | atraso = mês da tentativa − último mês com valor. 0–1 mês = 100; 2 = 75; 3 = 50; 4–6 = 25; mais = 0 | sim |
-| **Formato** | API ou CSV/planilha aberta = 100; tabela HTML = 75; PDF com texto = 50; PDF digitalizado = 25. Só o formato do dado; a barreira vai na marca abaixo | precisa de `formatos.csv` (robô → formato) |
-| **Completude** | presença no portal de: cargo, bruto, líquido, lotação, tipo de vínculo, 13º/férias/indenizações em separado, série de 12 meses ou mais. Basta saber se a coluna existe, sem guardar o valor | parcial: cargo, bruto, líquido e série já dão; os outros pedem mudança nos robôs |
+| **Formato** | dados abertos (API documentada ou arquivo para baixar: CSV, planilha) = 100; API que a página usa sem oferecer nem documentar = 85; tabela na página = 75; PDF com texto = 50; PDF digitalizado = 25. Só o formato do dado; a barreira vai na marca abaixo | sim, por `formatos.csv` (um formato por robô) |
+| **Completude** | presença no portal de: cargo, bruto, líquido, lotação, tipo de vínculo, 13º/férias/indenizações em separado, série de 12 meses ou mais. Basta saber se a coluna existe, sem guardar o valor | parcial: bruto e líquido medidos na folha; lotação, vínculo e 13º/férias à parte declarados por robô em `formatos.csv`, onde o robô os mostra |
 | **Consistência** | as conferências do `qualidade.py` que apontam erro do portal (folha de outra cidade, valor fora de escala, mês no futuro, líquido maior que bruto); onde há folha inteira, soma bruta ÷ "Vencimentos e vantagens" do RGF anexo 1, e vínculos ÷ RAIS | parcial: os eleitos já dão; RGF e RAIS só no subconjunto com folha inteira, como **selo** à parte até cobrir o país |
+
+### Notas calculadas (20/12/2026)
+
+`uv run folha-municipal notas --politicos <politicos.csv>` grava `pipeline/referencia/folha-municipal/notas.csv`:
+uma linha por órgão que entregou folha, com as quatro notas que já dá para calcular. Só agregados por órgão.
+
+- **Disponibilidade:** meses com valor nos 12 meses antes do mês da coleta.
+- **Atualidade:** atraso entre o mês da coleta e o último mês com valor, nos degraus da tabela acima.
+- **Formato:** vem de `formatos.csv`, um formato por robô, porque o formato é do sistema da empresa e não do órgão.
+  - 72 robôs foram revisados à mão, lendo o cabeçalho e o código. São os 40 maiores e os que dependem de outros.
+    Cobrem 70% dos órgãos com nota de formato. Os outros 272 têm o formato dado por regra sobre o código, com
+    `revisado = nao`.
+  - Robô com duas versões de portal ganha a menor das duas.
+  - Robô que só aponta para o sistema de outra empresa (CR2, Ingá Digital...) fica `varia`, sem nota.
+  - É o formato **que o robô conseguiu ler**, um piso: o portal pode ter um botão de exportar que o robô não usa.
+- **Completude:** fração dos itens conferidos que vêm com a folha.
+  - Bruto e líquido são medidos na folha de cada órgão. Contam quando aparecem em pelo menos metade das linhas.
+  - Lotação, vínculo e 13º/férias à parte vêm de `formatos.csv`, só onde o cabeçalho do robô lista as colunas.
+  - `itens_conferidos` diz quantos dos 5 entraram. Em 45% dos órgãos são só 2 (bruto e líquido), e aí 100 quer dizer
+    apenas "vem bruto e líquido".
+- **Folha que veio do TCE** (Sagres na PB, TCE-CE, TCE-MA, TCE-ES) não dá nota de formato ao órgão: o portal do órgão
+  não foi medido.
+
+Primeira rodada, com a folha publicada em 15/12/2026, em 9.432 órgãos:
+
+| Nota | Órgãos | Mediana | Distribuição |
+|---|---:|---:|---|
+| Disponibilidade | 9.320 | 92 | 100: 4.358; 92: 2.320; 83: 749; o resto abaixo |
+| Atualidade | 9.251 | 100 | 100: 5.732; 75: 2.115; 50: 471; 25: 419; 0: 514 |
+| Formato | 8.771 | 85 | aberto (100): 757; API (85): 3.792; tabela (75): 3.970; PDF (50): 252 |
+| Completude | 9.320 | 100 | 100: 7.136; 50: 667; 80: 481; 67: 433 |
+
+A completude ainda separa pouco: só os robôs revisados declaram as colunas. Para ela valer, os robôs precisam dizer, a
+cada coleta, que colunas o portal mostrou (como já fazem com a barreira). É o próximo passo dela.
 
 ### Marca de barreira (à parte das notas)
 

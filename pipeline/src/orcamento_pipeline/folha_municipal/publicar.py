@@ -6,7 +6,8 @@ publicar duas vezes os mesmos dados dá a mesma pasta. O endereço da versão at
 pipeline/referencia/folha-municipal/espelho.json (commitar junto).
 
 Vai para o bucket: politicos.csv (os eleitos, mês a mês), orgaos.csv (o mapa), estado.csv (a situação de cada
-órgão), pendentes.csv (os que faltam e por quê) e LEIA-ME.md. Além disso, a pasta politicos/ (os brutos de cada robô)
+órgão), pendentes.csv (os que faltam e por quê), tentativas.csv (cada tentativa de coleta, a evidência do índice de
+transparência verificada) e LEIA-ME.md. Além disso, a pasta politicos/ (os brutos de cada robô)
 vai para .../por-robo/, sem versão e com --compare-versions size, para não reenviar ~127 MB a cada publicação.
 Nada de servidor que não seja eleito; nada de CPF.
 """
@@ -15,14 +16,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
 from datetime import date
 from pathlib import Path
 
-from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_ESTADO, PASTA_POLITICOS, PENDENTES,
-                    POLITICOS, gravar_csv, ler_csv, ler_estado)
+from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_DADOS, PASTA_ESTADO, PASTA_POLITICOS,
+                    PENDENTES, POLITICOS, gravar_csv, ler_csv, ler_estado)
 
 BUCKET = "orcamento-brasileiro-dados"
 PREFIXO = "folha-municipal"
@@ -42,6 +44,11 @@ Código: pipeline/src/orcamento_pipeline/folha_municipal/ no repositório orcame
 - por-robo/<robô>.csv: os brutos de cada robô (mesmo formato do politicos.csv), guardados à parte; inclui as linhas
   sem nome e sem valor e as linhas repetidas (iguais campo a campo a outra, quando o portal lista o mês duas
   vezes), que ficam fora do politicos.csv.
+- tentativas.csv: cada tentativa de coleta, de todas as rodadas, uma linha por órgão: momento (UTC), robo, versao do
+  código, situacao, bloqueio (cpf, login, captcha, anti-robo, token), meses e linhas que vieram, colunas que o portal
+  mostrou (lotação, vínculo, 13º/férias à parte), motivo da falha e o hash da evidência (da página do link, quando a
+  coleta falhou; das linhas coletadas, quando deu certo). É de onde saem as notas e as marcas do índice de
+  transparência verificada. Sem nome de pessoa.
 
 Os valores são os que o portal mostra. Bruto pode incluir 13º, férias e atrasados no mês em que foram pagos.
 Nome, cargo e remuneração de agentes públicos são públicos (Lei 12.527/2011, art. 8º; STF, ARE 652.777).
@@ -104,9 +111,40 @@ def juntar() -> None:
     print(f"politicos.csv: {len(linhas)} linhas; estado.csv: {len(est)} órgãos")
 
 
+TENTATIVAS = PASTA_DADOS / "tentativas.csv"
+CAMPOS_TENTATIVAS_PUBLICAS = ["momento", "robo", "versao", "uf", "municipio", "orgao", "ibge", "empresa", "situacao",
+                              "bloqueio", "meses_pedidos", "meses_com_valor", "primeiro_mes_dados", "ultimo_mes_dados",
+                              "linhas", "com_bruto", "com_liquido", "colunas", "motivo", "evidencia"]
+
+
+def tentativa_publica(t: dict) -> dict:
+    """A linha que vai para o bucket: sem o caminho da evidência (a página fica privada) e sem parâmetros de URL,
+    que às vezes levam token de sessão."""
+    motivo = re.sub(r"(https?://[^\s?#]+)[?#]\S*", r"\1?…", t.get("erro") or "")
+    motivo = re.sub(r"\d{3}\.\d{3}\.\d{3}-\d{2}", "[cpf]", motivo)
+    ev = (t.get("evidencia") or "").split()
+    if ev and ev[0].startswith("sha256:"):       # "sha256:<hash> http <status> <caminho privado>"
+        evidencia = " ".join(ev[:3])
+    elif ev and ev[0].startswith("linhas:"):     # o hash das linhas coletadas
+        evidencia = ev[0]
+    else:
+        evidencia = "sem resposta" if ev[:2] == ["sem", "resposta:"] else ""
+    return {**{c: t.get(c, "") for c in CAMPOS_TENTATIVAS_PUBLICAS}, "motivo": motivo, "evidencia": evidencia}
+
+
+def juntar_tentativas() -> int:
+    """tentativas/<robô>.csv → tentativas.csv (todas as rodadas, da mais antiga para a mais nova)."""
+    linhas = [tentativa_publica(t) for f in sorted((PASTA_DADOS / "tentativas").glob("*.csv")) for t in ler_csv(f)]
+    linhas.sort(key=lambda r: (r["momento"], r["uf"], r["municipio"], r["orgao"]))
+    gravar_csv(TENTATIVAS, linhas, CAMPOS_TENTATIVAS_PUBLICAS)
+    print(f"tentativas.csv: {len(linhas)} tentativas")
+    return len(linhas)
+
+
 def main(enviar: bool = True) -> dict:
     juntar()
-    arquivos = [POLITICOS, ORGAOS, ESTADO_JUNTO, PENDENTES]
+    juntar_tentativas()
+    arquivos = [POLITICOS, ORGAOS, ESTADO_JUNTO, PENDENTES, TENTATIVAS]
     for a in arquivos:
         if not a.exists():
             raise SystemExit(f"falta {a}: rode mapa, coletar e pendentes antes")

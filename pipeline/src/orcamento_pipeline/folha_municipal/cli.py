@@ -65,6 +65,10 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
         return
     novas, refeitos = [], set()
     versao = comum.versao_do_codigo()
+    try:
+        comum.limpar_evidencias()   # evidência de falha fica 90 dias
+    except OSError as x:
+        print(f"  (evidências antigas não apagadas: {x})", flush=True)
 
     def despejar():
         nonlocal novas, refeitos
@@ -85,7 +89,16 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             linhas, resumo, falha = [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
         resumo = {**resumo, "colunas": comum.colunas_vistas(), "barreira": comum.juntar_barreiras(
             comum.barreira_declarada(robo, o), comum.barreiras_vistas(), {resumo.get("barreira") or ""} - {""})}
-        return o, linhas, resumo, falha, inicio, time.monotonic() - t0
+        duracao = time.monotonic() - t0
+        try:  # a evidência nunca derruba a coleta
+            com_valor = any(x.bruto or x.liquido for x in linhas)
+            if falha or resumo["barreira"] or not com_valor:
+                resumo["evidencia"] = comum.guardar_evidencia(nome, o, inicio.date().isoformat())
+            else:
+                resumo["evidencia"] = comum.hash_das_linhas(linhas)
+        except OSError as x:
+            resumo["evidencia"] = f"não guardada: {x}"[:200]
+        return o, linhas, resumo, falha, inicio, duracao
 
     with ThreadPoolExecutor(paralelo) as ex:
         for i, (o, linhas, resumo, falha, inicio, duracao) in enumerate(ex.map(um, orgaos), 1):
@@ -103,6 +116,7 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
                 comum.registrar_tentativa(nome, e | comum.resumo_das_linhas(linhas) | {
                     "momento": inicio.isoformat(timespec="seconds"), "duracao_s": round(duracao, 1), "robo": nome,
                     "versao": versao, "meses_pedidos": meses, "colunas": resumo["colunas"],
+                    "evidencia": resumo.get("evidencia", ""),
                     # a barreira que o robô declara ou passou (cpf, login, captcha...) ou a que o erro descreve
                     "bloqueio": resumo["barreira"] or pendentes.bloqueio(e)})
             except OSError as x:

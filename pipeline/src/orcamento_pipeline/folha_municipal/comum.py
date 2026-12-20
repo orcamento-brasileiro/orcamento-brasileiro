@@ -59,7 +59,7 @@ def estado_do_robo(robo: str) -> Path:
 CAMPOS_TENTATIVA = ["momento", "duracao_s", "robo", "versao", "uf", "municipio", "orgao", "ibge", "empresa", "link",
                     "situacao", "bloqueio", "consulta", "meses_pedidos", "ultimo_mes", "meses_com_valor",
                     "primeiro_mes_dados", "ultimo_mes_dados", "linhas", "com_bruto", "com_liquido", "cargos", "erro",
-                    "colunas"]
+                    "colunas", "evidencia"]
 
 
 def tentativas_do_robo(robo: str) -> Path:
@@ -169,6 +169,55 @@ def colunas_vistas() -> str:
     """"lotacao=sim; vinculo=nao" (só os itens que o robô anotou)."""
     vistas = getattr(_vistas, "colunas", {})
     return "; ".join(f"{i}={'sim' if vistas[i] else 'nao'}" for i in COLUNAS if i in vistas)
+
+
+# Evidência de cada tentativa (decisão de 20/12/2026, docs/indice-transparencia-verificada.md):
+# - falha ou barreira: a página que o link do órgão mostra na hora, em evidencias/<AAAA-MM-DD>/<robô>/, por 90 dias.
+#   A pasta é privada: o `publicar` não a envia.
+# - coleta que deu certo: só o hash das linhas coletadas (a folha já é publicada; guardar a página repetiria nomes).
+DIAS_EVIDENCIA = 90
+
+
+def pasta_evidencias() -> Path:
+    return PASTA_DADOS / "evidencias"
+
+
+def guardar_evidencia(robo: str, orgao: dict, dia: str) -> str:
+    """Abre o link do órgão uma vez e guarda a página. Devolve "sha256:<hash> <caminho>" ou "sem resposta: <erro>"."""
+    import hashlib
+
+    if os.environ.get("FOLHA_MUNICIPAL_SEM_EVIDENCIA") or not str(orgao.get("link", "")).startswith("http"):
+        return ""
+    try:
+        status, corpo = Http(pausa=0, tentativas=1, tempo=20).chamar(orgao["link"], cabecalhos={"Accept": "*/*"})
+    except Exception as e:  # noqa: BLE001  (o portal fora do ar também é evidência)
+        return f"sem resposta: {type(e).__name__}: {e}"[:200]
+    nome = re.sub(r"[^\w-]", "_", f"{orgao.get('ibge') or orgao.get('municipio')}-{orgao.get('orgao')}")
+    arq = pasta_evidencias() / dia / robo / f"{nome}.html"
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_bytes(corpo)
+    return f"sha256:{hashlib.sha256(corpo).hexdigest()} http {status} {arq.relative_to(PASTA_DADOS)}"
+
+
+def hash_das_linhas(linhas: list) -> str:
+    import hashlib
+
+    texto = "\n".join(sorted(f"{x.nome}|{x.cargo}|{x.competencia}|{x.bruto}|{x.liquido}" for x in linhas))
+    return f"linhas:sha256:{hashlib.sha256(texto.encode()).hexdigest()}"
+
+
+def limpar_evidencias(hoje=None) -> int:
+    """Apaga as pastas de evidência com mais de 90 dias (o prazo decidido). Devolve quantas apagou."""
+    import shutil
+    from datetime import date as _date, timedelta
+
+    limite = ((hoje or _date.today()) - timedelta(days=DIAS_EVIDENCIA)).isoformat()
+    apagadas = 0
+    for d in sorted(pasta_evidencias().glob("????-??-??")):
+        if d.is_dir() and d.name < limite:
+            shutil.rmtree(d)
+            apagadas += 1
+    return apagadas
 
 
 def resumo_das_linhas(linhas: list) -> dict:

@@ -313,9 +313,15 @@ de 5 casos não aparece. Nunca CPF.
 
 1. ~~Pesos ou nota por componente?~~ **Decidido em 20/12/2026: nota por componente, sem número único.**
 2. ~~Barreira vencida conta zero no formato?~~ **Decidido em 20/12/2026: a barreira vira marca à parte, com nome, e não entra na nota.**
-3. **Evidência bruta:** guardar a resposta e o print em bucket privado por 90 dias, ou só o hash?
-4. **Publicar o histórico de tentativas** junto com a folha (no bucket) ou deixá-lo só interno até haver contestação?
-5. **Nome do produto e lugar no site:** seção na página da cidade, página própria, ou os dois.
+3. ~~Evidência bruta~~ **Decidido em 20/12/2026: só das falhas.** Quando a coleta falha ou bate numa barreira, guarda a
+   página que o link do órgão mostrava naquela hora, por 90 dias, numa pasta privada. Das coletas que deram certo, só
+   o hash das linhas coletadas. A resposta de um portal que deu certo traz a folha com nomes e salários; a de uma
+   falha quase nunca.
+4. ~~Publicar o histórico de tentativas?~~ **Decidido em 20/12/2026: publicar no espelho a cada publicação**, sem
+   nome de pessoa e sem o caminho da evidência.
+5. ~~Lugar no site~~ **Decidido em 20/12/2026: os dois.** Na aba "A prefeitura" da página da cidade, as notas e marcas
+   da Prefeitura e da Câmara lado a lado. E uma página própria com o método, a lista de todos os órgãos e o "contestar".
+   Começa por um mock antes do código.
 
 ---
 
@@ -327,7 +333,25 @@ O arquivo só cresce: nada é sobrescrito, e o `estado/<robô>.csv` e o `politic
 Campos: `momento` (UTC), `duracao_s`, `robo`, `versao` (commit), `uf`, `municipio`, `orgao`, `ibge`, `empresa`,
 `link`, `situacao`, `bloqueio` (a barreira que o robô informou no resumo, ou, sem isso, a regra do `pendentes`), `consulta`, `meses_pedidos`, `ultimo_mes` (o que o robô
 disse), `meses_com_valor`, `primeiro_mes_dados` e `ultimo_mes_dados` (calculados das linhas), `linhas`, `com_bruto`,
-`com_liquido`, `cargos`, `erro`.
+`com_liquido`, `cargos`, `erro`, `colunas` (lotação, vínculo e 13º/férias à parte que o portal mostrou) e
+`evidencia`.
+
+**Evidência** (decisão 3):
+- **Coleta que falhou ou bateu numa barreira:** o `coletar` abre o link do órgão uma vez, com 20 segundos de prazo.
+  A página vai para `data/folha-municipal/evidencias/<AAAA-MM-DD>/<robô>/<ibge>-<órgão>.html`, e o campo guarda
+  `sha256:<hash> http <status> <caminho>`. Se o portal não responde, guarda `sem resposta: <erro>`.
+- **Coleta que deu certo:** só `linhas:sha256:<hash>`, o hash das linhas coletadas. Dá para conferir com a folha
+  publicada sem guardar a página, que traria nomes.
+- **Prazo:** pastas com mais de 90 dias são apagadas no começo de cada coleta.
+- **Pasta privada:** o `publicar` não envia a pasta de evidências.
+- **Desligar:** `FOLHA_MUNICIPAL_SEM_EVIDENCIA=1` desliga a visita ao link (para testes).
 
 Não muda: o caminho do IPM pela Bright Data, que tem o seu próprio `brightdata.csv`, nem os coletores de folha inteira.
-Por ora o arquivo não vai para o `publicar` (decisão 4 acima).
+O `publicar` junta as tentativas de todos os robôs em `tentativas.csv` e manda para o espelho com a folha
+(decisão 4). Na versão pública:
+- o erro vira `motivo`, sem os parâmetros das URLs (às vezes levam token de sessão) e com CPF trocado por "[cpf]";
+- a evidência fica só com o hash e o status, sem o caminho da página;
+- ficam de fora `link`, `consulta`, `cargos` e `duracao_s`.
+
+O arquivo leva o histórico inteiro e cresce a cada rodada: com cerca de 10 mil órgãos por mês, são uns 2 MB por
+mês. Se ficar grande, dá para publicar um arquivo por ano.

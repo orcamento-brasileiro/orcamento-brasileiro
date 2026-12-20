@@ -53,7 +53,9 @@ class TestTentativas(unittest.TestCase):
                         patch.object(comum, "PASTA_ESTADO", p / "estado"),
                         patch.object(cli.robos, "carregar", return_value={"falso": robo}),
                         patch.object(comum, "versao_do_codigo", return_value="abc1234"),
-                        patch.dict(ANOTAR, clear=True)]
+                        patch.dict(ANOTAR, clear=True),
+                        # a página do link não é pedida de verdade: devolve sempre a mesma
+                        patch.object(comum.Http, "chamar", return_value=(403, b"<html>Just a moment</html>"))]
         for x in self.patches:
             x.start()
 
@@ -136,6 +138,40 @@ class TestTentativas(unittest.TestCase):
         with arquivos[0].open(encoding="utf-8") as f:
             self.assertEqual(next(csv.reader(f)), comum.CAMPOS_ESTADO)
 
+
+
+class TestEvidencia(TestTentativas):
+    def test_falha_guarda_a_pagina_e_acerto_so_o_hash(self):
+        cli.coletar("falso", None, 3, 1, None)
+        t = {r["orgao"]: r for r in comum.ler_csv(comum.tentativas_do_robo("falso"))}
+        self.assertTrue(t["camara"]["evidencia"].startswith("linhas:sha256:"))
+        ev = t["prefeitura"]["evidencia"]
+        self.assertRegex(ev, r"^sha256:[0-9a-f]{64} http 403 evidencias/\d{4}-\d{2}-\d{2}/falso/3500002-prefeitura\.html$")
+        self.assertEqual((self.p / ev.split()[-1]).read_bytes(), b"<html>Just a moment</html>")
+        self.assertEqual(len(list((self.p / "evidencias").rglob("*.html"))), 1)   # nada da coleta que deu certo
+
+    def test_barreira_vencida_tambem_guarda_a_pagina(self):
+        ANOTAR["camara"] = ("captcha",)
+        cli.coletar("falso", None, 3, 1, None)
+        t = {r["orgao"]: r for r in comum.ler_csv(comum.tentativas_do_robo("falso"))}
+        self.assertTrue(t["camara"]["evidencia"].startswith("sha256:"))
+
+    def test_portal_que_nao_responde(self):
+        with patch.object(comum.Http, "chamar", side_effect=ConnectionError("timed out")):
+            ev = comum.guardar_evidencia("falso", ORGAOS[0], "2026-12-20")
+        self.assertEqual(ev, "sem resposta: ConnectionError: timed out")
+
+    def test_hash_nao_depende_da_ordem(self):
+        a, b = linha("2026-10", 1.0, 1.0), linha("2026-11", 2.0, None)
+        self.assertEqual(comum.hash_das_linhas([a, b]), comum.hash_das_linhas([b, a]))
+        self.assertNotEqual(comum.hash_das_linhas([a]), comum.hash_das_linhas([a, b]))
+
+    def test_apaga_so_o_que_passou_de_90_dias(self):
+        from datetime import date
+        for d in ("2026-09-20", "2026-09-21", "2026-12-01"):
+            (self.p / "evidencias" / d / "falso").mkdir(parents=True)
+        self.assertEqual(comum.limpar_evidencias(date(2026, 12, 20)), 1)
+        self.assertEqual(sorted(x.name for x in (self.p / "evidencias").iterdir()), ["2026-09-21", "2026-12-01"])
 
 
 class TestRobosDeclaram(unittest.TestCase):

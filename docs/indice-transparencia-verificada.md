@@ -85,20 +85,24 @@ Ainda assim, mostram que declarar e entregar divergem bastante, nas duas direç�
 
 - **Unidade:** o órgão (Prefeitura e Câmara em separado, como faz o PNTP). A página da cidade mostra os dois lado a
   lado, sem média entre eles.
-- **Ciclo:** a coleta mensal (dia 10). Uma nota por órgão por ciclo, com pelo menos **2 tentativas em dias diferentes**
+- **Ciclo:** a coleta mensal (dia 10). Uma nota por componente, por órgão e por ciclo, com pelo menos **2 tentativas em dias diferentes**
   antes de dar falha como definitiva.
 
 ### Componentes (todos medidos pela extração)
 
-| Componente | Peso sugerido | Como se mede | Já dá hoje? |
-|---|---:|---|---|
-| **Disponibilidade** | 30 | extraiu folha com valor? quantos dos últimos 12 meses vieram com valor (n/12) | sim (eleitos) |
-| **Atualidade** | 20 | atraso = mês da tentativa − último mês com valor. 0–1 mês = 100; 2 = 75; 3 = 50; 4–6 = 25; mais = 0 | sim |
-| **Formato e acesso** | 20 | API ou CSV/planilha aberta = 100; tabela HTML = 75; PDF com texto = 50; PDF digitalizado = 25; barreira (captcha, Turnstile/Cloudflare, login, CPF de quem consulta) = 0, **mesmo que o robô tenha passado** | precisa de `formatos.csv` (robô → formato) e de os robôs que resolvem captcha avisarem que resolveram |
-| **Completude** | 20 | presença no portal de: cargo, bruto, líquido, lotação, tipo de vínculo, 13º/férias/indenizações em separado, série de 12 meses ou mais. Basta saber se a coluna existe, sem guardar o valor | parcial: cargo, bruto, líquido e série já dão; os outros pedem mudança nos robôs |
-| **Consistência** | 10 | as conferências do `qualidade.py` que apontam erro do portal (folha de outra cidade, valor fora de escala, mês no futuro, líquido maior que bruto); onde há folha inteira, soma bruta ÷ "Vencimentos e vantagens" do RGF anexo 1, e vínculos ÷ RAIS | parcial: os eleitos já dão; RGF e RAIS só no subconjunto com folha inteira, como **selo** à parte até cobrir o país |
+**Sem número único** (decisão de 20/12/2026): cada componente tem a sua nota, de 0 a 100, e o site mostra as cinco lado a
+lado. Não há pesos nem média. Assim fica claro onde o portal falha ("entrega, mas com 4 meses de atraso"), e ninguém
+precisa defender uma escolha de pesos.
 
-**LAI fica fora da nota na primeira versão.** A regra do projeto é não mandar LAI a município pequeno, porque o
+| Componente | Como se mede | Já dá hoje? |
+|---|---|---|
+| **Disponibilidade** | extraiu folha com valor? quantos dos últimos 12 meses vieram com valor (n/12) | sim (eleitos) |
+| **Atualidade** | atraso = mês da tentativa − último mês com valor. 0–1 mês = 100; 2 = 75; 3 = 50; 4–6 = 25; mais = 0 | sim |
+| **Formato e acesso** | API ou CSV/planilha aberta = 100; tabela HTML = 75; PDF com texto = 50; PDF digitalizado = 25; barreira (captcha, Turnstile/Cloudflare, login, CPF de quem consulta) = 0, **mesmo que o robô tenha passado** | precisa de `formatos.csv` (robô → formato) e de os robôs que resolvem captcha avisarem que resolveram |
+| **Completude** | presença no portal de: cargo, bruto, líquido, lotação, tipo de vínculo, 13º/férias/indenizações em separado, série de 12 meses ou mais. Basta saber se a coluna existe, sem guardar o valor | parcial: cargo, bruto, líquido e série já dão; os outros pedem mudança nos robôs |
+| **Consistência** | as conferências do `qualidade.py` que apontam erro do portal (folha de outra cidade, valor fora de escala, mês no futuro, líquido maior que bruto); onde há folha inteira, soma bruta ÷ "Vencimentos e vantagens" do RGF anexo 1, e vínculos ÷ RAIS | parcial: os eleitos já dão; RGF e RAIS só no subconjunto com folha inteira, como **selo** à parte até cobrir o país |
+
+**LAI fica fora dos componentes na primeira versão.** A regra do projeto é não mandar LAI a município pequeno, porque o
 pedido revela quem pediu. Pedir LAI a 5.570 prefeituras para medir resposta seria fazer isso em massa. Se um dia entrar,
 que seja como indicador separado, com pedidos a Tribunais de Contas ou com dados de painéis públicos de LAI. A Escala
 Brasil Transparente da CGU já mediu a resposta a pedidos LAI.
@@ -131,7 +135,7 @@ não medir igual. Regras:
 - uma falha só conta contra o órgão quando (a) se repete em 2 tentativas, em dias diferentes, e (b) outro órgão do
   mesmo robô deu certo na mesma rodada. Se todos os órgãos do robô falham, o robô quebrou, e o portal não perde nada;
 - erro conhecido de robô (o `qualidade.md` achou 3 em 19 casos conferidos) é marcado e não pesa;
-- publicar a distribuição da nota por empresa: uma empresa inteira com nota baixa aponta para o produto dela, não para
+- publicar a distribuição de cada componente por empresa: uma empresa inteira com nota baixa aponta para o produto dela, não para
   cada prefeitura.
 
 **Evidência por tentativa.** Guardar de cada tentativa: data e hora, versão do código (commit), link, situação, erro,
@@ -142,7 +146,7 @@ não precisa ficar exposto de novo.
 
 **Contestação.** A página do órgão mostra as últimas tentativas (data, resultado, motivo em palavras simples) e um
 "contestar" (formulário ou e-mail). Cada contestação roda o robô de novo e uma conferência à mão em até 15 dias, e o
-resultado vai para `contestacoes.csv`. Se o erro foi do robô, ele é corrigido e a nota é refeita em todos os órgãos da
+resultado vai para `contestacoes.csv`. Se o erro foi do robô, ele é corrigido e as notas são refeitas em todos os órgãos da
 empresa.
 
 **LGPD.** O índice só tem números por órgão. As conferências por pessoa (TSE, teto, nomes repetidos) rodam na memória e
@@ -151,7 +155,7 @@ de 5 casos não aparece. Nunca CPF.
 
 ### O que decidir antes de construir
 
-1. **Pesos** (30/20/20/20/10) ou nota por componente, sem número único?
+1. ~~Pesos ou nota por componente?~~ **Decidido em 20/12/2026: nota por componente, sem número único.**
 2. **Barreira vencida conta zero no formato?** A proposta diz que sim.
 3. **Evidência bruta:** guardar a resposta e o print em bucket privado por 90 dias, ou só o hash?
 4. **Publicar o histórico de tentativas** junto com a folha (no bucket) ou deixá-lo só interno até haver contestação?

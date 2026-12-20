@@ -1,8 +1,10 @@
-"""Os dados da página /transparencia-verificada: o índice, as notas e os avisos de cada Prefeitura e Câmara.
+"""Os dados da página /transparencia-verificada: o índice, as notas e os avisos de cada Prefeitura e Câmara, e do
+Governo e da Assembleia de cada estado.
 
     uv run folha-municipal indice-site
 
-Lê notas.csv, marcas.csv e orgaos.csv (pipeline/referencia/folha-municipal, no git) e grava
+Lê notas.csv, marcas.csv e orgaos.csv (cidades) e notas-estados.csv e portais-estados.csv (estados; estados.py),
+todos em pipeline/referencia/folha-municipal, no git, e grava
 site/public/data/indicadores/transparencia-verificada.json. Não guarda cópia: a publicação diária refaz o arquivo
 a partir desses três, que estão no git. Só agregados por órgão: nenhum nome de pessoa.
 """
@@ -23,13 +25,21 @@ MARCAS = PASTA_REF / "marcas.csv"
 # O que medimos, um tema por tipo de dado que tentamos tirar do portal. Hoje só a folha dos políticos; a folha de
 # todos os servidores, as licitações e os contratos entram aqui quando houver robô para eles, cada um com as
 # mesmas quatro notas (publica todo mês, está em dia, dá para baixar, vem completo).
-TEMAS = [{"id": "folha-politicos", "nome": "Folha dos políticos", "pergunta": "O portal mostra quanto ganham os políticos?"}]
+TEMAS = [
+    {"id": "folha-politicos", "nome": "Folha dos políticos", "pergunta": "O portal mostra quanto ganham os políticos?"},
+    {"id": "folha-servidores", "nome": "Folha dos servidores", "pergunta": "O portal mostra quanto ganham os servidores?"},
+    {"id": "verba", "nome": "Verba dos deputados", "pergunta": "O portal mostra em que os deputados gastam a verba?"},
+]
+# Os temas de cada tipo de órgão, na ordem da coluna "temas" de cada linha. A folha da Assembleia entra aqui
+# quando houver robô para ela.
+TEMAS_DO_ORGAO = {"p": ["folha-politicos"], "c": ["folha-politicos"], "g": ["folha-servidores"], "a": ["verba"]}
 COMPONENTES = ("disponibilidade", "atualidade", "nota_formato", "completude")
 SAIDA = RAIZ / "site" / "public" / "data" / "indicadores" / "transparencia-verificada.json"
 
 # o aviso curto da lista; a frase inteira vem de marcas.csv
 BARREIRA_CURTA = {"cpf": "Pede CPF", "login": "Pede login", "captcha": "Pede captcha",
-                  "anti-robo": "Bloqueia programas", "token": "Pede chave de acesso"}
+                  "anti-robo": "Bloqueia programas", "token": "Pede chave de acesso",
+                  "robots": "Proíbe a leitura por programas"}
 MARCA_CURTA = {"fora-do-ar": "Fora do ar", "nao-achamos": "Ainda não achamos a folha",
                "sem-folha-mensal": "Sem folha mês a mês", "sem-eleitos": "A folha não traz os políticos",
                "nao-avaliado": "Ainda não avaliado"}
@@ -83,7 +93,7 @@ def _mes_antes(mes: str, atraso: int | None) -> str:
     return f"{total // 12}-{total % 12 + 1:02d}"
 
 
-def fatos(n: dict) -> list:
+def _fatos_cidade(n: dict) -> list:
     """O que está por trás das notas, para o site responder com palavras e não com número:
     [meses com valor nos últimos 12, último mês com valor (AAAA-MM), formato, colunas que faltam, itens conferidos]."""
     return [_int(n.get("meses_com_valor")), _mes_antes(n.get("mes_coleta", ""), _int(n.get("atraso_meses"))),
@@ -163,12 +173,46 @@ def montar() -> dict:
         "indice": indice([l[5] for l in linhas]),
         "letras": {l: sum(x[9].rstrip(MENOS) == l for x in linhas) for _, l in LETRAS},
         "temas": TEMAS,
+        "temasDoOrgao": TEMAS_DO_ORGAO,
+        # o Governo e a Assembleia de cada estado, na mesma forma de "orgaos"
+        "estados": estados(),
         # uf: [órgãos no mapa, órgãos que entregaram a folha, índice médio dos que entregaram]
         "ufs": dict(sorted(ufs.items())),
         "colunas": ["uf", "municipio", "ibge", "orgao", "portal", "indice", "aviso", "texto", "temas", "letra",
                     "barreiras"],
         "orgaos": linhas,
     }
+
+
+def fatos(n: dict) -> list:
+    """Os fatos da cidade; nos estados vem também quantos meses o robô leu (pode ser menos que 12)."""
+    return _fatos_cidade(n) + ([_int(n["meses_lidos"])] if n.get("meses_lidos") else [])
+
+
+def estados() -> list[list]:
+    """Uma linha por Governo e por Assembleia, na forma das linhas das cidades: [uf, uf (o site escreve o nome), None, "g"|"a", portal,
+    índice, aviso, texto, temas, letra, barreiras]. Sem nota e sem barreira: "Ainda não medimos" (sem robô)."""
+    from .estados import NOTAS_ESTADOS, ler_portais
+    notas = {(r["uf"], r["orgao"]): r for r in ler_csv(NOTAS_ESTADOS)} if NOTAS_ESTADOS.exists() else {}
+    linhas = []
+    for p in ler_portais():
+        n = notas.get((p["uf"], p["orgao"]))
+        tipos = [t.strip() for t in p["barreira"].split(";") if t.strip()]
+        tipo, texto = "", ""
+        if tipos:
+            tipo, texto = "b", " e ".join(BARREIRA_CURTA.get(t, t) for t in tipos)
+        elif p["marca"] == "nao-achamos":
+            tipo, texto = "m", "Ainda não achamos a verba" if p["tema"] == "verba" else "Ainda não achamos a folha"
+        elif not n:
+            tipo, texto = "m", "Ainda não medimos"
+        notas_tema = None
+        if n:
+            comp = [_int(n.get(c)) for c in COMPONENTES]
+            notas_tema = [*comp, indice(comp), "", fatos(n)]
+        geral = indice([notas_tema[4]] if notas_tema else [])
+        linhas.append([p["uf"], p["uf"], None, "g" if p["orgao"] == "governo" else "a",
+                       p["portal"], geral, tipo, texto, [notas_tema], letra(geral, sorted(tipos)), ";".join(sorted(tipos))])
+    return linhas
 
 
 def main() -> None:

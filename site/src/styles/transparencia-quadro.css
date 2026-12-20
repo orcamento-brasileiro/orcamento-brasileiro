@@ -33,3 +33,11 @@
   .tq-tabela thead td { width: 32%; }
   .tq-orgao { display: block; margin: 0 0 4px; font-size: 16px; }
 }
+.tq-tema { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--texto-3); }
+.tq-mais { display: flex; flex-direction: column; }
+.tq-mais-titulo { font-family: var(--serifa); font-size: 18px; padding: 4px 0 6px; color: var(--tinta); }
+.tq-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid #ded7c6; }
+.tq-item strong { display: block; font-size: 15px; line-height: 1.35; }
+.tq-quem { display: block; font-size: 13px; color: var(--texto-3); }
+.tq-item-resp { display: flex; gap: 6px; align-items: flex-start; }
+.tq-item p { grid-column: 1 / -1; margin: 0; font-size: 14px !important; line-height: 1.5; color: var(--texto-2); }

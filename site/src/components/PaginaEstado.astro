@@ -16,6 +16,7 @@ import DividaEstado from "./gasto/DividaEstado.astro";
 import PessoalResultado from "./gasto/PessoalResultado.astro";
 import PrevidenciaServidores from "./gasto/PrevidenciaServidores.astro";
 import SupersalariosEstado from "./gasto/SupersalariosEstado.astro";
+import TransparenciaEstado from "./gasto/TransparenciaEstado.astro";
 import IrMoradores from "./gasto/IrMoradores.astro";
 import SaiuVoltou from "./gasto/SaiuVoltou.astro";
 import EmendasResultado from "./gasto/EmendasResultado.astro";
@@ -56,7 +57,7 @@ const comAbas = aba !== "tudo";
 const urlEstado = `/estados/${e.uf.toLowerCase()}/`;
 const urlGoverno = `/estados/${e.uf.toLowerCase()}/governo/`;
 
-// Em que faixa da página "Quem publica onde gasta" o estado está.
+// Em que faixa da pesquisa "Quem publica onde gasta" (lib/quem-publica.ts) o estado está.
 const publica = estadoDe(e.uf);
 const quemMaiusculo = quem.charAt(0).toUpperCase() + quem.slice(1);
 
@@ -124,6 +125,7 @@ const P: Record<string, string> = {
   "pessoal": `Quanto ${gov} gasta com pessoal?`,
   "previdencia": "Quem paga a aposentadoria dos servidores?",
   "teto": "Quanto juízes e promotores ganham acima do teto?",
+  "transparencia": "O portal do governo e o da Assembleia mostram os dados?",
 };
 
 // Os grupos de cada aba: [id, título, a linha de baixo, assuntos]. Um grupo sem nenhum assunto some no navegador.
@@ -139,7 +141,7 @@ const GRUPOS_GOVERNO: Grupo[] = [
   ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${gov} gasta, e como compra`, ["areas", "com-o-que", "contratos", "precos"]],
   ["de-onde", "De onde vem o dinheiro", "Os impostos, o que vem da União e as emendas", ["receitas", "emendas"]],
   ["contas", "As contas fecham?", "A dívida, a nota do Tesouro e o ano em andamento", ["divida", "capag", "ano-atual"]],
-  ["servidores", "Servidores", "Quanto custa a folha, a aposentadoria e os salários acima do teto", ["pessoal", "previdencia", "teto"]],
+  ["servidores", "Servidores", "Quanto custa a folha, a aposentadoria e os salários acima do teto", ["pessoal", "previdencia", "teto", "transparencia"]],
 ];
 // As duas partes da página, na ordem em que aparecem (no DF, sem abas, o governo vem primeiro).
 const partes: [string, Grupo[]][] = ehDF
@@ -213,7 +215,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
             {ctx && publica && (
               <p class="quem-publica">
                 {quemMaiusculo} {faixaDe(publica.faixa).frase}{publica.noSite ? `, e o site mostra ${publica.faixa === "folha" ? "essa folha" : "esse gasto"} na página de cada cidade` : ""}.{" "}
-                <a href={`/quem-publica#${e.uf.toLowerCase()}`}>Quem publica onde gasta</a>
+                <a href="#transparencia">O portal mostra os dados?</a>
               </p>
             )}
           </div>
@@ -302,6 +304,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
               {id === "pessoal" && <Bloco id="pessoal" pergunta={P["pessoal"]} cartao><PessoalResultado ibge={e.ibge} quem={quem} ano={e.ano} grupo={grupoEstados} cartao /></Bloco>}
               {id === "previdencia" && <Bloco id="previdencia" pergunta={P["previdencia"]} cartao soPadrao="a aposentadoria dos servidores"><PrevidenciaServidores ibge={e.ibge} esfera="uf" quem={quem} grupo={grupoEstados} cartao /></Bloco>}
               {id === "teto" && <Bloco id="teto" pergunta={P["teto"]} cartao soPadrao="os salários acima do teto"><SupersalariosEstado uf={e.uf} ente={e} cartao /></Bloco>}
+              {id === "transparencia" && <Bloco id="transparencia" pergunta={P["transparencia"]} cartao soPadrao="se o portal mostra os dados"><TransparenciaEstado uf={e.uf} cartao /></Bloco>}
             </>
           ))}
         </div>

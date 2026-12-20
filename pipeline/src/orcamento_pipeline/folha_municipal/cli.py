@@ -9,7 +9,7 @@ from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
-from . import comum, elotech_servidores, indice_site, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, marcas, notas, pendentes, publicar, robos
+from . import comum, elotech_servidores, estados, indice_site, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, marcas, notas, pendentes, publicar, robos
 from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
                     ler_csv, ler_estado)
 
@@ -201,6 +201,7 @@ def main() -> None:
     nt = sub.add_parser("notas", help="notas por componente do índice de transparência verificada (notas.csv)")
     nt.add_argument("--politicos", default=str(comum.POLITICOS), help="a folha juntada (politicos.csv)")
     sub.add_parser("indice-site", help="os dados da página /transparencia-verificada (notas e avisos por órgão)")
+    sub.add_parser("notas-estados", help="notas do Governo e da Assembleia de cada estado (portais-estados.csv)")
     rv = sub.add_parser("revisitar-fora-do-ar", help="abre de novo os sites que não responderam e grava a tentativa")
     rv.add_argument("--paralelo", type=int, default=4)
     pb = sub.add_parser("publicar", help="envia ao bucket público numa pasta nova e grava espelho.json")
@@ -240,6 +241,8 @@ def main() -> None:
         notas.main(["--politicos", a.politicos])
     elif a.cmd == "indice-site":
         indice_site.main()
+    elif a.cmd == "notas-estados":
+        estados.main()
     elif a.cmd == "revisitar-fora-do-ar":
         marcas.revisitar_fora_do_ar(a.paralelo)
     else:

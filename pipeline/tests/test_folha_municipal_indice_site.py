@@ -101,7 +101,8 @@ class TestMontar(unittest.TestCase):
             pasta = Path(d)
             with mock.patch.object(indice_site, "ORGAOS", gravar(pasta, "orgaos.csv", orgaos)), \
                  mock.patch.object(indice_site, "NOTAS", gravar(pasta, "notas.csv", notas)), \
-                 mock.patch.object(indice_site, "MARCAS", gravar(pasta, "marcas.csv", marcas)):
+                 mock.patch.object(indice_site, "MARCAS", gravar(pasta, "marcas.csv", marcas)), \
+                 mock.patch.object(indice_site, "estados", lambda: []):
                 return indice_site.montar()
 
     def test_cobertura_e_todos_os_orgaos_na_lista(self):

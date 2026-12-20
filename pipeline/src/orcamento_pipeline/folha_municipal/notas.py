@@ -6,8 +6,9 @@ Uma linha por órgão que entregou folha (coletado ou sem-eleitos), com quatro n
 - disponibilidade: quantos dos 12 meses antes da coleta vieram com valor;
 - atualidade: o atraso entre o mês da coleta e o último mês com valor;
 - formato: como o portal entrega a folha (formatos.csv, um por robô);
-- completude: que informações vêm com a folha (bruto e líquido medidos; lotação, vínculo e 13º/férias à parte
-  declarados por robô em formatos.csv).
+- completude: que informações vêm com a folha. Bruto e líquido são medidos na folha; lotação, vínculo e 13º/férias à
+  parte vêm do que o robô viu na última coleta (coluna `colunas` das tentativas) ou, sem isso, do que formatos.csv
+  declara para o robô.
 Os órgãos sem folha não têm nota: têm marca (marcas.csv). A consistência ainda não entra.
 
 Só agregados por órgão: nenhum nome nem valor de pessoa sai daqui.
@@ -19,7 +20,7 @@ import argparse
 import csv
 from collections import Counter, defaultdict
 
-from . import comum, robos
+from . import comum, marcas, robos
 
 FORMATOS = comum.PASTA_REF / "formatos.csv"
 NOTAS = comum.PASTA_REF / "notas.csv"
@@ -37,7 +38,8 @@ FRASE_FORMATO = {
 ITENS = ["bruto", "liquido", "lotacao", "vinculo", "verbas_separadas"]
 CAMPOS = ["uf", "municipio", "ibge", "orgao", "empresa", "robo", "situacao", "mes_coleta",
           "disponibilidade", "meses_com_valor", "atualidade", "atraso_meses",
-          "formato", "nota_formato", "formato_revisado", "completude", "itens_conferidos", "faltam", "fonte"]
+          "formato", "nota_formato", "formato_revisado", "completude", "itens_conferidos", "faltam", "colunas_de",
+          "fonte"]
 
 
 def ler_formatos() -> dict[str, dict]:
@@ -86,8 +88,20 @@ def _valor(v) -> float:
         return 0.0
 
 
-def notas_do_orgao(e: dict, folha: dict | None, formato: dict | None, robo: str) -> dict:
-    """As quatro notas de um órgão (linha do estado). Sem folha, as notas ficam vazias."""
+def colunas_da_coleta(tentativas: list[dict]) -> dict[str, str]:
+    """{item: sim|nao} que o robô anotou na última coleta com folha ({} se ele não anota)."""
+    for t in reversed(tentativas or []):
+        if t.get("situacao") in ("coletado", "sem-eleitos"):
+            pares = (x.split("=", 1) for x in (t.get("colunas") or "").split(";") if "=" in x)
+            return {k.strip(): v.strip() for k, v in pares}
+    return {}
+
+
+def notas_do_orgao(e: dict, folha: dict | None, formato: dict | None, robo: str,
+                   vistas: dict[str, str] | None = None) -> dict:
+    """As quatro notas de um órgão (linha do estado). Sem folha, as notas ficam vazias.
+
+    `vistas`: as colunas que o robô viu na última coleta; valem mais do que a declaração de formatos.csv."""
     r = {c: e.get(c, "") for c in ("uf", "municipio", "ibge", "orgao", "empresa", "situacao")}
     r["robo"] = robo
     formato = formato or {}
@@ -112,9 +126,16 @@ def notas_do_orgao(e: dict, folha: dict | None, formato: dict | None, robo: str)
         r["atraso_meses"] = atraso
         r["atualidade"] = nota_atualidade(atraso)
     tem = {"bruto": "sim" if folha["bruto"] else "nao", "liquido": "sim" if folha["liquido"] else "nao"}
+    vistas = vistas or {}
+    de = set()
     for i in ("lotacao", "vinculo", "verbas_separadas"):
-        if formato.get(i) in ("sim", "nao"):
+        if vistas.get(i) in ("sim", "nao"):
+            tem[i] = vistas[i]
+            de.add("coleta")
+        elif formato.get(i) in ("sim", "nao"):
             tem[i] = formato[i]
+            de.add("declarado")
+    r["colunas_de"] = "; ".join(sorted(de))
     conferidos = [i for i in ITENS if i in tem]
     r["completude"] = round(100 * sum(tem[i] == "sim" for i in conferidos) / len(conferidos))
     r["itens_conferidos"] = len(conferidos)
@@ -125,12 +146,12 @@ def notas_do_orgao(e: dict, folha: dict | None, formato: dict | None, robo: str)
 def montar(politicos) -> list[dict]:
     with open(politicos, newline="", encoding="utf-8") as f:
         folha = resumir_folha(csv.DictReader(f))
-    formatos, robo_de = ler_formatos(), robo_por_empresa()
+    formatos, robo_de, tentativas = ler_formatos(), robo_por_empresa(), marcas.ler_tentativas()
     saida = []
     for e in comum.ler_estado():
         k = comum.chave_orgao(e["uf"], e["municipio"], e["orgao"])
         robo = robo_de.get(e.get("empresa") or "", "")
-        n = notas_do_orgao(e, folha.get(k), formatos.get(robo), robo)
+        n = notas_do_orgao(e, folha.get(k), formatos.get(robo), robo, colunas_da_coleta(tentativas.get(k)))
         if n.get("situacao") in ("coletado", "sem-eleitos"):
             saida.append(n)
     return sorted(saida, key=lambda r: (r["uf"], r["municipio"], r["orgao"]))

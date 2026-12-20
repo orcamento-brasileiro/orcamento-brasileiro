@@ -26,7 +26,7 @@ import re
 from datetime import date
 from urllib.parse import urlencode, urlsplit
 
-from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, mandato, sem_acento, ver_colunas
 
 EMPRESAS = ("megasoft",)
 PAGINA = 100
@@ -247,6 +247,8 @@ def ler_folha(cliente, meses: int, cargos: list[dict]):
                 r = cliente.um("megasoft/servidores",
                                **{**{x: y for x, y in ped.items() if x != "acao"}, "pagina": pagina}) or {}
                 regs += r.get("registros") or []
+        for x in regs:
+            ver_colunas(x, completo=True)
         por_mes[(ano, mes)] = [{"nome": x.get("nome"), "cargo": x.get("cargo"), "bruto": x.get("proventos"),
                                 "liquido": x.get("totalLiquido"), "situacao": x.get("situacao") or "",
                                 "pago": x.get("situacaoPagamento") or "", "folha": "", "id": x.get("matricula")}

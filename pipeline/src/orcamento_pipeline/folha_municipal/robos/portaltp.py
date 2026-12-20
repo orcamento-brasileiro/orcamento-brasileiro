@@ -18,7 +18,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, mandato
+from ..comum import Http, Linha, SemConsulta, anotar_colunas, mandato, ver_colunas
 
 EMPRESAS = ("portaltp",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 API = "https://{host}/api/transparencia.asmx/json_servidores?ano={ano}&mes={mes}&pagina={pagina}&tamanho={tamanho}"
@@ -158,6 +158,9 @@ def coletar(orgao: dict, meses: int, p: PortalTP | None = None, hoje: date | Non
             continue
         publicados.append((ano, mes))
         for r in regs:
+            ver_colunas(r, completo=True)
+            # as verbas vêm uma a uma (nome_rem01..40): o 13º e as férias aparecem à parte
+            anotar_colunas(verbas_separadas=any(k.startswith("nome_rem") and v for k, v in r.items()))
             cargo = str(r.get("cargo") or r.get("profissao") or "").strip()
             m = mandato(cargo) or mandato(" ".join(SUBSIDIO.findall(cargo)))
             if m not in aceitos:

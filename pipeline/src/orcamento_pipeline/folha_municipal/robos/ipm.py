@@ -45,7 +45,7 @@ import urllib.request
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
-from ..comum import Linha, SemConsulta, mandato
+from ..comum import Linha, SemConsulta, mandato, ver_colunas
 
 EMPRESAS = ("ipm", "outra:ipmbrasil.org.br", "outra:atende.")
 # A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): Cloudflare Turnstile em todos os portais Atende.Net.
@@ -298,6 +298,7 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
         valor = item.get("valor") or {}
         if not isinstance(valor, dict):
             continue
+        ver_colunas(valor, completo=True)
         cargo = str(valor.get("cardescricao") or valor.get("cargo") or valor.get("descricao") or "").strip()
         m = mandato(cargo)
         if not m or (m == "vereador") != (orgao["orgao"] == "camara"):

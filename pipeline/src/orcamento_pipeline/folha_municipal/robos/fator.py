@@ -19,7 +19,7 @@ import html
 import re
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, mandato, sem_acento, ver_colunas
 
 BASE = "https://transparencia.fatorsistemas.com.br/dados"
 TELA = BASE + "/folhapag.php?id={id}"
@@ -264,6 +264,7 @@ def coletar(orgao: dict, meses: int, f: Fator | None = None, hoje: date | None =
         publicados += bool(linhas)
         vistos: set[tuple[str, str]] = set()
         for r in linhas:
+            ver_colunas(list(r), completo=True)   # as colunas da tabela
             regime = _col(r, "REGIME")
             cargo, m = cargo_e_mandato(_col(r, "CARGO"), regime)
             if m not in aceitos:

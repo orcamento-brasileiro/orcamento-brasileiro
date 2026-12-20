@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import unittest
 
-from orcamento_pipeline.folha_municipal import notas, robos
+from orcamento_pipeline.folha_municipal import comum, notas, robos
 
 ESTADO = dict(uf="SP", municipio="Cidade Inventada", ibge="3500001", orgao="camara", empresa="falsa",
               situacao="coletado")
@@ -70,6 +70,67 @@ class TestNotas(unittest.TestCase):
         f = folha(linha("2026-11"))
         self.assertNotIn("PESSOA INVENTADA", repr(f))
         self.assertNotIn("PESSOA INVENTADA", repr(notas.notas_do_orgao(ESTADO, f, None, "")))
+
+
+class TestColunas(unittest.TestCase):
+    def setUp(self):
+        comum.limpar_colunas()
+
+    def test_cabecalho_da_tabela(self):
+        comum.ver_colunas(["Matrícula", "Tipo da Folha", "Nome", "Cargo", "Vínculo", "Líquido"], completo=True)
+        self.assertEqual(comum.colunas_vistas(), "lotacao=nao; vinculo=sim; verbas_separadas=sim")
+
+    def test_registro_da_api(self):
+        comum.ver_colunas({"nome": "X", "lotacao": "GABINETE", "regime": "", "matricula": "123"}, completo=True)
+        # regime vazio não conta; número puro não conta
+        self.assertEqual(comum.colunas_vistas(), "lotacao=sim; vinculo=nao; verbas_separadas=nao")
+
+    def test_sem_completo_so_anota_o_que_viu(self):
+        comum.ver_colunas({"nome": "X", "descricaoTipoFolha": "13º SALÁRIO"})
+        self.assertEqual(comum.colunas_vistas(), "verbas_separadas=sim")
+
+    def test_basta_uma_vez(self):
+        comum.ver_colunas(["NOME", "CARGO"], completo=True)
+        comum.ver_colunas(["NOME", "CARGO", "SECRETARIA"], completo=True)
+        self.assertIn("lotacao=sim", comum.colunas_vistas())
+
+    def test_unidade_gestora_nao_e_lotacao(self):
+        comum.ver_colunas(["UNIDADE GESTORA", "NOME"], completo=True)
+        self.assertIn("lotacao=nao", comum.colunas_vistas())
+
+    def test_tentativas_de_versao_antiga_ganham_a_coluna(self):
+        import csv
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(comum, "PASTA_DADOS", Path(d)):
+            arq = comum.tentativas_do_robo("falso")
+            arq.parent.mkdir(parents=True)
+            antigo = [c for c in comum.CAMPOS_TENTATIVA if c != "colunas"]
+            with arq.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=antigo)
+                w.writeheader()
+                w.writerow({"robo": "falso", "erro": "linha com\nquebra", "situacao": "erro"})
+            comum.registrar_tentativa("falso", {"robo": "falso", "situacao": "coletado", "colunas": "vinculo=sim"})
+            comum.registrar_tentativa("falso", {"robo": "falso", "situacao": "coletado", "colunas": "lotacao=nao"})
+            linhas = list(csv.DictReader(arq.open(encoding="utf-8")))
+            self.assertEqual([x["situacao"] for x in linhas], ["erro", "coletado", "coletado"])
+            self.assertEqual(linhas[0]["erro"], "linha com\nquebra")
+            self.assertEqual([x["colunas"] for x in linhas], ["", "vinculo=sim", "lotacao=nao"])
+            self.assertEqual(arq.read_text(encoding="utf-8").count("momento,"), 1)
+
+    def test_item_desconhecido(self):
+        with self.assertRaises(ValueError):
+            comum.anotar_colunas(cpf=True)
+
+    def test_coleta_vale_mais_que_a_declaracao(self):
+        t = [{"situacao": "coletado", "colunas": "lotacao=sim; vinculo=nao"}, {"situacao": "erro", "colunas": ""}]
+        vistas = notas.colunas_da_coleta(t)
+        self.assertEqual(vistas, {"lotacao": "sim", "vinculo": "nao"})
+        declarado = {"formato": "tabela", "lotacao": "nao", "vinculo": "sim", "verbas_separadas": "sim"}
+        n = notas.notas_do_orgao(ESTADO, folha(linha("2026-11")), declarado, "x", vistas)
+        self.assertEqual((n["completude"], n["faltam"], n["colunas_de"]), (80, "vinculo", "coleta; declarado"))
 
 
 class TestFormatos(unittest.TestCase):

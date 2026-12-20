@@ -40,7 +40,7 @@ import urllib.request
 from datetime import date
 from html.parser import HTMLParser
 
-from ..comum import UA, Http, Linha, SemConsulta, eleitos_2024, mandato, so_letras
+from ..comum import UA, Http, Linha, SemConsulta, eleitos_2024, mandato, so_letras, ver_colunas
 
 EMPRESAS = ("fiorilli",)
 # Trechos procurados na coluna Cargo (o filtro do portal é "contém"): PREFEIT pega prefeito e vice-prefeito.
@@ -471,6 +471,7 @@ def _coletar(orgao: dict, meses: int, f: Fiorilli, entidade: str | None) -> tupl
         p, atual = escolher_mes()
     cc = campo_cargo(p)
     cols = colunas(p)
+    ver_colunas(cols, completo=True)   # as colunas visíveis da tabela
     if not atual:
         raise SemConsulta("a consulta de servidores não tem a escolha do mês (versão antiga do portal)")
     pelo_nome: dict[str, str] = {}  # nome sem acento -> cargo do TSE, quando a tabela não mostra o cargo

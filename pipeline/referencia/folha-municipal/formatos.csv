@@ -98,7 +98,7 @@ equiplano,api,orgao,,,,sim,JSON da própria página (portal antigo) e API do nov
 etransparencia,tabela,orgao,,,,nao,"Robô do ""Portal TDA"" da W5 Datacenters (leideacesso.etransparencia.com.br/<cidade>.<prefeitura|camar"
 externalapps,tabela,orgao,,,,nao,"Robô dos sites de Câmara em WordPress com o módulo ""ExternalApps/FolhaPagamentos"" (ex.: www.feirades"
 fassil,tabela,orgao,,,sim,sim,"o mesmo portal da Fiorilli, hospedado por terceiros"
-fator,tabela,orgao,nao,sim,,sim,"tabela do mês inteiro: nome, cargo, regime, provento, líquido"
+fator,tabela,orgao,sim,sim,,sim,"tabela do mês inteiro: nome, cargo, lotação, regime, provento, líquido"
 fenix,api,orgao,,,,nao,"Robô da Fênix (fenix.com.br/transparencia): portal de prefeituras e Câmaras do AP, MA, GO e PA."
 fintel,api,orgao,,,,nao,"Robô da Fintel (portal2.<cidade>.fintel.com.br): portal da transparência em Vue, hoje só em Paracamb"
 fiorilli,tabela,orgao,,,sim,sim,tabela ASP.NET (GridView); 13º e rescisão em linhas à parte

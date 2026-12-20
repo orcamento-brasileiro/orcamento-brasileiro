@@ -58,7 +58,8 @@ def estado_do_robo(robo: str) -> Path:
 # do índice de transparência verificada (docs/indice-transparencia-verificada.md). Fica na pasta de dados, fora do git.
 CAMPOS_TENTATIVA = ["momento", "duracao_s", "robo", "versao", "uf", "municipio", "orgao", "ibge", "empresa", "link",
                     "situacao", "bloqueio", "consulta", "meses_pedidos", "ultimo_mes", "meses_com_valor",
-                    "primeiro_mes_dados", "ultimo_mes_dados", "linhas", "com_bruto", "com_liquido", "cargos", "erro"]
+                    "primeiro_mes_dados", "ultimo_mes_dados", "linhas", "com_bruto", "com_liquido", "cargos", "erro",
+                    "colunas"]
 
 
 def tentativas_do_robo(robo: str) -> Path:
@@ -71,11 +72,20 @@ def registrar_tentativa(robo: str, tentativa: dict) -> None:
 
     arq = tentativas_do_robo(robo)
     arq.parent.mkdir(parents=True, exist_ok=True)
-    with arq.open("a", newline="", encoding="utf-8") as f:
+    with arq.open("a+", newline="", encoding="utf-8") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        antigas = None
+        if f.readline().strip() != ",".join(CAMPOS_TENTATIVA):
+            f.seek(0)
+            antigas = list(csv.DictReader(f))
+        if antigas is not None:   # arquivo de uma versão com outras colunas (ou novo): reescreve com o cabeçalho de hoje
+            f.seek(0)
+            f.truncate()
         w = csv.DictWriter(f, fieldnames=CAMPOS_TENTATIVA, extrasaction="ignore")
-        if f.tell() == 0:
+        if antigas is not None:
             w.writeheader()
+            w.writerows(antigas)
         w.writerow(tentativa)
 
 
@@ -115,6 +125,50 @@ def barreira_declarada(modulo, orgao: dict) -> set[str]:
 def juntar_barreiras(*grupos) -> str:
     tipos = set().union(*grupos)
     return "; ".join([t for t in BARREIRAS if t in tipos] + sorted(tipos - set(BARREIRAS)))
+
+
+# Colunas que o portal mostra junto com a folha (componente "completude" do índice). Basta saber se a coluna existe:
+# nenhum valor é guardado. O nome da coluna (ou a chave do registro da API) é comparado sem acento e sem espaço.
+COLUNAS = {
+    "lotacao": re.compile(r"LOTAC|SECRETARIA|ORGANOGRAMA|SETOR|DEPARTAMENTO|CENTRODECUSTO|CENTROCUSTO|LOCALDETRAB"
+                          r"|LOCALTRAB|UNIDADE(?!GESTORA)|ORGAOLOTA"),
+    "vinculo": re.compile(r"VINCUL|REGIME|NATUREZA|TIPOCONTRAT|FORMADEADMI|FORMAADMI|TIPOSERVIDOR"),
+    "verbas_separadas": re.compile(r"TIPOFOLHA|TIPODAFOLHA|TIPOCALCULO|TIPODECALCULO|NOMEFOLHA|REFERENCIANOME"
+                                   r"|^FOLHA$|^TIPO$"),
+}
+
+
+def anotar_colunas(**itens: bool) -> None:
+    """O robô viu (True) ou não viu (False) uma informação nesta coleta: lotacao, vinculo, verbas_separadas."""
+    vistas = _vistas.__dict__.setdefault("colunas", {})
+    for item, tem in itens.items():
+        if item not in COLUNAS:
+            raise ValueError(f"coluna desconhecida: {item}")
+        vistas[item] = vistas.get(item, False) or bool(tem)
+
+
+def ver_colunas(campos, completo: bool = False) -> None:
+    """Anota as colunas a partir do cabeçalho da tabela (lista de nomes) ou de um registro da API (dict).
+
+    No dict, a chave só conta se tiver texto (um campo sempre vazio não mostra nada; um número puro costuma ser
+    código). completo=True quando `campos` é tudo o que o portal mostra: aí a coluna que falta vira "não"."""
+    if isinstance(campos, dict):
+        nomes = [k for k, v in campos.items() if isinstance(v, str) and re.search(r"[A-Za-zÀ-ÿ]", v)]
+    else:
+        nomes = [str(c) for c in campos]
+    nomes = [re.sub(r"[^A-Z0-9]", "", sem_acento(n)) for n in nomes]
+    achou = {item: any(rx.search(n) for n in nomes) for item, rx in COLUNAS.items()}
+    anotar_colunas(**{i: t for i, t in achou.items() if t or completo})
+
+
+def limpar_colunas() -> None:
+    _vistas.colunas = {}
+
+
+def colunas_vistas() -> str:
+    """"lotacao=sim; vinculo=nao" (só os itens que o robô anotou)."""
+    vistas = getattr(_vistas, "colunas", {})
+    return "; ".join(f"{i}={'sim' if vistas[i] else 'nao'}" for i in COLUNAS if i in vistas)
 
 
 def resumo_das_linhas(linhas: list) -> dict:

@@ -133,8 +133,25 @@ Primeira rodada, com a folha publicada em 15/12/2026, em 9.432 órgãos:
 | Formato | 8.771 | 85 | aberto (100): 757; API (85): 3.792; tabela (75): 3.970; PDF (50): 252 |
 | Completude | 9.320 | 100 | 100: 7.136; 50: 667; 80: 481; 67: 433 |
 
-A completude ainda separa pouco: só os robôs revisados declaram as colunas. Para ela valer, os robôs precisam dizer, a
-cada coleta, que colunas o portal mostrou (como já fazem com a barreira). É o próximo passo dela.
+A completude ainda separa pouco: só os robôs revisados declaram as colunas.
+
+**Colunas vistas a cada coleta (20/12/2026).** Agora o robô anota, em cada coleta, que colunas o portal mostrou. É o
+mesmo jeito da barreira:
+- `comum.ver_colunas(cabeçalho ou registro)` compara os nomes das colunas, sem acento, com três grupos:
+  - lotação: lotação, secretaria, setor, organograma, unidade (menos "unidade gestora")...;
+  - vínculo: vínculo, regime, natureza...;
+  - 13º/férias à parte: tipo de folha, tipo de cálculo...
+- Num registro de API, a chave só conta se tiver texto: campo sempre vazio ou só número não mostra nada.
+- `completo=True` quando o robô tem tudo o que o portal mostra (o cabeçalho inteiro, o registro inteiro). Só aí a
+  coluna que falta vira "não"; sem isso, o robô só anota o que viu.
+- O resultado vai para a coluna `colunas` de `tentativas/<robô>.csv` ("lotacao=sim; vinculo=nao; ..."). As notas
+  usam a última coleta com folha e, para o que ela não disser, a declaração de `formatos.csv`. A coluna
+  `colunas_de` de `notas.csv` diz de onde veio.
+- Nenhum valor é guardado: só se a coluna existe.
+
+Robôs que já anotam: Betha, Fiorilli, Núcleo Gov, cidade360, IPM, Elotech, PortalTP, cidadesmg, Memory, Fator e
+Megasoft. São 11 dos 15 maiores (a CR2 só aponta para outros sistemas) e cobrem cerca de 40% dos órgãos com folha.
+As notas passam a usar isso a partir da próxima coleta mensal.
 
 ### Marca de barreira (à parte das notas)
 

@@ -104,6 +104,35 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
           </p>
         </section>
 
+        <section class="bloco" id="cidades">
+          <h2>E na sua cidade?</h2>
+          <p>
+            Cada cidade tem dois portais, o da Prefeitura e o da Câmara. O mapa mostra quantos dos dois entregaram a folha.
+            Toque numa cidade para ver o que aconteceu e abrir a página dela.
+          </p>
+          <div class="mapa-cidades">
+            <div class="palco">
+              <svg id="tv-mapa" role="img" aria-label="Mapa das cidades pelo que a Prefeitura e a Câmara entregaram"></svg>
+              <p class="carregando" id="tv-mapa-carregando">Carregando o mapa…</p>
+              <div class="zoom" role="group" aria-label="Zoom do mapa">
+                <button type="button" id="tv-mais-zoom" aria-label="Aproximar">+</button>
+                <button type="button" id="tv-menos-zoom" aria-label="Afastar">−</button>
+                <button type="button" id="tv-brasil" class="brasil-todo">Brasil</button>
+              </div>
+            </div>
+            <div class="lado">
+              <ul class="legenda" id="tv-legenda">
+                <li><span class="amostra c-dois" />Os dois entregaram <b data-n="dois"></b></li>
+                <li><span class="amostra c-um" />Só um entregou <b data-n="um"></b></li>
+                <li><span class="amostra c-nenhum" />Nenhum entregou <b data-n="nenhum"></b></li>
+              </ul>
+              <div class="ficha" id="tv-ficha" aria-live="polite">
+                <p class="dica">Toque ou passe o mouse numa cidade. Para aproximar, use os botões, dois dedos no celular ou Ctrl + a roda do mouse.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="bloco">
           <h2>O que o órgão diz e o que o portal entrega</h2>
           <div class="vozes">
@@ -226,6 +255,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   </div>
 </Base>
 
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
   type Linha = [string, string, number | null, "p" | "c", number | null, number | null, number | null, number | null, "" | "b" | "m", string, string];
   const POR_VEZ = 50;
@@ -313,8 +343,101 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
       const pedida = new URLSearchParams(location.search).get("uf")?.toUpperCase();
       if (uf && pedida && ufs.includes(pedida)) uf.value = pedida;
       desenhar();
+      mapaCidades(linhas).catch(() => {
+        const c = document.getElementById("tv-mapa-carregando");
+        if (c) c.textContent = "Não foi possível carregar o mapa.";
+      });
     })
     .catch(() => { if (contagem) contagem.textContent = "Não foi possível carregar a lista."; });
+
+  // ——— o mapa das cidades (d3 do CDN, a malha de /data/mapa, a mesma do /mapa/) ———
+  type Situacao = "dois" | "um" | "nenhum";
+  interface Lugar { nome: string; uf: string; p: Linha | null; c: Linha | null; sit: Situacao }
+  const escapar = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+  const entregou = (l: Linha | null) => !!l && l.slice(4, 8).some((v) => v !== null);
+  function estadoDoOrgao(l: Linha | null) {
+    if (!l) return "ainda não avaliado";
+    const partes = [entregou(l) ? "entregou a folha" : "não entregou"];
+    if (l[8] === "b") partes.push(l[9]);
+    else if (l[8] === "m") partes.push(l[9] === "Em conferência" ? "Estamos conferindo" : l[9]);
+    return partes.join(" · ");
+  }
+
+  async function mapaCidades(todas: Linha[]) {
+    const d3 = (window as unknown as { d3: any }).d3;
+    const svgEl = document.getElementById("tv-mapa") as unknown as SVGSVGElement | null;
+    const ficha = document.getElementById("tv-ficha");
+    if (!d3 || !svgEl || !ficha) throw new Error("sem d3");
+    const lugares = new Map<string, Lugar>();
+    for (const l of todas) {
+      if (l[2] === null) continue;
+      const k = String(l[2]);
+      const v = lugares.get(k) ?? { nome: l[1], uf: l[0], p: null, c: null, sit: "nenhum" as Situacao };
+      v[l[3]] = l;
+      lugares.set(k, v);
+    }
+    const conta: Record<Situacao, number> = { dois: 0, um: 0, nenhum: 0 };
+    for (const v of lugares.values()) {
+      const n = Number(entregou(v.p)) + Number(entregou(v.c));
+      v.sit = n === 2 ? "dois" : n === 1 ? "um" : "nenhum";
+      conta[v.sit]++;
+    }
+    document.querySelectorAll<HTMLElement>("#tv-legenda [data-n]").forEach((b) => {
+      b.textContent = conta[b.dataset.n as Situacao].toLocaleString("pt-BR");
+    });
+
+    const [mun, est] = await Promise.all([d3.json("/data/mapa/municipios.geojson"), d3.json("/data/mapa/estados.geojson")]);
+    // o IBGE entrega os polígonos no sentido anti-horário; o d3 espera o contrário (o mesmo acerto do /mapa/)
+    for (const geo of [mun, est]) for (const f of geo.features) {
+      const g = f.geometry;
+      for (const p of g.type === "Polygon" ? [g.coordinates] : g.coordinates)
+        if (d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI) for (const anel of p) anel.reverse();
+    }
+    document.getElementById("tv-mapa-carregando")?.remove();
+    const L = 1000, A = 1000;
+    const svg = d3.select(svgEl).attr("viewBox", `0 0 ${L} ${A}`);
+    const projecao = d3.geoMercator().fitExtent([[8, 8], [L - 8, A - 8]], est);
+    const caminho = d3.geoPath(projecao);
+    const g = svg.append("g");
+    let marcada: SVGPathElement | null = null;
+
+    function mostrar(id: string) {
+      const v = lugares.get(id);
+      if (!ficha) return;
+      if (!v) {
+        ficha.innerHTML = `<p class="dica">Esta cidade não tem dados: Brasília não tem Prefeitura nem Câmara.</p>`;
+        return;
+      }
+      const url = `/cidades/${v.uf.toLowerCase()}/${slug(v.nome)}/prefeitura/#transparencia`;
+      ficha.innerHTML = `<h3>${escapar(v.nome)} (${v.uf})</h3>
+        <p><strong>Prefeitura:</strong> ${escapar(estadoDoOrgao(v.p))}</p>
+        <p><strong>Câmara:</strong> ${escapar(estadoDoOrgao(v.c))}</p>
+        <a class="abrir" href="${url}">Ver as notas na página da cidade</a>`;
+    }
+
+    g.append("g").attr("class", "muns").selectAll("path").data(mun.features).join("path")
+      .attr("d", caminho)
+      .attr("class", (f: any) => `c-${lugares.get(String(f.properties.id))?.sit ?? "sem"}`)
+      .on("pointerenter", (ev: PointerEvent, f: any) => { if (ev.pointerType === "mouse" && !marcada) mostrar(String(f.properties.id)); })
+      .on("click", function (this: SVGPathElement, _ev: MouseEvent, f: any) {
+        marcada?.classList.remove("marcada");
+        marcada = this;
+        this.classList.add("marcada");
+        this.parentNode?.appendChild(this);
+        mostrar(String(f.properties.id));
+      });
+    g.append("path").attr("class", "ufs").attr("d", caminho(est));
+
+    // um dedo rola a página; dois dedos, Ctrl + roda ou os botões dão zoom (nada prende a rolagem)
+    const zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[0, 0], [L, A]])
+      .filter((ev: any) => ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 : !ev.button)
+      .on("zoom", (ev: any) => g.attr("transform", ev.transform));
+    svg.call(zoom).on("dblclick.zoom", null);
+    svgEl.style.touchAction = "pan-y";
+    document.getElementById("tv-mais-zoom")?.addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 2));
+    document.getElementById("tv-menos-zoom")?.addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 0.5));
+    document.getElementById("tv-brasil")?.addEventListener("click", () => svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity));
+  }
 </script>
 
 <style>
@@ -356,6 +479,33 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   .estados .barra .f1 { background: #c9bfa8; }
   .estados .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
   .estados .de { display: none; }
+
+  .mapa-cidades { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
+  .palco { position: relative; background: #ffffff; border: 1px solid var(--regra-leve); }
+  #tv-mapa { display: block; width: 100%; height: auto; aspect-ratio: 1; cursor: grab; }
+  #tv-mapa :global(.muns path) { stroke: #ffffff; stroke-width: 0.4; vector-effect: non-scaling-stroke; cursor: pointer; }
+  #tv-mapa :global(.muns path:hover) { stroke: var(--tinta); stroke-width: 1.2; }
+  #tv-mapa :global(.muns path.marcada) { stroke: var(--tinta); stroke-width: 2.5; }
+  #tv-mapa :global(.ufs) { fill: none; stroke: var(--tinta); stroke-width: 0.9; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .c-dois, #tv-mapa :global(.c-dois) { --cor: #0a4a29; fill: #0a4a29; }
+  .c-um, #tv-mapa :global(.c-um) { --cor: #7cc395; fill: #7cc395; }
+  .c-nenhum, #tv-mapa :global(.c-nenhum) { --cor: #e0d6be; fill: #e0d6be; }
+  #tv-mapa :global(.c-sem) { fill: transparent; }
+  .carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; color: var(--texto-3); }
+  .zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .zoom button {
+    min-width: 44px; min-height: 44px; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer;
+    background: #ffffff; border: 1px solid var(--tinta); color: var(--tinta);
+  }
+  .zoom .brasil-todo { font-size: 13px; }
+  .lado { display: flex; flex-direction: column; gap: 16px; }
+  .lado .legenda { flex-direction: column; gap: 8px; font-size: 15px; }
+  .lado .legenda b { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+  .ficha { background: #ffffff; border: 1px solid var(--regra-leve); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-height: 140px; }
+  .ficha :global(h3) { margin: 0 0 4px; font-family: var(--serifa); font-size: 22px; }
+  .ficha :global(p) { margin: 0; font-size: 15px; color: var(--texto-2); }
+  .ficha :global(.dica) { color: var(--texto-3); }
+  .ficha :global(.abrir) { margin-top: 8px; font-weight: 600; }
 
   .vozes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
   .cartao { background: #ffffff; border: 1px solid var(--regra-leve); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
@@ -405,7 +555,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
 
   /* no celular, cada órgão vira um cartão: nada desliza de lado */
   @media (max-width: 900px) {
-    .mapa-e-lista { grid-template-columns: 1fr; }
+    .mapa-e-lista, .mapa-cidades { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {
     .cobertura .pct { font-size: 56px; }

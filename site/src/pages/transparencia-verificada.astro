@@ -10,16 +10,7 @@ import Base from "../layouts/Base.astro";
 import { NOMES_UF } from "../lib/cidades";
 import { MAPA_ESTADOS } from "../lib/mapa-estados";
 
-interface Doc {
-  gerado: string;
-  mesColeta: string;
-  resumo: Record<string, number> & { barreiras: Record<string, number>; pntp: Record<string, number> };
-  /** uf: [órgãos no mapa, órgãos que entregaram a folha] */
-  ufs: Record<string, [number, number]>;
-  orgaos: unknown[];
-}
-const arquivos = import.meta.glob<Doc>("../../public/data/indicadores/transparencia-verificada.json", { eager: true, import: "default" });
-const doc: Doc | null = Object.values(arquivos)[0] ?? null;
+import { docTransparencia as doc } from "../lib/transparencia-verificada";
 
 const nf = new Intl.NumberFormat("pt-BR");
 const n = (v: number | undefined) => nf.format(v ?? 0);
@@ -319,6 +310,8 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
       linhas = d.orgaos;
       const ufs = [...new Set(linhas.map((l) => l[0]))].sort();
       uf?.append(...ufs.map((u) => new Option(u, u)));
+      const pedida = new URLSearchParams(location.search).get("uf")?.toUpperCase();
+      if (uf && pedida && ufs.includes(pedida)) uf.value = pedida;
       desenhar();
     })
     .catch(() => { if (contagem) contagem.textContent = "Não foi possível carregar a lista."; });

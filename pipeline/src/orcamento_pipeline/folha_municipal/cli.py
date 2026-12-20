@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import time
 from collections import Counter
 from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime, timezone
 
 from . import comum, elotech_servidores, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, pendentes, publicar, robos
 from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
@@ -63,6 +64,7 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
         ipm_brightdata.coletar_lote(orgaos, meses, paralelo, robo.coletar)
         return
     novas, refeitos = [], set()
+    versao = comum.versao_do_codigo()
 
     def despejar():
         nonlocal novas, refeitos
@@ -71,16 +73,18 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             novas, refeitos = [], set()
 
     def um(o):
+        inicio, t0 = datetime.now(timezone.utc), time.monotonic()
         try:
             linhas, resumo = robo.coletar(o, meses)
-            return o, linhas, resumo, None
+            falha = None
         except SemConsulta as e:
-            return o, [], {}, ("sem-consulta", str(e))
+            linhas, resumo, falha = [], {}, ("sem-consulta", str(e))
         except Exception as e:  # noqa: BLE001  (um portal quebrado não para os outros)
-            return o, [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+            linhas, resumo, falha = [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+        return o, linhas, resumo, falha, inicio, time.monotonic() - t0
 
     with ThreadPoolExecutor(paralelo) as ex:
-        for i, (o, linhas, resumo, falha) in enumerate(ex.map(um, orgaos), 1):
+        for i, (o, linhas, resumo, falha, inicio, duracao) in enumerate(ex.map(um, orgaos), 1):
             k = chave_orgao(o["uf"], o["municipio"], o["orgao"])
             e = {"uf": o["uf"], "municipio": o["municipio"], "orgao": o["orgao"], "ibge": o["ibge"],
                  "empresa": o["empresa"], "link": o["link"], "atualizado_em": date.today().isoformat(),
@@ -91,6 +95,12 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             com_valor = any(x.bruto or x.liquido for x in linhas)
             e["situacao"] = falha[0] if falha else ("coletado" if com_valor else "sem-eleitos")
             est[k] = e
+            try:  # o registro da tentativa nunca derruba a coleta
+                comum.registrar_tentativa(nome, e | comum.resumo_das_linhas(linhas) | {
+                    "momento": inicio.isoformat(timespec="seconds"), "duracao_s": round(duracao, 1), "robo": nome,
+                    "versao": versao, "meses_pedidos": meses, "bloqueio": pendentes.bloqueio(e)})
+            except OSError as x:
+                print(f"  (tentativa não registrada: {x})", flush=True)
             if not falha:
                 novas += linhas
                 refeitos.add(k)

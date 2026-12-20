@@ -53,6 +53,53 @@ def estado_do_robo(robo: str) -> Path:
     return PASTA_ESTADO / f"{robo}.csv"
 
 
+# Cada tentativa de coleta, uma linha por órgão, sem nunca sobrescrever (o estado guarda só a última): é a evidência
+# do índice de transparência verificada (docs/indice-transparencia-verificada.md). Fica na pasta de dados, fora do git.
+CAMPOS_TENTATIVA = ["momento", "duracao_s", "robo", "versao", "uf", "municipio", "orgao", "ibge", "empresa", "link",
+                    "situacao", "bloqueio", "consulta", "meses_pedidos", "ultimo_mes", "meses_com_valor",
+                    "primeiro_mes_dados", "ultimo_mes_dados", "linhas", "com_bruto", "com_liquido", "cargos", "erro"]
+
+
+def tentativas_do_robo(robo: str) -> Path:
+    return PASTA_DADOS / "tentativas" / f"{robo}.csv"   # PASTA_DADOS lida na hora (os testes trocam a pasta)
+
+
+def registrar_tentativa(robo: str, tentativa: dict) -> None:
+    """Acrescenta uma linha ao tentativas/<robô>.csv (com o cabeçalho, se o arquivo é novo)."""
+    import fcntl
+
+    arq = tentativas_do_robo(robo)
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    with arq.open("a", newline="", encoding="utf-8") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        w = csv.DictWriter(f, fieldnames=CAMPOS_TENTATIVA, extrasaction="ignore")
+        if f.tell() == 0:
+            w.writeheader()
+        w.writerow(tentativa)
+
+
+def resumo_das_linhas(linhas: list) -> dict:
+    """O que a tentativa trouxe, calculado das linhas (e não do resumo de cada robô, que não é comparável)."""
+    com_valor = sorted({x.competencia for x in linhas if x.bruto or x.liquido})
+    return {"meses_com_valor": len(com_valor),
+            "primeiro_mes_dados": com_valor[0] if com_valor else "",
+            "ultimo_mes_dados": com_valor[-1] if com_valor else "",
+            "com_bruto": sum(1 for x in linhas if x.bruto),
+            "com_liquido": sum(1 for x in linhas if x.liquido)}
+
+
+def versao_do_codigo() -> str:
+    """O commit do código que fez a coleta ('' fora de um checkout git)."""
+    import subprocess
+
+    try:
+        r = subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                           timeout=10)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def politicos_do_robo(robo: str) -> Path:
     return PASTA_POLITICOS / f"{robo}.csv"
 

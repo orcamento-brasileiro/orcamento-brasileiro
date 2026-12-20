@@ -74,6 +74,7 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
 
     def um(o):
         inicio, t0 = datetime.now(timezone.utc), time.monotonic()
+        comum.limpar_barreiras()
         try:
             linhas, resumo = robo.coletar(o, meses)
             falha = None
@@ -81,6 +82,8 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             linhas, resumo, falha = [], {}, ("sem-consulta", str(e))
         except Exception as e:  # noqa: BLE001  (um portal quebrado não para os outros)
             linhas, resumo, falha = [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+        resumo = {**resumo, "barreira": comum.juntar_barreiras(
+            comum.barreira_declarada(robo, o), comum.barreiras_vistas(), {resumo.get("barreira") or ""} - {""})}
         return o, linhas, resumo, falha, inicio, time.monotonic() - t0
 
     with ThreadPoolExecutor(paralelo) as ex:
@@ -99,8 +102,8 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
                 comum.registrar_tentativa(nome, e | comum.resumo_das_linhas(linhas) | {
                     "momento": inicio.isoformat(timespec="seconds"), "duracao_s": round(duracao, 1), "robo": nome,
                     "versao": versao, "meses_pedidos": meses,
-                    # a barreira que o robô passou (cpf, login, captcha...) ou a que o erro dele descreve
-                    "bloqueio": resumo.get("barreira") or pendentes.bloqueio(e)})
+                    # a barreira que o robô declara ou passou (cpf, login, captcha...) ou a que o erro descreve
+                    "bloqueio": resumo["barreira"] or pendentes.bloqueio(e)})
             except OSError as x:
                 print(f"  (tentativa não registrada: {x})", flush=True)
             if not falha:

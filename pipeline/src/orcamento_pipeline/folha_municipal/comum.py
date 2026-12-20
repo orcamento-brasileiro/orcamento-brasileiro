@@ -9,6 +9,7 @@ import re
 import time
 import unicodedata
 import ssl
+import threading
 import urllib.error
 import urllib.request
 from contextlib import contextmanager
@@ -76,6 +77,44 @@ def registrar_tentativa(robo: str, tentativa: dict) -> None:
         if f.tell() == 0:
             w.writeheader()
         w.writerow(tentativa)
+
+
+# A barreira que o portal põe antes da folha vira uma marca do índice, mesmo quando o robô passa por ela
+# (docs/indice-transparencia-verificada.md). Duas formas de o robô dizer:
+#   BARREIRA no módulo, para a barreira que está sempre lá: "captcha", ou por órgão {"camara": "cpf"};
+#   anotar_barreira("captcha") na hora em que passa, para a que só aparece em alguns portais ou em algumas vezes.
+BARREIRAS = ["cpf", "login", "captcha", "anti-robo", "token"]   # na ordem em que aparecem na marca
+_vistas = threading.local()
+
+
+def anotar_barreira(tipo: str) -> None:
+    """O robô passou por uma barreira nesta coleta (vale para o órgão que a thread está coletando)."""
+    if tipo not in BARREIRAS:
+        raise ValueError(f"barreira desconhecida: {tipo}")
+    if not hasattr(_vistas, "tipos"):
+        _vistas.tipos = set()
+    _vistas.tipos.add(tipo)
+
+
+def limpar_barreiras() -> None:
+    _vistas.tipos = set()
+
+
+def barreiras_vistas() -> set[str]:
+    return set(getattr(_vistas, "tipos", set()))
+
+
+def barreira_declarada(modulo, orgao: dict) -> set[str]:
+    """A barreira fixa que o robô declara em BARREIRA (texto ou {órgão: texto}; vários tipos separados por '; ')."""
+    b = getattr(modulo, "BARREIRA", "") or ""
+    if isinstance(b, dict):
+        b = b.get(orgao.get("orgao", ""), "")
+    return {x.strip() for x in b.split(";") if x.strip()}
+
+
+def juntar_barreiras(*grupos) -> str:
+    tipos = set().union(*grupos)
+    return "; ".join([t for t in BARREIRAS if t in tipos] + sorted(tipos - set(BARREIRAS)))
 
 
 def resumo_das_linhas(linhas: list) -> dict:

@@ -48,6 +48,8 @@ from urllib.parse import parse_qsl, urlsplit, urlunsplit
 from ..comum import Linha, SemConsulta, mandato
 
 EMPRESAS = ("ipm", "outra:ipmbrasil.org.br", "outra:atende.")
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): Cloudflare Turnstile em todos os portais Atende.Net.
+BARREIRA = "captcha"
 RELATORIO = "/transparencia/item/relacao-funcionario-x-salario"
 FORMULARIO = "article.consulta_padrao"
 MES = 'select[aria-label="Mês/Ano"]'

@@ -13,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from orcamento_pipeline.folha_municipal import cli, comum
+from orcamento_pipeline.folha_municipal import cli, comum, robos
 from orcamento_pipeline.folha_municipal.comum import Linha, SemConsulta
 
 ORGAOS = [
@@ -31,14 +31,15 @@ def linha(comp, bruto, liquido):
 
 
 def coletar_falso(o, meses):
+    for tipo in ANOTAR.get(o["orgao"], ()):   # o robô passa por uma barreira durante a coleta
+        comum.anotar_barreira(tipo)
     if o["orgao"] == "prefeitura":
         raise SemConsulta("a Cloudflare pede verificação de navegador (403 'Just a moment')")
     linhas = [linha("2026-09", None, None), linha("2026-10", 10000.0, 8000.0), linha("2026-11", 10000.0, None)]
-    return linhas, {"consulta": "folha", "ultimo_mes": "2026-11", "meses_publicados": "12", "cargos": "VEREADOR",
-                    "barreira": BARREIRA.get("camara", "")}
+    return linhas, {"consulta": "folha", "ultimo_mes": "2026-11", "meses_publicados": "12", "cargos": "VEREADOR"}
 
 
-BARREIRA: dict[str, str] = {}
+ANOTAR: dict[str, tuple[str, ...]] = {}
 
 
 class TestTentativas(unittest.TestCase):
@@ -46,12 +47,13 @@ class TestTentativas(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         p = self.p = Path(self.tmp.name)
         comum.gravar_csv(p / "orgaos.csv", ORGAOS, list(ORGAOS[0]))
-        robo = SimpleNamespace(EMPRESAS={"falsa"}, coletar=coletar_falso)
+        robo = self.robo = SimpleNamespace(EMPRESAS={"falsa"}, coletar=coletar_falso)
         self.patches = [patch.object(cli, "ORGAOS", p / "orgaos.csv"), patch.object(comum, "PASTA_DADOS", p),
                         patch.object(comum, "PASTA_POLITICOS", p / "politicos"),
                         patch.object(comum, "PASTA_ESTADO", p / "estado"),
                         patch.object(cli.robos, "carregar", return_value={"falso": robo}),
-                        patch.object(comum, "versao_do_codigo", return_value="abc1234")]
+                        patch.object(comum, "versao_do_codigo", return_value="abc1234"),
+                        patch.dict(ANOTAR, clear=True)]
         for x in self.patches:
             x.start()
 
@@ -85,13 +87,31 @@ class TestTentativas(unittest.TestCase):
                          ("sem-consulta", "anti-robo", "0", "0"))
         self.assertIn("Cloudflare", pref["erro"])
 
+    def bloqueios(self):
+        return {r["orgao"]: (r["situacao"], r["bloqueio"]) for r in self.tentativas()}
+
     def test_barreira_vencida_fica_marcada(self):
         # o robô passou o pedido de CPF e coletou: a tentativa diz "coletado" e guarda a barreira
-        with patch.dict(BARREIRA, {"camara": "cpf"}):
-            self.coletar()
-        cam = next(r for r in self.tentativas() if r["orgao"] == "camara")
-        self.assertEqual((cam["situacao"], cam["bloqueio"]), ("coletado", "cpf"))
+        ANOTAR["camara"] = ("cpf",)
+        self.coletar()
+        self.assertEqual(self.bloqueios()["camara"], ("coletado", "cpf"))
         self.assertNotIn("barreira", comum.ler_csv(comum.estado_do_robo("falso"))[0])
+
+    def test_barreira_declarada_no_robo(self):
+        # BARREIRA fixa por órgão vale mesmo quando a coleta falha e passa na frente da regra do texto do erro
+        self.robo.BARREIRA = {"prefeitura": "login"}
+        self.coletar()
+        self.assertEqual(self.bloqueios(), {"camara": ("coletado", ""), "prefeitura": ("sem-consulta", "login")})
+
+    def test_declarada_e_anotada_se_juntam_sem_vazar_para_outro_orgao(self):
+        self.robo.BARREIRA = "cpf"
+        ANOTAR["camara"] = ("captcha", "cpf")
+        self.coletar()
+        self.assertEqual(self.bloqueios(), {"camara": ("coletado", "cpf; captcha"), "prefeitura": ("sem-consulta", "cpf")})
+
+    def test_anotar_tipo_desconhecido(self):
+        with self.assertRaises(ValueError):
+            comum.anotar_barreira("pedagio")
 
     def test_acrescenta_sem_sobrescrever(self):
         self.coletar()
@@ -115,6 +135,20 @@ class TestTentativas(unittest.TestCase):
         self.assertEqual([a.read_bytes() for a in arquivos], com_registro)
         with arquivos[0].open(encoding="utf-8") as f:
             self.assertEqual(next(csv.reader(f)), comum.CAMPOS_ESTADO)
+
+
+
+class TestRobosDeclaram(unittest.TestCase):
+    def test_robos_declaram_barreiras_conhecidas(self):
+        declaradas = {}
+        for nome, modulo in robos.carregar().items():
+            b = getattr(modulo, "BARREIRA", None)
+            if b is not None:
+                declaradas[nome] = b
+                for orgao in ("prefeitura", "camara"):
+                    self.assertLessEqual(comum.barreira_declarada(modulo, {"orgao": orgao}), set(comum.BARREIRAS), nome)
+        self.assertEqual(declaradas.get("barueri"), "cpf")
+        self.assertEqual(comum.barreira_declarada(robos.carregar()["contagem"], {"orgao": "prefeitura"}), set())
 
 
 if __name__ == "__main__":

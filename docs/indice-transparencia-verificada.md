@@ -124,8 +124,33 @@ sem interpretação, e nada de "ilegal" escrito por nós. Trechos a citar:
 O PNTP não pergunta isso sobre a página da folha. O item mais perto é o 15.4 (acesso automatizado em dados abertos, no
 portal em geral), e o 12.4 trata só do e-SIC. A marca é algo que só a tentativa real mostra.
 
-Como se registra: o robô que passa uma barreira devolve `barreira` no resumo (ex.: `{"barreira": "cpf"}`), e o
-registro de tentativas grava esse valor; sem isso, vale a regra do `pendentes`, que lê o texto do erro.
+Como se registra (coluna `bloqueio` de `tentativas/<robô>.csv`; vários tipos ficam separados por `; `):
+- **barreira fixa:** o robô declara `BARREIRA` no módulo, para todos os órgãos (`"captcha"`) ou por órgão
+  (`{"camara": "cpf"}`). Vale mesmo quando a coleta falha, como na rodada mensal sem as chaves do CapSolver e do
+  Bright Data;
+- **barreira que só aparece em alguns portais:** o robô chama `comum.anotar_barreira("captcha")` na hora em que a
+  encontra, antes de tentar passar;
+- sem nenhuma das duas, vale a regra do `pendentes`, que lê o texto do erro.
+
+Robôs marcados em 20/12/2026:
+
+| Robô | Marca | Como |
+|---|---|---|
+| barueri | cpf | fixa |
+| campinas | cpf (Prefeitura) | fixa por órgão |
+| contagem | cpf (Câmara) | fixa por órgão |
+| saopaulo | cpf (Câmara) | fixa por órgão |
+| indaiatuba | cpf; captcha | fixa |
+| gpmod | cpf | anotada (portão de identificação, ex.: Itapecerica da Serra) |
+| centi, embu, ribeiraopreto, saoluis, ipm | captcha | fixa |
+| curitiba | captcha; anti-robo | fixa |
+| cecam, sonner | captcha | anotada (só nos portais que pedem) |
+| barcodigital | captcha | anotada (quando a folha fica na Centi) |
+| transparenciamunicipal | anti-robo | fixa |
+| portalfacil | anti-robo | anotada (quando a Cloudflare desafia) |
+
+Os robôs que param na barreira sem passar (abase, epublica, oliveiragois, softcam no reCAPTCHA) já gravam o motivo no
+erro, e a regra do `pendentes` dá a marca. O caminho do IPM pela Bright Data tem registro próprio e não passa por aqui.
 
 ### Marca de quando não há dado (no lugar das notas)
 

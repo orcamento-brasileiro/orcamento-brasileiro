@@ -235,7 +235,9 @@ export function extrasDoEstado(uf: string): Extra[] {
     nivel: p.situacao,
     fato: p.texto,
     url: p.fonte?.url,
-    pontos: p.noSite ? { sim: 100, parte: 50, nao: 0 }[p.situacao] : null,
+    // Só conta quando o nosso robô leu o dado no próprio tribunal. Se o tribunal não publica e mesmo assim temos o
+    // dado, ele veio de outro lugar (GO: dos portais das prefeituras), e a resposta continua sendo só a pesquisa.
+    pontos: p.noSite && p.situacao !== "nao" ? { sim: 100, parte: 50 }[p.situacao] : null,
     barreira: p.barreira ?? "",
     resumo: p.barreira
       ? `O Tribunal de Contas ${BARREIRA_FRASE[p.barreira] ?? "põe barreira"} para mostrar os gastos das prefeituras.`

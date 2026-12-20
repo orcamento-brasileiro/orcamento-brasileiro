@@ -1,0 +1,434 @@
+---
+/**
+ * Transparência verificada: o portal de cada Prefeitura e Câmara entrega mesmo a folha dos políticos?
+ * Quatro notas separadas (sem média) e avisos de barreira e de folha não achada, medidos pelas tentativas de coleta
+ * da folha municipal (docs/indice-transparencia-verificada.md). Dados: `folha-municipal indice-site`
+ * (site/public/data/indicadores/transparencia-verificada.json). O resumo vem no build; a lista de órgãos é lida no
+ * navegador, para a página não levar os 10 mil órgãos no HTML.
+ */
+import Base from "../layouts/Base.astro";
+import { NOMES_UF } from "../lib/cidades";
+import { MAPA_ESTADOS } from "../lib/mapa-estados";
+
+interface Doc {
+  gerado: string;
+  mesColeta: string;
+  resumo: Record<string, number> & { barreiras: Record<string, number>; pntp: Record<string, number> };
+  /** uf: [órgãos no mapa, órgãos que entregaram a folha] */
+  ufs: Record<string, [number, number]>;
+  orgaos: unknown[];
+}
+const arquivos = import.meta.glob<Doc>("../../public/data/indicadores/transparencia-verificada.json", { eager: true, import: "default" });
+const doc: Doc | null = Object.values(arquivos)[0] ?? null;
+
+const nf = new Intl.NumberFormat("pt-BR");
+const n = (v: number | undefined) => nf.format(v ?? 0);
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mesExtenso = (aaaamm: string) => (aaaamm ? `${MESES[Number(aaaamm.slice(5, 7)) - 1]} de ${aaaamm.slice(0, 4)}` : "");
+const r = doc?.resumo;
+const b = r?.barreiras ?? {};
+const p = r?.pntp ?? {};
+const conferindo = (p.publica_exporta ?? 0) - (p.publica_exporta_entregou ?? 0) - (p.publica_exporta_aviso ?? 0);
+const em100 = (parte = 0, todo = 0) => (todo ? Math.round((100 * parte) / todo) : 0);
+const ufs = doc?.ufs ?? {};
+const pctUf = (uf: string) => (ufs[uf] ? Math.round((100 * ufs[uf][1]) / ufs[uf][0]) : null);
+const total = r?.orgaos_no_pais ?? 0;
+const pctPais = em100(r?.com_folha, total);
+// faixas da cobertura; DF não tem município, então fica de fora
+const FAIXAS = [
+  { id: "f4", de: 95, nome: "95% ou mais" },
+  { id: "f3", de: 85, nome: "De 85% a 94%" },
+  { id: "f2", de: 70, nome: "De 70% a 84%" },
+  { id: "f1", de: 0, nome: "Menos de 70%" },
+];
+const faixa = (uf: string) => { const v = pctUf(uf); return v === null ? "sem" : FAIXAS.find((f) => v >= f.de)!.id; };
+const ordemUfs = Object.keys(ufs).sort((a, b) => (pctUf(b) ?? 0) - (pctUf(a) ?? 0) || NOMES_UF[a].localeCompare(NOMES_UF[b], "pt-BR"));
+const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/blob/main";
+const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de transparência mostra mesmo quanto ganham os políticos? Quatro notas, medidas todo mês.";
+---
+<Base title="O portal mostra a folha? Transparência verificada · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap">
+    <section class="topo">
+      <span class="sobretitulo verde">Transparência verificada</span>
+      <h1>Os portais das prefeituras mostram mesmo quanto ganham os políticos?</h1>
+      <p>
+        Toda prefeitura e toda Câmara tem um portal de transparência, e a lei manda publicar ali quanto ganha cada
+        servidor. Nós fomos ver. Todo mês, um programa nosso abre o portal de cada uma e tenta ler quanto ganham o
+        prefeito, o vice e os vereadores. Esta página mostra o que cada portal entregou.
+      </p>
+      {doc && <p class="menor">Última coleta: {mesExtenso(doc.mesColeta)}. {n(r?.com_folha)} órgãos entregaram a folha.</p>}
+    </section>
+
+    {!doc && <p>Os dados desta página ainda não foram gerados.</p>}
+
+    {doc && (
+      <>
+        <section class="bloco" id="cobertura">
+          <h2>Quantos portais entregaram a folha?</h2>
+          <p class="cobertura">
+            <span class="pct">{pctPais}%</span>
+            <span>
+              De {n(total)} Prefeituras e Câmaras do país, {n(r?.com_folha)} entregaram a folha dos políticos ao nosso
+              programa.
+            </span>
+          </p>
+          <div class="mapa-e-lista">
+            {MAPA_ESTADOS && (
+              <figure class="mapa">
+                <svg class="brasil" viewBox={`0 0 ${MAPA_ESTADOS.largura} ${MAPA_ESTADOS.altura}`} role="img" aria-label="Quanto da folha cada estado entregou">
+                  {MAPA_ESTADOS.estados.map((s) => (
+                    <a href="#orgaos" data-uf={ufs[s.uf] ? s.uf : undefined} class:list={["est", faixa(s.uf)]}>
+                      <title>{NOMES_UF[s.uf]}: {pctUf(s.uf) === null ? "não tem município" : `${pctUf(s.uf)}% dos órgãos entregaram a folha`}</title>
+                      <path d={s.d} />
+                    </a>
+                  ))}
+                  {MAPA_ESTADOS.estados.map((s) => (
+                    <g class:list={["rot", faixa(s.uf), { fora: !!s.linha }]} aria-hidden="true">
+                      {s.linha && <line x1={s.linha[0]} y1={s.linha[1]} x2={s.linha[2]} y2={s.linha[3]} />}
+                      <text x={s.rx} y={s.ry} text-anchor={s.linha ? "start" : "middle"} dominant-baseline="central" class:list={{ df: s.uf === "DF" }}>{s.uf}</text>
+                    </g>
+                  ))}
+                </svg>
+                <ul class="legenda">
+                  {FAIXAS.map((f) => <li><span class:list={["amostra", f.id]} />{f.nome}</li>)}
+                  <li><span class="amostra sem" />Sem município (DF)</li>
+                </ul>
+              </figure>
+            )}
+            <ol class="estados">
+              {ordemUfs.map((uf) => (
+                <li>
+                  <a href="#orgaos" data-uf={uf}>{NOMES_UF[uf]}</a>
+                  <span class="barra" aria-hidden="true"><span class={faixa(uf)} style={`width:${pctUf(uf)}%`} /></span>
+                  <span class="v">{pctUf(uf)}%</span>
+                  <span class="de">{n(ufs[uf][1])} de {n(ufs[uf][0])}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p class="menor">
+            O que falta não é só culpa do portal: parte é limite do nosso programa, que ainda não lê todos os sistemas.
+            Por isso, cada órgão abaixo diz o que aconteceu, e “não achamos” nunca vira “não existe”. Clique num estado
+            para ver os órgãos dele.
+          </p>
+        </section>
+
+        <section class="bloco">
+          <h2>O que o órgão diz e o que o portal entrega</h2>
+          <div class="vozes">
+            <div class="cartao">
+              <span class="rotulo">Disseram que publicam e deixam baixar</span>
+              <p class="grande">
+                De {n(p.publica_exporta)} órgãos, <span class="marca">{n(p.publica_exporta_entregou)} entregaram</span> a
+                folha ao nosso programa ({em100(p.publica_exporta_entregou, p.publica_exporta)} em cada 100).
+              </p>
+              <p class="nota">
+                Em {n(p.publica_exporta_aviso)}, vimos um problema no portal: uma barreira, ou a folha que não achamos.
+                Os outros {n(conferindo)} ainda estamos conferindo, porque a falha pode ser do nosso programa.
+              </p>
+            </div>
+            <div class="cartao">
+              <span class="rotulo">Disseram que não publicam</span>
+              <p class="grande">
+                De {n(p.nao_publica)} órgãos, <span class="marca">{n(p.nao_publica_entregou)} têm a folha</span> no portal,
+                e nós a lemos ({em100(p.nao_publica_entregou, p.nao_publica)} em cada 100).
+              </p>
+              <p class="nota">
+                O que o órgão diz vem do questionário do PNTP 2026, o selo oficial de transparência, respondido no começo
+                do ano e sobre a folha de todos os servidores. Nós olhamos só a folha dos políticos.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="bloco">
+          <h2>Barreiras antes da folha</h2>
+          <p>
+            Em {n(r?.com_barreira)} órgãos, o portal põe uma barreira antes de mostrar os salários: pede captcha
+            ({n(b.captcha)}), bloqueia programas que leem a página ({n(b["anti-robo"])}), pede login ({n(b.login)}) ou
+            pede o CPF de quem quer olhar ({n(b.cpf)}). Em muitos deles conseguimos ler mesmo assim. Mas a barreira não
+            entra na nota: ela vira um aviso com nome, porque é outra coisa.
+          </p>
+          <blockquote>
+            <p>“possibilitar o acesso automatizado por sistemas externos em formatos abertos, estruturados e legíveis por máquina”</p>
+            <cite>O que a lei diz que os portais devem fazer: Lei 12.527/2011, art. 8º, § 3º, III</cite>
+          </blockquote>
+          <p class="menor">
+            Ainda não achamos a folha de {n(r?.["nao-achamos"])} órgãos. Isso não quer dizer que ela não exista. Portal fora
+            do ar só ganha o aviso depois de falhar em dois dias diferentes.
+          </p>
+        </section>
+
+        <section class="bloco" id="orgaos">
+          <h2>Todos os órgãos</h2>
+          <p>Não há nota geral nem primeiro lugar: as quatro notas ficam separadas. Escolha por qual delas ordenar.</p>
+          <div class="filtros">
+            <label class="campo">Município
+              <input id="tv-busca" type="search" placeholder="Digite o nome" autocomplete="off" />
+            </label>
+            <label class="campo uf">Estado
+              <select id="tv-uf"><option value="">Todos</option></select>
+            </label>
+            <div class="ordem" role="group" aria-label="Ordenar por">
+              <span>Ordenar por</span>
+              <button type="button" data-ordem="4" aria-pressed="true">Publica todo mês</button>
+              <button type="button" data-ordem="5" aria-pressed="false">Está em dia</button>
+              <button type="button" data-ordem="6" aria-pressed="false">Dá para baixar</button>
+              <button type="button" data-ordem="7" aria-pressed="false">Vem completo</button>
+            </div>
+          </div>
+          <p class="contagem" id="tv-contagem" aria-live="polite">Carregando…</p>
+          <table class="lista">
+            <thead>
+              <tr>
+                <th scope="col">Município</th><th scope="col">Órgão</th><th scope="col">Publica todo mês?</th>
+                <th scope="col">Está em dia?</th><th scope="col">Dá para baixar?</th><th scope="col">Vem completo?</th>
+                <th scope="col">Aviso</th>
+              </tr>
+            </thead>
+            <tbody id="tv-linhas"></tbody>
+          </table>
+          <button type="button" class="botao mais" id="tv-mais" hidden>Mostrar mais</button>
+        </section>
+
+        <section class="bloco">
+          <h2>Como medimos</h2>
+          <div class="regras">
+            <div><strong>Publica todo mês?</strong><span>Quantos dos 12 meses antes da coleta vieram com valor. 12 de 12 é 100.</span></div>
+            <div><strong>Está em dia?</strong><span>O atraso do último mês publicado. Até 1 mês: 100. 2 meses: 75. 3: 50. De 4 a 6: 25. Mais: 0.</span></div>
+            <div><strong>Dá para baixar?</strong><span>Arquivo para baixar ou dados abertos documentados: 100. O programa lê, mas o portal não oferece arquivo: 85. Só tabela na tela: 75. PDF: 50. PDF de imagem: 25.</span></div>
+            <div><strong>Vem completo?</strong><span>Quantas destas vêm com a folha: bruto, líquido, lotação, vínculo e 13º à parte.</span></div>
+          </div>
+          <p>
+            A nota mede o que o portal entregou ao nosso programa, não o que ele diz ter. Um portal pode ter um botão de
+            baixar que o programa não usa: aí a nota de “Dá para baixar?” fica abaixo do que deveria. A folha que vem do
+            Tribunal de Contas, e não do portal do órgão, não ganha essa nota. O método inteiro está
+            <a href={`${REPO}/docs/indice-transparencia-verificada.md`}>na proposta do índice</a>.
+          </p>
+        </section>
+
+        <section class="bloco fim">
+          <div>
+            <h2>Achou um erro?</h2>
+            <p>
+              Prefeituras, Câmaras e qualquer pessoa podem contestar. Rodamos o programa de novo, conferimos à mão e
+              respondemos. Se o erro foi nosso, corrigimos o programa e refazemos as notas de todos os órgãos.
+            </p>
+            <a class="botao" href="mailto:contato@orcamentobrasileiro.com.br?subject=Transpar%C3%AAncia%20verificada%3A%20contesta%C3%A7%C3%A3o">Contestar uma nota</a>
+          </div>
+          <div>
+            <h2>Confira você mesmo</h2>
+            <p>
+              Cada tentativa fica registrada: quando, com que programa, o que aconteceu e por quê. As notas, os avisos e o
+              programa estão abertos, sem nome de ninguém. Para saber se o governo do estado publica onde gasta, veja
+              <a href="/quem-publica">quem publica onde gasta</a>.
+            </p>
+            <p class="links">
+              <a href="/data/indicadores/transparencia-verificada.json">Notas e avisos (JSON)</a>
+              <a href={`${REPO}/pipeline/referencia/folha-municipal/notas.csv`}>notas.csv</a>
+              <a href={`${REPO}/pipeline/src/orcamento_pipeline/folha_municipal`}>O programa</a>
+            </p>
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+</Base>
+
+<script>
+  type Linha = [string, string, number | null, "p" | "c", number | null, number | null, number | null, number | null, "" | "b" | "m", string, string];
+  const POR_VEZ = 50;
+  const semAcento = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const slug = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const corpo = document.getElementById("tv-linhas");
+  const busca = document.getElementById("tv-busca") as HTMLInputElement | null;
+  const uf = document.getElementById("tv-uf") as HTMLSelectElement | null;
+  const contagem = document.getElementById("tv-contagem");
+  const mais = document.getElementById("tv-mais") as HTMLButtonElement | null;
+  const botoes = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-ordem]"));
+  let linhas: Linha[] = [];
+  let ordem = 4;
+  let mostrar = POR_VEZ;
+
+  function celula(rotulo: string, valor: string, classe = "") {
+    const td = document.createElement("td");
+    td.dataset.rotulo = rotulo;
+    if (classe) td.className = classe;
+    td.textContent = valor;
+    return td;
+  }
+
+  function desenhar() {
+    if (!corpo || !contagem || !mais) return;
+    const q = semAcento(busca?.value.trim() ?? "");
+    const estado = uf?.value ?? "";
+    const filtradas = linhas
+      .filter((l) => (!estado || l[0] === estado) && (!q || semAcento(l[1]).includes(q)))
+      .sort((a, b) => (Number(b[ordem] ?? -1)) - (Number(a[ordem] ?? -1)) || a[1].localeCompare(b[1], "pt-BR"));
+    corpo.replaceChildren(...filtradas.slice(0, mostrar).map((l) => {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.dataset.rotulo = "Município";
+      td.className = "mun";
+      const a = document.createElement("a");
+      a.href = `/cidades/${l[0].toLowerCase()}/${slug(l[1])}`;
+      a.textContent = `${l[1]} (${l[0]})`;
+      td.append(a);
+      tr.append(td, celula("Órgão", l[3] === "p" ? "Prefeitura" : "Câmara"));
+      const rotulos = ["Publica todo mês?", "Está em dia?", "Dá para baixar?", "Vem completo?"];
+      for (let i = 0; i < 4; i++) {
+        const v = l[4 + i];
+        const vazio = i === 2 && v === null && l[10] === "tce" ? "vem do TCE" : "—";
+        tr.append(celula(rotulos[i], v === null ? vazio : String(v), "num"));
+      }
+      const av = celula("Aviso", "");
+      if (l[8]) {
+        const s = document.createElement("span");
+        s.className = l[8] === "b" ? "aviso barreira" : "aviso marca-sem";
+        s.textContent = l[9];
+        av.append(s);
+      } else av.classList.add("sem-aviso");
+      tr.append(av);
+      return tr;
+    }));
+    contagem.textContent = `${filtradas.length.toLocaleString("pt-BR")} órgãos` +
+      (filtradas.length > mostrar ? `, mostrando os ${mostrar.toLocaleString("pt-BR")} primeiros` : "");
+    mais.hidden = filtradas.length <= mostrar;
+  }
+
+  botoes.forEach((b) => b.addEventListener("click", () => {
+    ordem = Number(b.dataset.ordem);
+    botoes.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    mostrar = POR_VEZ;
+    desenhar();
+  }));
+  busca?.addEventListener("input", () => { mostrar = POR_VEZ; desenhar(); });
+  uf?.addEventListener("change", () => { mostrar = POR_VEZ; desenhar(); });
+  mais?.addEventListener("click", () => { mostrar += POR_VEZ * 4; desenhar(); });
+
+  document.querySelectorAll<HTMLAnchorElement>("a[data-uf]").forEach((a) => a.addEventListener("click", () => {
+    if (!uf) return;
+    uf.value = a.dataset.uf ?? "";
+    mostrar = POR_VEZ;
+    desenhar();
+  }));
+
+  fetch("/data/indicadores/transparencia-verificada.json")
+    .then((r) => r.json())
+    .then((d: { orgaos: Linha[] }) => {
+      linhas = d.orgaos;
+      const ufs = [...new Set(linhas.map((l) => l[0]))].sort();
+      uf?.append(...ufs.map((u) => new Option(u, u)));
+      desenhar();
+    })
+    .catch(() => { if (contagem) contagem.textContent = "Não foi possível carregar a lista."; });
+</script>
+
+<style>
+  .topo { padding: 44px 0 28px; display: flex; flex-direction: column; gap: 12px; max-width: 840px; }
+  .topo h1 { font-size: 52px; line-height: 1.05; letter-spacing: -0.025em; }
+  .topo p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
+  .topo p.menor { font-size: 16px; color: var(--texto-3); }
+  .bloco { border-top: 2px solid var(--tinta); padding: 28px 0; display: flex; flex-direction: column; gap: 16px; }
+  .bloco h2 { font-size: 30px; }
+  .bloco > p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); max-width: 820px; }
+  .bloco > p.menor { color: var(--texto-3); }
+
+  .cobertura { margin: 0; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; max-width: 820px; }
+  .cobertura .pct { font-family: var(--serifa); font-size: 72px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cobertura span:last-child { flex: 1 1 280px; font-size: 20px; line-height: 1.45; color: var(--texto-2); }
+  .mapa-e-lista { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .mapa { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .brasil { width: 100%; max-width: 520px; height: auto; display: block; overflow: visible; }
+  .est path { fill: var(--cor); stroke: var(--papel, #f7f4ec); stroke-width: 1.2; stroke-linejoin: round; }
+  .est:hover path, .est:focus-visible path { stroke: var(--tinta); stroke-width: 2.4; }
+  .f4 { --cor: #0a4a29; } .f3 { --cor: #4fae73; } .f2 { --cor: #b3dfc4; } .f1 { --cor: #e4dfd2; } .sem { --cor: transparent; }
+  .est.sem path { stroke: var(--texto-3); stroke-dasharray: 3 2; }
+  .rot { pointer-events: none; }
+  .rot text { font-family: var(--sans); font-size: 15px; font-weight: 600; letter-spacing: 0.02em; fill: var(--tinta); }
+  .rot text.df { font-size: 10px; }
+  .rot.f4:not(.fora) text, .rot.sem text { fill: #ffffff; }
+  .rot line { stroke: var(--texto-3); stroke-width: 1; }
+  .legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--texto-2); }
+  .legenda li { display: flex; align-items: center; gap: 6px; }
+  .amostra { width: 14px; height: 14px; background: var(--cor); display: inline-block; }
+  .amostra.f1 { box-shadow: inset 0 0 0 1px var(--regra); }
+  .amostra.sem { border: 1px dashed var(--texto-3); }
+  .estados { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+  .estados li { display: grid; grid-template-columns: 11em 1fr 3em; gap: 4px 10px; align-items: center; padding: 3px 0; }
+  .estados a { color: var(--tinta); text-decoration: none; }
+  .estados a:hover { text-decoration: underline; }
+  .estados .barra { height: 12px; background: var(--papel-escuro); }
+  .estados .barra span { display: block; height: 100%; background: var(--cor); }
+  .estados .barra .f1 { background: #c9bfa8; }
+  .estados .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .estados .de { display: none; }
+
+  .vozes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+  .cartao { background: #ffffff; border: 1px solid var(--regra-leve); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .rotulo { font-size: 13px; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .grande { margin: 0; font-family: var(--serifa); font-size: 22px; line-height: 1.35; }
+  .cartao .nota { margin: 0; font-size: 14px; color: var(--texto-3); line-height: 1.5; }
+
+  blockquote { margin: 0; padding: 16px 20px; border-left: 0; background: var(--papel-escuro); max-width: 820px; }
+  blockquote p { margin: 0 0 6px; font-family: var(--serifa); font-size: 20px; line-height: 1.4; }
+  blockquote cite { font-style: normal; font-size: 13px; color: var(--texto-3); }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+  .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-3); flex: 1 1 240px; }
+  .campo.uf { flex: 0 1 140px; }
+  .campo input, .campo select {
+    height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--tinta);
+    border: 1px solid var(--areia); background: #ffffff; border-radius: 0;
+  }
+  .ordem { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ordem span { font-size: 13px; color: var(--texto-3); margin-right: 4px; width: 100%; }
+  .ordem button {
+    min-height: 44px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--tinta); background: transparent; color: var(--tinta);
+  }
+  .ordem button[aria-pressed="true"] { background: var(--tinta); color: #ffffff; }
+  .contagem { margin: 0; font-size: 14px; color: var(--texto-3); }
+
+  .lista { width: 100%; border-collapse: collapse; font-size: 15px; background: #ffffff; border: 1px solid var(--regra-leve); }
+  .lista th { text-align: left; font-size: 12px; font-weight: 600; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .lista th, .lista :global(td) { padding: 10px 12px; border-bottom: 1px solid var(--regra-leve); vertical-align: top; }
+  .lista :global(td.num) { font-variant-numeric: tabular-nums; }
+  .lista :global(td.mun a) { font-weight: 600; }
+  .lista :global(.aviso) { display: inline-block; padding: 2px 8px; font-size: 14px; }
+  .lista :global(.aviso.barreira) { background: var(--marca-texto-fundo); border: 1px solid #e6cf5c; font-weight: 600; }
+  .lista :global(.aviso.marca-sem) { border: 1px dashed var(--areia); color: var(--texto-2); }
+  .mais { align-self: flex-start; }
+
+  .regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+  .regras div { display: flex; flex-direction: column; gap: 6px; border-top: 3px solid var(--tinta); padding-top: 12px; }
+  .regras span { font-size: 15px; color: var(--texto-2); }
+
+  .fim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px; }
+  .fim > div { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .fim h2 { font-size: 26px; }
+  .fim p { margin: 0; color: var(--texto-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-weight: 600; }
+
+  /* no celular, cada órgão vira um cartão: nada desliza de lado */
+  @media (max-width: 900px) {
+    .mapa-e-lista { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .cobertura .pct { font-size: 56px; }
+    .estados li { grid-template-columns: 10em 1fr 3em; }
+    .topo h1 { font-size: 36px; }
+    .topo p { font-size: 18px; }
+    .lista, .lista tbody { display: block; border: 0; background: transparent; }
+    .lista thead { display: none; }
+    .lista :global(tr) {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; background: #ffffff;
+      border: 1px solid var(--regra-leve); padding: 14px; margin-bottom: 10px;
+    }
+    .lista :global(td) { display: flex; flex-direction: column; padding: 0; border: 0; }
+    .lista :global(td::before) { content: attr(data-rotulo); font-size: 12px; color: var(--texto-3); }
+    .lista :global(td.mun) { grid-column: 1 / -1; font-size: 17px; }
+    .lista :global(td.mun::before), .lista :global(td.sem-aviso) { display: none; }
+    .lista :global(td:last-child) { grid-column: 1 / -1; }
+  }
+</style>

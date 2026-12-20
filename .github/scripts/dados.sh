@@ -236,6 +236,8 @@ fila_cidades() {
   # Salário do prefeito e dos vereadores (folha de cada prefeitura e Câmara, lida pelos robôs de folha_municipal na
   # máquina de casa todo dia 10; o folha-municipal.yml publica e abre o PR no dia 11); aqui só a cópia de referência.
   pipe pode-falhar "Salário dos eleitos municipais" folha-municipal-site --sem-baixar
+  # Transparência verificada: notas e avisos de cada órgão, de notas.csv e marcas.csv (no git)
+  pipe pode-falhar "Transparência verificada" folha-municipal indice-site
   # Para quem vai o dinheiro da saúde e da educação (MSC do SICONFI, ~3 h a 1 consulta por segundo): carga à mão
   # (uv run saude-entidades); aqui só a cópia de referência.
   pipe pode-falhar "Saúde e educação: para quem vai" saude-entidades --sem-baixar

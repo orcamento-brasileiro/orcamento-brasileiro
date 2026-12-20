@@ -7,6 +7,7 @@
  * Usado por pages/transparencia-verificada.astro e pelo bloco da cidade (components/gasto/TransparenciaCidade.astro).
  */
 import type { Cidade } from "./cidades";
+import { letraDe } from "./transparencia-respostas";
 
 /** As notas de um tema: [publica, emDia, formato, completo, índice do tema, "tce" quando a folha vem do Tribunal] */
 export type NotasTema = [number | null, number | null, number | null, number | null, number | null, string,
@@ -51,27 +52,7 @@ export function transparenciaDe(c: Pick<Cidade, "ibge">): { p: LinhaOrgao | null
   return { p: v?.p ?? null, c: v?.c ?? null };
 }
 
-/** As letras: a mesma regra de indice_site.py (letra), com a cor do mapa. */
-export const LETRAS = [
-  { l: "A", de: 90, nome: "90 a 100 pontos", cor: "#0a4a29", tx: "#ffffff" },
-  { l: "B", de: 75, nome: "75 a 89", cor: "#3d8f5f", tx: "#ffffff" },
-  { l: "C", de: 50, nome: "50 a 74", cor: "#9fd0b0", tx: "#191919" },
-  { l: "D", de: 0, nome: "abaixo de 50", cor: "#d8ecdd", tx: "#191919" },
-] as const;
-export const MENOS = "−";
-export const COR_BARREIRA = "#a8461f";
-/** A letra de um índice: qualquer barreira põe o "−"; pedir o CPF também desce uma letra. "" sem índice. */
-export function letraDe(indice: number | null, barreiras: string[]): string {
-  if (indice === null) return "";
-  let i = LETRAS.findIndex((f) => indice >= f.de);
-  if (barreiras.includes("cpf")) i = Math.min(i + 1, LETRAS.length - 1);
-  return LETRAS[i].l + (barreiras.length ? MENOS : "");
-}
-/** A cor e a cor do texto do selo de uma letra ("B−" usa a de "B"). */
-export function estiloLetra(letra: string): string {
-  const f = LETRAS.find((x) => x.l === letra.replace(MENOS, ""));
-  return f ? `--cor:${f.cor};--tx:${f.tx}` : `--cor:${COR_SEM_NOTA};--tx:#191919`;
-}
+export { COR_BARREIRA, COR_SEM_NOTA, estiloLetra, LETRAS, letraDe, MENOS } from "./transparencia-respostas";
 export const barreirasDe = (l: LinhaOrgao | null) => (l?.[10] ? l[10].split(";") : []);
 
 /** O índice da cidade: a média dos índices da Prefeitura e da Câmara que têm nota. */
@@ -86,5 +67,3 @@ export function letraDaCidade(p: LinhaOrgao | null, c: LinhaOrgao | null): strin
 }
 
 export { PERGUNTAS, respostas, ROTULO } from "./transparencia-respostas";
-
-export const COR_SEM_NOTA = "#d9d1bf";

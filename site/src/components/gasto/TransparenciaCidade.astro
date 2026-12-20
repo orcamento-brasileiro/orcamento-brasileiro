@@ -1,98 +1,37 @@
 ---
 /**
  * O portal da Prefeitura e o da Câmara mostram quanto ganham os políticos? O Índice de Transparência Verificada
- * (lib/transparencia-verificada.ts): o índice da cidade e o de cada órgão, as quatro notas, o aviso de barreira ou
- * de folha não achada e o endereço do portal que achamos. A explicação vai para o "Como lemos este número" (p.menor).
+ * (lib/transparencia-verificada.ts) no quadro "lado a lado" (lib/transparencia-quadro.ts, o mesmo do mapa): a letra,
+ * uma frase com o que está errado e uma tabela com a Prefeitura e a Câmara. A explicação vai para o
+ * "Como lemos este número" (p.menor).
  */
+import "../../styles/transparencia-quadro.css";
 import type { Cidade } from "../../lib/cidades";
-import { barreirasDe, docTransparencia, estiloLetra, indiceDaCidade, letraDaCidade, respostas, ROTULO, transparenciaDe, type LinhaOrgao } from "../../lib/transparencia-verificada";
+import { quadroCidade, type Orgao } from "../../lib/transparencia-quadro";
+import { docTransparencia, letraDaCidade, transparenciaDe } from "../../lib/transparencia-verificada";
 
 interface Props { cidade: Cidade; cartao?: boolean }
 const { cidade } = Astro.props;
 const { p, c } = transparenciaDe(cidade);
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const mes = docTransparencia?.mesColeta ? `${MESES[Number(docTransparencia.mesColeta.slice(5, 7)) - 1]} de ${docTransparencia.mesColeta.slice(0, 4)}` : "";
-const doCidade = indiceDaCidade(p, c);
-const letraCidade = letraDaCidade(p, c);
-const barreiraCidade = barreirasDe(p).length + barreirasDe(c).length > 0;
-
-const orgaos = [p && { nome: "Prefeitura", l: p }, c && { nome: "Câmara", l: c }].filter(Boolean) as { nome: string; l: LinhaOrgao }[];
-const explicaMarca = (texto: string) =>
-  texto === "Em conferência"
-    ? "Ainda não conseguimos ler a folha deste portal. Pode ser limite do nosso programa: estamos conferindo."
-    : texto === "Ainda não achamos a folha"
-      ? "Ainda não achamos a folha deste órgão. Isso não quer dizer que ela não exista."
-      : `${texto}.`;
+const html = p || c ? quadroCidade({ letra: letraDaCidade(p, c), p: p as Orgao | null, c: c as Orgao | null }) : "";
 const link = `/transparencia-verificada?uf=${cidade.uf}#orgaos`;
 ---
 
-{orgaos.length > 0 && (
+{html && (
   <div class="tv">
     <h2>O portal mostra quanto ganham os políticos?</h2>
-    <div class="topo-tv">
-      <span class:list={["selo grande", { "com-barreira": barreiraCidade }]} style={estiloLetra(letraCidade)}>{letraCidade || "—"}</span>
-      <p class="resposta">
-        {doCidade === null
-          ? `Ainda não lemos a folha dos portais de ${cidade.nome}, então a cidade fica sem nota.`
-          : `é a categoria de ${cidade.nome}, de A a D: quanto os portais entregaram da folha dos políticos.${barreiraCidade ? " O menos marca barreira no portal." : ""}`}
-        {mes && ` Última tentativa: ${mes}.`}
-      </p>
-    </div>
-    <div class="orgaos">
-      {orgaos.map(({ nome, l }) => {
-        const t = l[8][0];
-        return (
-          <div class="orgao">
-            <div class="cab">
-              <strong class="nome">{nome}</strong>
-              {l[9] && <span class:list={["selo", { "com-barreira": !!l[10] }]} style={estiloLetra(l[9])}>{l[9]}</span>}
-            </div>
-            {l[5] !== null && <span class="pontos">{l[5]} pontos de 100</span>}
-            {l[6] === "b" && (
-              <div class="barreira">
-                <strong>
-                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1Zm2 0h4V5a2 2 0 0 0-4 0v2Z" fill="currentColor" /></svg>
-                  {l[7]} antes de mostrar a folha.
-                </strong>
-                <span>
-                  {t && "Conseguimos ler mesmo assim. "}
-                  {barreirasDe(l).includes("cpf")
-                    ? "Pedir o CPF obriga a pessoa a dizer quem é para ver um dado público: a categoria ganha o − e desce uma letra."
-                    : "A categoria ganha o sinal de menos."}
-                </span>
-                <span class="lei">A lei diz que os portais devem “possibilitar o acesso automatizado por sistemas externos” (Lei 12.527/2011, art. 8º, § 3º, III).</span>
-              </div>
-            )}
-            {t ? (
-              <ul class="notas">
-                {respostas(t).map((r) => (
-                  <li>
-                    <span class="q">{r.pergunta}</span>
-                    <span class="r">
-                      {r.nivel && <span class={`resp ${r.nivel}`}>{ROTULO[r.nivel]}</span>}
-                      <span class="fato">{r.fato}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : l[6] === "m" ? (
-              <p class="sem-folha">{explicaMarca(l[7])}</p>
-            ) : l[6] !== "b" ? (
-              <p class="sem-folha">Ainda não lemos a folha deste órgão.</p>
-            ) : null}
-            {l[4] && <a class="portal" href={l[4]} target="_blank" rel="noopener nofollow">Abrir o portal da {nome} ↗</a>}
-          </div>
-        );
-      })}
-    </div>
-    <p class="mais"><a href={link}>O índice de todas as cidades e como medimos</a></p>
+    <Fragment set:html={html} />
+    <p class="mais"><a href={link}>As outras cidades e como medimos</a></p>
     <p class="menor">
-      A letra vem dos pontos: A de 90 a 100, B de 75 a 89, C de 50 a 74, D abaixo de 50. Barreira (captcha, login,
-      bloqueio de programas) põe o sinal de menos; pedir o CPF também desce uma letra. Os pontos são a média de quatro
-      notas, cada uma de 0 a 100. Publica todo mês: quantos dos 12 meses antes da coleta
-      vieram com valor. Está em dia: o atraso do último mês publicado. Dá para baixar: arquivo ou dados abertos valem
-      100, só tabela na tela 75, PDF 50. Vem completo: bruto, líquido, lotação, vínculo e 13º à parte. Os pontos da
-      cidade são a média da Prefeitura e da Câmara.
+      Todo mês um programa nosso tenta ler a folha dos políticos no portal da Prefeitura e no da Câmara{mes && `; a última
+      tentativa foi em ${mes}`}. A letra vai de A a D e resume quatro perguntas. Publica todo mês: quantos dos 12 meses
+      antes da coleta vieram com valor (Sim nos 12, Em parte de 6 a 11). Está em dia: até 1 mês de atraso é Sim, 2 ou 3
+      é Em parte. Dá para baixar: arquivo ou dados abertos é Sim, tabela na tela ou dados sem botão de baixar é Em parte,
+      PDF é Não. Vem completo: se falta alguma coluna do que conferimos (bruto, líquido e, onde dá, lotação, vínculo e
+      13º à parte). Barreira (captcha, login, bloqueio de programas) põe o sinal de menos; pedir o CPF também desce
+      uma letra.
     </p>
   </div>
 )}
@@ -101,32 +40,5 @@ const link = `/transparencia-verificada?uf=${cidade.uf}#orgaos`;
   .tv { display: flex; flex-direction: column; gap: 16px; }
   .tv h2 { font-size: 26px; line-height: 1.15; margin: 0; }
   .tv p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
-  .topo-tv { display: flex; align-items: center; gap: 14px; }
-  .selo {
-    display: inline-flex; align-items: center; justify-content: center; min-width: 2.4em; padding: 2px 6px;
-    background: var(--cor); color: var(--tx, var(--tinta)); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 17px;
-  }
-  .selo.grande { font-family: var(--serifa); font-size: 34px; min-width: 1.8em; padding: 4px 10px; flex: none; }
-  .orgaos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
-  .orgao { border-top: 1px solid var(--tinta); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .nome { font-family: var(--serifa); font-size: 20px; }
-  .barreira { border-left: 3px solid #a8461f; padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--texto-2); }
-  .barreira strong { color: #a8461f; display: flex; gap: 6px; align-items: flex-start; }
-  .barreira svg { flex: none; margin-top: 3px; }
-  .barreira .lei { font-size: 13px; color: var(--texto-3); }
-  .pontos { font-size: 13px; color: var(--texto-3); margin-top: -6px; }
-  .selo.com-barreira { box-shadow: inset 0 0 0 2px #a8461f; }
-  .notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .notas li { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
-  .q { color: var(--texto-2); }
-  .r { display: flex; gap: 8px; align-items: baseline; }
-  .fato { color: var(--tinta); }
-  .resp { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; line-height: 1.5; white-space: nowrap; }
-  .resp.sim { background: #3d8f5f; color: #ffffff; }
-  .resp.parte { background: #ecdca6; color: var(--tinta); }
-  .resp.nao { background: #a8461f; color: #ffffff; }
-  .sem-folha { border: 1px dashed var(--areia); padding: 10px 12px; font-size: 14px !important; }
-  .portal { font-size: 14px; font-weight: 600; }
   .mais { font-size: 15px !important; font-weight: 600; }
 </style>

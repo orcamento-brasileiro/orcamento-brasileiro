@@ -343,6 +343,64 @@ de 5 casos não aparece. Nunca CPF.
 
 ---
 
+### Estados: o Governo e a Assembleia (20/12/2026)
+
+Decidido em 20/12/2026:
+- o índice do estado mede o **Governo** e a **Assembleia**, com a mesma letra de A a D e o mesmo sinal de barreira;
+- ele aparece no mapa "Por estado" (a cor do estado passa a ser a dele, e a média das cidades fica no quadro) e na aba
+  "O governo" de cada estado.
+
+O que medimos em cada um (um tema por órgão; as mesmas quatro perguntas):
+
+| Órgão | Tema | Robô | Vem completo quer dizer |
+| --- | --- | --- | --- |
+| Governo | folha dos servidores | `supersalarios_estados.py` (14 estados) | o órgão onde a pessoa trabalha, as partes do salário e o corte pelo teto |
+| Assembleia | verba dos deputados | `assembleias.py` (SP, MG, GO, MS, PE e CE) | o deputado, o tipo de gasto e o CNPJ de quem recebeu |
+
+A folha da Assembleia, quanto ganham os deputados, entra como segundo tema quando houver robô. Até lá não aparece, nem
+como "em breve".
+
+Como as notas são feitas (`uv run folha-municipal notas-estados`, em `folha_municipal/estados.py`):
+- **Publica todo mês:** os meses lidos sobre a janela que o robô lê, até 12. No RN o robô só lê 6 meses por limite
+  nosso, então a nota é sobre esses 6 e o quadro diz "6 de 6 meses lidos".
+- **Está em dia:** o atraso do último mês, contado do mês da coleta, com a mesma régua das cidades.
+- **Dá para baixar:** a mesma régua das cidades. "Aberto" é CSV ou API documentada; "api" é a API que a página chama.
+- **Vem completo:** os itens da tabela acima. As partes do salário valem 1, ½ (só parte, como fixa e variável) ou 0
+  (só o total, ou as partes só na página de cada servidor).
+
+O formato, as partes, o teto, a barreira e a marca de cada portal ficam em
+`pipeline/referencia/folha-municipal/portais-estados.csv`, escrito à mão a partir dos levantamentos de 22/11/2026
+(`docs/levantamento-supersalarios.md`, "A folha do Executivo nos 27 estados", e `docs/levantamento-parlamentar.md`,
+9.2). As notas calculadas ficam em `notas-estados.csv`, no git, como `notas.csv` das cidades.
+
+**Sem robô, sem letra.** Os 13 governos e as 21 Assembleias sem robô aparecem como "Ainda não medimos". A exceção é a
+barreira que vimos de verdade ao testar à mão em 22/11:
+
+| Onde | Barreira |
+| --- | --- |
+| Governo do MT e do AP | captcha |
+| Governo do PA | captcha na exportação |
+| Governo de MG | recusa download por programa (403) |
+| Assembleia do PR | captcha |
+| Assembleia do RN | chave de acesso na API |
+| Assembleia do RJ | o robots.txt proíbe a leitura por programas |
+
+O Governo do CE entrega o CSV, mas as partes do salário só aparecem na página de cada servidor, que tem desafio
+anti-robô: por isso fica B−. As Assembleias do AC e do MT ficam com "Ainda não achamos a verba".
+
+**A letra do estado** é a dos dois juntos: a média dos pontos do Governo e da Assembleia, com as barreiras dos dois. É
+a mesma conta da cidade com a Prefeitura e a Câmara.
+
+Em 20/12/2026, com a coleta de novembro:
+
+| | A | B | C | D | sem letra |
+| --- | --- | --- | --- | --- | --- |
+| Governo | 9 | 5 | 0 | 0 | 13 |
+| Assembleia | 3 | 0 | 0 | 0 | 24 |
+
+Faltam as notas da verba de MG, GO e PE: o cache da coleta no release "dados-politicos" estava vazio para elas. Entram
+na próxima rodada do robô.
+
 ## 3. Registro por tentativa (implementado neste PR)
 
 `folha-municipal coletar` passa a acrescentar uma linha por órgão em `data/folha-municipal/tentativas/<robô>.csv`.

@@ -12,7 +12,8 @@ export interface Resposta { pergunta: string; nivel: Nivel | null; fato: string;
 
 /** [publica, emDia, formato, completo, índice do tema, "tce", fatos] */
 export type Notas = [number | null, number | null, number | null, number | null, number | null, string, Fatos?];
-type Fatos = [number | null, string, string, string, number | null];
+/** [meses com valor, último mês, formato, colunas que faltam, itens conferidos, meses lidos (estados; sem ele, 12)] */
+type Fatos = [number | null, string, string, string, number | null, (number | null)?];
 
 export const PERGUNTAS = ["Publica todo mês?", "Está em dia?", "Dá para baixar?", "Vem completo?"] as const;
 export const ROTULO: Record<Nivel, string> = { sim: "Sim", parte: "Em parte", nao: "Não" };
@@ -51,6 +52,10 @@ const COLUNA: Record<string, string> = {
   lotacao: "a lotação",
   vinculo: "o vínculo",
   verbas_separadas: "o 13º à parte",
+  partes: "as partes do salário",
+  partes_detalhe: "o detalhe das partes",
+  teto: "o corte pelo teto",
+  cnpj: "o CNPJ",
 };
 const COLUNA_LONGA: Record<string, string> = {
   bruto: "o salário bruto",
@@ -58,21 +63,28 @@ const COLUNA_LONGA: Record<string, string> = {
   lotacao: "onde a pessoa trabalha",
   vinculo: "o tipo de vínculo",
   verbas_separadas: "o 13º e as férias à parte",
+  partes: "as partes do salário (base, gratificações, indenizações)",
+  partes_detalhe: "o detalhe das partes do salário",
+  teto: "quanto foi cortado pelo teto",
+  cnpj: "o CNPJ de quem recebeu",
 };
 export const juntar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
 
 export function respostas(t: Notas): Resposta[] {
   const [publica, emDia, formato, completo, , fonte, fatos] = t;
-  const [meses, ultimo, fmt, faltam, itens] = fatos ?? [null, "", "", "", null];
+  const [meses, ultimo, fmt, faltam, itens, lidos] = fatos ?? [null, "", "", "", null, null];
+  const janela = lidos ?? 12;
   const q = PERGUNTAS;
 
   // Publica todo mês? Quantos dos últimos 12 meses vieram com valor.
   let r1: Resposta = { pergunta: q[0], nivel: null, fato: "não medimos" };
+  // Nos estados o robô pode ter lido menos de 12 meses por limite nosso (o RN, por exemplo): aí a conta é sobre os lidos.
   const m = meses ?? (publica !== null ? Math.round((publica * 12) / 100) : null);
   if (m !== null) {
-    r1 = m >= 12 ? { pergunta: q[0], nivel: "sim", fato: "12 de 12 meses" }
-      : m >= 6 ? { pergunta: q[0], nivel: "parte", fato: `${m} de 12 meses` }
-      : { pergunta: q[0], nivel: "nao", fato: `${m} de 12 meses`, resumo: m === 0 ? "não publicou nenhum dos últimos 12 meses" : `publicou só ${m} dos últimos 12 meses` };
+    const de = janela < 12 ? `${m} dos ${janela} meses que lemos` : `${m} de 12 meses`;
+    r1 = m >= janela ? { pergunta: q[0], nivel: "sim", fato: janela < 12 ? `${m} de ${janela} meses lidos` : "12 de 12 meses" }
+      : m >= janela / 2 ? { pergunta: q[0], nivel: "parte", fato: de }
+      : { pergunta: q[0], nivel: "nao", fato: de, resumo: m === 0 ? "não publicou nenhum dos últimos 12 meses" : `publicou só ${m} dos últimos ${janela} meses` };
   }
 
   // Está em dia? Até 1 mês de atraso é em dia; 2 ou 3, atrasado; mais, parado.
@@ -97,10 +109,13 @@ export function respostas(t: Notas): Resposta[] {
   let r4: Resposta = { pergunta: q[3], nivel: null, fato: "não medimos" };
   if (completo !== null) {
     const falta = (faltam ?? "").split(";").filter(Boolean);
-    if (!falta.length) r4 = { pergunta: q[3], nivel: "sim", fato: itens === 2 ? "bruto e líquido" : "tudo o que conferimos" };
+    if (!falta.length) r4 = { pergunta: q[3], nivel: "sim", fato: itens === 2 && !lidos ? "bruto e líquido" : "tudo o que conferimos" };
     else {
       const nivel: Nivel = completo >= 50 ? "parte" : "nao";
-      r4 = { pergunta: q[3], nivel, fato: `falta ${juntar(falta.map((c) => COLUNA[c] ?? c))}` };
+      const nomes = falta.map((c) => COLUNA[c] ?? c);
+      // "falta o líquido", mas "faltam as partes do salário" e "faltam o líquido e a lotação"
+      const plural = nomes.length > 1 || /^(as|os) /.test(nomes[0]);
+      r4 = { pergunta: q[3], nivel, fato: `${plural ? "faltam" : "falta"} ${juntar(nomes)}` };
       if (nivel === "nao") r4.resumo = `não traz ${juntar(falta.map((c) => COLUNA_LONGA[c] ?? c))}`;
     }
   }

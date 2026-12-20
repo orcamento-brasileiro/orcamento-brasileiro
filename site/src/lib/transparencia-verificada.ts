@@ -14,7 +14,7 @@ export type NotasTema = [number | null, number | null, number | null, number | n
   [number | null, string, string, string, number | null]?];
 /** [uf, municipio, ibge, orgao (p|c), portal, índice, aviso (b|m|""), texto do aviso, notas de cada tema (null sem
  * dado), letra ("A", "B−", "" sem índice), barreiras ("cpf;captcha")] */
-export type LinhaOrgao = [string, string, number | null, "p" | "c", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
+export type LinhaOrgao = [string, string, number | null, "p" | "c" | "g" | "a", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
 export interface Tema { id: string; nome: string; pergunta: string }
 
 export interface DocTransparencia {
@@ -29,6 +29,8 @@ export interface DocTransparencia {
   ufs: Record<string, [number, number, number | null]>;
   colunas: string[];
   orgaos: LinhaOrgao[];
+  /** o Governo ("g") e a Assembleia ("a") de cada estado, na mesma forma */
+  estados?: LinhaOrgao[];
 }
 
 const arquivos = import.meta.glob<DocTransparencia>("../../public/data/indicadores/transparencia-verificada.json", { eager: true, import: "default" });
@@ -44,7 +46,7 @@ export function transparenciaDe(c: Pick<Cidade, "ibge">): { p: LinhaOrgao | null
     for (const l of docTransparencia.orgaos) {
       if (l[2] === null) continue;
       const v = porIbge.get(l[2]) ?? {};
-      v[l[3]] = l;
+      if (l[3] === "p" || l[3] === "c") v[l[3]] = l;
       porIbge.set(l[2], v);
     }
   }
@@ -54,6 +56,12 @@ export function transparenciaDe(c: Pick<Cidade, "ibge">): { p: LinhaOrgao | null
 
 export { COR_BARREIRA, COR_SEM_NOTA, estiloLetra, LETRAS, letraDe, MENOS } from "./transparencia-respostas";
 export const barreirasDe = (l: LinhaOrgao | null) => (l?.[10] ? l[10].split(";") : []);
+
+/** O Governo e a Assembleia de um estado. */
+export function transparenciaDoEstado(uf: string): { g: LinhaOrgao | null; a: LinhaOrgao | null } {
+  const ls = (docTransparencia?.estados ?? []).filter((l) => l[0] === uf);
+  return { g: ls.find((l) => l[3] === "g") ?? null, a: ls.find((l) => l[3] === "a") ?? null };
+}
 
 /** O índice da cidade: a média dos índices da Prefeitura e da Câmara que têm nota. */
 export function indiceDaCidade(p: LinhaOrgao | null, c: LinhaOrgao | null): number | null {

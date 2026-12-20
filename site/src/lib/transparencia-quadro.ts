@@ -6,40 +6,52 @@
  */
 import { estiloLetra, juntar, respostas, ROTULO, type Notas, type Resposta } from "./transparencia-respostas";
 
-/** [uf, municipio, ibge, orgao, portal, índice, aviso (b|m|""), texto do aviso, temas, letra, barreiras] */
-export type Orgao = [string, string, number | null, "p" | "c", string, number | null, "" | "b" | "m", string, (Notas | null)[], string, string];
+/** [uf, municipio, ibge, orgao (p|c nas cidades, g|a nos estados), portal, índice, aviso (b|m|""), texto do aviso,
+ * temas, letra, barreiras] */
+export type Orgao = [string, string, number | null, "p" | "c" | "g" | "a", string, number | null, "" | "b" | "m", string, (Notas | null)[], string, string];
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 const barreiras = (l: Orgao | null) => (l?.[10] ? l[10].split(";") : []);
 /** "Pede captcha e Pede login" → "pede captcha e pede login" (CPF continua em maiúsculas) */
 const minuscula = (t: string) => t.replace(/(^| e )(Pede|Bloqueia)/g, (_m, a: string, b: string) => a + b.toLowerCase());
 
-const NOMES = { p: "Prefeitura", c: "Câmara" } as const;
+const NOMES = { p: "Prefeitura", c: "Câmara", g: "Governo", a: "Assembleia" } as const;
+/** com o artigo: "a Prefeitura", "o Governo"; e "da Prefeitura", "do Governo" */
+const ART = { p: ["a", "da"], c: ["a", "da"], g: ["o", "do"], a: ["a", "da"] } as const;
+/** o que medimos em cada um, embaixo do nome na tabela (só nos estados, onde os dois medem coisas diferentes) */
+const TEMA = { p: "", c: "", g: "folha dos servidores", a: "verba dos deputados" } as const;
+/** no DF a casa dos deputados distritais é a Câmara Legislativa */
+const nomeDe = (l: Orgao) => (l[0] === "DF" && l[3] === "a" ? "Câmara Legislativa" : NOMES[l[3]]);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** A frase de cima: o que cada órgão faz de errado, ou que entrega bem. */
 export function resumo(p: Orgao | null, c: Orgao | null): string {
-  const bem: string[] = [];
+  const bem: Orgao[] = [];
   const frases: string[] = [];
   for (const l of [p, c]) {
     if (!l) continue;
-    const nome = NOMES[l[3]];
+    const [o, de] = ART[l[3]];
+    const nome = nomeDe(l);
+    const oque = l[3] === "a" ? "a verba" : "a folha";
     const t = l[8][0];
     if (!t) {
-      if (l[6] === "b") frases.push(`A ${nome} ${minuscula(l[7])} e ainda não conseguimos ler a folha.`);
-      else if (l[7] === "Ainda não achamos a folha") frases.push(`Ainda não achamos a folha da ${nome}.`);
+      if (l[6] === "b") frases.push(`${cap(o)} ${nome} ${minuscula(l[7])} e ainda não conseguimos ler ${oque}.`);
+      else if (l[7].startsWith("Ainda não achamos")) frases.push(`${l[7]} ${de} ${nome}.`);
+      else if (l[7] === "Ainda não medimos") frases.push(`Ainda não medimos o portal ${de} ${nome}.`);
       else if (l[7] && l[7] !== "Em conferência") frases.push(`${l[7]} (${nome}).`);
-      else frases.push(`Ainda não conseguimos ler a folha da ${nome}.`);
+      else frases.push(`Ainda não conseguimos ler ${oque} ${de} ${nome}.`);
       continue;
     }
     const erros = [
       ...(l[6] === "b" ? [minuscula(l[7])] : []),
       ...respostas(t).map((r) => r.resumo).filter((x): x is string => !!x),
     ];
-    if (erros.length) frases.push(`A ${nome} ${juntar(erros)}.`);
-    else if (l[9].startsWith("A") || l[9].startsWith("B")) bem.push(nome);
-    else frases.push(`A ${nome} entrega só em parte.`);
+    if (erros.length) frases.push(`${cap(o)} ${nome} ${juntar(erros)}.`);
+    else if (l[9].startsWith("A") || l[9].startsWith("B")) bem.push(l);
+    else frases.push(`${cap(o)} ${nome} entrega só em parte.`);
   }
-  const inicio = bem.length === 2 ? "A Prefeitura e a Câmara entregam bem." : bem.length ? `A ${bem[0]} entrega bem.` : "";
+  const quem = bem.map((l) => `${ART[l[3]][0]} ${nomeDe(l)}`);
+  const inicio = quem.length === 2 ? `${cap(quem[0])} e ${quem[1]} entregam bem.` : quem.length ? `${cap(quem[0])} entrega bem.` : "";
   return [inicio, ...frases].filter(Boolean).join(" ");
 }
 
@@ -71,12 +83,14 @@ export function quadroCidade({ titulo, letra, p, c }: Quadro): string {
   let h = `<div class="tq">`;
   h += `<div class="tq-topo">${selo(letra, algumaBarreira, "tq-selo tq-grande")}<div class="tq-texto">`;
   if (titulo) h += `<strong class="tq-titulo">${esc(titulo)}</strong>`;
-  h += `<span>${esc(letra ? resumo(p, c) : "Ainda não lemos a folha dos portais desta cidade, então ela fica sem letra.")}</span></div></div>`;
+  const vazio = orgaos.some((l) => l[3] === "g" || l[3] === "a") ? "este estado" : "esta cidade";
+  h += `<span>${esc(letra ? resumo(p, c) : `${resumo(p, c)} Por isso ${vazio} ainda fica sem letra.`)}</span></div></div>`;
 
   h += `<table class="tq-tabela"><thead><tr><td></td>`;
   for (const l of orgaos) {
     const pontos = l[5] !== null ? ` title="${l[5]} pontos de 100"` : "";
-    h += `<th scope="col"${pontos}><span class="tq-orgao">${NOMES[l[3]]}</span>${l[9] ? selo(l[9], !!l[10]) : ""}</th>`;
+    const tema = TEMA[l[3]] ? `<span class="tq-tema">${TEMA[l[3]]}</span>` : "";
+    h += `<th scope="col"${pontos}><span class="tq-orgao">${nomeDe(l)}</span>${l[9] ? selo(l[9], !!l[10]) : ""}${tema}</th>`;
   }
   h += `</tr></thead><tbody>`;
 
@@ -95,7 +109,7 @@ export function quadroCidade({ titulo, letra, p, c }: Quadro): string {
   h += `<tr><th scope="row">Portal</th>`;
   for (const l of orgaos) {
     h += l[4]
-      ? `<td><a href="${esc(l[4])}" target="_blank" rel="noopener nofollow" aria-label="Abrir o portal da ${NOMES[l[3]]}">Abrir ↗</a></td>`
+      ? `<td><a href="${esc(l[4])}" target="_blank" rel="noopener nofollow" aria-label="Abrir o portal ${ART[l[3]][1]} ${nomeDe(l)}">Abrir ↗</a></td>`
       : `<td><span class="tq-nada">—</span></td>`;
   }
   h += `</tr></tbody></table>`;

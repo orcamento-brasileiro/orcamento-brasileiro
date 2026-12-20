@@ -1,0 +1,37 @@
+---
+/**
+ * O portal do Governo e o da Assembleia mostram os dados? O Índice de Transparência Verificada do estado
+ * (lib/transparencia-verificada.ts) no mesmo quadro "lado a lado" das cidades (lib/transparencia-quadro.ts): a letra,
+ * uma frase com o que está errado e a tabela. No Governo medimos a folha dos servidores; na Assembleia, a verba dos
+ * deputados (a folha dela entra quando houver robô). Decidido em 20/12/2026.
+ */
+import "../../styles/transparencia-quadro.css";
+import { quadroCidade, type Orgao } from "../../lib/transparencia-quadro";
+import { indiceDaCidade, letraDaCidade, transparenciaDoEstado } from "../../lib/transparencia-verificada";
+
+interface Props { uf: string; cartao?: boolean }
+const { uf } = Astro.props;
+const { g, a } = transparenciaDoEstado(uf);
+const html = g || a ? quadroCidade({ letra: letraDaCidade(g, a), p: g as Orgao | null, c: a as Orgao | null }) : "";
+const semLetra = indiceDaCidade(g, a) === null;
+---
+
+{html && (
+  <div class="tv">
+    <Fragment set:html={html} />
+    <p class="mais"><a href={`/transparencia-verificada?uf=${uf}#mapa`}>Os outros estados e como medimos</a></p>
+    <p class="menor">
+      Todo mês um programa nosso tenta ler a folha dos servidores no portal do Governo e a verba dos deputados no da
+      Assembleia. A letra vai de A a D e resume quatro perguntas: publica todo mês, está em dia, dá para baixar e vem
+      completo. Na folha, vem completo quer dizer trazer o órgão, as partes do salário e quanto foi cortado pelo teto;
+      na verba, o deputado, o tipo de gasto e o CNPJ de quem recebeu. Barreira (captcha, login, bloqueio de programas)
+      põe o sinal de menos.{semLetra && " Onde ainda não temos programa, o portal fica sem letra: só aparece a barreira que vimos ao testar à mão."}
+    </p>
+  </div>
+)}
+
+<style>
+  .tv { display: flex; flex-direction: column; gap: 16px; }
+  .tv p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .mais { font-size: 15px !important; font-weight: 600; }
+</style>

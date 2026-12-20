@@ -82,8 +82,9 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
             </div>
             <div class="ficha" id="tv-ficha" aria-live="polite">
               <p class="dica">
-                Toque num estado para ver as cidades dele, e numa cidade para ver a Prefeitura e a Câmara. Para
-                aproximar, use os botões, dois dedos no celular ou Ctrl + a roda do mouse.
+                Por estado, a cor é a do Governo e da Assembleia; por cidade, a da Prefeitura e da Câmara. Toque num
+                estado para ver o Governo e a Assembleia e entrar nas cidades dele. Para aproximar, use os botões, dois
+                dedos no celular ou Ctrl + a roda do mouse.
               </p>
             </div>
           </div>
@@ -236,8 +237,8 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   import { quadroCidade, type Orgao } from "../lib/transparencia-quadro";
   type NotasTema = [number | null, number | null, number | null, number | null, number | null, string,
     [number | null, string, string, string, number | null]?];
-  type Linha = [string, string, number | null, "p" | "c", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
-  interface Doc { orgaos: Linha[]; ufs: Record<string, [number, number, number | null]> }
+  type Linha = [string, string, number | null, "p" | "c" | "g" | "a", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
+  interface Doc { orgaos: Linha[]; estados?: Linha[]; ufs: Record<string, [number, number, number | null]> }
   const POR_VEZ = 50;
   const NOMES_UF: Record<string, string> = JSON.parse(document.getElementById("tv-nomes-uf")?.textContent ?? "{}");
   const { letras: LETRAS, sem: COR_SEM } = JSON.parse(document.getElementById("tv-letras")?.textContent ?? "{}") as { letras: { l: string; de: number; cor: string; tx: string }[]; sem: string };
@@ -397,7 +398,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
       if (l[2] === null) continue;
       const k = String(l[2]);
       const v = lugares.get(k) ?? { nome: l[1], uf: l[0], p: null, c: null, indice: null, letra: "", barreira: false };
-      v[l[3]] = l;
+      if (l[3] === "p" || l[3] === "c") v[l[3]] = l;
       lugares.set(k, v);
     }
     for (const v of lugares.values()) {
@@ -433,17 +434,37 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     let modo: "estado" | "cidade" = "estado";
     let marcada: SVGPathElement | null = null;
 
+    // O Governo e a Assembleia de cada estado: a letra do estado é a dos dois juntos (a média dos pontos, com as
+    // barreiras dos dois), a mesma conta da cidade com a Prefeitura e a Câmara.
+    const porEstado = new Map<string, { g: Linha | null; a: Linha | null; letra: string; barreira: boolean }>();
+    for (const l of d.estados ?? []) {
+      const v = porEstado.get(l[0]) ?? { g: null, a: null, letra: "", barreira: false };
+      if (l[3] === "g") v.g = l; else v.a = l;
+      porEstado.set(l[0], v);
+    }
+    for (const v of porEstado.values()) {
+      const ns = [v.g?.[5], v.a?.[5]].filter((x): x is number => typeof x === "number");
+      const media = ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : null;
+      const bs = [...new Set([...(v.g?.[10] ? v.g[10].split(";") : []), ...(v.a?.[10] ? v.a[10].split(";") : [])])];
+      v.letra = letraDe(media, bs);
+      v.barreira = bs.length > 0;
+    }
+
     function fichaEstado(sigla: string) {
       if (!ficha) return;
+      const nome = NOMES_UF[sigla] ?? sigla;
+      const e = porEstado.get(sigla);
       const u = d.ufs[sigla];
-      if (!u) {
-        ficha.innerHTML = `<h3>${escapar(NOMES_UF[sigla] ?? sigla)}</h3><p>O Distrito Federal não tem Prefeitura nem Câmara Municipal.</p>`;
-        return;
-      }
-      ficha.innerHTML = `<span class="rotulo">Estado</span><h3>${escapar(NOMES_UF[sigla] ?? sigla)}</h3>
-        <p class="n-ficha"><span class="selo" style="${estiloSelo(letraDe(u[2], []))}">${letraDe(u[2], []) || "—"}</span> ${u[2] ?? "—"} pontos, a média dos órgãos que entregaram a folha</p>
-        <p>${nf(u[1])} de ${nf(u[0])} Prefeituras e Câmaras entregaram a folha (${Math.round((100 * u[1]) / u[0])}%).</p>
-        <a class="abrir" href="#orgaos" data-ver-uf="${sigla}">Ver os órgãos de ${escapar(NOMES_UF[sigla] ?? sigla)}</a>`;
+      const cidades = u
+        ? `<div class="cidades-uf"><strong>As cidades</strong>
+            <p>${nf(u[1])} de ${nf(u[0])} Prefeituras e Câmaras entregaram a folha dos políticos (${Math.round((100 * u[1]) / u[0])}%).
+            Letra média: <span class="tq-selo" style="${estiloSelo(letraDe(u[2], []))}">${letraDe(u[2], []) || "—"}</span></p>
+            <a class="abrir" href="#orgaos" data-ver-uf="${sigla}">Ver as Prefeituras e Câmaras</a></div>`
+        : "";
+      ficha.innerHTML = `<span class="rotulo">Estado</span>
+        ${e ? quadroCidade({ titulo: nome, letra: e.letra, p: e.g as Orgao | null, c: e.a as Orgao | null }) : `<h3>${escapar(nome)}</h3>`}
+        ${cidades}
+        ${sigla !== "DF" ? `<a class="outra" href="/estados/${sigla.toLowerCase()}/governo/#transparencia">Tudo sobre o governo: ${escapar(nome)} na página do estado</a>` : ""}`;
     }
     function fichaCidade(id: string) {
       if (!ficha) return;
@@ -485,7 +506,8 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
 
     gUf.selectAll("path").data(est.features).join("path")
       .attr("d", caminho)
-      .attr("fill", (f: any) => corDe(letraDe(d.ufs[siglaDe(f)]?.[2] ?? null, [])))
+      .attr("fill", (f: any) => corDe(porEstado.get(siglaDe(f))?.letra ?? ""))
+      .classed("com-barreira", (f: any) => !!porEstado.get(siglaDe(f))?.barreira)
       .on("pointerenter", (ev: PointerEvent, f: any) => { if (modo === "estado" && ev.pointerType === "mouse") fichaEstado(siglaDe(f)); })
       .on("click", (_ev: MouseEvent, f: any) => {
         if (modo !== "estado") return;
@@ -501,7 +523,7 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
     gRot.selectAll("text").data(est.features).join("text")
       .attr("transform", (f: any) => `translate(${caminho.centroid(f)})`)
       .attr("text-anchor", "middle").attr("dominant-baseline", "central")
-      .attr("class", (f: any) => ((d.ufs[siglaDe(f)]?.[2] ?? 0) >= 75 ? "claro" : ""))
+      .attr("class", (f: any) => (/^[AB]/.test(porEstado.get(siglaDe(f))?.letra ?? "") ? "claro" : ""))
       .text((f: any) => (["DF", "SE", "AL", "PB", "RN", "PE", "ES", "RJ"].includes(siglaDe(f)) ? "" : siglaDe(f)));
 
     const botoesModo = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-modo]"));
@@ -598,6 +620,9 @@ const descricao = "Prefeitura por prefeitura e Câmara por Câmara: o portal de 
   :global(.resp.nao) { background: #a8461f; color: #ffffff; }
   .lista :global(td.resposta) { gap: 3px; }
   .lista :global(td.resposta .fato) { font-size: 13px; color: var(--texto-2); }
+  .ficha :global(.cidades-uf) { border-top: 1px solid var(--tinta); margin-top: 14px; padding-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .ficha :global(.cidades-uf p) { margin: 0; color: var(--texto-2); }
+  #tv-mapa :global(.ests path.com-barreira) { stroke: #a8461f; stroke-width: 2; }
   .ficha :global(.outra) { margin-top: 10px; font-size: 14px; color: var(--texto-2); }
   .ficha :global(.abrir) { margin-top: 6px; font-weight: 600; }
   :global(.selo) {

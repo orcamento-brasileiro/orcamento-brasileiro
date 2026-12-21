@@ -11,6 +11,11 @@ botão de exportação aberto, um endereço por mês:
 Quando o mês pedido ainda não existe, o portal devolve o último mês publicado (a Prefeitura de Granito respondeu
 "Julho" a um pedido de setembro): o robô confere a "Competência" de cada linha e descarta as de outro mês. Só a folha
 "Normal" entra (tipo_folha=0; 13º e folha extra ficam de fora).
+
+Algumas Câmaras do mesmo sistema (Araripina, Cabrobó, Cedro, Ipubi, Lagoa Grande, Ouricuri, Serra Talhada e Surubim, em
+PE; Borba, Manacapuru e Parintins, no AM; 21/12/2026) respondem 403 a qualquer programa, com uma página que só manda o
+navegador recarregar o mesmo endereço por JavaScript: uma verificação anti-robô. O robô não tenta passar por ela; anota
+a barreira (`anti-robo`) para o índice de transparência e o órgão fica como erro, com o motivo.
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ from __future__ import annotations
 import json
 import urllib.parse
 
-from ..comum import SemConsulta
+from ..comum import SemConsulta, anotar_barreira
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("inertiape",)
@@ -55,6 +60,11 @@ def linhas_do_mes(dados: dict, ano: int, mes: int) -> list[dict]:
     return out
 
 
+def anti_robo(status: int, corpo: bytes) -> bool:
+    """403 com a página que só recarrega o mesmo endereço por JavaScript (a verificação anti-robô)."""
+    return status == 403 and b"window.location.href" in corpo[:2000]
+
+
 def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dict]:
     s = s or Sessao()
     base = raiz(orgao.get("link")) + CAMINHO
@@ -64,6 +74,10 @@ def coletar(orgao: dict, meses: int, s: Sessao | None = None) -> tuple[list, dic
         st, tipo, corpo = s.pedir(f"{exportar}?ano={ano}&mes={mes}&tipo_folha=0")
         if st == 404:
             raise SemConsulta(f"o portal não tem a exportação da folha: {exportar}")
+        if anti_robo(st, corpo):
+            anotar_barreira("anti-robo")
+            raise ConnectionError(f"o portal responde 403 a robôs (a página só manda recarregar por JavaScript, "
+                                  f"uma verificação anti-robô): {exportar}")
         if st >= 400:
             raise ConnectionError(f"{exportar}: {st}")
         if "json" not in (tipo or ""):

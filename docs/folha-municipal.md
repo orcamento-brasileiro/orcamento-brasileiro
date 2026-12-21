@@ -139,8 +139,20 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
   - **O endereço do PNTP já segue o padrão de um robô** (Sonner, RHSys, BW, GCASP, Fiorilli): 7 órgãos, mais 3 achados à mão
     (Câmara de Borá/SP no cidade360, Santana do Araguaia/PA no Sigop, Retirolândia/BA no wpDataTables); a maioria dos outros não respondeu daqui (sites fora do ar ou que recusam acesso de fora do Brasil).
   - **IPM pelo nome** (`<cidade>.atende.net`, `camara<cidade>.atende.net`, conferido pelo título da página): 33 órgãos
-    de MG, PR, RS e SC. Ficam ligados ao `ipm`, mas a coleta (captcha) não foi feita nesta rodada. Nomes que existem
-    em mais de um estado onde a IPM atua (Vera Cruz, Paraíso, Terra Roxa, Barra Bonita, Rio Negro) ficaram de fora.
+    de MG, PR, RS e SC. Nomes que existem em mais de um estado onde a IPM atua (Vera Cruz, Paraíso, Terra Roxa,
+    Barra Bonita, Rio Negro) ficaram de fora. A folha mensal (captcha) foi coletada depois, com o `ipm`, proxy
+    residencial brasileiro e CapSolver (ASNs Vivo/TIM/Oi/Algar, sem a Claro): 28 dos 33 órgãos coletados — 10 com 12
+    meses e 1 com 11 (os portais publicam até nov/2026), 14 com 3 meses e 3 com 1 mês; 3 portais não têm a folha
+    mensal (Barão/RS prefeitura, Cristal do Sul/RS e Arabutã/SC Câmaras) e 2 ficaram em erro de WAF (Jaguaruna/SC
+    prefeitura, Quatro Barras/PR Câmara). O robô agora reconhece a página "não encontrada" sem esperar 60 s por item
+    candidato e lê também as colunas `brutototal`/`liquidototal` (Relação Funcionário x Pagamentos) e
+    `total_proventos`/`total_liquido` (Relação Funcionário x Salário Líquido).
+    No mesmo dia, só pelos caminhos sem captcha: o botão "Dados Abertos" da folha mensal (`ipm-folha-aberta`) não
+    existe em 19 dos 21 portais de MG, PR e RS, e nos outros 2 (Prefeitura de Perdigão/MG, Câmara de Salto da
+    Divisa/MG) pede verificação humana; a API de pessoal (`ipm-salario-base`, aberta) respondeu nos 33, e o
+    `ipm-cadastro` levou o salário-base a eles e a mais 5 órgãos IPM das mesmas cidades (38 no total). Os nomes batem
+    com os eleitos do TSE, fora suplentes no cargo; a Câmara de Parobé/RS tem 26 vereadores no cadastro para 15
+    cadeiras, e a Prefeitura de Praia Grande/SC, 2 prefeitos (provavelmente vínculos antigos ainda no cadastro; falta conferir).
 
   Robôs mudados: `sigop` lê também o mesmo sistema no domínio do órgão (Prefeitura de Santana do Araguaia/PA, sem a
   coluna "Data Exoneração"; as colunas agora saem pelo título). `inertiape` e `legislativoal` reconhecem a verificação

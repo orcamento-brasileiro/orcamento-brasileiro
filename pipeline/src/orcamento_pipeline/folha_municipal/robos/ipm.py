@@ -308,11 +308,10 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
             uf=orgao["uf"], municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="ipm",
             mandato=m, nome=str(valor.get("uninomerazao") or valor.get("nome") or "").strip(), cargo=cargo,
             competencia=competencia or _mes_iso(valor.get("PeriodoFolha.odoMesAno") or valor.get("odomesano")),
-            bruto=_num(valor.get("provento") if valor.get("provento") is not None
-                       else valor.get("bruto") if valor.get("bruto") is not None else valor.get("salariobruto")),
-            liquido=_num(valor.get("liquido") if valor.get("liquido") is not None
-                         else valor.get("valorLiquido") if valor.get("valorLiquido") is not None
-                         else valor.get("salarioliquido")),
+            bruto=_num(next((valor.get(k) for k in ("provento", "bruto", "salariobruto", "total_proventos",
+                                                      "brutototal") if valor.get(k) is not None), None)),
+            liquido=_num(next((valor.get(k) for k in ("liquido", "valorLiquido", "salarioliquido", "total_liquido",
+                                                        "liquidototal") if valor.get(k) is not None), None)),
             situacao=str(valor.get("PeriodoFolha.odoSituacao") or ""), fonte=fonte, coletado_em=hoje))
     return out
 
@@ -498,6 +497,9 @@ def _achar_frame(page, limite: int = 120):
                     return frame
             except Exception:  # noqa: BLE001
                 pass
+        corpo = _texto(page).lower()
+        if "página não foi encontrada" in corpo or "página que você procura não existe" in corpo:
+            raise _PaginaNaoExiste("página não encontrada")
         page.wait_for_timeout(1000)
     raise _Transitorio("não carregou a consulta (proxy/página)")
 
@@ -556,6 +558,10 @@ def _disparar_callback(frame, token) -> bool:
 
 class _Transitorio(Exception):
     """A página não carregou (proxy lento/bloqueado); vale rotacionar e tentar de novo."""
+
+
+class _PaginaNaoExiste(Exception):
+    """O item não existe neste portal; passa para o próximo relatório candidato."""
 
 
 class _CaptchaRecusado(Exception):
@@ -669,19 +675,26 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                 from playwright.sync_api import Error as PlaywrightError
 
             frame = None
+            falhou_carregar = False
             for item in candidatos(orgao.get("link")):
                 url = url_do_relatorio(orgao.get("link"), item)
                 try:
                     page.goto(url, wait_until="domcontentloaded", timeout=120000)
                 except PlaywrightError:
+                    falhou_carregar = True
                     continue
                 try:
                     frame = _achar_frame(page, limite=60)   # 60 s por item: o unblocking do Browser API pode demorar
                     break
+                except _PaginaNaoExiste:
+                    frame = None
                 except _Transitorio:
                     frame = None
+                    falhou_carregar = True
             if frame is None:
-                raise _Transitorio("não carregou a consulta em nenhum item candidato")
+                if falhou_carregar:
+                    raise _Transitorio("não carregou a consulta em nenhum item candidato")
+                raise SemConsulta("o portal não tem o relatório de remuneração por mês (itens candidatos não existem)")
             frame.evaluate(GANCHO)
             frame.evaluate("r => { window.__rhReg = r; }", REGISTROS)
 

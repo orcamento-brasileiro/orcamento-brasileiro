@@ -1,0 +1,599 @@
+---
+/**
+ * O IBDM, Índice Brasileiro de Desenvolvimento Municipal (nome em lib/nome-indice.ts): uma nota de 0 a 1 para cada uma das 5.570 cidades, juntando seis dimensões que quem mora nela sente
+ * (vida longa, segurança, saúde, educação, renda, moradia e infraestrutura). A busca abre a ficha da cidade, com as
+ * notas, os indicadores e a série desde 2015–2017; a tabela ordena e filtra todas; os estados e as capitais vêm
+ * prontos do build. Dados de pipeline/…/indice_cidades.py; método em docs/indice-desenvolvimento/metodologia.md.
+ *
+ * O <script> no fim não importa lib/indice-cidades.ts (levaria o arquivo inteiro para o navegador): ele busca
+ * /data/indice-cidades/cidades.json e, ao abrir uma cidade, /data/indice-cidades/uf/{UF}.json. O nome do índice chega
+ * a ele pelo atributo data-nome da ficha.
+ */
+import Base from "../layouts/Base.astro";
+import { NOMES_UF } from "../lib/cidades";
+import {
+  CAPITAIS, LIMITES, cidadesDoIndice, distribuicao, docIndice as d, janelaTexto, porEstado, serieNacional, subiram,
+} from "../lib/indice-cidades";
+import { NOME_INDICE, NOME_INDICE_COMPLETO } from "../lib/nome-indice";
+import "../styles/indice-ficha.css";
+
+const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const nf0 = nf(0), nf2 = nf(2), nf3 = nf(3);
+const pos = (n: number) => `${nf0.format(n)}ª`;
+const pct0 = (v: number) => `${nf0.format(v * 100)}%`;
+const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/blob/main/";
+
+const cs = d ? cidadesDoIndice(d) : [];
+const estados = d ? porEstado(cs) : [];
+const capitais = cs.filter((c) => CAPITAIS.has(c.ibge));
+const faixas = d ? distribuicao(cs) : [];
+const nacional = d ? serieNacional(d, cs) : [];
+const melhora = d ? subiram(cs) : { subiram: 0, total: 0 };
+// Antes de o 4G (2019–2021) e a vacinação (2021–2023) entrarem: a subida não é só efeito dos indicadores novos.
+const iAntes = d ? d.janelas.indexOf("2018-2020") : -1;
+const melhoraAntes = d && iAntes > 0 ? subiram(cs, 0, iAntes) : null;
+const primeira = cs[0], ultima = cs.at(-1);
+const total = cs.length;
+const janela = d ? janelaTexto(d.janela) : "";
+const primeiraJanela = d ? janelaTexto(d.janelas[0]) : "";
+const faixaRotulo = (i: number) => i === 0 ? `abaixo de ${nf2.format(LIMITES[0]).replace(/0$/, "")}`
+  : i === LIMITES.length ? `${nf2.format(LIMITES.at(-1)!).replace(/0$/, "")} ou mais`
+  : `${nf2.format(LIMITES[i - 1]).replace(/0$/, "")} a ${nf2.format(LIMITES[i]).replace(/0$/, "")}`;
+
+// A série nacional numa figura pequena: o índice médio do morador em cada janela.
+const S = { w: 640, h: 200, esq: 44, dir: 16, topo: 16, base: 34 };
+const serieMin = Math.min(...nacional.map((n) => n.media)) - 0.03, serieMax = Math.max(...nacional.map((n) => n.media)) + 0.03;
+const sx = (i: number) => S.esq + (i * (S.w - S.esq - S.dir)) / Math.max(1, nacional.length - 1);
+const sy = (v: number) => S.topo + ((serieMax - v) * (S.h - S.topo - S.base)) / (serieMax - serieMin);
+const covid = d ? d.janelas.map((j, i) => [i, j] as const).filter(([, j]) => ["2019-2021", "2020-2022", "2021-2023"].includes(j)).map(([i]) => i) : [];
+const PRIMEIRAS = 50;
+
+const descricao = primeira
+  ? `${NOME_INDICE_COMPLETO} (${NOME_INDICE}): uma nota de 0 a 1 para cada uma das ${nf0.format(total)} cidades do Brasil, de vida longa a moradia. Veja a nota da sua cidade.`
+  : `${NOME_INDICE_COMPLETO} (${NOME_INDICE}): uma nota de 0 a 1 para cada cidade do Brasil.`;
+---
+
+<Base title={`${NOME_INDICE}: onde se vive melhor no Brasil · Orçamento Brasileiro`} description={descricao}>
+  <div class="wrap pagina-indice">
+    {!d || !primeira || !ultima ? (
+      <section class="cabeca"><h1>{NOME_INDICE}</h1><p>Os dados ainda não foram carregados.</p></section>
+    ) : (
+      <>
+        <section class="cabeca">
+          <span class="sobretitulo">{NOME_INDICE} · {nf0.format(total)} cidades · {janela}</span>
+          <h1>Onde se vive melhor no Brasil?</h1>
+          <p>
+            O {NOME_INDICE_COMPLETO} ({NOME_INDICE}) dá uma nota de 0 a 1 para cada cidade, juntando seis coisas que quem mora nela sente: viver
+            muito, segurança, saúde, educação, renda e moradia. Quanto mais perto de 1, melhor.
+          </p>
+        </section>
+
+        <section class="procura" aria-label="Procure a sua cidade">
+          <label for="indice-busca" class="procura-rotulo">Procure a sua cidade</label>
+          <div class="procura-campo">
+            <input id="indice-busca" type="search" autocomplete="off" placeholder="Digite o nome da cidade" data-busca
+              aria-controls="indice-sugestoes" aria-expanded="false" role="combobox" aria-autocomplete="list" />
+            <ul id="indice-sugestoes" class="sugestoes" role="listbox" data-sugestoes hidden></ul>
+          </div>
+          <p class="menor" data-carregando hidden>Carregando as cidades…</p>
+        </section>
+
+        <section class="ficha ibdm" id="ficha" data-ficha data-nome={NOME_INDICE} hidden aria-live="polite"></section>
+
+        <nav class="indice" aria-label="Nesta página">
+          <a href="#o-que-entra">O que entra</a>
+          <a href="#todas">Todas as cidades</a>
+          <a href="#estados">Estados e capitais</a>
+          <a href="#tempo">Melhorou com o tempo?</a>
+          <a href="#como">Como é feito</a>
+        </nav>
+
+        <section class="grupo" id="o-que-entra">
+          <h2>O que entra no índice</h2>
+          <p class="abre">
+            Seis partes com o mesmo peso, cada uma feita de números públicos: do SUS, do Censo, das escolas e dos empregos
+            com carteira. Cada número vira uma nota de 0 a 1, em que 0 é o pior que quase nenhuma cidade tem e 1 é a meta
+            (a da lei, quando existe). Nota boa numa parte não esconde nota ruim em outra.
+          </p>
+          <div class="dims">
+            {d.dimensoes.map((dim) => (
+              <div class="dim">
+                <h3>{dim.nome}</h3>
+                <ul>
+                  {d!.indicadores.filter((i) => i.dimensao === dim.id).map((i) => <li>{i.nome}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p class="menor">
+            O índice mede a vida de quem mora na cidade, e não a prefeitura: escola do estado, hospital do estado e
+            emprego privado contam do mesmo jeito.
+          </p>
+        </section>
+
+        <section class="grupo" id="todas">
+          <h2>Todas as cidades</h2>
+          <div class="filtros" data-filtros>
+            <label>Estado
+              <select data-uf>
+                <option value="">Todos</option>
+                {Object.entries(NOMES_UF).sort((a, b) => a[1].localeCompare(b[1], "pt-BR")).map(([uf, nome]) => <option value={uf}>{nome}</option>)}
+              </select>
+            </label>
+            <label>Tamanho
+              <select data-porte>
+                <option value="">Todos</option>
+                <option value="0-5000">Até 5 mil habitantes</option>
+                <option value="5000-20000">De 5 a 20 mil</option>
+                <option value="20000-100000">De 20 a 100 mil</option>
+                <option value="100000-">Mais de 100 mil</option>
+              </select>
+            </label>
+            <label>Ordenar por
+              <select data-ordem>
+                <option value="indice">Nota</option>
+                {d.dimensoes.map((dim, i) => <option value={String(i)}>{dim.nome}</option>)}
+                <option value="habitantes">Habitantes</option>
+              </select>
+            </label>
+          </div>
+          <p class="menor" data-conta>
+            As {PRIMEIRAS} primeiras de {nf0.format(total)} cidades. Toque numa cidade para ver as notas e os indicadores.
+          </p>
+          <div class="tbx">
+            <table class="tb ranking">
+              <thead>
+                <tr>
+                  <th scope="col">Posição</th>
+                  <th scope="col">Cidade</th>
+                  <th scope="col">Nota</th>
+                  {d.dimensoes.map((dim) => <th scope="col" class="amplo">{dim.nome}</th>)}
+                  <th scope="col" class="amplo">Habitantes</th>
+                </tr>
+              </thead>
+              <tbody data-linhas>
+                {cs.slice(0, PRIMEIRAS).map((c) => (
+                  <tr data-ibge={c.ibge}>
+                    <td><strong>{pos(c.posicao)}</strong></td>
+                    <td><a href={`#cidade-${c.ibge}`} data-abre={c.ibge}>{c.nome}</a> <span class="uf">{c.uf}</span></td>
+                    <td><strong>{nf3.format(c.indice)}</strong></td>
+                    {c.dims.map((v) => <td class="amplo">{nf2.format(v)}</td>)}
+                    <td class="amplo">{nf0.format(c.habitantes)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="mais" data-mais hidden>Mostrar mais 100</button>
+          <p class="menor">
+            Na cidade pequena, poucas mortes ou nascimentos a mais mudam a nota. Por isso a posição tem margem de erro, que
+            aparece na ficha de cada cidade.
+          </p>
+        </section>
+
+        <section class="grupo" id="estados">
+          <h2>Os estados e as capitais</h2>
+          <div class="duas">
+            <div>
+              <h3 class="sub">Estados</h3>
+              <p class="menor">A média das cidades, pesada pelos moradores: a cidade grande conta mais.</p>
+              <div class="tbx">
+                <table class="tb">
+                  <thead><tr><th scope="col">Estado</th><th scope="col">Nota</th><th scope="col">A primeira cidade</th></tr></thead>
+                  <tbody>
+                    {estados.map((e, i) => (
+                      <tr>
+                        <td><span class="n">{i + 1}</span> {NOMES_UF[e.uf] ?? e.uf}</td>
+                        <td><strong>{nf3.format(e.indice)}</strong></td>
+                        <td class="txt"><a href={`#cidade-${e.melhor.ibge}`} data-abre={e.melhor.ibge}>{e.melhor.nome}</a> <small>{nf3.format(e.melhor.indice)}</small></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3 class="sub">Capitais</h3>
+              <p class="menor">A posição entre as {nf0.format(total)} cidades.</p>
+              <div class="tbx">
+                <table class="tb">
+                  <thead><tr><th scope="col">Capital</th><th scope="col">Nota</th><th scope="col">Posição</th></tr></thead>
+                  <tbody>
+                    {capitais.map((c, i) => (
+                      <tr>
+                        <td><span class="n">{i + 1}</span> <a href={`#cidade-${c.ibge}`} data-abre={c.ibge}>{c.nome}</a> <span class="uf">{c.uf}</span></td>
+                        <td><strong>{nf3.format(c.indice)}</strong></td>
+                        <td>{pos(c.posicao)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="distrib">
+            <h3 class="sub">Quantos brasileiros moram em cada faixa de nota</h3>
+            <ol class="pt" aria-label="Parte dos brasileiros em cada faixa do índice">
+              {faixas.map((f, i) => (
+                <li>
+                  <span class="no">{faixaRotulo(i)}</span>
+                  <span class="tr"><span class="b" style={`width:${(f.parte / Math.max(...faixas.map((x) => x.parte))) * 100}%`}></span></span>
+                  <span class="ce">{pct0(f.parte)} <small>{nf0.format(f.cidades)} cidades</small></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section class="grupo" id="tempo">
+          <h2>O Brasil melhorou com o tempo?</h2>
+          <div class="q-c">
+            <div class="tx">
+              <p>
+                A nota do Brasil, na média dos moradores, foi de {nf3.format(nacional[0].media)} em {primeiraJanela} para
+                {" "}{nf3.format(nacional.at(-1)!.media)} em {janela}, e {pct0(melhora.subiram / Math.max(1, melhora.total))} das cidades
+                subiram a nota. O que mais subiu foi a educação, com menos alunos atrasados e notas melhores no Saeb.
+              </p>
+              <p>
+                Na covid (as janelas de 2019–2021 a 2021–2023), a esperança de vida caiu e puxou o índice para baixo.
+              </p>
+              <p class="menor">
+                A vacinação dos bebês só entra a partir de 2021–2023 e o sinal 4G a partir de 2019–2021, porque antes não há
+                o dado por cidade.{melhoraAntes && <> Mesmo sem eles, de {primeiraJanela} a 2018–2020, {pct0(melhoraAntes.subiram / melhoraAntes.total)} das cidades já tinham subido.</>}
+              </p>
+            </div>
+            <figure class="fig">
+              <span class="fig-t">A nota do Brasil, na média dos moradores, em cada janela de três anos</span>
+              <svg viewBox={`0 0 ${S.w} ${S.h}`} role="img" aria-label={nacional.map((n) => `${janelaTexto(n.janela)}: ${nf3.format(n.media)}`).join("; ")}>
+                {covid.length > 0 && (
+                  <g>
+                    <rect class="covid" x={sx(covid[0]) - 14} y={S.topo - 6} width={sx(covid.at(-1)!) - sx(covid[0]) + 28} height={S.h - S.topo - S.base + 12} />
+                    <text class="covid-t" x={(sx(covid[0]) + sx(covid.at(-1)!)) / 2} y={S.topo + 6} text-anchor="middle">covid</text>
+                  </g>
+                )}
+                {[serieMin, (serieMin + serieMax) / 2, serieMax].map((v) => (
+                  <g><line class="grade" x1={S.esq} x2={S.w - S.dir} y1={sy(v)} y2={sy(v)} /><text class="eixo" x={S.esq - 6} y={sy(v) + 4} text-anchor="end">{nf2.format(v)}</text></g>
+                ))}
+                <polyline class="linha" points={nacional.map((n, i) => `${sx(i)},${sy(n.media)}`).join(" ")} />
+                {nacional.map((n, i) => (
+                  <g class="ponto">
+                    <circle cx={sx(i)} cy={sy(n.media)} r="4.5"><title>{janelaTexto(n.janela)}: {nf3.format(n.media)}</title></circle>
+                    <text class="eixo" x={sx(i)} y={S.h - 12} text-anchor="middle">{n.janela.slice(2, 4)}–{n.janela.slice(7, 9)}</text>
+                  </g>
+                ))}
+                <text class="rot" x={sx(0)} y={sy(nacional[0].media) - 10} text-anchor="start">{nf3.format(nacional[0].media)}</text>
+                <text class="rot" x={sx(nacional.length - 1)} y={sy(nacional.at(-1)!.media) - 10} text-anchor="end">{nf3.format(nacional.at(-1)!.media)}</text>
+              </svg>
+              <figcaption class="fig-n">No eixo, os anos de cada janela: 15–17 é 2015–2017.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="grupo" id="como">
+          <h2>Como é feito</h2>
+          <div class="como">
+            <ul>
+              <li><strong>A conta.</strong> Cada número vira uma nota de 0 a 1 entre um piso (o pior que 1% das cidades vive) e uma meta. A nota de cada parte é a média das notas dela, e o índice junta as seis de um jeito em que uma parte muito ruim pesa mais (a média geométrica).</li>
+              <li><strong>Tudo pelo lugar onde a pessoa mora</strong>, somando três anos, para a nota da cidade pequena não pular de um ano para outro. Quanto menor a cidade, mais a taxa dela é puxada para a da região.</li>
+              <li><strong>Mortes que não chegam ao registro.</strong> Cada estado é ajustado à esperança de vida que o IBGE calcula. Onde a região registra muito mal os óbitos, a vida longa e a mortalidade infantil vêm da região, e a ficha da cidade avisa.</li>
+              <li><strong>Mortes violentas sem causa definida</strong> são repartidas entre homicídio, trânsito, suicídio e acidente, na proporção do estado. Sem isso, quem registra mal pareceria mais seguro.</li>
+              <li><strong>Emprego e salários</strong> contam para a região que trabalha junta todo dia (o arranjo populacional do IBGE). Assim a cidade-dormitório não sai como se não tivesse emprego.</li>
+              <li><strong>A rua</strong> (asfalto, calçada, bueiro, luz e árvore) vem do Censo 2022; água, esgoto, lixo e a casa, dos Censos 2010 e 2022.</li>
+            </ul>
+            <div>
+              <h3 class="sub">Conferido antes de publicar</h3>
+              <ul>
+                <li>O índice de {primeiraJanela} ordena as cidades de um jeito parecido com o IDHM 2010, sem copiá-lo.</li>
+                <li>A série anda junto com o IFDM da Firjan nas áreas em comum: quem melhorou saúde e educação lá também melhorou aqui.</li>
+                <li>A média das cidades de cada estado fica a menos de 0,3 ano da esperança de vida do IBGE.</li>
+                <li>Trocar a regra dos pisos e metas, ou usar média simples, mexe menos na ordem do que o acaso dos dados.</li>
+              </ul>
+              <p class="menor">
+                O método inteiro, com cada escolha e o que foi testado:
+                <a href={`${REPO}docs/indice-desenvolvimento/metodologia.md`}>metodologia do {NOME_INDICE}</a>.
+                Os dados por cidade: <a href="/data/indice-cidades/cidades.json">cidades.json</a>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="fontes">
+          <h2>Fontes</h2>
+          <p class="menor">{d.fonte}. Cálculo do Orçamento Brasileiro, janelas de {primeiraJanela} a {janela}.</p>
+        </section>
+      </>
+    )}
+  </div>
+</Base>
+
+<script>
+  import { avisoRegiaoHtml, dimensoesHtml, serieSvg, type Detalhe } from "../lib/indice-ficha";
+
+  type Linha = [number, string, string, number, number, number, number, number, number, number, number, number, number, number, 0 | 1, (number | null)[]];
+  type Indicador = { id: string; nome: string; dimensao: string; unidade: string; casas: number; piso: number; meta: number };
+  type Doc = { janela: string; janelas: string[]; dimensoes: { id: string; nome: string }[]; indicadores: Indicador[]; cidades: Linha[] };
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
+  const raiz = $(".pagina-indice");
+  if (raiz && $("[data-linhas]")) iniciar();
+
+  function iniciar() {
+    const nf = (c: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
+    const nf0 = nf(0), nf2 = nf(2), nf3 = nf(3);
+    const pos = (n: number) => `${nf0.format(n)}ª`;
+    const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const caminho = (l: Linha) => (l[2] === "DF" ? "/cidades/df/brasilia" : `/cidades/${l[2].toLowerCase()}/${slug(l[1])}`);
+    const jt = (j: string) => j.replace("-", "–");
+
+    const busca = $<HTMLInputElement>("[data-busca]")!;
+    const sugestoes = $<HTMLUListElement>("[data-sugestoes]")!;
+    const carregando = $("[data-carregando]")!;
+    const ficha = $("[data-ficha]")!;
+    const corpo = $<HTMLTableSectionElement>("[data-linhas]")!;
+    const conta = $("[data-conta]")!;
+    const mais = $<HTMLButtonElement>("[data-mais]")!;
+    const selUf = $<HTMLSelectElement>("[data-uf]")!, selPorte = $<HTMLSelectElement>("[data-porte]")!, selOrdem = $<HTMLSelectElement>("[data-ordem]")!;
+
+    let doc: Doc | null = null;
+    let porIbge = new Map<number, Linha>();
+    let nomes: { l: Linha; n: string }[] = [];
+    let medianas: number[] = [];
+    let medianaSerie: (number | null)[] = [];
+    let limite = 50;
+    const detalhes = new Map<string, Promise<Record<string, Detalhe>>>();
+
+    const pronto = fetch("/data/indice-cidades/cidades.json")
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((d: Doc) => {
+        doc = d;
+        porIbge = new Map(d.cidades.map((l) => [l[0], l]));
+        nomes = d.cidades.map((l) => ({ l, n: norm(l[1]) }));
+        const med = (v: number[]) => { const s = [...v].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+        medianas = d.dimensoes.map((_, i) => med(d.cidades.map((l) => l[8 + i] as number)));
+        medianaSerie = d.janelas.map((_, j) => { const v = d.cidades.map((l) => l[15][j]).filter((x): x is number => x !== null); return v.length ? med(v) : null; });
+        return d;
+      });
+
+    // ---- a tabela ----
+    function filtradas(): Linha[] {
+      if (!doc) return [];
+      const uf = selUf.value, [lo, hi] = selPorte.value ? selPorte.value.split("-").map((x) => (x === "" ? Infinity : Number(x))) : [0, Infinity];
+      const ordem = selOrdem.value;
+      const v = doc.cidades.filter((l) => (!uf || l[2] === uf) && l[3] >= lo && l[3] < hi);
+      if (ordem === "habitantes") v.sort((a, b) => b[3] - a[3]);
+      else if (ordem !== "indice") { const i = 8 + Number(ordem); v.sort((a, b) => (b[i] as number) - (a[i] as number)); }
+      return v;
+    }
+    function desenharTabela() {
+      if (!doc) return;
+      const v = filtradas();
+      corpo.innerHTML = v.slice(0, limite).map((l) => `
+        <tr data-ibge="${l[0]}">
+          <td><strong>${pos(l[5])}</strong></td>
+          <td><a href="#cidade-${l[0]}" data-abre="${l[0]}">${esc(l[1])}</a> <span class="uf">${l[2]}</span></td>
+          <td><strong>${nf3.format(l[4])}</strong></td>
+          ${(l.slice(8, 14) as number[]).map((x) => `<td class="amplo">${nf2.format(x)}</td>`).join("")}
+          <td class="amplo">${nf0.format(l[3])}</td>
+        </tr>`).join("");
+      const filtro = selUf.value || selPorte.value;
+      conta.textContent = `${v.length > limite ? `As ${nf0.format(Math.min(limite, v.length))} primeiras de ` : ""}${nf0.format(v.length)} cidades${filtro ? " com esse filtro" : ""}. A posição é sempre entre todas as ${nf0.format(doc.cidades.length)}. Toque numa cidade para ver as notas e os indicadores.`;
+      mais.hidden = v.length <= limite;
+    }
+    for (const s of [selUf, selPorte, selOrdem]) s.addEventListener("change", () => { limite = 50; pronto.then(desenharTabela); });
+    mais.addEventListener("click", () => { limite += 100; desenharTabela(); });
+    pronto.then(() => { mais.hidden = false; desenharTabela(); }).catch(() => { conta.textContent = "Não foi possível carregar todas as cidades agora."; });
+
+    // ---- a busca ----
+    let marcada = -1;
+    function mostrarSugestoes() {
+      const q = norm(busca.value);
+      if (!q || !doc) { sugestoes.hidden = true; busca.setAttribute("aria-expanded", "false"); return; }
+      const achadas = nomes.filter((x) => x.n.startsWith(q)).concat(nomes.filter((x) => !x.n.startsWith(q) && x.n.includes(q)))
+        .sort((a, b) => Number(!a.n.startsWith(q)) - Number(!b.n.startsWith(q)) || b.l[3] - a.l[3]).slice(0, 8);
+      marcada = -1;
+      sugestoes.innerHTML = achadas.length ? achadas.map((x, i) => `<li role="option" id="indice-op-${i}" data-abre="${x.l[0]}"><span>${esc(x.l[1])} <span class="uf">${x.l[2]}</span></span><span class="num">${nf3.format(x.l[4])} · ${pos(x.l[5])}</span></li>`).join("")
+        : `<li class="vazio">Nenhuma cidade com esse nome.</li>`;
+      sugestoes.hidden = false;
+      busca.setAttribute("aria-expanded", "true");
+    }
+    busca.addEventListener("focus", () => { if (!doc) { carregando.hidden = false; pronto.then(() => { carregando.hidden = true; mostrarSugestoes(); }); } });
+    busca.addEventListener("input", () => pronto.then(mostrarSugestoes));
+    busca.addEventListener("keydown", (e) => {
+      const ops = [...sugestoes.querySelectorAll<HTMLLIElement>("li[data-abre]")];
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!ops.length) return;
+        marcada = (marcada + (e.key === "ArrowDown" ? 1 : -1) + ops.length) % ops.length;
+        ops.forEach((o, i) => o.setAttribute("aria-selected", String(i === marcada)));
+        busca.setAttribute("aria-activedescendant", ops[marcada].id);
+      } else if (e.key === "Enter") {
+        const op = ops[Math.max(0, marcada)];
+        if (op) { e.preventDefault(); abrir(Number(op.dataset.abre)); }
+      } else if (e.key === "Escape") { sugestoes.hidden = true; }
+    });
+    document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest(".procura")) sugestoes.hidden = true; });
+
+    // Qualquer link ou linha com data-abre abre a ficha (tabela, estados, capitais, sugestões).
+    raiz!.addEventListener("click", (e) => {
+      const alvo = (e.target as HTMLElement).closest<HTMLElement>("[data-abre]") ?? (e.target as HTMLElement).closest<HTMLElement>("tr[data-ibge]");
+      if (!alvo || (e.target as HTMLElement).closest("a:not([data-abre])")) return;
+      e.preventDefault();
+      abrir(Number(alvo.dataset.abre ?? alvo.dataset.ibge));
+    });
+
+    // ---- a ficha (o desenho está em lib/indice-ficha.ts, o mesmo da página de cada cidade) ----
+    async function abrir(ibge: number) {
+      sugestoes.hidden = true;
+      const d = await pronto.catch(() => null);
+      const l = porIbge.get(ibge);
+      if (!d || !l) return;
+      busca.value = "";
+      history.replaceState(null, "", `#cidade-${ibge}`);
+      ficha.hidden = false;
+      ficha.innerHTML = `<p class="menor">Carregando ${esc(l[1])}…</p>`;
+      ficha.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!detalhes.has(l[2])) detalhes.set(l[2], fetch(`/data/indice-cidades/uf/${l[2]}.json`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((x) => x.cidades));
+      const det = await detalhes.get(l[2])!.then((c) => c[String(ibge)] as Detalhe | undefined).catch(() => undefined);
+      const total = d.cidades.length;
+      const dims = dimensoesHtml({ dimensoes: d.dimensoes, indicadores: d.indicadores, dims: l.slice(8, 14) as number[], medianas, det, regiao: l[14] === 1 });
+      ficha.innerHTML = `
+        <div class="f-cab">
+          <div>
+            <span class="sobretitulo">${esc(ficha.dataset.nome ?? "")} · ${jt(d.janela)}</span>
+            <h2>${esc(l[1])} <span class="uf">${l[2]}</span></h2>
+            <p class="f-res"><strong class="gde num">${nf3.format(l[4])}</strong> <span>${pos(l[5])} de ${nf0.format(total)} cidades; com a margem de erro, entre a ${pos(l[6])} e a ${pos(l[7])}</span></p>
+          </div>
+          <div class="f-links"><a href="${caminho(l)}/">Página da cidade</a><button type="button" class="fechar" data-fechar aria-label="Fechar a ficha">×</button></div>
+        </div>
+        <div class="f-corpo">
+          <div>
+            <h3 class="sub">As seis notas</h3>
+            <p class="menor">De 0 a 1. O traço é a cidade do meio do Brasil. Toque numa nota para ver os indicadores.</p>
+            <div class="f-dims">${dims}</div>
+            ${l[14] ? avisoRegiaoHtml(det) : ""}
+          </div>
+          <figure class="fig">
+            <span class="fig-t">O índice em cada janela de três anos</span>
+            ${serieSvg({ nome: l[1], serie: l[15], mediana: medianaSerie, janelas: d.janelas })}
+            <figcaption class="fig-n">Verde: ${esc(l[1])}. Cinza: a cidade do meio do Brasil.</figcaption>
+          </figure>
+        </div>`;
+      ficha.querySelector("[data-fechar]")?.addEventListener("click", () => { ficha.hidden = true; history.replaceState(null, "", location.pathname); });
+    }
+
+    // Um endereço com #cidade-1234567 abre a ficha, ao chegar ou ao trocar só o fim do endereço.
+    const pelaUrl = () => { const m = /^#cidade-(\d{7})$/.exec(location.hash); if (m) abrir(Number(m[1])); };
+    pelaUrl();
+    window.addEventListener("hashchange", pelaUrl);
+  }
+</script>
+
+<style is:global>
+  .pagina-indice .cabeca { padding: 40px 0 24px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .pagina-indice .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .pagina-indice .cabeca p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--texto-2); }
+
+  .pagina-indice .procura { display: flex; flex-direction: column; gap: 8px; max-width: 640px; padding-bottom: 28px; }
+  .pagina-indice .procura-rotulo { font-weight: 600; font-size: 15px; }
+  .pagina-indice .procura-campo { position: relative; }
+  .pagina-indice .procura input { width: 100%; height: 54px; padding: 0 16px; font: 17px var(--sans); border: 2px solid var(--tinta); background: #fff; color: var(--tinta); }
+  .pagina-indice .sugestoes { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--tinta); border-top: 0; box-shadow: 0 8px 20px rgba(25, 25, 25, .12); }
+  .pagina-indice .sugestoes li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; min-height: 44px; cursor: pointer; border-top: 1px solid var(--regra-leve); font-size: 15px; }
+  .pagina-indice .sugestoes li:first-child { border-top: 0; }
+  .pagina-indice .sugestoes li:hover, .pagina-indice .sugestoes li[aria-selected="true"] { background: var(--papel-escuro); }
+  .pagina-indice .sugestoes li.vazio { cursor: default; color: var(--texto-3); }
+  .pagina-indice .uf { font-size: 12px; color: var(--texto-3); letter-spacing: 0.04em; }
+
+
+  .pagina-indice .indice { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 18px 0; margin-top: 0; font-size: 15px; border-bottom: 1px solid var(--regra); }
+  .pagina-indice .indice a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .pagina-indice .grupo { padding-top: 40px; scroll-margin-top: 12px; display: flex; flex-direction: column; gap: 16px; }
+  .pagina-indice .grupo > h2 { font-size: 34px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta); }
+  .pagina-indice .abre { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-2); max-width: 900px; }
+  .pagina-indice .menor { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-3); }
+  .pagina-indice h3.sub { font-size: 20px; }
+
+  .pagina-indice .dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
+  .pagina-indice .dim { border-top: 2px solid var(--tinta); padding-top: 10px; }
+  .pagina-indice .dim h3 { font-size: 20px; margin-bottom: 6px; }
+  .pagina-indice .dim ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.5; color: var(--texto-2); }
+
+  .pagina-indice .filtros { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+  .pagina-indice .filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-3); }
+  .pagina-indice .filtros select { min-height: 44px; min-width: 190px; padding: 0 10px; font: 15px var(--sans); border: 1px solid var(--tinta); background: #fff; color: var(--tinta); }
+
+  .pagina-indice .tbx { overflow-x: auto; }
+  .pagina-indice .tb { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pagina-indice .tb th, .pagina-indice .tb td { padding: 8px 10px; border-bottom: 1px solid var(--regra-leve); text-align: right; white-space: nowrap; }
+  .pagina-indice .tb th:first-child, .pagina-indice .tb td:first-child { text-align: left; padding-left: 0; }
+  .pagina-indice .tb th { font-weight: 600; font-size: 12px; color: var(--texto-3); white-space: normal; vertical-align: bottom; line-height: 1.3; }
+  .pagina-indice .tb td strong { font-family: var(--serifa); font-size: 17px; }
+  .pagina-indice .tb td.txt { text-align: left; white-space: normal; }
+  .pagina-indice .tb small { color: var(--texto-3); font-size: 12px; }
+  .pagina-indice .ranking td:nth-child(2), .pagina-indice .ranking th:nth-child(2) { text-align: left; white-space: normal; }
+  .pagina-indice .ranking tbody tr { cursor: pointer; }
+  .pagina-indice .ranking tbody tr:hover td { background: var(--papel-escuro); }
+  .pagina-indice .tb .n { display: inline-block; min-width: 22px; color: var(--texto-4); font-size: 12px; }
+  .pagina-indice .mais { align-self: flex-start; min-height: 44px; padding: 0 18px; border: 1px solid var(--tinta); background: #fff; font: 600 15px var(--sans); cursor: pointer; }
+  .pagina-indice .mais:hover { background: var(--papel-escuro); }
+
+  .pagina-indice .duas { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 40px; }
+  .pagina-indice .duas > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .pagina-indice .distrib { display: flex; flex-direction: column; gap: 12px; max-width: 760px; padding-top: 12px; }
+
+  .pagina-indice .pt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .pagina-indice .pt li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 150px; gap: 10px; align-items: center; font-size: 14px; }
+  .pagina-indice .pt .ce { text-align: right; font-weight: 600; white-space: nowrap; }
+  .pagina-indice .pt .ce small { font-weight: 400; color: var(--texto-3); }
+  .pagina-indice .tr { position: relative; display: block; height: 14px; background: var(--papel-escuro); }
+  .pagina-indice .tr.vazio { background: repeating-linear-gradient(135deg, var(--papel-escuro) 0 4px, transparent 4px 8px); }
+  .pagina-indice .b { display: block; height: 100%; background: var(--verde); }
+  .pagina-indice .ref { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--tinta); }
+
+  .pagina-indice .q-c { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 40px; }
+  .pagina-indice .tx { display: flex; flex-direction: column; gap: 12px; }
+  .pagina-indice .tx p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
+  .pagina-indice .fig { margin: 0; background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .pagina-indice .fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .pagina-indice .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+  .pagina-indice .fig-n { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-3); }
+  .pagina-indice svg .grade { stroke: var(--regra-leve); stroke-width: 1; }
+  .pagina-indice svg .eixo { font: 12px var(--sans); fill: var(--texto-3); }
+  .pagina-indice svg .linha { fill: none; stroke: var(--verde); stroke-width: 2.5; stroke-linejoin: round; }
+  .pagina-indice svg .linha-br { fill: none; stroke: var(--texto-4); stroke-width: 2; stroke-dasharray: 5 4; }
+  .pagina-indice svg circle, .pagina-indice svg .pt { fill: var(--verde); stroke: #fff; stroke-width: 2; }
+  .pagina-indice svg .rot { font: 600 13px var(--sans); fill: var(--tinta); }
+  .pagina-indice svg .rot-br { font: 13px var(--sans); fill: var(--texto-3); }
+  .pagina-indice svg .covid { fill: var(--marca-texto-fundo); }
+  .pagina-indice svg .covid-t { font: 11px var(--sans); fill: var(--texto-3); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .pagina-indice .ficha { margin-bottom: 28px; padding: 22px 24px; background: #fff; border: 2px solid var(--tinta); scroll-margin-top: 12px; display: flex; flex-direction: column; gap: 18px; }
+  .pagina-indice .ficha[hidden], .pagina-indice [data-sugestoes][hidden] { display: none; }
+  .pagina-indice .f-cab { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; border-bottom: 1px solid var(--regra); padding-bottom: 14px; }
+  .pagina-indice .f-cab h2 { font-size: 34px; }
+  .pagina-indice .f-res { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; color: var(--texto-2); font-size: 15px; }
+  .pagina-indice .f-res .gde { font-family: var(--serifa); font-size: 44px; line-height: 1; color: var(--tinta); }
+  .pagina-indice .f-links { display: flex; align-items: center; gap: 14px; font-size: 15px; white-space: nowrap; }
+  .pagina-indice .fechar { width: 44px; height: 44px; border: 1px solid var(--tinta); background: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+  .pagina-indice .f-corpo { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px 36px; align-items: start; }
+  .pagina-indice .f-corpo > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  .pagina-indice .como { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 40px; }
+  .pagina-indice .como ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15.5px; line-height: 1.55; color: var(--texto-2); }
+  .pagina-indice .como > div { display: flex; flex-direction: column; gap: 10px; }
+  .pagina-indice .fontes { padding: 36px 0 48px; display: flex; flex-direction: column; gap: 10px; max-width: 880px; }
+  .pagina-indice .fontes h2 { font-size: 26px; }
+
+  @media (max-width: 1000px) { .pagina-indice .amplo { display: none; } }
+  @media (max-width: 900px) {
+    .pagina-indice .cabeca { padding: 28px 0 18px; }
+    .pagina-indice .cabeca h1 { font-size: 40px; }
+    .pagina-indice .cabeca p { font-size: 17px; }
+    .pagina-indice .indice { gap: 8px; margin-top: 20px; padding: 14px 0; font-size: 14.5px; }
+    .pagina-indice .indice a { min-height: 40px; padding: 0 12px; border: 1px solid var(--tinta); color: var(--tinta); text-decoration: none; }
+    .pagina-indice .grupo { padding-top: 30px; }
+    .pagina-indice .grupo > h2 { font-size: 28px; }
+    .pagina-indice .dims { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pagina-indice .duas, .pagina-indice .q-c, .pagina-indice .como, .pagina-indice .f-corpo { grid-template-columns: minmax(0, 1fr); }
+    .pagina-indice .ficha { padding: 16px 14px; }
+    .pagina-indice .f-cab h2 { font-size: 26px; }
+    .pagina-indice .f-res .gde { font-size: 36px; }
+    .pagina-indice .pt li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }
+    .pagina-indice .pt li .tr { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+    .pagina-indice .filtros select { min-width: 0; width: 100%; }
+    .pagina-indice .filtros label { flex: 1 1 140px; }
+  }
+  @media (max-width: 400px) {
+    .pagina-indice .tb th, .pagina-indice .tb td { padding: 8px 3px; white-space: normal; }
+    .pagina-indice .tb th { font-size: 11px; }
+    .pagina-indice .tb td strong { font-size: 15px; }
+  }
+  @media (max-width: 560px) {
+    .pagina-indice .dims { grid-template-columns: minmax(0, 1fr); }
+    .pagina-indice .f-cab { flex-direction: column; }
+    .pagina-indice .tb th, .pagina-indice .tb td { padding: 8px 5px; }
+  }
+</style>

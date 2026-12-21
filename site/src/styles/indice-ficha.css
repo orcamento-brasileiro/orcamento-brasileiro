@@ -1,0 +1,44 @@
+/*
+ * A ficha de uma cidade no IBDM (lib/indice-ficha.ts): as seis notas com os indicadores, o aviso da região e o gráfico
+ * da série. Na página do ranking (a ficha que abre) e na página de cada cidade (components/gasto/IndiceCidade.astro).
+ */
+.ibdm .tr { position: relative; display: block; height: 14px; background: var(--papel-escuro); }
+.ibdm .tr.vazio { background: repeating-linear-gradient(135deg, var(--papel-escuro) 0 4px, transparent 4px 8px); }
+.ibdm .b { display: block; height: 100%; background: var(--verde); }
+.ibdm .ref { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--tinta); }
+
+.ibdm .f-dims { display: flex; flex-direction: column; }
+.ibdm .fd { border-top: 1px solid var(--regra-leve); }
+.ibdm .fd summary { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 48px; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font-size: 15px; }
+.ibdm .fd summary::-webkit-details-marker { display: none; }
+.ibdm .fd summary .no::before { content: "+"; display: inline-block; width: 16px; color: var(--texto-3); }
+.ibdm .fd[open] summary .no::before { content: "−"; }
+.ibdm .fd summary strong { text-align: right; font-family: var(--serifa); font-size: 18px; }
+.ibdm .ind { list-style: none; margin: 0 0 12px; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 10px; }
+.ibdm .ind li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; font-size: 14px; line-height: 1.35; }
+.ibdm .ind .va { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ibdm .ind .va small { font-weight: 400; color: var(--texto-3); }
+.ibdm .ind .tr { grid-column: 1 / -1; height: 8px; }
+.ibdm .ind .pm { grid-column: 1 / -1; font-size: 12px; color: var(--texto-4); }
+.ibdm .nota-fd { margin: 0 0 12px 16px; font-size: 13.5px; line-height: 1.5; color: var(--texto-3); }
+.ibdm .aviso { margin: 6px 0 0; padding: 10px 12px; background: var(--marca-texto-fundo); font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+
+.ibdm .fig { margin: 0; background: #fff; border: 1px solid var(--regra); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ibdm .fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ibdm .fig-t { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
+.ibdm .fig-n { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--texto-3); }
+.ibdm svg .grade { stroke: var(--regra-leve); stroke-width: 1; }
+.ibdm svg .eixo { font: 12px var(--sans); fill: var(--texto-3); }
+.ibdm svg .linha { fill: none; stroke: var(--verde); stroke-width: 2.5; stroke-linejoin: round; }
+.ibdm svg .linha-br { fill: none; stroke: var(--texto-4); stroke-width: 2; stroke-dasharray: 5 4; }
+.ibdm svg .linha-par { fill: none; stroke: #7fb393; stroke-width: 2.5; stroke-linejoin: round; }
+.ibdm svg .ponto { fill: var(--verde); stroke: #fff; stroke-width: 2; }
+.ibdm svg .rot { font: 600 13px var(--sans); fill: var(--tinta); }
+.ibdm svg .rot-par { font: 13px var(--sans); fill: var(--texto-2); }
+.ibdm svg .rot-br { font: 13px var(--sans); fill: var(--texto-3); }
+.ibdm svg .covid { fill: var(--marca-texto-fundo); }
+.ibdm svg .covid-t { font: 11px var(--sans); fill: var(--texto-3); letter-spacing: 0.06em; text-transform: uppercase; }
+
+@media (max-width: 900px) {
+  .ibdm .fd summary { grid-template-columns: minmax(0, 1fr) 70px 40px; gap: 8px; }
+}

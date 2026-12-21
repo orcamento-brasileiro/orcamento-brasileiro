@@ -43,6 +43,8 @@ import SalarioEleitos from "./gasto/SalarioEleitos.astro";
 import DestinoDinheiro from "./gasto/DestinoDinheiro.astro";
 import ImpostoVolta from "./gasto/ImpostoVolta.astro";
 import ObrasParadasCidade from "./obras/ObrasParadasCidade.astro";
+import IndiceCidade from "./gasto/IndiceCidade.astro";
+import IndicadorCartao from "./gasto/IndicadorCartao.astro";
 import NestaPagina, { type GrupoDaPagina } from "./NestaPagina.astro";
 import Bloco from "./Bloco.astro";
 import Seguir from "./Seguir.astro";
@@ -57,6 +59,7 @@ import { anosDe, fichaDe, pacoteDe } from "../lib/ficha";
 import { emendasPorAno } from "../lib/indicadores";
 import { areasCartaoHtml, areasSeisHtml, destaquesHtml, inssCartaoHtml, naturezaCartaoHtml, receitasCartaoHtml, type Contexto } from "../lib/ficha-html";
 import { resumoDe } from "../lib/resumo-cidade";
+import { ehTema, PERGUNTAS, ROTULOS } from "../lib/cartoes-indicadores";
 import type { BaseDaPagina } from "../lib/troca-de-ano";
 import "../styles/ficha.css";
 import "../styles/cartoes.css";
@@ -77,7 +80,8 @@ const [emp] = c.total ?? [0, 0];
 const perCapita = temDados ? emp / c.pop : 0;
 // "cidades de 5 a 10 mil habitantes", mas "cidades com até 5 mil" e "cidades com mais de 500 mil".
 const rotuloFaixa = c.faixa !== undefined && !ehDF ? doc.faixas[c.faixa].replace(/habitantes$/, "moradores") : null;
-const faixa = rotuloFaixa && /^(até|mais)\b/.test(rotuloFaixa) ? `com ${rotuloFaixa}` : rotuloFaixa;
+// "com até 5 mil moradores": \b não serve depois do "é", que não conta como letra na expressão regular.
+const faixa = rotuloFaixa && /^(até|mais)\s/i.test(rotuloFaixa) ? `com ${rotuloFaixa.replace(/^\S+/, (p) => p.toLowerCase())}` : rotuloFaixa;
 
 // As partes que mudam com o ano: montadas aqui com o ano mais recente e, no navegador, com o ano escolhido.
 const onde = ehDF ? "no Distrito Federal" : `em ${c.nome}`;
@@ -97,7 +101,9 @@ const parecidas = faixa ? "das cidades parecidas" : null;
 
 // Cada assunto é uma pergunta (o cartão mostra a pergunta e a resposta, escrita pelo componente).
 const P: Record<string, string> = {
-  // A cidade
+  // A cidade (os cartões dos indicadores do IBDM, "vida-longa", "creche"…, vêm de lib/cartoes-indicadores.ts)
+  ...PERGUNTAS,
+  "ibdm": "Que nota a cidade tira no IBDM?",
   "imposto": "Quanto se paga de imposto aqui, e quanto volta?",
   "areas-seis": "Em que a prefeitura gasta o dinheiro?",
   "educacao": "As escolas da prefeitura ensinam bem?",
@@ -144,11 +150,14 @@ const P: Record<string, string> = {
 type Grupo = [string, string, string, string[]];
 const GRUPOS_CIDADE: Grupo[] = [
   ["imposto-e-gasto", "O imposto e o gasto", `Quanto se paga, quanto volta e em que ${pref} gasta`, ["imposto", "areas-seis"]],
-  ["educacao-g", "Educação", "Como vão os alunos e onde eles estudam", ["educacao", "escolas"]],
-  ["saude-g", "Saúde", "Bebês, internações, postos e hospitais", ["saude", "internacoes", "postos"]],
-  ["seguranca-g", "Segurança, água e esgoto", "Violência e saneamento", ["seguranca", "saneamento"]],
+  ["educacao-g", "Educação", "Da creche à faculdade: quem estuda, se aprende e se fica na escola", ["educacao", "escolas", "creche", "serie-certa", "faculdade"]],
+  ["saude-g", "Saúde", "Quanto se vive, bebês, vacinas, internações, postos e hospitais", ["vida-longa", "saude", "vacinas", "pre-natal", "parto-longe", "internacoes", "evitaveis", "postos"]],
+  ["seguranca-g", "Segurança, água e esgoto", "Violência, trânsito e saneamento", ["seguranca", "transito", "saneamento"]],
+  ["renda-g", "Trabalho e renda", "Quem tem emprego com carteira, quanto se ganha e quem vive com pouco", ["emprego", "pobreza"]],
+  ["rua-g", "A rua, a casa e o que tem perto", "Asfalto, calçada, luz, casa apertada, internet, o tempo até o trabalho, a cultura por perto e o desmatamento", ["rua", "casa", "internet", "trajeto", "cultura", "ambiente"]],
   ["uniao", "Os moradores e a União", "O imposto que sai daqui, o que volta e o que o governo federal faz na cidade", ["saiu-voltou", "beneficios", "ir", "federal-aqui", "estado-aqui", "obras-paradas"]],
   ["empresas", "As empresas", "Quem deve à União e quem pegou empréstimo", ["divida-ativa", "bndes"]],
+  ["ibdm-g", "O índice do Orçamento Brasileiro", "O IBDM: a nota da cidade, o que ela mede e como mudou desde 2015", ["ibdm"]],
 ];
 const GRUPOS_PREFEITURA: Grupo[] = [
   ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${pref} gasta`, ["areas", "dentro", "com-o-que", "destino-educacao", "destino-saude"]],
@@ -169,7 +178,7 @@ const descricao = !temDados
   ? `Gastos de ${c.nome} (${c.uf}).`
   : aba === "prefeitura"
     ? `Como ${quem} usa o dinheiro: em ${c.ano}, ${moedaExtenso(emp)}, ${porPessoa(perCapita)} por morador. De onde vem, se as contas fecham, os servidores e a quem ela paga.`
-    : `Como é morar em ${c.nome}: quanto se paga de imposto e em que a prefeitura gasta, escola, saúde, violência, água e esgoto.`;
+    : `Como é morar em ${c.nome}: quanto se paga de imposto e em que a prefeitura gasta, escola, saúde, violência, trabalho, a rua e a casa, e a nota da cidade no IBDM.`;
 const k = r?.contas ?? null;
 const tituloCidade = `${ehDF ? c.nome : `${c.nome} (${c.uf})`} · Orçamento Brasileiro`;
 const tituloPrefeitura = `${c.nome} (${c.uf}), a prefeitura · Orçamento Brasileiro`;
@@ -251,6 +260,8 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
           {ids.map((id) => (
             <>
               {/* A cidade */}
+              {id === "ibdm" && <Bloco id="ibdm" pergunta={P["ibdm"]} cartao largo soPadrao="a nota da cidade no IBDM"><IndiceCidade cidade={c} faixa={faixa} /></Bloco>}
+              {ehTema(id) && !ehDF && <Bloco id={id} pergunta={P[id]} cartao soPadrao={ROTULOS[id]}><IndicadorCartao cidade={c} tema={id} faixa={faixa} /></Bloco>}
               {id === "imposto" && r?.imposto && <Bloco id="imposto" pergunta={P["imposto"]} cartao largo soPadrao="o imposto que se paga e o que volta"><ImpostoVolta imposto={r.imposto} uf={c.uf} /></Bloco>}
               {id === "areas-seis" && ctx && comAbas && <Bloco id="areas-seis" pergunta={P["areas-seis"]} cartao largo><div class="ficha" data-parte="areas-seis" set:html={areasSeisHtml(ctx)} /></Bloco>}
               {id === "educacao" && temDados && !ehDF && <Bloco id="educacao" pergunta={P["educacao"]} cartao soPadrao="a nota das escolas (Ideb)"><EducacaoResultado cidade={c} faixa={faixa} cartao /></Bloco>}

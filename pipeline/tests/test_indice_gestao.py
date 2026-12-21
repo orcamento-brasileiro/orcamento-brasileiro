@@ -140,6 +140,7 @@ class TestSite(unittest.TestCase):
             "1": ["SP", "Uma", 1, "p", "", 100, "", "", [tema], "A", ""],
             "2": ["SP", "Duas", 2, "p", "", 100, "", "", [tema], "A", ""],
             "3": ["RJ", "Três", 3, "p", "", None, "m", "Ainda não achamos a folha", [None], "", ""],
+            "5300108": ["DF", "Brasília", 5300108, "p", "", None, "m", "", [None], "", ""],
         }
         with mock.patch.object(ig, "ler_contas", return_value=(2025, contas)), \
              mock.patch.object(ig, "prefeituras_transparencia", return_value=("2026-12", transp)), \
@@ -153,6 +154,7 @@ class TestSite(unittest.TestCase):
         self.assertEqual(doc["resumo"]["com_letra"], 2)
         self.assertEqual(doc["resumo"]["descumpriu"], {"pessoal": 1})
         self.assertEqual(doc["resumo"]["sem_portal"], 1)
+        self.assertNotIn(5300108, lista)                   # Brasília não tem prefeitura
         self.assertEqual(doc["ufs"]["SP"][0], 2)
         self.assertEqual(doc["cidades"]["3"]["portal"], [None, None, "m", "Ainda não achamos a folha"])
 

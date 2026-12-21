@@ -391,6 +391,8 @@ def montar_site() -> dict:
     quadro = ler_quadro(contas)
     linhas = []
     for ibge in sorted(set(contas) | set(transp)):
+        if str(ibge).startswith("53"):
+            continue  # Brasília não tem prefeitura: quem cuida da cidade é o governo do Distrito Federal
         r = contas.get(ibge) or {}
         t = transp.get(ibge)
         nc, notas_c = parte_contas(r) if r else (None, {})

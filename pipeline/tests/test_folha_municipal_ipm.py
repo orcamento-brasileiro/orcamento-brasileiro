@@ -71,6 +71,52 @@ class Ipm(unittest.TestCase):
         self.assertEqual(linha.bruto, 28408.27)
         self.assertIsNone(linha.liquido)
 
+    def test_colunas_de_outros_relatorios(self):
+        # "Relação Funcionário x Pagamentos" (Parobé/RS) usa brutototal/liquidototal;
+        # "Relação Funcionário x Salário Líquido" (Araquari/SC) usa total_proventos/total_liquido.
+        for bruto, liquido in (("brutototal", "liquidototal"), ("total_proventos", "total_liquido")):
+            dados = {"dados": [{"valor": {"cardescricao": "VEREADOR", "uninomerazao": "BELTRANA",
+                                          bruto: "6.833,20", liquido: "5.381,95"}}]}
+            (linha,) = ipm.linhas_da_resposta(dict(ORGAO, orgao="camara"), dados, "2026-11", "https://fonte")
+            self.assertEqual(linha.bruto, 6833.2)
+            self.assertEqual(linha.liquido, 5381.95)
+
+
+class FrameFalso:
+    def __init__(self, tem_formulario=False):
+        self.tem_formulario = tem_formulario
+
+    def query_selector(self, seletor):
+        return object() if self.tem_formulario else None
+
+
+class PageFalsa:
+    def __init__(self, corpo="", frames=()):
+        self.corpo = corpo
+        self.frames = list(frames)
+
+    def evaluate(self, script, *args):
+        return self.corpo
+
+    def wait_for_timeout(self, ms):
+        pass
+
+
+class AcharFrame(unittest.TestCase):
+    def test_formulario_no_frame(self):
+        page = PageFalsa(frames=[FrameFalso(False), FrameFalso(True)])
+        self.assertIs(ipm._achar_frame(page, limite=1), page.frames[1])
+
+    def test_pagina_nao_encontrada_nao_espera_60s(self):
+        page = PageFalsa("A página não foi encontrada! Desculpe, a página que você procura não existe.")
+        with self.assertRaises(ipm._PaginaNaoExiste):
+            ipm._achar_frame(page, limite=60)
+
+    def test_sem_formulario_nem_erro_e_transitorio(self):
+        page = PageFalsa("carregando...")
+        with self.assertRaises(ipm._Transitorio):
+            ipm._achar_frame(page, limite=1)
+
 
 if __name__ == "__main__":
     unittest.main()

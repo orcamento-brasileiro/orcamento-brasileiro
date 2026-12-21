@@ -24,6 +24,7 @@ Todos os comandos rodam da raiz do repositório.
 | [Postos e hospitais](#postos-e-hospitais) | uma vez por ano | `uv run --project pipeline unidades-saude` |
 | [Internações dos moradores](#internações-dos-moradores) | uma vez por ano | `uv run --project pipeline internacoes` |
 | [Caminho dos impostos](#caminho-dos-impostos) | uma vez por ano | `uv run --project pipeline caminho-impostos` |
+| [IBDM (índice das cidades)](#ibdm-índice-das-cidades) | uma vez por ano | `calculo.py` do protótipo e `uv run --project pipeline indice-cidades` |
 | [Políticos: a parte das eleições](#políticos-a-parte-das-eleições-pr-142) | depois de cada eleição | `uv run --project pipeline politicos --tse` |
 | [Emendas dos deputados estaduais](#emendas-dos-deputados-estaduais) | a cada 3 meses | `uv run --project pipeline emendas-estaduais` |
 | [Histórico do FINBRA](#histórico-do-finbra) | raramente | `uv run --project pipeline finbra ~/Downloads/finbra` |
@@ -180,6 +181,35 @@ uv run --project pipeline internacoes
 - **Quando:** uma vez por ano, quando os 12 meses do último ano estiverem no DATASUS. Para refazer só o resumo da
   página da cidade: `--so-resumo`.
 - **Depois:** commit de `pipeline/referencia/internacoes.json`.
+
+## IBDM (índice das cidades)
+
+```bash
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/fonte_cultura.py   # cultura por perto (Munic e Ancine)
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/fonte_ambiente.py  # desmatamento e fogo (contexto, fora da nota)
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/calculo.py
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/calibra.py     # confere se pisos e metas mudaram
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/validar.py     # as quatro conferências
+uv run --project pipeline indice-cidades
+```
+
+- **O que lê:** os arquivos que o protótipo usa, quase todos em `data/raw/` e baixados à mão: óbitos (SIM),
+  nascimentos (SINASC), internações (SIH), vacinas, CadÚnico, RAIS, Censos 2010 e 2022, Saeb e Censo Escolar,
+  Anatel, Munic (cultura), o cadastro de salas de cinema da Ancine e a projeção da população do IBGE (revisão de
+  2024). Para o cartão de contexto, o desmatamento e o fogo do MapBiomas e os focos de calor do Inpe. A lista está em `docs/indice-desenvolvimento/metodologia.md`. O cálculo leva umas duas horas.
+  Numa worktree, que não tem o `data/raw/`, rode com `ORCAMENTO_DADOS=<checkout principal>/data/raw`.
+- **Cultura:** `fonte_cultura.py` baixa sozinha a Munic e o cadastro da Ancine se não estiverem em `data/raw/`.
+  Para pegar as salas do ano, apague `data/raw/cultura/ancine/salas-de-exibicao-e-complexos.csv` antes. Se sair
+  uma Munic nova com perguntas de cultura, ponha a edição em `EDICOES` (`fonte_cultura.py`).
+- **Meio ambiente:** `fonte_ambiente.py` baixa sozinha as planilhas do MapBiomas (Coleção 11) e os focos do Inpe se
+  não estiverem em `data/raw/`. Quando sair a Coleção 12, troque os dois endereços em `DESMATE` e `FOGO`: o site do
+  MapBiomas muda o nome e a pasta dos arquivos a cada coleção (página de estatísticas, brasil.mapbiomas.org).
+- **Quando:** uma vez por ano, quando o SIM e o SINASC do último ano saírem como definitivos (em geral no fim do ano
+  seguinte), o que abre uma janela de três anos nova.
+- **Conferir:** se `calibra.py` propõe pisos ou metas diferentes dos que estão em `calculo.py` e `dimensoes.py`,
+  troque e rode de novo (a regra está na metodologia). `validar.py` deve continuar como na décima quarta rodada da
+  metodologia: o estado a menos de 0,3 ano do IBGE, saltos de mais de 1.000 posições com motivo.
+- **Depois:** commit de `pipeline/referencia/indice-cidades.json`.
 
 ## Caminho dos impostos
 

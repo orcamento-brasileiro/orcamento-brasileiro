@@ -1,6 +1,6 @@
 ---
 /**
- * O IBDM, Índice Brasileiro de Desenvolvimento Municipal (nome em lib/nome-indice.ts): uma nota de 0 a 1 para cada uma das 5.570 cidades, juntando seis dimensões que quem mora nela sente
+ * O IBDM, Índice Brasileiro de Desenvolvimento Municipal (nome em lib/nome-indice.ts): uma nota de 0 a 10 para cada uma das 5.570 cidades, juntando seis dimensões que quem mora nela sente
  * (vida longa, segurança, saúde, educação, renda, moradia e infraestrutura). A busca abre a ficha da cidade, com as
  * notas, os indicadores e a série desde 2015–2017; a tabela ordena e filtra todas; os estados e as capitais vêm
  * prontos do build. Dados de pipeline/…/indice_cidades.py; método em docs/indice-desenvolvimento/metodologia.md.
@@ -14,11 +14,12 @@ import { NOMES_UF } from "../lib/cidades";
 import {
   CAPITAIS, LIMITES, cidadesDoIndice, distribuicao, docIndice as d, janelaTexto, porEstado, serieNacional, subiram,
 } from "../lib/indice-cidades";
+import { ESCALA, notaIndice, notaParte } from "../lib/indice-ficha";
 import { NOME_INDICE, NOME_INDICE_COMPLETO } from "../lib/nome-indice";
 import "../styles/indice-ficha.css";
 
 const nf = (casas: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
-const nf0 = nf(0), nf2 = nf(2), nf3 = nf(3);
+const nf0 = nf(0), nf1 = nf(1);
 const pos = (n: number) => `${nf0.format(n)}ª`;
 const pct0 = (v: number) => `${nf0.format(v * 100)}%`;
 const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/blob/main/";
@@ -36,9 +37,13 @@ const primeira = cs[0], ultima = cs.at(-1);
 const total = cs.length;
 const janela = d ? janelaTexto(d.janela) : "";
 const primeiraJanela = d ? janelaTexto(d.janelas[0]) : "";
-const faixaRotulo = (i: number) => i === 0 ? `abaixo de ${nf2.format(LIMITES[0]).replace(/0$/, "")}`
-  : i === LIMITES.length ? `${nf2.format(LIMITES.at(-1)!).replace(/0$/, "")} ou mais`
-  : `${nf2.format(LIMITES[i - 1]).replace(/0$/, "")} a ${nf2.format(LIMITES[i]).replace(/0$/, "")}`;
+// Os limites das faixas, de 0 a 10 como na tela: "abaixo de 3", "3 a 4", "8 ou mais".
+const lim = (v: number) => (v * ESCALA).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const faixaRotulo = (i: number) => i === 0 ? `abaixo de ${lim(LIMITES[0])}`
+  : i === LIMITES.length ? `${lim(LIMITES.at(-1)!)} ou mais`
+  : `${lim(LIMITES[i - 1])} a ${lim(LIMITES[i])}`;
+// A nota do Brasil, na média dos moradores, vai com uma casa no texto e nos rótulos (6,1 e 7,0) e com duas na dica.
+const media1 = (v: number) => nf1.format(v * ESCALA);
 
 // A série nacional numa figura pequena: o índice médio do morador em cada janela.
 const S = { w: 640, h: 200, esq: 44, dir: 16, topo: 16, base: 34 };
@@ -49,8 +54,8 @@ const covid = d ? d.janelas.map((j, i) => [i, j] as const).filter(([, j]) => ["2
 const PRIMEIRAS = 50;
 
 const descricao = primeira
-  ? `${NOME_INDICE_COMPLETO} (${NOME_INDICE}): uma nota de 0 a 1 para cada uma das ${nf0.format(total)} cidades do Brasil, de vida longa a moradia. Veja a nota da sua cidade.`
-  : `${NOME_INDICE_COMPLETO} (${NOME_INDICE}): uma nota de 0 a 1 para cada cidade do Brasil.`;
+  ? `${NOME_INDICE_COMPLETO} (${NOME_INDICE}): uma nota de 0 a 10 para cada uma das ${nf0.format(total)} cidades do Brasil, de vida longa a moradia. Veja a nota da sua cidade.`
+  : `${NOME_INDICE_COMPLETO} (${NOME_INDICE}): uma nota de 0 a 10 para cada cidade do Brasil.`;
 ---
 
 <Base title={`${NOME_INDICE}: onde se vive melhor no Brasil · Orçamento Brasileiro`} description={descricao}>
@@ -63,8 +68,8 @@ const descricao = primeira
           <span class="sobretitulo">{NOME_INDICE} · {nf0.format(total)} cidades · {janela}</span>
           <h1>Onde se vive melhor no Brasil?</h1>
           <p>
-            O {NOME_INDICE_COMPLETO} ({NOME_INDICE}) dá uma nota de 0 a 1 para cada cidade, juntando seis coisas que quem mora nela sente: viver
-            muito, segurança, saúde, educação, renda e moradia. Quanto mais perto de 1, melhor.
+            O {NOME_INDICE_COMPLETO} ({NOME_INDICE}) dá uma nota de 0 a 10 para cada cidade, juntando seis coisas que quem mora nela sente: viver
+            muito, segurança, saúde, educação, renda e moradia. Quanto mais perto de 10, melhor.
           </p>
         </section>
 
@@ -92,7 +97,7 @@ const descricao = primeira
           <h2>O que entra no índice</h2>
           <p class="abre">
             Seis partes com o mesmo peso, cada uma feita de números públicos: do SUS, do Censo, das escolas e dos empregos
-            com carteira. Cada número vira uma nota de 0 a 1, em que 0 é o pior que quase nenhuma cidade tem e 1 é a meta
+            com carteira. Cada número vira uma nota de 0 a 10, em que 0 é o pior que quase nenhuma cidade tem e 10 é a meta
             (a da lei, quando existe). Nota boa numa parte não esconde nota ruim em outra.
           </p>
           <div class="dims">
@@ -156,8 +161,8 @@ const descricao = primeira
                   <tr data-ibge={c.ibge}>
                     <td><strong>{pos(c.posicao)}</strong></td>
                     <td><a href={`#cidade-${c.ibge}`} data-abre={c.ibge}>{c.nome}</a> <span class="uf">{c.uf}</span></td>
-                    <td><strong>{nf3.format(c.indice)}</strong></td>
-                    {c.dims.map((v) => <td class="amplo">{nf2.format(v)}</td>)}
+                    <td><strong>{notaIndice(c.indice)}</strong></td>
+                    {c.dims.map((v) => <td class="amplo">{notaParte(v)}</td>)}
                     <td class="amplo">{nf0.format(c.habitantes)}</td>
                   </tr>
                 ))}
@@ -184,8 +189,8 @@ const descricao = primeira
                     {estados.map((e, i) => (
                       <tr>
                         <td><span class="n">{i + 1}</span> {NOMES_UF[e.uf] ?? e.uf}</td>
-                        <td><strong>{nf3.format(e.indice)}</strong></td>
-                        <td class="txt"><a href={`#cidade-${e.melhor.ibge}`} data-abre={e.melhor.ibge}>{e.melhor.nome}</a> <small>{nf3.format(e.melhor.indice)}</small></td>
+                        <td><strong>{notaIndice(e.indice)}</strong></td>
+                        <td class="txt"><a href={`#cidade-${e.melhor.ibge}`} data-abre={e.melhor.ibge}>{e.melhor.nome}</a> <small>{notaIndice(e.melhor.indice)}</small></td>
                       </tr>
                     ))}
                   </tbody>
@@ -202,7 +207,7 @@ const descricao = primeira
                     {capitais.map((c, i) => (
                       <tr>
                         <td><span class="n">{i + 1}</span> <a href={`#cidade-${c.ibge}`} data-abre={c.ibge}>{c.nome}</a> <span class="uf">{c.uf}</span></td>
-                        <td><strong>{nf3.format(c.indice)}</strong></td>
+                        <td><strong>{notaIndice(c.indice)}</strong></td>
                         <td>{pos(c.posicao)}</td>
                       </tr>
                     ))}
@@ -230,8 +235,8 @@ const descricao = primeira
           <div class="q-c">
             <div class="tx">
               <p>
-                A nota do Brasil, na média dos moradores, foi de {nf3.format(nacional[0].media)} em {primeiraJanela} para
-                {" "}{nf3.format(nacional.at(-1)!.media)} em {janela}, e {pct0(melhora.subiram / Math.max(1, melhora.total))} das cidades
+                A nota do Brasil, na média dos moradores, foi de {media1(nacional[0].media)} em {primeiraJanela} para
+                {" "}{media1(nacional.at(-1)!.media)} em {janela}, e {pct0(melhora.subiram / Math.max(1, melhora.total))} das cidades
                 subiram a nota. O que mais subiu foi a educação, com menos alunos atrasados e notas melhores no Saeb.
               </p>
               <p>
@@ -244,7 +249,7 @@ const descricao = primeira
             </div>
             <figure class="fig">
               <span class="fig-t">A nota do Brasil, na média dos moradores, em cada janela de três anos</span>
-              <svg viewBox={`0 0 ${S.w} ${S.h}`} role="img" aria-label={nacional.map((n) => `${janelaTexto(n.janela)}: ${nf3.format(n.media)}`).join("; ")}>
+              <svg viewBox={`0 0 ${S.w} ${S.h}`} role="img" aria-label={nacional.map((n) => `${janelaTexto(n.janela)}: ${notaIndice(n.media)}`).join("; ")}>
                 {covid.length > 0 && (
                   <g>
                     <rect class="covid" x={sx(covid[0]) - 14} y={S.topo - 6} width={sx(covid.at(-1)!) - sx(covid[0]) + 28} height={S.h - S.topo - S.base + 12} />
@@ -252,17 +257,17 @@ const descricao = primeira
                   </g>
                 )}
                 {[serieMin, (serieMin + serieMax) / 2, serieMax].map((v) => (
-                  <g><line class="grade" x1={S.esq} x2={S.w - S.dir} y1={sy(v)} y2={sy(v)} /><text class="eixo" x={S.esq - 6} y={sy(v) + 4} text-anchor="end">{nf2.format(v)}</text></g>
+                  <g><line class="grade" x1={S.esq} x2={S.w - S.dir} y1={sy(v)} y2={sy(v)} /><text class="eixo" x={S.esq - 6} y={sy(v) + 4} text-anchor="end">{media1(v)}</text></g>
                 ))}
                 <polyline class="linha" points={nacional.map((n, i) => `${sx(i)},${sy(n.media)}`).join(" ")} />
                 {nacional.map((n, i) => (
                   <g class="ponto">
-                    <circle cx={sx(i)} cy={sy(n.media)} r="4.5"><title>{janelaTexto(n.janela)}: {nf3.format(n.media)}</title></circle>
+                    <circle cx={sx(i)} cy={sy(n.media)} r="4.5"><title>{janelaTexto(n.janela)}: {notaIndice(n.media)}</title></circle>
                     <text class="eixo" x={sx(i)} y={S.h - 12} text-anchor="middle">{n.janela.slice(2, 4)}–{n.janela.slice(7, 9)}</text>
                   </g>
                 ))}
-                <text class="rot" x={sx(0)} y={sy(nacional[0].media) - 10} text-anchor="start">{nf3.format(nacional[0].media)}</text>
-                <text class="rot" x={sx(nacional.length - 1)} y={sy(nacional.at(-1)!.media) - 10} text-anchor="end">{nf3.format(nacional.at(-1)!.media)}</text>
+                <text class="rot" x={sx(0)} y={sy(nacional[0].media) - 10} text-anchor="start">{media1(nacional[0].media)}</text>
+                <text class="rot" x={sx(nacional.length - 1)} y={sy(nacional.at(-1)!.media) - 10} text-anchor="end">{media1(nacional.at(-1)!.media)}</text>
               </svg>
               <figcaption class="fig-n">No eixo, os anos de cada janela: 15–17 é 2015–2017.</figcaption>
             </figure>
@@ -273,7 +278,7 @@ const descricao = primeira
           <h2>Como é feito</h2>
           <div class="como">
             <ul>
-              <li><strong>A conta.</strong> Cada número vira uma nota de 0 a 1 entre um piso (o pior que 1% das cidades vive) e uma meta. A nota de cada parte é a média das notas dela, e o índice junta as seis de um jeito em que uma parte muito ruim pesa mais (a média geométrica).</li>
+              <li><strong>A conta.</strong> Cada número vira uma nota de 0 a 10 entre um piso (o pior que 1% das cidades vive) e uma meta. A nota de cada parte é a média das notas dela, e o índice junta as seis de um jeito em que uma parte muito ruim pesa mais (a média geométrica).</li>
               <li><strong>Tudo pelo lugar onde a pessoa mora</strong>, somando três anos, para a nota da cidade pequena não pular de um ano para outro. Quanto menor a cidade, mais a taxa dela é puxada para a da região.</li>
               <li><strong>Mortes que não chegam ao registro.</strong> Cada estado é ajustado à esperança de vida que o IBGE calcula. Onde a região registra muito mal os óbitos, a vida longa e a mortalidade infantil vêm da região, e a ficha da cidade avisa.</li>
               <li><strong>Mortes violentas sem causa definida</strong> são repartidas entre homicídio, trânsito, suicídio e acidente, na proporção do estado. Sem isso, quem registra mal pareceria mais seguro.</li>
@@ -307,7 +312,7 @@ const descricao = primeira
 </Base>
 
 <script>
-  import { avisoRegiaoHtml, dimensoesHtml, serieSvg, type Detalhe } from "../lib/indice-ficha";
+  import { avisoRegiaoHtml, dimensoesHtml, notaIndice, notaParte, serieSvg, type Detalhe } from "../lib/indice-ficha";
 
   type Linha = [number, string, string, number, number, number, number, number, number, number, number, number, number, number, 0 | 1, (number | null)[]];
   type Indicador = { id: string; nome: string; dimensao: string; unidade: string; casas: number; piso: number; meta: number };
@@ -319,7 +324,7 @@ const descricao = primeira
 
   function iniciar() {
     const nf = (c: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
-    const nf0 = nf(0), nf2 = nf(2), nf3 = nf(3);
+    const nf0 = nf(0);
     const pos = (n: number) => `${nf0.format(n)}ª`;
     const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -373,8 +378,8 @@ const descricao = primeira
         <tr data-ibge="${l[0]}">
           <td><strong>${pos(l[5])}</strong></td>
           <td><a href="#cidade-${l[0]}" data-abre="${l[0]}">${esc(l[1])}</a> <span class="uf">${l[2]}</span></td>
-          <td><strong>${nf3.format(l[4])}</strong></td>
-          ${(l.slice(8, 14) as number[]).map((x) => `<td class="amplo">${nf2.format(x)}</td>`).join("")}
+          <td><strong>${notaIndice(l[4])}</strong></td>
+          ${(l.slice(8, 14) as number[]).map((x) => `<td class="amplo">${notaParte(x)}</td>`).join("")}
           <td class="amplo">${nf0.format(l[3])}</td>
         </tr>`).join("");
       const filtro = selUf.value || selPorte.value;
@@ -393,7 +398,7 @@ const descricao = primeira
       const achadas = nomes.filter((x) => x.n.startsWith(q)).concat(nomes.filter((x) => !x.n.startsWith(q) && x.n.includes(q)))
         .sort((a, b) => Number(!a.n.startsWith(q)) - Number(!b.n.startsWith(q)) || b.l[3] - a.l[3]).slice(0, 8);
       marcada = -1;
-      sugestoes.innerHTML = achadas.length ? achadas.map((x, i) => `<li role="option" id="indice-op-${i}" data-abre="${x.l[0]}"><span>${esc(x.l[1])} <span class="uf">${x.l[2]}</span></span><span class="num">${nf3.format(x.l[4])} · ${pos(x.l[5])}</span></li>`).join("")
+      sugestoes.innerHTML = achadas.length ? achadas.map((x, i) => `<li role="option" id="indice-op-${i}" data-abre="${x.l[0]}"><span>${esc(x.l[1])} <span class="uf">${x.l[2]}</span></span><span class="num">${notaIndice(x.l[4])} · ${pos(x.l[5])}</span></li>`).join("")
         : `<li class="vazio">Nenhuma cidade com esse nome.</li>`;
       sugestoes.hidden = false;
       busca.setAttribute("aria-expanded", "true");
@@ -443,14 +448,14 @@ const descricao = primeira
           <div>
             <span class="sobretitulo">${esc(ficha.dataset.nome ?? "")} · ${jt(d.janela)}</span>
             <h2>${esc(l[1])} <span class="uf">${l[2]}</span></h2>
-            <p class="f-res"><strong class="gde num">${nf3.format(l[4])}</strong> <span>${pos(l[5])} de ${nf0.format(total)} cidades; com a margem de erro, entre a ${pos(l[6])} e a ${pos(l[7])}</span></p>
+            <p class="f-res"><strong class="gde num">${notaIndice(l[4])}</strong> <span>${pos(l[5])} de ${nf0.format(total)} cidades; com a margem de erro, entre a ${pos(l[6])} e a ${pos(l[7])}</span></p>
           </div>
           <div class="f-links"><a href="${caminho(l)}/">Página da cidade</a><button type="button" class="fechar" data-fechar aria-label="Fechar a ficha">×</button></div>
         </div>
         <div class="f-corpo">
           <div>
             <h3 class="sub">As seis notas</h3>
-            <p class="menor">De 0 a 1. O traço é a cidade do meio do Brasil. Toque numa nota para ver os indicadores.</p>
+            <p class="menor">De 0 a 10. O traço é a cidade do meio do Brasil. Toque numa nota para ver os indicadores.</p>
             <div class="f-dims">${dims}</div>
             ${l[14] ? avisoRegiaoHtml(det) : ""}
           </div>

@@ -26,13 +26,18 @@ export interface Detalhe {
 
 const nf = (c: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
 export const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2), nf3 = nf(3);
+/** O site mostra as notas de 0 a 10, como na escola (decisão de 21/12/2026); a conta e os arquivos de dados ficam de
+ * 0 a 1. O índice leva duas casas (9,15) e a nota de cada parte, uma (7,4): a mesma precisão de antes. */
+export const ESCALA = 10;
+export const notaIndice = (v: number) => nf2.format(v * ESCALA);
+export const notaParte = (v: number) => nf1.format(v * ESCALA);
 export const posicao = (n: number) => `${nf0.format(n)}ª`;
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** "2022-2024" → "2022–2024" */
 export const jt = (j: string) => j.replace("-", "–");
 const COVID = ["2019-2021", "2020-2022", "2021-2023"];
 
-/** A nota de 0 a 1 de um indicador, entre o piso e a meta. */
+/** A nota de um indicador, entre o piso e a meta, de 0 a 1 (na tela, de 0 a 10). */
 export const notaIndicador = (i: Indicador, v: number) => Math.min(1, Math.max(0, (v - i.piso) / (i.meta - i.piso)));
 
 /** O valor com a unidade: "78,0 anos", "6,6 por 100 mil", "99%". */
@@ -46,9 +51,9 @@ export function valorIndicador(i: Indicador, v: number | null, comUnidade = true
   return `${n} <small>${i.unidade}</small>`;
 }
 
-/** A barra de 0 a 1, com o traço da cidade do meio do Brasil. */
+/** A barra da nota (v de 0 a 1), com o traço da cidade do meio do Brasil. */
 export function barraHtml(v: number, ref?: number) {
-  const traco = ref === undefined ? "" : `<span class="ref" style="left:${(ref * 100).toFixed(1)}%" title="cidade do meio: ${nf2.format(ref)}"></span>`;
+  const traco = ref === undefined ? "" : `<span class="ref" style="left:${(ref * 100).toFixed(1)}%" title="cidade do meio: ${notaParte(ref)}"></span>`;
   return `<span class="tr"><span class="b" style="width:${(v * 100).toFixed(1)}%"></span>${traco}</span>`;
 }
 
@@ -73,7 +78,7 @@ export function dimensoesHtml(o: {
       : dim.id === "renda" && o.det?.arranjo
         ? `<p class="nota-fd" data-dado>Emprego e salários medidos no arranjo populacional de ${esc(o.det.arranjo)}, que trabalha junto todo dia.</p>`
         : "";
-    return `<details class="fd"><summary><span class="no">${esc(dim.nome)}</span>${barraHtml(o.dims[i], o.medianas[i])}<strong class="num">${nf2.format(o.dims[i])}</strong></summary><ul class="ind">${linhas}</ul>${extra}</details>`;
+    return `<details class="fd"><summary><span class="no">${esc(dim.nome)}</span>${barraHtml(o.dims[i], o.medianas[i])}<strong class="num">${notaParte(o.dims[i])}</strong></summary><ul class="ind">${linhas}</ul>${extra}</details>`;
   }).join("");
 }
 
@@ -104,13 +109,13 @@ export function serieSvg(o: { nome: string; serie: (number | null)[]; mediana: (
   for (let i = 1; i < rotulos.length; i++) rotulos[i].ly = Math.max(rotulos[i].ly, rotulos[i - 1].ly + 14);
   const sobra = rotulos.length ? rotulos.at(-1)!.ly - (h - base) : 0;
   if (sobra > 0) for (const r of rotulos) r.ly -= sobra;
-  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.nome)}: ${o.serie.map((v, i) => `${jt(o.janelas[i])} ${v === null ? "sem dado" : nf3.format(v)}`).join("; ")}">
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.nome)}: ${o.serie.map((v, i) => `${jt(o.janelas[i])} ${v === null ? "sem dado" : notaIndice(v)}`).join("; ")}">
     ${covid.length ? `<rect class="covid" x="${x(covid[0]) - 12}" y="${topo - 4}" width="${x(covid.at(-1)!) - x(covid[0]) + 24}" height="${h - topo - base + 8}"/><text class="covid-t" x="${(x(covid[0]) + x(covid.at(-1)!)) / 2}" y="${topo + 8}" text-anchor="middle">covid</text>` : ""}
-    ${[lo, (lo + hi) / 2, hi].map((v) => `<line class="grade" x1="${esq}" x2="${w - dir}" y1="${y(v)}" y2="${y(v)}"/><text class="eixo" x="${esq - 6}" y="${y(v) + 4}" text-anchor="end">${nf2.format(v)}</text>`).join("")}
+    ${[lo, (lo + hi) / 2, hi].map((v) => `<line class="grade" x1="${esq}" x2="${w - dir}" y1="${y(v)}" y2="${y(v)}"/><text class="eixo" x="${esq - 6}" y="${y(v) + 4}" text-anchor="end">${notaParte(v)}</text>`).join("")}
     <polyline class="linha-br" points="${pts(o.mediana)}"/>
     ${par ? `<polyline class="linha-par" points="${pts(par)}"/>` : ""}
     <polyline class="linha" points="${pts(o.serie)}"/>
-    ${o.serie.map((v, i) => (v === null ? "" : `<circle class="ponto" cx="${x(i)}" cy="${y(v)}" r="4.5"><title>${jt(o.janelas[i])}: ${nf3.format(v)}</title></circle>`)).join("")}
+    ${o.serie.map((v, i) => (v === null ? "" : `<circle class="ponto" cx="${x(i)}" cy="${y(v)}" r="4.5"><title>${jt(o.janelas[i])}: ${notaIndice(v)}</title></circle>`)).join("")}
     ${o.janelas.map((j, i) => `<text class="eixo" x="${x(i)}" y="${h - 8}" text-anchor="middle">${j.slice(2, 4)}–${j.slice(7, 9)}</text>`).join("")}
     ${rotulos.map((r) => `<text class="${r.cls}" x="${x(r.u![0]) + 8}" y="${r.ly + 4}">${esc(r.txt)}</text>`).join("")}
   </svg>`;

@@ -191,7 +191,7 @@ Feitas em `prototipo/validar.py`; resultado na décima quarta rodada.
 
 1. **Nome: IBDM, Índice Brasileiro de Desenvolvimento Municipal.** Uma sigla no formato dos índices que o público
    já conhece (IDHM, IFDM), com "Brasileiro" como no nome do site. Nenhum outro índice usa a sigla ou o nome. Contra:
-   fica a uma letra do IFDM da Firjan, que também vai de 0 a 1; a página sempre diz o nome inteiro na primeira vez.
+   fica a uma letra do IFDM da Firjan; a página sempre diz o nome inteiro na primeira vez.
    O nome mora num lugar só (`site/src/lib/nome-indice.ts`); o endereço (`/onde-se-vive-melhor`) e os arquivos
    (`indice-cidades`) não levam o nome. Descartados: "Índice Viver" (provisório, não convenceu), "Índice de
    Desenvolvimento das Cidades" (confunde com o IDSC-BR), "Boa Vida" ("boa-vida" é quem vive sem trabalhar), IQVM
@@ -208,6 +208,10 @@ Feitas em `prototipo/validar.py`; resultado na décima quarta rodada.
 5. **Pesos iguais** entre as seis dimensões, como o IDH e o IPS. A vida longa já pesa muito (sem ela, a cidade anda
    292 posições na mediana) e, depois da troca da projeção do IBGE, é a dimensão com mais acaso. Com peso 1,5 a
    cidade andaria 109 posições; com peso 2, 200.
+6. **Na tela, de 0 a 10 (21 de dezembro).** O público entende a nota da escola melhor que a de 0 a 1, e a escala
+   também separa o IBDM do IDH. Só muda o que se mostra: a conta, os pisos e metas e os arquivos de dados
+   (`cidades.json`, `indice-cidades.json`) continuam de 0 a 1. O índice aparece com duas casas (9,15) e a nota de cada
+   parte com uma (7,4), a mesma precisão de antes (`site/src/lib/indice-ficha.ts`, `ESCALA`).
 
 ## O que o protótipo mostrou (dezembro de 2026)
 

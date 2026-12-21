@@ -154,6 +154,9 @@ fila_independente() {
   # projeto, o histórico das previsões e o que o Congresso mudou são anotados à mão em
   # pipeline/referencia/previsoes-orcamento-manual.json. Se o download falhar, usa a cópia de referência.
   pipe_ref "Previsões do orçamento" pipeline/referencia/previsoes-orcamento.json site/public/data/federal/previsoes-orcamento.json previsoes-orcamento
+  # O IBDM, índice de desenvolvimento das cidades (/onde-se-vive-melhor): o cálculo roda à mão, a partir de arquivos baixados à mão e em horas
+  # (docs/rodar-a-mao.md); aqui só confere pipeline/referencia/indice-cidades.json e o copia para o site.
+  pipe pode-falhar "IBDM" indice-cidades --sem-baixar
   # A carga tributária e as renúncias de imposto (/impostos/carga-e-renuncias): os números só existem em PDF (boletim
   # do Tesouro e anexo de renúncia de receita das diretrizes), então o arquivo é atualizado à mão. Aqui só confere e copia.
   pipe pode-falhar "Impostos e renúncias" impostos-renuncias --sem-baixar

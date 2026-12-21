@@ -1,0 +1,75 @@
+---
+/**
+ * Quem trabalha na prefeitura? O quadro de pessoal que os robôs da folha municipal contam no portal da prefeitura
+ * (`folha-municipal quadro`, lido por lib/indice-gestao.ts): de cada 100 pessoas, quantas são concursadas, quantas em
+ * cargo de comissão e quantas temporárias, e o que dá para dizer da folha. Fica fora da letra do índice de gestão, por
+ * enquanto. Só contagens: nenhum nome.
+ */
+import "../../styles/cartoes.css";
+import type { Cidade } from "../../lib/cidades";
+import { docGestao, gestaoDe, mesExtenso } from "../../lib/indice-gestao";
+
+interface Props { cidade: Cidade; cartao?: boolean }
+const { cidade } = Astro.props;
+const q = gestaoDe(Number(cidade.ibge)).det?.quadro ?? null;
+const nf = new Intl.NumberFormat("pt-BR");
+const ano = docGestao?.anoContas ?? 0;
+const medianaForaGo = docGestao?.resumo.quadro.comissao_mediana_fora_go ?? null;
+
+// [concursados, em cargo de comissão, dos quais concursados, temporários, CLT, outros]
+const FATIAS = [
+  { k: 0, rotulo: "concursados", frase: (n: number) => `${n} ${n === 1 ? "é concursada" : "são concursadas"}`, cor: "#191919", tx: "#ffffff" },
+  { k: 1, rotulo: "em cargo de comissão", frase: (n: number) => `${n} ${n === 1 ? "está" : "estão"} em cargo de comissão`, cor: "#a8461f", tx: "#ffffff" },
+  { k: 3, rotulo: "temporários", frase: (n: number) => `${n} ${n === 1 ? "é temporária" : "são temporárias"}`, cor: "#e8c9a0", tx: "#191919" },
+  { k: 4, rotulo: "contratados pela CLT", frase: (n: number) => `${n} ${n === 1 ? "foi contratada" : "foram contratadas"} pela CLT`, cor: "#c9c2b2", tx: "#191919" },
+  { k: 5, rotulo: "outros (cedidos, prestadores, sem vínculo claro)", frase: (n: number) => `${n} ${n === 1 ? "tem" : "têm"} outro vínculo`, cor: "#ece6d8", tx: "#191919" },
+];
+const fatias = q ? FATIAS.map((f) => ({ ...f, pct: Math.round((100 * q.vinculos[f.k]) / q.ativos) })).filter((f) => f.pct >= 1) : [];
+const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "");
+const fatos: string[] = [];
+if (q) {
+  if (q.parcial) fatos.push("A folha do portal parece incompleta: soma muito menos que o gasto com pessoal que a prefeitura declarou, ou veio com o valor zerado. Por isso não dizemos aqui quanto ela soma.");
+  else if (q.folha !== null) fatos.push(`A folha do portal, vezes 13, soma R$\u00a0${Math.round(q.folha * 100)} de cada R$\u00a0100 que a prefeitura declarou gastar com pessoal em ${ano}. O gasto declarado soma também a Câmara, as autarquias e a contribuição da prefeitura à previdência, que a folha do portal não traz: por isso a folha completa dá menos que R$\u00a0100.`);
+  if (q.vinculos[2] > 0) fatos.push(`Dos ${nf.format(q.vinculos[1])} em cargo de comissão, ${nf.format(q.vinculos[2])} são concursados.`);
+  if (q.acima_prefeito === 0) fatos.push("Ninguém ganhou mais que o prefeito no mês.");
+  else if (q.acima_prefeito) fatos.push(`${nf.format(q.acima_prefeito)} ${q.acima_prefeito === 1 ? "pessoa ganhou" : "pessoas ganharam"} mais que o prefeito no mês. O valor bruto soma férias e outras verbas que não contam para o teto.`);
+  if (q.admitidos !== null) fatos.push(`${q.admitidos} de cada 100 entraram nos últimos 12 meses.`);
+}
+---
+
+{q && (
+  <section class="cc qp">
+    <h2>Quem trabalha na prefeitura?</h2>
+    <span class="qp-fora">Fora da letra, por enquanto</span>
+    <p class="cc-resp">
+      De cada 100 pessoas que trabalham na prefeitura, {juntar(fatias.map((f) => f.frase(f.pct)))}. São{" "}
+      <strong>{nf.format(q.ativos)} servidores</strong> na folha de {mesExtenso(q.mes)}.
+    </p>
+    <div class="cc-seg alta" role="img" aria-label={fatias.map((f) => `${f.pct} ${f.rotulo}`).join(", ")}>
+      {fatias.map((f) => <span style={`flex:${f.pct};background:${f.cor};color:${f.tx}`}>{f.pct >= 6 ? f.pct : ""}</span>)}
+    </div>
+    <div class="cc-leg">{fatias.map((f) => <span><i style={`background:${f.cor}`} />{f.rotulo}</span>)}</div>
+    {fatos.length > 0 && <ul class="cc-ls qp-fatos">{fatos.map((t) => <li>{t}</li>)}</ul>}
+    <div class="qp-vozes">
+      <p><b>A lei diz</b>Cargo em comissão é só para direção, chefia e assessoramento (Constituição, art. 37, V). O resto entra por concurso; o temporário é para necessidade passageira (art. 37, IX).</p>
+      {medianaForaGo !== null && <p><b>Os dados mostram</b>Na prefeitura do meio, fora de Goiás, {medianaForaGo} de cada 100 servidores estão em cargo de comissão.</p>}
+    </div>
+    <p class="menor">
+      Um programa nosso lê a folha do mês no portal da prefeitura e conta as pessoas pelo vínculo que o portal mostra.
+      Concursado é o servidor efetivo; em cargo de comissão está quem foi nomeado sem concurso e o concursado que ocupa
+      um cargo de chefia; temporário é o contratado por prazo determinado. Não entram aposentados, pensionistas,
+      estagiários, o prefeito, o vice e os conselheiros tutelares. Só contagens: nenhum nome sai desta página.{" "}
+      <a href="/indice-de-gestao#quem-trabalha">As outras prefeituras</a>
+    </p>
+  </section>
+)}
+
+<style>
+  .qp-fora { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border: 1px solid #8a8476; color: #3d3a33; }
+  .cc-seg > span { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .qp-fatos > li { display: block; line-height: 1.5; }
+  .qp-vozes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+  .qp-vozes p { border-top: 2px solid var(--tinta); padding-top: 6px; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .qp-vozes b { display: block; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta); }
+  @media (max-width: 760px) { .qp-vozes { grid-template-columns: minmax(0, 1fr); } }
+</style>

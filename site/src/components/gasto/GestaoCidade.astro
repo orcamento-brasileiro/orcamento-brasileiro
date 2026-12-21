@@ -1,0 +1,257 @@
+---
+/**
+ * A prefeitura cuida bem do dinheiro e cumpre o que a lei manda? O índice de gestão de uma prefeitura
+ * (lib/indice-gestao.ts; mock aprovado em 21/12/2026, Claude Design SLDHw5nBaoT6wDfK546WZ4): a letra e a posição entre
+ * todas as prefeituras com letra, o motivo do "−", as três partes em números, as contas em reais de cada R$ 100 e as
+ * regras da lei, cada uma com quem disse o número. O portal tem cartão próprio (#transparencia); aqui só a nota dele.
+ */
+import "../../styles/cartoes.css";
+import type { Cidade } from "../../lib/cidades";
+import { docGestao, estiloGestao, gestaoDe, mesExtenso, MENOS } from "../../lib/indice-gestao";
+
+interface Props { cidade: Cidade; cartao?: boolean }
+const { cidade } = Astro.props;
+const { linha, det } = gestaoDe(Number(cidade.ibge));
+const doc = docGestao;
+const nf = new Intl.NumberFormat("pt-BR");
+const ano = doc?.anoContas ?? 0;
+const total = doc?.resumo.com_letra ?? 0;
+
+/** R$ de cada R$ 100: inteiro de 10 para cima, com centavos abaixo ("R$ 106", "R$ 6,40"). */
+const reais = (v: number) => `R$\u00a0${Math.abs(v) >= 10 ? nf.format(Math.round(v)) : Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct1 = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+
+const letra = linha?.[4] ?? "";
+const menos = letra.endsWith(MENOS);
+const MOTIVO: Record<string, string> = {
+  pessoal: `o gasto com pessoal passou do limite da lei em ${ano}`,
+  educacao: `a prefeitura aplicou menos que o mínimo em educação em ${ano}`,
+  saude: `a prefeitura aplicou menos que o mínimo em saúde em ${ano}`,
+  dca: `a prefeitura não entregou as contas de ${ano}`,
+};
+const BARREIRA: Record<string, string> = {
+  cpf: "pede o CPF de quem consulta", login: "pede login", captcha: "pede captcha", "anti-robo": "bloqueia programas",
+  token: "pede chave de acesso", robots: "proíbe a leitura por programas",
+};
+const motivos = [
+  ...(det?.descumpriu ?? []).map((d) => MOTIVO[d]).filter(Boolean),
+  ...(det?.barreiras.length ? [`o portal ${det.barreiras.map((b) => BARREIRA[b] ?? b).join(" e ")}`] : []),
+];
+const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "");
+
+// Sem letra: qual parte falta.
+const faltaContas = det?.marca === "contas-nao-entregues" ? `A prefeitura não entregou ao Tesouro as contas de ${ano}.`
+  : det?.marca === "contas-inconsistentes" ? `As contas de ${ano} que a prefeitura entregou ao Tesouro não fecham: a receita ou o gasto com pessoal vieram fora do possível.`
+  : det?.marca === "sem-contas" ? `Não achamos as contas de ${ano} da prefeitura no Tesouro.` : "";
+const faltaPortal = linha && linha[8] === null
+  ? `Ainda não há nota do portal${det?.portal?.[3] ? ` (${det.portal[3].toLowerCase()})` : ""}.` : "";
+
+// Os quatro números do topo: contas, regras, portal e planejamento (em breve).
+const resumo: [string, string, number | null][] = [
+  ["#gestao-contas", "Sobra dinheiro depois das contas do mês?", linha?.[6] ?? null],
+  ["#gestao-regras", "Cumpre as regras da lei?", linha?.[7] ?? null],
+  ["#transparencia", "O portal mostra os dados?", linha?.[8] ?? null],
+];
+
+// As contas, em reais de cada R$ 100.
+const k = det?.contas;
+const notas = det?.notasContas ?? [];
+const contas = k ? [
+  { rotulo: "Gasto do dia a dia", valor: k[0] === null ? "sem os três anos" : `${reais(k[0])} de cada R$\u00a0100`, meta: "até R$\u00a085", nota: notas[0] },
+  { rotulo: "Salários", valor: k[1] === null ? "—" : `${reais(k[1])} de cada R$\u00a0100`, meta: "até R$\u00a045", nota: notas[1] },
+  { rotulo: "Obras e equipamentos", valor: k[2] === null ? "sem os três anos" : `${reais(k[2])} de cada R$\u00a0100`, meta: "R$\u00a012", nota: notas[2] },
+  { rotulo: "Dinheiro livre no caixa no fim do ano", valor: k[3] === null ? "—" : k[3] < 0 ? `faltavam ${reais(k[3])} de cada R$\u00a0100` : `${reais(k[3])} de cada R$\u00a0100`, meta: "R$\u00a010", nota: notas[3] },
+  { rotulo: "Dívida", valor: k[4] === null ? "—" : `${reais(k[4])} para cada R$\u00a0100 de receita`, meta: "até R$\u00a030", nota: notas[4] },
+] : [];
+const fraseContas = k && k[0] !== null && k[2] !== null && k[3] !== null
+  ? `De cada R$\u00a0100 que entraram de ${ano - 2} a ${ano}, a prefeitura gastou ${reais(k[0])} no dia a dia: salários, juros e as contas da casa. Para obras foram ${reais(k[2])}, e no fim de ${ano} o caixa livre ${k[3] < 0 ? `estava no vermelho: faltavam ${reais(k[3])} para pagar o que já devia` : `era de ${reais(k[3])}`}.`
+  : "";
+
+// As regras da lei: [regra, o que a lei diz, quem disse o número, o número, situação]
+type Situacao = "ok" | "nao" | "parte" | "na" | "neutro";
+const g = det?.regras;
+const ROTULO_SIT: Record<Situacao, string> = { ok: "Cumpriu", nao: "Não cumpriu", parte: "Em parte", na: "Não se aplica", neutro: "" };
+function relatorios(rreo: number | null, rgf: number | null): [string, Situacao] {
+  const partes: string[] = [];
+  if (rreo !== null) partes.push(`${Math.round(rreo * 6)} de 6 bimestrais`);
+  if (rgf !== null) {
+    const em3 = rgf * 3, em2 = rgf * 2;
+    partes.push(Math.abs(em3 - Math.round(em3)) < 0.01 && rgf > 0 && rgf < 1 ? `${Math.round(em3)} de 3 do pessoal e da dívida`
+      : Math.abs(em2 - Math.round(em2)) < 0.01 && rgf > 0 && rgf < 1 ? `${Math.round(em2)} de 2 do pessoal e da dívida`
+      : rgf >= 1 ? "todos os do pessoal e da dívida" : "nenhum do pessoal e da dívida");
+  }
+  const vs = [rreo, rgf].filter((v): v is number => v !== null);
+  const sit: Situacao = !vs.length ? "neutro" : vs.every((v) => v >= 1) ? "ok" : vs.every((v) => v <= 0) ? "nao" : "parte";
+  return [partes.length ? `No prazo: ${partes.join(" e ")}` : "sem dado", sit];
+}
+const regras: { regra: string; lei: string; quem: string; valor: string; sit: Situacao }[] = g ? [
+  { regra: "Educação", lei: "Pelo menos 25% dos impostos (Constituição, art. 212)", quem: "A prefeitura declarou",
+    valor: g[0] === null ? "não declarou" : pct1(g[0]), sit: g[0] === null ? "neutro" : g[0] >= 25 ? "ok" : "nao" },
+  { regra: "Saúde", lei: "Pelo menos 15% (Lei Complementar 141)", quem: "A prefeitura declarou",
+    valor: g[1] === null ? "não declarou" : pct1(g[1]), sit: g[1] === null ? "neutro" : g[1] >= 15 ? "ok" : "nao" },
+  { regra: "Salários", lei: "Até 54% da receita (Lei de Responsabilidade Fiscal, art. 20)", quem: "A prefeitura declarou",
+    valor: g[2] === null ? "não declarou" : pct1(g[2]), sit: g[2] === null ? "neutro" : g[2] <= 54 ? "ok" : "nao" },
+  { regra: "Contas do ano", lei: "Entregar ao Tesouro até 30 de abril (LRF, art. 51)", quem: "O Tesouro registra",
+    valor: g[4] === "nao-entregue" ? "Não entregou" : g[4] === "inconsistente" ? "Entregou, mas não fecham" : g[6] === 0 ? "Entregou fora do prazo" : g[6] === 1 ? "Entregou no prazo" : "Entregou",
+    sit: g[4] === "nao-entregue" ? "nao" : g[4] === "inconsistente" || g[6] === 0 ? "parte" : "ok" },
+  { regra: "Relatórios no prazo", lei: "Os relatórios bimestrais e os do pessoal e da dívida, cada um no seu prazo (LRF, arts. 52 a 55)", quem: "O Tesouro conferiu",
+    valor: relatorios(g[5], g[7])[0], sit: relatorios(g[5], g[7])[1] },
+  g[3] === "inss"
+    ? { regra: "Previdência dos servidores", lei: "O fundo de aposentadoria dos servidores, onde a prefeitura tem um, precisa se pagar a longo prazo (Lei 9.717/1998)", quem: "A prefeitura",
+        valor: "Não tem fundo próprio: os servidores se aposentam pelo INSS", sit: "na" }
+    : { regra: "Previdência dos servidores", lei: "O fundo de aposentadoria dos servidores precisa se pagar a longo prazo (Lei 9.717/1998). O ministério dá nota de A a D", quem: "O ministério avaliou",
+        valor: `Nota ${g[3]}`, sit: "neutro" },
+] : [];
+const acertos = g?.[8] ?? null;
+const desc = doc?.resumo.descumpriu ?? {};
+const portal = det?.portal;
+---
+
+{linha && det && doc && (
+  <section class="cc ig">
+    <h2>A prefeitura cuida bem do dinheiro e cumpre o que a lei manda?</h2>
+    <div class="ig-topo">
+      <span class:list={["ig-letra", menos && "com-menos"]} style={estiloGestao(letra)} aria-label={letra ? `Letra ${letra.replace(MENOS, " menos")}` : "Sem letra"}>{letra || "—"}</span>
+      <div>
+        {letra ? (
+          <p class="cc-resp"><strong>{cidade.nome}</strong> fica com <strong>{letra}</strong>: {nf.format(linha[5]!)}ª de {nf.format(total)} prefeituras.</p>
+        ) : (
+          <p class="cc-resp"><strong>{cidade.nome}</strong> ainda está sem letra. {faltaContas || faltaPortal}</p>
+        )}
+        {letra && (menos
+          ? <p class="ig-motivo">O sinal de menos é porque {juntar(motivos)}.</p>
+          : <p class="cc-mi">Nenhuma regra da lei descumprida e nenhuma barreira no portal.</p>)}
+        <p class="ig-data">Contas de {ano} · regras de {ano} · portal lido em {mesExtenso(doc.mesPortal)}</p>
+      </div>
+    </div>
+
+    <div class="ig-resumo">
+      {resumo.map(([href, pergunta, v]) => (
+        <a href={href}>
+          <span>{pergunta}</span>
+          <strong>{v === null ? "—" : v}<small>{v === null ? " sem nota" : " de 100"}</small></strong>
+          <i style={`--v:${v ?? 0}%`} />
+        </a>
+      ))}
+      <div class="breve">
+        <span>Faz o que planejou?</span>
+        <strong>—<small> em breve</small></strong>
+        <i style="--v:0%" />
+      </div>
+    </div>
+
+    {contas.length > 0 && (
+      <div class="ig-parte" id="gestao-contas">
+        <h2>Sobra dinheiro depois das contas do mês?</h2>
+        {fraseContas && <p class="cc-mi ig-frase">{fraseContas}</p>}
+        <ul class="ig-linhas">
+          {contas.map((c) => (
+            <li>
+              <div><strong>{c.rotulo}</strong><small>{c.valor} · meta: {c.meta}</small></div>
+              <div class="ig-nota"><small>{c.nota === null || c.nota === undefined ? "sem nota" : `nota ${c.nota} de 100`}</small><i style={`--v:${c.nota ?? 0}%`} /></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {regras.length > 0 && (
+      <div class="ig-parte" id="gestao-regras">
+        <h2>Cumpre as regras da lei?</h2>
+        <ul class="ig-linhas ig-regras">
+          {regras.map((r) => (
+            <li>
+              <div>
+                <strong>{r.regra}</strong>
+                <small><b>A lei diz</b> {r.lei}</small>
+              </div>
+              <div class="ig-valor"><small><b>{r.quem}</b></small><span>{r.valor}</span></div>
+              {r.sit !== "neutro" ? <span class:list={["ig-sit", r.sit]}>{ROTULO_SIT[r.sit]}</span> : <span />}
+            </li>
+          ))}
+        </ul>
+        {acertos !== null && (
+          <p class="cc-mi">O Tesouro também confere se os números das contas batem entre um relatório e outro: {Math.round(acertos * 100)} de cada 100 conferências deram certo. Entra na nota.</p>
+        )}
+        <div class="ig-vozes">
+          <p><b>Os dados mostram</b>Em {ano}, {nf.format(desc.pessoal ?? 0)} das {nf.format(total)} prefeituras com letra declararam gasto com pessoal acima do limite; {nf.format(desc.educacao ?? 0)}, menos que o mínimo em educação; {nf.format(desc.saude ?? 0)}, menos que o mínimo em saúde.</p>
+          <p><b>De onde vem</b>São os números que a prefeitura declarou ao Tesouro. O Tribunal de Contas do estado pode ter feito a conta de outro jeito.</p>
+        </div>
+      </div>
+    )}
+
+    {portal && (
+      <div class="ig-parte">
+        <h2>O portal mostra os dados?</h2>
+        <p class="cc-mi">
+          {linha[8] !== null ? <>Nota <strong>{linha[8]} de 100</strong> no índice de transparência verificada, a nota da Prefeitura.</> : <>Sem nota do portal{portal[3] ? `: ${portal[3].toLowerCase()}` : ""}. Sem ela, a prefeitura fica sem letra.</>}
+          {det.barreiras.length > 0 && <> O portal {det.barreiras.map((b) => BARREIRA[b] ?? b).join(" e ")}, e isso põe o sinal de menos.</>}
+          {" "}<a href="#transparencia">As quatro perguntas sobre o portal</a>
+        </p>
+      </div>
+    )}
+
+    <p class="menor">
+      Cada parte vira uma nota de 0 a 100, com metas fixas tiradas da lei. A letra junta as três partes com uma média
+      que deixa uma parte muito ruim puxar para baixo: conta boa não esconde regra descumprida. A de 90 a 100, B de 75 a
+      89, C de 50 a 74, D abaixo. Descumprir uma regra da lei ou pôr barreira no portal põe o sinal de menos. A letra só
+      sai com as três partes medidas. As contas são as da prefeitura, da Câmara, das autarquias e do fundo de
+      previdência juntos, como a prefeitura entrega ao Tesouro; o gasto do dia a dia e as obras somam {ano - 2} a {ano},
+      porque a obra sobe no ano da eleição. A receita é a corrente, sem o que vai para o FUNDEB.{" "}
+      <a href="/indice-de-gestao">As outras prefeituras e o método</a>
+    </p>
+    <p class="fonte">Fonte: Declaração de Contas Anuais, relatórios fiscais e Ranking da qualidade da informação contábil e fiscal (Tesouro Nacional, Siconfi); Índice de Situação Previdenciária (Ministério da Previdência); índice de transparência verificada (Orçamento Brasileiro).</p>
+  </section>
+)}
+
+<style>
+  .ig { gap: 18px; }
+  .ig h2 { margin: 6px 0 0; font-family: var(--serifa); }
+  .ig-topo { display: flex; gap: 16px; align-items: center; }
+  .ig-letra {
+    flex: none; width: 72px; height: 72px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--cor); color: var(--tx); font-family: var(--serifa); font-size: 36px; font-weight: 700;
+  }
+  .ig-letra.com-menos { box-shadow: inset 0 0 0 4px #a8461f; }
+  .ig-topo > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .ig-motivo { font-size: 15px; line-height: 1.5; color: #a8461f; }
+  .ig-data { font-size: 13px; color: var(--texto-3); }
+
+  .ig-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .ig-resumo > * {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 14px;
+    background: #ffffff; border: 1px solid var(--regra-leve); color: var(--tinta); text-decoration: none; min-width: 0;
+  }
+  .ig-resumo span { font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .ig-resumo strong { font-family: var(--serifa); font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ig-resumo small { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--texto-2); }
+  .ig-resumo i, .ig-nota i { display: block; height: 6px; background: linear-gradient(90deg, var(--tinta) var(--v), #ece6d8 var(--v)); }
+
+  .ig-parte { display: flex; flex-direction: column; gap: 10px; }
+  .ig-frase { max-width: 720px; font-size: 15.5px !important; color: var(--tinta) !important; }
+  .ig-linhas { list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid var(--regra-leve); }
+  .ig-linhas > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 200px); gap: 6px 20px; align-items: center; padding: 10px 14px; }
+  .ig-linhas > li + li { border-top: 1px solid var(--regra-leve); }
+  .ig-linhas li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ig-linhas strong { font-size: 15px; }
+  .ig-linhas small { font-size: 13.5px; line-height: 1.45; color: var(--texto-2); }
+  .ig-linhas b { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta); }
+  .ig-nota { gap: 4px !important; }
+  .ig-regras > li { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 150px; }
+  .ig-valor span { font-family: var(--serifa); font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .ig-sit { justify-self: start; font-size: 13px; font-weight: 700; padding: 3px 9px; border: 1px solid #c9c2b2; color: #4a463e; background: #ffffff; white-space: nowrap; }
+  .ig-sit.ok { color: #0a4a29; border-color: #0a4a29; }
+  .ig-sit.nao { background: #a8461f; border-color: #a8461f; color: #ffffff; }
+  .ig-sit.parte { background: #ece6d8; border-color: #ece6d8; color: #3d3a33; }
+  .ig-vozes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+  .ig-vozes p { border-top: 2px solid var(--tinta); padding-top: 6px; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .ig-vozes b { display: block; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta); }
+
+  @media (max-width: 760px) {
+    .ig-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ig-linhas > li, .ig-regras > li { grid-template-columns: minmax(0, 1fr); }
+    .ig-vozes { grid-template-columns: minmax(0, 1fr); }
+    .ig-letra { width: 60px; height: 60px; font-size: 30px; }
+    .ig-topo { align-items: flex-start; }
+  }
+</style>

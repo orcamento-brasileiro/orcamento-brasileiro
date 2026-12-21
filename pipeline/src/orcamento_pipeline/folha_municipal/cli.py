@@ -9,7 +9,7 @@ from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
-from . import comum, elotech_servidores, estados, indice_site, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, marcas, notas, pendentes, publicar, robos
+from . import comum, elotech_servidores, estados, indice_site, ipm_brightdata, ipm_cadastro, ipm_exportacao, ipm_folha_aberta, ipm_salario_base, mapa, marcas, notas, pendentes, publicar, quadro, robos
 from .comum import (CAMPOS_ESTADO, ORGAOS, SemConsulta, chave_orgao, estado_do_robo, gravar_csv, juntar_politicos,
                     ler_csv, ler_estado)
 
@@ -204,6 +204,20 @@ def main() -> None:
     sub.add_parser("notas-estados", help="notas do Governo e da Assembleia de cada estado (portais-estados.csv)")
     rv = sub.add_parser("revisitar-fora-do-ar", help="abre de novo os sites que não responderam e grava a tentativa")
     rv.add_argument("--paralelo", type=int, default=4)
+    qd = sub.add_parser("quadro", help="quantos servidores em cada vínculo, a soma da folha e mais (só contagens)")
+    qd.add_argument("--robo", required=True, choices=quadro.ROBOS)
+    qd.add_argument("--uf", nargs="*")
+    qd.add_argument("--municipio", nargs="*", help="só estes municípios (nome como no orgaos.csv)")
+    qd.add_argument("--orgao", nargs="*", choices=["prefeitura", "camara"])
+    qd.add_argument("--limite", type=int)
+    qd.add_argument("--sortear", action="store_true", help="embaralha os órgãos antes do --limite (amostra)")
+    qd.add_argument("--paralelo", type=int, help="órgãos ao mesmo tempo (3; na Núcleo Gov, 1)")
+    qd.add_argument("--refazer", action="store_true", help="só os órgãos que ainda não estão 'contado' no quadro")
+    qd.add_argument("--sem-guardar", action="store_true",
+                    help="só conta; não grava a folha com nome em data/folha-municipal/servidores-mensal")
+    ps = sub.add_parser("publicar-servidores", help="confere CPF na folha guardada pelo quadro e, com --enviar, "
+                        "envia ao bucket público")
+    ps.add_argument("--enviar", action="store_true", help="sem isto, só confere")
     pb = sub.add_parser("publicar", help="envia ao bucket público numa pasta nova e grava espelho.json")
     pb.add_argument("--sem-enviar", action="store_true", help="só monta os arquivos e o espelho.json, sem enviar")
     a = p.parse_args()
@@ -243,6 +257,11 @@ def main() -> None:
         indice_site.main()
     elif a.cmd == "notas-estados":
         estados.main()
+    elif a.cmd == "quadro":
+        quadro.main(a.robo, ufs, set(a.municipio) if a.municipio else None, set(a.orgao) if a.orgao else None,
+                    a.limite, a.sortear, a.paralelo, a.refazer, not a.sem_guardar)
+    elif a.cmd == "publicar-servidores":
+        quadro.publicar_servidores(a.enviar)
     elif a.cmd == "revisitar-fora-do-ar":
         marcas.revisitar_fora_do_ar(a.paralelo)
     else:

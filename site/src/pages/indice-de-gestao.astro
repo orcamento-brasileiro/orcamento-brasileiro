@@ -1,0 +1,503 @@
+---
+/**
+ * Índice de gestão municipal: a prefeitura cuida bem do dinheiro e cumpre o que a lei manda? Uma letra de A a D por
+ * prefeitura, das contas do ano, das regras da lei e do portal, com o "−" para quem descumpre uma regra ou põe barreira
+ * (docs/indice-gestao/metodologia.md; mock aprovado em 21/12/2026, Claude Design SLDHw5nBaoT6wDfK546WZ4).
+ * Dados: `uv run indice-gestao site` (lib/indice-gestao.ts). O resumo e as capitais vêm no build; o mapa das
+ * prefeituras (d3 do CDN e a malha de /data/mapa, a mesma do /mapa/ e de /transparencia-verificada) e a busca usam a
+ * lista das prefeituras (indice-gestao.json), baixada uma vez no navegador.
+ */
+import Base from "../layouts/Base.astro";
+import { NOMES_UF, slug } from "../lib/cidades";
+import { CAPITAIS, docGestao as doc, estiloGestao, LETRAS, letraDoIndice, mesExtenso, type LinhaGestao } from "../lib/indice-gestao";
+
+const nf = new Intl.NumberFormat("pt-BR");
+const n = (v: number | null | undefined) => nf.format(v ?? 0);
+const r = doc?.resumo;
+const total = r?.com_letra ?? 0;
+const letraPais = letraDoIndice(r?.indice ?? null);
+const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/blob/main";
+const descricao = "Uma letra de A a D para cada prefeitura: se as contas fecham, se cumpre o que a lei manda e se o portal mostra os dados. Com o sinal de menos para quem descumpre a lei ou põe barreira.";
+
+const UFS = Object.keys(NOMES_UF).filter((u) => u !== "DF").sort();
+const brasil = r ? { n: total, indice: r.indice, partes: medianasPais() } : null;
+function medianasPais(): [number | null, number | null, number | null] {
+  if (!doc) return [null, null, null];
+  const lista = doc.lista;
+  const med = (k: number) => {
+    const v = lista.filter((l) => l[3] !== null).map((l) => l[k] as number).sort((a, b) => a - b);
+    return v.length ? v[Math.floor(v.length / 2)] : null;
+  };
+  return [med(6), med(7), med(8)];
+}
+
+// As capitais, antes da busca, na ordem do índice.
+const capitais = (doc?.lista ?? []).filter((l) => CAPITAIS.includes(l[0])).sort((a, b) => (a[5] ?? 1e9) - (b[5] ?? 1e9));
+const paginaCidade = (l: LinhaGestao) => `/cidades/${l[2].toLowerCase()}/${slug(l[1])}/prefeitura/#gestao`;
+const semLetra = (l: LinhaGestao) => (l[6] === null ? "sem letra: as contas do ano não foram entregues ou não fecham" : l[8] === null ? "sem letra: ainda sem a nota do portal" : "sem letra");
+
+const PARTES = [
+  ["na", "Sobra dinheiro depois das contas do mês?", "Se a prefeitura recebe R$ 100, quanto vai para salários, quanto sobra para obras e quanto fica no caixa para pagar o que já deve.", `Contas de ${doc?.anoContas ?? ""}: gasto do dia a dia, salários, obras, caixa livre e dívida. Obras e gasto do dia a dia somam três anos.`],
+  ["na", "Cumpre as regras da lei?", "A lei manda pôr pelo menos R$ 25 de cada R$ 100 de impostos na educação e R$ 15 na saúde, não passar do limite de salários e entregar as contas no prazo.", "Mínimos de educação e saúde, limite de pessoal, contas e relatórios no prazo, previdência. Não cumprir põe o −."],
+  ["na", "O portal mostra os dados?", "A nota do índice de transparência verificada: o portal entrega a folha todo mês, em dia, para baixar e completa? Barreira no portal põe o −.", "A Prefeitura, sem a Câmara. Medido todo mês desde dezembro de 2026."],
+  ["breve", "Faz o que planejou?", "Se a lei do orçamento previu R$ 100 de receita, quanto entrou? Das obras previstas, quantas saíram do papel? Quanto da conta ficou para o ano seguinte?", "Falta baixar o orçamento de cada ano."],
+  ["lado", "Os serviços da prefeitura vão bem?", "Creche, os primeiros anos da escola, posto de saúde e Cadastro Único: o que só a prefeitura faz.", "Vai ao lado da letra, não dentro, até termos todos os dados."],
+] as const;
+const ROTULO_PARTE = { na: "Na letra", breve: "Em breve", lado: "Ao lado da letra" };
+const q = r?.quadro;
+---
+<Base title="Índice de gestão municipal · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap">
+    <section class="topo">
+      <span class="sobretitulo verde">Índice de gestão municipal</span>
+      <h1>A prefeitura cuida bem do dinheiro e cumpre o que a lei manda?</h1>
+      <p>
+        Uma letra de A a D para cada prefeitura, feita com o que ela mesma declarou ao Tesouro e com o que o portal dela
+        mostra. Não conta se a cidade é rica ou grande. Conta o que a prefeitura faz com o dinheiro que tem.
+      </p>
+      {doc && <p class="menor">Contas de {doc.anoContas} · regras de {doc.anoContas} · portais lidos em {mesExtenso(doc.mesPortal)}</p>}
+    </section>
+
+    {!doc && <p>Os dados desta página ainda não foram gerados.</p>}
+
+    {doc && r && (
+      <>
+        <section class="numeros" aria-label="O país em três números">
+          <div>
+            <span class="selo grande" style={estiloGestao(letraPais)}>{letraPais || "—"}</span>
+            <span>a letra da prefeitura do meio do país, entre as {n(total)} com as três partes medidas</span>
+          </div>
+          <div>
+            <span class="grande-n menos-n">{n(r.menos)}</span>
+            <span>levam o sinal de menos: {n(r.menos_regra)} por uma regra da lei não cumprida em {doc.anoContas} e {n(r.menos_barreira)} por barreira no portal (algumas pelas duas coisas)</span>
+          </div>
+          <div>
+            <span class="grande-n">{n(r.gastou_mais)}</span>
+            <span>gastaram no dia a dia mais do que entrou: de cada R$&nbsp;100, mais de R$&nbsp;100 em salários, juros e contas da casa ({doc.anoContas - 2} a {doc.anoContas} somados)</span>
+          </div>
+        </section>
+
+        <section class="bloco" id="mapa">
+          <h2>Como vão as prefeituras do Brasil?</h2>
+          <p>Cada cidade tem a cor da letra da prefeitura; o contorno vermelho é o sinal de menos. Toque numa cidade. Para aproximar, use o + ou dois dedos.</p>
+          <div class="mapa-e-ficha">
+            <div class="mapa-col">
+              <div class="palco">
+                <svg id="ig-mapa" role="img" aria-label="Mapa das prefeituras pela letra do índice de gestão"></svg>
+                <p class="carregando" id="ig-mapa-carregando">Carregando o mapa…</p>
+                <div class="zoom" role="group" aria-label="Zoom do mapa">
+                  <button type="button" id="ig-mais-zoom" aria-label="Aproximar">+</button>
+                  <button type="button" id="ig-menos-zoom" aria-label="Afastar">−</button>
+                  <button type="button" id="ig-brasil" class="brasil-todo">Brasil</button>
+                </div>
+              </div>
+              <ul class="legenda">
+                {LETRAS.map((f) => <li><span class="amostra" style={estiloGestao(f.l)}>{f.l}</span>{f.de ? `${f.de}+` : "abaixo"}</li>)}
+                <li><span class="amostra" style={estiloGestao("")} />sem letra</li>
+                <li class="leg-menos"><span class="amostra contorno" />sinal de menos</li>
+              </ul>
+            </div>
+            <div class="ficha" id="ig-ficha" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="bloco" id="prefeituras">
+          <h2>Procure uma prefeitura</h2>
+          <div class="filtros">
+            <label class="campo">Nome da cidade
+              <input id="ig-busca" type="search" placeholder="Digite o nome" autocomplete="off" />
+            </label>
+            <label class="campo uf">Estado
+              <select id="ig-uf"><option value="">Todos</option>{UFS.map((u) => <option value={u}>{u}</option>)}</select>
+            </label>
+          </div>
+          <p class="contagem" id="ig-contagem" aria-live="polite">As capitais. A posição é entre as {n(total)} prefeituras com letra.</p>
+          <ol class="lista" id="ig-lista">
+            {capitais.map((l) => (
+              <li>
+                <span class:list={["selo", l[4].endsWith("−") && "com-menos"]} style={estiloGestao(l[4])}>{l[4] || "—"}</span>
+                <a href={paginaCidade(l)}>{l[1]} <span class="uf">({l[2]})</span></a>
+                <span class="pos">{l[5] ? `${n(l[5])}ª de ${n(total)}` : semLetra(l)}</span>
+              </li>
+            ))}
+          </ol>
+          <button type="button" class="botao mais" id="ig-mais" hidden>Mostrar mais</button>
+        </section>
+
+        <section class="bloco" id="partes">
+          <h2>O que entra na letra?</h2>
+          <div class="partes">
+            {PARTES.map(([s, pergunta, dinheiro, mede]) => (
+              <div class:list={["parte", s]}>
+                <span class="chip">{ROTULO_PARTE[s]}</span>
+                <h3>{pergunta}</h3>
+                <p>{dinheiro}</p>
+                <p class="menor">{mede}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {q && q.prefeituras > 0 && (
+          <section class="bloco" id="quem-trabalha">
+            <h2>Quem trabalha nas prefeituras?</h2>
+            <p>
+              Lemos a folha inteira de {n(q.prefeituras)} prefeituras no portal de cada uma: {n(q.pessoas)} pessoas
+              trabalhando, sem contar aposentados, estagiários e eleitos. Por enquanto fica fora da letra: mostramos o
+              que os dados mostram.
+            </p>
+            <div class="numeros quatro">
+              {q.comissao_mediana_fora_go !== null && <div><span class="grande-n">{q.comissao_mediana_fora_go}</span><span>de cada 100 servidores em cargo de comissão na prefeitura do meio, fora de Goiás</span></div>}
+              <div><span class="grande-n">{n(q.comissao_acima_30)}</span><span>com mais de 30 de cada 100 em cargo de comissão; {n(q.comissao_acima_30_go)} delas em Goiás</span></div>
+              <div><span class="grande-n">{n(q.temporarios_acima_50)}</span><span>em que mais da metade dos servidores é temporária</span></div>
+              <div><span class="grande-n">{n(q.parcial)}</span><span>publicam uma folha muito menor que o gasto declarado, ou com o valor zerado</span></div>
+            </div>
+            <div class="vozes">
+              <p><strong>A lei diz</strong>Cargo em comissão é só para direção, chefia e assessoramento (Constituição, art. 37, V). O resto entra por concurso.</p>
+              <p><strong>Os dados mostram</strong>Quantos estão em cada vínculo, quanto a folha soma e se ela bate com o que a prefeitura declarou ao Tesouro. Sem nome de ninguém na página.</p>
+            </div>
+          </section>
+        )}
+
+        <section class="bloco fim">
+          <div>
+            <h2>Como fazemos a letra</h2>
+            <p>
+              Cada parte vira uma nota de 0 a 100, com metas fixas tiradas da lei. A letra junta as partes de um jeito
+              em que uma parte muito ruim puxa para baixo: conta boa não esconde regra descumprida. A de 90 a 100, B de
+              75 a 89, C de 50 a 74, D abaixo. A letra só sai com as três partes medidas.{" "}
+              <a href={`${REPO}/docs/indice-gestao/metodologia.md`}>O método inteiro</a>
+            </p>
+          </div>
+          <div>
+            <h2>Por que mais um índice?</h2>
+            <p>
+              O índice da Firjan dá um quarto da nota ao tamanho da economia da cidade, e quem não entrega as contas sai
+              da lista. Aqui, cidade pequena não perde ponto por ser pequena, e quem não entrega leva a marca.
+            </p>
+          </div>
+          <div>
+            <h2>Achou um erro?</h2>
+            <p>Prefeituras e qualquer pessoa podem contestar. Conferimos e publicamos a resposta.</p>
+            <a href="mailto:contato@orcamentobrasileiro.com.br?subject=%C3%8Dndice%20de%20gest%C3%A3o%3A%20contesta%C3%A7%C3%A3o">Contestar uma letra</a>
+          </div>
+          <div>
+            <h2>Dados abertos</h2>
+            <p>As contas do ano, as notas e o programa estão abertos.</p>
+            <p class="links">
+              <a href="/data/indicadores/indice-gestao.json">JSON</a>
+              <a href={`${REPO}/pipeline/referencia/indice-gestao`}>CSV das contas</a>
+              <a href={`${REPO}/pipeline/src/orcamento_pipeline/indice_gestao.py`}>O programa</a>
+            </p>
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+</Base>
+
+{doc && (
+  <script type="application/json" id="ig-dados" set:html={JSON.stringify({
+    nomes: NOMES_UF, total, brasil, letras: LETRAS,
+  }).replace(/</g, "\\u003c")} />
+)}
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+  type Linha = [number, string, string, number | null, string, number | null, number | null, number | null, number | null];
+  interface Dados {
+    nomes: Record<string, string>;
+    total: number;
+    brasil: { n: number; indice: number | null; partes: (number | null)[] } | null;
+    letras: { l: string; de: number; cor: string; tx: string }[];
+  }
+  const el = document.getElementById("ig-dados");
+  if (el) iniciar(JSON.parse(el.textContent ?? "{}") as Dados);
+
+  function iniciar(d: Dados) {
+    const MENOS = "−";
+    const POR_VEZ = 50;
+    const nf = (v: number) => v.toLocaleString("pt-BR");
+    const letraDe = (v: number | null) => (v === null ? "" : d.letras.find((f) => v >= f.de)!.l);
+    const estilo = (letra: string) => {
+      const f = d.letras.find((x) => x.l === letra.replace(MENOS, ""));
+      return f ? `--cor:${f.cor};--tx:${f.tx}` : "--cor:#d9d1bf;--tx:#191919";
+    };
+    const escapar = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+    const semAcento = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const slug = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const PERGUNTAS = ["Sobra dinheiro depois das contas do mês?", "Cumpre as regras da lei?", "O portal mostra os dados?"];
+
+    // ——— a busca: baixa a lista na primeira vez ———
+    const busca = document.getElementById("ig-busca") as HTMLInputElement | null;
+    const selUf = document.getElementById("ig-uf") as HTMLSelectElement | null;
+    const lista = document.getElementById("ig-lista");
+    const contagem = document.getElementById("ig-contagem");
+    const mais = document.getElementById("ig-mais") as HTMLButtonElement | null;
+    const inicio = { html: lista?.innerHTML ?? "", texto: contagem?.textContent ?? "" };
+    let todas: Linha[] | null = null;
+    let carregando: Promise<Linha[]> | null = null;
+    let mostrar = POR_VEZ;
+    const carregar = () => (carregando ??= fetch("/data/indicadores/indice-gestao.json").then((r) => r.json()).then((j) => (todas = j.lista as Linha[])));
+    const posicao = (l: Linha) => l[5] ?? 1e9;
+    const motivo = (l: Linha) => (l[6] === null ? "sem letra: as contas do ano não foram entregues ou não fecham" : l[8] === null ? "sem letra: ainda sem a nota do portal" : "sem letra");
+    function linha(l: Linha) {
+      const menos = l[4].endsWith(MENOS) ? " com-menos" : "";
+      return `<li><span class="selo${menos}" style="${estilo(l[4])}">${l[4] || "—"}</span>` +
+        `<a href="/cidades/${l[2].toLowerCase()}/${slug(l[1])}/prefeitura/#gestao">${escapar(l[1])} <span class="uf">(${l[2]})</span></a>` +
+        `<span class="pos">${l[5] ? `${nf(l[5])}ª de ${nf(d.total)}` : motivo(l)}</span></li>`;
+    }
+    async function filtrar(maisLinhas = false) {
+      if (!lista || !contagem || !mais) return;
+      const q = semAcento(busca?.value.trim() ?? "");
+      const uf = selUf?.value ?? "";
+      if (!q && !uf) {
+        lista.innerHTML = inicio.html;
+        contagem.textContent = inicio.texto;
+        mais.hidden = true;
+        return;
+      }
+      if (!todas) {
+        contagem.textContent = "Carregando…";
+        await carregar();
+      }
+      mostrar = maisLinhas ? mostrar + POR_VEZ : POR_VEZ;
+      const achadas = (todas ?? []).filter((l) => (!uf || l[2] === uf) && (!q || semAcento(l[1]).includes(q)))
+        .sort((a, b) => posicao(a) - posicao(b) || a[1].localeCompare(b[1], "pt-BR"));
+      lista.innerHTML = achadas.slice(0, mostrar).map(linha).join("");
+      const onde = uf ? ` em ${d.nomes[uf] ?? uf}` : "";
+      contagem.textContent = achadas.length
+        ? `${nf(achadas.length)} prefeitura${achadas.length > 1 ? "s" : ""}${onde}. A posição é entre as ${nf(d.total)} com letra.`
+        : `Nenhuma prefeitura${onde} com esse nome.`;
+      mais.hidden = achadas.length <= mostrar;
+    }
+    let espera: number | undefined;
+    busca?.addEventListener("input", () => { clearTimeout(espera); espera = window.setTimeout(() => filtrar(), 150); });
+    busca?.addEventListener("focus", () => { carregar(); }, { once: true });
+    selUf?.addEventListener("change", () => filtrar());
+    mais?.addEventListener("click", () => filtrar(true));
+
+    // ——— o mapa das prefeituras: cada cidade com a cor da letra; a ficha do Brasil até alguém tocar numa cidade ———
+    const ficha = document.getElementById("ig-ficha");
+    const corDe = (letra: string) => d.letras.find((x) => x.l === letra.replace(MENOS, ""))?.cor ?? "#d9d1bf";
+    const voltar = `<button type="button" class="voltar" data-voltar>← O Brasil</button>`;
+    function barras(partes: (number | null)[]) {
+      return PERGUNTAS.map((p, k) => {
+        const v = partes[k];
+        return `<div class="barra"><span>${p}</span><strong>${v === null ? "—" : `${v} de 100`}</strong>` +
+          `<i style="--v:${v ?? 0}%"></i></div>`;
+      }).join("");
+    }
+    function fichaBrasil() {
+      if (!ficha) return;
+      const b = d.brasil;
+      const l = letraDe(b?.indice ?? null);
+      ficha.innerHTML = `<div class="n-ficha"><span class="selo" style="${estilo(l)}">${l || "—"}</span><h3>Brasil</h3></div>` +
+        `<p>A prefeitura do meio do país fica com ${l}. ${nf(b?.n ?? 0)} prefeituras com letra.</p>` + barras(b?.partes ?? []) +
+        `<p class="dica">Toque numa cidade para ver a nota da prefeitura.</p>`;
+    }
+    function fichaCidade(ibge: string, l: Linha | undefined) {
+      if (!ficha) return;
+      if (!l) {
+        ficha.innerHTML = (ibge === "5300108"
+          ? `<h3>Brasília (DF)</h3><p>Brasília não tem prefeitura: quem cuida da cidade é o governo do Distrito Federal.</p>`
+          : `<p>Ainda não temos a nota desta prefeitura.</p>`) + voltar;
+        return;
+      }
+      const menos = l[4].endsWith(MENOS) ? " com-menos" : "";
+      const sem = motivo(l);
+      ficha.innerHTML = `<div class="n-ficha"><span class="selo${menos}" style="${estilo(l[4])}">${l[4] || "—"}</span>` +
+        `<h3>${escapar(l[1])} (${l[2]})</h3></div>` +
+        `<p>${l[5] ? `${nf(l[5])}ª de ${nf(d.total)} prefeituras.` : sem.charAt(0).toUpperCase() + sem.slice(1) + "."}</p>` +
+        barras([l[6], l[7], l[8]]) +
+        `<a class="entrar" href="/cidades/${l[2].toLowerCase()}/${slug(l[1])}/prefeitura/#gestao">A nota de ${escapar(l[1])}, item por item</a>` + voltar;
+    }
+    // o começo da ficha sempre à vista: no celular ela fica embaixo do mapa
+    function mostrarFicha() {
+      if (!ficha) return;
+      const t = ficha.getBoundingClientRect().top;
+      if (t > innerHeight - 120 || t < 0) ficha.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    fichaBrasil();
+    mapa().catch(() => {
+      const c = document.getElementById("ig-mapa-carregando");
+      if (c) c.textContent = "Não foi possível carregar o mapa.";
+    });
+
+    async function mapa() {
+      const d3 = (window as unknown as { d3: any }).d3;
+      const svgEl = document.getElementById("ig-mapa") as unknown as SVGSVGElement | null;
+      if (!d3 || !svgEl) throw new Error("sem d3");
+      const [linhas, mun, est] = await Promise.all([carregar(), d3.json("/data/mapa/municipios.geojson"), d3.json("/data/mapa/estados.geojson")]);
+      const porIbge = new Map(linhas.map((l) => [String(l[0]), l]));
+      // o IBGE entrega os polígonos no sentido anti-horário; o d3 espera o contrário (o mesmo acerto do /mapa/)
+      for (const geo of [mun, est]) for (const f of geo.features) {
+        const g = f.geometry;
+        for (const p of g.type === "Polygon" ? [g.coordinates] : g.coordinates)
+          if (d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI) for (const anel of p) anel.reverse();
+      }
+      document.getElementById("ig-mapa-carregando")?.remove();
+      const L = 1000, A = 1000;
+      const svg = d3.select(svgEl).attr("viewBox", `0 0 ${L} ${A}`);
+      const caminho = d3.geoPath(d3.geoMercator().fitExtent([[8, 8], [L - 8, A - 8]], est));
+      const g = svg.append("g");
+      const gMun = g.append("g").attr("class", "muns");
+      g.append("g").attr("class", "ests").selectAll("path").data(est.features).join("path").attr("d", caminho);
+      let marcada: SVGPathElement | null = null;
+      const desmarcar = () => { marcada?.classList.remove("marcada"); marcada = null; };
+
+      const letra = (f: any) => porIbge.get(String(f.properties.id))?.[4] ?? "";
+      // as cidades com sinal de menos vão por último, para o contorno vermelho não ficar por baixo das vizinhas
+      const feicoes = [...mun.features].sort((a: any, b: any) => Number(letra(a).endsWith(MENOS)) - Number(letra(b).endsWith(MENOS)));
+      gMun.selectAll("path").data(feicoes).join("path")
+        .attr("d", caminho)
+        .attr("fill", (f: any) => corDe(letra(f)))
+        .classed("com-menos", (f: any) => letra(f).endsWith(MENOS))
+        .on("click", function (this: SVGPathElement, _ev: MouseEvent, f: any) {
+          desmarcar();
+          marcada = this;
+          this.classList.add("marcada");
+          this.parentNode?.appendChild(this);
+          fichaCidade(String(f.properties.id), porIbge.get(String(f.properties.id)));
+          mostrarFicha();
+        });
+
+      // um dedo rola a página; dois dedos, Ctrl + roda ou os botões dão zoom (nada prende a rolagem)
+      const zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[0, 0], [L, A]])
+        .filter((ev: any) => ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 : !ev.button)
+        .on("zoom", (ev: any) => g.attr("transform", ev.transform));
+      svg.call(zoom).on("dblclick.zoom", null);
+      svgEl.style.touchAction = "pan-y";
+      const brasil = () => { desmarcar(); fichaBrasil(); svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity); };
+      document.getElementById("ig-mais-zoom")?.addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 2));
+      document.getElementById("ig-menos-zoom")?.addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 0.5));
+      document.getElementById("ig-brasil")?.addEventListener("click", brasil);
+      ficha?.addEventListener("click", (ev) => { if ((ev.target as HTMLElement).closest("[data-voltar]")) { desmarcar(); fichaBrasil(); } });
+    }
+  }
+</script>
+
+<style>
+  .topo { padding: 44px 0 28px; display: flex; flex-direction: column; gap: 12px; max-width: 840px; }
+  .topo h1 { font-size: 52px; line-height: 1.05; letter-spacing: -0.025em; }
+  .topo p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
+  .topo p.menor { font-size: 16px; color: var(--texto-3); }
+  .bloco { border-top: 2px solid var(--tinta); padding: 28px 0; display: flex; flex-direction: column; gap: 16px; }
+  .bloco h2 { font-size: 30px; line-height: 1.15; }
+  .bloco > p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); max-width: 820px; }
+
+  .numeros {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    border: 1px solid var(--regra); margin-bottom: 36px;
+  }
+  .numeros > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 20px; }
+  .numeros > div + div { border-left: 1px solid var(--regra); }
+  .numeros > div:first-child { flex-direction: row; align-items: center; gap: 14px; }
+  .numeros span:last-child { font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+  .numeros.quatro { margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .numeros.quatro > div:first-child { flex-direction: column; align-items: flex-start; }
+  .grande-n { font-family: var(--serifa); font-size: 44px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .menos-n { color: #a8461f; }
+  :global(.selo) {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 2.4em; padding: 2px 6px;
+    background: var(--cor); color: var(--tx, var(--tinta)); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .selo.grande { flex: none; width: 56px; height: 56px; padding: 0; font-family: var(--serifa); font-size: 30px; }
+  :global(.selo.com-menos) { box-shadow: inset 0 0 0 2px #a8461f; }
+
+  .mapa-e-ficha { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
+  .mapa-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .palco { position: relative; }
+  #ig-mapa { display: block; width: 100%; height: auto; aspect-ratio: 1; cursor: grab; }
+  #ig-mapa :global(path) { vector-effect: non-scaling-stroke; }
+  #ig-mapa :global(.muns path) { stroke: var(--papel); stroke-width: 0.35; cursor: pointer; }
+  #ig-mapa :global(.muns path:hover) { stroke: var(--tinta); stroke-width: 1.2; }
+  #ig-mapa :global(.muns path.com-menos) { stroke: #a8461f; stroke-width: 1.3; }
+  #ig-mapa :global(.muns path.marcada) { stroke: var(--tinta); stroke-width: 2.5; }
+  #ig-mapa :global(.ests path) { fill: none; stroke: var(--tinta); stroke-width: 0.9; pointer-events: none; }
+  .carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; color: var(--texto-3); }
+  .zoom { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 4px; }
+  .zoom button {
+    min-width: 44px; min-height: 44px; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer;
+    background: var(--papel); border: 1px solid var(--tinta); color: var(--tinta);
+  }
+  .zoom .brasil-todo { font-size: 13px; }
+  .legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--texto-2); }
+  .legenda li { display: flex; align-items: center; gap: 6px; }
+  .amostra { width: 22px; height: 20px; display: inline-flex; align-items: center; justify-content: center; background: var(--cor); color: var(--tx); font-size: 12px; font-weight: 700; }
+  .amostra.contorno { background: transparent; border: 2px solid #a8461f; }
+  .leg-menos { color: #a8461f; }
+
+  .ficha { background: #ffffff; border: 1px solid var(--regra); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .ficha :global(.n-ficha) { display: flex; align-items: center; gap: 12px; }
+  .ficha :global(.n-ficha .selo) { width: 48px; height: 48px; padding: 0; font-family: var(--serifa); font-size: 26px; min-width: 0; }
+  .ficha :global(h3) { margin: 0; font-family: var(--serifa); font-size: 24px; line-height: 1.15; }
+  .ficha :global(p) { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .ficha :global(.dica) { color: var(--texto-3); }
+  .ficha :global(.barra) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 15px; }
+  .ficha :global(.barra strong) { font-variant-numeric: tabular-nums; }
+  .ficha :global(.barra i) { grid-column: 1 / -1; height: 8px; background: linear-gradient(90deg, var(--tinta) var(--v), #ece6d8 var(--v)); }
+  .ficha :global(.entrar) {
+    align-self: flex-start; min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; border: 0; background: var(--tinta); color: var(--papel);
+    display: inline-flex; align-items: center; text-decoration: none;
+  }
+  .ficha :global(.voltar) {
+    align-self: flex-start; min-height: 44px; padding: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    border: 0; background: none; color: var(--tinta);
+  }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+  .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-3); flex: 1 1 240px; max-width: 520px; }
+  .campo.uf { flex: 0 1 140px; }
+  .campo input, .campo select {
+    min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--tinta);
+    border: 1px solid var(--tinta); background: #ffffff; border-radius: 0;
+  }
+  .contagem { margin: 0; font-size: 14px; color: var(--texto-3); }
+  .lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--regra); background: #ffffff; }
+  .lista :global(li) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 10px 14px; }
+  .lista :global(li + li) { border-top: 1px solid var(--regra); }
+  .lista :global(a) { font-weight: 600; }
+  .lista :global(.uf) { font-weight: 400; color: var(--texto-3); }
+  .lista :global(.pos) { font-size: 14px; color: var(--texto-2); text-align: right; font-variant-numeric: tabular-nums; }
+  .lista :global(.selo) { min-width: 2.6em; }
+  .botao.mais { align-self: flex-start; min-height: 44px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--tinta); background: transparent; }
+
+  .partes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+  .parte { background: #ffffff; border: 1px solid var(--regra); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .parte.breve, .parte.lado { background: transparent; }
+  .parte h3 { margin: 0; font-family: var(--serifa); font-size: 19px; line-height: 1.2; }
+  .parte p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .parte p.menor { font-size: 13px; color: var(--texto-3); }
+  .chip { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border: 1px solid #8a8476; color: #3d3a33; }
+  .parte.na .chip { background: #0a4a29; border-color: #0a4a29; color: #ffffff; }
+  .parte.breve .chip { background: #ece6d8; border-color: #ece6d8; }
+
+  .vozes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 32px; }
+  .vozes p { margin: 0; border-top: 2px solid var(--tinta); padding-top: 8px; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .vozes strong { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta); margin-bottom: 4px; }
+
+  .fim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 32px; }
+  .fim > div { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .fim h2 { font-size: 22px; }
+  .fim p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+  .fim .links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+
+  @media (max-width: 900px) {
+    .mapa-e-ficha { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    /* no celular os botões do zoom vão numa linha acima do mapa, para não cobrir o litoral; o contorno fica mais fino */
+    .palco { display: flex; flex-direction: column; gap: 6px; }
+    .zoom { position: static; order: -1; flex-direction: row; justify-content: flex-end; }
+    #ig-mapa :global(.muns path.com-menos) { stroke-width: 0.8; }
+  }
+  @media (max-width: 760px) {
+    .topo h1 { font-size: 36px; }
+    .topo p { font-size: 18px; }
+    .numeros > div + div { border-left: 0; border-top: 1px solid var(--regra); }
+    .grande-n { font-size: 38px; }
+    .lista :global(li) { grid-template-columns: auto minmax(0, 1fr); }
+    .lista :global(.pos) { grid-column: 2; text-align: left; }
+  }
+</style>

@@ -46,6 +46,9 @@ const teto = Math.max(40, ...serie.map((s) => s.pct));
 const antes = serie.find((s) => s.ano === 2019) ?? null;
 const brAntes = x?.brasil.serie.find((s) => s.ano === 2019) ?? null;
 const poucas = x ? x.n < 2000 : false;
+// Quem vem de fora: as internações nos hospitais da cidade de quem mora em outra cidade.
+const rec = x?.recebe ?? null;
+const recForaPct = rec && rec.fora !== null ? (100 * rec.fora) / rec.n : null;
 const evitaveisLista = x?.evitaveisPorTipo ?? [];
 // No meio da frase: "Gravidez e parto" → "gravidez e parto"; siglas ("AVC") ficam como estão.
 const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
@@ -83,6 +86,29 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
         <ul class="cc-ls">
           {fora.slice(0, 4).map((o) => <li><span>{lugar(o)}</span><strong>{nf0.format(o.n)}</strong></li>)}
         </ul>
+      </>
+    )}
+    {rec && (
+      <>
+        <h4>Quem vem de fora para se internar em {nome}</h4>
+        <p class="cc-mi">
+          Os hospitais de {nome} fizeram <strong>{nf0.format(rec.n)} {rec.n === 1 ? "internação" : "internações"}</strong> pelo SUS em {x.ano}.{" "}
+          {rec.fora === 0 ? (
+            <>Todas foram de moradores da cidade.</>
+          ) : rec.fora === null ? (
+            <>Quase todas foram de moradores da cidade: menos de 5 foram de quem mora em outra.</>
+          ) : (
+            <>
+              <strong>{nf0.format(rec.fora)} ({pctInt(recForaPct ?? 0)}) foram {rec.cidades > 1 ? `de moradores de outras ${nf0.format(rec.cidades)} cidades` : "de quem mora em outra cidade"}</strong>{x.brasil.deFora !== null ? <>; no Brasil, {pctInt(x.brasil.deFora)} das internações são de quem mora em outra cidade.</> : "."}
+              {rec.de.length > 1 ? " As que mais mandaram pacientes:" : rec.de.length === 1 ? " A que mais mandou pacientes:" : null}
+            </>
+          )}
+        </p>
+        {rec.de.length > 0 && (
+          <ul class="cc-ls">
+            {rec.de.map((o) => <li><span>{lugar(o)}</span><strong>{nf0.format(o.n)}</strong></li>)}
+          </ul>
+        )}
       </>
     )}
     <p class="menor">
@@ -130,6 +156,8 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
       Cada ficha conta uma vez, pela primeira autorização da internação (as de continuação, de internações longas, não somam).
       {" "}A cidade do hospital vem do cadastro de estabelecimentos do SUS (CNES). Causas, cidades e hospitais com menos de 5
       {" "}internações não aparecem sozinhos, para ninguém ser identificado.
+      {rec && <> Em "quem vem de fora", contam as fichas dos hospitais da cidade cujo paciente mora em outra cidade: são
+      {" "}internações, não pessoas (quem foi internado duas vezes conta duas).</>}
     </p>
     <p class="fonte">Fonte: {x.fonte}. Internações de {x.ano}; a série vai de {serie[0]?.ano} a {x.ano}.</p>
   </section>

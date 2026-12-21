@@ -736,16 +736,20 @@ interface DocInternacoes {
   causas: string[];
   /** nomes dos grupos de internação evitável, pelo índice em `evit` */
   evitaveis: string[];
-  brasil: { porMil: number; valorMedio: number; evitaveis: number; causas: number[]; serie: [number, number][] };
-  /** IBGE de 6 dígitos → [nome, UF] das cidades onde há hospital que recebeu moradores */
+  /** deFora: % das internações que foram de quem mora em outra cidade */
+  brasil: { porMil: number; valorMedio: number; evitaveis: number; causas: number[]; serie: [number, number][]; deFora?: number };
+  /** IBGE de 6 dígitos → [nome, UF] das cidades onde há hospital que recebeu moradores, e das que mais mandam pacientes */
   cidades: Record<string, [string, string]>;
   /** CNES → nome do hospital (do cadastro) */
   hospitais: Record<string, string>;
   /** ibge → n internações, valor pago pela tabela, ev evitáveis, naCidade, causas (−1: menos de 5), evit [[grupo, n]],
-   *  onde [[IBGE6 da cidade do hospital, n, [[CNES, n]]]], outras (o que não aparece em `onde`), serie [[n, evitáveis]] por ano */
+   *  onde [[IBGE6 da cidade do hospital, n, [[CNES, n]]]], outras (o que não aparece em `onde`), serie [[n, evitáveis]] por ano,
+   *  rec (o outro lado): n internações nos hospitais da cidade, fora as de quem mora em outra cidade (−1: menos de 5),
+   *  cidades de onde vieram, de [[IBGE6, n]] as que mais mandaram */
   mun: Record<string, {
     n: number; valor: number; ev: number; naCidade: number; causas: number[]; evit: [number, number][];
     onde: [string, number, [string, number][]][]; outras: number; serie: [number, number][];
+    rec?: { n: number; fora: number; cidades: number; de: [string, number][] };
   }>;
 }
 const arquivosInternacoes = import.meta.glob<DocInternacoes>("../../public/data/indicadores/internacoes.json", { eager: true, import: "default" });
@@ -766,7 +770,9 @@ export interface Internacoes {
   onde: { ibge6: string; nome: string; uf: string; n: number; propria: boolean; hospitais: { nome: string; n: number }[] }[];
   outras: number;
   serie: { ano: number; n: number; evitaveis: number }[];
-  brasil: { porMil: number; valorMedio: number; evitaveis: number; serie: { ano: number; pct: number }[] };
+  /** quem vem de fora: as internações nos hospitais da cidade e as de moradores de outras cidades (null: menos de 5) */
+  recebe: { n: number; fora: number | null; cidades: number; de: { nome: string; uf: string; n: number }[] } | null;
+  brasil: { porMil: number; valorMedio: number; evitaveis: number; deFora: number | null; serie: { ano: number; pct: number }[] };
 }
 
 export function internacoesDe(c: Cidade): Internacoes | null {
@@ -790,7 +796,11 @@ export function internacoesDe(c: Cidade): Internacoes | null {
     evitaveisPorTipo: v.evit.map(([i, n]) => ({ nome: d.evitaveis[i], n })),
     onde, outras: v.outras,
     serie: v.serie.map(([n, ev], k) => ({ ano: d.anos[k], n, evitaveis: ev })),
-    brasil: { porMil: d.brasil.porMil, valorMedio: d.brasil.valorMedio, evitaveis: d.brasil.evitaveis,
+    recebe: v.rec && v.rec.n > 0 ? {
+      n: v.rec.n, fora: v.rec.fora >= 0 ? v.rec.fora : null, cidades: v.rec.cidades,
+      de: v.rec.de.map(([ibge6, n]) => ({ nome: d.cidades[ibge6]?.[0] ?? ibge6, uf: d.cidades[ibge6]?.[1] ?? "", n })),
+    } : null,
+    brasil: { porMil: d.brasil.porMil, valorMedio: d.brasil.valorMedio, evitaveis: d.brasil.evitaveis, deFora: d.brasil.deFora ?? null,
       serie: d.brasil.serie.map(([n, ev], k) => ({ ano: d.anos[k], pct: n > 0 ? (100 * ev) / n : 0 })) },
   };
 }

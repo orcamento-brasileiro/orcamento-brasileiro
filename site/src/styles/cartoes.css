@@ -152,6 +152,30 @@
 .cc-rank-rot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--texto-3); margin-top: 6px; }
 .cc-rank-rot strong { color: var(--verde); }
 
+/* O estilo 2 dos cartões do IBDM (components/gasto/IndicadorCartao.astro): o número grande, o selo da posição e a
+   régua das parecidas, com um ponto por cidade (lib/regua.ts). */
+.cc-rg-topo { display: flex; gap: 18px; align-items: center; }
+.cc-rg-topo > strong { font-family: var(--serifa); font-size: 54px; font-weight: 700; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cc-rg-topo > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 14.5px; line-height: 1.4; color: var(--texto-2); }
+.cc-rg-selo { align-self: flex-start; padding: 3px 8px; background: #5c574c; color: #ffffff; font-size: 13px; font-weight: 600; }
+.cc-rg-selo.bom { background: var(--verde); }
+.cc-rg-selo.ruim { background: #b45309; }
+.cc-rg { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cc-rg figcaption { font-size: 12.5px; line-height: 1.4; color: var(--texto-3); }
+.cc-rg-area { position: relative; height: 140px; margin: 0 6px; }
+/* Uma coluna de pontos é um elemento só: as bolinhas, de 5 px a cada 5,5 px, são o fundo, de baixo para cima. */
+.cc-rg-pts i { position: absolute; bottom: 0; width: 5px; margin-left: -2.5px; background: radial-gradient(circle at 2.5px 2.75px, #c3bba7 2.2px, transparent 2.6px) 0 100% / 5px 5.5px repeat-y; }
+.cc-rg-area > b { position: absolute; top: 14px; bottom: 0; width: 2px; margin-left: -1px; background: var(--tinta); }
+.cc-rg-area > b.meta { width: 0; background: none; border-left: 2px dashed var(--tinta); }
+.cc-rg-area > b.aqui { top: 30px; width: 4px; margin-left: -2px; background: var(--verde); }
+.cc-rg-area > span { position: absolute; top: -2px; font-size: 11.5px; line-height: 1.3; color: var(--texto-2); white-space: nowrap; }
+.cc-rg-area > span.aqui { top: 14px; padding: 0 3px; background: #fffdf8; font-size: 12.5px; font-weight: 700; color: var(--tinta); }
+.cc-rg-eixo { position: relative; height: 16px; margin: 0 6px; border-top: 1px solid #c9c2b2; }
+.cc-rg-eixo > span { position: absolute; top: 2px; font-size: 11.5px; color: var(--texto-3); white-space: nowrap; }
+.cc-rg-area > span.c, .cc-rg-eixo > span.c { transform: translateX(-50%); }
+.cc-rg-area > span.d, .cc-rg-eixo > span.d { transform: translateX(-100%); }
+.cc .cc-rg-txt { margin-top: 6px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+
 /* As áreas, por morador, com as duas colunas de número (aqui e parecidas). Cada linha é um <div class="l">,
    que no computador some (display: contents) e no celular vira uma grade própria. */
 .cc-arq { display: grid; grid-template-columns: 22% minmax(0, 1fr) 130px 120px; gap: 12px 18px; align-items: center; }
@@ -191,9 +215,18 @@
 
 /* Celular estreito (até 400px): o nome e o valor de uma linha da lista podem não caber lado a lado
    ("Aposentadorias" e "R$ 170,3 bi · 72,9%" em 320px); o valor desce e fica à direita. O número
-   grande da tabela diminui um pouco para as três colunas caberem no cartão. */
+   grande da tabela diminui um pouco para as três colunas caberem no cartão. Com quatro colunas (Aqui,
+   Parecidas e Brasil), o cabeçalho perde o espaçamento entre letras e os números encolhem. */
 @media (max-width: 400px) {
   .cc-ls > li { flex-wrap: wrap; column-gap: 10px; }
   .cc-ls > li > strong { margin-left: auto; }
   .cc-qd td.aq { font-size: 24px; }
+  .cc-qd.c4 thead th { letter-spacing: 0; font-size: 10px; padding-left: 6px; }
+  .cc-qd.c4 td { padding-left: 6px; font-size: 15px; }
+  .cc-qd.c4 td.aq { font-size: 21px; }
+  /* No quadro do índice, a nota tem três casas (0,244); "infraestrutura" leva um hífen opcional
+     (components/gasto/IndiceCidade.astro). */
+  .cc.ibdm .cc-qd td.aq { font-size: 18px; }
+  .cc-rg-topo { gap: 14px; }
+  .cc-rg-topo > strong { font-size: 44px; }
 }

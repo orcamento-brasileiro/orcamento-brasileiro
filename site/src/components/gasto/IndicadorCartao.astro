@@ -1,0 +1,123 @@
+---
+/**
+ * Um cartão da página da cidade feito com os indicadores do IBDM (lib/cartoes-indicadores.ts), no estilo 2 do mock
+ * MWDenJVv1a2XTxtvX8MGeJ: o número grande, a posição entre as parecidas num selo, a régua com cada cidade parecida
+ * num ponto (lib/regua.ts) e, embaixo, o Brasil e os outros números. Parecidas são as cidades da mesma faixa de
+ * população; o "meio" é a do meio delas; Brasil, a média das cidades pesada pelos moradores
+ * (lib/indice-parecidas.ts). Sem o número principal, não desenha nada, e o bloco some.
+ */
+import type { Cidade } from "../../lib/cidades";
+import { montarCartao, type Tema } from "../../lib/cartoes-indicadores";
+import { indicadoresDaCidade } from "../../lib/indice-parecidas";
+import { CAMINHO_INDICE, NOME_INDICE } from "../../lib/nome-indice";
+import { lado, montarRegua, separar, type Rotulo } from "../../lib/regua";
+
+interface Props {
+  cidade: Cidade;
+  tema: Tema;
+  /** "de 100 a 500 mil moradores", "com até 5 mil moradores"; null sem comparação */
+  faixa: string | null;
+}
+const { cidade, tema, faixa } = Astro.props;
+const x = await indicadoresDaCidade(cidade);
+const k = x ? montarCartao(tema, x, cidade.nome) : null;
+const c = k?.regua.c;
+const n = c?.n ?? 0;
+const mil = (v: number) => v.toLocaleString("pt-BR");
+
+// O selo: a posição contada da melhor, verde no terço de cima e laranja no de baixo.
+const selo = k && c && k.posicao && c.aqui !== null && n >= 10
+  ? { texto: `${c.melhor}ª das ${mil(n)} parecidas`, cor: c.melhor <= n / 3 ? "bom" : c.pior <= n / 3 ? "ruim" : "" }
+  : null;
+
+const r = k && c && c.aqui !== null && c.parecidas !== null && faixa
+  ? montarRegua({
+      valores: c.valores,
+      marcas: [c.aqui, ...(k.regua.meta !== undefined ? [k.regua.meta] : [])],
+      limites: k.regua.limites, escala: k.regua.escala, rotulo: k.regua.eixo,
+    })
+  : null;
+// Os rótulos em cima da régua: o meio e a meta na primeira linha, a cidade na segunda.
+let meio: Rotulo | null = null, meta: Rotulo | null = null, aqui: Rotulo | null = null;
+let metaNaLegenda = false;   // quando o rótulo da meta não cabe ao lado do meio, ele vai para a legenda
+if (r && k && c) {
+  const rot = (v: number, texto: string): Rotulo => ({ x: r.x(v), texto, lado: lado(r.x(v), texto.length) });
+  meio = rot(c.parecidas!, `meio ${k.regua.marca(c.parecidas!)}`);
+  if (k.regua.meta !== undefined) {
+    meta = rot(k.regua.meta, k.regua.rotuloMeta ?? "meta");
+    metaNaLegenda = !separar(meio, meta);
+  }
+  aqui = rot(c.aqui!, cidade.nome);
+}
+const pc = (v: number) => `${Number(v.toFixed(2))}%`;
+const legenda = r && `${k!.periodo}. ${r.porPonto > 1 ? `Cada ponto representa cerca de ${r.porPonto} cidades` : "Cada ponto é uma cidade"} ${faixa}.` +
+  (metaNaLegenda ? ` O tracejado é a meta, ${k!.regua.marca(k!.regua.meta!)}.` : "");
+const descricao = r && c && k &&
+  `${k.periodo}: as ${mil(n)} cidades parecidas vão de ${r.eixo[0].texto} a ${r.eixo[r.eixo.length - 1].texto}; ` +
+  `${cidade.nome}, ${k.regua.marca(c.aqui!)}; a do meio, ${k.regua.marca(c.parecidas!)}` +
+  (k.regua.meta !== undefined ? `; ${k.regua.rotuloMeta ?? "meta"}` : "") + ".";
+const comParecidas = !!k?.outros?.some((l) => l.c.parecidas !== null);
+---
+
+{k && c && (
+  <section class="cc">
+    <div class="cc-rg-topo">
+      <strong>{k.numero}</strong>
+      <div>
+        <span>{k.rotulo}</span>
+        {selo && <span class:list={["cc-rg-selo", selo.cor]}>{selo.texto}</span>}
+      </div>
+    </div>
+    {k.aviso && <p class="cc-aviso">{k.aviso}</p>}
+    {r && (
+      <figure class="cc-rg">
+        <figcaption>{legenda}</figcaption>
+        <div class="cc-rg-area" role="img" aria-label={descricao}>
+          <div class="cc-rg-pts" set:html={r.pontos} />
+          {meio && <b style={`left:${pc(meio.x)}`}></b>}
+          {meta && <b class="meta" style={`left:${pc(meta.x)}`}></b>}
+          {aqui && <b class="aqui" style={`left:${pc(aqui.x)}`}></b>}
+          {meio && <span class={meio.lado} style={`left:${pc(meio.x)}`}>{meio.texto}</span>}
+          {meta && !metaNaLegenda && <span class={meta.lado} style={`left:${pc(meta.x)}`}>{meta.texto}</span>}
+          {/* O nome da cidade anda na régua na mesma proporção que ela: começa no traço na ponta esquerda, termina nele
+              na direita e nunca sai da régua, por mais comprido que seja. */}
+          {aqui && <span class="aqui" style={`left:${pc(aqui.x)};transform:translateX(-${pc(aqui.x)})`}>{aqui.texto}</span>}
+        </div>
+        <div class="cc-rg-eixo" aria-hidden="true">
+          {r.eixo.map((e) => <span class={e.lado} style={`left:${pc(e.x)}`}>{e.texto}</span>)}
+        </div>
+      </figure>
+    )}
+    <p class="cc-rg-txt" set:html={k.texto} />
+    {k.outros && (
+      <table class:list={["cc-qd", comParecidas && "c4"]}>
+        <thead>
+          <tr>
+            <th scope="col">{k.periodo}</th>
+            <th scope="col">Aqui</th>
+            {comParecidas && <th scope="col">Parecidas</th>}
+            <th scope="col">Brasil</th>
+          </tr>
+        </thead>
+        <tbody>
+          {k.outros.map((l) => (
+            <tr>
+              <th scope="row">{l.rotulo}{l.sub && <small>{l.sub}</small>}</th>
+              <td class:list={["aq", l.c.aqui === null && "sem"]}>{l.texto(l.c.aqui)}</td>
+              {comParecidas && <td>{l.texto(l.c.parecidas)}</td>}
+              <td>{l.texto(l.c.brasil)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+    <p class="menor">
+      <Fragment set:html={k.nota} />
+      {r && <> As parecidas são as {mil(n)} cidades {faixa} que têm o dado, e o "meio" é a cidade do meio delas{selo ? "; a posição conta da melhor para a pior" : ""}.</>}
+      {k.rodape
+        ? <> <Fragment set:html={k.rodape} /></>
+        : <>{" "}"Brasil" é a média das cidades, pesada pelos moradores. Os números são os do <a href={CAMINHO_INDICE}>{NOME_INDICE}</a>, o índice de desenvolvimento das cidades do Orçamento Brasileiro.</>}
+    </p>
+    <p class="fonte">Fonte: {k.fonte}.</p>
+  </section>
+)}

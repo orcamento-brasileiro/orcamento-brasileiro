@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Busca from "../components/Busca";
 import marca from "../assets/marca.svg";
+import { CAMINHO_INDICE, NOME_INDICE, NOME_INDICE_COMPLETO } from "../lib/nome-indice";
 
 interface Props {
   title: string;
@@ -55,6 +56,7 @@ const GRUPOS: { nome: string; itens: ItemMenu[] }[] = [
     { href: "/estados", nome: "Estados", desc: "Quanto cada governo estadual gastou, área por área, por morador." },
     { href: "/mapa/", nome: "Mapa", desc: "Todas as cidades do país num mapa, para comparar." },
     { href: "/comparar", nome: "Comparar", desc: "Duas cidades ou dois estados lado a lado." },
+    { href: CAMINHO_INDICE, nome: NOME_INDICE, desc: `${NOME_INDICE_COMPLETO}: onde se vive melhor, uma nota de 0 a 10 para cada cidade.` },
     { href: "/transparencia-verificada", nome: "O portal mostra a folha?", desc: "Prefeitura por prefeitura e Câmara por Câmara: o portal entrega mesmo quanto ganham os políticos." },
     { href: "/indice-de-gestao", nome: "A prefeitura cuida bem do dinheiro?", desc: "Uma letra de A a D por prefeitura: as contas, as regras da lei e o portal." },
   ] },

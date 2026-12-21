@@ -29,6 +29,11 @@ As Câmaras publicam de dois jeitos:
    O texto de cada linha é desenhado em pedaços, da esquerda para a direita; um pedaço que volta para trás e cai em
    cima de outro já desenhado é a camada de baixo, e sai. O que sobra bate com o total da folha.
 
+Outras Câmaras de AL com o mesmo endereço `/servidores` (Cacimbinhas, Campo Grande, Girau do Ponciano, Messias...;
+21/12/2026; o link do PNTP, `portal.<cidade>.al.leg.br`, já não existe) abrem para qualquer programa uma página
+"Security Check Required" em vez do site: uma verificação anti-robô. O robô não tenta passar por ela; anota a barreira
+(`anti-robo`) para o índice de transparência e o órgão fica como erro, com o motivo.
+
 Câmara que não publica nada no ano corrente nem nos dois anteriores fica `sem-consulta` com o último mês que houver
 (Batalha parou em 2019, e o anexo nem é PDF).
 """
@@ -42,7 +47,7 @@ import re
 from datetime import date
 from urllib.parse import urlencode, urlsplit
 
-from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, anotar_barreira, mandato, sem_acento
 
 EMPRESAS = ("legislativo-al",)
 PAGINA = 100
@@ -63,6 +68,10 @@ class Portal:
         """Os `props` da página /servidores (filtrada pelo trecho `referencia`)."""
         q = {"per_page": PAGINA, "page": page} | ({"referencia": referencia} if referencia else {})
         st, corpo = self.http.chamar(f"{self.fonte()}?{urlencode(q)}", cabecalhos={"Accept": "text/html"})
+        if b"Security Check Required" in corpo[:5000]:
+            anotar_barreira("anti-robo")
+            raise ConnectionError(f"o site abre a página 'Security Check Required' em vez da consulta (verificação "
+                                  f"anti-robô): {self.fonte()}")
         if st == 404:
             raise SemConsulta(f"{self.fonte()} não existe (404)")
         if st >= 400:

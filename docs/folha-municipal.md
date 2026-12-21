@@ -126,6 +126,36 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
   descontos quando o mês não tem nada à parte. A classificação de cada linha (O/E/vazio) vale mais que a tabela de
   itens, que em alguns municípios está velha. Os dados chegam com ~2 meses de atraso (em 14/12, até 10/2026).
   Ligado aos órgãos do CE que nenhum outro robô coletava (empresa `tcece`, troca em `correcoes.csv`).
+- **Rodada dos órgãos sem robô (21/12/2026).** Partiu dos órgãos que o índice de transparência mostrava como "ainda
+  não medimos" ou sem folha. Quase todos já tinham um robô por trás; faltava ligar o órgão ao robô certo. Quatro
+  jeitos de achar o portal, todos em `correcoes.csv` com o motivo:
+  - **Lista de portais da Betha** (`/transparencia/auth/portais?filter=uf = "SC"`, com o código IBGE): 38 órgãos de
+    7 estados que estavam sem robô, com o link velho ou ligados a outra empresa, entre eles 16 prefeituras de SC cujo
+    site (no mesmo servidor de 179 prefeituras, 144.22.172.104) não abre fora do Brasil. Quando o portal da prefeitura
+    traz também os vereadores (ou o da Câmara, o prefeito), o órgão vai para `betha-municipio`, que fica só com os
+    mandatos dele.
+  - **O portal do outro órgão da cidade**, nos sistemas que guardam as duas entidades no mesmo endereço (e-Pública,
+    cidade360 `pronimtb` ↔ `pronimtb_cm`, Multi24 `entidade=1|2`, Equiplano, Elotech): 23 órgãos.
+  - **O endereço do PNTP já segue o padrão de um robô** (Sonner, RHSys, BW, GCASP, Fiorilli): 7 órgãos, mais 3 achados à mão
+    (Câmara de Borá/SP no cidade360, Santana do Araguaia/PA no Sigop, Retirolândia/BA no wpDataTables); a maioria dos outros não respondeu daqui (sites fora do ar ou que recusam acesso de fora do Brasil).
+  - **IPM pelo nome** (`<cidade>.atende.net`, `camara<cidade>.atende.net`, conferido pelo título da página): 33 órgãos
+    de MG, PR, RS e SC. Ficam ligados ao `ipm`, mas a coleta (captcha) não foi feita nesta rodada. Nomes que existem
+    em mais de um estado onde a IPM atua (Vera Cruz, Paraíso, Terra Roxa, Barra Bonita, Rio Negro) ficaram de fora.
+
+  Robôs mudados: `sigop` lê também o mesmo sistema no domínio do órgão (Prefeitura de Santana do Araguaia/PA, sem a
+  coluna "Data Exoneração"; as colunas agora saem pelo título). `inertiape` e `legislativoal` reconhecem a verificação
+  anti-robô (403 que só manda recarregar por JavaScript em 11 Câmaras de PE e AM; página "Security Check Required" em
+  18 Câmaras de AL, cujo link do PNTP, `portal.<cidade>.al.leg.br`, já não existe): o robô não tenta passar, anota
+  `anti-robo` e o índice mostra "Bloqueia programas".
+  `elotech` pede de novo a resposta que chega cortada (o servidor de Tapejara fecha a conexão no meio do JSON de
+  329 KB com o brasão; antes isso virava "sem consulta") e confere o estado das entidades do portal:
+  `tapejara.eloweb.net` é de Tapejara/PR, e a Prefeitura de Tapejara/RS, ligada a ele pelo PNTP, mostrava o prefeito
+  do Paraná. Agora ela fica "sem consulta" com esse motivo.
+
+  Não resolvidos e por quê: os sites de prefeituras e Câmaras que não abrem daqui (a coleta mensal, no Brasil, vai
+  tentar os que foram ligados a um robô); as Câmaras do Piauí do sistema STS cujo link virou outro site (Cocal de
+  Telha passou a WordPress); a Prefeitura de Esteio/RS (GRP em JSF, só o líquido, pede sessão de navegador); e a folha
+  do `io.org.br` sem o nome do cargo, onde o nome do TSE não aparece (Penedo/AL).
 
 ## Centi: Bright Data resolve o hCaptcha (11/12/2026)
 

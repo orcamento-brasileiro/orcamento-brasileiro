@@ -183,6 +183,17 @@ class TestTabelas(unittest.TestCase):
                                    "<td>9.900,00</td><td>5.799,44</td><td>4.100,56</td></tr></tbody>")[0]["liquido"], "4.100,56")
         self.assertEqual(sigop.base("https://www.sigop.com.br/portal-cmrm/folha-pagamentos"),
                          "https://www.sigop.com.br/portal-cmrm/folha-pagamentos")
+        # o mesmo sistema no domínio do órgão, sem a coluna "Data Exoneração"; a pessoa repetida conta uma vez
+        self.assertEqual(sigop.base("https://www.pmsaraguaia.pa.gov.br/transparencia/folha-pagamentos?page=3"),
+                         "https://www.pmsaraguaia.pa.gov.br/transparencia/folha-pagamentos")
+        cab = "".join(f"<th>{t}</th>" for t in ("Detalhes", "", "CPF", "Nome", "Admissão", "Vínculo",
+                                                "Carga horária semanal", "Lotação", "Cargo/Função",
+                                                "Total de Proventos", "Total de Descontos", "Líquido"))
+        vice = ("<tr><td></td><td></td><td>***</td><td>DANIEL</td><td>01/01/2025</td><td>AGENTE POLITICO</td><td></td>"
+                "<td>GABINETE</td><td>VICE PREFEITO</td><td>15.000,00</td><td>3.932,62</td><td>11.067,38</td></tr>")
+        self.assertEqual(sigop.ler(f"<table><thead><tr>{cab}</tr></thead><tbody>{vice}{vice}</tbody></table>"),
+                         [{"nome": "DANIEL", "situacao": "AGENTE POLITICO", "cargo": "VICE PREFEITO",
+                           "bruto": "15.000,00", "liquido": "11.067,38"}])
         md = mdinfor.ler("<tbody><tr><td>1</td><td>JOAO Prefeitura • Outubro/2026</td><td>PREFEITO / AGENTE POLITICO</td>"
                          "<td>22.000,00</td><td>0</td><td>0</td><td>22.000,00</td><td>1</td><td>1</td><td>0</td>"
                          "<td>15.281,98</td></tr></tbody>")

@@ -11,6 +11,7 @@ import unittest
 from datetime import date
 from urllib.parse import parse_qs, urlsplit
 
+from orcamento_pipeline.folha_municipal import comum
 from orcamento_pipeline.folha_municipal.comum import SemConsulta
 from orcamento_pipeline.folha_municipal.robos import legislativoal as la
 
@@ -136,6 +137,15 @@ class TestColetar(unittest.TestCase):
                           folha(2, "FOLHA COMISSIONADOS", "2024-03", "https://anadia.al.leg.br/b.html")])
         with self.assertRaisesRegex(SemConsulta, "último mês na página é 03/2024"):
             la.coletar(ORGAO, 12, la.Portal("https://anadia.al.leg.br", site), hoje=HOJE)
+
+    def test_verificacao_anti_robo(self):
+        class Bloqueado:
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                return 200, b"<html><head><title>Security Check Required</title></head><body>...</body></html>"
+        comum.limpar_barreiras()
+        with self.assertRaisesRegex(ConnectionError, "anti-robô"):
+            la.coletar(ORGAO, 12, la.Portal("https://anadia.al.leg.br", Bloqueado()), hoje=HOJE)
+        self.assertEqual(comum.barreiras_vistas(), {"anti-robo"})
 
     def test_outra_pagina(self):
         site = SiteFalso([], componente="Home/Index")

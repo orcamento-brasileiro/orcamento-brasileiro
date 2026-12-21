@@ -8,6 +8,7 @@
  * Tabela feita à mão. Ao refazer a pesquisa, atualizar aqui e a data em PESQUISA.
  */
 import { ufsComPagamentos } from "./pagamentos";
+import type { Extra } from "./transparencia-quadro";
 
 export const PESQUISA = { estado: "19/11/2026", prefeituras: "20/11/2026", texto: "19 a 21 de novembro de 2026" };
 
@@ -51,6 +52,8 @@ export interface Estado {
     fonte?: Fonte;
     /** O site já mostra "para quem a prefeitura pagou" com esse dado. */
     noSite?: boolean;
+    /** A barreira que a pesquisa encontrou (captcha, login, token), no código do Índice de Transparência Verificada. */
+    barreira?: string;
   };
 }
 
@@ -97,7 +100,7 @@ const ESTADOS: Estado[] = [
     publica: "A folha por unidade, mês a mês desde 2019.",
     falta: "Uma tabela que diga em que cidade fica cada unidade.",
     fonte: { nome: "Dados abertos da Bahia", url: "https://dados.ba.gov.br/dataset/dados-de-servidores" },
-    prefeituras: { situacao: "nao", texto: "O tribunal tem os gastos de todos os municípios, mas a consulta pede captcha.", fonte: { nome: "TCM-BA", url: "https://www.tcm.ba.gov.br" } } },
+    prefeituras: { situacao: "nao", barreira: "captcha", texto: "O tribunal tem os gastos de todos os municípios, mas a consulta pede captcha.", fonte: { nome: "TCM-BA", url: "https://www.tcm.ba.gov.br" } } },
   { uf: "SE", faixa: "folha",
     publica: "A folha com o local de trabalho e as obras com o município, numa API aberta.",
     falta: "As obras são de uma secretaria só.",
@@ -112,7 +115,7 @@ const ESTADOS: Estado[] = [
     publica: "A folha por unidade; um mapa com as obras de quase todos os órgãos; a merenda por escola.",
     falta: "Uma tabela que diga em que cidade fica cada unidade.",
     fonte: { nome: "Dados abertos de Goiás", url: "https://dadosabertos.go.gov.br/dataset/folha-de-pagamento" },
-    prefeituras: { situacao: "nao", texto: "O tribunal tem uma API com os pagamentos, mas ela pede uma chave que ele mesmo fornece. Pedimos a chave em 20/11/2026.", fonte: { nome: "TCM-GO", url: "https://www.tcmgo.tc.br" } } },
+    prefeituras: { situacao: "nao", barreira: "token", texto: "O tribunal tem uma API com os pagamentos, mas ela pede uma chave que ele mesmo fornece. Pedimos a chave em 20/11/2026.", fonte: { nome: "TCM-GO", url: "https://www.tcmgo.tc.br" } } },
 
   // Só obras ou convênios
   { uf: "PE", faixa: "obras",
@@ -130,7 +133,7 @@ const ESTADOS: Estado[] = [
   { uf: "MT", faixa: "obras",
     publica: "As obras de infraestrutura, num mapa com API aberta, e os convênios.",
     fonte: { nome: "Mapa de obras de Mato Grosso", url: "https://sinfralog.sinfra.mt.gov.br/obras-gov-map/" },
-    prefeituras: { situacao: "nao", texto: "O painel do tribunal não mostra quem recebeu; os dados brutos pedem ofício e senha.", fonte: { nome: "TCE-MT", url: "https://www.tce.mt.gov.br" } } },
+    prefeituras: { situacao: "nao", barreira: "login", texto: "O painel do tribunal não mostra quem recebeu; os dados brutos pedem ofício e senha.", fonte: { nome: "TCE-MT", url: "https://www.tce.mt.gov.br" } } },
   { uf: "AC", faixa: "obras",
     publica: "As obras com o município e o valor pago.",
     fonte: { nome: "Portal da Transparência do Acre", url: "https://transparencia.ac.gov.br/conteudo/obras" },
@@ -142,7 +145,7 @@ const ESTADOS: Estado[] = [
   { uf: "PA", faixa: "obras",
     publica: "As obras de 2009 a 2024, com a região e o município; a qualidade é duvidosa.",
     fonte: { nome: "Portal da Transparência do Pará", url: "https://www.sistemas.pa.gov.br/portaltransparencia/" },
-    prefeituras: { situacao: "nao", texto: "A consulta dos gastos das prefeituras pede captcha.", fonte: { nome: "TCM-PA", url: "https://www.tcm.pa.gov.br" } } },
+    prefeituras: { situacao: "nao", barreira: "captcha", texto: "A consulta dos gastos das prefeituras pede captcha.", fonte: { nome: "TCM-PA", url: "https://www.tcm.pa.gov.br" } } },
   { uf: "RS", faixa: "obras",
     publica: "Os convênios com as prefeituras.",
     falta: "A cidade que aparece nos gastos é a de quem recebeu, não a de onde o dinheiro foi aplicado.",
@@ -151,7 +154,7 @@ const ESTADOS: Estado[] = [
   { uf: "RO", faixa: "obras",
     publica: "Os convênios e as transferências voluntárias.",
     fonte: { nome: "Portal da Transparência de Rondônia", url: "https://transparencia.ro.gov.br/convenios/convenios-de-saida" },
-    prefeituras: { situacao: "nao", texto: "O portal do tribunal pede login.", fonte: { nome: "TCE-RO", url: "https://tcero.tc.br" } } },
+    prefeituras: { situacao: "nao", barreira: "login", texto: "O portal do tribunal pede login.", fonte: { nome: "TCE-RO", url: "https://tcero.tc.br" } } },
 
   { uf: "RN", faixa: "obras",
     publica: "Um painel de obras, com as medições de cada uma, em planilha.",
@@ -193,6 +196,57 @@ const comPagamentos = new Set(ufsComPagamentos());
 for (const e of ESTADOS) if (comPagamentos.has(e.uf)) e.prefeituras.noSite = true;
 
 export const QUEM_PUBLICA: Estado[] = ESTADOS;
+
+/** Pontos de cada resposta, quando um robô nosso leu o dado (só então entram na letra do estado). */
+const PONTOS_FAIXA: Record<Faixa, number> = { inteiro: 100, folha: 50, obras: 25, nada: 0 };
+const NIVEL_FAIXA = { inteiro: "sim", folha: "parte", obras: "nao", nada: "nao" } as const;
+const RESUMO_FAIXA: Record<Faixa, string> = {
+  inteiro: "",
+  folha: "O Governo não diz quanto gasta em cada cidade, só a folha.",
+  obras: "O Governo não diz quanto gasta em cada cidade, só as obras ou os convênios.",
+  nada: "O Governo não diz quanto gasta em cada cidade.",
+};
+const BARREIRA_FRASE: Record<string, string> = { captcha: "pede captcha", login: "pede login", token: "pede uma chave de acesso" };
+
+/**
+ * As duas perguntas da antiga página Quem publica, para o quadro do Índice de Transparência Verificada do estado
+ * (lib/transparencia-quadro.ts, "O que mais conferimos"). Decidido em 20/12/2026: só contam na letra onde um robô
+ * nosso leu o dado (`noSite`).
+ */
+export function extrasDoEstado(uf: string): Extra[] {
+  const e = estadoDe(uf);
+  if (!e) return [];
+  const gasto: Extra = {
+    pergunta: "O governo diz quanto gasta em cada cidade?",
+    quem: "Governo do estado",
+    nivel: NIVEL_FAIXA[e.faixa],
+    fato: [e.publica, e.falta].filter(Boolean).join(" "),
+    url: e.fonte.url,
+    pontos: e.noSite ? PONTOS_FAIXA[e.faixa] : null,
+    barreira: "",
+    resumo: RESUMO_FAIXA[e.faixa],
+  };
+  const p = e.prefeituras;
+  if (p.situacao === "nao-se-aplica") return [gasto];
+  const tribunal = p.fonte?.nome ? `Tribunal de Contas (${p.fonte.nome})` : "Tribunal de Contas";
+  const tce: Extra = {
+    pergunta: "O Tribunal de Contas mostra para quem as prefeituras pagaram?",
+    quem: tribunal,
+    nivel: p.situacao,
+    fato: p.texto,
+    url: p.fonte?.url,
+    // Só conta quando o nosso robô leu o dado no próprio tribunal. Se o tribunal não publica e mesmo assim temos o
+    // dado, ele veio de outro lugar (GO: dos portais das prefeituras), e a resposta continua sendo só a pesquisa.
+    pontos: p.noSite && p.situacao !== "nao" ? { sim: 100, parte: 50 }[p.situacao] : null,
+    barreira: p.barreira ?? "",
+    resumo: p.barreira
+      ? `O Tribunal de Contas ${BARREIRA_FRASE[p.barreira] ?? "põe barreira"} para mostrar os gastos das prefeituras.`
+      : p.situacao === "nao" ? "O Tribunal de Contas não mostra para quem as prefeituras pagaram."
+      : p.situacao === "parte" ? "O Tribunal de Contas mostra os gastos das prefeituras só em parte."
+      : "",
+  };
+  return [gasto, tce];
+}
 export const estadoDe = (uf: string) => ESTADOS.find((e) => e.uf === uf.toUpperCase()) ?? null;
 export const faixaDe = (f: Faixa) => FAIXAS.find((x) => x.id === f)!;
 export const prefeiturasDe = (p: Prefeituras) => PREFEITURAS.find((x) => x.id === p)!;

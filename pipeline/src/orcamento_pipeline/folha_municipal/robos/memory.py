@@ -26,7 +26,7 @@ import urllib.parse
 from collections import defaultdict
 from datetime import date
 
-from ..comum import BUSCA_CARGOS, ORGAOS, UA, Http, Linha, SemConsulta, ler_csv, mandato, sem_acento
+from ..comum import BUSCA_CARGOS, ORGAOS, UA, Http, Linha, SemConsulta, ler_csv, mandato, sem_acento, ver_colunas
 
 PORTAL = "https://ilai.memory.com.br"
 ODATA = PORTAL + "/api/cronapi/odata/v2/app/"
@@ -212,6 +212,7 @@ class Memory:
             except SemLista:
                 return None
             for s in lista:
+                ver_colunas(s)   # a lista de quem trabalhou no ano (nome, função, lotação...)
                 if mandato_de(s) and s.get("numero_matricula") is not None:
                     achados[s["numero_matricula"]] = s
         return achados
@@ -262,6 +263,7 @@ def coletar(orgao: dict, meses: int, m: Memory | None = None, hoje: date | None 
             except SemLista:
                 folha = []
             for f in folha:
+                ver_colunas(f)   # a folha de cada mês, com o tipo de folha
                 comp = _mes(f.get("competencia"))
                 if not comp or _decimo_terceiro(f.get("tipo_folha")):
                     continue

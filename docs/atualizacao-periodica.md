@@ -134,7 +134,7 @@ pastas do espelho, pelo DuckDB no navegador. Nenhuma página lê `pipeline/refer
 | `/politicos`, `/politicos/[uf]/[nome]` | `politicos`, `emendas-estaduais`, `cidades` | **misto** (TSE e emendas estaduais à mão) |
 | `/precos`, `/precos/[codigo]` | `precos` | sozinho (`precos.yml`) |
 | `/cidades`, `/estados`, `/comparar`, `/dados/fichas/…` | `cidades`, `divida`, indicadores | sozinho |
-| `/quem-publica` | `lib/quem-publica.ts` (pesquisa de 19 a 21/11/2026), `mapa`, `cidades`, `pagamentos` | **digitado no site** |
+| quadro do estado em `/transparencia-verificada` ("O que mais conferimos"; a antiga `/quem-publica`, que agora leva para lá) | `lib/quem-publica.ts` (pesquisa de 19 a 21/11/2026), `pagamentos` | **digitado no site** |
 | `/glossario`, `/dados` | `lib/glossario.ts`; lista de fontes e links do espelho | digitado no site (não é dado periódico) |
 
 ### Páginas de cidade e de estado

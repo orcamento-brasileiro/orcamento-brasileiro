@@ -26,6 +26,8 @@ from datetime import date
 from ..comum import Linha, SemConsulta, mandato, sem_acento
 
 EMPRESAS = ("barueri",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): identificação do requerente (CPF, nome, e-mail, telefone) e código por e-mail.
+BARREIRA = "cpf"
 URL_ID = "https://www.barueri.sp.gov.br/Transparencia/Identificacao.aspx"
 CAMPOS = {"cpf": "ctl00$ContentPlaceHolder1$txtCPF", "nome": "ctl00$ContentPlaceHolder1$txtNome",
           "email": "ctl00$ContentPlaceHolder1$txtEmail", "telefone": "ctl00$ContentPlaceHolder1$txtTelefone",

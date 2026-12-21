@@ -20,6 +20,8 @@ Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-munic
    `data/folha-municipal/politicos/X.csv` (nome, cargo, mês, bruto, líquido, link da fonte).
 3. **Estado de cada órgão** (`folha-municipal estado`; `pipeline/referencia/folha-municipal/estado/X.csv`): sem fonte →
    fonte conhecida → sem consulta / sem eleitos / erro → coletado. É o placar do projeto e mostra onde cada robô quebrou.
+   O estado guarda só a última tentativa; o histórico de todas fica em `data/folha-municipal/tentativas/X.csv`
+   (uma linha por órgão a cada coleta, só acrescentada; ver `docs/indice-transparencia-verificada.md`).
 4. **Pendentes** (`folha-municipal pendentes`, `pendentes.csv`): todo órgão ainda sem dado, com o motivo.
    `foco_final = sim` marca os que nenhum robô resolve sozinho (captcha, sem link, site próprio...): ficam para o fim.
 5. **Publicar** (`folha-municipal publicar`): junta os arquivos de todos os robôs e envia ao bucket público, numa pasta

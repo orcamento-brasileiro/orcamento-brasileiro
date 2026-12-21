@@ -31,7 +31,7 @@ import urllib.request
 from datetime import date
 
 from ...fontes import CONTEXTO_TLS
-from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import UA, Http, Linha, SemConsulta, mandato, sem_acento, ver_colunas
 
 EMPRESAS = ("outra:cidade360.cloud",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 CONSULTA = "index.asp?acao=4&item=5"    # Gestão de Pessoas > Salários por Colaborador
@@ -277,6 +277,7 @@ def ler_tabela(pagina: str) -> list[dict]:
             if cab is None:
                 if "nome" in chaves and "cargo" in chaves and ("bruto" in chaves or "liquido" in chaves):
                     cab = chaves
+                    ver_colunas(cel, completo=True)   # o cabeçalho inteiro da tabela
                 continue
             if len(cel) != len(cab) or sem_acento(cel[0]).startswith("TOTA"):
                 continue
@@ -517,6 +518,7 @@ def coletar_novo(orgao: dict, meses: int, n: Novo) -> tuple[list[Linha], dict]:
         if not cargos:
             continue
         for r in n.servidores(codigo, _mes_menos(ate, meses - 1), ate, cargos):
+            ver_colunas(r, completo=True)
             cargo = (r.get("cargo") or "").strip()
             m = mandato(cargo)
             comp = str(r.get("competencia") or "")[:7]

@@ -1,0 +1,608 @@
+---
+/**
+ * Índice de Transparência Verificada: o portal de cada Prefeitura e Câmara entrega mesmo a folha dos políticos?
+ * Uma letra de A a D por órgão, de um índice de 0 a 100 (a média das quatro notas), com o "−" da barreira (pedir CPF
+ * também desce uma letra), as notas e os avisos de barreira e de folha não achada,
+ * medidos pelas tentativas de coleta da folha municipal (docs/indice-transparencia-verificada.md). Dados:
+ * `folha-municipal indice-site` (lib/transparencia-verificada.ts). O resumo vem no build; o mapa (d3 do CDN, a malha
+ * de /data/mapa, a mesma do /mapa/) e a lista de órgãos são montados no navegador, para a página não levar os 11 mil
+ * órgãos no HTML.
+ */
+import Base from "../layouts/Base.astro";
+import "../styles/transparencia-quadro.css";
+import { NOMES_UF } from "../lib/cidades";
+import { extrasDoEstado, QUEM_PUBLICA } from "../lib/quem-publica";
+import { COR_BARREIRA, COR_SEM_NOTA, docTransparencia as doc, estiloLetra, LETRAS, letraDe } from "../lib/transparencia-verificada";
+
+const nf = new Intl.NumberFormat("pt-BR");
+const n = (v: number | undefined | null) => nf.format(v ?? 0);
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mesExtenso = (aaaamm: string) => (aaaamm ? `${MESES[Number(aaaamm.slice(5, 7)) - 1]} de ${aaaamm.slice(0, 4)}` : "");
+const r = doc?.resumo;
+const p = r?.pntp ?? {};
+const em100 = (parte = 0, todo = 0) => (todo ? Math.round((100 * parte) / todo) : 0);
+const total = r?.orgaos_no_pais ?? 0;
+const pctPais = em100(r?.com_folha, total);
+const letraPais = letraDe(doc?.indice ?? null, []);
+const REPO = "https://github.com/orcamento-brasileiro/orcamento-brasileiro/blob/main";
+const descricao = "Prefeitura por prefeitura, Câmara por Câmara, estado por estado: o portal de transparência entrega mesmo os dados? Uma letra de A a D, medida todo mês, com sinal para quem põe barreira.";
+---
+<Base title="Índice de Transparência Verificada · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap">
+    <section class="topo">
+      <span class="sobretitulo verde">Índice de Transparência Verificada</span>
+      <h1>O portal de transparência entrega mesmo os dados?</h1>
+      <p>
+        Todo mês, um programa nosso tenta ler os dados no portal de cada Prefeitura, Câmara, Governo e Assembleia. A
+        letra diz quanto o portal entregou; o sinal de menos marca quem põe barreira. Começamos pela folha dos
+        políticos; depois vêm a folha de todos os servidores, as licitações e o resto.
+      </p>
+      {doc && <p class="menor">Última coleta: {mesExtenso(doc.mesColeta)}.</p>}
+    </section>
+
+    {!doc && <p>Os dados desta página ainda não foram gerados.</p>}
+
+    {doc && (
+      <>
+        <section class="bloco" id="mapa">
+          <div class="numeros">
+            <div>
+              <span class="selo grande-n" style={estiloLetra(letraPais)}>{letraPais || "—"}</span>
+              <span>a letra do país</span>
+            </div>
+            <div>
+              <span class="grande-n">{pctPais}%</span>
+              <span>das Prefeituras e Câmaras entregaram a folha</span>
+            </div>
+            <div>
+              <span class="grande-n barreira-n">{n(r?.com_barreira)}</span>
+              <span>põem barreira: captcha, login, bloqueio ou CPF</span>
+            </div>
+          </div>
+
+          <div class="mapa-e-ficha">
+            <div class="mapa-col">
+              <div class="modos" role="group" aria-label="Ver o mapa">
+                <button type="button" data-modo="estado" aria-pressed="true">Por estado</button>
+                <button type="button" data-modo="cidade" aria-pressed="false">Por cidade</button>
+              </div>
+              <div class="palco">
+                <svg id="tv-mapa" role="img" aria-label="Mapa do índice de transparência verificada"></svg>
+                <p class="carregando" id="tv-mapa-carregando">Carregando o mapa…</p>
+                <div class="zoom" role="group" aria-label="Zoom do mapa">
+                  <button type="button" id="tv-mais-zoom" aria-label="Aproximar">+</button>
+                  <button type="button" id="tv-menos-zoom" aria-label="Afastar">−</button>
+                  <button type="button" id="tv-brasil" class="brasil-todo">Brasil</button>
+                </div>
+              </div>
+              <ul class="legenda">
+                {LETRAS.map((f) => <li><span class="amostra letra" style={estiloLetra(f.l)}>{f.l}</span>{f.nome}</li>)}
+                <li><span class="amostra" style={`background:${COR_SEM_NOTA}`} />sem nota</li>
+                <li class="leg-barreira"><span class="amostra contorno" style={`border-color:${COR_BARREIRA}`} />põe barreira (−)</li>
+              </ul>
+            </div>
+            <div class="ficha" id="tv-ficha" aria-live="polite">
+              <p class="dica">Clique num estado para ver o Governo e a Assembleia, e de lá entrar nas cidades dele.</p>
+            </div>
+          </div>
+          <p class="menor">
+            {n(p.publica_exporta)} desses órgãos disseram ao selo oficial (PNTP) que publicam a folha; o nosso programa
+            conseguiu ler a de {n(p.publica_exporta_entregou)}.
+          </p>
+        </section>
+
+        <section class="bloco" id="orgaos">
+          <h2>Procure uma cidade</h2>
+          <div class="filtros">
+            <label class="campo">Município
+              <input id="tv-busca" type="search" placeholder="Digite o nome" autocomplete="off" />
+            </label>
+            <label class="campo uf">Estado
+              <select id="tv-uf"><option value="">Todos</option></select>
+            </label>
+          </div>
+          <p class="contagem" id="tv-contagem" aria-live="polite">Carregando…</p>
+          <table class="lista">
+            <thead>
+              <tr>
+                <th scope="col">Município</th><th scope="col">Órgão</th><th scope="col">Letra</th>
+                <th scope="col">Aviso</th><th scope="col">Portal</th>
+              </tr>
+            </thead>
+            <tbody id="tv-linhas"></tbody>
+          </table>
+          <button type="button" class="botao mais" id="tv-mais" hidden>Mostrar mais</button>
+        </section>
+
+        <section class="bloco fim">
+          <div>
+            <h2>Como medimos</h2>
+            <p>
+              Quatro perguntas sobre o que o portal entregou: publica todo mês, está em dia, dá para baixar, vem completo.
+              A letra é a média: A de 90 pontos para cima, B de 75, C de 50, D abaixo. Barreira põe o −; pedir CPF
+              também desce uma letra. <a href={`${REPO}/docs/indice-transparencia-verificada.md`}>O método inteiro</a>
+            </p>
+          </div>
+          <div>
+            <h2>Achou um erro?</h2>
+            <p>Conteste. Rodamos o programa de novo, conferimos à mão e corrigimos.</p>
+            <a href="mailto:contato@orcamentobrasileiro.com.br?subject=Transpar%C3%AAncia%20verificada%3A%20contesta%C3%A7%C3%A3o">Contestar uma nota</a>
+          </div>
+          <div>
+            <h2>Dados abertos</h2>
+            <p>Cada tentativa fica registrada. O índice e o programa estão abertos.</p>
+            <p class="links">
+              <a href="/data/indicadores/transparencia-verificada.json">JSON</a>
+              <a href={`${REPO}/pipeline/referencia/folha-municipal/notas.csv`}>CSV</a>
+              <a href={`${REPO}/pipeline/src/orcamento_pipeline/folha_municipal`}>O programa</a>
+            </p>
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+</Base>
+
+<script type="application/json" id="tv-nomes-uf" set:html={JSON.stringify(NOMES_UF)} />
+<script type="application/json" id="tv-extras" set:html={JSON.stringify(Object.fromEntries(QUEM_PUBLICA.map((e) => [e.uf, extrasDoEstado(e.uf)])))} />
+<script type="application/json" id="tv-letras" set:html={JSON.stringify({ letras: LETRAS, sem: COR_SEM_NOTA })} />
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+  import { barreirasDoEstado, letraDoEstado, quadroCidade, type Extra, type Orgao } from "../lib/transparencia-quadro";
+  type NotasTema = [number | null, number | null, number | null, number | null, number | null, string,
+    [number | null, string, string, string, number | null]?];
+  type Linha = [string, string, number | null, "p" | "c" | "g" | "a", string, number | null, "" | "b" | "m", string, (NotasTema | null)[], string, string];
+  interface Doc { orgaos: Linha[]; estados?: Linha[]; ufs: Record<string, [number, number, number | null]> }
+  const POR_VEZ = 50;
+  const NOMES_UF: Record<string, string> = JSON.parse(document.getElementById("tv-nomes-uf")?.textContent ?? "{}");
+  // as duas perguntas da antiga página Quem publica, por estado (lib/quem-publica.ts)
+  const EXTRAS: Record<string, Extra[]> = JSON.parse(document.getElementById("tv-extras")?.textContent ?? "{}");
+  const { letras: LETRAS, sem: COR_SEM } = JSON.parse(document.getElementById("tv-letras")?.textContent ?? "{}") as { letras: { l: string; de: number; cor: string; tx: string }[]; sem: string };
+  const MENOS = "−";
+  // a mesma regra de lib/transparencia-verificada.ts (letraDe): barreira põe o "−", CPF ainda desce uma letra
+  function letraDe(v: number | null, barreiras: string[]) {
+    if (v === null) return "";
+    let i = LETRAS.findIndex((f) => v >= f.de);
+    if (barreiras.includes("cpf")) i = Math.min(i + 1, LETRAS.length - 1);
+    return LETRAS[i].l + (barreiras.length ? MENOS : "");
+  }
+  const faixaDe = (letra: string) => LETRAS.find((f) => f.l === letra.replace(MENOS, ""));
+  const corDe = (letra: string) => faixaDe(letra)?.cor ?? COR_SEM;
+  const estiloSelo = (letra: string) => { const f = faixaDe(letra); return f ? `--cor:${f.cor};--tx:${f.tx}` : `--cor:${COR_SEM};--tx:var(--tinta)`; };
+  /** A ordem das categorias: A, A−, B, B−… e, dentro de cada uma, os pontos. Sem letra fica por último. */
+  const posicao = (l: Linha) => (l[9] ? (4 - LETRAS.findIndex((f) => f.l === l[9][0])) * 1000 - (l[9].endsWith(MENOS) ? 500 : 0) + (l[5] ?? 0) : -1);
+  const semAcento = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const slug = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const escapar = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+  const nf = (v: number) => v.toLocaleString("pt-BR");
+  const paginaCidade = (uf: string, nome: string) => `/cidades/${uf.toLowerCase()}/${slug(nome)}/prefeitura/#transparencia`;
+
+  // ——— a lista de órgãos ———
+  const corpo = document.getElementById("tv-linhas");
+  const busca = document.getElementById("tv-busca") as HTMLInputElement | null;
+  const uf = document.getElementById("tv-uf") as HTMLSelectElement | null;
+  const contagem = document.getElementById("tv-contagem");
+  const mais = document.getElementById("tv-mais") as HTMLButtonElement | null;
+  let linhas: Linha[] = [];
+  let mostrar = POR_VEZ;
+
+  function celula(rotulo: string, valor: string, classe = "") {
+    const td = document.createElement("td");
+    td.dataset.rotulo = rotulo;
+    if (classe) td.className = classe;
+    td.textContent = valor;
+    return td;
+  }
+
+  function desenhar() {
+    if (!corpo || !contagem || !mais) return;
+    const q = semAcento(busca?.value.trim() ?? "");
+    const estado = uf?.value ?? "";
+    const filtradas = linhas
+      .filter((l) => (!estado || l[0] === estado) && (!q || semAcento(l[1]).includes(q)))
+      .sort((a, b) => posicao(b) - posicao(a) || a[1].localeCompare(b[1], "pt-BR"));
+    corpo.replaceChildren(...filtradas.slice(0, mostrar).map((l) => {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.dataset.rotulo = "Município";
+      td.className = "mun";
+      const a = document.createElement("a");
+      a.href = paginaCidade(l[0], l[1]);
+      a.textContent = `${l[1]} (${l[0]})`;
+      td.append(a);
+      tr.append(td, celula("Órgão", l[3] === "p" ? "Prefeitura" : "Câmara"));
+      const ind = celula("Letra", "", "indice");
+      if (!l[9]) ind.textContent = "sem nota";
+      else {
+        const s = document.createElement("span");
+        s.className = l[10] ? "selo com-barreira" : "selo";
+        s.setAttribute("style", estiloSelo(l[9]));
+        s.textContent = l[9];
+        ind.append(s);
+      }
+      tr.append(ind);
+      const av = celula("Aviso", "");
+      if (l[6]) {
+        const s = document.createElement("span");
+        s.className = l[6] === "b" ? "aviso barreira" : "aviso sem-folha";
+        s.textContent = l[7];
+        av.append(s);
+      } else av.classList.add("vazio");
+      tr.append(av);
+      const po = celula("Portal", "", l[4] ? "portal" : "portal vazio");
+      if (l[4]) {
+        const a2 = document.createElement("a");
+        a2.href = l[4];
+        a2.rel = "noopener nofollow";
+        a2.target = "_blank";
+        a2.textContent = "Abrir ↗";
+        po.append(a2);
+      }
+      tr.append(po);
+      return tr;
+    }));
+    contagem.textContent = `${nf(filtradas.length)} órgãos` + (filtradas.length > mostrar ? `, mostrando os ${nf(mostrar)} primeiros` : "");
+    mais.hidden = filtradas.length <= mostrar;
+  }
+
+  function filtrarEstado(sigla: string) {
+    if (!uf) return;
+    uf.value = sigla;
+    mostrar = POR_VEZ;
+    desenhar();
+  }
+
+  busca?.addEventListener("input", () => { mostrar = POR_VEZ; desenhar(); });
+  uf?.addEventListener("change", () => { mostrar = POR_VEZ; desenhar(); });
+  mais?.addEventListener("click", () => { mostrar += POR_VEZ * 4; desenhar(); });
+
+  fetch("/data/indicadores/transparencia-verificada.json")
+    .then((r) => r.json())
+    .then((d: Doc) => {
+      linhas = d.orgaos;
+      const ufs = [...new Set(linhas.map((l) => l[0]))].sort();
+      uf?.append(...ufs.map((u) => new Option(u, u)));
+      const pedida = new URLSearchParams(location.search).get("uf")?.toUpperCase();
+      if (uf && pedida && ufs.includes(pedida)) uf.value = pedida;
+      desenhar();
+      mapa(d).catch(() => {
+        const c = document.getElementById("tv-mapa-carregando");
+        if (c) c.textContent = "Não foi possível carregar o mapa.";
+      });
+    })
+    .catch(() => { if (contagem) contagem.textContent = "Não foi possível carregar a lista."; });
+
+  // ——— o mapa: um só, por estado ou por cidade ———
+  interface Lugar { nome: string; uf: string; p: Linha | null; c: Linha | null; indice: number | null; letra: string; barreira: boolean }
+
+  async function mapa(d: Doc) {
+    const d3 = (window as unknown as { d3: any }).d3;
+    const svgEl = document.getElementById("tv-mapa") as unknown as SVGSVGElement | null;
+    const ficha = document.getElementById("tv-ficha");
+    if (!d3 || !svgEl || !ficha) throw new Error("sem d3");
+
+    const lugares = new Map<string, Lugar>();
+    for (const l of d.orgaos) {
+      if (l[2] === null) continue;
+      const k = String(l[2]);
+      const v = lugares.get(k) ?? { nome: l[1], uf: l[0], p: null, c: null, indice: null, letra: "", barreira: false };
+      if (l[3] === "p" || l[3] === "c") v[l[3]] = l;
+      lugares.set(k, v);
+    }
+    for (const v of lugares.values()) {
+      const ns = [v.p?.[5], v.c?.[5]].filter((x): x is number => typeof x === "number");
+      v.indice = ns.length ? Math.round(ns.reduce((a, b) => a + b, 0) / ns.length) : null;
+      const bs = [...new Set([...(v.p?.[10] ? v.p[10].split(";") : []), ...(v.c?.[10] ? v.c[10].split(";") : [])])];
+      v.letra = letraDe(v.indice, bs);
+      v.barreira = bs.length > 0;
+    }
+
+    const [mun, est] = await Promise.all([d3.json("/data/mapa/municipios.geojson"), d3.json("/data/mapa/estados.geojson")]);
+    // o IBGE entrega os polígonos no sentido anti-horário; o d3 espera o contrário (o mesmo acerto do /mapa/)
+    for (const geo of [mun, est]) for (const f of geo.features) {
+      const g = f.geometry;
+      for (const p of g.type === "Polygon" ? [g.coordinates] : g.coordinates)
+        if (d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI) for (const anel of p) anel.reverse();
+    }
+    // o código do estado no IBGE (35) → a sigla (SP), pelos municípios
+    const siglaDoCodigo = new Map<string, string>();
+    for (const [ibge, v] of lugares) siglaDoCodigo.set(ibge.slice(0, 2), v.uf);
+    siglaDoCodigo.set("53", "DF");
+    const siglaDe = (f: any) => siglaDoCodigo.get(String(f.properties.id)) ?? "";
+
+    document.getElementById("tv-mapa-carregando")?.remove();
+    const L = 1000, A = 1000;
+    const svg = d3.select(svgEl).attr("viewBox", `0 0 ${L} ${A}`);
+    const projecao = d3.geoMercator().fitExtent([[8, 8], [L - 8, A - 8]], est);
+    const caminho = d3.geoPath(projecao);
+    const g = svg.append("g");
+    const gMun = g.append("g").attr("class", "muns");
+    const gUf = g.append("g").attr("class", "ests");
+    const gRot = g.append("g").attr("class", "rotulos");
+    let modo: "estado" | "cidade" = "estado";
+    let marcada: SVGPathElement | null = null;
+
+    // O Governo e a Assembleia de cada estado e o que mais conferimos (o gasto em cada cidade e os pagamentos das
+    // prefeituras no Tribunal de Contas): a letra do estado é a média dos pontos do que um robô leu, com as barreiras
+    // de todos (lib/transparencia-quadro.ts, letraDoEstado).
+    const porEstado = new Map<string, { g: Linha | null; a: Linha | null; letra: string; barreira: boolean }>();
+    for (const l of d.estados ?? []) {
+      const v = porEstado.get(l[0]) ?? { g: null, a: null, letra: "", barreira: false };
+      if (l[3] === "g") v.g = l; else v.a = l;
+      porEstado.set(l[0], v);
+    }
+    for (const [uf, v] of porEstado) {
+      const ex = EXTRAS[uf] ?? [];
+      v.letra = letraDoEstado(v.g as Orgao | null, v.a as Orgao | null, ex);
+      v.barreira = barreirasDoEstado(v.g as Orgao | null, v.a as Orgao | null, ex).length > 0;
+    }
+
+    function fichaEstado(sigla: string) {
+      if (!ficha) return;
+      const nome = NOMES_UF[sigla] ?? sigla;
+      const e = porEstado.get(sigla);
+      const u = d.ufs[sigla];
+      const cidades = u
+        ? `<div class="cidades-uf"><strong>As cidades</strong>
+            <p>${nf(u[1])} de ${nf(u[0])} Prefeituras e Câmaras entregaram a folha dos políticos (${Math.round((100 * u[1]) / u[0])}%).
+            Letra média: <span class="tq-selo" style="${estiloSelo(letraDe(u[2], []))}">${letraDe(u[2], []) || "—"}</span></p>
+            <a class="abrir" href="#orgaos" data-ver-uf="${sigla}">Ver as Prefeituras e Câmaras</a></div>`
+        : "";
+      ficha.innerHTML = `<span class="rotulo">Estado</span>
+        ${u ? `<button type="button" class="entrar" data-entrar-uf="${sigla}">Ver as cidades no mapa →</button>` : ""}
+        ${e ? quadroCidade({ titulo: nome, letra: e.letra, p: e.g as Orgao | null, c: e.a as Orgao | null, extras: EXTRAS[sigla] ?? [] }) : `<h3>${escapar(nome)}</h3>`}
+        ${cidades}
+        ${sigla !== "DF" ? `<a class="outra" href="/estados/${sigla.toLowerCase()}/governo/#transparencia">Tudo sobre o governo: ${escapar(nome)} na página do estado</a>` : ""}`;
+    }
+    function fichaCidade(id: string) {
+      if (!ficha) return;
+      const v = lugares.get(id);
+      if (!v) {
+        ficha.innerHTML = `<p class="dica">Brasília não tem Prefeitura nem Câmara Municipal.</p>`;
+        return;
+      }
+      // o mesmo quadro da aba da cidade (lib/transparencia-quadro.ts)
+      ficha.innerHTML = `<button type="button" class="voltar" data-voltar-uf="${v.uf}">← ${escapar(NOMES_UF[v.uf] ?? v.uf)}</button>
+        <span class="rotulo">Cidade</span>
+        ${quadroCidade({ titulo: `${v.nome} (${v.uf})`, letra: v.letra, p: v.p as Orgao | null, c: v.c as Orgao | null })}
+        <a class="outra" href="${paginaCidade(v.uf, v.nome).replace("#transparencia", "")}">Tudo sobre ${escapar(v.nome)}: gastos, receitas e salários</a>`;
+    }
+    ficha.addEventListener("click", (ev) => {
+      const alvo = ev.target as HTMLElement;
+      const a = alvo.closest<HTMLAnchorElement>("a[data-ver-uf]");
+      if (a) filtrarEstado(a.dataset.verUf ?? "");
+      const entrar = alvo.closest<HTMLButtonElement>("[data-entrar-uf]");
+      if (entrar) entrarNoEstado(entrar.dataset.entrarUf ?? "");
+      const voltar = alvo.closest<HTMLButtonElement>("[data-voltar-uf]");
+      if (voltar) { desmarcar(); escolherEstado(voltar.dataset.voltarUf ?? ""); }
+    });
+
+    function desmarcar() {
+      marcada?.classList.remove("marcada");
+      marcada = null;
+    }
+    function marcar(el: SVGPathElement) {
+      marcada?.classList.remove("marcada");
+      marcada = el;
+      el.classList.add("marcada");
+      el.parentNode?.appendChild(el);
+    }
+
+    // as cidades com barreira vão por último, para o contorno vermelho não ficar por baixo das vizinhas
+    const feicoes = [...mun.features].sort((a: any, b: any) => Number(!!lugares.get(String(a.properties.id))?.barreira) - Number(!!lugares.get(String(b.properties.id))?.barreira));
+    gMun.selectAll("path").data(feicoes).join("path")
+      .attr("d", caminho)
+      .attr("fill", (f: any) => corDe(lugares.get(String(f.properties.id))?.letra ?? ""))
+      .classed("com-barreira", (f: any) => !!lugares.get(String(f.properties.id))?.barreira)
+      .on("click", function (this: SVGPathElement, _ev: MouseEvent, f: any) {
+        marcar(this);
+        fichaCidade(String(f.properties.id));
+        // no celular o quadro fica embaixo do mapa: rola até ele, se estiver fora da tela
+        mostrarFicha();
+      });
+
+    gUf.selectAll("path").data(est.features).join("path")
+      .attr("d", caminho)
+      .attr("fill", (f: any) => corDe(porEstado.get(siglaDe(f))?.letra ?? ""))
+      .classed("com-barreira", (f: any) => !!porEstado.get(siglaDe(f))?.barreira)
+      // só o clique muda o quadro; o estado fica marcado e o mapa continua no Brasil
+      .on("click", (_ev: MouseEvent, f: any) => { if (modo === "estado") { escolherEstado(siglaDe(f)); mostrarFicha(); } });
+
+    gRot.selectAll("text").data(est.features).join("text")
+      .attr("transform", (f: any) => `translate(${caminho.centroid(f)})`)
+      .attr("text-anchor", "middle").attr("dominant-baseline", "central")
+      .attr("class", (f: any) => (/^[AB]/.test(porEstado.get(siglaDe(f))?.letra ?? "") ? "claro" : ""))
+      .text((f: any) => (["DF", "SE", "AL", "PB", "RN", "PE", "ES", "RJ"].includes(siglaDe(f)) ? "" : siglaDe(f)));
+
+    // o começo do quadro sempre à vista: no celular ele fica embaixo do mapa; no computador, ao lado, e pode ter
+    // ficado para cima depois de rolar a página
+    function mostrarFicha() {
+      if (!ficha) return;
+      const t = ficha.getBoundingClientRect().top;
+      if (t > innerHeight - 120 || t < 0) ficha.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function escolherEstado(sigla: string) {
+      gUf.selectAll("path").classed("escolhido", (f: any) => siglaDe(f) === sigla);
+      gUf.selectAll("path.escolhido").raise();
+      fichaEstado(sigla);
+    }
+    // entrar no estado (pelo botão do quadro): aproxima e passa a mostrar as cidades; o quadro continua o do estado
+    function entrarNoEstado(sigla: string) {
+      const f = est.features.find((x: any) => siglaDe(x) === sigla);
+      if (!f) return;
+      const [[x0, y0], [x1, y1]] = caminho.bounds(f);
+      const k = Math.min(40, 0.9 / Math.max((x1 - x0) / L, (y1 - y0) / A));
+      trocarModo("cidade");
+      focar(String(f.properties.id));
+      svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(L / 2 - (k * (x0 + x1)) / 2, A / 2 - (k * (y0 + y1)) / 2).scale(k));
+      ficha?.querySelector("[data-entrar-uf]")?.remove();
+      svgEl!.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // dentro de um estado, as cidades dos outros ficam apagadas
+    function focar(codigo: string) {
+      gMun.selectAll("path").classed("fora", (m: any) => !!codigo && String(m.properties.id).slice(0, 2) !== codigo);
+    }
+
+    const botoesModo = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-modo]"));
+    function trocarModo(m: "estado" | "cidade") {
+      modo = m;
+      svgEl!.dataset.modo = m;
+      botoesModo.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === m)));
+    }
+    botoesModo.forEach((b) => b.addEventListener("click", () => { focar(""); trocarModo(b.dataset.modo as "estado" | "cidade"); }));
+    trocarModo("estado");
+
+    // um dedo rola a página; dois dedos, Ctrl + roda ou os botões dão zoom (nada prende a rolagem)
+    const zoom = d3.zoom().scaleExtent([1, 60]).translateExtent([[0, 0], [L, A]])
+      .filter((ev: any) => ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 : !ev.button)
+      .on("zoom", (ev: any) => { g.attr("transform", ev.transform); svgEl.style.setProperty("--k", String(ev.transform.k)); });
+    svg.call(zoom).on("dblclick.zoom", null);
+    svgEl.style.touchAction = "pan-y";
+    document.getElementById("tv-mais-zoom")?.addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 2));
+    document.getElementById("tv-menos-zoom")?.addEventListener("click", () => svg.transition().duration(300).call(zoom.scaleBy, 0.5));
+    document.getElementById("tv-brasil")?.addEventListener("click", () => {
+      desmarcar();
+      focar("");
+      trocarModo("estado");
+      svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
+    });
+  }
+</script>
+
+<style>
+  .topo { padding: 44px 0 28px; display: flex; flex-direction: column; gap: 12px; max-width: 840px; }
+  .topo h1 { font-size: 52px; line-height: 1.05; letter-spacing: -0.025em; }
+  .topo p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
+  .topo p.menor { font-size: 16px; color: var(--texto-3); }
+  .bloco { border-top: 2px solid var(--tinta); padding: 28px 0; display: flex; flex-direction: column; gap: 16px; }
+  .bloco h2 { font-size: 30px; }
+  .bloco > p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); max-width: 820px; }
+  .bloco > p.menor { color: var(--texto-3); font-size: 15px; }
+
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 40px; }
+  .numeros > div { display: flex; align-items: center; gap: 16px; }
+  .grande-n { font-family: var(--serifa); font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .selo.grande-n { padding: 6px 14px; min-width: 1.4em; }
+  .barreira-n { color: #a8461f; }
+  .numeros span:last-child { font-size: 17px; line-height: 1.45; color: var(--texto-2); }
+
+  .mapa-e-ficha { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
+  .mapa-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .modos { display: flex; gap: 0; }
+  .modos button {
+    min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--tinta); background: transparent; color: var(--tinta);
+  }
+  .modos button + button { border-left: 0; }
+  .modos button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .palco { position: relative; }
+  #tv-mapa { display: block; width: 100%; height: auto; aspect-ratio: 1; cursor: grab; }
+  #tv-mapa :global(path) { vector-effect: non-scaling-stroke; }
+  #tv-mapa :global(.muns path) { stroke: var(--papel); stroke-width: 0.35; cursor: pointer; }
+  #tv-mapa :global(.muns path:hover) { stroke: var(--tinta); stroke-width: 1.2; }
+  #tv-mapa :global(.muns path.fora) { opacity: 0.3; }
+  #tv-mapa :global(.muns path.marcada) { stroke: var(--tinta); stroke-width: 2.5; }
+  #tv-mapa :global(.ests path) { stroke: var(--papel); stroke-width: 1.4; cursor: pointer; }
+  #tv-mapa :global(.ests path:hover) { stroke: var(--tinta); stroke-width: 2.2; }
+  #tv-mapa[data-modo="estado"] :global(.ests path.escolhido) { stroke: var(--tinta); stroke-width: 3.5; }
+  #tv-mapa :global(.rotulos text) { font-family: var(--sans); font-size: calc(22px / var(--k, 1)); font-weight: 600; fill: var(--tinta); pointer-events: none; }
+  #tv-mapa :global(.rotulos text.claro) { fill: #ffffff; }
+  /* por cidade: o estado vira só o contorno, por cima das cidades */
+  #tv-mapa[data-modo="cidade"] :global(.ests path) { fill: none; stroke: var(--tinta); stroke-width: 0.9; pointer-events: none; }
+  #tv-mapa[data-modo="cidade"] :global(.rotulos) { display: none; }
+  #tv-mapa[data-modo="estado"] :global(.muns) { visibility: hidden; }
+  .carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; color: var(--texto-3); }
+  .zoom { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 4px; }
+  .zoom button {
+    min-width: 44px; min-height: 44px; font: inherit; font-size: 20px; font-weight: 600; cursor: pointer;
+    background: var(--papel); border: 1px solid var(--tinta); color: var(--tinta);
+  }
+  .zoom .brasil-todo { font-size: 13px; }
+  .legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--texto-2); }
+  .legenda li { display: flex; align-items: center; gap: 6px; }
+  .legenda .titulo-legenda { font-weight: 600; color: var(--tinta); }
+  .amostra { width: 14px; height: 14px; display: inline-block; }
+  .amostra.letra { width: 22px; height: 20px; background: var(--cor); color: var(--tx); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .amostra.contorno { border: 2px solid; background: transparent; }
+  .leg-barreira { color: #a8461f; }
+  :global(.selo.com-barreira) { box-shadow: inset 0 0 0 2px #a8461f; }
+  #tv-mapa :global(.muns path.com-barreira) { stroke: #a8461f; stroke-width: 1.3; }
+  #tv-mapa :global(.muns path.com-barreira:hover), #tv-mapa :global(.muns path.com-barreira.marcada) { stroke: var(--tinta); stroke-width: 2.5; }
+
+  .ficha { border-top: 2px solid var(--tinta); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
+  .ficha :global(h3) { margin: 0; font-family: var(--serifa); font-size: 26px; line-height: 1.15; }
+  .ficha :global(p) { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+  .ficha :global(.dica) { color: var(--texto-3); }
+  .ficha :global(.n-ficha) { display: flex; align-items: center; gap: 10px; }
+  .ficha :global(.cidades-uf) { border-top: 1px solid var(--tinta); margin-top: 14px; padding-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .ficha :global(.cidades-uf p) { margin: 0; color: var(--texto-2); }
+  #tv-mapa :global(.ests path.com-barreira) { stroke: #a8461f; stroke-width: 2; }
+  .ficha :global(.outra) { margin-top: 10px; font-size: 14px; color: var(--texto-2); }
+  .ficha :global(.abrir) { margin-top: 6px; font-weight: 600; }
+  .ficha :global(.entrar) {
+    align-self: flex-start; min-height: 44px; margin: 2px 0 6px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; border: 0; background: var(--tinta); color: var(--papel);
+  }
+  .ficha :global(.voltar) {
+    align-self: flex-start; min-height: 44px; padding: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    border: 0; background: none; color: var(--tinta);
+  }
+  :global(.selo) {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 2.4em; padding: 2px 6px;
+    background: var(--cor); color: var(--tx, var(--tinta)); font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .ficha :global(.n-ficha .selo) { font-size: 22px; min-width: 2.2em; }
+  .rotulo, .ficha :global(.rotulo) { font-size: 13px; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+  .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-3); flex: 1 1 240px; }
+  .campo.uf { flex: 0 1 140px; }
+  .campo input, .campo select {
+    height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--tinta);
+    border: 1px solid var(--areia); background: transparent; border-radius: 0;
+  }
+  .contagem { margin: 0; font-size: 14px; color: var(--texto-3); }
+
+  .lista { width: 100%; border-collapse: collapse; font-size: 15px; border-top: 1px solid var(--tinta); }
+  .lista th { text-align: left; font-size: 12px; font-weight: 600; color: var(--texto-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .lista th, .lista :global(td) { padding: 10px 10px; border-bottom: 1px solid var(--regra-leve); vertical-align: top; }
+  .lista :global(td.num) { font-variant-numeric: tabular-nums; }
+  .lista :global(td.indice) { color: var(--texto-3); font-size: 14px; }
+  .lista :global(td.mun a) { font-weight: 600; }
+  .lista :global(.aviso) { display: inline-block; padding: 2px 8px; font-size: 14px; }
+  .lista :global(.aviso.barreira) { color: #a8461f; border: 1px solid #a8461f; font-weight: 600; }
+  .lista :global(.aviso.sem-folha) { border: 1px dashed var(--areia); color: var(--texto-2); }
+  .lista :global(td.portal a) { white-space: nowrap; font-size: 14px; }
+  .mais { align-self: flex-start; }
+
+  .fim { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px; }
+  .fim > div { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .fim h2 { font-size: 26px; }
+  .fim p { margin: 0; color: var(--texto-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-weight: 600; }
+
+  /* no computador, o mapa fica parado enquanto se lê o quadro ao lado */
+  @media (min-width: 901px) {
+    .mapa-col { position: sticky; top: 16px; }
+  }
+  @media (max-width: 900px) {
+    .mapa-e-ficha { grid-template-columns: 1fr; }
+  }
+  /* no celular, cada órgão vira um cartão: nada desliza de lado */
+  @media (max-width: 760px) {
+    .topo h1 { font-size: 36px; }
+    .topo p { font-size: 18px; }
+    .grande-n { font-size: 48px; }
+    .lista, .lista tbody { display: block; border: 0; }
+    .lista thead { display: none; }
+    .lista :global(tr) {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 12px;
+      border-top: 1px solid var(--tinta); padding: 12px 0 16px;
+    }
+    .lista :global(td) { display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; }
+    .lista :global(td::before) { content: attr(data-rotulo); font-size: 12px; color: var(--texto-3); }
+    .lista :global(td.mun) { grid-column: 1 / -1; font-size: 17px; }
+    .lista :global(td.mun::before), .lista :global(td.vazio) { display: none; }
+  }
+</style>

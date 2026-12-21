@@ -25,6 +25,8 @@ from ._mensal import Sessao, num
 from .recife import nome_compativel
 
 EMPRESAS = ("embu",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): Cloudflare Turnstile na consulta.
+BARREIRA = "captcha"
 EMPRESA = "embu"
 CAPSOLVER = "https://api.capsolver.com"
 ACTION = "consulta_publica"

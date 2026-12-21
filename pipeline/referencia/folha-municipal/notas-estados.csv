@@ -1,0 +1,18 @@
+uf,orgao,tema,mes_coleta,disponibilidade,meses_com_valor,meses_lidos,atualidade,atraso_meses,formato,nota_formato,completude,itens_conferidos,faltam
+AL,governo,folha-servidores,2026-11,100,12,12,100,1,api,85,100,3,
+CE,assembleia,verba,2026-12,100,12,12,100,0,aberto,100,100,3,
+CE,governo,folha-servidores,2026-11,100,12,12,75,2,aberto,100,67,3,partes
+DF,governo,folha-servidores,2026-11,100,12,12,75,2,aberto,100,100,3,
+ES,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,100,3,
+GO,governo,folha-servidores,2026-11,100,10,10,100,1,aberto,100,83,3,partes_detalhe
+MA,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,50,3,partes_detalhe; teto
+MS,assembleia,verba,2026-12,100,12,12,100,1,aberto,100,100,3,
+MS,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,50,3,partes_detalhe; teto
+PB,governo,folha-servidores,2026-11,100,12,12,75,2,aberto,100,83,3,partes_detalhe
+PE,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,83,3,partes_detalhe
+PI,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,67,3,teto
+PR,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,83,3,partes_detalhe
+RN,governo,folha-servidores,2026-11,100,6,6,100,1,api,85,83,3,partes_detalhe
+RO,governo,folha-servidores,2026-11,100,12,12,100,1,aberto,100,33,3,partes; teto
+SC,governo,folha-servidores,2026-11,100,12,12,100,1,api,85,67,3,teto
+SP,assembleia,verba,2026-12,100,12,12,100,1,aberto,100,100,3,

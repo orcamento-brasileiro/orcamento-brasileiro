@@ -40,6 +40,7 @@ import EscolasCidade from "./gasto/EscolasCidade.astro";
 import SaudeUnidades from "./gasto/SaudeUnidades.astro";
 import SaudeInternacoes from "./gasto/SaudeInternacoes.astro";
 import SalarioEleitos from "./gasto/SalarioEleitos.astro";
+import TransparenciaCidade from "./gasto/TransparenciaCidade.astro";
 import DestinoDinheiro from "./gasto/DestinoDinheiro.astro";
 import ImpostoVolta from "./gasto/ImpostoVolta.astro";
 import ObrasParadasCidade from "./obras/ObrasParadasCidade.astro";
@@ -140,6 +141,7 @@ const P: Record<string, string> = {
   "pessoal": "Quanto a prefeitura gasta com pessoal?",
   "previdencia": "Quem paga a aposentadoria dos servidores?",
   "salarios": "Quanto ganham o prefeito e os vereadores?",
+  "transparencia": "O portal mostra quanto ganham os políticos?",
   "pagamentos": "Para quem a prefeitura pagou?",
   "sem-licitacao": "Quanto a prefeitura pagou sem licitação?",
   "precos": "A prefeitura paga caro pelos remédios?",
@@ -163,7 +165,7 @@ const GRUPOS_PREFEITURA: Grupo[] = [
   ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${pref} gasta`, ["areas", "dentro", "com-o-que", "destino-educacao", "destino-saude"]],
   ["de-onde", "De onde vem o dinheiro", "O que vem de fora e as emendas de deputados e senadores", ["origem", "emendas", "emendas-pagou", "emendas-estaduais"]],
   ["contas", "As contas fecham?", "Sobra, dívida, a nota do Tesouro e o ano em andamento", ["receitas", "divida", "capag", "ano-atual", "teto-fpm"]],
-  ["servidores", "Servidores e eleitos", "Quanto custa a folha, a aposentadoria e quanto ganham os eleitos", ["pessoal", "previdencia", "salarios"]],
+  ["servidores", "Servidores e eleitos", "Quanto custa a folha, a aposentadoria e quanto ganham os eleitos", ["pessoal", "previdencia", "salarios", "transparencia"]],
   ["compras", "Compras e pagamentos", `A quem ${pref} paga, como compra e se paga caro`, ["pagamentos", "sem-licitacao", "precos", "contratos"]],
 ];
 // As duas partes da página, na ordem em que aparecem (no DF, sem abas, o governo vem primeiro).
@@ -297,6 +299,7 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
               {id === "pessoal" && !ehDF && <Bloco id="pessoal" pergunta={P["pessoal"]} cartao soPadrao="o gasto com pessoal"><PessoalResultado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={parecidas} cartao /></Bloco>}
               {id === "previdencia" && !ehDF && <Bloco id="previdencia" pergunta={P["previdencia"]} cartao soPadrao="a aposentadoria dos servidores"><PrevidenciaServidores ibge={c.ibge} esfera="mun" quem={quem} grupo={parecidas} cartao /></Bloco>}
               {id === "salarios" && !ehDF && <Bloco id="salarios" pergunta={P["salarios"]} cartao soPadrao="o salário do prefeito e dos vereadores"><SalarioEleitos cidade={c} faixa={faixa} cartao /></Bloco>}
+              {id === "transparencia" && !ehDF && <Bloco id="transparencia" pergunta={P["transparencia"]} cartao soPadrao="se o portal mostra a folha"><TransparenciaCidade cidade={c} cartao /></Bloco>}
               {id === "pagamentos" && temDados && !ehDF && <Bloco id="pagamentos" pergunta={P["pagamentos"]} cartao soPadrao="para quem a prefeitura pagou"><PagamentosCidade cidade={c} quem={quem} cartao /></Bloco>}
               {id === "sem-licitacao" && temDados && !ehDF && <Bloco id="sem-licitacao" pergunta={P["sem-licitacao"]} cartao soPadrao="o que foi pago sem licitação"><SemLicitacaoCidade cidade={c} quem={quem} faixa={faixa} cartao /></Bloco>}
               {id === "precos" && temDados && !ehDF && <Bloco id="precos" pergunta={P["precos"]} cartao soPadrao="o preço dos remédios"><PrecosRemedios ibge={c.ibge} quem={quem} uf={c.uf} cartao /></Bloco>}

@@ -1,0 +1,43 @@
+/* O quadro de uma cidade no Índice de Transparência Verificada (lib/transparencia-quadro.ts). */
+.tq { display: flex; flex-direction: column; gap: 14px; }
+.tq-topo { display: flex; gap: 14px; align-items: center; }
+.tq-texto { display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+.tq-titulo { font-family: var(--serifa); font-size: 22px; line-height: 1.15; color: var(--tinta); }
+.tq-selo {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2em; padding: 1px 6px;
+  background: var(--cor); color: var(--tx, var(--tinta)); font-weight: 700; font-size: 14px; line-height: 1.4;
+}
+.tq-selo.tq-grande { flex: none; width: 60px; height: 60px; padding: 0; font-family: var(--serifa); font-size: 32px; }
+.tq-com-barreira { box-shadow: inset 0 0 0 2px #a8461f; }
+.tq-selo.tq-grande.tq-com-barreira { box-shadow: inset 0 0 0 3px #a8461f; }
+
+.tq-tabela { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.35; table-layout: fixed; }
+.tq-tabela thead td { width: 36%; border-bottom: 1px solid var(--tinta); }
+.tq-tabela thead th { text-align: left; vertical-align: bottom; padding: 6px 6px 8px; border-bottom: 1px solid var(--tinta); }
+.tq-orgao { font-family: var(--serifa); font-size: 17px; font-weight: 700; margin-right: 8px; }
+.tq-tabela tbody th { text-align: left; font-weight: 500; color: var(--texto-2); padding: 9px 8px 9px 0; vertical-align: top; }
+.tq-tabela tbody td { padding: 9px 6px; vertical-align: top; }
+.tq-tabela tbody tr + tr > * { border-top: 1px solid var(--regra-leve, #ded7c6); }
+.tq-resp { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; line-height: 1.5; white-space: nowrap; }
+.tq-sim { background: #3d8f5f; color: #ffffff; }
+.tq-parte { background: #ecdca6; color: var(--tinta); }
+.tq-nao { background: #a8461f; color: #ffffff; }
+.tq-fato { display: block; margin-top: 3px; font-size: 13px; color: var(--texto-2); }
+.tq-nada { color: var(--texto-3); font-size: 13px; }
+.tq-barreira { font-weight: 700; color: #a8461f; }
+.tq-tabela a { font-weight: 600; }
+.tq-nota { margin: 0; font-size: 13px !important; line-height: 1.45; color: var(--texto-3) !important; }
+
+@media (max-width: 480px) {
+  .tq-tabela { font-size: 13px; }
+  .tq-tabela thead td { width: 32%; }
+  .tq-orgao { display: block; margin: 0 0 4px; font-size: 16px; }
+}
+.tq-tema { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--texto-3); }
+.tq-mais { display: flex; flex-direction: column; }
+.tq-mais-titulo { font-family: var(--serifa); font-size: 18px; padding: 4px 0 6px; color: var(--tinta); }
+.tq-item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid #ded7c6; }
+.tq-item strong { display: block; font-size: 15px; line-height: 1.35; }
+.tq-quem { display: block; font-size: 13px; color: var(--texto-3); }
+.tq-item-resp { display: flex; gap: 6px; align-items: flex-start; }
+.tq-item p { grid-column: 1 / -1; margin: 0; font-size: 14px !important; line-height: 1.5; color: var(--texto-2); }

@@ -39,7 +39,7 @@ import urllib.request
 from collections import Counter
 from datetime import date
 
-from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import BUSCA_CARGOS, UA, Http, Linha, SemConsulta, anotar_barreira, mandato, sem_acento
 
 EMPRESAS = ("portal-facil", "outra:portalfacil.com.br")   # valores da coluna `empresa` do orgaos.csv
 EMPRESA = "portal-facil"
@@ -264,7 +264,10 @@ class PortalFacil:
         st, corpo = self.http.chamar(url, cabecalhos={"Accept": "text/html"})
         if isinstance(self.http, SessaoBrightData):
             return st, corpo
+        if _desafio(corpo):
+            anotar_barreira("anti-robo")   # vale para o índice mesmo sem o Bright Data
         if (st == 403 or _desafio(corpo)) and os.environ.get("BRIGHTDATA_BROWSER_WSS", "").strip():
+            anotar_barreira("anti-robo")
             print("    portalfacil: Cloudflare; abrindo pelo Bright Data Scraping Browser", flush=True)
             self.http = SessaoBrightData(os.environ["BRIGHTDATA_BROWSER_WSS"].strip())
             self.http.navegar(url)

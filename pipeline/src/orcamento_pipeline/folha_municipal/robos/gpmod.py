@@ -45,7 +45,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from ..comum import BUSCA_CARGOS, UA, Linha, SemConsulta, mandato, sem_acento
+from ..comum import BUSCA_CARGOS, UA, Linha, SemConsulta, anotar_barreira, mandato, sem_acento
 
 EMPRESAS = ("outra:presconinformatica.com.br", "outra:citynex.com.br", "outra:intertecsolucoes.com.br")
 APP = "109"            # o aplicativo da transparência (o link de Ubatuba aponta 104, que é outro aplicativo)
@@ -485,6 +485,7 @@ class Portal:
     def identificar(self, pagina: str) -> str:
         """Passa pelo portão de identificação (nome, CPF e telefone + código por e-mail) e devolve a página do
         relatório. Os dados do requerente só vão no POST, nunca são gravados ou logados."""
+        anotar_barreira("cpf")
         remetente = _dominio(self.base)
         antes = _uids_antes(remetente)
         st, _, otp = _apex(self, PAGINA, pagina, "BTN_PROSSEGUIR", _identidade())

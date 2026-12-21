@@ -1,7 +1,8 @@
 # Índice de gestão municipal: metodologia (rascunho v0)
 
-Dezembro de 2026. Rascunho para discussão: nada disso está no site, os pisos e metas são propostas a calibrar, e as
-decisões em aberto estão no fim. É o par do índice de desenvolvimento (`docs/indice-desenvolvimento/`, em outra
+Dezembro de 2026. Rascunho para discussão: os pisos e metas são propostas a calibrar, e as decisões em aberto estão
+no fim. A primeira versão no site (v0, com três das cinco dimensões) está descrita em "No site (v0)", logo antes das
+decisões em aberto. É o par do índice de desenvolvimento (`docs/indice-desenvolvimento/`, em outra
 worktree), que mede o resultado para quem mora. Este mede **o que a prefeitura faz com o dinheiro e com as
 obrigações que tem**.
 
@@ -775,6 +776,40 @@ Fiorilli e Núcleo Gov, esta com três módulos), cada uma num formato. Falta fa
    comissionados por 100 ativos (e, à parte, o efetivo em cargo de confiança, onde o portal separa), temporários por
    100 ativos e a folha do portal dividida pelo gasto declarado. "Acima do prefeito" fica como pista, fora da nota,
    até separarmos as verbas que não contam para o teto. Diárias por habitante, por ora, só na Portal TP.
+
+## No site (v0)
+
+Dezembro de 2026, a partir do mock aprovado em 21/12 (Claude Design, artifact SLDHw5nBaoT6wDfK546WZ4). Onde aparece:
+a página `/indice-de-gestao` (`site/src/pages/indice-de-gestao.astro`), o primeiro bloco da aba "A prefeitura" da
+página da cidade (`site/src/components/gasto/GestaoCidade.astro`) e o cartão "Quem trabalha na prefeitura?" no grupo
+dos servidores (`site/src/components/gasto/QuadroPessoalCidade.astro`).
+
+**O que muda em relação ao protótipo:**
+
+- **Três partes, não cinco.** Contas, regras e portal entram na letra. Planejamento aparece como "em breve" (falta
+  baixar a LOA de cada ano) e serviços fica ao lado da letra, não dentro.
+- **A letra só sai com as três partes medidas.** Sem as contas do ano (não entregues, ou que não fecham) ou sem a
+  nota do portal, a prefeitura fica sem letra e a página diz qual parte falta. Em dezembro de 2026: 4.781 das 5.569
+  prefeituras com letra.
+- **Mínimos fixos de educação (25%) e saúde (15%).** O mínimo que a prefeitura declara vem com lixo em alguns casos
+  (70, 0,25, milhões), então a regra usa o da lei para todas. A saúde abaixo do mínimo caiu de 64 para 44 prefeituras
+  com isso.
+- **Relatórios no prazo contados por tipo.** O Ranking do Tesouro dá a fração no prazo de cada tipo; a página mostra
+  "3 de 6 bimestrais e 2 de 3 do pessoal e da dívida" e a DCA à parte, em vez de um total único (o "13 de 18" do mock
+  de Itabuna estava errado: era 0,722 × 18, não uma contagem).
+- **Lista padrão: as capitais.** Antes da busca a página mostra as 26 capitais, na ordem da posição entre todas as
+  prefeituras com letra, e não uma lista escolhida.
+
+**Como roda:**
+
+- `uv run indice-gestao contas [--ano 2025]`, no Mac, uma vez por ano: lê os caches da DCA (três anos), os mínimos e
+  o pessoal declarados, o ISP da previdência e o Ranking do Tesouro (baixa o zip se não for passado) e grava
+  `pipeline/referencia/indice-gestao/contas-AAAA.csv`, que vai para o git.
+- `uv run indice-gestao site`, todo dia no `dados.sh`: junta o CSV das contas com a transparência verificada da
+  Prefeitura (a mesma conta de `/transparencia-verificada`) e com o quadro de pessoal dos robôs, e grava
+  `site/public/data/indicadores/indice-gestao.json` (a lista, lida também pela busca) e `indice-gestao-cidades.json`
+  (o detalhe, lido só na montagem das páginas).
+- O quadro de pessoal entra só como contagem por vínculo. Nenhum nome vai para o site.
 
 ## Decisões em aberto
 

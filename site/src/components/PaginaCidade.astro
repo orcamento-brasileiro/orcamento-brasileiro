@@ -41,6 +41,8 @@ import SaudeUnidades from "./gasto/SaudeUnidades.astro";
 import SaudeInternacoes from "./gasto/SaudeInternacoes.astro";
 import SalarioEleitos from "./gasto/SalarioEleitos.astro";
 import TransparenciaCidade from "./gasto/TransparenciaCidade.astro";
+import GestaoCidade from "./gasto/GestaoCidade.astro";
+import QuadroPessoalCidade from "./gasto/QuadroPessoalCidade.astro";
 import DestinoDinheiro from "./gasto/DestinoDinheiro.astro";
 import ImpostoVolta from "./gasto/ImpostoVolta.astro";
 import ObrasParadasCidade from "./obras/ObrasParadasCidade.astro";
@@ -117,6 +119,7 @@ const P: Record<string, string> = {
   "divida-ativa": "Quanto as empresas daqui devem à União?",
   "bndes": "Quanto o BNDES emprestou aqui?",
   // A prefeitura
+  "gestao": "A prefeitura cuida bem do dinheiro e cumpre o que a lei manda?",
   "areas": "Para onde vai o dinheiro?",
   "dentro": "Em que se gasta dentro da saúde e da educação?",
   "com-o-que": `Com o que ${pref} gasta?`,
@@ -133,6 +136,7 @@ const P: Record<string, string> = {
   // Nas cidades com a folha da prefeitura (por enquanto, as da Paraíba), o assunto começa por quem ganha mais que o prefeito.
   "teto-fpm": tetoDoMunicipio(c.ibge) ? "Quem ganha mais que o prefeito?" : "Quanto a prefeitura deixa de receber com os salários acima do teto?",
   "pessoal": "Quanto a prefeitura gasta com pessoal?",
+  "quadro": "Quem trabalha na prefeitura?",
   "previdencia": "Quem paga a aposentadoria dos servidores?",
   "salarios": "Quanto ganham o prefeito e os vereadores?",
   "transparencia": "O portal mostra quanto ganham os políticos?",
@@ -153,10 +157,12 @@ const GRUPOS_CIDADE: Grupo[] = [
   ["empresas", "As empresas", "Quem deve à União e quem pegou empréstimo", ["divida-ativa", "bndes"]],
 ];
 const GRUPOS_PREFEITURA: Grupo[] = [
+  // O índice de gestão abre a aba: a letra resume as contas, as regras da lei e o portal (components/gasto/GestaoCidade.astro).
+  ["nota-gestao", "A nota da prefeitura", "Se cuida bem do dinheiro e cumpre o que a lei manda", ["gestao"]],
   ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${pref} gasta`, ["areas", "dentro", "com-o-que", "destino-educacao", "destino-saude"]],
   ["de-onde", "De onde vem o dinheiro", "O que vem de fora e as emendas de deputados e senadores", ["origem", "emendas", "emendas-pagou", "emendas-estaduais"]],
   ["contas", "As contas fecham?", "Sobra, dívida, a nota do Tesouro e o ano em andamento", ["receitas", "divida", "capag", "ano-atual", "teto-fpm"]],
-  ["servidores", "Servidores e eleitos", "Quanto custa a folha, a aposentadoria e quanto ganham os eleitos", ["pessoal", "previdencia", "salarios", "transparencia"]],
+  ["servidores", "Servidores e eleitos", "Quanto custa a folha, a aposentadoria e quanto ganham os eleitos", ["pessoal", "quadro", "previdencia", "salarios", "transparencia"]],
   ["compras", "Compras e pagamentos", `A quem ${pref} paga, como compra e se paga caro`, ["pagamentos", "sem-licitacao", "precos", "contratos"]],
 ];
 // As duas partes da página, na ordem em que aparecem (no DF, sem abas, o governo vem primeiro).
@@ -271,6 +277,7 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
               {id === "divida-ativa" && <Bloco id="divida-ativa" pergunta={P["divida-ativa"]} cartao soPadrao="a dívida ativa da União"><DividaAtivaCidade cidade={c} cartao /></Bloco>}
               {id === "bndes" && <Bloco id="bndes" pergunta={P["bndes"]} cartao soPadrao="os empréstimos do BNDES"><BndesCidade cidade={c} cartao /></Bloco>}
               {/* A prefeitura */}
+              {id === "gestao" && !ehDF && <Bloco id="gestao" pergunta={P["gestao"]} cartao largo soPadrao="a nota da prefeitura"><GestaoCidade cidade={c} cartao /></Bloco>}
               {id === "areas" && ctx && <Bloco id="areas" pergunta={P["areas"]} cartao largo><div class="ficha" data-parte="areas-cartao" set:html={areasCartaoHtml(ctx)} /></Bloco>}
               {id === "dentro" && ctx && <Bloco id="dentro" pergunta={P["dentro"]} cartao largo><div class="ficha" data-parte="destaques" set:html={destaquesHtml(ctx)} /></Bloco>}
               {id === "com-o-que" && ctx && <Bloco id="com-o-que" pergunta={P["com-o-que"]} cartao><div class="ficha" data-parte="natureza-cartao" set:html={naturezaCartaoHtml(ctx)} /></Bloco>}
@@ -286,6 +293,7 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
               {id === "ano-atual" && temDados && <Bloco id="ano-atual" pergunta={P["ano-atual"]} cartao><AnoEmAndamento ente={c} esfera="mun" quem={quem} cartao /></Bloco>}
               {id === "teto-fpm" && !ehDF && <Bloco id="teto-fpm" pergunta={P["teto-fpm"]} cartao soPadrao="os salários acima do teto e o FPM"><SupersalariosCidade cidade={c} cartao /></Bloco>}
               {id === "pessoal" && !ehDF && <Bloco id="pessoal" pergunta={P["pessoal"]} cartao soPadrao="o gasto com pessoal"><PessoalResultado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={parecidas} cartao /></Bloco>}
+              {id === "quadro" && !ehDF && <Bloco id="quadro" pergunta={P["quadro"]} cartao soPadrao="quem trabalha na prefeitura"><QuadroPessoalCidade cidade={c} cartao /></Bloco>}
               {id === "previdencia" && !ehDF && <Bloco id="previdencia" pergunta={P["previdencia"]} cartao soPadrao="a aposentadoria dos servidores"><PrevidenciaServidores ibge={c.ibge} esfera="mun" quem={quem} grupo={parecidas} cartao /></Bloco>}
               {id === "salarios" && !ehDF && <Bloco id="salarios" pergunta={P["salarios"]} cartao soPadrao="o salário do prefeito e dos vereadores"><SalarioEleitos cidade={c} faixa={faixa} cartao /></Bloco>}
               {id === "transparencia" && !ehDF && <Bloco id="transparencia" pergunta={P["transparencia"]} cartao soPadrao="se o portal mostra a folha"><TransparenciaCidade cidade={c} cartao /></Bloco>}

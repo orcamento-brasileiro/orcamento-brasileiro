@@ -238,6 +238,9 @@ fila_cidades() {
   pipe pode-falhar "Salário dos eleitos municipais" folha-municipal-site --sem-baixar
   # Transparência verificada: notas e avisos de cada órgão, de notas.csv e marcas.csv (no git)
   pipe pode-falhar "Transparência verificada" folha-municipal indice-site
+  # Índice de gestão: as contas do ano (pipeline/referencia/indice-gestao/contas-AAAA.csv, feitas à mão uma vez por ano
+  # com `uv run indice-gestao contas`) com a transparência da Prefeitura e o quadro de pessoal dos robôs (no git)
+  pipe pode-falhar "Índice de gestão" indice-gestao site
   # Para quem vai o dinheiro da saúde e da educação (MSC do SICONFI, ~3 h a 1 consulta por segundo): carga à mão
   # (uv run saude-entidades); aqui só a cópia de referência.
   pipe pode-falhar "Saúde e educação: para quem vai" saude-entidades --sem-baixar

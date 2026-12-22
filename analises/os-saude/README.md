@@ -3,6 +3,8 @@
 **Pergunta:** quanto do dinheiro que as prefeituras gastam com saúde vai para organizações sociais (OS), Santas
 Casas e outras entidades privadas? Onde isso se concentra, desde quando e quem recebe?
 
+Contas refeitas em 22/12/2026, com a população do IBGE no porte de cada cidade e os pagamentos do Rio de Janeiro e de Goiás.
+
 Página: [orcamentobrasileiro.com.br/analises/os-saude](https://orcamentobrasileiro.com.br/analises/os-saude).
 Números: [`resultados.json`](resultados.json), gravado pelo comando abaixo. Todo número da página sai desse arquivo.
 
@@ -44,8 +46,8 @@ anual (DCA, RREO) cruza as duas coisas.
 com mais de 100 mil habitantes que mandaram a MSC de todos os anos de 2019 a 2025. As que passam da metade em 2025
 são baixadas também, para saber se já passavam em 2019.
 
-**Quem recebe.** Onze tribunais de contas estaduais e o TCM-SP publicam o que cada prefeitura pagou a cada
-fornecedor (`pagamentos.py` e os coletores de cada estado). O pipeline guarda os 15 maiores fornecedores de cada
+**Quem recebe.** Os tribunais de contas de 13 estados, o TCM-SP, o Contas Rio e, em Goiás, os portais de 166
+prefeituras publicam o que cada prefeitura pagou a cada fornecedor (`pagamentos.py` e os coletores de cada estado). O pipeline guarda os 15 maiores fornecedores de cada
 prefeitura. Desses, entram os cujo CNPJ (pela raiz, os 8 primeiros dígitos) está no CNES:
 
 - como dono ou mantenedor de um estabelecimento sem fins lucrativos (natureza jurídica 3xxx);
@@ -76,8 +78,8 @@ mostra as duas contas juntas e não afirma crescimento.
 - **Só o dinheiro da prefeitura.** O que o governo do estado paga direto a hospitais (regionais, Santas Casas) não
   entra.
 - **OS e Santa Casa misturadas.** A separação depende de como cada prefeitura lança o contrato de gestão.
-- **O nome de quem recebe só em 12 estados** (AC, AM, CE, ES, MG, PB, PE, PR, RS, SC, SP, TO) e só entre os 15
-  maiores fornecedores de cada prefeitura. Rio de Janeiro, Bahia e os outros não publicam os pagamentos por credor
-  num formato que dê para baixar.
+- **O nome de quem recebe só em 14 estados** (AC, AM, CE, ES, GO, MG, PB, PE, PR, RJ, RS, SC, SP, TO) e só entre os 15
+  maiores fornecedores de cada prefeitura. Os pagamentos por credor da Bahia e dos outros estados ainda não
+  estão no site.
 - **Salários.** O que uma OS paga a médicos e diretores não está em base pública nacional. Para saber, só com
   pedido de acesso à informação à prefeitura, à OS ou ao tribunal de contas.

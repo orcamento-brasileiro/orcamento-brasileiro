@@ -927,7 +927,7 @@
     const quem = estado.esfera === "mun" ? "da prefeitura" : "do governo estadual";
     const s = situacao?.[estado.medida];
     document.getElementById("leg-sem").textContent = emd ? "sem emendas pagas" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas ou dado duvidoso" : !sit ? (estado.medida === "dep" ? "sem as contas ou sem separar os repasses" : "sem prestação de contas")
-      : estado.medida === "mort" ? "poucos nascimentos" : estado.medida === "ideb" ? "sem nota" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas no ano" : estado.medida === "hom" && estado.esfera === "mun" ? "menos de 50 mil habitantes" : "sem dado";
+      : estado.medida === "mort" ? "poucos nascimentos" : estado.medida === "ideb" ? "sem nota" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas no ano" : estado.medida === "hom" && estado.esfera === "mun" ? "menos de 50 mil habitantes ou sem contagem" : "sem dado";
     document.getElementById("leg-titulo").textContent = emd ? `${estado.emdUn === "total" ? "Emendas pagas, total" : "Emendas pagas por morador (R$)"} · ${emendas?.ano ?? ""}` : sit ? {
       mort: `Mortes antes de 1 ano a cada mil nascidos · ${s?.ano ?? ""}`,
       hom: `Homicídios a cada 100 mil habitantes · ${s?.ano ?? ""}`,
@@ -1012,11 +1012,13 @@
     document.getElementById("ano-topo").textContent = rotuloAno();
     document.getElementById("ano").value = estado.ano;
     const n = Object.keys(base()).length;
+    // De 2024 em diante a população é a estimativa do IBGE para o mesmo ano; antes, a que veio com as contas (moradores.py).
+    const fontePop = estado.ano >= 2024 ? " População: estimativa do IBGE para o mesmo ano." : " População: a que veio com as contas.";
     document.getElementById("rodape").innerHTML = ehParcial()
-      ? `<strong>${nf0.format(n)} ${mun ? "prefeituras" : "governos estaduais"}</strong> com o relatório de janeiro a ${parcial.ate} de ${parcial.ano} entregue ao Tesouro Nacional. Valores acumulados no ano, que ainda podem ser corrigidos.`
+      ? `<strong>${nf0.format(n)} ${mun ? "prefeituras" : "governos estaduais"}</strong> com o relatório de janeiro a ${parcial.ate} de ${parcial.ano} entregue ao Tesouro Nacional. Valores acumulados no ano, que ainda podem ser corrigidos.${fontePop}`
       : mun
-      ? `<strong>${nf0.format(n)} prefeituras</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."}`
-      : `<strong>${n} governos estaduais</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."} O gasto do governo federal em cada lugar ainda não está no mapa.`;
+      ? `<strong>${nf0.format(n)} prefeituras</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."}${fontePop}`
+      : `<strong>${n} governos estaduais</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."} O gasto do governo federal em cada lugar ainda não está no mapa.${fontePop}`;
     const maiores = Object.entries(totaisFluxo()).sort((a, b) => b[1] - a[1]).slice(0, 4);
     if (imp) {
       document.getElementById("fluxo-explica").textContent = estado.sel
@@ -1129,7 +1131,7 @@
       const area = { mort: ["saude", "saúde"], hom: ["seg", "segurança pública"] }[q];
       const gasto = area && r[I[area[0]]] > 0 ? (r[I[area[0]]] / r[I.pop]) * fator() : null;
       const ancora = { mort: "saude", hom: "seguranca", agua: "saneamento", esgoto: "saneamento" }[q];
-      const semNumero = q === "mort" ? "Poucos nascimentos para uma taxa que se possa comparar." : q === "hom" ? "Homicídios só são mostrados para cidades com mais de 50 mil habitantes." : "Sem o dado do Censo.";
+      const semNumero = q === "mort" ? "Poucos nascimentos para uma taxa que se possa comparar." : q === "hom" ? "O site só tem a contagem de homicídios de cidades com mais de 50 mil habitantes, e esta ainda não entrou nela." : "Sem o dado do Censo.";
       blocos.push(bloco(titulo, formatar(v), `
         <p class="bloco-nota">${v === null ? semNumero : `${quando}: <strong>${formatar(v)}</strong> ${unidade}.`}
           ${med !== null ? ` Mediana ${comparar}: ${formatar(med)}.` : ""}${sv.brasil !== null ? ` Brasil: ${formatar(sv.brasil)}.` : ""}</p>

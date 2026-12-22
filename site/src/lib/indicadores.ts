@@ -277,9 +277,13 @@ interface DocSeguranca {
   anos: Record<string, Record<string, [number, number, number]>>;
   /** ano → ibge → [mesmo formato], só cidades com mais de 50 mil habitantes */
   mun?: Record<string, Record<string, [number, number, number]>>;
+  /** as cidades contadas: uma que não está aqui não tem taxa zero, só não foi contada */
+  cidades?: string[];
 }
 const arquivosSeguranca = import.meta.glob<DocSeguranca>("../../public/data/indicadores/seguranca.json", { eager: true, import: "default" });
 const docSeguranca: DocSeguranca | null = Object.values(arquivosSeguranca)[0] ?? null;
+const cidadesContadas = docSeguranca?.cidades ? new Set(docSeguranca.cidades) : null;
+const homicidiosContados = (ibge: string) => !cidadesContadas || cidadesContadas.has(ibge);
 
 export interface Homicidios {
   fonte: string;
@@ -330,7 +334,7 @@ export function homicidiosDe(e: Cidade, esfera: "uf" | "mun" = "uf"): Homicidios
   if (!docSeguranca || !docEstados) return null;
   const porAno = esfera === "uf" ? docSeguranca.anos : docSeguranca.mun ?? {};
   const ano = Object.keys(porAno).sort().at(-1);
-  if (!ano || (esfera === "mun" && e.pop < POP_HOMICIDIOS)) return null;
+  if (!ano || (esfera === "mun" && (e.pop < POP_HOMICIDIOS || !homicidiosContados(String(e.ibge))))) return null;
   const doAno = porAno[ano];
   const v = doAno[String(e.ibge)] ?? (esfera === "mun" ? [0, 0, 0] as [number, number, number] : undefined);
   if (!v || !e.pop) return null;
@@ -338,7 +342,7 @@ export function homicidiosDe(e: Cidade, esfera: "uf" | "mun" = "uf"): Homicidios
   // Comparação: os outros estados (sem o DF) ou as cidades do mesmo porte com a seção.
   const comparaveis = esfera === "uf"
     ? docEstados.cidades.filter((x) => x.ibge !== 53)
-    : (docCidades?.cidades ?? []).filter((x) => x.faixa === e.faixa && x.pop >= POP_HOMICIDIOS);
+    : (docCidades?.cidades ?? []).filter((x) => x.faixa === e.faixa && x.pop >= POP_HOMICIDIOS && homicidiosContados(String(x.ibge)));
   // A população do mesmo ano dos homicídios, quando o IBGE tem; senão, a da base do site.
   const popDoAno = (x: Cidade) => docPopulacao?.anos[ano]?.[String(x.ibge)] ?? x.pop;
   const taxas = comparaveis.map((x) => { const y = doAno[String(x.ibge)]; return por100mil(y ? y[0] + y[1] : 0, popDoAno(x)); });
@@ -518,7 +522,7 @@ export function situacaoParaMapa(): SituacaoDoMapa {
         const y = docSeguranca.anos[ano][k];
         uf[k] = taxa(y, pop);
         if (y) { n += y[0] + y[1]; p += pop; }
-      } else if (docSeguranca.mun?.[ano]) mun[k] = taxa(docSeguranca.mun[ano][k], pop);
+      } else if (docSeguranca.mun?.[ano] && homicidiosContados(k)) mun[k] = taxa(docSeguranca.mun[ano][k], pop);
     }
     out.hom = { ano, fonte: docSeguranca.fonte, mun, uf, brasil: p ? r1((n / p) * 1e5) : null };
   }

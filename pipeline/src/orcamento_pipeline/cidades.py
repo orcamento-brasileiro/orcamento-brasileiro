@@ -13,6 +13,9 @@ num único arquivo, data/raw/siconfi/dca-ie/{ano}.json.gz (ver CacheAno);
 respostas vazias (prefeitura que ainda não entregou) são consultadas de novo
 a cada execução. A API bloqueia
 acima do limite documentado de 1 requisição por segundo (HTTP 429), então as chamadas seguem esse ritmo.
+
+A população (valores por morador e faixa de tamanho) é a que vem com a DCA até 2023 e a estimativa do IBGE para o
+mesmo ano de 2024 em diante: a que o SICONFI manda ficou parada na prévia do Censo (ver moradores.py).
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from . import moradores
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -340,6 +344,7 @@ def baixar_lote(entes: list[dict], anos: list[int], paralelo: int, rotulo: str,
                 continue
             r = resumir(itens)
             if r:
+                r["pop"] = moradores.do_ano(e["cod_ibge"], ano, r["pop"])
                 resumos[ano][e["cod_ibge"]] = r
         print(f"  {len(resumos[ano])} com dados ({time.time() - t0:.0f}s)", flush=True)
     return resumos, pendentes
@@ -383,7 +388,7 @@ def montar(entes: list[dict], anos: list[int], resumos: dict[int, dict[int, dict
         if ano is None and ibge in pendentes:
             continue
         if ano is None:
-            registros.append(base | {"pop": e["populacao"], "ano": None})
+            registros.append(base | {"pop": moradores.do_ano(ibge, anos[-1], e["populacao"]), "ano": None})
             continue
         r = resumos[ano][ibge]
         pop = r["pop"] or e["populacao"]
@@ -400,6 +405,7 @@ def montar(entes: list[dict], anos: list[int], resumos: dict[int, dict[int, dict
     return {
         "gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "fonte": "SICONFI/Tesouro Nacional, DCA Anexo I-E",
+        "fonte_pop": f"{moradores.FONTE}, de {moradores.PRIMEIRO_ANO} em diante; antes, a população informada com a DCA",
         "anos": anos,
         "funcoes": funcoes,
         "subfuncoes": subfuncoes,

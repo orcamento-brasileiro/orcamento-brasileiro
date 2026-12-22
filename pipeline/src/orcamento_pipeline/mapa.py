@@ -20,7 +20,7 @@ Saídas em site/public/data/mapa/:
                     sai de `uv run rfb`, em rfb-mun/{ano}.json
 - municipios.geojson, estados.geojson  malhas do IBGE, simplificadas
 
-Cada registro é uma lista: população, despesa, saúde, educação, segurança, pago e, quando há
+Cada registro é uma lista: população (a do IBGE para o mesmo ano, de 2024 em diante: ver moradores.py), despesa, saúde, educação, segurança, pago e, quando há
 receita, os valores de `receitas.CAMPOS`, na mesma ordem. A página do mapa (site/public/mapa/)
 depende dessa ordem: mudar aqui exige mudar o objeto `I` de lá.
 """
@@ -36,6 +36,7 @@ from datetime import date
 from pathlib import Path
 
 from . import cidades as c
+from . import moradores
 from .fontes import CONTEXTO_TLS, USER_AGENT, baixar_ipca
 from .contas import ANEXOS as ANEXOS_CONTAS, balanco, filtro as filtro_contas, natureza
 from .receitas import receita
@@ -57,9 +58,11 @@ def filtro_receita(itens: list[dict]) -> list[dict]:
     return [{k: i.get(k) for k in CAMPOS_CACHE_RECEITA} for i in itens]
 
 
-def registro(itens_despesa: list[dict] | None, itens_receita: list[dict] | None) -> tuple[list[int] | None, dict | None]:
+def registro(ibge: str, ano: int, itens_despesa: list[dict] | None, itens_receita: list[dict] | None) -> tuple[list[int] | None, dict | None]:
     """(registro do mapa, resumo da despesa) de um ente num ano."""
     d = c.resumir(itens_despesa) if itens_despesa else None
+    if d:
+        d["pop"] = moradores.do_ano(ibge, ano, d["pop"])
     if not d or not d["pop"]:
         return None, None
     f = d["funcoes"]
@@ -160,7 +163,7 @@ def main() -> None:
         areas: dict = {"mun": {}, "uf": {}}
         for esfera in ("mun", "uf"):
             for ibge in nomes[esfera]:
-                r, d = registro(despesa.obter(int(ibge)), receitas.obter(int(ibge)))
+                r, d = registro(ibge, ano, despesa.obter(int(ibge)), receitas.obter(int(ibge)))
                 if not r:
                     continue
                 doc[esfera][ibge] = r

@@ -107,7 +107,7 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
             <div class="barras porte">
               {d.porPorte.map((f) => (
                 <>
-                  <span class="nome">{f.faixa.replace(" habitantes", "")}<small>{nf.format(f.cidades)} cidades</small></span>
+                  <span class="nome">{f.faixa.replace(/ (habitantes|moradores)$/, "")}<small>{nf.format(f.cidades)} cidades</small></span>
                   <span class="barra"><i style={`width: ${largura(f.de100, maiorPorte)}`}></i><strong class="num">R$ {f.de100}</strong></span>
                 </>
               ))}
@@ -205,7 +205,7 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
         <section class="parte">
           <h2>Quem recebe</h2>
           <p class="texto">
-            O nome de quem recebe só aparece onde o tribunal de contas publica os pagamentos da prefeitura a cada fornecedor:
+            O nome de quem recebe só aparece onde o tribunal de contas ou o portal da prefeitura publica os pagamentos a cada fornecedor:
             {" "}{d.quem.ufs} estados, {nf.format(d.quem.cidades)} cidades. Somando essas cidades, as entidades que mais receberam:
           </p>
           <div class="tabela quem" role="table" aria-label="Entidades de saúde que mais receberam das prefeituras">
@@ -232,8 +232,8 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
           )}
           <p class="nota">
             O valor é tudo o que essas prefeituras pagaram à entidade no ano, de qualquer área. Só entram os 15 maiores
-            fornecedores de cada prefeitura que têm hospital, clínica ou unidade no cadastro do SUS. O Rio de Janeiro, a Bahia
-            e outros estados ficam de fora: o tribunal de contas de lá não publica esses pagamentos.
+            fornecedores de cada prefeitura que têm hospital, clínica ou unidade no cadastro do SUS. A Bahia e
+            outros estados ficam de fora: ainda não temos os pagamentos das prefeituras de lá.
           </p>
         </section>
 
@@ -277,7 +277,7 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
               <strong>Todas as cidades.</strong> {nf.format(5569 - d.cidades)} ficaram de fora: não mandaram a prestação de contas de
               dezembro ou mandaram uma que não bate com o balanço anual.
             </li>
-            <li><strong>O nome de quem recebe em todo o país.</strong> Só onde o tribunal de contas publica os pagamentos.</li>
+            <li><strong>O nome de quem recebe em todo o país.</strong> Só onde o tribunal de contas ou o portal da prefeitura publica os pagamentos.</li>
           </ul>
         </section>
       </article>
@@ -297,7 +297,7 @@ const ultimo = d.serie?.anos[d.serie.anos.length - 1];
           <p class="rotulo">Fontes</p>
           <ul>
             <li>Tesouro Nacional, SICONFI (Matriz de Saldos Contábeis)</li>
-            <li>Tribunais de contas de {d.quem.ufs} estados</li>
+            <li>Tribunais de contas e portais de prefeituras de {d.quem.ufs} estados</li>
             <li>Ministério da Saúde, CNES</li>
             <li>IBGE</li>
           </ul>

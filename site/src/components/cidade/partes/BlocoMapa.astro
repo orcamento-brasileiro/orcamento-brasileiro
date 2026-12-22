@@ -1,9 +1,0 @@
----
-import Seta from "./Seta.astro";
-import type { BlocoDesenhado } from "../../../lib/cidade-historia";
-const { b } = Astro.props as { b: BlocoDesenhado };
----
-
-<a class:list={["bl", { grande: b.grande, claro: b.neutra }]} href={b.href} style={b.style}>
-  <span class="in"><span class="nome">{b.nome}</span><strong>{b.texto}</strong><span class="q"><span>{b.pergunta}</span><Seta /></span></span>
-</a>

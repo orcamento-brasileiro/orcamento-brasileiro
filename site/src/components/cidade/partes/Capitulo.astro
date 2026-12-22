@@ -1,0 +1,19 @@
+---
+/**
+ * Um capítulo da página da cidade. Sem nenhuma pergunta com dado, some inteiro (e o nome dele sai da lista de assuntos: ver SoComDado.astro).
+ * Com `titulo`, começa por um título; sem ele, pela parte que traz o resumo.
+ */
+interface Props { id: string; titulo?: string; texto?: string }
+const { id, titulo, texto } = Astro.props;
+const html = (await Astro.slots.render("default")).replace(/<div class="un-curtas"[^>]*>\s*<\/div>/g, "");
+// Sem o resumo (a prefeitura que não separou as áreas do gasto, por exemplo), o endereço do assunto fica no capítulo.
+const semId = !titulo && !new RegExp(`\\sid="${id}"`).test(html);
+const tem = /class="(?:ch-parte|ch-topo|ch-solta|avisos|ch-aviso)\b/.test(html);
+---
+
+{tem && (
+  <div class="un-cap" data-cap={id} id={semId ? id : undefined}>
+    {titulo && <header class="un-titulo" id={id}><h2>{titulo}</h2>{texto && <p set:html={texto} />}</header>}
+    <Fragment set:html={html} />
+  </div>
+)}

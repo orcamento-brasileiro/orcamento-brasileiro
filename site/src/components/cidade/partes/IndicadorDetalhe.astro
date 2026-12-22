@@ -1,5 +1,5 @@
 ---
-/** Um indicador do IBDM na página de detalhes: a resposta em palavras e as barras da cidade, das parecidas e do Brasil. */
+/** Um indicador do IBDM na página da cidade: a resposta em palavras e as barras da cidade, das parecidas e do Brasil. */
 import type { Cidade } from "../../../lib/cidades";
 import { montarCartao, type Tema } from "../../../lib/cartoes-indicadores";
 import { indicadoresDaCidade, type Comparacao } from "../../../lib/indice-parecidas";
@@ -11,7 +11,7 @@ const x = await indicadoresDaCidade(cidade);
 const k = x ? montarCartao(tema, x, cidade.nome) : null;
 const c = k?.regua.c;
 const mil = (v: number) => v.toLocaleString("pt-BR");
-// Melhor ou pior: a mesma regra da página principal (10% de diferença; na duração da vida, 2 anos), e nas porcentagens
+// Melhor ou pior: a mesma regra dos resumos (10% de diferença; na duração da vida, 2 anos), e nas porcentagens
 // também 2 pontos ou mais: 1% contra 0% não é "pior".
 const perto = !!k && !!c && c.aqui !== null && c.parecidas !== null && valorDoTexto(k.regua.marca(c.aqui))?.tipo === "%"
   && Math.abs(valorDoTexto(k.regua.marca(c.aqui))!.v - (valorDoTexto(k.regua.marca(c.parecidas))?.v ?? 0)) < 2;
@@ -25,6 +25,8 @@ const barras = (c: Comparacao, texto: (v: number | null) => string) => {
   const pct = ls.some((l) => valorDoTexto(l.texto)?.tipo === "%"), max = Math.max(...ls.map((l) => l.v), 0), escala = pct && max >= 10 && max <= 100 ? 100 : max || 1;
   return ls.map((l) => ({ ...l, trilho: escala === 100, w: `${Math.max(0, (100 * l.v) / escala).toFixed(1)}%` }));
 };
+// "Brasil: 18%." já está na barra de baixo.
+const texto = !k ? "" : c?.brasil == null ? k.texto : k.texto.replace(/Brasil: \S+( anos)?\.(\s+|$)/, "").trim();
 const NOME = { m: "Melhor", p: "Pior", i: "Parecido" };
 ---
 
@@ -33,7 +35,7 @@ const NOME = { m: "Melhor", p: "Pior", i: "Parecido" };
     <div class="ch-lado">
       <h3 class="pergunta">{pergunta}</h3>
       <p><strong>{k.numero}</strong> {k.rotulo}. {posicao}</p>
-      <p class="ch-miudo" set:html={k.texto} />
+      {texto && <p class="ch-miudo" set:html={texto} />}
       {k.aviso && <p class="cc-aviso">{k.aviso}</p>}
     </div>
     <div class="corpo">

@@ -1,0 +1,16 @@
+---
+/**
+ * A página inteira passa por aqui no fim: a lista de assuntos perde os capítulos que esta cidade não tem (`<li data-se="emendas">`), e o
+ * link para uma pergunta que ela não tem vai para o capítulo dela (`onde`) ou vira texto. Assim nenhuma das 5.570 cidades fica com link morto.
+ */
+interface Props { onde: Record<string, string> }
+const { onde } = Astro.props;
+let html = await Astro.slots.render("default");
+const caps = new Set([...html.matchAll(/\bdata-cap="([^"]+)"/g)].map((m) => m[1]));
+html = html.replace(/<li\b[^>]*\bdata-se="([^"]+)"[^>]*>[\s\S]*?<\/li>/g, (li, id) => (caps.has(id) ? li : ""));
+const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+html = html.replace(/<a\b([^>]*)\bhref="#([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g, (a, antes, id, depois, dentro) =>
+  ids.has(id) ? a : ids.has(onde[id]) ? `<a${antes}href="#${onde[id]}"${depois}>${dentro}</a>` : `<span>${dentro}</span>`);
+---
+
+<Fragment set:html={html} />

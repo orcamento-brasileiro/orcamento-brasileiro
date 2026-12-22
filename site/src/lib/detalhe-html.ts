@@ -1,5 +1,5 @@
 /**
- * o HTML que os componentes da página de detalhes já escrevem (com `cartao`, styles/cartoes.css), arrumado para
+ * o HTML que os componentes de components/gasto/ já escrevem (com `cartao`, styles/cartoes.css), arrumado para
  * o desenho novo (components/cidade/partes/Detalhe.astro): a resposta em texto vai para a esquerda; à direita, a tabela "Aqui ×
  * Parecidas" vira barras, a barra dividida em fatias vira uma barra por linha, e as listas ganham a barra do valor.
  * Só muda a forma: os números são os que o componente escreveu.

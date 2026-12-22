@@ -3,7 +3,7 @@
 import type { ImpostoVolta } from "../../../lib/resumo-cidade";
 import { reais } from "../../../lib/cidade-historia";
 import Tres from "./Tres.astro";
-import Ver from "./Ver.astro";
+import Seta from "./Seta.astro";
 interface Props { imposto: ImpostoVolta; nome: string; uf: string; ver: string }
 const { imposto: i, nome, uf, ver } = Astro.props;
 const menos = i.saldo < 0;
@@ -21,5 +21,5 @@ const menos = i.saldo < 0;
   <details class="metodo"><summary><span>Como lemos este número</span></summary><div class="metodo-corpo">
     <p>Pagou: os impostos federais recolhidos aqui ({reais(i.uniao)} por morador), o ICMS ({reais(i.icms.porMorador)}{i.icms.oficial ? ", da Secretaria da Fazenda" : ", estimado pela parte que a prefeitura recebe"}) e o ISS e o IPTU ({reais(i.prefeitura)}). O imposto é contado onde a empresa recolhe. IPVA, ITBI e taxas ficaram de fora. Voltou: tudo o que a prefeitura gastou (que já inclui o que recebeu da União e do estado) e o que a União paga direto às pessoas e às entidades daqui.</p>
   </div></details>
-  <Ver texto="E só do imposto federal, quanto volta?" href={ver} />
+  <p class="ch-ver"><a href={ver}><span>E só do imposto federal, quanto volta?</span><Seta /></a></p>
 </section>

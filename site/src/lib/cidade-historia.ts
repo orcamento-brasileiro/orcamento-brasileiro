@@ -1,27 +1,19 @@
 /**
- * os números da página de cidade contada como "o caminho do dinheiro"
+ * Os números da página de cidade contada como "o caminho do dinheiro"
  * (components/cidade/PaginaCidade.astro). Mock: artifact 1c50f0dc-f9a4-4afc-89bf-6f42166b95e0.
- * Reaproveita os assuntos de lib/cidade-simples.ts; aqui ficam só a parte de cada R$ 100 nas cidades parecidas,
- * "O que chama atenção", as perguntas que levam aos detalhes e os blocos do gráfico do fim.
+ * Reaproveita os números de lib/cidade-simples.ts; aqui ficam a parte de cada R$ 100 nas cidades parecidas, os resumos de
+ * saúde, educação, ruas e emendas e "O que chama atenção".
  */
 import { ehColetivo, nomeAutor } from "./autores-emendas";
-import { fornecedoresDe } from "./emendas-fornecedores";
 import { caminhoPolitico, docPoliticos, politicoDoAutor } from "./politicos";
-import { cidadeSimples, type CidadeSimples, type Item, type Linha } from "./cidade-simples";
+import { cidadeSimples, type CidadeSimples, type Linha } from "./cidade-simples";
 import { docCidades, medianaDa, type Cidade } from "./cidades";
-import { contasDe, parcialDe, type Contas } from "./contas";
-import { dividaDe } from "./divida";
-import { dividaAtivaEm } from "./divida-ativa";
+import { contasDe, type Contas } from "./contas";
 import { NOME_AREA } from "./ficha-html";
 import { cemReais } from "./ficha-simples";
 import { moedaCurta } from "./formato";
 import { separouOrigem } from "./origem-receita";
-import { emendasDe, escolasDe, idebDe, internacoesDe, mortalidadeDe, saneamentoDe, unidadesSaudeDe } from "./indicadores";
-import { gestaoDe, situacaoDasRegras } from "./indice-gestao";
-import { obrasNaCidade } from "./obras-paradas";
-import { licitacaoDe, pagamentosDe } from "./pagamentos";
-import { docPrecos, precosDe } from "./precos";
-import { salariosDe } from "./salario-eleitos";
+import { emendasDe, escolasDe, mortalidadeDe, unidadesSaudeDe } from "./indicadores";
 
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -43,9 +35,6 @@ export interface Fatia {
   porMorador?: number;
   comum?: number | null;
 }
-export interface Pergunta { texto: string; href: string }
-export interface Bloco extends Fatia { pergunta: string; href: string }
-export interface Gancho { num: string; pergunta: string; fato: string; href: string }
 export interface Destaque { titulo: string; texto: string }
 
 const emCem = (n: number, v: number) => (n === 0 && v > 0 ? "menos de R$\u00a01" : `R$\u00a0${n}`);
@@ -74,11 +63,6 @@ const EXPLICA: Record<string, string> = {
   "02": "ações que a prefeitura perdeu", "08": "ajuda a famílias, idosos e crianças", "26": "ônibus, estradas e trânsito", "17": "saneamento da cidade",
 };
 const NOME: Record<string, string> = { "09": "Aposentadorias", "28": "Dívidas e repasses" };
-const O_QUE_PAGA: Record<string, string> = {
-  "09": "Paga quem trabalhou na prefeitura e se aposentou.", "28": "Dívidas antigas e pagamentos que a lei obriga.", "04": "O custo de manter a prefeitura funcionando.",
-  "08": "Ajuda a famílias, idosos e crianças em dificuldade.", "26": "Ônibus, estradas e trânsito.", "01": "O custo da Câmara de Vereadores.", "17": "Água, esgoto e saneamento.",
-  "13": "Festas, bibliotecas e outros lugares de cultura.", "20": "Apoio a quem planta e cria.", "02": "Ações que a prefeitura perdeu na Justiça.", "18": "Parques, limpeza e proteção da natureza.", "06": "Guarda municipal e defesa civil.",
-};
 
 /** O número de uma linha das tabelas ("5,8", "1.234"), para o tamanho da barra. */
 export const valorDe = (t: string | null) => (t === null ? null : Number(t.replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")));
@@ -99,56 +83,13 @@ function medida(l: Linha): Medida {
 export interface Area {
   id: string; nome: string; texto: string; rs: string | null;
   aqui: number | null; par: number | null; diferenca: string;
-  medidas: Medida[]; serie: { ano: number; valor: number; preliminar: boolean }[]; notaSerie: string; aviso: string; ver: Pergunta | null;
+  medidas: Medida[]; serie: { ano: number; valor: number; preliminar: boolean }[]; notaSerie: string; aviso: string;
 }
 
-type Caixa = [number, number, number, number];
-/** Blocos com a área proporcional ao valor e o mais perto possível do quadrado (treemap "squarified"): x, y, largura e altura em %. */
-function encaixar(valores: number[], largura: number, altura: number): Caixa[] {
-  const escala = (largura * altura) / valores.reduce((t, v) => t + v, 0), saida: Caixa[] = [];
-  let x = 0, y = 0, w = largura, h = altura, i = 0;
-  const pior = (fila: number[], lado: number) => { const s = fila.reduce((t, v) => t + v, 0); return Math.max(...fila.map((v) => Math.max((lado * lado * v) / (s * s), (s * s) / (lado * lado * v)))); };
-  while (i < valores.length) {
-    const lado = Math.min(w, h), fila = [valores[i] * escala];
-    while (i + fila.length < valores.length && pior([...fila, valores[i + fila.length] * escala], lado) <= pior(fila, lado)) fila.push(valores[i + fila.length] * escala);
-    const s = fila.reduce((t, v) => t + v, 0), grosso = s / lado;
-    let p = 0;
-    for (const v of fila) {
-      const t = v / grosso;
-      saida.push(w >= h ? [x, y + p, grosso, t] : [x + p, y, t, grosso]);
-      p += t;
-    }
-    if (w >= h) { x += grosso; w -= grosso; } else { y += grosso; h -= grosso; }
-    i += fila.length;
-  }
-  return saida.map(([a, b, c, d]) => [(100 * a) / largura, (100 * b) / altura, (100 * c) / largura, (100 * d) / altura]);
-}
-/** Entre vários encaixes, o que mais deixa os blocos com largura e altura para o nome e o valor (o texto é mais largo que alto). */
-function melhorEncaixe(v: number[], largura: number, altura: number): Caixa[] {
-  let melhor: Caixa[] = [], menor = Infinity;
-  for (let f = 0.3; f <= 1.5; f += 0.05) {
-    const cs = encaixar(v, largura * f, altura);
-    const nota = cs.reduce((t, [, , w, h]) => t + Math.max(0, 1 - (w * largura) / 100 / 140) * 2 + Math.max(0, 1 - (h * altura) / 100 / 92) * 2, 0) + 0.02 * Math.abs(Math.log(f / 0.65));
-    if (nota < menor) { menor = nota; melhor = cs; }
-  }
-  return melhor;
-}
-export interface BlocoDesenhado extends Bloco { grande: boolean; style: string }
-/** O mesmo gráfico em duas formas: deitado no computador (1120 × 500) e em pé no celular (340 × 900). */
-function desenhar(blocos: Bloco[]): BlocoDesenhado[] {
-  if (!blocos.length) return [];
-  const bs = [...blocos].sort((p, q) => q.n - p.n), v = bs.map((b) => b.n);
-  const pc = melhorEncaixe(v, 1120, 500), cel = melhorEncaixe(v, 290, 900);
-  const vars = (k: string, c: Caixa) => ["x", "y", "w", "h"].map((n, i) => `--${k}${n}:${c[i].toFixed(2)}%`).join(";");
-  return bs.map((b, i) => ({ ...b, grande: b.n >= 18, style: `${vars("p", pc[i])};${vars("c", cel[i])}` }));
-}
-
-export async function cidadeHistoria(c: Cidade, detalhes: string) {
-  const s: CidadeSimples = await cidadeSimples(c, detalhes);
-  const nome = c.nome, a = (id: string) => `${detalhes}#${id}`;
+export async function cidadeHistoria(c: Cidade) {
+  const s: CidadeSimples = await cidadeSimples(c);
   const linhas = new Map(s.linhas.map((l) => [l.curto, l]));
-  const [unid, inter, mort, ideb, san, escolas, contas, parcial] = [
-    unidadesSaudeDe(c), internacoesDe(c), mortalidadeDe(c, "mun"), idebDe(c), saneamentoDe(c, "mun"), escolasDe(c), await contasDe(c, "mun"), await parcialDe(c, "mun")];
+  const [unid, mort, escolas, contas] = [unidadesSaudeDe(c), mortalidadeDe(c, "mun"), escolasDe(c), await contasDe(c, "mun")];
 
   // ---- Quanto gasta por mês para cada morador
   const total = c.total?.[0] ?? 0, pmTotal = total / c.pop, medTotal = medianaDa(c, "total");
@@ -210,20 +151,16 @@ export async function cidadeHistoria(c: Cidade, detalhes: string) {
   const serie = mort?.serie ?? [], ultimo = serie.at(-1), antes = serie.filter((p) => !p.preliminar).at(-1);
   const mudou = ultimo && antes && antes.valor > 0 ? ultimo.valor / antes.valor - 1 : 0;
   const provisorios = serie.filter((p) => p.preliminar).map((p) => p.ano);
-  const hist = ideb?.mi?.historico ?? [];
   const historias: Area[] = ([
     { id: "saude", nome: "Saúde", ...custo("10"), texto: `${pagaSaude ? `Paga ${pagaSaude}. ` : ""}O estado e a União também pagam saúde na cidade.`,
       medidas: serie.length ? medidas("vacinas", "internações que o posto poderia ter evitado") : medidas("vacinas", "internações que o posto poderia ter evitado", "morte de bebês"),
       serie, notaSerie: serie.length && mort?.taxa != null ? `Somando ${mort.anos.join(" e ")}, são ${nf1.format(mort.taxa)} a cada mil.${mort.mediana !== null ? ` Nas parecidas, ${nf1.format(mort.mediana)}.` : ""}` : "",
-      aviso: "", ver: (unid?.hospitais.length ?? 0) >= 2 ? { texto: `Qual hospital mais interna em ${nome}?`, href: a("postos") } : inter ? { texto: "Para onde vai quem precisa ser internado?", href: a("internacoes") } : unid ? { texto: "Onde ficam os postos de saúde?", href: a("postos") } : null },
+      aviso: "" },
     { id: "educacao", nome: "Educação", ...custo("12"), texto: escolas?.escolas.length ? `Paga ${escolas.escolas.length === 1 ? "a escola" : `as ${nf0.format(escolas.escolas.length)} escolas`} da prefeitura, com ${nf0.format(escolas.alunos)} alunos.` : "Paga as creches e as escolas da prefeitura.",
-      medidas: medidas("creche", "nota do 1º ao 5º ano", "atraso na escola"), serie: [], notaSerie: "", aviso: "Gastar mais não garante, sozinho, um resultado melhor. A renda das famílias também pesa na nota.",
-      ver: hist.length > 2 && (ideb?.mi?.nota != null || ideb?.mf?.nota != null || ideb?.ei?.nota != null || ideb?.ef?.nota != null) ? { texto: `A nota das escolas subiu ou caiu desde ${hist[0][0]}?`, href: a("educacao") } : escolas?.escolas.length ? { texto: "Quais são as escolas da prefeitura?", href: a("escolas") } : null },
+      medidas: medidas("creche", "nota do 1º ao 5º ano", "atraso na escola"), serie: [], notaSerie: "", aviso: "Gastar mais não garante, sozinho, um resultado melhor. A renda das famílias também pesa na nota." },
     { id: "ruas", nome: "Ruas, praças e obras", ...custo("15"), texto: "É o que o orçamento chama de urbanismo: ruas, praças, obras e serviços da cidade.",
-      medidas: medidas("asfalto", "bueiro", "árvore na rua"), serie: [], notaSerie: "", aviso: "", ver: san ? { texto: "Quantos moradores ainda não têm esgoto na rede?", href: a("saneamento") } : null },
+      medidas: medidas("asfalto", "bueiro", "árvore na rua"), serie: [], notaSerie: "", aviso: "" },
   ] satisfies Area[]).filter((x) => x.rs || x.medidas.length);
-  const outrasContas = areas.filter((x) => !["10", "12", "15", "outras"].includes(x.cod)).slice(0, 3).map((x) => ({
-    nome: x.nome, texto: x.texto, oque: O_QUE_PAGA[x.cod] ?? "", porMorador: `Por morador, ${x.porMorador! < 1.5 ? "é" : "são"} ${reais(x.porMorador!)} no ano.${x.comum ? ` Nas parecidas, ${reais(x.comum)}.` : ""}` }));
 
   // Em cidade pequena, a taxa de um acontecimento raro vem puxada para a da região (docs/indice-desenvolvimento/metodologia.md): a página avisa.
   const saudeH = historias.find((x) => x.id === "saude");
@@ -243,7 +180,7 @@ export async function cidadeHistoria(c: Cidade, detalhes: string) {
   };
   const bons = ordem("m").map(conte), ruins = ordem("p").map(conte);
   const morte: Destaque[] = mudou >= 0.15 ? [{ titulo: "A morte de bebês subiu", texto: `De ${nf1.format(antes!.valor)} a cada mil nascidos em ${antes!.ano} para ${nf1.format(ultimo!.valor)} em ${ultimo!.ano}.${ultimo!.preliminar ? " O número ainda é provisório." : ""}` }] : [];
-  const daLei: Destaque[] = [], itensLei = s.lei?.itens ?? [];
+  const daLei: Destaque[] = [], itensLei = s.lei ?? [];
   const naoFez = itensLei.filter((i) => i.valor === "Não cumpriu"), semResposta = itensLei.filter((i) => i.valor === "Não declarou");
   const minimos = semResposta.filter((i) => i.nome.startsWith("Mínimo em ")).map((i) => i.nome.slice(10));
   if (naoFez.length) daLei.push({ titulo: naoFez.length > 1 ? `Não cumpriu ${naoFez.length} regras da lei` : "Não cumpriu uma regra da lei", texto: naoFez.map((i) => `${i.nome}: ${i.sub}.`).join(" ") });
@@ -252,42 +189,8 @@ export async function cidadeHistoria(c: Cidade, detalhes: string) {
   const reserva = [...(morte.length ? ruins : ruins.slice(1)), ...bons.slice(1)];
   const destaques = [...primeiros, ...reserva].slice(0, 3);
 
-  // ---- As perguntas do meio da página
-  const lic = licitacaoDe(c), pag = pagamentosDe(c);
-  const ver = {
-    receita: contas && contas.iptu > 0 ? { texto: "Quanto a prefeitura arrecada de IPTU?", href: a("receitas") } : contas ? { texto: "Quanto vem de cada imposto?", href: a("receitas") } : null,
-    contas: parcial ? { texto: `E em ${parcial.ano}, como vão as contas?`, href: a("ano-atual") } : contas ? { texto: "Sobrou dinheiro nos outros anos?", href: a("receitas") } : null,
-    lei: s.lei ? { texto: "Que nota a prefeitura tira por cuidar do dinheiro?", href: a("gestao") } : null,
-    recebe: lic ? { texto: "Quem mais recebeu sem licitação?", href: a("sem-licitacao") } : pag ? { texto: "Quem mais recebeu da prefeitura?", href: a("pagamentos") } : s.eleitos ? { texto: "Quanto ganha cada eleito?", href: a("salarios") } : null,
-    fora: { texto: "O que o governo federal faz aqui?", href: a("beneficios") },
-  } satisfies Record<string, Pergunta | null>;
-
-  // ---- O gráfico do fim: cada bloco é uma área, com a pergunta que os detalhes respondem
-  const deFora = inter?.recebe?.fora ? Math.round((100 * inter.recebe.fora) / inter.recebe.n) : 0;
-  const temNota = escolas?.escolas.some((e) => e.ideb[0] !== null || e.ideb[1] !== null);
-  const PERGUNTA: Record<string, [string, string]> = {
-    "10": deFora >= 20 ? [`De onde vem quem se interna aqui? ${deFora} de cada 100 são de outra cidade.`, "internacoes"] : inter && inter.naCidade < 0.6 * inter.n ? ["Para onde vai quem precisa de hospital?", "internacoes"] : unid ? ["Onde ficam os postos e os hospitais?", "postos"] : ["No que se gasta dentro da saúde?", "assunto-saude"],
-    "12": temNota && escolas!.escolas.length > 1 ? ["Que nota tirou a escola do seu bairro?", "escolas"] : ["As escolas ensinam bem?", "assunto-educacao"],
-    "09": ["Quem paga a aposentadoria dos servidores?", "previdencia"], "15": san || medidas("asfalto").length ? ["Como é a rua de quem mora aqui?", "assunto-ruas"] : ["Quanto é por morador?", "areas"], "28": dividaDe(c.ibge, "mun") ? ["A prefeitura deve muito?", "divida"] : contas ? ["Sobrou dinheiro no ano?", "receitas"] : ["Quanto é por morador?", "areas"],
-    "04": contas ? ["Quanto vai para salários?", "com-o-que"] : ["Quanto é por morador?", "areas"], outras: ["Quanto vai para cada uma?", "areas"],
-  };
-  const blocos: Bloco[] = areas.filter((x) => x.n > 0).map((x) => { const [pergunta, id] = PERGUNTA[x.cod] ?? ["Quanto é por morador?", "areas"]; return { ...x, pergunta, href: a(id) }; });
-
-  // Bloco de menos de R$ 5 não dá para ler nem para tocar no celular: entra em "Outras áreas".
-  const pequenos = blocos.filter((b) => b.n < 5 && b.cod !== "outras"), outrasB = blocos.find((b) => b.cod === "outras");
-  if (outrasB && pequenos.length) {
-    outrasB.n += pequenos.reduce((t, b) => t + b.n, 0);
-    outrasB.texto = emCem(outrasB.n, 1);
-    outrasB.nome = `Outras ${Number(outrasB.nome.replace(/\D/g, "")) + pequenos.length} áreas`;
-  }
-  const mapa = desenhar(outrasB ? blocos.filter((b) => !pequenos.includes(b)) : blocos);
-
-  // ---- O que não cabe nos R$ 100
-  const ganchos: Gancho[] = [];
-  const preco = docPrecos ? precosDe(c.ibge) : null, cara = preco?.caras[0], vezes = cara ? cara[3] / cara[4] : 0;
-  if (vezes >= 2) ganchos.push({ num: `${nf0.format(vezes)} vezes`, pergunta: "Qual remédio saiu tão mais caro?", fato: `A prefeitura pagou ${nf0.format(vezes)} vezes o preço comum entre outros compradores.${vezes >= 10 ? " Pode ser erro de digitação." : ""}`, href: a("precos") });
+  // ---- As emendas: quanto veio, quem mandou e para quê
   const em = emendasDe(c, "mun");
-  // As emendas ganharam uma parte própria na página: quanto veio, quem mandou e para quê.
   const razaoEm = em && em.total > 0 && em.mediana ? em.porHab / em.mediana : null;
   const emendas = em && em.total > 0 ? {
     ano: em.ano, total: em.total, porHab: em.porHab, mediana: em.mediana || null,
@@ -295,23 +198,7 @@ export async function cidadeHistoria(c: Cidade, detalhes: string) {
       : razaoEm >= 1.95 ? `Por morador, é ${razaoEm < 2.05 ? "o dobro" : `${nf1.format(razaoEm).replace(/,0$/, "")} vezes`} do que chega às cidades parecidas.`.replace("vezes do que", "vezes o que") : `Por morador, é ${nf0.format(100 * Math.abs(razaoEm - 1))}% a ${razaoEm > 1 ? "mais" : "menos"} que nas cidades parecidas.`,
     autores: em.autores.filter(([, v]) => v > 0).slice(0, 5).map(([quem, v]) => { const n = nomeAutor(quem), href = politicoDoAutor(n); return { nome: n, href, sub: ehColetivo(quem) ? "emenda coletiva" : (href && CARGO.get(href)) || "", v, valor: moedaCurta(v) }; }),
     areas: em.areas.filter(([, v]) => v > 0).slice(0, 4).map(([area, v]) => ({ nome: AREA_EMENDA[area] ?? area, sub: "", href: null, v, valor: moedaCurta(v) })),
-    ver: fornecedoresDe(c.ibge) ? { texto: "Para quem a prefeitura pagou com esse dinheiro?", href: a("emendas-pagou") } : { texto: "Ver tudo sobre as emendas daqui", href: a("assunto-emendas") },
   } : null;
-  const obras = await obrasNaCidade(c);
-  if (obras && obras.n > 0) ganchos.push({ num: um(obras.n, "obra", "obras"), pergunta: obras.n === 1 ? "Que obra federal está parada?" : "Que obras federais estão paradas?", fato: obras.ativas > obras.n ? `Das ${nf0.format(obras.ativas)} obras com dinheiro federal que ainda não terminaram.` : "Obra com dinheiro federal, na lista do Tribunal de Contas da União.", href: a("obras-paradas") });
-  const sal = salariosDe(c), eleitos = (sal.p?.pessoas?.length ?? 0) + (sal.c?.pessoas?.length ?? 0);
-  if (eleitos > 1) ganchos.push({ num: `${eleitos} eleitos`, pergunta: "Quanto ganha cada um?", fato: `${sal.p?.pessoas?.length ? "O prefeito" : ""}${sal.p?.pessoas?.length && sal.c?.pessoas?.length ? " e " : ""}${sal.c?.pessoas?.length ? "os vereadores" : ""}, nome por nome.`.replace(/^o/, "O"), href: a("salarios") });
-  const da = await dividaAtivaEm(c);
-  if (da && da.empresas > 0) ganchos.push({ num: moedaCurta(da.total), pergunta: "Quais empresas mais devem ao governo federal?", fato: `É a dívida das empresas e entidades com endereço em ${nome}.`, href: a("divida-ativa") });
-  // A lei virou uma pergunta do fim: quantas das regras a prefeitura cumpriu.
-  const g = gestaoDe(c.ibge).det?.regras, leis = g ? Object.values(situacaoDasRegras(g)).filter((x) => x !== null) : [];
-  if (s.lei && leis.length) ganchos.unshift({ num: `${leis.filter((x) => x === "ok").length} de ${leis.length}`, pergunta: "A prefeitura segue a lei?", fato: s.lei.resposta.replace(/ Fica com .* na nota do Orçamento Brasileiro\./, ""), href: a("assunto-lei") });
-  const emprego = linhas.get("emprego com carteira");
-  if (emprego) ganchos.push({ num: `${emprego.aqui} empregos`, pergunta: "Quem tem carteira assinada?", fato: `São ${emprego.aqui} empregos com carteira ${emprego.sub}.`, href: a("emprego") });
 
-  // ---- O que não é da prefeitura
-  const seguros = medidas("homicídios", "mortes no trânsito");
-  const naoEDela: Item[] = [...(s.uniao?.itens ?? [])];
-
-  return { s, total, porMes: pmTotal / 12, porMesPar: medTotal ? medTotal / 12 : null, comparacao: razao ? quanto(razao) : null, contas, origem, semOrigem: !!contas && !separou, areas, propria, uniaoF, explicaSaude, historias, outrasContas, provisorios, destaques, semEmendas: em && em.total <= 0 ? { ano: em.ano, ver: fornecedoresDe(c.ibge) ? { texto: "A prefeitura pagou alguém com dinheiro de emendas?", href: a("emendas-pagou") } : null } : null, emendas, ver, mapa, ganchos, seguros, naoEDela, notaSeguro: s.notaSeguro };
+  return { imposto: s.imposto, porMesPar: medTotal ? medTotal / 12 : null, contas, origem, semOrigem: !!contas && !separou, areas, propria, uniaoF, explicaSaude, historias, provisorios, destaques, semEmendas: em && em.total <= 0 ? em.ano : null, emendas };
 }

@@ -1,0 +1,89 @@
+/* Os capítulos da página da cidade (components/cidade/PaginaCidade.astro): a barra, a lista de assuntos e as perguntas de cada um. */
+.un > [id], .un-cap[id], .un p[id], .un section[id], .un header[id], .un ul[id], .un [id="bebes"] { scroll-margin-top: 76px; }
+
+/* A barra que acompanha a rolagem */
+.un-barra { position: sticky; top: 0; z-index: 20; margin-top: 20px; background: var(--papel); border-bottom: 2px solid var(--tinta); }
+.un-barra.presa { box-shadow: 0 10px 14px -12px rgba(25, 25, 25, .45); }
+.un-barra > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; list-style: none; }
+.un-barra > summary::-webkit-details-marker { display: none; }
+.un-barra .onde { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.un-barra .onde b { font: 700 22px/1.2 var(--serifa); }
+.un-barra .onde span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; color: var(--texto-2); }
+.un-barra .abre { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--tinta); font-size: 16px; font-weight: 600; }
+.un-barra .abre::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.un-barra[open] .abre { background: var(--tinta); color: var(--papel); }
+.un-barra[open] .abre::after { margin-top: 4px; transform: rotate(225deg); }
+.un-barra > nav { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 60px); overflow-y: auto; background: var(--papel); border: 2px solid var(--tinta); }
+.un-barra > nav ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 0 32px; margin: 0; padding: 12px 20px; }
+.un-barra > nav a { display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+.un-barra > nav a:hover, .un-barra > nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+.un-barra > nav a[aria-current] { color: var(--tinta); }
+
+/* A lista de assuntos, depois das duas contas do topo */
+.un-indice { padding: 40px 0 48px; border-top: 2px solid var(--tinta); }
+.un-indice > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: 18px 0 28px; }
+.un-indice li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%; min-height: 74px; padding: 10px 0; box-sizing: border-box; border-top: 1px solid var(--areia); color: var(--tinta); text-decoration: none; }
+.un-indice li b { display: block; font: 700 21px/1.25 var(--serifa); letter-spacing: -.01em; }
+.un-indice li a:hover b { text-decoration: underline; }
+.un-indice .ch-seta { color: var(--verde); }
+.un-indice .busca-nomes { max-width: 520px; }
+
+/* Capítulos: o risco grosso separa um do outro; dentro dele, o fino */
+.un-cap + .un-cap, .un-indice + .un-cap { border-top: 6px solid var(--tinta); }
+.un-cap > .ch-parte:first-child, .un-cap > .ch-topo:first-child { border-top: 0; }
+.un-cap > .ch-parte:first-child h2, .un-titulo h2 { font-size: 44px; line-height: 1.06; }
+.un-titulo { padding: 56px 0 36px; }
+.un-titulo p { max-width: 38em; margin-top: 12px; font-size: 20px; color: var(--texto-2); }
+.un .dt { padding: 36px 0; border-top: 1px solid var(--areia); }
+.un .dt .pergunta { font-size: 26px; }
+.un .dt .lista .pergunta { font-size: 18px; }
+
+/* O que outro pedaço da página já mostra */
+.un #origem .lista, .un #origem .ch-medida + .ch-medida, .un #serie-certa .ch-medida:first-child:has(+ .ch-medida), .un #ibdm .ibdm-oque, .un [data-lista-pagou] small + small { display: none; }
+.un .dt .metodo { border-top: 0; }
+.un .dt .cc-areas ul + ul { margin-top: 10px; }
+
+
+.un #precos .ver-todas + p { margin-top: 16px; }
+
+/* As contas do ano mais recente já estão no começo da página: aqui ficam a resposta, a escolha do ano e o que havia guardado. Em outro ano, aparece tudo. */
+.un #receitas:not(.outro-ano) .com-barra, .un #receitas:not(.outro-ano) .cc-mi { display: none; }
+
+/* As perguntas curtas, em duas colunas */
+.un-curtas { columns: 2; column-gap: 64px; border-top: 1px solid var(--areia); }
+.un-curtas .dt { display: flex; flex-direction: column; gap: 18px; break-inside: avoid; margin-top: -1px; }
+
+/* sozinha, a pergunta ocupa a largura toda, como as outras */
+.un-curtas:not(:has(> :nth-child(2))) { columns: auto; border-top: 0; }
+.un-curtas:not(:has(> :nth-child(2))) .dt { display: grid; gap: 20px 64px; margin-top: 0; }
+.un #atencao { padding: 36px 0; border-top: 1px solid var(--areia); }
+.un #atencao .pergunta { margin-bottom: 18px; font: 700 26px/1.15 var(--serifa); letter-spacing: -.015em; }
+.un #atencao h4 { margin: 0 0 4px; font: 600 18px/1.35 var(--sans); letter-spacing: 0; }
+
+@media (max-width: 1040px) { .un-curtas { column-gap: 40px; } }
+@media (max-width: 760px) {
+  .un-barra .onde b { display: none; }
+  .un-barra .onde span { font-weight: 600; color: var(--tinta); }
+  .un-barra > nav ul { display: block; padding: 8px 16px; }
+  .un-indice { padding: 32px 0 36px; }
+  .un-indice > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .un-indice li b { font-size: 18px; }
+  .un-indice .ch-seta { display: none; }
+  .un-cap > .ch-parte:first-child h2, .un-titulo h2 { font-size: 34px; }
+  .un-titulo { padding: 36px 0 24px; }
+  .un-titulo p { font-size: 18px; }
+  .un-curtas { columns: 1; }
+  .un .dt { gap: 14px; padding: 22px 0 12px; }
+  .un .cc-ls.com-barra > li { padding: 5px 0 19px; }
+  .un .cc-ls.com-barra > li::after { bottom: 6px; height: 9px; }
+  .un #atencao { padding: 22px 0; }
+  .un #atencao .ch-tres { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .un .dt .cc-areas ul { gap: 6px; }
+  .un .dt .cc-areas ul + ul { margin-top: 6px; }
+  .un .dt .cc-areas li { padding: 3px 0; }
+  .un .dt .cc-areas li .cc-trilho { height: 9px; }
+  .un .dt > .corpo, .un .dt > .corpo .cc { gap: 20px; }
+  .un .dt .metodo { margin-top: -10px; }
+  .un-curtas:not(:has(> :nth-child(2))) .dt { gap: 14px; }
+  .un .dt .pergunta { font-size: 23px; }
+}

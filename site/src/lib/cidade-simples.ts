@@ -1,7 +1,7 @@
 /**
- * Os números de uma cidade ao lado das parecidas, e os assuntos curtos (a lei, os eleitos, os fornecedores, a União).
- * lib/cidade-historia.ts junta isto com as contas e monta a página principal (components/cidade/PaginaCidade.astro).
- * O resto (listas, séries, método) fica em /cidades/{uf}/{cidade}/detalhes/.
+ * Os números de uma cidade ao lado das parecidas, o imposto que saiu e voltou e o que a lei manda.
+ * lib/cidade-historia.ts junta isto com as contas e monta os resumos da página (components/cidade/PaginaCidade.astro).
+ * O resto (listas, séries, método) vem dos componentes de components/gasto/, em cidade/partes/Assunto.astro.
  *
  * Todo assunto sem dado vem null e não aparece. Não importar no navegador: lê os indicadores das 5.570 cidades.
  */
@@ -37,26 +37,12 @@ export interface Linha {
   dif: number;
 }
 export interface Item { nome: string; sub?: string; valor: string; href?: string | null }
-export interface Ligacao { href: string; texto: string }
-/** Um assunto da página. `resposta` e `notas` são HTML. */
-export interface Assunto {
-  id: string;
-  pergunta: string;
-  resposta: string;
-  itens?: Item[];
-  notas?: string[];
-  link?: Ligacao;
-}
 export interface CidadeSimples {
   imposto: ImpostoVolta | null;
   /** Escola, saúde, segurança, trabalho, rua e casa: a cidade ao lado das parecidas. */
   linhas: Linha[];
-  /** a ressalva dos números de segurança */
-  notaSeguro: string;
-  uniao: Assunto | null;
-  lei: Assunto | null;
-  eleitos: Assunto | null;
-  fornecedores: Assunto | null;
+  /** O que a lei manda e a prefeitura fez, regra por regra. */
+  lei: Item[] | null;
 }
 
 const nf = (c: number) => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c });
@@ -93,10 +79,9 @@ function ladoDe(aqui: number, par: number | null, r: Regra): Lado | null {
 /**
  * @param comparadas "43 cidades com mais de 500 mil moradores" sem o número: "cidades com mais de 500 mil moradores"
  */
-export async function cidadeSimples(c: Cidade, detalhes: string): Promise<CidadeSimples> {
+export async function cidadeSimples(c: Cidade): Promise<CidadeSimples> {
   const x = await indicadoresDaCidade(c);
   const [ano1, ano3] = x?.doc.janela.split("-") ?? ["", ""];
-  const ver = (id: string, texto: string): Ligacao => ({ href: `${detalhes}#${id}`, texto });
 
   const linha = (aqui: number | null | undefined, par: number | null | undefined, r: Regra, t: Pick<Linha, "nome" | "sub" | "curto" | "bom" | "ruim">): Linha | null => {
     if (aqui === null || aqui === undefined) return null;
@@ -157,11 +142,6 @@ export async function cidadeSimples(c: Cidade, detalhes: string): Promise<Cidade
       : ibdm("homicidio_100mil", taxa, { ...homTexto, sub: `de cada 100 mil moradores, por ano, ${media}` }),
     ibdm("transito_100mil", taxa, { nome: "Mortes no trânsito", sub: `de cada 100 mil moradores, por ano, ${media}`, curto: "mortes no trânsito", bom: "menos mortes no trânsito", ruim: "mais mortes no trânsito" }),
   ]);
-  const notaSeguro = hom && hom.indeterminadas >= 5 && hom.indeterminadas >= 0.1 * hom.homicidios
-    ? `Outras ${nf0.format(hom.indeterminadas)} mortes violentas ficaram sem causa definida em ${hom.ano}. O número de homicídios pode ser maior.`
-    // as taxas do IBDM são puxadas para a da região nas cidades pequenas (docs/indice-desenvolvimento/metodologia.md)
-    : c.pop < 50000 ? "Em cidade pequena, um ano de azar pesa muito na conta. Por isso estes números também levam em conta a região." : "";
-
   // ---- Tem trabalho e renda?
   const trabalho = com([
     ibdm("emprego_formal_pct", pct(true), { nome: "Empregos com carteira", sub: `para cada 100 adultos${x?.det.arranjo ? ", contando as cidades vizinhas" : ""}`, curto: "emprego com carteira", bom: "mais empregos com carteira", ruim: "menos empregos com carteira" }),
@@ -189,59 +169,34 @@ export async function cidadeSimples(c: Cidade, detalhes: string): Promise<Cidade
     linha(fogo?.aqui, fogo?.parecidas, { cima: false, texto: daArea, minimo: 0.05 }, { nome: "Área queimada", sub: "% da área da cidade, por ano", curto: "área queimada", bom: "menos área queimada", ruim: "mais área queimada" }),
   ]);
 
-  // ---- O que o governo federal faz aqui?
-  const [inss, federal, obras, gastoLocal] = [await inssDe(c, "mun"), await gastoFederalEm(c), await obrasNaCidade(c), c.total?.[0] ?? 0];
-  const itensUniao: Item[] = [];
-  if (inss) itensUniao.push({ nome: "Aposentadorias e benefícios do INSS", sub: String(inss.ano), valor: moedaCurta(inss.total) });
-  if (federal) itensUniao.push(federal.total > 0
-    ? { nome: "Gasto direto na cidade", sub: `${juntar(federal.orgaos.slice(0, 2).map((o) => o.nome))}${federal.orgaos.length > 2 ? ", entre outros" : ""}, ${federal.ano}`, valor: moedaCurta(federal.total) }
-    : { nome: "Gasto direto na cidade", sub: "nenhum órgão federal tem endereço aqui", valor: "R$ 0" });
-  if (obras) itensUniao.push({ nome: "Obras federais paradas", sub: obras.ativas > 0 ? `de ${nf0.format(obras.ativas)} não terminadas, ${mesAno(obras.dataBase)}` : `na lista do Tribunal de Contas da União, ${mesAno(obras.dataBase)}`, valor: nf0.format(obras.n) });
-  const razaoInss = inss && gastoLocal > 0 ? inss.total / gastoLocal : null;
-  const uniao: Assunto | null = itensUniao.length ? {
-    id: "governo-federal", pergunta: "O que o governo federal faz aqui?",
-    resposta: razaoInss !== null
-      ? `As agências do ${forte("INSS")} daqui pagam ${razaoInss >= 1.05 ? `mais do que todo o gasto da prefeitura: ${reais(razaoInss * 100)} para cada R$ 100 que ela gasta` : `o equivalente a ${razaoInss < 0.01 ? "menos de R$ 1" : reais(razaoInss * 100)} para cada R$ 100 que a prefeitura gasta`}.`
-      : "Além dos repasses à prefeitura, o governo federal gasta direto na cidade.",
-    itens: itensUniao, notas: inss ? ["O morador que recebe do INSS numa agência de outra cidade conta lá."] : [], link: obras && obras.n > 0 ? ver("obras-paradas", obras.n === 1 ? "Ver a obra parada" : "Ver as obras paradas") : ver("uniao", "Ver o que a União faz aqui"),
-  } : null;
-
-  return {
-    imposto: (await resumoDe(c))?.imposto ?? null, linhas: [...escola, ...saude, ...seguro, ...trabalho, ...rua], notaSeguro, uniao,
-    lei: leiManda(c, ver), eleitos: quantoGanham(c, ver), fornecedores: quemRecebe(c, ver),
-  };
+  return { imposto: (await resumoDe(c))?.imposto ?? null, linhas: [...escola, ...saude, ...seguro, ...trabalho, ...rua], lei: leiManda(c) };
 }
-
-type Ver = (id: string, texto: string) => Ligacao;
 
 const BARREIRA: Record<string, string> = {
   cpf: "pede o CPF de quem consulta", login: "pede login", captcha: "pede para provar que não é robô", "anti-robo": "bloqueia programas",
   token: "pede chave de acesso", robots: "proíbe a leitura por programas",
 };
 
-function leiManda(c: Cidade, ver: Ver): Assunto | null {
+/** O que a lei manda e a prefeitura fez, regra por regra; null sem nota. */
+function leiManda(c: Cidade): Item[] | null {
   const { linha, det } = gestaoDe(c.ibge);
   const g = det?.regras;
   if (!linha || !det || !g) return null;
   const ano = docGestao!.anoContas;
   /** "R$ 25" ou, perto do limite, "R$ 24,7": arredondar ali esconderia de que lado ficou. */
   const rs = (v: number, limite: number) => `R$ ${(Math.abs(v - limite) < 1 && v !== limite ? nf1 : nf0).format(v)}`;
-  const cumpriu: string[] = [], nao: string[] = [], semDado: string[] = [];
   const itens: Item[] = [];
   const minimo = (v: number | null, limite: number, area: string) => {
-    if (v === null) { semDado.push(area); itens.push({ nome: `Mínimo em ${area}`, sub: `a lei manda pelo menos ${limite}% dos impostos`, valor: "Não declarou" }); return; }
+    if (v === null) { itens.push({ nome: `Mínimo em ${area}`, sub: `a lei manda pelo menos ${limite}% dos impostos`, valor: "Não declarou" }); return; }
     const ok = v >= limite;
-    (ok ? cumpriu : nao).push(`o mínimo em ${area}`);
     itens.push({ nome: `Mínimo em ${area}`, sub: `${rs(v, limite)} de cada R$ 100 dos impostos; a lei manda pelo menos R$ ${limite}`, valor: ok ? "Cumpriu" : "Não cumpriu" });
   };
   if (g[2] !== null) {
     const ok = g[2] <= 54;
-    (ok ? cumpriu : nao).push("o limite de salários");
     itens.push({ nome: "Gasto com salários", sub: `${rs(g[2], 54)} de cada R$ 100 de receita; a lei permite até R$ 54`, valor: ok ? "Cumpriu" : "Não cumpriu" });
   } else itens.push({ nome: "Gasto com salários", sub: "a lei permite até R$ 54 de cada R$ 100 de receita", valor: "Não declarou" });
   minimo(g[0], 25, "educação");
   minimo(g[1], 15, "saúde");
-  if (g[4] !== "nao-entregue" && g[4] !== "inconsistente" && g[6] === 1) cumpriu.push("o prazo das contas");
   itens.push({ nome: "Entregar as contas no prazo", ...(g[4] === "nao-entregue" ? { sub: `não entregou as de ${ano}`, valor: "Não cumpriu" }
     : g[4] === "inconsistente" ? { sub: `entregou as de ${ano}, mas elas não fecham`, valor: "Em parte" }
     : g[6] === 0 ? { sub: "entregou depois de 30 de abril", valor: "Em parte" } : { sub: "até 30 de abril", valor: "Cumpriu" }) });
@@ -251,69 +206,5 @@ function leiManda(c: Cidade, ver: Ver): Assunto | null {
     : p >= 90 ? { sub: "mostra quanto ganham os políticos", valor: "Cumpriu" }
     : p === 0 ? { sub: "não achamos quanto ganham os políticos", valor: "Não mostra" }
     : { sub: "mostra só parte de quanto ganham os políticos", valor: "Em parte" }) });
-  const partes: string[] = [];
-  if (cumpriu.length) partes.push(`Cumpriu ${juntar(cumpriu)}.`);
-  if (nao.length) partes.push(`${forte(`Não cumpriu ${juntar(nao)}`)}.`);
-  if (g[4] === "nao-entregue") partes.push(`${forte(`Não entregou as contas de ${ano}`)} ao Tesouro.`);
-  if (g[2] === null) partes.push(`${forte("Não declarou")} quanto gasta com salários.`);
-  if (semDado.length) partes.push(`${forte("Não declarou")} se gastou o mínimo em ${juntar(semDado)}.`);
-  if (linha[4]) partes.push(`Fica com ${linha[4]} na nota do Orçamento Brasileiro.`);
-  return {
-    id: "lei", pergunta: "A prefeitura cumpre o que a lei manda?", resposta: partes.join(" "), itens,
-    notas: [`São os números de ${ano} que a prefeitura declarou ao Tesouro. O Tribunal de Contas pode ter feito a conta de outro jeito.`],
-    link: ver("gestao", "Ver a nota da prefeitura, item por item"),
-  };
+  return itens;
 }
-
-function quantoGanham(c: Cidade, ver: Ver): Assunto | null {
-  const { p, c: cam } = salariosDe(c);
-  if (!p && !cam) return null;
-  const prefeita = p?.pessoas?.some((x) => x[1] === "pa") ?? false;
-  const cargo = prefeita ? "prefeita" : "prefeito", o = prefeita ? "a" : "o";
-  const pessoa = (...rotulos: string[]) => { const n = p?.pessoas?.find((x) => rotulos.includes(x[1]))?.[0]; return n ? nomeDoCadastro(n) : null; };
-  const cmpP = p && !p.liquido ? compararSalario(c, "prefeito", p.prefeito) : null;
-  const cmpC = cam && !cam.liquido ? compararSalario(c, "vereador", cam.vereador) : null;
-  const nas = (k: typeof cmpP) => (k ? `nas parecidas, ${reais(k.mediana)}` : null);
-  const sub = (...xs: (string | null | undefined | false)[]) => xs.filter(Boolean).join("; ") || undefined;
-  const itens: Item[] = [];
-  if (p) {
-    itens.push({ nome: maiuscula(cargo), sub: sub(pessoa("p", "pa"), nas(cmpP), p.liquido && "já com os descontos"), valor: reais(p.prefeito) });
-    if (p.vice) itens.push({ nome: "Vice", sub: sub(pessoa("v"), p.liquido && "já com os descontos"), valor: reais(p.vice) });
-  }
-  if (cam) itens.push({ nome: cam.vereadores > 1 ? `Cada um dos ${cam.vereadores} vereadores` : "Cada vereador", sub: sub(nas(cmpC), cam.liquido && "já com os descontos"), valor: reais(cam.vereador) });
-  const lado = (v: number, m: number) => (v > m * 1.05 ? "mais" : v < m * 0.95 ? "menos" : "quase o mesmo");
-  const lp = p && cmpP ? lado(p.prefeito, cmpP.mediana) : null, lc = cam && cmpC ? lado(cam.vereador, cmpC.mediana) : null;
-  const resposta = lp && lc
-    ? lp === lc ? `${maiuscula(o)} ${cargo} e os vereadores ganham ${forte(lp)} que o comum nas cidades parecidas.`
-      : `${maiuscula(o)} ${cargo} ganha ${forte(lp)} que o comum nas cidades parecidas. Os vereadores, ${forte(lc)}.`
-    : lp ? `${maiuscula(o)} ${cargo} ganha ${forte(lp)} que o comum nas cidades parecidas.`
-    : lc ? `Os vereadores ganham ${forte(lc)} que o comum nas cidades parecidas.`
-    : p ? `${maiuscula(o)} ${cargo} ganha ${forte(reais(p.prefeito))} por mês.` : `Cada vereador ganha ${forte(reais(cam!.vereador))} por mês.`;
-  const liquido = p?.liquido || cam?.liquido;
-  const n = (p?.pessoas?.length ?? 0) + (cam?.pessoas?.length ?? 0);
-  const falta = !p ? ` Ainda não conseguimos o salário do prefeito.` : !cam ? " Ainda não conseguimos o salário dos vereadores." : "";
-  return {
-    id: "eleitos", pergunta: "Quanto ganham o prefeito e os vereadores?", resposta: resposta + falta, itens,
-    notas: [liquido ? "Por mês. Onde está escrito “já com os descontos”, o portal só mostra o que sobra depois deles." : "Por mês, antes dos descontos."],
-    link: ver("salarios", p && cam && n > 1 ? `Ver os ${n} eleitos` : "Ver os salários, mês a mês"),
-  };
-}
-
-
-const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "cnpj", "sus", "ti"]);
-const PEQUENAS = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"]);
-/** "CONSTRUTORA BOA OBRA LTDA" → "Construtora Boa Obra Ltda" (como em gasto/PagamentosCidade.astro). */
-const empresa = (s: string) => (s === s.toUpperCase() && /[A-ZÀ-Ú]{4}/.test(s)
-  ? s.toLowerCase().split(" ").map((x, i) => (SIGLAS.has(x) ? x.toUpperCase() : i > 0 && PEQUENAS.has(x) ? x : maiuscula(x))).join(" ") : s);
-
-function quemRecebe(c: Cidade, ver: Ver): Assunto | null {
-  const p = pagamentosDe(c);
-  if (!p || !p.credores.length || p.fornecedores <= 0) return null;
-  const itens = p.credores.slice(0, 5).map((x) => ({ nome: empresa(x.nome), valor: moedaCurta(x.pago) }));
-  return {
-    id: "fornecedores", pergunta: "Quem mais recebe da prefeitura?",
-    resposta: `${um(p.nFornecedores, "fornecedor recebeu", "fornecedores receberam")} ${moedaExtenso(p.fornecedores)} em ${p.ano}.${p.credores.length >= 5 && p.nFornecedores > 5 ? ` ${forte(`Os cinco maiores ficaram com ${deCada100(p.cinco)} de cada R$ 100.`)}` : ""}`,
-    itens, link: ver("pagamentos", "Ver os maiores fornecedores"),
-  };
-}
-

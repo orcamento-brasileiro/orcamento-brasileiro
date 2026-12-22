@@ -2,15 +2,12 @@
 /**
  * "Procure um nome": procura nas listas da página (os cartões de lista de components/Bloco.astro) e mostra
  * as linhas que batem. Ao escolher uma, abre a lista inteira se for preciso, rola até a linha e a destaca.
- *
- * Com `fonte` (a página principal da cidade, que não tem as listas), as linhas vêm da página completa, baixada na
- * primeira vez que a pessoa entra no campo; a escolha abre essa página já no nome (`#achar=…`).
  */
-interface Props { exemplo: string; fonte?: string }
-const { exemplo, fonte } = Astro.props;
+interface Props { exemplo: string }
+const { exemplo } = Astro.props;
 ---
 
-<div class="busca-nomes" data-fonte={fonte}>
+<div class="busca-nomes">
   <label for="busca-nomes">Procure um nome</label>
   <input id="busca-nomes" type="search" placeholder={exemplo} autocomplete="off" aria-controls="busca-nomes-res" />
   <ul id="busca-nomes-res" role="listbox" hidden></ul>
@@ -21,27 +18,13 @@ const { exemplo, fonte } = Astro.props;
   const res = document.getElementById("busca-nomes-res") as HTMLUListElement | null;
   const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   if (campo && res) {
-    const fonte = campo.closest<HTMLElement>("[data-fonte]")?.dataset.fonte;
     // Só o nome, sem o que vem em letra pequena ao lado dele (o bairro, a nota) nem o valor.
     const nomeDe = (li: HTMLElement) => {
       const div = li.querySelector("div");
       const inicio = [...(div?.childNodes ?? [])].find((n) => n.textContent?.trim());
       return ((inicio ?? li.querySelector("a, span") ?? li).textContent ?? "").replace(/\s+/g, " ").trim();
     };
-    let pagina: ParentNode | null = fonte ? null : document;
-    let baixando: Promise<void> | null = null;
-    let falhou = false;
-    const baixar = () => (baixando ??= fetch(fonte!).then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
-      .then((html) => { pagina = new DOMParser().parseFromString(html, "text/html"); falhou = false; })
-      .catch(() => { baixando = null; falhou = true; }));
-    const linhas = () => [...(pagina?.querySelectorAll<HTMLElement>("section.lista .cc-ls > li") ?? [])].filter((li) => !li.closest("[hidden]"));
-    const avisar = (texto: string) => {
-      const vazio = document.createElement("li");
-      vazio.className = "vazio";
-      vazio.textContent = texto;
-      res.replaceChildren(vazio);
-      res.hidden = false;
-    };
+    const linhas = () => [...document.querySelectorAll<HTMLElement>("section.lista .cc-ls > li")].filter((li) => !li.closest("[hidden]"));
     const ir = (li: HTMLElement) => {
       if (li.classList.contains("lista-oculta")) li.closest(".corpo")?.querySelector<HTMLButtonElement>(".ver-todas")?.click();
       li.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -49,25 +32,16 @@ const { exemplo, fonte } = Astro.props;
       setTimeout(() => li.classList.remove("achado"), 2500);
       res.hidden = true;
     };
-    // Veio da busca da página principal: abre no nome escolhido.
-    const pedido = !fonte && location.hash.startsWith("#achar=") ? decodeURIComponent(location.hash.slice(7)) : "";
-    if (pedido) addEventListener("load", () => { const li = linhas().find((x) => nomeDe(x) === pedido); if (li) ir(li); }, { once: true });
-    if (fonte) campo.addEventListener("focus", () => void baixar());
-    const procurar = async () => {
+    campo.addEventListener("input", () => {
       const q = sem(campo.value.trim());
       res.replaceChildren();
       if (q.length < 2) { res.hidden = true; return; }
-      if (!pagina) {
-        const digitado = campo.value;
-        avisar("Procurando…");
-        await baixar();
-        if (campo.value !== digitado) return;   // a pessoa continuou digitando: a próxima busca responde
-        if (falhou) { avisar("Não foi possível procurar agora. Tente de novo."); return; }
-        res.replaceChildren();
-      }
       const achados = linhas().filter((li) => sem(li.querySelector("a, div, span")?.textContent ?? li.textContent ?? "").includes(q)).slice(0, 8);
       if (!achados.length) {
-        avisar(fonte ? "Nenhum nome parecido nas listas desta cidade." : "Nenhum nome nas listas desta página.");
+        const vazio = document.createElement("li");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum nome nas listas desta página.";
+        res.append(vazio);
       }
       for (const li of achados) {
         const item = document.createElement("li");
@@ -78,13 +52,12 @@ const { exemplo, fonte } = Astro.props;
         const onde = document.createElement("small");
         onde.textContent = li.closest("section")?.querySelector(".pergunta")?.textContent ?? "";
         botao.append(nome, onde);
-        botao.addEventListener("click", () => { if (fonte) location.href = `${fonte}#achar=${encodeURIComponent(nomeDe(li))}`; else ir(li); });
+        botao.addEventListener("click", () => ir(li));
         item.append(botao);
         res.append(item);
       }
       res.hidden = false;
-    };
-    campo.addEventListener("input", () => void procurar());
+    });
     document.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest(".busca-nomes")) res.hidden = true; });
     campo.addEventListener("keydown", (e) => { if (e.key === "Escape") res.hidden = true; });
   }

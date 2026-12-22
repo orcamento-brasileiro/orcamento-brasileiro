@@ -15,9 +15,6 @@
 .ch-botao { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--tinta); font-size: 16px; font-weight: 600; text-decoration: none; color: var(--tinta) !important; }
 .ch-aviso { padding: 14px 18px; border-left: 4px solid #b45309; background: #fbeee2; }
 
-.ch-abre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; align-items: end; padding: 44px 0 40px; }
-.ch-abre h2 { font-size: 46px; line-height: 1.1; margin-bottom: 16px; }
-.ch-abre .ch-miudo { margin-top: 10px; }
 .ch-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .ch-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
 .ch h3.sans { margin-bottom: 8px; }
@@ -68,47 +65,11 @@
 .ch-serie .anos .dest i { background: #b45309; }
 .ch-serie .anos small { height: 20px; font-size: 14px; }
 
-.ch-lista li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--areia-clara); }
-.ch-lista b { font-weight: 600; }
-.ch-lista small { display: block; }
-.ch-lista strong { flex-shrink: 0; max-width: 45%; font: 700 22px/1.3 var(--serifa); letter-spacing: -0.015em; text-align: right; }
 .ch-ver { margin-top: 20px !important; }
 .ch-medidas .ch-ver { margin-top: 0 !important; }
 .ch-ver a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; line-height: 1.35; }
 .ch-seta { flex-shrink: 0; }
 
-/* o gráfico do fim: a área de cada bloco é a parte dele nos R$ 100; a posição vem de desenhar(), em lib/cidade-historia.ts */
-.ch-mapa { position: relative; height: 500px; margin: 28px -2px 0; }
-.ch-mapa .bl { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); box-sizing: border-box; padding: 2px; container-type: size; color: #fff; text-decoration: none; }
-.ch-mapa .in { box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px 18px; overflow: hidden; background: var(--verde); }
-.ch-mapa .grande .in { background: var(--verde-escuro); }
-.ch-mapa .claro .in { background: #d3cbb8; color: var(--tinta); }
-.ch-mapa .bl:hover .q > span, .ch-mapa .bl:hover .nome { text-decoration: underline; }
-.ch-mapa .bl:focus-visible { outline: 0; }
-.ch-mapa .bl:focus-visible .in { outline: 3px solid var(--marca-texto); outline-offset: -3px; }
-.ch-mapa .nome { font-weight: 600; line-height: 1.25; }
-.ch-mapa strong { font: 700 32px/1.05 var(--serifa); letter-spacing: -0.015em; }
-.ch-mapa .q { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: auto; font-size: 16px; line-height: 1.35; }
-.ch-mapa .grande .nome { font-size: 22px; }
-.ch-mapa .grande strong { font-size: 52px; }
-.ch-mapa .grande .q { font-size: 18px; }
-@container (max-width: 215px) { .ch-mapa .in { padding: 12px; } .ch-mapa .nome { font-size: 16px; } .ch-mapa strong { font-size: 28px; } .ch-mapa .q { font-size: 15px; } }
-@container (max-width: 152px) { .ch-mapa .in { padding: 10px 8px; } .ch-mapa .nome { font-size: 14px; letter-spacing: -0.01em; } }
-@container (max-width: 116px) { .ch-mapa .nome { font-size: 12.5px; } }
-/* baixo demais para a pergunta: ficam o nome, o valor e a seta */
-@container (max-height: 150px) { .ch-mapa .q > span { display: none; } .ch-mapa .q { justify-content: flex-end; } }
-@container (max-height: 150px) and (max-width: 215px) { .ch-mapa .q { display: none; } }
-@container (max-height: 105px) and (max-width: 215px) { .ch-mapa .in { padding: 8px 10px; gap: 2px; } .ch-mapa .nome { font-size: 15px; } .ch-mapa strong { font-size: 24px; } }
-@container (max-height: 112px) and (min-width: 216px) { .ch-mapa .in { flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px; } .ch-mapa strong { white-space: nowrap; font-size: 26px; } .ch-mapa .q { margin: 0 0 0 auto; } }
-@container (max-height: 112px) and (min-width: 216px) and (max-width: 270px) { .ch-mapa .in { gap: 6px; padding: 8px 10px; } .ch-mapa .nome { font-size: 15px; } .ch-mapa strong { font-size: 23px; } }
-
-.ch-ganchos li { border-top: 1px solid var(--areia); }
-.ch-ganchos a { display: grid; grid-template-columns: 160px minmax(0, 1fr) 24px; gap: 4px 20px; align-items: center; padding: 18px 0; color: var(--tinta); text-decoration: none; }
-.ch-ganchos a > strong { font: 700 26px/1.1 var(--serifa); letter-spacing: -0.015em; color: var(--verde); }
-.ch-ganchos b { display: block; font: 700 23px/1.25 var(--serifa); letter-spacing: -0.015em; }
-.ch-ganchos small { display: block; margin-top: 4px; font-size: 18px; line-height: 1.5; color: var(--texto-2); }
-.ch-ganchos a:hover b { text-decoration: underline; }
-.ch-ganchos .ch-seta { color: var(--verde); }
 .ch-pe { padding: 40px 0 64px; border-top: 1px solid var(--areia); }
 .ch-pe .busca-nomes { max-width: 520px; }
 .ch .ch-pe h2 { margin: 44px 0 8px; font: 600 18px/1.35 var(--sans); letter-spacing: 0; }
@@ -118,27 +79,14 @@
   .ch-dois { grid-template-columns: minmax(0, 1fr); }
   .ch-parte { gap: 20px 40px; }
   .ch-barras li { grid-template-columns: 180px minmax(0, 1fr) 104px; }
-  .ch-ganchos a { grid-template-columns: 130px minmax(0, 1fr) 24px; }
 }
 @media (max-width: 760px) {
   .ch { font-size: 17px; }
   .ch h2 { font-size: 27px; }
   .ch-cabeca h1 { font-size: 46px; }
-  .ch-abre, .ch-tres, .ch-dois { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .ch-abre { padding: 32px 0; }
-  .ch-abre h2, .ch-solta h2.grande { font-size: 33px; }
   .ch-parte { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 36px 0; }
   .ch-solta { padding: 36px 0; }
   .ch-comp { grid-template-columns: 84px minmax(0, 1fr) 88px; gap: 10px; }
   .ch-barras li { grid-template-columns: minmax(0, 1fr) 104px; row-gap: 10px; }
   .ch-barras .t { grid-column: 1 / -1; grid-row: 2; }
-  .ch-mapa { height: 900px; }
-  .ch-mapa .grande strong { font-size: 42px; }
-  .ch-mapa .grande .nome { font-size: 19px; }
-  .ch-mapa .grande .q { font-size: 16px; }
-  .ch-mapa .q { font-size: 15px; }
-  .ch-mapa .bl { left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); }
-  .ch-ganchos a { grid-template-columns: minmax(0, 1fr) 24px; gap: 2px 16px; }
-  .ch-ganchos a > strong { grid-column: 1 / -1; }
-  .ch-ganchos small { font-size: 17px; }
 }

@@ -1,8 +1,8 @@
 ---
-/** Uma lista curta: nome, valor e a barra embaixo, do maior para o menor. */
+/** Uma lista curta: nome, valor e a barra embaixo, do maior para o menor. Com `cortar`, a lista longa mostra as primeiras e um botão. */
 interface Linha { nome: string; sub: string; href: string | null; v: number; valor: string }
-const { itens } = Astro.props as { itens: Linha[] };
+const { itens, cortar } = Astro.props as { itens: Linha[]; cortar?: string };
 const m = Math.max(1, ...itens.map((i) => i.v));
 ---
 
-<ul class="cc-ls com-barra">{itens.map((i) => <li style={`--v:${((100 * i.v) / m).toFixed(1)}%`}><div>{i.href ? <a href={i.href}>{i.nome}</a> : <span>{i.nome}</span>}{i.sub && <small>{i.sub}</small>}</div><strong>{i.valor}</strong></li>)}</ul>
+<ul class="cc-ls com-barra" data-lista-longa={cortar}>{itens.map((i) => <li style={`--v:${((100 * i.v) / m).toFixed(1)}%`}><div>{i.href ? <a href={i.href}>{i.nome}</a> : <span>{i.nome}</span>}{i.sub && <small>{i.sub}</small>}</div><strong>{i.valor}</strong></li>)}</ul>

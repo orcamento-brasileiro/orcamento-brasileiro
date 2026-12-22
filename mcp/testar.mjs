@@ -92,14 +92,14 @@ try {
     : !("receita_menos_gasto" in confins.d.receita) && confins.d.avisos.some((a) => a.includes("sem separar"))), confins.texto.slice(0, 400));
   const mariana = (await chamar("ver_lugar", { lugar: "Mariana/MG", assuntos: ["receita_e_caixa"] })).d;
   const deCem = Math.round((mariana.receita.propria / mariana.receita.total) * 100);
-  const textoMariana = (await lerPagina(`${mariana.pagina}/detalhes`).catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const textoMariana = (await lerPagina(mariana.pagina).catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   confere("Mariana: arrecadação própria igual à do site", textoMariana.includes(`De cada R$ 100, R$ ${deCem} ela mesma arrecadou`), `R$ ${deCem}`);
 
   // ---- o mesmo número do site que está no ar
   const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
   await Promise.all(["Joinville/SC", "São Paulo/SP", "Fronteiras/PI", "Manaus/AM", "Borá/SP", "Maricá/RJ", "Mariana/MG", "Boa Vista/RR", "SC", "BA", "RR"].map(async (lugar) => {
     const { d } = await chamar("ver_lugar", { lugar });
-    const paginas = await Promise.all([d.pagina, `${d.pagina}/${d.tipo === "cidade" ? "detalhes" : "governo"}`].map((u) => lerPagina(u).catch(() => "")));
+    const paginas = await Promise.all((d.tipo === "cidade" ? [d.pagina] : [d.pagina, `${d.pagina}/governo`]).map((u) => lerPagina(u).catch(() => "")));
     const html = paginas.join(" ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|\u00a0/g, " ");
     const quer = [d.gasto.por_morador, ...d.gasto.areas.slice(0, 3).map((a) => a.por_morador)].map((v) => `R$ ${nf.format(v)}`);
     const falta = quer.filter((q) => !html.includes(q));

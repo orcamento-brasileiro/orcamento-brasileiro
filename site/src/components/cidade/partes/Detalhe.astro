@@ -1,6 +1,6 @@
 ---
 /**
- * Um assunto da página de detalhes: a pergunta e a resposta à esquerda, os números à direita (lib/detalhe-html.ts). Sem dado, some.
+ * Uma pergunta da página da cidade: a pergunta e a resposta à esquerda, os números à direita (lib/detalhe-html.ts). Sem dado, some.
  * Com `anos`, a pergunta é das que mudam com o ano das contas e ganha a escolha do ano (lib/detalhe-ano.ts).
  */
 import { arrumar } from "../../../lib/detalhe-html";
@@ -38,10 +38,10 @@ const escolhe = anos.length > 1;
   const dados = document.getElementById("ficha-base");
   if (dados) {
     const base: BaseDaPagina = JSON.parse(dados.textContent ?? "{}");
-    const mostrar = async (ano: number) => (await import("../../../lib/detalhe-ano")).mostrarAno(ano, base);
+    const mostrar = async (ano: number, escolha?: HTMLElement) => (await import("../../../lib/detalhe-ano")).mostrarAno(ano, base, escolha);
     document.querySelectorAll<HTMLElement>("[data-escolha-ano]").forEach((el) => {
       el.hidden = false;   // sem JavaScript, a escolha não aparece
-      el.querySelector("select")!.addEventListener("change", (e) => mostrar(Number((e.target as HTMLSelectElement).value)));
+      el.querySelector("select")!.addEventListener("change", (e) => mostrar(Number((e.target as HTMLSelectElement).value), el));
     });
     const pedido = Number(new URLSearchParams(location.search).get("ano"));
     if (pedido && pedido !== base.padrao) mostrar(pedido);

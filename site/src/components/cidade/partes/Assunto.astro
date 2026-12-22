@@ -1,0 +1,146 @@
+---
+/**
+ * Uma pergunta da página da cidade (components/cidade/PaginaCidade.astro), pelo id: a resposta e os números, com as listas e o método.
+ * Os números vêm dos componentes de components/gasto/. Sem dado nesta cidade, não escreve nada.
+ */
+import AnoEmAndamento from "../../gasto/AnoEmAndamento.astro";
+import CapagNota from "../../gasto/CapagNota.astro";
+import DividaEstado from "../../gasto/DividaEstado.astro";
+import PessoalResultado from "../../gasto/PessoalResultado.astro";
+import PrevidenciaServidores from "../../gasto/PrevidenciaServidores.astro";
+import GastoEstadualAqui from "../../gasto/GastoEstadualAqui.astro";
+import GastoFederalAqui from "../../gasto/GastoFederalAqui.astro";
+import SaiuVoltou from "../../gasto/SaiuVoltou.astro";
+import DividaAtivaCidade from "../../gasto/DividaAtivaCidade.astro";
+import BndesCidade from "../../gasto/BndesCidade.astro";
+import SupersalariosCidade from "../../gasto/SupersalariosCidade.astro";
+import EducacaoResultado from "../../gasto/EducacaoResultado.astro";
+import SaneamentoResultado from "../../gasto/SaneamentoResultado.astro";
+import SegurancaEstado from "../../gasto/SegurancaEstado.astro";
+import IrMoradores from "../../gasto/IrMoradores.astro";
+import EmendasFornecedores from "../../gasto/EmendasFornecedores.astro";
+import EmendasEstaduaisCidade from "../../gasto/EmendasEstaduaisCidade.astro";
+import ContratosResultado from "../../gasto/ContratosResultado.astro";
+import PrecosRemedios from "../../gasto/PrecosRemedios.astro";
+import PagamentosCidade from "../../gasto/PagamentosCidade.astro";
+import SemLicitacaoCidade from "../../gasto/SemLicitacaoCidade.astro";
+import OrigemDoDinheiroCidade from "../../gasto/OrigemDoDinheiroCidade.astro";
+import EscolasCidade from "../../gasto/EscolasCidade.astro";
+import SaudeUnidades from "../../gasto/SaudeUnidades.astro";
+import SaudeInternacoes from "../../gasto/SaudeInternacoes.astro";
+import SalarioEleitos from "../../gasto/SalarioEleitos.astro";
+import TransparenciaCidade from "../../gasto/TransparenciaCidade.astro";
+import GestaoCidade from "../../gasto/GestaoCidade.astro";
+import QuadroPessoalCidade from "../../gasto/QuadroPessoalCidade.astro";
+import DestinoDinheiro from "../../gasto/DestinoDinheiro.astro";
+import ObrasParadasCidade from "../../obras/ObrasParadasCidade.astro";
+import IndiceCidade from "../../gasto/IndiceCidade.astro";
+import Avisos from "../../gasto/Avisos.astro";
+import Detalhe from "./Detalhe.astro";
+import IndicadorDetalhe from "./IndicadorDetalhe.astro";
+import { parcialDe } from "../../../lib/contas";
+import { tetoDoMunicipio } from "../../../lib/supersalarios";
+import { anosDe, fichaDe, pacoteDe } from "../../../lib/ficha";
+import { emendasPorAno } from "../../../lib/indicadores";
+import type { Contexto } from "../../../lib/ficha-html";
+import { ehTema, PERGUNTAS } from "../../../lib/cartoes-indicadores";
+import { docCidades, type Cidade } from "../../../lib/cidades";
+import { DO_ANO } from "../../../lib/detalhe-ano";
+
+interface Props { c: Cidade; id: string }
+const { c, id } = Astro.props;
+const temDados = c.ano !== null && !!c.total;
+const quem = `a prefeitura de ${c.nome}`, pref = "a prefeitura", onde = `em ${c.nome}`;
+const rotulo = c.faixa !== undefined ? docCidades!.faixas[c.faixa].replace(/habitantes$/, "moradores") : null;
+const faixa = rotulo && /^(até|mais)\s/i.test(rotulo) ? `com ${rotulo.replace(/^\S+/, (p) => p.toLowerCase())}` : rotulo;
+const comparadas = faixa ? `cidades ${faixa}` : null, parecidas = faixa ? "das cidades parecidas" : null;
+const ficha = temDados && id in DO_ANO ? await fichaDe(c, "mun", c.ano!) : null, pacote = ficha ? await pacoteDe("mun", c.ano!) : null;
+const ctx: Contexto | null = ficha && pacote ? { ano: c.ano!, esfera: "mun", ibge: c.ibge, nome: c.nome, uf: c.uf, quem, onde, destaques: [], emendas: emendasPorAno(c), ficha, pacote } : null;
+const parcial = temDados && id === "ano-atual" ? await parcialDe(c, "mun") : null;
+
+const P: Record<string, string> = {
+  // A cidade (os cartões dos indicadores do IBDM, "vida-longa", "creche"…, vêm de lib/cartoes-indicadores.ts)
+  ...PERGUNTAS,
+  "ibdm": "Que nota a cidade tira no IBDM?",
+  "educacao": "As escolas da prefeitura ensinam bem?",
+  "escolas": "As escolas da prefeitura",
+  "internacoes": "Quando um morador fica doente, para onde ele vai?",
+  "postos": "Quantos postos e hospitais há na cidade?",
+  "seguranca": "A cidade é violenta?",
+  "saneamento": "Quem tem água e esgoto?",
+  "saiu-voltou": "Do imposto federal, quanto volta?",
+  "beneficios": "Quanto o INSS paga aos moradores?",
+  "ir": "Quanto os moradores pagam de imposto de renda?",
+  "federal-aqui": "Quanto o governo federal gasta aqui?",
+  "estado-aqui": "Quanto o governo do estado gasta aqui?",
+  "obras-paradas": "Tem obra federal parada?",
+  "divida-ativa": "Quanto as empresas daqui devem à União?",
+  "bndes": "Quanto o BNDES emprestou aqui?",
+  // A prefeitura
+  "gestao-regras": "O que a lei manda, e o que ela fez?",
+  "gestao": "Que nota ela tira por cuidar do dinheiro?",
+  "gestao-contas": "Sobra dinheiro depois das contas do mês?",
+  "dentro-saude": "Em que a prefeitura gasta na saúde?",
+  "dentro-educacao": "Em que a prefeitura gasta na educação?",
+  "areas": "Quanto vai para cada área?",
+  "com-o-que": `Com o que ${pref} gasta?`,
+  "destino-educacao": "Para quem vai o dinheiro da educação?",
+  "destino-saude": "Para quem vai o dinheiro da saúde?",
+  "origem": "Com que dinheiro a prefeitura pagou as contas?",
+  "emendas-pagou": "A prefeitura pagou a quem com o dinheiro das emendas?",
+  "emendas-estaduais": "Quanto chega dos deputados estaduais?",
+  "receitas": "Quanto entrou, sobrou e ficou guardado?",
+  "divida": "A prefeitura deve muito?",
+  "capag": "Que nota o Tesouro deu?",
+  "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
+  // Nas cidades com a folha da prefeitura (por enquanto, as da Paraíba), o assunto começa por quem ganha mais que o prefeito.
+  "teto-fpm": tetoDoMunicipio(c.ibge) ? "Quem ganha mais que o prefeito?" : "Quanto a prefeitura deixa de receber com os salários acima do teto?",
+  "pessoal": "Quanto a prefeitura gasta com pessoal?",
+  "quadro": "Quem trabalha na prefeitura?",
+  "previdencia": "Quem paga a aposentadoria dos servidores?",
+  "salarios": "Quanto ganham o prefeito e os vereadores?",
+  "transparencia": "O portal mostra quanto ganham os políticos?",
+  "pagamentos": "Para quem a prefeitura pagou?",
+  "sem-licitacao": "Quanto a prefeitura pagou sem licitação?",
+  "precos": "A prefeitura paga caro pelos remédios?",
+  "contratos": "Quantos contratos a prefeitura assinou?",
+};
+const titulo = P[id];
+---
+
+{id in DO_ANO && ctx && <Detalhe id={id} pergunta={titulo} nome={c.nome} anos={anosDe(c)}><Fragment set:html={DO_ANO[id](ctx)} /></Detalhe>}
+{id === "avisos" && <Avisos ibge={c.ibge} esfera="mun" quem={quem} />}
+{id === "ibdm" && <Detalhe id="ibdm" pergunta={titulo} nome={c.nome}><IndiceCidade cidade={c} faixa={faixa} /></Detalhe>}
+{ehTema(id) && <IndicadorDetalhe cidade={c} tema={id} pergunta={titulo} comparadas={comparadas} />}
+{id === "educacao" && temDados && <Detalhe id="ideb" pergunta={titulo} nome={c.nome}><EducacaoResultado cidade={c} faixa={faixa} cartao /></Detalhe>}
+{id === "escolas" && temDados && <Detalhe id="escolas" lista pergunta={titulo} nome={c.nome}><EscolasCidade cidade={c} quem={quem} cartao /></Detalhe>}
+{id === "internacoes" && temDados && <Detalhe id="internacoes" pergunta={titulo} nome={c.nome}><SaudeInternacoes cidade={c} cartao /></Detalhe>}
+{id === "postos" && temDados && <Detalhe id="postos" pergunta={titulo} nome={c.nome}><SaudeUnidades cidade={c} quem={quem} cartao /></Detalhe>}
+{id === "seguranca" && temDados && <Detalhe id="seguranca" pergunta={titulo} nome={c.nome}><SegurancaEstado estado={c} esfera="mun" quem={quem} onde={onde} grupo={faixa ? "das cidades parecidas" : "das cidades"} cartao /></Detalhe>}
+{id === "saneamento" && temDados && <Detalhe id="saneamento" pergunta={titulo} nome={c.nome}><SaneamentoResultado ente={c} esfera="mun" quem={quem} grupo={parecidas} onde={onde} cartao /></Detalhe>}
+{id === "saiu-voltou" && <Detalhe id="saiu-voltou" pergunta={titulo} nome={c.nome}><SaiuVoltou esfera="mun" chave={String(c.ibge)} deOnde={`de ${c.nome}`} onde={onde} cartao /></Detalhe>}
+{id === "ir" && temDados && <Detalhe id="ir" pergunta={titulo} nome={c.nome}><IrMoradores cidade={c} deOnde={`de ${c.nome}`} grupo={faixa ? "das cidades parecidas" : null} cartao /></Detalhe>}
+{id === "federal-aqui" && <Detalhe id="federal-aqui" pergunta={titulo} nome={c.nome}><GastoFederalAqui cidade={c} cartao /></Detalhe>}
+{id === "estado-aqui" && <Detalhe id="estado-aqui" pergunta={titulo} nome={c.nome}><GastoEstadualAqui cidade={c} cartao /></Detalhe>}
+{id === "obras-paradas" && <Detalhe id="obras-paradas" pergunta={titulo} nome={c.nome}><ObrasParadasCidade cidade={c} cartao /></Detalhe>}
+{id === "divida-ativa" && <Detalhe id="divida-ativa" pergunta={titulo} nome={c.nome}><DividaAtivaCidade cidade={c} cartao /></Detalhe>}
+{id === "bndes" && <Detalhe id="bndes" pergunta={titulo} nome={c.nome}><BndesCidade cidade={c} cartao /></Detalhe>}
+{(id === "gestao" || id === "gestao-regras" || id === "gestao-contas") && <Detalhe id={id} pergunta={titulo} nome={c.nome}><GestaoCidade cidade={c} parte={id === "gestao" ? "nota" : id === "gestao-regras" ? "regras" : "contas"} /></Detalhe>}
+{id === "destino-educacao" && temDados && <Detalhe id="destino-educacao" pergunta={titulo} nome={c.nome}><DestinoDinheiro cidade={c} quem={quem} funcao="12" cartao /></Detalhe>}
+{id === "destino-saude" && temDados && <Detalhe id="destino-saude" pergunta={titulo} nome={c.nome}><DestinoDinheiro cidade={c} quem={quem} funcao="10" cartao /></Detalhe>}
+{id === "origem" && temDados && <Detalhe id="origem" pergunta={titulo} nome={c.nome}><OrigemDoDinheiroCidade cidade={c} quem={quem} faixa={faixa} cartao /></Detalhe>}
+{id === "emendas-pagou" && <Detalhe id="emendas-pagou" pergunta={titulo} nome={c.nome}><EmendasFornecedores cidade={c} quem={"a prefeitura"} /></Detalhe>}
+{id === "emendas-estaduais" && <Detalhe id="emendas-estaduais" pergunta={titulo} nome={c.nome}><EmendasEstaduaisCidade cidade={c} cartao /></Detalhe>}
+{id === "divida" && <Detalhe id="divida" pergunta={titulo} nome={c.nome}><DividaEstado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={faixa ? "das cidades parecidas" : "das prefeituras"} cartao /></Detalhe>}
+{id === "capag" && <Detalhe id="capag" pergunta={titulo} nome={c.nome}><CapagNota ente={c} esfera="mun" quem={quem} grupo={parecidas} cartao /></Detalhe>}
+{id === "ano-atual" && temDados && <Detalhe id="ano-atual" pergunta={titulo} nome={c.nome}><AnoEmAndamento ente={c} esfera="mun" quem={quem} cartao /></Detalhe>}
+{id === "teto-fpm" && <Detalhe id="teto-fpm" pergunta={titulo} nome={c.nome}><SupersalariosCidade cidade={c} cartao /></Detalhe>}
+{id === "pessoal" && <Detalhe id="pessoal" pergunta={titulo} nome={c.nome}><PessoalResultado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={parecidas} cartao /></Detalhe>}
+{id === "quadro" && <Detalhe id="quadro" pergunta={titulo} nome={c.nome}><QuadroPessoalCidade cidade={c} cartao /></Detalhe>}
+{id === "previdencia" && <Detalhe id="previdencia" pergunta={titulo} nome={c.nome}><PrevidenciaServidores ibge={c.ibge} esfera="mun" quem={quem} grupo={parecidas} cartao /></Detalhe>}
+{id === "salarios" && <Detalhe id="salarios" pergunta={titulo} nome={c.nome}><SalarioEleitos cidade={c} faixa={faixa} cartao /></Detalhe>}
+{id === "transparencia" && <Detalhe id="transparencia" pergunta={titulo} nome={c.nome}><TransparenciaCidade cidade={c} cartao /></Detalhe>}
+{id === "pagamentos" && temDados && <Detalhe id="pagamentos" pergunta={titulo} nome={c.nome}><PagamentosCidade cidade={c} quem={quem} cartao /></Detalhe>}
+{id === "sem-licitacao" && temDados && <Detalhe id="sem-licitacao" pergunta={titulo} nome={c.nome}><SemLicitacaoCidade cidade={c} quem={quem} faixa={faixa} cartao /></Detalhe>}
+{id === "precos" && temDados && <Detalhe id="precos" pergunta={titulo} nome={c.nome}><PrecosRemedios ibge={c.ibge} quem={quem} uf={c.uf} cartao /></Detalhe>}
+{id === "contratos" && temDados && <Detalhe id="contratos" pergunta={titulo} nome={c.nome}><ContratosResultado cidade={c} quem={quem} cartao /></Detalhe>}

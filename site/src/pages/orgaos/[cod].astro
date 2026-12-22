@@ -1,163 +1,201 @@
 ---
+/**
+ * A página de um ministério ou órgão federal, para qualquer pessoa entender o orçamento dele. Mock aprovado em
+ * 22/12/2026 (artifact d81a62ee-2d0b-4f2d-8a92-bd76c8f35258, prancha "Computador"). As contas e as frases vêm de
+ * lib/orgao-simples.ts, que também redesenha a página no navegador quando a pessoa troca o ano; os grupos de gasto e
+ * o que cada ministério faz, de lib/orgao-grupos.ts. O detalhe com os nomes oficiais fica no Explorer.
+ */
 import Base from "../../layouts/Base.astro";
-import ListaBarras from "../../components/perfil/ListaBarras.astro";
 import SupersalariosOrgao from "../../components/gasto/SupersalariosOrgao.astro";
-import EvolucaoPerfil from "../../components/perfil/EvolucaoPerfil";
-import { agrupar, taxaRealizacao, type Filtro } from "../../lib/dados";
-import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
-import {
-  anoBase, anoCorrente, docBase, linkExplorer, maiores, orgaosComPerfil, resumo, serieHistorica,
-} from "../../lib/perfis";
+import { moedaExtenso } from "../../lib/formato";
+import { aberturaHtml, colar, contasDe, corpoHtml, nomeCurto, nomeDe, perfilDe, type Contexto } from "../../lib/orgao-simples";
+import { anoBase, anoCorrente, docBase, docs, fatorIpca, linkExplorer, orgaosComPerfil, resumo } from "../../lib/perfis";
+import { docFederal, federalDoOrgao, legislativoDoOrgao, MOSTRA_NOME, periodoFederal, tetoAtual } from "../../lib/supersalarios";
+import "../../styles/cidade-simples.css";
+import "../../styles/orgao-simples.css";
 
 export function getStaticPaths() {
   return orgaosComPerfil().map((o) => ({ params: { cod: o.cod }, props: { nome: o.nome } }));
 }
 
 const { cod } = Astro.params as { cod: string };
-const { nome } = Astro.props as { nome: string };
-const filtro: Filtro[] = [{ dim: "orgao", cod }];
+const { nome: oficial } = Astro.props as { nome: string };
+const nome = nomeDe(cod, oficial);
+const perfil = perfilDe(cod);
 
-const totalFederal = docBase ? agrupar(docBase, [], null).total : null;
-const v = docBase ? agrupar(docBase, filtro, null).total : null;
-const existeNoBase = !!v && (v.atualizado !== 0 || v.realizado !== 0);
-const parcela = v && totalFederal ? v.atualizado / totalFederal.atualizado : null;
-const taxaPago = v ? taxaRealizacao(v) : null;
-const taxaEmpenho = v && v.atualizado > 0 ? v.empenhado / v.atualizado : null;
+const serie = docs.map((d) => ({ ano: d.ano, real: Math.round(contasDe(d, cod).pago * fatorIpca(d.ano)) }));
+const ctx: Contexto | null = docBase ? { cod, nome: oficial, doc: docBase, serie, baseIpca: resumo?.ipca?.base ?? null, anoCorrente } : null;
+const pago = ctx ? contasDe(ctx.doc, cod).pago : 0;
+// Tribunais e órgãos que só aparecem com um resto de despesa não têm o que explicar.
+const temValores = pago >= 1e6;
 
-const serie = serieHistorica(filtro);
-const nominal = serie.map((p) => ({ ano: p.ano, valores: p.nominal }));
-const real = serie.map((p) => ({ ano: p.ano, valores: p.real }));
+// Os três últimos anos fechados em que o órgão existia.
+const anos = serie.filter((s) => anoBase !== null && s.ano <= anoBase && s.ano > anoBase - 3 && s.real >= 1e6).map((s) => s.ano).reverse();
+const doc0 = docBase;
+const outros = doc0
+  ? orgaosComPerfil().filter((o) => o.cod !== cod && contasDe(doc0, o.cod).pago >= 1e6).map((o) => ({ cod: o.cod, nome: o.nome, curto: nomeCurto(o.cod, o.nome) }))
+    .sort((a, b) => a.curto.localeCompare(b.curto, "pt-BR"))
+  : [];
 
-const uos = maiores(filtro, "uo");
-const programas = maiores(filtro, "programa");
-const gnds = maiores(filtro, "gnd");
-const total = v?.atualizado ?? 0;
+// O teto: o órgão de exercício com mais dinheiro acima dele, só quando pelo menos 5 servidores passam (lib/supersalarios.ts).
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const comTeto = docFederal ? federalDoOrgao(cod) : [];
+const acima = comTeto.filter(MOSTRA_NOME);
+const topo = acima[0];
+const parteAcima = acima.reduce((s, l) => s + l.acima!, 0) / Math.max(1, comTeto.reduce((s, l) => s + l.servidores, 0));
+const varios = comTeto.length > 1;
 
-const explorerOrgao = linkExplorer(filtro);
-const explorerSemAno = explorerOrgao.replace(/ano=\d+&?/, "");
-const descricao = existeNoBase
-  ? `Orçamento do ${nome} em ${anoBase}: ${moedaExtenso(v!.atualizado)} autorizados, ${moedaExtenso(v!.realizado)} pagos.`
-  : `Orçamento do ${nome}.`;
+const comMinisterio = nome.startsWith("Ministério");
+const filtro = [{ dim: "orgao" as const, cod }];
+const descricao = temValores
+  ? `Quanto o ${nome} podia gastar, quanto pagou e para onde foi o dinheiro em ${anoBase}, em palavras simples: ${moedaExtenso(pago)} pagos.`
+  : `Orçamento de ${nome}.`;
+const links = [
+  perfil.link,
+  { href: "/orgaos", texto: "Outros ministérios" },
+  { href: linkExplorer(filtro), texto: "Ver tudo em detalhe, com os nomes oficiais" },
+].filter((l) => l !== undefined);
 ---
 
 <Base title={`${nome} · Orçamento Brasileiro`} description={descricao}>
-  <div class="wrap">
-    <nav aria-label="Caminho" class="caminho"><a href="/orgaos">Órgãos</a><span aria-hidden="true">/</span><span>{nome}</span></nav>
+  <div class="wrap cs os">
+    <nav aria-label="Caminho" class="cs-caminho"><a href="/orgaos">Ministérios e órgãos</a><span aria-hidden="true">/</span><span>{nomeCurto(cod, oficial)}</span></nav>
 
-    <section class="cabeca">
-      <div>
-        <span class="sobretitulo">Perfil do órgão · {cod}</span>
-        <h1>{nome}</h1>
-        {existeNoBase ? (
-          <p>
-            Em {anoBase}, teve <strong class="marca">{moedaExtenso(v!.atualizado)}</strong> autorizados para gastar
-            {parcela !== null && <>, {pct(parcela)} do orçamento federal</>}. Empenhou {pct(taxaEmpenho)} desse valor e pagou {pct(taxaPago)}.
-          </p>
-        ) : (
-          <p>Este órgão não tem valores em {anoBase}; ele aparece no orçamento de {anoCorrente}, ainda em execução.</p>
-        )}
-        {cod === "25000" && (
-          <p class="nota-divida">
-            Quase todo esse dinheiro é da dívida pública: os juros e o refinanciamento, a troca dos títulos que vencem por títulos novos.{" "}
-            <a href="/divida">Entenda a dívida do governo federal →</a>
-          </p>
-        )}
-      </div>
-      <a class="botao" href={explorerOrgao}>Abrir no Explorer →</a>
-    </section>
-
-    {existeNoBase && (
-      <section class="numeros" aria-label={`Totais de ${anoBase}`}>
-        <div><span>Dotação inicial</span><strong class="num" title={moedaCompleta(v!.inicial)}>{moedaCurta(v!.inicial)}</strong></div>
-        <div><span>Dotação atualizada</span><strong class="num" title={moedaCompleta(v!.atualizado)}>{moedaCurta(v!.atualizado)}</strong></div>
-        <div><span>Empenhado</span><strong class="num" title={moedaCompleta(v!.empenhado)}>{moedaCurta(v!.empenhado)}</strong></div>
-        <div><span>Pago</span><strong class="num pago" title={moedaCompleta(v!.realizado)}>{moedaCurta(v!.realizado)}</strong></div>
-      </section>
-    )}
-
-    <section class="evolucao">
-      <EvolucaoPerfil
-        client:visible
-        nominal={nominal}
-        real={real}
-        baseIpca={resumo?.ipca?.base ?? null}
-        anoSelecionado={anoBase}
-        anoCorrente={anoCorrente}
-        explorer={explorerSemAno}
-      />
-    </section>
-
-    {existeNoBase && (
-      <section class="destino">
-        <h2>Para onde vai o dinheiro</h2>
-        <div class="colunas">
-          <ListaBarras titulo="Unidades" itens={uos} total={total}
-            link={(i) => linkExplorer([...filtro, { dim: "uo", cod: i.codigo }])} />
-          <ListaBarras titulo="Programas" itens={programas} total={total}
-            link={(i) => linkExplorer([...filtro, { dim: "programa", cod: i.codigo }])} />
-          <ListaBarras titulo="Tipo de gasto" itens={gnds} total={total}
-            link={(i) => linkExplorer([...filtro, { dim: "gnd", cod: i.codigo }])} />
+    <header class="cs-cabeca">
+      <h1 class:list={{ comprido: nome.length > 40 }}>{nome}</h1>
+      {ctx && temValores
+        ? <p data-orgao="abertura" set:html={aberturaHtml(ctx)} />
+        : <p>{pago > 0 ? `Pagou só ${moedaExtenso(pago)} em ${anoBase}.` : `Não tem gastos em ${anoBase}.`} Os dados que usamos são do Poder Executivo: os tribunais têm orçamento próprio e quase não aparecem aqui.</p>}
+      {ctx && temValores && (
+        <div class="os-escolhas">
+          {anos.length > 1 && <label>Ano<select id="ano-orgao">{anos.map((a) => <option value={a} selected={a === anoBase}>{a}</option>)}</select></label>}
+          <label>Comparar com
+            <select id="outro-orgao"><option value="">{comMinisterio ? "outro ministério" : "um ministério"}</option>{outros.map((o) => <option value={o.cod} data-nome={o.nome}>{o.curto}</option>)}</select>
+          </label>
         </div>
-      </section>
+      )}
+    </header>
+
+    {ctx && temValores && (
+      <>
+        <p class="cs-aviso" id="aviso-orgao" role="status" hidden></p>
+        <section class="cs-cartao os-comparacao" id="comparacao" aria-live="polite" hidden><h2>Lado a lado</h2><div data-orgao="comparacao"></div></section>
+        <div class="os-corpo">
+          <div class="os-corpo" data-orgao="corpo" data-dados={JSON.stringify({ cod, nome: oficial, serie, baseIpca: ctx.baseIpca, anoCorrente, ano: anoBase })} set:html={corpoHtml(ctx)} />
+          {comTeto.length > 0 && (
+            <section class="cs-cartao" id="teto">
+              <h2>Alguém ganha acima do teto?</h2>
+              {topo ? (
+                <p class="cs-resposta">
+                  {parteAcima < 0.1 ? "Sim, uma parte pequena." : parteAcima < 0.5 ? "Sim." : "Sim, a maior parte."}{" "}
+                  {varios && (topo.nome === nome || topo.nome.startsWith("Ministério") ? <>O maior valor é pago {comMinisterio ? "pelo próprio ministério" : "pelo próprio órgão"}, onde </> : <>O maior valor é pago em um órgão daqui: {topo.nome}. Lá, </>)}<strong>{nf0.format(topo.acima!)} dos {nf0.format(topo.servidores)} servidores</strong> passaram do teto de {colar(`R$ ${nf0.format(tetoAtual())}`)} num mês típico.
+                </p>
+              ) : <p class="cs-resposta"><strong>Quase ninguém.</strong> Menos de 5 servidores passam do teto de {colar(`R$ ${nf0.format(tetoAtual())}`)} num mês típico.</p>}
+              <p class="cs-nota">Servidores civis na ativa, {periodoFederal()}, sem 13º e férias. Fonte: Portal da Transparência.</p>
+              <a class="cs-ver" href="/supersalarios#federal">Ver quem passa do teto, órgão por órgão <span aria-hidden="true">→</span></a>
+            </section>
+          )}
+        </div>
+      </>
     )}
-    <SupersalariosOrgao cod={cod} />
-    <p class="nota">* {anoCorrente} ainda em execução. O código do órgão pode ter mudado em reorganizações do governo.</p>
+    {legislativoDoOrgao(cod) && <SupersalariosOrgao cod={cod} />}
+
+    <section class="os-continue">
+      <h2>Veja também</h2>
+      <div>{links.map((l) => <a class="cs-ver" href={l.href}>{l.texto} <span aria-hidden="true">→</span></a>)}</div>
+    </section>
+    <footer class="cs-pe">
+      <p>
+        Os números são do orçamento federal, publicados no Portal da Transparência. <a href="/dados">Veja de onde vêm os dados</a>.{" "}
+        {perfil.fonte ?? (perfil.faz && `O que ${comMinisterio ? "o ministério" : "este órgão"} faz está na Lei 14.600 de 2023.`)}{" "}
+        Os reais de cada R$&nbsp;100 são arredondados.
+      </p>
+    </footer>
   </div>
 </Base>
 
-<style>
-  .caminho { padding: 14px 0; border-bottom: 1px solid var(--regra); font-size: 14px; display: flex; gap: 10px; }
-  .caminho span[aria-hidden] { color: var(--texto-4); }
-  .cabeca {
-    padding: 40px 0 32px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px;
-  }
-  .cabeca > div { display: flex; flex-direction: column; gap: 14px; max-width: 840px; }
-  .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
-  .cabeca p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
-  .cabeca p strong { color: var(--tinta); }
-  .cabeca .nota-divida { font-size: 16px; color: var(--texto-3); }
-  .cabeca .botao { flex: none; height: 48px; padding: 0 22px; }
+<script>
+  import { carregarAno } from "../../lib/dados";
+  import { aberturaHtml, comparacaoHtml, corpoHtml, semAcento, type Contexto } from "../../lib/orgao-simples";
 
-  .numeros {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra);
-  }
-  .numeros div { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--regra); }
-  .numeros div:first-child { padding-left: 0; }
-  .numeros div:last-child { border-right: 0; padding-right: 0; }
-  .numeros span { font-size: 13px; color: var(--texto-3); }
-  .numeros strong { font-family: var(--serifa); font-size: 36px; font-weight: 700; }
-  .numeros .pago { color: var(--verde); }
+  const corpo = document.querySelector<HTMLElement>('[data-orgao="corpo"]');
+  if (corpo?.dataset.dados) {
+    const fixo = JSON.parse(corpo.dataset.dados) as Omit<Contexto, "doc"> & { ano: number };
+    const abertura = document.querySelector<HTMLElement>('[data-orgao="abertura"]')!;
+    const aviso = document.querySelector<HTMLElement>("#aviso-orgao")!;
+    const quadro = document.querySelector<HTMLElement>("#comparacao")!;
+    const lado = document.querySelector<HTMLElement>('[data-orgao="comparacao"]')!;
+    const seletorAno = document.querySelector<HTMLSelectElement>("#ano-orgao");
+    const seletorOutro = document.querySelector<HTMLSelectElement>("#outro-orgao")!;
+    const original = { abertura: abertura.innerHTML, corpo: corpo.innerHTML };
+    let desenhado = fixo.ano, pedido = 0, todas = false;
 
-  .evolucao { padding: 40px 0; }
-  .evolucao :global(.perfil-ev) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; align-items: end; }
-  .evolucao :global(.perfil-ev-texto) { grid-column: span 4; display: flex; flex-direction: column; gap: 12px; }
-  .evolucao :global(.perfil-ev-texto h2) { font-size: 34px; }
-  .evolucao :global(.perfil-ev-texto p) { margin: 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
-  .evolucao :global(.perfil-ev-opcoes) { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--regra); margin-top: 4px; }
-  .evolucao :global(.perfil-ev-opcoes button) {
-    font: inherit; background: none; border: 0; padding: 0 0 2px; color: var(--texto-3); cursor: pointer; border-bottom: 2px solid transparent;
-  }
-  .evolucao :global(.perfil-ev-opcoes button[aria-pressed="true"]) { color: var(--tinta); font-weight: 600; border-bottom-color: var(--verde); }
-  .evolucao :global(.perfil-ev-grafico) { grid-column: span 8; padding-top: 60px; }
+    const anoEscolhido = () => Number(seletorAno?.value ?? fixo.ano);
+    async function atualizar() {
+      const ano = anoEscolhido(), outro = seletorOutro.selectedOptions[0], vez = ++pedido;
+      aviso.hidden = true;
+      if (!outro?.value) quadro.hidden = true;
+      if (ano === desenhado && !outro?.value) return;
+      corpo!.setAttribute("aria-busy", "true");
+      try {
+        const doc = await carregarAno(ano);
+        if (vez !== pedido) return;
+        if (ano !== desenhado) {
+          const ctx: Contexto = { ...fixo, doc };
+          abertura.innerHTML = ano === fixo.ano ? original.abertura : aberturaHtml(ctx);
+          corpo!.innerHTML = ano === fixo.ano ? original.corpo : corpoHtml(ctx);
+          desenhado = ano;
+          todas = false;
+        }
+        if (outro?.value) {
+          lado.innerHTML = comparacaoHtml(doc, { cod: fixo.cod, nome: fixo.nome }, { cod: outro.value, nome: outro.dataset.nome! });
+          quadro.hidden = false;
+        }
+      } catch {
+        if (vez !== pedido) return;
+        aviso.textContent = `Não deu para carregar os números de ${ano}. Tente de novo.`;
+        aviso.hidden = false;
+        if (seletorAno) seletorAno.value = String(desenhado);
+        seletorOutro.value = "";
+        quadro.hidden = true;
+      } finally {
+        if (vez === pedido) corpo!.removeAttribute("aria-busy");
+      }
+    }
+    seletorAno?.addEventListener("change", atualizar);
+    seletorOutro.addEventListener("change", atualizar);
+    // Voltando pelo navegador, os seletores guardam o que estava escolhido.
+    window.addEventListener("pageshow", () => { if (anoEscolhido() !== desenhado || seletorOutro.value) void atualizar(); });
 
-  .destino { border-top: 2px solid var(--tinta); padding: 32px 0; display: flex; flex-direction: column; gap: 22px; }
-  .destino h2 { font-size: 34px; }
-  .colunas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-  .nota { margin: 0; font-size: 12px; color: var(--texto-3); }
-
-  @media (max-width: 900px) {
-    .cabeca { flex-direction: column; align-items: stretch; gap: 20px; padding: 28px 0 24px; }
-    .cabeca h1 { font-size: 40px; }
-    .cabeca p { font-size: 17px; }
-    .cabeca .botao { justify-content: center; }
-    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .numeros div { padding: 14px 12px; border-bottom: 1px solid var(--regra); }
-    .numeros div:nth-child(2n) { border-right: 0; }
-    .numeros div:nth-child(2n + 1) { padding-left: 0; }
-    .numeros strong { font-size: 26px; }
-    .evolucao :global(.perfil-ev) { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
-    .evolucao :global(.perfil-ev-grafico) { padding-top: 50px; }
-    .colunas { grid-template-columns: 1fr; gap: 28px; }
+    // A busca de universidades, institutos e hospitais, e "Ver os N". O corpo é redesenhado: os cliques sobem até aqui.
+    const LIMITE = 10;
+    function filtrar() {
+      const lista = corpo!.querySelector<HTMLElement>("[data-unidades]");
+      if (!lista) return;
+      const termos = semAcento(corpo!.querySelector<HTMLInputElement>("[data-busca-unidade]")?.value ?? "").split(/\s+/).filter(Boolean);
+      const tipo = corpo!.querySelector<HTMLElement>('[data-tipo-unidade][aria-pressed="true"]')?.dataset.tipoUnidade ?? "";
+      let n = 0;
+      for (const li of lista.querySelectorAll<HTMLElement>("li")) {
+        const cabe = (!tipo || li.dataset.tipo === tipo) && termos.every((t) => li.dataset.busca!.includes(t));
+        if (cabe) n++;
+        li.hidden = !cabe || (!todas && n > LIMITE);
+      }
+      corpo!.querySelector<HTMLElement>("[data-vazio]")!.hidden = n > 0;
+      const mais = corpo!.querySelector<HTMLElement>("[data-mais]");
+      if (mais) { mais.hidden = todas || n <= LIMITE; mais.textContent = `Ver os ${n}`; }
+    }
+    corpo.addEventListener("input", (e) => {
+      if ((e.target as HTMLElement).matches("[data-busca-unidade]")) { todas = false; filtrar(); }
+    });
+    corpo.addEventListener("click", (e) => {
+      const alvo = (e.target as HTMLElement).closest<HTMLElement>("[data-tipo-unidade], [data-mais]");
+      if (!alvo) return;
+      if (alvo.matches("[data-mais]")) todas = true;
+      else {
+        todas = false;
+        for (const b of corpo.querySelectorAll("[data-tipo-unidade]")) b.setAttribute("aria-pressed", String(b === alvo));
+      }
+      filtrar();
+    });
   }
-</style>
+</script>

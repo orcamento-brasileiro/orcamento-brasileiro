@@ -1,0 +1,97 @@
+/* A página de um ministério ou órgão federal (pages/orgaos/[cod].astro). O que é igual à página da cidade vem de
+ * cidade-simples.css (cs-); aqui fica só o que é daqui (os-). Global, porque o navegador redesenha o corpo ao trocar o ano. */
+.os .cs-cabeca { grid-template-columns: minmax(0, 1fr); }
+.os .cs-cabeca h1.comprido { font-size: 46px; line-height: 1.05; }
+.os .cs-cabeca > p { max-width: 43em; margin-top: 10px; font-size: 21px; line-height: 1.5; }
+.os .cs-cabeca > p strong { color: var(--tinta); }
+.os-escolhas { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 16px; }
+.os-escolhas label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; max-width: 100%; font-size: 15px; font-weight: 600; }
+.os-escolhas select {
+  min-width: 0; max-width: 100%; min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--tinta); border-radius: 0;
+  background: #fffdf8; color: var(--tinta); font: inherit; text-overflow: ellipsis;
+}
+.os-corpo { display: flex; flex-direction: column; gap: 24px; }
+.os > .os-corpo, .os > .cs-aviso, .os > .os-comparacao { margin-top: 28px; }
+.os-corpo[aria-busy="true"] { opacity: 0.5; }
+.os .cs-cartao h2 { font-size: 28px; line-height: 1.2; }
+.os [hidden] { display: none; }
+
+.os-fina { height: 34px; }
+.os-caixa { background: var(--papel); }
+.os-caixa .of { margin-top: 2px; color: var(--texto-3); }
+.os-legenda li { padding: 10px 0; font-size: 16px; line-height: 1.45; }
+.os-legenda li:first-child { border-top: 0; }
+.os-legenda li > span b { display: inline; font-size: inherit; }
+
+.os-destino td { width: 17%; }
+.os-destino td.ano { color: var(--texto-2); white-space: nowrap; }
+.os-destino td.menor { font-size: 18px; }
+
+.os-anos { display: flex; gap: 10px; height: 250px; margin-top: 22px; }
+.os-anos div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.os-anos b { margin-bottom: 5px; font-size: 15px; font-weight: 400; color: var(--texto-3); white-space: nowrap; }
+/* 56px: o número em cima da barra e o ano embaixo. */
+.os-anos i { flex: none; width: 100%; height: calc((100% - 56px) * var(--h)); background: var(--areia); }
+.os-anos span { width: 100%; padding-top: 8px; border-top: 1px solid var(--tinta); font-size: 14px; color: var(--texto-3); text-align: center; }
+.os-anos em { font-style: normal; }
+.os-anos .forte b, .os-anos .este span { font-weight: 700; color: var(--tinta); }
+.os-anos .este i { background: var(--verde); }
+.os-anos .corrente i { background: repeating-linear-gradient(135deg, #a89f89 0 3px, #fffdf8 3px 7px); }
+
+.os-busca { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 16px; font-weight: 600; }
+.os-busca input {
+  width: 100%; max-width: 560px; height: 52px; padding: 0 14px; border: 2px solid var(--tinta); border-radius: 0; background: #fff;
+  color: var(--tinta); font: inherit; font-size: 18px; font-weight: 400;
+}
+.os-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.os .cs-botao { background: none; font-family: inherit; cursor: pointer; }
+.os-tipos .cs-botao[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.os-unidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; margin: 14px 0 0; padding: 0; list-style: none; }
+.os-unidades li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-width: 0; padding: 11px 0; border-bottom: 1px solid var(--regra-leve); }
+.os-unidades li > span { min-width: 0; overflow-wrap: anywhere; }
+.os-unidades b { display: block; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.os-unidades small { display: block; font-size: 14px; line-height: 1.4; color: var(--texto-3); }
+.os-unidades strong { flex-shrink: 0; font-family: var(--serifa); font-size: 21px; white-space: nowrap; }
+.os-mais { margin-top: 16px; }
+.os-vazio { margin: 16px 0 0; font-size: 17px; }
+
+.os-lado { width: 100%; margin-top: 14px; border-collapse: collapse; }
+.os-lado th, .os-lado td { padding: 12px 0; border-bottom: 1px solid var(--regra-leve); text-align: left; vertical-align: baseline; }
+.os-lado thead > tr > * { border-bottom-color: var(--tinta); font-size: 17px; }
+.os-lado tbody th { width: 40%; padding-right: 20px; font-size: 16px; font-weight: 400; }
+.os-lado td { padding-right: 16px; font-family: var(--serifa); font-size: 24px; font-weight: 700; }
+.os-lado td.longo { font-size: 19px; }
+.os-lado tbody tr:last-child > * { border-bottom: 0; }
+
+.os-continue { margin-top: 32px; padding-top: 22px; border-top: 2px solid var(--tinta); }
+.os-continue h2 { font-size: 24px; }
+.os-continue div { display: flex; flex-wrap: wrap; gap: 0 32px; }
+
+@media (max-width: 900px) {
+  .os .cs-cabeca h1.comprido { font-size: 34px; }
+  .os .cs-cabeca > p { font-size: 18px; }
+  .os .cs-cartao h2 { font-size: 24px; }
+  .os-corpo { gap: 18px; }
+  .os-unidades { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .os-caixa { padding: 12px 14px; }
+  .os-destino td { width: auto; }
+  .os-destino .cs-area > span { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+  .os-destino td.grande { grid-column: 2; grid-row: 1; }
+  .os-destino td.menor { max-width: 4.5em; font-size: 17px; }
+  .os-destino td.ano { grid-column: 1 / -1; padding-left: 30px; font-size: 15px; text-align: left; }
+  .os-destino td.ano::after { content: " no ano todo"; }
+  .os-anos { gap: 3px; height: 180px; }
+  .os-anos b { font-size: 14px; visibility: hidden; }
+  .os-anos .forte b { visibility: visible; }
+  .os-anos .corrente b { visibility: hidden; }
+  .os-anos em { display: none; }
+  /* a comparação: a pergunta em cima, os dois valores embaixo */
+  .os-lado, .os-lado thead, .os-lado tbody { display: block; }
+  .os-lado tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--regra-leve); }
+  .os-lado thead td { display: none; }
+  .os-lado th, .os-lado td, .os-lado tbody th { width: auto; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .os-lado tbody th { grid-column: 1 / -1; font-size: 15px; }
+  .os-lado td.longo { font-size: 17px; }
+}

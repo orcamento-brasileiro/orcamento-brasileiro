@@ -11,7 +11,7 @@ Liga uma IA (Claude, ChatGPT e outras que falam MCP) aos dados do site: receita,
 
 ## Como funciona
 
-`gerar.mjs` chama as funções de `site/src/lib`, as mesmas que montam as páginas, e grava em `dados/` um arquivo por lugar. O servidor (`src/`) é um Worker da Cloudflare que só lê esses arquivos: não há banco de dados, e os números são os do site. Quando os dados do site mudam, é preciso gerar e publicar de novo; isso ainda é feito à mão.
+`gerar.mjs` chama as funções de `site/src/lib`, as mesmas que montam as páginas, e grava em `dados/` um arquivo por lugar. O servidor (`src/`) é um Worker da Cloudflare que só lê esses arquivos: não há banco de dados, e os números são os do site. A cada publicação do site, o GitHub Actions gera, testa e publica o MCP com os mesmos dados.
 
 Os rankings das contas usam só o ano mais recente e deixam de fora as cidades com valor que parece erro de declaração.
 
@@ -28,7 +28,9 @@ npm run testar    # confere tudo, inclusive contra o site no ar
 
 ## Publicar
 
-Depois de baixar os dados novos para `site/public/data`:
+O fim de `.github/workflows/publicar.yml` faz isso sozinho na `main`; num pull request, só gera e testa. Precisa do secret `CF_WORKERS_TOKEN`: um token da Cloudflare criado pelo modelo "Edit Cloudflare Workers", limitado a esta conta e a orcamentobrasileiro.com.br.
+
+À mão, com os dados novos em `site/public/data`:
 
 ```bash
 npm run gerar

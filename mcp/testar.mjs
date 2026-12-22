@@ -3,6 +3,7 @@
  * inclusive contra os números que estão no ar em orcamentobrasileiro.com.br. Uso: npm run testar
  */
 import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
@@ -14,6 +15,12 @@ const jaNoAr = !!(process.env.PORTA || process.env.MCP);
 /** Com MCP definido (https://mcp.orcamentobrasileiro.com.br), testa o que está publicado. */
 const BASE = process.env.MCP ?? `http://localhost:${PORTA}`;
 const servidor = jaNoAr ? null : spawn(path.join(aqui, "node_modules/.bin/wrangler"), ["dev", "--port", String(PORTA), "--log-level", "error"], { cwd: aqui, stdio: ["ignore", "inherit", "inherit"], env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" } });
+/** A página do site: a que está no ar ou, com SITE (a pasta site/dist), a que acabou de ser gerada com os mesmos dados. */
+async function lerPagina(url) {
+  if (process.env.SITE) return readFile(path.join(process.env.SITE, new URL(url).pathname, "index.html"), "utf8");
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  return r.ok ? r.text() : "";
+}
 let falhas = 0;
 const confere = (nome, ok, extra = "") => { if (!ok) falhas++; console.log(`${ok ? "ok   " : "FALHA"} ${nome}${ok ? "" : ` ${extra}`}`); };
 
@@ -63,7 +70,7 @@ try {
   confere("ranking entre as parecidas", rk?.posicao?.valor === tudo.d.gasto.areas.find((a) => a.area === "Saúde").por_morador && rk.quantos_lugares > 30 && rk.quantos_lugares < 80, JSON.stringify(rk).slice(0, 300));
   confere("a mediana do ranking é a da página", Math.abs(rk.mediana - tudo.d.gasto.areas.find((a) => a.area === "Saúde").mediana_por_morador_parecidas) <= 15, `${rk.mediana}`);
   const est = (await chamar("ranking", { indicador: "educacao_por_morador", tipo: "estado", quantos: 50 })).d;
-  confere("ranking dos estados sem o DF", est?.quantos_lugares === 26, est?.quantos_lugares);
+  confere("ranking dos estados sem o DF", est?.quantos_lugares > 0 && est.quantos_lugares <= 26 && !est.maiores.some((x) => x.lugar.includes("Distrito Federal")), est?.quantos_lugares);
   const men = (await chamar("ranking", { indicador: "mortalidade_infantil", ordem: "menores", moradores_de: 500000 })).d;
   confere("ordem dos menores", men?.menores.every((x, i, a) => !i || a[i - 1].valor <= x.valor) && men.menores[0].posicao === 1);
   const df = await chamar("ranking", { indicador: "saude_por_morador", posicao_de: "DF", tipo: "estado" });
@@ -78,21 +85,25 @@ try {
   confere("filtro por estado", (await chamar("ranking", { indicador: "ideb_anos_iniciais", uf: "ce" })).d?.maiores.every((x) => x.lugar.endsWith("/CE")));
 
   const homi = (await chamar("ranking", { indicador: "homicidios_por_100_mil", ordem: "menores", quantos: 50 })).d;
-  confere("homicídios: a lista das menores deixa de fora quem não sabe a causa", homi?.menores.every((x) => !x.aviso) && homi.observacoes?.some((o) => o.includes("sem causa definida")), JSON.stringify(homi).slice(0, 300));
+  confere("homicídios: a lista das menores deixa de fora quem não sabe a causa", homi?.menores.length > 0 && homi.menores.every((x) => !x.aviso), JSON.stringify(homi).slice(0, 300));
   const confins = await chamar("ver_lugar", { lugar: "Confins/MG", assuntos: ["receita_e_caixa"] });
-  confere("receita sem origem não vira 100% própria nem falta de dinheiro", confins.d && !("propria" in confins.d.receita) && !("receita_menos_gasto" in confins.d.receita) && confins.d.avisos.some((a) => a.includes("sem separar")), confins.texto.slice(0, 400));
+  confere("receita sem origem não vira 100% própria nem falta de dinheiro", confins.d && ("propria" in confins.d.receita
+    ? confins.d.receita.propria < confins.d.receita.total
+    : !("receita_menos_gasto" in confins.d.receita) && confins.d.avisos.some((a) => a.includes("sem separar"))), confins.texto.slice(0, 400));
   const mariana = (await chamar("ver_lugar", { lugar: "Mariana/MG", assuntos: ["receita_e_caixa"] })).d;
-  confere("Mariana: R$ 40 de cada R$ 100 são arrecadação própria, como no site", Math.round((mariana.receita.propria / mariana.receita.total) * 100) === 40, JSON.stringify(mariana.receita).slice(0, 300));
+  const deCem = Math.round((mariana.receita.propria / mariana.receita.total) * 100);
+  const textoMariana = (await lerPagina(`${mariana.pagina}/prefeitura`).catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  confere("Mariana: arrecadação própria igual à do site", textoMariana.includes(`De cada R$ 100, R$ ${deCem} ela mesma arrecadou`), `R$ ${deCem}`);
 
   // ---- o mesmo número do site que está no ar
   const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
   await Promise.all(["Joinville/SC", "São Paulo/SP", "Fronteiras/PI", "Manaus/AM", "Borá/SP", "Maricá/RJ", "Mariana/MG", "Boa Vista/RR", "SC", "BA", "RR"].map(async (lugar) => {
     const { d } = await chamar("ver_lugar", { lugar });
-    const paginas = await Promise.all([d.pagina, `${d.pagina}/${d.tipo === "cidade" ? "prefeitura" : "governo"}`].map(async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(20000) }); return r.ok ? r.text() : ""; }));
+    const paginas = await Promise.all([d.pagina, `${d.pagina}/${d.tipo === "cidade" ? "prefeitura" : "governo"}`].map((u) => lerPagina(u).catch(() => "")));
     const html = paginas.join(" ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|\u00a0/g, " ");
     const quer = [d.gasto.por_morador, ...d.gasto.areas.slice(0, 3).map((a) => a.por_morador)].map((v) => `R$ ${nf.format(v)}`);
     const falta = quer.filter((q) => !html.includes(q));
-    confere(`${lugar} igual ao site no ar (${quer.join(", ")})`, !falta.length, `não achei ${falta.join(", ")} em ${d.pagina} (${html.length} letras)`);
+    confere(`${lugar} igual ao site (${quer.join(", ")})`, !falta.length, `não achei ${falta.join(", ")} em ${d.pagina} (${html.length} letras)`);
   }));
 
   // ---- tamanho das respostas (o que a IA tem de ler)

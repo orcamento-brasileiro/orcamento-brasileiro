@@ -76,14 +76,14 @@ const deCada = (cod: string, senao: string) => (parte(cod) ? `${parte(cod)} de c
 // Os capítulos: [id, o nome na lista, a linha pequena, o que mais há nele]. No fim, os nomes que já foram divulgados para o mesmo
 // assunto: quem chega por um link antigo (…/#vacinas, …/prefeitura/#gestao, …/detalhes/#assunto-saude) cai no lugar certo.
 const CAPITULOS: [string, string, string, string][] = [
-  ["imposto", "O imposto", "", ""],
+  ["imposto", "O imposto", "", "parte-cidade imposto-e-gasto"],
   ["prefeitura", "Entrou, saiu e sobrou", "", "parte-prefeitura ficha anos"],
   ["de-onde", "De onde vem", "impostos e repasses", "receitas origem"],
   ["para-onde", "Para onde vai", `cada ${reais(100)}, por área`, "areas com-o-que areas-seis dentro abra outras-contas assunto-areas natureza"],
   ["saude", "Saúde", deCada("10", "vacinas, postos e hospitais"), "dentro-saude vida-longa pre-natal parto-longe internacoes postos destino-saude vacinas evitaveis bebes saude-g assunto-saude"],
   ["educacao", "Educação", deCada("12", "creches e escolas"), "dentro-educacao ideb escolas serie-certa faculdade destino-educacao creche educacao-g assunto-educacao"],
   ["ruas", "Ruas, casas e água", deCada("15", "asfalto, água e esgoto"), "saneamento casa internet trajeto cultura ambiente rua rua-g assunto-ruas"],
-  ["emendas", "Emendas", h.emendas ? `${curta(h.emendas.total)} em ${h.emendas.ano}` : "de deputados e senadores", "emendas-pagou emendas-estaduais assunto-emendas"],
+  ["emendas", "Emendas", h.emendas ? `${curta(h.emendas.total)} em ${h.emendas.ano}` : "de deputados e senadores", "emendas-pagou emendas-estaduais emendas-lista assunto-emendas"],
   ["servidores", "Servidores e eleitos", "salários e aposentadorias", "salarios pessoal previdencia quadro transparencia eleitos assunto-servidores"],
   ["compras", "Compras", "empresas, remédios, contratos", "pagamentos sem-licitacao precos contratos quem-recebe fornecedores assunto-compras"],
   ["cuida-bem", "Cuida bem do dinheiro?", "a lei, a dívida e a nota", "avisos gestao-regras divida capag ano-atual teto-fpm gestao-contas gestao nota-gestao lei contas assunto-lei assunto-contas"],

@@ -1,6 +1,6 @@
 # O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe?
 
-30/11/2026. Página: https://orcamentobrasileiro.com.br/analises/emendas-saude
+30/11/2026, contas refeitas em 22/12/2026 com a população do IBGE em 2024. Página: https://orcamentobrasileiro.com.br/analises/emendas-saude
 
 Todos os números deste texto saem de `uv run analise-emendas-saude` e estão em [resultados.json](resultados.json). A
 página não refaz conta nenhuma.
@@ -16,20 +16,20 @@ página não refaz conta nenhuma.
    cada R$ 100 foram para o fundo de saúde da prefeitura.
 2. **A emenda vem por cima do repasse normal do SUS.** De cada R$ 100 que as prefeituras receberam do SUS federal,
    R$ 5 vinham de emenda em 2016 e R$ 17 em 2024. Entre 2016–17 e
-   2022–24, nas cidades que menos ganharam emenda o repasse normal subiu R$ 131 por morador; nas que
-   mais ganharam, R$ 125. Em regressão (mesmo estado e porte), cada R$ 1 a mais de emenda vem com
+   2022–24, nas cidades que menos ganharam emenda o repasse normal subiu R$ 126 por morador; nas que
+   mais ganharam, R$ 120. Em regressão (mesmo estado e porte), cada R$ 1 a mais de emenda vem com
    R$ -0,07 de repasse normal (ep 0,03) e R$ 0,93 de SUS federal no total.
-3. **A prefeitura gasta mais com saúde.** Cada R$ 1 a mais de emenda vem com R$ 0,73 a mais de gasto em
-   saúde (mesmo estado e porte; ep 0,06). Nos grupos: emenda -7 e gasto +576 por morador nas que
-   menos ganharam; emenda +173 e gasto +721 nas que mais ganharam.
+3. **A prefeitura gasta mais com saúde.** Cada R$ 1 a mais de emenda vem com R$ 0,74 a mais de gasto em
+   saúde (mesmo estado e porte; ep 0,06). Nos grupos: emenda -8 e gasto +564 por morador nas que
+   menos ganharam; emenda +171 e gasto +705 nas que mais ganharam.
 4. **A saúde não melhorou mais onde chegou mais emenda.** Entre cidades do mesmo porte que partiam do mesmo nível:
 
 | Indicador | metade com menos emenda | metade com mais emenda | por R$ 100 de emenda por morador | antes da pandemia (menos contra mais) |
 |---|---|---|---|---|
-| internações sensíveis à atenção primária (por mil moradores) | 10,1 → 9,4 | 10,8 → 10,5 | 0,09 (ep 0,03) | 10,1 → 9,8 contra 10,9 → 10,8 |
-| grávidas com 7 consultas de pré-natal ou mais (%) | 69,9 → 78,5 | 67,4 → 76,8 | -0,01 (ep 0,05) | 69,1 → 73,5 contra 66,9 → 71,3 |
-| pré-natal começado no 1º trimestre (%) | 81,1 → 85,9 | 79,8 → 85,0 | -0,01 (ep 0,05) | 80,2 → 82,7 contra 80,0 → 82,1 |
-| mortalidade infantil (por mil nascidos) | 12,3 → 11,4 | 12,6 → 12,3 | 0,05 (ep 0,03) | 12,5 → 12,1 contra 12,5 → 12,4 |
+| internações sensíveis à atenção primária (por mil moradores) | 10,1 → 9,4 | 10,7 → 10,3 | 0,12 (ep 0,04) | 10,3 → 9,9 contra 10,7 → 10,6 |
+| grávidas com 7 consultas de pré-natal ou mais (%) | 69,8 → 78,3 | 67,5 → 77,0 | -0,03 (ep 0,06) | 69,3 → 73,6 contra 66,8 → 71,3 |
+| pré-natal começado no 1º trimestre (%) | 81,0 → 85,7 | 80,0 → 85,2 | -0,03 (ep 0,06) | 80,5 → 83,0 contra 79,8 → 81,9 |
+| mortalidade infantil (por mil nascidos) | 12,3 → 11,5 | 12,6 → 12,2 | 0,06 (ep 0,03) | 12,4 → 12,0 contra 12,7 → 12,5 |
 
    O pré-natal melhorou igual. As internações evitáveis e a mortalidade infantil caíram menos onde chegou mais emenda.
    Uma explicação possível, não testada: boa parte da emenda é "incremento MAC", que paga hospital, e hospital com mais
@@ -46,6 +46,8 @@ página não refaz conta nenhuma.
 - **Internações** (SIH/SUS, arquivos RD do DATASUS, por cidade onde o paciente mora; só a primeira AIH de cada internação).
   Sensíveis à atenção primária: a lista da Portaria SAS/MS 221/2008, pelo diagnóstico principal.
 - **Nascimentos** (SINASC: consultas de pré-natal e mês de início) e **óbitos de menores de 1 ano** (SIM), do DATASUS.
+- **População** (valores por morador e porte): a que vem com a DCA até 2023 e a estimativa do IBGE em 2024, porque a que o
+  SICONFI manda ficou parada na prévia do Censo (`pipeline/src/orcamento_pipeline/moradores.py`).
 - **Inflação**: IPCA, média de cada ano, para pôr tudo em reais de 2024.
 
 ## Como as contas são feitas

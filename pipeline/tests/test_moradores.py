@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import struct
 import tempfile
 import unittest
 import urllib.error
@@ -116,6 +117,16 @@ class CidadesDosHomicidios(unittest.TestCase):
 
     def test_sem_copia_vale_o_tamanho(self):
         self.assertEqual(seguranca.a_contar({}, self.POP, self.POP, False), ["1", "3"])
+
+    def test_le_so_as_colunas_pedidas_do_arquivo_final(self):
+        campos = [("ORIGEM", 1), ("CAUSABAS", 4), ("CODMUNRES", 7)]
+        regs = [b" 1X954150618 ", b" 1I219355030 "]
+        inicio = 32 + 32 * len(campos) + 1
+        dbf = b"\x03" + bytes(3) + struct.pack("<IHH", len(regs), inicio, len(regs[0])) + bytes(20)
+        for nome, tam in campos:
+            dbf += nome.encode().ljust(11, b"\0") + b"C" + bytes(4) + bytes([tam]) + bytes(15)
+        lidas = list(seguranca.ler_dbf(dbf + b"\r" + b"".join(regs), ("CAUSABAS", "CODMUNRES")))
+        self.assertEqual(lidas, [{"CAUSABAS": "X954", "CODMUNRES": "150618"}, {"CAUSABAS": "I219", "CODMUNRES": "355030"}])
 
 
 if __name__ == "__main__":

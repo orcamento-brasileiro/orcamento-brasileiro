@@ -13,6 +13,10 @@ Os anos mais recentes do SIM são preliminares: muitas mortes violentas ainda es
 definida, e os homicídios aparecem bem mais baixos do que vão ficar. Por isso a série vai até o
 ano retrasado. Os anos já na cópia versionada só são contados de novo com --forcar.
 
+Com --forcar, os anos de 2024 em diante vêm dos arquivos finais do FTP do DATASUS (SIM/CID10/DORES, um .dbc por
+estado, ~130 MB por ano), se já existirem: em dezembro de 2026 o CSV de 2024 no OpenDataSUS era uma versão antiga,
+com casos recebidos só até agosto de 2025, menos homicídios e mais mortes sem causa definida.
+
 Saída em site/public/data/indicadores/seguranca.json, com cópia versionada em
 pipeline/referencia/seguranca.json (usada se o download falhar):
     {"fonte": …, "anos": {"2024": {"33": [agressões, intervenções legais, indeterminadas]}},
@@ -28,13 +32,17 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import struct
 import urllib.error
+import urllib.request
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from pathlib import Path
 
 from . import cidades as c
-from .saude import arquivo_sim, linhas
+from .saude import PASTA, arquivo_sim, linhas
 
 SAIDA = c.RAIZ / "site" / "public" / "data" / "indicadores" / "seguranca.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "seguranca.json"
@@ -42,6 +50,8 @@ FONTE = "Ministério da Saúde, DATASUS: Sistema de Informações sobre Mortalid
 PRIMEIRO_ANO = 2015
 NOMES = c.RAIZ / "site" / "public" / "data" / "mapa" / "nomes.json"
 POPULACAO = c.RAIZ / "site" / "public" / "data" / "cidades" / "municipios.json"
+URL_FINAL = "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/DO{uf}{ano}.dbc"
+PRIMEIRO_FINAL = 2024   # até 2023 o CSV do OpenDataSUS dá as mesmas contagens
 POP_MINIMA = 50_000   # as cidades guardadas; a página mostra a partir de 100 mil
 
 
@@ -58,6 +68,48 @@ def tipo(cid: str) -> int | None:
     if cid[0] == "Y" and 10 <= n <= 34:
         return 2
     return None
+
+
+def baixar_finais(ano: int) -> list[Path] | None:
+    """Os arquivos finais do ano, um por estado; None se o DATASUS ainda não publicou todos ou o FTP não responde."""
+    def um(uf: str) -> Path:
+        destino = PASTA / "sim-final" / f"DO{uf}{ano}.dbc"
+        if not destino.exists():
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            tmp = destino.with_suffix(".tmp")
+            with urllib.request.urlopen(URL_FINAL.format(uf=uf, ano=ano), timeout=300) as resp, tmp.open("wb") as f:
+                shutil.copyfileobj(resp, f)
+            tmp.replace(destino)
+        return destino
+    try:
+        with ThreadPoolExecutor(4) as ex:
+            return list(ex.map(um, sorted(c.SIGLAS.values())))
+    except (urllib.error.URLError, OSError) as erro:
+        print(f"  aviso: sem os arquivos finais de {ano} ({erro}); usando o CSV do OpenDataSUS", flush=True)
+        return None
+
+
+def ler_dbf(b: bytes, nomes: tuple[str, ...]) -> Iterator[dict[str, str]]:
+    """Só as colunas `nomes` de um DBF (registros de tamanho fixo), sem montar as outras oitenta."""
+    n, inicio, tamanho = struct.unpack("<IHH", b[4:12])
+    campos, pos = {}, 1   # o primeiro byte de cada registro diz se ele foi apagado
+    for i in range(32, inicio - 1, 32):
+        if b[i] == 0x0D:
+            break
+        campos[b[i:i + 11].split(b"\0")[0].decode()] = (pos, pos + b[i + 16])
+        pos += b[i + 16]
+    for r in range(inicio, inicio + n * tamanho, tamanho):
+        yield {k: b[r + campos[k][0]:r + campos[k][1]].decode("latin-1").strip() for k in nomes}
+
+
+def obitos(ano: int, finais: bool) -> Iterator[dict[str, str]]:
+    """Uma linha por óbito do ano, com CAUSABAS e CODMUNRES."""
+    if finais and ano >= PRIMEIRO_FINAL and (arquivos := baixar_finais(ano)):
+        import datasus_dbc
+        for arq in arquivos:
+            yield from ler_dbf(datasus_dbc.decompress_bytes(arq.read_bytes()), ("CAUSABAS", "CODMUNRES"))
+        return
+    yield from linhas(arquivo_sim(ano))
 
 
 def a_contar(anterior: dict, nomes: Iterable[str], pop: dict[str, int], todos_os_anos: bool) -> list[str]:
@@ -85,7 +137,7 @@ def main() -> None:
                 continue
             uf: dict[str, list[int]] = {}
             mun: dict[str, list[int]] = {}
-            for l in linhas(arquivo_sim(ano)):
+            for l in obitos(ano, args.forcar):
                 t = tipo(l.get("CAUSABAS") or "")
                 residencia = (l.get("CODMUNRES") or "").strip()
                 codigo = residencia[:2]

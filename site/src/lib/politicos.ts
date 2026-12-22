@@ -135,6 +135,15 @@ export function mapaAutores(): Record<string, string> {
   for (const p of docPoliticos?.politicos ?? []) if (p.autor && (p.atual !== false || !m[slug(p.autor)])) m[slug(p.autor)] = caminhoPolitico(p);
   return m;
 }
+/** slug do autor das emendas → o partido de hoje, só de quem tem página (o mapa das emendas mostra ao lado do nome). */
+export function partidosDosAutores(): Record<string, string> {
+  const m: Record<string, string> = {};
+  for (const p of docPoliticos?.politicos ?? []) {
+    if (!p.autor || !p.partido || (p.atual === false && m[slug(p.autor)])) continue;
+    m[slug(p.autor)] = /^s\/ ?partido$/i.test(p.partido) ? "sem partido" : nomePartido(p.partido);
+  }
+  return m;
+}
 const autores = mapaAutores();
 export const politicoDoAutor = (autor: string): string | null => autores[slug(autor)] ?? null;
 

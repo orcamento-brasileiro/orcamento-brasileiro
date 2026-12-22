@@ -22,7 +22,7 @@
   <div class="ajuda-caixa" id="ajuda-caixa" hidden>
     <p><b>Como ler.</b> De longe, um retrato por estado: o de quem mais mandou para ele. Aproximando, as
       cidades, e quanto mais perto, mais municípios. Passe o mouse numa cidade para ver quem mandou para lá,
-      cada um com o valor; clique nela para entrar e ler as emendas uma a uma. Bancada, comissão e relator
+      cada um com o valor; clique nela para ver a lista de quem mandou, e num nome para ver as emendas dele. Bancada, comissão e relator
       são colegiados e aparecem como monograma.</p>
     <p><b>Brasília</b> fica fora: concentra os órgãos e as entidades com sede lá — sozinha são {{BRASILIA}},
       que não é dinheiro gasto no DF. <a href="#" id="ver-df">ver com Brasília</a></p>
@@ -58,24 +58,28 @@
       <button type="button" class="voltar" id="mun-voltar" aria-label="Fechar" title="Fechar">✕</button>
     </div>
     <p class="resumo" id="mun-resumo"></p>
-    <p class="nota-fora" id="mun-fora" hidden></p>
     <p class="filtro-mun" id="mun-filtro" hidden></p>
-    <p class="acoes">
-      <a id="mun-ficha" href="#">Ficha da cidade →</a>
-      <a id="mun-buscador" href="#">No buscador de emendas →</a>
-      <button type="button" id="mun-csv">Baixar CSV ↓</button>
-    </p>
     <div class="modo-mun" id="mun-modo" role="group" aria-label="O que listar" hidden>
-      <button type="button" data-modo="emendas" aria-pressed="true">Emendas</button>
+      <button type="button" data-modo="emendas" aria-pressed="true">Quem mandou</button>
       <button type="button" data-modo="recebeu" aria-pressed="false">Quem recebeu</button>
     </div>
-    <label class="busca-linha">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <input type="search" id="mun-busca" placeholder="Buscar por autor, favorecido ou objeto — por exemplo, “UPA”" autocomplete="off">
-    </label>
-    <div class="chips" id="mun-chips"></div>
-    <div class="cab-lista"><span>Emendas e quem recebeu</span><span id="mun-conta"></span></div>
-    <ol id="mun-lista"></ol>
-    <button type="button" id="mun-mais" hidden>Mostrar mais</button>
+    <div class="corpo-mun" id="mun-corpo">
+      <label class="busca-linha">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input type="search" id="mun-busca" aria-label="Buscar nesta lista" placeholder="Buscar político ou assunto" autocomplete="off">
+      </label>
+      <p class="nota-mun" id="mun-nota" hidden></p>
+      <ol class="lista-mun" id="mun-lista"></ol>
+      <button type="button" id="mun-mais" hidden>Mostrar mais</button>
+      <div class="fora-mun" id="mun-fora" hidden></div>
+    </div>
+    <div class="pe-mun">
+      <a id="mun-ficha" href="#">Ver a página da cidade</a>
+      <button type="button" id="mun-baixar" aria-expanded="false" aria-controls="mun-baixar-menu">Baixar esta lista</button>
+      <div class="baixar-menu" id="mun-baixar-menu" hidden>
+        <button type="button" data-formato="planilha"><b>Planilha</b> para abrir no Excel</button>
+        <button type="button" data-formato="pdf"><b>PDF</b> para salvar ou imprimir</button>
+      </div>
+    </div>
   </aside>
 </div>

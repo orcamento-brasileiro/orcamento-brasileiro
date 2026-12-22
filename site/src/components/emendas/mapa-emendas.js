@@ -52,6 +52,13 @@
     return "R$ " + Math.round(v).toLocaleString("pt-BR");
   };
 
+  /** O total da cidade, por extenso: "R$ 57,6 milhões", "R$ 642 mil". */
+  const porExtenso = (mil) => {
+    const [n, nome] = mil >= 1e6 ? [mil / 1e6, "bilh"] : mil >= 1e3 ? [mil / 1e3, "milh"] : [mil, ""];
+    const t = n.toLocaleString("pt-BR", { maximumFractionDigits: nome ? 1 : 0 });
+    return `R$\u00a0${t}${nome ? `\u00a0${nome}${parseFloat(t.replace(",", ".")) < 2 ? "ão" : "ões"}` : t === "0" ? "" : "\u00a0mil"}`;
+  };
+
   const [uf, mun, dados, caras] = await Promise.all([
     d3.json("/data/mapa/estados.geojson"),
     d3.json("/data/mapa/municipios.geojson"),
@@ -108,7 +115,7 @@
   /** Partido e estado, curto ("PL-SP"), para ir ao lado do nome; vazio quando não há. */
   const partidoDe = (nome) => {
     const p = caras[nome];
-    return p?.partido ? `${p.partido}${p.uf ? `-${p.uf}` : ""}` : "";
+    return p?.partido ? `${p.partido}${p.uf ? `${p.partido === "sem partido" ? ", " : "-"}${p.uf}` : ""}` : "";
   };
 
   // O IBGE entrega os polígonos no sentido anti-horário (padrão GeoJSON); o d3 espera o contrário e
@@ -563,12 +570,12 @@
   // Clicou numa bolha: o mapa centra nela, o resto esmaece, e o painel lista as emendas do
   // município uma a uma (um arquivo por município, baixado na hora).
   // munTodos: a lista da cidade ignora, só ali, o autor/tipo escolhido no alto ("ver de todos").
-  let munSel = null, munDados = null, munFiltro = "", munBusca = "", munLimite = 60, munTodos = false;
+  let munSel = null, munDados = null, munBusca = "", munLimite = 10, munTodos = false;
   const elMun = {
     nome: document.getElementById("mun-nome"), resumo: document.getElementById("mun-resumo"),
     filtro: document.getElementById("mun-filtro"), fora: document.getElementById("mun-fora"),
-    busca: document.getElementById("mun-busca"), chips: document.getElementById("mun-chips"),
-    conta: document.getElementById("mun-conta"), lista: document.getElementById("mun-lista"),
+    busca: document.getElementById("mun-busca"), corpo: document.getElementById("mun-corpo"),
+    nota: document.getElementById("mun-nota"), lista: document.getElementById("mun-lista"),
     mais: document.getElementById("mun-mais"), modo: document.getElementById("mun-modo"),
   };
   // Quem a prefeitura pagou com cada emenda (painel do TCU, emendas_fornecedores.py): um arquivo por cidade,
@@ -584,7 +591,7 @@
   // em f[1], fica para a página da cidade e a ficha da emenda, onde há espaço).
   // O MEI novo vem com a raiz do CNPJ na frente ("64.319.090 Fulano"): sai na tela, o número está no CNPJ.
   const nomeForn = (f) => !f[0] ? "Microempreendedor individual" : /^não consta/i.test(f[0]) ? "quem não aparece no extrato"
-    : f[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "").replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim() || f[0];
+    : f[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "").replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim().replace(/ (D[aeo]s?|E|Em|Para|N[ao]s?)(?= )/g, (p) => p.toLowerCase()) || f[0];
   // A emenda caiu numa conta da prefeitura (ou do fundo municipal)? Só nesses casos o extrato do TCU a acompanha.
   const daPrefeitura = (fav) => /munic[ií]pio|prefeitura|fundo municipal|secretaria municipal|distrito federal/i.test(fav ?? "");
   // emenda → a linha que leva o "pagou a …". O extrato do TCU diz a emenda e a cidade, não o favorecido. Com um só
@@ -595,30 +602,30 @@
     linhaDaEmenda = new Map([...d3.group(ls, (l) => l[0])]   // as linhas vêm da maior para a menor
       .map(([num, g]) => [num, g.length === 1 || g.every((l) => daPrefeitura(l[6])) ? g[0] : null]));
   }
+  // A lista do ano traz cópias das linhas (doAno): compara pela emenda e pelo favorecido.
+  const ehALinha = (l) => { const x = linhaDaEmenda.get(l[0]); return !!x && x[6] === l[6] && x[7] === l[7] && x[3] === l[3] && x[4] === l[4]; };
   const quemPaga = (d) => (d.ibge === "5300108" ? "O governo do DF" : "A prefeitura");
-  /** A linha curta de cada emenda: a quem a prefeitura pagou com ela ("pagou a X · R$ 1,9 mi · e mais 6"). */
+  /** A quem a prefeitura já pagou com a emenda ("A prefeitura já pagou a X: R$ 1,9 mi, e a mais 6"). */
   function linhaPagou(l, d) {
     if (!munForn) return "";
     const p = munForn.e[l[0]];
-    if (!p) return daPrefeitura(l[6]) && FORN_ATE
-      ? `<div class="pagou">sem pagamento no extrato até ${dataBr(FORN_ATE)}</div>` : "";
-    if (linhaDaEmenda.get(l[0]) !== l) return "";
+    if (!p) return daPrefeitura(l[6]) && FORN_ATE ? `<div>Sem pagamento no extrato da conta até ${dataBr(FORN_ATE)}.</div>` : "";
+    if (!ehALinha(l)) return "";
     const [, , n, top] = p;
-    if (!top.length) return `<div class="pagou">foi para outras contas da prefeitura</div>`;
-    const [i, v] = top[0];
-    const link = `/emendas/buscar?emenda=${encodeURIComponent(l[0])}`;
-    return `<div class="pagou">pagou a ${escapar(nomeForn(munForn.f[i]))} · ${reais(v)}${n > 1
-      ? ` · <a href="${link}" title="Na ficha da emenda: todos os que receberam">e mais ${n - 1}</a>` : ""}</div>`;
+    if (!top.length) return `<div>Foi para outras contas da prefeitura.</div>`;
+    const [i, v] = top[0], quem = daPrefeitura(l[6]) ? `${quemPaga(d)} já pagou` : "Já foi pago";
+    return `<div>${quem} a ${escapar(nomeForn(munForn.f[i]))}: ${reais(v).replace(/ /g, "\u00a0")}${n > 1
+      ? `, e <a href="/emendas/buscar?emenda=${encodeURIComponent(l[0])}" title="Na ficha da emenda: todos os que receberam">a mais ${n - 1}</a>` : ""}.</div>`;
   }
 
   // ---- "Quem recebeu": a lista ao contrário ----------------------------------------------
   // Cada um que a prefeitura pagou com dinheiro de emenda e, embaixo, as emendas que mais pagaram a ele.
-  // Vem de cid/<ibge>.json (o mesmo da lista inteira na página da cidade): {"a": [atividades], "e": [emendas],
+  // As emendas aparecem ao abrir cada um. Vem de cid/<ibge>.json (o mesmo da lista inteira na página da cidade): {"a": [atividades], "e": [emendas],
   // "l": [[nome, cnpj, atividade, valor, pago pela conta, exato, ano, ano, MEI, grupo, cpf mascarado, quantas
   // emendas, [[índice em "e", valor], …]], …]}. Só é baixado ao trocar para "Quem recebeu". O CPF mascarado não
   // aparece aqui: o MEI vai pelo nome e pelo CNPJ.
   let munModo = "emendas", munRec = null;
-  const abertos = new Set();   // quem teve as emendas abertas em "e mais N"
+  const abertos = new Set();   // de quem as emendas estão abertas
   const temRecebeu = () => !!(munForn && munForn.n);
   const cnpjF = (c) => c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c;
   const minuscula = (t) => (t && !/^[A-Z]{2}/.test(t) ? t[0].toLowerCase() + t.slice(1) : t || "");
@@ -645,12 +652,19 @@
       || [l[0], munRec.a[l[2]], ...l[12].map(([i]) => porNum.get(munRec.e[i])?.[1])]
         .some((c) => c && semAcento(String(c).toLowerCase()).includes(t)));
   }
-  const NOTA_REC = `<li class="nota-rec">Pagamentos com o dinheiro das emendas, de todos os anos.
-    <span class="selo exato">exato</span> a emenda caiu numa conta só dela. <span class="selo estimado">estimado</span>
-    a conta tinha outros repasses: contamos a parte da emenda em cada pagamento.</li>`;
+  // A atividade do CNPJ (o nome da CNAE), curta, para as mais comuns; as outras vão como estão no cadastro.
+  const ATIVIDADES = [
+    [/^comercio atacadista de medicamentos/, "Distribuidora de remédios"], [/^comercio varejista de produtos farmaceuticos/, "Farmácia"],
+    [/^atividades de atendimento hospitalar/, "Hospital"], [/^atividades de atendimento em pronto-socorro/, "Pronto-socorro e hospital"],
+    [/^laboratorios clinicos/, "Laboratório de exames"], [/^comercio atacadista de instrumentos e materiais para uso medico/, "Distribuidora de material médico"],
+    [/^fornecimento de alimentos preparados/, "Refeições prontas"], [/^atividades de apoio a gestao de saude/, "Apoio à gestão de saúde"],
+    [/^construcao de edificios/, "Construtora"], [/^construcao de rodovias/, "Construtora de estradas"], [/^obras de urbanizacao/, "Obras em ruas e praças"],
+    [/^atividades de associacoes de defesa de direitos sociais/, "Associação de defesa de direitos"],
+  ];
+  const atividadeCurta = (t) => ATIVIDADES.find(([re]) => re.test(semAcento(t ?? "")))?.[1] ?? t ?? "";
   function pintarRecebeu(d) {
     if (!munRec || munRec.ibge !== d.ibge) {
-      elMun.conta.textContent = "";
+      elMun.nota.hidden = true;
       elMun.lista.innerHTML = `<li class="nada">Carregando quem recebeu…</li>`;
       elMun.mais.hidden = true;
       return;
@@ -658,55 +672,57 @@
     const porNum = new Map((munDados ?? []).map((l) => [l[0], l]));
     const f = filtradosRecebeu(porNum);
     const anos = munRec.l.length ? [d3.min(munRec.l, (l) => l[6]), d3.max(munRec.l, (l) => l[7])] : [];
-    elMun.conta.textContent = anos.length ? (anos[0] === anos[1] ? `${anos[0]}` : `${anos[0]}–${anos[1]}`) : "";
-    elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map(([l, i]) => {
+    const temExato = munRec.l.some((l) => l[5]), soExato = munRec.l.every((l) => l[5]);
+    // O ano do alto não vale aqui (o arquivo soma todos): a nota diz quais, para o número não parecer do ano escolhido.
+    elMun.nota.hidden = !munRec.l.length;
+    elMun.nota.innerHTML = `Quem ${d.ibge === DF ? "o governo do DF" : "a prefeitura"} pagou com dinheiro de emendas, <b>${anos[0] === anos[1] ? `em ${anos[0]}` : `somando ${anos[0]} a ${anos[1]}`}</b>. ${soExato ? "" : temExato
+      ? "Os valores são estimados, menos onde está escrito “valor exato”." : "Os valores são estimados."}`;
+    elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map(([l]) => {
       const [nome, cnpj, ai, v, , exato, , , , , , n, ems] = l;
-      const semNome = !cnpj;
-      const aberto = abertos.has(cnpj);
-      const mostra = ems.slice(0, aberto ? ems.length : 2);
-      const meta = semNome ? "O TCU não mostra o nome nem o CNPJ de quem recebeu."
-        : [escapar(minuscula(munRec.a[ai] ?? "")), `CNPJ ${cnpjF(cnpj)}`].filter(Boolean).join(" · ");
-      return `
-      <li class="rec${semNome ? " sem-nome" : ""}">
-        <span class="pos">${i + 1}</span>
-        <span class="nome">${escapar(semNome ? "Quem recebeu não aparece no extrato" : nomeForn([nome]))}</span>
-        <span class="valor">${reais(v)}<span class="selo ${exato ? "exato" : "estimado"}">${exato ? "exato" : "estimado"}</span></span>
-        <span class="meta">${meta}</span>
-        <div class="com"><span>Com o dinheiro de ${n === 1 ? "1 emenda" : `${n} emendas`}</span>
-          ${mostra.map(([ei, ve]) => linhaEmenda(munRec.e[ei], ve, porNum)).join("")}
-          ${!aberto && ems.length > 2 ? `<button type="button" class="mais-em" data-cnpj="${escapar(cnpj)}">e mais ${n - 2} ${n - 2 === 1 ? "emenda" : "emendas"} ↓</button>` : ""}
-          ${(aberto || ems.length <= 2) && n > ems.length ? `<span class="resto">e mais ${n - ems.length} ${n - ems.length === 1 ? "emenda" : "emendas"}, com valores menores</span>` : ""}
-        </div>
+      const semNome = !cnpj, chave = cnpj || "sem-cnpj", aberto = abertos.has(chave);
+      return `<li class="rec">
+        <button type="button" class="linha" data-cnpj="${escapar(chave)}" aria-expanded="${aberto}">
+          <span class="txt"><span class="quem">${escapar(semNome ? "Quem recebeu não aparece no extrato" : nomeForn([nome]))}</span>
+            <span class="para">${[semNome ? "O TCU não mostra o nome nem o CNPJ" : escapar(atividadeCurta(munRec.a[ai])), exato ? "valor exato" : ""].filter(Boolean).join(" · ")}</span></span>
+          <span class="valor">${reais(v)}</span>${SETA}
+        </button>
+        ${aberto ? `<div class="dentro">
+          <div>Com o dinheiro de ${n === 1 ? "1 emenda" : `${n} emendas`}${ems.length > 1 ? ", da que mais pagou para a que menos pagou" : ""}:</div>
+          ${ems.map(([ei, ve]) => linhaEmenda(munRec.e[ei], ve, porNum)).join("")}
+          ${n > ems.length ? `<div>e mais ${n - ems.length} ${n - ems.length === 1 ? "emenda" : "emendas"}, com valores menores.</div>` : ""}
+          ${semNome ? "" : `<div class="papel">CNPJ ${cnpjF(cnpj)}${munRec.a[ai] ? ` · ${escapar(minuscula(munRec.a[ai]))}` : ""}</div>`}</div>` : ""}
       </li>`;
-    }).join("") + NOTA_REC
-      : `<li class="nada">${munRec.falhou ? "Não deu para carregar a lista agora." : "Ninguém com esse nome, CNPJ ou deputado."}</li>`;
-    elMun.mais.hidden = f.length <= munLimite;
-    elMun.mais.textContent = `Mostrar mais ${Math.min(60, f.length - munLimite)} de ${f.length - munLimite} restantes`;
+    }).join("") + (soExato ? "" : `<li class="nota-rec">Estimado: a conta tinha outros repasses, e contamos a parte da emenda em cada pagamento.</li>`)
+      : `<li class="nada">${munRec.falhou ? "Não deu para carregar a lista agora." : "Ninguém com esse nome, CNPJ ou político."}</li>`;
+    const resto = f.length - munLimite;
+    elMun.mais.hidden = resto <= 0;
+    elMun.mais.textContent = resto === 1 ? "Mostrar mais um" : resto <= 60 ? `Mostrar os outros ${resto}` : `Mostrar mais 60 de ${resto}`;
   }
   elMun.modo.onclick = async (ev) => {
     const b = ev.target.closest("button[data-modo]"); if (!b || b.dataset.modo === munModo) return;
-    munModo = b.dataset.modo; munBusca = ""; elMun.busca.value = ""; munLimite = 60; abertos.clear();
+    munModo = b.dataset.modo; munBusca = ""; elMun.busca.value = ""; munLimite = PRIMEIROS; abertos.clear();
     pintarMunicipio();
-    elMun.lista.scrollTop = 0;
+    elMun.corpo.scrollTop = 0;
     if (munModo === "recebeu" && munSel) { const d = munSel; await carregarRecebeu(d); if (munSel === d) pintarMunicipio(); }
   };
 
   async function abrirMunicipio(d) {
     const trocou = munSel?.ibge !== d.ibge;
-    munSel = d; munFiltro = ""; munBusca = ""; munLimite = 60; munTodos = false; elMun.busca.value = "";
+    munSel = d; munBusca = ""; munLimite = PRIMEIROS; munTodos = false; elMun.busca.value = ""; mostrarBaixar(false);
     esconder(true);
     // Entrar na cidade: o painel abre por cima, à direita, e o mapa enquadra o território na parte
     // livre — como clicar no estado entra no estado. Ao fechar, a vista volta a ser a de antes.
     if (!main.classList.contains("com-mun")) antesDaCidade = d3.zoomTransform(svg.node());
     main.classList.add("com-mun");
     atualizarVolta();
-    // O autor ou tipo escolhido no alto vale também para a lista da cidade. Em "todos", os dois campos
-    // saem do cabeçalho (a lista tem os próprios filtros); com um escolhido, ficam, que pintam o mapa.
-    raiz.classList.toggle("cidade-limpa", !autorSel && !filtroTipo);
+    // O autor ou tipo escolhido no alto vale também para a lista da cidade: os filtros ficam só lá.
     desenharMarcas();
     enquadrarCidade(d);
-    if (trocou) { munDados = null; munForn = null; munRec = null; abertos.clear(); pintarMunicipio(); }
-    const [dados, , forn] = await Promise.all([d3.json(`${BASE}/mun/${d.ibge}.json`).catch(() => []), carregarPop(),
+    if (trocou) {
+      munDados = null; munForn = null; munRec = null; abertos.clear(); abertosAutor.clear(); todasDoAutor.clear(); foraAberta = false;
+      elMun.corpo.scrollTop = 0; pintarMunicipio();
+    }
+    const [dados, forn] = await Promise.all([d3.json(`${BASE}/mun/${d.ibge}.json`).catch(() => []),
       FORN ? d3.json(`${FORN}/mun/${d.ibge}.json`).catch(() => null) : null]);
     if (munSel !== d) return;
     munDados = dados; munForn = forn;
@@ -747,7 +763,7 @@
   }
   function fecharMunicipio() {
     munSel = null; munDados = null; munForn = null; munRec = null;
-    main.classList.remove("com-mun"); raiz.classList.remove("cidade-limpa");
+    main.classList.remove("com-mun");
     atualizarVolta();
     desenharMarcas();
     pintarTotal();
@@ -755,14 +771,19 @@
     if (antesDaCidade) { svg.transition().duration(600).call(zoom.transform, antesDaCidade); antesDaCidade = null; }
     else if (autorSel) enquadrar(emDesenho);
   }
-  // Uma emenda paga em mais de um ano entra no ano escolhido se o pagamento passou por ele; o valor
-  // mostrado é o total dela (o arquivo não reparte por ano), e o texto do resumo avisa.
-  const noAno = (l) => iAno === ANOS.length || (l[3] <= ANOS[iAno] && ANOS[iAno] <= l[4]);
+  // Uma emenda paga em mais de um ano traz quanto foi em cada um (l[9]: {ano: R$ mil}): no ano escolhido entra só a
+  // parte dele. Os arquivos de antes do FORMATO 3 (emendas_mapa.py) não têm essa parte: a emenda entra inteira, e a
+  // nota da lista avisa (semRepartir).
+  const noAno = (l) => iAno === ANOS.length || (l[9] ? ANOS[iAno] in l[9] : l[3] <= ANOS[iAno] && ANOS[iAno] <= l[4]);
+  const doAno = (l) => {
+    if (iAno === ANOS.length || !l[9]) return l;
+    const x = l.slice(); x[5] = l[9][ANOS[iAno]]; return x;
+  };
   // O filtro do alto, aplicado à cidade: com autor, só as dele (o tipo não se aplica a um autor);
   // sem autor, só as do tipo escolhido. "Ver de todos" (munTodos) desliga isso só na lista.
   const filtroAlto = () => !munTodos && (autorSel || filtroTipo);
   const doFiltroAlto = (l) => !filtroAlto() || (autorSel ? l[1] === autorSel : l[2] === filtroTipo);
-  const munDoAno = () => (munDados ?? []).filter((l) => noAno(l) && doFiltroAlto(l));
+  const munDoAno = () => (munDados ?? []).filter((l) => noAno(l) && doFiltroAlto(l)).map(doAno).sort((a, b) => b[5] - a[5]);
   /** O total da cidade sem o filtro do alto (para "ver de todos"): a série geral do município. */
   const valorSemFiltro = (d) => d.s ? (iAno === ANOS.length ? d.s.reduce((a, b) => a + b, 0) : d.s[iAno]) : 0;
   // O objeto é o de quem recebeu, nunca o de outro favorecido da mesma emenda: um texto, null (sem objeto informado)
@@ -771,23 +792,12 @@
   const objetoTexto = (o) => (Array.isArray(o)
     ? o.map(([t, mil]) => `${t || "sem objeto informado"}${mil ? ` (previsto: ${brl(mil)})` : ""}`).join(" | ") : o ?? "");
   const encurtar = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t);
-  function objetoHtml(o, num) {
-    if (!o) return `<div class="objeto vazio">Sem objeto informado</div>`;
-    if (!Array.isArray(o)) return `<div class="objeto">${escapar(o)}</div>`;
+  function objetoHtml(o, num) {   // só o que veio em lista: vários planos, ou um que não cobre o valor todo
     const resto = o.length - PLANOS_NA_LISTA;
     return `<div class="objeto">${o.length === 1 ? "Só parte deste valor tem objeto informado:" : `${o.length} planos para este dinheiro, com o valor previsto:`}
       <ul>${o.slice(0, PLANOS_NA_LISTA).map(([t, mil]) => `<li>${t ? escapar(encurtar(t, 160)) : "<i>sem objeto informado</i>"}${mil ? ` · <b>${brl(mil)}</b>` : ""}</li>`).join("")}</ul>
       ${resto > 0 ? `<a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha desta emenda">e mais ${resto} ${resto === 1 ? "plano" : "planos"}</a>` : ""}</div>`;
   }
-  // "De fora" não é um tipo de emenda: é o recorte das que estão aqui pelo endereço de quem recebeu.
-  const FORA = "__fora";
-  const munFiltradas = () => munDoAno().filter((l) => {
-    if (munFiltro === FORA) { if (!deFora(l, munSel)) return false; }
-    else if (munFiltro && l[2] !== munFiltro) return false;
-    if (!munBusca) return true;
-    const t = munBusca.toLowerCase();
-    return [l[0], l[1], l[6], l[7], objetoTexto(l[8])].some((c) => c && String(c).toLowerCase().includes(t));
-  });
   // Uma emenda de bancada de outro estado que aparece aqui é pagamento a quem tem endereço na
   // cidade: a obra é lá, o dinheiro passou por aqui. Quando o favorecido é a própria cidade
   // (prefeitura, fundo municipal, entidade com o nome dela), não é esse caso e nada é marcado.
@@ -816,141 +826,306 @@
       + `${semDF ? " · sem Brasília" : ""}`;
   }
 
-  // População do /mapa/ (anos/2024.json: [pop, despesa, …] por município), para o "por habitante".
-  let popDe = null;
-  async function carregarPop() {
-    if (popDe) return popDe;
-    const doc = await d3.json("/data/mapa/anos/2024.json").catch(() => null);
-    popDe = new Map(Object.entries(doc?.mun ?? {}).map(([k, v]) => [k, v?.[0]]));
-    return popDe;
-  }
   const slugDe = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   // A página do político (/politicos/<uf>/<nome>), quando existe: o mapa autor → endereço vem pronto do build.
   const paginaAutor = (() => { try { return JSON.parse(document.getElementById("politicos-autores")?.textContent || "{}"); } catch { return {}; } })();
   const paginaDe = (nome) => paginaAutor[slugDe(nome)] ?? null;
+  // O cadastro das fotos traz o partido da primeira legislatura da pessoa (PSC, PRB…): quem tem página no site vai com o de hoje.
+  const partidoHoje = (() => { try { return JSON.parse(document.getElementById("politicos-partidos")?.textContent || "{}"); } catch { return {}; } })();
+  for (const [nome, p] of Object.entries(caras)) p.partido = partidoHoje[slugDe(nome)] ?? p.partido?.replace(/\*+$/, "");
+
+  // ---- Em palavras comuns ------------------------------------------------------------------
+  // O repasse da saúde e o da assistência social vêm com nome de fórmula, igual no país inteiro ("Incremento ao Piso
+  // da Atenção Primária"). A lista diz para que serve; o nome oficial fica no detalhe, em "No papel". Cada fórmula:
+  // [o que reconhece, na linha do político, junto de outro assunto, no detalhe]. O que não é fórmula vai como está escrito.
+  const FORMULAS = [
+    [/piso da atencao (primaria|basica)/, "postos de saúde", "postos de saúde", "Postos de saúde"],
+    [/media e alta complexidade|assistencia hospitalar e ambulatorial/, "hospitais e exames", "hospitais", "Hospitais, exames e especialistas"],
+    [/^aquisicao de equipamento.*(atencao (basica|primaria)|unidade basica)/, "equipamentos para postos de saúde", "postos de saúde", "Equipamentos para postos de saúde"],
+    [/^construcao de unidade (basica|de atencao (basica|primaria))/, "construção de postos de saúde", "postos de saúde", "Construção de posto de saúde"],
+    [/^(reforma|ampliacao) de unidade (basica|de atencao (basica|primaria))/, "obras em postos de saúde", "postos de saúde", "Obra em posto de saúde"],
+    [/^aquisicao de equipamento.*atencao especializada/, "equipamentos para hospitais e clínicas", "hospitais", "Equipamentos para hospitais e clínicas"],
+    [/^construcao de unidade de atencao especializada/, "construção de hospital ou clínica", "hospitais", "Construção de hospital ou clínica"],
+    [/^(reforma|ampliacao) de unidade de atencao especializada/, "obras em hospitais e clínicas", "hospitais", "Obra em hospital ou clínica"],
+    [/^aquisicao de unidade movel de saude/, "ambulâncias e veículos de saúde", "ambulâncias", "Ambulância ou outro veículo de saúde"],
+    [/fundo nacional de assistencia social|rede de servicos do sistema unico de assistencia social/, "assistência social", "assistência social", "Assistência social"],
+  ];
+  // A área do orçamento (função), com o nome que se usa na rua: [na linha, junto de outro assunto].
+  const AREAS = {
+    "Encargos especiais": ["repasse direto", "repasse direto"], "Segurança pública": ["segurança", "segurança"],
+    "Urbanismo": ["ruas e obras urbanas", "obras urbanas"], "Múltiplo": ["várias áreas", "várias áreas"],
+    "Desporto e lazer": ["esporte e lazer", "esporte"], "Comércio e serviços": ["turismo e comércio", "turismo"],
+    "Direitos da cidadania": ["direitos e cidadania", "cidadania"], "Gestão ambiental": ["meio ambiente", "meio ambiente"],
+    "Ciência e Tecnologia": ["ciência e tecnologia", "ciência"], "Organização agrária": ["reforma agrária", "reforma agrária"],
+    "Defesa nacional": ["defesa", "defesa"], "Essencial à justiça": ["justiça", "justiça"],
+  };
+  const SEM_ASSUNTO = /^(sem informacao|esse plano de trabalho possui mais de um executor)/;
+  const maiuscula = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+  const nomeDoTipo = () => (filtroTipo === "Pix" ? "Pix" : filtroTipo.toLowerCase());
+  // "RECAPEAMENTO da Rua XV": só a primeira palavra gritando vira "Recapeamento". O texto todo em maiúsculas fica: não dá para saber os nomes.
+  const semGrito = (t) => t.replace(/^(\p{Lu}{4,})(?=\s+\S*\p{Ll})/u, (p) => p[0] + p.slice(1).toLowerCase());
+  const objetosDe = (l) => (Array.isArray(l[8]) ? l[8].map(([t]) => t) : [l[8]]).filter((t) => t && !SEM_ASSUNTO.test(semAcento(t))).map(semGrito);
+  /** O assunto de uma emenda: {solo, junto, titulo, formula}. */
+  function assuntoDe(l) {
+    for (const t of objetosDe(l)) {
+      const f = FORMULAS.find(([re]) => re.test(semAcento(t)));
+      if (f) return { solo: f[1], junto: f[2], titulo: f[3], formula: true };
+    }
+    if (l[2] === "Pix") return { solo: "repasse direto (Pix)", junto: "repasse direto (Pix)", titulo: "Repasse direto (Pix)" };
+    const [solo, junto] = AREAS[l[7]] ?? [(l[7] || "sem área informada").toLowerCase(), (l[7] || "outros").toLowerCase()];
+    return { solo, junto, titulo: maiuscula(solo) };
+  }
+  /** Para que serve o dinheiro de um político, numa linha: "Hospitais e postos de saúde". */
+  function paraQue(ls) {
+    if (ls.length === 1) {
+      const a = assuntoDe(ls[0]), t = Array.isArray(ls[0][8]) ? "" : objetosDe(ls[0])[0];
+      return !a.formula && t && t.length <= 70 ? t : maiuscula(a.solo);
+    }
+    const por = new Map();   // as linhas vêm da maior para a menor; assunto repetido soma
+    // Saúde sem detalhe ao lado de hospitais ou postos: fica só "saúde", que vale para tudo.
+    const saudes = ls.filter((l) => l[7] === "Saúde"), geral = saudes.some((l) => !assuntoDe(l).formula) && saudes.some((l) => assuntoDe(l).formula);
+    for (const l of ls) { const a = geral && l[7] === "Saúde" ? { solo: "saúde", junto: "saúde" } : assuntoDe(l), x = por.get(a.junto) ?? { ...a, v: 0, solos: new Set() }; x.v += l[5]; x.solos.add(a.solo); por.set(a.junto, x); }
+    const as = [...por.values()].sort((a, b) => b.v - a.v);
+    if (as.length === 1) return maiuscula(as[0].solos.size === 1 ? as[0].solo : as[0].junto);
+    const n = as.length - 2;
+    return maiuscula(n > 0 ? `${as[0].junto}, ${as[1].junto} e mais ${n === 1 ? "um assunto" : `${n} assuntos`}` : `${as[0].junto} e ${as[1].junto}`);
+  }
+  /** A frase embaixo do total: a área que levou mais, em cada R$ 100. */
+  function fraseDaArea(ls) {
+    const total = d3.sum(ls, (l) => l[5]); if (!(total > 0)) return "";
+    const [area, v] = [...d3.rollup(ls, (g) => d3.sum(g, (l) => l[5]), (l) => l[7])].sort((a, b) => b[1] - a[1])[0];
+    const n = Math.round((100 * v) / total);
+    const PARA = { "Saúde": "para a saúde", "Encargos especiais": "por repasse direto, sem área definida", "Múltiplo": "para emendas de várias áreas",
+      "Educação": "para a educação", "Agricultura": "para a agricultura", "Assistência social": "para a assistência social", "Segurança pública": "para a segurança",
+      "Cultura": "para a cultura", "Defesa nacional": "para a defesa", "Transporte": "para o transporte" };
+    const para = PARA[area] ?? `para ${(AREAS[area]?.[0] ?? area ?? "áreas não informadas").toLowerCase()}`;
+    return n >= 100 ? `${v === total ? "Tudo" : "Quase tudo"} foi ${para}.` : `De cada R$ 100, R$ ${n} foram ${para}.`;
+  }
+
+  // ---- "Quem mandou": uma linha por autor, com a soma e para que foi; o clique abre as emendas dele --------------
+  const PRIMEIROS = 10, POR_AUTOR = 10;
+  const abertosAutor = new Set(), todasDoAutor = new Set();   // quem está aberto; e quem teve "ver as outras" clicado
+  let foraAberta = false;
+  const autorLegivel = (a) => (!a || a === "Sem Informação" ? "Autor não informado" : a);
+  const munFiltradas = () => munDoAno().filter((l) => {
+    if (!munBusca) return true;
+    const t = semAcento(munBusca), a = assuntoDe(l);
+    return [l[0], autorLegivel(l[1]), partidoDe(l[1]), l[2], l[6], l[7], objetoTexto(l[8]), a.solo, a.titulo].some((c) => c && semAcento(String(c)).includes(t));
+  });
+  const porAutorDaCidade = (ls) => [...d3.group(ls, (l) => l[1])]
+    .map(([autor, g]) => ({ autor, ls: g, v: d3.sum(g, (l) => l[5]) })).sort((a, b) => b.v - a.v);
+  /** Uma emenda, no detalhe do político: para quê, quanto, para quem foi, o que a prefeitura já pagou e o nome oficial. */
+  function emendaHtml(l, d) {
+    const [num, , tipo, a0, a1, mil, fav, , obj] = l, a = assuntoDe(l), texto = Array.isArray(obj) ? "" : objetosDe(l)[0] ?? "";
+    const titulo = !a.formula && texto ? encurtar(texto, 140) : a.titulo;
+    const papel = a.formula && texto && semAcento(texto) !== semAcento(a.titulo) ? `No papel: ${escapar(encurtar(texto, 160).replace(/\.$/, ""))}. ` : "";
+    const temNum = num && num !== "Sem informação";
+    return `<div class="emenda">
+      <div class="topo"><b>${escapar(titulo)}</b><b class="v">${reais(mil * 1e3)}</b></div>
+      ${Array.isArray(obj) ? objetoHtml(obj, num) : ""}
+      <div>Foi para: ${escapar(fav ?? "não informado")}</div>
+      ${linhaPagou(l, d)}
+      ${a0 !== a1 ? `<div>${iAno === ANOS.length || !l[9] ? `Paga de ${a0} a ${a1}: o valor soma esses anos.`
+        : `O valor é o de ${rotuloAno()}. Somando ${a0} a ${a1}, foram ${reais(d3.sum(Object.values(l[9])) * 1e3)}.`}</div>` : ""}
+      <div class="papel">${papel}${!texto && !Array.isArray(obj) ? "O objeto não foi informado. " : ""}${temNum
+        ? `<a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha da emenda: todos os pagamentos, para quem e onde">Emenda ${escapar(num)}</a>` : "Emenda sem número"}${tipo === "Pix" ? " · Pix" : ""}</div>
+    </div>`;
+  }
+  function autorHtml(g, d, aberto) {
+    const { autor, ls, v } = g, conhecido = autor && autor !== "Sem Informação";
+    const mostra = todasDoAutor.has(autor) ? ls : ls.slice(0, POR_AUTOR);
+    const links = [
+      conhecido && autor !== autorSel ? `<button type="button" class="so-dele" data-so="${escapar(autor)}">Ver no mapa todas as cidades para onde mandou</button>` : "",
+      paginaDe(autor) ? `<a href="${paginaDe(autor)}">Página de ${escapar(autor)}</a>` : "",
+    ].join("");
+    return `<li class="mandou">
+      <button type="button" class="linha" data-autor="${escapar(autor)}" aria-expanded="${aberto}">
+        ${cara(autorLegivel(autor))}
+        <span class="txt"><span class="quem">${escapar(autorLegivel(autor))}${partidoDe(autor) ? ` <small>${escapar(partidoDe(autor))}</small>` : ""}</span>
+          <span class="para">${escapar(paraQue(ls))}</span></span>
+        <span class="valor">${reais(v * 1e3)}</span>${SETA}
+      </button>
+      ${aberto ? `<div class="dentro">${mostra.map((l) => emendaHtml(l, d)).join("")}
+        ${ls.length > mostra.length ? `<button type="button" class="mais-dele" data-mais="${escapar(autor)}">Ver as outras ${ls.length - mostra.length}</button>` : ""}
+        ${links ? `<div class="links">${links}</div>` : ""}</div>` : ""}
+    </li>`;
+  }
+  const SETA = `<svg class="seta" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg>`;
+  /** "de Alagoas, de Goiás e do Espírito Santo", dos nomes das bancadas ("Bancada do Espírito Santo"). */
+  const emLista = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
 
   function pintarMunicipio() {
     const d = munSel; if (!d) return;
     pintarTotal();
     const todas = munDoAno();
     const total = filtroAlto() || !(autorSel || filtroTipo) ? valorDe(d) : valorSemFiltro(d);
+    const recebeu = munModo === "recebeu" && temRecebeu();
     // A linha que diz que a lista está filtrada pelo alto, com o caminho para ver tudo (e voltar).
-    if (autorSel || filtroTipo) {
+    if ((autorSel || filtroTipo) && !recebeu) {
       const quem = autorSel
         ? `<b>${escapar(autorSel)}</b>${partidoDe(autorSel) ? ` <small>${escapar(partidoDe(autorSel))}</small>` : ""}`
-        : `tipo <b>${escapar(filtroTipo.toLowerCase())}</b>`;
+        : `tipo <b>${escapar(nomeDoTipo())}</b>`;
       elMun.filtro.innerHTML = munTodos
-        ? `Mostrando as emendas de todos os ${autorSel ? "autores" : "tipos"}.<button type="button" data-filtro="volta">só ${autorSel ? `as de ${escapar(autorSel)}` : `as do tipo ${escapar(filtroTipo.toLowerCase())}`}</button>`
+        ? `Mostrando as emendas de todos os ${autorSel ? "autores" : "tipos"}.<button type="button" data-filtro="volta">só ${autorSel ? `as de ${escapar(autorSel)}` : `as do tipo ${escapar(nomeDoTipo())}`}</button>`
         : `Só as emendas ${autorSel ? "de " : "do "}${quem}.<button type="button" data-filtro="todos">ver de todos os ${autorSel ? "autores" : "tipos"}</button>`;
       elMun.filtro.hidden = false;
     } else elMun.filtro.hidden = true;
-    const nTodas = quantasEmendas(todas);
-    const saude = todas.filter((l) => l[7] === "Saúde").reduce((a, l) => a + l[5], 0);
-    const somaLista = todas.reduce((a, l) => a + l[5], 0);
-    const pop = popDe?.get(d.ibge);
-    const hab = pop ? `${brl(total / pop)} por habitante (${(pop / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 0 })} mil hab.)` : "";
-    elMun.nome.innerHTML = `${escapar(d.n)}<small>${escapar(d.u)}</small>`;
+    elMun.nome.innerHTML = `${escapar(d.n)} <small>${escapar(d.u)}</small>`;
     document.getElementById("mun-ficha").href = `/cidades/${d.u.toLowerCase()}/${slugDe(d.n)}/`;
-    document.getElementById("mun-buscador").href = `/emendas/buscar?ente=${d.ibge}`;
-    // O valor em destaque, e embaixo, miúdo, o que ajuda a ler: a fatia da saúde e o por habitante.
-    const sub = [somaLista ? `${Math.round((100 * saude) / somaLista)}% para a saúde` : "", hab].filter(Boolean).join(" · ");
+    // O total por extenso e uma frase: quanto de cada R$ 100 foi para a área que levou mais.
+    const frase = fraseDaArea(todas);
     elMun.resumo.innerHTML = munDados
-      ? `<b class="grande">${brl(total)}</b> em ${nTodas.toLocaleString("pt-BR")} ${nTodas === 1 ? "emenda" : "emendas"} · ${rotuloAno()}`
-        + (sub ? `<span class="sub">${sub}</span>` : "")
+      ? `<b class="grande">${porExtenso(total)}</b> em emendas ${iAno === ANOS.length ? `de ${ANOS[0]} a ${ANOS.at(-1)}` : `em ${rotuloAno()}`}.`
+        + (frase ? `<span class="sub">${frase}</span>` : "")
       : `Carregando as emendas…`;
-    // Com emendas de fora na lista, uma linha explica antes que a pessoa estranhe o mapa.
-    const fora = todas.filter((l) => deFora(l, d));
-    const somaFora = fora.reduce((a, l) => a + l[5], 0);
-    elMun.fora.hidden = !munDados || !fora.length;
-    if (!elMun.fora.hidden) {
-      const ufs = [...new Set(fora.map((l) => deFora(l, d)))].sort();
-      // Com muitos estados a lista vira sopa de letrinhas: até três, nomeia; daí em diante, só o número.
-      const quais = ufs.length === 1 ? `da bancada de ${ufs[0]}`
-        : ufs.length <= 3 ? `das bancadas de ${ufs.join(", ")}`
-        : `de bancadas de ${ufs.length} estados`;
-      elMun.fora.innerHTML = `<b>${brl(somaFora)}</b> são emendas ${quais}: a obra é lá, e quem recebeu`
-        + ` o pagamento é que tem endereço em ${escapar(d.n)}.`;
-    }
-    // A chave Emendas | Quem recebeu: só com a lista de quem recebeu publicada para a cidade.
+    // A chave Quem mandou | Quem recebeu: só com a lista de quem recebeu publicada para a cidade.
     elMun.modo.hidden = !temRecebeu();
-    const recebeu = munModo === "recebeu" && temRecebeu();
-    for (const b of elMun.modo.querySelectorAll("button")) {
-      b.setAttribute("aria-pressed", String(b.dataset.modo === (recebeu ? "recebeu" : "emendas")));
-      b.innerHTML = b.dataset.modo === "recebeu"
-        ? `Quem recebeu <small>· ${(munForn?.n ?? 0).toLocaleString("pt-BR")}</small>`
-        : `Emendas <small>· ${nTodas.toLocaleString("pt-BR")}</small>`;
+    for (const b of elMun.modo.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.modo === (recebeu ? "recebeu" : "emendas")));
+    elMun.busca.placeholder = recebeu ? "Buscar empresa, CNPJ ou político" : "Buscar político ou assunto";
+    const semRepartir = !recebeu && iAno < ANOS.length && todas.some((l) => l[3] !== l[4] && !l[9]);
+    elMun.nota.hidden = !recebeu && !semRepartir;
+    if (semRepartir) elMun.nota.textContent = `Emenda paga em mais de um ano aparece com o valor inteiro: a lista soma mais que o total de ${rotuloAno()}.`;
+    elMun.fora.hidden = true;
+    if (recebeu) { pintarRecebeu(d); return; }
+    if (!munDados) { elMun.lista.innerHTML = ""; elMun.mais.hidden = true; return; }
+
+    // As de bancada de outro estado ficam no fim, separadas: estão aqui só pelo endereço de quem recebeu.
+    const f = munFiltradas(), fora = f.filter((l) => deFora(l, d));
+    const gs = porAutorDaCidade(f.filter((l) => !deFora(l, d)));
+    const sozinho = gs.length === 1;   // um só: já abre, não há o que escolher
+    const abre = (g) => (sozinho ? !abertosAutor.has(g.autor) : abertosAutor.has(g.autor));
+    elMun.lista.innerHTML = gs.length ? gs.slice(0, munLimite).map((g) => autorHtml(g, d, abre(g))).join("")
+      : fora.length ? "" : `<li class="nada">${munBusca ? "Nada com esse nome ou assunto."
+        : filtroAlto() && autorSel ? `${escapar(autorSel)} não mandou emendas para ${escapar(d.n)} em ${rotuloAno()}.` : "Nenhuma emenda com esse filtro."}</li>`;
+    const resto = gs.length - munLimite;
+    elMun.mais.hidden = resto <= 0;
+    elMun.mais.textContent = resto === 1 ? "Mostrar mais um" : resto <= 60 ? `Mostrar os outros ${resto}` : `Mostrar mais 60 de ${resto}`;
+    if (fora.length) {
+      const quem = porAutorDaCidade(fora), nomes = quem.map((g) => g.autor.replace(/^Bancada\s+/i, ""));
+      const quais = quem.length === 1 ? `da bancada ${nomes[0]}` : quem.length <= 3 ? `das bancadas ${emLista(nomes)}` : `das bancadas de ${quem.length} estados`;
+      elMun.fora.innerHTML = `<p><b>${munBusca || semRepartir ? "" : "Desse total, "}${reais(d3.sum(fora, (l) => l[5]) * 1e3)} só passaram por aqui.</b> São emendas ${escapar(quais)}, pagas a quem tem endereço na cidade.
+        <button type="button" data-fora aria-expanded="${foraAberta}">${foraAberta ? "Esconder" : "Ver quais"}</button></p>
+        ${foraAberta ? `<ol class="lista-mun">${quem.map((g) => autorHtml(g, d, abertosAutor.has(g.autor))).join("")}</ol>` : ""}`;
+      elMun.fora.hidden = false;
     }
-    elMun.busca.placeholder = recebeu ? "Buscar empresa, CNPJ ou deputado" : "Buscar por autor, favorecido ou objeto — por exemplo, “UPA”";
-    document.querySelector("#mun .cab-lista span").textContent = recebeu ? "Quem recebeu, do maior para o menor" : "Emendas e quem recebeu";
-    if (recebeu) {
-      elMun.chips.hidden = true; elMun.fora.hidden = true; elMun.filtro.hidden = true;
-      pintarRecebeu(d);
-      return;
-    }
-    // chips por tipo, com as contagens
-    const porTipo = d3.rollup(todas, quantasEmendas, (l) => l[2]);
-    const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));
-    // com um tipo só, "Todas" e ele seriam a mesma lista: não há o que escolher
-    elMun.chips.hidden = ordem.length < 2 && !fora.length;
-    elMun.chips.innerHTML = [["", `Todas · ${nTodas}`], ...ordem.map((t) => [t, `${t} · ${porTipo.get(t)}`]),
-      ...(fora.length ? [[FORA, `De fora · ${quantasEmendas(fora)}`]] : [])]
-      .map(([t, r]) => `<button type="button" data-t="${t}" aria-pressed="${t === munFiltro}">${r}</button>`).join("");
-    const f = munFiltradas();
-    elMun.conta.textContent = munDados ? `${Math.min(munLimite, f.length)} de ${f.length}` : "";
-    elMun.lista.innerHTML = f.length ? f.slice(0, munLimite).map((l) => {
-      const [num, autor, tipo, a0, a1, mil, fav, area, obj] = l, ufFora = deFora(l, d);
-      return `
-      <li>
-        ${cara(autor)}
-        <div style="min-width:0">
-          <div class="quem">${paginaDe(autor)
-            ? `<a href="${paginaDe(autor)}" title="A página de ${escapar(autor)}: o que custa, a cota, as emendas">${escapar(autor)}</a>`
-            : escapar(autor)}${partidoDe(autor) ? `<small>${escapar(partidoDe(autor))}</small>` : ""}${autor !== autorSel && autor !== "Sem Informação"
-            ? `<button type="button" class="so-dele" data-autor="${escapar(autor)}" title="Mostrar só as emendas de ${escapar(autor)}, nesta cidade e no mapa">filtrar</button>` : ""}</div>
-          <div class="meta">${tipo} · ${a0 === a1 ? a0 : `${a0}–${a1}`}${num && num !== "Sem informação"
-            ? ` · <a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha desta emenda: todos os pagamentos, para quem e onde">nº ${escapar(num)} →</a> <a class="externo" href="https://portaldatransparencia.gov.br/emendas/detalhe?codigoEmenda=${encodeURIComponent(num)}&amp;ano=${escapar(String(num).slice(0, 4))}" target="_blank" rel="noopener" title="No Portal da Transparência">Portal ↗</a>`
-            : " · sem número"}</div>
-          ${objetoHtml(obj, num)}
-          <div class="para">para <b>${escapar(fav ?? "—")}</b> · ${escapar(area ?? "—")}</div>
-          ${linhaPagou(l, d)}
-          ${ufFora ? `<div class="de-fora">Emenda da bancada de ${ufFora}: a obra é lá, aqui está quem recebeu</div>` : ""}
-        </div>
-        <div class="valor">${brl(mil)}</div>
-      </li>`;
-    }).join("")
-      : `<li class="nada">${!munDados ? "" : filtroAlto() && autorSel && !munBusca && !munFiltro
-        ? `${escapar(autorSel)} não mandou emendas para ${escapar(d.n)} em ${rotuloAno()}.` : "Nenhuma emenda com esse filtro."}</li>`;
-    elMun.mais.hidden = f.length <= munLimite;
-    elMun.mais.textContent = `Mostrar mais ${Math.min(60, f.length - munLimite)} de ${f.length - munLimite} restantes`;
   }
+  const repintarDoInicio = () => { munLimite = PRIMEIROS; pintarMunicipio(); };
   document.getElementById("mun-voltar").onclick = fecharMunicipio;
-  elMun.busca.oninput = () => { munBusca = elMun.busca.value.trim(); munLimite = 60; pintarMunicipio(); };
-  elMun.chips.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; munFiltro = b.dataset.t; munLimite = 60; pintarMunicipio(); };
+  elMun.busca.oninput = () => { munBusca = elMun.busca.value.trim(); repintarDoInicio(); };
   elMun.mais.onclick = () => { munLimite += 60; pintarMunicipio(); };
-  elMun.lista.addEventListener("click", (ev) => {
-    const b = ev.target.closest("button.mais-em"); if (!b) return;
-    abertos.add(b.dataset.cnpj); pintarMunicipio();
-  });
   elMun.filtro.onclick = (ev) => {
     const b = ev.target.closest("button[data-filtro]"); if (!b) return;
-    munTodos = b.dataset.filtro === "todos"; munFiltro = ""; munLimite = 60; pintarMunicipio();
+    munTodos = b.dataset.filtro === "todos"; repintarDoInicio();
   };
-  // "filtrar" ao lado do nome: o autor passa a valer para a cidade e para o mapa, sem sair da cidade.
-  elMun.lista.addEventListener("click", async (ev) => {
-    const b = ev.target.closest("button.so-dele"); if (!b) return;
-    await carregarAutores();
-    if (porAutor.autores[b.dataset.autor]) escolher(b.dataset.autor);
+  const trocar = (conjunto, x) => { if (!conjunto.delete(x)) conjunto.add(x); };
+  // Um só ouvinte para a lista e para as de fora. Repintar troca os botões: o foco volta ao que foi tocado.
+  elMun.corpo.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const { autor, mais, so, cnpj, fora } = b.dataset;
+    if (so !== undefined) {   // o mapa do político: sai da cidade e enquadra o território dele
+      await carregarAutores();
+      if (!porAutor.autores[so]) return;
+      antesDaCidade = null; fecharMunicipio(); escolher(so); return;
+    }
+    if (autor !== undefined) trocar(abertosAutor, autor);
+    else if (mais !== undefined) todasDoAutor.add(mais);
+    else if (cnpj !== undefined) trocar(abertos, cnpj);
+    else if (fora !== undefined) foraAberta = !foraAberta;
+    else return;
+    pintarMunicipio();
+    const volta = autor !== undefined ? `[data-autor="${CSS.escape(autor)}"]` : cnpj !== undefined ? `[data-cnpj="${CSS.escape(cnpj)}"]` : fora !== undefined ? "[data-fora]" : "";
+    if (volta) elMun.corpo.querySelector(volta)?.focus({ preventScroll: true });
   });
-  document.getElementById("mun-csv").onclick = () => {
-    if (!munSel || !munDados) return;
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const txt = ["emenda;autor;tipo;ano_inicio;ano_fim;valor_reais;favorecido;area;objeto",
-      ...munFiltradas().map((l) => [l[0], l[1], l[2], l[3], l[4], l[5] * 1000, l[6], l[7], objetoTexto(l[8])].map(esc).join(";"))].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], { type: "text/csv;charset=utf-8" }));
-    a.download = `emendas-${munSel.ibge}-${munSel.n.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase()}.csv`;
-    a.click(); URL.revokeObjectURL(a.href);
+
+  // ---- Baixar a lista (planilha ou PDF): a que está na tela, inteira, com a busca e os filtros -----------------
+  const baixar = document.getElementById("mun-baixar"), baixarMenu = document.getElementById("mun-baixar-menu");
+  const mostrarBaixar = (sim) => { baixarMenu.hidden = !sim; baixar.setAttribute("aria-expanded", String(sim)); };
+  baixar.onclick = (ev) => { ev.stopPropagation(); mostrarBaixar(baixarMenu.hidden); };
+  document.addEventListener("click", () => mostrarBaixar(false));
+  baixarMenu.onclick = (ev) => {
+    const b = ev.target.closest("button[data-formato]"); if (!b || !munSel || !munDados) return;
+    const t = tabelaDaTela(); if (!t) return;
+    if (b.dataset.formato === "planilha") baixarPlanilha(t); else imprimirTabela(t);
   };
+  /** {nome, titulo, nota, cab, linhas, numeros: colunas de dinheiro} do que está na tela. */
+  function tabelaDaTela() {
+    const d = munSel, arquivo = `${slugDe(d.n)}-${d.u.toLowerCase()}`;
+    if (munModo === "recebeu" && temRecebeu()) {
+      if (munRec?.ibge !== d.ibge || munRec.falhou) return null;
+      const porNum = new Map(munDados.map((l) => [l[0], l]));
+      return { nome: `quem-recebeu-emendas-${arquivo}`, titulo: `Quem recebeu dinheiro de emendas em ${d.n} (${d.u})`,
+        nota: `Pagamentos de todos os anos. Fonte: Tribunal de Contas da União.`, larguras: [48, 20, 50, 16, 12, 10, 10], numeros: [3],
+        cab: ["Quem recebeu", "CNPJ", "Atividade", "Valor (R$)", "Valor é", "De", "Até"],
+        linhas: filtradosRecebeu(porNum).map(([l]) => [l[1] ? nomeForn([l[0]]) : "Quem recebeu não aparece no extrato", l[1] ? cnpjF(l[1]) : "", munRec.a[l[2]] ?? "", l[3], l[5] ? "exato" : "estimado", l[6], l[7]]) };
+    }
+    return { nome: `emendas-${arquivo}-${iAno === ANOS.length ? `${ANOS[0]}-${ANOS.at(-1)}` : rotuloAno()}`,
+      titulo: `Emendas parlamentares em ${d.n} (${d.u}), ${iAno === ANOS.length ? `${ANOS[0]} a ${ANOS.at(-1)}` : rotuloAno()}`,
+      nota: `${munDoAno().some((l) => l[3] !== l[4] && !l[9]) && iAno < ANOS.length ? "Emenda paga em mais de um ano entra com o valor inteiro. " : ""}Fonte: Controladoria-Geral da União, Portal da Transparência.`,
+      larguras: [32, 16, 12, 34, 16, 40, 22, 60, 8, 8, 16], numeros: [4],
+      cab: ["Quem mandou", "Partido", "Tipo", "Para quê", "Valor (R$)", "Foi para", "Área", "Nome oficial", "De", "Até", "Emenda"],
+      linhas: munFiltradas().map((l) => [autorLegivel(l[1]), partidoDe(l[1]), l[2], assuntoDe(l).titulo, l[5] * 1000, l[6] ?? "", l[7] ?? "", objetoTexto(l[8]), l[3], l[4], l[0]]) };
+  }
+  function salvar(partes, nome, tipo) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(partes, { type: tipo })); a.download = nome;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // Uma planilha .xlsx mínima, sem biblioteca: cinco XMLs num zip sem compressão. O Excel abre com as colunas na
+  // largura certa e o valor como número (num CSV, o número da emenda virava 2,02644E+11).
+  function baixarPlanilha({ nome, titulo, nota, cab, linhas, larguras, numeros }) {
+    const x = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const cel = (v, j, estilo) => (typeof v === "number" ? `<c s="${numeros.includes(j) ? 2 : 0}"><v>${v}</v></c>`
+      : `<c s="${estilo}" t="inlineStr"><is><t xml:space="preserve">${x(v ?? "")}</t></is></c>`);
+    const lin = (l, estilo = 0) => `<row>${l.map((v, j) => cel(v, j, estilo)).join("")}</row>`;
+    const X = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`, NS = "http://schemas.openxmlformats.org";
+    const arquivos = {
+      "[Content_Types].xml": `${X}<Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+      "_rels/.rels": `${X}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      "xl/workbook.xml": `${X}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets><sheet name="Emendas" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      "xl/_rels/workbook.xml.rels": `${X}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+      "xl/styles.xml": `${X}<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+      "xl/worksheets/sheet1.xml": `${X}<worksheet xmlns="${NS}/spreadsheetml/2006/main"><cols>${larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${lin([titulo], 1)}${lin([`${nota} orcamentobrasileiro.com.br`])}${lin([])}${lin(cab, 1)}${linhas.map((l) => lin(l)).join("")}</sheetData></worksheet>`,
+    };
+    const cod = new TextEncoder(), partes = [], indice = []; let pos = 0;
+    for (const [caminhoZip, texto] of Object.entries(arquivos)) {
+      const n = cod.encode(caminhoZip), b = cod.encode(texto), crc = crc32(b);
+      const cabeca = (assina, extra) => {   // o cabeçalho local e o do índice têm quase os mesmos campos
+        const v = new DataView(new ArrayBuffer(extra ? 46 : 30)); let i = 0;
+        const u2 = (z) => { v.setUint16(i, z, true); i += 2; }, u4 = (z) => { v.setUint32(i, z, true); i += 4; };
+        u4(assina); if (extra) u2(20); u2(20); u2(0x0800); u2(0); u2(0); u2(0x21); u4(crc); u4(b.length); u4(b.length); u2(n.length); u2(0);
+        if (extra) { u2(0); u2(0); u2(0); u4(0); u4(pos); }
+        return new Uint8Array(v.buffer);
+      };
+      indice.push(cabeca(0x02014b50, true), n);
+      partes.push(cabeca(0x04034b50, false), n, b); pos += 30 + n.length + b.length;
+    }
+    const tam = d3.sum(indice, (p) => p.length), fim = new DataView(new ArrayBuffer(22)), q = Object.keys(arquivos).length;
+    fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, q, true); fim.setUint16(10, q, true); fim.setUint32(12, tam, true); fim.setUint32(16, pos, true);
+    salvar([...partes, ...indice, fim.buffer], `${nome}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+  function crc32(b) {
+    let c = ~0;
+    for (const o of b) { c ^= o; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+    return ~c >>> 0;
+  }
+  // O PDF sai da impressão do navegador ("Salvar como PDF"): uma página só com a tabela.
+  function imprimirTabela({ nome, titulo, nota, cab, linhas, numeros }) {
+    const w = open("", "_blank"); if (!w) return;
+    // Na folha em pé cabem as colunas que se leem; o resto fica na planilha.
+    const cols = cab.map((_, j) => j).filter((j) => !["Tipo", "Área", "Nome oficial", "De", "Até"].includes(cab[j]));
+    const soma = d3.sum(linhas, (l) => l[numeros[0]]);
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapar(nome)}</title><style>
+      body { font: 11px/1.4 Inter, system-ui, sans-serif; color: #191919; margin: 24px; }
+      h1 { font: 700 20px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 4px; } p { margin: 0 0 14px; color: #3d3a33; }
+      table { width: 100%; border-collapse: collapse; } th { text-align: left; border-bottom: 1px solid #191919; }
+      th, td { padding: 5px 8px 5px 0; vertical-align: top; } td { border-bottom: 1px solid #ddd6c6; } tr { break-inside: avoid; }
+      .n { text-align: right; white-space: nowrap; } @page { margin: 14mm; } @media print { body { margin: 0; } }</style></head><body>
+      <h1>${escapar(titulo)}</h1><p>${linhas.length.toLocaleString("pt-BR")} linhas, R$ ${Math.round(soma).toLocaleString("pt-BR")}. ${escapar(nota)} orcamentobrasileiro.com.br</p>
+      <table><thead><tr>${cols.map((j) => `<th${numeros.includes(j) ? ' class="n"' : ""}>${escapar(cab[j])}</th>`).join("")}</tr></thead><tbody>
+      ${linhas.map((l) => `<tr>${cols.map((j) => `<td${numeros.includes(j) ? ' class="n"' : ""}>${escapar(numeros.includes(j) ? Math.round(l[j]).toLocaleString("pt-BR") : l[j] ?? "")}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></body></html>`);
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  }
 
   // Até 400×: um município pequeno do interior só enche a tela lá por 100–200× do Brasil inteiro.
   const zoom = d3.zoom().scaleExtent([1, 400])
@@ -1025,7 +1200,7 @@
       refluir(); esconder();
     };
   };
-  grupo("#tipo", (b) => { filtroTipo = b.dataset.t; tipoLista.value = filtroTipo; if (porAutor) pintarLista(); if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); } });
+  grupo("#tipo", (b) => { filtroTipo = b.dataset.t; tipoLista.value = filtroTipo; if (porAutor) pintarLista(); if (munSel) { munTodos = false; pintarMunicipio(); } });
   grupo("#ano", (b) => { iAno = +b.dataset.i; anoLista.value = String(iAno); if (munSel) pintarMunicipio(); });
   // No celular os mesmos anos e tipos são listas: as faixas de botões não cabem numa tela estreita
   // sem rolar e cortar. Cada par de controles mexe no mesmo estado, e um acerta o outro.
@@ -1037,7 +1212,7 @@
     filtroTipo = tipoLista.value;
     for (const b of document.querySelectorAll("#tipo button")) b.ariaPressed = String(b.dataset.t === filtroTipo);
     if (porAutor) pintarLista();
-    if (munSel) { munTodos = false; munFiltro = ""; pintarMunicipio(); }
+    if (munSel) { munTodos = false; pintarMunicipio(); }
     refluir(); esconder();
   };
   const anoLista = document.getElementById("ano-lista");
@@ -1110,7 +1285,7 @@
   function escolher(nome) {
     // Com uma cidade aberta, ela continua aberta: a lista dela passa a mostrar só o autor escolhido,
     // e o mapa atrás, o território dele. Fechar a cidade leva ao território inteiro (antesDaCidade some).
-    if (munSel) { antesDaCidade = null; munTodos = false; munFiltro = ""; munLimite = 60; }
+    if (munSel) { antesDaCidade = null; munTodos = false; munLimite = PRIMEIROS; }
     autorSel = nome;
     if (!nome) {
       serieAutor = null; faixa.hidden = true;
@@ -1144,10 +1319,7 @@
     document.getElementById("tipo").closest(".cel").classList.toggle("inerte", !!nome);
     abrirPainel(false);
     refluir(); esconder();
-    if (munSel) {
-      raiz.classList.toggle("cidade-limpa", !autorSel && !filtroTipo);
-      pintarMunicipio();
-    } else enquadrar(nome ? emDesenho : null);
+    if (munSel) pintarMunicipio(); else enquadrar(nome ? emDesenho : null);
   }
 
   abre.onclick = () => abrirPainel(abre.getAttribute("aria-expanded") !== "true");

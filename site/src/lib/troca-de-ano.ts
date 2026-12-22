@@ -7,6 +7,7 @@
  */
 import { areasCartaoHtml, areasSeisHtml, areasHtml, contasHtml, destaquesHtml, fraseHtml, inssCartaoHtml, naturezaCartaoHtml, numerosHtml, receitasCartaoHtml, type Contexto } from "./ficha-html";
 import type { Ficha, Pacote } from "./ficha";
+import { areasSimplesHtml, origemSimplesHtml, topoSimplesHtml } from "./ficha-simples";
 import { cortarListas } from "./listas";
 
 export interface BaseDaPagina {
@@ -41,6 +42,8 @@ export function arquivoDoAno(ano: number, grupo: string): Promise<ArquivoDoAno |
 const PARTES: [string, (ctx: Contexto) => string][] = [
   ["frase", fraseHtml], ["numeros", numerosHtml], ["areas", areasHtml], ["contas", (c) => contasHtml(c)],
   ["natureza", (c) => contasHtml(c, "natureza")], ["areas-cartao", areasCartaoHtml], ["areas-seis", areasSeisHtml], ["destaques", destaquesHtml], ["natureza-cartao", naturezaCartaoHtml], ["receitas-cartao", receitasCartaoHtml], ["inss-cartao", inssCartaoHtml], ["receitas", (c) => contasHtml(c, "receitas")], ["inss", (c) => contasHtml(c, "inss")],
+  // a página principal da cidade (lib/ficha-simples.ts)
+  ["topo-simples", topoSimplesHtml], ["areas-simples", areasSimplesHtml], ["origem-simples", origemSimplesHtml],
 ];
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 

@@ -1,0 +1,50 @@
+---
+/**
+ * Um assunto da página principal da cidade: a pergunta, a frase que responde e, embaixo, a tabela ao lado das cidades
+ * parecidas (`linhas`) ou a lista de valores (`itens`). O que o assunto tem a mais vem no slot, entre a frase e as notas.
+ */
+import { NOME_LADO, type Assunto } from "../../lib/cidade-simples";
+
+interface Props { a: Assunto; cidade: string; temParecidas?: boolean }
+const { a, cidade, temParecidas = true } = Astro.props;
+/** "R$ 25" não se separa no fim da linha. */
+const colar = (t: string) => t.replace(/R\$ (?=\d)/g, "R$\u00a0");
+const comColuna = temParecidas && !!a.linhas?.some((l) => l.parecidas !== null);
+---
+
+<section class="cs-cartao" id={a.id}>
+  <h3>{a.pergunta}</h3>
+  <p class="cs-resposta" set:html={colar(a.resposta)} />
+  {a.linhas && a.linhas.length > 0 && (
+    <table class:list={["cs-tabela", { "sem-par": !comColuna }]} role="table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Assunto</th><th role="columnheader" scope="col">{cidade}</th>
+          {comColuna && <><th role="columnheader" scope="col">Cidades parecidas</th><th role="columnheader" scope="col">Comparando</th></>}
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {a.linhas.map((l) => (
+          <tr role="row">
+            <th role="rowheader" scope="row"><span><b>{l.nome}</b>{l.sub && <small>{l.sub}</small>}</span></th>
+            <td role="cell" class="grande">{l.aqui}</td>
+            {comColuna && <><td role="cell" class="par">{l.parecidas}</td><td role="cell" class="lado">{l.lado && <span class={`cs-lado ${l.lado}`}>{NOME_LADO[l.lado]}</span>}</td></>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+  {a.itens && a.itens.length > 0 && (
+    <ul class="cs-lista">
+      {a.itens.map((i) => (
+        <li>
+          <span><b>{i.href ? <a href={i.href}>{i.nome}</a> : i.nome}</b>{i.sub && <small>{colar(i.sub)}</small>}</span>
+          <strong class:list={{ palavra: !/\d/.test(i.valor) && i.valor.length > 2 }}>{colar(i.valor)}</strong>
+        </li>
+      ))}
+    </ul>
+  )}
+  <slot />
+  {a.notas?.map((n) => <p class="cs-nota" set:html={colar(n)} />)}
+  {a.link && <a class="cs-ver" href={a.link.href}>{a.link.texto} <span aria-hidden="true">→</span></a>}
+</section>

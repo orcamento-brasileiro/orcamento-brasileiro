@@ -1,13 +1,11 @@
 ---
 /**
- * A página de uma cidade, em duas abas (mock aprovado no Claude Design em 10/12/2026, artifact Ls3bnXpufhb8uSru8e86d7):
- * - "A cidade" (`/cidades/sp/campinas/`): como é morar ali. O imposto e o gasto, educação, saúde, segurança, a União e
- *   as empresas.
- * - "A prefeitura" (`/cidades/sp/campinas/prefeitura/`): como a prefeitura usa o dinheiro. Para onde vai, de onde vem,
- *   se as contas fecham, os servidores e eleitos, as compras e os pagamentos.
- * Desde 10/12/2026 os dois endereços mostram a página inteira, a cidade e depois a prefeitura; a aba aberta só diz
- * onde a página começa. As abas ficam presas no topo e acendem conforme a rolagem (components/AbasCidade.astro).
- * O Distrito Federal não tem as abas: o governo do DF faz as duas coisas, e a página mostra tudo junto ("tudo").
+ * A página completa de uma cidade: todos os assuntos, com as listas de nomes, os anos e o método.
+ * - `/cidades/sp/campinas/detalhes/` ("detalhes"): desde 22/12/2026 a página principal é a simples
+ *   (components/cidade/PaginaCidadeSimples.astro), e os "Ver…" dela abrem aqui, no assunto. Continua com as duas
+ *   abas, "A cidade" e "A prefeitura", uma depois da outra (components/AbasCidade.astro).
+ * - O Distrito Federal não tem as abas nem a página simples: o governo do DF faz as duas coisas, e o endereço
+ *   principal mostra tudo junto ("tudo").
  * Cada assunto é um cartão (components/Bloco.astro); a lista de nomes de um assunto vira um cartão ao lado.
  */
 import Base from "../layouts/Base.astro";
@@ -51,7 +49,6 @@ import IndicadorCartao from "./gasto/IndicadorCartao.astro";
 import NestaPagina, { type GrupoDaPagina } from "./NestaPagina.astro";
 import Bloco from "./Bloco.astro";
 import Seguir from "./Seguir.astro";
-import VideoCidade from "./VideoCidade.astro";
 import AbasCidade from "./AbasCidade.astro";
 import BuscaNomes from "./BuscaNomes.astro";
 import { parcialDe } from "../lib/contas";
@@ -67,17 +64,16 @@ import type { BaseDaPagina } from "../lib/troca-de-ano";
 import "../styles/ficha.css";
 import "../styles/cartoes.css";
 
-interface Props { c: Cidade; aba: "cidade" | "prefeitura" | "tudo" }
+interface Props { c: Cidade; aba: "detalhes" | "tudo" }
 const { c, aba } = Astro.props;
 const doc = docCidades!;
 const temDados = c.ano !== null && !!c.total;
 const nomeUf = NOMES_UF[c.uf] ?? c.uf;
 const ehDF = c.ibge === 53;
 const quem = ehDF ? "o Governo do Distrito Federal" : `a prefeitura de ${c.nome}`;
-// Com abas, os dois endereços mostram a página inteira: A cidade e depois A prefeitura (components/AbasCidade.astro).
-const comAbas = aba !== "tudo";
+const comAbas = aba === "detalhes";
 const urlCidade = `${caminhoCidade(c)}/`;
-const urlPrefeitura = `${caminhoCidade(c)}/prefeitura/`;
+const urlDetalhes = `${caminhoCidade(c)}/detalhes/`;
 
 const [emp] = c.total ?? [0, 0];
 const perCapita = temDados ? emp / c.pop : 0;
@@ -184,25 +180,24 @@ const G = Object.fromEntries(grupos.map(([id, titulo, sub], k) => [id, { n: k + 
 
 const descricao = !temDados
   ? `Gastos de ${c.nome} (${c.uf}).`
-  : aba === "prefeitura"
-    ? `Como ${quem} usa o dinheiro: em ${c.ano}, ${moedaExtenso(emp)}, ${porPessoa(perCapita)} por morador. De onde vem, se as contas fecham, os servidores e a quem ela paga.`
-    : `Como é morar em ${c.nome}: quanto se paga de imposto e em que a prefeitura gasta, escola, saúde, violência, trabalho, a rua e a casa, e a nota da cidade no IBDM.`;
+  : comAbas
+    ? `Todos os números de ${c.nome}, com as listas de escolas, hospitais, fornecedores, contratos e políticos. Em ${c.ano}, ${quem} gastou ${moedaExtenso(emp)}, ${porPessoa(perCapita)} por morador.`
+    : `Quanto se paga de imposto, em que o governo gasta, escola, saúde e segurança em ${c.nome}.`;
 const k = r?.contas ?? null;
-const tituloCidade = `${ehDF ? c.nome : `${c.nome} (${c.uf})`} · Orçamento Brasileiro`;
-const tituloPrefeitura = `${c.nome} (${c.uf}), a prefeitura · Orçamento Brasileiro`;
-const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
+const titulo = comAbas ? `Todos os números de ${c.nome} (${c.uf}) · Orçamento Brasileiro` : `${c.nome} · Orçamento Brasileiro`;
 ---
 
 <Base title={titulo} description={descricao}>
   <div class="wrap">
     <nav aria-label="Caminho" class="caminho">
-      <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><span>{c.nome}</span>
+      <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span>{comAbas ? <><a href={urlCidade}>{c.nome}</a><span aria-hidden="true">/</span><span>Todos os números</span></> : <span>{c.nome}</span>}
     </nav>
 
     <section class="cabeca">
+      {comAbas && <a class="voltar" href={urlCidade}>← Voltar para o resumo de {c.nome}</a>}
       <span class="sobretitulo">{ehDF ? "Distrito Federal" : `Município · ${nomeUf}`} · {habitantes(c.pop)}</span>
       <div class="titulo">
-        <h1>{c.nome}</h1>
+        <h1>{c.nome}{comAbas && <small>todos os números</small>}</h1>
         {ctx && (
           <div class="topo-acoes">
             {anos.length > 1 && (
@@ -229,11 +224,11 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
 
     {comAbas && (
       <AbasCidade
-        ativo={aba === "prefeitura" ? 1 : 0}
+        ativo={0}
         nome={c.nome}
         abas={[
-          { url: urlCidade, nome: "A cidade", sub: "como é morar aqui", alvo: "parte-cidade", titulo: tituloCidade },
-          { url: urlPrefeitura, nome: "A prefeitura", sub: "como ela usa o dinheiro", alvo: "parte-prefeitura", titulo: tituloPrefeitura },
+          { url: urlDetalhes, nome: "A cidade", sub: "como é morar aqui", alvo: "parte-cidade", titulo },
+          { url: urlDetalhes, nome: "A prefeitura", sub: "como ela usa o dinheiro", alvo: "parte-prefeitura", titulo },
         ]}
       >
         {ctx && <BuscaNomes slot="busca" exemplo="Escola, hospital, empresa, vereador…" />}
@@ -245,8 +240,6 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
 
     {partes.map(([pid, gs]) => (
       <div class="parte" id={pid}>
-        {/* O vídeo abre a página, logo abaixo das abas: uma faixa fina, que não tira o lugar dos números. */}
-        {pid === "parte-cidade" && comAbas && <VideoCidade ibge={c.ibge} nome={c.nome} />}
         {pid === "parte-prefeitura" && comAbas && (
           <div class="entrada">
             <span class="rotulo-parte">A prefeitura</span>
@@ -347,6 +340,8 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
   .cabeca { padding: 36px 0 0; display: flex; flex-direction: column; gap: 10px; }
   .cabeca .titulo { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; }
   .cabeca h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.025em; }
+  .cabeca h1 small { display: block; margin-top: 8px; font-family: var(--sans); font-size: 20px; font-weight: 400; line-height: 1.3; letter-spacing: 0; color: var(--texto-2); }
+  .voltar { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
   .cabeca .topo-acoes { margin: 0; }
   .cabeca p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
   .cabeca p strong { color: var(--tinta); }

@@ -1,0 +1,227 @@
+---
+/**
+ * A página principal de uma cidade (`/cidades/sp/campinas/`), para qualquer pessoa entender: 17 perguntas, cada uma
+ * com uma frase que responde e poucos números. Mock aprovado em 22/12/2026 (artifact
+ * d81a62ee-2d0b-4f2d-8a92-bd76c8f35258, prancha "Cidade"). As frases e os números vêm de lib/cidade-simples.ts; os que
+ * mudam com o ano, de lib/ficha-simples.ts. O resto está na página completa (`…/detalhes/`, components/PaginaCidade.astro).
+ *
+ * As duas abas são partes da mesma página (components/AbasCidade.astro). `/cidades/sp/campinas/prefeitura/` mostra este
+ * mesmo arquivo, sem uma cópia para cada cidade (public/_redirects, com 200): o plano da Cloudflare aceita 20 mil
+ * arquivos por site, e as cópias passariam disso. O navegador vê o endereço e abre na parte da prefeitura.
+ * O Distrito Federal não usa esta página: continua com a completa, numa parte só.
+ */
+import Base from "../../layouts/Base.astro";
+import AbasCidade from "../AbasCidade.astro";
+import BuscaNomes from "../BuscaNomes.astro";
+import Seguir from "../Seguir.astro";
+import VideoCidade from "../VideoCidade.astro";
+import AssuntoSimples from "./AssuntoSimples.astro";
+import { caminhoCidade, caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, type Cidade } from "../../lib/cidades";
+import { cidadeSimples } from "../../lib/cidade-simples";
+import { anosDe, fichaDe, pacoteDe } from "../../lib/ficha";
+import type { Contexto } from "../../lib/ficha-html";
+import { areasSimplesHtml, origemSimplesHtml, topoSimplesHtml } from "../../lib/ficha-simples";
+import { avisosDe, type AvisoDado } from "../../lib/avisos";
+import { moedaExtenso } from "../../lib/formato";
+import { parecidasDe } from "../../lib/indice-parecidas";
+import type { BaseDaPagina } from "../../lib/troca-de-ano";
+import "../../styles/cidade-simples.css";
+
+interface Props { c: Cidade }
+const { c } = Astro.props;
+const doc = docCidades!;
+const nomeUf = NOMES_UF[c.uf] ?? c.uf;
+const quem = `a prefeitura de ${c.nome}`;
+const url = `${caminhoCidade(c)}/`;
+const urlPrefeitura = `${url}prefeitura/`;
+const detalhes = `${url}detalhes/`;
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const reais = (v: number) => `R$\u00a0${nf0.format(Math.round(v))}`;
+
+// "cidades com mais de 500 mil moradores", "cidades de 5 a 10 mil moradores"
+const rotulo = c.faixa !== undefined ? doc.faixas[c.faixa]?.replace(/habitantes$/, "moradores") : undefined;
+const comparadas = rotulo ? `cidades ${/^(até|mais)\s/i.test(rotulo) ? "com " : ""}${rotulo}` : null;
+const quantas = parecidasDe(c)?.length ?? 0;
+
+const s = await cidadeSimples(c, comparadas, detalhes);
+const ficha = c.ano !== null && c.total ? await fichaDe(c, "mun", c.ano) : null;
+const pacote = ficha ? await pacoteDe("mun", c.ano!) : null;
+const ctx: Contexto | null = ficha && pacote
+  ? { ano: c.ano!, esfera: "mun", ibge: c.ibge, nome: c.nome, uf: c.uf, quem, onde: `em ${c.nome}`, destaques: [], ficha, pacote } : null;
+const anos = anosDe(c);
+const base: BaseDaPagina | null = ctx
+  ? { ibge: c.ibge, nome: c.nome, uf: c.uf, esfera: "mun", quem, onde: ctx.onde, destaques: [], anos, padrao: c.ano!, grupo: c.uf.toLowerCase() } : null;
+
+// O aviso de número suspeito ou ano que falta, numa linha; o quadro inteiro (components/gasto/Avisos.astro) está nos
+// detalhes. O mínimo de saúde e educação não cumprido já aparece em "A prefeitura cumpre o que a lei manda?".
+const dado = avisosDe(c.ibge, "mun").find((a): a is AvisoDado => a.tipo === "dado");
+const juntarAnos = (xs: number[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
+const faltam = dado?.anos.filter((a) => a.motivos.every((m) => m.tipo === "falta")).map((a) => a.ano) ?? [];
+const suspeitos = dado?.anos.filter((a) => !faltam.includes(a.ano)).map((a) => a.ano) ?? [];
+const avisoDado = [
+  suspeitos.length ? `${suspeitos.length > 1 ? "Os números" : "O número"} de ${juntarAnos(suspeitos)} ${suspeitos.length > 1 ? "podem" : "pode"} estar errado${suspeitos.length > 1 ? "s" : ""} nas contas que a prefeitura entregou.` : "",
+  faltam.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntarAnos(faltam)}.` : "",
+].filter(Boolean).join(" ");
+
+const imp = s.imposto;
+const tituloCidade = `${c.nome} (${c.uf}) · Orçamento Brasileiro`;
+const tituloPrefeitura = `${c.nome} (${c.uf}), a prefeitura · Orçamento Brasileiro`;
+const descricao = `Como é morar em ${c.nome} e como a prefeitura usa o dinheiro, em palavras simples: imposto, escola, saúde, segurança, contas e quem recebe.${ctx ? ` Em ${c.ano}, ela gastou ${moedaExtenso(ctx.ficha.total[0])}.` : ""}`;
+const temOrigem = !!ctx?.ficha.contas;
+---
+
+<Base title={tituloCidade} description={descricao}>
+  <div class="wrap cs">
+    <nav aria-label="Caminho" class="cs-caminho">
+      <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><span>{c.nome}</span>
+    </nav>
+
+    <header class="cs-cabeca">
+      <h1>{c.nome}</h1>
+      <p>{habitantes(c.pop)}, no estado {deUf(c.uf)}</p>
+      <div class="cs-acoes">
+        <a class="cs-botao" href={`/comparar?a=${c.ibge}`}>Comparar<span class="visually-hidden"> com outra cidade</span></a>
+        <Seguir
+          nome={c.nome}
+          alvos={[{ alvo: `mun-${c.ibge}`, nome: c.nome, papel: "a prefeitura", marcado: true }, { alvo: `uf-${c.uf}`, nome: nomeUf, papel: "o governo do estado", marcado: false }]}
+        />
+      </div>
+    </header>
+
+    <AbasCidade
+      ativo={0}
+      nome={c.nome}
+      abas={[
+        { url, nome: "A cidade", sub: "como é morar aqui", alvo: "parte-cidade", titulo: tituloCidade },
+        { url: urlPrefeitura, nome: "A prefeitura", sub: "como ela usa o dinheiro", alvo: "parte-prefeitura", titulo: tituloPrefeitura },
+      ]}
+    >
+      <BuscaNomes slot="busca" exemplo="Escola, hospital, empresa, vereador…" fonte={detalhes} />
+    </AbasCidade>
+
+    <div class="cs-parte" id="parte-cidade">
+      <VideoCidade ibge={c.ibge} nome={c.nome} fixo />
+      <div class="cs-titulo">
+        <h2>Como é morar em {c.nome}</h2>
+        <p>
+          O imposto, a escola, a saúde, a rua e o trabalho.{comparadas && quantas > 1 && <>
+            {" "}Sempre ao lado das {nf0.format(quantas)} {comparadas}, que chamamos de <strong>cidades parecidas</strong>.</>}
+        </p>
+      </div>
+
+      {imp && (
+        <section class="cs-cartao" id="imposto">
+          <h3>Quanto se paga de imposto aqui, e quanto volta?</h3>
+          <p class="cs-resposta">
+            Moradores e empresas daqui pagaram <strong>{reais(imp.pagou)} por morador</strong> em impostos em {imp.ano}.
+            Voltaram pelo menos <strong>{reais(imp.voltou)}</strong>.
+          </p>
+          <div class="cs-caixas">
+            <div class="cs-caixa" style="--c:var(--tinta)"><span>Pagou</span><strong>{reais(imp.pagou)}</strong><small>à União, ao estado e à prefeitura</small></div>
+            <div class="cs-caixa bom" style="--c:var(--verde)"><span>Voltou, pelo menos</span><strong>{reais(imp.voltou)}</strong><small>em serviços, aposentadorias e benefícios</small></div>
+            <div class="cs-caixa" style={`--c:${imp.saldo < 0 ? "#b45309" : "var(--verde)"}`}><span>Diferença</span><strong>{imp.saldo < 0 ? "−\u00a0" : "+\u00a0"}{reais(Math.abs(imp.saldo))}</strong><small>{imp.saldo < 0 ? "saiu mais do que voltou" : "voltou mais do que saiu"}</small></div>
+          </div>
+          <p class="cs-nota">
+            {imp.estadoPublica
+              ? "O número real do que volta é maior: aqui não está o que o governo do estado gasta na cidade."
+              : "O número real do que volta é maior: o governo do estado não publica quanto gasta em cada cidade."}
+          </p>
+          <a class="cs-ver" href={`${detalhes}#uniao`}>Ver o que volta, parte por parte <span aria-hidden="true">→</span></a>
+        </section>
+      )}
+
+      {s.vida && (
+        <AssuntoSimples a={s.vida} cidade={c.nome}>
+          {(s.vida.melhor.length > 0 || s.vida.pior.length > 0) && (
+            <div class:list={["cs-vai", { um: !s.vida.melhor.length || !s.vida.pior.length }]}>
+              {s.vida.melhor.length > 0 && <div class="m"><h4>Vai melhor em</h4><ul>{s.vida.melhor.map((t) => <li set:html={t} />)}</ul></div>}
+              {s.vida.pior.length > 0 && <div class="p"><h4>Vai pior em</h4><ul>{s.vida.pior.map((t) => <li set:html={t} />)}</ul></div>}
+            </div>
+          )}
+        </AssuntoSimples>
+      )}
+
+      {s.tabelas.map((a) => <AssuntoSimples a={a} cidade={c.nome} />)}
+
+      <div class="cs-dois">
+        {s.uniao && <AssuntoSimples a={s.uniao} cidade={c.nome} />}
+        {s.empresas && <AssuntoSimples a={s.empresas} cidade={c.nome} />}
+      </div>
+    </div>
+
+    <div class="cs-parte" id="parte-prefeitura">
+      <div class="cs-titulo">
+        <h2>Como a prefeitura usa o dinheiro</h2>
+        <p>De onde vem, em que gasta, se as contas fecham e quem recebe.</p>
+        {ctx && anos.length > 1 && (
+          <label class="cs-ano">Ano das contas
+            <select id="ano-ficha">{anos.map((a) => <option value={a} selected={a === c.ano}>{a}</option>)}</select>
+          </label>
+        )}
+      </div>
+      {ctx ? (
+        <>
+          <p class="cs-aviso" id="aviso-ano" role="status" hidden></p>
+          {avisoDado && <p class="cs-aviso">{avisoDado} <a href={`${detalhes}#avisos`}>Ver o motivo</a></p>}
+          <div data-parte="topo-simples" set:html={topoSimplesHtml(ctx)} />
+          <section class="cs-cartao" id="para-onde">
+            <h3>Para onde vai o dinheiro?</h3>
+            <div class="cs-corpo" data-parte="areas-simples" set:html={areasSimplesHtml(ctx)} />
+            <a class="cs-ver" href={`${detalhes}#areas`}>Ver todas as áreas <span aria-hidden="true">→</span></a>
+          </section>
+        </>
+      ) : (
+        <p class="cs-aviso">A prefeitura não entregou ao Tesouro a prestação de contas de nenhum ano entre {doc.anos[0]} e {doc.anos.at(-1)}.</p>
+      )}
+      <div class="cs-dois">
+        {ctx && temOrigem && (
+          <section class="cs-cartao" id="de-onde-vem">
+            <h3>De onde vem o dinheiro?</h3>
+            <div class="cs-corpo" data-parte="origem-simples" set:html={origemSimplesHtml(ctx)} />
+            <a class="cs-ver" href={`${detalhes}#receitas`}>Ver os impostos da prefeitura <span aria-hidden="true">→</span></a>
+          </section>
+        )}
+        {s.contas && <AssuntoSimples a={s.contas} cidade={c.nome} />}
+      </div>
+      {s.lei && <AssuntoSimples a={s.lei} cidade={c.nome} />}
+      <div class="cs-dois">
+        {s.eleitos && <AssuntoSimples a={s.eleitos} cidade={c.nome} />}
+        {s.emendas && <AssuntoSimples a={s.emendas} cidade={c.nome} />}
+      </div>
+      <div class="cs-dois">
+        {s.fornecedores && <AssuntoSimples a={s.fornecedores} cidade={c.nome} />}
+        {s.compras && <AssuntoSimples a={s.compras} cidade={c.nome} />}
+      </div>
+    </div>
+
+    <footer class="cs-pe">
+      <p>
+        <a class="cs-ver" href={detalhes}>Ver todos os números de {c.nome} <span aria-hidden="true">→</span></a>
+      </p>
+      <p>
+        Os números vêm das contas que a prefeitura entregou ao Tesouro, do SUS, do Censo, do Ideb, do Tribunal de Contas da União e de
+        outras fontes oficiais. A fonte e a conta de cada um estão em “Todos os números”. <a href="/dados">Baixe os dados</a>.
+        “Gastou” é o gasto comprometido no ano, com a Câmara Municipal. Os R$ de cada R$ 100 são arredondados. “Cidades parecidas” mostra a
+        cidade do meio: metade das parecidas tem mais, metade tem menos.
+      </p>
+    </footer>
+  </div>
+  {base && <script type="application/json" id="ficha-base" set:html={JSON.stringify(base).replace(/</g, "\\u003c")} />}
+</Base>
+
+<script>
+  import { iniciarTrocaDeAno } from "../../lib/troca-de-ano";
+  // Aqui o ano muda só três quadros: dizer quais, para ninguém ler o resto como se fosse do ano escolhido.
+  iniciarTrocaDeAno((ano, base) => {
+    const aviso = document.getElementById("aviso-ano");
+    if (!aviso || ano === base.padrao) return;
+    aviso.textContent = `Mostrando ${ano} aqui, em “Para onde vai o dinheiro?” e em “De onde vem o dinheiro?”. O resto da página continua com os dados mais recentes.`;
+    aviso.hidden = false;
+  });
+</script>
+
+{/* Antes de a página aparecer: um link antigo para um assunto que hoje só existe na página completa (…/#emendas-pagou,
+    …/prefeitura/#gestao) vai para lá. No fim do documento, para já conhecer os assuntos daqui. */}
+<script is:inline define:vars={{ detalhes }}>
+  if (location.hash.length > 1 && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) location.replace(detalhes + location.search + location.hash);
+</script>

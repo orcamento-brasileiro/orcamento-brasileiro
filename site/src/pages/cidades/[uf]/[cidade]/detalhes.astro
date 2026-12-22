@@ -1,5 +1,5 @@
 ---
-/** A página da cidade, aba "A prefeitura". O desenho está em components/PaginaCidade.astro. O DF não tem esta aba. */
+/** A página completa da cidade, onde abrem os "Ver…" da principal. O desenho está em components/PaginaCidade.astro. O DF não tem: a principal dele já é a completa. */
 import PaginaCidade from "../../../../components/PaginaCidade.astro";
 import { caminhoCidade, docCidades, type Cidade } from "../../../../lib/cidades";
 
@@ -13,4 +13,4 @@ export function getStaticPaths() {
 const { c } = Astro.props as { c: Cidade };
 ---
 
-<PaginaCidade c={c} aba="prefeitura" />
+<PaginaCidade c={c} aba="detalhes" />

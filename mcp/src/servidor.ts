@@ -24,9 +24,18 @@ const ASSUNTOS = {
 type Assunto = keyof typeof ASSUNTOS;
 const NOMES_ASSUNTOS = Object.keys(ASSUNTOS) as [Assunto, ...Assunto[]];
 
+/** O site tem o orçamento federal; só esta conexão não tem. Sem dizer isso primeiro, a IA conclui que o projeto não publica esses dados. */
+const FEDERAL = `O Orçamento Brasileiro publica, sim, o orçamento do governo federal, mas no site, não nesta conexão, que só traz prefeituras, governos estaduais e o Distrito Federal. Se perguntarem do governo federal ou do Brasil inteiro, não diga que o Orçamento Brasileiro não tem esses dados: diga que eles estão no site e dê o link da página certa:
+- gasto de cada ministério: https://orcamentobrasileiro.com.br/orgaos/ (Ministério da Saúde: https://orcamentobrasileiro.com.br/orgaos/36000/)
+- se as contas fecham: https://orcamentobrasileiro.com.br/contas/
+- dívida: https://orcamentobrasileiro.com.br/divida/
+- impostos: https://orcamentobrasileiro.com.br/impostos/
+- outros assuntos: https://orcamentobrasileiro.com.br/
+Não estime nem some estados ou cidades para chegar a um total do país.`;
+
 const INSTRUCOES = `Dados públicos do Orçamento Brasileiro (orcamentobrasileiro.com.br), projeto independente, sem vínculo com o governo: receita, gasto, dívida e resultados das 5.569 prefeituras, dos 26 estados e do Distrito Federal.
 
-O que NÃO há aqui: o orçamento do governo federal (ministérios, INSS do país, dívida pública federal) e totais do Brasil. Se perguntarem, diga que esta conexão ainda não tem e indique https://orcamentobrasileiro.com.br. Não some estados para chegar a um total do país.
+${FEDERAL}
 
 Ao responder:
 - Diga o ano e a fonte de cada número e dê o link do campo "pagina".
@@ -48,7 +57,6 @@ interface Lugar {
 interface Meta { contas_de: number; faixas: string[]; fora_dos_rankings_de_contas: { ano: number; suspeito: number } }
 
 const resposta = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o) }] });
-const SEM_BRASIL = "Aqui só há prefeituras, governos estaduais e o Distrito Federal. Não há dados do governo federal nem totais do Brasil: diga isso à pessoa e indique https://orcamentobrasileiro.com.br, que tem. Não estime nem some os estados.";
 const erro = (texto: string) => ({ isError: true, content: [{ type: "text" as const, text: texto }] });
 const ficha = (l: Linha) => ({ ibge: l[0], lugar: rotulo(l), tipo: l[3], moradores: l[4] });
 const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -61,7 +69,7 @@ export function criarServidor(ler: Ler): McpServer {
   const lista = async () => (await ler<Linha[]>("lugares.json"))!;
   /** O lugar, ou a mensagem que explica à IA por que não deu e o que tentar. */
   async function resolver(texto: string, tipo?: Tipo): Promise<Linha | string> {
-    if (ehBrasil(texto)) return SEM_BRASIL;
+    if (ehBrasil(texto)) return FEDERAL;
     const r = achar(await lista(), texto, tipo);
     if ("lugar" in r) return r.lugar;
     if (!r.candidatos.length) return `Não achei "${texto}". Escreva o nome da cidade com a sigla do estado ("Joinville/SC"), a sigla de um estado ("SC") ou o código do IBGE.`;
@@ -79,7 +87,7 @@ export function criarServidor(ler: Ler): McpServer {
     }),
     annotations: SO_LEITURA,
   }, async ({ nome, tipo }) => {
-    if (ehBrasil(nome)) return erro(SEM_BRASIL);
+    if (ehBrasil(nome)) return erro(FEDERAL);
     const r = achar(await lista(), nome, tipo);
     const achados = "lugar" in r ? [r.lugar] : r.candidatos;
     return achados.length ? resposta({ lugares: achados.map(ficha) }) : erro(`Não achei nenhum lugar parecido com "${nome}".`);
@@ -87,7 +95,7 @@ export function criarServidor(ler: Ler): McpServer {
 
   s.registerTool("ver_lugar", {
     title: "Ver as contas e os resultados de um lugar",
-    description: "Números de uma cidade (prefeitura) ou de um estado (governo estadual). Sem \"assuntos\", devolve um resumo: gasto por área, receita e indicadores. Com \"assuntos\", o detalhe de cada um: gasto (áreas e subáreas), receita_e_caixa (inclui o ano em andamento), divida_e_pessoal (com os limites da lei), educacao (Ideb, gasto por aluno), saude (mortalidade infantil, internações), seguranca (homicídios), agua_e_esgoto, emendas (parlamentares), uniao (imposto federal que sai e dinheiro que volta), historico (gasto por área desde 2013, também corrigido pela inflação).",
+    description: "Números de uma cidade (prefeitura) ou de um estado (governo estadual). Sem \"assuntos\", devolve um resumo: gasto por área, receita e indicadores. Com \"assuntos\", o detalhe de cada um: gasto (áreas e subáreas), receita_e_caixa (inclui o ano em andamento), divida_e_pessoal (com os limites da lei), educacao (Ideb, gasto por aluno), saude (mortalidade infantil, internações), seguranca (homicídios), agua_e_esgoto, emendas (parlamentares), uniao (imposto federal que sai e dinheiro que volta), historico (gasto por área desde 2013, também corrigido pela inflação). O orçamento do governo federal não vem por aqui, mas está no site do Orçamento Brasileiro: https://orcamentobrasileiro.com.br/orgaos/",
     inputSchema: z.object({
       lugar: z.string().min(1).max(100).describe("\"Joinville/SC\", \"SC\" ou \"estado de Santa Catarina\" para o governo do estado, ou o código do IBGE"),
       assuntos: z.array(z.enum(NOMES_ASSUNTOS)).max(NOMES_ASSUNTOS.length).optional(),

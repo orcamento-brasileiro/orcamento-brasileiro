@@ -26,7 +26,7 @@ def linhas(tmp_path):
     def rodar(pagamentos, planos):
         p, t = tmp_path / "p.parquet", tmp_path / "t.parquet"
         gravar(p, "emenda VARCHAR, ano INTEGER, autor VARCHAR, tipo VARCHAR, favorecido VARCHAR, codigo VARCHAR, ibge VARCHAR, area VARCHAR, valor DOUBLE",
-               [(e, 2025, "Autor", "Pix", f, c, i, "Área", v) for e, f, c, i, v in pagamentos])
+               [(e, ano[0] if ano else 2025, "Autor", "Pix", f, c, i, "Área", v) for e, f, c, i, v, *ano in pagamentos])
         gravar(t, "emenda VARCHAR, beneficiario VARCHAR, codigo VARCHAR, objeto VARCHAR, valor DOUBLE", planos)
         regs = m.linhas_das_cidades(duckdb.connect(), p, t)
         saida = {(r[0], r[1], r[7]): r[1:] for r in regs}
@@ -109,6 +109,15 @@ def test_pagamento_sem_numero_nao_ganha_objeto(linhas):
     r = linhas([(m.SEM_NUMERO, "MUNICIPIO DE BETIM", "18715391000196", BETIM, 1000.0)],
                [(m.SEM_NUMERO, "MUNICIPIO DE BETIM", "18715391000196", "Compra de vans", 1000.0)])
     assert r[BETIM, m.SEM_NUMERO, "Municipio de Betim"][8] is None
+
+
+def test_emenda_paga_em_varios_anos_vem_repartida(linhas):
+    """Sem isso, a lista de 2026 somava também o que foi pago nos outros anos (Goiânia: 78% a mais que o total do ano)."""
+    betim = ("MUNICIPIO DE BETIM", "18715391000196", BETIM)
+    r = linhas([(PIX, *betim, 100.0e3, 2023), (PIX, *betim, 50.4e3, 2026), (PIX, *betim, 20.2e3, 2026), (CONVENIO, *betim, 10.0e3, 2026)], [])
+    pix = r[BETIM, PIX, "Municipio de Betim"]
+    assert pix[3:6] == (2023, 2026, 171) and pix[9] == {"2023": 100, "2026": 71}
+    assert r[BETIM, CONVENIO, "Municipio de Betim"][9] is None   # um ano só: vale o total
 
 
 def test_formato_novo_muda_a_versao(monkeypatch):

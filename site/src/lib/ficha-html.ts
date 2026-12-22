@@ -8,6 +8,7 @@ import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
 import { corDaRampa } from "./cores";
 import { termoHtml } from "./glossario";
 import { recolherMetodo } from "./metodo";
+import { separouOrigem } from "./origem-receita";
 import type { Ficha, Pacote } from "./ficha";
 
 export interface Contexto {
@@ -34,6 +35,10 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ESC[c]);
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 /** A resposta curta de um assunto (components/Resposta.astro): Bloco.astro e lib/troca-de-ano.ts a levam para a linha fechada. */
 const respostaHtml = (html: string) => `<template data-resposta>${html}</template>`;
+
+/** No lugar de "de cada R$ 100, R$ 30 ela mesma arrecadou", quando só o total foi declarado (lib/origem-receita.ts). */
+const semOrigemHtml = (municipal: boolean) => `${municipal ? "A prefeitura" : "O governo"} não separou de onde veio esse dinheiro: nas contas que
+    ${municipal ? "ela" : "ele"} enviou ao Tesouro não aparece nenhum repasse do governo federal, do estado ou do Fundeb.`;
 
 /** "Em 2025, 26 de cada 100 prefeituras também gastaram mais do que receberam (1.410 de 5.505)." */
 function vermelhoHtml(ctx: Contexto, municipal: boolean, sobrou: boolean): string {
@@ -318,6 +323,7 @@ export function receitasCartaoHtml(ctx: Contexto): string {
     { rotulo: "Do Fundeb", termo: "fundeb", dica: "fundo da educação", v: contas.fundeb },
     { rotulo: "Empréstimos", dica: "terão de ser devolvidos", v: contas.credito },
   ].filter((o) => o.v > contas.receita * 0.0005).sort((a, b) => b.v - a.v);
+  const separou = separouOrigem(contas);
   const emCem = Math.round((contas.propria / contas.receita) * 100);
   const sobrou = contas.saldo >= 0;
   const parte = Math.abs(contas.saldo) / contas.receita;
@@ -327,10 +333,10 @@ export function receitasCartaoHtml(ctx: Contexto): string {
     : [];
   const partes: string[] = [];
   partes.push(`<p class="cc-resp">Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>, ${porPessoa(contas.receita / f.pop)} por morador.
-    De cada R$ 100, <strong>R$ ${emCem}</strong> ${municipal ? "ela mesma" : "ele mesmo"} arrecadou; o resto veio de fora.
+    ${separou ? `De cada R$ 100, <strong>R$ ${emCem}</strong> ${municipal ? "ela mesma" : "ele mesmo"} arrecadou; o resto veio de fora.` : semOrigemHtml(municipal)}
     Os gastos comprometidos somaram ${moedaExtenso(contas.despesa)}: <strong>${sobrou ? "sobraram" : "faltaram"} ${moedaExtenso(Math.abs(contas.saldo))}</strong>, ${pct(parte)} da receita.</p>`);
-  partes.push(`<div class="cc-seg alta" role="img" aria-label="${origens.map((o) => `${o.rotulo}: ${pct(o.v / contas.receita)}`).join("; ")}">${origens.map((o, k) => `<span style="width:${(o.v / contas.receita) * 100}%;background:${CORES[k]}"></span>`).join("")}</div>`);
-  partes.push(`<div class="cc-big5">${origens.map((o, k) => `<div style="--c:${CORES[k]}"><span>${o.termo ? termoHtml(o.termo, o.rotulo) : esc(o.rotulo)}</span><strong title="${moedaCompleta(o.v)}">${moedaCurta(o.v)}</strong><small>R$ ${Math.round((o.v / contas.receita) * 100)} de cada R$ 100${o.dica ? ` · ${esc(o.dica)}` : ""}</small></div>`).join("")}</div>`);
+  if (separou) partes.push(`<div class="cc-seg alta" role="img" aria-label="${origens.map((o) => `${o.rotulo}: ${pct(o.v / contas.receita)}`).join("; ")}">${origens.map((o, k) => `<span style="width:${(o.v / contas.receita) * 100}%;background:${CORES[k]}"></span>`).join("")}</div>`);
+  if (separou) partes.push(`<div class="cc-big5">${origens.map((o, k) => `<div style="--c:${CORES[k]}"><span>${o.termo ? termoHtml(o.termo, o.rotulo) : esc(o.rotulo)}</span><strong title="${moedaCompleta(o.v)}">${moedaCurta(o.v)}</strong><small>R$ ${Math.round((o.v / contas.receita) * 100)} de cada R$ 100${o.dica ? ` · ${esc(o.dica)}` : ""}</small></div>`).join("")}</div>`);
   if (tributos.length) partes.push(`<p class="cc-mi">Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>`);
   partes.push(mi(emendasHtml(ctx, contas.ano, contas.receita)));
   partes.push(mi(vermelhoHtml(ctx, municipal, sobrou)));
@@ -458,23 +464,24 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       { rotulo: "FUNDEB", termo: "fundeb", dica: "fundo da educação básica, com dinheiro de estados, municípios e União", v: contas.fundeb },
       { rotulo: "Empréstimos", dica: "dinheiro que terá de ser devolvido", v: contas.credito },
     ].filter((o) => o.v > contas.receita * 0.0005).sort((a, b) => b.v - a.v);
+    const separou = separouOrigem(contas);
     const maior = Math.max(1, ...origens.map((o) => o.v));
     const emCem = Math.round((contas.propria / contas.receita) * 100);
     const tributos = municipal
       ? ([[termoHtml("iss"), contas.iss], [termoHtml("iptu"), contas.iptu], [`${termoHtml("itbi")} (compra de imóveis)`, contas.itbi],
           ["taxas", contas.taxas], ["contribuição de iluminação pública", contas.cosip]] as [string, number][]).filter((t) => t[1] > 0).sort((a, b) => b[1] - a[1])
       : [];
-    partes.push(`<section class="bloco">${respostaHtml(`Recebeu <strong>${moedaExtenso(contas.receita)}</strong> em ${contas.ano}. De cada R$ 100, R$ ${emCem} ${municipal ? "ela mesma arrecadou" : "ele mesmo arrecadou"}.`)}
+    partes.push(`<section class="bloco">${respostaHtml(`Recebeu <strong>${moedaExtenso(contas.receita)}</strong> em ${contas.ano}. ${separou ? `De cada R$ 100, R$ ${emCem} ${municipal ? "ela mesma arrecadou" : "ele mesmo arrecadou"}.` : `${municipal ? "A prefeitura" : "O governo"} não separou de onde veio esse dinheiro.`}`)}
       <div class="texto">
         <h2 data-titulo-bloco>De onde vem o dinheiro</h2>
         <p>Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>,
-          ou ${porPessoa(contas.receita / f.pop)} por morador. De cada R$ 100,
+          ou ${porPessoa(contas.receita / f.pop)} por morador. ${separou ? `De cada R$ 100,
           <strong>R$ ${emCem}</strong> ${emCem === 1 ? "foi arrecadado" : "foram arrecadados"} por ${municipal ? "ela mesma" : "ele mesmo"};
-          o resto veio de fora.</p>
+          o resto veio de fora.` : semOrigemHtml(municipal)}</p>
         ${tributos.length ? `<p class="menor" data-dado>Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>` : ""}
         ${emendasHtml(ctx, contas.ano, contas.receita)}
       </div>
-      ${barras(origens.map((o, k) => ({ rotulo: o.rotulo, termo: o.termo, dica: o.dica, valor: `${moedaCurta(o.v)} · ${pct(o.v / contas.receita)}`, titulo: moedaCompleta(o.v), largura: (o.v / maior) * 100, cor: corDaRampa(Math.min(1, k / 4)) })))}
+      ${!separou ? "" : barras(origens.map((o, k) => ({ rotulo: o.rotulo, termo: o.termo, dica: o.dica, valor: `${moedaCurta(o.v)} · ${pct(o.v / contas.receita)}`, titulo: moedaCompleta(o.v), largura: (o.v / maior) * 100, cor: corDaRampa(Math.min(1, k / 4)) })))}
     </section>`);
 
     const sobrou = contas.saldo >= 0;

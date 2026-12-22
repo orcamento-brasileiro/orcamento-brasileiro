@@ -314,6 +314,14 @@
     });
   }
 
+  /** Quantas emendas há numa lista de linhas: a mesma emenda tem uma linha para cada um que recebeu. */
+  function quantasEmendas(ls) {
+    const nums = new Set();
+    let sem = 0;   // pagamento sem número de emenda conta um a um
+    for (const l of ls) if (!l[0] || l[0] === "Sem informação") sem++; else nums.add(l[0]);
+    return nums.size + sem;
+  }
+
   // ---- Terceiro nível: dentro do município ------------------------------------------------
   // O terceiro nível é a cidade ABERTA, como o segundo é o estado em que se entrou: clicar na cidade
   // enquadra o território na parte livre da tela e o retrato único dá lugar aos parlamentares que
@@ -336,9 +344,10 @@
         if (!caras[autor]?.foto && !colegiado(autor)) continue;
         if (iAno !== ANOS.length && !(a0 <= ANOS[iAno] && ANOS[iAno] <= a1)) continue;
         if (filtroTipo && tipo !== filtroTipo) continue;
-        const r = soma.get(autor) ?? { nome: autor, v: 0, n: 0 };
-        r.v += mil; r.n += 1; soma.set(autor, r);
+        const r = soma.get(autor) ?? { nome: autor, v: 0, ls: [] };
+        r.v += mil; r.ls.push(l); soma.set(autor, r);
       }
+      for (const r of soma.values()) r.n = quantasEmendas(r.ls);
       dentroCache.set(d.ibge, [...soma.values()].sort((a, b) => b.v - a.v).slice(0, PESSOAS_DENTRO));
       desenharMarcas();
     });
@@ -578,6 +587,14 @@
     : f[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "").replace(/\s*[-–]?\s*\b(ltda|eireli|me|epp|s\.?\/?a)\.?$/i, "").trim() || f[0];
   // A emenda caiu numa conta da prefeitura (ou do fundo municipal)? Só nesses casos o extrato do TCU a acompanha.
   const daPrefeitura = (fav) => /munic[ií]pio|prefeitura|fundo municipal|secretaria municipal|distrito federal/i.test(fav ?? "");
+  // emenda → a linha que leva o "pagou a …". O extrato do TCU diz a emenda e a cidade, não o favorecido. Com um só
+  // favorecido, é a linha dele; se são todos da prefeitura (ela e o fundo municipal), a maior. Fora disso, nenhuma:
+  // em Belo Horizonte, o que o governo do estado pagou sairia como pago pela prefeitura. A ficha da emenda mostra todos.
+  let linhaDaEmenda = new Map();
+  function escolherLinhas(ls) {
+    linhaDaEmenda = new Map([...d3.group(ls, (l) => l[0])]   // as linhas vêm da maior para a menor
+      .map(([num, g]) => [num, g.length === 1 || g.every((l) => daPrefeitura(l[6])) ? g[0] : null]));
+  }
   const quemPaga = (d) => (d.ibge === "5300108" ? "O governo do DF" : "A prefeitura");
   /** A linha curta de cada emenda: a quem a prefeitura pagou com ela ("pagou a X · R$ 1,9 mi · e mais 6"). */
   function linhaPagou(l, d) {
@@ -585,6 +602,7 @@
     const p = munForn.e[l[0]];
     if (!p) return daPrefeitura(l[6]) && FORN_ATE
       ? `<div class="pagou">sem pagamento no extrato até ${dataBr(FORN_ATE)}</div>` : "";
+    if (linhaDaEmenda.get(l[0]) !== l) return "";
     const [, , n, top] = p;
     if (!top.length) return `<div class="pagou">foi para outras contas da prefeitura</div>`;
     const [i, v] = top[0];
@@ -692,6 +710,7 @@
       FORN ? d3.json(`${FORN}/mun/${d.ibge}.json`).catch(() => null) : null]);
     if (munSel !== d) return;
     munDados = dados; munForn = forn;
+    escolherLinhas(dados);
     if (!temRecebeu()) munModo = "emendas";
     pintarMunicipio();
     if (munModo === "recebeu") { await carregarRecebeu(d); if (munSel === d) pintarMunicipio(); }
@@ -746,6 +765,20 @@
   const munDoAno = () => (munDados ?? []).filter((l) => noAno(l) && doFiltroAlto(l));
   /** O total da cidade sem o filtro do alto (para "ver de todos"): a série geral do município. */
   const valorSemFiltro = (d) => d.s ? (iAno === ANOS.length ? d.s.reduce((a, b) => a + b, 0) : d.s[iAno]) : 0;
+  // O objeto é o de quem recebeu, nunca o de outro favorecido da mesma emenda: um texto, null (sem objeto informado)
+  // ou [[objeto ou null, R$ mil previstos], …] quando nenhum vale sozinho para o valor da linha (emendas_mapa.py).
+  const PLANOS_NA_LISTA = 3;
+  const objetoTexto = (o) => (Array.isArray(o)
+    ? o.map(([t, mil]) => `${t || "sem objeto informado"}${mil ? ` (previsto: ${brl(mil)})` : ""}`).join(" | ") : o ?? "");
+  const encurtar = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t);
+  function objetoHtml(o, num) {
+    if (!o) return `<div class="objeto vazio">Sem objeto informado</div>`;
+    if (!Array.isArray(o)) return `<div class="objeto">${escapar(o)}</div>`;
+    const resto = o.length - PLANOS_NA_LISTA;
+    return `<div class="objeto">${o.length === 1 ? "Só parte deste valor tem objeto informado:" : `${o.length} planos para este dinheiro, com o valor previsto:`}
+      <ul>${o.slice(0, PLANOS_NA_LISTA).map(([t, mil]) => `<li>${t ? escapar(encurtar(t, 160)) : "<i>sem objeto informado</i>"}${mil ? ` · <b>${brl(mil)}</b>` : ""}</li>`).join("")}</ul>
+      ${resto > 0 ? `<a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha desta emenda">e mais ${resto} ${resto === 1 ? "plano" : "planos"}</a>` : ""}</div>`;
+  }
   // "De fora" não é um tipo de emenda: é o recorte das que estão aqui pelo endereço de quem recebeu.
   const FORA = "__fora";
   const munFiltradas = () => munDoAno().filter((l) => {
@@ -753,7 +786,7 @@
     else if (munFiltro && l[2] !== munFiltro) return false;
     if (!munBusca) return true;
     const t = munBusca.toLowerCase();
-    return [l[0], l[1], l[6], l[7], l[8]].some((c) => c && String(c).toLowerCase().includes(t));
+    return [l[0], l[1], l[6], l[7], objetoTexto(l[8])].some((c) => c && String(c).toLowerCase().includes(t));
   });
   // Uma emenda de bancada de outro estado que aparece aqui é pagamento a quem tem endereço na
   // cidade: a obra é lá, o dinheiro passou por aqui. Quando o favorecido é a própria cidade
@@ -774,7 +807,7 @@
     if (munSel) {
       const d = munSel;
       el.textContent = brl(valorDe(d));
-      sub.textContent = `${d.n}, ${d.u} · ${munDados ? `${munDados.length} emendas · ` : ""}${rotuloAno()}`;
+      sub.textContent = `${d.n}, ${d.u} · ${munDados ? `${quantasEmendas(munDados)} emendas · ` : ""}${rotuloAno()}`;
       return;
     }
     el.textContent = brl(totalGeral.total);
@@ -811,6 +844,7 @@
         : `Só as emendas ${autorSel ? "de " : "do "}${quem}.<button type="button" data-filtro="todos">ver de todos os ${autorSel ? "autores" : "tipos"}</button>`;
       elMun.filtro.hidden = false;
     } else elMun.filtro.hidden = true;
+    const nTodas = quantasEmendas(todas);
     const saude = todas.filter((l) => l[7] === "Saúde").reduce((a, l) => a + l[5], 0);
     const somaLista = todas.reduce((a, l) => a + l[5], 0);
     const pop = popDe?.get(d.ibge);
@@ -821,7 +855,7 @@
     // O valor em destaque, e embaixo, miúdo, o que ajuda a ler: a fatia da saúde e o por habitante.
     const sub = [somaLista ? `${Math.round((100 * saude) / somaLista)}% para a saúde` : "", hab].filter(Boolean).join(" · ");
     elMun.resumo.innerHTML = munDados
-      ? `<b class="grande">${brl(total)}</b> em ${todas.length.toLocaleString("pt-BR")} emendas · ${rotuloAno()}`
+      ? `<b class="grande">${brl(total)}</b> em ${nTodas.toLocaleString("pt-BR")} ${nTodas === 1 ? "emenda" : "emendas"} · ${rotuloAno()}`
         + (sub ? `<span class="sub">${sub}</span>` : "")
       : `Carregando as emendas…`;
     // Com emendas de fora na lista, uma linha explica antes que a pessoa estranhe o mapa.
@@ -844,22 +878,22 @@
       b.setAttribute("aria-pressed", String(b.dataset.modo === (recebeu ? "recebeu" : "emendas")));
       b.innerHTML = b.dataset.modo === "recebeu"
         ? `Quem recebeu <small>· ${(munForn?.n ?? 0).toLocaleString("pt-BR")}</small>`
-        : `Emendas <small>· ${todas.length.toLocaleString("pt-BR")}</small>`;
+        : `Emendas <small>· ${nTodas.toLocaleString("pt-BR")}</small>`;
     }
     elMun.busca.placeholder = recebeu ? "Buscar empresa, CNPJ ou deputado" : "Buscar por autor, favorecido ou objeto — por exemplo, “UPA”";
-    document.querySelector("#mun .cab-lista span").textContent = recebeu ? "Quem recebeu, do maior para o menor" : "Emendas, da maior para a menor";
+    document.querySelector("#mun .cab-lista span").textContent = recebeu ? "Quem recebeu, do maior para o menor" : "Emendas e quem recebeu";
     if (recebeu) {
       elMun.chips.hidden = true; elMun.fora.hidden = true; elMun.filtro.hidden = true;
       pintarRecebeu(d);
       return;
     }
     // chips por tipo, com as contagens
-    const porTipo = d3.rollup(todas, (v) => v.length, (l) => l[2]);
+    const porTipo = d3.rollup(todas, quantasEmendas, (l) => l[2]);
     const ordem = ["Individual", "Comissão", "Bancada", "Relator", "Pix"].filter((t) => porTipo.has(t));
     // com um tipo só, "Todas" e ele seriam a mesma lista: não há o que escolher
     elMun.chips.hidden = ordem.length < 2 && !fora.length;
-    elMun.chips.innerHTML = [["", `Todas · ${todas.length}`], ...ordem.map((t) => [t, `${t} · ${porTipo.get(t)}`]),
-      ...(fora.length ? [[FORA, `De fora · ${fora.length}`]] : [])]
+    elMun.chips.innerHTML = [["", `Todas · ${nTodas}`], ...ordem.map((t) => [t, `${t} · ${porTipo.get(t)}`]),
+      ...(fora.length ? [[FORA, `De fora · ${quantasEmendas(fora)}`]] : [])]
       .map(([t, r]) => `<button type="button" data-t="${t}" aria-pressed="${t === munFiltro}">${r}</button>`).join("");
     const f = munFiltradas();
     elMun.conta.textContent = munDados ? `${Math.min(munLimite, f.length)} de ${f.length}` : "";
@@ -876,7 +910,7 @@
           <div class="meta">${tipo} · ${a0 === a1 ? a0 : `${a0}–${a1}`}${num && num !== "Sem informação"
             ? ` · <a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha desta emenda: todos os pagamentos, para quem e onde">nº ${escapar(num)} →</a> <a class="externo" href="https://portaldatransparencia.gov.br/emendas/detalhe?codigoEmenda=${encodeURIComponent(num)}&amp;ano=${escapar(String(num).slice(0, 4))}" target="_blank" rel="noopener" title="No Portal da Transparência">Portal ↗</a>`
             : " · sem número"}</div>
-          <div class="objeto${obj ? "" : " vazio"}">${obj ? escapar(obj) : "Sem objeto informado"}</div>
+          ${objetoHtml(obj, num)}
           <div class="para">para <b>${escapar(fav ?? "—")}</b> · ${escapar(area ?? "—")}</div>
           ${linhaPagou(l, d)}
           ${ufFora ? `<div class="de-fora">Emenda da bancada de ${ufFora}: a obra é lá, aqui está quem recebeu</div>` : ""}
@@ -911,7 +945,7 @@
     if (!munSel || !munDados) return;
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const txt = ["emenda;autor;tipo;ano_inicio;ano_fim;valor_reais;favorecido;area;objeto",
-      ...munFiltradas().map((l) => [l[0], l[1], l[2], l[3], l[4], l[5] * 1000, l[6], l[7], l[8]].map(esc).join(";"))].join("\n");
+      ...munFiltradas().map((l) => [l[0], l[1], l[2], l[3], l[4], l[5] * 1000, l[6], l[7], objetoTexto(l[8])].map(esc).join(";"))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], { type: "text/csv;charset=utf-8" }));
     a.download = `emendas-${munSel.ibge}-${munSel.n.normalize("NFD").replace(/[^\w]+/g, "-").toLowerCase()}.csv`;

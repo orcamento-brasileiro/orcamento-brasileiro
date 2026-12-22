@@ -21,7 +21,8 @@ name: Explorador e mapa das emendas
 # O zip bruto da CGU já vai para o bucket todo dia pela publicação (brutos/cgu/emendas/); aqui não é enviado de novo.
 # Nada é apagado no bucket.
 #
-# Se nada mudou na CGU, as versões saem iguais às do ar: nada é enviado e nenhum pull request é aberto.
+# Se nada mudou na CGU, as versões saem iguais às do ar: nada é enviado e nenhum pull request é aberto. A versão do mapa
+# também muda com o FORMATO dos arquivos dele (emendas_mapa.py): uma correção no mapa sai mesmo com a CGU parada.
 #
 # Quando roda: toda terça de madrugada (a CGU atualiza o arquivo ao longo da semana).
 on:
@@ -78,12 +79,13 @@ jobs:
         run: |
           fichas=$(jq -r '.fichas | split("/") | last' pipeline/referencia/emendas-explorador-resumo.json)
           echo "fichas=$fichas" >> "$GITHUB_OUTPUT"
-          if [ "$fichas" = "$FICHAS_ANTES" ]; then
+          mapa=$(uv run --project pipeline emendas-mapa --versao)
+          if [ "$fichas" = "$FICHAS_ANTES" ] && [ "$mapa" = "$MAPA_ANTES" ]; then
             echo "mudou=nao" >> "$GITHUB_OUTPUT"
-            echo "::notice::A CGU não mudou desde a última carga (versão $fichas): nada a enviar."
+            echo "::notice::Nem a CGU nem o formato do mapa mudaram desde a última carga (versões $fichas e $mapa): nada a enviar."
           else
             echo "mudou=sim" >> "$GITHUB_OUTPUT"
-            echo "::notice::Versão nova: $FICHAS_ANTES → $fichas"
+            echo "::notice::Versão nova: fichas $FICHAS_ANTES → $fichas · mapa $MAPA_ANTES → $mapa"
           fi
 
       # As fotos da versão no ar, para não pedir de novo à Câmara e ao Senado as ~1.300 que já temos.

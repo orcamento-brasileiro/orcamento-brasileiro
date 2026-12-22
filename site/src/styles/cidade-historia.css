@@ -18,9 +18,6 @@
 .ch-abre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; align-items: end; padding: 44px 0 40px; }
 .ch-abre h2 { font-size: 46px; line-height: 1.1; margin-bottom: 16px; }
 .ch-abre .ch-miudo { margin-top: 10px; }
-.ch-atencao { padding: 28px 0 44px; border-top: 1px solid var(--areia); }
-.ch .ch-atencao h2 { margin-bottom: 20px; font: 600 18px/1.35 var(--sans); letter-spacing: 0; }
-.ch .ch-atencao h3 { margin-bottom: 6px; font: 700 23px/1.25 var(--serifa); letter-spacing: -0.015em; }
 .ch-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .ch-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
 .ch h3.sans { margin-bottom: 8px; }
@@ -71,11 +68,6 @@
 .ch-serie .anos .dest i { background: #b45309; }
 .ch-serie .anos small { height: 20px; font-size: 14px; }
 
-.ch-sobra { margin-bottom: 24px; }
-.ch-sobra > div { display: flex; gap: 3px; height: 56px; }
-.ch-sobra span { display: flex; align-items: center; min-width: 0; padding: 0 16px; background: var(--verde); color: #fff; font-weight: 600; }
-.ch-sobra i { min-width: 3px; background: var(--marca-texto); }
-.ch-sobra p { margin-top: 6px; text-align: right; font-weight: 600; }
 .ch-lista li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--areia-clara); }
 .ch-lista b { font-weight: 600; }
 .ch-lista small { display: block; }

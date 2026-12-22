@@ -1,7 +1,8 @@
 ---
 /**
- * TESTE (22/12/2026): a página de uma cidade contada como o caminho do dinheiro, sem abas: quanto gasta, de onde vem,
- * para onde vai, o que cada área entrega, se sobrou, quem recebe e, no fim, um gráfico que leva aos detalhes.
+ * TESTE (22/12/2026): a página de uma cidade contada como o caminho do dinheiro, sem abas: o imposto que saiu e voltou,
+ * quanto entrou, saiu e sobrou na prefeitura, de onde vem,
+ * para onde vai, o que cada área entrega, quem manda e quem recebe e, no fim, um gráfico que leva aos detalhes.
  * Os números e as frases vêm de lib/cidade-historia.ts. Não substitui a página atual (PaginaCidadeSimples.astro).
  */
 import Base from "../../layouts/Base.astro";
@@ -12,17 +13,21 @@ import BlocoMapa from "./teste/BlocoMapa.astro";
 import Lista from "./teste/Lista.astro";
 import Medida from "./teste/Medida.astro";
 import Seta from "./teste/Seta.astro";
+import Tres from "./teste/Tres.astro";
+import ImpostoTeste from "./teste/ImpostoTeste.astro";
+import Barras from "./teste/Barras.astro";
 import Ver from "./teste/Ver.astro";
 import { caminhoCidade, caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, type Cidade } from "../../lib/cidades";
 import { cidadeHistoria, colar, reais, type Fatia } from "../../lib/cidade-historia";
-import { moedaExtenso } from "../../lib/formato";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { parecidasDe } from "../../lib/indice-parecidas";
 import "../../styles/cidade-historia.css";
+import "../../styles/cidade-detalhes.css";
 
 interface Props { c: Cidade }
 const { c } = Astro.props;
 const nomeUf = NOMES_UF[c.uf] ?? c.uf;
-const detalhes = `${caminhoCidade(c)}/detalhes/`;
+const detalhes = `/teste-cidade${caminhoCidade(c).replace(/^\/cidades/, "")}/detalhes/`;
 const rotulo = c.faixa !== undefined ? docCidades!.faixas[c.faixa]?.replace(/habitantes$/, "moradores") : undefined;
 const comparadas = rotulo ? `cidades ${/^(até|mais)\s/i.test(rotulo) ? "com " : ""}${rotulo}` : null;
 const quantas = parecidasDe(c)?.length ?? 0;
@@ -35,7 +40,11 @@ const ancora: Record<string, string> = { "10": "#saude", "12": "#educacao", "15"
 const linkDe = (cod: string) => { const id = ancora[cod]; return id && h.historias.some((x) => `#${x.id}` === id) ? id : cod === "outras" ? null : "#outras-contas"; };
 const se = h.areas.filter((x) => x.cod === "10" || x.cod === "12").reduce((t, x) => t + x.n, 0);
 const k = h.contas;
-const gastou = k ? Math.round((100 * k.despesa) / k.receita) : 0;
+// "R$ 3 bi" e "R$ 3 bi" com R$ 43 mi de diferença não fecham na cabeça de ninguém: aí a conta ganha duas casas.
+const iguais = !!k && moedaCurta(k.receita) === moedaCurta(k.despesa);
+const curta = (v: number) => (iguais && v >= 1e6 && v === Math.max(v, Math.min(k!.receita, k!.despesa))
+  ? `R$ ${(v / (v >= 1e9 ? 1e9 : 1e6)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${v >= 1e9 ? "bi" : "mi"}` : moedaCurta(v).replace(",0 ", " "));
+const cem = k ? (100 * Math.abs(k.saldo)) / k.receita : 0, porCem = cem < 0.5 ? "menos de R$ 1" : reais(cem);
 
 const partes = (t: string) => colar(t);
 ---
@@ -54,31 +63,21 @@ const partes = (t: string) => colar(t);
     </header>
     <VideoCidade ibge={c.ibge} nome={c.nome} fixo />
 
-    {h.total > 0 ? (
-      <section class="ch-abre">
-        <div>
-          <h2>A prefeitura gasta {reais(h.porMes)} por mês para cada morador</h2>
-          <p>
-            {h.comparacao && <>{h.comparacao === "quase o mesmo" ? <>É <strong>quase o mesmo</strong> que nas cidades do mesmo tamanho.</> : <>É <strong>{h.comparacao}</strong> {/vezes/.test(h.comparacao) ? "o gasto das" : /dobro/.test(h.comparacao) ? "do gasto das" : "que nas"} cidades do mesmo tamanho.</>}{" "}</>}
-            Em {c.ano}, foram <Fragment set:html={partes(moedaExtenso(h.total))} /> no total.
-          </p>
-        </div>
-        {h.porMesPar && (
-          <div>
-            <div class="ch-comp aqui"><span>{c.nome}</span><i><b style={`width:${pct(h.porMes, Math.max(h.porMes, h.porMesPar))}`} /></i><strong>{reais(h.porMes)}</strong></div>
-            <div class="ch-comp"><span>Parecidas</span><i><b style={`width:${pct(h.porMesPar, Math.max(h.porMes, h.porMesPar))}`} /></i><strong>{reais(h.porMesPar)}</strong></div>
-            <p class="ch-miudo"><strong>Parecidas</strong> são as {quantas.toLocaleString("pt-BR")} {comparadas}. O número é o da cidade do meio: metade gasta mais, metade gasta menos.</p>
-          </div>
-        )}
-      </section>
-    ) : <p class="ch-aviso">A prefeitura não entregou ao Tesouro as contas de nenhum ano recente.</p>}
+    {s.imposto && <ImpostoTeste imposto={s.imposto} nome={c.nome} uf={c.uf} ver={`${detalhes}#saiu-voltou`} />}
 
-    {h.destaques.length > 0 && (
-      <section class="ch-atencao">
-        <h2>O que chama atenção em {c.nome}</h2>
-        <div class="ch-tres">{h.destaques.map((d) => <div><h3>{d.titulo}</h3><p set:html={partes(d.texto)} /></div>)}</div>
+    {k ? (
+      <section class="ch-topo" id="prefeitura">
+        <h2>Quanto entrou, saiu e {k.saldo >= 0 ? "sobrou" : "faltou"} na prefeitura?</h2>
+        <p>Aqui é só o dinheiro que passou pela prefeitura em {k.ano}: os impostos dela e o que ela recebeu do estado e da União.</p>
+        <Tres itens={[
+          { nome: "Entrou", valor: curta(k.receita), sub: `${reais(k.receita / c.pop / 12)} por mês para cada morador`, v: k.receita, cor: "tinta" },
+          { nome: "Saiu", valor: curta(k.despesa), sub: `${reais(k.despesa / c.pop / 12)} por mês para cada morador${h.porMesPar ? `; nas cidades parecidas, ${reais(h.porMesPar)}` : ""}`, v: k.despesa, cor: "verde" },
+          { nome: k.saldo >= 0 ? "Sobrou" : "Faltou", valor: curta(Math.abs(k.saldo)), sub: k.saldo >= 0 ? `${porCem} de cada ${reais(100)} que entraram` : `${porCem} para cada ${reais(100)} que entraram. A prefeitura usou dinheiro guardado ou deixou contas para o ano seguinte`, v: Math.abs(k.saldo), cor: k.saldo >= 0 ? "amarelo" : "laranja" },
+        ]} />
+        {h.porMesPar && <p class="ch-miudo"><strong>Cidades parecidas</strong> são as {quantas.toLocaleString("pt-BR")} {comparadas}. O número delas é o da cidade do meio: metade gasta mais, metade gasta menos.</p>}
+        {h.ver.contas && <Ver {...h.ver.contas} />}
       </section>
-    )}
+    ) : h.total <= 0 && <p class="ch-aviso">A prefeitura não entregou ao Tesouro as contas de nenhum ano recente.</p>}
 
     {h.origem.length > 0 && (
       <section class="ch-parte" id="de-onde">
@@ -161,29 +160,27 @@ const partes = (t: string) => colar(t);
       </section>
     )}
 
-    {(k || s.contas) && (
-      <section class="ch-parte" id="sobrou">
+    {h.emendas && (
+      <section class="ch-parte" id="emendas">
         <div class="ch-lado">
-          <h2>Sobrou dinheiro?</h2>
-          {k ? (k.saldo >= 0
-            ? <p><strong>Sobrou.</strong> De cada {reais(100)} que entraram em {k.ano}, a prefeitura gastou {reais(gastou)}. A sobra foi de <Fragment set:html={partes(moedaExtenso(k.saldo))} />.</p>
-            : <p><strong>Não.</strong> Para cada {reais(100)} que entraram em {k.ano}, a prefeitura gastou {reais(gastou)}. Usou dinheiro guardado ou deixou contas para o ano seguinte.</p>)
-            : <p set:html={partes(s.contas!.resposta)} />}
+          <h2>Quanto deputados e senadores mandam?</h2>
+          <p>Cada deputado e senador escolhe para onde vai uma parte do dinheiro federal. São as <strong>emendas parlamentares</strong>.</p>
+          <p>Em {h.emendas.ano}, {c.nome} recebeu <strong set:html={partes(moedaExtenso(h.emendas.total))} />. {h.emendas.comparacao}</p>
+          {h.emendas.mediana && (
+            <div>
+              <p class="ch-rotulo">Emendas por morador no ano</p>
+              <div class="ch-comp aqui"><span>{c.nome}</span><i><b style={`width:${pct(h.emendas.porHab, Math.max(h.emendas.porHab, h.emendas.mediana))}`} /></i><strong>{reais(h.emendas.porHab)}</strong></div>
+              <div class="ch-comp"><span>Parecidas</span><i><b style={`width:${pct(h.emendas.mediana, Math.max(h.emendas.porHab, h.emendas.mediana))}`} /></i><strong>{reais(h.emendas.mediana)}</strong></div>
+            </div>
+          )}
         </div>
         <div>
-          {k && k.saldo >= 0 && gastou < 100 && (
-            <div class="ch-sobra"><div><span style={`flex:${gastou}`}>Gastou {reais(gastou)}</span><i style={`flex:${100 - gastou}`}></i></div><p>{gastou === 99 ? "Sobrou" : "Sobraram"} {reais(100 - gastou)}</p></div>
-          )}
-          {s.contas?.itens && <Lista itens={s.contas.itens} />}
-          {h.ver.contas && <Ver {...h.ver.contas} />}
+          <div class="ch-dois">
+            <div><h3>Quem mais mandou</h3><Barras itens={h.emendas.autores} /></div>
+            <div><h3>Para que serve</h3><Barras itens={h.emendas.areas} /></div>
+          </div>
+          <Ver {...h.emendas.ver} />
         </div>
-      </section>
-    )}
-
-    {s.lei && (
-      <section class="ch-parte" id="lei">
-        <div class="ch-lado"><h2>A prefeitura segue a lei?</h2><p set:html={partes(s.lei.resposta.replace(/ Fica com .* na nota do Orçamento Brasileiro\./, ""))} /></div>
-        <div><Lista itens={s.lei.itens ?? []} />{h.ver.lei && <Ver {...h.ver.lei} />}</div>
       </section>
     )}
 
@@ -212,6 +209,13 @@ const partes = (t: string) => colar(t);
           <Lista itens={h.naoEDela} />
           {h.ver.fora && <Ver {...h.ver.fora} />}
         </div>
+      </section>
+    )}
+
+    {h.destaques.length > 0 && (
+      <section class="ch-solta" id="atencao">
+        <h2>O que chama atenção em {c.nome}</h2>
+        <div class="ch-tres">{h.destaques.map((d) => <div><h3>{d.titulo}</h3><p set:html={partes(d.texto)} /></div>)}</div>
       </section>
     )}
 

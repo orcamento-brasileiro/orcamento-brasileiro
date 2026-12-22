@@ -1,0 +1,25 @@
+---
+/** O imposto que saiu da cidade e o que voltou, por morador (a conta é de lib/resumo-cidade.ts). Só no topo da página da cidade. */
+import type { ImpostoVolta } from "../../../lib/resumo-cidade";
+import { reais } from "../../../lib/cidade-historia";
+import Tres from "./Tres.astro";
+import Ver from "./Ver.astro";
+interface Props { imposto: ImpostoVolta; nome: string; uf: string; ver: string }
+const { imposto: i, nome, uf, ver } = Astro.props;
+const menos = i.saldo < 0;
+---
+
+<section class="ch-topo dt" id="imposto">
+  <h2>Quanto {nome} paga de imposto, e quanto volta?</h2>
+  <p>Tudo o que moradores e empresas daqui pagaram em {i.ano}, dividido por morador.</p>
+  <Tres itens={[
+    { nome: "Pagou", valor: reais(i.pagou), sub: "à União, ao estado e à prefeitura", v: i.pagou, cor: "tinta" },
+    { nome: "Voltou, pelo menos", valor: reais(i.voltou), sub: "em serviços da prefeitura, aposentadorias e benefícios", v: i.voltou, cor: "verde" },
+    { nome: menos ? "Diferença" : "Voltou a mais", valor: reais(Math.abs(i.saldo)), sub: menos ? "saiu mais do que voltou, pelo que dá para medir" : "chegou mais do que saiu", v: Math.abs(i.saldo), cor: menos ? "laranja" : "amarelo" },
+  ]} />
+  <p class="ch-miudo">{i.estadoPublica ? "A conta não tem o que o governo do estado gasta aqui." : `O número real do que volta é maior: ${uf === "SP" ? "o governo de São Paulo" : "o governo do estado"} não publica quanto gasta em cada cidade.`}</p>
+  <details class="metodo"><summary><span>Como lemos este número</span></summary><div class="metodo-corpo">
+    <p>Pagou: os impostos federais recolhidos aqui ({reais(i.uniao)} por morador), o ICMS ({reais(i.icms.porMorador)}{i.icms.oficial ? ", da Secretaria da Fazenda" : ", estimado pela parte que a prefeitura recebe"}) e o ISS e o IPTU ({reais(i.prefeitura)}). O imposto é contado onde a empresa recolhe. IPVA, ITBI e taxas ficaram de fora. Voltou: tudo o que a prefeitura gastou (que já inclui o que recebeu da União e do estado) e o que a União paga direto às pessoas e às entidades daqui.</p>
+  </div></details>
+  <Ver texto="E só do imposto federal, quanto volta?" href={ver} />
+</section>

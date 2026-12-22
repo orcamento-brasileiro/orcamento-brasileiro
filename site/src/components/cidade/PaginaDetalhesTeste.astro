@@ -1,0 +1,259 @@
+---
+/**
+ * TESTE (22/12/2026): a página de detalhes de uma cidade no desenho novo. Cada assunto (Saúde, Educação, As contas…) abre sozinho,
+ * como se fosse uma página: a pergunta e a resposta à esquerda, os números à direita, e no fim o gráfico dos R$ 100 com os outros.
+ * É um arquivo só por cidade (a Cloudflare aceita 20 mil arquivos): o endereço diz qual assunto abrir (#assunto-saude) e o
+ * navegador esconde os outros. Sem JavaScript, aparecem todos. Os números vêm dos mesmos componentes da página atual.
+ */
+import Base from "../../layouts/Base.astro";
+import AnoEmAndamento from "../gasto/AnoEmAndamento.astro";
+import CapagNota from "../gasto/CapagNota.astro";
+import DividaEstado from "../gasto/DividaEstado.astro";
+import PessoalResultado from "../gasto/PessoalResultado.astro";
+import PrevidenciaServidores from "../gasto/PrevidenciaServidores.astro";
+import GastoEstadualAqui from "../gasto/GastoEstadualAqui.astro";
+import GastoFederalAqui from "../gasto/GastoFederalAqui.astro";
+import SaiuVoltou from "../gasto/SaiuVoltou.astro";
+import DividaAtivaCidade from "../gasto/DividaAtivaCidade.astro";
+import BndesCidade from "../gasto/BndesCidade.astro";
+import SupersalariosCidade from "../gasto/SupersalariosCidade.astro";
+import EducacaoResultado from "../gasto/EducacaoResultado.astro";
+import SaudeResultado from "../gasto/SaudeResultado.astro";
+import SaneamentoResultado from "../gasto/SaneamentoResultado.astro";
+import SegurancaEstado from "../gasto/SegurancaEstado.astro";
+import IrMoradores from "../gasto/IrMoradores.astro";
+import EmendasResultado from "../gasto/EmendasResultado.astro";
+import EmendasFornecedores from "../gasto/EmendasFornecedores.astro";
+import EmendasEstaduaisCidade from "../gasto/EmendasEstaduaisCidade.astro";
+import ContratosResultado from "../gasto/ContratosResultado.astro";
+import PrecosRemedios from "../gasto/PrecosRemedios.astro";
+import PagamentosCidade from "../gasto/PagamentosCidade.astro";
+import SemLicitacaoCidade from "../gasto/SemLicitacaoCidade.astro";
+import OrigemDoDinheiroCidade from "../gasto/OrigemDoDinheiroCidade.astro";
+import EscolasCidade from "../gasto/EscolasCidade.astro";
+import SaudeUnidades from "../gasto/SaudeUnidades.astro";
+import SaudeInternacoes from "../gasto/SaudeInternacoes.astro";
+import SalarioEleitos from "../gasto/SalarioEleitos.astro";
+import TransparenciaCidade from "../gasto/TransparenciaCidade.astro";
+import GestaoCidade from "../gasto/GestaoCidade.astro";
+import QuadroPessoalCidade from "../gasto/QuadroPessoalCidade.astro";
+import DestinoDinheiro from "../gasto/DestinoDinheiro.astro";
+import ObrasParadasCidade from "../obras/ObrasParadasCidade.astro";
+import IndiceCidade from "../gasto/IndiceCidade.astro";
+import BuscaNomes from "../BuscaNomes.astro";
+import BlocoMapa from "./teste/BlocoMapa.astro";
+import Detalhe from "./teste/Detalhe.astro";
+import IndicadorDetalhe from "./teste/IndicadorDetalhe.astro";
+import Seta from "./teste/Seta.astro";
+import { parcialDe } from "../../lib/contas";
+import { tetoDoMunicipio } from "../../lib/supersalarios";
+import { caminhoEstado, docCidades, NOMES_UF, type Cidade } from "../../lib/cidades";
+import { cidadeHistoria, reais } from "../../lib/cidade-historia";
+import { fichaDe, pacoteDe } from "../../lib/ficha";
+import { emendasPorAno } from "../../lib/indicadores";
+import { areasCartaoHtml, destaquesHtml, inssCartaoHtml, naturezaCartaoHtml, receitasCartaoHtml, type Contexto } from "../../lib/ficha-html";
+import { ehTema, PERGUNTAS } from "../../lib/cartoes-indicadores";
+import "../../styles/ficha.css";
+import "../../styles/cartoes.css";
+import "../../styles/cidade-historia.css";
+import "../../styles/cidade-detalhes.css";
+
+interface Props { c: Cidade; base: string }
+const { c, base } = Astro.props;
+const ehDF = false, temDados = c.ano !== null && !!c.total, nomeUf = NOMES_UF[c.uf] ?? c.uf;
+const quem = `a prefeitura de ${c.nome}`, pref = "a prefeitura", onde = `em ${c.nome}`;
+const rotulo = c.faixa !== undefined ? docCidades!.faixas[c.faixa].replace(/habitantes$/, "moradores") : null;
+const faixa = rotulo && /^(até|mais)\s/i.test(rotulo) ? `com ${rotulo.replace(/^\S+/, (p) => p.toLowerCase())}` : rotulo;
+const comparadas = faixa ? `cidades ${faixa}` : null, parecidas = faixa ? "das cidades parecidas" : null;
+const detalhes = `${base}detalhes/`;
+const h = await cidadeHistoria(c, comparadas, detalhes);
+const ficha = temDados ? await fichaDe(c, "mun", c.ano!) : null, pacote = temDados ? await pacoteDe("mun", c.ano!) : null;
+const destaques = [{ cod: "10", titulo: "Saúde" }, { cod: "12", titulo: "Educação" }];
+const ctx: Contexto | null = ficha && pacote ? { ano: c.ano!, esfera: "mun", ibge: c.ibge, nome: c.nome, uf: c.uf, quem, onde, destaques, emendas: emendasPorAno(c), ficha, pacote } : null;
+const dentroDe = (cod: string, titulo: string) => destaquesHtml({ ...ctx!, destaques: [{ cod, titulo }] });
+const parcial = temDados ? await parcialDe(c, "mun") : null;
+
+// Cada assunto é uma pergunta (o cartão mostra a pergunta e a resposta, escrita pelo componente).
+const P: Record<string, string> = {
+  // A cidade (os cartões dos indicadores do IBDM, "vida-longa", "creche"…, vêm de lib/cartoes-indicadores.ts)
+  ...PERGUNTAS,
+  "ibdm": "Que nota a cidade tira no IBDM?",
+  "imposto": "Quanto se paga de imposto aqui, e quanto volta?",
+  "areas-seis": "Em que a prefeitura gasta o dinheiro?",
+  "educacao": "As escolas da prefeitura ensinam bem?",
+  "escolas": "As escolas da prefeitura",
+  "saude": "Quantos bebês morrem antes de completar 1 ano?",
+  "internacoes": "Quando um morador fica doente, para onde ele vai?",
+  "postos": "Quantos postos e hospitais há na cidade?",
+  "seguranca": "A cidade é violenta?",
+  "saneamento": "Quem tem água e esgoto?",
+  "saiu-voltou": "Do imposto federal, quanto volta?",
+  "beneficios": "Quanto o INSS paga aos moradores?",
+  "ir": "Quanto os moradores pagam de imposto de renda?",
+  "federal-aqui": "Quanto o governo federal gasta aqui?",
+  "estado-aqui": "Quanto o governo do estado gasta aqui?",
+  "obras-paradas": "Tem obra federal parada?",
+  "divida-ativa": "Quanto as empresas daqui devem à União?",
+  "bndes": "Quanto o BNDES emprestou aqui?",
+  // A prefeitura
+  "gestao": "A prefeitura cuida bem do dinheiro e cumpre o que a lei manda?",
+  "areas": "Para onde vai o dinheiro?",
+  "dentro": "Em que se gasta dentro da saúde e da educação?",
+  "com-o-que": `Com o que ${pref} gasta?`,
+  "destino-educacao": "Para quem vai o dinheiro da educação?",
+  "destino-saude": "Para quem vai o dinheiro da saúde?",
+  "origem": "Com que dinheiro a prefeitura pagou as contas?",
+  "emendas": "Quanto chega em emendas parlamentares?",
+  "emendas-pagou": ehDF ? "O governo do DF pagou a quem com o dinheiro das emendas?" : "A prefeitura pagou a quem com o dinheiro das emendas?",
+  "emendas-estaduais": ehDF ? "Quanto chega dos deputados distritais?" : "Quanto chega dos deputados estaduais?",
+  "receitas": "Sobrou ou faltou dinheiro?",
+  "divida": "A prefeitura deve muito?",
+  "capag": "Que nota o Tesouro deu?",
+  "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
+  // Nas cidades com a folha da prefeitura (por enquanto, as da Paraíba), o assunto começa por quem ganha mais que o prefeito.
+  "teto-fpm": tetoDoMunicipio(c.ibge) ? "Quem ganha mais que o prefeito?" : "Quanto a prefeitura deixa de receber com os salários acima do teto?",
+  "pessoal": "Quanto a prefeitura gasta com pessoal?",
+  "quadro": "Quem trabalha na prefeitura?",
+  "previdencia": "Quem paga a aposentadoria dos servidores?",
+  "salarios": "Quanto ganham o prefeito e os vereadores?",
+  "transparencia": "O portal mostra quanto ganham os políticos?",
+  "pagamentos": "Para quem a prefeitura pagou?",
+  "sem-licitacao": "Quanto a prefeitura pagou sem licitação?",
+  "precos": "A prefeitura paga caro pelos remédios?",
+  "contratos": "Quantos contratos a prefeitura assinou?",
+};
+
+
+const gasto = (id: string) => {
+  const x = h.historias.find((y) => y.id === id);
+  return x?.aqui ? `A prefeitura gastou ${reais(x.aqui)} por morador em ${c.ano}. ${/a mais|a menos/.test(x.diferenca) && x.par ? `São ${x.diferenca.replace(" por morador", "")} que nas cidades parecidas.` : x.diferenca ? `É ${x.diferenca.replace(/^./, (l) => l.toLowerCase())}.`.replace("vezes o das", "vezes o gasto das") : ""}` : "";
+};
+// Os assuntos, na ordem da página principal: [id, título, a linha de baixo, as perguntas].
+const ASSUNTOS: [string, string, string, string[]][] = [
+  ["saude", `Saúde em ${c.nome}`, gasto("saude"), ["dentro-saude", "vida-longa", "saude", "vacinas", "pre-natal", "parto-longe", "evitaveis", "internacoes", "postos", "destino-saude"]],
+  ["educacao", `Educação em ${c.nome}`, gasto("educacao"), ["dentro-educacao", "educacao", "escolas", "creche", "serie-certa", "faculdade", "destino-educacao"]],
+  ["ruas", "Ruas, casas e água", "Como é a rua e a casa de quem mora aqui, a água, o esgoto e o caminho até o trabalho.", ["rua", "saneamento", "casa", "internet", "trajeto", "cultura", "ambiente"]],
+  ["areas", "Todas as áreas do gasto", "Quanto vai para cada área, e quanto é salário, serviço e obra.", ["areas", "com-o-que"]],
+  ["contas", "As contas e a dívida", "Quanto entrou, quanto sobrou e quanto a prefeitura deve.", ["receitas", "divida", "capag", "ano-atual", "origem", "teto-fpm"]],
+  ["servidores", "Servidores, aposentados e eleitos", "Quanto custam os salários e as aposentadorias, e quanto ganha cada eleito.", ["pessoal", "quadro", "previdencia", "salarios", "transparencia"]],
+  ["emendas", "Emendas parlamentares", "O dinheiro que deputados e senadores mandam para cá, quem manda e quem recebe.", ["emendas", "emendas-pagou", "emendas-estaduais"]],
+  ["compras", "Compras e pagamentos", "Para quem a prefeitura paga, como compra e se paga caro.", ["pagamentos", "sem-licitacao", "precos", "contratos"]],
+  ["lei", "A prefeitura segue a lei?", "As contas, as regras da lei e o que o portal mostra.", ["gestao"]],
+  ["imposto-e-uniao", "O governo federal na cidade", "O imposto federal, os benefícios do INSS e o que a União faz na cidade.", ["saiu-voltou", "ir", "beneficios", "federal-aqui", "estado-aqui", "obras-paradas"]],
+  ["seguranca-e-transito", "Segurança e trânsito", "Os homicídios e as mortes no trânsito. A polícia é do governo do estado.", ["seguranca", "transito"]],
+  ["trabalho", "Trabalho, renda e empresas", "Quem tem emprego, quem vive com pouco e as empresas que devem à União.", ["emprego", "pobreza", "divida-ativa", "bndes"]],
+  ["nota-da-cidade", "A nota da cidade", "O IBDM, o índice que o Orçamento Brasileiro calcula para todas as cidades.", ["ibdm"]],
+];
+---
+
+<Base title={`${c.nome} em detalhes, página de teste · Orçamento Brasileiro`} description={`Teste da página de detalhes de ${c.nome}.`}>
+  <div class="wrap ch dts" id="detalhes" data-cidade={c.nome}>
+    <nav aria-label="Caminho" class="ch-caminho">
+      <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><a href={base}>{c.nome}</a><span aria-hidden="true">/</span><span data-onde>Detalhes</span>
+    </nav>
+    <p class="dt-voltar"><a href={base}>← Voltar para {c.nome}</a></p>
+    <header class="dt-cabeca" data-indice><h1>{c.nome} em detalhes</h1><p>Escolha um pedaço dos {reais(100)} ou um assunto da lista.</p></header>
+
+    {ASSUNTOS.map(([a, titulo, texto, ids]) => (
+      <article class="dt-assunto" id={`assunto-${a}`} data-assunto={titulo}>
+        <header class="dt-cabeca"><h2>{titulo}</h2>{texto && <p>{texto}</p>}</header>
+          {ids.map((id) => (
+            <>
+              {id === "dentro-saude" && ctx && <Detalhe id="dentro-saude" pergunta="Em que a prefeitura gasta na saúde?" nome={c.nome}><Fragment set:html={dentroDe("10", "Saúde")} /></Detalhe>}
+              {id === "dentro-educacao" && ctx && <Detalhe id="dentro-educacao" pergunta="Em que a prefeitura gasta na educação?" nome={c.nome}><Fragment set:html={dentroDe("12", "Educação")} /></Detalhe>}
+              {id === "ibdm" && <Detalhe id="ibdm" pergunta={P["ibdm"]} nome={c.nome}><IndiceCidade cidade={c} faixa={faixa} /></Detalhe>}
+              {ehTema(id) && <IndicadorDetalhe cidade={c} tema={id} pergunta={P[id]} comparadas={comparadas} />}
+              {id === "educacao" && temDados && !ehDF && <Detalhe id="educacao" pergunta={P["educacao"]} nome={c.nome}><EducacaoResultado cidade={c} faixa={faixa} cartao /></Detalhe>}
+              {id === "escolas" && temDados && !ehDF && <Detalhe id="escolas" lista pergunta={P["escolas"]} nome={c.nome}><EscolasCidade cidade={c} quem={quem} cartao /></Detalhe>}
+              {id === "saude" && temDados && !ehDF && <Detalhe id="saude" pergunta={P["saude"]} nome={c.nome}><SaudeResultado ente={c} esfera="mun" quem={quem} grupo={parecidas} onde={onde} cartao /></Detalhe>}
+              {id === "internacoes" && temDados && !ehDF && <Detalhe id="internacoes" pergunta={P["internacoes"]} nome={c.nome}><SaudeInternacoes cidade={c} cartao /></Detalhe>}
+              {id === "postos" && temDados && !ehDF && <Detalhe id="postos" pergunta={P["postos"]} nome={c.nome}><SaudeUnidades cidade={c} quem={quem} cartao /></Detalhe>}
+              {id === "seguranca" && temDados && !ehDF && <Detalhe id="seguranca" pergunta={P["seguranca"]} nome={c.nome}><SegurancaEstado estado={c} esfera="mun" quem={quem} onde={onde} grupo={faixa ? "das cidades parecidas" : "das cidades"} cartao /></Detalhe>}
+              {id === "saneamento" && temDados && !ehDF && <Detalhe id="saneamento" pergunta={P["saneamento"]} nome={c.nome}><SaneamentoResultado ente={c} esfera="mun" quem={quem} grupo={parecidas} onde={onde} cartao /></Detalhe>}
+              {id === "saiu-voltou" && <Detalhe id="saiu-voltou" pergunta={P["saiu-voltou"]} nome={c.nome}><SaiuVoltou esfera="mun" chave={String(c.ibge)} deOnde={ehDF ? "do Distrito Federal" : `de ${c.nome}`} onde={onde} cartao /></Detalhe>}
+              {id === "beneficios" && ctx && <Detalhe id="beneficios" pergunta={P["beneficios"]} nome={c.nome}><div class="ficha" data-parte="inss-cartao" set:html={inssCartaoHtml(ctx)} /></Detalhe>}
+              {id === "ir" && temDados && <Detalhe id="ir" pergunta={P["ir"]} nome={c.nome}><IrMoradores cidade={c} deOnde={ehDF ? "do Distrito Federal" : `de ${c.nome}`} grupo={!ehDF && faixa ? "das cidades parecidas" : null} cartao /></Detalhe>}
+              {id === "federal-aqui" && <Detalhe id="federal-aqui" pergunta={P["federal-aqui"]} nome={c.nome}><GastoFederalAqui cidade={c} cartao /></Detalhe>}
+              {id === "estado-aqui" && !ehDF && <Detalhe id="estado-aqui" pergunta={P["estado-aqui"]} nome={c.nome}><GastoEstadualAqui cidade={c} cartao /></Detalhe>}
+              {id === "obras-paradas" && <Detalhe id="obras-paradas" pergunta={P["obras-paradas"]} nome={c.nome}><ObrasParadasCidade cidade={c} cartao /></Detalhe>}
+              {id === "divida-ativa" && <Detalhe id="divida-ativa" pergunta={P["divida-ativa"]} nome={c.nome}><DividaAtivaCidade cidade={c} cartao /></Detalhe>}
+              {id === "bndes" && <Detalhe id="bndes" pergunta={P["bndes"]} nome={c.nome}><BndesCidade cidade={c} cartao /></Detalhe>}
+              {id === "gestao" && !ehDF && <Detalhe id="gestao" pergunta={P["gestao"]} nome={c.nome}><GestaoCidade cidade={c} cartao /></Detalhe>}
+              {id === "areas" && ctx && <Detalhe id="areas" pergunta={P["areas"]} nome={c.nome}><div class="ficha" data-parte="areas-cartao" set:html={areasCartaoHtml(ctx)} /></Detalhe>}
+              {id === "com-o-que" && ctx && <Detalhe id="com-o-que" pergunta={P["com-o-que"]} nome={c.nome}><div class="ficha" data-parte="natureza-cartao" set:html={naturezaCartaoHtml(ctx)} /></Detalhe>}
+              {id === "destino-educacao" && temDados && !ehDF && <Detalhe id="destino-educacao" pergunta={P["destino-educacao"]} nome={c.nome}><DestinoDinheiro cidade={c} quem={quem} funcao="12" cartao /></Detalhe>}
+              {id === "destino-saude" && temDados && !ehDF && <Detalhe id="destino-saude" pergunta={P["destino-saude"]} nome={c.nome}><DestinoDinheiro cidade={c} quem={quem} funcao="10" cartao /></Detalhe>}
+              {id === "origem" && temDados && !ehDF && <Detalhe id="origem" pergunta={P["origem"]} nome={c.nome}><OrigemDoDinheiroCidade cidade={c} quem={quem} faixa={faixa} cartao /></Detalhe>}
+              {id === "emendas" && temDados && <Detalhe id="emendas" pergunta={P["emendas"]} nome={c.nome}><EmendasResultado ente={c} esfera="mun" paraOnde={ehDF ? "para o Distrito Federal" : `para ${c.nome}`} grupo={!ehDF && faixa ? "das cidades parecidas" : null} cartao /></Detalhe>}
+              {id === "emendas-pagou" && <Detalhe id="emendas-pagou" pergunta={P["emendas-pagou"]} nome={c.nome}><EmendasFornecedores cidade={c} quem={ehDF ? "o governo do Distrito Federal" : "a prefeitura"} /></Detalhe>}
+              {id === "emendas-estaduais" && <Detalhe id="emendas-estaduais" pergunta={P["emendas-estaduais"]} nome={c.nome}><EmendasEstaduaisCidade cidade={c} cartao /></Detalhe>}
+              {id === "receitas" && ctx && <Detalhe id="receitas" pergunta={P["receitas"]} nome={c.nome}><div class="ficha" data-parte="receitas-cartao" set:html={receitasCartaoHtml(ctx)} /></Detalhe>}
+              {id === "divida" && !ehDF && <Detalhe id="divida" pergunta={P["divida"]} nome={c.nome}><DividaEstado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={faixa ? "das cidades parecidas" : "das prefeituras"} cartao /></Detalhe>}
+              {id === "capag" && !ehDF && <Detalhe id="capag" pergunta={P["capag"]} nome={c.nome}><CapagNota ente={c} esfera="mun" quem={quem} grupo={parecidas} cartao /></Detalhe>}
+              {id === "ano-atual" && temDados && <Detalhe id="ano-atual" pergunta={P["ano-atual"]} nome={c.nome}><AnoEmAndamento ente={c} esfera="mun" quem={quem} cartao /></Detalhe>}
+              {id === "teto-fpm" && !ehDF && <Detalhe id="teto-fpm" pergunta={P["teto-fpm"]} nome={c.nome}><SupersalariosCidade cidade={c} cartao /></Detalhe>}
+              {id === "pessoal" && !ehDF && <Detalhe id="pessoal" pergunta={P["pessoal"]} nome={c.nome}><PessoalResultado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={parecidas} cartao /></Detalhe>}
+              {id === "quadro" && !ehDF && <Detalhe id="quadro" pergunta={P["quadro"]} nome={c.nome}><QuadroPessoalCidade cidade={c} cartao /></Detalhe>}
+              {id === "previdencia" && !ehDF && <Detalhe id="previdencia" pergunta={P["previdencia"]} nome={c.nome}><PrevidenciaServidores ibge={c.ibge} esfera="mun" quem={quem} grupo={parecidas} cartao /></Detalhe>}
+              {id === "salarios" && !ehDF && <Detalhe id="salarios" pergunta={P["salarios"]} nome={c.nome}><SalarioEleitos cidade={c} faixa={faixa} cartao /></Detalhe>}
+              {id === "transparencia" && !ehDF && <Detalhe id="transparencia" pergunta={P["transparencia"]} nome={c.nome}><TransparenciaCidade cidade={c} cartao /></Detalhe>}
+              {id === "pagamentos" && temDados && !ehDF && <Detalhe id="pagamentos" pergunta={P["pagamentos"]} nome={c.nome}><PagamentosCidade cidade={c} quem={quem} cartao /></Detalhe>}
+              {id === "sem-licitacao" && temDados && !ehDF && <Detalhe id="sem-licitacao" pergunta={P["sem-licitacao"]} nome={c.nome}><SemLicitacaoCidade cidade={c} quem={quem} faixa={faixa} cartao /></Detalhe>}
+              {id === "precos" && temDados && !ehDF && <Detalhe id="precos" pergunta={P["precos"]} nome={c.nome}><PrecosRemedios ibge={c.ibge} quem={quem} uf={c.uf} cartao /></Detalhe>}
+              {id === "contratos" && temDados && !ehDF && <Detalhe id="contratos" pergunta={P["contratos"]} nome={c.nome}><ContratosResultado cidade={c} quem={quem} cartao /></Detalhe>}
+            </>
+          ))}
+      </article>
+    ))}
+
+    {h.mapa.length > 2 && (
+      <section class="ch-solta" id="abra">
+        <h2 class="grande"><span data-aberto>Veja os outros pedaços dos {reais(100)}</span><span data-indice>Os {reais(100)} da prefeitura</span></h2>
+        <p>O tamanho do bloco é a parte que ele leva.</p>
+        <div class="ch-mapa">{h.mapa.map((b) => <BlocoMapa b={b} />)}</div>
+      </section>
+    )}
+    <section class="ch-parte" id="assuntos">
+      <div class="ch-lado"><h2><span data-aberto>Os outros assuntos</span><span data-indice>Todos os assuntos</span></h2></div>
+      <ul class="ch-ganchos dt-lista">{ASSUNTOS.map(([a, titulo, texto]) => <li><a href={`#assunto-${a}`}><span><b>{titulo}</b><small>{texto}</small></span><Seta /></a></li>)}</ul>
+    </section>
+    <footer class="ch-pe">
+      <BuscaNomes exemplo="Escola, hospital, empresa, vereador…" fonte={detalhes} />
+      <h2>De onde vêm os números</h2>
+      <p>Das contas que a prefeitura entregou ao Tesouro, do Censo, do SUS, do Ideb e de outras fontes públicas. Cada assunto diz a sua em “Como lemos este número”. “Parecidas” são as {comparadas ?? "cidades do mesmo tamanho"}. <a href="/dados">Baixar os dados</a></p>
+    </footer>
+  </div>
+  <script is:inline>
+    // Um assunto de cada vez. O endereço diz qual: #assunto-saude, uma pergunta dele (#vacinas) ou um nome (#achar=…).
+    (function () {
+      var raiz = document.getElementById("detalhes"), assuntos = [].slice.call(raiz.querySelectorAll("[data-assunto]")), titulo = document.title;
+      // Assunto sem nenhuma pergunta com dado não aparece na lista.
+      var vazio = function (a) { return !a.querySelector(".ch-parte"); };
+      [].forEach.call(raiz.querySelectorAll(".dt-lista a"), function (l) { var a = document.getElementById(l.hash.slice(1)); if (!a || vazio(a)) l.parentNode.hidden = true; });
+      function abrir(rolar) {
+        var id = decodeURIComponent(location.hash.slice(1)), alvo = null, linha = null;
+        if (id.indexOf("achar=") === 0) {
+          var nome = id.slice(6);
+          linha = [].slice.call(raiz.querySelectorAll("section.lista .cc-ls > li")).filter(function (li) { return li.textContent.replace(/\s+/g, " ").indexOf(nome) >= 0; })[0];
+          alvo = linha;
+        } else if (id) alvo = document.getElementById(id);
+        if (rolar && id && !alvo) return;
+        var a = alvo && alvo.closest("[data-assunto]");
+        raiz.classList.toggle("aberta", !!a);
+        assuntos.forEach(function (x) { x.classList.toggle("fechado", x !== a); });
+        [].forEach.call(raiz.querySelectorAll(".dt-lista li"), function (li) { li.classList.toggle("fechado", !!a && li.firstElementChild.hash === "#" + a.id); });
+        [].forEach.call(raiz.querySelectorAll(".ch-mapa .bl"), function (b) { var t = document.getElementById(b.hash.slice(1)), aqui = !!a && !!t && t.closest("[data-assunto]") === a; b.classList.toggle("aqui", aqui); });
+        raiz.querySelector("[data-onde]").textContent = a ? a.dataset.assunto : "Detalhes";
+        document.title = a ? a.dataset.assunto + " · " + raiz.dataset.cidade : titulo;
+        if (linha) {
+          if (linha.classList.contains("lista-oculta")) { var b = linha.closest(".corpo").querySelector(".ver-todas"); if (b) b.click(); }
+          linha.classList.add("achado"); setTimeout(function () { linha.classList.remove("achado"); }, 2500);
+          linha.scrollIntoView({ block: "center" });
+        } else if (rolar) { if (alvo && alvo !== a) alvo.scrollIntoView(); else scrollTo(0, 0); }
+      }
+      abrir(false);
+      addEventListener("hashchange", function () { abrir(true); });
+      addEventListener("load", function () { if (location.hash) abrir(true); });
+    })();
+  </script>
+</Base>

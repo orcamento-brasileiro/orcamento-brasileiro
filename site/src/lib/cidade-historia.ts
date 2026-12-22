@@ -4,7 +4,9 @@
  * Reaproveita os assuntos de lib/cidade-simples.ts; aqui ficam só a parte de cada R$ 100 nas cidades parecidas,
  * "O que chama atenção", as perguntas que levam aos detalhes e os blocos do gráfico do fim.
  */
-import { ehColetivo } from "./autores-emendas";
+import { ehColetivo, nomeAutor } from "./autores-emendas";
+import { fornecedoresDe } from "./emendas-fornecedores";
+import { caminhoPolitico, docPoliticos, politicoDoAutor } from "./politicos";
 import { cidadeSimples, type CidadeSimples, type Item, type Linha } from "./cidade-simples";
 import { docCidades, medianaDa, type Cidade } from "./cidades";
 import { contasDe, parcialDe, type Contas } from "./contas";
@@ -78,6 +80,9 @@ const O_QUE_PAGA: Record<string, string> = {
 /** O número de uma linha das tabelas ("5,8", "1.234"), para o tamanho da barra. */
 export const valorDe = (t: string | null) => (t === null ? null : Number(t.replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")));
 
+const CARGO = new Map((docPoliticos?.politicos ?? []).map((p) => [caminhoPolitico(p), p.cargo.charAt(0).toLowerCase() + p.cargo.slice(1)]));
+/** Nas emendas, "encargos especiais" é a transferência direta: a emenda Pix. */
+const AREA_EMENDA: Record<string, string> = { "Encargos especiais": "Sem área definida (emenda Pix)", "Múltiplo": "Várias áreas", "Desporto e lazer": "Esporte e lazer", "Urbanismo": "Ruas, praças e obras" };
 const MENOS_E_MELHOR = new Set(["internações que o posto poderia ter evitado", "morte de bebês", "atraso na escola", "homicídios", "mortes no trânsito"]);
 export interface Medida { nome: string; sub: string; aqui: string; parecidas: string | null; lado: Linha["lado"]; pAqui: number; pPar: number; trilho: boolean }
 function medida(l: Linha): Medida {
@@ -250,16 +255,16 @@ export async function cidadeHistoria(c: Cidade, comparadas: string | null, detal
     contas: parcial ? { texto: `E em ${parcial.ano}, como vão as contas?`, href: a("ano-atual") } : contas ? { texto: "Sobrou dinheiro nos outros anos?", href: a("receitas") } : null,
     lei: s.lei ? { texto: "Que nota a prefeitura tira por cuidar do dinheiro?", href: a("gestao") } : null,
     recebe: lic ? { texto: "Quem mais recebeu sem licitação?", href: a("sem-licitacao") } : pag ? { texto: "Quem mais recebeu da prefeitura?", href: a("pagamentos") } : s.eleitos ? { texto: "Quanto ganha cada eleito?", href: a("salarios") } : null,
-    fora: s.imposto ? { texto: `Do imposto pago em ${nome}, quanto volta?`, href: a("imposto") } : null,
+    fora: { texto: "O que o governo federal faz aqui?", href: a("beneficios") },
   } satisfies Record<string, Pergunta | null>;
 
   // ---- O gráfico do fim: cada bloco é uma área, com a pergunta que os detalhes respondem
   const deFora = inter?.recebe?.fora ? Math.round((100 * inter.recebe.fora) / inter.recebe.n) : 0;
   const temNota = escolas?.escolas.some((e) => e.ideb[0] !== null || e.ideb[1] !== null);
   const PERGUNTA: Record<string, [string, string]> = {
-    "10": deFora >= 20 ? [`De onde vem quem se interna aqui? ${deFora} de cada 100 são de outra cidade.`, "internacoes"] : inter && inter.naCidade < 0.6 * inter.n ? ["Para onde vai quem precisa de hospital?", "internacoes"] : unid ? ["Onde ficam os postos e os hospitais?", "postos"] : ["No que se gasta dentro da saúde?", "dentro"],
-    "12": temNota && escolas!.escolas.length > 1 ? ["Que nota tirou a escola do seu bairro?", "escolas"] : ["As escolas ensinam bem?", "educacao-g"],
-    "09": ["Quem paga a aposentadoria dos servidores?", "previdencia"], "15": ["Como é a rua de quem mora aqui?", "rua-g"], "28": ["A prefeitura deve muito?", "divida"],
+    "10": deFora >= 20 ? [`De onde vem quem se interna aqui? ${deFora} de cada 100 são de outra cidade.`, "internacoes"] : inter && inter.naCidade < 0.6 * inter.n ? ["Para onde vai quem precisa de hospital?", "internacoes"] : unid ? ["Onde ficam os postos e os hospitais?", "postos"] : ["No que se gasta dentro da saúde?", "assunto-saude"],
+    "12": temNota && escolas!.escolas.length > 1 ? ["Que nota tirou a escola do seu bairro?", "escolas"] : ["As escolas ensinam bem?", "assunto-educacao"],
+    "09": ["Quem paga a aposentadoria dos servidores?", "previdencia"], "15": ["Como é a rua de quem mora aqui?", "assunto-ruas"], "28": ["A prefeitura deve muito?", "divida"],
     "04": ["Quanto vai para salários?", "com-o-que"], outras: ["Quanto vai para cada uma?", "areas"],
   };
   const blocos: Bloco[] = areas.filter((x) => x.n > 0).map((x) => { const [pergunta, id] = PERGUNTA[x.cod] ?? ["Quanto é por morador?", "areas"]; return { ...x, pergunta, href: a(id) }; });
@@ -277,22 +282,32 @@ export async function cidadeHistoria(c: Cidade, comparadas: string | null, detal
   const ganchos: Gancho[] = [];
   const preco = docPrecos ? precosDe(c.ibge) : null, cara = preco?.caras[0], vezes = cara ? cara[3] / cara[4] : 0;
   if (vezes >= 2) ganchos.push({ num: `${nf0.format(vezes)} vezes`, pergunta: "Qual remédio saiu tão mais caro?", fato: `A prefeitura pagou ${nf0.format(vezes)} vezes o preço comum entre outros compradores.${vezes >= 10 ? " Pode ser erro de digitação." : ""}`, href: a("precos") });
-  const em = emendasDe(c, "mun"), autor = em?.autores.find(([x]) => !ehColetivo(x));
-  if (em && autor && autor[1] > 0) ganchos.push({ num: moedaCurta(autor[1]).replace(",0", ""), pergunta: "Quem mandou mais dinheiro de Brasília?", fato: `É o maior valor mandado por um deputado ou senador para ${nome} em ${em.ano}.`, href: a("emendas") });
+  const em = emendasDe(c, "mun");
+  // As emendas ganharam uma parte própria na página: quanto veio, quem mandou e para quê.
+  const razaoEm = em && em.total > 0 && em.mediana ? em.porHab / em.mediana : null;
+  const emendas = em && em.total > 0 ? {
+    ano: em.ano, total: em.total, porHab: em.porHab, mediana: em.mediana || null,
+    comparacao: razaoEm === null ? "" : razaoEm < 0.5 ? "Por morador, é menos da metade do que chega às cidades parecidas." : Math.abs(razaoEm - 1) < 0.1 ? "Por morador, é quase o mesmo que nas cidades parecidas."
+      : razaoEm >= 1.95 ? `Por morador, é ${razaoEm < 2.05 ? "o dobro" : `${nf1.format(razaoEm).replace(/,0$/, "")} vezes`} do que chega às cidades parecidas.`.replace("vezes do que", "vezes o que") : `Por morador, é ${nf0.format(100 * Math.abs(razaoEm - 1))}% a ${razaoEm > 1 ? "mais" : "menos"} que nas cidades parecidas.`,
+    autores: em.autores.filter(([, v]) => v > 0).slice(0, 5).map(([quem, v]) => { const n = nomeAutor(quem), href = politicoDoAutor(n); return { nome: n, href, sub: ehColetivo(quem) ? "emenda coletiva" : (href && CARGO.get(href)) || "", v, valor: moedaCurta(v) }; }),
+    areas: em.areas.filter(([, v]) => v > 0).slice(0, 4).map(([area, v]) => ({ nome: AREA_EMENDA[area] ?? area, sub: "", href: null, v, valor: moedaCurta(v) })),
+    ver: fornecedoresDe(c.ibge) ? { texto: "Para quem a prefeitura pagou com esse dinheiro?", href: a("emendas-pagou") } : { texto: "Ver tudo sobre as emendas daqui", href: a("assunto-emendas") },
+  } : null;
   const obras = await obrasNaCidade(c);
   if (obras && obras.n > 0) ganchos.push({ num: um(obras.n, "obra", "obras"), pergunta: obras.n === 1 ? "Que obra federal está parada?" : "Que obras federais estão paradas?", fato: obras.ativas > obras.n ? `Das ${nf0.format(obras.ativas)} obras com dinheiro federal que ainda não terminaram.` : "Obra com dinheiro federal, na lista do Tribunal de Contas da União.", href: a("obras-paradas") });
   const sal = salariosDe(c), eleitos = (sal.p?.pessoas?.length ?? 0) + (sal.c?.pessoas?.length ?? 0);
   if (eleitos > 1) ganchos.push({ num: `${eleitos} eleitos`, pergunta: "Quanto ganha cada um?", fato: `${sal.p?.pessoas?.length ? "O prefeito" : ""}${sal.p?.pessoas?.length && sal.c?.pessoas?.length ? " e " : ""}${sal.c?.pessoas?.length ? "os vereadores" : ""}, nome por nome.`.replace(/^o/, "O"), href: a("salarios") });
   const da = await dividaAtivaEm(c);
   if (da && da.empresas > 0) ganchos.push({ num: moedaCurta(da.total), pergunta: "Quais empresas mais devem ao governo federal?", fato: `É a dívida das empresas e entidades com endereço em ${nome}.`, href: a("divida-ativa") });
+  // A lei virou uma pergunta do fim: quantas das regras a prefeitura cumpriu.
+  const leis = itensLei.filter((i) => ["Cumpriu", "Não cumpriu", "Em parte", "Não declarou"].includes(i.valor)), cumpriu = leis.filter((i) => i.valor === "Cumpriu").length;
+  if (s.lei && leis.length) ganchos.unshift({ num: `${cumpriu} de ${leis.length}`, pergunta: "A prefeitura segue a lei?", fato: s.lei.resposta.replace(/ Fica com .* na nota do Orçamento Brasileiro\./, ""), href: a("assunto-lei") });
   const emprego = linhas.get("emprego com carteira");
   if (emprego) ganchos.push({ num: `${emprego.aqui} empregos`, pergunta: "Quem tem carteira assinada?", fato: `São ${emprego.aqui} empregos com carteira ${emprego.sub}.`, href: a("emprego") });
 
   // ---- O que não é da prefeitura
   const seguros = medidas("homicídios", "mortes no trânsito");
   const naoEDela: Item[] = [...(s.uniao?.itens ?? [])];
-  if (em && em.total > 0) naoEDela.splice(1, 0, { nome: "Dinheiro mandado por deputados e senadores", sub: `${reais(em.porHab)} por morador em ${em.ano}${em.mediana ? `; nas parecidas, ${reais(em.mediana)}` : ""}`, valor: moedaCurta(em.total) });
-  if (s.imposto) naoEDela.push({ nome: `Impostos pagos em ${nome}, por morador`, sub: `voltam pelo menos ${reais(s.imposto.voltou)}; ${s.imposto.estadoPublica ? "sem contar o que o estado gasta aqui" : "o estado não publica quanto gasta aqui"}`, valor: reais(s.imposto.pagou) });
 
-  return { s, total, porMes: pmTotal / 12, porMesPar: medTotal ? medTotal / 12 : null, comparacao: razao ? quanto(razao) : null, contas, origem, areas, propria, uniaoF, explicaSaude, historias, outrasContas, provisorios, destaques, ver, mapa, ganchos, seguros, naoEDela, notaSeguro: s.tabelas.find((t) => t.id === "seguranca-aqui")?.notas?.[0] ?? "" };
+  return { s, total, porMes: pmTotal / 12, porMesPar: medTotal ? medTotal / 12 : null, comparacao: razao ? quanto(razao) : null, contas, origem, areas, propria, uniaoF, explicaSaude, historias, outrasContas, provisorios, destaques, emendas, ver, mapa, ganchos, seguros, naoEDela, notaSeguro: s.tabelas.find((t) => t.id === "seguranca-aqui")?.notas?.[0] ?? "" };
 }

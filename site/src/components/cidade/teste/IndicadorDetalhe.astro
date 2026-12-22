@@ -1,0 +1,57 @@
+---
+/** Um indicador do IBDM na página de detalhes: a resposta em palavras e as barras da cidade, das parecidas e do Brasil. */
+import type { Cidade } from "../../../lib/cidades";
+import { montarCartao, type Tema } from "../../../lib/cartoes-indicadores";
+import { indicadoresDaCidade, type Comparacao } from "../../../lib/indice-parecidas";
+import { CAMINHO_INDICE, NOME_INDICE } from "../../../lib/nome-indice";
+import { valorDoTexto } from "../../../lib/detalhe-html";
+interface Props { cidade: Cidade; tema: Tema; pergunta: string; comparadas: string | null }
+const { cidade, tema, pergunta, comparadas } = Astro.props;
+const x = await indicadoresDaCidade(cidade);
+const k = x ? montarCartao(tema, x, cidade.nome) : null;
+const c = k?.regua.c;
+const mil = (v: number) => v.toLocaleString("pt-BR");
+// Melhor ou pior: a mesma regra da página principal (10% de diferença; na duração da vida, 2 anos), e nas porcentagens
+// também 2 pontos ou mais: 1% contra 0% não é "pior".
+const perto = !!k && !!c && c.aqui !== null && c.parecidas !== null && valorDoTexto(k.regua.marca(c.aqui))?.tipo === "%"
+  && Math.abs(valorDoTexto(k.regua.marca(c.aqui))!.v - (valorDoTexto(k.regua.marca(c.parecidas))?.v ?? 0)) < 2;
+const lado = !k || !c || !k.posicao || c.aqui === null || c.parecidas === null || c.n < 10 ? null
+  : perto || (tema === "vida-longa" ? Math.abs(c.aqui - c.parecidas) < 2 : Math.abs(c.aqui - c.parecidas) < 0.1 * Math.abs(c.parecidas)) ? "i"
+  : c.melhor <= c.pior ? "m" : "p";
+const posicao = lado === "i" ? "É quase igual ao das cidades parecidas." : !k || !c || !k.posicao || c.aqui === null || c.n < 10 ? "" : c.melhor === 1 ? `É a melhor das ${mil(c.n)} cidades parecidas.` : c.pior === 1 ? `É a pior das ${mil(c.n)} cidades parecidas.`
+  : c.melhor <= c.pior ? `É a ${mil(c.melhor)}ª melhor das ${mil(c.n)} cidades parecidas.` : `É a ${mil(c.pior)}ª pior das ${mil(c.n)} cidades parecidas.`;
+const barras = (c: Comparacao, texto: (v: number | null) => string) => {
+  const ls = ([[cidade.nome, c.aqui, true], ["Parecidas", c.parecidas, false], ["Brasil", c.brasil, false]] as const).filter(([, v]) => v !== null).map(([nome, v, aqui]) => ({ nome, v: v!, aqui, texto: texto(v) }));
+  const pct = ls.some((l) => valorDoTexto(l.texto)?.tipo === "%"), max = Math.max(...ls.map((l) => l.v), 0), escala = pct && max >= 10 && max <= 100 ? 100 : max || 1;
+  return ls.map((l) => ({ ...l, trilho: escala === 100, w: `${Math.max(0, (100 * l.v) / escala).toFixed(1)}%` }));
+};
+const NOME = { m: "Melhor", p: "Pior", i: "Parecido" };
+---
+
+{k && c && (
+  <section class="ch-parte dt" id={tema}>
+    <div class="ch-lado">
+      <h3 class="pergunta">{pergunta}</h3>
+      <p><strong>{k.numero}</strong> {k.rotulo}. {posicao}</p>
+      <p class="ch-miudo" set:html={k.texto} />
+      {k.aviso && <p class="cc-aviso">{k.aviso}</p>}
+    </div>
+    <div class="corpo">
+      <div class="ch-medida">
+        <div class="cab"><div>{!/^d[aeo]s? /.test(k.rotulo) && <h4>{k.rotulo.charAt(0).toUpperCase() + k.rotulo.slice(1)}</h4>}<p class="ch-miudo">{k.periodo}{k.regua.meta !== undefined && `; a ${k.regua.rotuloMeta ?? `meta ${k.regua.marca(k.regua.meta)}`}`}</p></div>{lado && <span class={`ch-etiqueta ${lado}`}>{NOME[lado]}</span>}</div>
+        {barras(c, (v) => (v === null ? "—" : k.regua.marca(v))).map((b) => <div class:list={["ch-comp", { aqui: b.aqui }]}><span>{b.nome}</span><i class:list={{ trilho: b.trilho }}><b style={`width:${b.w}`}></b></i><strong>{b.texto}</strong></div>)}
+      </div>
+      {k.outros?.map((l) => (
+        <div class="ch-medida">
+          <div class="cab"><div><h4>{l.rotulo}</h4>{l.sub && <p class="ch-miudo">{l.sub}</p>}</div></div>
+          {barras(l.c, l.texto).map((b) => <div class:list={["ch-comp", { aqui: b.aqui }]}><span>{b.nome}</span><i class:list={{ trilho: b.trilho }}><b style={`width:${b.w}`}></b></i><strong>{b.texto}</strong></div>)}
+        </div>
+      ))}
+      <details class="metodo"><summary><span>Como lemos este número</span></summary><div class="metodo-corpo">
+        <p><Fragment set:html={k.nota} />{comparadas && <> As parecidas são as {mil(c.n)} {comparadas} que têm o dado; o número é o da cidade do meio.</>}
+          {k.rodape ? <> <Fragment set:html={k.rodape} /></> : <> “Brasil” é a média das cidades, pesada pelos moradores. Os números são os do <a href={CAMINHO_INDICE}>{NOME_INDICE}</a>.</>}</p>
+        <p class="fonte">Fonte: {k.fonte}.</p>
+      </div></details>
+    </div>
+  </section>
+)}

@@ -1,0 +1,9 @@
+---
+import { colar } from "../../../lib/cidade-historia";
+import type { Item } from "../../../lib/cidade-simples";
+const { itens } = Astro.props as { itens: Item[] };
+---
+
+<ul class="ch-lista">
+  {itens.map((i) => <li><span><b>{i.nome}</b>{i.sub && <small set:html={colar(i.sub)} />}</span><strong set:html={colar(i.valor)} /></li>)}
+</ul>

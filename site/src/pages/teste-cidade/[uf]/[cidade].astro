@@ -1,0 +1,17 @@
+---
+/** TESTE (22/12/2026): a página de cidade como "o caminho do dinheiro", em poucas cidades, para ver antes de decidir. */
+import PaginaCidadeTeste from "../../../components/cidade/PaginaCidadeTeste.astro";
+import { caminhoCidade, docCidades, type Cidade } from "../../../lib/cidades";
+
+export function getStaticPaths() {
+  // Campinas, São Paulo, Blumenau, Mococa, Melgaço, Borá e Amapá (contas de 2022)
+  const CIDADES = new Set([3509502, 3550308, 4202404, 3530508, 1504505, 3507209, 1600105]);
+  return (docCidades?.cidades ?? []).filter((c) => CIDADES.has(c.ibge)).map((c) => {
+    const [, , uf, cidade] = caminhoCidade(c).split("/");
+    return { params: { uf, cidade }, props: { c } };
+  });
+}
+const { c } = Astro.props as { c: Cidade };
+---
+
+<PaginaCidadeTeste c={c} />

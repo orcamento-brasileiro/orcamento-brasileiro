@@ -1,0 +1,12 @@
+---
+/** Um resultado da cidade ao lado das parecidas: duas barras com o número de cada uma e a etiqueta. */
+import type { Medida } from "../../../lib/cidade-historia";
+import { NOME_LADO } from "../../../lib/cidade-simples";
+const { m, nome } = Astro.props as { m: Medida; nome: string };
+---
+
+<div class="ch-medida">
+  <div class="cab"><div><h3>{m.nome}</h3><p class="ch-miudo">{m.sub}</p></div>{m.lado && <span class={`ch-etiqueta ${m.lado}`}>{NOME_LADO[m.lado]}</span>}</div>
+  <div class="ch-comp aqui"><span>{nome}</span><i class:list={{ trilho: m.trilho }}><b style={`width:${m.pAqui.toFixed(1)}%`}></b></i><strong>{m.aqui}</strong></div>
+  {m.parecidas !== null && <div class="ch-comp"><span>Parecidas</span><i class:list={{ trilho: m.trilho }}><b style={`width:${m.pPar.toFixed(1)}%`}></b></i><strong>{m.parecidas}</strong></div>}
+</div>

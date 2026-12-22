@@ -40,7 +40,10 @@ const nomeDe = (l: LinhaFornecedor) => nomeFornecedor(l[0]);
 // A lista inteira fica num arquivo por cidade, lido só quando se pede (no servidor de desenvolvimento, pelo link
 // simbólico em /data/emendas-fornecedores-fichas/).
 const listaInteira = doc ? `${import.meta.env.DEV ? `/data/emendas-fornecedores-fichas/${doc.carga}` : doc.fichas}/cid/${cidade.ibge}.json` : "";
-const naLista = f?.top.filter((l) => l[9] === "e").length ?? 0;
+// Havendo mais gente que as da lista, a página mostra as cinco primeiras; as outras estão no arquivo.
+const maisGente = !!f && f.ne > f.top.filter((l) => l[9] === "e").length;
+const top = (maisGente ? f?.top.slice(0, 5) : f?.top) ?? [];
+const naLista = top.filter((l) => l[9] === "e").length;
 const cor = { e: "var(--verde, #0e6b3b)", p: "#c3bba7", o: "#8fc1a3" };
 const fatias = f ? [
   { id: "e" as const, rotulo: "Empresas", n: e100, v: f.e },
@@ -80,11 +83,11 @@ const fatias = f ? [
         {" "}Quando a conta é só da emenda, o valor é exato: aqui, {moedaExtenso(f.x)} de {moedaExtenso(f.t)}.
       </p>
     )}
-    {f.top.length > 0 && (
+    {top.length > 0 && (
       <div class="cc-lista" data-titulo="Quem mais recebeu o dinheiro das emendas">
         <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda em {cidade.nome}, de {f.anos[0]} a {f.anos[1]}.</p>
         <ol class="cc-ls" data-lista-pagou>
-          {f.top.map((l) => (
+          {top.map((l) => (
             <li>
               <div>
                 <span>{nomeDe(l)}</span>

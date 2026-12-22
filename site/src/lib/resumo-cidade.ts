@@ -1,5 +1,5 @@
 /**
- * Os números do topo da página da cidade (components/PaginaCidade.astro): na aba "A cidade", o imposto que se paga e
+ * Os números do topo da página da cidade (components/cidade/PaginaCidade.astro): na aba "A cidade", o imposto que se paga e
  * o que volta, por morador; na aba "A prefeitura", quanto recebeu, gastou e sobrou. Cada parte vem null sem o dado.
  */
 import { medianaDa, type Cidade } from "./cidades";

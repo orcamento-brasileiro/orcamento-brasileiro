@@ -18,6 +18,12 @@ const { exemplo } = Astro.props;
   const res = document.getElementById("busca-nomes-res") as HTMLUListElement | null;
   const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   if (campo && res) {
+    // Só o nome, sem o que vem em letra pequena ao lado dele (o bairro, a nota) nem o valor.
+    const nomeDe = (li: HTMLElement) => {
+      const div = li.querySelector("div");
+      const inicio = [...(div?.childNodes ?? [])].find((n) => n.textContent?.trim());
+      return ((inicio ?? li.querySelector("a, span") ?? li).textContent ?? "").replace(/\s+/g, " ").trim();
+    };
     const linhas = () => [...document.querySelectorAll<HTMLElement>("section.lista .cc-ls > li")].filter((li) => !li.closest("[hidden]"));
     const ir = (li: HTMLElement) => {
       if (li.classList.contains("lista-oculta")) li.closest(".corpo")?.querySelector<HTMLButtonElement>(".ver-todas")?.click();
@@ -42,7 +48,7 @@ const { exemplo } = Astro.props;
         const botao = document.createElement("button");
         botao.type = "button";
         const nome = document.createElement("strong");
-        nome.textContent = (li.querySelector("a, div > span, div")?.textContent ?? li.textContent ?? "").trim();
+        nome.textContent = nomeDe(li);
         const onde = document.createElement("small");
         onde.textContent = li.closest("section")?.querySelector(".pergunta")?.textContent ?? "";
         botao.append(nome, onde);

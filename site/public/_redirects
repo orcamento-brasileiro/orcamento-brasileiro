@@ -3,3 +3,9 @@
 /obras-paradas/   /obras/paradas/  301
 /quem-publica     /transparencia-verificada/#mapa  301
 /quem-publica/    /transparencia-verificada/#mapa  301
+# A cidade é uma página só. O link para um assunto (…/prefeitura/#gestao, …/detalhes/#precos) leva o # junto, e a página o entende
+# (ONDE, em components/cidade/PaginaCidade.astro). A de detalhes só existiu nas prévias.
+/cidades/:uf/:cidade/prefeitura    /cidades/:uf/:cidade/  301
+/cidades/:uf/:cidade/prefeitura/   /cidades/:uf/:cidade/  301
+/cidades/:uf/:cidade/detalhes      /cidades/:uf/:cidade/  301
+/cidades/:uf/:cidade/detalhes/     /cidades/:uf/:cidade/  301

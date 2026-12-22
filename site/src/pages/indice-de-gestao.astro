@@ -33,7 +33,7 @@ function medianasPais(): [number | null, number | null, number | null] {
 
 // As capitais, antes da busca, na ordem do índice.
 const capitais = (doc?.lista ?? []).filter((l) => CAPITAIS.includes(l[0])).sort((a, b) => (a[5] ?? 1e9) - (b[5] ?? 1e9));
-const paginaCidade = (l: LinhaGestao) => `/cidades/${l[2].toLowerCase()}/${slug(l[1])}/prefeitura/#gestao`;
+const paginaCidade = (l: LinhaGestao) => `/cidades/${l[2].toLowerCase()}/${slug(l[1])}/#gestao`;
 const semLetra = (l: LinhaGestao) => (l[6] === null ? "sem letra: as contas do ano não foram entregues ou não fecham" : l[8] === null ? "sem letra: ainda sem a nota do portal" : "sem letra");
 
 const PARTES = [
@@ -243,7 +243,7 @@ const q = r?.quadro;
     function linha(l: Linha) {
       const menos = l[4].endsWith(MENOS) ? " com-menos" : "";
       return `<li><span class="selo${menos}" style="${estilo(l[4])}">${l[4] || "—"}</span>` +
-        `<a href="/cidades/${l[2].toLowerCase()}/${slug(l[1])}/prefeitura/#gestao">${escapar(l[1])} <span class="uf">(${l[2]})</span></a>` +
+        `<a href="/cidades/${l[2].toLowerCase()}/${slug(l[1])}/#gestao">${escapar(l[1])} <span class="uf">(${l[2]})</span></a>` +
         `<span class="pos">${l[5] ? `${nf(l[5])}ª de ${nf(d.total)}` : motivo(l)}</span></li>`;
     }
     async function filtrar(maisLinhas = false) {
@@ -309,7 +309,7 @@ const q = r?.quadro;
         `<h3>${escapar(l[1])} (${l[2]})</h3></div>` +
         `<p>${l[5] ? `${nf(l[5])}ª de ${nf(d.total)} prefeituras.` : sem.charAt(0).toUpperCase() + sem.slice(1) + "."}</p>` +
         barras([l[6], l[7], l[8]]) +
-        `<a class="entrar" href="/cidades/${l[2].toLowerCase()}/${slug(l[1])}/prefeitura/#gestao">A nota de ${escapar(l[1])}, item por item</a>` + voltar;
+        `<a class="entrar" href="/cidades/${l[2].toLowerCase()}/${slug(l[1])}/#gestao">A nota de ${escapar(l[1])}, item por item</a>` + voltar;
     }
     // o começo da ficha sempre à vista: no celular ela fica embaixo do mapa
     function mostrarFicha() {

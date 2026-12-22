@@ -175,7 +175,7 @@ const descricao = "Prefeitura por prefeitura, Câmara por Câmara, estado por es
   const slug = (s: string) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const escapar = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
   const nf = (v: number) => v.toLocaleString("pt-BR");
-  const paginaCidade = (uf: string, nome: string) => `/cidades/${uf.toLowerCase()}/${slug(nome)}/prefeitura/#transparencia`;
+  const paginaCidade = (uf: string, nome: string) => `/cidades/${uf.toLowerCase()}/${slug(nome)}/#transparencia`;
 
   // ——— a lista de órgãos ———
   const corpo = document.getElementById("tv-linhas");

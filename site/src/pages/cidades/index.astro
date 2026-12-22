@@ -15,7 +15,7 @@ import { caminhoCidade, docCidades } from "../../lib/cidades";
 const doc = docCidades;
 const capitais = (doc?.cidades ?? [])
   .filter((c) => c.capital)
-  .map((c) => ({ nome: c.ibge === 53 ? "Brasília" : c.nome, uf: c.uf, href: `${caminhoCidade(c)}/prefeitura/` }))
+  .map((c) => ({ nome: c.ibge === 53 ? "Brasília" : c.nome, uf: c.uf, href: `${caminhoCidade(c)}/` }))
   .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 const comDados = (doc?.cidades ?? []).filter((c) => c.ano !== null).length;
 const ultimoAno = doc?.anos.at(-1);
@@ -93,7 +93,7 @@ const ultimoAno = doc?.anos.at(-1);
     .then((d: Item[]) => {
       itens = d.map(([nome, uf, caminho, pop, ibge]) => {
         const curto = nome.replace(" (Distrito Federal)", "");
-        return { nome: curto, uf, href: `${caminho}/prefeitura/`, pop, ibge, n: norm(curto), chave: norm(`${nome} ${uf}`) };
+        return { nome: curto, uf, href: `${caminho}/`, pop, ibge, n: norm(curto), chave: norm(`${nome} ${uf}`) };
       });
     })
     .catch(() => { erro = true; });

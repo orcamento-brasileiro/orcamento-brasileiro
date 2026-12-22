@@ -1,0 +1,365 @@
+---
+/**
+ * A página de uma cidade (`/cidades/sp/campinas/`), contada como o caminho do dinheiro: o imposto que saiu e voltou, quanto
+ * entrou, saiu e sobrou na prefeitura, de onde vem, para onde vai e, daí em diante, um capítulo por assunto. O capítulo começa
+ * pelo resumo (lib/cidade-historia.ts) e traz logo abaixo as perguntas dele, abertas, com nomes e valores (partes/Assunto.astro).
+ * O que o resumo já mostra não se repete embaixo. Uma barra acompanha a rolagem, diz em que assunto se está e abre a lista dos outros.
+ * É para quem nunca leu um orçamento: uma pergunta por parte, uma frase que responde e poucos números.
+ * O Distrito Federal tem a página dele (components/PaginaDistritoFederal.astro).
+ */
+import Base from "../../layouts/Base.astro";
+import BuscaNomes from "../BuscaNomes.astro";
+import Seguir from "../Seguir.astro";
+import VideoCidade from "../VideoCidade.astro";
+import Assunto from "./partes/Assunto.astro";
+import Barras from "./partes/Barras.astro";
+import Capitulo from "./partes/Capitulo.astro";
+import Imposto from "./partes/Imposto.astro";
+import Medida from "./partes/Medida.astro";
+import Seta from "./partes/Seta.astro";
+import SoComDado from "./partes/SoComDado.astro";
+import Tres from "./partes/Tres.astro";
+import { avisosDe, type AvisoDado } from "../../lib/avisos";
+import { caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, type Cidade } from "../../lib/cidades";
+import { cidadeHistoria, colar, reais, type Fatia } from "../../lib/cidade-historia";
+import { anosDe } from "../../lib/ficha";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { emendasPorAno } from "../../lib/indicadores";
+import { parecidasDe } from "../../lib/indice-parecidas";
+import type { BaseDaPagina } from "../../lib/troca-de-ano";
+import "../../styles/ficha.css";
+import "../../styles/cartoes.css";
+import "../../styles/cidade-historia.css";
+import "../../styles/cidade-detalhes.css";
+import "../../styles/cidade-capitulos.css";
+
+interface Props { c: Cidade }
+const { c } = Astro.props;
+const nomeUf = NOMES_UF[c.uf] ?? c.uf;
+const rotulo = c.faixa !== undefined ? docCidades!.faixas[c.faixa]?.replace(/habitantes$/, "moradores") : undefined;
+const comparadas = rotulo ? `cidades ${/^(até|mais)\s/i.test(rotulo) ? "com " : ""}${rotulo}` : null;
+const quantas = parecidasDe(c)?.length ?? 0;
+const h = await cidadeHistoria(c);
+
+const maior = (xs: Fatia[]) => Math.max(1, ...xs.map((x) => Math.max(x.n, x.par ?? 0)));
+const pct = (v: number, m: number) => `${((100 * v) / m).toFixed(1)}%`;
+const se = h.areas.filter((x) => x.cod === "10" || x.cod === "12").reduce((t, x) => t + x.n, 0);
+const k = h.contas;
+// "R$ 3 bi" e "R$ 3 bi" com R$ 43 mi de diferença não fecham na cabeça de ninguém: aí a conta ganha duas casas.
+const iguais = !!k && moedaCurta(k.receita) === moedaCurta(k.despesa);
+const curta = (v: number) => (iguais && v >= 1e6 && v === Math.max(v, Math.min(k!.receita, k!.despesa))
+  ? `R$ ${(v / (v >= 1e9 ? 1e9 : 1e6)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${v >= 1e9 ? "bi" : "mi"}` : moedaCurta(v).replace(",0 ", " "));
+const cem = k ? (100 * Math.abs(k.saldo)) / k.receita : 0, porCem = cem < 0.5 ? "menos de R$ 1" : reais(cem);
+
+const descricao = `De onde vem e para onde vai o dinheiro de ${c.nome}, em palavras simples: imposto, saúde, escola, emendas e quem recebe.${k ? ` Em ${k.ano}, a prefeitura gastou ${moedaExtenso(k.despesa)}.` : ""}`;
+
+// O aviso de que o ano mostrado aqui tem número suspeito, ou de que falta ano mais novo. Os outros anos e a explicação vêm em "A prefeitura cuida bem do dinheiro?" (components/gasto/Avisos.astro).
+const dado = avisosDe(c.ibge, "mun").find((a): a is AvisoDado => a.tipo === "dado");
+const juntarAnos = (xs: number[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
+const faltam = dado?.anos.filter((a) => a.motivos.every((m) => m.tipo === "falta")).map((a) => a.ano).filter((a) => a > (c.ano ?? 0)) ?? [];
+const suspeito = !!dado?.anos.some((a) => a.ano === c.ano);
+const aviso = [
+  suspeito ? `Os números de ${c.ano} podem estar errados nas contas que a prefeitura entregou.` : "",
+  faltam.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntarAnos(faltam)}.` : "",
+].filter(Boolean).join(" ");
+
+// O que o navegador precisa para desenhar outro ano (lib/detalhe-ano.ts).
+const baseDoAno: BaseDaPagina | null = c.ano !== null && c.total ? { ibge: c.ibge, nome: c.nome, uf: c.uf, esfera: "mun", quem: `a prefeitura de ${c.nome}`, onde: `em ${c.nome}`, destaques: [], anos: anosDe(c), padrao: c.ano, grupo: c.uf.toLowerCase(), emendas: emendasPorAno(c) } : null;
+
+const impostos = k ? ([["ISS", "sobre serviços", k.iss], ["IPTU", "sobre casas e terrenos", k.iptu], ["Taxas", "lixo, licenças e outras", k.taxas], ["ITBI", "na compra de imóveis", k.itbi], ["Iluminação pública", "na conta de luz", k.cosip]] as [string, string, number][])
+  .filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).map(([nome, sub, v]) => ({ nome, sub, href: null, v, valor: moedaCurta(v) })) : [];
+
+// De cada área do gasto para onde ela é contada. O link para o que esta cidade não tem é acertado em partes/SoComDado.astro.
+const ANCORA: Record<string, string> = { "10": "saude", "12": "educacao", "15": "ruas", "09": "previdencia", "28": "divida", "04": "com-o-que" };
+const parte = (cod: string) => h.areas.find((x) => x.cod === cod)?.texto;
+const deCada = (cod: string, senao: string) => (parte(cod) ? `${parte(cod)} de cada ${reais(100)}` : senao);
+// Os capítulos: [id, o nome na lista, a linha pequena, o que mais há nele]. No fim, os nomes que já foram divulgados para o mesmo
+// assunto: quem chega por um link antigo (…/#vacinas, …/prefeitura/#gestao, …/detalhes/#assunto-saude) cai no lugar certo.
+const CAPITULOS: [string, string, string, string][] = [
+  ["imposto", "O imposto", "", "parte-cidade imposto-e-gasto"],
+  ["prefeitura", "Entrou, saiu e sobrou", "", "parte-prefeitura ficha anos"],
+  ["de-onde", "De onde vem", "impostos e repasses", "receitas origem"],
+  ["para-onde", "Para onde vai", `cada ${reais(100)}, por área`, "areas com-o-que areas-seis dentro abra outras-contas assunto-areas natureza"],
+  ["saude", "Saúde", deCada("10", "vacinas, postos e hospitais"), "dentro-saude vida-longa pre-natal parto-longe internacoes postos destino-saude vacinas evitaveis bebes saude-g assunto-saude"],
+  ["educacao", "Educação", deCada("12", "creches e escolas"), "dentro-educacao ideb escolas serie-certa faculdade destino-educacao creche educacao-g assunto-educacao"],
+  ["ruas", "Ruas, casas e água", deCada("15", "asfalto, água e esgoto"), "saneamento casa internet trajeto cultura ambiente rua rua-g assunto-ruas"],
+  ["emendas", "Emendas", h.emendas ? `${curta(h.emendas.total)} em ${h.emendas.ano}` : "de deputados e senadores", "emendas-pagou emendas-estaduais emendas-lista assunto-emendas"],
+  ["servidores", "Servidores e eleitos", "salários e aposentadorias", "salarios pessoal previdencia quadro transparencia eleitos assunto-servidores"],
+  ["compras", "Compras", "empresas, remédios, contratos", "pagamentos sem-licitacao precos contratos quem-recebe fornecedores assunto-compras"],
+  ["cuida-bem", "Cuida bem do dinheiro?", "a lei, a dívida e a nota", "avisos gestao-regras divida capag ano-atual teto-fpm gestao-contas gestao nota-gestao lei contas assunto-lei assunto-contas"],
+  ["nao-e-da-prefeitura", "O que não é da prefeitura", "polícia, INSS, obras federais", "seguranca transito beneficios saiu-voltou ir federal-aqui estado-aqui obras-paradas uniao governo-federal seguranca-g assunto-imposto-e-uniao assunto-seguranca-e-transito"],
+  ["trabalho", "Trabalho e empresas", "emprego e dívidas", "emprego pobreza divida-ativa bndes empresas renda-g assunto-trabalho"],
+  ["nota-da-cidade", "Como vai a cidade", "o melhor, o pior e a nota", "atencao ibdm ibdm-g assunto-nota-da-cidade"],
+];
+const ONDE: Record<string, string> = Object.fromEntries(CAPITULOS.flatMap(([id, , , dentro]) => dentro.split(" ").filter(Boolean).map((d) => [d, id])));
+Object.assign(ONDE, { mais: "nesta-pagina", assuntos: "nesta-pagina", "nota-gestao": "gestao", "ibdm-g": "ibdm", "assunto-lei": "gestao-regras", lei: "gestao-regras", "areas-seis": "areas" });
+// Debaixo do resumo de cada área: as perguntas curtas vão em duas colunas; as que têm lista, na largura toda.
+const DENTRO = [
+  { id: "saude", nome: "Saúde", curtas: ["dentro-saude", "vida-longa", "pre-natal", "parto-longe"], largas: ["internacoes", "postos", "destino-saude"] },
+  { id: "educacao", nome: "Educação", curtas: ["dentro-educacao", "destino-educacao", "serie-certa", "faculdade"], largas: ["educacao", "escolas"] },
+  { id: "ruas", nome: "Ruas, casas e água", curtas: ["saneamento", "casa", "internet", "trajeto", "cultura", "ambiente"], largas: [] },
+];
+---
+
+
+<Base title={`${c.nome} (${c.uf}) · Orçamento Brasileiro`} description={descricao}>
+  <div class="wrap ch un" id="cidade">
+  <SoComDado onde={ONDE}>
+    <nav aria-label="Caminho" class="ch-caminho">
+      <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><span>{c.nome}</span>
+    </nav>
+    <header class="ch-cabeca">
+      <div><h1>{c.nome}</h1><p>{habitantes(c.pop)}, no estado {deUf(c.uf)}</p></div>
+      <div class="ch-acoes">
+        <a class="ch-botao" href={`/comparar?a=${c.ibge}`}>Comparar<span class="visually-hidden"> com outra cidade</span></a>
+        <Seguir nome={c.nome} alvos={[{ alvo: `mun-${c.ibge}`, nome: c.nome, papel: "a prefeitura", marcado: true }, { alvo: `uf-${c.uf}`, nome: nomeUf, papel: "o governo do estado", marcado: false }]} />
+      </div>
+    </header>
+    <VideoCidade ibge={c.ibge} nome={c.nome} />
+
+    <details class="un-barra" data-barra>
+      <summary><span class="onde"><b>{c.nome}</b><span data-capitulo></span></span><span class="abre">Assuntos</span></summary>
+      <nav aria-label="Assuntos desta página"><ul>{CAPITULOS.map(([id, nome]) => <li data-se={id}><a href={`#${id}`}>{nome}</a></li>)}</ul></nav>
+    </details>
+
+    <Capitulo id="imposto">{h.imposto && <Imposto imposto={h.imposto} nome={c.nome} uf={c.uf} ver="#saiu-voltou" />}</Capitulo>
+
+    <Capitulo id="prefeitura">
+    {k ? (
+      <section class="ch-topo" id="prefeitura">
+        <h2>Quanto entrou, saiu e {k.saldo >= 0 ? "sobrou" : "faltou"} na prefeitura?</h2>
+        <p>Aqui é só o dinheiro que passou pela prefeitura em {k.ano}: os impostos dela e o que ela recebeu do estado e da União.</p>
+        <Tres itens={[
+          { nome: "Entrou", valor: curta(k.receita), sub: `${reais(k.receita / c.pop / 12)} por mês para cada morador`, v: k.receita, cor: "tinta" },
+          { nome: "Saiu", valor: curta(k.despesa), sub: `${reais(k.despesa / c.pop / 12)} por mês para cada morador${h.porMesPar ? `; nas cidades parecidas, ${reais(h.porMesPar)}` : ""}`, v: k.despesa, cor: "verde" },
+          { nome: k.saldo >= 0 ? "Sobrou" : "Faltou", valor: curta(Math.abs(k.saldo)), sub: k.saldo >= 0 ? `${porCem} de cada ${reais(100)} que entraram` : `${porCem} para cada ${reais(100)} que entraram. A prefeitura usou dinheiro guardado ou deixou contas para o ano seguinte`, v: Math.abs(k.saldo), cor: k.saldo >= 0 ? "amarelo" : "laranja" },
+        ]} />
+        {h.porMesPar && <p class="ch-miudo"><strong>Cidades parecidas</strong> são as {quantas.toLocaleString("pt-BR")} {comparadas}. O número delas é o da cidade do meio: metade gasta mais, metade gasta menos.</p>}
+        {aviso && <p class="ch-aviso">{aviso} <a href="#avisos">Veja o motivo</a></p>}
+      </section>
+    ) : <p class="ch-aviso" id="prefeitura">{c.total
+      ? <>A prefeitura declarou ao Tesouro quanto gastou em {c.ano}, mas não quanto recebeu. Por isso falta aqui se sobrou ou faltou dinheiro.</>
+      : <>A prefeitura não entregou ao Tesouro as contas de nenhum ano entre {docCidades!.anos[0]} e {docCidades!.anos.at(-1)}. Por isso falta aqui quanto ela recebeu e gastou.</>}</p>}
+    </Capitulo>
+
+    <section class="un-indice" id="nesta-pagina">
+      <h2>O que você quer saber?</h2>
+      <ul>{CAPITULOS.slice(2).map(([id, nome, sub]) => <li data-se={id}><a href={`#${id}`}><span><b>{nome}</b><small>{sub}</small></span><Seta /></a></li>)}</ul>
+      <BuscaNomes exemplo="Escola, hospital, empresa, vereador…" />
+    </section>
+
+    <Capitulo id="de-onde">
+    {h.origem.length > 0 && (
+      <section class="ch-parte" id="de-onde">
+        <div class="ch-lado">
+          <h2>De onde vem o dinheiro?</h2>
+          <p>De cada {reais(100)}, <strong>{h.propria?.texto ?? reais(0)} a própria prefeitura arrecada</strong>. O resto vem de fora.</p>
+          {h.propria?.par != null && Math.abs(Math.round(h.propria.par) - h.propria.n) >= 3 && (
+            <p>Nas cidades parecidas, a prefeitura arrecada {reais(h.propria.par)}{h.uniaoF?.par != null && Math.abs(h.uniaoF.par - h.uniaoF.n) >= 5 && (h.uniaoF.par > h.uniaoF.n) === (h.propria.par < h.propria.n) ? ` e depende ${h.uniaoF.par > h.uniaoF.n ? "mais" : "menos"} do governo federal` : ""}.</p>
+          )}
+        </div>
+        <div>
+          {h.origem.some((x) => x.par !== null) && <p class="ch-legenda"><span aria-hidden="true"><i></i></span>O risco mostra quanto é nas cidades parecidas.</p>}
+          <ul class="ch-barras">{h.origem.map((f) => <li>
+            <div class="n"><b>{f.nome}</b><small>{f.sub}</small></div>
+            <div class="t"><span class:list={["b", { neutra: f.neutra }]} style={`width:${pct(f.n, maior(h.origem))}`}></span>{f.par !== null && <span class="r" style={`left:calc(${pct(Math.round(f.par), maior(h.origem))} - 4.5px)`}></span>}</div>
+            <div class="v"><strong>{f.texto}</strong>{f.par !== null && <small>parecidas {Math.round(f.par)}</small>}</div>
+          </li>)}</ul>
+        </div>
+      </section>
+    )}
+    {h.semOrigem && (
+      <section class="ch-parte" id="de-onde">
+        <div class="ch-lado"><h2>De onde vem o dinheiro?</h2></div>
+        <p class="ch-aviso">A prefeitura não separou de onde veio o dinheiro. Ela declarou só o total: nas contas que mandou ao Tesouro não aparece nenhum repasse do governo federal, do estado ou do Fundeb.</p>
+      </section>
+    )}
+      <div class="un-curtas">
+        {impostos.length > 0 && <section class="ch-parte dt" id="impostos"><div class="ch-lado"><h3 class="pergunta">Que impostos a prefeitura cobra?</h3><p>O que moradores e empresas pagaram direto a ela em {k!.ano}.</p></div><div class="corpo"><Barras itens={impostos} /></div></section>}
+        <Assunto c={c} id="receitas" />
+      </div>
+      <Assunto c={c} id="origem" />
+    </Capitulo>
+
+    <Capitulo id="para-onde">
+    {h.areas.length > 0 && (
+      <section class="ch-parte" id="para-onde">
+        <div class="ch-lado">
+          <h2>Para onde vai o dinheiro?</h2>
+          <p>De cada {reais(100)}, <strong>{reais(se)} vão para saúde e educação</strong>.</p>
+          {h.explicaSaude && <p>{h.explicaSaude}</p>}
+          <p class="ch-miudo">Toque numa área para ir até ela.</p>
+        </div>
+        <div>
+          {h.areas.some((x) => x.par !== null) && <p class="ch-legenda"><span aria-hidden="true"><i></i></span>O risco mostra quanto é nas cidades parecidas.</p>}
+          <ul class="ch-barras">{h.areas.map((f) => <li>
+            <div class="n"><b><a href={`#${ANCORA[f.cod] ?? "areas"}`}>{f.nome}</a></b>{f.sub && <small>{f.sub}</small>}</div>
+            <div class="t"><span class:list={["b", { neutra: f.neutra }]} style={`width:${pct(f.n, maior(h.areas))}`}></span>{f.par !== null && <span class="r" style={`left:calc(${pct(Math.round(f.par), maior(h.areas))} - 4.5px)`}></span>}</div>
+            <div class="v"><strong>{f.texto}</strong>{f.par !== null && <small>parecidas {Math.round(f.par)}</small>}</div>
+          </li>)}</ul>
+        </div>
+      </section>
+    )}
+      <Assunto c={c} id="areas" />
+      <Assunto c={c} id="com-o-que" />
+    </Capitulo>
+
+    {DENTRO.map(({ id, nome, curtas, largas }) => { const x = h.historias.find((y) => y.id === id); return (
+      <Capitulo id={id} titulo={x ? undefined : nome}>
+        {x && <section class="ch-parte" id={id}>
+          <div class="ch-lado">
+            <h2>{x.nome}</h2>
+            {x.rs && <p class="ch-rs"><strong>{x.rs}</strong> de cada {reais(100)}</p>}
+            <p>{x.texto}</p>
+            {x.aqui !== null && x.par !== null && (
+              <div>
+                <p class="ch-rotulo">Gasto por morador no ano</p>
+                <div class="ch-comp aqui"><span>{c.nome}</span><i><b style={`width:${pct(x.aqui, Math.max(x.aqui, x.par))}`} /></i><strong>{reais(x.aqui)}</strong></div>
+                <div class="ch-comp"><span>Parecidas</span><i><b style={`width:${pct(x.par, Math.max(x.aqui, x.par))}`} /></i><strong>{reais(x.par)}</strong></div>
+                <p class="ch-miudo">{x.diferenca}</p>
+              </div>
+            )}
+          </div>
+          <div class="ch-medidas">
+            {x.medidas.map((m) => <Medida m={m} nome={c.nome} />)}
+            {x.serie.length > 0 && (
+              <div class="ch-serie" id="bebes">
+                <h3>Bebês que morrem antes de 1 ano</h3>
+                <p class="ch-miudo">a cada mil nascidos em {c.nome}, de {x.serie[0].ano} a {x.serie.at(-1)!.ano}{h.provisorios.length > 0 && `; ${h.provisorios.join(" e ")} ${h.provisorios.length > 1 ? "são provisórios" : "é provisório"}`}</p>
+                <div class="anos" role="img" aria-label={`Mortes a cada mil nascidos: ${x.serie.map((p) => `${p.ano}, ${p.valor.toFixed(1).replace(".", ",")}`).join("; ")}`}>
+                  {x.serie.map((p) => { const m = Math.max(...x.serie.map((q) => q.valor)); const ult = x.serie.filter((q) => !q.preliminar).at(-1); const marca = p === x.serie.at(-1) || p === ult;
+                    return <div class:list={{ dest: marca }}><span>{marca ? p.valor.toFixed(1).replace(".", ",") : ""}</span><i style={`height:${Math.round((120 * p.valor) / m)}px`}></i><small>{marca ? p.ano : ""}</small></div>; })}
+                </div>
+                <p class="ch-miudo">{x.notaSerie}</p>
+              </div>
+            )}
+            {x.aviso && x.medidas.length > 0 && <p class="ch-miudo">{x.aviso}</p>}
+          </div>
+        </section>}
+        <div class="un-curtas">{curtas.map((q) => <Assunto c={c} id={q} />)}</div>
+        {largas.map((q) => <Assunto c={c} id={q} />)}
+      </Capitulo>
+    ); })}
+
+    <Capitulo id="emendas" titulo={h.emendas || h.semEmendas ? undefined : "Emendas parlamentares"}>
+      {h.semEmendas && (
+        <section class="ch-parte" id="emendas">
+          <div class="ch-lado">
+            <h2>Quanto deputados e senadores mandam?</h2>
+            <p>Cada deputado e senador escolhe para onde vai uma parte do dinheiro federal. São as <strong>emendas parlamentares</strong>.</p>
+          </div>
+          <p class="ch-aviso">Em {h.semEmendas}, o registro do governo federal não mostra nenhuma emenda paga a {c.nome}.</p>
+        </section>
+      )}
+      {h.emendas && (
+        <section class="ch-parte" id="emendas">
+          <div class="ch-lado">
+            <h2>Quanto deputados e senadores mandam?</h2>
+            <p>Cada deputado e senador escolhe para onde vai uma parte do dinheiro federal. São as <strong>emendas parlamentares</strong>.</p>
+            <p>Em {h.emendas.ano}, {c.nome} recebeu <strong set:html={colar(moedaExtenso(h.emendas.total))} />. {h.emendas.comparacao}</p>
+            {h.emendas.mediana && (
+              <div>
+                <p class="ch-rotulo">Emendas por morador no ano</p>
+                <div class="ch-comp aqui"><span>{c.nome}</span><i><b style={`width:${pct(h.emendas.porHab, Math.max(h.emendas.porHab, h.emendas.mediana))}`} /></i><strong>{reais(h.emendas.porHab)}</strong></div>
+                <div class="ch-comp"><span>Parecidas</span><i><b style={`width:${pct(h.emendas.mediana, Math.max(h.emendas.porHab, h.emendas.mediana))}`} /></i><strong>{reais(h.emendas.mediana)}</strong></div>
+              </div>
+            )}
+          </div>
+          <div>
+            <div class="ch-dois">
+              <div><h3>Quem mais mandou</h3><Barras itens={h.emendas.autores} /></div>
+              <div><h3>Para que serve</h3><Barras itens={h.emendas.areas} /></div>
+            </div>
+            <p class="ch-ver"><a href={`/emendas/buscar?ente=${c.ibge}&ano=${h.emendas.ano}`}><span>Ver emenda por emenda</span><Seta /></a></p>
+          </div>
+        </section>
+      )}
+      <Assunto c={c} id="emendas-pagou" />
+      <Assunto c={c} id="emendas-estaduais" />
+    </Capitulo>
+
+    <Capitulo id="servidores" titulo="Servidores e eleitos" texto="O prefeito propõe o orçamento, e os vereadores votam. Quem faz o serviço são os servidores.">
+      <Assunto c={c} id="salarios" />
+      <div class="un-curtas"><Assunto c={c} id="pessoal" /><Assunto c={c} id="previdencia" /></div>
+      <Assunto c={c} id="quadro" />
+      <Assunto c={c} id="transparencia" />
+    </Capitulo>
+
+    <Capitulo id="compras" titulo="Compras e pagamentos" texto="Parte do dinheiro paga empresas e entidades, que vendem, constroem e prestam serviço para a prefeitura.">
+      {["pagamentos", "sem-licitacao", "precos", "contratos"].map((q) => <Assunto c={c} id={q} />)}
+    </Capitulo>
+
+    <Capitulo id="cuida-bem" titulo="A prefeitura cuida bem do dinheiro?" texto="O que a lei manda, quanto ela deve e como vão as contas deste ano.">
+      <Assunto c={c} id="avisos" />
+      <Assunto c={c} id="gestao-regras" />
+      <div class="un-curtas">{["divida", "capag", "ano-atual", "teto-fpm"].map((q) => <Assunto c={c} id={q} />)}</div>
+      <Assunto c={c} id="gestao-contas" />
+      <Assunto c={c} id="gestao" />
+    </Capitulo>
+
+    <Capitulo id="nao-e-da-prefeitura" titulo="E o que não é da prefeitura?" texto={`A polícia é do governo do estado. A aposentadoria do INSS é do governo federal. Eles também gastam em ${c.nome}. <a href="${caminhoEstado(c.uf)}">Veja o gasto ${deUf(c.uf)}</a>.`}>
+      <Assunto c={c} id="seguranca" />
+      <div class="un-curtas">{["transito", "beneficios", "saiu-voltou", "ir", "federal-aqui", "estado-aqui"].map((q) => <Assunto c={c} id={q} />)}</div>
+      <Assunto c={c} id="obras-paradas" />
+    </Capitulo>
+
+    <Capitulo id="trabalho" titulo="Trabalho e empresas" texto="Quem tem emprego, quem vive com pouco e as empresas daqui que devem à União ou pegaram empréstimo público.">
+      <div class="un-curtas"><Assunto c={c} id="emprego" /><Assunto c={c} id="pobreza" /></div>
+      <Assunto c={c} id="divida-ativa" />
+      <Assunto c={c} id="bndes" />
+    </Capitulo>
+
+    <Capitulo id="nota-da-cidade" titulo={`Como vai ${c.nome}?`} texto="Onde a cidade fica mais longe das parecidas, e a nota dela.">
+      {h.destaques.length > 0 && <section class="ch-solta" id="atencao"><h3 class="pergunta">O que chama atenção</h3><div class="ch-tres">{h.destaques.map((d) => <div><h4>{d.titulo}</h4><p set:html={colar(d.texto)} /></div>)}</div></section>}
+      <Assunto c={c} id="ibdm" />
+    </Capitulo>
+
+    <footer class="ch-pe">
+      <h2>Como ler os números</h2>
+      <p>
+        “Melhor” e “Pior” só aparecem quando a diferença para as cidades parecidas é de 10% ou mais. Os reais de cada {reais(100)} são arredondados. O risco das
+        parecidas é a cidade do meio em cada linha; por isso os riscos não somam {reais(100)}. As contas são as que a prefeitura entregou ao Tesouro; o resto vem do Censo, do SUS, do Ideb
+        e de outras fontes públicas, ditas em “Como lemos este número”.
+        {(c.ano ?? 0) >= 2024 && " O valor por morador usa a população que o IBGE estimou para o mesmo ano."}
+        {" "}<a href="/dados">Baixar os dados</a>
+      </p>
+    </footer>
+  </SoComDado>
+  </div>
+  {baseDoAno && <script type="application/json" id="ficha-base" set:html={JSON.stringify(baseDoAno).replace(/</g, "\\u003c")} />}
+</Base>
+
+<script is:inline define:vars={{ ONDE }}>
+  // As listas mostram só o começo: 4 linhas (3 no celular) e o botão que abre o resto (lib/listas.ts lê o número depois deste script).
+  var linhas = matchMedia("(max-width: 760px)").matches ? 3 : 4;
+  document.querySelectorAll(".un [data-lista-longa]").forEach(function (l) { l.dataset.mostra = Math.min(linhas, l.dataset.mostra || 5); });
+  (function () {
+    var barra = document.querySelector("[data-barra]"), onde = barra.querySelector("[data-capitulo]"), caps = [].slice.call(document.querySelectorAll("[data-cap]"));
+    var links = [].slice.call(barra.querySelectorAll("nav a")), pedido = 0, mexeu = false;
+    var el = function (id) { return id ? document.getElementById(id) : null; }, pedida = function () { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } };
+    // Um link antigo, ou para uma pergunta que esta cidade não tem, vai para o capítulo dela. Sem # e com o ano (?ano=2018), vai para as contas do ano.
+    function acertar() {
+      var id = pedida(), novo = ONDE[id];
+      if (!id && /[?&]ano=\d/.test(location.search)) novo = "receitas";
+      else if (!id || el(id) || /^seguir/.test(id)) return;
+      if (novo && !el(novo)) novo = ONDE[novo];
+      if (el(novo)) location.replace("#" + novo);
+    }
+    function olhar() {
+      pedido = 0;
+      var a = null; caps.forEach(function (x) { if (x.getBoundingClientRect().top <= 90) a = x; });
+      var l = a && links.filter(function (y) { return y.hash === "#" + a.dataset.cap; })[0];
+      onde.textContent = l ? l.textContent : "";
+      links.forEach(function (y) { if (y === l) y.setAttribute("aria-current", "true"); else y.removeAttribute("aria-current"); });
+      barra.classList.toggle("presa", barra.getBoundingClientRect().top <= 0);
+    }
+    addEventListener("scroll", function () { if (!pedido) pedido = requestAnimationFrame(olhar); }, { passive: true });
+    barra.querySelector("nav").addEventListener("click", function (e) { if (e.target.closest("a")) barra.open = false; });
+    document.addEventListener("click", function (e) { if (barra.open && !barra.contains(e.target)) barra.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") barra.open = false; });
+    // Quem chegou por um # fica nele mesmo se as letras e as listas mudarem o tamanho da página enquanto ela carrega.
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, function () { mexeu = true; }, { passive: true, once: true }); });
+    addEventListener("load", function () { var a = el(pedida()); if (a && !mexeu) a.scrollIntoView({ behavior: "instant" }); });
+    addEventListener("hashchange", acertar); acertar(); olhar();
+  })();
+</script>

@@ -11,6 +11,7 @@ import Termo from "../Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import type { Cidade } from "../../lib/cidades";
 import { cemQuadrados, deCada100, origemDoDinheiroDe } from "../../lib/pagamentos";
+import { emendasDe } from "../../lib/indicadores";
 
 interface Props {
   cidade: Cidade;
@@ -23,6 +24,8 @@ interface Props {
 }
 const { cidade, quem, faixa, cartao = false } = Astro.props;
 const o = origemDoDinheiroDe(cidade);
+// Sem emenda federal registrada, a página não tem a parte das emendas: o link não teria para onde ir.
+const temEmendas = (emendasDe(cidade, "mun")?.total ?? 0) > 0;
 // Em GO os pagamentos vêm do portal de transparência da própria prefeitura (Núcleo Gov), não do tribunal.
 const aQuem = o?.fonte.startsWith("Portais") ? "no portal de transparência dela" : "ao Tribunal de Contas";
 
@@ -114,7 +117,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
     {o.deEmenda.length > 0 && (
       <p class="menor">
         Na lista, quem recebeu o dinheiro das emendas de deputados federais e senadores ({moedaCurta(o.emendasFederais)}) e de deputados
-        estaduais ({moedaCurta(o.emendasEstaduais)}). Quem mandou as emendas: <a href="#emendas">veja em Emendas</a>.
+        estaduais ({moedaCurta(o.emendasEstaduais)}).{temEmendas && <> Quem mandou as emendas: <a href="#emendas">veja em Emendas</a>.</>}
       </p>
     )}
     <p class="menor">
@@ -176,7 +179,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
           </ol>
           <p class="menor" data-dado>
             Emendas de deputados federais e senadores ({moedaCurta(o.emendasFederais)}) e de deputados estaduais ({moedaCurta(o.emendasEstaduais)}).
-            {" "}<a href="#emendas">Quem mandou as emendas</a>
+            {temEmendas && <>{" "}<a href="#emendas">Quem mandou as emendas</a></>}
           </p>
         </div>
       )}

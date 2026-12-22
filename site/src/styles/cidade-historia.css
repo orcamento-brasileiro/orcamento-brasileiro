@@ -1,4 +1,4 @@
-/* TESTE (22/12/2026): a página de cidade como "o caminho do dinheiro" (components/cidade/PaginaCidadeTeste.astro). */
+/* A página de cidade como "o caminho do dinheiro" (components/cidade/PaginaCidade.astro). */
 .ch { font-size: 18px; line-height: 1.5; }
 .ch p, .ch ul { margin: 0; padding: 0; }
 .ch ul { list-style: none; }
@@ -100,6 +100,7 @@
 @container (max-height: 150px) and (max-width: 215px) { .ch-mapa .q { display: none; } }
 @container (max-height: 105px) and (max-width: 215px) { .ch-mapa .in { padding: 8px 10px; gap: 2px; } .ch-mapa .nome { font-size: 15px; } .ch-mapa strong { font-size: 24px; } }
 @container (max-height: 112px) and (min-width: 216px) { .ch-mapa .in { flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px; } .ch-mapa strong { white-space: nowrap; font-size: 26px; } .ch-mapa .q { margin: 0 0 0 auto; } }
+@container (max-height: 112px) and (min-width: 216px) and (max-width: 270px) { .ch-mapa .in { gap: 6px; padding: 8px 10px; } .ch-mapa .nome { font-size: 15px; } .ch-mapa strong { font-size: 23px; } }
 
 .ch-ganchos li { border-top: 1px solid var(--areia); }
 .ch-ganchos a { display: grid; grid-template-columns: 160px minmax(0, 1fr) 24px; gap: 4px 20px; align-items: center; padding: 18px 0; color: var(--tinta); text-decoration: none; }

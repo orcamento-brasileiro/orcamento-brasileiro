@@ -3,7 +3,7 @@
 /obras-paradas/   /obras/paradas/  301
 /quem-publica     /transparencia-verificada/#mapa  301
 /quem-publica/    /transparencia-verificada/#mapa  301
-# A aba "A prefeitura" é o mesmo arquivo da página da cidade (200: o endereço não muda; components/AbasCidade.astro abre
-# na parte certa). Sem uma cópia por cidade: são 5.569 arquivos a menos, e o plano aceita 20 mil por publicação.
-/cidades/:uf/:cidade/prefeitura    /cidades/:uf/:cidade/prefeitura/  301
-/cidades/:uf/:cidade/prefeitura/   /cidades/:uf/:cidade/  200
+# A antiga aba "A prefeitura": agora a cidade é uma página só. O link para um assunto (…/prefeitura/#gestao) leva o # junto,
+# e a página manda para os detalhes (components/cidade/PaginaCidade.astro).
+/cidades/:uf/:cidade/prefeitura    /cidades/:uf/:cidade/  301
+/cidades/:uf/:cidade/prefeitura/   /cidades/:uf/:cidade/  301

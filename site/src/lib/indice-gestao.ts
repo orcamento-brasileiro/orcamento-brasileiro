@@ -101,3 +101,15 @@ export const CAPITAIS = [1100205, 1302603, 1200401, 5002704, 1600303, 1400100, 5
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 /** "2026-12" → "dezembro de 2026" */
 export const mesExtenso = (aaaamm: string) => (aaaamm ? `${MESES[Number(aaaamm.slice(5, 7)) - 1]} de ${aaaamm.slice(0, 4)}` : "");
+
+/** Como a prefeitura ficou em cada regra da lei que tem resposta certa; "falta" é o número que ela não declarou. */
+export type SituacaoRegra = "ok" | "nao" | "parte" | "falta";
+export function situacaoDasRegras(g: NonNullable<CidadeGestao["regras"]>): Record<"educacao" | "saude" | "salarios" | "contas" | "relatorios", SituacaoRegra | null> {
+  const minimo = (v: number | null, piso: number): SituacaoRegra => (v === null ? "falta" : v >= piso ? "ok" : "nao");
+  const prazos = [g[5], g[7]].filter((v): v is number => v !== null);
+  return {
+    educacao: minimo(g[0], 25), saude: minimo(g[1], 15), salarios: g[2] === null ? "falta" : g[2] <= 54 ? "ok" : "nao",
+    contas: g[4] === "nao-entregue" ? "nao" : g[4] === "inconsistente" || g[6] === 0 ? "parte" : "ok",
+    relatorios: !prazos.length ? null : prazos.every((v) => v >= 1) ? "ok" : prazos.every((v) => v <= 0) ? "nao" : "parte",
+  };
+}

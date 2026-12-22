@@ -52,15 +52,6 @@ const { ativo, abas, nome } = Astro.props;
     let altura = 0;
     let topo = 0;
     let atual = Math.max(0, links.findIndex((a) => a.hasAttribute("aria-current")));
-    // O endereço da segunda parte pode vir do mesmo arquivo da primeira (…/prefeitura/, em public/_redirects):
-    // quem diz onde abrir é o endereço, não o que foi escrito no build.
-    const doEndereco = links.findIndex((a) => a.pathname === location.pathname);
-    if (doEndereco > atual && links[doEndereco].pathname !== links[atual].pathname) {
-      links[atual].removeAttribute("aria-current");
-      links[doEndereco].setAttribute("aria-current", "location");
-      atual = doEndereco;
-      document.title = links[atual].dataset.titulo!;
-    }
     // O link para um assunto (…/prefeitura/#emendas-pagou, como o do mapa das emendas): abre nele.
     const assunto = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     let mexeu = false;
@@ -153,7 +144,5 @@ const { ativo, abas, nome } = Astro.props;
     .abas a { flex: 1; padding: 10px 8px 8px; font-size: 17px; text-align: center; }
     .abas a small { font-size: 12px; }
   }
-  /* Num celular muito estreito, "como ela usa o dinheiro" quebra em duas linhas em vez de passar da tela. */
-  @media (max-width: 345px) { .abas a { flex: 1 1 0; min-width: 0; padding-inline: 4px; white-space: normal; } }
   @media (prefers-reduced-motion: reduce) { .nome-preso { transition: none; } }
 </style>

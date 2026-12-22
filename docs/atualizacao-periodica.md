@@ -139,7 +139,8 @@ pastas do espelho, pelo DuckDB no navegador. Nenhuma página lê `pipeline/refer
 
 ### Páginas de cidade e de estado
 
-`PaginaCidade.astro` e `PaginaEstado.astro` (também `/prefeitura` e `/governo`). Uma linha por seção.
+`cidade/PaginaCidade.astro` (a principal), `cidade/PaginaDetalhes.astro` (`/detalhes`), `PaginaDistritoFederal.astro` e `PaginaEstado.astro` (também
+`/governo`). Uma linha por seção.
 
 | Seção | Comando | Situação |
 | --- | --- | --- |

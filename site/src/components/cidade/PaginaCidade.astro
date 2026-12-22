@@ -1,22 +1,24 @@
 ---
 /**
- * TESTE (22/12/2026): a página de uma cidade contada como o caminho do dinheiro, sem abas: o imposto que saiu e voltou,
- * quanto entrou, saiu e sobrou na prefeitura, de onde vem,
- * para onde vai, o que cada área entrega, quem manda e quem recebe e, no fim, um gráfico que leva aos detalhes.
- * Os números e as frases vêm de lib/cidade-historia.ts. Não substitui a página atual (PaginaCidadeSimples.astro).
+ * A página de uma cidade (`/cidades/sp/campinas/`), contada como o caminho do dinheiro: o imposto que saiu e voltou, quanto
+ * entrou, saiu e sobrou na prefeitura, de onde vem, para onde vai, o que cada área entrega, quem manda e quem recebe e, no fim,
+ * um gráfico que leva aos detalhes (PaginaDetalhes.astro). É para quem nunca leu um orçamento: uma pergunta por parte, uma
+ * frase que responde e poucos números. Os números e as frases vêm de lib/cidade-historia.ts.
+ * O Distrito Federal tem a página dele (components/PaginaDistritoFederal.astro).
  */
 import Base from "../../layouts/Base.astro";
 import BuscaNomes from "../BuscaNomes.astro";
 import Seguir from "../Seguir.astro";
 import VideoCidade from "../VideoCidade.astro";
-import BlocoMapa from "./teste/BlocoMapa.astro";
-import Lista from "./teste/Lista.astro";
-import Medida from "./teste/Medida.astro";
-import Seta from "./teste/Seta.astro";
-import Tres from "./teste/Tres.astro";
-import ImpostoTeste from "./teste/ImpostoTeste.astro";
-import Barras from "./teste/Barras.astro";
-import Ver from "./teste/Ver.astro";
+import BlocoMapa from "./partes/BlocoMapa.astro";
+import Lista from "./partes/Lista.astro";
+import Medida from "./partes/Medida.astro";
+import Seta from "./partes/Seta.astro";
+import Tres from "./partes/Tres.astro";
+import Imposto from "./partes/Imposto.astro";
+import Barras from "./partes/Barras.astro";
+import Ver from "./partes/Ver.astro";
+import { avisosDe, type AvisoDado } from "../../lib/avisos";
 import { caminhoCidade, caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, type Cidade } from "../../lib/cidades";
 import { cidadeHistoria, colar, reais, type Fatia } from "../../lib/cidade-historia";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
@@ -27,11 +29,11 @@ import "../../styles/cidade-detalhes.css";
 interface Props { c: Cidade }
 const { c } = Astro.props;
 const nomeUf = NOMES_UF[c.uf] ?? c.uf;
-const detalhes = `/teste-cidade${caminhoCidade(c).replace(/^\/cidades/, "")}/detalhes/`;
+const detalhes = `${caminhoCidade(c)}/detalhes/`;
 const rotulo = c.faixa !== undefined ? docCidades!.faixas[c.faixa]?.replace(/habitantes$/, "moradores") : undefined;
 const comparadas = rotulo ? `cidades ${/^(até|mais)\s/i.test(rotulo) ? "com " : ""}${rotulo}` : null;
 const quantas = parecidasDe(c)?.length ?? 0;
-const h = await cidadeHistoria(c, comparadas, detalhes);
+const h = await cidadeHistoria(c, detalhes);
 const { s } = h;
 
 const maior = (xs: Fatia[]) => Math.max(1, ...xs.map((x) => Math.max(x.n, x.par ?? 0)));
@@ -47,9 +49,20 @@ const curta = (v: number) => (iguais && v >= 1e6 && v === Math.max(v, Math.min(k
 const cem = k ? (100 * Math.abs(k.saldo)) / k.receita : 0, porCem = cem < 0.5 ? "menos de R$ 1" : reais(cem);
 
 const partes = (t: string) => colar(t);
+const descricao = `De onde vem e para onde vai o dinheiro de ${c.nome}, em palavras simples: imposto, saúde, escola, emendas e quem recebe.${k ? ` Em ${k.ano}, a prefeitura gastou ${moedaExtenso(k.despesa)}.` : ""}`;
+
+// O aviso de que o ano mostrado aqui tem número suspeito, ou de que falta ano mais novo. Os outros anos e a explicação estão nos detalhes (components/gasto/Avisos.astro).
+const dado = avisosDe(c.ibge, "mun").find((a): a is AvisoDado => a.tipo === "dado");
+const juntarAnos = (xs: number[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
+const faltam = dado?.anos.filter((a) => a.motivos.every((m) => m.tipo === "falta")).map((a) => a.ano).filter((a) => a > (c.ano ?? 0)) ?? [];
+const suspeito = !!dado?.anos.some((a) => a.ano === c.ano);
+const aviso = [
+  suspeito ? `Os números de ${c.ano} podem estar errados nas contas que a prefeitura entregou.` : "",
+  faltam.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntarAnos(faltam)}.` : "",
+].filter(Boolean).join(" ");
 ---
 
-<Base title={`${c.nome} (${c.uf}), página de teste · Orçamento Brasileiro`} description={`Teste da página de ${c.nome}.`}>
+<Base title={`${c.nome} (${c.uf}) · Orçamento Brasileiro`} description={descricao}>
   <div class="wrap ch">
     <nav aria-label="Caminho" class="ch-caminho">
       <a href="/cidades">Cidades</a><span aria-hidden="true">/</span><a href={caminhoEstado(c.uf)}>{nomeUf}</a><span aria-hidden="true">/</span><span>{c.nome}</span>
@@ -61,9 +74,9 @@ const partes = (t: string) => colar(t);
         <Seguir nome={c.nome} alvos={[{ alvo: `mun-${c.ibge}`, nome: c.nome, papel: "a prefeitura", marcado: true }, { alvo: `uf-${c.uf}`, nome: nomeUf, papel: "o governo do estado", marcado: false }]} />
       </div>
     </header>
-    <VideoCidade ibge={c.ibge} nome={c.nome} fixo />
+    <VideoCidade ibge={c.ibge} nome={c.nome} />
 
-    {s.imposto && <ImpostoTeste imposto={s.imposto} nome={c.nome} uf={c.uf} ver={`${detalhes}#saiu-voltou`} />}
+    {s.imposto && <Imposto imposto={s.imposto} nome={c.nome} uf={c.uf} ver={`${detalhes}#saiu-voltou`} />}
 
     {k ? (
       <section class="ch-topo" id="prefeitura">
@@ -75,9 +88,10 @@ const partes = (t: string) => colar(t);
           { nome: k.saldo >= 0 ? "Sobrou" : "Faltou", valor: curta(Math.abs(k.saldo)), sub: k.saldo >= 0 ? `${porCem} de cada ${reais(100)} que entraram` : `${porCem} para cada ${reais(100)} que entraram. A prefeitura usou dinheiro guardado ou deixou contas para o ano seguinte`, v: Math.abs(k.saldo), cor: k.saldo >= 0 ? "amarelo" : "laranja" },
         ]} />
         {h.porMesPar && <p class="ch-miudo"><strong>Cidades parecidas</strong> são as {quantas.toLocaleString("pt-BR")} {comparadas}. O número delas é o da cidade do meio: metade gasta mais, metade gasta menos.</p>}
+        {aviso && <p class="ch-aviso">{aviso} <a href={`${detalhes}#avisos`}>Veja o motivo</a></p>}
         {h.ver.contas && <Ver {...h.ver.contas} />}
       </section>
-    ) : h.total <= 0 && <p class="ch-aviso">A prefeitura não entregou ao Tesouro as contas de nenhum ano recente.</p>}
+    ) : h.total <= 0 && <p class="ch-aviso">A prefeitura não entregou ao Tesouro as contas de nenhum ano entre {docCidades!.anos[0]} e {docCidades!.anos.at(-1)}. Por isso falta aqui quanto ela recebeu e gastou.</p>}
 
     {h.origem.length > 0 && (
       <section class="ch-parte" id="de-onde">
@@ -97,6 +111,12 @@ const partes = (t: string) => colar(t);
           </li>)}</ul>
           {h.ver.receita && <Ver {...h.ver.receita} />}
         </div>
+      </section>
+    )}
+    {h.semOrigem && (
+      <section class="ch-parte" id="de-onde">
+        <div class="ch-lado"><h2>De onde vem o dinheiro?</h2></div>
+        <p class="ch-aviso">A prefeitura não separou de onde veio o dinheiro. Ela declarou só o total: nas contas que mandou ao Tesouro não aparece nenhum repasse do governo federal, do estado ou do Fundeb.</p>
       </section>
     )}
 
@@ -160,6 +180,18 @@ const partes = (t: string) => colar(t);
       </section>
     )}
 
+    {h.semEmendas && (
+      <section class="ch-parte" id="emendas">
+        <div class="ch-lado">
+          <h2>Quanto deputados e senadores mandam?</h2>
+          <p>Cada deputado e senador escolhe para onde vai uma parte do dinheiro federal. São as <strong>emendas parlamentares</strong>.</p>
+        </div>
+        <div>
+          <p class="ch-aviso">Em {h.semEmendas.ano}, o registro do governo federal não mostra nenhuma emenda paga a {c.nome}.</p>
+          {h.semEmendas.ver && <Ver {...h.semEmendas.ver} />}
+        </div>
+      </section>
+    )}
     {h.emendas && (
       <section class="ch-parte" id="emendas">
         <div class="ch-lado">
@@ -202,7 +234,7 @@ const partes = (t: string) => colar(t);
 
     {(h.seguros.length > 0 || h.naoEDela.length > 0) && (
       <section class="ch-parte" id="nao-e-da-prefeitura">
-        <div class="ch-lado"><h2>E o que não é da prefeitura?</h2><p>A polícia é do governo do estado. A aposentadoria do INSS é do governo federal. Eles também gastam em {c.nome}.</p></div>
+        <div class="ch-lado"><h2>E o que não é da prefeitura?</h2><p>A polícia é do governo do estado. A aposentadoria do INSS é do governo federal. Eles também gastam em {c.nome}. <a href={caminhoEstado(c.uf)}>Veja o gasto {deUf(c.uf)}</a>.</p></div>
         <div class="ch-medidas">
           {h.seguros.map((m) => <Medida m={m} nome={c.nome} />)}
           {h.notaSeguro && <p class="ch-miudo">{h.notaSeguro}</p>}
@@ -242,8 +274,17 @@ const partes = (t: string) => colar(t);
       <p>
         “Melhor” e “Pior” só aparecem quando a diferença para as cidades parecidas é de 10% ou mais. Os reais de cada {reais(100)} são arredondados. O risco das
         parecidas é a cidade do meio em cada linha; por isso os riscos não somam {reais(100)}. As contas são as que a prefeitura entregou ao Tesouro; o resto vem do Censo, do SUS e do Ideb.
+        {(c.ano ?? 0) >= 2024 && " O valor por morador usa a população que o IBGE estimou para o mesmo ano."}
         {" "}<a href={detalhes}>Ver todos os números de {c.nome}</a> · <a href="/dados">Baixar os dados</a>
       </p>
     </footer>
   </div>
 </Base>
+
+{/* Antes de a página aparecer: um link antigo para um assunto que está nos detalhes (…/#emendas-pagou, …/prefeitura/#gestao) ou para
+    outro ano das contas (?ano=2018) vai para lá. No fim do documento, para já conhecer os assuntos daqui. */}
+<script is:inline define:vars={{ detalhes }}>
+  var id = decodeURIComponent(location.hash.slice(1)), aqui = !id || document.getElementById(id) || /^(seguir|parte-|imposto)/.test(id), ano = /[?&]ano=\d/.test(location.search);
+  if (id === "parte-prefeitura" && document.getElementById("prefeitura")) location.replace("#prefeitura");
+  else if (!aqui || ano) location.replace(detalhes + location.search + (aqui ? "#receitas" : location.hash));
+</script>

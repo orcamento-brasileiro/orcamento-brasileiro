@@ -75,7 +75,12 @@ try {
   confere("ordem dos menores", men?.menores.every((x, i, a) => !i || a[i - 1].valor <= x.valor) && men.menores[0].posicao === 1);
   const df = await chamar("ranking", { indicador: "saude_por_morador", posicao_de: "DF", tipo: "estado" });
   confere("DF fora do ranking de propósito, sem dizer que falta a conta", df.texto.includes("de propósito") && !df.texto.includes("não entregou"), df.texto.slice(-500));
-  for (const t of ["Brasil", "governo federal", "União"]) confere(`"${t}" diz que não há dado federal`, (await chamar("ver_lugar", { lugar: t })).texto.includes("Não há dados do governo federal"));
+  for (const t of ["Brasil", "governo federal", "União"]) confere(`"${t}" diz que o federal está no site`, (await chamar("ver_lugar", { lugar: t })).texto.includes("publica, sim, o orçamento do governo federal"));
+  // O site devolve a página inicial quando o endereço não existe: a página certa tem um título só dela.
+  const titulo = (html) => html.match(/<title>([^<]*)/)?.[1];
+  const inicial = titulo(await lerPagina("https://orcamentobrasileiro.com.br/").catch(() => ""));
+  const links = [...new Set(cliente.getInstructions().match(/https:\/\/orcamentobrasileiro\.com\.br\/[\w\/-]+/g))];
+  await Promise.all(links.map(async (u) => { const t = titulo(await lerPagina(u).catch(() => "")); confere(`o link do federal existe: ${u}`, !!inicial && !!t && t !== inicial, String(t)); }));
   confere("Brasil Novo/PA continua achável", (await chamar("ver_lugar", { lugar: "Brasil Novo/PA" })).d?.uf === "PA");
   const mar = (await chamar("ver_lugar", { lugar: "Maricá/RJ", assuntos: ["educacao"] })).d;
   confere("gasto por aluno avisa do ensino superior", mar?.educacao.gasto_por_aluno.observacao.includes("ensino superior"));

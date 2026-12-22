@@ -172,6 +172,10 @@
   .mapa-emendas #mun-lista .meta a { color: var(--verde); }
   .mapa-emendas #mun-lista .meta a.externo { color: var(--texto-3); margin-left: 4px; }
   .mapa-emendas #mun-lista .objeto { font-size: 12.5px; margin-top: 3px; line-height: 1.4; }
+  .mapa-emendas #mun-lista .objeto ul { margin: 3px 0 2px; padding-left: 15px; }
+  .mapa-emendas #mun-lista .objeto li { display: list-item; padding: 1px 0; border: 0; }
+  .mapa-emendas #mun-lista .objeto li b { font-weight: 600; white-space: nowrap; }
+  .mapa-emendas #mun-lista .objeto a { color: var(--verde); }
   .mapa-emendas #mun-lista .objeto.vazio { color: var(--texto-3); font-style: italic; }
   .mapa-emendas #mun-lista .para { font-size: 11.5px; color: var(--texto-2); margin-top: 3px; }
   .mapa-emendas #mun-lista .para b { font-weight: 600; }

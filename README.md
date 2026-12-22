@@ -41,7 +41,7 @@ Tudo vem de dados abertos oficiais. Os arquivos das fontes, como vieram, e os JS
 | Previdência Social | Benefícios do INSS pagos em cada município | `inss` |
 | DATASUS | Mortalidade (SIM) e nascidos vivos (SINASC) | `saude`, `seguranca` |
 | INEP | Ideb; matrículas do Censo Escolar | `ideb`, `matriculas` |
-| IBGE | População, Censo 2022 (água e esgoto), IPCA, malhas | `populacao`, `saneamento`, `mapa` |
+| IBGE | População (a dos valores por morador, de 2024 em diante, e a das taxas ano a ano), Censo 2022 (água e esgoto), IPCA, malhas | `cidades`, `mapa` e `rreo` (`moradores.py`), `populacao`, `saneamento` |
 | Governos de MG e PB | Gasto estadual por município | `estado-mg`, `estado-pb` |
 | Governos do PR e de SC | Folha de pagamento estadual por cidade de trabalho | `estado-pr`, `estado-sc` |
 

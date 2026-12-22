@@ -44,6 +44,7 @@ download).
 | `ideb`, `escolas`, `matriculas`, `saneamento` | INEP e Censo 2022 | anual | publicar (se o INEP recusar, cópia de referência) |
 | `gasto-federal 2025`, `fluxo 2025` | Portal da Transparência e Compras.gov.br | ano fechado | publicar (ano fixo) |
 | `populacao`, `previdencia` | IBGE, Ministério da Previdência (ISP-RPPS) | anual | publicar |
+| população dos valores por morador (`moradores.py`, dentro de `cidades`, `mapa` e `rreo`) | IBGE, estimativas (tabela 6579) | anual, no fim de agosto | publicar; se o IBGE recusar, a última cópia (`pipeline/referencia/moradores.json`) |
 | `emendas` | CGU, arquivo "Emendas Parlamentares" | todo dia | publicar (os números por cidade; o explorador é à mão, abaixo) |
 | `saude`, `seguranca` | DATASUS (mortalidade infantil), homicídios | anual | publicar |
 | `rfb`, `icms`, `irpf`, `inss` | Receita Federal, SEFAZ-SP, INSS | anual ou mensal | publicar |

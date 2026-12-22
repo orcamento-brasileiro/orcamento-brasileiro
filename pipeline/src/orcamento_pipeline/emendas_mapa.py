@@ -16,9 +16,10 @@ a versão vem do conteúdo dos Parquets e do FORMATO dos arquivos, e o cache nun
                      ar: [[área, R$ mil]×3], au: [[autor, R$ mil]×3], t: [[tipo, R$ mil]], ap: [[parlamentar, R$ mil]×3]}}}
 - autores.json      {autor: {foto: "fotos/<slug>.jpg", casa, partido, uf}}, só quem casou com o cadastro
 - por-autor.json    {"ibges": [...], "anos": [...], "autores": {autor: {tipo, t, p: [[i_mun, i_ano, R$ mil], ...]}}}
-- mun/<ibge>.json   [[emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto], ...], uma linha
-                     para cada favorecido de cada emenda. O objeto é o do próprio favorecido: texto, null (sem objeto
-                     informado) ou [[objeto ou null, R$ mil previstos], ...] quando nenhum vale para o total
+- mun/<ibge>.json   [[emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto, por_ano], ...],
+                     uma linha para cada favorecido de cada emenda. O objeto é o do próprio favorecido: texto, null (sem objeto
+                     informado) ou [[objeto ou null, R$ mil previstos], ...] quando nenhum vale para o total. O por_ano só
+                     vem quando a emenda foi paga em mais de um ano: {ano: R$ mil}, para a lista de um ano não somar os outros
 - fotos/<slug>.jpg  as fotos oficiais, copiadas (o site nunca aponta para a Câmara ou o Senado)
 e um resumo pequeno em site/public/data/emendas-mapa/resumo.json (cópia em pipeline/referencia/), com o
 endereço da versão no bucket, que a página lê no build. Localmente, um link simbólico em
@@ -36,6 +37,7 @@ import shutil
 import unicodedata
 import urllib.request
 from collections import defaultdict
+from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
 
@@ -55,7 +57,7 @@ URL = "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/
 LEGISLATURAS = (55, 56, 57)   # 2015–2019, 2019–2023, 2023–2027
 PESSOA = ("Individual", "Pix")   # os tipos de emenda que têm um parlamentar por autor
 DF = "5300108"
-FORMATO = 2   # aumente quando mudar o que vai nos arquivos do mapa sem mudar os Parquets (2: uma linha por favorecido)
+FORMATO = 3   # aumente quando mudar o que vai nos arquivos do mapa sem mudar os Parquets (3: quanto foi pago em cada ano)
 SEM_NUMERO = "Sem informação"   # o "número" dos pagamentos que a CGU publica sem dizer a emenda
 FOLGA = 1.05   # o pago pode passar um pouco do previsto (rendimento, arredondamento) sem que falte plano
 # O campo do objeto preenchido sem objeto nenhum.
@@ -162,8 +164,8 @@ def objeto_do_favorecido(planos: list[dict] | None, pago: float) -> str | list |
 
 
 def linhas_das_cidades(con: duckdb.DuckDBPyConnection, pagamentos: Path, textos: Path) -> list[tuple]:
-    """(ibge, emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto), por cidade e da maior
-    para a menor: uma linha para cada favorecido de cada emenda, com o valor e o objeto dele.
+    """(ibge, emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto, por_ano), por cidade e da
+    maior para a menor: uma linha para cada favorecido de cada emenda, com o valor e o objeto dele.
 
     Uma emenda pode ir para dezenas de favorecidos, cada um com o seu plano. O objeto é ligado por emenda E favorecido:
     - pelo CNPJ, nos planos das emendas Pix e nas parcerias;
@@ -204,15 +206,26 @@ def linhas_das_cidades(con: duckdb.DuckDBPyConnection, pagamentos: Path, textos:
         GROUP BY emenda, quem""")
     # Pagamento sem número de emenda não é uma emenda: agrupa por autor e favorecido, e não ganha objeto.
     regs = con.execute(f"""
-        SELECT ibge, emenda, autor, tipo, a0, a1, mil, favorecido, area, total, planos FROM (
+        SELECT ibge, emenda, autor, tipo, a0, a1, mil, favorecido, area, total, planos, pagos FROM (
           SELECT ibge, emenda, quem, arg_max(autor, (valor, autor)) AS autor, arg_max(tipo, (valor, tipo)) AS tipo, min(ano) AS a0, max(ano) AS a1,
                  round(sum(valor) / 1e3)::BIGINT AS mil, sum(valor) AS reais,
-                 arg_max(favorecido, (valor, favorecido)) AS favorecido, arg_max(area, (valor, area)) AS area
+                 arg_max(favorecido, (valor, favorecido)) AS favorecido, arg_max(area, (valor, area)) AS area,
+                 CASE WHEN min(ano) < max(ano) THEN list({{'ano': ano, 'valor': valor}}) END AS pagos
           FROM pago WHERE ibge IS NOT NULL AND ibge <> ''
           GROUP BY ibge, emenda, quem, CASE WHEN emenda = '{SEM_NUMERO}' THEN autor ELSE '' END)
         LEFT JOIN objetos USING (emenda, quem)
         ORDER BY ibge, reais DESC, emenda, favorecido, autor, quem""").fetchall()
-    return [(*r[:6], int(r[6]), titulo(r[7]), r[8], objeto_do_favorecido(r[10], r[9] or 0)) for r in regs]
+    return [(*r[:6], int(r[6]), titulo(r[7]), r[8], objeto_do_favorecido(r[10], r[9] or 0), por_ano(r[11])) for r in regs]
+
+
+def por_ano(pagos: list[dict] | None) -> dict[str, int] | None:
+    """{ano: R$ mil} de uma emenda paga em mais de um ano; None quando foi num ano só (vale o total)."""
+    if not pagos:
+        return None
+    soma: dict[int, Decimal] = defaultdict(Decimal)
+    for p in pagos:
+        soma[p["ano"]] += p["valor"]
+    return {str(a): round(v / 1000) for a, v in sorted(soma.items())}
 
 
 def versao_do_mapa() -> str:

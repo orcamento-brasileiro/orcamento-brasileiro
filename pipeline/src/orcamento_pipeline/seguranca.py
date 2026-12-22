@@ -16,7 +16,11 @@ ano retrasado. Os anos já na cópia versionada só são contados de novo com --
 Saída em site/public/data/indicadores/seguranca.json, com cópia versionada em
 pipeline/referencia/seguranca.json (usada se o download falhar):
     {"fonte": …, "anos": {"2024": {"33": [agressões, intervenções legais, indeterminadas]}},
-     "mun": {"2024": {ibge: [mesmo formato]}}}   # só cidades com mais de 50 mil habitantes
+     "mun": {"2024": {ibge: [mesmo formato]}},   # só as cidades de "cidades"
+     "cidades": [ibge, …]}                       # as contadas: mais de 50 mil habitantes na última recontagem
+Uma cidade de "cidades" que falta num ano não teve nenhuma dessas mortes; uma fora da lista não foi contada, e o
+site não mostra taxa para ela. A lista só muda quando todos os anos são recontados juntos, para a série não ter
+buraco: uv run seguranca --forcar.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ import json
 import shutil
 import urllib.error
 import zipfile
+from collections.abc import Iterable
 from datetime import date
 
 from . import cidades as c
@@ -55,6 +60,12 @@ def tipo(cid: str) -> int | None:
     return None
 
 
+def a_contar(anterior: dict, nomes: Iterable[str], pop: dict[str, int], todos_os_anos: bool) -> list[str]:
+    """As cidades a contar: as da cópia versionada ou, se todos os anos vão ser recontados, as que hoje passam de POP_MINIMA."""
+    ja = set(anterior.get("cidades") or (k for ano in anterior.get("mun", {}).values() for k in ano))
+    return sorted(ja if ja and not todos_os_anos else (k for k in nomes if pop.get(k, 0) >= POP_MINIMA))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="seguranca", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("anos", type=int, nargs="*", default=list(range(PRIMEIRO_ANO, date.today().year - 1)))
@@ -66,7 +77,8 @@ def main() -> None:
     por_mun: dict[str, dict[str, list[int]]] = dict(anterior.get("mun", {}))
     # O DATASUS usa o código do município com 6 dígitos; só ficam as cidades com mais de POP_MINIMA habitantes.
     pop = {str(x["ibge"]): x["pop"] for x in json.loads(POPULACAO.read_text(encoding="utf-8"))["cidades"]}
-    seis = {ibge[:6]: ibge for ibge in json.loads(NOMES.read_text(encoding="utf-8"))["mun"] if pop.get(ibge, 0) >= POP_MINIMA}
+    nomes = json.loads(NOMES.read_text(encoding="utf-8"))["mun"]
+    seis = {ibge[:6]: ibge for ibge in a_contar(anterior, nomes, pop, args.forcar and set(anos) <= {str(a) for a in args.anos})}
     try:
         for ano in sorted(args.anos):
             if str(ano) in anos and str(ano) in por_mun and not args.forcar:
@@ -90,7 +102,8 @@ def main() -> None:
         print(f"  aviso: DATASUS inacessível ({erro}); fica a cópia versionada", flush=True)
     if not anos:
         raise SystemExit("sem dados")
-    texto = json.dumps({"fonte": FONTE, "anos": dict(sorted(anos.items())), "mun": dict(sorted(por_mun.items()))}, separators=(",", ":"))
+    texto = json.dumps({"fonte": FONTE, "anos": dict(sorted(anos.items())), "mun": dict(sorted(por_mun.items())),
+                        "cidades": sorted(seis.values())}, separators=(",", ":"))
     for destino in (SAIDA, REFERENCIA):
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(texto, encoding="utf-8")

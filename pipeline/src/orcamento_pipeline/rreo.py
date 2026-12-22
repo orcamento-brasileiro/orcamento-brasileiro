@@ -38,6 +38,7 @@ import json
 from datetime import date, timedelta
 
 from . import cidades as c
+from . import moradores
 
 ANEXO = "RREO-Anexo 01"
 PASTA = "rreo-a01"
@@ -149,7 +150,7 @@ def resumir(itens: list[dict] | None) -> dict | None:
     return v if v.get("receita") and v.get("empenhado") else None
 
 
-def para_o_mapa(itens: list[dict] | None) -> tuple[list[int], list[int], list[int]] | None:
+def para_o_mapa(ibge: str, ano: int, itens: list[dict] | None) -> tuple[list[int], list[int], list[int]] | None:
     """(registro, despesa por natureza, [receita prevista, dotação]) de um ente, nos formatos do mapa.
 
     O registro segue mapa.py até "crédito": população, despesa, três áreas (zeradas: o Anexo 01
@@ -160,7 +161,7 @@ def para_o_mapa(itens: list[dict] | None) -> tuple[list[int], list[int], list[in
         return None
     v = {(i["cod_conta"], i["coluna"]): float(i["valor"] or 0) for i in itens or []}
     origem = {k: sum(v.get((conta, REALIZADO), 0.0) for conta in contas) for k, contas in ORIGENS.items()}
-    registro = [r.get("pop", 0), r["empenhado"], 0, 0, 0, r.get("pago", 0), r["receita"], r["receita"] - sum(origem.values()),
+    registro = [moradores.do_ano(ibge, ano, r.get("pop", 0)), r["empenhado"], 0, 0, 0, r.get("pago", 0), r["receita"], r["receita"] - sum(origem.values()),
                 origem["uniao"], origem["estado"], origem["fundeb"], origem["credito"]]
     natureza = [v.get((g, EMPENHADO), 0.0) for g in GRUPOS] + [0, 0]
     return [round(x) for x in registro], [round(x) for x in natureza], [round(r.get("receita_prevista", 0)), round(r.get("dotacao", 0))]
@@ -177,7 +178,7 @@ def gravar_para_o_mapa(meta: dict, entes: dict[str, dict[str, list[dict] | None]
     contas: dict = {}
     for esfera, por_ente in entes.items():
         for ibge, itens in por_ente.items():
-            m = para_o_mapa(itens)
+            m = para_o_mapa(ibge, ano, itens)
             if m:
                 doc[esfera][ibge], contas[ibge] = m[0], {"n": m[1], "p": m[2]}
     for pasta, conteudo in (("anos", doc), ("contas", contas), ("areas", {"mun": {}, "uf": {}})):
@@ -223,6 +224,7 @@ def main() -> None:
                 continue
             antes = resumir(baixar(anterior, ano - 1, bim, ibge, tipos) if consultar_anterior else anterior.obter(ibge)) or {}
             r["receita_ano_anterior"], r["empenhado_ano_anterior"] = antes.get("receita", 0), antes.get("empenhado", 0)
+            r["pop"] = moradores.do_ano(ibge, ano, r.get("pop", 0))
             doc[esfera][str(ibge)] = [round(r.get(k, 0)) for k in CAMPOS]
             brutos[esfera][str(ibge)] = itens
         atual.salvar()

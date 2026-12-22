@@ -314,7 +314,11 @@ rodando o comando no computador e fazendo commit.
 
 - Estes comandos já regravam a própria cópia ao rodar: `divida-federal`, `contas-federal`, `ideb`, `escolas`,
   `matriculas`, `saneamento`, `previdencia`, `gasto-federal 2025`, `saude`, `seguranca`, `populacao`,
-  `receitas-uniao`.
+  `receitas-uniao`, `cidades` (só a população, `moradores.json`).
+- Homicídios das cidades: a lista de cidades contadas fica parada na cópia. Para incluir as que passaram de 50 mil
+  moradores, rode `uv run --project pipeline seguranca --forcar`, que conta todos os anos de novo (~800 MB do DATASUS
+  na primeira vez), e faça commit. Cuidado: isso também muda os números de 2024 já publicados (de 42.590 para 41.792 no
+  país), porque o DATASUS trocou o arquivo daquele ano.
 - Estes não regravam: CAPAG, emendas, imposto de renda por cidade e gasto de MG. Depois de rodar `capag`, `emendas`,
   `irpf` ou `estado-mg 2025`, copie o resultado à mão:
 

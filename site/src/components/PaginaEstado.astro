@@ -317,6 +317,8 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
       Fonte: Declaração de Contas Anuais (DCA, Anexo I-E) entregue pelo governo estadual ao Tesouro Nacional pelo SICONFI.
       Os números são os declarados pelo próprio estado e incluem Assembleia Legislativa, Tribunal de Justiça, Ministério Público
       e Tribunal de Contas. Empenhado é o gasto comprometido no ano; não inclui despesas intraorçamentárias.
+      O valor por morador divide o gasto pela população que o IBGE estimou para o mesmo ano; até 2023, pela
+      que veio junto com as contas.
       {ehDF
         ? " O DF acumula funções de estado e de município e por isso não é comparado com os estados."
         : <> Mediana calculada entre os 26 estados (sem o DF) que entregaram a DCA de <span data-ano-texto>{e.ano}</span>.</>}

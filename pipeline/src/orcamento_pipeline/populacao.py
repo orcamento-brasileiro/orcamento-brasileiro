@@ -7,7 +7,8 @@
   população que o Censo encontrou.
 - 2022: o Censo (tabela 4709).
 - 2023: o IBGE não publicou estimativa; fica a média geométrica entre 2022 e 2024.
-Das cidades, ficam só as com mais de 50 mil habitantes (as mesmas de seguranca.py).
+Das cidades, ficam só as com mais de 50 mil habitantes. A população de todas as cidades, para os valores por
+morador, está em moradores.py.
 
 Saída em site/public/data/indicadores/populacao.json, com cópia versionada em
 pipeline/referencia/populacao.json (usada se a API falhar):
@@ -19,32 +20,17 @@ from __future__ import annotations
 import json
 import shutil
 import urllib.error
-import urllib.request
 from datetime import date
 
 from . import cidades as c
-from .fontes import CONTEXTO_TLS, USER_AGENT
+from .moradores import consultar
 
-API = "https://servicodados.ibge.gov.br/api/v3/agregados/{tabela}/periodos/{anos}/variaveis/{var}?localidades=N3[all]|N6[all]"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "indicadores" / "populacao.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "populacao.json"
 POPULACAO = c.RAIZ / "site" / "public" / "data" / "cidades" / "municipios.json"
 FONTE = "IBGE: estimativas da população (tabela 6579) e Censo 2022 (tabela 4709)"
 PRIMEIRO_ANO = 2015
 POP_MINIMA = 50_000
-
-
-def consultar(tabela: int, anos: list[int], var: int) -> dict[str, dict[str, int]]:
-    url = API.format(tabela=tabela, anos="|".join(map(str, anos)), var=var)
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=300, context=CONTEXTO_TLS) as resp:
-        d = json.loads(resp.read())
-    por_ano: dict[str, dict[str, int]] = {}
-    for s in d[0]["resultados"][0]["series"]:
-        for ano, v in s["serie"].items():
-            if v and v.isdigit():
-                por_ano.setdefault(ano, {})[s["localidade"]["id"]] = int(v)
-    return por_ano
 
 
 def main() -> None:

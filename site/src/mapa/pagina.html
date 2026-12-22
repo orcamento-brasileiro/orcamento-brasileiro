@@ -616,13 +616,15 @@
   const ufDe = (id) => nome(id)[1];
   const temReceita = (r) => r && r.length > I.rec && r[I.rec] > 0;
   const repasses = (r) => r[I.uniao] + r[I.estado] + r[I.fundeb];
+  /** Falso quando a prefeitura declarou só o total: nenhuma vive sem repasse, então zero quer dizer que faltou separar. */
+  const separou = (r) => repasses(r) > 0;
 
   /** As quatro medidas de um registro; `area` só vale para a despesa. */
   const MEDIDA = {
     desp: (r, area = estado.area) => area === "aluno" ? porAluno(r) : (r[AREA[area]] / r[I.pop]) * fator(),
     rec: (r) => (temReceita(r) ? (r[I.rec] / r[I.pop]) * fator() : null),
     saldo: (r) => (temReceita(r) ? (r[I.rec] - r[I.desp]) / r[I.rec] : null),
-    dep: (r) => (temReceita(r) ? Math.max(0, Math.min(1, repasses(r) / r[I.rec])) : null),   // declarações com erro passam de 100%
+    dep: (r) => (temReceita(r) && separou(r) ? Math.max(0, Math.min(1, repasses(r) / r[I.rec])) : null),   // declarações com erro passam de 100%
     imp: (r) => (temReceita(r) && r.length > I.cotaIpva ? (tributosLocais(r) / r[I.pop]) * fator() : null),
   };
   /** Gasto em educação por aluno da rede municipal. O registro do ano não traz o código do município: o mapa abaixo guarda o par. */
@@ -924,7 +926,7 @@
     document.getElementById("rotulos").innerHTML = rot.map((t) => `<span>${t}</span>`).join("");
     const quem = estado.esfera === "mun" ? "da prefeitura" : "do governo estadual";
     const s = situacao?.[estado.medida];
-    document.getElementById("leg-sem").textContent = emd ? "sem emendas pagas" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas ou dado duvidoso" : !sit ? "sem prestação de contas"
+    document.getElementById("leg-sem").textContent = emd ? "sem emendas pagas" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas ou dado duvidoso" : !sit ? (estado.medida === "dep" ? "sem as contas ou sem separar os repasses" : "sem prestação de contas")
       : estado.medida === "mort" ? "poucos nascimentos" : estado.medida === "ideb" ? "sem nota" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas no ano" : estado.medida === "hom" && estado.esfera === "mun" ? "menos de 50 mil habitantes ou sem contagem" : "sem dado";
     document.getElementById("leg-titulo").textContent = emd ? `${estado.emdUn === "total" ? "Emendas pagas, total" : "Emendas pagas por morador (R$)"} · ${emendas?.ano ?? ""}` : sit ? {
       mort: `Mortes antes de 1 ano a cada mil nascidos · ${s?.ano ?? ""}`,
@@ -1167,7 +1169,7 @@
         <h4><span>Emendas parlamentares</span><span>${curto(em[0])}</span></h4>
         ${linhas(paraQuem)}
         ${quemMandou()}
-        <p class="nota">A parte da prefeitura já está somada nos repasses do governo federal, acima; aqui ela aparece separada para mostrar quem mandou.</p>
+        ${temReceita(r) && separou(r) ? `<p class="nota">A parte da prefeitura já está somada nos repasses do governo federal, acima; aqui ela aparece separada para mostrar quem mandou.</p>` : ""}
         <p class="bloco-nota">${linkEmendas}</p>
       </div>` : "";
 
@@ -1204,11 +1206,12 @@
       const vInss = inss ? inss[0] * k : 0;
       const volta = R(I.uniao) + R(I.estado) + R(I.fundeb) + pessoas + vInss;
       let razao = "";
-      if (foraSai) razao = `<p class="destaque">De cada R$ 100 recolhidos aqui para o estado e para o governo federal, voltam cerca de <b>R$ ${nf0.format((volta / foraSai) * 100)}</b>${fd ? " em repasses, aposentadorias e benefícios" : inss ? " em repasses e aposentadorias" : " em repasses à prefeitura"}${volta > foraSai ? ": chega mais do que sai" : ""}. Isso não conta o que o estado e o governo federal gastam direto aqui, como escolas estaduais, polícia, hospitais e universidades.</p>`;
+      if (foraSai && separou(r)) razao = `<p class="destaque">De cada R$ 100 recolhidos aqui para o estado e para o governo federal, voltam cerca de <b>R$ ${nf0.format((volta / foraSai) * 100)}</b>${fd ? " em repasses, aposentadorias e benefícios" : inss ? " em repasses e aposentadorias" : " em repasses à prefeitura"}${volta > foraSai ? ": chega mais do que sai" : ""}. Isso não conta o que o estado e o governo federal gastam direto aqui, como escolas estaduais, polícia, hospitais e universidades.</p>`;
       blocos.push(bloco(mun ? "O que volta para cá" : "O que chega de fora", curto(volta), `
         <p class="bloco-nota">${porHab(volta)}.</p>${razao}
         <h4>Para ${mun ? "a prefeitura" : "o governo estadual"} <small>medido</small></h4>
         ${linhas([["Repasses do governo federal", R(I.uniao), "--c-uniao"], [mun ? "Repasses do estado" : "Repasses de outros estados", R(I.estado), "--c-estado"], ["FUNDEB (fundo da educação)", R(I.fundeb), "--c-fundeb"]])}
+        ${separou(r) ? "" : `<p class="nota">A prefeitura não separou os repasses nas contas que enviou ao Tesouro: eles não entram nesta soma.</p>`}
         ${caixaEmendas}
         ${inss ? `<h4>Aposentadorias e pensões do INSS <small>pago aqui</small> · ${curto(vInss)}</h4>${linhas([["Aposentadorias", inss[1] * k, "--c-inss"], ["Pensões por morte", inss[2] * k, "--c-inss"], ["Auxílios e outros", (inss[0] - inss[1] - inss[2]) * k, "--c-inss"]])}` : ""}
         ${fd ? `<h4>Outros benefícios direto às pessoas <small>${beneficiosParciais ? "estimativa" : "medido"}</small></h4>${linhas([["Bolsa Família", fd[8], "--c-bf"], ["BPC (idosos e pessoas com deficiência)", fd[9], "--c-bpc"]])}` : ""}

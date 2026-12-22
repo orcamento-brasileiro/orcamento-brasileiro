@@ -55,6 +55,7 @@ import VideoCidade from "./VideoCidade.astro";
 import AbasCidade from "./AbasCidade.astro";
 import BuscaNomes from "./BuscaNomes.astro";
 import { parcialDe } from "../lib/contas";
+import { separouOrigem } from "../lib/origem-receita";
 import { tetoDoMunicipio } from "../lib/supersalarios";
 import { moedaCurta, moedaExtenso } from "../lib/formato";
 import { caminhoCidade, caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, porPessoa, type Cidade } from "../lib/cidades";
@@ -256,7 +257,7 @@ const titulo = aba === "prefeitura" ? tituloPrefeitura : tituloCidade;
         )}
         {pid === "parte-prefeitura" && comAbas && k && r && (
           <div class="faixa" data-so-padrao="os três números do topo">
-            <a href="#receitas"><span>Recebeu em {k.ano}</span><strong>{moedaCurta(k.receita)}</strong><small>{porPessoa(k.receita / c.pop)} por morador · R$ {Math.round((k.propria / k.receita) * 100)} de cada R$ 100 ela mesma arrecadou (ISS, IPTU, taxas)</small></a>
+            <a href="#receitas"><span>Recebeu em {k.ano}</span><strong>{moedaCurta(k.receita)}</strong><small>{porPessoa(k.receita / c.pop)} por morador · {separouOrigem(k) ? `R$ ${Math.round((k.propria / k.receita) * 100)} de cada R$ 100 ela mesma arrecadou (ISS, IPTU, taxas)` : "a prefeitura não separou de onde veio"}</small></a>
             <a href="#areas"><span>Gastou</span><strong>{moedaCurta(r.gasto)}</strong><small>{porPessoa(r.porMorador)} por morador{r.medianaPorMorador ? ` · parecidas: ${porPessoa(r.medianaPorMorador)}` : ""}</small></a>
             <a href="#receitas"><span>{k.saldo >= 0 ? "Sobrou" : "Faltou"}</span><strong class:list={[k.saldo >= 0 ? "bom" : "ruim"]}>{moedaCurta(Math.abs(k.saldo))}</strong><small>{(Math.abs(k.saldo) / k.receita * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do que recebeu</small></a>
           </div>

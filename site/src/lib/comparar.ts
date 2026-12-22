@@ -9,6 +9,7 @@
  * frente a frente: o nome da linha no meio, a barra de A cresce para a esquerda e a de B para a direita.
  */
 import { moedaCompleta, moedaCurta, pct } from "./formato";
+import { separouOrigem } from "./origem-receita";
 import type { Ficha, Pacote } from "./ficha";
 
 // ----- dados -----
@@ -273,20 +274,24 @@ export function montar(la: Lado, lb: Lado, ano: number): Comparacao {
   // 4. De onde vem o dinheiro
   const ca = fa.contas, cb = fb.contas;
   if (ca && cb) {
+    // Quem só declarou o total fica com "—" em cada origem e fora das frases (lib/origem-receita.ts).
+    const sa = separouOrigem(ca), sb = separouOrigem(cb);
+    const semOrigem = [...(sa ? [] : [A.curto]), ...(sb ? [] : [B.curto])];
     blocos.push({
-      id: "de-onde", titulo: "De onde vem o dinheiro", nota: "Receita por morador.", frases: [],
+      id: "de-onde", titulo: "De onde vem o dinheiro", frases: [],
+      nota: `Receita por morador.${semOrigem.length ? ` ${semOrigem.join(" e ")} não ${semOrigem.length > 1 ? "separaram" : "separou"} de onde veio o dinheiro.` : ""}`,
       linhas: [
         { rotulo: "Tudo o que entrou", a: pm(ca.receita, fa), b: pm(cb.receita, fb), fmt: "porMorador",
           frase: { tipo: "verbo", verbo: "recebe", plural: "recebem", comp: "por morador" } },
-        { rotulo: "Arrecadação própria", dica: mun ? "ISS, IPTU, taxas" : "ICMS, IPVA", a: pm(ca.propria, fa), b: pm(cb.propria, fb), fmt: "porMorador", principal: true,
+        { rotulo: "Arrecadação própria", dica: mun ? "ISS, IPTU, taxas" : "ICMS, IPVA", a: sa ? pm(ca.propria, fa) : null, b: sb ? pm(cb.propria, fb) : null, fmt: "porMorador", principal: true,
           frase: { tipo: "verbo", verbo: "arrecada", plural: "arrecadam", comp: "por morador com impostos próprios" } },
-        { rotulo: "De cada R$ 100, arrecadados por conta própria", a: ca.receita ? (ca.propria / ca.receita) * 100 : null, b: cb.receita ? (cb.propria / cb.receita) * 100 : null, fmt: "emCem", teto: 100,
+        { rotulo: "De cada R$ 100, arrecadados por conta própria", a: sa && ca.receita ? (ca.propria / ca.receita) * 100 : null, b: sb && cb.receita ? (cb.propria / cb.receita) * 100 : null, fmt: "emCem", teto: 100,
           frase: { tipo: "nenhuma" } },
-        { rotulo: "Repasses da União", dica: mun ? "FPM, SUS e outros" : "FPE, SUS e outros", a: pm(ca.uniao, fa), b: pm(cb.uniao, fb), fmt: "porMorador",
+        { rotulo: "Repasses da União", dica: mun ? "FPM, SUS e outros" : "FPE, SUS e outros", a: sa ? pm(ca.uniao, fa) : null, b: sb ? pm(cb.uniao, fb) : null, fmt: "porMorador",
           frase: { tipo: "verbo", verbo: "recebe", plural: "recebem", comp: "por morador da União" } },
-        ...(mun ? [{ rotulo: "Repasses do governo estadual", dica: "parte do ICMS e do IPVA", a: pm(ca.estado, fa), b: pm(cb.estado, fb), fmt: "porMorador" as const,
+        ...(mun ? [{ rotulo: "Repasses do governo estadual", dica: "parte do ICMS e do IPVA", a: sa ? pm(ca.estado, fa) : null, b: sb ? pm(cb.estado, fb) : null, fmt: "porMorador" as const,
           frase: { tipo: "verbo" as const, verbo: "recebe", plural: "recebem", comp: "por morador do governo estadual" } }] : []),
-        { rotulo: "FUNDEB", dica: "fundo da educação básica", a: pm(ca.fundeb, fa), b: pm(cb.fundeb, fb), fmt: "porMorador",
+        { rotulo: "FUNDEB", dica: "fundo da educação básica", a: sa ? pm(ca.fundeb, fa) : null, b: sb ? pm(cb.fundeb, fb) : null, fmt: "porMorador",
           frase: { tipo: "verbo", verbo: "recebe", plural: "recebem", comp: "por morador do FUNDEB" } },
       ],
     });

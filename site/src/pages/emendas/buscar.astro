@@ -44,6 +44,8 @@ const TIPOS: [string, string, string][] = [
 ---
 
 <Base title="Buscar emendas parlamentares · Orçamento Brasileiro" description="Procure emendas parlamentares emenda por emenda: por cidade, deputado, senador, entidade ou o que foi feito.">
+  {/* A página de uma emenda (?emenda=) é mais enxuta que a da busca: a classe entra antes de pintar, para nada piscar. */}
+  <script is:inline>if (new URLSearchParams(location.search).get("emenda")) document.documentElement.classList.add("uma-emenda");</script>
   <div class="wrap"><EmendasAbas ativa="busca" /></div>
   <div class="wrap explorador" data-emendas data-pagamentos={r?.pagamentos} data-textos={r?.textos} data-copias={JSON.stringify(r?.copias ?? {})} data-fichas={r?.fichas} data-ano={r?.ano}
     data-fornecedores={forn ? JSON.stringify(forn) : undefined}
@@ -122,7 +124,7 @@ const TIPOS: [string, string, string][] = [
       </div>
     )}
 
-    <p class="nota">
+    <p class="nota" data-nota>
       Os valores são o que foi de fato pago, pelo lugar de quem recebeu; emendas indicadas antes podem ser pagas anos depois,
       e uma entidade pode usar o dinheiro em outro lugar. O plano de uma emenda Pix é o que a prefeitura ou o estado
       declarou ao receber, não a prestação de contas do que foi feito. Os nomes de quem recebeu são os publicados; o CPF de
@@ -256,7 +258,15 @@ const TIPOS: [string, string, string][] = [
     form.inert = true;
     form.classList.add("travado");
     const ente = params.get("ente");
-    if (params.get("emenda")) topo(`Emenda ${params.get("emenda")}`, "Carregando…", "Emenda parlamentar");
+    if (params.get("emenda")) {
+      // A emenda vem primeiro; o "Voltar" fica em cima dela e a busca, no fim da página.
+      document.querySelector("[data-topo]").before(document.querySelector("[data-voltar-botao]"));
+      document.querySelector("[data-nota]").before(form);
+      form.insertAdjacentHTML("afterbegin", "<h2>Procurar outra emenda</h2>");
+      form.classList.add("no-fim");
+      topo("Emenda parlamentar", "Carregando…");
+      voltarAoMapa();
+    }
     else if (params.get("autor")) topo(params.get("autor"), "Carregando as emendas…", "Parlamentar");
     else if (params.get("entidade")) topo("Carregando…", "", "Quem recebeu");
     else if (ente) {
@@ -275,6 +285,7 @@ const TIPOS: [string, string, string][] = [
       // site e enviar os dados), tenta de novo com os arquivos principais.
       try { await rodar(); } catch (erro) { if (semCopias || !Object.keys(COPIAS).length) throw erro; semCopias = true; await rodar(); }
     } catch (erro) {
+      const f = document.querySelector("[data-frase]"); if (f?.textContent.startsWith("Carregando")) f.textContent = "";
       saida.innerHTML = `<p class="erro">Não foi possível consultar as emendas agora (${esc(erro.message || erro)}). Tente de novo em instantes.</p>`;
     } finally {
       form.inert = false;
@@ -286,7 +297,52 @@ const TIPOS: [string, string, string][] = [
   const botoesAno = (anos, atual, base) => `<div class="agrupar">${anos.map((a) => `<a class="botao" aria-current="${a === atual}" href="${base}&ano=${a}">${a}${a > Number(raiz.dataset.ano) ? " (até agora)" : ""}</a>`).join("")}</div>`;
   const lugarRot = (x) => (x.ibge ? `<a href="/emendas/buscar?ente=${esc(x.ibge)}&ano=${x.ano ?? ""}">${esc(x.municipio)} (${esc(x.uf)})</a>` : `${esc(x.municipio || x.uf || "Sem lugar")}${x.municipio && x.uf ? ` (${esc(x.uf)})` : ""}`);
 
-  /** A ficha de uma emenda: quem mandou, para quem foi pago, para quê, e o que disseram que fariam. */
+  // A área do orçamento (função), em palavras comuns, para o título: "R$ 969 mil para a educação". Ficam de fora as que
+  // não dizem para que serve: "Defesa nacional" paga ruas em cidade de fronteira, e "Encargos especiais" é a emenda Pix.
+  const PARA_AREA = {
+    "Saúde": "a saúde", "Educação": "a educação", "Urbanismo": "ruas e obras urbanas", "Assistência social": "a assistência social",
+    "Desporto e lazer": "esporte e lazer", "Agricultura": "a agricultura", "Direitos da cidadania": "direitos e cidadania",
+    "Cultura": "a cultura", "Segurança pública": "a segurança", "Comércio e serviços": "turismo e comércio", "Organização agrária": "a reforma agrária",
+    "Ciência e Tecnologia": "ciência e tecnologia", "Gestão ambiental": "o meio ambiente", "Transporte": "transportes",
+    "Indústria": "a indústria", "Previdência social": "a previdência", "Habitação": "moradia", "Essencial à justiça": "a justiça",
+  };
+  // Os nomes de fórmula da saúde, iguais no país inteiro, em palavras comuns (os mesmos do mapa, em mapa-emendas.js).
+  const FORMULAS = [
+    [/piso da atencao (primaria|basica)/, "Manter os postos de saúde"],
+    [/media e alta complexidade|assistencia hospitalar e ambulatorial/, "Manter hospitais, exames e especialistas"],
+  ];
+  /** "R$ 23,3 mi" → "R$ 23,3 milhões", para o título. */
+  const extenso = (v) => curto(v).replace(",0 ", " ").replace(/ mi$/, v < 1.95e6 ? " milhão" : " milhões").replace(/ bi$/, v < 1.95e9 ? " bilhão" : " bilhões");
+  /** Quem veio do mapa volta para ele, e não para o começo da busca. Os degraus refazem o botão a cada passo: chamar depois deles. */
+  function voltarAoMapa() {
+    const veio = document.referrer ? new URL(document.referrer) : null, a = document.querySelector("[data-voltar-botao] a");
+    if (!a || veio?.origin !== location.origin || !veio.pathname.startsWith("/emendas/mapa")) return;
+    a.href = "/emendas/mapa/";
+    a.querySelector("span").textContent = "Voltar ao mapa";
+    a.addEventListener("click", (ev) => { if (history.length > 1 && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); history.back(); } });
+  }
+  const TIPO_EMENDA = { Individual: "Emenda individual", Pix: "Emenda Pix", Bancada: "Emenda de bancada", "Comissão": "Emenda de comissão", Relator: "Emenda de relator" };
+  const emLista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0] || "");
+  const semNome = (x) => /^sem informa/.test(sem(x.favorecido ?? x.beneficiario));
+  const semLtda = (n) => n.replace(/\s*[-–]?\s*\b(ltda|eireli|epp|s\.?\/?a)\.?$/i, "").trim() || n;
+  const lugarTexto = (x) => (x.municipio && !/^(sem informa|multiplo)/.test(sem(x.municipio)) ? `${x.municipio}${x.uf ? ` (${x.uf})` : ""}` : "");
+  const objetoValido = (o) => o && !/^(sem informacao|esse plano de trabalho possui mais de um executor|convenio aguardando detalhamento)/.test(sem(o).trim());
+  /** Quem recebeu, em poucas palavras: "4 empresas e um destino não informado"; com muitos, só quantos. */
+  function destinos(quem, total) {
+    if (quem.length < total) return `${nf0.format(total)} destinos`;
+    const nomes = { Prefeitura: ["uma prefeitura", "prefeituras"], Empresa: ["uma empresa", "empresas"], "Entidade sem fins lucrativos": ["uma entidade", "entidades"],
+      "Governo estadual": ["um órgão de governo estadual", "órgãos de governos estaduais"], "Outros órgãos públicos": [quem.length > 1 ? "outro órgão público" : "um órgão público", "outros órgãos públicos"] };
+    const g = new Map();
+    for (const x of quem) {
+      const k = semNome(x) ? "?" : x.grupo;
+      if (!g.has(k)) g.set(k, new Set());
+      g.get(k).add(k === "Prefeitura" ? x.ibge || x.municipio : x.codigo || x.favorecido);
+    }
+    return emLista([...g].sort((a, b) => (a[0] === "?") - (b[0] === "?")).map(([k, { size: n }]) =>
+      k === "?" ? "um destino não informado" : n === 1 ? nomes[k]?.[0] ?? k.toLowerCase() : `${nf0.format(n)} ${nomes[k]?.[1] ?? k.toLowerCase()}`));
+  }
+
+  /** A página de uma emenda: quanto e para quê, no título; quem mandou; o que disseram que fariam; e quem recebeu. */
   async function emenda() {
     const e = params.get("emenda");
     carregandoFicha();
@@ -297,7 +353,7 @@ const TIPOS: [string, string, string][] = [
       await consulta(`CREATE OR REPLACE TEMP TABLE x AS SELECT * FROM p WHERE emenda = ?`, [e]);
       const [s] = await consulta(`SELECT any_value(autor) AS autor, any_value(tipo) AS tipo, min(ano) AS de, max(ano) AS ate, coalesce(sum(valor), 0) AS valor, count(DISTINCT coalesce(nullif(codigo, ''), favorecido))::INTEGER AS quem FROM x`);
       const textos = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo, uf, municipio, objeto, valor FROM t WHERE emenda = ? ORDER BY valor DESC LIMIT 20`, [e]);
-      if (!s.valor && !textos.length) { saida.innerHTML = `<p>Não achamos a emenda ${esc(e)} nos dados.</p>`; return; }
+      if (!s.valor && !textos.length) { topo("Emenda não encontrada", ""); saida.innerHTML = `<p>Não achamos a emenda ${esc(e)} nos dados.</p>`; return; }
       etapa(3, "Organizando o resultado…");
       d = {
         s, textos,
@@ -307,24 +363,72 @@ const TIPOS: [string, string, string][] = [
       };
     }
     const { s, textos, quem, area, anos } = d;
-    const autor_ = s.autor || textos[0]?.autor;
+    const autor_ = [s.autor, textos[0]?.autor].find((a) => a && !/^sem informa/.test(sem(a)));
     const quando = s.de ? (s.de === s.ate ? `em ${s.de}` : `de ${s.de} a ${s.ate}`) : "";
-    trilha.passo({ valor: s.valor ? curto(s.valor) : "", v: s.valor, base: "pagamentos", ano: "todos" });
-    topo(`Emenda ${e}`,
-      `${autor_ ? `De ${linkAutor(autor_)}` : "Emenda parlamentar"}${s.tipo ? ` (${esc(s.tipo.toLowerCase())})` : ""}. `
-        + (s.valor ? `Foram pagos <strong>${curto(s.valor)}</strong> ${quando} a ${nf0.format(s.quem)} ${s.quem === 1 ? "favorecido" : "favorecidos"}.` : "Ainda sem pagamento nos dados.")
-        + ` <a href="${portal(e, s.de)}" rel="noopener">Ver esta emenda no Portal da Transparência ↗</a>`,
-      "Emenda parlamentar");
+    const areaNome = area[0]?.area, pix = s.tipo === "Pix";   // toda emenda tem uma área só
+    const comTexto = textos.filter((x) => objetoValido(x.objeto));
+    const umSo = comTexto.length && new Set(comTexto.map((x) => sem(x.objeto).trim())).size === 1 ? comTexto[0].objeto : "";
+    const formula = (o) => FORMULAS.find(([re]) => re.test(sem(o)))?.[1];
+    // O título diz a área só quando não há nada melhor: com o objeto escrito, ela às vezes o contradiz (uma rodovia
+    // paga pela "Ciência e tecnologia"). Aí, e quando a área não diz nada, o título diz para quem foi.
+    const areaTexto = areaNome && areaNome !== "Sem área" ? areaNome.toLowerCase() : "";
+    const paraArea = !pix && areaTexto && (!comTexto.length || formula(umSo)) ? PARA_AREA[areaNome] ?? "" : "";
+    const unico = s.quem === 1 && quem[0] && !semNome(quem[0]) ? (quem[0].grupo === "Prefeitura" && lugarTexto(quem[0])) || semLtda(titulo(quem[0].favorecido)) : "";
+    const destino = paraArea || (unico && unico.replace(/^Estado d/, "o Estado d")) || destinos(quem, s.quem);
+    trilha.passo({ valor: s.valor ? curto(s.valor) : "", v: s.valor, base: "pagamentos", ano: "todos", volta: autor_ ? `à emenda de ${autor_}` : "à emenda" });
+    topo(!s.valor ? "Emenda sem pagamento nos dados" : `${extenso(s.valor)} para ${destino}`,
+      `${autor_ ? `Quem mandou: ${linkAutor(autor_)}.` : "Quem mandou não foi informado."}${s.valor ? ` O dinheiro foi pago ${quando}${paraArea ? ` a ${destinos(quem, s.quem)}` : ""}.` : ""}`,
+      TIPO_EMENDA[s.tipo] ?? "Emenda parlamentar");
+    trilha.titulo(autor_ ? `Emenda de ${autor_}` : `Emenda ${e}`);
+
+    voltarAoMapa();
+
+    // Para fazer o quê: um objeto só vale para a emenda toda; vários vão embaixo do nome de cada um que recebeu.
+    const simples = umSo && formula(umSo);
+    const plano = pix ? (textos.length < 20 ? "no plano que quem recebeu entregou" : "nos 20 maiores planos que quem recebeu entregou")
+      : textos.length < 20 ? "no convênio ou na parceria" : "nos 20 maiores convênios e parcerias";
+    // Os textos vêm em maiúsculas e a página os baixa: a sigla do estado volta ("/ms" → "/MS").
+    const frase_ = (o) => frase(o).replace(/([/-]\s?)(ac|al|am|ap|ba|ce|df|es|go|ma|mg|ms|mt|pa|pb|pe|pi|pr|rj|rn|ro|rr|rs|sc|se|sp|to)\b/g, (_, p, uf) => p + uf.toUpperCase()).replace(/\b(br|ms|mt|sp|mg|pr|sc|rs|ba|go)-(?=\d)/g, (r) => r.toUpperCase());
+    const objeto = (o) => { const f = formula(o); if (f) return `${esc(f)}.`;
+      const t = frase_(o), corte = t.length > 280 ? t.slice(0, 220).replace(/\s+\S*$/, "") : "";
+      return corte ? `<details><summary>${esc(corte)}… <u>ler tudo</u></summary>${esc(t.slice(corte.length))}</details>` : esc(t); };
+    const porCodigo = new Map();
+    // O convênio vem sem o CNPJ: vale o nome, quando só um que recebeu esta emenda o tem.
+    // Com a lista cortada nos 15 maiores, um nome genérico ("Fundo Municipal de Saúde") pode ser de outro que não está nela.
+    const generico = (n) => s.quem > quem.length && /^fundo (municipal|estadual) d[ea] (saude|assistencia social)$/.test(n);
+    const codigoDe = (x) => {
+      if (x.codigo) return x.codigo;
+      const n = sem(x.beneficiario).trim(), c = new Set(quem.filter((q) => sem(q.favorecido).trim() === n).map((q) => q.codigo));
+      return c.size === 1 && !generico(n) ? [...c][0] : "";
+    };
+    if (!umSo) for (const x of comTexto) { const c = codigoDe(x); if (c) porCodigo.set(c, [...(porCodigo.get(c) ?? []), x]); }
+    const usados = new Set();
+    const recebeu = (x) => {
+      const semQuem = semNome(x), lugar = lugarTexto(x), prefeitura = x.grupo === "Prefeitura" && lugar, nome = semLtda(titulo(x.favorecido));
+      const mostra = semQuem ? "Quem recebeu não foi informado" : prefeitura ? lugar : nome;
+      const planos = usados.has(x.codigo) ? [] : porCodigo.get(x.codigo) ?? [];
+      if (planos.length) usados.add(x.codigo);
+      return `<li>
+        <div class="l">${x.codigo && !semQuem ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(mostra)}</a>` : `<span>${esc(mostra)}</span>`}<strong>${curto(x.valor)}</strong></div>
+        ${semQuem ? "" : `<small>${esc([x.grupo, prefeitura ? nome : lugar].filter(Boolean).join(" · "))}</small>`}
+        ${planos.map((p) => `<div class="obj">${planos.length > 1 ? `<span>Previsto ${curto(p.valor)}:</span> ` : ""}${objeto(p.objeto)}</div>`).join("")}</li>`;
+    };
+    const lista = quem.map(recebeu).join("");
+    const outros = umSo ? (quem.length ? [] : comTexto) : comTexto.filter((x) => !usados.has(codigoDe(x)));
     saida.innerHTML = `
-      ${quem.length ? `<section><h3>Para quem foi pago</h3>${barras(quem, (x) => `${x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(titulo(x.favorecido))}</a>` : esc(titulo(x.favorecido))}<small>${esc(x.grupo)}${x.municipio ? ` · ${lugarRot(x)}` : ""}</small>`)}</section>` : ""}
-      ${textos.length ? `<section><h3>Para fazer o quê</h3><p class="menor">O que está no convênio, na parceria ou no plano declarado da emenda Pix. É o que se disse que seria feito, não o que foi feito.</p>
-        <div class="tabela t3" role="table"><div class="linha cab" role="row"><span role="columnheader">Quem recebeu</span><span role="columnheader">Objeto</span><span role="columnheader" class="d">Valor</span></div>
-        ${textos.map((x) => `<div class="linha" role="row"><span role="cell">${x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(titulo(x.beneficiario))}</a>` : esc(titulo(x.beneficiario))}<small>${esc(x.municipio && x.municipio !== "Sem Informação" ? `${x.municipio} · ` : "")}${esc(x.fonte)}</small></span><span role="cell">${esc(frase(x.objeto)) || "Sem descrição"}</span><strong role="cell" class="d">${curto(x.valor)}</strong></div>`).join("")}</div></section>` : ""}
-      ${area.length || anos.length > 1 ? `<div class="duas">
-        ${area.length ? `<section><h3>Área</h3>${barras(area, (x) => esc(x.area), "azul")}</section>` : ""}
-        ${anos.length > 1 ? `<section><h3>Pago ano a ano</h3>${barras(anos, (x) => String(x.ano))}</section>` : ""}
-      </div>` : ""}
-      <p class="menor">Os valores pagos vêm do Portal da Transparência (CGU). A ficha completa da emenda, com os empenhos e os documentos, está no <a href="${portal(e, s.de)}" rel="noopener">Portal da Transparência ↗</a>.</p>`;
+      <section><h2>Para fazer o quê</h2>
+        ${umSo ? `<p class="frase"><strong>${simples ? `${esc(simples)}.` : esc(frase_(umSo))}</strong></p><p class="menor">${simples ? `O nome oficial é “${esc(frase(umSo.toLowerCase().replace(/\s*\(mac\)/, "")))}”. ` : ""}É o que está escrito ${plano}, não a prova do que foi feito.</p>`
+        : comTexto.length ? `<p class="frase">Cada um tem o seu. O que foi informado está ${usados.size ? "na lista abaixo, no nome de quem recebeu" : "na lista de planos, mais abaixo"}.</p><p class="menor">É o que está escrito ${plano}, não a prova do que foi feito.</p>`
+        : `<p class="frase">${areaTexto && !pix ? `Os dados do governo dizem só a área: <strong>${esc(areaTexto)}</strong>. Não dizem o que foi comprado ou feito.` : "Os dados do governo não dizem o que foi comprado ou feito."}</p>`}
+      </section>
+      ${quem.length ? `<section data-quem><h2>Para quem foi</h2>
+        ${s.quem > quem.length ? `<p class="menor">Os ${quem.length} que mais receberam, de ${nf0.format(s.quem)}.</p>` : ""}
+        <ol class="recebeu">${lista}</ol></section>` : ""}
+      ${outros.length ? `<section><h2>${usados.size ? "Outros planos desta emenda" : "Os planos desta emenda"}</h2><p class="menor">O valor é o previsto, não o pago.</p>
+        <ol class="recebeu">${outros.map((x) => `<li><div class="l">${x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(semLtda(titulo(x.beneficiario)))}</a>` : `<span>${esc(titulo(x.beneficiario))}</span>`}<strong>${curto(x.valor)}</strong></div>
+          ${lugarTexto(x) ? `<small>${esc(lugarTexto(x))}</small>` : ""}${umSo ? "" : `<div class="obj">${objeto(x.objeto)}</div>`}</li>`).join("")}</ol></section>` : ""}
+      ${anos.length > 1 ? `<section><h2>Pago ano a ano</h2>${barras(anos, (x) => String(x.ano))}</section>` : ""}
+      <p class="menor fonte">Emenda nº ${esc(e)}.${areaTexto && !pix && comTexto.length ? ` No orçamento, a área dela é ${esc(areaTexto)}.` : ""} ${s.valor ? "Os valores são os pagos, segundo o Portal da Transparência (CGU)." : "Dados do Portal da Transparência (CGU)."} <a href="${portal(e, s.de)}" rel="noopener">Ver esta emenda no Portal ↗</a></p>`;
     await pagouAQuem(e);
   }
 
@@ -348,7 +452,6 @@ const TIPOS: [string, string, string][] = [
     if (!d || !d.cid?.length || d.t < 1) return;
     const lugares = await carregarLugares();
     const nomeCid = (ibge) => lugares.porCodigo.get(ibge)?.rotulo || ibge;
-    const quemGasta = d.cid.length > 1 ? "as prefeituras" : "a prefeitura";
     const tipos = d.tipos.map(([t, v]) => ({ rotulo: FORN.tipos[t] || t, valor: v }));
     const n100 = cem(tipos.map((x) => x.valor));
     const frases = tipos.map((x, i) => [n100[i], x.rotulo.toLowerCase()]).filter(([n]) => n > 0).slice(0, 3);
@@ -356,7 +459,7 @@ const TIPOS: [string, string, string][] = [
     const nEmpresas = new Set(d.cid.flatMap((c) => c[4].filter((l) => l[8] === "e").map((l) => l[1]))).size;
     // O MEI novo vem com a raiz do CNPJ na frente ("64.319.090 Fulano"): o número sai, está no CNPJ.
     const nomeF = (l) => esc(/^não consta/i.test(l[0]) ? "Quem recebeu não aparece no extrato"
-      : l[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
+      : semLtda(l[0].replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "").replace(/ (D[aeo]s?|E|Em|Para|N[ao]s?)(?= )/g, (p) => p.toLowerCase())) || "Microempreendedor individual");
     const forn = (l) => `<li><span>${nomeF(l)}<small>${[esc(l[2].charAt(0).toLowerCase() + l[2].slice(1)), l[9] ? `CPF&nbsp;${esc(l[9])}` : "", l[1] ? `CNPJ&nbsp;${cnpjF(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[5] === l[6] ? l[5] : `${l[5]}–${l[6]}`].filter(Boolean).join(" · ")}</small></span><strong>${curto(l[3])}<small class="${l[4] ? "exato" : "estimado"}">${l[4] ? "exato" : "estimado"}</small></strong></li>`;
     const cidade = (c, i) => {
       const [ibge, entrou, saiu, n, top] = c;
@@ -372,9 +475,9 @@ const TIPOS: [string, string, string][] = [
     const estimado = d.t - d.x;
     const secao = document.createElement("section");
     secao.className = "pagou";
-    secao.innerHTML = `<h3>O que ${quemGasta} ${d.cid.length > 1 ? "compraram" : "comprou"} com esse dinheiro</h3>
+    secao.innerHTML = `<h2>Em que o dinheiro já foi gasto</h2>
       <p class="frase">De cada R$ 100 desta emenda que já saíram da conta, ${juntar(frases.map(([n, r]) => `<strong>R$ ${n}</strong> ${n === 1 ? "foi" : "foram"} para ${esc(r)}`))}.
-        ${nEmpresas ? `${quemGasta.charAt(0).toUpperCase() + quemGasta.slice(1)} ${d.cid.length > 1 ? "pagaram" : "pagou"} ${nf0.format(nEmpresas)} ${nEmpresas === 1 ? "empresa" : "empresas"}${d.cid.length > 1 ? ` em ${nf0.format(d.cid.length)} cidades` : ""}.` : ""}</p>
+${nEmpresas ? `${nEmpresas === 1 ? "Uma empresa foi paga" : `${nf0.format(nEmpresas)} empresas foram pagas`}${d.cid.length > 1 ? `, em ${nf0.format(d.cid.length)} cidades` : ""}.` : ""}</p>
       ${barras(tipos, (x) => esc(x.rotulo))}
       <h3 class="sub">Cidade por cidade</h3>
       <div class="cids-pagou">
@@ -383,11 +486,11 @@ const TIPOS: [string, string, string][] = [
       </div>
       ${d.cid.length > 10 ? `<button type="button" class="botao-mais" data-ver-cids>Ver as ${nf0.format(d.cid.length)} cidades</button>` : ""}
       <p class="menor">Toque numa cidade para ver quem recebeu. Os valores vêm dos extratos das contas que recebem a emenda.
-        ${estimado > d.t * 0.05 ? `Quando a conta também recebe outros repasses, o valor é <span class="estimado">estimado</span>: se R$ 10 de cada R$ 100 que entraram eram da emenda, contamos R$ 10 de cada R$ 100 que saíram. Quando a conta é só da emenda, é <span class="exato">exato</span>.` : `Aqui a conta é só da emenda: os valores são <span class="exato">exatos</span>.`}
-        Em algumas cidades "já saiu" passa um pouco de "entrou"; o extrato não diz de onde veio a diferença.
-        Só aparece quem recebeu com CNPJ. O microempreendedor individual (MEI) aparece com o nome do dono e o CPF com parte dos números escondida, como no Portal da Transparência.
+        ${estimado > d.t * 0.05 ? `Se a conta também recebe outros repasses, a parte da emenda é <span class="estimado">estimada</span>: se ela é R$ 10 de cada R$ 100 que entraram, contamos R$ 10 de cada R$ 100 que saíram. Se a conta é só da emenda, o valor é <span class="exato">exato</span>.` : `Aqui a conta é só da emenda: os valores são <span class="exato">exatos</span>.`}
+        ${d.cid.some((c) => c[2] > c[1] * 1.005) ? `Onde "já saiu" passa de "entrou", o extrato não diz de onde veio a diferença.` : ""}
+        Só aparece quem recebeu com CNPJ; o microempreendedor (MEI) vem com o nome do dono e parte do CPF escondida.
         Fonte: Painel de Transferências e Emendas do TCU, carga de ${dataBr(FORN.carga)}${FORN.ate ? `, pagamentos até ${dataBr(FORN.ate)}` : ""}.</p>`;
-    const depois = saida.querySelector("section");
+    const depois = saida.querySelector("[data-quem]");
     depois ? depois.after(secao) : saida.prepend(secao);
     secao.querySelector("[data-ver-cids]")?.addEventListener("click", (ev) => {
       secao.querySelectorAll("[data-mais]").forEach((x) => x.removeAttribute("hidden"));
@@ -602,6 +705,7 @@ const TIPOS: [string, string, string][] = [
 
 <style is:global>
   /* Global, mas só dentro do explorador: as páginas da busca são montadas no navegador, fora do escopo do Astro. */
+  :root.uma-emenda .abas-emendas a span { display: none; }
   @keyframes corre { from { left: -35%; } to { left: 100%; } }
   [data-emendas] {
     > .degraus { padding-top: 20px; }
@@ -658,6 +762,22 @@ const TIPOS: [string, string, string][] = [
     .forn strong small { display: block; font-weight: 500; }
     .forn strong small.estimado { color: #a8461f; } .forn strong small.exato { color: var(--verde); }
     .cid-pagou .menor { padding: 0 14px 12px; }
+    /* A página de uma emenda: uma coluna estreita, na ordem em que se pergunta. */
+    .recebeu { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
+    .recebeu li { padding: 12px 0; border-bottom: 1px solid var(--regra); }
+    .recebeu .l { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 17px; line-height: 1.4; }
+    .recebeu .l > :first-child { min-width: 0; overflow-wrap: anywhere; }
+    .recebeu .l strong { white-space: nowrap; }
+    .recebeu small { font-size: 14px; line-height: 1.5; }
+    .menor + .recebeu { margin-top: 10px; }
+    .recebeu .obj { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); overflow-wrap: anywhere; }
+    .recebeu .obj > span { color: var(--texto-3); }
+    .recebeu summary { list-style: none; cursor: pointer; }
+    .recebeu summary::-webkit-details-marker { display: none; }
+    .recebeu summary u { color: var(--verde); white-space: nowrap; }
+    .recebeu details { display: inline; }
+    .recebeu details[open] u { display: none; }
+    .busca.no-fim { max-width: 760px; }
     .nota { border-top: 1px solid var(--regra); padding: 16px 0 40px; max-width: 860px; }
     .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
     .lista li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--regra); font-size: 15px; }
@@ -670,7 +790,7 @@ const TIPOS: [string, string, string][] = [
     .barra-carga { position: relative; height: 4px; overflow: hidden; background: var(--regra); }
     .barra-carga i { position: absolute; top: 0; bottom: 0; width: 35%; background: var(--verde); animation: corre 1.2s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .barra-carga i { animation: none; left: 0; width: 100%; opacity: .5; } }
-    .erro { margin: 0; padding: 20px 0; font-size: 16px; color: #8f3d1d; }
+    .erro { overflow-wrap: anywhere; margin: 0; padding: 20px 0; font-size: 16px; color: #8f3d1d; }
     .busca.travado { opacity: .55; }
     .vazio { display: flex; flex-direction: column; gap: 6px; }
     .sobretitulo { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); }
@@ -703,8 +823,18 @@ const TIPOS: [string, string, string][] = [
     .pe { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--texto-3); }
     .pe button, .botao-mais { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border: 1px solid var(--tinta); background: transparent; color: var(--tinta); cursor: pointer; }
 
+    :root.uma-emenda & {
+      > .degraus, .busca:not(.no-fim), .exemplos, > .nota { display: none; }
+      .voltar-resultado { padding: 20px 0 0; }
+      a.degraus-voltar { display: inline-flex; }   /* sem os degraus, o botão vale também na tela larga */
+      .topo { padding-top: 20px; }
+      .topo h1 { font-size: 48px; line-height: 1.08; }
+      .resultado { max-width: 760px; gap: 36px; padding-bottom: 48px; }
+      .resultado h2 { margin: 0 0 8px; font-size: 24px; }
+    }
     @media (max-width: 900px) {
       .topo h1 { font-size: 38px; }
+      :root.uma-emenda & .topo h1 { font-size: 34px; }
       h2.grande { font-size: 34px; }
       .duas, .tres { grid-template-columns: minmax(0, 1fr); gap: 24px; }
       .numeros strong { font-size: 22px; }

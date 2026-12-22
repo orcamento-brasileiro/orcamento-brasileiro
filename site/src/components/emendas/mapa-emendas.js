@@ -604,18 +604,29 @@
   }
   // A lista do ano traz cópias das linhas (doAno): compara pela emenda e pelo favorecido.
   const ehALinha = (l) => { const x = linhaDaEmenda.get(l[0]); return !!x && x[6] === l[6] && x[7] === l[7] && x[3] === l[3] && x[4] === l[4]; };
-  const quemPaga = (d) => (d.ibge === "5300108" ? "O governo do DF" : "A prefeitura");
-  /** A quem a prefeitura já pagou com a emenda ("A prefeitura já pagou a X: R$ 1,9 mi, e a mais 6"). */
-  function linhaPagou(l, d) {
+  /** Para quem foi, em palavras comuns: o fundo e a secretaria do município são a prefeitura. O nome inteiro fica na ficha e na planilha. */
+  function paraQuem(fav, d) {
+    if (!fav) return { nome: "quem recebeu não foi informado" };
+    // Muita entidade e empresa tem "Distrito Federal" no nome: do governo, só o que começa como órgão.
+    if (/distrito federal/i.test(fav)) return /^(distrito federal|governo|fundo|secretaria|pol[ií]cia|corpo de bombeiros|departamento|defensoria)/i.test(fav)
+      ? { nome: "o governo do DF", ele: "Ele" } : { nome: nomeForn([fav]) };
+    if (daPrefeitura(fav) && !/^(associa|cons[oó]rcio|conselho|confedera|federa|sindicato|institut|uni[aã]o)/i.test(fav)) return { nome: "a prefeitura", ele: "Ela" };
+    if (/^(fundo|secretaria)\b.*\b(estad|fes\b|fundes)|^estado d/i.test(fav)) return { nome: "o governo do estado", ele: "Ele" };
+    return { nome: nomeForn([fav]) };
+  }
+  // O extrato por emenda, do TCU, quase não tem o que foi pago até 2021: dessas, a falta de gasto não quer dizer nada.
+  const EXTRATO_DESDE = 2022;
+  /** O que já saiu da conta: "Ela já pagou 7 fornecedores. O que mais recebeu: X, R$ 1,9 mi." */
+  function linhaPagou(l, quem) {
     if (!munForn) return "";
     const p = munForn.e[l[0]];
-    if (!p) return daPrefeitura(l[6]) && FORN_ATE ? `<div>Sem pagamento no extrato da conta até ${dataBr(FORN_ATE)}.</div>` : "";
+    if (!p) return quem.ele && daPrefeitura(l[6]) && FORN_ATE && l[4] >= EXTRATO_DESDE ? `Sem gasto no extrato até ${dataBr(FORN_ATE)}.` : "";
     if (!ehALinha(l)) return "";
     const [, , n, top] = p;
-    if (!top.length) return `<div>Foi para outras contas da prefeitura.</div>`;
-    const [i, v] = top[0], quem = daPrefeitura(l[6]) ? `${quemPaga(d)} já pagou` : "Já foi pago";
-    return `<div>${quem} a ${escapar(nomeForn(munForn.f[i]))}: ${reais(v).replace(/ /g, "\u00a0")}${n > 1
-      ? `, e <a href="/emendas/buscar?emenda=${encodeURIComponent(l[0])}" title="Na ficha da emenda: todos os que receberam">a mais ${n - 1}</a>` : ""}.</div>`;
+    if (!top.length) return "De lá, foi para outras contas da prefeitura.";
+    const [i, v] = top[0], nome = escapar(nomeForn(munForn.f[i])), valor = reais(v).replace(/ /g, "\u00a0");
+    if (n > 1) return `${quem.ele ? `${quem.ele} já pagou ${n} fornecedores` : `${n} fornecedores já foram pagos`}. O que mais recebeu: ${nome}, ${valor}.`;
+    return quem.ele ? `${quem.ele} já pagou ${valor} a ${nome}.` : `Já foram pagos ${valor} a ${nome}.`;
   }
 
   // ---- "Quem recebeu": a lista ao contrário ----------------------------------------------
@@ -641,7 +652,7 @@
     const autor = l ? l[1] : "";
     return `<div class="em">${autor ? cara(autor, "p") : `<span class="cara p vazia">?</span>`}
       <div><b>${escapar(autor || `Emenda nº ${num}`)}</b>
-      <small>${[l?.[2], num.slice(0, 4)].filter(Boolean).map(escapar).join(" · ")} · <a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha da emenda nº ${escapar(num)}">ficha →</a></small></div>
+      <small>${[l?.[2], num.slice(0, 4)].filter(Boolean).map(escapar).join(" · ")} · ${verEmenda(num)}</small></div>
       <i>${reais(v)}</i></div>`;
   }
   function filtradosRecebeu(porNum) {
@@ -792,11 +803,11 @@
   const objetoTexto = (o) => (Array.isArray(o)
     ? o.map(([t, mil]) => `${t || "sem objeto informado"}${mil ? ` (previsto: ${brl(mil)})` : ""}`).join(" | ") : o ?? "");
   const encurtar = (t, n) => (t.length > n ? `${t.slice(0, n).replace(/\s+\S*$/, "")}…` : t);
-  function objetoHtml(o, num) {   // só o que veio em lista: vários planos, ou um que não cobre o valor todo
+  function objetoHtml(o) {   // só o que veio em lista: vários planos, ou um que não cobre o valor todo
     const resto = o.length - PLANOS_NA_LISTA;
     return `<div class="objeto">${o.length === 1 ? "Só parte deste valor tem objeto informado:" : `${o.length} planos para este dinheiro, com o valor previsto:`}
       <ul>${o.slice(0, PLANOS_NA_LISTA).map(([t, mil]) => `<li>${t ? escapar(encurtar(t, 160)) : "<i>sem objeto informado</i>"}${mil ? ` · <b>${brl(mil)}</b>` : ""}</li>`).join("")}</ul>
-      ${resto > 0 ? `<a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha desta emenda">e mais ${resto} ${resto === 1 ? "plano" : "planos"}</a>` : ""}</div>`;
+      ${resto > 0 ? `e mais ${resto} ${resto === 1 ? "plano" : "planos"}.` : ""}</div>`;
   }
   // Uma emenda de bancada de outro estado que aparece aqui é pagamento a quem tem endereço na
   // cidade: a obra é lá, o dinheiro passou por aqui. Quando o favorecido é a própria cidade
@@ -914,29 +925,29 @@
   });
   const porAutorDaCidade = (ls) => [...d3.group(ls, (l) => l[1])]
     .map(([autor, g]) => ({ autor, ls: g, v: d3.sum(g, (l) => l[5]) })).sort((a, b) => b.v - a.v);
-  /** Uma emenda, no detalhe do político: para quê, quanto, para quem foi, o que a prefeitura já pagou e o nome oficial. */
-  function emendaHtml(l, d) {
-    const [num, , tipo, a0, a1, mil, fav, , obj] = l, a = assuntoDe(l), texto = Array.isArray(obj) ? "" : objetosDe(l)[0] ?? "";
+  const verEmenda = (num) => `<a class="ver" href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="Emenda ${escapar(num)}: todos os pagamentos, para quem e onde">Ver a emenda\u00a0›</a>`;
+  /** Uma emenda, no detalhe do político: para quê e quanto; para quem foi e o que já foi gasto; e, miúdo, o nome
+      oficial e o link da ficha (o item inteiro leva a ela). Quando é a única do político, para quê e quanto já estão na linha dele (so). */
+  function emendaHtml(l, d, so) {
+    const [num, , , a0, a1, mil, fav, , obj] = l, a = assuntoDe(l), texto = Array.isArray(obj) ? "" : objetosDe(l)[0] ?? "";
     const titulo = !a.formula && texto ? encurtar(texto, 140) : a.titulo;
-    const papel = a.formula && texto && semAcento(texto) !== semAcento(a.titulo) ? `No papel: ${escapar(encurtar(texto, 160).replace(/\.$/, ""))}. ` : "";
-    const temNum = num && num !== "Sem informação";
+    const repetido = so && (a.formula || !texto || texto.length <= 70);
+    const quem = paraQuem(fav, d), anos = a0 === a1 ? "" : iAno === ANOS.length || !l[9] ? ` O valor soma ${a0} a ${a1}.`
+      : ` Somando ${a0} a ${a1}, foram ${reais(d3.sum(Object.values(l[9])) * 1e3).replace(/ /g, "\u00a0")}.`;
+    const oficial = a.formula && texto && semAcento(texto) !== semAcento(a.titulo) ? encurtar(texto.replace(/\s*\(mac\)/i, "").replace(/\.$/, ""), 60) : "";
     return `<div class="emenda">
-      <div class="topo"><b>${escapar(titulo)}</b><b class="v">${reais(mil * 1e3)}</b></div>
-      ${Array.isArray(obj) ? objetoHtml(obj, num) : ""}
-      <div>Foi para: ${escapar(fav ?? "não informado")}</div>
-      ${linhaPagou(l, d)}
-      ${a0 !== a1 ? `<div>${iAno === ANOS.length || !l[9] ? `Paga de ${a0} a ${a1}: o valor soma esses anos.`
-        : `O valor é o de ${rotuloAno()}. Somando ${a0} a ${a1}, foram ${reais(d3.sum(Object.values(l[9])) * 1e3)}.`}</div>` : ""}
-      <div class="papel">${papel}${!texto && !Array.isArray(obj) ? "O objeto não foi informado. " : ""}${temNum
-        ? `<a href="/emendas/buscar?emenda=${encodeURIComponent(num)}" title="A ficha da emenda: todos os pagamentos, para quem e onde">Emenda ${escapar(num)}</a>` : "Emenda sem número"}${tipo === "Pix" ? " · Pix" : ""}</div>
+      ${repetido ? "" : `<div class="topo"><b>${escapar(titulo)}</b>${so ? "" : `<b class="v">${reais(mil * 1e3)}</b>`}</div>`}
+      ${Array.isArray(obj) ? objetoHtml(obj) : ""}
+      <div>${fav ? `Foi para ${escapar(quem.nome)}.` : "Não foi informado para quem foi."} ${linhaPagou(l, quem)}${anos}</div>
+      <div class="papel">${oficial ? `${escapar(oficial)} · ` : ""}${num && num !== "Sem informação" ? verEmenda(num) : "Emenda sem número"}</div>
     </div>`;
   }
   function autorHtml(g, d, aberto) {
     const { autor, ls, v } = g, conhecido = autor && autor !== "Sem Informação";
     const mostra = todasDoAutor.has(autor) ? ls : ls.slice(0, POR_AUTOR);
     const links = [
-      conhecido && autor !== autorSel ? `<button type="button" class="so-dele" data-so="${escapar(autor)}">Ver no mapa todas as cidades para onde mandou</button>` : "",
-      paginaDe(autor) ? `<a href="${paginaDe(autor)}">Página de ${escapar(autor)}</a>` : "",
+      conhecido && autor !== autorSel ? `<button type="button" class="so-dele" data-so="${escapar(autor)}" title="No mapa, todas as cidades para onde ${escapar(autor)} mandou">Ver outras cidades</button>` : "",
+      paginaDe(autor) ? `<a href="${paginaDe(autor)}" title="A página de ${escapar(autor)}">Ver perfil</a>` : "",
     ].join("");
     return `<li class="mandou">
       <button type="button" class="linha" data-autor="${escapar(autor)}" aria-expanded="${aberto}">
@@ -945,7 +956,7 @@
           <span class="para">${escapar(paraQue(ls))}</span></span>
         <span class="valor">${reais(v * 1e3)}</span>${SETA}
       </button>
-      ${aberto ? `<div class="dentro">${mostra.map((l) => emendaHtml(l, d)).join("")}
+      ${aberto ? `<div class="dentro">${mostra.map((l) => emendaHtml(l, d, ls.length === 1)).join("")}
         ${ls.length > mostra.length ? `<button type="button" class="mais-dele" data-mais="${escapar(autor)}">Ver as outras ${ls.length - mostra.length}</button>` : ""}
         ${links ? `<div class="links">${links}</div>` : ""}</div>` : ""}
     </li>`;
@@ -1402,4 +1413,26 @@
   buscaCidade.onblur = () => setTimeout(fecharCidades, 120);
 
   dimensionar();
+
+  // Da ficha de uma emenda, "voltar" reabre a cidade como estava: o ano, a aba, os políticos abertos e a rolagem.
+  // Só na volta (back_forward): quem abre o mapa de novo começa pelo Brasil.
+  const GUARDADO = "mapa-emendas:cidade";
+  addEventListener("pagehide", () => {
+    try {
+      if (!munSel) return sessionStorage.removeItem(GUARDADO);
+      sessionStorage.setItem(GUARDADO, JSON.stringify({ ibge: munSel.ibge, ano: iAno, modo: munModo, autores: [...abertosAutor], cnpjs: [...abertos], topo: elMun.corpo.scrollTop }));
+    } catch { /* sem armazenamento, a volta começa pelo Brasil */ }
+  });
+  (async () => {
+    if (performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+    let g; try { g = JSON.parse(sessionStorage.getItem(GUARDADO)); } catch { return; }
+    const d = g && lugarPor.get(g.ibge); if (!d) return;
+    if (g.ano !== iAno && anoLista.querySelector(`option[value="${g.ano}"]`)) { anoLista.value = String(g.ano); anoLista.dispatchEvent(new Event("change")); }
+    munModo = g.modo;
+    await abrirMunicipio(d);
+    if (munSel !== d) return;
+    g.autores.forEach((a) => abertosAutor.add(a)); g.cnpjs.forEach((c) => abertos.add(c));
+    pintarMunicipio();
+    elMun.corpo.scrollTop = g.topo;
+  })();
 })();

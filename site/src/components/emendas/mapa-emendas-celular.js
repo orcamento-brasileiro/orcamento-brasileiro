@@ -141,7 +141,7 @@ window.mapaEmendasCelular = function (x) {
       <g class="nomes-cel" aria-hidden="true">${postos.map((p) => `<circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="2.8"></circle><text x="${p.cx.toFixed(1)}" y="${p.cy.toFixed(1)}">${escapar(p.d.n)}</text>`).join("")}</g></svg>${f.legenda}`;
   }
   function listaEstado(cod, e) {
-    const t = semAcento(busca.trim()), ds = doEstadoLista(cod, e), f = t ? ds.filter((d) => d.chave.includes(t)) : ds, mostra = todos ? f : f.slice(0, CIDADES);
+    const t = semAcento(busca.trim()), ds = doEstadoLista(cod, e), f = t ? ds.filter((d) => x.casa(d, t)) : ds, mostra = todos ? f : f.slice(0, CIDADES);
     return f.length ? `<ol class="lugares">${mostra.map((d) => linha(ir(d.ibge), d.n, x.valorDe(d), x.rostos("mun", d.ibge)?.[0])).join("")}</ol>
       ${f.length > mostra.length ? `<button type="button" class="mais" data-todos>Mostrar as ${cidades(f.length)}</button>` : ""}` : `<p class="nada">${t ? "Nenhuma cidade com esse nome recebeu com esse filtro." : "Nenhuma cidade recebeu com esse filtro."}</p>`;
   }

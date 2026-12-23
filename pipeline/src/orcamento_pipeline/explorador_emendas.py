@@ -13,7 +13,8 @@ Lê o arquivo "Emendas Parlamentares" da CGU (data/raw/cgu/emendas/EmendasParlam
 - O resumo da página inicial: site/public/data/emendas-explorador/resumo.json, com cópia versionada em
   pipeline/referencia/emendas-explorador-resumo.json.
 
-O nome de quem recebeu entra como a CGU publica; o CPF de pessoa física, não.
+O nome de quem recebeu entra como a CGU publica; o CPF de pessoa física, não. O nome da cidade, quando o código dela é
+conhecido, é o do IBGE: a CGU escreve a mesma cidade com e sem acento, e ela sairia repetida nas listas.
 
 Uma correção entra aqui: até 2024, a saúde paga pelo repasse fundo a fundo aparece no Portal como
 paga ao "BANCO DO BRASIL SA", em Brasília, que é só o banco pagador. Com as planilhas do Fundo
@@ -39,6 +40,7 @@ import duckdb
 from . import cidades as c
 from . import fichas_emendas
 from . import fns
+from .nomes_ibge import nomes_ibge
 from .rfb import casador
 
 ZIP = c.RAIZ / "data" / "raw" / "cgu" / "emendas" / "EmendasParlamentares.zip"
@@ -89,6 +91,11 @@ def nome_autor(s: str) -> str:
 def cidade(s: str) -> str:
     """"RIO DE JANEIRO" → "Rio de Janeiro"."""
     return " ".join(p.lower() if i and p.lower() in PEQUENAS else p.capitalize() for i, p in enumerate((s or "").split()))
+
+
+def nome_da_cidade(ibge: str, escrito: str, oficiais: dict[str, str]) -> str:
+    """O nome oficial, pelo código do IBGE; sem código, o que a base escreve."""
+    return oficiais.get(ibge) or cidade(escrito)
 
 
 def tipo_curto(t: str) -> str:
@@ -236,6 +243,7 @@ def main() -> None:
     z = zipfile.ZipFile(ZIP)
     principal = {r["Código da Emenda"]: r for r in linhas(z, "EmendasParlamentares.csv")}
     ibge_de = casador()
+    oficiais = nomes_ibge()
     ano_fechado = dt.date.today().year - 1
     divisor = fns.ler()
     if not divisor:
@@ -259,9 +267,11 @@ def main() -> None:
         autor = nome_autor(r["Nome do Autor da Emenda"])
         tipo = tipo_curto(r["Tipo de Emenda"])
         area = emenda.get("Nome Função", "") or ""
+        ibge = (ibge_de(mun, uf) or "") if mun and uf else ""
+        municipio = nome_da_cidade(ibge, mun, oficiais)
         base = {"emenda": r["Código da Emenda"], "ano": int(am[:4]), "mes": int(am[4:6] or 0), "autor": autor, "tipo": tipo,
                 "favorecido": " ".join(r["Favorecido"].split()), "codigo": "" if pf else r["Código do Favorecido"].strip(),
-                "grupo": g, "uf": uf, "municipio": cidade(mun), "ibge": (ibge_de(mun, uf) or "") if mun and uf else "",
+                "grupo": g, "uf": uf, "municipio": municipio, "ibge": ibge,
                 "area": area, "valor": round(v, 2)}
         # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo. O destino de verdade
         # vem das planilhas do FNS, e o valor do Portal é rateado entre os fundos de saúde que receberam.
@@ -271,7 +281,7 @@ def main() -> None:
             trocado += v
             for parte in partes:
                 pagamentos.append(base | {"favorecido": parte.entidade, "codigo": parte.cnpj, "grupo": grupo(parte.natureza),
-                                          "uf": parte.uf, "municipio": cidade(parte.municipio), "ibge": parte.ibge,
+                                          "uf": parte.uf, "municipio": nome_da_cidade(parte.ibge, parte.municipio, oficiais), "ibge": parte.ibge,
                                           "valor": round(v * parte.fracao, 2)})
         else:
             if base["codigo"] == fns.BANCO_DO_BRASIL:
@@ -283,7 +293,7 @@ def main() -> None:
                 por_autor[autor] += v
             if g == "Entidade sem fins lucrativos" and not pf:
                 e = entidades[r["Código do Favorecido"].strip()]
-                e["nome"], e["lugar"] = " ".join(r["Favorecido"].split()), f"{cidade(mun)} ({uf})" if mun else uf
+                e["nome"], e["lugar"] = " ".join(r["Favorecido"].split()), f"{municipio} ({uf})" if mun else uf
                 e["valor"] += v
                 e["autores"][autor] += v
 

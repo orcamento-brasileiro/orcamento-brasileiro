@@ -1,0 +1,130 @@
+name: Emendas Pix (o que as prefeituras mostraram que pagaram)
+
+# Lê na API pública do Transferegov os relatórios que as prefeituras mandam sobre cada emenda Pix: quem recebeu, quanto,
+# quando e o link para as notas (pipeline/src/orcamento_pipeline/emendas_pix_notas.py). Sem login e sem captcha.
+#
+# Quando roda: todo dia 5, às 9h UTC. A fonte muda todo dia, mas aos poucos; o que mais muda é perto de 30 de junho, o prazo
+# dos relatórios. O download leva uns 7 minutos (~2 mil pedidos, 4 por vez).
+#
+# O que sobe para o bucket (segredos B2_KEY_ID e B2_APPLICATION_KEY), só na main:
+# - brutos/emendas-pix-notas/<data>/: as tabelas como vieram, só com as colunas usadas e sem CPF. Uma pasta por carga: a
+#   prefeitura pode mudar ou apagar um relatório, e assim fica o histórico.
+# - explorador/emendas-pix-notas/repasses.parquet e pagamentos.parquet: já cruzados com a cidade e a emenda. Nomes fixos:
+#   depois, o cache da Cloudflare é limpo (CF_PURGE_TOKEN e CF_ZONE_ID), como no publicar.yml.
+# - explorador/emendas-pix-notas/fichas/<data>/cid/<ibge>.json: a lista inteira de cada cidade, que a página lê quando se
+#   pede. Pasta nova a cada carga: o cache nunca mistura duas.
+# E abre um pull request em rascunho (ramo dados/emendas-pix-notas) com pipeline/referencia/emendas-pix-notas.json, o resumo
+# por cidade, que aponta para a pasta das fichas. O site só passa a usar a carga nova quando ele entra.
+#
+# CPF: quem recebeu com CPF vira "Pessoa física", sem nome nem número, e o CPF escrito nos textos sai antes de gravar
+# qualquer arquivo. O passo "Conferir que não há CPF" barra o envio se sobrar algum. Os PDFs das notas não são baixados.
+# Em outro branch (teste), o resultado fica como artefato e nada vai para o bucket.
+on:
+  schedule:
+    - cron: "0 9 5 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: emendas-pix-notas
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # o ramo do pull request
+  pull-requests: write   # abrir o pull request
+
+env:
+  BUCKET: orcamento-brasileiro-dados
+  NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+  RAMO: dados/emendas-pix-notas
+
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Baixar e montar
+        run: |
+          uv run --project pipeline emendas-pix-notas
+          carga=$(jq -r .carga data/emendas-pix-notas/versao.json)
+          [[ "$carga" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::data inesperada: $carga"; exit 1; }
+          echo "CARGA=$carga" >> "$GITHUB_ENV"
+
+      # --digito: o número de processo ou de nota com 11 dígitos que não pode ser CPF não conta.
+      - name: Conferir que não há CPF
+        run: uv run --project pipeline python .github/scripts/sem-cpf.py --digito data/emendas-pix-notas data/publico/emendas-pix-notas data/publico/emendas-pix-notas-fichas pipeline/referencia/emendas-pix-notas.json
+
+      - name: Artefato do teste
+        if: env.NA_MAIN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado
+          path: |
+            data/publico/emendas-pix-notas/
+            pipeline/referencia/emendas-pix-notas.json
+          retention-days: 7
+
+      - name: Enviar ao bucket
+        if: env.NA_MAIN == 'true'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          uvx --from b2 b2 sync --no-progress data/emendas-pix-notas "b2://$BUCKET/brutos/emendas-pix-notas/$CARGA"
+          # Um a um, e não com sync: com nome fixo, um arquivo novo do mesmo tamanho seria pulado pelo sync.
+          for arq in data/publico/emendas-pix-notas/*.parquet; do
+            uvx --from b2 b2 file upload --no-progress --quiet "$BUCKET" "$arq" "explorador/emendas-pix-notas/$(basename "$arq")"
+          done
+          uvx --from b2 b2 sync --no-progress \
+            "data/publico/emendas-pix-notas-fichas/$CARGA" "b2://$BUCKET/explorador/emendas-pix-notas/fichas/$CARGA"
+
+      # Os Parquets têm nome fixo, e a Cloudflare guarda cada arquivo por 30 dias (ver publicar.yml).
+      - name: Limpar o cache do espelho
+        if: env.NA_MAIN == 'true'
+        env:
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          if [ -z "$CF_PURGE_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
+            echo "::warning::Parquets enviados, mas o cache de dados.orcamentobrasileiro.com.br não foi limpo: faltam os segredos CF_PURGE_TOKEN e CF_ZONE_ID."
+            exit 0
+          fi
+          curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_PURGE_TOKEN" -H "Content-Type: application/json" \
+            --data '{"hosts":["dados.orcamentobrasileiro.com.br"]}'
+
+      # Um ramo fixo, refeito a partir da main a cada execução: o pull request aberto é atualizado.
+      - name: Pull request com o resumo por cidade
+        if: env.NA_MAIN == 'true'
+        run: |
+          if [ -z "$(git status --porcelain -- pipeline/referencia/emendas-pix-notas.json)" ]; then
+            echo "::notice::O resumo por cidade não mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMO"
+          git add pipeline/referencia/emendas-pix-notas.json
+          git commit -q -m "Emendas Pix: o que as prefeituras mostraram que pagaram, dados de $CARGA"
+          git push -f origin "$RAMO"
+          {
+            echo "Atualização automática (workflow \`emendas-pix-notas.yml\`) do que as prefeituras já mostraram que pagaram com emenda Pix: dados do Transferegov de **$CARGA**."
+            echo
+            jq -r '.brasil | "Municípios: \(.n) repasses, R$ \(.v / 1e9 * 100 | round / 100) bi; com pagamento informado, R$ \(.m / 1e9 * 100 | round / 100) bi. Já mostram o pagamento \(.s[0]), relatório sem pagamento \(.s[1]), sem relatório pronto \(.s[2]), no prazo \(.s[3])."' pipeline/referencia/emendas-pix-notas.json
+            echo
+            echo "Os Parquets e as fichas por cidade já foram para o bucket. A página da cidade só passa a usar esta carga quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
+            echo
+            echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/corpo.md"
+          if [ "$(gh pr view "$RAMO" --json state -q .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMO" --body-file "$RUNNER_TEMP/corpo.md"
+            echo "::notice::Pull request atualizado: $(gh pr view "$RAMO" --json url -q .url)"
+          elif ! gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$RAMO" \
+                 --title "Emendas Pix: pagamentos informados pelas prefeituras, dados de $CARGA" --body-file "$RUNNER_TEMP/corpo.md"; then
+            echo "::warning::O Actions não pôde abrir o pull request. Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
+          fi

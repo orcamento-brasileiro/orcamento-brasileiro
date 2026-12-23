@@ -19,6 +19,7 @@ import SaneamentoResultado from "../../gasto/SaneamentoResultado.astro";
 import SegurancaEstado from "../../gasto/SegurancaEstado.astro";
 import IrMoradores from "../../gasto/IrMoradores.astro";
 import EmendasFornecedores from "../../gasto/EmendasFornecedores.astro";
+import EmendasNotas from "../../gasto/EmendasNotas.astro";
 import EmendasEstaduaisCidade from "../../gasto/EmendasEstaduaisCidade.astro";
 import ContratosResultado from "../../gasto/ContratosResultado.astro";
 import PrecosRemedios from "../../gasto/PrecosRemedios.astro";
@@ -88,6 +89,7 @@ const P: Record<string, string> = {
   "destino-saude": "Para quem vai o dinheiro da saúde?",
   "origem": "Com que dinheiro a prefeitura pagou as contas?",
   "emendas-pagou": "A prefeitura pagou a quem com o dinheiro das emendas?",
+  "emendas-notas": "Dá para ver a nota do que foi comprado?",
   "emendas-estaduais": "Quanto chega dos deputados estaduais?",
   "receitas": "Quanto entrou, sobrou e ficou guardado?",
   "divida": "A prefeitura deve muito?",
@@ -130,6 +132,7 @@ const titulo = P[id];
 {id === "destino-saude" && temDados && <Detalhe id="destino-saude" pergunta={titulo} nome={c.nome}><DestinoDinheiro cidade={c} quem={quem} funcao="10" cartao /></Detalhe>}
 {id === "origem" && temDados && <Detalhe id="origem" pergunta={titulo} nome={c.nome}><OrigemDoDinheiroCidade cidade={c} quem={quem} faixa={faixa} cartao /></Detalhe>}
 {id === "emendas-pagou" && <Detalhe id="emendas-pagou" pergunta={titulo} nome={c.nome}><EmendasFornecedores cidade={c} quem={"a prefeitura"} /></Detalhe>}
+{id === "emendas-notas" && <Detalhe id="emendas-notas" pergunta={titulo} nome={c.nome}><EmendasNotas cidade={c} /></Detalhe>}
 {id === "emendas-estaduais" && <Detalhe id="emendas-estaduais" pergunta={titulo} nome={c.nome}><EmendasEstaduaisCidade cidade={c} cartao /></Detalhe>}
 {id === "divida" && <Detalhe id="divida" pergunta={titulo} nome={c.nome}><DividaEstado ibge={c.ibge} esfera="mun" quem={quem} ano={c.ano} grupo={faixa ? "das cidades parecidas" : "das prefeituras"} cartao /></Detalhe>}
 {id === "capag" && <Detalhe id="capag" pergunta={titulo} nome={c.nome}><CapagNota ente={c} esfera="mun" quem={quem} grupo={parecidas} cartao /></Detalhe>}

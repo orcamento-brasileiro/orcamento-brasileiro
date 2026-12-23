@@ -82,6 +82,7 @@ export function arrumar(html: string, nome: string): Arrumado {
   h = trocar(h, "div", '<div class="cc-lista"', (el) => { listas.push({ titulo: /data-titulo="([^"]*)"/.exec(el)?.[1] ?? "", html: el }); return ""; });
   // A resposta em texto (o primeiro parágrafo) vai para a esquerda.
   let resposta = "";
+  h = trocar(h, "div", '<div class="cc-resp"', (el) => { resposta += el; return ""; });   // a resposta de mais de um parágrafo
   h = trocar(h, "p", '<p class="cc-resp"', (el) => { if (resposta) return el; resposta = el; return ""; });
   const temTabela = h.includes('class="cc-qd');
   // A barra em fatias com legenda vira uma barra por linha; a que só repete a lista de baixo sai.

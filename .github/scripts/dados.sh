@@ -266,6 +266,9 @@ fila_mapa() {
   # Quem as prefeituras pagaram com o dinheiro das emendas (painel do TCU): o painel-tcu-emendas.yml refaz o resumo toda
   # semana e abre um pull request com pipeline/referencia/emendas-fornecedores.json; aqui só a cópia.
   pipe pode-falhar "Fornecedores das emendas (TCU)" emendas-fornecedores --sem-baixar
+  # O que as prefeituras já mostraram que pagaram com emenda Pix (Transferegov): o emendas-pix-notas.yml refaz o resumo
+  # todo mês e abre um pull request com pipeline/referencia/emendas-pix-notas.json; aqui só a cópia.
+  pipe pode-falhar "Notas das emendas Pix (Transferegov)" emendas-pix-notas --sem-baixar
   pipe pode-falhar "Mortalidade infantil" saude
   pipe pode-falhar "Homicídios" seguranca
   # Os Parquet do explorador vão para o bucket pelo contratos.yml; aqui só o resumo (cópia de referência).

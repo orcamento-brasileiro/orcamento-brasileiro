@@ -1,0 +1,348 @@
+---
+/**
+ * Busca de cidades: o campo, os resultados e, com o campo vazio, as cidades dos vídeos da semana. Usada em
+ * /cidades/ (inteira, com a última cidade vista) e no início do site no celular (`resumida`: 4 cidades). A lista
+ * vem de /cidades/lista.json. O que a página puser dentro (<slot />) some enquanto a pessoa digita.
+ *
+ * As cidades dos vídeos vêm de social/sua-cidade/videos.json no espelho, que o robô da caixa refaz de 2 em 2
+ * horas a partir do registro.tsv. A busca pega esse arquivo ao abrir; se ele falhar ou não tiver nenhum vídeo
+ * dos últimos 7 dias, ficam as cidades que já vêm na página: as capitais ou, na resumida, as 4 maiores.
+ *
+ * Só cabe uma por página.
+ */
+import { caminhoCidade, docCidades } from "../lib/cidades";
+
+interface Props {
+  rotulo?: string;
+  resumida?: boolean;
+}
+const { rotulo = "Nome da cidade", resumida = false } = Astro.props;
+
+const todas = docCidades?.cidades ?? [];
+const escolhidas = resumida ? [...todas].sort((a, b) => b.pop - a.pop).slice(0, 4) : todas.filter((c) => c.capital);
+const iniciais = escolhidas.map((c) => ({ nome: c.ibge === 53 ? "Brasília" : c.nome, uf: c.uf, href: `${caminhoCidade(c)}/` }));
+if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+---
+
+<div class:list={["busca-cidade", { resumida }]} data-busca-cidade data-resumida={resumida ? "" : undefined}>
+  <label class="campo">
+    <span class="rotulo">{rotulo}</span>
+    <span class="caixa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input type="search" placeholder="Ex.: Juazeiro, Campinas" data-busca autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="cidades-res" autofocus={!resumida} />
+      <button type="button" class="limpar" data-limpar aria-label="Apagar" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </span>
+  </label>
+
+  <p class="conta" data-conta hidden></p>
+  <ul class="resultados" id="cidades-res" data-resultados hidden></ul>
+  <p class="vazio" data-vazio hidden></p>
+
+  <div class="atalhos" data-atalhos>
+    {!resumida && (
+      <section class="ultima" data-ultima hidden>
+        <h2>Você viu por último</h2>
+        <a href="#" data-ultima-link>
+          <span><span class="nome" data-ultima-nome></span> <span class="uf" data-ultima-uf></span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </section>
+    )}
+    <section data-fileira>
+      <h2 data-fileira-titulo>{resumida ? "Maiores cidades" : "Capitais"}</h2>
+      <div class="chips" data-chips>
+        {iniciais.map((c) => (
+          <a href={c.href} data-cidade={c.nome} data-uf={c.uf}>{c.nome} <span class="uf">{c.uf}</span></a>
+        ))}
+      </div>
+      <button type="button" class="mais" data-mais hidden></button>
+    </section>
+    <slot />
+  </div>
+</div>
+
+<script>
+  type Item = [string, string, string, number, number];
+  const CHAVE = "ob:ultima-cidade";
+  const raiz = document.querySelector<HTMLElement>("[data-busca-cidade]")!;
+  const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+  // A página marca com data-coluna o bloco que muda enquanto a pessoa digita (ganha a classe "digitando").
+  const coluna = raiz.closest<HTMLElement>("[data-coluna]") ?? raiz;
+  const resumida = raiz.hasAttribute("data-resumida");
+  const campo = $<HTMLInputElement>("[data-busca]");
+  const limpar = $<HTMLButtonElement>("[data-limpar]");
+  const lista = $<HTMLUListElement>("[data-resultados]");
+  const conta = $("[data-conta]");
+  const vazio = $("[data-vazio]");
+  const atalhos = $("[data-atalhos]");
+  const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
+  // A lista começa a baixar ao abrir: quem chega aqui veio para digitar. No início do site a busca só existe
+  // no celular; no computador ela está escondida e nada é baixado (ver iniciar(), no fim).
+  type Cidade = { nome: string; uf: string; href: string; pop: number; ibge: number; chave: string; n: string };
+  let itens: Cidade[] | null = null;
+  let erro = false;
+  let baixando: Promise<void> | null = null;
+  const pronta = () => baixando ??= fetch("/cidades/lista.json")
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((d: Item[]) => {
+      itens = d.map(([nome, uf, caminho, pop, ibge]) => {
+        const curto = nome.replace(" (Distrito Federal)", "");
+        return { nome: curto, uf, href: `${caminho}/`, pop, ibge, n: norm(curto), chave: norm(`${nome} ${uf}`) };
+      });
+    })
+    .catch(() => { erro = true; });
+
+  const moradores = (p: number) =>
+    p >= 1e6 ? `${(Math.round(p / 1e5) / 10).toLocaleString("pt-BR")} ${p >= 2e6 ? "milhões" : "milhão"} de moradores`
+    : p >= 1e3 ? `${Math.round(p / 1e3).toLocaleString("pt-BR")} mil moradores`
+    : `${p} moradores`;
+
+  /** O nome em pedaços, marcando os que batem com os termos digitados (sem acento). */
+  function destacar(nome: string, termos: string[]) {
+    let n = "";
+    const mapa: number[] = [];
+    for (let i = 0; i < nome.length; i++) for (const c of norm(nome[i]) || nome[i]) { n += c; mapa.push(i); }
+    const marcado = new Array(nome.length).fill(false);
+    for (const t of termos) for (let p = n.indexOf(t); p >= 0; p = n.indexOf(t, p + t.length)) {
+      for (let k = p; k < p + t.length; k++) marcado[mapa[k]] = true;
+    }
+    const frag = document.createDocumentFragment();
+    let i = 0;
+    while (i < nome.length) {
+      let j = i;
+      while (j < nome.length && marcado[j] === marcado[i]) j++;
+      const trecho = nome.slice(i, j);
+      if (marcado[i]) { const m = document.createElement("mark"); m.textContent = trecho; frag.append(m); }
+      else frag.append(trecho);
+      i = j;
+    }
+    return frag;
+  }
+
+  const guardar = (nome: string, uf: string, href: string) => {
+    try { localStorage.setItem(CHAVE, JSON.stringify({ nome, uf, href })); } catch { /* aba anônima */ }
+  };
+
+  async function mostrar() {
+    const texto = campo.value;
+    const termos = norm(texto).split(/\s+/).filter(Boolean);
+    const ativo = termos.length > 0;
+    limpar.hidden = texto.length === 0;
+    coluna.classList.toggle("digitando", ativo);
+    atalhos.hidden = ativo;
+    if (!ativo) { lista.hidden = conta.hidden = vazio.hidden = true; return; }
+    await pronta();
+    if (campo.value !== texto) return; // a pessoa já digitou outra coisa
+    if (erro || !itens) {
+      lista.hidden = conta.hidden = true;
+      vazio.hidden = false;
+      vazio.textContent = "Não deu para carregar a lista de cidades. Recarregue a página.";
+      return;
+    }
+    const q = termos.join(" ");
+    const achados = itens
+      .filter((i) => termos.every((t) => i.chave.includes(t)))
+      .sort((a, b) =>
+        Number(a.n !== q) - Number(b.n !== q) ||
+        Number(!a.n.startsWith(termos[0])) - Number(!b.n.startsWith(termos[0])) ||
+        b.pop - a.pop);
+    const mostrados = achados.slice(0, 20);
+    vazio.hidden = achados.length > 0;
+    if (!achados.length) {
+      vazio.replaceChildren("Nenhuma cidade com “", Object.assign(document.createElement("strong"), { textContent: texto.trim() }), "”. Confira o nome: com ou sem acento, tanto faz.");
+    }
+    conta.hidden = achados.length <= mostrados.length;
+    conta.textContent = `${achados.length.toLocaleString("pt-BR")} cidades, as maiores primeiro. Para achar mais rápido, escreva também o estado: “são josé sc”.`;
+    lista.hidden = !mostrados.length;
+    lista.replaceChildren(...mostrados.map((c) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = c.href;
+      a.addEventListener("click", () => guardar(c.nome, c.uf, c.href));
+      const txt = document.createElement("span");
+      txt.className = "txt";
+      const nome = document.createElement("span");
+      nome.className = "nome";
+      nome.append(destacar(c.nome, termos), " ", Object.assign(document.createElement("span"), { className: "uf", textContent: c.uf }));
+      const pop = Object.assign(document.createElement("span"), { className: "pop", textContent: moradores(c.pop) });
+      txt.append(nome, pop);
+      a.append(txt);
+      a.insertAdjacentHTML("beforeend", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>');
+      li.append(a);
+      return li;
+    }));
+  }
+
+  campo.addEventListener("input", mostrar);
+  campo.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); lista.querySelector("a")?.click(); }
+    if (e.key === "Escape") { campo.value = ""; mostrar(); }
+  });
+  limpar.addEventListener("click", () => { campo.value = ""; mostrar(); campo.focus(); });
+  const chips = $("[data-chips]");
+  chips.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-cidade]");
+    if (a) guardar(a.dataset.cidade!, a.dataset.uf!, a.getAttribute("href")!);
+  });
+
+  // Nos vídeos desta semana: as cidades dos Reels "Sua Cidade" dos últimos 7 dias (o dia de hoje e os 6
+  // anteriores, no horário de Brasília), as mais novas primeiro e, no mesmo dia, as maiores. O espelho guarda
+  // os arquivos 30 dias na Cloudflare: o "?v=" muda a cada hora para pegar a lista nova. Sem lista, sem vídeo na
+  // semana ou com erro, ficam as capitais.
+  const VIDEOS = import.meta.env.PUBLIC_VIDEOS_CIDADES
+    || "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/social/sua-cidade/videos.json";
+  // No celular, 6 cabem sem empurrar a última cidade vista para fora da tela (como no mock); o resto, num toque.
+  // No início do site são só 4, sem o botão "Mais": a página tem outros caminhos logo embaixo.
+  const PRIMEIRAS = resumida ? 4 : matchMedia("(max-width: 640px)").matches ? 6 : 12;
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const desde = new Date(Date.parse(`${hoje}T12:00:00Z`) - 6 * 864e5).toISOString().slice(0, 10);
+  function cidadesDosVideos() {
+    const videos = fetch(`${VIDEOS}?v=${Math.floor(Date.now() / 36e5)}`)
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((d: { cidades?: Record<string, { data?: unknown }> }) => d.cidades ?? {});
+    return Promise.all([videos, pronta()]).then(([cidades]) => {
+      if (!itens) return;
+      const porIbge = new Map(itens.map((c) => [c.ibge, c]));
+      const semana = Object.entries(cidades)
+        .flatMap(([ibge, v]) => {
+          const c = porIbge.get(Number(ibge));
+          return c && typeof v?.data === "string" && v.data >= desde ? [{ c, data: v.data }] : [];
+        })
+        .sort((a, b) => b.data.localeCompare(a.data) || b.c.pop - a.c.pop)
+        .map((x) => x.c);
+      if (!semana.length) return;
+      const chip = (c: Cidade) => {
+        const a = Object.assign(document.createElement("a"), { href: c.href });
+        a.dataset.cidade = c.nome;
+        a.dataset.uf = c.uf;
+        a.append(c.nome, " ", Object.assign(document.createElement("span"), { className: "uf", textContent: c.uf }));
+        return a;
+      };
+      // Com vídeos, a fileira sobe para antes da última cidade vista (como no mock); as capitais ficam embaixo dela.
+      atalhos.prepend($("[data-fileira]"));
+      $("[data-fileira-titulo]").textContent = "Nos vídeos desta semana";
+      chips.replaceChildren(...semana.slice(0, PRIMEIRAS).map(chip));
+      const resto = semana.slice(PRIMEIRAS);
+      const mais = $<HTMLButtonElement>("[data-mais]");
+      if (resto.length && !resumida) {
+        mais.textContent = `Mais ${resto.length} ${resto.length === 1 ? "cidade" : "cidades"}`;
+        mais.hidden = false;
+        mais.addEventListener("click", () => { chips.append(...resto.map(chip)); mais.hidden = true; }, { once: true });
+      }
+    }).catch(() => { /* fica com as cidades que já vêm na página */ });
+  }
+
+  // A última cidade vista neste aparelho.
+  try {
+    const u = JSON.parse(localStorage.getItem(CHAVE) ?? "null");
+    if (!resumida && u?.nome && u?.uf && typeof u.href === "string" && u.href.startsWith("/cidades/")) {
+      $("[data-ultima-nome]").textContent = u.nome;
+      $("[data-ultima-uf]").textContent = u.uf;
+      $<HTMLAnchorElement>("[data-ultima-link]").href = u.href;
+      $("[data-ultima]").hidden = false;
+    }
+  } catch { /* nada guardado */ }
+
+  // Só baixa a lista e os vídeos quando a busca está na tela.
+  let iniciada = false;
+  function iniciar() {
+    if (iniciada || !coluna.getClientRects().length) return;
+    iniciada = true;
+    pronta();
+    cidadesDosVideos();
+    // Ao voltar pelo botão do navegador, o campo pode vir preenchido.
+    if (campo.value) mostrar();
+  }
+  iniciar();
+  matchMedia("(max-width: 640px)").addEventListener("change", iniciar);
+</script>
+
+<style>
+  /* Os filhos entram direto na coluna da página, com o espaço dela. */
+  .busca-cidade { display: contents; }
+
+  .campo { display: flex; flex-direction: column; gap: 8px; }
+  .rotulo { font-size: 14px; font-weight: 600; color: var(--texto-2); }
+  .caixa {
+    display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 8px 0 18px;
+    background: #fffdf8; border: 2px solid var(--tinta);
+  }
+  .caixa:focus-within { box-shadow: 0 0 0 4px var(--marca-texto); }
+  .caixa input {
+    flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; padding: 0;
+    font: inherit; font-size: 21px; color: var(--tinta);
+  }
+  .caixa input::placeholder { color: var(--texto-4); }
+  .caixa input::-webkit-search-cancel-button { display: none; }
+  .limpar {
+    width: 44px; height: 44px; flex-shrink: 0; border: 0; background: transparent; color: var(--texto-3);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .limpar[hidden] { display: none; }
+
+  .conta { margin: 0; font-size: 14px; color: var(--texto-3); }
+  .resultados { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--tinta); }
+  .resultados :global(li) { border-bottom: 1px solid var(--regra-leve); }
+  .resultados :global(a) {
+    display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 4px;
+    color: var(--tinta); text-decoration: none;
+  }
+  .resultados :global(a:hover), .resultados :global(a:focus-visible) { background: var(--marca-texto-fundo); }
+  .resultados :global(a > svg) { color: var(--texto-3); flex-shrink: 0; }
+  .resultados :global(.txt) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .resultados :global(.nome) { font-size: 18px; font-weight: 600; line-height: 1.25; }
+  .resultados :global(mark) { background: linear-gradient(transparent 55%, var(--marca-texto) 55%); color: inherit; }
+  .resultados :global(.pop) { font-size: 14px; color: var(--texto-3); }
+  .uf { font-size: 14px; font-weight: 500; color: var(--texto-3); }
+  .resultados :global(.uf) {
+    font-weight: 600; color: var(--verde); border: 1px solid var(--verde); padding: 0 5px; margin-left: 2px;
+    vertical-align: 2px; white-space: nowrap;
+  }
+  .vazio { margin: 0; font-size: 16px; line-height: 1.5; color: var(--texto-2); }
+
+  .atalhos { display: flex; flex-direction: column; gap: 24px; }
+  .atalhos[hidden] { display: none; }
+  .atalhos h2 {
+    font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--texto-3); margin-bottom: 10px;
+  }
+  .ultima[hidden] { display: none; }
+  .ultima a {
+    display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 16px;
+    background: var(--marca-texto-fundo); color: var(--tinta); text-decoration: none;
+  }
+  .ultima .nome { font-size: 18px; font-weight: 600; }
+  .ultima a:hover .nome { text-decoration: underline; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* As cidades dos vídeos são criadas pelo script: as regras valem para elas também (:global). */
+  .chips :global(a) {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+    border: 1px solid var(--regra); background: #fffdf8; color: var(--tinta); text-decoration: none;
+    font-size: 16px; font-weight: 600;
+  }
+  .chips :global(.uf) { font-size: 14px; font-weight: 500; color: var(--texto-3); }
+  .chips :global(a:hover) { border-color: var(--tinta); background: var(--marca-texto-fundo); }
+  .mais {
+    align-self: flex-start; min-height: 44px; margin-top: 8px; padding: 0 2px; border: 0; background: transparent;
+    font: inherit; font-size: 15px; font-weight: 600; color: var(--verde); text-decoration: underline;
+    text-underline-offset: 3px; cursor: pointer;
+  }
+  .mais[hidden] { display: none; }
+
+  /* No início do site: o campo já aparece marcado, sem o foco (que abriria o teclado), e o rótulo é simples. */
+  .resumida .caixa { box-shadow: 0 0 0 4px var(--marca-texto); }
+  .resumida .atalhos h2 { font-size: 14px; letter-spacing: 0; text-transform: none; }
+
+  @media (max-width: 640px) {
+    .caixa { height: 60px; padding-left: 16px; }
+    .caixa input { font-size: 20px; }
+    .rotulo { font-size: 13px; }
+    .resumida .rotulo { font-size: 14px; color: var(--tinta); }
+    .resumida .chips :global(a) { font-size: 15px; padding: 0 13px; }
+  }
+  /* Em 320px o exemplo do campo não cabia inteiro. */
+  @media (max-width: 340px) { .caixa input { font-size: 18px; } }
+</style>

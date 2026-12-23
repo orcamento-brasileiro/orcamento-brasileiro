@@ -126,3 +126,25 @@ def test_formato_novo_muda_a_versao(monkeypatch):
     antes = m.versao_do_mapa()
     monkeypatch.setattr(m, "FORMATO", m.FORMATO + 1)
     assert "e0fcfb7afe" != antes != m.versao_do_mapa()
+
+
+def test_o_rosto_e_o_do_ano_escolhido():
+    """O mapa de 2026 mostrava quem mais mandou na soma de 2014 a 2026: o rosto tem de ser o do ano, com o valor da pessoa."""
+    con = duckdb.connect()
+    con.execute("CREATE TABLE p (autor VARCHAR, tipo VARCHAR, ano INTEGER, uf VARCHAR, ibge VARCHAR, valor DOUBLE)")
+    con.executemany("INSERT INTO p VALUES (?, ?, ?, ?, ?, ?)", [
+        ("Antiga", "Individual", 2025, "MG", BH, 900e3), ("Nova", "Pix", 2026, "MG", BETIM, 200e3), ("Nova", "Individual", 2026, "MG", BH, 150e3),
+        ("Antiga", "Individual", 2026, "MG", BH, 300e3), ("Sem Foto", "Pix", 2026, "MG", BH, 5e6),
+        ("Comissão de Saúde", "Comissão", 2026, "MG", BH, 9e6), ("Nova", "Pix", 2026, "DF", m.DF, 700e3)])
+    uf, mun = (m.rostos(con, nivel, {"Antiga", "Nova"}, [2025, 2026]) for nivel in ("uf", "mun"))
+    quem = lambda r, lugar, tipo: [[(r["autores"][i], v) for i, v in ano] for ano in r["lugares"][lugar][tipo]]
+    assert quem(uf, "MG", "") == [[("Antiga", 900)], [("Nova", 350), ("Antiga", 300)], [("Antiga", 1200), ("Nova", 350)]]
+    assert quem(uf, "MG", "Pix") == [[], [("Nova", 200)], [("Nova", 200)]]
+    assert quem(mun, BH, "") == [[("Antiga", 900)], [("Antiga", 300)], [("Antiga", 1200)]]
+    assert "DF" not in uf["lugares"] and quem(mun, m.DF, "")[1] == [("Nova", 700)]
+
+
+def test_o_estado_do_senador_vem_do_mandato_quando_falta():
+    assert m.uf_do_mandato({"Mandatos": {"Mandato": {"UfParlamentar": "CE"}}}) == "CE"
+    assert m.uf_do_mandato({"Mandatos": {"Mandato": [{}, {"UfParlamentar": "PI"}]}}) == "PI"
+    assert m.uf_do_mandato({}) is None

@@ -528,6 +528,7 @@ dependencies = [
     { name = "numpy" },
     { name = "openpyxl" },
     { name = "pdfplumber" },
+    { name = "pillow" },
 ]
 
 [package.optional-dependencies]
@@ -548,6 +549,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pdfplumber", specifier = ">=0.11.11" },
+    { name = "pillow", specifier = ">=11" },
     { name = "playwright", marker = "extra == 'atende'", specifier = ">=1.65.2" },
     { name = "playwright", marker = "extra == 'lai'", specifier = ">=1.65.2" },
     { name = "requests", marker = "extra == 'atende'", specifier = ">=2.31" },

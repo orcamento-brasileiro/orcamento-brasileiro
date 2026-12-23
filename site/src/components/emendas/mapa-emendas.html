@@ -20,13 +20,13 @@
     <button type="button" class="ajuda" id="ajuda" aria-label="Como ler este mapa" title="Como ler este mapa" aria-expanded="false">?</button>
   </div>
   <div class="ajuda-caixa" id="ajuda-caixa" hidden>
-    <p><b>Como ler.</b> De longe, um retrato por estado: o de quem mais mandou para ele. Aproximando, as
+    <p><b>Como ler.</b> De longe, um retrato por estado: o de quem mais mandou para ele no ano escolhido. Aproximando, as
       cidades, e quanto mais perto, mais municípios. Passe o mouse numa cidade para ver quem mandou para lá,
       cada um com o valor; clique nela para ver a lista de quem mandou, e num nome para ver as emendas dele. Bancada, comissão e relator
       são colegiados e aparecem como monograma.</p>
     <p><b>Brasília</b> fica fora: concentra os órgãos e as entidades com sede lá — sozinha são {{BRASILIA}},
       que não é dinheiro gasto no DF. <a href="#" id="ver-df">ver com Brasília</a></p>
-    <p><b>Fonte.</b> Controladoria-Geral da União, Portal da Transparência: emendas parlamentares, pagamentos
+    <p id="fonte-mapa"><b>Fonte.</b> Controladoria-Geral da União, Portal da Transparência: emendas parlamentares, pagamentos
       por favorecido. Cada bolha é o município de quem recebeu o pagamento, não o endereço da obra. Até 2024, a
       saúde paga pelo Banco do Brasil aparece na cidade que recebeu, pelas planilhas do Fundo Nacional de Saúde. Fotos e
       dados dos parlamentares: Câmara dos Deputados e Senado Federal (dados abertos).</p>
@@ -38,6 +38,16 @@
   <input type="search" id="busca-autor" placeholder="Deputado, senador, bancada ou comissão…" autocomplete="off">
   <ul id="lista-autor"></ul>
 </div>
+
+<!-- No celular (até 760 px): as telas do Brasil, do estado e o alto da cidade, e a folha dos filtros (mapa-emendas-celular.js). -->
+<div class="telas-cel" id="cel"><p class="espera">Carregando o mapa…</p></div>
+<dialog class="filtros-cel" id="filtros-cel" aria-labelledby="fc-titulo">
+  <div class="fc-alto"><h2 id="fc-titulo">O que mostrar</h2><button type="button" id="fc-fechar" aria-label="Fechar">✕</button></div>
+  <h3>Político, bancada ou comissão</h3><div id="fc-autor"></div>
+  <h3>Ano do pagamento</h3><div class="opcoes anos-cel" id="fc-anos"></div>
+  <div id="fc-tipo"><h3>Tipo de emenda</h3><div class="opcoes" id="fc-tipos"></div></div>
+  <button type="button" class="ver" id="fc-ver">Ver no mapa</button>
+</dialog>
 
 <div class="palco-todo" id="main">
   <div class="palco" id="palco">
@@ -58,6 +68,7 @@
       <button type="button" class="voltar" id="mun-voltar" aria-label="Fechar" title="Fechar">✕</button>
     </div>
     <p class="resumo" id="mun-resumo"></p>
+    <div id="mun-filtro-cel"></div>
     <p class="filtro-mun" id="mun-filtro" hidden></p>
     <div class="modo-mun" id="mun-modo" role="group" aria-label="O que listar" hidden>
       <button type="button" data-modo="emendas" aria-pressed="true">Quem mandou</button>

@@ -145,7 +145,7 @@ const DENTRO = [
     <section class="un-indice" id="nesta-pagina">
       <h2>O que você quer saber?</h2>
       <ul>{CAPITULOS.slice(2).map(([id, nome, sub]) => <li data-se={id}><a href={`#${id}`}><span><b>{nome}</b><small>{sub}</small></span><Seta /></a></li>)}</ul>
-      <BuscaNomes exemplo="Escola, hospital, empresa, vereador…" />
+      <BuscaNomes exemplo="Nome de escola, hospital…" />
     </section>
 
     <Capitulo id="de-onde">

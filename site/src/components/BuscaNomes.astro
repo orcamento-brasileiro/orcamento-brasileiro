@@ -1,7 +1,7 @@
 ---
 /**
  * "Procure um nome": procura nas listas da página (os cartões de lista de components/Bloco.astro) e mostra
- * as linhas que batem. Ao escolher uma, abre a lista inteira se for preciso, rola até a linha e a destaca.
+ * as linhas que batem. Ao escolher uma, mostra a linha se ela estiver escondida, rola até ela e a destaca.
  */
 interface Props { exemplo: string }
 const { exemplo } = Astro.props;
@@ -24,9 +24,11 @@ const { exemplo } = Astro.props;
       const inicio = [...(div?.childNodes ?? [])].find((n) => n.textContent?.trim());
       return ((inicio ?? li.querySelector("a, span") ?? li).textContent ?? "").replace(/\s+/g, " ").trim();
     };
-    const linhas = () => [...document.querySelectorAll<HTMLElement>("section.lista .cc-ls > li")].filter((li) => !li.closest("[hidden]"));
+    const linhas = () => [...document.querySelectorAll<HTMLElement>("section.lista .cc-ls > li, .cc-ls[data-lista-longa] > li")].filter((li) => !li.closest("[hidden]"));
     const ir = (li: HTMLElement) => {
-      if (li.classList.contains("lista-oculta")) li.closest(".corpo")?.querySelector<HTMLButtonElement>(".ver-todas")?.click();
+      const fechada = li.closest("details");
+      if (fechada) fechada.open = true;
+      if (li.classList.contains("lista-oculta")) li.dispatchEvent(new CustomEvent("mostrar-linha", { bubbles: true }));   // lib/listas.ts
       li.scrollIntoView({ behavior: "smooth", block: "center" });
       li.classList.add("achado");
       setTimeout(() => li.classList.remove("achado"), 2500);
@@ -50,7 +52,7 @@ const { exemplo } = Astro.props;
         const nome = document.createElement("strong");
         nome.textContent = nomeDe(li);
         const onde = document.createElement("small");
-        onde.textContent = li.closest("section")?.querySelector(".pergunta")?.textContent ?? "";
+        onde.textContent = li.closest("section:has(.pergunta)")?.querySelector(".pergunta")?.textContent ?? "";
         botao.append(nome, onde);
         botao.addEventListener("click", () => ir(li));
         item.append(botao);

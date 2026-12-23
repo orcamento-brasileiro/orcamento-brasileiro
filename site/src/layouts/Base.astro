@@ -106,6 +106,19 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Um arquivo de /_astro/ que não carregou é pedido de novo, uma vez, com outro endereço: a rede ou o navegador podem ter guardado
+      // a página inicial no lugar dele durante uma publicação (public/_headers).
+      addEventListener("error", function (e) {
+        var a = e.target, k = a && a.tagName === "SCRIPT" ? "src" : a && a.tagName === "LINK" ? "href" : "";
+        if (!k || a.dataset.denovo || !/\/_astro\//.test(a[k])) return;
+        var n = document.createElement(a.tagName);
+        [].forEach.call(a.attributes, function (x) { n.setAttribute(x.name, x.value); });
+        n.dataset.denovo = "1";
+        n[k] = a[k] + "?denovo=" + Date.now();
+        a.after(n);
+      }, true);
+    </script>
     <meta name="description" content={description} />
     <link rel="canonical" href={urlPagina} />
     <meta property="og:type" content="website" />

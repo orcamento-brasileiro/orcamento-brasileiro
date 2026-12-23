@@ -167,13 +167,14 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
         {u.unidades.length > 0 && (
           <CaixaUnidades class="cc-x-unidades" data-cc-busca>
             {u.hospitais.length > 0 && <summary class="ver-todas">Ver as {nf0.format(u.unidades.length)} unidades da prefeitura</summary>}
-            {u.unidades.length >= 7 && (
+            {u.unidades.length >= 7 && u.unidades.length <= 40 && (
               <label class="cc-x-busca">
                 <span>Procure pelo nome ou pelo bairro</span>
                 <input type="search" data-cc-filtro placeholder="Ex.: Centro, UPA" autocomplete="off" />
               </label>
             )}
-            <ul class="cc-ls">
+            {/* Com mais de 40, lib/listas.ts mostra aos poucos e põe a busca. */}
+            <ul class="cc-ls" data-lista-longa={u.unidades.length > 40 ? "Ver as {n}" : undefined} data-mostra="10">
               {u.unidades.map((x) => (
                 <li data-cc-item={`${x.nome} ${x.bairro} ${x.grupo}`.toLowerCase()}>
                   <div>

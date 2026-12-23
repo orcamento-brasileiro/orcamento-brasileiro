@@ -4,7 +4,8 @@
  * mandaram para o que está na tela, e o clique na cidade abrindo as emendas dela uma a uma.
  *
  * A marcação, o CSS e o script vêm de components/emendas/mapa-emendas.{html,css,js}: um bloco autônomo
- * (d3 do CDN), no espírito de src/mapa/pagina.html, dentro do layout do site e das abas das emendas.
+ * (d3 do CDN), no espírito de src/mapa/pagina.html, dentro do layout do site e das abas das emendas. No celular
+ * (até 760 px) a tela é outra, feita de páginas que rolam: components/emendas/mapa-emendas-celular.js.
  * Os dados são a pasta versionada que `uv run emendas-mapa` grava e `uv run espelho` leva ao bucket;
  * o resumo (site/public/data/emendas-mapa/resumo.json) diz qual versão está no ar. No servidor de
  * desenvolvimento a mesma pasta é servida por um link simbólico em /data/emendas-mapa/<versão>.
@@ -14,6 +15,7 @@ import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
 import html from "../../components/emendas/mapa-emendas.html?raw";
 import css from "../../components/emendas/mapa-emendas.css?raw";
 import js from "../../components/emendas/mapa-emendas.js?raw";
+import celular from "../../components/emendas/mapa-emendas-celular.js?raw";
 import { mapaAutores, partidosDosAutores } from "../../lib/politicos";
 import { docFornecedores } from "../../lib/emendas-fornecedores";
 
@@ -39,7 +41,7 @@ const partidos = partidosDosAutores();
 ---
 
 <Base title="Emendas no mapa · Orçamento Brasileiro" description={`Para onde vão as emendas parlamentares: uma bolha por cidade, os parlamentares que mais mandam para cada região e as emendas de cada lugar, uma a uma (${anos}).`}>
-  <div class="wrap">
+  <div class="wrap abas-do-mapa">
     <EmendasAbas ativa="mapa" compacto />
   </div>
   {r
@@ -49,10 +51,13 @@ const partidos = partidosDosAutores();
 
 <style is:global set:html={css}></style>
 <style>
+  /* No celular, os links das outras páginas das emendas ficam no fim: o alto da tela é da busca. */
+  @media (max-width: 760px) { .abas-do-mapa { display: none; } }
   .sem-dados { margin: 40px 0; color: var(--texto-3); }
 </style>
 
 <script type="application/json" id="politicos-autores" set:html={JSON.stringify(politicos)}></script>
 <script type="application/json" id="politicos-partidos" set:html={JSON.stringify(partidos)}></script>
 <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script is:inline set:html={celular}></script>
 <script is:inline set:html={js}></script>

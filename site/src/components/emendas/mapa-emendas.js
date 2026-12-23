@@ -59,14 +59,15 @@
     return `R$\u00a0${t}${nome ? `\u00a0${nome}${parseFloat(t.replace(",", ".")) < 2 ? "ão" : "ões"}` : t === "0" ? "" : "\u00a0mil"}`;
   };
 
-  const [uf, mun, dados, caras] = await Promise.all([
+  const [uf, mun, dados, caras, rostosUf] = await Promise.all([
     d3.json("/data/mapa/estados.geojson"),
     d3.json("/data/mapa/municipios.geojson"),
     d3.json(`${BASE}/municipios.json`),
     d3.json(`${BASE}/autores.json`),   // foto, partido e casa de cada parlamentar
+    d3.json(`${BASE}/rostos-uf.json`).catch(() => null),   // quem mais mandou para cada estado, ano a ano
   ]);
 
-  for (const a of Object.values(caras)) if (a.foto) a.foto = `${BASE}/${a.foto}`;
+  for (const a of Object.values(caras)) if (a.foto) { a.mini = `${BASE}/${a.foto.replace("fotos/", "mini/")}`; a.foto = `${BASE}/${a.foto}`; }
 
   /** O número do selo, curto: "3,2 bi", "642 mi", "98 mil". */
   const curto = (mil) => {
@@ -80,7 +81,7 @@
   /** A cara do autor: foto quando é gente, monograma quando é bancada, comissão ou o relator. */
   function cara(nome, tam = "") {
     const p = caras[nome];
-    if (p && p.foto) return `<img class="cara ${tam}" src="${escapar(p.foto)}" alt="" loading="lazy"
+    if (p && p.foto) return `<img class="cara ${tam}" src="${escapar(p.mini)}" alt="" loading="lazy"
       onerror="this.replaceWith(Object.assign(document.createElement('span'),
         {className:'cara ${tam} vazia', textContent:${JSON.stringify(sigla(nome))}}))">`;
     return `<span class="cara ${tam} vazia">${escapar(sigla(nome))}</span>`;
@@ -167,6 +168,15 @@
   // Os retratos são de parlamentares. Filtrando por bancada, relator ou comissão, o dinheiro na
   // tela não é deles: os grupos ficam sem rosto, para não sugerir uma ligação que não existe.
   const caraCabe = () => !filtroTipo || filtroTipo === "Individual" || filtroTipo === "Pix";
+  /** Quem mais mandou para um lugar no ano (e no tipo) escolhido: [[nome, R$ mil], …], do maior para o menor. O das cidades
+   *  é um arquivo maior, que chega depois da primeira tela (rostosMun). */
+  let rostosMun = null;
+  function rostos(nivel, lugar) {
+    const r = nivel === "uf" ? rostosUf : rostosMun;
+    if (!r || autorSel || !caraCabe()) return [];
+    return (r.lugares[lugar]?.[filtroTipo]?.[iAno] ?? []).map(([i, v]) => [r.autores[i], v]);
+  }
+  const noCelular = () => innerWidth <= 760;   // no celular a tela é outra: mapa-emendas-celular.js
   const main = document.getElementById("main"), palco = document.getElementById("palco");
 
   // Uma escala só para tudo que está na tela: a área do círculo é o valor, seja de um município
@@ -184,7 +194,7 @@
   const padroes = new Map();
   function padraoDe(nome) {
     if (padroes.has(nome)) return padroes.get(nome);
-    const foto = caras[nome]?.foto;
+    const foto = caras[nome]?.mini;
     if (!foto) { padroes.set(nome, null); return null; }
     const id = `cara-${padroes.size}`;
     defs.append("pattern").attr("id", id).attr("patternContentUnits", "objectBoundingBox").attr("width", 1).attr("height", 1)
@@ -210,6 +220,7 @@
   let grupos = [], soltos = [], nivelAgrupado = null;
   const nivelDe = (k) => (k >= ZOOM_MALHA ? "mun" : "uf");
   function agrupar() {
+    if (noCelular()) return;
     const t = d3.zoomTransform(svg.node());
     nivelAgrupado = nivelDe(t.k);
     grupos = []; soltos = [];
@@ -220,15 +231,14 @@
       for (const d of emDesenho) {
         const cod = d.ibge.slice(0, 2), v = valorDe(d);
         let g = porUf.get(cod);
-        if (!g) porUf.set(cod, (g = { id: cod, nome: NOME_UF[cod] ?? d.u, sigla: d.u, itens: [], v: 0, por: new Map(), maior: d }));
+        if (!g) porUf.set(cod, (g = { id: cod, nome: NOME_UF[cod] ?? d.u, sigla: d.u, itens: [], v: 0, maior: d }));
         g.itens.push(d); g.v += v;
         if (valorDe(g.maior) < v) g.maior = d;
-        if (!autorSel) for (const [nome, val] of d.ap ?? []) g.por.set(nome, (g.por.get(nome) ?? 0) + val);
       }
       for (const g of porUf.values()) {
         if (!(g.v > 0)) continue;
         [g.px, g.py] = centroUfGeo.has(g.id) ? projecao(centroUfGeo.get(g.id)) : projecao(g.maior.c);
-        g.quem = autorSel ? [[autorSel, g.v]] : [...g.por.entries()].sort((a, b) => b[1] - a[1]);
+        g.quem = autorSel ? [[autorSel, g.v]] : rostos("uf", g.sigla);
         g.dono = g.quem.find(([n]) => caras[n]?.foto)?.[0] ?? null;
         grupos.push(g);
       }
@@ -253,7 +263,7 @@
   const raioSolto = (d) => Math.max(R_MIN_GRUPO, raio(valorDe(d)));   // tudo que aparece tem tamanho de rosto
   /** O retrato de um município sozinho: o autor escolhido, ou o maior parlamentar dele com foto. */
   const rostoDe = (d) => autorSel ? (caras[autorSel]?.foto ? "cara-autor" : null)
-    : (padraoDe((d.ap ?? []).find(([n]) => caras[n]?.foto)?.[0] ?? "") || null);
+    : (padraoDe(rostos("mun", d.ibge)[0]?.[0] ?? "") || null);
 
   /** Está dentro do palco (com folga)? Retratos e nomes só para esses: fora da tela seria foto baixada à toa. */
   function naVista(x, y, folga = 60) {
@@ -262,6 +272,7 @@
   }
 
   function desenharMarcas() {
+    if (noCelular()) return;
     const t = d3.zoomTransform(svg.node());
     // municípios sozinhos: a bolha de sempre, agora em px de tela
     // quem ganha rosto: com autor escolhido, todos os dele à vista; senão, os maiores à vista
@@ -502,7 +513,7 @@
     const fv = document.getElementById("faixa-v");
     if (fv) fv.textContent = `${brl(total)} em ${visiveis.length} municípios`;
 
-    agrupar();
+    if (noCelular()) cel.pintar(); else agrupar();
   }
 
   function rotuloAno() { return iAno === ANOS.length ? "2014–2026" : String(ANOS[iAno]); }
@@ -744,6 +755,7 @@
   }
   let antesDaCidade = null;
   function enquadrarCidade(d) {
+    if (noCelular()) return;
     // No computador o painel toma a direita; no celular é uma folha fixa embaixo, e o mapa sobe para
     // o alto da tela, de modo que a faixa livre acima da folha é onde a cidade cabe.
     const celular = innerWidth <= 1100;
@@ -764,6 +776,7 @@
   }
   /** Leva o mapa até caber um conjunto de municípios (o território de um parlamentar); sem conjunto, volta ao Brasil. */
   function enquadrar(conjunto) {
+    if (noCelular()) return;
     const m = palco.getBoundingClientRect();
     if (!conjunto || !conjunto.length) { svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity); return; }
     const ps = conjunto.map((d) => projecao(d.c));
@@ -1036,7 +1049,9 @@
     if (so !== undefined) {   // o mapa do político: sai da cidade e enquadra o território dele
       await carregarAutores();
       if (!porAutor.autores[so]) return;
-      antesDaCidade = null; fecharMunicipio(); escolher(so); return;
+      antesDaCidade = null; fecharMunicipio(); escolher(so);
+      if (noCelular()) cel.aoBrasil();
+      return;
     }
     if (autor !== undefined) trocar(abertosAutor, autor);
     else if (mais !== undefined) todasDoAutor.add(mais);
@@ -1170,24 +1185,24 @@
   };
 
   const refluir = () => recalcular();
-  // No celular o mapa vai até o fim da tela: o rodapé do site (fonte, GitHub, redes) continua lá,
-  // uma rolada abaixo, em vez de roubar um terço da tela de quem só quer achar a cidade dele.
-  function alturaNoCelular() {
-    if (innerWidth > 760) { main.style.minHeight = ""; return; }
-    const topo = main.getBoundingClientRect().top + scrollY;
-    main.style.minHeight = `${Math.max(320, Math.round(innerHeight - topo - 6))}px`;
-  }
+  let eraCelular = null;
   function dimensionar() {
-    alturaNoCelular();
+    // Virar o celular de lado (ou estreitar a janela) troca de tela: a cidade aberta continua aberta.
+    const antes = eraCelular; eraCelular = noCelular();
+    if (eraCelular) {
+      if (antes === false) { history.replaceState(null, "", munSel ? `#${munSel.ibge}` : location.pathname + location.search); cel.pintar(); }
+      else if (antes) cel.redimensionar();
+      return;
+    }
     const m = palco.getBoundingClientRect();
     svg.attr("viewBox", `0 0 ${m.width} ${m.height}`);
-    // No celular a caixa é alta e estreita: com menos folga o país ocupa mais da tela.
-    const folga = innerWidth <= 760 ? 6 : 18;
+    const folga = 18;
     projecao.fitExtent([[folga, folga], [m.width - folga, m.height - folga]], uf);
     gUf.selectAll("path").data(uf.features).join("path").attr("class", "uf").attr("d", caminho);
     if (malhaPronta) gMalha.selectAll("path").attr("d", caminho);
     recalcular();
     svg.call(zoom.transform, d3.zoomIdentity);
+    if (antes && munSel) enquadrarCidade(munSel);
   }
   addEventListener("resize", dimensionar);
 
@@ -1202,8 +1217,6 @@
   document.getElementById("ano").innerHTML = [
     ...ANOS.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="${i === iAno}"${a === 2026 ? ' title="2026, até agora"' : ""}>${a}</button>`),
     `<button type="button" data-i="${ANOS.length}" aria-pressed="${iAno === ANOS.length}" title="2014–2026 somados">tudo</button>`].join("");
-  // No celular a linha rola: começa mostrando o fim, onde está o ano escolhido.
-  { const el = document.getElementById("ano"); el.scrollLeft = el.scrollWidth; }
   const grupo = (sel, aplicar) => {
     for (const b of document.querySelectorAll(`${sel} button`)) b.onclick = () => {
       aplicar(b);
@@ -1213,8 +1226,8 @@
   };
   grupo("#tipo", (b) => { filtroTipo = b.dataset.t; tipoLista.value = filtroTipo; if (porAutor) pintarLista(); if (munSel) { munTodos = false; pintarMunicipio(); } });
   grupo("#ano", (b) => { iAno = +b.dataset.i; anoLista.value = String(iAno); if (munSel) pintarMunicipio(); });
-  // No celular os mesmos anos e tipos são listas: as faixas de botões não cabem numa tela estreita
-  // sem rolar e cortar. Cada par de controles mexe no mesmo estado, e um acerta o outro.
+  // As listas escondidas espelham os botões: é por elas que a folha de filtros do celular muda o ano e o tipo.
+  // Cada par de controles mexe no mesmo estado, e um acerta o outro.
   const tipoLista = document.getElementById("tipo-lista");
   tipoLista.innerHTML = [...document.querySelectorAll("#tipo button")]
     .map((b) => `<option value="${b.dataset.t}">${b.textContent}</option>`).join("");
@@ -1353,18 +1366,21 @@
   const SIGLAS = new Set(lugares.map((d) => d.u.toLowerCase()));
   const buscaCidade = document.getElementById("busca-cidade"), listaCidade = document.getElementById("lista-cidade");
   let achadas = [], iAchada = 0;
-  function pintarCidades() {
-    const termo = semAcento(buscaCidade.value.trim());
-    if (!termo) { fecharCidades(); return; }
+  function acharCidades(texto) {
+    const termo = semAcento(texto.trim());
     // "sao paulo sp" ou "são paulo, sp": a sigla no fim filtra o estado
     const m = termo.match(/^(.*?)[\s,/-]+([a-z]{2})$/);
     const [nome, uf] = m && SIGLAS.has(m[2]) ? [m[1], m[2]] : [termo, null];
     const total = (d) => valorSemFiltro(d);
-    achadas = lugares
+    return lugares
       .filter((d) => d.chave.includes(nome) && (!uf || d.u.toLowerCase() === uf))
       // quem começa com o termo vem antes; entre iguais, a cidade que mais recebeu
       .sort((a, b) => (b.chave.startsWith(nome) - a.chave.startsWith(nome)) || (total(b) - total(a)))
       .slice(0, 12);
+  }
+  function pintarCidades() {
+    if (!buscaCidade.value.trim()) { fecharCidades(); return; }
+    achadas = acharCidades(buscaCidade.value);
     iAchada = 0;
     listaCidade.innerHTML = achadas.length
       ? achadas.map((d, i) => {
@@ -1412,27 +1428,49 @@
   };
   buscaCidade.onblur = () => setTimeout(fecharCidades, 120);
 
+  // ---- A tela do celular --------------------------------------------------------------------------
+  const cel = mapaEmendasCelular({
+    ANOS, DF, NOME_UF, uf, mun, lugares, lugarPor, caras, escapar, brl, porExtenso, curto, semAcento, cara, legenda2,
+    noCelular, valorDe, rostos, acharCidades, abrirMunicipio, carregarAutores,
+    temRosto: () => !autorSel && caraCabe(),
+    fecharMunicipio: () => { if (munSel) { antesDaCidade = null; fecharMunicipio(); } },
+    estado: () => ({ iAno, autor: autorSel, tipo: filtroTipo, semDF }),
+    alternarBrasilia: () => verDf.click(),
+    async aplicar({ autor, ano, tipo }) {
+      if (autor) await carregarAutores();
+      for (const [lista, v] of [[anoLista, ano], [tipoLista, tipo]]) if (lista.value !== String(v)) { lista.value = String(v); lista.dispatchEvent(new Event("change")); }
+      if (autor !== autorSel) escolher(autor);
+      cel.pintar();
+    },
+  });
+
   dimensionar();
+  // Os rostos das cidades (430 KB) só aparecem de perto: chegam depois da primeira tela.
+  d3.json(`${BASE}/rostos-mun.json`).then((r) => { rostosMun = r; if (noCelular()) { if (!munSel) cel.pintar(); } else desenharMarcas(); }).catch(() => {});
 
   // Da ficha de uma emenda, "voltar" reabre a cidade como estava: o ano, a aba, os políticos abertos e a rolagem.
   // Só na volta (back_forward): quem abre o mapa de novo começa pelo Brasil.
   const GUARDADO = "mapa-emendas:cidade";
   addEventListener("pagehide", () => {
     try {
-      if (!munSel) return sessionStorage.removeItem(GUARDADO);
-      sessionStorage.setItem(GUARDADO, JSON.stringify({ ibge: munSel.ibge, ano: iAno, modo: munModo, autores: [...abertosAutor], cnpjs: [...abertos], topo: elMun.corpo.scrollTop }));
+      if (!munSel && !noCelular()) return sessionStorage.removeItem(GUARDADO);
+      sessionStorage.setItem(GUARDADO, JSON.stringify({ ...(noCelular() ? { hash: location.hash, tela: cel.guardar() } : {}), ibge: munSel?.ibge, ano: iAno, modo: munModo, autores: [...abertosAutor], cnpjs: [...abertos], topo: elMun.corpo.scrollTop }));
     } catch { /* sem armazenamento, a volta começa pelo Brasil */ }
   });
   (async () => {
-    if (performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
-    let g; try { g = JSON.parse(sessionStorage.getItem(GUARDADO)); } catch { return; }
-    const d = g && lugarPor.get(g.ibge); if (!d) return;
-    if (g.ano !== iAno && anoLista.querySelector(`option[value="${g.ano}"]`)) { anoLista.value = String(g.ano); anoLista.dispatchEvent(new Event("change")); }
-    munModo = g.modo;
-    await abrirMunicipio(d);
-    if (munSel !== d) return;
+    const voltou = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+    let g = null; try { g = voltou ? JSON.parse(sessionStorage.getItem(GUARDADO)) : null; } catch { /* começa do zero */ }
+    if (noCelular() && g?.hash !== location.hash) g = null;
+    // O endereço pode trazer uma cidade (#2307304): o link que alguém mandou pelo celular abre nela também no computador.
+    const d = lugarPor.get(g?.ibge ?? location.hash.slice(1));
+    if (g?.tela) cel.retomar(g.tela);
+    if (g && g.ano !== iAno && anoLista.querySelector(`option[value="${g.ano}"]`)) { anoLista.value = String(g.ano); anoLista.dispatchEvent(new Event("change")); }
+    if (g) munModo = g.modo;
+    if (noCelular()) { await cel.abrir(); if (g?.tela && !d) scrollTo(0, g.tela.y); }
+    else if (d) await abrirMunicipio(d);
+    if (!g || !d || munSel !== d) return;
     g.autores.forEach((a) => abertosAutor.add(a)); g.cnpjs.forEach((c) => abertos.add(c));
     pintarMunicipio();
-    elMun.corpo.scrollTop = g.topo;
+    if (g.tela) scrollTo(0, g.tela.y); else elMun.corpo.scrollTop = g.topo;
   })();
 })();

@@ -59,6 +59,7 @@ download).
 | `precos-pncp`, `precos` | PNCP, Compras.gov.br, LicitaCon (TCE-RS) | todo dia | `precos.yml` (segunda, PR) |
 | `politicos` | Câmara, Senado, seis Assembleias, emendas | mensal | `politicos.yml` (dia 5, PR) — **misto**: a parte do TSE é à mão |
 | `painel-tcu-emendas` (em construção) | Painel de Transferências e Emendas do TCU (Power BI) | ~mensal | outra sessão, ramo `claude/funny-volhard-bc9107`: Actions toda quinta, bruto no B2 numa pasta por atualização, tratado em `explorador/` |
+| `emendas-pix-notas` | Transferegov, relatórios das emendas Pix (API pública) | todo dia | `emendas-pix-notas.yml` (dia 5; bruto, Parquet e uma ficha por cidade no B2, PR) |
 
 `boletim.yml` (dia 27) manda o e-mail de quem segue uma cidade; não gera dado.
 

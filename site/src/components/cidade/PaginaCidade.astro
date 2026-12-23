@@ -83,7 +83,7 @@ const CAPITULOS: [string, string, string, string][] = [
   ["saude", "Saúde", deCada("10", "vacinas, postos e hospitais"), "dentro-saude vida-longa pre-natal parto-longe internacoes postos destino-saude vacinas evitaveis bebes saude-g assunto-saude"],
   ["educacao", "Educação", deCada("12", "creches e escolas"), "dentro-educacao ideb escolas serie-certa faculdade destino-educacao creche educacao-g assunto-educacao"],
   ["ruas", "Ruas, casas e água", deCada("15", "asfalto, água e esgoto"), "saneamento casa internet trajeto cultura ambiente rua rua-g assunto-ruas"],
-  ["emendas", "Emendas", h.emendas ? `${curta(h.emendas.total)} em ${h.emendas.ano}` : "de deputados e senadores", "emendas-pagou emendas-estaduais emendas-lista assunto-emendas"],
+  ["emendas", "Emendas", h.emendas ? `${curta(h.emendas.total)} em ${h.emendas.ano}` : "de deputados e senadores", "emendas-pagou emendas-notas emendas-estaduais emendas-lista assunto-emendas"],
   ["servidores", "Servidores e eleitos", "salários e aposentadorias", "salarios pessoal previdencia quadro transparencia eleitos assunto-servidores"],
   ["compras", "Compras", "empresas, remédios, contratos", "pagamentos sem-licitacao precos contratos quem-recebe fornecedores assunto-compras"],
   ["cuida-bem", "Cuida bem do dinheiro?", "a lei, a dívida e a nota", "avisos gestao-regras divida capag ano-atual teto-fpm gestao-contas gestao nota-gestao lei contas assunto-lei assunto-contas"],
@@ -275,6 +275,7 @@ const DENTRO = [
         </section>
       )}
       <Assunto c={c} id="emendas-pagou" />
+      <Assunto c={c} id="emendas-notas" />
       <Assunto c={c} id="emendas-estaduais" />
     </Capitulo>
 

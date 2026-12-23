@@ -58,7 +58,7 @@ function telaCidade() {
     guardarCidade({ nome, uf, ibge });
     atual = null;
     ir(escolhas().passou ? "#/chegou" : "#/avisos");
-    if (escolhas().passou) avisos.configurar(cidade(), escolhas());
+    if (escolhas().passou) avisos.renovar(cidade(), escolhas());
   });
 }
 
@@ -230,4 +230,5 @@ document.addEventListener("visibilitychange", () => {
   else if (saiu && Date.now() - saiu > 3 * 3600e3 && cidade()) { atual = null; navegar(); }
 });
 if (cidade() && !escolhas().passou) location.replace("#/avisos");
+if (cidade() && escolhas().passou) avisos.renovar(cidade(), escolhas());   // uma versão nova pode ter mudado o endereço dos dados
 navegar();

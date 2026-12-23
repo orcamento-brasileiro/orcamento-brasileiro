@@ -22,6 +22,11 @@ export async function configurar(cidade, escolhas) {
   await Avisos?.configurar({ base: BASE, ibge: String(cidade.ibge), nome: cidade.nome, emendas: escolhas.emendas, contas: escolhas.contas });
 }
 
+/** Com os avisos já ligados, passa a cidade e o endereço de agora. Quem disse "Agora não" continua sem aviso. */
+export async function renovar(cidade, escolhas) {
+  if (await ligados()) await configurar(cidade, escolhas);
+}
+
 /** A pessoa acabou de ver estes dados: o próximo aviso só conta o que vier depois. */
 export async function visto(doc) {
   await Avisos?.visto({ doc: JSON.stringify(doc) });

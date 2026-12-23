@@ -828,7 +828,8 @@
   function deFora(l, d) {
     const uf = ufDaBancada(l[1]);
     if (!uf || uf === d.u) return null;
-    return semAcento(String(l[6] ?? "")).includes(semAcento(d.n)) ? null : uf;
+    const quem = semAcento(String(l[6] ?? ""));
+    return d.chaves.some((c) => quem.includes(c)) ? null : uf;
   }
   /** O número no alto é do que está em foco: o Brasil (ou o autor), ou o município aberto. */
   let totalGeral = { total: 0, n: 0 };
@@ -995,7 +996,7 @@
       elMun.filtro.hidden = false;
     } else elMun.filtro.hidden = true;
     elMun.nome.innerHTML = `${escapar(d.n)} <small>${escapar(d.u)}</small>`;
-    document.getElementById("mun-ficha").href = `/cidades/${d.u.toLowerCase()}/${slugDe(d.n)}/`;
+    document.getElementById("mun-ficha").href = `/cidades/${d.u.toLowerCase()}/${slugDe(d.a ?? d.n)}/`;
     // O total por extenso e uma frase: quanto de cada R$ 100 foi para a área que levou mais.
     const frase = fraseDaArea(todas);
     elMun.resumo.innerHTML = munDados
@@ -1362,7 +1363,9 @@
   // já com o autor/tipo do alto aplicado. Vale para qualquer município com emenda, mesmo que não
   // tenha nada no filtro de agora: aí o painel diz isso.
   const semAcento = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  for (const d of lugares) d.chave = semAcento(d.n);
+  // O nome é o do IBGE; onde a página da cidade usa outro (d.a: "Açu", no IBGE "Assú"), a busca acha pelos dois.
+  for (const d of lugares) d.chaves = [d.n, d.a].filter(Boolean).map(semAcento);
+  const casa = (d, t) => d.chaves.some((c) => c.includes(t)), comeca = (d, t) => d.chaves.some((c) => c.startsWith(t));
   const SIGLAS = new Set(lugares.map((d) => d.u.toLowerCase()));
   const buscaCidade = document.getElementById("busca-cidade"), listaCidade = document.getElementById("lista-cidade");
   let achadas = [], iAchada = 0;
@@ -1373,9 +1376,9 @@
     const [nome, uf] = m && SIGLAS.has(m[2]) ? [m[1], m[2]] : [termo, null];
     const total = (d) => valorSemFiltro(d);
     return lugares
-      .filter((d) => d.chave.includes(nome) && (!uf || d.u.toLowerCase() === uf))
+      .filter((d) => casa(d, nome) && (!uf || d.u.toLowerCase() === uf))
       // quem começa com o termo vem antes; entre iguais, a cidade que mais recebeu
-      .sort((a, b) => (b.chave.startsWith(nome) - a.chave.startsWith(nome)) || (total(b) - total(a)))
+      .sort((a, b) => (comeca(b, nome) - comeca(a, nome)) || (total(b) - total(a)))
       .slice(0, 12);
   }
   function pintarCidades() {
@@ -1431,7 +1434,7 @@
   // ---- A tela do celular --------------------------------------------------------------------------
   const cel = mapaEmendasCelular({
     ANOS, DF, NOME_UF, uf, mun, lugares, lugarPor, caras, escapar, brl, porExtenso, curto, semAcento, cara, legenda2,
-    noCelular, valorDe, rostos, acharCidades, abrirMunicipio, carregarAutores,
+    noCelular, valorDe, rostos, acharCidades, casa, abrirMunicipio, carregarAutores,
     temRosto: () => !autorSel && caraCabe(),
     fecharMunicipio: () => { if (munSel) { antesDaCidade = null; fecharMunicipio(); } },
     estado: () => ({ iAno, autor: autorSel, tipo: filtroTipo, semDF }),

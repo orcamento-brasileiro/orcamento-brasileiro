@@ -12,8 +12,10 @@ Senado (legislaturas 55 a 57), para casar cada autor com a foto oficial.
 
 Saída em data/publico/emendas-mapa/<versão>/ (o espelho leva para explorador/emendas-mapa/ no bucket;
 a versão vem do conteúdo dos Parquets e do FORMATO dos arquivos, e o cache nunca mistura duas cargas):
-- municipios.json   {"anos", "mun": {ibge: {n, u, s: [R$ mil por ano], st: {tipo: [por ano]},
+- municipios.json   {"anos", "mun": {ibge: {n, a, u, s: [R$ mil por ano], st: {tipo: [por ano]},
                      ar: [[área, R$ mil]×3], au: [[autor, R$ mil]×3], t: [[tipo, R$ mil]], ap: [[parlamentar, R$ mil]×3]}}}
+                     n é o nome oficial (IBGE); a só vem quando a página da cidade no site usa outro ("Açu", no IBGE "Assú"):
+                     é com ele que o mapa monta o link, e a busca acha pelos dois
 - autores.json      {autor: {foto: "fotos/<slug>.jpg", casa, partido, uf}}, só quem casou com o cadastro
 - por-autor.json    {"ibges": [...], "anos": [...], "autores": {autor: {tipo, t, p: [[i_mun, i_ano, R$ mil], ...]}}}
 - mun/<ibge>.json   [[emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto, por_ano], ...],
@@ -50,12 +52,14 @@ from PIL import Image
 
 from . import cidades as c
 from .fichas_emendas import versao
+from .nomes_ibge import nomes_ibge
 
 PUBLICO = c.RAIZ / "data" / "publico"
 PAGAMENTOS = PUBLICO / "emendas-pagamentos.parquet"
 TEXTOS = PUBLICO / "emendas-textos.parquet"
 SAIDA = PUBLICO / "emendas-mapa"
 CACHE_FOTOS = c.RAIZ / "data" / "raw" / "parlamentares"
+NOMES_SITE = c.RAIZ / "site" / "public" / "data" / "mapa" / "nomes.json"   # os nomes das páginas de cidade (mapa.py)
 SAIDA_RESUMO = c.RAIZ / "site" / "public" / "data" / "emendas-mapa" / "resumo.json"
 REFERENCIA_RESUMO = c.RAIZ / "pipeline" / "referencia" / "emendas-mapa-resumo.json"
 URL = "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/explorador/emendas-mapa"
@@ -63,7 +67,7 @@ LEGISLATURAS = (55, 56, 57)   # 2015–2019, 2019–2023, 2023–2027
 PESSOA = ("Individual", "Pix")   # os tipos de emenda que têm um parlamentar por autor
 DF = "5300108"
 MINI = 128   # o lado da foto pequena, em pixels: o rosto aparece com 28 a 60 px, e a tela do celular tem 2 a 3 pixels por px
-FORMATO = 4   # aumente quando mudar o que vai nos arquivos do mapa sem mudar os Parquets (4: rostos-uf.json, rostos-mun.json e as fotos pequenas)
+FORMATO = 5   # aumente quando mudar o que vai nos arquivos do mapa sem mudar os Parquets (5: o nome oficial das cidades)
 SEM_NUMERO = "Sem informação"   # o "número" dos pagamentos que a CGU publica sem dizer a emenda
 FOLGA = 1.05   # o pago pode passar um pouco do previsto (rendimento, arredondamento) sem que falte plano
 # O campo do objeto preenchido sem objeto nenhum.
@@ -273,6 +277,17 @@ def foto_pequena(origem: Path, destino: Path) -> None:
         im.convert("RGB").crop((x, 0, x + lado, lado)).resize((MINI, MINI), Image.Resampling.LANCZOS).save(destino, quality=80, optimize=True)
 
 
+def nomes_das_cidades(escritos: dict[str, tuple[str, str]], oficiais: dict[str, str], site: dict[str, str]) -> dict[str, dict]:
+    """{ibge: {n: nome oficial, a: nome na página da cidade, se for outro, u: UF}}. `escritos` é {ibge: (nome da base, UF)}:
+    o nome da base, muitas vezes sem acento, só vale para um código que o IBGE não tenha."""
+    saida = {}
+    for ibge, (escrito, uf) in escritos.items():
+        n = oficiais.get(ibge) or escrito
+        a = site.get(ibge)
+        saida[ibge] = {"n": n, **({"a": a} if a and a != n else {}), "u": uf}
+    return saida
+
+
 def versao_do_mapa() -> str:
     """A pasta no bucket fica em cache para sempre: muda com os Parquets e também com o FORMATO dos arquivos daqui."""
     return hashlib.sha1(f"{versao(PAGAMENTOS, TEXTOS)}|{FORMATO}".encode()).hexdigest()[:10]
@@ -296,7 +311,8 @@ def gerar(sem_fotos: bool) -> dict:
     por_tipo: dict[str, dict] = defaultdict(lambda: defaultdict(dict))
     for ibge, tipo, ano, val in con.sql("SELECT ibge, tipo, ano, sum(valor) FROM p GROUP BY 1, 2, 3").fetchall():
         por_tipo[ibge][tipo][ano] = round(val / 1e3)
-    nome = {i: (n, u) for i, n, u in con.sql("SELECT ibge, mode(municipio), mode(uf) FROM p GROUP BY 1").fetchall()}
+    nome = nomes_das_cidades({i: (n, u) for i, n, u in con.sql("SELECT ibge, mode(municipio), mode(uf) FROM p GROUP BY 1").fetchall()}, nomes_ibge(),
+                             {i: n for i, (n, _) in json.loads(NOMES_SITE.read_text(encoding="utf-8"))["mun"].items()})
 
     def topn(coluna: str, n: int, onde: str = "") -> dict[str, list]:
         r: dict[str, list] = defaultdict(list)
@@ -314,8 +330,7 @@ def gerar(sem_fotos: bool) -> dict:
     pessoas = topn("autor", 3, f"WHERE tipo IN {PESSOA} AND autor <> 'Sem Informação'")
     mun = {}
     for ibge, por_ano in serie.items():
-        n, u = nome.get(ibge, ("?", "?"))
-        mun[ibge] = {"n": n, "u": u, "s": [por_ano.get(a, 0) for a in anos],
+        mun[ibge] = {**nome[ibge], "s": [por_ano.get(a, 0) for a in anos],
                      "st": {t: [s.get(a, 0) for a in anos] for t, s in por_tipo[ibge].items()},
                      "ar": areas.get(ibge, []), "au": autores.get(ibge, []), "t": tipos.get(ibge, []), "ap": pessoas.get(ibge, [])}
     (pasta / "municipios.json").write_text(json.dumps({"anos": anos, "unidade": "R$ mil", "mun": mun}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -416,6 +431,8 @@ def main() -> None:
     if args.versao:
         print(versao_do_mapa())
         return
+    if not NOMES_SITE.exists():
+        raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamentobrasileiro.com.br/data/mapa/nomes.json")
     resumo = gerar(args.sem_fotos)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)

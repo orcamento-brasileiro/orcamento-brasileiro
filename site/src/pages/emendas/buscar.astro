@@ -7,9 +7,10 @@
  * de parlamentar, entidade e lugar e a busca consultam no navegador, com o DuckDB, dois Parquet no
  * bucket público (os pagamentos e os textos: planos das emendas Pix, convênios e parcerias).
  */
-import { partidosDosAutores } from "../../lib/politicos";
+import { docPoliticos, partidosDosAutores } from "../../lib/politicos";
+import { slug } from "../../lib/cidades";
 import Base from "../../layouts/Base.astro";
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { moedaCurta } from "../../lib/formato";
 import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
 import { docFornecedores } from "../../lib/emendas-fornecedores";
 import "../../styles/onde.css";
@@ -41,18 +42,30 @@ const arqMapa = import.meta.glob<{ base: string }>("../../../public/data/emendas
 const mapa = Object.values(arqMapa)[0]?.base;
 const partidos = partidosDosAutores();
 const titulo = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().split(/\s+/).map((p, i) => (i > 0 && pequenas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(" ") : s);
-const TIPOS: [string, string, string][] = [
-  ["Individual", "Individuais", "com finalidade definida"],
-  ["Pix", "Emendas Pix", "caem direto na conta da prefeitura ou do estado"],
-  ["Bancada", "De bancada", "os parlamentares de um estado juntos"],
-  ["Comissão", "De comissão", "comissões da Câmara e do Senado"],
-  ["Relator", "De relator", "de anos anteriores, o antigo “orçamento secreto”"],
-];
+// Quem mais mandou: o nome com acento, a Casa e o estado vêm da página do político; o rosto, da pasta do mapa.
+const politicos = new Map((docPoliticos?.politicos ?? []).filter((p) => p.autor && p.atual !== false).map((p) => [slug(p.autor!), p]));
+const autores = (r?.autores ?? []).map(([a, valor]) => {
+  const p = politicos.get(slug(a));
+  const casa = p?.cargo === "Senador" ? "Senado" : p?.cargo === "Deputado federal" ? "Câmara" : "";
+  return { autor: a, nome: p?.nome ?? a, onde: [casa, p?.uf].filter(Boolean).join(" · "), foto: mapa && p ? `${mapa}/mini/${slug(a)}.jpg` : "", valor };
+});
+// O Portal escreve os nomes em maiúsculas e sem acento: as palavras comuns voltam a ter o delas.
+const ACENTOS: Record<string, string> = { fundacao: "fundação", associacao: "associação", nucleo: "núcleo", cientifico: "científico", cientificos: "científicos", tecnologico: "tecnológico", tecnologicos: "tecnológicos", ciencia: "ciência", saude: "saúde", educacao: "educação", protecao: "proteção", assistencia: "assistência", extensao: "extensão", ceara: "Ceará", organizacao: "organização", inovacao: "inovação", crianca: "criança", uff: "UFF", publica: "pública", publico: "público" };
+const comAcento = (s: string) => s.replace(/[a-z]+/gi, (p) => { const c = ACENTOS[p.toLowerCase()]; return !c ? p : p[0] === p[0].toUpperCase() ? c[0].toUpperCase() + c.slice(1) : c; });
+/** "FIOTEC - FUNDACAO PARA…" → a sigla no título e o nome por extenso embaixo. */
+const entidades = (r?.entidades ?? []).map((e) => {
+  const m = /^(\S{3,12}) - (.{12,})$/.exec(e.nome) ?? null, fim = m ? null : /^(.{12,}?) (?:- ([A-Z]{3,12})|\(([A-Z]{3,12})\))$/.exec(e.nome);
+  const longo = comAcento(titulo(m ? m[2] : fim ? fim[1] : e.nome)), sigla = m?.[1] ?? fim?.[2] ?? fim?.[3];
+  return { ...e, titulo: sigla ?? longo, embaixo: sigla ? `${longo} · ${e.lugar}` : e.lugar };
+});
+const VER = 5;   // quantos aparecem antes do "Mostrar mais"
+const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são as emendas"], ["/emendas/explorar/", "Explorar por área, tipo e lugar"]];
 ---
 
 <Base title="Buscar emendas parlamentares · Orçamento Brasileiro" description="Procure emendas parlamentares emenda por emenda: por cidade, deputado, senador, entidade ou o que foi feito.">
   {/* A página de uma emenda (?emenda=) é mais enxuta que a da busca: a classe entra antes de pintar, para nada piscar. */}
-  <script is:inline>if (new URLSearchParams(location.search).get("emenda")) document.documentElement.classList.add("uma-emenda");</script>
+  <script is:inline>if (new URLSearchParams(location.search).get("emenda")) document.documentElement.classList.add("uma-emenda");
+    else document.documentElement.classList.add("busca-emendas");</script>
   <div class="wrap"><EmendasAbas ativa="busca" /></div>
   <div class="wrap explorador" data-emendas data-pagamentos={r?.pagamentos} data-textos={r?.textos} data-copias={JSON.stringify(r?.copias ?? {})} data-fichas={r?.fichas} data-ano={r?.ano}
     data-fornecedores={forn ? JSON.stringify(forn) : undefined} data-mapa={mapa}
@@ -61,21 +74,18 @@ const TIPOS: [string, string, string][] = [
     <nav class="degraus" aria-label="Caminho" data-voltar hidden></nav>
     <section class="topo" data-topo>
       <span class="sobretitulo" data-sobretitulo hidden></span>
-      <h1 data-titulo>Busque emenda por emenda</h1>
-      {r && (
-        <p data-frase>
-          Em {r.ano}, deputados, senadores, bancadas e comissões do Congresso mandaram <strong>{moedaExtenso(r.total)}</strong> em
-          emendas que foram de fato pagos. Veja quem mandou, para onde, para quem e para fazer o quê.
-        </p>
-      )}
+      <h1 data-titulo>Busque uma emenda</h1>
+      <p data-frase></p>
     </section>
 
     <form class="busca" action="/emendas/buscar" method="get" data-form>
       <label class="campo-grande">
-        <span>Procure um parlamentar, uma entidade ou o que foi feito</span>
-        <input type="search" name="q" placeholder="Ex.: Romário, Santa Casa, pavimentação, ambulância" autocomplete="off" />
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input type="search" name="q" aria-label="Político, entidade ou assunto" placeholder="Político, entidade ou assunto" autocomplete="off" enterkeyhint="search" />
+        <button type="submit">Buscar</button>
       </label>
-      <div class="filtros">
+      <button type="button" class="mudar" data-mudar aria-expanded="false" aria-controls="filtros-emendas"><span data-escolhas>Todos os anos, em todo o Brasil</span><u data-mudar-texto>Mudar</u></button>
+      <div class="filtros" id="filtros-emendas">
         <label><span>Ano</span>
           <select name="ano"><option value="">Todos os anos</option>{r?.anos.slice().reverse().map((a) => <option value={a}>{a}</option>)}</select>
         </label>
@@ -83,7 +93,7 @@ const TIPOS: [string, string, string][] = [
           <span id="onde-rotulo">Onde</span>
           <div class="onde-campo">
             <span class="chip" data-chip hidden><span data-chip-texto></span><button type="button" aria-label="Tirar o lugar e voltar a todo o Brasil" data-chip-tirar>✕</button></span>
-            <input type="search" data-onde-input role="combobox" aria-labelledby="onde-rotulo" aria-expanded="false" aria-controls="onde-lista" aria-autocomplete="list" placeholder="Todo o Brasil · digite uma cidade ou um estado" autocomplete="off" />
+            <input type="search" data-onde-input role="combobox" aria-labelledby="onde-rotulo" aria-expanded="false" aria-controls="onde-lista" aria-autocomplete="list" placeholder="Todo o Brasil, ou uma cidade" autocomplete="off" />
           </div>
           <div class="onde-lista" id="onde-lista" role="listbox" data-onde-lista hidden></div>
         </div>
@@ -96,9 +106,11 @@ const TIPOS: [string, string, string][] = [
           </select>
         </label>
         <input type="hidden" name="autor" /><input type="hidden" name="entidade" /><input type="hidden" name="ente" />
-        <button type="submit">Procurar</button>
+        <button type="submit">Buscar</button>
       </div>
-      <p class="exemplos" data-exemplos>Exemplos: <a href="/emendas/buscar?autor=Romario">Romário</a> · <a href="/emendas/buscar?q=pavimentação&fonte=Plano de emenda Pix">pavimentação nas emendas Pix</a> · <a href="/emendas/buscar?q=ambulância">ambulância</a> · <a href="/emendas/buscar?q=show">shows</a></p>
+      <ul class="exemplos" data-exemplos aria-label="Exemplos de busca">
+        {[["ambulância", "ambulância"], ["pavimentação", "pavimentação"], ["hospital", "hospital"], ["creche", "creche"], ["shows", "show"]].map(([nome, q]) => <li><a href={`/emendas/buscar?q=${encodeURIComponent(q)}`}>{nome}</a></li>)}
+      </ul>
     </form>
 
     <div class="voltar-resultado" data-voltar-botao hidden></div>
@@ -106,31 +118,41 @@ const TIPOS: [string, string, string][] = [
 
     {r && (
       <div class="inicio" data-inicio>
-        <section class="tipos">
-          <div class="cartoes">
-            {TIPOS.filter(([k]) => r.tipos[k]).map(([k, rot, dica]) => (
-              <div class:list={["cartao", { destaque: k === "Pix" }]}><span>{rot}</span><strong>{moedaCurta(r.tipos[k])}</strong><small>{dica}</small></div>
-            ))}
-          </div>
-        </section>
         <div class="duas">
           <section>
-            <h2>Quem mais mandou (individuais)</h2>
-            <p class="menor">O pago em {r.ano} nas emendas individuais e Pix de cada deputado e senador. Senadores têm uma cota maior.</p>
-            <ol class="lista">{r.autores.map(([a, v]) => <li><a href={`/emendas/buscar?autor=${encodeURIComponent(a)}&ano=${r.ano}`}>{a}</a><span>{moedaCurta(v)}</span></li>)}</ol>
-          </section>
-          <section>
-            <h2>As entidades que mais receberam</h2>
-            <p class="menor">Associações, fundações e organizações sociais, sem prefeituras e governos.</p>
-            <ol class="lista">
-              {r.entidades.map((e) => (
-                <li><span class="col"><a href={`/emendas/buscar?entidade=${e.codigo}`}>{titulo(e.nome)}</a><small>{e.lugar} · quem mais mandou: <a href={`/emendas/buscar?autor=${encodeURIComponent(e.autor)}&ano=${r.ano}`}>{e.autor}</a></small></span><span>{moedaCurta(e.valor)}</span></li>
+            <h2>Quem mais mandou em {r.ano}</h2>
+            <p class="menor">emendas individuais e Pix; senadores têm cota maior</p>
+            <ol class="quadro">
+              {autores.map((a, i) => (
+                <li hidden={i >= VER}><a class="rosto" href={`/emendas/buscar?autor=${encodeURIComponent(a.autor)}&ano=${r.ano}`}>
+                  {a.foto ? <img src={a.foto} alt="" width="44" height="44" loading="lazy" /> : <i aria-hidden="true">{a.nome.charAt(0)}</i>}
+                  <span><b>{a.nome}</b>{a.onde && <small>{a.onde}</small>}</span><strong>{moedaCurta(a.valor)}</strong>
+                </a></li>
               ))}
             </ol>
+            {autores.length > VER && <button type="button" class="ver-mais" data-mostrar>Mostrar mais {autores.length - VER}</button>}
+          </section>
+          <section>
+            <h2>Entidades que mais receberam em {r.ano}</h2>
+            <p class="menor">associações, fundações e organizações sociais</p>
+            <ol class="quadro">
+              {entidades.map((e, i) => (
+                <li hidden={i >= VER}><a href={`/emendas/buscar?entidade=${e.codigo}`}>
+                  <span><b>{e.titulo}</b><small>{e.embaixo}</small></span><strong>{moedaCurta(e.valor)}</strong>
+                </a></li>
+              ))}
+            </ol>
+            {entidades.length > VER && <button type="button" class="ver-mais" data-mostrar>Mostrar mais {entidades.length - VER}</button>}
           </section>
         </div>
       </div>
     )}
+
+    {/* No celular as abas do topo saem; os caminhos ficam aqui. */}
+    <nav class="mais-emendas" aria-label="Mais sobre emendas">
+      <h2>Mais sobre emendas</h2>
+      <ul>{MAIS.map(([href, nome]) => <li><a href={href}>{nome}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7" /></svg></a></li>)}</ul>
+    </nav>
 
     <p class="nota" data-nota>
       Os valores são o que foi de fato pago, pelo lugar de quem recebeu; emendas indicadas antes podem ser pagas anos depois,
@@ -157,7 +179,7 @@ const TIPOS: [string, string, string][] = [
   const form = document.querySelector("[data-form]");
   for (const [k, v] of params) { const campo = form?.elements.namedItem(k); if (campo) campo.value = v; }
   const saida = document.querySelector("[data-resultado]");
-  const pergunta = ["q", "autor", "entidade", "emenda", "ente", "uf", "fonte"].some((k) => params.get(k));
+  const pergunta = ["q", "autor", "entidade", "emenda", "ente", "uf", "fonte", "ano"].some((k) => params.get(k));
   // Os degraus (public/explorador/trilha.js): por onde a pessoa veio, um degrau por passo, com o valor de cada um.
   const { ligarTrilha } = await import("/explorador/trilha.js");
   const trilha = ligarTrilha(document.querySelector("[data-voltar]"), {
@@ -183,6 +205,25 @@ const TIPOS: [string, string, string][] = [
     if (campoOnde.escolhido) q.set("ente", campoOnde.escolhido.codigo);
     trilha.novaBusca();
     location.href = `/emendas/buscar${q.size ? `?${q}` : ""}`;
+  });
+
+  // No celular, os filtros ficam atrás de uma linha que diz o que está escolhido ("Em 2025, em Campinas (SP)").
+  const mudar = document.querySelector("[data-mudar]");
+  mudar?.addEventListener("click", () => {
+    const abre = form.classList.toggle("aberta");
+    mudar.setAttribute("aria-expanded", String(abre));
+    mudar.querySelector("[data-mudar-texto]").textContent = abre ? "Fechar" : "Mudar";
+  });
+  const escolhas = () => {
+    const ano = form.elements.namedItem("ano").value, fonte = form.elements.namedItem("fonte");
+    mudar.querySelector("[data-escolhas]").textContent = `${ano ? `Em ${ano}` : "Todos os anos"}, em ${campoOnde.escolhido?.rotulo ?? "todo o Brasil"}${fonte.value ? `, só ${fonte.selectedOptions[0].textContent.toLowerCase().replace("pix", "Pix")}` : ""}`;
+  };
+  if (form) { escolhas(); form.addEventListener("change", escolhas); }
+  for (const b of document.querySelectorAll("[data-mostrar]")) b.addEventListener("click", () => {
+    const novos = b.closest("section").querySelectorAll("li[hidden]");
+    novos.forEach((li) => { li.hidden = false; });
+    novos[0]?.querySelector("a")?.focus({ preventScroll: true });
+    b.remove();
   });
 
   /** O topo da página assume o que foi escolhido: o parlamentar, a entidade ou a cidade. */
@@ -816,7 +857,8 @@ const TIPOS: [string, string, string][] = [
 <style is:global>
   /* Global, mas só dentro do explorador: as páginas da busca são montadas no navegador, fora do escopo do Astro. */
   :root.uma-emenda .abas-emendas a span { display: none; }
-  @media (max-width: 760px) { :root.uma-emenda .abas-emendas { display: none; } }
+  :root.busca-emendas .abas-emendas a span { display: none; }
+  @media (max-width: 760px) { :root.uma-emenda .abas-emendas, :root.busca-emendas .abas-emendas { display: none; } }
   @keyframes corre { from { left: -35%; } to { left: 100%; } }
   [data-emendas] {
     > .degraus { padding-top: 20px; }
@@ -828,22 +870,37 @@ const TIPOS: [string, string, string][] = [
     .filtros input[type="search"] { font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); min-width: 190px; }
     .topo p { margin: 0; font-size: 18px; line-height: 1.6; color: var(--texto-2); }
     .topo strong { color: var(--tinta); }
-    .busca { border-top: 2px solid var(--tinta); padding: 24px 0; display: flex; flex-direction: column; gap: 14px; }
-    .busca label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--texto-3); }
-    .campo-grande span { font-size: 13px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
-    .campo-grande input { font: inherit; font-size: 20px; padding: 12px 14px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta); }
+    .topo p:empty { display: none; }
+    .busca { padding: 0 0 24px; display: flex; flex-direction: column; gap: 14px; }
+    .busca .filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--texto-3); }
+    .campo-grande { display: flex; align-items: center; gap: 10px; min-height: 54px; padding-left: 14px; border: 1.5px solid var(--tinta); background: #fffdf7; max-width: 860px; box-sizing: border-box; }
+    .campo-grande:focus-within { outline: 2px solid var(--verde); outline-offset: 1px; }
+    .campo-grande svg { flex: none; }
+    .campo-grande input { flex: 1; min-width: 0; align-self: stretch; border: 0; outline: none; background: transparent; font: inherit; font-size: 18px; color: var(--tinta); }
+    .campo-grande button { align-self: stretch; padding: 0 18px; border: 0; background: var(--tinta); color: var(--papel, #f7f4ec); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .campo-grande:has(input:placeholder-shown) button { display: none; }
+    .mudar { display: none; }
     .filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
     .filtros select { font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid var(--tinta); background: #fff; color: var(--tinta); min-width: 170px; }
     .filtros button { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 20px; background: var(--tinta); color: var(--papel, #f7f4ec); border: 0; cursor: pointer; }
-    .exemplos { margin: 0; font-size: 14px; color: var(--texto-3); }
+    .filtros .onde-campo input[type="search"] { border: 0; background: transparent; }
+    .exemplos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .exemplos a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #c9c2b2; color: var(--tinta); font-size: 15px; text-decoration: none; }
+    .exemplos a:hover { border-color: var(--tinta); }
+    .inicio h2, .mais-emendas h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+    .inicio h2 + .menor { margin: 2px 0 0; padding-bottom: 10px; border-bottom: 1.5px solid var(--tinta); }
+    .quadro { list-style: none; margin: 0; padding: 0; }
+    .quadro a { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 10px 0; box-sizing: border-box; border-bottom: 1px solid var(--regra-leve, #ddd6c6); color: var(--tinta); text-decoration: none; }
+    .quadro a > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .quadro b { display: block; font-family: var(--serifa); font-size: 18px; font-weight: 600; line-height: 1.25; }
+    .quadro a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+    .quadro small { font-size: 14px; line-height: 1.4; }
+    .quadro strong { font-family: var(--serifa); font-size: 18px; white-space: nowrap; }
+    .quadro img, .quadro i { width: 44px; height: 44px; flex: none; box-sizing: border-box; border: 1px solid #c9c2b2; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
+    .quadro i { display: grid; place-items: center; font-style: normal; font-weight: 600; color: var(--texto-3); background: #ebe5d6; }
+    .mais-emendas { display: none; }
     [hidden] { display: none !important; }   /* o display das seções abaixo não pode vencer o "escondido" */
     .inicio { display: flex; flex-direction: column; gap: 36px; padding-bottom: 32px; }
-    .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-    .cartao { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--tinta); background: #fff; }
-    .cartao.destaque { border: 2px solid #8f3d1d; }
-    .cartao.destaque > span { color: #8f3d1d; font-weight: 600; }
-    .cartao span { font-size: 13px; color: var(--texto-3); }
-    .cartao strong { font-family: var(--serifa); font-size: 26px; }
     .duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
     .tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; border-top: 2px solid var(--tinta); padding-top: 20px; }
     h2 { font-size: 28px; }
@@ -953,7 +1010,7 @@ const TIPOS: [string, string, string][] = [
     .pe button, .botao-mais { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border: 1px solid var(--tinta); background: transparent; color: var(--tinta); cursor: pointer; }
 
     :root.uma-emenda & {
-      > .degraus, .busca, .exemplos, > .nota { display: none; }
+      > .degraus, .busca, .exemplos, > .nota, .mais-emendas { display: none; }
       .voltar-resultado { padding: 20px 0 0; }
       a.degraus-voltar { display: inline-flex; }   /* sem os degraus, o botão vale também na tela larga */
       .topo { padding-top: 20px; }
@@ -964,6 +1021,38 @@ const TIPOS: [string, string, string][] = [
       .resultado h2 { margin: 0; font-size: 24px; line-height: 1.25; }
       .resultado h2 + .menor { margin-top: 2px; padding-bottom: 10px; border-bottom: 1.5px solid var(--tinta); }
       .fonte { border-top: 1px solid var(--regra); padding-top: 12px; }
+    }
+    @media (max-width: 760px) {
+      :root:not(.uma-emenda) & .topo { padding: 20px 0 14px; }
+      :root:not(.uma-emenda) & .topo h1 { font-size: 30px; line-height: 1.17; letter-spacing: -0.01em; }
+      .topo p { font-size: 17px; }
+      .busca { gap: 4px; padding-bottom: 28px; }
+      .campo-grande input { font-size: 17px; }
+      .mudar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; text-align: left; color: var(--tinta); cursor: pointer; }
+      .mudar span { flex: 1; } .mudar u { color: var(--verde); text-underline-offset: 3px; }
+      .busca:not(.aberta) .filtros { display: none; }
+      .filtros { flex-direction: column; align-items: stretch; gap: 14px; padding: 4px 0 18px; }
+      .filtros .onde { flex: none; min-width: 0; }
+      .filtros select, .onde-campo { min-height: 48px; font-size: 16px; }
+      .filtros input[type="search"] { min-width: 0; font-size: 16px; }
+      .filtros label, .filtros .onde { font-size: 14px !important; }
+      .filtros > button { min-height: 48px; }
+      .agrupar button, .agrupar .botao { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; font-size: 14px; }
+      .agrupar .espaco { display: none; }
+      .pe button, .botao-mais { min-height: 44px; }
+      .numeros { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; border-top-width: 1.5px; }
+      .numeros div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--regra-leve, #ddd6c6); }
+      .numeros span { font-size: 15px; } .numeros strong { font-size: 18px; text-align: right; }
+      /* O valor ao lado do nome, e não depois do texto. */
+      .tabela.t3 .linha > :nth-child(3), .tabela.t4 .linha > :nth-child(4) { grid-row: 1; grid-column: 2; font-family: var(--serifa); font-size: 17px; }
+      .tabela .linha { gap: 8px 14px; font-size: 15px; } .tabela small { font-size: 13.5px; }
+      .tabela .linha a { display: inline-block; padding: 4px 0; }
+      .inicio { gap: 14px; }
+      .mais-emendas { display: block; padding: 8px 0 32px; }
+      .mais-emendas h2 { padding-bottom: 10px; border-bottom: 1.5px solid var(--tinta); }
+      .mais-emendas ul { list-style: none; margin: 0; padding: 0; }
+      .mais-emendas a { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid var(--regra-leve, #ddd6c6); font-size: 16px; color: var(--tinta); text-decoration: none; }
+      .mais-emendas svg { color: var(--texto-3); }
     }
     @media (max-width: 900px) {
       .topo h1 { font-size: 38px; }

@@ -102,7 +102,31 @@ def uf_do_mandato(p: dict) -> str | None:
 
 
 def cadastro() -> dict[str, dict]:
-    """Deputados e senadores das legislaturas recentes, por nome comparável (nome de urna e nome civil)."""
+    """Deputados e senadores das legislaturas recentes, por nome comparável (nome de urna e nome civil).
+
+    Se a Câmara ou o Senado não responde, vale o que o mapa no ar já sabe dos parlamentares daquela casa: em 23/12/2026 a
+    Câmara não respondeu ao GitHub duas vezes seguidas, e a carga inteira parava por isso. Só o autor novo fica sem rosto."""
+    pessoas: dict[str, dict] = {}
+    for casa, ler in (("Câmara", da_camara), ("Senado", do_senado)):
+        try:
+            novas = ler()
+        except OSError as e:
+            print(f"::warning::Dados abertos ({casa}) sem resposta ({e}): fotos, partidos e estados vêm do mapa no ar")
+            novas = do_mapa_no_ar(casa)
+        for nome, reg in novas.items():
+            pessoas.setdefault(nome, reg)
+    return pessoas
+
+
+def do_mapa_no_ar(casa: str) -> dict[str, dict]:
+    base = json.loads(REFERENCIA_RESUMO.read_text(encoding="utf-8"))["base"]
+    with urllib.request.urlopen(urllib.request.Request(f"{base}/autores.json", headers=UA), timeout=60) as r:
+        no_ar = json.load(r)
+    return {chave(autor): {"nome": autor, "foto": f"{base}/{d['foto']}", "partido": d["partido"], "uf": d["uf"], "casa": casa}
+            for autor, d in no_ar.items() if d["casa"] == casa and d["foto"]}
+
+
+def da_camara() -> dict[str, dict]:
     pessoas: dict[str, dict] = {}
     for leg in LEGISLATURAS:
         pag, url = 1, f"https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura={leg}&itens=100"
@@ -113,6 +137,11 @@ def cadastro() -> dict[str, dict]:
                                                        "uf": d.get("siglaUf"), "casa": "Câmara"})
             url = next((l["href"] for l in doc["links"] if l["rel"] == "next"), None)
             pag += 1
+    return pessoas
+
+
+def do_senado() -> dict[str, dict]:
+    pessoas: dict[str, dict] = {}
     for leg in LEGISLATURAS:
         doc = baixar_json(f"https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/{leg}.json", f"senado-{leg}.json")
         raiz = doc.get("ListaParlamentarLegislatura", doc).get("Parlamentares", {})

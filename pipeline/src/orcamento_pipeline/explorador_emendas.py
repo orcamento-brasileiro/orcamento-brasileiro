@@ -14,7 +14,8 @@ Lê o arquivo "Emendas Parlamentares" da CGU (data/raw/cgu/emendas/EmendasParlam
 - O resumo da página inicial: site/public/data/emendas-explorador/resumo.json, com cópia versionada em
   pipeline/referencia/emendas-explorador-resumo.json.
 
-O nome de quem recebeu entra como a CGU publica; o CPF de pessoa física, não. O nome da cidade, quando o código dela é
+O nome de quem recebeu entra como a CGU publica; o CPF, não: nem o código de pessoa física, nem o número que o
+microempreendedor antigo tem no nome da empresa, nem o escrito num objeto (cpf.py). O nome da cidade, quando o código dela é
 conhecido, é o do IBGE: a CGU escreve a mesma cidade com e sem acento, e ela sairia repetida nas listas.
 
 Uma correção entra aqui: até 2024, a saúde paga pelo repasse fundo a fundo aparece no Portal como
@@ -31,6 +32,7 @@ import datetime as dt
 import io
 import json
 import re
+import shutil
 import tempfile
 import zipfile
 from collections import Counter, defaultdict
@@ -41,6 +43,7 @@ import duckdb
 from . import cidades as c
 from . import fichas_emendas
 from . import fns
+from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
 from .nomes_ibge import nomes_ibge
 from .rfb import casador
 
@@ -153,15 +156,29 @@ def linhas(z: zipfile.ZipFile, nome: str):
         yield from csv.DictReader(io.TextIOWrapper(f, encoding="latin-1", newline=""), delimiter=";")
 
 
+def limpo(s: str) -> str:
+    """O texto da CGU com um espaço só entre as palavras e sem CPF."""
+    return texto_sem_cpf(" ".join(s.split()))
+
+
+def objeto(s: str) -> str:
+    """Os 600 primeiros caracteres; de novo sem CPF, porque o corte pode deixar 11 dígitos de um número maior."""
+    return texto_sem_cpf(limpo(s)[:600])
+
+
 def gravar(regs, destino: Path, colunas: dict[str, str], ordem: str) -> None:
+    """Grava o Parquet; com CPF em algum texto, para antes de pôr o arquivo no lugar."""
     with tempfile.TemporaryDirectory() as d:
         nd = Path(d) / "x.ndjson"
         with nd.open("w", encoding="utf-8") as f:
             for r in regs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         cols = ", ".join(f"{k}:'{v}'" for k, v in colunas.items())
+        pronto = Path(d) / destino.name
         duckdb.sql(f"COPY (SELECT * FROM read_json('{nd}', format='newline_delimited', columns={{{cols}}}) ORDER BY {ordem}) "
-                   f"TO '{destino}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 50000)")
+                   f"TO '{pronto}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 50000)")
+        conferir_parquet(pronto)
+        shutil.move(pronto, destino)
 
 
 PRIMEIRO_ANO_SERIE = 2017   # em 2016 há R$ 9 bi pagos à Caixa (Bolsa Família) como "relator", sem autor: fica fora da série
@@ -234,6 +251,7 @@ def main() -> None:
     p.add_argument("--so-copias", action="store_true", help="refaz só as cópias ordenadas e as fichas prontas, a partir dos Parquets já gravados")
     args = p.parse_args()
     if args.so_copias:
+        conferir_parquet(PASTA / "emendas-pagamentos.parquet", PASTA / "emendas-textos.parquet")   # podem ser de antes da limpeza
         resumo = json.loads(REFERENCIA_RESUMO.read_text(encoding="utf-8"))
         resumo["copias"] = gravar_copias()
         resumo["fichas"] = gravar_fichas()
@@ -287,8 +305,9 @@ def main() -> None:
         area = emenda.get("Nome Função", "") or ""
         ibge = (ibge_de(mun, uf) or "") if mun and uf else ""
         municipio = nome_da_cidade(ibge, mun, oficiais)
+        favorecido = limpo(r["Favorecido"])
         base = {"emenda": r["Código da Emenda"], "ano": int(am[:4]), "mes": int(am[4:6] or 0), "autor": autor, "tipo": tipo,
-                "favorecido": " ".join(r["Favorecido"].split()), "codigo": "" if pf else r["Código do Favorecido"].strip(),
+                "favorecido": favorecido, "codigo": "" if pf else r["Código do Favorecido"].strip(),
                 "grupo": g, "uf": uf, "municipio": municipio, "ibge": ibge,
                 "area": area, "valor": round(v, 2)}
         # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo. O destino de verdade
@@ -311,7 +330,7 @@ def main() -> None:
                 por_autor[autor] += v
             if g == "Entidade sem fins lucrativos" and not pf:
                 e = entidades[r["Código do Favorecido"].strip()]
-                e["nome"], e["lugar"] = " ".join(r["Favorecido"].split()), f"{municipio} ({uf})" if mun else uf
+                e["nome"], e["lugar"] = favorecido, f"{municipio} ({uf})" if mun else uf
                 e["valor"] += v
                 e["autores"][autor] += v
 
@@ -321,24 +340,24 @@ def main() -> None:
         cod = r["Emenda Parlamentar"].strip()
         situacoes[r["Situação do Plano de Ação"].strip()] += 1
         textos.append({"fonte": "Plano de emenda Pix", "emenda": cod, "ano": int(cod[:4]) if cod[:4].isdigit() else 0,
-                       "autor": nome_autor(r["Autor da Emenda"]), "beneficiario": " ".join(r["Beneficiário"].split()),
+                       "autor": nome_autor(r["Autor da Emenda"]), "beneficiario": limpo(r["Beneficiário"]),
                        "codigo": r["CNPJ do Beneficiário"].strip(), "uf": r["UF do Beneficiário"].strip(), "municipio": "",
-                       "objeto": " ".join(r["Detalhamento do Objeto"].split())[:600], "valor": round(numero(r["Valor"]), 2),
+                       "objeto": objeto(r["Detalhamento do Objeto"]), "valor": round(numero(r["Valor"]), 2),
                        "situacao": situacao_do_plano(r["Situação do Plano de Ação"], r["Situação do Plano de Trabalho"])})
     if novas := {s: n for s, n in situacoes.items() if s != "CIENTE" and not s.startswith("IMPEDIDO")}:
         print(f"aviso: situação de plano de emenda Pix desconhecida, tratada como liberada: {novas}")
     for r in linhas(z, "EmendasParlamentares_Convenios.csv"):
         e = principal.get(r["Código da Emenda"], {})
         textos.append({"fonte": "Convênio", "emenda": r["Código da Emenda"], "ano": int(e.get("Ano da Emenda") or 0),
-                       "autor": nome_autor(e.get("Nome do Autor da Emenda", "")), "beneficiario": " ".join(r["Convenente"].split()),
+                       "autor": nome_autor(e.get("Nome do Autor da Emenda", "")), "beneficiario": limpo(r["Convenente"]),
                        "codigo": "", "uf": e.get("UF", "") or "", "municipio": cidade(e.get("Município", "") or ""),
-                       "objeto": " ".join(r["Objeto Convênio"].split())[:600], "valor": round(numero(r["Valor Convênio"]), 2), "situacao": ""})
+                       "objeto": objeto(r["Objeto Convênio"]), "valor": round(numero(r["Valor Convênio"]), 2), "situacao": ""})
     for r in linhas(z, "EmendasParlamentares_Parcerias.csv"):
         cod = r["Emenda Parlamentar"].strip()
         textos.append({"fonte": "Parceria com entidade", "emenda": cod, "ano": int(cod[:4]) if cod[:4].isdigit() else 0,
-                       "autor": nome_autor(r["Autor da Emenda"]), "beneficiario": " ".join(r["Beneficiário (Ente Recebedor)"].split()),
+                       "autor": nome_autor(r["Autor da Emenda"]), "beneficiario": limpo(r["Beneficiário (Ente Recebedor)"]),
                        "codigo": r["CNPJ Beneficiário (Ente Recebedor)"].strip(), "uf": r["UF"].strip(), "municipio": cidade(r["Município"]),
-                       "objeto": " ".join(r["Objeto"].split())[:600], "valor": round(numero(r["Valor (R$)"]), 2), "situacao": ""})
+                       "objeto": objeto(r["Objeto"]), "valor": round(numero(r["Valor (R$)"]), 2), "situacao": ""})
 
     PASTA.mkdir(parents=True, exist_ok=True)
     gravar(pagamentos, PASTA / "emendas-pagamentos.parquet",
@@ -366,6 +385,7 @@ def main() -> None:
         "nomes": sorted({r["autor"] for r in pagamentos}),   # para a busca reconhecer um parlamentar
         "panorama": panorama(PASTA / "emendas-pagamentos.parquet", ano_fechado),
     }
+    conferir_json(resumo, REFERENCIA_RESUMO.name)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

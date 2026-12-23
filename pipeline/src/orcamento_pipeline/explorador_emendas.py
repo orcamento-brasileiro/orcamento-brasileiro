@@ -9,7 +9,8 @@ Lê o arquivo "Emendas Parlamentares" da CGU (data/raw/cgu/emendas/EmendasParlam
   data/publico/emendas-pagamentos.parquet, com a área (função) de cada emenda, do arquivo principal, e
   quem recebeu agrupado em prefeitura, governo estadual, entidade sem fins lucrativos, empresa e outros.
 - Os textos: os planos de trabalho das emendas Pix (transferências especiais), os convênios e as
-  parcerias com entidades, cada um com o objeto declarado. Vira data/publico/emendas-textos.parquet.
+  parcerias com entidades, cada um com o objeto declarado. Vira data/publico/emendas-textos.parquet. O plano de
+  emenda Pix que o governo não liberou continua no arquivo, marcado na coluna situacao (ver situacao_do_plano).
 - O resumo da página inicial: site/public/data/emendas-explorador/resumo.json, com cópia versionada em
   pipeline/referencia/emendas-explorador-resumo.json.
 
@@ -124,6 +125,23 @@ def grupo(natureza: str) -> str:
     if re.search(r"sociedade|empres[aá]ria|limitada|ltda|individual|eireli|an[oô]nima", n) and "pública" not in n and "publica" not in n:
         return "Empresa"
     return "Outros órgãos públicos"
+
+
+NAO_LIBERADO = "Não liberado"
+
+
+def situacao_do_plano(acao: str, trabalho: str) -> str:
+    """NAO_LIBERADO quando o dinheiro de um plano de emenda Pix não saiu; vazio nos outros.
+
+    A situação oficial vem na própria linha do arquivo da CGU ("Situação do Plano de Ação"), a mesma do Transferegov:
+    CIENTE é o plano que seguiu; IMPEDIDO e IMPEDIDO_REJEICAO_PLANO_TRABALHO, o que parou, quase sempre por prazo perdido
+    ou falta de análise, às vezes por recusa. A cidade costuma mandar outro plano para a mesma emenda, e é esse que recebe.
+    Conferido em 23/12/2026 com as ordens bancárias do Transferegov: todos os 53.812 CIENTE foram pagos e, dos 5.178
+    impedidos, só 5. Esses 5 são os impedidos com o plano de trabalho "Legado ADPF 854": o dinheiro saiu antes de a
+    regra exigir o plano, e o impedimento veio depois. Por isso não levam a marca."""
+    if not acao.strip().upper().startswith("IMPEDIDO") or trabalho.strip().upper().startswith("LEGADO"):
+        return ""
+    return NAO_LIBERADO
 
 
 def numero(s: str) -> float:
@@ -298,24 +316,29 @@ def main() -> None:
                 e["autores"][autor] += v
 
     textos = []
+    situacoes = Counter()
     for r in linhas(z, "EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv"):
         cod = r["Emenda Parlamentar"].strip()
+        situacoes[r["Situação do Plano de Ação"].strip()] += 1
         textos.append({"fonte": "Plano de emenda Pix", "emenda": cod, "ano": int(cod[:4]) if cod[:4].isdigit() else 0,
                        "autor": nome_autor(r["Autor da Emenda"]), "beneficiario": " ".join(r["Beneficiário"].split()),
                        "codigo": r["CNPJ do Beneficiário"].strip(), "uf": r["UF do Beneficiário"].strip(), "municipio": "",
-                       "objeto": " ".join(r["Detalhamento do Objeto"].split())[:600], "valor": round(numero(r["Valor"]), 2)})
+                       "objeto": " ".join(r["Detalhamento do Objeto"].split())[:600], "valor": round(numero(r["Valor"]), 2),
+                       "situacao": situacao_do_plano(r["Situação do Plano de Ação"], r["Situação do Plano de Trabalho"])})
+    if novas := {s: n for s, n in situacoes.items() if s != "CIENTE" and not s.startswith("IMPEDIDO")}:
+        print(f"aviso: situação de plano de emenda Pix desconhecida, tratada como liberada: {novas}")
     for r in linhas(z, "EmendasParlamentares_Convenios.csv"):
         e = principal.get(r["Código da Emenda"], {})
         textos.append({"fonte": "Convênio", "emenda": r["Código da Emenda"], "ano": int(e.get("Ano da Emenda") or 0),
                        "autor": nome_autor(e.get("Nome do Autor da Emenda", "")), "beneficiario": " ".join(r["Convenente"].split()),
                        "codigo": "", "uf": e.get("UF", "") or "", "municipio": cidade(e.get("Município", "") or ""),
-                       "objeto": " ".join(r["Objeto Convênio"].split())[:600], "valor": round(numero(r["Valor Convênio"]), 2)})
+                       "objeto": " ".join(r["Objeto Convênio"].split())[:600], "valor": round(numero(r["Valor Convênio"]), 2), "situacao": ""})
     for r in linhas(z, "EmendasParlamentares_Parcerias.csv"):
         cod = r["Emenda Parlamentar"].strip()
         textos.append({"fonte": "Parceria com entidade", "emenda": cod, "ano": int(cod[:4]) if cod[:4].isdigit() else 0,
                        "autor": nome_autor(r["Autor da Emenda"]), "beneficiario": " ".join(r["Beneficiário (Ente Recebedor)"].split()),
                        "codigo": r["CNPJ Beneficiário (Ente Recebedor)"].strip(), "uf": r["UF"].strip(), "municipio": cidade(r["Município"]),
-                       "objeto": " ".join(r["Objeto"].split())[:600], "valor": round(numero(r["Valor (R$)"]), 2)})
+                       "objeto": " ".join(r["Objeto"].split())[:600], "valor": round(numero(r["Valor (R$)"]), 2), "situacao": ""})
 
     PASTA.mkdir(parents=True, exist_ok=True)
     gravar(pagamentos, PASTA / "emendas-pagamentos.parquet",
@@ -324,7 +347,7 @@ def main() -> None:
            "ano, autor, valor DESC")
     gravar(textos, PASTA / "emendas-textos.parquet",
            {"fonte": "VARCHAR", "emenda": "VARCHAR", "ano": "INTEGER", "autor": "VARCHAR", "beneficiario": "VARCHAR", "codigo": "VARCHAR",
-            "uf": "VARCHAR", "municipio": "VARCHAR", "objeto": "VARCHAR", "valor": "DOUBLE"}, "fonte, ano, valor DESC")
+            "uf": "VARCHAR", "municipio": "VARCHAR", "objeto": "VARCHAR", "valor": "DOUBLE", "situacao": "VARCHAR"}, "fonte, ano, valor DESC")
 
     copias = gravar_copias()
     fichas = gravar_fichas()
@@ -346,6 +369,8 @@ def main() -> None:
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    parados = [r for r in textos if r["situacao"]]
+    print(f"planos de emenda Pix não liberados: {len(parados)} de {sum(situacoes.values())}, R$ {sum(r['valor'] for r in parados) / 1e9:.1f} bi")
     sem_cidade = sum(1 for r in pagamentos if r["municipio"] and not r["ibge"])
     print(f"{len(pagamentos)} pagamentos ({anos[0]}–{anos[-1]}), {len(textos)} textos; {ano_fechado}: R$ {resumo['total'] / 1e9:.1f} bi; "
           f"{len(resumo['nomes'])} autores; {sem_cidade} pagamentos sem cidade reconhecida")

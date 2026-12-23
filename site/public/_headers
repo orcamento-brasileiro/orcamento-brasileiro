@@ -12,3 +12,10 @@
 
 /busca.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Quem instalou o site no celular precisa receber logo uma versão nova destes dois.
+/sw.js
+  Cache-Control: no-cache
+
+/site.webmanifest
+  Cache-Control: no-cache

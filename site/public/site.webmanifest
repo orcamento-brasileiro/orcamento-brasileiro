@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Orçamento Brasileiro",
+  "short_name": "Orçamento",
+  "description": "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ec",
+  "theme_color": "#f7f4ec",
+  "categories": ["news", "education"],
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/recortavel-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Procurar uma cidade", "url": "/cidades/" },
+    { "name": "Mapa das emendas", "url": "/emendas/mapa/" }
+  ]
+}

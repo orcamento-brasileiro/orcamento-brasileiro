@@ -45,6 +45,7 @@ from concurrent.futures import ThreadPoolExecutor
 import duckdb
 
 from . import cidades as c
+from .cpf import texto_sem_cpf
 from .painel_tcu_emendas import _CPF, Gravador, cnpj_valido, so_digitos, tirar_cpf
 
 API = "https://api-publica.transferegov.gestao.gov.br/especiais"
@@ -110,20 +111,6 @@ def pedir(caminho: str) -> dict:
 
 def versao() -> str:
     return pedir("data-atualizacao")["data_ultima_atualizacao"][:10]
-
-
-def cpf_valido(d: str) -> bool:
-    if len(d) != 11 or len(set(d)) == 1:
-        return False
-    return all((sum(int(d[i]) * (n + 1 - i) for i in range(n)) * 10) % 11 % 10 == int(d[n]) for n in (9, 10))
-
-
-def texto_sem_cpf(s: str | None) -> str:
-    """O texto sem CPF: sai o número de 11 dígitos escrito depois de "CPF" ou cujos dígitos verificadores conferem.
-    Os outros (número de processo, de nota) ficam."""
-    def troca(m: re.Match) -> str:
-        return "" if "cpf" in m.group(0).lower() or cpf_valido("".join(m.groups())) else m.group(0)
-    return _CPF.sub(troca, s or "").strip()
 
 
 def limpar(linha: dict) -> dict:

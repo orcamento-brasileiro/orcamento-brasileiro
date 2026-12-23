@@ -10,8 +10,9 @@ digitação). Os federais não têm o gasto do órgão ao lado para comparar: fi
 R$ 5 bilhões (em 2025, só erros; os maiores de verdade, do DNIT e do Serpro, ficam abaixo de R$ 4,5
 bi). Uma unidade com mais de um contrato assim fica de fora inteira, porque os valores dela não são
 confiáveis (em 2025, o Hospital Geral de Belém, do Exército: 41 de 100 contratos com R$ 10 bi a
-R$ 640 bi, e os outros com valores de centenas de milhões para clínicas). O CPF de pessoa física
-nunca entra; o nome entra, como o portal publica.
+R$ 640 bi, e os outros com valores de centenas de milhões para clínicas). O CPF nunca entra:
+nem o de pessoa física, nem o que vem no lugar do CNPJ, no nome do microempreendedor ou no objeto (cpf.py).
+O nome entra, como o portal publica.
 
 Saídas:
 - data/publico/contratos-{ano}.parquet: um contrato por linha, ordenado por UF, ente e valor, em blocos
@@ -30,6 +31,7 @@ import datetime as dt
 import gzip
 import json
 import re
+import shutil
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -37,7 +39,8 @@ from pathlib import Path
 import duckdb
 
 from . import cidades as c
-from .contratos import NAO_E_GASTO, PASTA, PASTA_TODOS, TIPO_DA_CATEGORIA, TIPOS, FATIA_MAXIMA
+from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
+from .contratos import NAO_E_GASTO, PASTA, PASTA_TODOS, TIPO_DA_CATEGORIA, TIPOS, FATIA_MAXIMA, nome_empresa
 
 SAIDA_PARQUET = c.RAIZ / "data" / "publico" / "contratos-{ano}.parquet"
 SAIDA_RESUMO = c.RAIZ / "site" / "public" / "data" / "contratos" / "resumo.json"
@@ -95,6 +98,12 @@ def linhas(ano: int):
                    "fornecedor": forn, "objeto": obj, "valor": valor, "data": publ}
 
 
+def sem_cpf(r: dict) -> dict:
+    """O contrato sem CPF. Há pessoas cadastradas no portal como empresa, com o CPF (11 dígitos) no lugar do CNPJ."""
+    return r | {"fornecedor": nome_empresa(r["fornecedor"]) if r["fornecedor"] else "", "objeto": texto_sem_cpf(r["objeto"]),
+                "cnpj": "" if len(r["cnpj"]) == 11 else r["cnpj"]}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="explorador-contratos", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--ano", type=int, default=dt.date.today().year - 1)
@@ -129,6 +138,7 @@ def main() -> None:
                 if r["ano"] != str(args.ano) or not r["valor"] or r["valor"] <= 0 or r["id"] in vistos or r["cat"] in NAO_E_GASTO:
                     continue
                 vistos.add(r["id"])
+                r = sem_cpf(r)
                 if (r["ente"] and gasto.get(r["ente"]) and r["valor"] > gasto[r["ente"]] * FATIA_MAXIMA) or \
                         (r["esfera"] == "F" and (r["valor"] > TETO_FEDERAL or r["unidade"] in suspeitas)):
                     fora += 1
@@ -165,9 +175,13 @@ def main() -> None:
                        valor:'DOUBLE', data:'VARCHAR', teto:'BOOLEAN'}})""")
         # Duas cópias: por lugar (busca, filtros, a página de uma cidade) e por CNPJ (a página de uma
         # empresa). A ordem faz o navegador baixar só os blocos onde está o que ele procura.
-        duckdb.sql(f"COPY (SELECT * FROM t ORDER BY uf, ente, valor DESC) TO '{destino}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 30000)")
+        pronto, pronto_cnpj = Path(d) / "contratos.parquet", Path(d) / "por-cnpj.parquet"
+        duckdb.sql(f"COPY (SELECT * FROM t ORDER BY uf, ente, valor DESC) TO '{pronto}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 30000)")
         por_cnpj = destino.with_name(destino.stem + "-por-cnpj.parquet")
-        duckdb.sql(f"COPY (SELECT * FROM t WHERE cnpj <> '' ORDER BY cnpj, valor DESC) TO '{por_cnpj}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 10000)")
+        duckdb.sql(f"COPY (SELECT * FROM t WHERE cnpj <> '' ORDER BY cnpj, valor DESC) TO '{pronto_cnpj}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 10000)")
+        conferir_parquet(pronto)   # o outro é um pedaço deste
+        shutil.move(pronto, destino)
+        shutil.move(pronto_cnpj, por_cnpj)
 
     empresa = lambda k, e: {"cnpj": k, "nome": e["nome"].most_common(1)[0][0], "lugares": len(e["lugares"]), "n": e["n"],
                             "valor": round(e["valor"]), "teto": e["teto"] > e["valor"] / 2}
@@ -183,6 +197,7 @@ def main() -> None:
         "lugares": [empresa(k, e) for k, e in sorted(empresas.items(), key=lambda x: -len(x[1]["lugares"]))[:12]],
         "maiores": [empresa(k, e) for k, e in sorted(empresas.items(), key=lambda x: -x[1]["valor"])[:12]],
     }
+    conferir_json(resumo, REFERENCIA_RESUMO.name)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

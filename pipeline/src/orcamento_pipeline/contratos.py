@@ -65,6 +65,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 from . import cidades as c
+from .cpf import conferir_json, texto_sem_cpf
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 URL = "https://pncp.gov.br/api/consulta/v1/contratos"
@@ -131,6 +132,12 @@ def baixar_pagina(dia: str, pagina: int) -> dict:
     raise RuntimeError(f"{dia} p{pagina}: sem resposta")
 
 
+def cnpj_do_fornecedor(x: dict) -> str:
+    """Nunca o CPF: nem o de pessoa física, nem o de quem está no portal como empresa com 11 dígitos no lugar do CNPJ."""
+    ni = x.get("niFornecedor") or ""
+    return ni if x.get("tipoPessoa") == "PJ" and len(ni) == 14 else ""
+
+
 def resumir_registro(x: dict) -> list | None:
     org, uni = x.get("orgaoEntidade") or {}, x.get("unidadeOrgao") or {}
     esfera = org.get("esferaId")
@@ -142,7 +149,7 @@ def resumir_registro(x: dict) -> list | None:
         return None
     cat = (x.get("categoriaProcesso") or {}).get("id")
     return [x.get("numeroControlePNCP"), chave, (x.get("dataAssinatura") or "")[:4], cat,
-            x.get("tipoPessoa"), (x.get("niFornecedor") or "")[:8] if x.get("tipoPessoa") == "PJ" else "",   # nunca o CPF
+            x.get("tipoPessoa"), cnpj_do_fornecedor(x)[:8],
             (x.get("nomeRazaoSocialFornecedor") or "").strip(),
             re.sub(r"\s+", " ", x.get("objetoContrato") or "").strip()[:220], x.get("valorGlobal") or 0]
 
@@ -163,7 +170,7 @@ def registro_completo(x: dict) -> list | None:
     return [x.get("numeroControlePNCP"), org.get("esferaId"), org.get("poderId"), uni.get("codigoIbge") or "",
             uni.get("ufSigla") or "", org.get("cnpj") or "", " ".join((org.get("razaoSocial") or "").split()),
             " ".join((uni.get("nomeUnidade") or "").split()), (x.get("dataAssinatura") or "")[:10],
-            (x.get("categoriaProcesso") or {}).get("id"), pessoa, (x.get("niFornecedor") or "") if pessoa == "PJ" else "",
+            (x.get("categoriaProcesso") or {}).get("id"), pessoa, cnpj_do_fornecedor(x),
             " ".join((x.get("nomeRazaoSocialFornecedor") or "").split()),
             re.sub(r"\s+", " ", x.get("objetoContrato") or "").strip()[:600], x.get("valorGlobal") or 0,
             (x.get("dataPublicacaoPncp") or "")[:10]]
@@ -201,7 +208,8 @@ def baixar_dia(dia: dt.date) -> int:
 
 
 def nome_empresa(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip()
+    """O nome num espaço só e sem o CPF que o microempreendedor antigo tem no fim."""
+    return texto_sem_cpf(re.sub(r"\s+", " ", s)) or "Nome não informado"   # há quem ponha só o CPF no lugar do nome
 
 
 def baixar_json(url: str):
@@ -341,6 +349,7 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
              "foraPor": Counter(), "foraLista": [], "empresas": defaultdict(lambda: [Counter(), 0.0, 0])}
         for r in lista:
             ident, _, _, cat, pessoa, cnpj, fornecedor, objeto, _ = r
+            objeto = texto_sem_cpf(objeto)
             v, porque = valor(r), motivo(r)
             if porque:
                 m["fora"][0] += 1
@@ -462,6 +471,7 @@ def main() -> None:
         print(f"só {completos} de {len(dias)} dias baixados: usando {REFERENCIA.relative_to(c.RAIZ)}", flush=True)
     else:
         doc = agregar(args.ano, consultar=not args.sem_conferir, paralelo=max(args.paralelo, 6))
+        conferir_json(doc, REFERENCIA.name)
         texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if completos == len(dias):
             REFERENCIA.write_text(texto, encoding="utf-8")

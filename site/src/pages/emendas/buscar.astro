@@ -344,7 +344,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
   }
 
   const barras = (l, rot, cor = "verde") => { const m = Math.max(...l.map((x) => x.valor), 1); return `<ol class="barras">${l.map((x) => `<li><span>${rot(x)}</span><i class="${cor}" style="width:${(x.valor / m) * 100}%"></i><strong>${curto(x.valor)}</strong></li>`).join("")}</ol>`; };
-  const botoesAno = (anos, atual, base) => `<div class="agrupar">${anos.map((a) => `<a class="botao" aria-current="${a === atual}" href="${base}&ano=${a}">${a}${a > Number(raiz.dataset.ano) ? " (até agora)" : ""}</a>`).join("")}</div>`;
+  const botoesAno = (anos, atual, base) => `<div class="agrupar anos">${anos.map((a) => `<a class="botao" aria-current="${a === atual}" href="${base}&ano=${a}">${a}${a > Number(raiz.dataset.ano) ? " <small>(até agora)</small>" : ""}</a>`).join("")}</div>`;
   const lugarRot = (x) => (x.ibge ? `<a href="/emendas/buscar?ente=${esc(x.ibge)}&ano=${x.ano ?? ""}">${esc(x.municipio)} (${esc(x.uf)})</a>` : `${esc(x.municipio || x.uf || "Sem lugar")}${x.municipio && x.uf ? ` (${esc(x.uf)})` : ""}`);
 
   // Os nomes de fórmula da saúde, iguais no país inteiro, em palavras comuns (os mesmos do mapa, em mapa-emendas.js).
@@ -993,6 +993,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     .agrupar button, .agrupar .botao { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--tinta); background: transparent; color: var(--tinta); cursor: pointer; text-decoration: none; }
     .agrupar button[aria-pressed="true"], .agrupar .botao[aria-current="true"] { background: var(--tinta); color: var(--papel, #f7f4ec); font-weight: 600; }
     .agrupar .espaco { flex-grow: 1; }
+    .agrupar small { display: inline; margin-left: 0.3em; font-size: inherit; color: inherit; }
     .agrupar .link { border: 0; padding: 6px 0; color: var(--verde); text-decoration: underline; }
     .barras { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
     .barras li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 84px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--regra); font-size: 14px; }
@@ -1047,7 +1048,13 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
       .filtros input[type="search"] { min-width: 0; font-size: 16px; }
       .filtros label, .filtros .onde { font-size: 14px !important; }
       .filtros > button { min-height: 48px; }
-      .agrupar button, .agrupar .botao { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; font-size: 14px; }
+      /* Os botões enchem a linha, alinhados nas duas pontas: em fila solta, o último caía sozinho na linha de baixo. */
+      .agrupar { display: grid; grid-template-columns: repeat(3, auto); }
+      .agrupar.anos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .agrupar > span, .agrupar .link { grid-column: 1 / -1; }
+      .agrupar button, .agrupar .botao { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 4px; font-size: 14px; line-height: 1.2; text-align: center; }
+      .agrupar button.link { align-items: flex-start; }
+      .agrupar small { margin-left: 0; font-size: 12px; }
       .agrupar .espaco { display: none; }
       .pe button, .botao-mais { min-height: 44px; }
       .numeros { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; border-top-width: 1.5px; }

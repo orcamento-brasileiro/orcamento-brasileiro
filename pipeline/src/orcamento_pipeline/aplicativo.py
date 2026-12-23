@@ -77,6 +77,20 @@ FINAIS = [(re.compile(r"(?i)cao$"), "ção"), (re.compile(r"(?i)coes$"), "ções
 MINUSCULAS = {"a", "as", "o", "os", "e", "de", "da", "das", "do", "dos", "em", "na", "no", "nas", "nos", "para", "com", "por"}
 
 
+CPF = re.compile(r"(?<!\d)\d{3}[. ]?\d{3}[. ]?\d{3}[-. /]?\d{2}(?!\d)")
+
+
+def e_cpf(s: str) -> bool:
+    """Os dois últimos dígitos conferem. Separa o CPF dos códigos de 11 dígitos, como o do CRAS."""
+    n = [int(x) for x in re.sub(r"\D", "", s)]
+    return len(n) == 11 and len(set(n)) > 1 and all(sum(a * b for a, b in zip(n[:k], range(k + 1, 1, -1))) * 10 % 11 % 10 == n[k] for k in (9, 10))
+
+
+def sem_cpf(s: str) -> str:
+    """O nome de empresa do microempreendedor antigo termina com o CPF da pessoa ("FULANO DE TAL 12345678909")."""
+    return re.sub(r"\s{2,}", " ", CPF.sub(lambda m: "" if e_cpf(m[0]) else m[0], s)).strip(" -")
+
+
 def acentos(s: str) -> str:
     """Põe o acento que falta nas palavras de ACENTOS e nos finais de FINAIS, com a mesma caixa de letra."""
     def uma(m: re.Match) -> str:
@@ -104,7 +118,7 @@ def com_a_cidade(s: str, cidade: str, uf: str) -> str:
 
 def nome_proprio(s: str) -> str:
     """"FUNDACAO DE APOIO UNIVERSITARIO" → "Fundação de Apoio Universitário". O número que a Receita põe antes do nome do MEI sai."""
-    s = re.sub(r"^[\d.\-/ ]+(?=\D)", "", s.strip())
+    s = sem_cpf(re.sub(r"^[\d.\-/ ]+(?=\D)", "", s.strip()))
     if s.isupper():
         s = " ".join(p if i and p in MINUSCULAS else p[:1].upper() + p[1:] for i, p in enumerate(s.lower().split()))
     return acentos(s)
@@ -112,7 +126,7 @@ def nome_proprio(s: str) -> str:
 
 def frase(s: str) -> str:
     """O pedido em letra normal: a fonte escreve quase tudo em maiúsculas."""
-    s = re.sub(r"\s+", " ", s).strip(" .")
+    s = sem_cpf(re.sub(r"\s+", " ", s)).strip(" .")
     return acentos(s[:1].upper() + s[1:].lower() if s.isupper() else s[:1].upper() + s[1:])
 
 
@@ -241,7 +255,11 @@ def gerar(pagamentos: str, textos: str, ano_contas: int, so: str | None = None) 
         ficha = contas[uf.lower()]["entes"].get(ente) or contas[uf.lower()]["entes"].get(ibge)
         doc = {"ibge": ibge, "nome": cidade, "uf": uf, "caminho": caminho, "ano": ano, "totalAno": totais.get(ibge, 0),
                "meses": lista, "prefeitura": prefeitura(ficha, ano_contas) if ficha and uf != "DF" else None}
-        (SAIDA / f"{ibge}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+        achados = [m[0] for m in CPF.finditer(re.sub(r'"(e|foto|v)":("[^"]*"|\d+)', "", texto)) if e_cpf(m[0])]
+        if achados:
+            raise SystemExit(f"aplicativo: {ibge}.json tem {len(achados)} número(s) que são CPF; nada disso pode ir para o bucket")
+        (SAIDA / f"{ibge}.json").write_text(texto, encoding="utf-8")
     return len(cidades)
 
 

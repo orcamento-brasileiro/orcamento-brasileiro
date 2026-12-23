@@ -52,3 +52,12 @@ def test_prefeitura_junta_as_areas_menores():
     assert [x[2] for x in p["areas"]] == [40, 30, 10, 8, 6, 3, 3]
     assert p["areas"][-1][:2] == ["Outras 2 áreas", "como esporte e lazer e Câmara de Vereadores"]
     assert a.prefeitura({"pop": 1000, "f": {}}, 2025) is None
+
+
+def test_cpf_nunca_sai():
+    # 123.456.789-09 é o CPF de exemplo de sempre; 52183002230 é código de CRAS
+    assert a.nome_proprio("FULANO DE TAL 12345678909") == "Fulano de Tal"
+    assert a.nome_proprio("12.345.678 FULANO DE TAL") == "Fulano de Tal"
+    assert a.frase("Entregar a Fulano, CPF 123.456.789-09, na sede") == "Entregar a Fulano, CPF , na sede"
+    assert a.frase("Reforma do CRAS (nº 52183002230)") == "Reforma do CRAS (nº 52183002230)"
+    assert not a.e_cpf("11111111111")

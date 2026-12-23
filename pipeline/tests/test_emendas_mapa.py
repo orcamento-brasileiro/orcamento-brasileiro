@@ -157,3 +157,13 @@ def test_o_estado_do_senador_vem_do_mandato_quando_falta():
     assert m.uf_do_mandato({"Mandatos": {"Mandato": {"UfParlamentar": "CE"}}}) == "CE"
     assert m.uf_do_mandato({"Mandatos": {"Mandato": [{}, {"UfParlamentar": "PI"}]}}) == "PI"
     assert m.uf_do_mandato({}) is None
+
+
+def test_camara_fora_do_ar_usa_o_mapa_no_ar(monkeypatch):
+    """A Câmara sem resposta não para a carga: os deputados vêm do mapa no ar, e os senadores continuam vindo do Senado."""
+    def sem_resposta():
+        raise TimeoutError("timed out")
+    monkeypatch.setattr(m, "da_camara", sem_resposta)
+    monkeypatch.setattr(m, "do_senado", lambda: {"beltrana": {"nome": "Beltrana", "casa": "Senado"}})
+    monkeypatch.setattr(m, "do_mapa_no_ar", lambda casa: {"fulano": {"nome": "Fulano", "casa": casa}})
+    assert {k: r["casa"] for k, r in m.cadastro().items()} == {"fulano": "Câmara", "beltrana": "Senado"}

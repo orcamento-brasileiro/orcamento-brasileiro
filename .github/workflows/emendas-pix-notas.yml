@@ -54,10 +54,12 @@ jobs:
           carga=$(jq -r .carga data/emendas-pix-notas/versao.json)
           [[ "$carga" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::data inesperada: $carga"; exit 1; }
           echo "CARGA=$carga" >> "$GITHUB_ENV"
+          # O mesmo, separado por emenda (a página de cada emenda Pix).
+          uv run --project pipeline emendas-notas --carga "$carga"
 
       # --digito: o número de processo ou de nota com 11 dígitos que não pode ser CPF não conta.
       - name: Conferir que não há CPF
-        run: uv run --project pipeline python .github/scripts/sem-cpf.py --digito data/emendas-pix-notas data/publico/emendas-pix-notas data/publico/emendas-pix-notas-fichas pipeline/referencia/emendas-pix-notas.json
+        run: uv run --project pipeline python .github/scripts/sem-cpf.py --digito data/emendas-pix-notas data/publico/emendas-pix-notas data/publico/emendas-pix-notas-fichas data/publico/emendas-pix-notas-emendas pipeline/referencia/emendas-pix-notas.json
 
       - name: Artefato do teste
         if: env.NA_MAIN != 'true'
@@ -82,6 +84,8 @@ jobs:
           done
           uvx --from b2 b2 sync --no-progress \
             "data/publico/emendas-pix-notas-fichas/$CARGA" "b2://$BUCKET/explorador/emendas-pix-notas/fichas/$CARGA"
+          uvx --from b2 b2 sync --no-progress \
+            "data/publico/emendas-pix-notas-emendas/$CARGA" "b2://$BUCKET/explorador/emendas-pix-notas-emendas/$CARGA"
 
       # Os Parquets têm nome fixo, e a Cloudflare guarda cada arquivo por 30 dias (ver publicar.yml).
       - name: Limpar o cache do espelho
@@ -102,14 +106,14 @@ jobs:
       - name: Pull request com o resumo por cidade
         if: env.NA_MAIN == 'true'
         run: |
-          if [ -z "$(git status --porcelain -- pipeline/referencia/emendas-pix-notas.json)" ]; then
+          if [ -z "$(git status --porcelain -- pipeline/referencia/emendas-pix-notas.json pipeline/referencia/emendas-notas.json)" ]; then
             echo "::notice::O resumo por cidade não mudou."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$RAMO"
-          git add pipeline/referencia/emendas-pix-notas.json
+          git add pipeline/referencia/emendas-pix-notas.json pipeline/referencia/emendas-notas.json
           git commit -q -m "Emendas Pix: o que as prefeituras mostraram que pagaram, dados de $CARGA"
           git push -f origin "$RAMO"
           {
@@ -117,7 +121,7 @@ jobs:
             echo
             jq -r '.brasil | "Municípios: \(.n) repasses, R$ \(.v / 1e9 * 100 | round / 100) bi; com pagamento informado, R$ \(.m / 1e9 * 100 | round / 100) bi. Já mostram o pagamento \(.s[0]), relatório sem pagamento \(.s[1]), sem relatório pronto \(.s[2]), no prazo \(.s[3])."' pipeline/referencia/emendas-pix-notas.json
             echo
-            echo "Os Parquets e as fichas por cidade já foram para o bucket. A página da cidade só passa a usar esta carga quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
+            echo "Os Parquets e as fichas por cidade já foram para o bucket. As páginas da cidade e da emenda só passam a usar esta carga quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
             echo
             echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } > "$RUNNER_TEMP/corpo.md"

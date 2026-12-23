@@ -269,6 +269,8 @@ fila_mapa() {
   # O que as prefeituras já mostraram que pagaram com emenda Pix (Transferegov): o emendas-pix-notas.yml refaz o resumo
   # todo mês e abre um pull request com pipeline/referencia/emendas-pix-notas.json; aqui só a cópia.
   pipe pode-falhar "Notas das emendas Pix (Transferegov)" emendas-pix-notas --sem-baixar
+  # As notas fiscais na página de cada emenda Pix: só a cópia da referência; os arquivos estão no bucket.
+  pipe pode-falhar "Notas fiscais das emendas" emendas-notas --sem-baixar
   pipe pode-falhar "Mortalidade infantil" saude
   pipe pode-falhar "Homicídios" seguranca
   # Os Parquet do explorador vão para o bucket pelo contratos.yml; aqui só o resumo (cópia de referência).

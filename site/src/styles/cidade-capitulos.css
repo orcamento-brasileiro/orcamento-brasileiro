@@ -44,7 +44,7 @@
 .un .dt .cc-areas ul + ul { margin-top: 10px; }
 
 
-.un #precos .ver-todas + p { margin-top: 16px; }
+.un #precos .lista-pe + p { margin-top: 16px; }
 
 /* As contas do ano mais recente já estão no começo da página: aqui ficam a resposta, a escolha do ano e o que havia guardado. Em outro ano, aparece tudo. */
 .un #receitas:not(.outro-ano) .com-barra, .un #receitas:not(.outro-ano) .cc-mi { display: none; }

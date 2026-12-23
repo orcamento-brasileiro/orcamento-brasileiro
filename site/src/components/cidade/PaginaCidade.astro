@@ -332,7 +332,7 @@ const DENTRO = [
 <script is:inline define:vars={{ ONDE }}>
   // As listas mostram só o começo: 4 linhas (3 no celular) e o botão que abre o resto (lib/listas.ts lê o número depois deste script).
   var linhas = matchMedia("(max-width: 760px)").matches ? 3 : 4;
-  document.querySelectorAll(".un [data-lista-longa]").forEach(function (l) { l.dataset.mostra = Math.min(linhas, l.dataset.mostra || 5); });
+  document.querySelectorAll(".un [data-lista-longa]:not(details *)").forEach(function (l) { l.dataset.mostra = Math.min(linhas, l.dataset.mostra || 5); });
   (function () {
     var barra = document.querySelector("[data-barra]"), onde = barra.querySelector("[data-capitulo]"), caps = [].slice.call(document.querySelectorAll("[data-cap]"));
     var links = [].slice.call(barra.querySelectorAll("nav a")), pedido = 0, mexeu = false;

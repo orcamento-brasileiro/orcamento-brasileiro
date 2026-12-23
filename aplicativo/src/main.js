@@ -47,6 +47,8 @@ function telaCidade() {
     const achadas = procurar(CIDADES, campo.value);
     lista.innerHTML = achadas.map(([nome, uf, ibge]) => `<li><button type="button" data-ibge="${ibge}"><span><b>${x(nome)}</b><small>${UFS[uf]}</small></span>${DIREITA}</button></li>`).join("");
     nada.textContent = campo.value.trim() && !achadas.length ? "Não achamos essa cidade. Confira se o nome está escrito certo." : "";
+    // O teclado cobre metade da tela: o campo sobe para as cidades achadas aparecerem.
+    if (document.activeElement === campo) document.querySelector('label[for="busca"]').scrollIntoView({ block: "start" });
   };
   campo.addEventListener("input", listar);
   lista.addEventListener("click", (e) => {
@@ -100,7 +102,7 @@ const topo = (c) => `<header class="topo"><a href="#/cidade" aria-label="${x(c.n
 const abas = (qual, doc) => (doc && !doc.prefeitura ? "" : `<nav class="abas" aria-label="Partes do aplicativo">${[["chegou", "O que chegou"], ["prefeitura", "A prefeitura"]].map(([id, t]) => `<a href="#/${id}"${id === qual ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`);
 const rosto = (l) => (l.foto ? `<img class="rosto" src="${x(l.foto)}" alt="" loading="lazy">` : `<span class="rosto" aria-hidden="true">${x(l.autor.replace(/^(Bancada|Comissão) (d[aeo]s? )?/i, "").charAt(0).toUpperCase())}</span>`);
 const dia = (iso) => { const [a, m, d] = iso.split("-"); return `${Number(d)}/${m}/${a}`; };
-const semRede = () => (atual?.velho ? `<p class="recado" role="status">Sem internet. Estes dados são de ${dia(atual.baixado)}.</p>` : "");
+const semRede = () => (atual?.velho ? `<p class="recado" role="status">Não deu para atualizar agora. Estes dados são de ${dia(atual.baixado)}.</p>` : "");
 
 /** Os dados da cidade, uma vez por abertura; null quando não há nem rede nem cópia (e a tela já mostra o porquê). */
 async function dados(aba) {

@@ -39,3 +39,9 @@ npm run android
 O arquivo fica em `android/app/build/outputs/apk/debug/`.
 
 Para testar no aparelho com os dados do computador, monte com `VITE_DADOS=http://localhost:4377/dados npm run android`, deixe `npx vite --port 4377` ligado e rode `adb reverse tcp:4377 tcp:4377`. Só a versão de teste aceita esse endereço.
+
+Na versão de teste, este comando faz o aplicativo esquecer um mês e conferir na hora, para o aviso aparecer com os dados de verdade:
+
+```bash
+adb shell am broadcast -n br.com.orcamentobrasileiro.app/.TestarAviso --es esquecer 2026-12
+```

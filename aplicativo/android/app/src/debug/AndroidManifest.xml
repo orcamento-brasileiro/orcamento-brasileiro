@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Só na versão de teste: deixa ler os dados do computador pelo cabo (adb reverse), sem https. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:networkSecurityConfig="@xml/rede_de_teste" />
+    <application android:networkSecurityConfig="@xml/rede_de_teste">
+        <!-- A permissão DUMP é do adb: nenhum outro aplicativo consegue chamar. -->
+        <receiver android:name=".TestarAviso" android:exported="true" android:permission="android.permission.DUMP" />
+    </application>
 </manifest>

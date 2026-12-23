@@ -27,7 +27,8 @@ def linhas(tmp_path):
         p, t = tmp_path / "p.parquet", tmp_path / "t.parquet"
         gravar(p, "emenda VARCHAR, ano INTEGER, autor VARCHAR, tipo VARCHAR, favorecido VARCHAR, codigo VARCHAR, ibge VARCHAR, area VARCHAR, valor DOUBLE",
                [(e, ano[0] if ano else 2025, "Autor", "Pix", f, c, i, "Área", v) for e, f, c, i, v, *ano in pagamentos])
-        gravar(t, "emenda VARCHAR, beneficiario VARCHAR, codigo VARCHAR, objeto VARCHAR, valor DOUBLE", planos)
+        gravar(t, "emenda VARCHAR, beneficiario VARCHAR, codigo VARCHAR, objeto VARCHAR, valor DOUBLE, situacao VARCHAR",
+               [(*x, "") if len(x) == 5 else x for x in planos])
         regs = m.linhas_das_cidades(duckdb.connect(), p, t)
         saida = {(r[0], r[1], r[7]): r[1:] for r in regs}
         assert len(saida) == len(regs)
@@ -74,6 +75,14 @@ def test_varios_planos_vao_todos_com_o_valor_de_cada_um(linhas):
          (PIX, "MUNICIPIO DE BELO HORIZONTE", bh, "Base de segurança itinerante", 776227.0)])
     assert r[BH, PIX, "Municipio de Belo Horizonte"][8] == [
         ["Base de segurança itinerante", 776], [None, 562], ["Aquisição de drones", 346]]
+
+
+def test_plano_nao_liberado_nao_e_o_destino_do_dinheiro(linhas):
+    """202542750006: Presidente Kennedy (TO) pediu um monumento, que foi recusado; recebeu pela praça, em outro plano."""
+    kennedy = (PIX, "MUNICIPIO DE PRESIDENTE KENNEDY", "01785492000130")
+    r = linhas([(*kennedy, "1718402", 396000.0)],
+               [(*kennedy, "Praça do Cristo", 396000.0), (*kennedy, "Monumento do Cristo Redentor", 396000.0, "Não liberado")])
+    assert r["1718402", PIX, "Municipio de Presidente Kennedy"][8] == "Praça do Cristo"
 
 
 def test_objeto_repetido_e_um_so(linhas):

@@ -105,8 +105,9 @@ def gerar(pagamentos: Path, textos: Path, pasta: Path) -> str:
         GROUP BY ALL""", "emenda", n=15, por="emenda")
     area = separar(f"SELECT emenda, {AREA} AS area, {V} FROM p WHERE {COD} GROUP BY ALL", "emenda", n=6, por="emenda")
     anos = separar(f"SELECT emenda, ano, {V} FROM p WHERE {COD} GROUP BY ALL ORDER BY emenda, ano", "emenda")
-    txt = separar(f"""SELECT emenda, fonte, ano, autor, beneficiario, codigo, uf, municipio, objeto, CAST(round(valor) AS BIGINT) AS valor
-        FROM t WHERE {COD}""", "emenda", n=20, por="emenda")
+    # O plano que o governo não liberou não diz para onde o dinheiro foi: só entra quando a emenda não tem outro.
+    txt = separar(f"""SELECT emenda, fonte, ano, autor, beneficiario, codigo, uf, municipio, objeto, CAST(round(valor) AS BIGINT) AS valor, situacao
+        FROM t WHERE {COD} AND (situacao = '' OR emenda NOT IN (SELECT emenda FROM t WHERE situacao = ''))""", "emenda", n=20, por="emenda")
     arquivos = defaultdict(dict)
     for (e,) in set(resumo) | set(txt):
         s = (resumo.get((e,)) or [{"autor": None, "tipo": None, "de": None, "ate": None, "valor": 0, "quem": 0}])[0]
@@ -123,7 +124,7 @@ def gerar(pagamentos: Path, textos: Path, pasta: Path) -> str:
     area_a = separar(f"SELECT autor, ano, {AREA} AS area, {V} FROM p GROUP BY ALL", "autor", "ano", n=6, por="autor, ano")
     ent = separar(f"""SELECT autor, ano, favorecido, codigo, {V} FROM p WHERE grupo IN ('Entidade sem fins lucrativos', 'Empresa')
         GROUP BY ALL""", "autor", "ano", n=8, por="autor, ano")
-    pix = separar(f"""SELECT autor, ano, beneficiario, objeto, CAST(round(valor) AS BIGINT) AS valor FROM t WHERE fonte = 'Plano de emenda Pix'""", "autor", "ano", n=10, por="autor, ano")
+    pix = separar(f"""SELECT autor, ano, beneficiario, objeto, CAST(round(valor) AS BIGINT) AS valor FROM t WHERE fonte = 'Plano de emenda Pix' AND situacao = ''""", "autor", "ano", n=10, por="autor, ano")
     em_a = separar(f"""SELECT autor, ano, emenda, any_value(tipo) AS tipo, mode(favorecido) AS favorecido, count(DISTINCT favorecido)::INTEGER AS n, {V}
         FROM p WHERE emenda <> {SEMINFO} GROUP BY ALL""", "autor", "ano", n=10, por="autor, ano")
     autores = defaultdict(dict)
@@ -141,7 +142,7 @@ def gerar(pagamentos: Path, textos: Path, pasta: Path) -> str:
         count(DISTINCT emenda)::INTEGER AS emendas FROM p WHERE codigo <> '' GROUP BY codigo""", "codigo")
     anos_e = separar(f"SELECT codigo, ano, {V} FROM p WHERE codigo <> '' GROUP BY ALL ORDER BY codigo, ano", "codigo")
     aut_e = separar(f"SELECT codigo, autor, {V} FROM p WHERE codigo <> '' GROUP BY ALL", "codigo", n=10, por="codigo")
-    txt_e = separar(f"""SELECT codigo, fonte, ano, autor, objeto, CAST(round(valor) AS BIGINT) AS valor, emenda FROM t WHERE codigo <> ''""", "codigo", n=15, por="codigo")
+    txt_e = separar(f"""SELECT codigo, fonte, ano, autor, objeto, CAST(round(valor) AS BIGINT) AS valor, emenda FROM t WHERE codigo <> '' AND situacao = ''""", "codigo", n=15, por="codigo")
     em_e = separar(f"""SELECT codigo, emenda, any_value(autor) AS autor, any_value(tipo) AS tipo, min(ano)::INTEGER AS de, max(ano)::INTEGER AS ate,
         mode(coalesce(nullif(area, ''), '')) AS area, {V} FROM p WHERE codigo <> '' AND emenda <> {SEMINFO} GROUP BY ALL ORDER BY codigo, valor DESC""", "codigo")
     sem_e = {k: r[0]["valor"] for k, r in separar(f"SELECT codigo, {V} FROM p WHERE codigo <> '' AND emenda = {SEMINFO} GROUP BY codigo", "codigo").items()}

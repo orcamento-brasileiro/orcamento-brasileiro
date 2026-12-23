@@ -194,12 +194,13 @@ def linhas_das_cidades(con: duckdb.DuckDBPyConnection, pagamentos: Path, textos:
     con.execute(f"""CREATE OR REPLACE TEMP TABLE pago AS
         SELECT * REPLACE (valor::DECIMAL(18, 2) AS valor), coalesce(nullif(codigo, ''), favorecido) AS quem, comparavel(favorecido) AS nome
         FROM read_parquet('{pagamentos}') WHERE valor > 0""")
-    # Um objeto repetido em vários planos do mesmo beneficiário é um objeto só, com a soma dos valores.
+    # Um objeto repetido em vários planos do mesmo beneficiário é um objeto só, com a soma dos valores. O plano de emenda Pix
+    # que o governo não liberou fica de fora: o dinheiro que a cidade recebeu veio por outro (explorador_emendas.py).
     con.execute(f"""CREATE OR REPLACE TEMP TABLE plano AS
         SELECT emenda, codigo, comparavel(beneficiario) AS nome,
                CASE WHEN {SEM_OBJETO} THEN '' ELSE comparavel(objeto) END AS chave,
                CASE WHEN {SEM_OBJETO} THEN NULL ELSE arg_max(objeto, (valor, objeto)) END AS objeto, sum(valor) AS previsto
-        FROM (SELECT * REPLACE (coalesce(codigo, '') AS codigo, coalesce(valor, 0)::DECIMAL(18, 2) AS valor) FROM read_parquet('{textos}'))
+        FROM (SELECT * REPLACE (coalesce(codigo, '') AS codigo, coalesce(valor, 0)::DECIMAL(18, 2) AS valor) FROM read_parquet('{textos}') WHERE situacao = '')
         GROUP BY emenda, 2, 3, 4, {SEM_OBJETO}""")
     con.execute(f"""CREATE OR REPLACE TEMP TABLE ligado AS
         WITH quem AS (SELECT emenda, quem, codigo, sum(valor) AS total FROM pago WHERE emenda <> '{SEM_NUMERO}' GROUP BY ALL),

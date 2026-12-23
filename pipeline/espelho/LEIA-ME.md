@@ -1,6 +1,6 @@
 # Dados do Orçamento Brasileiro
 
-Cópia pública de tudo o que o site [orcamentobrasileiro.com.br](https://orcamentobrasileiro.com.br) usa: os arquivos baixados das fontes oficiais, do jeito que vieram, e os arquivos já tratados que alimentam as páginas e o mapa. Serve para conferir qualquer número do site e refazer as contas.
+Cópia pública de tudo o que o site [orcamentobrasileiro.com.br](https://orcamentobrasileiro.com.br) usa: os arquivos baixados das fontes oficiais, como vieram, mas sem CPF, e os arquivos já tratados que alimentam as páginas e o mapa. Serve para conferir qualquer número do site e refazer as contas.
 
 Tudo aqui é cópia de dados abertos publicados pelo governo. **A fonte oficial manda**: se um órgão corrigir ou retirar um registro, a versão dele é a que vale. Cada arquivo guarda a data em que foi baixado (a data de modificação no bucket). Ao usar, cite a fonte original e, se quiser, o Orçamento Brasileiro.
 
@@ -23,7 +23,7 @@ Para baixar só o que o site usa, filtre as linhas de `tratados/` antes de passa
 
 ## Pastas
 
-- **`brutos/`** — os arquivos das fontes, sem mudança, ou as respostas das APIs guardadas como vieram (em `.json.gz`).
+- **`brutos/`** — os arquivos das fontes e as respostas das APIs (em `.json.gz`), como vieram. A única mudança é o CPF, que sai dos nomes e dos textos.
 - **`tratados/`** — os JSONs que o site lê (a pasta `site/public/data` do repositório).
 - **`referencia/`** — resumos das cargas que levam horas (dívida e pessoal das prefeituras, contratos, saúde…), versionados no repositório.
 
@@ -46,4 +46,6 @@ Para baixar só o que o site usa, filtre as linhas de `tratados/` antes de passa
 | `ipca/` | IBGE, SIDRA (tabela 1737) | IPCA, para corrigir pela inflação |
 | `estados/` | Portais de transparência estaduais (MG, PB) | Dados de estados que publicam mais do que o Tesouro recebe |
 
-Os contratos do PNCP trazem o nome do fornecedor como o portal publica, inclusive pessoas físicas e microempreendedores. No site esses nomes não aparecem; aqui ficam porque é a cópia fiel da fonte.
+Os contratos do PNCP trazem o nome do fornecedor como o portal publica, inclusive pessoas físicas e microempreendedores, mas sem o CPF que às vezes vem junto. No site esses nomes não aparecem.
+
+Os pagamentos dos tribunais de contas, a dívida ativa da União e o cadastro dos estabelecimentos de saúde (CNES) não são mais enviados para cá, porque trazem CPF. Eles podem ser baixados na fonte.

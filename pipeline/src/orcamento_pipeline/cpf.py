@@ -7,7 +7,13 @@ e ficam: o que separa é a conta dos dois últimos dígitos, que só fecha num C
 
 from __future__ import annotations
 
+import copy
+import csv
+import gzip
+import io
+import json
 import re
+import zipfile
 from pathlib import Path
 
 import duckdb
@@ -17,6 +23,8 @@ _CPF = re.compile(r"(?i)[\s,;:-]*(?:\bcpf(?![a-z])[\s.:ºo-]*(?:n[\s.ºo°]*)?)?
                   r"(\d{3})[.,\s]?(\d{3})[.,\s]?(\d{3})[\s./-]?\s?(\d{2})(?!\d)")
 # O mesmo, sem olhar em volta, para o DuckDB separar os candidatos.
 _CANDIDATO = r"[0-9]{3}[.,\s]?[0-9]{3}[.,\s]?[0-9]{3}[\s./-]?\s?[0-9]{2}"
+# Mais rápido que _CPF, para pular o que não tem candidato: só os 11 dígitos.
+_TALVEZ = re.compile(r"(?<!\d)" + _CANDIDATO + r"(?!\d)")
 
 
 def cpf_valido(d: str) -> bool:
@@ -35,6 +43,60 @@ def texto_sem_cpf(s: str | None) -> str:
     def troca(m: re.Match) -> str:
         return "" if "cpf" in m.group(0).lower() or cpf_valido("".join(m.groups())) else m.group(0)
     return _CPF.sub(troca, s or "").strip()
+
+
+def campo_sem_cpf(s: str) -> str:
+    """O mesmo para um campo que deve ficar igual, até nos espaços, quando não há CPF nele."""
+    if not _TALVEZ.search(s):
+        return s
+    t = texto_sem_cpf(s)
+    return s if t == s.strip() else t
+
+
+def limpar_json_gz(arquivo: Path, limpar_linha) -> bool:
+    """Refaz um .json.gz (uma lista de linhas) com `limpar_linha` em cada uma; se nada muda, não toca no arquivo."""
+    linhas = json.loads(gzip.decompress(arquivo.read_bytes()))
+    limpas = [limpar_linha(r) for r in linhas]
+    if limpas == linhas:
+        return False
+    tmp = arquivo.with_name(arquivo.name + ".tmp")
+    tmp.write_bytes(gzip.compress(json.dumps(limpas, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
+    tmp.replace(arquivo)
+    return True
+
+
+def limpar_zip(arquivo: Path) -> int:
+    """Tira o CPF dos campos dos CSV de um zip do Portal da Transparência (";", aspas em tudo, latin-1) e devolve
+    quantas linhas mudaram. As outras ficam iguais, byte a byte; sem CPF nenhum, o arquivo não é tocado."""
+    mudadas = 0
+    novo = arquivo.with_name(arquivo.name + ".tmp")
+    try:
+        with zipfile.ZipFile(arquivo) as z, zipfile.ZipFile(novo, "w", zipfile.ZIP_DEFLATED) as saida:
+            for info in z.infolist():
+                if not info.filename.lower().endswith(".csv"):
+                    saida.writestr(info, z.read(info))
+                    continue
+                with z.open(info) as f, saida.open(copy.copy(info), "w") as g:
+                    lidas: list[str] = []   # as linhas do arquivo que formam o registro (um texto pode ter quebra de linha)
+
+                    def linhas():
+                        for linha in io.TextIOWrapper(f, encoding="latin-1", newline=""):
+                            lidas.append(linha)
+                            yield linha
+
+                    for campos in csv.reader(linhas(), delimiter=";"):
+                        bruto = "".join(lidas)
+                        lidas.clear()
+                        if _TALVEZ.search(bruto) and (limpos := [campo_sem_cpf(x) for x in campos]) != campos:
+                            fim = bruto[len(bruto.rstrip("\r\n")):]
+                            bruto = ";".join('"' + x.replace('"', '""') + '"' for x in limpos) + fim
+                            mudadas += 1
+                        g.write(bruto.encode("latin-1"))
+        if mudadas:
+            novo.replace(arquivo)
+    finally:
+        novo.unlink(missing_ok=True)
+    return mudadas
 
 
 def _parar(n: int, onde: str) -> None:

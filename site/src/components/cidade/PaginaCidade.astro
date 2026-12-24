@@ -19,11 +19,11 @@ import Medida from "./partes/Medida.astro";
 import Seta from "./partes/Seta.astro";
 import SoComDado from "./partes/SoComDado.astro";
 import Tres from "./partes/Tres.astro";
-import { avisosDe, type AvisoDado } from "../../lib/avisos";
+import { avisosDe, DADO_ESCALA, type AvisoDado } from "../../lib/avisos";
 import { caminhoEstado, deUf, docCidades, habitantes, NOMES_UF, type Cidade } from "../../lib/cidades";
 import { cidadeHistoria, colar, reais, type Fatia } from "../../lib/cidade-historia";
 import { anosDe } from "../../lib/ficha";
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { deCidade, emCidade, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { emendasPorAno } from "../../lib/indicadores";
 import { parecidasDe } from "../../lib/indice-parecidas";
 import type { BaseDaPagina } from "../../lib/troca-de-ano";
@@ -50,8 +50,10 @@ const iguais = !!k && moedaCurta(k.receita) === moedaCurta(k.despesa);
 const curta = (v: number) => (iguais && v >= 1e6 && v === Math.max(v, Math.min(k!.receita, k!.despesa))
   ? `R$ ${(v / (v >= 1e9 ? 1e9 : 1e6)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${v >= 1e9 ? "bi" : "mi"}` : moedaCurta(v).replace(",0 ", " "));
 const cem = k ? (100 * Math.abs(k.saldo)) / k.receita : 0, porCem = cem < 0.5 ? "menos de R$ 1" : reais(cem);
+// Um total 5 vezes maior que o outro, ou receita 5 vezes abaixo do comum, é erro na conta entregue: "R$ 14.108.764 para cada R$ 100" não diz nada.
+const erro = !!k && (k.despesa > DADO_ESCALA * k.receita || k.receita > DADO_ESCALA * k.despesa || DADO_ESCALA * (k.receita / c.pop / 12) < (h.porMesPar ?? 0));
 
-const descricao = `De onde vem e para onde vai o dinheiro de ${c.nome}, em palavras simples: imposto, saúde, escola, emendas e quem recebe.${k ? ` Em ${k.ano}, a prefeitura gastou ${moedaExtenso(k.despesa)}.` : ""}`;
+const descricao = `De onde vem e para onde vai o dinheiro ${deCidade(c.nome)}, em palavras simples: imposto, saúde, escola, emendas e quem recebe.${k ? ` Em ${k.ano}, a prefeitura gastou ${moedaExtenso(k.despesa)}.` : ""}`;
 
 // O aviso de que o ano mostrado aqui tem número suspeito, ou de que falta ano mais novo. Os outros anos e a explicação vêm em "A prefeitura cuida bem do dinheiro?" (components/gasto/Avisos.astro).
 const dado = avisosDe(c.ibge, "mun").find((a): a is AvisoDado => a.tipo === "dado");
@@ -64,7 +66,11 @@ const aviso = [
 ].filter(Boolean).join(" ");
 
 // O que o navegador precisa para desenhar outro ano (lib/detalhe-ano.ts).
-const baseDoAno: BaseDaPagina | null = c.ano !== null && c.total ? { ibge: c.ibge, nome: c.nome, uf: c.uf, esfera: "mun", quem: `a prefeitura de ${c.nome}`, onde: `em ${c.nome}`, destaques: [], anos: anosDe(c), padrao: c.ano, grupo: c.uf.toLowerCase(), emendas: emendasPorAno(c) } : null;
+const baseDoAno: BaseDaPagina | null = c.ano !== null && c.total ? { ibge: c.ibge, nome: c.nome, uf: c.uf, esfera: "mun", quem: `a prefeitura ${deCidade(c.nome)}`, onde: emCidade(c.nome), destaques: [], anos: anosDe(c), padrao: c.ano, grupo: c.uf.toLowerCase(), emendas: emendasPorAno(c) } : null;
+
+// Só o total declarado, ou (em anos antigos) as partes somando mais do que ele (lib/origem-receita.ts).
+const semPartes = k && k.propria < 0 ? "Não dá para dizer de onde veio o dinheiro: nas contas que a prefeitura mandou ao Tesouro, o que veio de fora soma mais do que tudo o que entrou."
+  : "A prefeitura não separou de onde veio o dinheiro. Ela declarou só o total: nas contas que mandou ao Tesouro não aparece nenhum repasse do governo federal, do estado ou do Fundeb.";
 
 const impostos = k ? ([["ISS", "sobre serviços", k.iss], ["IPTU", "sobre casas e terrenos", k.iptu], ["Taxas", "lixo, licenças e outras", k.taxas], ["ITBI", "na compra de imóveis", k.itbi], ["Iluminação pública", "na conta de luz", k.cosip]] as [string, string, number][])
   .filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).map(([nome, sub, v]) => ({ nome, sub, href: null, v, valor: moedaCurta(v) })) : [];
@@ -132,7 +138,7 @@ const DENTRO = [
         <Tres itens={[
           { nome: "Entrou", valor: curta(k.receita), sub: `${reais(k.receita / c.pop / 12)} por mês para cada morador`, v: k.receita, cor: "tinta" },
           { nome: "Saiu", valor: curta(k.despesa), sub: `${reais(k.despesa / c.pop / 12)} por mês para cada morador${h.porMesPar ? `; nas cidades parecidas, ${reais(h.porMesPar)}` : ""}`, v: k.despesa, cor: "verde" },
-          { nome: k.saldo >= 0 ? "Sobrou" : "Faltou", valor: curta(Math.abs(k.saldo)), sub: k.saldo >= 0 ? `${porCem} de cada ${reais(100)} que entraram` : `${porCem} para cada ${reais(100)} que entraram. A prefeitura usou dinheiro guardado ou deixou contas para o ano seguinte`, v: Math.abs(k.saldo), cor: k.saldo >= 0 ? "amarelo" : "laranja" },
+          { nome: k.saldo >= 0 ? "Sobrou" : "Faltou", valor: curta(Math.abs(k.saldo)), sub: erro ? "A conta que a prefeitura entregou parece errada: não dá para comparar" : k.saldo >= 0 ? `${porCem} de cada ${reais(100)} que entraram` : `${porCem} para cada ${reais(100)} que entraram. A prefeitura usou dinheiro guardado ou deixou contas para o ano seguinte`, v: Math.abs(k.saldo), cor: k.saldo >= 0 ? "amarelo" : "laranja" },
         ]} />
         {h.porMesPar && <p class="ch-miudo"><strong>Cidades parecidas</strong> são as {quantas.toLocaleString("pt-BR")} {comparadas}. O número delas é o da cidade do meio: metade gasta mais, metade gasta menos.</p>}
         {aviso && <p class="ch-aviso">{aviso} <a href="#avisos">Veja o motivo</a></p>}
@@ -171,7 +177,7 @@ const DENTRO = [
     {h.semOrigem && (
       <section class="ch-parte" id="de-onde">
         <div class="ch-lado"><h2>De onde vem o dinheiro?</h2></div>
-        <p class="ch-aviso">A prefeitura não separou de onde veio o dinheiro. Ela declarou só o total: nas contas que mandou ao Tesouro não aparece nenhum repasse do governo federal, do estado ou do Fundeb.</p>
+        <p class="ch-aviso">{semPartes}</p>
       </section>
     )}
       <div class="un-curtas">
@@ -225,7 +231,7 @@ const DENTRO = [
             {x.serie.length > 0 && (
               <div class="ch-serie" id="bebes">
                 <h3>Bebês que morrem antes de 1 ano</h3>
-                <p class="ch-miudo">a cada mil nascidos em {c.nome}, de {x.serie[0].ano} a {x.serie.at(-1)!.ano}{h.provisorios.length > 0 && `; ${h.provisorios.join(" e ")} ${h.provisorios.length > 1 ? "são provisórios" : "é provisório"}`}</p>
+                <p class="ch-miudo">a cada mil nascidos {emCidade(c.nome)}, de {x.serie[0].ano} a {x.serie.at(-1)!.ano}{h.provisorios.length > 0 && `; ${h.provisorios.join(" e ")} ${h.provisorios.length > 1 ? "são provisórios" : "é provisório"}`}</p>
                 <div class="anos" role="img" aria-label={`Mortes a cada mil nascidos: ${x.serie.map((p) => `${p.ano}, ${p.valor.toFixed(1).replace(".", ",")}`).join("; ")}`}>
                   {x.serie.map((p) => { const m = Math.max(...x.serie.map((q) => q.valor)); const ult = x.serie.filter((q) => !q.preliminar).at(-1); const marca = p === x.serie.at(-1) || p === ult;
                     return <div class:list={{ dest: marca }}><span>{marca ? p.valor.toFixed(1).replace(".", ",") : ""}</span><i style={`height:${Math.round((120 * p.valor) / m)}px`}></i><small>{marca ? p.ano : ""}</small></div>; })}
@@ -298,7 +304,7 @@ const DENTRO = [
       <Assunto c={c} id="gestao" />
     </Capitulo>
 
-    <Capitulo id="nao-e-da-prefeitura" titulo="E o que não é da prefeitura?" texto={`A polícia é do governo do estado. A aposentadoria do INSS é do governo federal. Eles também gastam em ${c.nome}. <a href="${caminhoEstado(c.uf)}">Veja o gasto ${deUf(c.uf)}</a>.`}>
+    <Capitulo id="nao-e-da-prefeitura" titulo="E o que não é da prefeitura?" texto={`A polícia é do governo do estado. A aposentadoria do INSS é do governo federal. Eles também gastam ${emCidade(c.nome)}. <a href="${caminhoEstado(c.uf)}">Veja o gasto ${deUf(c.uf)}</a>.`}>
       <Assunto c={c} id="seguranca" />
       <div class="un-curtas">{["transito", "beneficios", "saiu-voltou", "ir", "federal-aqui", "estado-aqui"].map((q) => <Assunto c={c} id={q} />)}</div>
       <Assunto c={c} id="obras-paradas" />

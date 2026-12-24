@@ -6,6 +6,7 @@
  * - indice-gestao-cidades.json: o detalhe de cada prefeitura, lido só aqui, na montagem da página da cidade.
  * Usado por pages/indice-de-gestao.astro e pelo bloco da cidade (components/gasto/GestaoCidade.astro).
  */
+import { percentual } from "./avisos";
 import { LETRAS, MENOS, COR_SEM_NOTA } from "./transparencia-respostas";
 
 /** [ibge, município, uf, índice (0–100), letra ("B−", "" sem letra), posição entre as com letra, contas, regras, portal] */
@@ -75,6 +76,9 @@ const docCidadesGestao = Object.values(arquivosCidades)[0] ?? null;
 
 let porIbge: Map<number, LinhaGestao> | null = null;
 
+/** O percentual dos impostos que não dá para ler como foi declarado: fração, zero, negativo ou mais de 100% (percentual, em lib/avisos.ts). */
+export const semSentido = (v: number | null): boolean => v !== null && percentual(v) !== v;
+
 /** A linha e o detalhe de uma prefeitura (null se ela não está no índice). */
 export function gestaoDe(ibge: number): { linha: LinhaGestao | null; det: CidadeGestao | null } {
   if (!docGestao) return { linha: null, det: null };
@@ -102,13 +106,13 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 /** "2026-12" → "dezembro de 2026" */
 export const mesExtenso = (aaaamm: string) => (aaaamm ? `${MESES[Number(aaaamm.slice(5, 7)) - 1]} de ${aaaamm.slice(0, 4)}` : "");
 
-/** Como a prefeitura ficou em cada regra da lei que tem resposta certa; "falta" é o número que ela não declarou. */
-export type SituacaoRegra = "ok" | "nao" | "parte" | "falta";
+/** Como a prefeitura ficou em cada regra da lei que tem resposta certa; "falta" é o número que ela não declarou, e "erro", o que não faz sentido (nos mínimos, semSentido; nos salários, menos que zero). */
+export type SituacaoRegra = "ok" | "nao" | "parte" | "falta" | "erro";
 export function situacaoDasRegras(g: NonNullable<CidadeGestao["regras"]>): Record<"educacao" | "saude" | "salarios" | "contas" | "relatorios", SituacaoRegra | null> {
-  const minimo = (v: number | null, piso: number): SituacaoRegra => (v === null ? "falta" : v >= piso ? "ok" : "nao");
+  const minimo = (v: number | null, piso: number): SituacaoRegra => (v === null ? "falta" : semSentido(v) ? "erro" : v >= piso ? "ok" : "nao");
   const prazos = [g[5], g[7]].filter((v): v is number => v !== null);
   return {
-    educacao: minimo(g[0], 25), saude: minimo(g[1], 15), salarios: g[2] === null ? "falta" : g[2] <= 54 ? "ok" : "nao",
+    educacao: minimo(g[0], 25), saude: minimo(g[1], 15), salarios: g[2] === null ? "falta" : g[2] < 0 ? "erro" : g[2] <= 54 ? "ok" : "nao",
     contas: g[4] === "nao-entregue" ? "nao" : g[4] === "inconsistente" || g[6] === 0 ? "parte" : "ok",
     relatorios: !prazos.length ? null : prazos.every((v) => v >= 1) ? "ok" : prazos.every((v) => v <= 0) ? "nao" : "parte",
   };

@@ -6,7 +6,7 @@
  */
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
-import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
+import { deCidade, emCidade, moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
 import { deUf, type Cidade } from "../../lib/cidades";
 import { dividaAtivaEm, mesPorExtenso, nomeDeEmpresa } from "../../lib/divida-ativa";
@@ -19,7 +19,7 @@ interface Props {
 const { cidade, cartao = false } = Astro.props;
 const d = await dividaAtivaEm(cidade);
 const ehDF = cidade.ibge === 53;
-const de = ehDF ? "do Distrito Federal" : `de ${cidade.nome}`;
+const de = ehDF ? "do Distrito Federal" : deCidade(cidade.nome);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(Math.round(v * 100))}%`;
 const maiorSit = d ? Math.max(...d.situacoes.map((s) => s.valor), 1) : 1;
@@ -76,7 +76,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
     )}
     {d.maiores.length > 0 && (
       <div class="cc-lista" data-titulo={d.maiores.length === 1 ? "A empresa que mais deve à União" : "As empresas que mais devem à União"}>
-        <p class="cc-ctx">Dívida ativa de {d.empresas === 1 ? "um devedor" : `${nf0.format(d.empresas)} empresas e entidades`} com endereço {ehDF ? "no Distrito Federal" : `em ${cidade.nome}`}.</p>
+        <p class="cc-ctx">Dívida ativa de {d.empresas === 1 ? "um devedor" : `${nf0.format(d.empresas)} empresas e entidades`} com endereço {ehDF ? "no Distrito Federal" : emCidade(cidade.nome)}.</p>
         <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="6">
           {d.maiores.map((e) => (
             <li>
@@ -101,7 +101,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
     {d.pessoasUf.n > 0 && (
       <p class="menor">
         Pessoas também devem, mas a lista não diz a cidade delas: no estado {deUf(cidade.uf)}, são{" "}
-        {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Ninguém aparece pelo nome.
+        {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Essas pessoas não aparecem pelo nome.{d.maiores.length > 0 && " Na lista só entra quem tem CNPJ, mas algumas firmas têm nome de pessoa."}
       </p>
     )}
     {d.maiores.length > 0 && (
@@ -112,7 +112,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
     )}
     <p class="fonte">
       Fonte: {d.fonte}. Posição de {mesPorExtenso(d.posicao)}. Cada dívida conta na cidade do estabelecimento devedor. Empresários
-      individuais, MEIs e produtores rurais com CNPJ entram nas somas, mas não pelo nome, porque o nome deles é o de uma pessoa. Perdas: Tesouro Nacional,
+      individuais, MEIs e produtores rurais que estão assim no cadastro da Receita entram nas somas, mas não pelo nome, porque o nome deles é o de uma pessoa. Perdas: Tesouro Nacional,
       Relatório de Riscos Fiscais da União (8ª edição, 2026); recuperação: PGFN, resultados de 2025.
     </p>
   </section>
@@ -141,7 +141,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
       {d.pessoasUf.n > 0 && (
         <p>
           Pessoas também devem, mas a lista não diz a cidade delas: no estado {deUf(cidade.uf)}, são{" "}
-          {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Ninguém aparece pelo nome.
+          {nf0.format(d.pessoasUf.n)} pessoas, que devem {moedaExtenso(d.pessoasUf.valor)} somadas. Essas pessoas não aparecem pelo nome.{d.maiores.length > 0 && " Na lista só entra quem tem CNPJ, mas algumas firmas têm nome de pessoa."}
         </p>
       )}
       {d.total > 0 && (
@@ -193,7 +193,7 @@ const curto = (n: string) => CURTO[n] ?? primeiraMaiuscula(n);
       )}
       <p class="fonte">
         Fonte: {d.fonte}. Posição de {mesPorExtenso(d.posicao)}. Cada dívida conta na cidade do estabelecimento devedor. Empresários
-        individuais, MEIs e produtores rurais com CNPJ entram nas somas, mas não pelo nome, porque o nome deles é o de uma pessoa. Perdas: Tesouro Nacional,
+        individuais, MEIs e produtores rurais que estão assim no cadastro da Receita entram nas somas, mas não pelo nome, porque o nome deles é o de uma pessoa. Perdas: Tesouro Nacional,
         Relatório de Riscos Fiscais da União (8ª edição, 2026); recuperação: PGFN, resultados de 2025.
       </p>
     </div>

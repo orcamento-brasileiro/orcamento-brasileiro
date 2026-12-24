@@ -10,7 +10,8 @@ import { inssDe } from "./contas";
 import { moedaCurta, moedaExtenso, nomeDoCadastro } from "./formato";
 import { gastoFederalEm } from "./gasto-federal";
 import { homicidiosDe, idebDe, mortalidadeDe, saneamentoDe } from "./indicadores";
-import { gestaoDe, docGestao } from "./indice-gestao";
+import { gestaoDe, docGestao, semSentido } from "./indice-gestao";
+import { naFronteira } from "./indice-ficha";
 import { indicadoresDaCidade } from "./indice-parecidas";
 import { mesAno, obrasNaCidade } from "./obras-paradas";
 import { deCada100, pagamentosDe } from "./pagamentos";
@@ -66,12 +67,15 @@ interface Regra {
   minimo?: number;
   /** no lugar dos 10%, uma diferença fixa (a esperança de vida, que nunca varia 10%) */
   fixa?: number;
+  /** diferença mínima entre os números já arredondados: a regra da pergunta do mesmo assunto (components/cidade/partes/IndicadorDetalhe.astro) */
+  pontos?: number;
 }
 function ladoDe(aqui: number, par: number | null, r: Regra): Lado | null {
   if (par === null) return null;
   // O que a pessoa lê como igual é parecido, mesmo que a conta por trás diga outra coisa.
   if (r.texto(aqui) === r.texto(par)) return "i";
   const d = aqui - par, tam = Math.abs(d);
+  if (r.pontos && Math.abs(Math.round(aqui) - Math.round(par)) < r.pontos) return "i";
   if (r.fixa !== undefined ? tam < r.fixa : tam < 0.1 * Math.abs(par) || tam < (r.minimo ?? 0)) return "i";
   return d > 0 === r.cima ? "m" : "p";
 }
@@ -112,7 +116,7 @@ export async function cidadeSimples(c: Cidade): Promise<CidadeSimples> {
   const escola = com([
     ibdm("creche_pct", pct(true), { nome: "Crianças de 0 a 3 anos na creche", sub: "de cada 100; a meta do país é 50", curto: "creche", bom: "mais crianças na creche", ruim: "menos crianças na creche" }),
     etapa("mi", "ei", "1º ao 5º ano"), etapa("mf", "ef", "6º ao 9º ano"),
-    ibdm("distorcao_fun", pct(false), { nome: "Alunos atrasados 2 anos ou mais", sub: "de cada 100 do ensino fundamental", curto: "atraso na escola", bom: "menos alunos atrasados", ruim: "mais alunos atrasados" }),
+    ibdm("distorcao_fun", { ...pct(false), pontos: 2 }, { nome: "Alunos atrasados 2 anos ou mais", sub: "de cada 100 do ensino fundamental", curto: "atraso na escola", bom: "menos alunos atrasados", ruim: "mais alunos atrasados" }),
     ibdm("superior_pct", pct(true), { nome: "Adultos com faculdade", sub: "de cada 100 com 25 anos ou mais", curto: "faculdade", bom: "mais adultos com faculdade", ruim: "menos adultos com faculdade" }),
   ]);
 
@@ -144,7 +148,7 @@ export async function cidadeSimples(c: Cidade): Promise<CidadeSimples> {
   ]);
   // ---- Tem trabalho e renda?
   const trabalho = com([
-    ibdm("emprego_formal_pct", pct(true), { nome: "Empregos com carteira", sub: `para cada 100 adultos${x?.det.arranjo ? ", contando as cidades vizinhas" : ""}`, curto: "emprego com carteira", bom: "mais empregos com carteira", ruim: "menos empregos com carteira" }),
+    ibdm("emprego_formal_pct", pct(true), { nome: "Empregos com carteira", sub: `para cada 100 adultos${!x?.det.arranjo ? "" : naFronteira(x.det.arranjo) === null ? ", contando as cidades vizinhas" : ", no lado brasileiro da fronteira"}`, curto: "emprego com carteira", bom: "mais empregos com carteira", ruim: "menos empregos com carteira" }),
     ibdm("pobreza_pct", pct(false), { nome: "Moradores que vivem com pouco", sub: "de cada 100, no Cadastro Único", curto: "moradores vivendo com pouco", bom: "menos moradores vivendo com pouco", ruim: "mais moradores vivendo com pouco" }),
     ibdm("trajeto_longo_pct", pct(false), { nome: "Levam mais de 1 hora até o trabalho", sub: "de cada 100 trabalhadores", curto: "tempo até o trabalho", bom: "menos gente que demora para chegar ao trabalho", ruim: "mais gente que demora para chegar ao trabalho" }),
   ]);
@@ -188,6 +192,7 @@ function leiManda(c: Cidade): Item[] | null {
   const itens: Item[] = [];
   const minimo = (v: number | null, limite: number, area: string) => {
     if (v === null) { itens.push({ nome: `Mínimo em ${area}`, sub: `a lei manda pelo menos ${limite}% dos impostos`, valor: "Não declarou" }); return; }
+    if (semSentido(v)) { itens.push({ nome: `Mínimo em ${area}`, sub: "o número que ela declarou não faz sentido", valor: "Sem resposta" }); return; }
     const ok = v >= limite;
     itens.push({ nome: `Mínimo em ${area}`, sub: `${rs(v, limite)} de cada R$ 100 dos impostos; a lei manda pelo menos R$ ${limite}`, valor: ok ? "Cumpriu" : "Não cumpriu" });
   };

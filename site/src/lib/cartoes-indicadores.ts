@@ -6,9 +6,10 @@
  * Mortalidade infantil, homicídios, água e esgoto e o Saeb já têm cartão próprio e ficam fora. O suicídio também:
  * aparece só dentro do IBDM, sem cartão.
  */
+import { deCidade, emCidade } from "./formato";
 import type { Comparacao, IndicadoresDaCidade } from "./indice-parecidas";
 import { janelaTexto } from "./indice-cidades";
-import type { Detalhe } from "./indice-ficha";
+import { naFronteira, type Detalhe } from "./indice-ficha";
 import { CAMINHO_INDICE, NOME_INDICE } from "./nome-indice";
 
 export type Tema =
@@ -120,6 +121,8 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
   /** " (nas parecidas, 82%)" */
   const nasPar = (id: string) => (temPar(id) ? ` (nas parecidas, ${par(id)})` : "");
   const brasil = (id: string) => `Brasil: ${br(id)}.`;
+  /** "1 acesso", "2 acessos": pelo número como ele aparece. */
+  const umOuMais = (id: string, sing: string, plur: string) => (semAnos(id)(v(id).aqui) === "1" ? sing : plur);
   /** O número grande e a régua de um indicador só, o desenho da maior parte dos cartões. */
   const um = (id: string, rotulo: string, meta?: number, rotuloMeta?: string) =>
     ({ numero: semAnos(id)(v(id).aqui), rotulo, regua: regua(id, meta, rotuloMeta), posicao: true, periodo: janela });
@@ -131,7 +134,7 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
       return {
         ...um("e0", "anos de esperança de vida ao nascer"),
         texto: brasil("e0") +
-          (faixa?.[0] != null && faixa[1] != null ? ` Com a margem de erro, a de ${nome} fica entre ${nf1.format(faixa[0])} e ${nf1.format(faixa[1])} anos.` : "") +
+          (faixa?.[0] != null && faixa[1] != null ? ` Com a margem de erro, a ${deCidade(nome)} fica entre ${nf1.format(faixa[0])} e ${nf1.format(faixa[1])} anos.` : "") +
           (falta("dcnt_100mil") ? "" : ` Mortes por doença do coração, câncer, diabetes ou doença crônica do pulmão, de 30 a 69 anos: ${s("dcnt_100mil")} por 100 mil por ano${nasPar("dcnt_100mil")}.`),
         aviso: x.regiao ? `O registro de óbitos da região é fraco${x.det.aviso ? ` (${x.det.aviso})` : ""}: estes números são os da região imediata, e não só os da cidade.` : undefined,
         nota: `A esperança de vida é quantos anos viveria, em média, um bebê que nascesse hoje, se as mortes de cada idade continuassem como de ${ano1} a ${ano3}. Vem das mortes registradas no SIM, pela cidade onde a pessoa morava, e da população por idade. Nas cidades pequenas, a taxa de cada idade é puxada para a da região, para um ano de azar não pesar demais, e o registro de mortes é corrigido pela cobertura da região. As mortes por doenças crônicas são padronizadas pela idade do Brasil, para a cidade com mais idosos não sair pior só por isso.`,
@@ -219,13 +222,14 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
     }
     case "emprego": {
       if (falta("emprego_formal_pct")) return null;
-      const arranjo = x.det.arranjo;
+      const arranjo = x.det.arranjo, fronteira = arranjo ? naFronteira(arranjo) : null;
       return {
-        ...um("emprego_formal_pct", "empregos com carteira para cada 100 adultos"),
+        ...um("emprego_formal_pct", `${umOuMais("emprego_formal_pct", "emprego", "empregos")} com carteira para cada 100 adultos`),
         // No arranjo, todas as cidades têm o mesmo número: a posição seria a do arranjo, não a da cidade.
         posicao: !arranjo,
-        periodo: arranjo ? `${janela}, no arranjo` : janela,
-        texto: (arranjo ? `${nome} faz parte do arranjo de ${arranjo}, cidades vizinhas onde muita gente mora numa e trabalha na outra; por isso o emprego é medido no arranjo inteiro. ` : "") +
+        periodo: fronteira !== null ? `${janela}, no grupo` : arranjo ? `${janela}, no arranjo` : janela,
+        texto: (fronteira !== null ? `${nome} faz parte de um grupo de cidades na fronteira${fronteira && ` (${fronteira})`}, onde muita gente mora numa e trabalha na outra; aqui contam só os empregos do lado brasileiro do grupo. `
+          : arranjo ? `${nome} faz parte do arranjo ${deCidade(arranjo)}, cidades vizinhas onde muita gente mora numa e trabalha na outra; por isso o emprego é medido no arranjo inteiro. ` : "") +
           brasil("emprego_formal_pct") +
           (falta("massa_salarial_hab") ? "" : ` Os salários com carteira somam ${s("massa_salarial_hab")} por morador por mês${nasPar("massa_salarial_hab")}.`),
         nota: `Os empregos com carteira ativos em 31 de dezembro e os salários de dezembro na RAIS, ${media}, em reais de dezembro de 2024. Conta-se o emprego, não a pessoa, e onde ele fica, não onde o trabalhador mora: por isso, nas cidades de um arranjo populacional do IBGE, que trabalham juntas todo dia, soma-se o arranjo inteiro, e todas ficam com o mesmo número.`,
@@ -276,7 +280,7 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
     case "internet": {
       if (falta("banda_larga_pct")) return null;
       return {
-        ...um("banda_larga_pct", "acessos de internet fixa para cada 100 casas"),
+        ...um("banda_larga_pct", `${umOuMais("banda_larga_pct", "acesso", "acessos")} de internet fixa para cada 100 casas`),
         texto: brasil("banda_larga_pct") + (falta("sinal_4g_pct") ? "" : ` ${s("sinal_4g_pct")} dos moradores têm sinal 4G${nasPar("sinal_4g_pct")}.`),
         nota: `A Anatel, ${media}. A internet fixa conta acessos, e não casas: passa de 100 quando há empresas ou mais de um acesso numa casa.`,
         fonte: "Anatel, no IBDM do Orçamento Brasileiro",
@@ -312,7 +316,7 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
         posicao: false,   // com 5 valores possíveis, quase tudo é empate
         periodo: janela,
         texto: (cu && longe.length === 5
-          ? `Não há biblioteca, museu, teatro, centro cultural nem cinema em ${nome}, nem numa cidade a até 30 km.`
+          ? `Não há biblioteca, museu, teatro, centro cultural nem cinema ${emCidade(nome)}, nem numa cidade a até 30 km.`
           : cu
             ? (naCidade.length ? `Na cidade: ${junta(naCidade)}.` : semResposta.length ? "" : "A cidade não tem nenhum dos cinco.") +
               (vizinha.length ? ` Numa cidade vizinha, a até 30 km: ${junta(vizinha)}.` : "") +
@@ -340,11 +344,11 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
         return `${k >= 10000 ? `${nf0.format(Math.round(k / 1000))} mil` : nf0.format(Math.round(k))} campos de futebol`;
       };
       const antes = `De ${Number(ano1) - 3} a ${Number(ano1) - 1}`;
-      const r = desmAntes > 0 ? desm / desmAntes : null;
+      const r = desmAntes > 0 ? desm / desmAntes : null, eram = desmAntes === 1 ? "era" : "eram";
       const tendencia = r === null ? (desm > 0 ? `${antes}, quase não havia desmatamento.` : "")
-        : r === 0 ? `${antes}, eram ${ha(desmAntes)} por ano.`
+        : r === 0 ? `${antes}, ${eram} ${ha(desmAntes)} por ano.`
         : Math.abs(r - 1) < 0.1 ? `${antes}, era quase o mesmo.`
-        : `${antes}, eram ${ha(desmAntes)} por ano: ` +
+        : `${antes}, ${eram} ${ha(desmAntes)} por ano: ` +
           (r < 1 ? `caiu ${nf0.format((1 - r) * 100)}%.` : r < 2 ? `subiu ${nf0.format((r - 1) * 100)}%.` : `hoje é ${(r >= 10 ? nf0 : nf1).format(r)} vezes isso.`);
       const fogo = queim === 0
         ? "O fogo quase não aparece: menos de meio hectare queimado por ano."
@@ -359,7 +363,7 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
         texto: [
           desm === 0
             ? "O satélite quase não viu desmatamento de vegetação nativa: menos de meio hectare por ano."
-            : `São ${ha(desm)} por ano${desm >= 2 ? `, o tamanho de ${campos(desm)}` : ""}. No Brasil, ${pct(pd.brasil)} da área por ano.`,
+            : `${desm === 1 ? "É" : "São"} ${ha(desm)} por ano${desm >= 2 ? `, o tamanho de ${campos(desm)}` : ""}. No Brasil, ${pct(pd.brasil)} da área por ano.`,
           tendencia, fogo,
         ].filter(Boolean).join(" "),
         nota: `O MapBiomas, uma rede de universidades, ONGs e empresas de tecnologia, mapeia o Brasil inteiro com imagens de satélite, ano a ano. Desmatamento é a vegetação nativa (mata, cerrado, caatinga, campo) que estava de pé desde 1985 e virou pasto, lavoura, cidade ou mina, como no Prodes, do Inpe. Fica de fora o mato que tinha crescido de novo e foi cortado outra vez, muitas vezes no rodízio do pasto ou da roça. A área queimada soma os fogos do ano, em qualquer cobertura: onde o campo nativo queima todo ano, como no lavrado de Roraima, o número é alto sem que haja desmatamento. A conta é pela área da cidade, então a cidade com muito território pode perder muitos hectares e ainda assim uma parte pequena dela. O MapBiomas já tem 2025; aqui ficam os mesmos três anos dos outros cartões.`,

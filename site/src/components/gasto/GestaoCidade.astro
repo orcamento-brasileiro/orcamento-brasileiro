@@ -18,9 +18,11 @@ const ano = doc?.anoContas ?? 0;
 const total = doc?.resumo.com_letra ?? 0;
 
 /** R$ de cada R$ 100: inteiro de 10 para cima, com centavos abaixo ("R$ 106", "R$ 6,40"). */
-const reais = (v: number) => `R$\u00a0${Math.abs(v) >= 10 ? nf.format(Math.round(v)) : Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const reais = (v: number) => `R$\u00a0${Math.abs(v) >= 10 ? nf.format(Math.round(Math.abs(v))) : Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pct1 = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 
+const g = det?.regras;
+const sit = g ? situacaoDasRegras(g) : null;
 const letra = linha?.[4] ?? "";
 const menos = letra.endsWith(MENOS);
 const MOTIVO: Record<string, string> = {
@@ -34,7 +36,7 @@ const BARREIRA: Record<string, string> = {
   token: "pede chave de acesso", robots: "proíbe a leitura por programas",
 };
 const motivos = [
-  ...(det?.descumpriu ?? []).map((d) => MOTIVO[d]).filter(Boolean),
+  ...(det?.descumpriu ?? []).map((d) => (sit?.[d as "educacao"] === "erro" ? `o número que a prefeitura declarou em ${d === "saude" ? "saúde" : "educação"} em ${ano} não faz sentido` : MOTIVO[d])).filter(Boolean),
   ...(det?.barreiras.length ? [`o portal ${det.barreiras.map((b) => BARREIRA[b] ?? b).join(" e ")}`] : []),
 ];
 const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "");
@@ -69,9 +71,10 @@ const fraseContas = k && k[0] !== null && k[2] !== null && k[3] !== null
 
 // As regras da lei: [regra, o que a lei diz, quem disse o número, o número, situação]
 type Situacao = SituacaoRegra | "na" | null;
-const g = det?.regras;
-const sit = g ? situacaoDasRegras(g) : null;
-const ETIQUETA = { ok: ["m", "Cumpriu"], nao: ["p", "Não cumpriu"], parte: ["", "Em parte"], na: ["", "Não se aplica"], falta: ["", "Não declarou"] };
+const ETIQUETA = { ok: ["m", "Cumpriu"], nao: ["p", "Não cumpriu"], parte: ["", "Em parte"], na: ["", "Não se aplica"], falta: ["", "Não declarou"], erro: ["", "Sem resposta"] };
+/** O número que a prefeitura declarou, com a barra ao lado do limite da lei. */
+const declarado = (v: number | null, lei: number, rotulo: string, s: SituacaoRegra) =>
+  v === null ? { valor: "Não declarou" } : s === "erro" ? { valor: `A prefeitura declarou ${pct1(v)}, um número que não faz sentido.` } : { valor: pct1(v), barra: { v, lei, rotulo } };
 function relatorios(rreo: number | null, rgf: number | null): string {
   const partes: string[] = [];
   if (rreo !== null) partes.push(`${Math.round(rreo * 6)} de 6 bimestrais`);
@@ -85,11 +88,11 @@ function relatorios(rreo: number | null, rgf: number | null): string {
 }
 const regras: { regra: string; lei: string; quem: string; valor: string; sit: Situacao; barra?: { v: number; lei: number; rotulo: string } }[] = g && sit ? [
   { regra: "Educação", lei: "A lei manda gastar pelo menos 25% dos impostos (Constituição, art. 212).", quem: "A prefeitura declara o número.",
-    valor: g[0] === null ? "Não declarou" : pct1(g[0]), sit: sit.educacao, barra: g[0] === null ? undefined : { v: g[0], lei: 25, rotulo: "Mínimo" } },
+    ...declarado(g[0], 25, "Mínimo", sit.educacao!), sit: sit.educacao },
   { regra: "Saúde", lei: "A lei manda gastar pelo menos 15% dos impostos (Lei Complementar 141).", quem: "A prefeitura declara o número.",
-    valor: g[1] === null ? "Não declarou" : pct1(g[1]), sit: sit.saude, barra: g[1] === null ? undefined : { v: g[1], lei: 15, rotulo: "Mínimo" } },
+    ...declarado(g[1], 15, "Mínimo", sit.saude!), sit: sit.saude },
   { regra: "Salários", lei: "A lei deixa gastar até 54% da receita (Lei de Responsabilidade Fiscal, art. 20).", quem: "A prefeitura declara o número.",
-    valor: g[2] === null ? "Não declarou" : pct1(g[2]), sit: sit.salarios, barra: g[2] === null ? undefined : { v: g[2], lei: 54, rotulo: "Máximo" } },
+    ...declarado(g[2], 54, "Máximo", sit.salarios!), sit: sit.salarios },
   { regra: "Contas do ano", lei: "A lei manda entregar ao Tesouro até 30 de abril (Lei de Responsabilidade Fiscal, art. 51).", quem: "O Tesouro registra a entrega.",
     valor: g[4] === "nao-entregue" ? "Não entregou" : g[4] === "inconsistente" ? "Entregou, mas não fecham" : g[6] === 0 ? "Entregou fora do prazo" : g[6] === 1 ? "Entregou no prazo" : "Entregou",
     sit: sit.contas },
@@ -103,14 +106,16 @@ const regras: { regra: string; lei: string; quem: string; valor: string; sit: Si
 ] : [];
 const comRegra = regras.filter((r) => r.sit && r.sit !== "na"), cumpriu = comRegra.filter((r) => r.sit === "ok").length;
 const nomes = (s: Situacao) => juntar(comRegra.filter((r) => r.sit === s).map((r) => r.regra.toLowerCase()));
-const naoCumpriu = nomes("nao"), semResposta = nomes("falta");
+const naoCumpriu = nomes("nao"), semResposta = nomes("falta"), semSentidoEm = nomes("erro"), emParte = nomes("parte");
+// Sem o sinal de menos: "Não descumpriu nenhuma" só para quem respondeu tudo.
+const respostas = `${naoCumpriu ? ` Não cumpriu: ${naoCumpriu}.` : emParte ? ` Cumpriu só em parte: ${emParte}.` : ""}${semResposta ? ` A prefeitura não declarou: ${semResposta}.` : ""}${semSentidoEm ? ` O número declarado não faz sentido: ${semSentidoEm}.` : ""}`;
 const acertos = g?.[8] ?? null;
 const desc = doc?.resumo.descumpriu ?? {};
 ---
 
 {linha && det && doc && parte === "regras" && regras.length > 0 && (
   <div class="cc">
-    <p class="cc-resp">{cidade.nome} cumpriu <strong>{cumpriu} de {comRegra.length} regras</strong> em {ano}.{naoCumpriu && ` Não cumpriu: ${naoCumpriu}.`}{semResposta && ` A prefeitura não declarou: ${semResposta}.`}</p>
+    <p class="cc-resp">{cidade.nome} cumpriu <strong>{cumpriu} de {comRegra.length} regras</strong> em {ano}.{naoCumpriu && ` Não cumpriu: ${naoCumpriu}.`}{semResposta && ` A prefeitura não declarou: ${semResposta}.`}{semSentidoEm && ` O número declarado não faz sentido: ${semSentidoEm}.`}</p>
     {regras.map((r) => (
       <div class="ch-medida">
         <div class="cab">
@@ -142,7 +147,7 @@ const desc = doc?.resumo.descumpriu ?? {};
     {letra ? (
       <p class="cc-resp">
         A nota vai de A a D. <strong>{cidade.nome} tirou {letra}</strong>: é a {nf.format(linha[5]!)}ª de {nf.format(total)} prefeituras.
-        {menos ? ` O sinal de menos é porque ${juntar(motivos)}.` : " Não descumpriu nenhuma regra da lei, e o portal não põe barreira."}
+        {menos ? ` O sinal de menos é porque ${juntar(motivos)}.` : respostas ? `${respostas} O portal não põe barreira.` : " Não descumpriu nenhuma regra da lei, e o portal não põe barreira."}
       </p>
     ) : (
       <p class="cc-resp">A nota vai de A a D. <strong>{cidade.nome} ainda está sem nota.</strong> {faltaContas || faltaPortal}</p>
@@ -158,7 +163,8 @@ const desc = doc?.resumo.descumpriu ?? {};
     <p class="menor">
       Cada parte vira uma nota de 0 a 100, com metas fixas tiradas da lei. A letra junta as três partes com uma média
       que deixa uma parte muito ruim puxar para baixo: conta boa não esconde regra descumprida. A de 90 a 100, B de 75 a
-      89, C de 50 a 74, D abaixo. Descumprir uma regra da lei ou pôr barreira no portal põe o sinal de menos. A letra só
+      89, C de 50 a 74, D abaixo. Ficar abaixo do mínimo em educação ou saúde,
+      passar do limite dos salários, não entregar as contas ou pôr barreira no portal põe o sinal de menos. A letra só
       sai com as três partes medidas. Contas e regras de {ano}; portal lido em {mesExtenso(doc.mesPortal)}.
     </p>
     <p class="fonte">Fonte: Declaração de Contas Anuais, relatórios fiscais e Ranking da qualidade da informação contábil e fiscal (Tesouro Nacional, Siconfi); Índice de Situação Previdenciária (Ministério da Previdência); índice de transparência verificada (Orçamento Brasileiro).</p>

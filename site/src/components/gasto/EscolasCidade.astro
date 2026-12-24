@@ -55,7 +55,7 @@ const idebCurto = ([i, f]: [number | null, number | null]) =>
     {e.pdde.total > 0 && (
       <p class="menor">
         Em {e.anoPdde}, o governo federal mandou {moedaExtenso(e.pdde.total)} direto para{" "}
-        {nf0.format(e.pdde.conselhos)} conselhos e caixas escolares da cidade, sem passar pela prefeitura: é o <Termo id="pdde" /> (Dinheiro
+        {e.pdde.conselhos === 1 ? "1 conselho ou caixa escolar" : `${nf0.format(e.pdde.conselhos)} conselhos e caixas escolares`} da cidade, sem passar pela prefeitura: é o <Termo id="pdde" /> (Dinheiro
         Direto na Escola), para pequenas compras, reparos e projetos.
         {e.pdde.casado > 0 && <> Desse total, {moedaCurta(e.pdde.casado)} foram para escolas desta lista.</>}
       </p>
@@ -84,7 +84,7 @@ const idebCurto = ([i, f]: [number | null, number | null]) =>
       {e.pdde.total > 0 && (
         <p>
           Em {e.anoPdde}, o governo federal mandou <strong>{moedaExtenso(e.pdde.total)}</strong> direto para{" "}
-          {nf0.format(e.pdde.conselhos)} conselhos e caixas escolares da cidade, sem passar pela prefeitura: é o <Termo id="pdde" /> (Dinheiro
+          {e.pdde.conselhos === 1 ? "1 conselho ou caixa escolar" : `${nf0.format(e.pdde.conselhos)} conselhos e caixas escolares`} da cidade, sem passar pela prefeitura: é o <Termo id="pdde" /> (Dinheiro
           Direto na Escola), para pequenas compras, reparos e projetos.
           {e.pdde.casado > 0 && <> Desse total, {moedaCurta(e.pdde.casado)} foram para escolas da lista abaixo.</>}
         </p>

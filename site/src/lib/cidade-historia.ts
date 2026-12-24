@@ -60,7 +60,7 @@ function receitasDe(c: Cidade): Promise<Contas[]> {
 
 const EXPLICA: Record<string, string> = {
   "10": "postos, urgência e hospitais", "12": "creches e escolas", "09": "dos servidores da prefeitura", "28": "dívidas antigas e repasses obrigatórios",
-  "02": "ações que a prefeitura perdeu", "08": "ajuda a famílias, idosos e crianças", "26": "ônibus, estradas e trânsito", "17": "saneamento da cidade",
+  "02": "advogados da prefeitura e ações na Justiça", "08": "ajuda a famílias, idosos e crianças", "26": "ônibus, estradas e trânsito", "17": "saneamento da cidade",
 };
 const NOME: Record<string, string> = { "09": "Aposentadorias", "28": "Dívidas e repasses" };
 
@@ -138,8 +138,7 @@ export async function cidadeHistoria(c: Cidade) {
   // ---- Saúde, educação e ruas: quanto custa e o que entrega
   const um = (n: number, sing: string, plur: string) => `${nf0.format(n)} ${n === 1 ? sing : plur}`;
   const conta = (g: string) => unid?.porGrupo.find(([x]) => x.startsWith(g))?.[1] ?? 0;
-  const hospPref = unid?.hospitais.filter((h) => h.quem === "da prefeitura").length ?? 0;
-  const pagaSaude = juntar([conta("Posto") ? um(conta("Posto"), "posto", "postos") : "", conta("Urgência") ? um(conta("Urgência"), "unidade de urgência", "unidades de urgência") : "", hospPref ? um(hospPref, "hospital da prefeitura", "hospitais da prefeitura") : "", conta("Ambulância") ? um(conta("Ambulância"), "ambulância", "ambulâncias") : ""].filter(Boolean));
+  const pagaSaude = juntar([conta("Posto") ? um(conta("Posto"), "posto", "postos") : "", conta("Urgência") ? um(conta("Urgência"), "unidade de urgência", "unidades de urgência") : "", conta("Hospital") ? um(conta("Hospital"), "hospital da prefeitura", "hospitais da prefeitura") : "", conta("Ambulância") ? um(conta("Ambulância"), "ambulância", "ambulâncias") : ""].filter(Boolean));
   const custo = (cod: string) => {
     const v = c.f?.[cod]?.[0] ?? 0, comum = medianaDa(c, cod), pm = v / c.pop;
     if (v <= 0) return { rs: null, aqui: null, par: null, diferenca: "" };

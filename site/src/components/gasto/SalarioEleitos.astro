@@ -5,7 +5,7 @@
  * prefeito. A fonte (o link da folha no portal de cada órgão) vai para o "Como lemos este número". Quando falta a folha de um dos órgãos, a
  * página só diz que ainda não conseguimos coletar, sem o motivo técnico.
  */
-import { nomeDoCadastro } from "../../lib/formato";
+import { deCidade, nomeDoCadastro } from "../../lib/formato";
 import { comparar, docSalarios, mesCurto, mesExtenso, ROTULOS, salariosDe, type Comparacao } from "../../lib/salario-eleitos";
 import type { Cidade } from "../../lib/cidades";
 
@@ -41,10 +41,17 @@ const doPrefeito = prefeita ? "da prefeita" : "do prefeito";
 const nomePrefeito = p?.pessoas.find((x) => x[1] === "p" || x[1] === "pa")?.[0] ?? null;
 const nomeVice = p?.pessoas.find((x) => x[1] === "v")?.[0] ?? null;
 
-// O total dos 12 meses só com as duas folhas completas na janela.
-const completo = !!(p && c && doc && p.meses === doc.meses.length && c.meses === doc.meses.length) && !algumLiquido;
+// Alguns portais juntam as duas folhas: quem já está na da prefeitura voltaria a aparecer, e a contar no total, na da Câmara.
+const semAcento = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+// Só é repetido com o mesmo cargo: o vereador que substituiu o prefeito por uns dias está nas duas folhas, com dois pagamentos.
+const quemCargo = (x: { 0: string; 1: string }) => `${semAcento(x[0])}|${x[1]}`;
+const naPrefeitura = new Set((p?.pessoas ?? []).map(quemCargo));
+const repete = (x: { 0: string; 1: string }) => naPrefeitura.has(quemCargo(x));
+const quantos = (xs: { 0: string }[]) => new Set(xs.map((x) => semAcento(x[0]))).size;
+// O total dos 12 meses só com as duas folhas completas na janela, sem gente repetida e com todos os vereadores (nenhuma Câmara tem menos de 9).
+const completo = !!(p && c && doc && p.meses === doc.meses.length && c.meses === doc.meses.length) && !algumLiquido && c!.vereadores >= 9 && !c!.pessoas.some(repete);
 const total = completo ? p!.total + c!.total : 0;
-const eleitos = (p?.pessoas.length ?? 0) + (c?.pessoas.length ?? 0);
+const eleitos = quantos([...(p?.pessoas ?? []), ...(c?.pessoas ?? [])]);
 
 // Câmara que não publica a folha dos vereadores: o subsídio vem dos empenhos dela (sem nomes nem meses).
 const cEmpenho = c?.empenho ? c : null;
@@ -63,7 +70,7 @@ const avisoCargo = porCargo.length
 type Linha = [string, string, number, number | null, boolean];
 const pessoas: Linha[] = [
   ...(pFolha?.pessoas ?? []).map((x): Linha => [x[0], x[1], x[2], x[3], !!pFolha?.liquido]),
-  ...(cFolha?.pessoas ?? []).map((x): Linha => [x[0], x[1], x[2], x[3], !!cFolha?.liquido]),
+  ...(cFolha?.pessoas ?? []).filter((x) => !pFolha || (!["p", "pa", "v"].includes(x[1]) && !repete(x))).map((x): Linha => [x[0], x[1], x[2], x[3], !!cFolha?.liquido]),
 ];
 const mesmoMes = !pFolha || !cFolha || pFolha.ate === cFolha.ate;
 const comLista = pessoas.length > 0;
@@ -84,10 +91,12 @@ const cmpC = c && !c.liquido ? comparar(cidade, "vereador", c.vereador) : null;
 // O porquê do líquido, em palavras.
 const soLiq = [p?.liquido ? "Prefeitura" : null, c?.liquido ? "Câmara" : null].filter(Boolean) as string[];
 const notaLiquido = algumLiquido
-  ? `O portal ${soLiq.length > 1 ? "da Prefeitura e o da Câmara" : `da ${soLiq[0]}`} de ${nome} só ${soLiq.length > 1 ? "publicam" : "publica"} o salário líquido, o que sobra depois dos descontos. Por isso ${p?.liquido && c?.liquido ? "os valores aqui são" : c?.liquido ? "o valor dos vereadores aqui é" : `o valor ${doPrefeito} aqui é`} o líquido, menor que o bruto, e fica fora da comparação com as cidades parecidas.`
+  ? `O portal ${soLiq.length > 1 ? "da Prefeitura e o da Câmara" : `da ${soLiq[0]}`} ${deCidade(nome)} só ${soLiq.length > 1 ? "publicam" : "publica"} o salário líquido, o que sobra depois dos descontos. Por isso ${p?.liquido && c?.liquido ? "os valores aqui são" : c?.liquido ? "o valor dos vereadores aqui é" : `o valor ${doPrefeito} aqui é`} o líquido, menor que o bruto, e fica fora da comparação com as cidades parecidas.`
   : "";
 const largura = (v: number, k: Comparacao) => `${Math.min(100, (100 * v) / (2 * k.mediana)).toFixed(1)}%`;
-const posicao = (k: Comparacao) => (k.menor <= k.n / 2 ? `${k.menor}º menor` : k.maior === 1 ? "o maior" : `${k.maior}º maior`);
+const ordinal = (n: number) => (n === 1 ? "" : `${nf0.format(n)}º `);
+const posicao = (k: Comparacao) => (k.menor <= k.n / 2 ? `${ordinal(k.menor)}menor` : `${ordinal(k.maior)}maior`);
+const lugar = (k: Comparacao) => (/^\d/.test(posicao(k)) ? posicao(k) : `o ${posicao(k)}`);
 
 // Mês a mês: o bruto do prefeito; R$ 0 e meses sem a linha dele à parte; os meses bem acima do típico, explicados.
 const serie = p && doc ? doc.meses.map((m, i) => ({ m, v: p.serie[i] })) : [];
@@ -111,7 +120,13 @@ const rank = rankK && rankK.n <= 60
 // Embaixo do nome: o cargo (menos "Vereador", que o título já diz) e o líquido.
 const detalhe = (x: (typeof pessoas)[number]) =>
   [x[1] !== "ve" && x[1] !== "va" ? ROTULOS[x[1]] : null, x[4] ? "salário líquido" : x[3] !== null ? `líquido ${r0(x[3])}` : null].filter(Boolean).join(" · ");
-const tituloCartaoLista = pFolha && cFolha ? `Os ${pessoas.length} eleitos` : cFolha ? `Os ${pessoas.length} vereadores` : prefeita ? "A prefeita e o vice" : p?.vice ? "O prefeito e o vice" : "O prefeito";
+const semVereadores = "a folha do último mês não traz o nome dos vereadores";
+// O último mês dos vereadores bem acima do mês comum (13º, férias): a lista não bate com o "cada vereador recebe" de cima.
+const naLista = cFolha ? cFolha.pessoas.filter((x) => x[1] === "ve" || x[1] === "va") : [];
+const mesMaior = !!cFolha && naLista.length > 0 && naLista.every((x) => x[2] > 1.01 * cFolha.vereador);
+const nLista = quantos(pessoas), so1 = nLista === 1;
+// A folha da Câmara às vezes traz também o prefeito e o vice.
+const tituloCartaoLista = cFolha && (pFolha || pessoas.some((x) => ["p", "pa", "v"].includes(x[1]))) ? (so1 ? "O eleito" : `Os ${nLista} eleitos`) : cFolha ? (so1 ? "O vereador" : `Os ${nLista} vereadores`) : prefeita ? "A prefeita e o vice" : p?.vice ? "O prefeito e o vice" : "O prefeito";
 const fonteEmpenho = cEmpenho
   ? `que não publica a folha dos vereadores: o subsídio sai dos empenhos que ela publica (${cEmpenho.como ?? "a despesa com o subsídio"}), vistos em ${data(cEmpenho.empenho!)}. Não há a lista de nomes nem o valor de cada mês.`
   : "";
@@ -123,26 +138,26 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
   <section class="cc">
     {c ? (
       <p class="cc-resp">
-        Cada vereador recebe <strong>{r0(c.vereador)} {tipoC}s por mês</strong>{cmpC ? <>: o {posicao(cmpC)} salário entre as {cmpC.n} Câmaras das cidades parecidas.</> : "."}
-        {p && <> {Oprefeito} recebe <strong>{r0(p.prefeito)}{!p.liquido !== !c.liquido && ` ${tipoP}s`}</strong>{cmpP && <>, o {posicao(cmpP)} entre {cmpP.n} cidades parecidas</>}.</>}
+        Cada vereador recebe <strong>{r0(c.vereador)} {tipoC}s por mês</strong>{cmpC ? <>: o {posicao(cmpC)} salário entre as {nf0.format(cmpC.n)} Câmaras das cidades parecidas.</> : "."}
+        {p && <> {Oprefeito} recebe <strong>{r0(p.prefeito)}{!p.liquido !== !c.liquido && ` ${tipoP}s`}</strong>{cmpP && <>, o {posicao(cmpP)} entre {nf0.format(cmpP.n)} cidades parecidas</>}.</>}
         {cEmpenho && <> A Câmara não publica a folha dos vereadores: o valor vem dos empenhos dela.</>}
         {avisoCargo && <> {avisoCargo}</>}
       </p>
     ) : p ? (
       <p class="cc-resp">
-        {Oprefeito} recebe <strong>{r0(p.prefeito)} {tipoP}s por mês</strong>{cmpP ? <>: o {posicao(cmpP)} salário de prefeito entre {cmpP.n} cidades parecidas.</> : "."}
+        {Oprefeito} recebe <strong>{r0(p.prefeito)} {tipoP}s por mês</strong>{cmpP ? <>: o {posicao(cmpP)} salário de prefeito entre {nf0.format(cmpP.n)} cidades parecidas.</> : "."}
         {" "}O salário dos vereadores ainda não conseguimos coletar.
         {avisoCargo && <> {avisoCargo}</>}
       </p>
     ) : (
-      <p class="cc-resp">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}.</p>
+      <p class="cc-resp">Ainda não conseguimos coletar o salário do prefeito e dos vereadores {deCidade(nome)}.</p>
     )}
     {(p || c) && (
       <table class="cc-qd">
         <thead><tr><th scope="col">{algumLiquido ? "Salário por mês" : "Salário bruto por mês"}</th><th scope="col">Aqui</th><th scope="col">Parecidas</th></tr></thead>
         <tbody>
           <tr>
-            <th scope="row">Cada vereador<small>{c ? <>{c.liquido && "líquido · "}{c.vereadores} {c.vereadores === 1 ? "vereador" : "vereadores"}{c.presidente ? ` · presidente ${r0(c.presidente)}` : c.maior ? ` · alguns até ${r0(c.maior)}` : ""}</> : "folha ainda não coletada"}</small></th>
+            <th scope="row">Cada vereador<small>{c ? <>{c.liquido && "líquido · "}{c.vereadores === 0 ? semVereadores : `${c.vereadores} ${c.vereadores === 1 ? "vereador" : "vereadores"}`}{c.presidente ? ` · presidente ${r0(c.presidente)}` : c.maior ? ` · alguns até ${r0(c.maior)}` : ""}</> : "folha ainda não coletada"}</small></th>
             {c ? <td class="aq">{r0(c.vereador)}</td> : <td class="aq sem">sem dado</td>}
             <td>{cmpC ? r0(cmpC.mediana) : "—"}</td>
           </tr>
@@ -164,10 +179,10 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
     {rank && (
       <div>
         <p class="cc-cols-t">{rank.titulo}</p>
-        <div class="cc-rank" style={`--n:${rank.k.n}`} role="img" aria-label={`${nome}: ${posicao(rank.k)} de ${rank.k.n}`}>
+        <div class="cc-rank" style={`--n:${rank.k.n}`} role="img" aria-label={`${nome}: ${lugar(rank.k)} de ${rank.k.n}`}>
           {Array.from({ length: rank.k.n }, (_, i) => <i class={i === rank.k.menor - 1 ? "aqui" : undefined}></i>)}
         </div>
-        <div class="cc-rank-rot"><span>menor</span><span><strong>{nome}: {posicao(rank.k)}</strong></span><span>maior</span></div>
+        <div class="cc-rank-rot"><span>menor</span><span><strong>{nome}: {lugar(rank.k)}</strong></span><span>maior</span></div>
       </div>
     )}
     {p && temSerie && (
@@ -192,6 +207,7 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
           Salário {algumLiquido ? "" : "bruto "}{mesmoMes ? <>de {mesExtenso((pFolha ?? cFolha)!.ate)}</> : <>do último mês publicado (Prefeitura: {mesExtenso(pFolha!.ate)} · Câmara: {mesExtenso(cFolha!.ate)})</>},
           {" "}{doCadastro.length ? `${orgaos.length ? `pela folha da ${orgaos[0].nome} e ` : ""}pelo cadastro de pessoal da ${doCadastro.map((x) => x.nome).join(" e da ")}` : pFolha && cFolha ? "pelas folhas da Prefeitura e da Câmara" : cFolha ? "pela folha da Câmara" : "pela folha da Prefeitura"}.
         </p>
+        {mesMaior && <p class="cc-mi">Em {mesExtenso(cFolha!.ate)}, o valor dos vereadores foi maior que o de um mês comum, que é {r0(cFolha!.vereador)}. O portal pode ter somado no mês o 13º, as férias ou atrasados, ou houve reajuste.</p>}
         <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="6">
           {pessoas.map((x) => (
             <li>
@@ -206,10 +222,10 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
       <p class="menor">
         O bruto é o salário antes dos descontos; o líquido muda de pessoa para pessoa (imposto de renda, previdência, consignado).
         {algumLiquido && <> {notaLiquido}</>}
-        <strong> Os dados mostram</strong> só o salário mensal de quem foi eleito: verba de gabinete, diárias e assessores ficam de fora.
-        {todos.length > 0 && <>O valor de cada cargo é o de um mês comum (a mediana dos meses), para o 13º e as férias não contarem como salário.</>}
+        {" "}<strong>Os dados mostram</strong> só o salário mensal de quem foi eleito: verba de gabinete, diárias e assessores ficam de fora.
+        {todos.length > 0 && <> O valor de cada cargo é o de um mês comum (a mediana dos meses), para o 13º e as férias não contarem como salário.</>}
         {(cmpP || cmpC) && <> A coluna "Parecidas" é a mediana das cidades {faixa ?? "do mesmo tamanho"} que têm a folha coletada.</>}
-        {completo && <> Os {eleitos} eleitos custaram {grande(total)} em 12 meses; {nf0.format((100 * c!.total) / total)}% disso é da Câmara.</>}
+        {completo && <> {eleitos === 1 ? "Os eleitos" : `Os ${eleitos} eleitos`} custaram {grande(total)} em 12 meses; {nf0.format((100 * c!.total) / total)}% disso é da Câmara.</>}
       </p>
     )}
     {(cmpP || cmpC) && (
@@ -222,7 +238,7 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
       <p class="fonte">
         {orgaos.length > 0 && <>Fonte: folha de pagamento {orgaos.map((x, i) => (
           <>{i > 0 && " e "}da {x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}</>
-        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}. </>}
+        ))} {deCidade(nome)}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}. </>}
         {doCadastro.map((x) => (
           <>{orgaos.length > 0 ? "Da " : "Fonte: da "}{x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}, o salário-base de cada eleito no cadastro de pessoal do portal de transparência, em {data(x.o.base!)}: o valor do cargo, sem 13º, férias nem descontos, e não a folha de um mês. </>
         ))}
@@ -248,7 +264,7 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
         {!c && <>O salário dos vereadores <strong>ainda não conseguimos coletar</strong>.</>}
       </p>
     ) : (
-      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores de {nome}.</p>
+      <p class="resposta">Ainda não conseguimos coletar o salário do prefeito e dos vereadores {deCidade(nome)}.</p>
     )}
 
     {(p || c) && (
@@ -274,14 +290,14 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
           <div class="cartao sem">
             <span class="rot">Prefeito e vice</span>
             <strong>Sem dado</strong>
-            <span>Ainda não conseguimos coletar a folha da Prefeitura de {nome}.</span>
+            <span>Ainda não conseguimos coletar a folha da Prefeitura {deCidade(nome)}.</span>
           </div>
         )}
         {c ? (
           <div class="cartao">
             <span class="rot">Cada vereador</span>
             <strong>{r0(c.vereador)}</strong>
-            <span>por mês, {tipoC} · {c.vereadores} {c.vereadores === 1 ? "vereador" : "vereadores"}</span>
+            <span>por mês, {tipoC} · {c.vereadores === 0 ? semVereadores : `${c.vereadores} ${c.vereadores === 1 ? "vereador" : "vereadores"}`}</span>
             {c.presidente ? <span class="quem">Presidente da Câmara: {r0(c.presidente)}</span>
               : c.maior ? <span class="quem">Alguns recebem mais: até {r0(c.maior)}</span> : null}
           </div>
@@ -289,12 +305,12 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
           <div class="cartao sem">
             <span class="rot">Vereadores</span>
             <strong>Sem dado</strong>
-            <span>Ainda não conseguimos coletar a folha da Câmara de {nome}.</span>
+            <span>Ainda não conseguimos coletar a folha da Câmara {deCidade(nome)}.</span>
           </div>
         )}
         {completo && (
           <div class="cartao total">
-            <span class="rot">Os {eleitos} eleitos, em 12 meses</span>
+            <span class="rot">{eleitos === 1 ? "Os eleitos" : `Os ${eleitos} eleitos`}, em 12 meses</span>
             <strong>{grande(total)}</strong>
             <span>{r2(total / cidade.pop)} por morador por ano · {nf0.format((100 * c!.total) / total)}% disso é da Câmara</span>
           </div>
@@ -334,7 +350,7 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
                 <span class="cmp-rot">{prefeita ? "Prefeita" : "Prefeito"}</span>
                 <div class="trilho"><span class="barra" style={`width:${largura(p!.prefeito, cmpP)}`} /><i class="meio" /></div>
                 <div class="cmp-leg"><span>{nome}: {r0(p!.prefeito)}</span><span>metade ganha mais de {r0(cmpP.mediana)}</span></div>
-                <p>É o <strong>{posicao(cmpP)}</strong> salário de prefeito entre {cmpP.n} cidades.</p>
+                <p>É o <strong>{posicao(cmpP)}</strong> salário de prefeito entre {nf0.format(cmpP.n)} cidades.</p>
               </div>
             )}
             {cmpC && (
@@ -342,7 +358,7 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
                 <span class="cmp-rot">Vereador</span>
                 <div class="trilho"><span class="barra" style={`width:${largura(c!.vereador, cmpC)}`} /><i class="meio" /></div>
                 <div class="cmp-leg"><span>{nome}: {r0(c!.vereador)}</span><span>metade ganha mais de {r0(cmpC.mediana)}</span></div>
-                <p>É o <strong>{posicao(cmpC)}</strong> salário de vereador entre {cmpC.n} Câmaras.</p>
+                <p>É o <strong>{posicao(cmpC)}</strong> salário de vereador entre {nf0.format(cmpC.n)} Câmaras.</p>
               </div>
             )}
             <p class="menor">
@@ -390,7 +406,7 @@ const fonteCargo = (x: (typeof porCargo)[number]) =>
       <p class="fonte">
         {orgaos.length > 0 && <>Fonte: folha de pagamento {orgaos.map((x, i) => (
           <>{i > 0 && " e "}da {x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}</>
-        ))} de {nome}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}. </>}
+        ))} {deCidade(nome)}, no portal de transparência, de {mesExtenso(de)} a {mesExtenso(ate!)}; coletada em {data(coleta!)}. </>}
         {doCadastro.map((x) => (
           <>{orgaos.length > 0 ? "Da " : "Fonte: da "}{x.o.link ? <a href={x.o.link} target="_blank" rel="noopener">{x.nome}</a> : x.nome}, o salário-base de cada eleito no cadastro de pessoal do portal de transparência, em {data(x.o.base!)}: o valor do cargo, sem 13º, férias nem descontos, e não a folha de um mês. </>
         ))}

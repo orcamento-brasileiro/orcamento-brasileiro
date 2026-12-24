@@ -14,7 +14,7 @@ import pytest
 from orcamento_pipeline import (contratos, espelho, estado_pb, explorador_contratos, explorador_emendas, obras_tcesp, pagamentos_mg,
                                 pagamentos_qlik, pagamentos_saida)
 from orcamento_pipeline import pagamentos as pb
-from orcamento_pipeline.cpf import conferir_json, conferir_parquet, limpar_zip, tem_cpf, texto_sem_cpf
+from orcamento_pipeline.cpf import conferir_json, conferir_parquet, limpar_zip, nome_sem_cpf, tem_cpf, texto_sem_cpf
 
 CPF = "12345678909"
 CRAS = "35123456789"   # 11 dígitos que não fecham a conta
@@ -33,10 +33,51 @@ REFERENCIA = Path(__file__).parents[1] / "referencia"
     ("EMPRESA LTDA 12.345.678/0001-95", "EMPRESA LTDA 12.345.678/0001-95"),
     ("no valor de R$ 123.456.789,09", "no valor de R$ 123.456.789,09"),   # dinheiro, mesmo quando a conta fecha
     ("Código 11111111111", "Código 11111111111"),
+    # Depois da palavra CPF, sai também o cortado e o digitado errado; sem ela, com sinais e espaços no meio, só o que confere.
+    ("Fulano de Tal cpf 123.456.789 - 00", "Fulano de Tal"),
+    ("Fulano de Tal cpf nº 123 456 789,00", "Fulano de Tal"),
+    ("Fulano de Tal CPF 123456789", "Fulano de Tal"),
+    ("Fulano de Tal CPF 123.456.7890 12", "Fulano de Tal"),
+    ("Fulano de Tal 123 - 456 - 789 - 09", "Fulano de Tal"),
+    ("CPF/CNPJ 12.345.678/0001-95", "CPF/CNPJ 12.345.678/0001-95"),
+    ("Processo SEI 1234567.123.456.789-09", "Processo SEI 1234567.123.456.789-09"),
+    # Depois de outro número com barra ou traço, ainda é um CPF.
+    ("Fulano de Tal, matrícula 12-3/123.456.789-09", "Fulano de Tal, matrícula 12-3/"),
+    (f"Fulano de Tal, RG 1234567-{CPF}", "Fulano de Tal, RG 1234567"),
+    ("Fulano de Tal 123-456-789-09", "Fulano de Tal"),
+    ("Fulano de Tal 123. 456.789 – 09", "Fulano de Tal"),
+    ("Fulano de Tal 123456789 - 09", "Fulano de Tal"),
+    # Dois números diferentes, um ao lado do outro, cujos dígitos juntos fecham a conta.
+    ("Contrato 123456. 78909 pano de chão", "Contrato 123456. 78909 pano de chão"),
+    ("Protocolo 123456(78909,00)", "Protocolo 123456(78909,00)"),
+    ("Itens 123456, 78909 e 5", "Itens 123456, 78909 e 5"),
+    ("Memorando 123 (45678909)/TAL", "Memorando 123 (45678909)/TAL"),
+    # O CPF que se compra: o número que vem depois é de um papel, e não de alguém.
+    ("Certificado digital e-CPF, pregão 90001/2026", "Certificado digital e-CPF, pregão 90001/2026"),
+    ("Certificado digital A3 E-CPF. PROCESSO 12345.123456/2026-12", "Certificado digital A3 E-CPF. PROCESSO 12345.123456/2026-12"),
+    ("Certificado e-CPF, convênio nº 123456789", "Certificado e-CPF, convênio nº 123456789"),
+    ("Certificado e-CPF 123456/2026", "Certificado e-CPF 123456/2026"),
+    ("Certificado e-CPF para Fulano de Tal, CPF 123.456.789-00", "Certificado e-CPF para Fulano de Tal"),
+    ("Inscrito no CPF sob o nº 12.345.678-90, no centro", "Inscrito no CPF sob o nº , no centro"),
+    # Sem o primeiro número, o segundo fica perto da palavra.
+    ("CPF sob o nº 1234567890 e 9876543210, no centro", "CPF sob o nº  e , no centro"),
 ])
 def test_tira_o_cpf_e_deixa_os_outros_numeros(texto, fica):
     assert texto_sem_cpf(texto) == fica
     assert not tem_cpf(fica)
+
+
+@pytest.mark.parametrize("nome, fica", [
+    ("FULANO DE TAL 123456789", "FULANO DE TAL"),
+    ("FULANO DE TAL - 1234567890", "FULANO DE TAL"),
+    ("123.456.789 FULANO DE TAL", "FULANO DE TAL"),
+    ("FULANO DE TAL (123456789-0", "FULANO DE TAL"),
+    ("COMERCIO DE TAL PIX TEL 912345678", "COMERCIO DE TAL"),
+    ("12.345.678 FULANO DE TAL", "12.345.678 FULANO DE TAL"),   # a raiz do CNPJ do microempreendedor
+    ("EMPRESA LTDA 12.345.678/0001-95", "EMPRESA LTDA 12.345.678/0001-95"),
+])
+def test_no_nome_sai_tambem_o_cpf_cortado(nome, fica):
+    assert nome_sem_cpf(nome) == fica
 
 
 def test_objeto_cortado_nao_vira_cpf():

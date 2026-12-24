@@ -133,6 +133,14 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     <meta property="og:image:alt" content="Orçamento Brasileiro: de onde vem e para onde vai o dinheiro público" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/icones/iphone-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Orçamento" />
+    <meta name="theme-color" content="#f7f4ec" />
+    <script is:inline>
+      // Aberto pelo ícone na tela do celular: sem internet, mostra o nosso aviso (public/sw.js). Quem só visita o site não recebe nada disso.
+      if (navigator.serviceWorker && (navigator.standalone || matchMedia("(display-mode: standalone)").matches)) navigator.serviceWorker.register("/sw.js");
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -1,0 +1,103 @@
+import XCTest
+
+/// Usa o aplicativo como uma pessoa usaria, num simulador, com o site que está no ar. Cada tela fica guardada em imagem no resultado do teste.
+final class TestesDeTela: XCTestCase {
+    private let app = XCUIApplication()
+    private var pagina: XCUIElement { app.webViews.firstMatch }
+
+    override func setUp() { continueAfterFailure = false }
+
+    private func foto(_ nome: String) {
+        let f = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        f.name = nome
+        f.lifetime = .keepAlways
+        add(f)
+    }
+
+    /// Espera aparecer um texto que começa assim, em qualquer parte da página.
+    @discardableResult
+    private func ver(_ texto: String, espera: TimeInterval = 20, linha: UInt = #line) -> XCUIElement {
+        let e = pagina.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", texto)).firstMatch
+        XCTAssertTrue(e.waitForExistence(timeout: espera), "não apareceu: \(texto)", line: linha)
+        return e
+    }
+
+    private func aba(_ nome: String) { app.tabBars.buttons[nome].tap() }
+
+    func testPrimeiraVezEAviso() {
+        app.launch()
+        ver("Dinheiro público é de todos.")
+        XCTAssertFalse(app.tabBars.firstMatch.isHittable, "a barra não aparece nas boas-vindas")
+        foto("01-boas-vindas")
+        pagina.buttons["Começar"].tap()
+
+        ver("Qual é a sua cidade?")
+        let campo = pagina.descendants(matching: .any).matching(NSPredicate(format: "elementType IN {%d, %d}", XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.textField.rawValue)).firstMatch
+        campo.tap()
+        campo.typeText("Uberlândia")
+        let cidade = pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Uberlândia'")).firstMatch
+        XCTAssertTrue(cidade.waitForExistence(timeout: 10))
+        foto("02-cidade")
+        cidade.tap()
+
+        ver("Quer receber avisos de Uberlândia?")
+        foto("03-avisos")
+        pagina.buttons["Ligar os avisos"].tap()
+        let aparelho = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let permissao = aparelho.alerts.firstMatch
+        XCTAssertTrue(permissao.waitForExistence(timeout: 15), "o iPhone não perguntou se pode avisar")
+        foto("04-permissao")
+        permissao.buttons.element(boundBy: 1).tap()   // Não Permitir | Permitir
+        ver("Uberlândia")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
+        foto("05-para-voce")
+
+        // O aviso, com os dados de verdade: a versão de teste esquece o último mês visto, e ele volta como novidade.
+        sleep(8)   // a primeira conferida, que só marca o ponto de partida
+        app.terminate()
+        app.launchArguments = ["-testar-aviso"]
+        app.launch()
+        let aviso = aparelho.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Uberlândia' AND label CONTAINS 'emenda'")).firstMatch
+        XCTAssertTrue(aviso.waitForExistence(timeout: 40), "o aviso não apareceu")
+        foto("06-aviso")
+        aviso.tap()
+        ver("Assuntos", espera: 30)   // a página da cidade, no site
+        XCTAssertTrue(app.tabBars.buttons["Cidade"].isSelected)
+        sleep(2)
+        foto("07-toque-no-aviso")
+    }
+
+    func testSite() {
+        app.launch()
+        if pagina.buttons["Começar"].waitForExistence(timeout: 10) {
+            pagina.buttons["Começar"].tap()
+            ver("Começar pelo Brasil inteiro").tap()
+        }
+        ver("Governo federal")
+        foto("10-para-voce-brasil")
+
+        ver("Página inicial do site").tap()
+        ver("O governo federal", espera: 30)
+        foto("11-site")
+        aba("Menu")
+        ver("Governo federal")
+        foto("12-menu")
+        aba("Menu")
+
+        aba("Enviar")
+        let janela = app.otherElements["ActivityListView"]
+        XCTAssertTrue(janela.waitForExistence(timeout: 15), "a janela de enviar não abriu")
+        foto("13-enviar")
+        app.swipeDown(velocity: .fast)
+        if janela.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap() }
+
+        aba("Início")
+        ver("Governo federal")
+        foto("14-de-volta")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        foto("15-deitado")
+        XCUIDevice.shared.orientation = .portrait
+    }
+}

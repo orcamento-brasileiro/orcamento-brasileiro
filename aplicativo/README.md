@@ -71,6 +71,8 @@ npm run iphone
 
 Depois, abrir `ios/Orcamento.xcodeproj` no Xcode. Para ver o site que está no computador, monte com `VITE_SITE=http://localhost:4321 npm run iphone` e mude `SITE` para o mesmo endereço nos ajustes do projeto.
 
+Em cada PR, o GitHub monta os dois, usa o do iPhone num simulador e guarda as imagens das telas (.github/workflows/aplicativo.yml).
+
 Os testes da regra do aviso rodam no computador, sem simulador:
 
 ```bash

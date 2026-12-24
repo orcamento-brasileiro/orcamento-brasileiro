@@ -29,6 +29,9 @@ final class Janela: UIResponder, UIWindowSceneDelegate {
         w.rootViewController = Janela.tela
         w.makeKeyAndVisible()
         window = w
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-testar-aviso") { Task { await Conferir.testarAviso() } }
+        #endif
     }
 
     func sceneDidBecomeActive(_ s: UIScene) { Task { await Conferir.seFazUmDia() } }

@@ -62,6 +62,19 @@ enum Conferir {
         guardado.set(Date(), forKey: "avisou")
     }
 
+    #if DEBUG
+    /// Só na versão de teste: esquece o último mês já visto e confere na hora, para o aviso dele aparecer com os dados de verdade.
+    static func testarAviso() async {
+        guard let dados = guardado.data(forKey: "visto"), var visto = try? JSONSerialization.jsonObject(with: dados) as? Novidade.Doc,
+              var meses = visto["meses"] as? Novidade.Doc, let ultimo = meses.keys.max() else { return }
+        meses[ultimo] = nil
+        visto["meses"] = meses
+        guardado.set(try? JSONSerialization.data(withJSONObject: visto), forKey: "visto")
+        guardado.removeObject(forKey: "avisou")
+        await conferir()
+    }
+    #endif
+
     static func deixa() async -> Bool {
         let s = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         return s == .authorized || s == .provisional

@@ -77,8 +77,8 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
       </div>
     )}
     <p class="menor">
-      Empresas e órgãos {de} fecharam esses contratos de empréstimo com o BNDES.{" "}
-      {todosPorBanco ? <>Todos passaram por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>Todos foram direto com o BNDES</>}
+      {d.contratos === 1 ? <>Uma empresa, uma pessoa ou um órgão público {de} fechou esse contrato de empréstimo com o BNDES.</> : <>Empresas e órgãos {de} fecharam esses contratos de empréstimo com o BNDES.</>}{" "}
+      {todosPorBanco ? <>{d.contratos === 1 ? "Passou" : "Todos passaram"} por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>{d.contratos === 1 ? "Foi" : "Todos foram"} direto com o BNDES</>}
       {d.maquinas >= d.total * 0.3 ? <>, e {pct(d.maquinas / d.total)} do dinheiro foi para comprar máquinas, ônibus e caminhões.</> : "."}
       {" "}Não é dinheiro dado: volta com juros{doacao > 0 && <>, menos {moedaCurta(doacao)} de doação</>}.
     </p>
@@ -101,7 +101,7 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
         {abaixo > 0 && <> <strong>{moedaExtenso(abaixo)}</strong> {abaixo >= 2e6 ? "foram" : "foi"} com juro abaixo do de mercado.</>}
       </p>
       <p>
-        {todosPorBanco ? <>Todos passaram por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>Todos foram direto com o BNDES</>}
+        {todosPorBanco ? <>{d.contratos === 1 ? "Passou" : "Todos passaram"} por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>{d.contratos === 1 ? "Foi" : "Todos foram"} direto com o BNDES</>}
         {d.maquinas >= d.total * 0.3 ? <>, e {pct(d.maquinas / d.total)} do dinheiro foi para comprar máquinas, ônibus e caminhões.</> : "."}
         {" "}Não é dinheiro dado: volta com juros{doacao > 0 && <>, menos {moedaCurta(doacao)} de doação</>}.
       </p>

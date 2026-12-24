@@ -10,7 +10,8 @@ import { inssDe } from "./contas";
 import { moedaCurta, moedaExtenso, nomeDoCadastro } from "./formato";
 import { gastoFederalEm } from "./gasto-federal";
 import { homicidiosDe, idebDe, mortalidadeDe, saneamentoDe } from "./indicadores";
-import { gestaoDe, docGestao } from "./indice-gestao";
+import { gestaoDe, docGestao, semSentido } from "./indice-gestao";
+import { naFronteira } from "./indice-ficha";
 import { indicadoresDaCidade } from "./indice-parecidas";
 import { mesAno, obrasNaCidade } from "./obras-paradas";
 import { deCada100, pagamentosDe } from "./pagamentos";
@@ -147,7 +148,7 @@ export async function cidadeSimples(c: Cidade): Promise<CidadeSimples> {
   ]);
   // ---- Tem trabalho e renda?
   const trabalho = com([
-    ibdm("emprego_formal_pct", pct(true), { nome: "Empregos com carteira", sub: `para cada 100 adultos${x?.det.arranjo ? ", contando as cidades vizinhas" : ""}`, curto: "emprego com carteira", bom: "mais empregos com carteira", ruim: "menos empregos com carteira" }),
+    ibdm("emprego_formal_pct", pct(true), { nome: "Empregos com carteira", sub: `para cada 100 adultos${!x?.det.arranjo ? "" : naFronteira(x.det.arranjo) === null ? ", contando as cidades vizinhas" : ", no lado brasileiro da fronteira"}`, curto: "emprego com carteira", bom: "mais empregos com carteira", ruim: "menos empregos com carteira" }),
     ibdm("pobreza_pct", pct(false), { nome: "Moradores que vivem com pouco", sub: "de cada 100, no Cadastro Único", curto: "moradores vivendo com pouco", bom: "menos moradores vivendo com pouco", ruim: "mais moradores vivendo com pouco" }),
     ibdm("trajeto_longo_pct", pct(false), { nome: "Levam mais de 1 hora até o trabalho", sub: "de cada 100 trabalhadores", curto: "tempo até o trabalho", bom: "menos gente que demora para chegar ao trabalho", ruim: "mais gente que demora para chegar ao trabalho" }),
   ]);
@@ -191,7 +192,7 @@ function leiManda(c: Cidade): Item[] | null {
   const itens: Item[] = [];
   const minimo = (v: number | null, limite: number, area: string) => {
     if (v === null) { itens.push({ nome: `Mínimo em ${area}`, sub: `a lei manda pelo menos ${limite}% dos impostos`, valor: "Não declarou" }); return; }
-    if (v < 0) { itens.push({ nome: `Mínimo em ${area}`, sub: "o número que ela declarou não faz sentido", valor: "Sem resposta" }); return; }
+    if (semSentido(v)) { itens.push({ nome: `Mínimo em ${area}`, sub: "o número que ela declarou não faz sentido", valor: "Sem resposta" }); return; }
     const ok = v >= limite;
     itens.push({ nome: `Mínimo em ${area}`, sub: `${rs(v, limite)} de cada R$ 100 dos impostos; a lei manda pelo menos R$ ${limite}`, valor: ok ? "Cumpriu" : "Não cumpriu" });
   };

@@ -137,14 +137,14 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
   <section class="cc">
     <p class="cc-resp">
       {u.unidades.length > 0 && <><strong>{nf0.format(u.unidades.length)} {u.unidades.length === 1 ? "unidade de saúde" : "unidades de saúde"}</strong> da prefeitura.{u.hospitais.length > 0 && " "}</>}
-      {u.hospitais.length > 0 && <>Em {u.ano}, {u.hospitais.length === 1 ? "o hospital da cidade fez" : `os ${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
+      {u.hospitais.length > 0 && <>Em {u.ano}, {u.hospitais.length === 1 ? "um hospital da cidade fez" : `${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
       <strong>{nf0.format(internacoes)} {internacoes === 1 ? "internação" : "internações"}</strong> pelo SUS.</>}
     </p>
     <div class="cc-big">
       {u.unidades.length > 0 && (
         <div><span>Unidades da prefeitura</span><strong>{nf0.format(u.unidades.length)}</strong><small>{tiposCurtos}</small></div>
       )}
-      <div><span>Hospitais na cidade</span><strong>{nf0.format(u.hospitais.length)}</strong><small>que atendem pelo SUS</small></div>
+      <div><span>Hospitais com internação</span><strong>{nf0.format(u.hospitais.length)}</strong><small>pelo SUS, em {u.ano}</small></div>
       {u.hospitais.length > 0 && (
         <div><span>Internações, {u.ano}</span><strong>{nf0.format(internacoes)}</strong><small>pelo SUS</small></div>
       )}
@@ -233,7 +233,7 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
         {amb.v > 0 && registros > 0 && <>No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
         {([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])
           .filter(([n]) => n > 0).map(([n, um, varios]) => contagem(n, um, varios)).reduce((s, t, i, l) => s + (i === 0 ? "" : i === l.length - 1 ? " e " : ", ") + t, "")},
-        pelos quais o SUS pagou {moedaExtenso(amb.v)} pela tabela. </>}
+        {registros === 1 ? " pelo qual" : " pelos quais"} o SUS pagou {moedaExtenso(amb.v)} pela tabela. </>}
         {u.hospitais.length > 0 && <>Pelas {nf0.format(internacoes)} internações de {u.ano}, o SUS pagou {moedaExtenso(valor)} pela tabela aos hospitais da cidade. Entram também os hospitais do estado e os sem fins lucrativos, como as Santas Casas, que atendem gente de toda a região.</>}
       </p>
     )}
@@ -323,12 +323,12 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
           No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
           <strong>{([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])
             .filter(([n]) => n > 0).map(([n, um, varios]) => contagem(n, um, varios)).reduce((s, t, i, l) => s + (i === 0 ? "" : i === l.length - 1 ? " e " : ", ") + t, "")}</strong>,
-          pelos quais o SUS pagou {moedaExtenso(amb.v)} pela tabela.
+          {registros === 1 ? " pelo qual" : " pelos quais"} o SUS pagou {moedaExtenso(amb.v)} pela tabela.
         </p>
       )}
       {u.hospitais.length > 0 && (
         <p>
-          Em {u.ano}, {u.hospitais.length === 1 ? "o hospital da cidade fez" : `os ${nf0.format(u.hospitais.length)} hospitais da cidade que atendem pelo SUS fizeram`}{" "}
+          Em {u.ano}, {u.hospitais.length === 1 ? "um hospital da cidade fez" : `${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
           <strong>{nf0.format(internacoes)} internações pelo SUS</strong>, pelas quais o SUS pagou {moedaExtenso(valor)} pela tabela.
           Entram também os hospitais do estado e os sem fins lucrativos, como as Santas Casas, que atendem gente de toda a região.
         </p>

@@ -92,7 +92,7 @@ const MOSTRA = 6;
     {rs && rs.informa && (
       <p class="cc-mi">
         Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} {rs.itens === 1 ? "item" : "itens"}.
-        {rs.um === 0 ? " Todos tiveram mais de uma empresa disputando." : <> Em <strong>{nf0.format(rs.um)} ({pct0(rs.um / rs.itens)})</strong>, só uma empresa fez proposta.</>}
+        {rs.um === 0 ? (rs.itens === 1 ? " Mais de uma empresa disputou." : " Todos tiveram mais de uma empresa disputando.") : <> Em <strong>{nf0.format(rs.um)} ({pct0(rs.um / rs.itens)})</strong>, só uma empresa fez proposta.</>}
       </p>
     )}
     {rs && !rs.informa && <p class="cc-mi">A prefeitura informa ao Tribunal de Contas só a proposta de quem ganhou: não dá para saber quantas empresas disputaram {rs.pregoes === 1 ? "o pregão" : `os ${rs.pregoes} pregões`} de remédio de {rs.ano}.</p>}
@@ -200,7 +200,7 @@ const MOSTRA = 6;
               <p>
                 Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} {rs.itens === 1 ? "item" : "itens"}.
                 {rs.um === 0
-                  ? " Todos os itens tiveram mais de uma empresa disputando."
+                  ? (rs.itens === 1 ? " Mais de uma empresa disputou." : " Todos os itens tiveram mais de uma empresa disputando.")
                   : <> Em <strong>{nf0.format(rs.um)} {rs.um === 1 ? "item" : "itens"} ({pct0(rs.um / rs.itens)})</strong>, só uma empresa fez proposta.</>}
                 {rs.n_so_um > 0 && <> {rs.n_so_um === 1 ? "Em um pregão" : `Em ${rs.n_so_um} pregões`}, todos os itens tiveram uma proposta só:</>}
               </p>

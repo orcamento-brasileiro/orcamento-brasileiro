@@ -43,12 +43,15 @@ const nomeVice = p?.pessoas.find((x) => x[1] === "v")?.[0] ?? null;
 
 // Alguns portais juntam as duas folhas: quem já está na da prefeitura voltaria a aparecer, e a contar no total, na da Câmara.
 const semAcento = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const naPrefeitura = new Set((p?.pessoas ?? []).map((x) => semAcento(x[0])));
-const repete = (x: { 0: string }) => naPrefeitura.has(semAcento(x[0]));
-// O total dos 12 meses só com as duas folhas completas na janela, sem gente repetida e com os vereadores.
-const completo = !!(p && c && doc && p.meses === doc.meses.length && c.meses === doc.meses.length) && !algumLiquido && c!.vereadores > 0 && !c!.pessoas.some(repete);
+// Só é repetido com o mesmo cargo: o vereador que substituiu o prefeito por uns dias está nas duas folhas, com dois pagamentos.
+const quemCargo = (x: { 0: string; 1: string }) => `${semAcento(x[0])}|${x[1]}`;
+const naPrefeitura = new Set((p?.pessoas ?? []).map(quemCargo));
+const repete = (x: { 0: string; 1: string }) => naPrefeitura.has(quemCargo(x));
+const quantos = (xs: { 0: string }[]) => new Set(xs.map((x) => semAcento(x[0]))).size;
+// O total dos 12 meses só com as duas folhas completas na janela, sem gente repetida e com todos os vereadores (nenhuma Câmara tem menos de 9).
+const completo = !!(p && c && doc && p.meses === doc.meses.length && c.meses === doc.meses.length) && !algumLiquido && c!.vereadores >= 9 && !c!.pessoas.some(repete);
 const total = completo ? p!.total + c!.total : 0;
-const eleitos = (p?.pessoas.length ?? 0) + (c?.pessoas.length ?? 0);
+const eleitos = quantos([...(p?.pessoas ?? []), ...(c?.pessoas ?? [])]);
 
 // Câmara que não publica a folha dos vereadores: o subsídio vem dos empenhos dela (sem nomes nem meses).
 const cEmpenho = c?.empenho ? c : null;
@@ -117,12 +120,13 @@ const rank = rankK && rankK.n <= 60
 // Embaixo do nome: o cargo (menos "Vereador", que o título já diz) e o líquido.
 const detalhe = (x: (typeof pessoas)[number]) =>
   [x[1] !== "ve" && x[1] !== "va" ? ROTULOS[x[1]] : null, x[4] ? "salário líquido" : x[3] !== null ? `líquido ${r0(x[3])}` : null].filter(Boolean).join(" · ");
-const semVereadores = "a folha do último mês não trouxe os vereadores";
+const semVereadores = "a folha do último mês não traz o nome dos vereadores";
 // O último mês dos vereadores bem acima do mês comum (13º, férias): a lista não bate com o "cada vereador recebe" de cima.
 const naLista = cFolha ? cFolha.pessoas.filter((x) => x[1] === "ve" || x[1] === "va") : [];
 const mesMaior = !!cFolha && naLista.length > 0 && naLista.every((x) => x[2] > 1.01 * cFolha.vereador);
-const so1 = pessoas.length === 1;
-const tituloCartaoLista = pFolha && cFolha ? (so1 ? "O eleito" : `Os ${pessoas.length} eleitos`) : cFolha ? (so1 ? "O vereador" : `Os ${pessoas.length} vereadores`) : prefeita ? "A prefeita e o vice" : p?.vice ? "O prefeito e o vice" : "O prefeito";
+const nLista = quantos(pessoas), so1 = nLista === 1;
+// A folha da Câmara às vezes traz também o prefeito e o vice.
+const tituloCartaoLista = cFolha && (pFolha || pessoas.some((x) => ["p", "pa", "v"].includes(x[1]))) ? (so1 ? "O eleito" : `Os ${nLista} eleitos`) : cFolha ? (so1 ? "O vereador" : `Os ${nLista} vereadores`) : prefeita ? "A prefeita e o vice" : p?.vice ? "O prefeito e o vice" : "O prefeito";
 const fonteEmpenho = cEmpenho
   ? `que não publica a folha dos vereadores: o subsídio sai dos empenhos que ela publica (${cEmpenho.como ?? "a despesa com o subsídio"}), vistos em ${data(cEmpenho.empenho!)}. Não há a lista de nomes nem o valor de cada mês.`
   : "";

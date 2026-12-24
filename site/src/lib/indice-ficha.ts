@@ -88,7 +88,7 @@ export function dimensoesHtml(o: {
     const extra = dim.id === "vida_longa" && faixa?.[0] != null && faixa[1] != null
       ? `<p class="nota-fd" data-dado>Esperança de vida, faixa de 90%: ${nf1.format(faixa[0])} a ${nf1.format(faixa[1])} anos.${o.regiao ? " Vem da região imediata (veja abaixo)." : ""}</p>`
       : dim.id === "renda" && o.det?.arranjo
-        ? `<p class="nota-fd" data-dado>Emprego e salários medidos ${fronteira === null ? `no arranjo populacional ${esc(deCidade(o.det.arranjo))}` : `nas cidades brasileiras de um grupo na fronteira${fronteira && ` (${esc(fronteira)})`}`}, que trabalha junto todo dia.</p>`
+        ? `<p class="nota-fd" data-dado>Emprego e salários medidos ${fronteira === null ? `no arranjo populacional ${esc(deCidade(o.det.arranjo))}` : `no lado brasileiro de um grupo de cidades na fronteira${fronteira && ` (${esc(fronteira)})`}`}, que trabalha junto todo dia.</p>`
         : "";
     return `<details class="fd"><summary><span class="no">${esc(dim.nome)}</span>${barraHtml(o.dims[i], o.medianas[i])}<strong class="num">${notaParte(o.dims[i])}</strong></summary><ul class="ind">${linhas}</ul>${extra}</details>`;
   }).join("");

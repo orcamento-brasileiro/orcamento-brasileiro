@@ -228,7 +228,7 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
         // No arranjo, todas as cidades têm o mesmo número: a posição seria a do arranjo, não a da cidade.
         posicao: !arranjo,
         periodo: fronteira !== null ? `${janela}, no grupo` : arranjo ? `${janela}, no arranjo` : janela,
-        texto: (fronteira !== null ? `${nome} faz parte de um grupo de cidades na fronteira${fronteira && ` (${fronteira})`}, onde muita gente mora numa e trabalha na outra; por isso o emprego é medido junto nas cidades do grupo que ficam no Brasil. `
+        texto: (fronteira !== null ? `${nome} faz parte de um grupo de cidades na fronteira${fronteira && ` (${fronteira})`}, onde muita gente mora numa e trabalha na outra; aqui contam só os empregos do lado brasileiro do grupo. `
           : arranjo ? `${nome} faz parte do arranjo ${deCidade(arranjo)}, cidades vizinhas onde muita gente mora numa e trabalha na outra; por isso o emprego é medido no arranjo inteiro. ` : "") +
           brasil("emprego_formal_pct") +
           (falta("massa_salarial_hab") ? "" : ` Os salários com carteira somam ${s("massa_salarial_hab")} por morador por mês${nasPar("massa_salarial_hab")}.`),

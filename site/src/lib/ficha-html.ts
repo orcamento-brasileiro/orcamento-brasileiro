@@ -5,6 +5,7 @@
  * ficam em styles/ficha.css, sob a classe .ficha.
  */
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
+import { contaErrada, longe, muitoPouco } from "./conta-errada";
 import { corDaRampa } from "./cores";
 import { termoHtml } from "./glossario";
 import { recolherMetodo } from "./metodo";
@@ -35,8 +36,6 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ESC[c]);
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
 /** "a, b e c", também quando a última parte já tem vírgulas e "e" ("serviços, materiais e contas do dia a dia"). */
 const juntar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
-/** Um total mais de 5 vezes acima ou abaixo do outro é erro de declaração: o corte de DADO_ESCALA (lib/avisos.ts, pesado demais para vir junto). */
-const longe = (a: number, b: number) => a > 5 * b || b > 5 * a;
 /** A resposta curta de um assunto (components/Resposta.astro): Bloco.astro e lib/troca-de-ano.ts a levam para a linha fechada. */
 const respostaHtml = (html: string) => `<template data-resposta>${html}</template>`;
 
@@ -199,7 +198,8 @@ export function areasCartaoHtml(ctx: Contexto): string {
   const { f, mediana, grupo, municipal, parecidas } = comum(ctx);
   const [emp, pago] = f.total;
   const porHab = emp / f.pop, med = mediana("total"), comp = comparar(porHab, med);
-  const variacao = f.anterior && !longe(emp, f.anterior) ? emp / f.anterior - 1 : null;
+  const errada = municipal && muitoPouco(emp, f.pop, med);   // "comprometeu R$ 1 em gastos, R$ 0 por morador"
+  const variacao = !errada && f.anterior && !longe(emp, f.anterior) ? emp / f.anterior - 1 : null;
   const mun = ctx.esfera === "mun";
   const funcoes = Object.entries(f.f)
     .map(([cod, [v]]) => ({ cod, nome: (mun && NOME_AREA[cod]) || (ctx.pacote.funcoes[cod] ?? cod), emp: v, perCapita: v / f.pop, mediana: mediana(cod) }))
@@ -207,7 +207,6 @@ export function areasCartaoHtml(ctx: Contexto): string {
     .sort((a, b) => b.emp - a.emp);
   const max = Math.max(1, ...funcoes.map((l) => Math.max(l.perCapita, l.mediana ?? 0)));
   const se = funcoes.filter((l) => l.cod === "10" || l.cod === "12").reduce((s, l) => s + l.emp, 0);
-  const errada = municipal && med !== null && porHab < med / 5;   // "comprometeu R$ 1 em gastos, R$ 0 por morador"
   const linha = (l: (typeof funcoes)[number], i: number) => `<li>
       <span>${esc(l.nome)}</span>
       <span class="cc-trilho" role="img" aria-label="${esc(l.nome)}: ${porPessoa(l.perCapita)} por morador${l.mediana ? `; mediana ${porPessoa(l.mediana)}` : ""}"><span style="width:${(l.perCapita / max) * 100}%;background:${i < 2 ? "var(--verde)" : "#5f9c74"}"></span>${l.mediana ? `<i style="left:${(l.mediana / max) * 100}%"></i>` : ""}</span>
@@ -344,7 +343,7 @@ export function receitasCartaoHtml(ctx: Contexto): string {
   const emCem = Math.round((contas.propria / contas.receita) * 100);
   const sobrou = contas.saldo >= 0;
   const parte = Math.abs(contas.saldo) / contas.receita;
-  const med = mediana("total"), poucaReceita = med !== null && contas.receita / f.pop < med / 5, errada = poucaReceita || longe(contas.despesa, contas.receita);
+  const med = mediana("total"), poucaReceita = muitoPouco(contas.receita, f.pop, med), errada = contaErrada(contas.receita, contas.despesa, f.pop, med);
   const tributos = municipal
     ? ([[termoHtml("iss"), contas.iss], [termoHtml("iptu"), contas.iptu], [`${termoHtml("itbi")} (compra de imóveis)`, contas.itbi],
         ["taxas", contas.taxas], ["contribuição de iluminação pública", contas.cosip]] as [string, number][]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])
@@ -376,7 +375,7 @@ export function receitasCartaoHtml(ctx: Contexto): string {
   }
   const id = ehDF ? "e53" : `${ctx.esfera === "mun" ? "c" : "e"}${ctx.ibge}`;
   partes.push(`<p class="cc-link"><a href="/mapa/#${id}-a${ctx.ano}-saldo">Ver no mapa, com outros anos e ${municipal ? "as cidades parecidas" : "outros estados"} →</a></p>`);
-  partes.push(`<p class="menor">${sobrou
+  if (!errada) partes.push(`<p class="menor">${sobrou
     ? "Sobrou ou faltou é a conta simples do ano, não o resultado fiscal oficial: não considera dívidas antigas nem o dinheiro que já estava em caixa."
     : "Quem gasta mais do que recebe cobre a diferença com dinheiro guardado de anos anteriores ou deixando contas para o ano seguinte."}${parte > 0.3 ? " Uma diferença tão grande costuma indicar erro na declaração enviada ao Tesouro." : ""}</p>`);
   if (balanco) partes.push(`<p class="menor">O que tinha e devia vem do ${termoHtml("balanco-patrimonial", "balanço patrimonial")}, o retrato do fim do ano. A sobra acumulada explica como

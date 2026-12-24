@@ -37,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         pagina = getBridge().getWebView();
         WebSettings ajustes = pagina.getSettings();
         ajustes.setUserAgentString(ajustes.getUserAgentString() + " OrcamentoApp/" + BuildConfig.VERSION_NAME);   // o site sabe que está no aplicativo
+        ajustes.setGeolocationEnabled(false);   // as páginas do site nunca recebem a posição; "Usar onde estou" não passa por aqui
         paginas = new Paginas(getBridge(), findViewById(R.id.carregando), this::marcarAba);
         getBridge().setWebViewClient(paginas);
         Planilhas.ligar(this, pagina);

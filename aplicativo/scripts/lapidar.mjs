@@ -76,6 +76,7 @@ const CONCLUSOES = [
 export function duvidar(perguntas, ano, errados, semEntregar = "") {
   const errado = errados.has(ano);
   for (const q of Object.values(perguntas)) {
+    if (/não fecham/.test(semEntregar)) for (const b of q.b) if (b.t === "aviso") b.x = b.x.replace(/^A prefeitura não entregou ao Tesouro as contas de [^.]*\./, semEntregar);   // entregou, com valores impossíveis
     const conclui = (t) => (errado ? CONCLUSOES.reduce((s, [de, para]) => s.replace(de, para), t) : t).replace(/ O gasto comprometido (?:(?:subiu|caiu) [\d.,]+% em relação a|ficou quase igual ao de) (\d{4})\./g, (m, antes) => (errado || errados.has(Number(antes)) ? "" : m));
     if (errado && q.id === "imposto") for (const b of q.b) if (b.t === "conta") b.l = b.l.filter((l) => !["Diferença", "Voltou a mais"].includes(l.n));   // quem ganhou e quem perdeu também sairia dessa conta
     if (q.id === "estado-aqui") q.r = q.r.map((t) => (errados.has(Number(/Em (\d{4})/.exec(t)?.[1])) ? t.replace(/ A prefeitura gastou R\$[^.]* no mesmo ano\./, "") : t));

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { doBairro, recadoDe } from "../src/perto.js";
+import { doBairro, naCidade, recadoDe } from "../src/perto.js";
 
 const LISTA = [["Posto A", "Posto de saúde", "Morumbi", "Rua Um, 10", "(11) 3000-0001", "38407294"], ["Posto B", "Posto de saúde", "Centro", "Rua Dois", "", "38400100"], ["Posto C", "Hospital", "São Jorge", "", "", "38410486"], ["Escola D", "100 alunos", "Centro"]];
 const nomes = ({ lugares }) => lugares.map(([n]) => n).join(), cidade = { nome: "Uberlândia", uf: "MG" };
@@ -22,6 +22,10 @@ test("a tela diz o que aconteceu", () => {
   assert.match(recadoDe({ negado: true }, cidade, { como: "" }), /não deixou/);
   assert.match(recadoDe({}, cidade, { como: "" }), /Não deu para saber/);
   assert.match(recadoDe({ cidade: "Araguari", bairro: "Centro" }, cidade, { como: "" }), /Você está em Araguari/);
+  assert.match(recadoDe({ desligado: true }, cidade, { como: "" }), /está desligada/);
+  assert.match(recadoDe({ cidade: "Uberlândia", estado: "Minas Gerais" }, cidade, { como: "" }), /só disse a cidade/);   // com a posição aproximada, o bairro não vem
+  assert.match(recadoDe({ cidade: "Uberlândia", estado: "Goiás", bairro: "Centro" }, cidade, { como: "" }), /Você está em Uberlândia \(Goiás\).*Uberlândia \(Minas Gerais\)/);
+  assert.ok(naCidade({ cidade: "Uberlândia", estado: "MG" }, cidade) && naCidade({}, cidade) && !naCidade({ cidade: "Uberlândia", estado: "GO" }, cidade));
   assert.match(recadoDe({ cidade: "UBERLANDIA", bairro: "Centro" }, cidade, { como: "bairro" }), /bairro Centro/);
 });
 test("quase toda cidade tem contorno, e ele cabe na moldura", () => {

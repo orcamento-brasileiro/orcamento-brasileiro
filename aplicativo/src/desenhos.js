@@ -44,7 +44,6 @@ const D = {
   bola: ['<circle cx="16" cy="16" r="11"/>', '<path d="M16 11.5l4.3 3.1-1.6 5h-5.4l-1.6-5zM16 5v6.5M26.5 12.7l-6.2 1.9M22.5 24.9l-3.8-5.3M9.5 24.9l3.8-5.3M5.5 12.7l6.2 1.9"/>'],
   escola: ['<path d="M4 14h24v14H4z"/>', '<path d="M9 14l7-5 7 5M16 9V3h5v3h-5M13 28v-7h6v7M8.5 20h.01M23.5 20h.01"/>'],
   sirene: ['<path d="M8 27V13a8 8 0 0 1 16 0v14z"/>', '<path d="M4 27h24M16 1.5v1M4 8l1 .6M28 8l-1 .6M16 12.5v8M12 16.5h8"/>'],
-  ambulancia: ['<path d="M3 9h16v15H3zM19 14h6l4 5v5H19z"/>', '<path d="M11 12.5v6M8 15.5h6"/><circle cx="9" cy="25" r="2.5" fill="#fff"/><circle cx="23" cy="25" r="2.5" fill="#fff"/>'],
   cone: ['<path d="M13.5 5h5l5.5 21H8z"/>', '<path d="M4 26h24M11.6 12h8.8M9.9 19h12.2"/>'],
   remedio: ['<rect x="4" y="11" width="24" height="10" rx="5"/>', '<path d="M16 11v10M20 14.5h3.5"/>'],
   seringa: ['<path d="M12.5 8.5l11 11-4 4-11-11z"/>', '<path d="M8.5 12.5l4-4M4 4l6.5 6.5M2.5 7.5l5-5M21.5 21.5L29 29M15 17l2.5-2.5M18 20l2.5-2.5"/>'],
@@ -61,7 +60,7 @@ export const desenhoDaArea = (cod) => svg(AREAS[cod] ?? "predio");
 /** Os assuntos de "Para você", cada um com a sua cor. */
 const ASSUNTOS = { saude: ["maleta", "10"], educacao: ["livro", "12"], obras: ["rua", "15"], emendas: ["carta", "emendas"], salarios: ["pessoa", "servidores"], impostos: ["nota", "geral"], compras: ["caderno", "compras"], contas: ["balanca", "28"] };
 export const desenhoDoAssunto = (cod) => svg(ASSUNTOS[cod][0], `cor-${ASSUNTOS[cod][1]}`);
-const LUGARES = { posto: "maleta", escola: "escola", urgencia: "sirene", hospital: "hospital", ambulancia: "ambulancia" };
+const LUGARES = { posto: "maleta", escola: "escola", urgencia: "sirene", hospital: "hospital" };
 export const desenhoDoLugar = (tipo) => svg(LUGARES[tipo] ?? "hospital");
 /** Os capítulos e as perguntas do site. */
 const PERGUNTAS = {

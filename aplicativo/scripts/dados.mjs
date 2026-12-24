@@ -18,9 +18,9 @@ import { resolve } from "node:path";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
-import { areas, avisosDasContas, noPresidio, SO_PRESOS } from "./areas.mjs";
+import { areas, avisosDasContas, naoFechaDe, noPresidio, SO_PRESOS } from "./areas.mjs";
 import { converter, faltando } from "./converter.mjs";
-import { nomeSemCpf, semCpf, temCpf } from "./cpf.mjs";
+import { nomeSemCpf, semContato, semCpf, temContato, temCpf } from "./cpf.mjs";
 import { duvidar, igualar, lapidar } from "./lapidar.mjs";
 import { acentuar } from "./nomes.mjs";
 import { abrirSite } from "./site.mjs";
@@ -80,6 +80,7 @@ const { linhaCom, linhaSem } = await lib("emendas-pix-linhas"), { avisosDe } = a
 const { GLOSSARIO } = await lib("glossario"), glossario = Object.fromEntries(GLOSSARIO.map((g) => [g.id, { t: g.termo, x: g.definicao }])), tamanhos = {};
 function gravar(onde, ibge, dado) {
   if (temCpf(dado)) throw new Error("sobrou um CPF");
+  if (onde && temContato(dado)) throw new Error("sobrou o telefone ou o e-mail de alguém");   // o arquivo da área tem o telefone dos postos
   const texto = JSON.stringify(dado);
   (tamanhos[onde || "pilha"] ??= []).push(Buffer.byteLength(texto));
   writeFileSync(`${pasta}/${onde ? `${onde}/` : ""}${ibge}.json`, texto);
@@ -145,13 +146,14 @@ const porAno = Object.fromEntries(docCidades.anos.map((ano) => [ano, JSON.parse(
 const extra = (qual, ibge) => { const f = `${EXTRAS}/${qual}/${ibge}.json`; return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null; };
 const cnpj = (x) => (x.length === 14 ? `${x.slice(0, 2)}.${x.slice(2, 5)}.${x.slice(5, 8)}/${x.slice(8, 12)}-${x.slice(12)}` : x);
 const empresa = (n) => (/^não consta/i.test(n) ? "Quem recebeu não aparece no extrato" : n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
+const texto1 = (t) => semContato(semCpf(t ?? ""));
 /** Cada emenda e, inteiras, as duas listas que a página da cidade corta: as empresas pagas e os repasses com nota ou sem. */
 function emendas(c) {
   const todas = extra("mun", c.ibge) ?? [], pagas = extra("forn", c.ibge), notas = extra("notas", c.ibge), autores = notas ? autoresDe([...notas.com, ...notas.sem].map((l) => l[3])) : {};
   const repasses = (l, linha) => (l?.length ? ler(l.map((x) => linha(x, autores)).join(""), c, "repasses").solto : []);
   return {
     // [número, quem mandou, tipo, {ano: R$ mil}, quem recebeu, área, para quê]. "Encargos especiais" é só como a conta oficial chama a emenda Pix.
-    l: todas.map(([n, autor, tipo, de, , valor, quem, area, texto, anos]) => [n, nomeAutor(autor), tipo, anos ?? { [de]: valor }, acentuar(nomeSemCpf(quem), c.nome), !area || area === "Encargos especiais" ? "" : area, !Array.isArray(texto) ? semCpf(texto ?? "") : texto.length === 1 ? semCpf(texto[0][0]) : texto.map(([t, v]) => [semCpf(t), moedaCurta(1000 * v)])]),
+    l: todas.map(([n, autor, tipo, de, , valor, quem, area, texto, anos]) => [n, nomeAutor(autor), tipo, anos ?? { [de]: valor }, acentuar(nomeSemCpf(quem), c.nome), !area || area === "Encargos especiais" ? "" : area, !Array.isArray(texto) ? texto1(texto) : texto.length === 1 ? texto1(texto[0][0]) : texto.map(([t, v]) => [texto1(t), moedaCurta(1000 * v)])]),
     empresas: (pagas?.l ?? []).map((l) => ({ n: empresa(nomeSemCpf(l[0])), v: moedaCurta(l[3]), vs: l[5] ? "exato" : "estimado", s: [(pagas.a[l[2]] ?? "").replace(/^./, (x) => x.toLowerCase()), l[10] ? `CPF\u00a0${l[10]}` : "", l[1] ? `CNPJ\u00a0${cnpj(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ") })),
     com: repasses(notas?.com, linhaCom), sem: repasses(notas?.sem, linhaSem),
   };
@@ -161,6 +163,7 @@ const VIDEOS = JSON.parse(readFileSync(new URL("../../site/public/data/cidades/v
 const [vez, deQuantos] = PARTE.split("/").map(Number), minhas = quais.filter((_, i) => i % deQuantos === vez);
 for (const p of ["tudo", ...(EXTRAS ? ["emendas"] : [])]) mkdirSync(`${pasta}/${p}`, { recursive: true });
 let feitas = 0;
+const naoFecha = await naoFechaDe(lib);
 const erros = [];   // as outras cidades saem mesmo assim: os problemas aparecem todos de uma vez
 for (const c of minhas) {
   try {
@@ -168,7 +171,7 @@ for (const c of minhas) {
     // A parte da área em cada R$ 100 é a da pilha, também na pergunta que vem da página (em 94 cidades, a página arredondava ruas de outro jeito).
     for (const id of ["saude", "educacao", "ruas"]) { const a = pilha?.abertas[id], r = dados.perguntas[id]?.r; if (a && r?.[0]) r[0] = r[0].replace(/^<b>(?:menos de )?R\$\u00a0\d+<\/b>(?= de cada R\$\u00a0100)/, `<b>${a.texto ?? `R$\u00a0${a.n}`}</b>`); }
     igualar(dados.perguntas, pilha ? ["saude", "educacao"].reduce((s, id) => s + (pilha.abertas[id]?.n ?? 0), 0) : undefined);
-    const { suspeitos, semEntregar } = avisosDasContas(avisosDe, c);
+    const { suspeitos, semEntregar } = avisosDasContas(avisosDe, c, naoFecha(c.ibge));
     duvidar(dados.perguntas, c.ano, suspeitos, semEntregar);
     if (pilha) gravar("", c.ibge, pilha);
     const lista = EXTRAS && emendas(c), fContratos = `${pasta}/contratos/${c.ibge}.json`;

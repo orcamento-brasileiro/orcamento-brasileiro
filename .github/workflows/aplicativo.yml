@@ -61,6 +61,9 @@ jobs:
         run: >
           xcodebuild test -project aplicativo/ios/Orcamento.xcodeproj -scheme Orcamento -destination "id=$SIMULADOR"
           -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/teste.xcresult" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Dizer o que falhou
+        if: failure()
+        run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/teste.xcresult"
       - name: Guardar as imagens das telas
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/teste.xcresult" --output-path "$RUNNER_TEMP/telas"

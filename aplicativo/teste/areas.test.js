@@ -13,5 +13,6 @@ test("o ano com a conta suspeita e o ano sem a conta são avisos diferentes", ()
   assert.deepEqual([...de(2022).suspeitos], [2021]);
   assert.equal(de(2022).texto, "A prefeitura não entregou ao Tesouro as contas de 2023 e 2024.");
   assert.equal(de(2021).texto, "Os números de 2021 podem estar errados nas contas que a prefeitura entregou. A prefeitura não entregou ao Tesouro as contas de 2023 e 2024.");
+  assert.equal(avisosDasContas(avisos, { ibge: 1, ano: 2022 }, 2024).texto, "A prefeitura não entregou ao Tesouro as contas de 2023. As contas de 2024 que a prefeitura entregou ao Tesouro não fecham.");
   assert.deepEqual(avisosDasContas(() => [], { ibge: 1, ano: 2025 }), { suspeitos: new Set(), semEntregar: "", texto: "" });
 });

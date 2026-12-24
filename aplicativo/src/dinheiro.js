@@ -4,17 +4,18 @@
 import { caminhoAte, onde, sabeOnde } from "./avisos.js";
 import { arquivo } from "./dados.js";
 import { bandeira, desenho, desenhoDaArea, desenhoDoLugar, fundo } from "./desenhos.js";
-import { bolinhas, coluna, duasBarras, frase, lapis, mil, numeroGrande, pedaco, pilhas } from "./figuras.js";
-import { doBairro, recadoDe } from "./perto.js";
+import { bolinhas, coluna, deCadaCem, duasBarras, frase, lapis, mil, numeroGrande, pedaco, pilhas } from "./figuras.js";
+import { doBairro, naCidade, recadoDe } from "./perto.js";
+import { seloDaNota } from "./pecas.js";
 import { fonteDa, quadroDaPergunta } from "./perguntas.js";
 import { abrirCartao, barraDoAlto, botaoVoltar, BOTAO_FONTE, BOTAO_MANDAR, colunas, desviar, esperar, leitura, milhar, pintar, reais, semDados, SETA } from "./telas.js";
-import { aCidade, buscador, emCidade, escapar as x, moeda, numeroEFrase, paraBusca, simples } from "./texto.js";
+import { aCidade, buscador, emCidade, escapar as x, moeda, numeroEFrase, paraBusca } from "./texto.js";
 
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 const deCem = (a) => (a.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(a.n));
 /** A área por onde a pessoa entrou, para o pedaço certo crescer e encolher. */
 let entrou = "";
-const faixa = (a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), nome: a.nome, sub: cheia && (a.n >= 14 || a.id === "outras") ? a.sub : "", valor: deCem(a), icone: desenhoDaArea(a.cod), href: `#/${a.id === "outras" ? "outras" : `area/${a.id}`}`, classe: `area cor-${a.cod} ${PORTE(a.n)}${/\S{13}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}` });
+const faixa = (a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), vale: a.vale ?? (a.texto ? 0.5 : a.n), nome: a.nome, sub: cheia && (a.n >= 14 || a.id === "outras") ? a.sub : "", valor: deCem(a), icone: desenhoDaArea(a.cod), href: `#/${a.id === "outras" ? "outras" : `area/${a.id}`}`, classe: `area cor-${a.cod} ${PORTE(a.n)}${/\S{13}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}` });
 
 function telaPilha(d, c) {
   const vai = !entrou || d.areas.some((a) => a.id === entrou) ? entrou : "outras";
@@ -39,7 +40,7 @@ function telaOutras(d, c) {
       <div class="titulo">${desenhoDaArea("outras")}<h1 tabindex="-1">Outras áreas</h1></div>
       ${numeroGrande(reais(soma), `de cada ${reais(100)} da prefeitura`)}
     </div>
-    <div class="coluna solta">${d.outras.map((a) => faixa({ ...a, n: Math.min(a.n, 13), texto: a.texto }, entrou, false)).join("")}</div>
+    <div class="coluna solta">${d.outras.map((a) => faixa({ ...a, n: Math.min(a.n, 13), vale: a.texto ? 0.5 : a.n }, entrou, false)).join("")}</div>
   </main>` };
 }
 
@@ -90,7 +91,7 @@ const QUADROS = {
       <a class="botao" href="#/area/${id}/lugares">Ver ${a.cod === "12" ? "as" : "os"} do meu bairro</a>
       <ul class="lugares">${o.tipos.map((t) => `<li>${desenhoDoLugar(t.tipo)}<span>${x(t.nome)}</span><b>${milhar(t.n)}</b></li>`).join("")}</ul>
       ${o.outros ? `<p class="nota">${x(o.outros)}</p>` : ""}` }),
-  mudou: (m, c, d, id, a) => ({ icone: desenho("colunas"), html: `${colunas(m.anos.map(([ano, v, t, s]) => [ano, t, v, s]), `A parte ${m.de} de cada R$ 100, ano a ano`, `de cada ${reais(100)} foram para ${a.fala} em`)}
+  mudou: (m, c, d, id, a) => ({ icone: desenho("colunas"), html: `${colunas(m.anos.map(([ano, v, t, s]) => [ano, t, v, s]), `A parte ${m.de} de cada R$ 100, ano a ano`, { junto: `para ${a.fala}` })}
       <p class="nota">${x([m.frase, m.nota].filter(Boolean).join(" "))}</p>` }),
 };
 
@@ -98,16 +99,18 @@ const QUADROS = {
 function figuraDoSinal(s, c) {
   if (s.de === -10) return `<div class="notas-de-dez">${lapis(s.v, `Aqui, nota ${s.t[0]} de 10`)}</div>`;
   if (s.de <= 0 || s.v > s.de) return duasBarras([[comprido(c.nome), s.v, s.t[0], 1], ...(s.par === null ? [] : [["Cidades parecidas", s.par, s.t[1], 0]])]);
-  return s.de === 1000 ? mil(Math.round(s.v)) : bolinhas(Math.round(s.v), s.de);
+  if (s.de === 100 && s.v >= 100 && !numeroEFrase(s.frase)) return "";                      // o cadastro com mais gente do que a cidade: cem bolinhas diriam "todos"
+  if (s.de === 100 && s.v > 0 && s.v < 1) return mil(Math.max(1, Math.round(10 * s.v)));   // 0,2 de cada 100 são 2 de cada mil
+  return s.de === 1000 ? mil(Math.round(s.v)) : bolinhas(s.de === 100 ? deCadaCem(s.v) : Math.round(s.v), s.de);
 }
 function quadroDoSinal(s, c, r, palpitar) {
   const [pergunta, icone] = SINAIS[s.nome] ?? [s.nome, "colunas"], chave = `${c.ibge}/${s.nome}`, m = numeroEFrase(s.frase), aberto = !palpitar || !m || palpites.has(chave);
-  const nota = `${s.lado ? `<span class="selo">${x(s.lado)}</span>` : ""}<span>${x(s.nota)}</span>`, aviso = s.nome === "Bebês" ? r.aviso : "";
+  const nota = `${s.lado ? `<span class="selo">${x(s.de === -10 ? seloDaNota(s.lado, s.v, s.par) : s.lado)}</span>` : ""}<span>${x(s.nota)}</span>`, aviso = s.nome === (r.sinais.find((o) => o.nome === "Bebês") ?? r.sinais.find((o) => o.nome === "1º ao 5º ano") ?? r.sinais[0]).nome ? r.aviso : "";
   const resposta = (disse) => `${frase(s.frase)}<p class="ao-pe">${disse ? `<b>Você disse ${disse}.</b> ` : ""}${nota}</p>`;
-  return { p: pergunta, icone: desenho(icone), lado: s.nome === "Bebês" ? "" : s.lado, html: `<div class="resposta">${aberto ? resposta(palpites.get(chave)) : `${numeroGrande("?", x(m[1]))}<p class="ao-pe">Qual é o seu palpite? Passe o dedo nas bolinhas e solte.</p>`}</div>
+  return { p: pergunta, icone: desenho(icone), lado: s.nome === "Bebês" ? "" : s.lado, html: `<div class="resposta"${aberto ? "" : ' role="status" tabindex="-1"'}>${aberto ? resposta(palpites.get(chave)) : `${numeroGrande("?", x(m[1]))}<p class="ao-pe">Qual é o seu palpite? Passe o dedo nas bolinhas e solte.</p>`}</div>
       <div class="figura${aberto ? "" : " palpite"}">${aberto ? figuraDoSinal(s, c) : bolinhas(0, 100, "Cem bolinhas para o seu palpite")}</div>
       ${aberto ? "" : `<button type="button" class="contorno ver">Ver a resposta</button>`}${aviso ? `<p class="nota">${x(aviso)}</p>` : ""}`,
-  ligar: aberto ? undefined : (quadro) => ligarPalpite(quadro, Math.round(s.v), (disse) => { palpites.set(chave, disse); quadro.querySelector(".resposta").innerHTML = resposta(disse); }) };
+  ligar: aberto ? undefined : (quadro) => ligarPalpite(quadro, deCadaCem(s.v), (disse) => { palpites.set(chave, disse); quadro.querySelector(".resposta").innerHTML = resposta(disse); }) };
 }
 /** A pessoa pinta com o dedo quantas de cem ela acha; quando solta, as bolinhas vão até a resposta e o palpite fica marcado. */
 function ligarPalpite(quadro, certo, responder) {
@@ -119,11 +122,12 @@ function ligarPalpite(quadro, certo, responder) {
     if (pronto) return;
     pronto = true;
     figura.classList.remove("palpite");
-    ver.remove();
     bolas.forEach((b, i) => { b.style.transitionDelay = `${Math.abs(i - disse) * 6}ms`; b.classList.toggle("sim", i < certo); b.classList.toggle("disse", disse > 0 && i === disse - 1); });
     grade.setAttribute("aria-label", `${certo} de 100`);
+    const resposta = quadro.querySelector(".resposta"), noBotao = document.activeElement === ver;
     responder(disse);
-    quadro.querySelector(".resposta").setAttribute("role", "status");
+    if (noBotao) resposta.focus({ preventScroll: true });
+    ver.remove();
   };
   grade.onpointerdown = (e) => { if (pronto) return; pintando = true; try { grade.setPointerCapture(e.pointerId); } catch { /* sem captura, vale enquanto o dedo está em cima */ } pintar(naGrade(e)); };
   grade.onpointermove = (e) => { if (!pronto && pintando) pintar(naGrade(e)); };
@@ -137,7 +141,7 @@ const FONTES = { area: ["receitas", "areas"], muito: ["receitas"], mudou: ["rece
 async function fonteDaArea(c, d, q, area) {
   const a = d.abertas[area], qual = q.sinal ? [SINAIS[q.sinal.nome]?.[2] ?? "ibdm"] : [FONTES[q.tipo]].flat().map((f) => (typeof f === "object" ? f[a.cod] : f));
   const nossa = { area: `Do que a prefeitura e a Câmara gastaram em ${d.ano}, ${a.texto ?? reais(a.n)} de cada ${reais(100)} foram para ${a.fala}. As partes têm os nomes da conta oficial em palavras comuns.`, muito: q.nota, mudou: `É a parte ${a.de} em cada ${reais(100)} daquele ano. O gasto total também muda de um ano para o outro.` }[q.tipo] ?? "";
-  return fonteDa(c, qual, nossa);
+  return fonteDa(c, qual, nossa, q.sinal ? "ibdm" : "");
 }
 
 async function telaPergunta(d, c, area, id) {
@@ -148,14 +152,14 @@ async function telaPergunta(d, c, area, id) {
     if (q.tipo === "pagina") return daPagina?.perguntas[q.id] ? [{ ...quadroDaPergunta(daPagina, c, q.id), rota, p: q.p }] : q.id === id ? [null] : [];
     if (q.tipo !== "resultado") return [{ rota, p: q.p, fonte: () => fonteDaArea(c, d, q, area), ...QUADROS[q.tipo](q, c, d, area, a) }];
     return q.sinais.map((s, i) => {
-      const podeSer = palpitar && s.de === 100 && !!numeroEFrase(s.frase);
+      const podeSer = palpitar && s.de === 100 && s.v >= 1 && !!numeroEFrase(s.frase);
       if (podeSer) palpitar = false;
       return { rota: i ? `${rota}-${i}` : rota, fonte: () => fonteDaArea(c, d, { sinal: s }, area), ...quadroDoSinal(s, c, q, podeSer) };
     });
   });
   if (quadros.includes(null)) return null;
   const t = leitura({ cor: a.cod, volta, nomeDaVolta: a.nome, quadros, rota: `${volta}/${id}`, fim: `Voltar para ${a.fala}` });
-  return { ...t, titulo: `${t.nome} ${a.nome} ${emCidade(c.nome)}` };
+  return { ...t, html: t.html.replace("<main ", `<main data-assunto="${x(a.nome)}" `), titulo: `${t.nome} ${a.nome} ${emCidade(c.nome)}` };
 }
 
 function telaLugares(d, c, area) {
@@ -189,16 +193,19 @@ function ligarBusca(tela, lista, c) {
   ul.onclick = (e) => { const b = e.target.closest("button"); if (b) abrirCartao(vistos[[...ul.children].indexOf(b.parentElement)][0], doLugar(vistos[[...ul.children].indexOf(b.parentElement)], c), b); };
   if (perto) perto.onclick = async () => {
     const texto = perto.querySelector("span");
-    perto.disabled = true;
+    if (perto.getAttribute("aria-disabled")) return;
+    const antes = campo.value;
+    perto.setAttribute("aria-disabled", "true");
     texto.textContent = "Procurando…";
     const aqui = await onde();
-    perto.disabled = false;
+    perto.removeAttribute("aria-disabled");
     texto.textContent = "Usar onde estou";
-    if (!perto.isConnected) return;
-    const achados = aqui.cidade && simples(aqui.cidade) !== simples(c.nome) ? { lugares: [], como: "" } : doBairro(lista, aqui);
-    campo.value = achados.como === "bairro" ? achados.lugares[0][2] : "";
+    if (!perto.isConnected || campo.value !== antes) return;   // a pessoa saiu daqui, ou preferiu escrever
+    const achados = naCidade(aqui, c) ? doBairro(lista, aqui) : { lugares: [], como: "" };
     recado.textContent = recadoDe(aqui, c, achados);
-    listar(achados.lugares.length ? achados.lugares : undefined);
+    if (!achados.lugares.length) return;   // o que ela tinha escrito continua lá
+    campo.value = achados.como === "bairro" ? achados.lugares[0][2] : "";
+    listar(achados.lugares);
   };
   listar();
 }

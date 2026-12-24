@@ -22,6 +22,8 @@ class Enderecos(unittest.TestCase):
         self.assertEqual(endereco("R DAS FLORES", "S/N"), "RUA DAS FLORES")
         self.assertEqual(endereco("RUA A", "SN"), "RUA A")
         self.assertEqual(endereco("-", "10"), "")
+        for ruim in ("99999999", "9999", "12345-678", "(11) 3456-7890"):   # preenchimento, CEP e telefone no lugar do número
+            self.assertEqual(endereco("RUA A", ruim), "RUA A", ruim)
 
 
 if __name__ == "__main__":

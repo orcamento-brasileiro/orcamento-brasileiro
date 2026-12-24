@@ -18,10 +18,24 @@ export function frase(t, tem) {
 }
 
 /** Um pedaço da coluna que vale R$ 100 (ou o total): a tira de cor, o nome e o valor ao lado. `n` é a altura. */
-export const pedaco = ({ n, tom = 0, nome, sub = "", valor, junto = "", href = "", classe = "", icone = "" }) => {
+export const pedaco = ({ n, vale = n, tom = 0, nome, sub = "", valor, junto = "", href = "", classe = "", icone = "" }) => {
   const dentro = `<i class="tira tom${Math.min(tom, 4)}"></i><span class="corpo">${icone}<span class="nome">${x(nome)}${sub ? `<small>${x(sub)}</small>` : ""}</span><b>${valor}${junto ? `<small>${x(junto)}</small>` : ""}</b>${href ? SETA : ""}</span>`;
-  return href ? `<a class="pedaco ${classe}" style="flex-grow:${n}" href="${href}">${dentro}</a>` : `<li class="pedaco ${classe}" style="flex-grow:${n}">${dentro}</li>`;
+  return href ? `<a class="pedaco ${classe}" style="flex-grow:${n}" data-n="${vale}" href="${href}">${dentro}</a>` : `<li class="pedaco ${classe}" style="flex-grow:${n}" data-n="${vale}">${dentro}</li>`;
 };
+/** Onde o texto ocupa mais lugar do que o pedaço vale (tela pequena, letra grande), as tiras encolhem todas na mesma medida: a de R$ 5 nunca parece maior que a
+ *  de R$ 49. Com lugar de sobra, cada uma ocupa a linha dela inteira. */
+export function acertarTiras(tela) {
+  tela.querySelectorAll(".coluna").forEach((c) => {
+    const tiras = [...c.querySelectorAll(".pedaco")].map((p) => [p, p.querySelector(".tira"), Number(p.dataset.n)]);
+    const acertar = () => {
+      tiras.forEach(([, t]) => { t.style.height = "0"; });
+      const cada = Math.min(...tiras.map(([p, , n]) => (p.offsetHeight - 3) / n));   // quantos pontos da tela vale cada real
+      tiras.forEach(([, t, n]) => { t.style.height = `${Math.max(3, cada * n).toFixed(1)}px`; });
+    };
+    acertar();
+    new ResizeObserver(acertar).observe(c);
+  });
+}
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 /** Uma parte de cada R$ 100, dividida: [{nome, n}]. */
 export const coluna = (partes) => `<ul class="coluna">${partes.map((p, i) => pedaco({ n: p.n, tom: i, nome: p.nome, valor: reais(p.n), classe: PORTE(p.n) })).join("")}</ul>`;
@@ -30,11 +44,16 @@ export const coluna = (partes) => `<ul class="coluna">${partes.map((p, i) => ped
 export const valorDaPeca = (maior, ate = 24) => [0.05, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((v) => maior / v <= ate) ?? 20000;
 /** Duas pilhas lado a lado, na mesma escala. `montes`: [nome, valor, escrito, é daqui?]. */
 export function pilhas(montes, peca = "moeda") {
-  const maior = Math.max(...montes.map(([, v]) => v)), vale = valorDaPeca(maior, peca === "nota" ? 16 : 24), n = (v) => (v > 0 ? Math.max(1, Math.round(v / vale)) : 0), topo = n(maior);
+  const maior = Math.max(...montes.map(([, v]) => v)), quantas = (v, vale) => (v > 0 ? Math.max(1, Math.round(v / vale)) : 0), empata = (vale) => montes.length > 1 && montes[0][1] !== montes[1][1] && quantas(montes[0][1], vale) === quantas(montes[1][1], vale);
+  let vale = valorDaPeca(maior, peca === "nota" ? 16 : 24);
+  if (empata(vale)) { const menor = valorDaPeca(maior, 34); if (!empata(menor)) vale = menor; }   // valores diferentes não podem ter pilhas iguais, quando cabe
+  const n = (v) => quantas(v, vale), topo = n(maior);
   return `<div class="montes ${peca}s" style="--alto:${topo * 15}px">${montes.map(([nome, v, escrito, aqui]) => `<div><div class="monte${aqui ? " aqui" : ""}" style="height:${(100 * n(v)) / topo}%;max-height:${n(v) * 16}px">${"<i></i>".repeat(n(v))}</div><p>${x(nome)}<b>${escrito}</b></p></div>`).join("")}</div>
     <p class="vale">Cada ${peca} vale ${vale < 1 ? `${Math.round(100 * vale)} centavos` : reais(vale >= 1000 ? `${milhar(vale / 1000)}\u00a0mil` : milhar(vale))}</p>`;
 }
 
+/** Quantas de cem pintar: 99,6 não são todas. */
+export const deCadaCem = (v) => (v > 99 && v < 100 ? 99 : Math.round(v));
 /** Cem bolinhas, as primeiras pintadas. Com `palpite`, começam vazias, e a pessoa pinta com o dedo (dinheiro.js). */
 export const bolinhas = (pintadas, de = 100, nome = "") => `<div class="bolinhas${de < 100 ? " poucas" : ""}" role="img" aria-label="${x(nome || `${pintadas} de ${de}`)}">${Array.from({ length: de }, (_, i) => `<i${i < pintadas ? ' class="sim"' : ""}></i>`).join("")}</div>`;
 /** Mil pontos, para o que acontece a poucos em cada mil. */
@@ -62,4 +81,4 @@ export function blocos([pagou, voltou, resto]) {
   return `<div class="blocos"><ul>${sobra && resto ? bloco(resto, "vazio", resto.p) : ""}${bloco(pagou, "saiu", pagou.p)}</ul><ul>${!sobra && resto ? bloco(resto, "vazio", resto.p) : ""}${bloco(voltou, "voltou", voltou.p)}</ul></div>`;
 }
 /** Cem moedas que entraram e, embaixo, a que faltou; quando sobrou, ela está entre as cem, só com o contorno. `legenda` já vem em HTML. */
-export const cemMoedas = (quantas, texto, sobrou, legenda) => `<div class="cem-moedas"><div class="bolinhas" role="img" aria-label="${x(texto)}">${Array.from({ length: 100 }, (_, i) => `<i class="${sobrou && i >= 100 - quantas ? "fora" : "sim"}"></i>`).join("")}</div><p class="legenda${quantas > 3 ? " em-cima" : ""}"><span>${`<i class="${sobrou ? "fora" : "falta"}"></i>`.repeat(Math.min(quantas, 10))}</span><span>${legenda}</span></p></div>`;
+export const cemMoedas = (quantas, texto, sobrou, legenda) => `<div class="cem-moedas"><div class="bolinhas" role="img" aria-label="${x(texto)}">${Array.from({ length: 100 }, (_, i) => `<i class="${sobrou && i >= 100 - quantas ? "fora" : "sim"}"></i>`).join("")}</div><p class="legenda${quantas > 3 ? " em-cima" : ""}"><span>${`<i class="${sobrou ? "fora" : "falta"}"></i>`.repeat(sobrou ? 1 : quantas)}</span><span>${legenda}</span></p></div>`;

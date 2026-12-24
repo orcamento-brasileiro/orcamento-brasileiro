@@ -1,6 +1,6 @@
 // Cada pedaço de uma resposta (scripts/converter.mjs) desenhado para o celular: as barras, as colunas, as listas, as notas. Uma função para cada tipo.
 import { blocos, cemMoedas, lapis, numeroGrande, pedaco, pilhas, tanque } from "./figuras.js";
-import { colunas, FORA, milhar, reais, SETA } from "./telas.js";
+import { colunas, FORA, milhar, reais } from "./telas.js";
 import { escapar as x, numeroEFrase, primeiraFrase, rico, semMarcas } from "./texto.js";
 
 const VISTAS = 5, CABEM = 8;   // uma lista de até oito linhas aparece inteira; a maior mostra cinco e abre em outra tela, com busca
@@ -19,11 +19,11 @@ function parteDeCem(v) {
 }
 /** As larguras das barras de um grupo, todas na mesma escala, e se ela é a régua de 0 a 100 (`tr`). Quando os valores são partes de cem, cada barra vai até
  *  onde o número diz; senão, valem as larguras do site, em relação à maior. `grupo`: [valor escrito, largura do site]; `lista`: as linhas são partes de um todo. */
-function escala(grupo, unidade, { tr, lista }) {
+function escala(grupo, unidade, { tr, lista, cem }) {
   const todas = (re) => grupo.every(([v]) => re.test(v ?? "")), n = grupo.map(([v]) => parteDeCem(v)), maior = Math.max(...n), larguras = grupo.map(([, l]) => l);
   if (tr && !todas(/R\$/)) return { tr: 1, larguras };
   const inteiro = () => Math.abs(n.reduce((s, v) => s + v, 0) - 100) <= 3 && (todas(/R\$/) || n.every((v, i) => Math.abs(v - larguras[i]) <= 1));
-  return maior <= 100 && (CEM.test(semMarcas(unidade)) || (todas(/%/) && maior >= 5) || (lista && inteiro())) ? { tr: 1, larguras: n } : { larguras };
+  return maior <= 100 && (CEM.test(semMarcas(unidade)) || (todas(/%/) && (maior >= 5 || cem)) || (lista && inteiro())) ? { tr: 1, larguras: n } : { larguras };
 }
 const LADOS = { m: "Melhor", p: "Pior" };
 
@@ -43,7 +43,7 @@ const PECAS = {
   rotulo: (b) => `<p class="rotulo">${x(b.x)}</p>`,
   aviso: (b, r) => `<p class="aviso">${r(b.x)}</p>`,
   medida(b, r) {
-    const e = b.l && escala(b.l.map((l) => l.slice(1, 3)), `${b.n ?? ""} ${b.s ?? ""}`, b);
+    const e = b.l && escala(b.l.map((l) => l.slice(1, 3)), `${b.n ?? ""} ${b.s ?? ""}${b.deCem ? " de cada R$ 100" : ""}`, b);
     const nome = b.n && (b.ir ? `<a href="${b.ir}">${x(b.n)}</a>` : x(b.n));
     return `<section class="medida" data-lado="${LADOS[b.lado] ?? ""}">${nome || b.e || b.so ? `<div class="cab-da-medida">${nome ? `<h3>${nome}</h3>` : ""}${b.so ? `<b class="so">${x(b.so)}</b>` : ""}${b.e ? `<span class="selo">${x(b.e)}</span>` : ""}</div>` : ""}
       ${b.s ? `<small>${r(b.s)}</small>` : ""}${b.fato ? `<p class="fato">${r(b.fato)}</p>` : ""}
@@ -56,7 +56,7 @@ const PECAS = {
   pontos: (b, r) => `<ul class="pontos">${b.l.map((t) => `<li>${r(t)}</li>`).join("")}</ul>`,
   numeros: (b, r) => `<dl class="numeros">${b.l.map((l) => `<div><dt>${r(l.n)}</dt><dd><b>${x(l.v)}</b>${l.s ? `<small>${r(l.s)}</small>` : ""}</dd></div>`).join("")}</dl>`,
   riscos: (b, r) => `${b.s ? `<p class="rotulo">${x(b.s)}</p>` : ""}<ul class="lista riscos">${medidas(b.l).map((l) => `<li><p><span>${r(l.n)}</span><b>${x(l.v)}</b></p>${barra(l.p, l.r, "cheia-barra", !l.tr)}<small>${[l.s && x(l.s), l.par && `<span class="par">${x(l.par.replace(/^parecidas/, "Parecidas:"))}</span>`].filter(Boolean).join(" · ")}</small></li>`).join("")}</ul>${b.l.some((l) => l.r != null) ? `<p class="nota">O risco preto é a cidade do meio entre as parecidas.</p>` : ""}`,
-  anos: (b, r) => `${b.n ? `<h3>${x(b.n.replace(/^Anos (iniciais|finais), edição a edição/, (_, q) => `A nota ${q === "iniciais" ? "do 1º ao 5º" : "do 6º ao 9º"} ano, de ${b.l[0][0]} a ${b.l.at(-1)[0]}`))}</h3>` : ""}${b.s ? `<small>${r(b.s)}</small>` : ""}${colunas(b.l.map(([ano, v, marca]) => [marca ? `${ano} ${marca}` : ano, v, Math.max(0, numero(v)), marca ? 1 : 0]), b.n ?? "Ano a ano")}`,
+  anos: (b, r) => `${b.n ? `<h3>${x(b.n.replace(/^Anos (iniciais|finais), edição a edição/, (_, q) => `A nota ${q === "iniciais" ? "do 1º ao 5º" : "do 6º ao 9º"} ano, de ${b.l[0][0]} a ${b.l.at(-1)[0]}`))}</h3>` : ""}${b.s ? `<small>${r(b.s)}</small>` : ""}${colunas(b.l.map(([ano, v, marca]) => [marca ? `${ano} ${marca}` : ano, v, Math.max(0, numero(v)), marca ? 1 : 0]), b.n ?? "Ano a ano", "", b.abre ? b.l.filter(([ano]) => ano === b.abre).map(([ano, , marca]) => (marca ? `${ano} ${marca}` : `${ano}`))[0] : "")}`,
   /** O mês sem dado deixa só o lugar dele. */
   meses: (b, r, onde, k, antes) => `${antes?.t === "h" ? "" : `<h3>${x(b.n)}</h3>`}${colunas(b.l.map(([mes, ano, v, a]) => [`${mes} de ${ano}`, v, a, /\d/.test(v) ? 0 : 2]), b.n)}`,
   janelas: (b) => `<h3>${x(b.n)}</h3>${colunas(b.l.map(([quando, v, par, br]) => [quando, [v, par && `parecidas ${par}`, br && `Brasil ${br}`].filter(Boolean).join(" · "), numero(v)]), b.n)}${b.nota ? `<p class="nota">${x(b.nota)}</p>` : ""}`,
@@ -83,15 +83,19 @@ const PECAS = {
 const JUNTO = { Parecidas: "Nas cidades parecidas", "Estado, aqui": "Nas escolas do estado aqui", Brasil: "No Brasil" };
 /** "Nas cidades parecidas, 5,9. No Brasil, 6,0." */
 const aoLado = (l) => l.map(([nome, v]) => `${JUNTO[nome] ?? nome}, ${v}.`).join(" ");
-const NOME = { Parecidas: "Cidades parecidas" }, ESCOLA = { "Anos iniciais (1º ao 5º)": "Do 1º ao 5º ano", "Anos finais (6º ao 9º)": "Do 6º ao 9º ano" };
+/** Seis décimos de diferença na nota ainda são "Parecido" na regra dos 10%, mas a frase da página já diz "acima": a etiqueta diz também. */
+export const seloDaNota = (selo, aqui, par) => (selo !== "Parecido" || !(par > 0) || Math.abs(aqui - par) < 0.15 ? selo : aqui > par ? "Um pouco acima" : "Um pouco abaixo");
+const NOME = { Parecidas: "Cidades parecidas", "Estado, aqui": "Escolas do estado aqui" }, ESCOLA = { "Anos iniciais (1º ao 5º)": "Do 1º ao 5º ano", "Anos finais (6º ao 9º)": "Do 6º ao 9º ano" };
 const FIGURAS = {
   /** A letra já está na frase que abre a resposta ("Nota C nas contas de 2025"). */
   letra: (b, q) => (q.r[0] && numeroEFrase(primeiraFrase(q.r[0]))?.[0] === `Nota ${b.l}` ? " " : null),
   medida(b, q) {
     if (!b.l?.[0]?.[3]) return null;
-    const cab = (extra = "") => `<div class="cab-da-medida"><h3>${x(ESCOLA[b.n] ?? b.n)}</h3>${b.e ? `<span class="selo">${x(b.e)}</span>` : ""}</div>${b.s ? `<small>${extra}</small>` : ""}`, [aqui, ...resto] = b.l;
+    const nota = /\bIdeb\b/.test(b.s ?? "") || /^Nota da escola/.test(b.n ?? ""), selo = b.e && nota ? seloDaNota(b.e, numero(b.l[0][1]), numero(b.l[1]?.[1])) : b.e;
+    const cab = (extra = "") => `<div class="cab-da-medida"><h3>${x(ESCOLA[b.n] ?? b.n)}</h3>${selo ? `<span class="selo">${x(selo)}</span>` : ""}</div>${b.s ? `<small>${extra}</small>` : ""}`, [aqui, ...resto] = b.l;
     if (q.id === "pessoal" && resto.some(([n]) => n === "Limite")) return `<section class="medida">${tanque(Math.min(100, numero(aqui[1])), aqui[1], resto.map(([nome, t]) => ({ v: numero(t), t, nome: nome === "Limite" ? "é o máximo da lei" : "nas cidades parecidas", classe: nome === "Limite" ? "limite" : "" })))}<small>${rico(b.s)}</small></section>`;
-    if (/\bIdeb\b/.test(b.s ?? "") || /^Nota da escola/.test(b.n ?? "")) return `<section class="medida nota-da-escola">${cab(rico(b.s))}<div class="com-lapis"><b class="num">${x(aqui[1])}</b>${lapis(numero(aqui[1]), `${b.n}: nota ${aqui[1]} de 10`)}</div><p class="texto">${x(aoLado(resto))}</p>${b.nota ? `<p class="nota">${rico(b.nota)}</p>` : ""}</section>`;
+    if (nota && !/\d/.test(aqui[1])) return `<section class="medida nota-da-escola">${cab(rico(b.s))}<p class="texto">As escolas da prefeitura não têm nota nesta etapa. ${x(aoLado(resto))}</p>${b.nota ? `<p class="nota">${rico(b.nota)}</p>` : ""}</section>`;
+    if (nota) return `<section class="medida nota-da-escola">${cab(rico(b.s))}<div class="com-lapis"><b class="num">${x(aqui[1])}</b>${lapis(numero(aqui[1]), `${b.n}: nota ${aqui[1]} de 10`)}</div><p class="texto">${x(aoLado(resto))}</p>${b.nota ? `<p class="nota">${rico(b.nota)}</p>` : ""}</section>`;
     if (q.id === "salarios" && resto.length && b.l.every(([, v]) => /R\$/.test(v))) return `<section class="medida">${cab(rico(b.s))}${pilhas(b.l.map(([nome, v, , daqui]) => [NOME[nome] ? NOME[nome] : /\S{12}/.test(nome) ? "Aqui" : nome, numero(v), x(v), daqui]), "nota")}</section>`;
     return null;
   },
@@ -121,7 +125,26 @@ const ABRE = {
 };
 export const abreCom = (q) => ABRE[q.id]?.(q) ?? "";
 /** Os pedaços da pergunta, com as figuras próprias no lugar das comuns. Cada um continua na posição dele: o endereço das listas conta com isso. */
-export const comFigura = (q) => q.b.map((b, k) => { const html = FIGURAS[b.t]?.(b, q, k); return html ? { t: "figura", html } : b; });
+export function comFigura(q) {
+  // A régua é uma só na pergunta inteira: se um grupo vai de 0 a 100, 0,7% no grupo ao lado é uma barra curta, e não uma cheia.
+  const medidas = q.b.filter((b) => b.t === "medida" && b.l), un = (b) => semMarcas(`${b.n ?? ""} ${b.s ?? ""}`), partes = medidas.map((b) => b.l.map(([, v]) => parteDeCem(v)));
+  const cem = medidas.some((b, i) => b.tr || CEM.test(un(b)) || (b.l.every(([, v]) => /%/.test(v)) && Math.max(...partes[i]) >= 5)), reaisDeCem = medidas.length > 1 && partes.flat().every((v) => v <= 100) && medidas.filter((b) => /R\$\s100\b(?!\smil)/.test(un(b)) && CEM.test(un(b))).length > medidas.length / 2;
+  const texto = semMarcas([...q.r, ...q.b.filter((b) => b.t !== "numeros").map((b) => JSON.stringify(b))].join(" "));
+  return q.b.map((b, k) => {
+    // As contas do ano que ainda corre: quanto do ano já passou é a régua das outras duas barras.
+    const passou = q.id === "ano-atual" && b.t === "numeros" && /(\d+)% do ano\b/.exec(texto)?.[1];
+    if (passou && b.l.every((l) => /^[\d.,]+%$/.test(l.v))) return { t: "medida", cem: true, l: [["Do ano, já passou", `${passou}%`, Number(passou)], ...b.l.map((l) => [`${l.n} ${l.s.replace(/ (?:para|de) \d{4}$/, "")}`, l.v, Math.min(100, numero(l.v)), true])] };
+    const html = b.t === "numeros" && b.l.every((l) => [l.v, l.s ?? ""].every((v) => (semMarcas(v).match(/\d[\d.,]*/g) ?? []).every((n) => jaDito(texto, n)))) ? " " : FIGURAS[b.t]?.(b, q, k);
+    if (html) return { t: "figura", html };
+    if (b.t === "medida") return { ...b, cem, deCem: reaisDeCem };
+    // "Ano a ano" abre no ano da resposta, mesmo que ele tenha uma ressalva.
+    if (b.t === "anos") return { ...b, abre: b.l.findLast(([ano]) => new RegExp(`\\b${ano}\\b`).test(primeiraFrase(q.r[0] ?? "")))?.[0] };
+    if (b.t === "p" && /^"Estado, aqui" são as escolas do governo do estado na mesma cidade\. /.test(b.x)) return { ...b, x: b.x.replace(/^"Estado, aqui" são as escolas do governo do estado na mesma cidade\. /, "") };
+    return b;
+  });
+}
+/** O número já está escrito em outro lugar da resposta, inteiro: "2,2" não é parte de "12,25". */
+const jaDito = (texto, n) => new RegExp(`(?<![\\d.,])${n.replace(/[.,]$/, "").replace(/[.,]/g, "\\$&")}(?![\\d]|[.,]\\d)`).test(texto);
 
 /** Os pedaços de uma resposta, do pedaço `de` em diante. `tem` diz que outras telas existem nesta cidade; `onde` é o endereço da pergunta, para as listas inteiras. */
 export function desenhar(blocos, tem, onde, de = 0) {
@@ -130,7 +153,8 @@ export function desenhar(blocos, tem, onde, de = 0) {
     if (k < de) return "";
     // A lista que o site corta abre inteira por outro caminho (o "resto", logo depois dela).
     const cortada = b.t === "lista" && blocos[k + 1]?.t === "resto";
-    return PECAS[b.t](cortada ? { ...b, resto: 1 } : b, r, onde, k, blocos[k - 1]);
+    const colada = b.t === "lista" && blocos[k - 1]?.t === "medida" && medidas(b.l).every((l) => l.tr);   // as partes de um todo, logo depois de uma comparação entre cidades
+    return (colada ? `<h3>${b.l.every((l) => /R\$/.test(l.v)) ? "Como cada R$\u00a0100 se divide aqui" : "Como se divide aqui"}</h3>` : "") + PECAS[b.t](cortada ? { ...b, resto: 1 } : b, r, onde, k, blocos[k - 1]);
   }).join("");
 }
 export const TIPOS = Object.keys(PECAS);

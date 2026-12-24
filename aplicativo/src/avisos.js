@@ -48,7 +48,7 @@ export async function abrirSite({ deNovo = false } = {}) {
 // ---- O que o telefone faz além dos avisos ----
 /** Dá para perguntar ao aparelho onde a pessoa está? No navegador, não: ele não diz o nome do bairro. */
 export const sabeOnde = !!Avisos;
-/** O bairro, o CEP e a cidade de onde a pessoa está: {bairro, cep, cidade}, {negado: true} ou {}. A posição em si não chega aqui. */
+/** O bairro, o CEP, a cidade e o estado de onde a pessoa está: {bairro, cep, cidade, estado}, {negado: true}, {desligado: true} ou {}. A posição em si não chega aqui. */
 export async function onde() {
   try { return await Avisos.onde(); } catch { return {}; }
 }

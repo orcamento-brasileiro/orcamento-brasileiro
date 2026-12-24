@@ -23,21 +23,30 @@ final class TestesDeTela: XCTestCase {
         return e
     }
 
+    /// Sai das boas-vindas. No primeiro uso do simulador, a página demora a ficar pronta e um toque pode se perder: toca de novo até a tela mudar.
+    private func comecar() {
+        let cidade = pagina.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Qual é a sua cidade'")).firstMatch
+        for _ in 1...5 where !cidade.exists {
+            if pagina.buttons["Começar"].exists { pagina.buttons["Começar"].tap() }
+            _ = cidade.waitForExistence(timeout: 12)
+        }
+        XCTAssertTrue(cidade.exists, "o botão Começar não abriu a escolha da cidade")
+    }
+
     private func aba(_ nome: String) { app.tabBars.buttons[nome].tap() }
 
     func testPrimeiraVezEAviso() {
         app.launch()
-        ver("Dinheiro público é de todos.")
+        ver("Dinheiro público é de todos.", espera: 60)
         XCTAssertFalse(app.tabBars.firstMatch.isHittable, "a barra não aparece nas boas-vindas")
         foto("01-boas-vindas")
-        pagina.buttons["Começar"].tap()
+        comecar()
 
-        ver("Qual é a sua cidade?")
         let campo = pagina.descendants(matching: .any).matching(NSPredicate(format: "elementType IN {%d, %d}", XCUIElement.ElementType.searchField.rawValue, XCUIElement.ElementType.textField.rawValue)).firstMatch
         campo.tap()
         campo.typeText("Uberlândia")
         let cidade = pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Uberlândia'")).firstMatch
-        XCTAssertTrue(cidade.waitForExistence(timeout: 10))
+        XCTAssertTrue(cidade.waitForExistence(timeout: 20), "Uberlândia não apareceu na busca")
         foto("02-cidade")
         cidade.tap()
 
@@ -59,7 +68,8 @@ final class TestesDeTela: XCTestCase {
         app.launchArguments = ["-testar-aviso"]
         app.launch()
         let aviso = aparelho.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Uberlândia' AND label CONTAINS 'emenda'")).firstMatch
-        XCTAssertTrue(aviso.waitForExistence(timeout: 40), "o aviso não apareceu")
+        // Na máquina do GitHub, o aviso já levou 48 segundos para descer.
+        XCTAssertTrue(aviso.waitForExistence(timeout: 150), "o aviso não apareceu")
         foto("06-aviso")
         aviso.tap()
         // As emendas da cidade, dentro do aplicativo. Sem os números dela no servidor, a tela diz que não deu para abrir "os números de Uberlândia".
@@ -71,8 +81,8 @@ final class TestesDeTela: XCTestCase {
 
     func testSite() {
         app.launch()
-        if pagina.buttons["Começar"].waitForExistence(timeout: 10) {
-            pagina.buttons["Começar"].tap()
+        if pagina.buttons["Começar"].waitForExistence(timeout: 30) {
+            comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
         ver("Governo federal")

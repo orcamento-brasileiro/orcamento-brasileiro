@@ -18,6 +18,24 @@ _PONTA = re.compile(r"^\W*\d(?:[\s./-]{0,3}\d){8,10}(?!\d)(?![\s./-]\d)[\s.-]*|[
 _FONE = re.compile(r"[\s,-]*\b(?:(?:pix|tel(?:efone)?|fone|cel(?:ular)?|whats\w*|zap)\b[\s:.-]*)+\(?\d[\d\s()./-]{6,}", re.I)
 
 
+# No meio de um texto, o mesmo que cpf.mjs tira: o celular com DDD, o telefone depois de "telefone" ou "contato" e o e-mail que não é de órgão público.
+_CHAMA = r"(?:[\s,;.–-]*(?<!\w)(?:tel(?:efones?)?|fones?|cel(?:ular)?|whats\w*|zap|contatos?|e-?mails?)(?!\w)(?:\s+(?:para|de)\s+contato|\s+com\s+[^\W\d][^\d:]{1,39}?(?=\s*:))?[\s:.–-]*)"
+_NUMERO = r"\(?0?[1-9][1-9]\)?[\s.-]*\d{4,5}[\s.-]+\d{4}(?!\d)|\(?0?[1-9][1-9]\)?[\s.-]+9\d{8}(?!\d)"
+_CONTATO = re.compile(rf"{_CHAMA}+\(?(?:{_NUMERO}|9?\d{{4}}[\s.-]?\d{{4}}(?!\d))"
+                      r"|(?<![\d.,/-])(?:\(?0?[1-9][1-9]\)?[\s.-]+9[\s.]?\d{4}[\s.-]*\d{4}|[1-9][1-9]9\d{4}[\s.-]\d{4})(?![\d/])", re.I)
+_EMAIL = re.compile(rf"{_CHAMA}*[\w.+-]+@(?!\S*\.(?:gov|leg|jus|mp)\.br)[\w-]+(?:\.[\w-]+)+", re.I)
+
+
+def tem_contato(s: str) -> bool:
+    return _CONTATO.search(s) is not None or _EMAIL.search(s) is not None
+
+
+def sem_contato(s: str) -> str:
+    """O texto sem o celular, o telefone e o e-mail de quem cuida do contrato."""
+    t = _CONTATO.sub(" ", _EMAIL.sub(" ", s))
+    return s if t == s else re.sub(r"[\s:–-]+$", "", re.sub(r" (?=[.,;)])", "", re.sub(r"\s{2,}", " ", t))).strip()
+
+
 def _confere(m: re.Match) -> bool:
     return cpf.cpf_valido(m[1] + m[3] + m[4] + m[5])
 

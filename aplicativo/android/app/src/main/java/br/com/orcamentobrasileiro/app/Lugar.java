@@ -24,11 +24,17 @@ import java.util.function.Consumer;
 final class Lugar {
 
     private static final long ESPERA = 12_000;
+    /** Com a posição aproximada, o erro passa de um quilômetro: dá para dizer a cidade, não o bairro. */
+    private static final float ATE = 1_000;
 
     private Lugar() {}
 
     static boolean deixa(Context c) {
         return tem(c, Manifest.permission.ACCESS_COARSE_LOCATION) || tem(c, Manifest.permission.ACCESS_FINE_LOCATION);
+    }
+
+    static boolean ligada(Context c) {
+        return LocationManagerCompat.isLocationEnabled((LocationManager) c.getSystemService(Context.LOCATION_SERVICE));
     }
 
     private static boolean tem(Context c, String permissao) {
@@ -73,7 +79,7 @@ final class Lugar {
         if (Build.VERSION.SDK_INT >= 33) {
             g.getFromLocation(l.getLatitude(), l.getLongitude(), 1, new Geocoder.GeocodeListener() {
                 @Override
-                public void onGeocode(List<Address> achados) { uma.accept(escrito(achados)); }
+                public void onGeocode(List<Address> achados) { uma.accept(escrito(achados, l)); }
 
                 @Override
                 public void onError(String erro) { uma.accept(new JSObject()); }
@@ -83,18 +89,19 @@ final class Lugar {
         new Thread(() -> {
             JSObject r = new JSObject();
             try {
-                r = escrito(g.getFromLocation(l.getLatitude(), l.getLongitude(), 1));
+                r = escrito(g.getFromLocation(l.getLatitude(), l.getLongitude(), 1), l);
             } catch (java.io.IOException | IllegalArgumentException erro) { /* sem internet: fica vazio */ }
             uma.accept(r);
         }).start();
     }
 
-    private static JSObject escrito(List<Address> achados) {
+    private static JSObject escrito(List<Address> achados, Location l) {
         JSObject r = new JSObject();
         if (achados == null || achados.isEmpty()) return r;
         Address a = achados.get(0);
         // No Brasil, a cidade vem em SubAdminArea; Locality às vezes é o distrito.
-        r.put("bairro", a.getSubLocality()).put("cep", a.getPostalCode()).put("cidade", a.getSubAdminArea() != null ? a.getSubAdminArea() : a.getLocality());
+        r.put("cidade", a.getSubAdminArea() != null ? a.getSubAdminArea() : a.getLocality()).put("estado", a.getAdminArea());
+        if (l.hasAccuracy() && l.getAccuracy() <= ATE) r.put("bairro", a.getSubLocality()).put("cep", a.getPostalCode());
         return r;
     }
 }

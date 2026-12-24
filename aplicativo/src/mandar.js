@@ -1,6 +1,8 @@
 // "Mandar para alguém": o quadro que está na tela vira uma imagem, com a cidade e o endereço do site embaixo, e vai para o WhatsApp ou para onde a pessoa
 // quiser. A imagem é desenhada a partir da própria tela, medida por medida; nada sai do aparelho até a pessoa escolher para quem mandar.
 import { figura as mandarFigura } from "./avisos.js";
+import { acertarTiras } from "./figuras.js";
+import { abrirCartao } from "./telas.js";
 import { escapar as x } from "./texto.js";
 
 const LARGO = 390, ALTO = 430, MAIS_ALTO = 640, ESCALA = 1080 / LARGO;
@@ -11,12 +13,21 @@ function copiar(tela, folha) {
   const de = tela.querySelector(".quadro.vez") ?? tela.querySelector("main"), copia = de.cloneNode(true), ano = de.querySelector(".ano select")?.value;
   copia.querySelectorAll(FORA).forEach((e) => e.remove());
   copia.querySelectorAll(".vai").forEach((e) => e.classList.remove("vai"));
-  copia.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
-  copia.querySelectorAll(".ano").forEach((e) => { e.outerHTML = `<p class="rotulo">Em ${x(ano)}</p>`; });
+  copia.querySelectorAll("[id]").forEach((e) => { if (!e.closest("svg")) e.removeAttribute("id"); });   // o lápis é recortado por uma forma com id
+  const assunto = tela.querySelector("main").dataset.assunto, titulo = copia.querySelector("h2");
+  if (assunto && titulo) titulo.insertAdjacentHTML("beforebegin", `<small class="assunto-da-imagem">${x(assunto)}</small>`);
+  copia.querySelectorAll(".ano").forEach((e) => { const junto = e.nextElementSibling?.textContent.includes(ano); e.outerHTML = junto ? "" : `<p class="rotulo">Em ${x(ano)}</p>`; });   // o ano, quando a resposta logo abaixo não o diz
   folha.append(copia);
   const corpo = copia.querySelector(".corpo-da-resposta") ?? copia.querySelector(".dentro") ?? copia;
-  while (folha.offsetHeight > MAIS_ALTO && corpo.children.length > 1) corpo.lastElementChild.remove();
-  while (/^H\d$/.test(corpo.lastElementChild?.tagName)) corpo.lastElementChild.remove();   // o título do que não coube
+  // O que não cabe sai do fim: das listas, linha por linha, até ficarem três.
+  let cortou = false;
+  while (folha.offsetHeight > MAIS_ALTO && corpo.children.length > 1) {
+    const ultimo = corpo.lastElementChild, linhas = ultimo.matches(".lista, .barras") ? ultimo.children.length : 0;
+    if (linhas > 3) { ultimo.lastElementChild.remove(); cortou = true; } else { ultimo.remove(); cortou = false; }
+  }
+  if (cortou) corpo.insertAdjacentHTML("beforeend", `<p class="nota">A lista inteira está no site.</p>`);
+  while (corpo.lastElementChild?.matches("h1, h2, h3, h4, .rotulo")) corpo.lastElementChild.remove();   // o título do que não coube
+  acertarTiras(folha);
 }
 const imagemDe = (svg, r) => new Promise((certo) => {
   const copia = svg.cloneNode(true), de = [svg, ...svg.querySelectorAll("*")], para = [copia, ...copia.querySelectorAll("*")];
@@ -38,7 +49,18 @@ async function pintar(g, e, base) {
   const forma = (d = 0) => { g.beginPath(); g.roundRect(l + d, t + d, w - 2 * d, h - 2 * d, raio.map((v) => Math.max(0, v - d))); };
   g.save();
   if (!/^rgba\(.*, 0\)$/.test(c.backgroundColor)) { forma(); g.fillStyle = c.backgroundColor; g.fill(); }
-  if (c.backgroundImage.startsWith("repeating")) { forma(); g.fillStyle = "#e0dcd2"; g.fill(); }
+  if (c.backgroundImage.startsWith("repeating")) {   // as listras do ano com problema na conta
+    const [fundo, , risca] = c.backgroundImage.match(/rgba?\([^)]+\)/g);
+    g.save();
+    forma();
+    g.fillStyle = fundo;
+    g.fill();
+    g.clip();
+    g.strokeStyle = risca;
+    g.lineWidth = 2.6;
+    for (let d = 0; d < w + h; d += 9) { g.beginPath(); g.moveTo(l + d, t); g.lineTo(l + d - h, t + h); g.stroke(); }
+    g.restore();
+  }
   if (e.localName === "li" && /^(disc|decimal)$/.test(c.listStyleType)) {
     const alto = parseFloat(c.lineHeight) || 24, x0 = l + (parseFloat(c.paddingLeft) || 0);
     g.fillStyle = c.color;
@@ -70,11 +92,11 @@ async function pintar(g, e, base) {
     g.fillStyle = c.color;
     if ("letterSpacing" in g) g.letterSpacing = c.letterSpacing === "normal" ? "0px" : c.letterSpacing;
     const faixa = document.createRange(), palavras = [];
-    for (const m of filho.data.matchAll(/[^\s\u00a0]+/g)) {
-      faixa.setStart(filho, m.index);
-      faixa.setEnd(filho, m.index + m[0].length);
-      const p = faixa.getClientRects()[0];
-      if (p) palavras.push([m[0], p]);
+    const onde = (de, ate) => { faixa.setStart(filho, de); faixa.setEnd(filho, ate); return faixa.getClientRects(); };
+    for (const m of filho.data.matchAll(/[^\s\u00a0–-]+[–-]?|[–-]/g)) {   // "pré-natal" pode ocupar duas linhas
+      const ps = onde(m.index, m.index + m[0].length);
+      if (ps.length === 1) palavras.push([m[0], ps[0]]);
+      else if (ps.length) [...m[0]].forEach((letra, i) => { const p = onde(m.index + i, m.index + i + 1)[0]; if (p) palavras.push([letra, p]); });
     }
     // Com a letra do aparelho aumentada, o tamanho escrito no estilo pode não ser o da tela: vale o que a palavra mais comprida mediu.
     const letra = (px) => { g.font = `${c.fontWeight} ${px}px ${c.fontFamily}`; }, px = parseFloat(c.fontSize), [maior, r] = palavras.reduce((a, b) => (b[1].width > a[1].width ? b : a), palavras[0] ?? ["", { width: 0 }]);
@@ -110,7 +132,8 @@ export async function retrato(tela, c) {
     await pintar(g, folha, base);
     const titulo = folha.querySelector("h1, h2").textContent.trim(), resposta = folha.querySelector(".grande, .fala"), num = resposta?.querySelector(".num")?.textContent.trim();
     const fala = num === "?" ? "Qual é o seu palpite?" : num ? `${num} ${resposta.querySelector(".ao-lado")?.textContent.trim() ?? ""}` : resposta?.textContent.trim() ?? "";
-    return { quadro, texto: `${titulo}${/[?!.]$/.test(titulo) ? "" : ":"} ${fala}`.replace(/\s+/g, " ").trim() };
+    const assunto = main.dataset.assunto, pergunta = assunto ? `${assunto}: ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}` : titulo;
+    return { quadro, texto: `${pergunta}${/[?!.]$/.test(titulo) ? "" : ":"} ${fala}`.replace(/\s+/g, " ").trim() };
   } finally { folha.remove(); }
 }
 
@@ -121,5 +144,7 @@ export async function mandar(tela, c, botao) {
   try {
     const endereco = document.documentElement.dataset.site, { quadro, texto } = await retrato(tela, c);   // o endereço é o do quadro que estava na tela no toque
     await mandarFigura(quadro, `${texto}\n${c.nome}: ${endereco}`);
+  } catch {
+    abrirCartao("Não deu para fazer a imagem", "<p>Tente de novo. Se continuar, veja se o celular tem espaço livre.</p>", botao);
   } finally { botao.disabled = false; }
 }

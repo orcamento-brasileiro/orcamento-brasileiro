@@ -72,7 +72,9 @@ test("o nome da cidade com artigo e o dinheiro como o site escreve", () => {
 
 test("o número da frase vira o número grande, com o resto ao lado", () => {
   const e = "\u00a0", com = (f) => numeroEFrase(f);
-  assert.deepEqual(com(`A prefeitura gasta R$${e}398 a mais por morador no ano com a saúde do que as cidades parecidas.`), [`R$${e}398 a mais`, "por morador no ano do que nas cidades parecidas"]);
+  assert.deepEqual(com(`A prefeitura gasta R$${e}398 a mais por morador no ano com a saúde do que as cidades parecidas.`), [`R$${e}398 a mais`, "com a saúde, por morador no ano, do que nas cidades parecidas"]);
+  assert.deepEqual(com(`A Câmara de Vereadores custa R$${e}9 a menos por morador no ano.`), [`R$${e}9 a menos`, "com a Câmara de Vereadores, por morador no ano, do que nas cidades parecidas"]);
+  assert.deepEqual(com(`Em 2024, <b>25 moradores</b> foram vítimas de homicídio: <b>23,0 a cada 100 mil</b>, acima do meio.`), ["25", "moradores foram vítimas de homicídio em 2024: <b>23,0 a cada 100 mil</b>, acima do meio"]);
   assert.deepEqual(com("De cada 100 bebês, 82 estão com as vacinas em dia."), ["82", "de cada 100 bebês estão com as vacinas em dia"]);
   assert.deepEqual(com(`Em 2025, a cidade recebeu <b>R$${e}67,1${e}milhões</b>.`), [`R$${e}67,1${e}milhões`, "foi o que a cidade recebeu em 2025"]);   // o ponto do fim não entra no número
   assert.equal(com("A prefeitura não declarou quanto recebeu."), null);

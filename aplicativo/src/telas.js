@@ -1,4 +1,5 @@
 // O que as telas da cidade têm em comum: voltar para onde a pessoa estava, a passagem de uma tela para a outra e as peças pequenas.
+import { acertarTiras } from "./figuras.js";
 import { deCidade, escapar as x } from "./texto.js";
 
 const ponta = (d, classe) => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -17,7 +18,7 @@ if (globalThis.history) { history.replaceState({ i: aqui }, ""); history.scrollR
 addEventListener("hashchange", () => {
   const i = history.state?.i, busca = document.querySelector("#tela .busca"), lista = document.querySelector("#tela #lista");
   // O que a pessoa tinha escrito na busca, até onde tinha ido: volta igual, se ela voltar.
-  lembrar[aqui] = { tela: trilha[aqui], y: scrollY, busca: busca?.value ?? "", filtro: document.querySelector("#tela #filtro")?.value ?? "", vistos: lista?.children.length ?? 0 };
+  lembrar[aqui] = { tela: trilha[aqui], y: scrollY, busca: busca?.value ?? "", filtro: document.querySelector("#tela #filtro")?.value ?? "", vistos: lista?.children.length ?? 0, anos: [...document.querySelectorAll("#tela .ano select")].map((a) => a.value) };
   voltou = i !== undefined && i < aqui;
   if (i !== undefined) aqui = i;
   else { if (!trocando) { aqui++; trilha.length = lembrar.length = aqui; } history.replaceState({ i: aqui }, ""); }
@@ -41,7 +42,9 @@ export function repor(tela) {
   const busca = tela.querySelector(".busca"), filtro = tela.querySelector("#filtro"), lista = tela.querySelector("#lista"), mais = tela.querySelector("#mais");
   if (filtro && antes.filtro !== filtro.value) { filtro.value = antes.filtro; filtro.onchange?.(); }
   if (busca && antes.busca) { busca.value = antes.busca; busca.oninput?.(); }
+  tela.querySelectorAll(".ano select").forEach((a, i) => { if (antes.anos?.[i] && antes.anos[i] !== a.value) { a.value = antes.anos[i]; a.onchange?.(); } });
   while (mais && !mais.hidden && lista.children.length < antes.vistos) mais.onclick();
+  soltar();
   scrollTo(0, antes.y);
 }
 /** O botão de cima. Quem chegou de outro lugar (a busca, uma ligação no texto) volta para lá; senão, vai para a tela de cima. */
@@ -50,8 +53,8 @@ export function botaoVoltar(tela, nome) {
   return antes && nomes[antes] ? `<button type="button" class="voltar" data-voltar>${VOLTA}<span>${x(nomes[antes])}</span></button>` : `<button type="button" class="voltar" data-voltar="${tela}">${VOLTA}<span>${x(nome)}</span></button>`;
 }
 /** O endereço muda sem trocar de tela: é o que acontece quando a pessoa passa de um quadro para o outro. */
-function renomear(rota, nome) {
-  if (rota === location.hash) return;
+function renomear(rota, nome, daqui) {
+  if (rota === location.hash || !daqui.includes(location.hash)) return;   // a pessoa pode já ter tocado em outra tela, que ainda está abrindo
   try { history.replaceState({ i: aqui }, "", rota); } catch { return; }   // o aparelho limita quantas vezes isso pode acontecer em meio minuto
   trilha[aqui] = rota;
   nomes[rota] = nome;
@@ -78,6 +81,7 @@ export function pintar(t, mostrar) {
     const tela = document.getElementById("tela");
     tela.querySelectorAll("[data-voltar]").forEach((b) => { b.onclick = () => (b.dataset.voltar ? desviar(b.dataset.voltar) : history.back()); });
     tela.querySelectorAll("[data-fonte]").forEach((b) => { b.onclick = async () => abrirCartao("De onde vem este número", (await daVez()?.fonte?.()) || "<p>Não deu para abrir. Confira a internet e tente de novo.</p>", b); });
+    acertarTiras(tela);
     ligarColunas(tela);
     t.ligar?.(tela);
     repor(tela);
@@ -132,16 +136,18 @@ export function leitura({ cor, volta, nomeDaVolta, quadros, rota, fim }) {
     ${quadros.map((q, i) => `<section class="quadro${so ? " so" : ""}" data-lado="${q.lado ?? ""}">
       <div class="cab">${q.icone}<span><h2 tabindex="-1"${q.p.length > 55 ? ' class="longa mais"' : q.p.length > 32 ? ' class="longa"' : ""}>${x(q.p)}</h2>${i === qual + 1 && !jaArrastou() ? `<small class="dica">toque ou arraste para cima</small>` : ""}</span><button type="button" class="ir" aria-label="Ir para: ${x(q.p)}">${SOBE}</button></div>
       <div class="dentro">${q.html}</div>
+      <span class="so-leitor"><button type="button" data-fonte tabindex="-1">De onde vem este número</button><button type="button" data-mandar tabindex="-1">Mandar para alguém</button></span>
     </section>`).join("")}
     <button type="button" class="fim-da-leitura" data-voltar="${volta}">${VOLTA}<span>${x(fim)}</span></button>
   </main>`, ligar: (tela) => ligarLeitura(tela, quadros, qual) };
 }
 const jaArrastou = () => { try { return localStorage.getItem("arrastou") === "1"; } catch { return false; } };
-let site = "", quadroDaVez = null;
+let site = "", quadroDaVez = null, soltar = () => {};
 /** O quadro que a pessoa está vendo (ou a tela inteira), para "de onde vem" e "mandar". */
 export const daVez = () => quadroDaVez;
 function ligarLeitura(tela, quadros, qual) {
   const secoes = [...tela.querySelectorAll(".quadro")], alto = tela.querySelector(".alto"), passos = [...tela.querySelectorAll(".passos i")], barra = tela.querySelector(".passos"), raiz = document.documentElement;
+  const titulo = document.title;
   let atual = -1, relogio;
   // Cada quadro deixa no pé exatamente o lugar da próxima pergunta, que pode ter uma ou duas linhas.
   const medir = () => { raiz.style.setProperty("--topo", `${alto.offsetHeight}px`); secoes.forEach((s, i) => { const proxima = secoes[i + 1]?.querySelector(".cab"); s.style.setProperty("--pe", `${proxima?.offsetHeight ?? 63}px`); }); };
@@ -157,8 +163,9 @@ function ligarLeitura(tela, quadros, qual) {
     passos.forEach((p, k) => { p.className = k <= i ? "foi" : ""; });
     barra?.setAttribute("aria-label", `Pergunta ${i + 1} de ${quadros.length}`);
     raiz.dataset.site = quadros[i].site ? site.replace(/#.*$/, "") + quadros[i].site : site;
+    document.title = titulo.replace(quadros[qual].p, () => quadros[i].p);   // é o que vai na mensagem, junto com o endereço
     clearTimeout(relogio);
-    relogio = setTimeout(() => { if (alto.isConnected) renomear(quadros[i].rota, quadros[i].p); }, 220);
+    relogio = setTimeout(() => { if (alto.isConnected) renomear(quadros[i].rota, quadros[i].p, quadros.map((q) => q.rota)); }, 220);
   };
   const olhar = () => {
     if (!alto.isConnected) return removeEventListener("scroll", olhar);
@@ -170,20 +177,33 @@ function ligarLeitura(tela, quadros, qual) {
   secoes.forEach((s, i) => { s.querySelector(".ir").onclick = () => { irPara(i, parado ? "auto" : "smooth"); s.querySelector("h2").focus({ preventScroll: true }); }; quadros[i].ligar?.(s); });
   irPara(qual, "auto");
   marcar(qual);
+  // Enquanto a letra e as figuras terminam de carregar, os quadros de cima mudam de altura: a pergunta continua no alto, até a pessoa mexer na tela.
+  const altura = new ResizeObserver(() => { if (alto.isConnected) irPara(qual, "auto"); }), gestos = ["pointerdown", "wheel", "keydown", "click"];
+  const solta = () => { altura.disconnect(); gestos.forEach((g) => removeEventListener(g, solta, true)); };
+  soltar();
+  soltar = solta;
+  if (qual > 0) { gestos.forEach((g) => addEventListener(g, solta, { capture: true, passive: true })); setTimeout(solta, 2000); altura.observe(tela.querySelector("main")); }
   secoes[qual].querySelector("h2").focus({ preventScroll: true });
   addEventListener("scroll", olhar, { passive: true });
 }
 
 // ---- As peças ----
 /** Uma coluna por ano (ou por mês). Tocar numa, ou passar o dedo por cima, mostra o valor dela no alto; começa pela última sem ressalva. `l`: [nome, valor escrito,
- *  altura, ressalva]; a ressalva 1 risca a coluna, e a 2 deixa só o lugar dela, porque o dado não existe. Com `fala` ("de cada R$ 100 foram para a saúde em"), o
- *  valor vira o número grande do quadro. */
+ *  altura, ressalva]; a ressalva 1 risca a coluna, e a 2 deixa só o lugar dela, porque o dado não existe. Com `fala` ({junto: "para a saúde"}), o
+ *  valor de cada R$ 100 vira o número grande do quadro. */
 const NA_PONTA = (nome) => String(nome).replace(/^(\p{L}{3})\p{L}* de (\d{4})/u, "$1/$2");   // "dezembro de 2025" → "dez/2025"
-export function colunas(l, titulo, fala = "") {
+export function colunas(l, titulo, fala = "", abre = "") {
   const maior = Math.max(...l.map(([, , a]) => a), 0.0001), aEscrever = !fala && l.length <= 11 && l.every(([, v]) => String(v).length <= 5);
-  return `<div class="colunas${aEscrever ? " escritas" : ""}" role="group" aria-label="${x(titulo)}"${fala ? ` data-fala="${x(fala)}"` : ""}><p class="${fala ? "grande" : "lida"}" aria-live="polite"></p>
-    <div class="fila">${l.map(([nome, valor, altura, riscada]) => `<button type="button" data-nome="${x(nome)}" data-valor="${x(valor)}" aria-label="${x(nome)}: ${x(valor)}">${aEscrever ? `<small>${x(valor)}</small>` : ""}<i${riscada ? ` class="${riscada === 2 ? "falta" : "riscada"}"` : ""} style="height:${riscada === 2 ? 0 : Math.max(1.5, (100 * altura) / maior)}%"></i></button>`).join("")}</div>
+  return `<div class="colunas${aEscrever ? " escritas" : ""}" role="group" aria-label="${x(titulo)}"${abre ? ` data-abre="${x(abre)}"` : ""}${fala ? ` data-fala="${x(fala.junto)}"` : ""}><p class="${fala ? "grande" : "lida"}" aria-live="polite"></p>
+    <div class="fila">${l.map(([nome, valor, altura, riscada]) => `<button type="button" data-nome="${x(nome)}" data-valor="${x(valor)}" aria-label="${x(nome)}: ${x(valor)}${riscada === 1 ? ", conta com problema" : ""}">${aEscrever ? `<small>${x(valor)}</small>` : ""}<i${riscada ? ` class="${riscada === 2 ? "falta" : "riscada"}"` : ""} style="height:${riscada === 2 ? 0 : Math.max(1.5, (100 * altura) / maior)}%"></i></button>`).join("")}</div>
     <p class="pontas"><span>${x(NA_PONTA(l[0][0]))}</span>${l.length > 3 ? `<span class="passe">passe o dedo</span>` : ""}<span>${x(NA_PONTA(l.at(-1)[0]))}</span></p></div>`;
+}
+/** O valor de um ano da parte de cada R$ 100, com a frase dele: [número, frase]. O ano sem valor diz por quê. */
+export function noAno(valor, junto, ano) {
+  if (valor === "nada declarado") return ["Nada declarado", `${junto} em ${ano}`];
+  if (valor === "sem as contas") return ["Sem as contas", `a prefeitura não entregou as de ${ano}`];
+  if (valor === "não separou") return ["Não separou", `nas contas de ${ano}, este gasto está junto com outros`];
+  return [valor, `de cada ${reais(100)} ${/^menos|^R\$\s1$/.test(valor) ? "foi" : "foram"} ${junto} em ${ano}`];
 }
 export function ligarColunas(tela) {
   tela.querySelectorAll(".colunas").forEach((c) => {
@@ -192,11 +212,12 @@ export function ligarColunas(tela) {
       if (b.getAttribute("aria-pressed") === "true") return;
       bs.forEach((o) => o.setAttribute("aria-pressed", o === b));
       const v = b.dataset.valor;
-      lida.innerHTML = fala ? `<span class="num${v.length > 9 ? " m" : ""}">${x(v)}</span><span class="ao-lado">${x(fala)} ${x(b.dataset.nome)}</span>` : `<span>${x(b.dataset.nome)}</span><b${v.length > 14 ? ' class="comprido"' : ""}>${x(v)}</b>`;
+      const [n, t] = fala ? noAno(v, fala, b.dataset.nome) : [];
+      lida.innerHTML = fala ? `<span class="num${n.length > 9 ? " m" : ""}">${x(n)}</span><span class="ao-lado">${x(t)}</span>` : `<span>${x(b.dataset.nome)}</span><b${v.length > 14 ? ' class="comprido"' : ""}>${x(v)}</b>`;
     };
     bs.forEach((b) => { b.onclick = () => mostrar(b); });
     // Passar o dedo por cima vale como tocar em cada uma.
     c.querySelector(".fila").addEventListener("pointermove", (e) => { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".fila button"); if (b && c.contains(b)) mostrar(b); });
-    mostrar(bs.findLast((b) => !b.querySelector("i").className) ?? bs.at(-1));
+    mostrar(bs.find((b) => b.dataset.nome === c.dataset.abre) ?? bs.findLast((b) => !b.querySelector("i").className) ?? bs.at(-1));
   });
 }

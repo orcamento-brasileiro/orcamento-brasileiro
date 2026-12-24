@@ -45,14 +45,28 @@ function metodo(d, q) {
   return `${(q.m ?? []).map((t) => `<p>${r(t)}</p>`).join("")}${q.nd ? `<h3>O que este número não diz</h3>${listaDe(q.nd.map(r))}` : ""}${q.f ? `<p class="fonte">${r(q.f)}</p>` : ""}`;
 }
 /** A folha "De onde vem este número": `nossa`, uma explicação daqui, e a de cada pergunta da página em `quais`. Sem nenhuma, vale como a página lê as contas. */
-export async function fonteDa(c, quais, nossa = "") {
-  const d = await tudoDa(c), textos = quais.map((id) => d?.perguntas[id]).filter(Boolean).map((q) => metodo(d, q)).join("");
+export async function fonteDa(c, quais, nossa = "", senao = "") {
+  const d = await tudoDa(c), tem = quais.filter((id) => d?.perguntas[id]), textos = (tem.length || !senao ? tem : [senao]).map((id) => d?.perguntas[id]).filter(Boolean).map((q) => metodo(d, q)).join("");
   if (!textos && !d) return nossa && `<p>${x(nossa)}</p>`;
-  return `${nossa ? `<p>${x(nossa)}</p>` : ""}${textos || d.como.map((t) => `<p>${rico(t, temTela(d))}</p>`).join("")}`;
+  return `${nossa ? `<p>${x(nossa)}</p>` : ""}${textos || comoLemos(d)}`;
 }
+/** Como a página inteira lê as contas. */
+const comoLemos = (d) => d.como.map((t) => `<p>${rico(t.replace(/, ditas em “De onde vem este número”/, ""), temTela(d))}</p>`).join("");
+/** As perguntas que na página não têm "De onde vem": a fonte delas. */
+const CONTAS = (ano) => `as contas de ${ano} que a prefeitura entregou ao Tesouro Nacional (Siconfi)`, FONTE_DE = {
+  ...Object.fromEntries(["prefeitura", "de-onde", "impostos", "para-onde"].map((id) => [id, (ano) => `Fonte: ${CONTAS(ano)}.`])),
+  saude: (ano) => `Fonte: o gasto vem ${CONTAS(ano).replace(/^as/, "das")}. Os outros números são do Ministério da Saúde: mortes (SIM), nascimentos (SINASC), internações (SIH) e vacinas.`,
+  educacao: (ano) => `Fonte: o gasto vem ${CONTAS(ano).replace(/^as/, "das")}. Os outros números são do Inep (Ideb e Censo Escolar) e do IBGE.`,
+  ruas: (ano) => `Fonte: o gasto vem ${CONTAS(ano).replace(/^as/, "das")}. Os números das ruas são do Censo de 2022, do IBGE.`,
+  emendas: () => "Fonte: Portal da Transparência, da Controladoria-Geral da União (CGU). Até 2024, a parte da saúde vem das planilhas do Fundo Nacional de Saúde.",
+  "emendas-estaduais": () => "Fonte: as emendas que cada estado publica.",
+  avisos: () => "A fonte de cada aviso está no fim dele, em “A regra e a fonte”.",
+  atencao: () => "São os números das outras perguntas em que a cidade mais se afasta das parecidas. A fonte de cada um está na pergunta dele.",
+};
+const semMetodo = (d, id) => `${FONTE_DE[id] ? `<p>${x(FONTE_DE[id](d.ano))}</p>` : ""}${id === "avisos" ? "" : comoLemos(d)}`;
 /** Uma pergunta da página da cidade como um quadro (telas.js). Também aparece dentro de uma área (dinheiro.js). */
 export function quadroDaPergunta(d, c, id) {
-  const q = d.perguntas[id], quadro = { rota: `#/p/${id}`, p: q.p, icone: desenhoDaPergunta(id), site: `#${id}`, html: corpo(d, q, d.ano), fonte: async () => metodo(d, quadro.q ?? q) || fonteDa(c, []), ligar: (secao) => ligarPergunta(secao, d, c, quadro, id) };
+  const q = d.perguntas[id], quadro = { rota: `#/p/${id}`, p: q.p, icone: desenhoDaPergunta(id), site: `#${id}`, html: corpo(d, q, d.ano), fonte: async () => metodo(d, quadro.q ?? q) || semMetodo(d, id), ligar: (secao) => ligarPergunta(secao, d, c, quadro, id) };
   return quadro;
 }
 function ligarPergunta(secao, d, c, quadro, id) {
@@ -74,14 +88,17 @@ function ligarPergunta(secao, d, c, quadro, id) {
     ligarTermos(secao);
   };
 }
-/** A palavra explicada abre uma folha embaixo da tela. */
-function ligarTermos(tela) {
-  const termos = tela.querySelectorAll(".termo");
-  if (termos.length) arquivo("geral", "glossario");   // já fica à mão
-  termos.forEach((b) => {
-    b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
-    b.onclick = async () => { const g = (await arquivo("geral", "glossario"))?.[b.dataset.termo] ?? { t: b.textContent, x: "Não deu para abrir a explicação. Confira a internet e tente de novo." }; abrirCartao(g.t, `<p>${x(g.x)}</p>`, b); };
-  });
+/** Se há palavra explicada na tela, a explicação já fica à mão. */
+function ligarTermos(tela) { if (tela.querySelector(".termo")) arquivo("geral", "glossario"); }
+/** A palavra explicada abre uma folha embaixo da tela; dentro de uma folha, toma o lugar do texto dela, com um botão de voltar. */
+export async function explicar(b) {
+  const g = (await arquivo("geral", "glossario"))?.[b.dataset.termo] ?? { t: b.textContent, x: "Não deu para abrir a explicação. Confira a internet e tente de novo." }, folha = b.closest(".cartao");
+  if (!folha) return abrirCartao(g.t, `<p>${x(g.x)}</p>`, b);
+  const titulo = folha.querySelector("h2"), corpo = folha.querySelector(".do-cartao"), antes = titulo.textContent, texto = [...corpo.childNodes];
+  titulo.textContent = g.t;
+  corpo.innerHTML = `<p>${x(g.x)}</p><button type="button" class="contorno">Voltar</button>`;
+  titulo.focus();
+  corpo.querySelector("button").onclick = () => { titulo.textContent = antes; corpo.replaceChildren(...texto); b.focus(); };
 }
 /** O que a página avisa sobre o assunto inteiro ("A prefeitura não entregou as contas de 2025"). */
 const avisosDe = (d, cap) => (cap.av ?? []).map((t) => `<p class="aviso">${rico(t, temTela(d))}</p>`).join("");

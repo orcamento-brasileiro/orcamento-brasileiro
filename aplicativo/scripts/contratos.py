@@ -27,7 +27,7 @@ import duckdb
 
 from orcamento_pipeline.contratos import CONFERIDOS, MUNICIPIOS, SAIDA as DO_SITE, motivo_fora
 from pessoas import LIGA, Pessoas, plano
-from sem_cpf import nome_sem_cpf, tem_cpf, texto_sem_cpf
+from sem_cpf import nome_sem_cpf, sem_contato, tem_contato, tem_cpf, texto_sem_cpf
 
 SIGLAS = {"sus", "ubs", "upa", "psf", "esf", "cras", "creas", "caps", "samu", "emef", "emei", "cmei", "pnae", "fnde", "glp", "led", "ti", "epi", "epis", "me", "epp", "eireli", "s/a", "s.a", "s.a.", "sa", "cnpj", "gps", "tv", "uti", "apae", "mei"}
 PEQUENAS = {"de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"}
@@ -195,8 +195,8 @@ def main(parquet: str, pasta: str) -> None:
 
     @cache
     def pronto(s: str, pessoa: bool) -> str:
-        s = objeto(sem_dados(s, pessoa))
-        if tem_cpf(s) or com_pista(s) and any(r.search(s) for r in DADOS.values()):
+        s = objeto(sem_contato(sem_dados(s, pessoa)))
+        if tem_cpf(s) or tem_contato(s) or com_pista(s) and any(r.search(s) for r in DADOS.values()):
             raise SystemExit(f"{ente}: sobrou o dado de uma pessoa em um contrato")
         return s
 

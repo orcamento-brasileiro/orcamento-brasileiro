@@ -54,7 +54,8 @@ svg { flex: none; }
 .pagina h1.comprido { font-size: clamp(24px, 7vw, 29px); }
 .linha { margin: 12px 0 0; color: var(--cinza); font-size: 18px; line-height: 1.4; }
 .linha b { color: var(--tinta); }
-.linha:empty, .recado:empty { display: none; }
+.linha:empty { display: none; }
+.recado:empty { margin: 0; padding: 0; }
 .maior { font-size: 20px; line-height: 1.35; color: var(--tinta); }
 .recado { margin: 16px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--suave); line-height: 1.4; }
 .fim { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -140,7 +141,7 @@ h1 + .chave { margin-top: 12px; }
 .voltar { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 48px; padding: 2px 10px 2px 0; border: 0; background: none; font-size: 18px; line-height: 1.12; font-weight: 600; text-align: left; }
 .voltar span { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .acoes { flex: none; display: flex; }
-.acao { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; }
+.acao { scroll-margin-top: calc(-1 * var(--topo)); display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; }
 .acao svg { width: 25px; height: 25px; }
 .passos { display: flex; gap: 5px; height: 10px; padding: 0 var(--lado); }
 .passos i { flex: 1; height: 4px; border-radius: 2px; background: var(--risco); transition: background .25s; }
@@ -156,7 +157,7 @@ h1 + .chave { margin-top: 12px; }
 .coluna.inteira { flex: 1; }
 .pedaco { flex: 0 1 0; display: flex; align-items: stretch; gap: 14px; padding: 0 var(--lado); text-decoration: none; }
 a.pedaco:active { background: var(--suave); }
-.tira { flex: none; width: 24px; margin: 1.5px 0; border-radius: 6px; background: linear-gradient(rgba(255, 255, 255, var(--branco, 0)), rgba(255, 255, 255, var(--branco, 0))), var(--cor); }
+.tira { flex: none; align-self: center; width: 24px; margin: 1.5px 0; border-radius: 6px; background: linear-gradient(rgba(255, 255, 255, var(--branco, 0)), rgba(255, 255, 255, var(--branco, 0))), var(--cor); }
 .tom1 { --branco: .32; } .tom2 { --branco: .54; } .tom3 { --branco: .72; } .tom4 { --branco: .82; }
 .corpo { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 5px 0; }
 .pedaco + .pedaco .corpo { border-top: 1px solid var(--risco); }
@@ -167,7 +168,7 @@ a.pedaco:active { background: var(--suave); }
 .menos { display: block; font-size: 15px; line-height: 1.1; font-weight: 400; color: var(--cinza); }
 .corpo .desenho { width: 32px; height: 32px; margin: 0 1px; }
 .pedaco.m .nome, .pedaco.g .nome { font-size: 22px; }
-.pedaco.m.comprido .nome, .pedaco.g.comprido .nome { font-size: 19px; }
+.pedaco.m.comprido .nome, .pedaco.g.comprido .nome { font-size: 18px; }
 .pedaco.m > .corpo > b { font-size: 31px; }
 .pedaco.g > .corpo > b { font-size: 36px; }
 .area.m .desenho, .area.g .desenho { width: 40px; height: 40px; margin: 0 -3px; }
@@ -222,7 +223,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .dica { display: block; margin-top: 3px; font-size: 15px; line-height: 1.2; }
 .ir { flex: none; display: grid; place-items: center; width: 20px; height: 44px; margin-left: -4px; padding: 0; border: 0; background: none; transition: opacity .2s; }
 .ir::after { content: ""; position: absolute; inset: 0; }   /* a faixa inteira é o botão */
-.vez .ir { opacity: 0; pointer-events: none; }
+.vez .ir { visibility: hidden; }
 .dentro { flex: 1; display: flex; flex-direction: column; padding: 0 var(--lado) 14px; }
 .fim-da-leitura { display: flex; align-items: center; gap: 6px; min-height: 62px; padding: 8px var(--lado) 8px 14px; border: 0; border-top: 1px solid var(--risco); background: #fff; font-size: 18px; line-height: 1.2; font-weight: 600; text-align: left; scroll-snap-align: end; }
 
@@ -271,9 +272,9 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .bolinhas i { aspect-ratio: 1; border-radius: 50%; background: var(--resto); transition: background .18s, box-shadow .18s; }
 .bolinhas .sim { background: var(--cor); }
 .bolinhas.poucas { width: min(300px, 100%); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.palpite .bolinhas { touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.palpite .bolinhas { touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .palpite .bolinhas i { pointer-events: none; }
-.palpite .bolinhas i:not(.sim) { background: #fff; box-shadow: inset 0 0 0 1.5px #b3ab9b; }
+.palpite .bolinhas i:not(.sim) { background: #fff; box-shadow: inset 0 0 0 1.5px var(--borda); }
 .bolinhas .disse { box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--tinta); }
 .mil { width: 100%; height: auto; max-height: 300px; }
 .mil circle { fill: var(--resto); }
@@ -329,7 +330,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .legenda { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 17px; line-height: 1.3; color: var(--cinza); }
 .legenda.em-cima { flex-direction: column; align-items: flex-start; }
 .legenda b { color: var(--tinta); }
-.legenda > span:first-child { flex: none; display: flex; flex-wrap: wrap; gap: 5px; }
+.legenda > span:first-child { flex: none; display: flex; flex-wrap: wrap; gap: 5px; max-width: 285px; }   /* dez por linha */
 .legenda i { width: 24px; height: 24px; border-radius: 50%; }
 .legenda .falta { box-shadow: none; border: 2px dashed var(--tinta); }
 .entrou-e-saiu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
@@ -482,6 +483,8 @@ a.fora { align-self: flex-start; }
 .retrato { position: fixed; left: -9999px; top: 0; display: flex; flex-direction: column; background: #fff; font-variant-numeric: normal; }
 .retrato *, .retrato { view-transition-name: none !important; font-variant-numeric: normal !important; }
 .retrato :is(.quadro, main) { container-type: inline-size; flex: 1; width: 100%; min-height: 0; padding-top: 10px; border: 0; scroll-snap-align: none; }
+.retrato :is(.termo, a) { border: 0; text-decoration: none; }
+.assunto-da-imagem { display: block; margin-bottom: 2px; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--cinza); }
 .retrato .cab h2 { font-size: 28px; } .retrato .cab h2.longa { font-size: 25px; } .retrato .cab h2.mais { font-size: 22px; }
 .retrato .coluna { flex: 0 0 auto; min-height: 300px; }
 .retrato .montes { min-height: 230px; } .retrato .bolinhas:not(.poucas) { width: 264px; } .retrato .cem-moedas .bolinhas { width: 240px; }
@@ -500,36 +503,40 @@ a.fora { align-self: flex-start; }
 .do-cartao h3 { margin: 16px 0 6px; font-size: 19px; }
 .do-cartao .pontos { margin: 0 0 12px; font-size: 17px; color: inherit; }
 .do-cartao .fonte { color: var(--cinza); font-size: 16px; }
-.cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; box-shadow: 0 9px 0 9px #fff; }   /* o branco em volta esconde o texto que passa por baixo */
+.cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; box-shadow: 0 0 0 16px #fff, -10px 10px 0 10px #fff, 10px 10px 0 10px #fff; }   /* o branco em volta esconde o texto que passa por baixo */
 
 /* estreita, ou com letra grande: tudo um pouco menor, para nenhuma palavra quebrar no meio */
 @container (max-width: 21em) {
   .pedaco { gap: 12px; }
   .pedaco.g > .corpo > b { font-size: 31px; } .pedaco.m > .corpo > b { font-size: 28px; }
   .pedaco.m .nome, .pedaco.g .nome { font-size: 20px; }
-  .corpo { gap: 10px; }
+  .corpo .nome { font-size: 18px; } .pedaco.comprido .nome { font-size: 16.5px !important; }
+  .tira { width: 20px; } .corpo { gap: 9px; } .pedaco .desenho, .area.m .desenho, .area.g .desenho { width: 28px; height: 28px; margin: 0; } .pedaco .seta { width: 14px; margin-left: -4px; }
   .num { font-size: 38px; } .num.m { font-size: 32px; } .num.p { font-size: 28px; }
   .blocos li { padding: 11px; } .blocos b { font-size: 23px; }
   .entrou-e-saiu b { font-size: 23px; }
+  .grupo .lista p { flex-wrap: wrap; gap: 0 12px; } .grupo .lista p b { max-width: 100%; text-align: left; }
   .grade { column-gap: 12px; } .grade b { font-size: 18px; } .grade .desenho { width: 32px; height: 32px; }
 }
 @container (max-width: 18.5em) {
   .pedaco .desenho, .area.m .desenho, .area.g .desenho { width: 30px; height: 30px; margin: 0; }
   .tira { width: 18px; }
-  .pedaco .nome small { display: none; }
+  .area:not(.cor-outras) .nome small { display: none; }
   .pedaco.g > .corpo > b, .pedaco.m > .corpo > b { font-size: 26px; }
   .pedaco.m .nome, .pedaco.g .nome, .corpo .nome { font-size: 18px; }
   .cab .desenho { width: 32px; height: 32px; }
   .lugares .desenho { width: 36px; height: 36px; }
-  .lista p, .repasse > p, .miudas p, .barra p { flex-wrap: wrap; gap: 0 12px; }
+  .lista p, .repasse > p, .miudas p, .barra p { flex-wrap: wrap; gap: 0 12px; } .lista p b { max-width: 100%; text-align: left; }
   .montes { gap: 0 14px; }
   .caixa { width: 88px; } .nivel span { left: 100px; }
   .fila:has(button:nth-child(7)) small { display: none; }   /* o valor continua no alto, um de cada vez */
 }
 @container (max-width: 16.5em) {
   .voltar { font-size: 15.5px; } .acao { width: 42px; }
-  .cab h2, .titulo h1, .titulo h1.comprido { font-size: 21px; } .cab .desenho, .titulo .desenho { width: 28px; height: 28px; }
-  h1, h2, .voltar span, .chave b, .perguntas b { hyphens: auto; } .perguntas b { font-size: 16.5px; }
+  .cab h2, .cab h2.longa, .titulo h1, .titulo h1.comprido { font-size: 21px; } .cab .desenho, .titulo .desenho { width: 28px; height: 28px; }
+  /* só a palavra que não cabe inteira na linha se divide */
+  h1, h2, .voltar span, .chave b, .perguntas b { hyphens: auto; hyphenate-limit-chars: 14 5 5; -webkit-hyphenate-limit-before: 7; -webkit-hyphenate-limit-after: 7; }
+  .perguntas b { font-size: 16.5px; }
   .area .desenho, .pedaco .seta { display: none !important; }
   .corpo { gap: 6px; }
   .pedaco.g > .corpo > b, .pedaco.m > .corpo > b, .corpo > b { font-size: 22px; }

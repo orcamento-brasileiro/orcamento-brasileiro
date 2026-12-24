@@ -114,10 +114,11 @@ public class AvisosPlugin extends Plugin {
         call.resolve();
     }
 
-    /** O bairro, o CEP e a cidade de onde a pessoa está. A posição não sai daqui: a tela recebe só os nomes. */
+    /** O bairro, o CEP, a cidade e o estado de onde a pessoa está. A posição não sai daqui: a tela recebe só os nomes. */
     @PluginMethod
     public void onde(PluginCall call) {
-        if (Lugar.deixa(getContext())) Lugar.achar(getContext(), call::resolve);
+        if (!Lugar.ligada(getContext())) call.resolve(new JSObject().put("desligado", true));
+        else if (Lugar.deixa(getContext())) Lugar.achar(getContext(), call::resolve);
         else requestPermissionForAlias("lugar", call, "respondeuLugar");
     }
 

@@ -200,6 +200,12 @@ async function navegar() {
   else location.replace("#/inicio");
 }
 addEventListener("hashchange", navegar);
+// No iPhone, um toque que faz algo aparecer vale como "passar por cima", e não como toque. Depois de arrastar por cima das bolinhas do palpite, ele guardava isso e
+// perdia o toque seguinte, em qualquer botão. Quando a página escuta todos os toques, a conta recomeça a cada um.
+addEventListener("touchstart", () => {}, { passive: true });
 addEventListener("tentar", navegar);   // "Tentar de novo" (telas.js)
 tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, cidade(), b); });
+// A palavra explicada, na tela ou dentro de uma folha.
+addEventListener("click", (e) => { const b = e.target.closest?.(".termo"); if (b) perguntas.explicar(b); });
+addEventListener("keydown", (e) => { const b = e.target.closest?.(".termo"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); b.click(); } });
 navegar();

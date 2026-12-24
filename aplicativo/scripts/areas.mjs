@@ -122,6 +122,9 @@ function resultado(cod, linhas, aviso, pagina) {
   const sinais = (SINAIS[cod] ?? []).map(([curto, nome, de, frase, nota, igual]) => {
     const l = linhas.get(curto);
     if (!l || !/\d/.test(l.aqui) || (l.aqui === "100" && l.parecidas === "100")) return null;   // todos, aqui e nas parecidas: não diz nada
+    // Os lugares de cultura são os que a pergunta da página conta hoje; o índice traz a média de três anos.
+    const hoje = cod === "13" && /^<b>(\d)<\/b> dos 5/.exec(pagina.perguntas.cultura?.r[0] ?? "")?.[1];
+    if (hoje) l.aqui = hoje;
     const sub = l.sub ?? "", v = numero(l.aqui), doEstado = / do governo do estado/.test(sub), nota10 = de === -10, [a, b] = nota10 ? [l.aqui, l.parecidas] : [porExtenso(l.aqui), porExtenso(l.parecidas)];
     const quando = de !== 100 && /(?:, |^Ideb )(\d{4}.*?)(?:, de 0 a 10.*)?$/.exec(sub)?.[1];
     // Quando a página tem uma pergunta só para este número, a etiqueta é a dela: as duas telas dizem a mesma coisa.
@@ -150,11 +153,18 @@ const OUTROS = { "Especialidades": "especialistas", "Saúde mental (CAPS)": "sa�
 export const noPresidio = (nome) => /\bpris[io]*na(?:l|is)?\b|\bde prisao\b|\bpenit(?:enci|\b)|\bcadeiao\b|(?<!\b(?:vila do|fernando) )\bpresidio|\bcadeia publica|\b(?:casa|centro|ala) de detencao|privad[ao]s de liberdade|\bde custodia e /.test(nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
 export const SO_PRESOS = "Posto dentro de presídio, só para presos";
 
-/** O mesmo aviso do alto da página da cidade: as contas deste ano podem estar erradas, ou falta entregar as de um ano mais novo. `avisosDe` é a do site. */
-export function avisosDasContas(avisosDe, c) {
+/** ibge → o ano das contas que a prefeitura entregou com valores impossíveis, pelo índice de gestão do site. */
+export async function naoFechaDe(lib) {
+  const { gestaoDe, docGestao } = await lib("indice-gestao");
+  return (ibge) => (gestaoDe(ibge).det?.regras?.[4] === "inconsistente" ? docGestao.anoContas : undefined);
+}
+/** O mesmo aviso do alto da página da cidade: as contas deste ano podem estar erradas, ou falta entregar as de um ano mais novo. `avisosDe` é a do site.
+ *  `naoFecha`: o ano de naoFechaDe; para ele, "não entregou" seria errado. */
+export function avisosDasContas(avisosDe, c, naoFecha) {
   const dado = avisosDe(c.ibge, "mun").find((a) => a.tipo === "dado"), falta = (a) => a.motivos.every((m) => m.tipo === "falta");
   const faltam = dado?.anos.filter(falta).map((a) => a.ano).filter((a) => a > (c.ano ?? 0)).sort() ?? [], suspeitos = new Set(dado?.anos.filter((a) => !falta(a)).map((a) => a.ano) ?? []);
-  const semEntregar = faltam.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntar(faltam.map(String))}.` : "";
+  const nunca = faltam.filter((a) => a !== naoFecha);
+  const semEntregar = [nunca.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntar(nunca.map(String))}.` : "", faltam.includes(naoFecha) ? `As contas de ${naoFecha} que a prefeitura entregou ao Tesouro não fecham.` : ""].filter(Boolean).join(" ");
   return { suspeitos, semEntregar, texto: [dado?.anos.some((a) => a.ano === c.ano) ? `Os números de ${c.ano} podem estar errados nas contas que a prefeitura entregou.` : "", semEntregar].filter(Boolean).join(" ") };
 }
 
@@ -218,12 +228,11 @@ export async function areas({ lib }, porAno, enderecos = {}) {
     if (!lugares.length) return null;
     const um = (k, g) => TIPOS[g]?.[k === 1 ? 0 : 1] ?? g.toLowerCase();
     const tipos = VISTOS.map(([g, tipo]) => { const n = lugares.filter((x) => x.grupo === g).length; return { n, nome: um(n, g), tipo }; });
-    if (ambulancias) tipos.push({ n: ambulancias, nome: ambulancias === 1 ? "ambulância" : "ambulâncias", tipo: "ambulancia" });
     const vistos = tipos.filter((x) => x.n), resto = lugares.filter((x) => !VISTOS.some(([g]) => g === x.grupo)), deQue = juntar([...new Set(resto.map((x) => OUTROS[x.grupo] ?? x.grupo.toLowerCase()))]);
     return {
       frase: lugares.length === 1 ? "A prefeitura mantém 1 lugar de atendimento." : `A prefeitura mantém ${nf.format(lugares.length)} lugares de atendimento.`,
       curta: maiuscula(juntar(vistos.map((x) => x.nome.replace(/ de saúde$/, "").replace(/^unidades? de /, "")))) || "Os lugares da prefeitura",
-      tipos: vistos, outros: resto.length ? `Há mais ${resto.length === 1 ? "1 lugar" : `${nf.format(resto.length)} lugares`}, de ${deQue}.` : "", busca: "Bairro ou posto",
+      tipos: vistos, outros: [resto.length ? `Há mais ${resto.length === 1 ? "1 lugar" : `${nf.format(resto.length)} lugares`}, de ${deQue}.` : "", ambulancias ? `A prefeitura também tem ${ambulancias === 1 ? "1 ambulância" : `${nf.format(ambulancias)} ambulâncias`}.` : ""].filter(Boolean).join(" "), busca: "Bairro ou posto",
       lista: lugares.map((x) => [nome(x.nome, c), noPresidio(x.nome) ? SO_PRESOS : maiuscula(um(1, x.grupo)), nome(x.bairro, c), ...onde(x, c)]),
     };
   }
@@ -259,7 +268,7 @@ export async function areas({ lib }, porAno, enderecos = {}) {
     const [leva, levava] = varios ? ["levam", "levavam"] : ["leva", "levava"], cem = "R$\u00a0100", pico = bons.reduce((p, q) => (q[1] > p[1] ? q : p));
     const nada = (ano) => `Em ${ano}, a prefeitura não declarou gasto com ${fala}.`;
     const [frase, curta] = a[1] < 0.05 && b[1] < 0.05 ? [`O ano em que ${fala} mais ${varios ? "levaram" : "levou"} foi ${pico[0]}: ${valor(pico)} de cada ${cem}. Em ${b[0]}, ${b[1] > 0 ? y : "nada declarado"}.`, `O maior ano foi ${pico[0]}`]
-      : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, foram ${y} de cada ${cem}.`, `Nada declarado em ${a[0]}; em ${b[0]}, ${y}`]
+      : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, ${/^menos|^R\$\u00a0[01](,|$)/.test(y) ? "foi" : "foram"} ${y} de cada ${cem}.`, `Nada declarado em ${a[0]}; em ${b[0]}, ${y}`]
       : b[1] === 0 ? [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. ${nada(b[0])}`, `${maiuscula(x)} em ${a[0]}; em ${b[0]}, nada declarado`]
       : igual && !agora ? [`Em ${b[0]}, ${fala} ${levava} quase o mesmo que em ${a[0]}: ${y} de cada ${cem}.`, `Quase o mesmo de ${a[0]} a ${b[0]}`]
       : igual ? [`De cada ${cem}, ${fala} ${leva} quase o mesmo que em ${a[0]}: ${y}.`, `Quase o mesmo desde ${a[0]}`]
@@ -273,9 +282,10 @@ export async function areas({ lib }, porAno, enderecos = {}) {
     return { frase, curta, anos: anos.map((k) => [k[0], Math.round(100 * k[1]) / 100, valor(k), ...(k[2] ? [k[2]] : [])]), nota: notas.filter(Boolean).join(" "), de: AREAS[cod][2] };
   }
 
+  const naoFecha = await naoFechaDe(lib);
   return async function (c, pagina) {
     if (!comContas.includes(c)) return null;
-    const h = await cidadeHistoria(c), linhas = new Map((await cidadeSimples(c)).linhas.map((l) => [l.curto, l])), { suspeitos, texto: aviso } = avisosDasContas(avisosDe, c);
+    const h = await cidadeHistoria(c), linhas = new Map((await cidadeSimples(c)).linhas.map((l) => [l.curto, l])), { suspeitos, texto: aviso } = avisosDasContas(avisosDe, c, naoFecha(c.ibge));
     const faixa = docCidades.faixas[c.faixa], parecidas = `Parecidas são as ${nf.format(docCidades.medianas[c.ano][c.faixa].n)} cidades ${/^de /.test(faixa) ? faixa : `com ${faixa}`} que entregaram as contas de ${c.ano}. O número delas é o da cidade do meio.`;
     const emCem = (n) => (n ? {} : { texto: "menos de R$\u00a01" }), nomeDa = (cod) => AREAS[cod]?.[5] ?? h.areas.find((a) => a.cod === cod)?.nome ?? NOME_AREA[cod] ?? docCidades.funcoes[cod];
     const doc = { ibge: c.ibge, ano: c.ano, ...(aviso ? { aviso } : {}), areas: h.areas.map((a) => ({ cod: a.cod, id: a.cod === "outras" ? "outras" : AREAS[a.cod][0], nome: AREAS[a.cod]?.[5] ?? a.nome, sub: a.cod === "02" ? "advogados da prefeitura e ações na Justiça" : a.sub, n: a.n, ...emCem(a.n) })) };

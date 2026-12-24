@@ -43,7 +43,8 @@ def endereco(rua: str, numero: str) -> str:
     rua = f"{ABREVIADOS.get(primeira.rstrip('.').upper(), primeira)} {resto}".strip()
     if len(rua) < 3:
         return ""
-    return rua if SEM_NUMERO.match(numero) else f"{rua}, {numero}"
+    # Um número com sete algarismos ou mais é o CEP, um telefone ou preenchimento; só com noves (9999), também é preenchimento.
+    return rua if SEM_NUMERO.match(numero) or re.fullmatch(r"9{4,}", numero) or len(re.sub(r"\D", "", numero)) > 6 else f"{rua}, {numero}"
 
 
 def ler(zipado: Path):

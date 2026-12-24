@@ -20,19 +20,24 @@ deputado e a cidade:
 - SE: a API do portal (2022 a 2025) e o painel de monitoramento que o portal indica (2026 em diante);
 - SP: os painéis Power BI do portal da transparência (um por ano, 2023 a 2025), com o município pelo nome e o estágio
   de cada emenda (o pago é o valor das que estão como "Pagas").
+Os outros estados têm um arquivo cada um em emendas_uf/ (a fonte e as contas de cada um estão no começo do arquivo). Em
+vários deles a cidade só aparece num texto livre: cidade_no_texto.py a procura, e o que não cita uma cidade só fica no
+total do estado.
 
-Nada de CPF: as colunas de documento do credor não são lidas, e os nomes de quem recebe não são guardados, só o total
-por cidade, separado entre a prefeitura, entidades e o estado. O deputado é ligado à página dele em /politicos pelo
+Nada de CPF: o documento de quem recebe só é lido para saber se é um CNPJ, e não é guardado. Aqui fica só o total por
+cidade, separado entre a prefeitura, entidades e o estado. O detalhe de cada emenda (quem recebeu, quando é um órgão, uma
+entidade ou uma empresa, e para quê) vai para data/emendas-estaduais/linhas/, que o mapa usa (emendas_mapa_estadual.py). O deputado é ligado à página dele em /politicos pelo
 nome, com a mesma regra de politicos_estaduais.ligar_assembleia, sobre os eleitos de 2022 (pipeline/referencia/politicos.json).
 
 Saída em site/public/data/indicadores/emendas-estaduais.json (e a cópia em pipeline/referencia/):
     {"gerado", "anos", "estados": {uf: {nome, fonte, url, anos, pago, pix, nota}},
      "mun": {ibge: {ano: {v, i, p, g, pix, n, aut, areas}}},
-     "uf": {uf: {ano: {v, i, p, semCidade, n}}},
+     "uf": {uf: {ano: {v, i, p, semCidade, n, aut, nAut, col}}},
      "deputados": {chave tse: {ano: {v, i, p, n, pix, g, est, cid, nc, areas}}}}
     v = o valor que a página mostra: o pago, onde o estado publica, ou o indicado; i = indicado; p = pago (ou null);
     g = [prefeitura, entidades, estado e outros] (ou null, onde o estado não diz quem recebe); pix = transferência
-    especial; aut = [[nome, valor, chave tse ou null], ...]; cid = [[ibge, valor], ...].
+    especial; aut = [[nome, valor, chave tse ou null], ...]; cid = [[ibge, valor], ...]; col = o que veio de emendas em
+    grupo (blocos, bancadas e comissões).
 """
 
 from __future__ import annotations
@@ -40,6 +45,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import importlib
 import io
 import json
 import re
@@ -51,10 +57,12 @@ import urllib.parse
 import urllib.request
 import uuid
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 from . import cidades as c
+from . import emendas_uf
 from . import powerbi
 from .fontes import CONTEXTO_TLS
 from .politicos import em_ordem, nome_proprio, sem_acento
@@ -64,12 +72,13 @@ from .rfb import casador
 PASTA = c.RAIZ / "data" / "raw" / "emendas-estaduais"
 SAIDA = c.RAIZ / "site" / "public" / "data" / "indicadores" / "emendas-estaduais.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "emendas-estaduais.json"
+LINHAS = c.RAIZ / "data" / "emendas-estaduais" / "linhas"
 POLITICOS = c.RAIZ / "pipeline" / "referencia" / "politicos.json"
 NOMES = c.RAIZ / "site" / "public" / "data" / "mapa" / "nomes.json"
 UA = "Mozilla/5.0 (orcamento-brasileiro; dados abertos)"
 PRIMEIRO_ANO = 2023          # a legislatura eleita em 2022, a mesma de /politicos
 IBGE_DF = 53                  # o DF, como a página dele o chama (o código do estado)
-MAX_AUTORES, MAX_AREAS, MAX_CIDADES = 5, 4, 8
+MAX_AUTORES, MAX_AREAS, MAX_CIDADES, MAX_AUTORES_UF = 5, 4, 8, 10
 
 ESTADOS = {
     "MG": {"nome": "Minas Gerais", "fonte": "Governo de Minas Gerais, dados abertos: emendas estaduais, indicações",
@@ -126,9 +135,48 @@ class Linha:
     pix: bool
     indicado: float
     pago: float | None
+    # Só o mapa das emendas usa (emendas_mapa_estadual.py); vazios onde o estado não publica.
+    num: str = ""              # o número da emenda
+    quem: str = ""             # quem recebeu: órgão, entidade ou empresa, nunca uma pessoa (recebedor)
+    que: str = ""              # para quê, como o estado escreve
 
 
 # ---------------------------------------------------------------- ajudantes
+
+# Palavras que só aparecem no nome de um órgão, de uma entidade ou de uma empresa.
+DE_ORGAO = re.compile(r"\b(MUNICIP\w*|PREF\w*|FUNDO|FMS|FMAS|SECRETARIA|SEC|ASSOC\w*|INSTIT\w*|FUNDACAO|FUNDACOES|APAE|HOSPITAL|SANTA CASA|IRMANDADE|"
+                      r"CAIXA|ESCOLA\w*|COLEGIO|LTDA|EIRELI|S/?A|EPP|CONSORCIO|COMPANHIA|CIA|EMPRESA|UNIVERSIDADE|FACULDADE|CENTRO|CASA|LAR|LIGA|CLUBE|"
+                      r"SOCIEDADE|SINDICATO|COOPERATIVA|FEDERACAO|CONFEDERACAO|GRUPO|GREMIO|MOVIMENTO|PAROQUIA|DIOCESE|ARQUIDIOCESE|MITRA|IGREJA|CONVENCAO|"
+                      r"CRECHE|ABRIGO|ASILO|ONG|OBRAS?|SERVICO\w*|POLICIA|BOMBEIROS|BATALHAO|CONSELHO|NUCLEO|PROJETO|UNIAO|REDE|ACADEMIA|COMUNIDADE|AGENCIA|"
+                      r"AUTARQUIA|DEPARTAMENTO|TRIBUNAL|MATERNIDADE|ORGANIZACAO|INSPETORIA|MISSAO|PASTORAL|CARITAS|BANDA|ORQUESTRA|BIBLIOTECA|MUSEU|TEATRO|"
+                      r"ESTADO|GOVERNO|POLICLINICA|UNIDADE|COMERCIO|DISTRIBUIDORA|CONSTRUTORA|CONSTRUCOES|ENGENHARIA|INDUSTRIA|PRODUCOES|EVENTOS)\b")
+SEM_NOME = re.compile(r"^(PREF\w*\.? ?(MUNICIPAL)?|MUNICIPIO|ENTIDADE|APLICACAO DIRETA|ESTADO|DIVERSOS|VARIOS|NAO\b.*|A (SER )?DEFINI\w+\b.*|DADO INDISPONIVEL|N/?A|OUTROS|-*)$")
+
+
+def recebedor(nome: str | None, documento: str | None = None) -> str:
+    """O nome de quem recebeu, só quando é um órgão, uma entidade ou uma empresa. Pessoa física, microempreendedor (que leva o
+    nome do dono) e nome genérico ("PREF. MUNICIPAL") voltam vazios: a página diz só "uma entidade" ou "a prefeitura".
+
+    É órgão ou empresa quem tem CNPJ (14 dígitos, em `documento` ou no próprio nome) ou uma palavra que só eles têm."""
+    n = " ".join(str(nome or "").split())
+    m = re.search(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)", n)
+    cnpj = bool(m) or len(re.sub(r"\D", "", re.sub(r"[.,]0+$", "", str(documento or "")))) in (13, 14)     # 13: o zero à esquerda perdido
+    n = re.sub(r"\(?\s*(CNPJ)?\s*[:-]?\s*(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)\s*\)?", " ", n, flags=re.I)
+    n = re.sub(r"\s+", " ", n).strip(" -–:;,.")
+    puro = sem_acento(n).upper()
+    if not n or SEM_NOME.match(puro) or re.search(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)", n):
+        return ""
+    return n[:120] if cnpj or DE_ORGAO.search(puro) else ""
+
+
+def finalidade(texto: str | None) -> str:
+    """Para quê, numa linha: sem espaços repetidos, sem aspas em volta e sem documento de ninguém."""
+    t = " ".join(str(texto or "").split()).strip(" \"'“”-–;,.")
+    t = re.sub(r"(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)", "…", t)
+    if not t or SEM_NOME.match(sem_acento(t).upper()) or t.upper() in ("NONE", "NULL"):
+        return ""
+    return t if len(t) <= 160 else t[:160].rsplit(" ", 1)[0] + "…"
+
 
 def numero(s) -> float:
     """ "R$ 1.234,56", "1234,5", "300.000", "100000" e números → float."""
@@ -187,6 +235,30 @@ def baixar(url: str, destino: Path, forcar: bool, headers: dict | None = None, c
                 raise
             time.sleep(5 * (tentativa + 1))
     raise RuntimeError("inalcançável")
+
+
+def juntar_paginas(ler, tamanhos: tuple[int, ...]) -> list[dict]:
+    """Todas as linhas de uma consulta em páginas que não tem ordem fixa (SE).
+
+    Sem ordem fixa, a mesma linha pode sair no fim de uma página e no começo da outra, e outra linha não sai em nenhuma.
+    A contagem fecha assim mesmo, com emendas repetidas no lugar das que faltam. Dentro de uma página nada se repete por
+    engano: então cada linha vale o máximo de vezes que apareceu numa só página, e lemos com outro tamanho de página até
+    a conta fechar com o total do portal. `ler(tamanho, pagina)` devolve (linhas, total, última página)."""
+    vistas: Counter = Counter()
+    total = 0
+    for tamanho in tamanhos:
+        pagina = 1
+        while True:
+            linhas, total, ultima = ler(tamanho, pagina)
+            vistas |= Counter(json.dumps(x, sort_keys=True, ensure_ascii=False) for x in linhas)
+            if pagina >= ultima:
+                break
+            pagina += 1
+        if vistas.total() >= total:
+            break
+    if vistas.total() != total:
+        raise ValueError(f"o portal diz {total} linhas, e as páginas trazem {vistas.total()} diferentes")
+    return [json.loads(k) for k in vistas.elements()]
 
 
 def ler_csv(b: bytes, sep: str | None = None) -> list[dict]:
@@ -248,13 +320,21 @@ def ler_mg(forcar: bool) -> list[Linha]:
         saida.append(Linha("MG", int(r["ano_exercicio"]), r["responsavel"], r["classificacao_resp_descricao"] != "PARLAMENTAR ESTADUAL",
                            int(ibge) if ibge.isdigit() else None, tipos.get(r["beneficiario_tipo"], 0 if pix else None),
                            "Transferência especial" if pix else area(r["funcao_descricao"]), pix,
-                           numero(r["valor_indicacao"]), numero(r["valor_pago"])))
+                           numero(r["valor_indicacao"]), numero(r["valor_pago"]), r["numero_indicacao"],
+                           recebedor(r["beneficiario_nome"], r["beneficiario_cnpj"]), finalidade(r["especificacao_descricao"])))
     return saida
 
 
 def ckan_recursos(base: str, pacote: str) -> list[dict]:
     b = baixar(f"{base}/api/3/action/package_show?id={pacote}", PASTA / "_ckan" / f"{pacote}.json", True)
     return json.loads(b)["result"]["resources"]
+
+
+def sem_repeticao_es(linhas: list[dict]) -> list[dict]:
+    """Os arquivos de 2023 e 2025 do ES trazem o mesmo pagamento duas vezes, com outro Id e outra descrição da ação do plano.
+
+    Contando as duas, 2025 passava do previsto em R$ 31 milhões; contando uma, nenhuma emenda passa."""
+    return list({tuple(v for k, v in r.items() if k not in ("Id", "DescricaoAcaoPPA")): r for r in linhas}.values())
 
 
 def ler_es(forcar: bool, ibge6: dict[str, int]) -> list[Linha]:
@@ -264,16 +344,17 @@ def ler_es(forcar: bool, ibge6: dict[str, int]) -> list[Linha]:
         if not m:
             continue
         ano = int(m.group(1))
-        linhas = ler_csv(baixar(rec["url"], PASTA / "ES" / f"{ano}.csv", forcar or ano >= dt.date.today().year - 1), ";")
+        linhas = sem_repeticao_es(ler_csv(baixar(rec["url"], PASTA / "ES" / f"{ano}.csv", forcar or ano >= dt.date.today().year - 1), ";"))
         por_emenda = Counter(r["NumeroEmenda"] for r in linhas)
         for r in linhas:
-            # CpfCnpjNis e Favorecido não são lidos: só a modalidade diz para quem foi.
+            # A modalidade diz se foi prefeitura, entidade ou estado. Quando quem recebeu é uma pessoa, o nome não sai daqui.
             mod = r["CodigoModalidade"]
             g = 0 if mod.startswith("4") else 1 if mod.startswith(("5", "6")) else 2
             autor = re.sub(r"^Dep(\.|utad[oa])\s*(ª|a\b)?\s*", "", r["NomeAutor"]).strip()
             saida.append(Linha("ES", int(r["AnoEmenda"] or ano), autor, bool(re.search(r"bancada|comiss|bloco", autor, re.I)),
                                ibge6.get(r["CodigoMunicipio"].zfill(6)), g, area(r["Funcao"]), False,
-                               numero(r["ValorPrevisto"]) / por_emenda[r["NumeroEmenda"]], numero(r["ValorPago"])))
+                               numero(r["ValorPrevisto"]) / por_emenda[r["NumeroEmenda"]], numero(r["ValorPago"]), r["NumeroEmenda"],
+                               recebedor(r["Favorecido"], r["CpfCnpjNis"]), finalidade(r["ObjetoFinalidade"])))
     return saida
 
 
@@ -291,7 +372,8 @@ def ler_ac(forcar: bool, ibge_de) -> list[Linha]:
         g = 0 if "munic" in mod.lower() else grupo_pelo_nome(r.get("Nome Entidade Beneficiada", ""))
         saida.append(Linha("AC", int(r["Ano"]), r["Parlamentar"], False, ibge, g,
                            "Transferência especial" if pix else area(r.get("Área Temática", "")), pix,
-                           numero(r.get("Valor Emenda")), numero(r.get("Pago"))))
+                           numero(r.get("Valor Emenda")), numero(r.get("Pago")), r.get("N° Emenda", ""),
+                           recebedor(r.get("Nome Entidade Beneficiada"), r.get("CNPJ Entidade Beneficiada")), finalidade(r.get("Objeto da Emenda"))))
     return saida
 
 
@@ -326,7 +408,8 @@ def ler_pa(forcar: bool, ibge_de) -> list[Linha]:
             mun = mun[0] if isinstance(mun, list) and len(mun) == 1 else mun if isinstance(mun, str) else ""
             ibge = None if not mun or mun.lower().startswith("divers") else ibge_de(mun, "PA")
             saida.append(Linha("PA", int(r.get("ano") or ano), r.get("parlamentar") or "", False, ibge, None,
-                               area(r.get("funcao_governo") or ""), False, numero(r.get("valor")), numero(r.get("pago"))))
+                               area(r.get("funcao_governo") or ""), False, numero(r.get("valor")), numero(r.get("pago")),
+                               r.get("codigo") or "", "", finalidade(r.get("objeto"))))
     return saida
 
 
@@ -402,7 +485,8 @@ def ler_rj(forcar: bool, ibge_de) -> list[Linha]:
             g = (0 if pix or "fundo a fundo" in mod.lower() else grupo_pelo_nome(benef)) if benef or pix else None
             saida.append(Linha("RJ", ano, r.get("Autor", ""), False, ibge, g,
                                "Transferência especial" if pix else area(r.get("Função", "")), pix,
-                               numero(r.get("Valor")), pago.get(ident, 0.0) if pago else None))
+                               numero(r.get("Valor")), pago.get(ident, 0.0) if pago else None, ident,
+                               recebedor(benef, r.get("CNPJ")), finalidade(r.get("Objeto"))))
     return saida
 
 
@@ -420,6 +504,34 @@ def autor_df(nome: str) -> tuple[str, bool]:
     return nome, True
 
 
+# Sem ordem fixa, a API do DF repete linhas de uma página na outra e deixa outras de fora. Estes campos, juntos, não se repetem.
+ORDEM_DF = "&".join(f"sort={k},asc" for k in ("codigoSubtitulo", "codigoUnidadeGestora", "codigoGrupoNatureza", "codigoProjeto",
+                                              "codigoEsfera", "codigoFuncao"))
+
+
+def conferir_df(ano: int, itens: list[dict], doc: dict) -> None:
+    """As linhas têm de somar o total que o próprio portal mostra."""
+    if len(itens) != doc.get("totalElements"):
+        raise ValueError(f"DF {ano}: {len(itens)} linhas, e o portal diz {doc.get('totalElements')}")
+    for campo in ("dotacaoInicial", "valorEmpenhoPago"):
+        soma, oficial = sum(numero(r.get(campo)) for r in itens), numero((doc.get("totalizador") or {}).get(campo))
+        if abs(soma - oficial) > 1:
+            raise ValueError(f"DF {ano}: {campo} soma {soma:.2f}, e o portal diz {oficial:.2f}")
+
+
+def itens_df(api: str, ano: int, cab: dict, forcar: bool) -> list[dict]:
+    pagina, itens = 0, []
+    while True:
+        doc = json.loads(baixar(f"{api}?anoExercicio={ano}&page={pagina}&size=150&{ORDEM_DF}",
+                                PASTA / "DF" / f"{ano}-{pagina}.json", forcar, cab))
+        itens += doc.get("content", [])
+        if doc.get("last", True) or pagina > 100:
+            break
+        pagina += 1
+    conferir_df(ano, itens, doc)
+    return itens
+
+
 def ler_df(forcar: bool) -> list[Linha]:
     api = "https://www.transparencia.df.gov.br/api/despesa/emendas-parlamentares"
     cab = {"x-client-id": str(uuid.uuid4()), "Accept": "application/json"}
@@ -427,19 +539,16 @@ def ler_df(forcar: bool) -> list[Linha]:
     hoje = dt.date.today().year
     saida = []
     for ano in sorted(a for a in anos if a >= PRIMEIRO_ANO):
-        pagina, itens = 0, []
-        while True:
-            doc = json.loads(baixar(f"{api}?anoExercicio={ano}&page={pagina}&size=500",
-                                    PASTA / "DF" / f"{ano}-{pagina}.json", forcar or ano >= hoje - 1, cab))
-            itens += doc.get("content", [])
-            if doc.get("last", True) or pagina > 100:
-                break
-            pagina += 1
+        try:
+            itens = itens_df(api, ano, cab, forcar or ano >= hoje - 1)
+        except ValueError:  # o portal mudou no meio da leitura, ou a cópia guardada é velha: lê o ano de novo
+            itens = itens_df(api, ano, cab, True)
         for r in itens:
             autor, coletiva = autor_df(r.get("nomeAutor") or "")
             saida.append(Linha("DF", int(r.get("anoExercicio") or ano), autor, coletiva,
                                IBGE_DF, None, area(r.get("nomeFuncao") or ""), False,
-                               numero(r.get("dotacaoInicial")), numero(r.get("valorEmpenhoPago"))))
+                               numero(r.get("dotacaoInicial")), numero(r.get("valorEmpenhoPago")), "", "",
+                               finalidade(re.sub(r"\s*-\s*[A-Z]{1,4}\s*$", "", r.get("nomeSubtitulo") or ""))))
     return saida
 
 
@@ -467,7 +576,8 @@ def ler_ms(forcar: bool, ibge_de) -> list[Linha]:
             ibge = ibge_de(mun, "MS") if mun else None
             orgao = area_ms(r.get("Órgão", ""))
             saida.append(Linha("MS", ano, nomes[0] if len(nomes) == 1 else ", ".join(nomes), len(nomes) != 1, ibge,
-                               grupo_pelo_nome(r.get("Beneficiário(a)", "")), orgao, False, numero(r.get("Valor Emenda")), None))
+                               grupo_pelo_nome(r.get("Beneficiário(a)", "")), orgao, False, numero(r.get("Valor Emenda")), None,
+                               r.get("Nº da emenda", ""), recebedor(r.get("Beneficiário(a)")), finalidade(r.get("Objeto"))))
     return saida
 
 
@@ -480,6 +590,10 @@ AREAS_SC = {"FUNDO SOCIAL": "Fundo Social", "SED": "Educação", "SES": "Saúde"
 FUNCOES = {"SAUDE": "Saúde", "EDUCACAO": "Educação", "ADMINISTRACAO": "Administração", "ASSISTENCIA SOCIAL": "Assistência social",
            "SEGURANCA PUBLICA": "Segurança pública", "ENCARGOS ESPECIAIS": "Encargos especiais", "CULTURA": "Cultura",
            "DESPORTO E LAZER": "Esporte e lazer", "ESPORTE": "Esporte e lazer", "AGRICULTURA": "Agricultura", "URBANISMO": "Urbanismo",
+           "ESSENCIAL A JUSTICA": "Justiça", "JUDICIARIA": "Justiça", "COMERCIO E SERVICOS": "Comércio e serviços",
+           "CIENCIA E TECNOLOGIA": "Ciência e tecnologia", "ENERGIA": "Energia", "INDUSTRIA": "Indústria",
+           "ORGANIZACAO AGRARIA": "Organização agrária", "COMUNICACOES": "Comunicações",
+           "LEGISLATIVA": "Legislativo", "PREVIDENCIA SOCIAL": "Previdência",
            "SANEAMENTO": "Saneamento", "TRANSPORTE": "Transporte", "HABITACAO": "Habitação", "DIREITOS DA CIDADANIA": "Direitos da cidadania",
            "TURISMO": "Turismo", "GESTAO AMBIENTAL": "Meio ambiente", "MEIO AMBIENTE": "Meio ambiente", "TRABALHO": "Trabalho"}
 
@@ -509,7 +623,7 @@ def ler_sc(forcar: bool) -> list[Linha]:
     if forcar or not destino.exists():
         m = powerbi.modelo(PAINEL_SC)
         cols = ["num_ano", "num_emenda_parlamentar", "nom_parlamentar", "nom_tipo_beneficiario", "Código IBGE", "val_emenda_parlamentar",
-                "Pagamentos", "Modalidade Final", "Unidade Orçamentária", "dsc_situacao"]
+                "Pagamentos", "Modalidade Final", "Unidade Orçamentária", "dsc_situacao", "nom_beneficiario", "dsc_objeto"]
         guardar_json(powerbi.consultar(PAINEL_SC, m, "CadastroEmendasParlamentares", cols), destino)
     tipos = {"Prefeituras / Municípios": 0, "Fundos": 0, "Órgão da Administração Direta Municipal": 0,
              "Entidade Privada Sem Fins Lucrativos": 1, "APAE": 1}
@@ -523,7 +637,8 @@ def ler_sc(forcar: bool) -> list[Linha]:
         saida.append(Linha("SC", int(r["num_ano"]), autor, autor.lower().startswith(("bancada", "comiss", "mesa")), int(ibge) if ibge else None,
                            tipos.get(r.get("nom_tipo_beneficiario"), 2), "Transferência especial" if pix else
                            AREAS_SC.get(r.get("Unidade Orçamentária") or "", "Não informado"), pix,
-                           num(r.get("val_emenda_parlamentar")), num(r.get("Pagamentos"))))
+                           num(r.get("val_emenda_parlamentar")), num(r.get("Pagamentos")), r.get("num_emenda_parlamentar") or "",
+                           recebedor(r.get("nom_beneficiario")), finalidade(r.get("dsc_objeto"))))
     return saida
 
 
@@ -536,7 +651,7 @@ def ler_sp(forcar: bool, ibge_de) -> list[Linha]:
             m = powerbi.modelo(k)
             tabela = next(t for t, cols in powerbi.esquema(k, m).items() if "PARLAMENTAR" in cols)
             cols = ["CÓDIGO", "ANO", "MUNICÍPIO", "PARLAMENTAR", "BENEFICIÁRIO", "FUNÇÃO DE GOVERNO", "ÓRGÃO PROCESSADOR", "ESTÁGIO",
-                    "VALOR DECISÃO", "Primeira Fase Substituídas"]
+                    "VALOR DECISÃO", "Primeira Fase Substituídas", "OBJETO"]
             guardar_json(powerbi.consultar(k, m, tabela, cols), destino)
         for r in json.loads(destino.read_text(encoding="utf-8")):
             # A emenda impedida na 1ª fase foi trocada por outra, que também está na lista: contar as duas dobraria o indicado.
@@ -548,7 +663,8 @@ def ler_sp(forcar: bool, ibge_de) -> list[Linha]:
             autor = r.get("PARLAMENTAR") or ""
             saida.append(Linha("SP", int(r.get("ANO") or ano), autor, autor.lower().startswith(("bancada", "comiss", "mesa")), ibge,
                                grupo_pelo_nome(r.get("BENEFICIÁRIO") or ""), area_sp(r.get("FUNÇÃO DE GOVERNO"), r.get("ÓRGÃO PROCESSADOR")),
-                               False, v, v if r.get("ESTÁGIO") == "Pagas" else 0.0))
+                               False, v, v if r.get("ESTÁGIO") == "Pagas" else 0.0, r.get("CÓDIGO") or "",
+                               recebedor(r.get("BENEFICIÁRIO")), finalidade(r.get("OBJETO"))))
     return saida
 
 
@@ -575,7 +691,9 @@ def ler_pe(forcar: bool, ibge_de) -> list[Linha]:
             g = 0 if nome == "pix" else 2 if nome == "direta" else grupo_pelo_nome(r.get("beneficiario", ""))
             saida.append(Linha("PE", int(r["ano"]), r["autor"], False, ibge, g,
                                "Transferência especial" if nome == "pix" else area(r.get("tematica", "")), nome == "pix",
-                               numero(r.get("orcamento_atual")) / por_emenda[(r["autor"], r["codigo_alepe"])], numero(r.get("valor_pago"))))
+                               numero(r.get("orcamento_atual")) / por_emenda[(r["autor"], r["codigo_alepe"])], numero(r.get("valor_pago")),
+                               r["codigo_alepe"], recebedor(r.get("nome_credor")) or recebedor(r.get("beneficiario")),
+                               finalidade(r.get("resumo_objeto") if nome != "pix" else "")))
     return saida
 
 
@@ -602,7 +720,8 @@ def ler_al(forcar: bool, ibge_de) -> list[Linha]:
         benef = r.get("beneficiario") or ""
         g = 0 if pix else grupo_pelo_nome(benef) if benef else None
         saida.append(Linha("AL", int(r.get("ano") or 0), r.get("parlamentar") or "", False, ibge_de(mun, "AL") if mun else None, g, ar, pix,
-                           numero(r.get("valor_dotacao_atualizado")), numero(r.get("valor_pago"))))
+                           numero(r.get("valor_dotacao_atualizado")), numero(r.get("valor_pago")), r.get("codigo_identificador_emenda") or "",
+                           recebedor(benef), finalidade(r.get("objeto_despesa"))))
     return saida
 
 
@@ -617,7 +736,8 @@ def ler_ma(forcar: bool, ibge_de) -> list[Linha]:
         mun = r.get("Localizador de Gasto", "")
         ibge = ibge_de(mun, "MA") if mun and not mun.upper().startswith(("ESTADO", "MARANH", "DIVERSOS")) else None
         saida.append(Linha("MA", int(r.get("Exercício") or ano), r.get("Parlamentar", ""), False, ibge, g, area(r.get("Função", "")), False,
-                           numero(r.get("Valor Solicitado")), numero(r.get("Valor Pago"))))
+                           numero(r.get("Valor Solicitado")), numero(r.get("Valor Pago")), r.get("Número Emenda", ""),
+                           recebedor(r.get("Entidade Beneficiada")), finalidade(r.get("Objeto"))))
     # O portal devolve 2026 para qualquer ano pedido: só fica o ano que o arquivo diz.
     return saida
 
@@ -635,14 +755,11 @@ def ler_se(forcar: bool, ibge_de) -> list[Linha]:
     hoje = dt.date.today().year
     saida = []
     for ano in sorted(a for a in json.loads(baixar(api + "/anos", PASTA / "SE" / "anos.json", True)) if a >= PRIMEIRO_ANO):
-        pagina, rows = 1, []
-        while True:
-            d = json.loads(baixar(f"{api}?ano={ano}&page={pagina}&limit=100", PASTA / "SE" / f"{ano}-{pagina}.json", forcar or ano >= hoje - 1))
-            rows += d["data"]
-            if pagina >= d.get("totalPages", 1):
-                break
-            pagina += 1
-        for r in rows:
+        def ler(tamanho: int, pagina: int, ano: int = ano, de_novo: bool = forcar or ano >= hoje - 1) -> tuple[list[dict], int, int]:
+            d = json.loads(baixar(f"{api}?ano={ano}&page={pagina}&limit={tamanho}", PASTA / "SE" / f"{ano}-de{tamanho}-{pagina}.json", de_novo))
+            return d["data"], d["total"], d["totalPages"]
+        # O arquivo que o portal exporta não serve: tem as mesmas repetições e troca "200.000" por "R$ 200,00".
+        for r in juntar_paginas(ler, (100, 97, 83, 71, 61)):
             mun = (r.get("localidade") or "").strip()
             ibge = ibge_de(mun, "SE") if mun and not mun.upper().startswith(("ESTADO", "SERGIPE", "DIVERSOS")) else None
             ex = r.get("executor") or ""
@@ -650,7 +767,8 @@ def ler_se(forcar: bool, ibge_de) -> list[Linha]:
             orgao = re.sub(r"^\d+\s*-\s*", "", (r.get("orgaoProcessador") or "")).strip().upper()
             saida.append(Linha("SE", int(r.get("exercicio") or ano), r.get("parlamentar") or "", False, ibge,
                                grupo_pelo_nome(ex) if ex else None, AREAS_SE.get(orgao, "Outros"), False,
-                               numero(r.get("valorIndicado")), numero(pago) if pago else None))
+                               numero(r.get("valorIndicado")), numero(pago) if pago else None, "", recebedor(ex),
+                               finalidade(r.get("descricaoObjeto"))))
     # 2026 em diante: o painel de monitoramento (a plataforma que o portal indica), com a exportação completa.
     d = json.loads(baixar("https://sergipeemendasparlamentares.plataformatarget.com.br/api/emendas/export?", PASTA / "SE" / "painel.json", True))
     for r in (d["data"] if isinstance(d, dict) else d):
@@ -665,7 +783,8 @@ def ler_se(forcar: bool, ibge_de) -> list[Linha]:
         g = 0 if pix or "FUNDO A FUNDO" in inst else 2 if "DIRETA" in inst else grupo_pelo_nome(benef) if benef else None
         saida.append(Linha("SE", ano, r.get("autor") or "", False, ibge, g,
                            "Transferência especial" if pix else area(r.get("area") or r.get("cd_funcao") or ""), pix,
-                           float(r.get("valor") or 0), float(r.get("pagamento") or 0) + float(r.get("restoapagar_pago") or 0)))
+                           float(r.get("valor") or 0), float(r.get("pagamento") or 0) + float(r.get("restoapagar_pago") or 0),
+                           n, recebedor(benef, r.get("cnpj")), finalidade(r.get("objeto"))))
     return saida
 
 
@@ -732,9 +851,50 @@ def ligar(linhas: list[Linha]) -> dict[tuple[str, str], str]:
     return {a: dono[k] for a, k in volta.items() if k in dono}
 
 
+def modulos() -> dict[str, object]:
+    """Os leitores de emendas_uf/, um por estado: junta a fonte, a nota e os apelidos deles aos daqui."""
+    achados = {}
+    for uf in emendas_uf.UFS:
+        m = importlib.import_module(f".emendas_uf.{uf.lower()}", __package__)
+        ESTADOS[uf] = m.META
+        if m.NOTA:
+            NOTAS[uf] = m.NOTA
+        APELIDOS.update({(uf, k): v for k, v in m.APELIDOS.items()})
+        achados[uf] = m
+    return achados
+
+
+# A mesma área com grafias diferentes em cada estado ("Saude", "SAÚDE", "Desporto e Lazer") vira uma só.
+def area_unica(a: str) -> str:
+    return FUNCOES.get(sem_acento(a).upper().strip(), a)
+
+
 def nome_autor(l: Linha) -> str:
     n = nome_proprio(l.autor, pessoa=True)
     return re.sub(r"^Bloco\b", "Bloco", n)
+
+
+def anos_sem_pago(linhas: list[Linha]) -> set[tuple[str, int]]:
+    """(uf, ano) em que o valor é o indicado, e não o pago: os anos em que o estado não publica o pago (RJ em 2024), e também
+    aqueles em que menos da metade das linhas tem o pago (SE em 2025), que daria a impressão de que quase nada foi pago."""
+    com_pago, total = Counter(), Counter()
+    for l in linhas:
+        total[(l.uf, l.ano)] += 1
+        com_pago[(l.uf, l.ano)] += l.pago is not None
+    return {k for k, n in total.items() if com_pago[k] < n / 2}
+
+
+CAMPOS_DA_LINHA = ("ano", "autor", "chave", "coletiva", "ibge", "grupo", "area", "pix", "indicado", "pago", "num", "quem", "que")
+
+
+def guardar_linhas(linhas: list[Linha], ligacao: dict, lidos: set[str]) -> None:
+    """data/emendas-estaduais/linhas/<UF>.json: o detalhe de cada emenda dos estados lidos agora, para o mapa."""
+    hoje = dt.date.today().year
+    for uf in sorted(lidos):
+        ls = [[l.ano, nome_autor(l), None if l.coletiva else ligacao.get((l.uf, l.autor)), int(l.coletiva), l.ibge, l.grupo, area_unica(l.area),
+               int(l.pix), round(l.indicado, 2), None if l.pago is None else round(l.pago, 2), str(l.num or "").strip(), l.quem, l.que]
+              for l in linhas if l.uf == uf and PRIMEIRO_ANO <= l.ano <= hoje and (l.indicado or l.pago)]
+        _gravar({"uf": uf, "campos": CAMPOS_DA_LINHA, "linhas": ls}, LINHAS / f"{uf}.json")
 
 
 def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
@@ -742,14 +902,7 @@ def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
     linhas = [l for l in linhas if PRIMEIRO_ANO <= l.ano <= hoje and (l.indicado or l.pago)]
     tem_pago = {uf: m["pago"] for uf, m in meta.items()}
 
-    # Num ano em que o estado não publica o pago (RJ em 2024), o valor é o indicado.
-    # Também quando menos da metade das linhas do ano tem o pago (SE em 2025): o pago parcial daria a impressão de que
-    # quase nada foi pago.
-    com_pago, total = Counter(), Counter()
-    for l in linhas:
-        total[(l.uf, l.ano)] += 1
-        com_pago[(l.uf, l.ano)] += l.pago is not None
-    sem_pago_no_ano = {k for k, n in total.items() if com_pago[k] < n / 2}
+    sem_pago_no_ano = anos_sem_pago(linhas)
 
     def valor(l: Linha) -> float:
         return (l.pago or 0.0) if tem_pago[l.uf] and (l.uf, l.ano) not in sem_pago_no_ano else l.indicado
@@ -783,8 +936,9 @@ def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
                 a["gNulo"] = True
             else:
                 a["g"][l.grupo] += v
-            a["areas"][l.area] += v
+            a["areas"][area_unica(l.area)] += v
         ufs[l.uf][l.ano]["est"] += 0.0 if l.ibge else v
+        ufs[l.uf][l.ano]["aut"][(l.uf, quem)] += v
         if l.ibge:
             mun[l.ibge][l.ano]["aut"][(l.uf, quem)] += v
         if chave:
@@ -807,6 +961,15 @@ def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
         o["areas"] = [[k, r(v)] for k, v in em_ordem(a["areas"])[:MAX_AREAS] if v > 0]
         return o
 
+    def autores(a: dict, quantos: int) -> list:
+        """[nome, valor, chave tse]: o nome como o estado escreve; a página troca pelo de /politicos quando há chave. As
+        emendas de bloco, bancada ou de mais de um deputado vêm juntas, com o nome "coletiva"."""
+        return [["coletiva" if k[1] == "coletiva" else nomes_aut[k], r(v), k[1] if k[1].startswith("tse-") else None]
+                for k, v in sorted(a["aut"].items(), key=lambda kv: (-kv[1], str(kv[0])))[:quantos] if v > 0]
+
+    def quantos_autores(a: dict) -> int:
+        return sum(1 for (_, q), v in a["aut"].items() if v > 0 and q != "coletiva")
+
     uf_do_mun = {}
     for l in linhas:
         if l.ibge:
@@ -817,13 +980,12 @@ def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
         saida_mun[str(ibge)] = {}
         for ano, a in sorted(anos.items()):
             o = fechar(a, uf, ano)
-            # [nome, valor, chave tse]: o nome como o estado escreve; a página troca pelo de /politicos quando há chave.
-            # As emendas de bloco, bancada ou de mais de um deputado vêm juntas, com o nome "coletiva".
-            o["aut"] = [["coletiva" if k[1] == "coletiva" else nomes_aut[k], r(v), k[1] if k[1].startswith("tse-") else None]
-                        for k, v in sorted(a["aut"].items(), key=lambda kv: (-kv[1], str(kv[0])))[:MAX_AUTORES] if v > 0]
-            o["nAut"] = sum(1 for (_, q), v in a["aut"].items() if v > 0 and q != "coletiva")
+            o["aut"] = autores(a, MAX_AUTORES)
+            o["nAut"] = quantos_autores(a)
             saida_mun[str(ibge)][str(ano)] = o
-    saida_uf = {uf: {str(ano): dict(fechar(a, uf, ano), semCidade=r(a["est"])) for ano, a in sorted(anos.items())} for uf, anos in ufs.items()}
+    saida_uf = {uf: {str(ano): dict(fechar(a, uf, ano), semCidade=r(a["est"]), aut=[x for x in autores(a, MAX_AUTORES_UF + 1) if x[0] != "coletiva"],
+                                    nAut=quantos_autores(a), col=r(a["aut"].get((uf, "coletiva"), 0.0)))
+                     for ano, a in sorted(anos.items())} for uf, anos in ufs.items()}
     saida_dep = {}
     for chave, anos in deps.items():
         uf = next(u for (u, q) in nomes_aut if q == chave)
@@ -844,24 +1006,32 @@ def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
             "mun": saida_mun, "uf": saida_uf, "deputados": saida_dep}
 
 
+SIGLA = {str(k): s for k, s in c.SIGLAS.items()}
+
+
+def uf_do_mun(ibge: str) -> str | None:
+    return "DF" if ibge == str(IBGE_DF) else SIGLA.get(ibge[:2])
+
+
 def juntar(novo: dict, velho: dict, lidos: set[str]) -> dict:
-    """Os estados não lidos agora (fora do --uf, ou que falharam) ficam como estavam na cópia de referência."""
-    sigla = {str(k): s for k, s in c.SIGLAS.items()}
+    """Os estados não lidos agora (fora do --uf, ou que falharam) ficam como estavam na cópia de referência. Nos lidos,
+    ficam os anos que a fonte não traz mais: PE, AL, MA e CE só mostram o ano corrente, e o que fechou não pode sumir."""
     uf_dep = {e["chave"]: e["uf"] for e in eleitos()}
-    def manter(uf: str | None) -> bool:
-        return bool(uf) and uf not in lidos
-    for k, v in velho.get("mun", {}).items():
-        if manter("DF" if k == str(IBGE_DF) else sigla.get(k[:2])):
-            novo["mun"].setdefault(k, v)
-    for k, v in velho.get("uf", {}).items():
-        if manter(k):
-            novo["uf"].setdefault(k, v)
-    for k, v in velho.get("deputados", {}).items():
-        if manter(uf_dep.get(k)):
-            novo["deputados"].setdefault(k, v)
-    for k, v in velho.get("estados", {}).items():
-        if manter(k):
-            novo["estados"].setdefault(k, v)
+    # Os anos de cada estado que vêm da cópia de referência: todos, se ele não foi lido; senão, os que a leitura não trouxe.
+    faltam = {uf: {str(a) for a in e["anos"]} - ({str(a) for a in novo["estados"].get(uf, {}).get("anos", [])} if uf in lidos else set())
+              for uf, e in velho.get("estados", {}).items()}
+    for parte, uf_de in (("mun", uf_do_mun), ("uf", lambda k: k), ("deputados", uf_dep.get)):
+        for k, anos in velho.get(parte, {}).items():
+            antigos = {a: v for a, v in anos.items() if a in faltam.get(uf_de(k), ())}
+            if antigos:
+                novo[parte][k] = dict(sorted({**antigos, **novo[parte].get(k, {})}.items()))
+    for uf, e in velho.get("estados", {}).items():
+        if uf not in lidos:
+            novo["estados"].setdefault(uf, e)
+        elif faltam[uf]:
+            atual = novo["estados"].setdefault(uf, dict(e, anos=[]))
+            atual["anos"] = sorted(set(atual["anos"]) | {int(a) for a in faltam[uf]})
+            print(f"  {uf}: {', '.join(sorted(faltam[uf]))} não está mais na fonte; fica o que já tínhamos", flush=True)
     novo["anos"] = sorted(set(novo["anos"]) | {a for e in novo["estados"].values() for a in e["anos"]})
     return novo
 
@@ -874,11 +1044,14 @@ def _gravar(doc: dict, *destinos: Path) -> None:
 
 
 def main() -> None:
+    novos = modulos()
     p = argparse.ArgumentParser(prog="emendas-estaduais", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--uf", nargs="+", choices=sorted(ESTADOS), help="só estes estados (os outros vêm da cópia de referência)")
     p.add_argument("--sem-baixar", action="store_true", help="só copia a cópia de referência para o site")
     p.add_argument("--forcar", action="store_true", help="baixa de novo os anos fechados")
+    p.add_argument("--resumo", type=Path, help="grava neste JSON os estados lidos e os que falharam (para a carga trimestral)")
     args = p.parse_args()
+    inicio = dt.datetime.now().isoformat(timespec="seconds")
 
     if args.sem_baixar:
         if not REFERENCIA.exists():
@@ -900,26 +1073,39 @@ def main() -> None:
                 "MS": lambda f: ler_ms(f, ibge_de), "SC": lambda f: ler_sc(f), "SP": lambda f: ler_sp(f, ibge_de),
                 "PE": lambda f: ler_pe(f, ibge_de), "AL": lambda f: ler_al(f, ibge_de), "MA": lambda f: ler_ma(f, ibge_de),
                 "SE": lambda f: ler_se(f, ibge_de)}
+    leitores |= {uf: (lambda f, m=m: m.ler(f, ibge_de)) for uf, m in novos.items()}
     escolhidos = args.uf or sorted(ESTADOS)
     linhas: list[Linha] = []
-    falhou = []
-    for uf in escolhidos:
-        print(f"lendo {uf}…", flush=True)
+    falhou: dict[str, str] = {}
+    def ler(uf: str) -> list[Linha]:
+        t = time.monotonic()
         try:
-            ls = leitores[uf](args.forcar)
+            return leitores[uf](args.forcar)
+        finally:
+            print(f"  {uf}: {time.monotonic() - t:.0f} s", flush=True)
+    # Cada estado é um servidor diferente: dá para ler vários ao mesmo tempo sem pesar em nenhum.
+    with ThreadPoolExecutor(8) as fila:
+        tarefas = {uf: fila.submit(ler, uf) for uf in escolhidos}
+    for uf, tarefa in tarefas.items():
+        try:
+            ls = tarefa.result()
         except Exception as e:
-            print(f"  {uf} falhou: {e!r}", flush=True)
-            falhou.append(uf)
+            print(f"{uf} falhou: {e!r}", flush=True)
+            falhou[uf] = f"{type(e).__name__}: {e}"[:200]
             continue
         sem = sum(1 for l in ls if not l.ibge)
-        print(f"  {len(ls)} linhas; {sem} sem cidade; anos {sorted({l.ano for l in ls})}", flush=True)
+        print(f"{uf}: {len(ls)} linhas; {sem} sem cidade; anos {sorted({l.ano for l in ls})}", flush=True)
         linhas += ls
 
     lidos = {u for u in escolhidos if u not in falhou}
-    doc = montar(linhas, ligar(linhas), {uf: ESTADOS[uf] for uf in lidos})
-    if lidos != set(ESTADOS) and REFERENCIA.exists():
+    NOTAS.update({uf: m.NOTA for uf, m in novos.items() if m.NOTA})      # algumas notas dependem do que foi lido (GO)
+    ligacao = ligar(linhas)
+    doc = montar(linhas, ligacao, {uf: ESTADOS[uf] for uf in lidos})
+    guardar_linhas(linhas, ligacao, lidos)
+    if REFERENCIA.exists():
         doc = juntar(doc, json.loads(REFERENCIA.read_text(encoding="utf-8")), lidos)
-        print(f"  {', '.join(sorted(set(ESTADOS) - lidos))}: ficam como estavam na cópia de referência", flush=True)
+        if lidos != set(ESTADOS):
+            print(f"  {', '.join(sorted(set(ESTADOS) - lidos))}: ficam como estavam na cópia de referência", flush=True)
     ultimo = max(a for a in doc["anos"] if a < dt.date.today().year)
     print(f"\n{'UF':<3} {'ano':>4} {'linhas':>7} {'indicado':>10} {'pago':>10} {'sem cidade':>11}  (R$ mi, {ultimo})")
     for uf in sorted(doc["uf"]):
@@ -927,9 +1113,17 @@ def main() -> None:
         if a:
             pg = f"{a['p'] / 1e6:>10.1f}" if a["p"] is not None else f"{'—':>10}"
             print(f"{uf:<3} {ultimo:>4} {a['n']:>7} {a['i'] / 1e6:>10.1f} {pg} {a['semCidade'] / 1e6:>11.1f}")
-    print(f"{len(doc['mun'])} cidades; {len(doc['deputados'])} deputados ligados às páginas de /politicos")
+    print(f"{sum(len(k) == 7 for k in doc['mun'])} cidades; {len(doc['deputados'])} deputados ligados às páginas de /politicos")
     _gravar(doc, SAIDA, REFERENCIA)
     print(f"gravado {SAIDA.relative_to(c.RAIZ)} e {REFERENCIA.relative_to(c.RAIZ)}")
+    if args.resumo:
+        if args.uf and args.resumo.exists():        # a segunda tentativa dos que falharam: soma ao resumo da primeira
+            antes = json.loads(args.resumo.read_text(encoding="utf-8"))
+            inicio, lidos = antes["inicio"], lidos | set(antes["lidos"])
+            falhou = {uf: e for uf, e in {**antes["falhou"], **falhou}.items() if uf not in lidos}
+        args.resumo.parent.mkdir(parents=True, exist_ok=True)
+        args.resumo.write_text(json.dumps({"inicio": inicio, "fim": dt.datetime.now().isoformat(timespec="seconds"), "lidos": sorted(lidos),
+                                           "falhou": falhou}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if falhou:
         sys.exit(1)
 

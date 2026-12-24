@@ -9,6 +9,9 @@
  * Os dados são a pasta versionada que `uv run emendas-mapa` grava e `uv run espelho` leva ao bucket;
  * o resumo (site/public/data/emendas-mapa/resumo.json) diz qual versão está no ar. No servidor de
  * desenvolvimento a mesma pasta é servida por um link simbólico em /data/emendas-mapa/<versão>.
+ *
+ * O botão "Deputados estaduais" (?de=estaduais) troca os dados pelos dos 26 estados e do DF: outra pasta do mesmo formato,
+ * de `uv run emendas-mapa-estadual`. Sem ela, o botão não aparece e a página é só a do Congresso.
  */
 import Base from "../../layouts/Base.astro";
 import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
@@ -23,6 +26,8 @@ interface Resumo { versao: string; base: string; anos: number[]; municipios: num
 const arquivos = import.meta.glob<Resumo>("../../../public/data/emendas-mapa/resumo.json", { eager: true, import: "default" });
 const r: Resumo | null = Object.values(arquivos)[0] ?? null;
 const base = r ? (import.meta.env.DEV ? `/data/emendas-mapa/${r.versao}` : r.base) : "";
+const dosEstados = Object.values(import.meta.glob<{ versao: string; base: string }>("../../../public/data/emendas-mapa-estadual/resumo.json", { eager: true, import: "default" }))[0];
+const baseEstadual = dosEstados && (import.meta.env.DEV ? `/data/emendas-mapa-estadual/${dosEstados.versao}` : dosEstados.base);
 const anos = r ? `${r.anos[0]}–${r.anos.at(-1)}` : "";
 // A nota de Brasília, na caixinha do "?": o valor sai do resumo, para não envelhecer quando os dados mudam.
 const brasilia = r?.brasilia_mil && r.total_mil
@@ -45,7 +50,7 @@ const partidos = partidosDosAutores();
     <EmendasAbas ativa="mapa" compacto />
   </div>
   {r
-    ? <div class="mapa-emendas" data-base={base} data-versao={r.versao} data-fornecedores={forn} data-forn-ate={fornAte} set:html={marcacao} />
+    ? <div class="mapa-emendas" data-base={base} data-base-estadual={baseEstadual} data-versao={r.versao} data-fornecedores={forn} data-forn-ate={fornAte} set:html={marcacao} />
     : <div class="wrap"><p class="sem-dados">Os dados do mapa ainda não foram gerados (<code>uv run emendas-mapa</code>).</p></div>}
 </Base>
 

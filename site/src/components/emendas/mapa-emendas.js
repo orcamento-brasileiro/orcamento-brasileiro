@@ -1,10 +1,46 @@
-(async () => {
-  const raiz = document.querySelector(".mapa-emendas");
-  const BASE = raiz.dataset.base;   // a pasta versionada dos dados (bucket; localmente, a cópia em /data/)
+/**
+ * O mapa das emendas no computador, e as contas que o celular usa (mapa-emendas-celular.js).
+ *
+ * O mesmo mapa mostra dois conjuntos de dados, nunca somados: as emendas do Congresso (dinheiro da União) e as dos
+ * deputados estaduais e distritais (dinheiro de cada estado). O botão do alto troca um pelo outro sem recarregar a página:
+ * o bloco volta à marcação original e montar() roda de novo. O endereço guarda a escolha (?de=estaduais).
+ * O que muda no modo dos estados (ESTADUAL):
+ * - o Brasil mostra quanto cada estado pagou, sem rosto: um deputado só manda para o estado dele;
+ * - nem todo estado publica todo ano, e alguns só publicam o que foi indicado: o mapa e os textos dizem isso;
+ * - Brasília entra: lá são os distritais, e o dinheiro é gasto lá.
+ */
+(() => {
+const raiz = document.querySelector(".mapa-emendas");
+let terras = null;   // os contornos dos estados e das cidades: baixados uma vez só, valem para os dois modos
+const contornos = () => (terras ??= Promise.all([d3.json("/data/mapa/estados.geojson"), d3.json("/data/mapa/municipios.geojson")]).then((geos) => {
+  // O IBGE entrega os polígonos no sentido anti-horário (padrão GeoJSON); o d3 espera o contrário e
+  // leria cada um como "o globo inteiro menos o polígono" — o que estoura o contorno e joga os
+  // centróides no antípoda. Inverte polígono a polígono, como faz src/mapa/pagina.html.
+  for (const geo of geos) {
+    for (const f of geo.features) {
+      const gm = f.geometry;
+      for (const p of (gm.type === "Polygon" ? [gm.coordinates] : gm.coordinates)) {
+        if (d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI) for (const anel of p) anel.reverse();
+      }
+    }
+  }
+  return geos;
+}));
+
+/** Monta o mapa. `signal` desliga os ouvintes da janela quando o modo troca; `de` diz de onde se veio: a cidade aberta e o zoom. */
+async function montar(ESTADUAL, signal, trocarPara, de) {
+  const BASE = ESTADUAL ? raiz.dataset.baseEstadual : raiz.dataset.base;   // a pasta versionada dos dados (bucket; localmente, a cópia em /data/)
+  const AUTORES = ESTADUAL ? "deputados" : "autores";
+  let ondeEstou = () => ({});
+  raiz.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-de]");
+    if (b && b.getAttribute("aria-pressed") !== "true") trocarPara(b.dataset.de === "estaduais", ondeEstou());
+  }, { signal });
   const svg = d3.select("#mapa"), g = svg.append("g");
   // A cara do autor escolhido vira o preenchimento das bolhas. Em objectBoundingBox o mesmo
   // padrão serve a todos os círculos: cada um recorta a foto no seu próprio tamanho.
   const defs = svg.append("defs");
+  if (ESTADUAL) defs.html(`<pattern id="sem-dados" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="h1"></rect><rect width="1.6" height="6" class="h2"></rect></pattern>`);
   const padrao = defs.append("pattern").attr("id", "cara-autor")
     .attr("patternContentUnits", "objectBoundingBox").attr("width", 1).attr("height", 1);
   const padraoImg = padrao.append("image").attr("width", 1).attr("height", 1)
@@ -59,13 +95,13 @@
     return `R$\u00a0${t}${nome ? `\u00a0${nome}${parseFloat(t.replace(",", ".")) < 2 ? "ão" : "ões"}` : t === "0" ? "" : "\u00a0mil"}`;
   };
 
-  const [uf, mun, dados, caras, rostosUf] = await Promise.all([
-    d3.json("/data/mapa/estados.geojson"),
-    d3.json("/data/mapa/municipios.geojson"),
+  const [[uf, mun], dados, caras, rostosUf] = await Promise.all([
+    contornos(),
     d3.json(`${BASE}/municipios.json`),
     d3.json(`${BASE}/autores.json`),   // foto, partido e casa de cada parlamentar
-    d3.json(`${BASE}/rostos-uf.json`).catch(() => null),   // quem mais mandou para cada estado, ano a ano
+    ESTADUAL ? null : d3.json(`${BASE}/rostos-uf.json`).catch(() => null),   // quem mais mandou para cada estado, ano a ano
   ]);
+  if (signal.aborted) return;   // trocou de modo antes de os dados chegarem
 
   for (const a of Object.values(caras)) if (a.foto) { a.mini = `${BASE}/${a.foto.replace("fotos/", "mini/")}`; a.foto = `${BASE}/${a.foto}`; }
 
@@ -73,7 +109,7 @@
   const curto = (mil) => {
     const v = mil * 1e3;
     if (v >= 1e9) return (v / 1e9).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " bi";
-    if (v >= 1e6) return Math.round(v / 1e6).toLocaleString("pt-BR") + " mi";
+    if (v >= 1e6) return (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: ESTADUAL && v < 1e7 ? 1 : 0 }) + " mi";
     return Math.round(v / 1e3).toLocaleString("pt-BR") + " mil";
   };
   const escapar = (s) => String(s).replace(/[&<>"]/g, (c) =>
@@ -87,14 +123,15 @@
     return `<span class="cara ${tam} vazia">${escapar(sigla(nome))}</span>`;
   }
   function sigla(nome) {
-    const limpo = nome.replace(/^(Bancada d[oae]s?|Comissão d[oae]s?)\s*/i, "").trim();
+    const limpo = nome.replace(/^(Bancada d[oae]s?|Comissão d[oae]s?|Bloco( Deputado)?)\s*/i, "").trim();
     return limpo.split(/\s+/).filter((p) => p.length > 2).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "?";
   }
   /** Linha de apoio do autor. Comissão, bancada e relator são colegiados: não têm cara, e dizer
    *  "sem foto" soaria defeito — o que falta mesmo é só a dos parlamentares que não casaram. */
-  const colegiado = (nome) => /^(bancada|comissão|comissao|relator)/i.test(nome);
+  const colegiado = (nome) => (ESTADUAL ? !!caras[nome]?.col : /^(bancada|comissão|comissao|relator)/i.test(nome));
   const legenda2 = (nome) => {
     const p = caras[nome];
+    if (ESTADUAL) return !p ? "" : p.col ? `Emenda coletiva · ${p.uf}` : `${p.casa} · ${partidoDe(nome) || p.uf}`;
     if (p) return `${p.casa}${p.partido ? ` · ${p.partido}` : ""}${p.uf ? `-${p.uf}` : ""}`;
     return colegiado(nome) ? "colegiado do Congresso" : "não achei no cadastro";
   };
@@ -119,18 +156,6 @@
     return p?.partido ? `${p.partido}${p.uf ? `${p.partido === "sem partido" ? ", " : "-"}${p.uf}` : ""}` : "";
   };
 
-  // O IBGE entrega os polígonos no sentido anti-horário (padrão GeoJSON); o d3 espera o contrário e
-  // leria cada um como "o globo inteiro menos o polígono" — o que estoura o contorno e joga os
-  // centróides no antípoda. Inverte polígono a polígono, como faz src/mapa/pagina.html.
-  for (const geo of [uf, mun]) {
-    for (const f of geo.features) {
-      const gm = f.geometry;
-      for (const p of (gm.type === "Polygon" ? [gm.coordinates] : gm.coordinates)) {
-        if (d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI) for (const anel of p) anel.reverse();
-      }
-    }
-  }
-
   // Centróide de cada município a partir da própria malha: nada de novo no pipeline.
   const centro = new Map();
   for (const f of mun.features) {
@@ -143,11 +168,14 @@
     .map(([ibge, d]) => ({ ibge, ...d, c: centro.get(ibge) }))
     .filter((d) => d.c && Number.isFinite(d.c[0]));
   const lugarPor = new Map(lugares.map((d) => [d.ibge, d]));
+  const COD_UF = Object.fromEntries(lugares.map((d) => [d.u, d.ibge.slice(0, 2)]));
   const semCentro = Object.keys(dados.mun).length - lugares.length;
   if (semCentro) console.warn(`${semCentro} municípios sem centróide na malha`);
 
-  // Começa no último ano (2026, em andamento); "tudo" (iAno === ANOS.length) soma 2014–2026.
-  let iAno = ANOS.length - 1, semDF = true;
+  // Começa no último ano (2026, em andamento); "tudo" (iAno === ANOS.length) soma todos. Nos estados, no último ano
+  // fechado: no meio do ano quase nada foi pago, e os estados ficam sem comparação.
+  let iAno = ESTADUAL ? Math.max(0, ANOS.indexOf(Math.min(ANOS.at(-1), new Date().getFullYear() - 1))) : ANOS.length - 1;
+  let semDF = !ESTADUAL;
   let autorSel = null, serieAutor = null;   // serieAutor: Map ibge → série anual só desse autor
   let filtroTipo = "";                      // "" = todos os tipos de emenda
   // Com um autor escolhido vale a série dele; sem autor, a do tipo pedido (d.st) ou a soma (d.s).
@@ -160,6 +188,48 @@
   // Brasília concentra uma parte grande de tudo: é a sede dos órgãos e entidades que recebem, não o lugar do gasto.
   // Com ela dentro, a bolha dela engole a escala e o resto do país vira poeira.
   const DF = "5300108";
+
+  // ---- Os estados, no modo deles ---------------------------------------------------------------
+  const anosEscolhidos = () => (iAno === ANOS.length ? d3.range(ANOS.length) : [iAno]);
+  let semCidadeDoAutor = null;   // o que o deputado escolhido mandou sem que a fonte diga a cidade, ano a ano
+  /** Cada estado no ano, no tipo e no deputado escolhidos: {cod, sigla, nome, v, n: cidades, dep: deputados, pago: o que a fonte
+   *  diz que foi pago, sem: sem cidade, falta: por que não há dado}. O total vem do estado, e não da soma das cidades:
+   *  uma parte das emendas não diz a cidade. */
+  function estadosAgora() {
+    const anos = anosEscolhidos(), soma = (s, vale = () => true) => d3.sum(anos, (i) => (vale(i) ? s?.[i] ?? 0 : 0));
+    const cidades = d3.rollup(lugares.filter((d) => valorDe(d) > 0), (g) => g.length, (d) => d.u);
+    return Object.entries(dados.uf).map(([sigla, e]) => {
+      const g = { cod: COD_UF[sigla], id: COD_UF[sigla], sigla, nome: e.nome, n: cidades.get(sigla) ?? 0, falta: "", dados: e };
+      if (autorSel) {
+        const dele = caras[autorSel]?.uf === sigla, s = dele ? ANOS.map((_, i) => d3.sum(serieAutor.values(), (x) => x[i]) + semCidadeDoAutor[i]) : [];
+        return { ...g, v: soma(s), pago: soma(s, (i) => e.pago[i]), sem: dele ? soma(semCidadeDoAutor) : 0 };
+      }
+      const s = filtroTipo ? e.px : e.s;
+      if (filtroTipo && !e.pix) g.falta = "tipo"; else if (anos.every((i) => e.s[i] == null)) g.falta = "ano";
+      return { ...g, v: g.falta ? 0 : soma(s), pago: g.falta ? 0 : soma(s, (i) => e.pago[i]), sem: g.falta ? 0 : soma(filtroTipo ? e.pxsem : e.sem),
+        dep: (filtroTipo ? e.ndx : e.nd)[iAno] };
+    });
+  }
+  /** Só o indicado: a fonte não diz quanto foi pago (ou só diz de menos da metade do valor, somando os anos). */
+  const soIndicado = (g) => g.v > 0 && g.pago < g.v / 2;
+  /** "O valor é o indicado…", quando algum dos anos escolhidos não tem o pago. */
+  function avisoDoPago(sigla) {
+    const e = dados.uf[sigla], sem = anosEscolhidos().filter((i) => e.pago[i] === 0);
+    if (!sem.length) return "";
+    return sem.length === anosEscolhidos().filter((i) => e.pago[i] != null).length ? "É o valor indicado: a fonte não diz quanto foi pago."
+      : `De ${emLista(sem.map((i) => String(ANOS[i])))}, é o valor indicado: a fonte não diz quanto foi pago.`;
+  }
+  /** Os anos que o estado publica: "2026", "2025 e 2026". */
+  const anosDe = (sigla) => emLista(ANOS.filter((_, i) => dados.uf[sigla].s[i] != null).map(String));
+  const quandoFoi = () => (iAno === ANOS.length ? `de ${ANOS[0]} a ${ANOS.at(-1)}` : `em ${ANOS[iAno]}`);
+  // Brasília também recebe de deputados de outros estados (Minas paga hospitais federais, que têm sede lá).
+  const dosDeputados = (sigla) => (sigla === "DF" ? "de deputados distritais e estaduais" : "de deputados estaduais");
+  /** O alto do mapa do Brasil: quanto foi pago (só o pago, e nunca o indicado) e em quantos estados. */
+  function resumoDoBrasil(es) {
+    const total = d3.sum(es, (g) => g.pago), pagos = es.filter((g) => g.pago > 0), df = pagos.some((g) => g.sigla === "DF"), n = pagos.length - (df ? 1 : 0);
+    const onde = [n ? `em ${n} ${n === 1 ? "estado" : "estados"}` : "", df ? "no DF" : ""].filter(Boolean).join(" e ");
+    return { total, onde };
+  }
 
   // Com um autor escolhido, as bolhas dele levam o rosto dele (um só, grande o bastante).
   let modoCara = true;
@@ -226,6 +296,8 @@
     grupos = []; soltos = [];
     if (nivelAgrupado === "mun") {
       soltos = emDesenho;
+    } else if (ESTADUAL) {
+      grupos = estadosDoMapa();
     } else {
       const porUf = new Map();
       for (const d of emDesenho) {
@@ -243,12 +315,59 @@
         grupos.push(g);
       }
     }
-    const maior = Math.max(d3.max(grupos, (g) => g.v) ?? 0, d3.max(soltos, valorDe) ?? 0, 1);
+    // Brasília recebe tudo o que é do DF, e é um estado inteiro numa cidade só: fora da escala, para as outras não virarem pontos.
+    const maior = Math.max(d3.max(grupos, (g) => g.v) ?? 0, d3.max(soltos, (d) => (ESTADUAL && d.ibge === DF ? 0 : valorDe(d))) ?? 0, 1);
     raio.domain([0, maior]);
+    if (ESTADUAL) espalharEstados();
     desenharMarcas();
   }
 
-  const raioGrupo = (g) => Math.max(R_MIN_GRUPO, raio(g.v));
+  // Os estados no modo deles: uma bolha com o valor. As grandes levam a sigla dentro; as pequenas, ao lado.
+  function estadosDoMapa() {
+    return estadosAgora().filter((g) => g.v > 0).sort((a, b) => b.v - a.v).map((g) => ({ ...g, itens: [], quem: autorSel ? [[autorSel, g.v]] : [], dono: autorSel }));
+  }
+  const DENTRO = 23;   // px: do tamanho em que "553 mi" cabe na bolha
+  const NO_LESTE = new Set(["RN", "PB", "PE", "AL", "SE", "ES", "RJ", "CE"]);   // ao lado, o mar deixa a letra livre
+  /** Afasta as bolhas que se cobrem (Goiás e o DF, o Nordeste) e acha um lugar livre para cada nome. */
+  function espalharEstados() {
+    for (const g of grupos) { [g.x0, g.y0] = projecao(centroUfGeo.get(g.id)); g.x = g.x0; g.y = g.y0; g.r = raioGrupo(g); }
+    d3.forceSimulation(grupos).force("x", d3.forceX((g) => g.x0).strength(0.25)).force("y", d3.forceY((g) => g.y0).strength(0.25))
+      .force("c", d3.forceCollide((g) => g.r + 1.5).strength(1).iterations(4)).stop().tick(200);
+    const letras = grupos.filter((g) => { g.px = g.x; g.py = g.y; g.lado = null; return g.r < DENTRO; });
+    // Quanto um nome entraria nas outras bolhas e nos outros nomes, em px.
+    const custo = (g, [, x, y]) => {
+      const x0 = g.x + x, y0 = g.y + y - 11, x1 = x0 + g.larg, y1 = y0 + 14;
+      return d3.sum(grupos, (o) => {
+        if (o === g) return 0;
+        const bolha = Math.max(0, o.r + 1 - Math.hypot(Math.max(x0 - o.x, 0, o.x - x1), Math.max(y0 - o.y, 0, o.y - y1)));
+        if (!o.lado) return bolha;
+        const a = o.x + o.lado[1], b = o.y + o.lado[2] - 11;
+        return bolha + Math.max(0, Math.min(Math.min(x1, a + o.larg) - Math.max(x0, a), Math.min(y1, b + 14) - Math.max(y0, b)));
+      });
+    };
+    for (const vez of [1, 2]) for (const g of letras) {   // na segunda vez, cada nome já sabe onde os outros ficaram
+      const w = g.larg = 24 + 6.2 * curto(g.v).length, r = g.r, v = 0.7 * r + 7;
+      const d = ["d", r + 5, 4], e = ["e", -r - 5 - w, 4], b = ["b", -w / 2, r + 14], c = ["c", -w / 2, -r - 6];
+      const cantos = [["d", 0.7 * r + 4, 4 - v], ["d", 0.7 * r + 4, 4 + v], ["e", -0.7 * r - 4 - w, 4 - v], ["e", -0.7 * r - 4 - w, 4 + v]];
+      const ordem = [...(NO_LESTE.has(g.sigla) ? [d, b, c, e] : [b, d, e, c]), ...cantos];
+      g.lado = ordem.find((l) => custo(g, l) === 0) ?? d3.least(ordem, (l) => custo(g, l));
+      if (r >= 19 && custo(g, g.lado) > 3) g.lado = null;   // sem lugar em volta: a letra vai dentro, menor
+    }
+  }
+  function rotuloDoEstado(sel, g, r) {
+    const txt = sel.select(".uf-txt").attr("display", autorSel ? "none" : null);
+    sel.classed("indicado", !autorSel && soIndicado(g)).classed("estado", !autorSel).classed("fora", !!g.lado);
+    if (autorSel) return;
+    const [onde, esq, y] = g.lado ?? ["b", 0, 0], ancora = { d: "start", e: "end" }[onde] ?? "middle", x = onde === "d" ? esq : onde === "e" ? esq + g.larg : 0;
+    const grande = !g.lado && r >= 38;
+    txt.classed("miuda", !g.lado && r < DENTRO);
+    const html = (g.lado ? `<tspan x="${x}" y="${y}" class="s">${g.sigla}</tspan> ${curto(g.v)}`
+      : `<tspan x="0" y="${grande ? -3 : -2}" class="s${grande ? " g" : ""}">${g.sigla}</tspan><tspan x="0" y="${grande ? 14 : 11}"${grande ? ' class="g"' : ""}>${curto(g.v)}</tspan>`);
+    // Só mexe se mudou: soltar o mouse redesenha as marcas, e trocar a letra sob o ponteiro engoliria o clique.
+    if (txt.node().dataset.html !== html) { txt.attr("text-anchor", ancora).html(html); txt.node().dataset.html = html; }
+  }
+
+  const raioGrupo = (g) => (ESTADUAL && !autorSel ? Math.max(6, raio(g.v)) : Math.max(R_MIN_GRUPO, raio(g.v)));
   const comRosto = () => modoCara && caraCabe();
   // De perto (ZOOM_MALHA em diante), o município sozinho vira rosto também, com o piso dos grupos:
   // senão dois municípios minúsculos juntos ganhavam um retrato e Ribeirão Preto sozinha era um ponto.
@@ -265,6 +384,25 @@
   const rostoDe = (d) => autorSel ? (caras[autorSel]?.foto ? "cara-autor" : null)
     : (padraoDe(rostos("mun", d.ibge)[0]?.[0] ?? "") || null);
 
+  // Nos estados, de perto, só entram as cidades do estado que está no meio da tela, e o tamanho compara umas com as outras:
+  // cada estado tem os seus deputados e o seu dinheiro.
+  let foco = null;
+  function focar() {
+    foco = nivelAgrupado === "mun" ? estadoNaVista() : null;
+    if (!foco || autorSel) return;
+    raio.range([0, 38]).domain([0, d3.max(soltos, (d) => (d.u === foco ? valorDe(d) : 0)) || 1]);
+  }
+  /** As maiores à vista, menos as que cobririam o rosto de uma maior: essas aparecem ao aproximar. */
+  function semSobrepor(ds, t) {
+    const postas = [], quantas = 1.7 * rostosEm(t.k);
+    for (const d of ds) {   // já vêm da maior para a menor
+      if (postas.length >= quantas) break;
+      const [x, y] = t.apply(projecao(d.c)), r = raioSolto(d);
+      if (postas.every((q) => Math.hypot(q.x - x, q.y - y) > 0.8 * (q.r + r))) postas.push({ d, x, y, r });
+    }
+    return postas.map((q) => q.d);
+  }
+
   /** Está dentro do palco (com folga)? Retratos e nomes só para esses: fora da tela seria foto baixada à toa. */
   function naVista(x, y, folga = 60) {
     const m = palco.getBoundingClientRect();
@@ -276,8 +414,10 @@
     const t = d3.zoomTransform(svg.node());
     // municípios sozinhos: a bolha de sempre, agora em px de tela
     // quem ganha rosto: com autor escolhido, todos os dele à vista; senão, os maiores à vista
+    if (ESTADUAL) focar();
     const aVista = soltos.filter((d) => naVista(...t.apply(projecao(d.c)), 0));
-    const principais = new Set((autorSel ? aVista : [...aVista].sort((a, b) => valorDe(b) - valorDe(a)).slice(0, rostosEm(t.k))).map((d) => d.ibge));
+    const principais = new Set((autorSel ? aVista : ESTADUAL ? semSobrepor(aVista.filter((d) => d.u === foco), t)
+      : [...aVista].sort((a, b) => valorDe(b) - valorDe(a)).slice(0, rostosEm(t.k))).map((d) => d.ibge));
     comRostoAgora = comRosto() ? principais : new Set();
     const todosAparecem = !!autorSel;   // com um parlamentar escolhido, todo lugar dele à vista
     const bolhas = gBolhas.selectAll("circle").data(soltos, (d) => d.ibge);
@@ -317,6 +457,7 @@
     novos.append("circle").attr("class", "aro");
     novos.append("rect").attr("class", "selo").attr("rx", 9).attr("height", 18);
     novos.append("text").attr("class", "selo-txt").attr("text-anchor", "middle").attr("dy", "0.35em");
+    if (ESTADUAL) novos.append("text").attr("class", "uf-txt");
     novos.merge(gs).each(function (g) {
       const r = raioGrupo(g), [x, y] = t.apply([g.px, g.py]);
       const padrao = comRosto() && g.dono && naVista(x, y) ? padraoDe(g.dono) : null;
@@ -325,6 +466,7 @@
       const sel = d3.select(this).attr("transform", `translate(${x},${y})`).classed("foto", !!padrao);
       sel.select(".fundo").attr("r", r).style("fill", padrao ? `url(#${padrao})` : null);
       sel.select(".aro").attr("r", r + 1);
+      if (ESTADUAL) rotuloDoEstado(sel, g, r);
       const comSelo = !!autorSel;
       const txt = sel.select(".selo-txt").attr("display", comSelo ? null : "none").attr("x", r * 0.62).attr("y", -r * 0.62).text(comSelo ? curto(g.v) : "");
       const larg = comSelo ? Math.ceil(txt.node().getComputedTextLength()) + 12 : 0;
@@ -359,7 +501,8 @@
         const [, autor, tipo, a0, a1, mil] = l;
         // Gente com foto, e os colegiados (bancada, comissão, relator) como monograma: o dinheiro deles
         // está no tamanho da bolha da cidade e precisa ter uma cara no pacote também.
-        if (!caras[autor]?.foto && !colegiado(autor)) continue;
+        // Nos estados, também os deputados sem foto: suplentes e quem deixou a Assembleia.
+        if (ESTADUAL ? !caras[autor] : !caras[autor]?.foto && !colegiado(autor)) continue;
         if (iAno !== ANOS.length && !(a0 <= ANOS[iAno] && ANOS[iAno] <= a1)) continue;
         if (filtroTipo && tipo !== filtroTipo) continue;
         const r = soma.get(autor) ?? { nome: autor, v: 0, ls: [] };
@@ -378,7 +521,7 @@
   let munHover = null;
   function largurasNaTela(t) {
     const alvos = [];
-    for (const d of [munSel, munHover]) {
+    for (const d of ESTADUAL ? [munSel] : [munSel, munHover]) {   // nos estados, passar o mouse mostra o cartão da cidade
       if (!d || alvos.some((a) => a.d.ibge === d.ibge)) continue;
       const f = feicaoMun.get(d.ibge);
       if (!f) continue;
@@ -403,10 +546,10 @@
       // círculos empacotados em volta do centro, cabendo no território
       const maior = d3.max(pessoas, (p) => p.v) || 1;
       const esc = d3.scaleSqrt().domain([0, maior]).range([0, 1]);
-      const nos = pessoas.map((p) => ({ ...p, r: 8 + 28 * esc(p.v) }));
+      const nos = pessoas.map((p) => ({ ...p, r: (ESTADUAL ? 12 : 8) + 28 * esc(p.v) }));   // o selo no pé pede um respiro
       d3.packSiblings(nos);
       const env = nos.length ? d3.packEnclose(nos) : { x: 0, y: 0, r: 1 };
-      const fator = Math.min(1, (lado * 0.42) / env.r);
+      const fator = Math.min(1, (lado * (ESTADUAL ? 0.52 : 0.42)) / env.r);
       const sel = d3.select(this);
       // O rótulo é centrado na cidade, mas não pode sair do palco: numa tela estreita, o nome de
       // uma cidade na beirada ficava cortado pela borda.
@@ -439,17 +582,19 @@
       pn.append("rect").attr("class", "selo").attr("rx", 8).attr("height", 16);
       pn.append("text").attr("class", "selo-txt").attr("text-anchor", "middle").attr("dy", "0.35em");
       pn.merge(ps).each(function (p) {
-        const px = cx + (p.x - env.x) * fator, py = cy + (p.y - env.y) * fator, r = Math.max(7, p.r * fator), pad = padraoDe(p.nome);
+        const px = cx + (p.x - env.x) * fator, py = cy + (p.y - env.y) * fator, r = Math.max(7, (p.r - (ESTADUAL ? 4 : 0)) * fator), pad = padraoDe(p.nome);
         const s = d3.select(this);
-        const mono = !pad && colegiado(p.nome);
-        s.classed("foto", !!pad).classed("colegiado", mono).classed("mini", r < 16);   // rosto pequeno: selo só ao passar o mouse
+        const mono = !pad && (ESTADUAL || colegiado(p.nome));
+        s.classed("foto", !!pad).classed("colegiado", mono).classed("mini", r < (ESTADUAL ? 18 : 16));   // rosto pequeno: selo só ao passar o mouse
         s.select(".fundo").attr("cx", px).attr("cy", py).attr("r", r).style("fill", pad ? `url(#${pad})` : null);
         s.select(".aro").attr("cx", px).attr("cy", py).attr("r", r + 1);
         s.select(".mono").attr("x", px).attr("y", py).style("font-size", `${Math.max(8, Math.round(r * 0.8))}px`).text(mono ? sigla(p.nome) : "");
         // O valor que cada um mandou, num selo no canto do retrato — é o que a pessoa veio ver.
-        const txt = s.select(".selo-txt").attr("x", px + r * 0.7).attr("y", py - r * 0.7).text(curto(p.v));
+        // Nos estados, no pé da própria bolha: num canto, ele caía em cima do rosto vizinho.
+        const [sx, sy] = ESTADUAL ? [px, py + r - 2] : [px + r * 0.7, py - r * 0.7];
+        const txt = s.select(".selo-txt").attr("x", sx).attr("y", sy).text(curto(p.v));
         const larg = Math.ceil(txt.node().getComputedTextLength()) + 10;
-        s.select(".selo").attr("x", px + r * 0.7 - larg / 2).attr("y", py - r * 0.7 - 8).attr("width", Math.max(1, larg));
+        s.select(".selo").attr("x", sx - larg / 2).attr("y", sy - 8).attr("width", Math.max(1, larg));
       });
     });
   }
@@ -459,7 +604,7 @@
       <h2>${escapar(p.nome)} <span>${escapar(legenda2(p.nome))}</span></h2>
       <p class="sub">${brl(p.v)} para ${escapar(d.n)} em ${rotuloAno()} · ${p.n} emenda${p.n > 1 ? "s" : ""}</p>
       <p class="dica">${verbo(ev)} ${munSel?.ibge === d.ibge ? "para ver só as emendas dele, aqui e no mapa." : "para entrar na cidade."}</p>`;
-    cartao.classList.remove("fixo");
+    cartao.className = "cartao";
     cartao.hidden = false;
     posicionarCartao(ev);
   }
@@ -476,6 +621,7 @@
   /** Clique num estado: enquadra o estado, já no nível dos municípios. */
   function aproximarGrupo(g) {
     const m = palco.getBoundingClientRect();
+    if (ESTADUAL) { entrarNoEstado(g.sigla); return; }
     const ps = g.itens.map((d) => projecao(d.c));
     const [x0, x1] = d3.extent(ps, (p) => p[0]), [y0, y1] = d3.extent(ps, (p) => p[1]);
     const cabe = 0.85 / Math.max((x1 - x0) / m.width, (y1 - y0) / m.height, 1e-9);
@@ -484,8 +630,46 @@
     svg.transition().duration(650).call(zoom.transform, d3.zoomIdentity.translate(m.width / 2 - k * cx, m.height / 2 - k * cy).scale(k));
   }
 
+  /** Nos estados, enquadra o contorno do estado, à direita do quadro com o nome dele. O DF é uma cidade só: abre Brasília. */
+  let entrou = null;   // o estado clicado: vale até a pessoa mover o mapa (o meio da tela de Roraima cai no Amazonas)
+  function entrarNoEstado(sigla) {
+    if (sigla === "DF" && !autorSel) { abrirMunicipio(lugarPor.get(DF)); return; }
+    entrou = sigla;
+    const m = palco.getBoundingClientRect(), [[x0, y0], [x1, y1]] = caminho.bounds(uf.features.find((f) => String(f.properties.id) === COD_UF[sigla]));
+    const esq = m.width > 1000 ? 290 : 20, larg = m.width - esq - 20;
+    const k = Math.min(400, Math.max(ZOOM_MALHA, Math.min(larg / (x1 - x0), (m.height - 40) / (y1 - y0))));
+    svg.transition().duration(650).call(zoom.transform, d3.zoomIdentity.translate(esq + larg / 2 - (k * (x0 + x1)) / 2, m.height / 2 - (k * (y0 + y1)) / 2).scale(k));
+  }
+  /** O cartão de um estado: quanto, para quantas cidades, de quantos deputados; e o que a fonte não diz. */
+  function cartaoDoEstado(g, ev) {
+    if (g.falta) {
+      cartao.innerHTML = `<h2>${escapar(g.nome)}</h2><p class="sub">${g.falta === "tipo" ? "A fonte não separa as emendas Pix das outras."
+        : `Sem dados ${iAno === ANOS.length ? "" : `de ${ANOS[iAno]}`}. O estado só publica ${anosDe(g.sigla)}.`}</p>`;
+    } else {
+      const aviso = avisoDoPago(g.sigla), sem = g.sem / g.v;
+      cartao.innerHTML = `
+        <h2>${escapar(g.nome)}</h2>
+        <p class="val">${brl(g.v)} <small>${soIndicado(g) ? "" : "pagos "}${quandoFoi()}</small></p>
+        <p class="sub">${autorSel ? `de ${escapar(autorSel)}` : `${g.n === 1 ? "1 cidade" : `${g.n} cidades`}, ${g.dep} deputados`}</p>
+        ${aviso ? `<p class="sub">${aviso}</p>` : ""}
+        ${sem >= 0.01 ? `<p class="sub">${brl(g.sem)} sem a cidade informada.</p>` : ""}
+        <p class="dica">${verbo(ev)} para entrar ${g.sigla === "DF" ? "em Brasília" : "no estado"}.</p>`;
+    }
+    cartao.className = "cartao";
+    cartao.hidden = false;
+    posicionarCartao(ev);
+  }
+  /** O estado sem dados não tem bolha: o cartão aparece ao passar o mouse no território. */
+  function ligarEstadosSemDados() {
+    gUf.selectAll("path")
+      .on("pointerenter pointermove", (ev, f) => { const g = faltam.get(String(f.properties.id)); if (g && !munSel && !fixado) cartaoDoEstado(g, ev); })
+      .on("pointerleave", () => { if (!fixado) cartao.hidden = true; });
+  }
+  let faltam = new Map();   // código → o estado sem dados com os filtros de agora
+
   function mostrarGrupo(g, ev) {
     if (fixado) return;
+    if (ESTADUAL) { gGrupos.selectAll("g.marca-grupo").classed("acesa", (x) => x.id === g.id); cartaoDoEstado(g, ev); return; }
     gGrupos.selectAll("g.marca-grupo").classed("acesa", (x) => x.id === g.id);
     const quem = g.quem.slice(0, 3);
     cartao.innerHTML = `
@@ -503,20 +687,66 @@
       .filter((d) => valorDe(d) > 0 && !(semDF && d.ibge === DF))
       .sort((a, b) => valorDe(b) - valorDe(a));
     const vals = visiveis.map(valorDe);
-    const rMax = Math.min(46, Math.max(26, (window.innerWidth || 900) / 26));
-    raio = d3.scaleSqrt().range([0, rMax]);
+    const rMax = Math.min(ESTADUAL ? 50 : 46, Math.max(26, (window.innerWidth || 900) / 26));
+    raio = d3.scaleSqrt().range([0, rMax]).clamp(ESTADUAL);
     emDesenho = visiveis;
 
     const total = d3.sum(vals);
     totalGeral = { total, n: visiveis.length };
     pintarTotal();
     const fv = document.getElementById("faixa-v");
-    if (fv) fv.textContent = `${brl(total)} em ${visiveis.length} municípios`;
+    if (fv) fv.textContent = ESTADUAL ? totalDoAutor(total, visiveis.length) : `${brl(total)} em ${visiveis.length} municípios`;
 
+    if (ESTADUAL && !noCelular()) {
+      faltam = new Map(autorSel ? [] : estadosAgora().filter((g) => g.falta).map((g) => [g.cod, g]));
+      gUf.selectAll("path").style("fill", (f) => (faltam.has(String(f.properties.id)) ? "url(#sem-dados)" : null));
+    }
     if (noCelular()) cel.pintar(); else agrupar();
+    pintarQuadro();
   }
 
-  function rotuloAno() { return iAno === ANOS.length ? "2014–2026" : String(ANOS[iAno]); }
+  function rotuloAno() { return iAno === ANOS.length ? `${ANOS[0]}–${ANOS.at(-1)}` : String(ANOS[iAno]); }
+  /** O que o deputado mandou: "R$ 12,3 mi para 40 cidades, e R$ 2 mi sem cidade informada". */
+  function totalDoAutor(total, n) {
+    const sem = d3.sum(anosEscolhidos(), (i) => semCidadeDoAutor?.[i] ?? 0);
+    return [n ? `${brl(total)} para ${n === 1 ? "1 cidade" : `${n} cidades`}` : "", sem > 0 ? `${brl(sem)} sem cidade informada` : ""].filter(Boolean).join(", e ") || "nada nesse ano";
+  }
+
+  // ---- O quadro à esquerda, nos estados: o total e a legenda; de perto, o estado que está na tela -----------------
+  const quadro = document.getElementById("quadro");
+  function estadoNaVista() {
+    if (entrou) return entrou;
+    const t = d3.zoomTransform(svg.node()), m = palco.getBoundingClientRect(), c = projecao.invert(t.invert([m.width / 2, m.height / 2]));
+    const f = uf.features.find((x) => d3.geoContains(x, c));
+    return f && Object.keys(COD_UF).find((s) => COD_UF[s] === String(f.properties.id));
+  }
+  function pintarQuadro() {
+    if (!ESTADUAL || noCelular()) return;
+    const perto = nivelAgrupado === "mun", sigla = perto && !munSel && !autorSel ? estadoNaVista() : null;
+    quadro.hidden = !!munSel || !!autorSel || (perto && !sigla);
+    if (quadro.hidden) return;
+    quadro.classList.toggle("caixa", perto);
+    const es = estadosAgora();
+    if (perto) {
+      const g = es.find((x) => x.sigla === sigla), aviso = g.falta ? "" : avisoDoPago(sigla);
+      quadro.innerHTML = `<h2>${escapar(g.nome)}</h2>` + (g.falta
+        ? `<p>${g.falta === "tipo" ? "A fonte não separa as emendas Pix das outras." : `Sem dados de ${ANOS[iAno]}. O estado só publica ${anosDe(sigla)}.`}</p>`
+        : `<p><b>${porExtenso(g.v)}</b> ${quandoFoi()}, para ${g.n === 1 ? "1 cidade" : `${g.n} cidades`}</p>
+          ${aviso ? `<p>${aviso}</p>` : ""}${g.sem / g.v >= 0.01 ? `<p>${brl(g.sem)} ficam fora do mapa: a fonte não diz a cidade.</p>` : ""}
+          <p class="pe">O rosto é do deputado que mais mandou para a cidade.</p>`);
+      return;
+    }
+    const { total, onde } = resumoDoBrasil(es), semAno = es.filter((g) => g.falta === "ano"), semTipo = es.filter((g) => g.falta === "tipo");
+    const siglas = (gs) => gs.map((g) => g.sigla).sort().join(", ");
+    quadro.innerHTML = `<p class="total">${porExtenso(total)}</p>
+      <p>pagos ${quandoFoi()} em emendas ${filtroTipo ? "Pix " : ""}de deputados estaduais e distritais, ${onde}</p>
+      <ul class="legenda">
+        <li><i class="pago"></i>valor pago${iAno === ANOS.length ? "" : " no ano"}</li>
+        ${es.some(soIndicado) ? `<li><i class="indicado"></i>a fonte não diz quanto foi pago, só o que foi indicado ou reservado</li>` : ""}
+        ${semAno.length ? `<li><i class="falta"></i>sem dados de ${ANOS[iAno]}: ${siglas(semAno)}</li>` : ""}
+        ${semTipo.length ? `<li><i class="falta"></i>não separam as emendas Pix: ${siglas(semTipo)}</li>` : ""}
+      </ul>`;
+  }
 
   /** O cartão segue o ponteiro, dentro do palco; com uma cidade aberta no computador, só na parte livre. */
   function posicionarCartao(ev) {
@@ -540,6 +770,22 @@
     // valor no próprio selo. O nome e o total ficam para o painel, a um clique.
     gGrupos.selectAll("g.marca-grupo").classed("acesa", false);
     cartao.hidden = true;
+    if (ESTADUAL) cartaoDaCidade(d, ev);
+  }
+  /** Nos estados, a cidade sob o mouse diz o nome, quanto recebeu e quem mais mandou. Fica preso à bolha. */
+  function cartaoDaCidade(d, ev) {
+    if (ev?.pointerType === "touch") return;
+    const [nome, v] = rostos("mun", d.ibge)[0] ?? [];
+    cartao.className = "cartao cidade";
+    cartao.innerHTML = `<p class="cima"><b>${escapar(d.n)}</b><b>${brl(valorDe(d))}</b></p>
+      ${autorSel ? `<p>de ${escapar(autorSel)}</p>` : nome ? `<p>${brl(v)} de ${escapar(nome)}${caras[nome]?.partido ? ` (${escapar(caras[nome].partido)})` : ""}</p>` : ""}`;
+    cartao.hidden = false;
+    const c = cartao.getBoundingClientRect(), m = palco.getBoundingClientRect(), [x, y] = d3.zoomTransform(svg.node()).apply(projecao(d.c)), r = raioSolto(d);
+    const cx = Math.max(c.width / 2 + 8, Math.min(m.width - c.width / 2 - 8, x)), abaixo = y - r - c.height - 12 < 8;
+    cartao.classList.toggle("abaixo", abaixo);
+    cartao.style.setProperty("--seta", `${Math.max(14, Math.min(c.width - 14, x - cx + c.width / 2))}px`);
+    cartao.style.left = `${cx - c.width / 2}px`;
+    cartao.style.top = `${abaixo ? y + r + 12 : y - r - c.height - 12}px`;
   }
   /** O ponteiro continua "na cidade" se foi para a bolha, o território ou o pacote de rostos dela. */
   function aindaNaCidade(ev, ibge) {
@@ -557,7 +803,7 @@
     fixado = null;
     if (munHover) { munHover = null; desenharMarcas(); }
     cartao.hidden = true;
-    cartao.classList.remove("fixo");
+    cartao.className = "cartao";
     gBolhas.selectAll("circle").classed("acesa", false);
     gGrupos.selectAll("g.marca-grupo").classed("acesa", false);
     if (malhaPronta) gMalha.selectAll("path").classed("aceso", false);
@@ -592,7 +838,8 @@
   // Quem a prefeitura pagou com cada emenda (painel do TCU, emendas_fornecedores.py): um arquivo por cidade,
   // {"f": [[nome, cpf mascarado, grupo], …], "e": {emenda: [total, empresas, n, [[i, valor em R$], …]]}, "n": quantos
   // receberam}. Sem ele, nada aparece. Sem o "n" (carga anterior a esta versão), a chave "Quem recebeu" fica escondida.
-  const FORN = raiz.dataset.fornecedores || "", FORN_ATE = raiz.dataset.fornAte || "";
+  // Nos estados não há esse extrato: "Quem recebeu" sai das próprias emendas, onde o estado diz o nome (recebedores).
+  const FORN = ESTADUAL ? "" : raiz.dataset.fornecedores || "", FORN_ATE = raiz.dataset.fornAte || "";
   let munForn = null;
   const dataBr = (iso) => (iso ? iso.split("-").reverse().slice(0, 2).join("/") : "");
   // Em reais (o arquivo do TCU), curto: "R$ 1,4 mi", "R$ 316 mil".
@@ -617,7 +864,10 @@
   const ehALinha = (l) => { const x = linhaDaEmenda.get(l[0]); return !!x && x[6] === l[6] && x[7] === l[7] && x[3] === l[3] && x[4] === l[4]; };
   /** Para quem foi, em palavras comuns: o fundo e a secretaria do município são a prefeitura. O nome inteiro fica na ficha e na planilha. */
   function paraQuem(fav, d) {
+    if (typeof fav === "number") return { nome: ["a prefeitura", "uma entidade", "o governo do estado"][fav] };   // o estado só diz o tipo
     if (!fav) return { nome: "quem recebeu não foi informado" };
+    if (ESTADUAL && /^(fms|fmas|sms|prefeitura|fundo municipal|munic[ií]pio)\b/i.test(fav)) return { nome: "a prefeitura", ele: "Ela" };
+    if (ESTADUAL && /^encargos gerais do estado/i.test(fav)) return { nome: "o governo do estado", ele: "Ele" };
     // Muita entidade e empresa tem "Distrito Federal" no nome: do governo, só o que começa como órgão.
     if (/distrito federal/i.test(fav)) return /^(distrito federal|governo|fundo|secretaria|pol[ií]cia|corpo de bombeiros|departamento|defensoria)/i.test(fav)
       ? { nome: "o governo do DF", ele: "Ele" } : { nome: nomeForn([fav]) };
@@ -648,11 +898,11 @@
   // aparece aqui: o MEI vai pelo nome e pelo CNPJ.
   let munModo = "emendas", munRec = null;
   const abertos = new Set();   // de quem as emendas estão abertas
-  const temRecebeu = () => !!(munForn && munForn.n);
+  const temRecebeu = () => (ESTADUAL ? (munDados ?? []).some((l) => typeof l[6] === "string") : !!(munForn && munForn.n));
   const cnpjF = (c) => c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c;
   const minuscula = (t) => (t && !/^[A-Z]{2}/.test(t) ? t[0].toLowerCase() + t.slice(1) : t || "");
   async function carregarRecebeu(d) {
-    if (munRec?.ibge === d.ibge) return;
+    if (ESTADUAL || munRec?.ibge === d.ibge) return;
     const doc = await d3.json(`${FORN}/cid/${d.ibge}.json`).catch(() => null);
     if (munSel !== d) return;
     munRec = doc && doc.e ? { ...doc, ibge: d.ibge } : { ibge: d.ibge, a: [], e: [], l: [], falhou: true };
@@ -684,6 +934,33 @@
     [/^atividades de associacoes de defesa de direitos sociais/, "Associação de defesa de direitos"],
   ];
   const atividadeCurta = (t) => ATIVIDADES.find(([re]) => re.test(semAcento(t ?? "")))?.[1] ?? t ?? "";
+  /** Nos estados: cada um que recebeu, com a soma e as emendas dele, da lista da cidade. O fundo e a secretaria são a prefeitura. */
+  function recebedores(ls, d) {
+    const por = new Map();
+    for (const l of ls) {
+      const nome = typeof l[6] === "string" ? maiuscula(paraQuem(l[6], d).nome) : "";
+      const chave = nome ? slugDe(nome) : "sem-nome", r = por.get(chave) ?? { chave, nome, v: 0, ls: [] };
+      r.v += l[5]; r.ls.push(l); por.set(chave, r);
+    }
+    return [...por.values()].sort((a, b) => !a.nome - !b.nome || b.v - a.v);   // os sem nome, no fim
+  }
+  function pintarRecebeuEstadual(d) {
+    const rs = recebedores(munFiltradas(), d);
+    elMun.lista.innerHTML = rs.slice(0, munLimite).map((r) => {
+      const aberto = abertos.has(r.chave);
+      return `<li class="rec">
+        <button type="button" class="linha" data-cnpj="${escapar(r.chave)}" aria-expanded="${aberto}">
+          <span class="txt"><span class="quem">${escapar(r.nome || "Sem o nome de quem recebeu")}</span><span class="para">${escapar(r.nome ? paraQue(r.ls) : "O estado não informou nestas emendas")}</span></span>
+          <span class="valor">${reais(r.v * 1e3)}</span>${SETA}
+        </button>
+        ${aberto ? `<div class="dentro">${porAutorDaCidade(r.ls).map((g) => `<div class="em">${cara(autorLegivel(g.autor), "p")}
+          <div><b>${escapar(autorLegivel(g.autor))}</b><small>${escapar(paraQue(g.ls))}</small></div><i>${reais(g.v * 1e3)}</i></div>`).join("")}</div>` : ""}
+      </li>`;
+    }).join("") || `<li class="nada">${munBusca ? "Nada com esse nome ou assunto." : "Nenhuma emenda com esse filtro."}</li>`;
+    const resto = rs.length - munLimite;
+    elMun.mais.hidden = resto <= 0;
+    elMun.mais.textContent = resto === 1 ? "Mostrar mais um" : resto <= 60 ? `Mostrar os outros ${resto}` : `Mostrar mais 60 de ${resto}`;
+  }
   function pintarRecebeu(d) {
     if (!munRec || munRec.ibge !== d.ibge) {
       elMun.nota.hidden = true;
@@ -755,6 +1032,7 @@
   }
   let antesDaCidade = null;
   function enquadrarCidade(d) {
+    entrou = null;
     if (noCelular()) return;
     // No computador o painel toma a direita; no celular é uma folha fixa embaixo, e o mapa sobe para
     // o alto da tela, de modo que a faixa livre acima da folha é onde a cidade cabe.
@@ -781,7 +1059,8 @@
     if (!conjunto || !conjunto.length) { svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity); return; }
     const ps = conjunto.map((d) => projecao(d.c));
     const [x0, x1] = d3.extent(ps, (p) => p[0]), [y0, y1] = d3.extent(ps, (p) => p[1]);
-    const k = Math.max(1, Math.min(12, 0.8 / Math.max((x1 - x0) / m.width, (y1 - y0) / m.height, 1e-9)));
+    // Nos estados, já no nível das cidades: as do deputado são todas do mesmo estado.
+    const k = Math.max(ESTADUAL ? ZOOM_MALHA : 1, Math.min(12, 0.8 / Math.max((x1 - x0) / m.width, (y1 - y0) / m.height, 1e-9)));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(m.width / 2 - k * cx, m.height / 2 - k * cy).scale(k));
   }
@@ -854,10 +1133,10 @@
   const slugDe = (s) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   // A página do político (/politicos/<uf>/<nome>), quando existe: o mapa autor → endereço vem pronto do build.
   const paginaAutor = (() => { try { return JSON.parse(document.getElementById("politicos-autores")?.textContent || "{}"); } catch { return {}; } })();
-  const paginaDe = (nome) => paginaAutor[slugDe(nome)] ?? null;
+  const paginaDe = (nome) => (ESTADUAL ? caras[nome]?.pagina : paginaAutor[slugDe(nome)]) ?? null;
   // O cadastro das fotos traz o partido da primeira legislatura da pessoa (PSC, PRB…): quem tem página no site vai com o de hoje.
   const partidoHoje = (() => { try { return JSON.parse(document.getElementById("politicos-partidos")?.textContent || "{}"); } catch { return {}; } })();
-  for (const [nome, p] of Object.entries(caras)) p.partido = partidoHoje[slugDe(nome)] ?? p.partido?.replace(/\*+$/, "");
+  if (!ESTADUAL) for (const [nome, p] of Object.entries(caras)) p.partido = partidoHoje[slugDe(nome)] ?? p.partido?.replace(/\*+$/, "");
 
   // ---- Em palavras comuns ------------------------------------------------------------------
   // O repasse da saúde e o da assistência social vêm com nome de fórmula, igual no país inteiro ("Incremento ao Piso
@@ -883,6 +1162,9 @@
     "Direitos da cidadania": ["direitos e cidadania", "cidadania"], "Gestão ambiental": ["meio ambiente", "meio ambiente"],
     "Ciência e Tecnologia": ["ciência e tecnologia", "ciência"], "Organização agrária": ["reforma agrária", "reforma agrária"],
     "Defesa nacional": ["defesa", "defesa"], "Essencial à justiça": ["justiça", "justiça"],
+    // As que só aparecem nos estados.
+    "Transferência especial": ["repasse direto (Pix)", "repasse direto (Pix)"], "Não informado": ["assunto não informado", "assunto não informado"],
+    "Outros": ["outros assuntos", "outros assuntos"],
   };
   const SEM_ASSUNTO = /^(sem informacao|esse plano de trabalho possui mais de um executor)/;
   const maiuscula = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
@@ -919,8 +1201,9 @@
   function fraseDaArea(ls) {
     const total = d3.sum(ls, (l) => l[5]); if (!(total > 0)) return "";
     const [area, v] = [...d3.rollup(ls, (g) => d3.sum(g, (l) => l[5]), (l) => l[7])].sort((a, b) => b[1] - a[1])[0];
+    if (ESTADUAL && ["Não informado", "Outros"].includes(area)) return "";   // não diz nada a quem lê
     const n = Math.round((100 * v) / total);
-    const PARA = { "Saúde": "para a saúde", "Encargos especiais": "por repasse direto, sem área definida", "Múltiplo": "para emendas de várias áreas",
+    const PARA = { "Saúde": "para a saúde", "Encargos especiais": "por repasse direto, sem área definida", "Transferência especial": "por repasse direto (Pix), sem área definida", "Múltiplo": "para emendas de várias áreas",
       "Educação": "para a educação", "Agricultura": "para a agricultura", "Assistência social": "para a assistência social", "Segurança pública": "para a segurança",
       "Cultura": "para a cultura", "Defesa nacional": "para a defesa", "Transporte": "para o transporte" };
     const para = PARA[area] ?? `para ${(AREAS[area]?.[0] ?? area ?? "áreas não informadas").toLowerCase()}`;
@@ -935,7 +1218,7 @@
   const munFiltradas = () => munDoAno().filter((l) => {
     if (!munBusca) return true;
     const t = semAcento(munBusca), a = assuntoDe(l);
-    return [l[0], autorLegivel(l[1]), partidoDe(l[1]), l[2], l[6], l[7], objetoTexto(l[8]), a.solo, a.titulo].some((c) => c && semAcento(String(c)).includes(t));
+    return [l[0], autorLegivel(l[1]), partidoDe(l[1]), l[2], typeof l[6] === "number" ? paraQuem(l[6]).nome : l[6], l[7], objetoTexto(l[8]), a.solo, a.titulo].some((c) => c && semAcento(String(c)).includes(t));
   });
   const porAutorDaCidade = (ls) => [...d3.group(ls, (l) => l[1])]
     .map(([autor, g]) => ({ autor, ls: g, v: d3.sum(g, (l) => l[5]) })).sort((a, b) => b.v - a.v);
@@ -956,6 +1239,17 @@
       <div class="papel">${oficial ? `${escapar(oficial)} · ` : ""}${num && num !== "Sem informação" ? verEmenda(num) : "Emenda sem número"}</div>
     </div>`;
   }
+  /** Nos estados: quem recebeu e a área, o valor, e para quê, como o estado escreve. Sem ficha: a emenda só existe na fonte. */
+  function emendaEstadualHtml(l, d, so) {
+    const quem = l[6] == null ? "" : maiuscula(paraQuem(l[6], d).nome), a = assuntoDe(l), texto = objetosDe(l)[0] ?? "";
+    const area = l[2] === "Pix" ? "Repasse direto (Pix)" : a.titulo === "Assunto não informado" ? "" : maiuscula((AREAS[l[7]]?.[0] ?? l[7] ?? ""));
+    const titulo = quem ? `${escapar(quem)}${area ? `<small> · ${escapar(area)}</small>` : ""}` : escapar(area || "O estado não diz para quem foi nem a área");
+    const repetido = so && texto && texto.length <= 70 && !a.formula;   // já está na linha do deputado
+    return `<div class="emenda">
+      <div class="topo"><span>${titulo}</span>${so ? "" : `<b class="v">${reais(l[5] * 1e3)}</b>`}</div>
+      ${texto && !repetido ? `<div>${escapar(encurtar(texto, 160))}</div>` : ""}
+    </div>`;
+  }
   function autorHtml(g, d, aberto) {
     const { autor, ls, v } = g, conhecido = autor && autor !== "Sem Informação";
     const mostra = todasDoAutor.has(autor) ? ls : ls.slice(0, POR_AUTOR);
@@ -970,7 +1264,7 @@
           <span class="para">${escapar(paraQue(ls))}</span></span>
         <span class="valor">${reais(v * 1e3)}</span>${SETA}
       </button>
-      ${aberto ? `<div class="dentro">${mostra.map((l) => emendaHtml(l, d, ls.length === 1)).join("")}
+      ${aberto ? `<div class="dentro">${mostra.map((l) => (ESTADUAL ? emendaEstadualHtml : emendaHtml)(l, d, ls.length === 1)).join("")}
         ${ls.length > mostra.length ? `<button type="button" class="mais-dele" data-mais="${escapar(autor)}">Ver as outras ${ls.length - mostra.length}</button>` : ""}
         ${links ? `<div class="links">${links}</div>` : ""}</div>` : ""}
     </li>`;
@@ -986,13 +1280,13 @@
     const total = filtroAlto() || !(autorSel || filtroTipo) ? valorDe(d) : valorSemFiltro(d);
     const recebeu = munModo === "recebeu" && temRecebeu();
     // A linha que diz que a lista está filtrada pelo alto, com o caminho para ver tudo (e voltar).
-    if ((autorSel || filtroTipo) && !recebeu) {
+    if ((autorSel || filtroTipo) && (ESTADUAL || !recebeu)) {
       const quem = autorSel
         ? `<b>${escapar(autorSel)}</b>${partidoDe(autorSel) ? ` <small>${escapar(partidoDe(autorSel))}</small>` : ""}`
         : `tipo <b>${escapar(nomeDoTipo())}</b>`;
       elMun.filtro.innerHTML = munTodos
-        ? `Mostrando as emendas de todos os ${autorSel ? "autores" : "tipos"}.<button type="button" data-filtro="volta">só ${autorSel ? `as de ${escapar(autorSel)}` : `as do tipo ${escapar(nomeDoTipo())}`}</button>`
-        : `Só as emendas ${autorSel ? "de " : "do "}${quem}.<button type="button" data-filtro="todos">ver de todos os ${autorSel ? "autores" : "tipos"}</button>`;
+        ? `Mostrando as emendas de todos os ${autorSel ? AUTORES : "tipos"}.<button type="button" data-filtro="volta">só ${autorSel ? `as de ${escapar(autorSel)}` : `as do tipo ${escapar(nomeDoTipo())}`}</button>`
+        : `Só as emendas ${autorSel ? "de " : "do "}${quem}.<button type="button" data-filtro="todos">ver de todos os ${autorSel ? AUTORES : "tipos"}</button>`;
       elMun.filtro.hidden = false;
     } else elMun.filtro.hidden = true;
     elMun.nome.innerHTML = `${escapar(d.n)} <small>${escapar(d.u)}</small>`;
@@ -1000,18 +1294,21 @@
     // O total por extenso e uma frase: quanto de cada R$ 100 foi para a área que levou mais.
     const frase = fraseDaArea(todas);
     elMun.resumo.innerHTML = munDados
-      ? `<b class="grande">${porExtenso(total)}</b> em emendas ${iAno === ANOS.length ? `de ${ANOS[0]} a ${ANOS.at(-1)}` : `em ${rotuloAno()}`}.`
+      ? `<b class="grande">${porExtenso(total)}</b> em emendas ${ESTADUAL ? `${dosDeputados(d.u)} ` : ""}${iAno === ANOS.length ? `de ${ANOS[0]} a ${ANOS.at(-1)}` : `em ${rotuloAno()}`}.`
         + (frase ? `<span class="sub">${frase}</span>` : "")
+        + (ESTADUAL && total > 0 && avisoDoPago(d.u) ? `<span class="sub">${avisoDoPago(d.u)}</span>` : "")
+        + (ESTADUAL && total === 0 && iAno < ANOS.length && dados.uf[d.u].s[iAno] == null ? `<span class="sub">O estado só publica as emendas de ${anosDe(d.u)}.</span>` : "")
       : `Carregando as emendas…`;
     // A chave Quem mandou | Quem recebeu: só com a lista de quem recebeu publicada para a cidade.
     elMun.modo.hidden = !temRecebeu();
     for (const b of elMun.modo.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.modo === (recebeu ? "recebeu" : "emendas")));
-    elMun.busca.placeholder = recebeu ? "Buscar empresa, CNPJ ou político" : "Buscar político ou assunto";
+    elMun.busca.placeholder = ESTADUAL ? (temRecebeu() ? "Buscar deputado, entidade ou assunto" : "Buscar deputado ou assunto")
+      : recebeu ? "Buscar empresa, CNPJ ou político" : "Buscar político ou assunto";
     const semRepartir = !recebeu && iAno < ANOS.length && todas.some((l) => l[3] !== l[4] && !l[9]);
     elMun.nota.hidden = !recebeu && !semRepartir;
     if (semRepartir) elMun.nota.textContent = `Emenda paga em mais de um ano aparece com o valor inteiro: a lista soma mais que o total de ${rotuloAno()}.`;
     elMun.fora.hidden = true;
-    if (recebeu) { pintarRecebeu(d); return; }
+    if (recebeu) { if (ESTADUAL) pintarRecebeuEstadual(d); else pintarRecebeu(d); return; }
     if (!munDados) { elMun.lista.innerHTML = ""; elMun.mais.hidden = true; return; }
 
     // As de bancada de outro estado ficam no fim, separadas: estão aqui só pelo endereço de quem recebeu.
@@ -1068,7 +1365,7 @@
   const baixar = document.getElementById("mun-baixar"), baixarMenu = document.getElementById("mun-baixar-menu");
   const mostrarBaixar = (sim) => { baixarMenu.hidden = !sim; baixar.setAttribute("aria-expanded", String(sim)); };
   baixar.onclick = (ev) => { ev.stopPropagation(); mostrarBaixar(baixarMenu.hidden); };
-  document.addEventListener("click", () => mostrarBaixar(false));
+  document.addEventListener("click", () => mostrarBaixar(false), { signal });
   baixarMenu.onclick = (ev) => {
     const b = ev.target.closest("button[data-formato]"); if (!b || !munSel || !munDados) return;
     const t = tabelaDaTela(); if (!t) return;
@@ -1077,6 +1374,14 @@
   /** {nome, titulo, nota, cab, linhas, numeros: colunas de dinheiro} do que está na tela. */
   function tabelaDaTela() {
     const d = munSel, arquivo = `${slugDe(d.n)}-${d.u.toLowerCase()}`;
+    if (ESTADUAL) {
+      const periodo = iAno === ANOS.length ? `${ANOS[0]} a ${ANOS.at(-1)}` : rotuloAno(), porQuem = munModo === "recebeu" && temRecebeu();
+      return { nome: `emendas-estaduais-${arquivo}-${periodo.replace(" a ", "-")}`, titulo: `Emendas ${dosDeputados(d.u)} em ${d.n} (${d.u}), ${periodo}`,
+        nota: `${avisoDoPago(d.u)} Fonte: ${dados.uf[d.u].fonte}.`.trim(), larguras: [32, 16, 8, 60, 16, 44, 22, 8, 16], numeros: [4],
+        cab: ["Quem mandou", "Partido", "Pix", "Para quê", "Valor (R$)", "Foi para", "Área", "Ano", "Emenda"],
+        linhas: (porQuem ? recebedores(munFiltradas(), d).flatMap((r) => r.ls) : munFiltradas()).map((l) => [autorLegivel(l[1]), partidoDe(l[1]), l[2] ? "sim" : "", objetoTexto(l[8]), l[5] * 1000,
+          typeof l[6] === "number" ? paraQuem(l[6]).nome : l[6] ?? "", l[7] ?? "", l[3], l[0]]) };
+    }
     if (munModo === "recebeu" && temRecebeu()) {
       if (munRec?.ibge !== d.ibge || munRec.falhou) return null;
       const porNum = new Map(munDados.map((l) => [l[0], l]));
@@ -1157,11 +1462,14 @@
   // Até 400×: um município pequeno do interior só enche a tela lá por 100–200× do Brasil inteiro.
   const zoom = d3.zoom().scaleExtent([1, 400])
     .on("start", () => svg.classed("arrastando", true))
+    .on("zoom.entrou", (ev) => { if (ev.sourceEvent) entrou = null; })
     .on("end", () => {
       svg.classed("arrastando", false);
       const k = d3.zoomTransform(svg.node()).k;
+      if (k < ZOOM_MALHA) entrou = null;
       if (nivelAgrupado !== nivelDe(k)) agrupar();   // passou de estados para municípios, ou o contrário
       else desenharMarcas();                         // só moveu ou mudou o zoom no mesmo nível: retratos e nomes do que está à vista
+      pintarQuadro();
     })
     .on("zoom", (ev) => {
       const k = ev.transform.k;
@@ -1178,7 +1486,7 @@
   // Entrar é fácil (um toque no estado, outro na cidade); sair não era: no celular não há roda do
   // mouse, e a pinça nem todo mundo descobre. O botão só aparece quando há de onde voltar.
   const voltaBrasil = document.getElementById("volta-brasil");
-  const atualizarVolta = () => { voltaBrasil.hidden = d3.zoomTransform(svg.node()).k <= 1.01 && !munSel; };
+  const atualizarVolta = () => { if (munSel) quadro.hidden = true; voltaBrasil.hidden = d3.zoomTransform(svg.node()).k <= 1.01 && !munSel; };
   voltaBrasil.onclick = () => {
     if (munSel) { antesDaCidade = null; fecharMunicipio(); }
     esconder(true);
@@ -1199,25 +1507,30 @@
     svg.attr("viewBox", `0 0 ${m.width} ${m.height}`);
     const folga = 18;
     projecao.fitExtent([[folga, folga], [m.width - folga, m.height - folga]], uf);
+    if (ESTADUAL) {   // o total e a legenda ficam à esquerda: se o Brasil encostar neles, vai para a direita
+      const fim = Math.max(parseFloat(getComputedStyle(raiz).getPropertyValue("--margem")) || 24, (m.width - 1280) / 2 + 24) + 214;
+      if (caminho.bounds(uf)[0][0] < fim) projecao.fitExtent([[fim, folga + 34], [m.width - folga, m.height - folga]], uf);
+    }
     gUf.selectAll("path").data(uf.features).join("path").attr("class", "uf").attr("d", caminho);
+    if (ESTADUAL) ligarEstadosSemDados();
     if (malhaPronta) gMalha.selectAll("path").attr("d", caminho);
     recalcular();
     svg.call(zoom.transform, d3.zoomIdentity);
     if (antes && munSel) enquadrarCidade(munSel);
   }
-  addEventListener("resize", dimensionar);
+  addEventListener("resize", dimensionar, { signal });
 
   // O "?" abre a caixinha de como ler (com a fonte e a saída para ver Brasília); fecha no ✕, fora ou com Esc.
   const ajuda = document.getElementById("ajuda"), ajudaCaixa = document.getElementById("ajuda-caixa");
   const mostrarAjuda = (sim) => { ajudaCaixa.hidden = !sim; ajuda.ariaExpanded = String(sim); };
   ajuda.onclick = (ev) => { ev.stopPropagation(); mostrarAjuda(ajudaCaixa.hidden); };
   ajudaCaixa.onclick = (ev) => ev.stopPropagation();
-  document.addEventListener("click", () => { if (!ajudaCaixa.hidden) mostrarAjuda(false); });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !ajudaCaixa.hidden) mostrarAjuda(false); });
+  document.addEventListener("click", () => { if (!ajudaCaixa.hidden) mostrarAjuda(false); }, { signal });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !ajudaCaixa.hidden) mostrarAjuda(false); }, { signal });
   // Os anos são uma linha do tempo, não um menu: um botão por ano, e "tudo" no fim.
   document.getElementById("ano").innerHTML = [
     ...ANOS.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="${i === iAno}"${a === 2026 ? ' title="2026, até agora"' : ""}>${a}</button>`),
-    `<button type="button" data-i="${ANOS.length}" aria-pressed="${iAno === ANOS.length}" title="2014–2026 somados">tudo</button>`].join("");
+    `<button type="button" data-i="${ANOS.length}" aria-pressed="${iAno === ANOS.length}" title="${ANOS[0]}–${ANOS.at(-1)} somados">tudo</button>`].join("");
   const grupo = (sel, aplicar) => {
     for (const b of document.querySelectorAll(`${sel} button`)) b.onclick = () => {
       aplicar(b);
@@ -1243,7 +1556,7 @@
   const anoLista = document.getElementById("ano-lista");
   anoLista.innerHTML = [
     ...ANOS.map((a, i) => `<option value="${i}"${a === 2026 ? ' title="2026, até agora"' : ""}>${a}</option>`),
-    `<option value="${ANOS.length}" title="2014–2026 somados">tudo somado</option>`].join("");
+    `<option value="${ANOS.length}" title="${ANOS[0]}–${ANOS.at(-1)} somados">tudo somado</option>`].join("");
   anoLista.value = String(iAno);
   anoLista.onchange = () => {
     iAno = +anoLista.value;
@@ -1279,18 +1592,18 @@
     const termo = busca.value.trim().toLowerCase();
     const itens = Object.entries(porAutor.autores)
       .filter(([nome, a]) => nome !== "Sem Informação"
-        && (!filtroTipo || a.tipo === filtroTipo)
-        && (!termo || nome.toLowerCase().includes(termo)))
+        && (ESTADUAL || !filtroTipo || a.tipo === filtroTipo)
+        && (!termo || (ESTADUAL ? semAcento(nome).includes(semAcento(termo)) : nome.toLowerCase().includes(termo))))
       .sort((a, b) => b[1].t - a[1].t).slice(0, 60);
     // Primeira linha sempre: sem ela, quem escolhe um autor fica preso nele — o ✕ da faixa
     // é o único caminho de volta e passa despercebido.
     const voltar = `<li data-autor="" aria-current="${!autorSel}">
       <span class="cara vazia">BR</span>
-      <span><b>Todos os autores</b><small>o país inteiro, somando todo mundo</small></span></li>`;
+      <span><b>Todos os ${AUTORES}</b><small>o país inteiro, somando todo mundo</small></span></li>`;
     lista.innerHTML = voltar + (itens.length ? itens.map(([nome, a]) => `
       <li data-autor="${escapar(nome)}" aria-current="${nome === autorSel}">
         ${cara(nome)}
-        <span><b>${escapar(nome)}</b><small>${escapar(legenda2(nome))} · ${a.tipo}</small></span>
+        <span><b>${escapar(nome)}</b><small>${escapar(legenda2(nome))}${a.tipo ? ` · ${a.tipo}` : ""}</small></span>
         <i>${brl(a.t)}</i>
       </li>`).join("") : `<li style="color:var(--texto-2)">Nada com esse nome.</li>`);
   }
@@ -1312,9 +1625,10 @@
     // e o mapa atrás, o território dele. Fechar a cidade leva ao território inteiro (antesDaCidade some).
     if (munSel) { antesDaCidade = null; munTodos = false; munLimite = PRIMEIROS; }
     autorSel = nome;
+    semCidadeDoAutor = nome ? porAutor.autores[nome].sem ?? null : null;
     if (!nome) {
       serieAutor = null; faixa.hidden = true;
-      document.getElementById("autor-rotulo").textContent = "todos os autores";
+      document.getElementById("autor-rotulo").textContent = `todos os ${AUTORES}`;
     } else {
       const a = porAutor.autores[nome];
       serieAutor = new Map();
@@ -1331,7 +1645,7 @@
         <span><h2>${escapar(nome)}</h2><small>${escapar(legenda2(nome))}${paginaDe(nome) ? ` · <a class="pagina" href="${paginaDe(nome)}">ver a página →</a>` : ""}</small>
           <span class="v" id="faixa-v"></span></span>
         ${foto ? `<button type="button" class="troca" id="troca-marca"></button>` : ""}
-        <button type="button" id="limpa-autor" title="Ver todos os autores">✕</button>`;
+        <button type="button" id="limpa-autor" title="Ver todos os ${AUTORES}">✕</button>`;
       faixa.hidden = false;
       document.getElementById("limpa-autor").onclick = () => { escolher(null); pintarLista(); };
       const tm = document.getElementById("troca-marca");
@@ -1356,7 +1670,7 @@
     if (!painel.hidden) abrirPainel(false);
     else if (munSel) fecharMunicipio();
     else esconder(true);
-  });
+  }, { signal });
 
   // ---- Busca de cidade ----------------------------------------------------------------------
   // Digitar o nome e escolher abre a cidade como o clique na bolha (o painel com as emendas dela),
@@ -1433,6 +1747,7 @@
 
   // ---- A tela do celular --------------------------------------------------------------------------
   const cel = mapaEmendasCelular({
+    signal, estadual: ESTADUAL ? { estados: estadosAgora, soIndicado, aviso: avisoDoPago, anosDe, resumo: resumoDoBrasil } : null, troca: () => document.getElementById("de-quem")?.outerHTML.replace(' id="de-quem"', "") ?? "",
     ANOS, DF, NOME_UF, uf, mun, lugares, lugarPor, caras, escapar, brl, porExtenso, curto, semAcento, cara, legenda2,
     noCelular, valorDe, rostos, acharCidades, casa, abrirMunicipio, carregarAutores,
     temRosto: () => !autorSel && caraCabe(),
@@ -1447,33 +1762,69 @@
     },
   });
 
+  ondeEstou = () => ({ cidade: munSel?.ibge, antes: antesDaCidade, vista: noCelular() ? null : d3.zoomTransform(svg.node()) });
   dimensionar();
+  if (de.vista && !noCelular()) svg.call(zoom.transform, de.vista);   // trocou de modo: continua olhando o mesmo lugar
   // Os rostos das cidades (430 KB) só aparecem de perto: chegam depois da primeira tela.
-  d3.json(`${BASE}/rostos-mun.json`).then((r) => { rostosMun = r; if (noCelular()) { if (!munSel) cel.pintar(); } else desenharMarcas(); }).catch(() => {});
+  d3.json(`${BASE}/rostos-mun.json`).then((r) => { if (signal.aborted) return; rostosMun = r; if (noCelular()) { if (!munSel) cel.pintar(); } else desenharMarcas(); }).catch(() => {});
 
   // Da ficha de uma emenda, "voltar" reabre a cidade como estava: o ano, a aba, os políticos abertos e a rolagem.
   // Só na volta (back_forward): quem abre o mapa de novo começa pelo Brasil.
-  const GUARDADO = "mapa-emendas:cidade";
+  const GUARDADO = ESTADUAL ? "mapa-emendas:cidade-estadual" : "mapa-emendas:cidade";
   addEventListener("pagehide", () => {
     try {
       if (!munSel && !noCelular()) return sessionStorage.removeItem(GUARDADO);
       sessionStorage.setItem(GUARDADO, JSON.stringify({ ...(noCelular() ? { hash: location.hash, tela: cel.guardar() } : {}), ibge: munSel?.ibge, ano: iAno, modo: munModo, autores: [...abertosAutor], cnpjs: [...abertos], topo: elMun.corpo.scrollTop }));
     } catch { /* sem armazenamento, a volta começa pelo Brasil */ }
-  });
+  }, { signal });
   (async () => {
-    const voltou = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+    const voltou = !de.vista && !de.trocou && performance.getEntriesByType("navigation")[0]?.type === "back_forward";
     let g = null; try { g = voltou ? JSON.parse(sessionStorage.getItem(GUARDADO)) : null; } catch { /* começa do zero */ }
     if (noCelular() && g?.hash !== location.hash) g = null;
     // O endereço pode trazer uma cidade (#2307304): o link que alguém mandou pelo celular abre nela também no computador.
-    const d = lugarPor.get(g?.ibge ?? location.hash.slice(1));
+    const d = lugarPor.get(de.trocou && !noCelular() ? de.cidade : g?.ibge ?? location.hash.slice(1));
     if (g?.tela) cel.retomar(g.tela);
     if (g && g.ano !== iAno && anoLista.querySelector(`option[value="${g.ano}"]`)) { anoLista.value = String(g.ano); anoLista.dispatchEvent(new Event("change")); }
     if (g) munModo = g.modo;
     if (noCelular()) { await cel.abrir(); if (g?.tela && !d) scrollTo(0, g.tela.y); }
-    else if (d) await abrirMunicipio(d);
+    else if (d) { const p = abrirMunicipio(d); if (de.antes) antesDaCidade = de.antes; await p; }
     if (!g || !d || munSel !== d) return;
     g.autores.forEach((a) => abertosAutor.add(a)); g.cnpjs.forEach((c) => abertos.add(c));
     pintarMunicipio();
     if (g.tela) scrollTo(0, g.tela.y); else elMun.corpo.scrollTop = g.topo;
   })();
+}
+
+// ---- Congresso | Deputados estaduais ----------------------------------------------------------------------
+const marcacao = raiz.innerHTML, temEstaduais = !!raiz.dataset.baseEstadual;
+const peloEndereco = () => temEstaduais && new URLSearchParams(location.search).get("de") === "estaduais";
+let desligar = null, agora = null;
+function abrir(estadual, de = {}) {
+  if (desligar) { desligar.abort(); raiz.innerHTML = marcacao; }
+  desligar = new AbortController();
+  agora = estadual;
+  raiz.classList.toggle("estadual", estadual);
+  const troca = document.getElementById("de-quem");
+  if (!temEstaduais) troca?.remove();
+  else for (const b of troca.querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.de === "estaduais") === estadual));
+  if (estadual) {   // os textos que mudam: os tipos (só o Pix se separa), a ajuda com as fontes e os nomes dos campos
+    document.getElementById("tipo").innerHTML = `<button type="button" data-t="" aria-pressed="true">todos</button><button type="button" data-t="Pix">Pix</button>`;
+    document.getElementById("ajuda-caixa").innerHTML = document.getElementById("ajuda-estadual").innerHTML;
+    document.getElementById("autor-rotulo").textContent = "todos os deputados";
+    document.getElementById("busca-autor").placeholder = "Deputado, bloco ou bancada…";
+    document.getElementById("fc-quem").textContent = "Deputado, bloco ou bancada";
+    document.getElementById("mapa").setAttribute("aria-label", "Emendas dos deputados estaduais por estado e, de perto, por cidade");
+  }
+  if (de.trocou) document.querySelector(`.mapa-emendas button[data-de="${estadual ? "estaduais" : "congresso"}"]`)?.focus({ preventScroll: true });
+  return montar(estadual, desligar.signal, trocarPara, de);
+}
+function trocarPara(estadual, de) {
+  const u = new URL(location.href);
+  if (estadual) u.searchParams.set("de", "estaduais"); else u.searchParams.delete("de");
+  history.replaceState(history.state, "", u);
+  abrir(estadual, { ...de, trocou: true });
+}
+// O "voltar" do navegador pode cair numa tela do outro modo.
+addEventListener("popstate", () => { if (peloEndereco() !== agora) abrir(peloEndereco()); });
+abrir(peloEndereco());
 })();

@@ -1,9 +1,9 @@
 /**
  * As emendas dos deputados estaduais (pipeline/…/emendas_estaduais.py): o que cada um indicou no orçamento do estado,
- * para qual cidade e quanto o governo do estado pagou. Só alguns estados publicam isso de um jeito que dá para ler;
- * nos outros, a página diz que ainda não temos.
+ * para qual cidade e quanto o governo do estado pagou. Cada estado publica de um jeito; onde ainda não dá para ler, a
+ * página diz que ainda não temos.
  */
-import { docCidades, type Cidade } from "./cidades";
+import { deUf, docCidades, docEstados, NOMES_UF, type Cidade } from "./cidades";
 import { caminhoPolitico, docPoliticos } from "./politicos";
 import type { PontoSerie } from "./indicadores";
 
@@ -30,6 +30,15 @@ export interface ItemDeputado extends ItemEstadual {
   cid: [number, number][];
   nc: number;
 }
+export interface ItemUf extends ItemEstadual {
+  /** O que foi para o estado inteiro ou sem dizer a cidade. */
+  semCidade: number;
+  /** Os deputados que mais mandaram (sem as emendas em grupo). */
+  aut?: [string, number, string | null][];
+  nAut?: number;
+  /** O que veio de emendas em grupo: blocos, bancadas e comissões. */
+  col?: number;
+}
 export interface EstadoEmendas {
   nome: string;
   fonte: string;
@@ -44,7 +53,7 @@ interface DocEmendasEstaduais {
   anos: number[];
   estados: Record<string, EstadoEmendas>;
   mun: Record<string, Record<string, ItemCidade>>;
-  uf: Record<string, Record<string, ItemEstadual & { semCidade: number }>>;
+  uf: Record<string, Record<string, ItemUf>>;
   deputados: Record<string, Record<string, ItemDeputado>>;
 }
 
@@ -128,6 +137,73 @@ export const anoDaConta = (estado: EstadoEmendas): number | undefined =>
 
 /** Os estados que já estão na conta, para a frase "ainda não temos". */
 export const estadosComEmendas = (): string[] => Object.keys(docEmendasEstaduais?.estados ?? {});
+
+const lista = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "");
+/** Os estados que ainda faltam, em ordem alfabética. */
+export const estadosSemEmendas = (): string[] =>
+  Object.keys(NOMES_UF).filter((u) => !docEmendasEstaduais?.estados[u]).sort((a, b) => NOMES_UF[a].localeCompare(NOMES_UF[b], "pt-BR"));
+/** "Por enquanto a conta tem Acre, Alagoas e…" ou, quando faltam poucos, "Na conta estão todos, menos o Ceará". */
+export function fraseCobertura(): string {
+  const tem = estadosComEmendas().map((u) => NOMES_UF[u] ?? u).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  // "do Ceará" → "o Ceará", "de Goiás" → "Goiás"
+  const falta = estadosSemEmendas().map((u) => deUf(u).replace(/^(de |d)/, ""));
+  if (!falta.length) return "Os 26 estados e o Distrito Federal estão na conta.";
+  if (falta.length <= 5) return `Na conta estão todos os estados e o Distrito Federal, menos ${lista(falta)}.`;
+  return `Por enquanto a conta tem ${lista(tem)}.`;
+}
+
+export interface EmendasDoEstado {
+  uf: string;
+  nome: string;
+  estado: EstadoEmendas;
+  ano: number;
+  andamento: boolean;
+  item: ItemUf;
+  pago: boolean;
+  porHab: number;
+  autores: { nome: string; href: string | null; valor: number }[];
+  /** As cidades que mais receberam, e a quantas chegou alguma emenda. */
+  cidades: { cidade: Cidade; valor: number }[];
+  nCidades: number;
+  serie: PontoSerie[];
+}
+const porUf = new Map((docEstados?.cidades ?? []).map((e) => [e.uf, e]));
+const cidadesDaUf = (uf: string) => (docCidades?.cidades ?? []).filter((c) => c.uf === uf);
+
+/**
+ * O estado só publica os pagamentos desse ano (Goiás, de 2024 em diante): o "indicado" dos dados é o próprio pago, e a
+ * página não deve dizer que foi isso que o deputado indicou.
+ */
+export function soPagamentos(uf: string, ano: number | string): boolean {
+  const x = docEmendasEstaduais?.uf[uf]?.[String(ano)];
+  return !!x && x.p !== null && x.p === x.i;
+}
+
+/** As emendas dos deputados do estado inteiro, no ano que a conta mostra. */
+export function emendasDoEstado(uf: string): EmendasDoEstado | null {
+  const d = docEmendasEstaduais;
+  const estado = d?.estados[uf];
+  const pop = porUf.get(uf)?.pop;
+  const ano = estado && anoDaConta(estado);
+  const item = ano ? d?.uf[uf]?.[String(ano)] : undefined;
+  if (!d || !estado || !pop || !ano || !item || item.v <= 0) return null;
+  const receberam = uf === "DF" ? [] : cidadesDaUf(uf)
+    .map((cidade) => ({ cidade, valor: d.mun[String(cidade.ibge)]?.[String(ano)]?.v ?? 0 }))
+    .filter((x) => x.valor > 0)
+    .sort((a, b) => b.valor - a.valor);
+  return {
+    uf, nome: NOMES_UF[uf] ?? uf, estado, ano, andamento: ano >= anoAtual, item, pago: item.p !== null, porHab: item.v / pop,
+    autores: (item.aut ?? []).map(([nome, valor, chave]) => {
+      const p = politicoDaChave(chave);
+      return { nome: p?.nome ?? nomeLegivel(nome), href: p?.href ?? null, valor };
+    }),
+    cidades: receberam.slice(0, 10), nCidades: receberam.length,
+    serie: estado.anos.map((a) => {
+      const x = d.uf[uf]?.[String(a)];
+      return { ano: a, valor: (x?.v ?? 0) / 1e6, preliminar: a >= anoAtual, marca: estado.pago && !!x && x.p === null };
+    }),
+  };
+}
 
 /** As emendas de um deputado estadual por ano, e o estado de onde vêm. */
 export function emendasDoDeputado(chave: string, uf: string): { estado: EstadoEmendas; anos: Record<string, ItemDeputado> } | null {

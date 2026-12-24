@@ -1,6 +1,6 @@
 # Aplicativo de celular
 
-O site inteiro dentro de um aplicativo, com a cidade da pessoa a um toque e um aviso quando chega algo novo. Por enquanto, só Android.
+O site inteiro dentro de um aplicativo, com a cidade da pessoa a um toque e um aviso quando chega algo novo. Para Android (`android/`) e iPhone (`ios/`).
 
 - **As páginas** são as do próprio site, abertas na hora em `orcamentobrasileiro.com.br` (`Paginas.java`): o que muda no site muda aqui, sem versão nova do aplicativo. Link para fora abre no navegador.
 - **A barra de baixo** (Início, Cidade, Menu, Avisos, Enviar) é do aplicativo (`MainActivity.java`). "Menu" abre o ☰ do próprio site.
@@ -9,6 +9,13 @@ O site inteiro dentro de um aplicativo, com a cidade da pessoa a um toque e um a
 - **Planilha e PDF** (`Planilhas.java`): o Android não salva sozinho um arquivo feito na página. O site entrega o arquivo, que vai para Downloads, ou a folha, que vai para a impressão. É só isso que o site pode pedir ao aparelho; nada do Capacitor fica ao alcance dele.
 - **O aviso** é feito pelo próprio aparelho: uma vez por dia ele baixa o arquivo da cidade e compara com o que já foi visto (`Conferir.java`, `Novidade.java`). Não há conta nem cadastro, e nenhum servidor nosso guarda quem usa ou que cidade escolheu. No máximo um aviso por semana. Por enquanto só há aviso da cidade; os do estado e do governo federal ainda não existem. Tocar nele abre a página da cidade.
 - **Os dados do aviso** são um arquivo pequeno por cidade, feito por `uv run aplicativo` ([aplicativo.py](../pipeline/src/orcamento_pipeline/aplicativo.py)), em `explorador/aplicativo/v1/<código IBGE>.json` no bucket.
+
+No iPhone é tudo igual, com as mesmas telas de `src/`, menos isto:
+
+- Não há Capacitor nem outra dependência: a página, a barra e os avisos são do próprio iPhone (`Tela.swift`, `Ponte.swift`).
+- **O aviso** segue a mesma regra (`Conferir.swift`, `Novidade.swift`), mas quem decide a hora de conferir é o iPhone. Para quem abre pouco o aplicativo, pode demorar dias; por isso ele também confere ao ser aberto, uma vez por dia. Aviso com hora certa pediria um servidor nosso.
+- **Planilha e PDF** vão para a janela de compartilhar, onde há "Salvar em Arquivos", e para a impressão.
+- Voltar é arrastar da beirada da tela, como no Safari.
 
 O site reconhece o aplicativo pelo fim do user agent: `OrcamentoApp/<versão>`.
 
@@ -52,4 +59,20 @@ Na versão de teste, este comando faz o aplicativo esquecer um mês e conferir n
 
 ```bash
 adb shell am broadcast -n br.com.orcamentobrasileiro.app/.TestarAviso --es esquecer 2026-12
+```
+
+## Montar para iPhone
+
+Precisa do Xcode 16 ou mais novo, com um simulador instalado (o ícone não monta sem ele).
+
+```bash
+npm run iphone
+```
+
+Depois, abrir `ios/Orcamento.xcodeproj` no Xcode. Para ver o site que está no computador, monte com `VITE_SITE=http://localhost:4321 npm run iphone` e mude `SITE` para o mesmo endereço nos ajustes do projeto.
+
+Os testes da regra do aviso rodam no computador, sem simulador:
+
+```bash
+npm run teste-iphone
 ```

@@ -12,3 +12,5 @@ android/local.properties
 *.aab
 *.keystore
 *.jks
+ios/build/
+xcuserdata/

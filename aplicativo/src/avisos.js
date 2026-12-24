@@ -1,9 +1,12 @@
-// A ponte para a parte do Android (android/…/AvisosPlugin.java): avisos, cidade escolhida e abrir o site.
+// A ponte para a parte do aparelho (android/…/AvisosPlugin.java e ios/Orcamento/Ponte.swift): avisos, cidade escolhida e abrir o site.
 // No navegador, ela não existe: as funções respondem que não há aviso, e o site abre como um link comum.
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { BASE } from "./dados.js";
 
-const Avisos = Capacitor.isNativePlatform() ? registerPlugin("Avisos") : null;
+// No iPhone não há Capacitor: cada pedido vai direto para o Ponte.swift, que responde.
+const iphone = globalThis.webkit?.messageHandlers?.avisos;
+const Avisos = Capacitor.isNativePlatform() ? registerPlugin("Avisos")
+  : iphone ? new Proxy({}, { get: (_, pedido) => (dados = {}) => iphone.postMessage({ pedido, ...dados }) }) : null;
 
 /** Pede a permissão do aparelho. Devolve true se a pessoa deixou. */
 export async function pedirPermissao() {

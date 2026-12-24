@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",
-    "android": "vite build && cap sync android"
+    "android": "vite build && cap sync android",
+    "iphone": "vite build",
+    "teste-iphone": "swiftc ios/Orcamento/Novidade.swift ios/Testes/main.swift -o node_modules/.teste-iphone && node_modules/.teste-iphone"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",

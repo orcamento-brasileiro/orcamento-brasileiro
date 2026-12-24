@@ -1,6 +1,6 @@
 // As telas que são do próprio aplicativo, porque têm de funcionar sem rede: as boas-vindas, a cidade, os assuntos, os avisos, "Para você" e
 // "sem internet". Nada aqui pede conta: o que a pessoa escolhe fica guardado só no aparelho.
-// Todo o resto é o site, aberto pelo Android dentro do aplicativo (MainActivity.java).
+// Todo o resto é o site, aberto pelo aparelho dentro do aplicativo (MainActivity.java e Tela.swift).
 import "@fontsource-variable/inter";
 import "@fontsource-variable/source-serif-4";
 import "./estilo.css";

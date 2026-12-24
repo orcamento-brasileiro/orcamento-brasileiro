@@ -17,7 +17,7 @@ O que o campo "município" significa, pelo que os dados mostram:
 Cache em data/raw/estados/pb/orcamentarias-{ano}-{mes}.json.gz.
 Saída em site/public/data/estados/pb/{ano}.json: por município (código do IBGE), o gasto
 localizado, por área e as maiores despesas. Credores pessoa física (diárias, ajudas de custo)
-entram nas somas, mas nunca pelo nome.
+entram nas somas, mas nunca pelo nome. O cache vai para o bucket público, então o CPF não é guardado nele.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ from datetime import date
 from pathlib import Path
 
 from .cidades import RAIZ, baixar_entes
+from .cpf import campo_sem_cpf, conferir_json, limpar_json_gz
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 API = "https://api.dados.pb.gov.br/api/v1/despesas/orcamentarias"
@@ -51,6 +52,19 @@ APELIDOS = {"SANTAREM": "JOCA CLAUDINO", "CAMPO DE SANTANA": "TACIMA", "SAO DOMI
 def _chave(nome: str) -> str:
     s = unicodedata.normalize("NFD", nome or "").encode("ascii", "ignore").decode().upper()
     return " ".join(s.replace("-", " ").replace("'", " ").split())
+
+
+def sem_cpf(linha: dict) -> dict:
+    """A linha sem o CPF do credor (o documento fica só se é um CNPJ) nem o do nome ou de outro texto."""
+    limpa = {k: campo_sem_cpf(v) if isinstance(v, str) else v for k, v in linha.items()}
+    doc = linha.get("cpfCnpjCredor")
+    return limpa | {"cpfCnpjCredor": doc if not doc or eh_empresa(doc) else ""}
+
+
+def limpar_cpf() -> None:
+    """Tira o CPF dos meses guardados antes de 23/12/2026."""
+    if n := sum(limpar_json_gz(arq, sem_cpf) for arq in sorted(PASTA_BRUTO.glob("*.json.gz"))):
+        print(f"{n} meses da Paraíba sem CPF", flush=True)
 
 
 def baixar_mes(ano: int, mes: int, refazer: bool = False) -> list[dict]:
@@ -72,7 +86,7 @@ def baixar_mes(ano: int, mes: int, refazer: bool = False) -> list[dict]:
                 if tentativa == 3:
                     raise
                 time.sleep(5 * 2 ** tentativa)
-        linhas += doc["dados"]
+        linhas += map(sem_cpf, doc["dados"])
         time.sleep(INTERVALO)
         if pagina >= doc["paginacao"]["total_paginas"]:
             break
@@ -85,7 +99,7 @@ def baixar_mes(ano: int, mes: int, refazer: bool = False) -> list[dict]:
 
 
 def eh_empresa(doc: str | None) -> bool:
-    """CNPJ completo (14 dígitos). CPFs vêm mascarados e são de pessoas: não publicamos o nome."""
+    """CNPJ completo (14 dígitos). O resto é de pessoas: não publicamos o nome."""
     d = "".join(ch for ch in (doc or "") if ch.isdigit())
     return len(d) == 14 and "*" not in (doc or "")
 
@@ -132,6 +146,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="estado-pb", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("ano", type=int)
     args = p.parse_args()
+    limpar_cpf()   # antes da soma: o nome dos maiores credores vai para a página
     hoje = date.today()
     ultimo_mes = 12 if args.ano < hoje.year else hoje.month
 
@@ -147,6 +162,7 @@ def main() -> None:
     doc = {"ano": args.ano, "ate_mes": ultimo_mes, "fonte": "Portal de Dados Abertos da Paraíba (api.dados.pb.gov.br)",
            "estado": {k: round(tot[k]) for k in ("empenhado", "pago", "folha", "sem_municipio")},
            "areas": dict(sorted(nomes_areas.items())), "mun": mun}
+    conferir_json(doc, f"estados/pb/{args.ano}.json")
     SAIDA.mkdir(parents=True, exist_ok=True)
     (SAIDA / f"{args.ano}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
     local = sum(m["local"] for m in mun.values())

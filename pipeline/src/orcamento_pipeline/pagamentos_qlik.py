@@ -47,6 +47,7 @@ from dataclasses import dataclass, field
 from . import cidades as c
 from . import fonte_recurso as fr
 from . import pagamentos as pb
+from .cpf import conferir_json
 from .fontes import CONTEXTO_TLS, USER_AGENT
 from .qlik import ErroQlik, Sessao
 
@@ -54,6 +55,10 @@ from .qlik import ErroQlik, Sessao
 # que Rio Branco pagou a empresas em 2025). Cadastro aberto da Receita Federal, servido por estes dois sites.
 URLS_CNPJ = ["https://minhareceita.org/{cnpj}", "https://brasilapi.com.br/api/cnpj/v1/{cnpj}"]
 CACHE_CNPJ = c.RAIZ / "data" / "raw" / "cnpj" / "nomes.json"
+
+
+# As listas de fornecedores do resumo de um município: [nome, CNPJ, …valores].
+LISTAS = ("credores", "deEmenda", "semLicitacao")
 
 
 @dataclass
@@ -277,7 +282,8 @@ def nome_do_cnpj(cnpj: str, cache: dict) -> str:
 
 
 def completar_nomes(mun: dict) -> int:
-    """Põe o nome (razão social) nos maiores fornecedores que vieram só com o CNPJ."""
+    """Põe o nome (razão social) nos maiores fornecedores que vieram só com o CNPJ. Se o cadastro mostra que é um
+    microempreendedor com o CPF no nome, ele sai das listas: o nome é o de uma pessoa."""
     cache = json.loads(CACHE_CNPJ.read_text(encoding="utf-8")) if CACHE_CNPJ.exists() else {}
     faltou = 0
     for resumo in mun.values():
@@ -285,6 +291,9 @@ def completar_nomes(mun: dict) -> int:
             if not credor[0]:
                 credor[0] = nome_do_cnpj(credor[1], cache) or f"CNPJ {formatar_cnpj(credor[1])}"
                 faltou += credor[0].startswith("CNPJ ")
+        for lista in LISTAS:
+            if lista in resumo:
+                resumo[lista] = [credor for credor in resumo[lista] if not pb.CPF_NO_NOME.search(credor[0])]
     CACHE_CNPJ.parent.mkdir(parents=True, exist_ok=True)
     CACHE_CNPJ.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     return faltou
@@ -405,6 +414,7 @@ def gravar(uf: str, fonte: str, ano: int, mun: dict, so: list[str] | None) -> No
         if antigo.get("ano") == ano:
             mun = {**antigo["mun"], **mun}
     doc = {"fonte": fonte, "ano": ano, "uf": uf, "tipos": pb.TIPOS, **fr.rotulos(uf, mun), "mun": dict(sorted(mun.items()))}
+    conferir_json(doc, referencia.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

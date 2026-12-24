@@ -65,6 +65,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 from . import cidades as c
+from .cpf import campo_sem_cpf, conferir_json, limpar_json_gz, texto_sem_cpf
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 URL = "https://pncp.gov.br/api/consulta/v1/contratos"
@@ -131,6 +132,26 @@ def baixar_pagina(dia: str, pagina: int) -> dict:
     raise RuntimeError(f"{dia} p{pagina}: sem resposta")
 
 
+def cnpj_do_fornecedor(x: dict) -> str:
+    """Nunca o CPF: nem o de pessoa física, nem o de quem está no portal como empresa com 11 dígitos no lugar do CNPJ."""
+    ni = x.get("niFornecedor") or ""
+    return ni if x.get("tipoPessoa") == "PJ" and len(ni) == 14 else ""
+
+
+# O pedaço de CPF que o corte dos downloads antigos deixou no fim do objeto ("…, CPF 123.456.7").
+CPF_CORTADO = re.compile(r"(?i)[\s,;:(-]*\bcpf\W*(?:n[\Wºo]*)?\d[\d.\s-]*$")
+
+
+def nome_guardado(s: str) -> str:
+    """O nome sem o CPF, para data/raw (que vai para o bucket público); há quem ponha só o CPF no lugar do nome."""
+    return campo_sem_cpf(s) or ("Nome não informado" if s else "")
+
+
+def objeto_guardado(s: str | None, tamanho: int) -> str:
+    """Sem CPF antes do corte e depois dele, que pode deixar 11 dígitos de um número maior."""
+    return texto_sem_cpf(texto_sem_cpf(re.sub(r"\s+", " ", s or ""))[:tamanho])
+
+
 def resumir_registro(x: dict) -> list | None:
     org, uni = x.get("orgaoEntidade") or {}, x.get("unidadeOrgao") or {}
     esfera = org.get("esferaId")
@@ -142,9 +163,8 @@ def resumir_registro(x: dict) -> list | None:
         return None
     cat = (x.get("categoriaProcesso") or {}).get("id")
     return [x.get("numeroControlePNCP"), chave, (x.get("dataAssinatura") or "")[:4], cat,
-            x.get("tipoPessoa"), (x.get("niFornecedor") or "")[:8] if x.get("tipoPessoa") == "PJ" else "",   # nunca o CPF
-            (x.get("nomeRazaoSocialFornecedor") or "").strip(),
-            re.sub(r"\s+", " ", x.get("objetoContrato") or "").strip()[:220], x.get("valorGlobal") or 0]
+            x.get("tipoPessoa"), cnpj_do_fornecedor(x)[:8],
+            nome_guardado((x.get("nomeRazaoSocialFornecedor") or "").strip()), objeto_guardado(x.get("objetoContrato"), 220), x.get("valorGlobal") or 0]
 
 
 # Download completo (--todos): todas as esferas, inclusive a federal, com os campos do explorador de
@@ -163,9 +183,8 @@ def registro_completo(x: dict) -> list | None:
     return [x.get("numeroControlePNCP"), org.get("esferaId"), org.get("poderId"), uni.get("codigoIbge") or "",
             uni.get("ufSigla") or "", org.get("cnpj") or "", " ".join((org.get("razaoSocial") or "").split()),
             " ".join((uni.get("nomeUnidade") or "").split()), (x.get("dataAssinatura") or "")[:10],
-            (x.get("categoriaProcesso") or {}).get("id"), pessoa, (x.get("niFornecedor") or "") if pessoa == "PJ" else "",
-            " ".join((x.get("nomeRazaoSocialFornecedor") or "").split()),
-            re.sub(r"\s+", " ", x.get("objetoContrato") or "").strip()[:600], x.get("valorGlobal") or 0,
+            (x.get("categoriaProcesso") or {}).get("id"), pessoa, cnpj_do_fornecedor(x),
+            nome_guardado(" ".join((x.get("nomeRazaoSocialFornecedor") or "").split())), objeto_guardado(x.get("objetoContrato"), 600), x.get("valorGlobal") or 0,
             (x.get("dataPublicacaoPncp") or "")[:10]]
 
 
@@ -201,7 +220,8 @@ def baixar_dia(dia: dt.date) -> int:
 
 
 def nome_empresa(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip()
+    """O nome num espaço só e sem o CPF que o microempreendedor antigo tem no fim."""
+    return texto_sem_cpf(re.sub(r"\s+", " ", s)) or "Nome não informado"   # há quem ponha só o CPF no lugar do nome
 
 
 def baixar_json(url: str):
@@ -341,6 +361,7 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
              "foraPor": Counter(), "foraLista": [], "empresas": defaultdict(lambda: [Counter(), 0.0, 0])}
         for r in lista:
             ident, _, _, cat, pessoa, cnpj, fornecedor, objeto, _ = r
+            objeto = texto_sem_cpf(objeto)
             v, porque = valor(r), motivo(r)
             if porque:
                 m["fora"][0] += 1
@@ -352,7 +373,8 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
             m["n"] += 1
             m["total"] += v
             m["tipos"][TIPO_DA_CATEGORIA.get(cat, 5)] += v
-            empresa = pessoa == "PJ" and fornecedor and not MEI.match(fornecedor)
+            # Sem CNPJ: o portal traz a pessoa como empresa, com o CPF no lugar dele (cnpj_do_fornecedor).
+            empresa = pessoa == "PJ" and cnpj and fornecedor and not MEI.match(fornecedor)
             if empresa:
                 e = m["empresas"][cnpj]
                 e[0][nome_empresa(fornecedor)] += 1
@@ -381,22 +403,29 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
 
 
 def limpar_cpf() -> None:
-    """Tira de data/raw/pncp/contratos os 8 primeiros dígitos do CPF que os downloads antigos guardavam
-    para pessoa física. Roda sempre (também na publicação, com o cache do GitHub), antes do espelho."""
+    """Tira o CPF dos dias que os downloads antigos guardaram (data/raw/pncp): o do nome e o do objeto, e o que estava
+    no lugar do CNPJ. Roda sempre, e de novo antes do espelho (espelho.py).
+
+    Em contratos/ esse campo tem só 8 dígitos, e não dá para saber se vieram de um CNPJ: quem diz é o mesmo contrato
+    em contratos-todos/, que tem o número inteiro (ou o campo vazio, depois de limpo)."""
+    def limpador(campo: int, sem_cnpj: set[str]):
+        # documento, fornecedor e objeto são três campos seguidos, logo depois do tipo de pessoa
+        def limpar(r: list) -> list:
+            tipo, doc, nome, objeto = r[campo - 1:campo + 3]
+            cnpj = doc if tipo == "PJ" and len(doc) in (8, 14) and r[0] not in sem_cnpj else ""
+            return [*r[:campo], cnpj, nome_guardado(nome), CPF_CORTADO.sub("", campo_sem_cpf(objeto)), *r[campo + 3:]]
+        return limpar
+
     limpos = 0
-    for arquivo in sorted(PASTA.glob("*.json.gz")):
-        linhas = json.loads(gzip.decompress(arquivo.read_bytes()))
-        if not any(r[4] != "PJ" and r[5] for r in linhas):
-            continue
-        for r in linhas:
-            if r[4] != "PJ":
-                r[5] = ""
-        tmp = arquivo.with_name(arquivo.name + ".tmp")
-        tmp.write_bytes(gzip.compress(json.dumps(linhas, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), mtime=0))
-        tmp.replace(arquivo)
-        limpos += 1
+    for pasta, campo in ((PASTA_TODOS, 11), (PASTA, 5)):
+        for arquivo in sorted(pasta.glob("*.json.gz")):
+            inteiro = PASTA_TODOS / arquivo.name
+            sem_cnpj = set()
+            if pasta == PASTA and inteiro.exists():
+                sem_cnpj = {r[0] for r in json.loads(gzip.decompress(inteiro.read_bytes())) if len(r[11]) != 14}
+            limpos += limpar_json_gz(arquivo, limpador(campo, sem_cnpj))
     if limpos:
-        print(f"{limpos} dias sem o CPF de pessoa física em {PASTA.relative_to(c.RAIZ)}", flush=True)
+        print(f"{limpos} dias do PNCP sem CPF em {PASTA.parent.relative_to(c.RAIZ)}", flush=True)
 
 
 def main() -> None:
@@ -462,6 +491,7 @@ def main() -> None:
         print(f"só {completos} de {len(dias)} dias baixados: usando {REFERENCIA.relative_to(c.RAIZ)}", flush=True)
     else:
         doc = agregar(args.ano, consultar=not args.sem_conferir, paralelo=max(args.paralelo, 6))
+        conferir_json(doc, REFERENCIA.name)
         texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if completos == len(dias):
             REFERENCIA.write_text(texto, encoding="utf-8")

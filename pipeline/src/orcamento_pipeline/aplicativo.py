@@ -4,7 +4,8 @@
     uv run aplicativo --pagamentos URL --textos URL    # ou de outro lugar, como o bucket
     uv run aplicativo --cidade 3170206                 # só uma cidade, para conferir
 
-Grava data/publico/aplicativo/v1/<código IBGE>.json (o espelho manda para explorador/aplicativo/v1/ no bucket). O celular baixa
+Grava data/publico/aplicativo/v1/<código IBGE>.json; toda semana, o workflow emendas-explorador.yml refaz e manda para
+explorador/aplicativo/v1/ no bucket. O celular baixa
 só o arquivo da cidade escolhida, uns 5 KB, e compara com o que já tinha visto para saber se chegou dinheiro novo.
 
 Cada arquivo tem os últimos meses com pagamento de emenda, as maiores linhas de cada mês e, das contas da prefeitura, quanto vai
@@ -27,6 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 import duckdb
 
 from . import cidades as c
+from .explorador_emendas import NAO_LIBERADO
 from .fichas_emendas import slug
 
 REFERENCIA = c.RAIZ / "pipeline" / "referencia"
@@ -180,8 +182,11 @@ def ler(url: str):
 
 def autores() -> tuple[dict[str, dict], str]:
     """Nome com acento, cargo de hoje e foto de cada autor, pelo nome sem acento."""
-    base = json.loads((REFERENCIA / "emendas-mapa-resumo.json").read_text(encoding="utf-8"))["base"]
-    fotos = {slug(a): d.get("foto") for a, d in ler(f"{base}/autores.json").items()}
+    resumo = json.loads((REFERENCIA / "emendas-mapa-resumo.json").read_text(encoding="utf-8"))
+    base, local = resumo["base"], PUBLICO / "emendas-mapa" / resumo["versao"] / "autores.json"
+    # Na carga semanal, a pasta do mapa acabou de ser feita aqui e pode não estar no bucket ainda.
+    lista = json.loads(local.read_text(encoding="utf-8")) if local.exists() else ler(f"{base}/autores.json")
+    fotos = {slug(a): d.get("foto") for a, d in lista.items()}
     saida = {}
     for p in json.loads((REFERENCIA / "politicos.json").read_text(encoding="utf-8"))["politicos"]:
         chave = slug(p["autor"]) if p.get("autor") else None
@@ -210,10 +215,12 @@ def gerar(pagamentos: str, textos: str, ano_contas: int, so: str | None = None) 
     ano = ultimo // 100
     desde = (ano - 1) * 100 + ultimo % 100
     con.execute(f"CREATE TABLE r AS SELECT * FROM p WHERE ano * 100 + mes > {desde}")
-    con.execute(f"CREATE TABLE t AS SELECT emenda, codigo, beneficiario, objeto FROM read_parquet('{textos}') WHERE emenda IN (SELECT emenda FROM r)")
+    # O plano de emenda Pix que o governo não liberou não é o destino do dinheiro que chegou (explorador_emendas.situacao_do_plano).
+    con.execute(f"""CREATE TABLE t AS SELECT emenda, codigo, beneficiario, objeto FROM read_parquet('{textos}')
+                    WHERE emenda IN (SELECT emenda FROM r) AND situacao <> '{NAO_LIBERADO}'""")
 
     pedidos: dict[tuple[str, str], list[str]] = defaultdict(list)
-    for emenda, codigo, nome, objeto in con.execute("SELECT DISTINCT emenda, codigo, beneficiario, objeto FROM t").fetchall():
+    for emenda, codigo, nome, objeto in con.execute("SELECT DISTINCT emenda, codigo, beneficiario, objeto FROM t ORDER BY ALL").fetchall():
         for chave in {codigo, slug(nome or "")} - {"", None, "sem-nome"}:
             pedidos[(emenda, chave)].append(objeto or "")
     quem_mandou, _ = autores()
@@ -221,8 +228,8 @@ def gerar(pagamentos: str, textos: str, ano_contas: int, so: str | None = None) 
     totais = dict(con.execute(f"SELECT ibge, CAST(round(sum(valor)) AS BIGINT) FROM p WHERE ano = {ano} GROUP BY ibge").fetchall())
     meses: dict[str, dict[int, list]] = defaultdict(lambda: defaultdict(list))
     for ibge, mes, emenda, autor, tipo, favorecido, codigo, grupo, area, valor, n in con.execute("""
-        SELECT ibge, ano * 100 + mes, emenda, any_value(autor), any_value(tipo), any_value(favorecido), codigo, any_value(grupo),
-               any_value(area), sum(valor) AS v, count(*) FROM r GROUP BY ibge, ano * 100 + mes, emenda, codigo ORDER BY v DESC""").fetchall():
+        SELECT ibge, ano * 100 + mes, emenda, min(autor), min(tipo), min(favorecido), codigo, min(grupo),
+               min(area), sum(valor) AS v, count(*) FROM r GROUP BY ibge, ano * 100 + mes, emenda, codigo ORDER BY v DESC, emenda, codigo""").fetchall():
         meses[ibge][mes].append((emenda, autor, tipo, favorecido, codigo, grupo, area, valor, n))
 
     cidades = [(nome, uf, BRASILIA if ibge == 53 else str(ibge), str(ibge), caminho) for nome, uf, caminho, _, ibge in ler(f"{SITE}/cidades/lista.json")]
@@ -271,6 +278,8 @@ def main() -> None:
     p.add_argument("--cidade", help="código IBGE de uma cidade só")
     a = p.parse_args()
     n = gerar(a.pagamentos, a.textos, a.ano_contas, a.cidade)
+    if not a.cidade and n < 5_500:
+        raise SystemExit(f"aplicativo: só {n} cidades; são 5.570. Nada disso deve ir para o bucket")
     tamanho = sum(f.stat().st_size for f in SAIDA.glob("*.json"))
     print(f"aplicativo: {n} cidades em {SAIDA.relative_to(c.RAIZ)}, {tamanho / 1e6:.1f} MB ao todo")
 

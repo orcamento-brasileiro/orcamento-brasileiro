@@ -1,3 +1,6 @@
+import json
+
+import duckdb
 import pytest
 
 from orcamento_pipeline import aplicativo as a
@@ -61,3 +64,18 @@ def test_cpf_nunca_sai():
     assert a.frase("Entregar a Fulano, CPF 123.456.789-09, na sede") == "Entregar a Fulano, CPF , na sede"
     assert a.frase("Reforma do CRAS (nº 52183002230)") == "Reforma do CRAS (nº 52183002230)"
     assert not a.e_cpf("11111111111")
+
+
+def test_plano_nao_liberado_nao_vira_destino(tmp_path, monkeypatch):
+    """A cidade mandou dois planos para a mesma emenda e o governo só liberou um: é esse que a linha mostra."""
+    con = duckdb.connect()
+    con.execute(f"""COPY (SELECT '202600010001' emenda, 2026 ano, 12 mes, 'FULANA' autor, 'Pix' tipo, 'MUNICIPIO DE TESTE' favorecido,
+        '11222333000181' codigo, 'Prefeitura' grupo, 'Urbanismo' area, 5000.0 valor, '3170206' ibge) TO '{tmp_path}/p.parquet' (FORMAT parquet)""")
+    con.execute(f"""COPY (SELECT '202600010001' emenda, '11222333000181' codigo, 'MUNICIPIO DE TESTE' beneficiario, o objeto, s situacao
+        FROM (VALUES ('Reforma da praça', ''), ('Compra de trator', '{a.NAO_LIBERADO}')) v(o, s)) TO '{tmp_path}/t.parquet' (FORMAT parquet)""")
+    monkeypatch.setattr(a, "SAIDA", tmp_path / "v1")
+    monkeypatch.setattr(a, "autores", lambda: ({}, ""))
+    monkeypatch.setattr(a, "ler", lambda url: [["Teste", "MG", "/mg/teste/", 1000, 3170206]] if url.endswith("lista.json") else {"entes": {}})
+    assert a.gerar(f"{tmp_path}/p.parquet", f"{tmp_path}/t.parquet", 2025) == 1
+    linha, = json.loads((tmp_path / "v1" / "3170206.json").read_text(encoding="utf-8"))["meses"][0]["linhas"]
+    assert (linha["para"], linha["v"]) == ("Reforma da praça", 5000)

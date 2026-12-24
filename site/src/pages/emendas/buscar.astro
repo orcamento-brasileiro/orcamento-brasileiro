@@ -173,7 +173,10 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
   let semCopias = false;
   async function usar(pag, txt) {
     const P = (!semCopias && COPIAS[pag]) || PAG, T = (!semCopias && COPIAS[txt]) || TXT;
-    await conn.query(`CREATE OR REPLACE VIEW p AS SELECT * FROM read_parquet('${P}'); CREATE OR REPLACE VIEW t AS SELECT * FROM read_parquet('${T}')`);
+    // situacao: "Não liberado" no plano de emenda Pix por onde o dinheiro não saiu (explorador_emendas.py). Os textos enviados
+    // ao espelho antes de 12/2026 não têm a coluna; sem ela, nenhum plano leva a marca.
+    const colunas = (await conn.query(`DESCRIBE SELECT * FROM read_parquet('${T}')`)).toArray().map((l) => l.column_name);
+    await conn.query(`CREATE OR REPLACE VIEW p AS SELECT * FROM read_parquet('${P}'); CREATE OR REPLACE VIEW t AS SELECT *${colunas.includes("situacao") ? "" : ", '' AS situacao"} FROM read_parquet('${T}')`);
   }
   const params = new URLSearchParams(location.search);
   const form = document.querySelector("[data-form]");
@@ -341,7 +344,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
   }
 
   const barras = (l, rot, cor = "verde") => { const m = Math.max(...l.map((x) => x.valor), 1); return `<ol class="barras">${l.map((x) => `<li><span>${rot(x)}</span><i class="${cor}" style="width:${(x.valor / m) * 100}%"></i><strong>${curto(x.valor)}</strong></li>`).join("")}</ol>`; };
-  const botoesAno = (anos, atual, base) => `<div class="agrupar">${anos.map((a) => `<a class="botao" aria-current="${a === atual}" href="${base}&ano=${a}">${a}${a > Number(raiz.dataset.ano) ? " (até agora)" : ""}</a>`).join("")}</div>`;
+  const botoesAno = (anos, atual, base) => `<div class="agrupar anos">${anos.map((a) => `<a class="botao" aria-current="${a === atual}" href="${base}&ano=${a}">${a}${a > Number(raiz.dataset.ano) ? " <small>(até agora)</small>" : ""}</a>`).join("")}</div>`;
   const lugarRot = (x) => (x.ibge ? `<a href="/emendas/buscar?ente=${esc(x.ibge)}&ano=${x.ano ?? ""}">${esc(x.municipio)} (${esc(x.uf)})</a>` : `${esc(x.municipio || x.uf || "Sem lugar")}${x.municipio && x.uf ? ` (${esc(x.uf)})` : ""}`);
 
   // Os nomes de fórmula da saúde, iguais no país inteiro, em palavras comuns (os mesmos do mapa, em mapa-emendas.js).
@@ -398,7 +401,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
       etapa(2, "Procurando a emenda…");
       await consulta(`CREATE OR REPLACE TEMP TABLE x AS SELECT * FROM p WHERE emenda = ?`, [e]);
       const [s] = await consulta(`SELECT any_value(autor) AS autor, any_value(tipo) AS tipo, min(ano) AS de, max(ano) AS ate, coalesce(sum(valor), 0) AS valor, count(DISTINCT coalesce(nullif(codigo, ''), favorecido))::INTEGER AS quem FROM x`);
-      const textos = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo, uf, municipio, objeto, valor FROM t WHERE emenda = ? ORDER BY valor DESC LIMIT 20`, [e]);
+      const textos = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo, uf, municipio, objeto, valor, situacao FROM t WHERE emenda = ? AND (situacao = '' OR NOT EXISTS (SELECT 1 FROM t WHERE emenda = ? AND situacao = '')) ORDER BY valor DESC LIMIT 20`, [e, e]);
       if (!s.valor && !textos.length) { topo("Emenda não encontrada", ""); saida.innerHTML = `<p>Não achamos a emenda ${esc(e)} nos dados. <a href="/emendas/buscar">Buscar emendas</a></p>`; return; }
       etapa(3, "Organizando o resultado…");
       d = {
@@ -487,7 +490,8 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     };
     const lista = quem.map(recebeu).join(""), resto = quem.length - VER;
     const outros = umSo ? [] : comTexto.filter((x) => !usados.has(chaveDe(x)));
-    const deOnde = pix ? "o que cada um escreveu no plano; não prova o que foi feito" : "o que está escrito no convênio ou na parceria; não prova o que foi feito";
+    const naoLiberado = !notas && comTexto.length > 0 && comTexto.every((x) => x.situacao);   // a emenda só tem planos por onde o dinheiro não saiu
+    const deOnde = naoLiberado ? "o que foi pedido no plano; o governo não liberou, e o dinheiro não saiu" : pix ? "o que cada um escreveu no plano; não prova o que foi feito" : "o que está escrito no convênio ou na parceria; não prova o que foi feito";
     saida.innerHTML = `
       <section data-quem><h2>${quem.length ? "Quem recebeu, e para quê" : "Para quê"}</h2>
         <p class="menor">${comTexto.length ? deOnde : `os dados do governo não dizem o que foi comprado ou feito${areaTexto ? `, só a área: ${esc(areaTexto)}` : ""}`}</p>
@@ -671,7 +675,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
         quem: await consulta(`SELECT grupo, sum(valor) AS valor FROM x GROUP BY grupo ORDER BY valor DESC`),
         area: await consulta(`SELECT coalesce(nullif(area, ''), 'Sem área') AS area, sum(valor) AS valor FROM x GROUP BY 1 ORDER BY valor DESC LIMIT 6`),
         ent: await consulta(`SELECT favorecido, codigo, sum(valor) AS valor FROM x WHERE grupo IN ('Entidade sem fins lucrativos', 'Empresa') GROUP BY ALL ORDER BY valor DESC LIMIT 8`),
-        pix: await consulta(`SELECT beneficiario, objeto, valor FROM t WHERE autor = ? AND fonte = 'Plano de emenda Pix' AND ano = ? ORDER BY valor DESC LIMIT 10`, [a, ano]),
+        pix: await consulta(`SELECT beneficiario, objeto, valor FROM t WHERE autor = ? AND fonte = 'Plano de emenda Pix' AND situacao = '' AND ano = ? ORDER BY valor DESC LIMIT 10`, [a, ano]),
         emendas: await consulta(`SELECT emenda, any_value(tipo) AS tipo, mode(favorecido) AS favorecido, count(DISTINCT favorecido)::INTEGER AS n, sum(valor) AS valor FROM x WHERE emenda <> 'Sem informação' GROUP BY emenda ORDER BY valor DESC LIMIT 10`),
       };
     }
@@ -717,7 +721,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
         s,
         anos: await consulta(`SELECT ano, sum(valor) AS valor FROM x GROUP BY ano ORDER BY ano`),
         autores: await consulta(`SELECT autor, sum(valor) AS valor FROM x GROUP BY autor ORDER BY valor DESC LIMIT 10`),
-        textos: await consulta(`SELECT fonte, ano, autor, objeto, valor, emenda FROM t WHERE codigo = ? ORDER BY valor DESC LIMIT 15`, [cod]),
+        textos: await consulta(`SELECT fonte, ano, autor, objeto, valor, emenda FROM t WHERE codigo = ? AND situacao = '' ORDER BY valor DESC LIMIT 15`, [cod]),
         emendas: await consulta(`SELECT emenda, any_value(autor) AS autor, any_value(tipo) AS tipo, min(ano)::INTEGER AS de, max(ano)::INTEGER AS ate, mode(coalesce(nullif(area, ''), '')) AS area, sum(valor) AS valor
           FROM x WHERE emenda <> 'Sem informação' GROUP BY emenda ORDER BY valor DESC`),
         sem: (await consulta(`SELECT sum(valor) AS valor FROM x WHERE emenda = 'Sem informação'`))[0].valor,
@@ -816,31 +820,34 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     const ents = termos.length ? await consulta(`SELECT mode(favorecido) AS nome, codigo, sum(valor) AS valor FROM p WHERE codigo <> '' AND (${termos.map(() => "strip_accents(lower(favorecido)) LIKE ?").join(" OR ")}) GROUP BY codigo ORDER BY valor DESC LIMIT 6`, termos.map((x) => `%${x}%`)) : [];
     await consulta(`CREATE OR REPLACE TEMP TABLE r AS SELECT * FROM t ${onde.length ? `WHERE ${onde.join(" AND ")}` : ""}`, v);
     etapa(3, "Organizando o resultado…");
-    const [s] = await consulta(`SELECT count(*)::INTEGER AS n, coalesce(sum(valor), 0) AS valor, count(DISTINCT beneficiario)::INTEGER AS quem FROM r`);
+    // O plano que o governo não liberou aparece na busca, marcado e no fim da lista, mas não entra na soma nem nos grupos.
+    const [s] = await consulta(`SELECT count(*)::INTEGER AS n, coalesce(sum(valor) FILTER (situacao = ''), 0) AS valor, count(DISTINCT beneficiario) FILTER (situacao = '')::INTEGER AS quem, count(*) FILTER (situacao <> '')::INTEGER AS parados FROM r`);
     trilha.passo({ valor: `${curto(s.valor)} · ${s.n === 1 ? "1 registro" : `${nf0.format(s.n)} registros`}`, v: s.valor, base: "textos", ano: params.get("ano") || "todos" });
     let por = "texto", pagina = 0;
     const desenhar = async () => {
       let corpo;
       if (por === "texto") {
-        const l = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo, uf, objeto, valor, emenda FROM r ORDER BY valor DESC LIMIT 50 OFFSET ${pagina * 50}`);
+        const l = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo, uf, objeto, valor, emenda, situacao FROM r ORDER BY situacao <> '', valor DESC LIMIT 50 OFFSET ${pagina * 50}`);
         corpo = `<div class="tabela t4" role="table"><div class="linha cab" role="row"><span role="columnheader">Quem mandou</span><span role="columnheader">Quem recebeu</span><span role="columnheader">O que foi pedido ou declarado</span><span role="columnheader" class="d">Valor</span></div>
-          ${l.map((x) => `<div class="linha" role="row"><span role="cell">${x.autor ? linkAutor(x.autor) : "—"}<small>${temCodigo(x.emenda) ? linkEmenda(x.emenda, `emenda de ${x.ano || ""} ›`) : x.ano ? `emenda de ${x.ano}` : ""}</small></span><span role="cell">${x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(titulo(x.beneficiario))}</a>` : esc(titulo(x.beneficiario))}<small>${esc(x.uf)}</small></span><span role="cell">${esc(frase(x.objeto)) || "Sem descrição"}<small>${esc(x.fonte)}${temCodigo(x.emenda) ? ` · ${linkEmenda(x.emenda, "ver a emenda")}` : ""}</small></span><strong role="cell" class="d">${curto(x.valor)}</strong></div>`).join("")}</div>
-          <div class="pe"><span>Mostrando ${nf0.format(Math.min(s.n, (pagina + 1) * 50))} de ${nf0.format(s.n)}, do maior para o menor valor.</span>${(pagina + 1) * 50 < s.n ? `<button type="button" data-mais>Mostrar mais</button>` : ""}</div>`;
+          ${l.map((x) => `<div class="linha" role="row"><span role="cell">${x.autor ? linkAutor(x.autor) : "—"}<small>${temCodigo(x.emenda) ? linkEmenda(x.emenda, `emenda de ${x.ano || ""} ›`) : x.ano ? `emenda de ${x.ano}` : ""}</small></span><span role="cell">${x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(titulo(x.beneficiario))}</a>` : esc(titulo(x.beneficiario))}<small>${esc(x.uf)}</small></span><span role="cell">${x.situacao ? `<b class="parado">O governo não liberou este plano. O dinheiro não saiu.</b>` : ""}${esc(frase(x.objeto)) || "Sem descrição"}<small>${esc(x.fonte)}${temCodigo(x.emenda) ? ` · ${linkEmenda(x.emenda, "ver a emenda")}` : ""}</small></span><strong role="cell" class="d${x.situacao ? " fora" : ""}">${curto(x.valor)}</strong></div>`).join("")}</div>
+          <div class="pe"><span>Mostrando ${nf0.format(Math.min(s.n, (pagina + 1) * 50))} de ${nf0.format(s.n)}, do maior para o menor valor${s.parados && s.parados < s.n ? "; os não liberados, no fim" : ""}.</span>${(pagina + 1) * 50 < s.n ? `<button type="button" data-mais>Mostrar mais</button>` : ""}</div>`;
       } else {
         const col = por === "autor" ? "autor" : "beneficiario";
-        const l = await consulta(`SELECT ${col} AS nome, any_value(codigo) AS codigo, count(*)::INTEGER AS n, sum(valor) AS valor FROM r GROUP BY ${col} ORDER BY valor DESC LIMIT 100`);
-        corpo = `<ol class="lista">${l.map((x) => `<li><span>${por === "autor" ? (x.nome ? linkAutor(x.nome) : "—") : x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(titulo(x.nome))}</a>` : esc(titulo(x.nome))}</span><span>${x.n === 1 ? "1 registro" : `${nf0.format(x.n)} registros`} · ${curto(x.valor)}</span></li>`).join("")}</ol>`;
+        const l = await consulta(`SELECT ${col} AS nome, any_value(codigo) AS codigo, count(*)::INTEGER AS n, sum(valor) AS valor FROM r WHERE situacao = '' GROUP BY ${col} ORDER BY valor DESC LIMIT 100`);
+        corpo = !l.length ? `<p class="menor">Nenhum destes planos recebeu dinheiro.</p>` : `<ol class="lista">${l.map((x) => `<li><span>${por === "autor" ? (x.nome ? linkAutor(x.nome) : "—") : x.codigo ? `<a href="/emendas/buscar?entidade=${esc(x.codigo)}">${esc(titulo(x.nome))}</a>` : esc(titulo(x.nome))}</span><span>${x.n === 1 ? "1 registro" : `${nf0.format(x.n)} registros`} · ${curto(x.valor)}</span></li>`).join("")}</ol>`;
       }
       saida.innerHTML = `
         ${nomes.length || ents.length ? `<div class="atalhos">${nomes.length ? `<p><span>Parlamentares e grupos:</span> ${nomes.map((n) => linkAutor(n)).join(" · ")}</p>` : ""}${ents.length ? `<p><span>Quem recebeu:</span> ${ents.map((e) => `<a href="/emendas/buscar?entidade=${esc(e.codigo)}">${esc(titulo(e.nome))}</a>`).join(" · ")}</p>` : ""}</div>` : ""}
         <h2>${termos.length ? "Nos textos das emendas" : "Os textos das emendas"}</h2>
         <div class="numeros"><div><span>Encontrados</span><strong>${nf0.format(s.n)}</strong></div><div><span>Somam</span><strong>${curto(s.valor)}</strong></div><div><span>Para</span><strong>${nf0.format(s.quem)} ${s.quem === 1 ? "beneficiário" : "beneficiários"}</strong></div></div>
+        ${s.parados ? `<p class="menor">${s.parados === s.n ? (s.n === 1 ? "É um plano de emenda Pix que o governo não liberou: o dinheiro não saiu por ele, e por isso a soma é zero." : "São planos de emenda Pix que o governo não liberou: o dinheiro não saiu por eles, e por isso a soma é zero.")
+          : s.parados === 1 ? "Um deles é um plano de emenda Pix que o governo não liberou. O dinheiro não saiu por ele: fica no fim da lista e fora da soma." : `${nf0.format(s.parados)} deles são planos de emenda Pix que o governo não liberou. O dinheiro não saiu por eles: ficam no fim da lista e fora da soma.`}</p>` : ""}
         ${s.n ? `<div class="agrupar"><span>Agrupar por:</span>${[["texto", "Texto"], ["autor", "Quem mandou"], ["quem", "Quem recebeu"]].map(([k, t]) => `<button type="button" data-por="${k}" aria-pressed="${por === k}">${t}</button>`).join("")}<span class="espaco"></span><button type="button" class="link" data-csv>Baixar (planilha)</button></div>${corpo}` : `<div class="vazio"><p><strong>Nenhum texto com essas palavras.</strong></p><p class="menor">Tente outras palavras (cada prefeitura descreve do seu jeito), tire um filtro ou procure em todo o Brasil. Para ver tudo o que chegou a um lugar, escolha só a cidade ou o estado, sem palavras.</p></div>`}
         <p class="menor">A busca procura no objeto dos convênios e das parcerias e no plano declarado das emendas Pix, com e sem acento; separe alternativas com “ou”. O valor dos planos e convênios é o previsto, não necessariamente o pago.</p>`;
       saida.querySelectorAll("[data-por]").forEach((b) => b.addEventListener("click", () => { por = b.dataset.por; pagina = 0; desenhar(); }));
       saida.querySelector("[data-mais]")?.addEventListener("click", () => { pagina += 1; desenhar(); });
       saida.querySelector("[data-csv]")?.addEventListener("click", async () => {
-        const l = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo AS cnpj, uf, objeto, valor FROM r ORDER BY valor DESC LIMIT 100000`);
+        const l = await consulta(`SELECT fonte, ano, autor, beneficiario, codigo AS cnpj, uf, objeto, valor, situacao FROM r ORDER BY situacao <> '', valor DESC LIMIT 100000`);
         const cols = Object.keys(l[0] || { fonte: "" });
         const cel = (x) => { const t = String(x ?? ""); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
         const csv = "﻿" + [cols.join(";"), ...l.map((x) => cols.map((k) => cel(x[k])).join(";"))].join("\n");
@@ -986,6 +993,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     .agrupar button, .agrupar .botao { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--tinta); background: transparent; color: var(--tinta); cursor: pointer; text-decoration: none; }
     .agrupar button[aria-pressed="true"], .agrupar .botao[aria-current="true"] { background: var(--tinta); color: var(--papel, #f7f4ec); font-weight: 600; }
     .agrupar .espaco { flex-grow: 1; }
+    .agrupar small { display: inline; margin-left: 0.3em; font-size: inherit; color: inherit; }
     .agrupar .link { border: 0; padding: 6px 0; color: var(--verde); text-decoration: underline; }
     .barras { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--tinta); }
     .barras li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 84px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--regra); font-size: 14px; }
@@ -1002,6 +1010,9 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     .atalhos span { color: var(--texto-3); }
     .tabela { display: flex; flex-direction: column; border-top: 1px solid var(--tinta); }
     .tabela .linha { display: grid; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--regra); font-size: 14px; line-height: 1.45; }
+    .tabela .parado { display: block; margin-bottom: 4px; font-weight: 600; color: #a8461f; }
+    .tabela .fora { color: var(--texto-3); text-decoration: line-through; }
+    .numeros + .menor { margin-top: -4px; }
     .tabela.t3 .linha { grid-template-columns: 220px minmax(0, 1fr) 100px; }
     .tabela.t4 .linha { grid-template-columns: 180px 200px minmax(0, 1fr) 100px; }
     .tabela .cab { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--texto-3); border-bottom-color: var(--tinta); }
@@ -1037,7 +1048,13 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
       .filtros input[type="search"] { min-width: 0; font-size: 16px; }
       .filtros label, .filtros .onde { font-size: 14px !important; }
       .filtros > button { min-height: 48px; }
-      .agrupar button, .agrupar .botao { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; font-size: 14px; }
+      /* Os botões enchem a linha, alinhados nas duas pontas: em fila solta, o último caía sozinho na linha de baixo. */
+      .agrupar { display: grid; grid-template-columns: repeat(3, auto); }
+      .agrupar.anos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .agrupar > span, .agrupar .link { grid-column: 1 / -1; }
+      .agrupar button, .agrupar .botao { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 4px; font-size: 14px; line-height: 1.2; text-align: center; }
+      .agrupar button.link { align-items: flex-start; }
+      .agrupar small { margin-left: 0; font-size: 12px; }
       .agrupar .espaco { display: none; }
       .pe button, .botao-mais { min-height: 44px; }
       .numeros { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; border-top-width: 1.5px; }

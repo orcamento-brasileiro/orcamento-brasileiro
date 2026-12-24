@@ -37,7 +37,6 @@ function telaBoasVindas() {
     <h1 class="grande" tabindex="-1">Dinheiro público é de todos.</h1>
     <p class="linha maior">A gente mostra para onde ele vai: na sua cidade, no seu estado e no país.</p>
     <div class="fim">
-      <p class="linha"><b>Sem conta e sem senha.</b></p>
       <button type="button" class="botao" id="comecar">Começar</button>
     </div>
   </main>`, "Boas-vindas");
@@ -107,7 +106,7 @@ async function telaAvisos() {
     <h1 tabindex="-1">Quer receber avisos de ${x(c.nome)}?</h1>
     ${chave("emendas", "Chegou emenda", "Dinheiro que deputados e senadores mandam para as cidades")}
     ${c.uf === "DF" ? "" : chave("contas", "Saíram as contas do ano", "Quanto a prefeitura gastou, e com quê")}
-    <p class="linha"><b>No máximo um por semana.</b> Não pedimos nome, <span class="junto">e-mail</span> nem telefone.</p>
+    <p class="linha">No máximo um por semana.</p>
     <p id="recado" class="recado" role="status"></p>
     <div class="fim">
       <button type="button" class="botao" id="ligar">${ligado ? "Guardar" : "Ligar os avisos"}</button>

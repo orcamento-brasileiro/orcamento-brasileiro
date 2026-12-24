@@ -18,12 +18,18 @@ from pathlib import Path
 
 import duckdb
 
-# Com ou sem pontos, traço, espaços (até três sinais entre os números) e a palavra "CPF" antes. A vírgula antes dos dois últimos dígitos fica de
-# fora: é dinheiro.
+# Com ou sem pontos, traço, espaços e a palavra "CPF" antes. Com mais de um sinal entre os números ("123. 456.789 - 09"), só quando há sinal nos
+# três lugares: "062025. 23085" são dois números. A vírgula antes dos dois últimos dígitos fica de fora: é dinheiro. O que vem depois de outro
+# número com ponto é o meio de um código ("7.123.456.789-09"); depois de barra ou traço, não.
 _ROTULO = r"\bcpf(?![a-z])[\s.:ºo-]*(?:n[\s.ºo°]*)?"
-_CPF = re.compile(r"(?i)[\s,;:-]*(?:" + _ROTULO + r")?(?<!\d)(?<!\d[./-])(\d{3})\W{0,3}(\d{3})\W{0,3}(\d{3})[^\w,]{0,3}(\d{2})(?!\d)")
-# Depois da palavra "CPF", de 9 a 12 dígitos já são o de alguém, cortado ou digitado errado. O CNPJ fica.
-_PERTO = re.compile(r"(?i)(?:[\s,;:-]*" + _ROTULO + r"|(\bcpf(?![a-z])\D{0,30}?))(?<!\d)(?!\d{2}\W?\d{3}\W?\d{3}\W{0,3}\d{4}\W{0,3}\d{2}(?!\d))\d(?:\W{0,3}\d){8,11}(?!\d)")
+_SINAL = r"[\s./\-\u00ad\u2010-\u2015\u2212\u200b-\u200f\ufeff]"
+_CPF = re.compile(r"(?i)[\s,;:-]*(?:" + _ROTULO + r")?(?<!\d)(?<!\d\.)(?:(\d{3})[.,\s]?(\d{3})[.,\s]?(\d{3})" + _SINAL + r"{0,3}(\d{2})"
+                  r"|(\d{3})" + _SINAL + r"{1,3}(\d{3})" + _SINAL + r"{1,3}(\d{3})" + _SINAL + r"{1,3}(\d{2}))(?!\d)")
+# Depois da palavra "CPF", de 9 a 12 dígitos já são o de alguém, cortado ou digitado errado. O CNPJ fica, e também o pregão, o processo e o
+# convênio ("certificado digital e-CPF, pregão 90001/2026").
+_PAPEL = r"\b(?:preg|proc|edital|contrat|conv[eê]n|empenho|dispensa|inexig|licita|protocolo|nota|(?:ata|arp|srp|sei|lei|nf)\b)|r\$"
+_PERTO = re.compile(r"(?i)(?:[\s,;:-]*" + _ROTULO + r"|(\bcpf(?![a-z])(?:(?!" + _PAPEL + r")\D){0,30}?))(?<!\d)(?!\d{2}\W?\d{3}\W?\d{3}\W{0,3}\d{4}\W{0,3}\d{2}(?!\d))"
+                    r"(?![\d.-]{1,15}/(?:19|20)\d{2}(?!\d))\d(?:\W{0,3}\d){8,11}(?!\d)")
 # O mesmo, sem olhar em volta, para o DuckDB separar os candidatos.
 _ENTRE = "[^0-9A-Za-z_]{0,3}"
 _CANDIDATO = f"[0-9]{{3}}{_ENTRE}[0-9]{{3}}{_ENTRE}[0-9]{{3}}{_ENTRE}[0-9]{{2}}|(?i:cpf)[^0-9]{{0,40}}[0-9](?:{_ENTRE}[0-9]){{8}}"
@@ -39,21 +45,32 @@ def cpf_valido(d: str) -> bool:
     return all((sum(int(d[i]) * (n + 1 - i) for i in range(n)) * 10) % 11 % 10 == int(d[n]) for n in (9, 10))
 
 
+def _confere(m: re.Match) -> bool:
+    return cpf_valido("".join(g for g in m.groups() if g))
+
+
 def tem_cpf(s: str) -> bool:
-    return _TALVEZ.search(s) is not None and (any(cpf_valido("".join(m.groups())) for m in _CPF.finditer(s)) or _PERTO.search(s) is not None)
+    return _TALVEZ.search(s) is not None and (any(map(_confere, _CPF.finditer(s))) or _PERTO.search(s) is not None)
 
 
 def texto_sem_cpf(s: str | None) -> str:
     """O texto sem CPF: sai o número de 9 a 12 dígitos escrito depois de "CPF" e o de 11 cujos dígitos verificadores conferem.
-    Os outros (número de processo, de nota) ficam."""
-    def troca(m: re.Match) -> str:
-        return "" if "cpf" in m.group(0).lower() or cpf_valido("".join(m.groups())) else m.group(0)
-    return _PERTO.sub(lambda m: m[1] or "", _CPF.sub(troca, s)).strip() if _TALVEZ.search(s := s or "") else s.strip()
+    Os outros (número de processo, de nota) ficam. O que sai daqui nunca tem_cpf."""
+    s = (s or "").strip()
+    while _TALVEZ.search(s):   # sem um número, o seguinte pode ficar perto da palavra "CPF"
+        t = _CPF.sub(lambda m: "" if "cpf" in m[0].lower() or _confere(m) else m[0], s)
+        t = _PERTO.sub(lambda m: m[1] or "", t).strip()
+        if t == s:
+            break
+        s = t
+    return s
 
 
 def nome_sem_cpf(s: str | None) -> str:
     """O nome de uma pessoa ou empresa sem CPF, mesmo cortado, e sem telefone."""
-    return _PONTA.sub("", _FONE.sub(" ", texto_sem_cpf(s))).strip()
+    s = texto_sem_cpf(s)
+    t = _PONTA.sub("", _FONE.sub(" ", s)).strip()
+    return t if t == s else nome_sem_cpf(t)
 
 
 def campo_sem_cpf(s: str) -> str:

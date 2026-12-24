@@ -139,7 +139,7 @@ export async function cidadeHistoria(c: Cidade) {
   const um = (n: number, sing: string, plur: string) => `${nf0.format(n)} ${n === 1 ? sing : plur}`;
   const conta = (g: string) => unid?.porGrupo.find(([x]) => x.startsWith(g))?.[1] ?? 0;
   const hospPref = unid?.hospitais.filter((h) => h.quem === "da prefeitura").length ?? 0;
-  const pagaSaude = juntar([conta("Posto") ? um(conta("Posto"), "posto", "postos") : "", conta("Urgência") ? um(conta("Urgência"), "unidade de urgência", "unidades de urgência") : "", hospPref ? um(hospPref, "hospital da prefeitura", "hospitais da prefeitura") : ""].filter(Boolean));
+  const pagaSaude = juntar([conta("Posto") ? um(conta("Posto"), "posto", "postos") : "", conta("Urgência") ? um(conta("Urgência"), "unidade de urgência", "unidades de urgência") : "", hospPref ? um(hospPref, "hospital da prefeitura", "hospitais da prefeitura") : "", conta("Ambulância") ? um(conta("Ambulância"), "ambulância", "ambulâncias") : ""].filter(Boolean));
   const custo = (cod: string) => {
     const v = c.f?.[cod]?.[0] ?? 0, comum = medianaDa(c, cod), pm = v / c.pop;
     if (v <= 0) return { rs: null, aqui: null, par: null, diferenca: "" };

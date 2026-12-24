@@ -8,16 +8,17 @@ final class TestesDeTela: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     private func foto(_ nome: String) {
+        sleep(1)   // o texto já existe antes de a tela terminar de se desenhar
         let f = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         f.name = nome
         f.lifetime = .keepAlways
         add(f)
     }
 
-    /// Espera aparecer um texto que começa assim, em qualquer parte da página.
+    /// Espera aparecer este texto em qualquer parte da página: "Uberlândia" também acha "Sua cidade Uberlândia".
     @discardableResult
     private func ver(_ texto: String, espera: TimeInterval = 20, linha: UInt = #line) -> XCUIElement {
-        let e = pagina.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", texto)).firstMatch
+        let e = pagina.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", texto)).firstMatch
         XCTAssertTrue(e.waitForExistence(timeout: espera), "não apareceu: \(texto)", line: linha)
         return e
     }

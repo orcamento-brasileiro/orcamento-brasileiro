@@ -12,7 +12,14 @@ bi). Uma unidade com mais de um contrato assim fica de fora inteira, porque os v
 confiáveis (em 2025, o Hospital Geral de Belém, do Exército: 41 de 100 contratos com R$ 10 bi a
 R$ 640 bi, e os outros com valores de centenas de milhões para clínicas). O CPF nunca entra:
 nem o de pessoa física, nem o que vem no lugar do CNPJ, no nome do microempreendedor ou no objeto (cpf.py).
-O nome entra, como o portal publica.
+O nome de quem foi contratado entra, como o portal publica. O de quem é atendido, não: o texto que fala de uma
+pessoa doente, acolhida ou que recebe ajuda vira um neutro, e dos outros saem telefone, identidade, conta de banco e
+processo na Justiça (textos_contratos.py). O programa para se sobrar um dado desses.
+
+    uv run explorador-contratos --ano 2025 --refazer contratos-2025.parquet
+
+refaz a limpeza de um arquivo que já foi publicado, sem os dias do PNCP: grava os dois Parquet do ano em data/publico/
+e não mexe no resumo.
 
 Saídas:
 - data/publico/contratos-{ano}.parquet: um contrato por linha, ordenado por UF, ente e valor, em blocos
@@ -40,6 +47,7 @@ import duckdb
 
 from . import cidades as c
 from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
+from .textos_contratos import limpar_tabela
 from .contratos import NAO_E_GASTO, PASTA, PASTA_TODOS, TIPO_DA_CATEGORIA, TIPOS, FATIA_MAXIMA, nome_empresa
 
 SAIDA_PARQUET = c.RAIZ / "data" / "publico" / "contratos-{ano}.parquet"
@@ -104,11 +112,45 @@ def sem_cpf(r: dict) -> dict:
                 "cnpj": "" if len(r["cnpj"]) == 11 else r["cnpj"]}
 
 
+def gravar(con: duckdb.DuckDBPyConnection, pasta: Path, ano: int) -> tuple[Path, Path]:
+    """Limpa os textos da tabela t e grava os dois Parquet do ano; `pasta` é temporária.
+
+    Duas cópias: por lugar (busca, filtros, a página de uma cidade) e por CNPJ (a página de uma empresa). A ordem faz o
+    navegador baixar só os blocos onde está o que ele procura."""
+    nomes = json.loads(NOMES.read_text(encoding="utf-8"))["mun"]
+    limpos = limpar_tabela(con, "t", [n[0] for n in nomes.values()], pasta)
+    print("limpeza dos textos: " + ("; ".join(f"{k}: {v}" for k, v in limpos.most_common()) or "nada a tirar"), flush=True)
+    destino = Path(str(SAIDA_PARQUET).format(ano=ano))
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    por_cnpj = destino.with_name(destino.stem + "-por-cnpj.parquet")
+    pronto, pronto_cnpj = pasta / "pronto.parquet", pasta / "pronto-por-cnpj.parquet"
+    con.execute(f"COPY (SELECT * FROM t ORDER BY uf, ente, valor DESC) TO '{pronto}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 30000)")
+    con.execute(f"COPY (SELECT * FROM t WHERE cnpj <> '' ORDER BY cnpj, valor DESC) TO '{pronto_cnpj}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 10000)")
+    conferir_parquet(pronto)   # o outro é um pedaço deste
+    shutil.move(pronto, destino)
+    shutil.move(pronto_cnpj, por_cnpj)
+    return destino, por_cnpj
+
+
+def refazer(arquivo: Path, ano: int) -> None:
+    """Limpa de novo um Parquet já publicado (os 11 dígitos no lugar do CNPJ saem também)."""
+    with tempfile.TemporaryDirectory() as d:
+        con = duckdb.connect(str(Path(d) / "t.duckdb"))
+        con.execute(f"CREATE TABLE t AS SELECT * REPLACE (CASE WHEN length(cnpj) = 11 THEN '' ELSE cnpj END AS cnpj) FROM read_parquet('{arquivo}')")
+        for saida in gravar(con, Path(d), ano):
+            print(f"saída: {saida} ({saida.stat().st_size / 1e6:.0f} MB)")
+        con.close()
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="explorador-contratos", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--ano", type=int, default=dt.date.today().year - 1)
     p.add_argument("--sem-baixar", action="store_true", help="só copia o resumo versionado para o site (publicação automática)")
+    p.add_argument("--refazer", type=Path, metavar="PARQUET", help="só limpa de novo os textos de um arquivo já publicado")
     args = p.parse_args()
+    if args.refazer:
+        refazer(args.refazer, args.ano)
+        return
     if args.sem_baixar:
         if REFERENCIA_RESUMO.exists():
             SAIDA_RESUMO.parent.mkdir(parents=True, exist_ok=True)
@@ -166,22 +208,14 @@ def main() -> None:
                     e["n"] += 1
                     e["valor"] += r["valor"]
                     e["teto"] += r["valor"] if teto else 0
-        destino = Path(str(SAIDA_PARQUET).format(ano=args.ano))
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        duckdb.sql(f"""
+        con = duckdb.connect(str(Path(d) / "t.duckdb"))
+        con.execute(f"""
             CREATE TABLE t AS SELECT id, esfera, ente, uf, quem, tipo, pessoa, cnpj, fornecedor, objeto, valor, CAST(data AS DATE) AS data, teto
                   FROM read_json('{ndjson}', format='newline_delimited', columns={{id:'VARCHAR', esfera:'VARCHAR', ente:'VARCHAR', uf:'VARCHAR',
                        quem:'VARCHAR', tipo:'VARCHAR', pessoa:'VARCHAR', cnpj:'VARCHAR', fornecedor:'VARCHAR', objeto:'VARCHAR',
                        valor:'DOUBLE', data:'VARCHAR', teto:'BOOLEAN'}})""")
-        # Duas cópias: por lugar (busca, filtros, a página de uma cidade) e por CNPJ (a página de uma
-        # empresa). A ordem faz o navegador baixar só os blocos onde está o que ele procura.
-        pronto, pronto_cnpj = Path(d) / "contratos.parquet", Path(d) / "por-cnpj.parquet"
-        duckdb.sql(f"COPY (SELECT * FROM t ORDER BY uf, ente, valor DESC) TO '{pronto}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 30000)")
-        por_cnpj = destino.with_name(destino.stem + "-por-cnpj.parquet")
-        duckdb.sql(f"COPY (SELECT * FROM t WHERE cnpj <> '' ORDER BY cnpj, valor DESC) TO '{pronto_cnpj}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 10000)")
-        conferir_parquet(pronto)   # o outro é um pedaço deste
-        shutil.move(pronto, destino)
-        shutil.move(pronto_cnpj, por_cnpj)
+        destino, por_cnpj = gravar(con, Path(d), args.ano)
+        con.close()
 
     empresa = lambda k, e: {"cnpj": k, "nome": e["nome"].most_common(1)[0][0], "lugares": len(e["lugares"]), "n": e["n"],
                             "valor": round(e["valor"]), "teto": e["teto"] > e["valor"] / 2}

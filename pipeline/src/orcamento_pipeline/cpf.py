@@ -18,13 +18,19 @@ from pathlib import Path
 
 import duckdb
 
-# Com ou sem pontos, traço, espaços e a palavra "CPF" antes. A vírgula antes dos dois últimos dígitos fica de fora: é dinheiro.
-_CPF = re.compile(r"(?i)[\s,;:-]*(?:\bcpf(?![a-z])[\s.:ºo-]*(?:n[\s.ºo°]*)?)?(?<!\d)"
-                  r"(\d{3})[.,\s]?(\d{3})[.,\s]?(\d{3})[\s./-]?\s?(\d{2})(?!\d)")
+# Com ou sem pontos, traço, espaços (até três sinais entre os números) e a palavra "CPF" antes. A vírgula antes dos dois últimos dígitos fica de
+# fora: é dinheiro.
+_ROTULO = r"\bcpf(?![a-z])[\s.:ºo-]*(?:n[\s.ºo°]*)?"
+_CPF = re.compile(r"(?i)[\s,;:-]*(?:" + _ROTULO + r")?(?<!\d)(?<!\d[./-])(\d{3})\W{0,3}(\d{3})\W{0,3}(\d{3})[^\w,]{0,3}(\d{2})(?!\d)")
+# Depois da palavra "CPF", de 9 a 12 dígitos já são o de alguém, cortado ou digitado errado. O CNPJ fica.
+_PERTO = re.compile(r"(?i)(?:[\s,;:-]*" + _ROTULO + r"|(\bcpf(?![a-z])\D{0,30}?))(?<!\d)(?!\d{2}\W?\d{3}\W?\d{3}\W{0,3}\d{4}\W{0,3}\d{2}(?!\d))\d(?:\W{0,3}\d){8,11}(?!\d)")
 # O mesmo, sem olhar em volta, para o DuckDB separar os candidatos.
-_CANDIDATO = r"[0-9]{3}[.,\s]?[0-9]{3}[.,\s]?[0-9]{3}[\s./-]?\s?[0-9]{2}"
-# Mais rápido que _CPF, para pular o que não tem candidato: só os 11 dígitos.
-_TALVEZ = re.compile(r"(?<!\d)" + _CANDIDATO + r"(?!\d)")
+_ENTRE = "[^0-9A-Za-z_]{0,3}"
+_CANDIDATO = f"[0-9]{{3}}{_ENTRE}[0-9]{{3}}{_ENTRE}[0-9]{{3}}{_ENTRE}[0-9]{{2}}|(?i:cpf)[^0-9]{{0,40}}[0-9](?:{_ENTRE}[0-9]){{8}}"
+_TALVEZ = re.compile(_CANDIDATO)
+# Na ponta de um NOME, de 9 a 11 dígitos são o CPF, inteiro ou cortado; a raiz do CNPJ do microempreendedor novo ("12.345.678 FULANO") tem 8.
+_PONTA = re.compile(r"^\W*\d(?:[\s./-]{0,3}\d){8,10}(?!\d)(?![\s./-]\d)[\s.-]*|[\s(-]*(?<!\d)(?<!\d[\s./-])\d(?:[\s./-]{0,3}\d){8,10}\)?(?=(?:[\s-]*(?:mei?|epp|ltda|eireli))?\W*$)", re.I)
+_FONE = re.compile(r"[\s,-]*\b(?:(?:pix|tel(?:efone)?|fone|cel(?:ular)?|whats\w*|zap)\b[\s:.-]*)+\(?\d[\d\s()./-]{6,}", re.I)
 
 
 def cpf_valido(d: str) -> bool:
@@ -34,15 +40,20 @@ def cpf_valido(d: str) -> bool:
 
 
 def tem_cpf(s: str) -> bool:
-    return any(cpf_valido("".join(m.groups())) for m in _CPF.finditer(s))
+    return _TALVEZ.search(s) is not None and (any(cpf_valido("".join(m.groups())) for m in _CPF.finditer(s)) or _PERTO.search(s) is not None)
 
 
 def texto_sem_cpf(s: str | None) -> str:
-    """O texto sem CPF: sai o número de 11 dígitos escrito depois de "CPF" ou cujos dígitos verificadores conferem.
+    """O texto sem CPF: sai o número de 9 a 12 dígitos escrito depois de "CPF" e o de 11 cujos dígitos verificadores conferem.
     Os outros (número de processo, de nota) ficam."""
     def troca(m: re.Match) -> str:
         return "" if "cpf" in m.group(0).lower() or cpf_valido("".join(m.groups())) else m.group(0)
-    return _CPF.sub(troca, s or "").strip()
+    return _PERTO.sub(lambda m: m[1] or "", _CPF.sub(troca, s)).strip() if _TALVEZ.search(s := s or "") else s.strip()
+
+
+def nome_sem_cpf(s: str | None) -> str:
+    """O nome de uma pessoa ou empresa sem CPF, mesmo cortado, e sem telefone."""
+    return _PONTA.sub("", _FONE.sub(" ", texto_sem_cpf(s))).strip()
 
 
 def campo_sem_cpf(s: str) -> str:

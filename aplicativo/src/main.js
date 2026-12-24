@@ -38,8 +38,7 @@ function telaBoasVindas() {
     <h1 class="grande" tabindex="-1">Dinheiro público é de todos.</h1>
     <p class="linha maior">A gente mostra para onde ele vai: na sua cidade, no seu estado e no país.</p>
     <div class="fim">
-      <p class="linha">São três perguntas rápidas, para mostrar o que interessa a você.</p>
-      <p class="linha"><b>Sem conta e sem senha.</b> O que você escolher fica guardado só neste celular.</p>
+      <p class="linha"><b>Sem conta e sem senha.</b> São três perguntas, e as respostas ficam só neste celular.</p>
       <button type="button" class="botao" id="comecar">Começar</button>
     </div>
   </main>`, "Boas-vindas");

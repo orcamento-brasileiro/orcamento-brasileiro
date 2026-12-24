@@ -35,6 +35,12 @@ h1:focus-visible { outline: none; }   /* recebe o foco só para o leitor de tela
 .marca-nome + .grande { margin-top: 40px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* tela baixa: o botão de começar aparece sem rolar */
+@media (max-height: 640px) {
+  .marca-nome + .grande { margin-top: 24px; font-size: 28px; line-height: 1.12; }
+  .maior { font-size: 17px; line-height: 1.45; }
+}
+
 /* "2 de 3", na primeira vez */
 .passo { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 15px; color: var(--texto-3); }
 .passos { display: flex; gap: 4px; }
@@ -68,7 +74,7 @@ h1:focus-visible { outline: none; }   /* recebe o foco só para o leitor de tela
 .mudar a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--regra); font-weight: 600; text-decoration: none; }
 
 /* escolher a cidade */
-.marca-nome { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 19px/1.2 var(--serifa); letter-spacing: -.01em; }
+.marca-nome { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 18px/1.2 var(--serifa); letter-spacing: -.02em; }
 label[for="busca"] { scroll-margin-top: 12px; margin-top: 32px; font-size: 15px; font-weight: 600; }
 #busca { margin-top: 8px; height: 56px; width: 100%; padding: 0 16px; border: 2px solid var(--tinta); border-radius: 0; background: #fff; color: var(--tinta); font: 19px var(--sans); appearance: none; }
 #busca:focus-visible { outline: none; border-color: var(--verde); box-shadow: 0 0 0 2px var(--verde); }

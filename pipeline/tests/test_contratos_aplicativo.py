@@ -89,3 +89,34 @@ def test_os_maiores_contratos_do_site_saem_com_o_texto_da_lista(tmp_path, monkey
     limpos = {("1", contratos.comeco(longo + "para a paciente Fulana Quixote")): ("Remédio ou tratamento para uma pessoa", True)}
     saiu = contratos.do_site(limpos, lambda oque, quem, pessoa: (f"{oque} ({pessoa})", False))
     assert saiu == {"1": {"maiores": [["Remédio ou tratamento para uma pessoa", "Casa Boa Ltda"], ["Reforma da praça (True)", None]], "foraMaiores": [], "empresas": ["Casa Boa Ltda"]}}
+
+
+@pytest.mark.parametrize("texto, fica", [
+    ("FULANO DE TAL 12345678909", "FULANO DE TAL"),
+    ("Fulano de Tal cpf 123.456.789 - 00", "Fulano de Tal"),
+    ("Fulano de Tal cpf nº 123 456 789,00", "Fulano de Tal"),
+    ("Fulano de Tal CPF 123456789", "Fulano de Tal"),
+    ("Fulano de Tal 123 - 456 - 789 - 09", "Fulano de Tal"),
+    ("CPF dos sócios: 123.456.789-00 e 987.654.321-99", "CPF dos sócios:  e"),   # o segundo só fica perto da palavra depois que o primeiro sai
+    ("CPF/CNPJ 12.345.678/0001-95", "CPF/CNPJ 12.345.678/0001-95"),
+    ("Certificado digital e-CPF, pregão 123456789/2026", "Certificado digital e-CPF, pregão 123456789/2026"),
+    ("no valor de R$ 123.456.789,09", "no valor de R$ 123.456.789,09"),
+])
+def test_o_texto_sai_sem_cpf_nem_cortado(texto, fica):
+    from sem_cpf import tem_cpf, texto_sem_cpf
+    assert texto_sem_cpf(texto) == fica
+    assert not tem_cpf(fica)
+
+
+@pytest.mark.parametrize("nome, fica", [
+    ("FULANO DE TAL 123456789", "FULANO DE TAL"),
+    ("FULANO DE TAL - 1234567890", "FULANO DE TAL"),
+    ("123.456.789 FULANO DE TAL", "FULANO DE TAL"),
+    ("FULANO DE TAL (123456789-0", "FULANO DE TAL"),
+    ("COMERCIO DE TAL PIX TEL 912345678", "COMERCIO DE TAL"),
+    ("12.345.678 FULANO DE TAL", "12.345.678 FULANO DE TAL"),   # a raiz do CNPJ do microempreendedor
+    ("EMPRESA LTDA 12.345.678/0001-95", "EMPRESA LTDA 12.345.678/0001-95"),
+])
+def test_no_nome_sai_tambem_o_cpf_cortado(nome, fica):
+    from sem_cpf import nome_sem_cpf
+    assert nome_sem_cpf(nome) == fica

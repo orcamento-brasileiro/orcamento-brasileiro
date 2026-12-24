@@ -12,6 +12,12 @@ enum Site {
     /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez.
     static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") }
 
+    /// Uma tela com os números da cidade: todas as do aplicativo, menos as de escolher e a de sem internet.
+    static func eDaCidade(_ url: String) -> Bool {
+        guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return false }
+        return !["inicio", "boas-vindas", "assuntos", "avisos", "sem-rede"].contains(nome)
+    }
+
     static func eDoSite(_ u: URL?) -> Bool {
         guard let u, let esquema = u.scheme, let host = u.host else { return false }
         let de = "\(esquema)://\(host)" + (u.port.map { ":\($0)" } ?? "")
@@ -21,6 +27,6 @@ enum Site {
     /// A página da cidade escolhida, ou nil.
     static var cidade: String? { Conferir.guardado.string(forKey: "caminho").map { origem + $0 + "/" } }
 
-    /// Para onde vai o toque num aviso: a parte da página da cidade de que ele fala.
-    static func doAviso(_ rota: String) -> String { cidade.map { $0 + (rota == "#/prefeitura" ? "" : "#emendas") } ?? inicio }
+    /// Para onde vai o toque num aviso: a tela da cidade de que ele fala.
+    static func doAviso(_ rota: String) -> String { cidade == nil ? inicio : local(rota == "#/prefeitura" ? "dinheiro" : "cap/emendas") }
 }

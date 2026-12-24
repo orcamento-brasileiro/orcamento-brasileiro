@@ -62,8 +62,9 @@ final class TestesDeTela: XCTestCase {
         XCTAssertTrue(aviso.waitForExistence(timeout: 40), "o aviso não apareceu")
         foto("06-aviso")
         aviso.tap()
-        ver("Assuntos", espera: 30)   // a página da cidade, no site
-        XCTAssertTrue(app.tabBars.buttons["Cidade"].isSelected)
+        // As emendas da cidade, dentro do aplicativo. Sem os números dela no servidor, a tela diz que não deu para abrir "os números de Uberlândia".
+        wait(for: [expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: app.tabBars.buttons["Cidade"])], timeout: 30)
+        ver("Uberlândia")
         sleep(2)
         foto("07-toque-no-aviso")
     }

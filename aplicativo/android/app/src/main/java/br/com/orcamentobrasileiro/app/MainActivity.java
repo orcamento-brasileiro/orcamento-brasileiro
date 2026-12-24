@@ -89,10 +89,10 @@ public class MainActivity extends BridgeActivity {
         int aqui = lista.getCurrentIndex();
         String url = pagina.getUrl();
         if (Site.eTela(url, "inicio") || Site.eTela(url, "boas-vindas")) return 0;   // o começo: voltar sai do aplicativo
-        for (String tela : new String[] { "cidade", "assuntos", "avisos", "dinheiro", "saude" }) if (Site.eTela(url, tela)) return aqui > 0 ? -1 : 0;
+        if (Site.eDaCidade(url) || Site.eTela(url, "assuntos") || Site.eTela(url, "avisos")) return aqui > 0 ? -1 : 0;
         for (int i = aqui - 1; i >= 0; i--) {
             String antes = lista.getItemAtIndex(i).getUrl();
-            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eTela(antes, "dinheiro") || Site.eTela(antes, "saude")) return i - aqui;
+            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio") || Site.eDaCidade(antes)) return i - aqui;
         }
         return 0;
     }
@@ -100,7 +100,7 @@ public class MainActivity extends BridgeActivity {
     private void barra() {
         findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.local("inicio")));
         findViewById(R.id.aba_cidade).setOnClickListener(v -> {
-            abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));   // sem o arquivo da cidade, essa tela passa direto para o site
+            abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));   // Brasília passa direto para o site
         });
         findViewById(R.id.aba_avisos).setOnClickListener(v -> abrir(Site.local(Site.cidade(this) == null ? "cidade" : "avisos")));
         // O menu é o ☰ do próprio site: um item novo lá aparece aqui sozinho.
@@ -110,9 +110,21 @@ public class MainActivity extends BridgeActivity {
         findViewById(R.id.aba_enviar).setOnClickListener(v -> {
             String url = pagina.getUrl();
             boolean doSite = url != null && Site.eDoSite(Uri.parse(url));
-            String texto = (doSite && pagina.getTitle() != null ? pagina.getTitle() + "\n" : "") + (doSite ? url : Site.INICIO);
-            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto), getString(R.string.enviar_titulo)));
+            if (doSite) {
+                enviar(url);
+                return;
+            }
+            // Numa tela do aplicativo, vai o endereço da mesma coisa no site (src/telas.js).
+            pagina.evaluateJavascript("document.documentElement.dataset.site||''", valor -> {
+                String endereco = valor == null ? "" : valor.replace("\"", "");
+                enviar(Site.eDoSite(Uri.parse(endereco)) ? endereco : Site.INICIO);
+            });
         });
+    }
+
+    private void enviar(String endereco) {
+        String texto = (!endereco.equals(Site.INICIO) && pagina.getTitle() != null ? pagina.getTitle() + "\n" : "") + endereco;
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto), getString(R.string.enviar_titulo)));
     }
 
     private void marcarAba(String url) {
@@ -121,7 +133,7 @@ public class MainActivity extends BridgeActivity {
         comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
         mostrarBarra();
         findViewById(R.id.aba_inicio).setSelected(Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
-        findViewById(R.id.aba_cidade).setSelected(url.startsWith(Site.local("cidade")) || url.startsWith(Site.local("dinheiro")) || url.startsWith(Site.local("saude")) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
+        findViewById(R.id.aba_cidade).setSelected(Site.eDaCidade(url) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
         findViewById(R.id.aba_avisos).setSelected(url.startsWith(Site.local("avisos")));
     }
 }

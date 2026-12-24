@@ -2,6 +2,7 @@ package br.com.orcamentobrasileiro.app;
 
 import android.content.Context;
 import android.net.Uri;
+import java.util.Arrays;
 
 /** Os endereços: o site, a página da cidade escolhida e as telas do próprio aplicativo. */
 final class Site {
@@ -21,6 +22,13 @@ final class Site {
         return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?") || url.startsWith(local(tela) + "/"));
     }
 
+    /** Uma tela com os números da cidade: todas as do aplicativo, menos as de escolher e a de sem internet. */
+    static boolean eDaCidade(String url) {
+        if (url == null || !url.startsWith(LOCAL)) return false;
+        String nome = url.substring(LOCAL.length()).split("[/?]", 2)[0];
+        return !nome.isEmpty() && !Arrays.asList("inicio", "boas-vindas", "assuntos", "avisos", "sem-rede").contains(nome);
+    }
+
     static boolean eDoSite(Uri u) {
         String de = u.getScheme() + "://" + u.getAuthority();
         return ORIGEM.equals(de) || "https://www.orcamentobrasileiro.com.br".equals(de);
@@ -32,9 +40,8 @@ final class Site {
         return caminho == null ? null : ORIGEM + caminho + "/";
     }
 
-    /** Para onde vai o toque num aviso: a parte da página da cidade de que ele fala. */
+    /** Para onde vai o toque num aviso: a tela da cidade de que ele fala. */
     static String doAviso(Context c, String rota) {
-        String cidade = cidade(c);
-        return cidade == null ? INICIO : cidade + ("#/prefeitura".equals(rota) ? "" : "#emendas");
+        return cidade(c) == null ? INICIO : local("#/prefeitura".equals(rota) ? "dinheiro" : "cap/emendas");
     }
 }

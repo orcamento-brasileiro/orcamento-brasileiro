@@ -31,18 +31,36 @@ const AREAS = {
   26: ["", '<rect x="6" y="5" width="20" height="19" rx="3"/>', '<path d="M6 15h20M10 24v3.5M22 24v3.5M10.5 19.5h.01M21.5 19.5h.01"/>'],
   28: ["", '<path d="M7 4h18v24H7z"/>', '<path d="M11.5 10h9M11.5 15h9M11.5 20h5"/>'],
   "06": ["", '<path d="M16 4l10 4v7c0 6-4 10.5-10 13C10 25.5 6 21 6 15V8z"/>', '<path d="M11.5 15.5l3.200 3.200 5.800-6"/>'],
+  "01": ["", '<path d="M5 24a11 11 0 0 1 22 0z"/>', '<path d="M2.5 28h27M10.5 24a5.500 5.500 0 0 1 11 0M16 13V6.500M16 6.500h5v3h-5"/>'],
+  "02": ICONES.contas,
+  "03": ["", '<path d="M7 4h13l5 5v19H7z"/>', '<path d="M20 4v5h5M11 14h10M11 19h10M11 24h5"/>'],
+  "07": ["", '<circle cx="16" cy="16" r="11"/>', '<path d="M5 16h22M16 5c4 3.500 5 7 5 11s-1 7.500-5 11c-4-3.500-5-7-5-11s1-7.500 5-11z"/>'],
+  11: ["", '<rect x="4" y="11" width="24" height="16" rx="2"/>', '<path d="M12 11V7h8v4M4 18h24M16 16.500v3"/>'],
+  13: ["", '<path d="M5 7h22v10a11 11 0 0 1-22 0z"/>', '<path d="M11 13h.01M21 13h.01" stroke-width="3"/><path d="M10.500 18.500c2.800 3.600 8.200 3.600 11 0"/>'],
+  14: ["", '<circle cx="12" cy="10" r="4"/><path d="M4 27v-3a8 8 0 0 1 16 0v3z"/>', '<path d="M20.500 6.300a4 4 0 0 1 0 7.400M23.500 17a8 8 0 0 1 4.500 7v3"/>'],
+  16: ["", '<path d="M6 15l10-9 10 9v13H6z"/>', '<path d="M3 17.500L16 6l13 11.500M13 28v-8h6v8"/>'],
+  18: ["", '<path d="M16 3c5.500 0 9 4 9 8.500S21.500 20 16 20s-9-4-9-8.500S10.500 3 16 3z"/>', '<path d="M16 29V11M16 17.500l4-4M16 14.500L12.500 11"/>'],
+  19: ["", '<path d="M13 4v8L6.200 25.500A2 2 0 0 0 8 28.500h16a2 2 0 0 0 1.800-3L19 12V4z"/>', '<path d="M11 4h10M9.500 19.500h13"/>'],
+  20: ["", '<path d="M16 18c0-6-4-9-11-9 0 6 4 9 11 9zM16 14c0-5.500 4-9 11-9 0 6-4 9-11 9z"/>', '<path d="M16 29V14"/>'],
+  22: ["", '<path d="M4 28V14l8 5v-5l8 5v-5l8 5v9z"/>', '<path d="M10 24h.01M16 24h.01M22 24h.01" stroke-width="3"/>'],
+  23: ["", '<path d="M5 13h22v15H5z"/>', '<path d="M3 13l3-8h20l3 8zM13 28v-8h6v8"/>'],
+  24: ["", '<path d="M4 6h24v16H14l-6 5.500V22H4z"/>', '<path d="M10 12h12M10 16.500h7"/>'],
+  25: ["", '<path d="M16 3a9 9 0 0 1 5 16.500V23H11v-3.500A9 9 0 0 1 16 3z"/>', '<path d="M12 27h8M14.500 30h3"/>'],
+  27: ["", '<circle cx="16" cy="16" r="11"/>', '<path d="M16 11.500l4.300 3.100-1.600 5h-5.400l-1.600-5zM16 5v6.500M26.500 12.700l-6.200 1.900M22.500 24.900l-3.800-5.300M9.500 24.900l3.800-5.300M5.500 12.700l6.200 1.900"/>'],
   outras: ["", '<circle cx="16" cy="16" r="11"/>', '<path d="M11 16h.01M16 16h.01M21 16h.01" stroke-width="3"/>'],
 };
 const branco = ([, forma, resto], classe = "desenho") => `<svg class="${classe}" width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><g fill="#fff" fill-opacity=".75" transform="translate(2.5 2)">${forma}</g><g ${TRACO}>${forma}${resto}</g></svg>`;
-export const desenhoDaArea = (cod) => branco(AREAS[cod] ?? AREAS["04"]);
+const IGUAIS = { "05": "06", 21: "20" };
+export const desenhoDaArea = (cod) => branco(AREAS[IGUAIS[cod] ?? cod] ?? AREAS["04"]);
 
 const LUGARES = {
   posto: ICONES.saude,
+  escola: ["azul", '<path d="M4 14h24v14H4z"/>', '<path d="M9 14l7-5 7 5M16 9V3h5v3h-5M13 28v-7h6v7M8.500 20h.01M23.500 20h.01"/>'],
   urgencia: ["coral", '<path d="M8 27V13a8 8 0 0 1 16 0v14z"/>', '<path d="M4 27h24M16 1.5v1M4 8l1 .6M28 8l-1 .6M16 12.5v8M12 16.5h8"/>'],
   hospital: ["coral", '<path d="M6 6h20v22H6z"/>', '<path d="M16 9.5v7M12.5 13h7M13 28v-6.5h6V28"/>'],
   ambulancia: ["coral", '<path d="M3 9h16v15H3zM19 14h6l4 5v5H19z"/>', '<path d="M11 12.5v6M8 15.5h6"/><circle cx="9" cy="25" r="2.5" fill="#fff"/><circle cx="23" cy="25" r="2.5" fill="#fff"/>'],
 };
-export const desenhoDoLugar = (tipo) => branco(LUGARES[tipo]).replace('fill="#fff" fill-opacity=".75"', `fill="${COR.coral}"`);
+export const desenhoDoLugar = (tipo) => branco(LUGARES[tipo]).replace('fill="#fff" fill-opacity=".75"', `fill="${COR[LUGARES[tipo][0]]}"`);
 
 /** Uma cidade pequena: casa, escola, prefeitura, posto de saúde e um ipê. Aparece nas boas-vindas. */
 const mancha = (cor, formas) => `<g fill="${COR[cor]}" transform="translate(4 3)">${formas}</g>`;

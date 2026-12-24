@@ -1,16 +1,19 @@
 // As telas que são do próprio aplicativo, porque têm de funcionar sem rede: as boas-vindas, a cidade, os assuntos, os avisos, "Para você" e
 // "sem internet". Nada aqui pede conta: o que a pessoa escolhe fica guardado só no aparelho.
-// Todo o resto é o site, aberto pelo aparelho dentro do aplicativo (MainActivity.java e Tela.swift).
+// A cidade inteira também é daqui (dinheiro.js e perguntas.js). O estado e o governo federal são o site, aberto pelo aparelho dentro do
+// aplicativo (MainActivity.java e Tela.swift).
 import "@fontsource-variable/inter";
 import "@fontsource-variable/source-serif-4";
 import "./estilo.css";
 import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
-import { ASSUNTOS, paraVoce } from "./assuntos.js";
+import { ASSUNTOS, BRASILIA, daqui, paraVoce } from "./assuntos.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
 import * as dinheiro from "./dinheiro.js";
 import { bandeira, CIDADEZINHA, desenho } from "./desenhos.js";
-import { escapar as x, procurar } from "./texto.js";
+import * as perguntas from "./perguntas.js";
+import { esquecerNomes } from "./telas.js";
+import { deCidade, escapar as x, procurar } from "./texto.js";
 
 const tela = document.getElementById("tela");
 const SITE = import.meta.env?.VITE_SITE || "https://orcamentobrasileiro.com.br";
@@ -23,6 +26,7 @@ const MARCA = `<svg width="34" height="34" viewBox="0 0 132 132" aria-hidden="tr
 /** Troca a tela. O título recebe o foco, para o leitor de tela anunciar onde a pessoa está. */
 function mostrar(html, titulo) {
   tela.innerHTML = html;
+  document.documentElement.dataset.site = "";   // o endereço desta tela no site, para enviar: só as da cidade têm (telas.js)
   document.title = `${titulo} · Orçamento Brasileiro`;
   scrollTo(0, 0);
   tela.querySelector("h1")?.focus({ preventScroll: true });
@@ -72,6 +76,7 @@ function telaCidade() {
     if (!b) return;
     const c = CIDADES.find((k) => String(k[2]) === b.dataset.ibge), [nome, uf, ibge] = c;
     guardarCidade({ nome, uf, ibge, caminho: caminho(c) });
+    esquecerNomes();
     await avisos.cidadeDaBarra(caminho(c));
     if (comeco()) return ir("avisos", true);
     if (!escolhas().passou) return ir("avisos");
@@ -102,11 +107,12 @@ function telaAssuntos() {
 }
 
 // --- 2. Escolher os avisos ---------------------------------------------------------------------------------------
-async function telaAvisos() {
+async function telaAvisos(aindaAqui) {
   const c = cidade(), e = escolhas(), ligado = await avisos.ligados();
+  if (!aindaAqui()) return;
   const chave = (id, titulo, sub) => `<label class="chave"><span><b>${titulo}</b><small>${sub}</small></span><input type="checkbox" role="switch" id="${id}"${e[id] ? " checked" : ""}></label>`;
   mostrar(`<main class="pagina">
-    <h1 tabindex="-1">Quer receber avisos de ${x(c.nome)}?</h1>
+    <h1 tabindex="-1"${/\S{12}/.test(c.nome) ? ' class="comprido"' : ""}>Quer receber avisos ${x(deCidade(c.nome))}?</h1>
     ${chave("emendas", "Chegou emenda", "Dinheiro que deputados e senadores mandam para as cidades")}
     ${c.uf === "DF" ? "" : chave("contas", "Saíram as contas do ano", "Quanto a prefeitura gastou, e com quê")}
     <p class="linha">No máximo um por semana.</p>
@@ -138,13 +144,13 @@ async function telaAvisos() {
 // --- 4. Para você: o começo do aplicativo ------------------------------------------------------------------------------
 function telaInicio() {
   const c = cidade(), QUEM = { cidade: "Sua cidade", estado: "Seu estado", uniao: "O país" };
-  const partes = paraVoce(c, gosta(), UFS);
+  const partes = paraVoce(c, gosta(), UFS), endereco = (onde) => (onde.startsWith("#") ? onde : SITE + onde);
   mostrar(`<main class="pagina">
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="so-leitor" tabindex="-1">Para você</h1>
     ${partes.map((p) => `<section class="lugar">
-      <a class="nome" href="${p.lugar === "cidade" && c.uf !== "DF" ? "#/dinheiro" : SITE + p.endereco}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b>${x(p.nome)}</b></span>${DIREITA}</a>
-      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${p.lugar === "cidade" && cod === "saude" && c.uf !== "DF" ? "#/saude" : SITE + onde}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
+      <a class="nome" href="${endereco(p.endereco)}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b${/\S{12}/.test(p.nome) ? ' class="comprido"' : ""}>${x(p.nome)}</b></span>${DIREITA}</a>
+      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${endereco(onde)}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
     </section>`).join("")}
     <ul class="mudar">
       <li><a href="#/assuntos">Mudar o que aparece aqui${DIREITA}</a></li>
@@ -164,16 +170,20 @@ function telaSemRede() {
   document.getElementById("de-novo").onclick = () => avisos.abrirSite({ deNovo: true });
 }
 
+let vez = 0;
 async function navegar() {
-  const [, nome, id] = location.hash.split(/[/?]/), c = cidade(), novo = !c && !pulou();
+  // Uma tela que demora não aparece por cima da que a pessoa abriu depois.
+  const minha = ++vez, aindaAqui = () => minha === vez, mostrarSe = (html, titulo) => (aindaAqui() ? mostrar(html, titulo) : false);
+  const [, nome, ...resto] = location.hash.split(/[/?]/), c = cidade(), novo = !c && !pulou();
   if (nome === "sem-rede") return telaSemRede();
   if (nome === "cidade") return telaCidade();
   if (novo) return comeco() || nome === "boas-vindas" ? telaBoasVindas() : location.replace("#/boas-vindas?comeco");
   if (nome === "boas-vindas") return telaBoasVindas();
   if (nome === "assuntos") return telaAssuntos();
-  if (nome === "avisos" && c) return telaAvisos();
+  if (nome === "avisos" && c) return telaAvisos(aindaAqui);
   if (nome === "inicio") return telaInicio();
-  if ((nome === "dinheiro" || nome === "saude") && c) return dinheiro.abrir(nome, id, c, mostrar);
+  const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
+  if (modulo && c) return daqui(c) ? modulo.abrir([nome, ...resto], c, mostrarSe, `${SITE}${c.caminho}/`) : location.replace(`${SITE}${c.caminho}/${BRASILIA[resto[0]] ?? ""}`);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.
   if (c) {
     const achada = CIDADES.find((k) => String(k[2]) === String(c.ibge));
@@ -183,8 +193,11 @@ async function navegar() {
     }
     await avisos.renovar(c, escolhas());
   }
-  if (await avisos.abertoPorAviso()) avisos.abrirSite();
+  const porAviso = await avisos.abertoPorAviso();
+  if (!aindaAqui()) return;
+  if (porAviso) avisos.abrirSite();
   else location.replace("#/inicio");
 }
 addEventListener("hashchange", navegar);
+addEventListener("tentar", navegar);   // "Tentar de novo" (telas.js)
 navegar();

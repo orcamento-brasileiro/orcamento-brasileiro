@@ -3,13 +3,53 @@ import { simples } from "./texto.js";
 
 /** Os arquivos que o aparelho confere uma vez por dia para avisar (pipeline/src/orcamento_pipeline/aplicativo.py). */
 export const BASE = import.meta.env?.VITE_DADOS || "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/explorador/aplicativo/v1";
-/** O dinheiro da prefeitura de cada cidade, para a pilha de R$ 100 (scripts/dinheiro.mjs). */
-export const DINHEIRO = import.meta.env?.VITE_DINHEIRO || `${BASE}/dinheiro`;
+/** Tudo o que o aplicativo mostra de cada cidade (scripts/dados.mjs). */
+const CIDADES = import.meta.env?.VITE_CIDADES || `${BASE}/cidades`;
 /** As bandeiras das cidades, uma imagem pequena por código do IBGE. */
 export const BANDEIRAS = import.meta.env?.VITE_BANDEIRAS || `${BASE}/bandeiras`;
 
 const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem espaço: só não guarda */ } };
+
+// ---- Os arquivos da cidade ----
+// O último de cada tipo fica no aparelho (IndexedDB): a cidade escolhida abre na hora, e também sem internet. Os que têm mais de uma hora
+// aparecem do mesmo jeito, e o novo vem por trás, para a próxima tela.
+const APERTADO = import.meta.env?.VITE_APERTADO;   // na cópia de teste os arquivos vão apertados dentro do aplicativo: não há o que guardar
+const FORMATO = 2;   // sobe quando os arquivos mudam de forma: o que está guardado na forma antiga some
+const banco = () => new Promise((certo, erro) => {
+  const p = indexedDB.open("arquivos", FORMATO);
+  p.onupgradeneeded = () => { if (p.result.objectStoreNames.contains("a")) p.result.deleteObjectStore("a"); p.result.createObjectStore("a"); };
+  p.onsuccess = () => { p.result.onversionchange = () => p.result.close(); certo(p.result); };
+  p.onerror = p.onblocked = () => erro(p.error);
+});
+const pedir = async (modo, fazer) => { try { const b = await banco(), p = fazer(b.transaction("a", modo).objectStore("a")); return await new Promise((certo, erro) => { p.onsuccess = () => certo(p.result); p.onerror = () => erro(p.error); }); } catch { return null; } };   // sem banco: só não guarda
+/** Espera no máximo `ms`; depois disso, segue sem a resposta. */
+const ate = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
+const HORA = 36e5, naMao = new Map(), vindo = new Map();
+async function baixar(tipo, qual) {
+  const parar = new AbortController(), relogio = setTimeout(() => parar.abort(), 12000);
+  try {
+    const r = await fetch(`${CIDADES}/${tipo && `${tipo}/`}${qual}.${APERTADO ? "z" : "json"}`, { signal: parar.signal });
+    if (!r.ok) throw new Error(r.status);
+    const dado = APERTADO ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json();
+    if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, tipo));
+    naMao.set(tipo, { qual, dado });
+    return dado;
+  } catch { return null; } finally { clearTimeout(relogio); }
+}
+/** Um arquivo de scripts/dados.mjs: "" (a pilha e as áreas), "tudo", "anos", "emendas" ou "contratos", de uma cidade; ou null, se não deu. */
+export async function arquivo(tipo, qual) {
+  if (naMao.get(tipo)?.qual === qual) return naMao.get(tipo).dado;
+  const chave = `${tipo}/${qual}`;
+  if (!vindo.has(chave)) vindo.set(chave, (async () => {
+    const guardado = APERTADO ? null : await ate(pedir("readonly", (a) => a.get(tipo)), 1000);
+    if (guardado?.qual !== qual) return baixar(tipo, qual);
+    naMao.set(tipo, { qual, dado: guardado.dado });
+    if (Date.now() - guardado.quando > HORA) baixar(tipo, qual);
+    return guardado.dado;
+  })().finally(() => vindo.delete(chave)));
+  return vindo.get(chave);
+}
 
 /** A cidade escolhida: {nome, uf, ibge}. */
 export const cidade = () => ler("cidade");

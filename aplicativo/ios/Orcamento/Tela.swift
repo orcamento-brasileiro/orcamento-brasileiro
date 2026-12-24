@@ -121,7 +121,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
         mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
         let aba: Aba? = Site.eTela(url, "inicio") || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
-            : ["cidade", "dinheiro", "saude"].contains { url.hasPrefix(Site.local($0)) } || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
+            : Site.eDaCidade(url) || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
             : url.hasPrefix(Site.local("avisos")) ? .avisos : nil
         barra.selectedItem = aba.map { barra.items![$0.rawValue] }
     }
@@ -132,15 +132,19 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         if aba == .menu || aba == .enviar { mudou(url?.absoluteString ?? "") }
         switch aba {
         case .inicio: abrir(Site.local("inicio"))
-        case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))   // sem o arquivo da cidade, essa tela passa direto para o site
+        case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))   // Brasília passa direto para o site
         case .avisos: abrir(Site.local(Site.cidade == nil ? "cidade" : "avisos"))
         case .menu:   // o ☰ do próprio site: um item novo lá aparece aqui sozinho
             pagina.evaluateJavaScript("(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()") { [weak self] tem, _ in
                 if tem as? Bool != true { self?.abrir(Site.inicio + "#menu") }
             }
         case .enviar:
-            let doSite = Site.eDoSite(url)
-            compartilhar((doSite ? [pagina.title ?? ""] : []) + [doSite ? url! : URL(string: Site.inicio)!])
+            if Site.eDoSite(url) { return compartilhar([pagina.title ?? "", url!]) }
+            // Numa tela do aplicativo, vai o endereço da mesma coisa no site (src/telas.js).
+            pagina.evaluateJavaScript("document.documentElement.dataset.site || ''") { [weak self] endereco, _ in
+                guard let self else { return }
+                if let e = endereco as? String, let u = URL(string: e), Site.eDoSite(u) { self.compartilhar([self.pagina.title ?? "", u]) } else { self.compartilhar([URL(string: Site.inicio)!]) }
+            }
         }
     }
 

@@ -6,8 +6,12 @@ Para cada pessoa que confirmou, lê o resumo de cada lugar que ela segue
 compara a chave de cada seção com a do último e-mail mandado (coluna `enviado` no D1) e só manda
 e-mail se alguma seção mudou. Um e-mail por pessoa, com um bloco por lugar.
 
+Também manda, uma vez só, um lembrete a quem pediu e não confirmou em DIAS_ATE_LEMBRETE dias
+(modo --lembretes, todo dia pelo workflow). Pedido sem confirmação some em DIAS_SEM_CONFIRMAR dias.
+
 Modos:
   boletim.py                          envia de verdade (precisa de todos os segredos)
+  boletim.py --lembretes              manda os lembretes de confirmação (aceita --ensaio e --teste-para)
   boletim.py --ensaio --saida DIR     lê o banco, monta os e-mails em DIR e não envia nem grava nada
   boletim.py --teste-para EMAIL --teste-alvos mun-4205407,uf-SC
                                       manda um exemplo, como primeiro e-mail, sem tocar no banco
@@ -39,7 +43,8 @@ MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "a
          "setembro", "outubro", "novembro", "dezembro"]
 NUMERAIS = {1: "Uma coisa entrou", 2: "Duas coisas entraram", 3: "Três coisas entraram",
             4: "Quatro coisas entraram", 5: "Cinco coisas entraram"}
-DIAS_SEM_CONFIRMAR = 7
+DIAS_SEM_CONFIRMAR = 30
+DIAS_ATE_LEMBRETE = 3
 # O logo vai dentro do e-mail (cid:), não como link: aparece mesmo com imagens externas bloqueadas.
 MARCA = pathlib.Path(__file__).resolve().parents[2] / "site" / "public" / "email" / "marca.png"
 MARCA_CID = "marca@orcamentobrasileiro.com.br"
@@ -69,12 +74,23 @@ def d1(sql: str, params: list | None = None) -> list[dict]:
     return corpo["result"][0].get("results", [])
 
 
+def _dias_atras(n: int) -> str:
+    return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=n)).isoformat()
+
+
+def limpar() -> None:
+    """Apaga pedidos sem confirmação há DIAS_SEM_CONFIRMAR dias e garante a coluna do lembrete."""
+    d1("DELETE FROM seguindo WHERE confirmado = 0 AND criado_em < ?", [_dias_atras(DIAS_SEM_CONFIRMAR)])
+    d1("DELETE FROM pessoas WHERE id NOT IN (SELECT pessoa_id FROM seguindo)")
+    # A coluna nasceu depois das tabelas (dez/2026); as funções do site não a leem.
+    if not any(c["name"] == "lembrado_em" for c in d1("PRAGMA table_info(pessoas)")):
+        d1("ALTER TABLE pessoas ADD COLUMN lembrado_em TEXT")
+
+
 def inscritos() -> dict[int, dict]:
-    """Pessoas confirmadas e o que cada uma segue. Antes, apaga pedidos sem confirmação há 7 dias."""
-    limite = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DIAS_SEM_CONFIRMAR)).isoformat()
+    """Pessoas confirmadas e o que cada uma segue. Antes, apaga os pedidos vencidos (limpar)."""
     try:
-        d1("DELETE FROM seguindo WHERE confirmado = 0 AND criado_em < ?", [limite])
-        d1("DELETE FROM pessoas WHERE id NOT IN (SELECT pessoa_id FROM seguindo)")
+        limpar()
         linhas = d1("""SELECT p.id, p.email, p.token, s.alvo, s.enviado
                        FROM seguindo s JOIN pessoas p ON p.id = s.pessoa_id
                        WHERE s.confirmado = 1 ORDER BY p.id, s.criado_em""")
@@ -86,6 +102,25 @@ def inscritos() -> dict[int, dict]:
     for l in linhas:
         p = pessoas.setdefault(l["id"], {"id": l["id"], "email": l["email"], "token": l["token"], "alvos": []})
         p["alvos"].append((l["alvo"], json.loads(l["enviado"]) if l["enviado"] else None))
+    return pessoas
+
+
+def para_lembrar() -> dict[int, dict]:
+    """Quem pediu há DIAS_ATE_LEMBRETE dias ou mais, não confirmou e ainda não recebeu lembrete."""
+    try:
+        limpar()
+        linhas = d1("""SELECT p.id, p.email, p.token, s.alvo
+                       FROM pessoas p JOIN seguindo s ON s.pessoa_id = p.id
+                       WHERE p.confirmado_em IS NULL AND p.lembrado_em IS NULL
+                         AND s.confirmado = 0 AND p.pedido_em IS NOT NULL AND p.pedido_em < ?
+                       ORDER BY p.id, s.criado_em""", [_dias_atras(DIAS_ATE_LEMBRETE)])
+    except RuntimeError as e:
+        if "no such table" in str(e):
+            return {}
+        raise
+    pessoas: dict[int, dict] = {}
+    for l in linhas:
+        pessoas.setdefault(l["id"], {"id": l["id"], "email": l["email"], "token": l["token"], "alvos": []})["alvos"].append(l["alvo"])
     return pessoas
 
 
@@ -118,6 +153,13 @@ e = html.escape
 
 def juntar(xs: list[str]) -> str:
     return xs[0] if len(xs) == 1 else f"{', '.join(xs[:-1])} e {xs[-1]}"
+
+
+def nomes(resumos: list[dict]) -> list[str]:
+    """Os títulos; quando cidade e estado têm o mesmo nome (Rio de Janeiro), diz qual é qual."""
+    titulos = [r["titulo"] for r in resumos]
+    return [f"{t} ({'estado' if r['esfera'] == 'uf' else 'cidade'})" if titulos.count(t) > 1 else t
+            for t, r in zip(titulos, resumos)]
 
 
 def link_sair(token: str, alvo: str | None = None) -> str:
@@ -206,15 +248,60 @@ def montar(pessoa: dict, blocos: list[tuple[dict, list[dict], bool]]) -> EmailMe
 
     texto = "\n\n".join(texto_lugar(r, n) for r, n, _ in blocos) + f"\n\n—\nPara parar de receber: {sair_tudo}\n"
     m = EmailMessage()
+    _cabecalhos(m, pessoa["email"], assunto)
+    # Cancelar com um clique (RFC 8058): o POST vai para functions/api/sair.ts.
+    m["List-Unsubscribe"] = f"<{SITE}/api/sair?t={urllib.parse.quote(pessoa['token'])}>"
+    m["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+    m.set_content(texto)
+    m.add_alternative(doc, subtype="html")
+    m.get_body(("html",)).add_related(MARCA.read_bytes(), "image", "png", cid=f"<{MARCA_CID}>",
+                                      filename="marca.png", disposition="inline")
+    return m
+
+
+def _cabecalhos(m: EmailMessage, para: str, assunto: str) -> None:
     m["From"] = formataddr(("Orçamento Brasileiro", DE))
-    m["To"] = pessoa["email"]
+    m["To"] = para
     m["Subject"] = assunto
     m["Date"] = formatdate(localtime=False, usegmt=True)  # sem Date, o Gmail manda para o spam
     m["Message-ID"] = make_msgid(domain=DE.split("@")[1])
     m["Reply-To"] = "contato@orcamentobrasileiro.com.br"
-    # Cancelar com um clique (RFC 8058): o POST vai para functions/api/sair.ts.
-    m["List-Unsubscribe"] = f"<{SITE}/api/sair?t={urllib.parse.quote(pessoa['token'])}>"
-    m["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+
+
+def montar_lembrete(pessoa: dict, titulos: list[str]) -> EmailMessage:
+    """O único lembrete para quem não confirmou: o mesmo link do e-mail de confirmação."""
+    lugares = juntar(titulos)
+    link = f"{SITE}/api/confirmar?{urllib.parse.urlencode({'t': pessoa['token']})}"
+    assunto = f"Ainda falta confirmar: seguir {lugares}"
+    texto = "\n".join([
+        f"Ainda falta um clique para seguir {lugares}.",
+        "",
+        f"Há alguns dias, alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de {lugares}. O pedido ainda não foi confirmado. Para confirmar, abra:",
+        link,
+        "",
+        "Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo.",
+        "",
+        f"Este é o único lembrete. Não foi você? É só ignorar: sem a confirmação, apagamos o endereço {DIAS_SEM_CONFIRMAR} dias depois do pedido.",
+        "",
+        "Orçamento Brasileiro · orcamentobrasileiro.com.br",
+    ])
+    l = e(lugares)
+    doc = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{e(assunto)}</title></head>
+<body style="margin:0;padding:0;background:#e9e4d8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9e4d8;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f7f4ec;border-top:4px solid #0e6b3b;">
+<tr><td style="padding:32px 32px 28px;font-family:Inter,Arial,sans-serif;color:#191919;">
+<p style="margin:0 0 20px;font-family:Georgia,serif;font-size:20px;font-weight:700;"><img src="cid:{MARCA_CID}" width="35" height="24" alt="" style="vertical-align:-4px;margin-right:10px;border:0;">Orçamento Brasileiro</p>
+<h1 style="margin:0 0 20px;font-family:Georgia,serif;font-size:28px;line-height:1.2;">Ainda falta um clique para seguir {l}</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#3d3a33;">Há alguns dias, alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de <strong style="color:#191919;">{l}</strong>. O pedido ainda não foi confirmado.</p>
+<p style="margin:0 0 24px;"><a href="{e(link)}" style="display:inline-block;padding:15px 26px;background:#0e6b3b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#3d3a33;">Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo: contas, contratos, emendas, a nota do Tesouro.</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Este é o único lembrete. Não foi você? É só ignorar: sem a confirmação, apagamos o endereço {DIAS_SEM_CONFIRMAR} dias depois do pedido.</p>
+</td></tr></table>
+<p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#5c574c;">Orçamento Brasileiro · dados abertos das contas públicas · orcamentobrasileiro.com.br</p>
+</td></tr></table></body></html>"""
+    m = EmailMessage()
+    _cabecalhos(m, pessoa["email"], assunto)
     m.set_content(texto)
     m.add_alternative(doc, subtype="html")
     m.get_body(("html",)).add_related(MARCA.read_bytes(), "image", "png", cid=f"<{MARCA_CID}>",
@@ -255,6 +342,38 @@ class Correio:
                 pass
 
 
+def lembretes(a: argparse.Namespace) -> None:
+    if a.teste_para:
+        pessoas = {0: {"id": 0, "email": a.teste_para, "token": "teste", "alvos": [x.strip() for x in a.teste_alvos.split(",")]}}
+    else:
+        pessoas = para_lembrar()
+    print(f"{len(pessoas)} pessoa(s) para lembrar de confirmar.")
+    correio = None if a.ensaio else Correio()
+    enviados = 0
+    try:
+        for p in list(pessoas.values())[: a.limite]:
+            titulos = nomes([r for alvo in p["alvos"] if (r := resumo(alvo))])
+            if not titulos:
+                continue
+            m = montar_lembrete(p, titulos)
+            if a.ensaio:
+                if a.saida:
+                    a.saida.mkdir(parents=True, exist_ok=True)
+                    (a.saida / f"lembrete-{p['id']}.html").write_text(m.get_body(("html",)).get_content(), encoding="utf-8")
+                print(f"  [ensaio] {m['Subject']}")
+            else:
+                correio.mandar(m)
+                print(f"  enviado: {m['Subject']}")
+                if not a.teste_para:
+                    d1("UPDATE pessoas SET lembrado_em = ? WHERE id = ?", [dt.datetime.now(dt.timezone.utc).isoformat(), p["id"]])
+                time.sleep(PAUSA_S)
+            enviados += 1
+    finally:
+        if correio:
+            correio.fechar()
+    print(f"{enviados} lembrete(s) {'montados' if a.ensaio else 'enviados'}.")
+
+
 def principal():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ensaio", action="store_true", help="monta os e-mails sem enviar nem gravar")
@@ -262,7 +381,11 @@ def principal():
     ap.add_argument("--limite", type=int, default=400, help="no máximo tantos e-mails por rodada")
     ap.add_argument("--teste-para", help="manda um exemplo para este endereço, sem usar o banco")
     ap.add_argument("--teste-alvos", default="mun-4205407", help="lugares do exemplo, separados por vírgula")
+    ap.add_argument("--lembretes", action="store_true", help="manda o lembrete a quem não confirmou, em vez do boletim")
     a = ap.parse_args()
+
+    if a.lembretes:
+        return lembretes(a)
 
     if a.teste_para:
         pessoa = {"id": 0, "email": a.teste_para, "token": "teste", "alvos": [(x.strip(), None) for x in a.teste_alvos.split(",")]}

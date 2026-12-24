@@ -14,10 +14,11 @@ Mock aprovado em 26/11/2026: [Seguir cidade — mock](https://claude.ai/artifact
 | Confirmação | `site/functions/api/confirmar.ts` → `/seguir/confirmado` | O link do e-mail de confirmação. |
 | Saída | `site/functions/api/sair.ts` → `/seguir/sair` | Pede um clique e apaga. Atende também o "cancelar inscrição" com um clique do Gmail (RFC 8058). |
 | Envio mensal | `.github/scripts/boletim.py`, `.github/workflows/boletim.yml` | Dia 27 de cada mês. Compara a chave de cada seção com a do último e-mail; só manda para quem tem novidade. |
+| Lembrete | `boletim.py --lembretes`, mesmo workflow | Todo dia. Um lembrete só, 3 dias depois do pedido, para quem não confirmou. |
 
 Os alvos se escrevem `mun-<IBGE de 7 dígitos>` e `uf-<UF>`. O Distrito Federal é sempre `uf-DF`.
 
-O banco tem duas tabelas, `pessoas` e `seguindo`, criadas pela própria função na primeira inscrição (`site/servidor/seguir.ts`). Pedidos sem confirmação são apagados depois de 7 dias, no envio mensal.
+O banco tem duas tabelas, `pessoas` e `seguindo`, criadas pela própria função na primeira inscrição (`site/servidor/seguir.ts`). Quem não confirma recebe um único lembrete depois de 3 dias (`boletim.py --lembretes`, todo dia às 12h UTC pelo workflow Boletim; a data fica em `pessoas.lembrado_em`, coluna criada pelo próprio script). Pedidos sem confirmação são apagados depois de 30 dias, a cada rodada do script.
 
 ## Para ligar (uma vez)
 

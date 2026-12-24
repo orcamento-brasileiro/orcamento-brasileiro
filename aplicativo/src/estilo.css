@@ -64,28 +64,21 @@ h1:focus-visible { outline: none; }   /* recebe o foco só para o leitor de tela
 .lugar .nome .seta { position: absolute; right: 0; top: 50%; margin-top: -17px; }
 .lugar .nome small { display: block; }
 .lugar .nome b { display: block; font: 700 28px/1.12 var(--serifa); letter-spacing: -.02em; overflow-wrap: break-word; }
-.bandeira { flex: none; display: grid; place-items: center; width: 60px; height: 42px; }
+.bandeira { flex: none; display: grid; place-items: center; width: 68px; height: 48px; }
 .bandeira img { display: block; max-width: 100%; max-height: 100%; box-shadow: 0 0 0 1px rgba(25, 25, 25, .22), 3px 3px 0 var(--papel-escuro); }
 .bandeira svg { width: 100%; height: 100%; }
-.lugar.cidade .bandeira { width: 84px; height: 60px; }
-.lugar.cidade .nome b { font-size: clamp(27px, 8.6vw, 32px); }
 .botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .desenho { flex: none; }
 .botoes a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 60px; padding: 8px 10px; background: #fff; border: 1px solid var(--regra); color: var(--tinta); font-size: 16px; line-height: 1.25; font-weight: 600; text-decoration: none; overflow-wrap: break-word; }
 .botoes a span { flex: 1 1 min-content; max-width: 100%; }
 .botoes a:active { background: var(--marca-texto); }
-/* a cidade é o principal: botões maiores, com o desenho em cima */
-.cidade .botoes { grid-auto-rows: 1fr; }
-.cidade .botoes a { flex-flow: column nowrap; align-items: flex-start; justify-content: space-between; min-height: 108px; padding: 12px; font-size: 17px; }
-.cidade .botoes .desenho { width: 44px; height: 44px; }
-.cidade .botoes a span { flex: none; }
 .cidadezinha { display: block; flex: none; width: 100%; height: auto; margin-top: auto; padding-top: 24px; }
 .cidadezinha + .fim { margin-top: 0; }
 .botoes a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* estreita, ou com letra grande: o desenho em cima do nome em todos, para não misturar os dois jeitos na mesma linha */
 .lugar { container-type: inline-size; }
 @container (max-width: 19em) {
-  .botoes a, .cidade .botoes a { flex-flow: column nowrap; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 16px; }
+  .botoes a { flex-flow: column nowrap; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 16px; }
   .botoes a span { flex: none; }
 }
 .mudar { margin-top: 32px; border-top: 1px solid var(--regra); }

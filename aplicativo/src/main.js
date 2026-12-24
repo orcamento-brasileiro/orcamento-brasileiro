@@ -141,7 +141,7 @@ function telaInicio() {
   mostrar(`<main class="pagina">
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="so-leitor" tabindex="-1">Para você</h1>
-    ${partes.map((p) => `<section class="lugar ${p.lugar}">
+    ${partes.map((p) => `<section class="lugar">
       <a class="nome" href="${SITE}${p.endereco}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b>${x(p.nome)}</b></span>${DIREITA}</a>
       <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${SITE}${onde}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
     </section>`).join("")}

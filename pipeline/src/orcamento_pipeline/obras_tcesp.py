@@ -41,6 +41,7 @@ from pathlib import Path
 
 from . import obras_paradas as op
 from .cidades import RAIZ
+from .cpf import conferir_json, texto_sem_cpf
 from .folha_estadual import chave, municipios
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
@@ -265,9 +266,11 @@ def montar(bruto: dict) -> dict:
         situacao, atrasada = SITUACAO[linha["ds_situacao"]]
         # [nome, cidade, ibge, esfera, situação, atrasada, valor do contrato, ano do contrato, órgão, sem dinheiro
         #  federal informado (fonte só não federal: 1; com alguma fonte federal: 2; sem fonte informada: 0)]
+        # O nome de empresa do microempreendedor termina com o CPF dele: o número não é guardado.
+        empresa = _empresa(texto_sem_cpf(linha["nome"]))
         obras.append([
-            nome_da_obra(linha["objeto_ajuste"], cidade)
-            or (f"Obra sem descrição, contratada com {_empresa(linha['nome'])}" if linha["nome"] else "Obra sem descrição"),
+            nome_da_obra(texto_sem_cpf(linha["objeto_ajuste"]), cidade)
+            or (f"Obra sem descrição, contratada com {empresa}" if empresa else "Obra sem descrição"),
             cidade or None, ibge, ESFERA[linha["esfera"]], situacao,
             atrasada, round(float(linha["vl_ajuste"] or 0), 2), linha["ano_ajuste"],
             _orgao(linha["ds_entidade"], ESFERA[linha["esfera"]]), 0 if not fs else 2 if fs & FEDERAIS else 1,
@@ -290,6 +293,7 @@ def juntar(todas: dict, tcesp: dict | None) -> dict:
     doc["esferas"] = ESFERAS
     if not tcesp or not tcesp.get("obras"):
         return doc
+    conferir_json(tcesp, REFERENCIA.name)
     if op.SEM_SETOR not in doc["setores"]:
         doc["setores"].append(op.SEM_SETOR)
     for nome in ESFERAS[1:]:
@@ -335,6 +339,7 @@ def main() -> None:
             print(f"painel do TCE-SP indisponível ({e}); o site sai com a cópia de referência")
             gravar_site(ler_referencia())
             sys.exit(3)
+        conferir_json(tcesp, REFERENCIA.name)
         op._gravar(tcesp, REFERENCIA)
         n = Counter((t[3], t[4], t[5]) for t in tcesp["obras"])
         print(f"TCE-SP de {tcesp['data_base']}: {len(tcesp['obras'])} obras "

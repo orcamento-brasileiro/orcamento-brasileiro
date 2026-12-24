@@ -67,6 +67,7 @@ from collections import Counter, defaultdict
 from . import cidades as c
 from . import pagamentos as pb
 from . import pagamentos_qlik as qlik
+from .cpf import conferir_json
 from .fonte_recurso import (CREDITO, EMENDA_ESTADO, EMENDA_UNIAO, EMENDA_VEREADOR, ESTADO, FONTES, FUNDEB, OUTRAS,
                             PROPRIO, UNIAO)
 from .fontes import CONTEXTO_TLS, USER_AGENT
@@ -490,6 +491,7 @@ def rodar(ano: int, refazer: bool = False, manter: bool = False) -> None:
     destino, referencia = qlik.saida("SP")
     doc = {"fonte": FONTE, "ano": ano, "uf": "SP", "tipos": pb.TIPOS, "entra": ENTRA, "fontes": FONTES,
            "modalidades": MODALIDADES, "mun": dict(sorted(mun.items()))}
+    conferir_json(doc, referencia.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

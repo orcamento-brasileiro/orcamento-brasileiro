@@ -11,7 +11,9 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from orcamento_pipeline import contratos, espelho, estado_pb, explorador_contratos, explorador_emendas
+from orcamento_pipeline import (contratos, espelho, estado_pb, explorador_contratos, explorador_emendas, obras_tcesp, pagamentos_mg,
+                                pagamentos_qlik, pagamentos_saida)
+from orcamento_pipeline import pagamentos as pb
 from orcamento_pipeline.cpf import conferir_json, conferir_parquet, limpar_zip, tem_cpf, texto_sem_cpf
 
 CPF = "12345678909"
@@ -80,8 +82,57 @@ def test_contrato_sem_cpf_no_nome_no_objeto_nem_no_lugar_do_cnpj():
     assert contratos.cnpj_do_fornecedor({"tipoPessoa": "PJ", "niFornecedor": "12345678000195"}) == "12345678000195"
 
 
+CNPJ = "06981180000116"
+ESCRITAS = [CPF, "123.456.789-09", "123.456.789.09", "123 456 789 09", "123.456.789 - 09", "123.456.789/09"]
+
+
+@pytest.mark.parametrize("cpf", ESCRITAS)
+def test_microempreendedor_com_cpf_no_nome_conta_como_pessoa(cpf):
+    """Nas contas das prefeituras, o nome do microempreendedor é o de uma pessoa: entra só no total, sem nome."""
+    nome = f"FULANO DE TAL {cpf}"
+    linhas = [pagamentos_qlik.Linha("1", "PREFEITURA", CNPJ, nome, False, "3", "90", "39", 10.0, 10.0),
+              pagamentos_mg.linha("2", ["02", "2", "3.3.90.39.99 - X", CNPJ, nome, 5.0, 5.0, None])]
+    resumo, _ = pagamentos_qlik.resumir(linhas)
+    assert resumo["credores"] == [] and resumo["tipos"][pb.PESSOA] == 15
+    assert "FULANO" not in json.dumps(resumo)
+
+
+@pytest.mark.parametrize("nome", ["EMPRESA LTDA 12.345.678/0001-95", "EMPRESA LTDA 2025", "RADIO 0800 123 4567 LTDA"])
+def test_nome_de_empresa_com_outros_numeros_continua_fornecedor(nome):
+    resumo, _ = pagamentos_qlik.resumir([pagamentos_qlik.Linha("1", "PREFEITURA", CNPJ, nome, False, "3", "90", "39", 10.0, 10.0)])
+    assert resumo["credores"] == [[nome, CNPJ, 10, 1]]
+
+
+@pytest.mark.parametrize("lista", pagamentos_qlik.LISTAS)
+def test_a_carga_dos_pagamentos_para_sem_dizer_o_nome(lista):
+    with pytest.raises(SystemExit) as erro:
+        pagamentos_saida.conferir_credores("XX", {"1": {"credores": [], lista: [["FULANO DE TAL 123.456.789.09", CNPJ, 1]]}})
+    assert lista in str(erro.value) and "FULANO" not in str(erro.value) and "123" not in str(erro.value)
+
+
+def test_nome_do_cadastro_com_cpf_sai_das_listas(tmp_path, monkeypatch):
+    monkeypatch.setattr(pagamentos_qlik, "CACHE_CNPJ", tmp_path / "nomes.json")
+    monkeypatch.setattr(pagamentos_qlik, "nome_do_cnpj", lambda cnpj, cache: f"FULANO DE TAL {CPF}")
+    mun = {"1": {"credores": [["", CNPJ, 5, 1], ["EMPRESA LTDA", CNPJ, 3, 1]], "deEmenda": [["", CNPJ, 5]]}}
+    pagamentos_qlik.completar_nomes(mun)
+    assert mun == {"1": {"credores": [["EMPRESA LTDA", CNPJ, 3, 1]], "deEmenda": []}}
+
+
+def test_obra_sem_descricao_fica_sem_o_cpf_de_quem_faz(monkeypatch):
+    monkeypatch.setattr(obras_tcesp, "_municipios", dict)
+    def linha(nome, objeto):
+        return ["Exemplo", "Em execução - no prazo", "MUNICIPAL", 1.0, nome, "", "Prefeitura Municipal de Exemplo", 2025, objeto]
+    tabela = [linha(f"FULANO DE TAL {CPF}", ""), linha(CPF, None), linha("X LTDA", "Reforma da praça, CPF 123.456.789-09")]
+    doc = obras_tcesp.montar({"periodo": [["1", "Data Base: 17/10/2026"]], "municipios": [["3500000", "Exemplo"]], "tabela": tabela, "fontes": {}})
+    assert sorted(o[0] for o in doc["obras"]) == ["Obra sem descrição", "Obra sem descrição, contratada com Fulano de Tal", "Reforma da praça"]
+    doc["obras"][0][0] += f" {CPF}"
+    with pytest.raises(SystemExit):
+        obras_tcesp.juntar({"uf": {}, "setores": [], "quem_paga": []}, doc)
+
+
 @pytest.mark.parametrize("nome", ["contratos.json", "contratos-resumo.json", "emendas-explorador-resumo.json", "emendas-mapa-resumo.json",
-                                  "emendas-notas.json", "emendas-pix-notas.json"])
+                                  "emendas-notas.json", "emendas-pix-notas.json", "obras-tcesp.json", "pagamentos-mg.json",
+                                  "pagamentos-sp.json"])
 def test_as_copias_que_o_site_le_estao_sem_cpf(nome):
     conferir_json(json.loads((REFERENCIA / nome).read_text(encoding="utf-8")), nome)
 

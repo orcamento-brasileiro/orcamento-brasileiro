@@ -12,12 +12,17 @@ name: Explorador e mapa das emendas
 # 3. `uv run emendas-mapa`: a pasta versionada do mapa. As fotos dos parlamentares que já estão no bucket (na versão no
 #    ar) são trazidas de lá; só as de autores novos são baixadas da Câmara e do Senado.
 #
+# 4. `uv run aplicativo`: um arquivo pequeno por cidade para o aplicativo de celular, em data/publico/aplicativo/v1/. O
+#    celular compara com o que já tinha visto e avisa se chegou dinheiro. É o último passo: se falhar, o site já foi.
+#
 # O que vai para o bucket (explorador/), nesta ordem:
 # - as pastas versionadas (fichas/<versão>/ e emendas-mapa/<versão>/): a versão vem do conteúdo dos Parquet, então uma
 #   carga nova cai numa pasta nova e não mexe na que está no ar. O site só passa a usá-la quando o pull request entra;
 # - os Parquet de nome fixo (emendas-pagamentos*.parquet e emendas-textos*.parquet), que o site no ar já lê: entram
 #   na hora, como os do contratos.yml. Por isso o cache da Cloudflare é limpo no fim (sem a limpeza, a borda misturaria
 #   pedaços do Parquet antigo com os do novo).
+# - os arquivos das cidades do aplicativo (aplicativo/v1/), de nome fixo: valem na hora. O celular pede com o dia no
+#   endereço (?d=2026-12-29), então o cache não precisa ser limpo de novo.
 # O zip bruto da CGU já vai para o bucket todo dia pela publicação (brutos/cgu/emendas/); aqui não é enviado de novo.
 # Nada é apagado no bucket.
 #
@@ -187,3 +192,23 @@ jobs:
                  --title "Emendas: explorador e mapa (CGU)" --body-file "$RUNNER_TEMP/corpo.md"; then
             echo "::warning::O Actions não pôde abrir o pull request (ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General). Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
           fi
+
+      # Um arquivo por cidade, de nome fixo e muitas vezes do mesmo tamanho com outro valor dentro: por isso a comparação
+      # é pela data (aqui, sempre nova), e não pelo tamanho.
+      - name: Arquivos do aplicativo de celular
+        if: steps.versao.outputs.mudou == 'sim'
+        run: uv run --project pipeline aplicativo
+
+      - name: Enviar os arquivos do aplicativo ao bucket
+        if: env.NA_MAIN == 'true' && steps.versao.outputs.mudou == 'sim'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          enviar() {
+            uvx --from b2 b2 sync --compare-versions modTime --threads 10 --no-progress \
+              data/publico/aplicativo/v1 "b2://$BUCKET/explorador/aplicativo/v1" > "$RUNNER_TEMP/aplicativo.txt" 2>&1
+          }
+          # São 5.570 arquivos: um que cai no meio do caminho vai na segunda tentativa.
+          enviar || enviar || { grep -v '^upload' "$RUNNER_TEMP/aplicativo.txt" | tail -20; exit 1; }
+          echo "enviados: $(grep -c '^upload' "$RUNNER_TEMP/aplicativo.txt" || true)"

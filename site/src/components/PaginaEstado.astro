@@ -20,6 +20,7 @@ import TransparenciaEstado from "./gasto/TransparenciaEstado.astro";
 import IrMoradores from "./gasto/IrMoradores.astro";
 import SaiuVoltou from "./gasto/SaiuVoltou.astro";
 import EmendasResultado from "./gasto/EmendasResultado.astro";
+import EmendasEstaduaisEstado from "./gasto/EmendasEstaduaisEstado.astro";
 import ContratosResultado from "./gasto/ContratosResultado.astro";
 import PrecosRemedios from "./gasto/PrecosRemedios.astro";
 import CapagNota from "./gasto/CapagNota.astro";
@@ -118,7 +119,8 @@ const P: Record<string, string> = {
   "contratos": `Quantos contratos ${gov} assinou?`,
   "precos": `${Gov} paga caro pelos remédios?`,
   "receitas": "Sobrou ou faltou dinheiro?",
-  "emendas": "Quanto chega em emendas parlamentares?",
+  "emendas": "Quanto chega de Brasília em emendas?",
+  "emendas-estaduais": `Para onde os deputados ${ehDF ? "distritais" : "estaduais"} mandam dinheiro?`,
   "divida": `${Gov} deve muito?`,
   "capag": "Que nota o Tesouro deu?",
   "ano-atual": `Como vão as contas de ${parcial?.ano ?? "este ano"}?`,
@@ -138,7 +140,7 @@ const GRUPOS_ESTADO: Grupo[] = [
   ...(cidades.length ? [["grupo-cidades", "As cidades", `As ${cidades.length} prefeituras ${deUf(e.uf)}`, ["cidades"]] as Grupo] : []),
 ];
 const GRUPOS_GOVERNO: Grupo[] = [
-  ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${gov} gasta, e como compra`, ["areas", "com-o-que", "contratos", "precos"]],
+  ["para-onde", "Para onde vai o dinheiro", `Em que área e com o quê ${gov} gasta, as emendas dos deputados e como compra`, ["areas", "com-o-que", "emendas-estaduais", "contratos", "precos"]],
   ["de-onde", "De onde vem o dinheiro", "Os impostos, o que vem da União e as emendas", ["receitas", "emendas"]],
   ["contas", "As contas fecham?", "A dívida, a nota do Tesouro e o ano em andamento", ["divida", "capag", "ano-atual"]],
   ["servidores", "Servidores", "Quanto custa a folha, a aposentadoria e os salários acima do teto", ["pessoal", "previdencia", "teto", "transparencia"]],
@@ -296,6 +298,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
               {id === "com-o-que" && ctx && <Bloco id="com-o-que" pergunta={P["com-o-que"]} cartao><div class="ficha" data-parte="natureza-cartao" set:html={naturezaCartaoHtml(ctx)} /></Bloco>}
               {id === "contratos" && temDados && <Bloco id="contratos" pergunta={P["contratos"]} cartao soPadrao="os contratos"><ContratosResultado cidade={e} esfera="uf" quem={quem} cartao /></Bloco>}
               {id === "precos" && temDados && <Bloco id="precos" pergunta={P["precos"]} cartao soPadrao="o preço dos remédios"><PrecosRemedios ibge={e.ibge} esfera="uf" quem={quem} cartao /></Bloco>}
+              {id === "emendas-estaduais" && <Bloco id="emendas-estaduais" pergunta={P["emendas-estaduais"]} cartao soPadrao="as emendas dos deputados estaduais"><EmendasEstaduaisEstado uf={e.uf} /></Bloco>}
               {id === "receitas" && ctx && <Bloco id="receitas" pergunta={P["receitas"]} cartao largo><div class="ficha" data-parte="receitas-cartao" set:html={receitasCartaoHtml(ctx)} /></Bloco>}
               {id === "emendas" && temDados && <Bloco id="emendas" pergunta={P["emendas"]} cartao soPadrao="as emendas parlamentares"><EmendasResultado ente={e} esfera="uf" paraOnde={ehDF ? "para o Distrito Federal" : `para ${deUf(e.uf).replace(/^(do|da|de) /, (x) => ({ "do ": "o ", "da ": "a ", "de ": "" })[x] ?? x)}`} grupo={grupoEstados} cartao /></Bloco>}
               {id === "divida" && <Bloco id="divida" pergunta={P["divida"]} cartao><DividaEstado ibge={e.ibge} quem={quem} ano={e.ano} cartao /></Bloco>}

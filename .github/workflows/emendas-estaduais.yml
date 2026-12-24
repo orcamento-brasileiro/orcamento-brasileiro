@@ -1,0 +1,152 @@
+name: Emendas dos deputados estaduais
+
+# A cada três meses, confere a leitura dos portais dos 26 estados e do DF, guarda os arquivos originais no bucket e abre um
+# pull request em rascunho com a cópia de referência nova (pipeline/referencia/emendas-estaduais.json) e a versão nova do
+# mapa (pipeline/referencia/emendas-mapa-estadual-resumo.json).
+#
+# A leitura não roda aqui: alguns portais só respondem do Brasil. Roda no dia 10 numa máquina de casa
+# (.github/scripts/fora-do-github/emendas-estaduais-trimestral.sh, com um timer do systemd), que tira o CPF dos originais e
+# sobe o resultado para o release "dados-emendas-estaduais" (coleta.tar.gz). Este workflow, no dia 11:
+#
+# 1. procura CPF de novo em tudo (se achar, para, e nada é publicado);
+# 2. aplica na cópia de referência só os estados que passaram na conferência (`emendas-estaduais-carga conferir`): o que
+#    falhou na leitura, ou cujos números caíram demais, fica como está no site, e o pull request diz por quê;
+# 3. envia os originais ao bucket, numa pasta com a data da leitura (brutos/emendas-estaduais/<data>/<UF>.zip): cada
+#    leitura fica guardada, e a conta pode ser refeita mesmo que o portal mude ou saia do ar;
+# 4. refaz os dados do mapa (/emendas/mapa, botão "Deputados estaduais") e os envia ao bucket numa pasta com a versão, que
+#    o site no ar ainda não usa. As fotos que já estão no ar são reaproveitadas; as que faltam vêm do TSE;
+# 5. abre o pull request. O site só muda quando ele entra.
+#
+# Se a leitura tiver mais de 5 dias (a máquina de casa não rodou), o workflow para com erro e nada é publicado.
+on:
+  schedule:
+    - cron: "30 12 11 1,4,7,10 *"
+  workflow_dispatch:
+
+concurrency:
+  group: emendas-estaduais
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # o branch do pull request
+  pull-requests: write   # abrir o pull request
+
+env:
+  RELEASE: dados-emendas-estaduais
+  BUCKET: orcamento-brasileiro-dados
+  RAMO: dados/emendas-estaduais
+  REFERENCIA: pipeline/referencia/emendas-estaduais.json
+  MAPA: pipeline/referencia/emendas-mapa-estadual-resumo.json
+  # Só a main grava no bucket e abre o pull request; em outro branch (teste), o resultado fica como artefato.
+  NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Leitura da máquina de casa
+        run: |
+          gh release download "$RELEASE" --pattern coleta.tar.gz --dir "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/coleta"
+          tar -xzf "$RUNNER_TEMP/coleta.tar.gz" -C "$RUNNER_TEMP/coleta"
+          jq -r '"leitura de \(.fim): \(.lidos | length) estados lidos, \(.falhou | length) com falha"' "$RUNNER_TEMP/coleta/carga.json"
+
+      - name: Conferir e aplicar
+        run: uv run --project pipeline emendas-estaduais-carga conferir "$RUNNER_TEMP/coleta" "$RUNNER_TEMP/conferencia.md"
+
+      - name: Originais no bucket
+        if: env.NA_MAIN == 'true'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          data=$(jq -r '.fim[:10]' "$RUNNER_TEMP/coleta/carga.json")
+          uvx --from b2 b2 sync --threads 8 --no-progress --compare-versions size \
+            "$RUNNER_TEMP/coleta/originais" "b2://$BUCKET/brutos/emendas-estaduais/$data"
+          {
+            echo
+            echo "Arquivos originais desta leitura: \`brutos/emendas-estaduais/$data/\`, no bucket público (entram no índice na próxima publicação diária)."
+          } >> "$RUNNER_TEMP/conferencia.md"
+
+      # A soma do mapa em cada estado e ano tem de ser a das páginas, senão o comando para com erro.
+      - name: Mapa
+        run: |
+          mkdir -p site/public/data/mapa
+          curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json https://orcamentobrasileiro.com.br/data/mapa/nomes.json
+          uv run --project pipeline emendas-mapa-estadual
+
+      - name: Mapa no bucket
+        if: env.NA_MAIN == 'true'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          versao=$(jq -r .versao "$MAPA")
+          uvx --from b2 b2 sync --threads 8 --no-progress --compare-versions size \
+            "data/publico/emendas-mapa-estadual/$versao" "b2://$BUCKET/explorador/emendas-mapa-estadual/$versao"
+
+      - name: Ver se mudou
+        id: mudou
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, subprocess
+          def par(ref):
+              no_ar = subprocess.run(["git", "show", f"HEAD:{ref}"], capture_output=True, text=True, check=True).stdout
+              return json.load(open(ref, encoding="utf-8")), json.loads(no_ar)
+          novo, velho = par(os.environ["REFERENCIA"])
+          mapa, mapa_velho = par(os.environ["MAPA"])
+          data = novo["gerado"]
+          for d in (novo, velho):
+              d.pop("gerado")   # a data da leitura muda sempre
+          print(f"mudou={'sim' if novo != velho or mapa['versao'] != mapa_velho['versao'] else 'nao'}")
+          print(f"data={data}")
+          EOF
+          cat "$GITHUB_OUTPUT"
+
+      - name: Artefato do teste
+        if: always() && env.NA_MAIN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: emendas-estaduais
+          path: |
+            ${{ env.REFERENCIA }}
+            ${{ env.MAPA }}
+            ${{ runner.temp }}/conferencia.md
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Um branch fixo, refeito a partir da main a cada execução: o pull request aberto é atualizado. Precisa de
+      # "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General); sem isso, o branch
+      # sobe e o aviso traz o link para abrir à mão.
+      - name: Pull request
+        if: env.NA_MAIN == 'true' && steps.mudou.outputs.mudou == 'sim'
+        env:
+          DATA: ${{ steps.mudou.outputs.data }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMO"
+          git add "$REFERENCIA" "$MAPA"
+          git commit -q -m "Emendas dos deputados estaduais: leitura de $DATA"
+          git push -f origin "$RAMO"
+          {
+            echo "Atualização automática (workflow \`emendas-estaduais.yml\`) das emendas dos deputados estaduais, com a leitura trimestral da máquina de casa. O site só muda quando este pull request entra: confira os números antes de marcar como pronto."
+            echo
+            cat "$RUNNER_TEMP/conferencia.md"
+            echo
+            echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/corpo.md"
+          if [ "$(gh pr view "$RAMO" --json state -q .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMO" --title "Emendas dos deputados estaduais: leitura de $DATA" --body-file "$RUNNER_TEMP/corpo.md"
+            echo "::notice::Pull request atualizado: $(gh pr view "$RAMO" --json url -q .url)"
+          elif ! gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$RAMO" \
+                 --title "Emendas dos deputados estaduais: leitura de $DATA" --body-file "$RUNNER_TEMP/corpo.md"; then
+            echo "::warning::O Actions não pôde abrir o pull request (ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General). Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
+          fi

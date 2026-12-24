@@ -10,9 +10,13 @@
  * que chama esta função com o que ela usa (x).
  *
  * Regra das listas e do mapa: número ao lado de um rosto é sempre o que aquela pessoa mandou, nunca o total do lugar.
+ *
+ * No modo dos deputados estaduais (x.estadual) as telas são as mesmas, com o Brasil pintado pelo valor de cada estado, sem
+ * rosto: um deputado só manda para o estado dele. O botão que troca de modo (x.troca) vem no alto de cada tela.
  */
 window.mapaEmendasCelular = function (x) {
-  const { ANOS, DF, NOME_UF, uf, mun, lugares, lugarPor, caras, escapar, brl, porExtenso, curto, semAcento } = x;
+  const { ANOS, DF, NOME_UF, uf, mun, lugares, lugarPor, caras, escapar, brl, porExtenso, curto, semAcento, estadual, signal } = x;
+  const QUEM = estadual ? "deputado" : "parlamentar";
   const cel = document.getElementById("cel"), folha = document.getElementById("filtros-cel");
   const filtroCidade = document.getElementById("mun-filtro-cel");   // o filtro da cidade vem depois do nome e do total dela
   const nb = (t) => t.replace(/ /g, "\u00a0");
@@ -23,10 +27,11 @@ window.mapaEmendasCelular = function (x) {
   const doEstado = (cod) => `${DO.has(SIGLA[cod]) ? "do" : ["BA", "PB"].includes(SIGLA[cod]) ? "da" : "de"} ${NOME_UF[cod]}`;
   const LUPA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>`;
   const ir = (h) => `#${h}`;
+  const irEstado = (sigla) => ir(estadual && sigla === "DF" ? DF : sigla);   // nos estados, o DF é Brasília: a lista de uma cidade só não diz nada
 
   // ---- O que está escolhido -----------------------------------------------------------------
   const PLURAL = { Individual: "Emendas individuais", Bancada: "Emendas de bancada", Relator: "Emendas de relator", "Comissão": "Emendas de comissão", Pix: "Emendas Pix" };
-  const oQue = (e) => e.autor ?? PLURAL[e.tipo] ?? "Todos os políticos";
+  const oQue = (e) => e.autor ?? PLURAL[e.tipo] ?? (estadual ? "Todos os deputados" : "Todos os políticos");
   const quando = (e) => (e.iAno === ANOS.length ? `de ${ANOS[0]} a ${ANOS.at(-1)}` : `em ${ANOS[e.iAno]}`);
   const linhaFiltro = (e) => `<button type="button" class="linha-filtro" data-filtros>
     <svg width="18" height="14" viewBox="0 0 18 14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 2h18M3 7h12M6 12h6"></path></svg>
@@ -34,6 +39,7 @@ window.mapaEmendasCelular = function (x) {
   const naConta = (d, e) => x.valorDe(d) > 0 && !(e.semDF && d.ibge === DF);
 
   function estados(e) {
+    if (estadual) return estadual.estados().filter((g) => g.v > 0).sort((a, b) => b.v - a.v);
     const por = new Map();
     for (const d of lugares) {
       if (!naConta(d, e)) continue;
@@ -62,6 +68,7 @@ window.mapaEmendasCelular = function (x) {
     const junto = (a, b) => { const [na, ua] = curto(a).split(" "), [, ub] = curto(b).split(" "); return `${ua === ub ? na : nb(`${na} ${ua}`)} a ${nb(curto(b))}`; };
     const nomes = cores.map((_, i) => (i === 0 ? (cortes.length ? `até ${nb(curto(cortes[0]))}` : "") : i === cortes.length ? `mais de ${nb(curto(cortes.at(-1)))}` : junto(cortes[i - 1], cortes[i])));
     return { cor: (v) => (v > 0 ? cores[d3.bisectLeft(cortes, v)] : SEM),
+      escura: (v) => v > 0 && CORES.indexOf(cores[d3.bisectLeft(cortes, v)]) >= 3,
       legenda: cortes.length ? `<ol class="escala" aria-label="Cores do mapa, em reais">${cores.map((c, i) => `<li><i style="background:${c}"></i>${nomes[i]}</li>`).join("")}</ol>` : "" };
   }
 
@@ -97,12 +104,61 @@ window.mapaEmendasCelular = function (x) {
     return svg + (comRosto ? `<p class="nota-mapa">O rosto é do parlamentar que mais mandou para o estado${e.iAno === ANOS.length ? "" : ` ${quando(e)}`}.</p>` : f.legenda);
   }
 
+  // Nos estados: cada um pintado pelo valor, com a sigla escrita nele; os miúdos do litoral levam a sigla no mar.
+  const NO_MAR = new Set(["RN", "PB", "PE", "AL", "SE", "ES", "RJ"]);
+  const HACHURA = (id) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" class="h1"></rect><rect width="1.5" height="5" class="h2"></rect></pattern>`;
+  function mapaDosEstados(es, faltam) {
+    const w = largura(), proj = d3.geoMercator().fitWidth(w - 26, uf), c = d3.geoPath(proj);
+    const h = Math.ceil(c.bounds(uf)[1][1]) + 8, t = proj.translate(); proj.translate([t[0] + 2, t[1] + 4]);
+    const f = faixas(es.map((g) => g.v)), por = new Map(es.map((g) => [g.cod, g])), falta = new Set(faltam.map((g) => g.cod));
+    const feicoes = uf.features.map((o) => { const cod = String(o.properties.id); return { o, cod, sigla: SIGLA[cod], g: por.get(cod), falta: falta.has(cod) }; });
+    const nomes = feicoes.map(({ o, sigla: s, g }) => {
+      const [[, y0], [x1, y1]] = c.bounds(o), [cx, cy] = proj(d3.geoCentroid(o)), mar = NO_MAR.has(s);
+      const go = s === "GO";   // abre lugar para a sigla do DF, que fica dentro dele
+      return { s, mar, x: mar ? x1 + 3 : cx - (go ? 9 : 0), y: (mar ? (y0 + y1) / 2 : cy) + (go ? 12 : 4), claro: !mar && g && f.escura(g.v) };
+    });
+    let antes = -99;   // as siglas do Nordeste, uma embaixo da outra
+    for (const n of nomes.filter((x) => x.mar).sort((a, b) => a.y - b.y)) { n.y = Math.max(n.y, antes + 12.5); antes = n.y; }
+    return `<svg class="mapa-cel" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="group" aria-label="Mapa do Brasil: toque num estado"><defs>${HACHURA("cel-sem-dados")}</defs>
+      ${feicoes.map(({ o, sigla: s, g, falta: sem }) => { const p = `<path class="uf" d="${c(o)}" style="fill:${sem ? "url(#cel-sem-dados)" : f.cor(g?.v ?? 0)}"></path>`;
+        return g || sem ? `<a href="${irEstado(s)}" aria-label="${escapar(g ? `${g.nome}: ${brl(g.v)}` : `${NOME_UF[COD[s]]}: sem dados`)}">${p}</a>` : p; }).join("")}
+      <g class="siglas-uf" aria-hidden="true">${nomes.map((n) => `<text x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}"${n.mar ? ' text-anchor="start"' : ""}${n.claro ? ' class="claro"' : ""}>${n.s}</text>`).join("")}</g></svg>${f.legenda}`;
+  }
+  const LISTA = (nomes) => (nomes.length < 2 ? nomes.join("") : `${nomes.slice(0, -1).join(", ")} e ${nomes.at(-1)}`);
+  function semDados(es, e) {
+    const de = (falta) => es.filter((g) => g.falta === falta).map((g) => g.nome).sort((a, b) => a.localeCompare(b, "pt"));
+    const linhaDe = (nomes, diz) => (nomes.length ? `<p class="nota-mapa falta"><i></i><span>${diz}: ${LISTA(nomes)}</span></p>` : "");
+    return linhaDe(de("ano"), `Sem dados de ${ANOS[e.iAno]}`) + linhaDe(de("tipo"), "Não separam as emendas Pix");
+  }
+  function linhaEstadual(g, e) {
+    const partes = [e.autor || !g.n ? "" : `${cidades(g.n)}, ${g.dep} deputados`, estadual.soIndicado(g) ? "Só o indicado: a fonte não diz quanto foi pago" : ""].filter(Boolean);
+    return linha(irEstado(g.sigla), g.nome, g.v, null, partes.length ? `<span>${partes.join(". ")}</span>` : "");
+  }
+  function telaBrasilEstadual(e) {
+    const todosEs = estadual.estados(), es = estados(e), { total, onde } = estadual.resumo(todosEs), mostra = todos ? es : es.slice(0, ESTADOS), dele = es[0]?.v ?? 0;
+    return `${campo("Buscar sua cidade")}${x.troca()}
+      ${linhaFiltro(e)}
+      ${e.autor ? `<div class="pessoa-cel">${x.cara(e.autor, "g")}<div>` : "<div><div>"}
+        <h2>${e.autor ? (dele > 0 ? `${porExtenso(dele)} em emendas` : "Nenhuma emenda nesse ano") : `${porExtenso(total)} em emendas`}</h2>
+        <p class="sub">${e.autor ? `${escapar(e.autor)}${x.legenda2(e.autor) ? ` · ${escapar(x.legenda2(e.autor))}` : ""}` : `pagos ${onde.replace("no DF", "no Distrito Federal")}`}</p></div></div>
+      ${mapaDosEstados(es, todosEs.filter((g) => g.falta))}
+      ${semDados(todosEs, e)}
+      ${e.autor ? "" : `<h3 class="cabeca">Estado por estado</h3>`}
+      <ol class="lugares">${mostra.map((g) => linhaEstadual(g, e)).join("")}</ol>
+      ${es.length > mostra.length ? `<button type="button" class="mais" data-todos>Mostrar os ${es.length} estados</button>` : ""}
+      <h3 class="cabeca">Mais sobre emendas</h3>
+      <ul class="outras"><li><a href="/emendas/">O que são as emendas</a></li><li><a href="/emendas/estados/">O que cada estado publica</a></li></ul>
+      <details class="como"><summary>Como ler o mapa e de onde vêm os dados</summary>
+        <p>São as emendas dos deputados estaduais e distritais, pagas com o dinheiro de cada estado. Emendas de blocos, bancadas e comissões entram no total, mas não têm rosto: são de um grupo.</p>
+        ${[...document.querySelectorAll("#ajuda-caixa p")].slice(1).map((q) => q.outerHTML.replace(' id="fonte-mapa"', "")).join("")}</details>`;
+  }
+
   const ESTADOS = 8;
   let todos = false;   // a lista inteira (de estados ou de cidades) aberta
   function telaBrasil(e) {
     const es = estados(e), total = d3.sum(es, (g) => g.v), mostra = todos ? es : es.slice(0, ESTADOS);
     const comRosto = es.some((g) => g.quem);
-    return `${campo("Buscar sua cidade")}
+    return `${campo("Buscar sua cidade")}${x.troca()}
       ${linhaFiltro(e)}
       ${e.autor ? `<div class="pessoa-cel">${x.cara(e.autor, "g")}<div>` : "<div><div>"}
         <h2>${total > 0 ? `${porExtenso(total)} em emendas` : "Nenhuma emenda paga"}</h2>
@@ -145,16 +201,24 @@ window.mapaEmendasCelular = function (x) {
     return f.length ? `<ol class="lugares">${mostra.map((d) => linha(ir(d.ibge), d.n, x.valorDe(d), x.rostos("mun", d.ibge)?.[0])).join("")}</ol>
       ${f.length > mostra.length ? `<button type="button" class="mais" data-todos>Mostrar as ${cidades(f.length)}</button>` : ""}` : `<p class="nada">${t ? "Nenhuma cidade com esse nome recebeu com esse filtro." : "Nenhuma cidade recebeu com esse filtro."}</p>`;
   }
+  /** O alto do estado, no modo deles: o total inclui o que não diz a cidade, e a tela conta quando não há dado ou só há o indicado. */
+  function resumoDoEstado(cod, e, n) {
+    const g = estadual.estados().find((o) => o.cod === cod), aviso = g.falta || !g.v ? "" : estadual.aviso(g.sigla);
+    if (g.falta) return `<p class="sub">${g.falta === "tipo" ? "A fonte não separa as emendas Pix das outras." : `Sem dados de ${ANOS[e.iAno]}. O estado só publica ${estadual.anosDe(g.sigla)}.`}</p>`;
+    return `<p class="sub"><b>${porExtenso(g.v)}</b> ${quando(e)}, para ${cidades(n)}</p>
+      ${aviso ? `<p class="sub">${aviso}</p>` : ""}${g.sem / g.v >= 0.01 ? `<p class="sub">${nb(brl(g.sem))} sem a cidade informada.</p>` : ""}`;
+  }
   function telaEstado(cod, e) {
     const ds = doEstadoLista(cod, e), total = d3.sum(ds, x.valorDe);
     return `<a class="volta" href="#">← Brasil</a>
       <h2 class="lugar">${escapar(NOME_UF[cod])}</h2>
-      <p class="sub"><b>${porExtenso(total)}</b> ${quando(e)}, para ${cidades(ds.length)}</p>
+      ${estadual ? resumoDoEstado(cod, e, ds.length) : `<p class="sub"><b>${porExtenso(total)}</b> ${quando(e)}, para ${cidades(ds.length)}</p>`}
+      ${x.troca()}
       ${ds.length ? mapaEstado(cod, ds) : ""}
       ${linhaFiltro(e)}
-      ${campo("Buscar cidade", `Buscar cidade ${doEstado(cod)}`)}
-      <p class="sub cabeca">${x.temRosto() ? "quanto cada cidade recebeu e, embaixo, o parlamentar que mais mandou" : e.autor ? `quanto ${escapar(e.autor)} mandou para cada cidade` : "quanto cada cidade recebeu"}</p>
-      <div id="cel-lista">${listaEstado(cod, e)}</div>`;
+      ${estadual && !ds.length ? "" : `${campo("Buscar cidade", `Buscar cidade ${doEstado(cod)}`)}
+      <p class="sub cabeca">${x.temRosto() ? `quanto cada cidade recebeu e, embaixo, o ${QUEM} que mais mandou` : e.autor ? `quanto ${escapar(e.autor)} mandou para cada cidade` : "quanto cada cidade recebeu"}</p>
+      <div id="cel-lista">${listaEstado(cod, e)}</div>`}`;
   }
 
   // ---- A cidade: a faixa com o território dela, e a lista de mapa-emendas.js logo embaixo ------------------------
@@ -164,7 +228,7 @@ window.mapaEmendasCelular = function (x) {
     const [a, b] = [proj.invert([0, 0]), proj.invert([w, alto])], folga = Math.max(1.2, b[0] - a[0]);
     const perto = mun.features.filter((o) => { const p = lugarPor.get(String(o.properties.id))?.c; return p && o !== alvo && p[0] > a[0] - folga && p[0] < b[0] + folga && p[1] < a[1] + folga && p[1] > b[1] - folga; });
     return `<svg class="tira" viewBox="0 0 ${w} ${alto}" width="${w}" height="${alto}" aria-hidden="true">${perto.map((o) => `<path d="${c(o)}"></path>`).join("")}<path class="esta" d="${c(alvo)}"></path></svg>
-      <a class="volta" href="${ir(SIGLA[cod])}">← ${escapar(NOME_UF[cod])}</a>`;
+      ${estadual && d.ibge === DF ? `<a class="volta" href="#">← Brasil</a>` : `<a class="volta" href="${ir(SIGLA[cod])}">← ${escapar(NOME_UF[cod])}</a>`}`;
   }
 
   // ---- Qual tela, e o caminho de volta ------------------------------------------------------------------------
@@ -179,8 +243,8 @@ window.mapaEmendasCelular = function (x) {
     const e = x.estado(), r = rota();
     largPintada = cel.clientWidth;
     cel.classList.toggle("cidade", !!r.cidade);
-    cel.innerHTML = r.cidade ? telaCidade(r.cidade, e) : r.cod ? telaEstado(r.cod, e) : telaBrasil(e);
-    filtroCidade.innerHTML = r.cidade ? linhaFiltro(e) : "";
+    cel.innerHTML = r.cidade ? telaCidade(r.cidade, e) : r.cod ? telaEstado(r.cod, e) : (estadual ? telaBrasilEstadual : telaBrasil)(e);
+    filtroCidade.innerHTML = r.cidade ? x.troca() + linhaFiltro(e) : "";
     if (r.cod && busca) document.getElementById("cel-busca").value = busca;
   }
   /** Abre a tela do endereço: a cidade é aberta (ou fechada) no mapa-emendas.js. */
@@ -200,7 +264,7 @@ window.mapaEmendasCelular = function (x) {
     atual = novo; clicou = false; busca = ""; todos = voltou && alturas.get(novo)?.todos === true;
     abrir();
     scrollTo(0, voltou ? alturas.get(novo)?.y ?? 0 : 0);
-  });
+  }, { signal });
   cel.addEventListener("click", (ev) => {
     const a = ev.target.closest("a");
     if (a) {
@@ -241,9 +305,9 @@ window.mapaEmendasCelular = function (x) {
     const f = rascunho, op = (grupo, v, t) => `<button type="button" data-${grupo}="${escapar(v)}" aria-pressed="${String(f[grupo]) === String(v)}">${t}</button>`;
     document.getElementById("fc-autor").innerHTML = f.autor
       ? `<div class="escolhido">${x.cara(f.autor)}<span><b>${escapar(f.autor)}</b><small>${escapar(x.legenda2(f.autor))}</small></span><button type="button" data-autor="">Tirar</button></div>`
-      : `<div class="campo-cel"><label>${LUPA}<input type="search" id="fc-busca" placeholder="Todos. Digite um nome" aria-label="Político, bancada ou comissão" autocomplete="off"></label></div><ul id="fc-achados"></ul>`;
+      : `<div class="campo-cel"><label>${LUPA}<input type="search" id="fc-busca" placeholder="Todos. Digite um nome" aria-label="${document.getElementById("fc-quem").textContent}" autocomplete="off"></label></div><ul id="fc-achados"></ul>`;
     document.getElementById("fc-anos").innerHTML = ANOS.map((a, i) => op("ano", i, a)).reverse().join("") + op("ano", ANOS.length, `${ANOS[0]} a ${ANOS.at(-1)}, somados`);
-    document.getElementById("fc-tipos").innerHTML = [["", "Todos"], ["Individual", "Individual"], ["Bancada", "Bancada"], ["Comissão", "Comissão"], ["Relator", "Relator"], ["Pix", "Pix"]].map(([v, t]) => op("tipo", v, t)).join("");
+    document.getElementById("fc-tipos").innerHTML = (estadual ? [["", "Todos"], ["Pix", "Pix"]] : [["", "Todos"], ["Individual", "Individual"], ["Bancada", "Bancada"], ["Comissão", "Comissão"], ["Relator", "Relator"], ["Pix", "Pix"]]).map(([v, t]) => op("tipo", v, t)).join("");
     // Os dados de cada político não vêm separados por tipo: com um escolhido, o tipo sai da folha.
     document.getElementById("fc-tipo").hidden = !!f.autor;
   }

@@ -1,12 +1,13 @@
 ---
 /**
  * O submenu das páginas das emendas: entender (a história), explorar (o explorador no desenho do de gastos), buscar
- * emenda por emenda (a busca nos textos, por lugar, parlamentar ou entidade) e o mapa (bolhas por cidade, retratos).
+ * emenda por emenda (a busca nos textos, por lugar, parlamentar ou entidade), o mapa (bolhas por cidade, retratos) e as
+ * emendas dos deputados estaduais (as outras páginas são só das federais).
  */
 import { ROTA } from "../../lib/emendas-panorama";
 
 interface Props {
-  ativa: "inicio" | "explorar" | "busca" | "mapa";
+  ativa: "inicio" | "explorar" | "busca" | "mapa" | "estados";
   /** Sem as dicas e com menos respiro: no mapa, cada linha acima dele é tela a menos. */
   compacto?: boolean;
 }
@@ -16,6 +17,7 @@ const ABAS = [
   { id: "explorar", href: ROTA.explorar, nome: "Explorar", curto: "Explorar", dica: "todas as listas, por quem, onde e para quê" },
   { id: "busca", href: ROTA.busca, nome: "Buscar emenda por emenda", curto: "Buscar", dica: "por lugar, parlamentar ou assunto" },
   { id: "mapa", href: ROTA.mapa, nome: "No mapa", curto: "Mapa", dica: "para onde vai e quem manda" },
+  { id: "estados", href: ROTA.estados, nome: "Nos estados", curto: "Estados", dica: "as dos deputados estaduais" },
 ] as const;
 ---
 
@@ -32,7 +34,7 @@ const ABAS = [
   .abas-emendas { display: flex; align-items: flex-end; gap: 8px 24px; flex-wrap: wrap; border-bottom: 1px solid var(--tinta); padding-top: 20px; }
   .rotulo { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); padding-bottom: 12px; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
-  a { display: flex; flex-direction: column; gap: 1px; padding: 8px 14px 9px; text-decoration: none; color: var(--texto-3); border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; }
+  a { display: flex; flex-direction: column; gap: 1px; padding: 8px 14px 9px; text-decoration: none; color: var(--texto-3); border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; height: 100%; box-sizing: border-box; }
   a strong { font-family: var(--serifa); font-size: 18px; font-weight: 700; color: inherit; }
   a span { font-size: 12.5px; }
   a:hover { color: var(--tinta); }
@@ -47,11 +49,16 @@ const ABAS = [
     .abas-emendas { padding-top: 14px; }
     .rotulo { display: none; }
     ul { width: 100%; }
-    li { flex: 1 1 0; min-width: 0; }
-    a { padding: 8px 8px 9px; height: 100%; }
+    li { flex: 1 1 auto; min-width: 0; }
+    a { padding: 8px 7px 9px; }
     a strong { font-size: 15px; line-height: 1.2; }
     a span { display: none; }
     .longo { display: none; }
     .curto { display: block; }
+  }
+  @media (max-width: 420px) {
+    ul { gap: 0; }
+    a { padding: 8px 5px 9px; }
+    a strong { font-size: 14px; }
   }
 </style>

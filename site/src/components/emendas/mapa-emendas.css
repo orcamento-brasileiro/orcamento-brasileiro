@@ -138,6 +138,7 @@
   .mapa-emendas .lista-mun .emenda .topo { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--tinta); }
   .mapa-emendas .lista-mun .emenda .topo b { font-weight: 600; }
   .mapa-emendas .lista-mun .emenda .v { white-space: nowrap; }
+  .mapa-emendas .lista-mun .emenda .topo small { font-size: inherit; color: var(--texto-3); }
   .mapa-emendas .lista-mun .papel { font-size: 13px; color: var(--texto-3); }
   /* Os dois caminhos a partir do político: lado a lado e sem disputar com as emendas. */
   .mapa-emendas .lista-mun .links { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -295,6 +296,59 @@
 .mapa-emendas .camada-dentro .pessoa.mini .selo, .mapa-emendas .camada-dentro .pessoa.mini .selo-txt { display: none; }
 .mapa-emendas .camada-dentro .pessoa.mini:hover .selo, .mapa-emendas .camada-dentro .pessoa.mini:hover .selo-txt { display: inline; }
 
+/* ---- De quem são as emendas: Congresso | Deputados estaduais ------------------------------------------
+   No computador fica na linha das abas, que está logo acima deste bloco; se não couber ao lado delas, desce para a dos controles. */
+.mapa-emendas .de-quem { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--verde); }
+.mapa-emendas .de-quem button { font: inherit; font-size: 13.5px; height: 31px; padding: 0 13px; border: 0; background: transparent; color: var(--verde); cursor: pointer; white-space: nowrap; }
+.mapa-emendas .de-quem button[aria-pressed="true"] { background: var(--verde); color: #fff; font-weight: 600; cursor: default; }
+.mapa-emendas .de-quem button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.mapa-emendas header > .de-quem { position: absolute; right: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); top: -40px; grid-template-columns: auto auto; }
+@media (min-width: 761px) and (max-width: 1160px) {
+  .mapa-emendas header { flex-direction: column; gap: 8px; }
+  .mapa-emendas header > .de-quem { position: static; align-self: flex-start; margin-left: var(--margem); }
+}
+
+/* ---- Os deputados estaduais: o valor de cada estado, sem rosto ---------------------------------------- */
+.mapa-emendas .h1 { fill: var(--terra); }
+.mapa-emendas .h2 { fill: #c9c2b2; }
+.mapa-emendas .marca-grupo.estado .fundo { fill-opacity: 1; stroke: var(--bolha-borda); stroke-width: 1px; }
+.mapa-emendas .marca-grupo.estado :is(.aro, .selo, .selo-txt) { display: none; }
+.mapa-emendas .marca-grupo.indicado .fundo { fill: #e4ecdf; stroke: var(--bolha); stroke-width: 1.3px; stroke-dasharray: 3 2.5; }
+.mapa-emendas .marca-grupo.estado:is(:hover, .acesa) .fundo { stroke: var(--tinta); stroke-width: 2.4px; stroke-dasharray: none; }
+.mapa-emendas .uf-txt { fill: #fff; font: 11.5px var(--sans); }
+.mapa-emendas .uf-txt .s { font-weight: 700; }
+.mapa-emendas .uf-txt .g { font-size: 14px; }
+.mapa-emendas .uf-txt.miuda { font-size: 9.5px; }
+.mapa-emendas .uf-txt .s.g { font-size: 19px; }
+.mapa-emendas .indicado .uf-txt, .mapa-emendas .fora .uf-txt { fill: var(--tinta); }
+.mapa-emendas .fora .uf-txt { font-size: 12px; paint-order: stroke; stroke: var(--papel); stroke-width: 3px; stroke-linejoin: round; }
+/* O total e a legenda, soltos sobre o mapa; de perto, uma caixa com o estado que está na tela. */
+.mapa-emendas .quadro { position: absolute; z-index: 7; top: 22px; bottom: 22px; left: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); width: 204px;
+                        display: flex; flex-direction: column; pointer-events: none; color: var(--texto-2); font-size: 14px; line-height: 1.5; }
+.mapa-emendas .quadro p { margin: 0; }
+.mapa-emendas .quadro .total { margin-bottom: 6px; font-family: var(--serifa); font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--tinta); }
+.mapa-emendas .quadro .legenda { margin: auto 0 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.4; }
+.mapa-emendas .quadro .legenda li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin-top: 11px; }
+.mapa-emendas .quadro .legenda i { width: 18px; height: 18px; border-radius: 50%; }
+.mapa-emendas .legenda .pago { background: var(--bolha); border: 1px solid var(--bolha-borda); }
+.mapa-emendas .legenda .indicado { background: #e4ecdf; border: 1.3px dashed var(--bolha); }
+.mapa-emendas .legenda .falta, .mapa-emendas .nota-mapa.falta i { border-radius: 0 !important; border: 1px solid var(--texto-3); background: repeating-linear-gradient(135deg, var(--terra) 0 3px, #c9c2b2 3px 4.5px); }
+.mapa-emendas .quadro.caixa { top: 60px; bottom: auto; left: 14px; width: 250px; padding: 15px 17px 14px; gap: 6px; background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 4px 14px var(--sombra); }
+.mapa-emendas .quadro.caixa h2 { margin: 0; font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--tinta); }
+.mapa-emendas .quadro.caixa b { color: var(--tinta); }
+.mapa-emendas .quadro.caixa .pe { margin-top: 5px; padding-top: 10px; border-top: 1px solid var(--regra); font-size: 13px; line-height: 1.45; color: var(--texto-3); }
+/* A cidade sob o mouse. */
+.mapa-emendas .cartao.cidade { width: max-content; max-width: 330px; min-width: 190px; padding: 11px 14px 12px; border: 0; background: var(--tinta); color: var(--papel); font-size: 13.5px; }
+.mapa-emendas .cartao.cidade p { margin: 0; }
+.mapa-emendas .cartao.cidade .cima { display: flex; justify-content: space-between; gap: 26px; margin-bottom: 3px; font-family: var(--serifa); font-size: 16px; }
+.mapa-emendas .cartao.cidade .cima b { font-weight: 600; }
+.mapa-emendas .cartao.cidade .cima b:last-child { white-space: nowrap; }
+.mapa-emendas .cartao.cidade::after { content: ""; position: absolute; left: var(--seta, 50%); top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--tinta); border-bottom: 0; }
+.mapa-emendas .cartao.cidade.abaixo::after { top: auto; bottom: 100%; border: 8px solid transparent; border-bottom-color: var(--tinta); border-top: 0; }
+.mapa-emendas.estadual .bolha.foto { stroke: var(--bolha); stroke-width: 1.6px; stroke-opacity: 1; }
+.mapa-emendas.estadual .bolha:not(.foto) { fill-opacity: .8; }
+.mapa-emendas.estadual .bolha.acesa { stroke: var(--tinta); stroke-width: 2.6px; }
+
 /* ---- O celular (até 760 px): páginas que rolam (mapa-emendas-celular.js) --------------------------------------
    Nada desliza de lado nem prende a rolagem; o que se toca tem pelo menos 44 px. */
 @media (max-width: 760px) {
@@ -350,6 +404,16 @@
   .mapa-emendas .nomes-cel circle { fill: var(--tinta); }
   .mapa-emendas .nomes-cel text { fill: var(--tinta); font: 600 12.5px var(--sans); text-anchor: middle; paint-order: stroke; stroke: var(--papel); stroke-width: 3.5px; stroke-linejoin: round; }
   .mapa-emendas .nota-mapa { margin: 10px 0 0; font-size: 13px; color: var(--texto-2); }
+  .mapa-emendas .nota-mapa.falta { display: grid; grid-template-columns: 16px 1fr; gap: 9px; }
+  .mapa-emendas .nota-mapa.falta i { width: 16px; height: 16px; margin-top: 1px; }
+  /* Congresso | Deputados estaduais: duas metades iguais, sempre na mesma linha. */
+  .mapa-emendas .telas-cel .de-quem, .mapa-emendas #mun-filtro-cel .de-quem { margin: 12px 0 4px; }
+  .mapa-emendas .de-quem { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mapa-emendas .de-quem button { height: auto; min-height: 44px; padding: 4px; font-size: clamp(13px, 3.9vw, 15px); line-height: 1.2; white-space: normal; }
+  .mapa-emendas .siglas-uf { pointer-events: none; }
+  .mapa-emendas .siglas-uf text { fill: var(--tinta); font: 600 11.5px var(--sans); text-anchor: middle; }
+  .mapa-emendas .siglas-uf text[text-anchor="start"] { text-anchor: start; }
+  .mapa-emendas .siglas-uf .claro { fill: #fff; }
   .mapa-emendas .escala { display: flex; margin: 12px 0 8px; padding: 0; list-style: none; font-size: 12px; line-height: 1.3; color: var(--texto-2); }
   .mapa-emendas .escala li { flex: 1; min-width: 0; padding-right: 4px; }
   .mapa-emendas .escala i { display: block; height: 8px; margin: 0 -4px 4px 0; }

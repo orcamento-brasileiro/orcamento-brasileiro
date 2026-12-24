@@ -8,7 +8,7 @@ import Termo from "../Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { anoPadrao, caminhoCidadeNome, docPoliticos, nomePartido, type Ano, type Politico } from "../../lib/politicos";
 import { caminhoCidade, caminhoEstado } from "../../lib/cidades";
-import { cidadeDoIbge, cotaDoEstado, docEmendasEstaduais, emendasDoDeputado, estadosComEmendas } from "../../lib/emendas-estaduais";
+import { cidadeDoIbge, cotaDoEstado, docEmendasEstaduais, emendasDoDeputado, estadosComEmendas, fraseCobertura, soPagamentos } from "../../lib/emendas-estaduais";
 
 interface Props { p: Politico }
 const { p } = Astro.props;
@@ -137,10 +137,8 @@ const emEst = governo ? null : emendasDoDeputado(p.chave, p.uf);
 const estEmendas = docEmendasEstaduais?.estados[p.uf];
 const estadoTemEmendas = estadosComEmendas().includes(p.uf);
 const nomeCurto = p.nome;
-const listaEstados = (() => {
-  const xs = estadosComEmendas().map((u) => doc.ufs[u] ?? u).sort((a, b) => a.localeCompare(b, "pt-BR"));
-  return xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "";
-})();
+// As emendas são lidas noutra data que a verba do gabinete: no ano em curso, "até agora".
+const quandoEmendas = (ano: string) => (Number(ano) >= new Date().getFullYear() ? `Em ${ano}, até agora` : `Em ${ano}`);
 const dataSaida = p.saida?.data ? new Date(p.saida.data + "T12:00:00") : null;
 const fraseSaida = p.saida
   ? `Governou de janeiro de 2023 ${dataSaida ? `até ${dataSaida.getDate()} de ${MESES[dataSaida.getMonth()]} de ${dataSaida.getFullYear()}` : "até 2026"}, quando deixou o cargo. ${p.saida.frase}`
@@ -294,7 +292,7 @@ const fraseSaida = p.saida
                 ? (estEmendas && Number(ano) < estEmendas.anos[0]
                     ? <>{mais(deEstado.replace(/^(de|do|da) /, (m) => ({ "de ": "", "do ": "o ", "da ": "a " } as Record<string, string>)[m]))} só publica as emendas com o nome do deputado a partir de {estEmendas.anos[0]}.</>
                     : <>Nos dados de emendas {orcamento}, não há emendas em nome {dela} em {ano}.</>)
-                : <>Deputados {distrital ? "distritais" : "estaduais"} também indicam <Termo id="emenda-estadual">emendas</Termo>, ao orçamento {orcamento}. Ainda não temos as emendas {deEstado}: cada estado publica de um jeito, e por enquanto a conta tem {listaEstados}.</>}
+                : <>Deputados {distrital ? "distritais" : "estaduais"} também indicam <Termo id="emenda-estadual">emendas</Termo>, ao orçamento {orcamento}. Ainda não temos as emendas {deEstado}: cada estado publica de um jeito. {fraseCobertura()}</>}
             </p>
           </section>
         );
@@ -306,16 +304,18 @@ const fraseSaida = p.saida
           <section>
             <h2>Para onde mandou emendas</h2>
             <p class="texto">
-              {quando(ano)}, {nomeCurto} indicou <strong>{milhoes(em.i)}</strong> em <Termo id="emenda-estadual">emendas</Termo> ao orçamento {orcamento}.{" "}
-              {em.p !== null
+              {soPagamentos(p.uf, ano)
+                ? <>{quandoEmendas(ano)}, o governo do estado pagou <strong>{milhoes(em.i)}</strong> em <Termo id="emenda-estadual">emendas</Termo> de {nomeCurto}{em.nc > 0 && <>, para {em.nc} {em.nc === 1 ? "cidade" : "cidades"}</>}. O estado só publica os pagamentos, não tudo o que foi indicado.</>
+                : <>{quandoEmendas(ano)}, {nomeCurto} indicou <strong>{milhoes(em.i)}</strong> em <Termo id="emenda-estadual">emendas</Termo> ao orçamento {orcamento}.</>}{" "}
+              {soPagamentos(p.uf, ano) ? null : em.p !== null
                 ? <>O governo {distrital ? "do Distrito Federal" : "do estado"} já pagou <strong>{milhoes(em.p)}</strong> dessas emendas{!distrital && em.nc > 0 && <>, para {em.nc} {em.nc === 1 ? "cidade" : "cidades"}</>}.</>
-                : <>{emEst!.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "O governo do estado não publica quanto já pagou."}{!distrital && em.nc > 0 && <> As emendas foram para {em.nc} {em.nc === 1 ? "cidade" : "cidades"}.</>}</>}
+                : <>{emEst!.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "Os dados do estado não dizem quanto já foi pago."}{!distrital && em.nc > 0 && <> As emendas foram para {em.nc} {em.nc === 1 ? "cidade" : "cidades"}.</>}</>}
               {em.pix && em.pix > 0 && <> {mais(moedaCurta(em.pix))} foram por transferência especial, a <Termo id="emenda-pix">emenda Pix</Termo>, que cai direto no caixa da prefeitura.</>}
-              {em.est > 0 && !distrital && <> {mais(moedaCurta(em.est))} foram para o estado inteiro, sem uma cidade.</>}
+              {em.est > 0 && !distrital && <> {mais(moedaCurta(em.est))} foram para o estado inteiro ou não dizem a cidade.</>}
             </p>
             {cota && (cota.igual
               ? <p class="nota">{({ do: "No", da: "Na", de: "Em" } as Record<string, string>)[PREP[p.uf] ?? "de"]} {estado}, cada deputado tem quase a mesma cota de emendas, perto de {moedaCurta(cota.mediana)} no ano. O que muda é para onde manda.</p>
-              : <p class="nota">A mediana dos {colegas} foi {moedaCurta(cota.mediana)} indicados no ano.</p>)}
+              : <p class="nota">A mediana dos {colegas} foi {moedaCurta(cota.mediana)} {soPagamentos(p.uf, ano) ? "pagos" : "indicados"} no ano.</p>)}
             <div class="tres">
               {!distrital && em.cid.length > 0 && (
                 <div>
@@ -425,7 +425,7 @@ const fraseSaida = p.saida
         <li>Cada Assembleia tem regras próprias: o teto, o que a verba paga e o que é publicado mudam de um estado para outro. Por isso só comparamos deputados do mesmo estado.</li>
         <li>O salário do ano é aproximado. O número de assessores é o de hoje, não o de cada ano.</li>
         {emEst && <li>A emenda é uma indicação: só vira dinheiro quando o governo {distrital ? "do Distrito Federal" : "do estado"} paga, e pode ser paga no ano seguinte. Emendas de blocos e bancadas, indicadas em grupo, não entram na conta de um deputado só.</li>}
-        {emEst && <li>O lugar da emenda é o de quem recebeu. Cada estado publica as emendas de um jeito; por enquanto a conta tem {listaEstados}.</li>}
+        {emEst && <li>O lugar da emenda é o de quem recebeu. Cada estado publica as emendas de um jeito. <a href="/emendas/estados/">Veja estado por estado.</a></li>}
       </>
     )}
     <li>Os bens são os que {ela} declarou ao TSE em 2022, pelo valor declarado, que em geral é o de compra.</li>

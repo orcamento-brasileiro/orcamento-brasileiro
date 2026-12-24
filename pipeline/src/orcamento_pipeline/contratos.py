@@ -17,7 +17,8 @@ data/raw/pncp/contratos/{aaaammdd}.json.gz, só com prefeituras e câmaras (esfe
 
 Por cidade e por estado (somando os órgãos estaduais, não as cidades), no ano da assinatura: quantos contratos, o valor somado, o valor por tipo (compras,
 serviços, saúde, obras…), os 3 maiores contratos (o objeto e a empresa) e as 3 empresas que mais
-receberam. Pessoas físicas e microempreendedores individuais (o nome do MEI é o da pessoa) não têm
+receberam. O texto que fala de quem está doente, foi acolhido ou recebe ajuda vira um neutro, e dos outros saem CPF,
+telefone, conta de banco e processo na Justiça (textos_contratos.py). Pessoas físicas e microempreendedores individuais (o nome do MEI é o da pessoa) não têm
 o nome guardado: entram só nos totais. Vendas e cessões de bens da prefeitura ficam de fora: nelas o dinheiro entra, não sai.
 
 Valores que não podem estar certos ficam fora da soma, contados e listados à parte (o registro bruto não muda):
@@ -67,6 +68,7 @@ from concurrent.futures import ThreadPoolExecutor
 from . import cidades as c
 from .cpf import campo_sem_cpf, conferir_json, limpar_json_gz, texto_sem_cpf
 from .fontes import CONTEXTO_TLS, USER_AGENT
+from .textos_contratos import Limpador, nome_limpo, pessoas_dos_contratos
 
 URL = "https://pncp.gov.br/api/consulta/v1/contratos"
 PASTA = c.RAIZ / "data" / "raw" / "pncp" / "contratos"
@@ -220,8 +222,8 @@ def baixar_dia(dia: dt.date) -> int:
 
 
 def nome_empresa(s: str) -> str:
-    """O nome num espaço só e sem o CPF que o microempreendedor antigo tem no fim."""
-    return texto_sem_cpf(re.sub(r"\s+", " ", s)) or "Nome não informado"   # há quem ponha só o CPF no lugar do nome
+    """O nome num espaço só, com os acentos inteiros e sem o CPF que o microempreendedor antigo tem no fim."""
+    return nome_limpo(s) or "Nome não informado"
 
 
 def baixar_json(url: str):
@@ -355,20 +357,26 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
         if not conferir(faltam, conferidos, paralelo):
             break
 
+    # Vai para a página da cidade o texto dos maiores: sem quem é atendido e sem dado de pessoa (textos_contratos.py).
+    cidades = [x["nome"] for x in json.loads(MUNICIPIOS.read_text(encoding="utf-8"))["cidades"]] if MUNICIPIOS.exists() else []
+    limpador = Limpador(pessoas_dos_contratos(((r[4], r[6], r[7]) for lista in por_ente.values() for r in lista), cidades))
+
+    def texto(r: list) -> str:
+        return limpador.texto(r[7], r[6], r[4] == "PF")[0]
+
     saida = {}
     for ibge, lista in por_ente.items():
         m = {"n": 0, "total": 0.0, "tipos": [0.0] * len(TIPOS), "contratos": [], "pessoas": 0.0, "fora": [0, 0.0],
              "foraPor": Counter(), "foraLista": [], "empresas": defaultdict(lambda: [Counter(), 0.0, 0])}
         for r in lista:
-            ident, _, _, cat, pessoa, cnpj, fornecedor, objeto, _ = r
-            objeto = texto_sem_cpf(objeto)
+            ident, _, _, cat, pessoa, cnpj, fornecedor, _, _ = r
             v, porque = valor(r), motivo(r)
             if porque:
                 m["fora"][0] += 1
                 m["fora"][1] += v
                 m["foraPor"][porque] += 1
                 lic = (conferidos.get(ident) or [None] * 3)[2] if porque == "licitacao" else None
-                m["foraLista"].append((v, objeto, lic, porque, VALOR_ERRADO.get(ident)))
+                m["foraLista"].append((v, r, lic, porque, VALOR_ERRADO.get(ident)))
                 continue
             m["n"] += 1
             m["total"] += v
@@ -382,7 +390,7 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
                 e[2] += 1
             else:
                 m["pessoas"] += v
-            m["contratos"].append((v, objeto, nome_empresa(fornecedor) if empresa else None, cnpj[:8] if empresa else ""))
+            m["contratos"].append((v, r, nome_empresa(fornecedor) if empresa else None, cnpj[:8] if empresa else ""))
         if not m["n"]:
             continue
         maiores = sorted(m["contratos"], key=lambda x: -x[0])[:3]
@@ -390,13 +398,13 @@ def agregar(ano: int, consultar: bool = True, paralelo: int = 6) -> dict:
         saida[ibge] = {"n": m["n"], "total": round(m["total"]), "tipos": [round(v) for v in m["tipos"]],
                        # o último campo é a raiz do CNPJ (8 dígitos), para o link aos contratos da empresa em
                        # todo o país (/contratos?empresa=); vazio para pessoa física e MEI
-                       "maiores": [[o, round(v), f, r] for v, o, f, r in maiores],
+                       "maiores": [[texto(r), round(v), f, raiz] for v, r, f, raiz in maiores],
                        "empresas": [[e[0].most_common(1)[0][0], round(e[1]), e[2], k[:8]] for k, e in empresas],
                        "pessoas": round(m["pessoas"]), "fora": [m["fora"][0], round(m["fora"][1])]}
         if m["fora"][0]:
             saida[ibge]["foraPor"] = dict(sorted(m["foraPor"].items()))
-            saida[ibge]["foraMaiores"] = [[o, round(v), lic and round(lic), p, x]
-                                          for v, o, lic, p, x in sorted(m["foraLista"], key=lambda x: -x[0])[:3]]
+            saida[ibge]["foraMaiores"] = [[texto(r), round(v), lic and round(lic), p, x]
+                                          for v, r, lic, p, x in sorted(m["foraLista"], key=lambda x: -x[0])[:3]]
     return {"fonte": FONTE, "ano": ano, "tipos": TIPOS,
             "mun": {k: v for k, v in sorted(saida.items()) if len(k) == 7},
             "uf": {k: v for k, v in sorted(saida.items()) if len(k) == 2}}

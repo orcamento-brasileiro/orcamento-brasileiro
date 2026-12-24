@@ -79,11 +79,12 @@ const soEntidades = !saude && privadas.every((l) => l.i === G.entidades);
 const rotuloPrivado = soEntidades ? "entidades privadas" : "entidades e empresas privadas";
 const valorFolha = d ? d.valores[G.folha] : 0;
 const valorPrivado = privadas.reduce((s, l) => s + l.valor, 0);
+const RESTO = saude ? "Remédios, material, serviços" : "Merenda, material e obras";
 const tres = d
   ? [
       { rotulo: soEntidades ? "Entidades" : "Entidades e empresas", valor: valorPrivado, cor: "var(--verde)" },
       { rotulo: "Servidores", valor: valorFolha, cor: "#c3bba7" },
-      { rotulo: saude ? "Remédios, material, serviços" : "Merenda, material e obras", valor: d.total - valorPrivado - valorFolha, cor: "#ddd5c3" },
+      { rotulo: RESTO, valor: d.total - valorPrivado - valorFolha, cor: "#ddd5c3" },
     ].map((x) => ({ ...x, parte: x.valor / d.total })).filter((x) => x.valor > 0)
   : [];
 ---
@@ -98,8 +99,9 @@ const tres = d
         <><strong>nada foi para entidades ou empresas privadas</strong>: o atendimento é feito pela própria prefeitura ou por outros governos.</>
       )}
       {d.privadoParecidas !== null && faixa && (
-        d.privadoParecidas < 0.005
+        d.privadoParecidas === 0
           ? <> Na maioria das cidades parecidas, nada vai para entidades ou empresas privadas.</>
+          : d.privadoParecidas < 0.005 ? <> Em metade das cidades parecidas, vai menos de R$ 1 para entidades e empresas.</>
           : <> Nas cidades parecidas, a metade fica abaixo de {de100(d.privadoParecidas)}.</>
       )}
     </p>
@@ -145,7 +147,7 @@ const tres = d
     <p class="menor">
       Em {d.ano}, {quem} gastou {moedaExtenso(d.total)} com {area}. De cada R$ 100:{" "}
       {linhas.map((l) => `${/^Santas/.test(l.rotulo) ? l.rotulo : l.rotulo.charAt(0).toLowerCase() + l.rotulo.slice(1)} (${l.explica}), ${de100(l.parte)}`).join("; ")}.
-      {" "}Na barra, "{tres[2]?.rotulo}" junta tudo o que não é entidade, empresa nem salário de servidor.
+      {tres.some((x) => x.rotulo === RESTO) && <> Na barra, "{RESTO}" junta tudo o que não é entidade, empresa nem salário de servidor.</>}
       {d.privadoParecidas !== null && faixa && <> As cidades parecidas são as {faixaFrase}; "Parecidas" é a mediana delas.</>}
     </p>
     {quemRecebeu && (
@@ -161,7 +163,7 @@ const tres = d
     </p>
     <p class="fonte">
       Fonte: {d.fonte}, {d.ano}. Conta a despesa liquidada (o serviço foi entregue) da prefeitura e dos fundos dela, pela
-      forma como cada gasto foi lançado. O dinheiro que o governo do estado paga direto aos hospitais não entra aqui.
+      forma como cada gasto foi lançado.{saude && " O dinheiro que o governo do estado paga direto aos hospitais não entra aqui."}
     </p>
   </section>
 )}
@@ -183,8 +185,9 @@ const tres = d
           <> Nada foi repassado a entidades ou empresas privadas: o atendimento é feito pela própria prefeitura ou por outros governos.</>
         )}
         {d.privadoParecidas !== null && faixa && (
-          d.privadoParecidas < 0.005
+          d.privadoParecidas === 0
             ? <> Na maioria das cidades {faixaFrase}, nada vai para entidades ou empresas privadas.</>
+            : d.privadoParecidas < 0.005 ? <> Em metade das cidades {faixaFrase}, vai menos de R$ 1 para entidades e empresas.</>
             : <> Nas cidades {faixaFrase}, a metade fica abaixo de {de100(d.privadoParecidas)}.</>
         )}
       </p>
@@ -243,7 +246,7 @@ const tres = d
       )}
       <p class="fonte">
         Fonte: {d.fonte}, {d.ano}. Conta a despesa liquidada (o serviço foi entregue) da prefeitura e dos fundos dela, pela
-        forma como cada gasto foi lançado. O dinheiro que o governo do estado paga direto aos hospitais não entra aqui.
+        forma como cada gasto foi lançado.{saude && " O dinheiro que o governo do estado paga direto aos hospitais não entra aqui."}
       </p>
     </div>
   </section>

@@ -4,7 +4,7 @@
  * (ver lib/gasto-federal.ts e docs/levantamento-gasto-federal-direto.md).
  */
 import Resposta from "../Resposta.astro";
-import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
+import { emCidade, moedaCompleta, moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
 import { porPessoa, type Cidade } from "../../lib/cidades";
 import { gastoFederalEm } from "../../lib/gasto-federal";
@@ -17,7 +17,7 @@ interface Props {
 const { cidade, cartao = false } = Astro.props;
 const g = await gastoFederalEm(cidade);
 const ehDF = cidade.ibge === 53;
-const onde = ehDF ? "no Distrito Federal" : `em ${cidade.nome}`;
+const onde = ehDF ? "no Distrito Federal" : emCidade(cidade.nome);
 const gastoDaPrefeitura = g && cidade.ano === g.ano ? cidade.total?.[0] ?? 0 : 0;
 const b = g?.brasil;
 // Brasília mais as folhas centrais sem cidade no cadastro: o que fica na sede.

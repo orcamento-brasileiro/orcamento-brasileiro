@@ -8,6 +8,8 @@
  * Só aparece com PUBLIC_SEGUIR=1 no build (a variável SEGUIR_LIGADO do repositório), para o botão
  * não ir ao ar antes do banco e do e-mail estarem prontos.
  */
+import { deCidade } from "../lib/formato";
+
 interface Alvo { alvo: string; nome: string; papel: string; marcado: boolean }
 interface Props {
   /** "Joinville", "o Distrito Federal": vai no botão ("Seguir Joinville"). */
@@ -16,7 +18,7 @@ interface Props {
   deNome?: string;
   alvos: Alvo[];
 }
-const { nome, deNome = `de ${nome}`, alvos } = Astro.props;
+const { nome, deNome = deCidade(nome), alvos } = Astro.props;
 const ligado = import.meta.env.PUBLIC_SEGUIR === "1";
 ---
 

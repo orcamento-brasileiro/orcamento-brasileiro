@@ -25,12 +25,15 @@ const pct = (v: number) => `${nf0.format(v * 100)}%`;
 const boa = (n: string | null) => !!n && (n[0] === "A" || n[0] === "B");
 const classe = (n: string | null) => (n ? `n${n[0].toLowerCase()}` : "nsem");
 
+// Valores impossíveis vêm de conta entregue errada: dívida de mais de 5 anos de receita; gasto do dia a dia de menos de
+// metade ou de mais do triplo da receita (nas prefeituras, o comum é perto de 90%).
+const semSentido = "o número das contas entregues não faz sentido";
 const linhas: { titulo: string; texto: string; p: Parcial }[] = c
   ? [
       { titulo: "Endividamento", p: c.endividamento,
-        texto: c.endividamento.valor === null ? "sem dado" : `a dívida, sem descontar o caixa, é ${pct(c.endividamento.valor)} da receita corrente líquida` },
+        texto: c.endividamento.valor === null ? "sem dado" : c.endividamento.valor > 5 ? semSentido : `a dívida, sem descontar o caixa, é ${pct(c.endividamento.valor)} da receita corrente líquida` },
       { titulo: "Poupança", p: c.poupanca,
-        texto: c.poupanca.valor === null ? "sem dado" : `o gasto do dia a dia consome ${pct(c.poupanca.valor)} da receita do dia a dia` },
+        texto: c.poupanca.valor === null ? "sem dado" : c.poupanca.valor < 0.5 || c.poupanca.valor > 3 ? semSentido : `o gasto do dia a dia consome ${pct(c.poupanca.valor)} da receita do dia a dia` },
       { titulo: "Liquidez", p: c.liquidez,
         texto: c.liquidez.valor === null ? "sem dado"
           : c.liquidez.valor < 0 ? "faltava caixa para pagar as contas de curto prazo"
@@ -68,7 +71,7 @@ const entre = grupo ? (esfera === "uf" ? "os estados" : `as cidades ${grupo.repl
     <p class="menor">
       A nota, chamada <Termo id="capag" /> (capacidade de pagamento), junta três avaliações das contas, cada uma de A a C, e vai de A a D.
       Com nota A ou B, {esfera === "uf" ? "o governo" : "a prefeitura"} pode pegar empréstimo com a União como garantidora; com C ou D, não.
-      {linhas.length > 0 && <> As três avaliações de {quem}, na versão de {c.quando}: {linhas.map((l, k) => `${l.titulo.toLowerCase()} ${l.p.nota ?? "sem nota"} (${l.texto})${k < linhas.length - 1 ? "; " : "."}`).join("")}</>}
+      {linhas.length > 0 && <> As três avaliações {quem.replace(/^a /, "da ").replace(/^o /, "do ")}, na versão de {c.quando}: {linhas.map((l, k) => `${l.titulo.toLowerCase()} ${l.p.nota ?? "sem nota"} (${l.texto})${k < linhas.length - 1 ? "; " : "."}`).join("")}</>}
       {c.boas !== null && entre && <> A conta do quadro: entre {entre}, quantas têm nota A ou B.</>}
     </p>
     <p class="fonte">Fonte: {c.fonte}, versão de {c.quando}. O Tesouro avisa que o resultado é uma prévia e não vincula a decisão sobre cada empréstimo.</p>

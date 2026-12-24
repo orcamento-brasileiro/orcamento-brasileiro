@@ -14,7 +14,7 @@ const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 const deCem = (a) => (a.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(a.n));
 /** A área por onde a pessoa entrou, para o pedaço certo crescer e encolher. */
 let entrou = "";
-const faixa = (a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), nome: a.nome, sub: cheia && (a.n >= 14 || a.id === "outras") ? a.sub : "", valor: deCem(a), icone: desenhoDaArea(a.cod), href: `#/${a.id === "outras" ? "outras" : `area/${a.id}`}`, classe: `area cor-${a.cod} ${PORTE(a.n)}${/\S{14}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}` });
+const faixa = (a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), nome: a.nome, sub: cheia && (a.n >= 14 || a.id === "outras") ? a.sub : "", valor: deCem(a), icone: desenhoDaArea(a.cod), href: `#/${a.id === "outras" ? "outras" : `area/${a.id}`}`, classe: `area cor-${a.cod} ${PORTE(a.n)}${/\S{13}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}` });
 
 function telaPilha(d, c) {
   const vai = !entrou || d.areas.some((a) => a.id === entrou) ? entrou : "outras";

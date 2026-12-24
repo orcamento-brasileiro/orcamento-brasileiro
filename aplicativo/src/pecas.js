@@ -51,7 +51,7 @@ const PECAS = {
       ${b.nota ? `<p class="nota">${r(b.nota)}</p>` : ""}</section>`;
   },
   lista: (b, r, onde, k) => `<ul class="lista">${medidas(b.l).slice(0, b.l.length > CABEM ? VISTAS : CABEM).map((l) => linhaDaLista(l, r)).join("")}</ul>${b.l.length > CABEM && !b.resto ? `<a class="contorno" href="${onde}/lista/${k}">Ver tudo: ${milhar(b.l.length)}</a>` : ""}`,
-  resto: (b) => `<a class="contorno" href="#/emendas/empresas">Ver todas as empresas</a>`,
+  resto: (b) => `<a class="contorno" href="#/emendas/empresas">${/^E mais \S+ empresas?\.$/.test(b.x) ? x(b.x.replace(/^E mais (.*)\.$/, "Ver mais $1")) : "Ver todas as empresas"}</a>`,
   repasses: (b) => `<ul class="repasses">${b.l.slice(0, 3).map(cartaoDoRepasse).join("")}</ul>${b.l.length >= 3 ? `<a class="contorno" href="#/emendas/${b.quais}">${b.quais === "com" ? "Ver todos com nota ou contrato" : "Ver todos sem nota"}</a>` : ""}`,
   pontos: (b, r) => `<ul class="pontos">${b.l.map((t) => `<li>${r(t)}</li>`).join("")}</ul>`,
   numeros: (b, r) => `<dl class="numeros">${b.l.map((l) => `<div><dt>${r(l.n)}</dt><dd><b>${x(l.v)}</b>${l.s ? `<small>${r(l.s)}</small>` : ""}</dd></div>`).join("")}</dl>`,

@@ -42,6 +42,7 @@ svg { flex: none; }
 /* ---- os botões ---- */
 .botao { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 20px; border: 0; border-radius: 14px; background: var(--tinta); color: #fff; font-size: 19px; line-height: 1.2; font-weight: 600; text-decoration: none; text-align: center; }
 .botao:active { background: #45423c; }
+.texto + .botao, .linha + .botao { margin-top: 20px; }
 .contorno { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin: 14px 0 6px; padding: 6px 16px; border: 1.5px solid var(--borda); border-radius: 14px; background: #fff; font-size: 18px; line-height: 1.2; font-weight: 600; text-decoration: none; text-align: center; }
 .contorno:active, .acao:active { background: var(--suave); }
 .contorno[hidden] { display: none; }
@@ -126,7 +127,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .chave { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--risco); }
 h1 + .chave { margin-top: 12px; }
 .chave span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.chave b { font-size: 20px; line-height: 1.2; }
+.chave b { font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
 .chave input { appearance: none; flex: none; width: 60px; height: 34px; margin: 4px 0; border-radius: 17px; background: #8a8375; position: relative; transition: background .15s; }
 .chave input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .chave input:checked { background: var(--tinta); }
@@ -137,7 +138,7 @@ h1 + .chave { margin-top: 12px; }
 .alto { position: sticky; top: 0; z-index: 2; background: #fff; }
 .linha-do-alto { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 8px 0 10px; }
 .voltar { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 48px; padding: 2px 10px 2px 0; border: 0; background: none; font-size: 18px; line-height: 1.12; font-weight: 600; text-align: left; }
-.voltar span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.voltar span { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .acoes { flex: none; display: flex; }
 .acao { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; }
 .acao svg { width: 25px; height: 25px; }
@@ -228,7 +229,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 /* a resposta: o número na frente, a frase ao lado */
 .grande { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
 .titulo + .grande, h1 + .grande { margin-top: 12px; }
-.num { flex: none; font-size: 42px; line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
+.num { flex: none; max-width: 100%; font-size: 42px; line-height: 1.08; font-weight: 700; letter-spacing: -.02em; }
 .num.m { font-size: 36px; } .num.p { font-size: 32px; }
 .ao-lado { flex: 1 1 9.2em; min-width: 0; font-size: 19px; line-height: 1.2; font-weight: 500; overflow-wrap: break-word; }
 .comprida .ao-lado { flex-basis: 100%; }
@@ -250,7 +251,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .corpo-da-resposta { flex: 1; display: flex; flex-direction: column; }
 .corpo-da-resposta > .coluna { flex: 0 0 auto; min-height: 330px; margin: 10px calc(-1 * var(--lado)) 0; }
 :is(.dentro, .corpo-da-resposta, .miolo) > h3 { margin-top: 26px; }
-.figura { flex: 1; display: grid; place-items: center; padding: 16px 0 6px; }
+.figura { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 0 6px; }
 
 /* as pilhas de moedas e de notas */
 .montes { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 148px)); grid-template-rows: minmax(0, 1fr) auto; justify-content: center; gap: 0 26px; min-height: 230px; padding-top: 16px; }
@@ -499,7 +500,7 @@ a.fora { align-self: flex-start; }
 .do-cartao h3 { margin: 16px 0 6px; font-size: 19px; }
 .do-cartao .pontos { margin: 0 0 12px; font-size: 17px; color: inherit; }
 .do-cartao .fonte { color: var(--cinza); font-size: 16px; }
-.cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; }
+.cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; box-shadow: 0 9px 0 9px #fff; }   /* o branco em volta esconde o texto que passa por baixo */
 
 /* estreita, ou com letra grande: tudo um pouco menor, para nenhuma palavra quebrar no meio */
 @container (max-width: 21em) {
@@ -509,6 +510,7 @@ a.fora { align-self: flex-start; }
   .corpo { gap: 10px; }
   .num { font-size: 38px; } .num.m { font-size: 32px; } .num.p { font-size: 28px; }
   .blocos li { padding: 11px; } .blocos b { font-size: 23px; }
+  .entrou-e-saiu b { font-size: 23px; }
   .grade { column-gap: 12px; } .grade b { font-size: 18px; } .grade .desenho { width: 32px; height: 32px; }
 }
 @container (max-width: 18.5em) {
@@ -522,10 +524,16 @@ a.fora { align-self: flex-start; }
   .lista p, .repasse > p, .miudas p, .barra p { flex-wrap: wrap; gap: 0 12px; }
   .montes { gap: 0 14px; }
   .caixa { width: 88px; } .nivel span { left: 100px; }
+  .fila:has(button:nth-child(7)) small { display: none; }   /* o valor continua no alto, um de cada vez */
 }
 @container (max-width: 16.5em) {
-  .area .desenho { display: none !important; }
-  .pedaco.comprido .nome { font-size: 16px !important; }
+  .voltar { font-size: 15.5px; } .acao { width: 42px; }
+  .cab h2, .titulo h1, .titulo h1.comprido { font-size: 21px; } .cab .desenho, .titulo .desenho { width: 28px; height: 28px; }
+  h1, h2, .voltar span, .chave b, .perguntas b { hyphens: auto; } .perguntas b { font-size: 16.5px; }
+  .area .desenho, .pedaco .seta { display: none !important; }
+  .corpo { gap: 6px; }
+  .pedaco.g > .corpo > b, .pedaco.m > .corpo > b, .corpo > b { font-size: 22px; }
+  .pedaco.g .nome, .pedaco.m .nome, .corpo .nome { font-size: 16px; } .pedaco.comprido .nome { font-size: 15.5px !important; }
   .grade { grid-template-columns: minmax(0, 1fr); }
   .blocos { grid-template-columns: minmax(0, 1fr); } .blocos li { flex: none; }
   .entrou-e-saiu, .portal dd { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }

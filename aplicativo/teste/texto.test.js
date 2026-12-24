@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { caminho } from "../src/dados.js";
-import { buscador, curta, deCidade, emCidade, moeda, paraBusca, primeiraFrase, procurar, rico, visivel } from "../src/texto.js";
+import { buscador, curta, deCidade, emCidade, moeda, numeroEFrase, paraBusca, primeiraFrase, procurar, rico, visivel } from "../src/texto.js";
 
 const cidades = JSON.parse(readFileSync(new URL("../src/cidades.json", import.meta.url)));
 
@@ -68,4 +68,13 @@ test("a busca lê o que a pessoa lê, e não os nomes dos campos", () => {
 test("o nome da cidade com artigo e o dinheiro como o site escreve", () => {
   assert.equal(`${deCidade("Rio de Janeiro")} ${emCidade("Uberlândia")}`, "do Rio de Janeiro em Uberlândia");
   assert.deepEqual([67093000, 1055419922, 5125, 80].map(moeda), ["R$\u00a067,1\u00a0mi", "R$\u00a01,1\u00a0bi", "R$\u00a05\u00a0mil", "R$\u00a080"]);
+});
+
+test("o número da frase vira o número grande, com o resto ao lado", () => {
+  const e = "\u00a0", com = (f) => numeroEFrase(f);
+  assert.deepEqual(com(`A prefeitura gasta R$${e}398 a mais por morador no ano com a saúde do que as cidades parecidas.`), [`R$${e}398 a mais`, "por morador no ano do que nas cidades parecidas"]);
+  assert.deepEqual(com("De cada 100 bebês, 82 estão com as vacinas em dia."), ["82", "de cada 100 bebês estão com as vacinas em dia"]);
+  assert.deepEqual(com(`Em 2025, a cidade recebeu <b>R$${e}67,1${e}milhões</b>.`), [`R$${e}67,1${e}milhões`, "foi o que a cidade recebeu em 2025"]);   // o ponto do fim não entra no número
+  assert.equal(com("A prefeitura não declarou quanto recebeu."), null);
+  assert.equal(com(undefined), null);
 });

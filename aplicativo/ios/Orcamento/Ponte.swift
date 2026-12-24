@@ -86,6 +86,7 @@ final class Lugar: NSObject, CLLocationManagerDelegate {
             switch estado {
             case .notDetermined: gerente?.requestWhenInUseAuthorization()
             case .authorizedWhenInUse, .authorizedAlways:
+                guard relogio == nil else { return }   // o iPhone pode avisar duas vezes que a pessoa deixou
                 gerente?.requestLocation()
                 relogio = Task { try? await Task.sleep(nanoseconds: 12_000_000_000); if !Task.isCancelled { responder([:]) } }
             default: responder(["negado": true])

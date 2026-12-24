@@ -16,12 +16,15 @@ import com.getcapacitor.BridgeActivity;
 
 /**
  * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamentobrasileiro.com.br na hora: o que muda no site muda aqui.
- * Só a escolha da cidade, os avisos e a tela sem internet são do aplicativo (src/main.js), porque têm de funcionar sem rede.
+ * Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (src/main.js), porque têm de funcionar sem rede.
  */
 public class MainActivity extends BridgeActivity {
 
     private WebView pagina;
     private Paginas paginas;
+    /** Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. */
+    private boolean comecando;
+    private boolean teclado;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,14 +60,18 @@ public class MainActivity extends BridgeActivity {
 
     /** A página fica entre a barra do aparelho e a do aplicativo. Com o teclado aberto, a barra some e a página encolhe. */
     private void margens() {
-        View barra = findViewById(R.id.barra);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.raiz), (v, w) -> {
             Insets sistema = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            int teclado = w.getInsets(WindowInsetsCompat.Type.ime()).bottom;
-            barra.setVisibility(teclado > 0 ? View.GONE : View.VISIBLE);
-            v.setPadding(sistema.left, sistema.top, sistema.right, Math.max(sistema.bottom, teclado));
+            int altura = w.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            teclado = altura > 0;
+            mostrarBarra();
+            v.setPadding(sistema.left, sistema.top, sistema.right, Math.max(sistema.bottom, altura));
             return WindowInsetsCompat.CONSUMED;
         });
+    }
+
+    private void mostrarBarra() {
+        findViewById(R.id.barra).setVisibility(teclado || comecando ? View.GONE : View.VISIBLE);
     }
 
     /** false enquanto o Capacitor ainda monta a tela, dentro de super.onCreate. */
@@ -76,17 +83,22 @@ public class MainActivity extends BridgeActivity {
         paginas.abrir(pagina, url);
     }
 
-    /** A última página do site antes desta. As telas do aplicativo são puladas: a de abertura mandaria de novo para o site. */
+    /** Quantas páginas voltar: de uma página do site, para a anterior ou para "Para você"; de uma escolha, para a tela de antes. */
     private int passosParaTras() {
         WebBackForwardList lista = pagina.copyBackForwardList();
         int aqui = lista.getCurrentIndex();
-        for (int i = aqui - 1; i >= 0; i--) if (Site.eDoSite(Uri.parse(lista.getItemAtIndex(i).getUrl()))) return i - aqui;
-        // Ainda escolhendo os avisos pela primeira vez: volta para a escolha da cidade.
-        return aqui > 0 && Site.local("avisos").equals(pagina.getUrl()) ? -1 : 0;
+        String url = pagina.getUrl();
+        if (Site.eTela(url, "inicio") || Site.eTela(url, "boas-vindas")) return 0;   // o começo: voltar sai do aplicativo
+        for (String tela : new String[] { "cidade", "assuntos", "avisos" }) if (Site.eTela(url, tela)) return aqui > 0 ? -1 : 0;
+        for (int i = aqui - 1; i >= 0; i--) {
+            String antes = lista.getItemAtIndex(i).getUrl();
+            if (Site.eDoSite(Uri.parse(antes)) || Site.eTela(antes, "inicio")) return i - aqui;
+        }
+        return 0;
     }
 
     private void barra() {
-        findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.INICIO));
+        findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.local("inicio")));
         findViewById(R.id.aba_cidade).setOnClickListener(v -> {
             String cidade = Site.cidade(this);
             abrir(cidade == null ? Site.local("cidade") : cidade);
@@ -107,7 +119,9 @@ public class MainActivity extends BridgeActivity {
     private void marcarAba(String url) {
         String cidade = Site.cidade(this);
         String limpa = url.replaceFirst("[?#].*$", "").replaceFirst("/$", "");
-        findViewById(R.id.aba_inicio).setSelected(limpa.equals(Site.INICIO.replaceFirst("/$", "")));
+        comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
+        mostrarBarra();
+        findViewById(R.id.aba_inicio).setSelected(Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
         findViewById(R.id.aba_cidade).setSelected(url.startsWith(Site.local("cidade")) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
         findViewById(R.id.aba_avisos).setSelected(url.startsWith(Site.local("avisos")));
     }

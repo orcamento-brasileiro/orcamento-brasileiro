@@ -31,6 +31,11 @@ export async function cidadeDaBarra(caminho) {
   await Avisos?.cidade({ caminho });
 }
 
+/** true quando o aplicativo foi aberto pelo toque num aviso. */
+export async function abertoPorAviso() {
+  return Avisos ? (await Avisos.aberto()).aviso : false;
+}
+
 /** Sai para o site: a página que não abriu, a que um aviso pediu, a da cidade ou o início. */
 export async function abrirSite({ deNovo = false } = {}) {
   if (Avisos) await Avisos.site({ deNovo });

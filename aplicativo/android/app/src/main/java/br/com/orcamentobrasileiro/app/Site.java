@@ -6,7 +6,7 @@ import android.net.Uri;
 /** Os endereços: o site, a página da cidade escolhida e as telas do próprio aplicativo. */
 final class Site {
 
-    static final String ORIGEM = "https://orcamentobrasileiro.com.br";
+    static final String ORIGEM = BuildConfig.SITE;
     static final String INICIO = ORIGEM + "/";
     private static final String LOCAL = "https://localhost/#/";
 
@@ -16,8 +16,14 @@ final class Site {
         return LOCAL + tela;
     }
 
+    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez. */
+    static boolean eTela(String url, String tela) {
+        return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?"));
+    }
+
     static boolean eDoSite(Uri u) {
-        return "https".equals(u.getScheme()) && ("orcamentobrasileiro.com.br".equals(u.getHost()) || "www.orcamentobrasileiro.com.br".equals(u.getHost()));
+        String de = u.getScheme() + "://" + u.getAuthority();
+        return ORIGEM.equals(de) || "https://www.orcamentobrasileiro.com.br".equals(de);
     }
 
     /** A página da cidade escolhida, ou null. */

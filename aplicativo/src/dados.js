@@ -13,6 +13,9 @@ export const guardarCidade = (c) => gravar("cidade", c);
 /** Que avisos a pessoa quer e se já passou por essa tela. */
 export const escolhas = () => ({ emendas: true, contas: true, passou: false, ...ler("avisos") });
 export const guardarEscolhas = (e) => gravar("avisos", e);
+/** O que a pessoa quer ver em "Para você": os assuntos (nenhum = os mais comuns) e de quem (cidade, estado, uniao). */
+export const gosta = () => ({ assuntos: [], lugares: ["cidade", "estado", "uniao"], ...ler("gosta") });
+export const guardarGosto = (g) => gravar("gosta", g);
 /** Quem preferiu começar pelo Brasil inteiro não vê a pergunta da cidade de novo. */
 export const pulou = () => ler("pulou") === true;
 export const pular = () => gravar("pulou", true);

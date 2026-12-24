@@ -12,8 +12,8 @@ android {
     defaultConfig {
         applicationId "br.com.orcamentobrasileiro.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
-        versionName "0.2"
+        versionCode 3
+        versionName "0.3"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -24,7 +24,12 @@ android {
         buildConfig = true
     }
     buildTypes {
+        debug {
+            // Só na versão de teste: -Psite=http://localhost:4321 abre o site do computador (com adb reverse).
+            buildConfigField 'String', 'SITE', "\"${project.findProperty('site') ?: 'https://orcamentobrasileiro.com.br'}\""
+        }
         release {
+            buildConfigField 'String', 'SITE', '"https://orcamentobrasileiro.com.br"'
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

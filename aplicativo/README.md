@@ -4,9 +4,10 @@ O site inteiro dentro de um aplicativo, com a cidade da pessoa a um toque e um a
 
 - **As páginas** são as do próprio site, abertas na hora em `orcamentobrasileiro.com.br` (`Paginas.java`): o que muda no site muda aqui, sem versão nova do aplicativo. Link para fora abre no navegador.
 - **A barra de baixo** (Início, Cidade, Menu, Avisos, Enviar) é do aplicativo (`MainActivity.java`). "Menu" abre o ☰ do próprio site.
-- **As telas do aplicativo** (`src/`) são só três: escolher a cidade, escolher os avisos e "não deu para abrir". São páginas simples, sem framework, dentro do [Capacitor](https://capacitorjs.com), e funcionam sem internet. O resto precisa de internet.
+- **As telas do aplicativo** (`src/`): as boas-vindas (três perguntas: a cidade, os assuntos e os avisos), "Para você" e "não deu para abrir". São páginas simples, sem framework, dentro do [Capacitor](https://capacitorjs.com), e funcionam sem internet. O resto precisa de internet.
+- **"Para você"** é o começo do aplicativo: botões que levam direto ao assunto na página da cidade, do estado e do governo federal (`src/assuntos.js` diz onde cada um está no site). As escolhas ficam só no aparelho (`src/dados.js`), sem conta. Quem não escolheu nada vê os assuntos mais comuns.
 - **Planilha e PDF** (`Planilhas.java`): o Android não salva sozinho um arquivo feito na página. O site entrega o arquivo, que vai para Downloads, ou a folha, que vai para a impressão. É só isso que o site pode pedir ao aparelho; nada do Capacitor fica ao alcance dele.
-- **O aviso** é feito pelo próprio aparelho: uma vez por dia ele baixa o arquivo da cidade e compara com o que já foi visto (`Conferir.java`, `Novidade.java`). Não há conta nem cadastro, e nenhum servidor nosso guarda quem usa ou que cidade escolheu. No máximo um aviso por semana. Tocar nele abre a página da cidade.
+- **O aviso** é feito pelo próprio aparelho: uma vez por dia ele baixa o arquivo da cidade e compara com o que já foi visto (`Conferir.java`, `Novidade.java`). Não há conta nem cadastro, e nenhum servidor nosso guarda quem usa ou que cidade escolheu. No máximo um aviso por semana. Por enquanto só há aviso da cidade; os do estado e do governo federal ainda não existem, e a tela diz isso. Tocar nele abre a página da cidade.
 - **Os dados do aviso** são um arquivo pequeno por cidade, feito por `uv run aplicativo` ([aplicativo.py](../pipeline/src/orcamento_pipeline/aplicativo.py)), em `explorador/aplicativo/v1/<código IBGE>.json` no bucket.
 
 O site reconhece o aplicativo pelo fim do user agent: `OrcamentoApp/<versão>`.
@@ -42,6 +43,8 @@ npm run android
 ```
 
 O arquivo fica em `android/app/build/outputs/apk/debug/`.
+
+Para ver no aparelho o site que está no computador, monte com `VITE_SITE=http://localhost:4321 npm run android` e `./android/gradlew -p android -Psite=http://localhost:4321 assembleDebug`, e rode `adb reverse tcp:4321 tcp:4321`.
 
 Para testar os avisos no aparelho com os dados do computador, rode `uv run aplicativo`, monte com `VITE_DADOS=http://localhost:4377 npm run android`, deixe `python3 -m http.server 4377 --directory data/publico/aplicativo/v1` ligado e rode `adb reverse tcp:4377 tcp:4377`. Só a versão de teste aceita esse endereço.
 

@@ -68,6 +68,13 @@ public class AvisosPlugin extends Plugin {
         call.resolve();
     }
 
+    /** O aplicativo foi aberto pelo toque num aviso? Então a primeira tela é a página de que ele fala. */
+    @PluginMethod
+    public void aberto(PluginCall call) {
+        Intent intent = getActivity().getIntent();
+        call.resolve(new JSObject().put("aviso", intent != null && intent.hasExtra(Notificacao.ROTA)));
+    }
+
     /** Sai das telas do aplicativo para o site: a página que o aviso pediu, a que não abriu, a da cidade ou o início. */
     @PluginMethod
     public void site(PluginCall call) {

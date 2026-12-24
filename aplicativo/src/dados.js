@@ -3,6 +3,8 @@ import { simples } from "./texto.js";
 
 /** Os arquivos que o aparelho confere uma vez por dia para avisar (pipeline/src/orcamento_pipeline/aplicativo.py). */
 export const BASE = import.meta.env?.VITE_DADOS || "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/explorador/aplicativo/v1";
+/** As bandeiras das cidades, uma imagem pequena por código do IBGE. */
+export const BANDEIRAS = import.meta.env?.VITE_BANDEIRAS || `${BASE}/bandeiras`;
 
 const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem espaço: só não guarda */ } };

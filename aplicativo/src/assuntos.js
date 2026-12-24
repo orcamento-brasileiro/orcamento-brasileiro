@@ -28,7 +28,7 @@ export function paraVoce(cidade, gosta, estados, ano = new Date().getFullYear() 
       lugar: l,
       nome: l === "cidade" ? cidade.nome : l === "estado" ? estados[cidade.uf] : "Governo federal",
       endereco: base ? `${base}/` : "/explorer",
-      botoes: escolhidos.map((a) => { const [nome, onde] = a[2 + LUGARES.indexOf(l)]; return [nome, base ? `${base}/${onde}` : onde.replace("ANO", ano)]; }),
+      botoes: escolhidos.map((a) => { const [nome, onde] = a[2 + LUGARES.indexOf(l)]; return [nome, base ? `${base}/${onde}` : onde.replace("ANO", ano), a[0]]; }),
     };
   });
 }

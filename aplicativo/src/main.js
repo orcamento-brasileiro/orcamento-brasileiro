@@ -8,6 +8,7 @@ import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
 import { ASSUNTOS, paraVoce } from "./assuntos.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
+import { bandeira, CIDADEZINHA, desenho } from "./desenhos.js";
 import { escapar as x, procurar } from "./texto.js";
 
 const tela = document.getElementById("tela");
@@ -36,6 +37,7 @@ function telaBoasVindas() {
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="grande" tabindex="-1">Dinheiro público é de todos.</h1>
     <p class="linha maior">A gente mostra para onde ele vai: na sua cidade, no seu estado e no país.</p>
+    ${CIDADEZINHA}
     <div class="fim">
       <button type="button" class="botao" id="comecar">Começar</button>
     </div>
@@ -84,7 +86,7 @@ function telaAssuntos() {
   mostrar(`<main class="pagina">
     <h1 tabindex="-1">O que você quer ver?</h1>
     <p class="linha">Escolha quantos quiser. Eles aparecem primeiro quando você abrir o aplicativo.</p>
-    <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${g.assuntos.includes(cod) ? " checked" : ""}><span>${nome}</span></label>`).join("")}</div>
+    <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${g.assuntos.includes(cod) ? " checked" : ""}>${desenho(cod)}<span>${nome}</span></label>`).join("")}</div>
     ${lugares.length > 1 ? `<h2>De quem?</h2>
     <div role="group" aria-label="De quem">${lugares.map(([id, nome, sub]) => `<label class="chave"><span><b>${x(nome)}</b><small>${sub}</small></span><input type="checkbox" role="switch" name="lugar" value="${id}"${g.lugares.includes(id) ? " checked" : ""}></label>`).join("")}</div>` : ""}
     <div class="fim">
@@ -139,9 +141,9 @@ function telaInicio() {
   mostrar(`<main class="pagina">
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="so-leitor" tabindex="-1">Para você</h1>
-    ${partes.map((p) => `<section class="lugar">
-      <a class="nome" href="${SITE}${p.endereco}"><span><small>${QUEM[p.lugar]}</small><b>${x(p.nome)}</b></span>${DIREITA}</a>
-      <div class="botoes">${p.botoes.map(([nome, onde]) => `<a href="${SITE}${onde}">${nome}</a>`).join("")}</div>
+    ${partes.map((p) => `<section class="lugar ${p.lugar}">
+      <a class="nome" href="${SITE}${p.endereco}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b>${x(p.nome)}</b></span>${DIREITA}</a>
+      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${SITE}${onde}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
     </section>`).join("")}
     <ul class="mudar">
       <li><a href="#/assuntos">Mudar o que aparece aqui${DIREITA}</a></li>

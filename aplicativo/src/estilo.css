@@ -45,27 +45,49 @@ h1:focus-visible { outline: none; }   /* recebe o foco só para o leitor de tela
 
 /* os assuntos: duas colunas iguais, todos do mesmo tamanho */
 .assuntos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-.assuntos label { display: flex; align-items: center; gap: 7px; min-height: 60px; padding: 8px; border: 1.5px solid var(--tinta); background: #fff; font-size: 16px; line-height: 1.25; font-weight: 600; cursor: pointer; }
-.assuntos span { min-width: 0; overflow-wrap: anywhere; }
-.assuntos input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 1.5px solid var(--tinta); display: grid; place-items: center; }
-.assuntos label:has(:checked) { background: var(--verde); border-color: var(--verde); color: #fff; }
-.assuntos input:checked { border-color: #fff; }
-.assuntos input:checked::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.assuntos label { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 100px; padding: 10px; border: 1.5px solid var(--regra); background: #fff; font-size: 16px; line-height: 1.25; font-weight: 600; cursor: pointer; }
+.assuntos span { min-width: 0; overflow-wrap: break-word; }
+.assuntos .desenho { width: 44px; height: 44px; }
+.assuntos input { appearance: none; position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--texto-3); background: #fff; display: grid; place-items: center; }
+.assuntos label:has(:checked) { border-color: var(--verde); box-shadow: inset 0 0 0 1.5px var(--verde); background: #e4f1e7; }
+.assuntos input:checked { border-color: var(--verde); background: var(--verde); }
+.assuntos input:checked::after { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .assuntos label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .assuntos input:focus-visible { outline: none; }
 .pagina > h2 { margin: 28px 0 0; font-size: 24px; }
 
 /* "Para você" */
-.lugar { margin-top: 24px; }
-.lugar .nome { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--tinta); color: var(--tinta); text-decoration: none; }
-.lugar .nome span { min-width: 0; }
+.lugar { margin-top: 28px; }
+/* a bandeira e os desenhos ficam ao lado do nome; com letra grande em tela estreita, se uma palavra não couber, o nome desce inteiro */
+.lugar .nome { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-right: 30px; padding-bottom: 12px; border-bottom: 2px solid var(--tinta); color: var(--tinta); text-decoration: none; }
+.lugar .nome .texto { flex: 1 1 min-content; }
+.lugar .nome .seta { position: absolute; right: 0; top: 50%; margin-top: -17px; }
 .lugar .nome small { display: block; }
 .lugar .nome b { display: block; font: 700 28px/1.12 var(--serifa); letter-spacing: -.02em; overflow-wrap: break-word; }
-.lugar .nome svg { align-self: flex-end; margin-bottom: 5px; }
+.bandeira { flex: none; display: grid; place-items: center; width: 60px; height: 42px; }
+.bandeira img { display: block; max-width: 100%; max-height: 100%; box-shadow: 0 0 0 1px rgba(25, 25, 25, .22), 3px 3px 0 var(--papel-escuro); }
+.bandeira svg { width: 100%; height: 100%; }
+.lugar.cidade .bandeira { width: 84px; height: 60px; }
+.lugar.cidade .nome b { font-size: clamp(27px, 8.6vw, 32px); }
 .botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.botoes a { display: flex; align-items: center; min-height: 54px; padding: 8px 12px; background: var(--papel-escuro); color: var(--tinta); font-size: 16px; line-height: 1.25; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.desenho { flex: none; }
+.botoes a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 60px; padding: 8px 10px; background: #fff; border: 1px solid var(--regra); color: var(--tinta); font-size: 16px; line-height: 1.25; font-weight: 600; text-decoration: none; overflow-wrap: break-word; }
+.botoes a span { flex: 1 1 min-content; max-width: 100%; }
 .botoes a:active { background: var(--marca-texto); }
+/* a cidade é o principal: botões maiores, com o desenho em cima */
+.cidade .botoes { grid-auto-rows: 1fr; }
+.cidade .botoes a { flex-flow: column nowrap; align-items: flex-start; justify-content: space-between; min-height: 108px; padding: 12px; font-size: 17px; }
+.cidade .botoes .desenho { width: 44px; height: 44px; }
+.cidade .botoes a span { flex: none; }
+.cidadezinha { display: block; flex: none; width: 100%; height: auto; margin-top: auto; padding-top: 24px; }
+.cidadezinha + .fim { margin-top: 0; }
 .botoes a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* estreita, ou com letra grande: o desenho em cima do nome em todos, para não misturar os dois jeitos na mesma linha */
+.lugar { container-type: inline-size; }
+@container (max-width: 19em) {
+  .botoes a, .cidade .botoes a { flex-flow: column nowrap; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 16px; }
+  .botoes a span { flex: none; }
+}
 .mudar { margin-top: 32px; border-top: 1px solid var(--regra); }
 .mudar a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--regra); font-weight: 600; text-decoration: none; }
 

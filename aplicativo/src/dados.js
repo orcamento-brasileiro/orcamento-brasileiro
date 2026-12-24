@@ -3,6 +3,8 @@ import { simples } from "./texto.js";
 
 /** Os arquivos que o aparelho confere uma vez por dia para avisar (pipeline/src/orcamento_pipeline/aplicativo.py). */
 export const BASE = import.meta.env?.VITE_DADOS || "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/explorador/aplicativo/v1";
+/** O dinheiro da prefeitura de cada cidade, para a pilha de R$ 100 (scripts/dinheiro.mjs). */
+export const DINHEIRO = import.meta.env?.VITE_DINHEIRO || `${BASE}/dinheiro`;
 /** As bandeiras das cidades, uma imagem pequena por código do IBGE. */
 export const BANDEIRAS = import.meta.env?.VITE_BANDEIRAS || `${BASE}/bandeiras`;
 

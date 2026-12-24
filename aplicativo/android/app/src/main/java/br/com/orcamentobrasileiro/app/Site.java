@@ -16,9 +16,9 @@ final class Site {
         return LOCAL + tela;
     }
 
-    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez. */
+    /** Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("saude/quem"). */
     static boolean eTela(String url, String tela) {
-        return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?"));
+        return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?") || url.startsWith(local(tela) + "/"));
     }
 
     static boolean eDoSite(Uri u) {

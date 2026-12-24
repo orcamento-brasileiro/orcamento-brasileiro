@@ -6,6 +6,8 @@ O site inteiro dentro de um aplicativo, com a cidade da pessoa a um toque e um a
 - **A barra de baixo** (Início, Cidade, Menu, Avisos, Enviar) é do aplicativo (`MainActivity.java`). "Menu" abre o ☰ do próprio site.
 - **As telas do aplicativo** (`src/`): as boas-vindas, com a escolha da cidade e dos avisos, "Para você" e "não deu para abrir". São páginas simples, sem framework, dentro do [Capacitor](https://capacitorjs.com), e funcionam sem internet. O resto precisa de internet.
 - **"Para você"** é o começo do aplicativo: botões que levam direto ao assunto na página da cidade, do estado e do governo federal (`src/assuntos.js` diz onde cada um está no site). As escolhas ficam só no aparelho (`src/dados.js`), sem conta. Todo mundo começa com os assuntos mais comuns; quem quiser troca em "Mudar o que aparece aqui".
+- **"Entrar no dinheiro"** (`src/dinheiro.js`) é como o aplicativo mostra a cidade, em vez da página do site. A tela é uma pilha de R$ 100, cada faixa com a altura do que vale; tocar numa faixa entra nela, que se divide de novo sem trocar de conta. Depois vêm as mesmas perguntas, uma resposta por tela: é muito ou pouco, dá resultado, quem recebe, onde sou atendido. A pergunta sem dado naquela cidade some. Por enquanto só a **Saúde** abre assim: as outras áreas e as tabelas levam à página da cidade no site, e a cidade sem arquivo também.
+- **Os dados dela** são um arquivo por cidade, com as frases prontas, feito por `node scripts/dinheiro.mjs <pasta>` (40 segundos para o país todo). O script usa as próprias contas do site (`site/src/lib`, com os dados de `site/public/data`), então os números são os mesmos da página. **Ainda não estão no bucket**: até lá, o aplicativo não acha o arquivo e abre o site. Para ir ao ar falta enviar para `explorador/aplicativo/v1/dinheiro/`, refazer junto com o site e deixar o bucket responder ao endereço do aplicativo (`orcamento://app` e `https://localhost`), porque hoje ele só responde ao do site.
 - **Planilha e PDF** (`Planilhas.java`): o Android não salva sozinho um arquivo feito na página. O site entrega o arquivo, que vai para Downloads, ou a folha, que vai para a impressão. É só isso que o site pode pedir ao aparelho; nada do Capacitor fica ao alcance dele.
 - **O aviso** é feito pelo próprio aparelho: uma vez por dia ele baixa o arquivo da cidade e compara com o que já foi visto (`Conferir.java`, `Novidade.java`). Não há conta nem cadastro, e nenhum servidor nosso guarda quem usa ou que cidade escolheu. No máximo um aviso por semana. Por enquanto só há aviso da cidade; os do estado e do governo federal ainda não existem. Tocar nele abre a página da cidade.
 - **Os dados do aviso** são um arquivo pequeno por cidade, feito por `uv run aplicativo` ([aplicativo.py](../pipeline/src/orcamento_pipeline/aplicativo.py)), em `explorador/aplicativo/v1/<código IBGE>.json` no bucket.
@@ -28,6 +30,8 @@ npm install
 ```bash
 npm run dev
 ```
+
+Para ver "Entrar no dinheiro", faça os arquivos em `public/din` (fora do git) e rode com `VITE_DINHEIRO=./din`.
 
 No computador aparecem só as telas do aplicativo; o site dentro dele e a barra só existem no aparelho.
 

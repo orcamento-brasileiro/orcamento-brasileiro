@@ -121,7 +121,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
         mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
         let aba: Aba? = Site.eTela(url, "inicio") || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
-            : url.hasPrefix(Site.local("cidade")) || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
+            : ["cidade", "dinheiro", "saude"].contains { url.hasPrefix(Site.local($0)) } || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
             : url.hasPrefix(Site.local("avisos")) ? .avisos : nil
         barra.selectedItem = aba.map { barra.items![$0.rawValue] }
     }
@@ -132,7 +132,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         if aba == .menu || aba == .enviar { mudou(url?.absoluteString ?? "") }
         switch aba {
         case .inicio: abrir(Site.local("inicio"))
-        case .cidade: abrir(Site.cidade ?? Site.local("cidade"))
+        case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))   // sem o arquivo da cidade, essa tela passa direto para o site
         case .avisos: abrir(Site.local(Site.cidade == nil ? "cidade" : "avisos"))
         case .menu:   // o ☰ do próprio site: um item novo lá aparece aqui sozinho
             pagina.evaluateJavaScript("(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()") { [weak self] tem, _ in

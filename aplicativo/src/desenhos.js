@@ -21,6 +21,29 @@ export const desenho = (assunto) => {
   return `<svg class="desenho" width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><g fill="${COR[cor]}" transform="translate(2.5 2)">${forma}</g><g ${TRACO}>${forma}${resto}</g></svg>`;
 };
 
+// Os desenhos das áreas do gasto, dentro das faixas coloridas da pilha: a mancha é branca.
+const AREAS = {
+  10: ICONES.saude, 12: ICONES.educacao, 15: ICONES.obras,
+  17: ["", '<path d="M16 4c5 6.5 8.5 11 8.5 15a8.5 8.5 0 0 1-17 0C7.5 15 11 10.5 16 4z"/>', '<path d="M12 20a4 4 0 0 0 4 4"/>'],
+  "04": ["", '<path d="M5 13l11-7 11 7v13H5z"/>', '<path d="M3 13h26M10 13v13M16 13v13M22 13v13"/>'],
+  "09": ["", '<circle cx="14" cy="8" r="4"/><path d="M7 28v-8a7 7 0 0 1 14 0v8z"/>', '<path d="M26 28V18a2.5 2.5 0 0 0-5 0"/>'],
+  "08": ["", '<path d="M16 27S5 20 5 12.5A5.5 5.5 0 0 1 16 11a5.5 5.5 0 0 1 11 1.5C27 20 16 27 16 27z"/>', ""],
+  26: ["", '<rect x="6" y="5" width="20" height="19" rx="3"/>', '<path d="M6 15h20M10 24v3.5M22 24v3.5M10.5 19.5h.01M21.5 19.5h.01"/>'],
+  28: ["", '<path d="M7 4h18v24H7z"/>', '<path d="M11.5 10h9M11.5 15h9M11.5 20h5"/>'],
+  "06": ["", '<path d="M16 4l10 4v7c0 6-4 10.5-10 13C10 25.5 6 21 6 15V8z"/>', '<path d="M11.5 15.5l3.200 3.200 5.800-6"/>'],
+  outras: ["", '<circle cx="16" cy="16" r="11"/>', '<path d="M11 16h.01M16 16h.01M21 16h.01" stroke-width="3"/>'],
+};
+const branco = ([, forma, resto], classe = "desenho") => `<svg class="${classe}" width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><g fill="#fff" fill-opacity=".75" transform="translate(2.5 2)">${forma}</g><g ${TRACO}>${forma}${resto}</g></svg>`;
+export const desenhoDaArea = (cod) => branco(AREAS[cod] ?? AREAS["04"]);
+
+const LUGARES = {
+  posto: ICONES.saude,
+  urgencia: ["coral", '<path d="M8 27V13a8 8 0 0 1 16 0v14z"/>', '<path d="M4 27h24M16 1.5v1M4 8l1 .6M28 8l-1 .6M16 12.5v8M12 16.5h8"/>'],
+  hospital: ["coral", '<path d="M6 6h20v22H6z"/>', '<path d="M16 9.5v7M12.5 13h7M13 28v-6.5h6V28"/>'],
+  ambulancia: ["coral", '<path d="M3 9h16v15H3zM19 14h6l4 5v5H19z"/>', '<path d="M11 12.5v6M8 15.5h6"/><circle cx="9" cy="25" r="2.5" fill="#fff"/><circle cx="23" cy="25" r="2.5" fill="#fff"/>'],
+};
+export const desenhoDoLugar = (tipo) => branco(LUGARES[tipo]).replace('fill="#fff" fill-opacity=".75"', `fill="${COR.coral}"`);
+
 /** Uma cidade pequena: casa, escola, prefeitura, posto de saúde e um ipê. Aparece nas boas-vindas. */
 const mancha = (cor, formas) => `<g fill="${COR[cor]}" transform="translate(4 3)">${formas}</g>`;
 const CASA = '<path d="M12 78l22-19 22 19v36H12z"/>', ESCOLA = '<path d="M68 70h62v44H68z"/>', PREFEITURA = '<path d="M146 64l37-20 37 20v50h-74z"/>',

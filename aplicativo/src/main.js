@@ -8,6 +8,7 @@ import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
 import { ASSUNTOS, paraVoce } from "./assuntos.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
+import * as dinheiro from "./dinheiro.js";
 import { bandeira, CIDADEZINHA, desenho } from "./desenhos.js";
 import { escapar as x, procurar } from "./texto.js";
 
@@ -142,8 +143,8 @@ function telaInicio() {
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="so-leitor" tabindex="-1">Para você</h1>
     ${partes.map((p) => `<section class="lugar">
-      <a class="nome" href="${SITE}${p.endereco}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b>${x(p.nome)}</b></span>${DIREITA}</a>
-      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${SITE}${onde}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
+      <a class="nome" href="${p.lugar === "cidade" && c.uf !== "DF" ? "#/dinheiro" : SITE + p.endereco}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b>${x(p.nome)}</b></span>${DIREITA}</a>
+      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${p.lugar === "cidade" && cod === "saude" && c.uf !== "DF" ? "#/saude" : SITE + onde}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
     </section>`).join("")}
     <ul class="mudar">
       <li><a href="#/assuntos">Mudar o que aparece aqui${DIREITA}</a></li>
@@ -164,7 +165,7 @@ function telaSemRede() {
 }
 
 async function navegar() {
-  const nome = location.hash.split(/[/?]/)[1], c = cidade(), novo = !c && !pulou();
+  const [, nome, id] = location.hash.split(/[/?]/), c = cidade(), novo = !c && !pulou();
   if (nome === "sem-rede") return telaSemRede();
   if (nome === "cidade") return telaCidade();
   if (novo) return comeco() || nome === "boas-vindas" ? telaBoasVindas() : location.replace("#/boas-vindas?comeco");
@@ -172,6 +173,7 @@ async function navegar() {
   if (nome === "assuntos") return telaAssuntos();
   if (nome === "avisos" && c) return telaAvisos();
   if (nome === "inicio") return telaInicio();
+  if ((nome === "dinheiro" || nome === "saude") && c) return dinheiro.abrir(nome, id, c, mostrar);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.
   if (c) {
     const achada = CIDADES.find((k) => String(k[2]) === String(c.ibge));

@@ -27,6 +27,40 @@ def jpg(tamanho=(161, 225)) -> bytes:
     return b.getvalue()
 
 
+class QuemRecebeu(unittest.TestCase):
+    """Ter CNPJ não basta: a firma individual tem CNPJ e o nome do dono."""
+
+    def test_nome_do_dono_nao_aparece(self):
+        for nome in ("FULANO DE TAL", "FULANA BELTRANA DE TAL-ME", "F DE T SILVA", "FULANO DE TAL EIRELI", "12.345.678 FULANA DE TAL",
+                     "FULANO DE TAL PRODUCOES E EVENTOS - ME", "FULANA DE TAL CONFECÇÃO", "FULANO VILA LIRA CAMARA"):
+            self.assertEqual(ee.recebedor(nome, "12.345.678/0001-90"), "", nome)
+
+    def test_entidade_orgao_e_empresa_aparecem(self):
+        for nome in ("ASSOCIACAO DE MORADORES DO BAIRRO", "VILA VICENTINA DE TAL", "3º GP - LAGOA GRANDE", "BPCHQ/CPE - GAMELEIRA", "ROTARY CLUB DA CIDADE",
+                     "FULANO & CIA LTDA", "CONSELHO DA ESCOLA FULANO DE TAL", "SEMEAR"):
+            self.assertEqual(ee.recebedor(nome, "12.345.678/0001-90"), nome)
+        self.assertEqual(ee.recebedor("SEMEAR"), "")                       # sem CNPJ e sem palavra de entidade
+        self.assertEqual(ee.recebedor("X Y Z LIMITADA - FULANA DE TAL", "12.345.678/0001-90"), "X Y Z LIMITADA")
+
+    def test_linha_guardada_de_carga_antiga_e_limpa(self):
+        velha = [2024, "DEP", None, 0, 1100015, 1, "Cultura", 0, 10.0, 10.0, "7", "FULANO DE TAL", "FESTA. - 12.345.678 FULANO DE TAL (12.345.678/0001-90)"]
+        self.assertEqual(m.limpar([velha]), [[*velha[:11], "", "FESTA. - …"]])
+
+    def test_firma_do_empresario_do_artista(self):
+        texto = "apresentação da banda, contratado através de seu empresário exclusivo, empresa {}, NO EVENTO ANIVERSÁRIO"
+        self.assertEqual(ee.finalidade(texto.format("FULANO DE TAL")), texto.format("X").replace(", empresa X", ""))
+        self.assertEqual(ee.finalidade(texto.format("FULANO SHOWS LTDA")), texto.format("FULANO SHOWS LTDA"))
+
+    def test_atleta_sem_nome(self):
+        self.assertEqual(ee.finalidade("CUSTEIO DA ATLETA DE ALTO RENDIMENTO FULANA DE TAL NO PROJETO X"), "CUSTEIO DA ATLETA DE ALTO RENDIMENTO NO PROJETO X")
+        for texto in ("APOIO AO ATLETA PROFISSIONAL DO ESTADO", "AQUISIÇÃO DE MATERIAL PARA O PROGRAMA ATLETA CIDADÃO REALIZADO NO GINÁSIO"):
+            self.assertEqual(ee.finalidade(texto), texto)
+
+    def test_texto_sem_telefone_nem_email(self):
+        self.assertEqual(ee.finalidade("CUSTEIO DA UBS, TELEFONE (15) 3222-0000, E-MAIL ubs@cidade.gov.br"), "CUSTEIO DA UBS, TELEFONE …, E-MAIL …")
+        self.assertEqual(ee.finalidade("Pesquisa sobre as famílias (1800-1900), processo 1234/2024-55"), "Pesquisa sobre as famílias (1800-1900), processo 1234/2024-55")
+
+
 class Nomes(unittest.TestCase):
     def nomes(self, linhas, pessoas=None):
         return m.nomes_dos_autores(linhas, pessoas or {})

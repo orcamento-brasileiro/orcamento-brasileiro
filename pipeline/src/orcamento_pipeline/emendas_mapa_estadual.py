@@ -75,13 +75,19 @@ def juntar_linhas(novas: list[list] | None, velhas: list[list] | None) -> list[l
     return [*(l for l in velhas or [] if l[0] not in anos), *(novas or [])]
 
 
+def limpar(linhas: list[list]) -> list[list]:
+    """As linhas com a regra de hoje para nome e texto: as guardadas de uma carga para a outra podem ser de uma regra antiga."""
+    q, p = ee.CAMPOS_DA_LINHA.index("quem"), ee.CAMPOS_DA_LINHA.index("que")
+    return [[*l[:q], ee.sem_dono(l[q] or "", cnpj=True), ee.finalidade(l[p]), *l[p + 1:]] for l in linhas]
+
+
 def linhas_do_estado(uf: str, anos: set[int]) -> list[list]:
     arq = ee.LINHAS / f"{uf}.json"
     novas = json.loads(arq.read_text(encoding="utf-8"))["linhas"] if arq.exists() else None
     if novas is not None and anos <= {l[0] for l in novas}:
-        return novas
+        return limpar(novas)
     velhas = _no_ar(f"linhas/{uf}.json")
-    return juntar_linhas(novas, velhas and velhas["linhas"])
+    return limpar(juntar_linhas(novas, velhas and velhas["linhas"]))
 
 
 def em_linha(uf: str, l: list) -> tuple[ee.Linha, str | None]:

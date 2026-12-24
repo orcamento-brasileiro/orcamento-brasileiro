@@ -145,34 +145,67 @@ class Linha:
 
 # Palavras que só aparecem no nome de um órgão, de uma entidade ou de uma empresa.
 DE_ORGAO = re.compile(r"\b(MUNICIP\w*|PREF\w*|FUNDO|FMS|FMAS|SECRETARIA|SEC|ASSOC\w*|INSTIT\w*|FUNDACAO|FUNDACOES|APAE|HOSPITAL|SANTA CASA|IRMANDADE|"
-                      r"CAIXA|ESCOLA\w*|COLEGIO|LTDA|EIRELI|S/?A|EPP|CONSORCIO|COMPANHIA|CIA|EMPRESA|UNIVERSIDADE|FACULDADE|CENTRO|CASA|LAR|LIGA|CLUBE|"
+                      r"CAIXA|ESCOLA\w*|COLEGIO|LTDA|LIMITADA|S/?A|EPP|CONSORCIO|COMPANHIA|CIA|EMPRESA|UNIVERSIDADE|FACULDADE|CENTRO|CASA|LAR|LIGA|CLUBE|"
                       r"SOCIEDADE|SINDICATO|COOPERATIVA|FEDERACAO|CONFEDERACAO|GRUPO|GREMIO|MOVIMENTO|PAROQUIA|DIOCESE|ARQUIDIOCESE|MITRA|IGREJA|CONVENCAO|"
                       r"CRECHE|ABRIGO|ASILO|ONG|OBRAS?|SERVICO\w*|POLICIA|BOMBEIROS|BATALHAO|CONSELHO|NUCLEO|PROJETO|UNIAO|REDE|ACADEMIA|COMUNIDADE|AGENCIA|"
                       r"AUTARQUIA|DEPARTAMENTO|TRIBUNAL|MATERNIDADE|ORGANIZACAO|INSPETORIA|MISSAO|PASTORAL|CARITAS|BANDA|ORQUESTRA|BIBLIOTECA|MUSEU|TEATRO|"
                       r"ESTADO|GOVERNO|POLICLINICA|UNIDADE|COMERCIO|DISTRIBUIDORA|CONSTRUTORA|CONSTRUCOES|ENGENHARIA|INDUSTRIA|PRODUCOES|EVENTOS)\b")
+# As outras palavras com que se reconhece uma entidade, um órgão ou uma unidade da polícia. LIRA, VILA, AMPARO e CÂMARA também
+# são sobrenomes: só valem no começo do nome.
+DE_ENTIDADE = re.compile(r"^(LIRA|VILA|AMPARO|CAMARA|CORAL)\b|/[A-Z]{3}|\b(ASS|ASSC|ASC|ASSS?O[AC]\w*|SSOCIACAO|ASSOSSIACAO|INST|FUND|FED|COOP\w*|SOC\w*|HOSP|LTD|"
+                         r"ACAO|ACOES|ARTICULACAO|ASSIST\w*|ASSES\w*|COMITE|CONGREG\w*|PROVINCIA|PROV|CONFERENCIA|CORPORACAO|FILARMONICA|ENTIDADE|"
+                         r"RECANTO|ALBERGUE|PATRONATO|EDUCANDARIO|ORATORIO|FRATERNIDADE|FRATERNO|DESAFIO JOVEM|ESQUADRAO|BRIGADA|LEGIAO|DISPENSARIO|"
+                         r"LACTARIO|PENITENCIARIA|PRESIDIO|DELEGACIA|PELOTAO|POSTO|COMANDO|RPM|BPM|BBM|GP|PEL|SEDE|DIRETORIA|CAMPUS|CAMPO EXPERIMENTAL|"
+                         r"PARQUE|ESTACAO|AREA DE PROTECAO|CENTRAL|FORUM|COMISSAO|COLETIVO|CIRCULO|BLOCO|MOSTEIRO|COLONIA|ESCOLINHA|FUTEBOL|FUTSAL|"
+                         r"SPORT|CLUB|ROTARY|RUGBY|LOJA|PROGRAMA|PODER JUDICIARIO|MINISTERIO|PROVOPAR|ILPI|OSC|OSCIP|APAC|APMF|C\.?E\.?|PROTETORES|ANIMA(L|IS)|"
+                         r"AMIGOS|APOIO|PROTECAO|DEFESA|CULTURA(L|IS)?|SOCIA(L|IS)|ESPACO|CIDADE|VICENTINA|OZANA[MN]|IDOSOS|VELHINHOS|GUARDA MIRIM|FIOCRUZ|"
+                         r"UFRJ|UNIRIO|UNIMONTES|UEMG|EPAMIG|EMATER|IEPHA|HEMOMINAS|SOLUCOES|EMPREENDIMENTOS|LABORATORIO|FAZENDA|CONFRARIA|SUPERLIGA|"
+                         r"EMBAIXADA|COTOLENGO|MISERICORDIA|PORTAL|ALIANCA|SISTEMA|FABRICA|BANCO|RADIO|RESGATE|SOS|VIDAS?|PATAS)\b")
+# A empresa de um dono só leva o nome dele: "FULANO DE TAL - ME", "FULANA EIRELI", "12.345.678 FULANO DE TAL" (a raiz do CNPJ).
+DE_UM_DONO = re.compile(r"\b(EIREL+[IE]|M\.?E|MEI|EPP)\W*$|^\d{2}\.?\d{3}\.?\d{3}\s")
+DE_SOCIOS = re.compile(r"\b(LTDA|LIMITADA|S/A|CIA|COMPANHIA|COOPERATIVA|ASSOC\w*|INSTIT\w*|FUNDACAO)\b")
 SEM_NOME = re.compile(r"^(PREF\w*\.? ?(MUNICIPAL)?|MUNICIPIO|ENTIDADE|APLICACAO DIRETA|ESTADO|DIVERSOS|VARIOS|NAO\b.*|A (SER )?DEFINI\w+\b.*|DADO INDISPONIVEL|N/?A|OUTROS|-*)$")
 
 
-def recebedor(nome: str | None, documento: str | None = None) -> str:
-    """O nome de quem recebeu, só quando é um órgão, uma entidade ou uma empresa. Pessoa física, microempreendedor (que leva o
-    nome do dono) e nome genérico ("PREF. MUNICIPAL") voltam vazios: a página diz só "uma entidade" ou "a prefeitura".
+def sem_dono(nome: str, cnpj: bool = False) -> str:
+    """O nome, se é claramente de um órgão, de uma entidade ou de uma empresa; vazio se é, ou pode ser, o de uma pessoa.
 
-    É órgão ou empresa quem tem CNPJ (14 dígitos, em `documento` ou no próprio nome) ou uma palavra que só eles têm."""
+    Ter CNPJ não basta: a firma individual e o microempreendedor têm CNPJ e o nome do dono. Na dúvida, fica vazio: perder o
+    nome de uma entidade custa pouco. Com CNPJ, passa também o nome de uma palavra só ("SEMEAR")."""
+    n = re.sub(r"\b(LTDA|LIMITADA)\b\s*[-–]\s*(?!M\.?E\b|EPP\b).*", r"\1", nome, flags=re.I)     # "C M C LIMITADA - FULANA DE TAL"
+    puro = sem_acento(n).upper()
+    if DE_UM_DONO.search(puro) and not DE_SOCIOS.search(puro):
+        return ""
+    return n if DE_ORGAO.search(puro) or DE_ENTIDADE.search(puro) or (cnpj and " " not in puro) else ""
+
+
+def recebedor(nome: str | None, documento: str | None = None) -> str:
+    """O nome de quem recebeu, só quando é um órgão, uma entidade ou uma empresa (sem_dono). Pessoa física, microempreendedor
+    (que leva o nome do dono) e nome genérico ("PREF. MUNICIPAL") voltam vazios: a página diz só "uma entidade" ou "a
+    prefeitura"."""
     n = " ".join(str(nome or "").split())
     m = re.search(r"(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)", n)
     cnpj = bool(m) or len(re.sub(r"\D", "", re.sub(r"[.,]0+$", "", str(documento or "")))) in (13, 14)     # 13: o zero à esquerda perdido
     n = re.sub(r"\(?\s*(CNPJ)?\s*[:-]?\s*(?<!\d)\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}(?!\d)\s*\)?", " ", n, flags=re.I)
     n = re.sub(r"\s+", " ", n).strip(" -–:;,.")
-    puro = sem_acento(n).upper()
-    if not n or SEM_NOME.match(puro) or re.search(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)", n):
+    if not n or SEM_NOME.match(sem_acento(n).upper()) or re.search(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)", n):
         return ""
-    return n[:120] if cnpj or DE_ORGAO.search(puro) else ""
+    return sem_dono(n, cnpj)[:120]
 
 
 def finalidade(texto: str | None) -> str:
-    """Para quê, numa linha: sem espaços repetidos, sem aspas em volta e sem documento de ninguém."""
+    """Para quê, numa linha: sem espaços repetidos, sem aspas em volta e sem documento, telefone ou e-mail de ninguém."""
     t = " ".join(str(texto or "").split()).strip(" \"'“”-–;,.")
     t = re.sub(r"(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)", "…", t)
+    # "49.333.769 FULANO DE TAL (49.333.769/0001-10)": o microempreendedor, com o nome da pessoa.
+    t = re.sub(r"(?<![\d.])\d{2}\.\d{3}\.\d{3}\s+[A-Za-zÀ-ú][^-–(,;]*(\(\d{2}\.\d{3}\.\d{3}/[\d-]+\))?", "…", t).strip(" -–")
+    # "contratado através de seu empresário exclusivo, empresa FULANO DE TAL": a firma do empresário do artista.
+    t = re.sub(r"(empres[áa]ri[oa] exclusiv[oa]),?\s*(?:a )?(?:empresa )?([^,.;…]+)", lambda m: m[0] if sem_dono(m[2].strip(), True) else m[1], t, flags=re.I)
+    # "para custeio da atleta FULANA DE TAL no projeto": pode ser menor de idade.
+    t = re.sub(r"(\b(?:[ao]|d[ao]|ao|à) atleta(?: de alto rendimento)?) (?!profis|cidad|d[aeo]s?\b|n[ao]s?\b|em\b|para\b|e\b)\w+(?: (?!n[ao]s?\b|em\b|para\b)\w+){1,5}",
+               r"\1", t, flags=re.I)
+    t = re.sub(r"\S+@+\S+", "…", t)                                                   # e-mail
+    t = re.sub(r"(?<![\d./-])(?!(1[5-9]|20)\d\d-(1[5-9]|20)\d\d(?!\d))(\(?\d{2}\)?[ -]?)?\d{4,5}-\d{4}(?![\d/-])", "…", t)   # telefone, e não "1850-1888"
     if not t or SEM_NOME.match(sem_acento(t).upper()) or t.upper() in ("NONE", "NULL"):
         return ""
     return t if len(t) <= 160 else t[:160].rsplit(" ", 1)[0] + "…"

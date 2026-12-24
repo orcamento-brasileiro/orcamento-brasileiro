@@ -8,9 +8,11 @@ interface Props {
   title: string;
   description?: string;
   /** Linha fina abaixo do cabeçalho (data e exercício), como na página inicial. */
-  dateline?: { esquerda: string; direita: string; celular: string };
+  dateline?: { esquerda: string; direita: string; celular?: string };
+  /** Esconde "Continue por aqui" no celular: o início já oferece os caminhos, e os assuntos estão no ☰. */
+  semContinueNoCelular?: boolean;
 }
-const { title, description = "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.", dateline } = Astro.props;
+const { title, description = "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.", dateline, semContinueNoCelular = false } = Astro.props;
 // Endereço absoluto desta página (canonical e prévia do link) e a imagem da prévia.
 const site = Astro.site ?? new URL("https://orcamentobrasileiro.com.br");
 const urlPagina = new URL(Astro.url.pathname, site).href;
@@ -241,10 +243,10 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
         </div>
       </header>
       {dateline && (
-        <div class="dateline">
+        <div class:list={["dateline", { "so-largo": !dateline.celular }]}>
           <span class="so-largo">{dateline.esquerda}</span>
           <span class="so-largo">{dateline.direita}</span>
-          <span class="so-celular">{dateline.celular}</span>
+          {dateline.celular && <span class="so-celular">{dateline.celular}</span>}
         </div>
       )}
     </div>
@@ -254,7 +256,7 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     </main>
 
     <div class="wrap">
-      <nav class="rodape-nav" aria-label="Outras partes do site">
+      <nav class:list={["rodape-nav", { "so-largo": semContinueNoCelular }]} aria-label="Outras partes do site">
         <span>Continue por aqui</span>
         <ul>
           {GRUPOS.map((g, n) => <li><a href={g.itens[0].href} data-abre-grupo={n}>{g.nome}</a></li>)}

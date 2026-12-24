@@ -1,16 +1,16 @@
 ---
+import BuscaCidade from "../components/BuscaCidade.astro";
 import Base from "../layouts/Base.astro";
 import { agrupar } from "../lib/dados";
 import { moedaCurta, moedaExtenso } from "../lib/formato";
 import { anoBase, docBase, resumo } from "../lib/perfis";
-import { corDaRampa, DESTAQUE, OUTRAS } from "../lib/cores";
+import { corDaRampa, DESTAQUE, OUTRAS, RAMPA } from "../lib/cores";
 import { palavraDoDia } from "../lib/glossario";
 
 const ultimo = resumo?.anos.find((a) => a.ano === anoBase) ?? null;
 const dataExtenso = resumo
   ? new Date(resumo.gerado_em).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
   : "";
-const dataCurta = resumo ? new Date(resumo.gerado_em).toLocaleDateString("pt-BR") : "";
 
 const explorer = (q = "") => `/explorer?ano=${anoBase}${q ? `&${q}` : ""}`;
 
@@ -19,7 +19,6 @@ const funcoes = docBase
   ? agrupar(docBase, [], "funcao", true).itens.filter((i) => i.valores.atualizado > 0).sort((a, b) => b.valores.atualizado - a.valores.atualizado)
   : [];
 const totalFuncoes = funcoes.reduce((s, i) => s + i.valores.atualizado, 0) || 1;
-const valorFuncao = (cod: string) => funcoes.find((i) => i.codigo === cod)?.valores.atualizado ?? 0;
 
 // "De cada R$ 100": as 5 maiores áreas + as outras juntas.
 const DESCRICAO: Record<string, string> = {
@@ -53,39 +52,10 @@ const cem = [
   },
 ];
 
-// Mapa de blocos do celular, no formato do mock: as duas maiores áreas em
-// faixas inteiras e as demais lado a lado na última faixa.
-const mapaCelular = (() => {
-  if (top.length < 2) return [];
-  const itens = [
-    ...top.map((f, i) => ({ cod: f.codigo, nome: f.nome, v: f.valores.atualizado, i })),
-    { cod: "outras", nome: `Outras ${outras.length} áreas`, v: outras.reduce((s, x) => s + x.valores.atualizado, 0), i: 5 },
-  ];
-  const [a, b, ...resto] = itens;
-  const somaResto = resto.reduce((s, x) => s + x.v, 0);
-  const pctDe = (v: number) => (v / totalFuncoes) * 100;
-  const corDe = (cod: string, i: number) => (cod === "outras" ? OUTRAS : cod === CODIGO_DESTAQUE ? DESTAQUE : corDaRampa(i / 4));
-  const hrefDe = (cod: string) => (cod === "outras" ? explorer("por=funcao&refin=0") : explorer(`f=funcao:${cod}&por=subfuncao&refin=0`));
-  const faixas = [
-    { tipo: "linha" as const, peso: pctDe(a.v), itens: [a] },
-    { tipo: "linha" as const, peso: pctDe(b.v), itens: [b] },
-    { tipo: "colunas" as const, peso: pctDe(somaResto), itens: resto },
-  ];
-  return faixas.map((f) => ({
-    ...f,
-    itens: f.itens.map((x) => ({
-      cod: x.cod, nome: x.cod === "outras" ? x.nome : x.nome.split(" ")[0] === "Assistência" ? "Assistência" : x.nome,
-      pct: pctDe(x.v), cor: corDe(x.cod, x.i), claro: x.i >= 2, href: hrefDe(x.cod),
-    })),
-  }));
-})();
+// No celular as mesmas fatias viram barras; a maior ocupa a largura toda.
+const maiorFatia = Math.max(1, ...cem.map((c) => c.pct));
+const corDaBarra = (cod: string, i: number) => (cod === "outras" ? "var(--areia)" : i === 0 ? RAMPA[0] : RAMPA[1]);
 
-const areas = [
-  { cod: "10", nome: "Saúde" },
-  { cod: "12", nome: "Educação" },
-  { cod: "09", nome: "Previdência" },
-  { cod: "08", nome: "Assistência social" },
-];
 const palavra = palavraDoDia();
 const fmtPct = (p: number) => Math.round(p);
 ---
@@ -96,20 +66,61 @@ const fmtPct = (p: number) => Math.round(p);
   dateline={{
     esquerda: `Dados atualizados em ${dataExtenso} · fontes oficiais`,
     direita: `Orçamento federal · exercício ${anoBase}`,
-    celular: `Atualizado em ${dataCurta} · exercício ${anoBase}`,
   }}
+  semContinueNoCelular
 >
   <div class="wrap">
+    {/* No celular o início abre pela cidade: é o que procura quem chega dos vídeos. O computador vem depois. */}
+    <div class="so-celular inicio" data-coluna>
+      <div class="intro">
+        <h1>Quanto a <span class="marca">sua cidade</span> gasta, e com quê?</h1>
+        <p>Dinheiro público é de todos. A gente mostra para onde ele vai.</p>
+      </div>
+      <BuscaCidade rotulo="Procure a sua cidade" resumida />
+
+      <div class="resto">
+        <nav class="caminhos" aria-label="Estados, emendas e governo federal">
+          <a href="/estados"><span><strong>Seu estado</strong><span>os 26 governos estaduais e o DF</span></span></a>
+          <a href="/emendas/mapa/"><span><strong>Emendas</strong><span>que deputado ou senador mandou dinheiro para cada cidade</span></span></a>
+          <a href={ultimo ? "#federal" : explorer()}><span><strong>Governo federal</strong><span>para onde vai o dinheiro que sai de Brasília</span></span></a>
+        </nav>
+
+        {ultimo && cem.length > 1 && (
+          <section class="federal" id="federal">
+            <h2>E o governo federal, gasta com quê?</h2>
+            <p>Em {anoBase}, ele podia gastar {moedaExtenso(ultimo.atualizado)} e pagou {moedaExtenso(ultimo.realizado)}. De cada R$ 100 que podia gastar:</p>
+            <ul>
+              {cem.map((c, i) => (
+                <li>
+                  <a href={c.href}>
+                    <strong class="serifa">R$ {fmtPct(c.pct)}</strong>
+                    <span>{c.rotulo}<i style={`width: ${((c.pct / maiorFatia) * 100).toFixed(1)}%; background: ${corDaBarra(c.cod, i)}`}></i></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="nota">A divisão não conta a dívida antiga trocada por dívida nova.</p>
+            <a class="botao" href={explorer()}>Ver o gasto federal</a>
+          </section>
+        )}
+
+        <nav class="caminhos" aria-label="Lições e mapa">
+          <a href="/aprenda"><span><strong>Entenda o orçamento do zero</strong><span>em lições curtas</span></span></a>
+          <a href="/mapa/"><span><strong>O Brasil no mapa</strong><span>todas as cidades e estados, ano a ano</span></span></a>
+        </nav>
+      </div>
+    </div>
+
     {ultimo && (
-      <section class="hero">
+      <section class="hero so-largo">
         <div class="hero-texto">
           <h1>O governo federal pôde gastar <span class="marca">{moedaExtenso(ultimo.atualizado)}</span> em {anoBase}.</h1>
           <p class="lede">
-            E pagou {moedaExtenso(ultimo.realizado)}.<span class="so-largo"> Aqui você acompanha para onde foi cada real, órgão por órgão, desde 2014, com os dados oficiais.</span><span class="so-celular"> Veja para onde foi cada real.</span>
+            E pagou {moedaExtenso(ultimo.realizado)}. Aqui você acompanha para onde foi cada real, órgão por órgão, desde 2014, com os dados oficiais.
           </p>
           <div class="acoes">
             <a class="botao" href={explorer()}>Explorar o orçamento →</a>
-            <a class="link-forte so-largo" href="#como-funciona">Como o dinheiro anda</a>
+            <a class="link-forte" href="#como-funciona">Como o dinheiro anda</a>
           </div>
         </div>
         <aside class="hero-numeros">
@@ -120,7 +131,7 @@ const fmtPct = (p: number) => Math.round(p);
       </section>
     )}
 
-    <section class="local" aria-labelledby="local-titulo">
+    <section class="local so-largo" aria-labelledby="local-titulo">
       <div>
         <span class="sobretitulo verde">Além do governo federal</span>
         <h2 id="local-titulo">E a sua cidade? E o seu estado?</h2>
@@ -153,35 +164,6 @@ const fmtPct = (p: number) => Math.round(p);
       </section>
     )}
 
-    {mapaCelular.length > 0 && (
-      <section class="mapa-celular so-celular">
-        <h2>Para onde vai</h2>
-        <span class="muted pequeno">dotação de {anoBase} por área, sem o refinanciamento da dívida</span>
-        <div class="mapa" role="img" aria-label="Mapa de blocos por área">
-          {mapaCelular.map((f) => (
-            <div class:list={["faixa", f.tipo]} style={`flex: ${f.peso} 1 0`}>
-              {f.itens.map((b) => (
-                <a href={b.href} class:list={{ claro: b.claro }} style={`flex: ${b.pct} 1 0; background: ${b.cor}`}>
-                  <strong>{b.nome}</strong>
-                  <span class="serifa">{fmtPct(b.pct)}%</span>
-                </a>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
-    )}
-
-    <section class="areas so-celular">
-      <h2>Comece por uma área</h2>
-      {areas.map((a) => (
-        <a href={explorer(`f=funcao:${a.cod}&por=subfuncao`)}>
-          <span>{a.nome}</span><strong class="serifa num">{moedaCurta(valorFuncao(a.cod))}</strong>
-        </a>
-      ))}
-      <a class="todas" href={explorer("por=funcao")}>Ver todas as áreas →</a>
-    </section>
-
     <section class="chamadas so-largo">
       <a href={explorer()}>
         <span class="sobretitulo verde">Explorer</span>
@@ -198,14 +180,6 @@ const fmtPct = (p: number) => Math.round(p);
         <strong>Empenho, dotação, restos a pagar: o que significam</strong>
         <span>Palavra do dia: <em>{palavra.termo.toLowerCase()}</em>.</span>
       </a>
-    </section>
-
-    <a class="do-zero so-celular" href="/aprenda"><span class="sobretitulo verde">Aprenda</span><strong class="serifa">Entenda o orçamento do zero, em lições curtas →</strong></a>
-
-    <section class="palavra so-celular">
-      <span class="sobretitulo verde">Palavra do dia</span>
-      <strong class="serifa">{palavra.termo}</strong>
-      <p>{palavra.definicao}</p>
     </section>
 
     <section class="como so-largo" id="como-funciona">
@@ -273,10 +247,6 @@ const fmtPct = (p: number) => Math.round(p);
     .local { display: flex; flex-direction: column; align-items: stretch; gap: 18px; padding: 24px 0; }
     .local h2 { font-size: 26px; }
   }
-  @media (max-width: 640px) {
-    .local nav { grid-template-columns: 1fr; gap: 10px; }
-    .local nav a { padding: 14px 16px; }
-  }
 
   .chamadas {
     padding: 30px 0 40px; border-top: 1px solid var(--regra);
@@ -300,54 +270,46 @@ const fmtPct = (p: number) => Math.round(p);
   .como li > span:first-child { font-size: 24px; color: var(--verde); width: 32px; flex: none; }
 
   /* celular */
-  .pequeno { font-size: 12px; }
-  .mapa-celular { border-top: 2px solid var(--tinta); padding: 28px 0; display: flex; flex-direction: column; gap: 12px; }
-  .mapa-celular h2, .areas h2 { font-size: 28px; letter-spacing: -0.01em; }
-  .mapa { height: 360px; display: flex; flex-direction: column; gap: 2px; }
-  .faixa { display: flex; gap: 2px; min-height: 0; }
-  .mapa a {
-    min-width: 0; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between;
-    color: #ffffff; text-decoration: none; overflow: hidden;
+  .inicio { padding-top: 26px; display: flex; flex-direction: column; gap: 18px; }
+  .intro { display: flex; flex-direction: column; gap: 14px; }
+  .intro h1 { font-size: 40px; line-height: 1.04; text-wrap: balance; }
+  .intro p { margin: 0; font-size: 17px; color: var(--texto-2); }
+  /* Digitando, o título e o resto saem para o teclado não cobrir os resultados (como em /cidades/). */
+  .digitando { padding-top: 16px; gap: 12px; min-height: 70svh; }
+  .digitando .intro, .digitando .resto { display: none; }
+
+  .caminhos { display: flex; flex-direction: column; border-top: 2px solid var(--tinta); }
+  .caminhos a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 8px 0;
+    border-bottom: 1px solid var(--regra); color: var(--tinta); text-decoration: none;
   }
-  .faixa.linha a { flex-direction: row; justify-content: space-between; align-items: flex-end; }
-  .faixa.colunas a { flex-direction: column-reverse; }
-  .mapa a.claro { color: var(--tinta); }
-  .mapa strong { font-size: 12px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .faixa.linha strong { font-size: 15px; }
-  .mapa .serifa { font-size: 20px; font-weight: 700; }
-  .faixa.linha .serifa { font-size: 30px; line-height: 1; }
-  .areas { border-top: 2px solid var(--tinta); padding: 22px 0; display: flex; flex-direction: column; }
-  .areas h2 { margin-bottom: 8px; font-size: 26px; }
-  .areas a {
-    display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0;
-    border-bottom: 1px solid var(--regra-leve); color: var(--tinta); text-decoration: none; font-weight: 600;
+  .caminhos:last-child a:last-child { border-bottom: 0; }   /* logo abaixo vem a linha do rodapé */
+  .caminhos a::after {
+    content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px;
+    border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg);
   }
-  .areas strong { font-size: 22px; }
-  .areas a.todas { border-bottom: 0; color: var(--verde); }
-  .do-zero { border-top: 1px solid var(--regra); padding: 18px 0; display: flex; flex-direction: column; gap: 6px; color: var(--tinta); text-decoration: none; }
-  .do-zero strong { font-size: 20px; line-height: 1.25; }
-  .palavra { border-top: 1px solid var(--regra); padding: 22px 0; display: flex; flex-direction: column; gap: 8px; }
-  .palavra strong { font-size: 26px; }
-  .palavra p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+  .caminhos a:hover { background: var(--marca-texto-fundo); }
+  .caminhos a > span { display: flex; flex-direction: column; }
+  .caminhos strong { font-family: var(--serifa); font-size: 20px; line-height: 1.25; }
+  .caminhos span span { font-size: 14px; line-height: 1.4; color: var(--texto-3); }
+
+  .resto { padding-top: 8px; }
+  .federal { padding: 36px 0 32px; display: flex; flex-direction: column; gap: 16px; }
+  .federal h2 { font-size: 30px; line-height: 1.12; }
+  .federal p { margin: 0; color: var(--texto-2); }
+  .federal ul { list-style: none; margin: 0; padding: 0; }
+  .federal li a {
+    display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 7px 0;
+    color: var(--tinta); text-decoration: none;
+  }
+  .federal li strong { font-size: 22px; line-height: 1.1; white-space: nowrap; }
+  .federal li span { font-size: 15px; line-height: 1.3; }
+  .federal li i { display: block; height: 12px; margin-top: 4px; }
+  .federal .nota { font-size: 14px; color: var(--texto-3); }
+  .federal .botao { justify-content: center; }
 
   @media (max-width: 1100px) {
     .hero h1 { font-size: 60px; }
     .cem-itens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (max-width: 640px) {
-    .hero { display: flex; flex-direction: column; gap: 24px; padding: 28px 0 24px; }
-    .hero-texto { gap: 16px; }
-    .hero h1 { font-size: 40px; line-height: 1.02; }
-    .lede { font-size: 16px; line-height: 1.55; }
-    .acoes .botao { width: 100%; justify-content: center; }
-    .hero-numeros {
-      border-left: 0; padding: 0; border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra);
-      flex-direction: row; gap: 0; margin: 0 calc(-1 * var(--margem)); padding: 0 var(--margem);
-    }
-    .hero-numeros div { flex: 1; padding: 12px 8px; border-right: 1px solid var(--regra); }
-    .hero-numeros div:first-child { padding-left: 0; }
-    .hero-numeros div:last-child { border-right: 0; padding-right: 0; }
-    .hero-numeros span { font-size: 11px; }
-    .hero-numeros strong { font-size: 22px; }
   }
 </style>

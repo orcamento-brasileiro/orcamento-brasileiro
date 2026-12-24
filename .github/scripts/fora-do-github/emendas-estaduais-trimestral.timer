@@ -1,0 +1,11 @@
+[Unit]
+Description=Emendas dos deputados estaduais no dia 10 de jan, abr, jul e out (antes do workflow do GitHub, no dia 11)
+
+[Timer]
+# Antes da folha municipal, que começa à 1h do mesmo dia e ocupa a máquina por horas.
+OnCalendar=*-01,04,07,10-10 00:10
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

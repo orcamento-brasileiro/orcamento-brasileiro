@@ -1,5 +1,10 @@
 <header>
   <h1 class="so-leitor">Para onde as emendas vão</h1>
+  <!-- De quem são as emendas: no computador, na linha das abas; no celular, cada tela põe o seu (troca, em mapa-emendas-celular.js). -->
+  <div class="de-quem" id="de-quem" role="group" aria-label="De quem são as emendas">
+    <button type="button" data-de="congresso" aria-pressed="true">Congresso</button>
+    <button type="button" data-de="estaduais" aria-pressed="false">Deputados estaduais</button>
+  </div>
   <div class="frase" aria-label="O que o mapa mostra">
     <div class="cel oque"><span>Mostre as emendas de</span>
       <button type="button" class="tk" id="abre-autor" aria-expanded="false">
@@ -31,6 +36,15 @@
       saúde paga pelo Banco do Brasil aparece na cidade que recebeu, pelas planilhas do Fundo Nacional de Saúde. Fotos e
       dados dos parlamentares: Câmara dos Deputados e Senado Federal (dados abertos).</p>
   </div>
+  <template id="ajuda-estadual">
+    <p><b>Como ler.</b> São as emendas dos deputados estaduais e distritais, pagas com o dinheiro de cada estado. De longe, quanto
+      cada estado pagou; clique num estado para ver as cidades, com o rosto do deputado que mais mandou para cada uma. Clique na
+      cidade para ver quem mandou, para quem e para quê. Blocos e bancadas aparecem como monograma.</p>
+    <p><b>Cada estado publica de um jeito.</b> Alguns só dizem o que foi indicado, não o que foi pago; outros não dizem a cidade
+      de todas as emendas, ou só publicam os anos mais novos. O mapa avisa onde isso acontece.</p>
+    <p id="fonte-mapa"><b>Fonte.</b> Os portais de transparência dos 26 estados e do Distrito Federal:
+      <a href="/emendas/estados/">a lista, com o que cada um publica</a>. Fotos: Tribunal Superior Eleitoral, eleição de 2022.</p>
+  </template>
 </header>
 
 <div id="fundo-autor" hidden></div>
@@ -43,7 +57,7 @@
 <div class="telas-cel" id="cel"><p class="espera">Carregando o mapa…</p></div>
 <dialog class="filtros-cel" id="filtros-cel" aria-labelledby="fc-titulo">
   <div class="fc-alto"><h2 id="fc-titulo">O que mostrar</h2><button type="button" id="fc-fechar" aria-label="Fechar">✕</button></div>
-  <h3>Político, bancada ou comissão</h3><div id="fc-autor"></div>
+  <h3 id="fc-quem">Político, bancada ou comissão</h3><div id="fc-autor"></div>
   <h3>Ano do pagamento</h3><div class="opcoes anos-cel" id="fc-anos"></div>
   <div id="fc-tipo"><h3>Tipo de emenda</h3><div class="opcoes" id="fc-tipos"></div></div>
   <button type="button" class="ver" id="fc-ver">Ver no mapa</button>
@@ -60,6 +74,7 @@
       <ul id="lista-cidade" role="listbox" hidden></ul>
     </div>
     <button type="button" class="volta-brasil" id="volta-brasil" hidden>← Brasil inteiro</button>
+    <div class="quadro" id="quadro" hidden></div>
     <div class="cartao" id="cartao" hidden></div>
   </div>
   <aside class="painel-mun" id="mun" aria-label="Emendas do município escolhido">

@@ -1,0 +1,91 @@
+---
+/**
+ * Em cartão, na página do estado: as emendas dos deputados estaduais (ou distritais) no último ano fechado. O total, por
+ * morador, quem mandou mais, a quais cidades chegou e para quê. O irmão deste, na página da cidade, é o
+ * EmendasEstaduaisCidade; os 27 juntos estão em /emendas/estados.
+ */
+import Termo from "../Termo.astro";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { caminhoCidade, deUf as deUfDe, porPessoa } from "../../lib/cidades";
+import { cotaDoEstado, emendasDoEstado, fraseCobertura, soPagamentos } from "../../lib/emendas-estaduais";
+
+interface Props { uf: string }
+const { uf } = Astro.props;
+const df = uf === "DF";
+const e = emendasDoEstado(uf);
+const deUf = deUfDe(uf);
+const deputados = df ? "deputados distritais" : "deputados estaduais";
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0]);
+const cota = e ? cotaDoEstado(uf, String(e.ano)) : null;
+const g = e?.item.g;
+const partes = g ? [
+  g[0] > 0 ? `${moedaCurta(g[0])} para prefeituras` : null,
+  g[1] > 0 ? `${moedaCurta(g[1])} para entidades (associações, hospitais filantrópicos, caixas escolares e outras)` : null,
+  g[2] > 0 ? `${moedaCurta(g[2])} gastos pelo próprio governo ${df ? "do Distrito Federal" : "do estado"} e outros órgãos` : null,
+].filter(Boolean) as string[] : [];
+const r100 = (v: number) => Math.round((v / e!.item.v) * 100);
+const pagas = e?.pago ? "pagas" : "indicadas";
+const temPreliminar = e?.serie.some((p) => p.preliminar);
+const temMarca = e?.serie.some((p) => p.marca);
+---
+
+{e ? (
+  <section class="cc">
+    <p class="cc-resp">
+      {e.pago
+        ? <>Em {e.ano}{e.andamento && ", até agora"}, o governo {deUf} pagou <strong>{moedaExtenso(e.item.v)}</strong> em <Termo id="emenda-estadual">emendas</Termo> dos {deputados}: {porPessoa(e.porHab)} por morador.</>
+        : <>Em {e.ano}{e.andamento && ", até agora"}, os {deputados} indicaram <strong>{moedaExtenso(e.item.v)}</strong> em <Termo id="emenda-estadual">emendas</Termo>: {porPessoa(e.porHab)} por morador.</>}
+    </p>
+    {!!e.item.col && r100(e.item.col) >= 5 && (
+      <p class="cc-mi">De cada R$ 100, R$ {r100(e.item.col)} foram de emendas em grupo: de blocos, bancadas ou comissões, não de um deputado só.</p>
+    )}
+    {e.item.areas.length > 0 && (
+      <ul class="cc-ls">
+        {e.item.areas.map(([area, valor]) => <li><span>{area}</span><strong>{moedaCurta(valor)}</strong></li>)}
+      </ul>
+    )}
+    {e.autores.length > 0 && (
+      <div class="cc-lista" data-titulo={cota?.igual ? `Quanto cada deputado mandou` : `Os ${deputados} que mais mandaram`}>
+        <p class="cc-ctx">Emendas {pagas} em {e.ano}{(e.item.nAut ?? 0) > e.autores.length && `, de ${nf0.format(e.item.nAut!)} deputados`}.{cota?.igual && <> Cada um tem quase a mesma cota, perto de {moedaCurta(cota.mediana)} no ano: o que muda é para onde manda.</>}</p>
+        <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="5">
+          {e.autores.map((a) => <li><div>{a.href ? <a href={a.href}>{a.nome}</a> : <span>{a.nome}</span>}</div><strong>{moedaCurta(a.valor)}</strong></li>)}
+        </ol>
+      </div>
+    )}
+    {e.cidades.length > 0 && (
+      <div class="cc-lista" data-titulo="As cidades que mais receberam">
+        <p class="cc-ctx">Emendas {pagas} em {e.ano}. {e.nCidades === 1 ? "Chegaram a 1 cidade" : `Chegaram a ${nf0.format(e.nCidades)} cidades`}.</p>
+        <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="5">
+          {e.cidades.map((x) => <li><div><a href={`${caminhoCidade(x.cidade)}#emendas-estaduais`}>{x.cidade.nome}</a><small>{porPessoa(x.valor / x.cidade.pop)} por morador</small></div><strong>{moedaCurta(x.valor)}</strong></li>)}
+        </ol>
+      </div>
+    )}
+    <p class="menor">
+      {e.pago && soPagamentos(uf, e.ano) ? "O estado só publica os pagamentos: o que foi indicado e não foi pago não aparece." : e.pago ? <>O valor indicado foi {moedaCurta(e.item.i)}.</> : e.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "Os dados do estado não dizem quanto já foi pago."}
+      {partes.length > 0 && <> Foram {juntar(partes)}.</>}
+      {!df && e.item.semCidade > 0 && <> {moedaCurta(e.item.semCidade)} foram para o estado inteiro ou não dizem a cidade.</>}
+      {!!e.item.pix && <> {moedaCurta(e.item.pix)} foram por transferência especial, a <Termo id="emenda-pix">emenda Pix</Termo>: o dinheiro cai direto no caixa da prefeitura, sem um convênio que diga antes em que será gasto.</>}
+    </p>
+    <p class="menor">
+      A emenda é uma indicação: o deputado diz para onde quer que vá uma parte do orçamento {df ? "do Distrito Federal" : "do estado"}, e o
+      governo é quem paga.{e.andamento && <> O ano ainda está em andamento: o número vai mudar até dezembro.</>}{e.estado.nota && <> {e.estado.nota}</>}
+    </p>
+    {e.serie.length > 1 && (
+      <p class="menor">
+        Ano a ano, em R$ milhões: {e.serie.map((p) => `${p.ano}${p.preliminar ? "*" : ""}${p.marca ? "†" : ""}: ${nf1.format(p.valor)}`).join("; ")}.
+        {temPreliminar && <> * {e.estado.pago ? "Ano em andamento: o que foi pago até agora." : "Ano em andamento: o que foi indicado até agora."}</>}
+        {temMarca && <> † Valor indicado: o estado não publica o pago completo desse ano.</>}
+      </p>
+    )}
+    <p class="cc-link"><a href="/emendas/estados/">Ver as emendas estaduais de todos os estados →</a></p>
+    <p class="fonte">Fonte: <a href={e.estado.url} rel="noopener">{e.estado.fonte}</a>. Nomes de quem recebeu não são guardados, só os totais.</p>
+  </section>
+) : (
+  <section class="cc">
+    <p class="cc-resp">Ainda não temos as emendas dos {deputados} {deUf}.</p>
+    <p class="cc-mi">Cada estado publica de um jeito, e aqui ainda não achamos um arquivo aberto com o deputado e o valor. {fraseCobertura()}</p>
+    <p class="cc-link"><a href="/emendas/estados/">Ver as emendas estaduais dos outros estados →</a></p>
+  </section>
+)}

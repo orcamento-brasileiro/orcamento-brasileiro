@@ -44,6 +44,7 @@ Para baixar só o que o site usa, filtre as linhas de `tratados/` antes de passa
 | `inep/` | INEP | Ideb por município e rede; Sinopse do Censo Escolar |
 | `ibge/` | IBGE | Malhas dos municípios e estados |
 | `ipca/` | IBGE, SIDRA (tabela 1737) | IPCA, para corrigir pela inflação |
+| `emendas-estaduais/` | Portais dos 26 estados e do Distrito Federal | Emendas dos deputados estaduais: uma pasta por data de leitura, um `.zip` por estado, sem CPF e sem conta bancária |
 | `estados/` | Portais de transparência estaduais (MG, PB) | Dados de estados que publicam mais do que o Tesouro recebe |
 
 Os contratos do PNCP trazem o nome do fornecedor como o portal publica, inclusive pessoas físicas e microempreendedores, mas sem o CPF que às vezes vem junto. No site esses nomes não aparecem.

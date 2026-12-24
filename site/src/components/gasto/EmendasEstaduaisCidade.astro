@@ -9,7 +9,7 @@ import Termo from "../Termo.astro";
 import SerieAnos from "./SerieAnos.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { NOMES_UF, porPessoa, type Cidade } from "../../lib/cidades";
-import { anoDaConta, docEmendasEstaduais, emendasEstaduaisDe, estadosComEmendas } from "../../lib/emendas-estaduais";
+import { anoDaConta, docEmendasEstaduais, emendasEstaduaisDe, fraseCobertura, soPagamentos } from "../../lib/emendas-estaduais";
 
 interface Props {
   cidade: Cidade;
@@ -27,8 +27,7 @@ const deUf = `${PREP[c.uf] ?? "de"} ${nomeUf}`;
 const deputados = df ? "deputados distritais" : "deputados estaduais";
 const paraOnde = df ? "" : ` para ${c.nome}`;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
-const cobertos = estadosComEmendas().map((u) => NOMES_UF[u] ?? u).sort((a, b) => a.localeCompare(b, "pt-BR"));
-const listaCobertos = cobertos.length > 1 ? `${cobertos.slice(0, -1).join(", ")} e ${cobertos.at(-1)}` : cobertos[0] ?? "";
+const cobertura = fraseCobertura();
 const frente = e && e.mediana ? e.porHab / e.mediana - 1 : null;
 const g = e?.item.g;
 const partes = g ? [
@@ -75,7 +74,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       </div>
     )}
     <p class="menor">
-      {e.pago ? <>O valor indicado foi {moedaCurta(e.item.i)}.</> : e.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "O governo do estado não publica quanto já pagou."}
+      {e.pago && soPagamentos(c.uf, e.ano) ? "O estado só publica os pagamentos: o que foi indicado e não foi pago não aparece." : e.pago ? <>O valor indicado foi {moedaCurta(e.item.i)}.</> : e.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "Os dados do estado não dizem quanto já foi pago."}
       {partes.length > 0 && <> Foram {juntar(partes)}.</>}
       {e.item.areas.length > 0 && <> Para quê: {e.item.areas.map(([area, valor]) => `${area}, ${moedaCurta(valor)}`).join("; ")}.</>}
       {!!e.item.pix && e.item.pix > 0 && (
@@ -100,7 +99,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       <h3>O que esta conta não diz</h3>
       <ul>
         <li>A emenda só vira dinheiro quando o governo {df ? "do Distrito Federal" : "do estado"} paga. Uma emenda indicada num ano pode ser paga no seguinte, ou não ser paga.</li>
-        <li>Cada estado publica de um jeito, e muitos ainda não publicam com a cidade.{listaCobertos && <> Por enquanto a conta tem {listaCobertos}.</>}</li>
+        <li>Cada estado publica de um jeito, e em vários a cidade foi tirada do texto da emenda. {cobertura} <a href="/emendas/estados/">Veja estado por estado.</a></li>
         <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar; e o que foi para o estado inteiro, sem uma cidade, não entra.</li>
         <li>Estas são as emendas ao orçamento {df ? "do Distrito Federal" : "do estado"}. As de deputados federais e senadores estão no cartão das emendas parlamentares.</li>
       </ul>
@@ -116,7 +115,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
     ) : (
       <p class="cc-resp">Ainda não temos as emendas dos {deputados} {deUf}.</p>
     )}
-    {!estado && listaCobertos && <p class="cc-mi">Cada estado publica de um jeito, e por enquanto a conta tem {listaCobertos}.</p>}
+    {!estado && <p class="cc-mi">Cada estado publica de um jeito. {cobertura}</p>}
   </section>
 ))}
 
@@ -129,7 +128,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       <p>
         {e.pago
           ? <>Em {e.ano}{e.andamento && ", até agora"}, o governo {deUf} pagou <strong>{moedaExtenso(e.item.v)}</strong> em <Termo id="emenda-estadual">emendas</Termo> dos {deputados}{paraOnde}{!df && <>, ou <strong>{porPessoa(e.porHab)} por morador</strong></>}. O valor indicado foi {moedaCurta(e.item.i)}.</>
-          : <>Em {e.ano}{e.andamento && ", até agora"}, {deputados} indicaram <strong>{moedaExtenso(e.item.v)}</strong> em <Termo id="emenda-estadual">emendas</Termo> do orçamento {deUf}{paraOnde}{!df && <>, ou <strong>{porPessoa(e.porHab)} por morador</strong></>}. {e.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "O governo do estado não publica quanto já pagou."}</>}
+          : <>Em {e.ano}{e.andamento && ", até agora"}, {deputados} indicaram <strong>{moedaExtenso(e.item.v)}</strong> em <Termo id="emenda-estadual">emendas</Termo> do orçamento {deUf}{paraOnde}{!df && <>, ou <strong>{porPessoa(e.porHab)} por morador</strong></>}. {e.estado.pago ? "Os dados do estado não trazem o pago completo desse ano." : "Os dados do estado não dizem quanto já foi pago."}</>}
         {e.mediana !== null && <> A mediana das cidades {deUf} do mesmo tamanho é {porPessoa(e.mediana)} por morador{frente !== null && Math.abs(frente) >= 0.1 && <> ({nf0.format(Math.abs(frente) * 100)}% {frente > 0 ? "acima" : "abaixo"})</>}.</>}
       </p>
       {partes.length > 0 && <p>Foram {juntar(partes)}.</p>}
@@ -169,7 +168,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
       <h3>O que esta conta não diz</h3>
       <ul>
         <li>A emenda só vira dinheiro quando o governo {df ? "do Distrito Federal" : "do estado"} paga. Uma emenda indicada num ano pode ser paga no seguinte, ou não ser paga.</li>
-        <li>Cada estado publica de um jeito, e muitos ainda não publicam com a cidade. Por enquanto a conta tem {listaCobertos}.</li>
+        <li>Cada estado publica de um jeito, e em vários a cidade foi tirada do texto da emenda. {cobertura} <a href="/emendas/estados/">Veja estado por estado.</a></li>
         <li>O lugar é o de quem recebeu. Uma entidade daqui pode usar o dinheiro em outro lugar; e o que foi para o estado inteiro, sem uma cidade, não entra.</li>
         <li>Estas são as emendas ao orçamento {df ? "do Distrito Federal" : "do estado"}. As de deputados federais e senadores estão na seção acima.</li>
       </ul>
@@ -186,7 +185,7 @@ const anoEstado = estado ? anoDaConta(estado) : null;
     <p>
       {estado
         ? <>Nas emendas {deUf} {estado.pago ? "pagas" : "indicadas"} de {anoDaConta(estado)}{(anoDaConta(estado) ?? 0) >= new Date().getFullYear() && " até agora"}, nenhuma tem {c.nome} como destino.</>
-        : <>Ainda não temos as emendas dos deputados estaduais {deUf}. Cada estado publica de um jeito, e por enquanto a conta tem {listaCobertos}.</>}
+        : <>Ainda não temos as emendas dos deputados estaduais {deUf}. Cada estado publica de um jeito. {cobertura}</>}
     </p>
   </section>
 ))}

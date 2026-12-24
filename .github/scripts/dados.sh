@@ -130,6 +130,9 @@ fila_independente() {
   # que dizem às páginas qual versão está no ar.
   pipe pode-falhar "Explorador de emendas" explorador-emendas --sem-baixar
   pipe pode-falhar "Mapa das emendas" emendas-mapa --sem-baixar
+  # O mesmo mapa com as emendas dos deputados estaduais (o botão "Deputados estaduais"): a pasta é feita a cada três meses
+  # pelo emendas-estaduais.yml; aqui só o resumo.
+  pipe pode-falhar "Mapa das emendas estaduais" emendas-mapa-estadual --sem-baixar
   # Os vídeos da série "Sua Cidade" (o bloco "Em vídeo" da aba A prefeitura): a lista que o robô da série sobe ao bucket
   # de 2 em 2 horas (docs/video-vox/caixa/videos_site.py). Se o download falhar, fica a versão no ar ou a cópia.
   pipe_ref "Vídeos das cidades" pipeline/referencia/videos-cidade.json site/public/data/cidades/videos.json videos-cidade
@@ -218,8 +221,9 @@ fila_independente() {
   # um pull request com a cópia de referência; aqui só essa cópia.
   pipe pode-falhar "Políticos" politicos --sem-baixar
   # Emendas dos deputados estaduais (a seção da cidade e "Para onde mandou emendas" em /politicos): cada estado publica
-  # de um jeito, e alguns portais só respondem do Brasil; a carga é à mão (uv run emendas-estaduais, docs/rodar-a-mao.md).
-  # Aqui, a cópia de referência.
+  # de um jeito, e alguns portais só respondem do Brasil; uma máquina de casa lê os 27 a cada três meses
+  # (.github/scripts/fora-do-github/emendas-estaduais-trimestral.sh) e o emendas-estaduais.yml confere e abre um pull
+  # request com a cópia de referência; aqui só essa cópia.
   pipe pode-falhar "Emendas dos deputados estaduais" emendas-estaduais --sem-baixar
 }
 

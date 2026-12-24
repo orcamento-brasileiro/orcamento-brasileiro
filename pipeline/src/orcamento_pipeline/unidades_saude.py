@@ -11,7 +11,8 @@ Fontes do Ministério da Saúde:
   prefeitura: natureza jurídica de órgão ou entidade municipal (1031, 1120, 1155, 1244, 1279). A
   "esfera administrativa" do CNES diz quem faz a gestão, não quem é o dono (farmácias e clínicas
   particulares aparecem como municipais), por isso não é usada. Ficam de fora consultórios,
-  farmácias e unidades administrativas (secretaria, centrais de regulação e de abastecimento).
+  farmácias e unidades administrativas (secretaria, centrais de regulação e de abastecimento). As
+  ambulâncias, que o cadastro trata como estabelecimentos, vão num grupo só delas, fora da "Urgência".
 - SIH (Sistema de Informações Hospitalares, FTP do DATASUS, um arquivo .dbc por estado e mês): cada
   internação paga pelo SUS, com o hospital (CNES), a cidade do hospital e o valor. Por hospital, no
   ano: quantas internações começaram (AIH do tipo 1, sem as de continuação) e o valor total pago.
@@ -114,11 +115,22 @@ MUNICIPAL = {"1031", "1120", "1155", "1244", "1279"}
 # Tipo de unidade do CNES → grupo mostrado na página (os que não estão aqui ficam de fora).
 GRUPO = {
     "1": "Posto ou unidade básica", "2": "Posto ou unidade básica", "71": "Posto ou unidade básica", "72": "Posto ou unidade básica",
-    "20": "Urgência", "21": "Urgência", "73": "Urgência", "42": "Urgência",
+    "20": "Urgência", "21": "Urgência", "73": "Urgência", "42": "Ambulância",
     "5": "Hospital", "7": "Hospital", "15": "Hospital", "62": "Hospital",
     "4": "Especialidades", "36": "Especialidades", "39": "Exames", "70": "Saúde mental (CAPS)", "77": "Atenção domiciliar",
     "50": "Vigilância em saúde", "85": "Vacinação", "74": "Academia da saúde", "78": "Saúde mental (CAPS)", "79": "Especialidades",
 }
+
+
+def grupo_da_unidade(tipo: str, nome: str) -> str | None:
+    """O grupo mostrado na página, pelo tipo do cadastro; None para o que fica de fora.
+
+    "Urgência" é só lugar aonde a pessoa vai (pronto-socorro e pronto atendimento, como as UPAs). O CNES
+    cadastra cada ambulância, moto, barco ou helicóptero de resgate como um estabelecimento, no tipo 42
+    (unidade móvel pré-hospitalar): são quase três de cada quatro das "unidades de urgência" das prefeituras.
+    Algumas cidades registram o SAMU como pronto-socorro; aí o nome corrige o tipo."""
+    grupo = GRUPO.get(tipo)
+    return "Ambulância" if grupo == "Urgência" and re.match(r"SAMU\b", nome.upper()) else grupo
 
 
 def quem_administra(natureza: str, gestao: str) -> str:
@@ -664,8 +676,9 @@ def main() -> None:
     mun: dict[str, dict] = defaultdict(lambda: {"unidades": [], "hospitais": []})
     for cod, (ibge6, nome, tipo, natureza, bairro, _) in estab.items():
         ibge = seis_para_sete.get(ibge6)
-        if ibge and natureza in MUNICIPAL and tipo in GRUPO:
-            mun[ibge]["unidades"].append([cod, nome, GRUPO[tipo], bairro])
+        grupo = grupo_da_unidade(tipo, nome)
+        if ibge and natureza in MUNICIPAL and grupo:
+            mun[ibge]["unidades"].append([cod, nome, grupo, bairro])
 
     ambulatorio = sia(args.ano, args.paralelo_sia)
     for v in mun.values():

@@ -30,6 +30,7 @@ const quando = mesCnes ? `${MESES[Number(mesCnes) - 1]} de ${anoCnes}` : "";
 const NOMES: Record<string, [string, string]> = {
   "Posto ou unidade básica": ["posto ou unidade básica", "postos e unidades básicas"],
   "Urgência": ["unidade de urgência", "unidades de urgência"],
+  "Ambulância": ["ambulância", "ambulâncias"],
   "Hospital": ["hospital", "hospitais"],
   "Especialidades": ["centro de especialidades", "centros de especialidades"],
   "Exames": ["unidade de exames", "unidades de exames"],
@@ -97,10 +98,11 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
   if (!partes.length && x.valor <= 0) return "";
   return [partes.join(" e "), x.valor > 0 ? `${moedaCurta(x.valor)} pela tabela` : ""].filter(Boolean).join(" · ");
 };
-// O cartão: os tipos de unidade da prefeitura com nome curto (os 5 maiores; o resto junto em "Outras").
+// O cartão: os tipos de unidade da prefeitura com nome curto (seis; o resto junto em "Outras").
 const ROTULO: Record<string, string> = {
   "Posto ou unidade básica": "Postos de saúde",
   "Urgência": "Unidades de urgência",
+  "Ambulância": "Ambulâncias",
   "Hospital": "Hospitais da prefeitura",
   "Especialidades": "Centros de especialidades",
   "Exames": "Unidades de exames",
@@ -111,20 +113,23 @@ const ROTULO: Record<string, string> = {
   "Academia da saúde": "Academias da saúde",
 };
 const CURTO: Record<string, string> = {
-  "Posto ou unidade básica": "postos", "Urgência": "urgência", "Hospital": "hospitais", "Especialidades": "especialidades",
+  "Posto ou unidade básica": "postos", "Urgência": "urgência", "Ambulância": "ambulâncias", "Hospital": "hospitais", "Especialidades": "especialidades",
   "Exames": "exames", "Saúde mental (CAPS)": "CAPS", "Atenção domiciliar": "atenção em casa", "Vigilância em saúde": "vigilância",
   "Vacinação": "vacinação", "Academia da saúde": "academias",
 };
 const grupos = u?.porGrupo ?? [];
 // Com hospitais, as unidades ficam fechadas em "Ver as N unidades"; sem hospitais, a lista é só delas.
 const CaixaUnidades = u && u.hospitais.length > 0 ? "details" : "div";
-// Os tipos que o leitor procura vêm primeiro (postos, urgência, especialidades, CAPS, hospitais); o resto, por tamanho.
-const ORDEM = ["Posto ou unidade básica", "Urgência", "Especialidades", "Saúde mental (CAPS)", "Hospital"];
+// Os tipos que o leitor procura vêm primeiro (postos, urgência, especialidades, CAPS, hospitais) e as
+// ambulâncias logo depois, para não se misturarem às "Outras"; o resto, por tamanho.
+const ORDEM = ["Posto ou unidade básica", "Urgência", "Especialidades", "Saúde mental (CAPS)", "Hospital", "Ambulância"];
 const ordenados = [...grupos].sort((a, b) =>
   (ORDEM.indexOf(a[0]) + 1 || 99) - (ORDEM.indexOf(b[0]) + 1 || 99) || b[1] - a[1]);
-const gruposCartao: [string, number][] = (ordenados.length > 6
-  ? [...ordenados.slice(0, 5), ["Outras", ordenados.slice(5).reduce((s, [, n]) => s + n, 0)] as [string, number]]
+const gruposCartao: [string, number][] = (ordenados.length > 7
+  ? [...ordenados.slice(0, 6), ["Outras", ordenados.slice(6).reduce((s, [, n]) => s + n, 0)] as [string, number]]
   : ordenados).map(([g, n]) => [g === "Outras" ? "Outras" : ROTULO[g] ?? g, n]);
+const notaAmbulancia = grupos.some(([g]) => g === "Ambulância")
+  ? " Cada ambulância tem um cadastro próprio no SUS e por isso entra na conta das unidades; as motos e os barcos de resgate contam como ambulância." : "";
 const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase()).join(", ") + (ordenados.length > 3 ? "…" : "");
 ---
 
@@ -246,6 +251,7 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
       O valor das internações e dos procedimentos do SIA é o que o SUS paga pela tabela nacional; não é o custo da
       unidade, que tem salários e outras despesas pagas por fora, sobretudo nas públicas. Os nomes vêm do cadastro, às vezes sem acentos.
       Unidades da prefeitura no cadastro do SUS de {quando}.
+      {notaAmbulancia}
     </p>
     <p class="fonte">Fonte: {u.fonte}. Cadastro de {quando}; internações e atendimentos de {u.ano}{quandoCob && `; cobertura de ${quandoCob}`}.</p>
   </section>
@@ -339,6 +345,7 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
       <p class="menor">
         O valor das internações e dos procedimentos do SIA é o que o SUS paga pela tabela nacional; não é o custo da
         unidade, que tem salários e outras despesas pagas por fora, sobretudo nas públicas. Os nomes vêm do cadastro, às vezes sem acentos.
+        {notaAmbulancia}
       </p>
     </div>
     <div class="lado">

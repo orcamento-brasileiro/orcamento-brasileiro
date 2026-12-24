@@ -843,7 +843,7 @@ export function unidadesSaudeDe(c: Cidade): UnidadesSaude | null {
   const v = docUnidades?.mun[String(c.ibge)];
   if (!docUnidades || !v) return null;
   // Primeiro o que a pessoa mais procura: o posto, a urgência, o hospital.
-  const ORDEM = ["Posto ou unidade básica", "Urgência", "Hospital", "Especialidades", "Saúde mental (CAPS)", "Exames", "Vacinação", "Atenção domiciliar", "Vigilância em saúde", "Academia da saúde"];
+  const ORDEM = ["Posto ou unidade básica", "Urgência", "Hospital", "Especialidades", "Saúde mental (CAPS)", "Exames", "Vacinação", "Ambulância", "Atenção domiciliar", "Vigilância em saúde", "Academia da saúde"];
   const ordem = (g: string) => (ORDEM.indexOf(g) + 1 || 99);
   const unidades = v.unidades.map(([cnes, nome, grupo, bairro, atendimentos = 0, exames = 0, cirurgias = 0, valor = 0, abAt = 0, abDent = 0, abProc = 0, abVis = 0, abCol = 0, vacinas = 0]) =>
     ({ cnes, nome, grupo, bairro, atendimentos, exames, cirurgias, valor, ab: { atendimentos: abAt, dentista: abDent, procedimentos: abProc, visitas: abVis, coletivas: abCol }, vacinas }))

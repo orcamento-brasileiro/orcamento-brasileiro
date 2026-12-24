@@ -1,0 +1,17 @@
+[
+  {
+    "materia": "PEC 26/2026",
+    "apelido": "PEC do ajuste fiscal",
+    "nota": "Pacote fiscal de 07/12/2026: limite de 1,8% para o gasto, gatilho da dívida, CIDE digital. Análise em /analises/pec-ajuste-fiscal."
+  },
+  {
+    "materia": "PL 6155/2026",
+    "apelido": "CIDE digital e receitas do pacote fiscal",
+    "nota": "Projeto de lei de receitas do pacote fiscal de 07/12/2026."
+  },
+  {
+    "materia": "PLN 2/2026",
+    "apelido": "LDO 2027",
+    "nota": "Diretrizes do orçamento de 2027. Base de /regra-fiscal e /previsoes."
+  }
+]

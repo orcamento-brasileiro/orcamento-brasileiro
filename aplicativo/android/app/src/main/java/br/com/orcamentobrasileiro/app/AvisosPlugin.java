@@ -13,10 +13,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
-import org.json.JSONException;
-import org.json.JSONObject;
 
-/** O que as telas (src/avisos.js) pedem ao Android: permissão, ligar e desligar os avisos, e marcar o que já foi visto. */
+/** O que as telas (src/avisos.js) pedem ao Android: permissão, avisos, a cidade escolhida e abrir o site. */
 @CapacitorPlugin(name = "Avisos", permissions = @Permission(alias = "avisos", strings = { Manifest.permission.POST_NOTIFICATIONS }))
 public class AvisosPlugin extends Plugin {
 
@@ -58,27 +56,40 @@ public class AvisosPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Guarda a cidade escolhida: a barra e os avisos abrem a página dela. */
     @PluginMethod
-    public void visto(PluginCall call) {
-        try {
-            Conferir.guardarVisto(Conferir.guardado(getContext()), new JSONObject(call.getString("doc", "")));
-            call.resolve();
-        } catch (JSONException erro) {
-            call.reject("arquivo da cidade em formato inesperado", erro);
+    public void cidade(PluginCall call) {
+        String caminho = call.getString("caminho", "");
+        if (!caminho.matches("/cidades/[a-z]{2}/[a-z0-9-]+")) {
+            call.reject("cidade inválida");
+            return;
         }
+        Conferir.guardado(getContext()).edit().putString("caminho", caminho).apply();
+        call.resolve();
     }
 
-    /** A tela pedida pelo aviso que abriu o aplicativo, uma vez só. */
+    /** Sai das telas do aplicativo para o site: a página que o aviso pediu, a que não abriu, a da cidade ou o início. */
     @PluginMethod
-    public void rota(PluginCall call) {
-        call.resolve(new JSObject().put("rota", tirarRota(getActivity().getIntent())));
+    public void site(PluginCall call) {
+        String rota = tirarRota(getActivity().getIntent()), cidade = Site.cidade(getContext());
+        String url = rota != null ? Site.doAviso(getContext(), rota)
+            : Boolean.TRUE.equals(call.getBoolean("deNovo", false)) && Paginas.falhou != null ? Paginas.falhou
+            : cidade != null ? cidade : Site.INICIO;
+        abrir(url);
+        call.resolve();
     }
 
     @Override
     protected void handleOnNewIntent(Intent intent) {
         super.handleOnNewIntent(intent);
+        // Na abertura, o Capacitor também passa por aqui, antes de haver página: aí quem abre é site().
+        if (!((MainActivity) getActivity()).pronta()) return;
         String rota = tirarRota(intent);
-        if (rota != null) notifyListeners("abrir", new JSObject().put("rota", rota));
+        if (rota != null) abrir(Site.doAviso(getContext(), rota));
+    }
+
+    private void abrir(String url) {
+        getActivity().runOnUiThread(() -> ((MainActivity) getActivity()).abrir(url));
     }
 
     private static String tirarRota(Intent intent) {

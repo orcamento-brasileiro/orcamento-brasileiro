@@ -2,5 +2,7 @@
 <resources>
     <color name="branco">#FFFFFF</color>
     <color name="papel">#F7F4EC</color>
+    <color name="linha">#DDD6C6</color>
+    <color name="tinta">#3D3A33</color>
     <color name="verde">#0E6B3B</color>
 </resources>

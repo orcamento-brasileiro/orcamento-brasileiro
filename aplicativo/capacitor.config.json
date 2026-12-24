@@ -4,6 +4,8 @@
   "webDir": "dist",
   "backgroundColor": "#f7f4ec",
   "plugins": {
-    "CapacitorHttp": { "enabled": true }
+    "SystemBars": {
+      "insetsHandling": "disable"
+    }
   }
 }

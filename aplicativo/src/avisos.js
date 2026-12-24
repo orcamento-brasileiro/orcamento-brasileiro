@@ -1,10 +1,9 @@
-// A ponte para a parte do Android que confere a cidade em segundo plano e avisa (android/…/Avisos*.java).
-// No navegador, ela não existe: as funções respondem que não há aviso e a tela segue igual.
+// A ponte para a parte do Android (android/…/AvisosPlugin.java): avisos, cidade escolhida e abrir o site.
+// No navegador, ela não existe: as funções respondem que não há aviso, e o site abre como um link comum.
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { BASE } from "./dados.js";
 
-const nativo = Capacitor.isNativePlatform();
-const Avisos = nativo ? registerPlugin("Avisos") : null;
+const Avisos = Capacitor.isNativePlatform() ? registerPlugin("Avisos") : null;
 
 /** Pede a permissão do aparelho. Devolve true se a pessoa deixou. */
 export async function pedirPermissao() {
@@ -19,7 +18,7 @@ export async function ligados() {
 
 /** Liga ou desliga, para a cidade e os assuntos escolhidos. */
 export async function configurar(cidade, escolhas) {
-  await Avisos?.configurar({ base: BASE, ibge: String(cidade.ibge), nome: cidade.nome, emendas: escolhas.emendas, contas: escolhas.contas });
+  await Avisos?.configurar({ base: BASE, ibge: String(cidade.ibge), emendas: escolhas.emendas, contas: escolhas.contas });
 }
 
 /** Com os avisos já ligados, passa a cidade e o endereço de agora. Quem disse "Agora não" continua sem aviso. */
@@ -27,14 +26,13 @@ export async function renovar(cidade, escolhas) {
   if (await ligados()) await configurar(cidade, escolhas);
 }
 
-/** A pessoa acabou de ver estes dados: o próximo aviso só conta o que vier depois. */
-export async function visto(doc) {
-  await Avisos?.visto({ doc: JSON.stringify(doc) });
+/** A cidade da barra de baixo. */
+export async function cidadeDaBarra(caminho) {
+  await Avisos?.cidade({ caminho });
 }
 
-/** Chama `abrir(rota)` quando a pessoa toca no aviso, com o aplicativo fechado ou aberto. */
-export async function aoAbrir(abrir) {
-  if (!Avisos) return;
-  Avisos.addListener("abrir", (d) => abrir(d.rota));
-  abrir((await Avisos.rota()).rota);
+/** Sai para o site: a página que não abriu, a que um aviso pediu, a da cidade ou o início. */
+export async function abrirSite({ deNovo = false } = {}) {
+  if (Avisos) await Avisos.site({ deNovo });
+  else location.href = "https://orcamentobrasileiro.com.br/";
 }

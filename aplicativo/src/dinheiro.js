@@ -2,16 +2,17 @@
 // trocar de conta. Depois vêm as mesmas perguntas em toda área, uma resposta por tela. As frases e os números vêm prontos de scripts/areas.mjs.
 import { arquivo } from "./dados.js";
 import { bandeira, desenhoDaArea, desenhoDoLugar } from "./desenhos.js";
+import { barra } from "./pecas.js";
 import { corpoDaPergunta, ligarPergunta } from "./perguntas.js";
 import { botaoVoltar, colunas, desviar, esperar, milhar, pintar, proxima, reais, semDados, SETA } from "./telas.js";
-import { aCidade, emCidade, escapar as x, moeda, simples } from "./texto.js";
+import { aCidade, buscador, emCidade, escapar as x, moeda, paraBusca } from "./texto.js";
 
 const TAMANHO = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "p");
 const partes = (lista) => `<ul class="partes">${lista.map((p, i) => `<li class="${TAMANHO(p.n)} tom${Math.min(i, 3)}" style="flex-grow:${p.n}"><span>${x(p.nome)}</span><b>${reais(p.n)}</b></li>`).join("")}</ul>`;
 const deCem = (a) => (a.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(a.n));
 /** A área por onde a pessoa entrou, para a faixa certa crescer e encolher. */
 let entrou = "";
-const faixa = (a, vai) => `<a class="faixa area-${a.cod} ${TAMANHO(a.n)}${a.id === vai ? " vai" : ""}" style="flex-grow:${Math.max(a.n, 1)}" href="#/${a.id === "outras" ? "outras" : `area/${a.id}`}">
+const faixa = (a, vai) => `<a class="faixa area-${a.cod} ${TAMANHO(a.n)}${/\S{14}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}" style="flex-grow:${Math.max(a.n, 1)}" href="#/${a.id === "outras" ? "outras" : `area/${a.id}`}">
       ${desenhoDaArea(a.cod)}<span class="nome">${x(a.nome)}${a.sub && (a.n >= 14 || a.id === "outras") ? `<small>${x(a.sub)}</small>` : ""}</span><b>${deCem(a)}</b></a>`;
 
 function telaPilha(d, c) {
@@ -46,6 +47,7 @@ function telaArea(d, c, id) {
       <div class="titulo">${desenhoDaArea(a.cod)}<h1 tabindex="-1"${/\S{10}/.test(a.nome) ? ' class="comprido"' : ""}>${x(a.nome)}</h1><b><small>${a.texto ? "" : `de ${reais(100)}`}</small>${deCem(a)}</b></div>
       <p class="no-ano">${x(a.v)} em ${d.ano}</p>
     </div>
+    ${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
     ${miuda ? `<ul class="partes-miudas">${a.partes.map((p, i) => `<li><p><span>${x(p.nome)}</span><b>${x(p.v)}</b></p><i style="width:${Math.max(1, (100 * valor[i]) / Math.max(...valor))}%"></i></li>`).join("")}</ul>` : a.partes.length > 1 ? partes(a.partes) : ""}
     <ul class="perguntas">${a.perguntas.map((q) => `<li><a href="#/area/${id}/${q.id}"><span><b>${x(q.p)}</b><small>${x(q.curta)}</small></span>${SETA}</a></li>`).join("")}</ul>
     ${a.cap ? `<a class="tudo" href="#/cap/${a.cap}">${TODOS(a)}${SETA}</a>` : ""}
@@ -71,8 +73,9 @@ const RESPOSTAS = {
       <div class="junto"><p id="outras"></p><span class="selo" id="selo"></span></div>
       <p class="nota" id="aviso"></p>`;
   },
-  quem(q) {
+  quem(q, c, d) {
     return `<h1 tabindex="-1">${x(q.frase)}</h1>
+      ${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
       ${partes(q.partes)}
       ${q.lista ? `<h2>${x(q.lista.titulo)}</h2>
       <ul class="lista">${q.lista.itens.map((i) => `<li><p><span>${x(i.nome)}</span><b>${moeda(i.v)}</b></p></li>`).join("")}</ul>${q.lista.nota ? `<p class="nota">${x(q.lista.nota)}</p>` : ""}` : ""}`;
@@ -93,9 +96,9 @@ const RESPOSTAS = {
 /** Bolinhas, as primeiras pintadas; ou as duas barras, para o que não é "de cada 100". */
 function desenharSinal(s) {
   if (s.de <= 0 || s.v > s.de) {
-    const maior = s.de < 0 ? -s.de : Math.max(s.v, s.par ?? 0) * 1.12;
-    const barra = (nome, v, texto, cheia) => `<div class="barra"><p>${nome}<b>${x(texto)}</b></p><span class="trilho"><i${cheia ? ' class="cheia-barra"' : ""} style="width:${(100 * v) / maior}%"></i></span></div>`;
-    return `<div class="barras${s.de < 0 ? " regua" : ""}">${barra("Aqui", s.v, s.t[0], true)}${s.par !== null ? barra("Parecidas", s.par, s.t[1], false) : ""}</div>`;
+    const maior = s.de < 0 ? -s.de : Math.max(s.v, s.par ?? 0);
+    const linha = (nome, v, texto, classe) => `<div class="barra"><p>${nome}<b>${x(texto)}</b></p>${barra((100 * v) / maior, null, classe, s.de >= 0)}</div>`;
+    return `<div class="barras${s.de < 0 ? " regua" : ""}">${linha("Aqui", s.v, s.t[0], "cheia-barra")}${s.par !== null ? linha("Parecidas", s.par, s.t[1]) : ""}</div>`;
   }
   const colunas = s.de === 1000 ? 40 : Math.min(10, s.de), linhas = Math.ceil(s.de / colunas), passo = 10, raio = s.de === 1000 ? 3.6 : 3.9, pintadas = Math.round(s.v);
   const bolas = (de, ate) => Array.from({ length: ate - de }, (_, k) => { const i = de + k; return `<circle cx="${(i % colunas) * passo + 5}" cy="${Math.floor(i / colunas) * passo + 5}" r="${raio}"/>`; }).join("");
@@ -144,9 +147,9 @@ function telaLugares(d, c, area) {
 }
 const VISTOS = 40;
 function ligarBusca(tela, lista) {
-  const campo = tela.querySelector(".busca"), certos = lista.map((l) => [simples(`${l[2]} ${l[0]}`), l]).sort((a, b) => a[1][2].localeCompare(b[1][2], "pt-BR"));
+  const campo = tela.querySelector(".busca"), certos = lista.map((l) => [paraBusca(`${l[2]} ${l[0]}`), l]).sort((a, b) => a[1][2].localeCompare(b[1][2], "pt-BR"));
   const listar = () => {
-    const b = simples(campo.value), achados = certos.filter(([t]) => ` ${t}`.includes(` ${b}`));
+    const tem = buscador(campo.value), achados = tem ? certos.filter(([t]) => tem(t)) : certos;
     tela.querySelector(".lista-lugares").innerHTML = achados.slice(0, VISTOS).map(([, [nome, tipo, bairro]]) => `<li><b>${x(nome)}</b><small>${x([tipo, bairro].filter(Boolean).join(" · "))}</small></li>`).join("");
     tela.querySelector(".nota").textContent = !achados.length ? "Não achamos esse nome. Tente só o começo, ou o bairro vizinho." : achados.length > VISTOS ? `E mais ${milhar(achados.length - VISTOS)}. Escreva o bairro para achar o seu.` : "";
   };
@@ -158,10 +161,10 @@ function ligarBusca(tela, lista) {
 const SEM_FAIXA = { ruas: "ruas", saude: "saude", educacao: "educacao" };
 /** Abre a pilha (dinheiro), as outras áreas (outras), uma área (area/saude) ou uma pergunta dela (area/saude/quem). */
 export async function abrir([nome, area, id], c, mostrar, site) {
-  const aqui = location.hash, d = await esperar(arquivo("", c.ibge), mostrar);
+  const aqui = location.hash, pilha = arquivo("", c.ibge), outros = arquivo("tudo", c.ibge), d = await esperar(pilha, mostrar);   // os dois juntos: com a rede parada, a espera é uma só
   if (location.hash !== aqui) return;   // a pessoa já foi para outra tela
   if (!d) {
-    const tudo = await esperar(arquivo("tudo", c.ibge), mostrar);
+    const tudo = await esperar(outros, mostrar);
     if (location.hash !== aqui) return;
     // A cidade que não entregou as contas tem os outros números; sem internet, a tela diz isso.
     return tudo?.sempilha ? desviar(nome === "area" && SEM_FAIXA[area] ? `#/cap/${SEM_FAIXA[area]}` : "#/tudo") : semDados(c, mostrar);

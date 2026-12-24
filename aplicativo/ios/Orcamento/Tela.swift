@@ -3,7 +3,7 @@ import WebKit
 
 /// O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamentobrasileiro.com.br na hora: o que muda no site muda
 /// aqui. Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (../src), porque têm de funcionar sem rede.
-final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBarDelegate {
+final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UITabBarDelegate {
     private enum Aba: Int, CaseIterable {
         case inicio, cidade, menu, avisos, enviar
         var nome: String { ["Início", "Cidade", "Menu", "Avisos", "Enviar"][rawValue] }
@@ -16,7 +16,10 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
     private let ponte = Ponte(), planilhas = Planilhas()
     private var olhos: [NSKeyValueObservation] = []
     private var comBarra: NSLayoutConstraint!, semBarra: NSLayoutConstraint!
+    /// Só existe enquanto a página do site pedida ainda não chegou.
     private var relogio: Timer?
+    /// Sobe a cada pedido: a resposta de uma página que demora não desfaz um toque mais novo.
+    private var vez = 0
     /// A página que não abriu, para o "Tentar de novo".
     private var falhou: String?
     /// O que o toque num aviso pediu, enquanto a primeira tela ainda não abriu.
@@ -35,6 +38,8 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         ajustes.userContentController.addScriptMessageHandler(ponte, contentWorld: .page, name: "avisos")
         ajustes.userContentController.add(planilhas, name: "planilhas")
         ajustes.userContentController.addUserScript(Planilhas.script)
+        ajustes.userContentController.add(self, name: "telas")
+        ajustes.userContentController.addUserScript(Tela.script)
         ponte.tela = self
         planilhas.tela = self
 
@@ -79,12 +84,36 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
 
     func abrir(_ endereco: String) {
         guard let url = URL(string: endereco) else { return }
-        // Das telas do aplicativo para outra delas, só muda o que vem depois do #.
-        if url.scheme == Site.esquema, pagina.url?.scheme == Site.esquema, let tela = url.fragment {
-            pagina.evaluateJavaScript("location.hash = '#\(tela)'")
+        vez += 1
+        let vinha = url.scheme == Site.esquema && desistir()
+        // Das telas do aplicativo para outra delas, só muda o que vem depois do #. Vale a página que está na tela: pagina.url já é a que vem.
+        if url.scheme == Site.esquema, pagina.backForwardList.currentItem?.url.scheme == Site.esquema, let tela = url.fragment {
+            pagina.evaluateJavaScript("if (location.hash !== '#\(tela)') location.hash = '#\(tela)'; else if (\(vinha)) \(Tela.deNovo)")
             return
         }
         pagina.load(URLRequest(url: url))
+    }
+
+    /// A pessoa foi para uma tela do aplicativo: a página do site que ainda vinha, e o relógio dela, não podem tomar o lugar dessa tela.
+    private func desistir() -> Bool {
+        guard relogio != nil else { return false }
+        pagina.stopLoading()
+        chegou()
+        carregando.isHidden = true
+        return true
+    }
+
+    /// Parar a página que vinha para também os números que a tela estava baixando: ela é desenhada de novo (src/main.js), já sem o pedido parado.
+    private static let deNovo = "setTimeout(() => dispatchEvent(new Event('tentar')), 50)"
+    /// Uma ligação da própria tela, ou voltar, troca só o que vem depois do #, e o WebKit não conta isso enquanto outra página está vindo.
+    private static let script = WKUserScript(source: "if (location.protocol === '\(Site.esquema):') addEventListener('hashchange', () => webkit.messageHandlers.telas.postMessage(''))", injectionTime: .atDocumentStart, forMainFrameOnly: true)
+
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard m.frameInfo.securityOrigin.protocol == Site.esquema, desistir() else { return }
+        // Para quem voltou, a lista do iPhone ficou uma tela atrasada, e o próximo "voltar" não faria nada.
+        let aqui = m.frameInfo.request.url, lista = pagina.backForwardList
+        if let antes = lista.backItem, antes.url == aqui, lista.currentItem?.url != aqui { pagina.go(to: antes) }
+        pagina.evaluateJavaScript(Tela.deNovo)
     }
 
     /// Sai das telas do aplicativo para o site: a página que o aviso pediu, a que não abriu, a da cidade ou o início.
@@ -135,8 +164,9 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))   // Brasília passa direto para o site
         case .avisos: abrir(Site.local(Site.cidade == nil ? "cidade" : "avisos"))
         case .menu:   // o ☰ do próprio site: um item novo lá aparece aqui sozinho
-            pagina.evaluateJavaScript("(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()") { [weak self] tem, _ in
-                if tem as? Bool != true { self?.abrir(Site.inicio + "#menu") }
+            vez += 1
+            pagina.evaluateJavaScript("(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()") { [weak self, vez] tem, _ in
+                if tem as? Bool != true, vez == self?.vez { self?.abrir(Site.inicio + "#menu") }
             }
         case .enviar:
             if Site.eDoSite(url) { return compartilhar([pagina.title ?? "", url!]) }
@@ -154,7 +184,14 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, UITabBar
         guard a.targetFrame?.isMainFrame != false, let url = a.request.url else { return .allow }
         if url.scheme == Site.esquema { return .allow }
         if Site.eDoSite(url) {
-            if a.targetFrame == nil { v.load(a.request); return .cancel }   // target=_blank
+            guard let alvo = a.targetFrame else { v.load(a.request); return .cancel }   // target=_blank
+            // Um # da página que está na tela não baixa nada: não há o que esperar.
+            func semParte(_ u: URL?) -> Substring? { u?.absoluteString.prefix { $0 != "#" } }
+            if url.fragment != nil, a.navigationType != .reload, semParte(url) == semParte(alvo.request.url) {
+                chegou()
+                carregando.isHidden = true
+                return .allow
+            }
             esperar(url.absoluteString)
             return .allow
         }

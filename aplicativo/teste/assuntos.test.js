@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ASSUNTOS, paraVoce } from "../src/assuntos.js";
+import { ASSUNTOS, COMUNS, paraVoce } from "../src/assuntos.js";
 
 const UFS = { MG: "Minas Gerais", DF: "Distrito Federal" };
 const uberlandia = { nome: "Uberlândia", uf: "MG", ibge: 3170206 }, tudo = ["cidade", "estado", "uniao"];
@@ -10,6 +10,7 @@ test("sem escolher nada, os três lugares com os quatro assuntos mais comuns", (
   assert.deepEqual(p.map((x) => x.nome), ["Uberlândia", "Minas Gerais", "Governo federal"]);
   assert.deepEqual(p.map((x) => x.endereco), ["#/dinheiro", "/estados/mg/", "/explorer"]);
   assert.ok(p.every((x) => x.botoes.length === 4));
+  assert.deepEqual(p[0].botoes.map(([, , cod]) => cod), COMUNS);   // os que "O que você quer ver?" mostra marcados
   assert.deepEqual(p[0].botoes[0], ["Saúde", "#/area/saude", "saude"]);
   assert.deepEqual(p[1].botoes[0], ["Saúde", "/estados/mg/#saude", "saude"]);
   assert.deepEqual(p[2].botoes[0], ["Saúde", "/explorer?ano=2025&f=funcao:10&por=subfuncao&refin=0", "saude"]);

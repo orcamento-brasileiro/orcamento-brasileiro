@@ -32,8 +32,11 @@ async function baixar(tipo, qual) {
     const r = await fetch(`${CIDADES}/${tipo && `${tipo}/`}${qual}.${APERTADO ? "z" : "json"}`, { signal: parar.signal });
     if (!r.ok) throw new Error(r.status);
     const dado = APERTADO ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json();
-    if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, tipo));
-    naMao.set(tipo, { qual, dado });
+    // Quem trocou de cidade no meio do caminho não fica com o arquivo da cidade de antes.
+    if (tipo === "geral" || qual === cidade()?.ibge) {
+      if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, tipo));
+      naMao.set(tipo, { qual, dado });
+    }
     return dado;
   } catch { return null; } finally { clearTimeout(relogio); }
 }

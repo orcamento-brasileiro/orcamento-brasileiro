@@ -7,12 +7,12 @@ import "@fontsource-variable/source-serif-4";
 import "./estilo.css";
 import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
-import { ASSUNTOS, BRASILIA, daqui, paraVoce } from "./assuntos.js";
+import { ASSUNTOS, BRASILIA, COMUNS, daqui, paraVoce } from "./assuntos.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
 import * as dinheiro from "./dinheiro.js";
 import { bandeira, CIDADEZINHA, desenho } from "./desenhos.js";
 import * as perguntas from "./perguntas.js";
-import { esquecerNomes } from "./telas.js";
+import { esquecerNomes, semDados } from "./telas.js";
 import { deCidade, escapar as x, procurar } from "./texto.js";
 
 const tela = document.getElementById("tela");
@@ -87,12 +87,12 @@ function telaCidade() {
 
 // --- 3. O que aparece em "Para você", para quem quiser mudar -------------------------------------------------------------------------------------
 function telaAssuntos() {
-  const c = cidade(), g = gosta();
+  const c = cidade(), g = gosta(), marcado = g.assuntos.length ? g.assuntos : COMUNS;   // sem escolha ainda, os que já aparecem em "Para você"
   const lugares = [["cidade", c?.nome, "Sua cidade"], ["estado", c && c.uf !== "DF" ? UFS[c.uf] : null, "Seu estado"], ["uniao", "Governo federal", "O país"]].filter(([, nome]) => nome);
   mostrar(`<main class="pagina">
     <h1 tabindex="-1">O que você quer ver?</h1>
     <p class="linha">Escolha quantos quiser. Eles aparecem primeiro quando você abrir o aplicativo.</p>
-    <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${g.assuntos.includes(cod) ? " checked" : ""}>${desenho(cod)}<span>${nome}</span></label>`).join("")}</div>
+    <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${marcado.includes(cod) ? " checked" : ""}>${desenho(cod)}<span>${nome}</span></label>`).join("")}</div>
     ${lugares.length > 1 ? `<h2>De quem?</h2>
     <div role="group" aria-label="De quem">${lugares.map(([id, nome, sub]) => `<label class="chave"><span><b>${x(nome)}</b><small>${sub}</small></span><input type="checkbox" role="switch" name="lugar" value="${id}"${g.lugares.includes(id) ? " checked" : ""}></label>`).join("")}</div>` : ""}
     <div class="fim">
@@ -149,7 +149,7 @@ function telaInicio() {
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="so-leitor" tabindex="-1">Para você</h1>
     ${partes.map((p) => `<section class="lugar">
-      <a class="nome" href="${endereco(p.endereco)}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b${/\S{12}/.test(p.nome) ? ' class="comprido"' : ""}>${x(p.nome)}</b></span>${DIREITA}</a>
+      <a class="nome" href="${endereco(p.endereco)}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b class="${/\S{13}/.test(p.nome) ? "comprido mais" : /\S{10}/.test(p.nome) ? "comprido" : ""}">${x(p.nome)}</b></span>${DIREITA}</a>
       <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${endereco(onde)}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
     </section>`).join("")}
     <ul class="mudar">
@@ -183,7 +183,9 @@ async function navegar() {
   if (nome === "avisos" && c) return telaAvisos(aindaAqui);
   if (nome === "inicio") return telaInicio();
   const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
-  if (modulo && c) return daqui(c) ? modulo.abrir([nome, ...resto], c, mostrarSe, `${SITE}${c.caminho}/`) : location.replace(`${SITE}${c.caminho}/${BRASILIA[resto[0]] ?? ""}`);
+  // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
+  const quebrou = (e) => { semDados(c, mostrarSe, "Não deu para abrir esta página"); throw e; };
+  if (modulo && c) return daqui(c) ? modulo.abrir([nome, ...resto], c, mostrarSe, `${SITE}${c.caminho}/`).catch(quebrou) : location.replace(`${SITE}${c.caminho}/${BRASILIA[resto[0]] ?? ""}`);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.
   if (c) {
     const achada = CIDADES.find((k) => String(k[2]) === String(c.ibge));

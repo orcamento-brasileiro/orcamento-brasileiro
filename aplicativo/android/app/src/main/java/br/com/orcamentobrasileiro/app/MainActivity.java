@@ -25,6 +25,8 @@ public class MainActivity extends BridgeActivity {
     /** Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. */
     private boolean comecando;
     private boolean teclado;
+    /** Sobe a cada pedido: a resposta de uma página que demora não desfaz um toque mais novo. */
+    private int vez;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,6 +49,7 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (paginas.ficar(pagina)) return;   // a página pedida ainda não chegou: voltar desiste dela
                 // Com o menu ou uma janela do site (o vídeo) aberta, voltar fecha.
                 pagina.evaluateJavascript("(()=>{const j=document.querySelector('dialog[open]');if(j){j.close();return true}const m=document.querySelector('details.menu[open]');if(m)m.open=false;return !!m})()", fechou -> {
                     if ("true".equals(fechou)) return;
@@ -80,6 +83,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     void abrir(String url) {
+        vez++;
         paginas.abrir(pagina, url);
     }
 
@@ -104,9 +108,12 @@ public class MainActivity extends BridgeActivity {
         });
         findViewById(R.id.aba_avisos).setOnClickListener(v -> abrir(Site.local(Site.cidade(this) == null ? "cidade" : "avisos")));
         // O menu é o ☰ do próprio site: um item novo lá aparece aqui sozinho.
-        findViewById(R.id.aba_menu).setOnClickListener(v -> pagina.evaluateJavascript(
-            "(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()",
-            tem -> { if (!"true".equals(tem)) abrir(Site.INICIO + "#menu"); }));
+        findViewById(R.id.aba_menu).setOnClickListener(v -> {
+            int esta = ++vez;
+            pagina.evaluateJavascript(
+                "(()=>{const m=document.querySelector('details.menu');if(m)m.open=!m.open;return !!m})()",
+                tem -> { if (!"true".equals(tem) && esta == vez) abrir(Site.INICIO + "#menu"); });
+        });
         findViewById(R.id.aba_enviar).setOnClickListener(v -> {
             String url = pagina.getUrl();
             boolean doSite = url != null && Site.eDoSite(Uri.parse(url));

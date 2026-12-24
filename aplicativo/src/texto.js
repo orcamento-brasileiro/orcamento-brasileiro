@@ -10,7 +10,7 @@ export function primeiraFrase(t) {
   return m ? m[1].replace(/\u0001/g, " ") : t;
 }
 /** O texto dos arquivos traz quatro marcas (scripts/converter.mjs): negrito, página de fora, palavra explicada e outra tela daqui. O resto sai escapado.
- *  `tem` diz se a outra tela existe nesta cidade; se não existe, fica só o texto. */
+ *  `tem` diz se a outra tela existe nesta cidade; se não existe, fica só o texto. A palavra explicada não é um <button>, que o navegador separa da vírgula. */
 export function rico(t, tem = () => true) {
   const abertas = [];
   return String(t ?? "").split(/(<\/?[bagr](?: [^<>]*)?>)/).map((p) => {
@@ -19,7 +19,7 @@ export function rico(t, tem = () => true) {
     const [, fecha, marca, onde = ""] = m;
     if (fecha) return abertas.pop() ?? "";
     const url = marca === "a" && /^href="(https?:[^"]+)"$/.exec(onde)?.[1], tela = marca === "r" && /^#\/[\w/-]+$/.test(onde) && tem(onde);
-    const [abre, fim] = marca === "b" ? ["<b>", "</b>"] : url ? [`<a href="${escapar(url)}">`, "</a>"] : tela ? [`<a href="${onde}">`, "</a>"] : marca === "g" && /^[\w-]+$/.test(onde) ? [`<button type="button" class="termo" data-termo="${onde}">`, "</button>"] : ["", ""];
+    const [abre, fim] = marca === "b" ? ["<b>", "</b>"] : url ? [`<a href="${escapar(url)}">`, "</a>"] : tela ? [`<a href="${onde}">`, "</a>"] : marca === "g" && /^[\w-]+$/.test(onde) ? [`<span role="button" tabindex="0" class="termo" data-termo="${onde}">`, "</span>"] : ["", ""];
     abertas.push(fim);
     return abre;
   }).join("");
@@ -34,18 +34,28 @@ export function curta(q) {
   return semMarcas(primeiraFrase(de)).replace(/[:.]$/, "");
 }
 
-/** As cidades que começam com o que a pessoa escreveu; depois, as que têm uma palavra que começa assim. A lista já vem da maior para a menor. */
+/** O que não conta numa busca: "coleta de lixo" acha o que tem "coleta" e "lixo". */
+const MIUDAS = new Set("de do da dos das em no na nos nas e o a os as".split(" "));
+/** "médicos" acha "médico", "hospital" acha "hospitais": a outra forma da palavra, inteira. */
+const FORMAS = [[/[oa]es$/, "ao"], [/([ao])is$/, "$1l"], [/eis$/, "el"], [/ns$/, "m"], [/([rsz])es$/, "$1"], [/s$/, ""], [/ao$/, "oes"], [/l$/, "is"], [/m$/, "ns"]];
+/** O texto pronto para a busca, com um espaço em volta de cada palavra. */
+export const paraBusca = (t) => ` ${simples(t)} `;
+/** De "coleta de lixo" para uma função que diz se um texto (paraBusca) tem todas as palavras, cada uma no começo de uma palavra dele; null se não há o que procurar. */
+export function buscador(busca) {
+  const todas = simples(busca).split(" ").filter(Boolean), uteis = todas.filter((p) => !MIUDAS.has(p));
+  const formas = (uteis.length ? uteis : todas).map((p) => [` ${p}`, ...(p.length > 3 ? FORMAS.flatMap(([de, para]) => (de.test(p) ? [` ${p.replace(de, para)} `] : [])) : [])]);
+  return formas.length ? (t) => formas.every((f) => f.some((p) => t.includes(p))) : null;
+}
+
+/** As cidades com o nome exato; depois as que começam com o que a pessoa escreveu; depois as que têm as palavras dele. O estado pode vir junto ("bom jesus rs").
+ *  A lista já vem da maior para a menor. */
+const nomes = new WeakMap();
 export function procurar(cidades, busca, quantas = 6) {
-  const b = simples(busca);
-  if (!b) return [];
-  const comeco = [], meio = [];
-  for (const c of cidades) {
-    const n = simples(c[0]);
-    if (n.startsWith(b)) comeco.push(c);
-    else if (n.includes(` ${b}`)) meio.push(c);
-    if (comeco.length === quantas) break;
-  }
-  return [...comeco, ...meio].slice(0, quantas);
+  const b = simples(busca), tem = buscador(busca), achadas = [[], [], []];
+  if (!tem) return [];
+  if (!nomes.has(cidades)) nomes.set(cidades, cidades.map(([nome, uf]) => [simples(nome), paraBusca(`${nome} ${uf}`)]));
+  nomes.get(cidades).forEach(([n, comUf], i) => { const k = n === b || comUf === ` ${b} ` ? 0 : comUf.startsWith(` ${b}`) ? 1 : tem(comUf) ? 2 : -1; if (k >= 0) achadas[k].push(cidades[i]); });
+  return achadas.flat().slice(0, quantas);
 }
 
 /** "de Uberlândia", mas "do Rio de Janeiro"; "em" e o nome sozinho seguem a mesma regra. */

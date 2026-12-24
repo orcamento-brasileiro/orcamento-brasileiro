@@ -146,6 +146,17 @@ const TIPOS = {
 };
 const VISTOS = [["Posto ou unidade básica", "posto"], ["Urgência", "urgencia"], ["Hospital", "hospital"]];
 const OUTROS = { "Especialidades": "especialistas", "Saúde mental (CAPS)": "saúde mental", "Exames": "exames", "Vacinação": "vacinação", "Atenção domiciliar": "atendimento em casa", "Academia da saúde": "exercício" };
+/** O posto de um presídio só atende quem está preso: continua na conta, mas quem procura um posto fica sabendo. */
+export const noPresidio = (nome) => /\bpris[io]*na(?:l|is)?\b|\bde prisao\b|\bpenit(?:enci|\b)|\bcadeiao\b|(?<!\b(?:vila do|fernando) )\bpresidio|\bcadeia publica|\b(?:casa|centro|ala) de detencao|privad[ao]s de liberdade|\bde custodia e /.test(nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+export const SO_PRESOS = "Posto dentro de presídio, só para presos";
+
+/** O mesmo aviso do alto da página da cidade: as contas deste ano podem estar erradas, ou falta entregar as de um ano mais novo. `avisosDe` é a do site. */
+export function avisosDasContas(avisosDe, c) {
+  const dado = avisosDe(c.ibge, "mun").find((a) => a.tipo === "dado"), falta = (a) => a.motivos.every((m) => m.tipo === "falta");
+  const faltam = dado?.anos.filter(falta).map((a) => a.ano).filter((a) => a > (c.ano ?? 0)).sort() ?? [], suspeitos = new Set(dado?.anos.filter((a) => !falta(a)).map((a) => a.ano) ?? []);
+  const semEntregar = faltam.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntar(faltam.map(String))}.` : "";
+  return { suspeitos, semEntregar, texto: [dado?.anos.some((a) => a.ano === c.ano) ? `Os números de ${c.ano} podem estar errados nas contas que a prefeitura entregou.` : "", semEntregar].filter(Boolean).join(" ") };
+}
 
 /** Prepara a conta para todas as cidades; devolve a função que faz o arquivo de uma. `pagina` é o que o converter.mjs leu da página dela;
  *  `porAno`, quanto cada cidade gastou em cada ano: {ano: {ibge: [total, {área: valor}]}}. */
@@ -168,13 +179,13 @@ export async function areas({ lib }, porAno) {
   }
 
   /** É muito ou pouco? O gasto por morador no ano, ao lado do da cidade do meio das parecidas. */
-  function muito(c, cod, parecidas) {
-    const [, quem] = AREAS[cod], aqui = c.f[cod][0] / c.pop, meio = medianaDa(c, cod), par = meio && certo(meio) > 0 ? meio : null;
+  function muito(c, cod, parecidas, errado) {
+    const [, quem] = AREAS[cod], aqui = c.f[cod][0] / c.pop, meio = errado ? undefined : medianaDa(c, cod), par = meio && certo(meio) > 0 ? meio : null;   // conta que pode estar errada não se compara
     if (certo(aqui) === 0) return null;   // menos de um centavo por morador: não há o que comparar
     // "A água aqui custa mais" pareceria a conta de água da pessoa: quem gasta é a prefeitura.
     const gasta = (quanto) => (cod === "01" ? `A Câmara de Vereadores custa ${quanto}.` : `A prefeitura gasta ${quanto} com ${quem}.`);
     const r = par ? aqui / par : null, dif = par ? certo(Math.abs(certo(aqui) - certo(par))) : 0;   // a conta que a pessoa consegue refazer com os dois números da tela
-    const igual = r !== null && (Math.abs(r - 1) < 0.05 || dif === 0), semMeio = meio === null || meio === undefined ? "" : `Mais da metade das cidades parecidas ${meio > 0 ? "gastou quase nada" : "não declarou gasto"} com isto.`;
+    const igual = r !== null && (Math.abs(r - 1) < 0.05 || dif === 0), semMeio = errado || meio === null || meio === undefined ? "" : `Mais da metade das cidades parecidas ${meio > 0 ? "gastou quase nada" : "não declarou gasto"} com isto.`;
     const frase = r === null ? gasta(`${reais(aqui)} por morador no ano`) : igual ? (cod === "01" ? "A Câmara de Vereadores custa quase o mesmo que nas cidades parecidas." : `A prefeitura gasta com ${quem} quase o mesmo que as cidades parecidas.`) : gasta(`${reais(dif)} a ${r > 1 ? "mais" : "menos"} por morador no ano`);
     return { frase, curta: r === null ? `${reais(aqui)} por morador` : igual ? "Quase o mesmo que nas parecidas" : `${r > 1 ? "Mais" : "Menos"} que nas cidades parecidas`, aqui: certo(aqui), par: par ? certo(par) : null, nota: par ? parecidas : semMeio };
   }
@@ -213,7 +224,7 @@ export async function areas({ lib }, porAno) {
       frase: lugares.length === 1 ? "A prefeitura mantém 1 lugar de atendimento." : `A prefeitura mantém ${nf.format(lugares.length)} lugares de atendimento.`,
       curta: maiuscula(juntar(vistos.map((x) => x.nome.replace(/ de saúde$/, "").replace(/^unidades? de /, "")))) || "Os lugares da prefeitura",
       tipos: vistos, outros: resto.length ? `Há mais ${resto.length === 1 ? "1 lugar" : `${nf.format(resto.length)} lugares`}, de ${deQue}.` : "", busca: "Bairro ou posto",
-      lista: lugares.map((x) => [nome(x.nome, c), maiuscula(um(1, x.grupo)), nome(x.bairro, c)]),
+      lista: lugares.map((x) => [nome(x.nome, c), noPresidio(x.nome) ? SO_PRESOS : maiuscula(um(1, x.grupo)), nome(x.bairro, c)]),
     };
   }
   /** Quais são as escolas? As da prefeitura, com o bairro, os alunos e a nota. */
@@ -230,12 +241,12 @@ export async function areas({ lib }, porAno) {
 
   /** Mudou com os anos? Quanto a área levou de cada R$ 100 em cada ano com contas. */
   function mudou(c, cod, n, suspeitos) {
-    const [, fala, , varios] = AREAS[cod], achados = new Map(), sempre = ["01", "04", "10", "12"].includes(cod);   // toda prefeitura gasta com estas: zero é falta de dado
+    const [, fala, , varios] = AREAS[cod], achados = new Map(), sempre = ["01", "04", "10", "12"].includes(cod);   // toda prefeitura gasta com estas: zero é falta de dado; e menos de R$ 5 em saúde ou em escola é conta mal separada
     for (const [ano, cidades] of Object.entries(porAno)) {
       const conta = cidades[c.ibge];
       if (!conta) continue;
       const [total, areas] = conta, certas = Object.values(areas).filter((v) => v > 0), todas = soma(certas), v = Math.max(0, areas[cod] ?? 0), negativo = soma(Object.values(areas).filter((x) => x < 0));
-      const estranho = suspeitos.has(Number(ano)) || !(areas["10"] > 0) || !(areas["12"] > 0) || Math.abs(todas / total - 1) > 0.1 || -negativo > 0.02 * total || (sempre && v === 0);
+      const estranho = suspeitos.has(Number(ano)) || ["10", "12"].some((k) => !(areas[k] > 0.05 * todas)) || Math.abs(todas / total - 1) > 0.1 || -negativo > 0.02 * total || (sempre && v === 0);
       achados.set(Number(ano), [Number(ano), todas ? (100 * v) / todas : 0, estranho ? 1 : 0]);
     }
     const existem = [...achados.keys()], anos = existem.length ? Array.from({ length: existem.at(-1) - existem[0] + 1 }, (_, i) => achados.get(existem[0] + i) ?? [existem[0] + i, 0, c.hist?.[existem[0] + i] !== undefined ? 1 : 2]) : [];   // 2: a prefeitura não entregou as contas
@@ -243,14 +254,15 @@ export async function areas({ lib }, porAno) {
     if (bons.length < 3 || Math.max(...bons.map(([, v]) => v)) < 0.2) return null;   // de menos de 20 centavos não há história para contar
     const miudo = Math.max(...bons.map(([, v]) => v)) < 5, t = (v) => (v < 0.005 ? "menos de R$\u00a00,01" : miudo ? `R$\u00a0${nf2.format(v)}` : v < 0.5 ? "menos de R$\u00a01" : `R$\u00a0${nf.format(Math.round(v))}`);
     const valor = ([ano, v, s]) => (s === 2 ? "sem as contas" : v === 0 ? (s ? "não separou" : "nada declarado") : ano === c.ano && !miudo && n > 0 && !s ? `R$\u00a0${n}` : t(v));   // no ano da pilha, o mesmo número dela
-    const a = bons[0], b = bons.at(-1), [x, y] = [valor(a), valor(b)], perto = (p, q) => Math.abs(p - q) < 0.05 * Math.max(p, q) && Math.abs(Math.round(p) - Math.round(q)) < 2, igual = a[1] > 0 && b[1] > 0 && (x === y || perto(a[1], b[1]));
+    const dito = (v) => (/^menos/.test(v) ? 0 : numero(v)), a = bons[0], b = bons.at(-1), [x, y] = [valor(a), valor(b)], perto = (p, q) => Math.abs(p - q) < 0.05 * Math.max(p, q) && Math.abs(Math.round(p) - Math.round(q)) < 2, contra = (dito(y) - dito(x)) * (b[1] - a[1]) < 0, igual = a[1] > 0 && b[1] > 0 && (x === y || contra || perto(a[1], b[1])), agora = b[0] === c.ano;   // contra: pelos números da tela subiu, pelos exatos caiu
     const [leva, levava] = varios ? ["levam", "levavam"] : ["leva", "levava"], cem = "R$\u00a0100", pico = bons.reduce((p, q) => (q[1] > p[1] ? q : p));
     const nada = (ano) => `Em ${ano}, a prefeitura não declarou gasto com ${fala}.`;
     const [frase, curta] = a[1] < 0.05 && b[1] < 0.05 ? [`O ano em que ${fala} mais ${varios ? "levaram" : "levou"} foi ${pico[0]}: ${valor(pico)} de cada ${cem}. Em ${b[0]}, ${b[1] > 0 ? y : "nada declarado"}.`, `O maior ano foi ${pico[0]}`]
       : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, foram ${y} de cada ${cem}.`, `Nada declarado em ${a[0]}; em ${b[0]}, ${y}`]
       : b[1] === 0 ? [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. ${nada(b[0])}`, `${maiuscula(x)} em ${a[0]}; em ${b[0]}, nada declarado`]
+      : igual && !agora ? [`Em ${b[0]}, ${fala} ${levava} quase o mesmo que em ${a[0]}: ${y} de cada ${cem}.`, `Quase o mesmo de ${a[0]} a ${b[0]}`]
       : igual ? [`De cada ${cem}, ${fala} ${leva} quase o mesmo que em ${a[0]}: ${y}.`, `Quase o mesmo desde ${a[0]}`]
-      : [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. Em ${b[0]}, ${y}.`, `${b[1] > a[1] ? "Subiu" : "Caiu"} de ${x} para ${y} desde ${a[0]}`];
+      : [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. Em ${b[0]}, ${y}.`, agora ? `${b[1] > a[1] ? "Subiu" : "Caiu"} de ${x} para ${y} desde ${a[0]}` : `De ${x} em ${a[0]} para ${y} em ${b[0]}`];
     const faltam = anos.filter(([, , s]) => s === 2).map(([ano]) => ano), trechos = faltam.reduce((l, ano) => { if (l.at(-1)?.[1] === ano - 1) l.at(-1)[1] = ano; else l.push([ano, ano]); return l; }, []);
     const notas = [
       anos.some(([, , s]) => s === 1) ? "Nos anos riscados, a conta que a prefeitura entregou não separa os gastos direito ou pode estar errada." : "",
@@ -260,17 +272,10 @@ export async function areas({ lib }, porAno) {
     return { frase, curta, anos: anos.map((k) => [k[0], Math.round(100 * k[1]) / 100, valor(k), ...(k[2] ? [k[2]] : [])]), nota: notas.filter(Boolean).join(" "), de: AREAS[cod][2] };
   }
 
-  /** O mesmo aviso do alto da página da cidade: as contas deste ano podem estar erradas, ou falta entregar as de um ano mais novo. */
-  function avisosDasContas(c) {
-    const dado = avisosDe(c.ibge, "mun").find((a) => a.tipo === "dado"), falta = (a) => a.motivos.every((m) => m.tipo === "falta");
-    const faltam = dado?.anos.filter(falta).map((a) => a.ano).filter((a) => a > (c.ano ?? 0)).sort() ?? [], suspeitos = new Set(dado?.anos.filter((a) => !falta(a)).map((a) => a.ano) ?? []);
-    return { suspeitos, texto: [dado?.anos.some((a) => a.ano === c.ano) ? `Os números de ${c.ano} podem estar errados nas contas que a prefeitura entregou.` : "", faltam.length ? `A prefeitura não entregou ao Tesouro as contas de ${juntar(faltam.map(String))}.` : ""].filter(Boolean).join(" ") };
-  }
-
   return async function (c, pagina) {
     if (!comContas.includes(c)) return null;
-    const h = await cidadeHistoria(c), linhas = new Map((await cidadeSimples(c)).linhas.map((l) => [l.curto, l])), { suspeitos, texto: aviso } = avisosDasContas(c);
-    const faixa = docCidades.faixas[c.faixa], parecidas = `Parecidas são as ${nf.format(docCidades.medianas[c.ano][c.faixa].n)} cidades ${/^de /.test(faixa) ? faixa : `com ${faixa}`}. O número delas é o da cidade do meio.`;
+    const h = await cidadeHistoria(c), linhas = new Map((await cidadeSimples(c)).linhas.map((l) => [l.curto, l])), { suspeitos, texto: aviso } = avisosDasContas(avisosDe, c);
+    const faixa = docCidades.faixas[c.faixa], parecidas = `Parecidas são as ${nf.format(docCidades.medianas[c.ano][c.faixa].n)} cidades ${/^de /.test(faixa) ? faixa : `com ${faixa}`} que entregaram as contas de ${c.ano}. O número delas é o da cidade do meio.`;
     const emCem = (n) => (n ? {} : { texto: "menos de R$\u00a01" }), nomeDa = (cod) => AREAS[cod]?.[5] ?? h.areas.find((a) => a.cod === cod)?.nome ?? NOME_AREA[cod] ?? docCidades.funcoes[cod];
     const doc = { ibge: c.ibge, ano: c.ano, ...(aviso ? { aviso } : {}), areas: h.areas.map((a) => ({ cod: a.cod, id: a.cod === "outras" ? "outras" : AREAS[a.cod][0], nome: AREAS[a.cod]?.[5] ?? a.nome, sub: a.cod === "02" ? "advogados da prefeitura e ações na Justiça" : a.sub, n: a.n, ...emCem(a.n) })) };
     const total = soma(doc.areas.map((a) => a.n));
@@ -282,7 +287,7 @@ export async function areas({ lib }, porAno) {
     doc.abertas = {};
     for (const a of [...doc.areas.filter((x) => x.cod !== "outras"), ...(doc.outras ?? [])]) {
       const [id, fala, de, , cap] = AREAS[a.cod], historia = h.historias.find((x) => x.id === id), perguntas = [], por = (k, p, prox, tipo, r) => { if (r) perguntas.push({ id: k, p, prox, tipo, ...r }); };
-      por("muito", "É muito ou pouco?", "é muito ou pouco?", "muito", muito(c, a.cod, parecidas));
+      por("muito", "É muito ou pouco?", "é muito ou pouco?", "muito", muito(c, a.cod, parecidas, suspeitos.has(c.ano)));
       por("resultado", ...PERGUNTA_RESULTADO(a.cod), "resultado", resultado(a.cod, linhas, historia?.aviso ?? "", pagina));
       if (a.n >= 4) por("quem", "Quem recebe o dinheiro?", "quem recebe?", "quem", quem(c, a.cod, a.n));
       if (a.cod === "10") por("onde", "Onde sou atendido?", "onde sou atendido?", "onde", postos(c));

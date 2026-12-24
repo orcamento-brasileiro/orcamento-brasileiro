@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { caminho } from "../src/dados.js";
-import { curta, deCidade, emCidade, moeda, primeiraFrase, procurar, rico, visivel } from "../src/texto.js";
+import { buscador, curta, deCidade, emCidade, moeda, paraBusca, primeiraFrase, procurar, rico, visivel } from "../src/texto.js";
 
 const cidades = JSON.parse(readFileSync(new URL("../src/cidades.json", import.meta.url)));
 
@@ -12,6 +12,27 @@ test("busca sem acento, da maior para a menor, e Brasília com o código certo",
   assert.deepEqual(procurar(cidades, "brasilia")[0], ["Brasília", "DF", 5300108]);
   assert.equal(procurar(cidades, "  ").length, 0);
   assert.equal(cidades.length, 5570);
+});
+
+test("toda cidade aparece quando a pessoa escreve o nome dela, e vem primeiro com o estado junto", () => {
+  assert.deepEqual(cidades.filter((c) => !procurar(cidades, c[0]).includes(c)), []);
+  assert.deepEqual(cidades.filter((c) => procurar(cidades, `${c[0]} ${c[1]}`)[0] !== c), []);
+  const nomes = (b) => procurar(cidades, b).map(([n, uf]) => `${n}/${uf}`);
+  assert.equal(nomes("bom jesus/rs")[0], "Bom Jesus/RS");
+  assert.equal(nomes("santana ba")[0], "Santana/BA");
+  assert.equal(nomes("itá")[0], "Itá/SC");   // o nome exato vem antes de Itaquaquecetuba
+  assert.equal(nomes("jesus da lapa")[0], "Bom Jesus da Lapa/BA");   // e do meio do nome também
+  assert.deepEqual(nomes("cidade que não existe"), []);
+});
+
+test("a busca acha todas as palavras, em qualquer ordem, no singular e no plural", () => {
+  const acha = (busca, texto) => buscador(busca)(paraBusca(texto));
+  assert.ok(acha("coleta de lixo", "Ruas e obras: lixo, coleta e praças"));
+  assert.ok(acha("médicos", "Falta médico no posto") && acha("hospital", "Os hospitais") && acha("licitações", "Sem licitação") && acha("professores", "professor") && acha("vagens", "vagem"));
+  assert.ok(acha("prado weliton", "Weliton Prado") && acha("ubsf tib", "Tibery, UBSF"));
+  assert.ok(!acha("coleta de lixo", "coleta de sangue") && !acha("arte", "parte"));   // todas as palavras, e só do começo delas
+  assert.ok(acha("de", "Dedetização"));   // sozinha, a palavra pequena vale
+  assert.equal(buscador(" - "), null);
 });
 
 test("o endereço da cidade é o do site", () => {
@@ -24,7 +45,7 @@ test("o texto dos arquivos: só as quatro marcas passam, o resto sai escapado", 
   assert.equal(rico("<b>R$ 10</b> & <i>mais</i>"), "<b>R$ 10</b> &amp; &lt;i&gt;mais&lt;/i&gt;");
   assert.equal(rico('<a href="https://a.gov.br/?x=1&y=2">portal</a>'), '<a href="https://a.gov.br/?x=1&amp;y=2">portal</a>');
   assert.equal(rico('<a href="javascript:alert(1)">não</a>'), "não");
-  assert.equal(rico("a <g mediana>mediana</g>"), 'a <button type="button" class="termo" data-termo="mediana">mediana</button>');
+  assert.equal(rico("a <g mediana>mediana</g>"), 'a <span role="button" tabindex="0" class="termo" data-termo="mediana">mediana</span>');
   assert.equal(rico("<r #/p/capag>nota</r>", (onde) => onde === "#/p/capag"), '<a href="#/p/capag">nota</a>');
   assert.equal(rico("<r #/p/capag>nota</r>", () => false), "nota");
   assert.equal(rico('<g x"onclick=1>a</g><script>'), "a&lt;script&gt;");

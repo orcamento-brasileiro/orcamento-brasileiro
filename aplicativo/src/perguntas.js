@@ -3,10 +3,11 @@
 import { arquivo } from "./dados.js";
 import { cartaoDoRepasse, desenhar, linhaDaLista, medidas } from "./pecas.js";
 import { botaoVoltar, desviar, esperar, FORA, ligarColunas, milhar, pintar, proxima, semDados, SETA } from "./telas.js";
-import { aCidade, curta, escapar as x, moeda, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
+import { aCidade, buscador, curta, escapar as x, moeda, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
 
 const COR = { saude: "10", educacao: "12", ruas: "15", emendas: "emendas", servidores: "04", compras: "compras", "cuida-bem": "28", "nao-e-da-prefeitura": "06", trabalho: "08", "nota-da-cidade": "17", "de-onde": "26" };
-const nomeDo = (d, cap) => cap.n || d.perguntas[cap.q[0]].p;
+/** O capítulo sem pergunta (a prefeitura não declarou quanto recebeu) só tem o aviso, e nem o nome vem. */
+const nomeDo = (d, cap) => cap.n || (d.perguntas[cap.q[0]]?.p ?? "Sobrou ou faltou dinheiro?");
 const capituloDa = (d, id) => d.capitulos.find((k) => k.q.includes(id));
 /** A pergunta que abre o capítulo tem o nome dele: na lista, ela é o resumo. */
 const nomeNaLista = (d, cap, id) => (!cap.n && id === cap.q[0] ? "Em resumo" : d.perguntas[id].p);
@@ -42,7 +43,9 @@ export function ligarPergunta(tela, c, id) {
   ligarTermos(tela);
   const ano = tela.querySelector("#ano"), onde = tela.querySelector("#corpo");
   if (ano) ano.onchange = async () => {
-    const pedido = ano.value, d = await tudoDa(c), q = d.perguntas[id], anos = Number(pedido) === d.ano ? null : await arquivo("anos", c.ibge);
+    const pedido = ano.value, relogio = setTimeout(() => { if (ano.value === pedido) onde.innerHTML = `<p class="texto" role="status">Abrindo…</p>`; }, 300);
+    const d = await tudoDa(c), q = d.perguntas[id], anos = Number(pedido) === d.ano ? null : await arquivo("anos", c.ibge);
+    clearTimeout(relogio);
     if (!onde.isConnected || ano.value !== pedido) return;   // a pessoa já saiu daqui, ou já escolheu outro ano
     const do_ = Number(pedido) === d.ano ? q : anos?.[pedido]?.[id];
     if (!do_) { onde.innerHTML = `<h1 tabindex="-1">${x(q.p)}</h1><p class="texto">${anos ? `A cidade não tem este número para ${x(pedido)}.` : "Não deu para abrir este ano. Confira a internet e tente de novo."}</p>`; return; }
@@ -60,6 +63,7 @@ function ligarTermos(tela) {
   const termos = tela.querySelectorAll(".termo");
   if (termos.length) arquivo("geral", "glossario");   // já fica à mão
   termos.forEach((b) => {
+    b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
     b.onclick = async () => {
       const g = (await arquivo("geral", "glossario"))?.[b.dataset.termo] ?? { t: b.textContent, x: "Não deu para abrir a explicação. Confira a internet e tente de novo." };
       if (document.querySelector(".cartao") || !b.isConnected) return;
@@ -104,12 +108,13 @@ function telaCapitulo(d, c, cap) {
 }
 /** Palavras que as pessoas usam e a pergunta não diz. */
 const TAMBEM = {
-  ruas: "asfalto buraco calçada poste luz iluminação praça lixo limpeza obra", trajeto: "ônibus metrô trânsito trem condução", saneamento: "água esgoto torneira banheiro", casa: "moradia aluguel", internet: "wifi celular computador",
-  postos: "UBS UPA SAMU médico hospital remédio ambulância", saude: "SUS médico hospital remédio", "pre-natal": "grávida gravidez vacina", "parto-longe": "maternidade bebê", internacoes: "vacina leito", escolas: "creche colégio", ideb: "nota da escola ensino",
-  educacao: "creche colégio professor merenda", salarios: "prefeito vereador secretário quanto ganha", pessoal: "funcionário servidor folha", previdencia: "aposentado aposentadoria", transparencia: "portal", impostos: "IPTU ISS taxa", receitas: "FPM ICMS IPVA repasse",
+  ruas: "asfalto buraco calçada poste luz iluminação praça lixo coleta limpeza obra", trajeto: "ônibus metrô trânsito trem condução", saneamento: "água esgoto torneira banheiro", casa: "moradia aluguel", internet: "wifi celular computador",
+  postos: "UBS UPA SAMU médico hospital remédio ambulância", saude: "SUS médico hospital remédio", "pre-natal": "grávida gravidez vacina", "parto-longe": "maternidade bebê", internacoes: "vacina leito", escolas: "creche colégio vaga", ideb: "nota da escola ensino",
+  educacao: "creche colégio professor merenda vaga", "dentro-educacao": "transporte ônibus escolar", salarios: "salário prefeito vereador secretário quanto ganha", pessoal: "funcionário servidor folha", previdencia: "aposentado aposentadoria", transparencia: "portal", impostos: "IPTU ISS taxa", receitas: "FPM ICMS IPVA repasse",
   emendas: "deputado senador Pix", contratos: "licitação compra empresa fornecedor", pagamentos: "fornecedor empresa quem recebeu", precos: "remédio preço", divida: "empréstimo devendo", seguranca: "polícia roubo assassinato homicídio crime", transito: "acidente moto carro", beneficios: "Bolsa Família BPC", emprego: "trabalho vaga carteira", pobreza: "pobre renda",
 };
-function telaTudo(d, c, pilha) {
+/** `pilha`: as faixas, que entram na busca; `depois`, a promessa delas, quando ainda não chegaram. */
+function telaTudo(d, c, pilha, depois) {
   const nome = `Tudo sobre ${aCidade(c.nome)}`;
   return { nome, titulo: nome, html: `<main class="cheia assunto cor-geral">
     <div class="topo-assunto">${botaoVoltar("#/inicio", "Início")}
@@ -129,16 +134,21 @@ function telaTudo(d, c, pilha) {
     const indice = lista.innerHTML = comPerguntas(d).map((k) => (k.q.length === 1 ? linhaDoIndice(`#/p/${k.q[0]}`, nomeDo(d, k), "") : linhaDoIndice(`#/cap/${k.id}`, nomeDo(d, k), `${k.q.length} respostas`))).join("");
     const naResposta = (q) => (q ? [q.r.map(semMarcas).join(" "), visivel(q.b)] : ["", ""]);
     // As faixas da pilha, pelo nome; depois as perguntas: onde a palavra está no nome, na resposta e, por fim, nos números e nas listas.
-    const areas = Object.entries(pilha?.abertas ?? {}).flatMap(([id, a]) => [{ onde: `#/area/${id}`, nome: a.nome, sub: `${a.texto ?? `R$\u00a0${a.n}`} de cada R$\u00a0100 da prefeitura`, t: [`${a.nome} ${TAMBEM[id] ?? ""}`, ...naResposta(d.perguntas[id])] },
+    let textos;
+    const juntar = (pilha) => {
+      const areas = Object.entries(pilha?.abertas ?? {}).flatMap(([id, a]) => [{ onde: `#/area/${id}`, nome: a.nome, sub: `${a.texto ?? `R$\u00a0${a.n}`} de cada R$\u00a0100 da prefeitura`, t: [`${a.nome} ${TAMBEM[id] ?? ""}`, ...naResposta(d.perguntas[id])] },
       ...a.perguntas.filter((q) => q.sinais).map((q) => { const nomes = q.sinais.map((s) => s.nome).join(", "); return { onde: `#/area/${id}/${q.id}`, nome: `${a.nome}: ${q.prox}`, sub: nomes, t: [nomes, "", ""] }; })]);
-    const textos = [...areas, ...d.capitulos.flatMap((cap) => cap.q.filter((id) => !pilha?.abertas[id]).map((id) => { const q = d.perguntas[id]; return { onde: `#/p/${id}`, nome: q.p, sub: curta(q), t: [`${nomeDo(d, cap)} ${q.p} ${TAMBEM[id] ?? ""}`, ...naResposta(q)] }; }))].map((o) => ({ ...o, t: o.t.map((s) => ` ${simples(s)}`) }));
-    campo.oninput = () => {
-      const b = simples(campo.value);
-      if (!b) { lista.innerHTML = indice; aviso.textContent = ""; return; }
-      const achadas = [0, 1, 2].flatMap((k) => textos.filter(({ t }) => t[k].includes(` ${b}`) && !t.slice(0, k).some((a) => a.includes(` ${b}`))));
-      lista.innerHTML = achadas.map((o) => linhaDoIndice(o.onde, o.nome, x(o.sub))).join("");
-      aviso.textContent = achadas.length ? "" : "Não achamos essa palavra. Tente só o começo dela.";
+      textos = [...areas, ...d.capitulos.flatMap((cap) => cap.q.filter((id) => !pilha?.abertas[id]).map((id) => { const q = d.perguntas[id]; return { onde: `#/p/${id}`, nome: q.p, sub: curta(q), t: [`${nomeDo(d, cap)} ${q.p} ${TAMBEM[id] ?? ""}`, ...naResposta(q)] }; }))].map((o) => ({ ...o, t: o.t.map((_, k) => paraBusca(o.t.slice(0, k + 1).join(" "))) }));
     };
+    campo.oninput = () => {
+      const tem = buscador(campo.value);
+      if (!tem) { lista.innerHTML = indice; aviso.textContent = ""; return; }
+      const onde = textos.map(({ t }) => t.findIndex(tem)), achadas = [0, 1, 2].flatMap((k) => textos.filter((_, i) => onde[i] === k));
+      lista.innerHTML = achadas.map((o) => linhaDoIndice(o.onde, o.nome, x(o.sub))).join("");
+      aviso.textContent = achadas.length ? "" : / \S/.test(campo.value.trim()) ? "Não achamos. Tente uma palavra só." : "Não achamos essa palavra. Tente só o começo dela.";
+    };
+    juntar(pilha);
+    if (!pilha) depois.then((p) => { if (p && campo.isConnected) { juntar(p); if (campo.value) campo.oninput(); } });
   } };
 }
 const linhaDoIndice = (onde, nome, sub) => `<li><a href="${onde}"><span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${SETA}</a></li>`;
@@ -166,15 +176,15 @@ function telaLista({ nome, titulo, volta, nomeDaVolta, cor, itens, dica, filtro,
     let todos = [], textos = [], achados = [], ja = 0;
     const juntar = () => { lista.insertAdjacentHTML("beforeend", achados.slice(ja, ja + PASSO).map((i) => todos[i][1]()).join("")); ja += PASSO; mais.hidden = ja >= achados.length; };
     const procurar = () => {
-      const b = simples(campo?.value ?? "");
-      achados = textos.flatMap((t, i) => (!b || t.includes(` ${b}`) ? [i] : []));
+      const tem = buscador(campo?.value ?? "");
+      achados = textos.flatMap((t, i) => (!tem || tem(t) ? [i] : []));
       lista.innerHTML = ""; ja = 0; juntar();
-      tela.querySelector(".nota").textContent = !achados.length ? "Não achamos esse nome. Tente só o começo dele." : b ? (achados.length === 1 ? "1 encontrado." : `${milhar(achados.length)} encontrados.`) : "";
+      tela.querySelector(".nota").textContent = !achados.length ? "Não achamos esse nome. Tente só o começo dele." : tem ? (achados.length === 1 ? "1 encontrado." : `${milhar(achados.length)} encontrados.`) : "";
     };
     const escolher = () => {
       const qual = escolha?.value ?? filtro?.opcoes[0][0];
       todos = qual === filtro?.opcoes[0][0] ? primeiros : de(qual);
-      textos = todos.map(([t]) => ` ${simples(t)}`);
+      textos = todos.map(([t]) => paraBusca(t));
       tela.querySelector("#resumo").innerHTML = topo?.(qual) ?? "";
       procurar();
     };
@@ -224,8 +234,8 @@ async function telaContratos(d, c) {
   const doTipo = (k) => (k === "todos" ? e.l : e.l.filter((l) => l[4] === Number(k))), certos = (l) => l.filter((k) => !(k[6] & ERRADO)), quando = (m) => { const [mes, ano] = m.split("/"); return m ? `${MESES[mes]}/${ano}` : ""; };
   return telaLista({ nome: "Contrato por contrato", titulo: `Contratos ${c.nome}`, volta: q ? "#/p/contratos" : "#/tudo", nomeDaVolta: q ? q.p : `Tudo sobre ${aCidade(c.nome)}`, cor: "compras", dica: "Obra, remédio, empresa", site: "#contratos",
     filtro: { nome: "Tipo", opcoes: [["todos", "Todos"], ...e.tipos.map((t, i) => [String(i), t])] },
-    topo: (k) => { const l = doTipo(k), bons = certos(l), fora = l.length - bons.length; return `<p class="texto"><b>${moeda(soma(bons.map((i) => i[2])))}</b> em ${bons.length === 1 ? "1 contrato assinado" : `${milhar(bons.length)} contratos assinados`} em ${e.ano}.${fora ? ` ${fora === 1 ? "Outro ficou" : `Outros ${fora} ficaram`} fora da soma, no fim da lista, porque o valor publicado não pode estar certo.` : ""}</p>${new Set(bons.map((i) => i[1])).size > 5 ? `<h2>Quem tem os maiores valores</h2><ul class="lista">${maiores(bons.filter((i) => !(i[6] & PESSOA)).map((i) => [i[1], i[2]]), 5)}</ul><h2>Um por um</h2>` : ""}`; },
-    itens: (k) => doTipo(k).map(([oque, quem, v, mes, tipo, url, r]) => [`${oque} ${quem} ${e.tipos[tipo]}`, () => `<li class="emenda"><p><span>${x(quem) || "Sem nome"}${r & PESSOA ? "<small>pessoa física</small>" : ""}</span><b>${moeda(v)}</b></p>${paraQue(oque || "Sem descrição")}<small>${x([quando(mes), e.tipos[tipo]].filter(Boolean).join(" · "))}</small>${r & TETO ? "<small>Valor máximo estimado</small>" : ""}${r & ERRADO ? "<small>O valor publicado não pode estar certo: fica fora da soma.</small>" : ""}${/^\d{14}\/\d{4}\/\d+$/.test(url) ? `<a class="fora" href="https://pncp.gov.br/app/contratos/${url}">Ver o contrato${FORA}</a>` : ""}</li>`]),
+    topo: (k) => { const l = doTipo(k), bons = certos(l), fora = l.length - bons.length, empresas = bons.filter((i) => i[1] && !(i[6] & PESSOA)).map((i) => [i[1], i[2]]); return `<p class="texto"><b>${moeda(soma(bons.map((i) => i[2])))}</b> em ${bons.length === 1 ? "1 contrato assinado" : `${milhar(bons.length)} contratos assinados`} em ${e.ano}.${fora ? ` ${fora === 1 ? "Outro ficou" : `Outros ${fora} ficaram`} fora da soma, no fim da lista, porque o valor publicado não pode estar certo.` : ""}</p>${new Set(empresas.map(([n]) => n)).size > 5 ? `<h2>Quem tem os maiores valores</h2><ul class="lista">${maiores(empresas, 5)}</ul><h2>Um por um</h2>` : ""}`; },
+    itens: (k) => doTipo(k).map(([oque, quem, v, mes, tipo, url, r]) => [`${oque} ${quem} ${e.tipos[tipo]}`, () => `<li class="emenda"><p><span>${x(quem || (r & PESSOA ? "Uma pessoa" : "Sem nome"))}${quem && r & PESSOA ? "<small>pessoa física</small>" : ""}</span><b>${moeda(v)}</b></p>${paraQue(oque || "Sem descrição")}<small>${x([quando(mes), e.tipos[tipo]].filter(Boolean).join(" · "))}</small>${r & TETO ? "<small>Valor máximo estimado</small>" : ""}${r & ERRADO ? "<small>O valor publicado não pode estar certo: fica fora da soma.</small>" : ""}${/^\d{14}\/\d{4}\/\d+$/.test(url) ? `<a class="fora" href="https://pncp.gov.br/app/contratos/${url}">Ver o contrato${FORA}</a>` : ""}</li>`]),
     fim: "Fonte: Portal Nacional de Contratações Públicas (PNCP). O valor é o do contrato inteiro, não o que já foi pago." });
 }
 
@@ -238,7 +248,8 @@ export async function abrir([nome, id, , k, ano], c, mostrar, site) {
   const cap = nome === "cap" || (nome === "p" && !d.perguntas[id]) ? d.capitulos.find((q) => q.id === id && (q.q.length || q.av?.length)) : null, lista = nome === "emendas" || nome === "contratos";
   if (cap?.q.length === 1) return desviar(`#/p/${cap.q[0]}`);
   if (lista && !temTela(d)(id ? `#/${nome}/${id}` : `#/${nome}`)) return desviar(cap ? `#/cap/${cap.id}` : "#/tudo");
-  const t = await esperar(nome === "tudo" ? arquivo("", c.ibge).then((pilha) => telaTudo(d, c, pilha)) : cap ? telaCapitulo(d, c, cap) : nome === "emendas" ? telaEmendas(d, c, id ?? "") : nome === "contratos" ? telaContratos(d, c)
+  const pilha = nome === "tudo" ? arquivo("", c.ibge) : null, ja = await Promise.race([pilha, new Promise((r) => setTimeout(r))]);   // a pilha já aberta vem na hora
+  const t = await esperar(pilha ? telaTudo(d, c, ja, pilha) : cap ? telaCapitulo(d, c, cap) : nome === "emendas" ? telaEmendas(d, c, id ?? "") : nome === "contratos" ? telaContratos(d, c)
     : nome === "p" && d.perguntas[id] ? (k !== undefined ? telaListaDaPergunta(d, c, id, Number(k), ano) : telaPergunta(d, c, id)) : null, mostrar);
   if (location.hash !== aqui) return;
   if (!t) return lista ? semDados(c, mostrar, "Não deu para abrir a lista") : desviar("#/tudo");

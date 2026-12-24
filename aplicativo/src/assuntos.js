@@ -16,7 +16,7 @@ export const ASSUNTOS = [
 /** Brasília é cidade e estado, e a página dela no site junta os dois: cada assunto fica noutro lugar. */
 export const BRASILIA = { saude: "#saude-g", educacao: "#educacao-g", obras: "#rua-g", ruas: "#rua-g", emendas: "#de-onde", salarios: "#servidores", servidores: "#servidores", impostos: "#de-onde", "de-onde": "#de-onde", compras: "#compras", contas: "#contas", prefeitura: "#contas" };
 /** Quem não escolheu nada vê estes. */
-const COMUNS = ["saude", "educacao", "emendas", "contas"];
+export const COMUNS = ["saude", "educacao", "emendas", "contas"];
 export const LUGARES = ["cidade", "estado", "uniao"];
 
 /** A cidade é toda daqui, menos Brasília: ela é cidade e estado ao mesmo tempo, e a página dela no site é outra. */

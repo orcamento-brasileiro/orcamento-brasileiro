@@ -1,12 +1,23 @@
 // O que muda no texto da página da cidade para ela virar uma tela por pergunta: a palavra técnica é explicada em cada tela (na página, só na primeira
 // vez), e some o que manda a pessoa a um lugar que só existe no site. Os números não mudam.
+import { semMarcas } from "../src/texto.js";
+import { nomeSemCpf } from "./cpf.mjs";
+
 const TROCAS = [
   ["que no resto da página chamamos de", "que aqui chamamos de"], ["“Como lemos este número”", "“De onde vem este número”"], [/ \(veja a camada ["“]Dinheiro federal["”] do mapa\)/g, ""],
   [/\bmediana das cidades parecidas/g, "cidade do meio das parecidas"], ["na conta da LRF", "na conta da Lei de Responsabilidade Fiscal"], [/\bo o maior salário/g, "o maior salário"], [/\bo 1º menor salário/g, "o menor salário"], [/\b(abaixo|acima) da da região/g, "$1 da região"],
-  // Letra que veio como código no texto do órgão ("&#807;"); a de uso particular (um marcador do Word) não tem desenho.
-  [/&#(\d+);/g, (_, n) => (n >= 57344 && n <= 63743 ? "" : String.fromCodePoint(n))],
+  ["dos outros cartões", "das outras perguntas"], ["Este cartão é contexto", "Esta pergunta é só contexto"], ["estão no cartão das emendas parlamentares", "estão em <r #/p/emendas>emendas parlamentares</r>"],
+  [" O que esta conta não diz. ", " "], ["nenhum nome sai desta página", "nenhum nome aparece aqui"], ["esta página não calcula", "não calculamos aqui"], [/ ?O nome de cada fornecedor leva aos contratos dele no [^.]*\./g, ""],
+  ["ficam de fora.O valor", "ficam de fora. O valor"], ["Pede captcha", "Pede prova de que não é robô"], ["pede captcha", "pede para provar que você não é um robô"], ["Barreira (captcha,", "Barreira (prova de que não é robô,"],
+  [/[ÂÃ][\u00a1-\u00bf]/g, (m) => Buffer.from(m, "latin1").toString()],   // "SÃ£o" → "São"
+  // Letra que veio como código no texto do órgão ("&#807;", "&amp;"); a de uso particular (um marcador do Word) não tem desenho.
+  [/^(?:&lt;|<)(?=\d[\d.,]*%? [a-z])/g, "Menos de "], [/(?:&lt;|<)(?=\d)/g, "menos de "], ["&amp;", "&"], ["&quot;", '"'], ["&nbsp;", " "], ["&lt;", "<"], ["&gt;", ">"], [/&#(\d+);/g, (_, n) => ((n >= 57344 && n <= 63743) || n >= 983040 ? "" : String.fromCodePoint(n))],
 ];
 const trocar = (t) => TROCAS.reduce((s, [de, para]) => s.replaceAll(de, para), t);
+/** O título de um pedaço da página que aqui ficou sozinho: não há letra na tela. */
+const SOBRA = "Fora da letra, por enquanto";
+/** As listas de quem recebeu (nome ou texto pequeno): nas outras, o número do fim é o de um convênio ou de uma obra. */
+const DE_QUEM = ["pagamentos", "sem-licitacao", "origem", "destino-saude", "destino-educacao", "emendas-pagou", "estado-aqui"];
 const emTudo = (v, f) => (typeof v === "string" ? f(v) : Array.isArray(v) ? v.map((x) => emTudo(x, f)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, emTudo(x, f)])) : v);
 
 const TERMOS = [["mediana", /\bmediana\b/i], ["receita-corrente-liquida", /\breceita corrente líquida\b/i], ["empenho", /\bempenhos?\b/i], ["lrf", /\bLei de Responsabilidade Fiscal\b/]];
@@ -45,6 +56,43 @@ function resumir(q) {
 }
 export function lapidar(dados) {
   const d = emTudo(dados, trocar);
-  for (const q of Object.values(d.perguntas)) { q.b.forEach(diferenca); explicar(q); resumir(q); }
+  for (const q of Object.values(d.perguntas)) {
+    q.b = q.b.filter((b) => b.t !== "rotulo" || b.x !== SOBRA);
+    for (const b of q.b) { diferenca(b); if (b.t === "lista" && DE_QUEM.includes(q.id)) for (const l of b.l) for (const k of ["n", "s"]) if (l[k]) l[k] = l[k].split(" · ").map(nomeSemCpf).filter(Boolean).join(" · "); }
+    explicar(q); resumir(q);
+  }
   return d;
 }
+
+/** As perguntas que saem das contas da prefeitura, e as que não dizem de que ano é o dinheiro. */
+const DAS_CONTAS = ["prefeitura", "para-onde", "de-onde", "areas", "com-o-que", "receitas", "dentro-saude", "dentro-educacao", "saude", "educacao", "ruas", "imposto"], SEM_ANO = ["para-onde", "de-onde", "saude", "educacao", "ruas"];
+/** O que não dá para concluir de uma conta que pode estar errada. */
+const CONCLUSOES = [
+  [/\. A prefeitura usou dinheiro guardado ou deixou contas para o ano seguinte/g, ""], [/(<b>(?:sobraram|faltaram) [^<]*<\/b>), [\d.,]+% da receita/g, "$1"], [/, [\d.,]+% do que ela recebeu/g, ""],
+  [/ Isso fica (?:[\d.,]+% (?:acima|abaixo)|perto) da (.+?) \((R\$[^)]+)\), (que aqui chamamos de cidades parecidas)\./g, " A $1, $3, é de $2."], [/ (?:Equivale a [\d.,]+% de|É mais do que) todo o gasto da prefeitura[^.]* no ano\./g, ""],
+];
+/** No site, o aviso do alto da página vale para tudo o que vem embaixo. Aqui cada pergunta é uma tela: a que sai das contas leva o aviso junto.
+ *  `errados`: os anos em que a conta entregue pode estar errada; `semEntregar`: a frase das contas mais novas que faltam (avisosDasContas, em areas.mjs). */
+export function duvidar(perguntas, ano, errados, semEntregar = "") {
+  const errado = errados.has(ano);
+  for (const q of Object.values(perguntas)) {
+    const conclui = (t) => (errado ? CONCLUSOES.reduce((s, [de, para]) => s.replace(de, para), t) : t).replace(/ O gasto comprometido (?:(?:subiu|caiu) [\d.,]+% em relação a|ficou quase igual ao de) (\d{4})\./g, (m, antes) => (errado || errados.has(Number(antes)) ? "" : m));
+    if (errado && q.id === "imposto") for (const b of q.b) if (b.t === "conta") b.l = b.l.filter((l) => !["Diferença", "Voltou a mais"].includes(l.n));   // quem ganhou e quem perdeu também sairia dessa conta
+    if (q.id === "estado-aqui") q.r = q.r.map((t) => (errados.has(Number(/Em (\d{4})/.exec(t)?.[1])) ? t.replace(/ A prefeitura gastou R\$[^.]* no mesmo ano\./, "") : t));
+    if (DAS_CONTAS.includes(q.id) || q.id === "beneficios") { q.r = emTudo(q.r, conclui); q.b = emTudo(q.b, conclui); }
+    if (["saude", "educacao", "ruas"].includes(q.id) && !/de cada R\$/.test(q.r[0]) && !q.b.some((b) => /^Gasto por morador/.test(b.n))) continue;   // sem dinheiro na tela, o aviso pareceria das vacinas
+    const x = [errado && DAS_CONTAS.includes(q.id) ? `Os números de ${ano} podem estar errados na conta que a prefeitura entregou. <r #/p/avisos>Veja o motivo</r>` : "", semEntregar && SEM_ANO.includes(q.id) ? `O dinheiro aqui é o de ${ano}. ${semEntregar}` : ""].filter(Boolean).join(" ");
+    if (x) q.b = [{ t: "aviso", x }, ...q.b.filter((b) => b.t !== "aviso" || !/podem estar errados nas contas/.test(b.x))];
+  }
+  return perguntas;
+}
+/** As mesmas partes de R$ 100 em duas telas, com o mesmo número: o da pilha e o de "De onde vem o dinheiro?", que somam 100. */
+export function igualar(perguntas, saudeEducacao) {
+  const { areas, receitas } = perguntas, vem = new Map(perguntas["de-onde"]?.b.find((b) => b.t === "riscos")?.l.map((l) => [l.n, l.v]));
+  if (areas && saudeEducacao !== undefined) areas.r = areas.r.map((t) => t.replace(/(Saúde e educação levam R\$\u00a0)\d+/, `$1${saudeEducacao}`));
+  if (!receitas || !vem.size) return;
+  const dela = vem.get("Impostos e taxas da cidade");
+  if (dela) receitas.r = receitas.r.map((t) => t.replace(/<b>R\$\u00a0\d+<\/b>(?= ela mesma arrecadou)/, `<b>${dela}</b>`));
+  for (const b of receitas.b) if (b.t === "lista") for (const l of b.l) { const v = vem.get(NO_DE_ONDE[semMarcas(l.n)]); if (v && l.s) l.s = l.s.replace(/^R\$\u00a0\d+(?= de cada R\$)/, v); }
+}
+const NO_DE_ONDE = { "Ela mesma arrecadou": "Impostos e taxas da cidade", "Da União": "Governo federal", "Do governo do estado": "Governo do estado", "Do Fundeb": "Fundo da educação", "Empréstimos": "Empréstimos" };

@@ -61,7 +61,8 @@ export function converter(html, pedaco) {
     let t = colar(limpo((n.childNodes ?? []).map(parte).join("")));
     // Uma ligação sem tela no aplicativo leva embora a frase que só existia para ela ("Para onde vai cada imposto: veja em Impostos.").
     if (t.includes("\u0000")) t = limpo(t.split(/(?<=[.!?])\s+(?=[^a-z])/).filter((f) => { if (!f.includes("\u0000")) return true; fora.push(f.replace(/\u0000/g, "…")); return false; }).join(" "));
-    return colar(t.replace(/<b>\s*(.*?)\s*<\/b>/g, "<b>$1</b>"));
+    // O espaço da ponta do negrito sai para fora dele: sem ele, uma frase colava na outra.
+    return colar(limpo(t.replace(/<b>(\s*)(.*?)(\s*)<\/b>/g, "$1<b>$2</b>$3").replace(/<\/b>\s+(?=[.,;:!?)])/g, "</b>")));
   }
   function termo(x) {
     const balao = um(x, "span.balao"), slug = /#(.+)$/.exec(todos(balao ?? x, "a").map((a) => atr(a, "href")).find((h) => h?.startsWith("/glossario#")) ?? "")?.[1];

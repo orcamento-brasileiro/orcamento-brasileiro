@@ -24,6 +24,8 @@ final class Paginas extends BridgeWebViewClient {
     private final Handler relogio = new Handler(Looper.getMainLooper());
     private final ProgressBar carregando;
     private final Consumer<String> aoMudar;
+    /** A tela de onde a pessoa pediu a página do site que ainda não chegou; null quando não falta nenhuma. */
+    private String de;
     /** A página que não abriu, para o "Tentar de novo". */
     static String falhou;
 
@@ -44,13 +46,38 @@ final class Paginas extends BridgeWebViewClient {
     }
 
     void abrir(WebView view, String url) {
+        if (url.equals(de)) {
+            ficar(view);
+            return;
+        }
         if (Site.eDoSite(Uri.parse(url))) esperar(view, url);
+        else desistir(view);
         view.loadUrl(url);
+    }
+
+    /** A pessoa foi para uma tela do aplicativo: a página do site que ainda vinha, e o relógio dela, não podem tomar o lugar dessa tela. */
+    private boolean desistir(WebView view) {
+        if (de == null) return false;
+        chegou();
+        view.stopLoading();
+        carregando.setVisibility(View.GONE);
+        return true;
+    }
+
+    /**
+     * O mesmo, para quem já está na tela. Parar a página que vinha para também os números que a tela estava baixando: ela é desenhada de novo
+     * (src/main.js), já sem o pedido parado.
+     */
+    boolean ficar(WebView view) {
+        if (!desistir(view)) return false;
+        view.evaluateJavascript("setTimeout(()=>dispatchEvent(new Event('tentar')),50)", null);
+        return true;
     }
 
     /** O toque aparece na hora na tela. Com a rede travada não vem nem erro: depois de um tempo, vale como página que não abriu. */
     private void esperar(WebView view, String url) {
         relogio.removeCallbacksAndMessages(null);
+        if (de == null) de = view.getUrl();
         carregando.setProgress(15);
         carregando.setVisibility(View.VISIBLE);
         relogio.postDelayed(() -> {
@@ -59,8 +86,13 @@ final class Paginas extends BridgeWebViewClient {
         }, RESPOSTA);
     }
 
-    private void naoAbriu(WebView view, String url) {
+    private void chegou() {
         relogio.removeCallbacksAndMessages(null);
+        de = null;
+    }
+
+    private void naoAbriu(WebView view, String url) {
+        chegou();
         falhou = url;
         carregando.setVisibility(View.GONE);
         view.loadUrl(Site.local("sem-rede"));
@@ -69,7 +101,7 @@ final class Paginas extends BridgeWebViewClient {
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
-        relogio.removeCallbacksAndMessages(null);
+        chegou();
         carregando.setProgress(40);
         carregando.setVisibility(Site.eDoSite(Uri.parse(url)) ? View.VISIBLE : View.GONE);
         aoMudar.accept(url);
@@ -91,7 +123,9 @@ final class Paginas extends BridgeWebViewClient {
     @Override
     public void doUpdateVisitedHistory(WebView view, String url, boolean recarregou) {
         super.doUpdateVisitedHistory(view, url, recarregou);
-        aoMudar.accept(url);   // a troca de tela dentro da mesma página (#) não passa por onPageStarted
+        // A troca de tela dentro da mesma página (#) não passa por onPageStarted. A notícia da tela de onde saiu o pedido pode chegar depois dele: não conta.
+        if (url.startsWith(Site.local("")) && !url.equals(de)) ficar(view);
+        aoMudar.accept(url);
     }
 
     @Override

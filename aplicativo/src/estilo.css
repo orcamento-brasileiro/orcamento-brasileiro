@@ -82,7 +82,8 @@ h1:focus-visible { outline: none; }   /* recebe o foco só para o leitor de tela
   .botoes a { flex-flow: column nowrap; align-items: flex-start; justify-content: space-between; padding: 10px; font-size: 16px; }
   .botoes a span { flex: none; }
 }
-@container (max-width: 14em) { .botoes a { padding: 8px 6px; font-size: 15px; } .lugar .nome b.comprido { font-size: 20px; } }
+@container (max-width: 17em) { .lugar .nome b.mais { font-size: 22px; } }
+@container (max-width: 14em) { .botoes a { padding: 8px 6px; font-size: 15px; } .lugar .nome b.comprido { font-size: 20px; } .lugar .nome b.mais { font-size: 17px; } }
 .pagina h1.comprido { font-size: clamp(22px, 6.6vw, 28px); }
 .mudar { margin-top: 32px; border-top: 1px solid var(--regra); }
 .mudar a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--regra); font-weight: 600; text-decoration: none; }
@@ -131,6 +132,7 @@ h1 + .chave { margin-top: 12px; }
 .faixa .menos { display: block; font: 400 13px/1.2 var(--sans); letter-spacing: 0; }
 .faixa .desenho { width: 32px; height: 32px; }
 .faixa.m .nome, .faixa.g .nome { font-size: 21px; }
+.faixa.m.comprido .nome, .faixa.g.comprido .nome { font-size: 17px; }   /* "Aposentadorias" ao lado de "R$ 100" */
 .faixa.m > b { font-size: 34px; }
 .faixa.g > b { font-size: 44px; }
 .faixa.m .desenho, .faixa.g .desenho { width: 44px; height: 44px; }
@@ -172,7 +174,7 @@ main:has(.faixa.vai) .topo-assunto { view-transition-name: none; }   /* só um p
 .partes-miudas li { padding-top: 12px; }
 .partes-miudas p { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 0 0 6px; font-size: 16px; line-height: 1.3; font-weight: 600; }
 .partes-miudas b { flex: none; }
-.partes-miudas i { display: block; height: 14px; border: 1.5px solid var(--tinta); background: var(--cor); }
+.partes-miudas i { display: block; height: 14px; border-left: 1.5px solid var(--tinta); background: var(--cor); }
 
 .perguntas { padding: 2px 20px 0; }
 .perguntas a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--regra); color: var(--tinta); text-decoration: none; }
@@ -229,6 +231,12 @@ main:has(.faixa.vai) .topo-assunto { view-transition-name: none; }   /* só um p
 .trilho { position: relative; display: block; height: 14px; border: 1.5px solid var(--tinta); background: #fff; }
 .trilho i { display: block; height: 100%; background: var(--papel-escuro); }
 .trilho i.cheia-barra { background: var(--lado, var(--cor)); }
+/* sem régua em volta: a barra só se compara com as outras do grupo */
+.trilho.solta { border-width: 0 0 0 1.5px; background: none; }
+.solta i { background: var(--regra); }
+/* sem a régua em volta, a cor de areia (a das áreas sem cor própria) some no papel */
+:is(.cor-geral, .cor-02, .cor-03, .cor-04, .cor-07, .cor-14, .cor-22, .cor-24, .cor-25) :is(.solta .cheia-barra, .partes-miudas i) { background: #d3c196; }
+[data-lado="Melhor"] .solta .cheia-barra, [data-lado="Pior"] .solta .cheia-barra { background: var(--lado); }
 .trilho em { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; background: var(--tinta); }
 .desenhado .trilho { height: 44px; }
 .regua .trilho { background: repeating-linear-gradient(90deg, #fff 0 calc(10% - 1px), var(--regra) calc(10% - 1px) 10%); }
@@ -279,7 +287,7 @@ main:has(.faixa.vai) .topo-assunto { view-transition-name: none; }   /* só um p
 .texto b { color: var(--tinta); }
 .texto.maior { font-size: 19px; color: var(--tinta); }
 .miolo h2 + .texto { margin-top: 6px; }
-.termo { display: inline; padding: 0; border: 0; border-bottom: 2px dotted var(--verde); background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; }
+.termo { display: inline; padding: 0; border: 0; border-bottom: 2px dotted var(--verde); background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; cursor: pointer; }
 .rotulo { margin: 26px 0 0; font-size: 15px; font-weight: 600; color: var(--texto-3); }
 .aviso { margin: 16px 0 0; padding: 12px 14px; background: var(--marca-fundo); font-size: 16px; line-height: 1.45; overflow-wrap: break-word; }
 .topo-assunto + .aviso { margin: 0; padding-inline: 20px; }
@@ -335,6 +343,7 @@ main:has(.faixa.vai) .topo-assunto { view-transition-name: none; }   /* só um p
 .notas { display: grid; gap: 10px; margin-top: 18px; }
 .notas li { display: flex; align-items: center; gap: 14px; font-weight: 600; }
 .notas .letra { flex: none; width: 58px; height: 58px; margin: 0; font-size: 32px; }
+.notas .sem { font: 600 14px/1.15 var(--sans); text-align: center; }
 .notas small, .portal small { display: block; font-weight: 400; }
 .portal { margin: 18px 0 0; }
 .portal dt { padding-top: 12px; border-top: 1px solid var(--regra); font-weight: 600; }
@@ -429,7 +438,11 @@ main:has(.faixa.vai) .topo-assunto { view-transition-name: none; }   /* só um p
   .sinais button { grid-column: span 3 !important; font-size: 15px; }
   .sinais button:nth-child(odd):last-child { grid-column: span 6 !important; }
   .faixa { padding-block: 12px; }
+  .faixa.g.comprido .nome { font-size: 15px; }
   .faixa .desenho, .lugares .desenho { display: none; }
+  .portal dd { grid-template-columns: minmax(0, 1fr); }
+  .partes .m, .partes .g { font-size: 16px; }
+  .partes .m b, .partes .g b { font-size: 24px; }
   .montes { gap: 0 12px; }
   .montes p { font-size: 15px; }
   .montes p b { font-size: 21px; }

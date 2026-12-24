@@ -33,7 +33,7 @@ Saída em site/public/data/indicadores/emendas-estaduais.json (e a cópia em pip
     {"gerado", "anos", "estados": {uf: {nome, fonte, url, anos, pago, pix, nota}},
      "mun": {ibge: {ano: {v, i, p, g, pix, n, aut, areas}}},
      "uf": {uf: {ano: {v, i, p, semCidade, n, aut, nAut, col}}},
-     "deputados": {chave tse: {ano: {v, i, p, n, pix, g, est, cid, nc, areas}}}}
+     "deputados": {chave da página: {ano: {v, i, p, n, pix, g, est, cid, nc, areas}}}}
     v = o valor que a página mostra: o pago, onde o estado publica, ou o indicado; i = indicado; p = pago (ou null);
     g = [prefeitura, entidades, estado e outros] (ou null, onde o estado não diz quem recebe); pix = transferência
     especial; aut = [[nome, valor, chave tse ou null], ...]; cid = [[ibge, valor], ...]; col = o que veio de emendas em
@@ -64,6 +64,7 @@ from pathlib import Path
 from . import cidades as c
 from . import emendas_uf
 from . import powerbi
+from .duas_esferas import FOI_ESTADUAL
 from .fontes import CONTEXTO_TLS
 from .politicos import em_ordem, nome_proprio, sem_acento
 from .politicos_estaduais import chave_nome, ligar_assembleia
@@ -666,6 +667,8 @@ def ler_sc(forcar: bool) -> list[Linha]:
             continue
         pix = (r.get("Modalidade Final") or "").startswith("Município")
         ibge = r.get("Código IBGE")
+        if ibge and len(str(int(ibge))) != 7:      # 42 é o próprio estado, não uma cidade
+            ibge = None
         autor = r.get("nom_parlamentar") or ""
         saida.append(Linha("SC", int(r["num_ano"]), autor, autor.lower().startswith(("bancada", "comiss", "mesa")), int(ibge) if ibge else None,
                            tipos.get(r.get("nom_tipo_beneficiario"), 2), "Transferência especial" if pix else
@@ -852,7 +855,7 @@ APELIDOS = {
 
 
 def ligar(linhas: list[Linha]) -> dict[tuple[str, str], str]:
-    """(uf, autor) → chave do eleito no TSE."""
+    """(uf, autor) → chave da página em /politicos: a do eleito no TSE ou, para quem saiu para o Congresso, a de lá."""
     def nome_tse(l: Linha) -> str:
         return APELIDOS.get((l.uf, chave_nome(l.autor)), l.autor)
     autores: dict[str, set] = defaultdict(set)
@@ -881,7 +884,15 @@ def ligar(linhas: list[Linha]) -> dict[tuple[str, str], str]:
         sem = sorted({n for k, n in nomes if k not in dono})
         print(f"{uf}: {len(chaves & set(dono))} de {len(chaves)} autores ligados ao TSE; sem ligação (suplentes e a "
               f"legislatura anterior): {', '.join(sem[:12]) or 'nenhum'}{'…' if len(sem) > 12 else ''}", flush=True)
-    return {a: dono[k] for a, k in volta.items() if k in dono}
+    # Quem estava na legislatura anterior e hoje está no Congresso: a página de lá mostra também estas emendas.
+    antes = {(uf, chave_nome(nome)): chave for chave, (uf, nome) in FOI_ESTADUAL.items()}
+    no_congresso = {(uf, a): antes[(uf, chave_nome(a))] for (uf, a), k in volta.items() if k not in dono and (uf, chave_nome(a)) in antes}
+    return no_congresso | {a: dono[k] for a, k in volta.items() if k in dono}
+
+
+def eleito_no_estado(chave: str | None) -> str | None:
+    """A chave só de quem tem página de deputado estadual: as listas de autores e o mapa ligam o nome só a ela."""
+    return chave if chave and chave.startswith("tse-") else None
 
 
 def modulos() -> dict[str, object]:
@@ -924,7 +935,7 @@ def guardar_linhas(linhas: list[Linha], ligacao: dict, lidos: set[str]) -> None:
     """data/emendas-estaduais/linhas/<UF>.json: o detalhe de cada emenda dos estados lidos agora, para o mapa."""
     hoje = dt.date.today().year
     for uf in sorted(lidos):
-        ls = [[l.ano, nome_autor(l), None if l.coletiva else ligacao.get((l.uf, l.autor)), int(l.coletiva), l.ibge, l.grupo, area_unica(l.area),
+        ls = [[l.ano, nome_autor(l), None if l.coletiva else eleito_no_estado(ligacao.get((l.uf, l.autor))), int(l.coletiva), l.ibge, l.grupo, area_unica(l.area),
                int(l.pix), round(l.indicado, 2), None if l.pago is None else round(l.pago, 2), str(l.num or "").strip(), l.quem, l.que]
               for l in linhas if l.uf == uf and PRIMEIRO_ANO <= l.ano <= hoje and (l.indicado or l.pago)]
         _gravar({"uf": uf, "campos": CAMPOS_DA_LINHA, "linhas": ls}, LINHAS / f"{uf}.json")
@@ -997,7 +1008,7 @@ def montar(linhas: list[Linha], ligacao: dict, meta: dict[str, dict]) -> dict:
     def autores(a: dict, quantos: int) -> list:
         """[nome, valor, chave tse]: o nome como o estado escreve; a página troca pelo de /politicos quando há chave. As
         emendas de bloco, bancada ou de mais de um deputado vêm juntas, com o nome "coletiva"."""
-        return [["coletiva" if k[1] == "coletiva" else nomes_aut[k], r(v), k[1] if k[1].startswith("tse-") else None]
+        return [["coletiva" if k[1] == "coletiva" else nomes_aut[k], r(v), eleito_no_estado(k[1])]
                 for k, v in sorted(a["aut"].items(), key=lambda kv: (-kv[1], str(kv[0])))[:quantos] if v > 0]
 
     def quantos_autores(a: dict) -> int:
@@ -1049,7 +1060,7 @@ def uf_do_mun(ibge: str) -> str | None:
 def juntar(novo: dict, velho: dict, lidos: set[str]) -> dict:
     """Os estados não lidos agora (fora do --uf, ou que falharam) ficam como estavam na cópia de referência. Nos lidos,
     ficam os anos que a fonte não traz mais: PE, AL, MA e CE só mostram o ano corrente, e o que fechou não pode sumir."""
-    uf_dep = {e["chave"]: e["uf"] for e in eleitos()}
+    uf_dep = {e["chave"]: e["uf"] for e in eleitos()} | {k: uf for k, (uf, _) in FOI_ESTADUAL.items()}
     # Os anos de cada estado que vêm da cópia de referência: todos, se ele não foi lido; senão, os que a leitura não trouxe.
     faltam = {uf: {str(a) for a in e["anos"]} - ({str(a) for a in novo["estados"].get(uf, {}).get("anos", [])} if uf in lidos else set())
               for uf, e in velho.get("estados", {}).items()}

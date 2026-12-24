@@ -1,0 +1,56 @@
+---
+/**
+ * As emendas da outra esfera: de quando o deputado federal ou senador era deputado estadual, ou de quando o governador
+ * ou deputado estadual estava no Congresso (lib/duas-esferas.ts). Não depende do ano escolhido na página: soma os anos.
+ */
+import Termo from "../Termo.astro";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { cargoDeAntes, type EmendasDeAntes } from "../../lib/duas-esferas";
+import type { Politico } from "../../lib/politicos";
+
+const { e, p } = Astro.props as { e: EmendasDeAntes; p: Politico };
+const estado = e.esfera === "estado";
+const governo = p.casa === "governo";
+const governoPagou = estado ? (e.uf === "DF" ? "o governo do Distrito Federal" : "o governo do estado") : "o governo federal";
+const quando = e.anos[0] === e.anos[1] ? `Em ${e.anos[0]}` : `De ${e.anos[0]} a ${e.anos[1]}`;
+const largura = (v: number, max: number) => `width:${max > 0 ? Math.max(0.5, (v / max) * 100).toFixed(1) : 0}%`;
+const unidade = estado ? ["cidade", "cidades"] : ["lugar", "lugares"];
+const foram = (v: number) => `${moedaExtenso(v)} ${v >= 1e6 && v < 2e6 ? "foi" : "foram"}`;
+---
+
+<section id="emendas-antes" class="emendas-antes">
+  <h2>Emendas de quando era {e.cargo}</h2>
+  <p class="texto">
+    Antes, {p.nome} foi {cargoDeAntes(e)} e indicou <Termo id={estado ? "emenda-estadual" : "emenda-individual"}>emendas</Termo> ao orçamento {estado ? (e.uf === "DF" ? "do Distrito Federal" : "do estado") : "do país"}.{" "}
+    {e.pago
+      ? <>{quando}, {governoPagou} pagou <strong>{moedaExtenso(e.valor)}</strong> dessas emendas</>
+      : <>{quando}, elas somaram <strong>{moedaExtenso(e.valor)}</strong></>}{e.lugares ? <>, para <strong>{e.lugares} {e.lugares === 1 ? unidade[0] : unidade[1]}</strong></> : null}.
+    {!e.pago && <> Os dados do estado não dizem quanto já foi pago.</>}
+    {e.pix > 0 && <> {foram(e.pix)} por <Termo id="emenda-pix">emenda Pix</Termo>.</>}
+    {e.semCidade > 0 && <> {foram(e.semCidade)} para o estado inteiro ou sem dizer a cidade.</>}
+  </p>
+  <div class="duas">
+    {e.onde.length > 0 && (
+      <div>
+        <h3>Para onde</h3>
+        <div class="barras">
+          {e.onde.map((o) => <div class="lin">{o.href ? <a href={o.href}>{o.nome}</a> : <span>{o.nome}</span>}<i style={largura(o.valor, e.onde[0].valor)}></i><b>{moedaCurta(o.valor)}</b></div>)}
+        </div>
+      </div>
+    )}
+    {e.areas.length > 0 && (
+      <div>
+        <h3>Para quê</h3>
+        <div class="barras">
+          {e.areas.map(([nome, v]) => <div class="lin"><span>{nome}</span><i class="azul" style={largura(v, e.areas[0][1])}></i><b>{moedaCurta(v)}</b></div>)}
+        </div>
+      </div>
+    )}
+  </div>
+  <p class="nota">
+    {estado
+      ? <>É dinheiro do orçamento do estado: não entra nos valores das emendas do Congresso, acima.{e.desde ? ` Os dados do estado começam em ${e.desde}; o que veio antes não está nesta conta.` : ""}{e.fonte && <> Fonte: <a href={e.fonte.url} rel="noopener">{e.fonte.nome}</a>.</>}</>
+      : <>É dinheiro do orçamento federal{governo ? ", não do estado" : `: não entra nos valores das emendas ao orçamento ${p.uf === "DF" ? "do Distrito Federal" : "do estado"}, acima`}. Uma emenda pode ser paga anos depois de indicada, por isso há pagamentos de depois do mandato. Fonte: Controladoria-Geral da União, Portal da Transparência.</>}
+  </p>
+  <a class="botao-verde" href={e.link}>{estado ? "Ver essas emendas no mapa ›" : "Ver cada uma dessas emendas ›"}</a>
+</section>

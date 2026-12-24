@@ -220,6 +220,8 @@ fila_independente() {
   # Políticos (deputados federais e senadores: cota, gabinete, emendas e TSE): o politicos.yml baixa todo dia 5 e abre
   # um pull request com a cópia de referência; aqui só essa cópia.
   pipe pode-falhar "Políticos" politicos --sem-baixar
+  # As emendas de quando a pessoa estava na outra esfera (a página do político): o politicos.yml refaz junto.
+  pipe pode-falhar "Políticos nas duas esferas" duas-esferas --sem-baixar
   # Emendas dos deputados estaduais (a seção da cidade e "Para onde mandou emendas" em /politicos): cada estado publica
   # de um jeito, e alguns portais só respondem do Brasil; uma máquina de casa lê os 27 a cada três meses
   # (.github/scripts/fora-do-github/emendas-estaduais-trimestral.sh) e o emendas-estaduais.yml confere e abre um pull

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="branco">#FFFFFF</color>
-    <color name="papel">#F7F4EC</color>
-    <color name="linha">#DDD6C6</color>
-    <color name="tinta">#3D3A33</color>
+    <color name="papel">#FFFFFF</color>
+    <color name="linha">#E6E2D9</color>
+    <color name="tinta">#5F5B52</color>
     <color name="verde">#0E6B3B</color>
 </resources>

@@ -1,12 +1,16 @@
-// "Todos os números": as mesmas perguntas da página da cidade no site, uma por tela, feitas aqui dentro. Também a busca em todas elas, as listas
+// "Todos os números": as mesmas perguntas da página da cidade no site, um quadro por tela, feitas aqui dentro. Também a busca em todas elas, as listas
 // inteiras, as emendas e os contratos um por um. Os textos e os números vêm de scripts/dados.mjs; o desenho de cada pedaço está em pecas.js.
 import { arquivo } from "./dados.js";
-import { cartaoDoRepasse, desenhar, linhaDaLista, medidas } from "./pecas.js";
-import { botaoVoltar, desviar, esperar, FORA, ligarColunas, milhar, pintar, proxima, semDados, SETA } from "./telas.js";
-import { aCidade, buscador, curta, escapar as x, moeda, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
+import { desenhoDaPergunta } from "./desenhos.js";
+import { frase } from "./figuras.js";
+import { abreCom, cartaoDoRepasse, comFigura, desenhar, linhaDaLista, medidas } from "./pecas.js";
+import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, FORA, leitura, ligarColunas, milhar, pintar, semDados, SETA } from "./telas.js";
+import { aCidade, buscador, curta, escapar as x, moeda, numeroEFrase, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
 
-const COR = { saude: "10", educacao: "12", ruas: "15", emendas: "emendas", servidores: "04", compras: "compras", "cuida-bem": "28", "nao-e-da-prefeitura": "06", trabalho: "08", "nota-da-cidade": "17", "de-onde": "26" };
+const COR = { saude: "10", educacao: "12", ruas: "15", emendas: "emendas", servidores: "servidores", compras: "compras", "cuida-bem": "28", "nao-e-da-prefeitura": "06", trabalho: "11", "nota-da-cidade": "17" };
 /** O capítulo sem pergunta (a prefeitura não declarou quanto recebeu) só tem o aviso, e nem o nome vem. */
+/** O nome curto de cada assunto, no índice e no botão de voltar; o título inteiro fica na tela dele. */
+const CURTO = { imposto: "Imposto", prefeitura: "Entrou e saiu", "de-onde": "De onde vem", "para-onde": "Para onde vai", saude: "Saúde", educacao: "Educação", ruas: "Ruas, casas e água", emendas: "Emendas", servidores: "Servidores e eleitos", compras: "Compras e contratos", "cuida-bem": "Cuida bem do dinheiro?", "nao-e-da-prefeitura": "O que não é da prefeitura", trabalho: "Trabalho e empresas", "nota-da-cidade": "Nota da cidade" };
 const nomeDo = (d, cap) => cap.n || (d.perguntas[cap.q[0]]?.p ?? "Sobrou ou faltou dinheiro?");
 const capituloDa = (d, id) => d.capitulos.find((k) => k.q.includes(id));
 /** A pergunta que abre o capítulo tem o nome dele: na lista, ela é o resumo. */
@@ -15,94 +19,92 @@ const tudoDa = (c) => arquivo("tudo", c.ibge);
 const comPerguntas = (d) => d.capitulos.filter((k) => k.q.length);
 const temTela = (d) => (rota) => { const [, tipo, id] = rota.split("/"); return tipo === "p" ? !!d.perguntas[id] : tipo === "emendas" ? d.n[id || "emendas"] > 0 : tipo === "contratos" && d.n.contratos > 0; };
 /** As listas que são outra tela, na pergunta e no assunto a que pertencem. */
-const LISTAS = { emendas: ["#/emendas", (n) => `Ver as ${milhar(n)} emendas, uma por uma`, "Ver a emenda"], contratos: ["#/contratos", (n) => `Ver os ${milhar(n)} contratos, um por um`, "Ver o contrato"] };
-const linkDaLista = (d, id, classe) => (LISTAS[id] && d.n[id] ? `<a class="${classe}" href="${LISTAS[id][0]}">${d.n[id] === 1 ? LISTAS[id][2] : LISTAS[id][1](d.n[id])}${SETA}</a>` : "");
+const LISTAS = { emendas: ["#/emendas", (n) => `Ver as ${milhar(n)} emendas`, "Ver a emenda"], contratos: ["#/contratos", (n) => `Ver os ${milhar(n)} contratos`, "Ver o contrato"] };
+const linkDaLista = (d, id, classe) => (LISTAS[id] && d.n[id] ? `<a class="${classe}" href="${LISTAS[id][0]}">${d.n[id] === 1 ? LISTAS[id][2] : LISTAS[id][1](d.n[id])}${classe === "contorno" ? "" : SETA}</a>` : "");
 
 // ---- Uma pergunta ----
-/** A resposta curta vira o título da tela; a comprida fica embaixo da pergunta, em letra maior. */
-function resposta(p, blocos, respostas, tem) {
-  const solta = !respostas.length && ["p", "portal"].includes(blocos[0]?.t), r = solta ? [blocos[0].x] : respostas, de = solta && blocos[0].t === "p" ? 1 : 0;   // sem resposta escrita, vale a primeira frase
-  const frase = r.length ? primeiraFrase(r[0]) : "", nome = simples(semMarcas(frase)) === simples(p);
-  if (!frase || nome || semMarcas(frase).length > 120) return { topo: `<h1 tabindex="-1">${x(p)}</h1>${r.map((t) => `<p class="texto maior">${rico(t, tem)}</p>`).join("")}`, de };
-  const resto = [r[0].slice(frase.length).trim(), ...r.slice(1)].filter(Boolean);
-  return { topo: `<p class="pergunta">${x(p)}</p><h1 tabindex="-1"${semMarcas(frase).length > 70 ? ' class="longa"' : ""}>${rico(frase, tem)}</h1>${resto.map((t) => `<p class="texto">${rico(t, tem)}</p>`).join("")}`, de };
+/** A primeira frase com número vira o número grande; o resto fica embaixo. Sem número, a frase é a resposta, em letra de título. */
+function resposta({ p, b: blocos, r: respostas }, tem, abre) {
+  const solta = !respostas.length && ["p", "portal"].includes(blocos[0]?.t), r = solta ? [blocos[0].x].filter(Boolean) : respostas, de = solta && blocos[0].t === "p" ? 1 : 0;   // sem resposta escrita, vale a primeira frase
+  const primeiras = r.map(primeiraFrase), com = primeiras.slice(0, 2).findIndex((t) => numeroEFrase(t)), texto = (t) => (t ? `<p class="texto">${rico(t, tem)}</p>` : "");
+  if (abre) return { topo: abre + r.map(texto).join(""), de };
+  if (com >= 0) return { topo: `${frase(primeiras[com], tem)}${texto(r[com].slice(primeiras[com].length).trim())}${r.filter((_, i) => i !== com).map(texto).join("")}`, de };
+  if (!r.length) return { topo: "", de };
+  const repete = simples(semMarcas(primeiras[0])) === simples(p), comprida = semMarcas(primeiras[0]).length > 130;
+  return { topo: comprida || repete ? r.map(texto).join("") : `${frase(primeiras[0], tem)}${texto(r[0].slice(primeiras[0].length).trim())}${r.slice(1).map(texto).join("")}`, de };
 }
 const listaDe = (l) => (l.length > 1 ? `<ul class="pontos">${l.map((t) => `<li>${t}</li>`).join("")}</ul>` : `<p>${l[0]}</p>`);
 function corpo(d, q, ano) {
-  const tem = temTela(d), { topo, de } = resposta(q.p, q.b, q.r, tem), r = (t) => rico(t, tem);
-  return `${q.anos ? `<label class="ano">Ano <select id="ano">${q.anos.map((a) => `<option${a === ano ? " selected" : ""}>${a}</option>`).join("")}</select></label>` : ""}<div id="corpo">${topo}${desenhar(q.b, tem, `#/p/${q.id}`, de)}</div>
-    ${linkDaLista(d, q.id, "procurar")}
-    <div id="metodo">${q.m || q.f || q.nd ? `<details class="metodo"><summary>De onde vem este número</summary>${(q.m ?? []).map((t) => `<p>${r(t)}</p>`).join("")}${q.nd ? `<h2>O que este número não diz</h2>${listaDe(q.nd.map(r))}` : ""}${q.f ? `<p class="fonte">${r(q.f)}</p>` : ""}</details>` : ""}</div>`;
+  const tem = temTela(d), { topo, de } = resposta(q, tem, abreCom(q));
+  return `${q.anos ? `<label class="ano">Ano <select>${q.anos.map((a) => `<option${a === ano ? " selected" : ""}>${a}</option>`).join("")}</select></label>` : ""}<div class="corpo-da-resposta">${topo}${desenhar(comFigura(q), tem, `#/p/${q.id}`, de)}</div>
+    ${linkDaLista(d, q.id, "contorno")}`;
 }
-/** O miolo de uma pergunta do site, para ela aparecer também dentro de uma área (dinheiro.js); null se a cidade não tem. */
-export async function corpoDaPergunta(c, id) {
-  const d = await tudoDa(c);
-  return d?.perguntas[id] ? corpo(d, d.perguntas[id], d.ano) : null;
+/** De onde vem o número: como a conta é feita, o que ela não diz e a fonte. Vai na folha que o botão "?" abre. */
+function metodo(d, q) {
+  const r = (t) => rico(t, temTela(d));
+  return `${(q.m ?? []).map((t) => `<p>${r(t)}</p>`).join("")}${q.nd ? `<h3>O que este número não diz</h3>${listaDe(q.nd.map(r))}` : ""}${q.f ? `<p class="fonte">${r(q.f)}</p>` : ""}`;
 }
-export function ligarPergunta(tela, c, id) {
-  ligarTermos(tela);
-  const ano = tela.querySelector("#ano"), onde = tela.querySelector("#corpo");
+/** A folha "De onde vem este número": `nossa`, uma explicação daqui, e a de cada pergunta da página em `quais`. Sem nenhuma, vale como a página lê as contas. */
+export async function fonteDa(c, quais, nossa = "") {
+  const d = await tudoDa(c), textos = quais.map((id) => d?.perguntas[id]).filter(Boolean).map((q) => metodo(d, q)).join("");
+  if (!textos && !d) return nossa && `<p>${x(nossa)}</p>`;
+  return `${nossa ? `<p>${x(nossa)}</p>` : ""}${textos || d.como.map((t) => `<p>${rico(t, temTela(d))}</p>`).join("")}`;
+}
+/** Uma pergunta da página da cidade como um quadro (telas.js). Também aparece dentro de uma área (dinheiro.js). */
+export function quadroDaPergunta(d, c, id) {
+  const q = d.perguntas[id], quadro = { rota: `#/p/${id}`, p: q.p, icone: desenhoDaPergunta(id), site: `#${id}`, html: corpo(d, q, d.ano), fonte: async () => metodo(d, quadro.q ?? q) || fonteDa(c, []), ligar: (secao) => ligarPergunta(secao, d, c, quadro, id) };
+  return quadro;
+}
+function ligarPergunta(secao, d, c, quadro, id) {
+  ligarTermos(secao);
+  const ano = secao.querySelector(".ano select"), onde = secao.querySelector(".corpo-da-resposta");
   if (ano) ano.onchange = async () => {
     const pedido = ano.value, relogio = setTimeout(() => { if (ano.value === pedido) onde.innerHTML = `<p class="texto" role="status">Abrindo…</p>`; }, 300);
-    const d = await tudoDa(c), q = d.perguntas[id], anos = Number(pedido) === d.ano ? null : await arquivo("anos", c.ibge);
+    const q = d.perguntas[id], anos = Number(pedido) === d.ano ? null : await arquivo("anos", c.ibge);
     clearTimeout(relogio);
     if (!onde.isConnected || ano.value !== pedido) return;   // a pessoa já saiu daqui, ou já escolheu outro ano
     const do_ = Number(pedido) === d.ano ? q : anos?.[pedido]?.[id];
-    if (!do_) { onde.innerHTML = `<h1 tabindex="-1">${x(q.p)}</h1><p class="texto">${anos ? `A cidade não tem este número para ${x(pedido)}.` : "Não deu para abrir este ano. Confira a internet e tente de novo."}</p>`; return; }
+    if (!do_) { onde.innerHTML = `<p class="fala">${anos ? `A cidade não tem este número para ${x(pedido)}.` : "Não deu para abrir este ano. Confira a internet e tente de novo."}</p>`; return; }
+    quadro.q = { ...q, ...do_ };
     const novo = document.createElement("div");
-    novo.innerHTML = corpo(d, { ...q, ...do_ }, Number(pedido));
-    onde.replaceChildren(...novo.querySelector("#corpo").childNodes);
-    tela.querySelector("#metodo").replaceChildren(...novo.querySelector("#metodo").childNodes);
-    onde.querySelectorAll('.procurar[href*="/lista/"]').forEach((a) => { a.href = `${a.getAttribute("href")}/${pedido}`; });
+    novo.innerHTML = corpo(d, quadro.q, Number(pedido));
+    onde.replaceChildren(...novo.querySelector(".corpo-da-resposta").childNodes);
+    onde.querySelectorAll('.contorno[href*="/lista/"]').forEach((a) => { a.href = `${a.getAttribute("href")}/${pedido}`; });
     ligarColunas(onde);
-    ligarTermos(tela);
+    ligarTermos(secao);
   };
 }
-/** A palavra explicada abre um cartão embaixo da tela. */
+/** A palavra explicada abre uma folha embaixo da tela. */
 function ligarTermos(tela) {
   const termos = tela.querySelectorAll(".termo");
   if (termos.length) arquivo("geral", "glossario");   // já fica à mão
   termos.forEach((b) => {
     b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
-    b.onclick = async () => {
-      const g = (await arquivo("geral", "glossario"))?.[b.dataset.termo] ?? { t: b.textContent, x: "Não deu para abrir a explicação. Confira a internet e tente de novo." };
-      if (document.querySelector(".cartao") || !b.isConnected) return;
-      const cartao = document.createElement("dialog");
-      cartao.className = "cartao";
-      cartao.setAttribute("aria-labelledby", "do-cartao");
-      cartao.innerHTML = `<h2 id="do-cartao">${x(g.t)}</h2><p>${x(g.x)}</p><button type="button" class="botao">Fechar</button>`;
-      document.body.append(cartao);
-      const sair = () => cartao.close();
-      cartao.onclick = (e) => { if (e.target === cartao || e.target.closest("button")) sair(); };
-      cartao.onclose = () => { removeEventListener("hashchange", sair); cartao.remove(); b.focus({ preventScroll: true }); };
-      addEventListener("hashchange", sair);
-      cartao.showModal();
-    };
+    b.onclick = async () => { const g = (await arquivo("geral", "glossario"))?.[b.dataset.termo] ?? { t: b.textContent, x: "Não deu para abrir a explicação. Confira a internet e tente de novo." }; abrirCartao(g.t, `<p>${x(g.x)}</p>`, b); };
   });
 }
 /** O que a página avisa sobre o assunto inteiro ("A prefeitura não entregou as contas de 2025"). */
 const avisosDe = (d, cap) => (cap.av ?? []).map((t) => `<p class="aviso">${rico(t, temTela(d))}</p>`).join("");
 
+/** As perguntas do assunto, uma depois da outra, começando na que a pessoa tocou. */
 function telaPergunta(d, c, id) {
-  const cap = capituloDa(d, id), q = d.perguntas[id], i = cap.q.indexOf(id), depois = cap.q[i + 1], so = cap.q.length === 1, volta = so ? "#/tudo" : `#/cap/${cap.id}`, nome = so ? `Tudo sobre ${aCidade(c.nome)}` : nomeDo(d, cap);
-  return { nome: q.p, titulo: `${q.p} ${c.nome}`, site: `#${id}`, html: `<main class="cheia assunto resposta cor-${COR[cap.id] ?? "geral"}">
-    <div class="topo-assunto fino">${botaoVoltar(volta, nome)}${so ? "" : `<span class="quantas">${i + 1} de ${cap.q.length}</span>`}</div>
-    ${so ? avisosDe(d, cap) : ""}
-    <div class="miolo">${corpo(d, q, d.ano)}</div>
-    ${proxima(depois && { tela: `#/p/${depois}`, nome: d.perguntas[depois].p }, so ? null : `“${nome}”`, volta)}
-  </main>`, ligar: (tela) => ligarPergunta(tela, c, id) };
+  const cap = capituloDa(d, id), so = cap.q.length === 1, nome = so ? `Tudo sobre ${aCidade(c.nome)}` : CURTO[cap.id] ?? nomeDo(d, cap), quadros = cap.q.map((k) => quadroDaPergunta(d, c, k));
+  if (so && cap.av) quadros[0].html = avisosDe(d, cap) + quadros[0].html;
+  const t = leitura({ cor: COR[cap.id] ?? "geral", volta: so ? "#/tudo" : `#/cap/${cap.id}`, nomeDaVolta: nome, quadros, rota: `#/p/${id}`, fim: so ? "Ver outros assuntos" : `Voltar para “${nomeDo(d, cap)}”` });
+  return { ...t, titulo: `${t.nome} ${c.nome}` };
 }
 
 // ---- Um assunto e o índice ----
-const linhaDePergunta = (d, cap, id) => `<li><a href="#/p/${id}"><span><b>${x(nomeNaLista(d, cap, id))}</b><small>${x(curta(d.perguntas[id]))}</small></span>${SETA}</a></li>`;
+const linhaDePergunta = (d, cap, id) => `<li><a href="#/p/${id}">${desenhoDaPergunta(id)}<span><b>${x(nomeNaLista(d, cap, id))}</b><small>${x(curta(d.perguntas[id]))}</small></span>${SETA}</a></li>`;
 function telaCapitulo(d, c, cap) {
   return { nome: nomeDo(d, cap), titulo: `${nomeDo(d, cap)} ${c.nome}`, site: `#${cap.id}`, html: `<main class="cheia assunto cor-${COR[cap.id] ?? "geral"}">
-    <div class="topo-assunto">${botaoVoltar("#/tudo", `Tudo sobre ${aCidade(c.nome)}`)}
-      <div class="titulo"><h1 tabindex="-1">${x(nomeDo(d, cap))}</h1></div>
+    ${barraDoAlto(botaoVoltar("#/tudo", `Tudo sobre ${aCidade(c.nome)}`))}
+    <div class="cabeca">
+      <div class="titulo">${desenhoDaPergunta(cap.id)}<h1 tabindex="-1">${x(nomeDo(d, cap))}</h1></div>
       ${cap.s ? `<p class="no-ano">${rico(cap.s, temTela(d))}</p>` : ""}
+      ${avisosDe(d, cap)}
     </div>
-    ${avisosDe(d, cap)}
-    <ul class="perguntas curtas">${cap.q.map((id) => linhaDePergunta(d, cap, id)).join("")}</ul>
+    <ul class="perguntas com-desenho">${cap.q.map((id) => linhaDePergunta(d, cap, id)).join("")}</ul>
     ${linkDaLista(d, { emendas: "emendas", compras: "contratos" }[cap.id], "tudo")}
   </main>` };
 }
@@ -116,22 +118,22 @@ const TAMBEM = {
 /** `pilha`: as faixas, que entram na busca; `depois`, a promessa delas, quando ainda não chegaram. */
 function telaTudo(d, c, pilha, depois) {
   const nome = `Tudo sobre ${aCidade(c.nome)}`;
-  return { nome, titulo: nome, html: `<main class="cheia assunto cor-geral">
-    <div class="topo-assunto">${botaoVoltar("#/inicio", "Início")}
-      <div class="titulo"><h1 tabindex="-1">${x(nome)}</h1></div>
+  return { nome, titulo: nome, fonte: () => fonteDa(c, []), html: `<main class="cheia assunto cor-geral">
+    ${barraDoAlto(botaoVoltar("#/inicio", "Início"))}
+    <div class="cabeca">
+      <h1 tabindex="-1">${x(nome)}</h1>
       <p class="no-ano">${milhar(d.pop)} moradores</p>
-    </div>
-    ${d.capitulos.filter((k) => !k.q.length).map((k) => avisosDe(d, k)).join("")}
-    <div class="miolo">
-      ${d.video ? `<a class="procurar" href="${x(d.video)}">Ver em vídeo${FORA}</a>` : ""}
+      ${d.capitulos.filter((k) => !k.q.length).map((k) => avisosDe(d, k)).join("")}
       <input class="busca" type="search" autocomplete="off" spellcheck="false" placeholder="Vacina, asfalto…" aria-label="Procurar um assunto" enterkeyhint="search">
       <p class="nota" role="status"></p>
     </div>
-    <ul class="perguntas curtas" id="lista"></ul>
-    <details class="metodo"><summary>Como lemos as contas</summary>${d.como.map((t) => `<p>${rico(t, temTela(d))}</p>`).join("")}</details>
+    <ul class="perguntas com-desenho grade" id="lista"></ul>
+    ${d.video ? `<a class="tudo" href="${x(d.video)}">Ver ${x(aCidade(c.nome))} em vídeo${FORA}</a>` : ""}
+    <button type="button" class="tudo" data-como>Como lemos as contas${SETA}</button>
   </main>`, ligar(tela) {
-    const campo = tela.querySelector(".busca"), lista = tela.querySelector("#lista"), aviso = tela.querySelector(".nota");
-    const indice = lista.innerHTML = comPerguntas(d).map((k) => (k.q.length === 1 ? linhaDoIndice(`#/p/${k.q[0]}`, nomeDo(d, k), "") : linhaDoIndice(`#/cap/${k.id}`, nomeDo(d, k), `${k.q.length} respostas`))).join("");
+    const campo = tela.querySelector(".busca"), lista = tela.querySelector("#lista"), aviso = tela.querySelector(".nota"), como = tela.querySelector("[data-como]");
+    como.onclick = async () => abrirCartao("Como lemos as contas", await fonteDa(c, []), como);
+    const indice = lista.innerHTML = comPerguntas(d).map((k) => linhaDoIndice(k.q.length === 1 ? `#/p/${k.q[0]}` : `#/cap/${k.id}`, CURTO[k.id] ?? nomeDo(d, k), "", k.id)).join("");
     const naResposta = (q) => (q ? [q.r.map(semMarcas).join(" "), visivel(q.b)] : ["", ""]);
     // As faixas da pilha, pelo nome; depois as perguntas: onde a palavra está no nome, na resposta e, por fim, nos números e nas listas.
     let textos;
@@ -142,6 +144,7 @@ function telaTudo(d, c, pilha, depois) {
     };
     campo.oninput = () => {
       const tem = buscador(campo.value);
+      lista.classList.toggle("grade", !tem);
       if (!tem) { lista.innerHTML = indice; aviso.textContent = ""; return; }
       const onde = textos.map(({ t }) => t.findIndex(tem)), achadas = [0, 1, 2].flatMap((k) => textos.filter((_, i) => onde[i] === k));
       lista.innerHTML = achadas.map((o) => linhaDoIndice(o.onde, o.nome, x(o.sub))).join("");
@@ -151,7 +154,7 @@ function telaTudo(d, c, pilha, depois) {
     if (!pilha) depois.then((p) => { if (p && campo.isConnected) { juntar(p); if (campo.value) campo.oninput(); } });
   } };
 }
-const linhaDoIndice = (onde, nome, sub) => `<li><a href="${onde}"><span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${SETA}</a></li>`;
+const linhaDoIndice = (onde, nome, sub, id = "") => `<li><a href="${onde}"${id ? ` class="cor-${COR[id] ?? "geral"}"` : ""}>${id ? desenhoDaPergunta(id) : ""}<span><b>${x(nome)}</b>${sub ? `<small>${sub}</small>` : ""}</span>${SETA}</a></li>`;
 
 // ---- As listas inteiras ----
 const PASSO = 40;
@@ -160,15 +163,15 @@ const PASSO = 40;
 function telaLista({ nome, titulo, volta, nomeDaVolta, cor, itens, dica, filtro, topo, fim = "", classe = "lista", site }) {
   const de = typeof itens === "function" ? itens : () => itens, primeiros = de(filtro?.opcoes[0][0]);
   return { nome, titulo, site, html: `<main class="cheia assunto cor-${cor}">
-    <div class="topo-assunto fino">${botaoVoltar(volta, nomeDaVolta)}</div>
+    ${barraDoAlto(botaoVoltar(volta, nomeDaVolta))}
     <div class="miolo">
-      ${filtro && filtro.opcoes.length > 1 ? `<label class="ano">${filtro.nome} <select id="filtro">${filtro.opcoes.map(([v, t]) => `<option value="${x(v)}">${x(t)}</option>`).join("")}</select></label>` : ""}
       <h1 tabindex="-1">${x(nome)}</h1>
+      ${filtro && filtro.opcoes.length > 1 ? `<label class="ano">${filtro.nome} <select id="filtro">${filtro.opcoes.map(([v, t]) => `<option value="${x(v)}">${x(t)}</option>`).join("")}</select></label>` : ""}
       <div id="resumo"></div>
       ${primeiros.length > 12 ? `<input class="busca" type="search" autocomplete="off" spellcheck="false" placeholder="${x(dica)}" aria-label="${x(dica)}" enterkeyhint="search">` : ""}
       <p class="nota" role="status"></p>
       <ul class="${classe}" id="lista"></ul>
-      <button type="button" class="procurar" id="mais">Mostrar mais${SETA}</button>
+      <button type="button" class="contorno" id="mais">Mostrar mais</button>
       ${fim ? `<p class="nota">${x(fim)}</p>` : ""}
     </div>
   </main>`, ligar(tela) {
@@ -214,7 +217,7 @@ const periodo = (anos) => { const k = Object.keys(anos); return k.length > 1 ? `
 const EMENDAS = {
   "": { nome: "Emenda por emenda", dica: "Deputado, área, empresa",
     filtro: (e) => { const anos = [...new Set(e.l.flatMap((l) => Object.keys(l[3])))].sort().reverse(); return { nome: "Ano", opcoes: [["todos", "Todos"], ...anos.map((a) => [a, a])] }; },
-    topo: (e) => (ano) => { const l = noAno(e, ano), quem = new Set(l.map(([k]) => k[1])).size, anos = e.l.flatMap((k) => Object.keys(k[3])).sort(); return `<p class="texto"><b>${moeda(soma(l.map(([, v]) => v)))}</b> ${ano === "todos" ? `de ${anos[0]} a ${anos.at(-1)}` : `em ${ano}`}.</p>${quem > 3 ? `<h2>Quem mais mandou</h2><ul class="lista">${maiores(l.map(([k, v]) => [quemMandou(k[1]), v]), 5)}</ul><h2>Uma por uma</h2>` : ""}`; },
+    topo: (e) => (ano) => { const l = noAno(e, ano), quem = new Set(l.map(([k]) => k[1])).size, anos = e.l.flatMap((k) => Object.keys(k[3])).sort(); return `<p class="texto"><b>${moeda(soma(l.map(([, v]) => v)))}</b> ${ano === "todos" ? `de ${anos[0]} a ${anos.at(-1)}` : `em ${ano}`}.</p>${quem > 3 ? `<h3>Quem mais mandou</h3><ul class="lista">${maiores(l.map(([k, v]) => [quemMandou(k[1]), v]), 5)}</ul><h3>Uma por uma</h3>` : ""}`; },
     de: (e) => (ano) => noAno(e, ano).map(([[n, autor, tipo, anos, quem, area, texto], v]) => [[autor, tipo, Object.keys(anos).join(" "), quem, area, visivel(texto), n].join(" "), () => `<li class="emenda"><p><span>${x(quemMandou(autor))}</span><b>${moeda(v)}</b></p><small>${x([tipo, periodo(anos), area].filter(Boolean).join(" · "))}</small><small>Para: ${x(quem)}</small>${paraQue(texto)}${/^\d+$/.test(n) ? `<small>Número ${n}</small>` : ""}</li>`]) },
   empresas: { nome: "Quem recebeu das emendas", volta: "emendas-pagou", dica: "Nome da empresa ou CNPJ", de: (e) => e.empresas.map((l) => [`${l.n} ${l.s} ${l.s.replace(/\D/g, "")}`, () => linhaDaLista(l, x)]) },
   com: { nome: "Emendas Pix com nota ou contrato", volta: "emendas-notas", dica: "Deputado, obra ou empresa", classe: "repasses", de: (e) => e.com.map(doRepasse) },
@@ -223,7 +226,7 @@ const EMENDAS = {
 const doRepasse = (l) => [[l.n, l.q, ...(l.l ?? []).map(([n]) => n)].join(" "), () => cartaoDoRepasse(l)];
 async function telaEmendas(d, c, qual) {
   const t = EMENDAS[qual], e = await arquivo("emendas", c.ibge), cap = capituloDa(d, "emendas") ?? capituloDa(d, "emendas-pagou") ?? capituloDa(d, "emendas-notas"), volta = d.perguntas[t.volta];
-  return e && telaLista({ ...t, filtro: t.filtro?.(e), topo: t.topo?.(e), titulo: `${t.nome} ${c.nome}`, volta: volta ? `#/p/${t.volta}` : cap ? `#/cap/${cap.id}` : "#/tudo", nomeDaVolta: volta ? volta.p : cap ? nomeDo(d, cap) : `Tudo sobre ${aCidade(c.nome)}`, cor: "emendas", itens: t.de(e), site: "#emendas" });
+  return e && telaLista({ ...t, filtro: t.filtro?.(e), topo: t.topo?.(e), titulo: `${t.nome} ${c.nome}`, volta: volta ? `#/p/${t.volta}` : cap ? `#/cap/${cap.id}` : "#/tudo", nomeDaVolta: volta ? volta.p : cap ? CURTO[cap.id] ?? nomeDo(d, cap) : `Tudo sobre ${aCidade(c.nome)}`, cor: "emendas", itens: t.de(e), site: "#emendas" });
 }
 
 /** Os contratos: [o que foi comprado, de quem, R$, mês, tipo, endereço no portal, ressalva (scripts/contratos.py)]. */
@@ -234,7 +237,7 @@ async function telaContratos(d, c) {
   const doTipo = (k) => (k === "todos" ? e.l : e.l.filter((l) => l[4] === Number(k))), certos = (l) => l.filter((k) => !(k[6] & ERRADO)), quando = (m) => { const [mes, ano] = m.split("/"); return m ? `${MESES[mes]}/${ano}` : ""; };
   return telaLista({ nome: "Contrato por contrato", titulo: `Contratos ${c.nome}`, volta: q ? "#/p/contratos" : "#/tudo", nomeDaVolta: q ? q.p : `Tudo sobre ${aCidade(c.nome)}`, cor: "compras", dica: "Obra, remédio, empresa", site: "#contratos",
     filtro: { nome: "Tipo", opcoes: [["todos", "Todos"], ...e.tipos.map((t, i) => [String(i), t])] },
-    topo: (k) => { const l = doTipo(k), bons = certos(l), fora = l.length - bons.length, empresas = bons.filter((i) => i[1] && !(i[6] & PESSOA)).map((i) => [i[1], i[2]]); return `<p class="texto"><b>${moeda(soma(bons.map((i) => i[2])))}</b> em ${bons.length === 1 ? "1 contrato assinado" : `${milhar(bons.length)} contratos assinados`} em ${e.ano}.${fora ? ` ${fora === 1 ? "Outro ficou" : `Outros ${fora} ficaram`} fora da soma, no fim da lista, porque o valor publicado não pode estar certo.` : ""}</p>${new Set(empresas.map(([n]) => n)).size > 5 ? `<h2>Quem tem os maiores valores</h2><ul class="lista">${maiores(empresas, 5)}</ul><h2>Um por um</h2>` : ""}`; },
+    topo: (k) => { const l = doTipo(k), bons = certos(l), fora = l.length - bons.length, empresas = bons.filter((i) => i[1] && !(i[6] & PESSOA)).map((i) => [i[1], i[2]]); return `<p class="texto"><b>${moeda(soma(bons.map((i) => i[2])))}</b> em ${bons.length === 1 ? "1 contrato assinado" : `${milhar(bons.length)} contratos assinados`} em ${e.ano}.${fora ? ` ${fora === 1 ? "Outro ficou" : `Outros ${fora} ficaram`} fora da soma, no fim da lista, porque o valor publicado não pode estar certo.` : ""}</p>${new Set(empresas.map(([n]) => n)).size > 5 ? `<h3>Quem tem os maiores valores</h3><ul class="lista">${maiores(empresas, 5)}</ul><h3>Um por um</h3>` : ""}`; },
     itens: (k) => doTipo(k).map(([oque, quem, v, mes, tipo, url, r]) => [`${oque} ${quem} ${e.tipos[tipo]}`, () => `<li class="emenda"><p><span>${x(quem || (r & PESSOA ? "Uma pessoa" : "Sem nome"))}${quem && r & PESSOA ? "<small>pessoa física</small>" : ""}</span><b>${moeda(v)}</b></p>${paraQue(oque || "Sem descrição")}<small>${x([quando(mes), e.tipos[tipo]].filter(Boolean).join(" · "))}</small>${r & TETO ? "<small>Valor máximo estimado</small>" : ""}${r & ERRADO ? "<small>O valor publicado não pode estar certo: fica fora da soma.</small>" : ""}${/^\d{14}\/\d{4}\/\d+$/.test(url) ? `<a class="fora" href="https://pncp.gov.br/app/contratos/${url}">Ver o contrato${FORA}</a>` : ""}</li>`]),
     fim: "Fonte: Portal Nacional de Contratações Públicas (PNCP). O valor é o do contrato inteiro, não o que já foi pago." });
 }

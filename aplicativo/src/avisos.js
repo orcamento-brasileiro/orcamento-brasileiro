@@ -44,3 +44,22 @@ export async function abrirSite({ deNovo = false } = {}) {
   if (Avisos) await Avisos.site({ deNovo });
   else location.href = "https://orcamentobrasileiro.com.br/";
 }
+
+// ---- O que o telefone faz além dos avisos ----
+/** Dá para perguntar ao aparelho onde a pessoa está? No navegador, não: ele não diz o nome do bairro. */
+export const sabeOnde = !!Avisos;
+/** O bairro, o CEP e a cidade de onde a pessoa está: {bairro, cep, cidade}, {negado: true} ou {}. A posição em si não chega aqui. */
+export async function onde() {
+  try { return await Avisos.onde(); } catch { return {}; }
+}
+/** Abre a janela de mandar do aparelho, com a imagem (um canvas) e o texto. */
+export async function figura(quadro, texto) {
+  if (Avisos) return void (await Avisos.mandar({ imagem: quadro.toDataURL("image/png").split(",")[1], texto }));
+  const arquivo = new File([await new Promise((r) => quadro.toBlob(r, "image/png"))], "orcamento-brasileiro.png", { type: "image/png" });
+  if (navigator.canShare?.({ files: [arquivo] })) { try { await navigator.share({ files: [arquivo], text: texto }); } catch { /* a pessoa desistiu */ } return; }
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(arquivo), download: arquivo.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/** O endereço do caminho até um lugar, no aplicativo de mapas do aparelho. */
+export const caminhoAte = (destino) => `${iphone ? "https://maps.apple.com/?daddr=" : "https://www.google.com/maps/dir/?api=1&destination="}${encodeURIComponent(destino)}`;

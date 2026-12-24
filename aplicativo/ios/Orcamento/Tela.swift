@@ -28,7 +28,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let papel = UIColor(red: 0xF7 / 255, green: 0xF4 / 255, blue: 0xEC / 255, alpha: 1), verde = UIColor(red: 0x0E / 255, green: 0x6B / 255, blue: 0x3B / 255, alpha: 1)
+        let papel = UIColor.white, verde = UIColor(red: 0x0E / 255, green: 0x6B / 255, blue: 0x3B / 255, alpha: 1)
         view.backgroundColor = papel
 
         let ajustes = WKWebViewConfiguration()

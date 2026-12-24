@@ -1,10 +1,14 @@
 package br.com.orcamentobrasileiro.app;
 
 import android.Manifest;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
+import android.util.Base64;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -13,9 +17,16 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 
-/** O que as telas (src/avisos.js) pedem ao Android: permissão, avisos, a cidade escolhida e abrir o site. */
-@CapacitorPlugin(name = "Avisos", permissions = @Permission(alias = "avisos", strings = { Manifest.permission.POST_NOTIFICATIONS }))
+/** O que as telas (src/avisos.js) pedem ao Android: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem e o bairro de onde a pessoa está. */
+@CapacitorPlugin(name = "Avisos", permissions = {
+    @Permission(alias = "avisos", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+    @Permission(alias = "lugar", strings = { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION })
+})
 public class AvisosPlugin extends Plugin {
 
     private boolean deixa() {
@@ -84,6 +95,36 @@ public class AvisosPlugin extends Plugin {
             : cidade != null ? cidade : Site.INICIO;
         abrir(url);
         call.resolve();
+    }
+
+    /** Abre a janela de mandar, com a imagem do quadro e o texto. A imagem fica só na pasta temporária do aplicativo, e a próxima toma o lugar dela. */
+    @PluginMethod
+    public void mandar(PluginCall call) {
+        File f = new File(getContext().getCacheDir(), "orcamento-brasileiro.png");
+        try (OutputStream s = new FileOutputStream(f)) {
+            s.write(Base64.decode(call.getString("imagem", ""), Base64.DEFAULT));
+        } catch (IOException | IllegalArgumentException erro) {
+            call.reject("não deu para fazer a imagem");
+            return;
+        }
+        Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+        Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, call.getString("texto", "")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(ClipData.newRawUri(null, u));   // a janela de mandar mostra a imagem
+        getActivity().startActivity(Intent.createChooser(i, getContext().getString(R.string.mandar_titulo)));
+        call.resolve();
+    }
+
+    /** O bairro, o CEP e a cidade de onde a pessoa está. A posição não sai daqui: a tela recebe só os nomes. */
+    @PluginMethod
+    public void onde(PluginCall call) {
+        if (Lugar.deixa(getContext())) Lugar.achar(getContext(), call::resolve);
+        else requestPermissionForAlias("lugar", call, "respondeuLugar");
+    }
+
+    @PermissionCallback
+    private void respondeuLugar(PluginCall call) {
+        if (Lugar.deixa(getContext())) Lugar.achar(getContext(), call::resolve);
+        else call.resolve(new JSObject().put("negado", true));
     }
 
     @Override

@@ -141,7 +141,7 @@ if (PARTE.startsWith("ano ")) {
 }
 
 // ---- As cidades ----
-const porAno = Object.fromEntries(docCidades.anos.map((ano) => [ano, JSON.parse(readFileSync(`${OBRA}/partes-${ano}.json`, "utf8"))])), dasAreas = await areas(site, porAno);
+const porAno = Object.fromEntries(docCidades.anos.map((ano) => [ano, JSON.parse(readFileSync(`${OBRA}/partes-${ano}.json`, "utf8"))])), ENDERECOS = `${EXTRAS}/enderecos.json`, dasAreas = await areas(site, porAno, EXTRAS && existsSync(ENDERECOS) ? JSON.parse(readFileSync(ENDERECOS, "utf8")) : {});
 const extra = (qual, ibge) => { const f = `${EXTRAS}/${qual}/${ibge}.json`; return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null; };
 const cnpj = (x) => (x.length === 14 ? `${x.slice(0, 2)}.${x.slice(2, 5)}.${x.slice(5, 8)}/${x.slice(8, 12)}-${x.slice(12)}` : x);
 const empresa = (n) => (/^não consta/i.test(n) ? "Quem recebeu não aparece no extrato" : n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");

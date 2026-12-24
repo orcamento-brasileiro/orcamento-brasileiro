@@ -16,6 +16,8 @@
 	<key>UIBackgroundModes</key><array><string>fetch</string></array>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
 	<key>LSRequiresIPhoneOS</key><true/>
+	<key>NSLocationWhenInUseUsageDescription</key><string>Para mostrar os postos e as escolas do seu bairro. A sua localização não é guardada nem enviada para nós.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key><string>Para guardar nas suas fotos a imagem que você escolheu mandar.</string>
 	<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

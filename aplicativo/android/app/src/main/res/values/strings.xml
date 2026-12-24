@@ -12,6 +12,7 @@
     <string name="aba_avisos">Avisos</string>
     <string name="aba_enviar">Enviar</string>
     <string name="enviar_titulo">Enviar esta página</string>
+    <string name="mandar_titulo">Mandar para alguém</string>
     <string name="planilha_salva">Planilha salva em Downloads</string>
     <string name="planilha_falhou">Não deu para salvar a planilha</string>
 </resources>

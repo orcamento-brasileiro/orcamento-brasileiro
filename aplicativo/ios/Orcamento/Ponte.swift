@@ -1,10 +1,13 @@
+import CoreLocation
+import UIKit
 import UserNotifications
 import WebKit
 
-/// O que as telas do aplicativo (../src/avisos.js) pedem ao iPhone: permissão, avisos, a cidade escolhida e abrir o site. O site não tem acesso:
+/// O que as telas do aplicativo (../src/avisos.js) pedem ao iPhone: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem e o bairro. O site não tem acesso:
 /// só responde a quem veio de dentro do aplicativo.
 final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
     weak var tela: Tela?
+    private let lugar = Lugar()
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) async -> (Any?, String?) {
         guard m.frameInfo.isMainFrame, m.frameInfo.securityOrigin.protocol == Site.esquema, let corpo = m.body as? [String: Any], let pedido = corpo["pedido"] as? String else { return (nil, "não pode") }
@@ -35,9 +38,72 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
         case "site":
             tela?.abrirSite(deNovo: corpo["deNovo"] as? Bool ?? false)
             return ([String: Any](), nil)
+        case "mandar":   // a imagem do quadro e o texto, na janela de mandar do iPhone
+            guard let texto = corpo["imagem"] as? String, let dados = Data(base64Encoded: texto), let imagem = UIImage(data: dados) else { return (nil, "não deu para fazer a imagem") }
+            tela?.compartilhar([imagem, corpo["texto"] as? String ?? ""])
+            return ([String: Any](), nil)
+        case "onde":
+            return (await lugar.achar(), nil)
         default:
             return (nil, "não existe")
         }
+    }
+}
+
+/// Descobre o bairro de onde a pessoa está, uma vez, quando ela toca em "Usar onde estou". Quem troca a posição pelo nome do bairro é o próprio iPhone, e a tela
+/// recebe só os nomes.
+@MainActor
+final class Lugar: NSObject, CLLocationManagerDelegate {
+    private var gerente: CLLocationManager?
+    private var espera: CheckedContinuation<[String: Any], Never>?
+    private var relogio: Task<Void, Never>?
+
+    nonisolated override init() { super.init() }
+
+    func achar() async -> [String: Any] {
+        responder([:])   // um segundo toque desiste do primeiro
+        let g = CLLocationManager()
+        g.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        gerente = g
+        return await withCheckedContinuation { c in
+            espera = c
+            g.delegate = self   // a resposta sobre a permissão vem logo em seguida, mesmo se ela já foi dada
+        }
+    }
+
+    private func responder(_ r: [String: Any]) {
+        relogio?.cancel()
+        relogio = nil
+        gerente?.delegate = nil
+        gerente = nil
+        espera?.resume(returning: r)
+        espera = nil
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ g: CLLocationManager) {
+        let estado = g.authorizationStatus
+        Task { @MainActor in
+            switch estado {
+            case .notDetermined: gerente?.requestWhenInUseAuthorization()
+            case .authorizedWhenInUse, .authorizedAlways:
+                gerente?.requestLocation()
+                relogio = Task { try? await Task.sleep(nanoseconds: 12_000_000_000); if !Task.isCancelled { responder([:]) } }
+            default: responder(["negado": true])
+            }
+        }
+    }
+
+    nonisolated func locationManager(_ g: CLLocationManager, didUpdateLocations l: [CLLocation]) {
+        guard let aqui = l.last else { return }
+        Task { @MainActor in
+            guard espera != nil else { return }
+            let p = try? await CLGeocoder().reverseGeocodeLocation(aqui, preferredLocale: Locale(identifier: "pt_BR")).first
+            responder(["bairro": p?.subLocality, "cep": p?.postalCode, "cidade": p?.locality ?? p?.subAdministrativeArea].compactMapValues { $0 })
+        }
+    }
+
+    nonisolated func locationManager(_ g: CLLocationManager, didFailWithError erro: Error) {
+        Task { @MainActor in responder([:]) }
     }
 }
 

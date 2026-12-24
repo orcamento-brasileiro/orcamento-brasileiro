@@ -2,22 +2,21 @@
 // "sem internet". Nada aqui pede conta: o que a pessoa escolhe fica guardado só no aparelho.
 // A cidade inteira também é daqui (dinheiro.js e perguntas.js). O estado e o governo federal são o site, aberto pelo aparelho dentro do
 // aplicativo (MainActivity.java e Tela.swift).
-import "@fontsource-variable/inter";
-import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/gabarito";
 import "./estilo.css";
 import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
 import { ASSUNTOS, BRASILIA, COMUNS, daqui, paraVoce } from "./assuntos.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
 import * as dinheiro from "./dinheiro.js";
-import { bandeira, CIDADEZINHA, desenho } from "./desenhos.js";
+import { bandeira, CIDADEZINHA, desenhoDoAssunto, fundo } from "./desenhos.js";
+import { mandar } from "./mandar.js";
 import * as perguntas from "./perguntas.js";
 import { esquecerNomes, semDados } from "./telas.js";
-import { deCidade, escapar as x, procurar } from "./texto.js";
+import { deCidade, escapar as x, procurar, UFS } from "./texto.js";
 
 const tela = document.getElementById("tela");
 const SITE = import.meta.env?.VITE_SITE || "https://orcamentobrasileiro.com.br";
-const UFS = { AC: "Acre", AL: "Alagoas", AM: "Amazonas", AP: "Amapá", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul", MT: "Mato Grosso", PA: "Pará", PB: "Paraíba", PE: "Pernambuco", PI: "Piauí", PR: "Paraná", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RO: "Rondônia", RR: "Roraima", RS: "Rio Grande do Sul", SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins" };
 
 const icone = (d, classe = "") => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const DIREITA = icone('<path d="M9 5l7 7-7 7"/>', "seta");
@@ -92,7 +91,7 @@ function telaAssuntos() {
   mostrar(`<main class="pagina">
     <h1 tabindex="-1">O que você quer ver?</h1>
     <p class="linha">Escolha quantos quiser. Eles aparecem primeiro quando você abrir o aplicativo.</p>
-    <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${marcado.includes(cod) ? " checked" : ""}>${desenho(cod)}<span>${nome}</span></label>`).join("")}</div>
+    <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${marcado.includes(cod) ? " checked" : ""}>${desenhoDoAssunto(cod)}<span>${nome}</span></label>`).join("")}</div>
     ${lugares.length > 1 ? `<h2>De quem?</h2>
     <div role="group" aria-label="De quem">${lugares.map(([id, nome, sub]) => `<label class="chave"><span><b>${x(nome)}</b><small>${sub}</small></span><input type="checkbox" role="switch" name="lugar" value="${id}"${g.lugares.includes(id) ? " checked" : ""}></label>`).join("")}</div>` : ""}
     <div class="fim">
@@ -148,9 +147,9 @@ function telaInicio() {
   mostrar(`<main class="pagina">
     <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
     <h1 class="so-leitor" tabindex="-1">Para você</h1>
-    ${partes.map((p) => `<section class="lugar">
-      <a class="nome" href="${endereco(p.endereco)}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b class="${/\S{13}/.test(p.nome) ? "comprido mais" : /\S{10}/.test(p.nome) ? "comprido" : ""}">${x(p.nome)}</b></span>${DIREITA}</a>
-      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${endereco(onde)}">${desenho(cod)}<span>${nome}</span></a>`).join("")}</div>
+    ${partes.map((p) => `<section class="lugar">${fundo(p.lugar, c)}
+      <a class="nome" href="${endereco(p.endereco)}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b${/\S{12}/.test(p.nome) ? ' class="mais"' : ""}>${x(p.nome)}</b></span>${DIREITA}</a>
+      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${endereco(onde)}">${desenhoDoAssunto(cod)}<span>${nome}</span></a>`).join("")}</div>
     </section>`).join("")}
     <ul class="mudar">
       <li><a href="#/assuntos">Mudar o que aparece aqui${DIREITA}</a></li>
@@ -202,4 +201,5 @@ async function navegar() {
 }
 addEventListener("hashchange", navegar);
 addEventListener("tentar", navegar);   // "Tentar de novo" (telas.js)
+tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, cidade(), b); });
 navegar();

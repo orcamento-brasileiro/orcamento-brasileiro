@@ -159,8 +159,8 @@ export function avisosDasContas(avisosDe, c) {
 }
 
 /** Prepara a conta para todas as cidades; devolve a função que faz o arquivo de uma. `pagina` é o que o converter.mjs leu da página dela;
- *  `porAno`, quanto cada cidade gastou em cada ano: {ano: {ibge: [total, {área: valor}]}}. */
-export async function areas({ lib }, porAno) {
+ *  `porAno`, quanto cada cidade gastou em cada ano: {ano: {ibge: [total, {área: valor}]}}; `enderecos`, o de cada unidade de saúde (enderecos.py). */
+export async function areas({ lib }, porAno, enderecos = {}) {
   const { docCidades, medianaDa } = await lib("cidades"), { cidadeHistoria } = await lib("cidade-historia"), { cidadeSimples } = await lib("cidade-simples"), { NOME_AREA } = await lib("ficha-html");
   const { destinoDe, G } = await lib("destino"), { unidadesSaudeDe, escolasDe } = await lib("indicadores"), { nomeDoCadastro, moedaCurta } = await lib("formato"), { avisosDe } = await lib("avisos");
   const nome = (texto, c) => acentuar(nomeDoCadastro(texto ?? ""), c.nome);
@@ -224,9 +224,10 @@ export async function areas({ lib }, porAno) {
       frase: lugares.length === 1 ? "A prefeitura mantém 1 lugar de atendimento." : `A prefeitura mantém ${nf.format(lugares.length)} lugares de atendimento.`,
       curta: maiuscula(juntar(vistos.map((x) => x.nome.replace(/ de saúde$/, "").replace(/^unidades? de /, "")))) || "Os lugares da prefeitura",
       tipos: vistos, outros: resto.length ? `Há mais ${resto.length === 1 ? "1 lugar" : `${nf.format(resto.length)} lugares`}, de ${deQue}.` : "", busca: "Bairro ou posto",
-      lista: lugares.map((x) => [nome(x.nome, c), noPresidio(x.nome) ? SO_PRESOS : maiuscula(um(1, x.grupo)), nome(x.bairro, c)]),
+      lista: lugares.map((x) => [nome(x.nome, c), noPresidio(x.nome) ? SO_PRESOS : maiuscula(um(1, x.grupo)), nome(x.bairro, c), ...onde(x, c)]),
     };
   }
+  const onde = (x, c) => { const [rua, telefone, cep] = enderecos[String(x.cnes).padStart(7, "0")] ?? []; return rua || telefone ? [nome(rua, c), telefone ?? "", cep ?? ""] : []; };
   /** Quais são as escolas? As da prefeitura, com o bairro, os alunos e a nota. */
   function escolas(c) {
     const e = escolasDe(c), l = e?.escolas ?? [];

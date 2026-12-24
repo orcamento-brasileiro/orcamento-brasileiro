@@ -213,6 +213,9 @@ export function emendasDoDeputado(chave: string, uf: string): { estado: EstadoEm
   return estado && anos ? { estado, anos } : null;
 }
 
+/** A área como a página escreve: "encargos especiais" (SP) é o repasse direto à prefeitura, com o nome que o mapa usa. */
+export const nomeAreaEstadual = (a: string) => (a === "Encargos especiais" ? "Repasse direto" : a);
+
 /** Nome de cidade pelo código IBGE (para a lista de cidades do deputado). */
 const cidadesPorIbge = new Map((docCidades?.cidades ?? []).map((x) => [x.ibge, x]));
 /** Brasília (5300108) é a página do DF (53): uma emenda de MG para uma entidade em Brasília aparece assim. */
@@ -222,7 +225,8 @@ export const cidadeDoIbge = (ibge: number): Cidade | undefined => cidadesPorIbge
 export function cotaDoEstado(uf: string, ano: string): { mediana: number; n: number; igual: boolean } | null {
   const d = docEmendasEstaduais;
   if (!d) return null;
-  const vs = Object.entries(d.deputados).filter(([k]) => porChave.get(k)?.uf === uf).map(([, a]) => a[ano]?.i ?? 0).filter((x) => x > 0);
+  // Só quem é deputado estadual hoje: os dados trazem também quem saiu para o Congresso (lib/duas-esferas.ts).
+  const vs = Object.entries(d.deputados).filter(([k]) => porChave.get(k)?.uf === uf && porChave.get(k)?.casa === "assembleia").map(([, a]) => a[ano]?.i ?? 0).filter((x) => x > 0);
   const m = mediana(vs);
   if (!m || vs.length < 5) return null;
   const perto = vs.filter((x) => Math.abs(x / m - 1) <= 0.1).length;

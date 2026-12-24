@@ -1625,6 +1625,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
     // e o mapa atrás, o território dele. Fechar a cidade leva ao território inteiro (antesDaCidade some).
     if (munSel) { antesDaCidade = null; munTodos = false; munLimite = PRIMEIROS; }
     autorSel = nome;
+    semAutorNoEndereco();
     semCidadeDoAutor = nome ? porAutor.autores[nome].sem ?? null : null;
     if (!nome) {
       serieAutor = null; faixa.hidden = true;
@@ -1754,13 +1755,26 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
     fecharMunicipio: () => { if (munSel) { antesDaCidade = null; fecharMunicipio(); } },
     estado: () => ({ iAno, autor: autorSel, tipo: filtroTipo, semDF }),
     alternarBrasilia: () => verDf.click(),
-    async aplicar({ autor, ano, tipo }) {
-      if (autor) await carregarAutores();
-      for (const [lista, v] of [[anoLista, ano], [tipoLista, tipo]]) if (lista.value !== String(v)) { lista.value = String(v); lista.dispatchEvent(new Event("change")); }
-      if (autor !== autorSel) escolher(autor);
-      cel.pintar();
-    },
+    aplicar,
   });
+  async function aplicar({ autor, ano, tipo }) {
+    if (autor) await carregarAutores();
+    for (const [lista, v] of [[anoLista, ano], [tipoLista, tipo]]) if (lista.value !== String(v)) { lista.value = String(v); lista.dispatchEvent(new Event("change")); }
+    if (autor !== autorSel) escolher(autor);
+    cel.pintar();
+  }
+  /** O link da página de um político traz ele escolhido: ?autor= com o nome nos dados ou "uf/slug" da página dele, e ?ano=. */
+  async function autorDoEndereco(voltou) {
+    const q = new URLSearchParams(location.search), pedido = q.get("autor");
+    if (!pedido || de.trocou) return;
+    await carregarAutores();
+    const achado = [pedido, `${pedido} (${location.hash.slice(1).toUpperCase()})`].find((n) => porAutor.autores[n])
+      ?? Object.keys(caras).find((n) => caras[n].pagina === `/politicos/${pedido}` && porAutor.autores[n]);
+    if (signal.aborted || !achado) return;
+    const i = ANOS.indexOf(Number(q.get("ano")));
+    await aplicar({ autor: achado, ano: voltou ? iAno : i >= 0 ? i : ANOS.length, tipo: "" });
+    history.replaceState(history.state, "", `?${q}${location.hash}`);   // escolher() tira o pedido do endereço; este veio dele
+  }
 
   ondeEstou = () => ({ cidade: munSel?.ibge, antes: antesDaCidade, vista: noCelular() ? null : d3.zoomTransform(svg.node()) });
   dimensionar();
@@ -1786,6 +1800,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
     if (g?.tela) cel.retomar(g.tela);
     if (g && g.ano !== iAno && anoLista.querySelector(`option[value="${g.ano}"]`)) { anoLista.value = String(g.ano); anoLista.dispatchEvent(new Event("change")); }
     if (g) munModo = g.modo;
+    await autorDoEndereco(!!g).catch(() => {});   // sem a lista de nomes, abre o mapa de todos
     if (noCelular()) { await cel.abrir(); if (g?.tela && !d) scrollTo(0, g.tela.y); }
     else if (d) { const p = abrirMunicipio(d); if (de.antes) antesDaCidade = de.antes; await p; }
     if (!g || !d || munSel !== d) return;
@@ -1797,6 +1812,13 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
 
 // ---- Congresso | Deputados estaduais ----------------------------------------------------------------------
 const marcacao = raiz.innerHTML, temEstaduais = !!raiz.dataset.baseEstadual;
+/** Quem troca ou tira o político não quer que ele volte ao recarregar a página. */
+function semAutorNoEndereco() {
+  const u = new URL(location.href);
+  if (!u.searchParams.has("autor")) return;
+  u.searchParams.delete("autor"); u.searchParams.delete("ano");
+  history.replaceState(history.state, "", u);
+}
 const peloEndereco = () => temEstaduais && new URLSearchParams(location.search).get("de") === "estaduais";
 let desligar = null, agora = null;
 function abrir(estadual, de = {}) {
@@ -1821,6 +1843,7 @@ function abrir(estadual, de = {}) {
 function trocarPara(estadual, de) {
   const u = new URL(location.href);
   if (estadual) u.searchParams.set("de", "estaduais"); else u.searchParams.delete("de");
+  u.searchParams.delete("autor"); u.searchParams.delete("ano");
   history.replaceState(history.state, "", u);
   abrir(estadual, { ...de, trocou: true });
 }

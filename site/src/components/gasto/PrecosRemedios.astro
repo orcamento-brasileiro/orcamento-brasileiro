@@ -41,9 +41,10 @@ const MOSTRA = 6;
     {p && p.n > 0 ? (
       <p class="cc-resp">
         {p.n_dobro === 0
-          ? <>Em <strong>nenhuma das {nf0.format(p.n)} {p.n === 1 ? "compra" : "compras"}</strong> comparáveis de {periodo}, pagou mais que o dobro do que outros compradores pagaram pelo mesmo remédio.</>
+          ? <>{p.n === 1 ? <>Na <strong>única compra</strong> comparável de {periodo}, não</> : <>Em <strong>nenhuma das {nf0.format(p.n)} compras</strong> comparáveis de {periodo},</>} pagou mais que o dobro do que outros compradores pagaram pelo mesmo remédio.</>
+          : p.n === 1 ? <>Na <strong>única compra</strong> comparável de {periodo}, pagou mais que o dobro do que outros compradores pagaram pelo mesmo remédio.</>
           : <>Em <strong>{nf0.format(p.n_dobro)} de {nf0.format(p.n)} compras</strong> comparáveis de {periodo}, pagou mais que o dobro do que outros compradores pagaram pelo mesmo remédio.</>}
-        {p.baratas > 0 && <> Em {nf0.format(p.baratas)}, pagou a <Termo id="mediana">mediana</Termo> ou menos.</>}
+        {p.baratas > 0 && <> {p.n === 1 ? "Pagou" : `Em ${nf0.format(p.baratas)}, pagou`} a <Termo id="mediana">mediana</Termo> ou menos.</>}
       </p>
     ) : (
       <p class="cc-resp">
@@ -56,7 +57,7 @@ const MOSTRA = 6;
         <div class="cc-big">
           <div><span>Compras comparáveis</span><strong>{nf0.format(p.n)}</strong><small>{periodo}</small></div>
           <div><span>Mais que o dobro</span><strong class:list={[{ "cc-x-caro": p.n_dobro > 0 }]}>{nf0.format(p.n_dobro)}</strong><small>do que outros pagaram</small></div>
-          <div><span>Na mediana ou abaixo</span><strong>{nf0.format(p.baratas)}</strong><small>das {nf0.format(p.n)}</small></div>
+          <div><span>Na mediana ou abaixo</span><strong>{nf0.format(p.baratas)}</strong><small>{p.n === 1 ? "de 1 compra" : `das ${nf0.format(p.n)}`}</small></div>
         </div>
         <div class="cc-seg" role="img" aria-label={`Mais que o dobro: ${p.n_dobro}; acima da mediana: ${acimaMediana}; na mediana ou abaixo: ${p.baratas}`}>
           <span style={`width:${(p.n_dobro / p.n) * 100}%;background:#b45309`}></span>
@@ -85,18 +86,18 @@ const MOSTRA = 6;
           ))}
         </ol>
         {p.caras.some((x) => x[3] / x[4] >= 10) && <p class="cc-mi">Diferenças de dez vezes ou mais podem ser erro de digitação ou de unidade. Confira na compra.</p>}
-        {p.n_dobro > p.caras.length && <p class="cc-mi">Outras {nf0.format(p.n_dobro - p.caras.length)} {p.n_dobro - p.caras.length === 1 ? "compra ficou" : "compras ficaram"} acima do dobro com diferença menor em reais.</p>}
+        {p.n_dobro > p.caras.length && <p class="cc-mi">{p.n_dobro - p.caras.length === 1 ? "Outra compra ficou" : `Outras ${nf0.format(p.n_dobro - p.caras.length)} compras ficaram`} acima do dobro com diferença menor em reais.</p>}
       </div>
     )}
     {rs && rs.informa && (
       <p class="cc-mi">
-        Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} itens.
+        Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} {rs.itens === 1 ? "item" : "itens"}.
         {rs.um === 0 ? " Todos tiveram mais de uma empresa disputando." : <> Em <strong>{nf0.format(rs.um)} ({pct0(rs.um / rs.itens)})</strong>, só uma empresa fez proposta.</>}
       </p>
     )}
-    {rs && !rs.informa && <p class="cc-mi">A prefeitura informa ao Tribunal de Contas só a proposta de quem ganhou: não dá para saber quantas empresas disputaram os {rs.pregoes} pregões de remédio de {rs.ano}.</p>}
+    {rs && !rs.informa && <p class="cc-mi">A prefeitura informa ao Tribunal de Contas só a proposta de quem ganhou: não dá para saber quantas empresas disputaram {rs.pregoes === 1 ? "o pregão" : `os ${rs.pregoes} pregões`} de remédio de {rs.ano}.</p>}
     <p class="menor">
-      {p && p.n > 0 && <>São {nf0.format(p.n)} compras de {p.r} {p.r === 1 ? "remédio" : "remédios"} da farmácia básica. </>}
+      {p && p.n > 0 && <>{p.n === 1 ? "É 1 compra" : `São ${nf0.format(p.n)} compras`} de {p.r} {p.r === 1 ? "remédio" : "remédios"} da farmácia básica. </>}
       As compras comparadas são do mesmo remédio, na mesma dose, pago por comprimido, cápsula ou ampola, no mesmo ano. "Outros compradores" são as compras do mesmo
       remédio e ano, de quantidade parecida, em todo o país; a referência é a <Termo id="mediana">mediana</Termo> delas. O "a mais" é o que se pagaria a mais comprando tudo o que foi registrado.
       {" "}<a href="/precos">Ver o preço de cada remédio no país →</a>
@@ -197,7 +198,7 @@ const MOSTRA = 6;
           {rs.informa ? (
             <>
               <p>
-                Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} itens.
+                Em {rs.ano}, a prefeitura fez {rs.pregoes} {rs.pregoes === 1 ? "pregão" : "pregões"} de remédio, com {nf0.format(rs.itens)} {rs.itens === 1 ? "item" : "itens"}.
                 {rs.um === 0
                   ? " Todos os itens tiveram mais de uma empresa disputando."
                   : <> Em <strong>{nf0.format(rs.um)} {rs.um === 1 ? "item" : "itens"} ({pct0(rs.um / rs.itens)})</strong>, só uma empresa fez proposta.</>}

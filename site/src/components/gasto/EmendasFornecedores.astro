@@ -6,7 +6,7 @@
  * recebeu, com o valor exato ou estimado de cada um. Só em cartão (a aba "A prefeitura").
  * Dados: lib/emendas-fornecedores.ts. Mock aprovado em 16/12/2026 (Claude Design, "Emendas: quem a prefeitura pagou").
  */
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { emCidade, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { cemQuadrados } from "../../lib/pagamentos";
 import { atividade, cnpjFormatado, dataBr, docFornecedores, fornecedoresDe, nomeFornecedor, rotuloTipo, type LinhaFornecedor } from "../../lib/emendas-fornecedores";
 import type { Cidade } from "../../lib/cidades";
@@ -85,7 +85,7 @@ const fatias = f ? [
     )}
     {top.length > 0 && (
       <div class="cc-lista" data-titulo="Quem mais recebeu o dinheiro das emendas">
-        <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda em {cidade.nome}, de {f.anos[0]} a {f.anos[1]}.</p>
+        <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda {emCidade(cidade.nome)}, de {f.anos[0]} a {f.anos[1]}.</p>
         <ol class="cc-ls" data-lista-pagou>
           {top.map((l) => (
             <li>

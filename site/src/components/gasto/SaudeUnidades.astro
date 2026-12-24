@@ -46,7 +46,7 @@ const lista = (grupos: [string, number][]) => {
 };
 const VISIVEIS = 5;
 // Os atendimentos sem internação das unidades da prefeitura (SIA): a soma e a linha de cada uma.
-const amb = (u?.unidades ?? []).reduce((s, x) => ({ a: s.a + x.atendimentos, e: s.e + x.exames, c: s.c + x.cirurgias, v: s.v + x.valor }), { a: 0, e: 0, c: 0, v: 0 });
+const amb = (u?.unidades ?? []).reduce((s, x) => ({ a: s.a + x.atendimentos, e: s.e + x.exames, c: s.c + x.cirurgias, v: s.v + x.valor }), { a: 0, e: 0, c: 0, v: 0 }), registros = amb.a + amb.e + amb.c;
 const contagem = (n: number, um: string, varios: string) => `${nf0.format(n)} ${n === 1 ? um : varios}`;
 const emLista = (partes: string[]) => partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0] ?? "";
 // O que as unidades da prefeitura registraram no SISAB (atenção básica): a soma e a linha de cada uma.
@@ -171,7 +171,7 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
         )}
         {u.unidades.length > 0 && (
           <CaixaUnidades class="cc-x-unidades" data-cc-busca>
-            {u.hospitais.length > 0 && <summary class="ver-todas">Ver as {nf0.format(u.unidades.length)} unidades da prefeitura</summary>}
+            {u.hospitais.length > 0 && <summary class="ver-todas">Ver {u.unidades.length === 1 ? "1 unidade" : `as ${nf0.format(u.unidades.length)} unidades`} da prefeitura</summary>}
             {u.unidades.length >= 7 && u.unidades.length <= 40 && (
               <label class="cc-x-busca">
                 <span>Procure pelo nome ou pelo bairro</span>
@@ -229,7 +229,8 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
     )}
     {(amb.v > 0 || u.hospitais.length > 0) && (
       <p class="menor">
-        {amb.v > 0 && <>No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
+        {amb.v > 0 && registros === 0 && <>Pelo atendimento sem internação das unidades da prefeitura, o SUS pagou {moedaExtenso(amb.v)} pela tabela em {u.ano}. </>}
+        {amb.v > 0 && registros > 0 && <>No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
         {([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])
           .filter(([n]) => n > 0).map(([n, um, varios]) => contagem(n, um, varios)).reduce((s, t, i, l) => s + (i === 0 ? "" : i === l.length - 1 ? " e " : ", ") + t, "")},
         pelos quais o SUS pagou {moedaExtenso(amb.v)} pela tabela. </>}
@@ -316,7 +317,8 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
           )}
         </p>
       )}
-      {amb.v > 0 && (
+      {amb.v > 0 && registros === 0 && <p>Pelo atendimento sem internação das unidades da prefeitura, o SUS pagou {moedaExtenso(amb.v)} pela tabela em {u.ano}.</p>}
+      {amb.v > 0 && registros > 0 && (
         <p>
           No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
           <strong>{([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])

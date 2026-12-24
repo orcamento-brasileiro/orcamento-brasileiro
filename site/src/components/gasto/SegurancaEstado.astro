@@ -37,6 +37,8 @@ const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const frente = h && h.mediana !== null && !ehDF ? h.taxa / h.mediana - 1 : null;
 const muitasIndeterminadas = h ? h.indeterminadas > h.homicidios * 0.4 : false;
+const semCausa = !h ? "" : h.indeterminadas === 1 ? "1 morte violenta ficou" : `${nf0.format(h.indeterminadas)} mortes violentas ficaram`;
+const muitas = h?.indeterminadas === 1 ? "Ela pode ser um homicídio que não entrou na conta." : "Aqui elas são muitas, então parte dos homicídios pode não estar sendo contada.";
 // O cartão: a coluna do grupo (cidades parecidas ou estados) só aparece com grupo e mediana; no DF, nunca.
 const comGrupo = !ehDF && !!grupo && h?.mediana != null;
 const rotuloGrupo = grupo.includes("parecidas") ? "Parecidas" : mun ? "Cidades" : "Estados";
@@ -76,8 +78,8 @@ const temMarca = h ? h.serie.some((p) => p.marca) : false;
     </table>
     {muitasIndeterminadas && (
       <p class="cc-aviso">
-        Além dos homicídios, {nf0.format(h.indeterminadas)} mortes violentas ficaram sem causa definida: não se sabe se foi homicídio, acidente ou suicídio.
-        Aqui elas são muitas, então parte dos homicídios pode não estar sendo contada.
+        Além dos homicídios, {semCausa} sem causa definida: não se sabe se foi homicídio, acidente ou suicídio.
+        {" "}{muitas}
       </p>
     )}
     {h.serie.length > 1 && (
@@ -99,7 +101,7 @@ const temMarca = h ? h.serie.some((p) => p.marca) : false;
         : porHab !== null && <>O governo do estado, que paga as polícias, gasta {porPessoa(porHab)} por morador em segurança: <a href="#areas">veja em que o estado gasta</a>.</>}
     </p>
     <p class="menor">
-      {!muitasIndeterminadas && <>Além dos homicídios, {nf0.format(h.indeterminadas)} mortes violentas ficaram sem causa definida: não se sabe se foi homicídio, acidente ou suicídio. </>}
+      {!muitasIndeterminadas && h.indeterminadas > 0 && <>Além dos homicídios, {semCausa} sem causa definida: não se sabe se foi homicídio, acidente ou suicídio. </>}
       {mun
         ? <>A segurança pública é tarefa principal do governo {deUf(e.uf)}, que paga as polícias militar e civil; a prefeitura pode manter uma guarda municipal e gastar com iluminação e prevenção. Numa cidade, o número de um ano muda bastante: veja a série.</>
         : ehDF
@@ -133,9 +135,8 @@ const temMarca = h ? h.serie.some((p) => p.marca) : false;
         {h.policia > 0 && <> Desse total, {nf0.format(h.policia)} {h.policia === 1 ? "morreu" : "morreram"} em ações da polícia.</>}
       </p>
       <p class="menor" data-dado>
-        Além desses, {nf0.format(h.indeterminadas)} mortes violentas ficaram sem causa definida: não se sabe se foi
-        homicídio, acidente ou suicídio.
-        {muitasIndeterminadas && <> Aqui elas são muitas, então parte dos homicídios pode não estar sendo contada.</>}
+        {h.indeterminadas > 0 && <>Além desses, {semCausa} sem causa definida: não se sabe se foi homicídio, acidente ou suicídio.</>}
+        {muitasIndeterminadas && <> {muitas}</>}
         {mun
           ? <> A segurança pública é tarefa principal do governo {deUf(e.uf)}, que paga as polícias militar e civil; a prefeitura pode manter uma guarda municipal e gastar com iluminação e prevenção. Numa cidade, o número de um ano muda bastante: veja a série.</>
           : ehDF

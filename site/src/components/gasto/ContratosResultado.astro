@@ -5,7 +5,7 @@
  * receberam. Fonte: pipeline/…/contratos.py.
  */
 import Resposta from "../Resposta.astro";
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { deCidade, moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import { porPessoa, type Cidade } from "../../lib/cidades";
 import { contratosDe } from "../../lib/indicadores";
@@ -85,7 +85,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
         {k.porTipo.map(([tipo, v]) => <li><span>{tipo}</span><strong>{moedaCurta(v)}</strong></li>)}
       </ul>
     </div>
-    <p class="cc-link"><a href={`/contratos?ente=${cidade.ibge}`}>Ver os {nf0.format(k.n + fora)} contratos, os maiores e as empresas →</a></p>
+    <p class="cc-link"><a href={`/contratos?ente=${cidade.ibge}`}>Ver {k.n + fora === 1 ? "o contrato e a empresa" : `os ${nf0.format(k.n + fora)} contratos, os maiores e as empresas`} →</a></p>
     {fora > 0 && k.foraMaiores && k.foraMaiores.length > 0 && (
       <div class="cc-lista" data-titulo={fora === 1 ? "O contrato que ficou fora da soma" : "Os contratos que ficaram fora da soma"}>
         <p class="cc-ctx">
@@ -211,7 +211,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
         </div>
       )}
     </div>
-    <p class="fonte"><a href={`/contratos?ente=${cidade.ibge}`}><strong>Ver todos os {nf0.format(k.n + fora)} contratos {mun ? `de ${cidade.nome}` : "do estado"} →</strong></a> · Fonte: {k.fonte}, assinados em {k.ano}.</p>
+    <p class="fonte"><a href={`/contratos?ente=${cidade.ibge}`}><strong>Ver {k.n + fora === 1 ? "o contrato" : `todos os ${nf0.format(k.n + fora)} contratos`} {mun ? deCidade(cidade.nome) : "do estado"} →</strong></a> · Fonte: {k.fonte}, assinados em {k.ano}.</p>
   </section>
 )}
 

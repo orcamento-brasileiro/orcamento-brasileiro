@@ -29,7 +29,6 @@ function mostrar(html, titulo) {
 /** Na primeira vez, as telas vêm uma depois da outra e a barra de baixo fica escondida (MainActivity.java olha o "?comeco"). */
 const comeco = () => location.hash.endsWith("?comeco");
 const ir = (nome, seguido = false) => { location.hash = `#/${nome}${seguido ? "?comeco" : ""}`; };
-const passo = (n) => (comeco() ? `<p class="passo"><span class="passos" aria-hidden="true">${[1, 2, 3].map((k) => `<i${k <= n ? ' class="ja"' : ""}></i>`).join("")}</span>${n} de 3</p>` : "");
 
 // --- 0. Boas-vindas -----------------------------------------------------------------------------------------------
 function telaBoasVindas() {
@@ -38,7 +37,7 @@ function telaBoasVindas() {
     <h1 class="grande" tabindex="-1">Dinheiro público é de todos.</h1>
     <p class="linha maior">A gente mostra para onde ele vai: na sua cidade, no seu estado e no país.</p>
     <div class="fim">
-      <p class="linha"><b>Sem conta e sem senha.</b> São três perguntas, e as respostas ficam só neste celular.</p>
+      <p class="linha"><b>Sem conta e sem senha.</b></p>
       <button type="button" class="botao" id="comecar">Começar</button>
     </div>
   </main>`, "Boas-vindas");
@@ -48,7 +47,6 @@ function telaBoasVindas() {
 // --- 1. Escolher a cidade ----------------------------------------------------------------------------------------
 function telaCidade() {
   mostrar(`<main class="pagina">
-    ${passo(1)}
     <h1 class="grande" tabindex="-1">Qual é a sua cidade?</h1>
     <p class="linha">A que você quer acompanhar. Dá para trocar depois.</p>
     <label for="busca">Nome da cidade</label>
@@ -66,54 +64,50 @@ function telaCidade() {
     if (document.activeElement === campo) document.querySelector('label[for="busca"]').scrollIntoView({ block: "start" });
   };
   campo.addEventListener("input", listar);
-  document.getElementById("sem-cidade")?.addEventListener("click", () => { pular(); ir(comeco() ? "assuntos" : "inicio", comeco()); });
+  document.getElementById("sem-cidade")?.addEventListener("click", () => { pular(); ir("inicio"); });
   lista.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     const c = CIDADES.find((k) => String(k[2]) === b.dataset.ibge), [nome, uf, ibge] = c;
     guardarCidade({ nome, uf, ibge, caminho: caminho(c) });
     await avisos.cidadeDaBarra(caminho(c));
-    if (comeco()) return ir("assuntos", true);
+    if (comeco()) return ir("avisos", true);
     if (!escolhas().passou) return ir("avisos");
     await avisos.renovar(cidade(), escolhas());
     ir("inicio");
   });
 }
 
-// --- 2. O que a pessoa quer ver -------------------------------------------------------------------------------------
+// --- 3. O que aparece em "Para você", para quem quiser mudar -------------------------------------------------------------------------------------
 function telaAssuntos() {
   const c = cidade(), g = gosta();
   const lugares = [["cidade", c?.nome, "Sua cidade"], ["estado", c && c.uf !== "DF" ? UFS[c.uf] : null, "Seu estado"], ["uniao", "Governo federal", "O país"]].filter(([, nome]) => nome);
   mostrar(`<main class="pagina">
-    ${passo(2)}
     <h1 tabindex="-1">O que você quer ver?</h1>
     <p class="linha">Escolha quantos quiser. Eles aparecem primeiro quando você abrir o aplicativo.</p>
     <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${g.assuntos.includes(cod) ? " checked" : ""}><span>${nome}</span></label>`).join("")}</div>
     ${lugares.length > 1 ? `<h2>De quem?</h2>
     <div role="group" aria-label="De quem">${lugares.map(([id, nome, sub]) => `<label class="chave"><span><b>${x(nome)}</b><small>${sub}</small></span><input type="checkbox" role="switch" name="lugar" value="${id}"${g.lugares.includes(id) ? " checked" : ""}></label>`).join("")}</div>` : ""}
     <div class="fim">
-      <button type="button" class="botao" id="guardar">${comeco() ? "Continuar" : "Guardar"}</button>
+      <button type="button" class="botao" id="guardar">Guardar</button>
     </div>
   </main>`, "O que você quer ver");
   const marcados = (nome) => [...tela.querySelectorAll(`input[name="${nome}"]:checked`)].map((i) => i.value);
   document.getElementById("guardar").onclick = () => {
     guardarGosto({ assuntos: marcados("assunto"), lugares: lugares.length > 1 ? marcados("lugar") : g.lugares });
-    if (comeco() && c) ir("avisos", true);
-    else ir("inicio");
+    ir("inicio");
   };
 }
 
-// --- 3. Escolher os avisos ---------------------------------------------------------------------------------------
+// --- 2. Escolher os avisos ---------------------------------------------------------------------------------------
 async function telaAvisos() {
   const c = cidade(), e = escolhas(), ligado = await avisos.ligados();
   const chave = (id, titulo, sub) => `<label class="chave"><span><b>${titulo}</b><small>${sub}</small></span><input type="checkbox" role="switch" id="${id}"${e[id] ? " checked" : ""}></label>`;
   mostrar(`<main class="pagina">
-    ${passo(3)}
-    <h1 tabindex="-1">Quer um aviso quando algo mudar em ${x(c.nome)}?</h1>
+    <h1 tabindex="-1">Quer receber avisos de ${x(c.nome)}?</h1>
     ${chave("emendas", "Chegou emenda", "Dinheiro que deputados e senadores mandam para as cidades")}
     ${c.uf === "DF" ? "" : chave("contas", "Saíram as contas do ano", "Quanto a prefeitura gastou, e com quê")}
-    <p class="linha"><b>No máximo um aviso por semana.</b> Sem novidade, sem aviso. Não pedimos nome, <span class="junto">e-mail</span> nem telefone.</p>
-    <p class="linha">Avisos do estado e do governo federal ainda não existem. Quando existirem, você escolhe aqui.</p>
+    <p class="linha"><b>No máximo um por semana.</b> Não pedimos nome, <span class="junto">e-mail</span> nem telefone.</p>
     <p id="recado" class="recado" role="status"></p>
     <div class="fim">
       <button type="button" class="botao" id="ligar">${ligado ? "Guardar" : "Ligar os avisos"}</button>

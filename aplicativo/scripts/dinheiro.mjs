@@ -115,9 +115,13 @@ const TIPOS = {
   "Saúde mental (CAPS)": ["centro de saúde mental", "centros de saúde mental"], "Exames": ["lugar de exames", "lugares de exames"], "Vacinação": ["lugar de vacinação", "lugares de vacinação"], "Atenção domiciliar": ["atendimento em casa", "atendimentos em casa"],
   "Vigilância em saúde": ["unidade de vigilância", "unidades de vigilância"], "Academia da saúde": ["academia da saúde", "academias da saúde"],
 };
-/** O cadastro do SUS põe a ambulância junto da urgência, como se fosse um lugar. Pelo nome dá para separar. */
-const AMBULANCIA = /AMBULANC|MOTOL|\bMOTO\b|SAMU|\bUS[AB]\b|SUPORTE|VIATURA|MOVEL|RESGATE|REMOC|BOMBEIRO|AEROMED|SIATE|\bS[BA]V\b/, LUGAR = /\bUPA|PRONTO|ESTABILIZ|HOSPITAL|POLICL|CENTRO DE SAUDE/;
-const andando = (x) => x.grupo === "Urgência" && AMBULANCIA.test(x.nome.toUpperCase()) && !LUGAR.test(x.nome.toUpperCase());
+/** O cadastro do SUS põe a ambulância junto da urgência, como se fosse um lugar. O certo é o grupo "Ambulância", que o site passa a trazer pelo tipo do
+ *  cadastro (PR 365). Nos dados sem esse grupo, o nome separa quase todas: das 4.286 do país, escapam umas 30. */
+const COM_TIPO = docCidades.cidades.some((c) => unidadesSaudeDe(c)?.unidades.some((x) => x.grupo === "Ambulância"));
+const E_AMBULANCIA = /\bSAMU(?!EL)|\bUNIDADES? MOVE(L|IS)|\bUS[AB] ?\d*\b|AMBULANC|MOTOL|HELICOPTERO/, LUGAR = /\bUPA|PRONTO|ESTABILIZ|HOSPITAL|POLICL|CENTRO DE SAUDE/;
+const PARECE = /\b(BRAVO|ALFA|MIR|VIR) ?\d|\b192\b|\bMOTO\b|SUPORTE|VIATURA|\bVTR\b|MOVEL|MOVEIS|RESGATE|REMOC|BOMBEIRO|AEROMED|SIATE|\bS[BAI]V\b|DESCENTRALIZAD|VEICULO|TRANSP?ORTE|\bSOS\b|\bURAM\b|(BASIC|AVANCAD)[OA]\b/;
+const peloNome = (nome) => E_AMBULANCIA.test(nome) || (PARECE.test(nome) && !LUGAR.test(nome));
+const andando = (x) => x.grupo === "Ambulância" || (!COM_TIPO && x.grupo === "Urgência" && peloNome(x.nome.toUpperCase()));
 const VISTOS = [["Posto ou unidade básica", "posto"], ["Urgência", "urgencia"], ["Hospital", "hospital"]];
 const OUTROS = { "Especialidades": "especialistas", "Saúde mental (CAPS)": "saúde mental", "Exames": "exames", "Vacinação": "vacinação", "Atenção domiciliar": "atendimento em casa", "Academia da saúde": "exercício" };
 function onde(c) {

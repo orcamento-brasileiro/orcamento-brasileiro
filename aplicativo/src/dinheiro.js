@@ -20,7 +20,7 @@ const faixa = (a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), vale: a.va
 function telaPilha(d, c) {
   const vai = !entrou || d.areas.some((a) => a.id === entrou) ? entrou : "outras";
   const minusculo = (n) => (/^Câmara/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1)), [a, b, ...mais] = (d.outras ?? []).map((o) => minusculo(o.nome));
-  const nomes = b ? (mais.length ? `${a}, ${b} e mais ${mais.length}` : `${a} e ${b}`) : a;
+  const nomes = b ? (mais.length ? `${a}, ${b} e\u00a0mais\u00a0${mais.length}` : `${a} e ${b}`) : a;
   return { nome: c.nome, titulo: c.nome, html: `<main class="cheia cidade">
     <div class="topo-da-cidade">${fundo("cidade", c)}
       <p class="de-quem">${bandeira("cidade", c)}<b>${x(c.nome)}</b></p>

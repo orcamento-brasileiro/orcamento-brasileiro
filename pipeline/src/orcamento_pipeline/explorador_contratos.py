@@ -13,7 +13,7 @@ confiáveis (em 2025, o Hospital Geral de Belém, do Exército: 41 de 100 contra
 R$ 640 bi, e os outros com valores de centenas de milhões para clínicas). O CPF nunca entra:
 nem o de pessoa física, nem o que vem no lugar do CNPJ, no nome do microempreendedor ou no objeto (cpf.py).
 O nome de quem foi contratado entra, como o portal publica. O de quem é atendido, não: o texto que fala de uma
-pessoa doente, acolhida ou que recebe ajuda vira um neutro, e dos outros saem telefone, identidade, conta de banco e
+pessoa doente, acolhida ou que recebe ajuda vira um neutro, e dos outros saem telefone, e-mail, identidade, conta de banco e
 processo na Justiça (textos_contratos.py). O programa para se sobrar um dado desses.
 
     uv run explorador-contratos --ano 2025 --refazer contratos-2025.parquet
@@ -46,6 +46,7 @@ from pathlib import Path
 import duckdb
 
 from . import cidades as c
+from . import contatos
 from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
 from .textos_contratos import limpar_tabela
 from .contratos import NAO_E_GASTO, PASTA, PASTA_TODOS, TIPO_DA_CATEGORIA, TIPOS, FATIA_MAXIMA, nome_empresa
@@ -126,7 +127,8 @@ def gravar(con: duckdb.DuckDBPyConnection, pasta: Path, ano: int) -> tuple[Path,
     pronto, pronto_cnpj = pasta / "pronto.parquet", pasta / "pronto-por-cnpj.parquet"
     con.execute(f"COPY (SELECT * FROM t ORDER BY uf, ente, valor DESC) TO '{pronto}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 30000)")
     con.execute(f"COPY (SELECT * FROM t WHERE cnpj <> '' ORDER BY cnpj, valor DESC) TO '{pronto_cnpj}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 10000)")
-    conferir_parquet(pronto)   # o outro é um pedaço deste
+    for conferir in (conferir_parquet, contatos.conferir_parquet):
+        conferir(pronto)   # o outro é um pedaço deste
     shutil.move(pronto, destino)
     shutil.move(pronto_cnpj, por_cnpj)
     return destino, por_cnpj
@@ -232,6 +234,7 @@ def main() -> None:
         "maiores": [empresa(k, e) for k, e in sorted(empresas.items(), key=lambda x: -x[1]["valor"])[:12]],
     }
     conferir_json(resumo, REFERENCIA_RESUMO.name)
+    contatos.conferir_json(resumo, REFERENCIA_RESUMO.name)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

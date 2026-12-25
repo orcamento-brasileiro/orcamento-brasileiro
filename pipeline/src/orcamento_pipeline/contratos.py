@@ -66,6 +66,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 from . import cidades as c
+from . import contatos
 from .cpf import campo_sem_cpf, conferir_json, limpar_json_gz, texto_sem_cpf
 from .fontes import CONTEXTO_TLS, USER_AGENT
 from .textos_contratos import Limpador, nome_limpo, pessoas_dos_contratos
@@ -500,6 +501,7 @@ def main() -> None:
     else:
         doc = agregar(args.ano, consultar=not args.sem_conferir, paralelo=max(args.paralelo, 6))
         conferir_json(doc, REFERENCIA.name)
+        contatos.conferir_json(doc, REFERENCIA.name)
         texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
         if completos == len(dias):
             REFERENCIA.write_text(texto, encoding="utf-8")

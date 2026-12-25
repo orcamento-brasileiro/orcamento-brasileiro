@@ -14,6 +14,7 @@ import io
 import json
 import re
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import duckdb
@@ -127,24 +128,24 @@ def limpar_zip(arquivo: Path) -> int:
     return mudadas
 
 
-def _parar(n: int, onde: str) -> None:
+def _parar(n: int, onde: str, oque: str) -> None:
     # Só a contagem: o registro da execução no GitHub é público.
-    raise SystemExit(f"parei: {n} textos com CPF em {onde}. Nenhum arquivo público pode ter CPF; falta um texto_sem_cpf (cpf.py) na geração.")
+    raise SystemExit(f"parei: {n} textos com {oque} em {onde}. Nenhum arquivo público pode ter; falta a limpeza (cpf.py, contatos.py) na geração.")
 
 
-def conferir_parquet(*arquivos: Path) -> None:
-    """Para o programa se alguma coluna de texto tem um CPF válido."""
+def conferir_parquet(*arquivos: Path, tem: Callable[[str], bool] = tem_cpf, candidato: str = _CANDIDATO, oque: str = "CPF") -> None:
+    """Para o programa se alguma coluna de texto tem um CPF válido (ou o que `tem` procura; `candidato` é a peneira do DuckDB)."""
     con = duckdb.connect()
     for arq in arquivos:
         for coluna, tipo, *_ in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{arq}')").fetchall():
             if tipo != "VARCHAR":
                 continue
-            textos = con.execute(f"""SELECT DISTINCT "{coluna}" FROM read_parquet('{arq}') WHERE regexp_matches("{coluna}", ?)""", [_CANDIDATO]).fetchall()
-            if n := sum(tem_cpf(t) for (t,) in textos):
-                _parar(n, f"{Path(arq).name}, coluna {coluna}")
+            textos = con.execute(f"""SELECT DISTINCT "{coluna}" FROM read_parquet('{arq}') WHERE regexp_matches("{coluna}", ?)""", [candidato]).fetchall()
+            if n := sum(tem(t) for (t,) in textos):
+                _parar(n, f"{Path(arq).name}, coluna {coluna}", oque)
 
 
-def conferir_json(dados, nome: str) -> None:
+def conferir_json(dados, nome: str, tem: Callable[[str], bool] = tem_cpf, oque: str = "CPF") -> None:
     """O mesmo para o que vai virar JSON: olha cada texto e cada chave (os números soltos são valores em reais)."""
     def textos(x):
         if isinstance(x, dict):
@@ -156,5 +157,5 @@ def conferir_json(dados, nome: str) -> None:
                 yield from textos(v)
         elif isinstance(x, str):
             yield x
-    if n := sum(map(tem_cpf, textos(dados))):
-        _parar(n, nome)
+    if n := sum(map(tem, textos(dados))):
+        _parar(n, nome, oque)

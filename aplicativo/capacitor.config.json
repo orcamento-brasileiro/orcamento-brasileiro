@@ -1,0 +1,12 @@
+{
+  "appId": "br.com.orcamentobrasileiro.app",
+  "appName": "Orçamento Brasileiro",
+  "webDir": "dist",
+  "backgroundColor": "#ffffff",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "LIGHT"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orçamento Brasileiro</string>
+    <string name="title_activity_main">Orçamento Brasileiro</string>
+    <string name="package_name">br.com.orcamentobrasileiro.app</string>
+    <string name="custom_url_scheme">br.com.orcamentobrasileiro.app</string>
+    <string name="canal_novidades">Novidades da cidade</string>
+    <string name="canal_descricao">Quando chega emenda ou saem as contas da prefeitura. No máximo um aviso por semana.</string>
+    <string name="aba_inicio">Início</string>
+    <string name="aba_cidade">Cidade</string>
+    <string name="aba_menu">Menu</string>
+    <string name="aba_avisos">Avisos</string>
+    <string name="aba_enviar">Enviar</string>
+    <string name="enviar_titulo">Enviar esta página</string>
+    <string name="mandar_titulo">Mandar para alguém</string>
+    <string name="planilha_salva">Planilha salva em Downloads</string>
+    <string name="planilha_falhou">Não deu para salvar a planilha</string>
+</resources>

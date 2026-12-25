@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toma o lugar do layout do Capacitor de mesmo nome: a página em cima e a barra do aplicativo embaixo. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/papel"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.getcapacitor.CapacitorWebView
+            android:id="@+id/webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ProgressBar
+            android:id="@+id/carregando"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:progressDrawable="@drawable/carregando"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/barra"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/fundo_barra"
+        android:baselineAligned="false"
+        android:minHeight="58dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/aba_inicio"
+            style="@style/Aba"
+            android:drawableTop="@drawable/ic_inicio"
+            android:text="@string/aba_inicio" />
+        <Button
+            android:id="@+id/aba_cidade"
+            style="@style/Aba"
+            android:drawableTop="@drawable/ic_cidade"
+            android:text="@string/aba_cidade" />
+        <Button
+            android:id="@+id/aba_menu"
+            style="@style/Aba"
+            android:drawableTop="@drawable/ic_menu"
+            android:text="@string/aba_menu" />
+        <Button
+            android:id="@+id/aba_avisos"
+            style="@style/Aba"
+            android:drawableTop="@drawable/ic_sino"
+            android:text="@string/aba_avisos" />
+        <Button
+            android:id="@+id/aba_enviar"
+            style="@style/Aba"
+            android:drawableTop="@drawable/ic_enviar"
+            android:text="@string/aba_enviar" />
+    </LinearLayout>
+</LinearLayout>

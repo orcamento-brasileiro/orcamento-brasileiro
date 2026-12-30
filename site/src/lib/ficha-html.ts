@@ -5,6 +5,7 @@
  * ficam em styles/ficha.css, sob a classe .ficha.
  */
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
+import { contaErrada, longe, muitoPouco } from "./conta-errada";
 import { corDaRampa } from "./cores";
 import { termoHtml } from "./glossario";
 import { recolherMetodo } from "./metodo";
@@ -33,11 +34,15 @@ const porPessoa = (v: number) => `R$ ${nf0.format(Math.round(v))}`;
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ESC[c]);
 const lista = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" });
+/** "a, b e c", também quando a última parte já tem vírgulas e "e" ("serviços, materiais e contas do dia a dia"). */
+const juntar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}`);
 /** A resposta curta de um assunto (components/Resposta.astro): Bloco.astro e lib/troca-de-ano.ts a levam para a linha fechada. */
 const respostaHtml = (html: string) => `<template data-resposta>${html}</template>`;
 
-/** No lugar de "de cada R$ 100, R$ 30 ela mesma arrecadou", quando só o total foi declarado (lib/origem-receita.ts). */
-const semOrigemHtml = (municipal: boolean) => `${municipal ? "A prefeitura" : "O governo"} não separou de onde veio esse dinheiro: nas contas que
+/** No lugar de "de cada R$ 100, R$ 30 ela mesma arrecadou", quando só o total foi declarado ou as partes não fecham (lib/origem-receita.ts). */
+const semOrigemHtml = (municipal: boolean, propria: number) => propria < 0
+  ? `Não dá para dizer de onde veio esse dinheiro: nas contas que ${municipal ? "a prefeitura" : "o governo"} enviou ao Tesouro, o que veio de fora soma mais do que tudo o que entrou.`
+  : `${municipal ? "A prefeitura" : "O governo"} não separou de onde veio esse dinheiro: nas contas que
     ${municipal ? "ela" : "ele"} enviou ao Tesouro não aparece nenhum repasse do governo federal, do estado ou do Fundeb.`;
 
 /** "Em 2025, 26 de cada 100 prefeituras também gastaram mais do que receberam (1.410 de 5.505)." */
@@ -93,7 +98,7 @@ export function fraseHtml(ctx: Contexto): string {
 export function numerosHtml(ctx: Contexto): string {
   const { f } = comum(ctx);
   const [emp, pago] = f.total;
-  const variacao = f.anterior ? emp / f.anterior - 1 : null;
+  const variacao = f.anterior && !longe(emp, f.anterior) ? emp / f.anterior - 1 : null;
   return `<section class="numeros" aria-label="Totais de ${ctx.ano}">
     <div><span>Gasto comprometido em ${ctx.ano}</span><strong class="num" title="${moedaCompleta(emp)}">${moedaCurta(emp)}</strong></div>
     <div><span>Pago no ano</span><strong class="num pago" title="${moedaCompleta(pago)}">${moedaCurta(pago)}</strong></div>
@@ -105,7 +110,7 @@ export function numerosHtml(ctx: Contexto): string {
 /** Uma explicação curta para os nomes oficiais das áreas que não dizem o que são. */
 const DICA_AREA: Record<string, (mun: boolean) => string> = {
   "01": (mun) => (mun ? "a Câmara de Vereadores" : "a Assembleia e o Tribunal de Contas"),
-  "02": (mun) => (mun ? "em geral, dívidas de ações na Justiça (precatórios)" : "o Tribunal de Justiça"),
+  "02": (mun) => (mun ? "advogados da prefeitura e ações na Justiça" : "o Tribunal de Justiça"),
   "03": (mun) => (mun ? "a procuradoria do município" : "Ministério Público, Defensoria e Procuradoria"),
   "09": () => "aposentadorias e pensões dos servidores",
   "14": () => "direitos humanos, defesa do consumidor e outros",
@@ -180,7 +185,7 @@ export function areasHtml(ctx: Contexto): string {
 export const NOME_AREA: Record<string, string> = {
   "09": "Aposentadorias dos servidores", "15": "Ruas, praças e obras", "28": "Dívida e repasses", "17": "Água e esgoto",
   "06": "Segurança", "08": "Assistência social", "26": "Transporte", "01": "Câmara de Vereadores", "16": "Habitação",
-  "13": "Cultura", "27": "Esporte e lazer", "18": "Meio ambiente", "02": "Dívidas na Justiça", "03": "Procuradoria",
+  "13": "Cultura", "27": "Esporte e lazer", "18": "Meio ambiente", "02": "Processos na Justiça", "03": "Procuradoria",
   "04": "Administração", "23": "Comércio e serviços", "14": "Direitos da cidadania", "19": "Ciência e tecnologia",
   "20": "Agricultura", "11": "Trabalho", "24": "Comunicação", "25": "Energia e iluminação", "22": "Indústria",
 };
@@ -193,7 +198,8 @@ export function areasCartaoHtml(ctx: Contexto): string {
   const { f, mediana, grupo, municipal, parecidas } = comum(ctx);
   const [emp, pago] = f.total;
   const porHab = emp / f.pop, med = mediana("total"), comp = comparar(porHab, med);
-  const variacao = f.anterior ? emp / f.anterior - 1 : null;
+  const errada = municipal && muitoPouco(emp, f.pop, med);   // "comprometeu R$ 1 em gastos, R$ 0 por morador"
+  const variacao = !errada && f.anterior && !longe(emp, f.anterior) ? emp / f.anterior - 1 : null;
   const mun = ctx.esfera === "mun";
   const funcoes = Object.entries(f.f)
     .map(([cod, [v]]) => ({ cod, nome: (mun && NOME_AREA[cod]) || (ctx.pacote.funcoes[cod] ?? cod), emp: v, perCapita: v / f.pop, mediana: mediana(cod) }))
@@ -209,8 +215,9 @@ export function areasCartaoHtml(ctx: Contexto): string {
     </li>`;
   const metade = Math.ceil(funcoes.length / 2);
   return recolherMetodo(`<section class="cc">
-    <p class="cc-resp">Em ${ctx.ano}, ${esc(ctx.quem)} ${termoHtml("empenho", "comprometeu")} <strong>${moedaExtenso(emp)}</strong> em gastos, <strong>${porPessoa(porHab)} por morador</strong>.${comp && grupo ? ` Isso fica ${comp} da ${termoHtml("mediana", "mediana")} ${grupo} (${porPessoa(med!)})${municipal ? ", que no resto da página chamamos de cidades parecidas" : ""}.` : ""}${se > 0 ? ` Saúde e educação levam R$ ${Math.round((se / emp) * 100)} de cada R$ 100.` : ""}</p>
-    <p class="cc-mi">Até o fim do ano, pagou <strong>${moedaExtenso(pago)}</strong>.${variacao !== null ? ` O gasto comprometido ${variacao >= 0 ? "subiu" : "caiu"} ${pct(Math.abs(variacao))} em relação a ${ctx.ano - 1}.` : ""}</p>
+    <p class="cc-resp">${errada ? `Em ${ctx.ano}, ${esc(ctx.quem)} declarou só <strong>${moedaExtenso(emp)}</strong> em gastos${porHab < 1 ? "" : `, <strong>${porPessoa(porHab)} por morador</strong>`}. A conta que ela entregou nesse ano parece errada: nas cidades parecidas, o comum é ${porPessoa(med!)} por morador.`
+    : `Em ${ctx.ano}, ${esc(ctx.quem)} ${termoHtml("empenho", "comprometeu")} <strong>${moedaExtenso(emp)}</strong> em gastos, <strong>${porPessoa(porHab)} por morador</strong>.${comp && grupo ? ` Isso fica ${comp} da ${termoHtml("mediana", "mediana")} ${grupo} (${porPessoa(med!)})${municipal ? ", que no resto da página chamamos de cidades parecidas" : ""}.` : ""}${se > 0 ? ` Saúde e educação levam R$ ${Math.round((se / emp) * 100)} de cada R$ 100.` : ""}`}</p>
+    <p class="cc-mi">Até o fim do ano, pagou <strong>${moedaExtenso(pago)}</strong>.${variacao === null ? "" : Math.abs(variacao) < 0.0005 ? ` O gasto comprometido ficou quase igual ao de ${ctx.ano - 1}.` : ` O gasto comprometido ${variacao >= 0 ? "subiu" : "caiu"} ${pct(Math.abs(variacao))} em relação a ${ctx.ano - 1}.`}</p>
     <div class="cc-areas">
       <ul>${funcoes.slice(0, metade).map((l, i) => linha(l, i)).join("")}</ul>
       <ul>${funcoes.slice(metade).map((l, i) => linha(l, i + metade)).join("")}</ul>
@@ -254,24 +261,33 @@ export function areasSeisHtml(ctx: Contexto): string {
   </section>`);
 }
 
+/** As partes da saúde e da educação de uma prefeitura em palavras do dia a dia (as mesmas do aplicativo, aplicativo/scripts/areas.mjs). */
+const NOME_PARTE: Record<string, string> = {
+  "10.122": "Administração da saúde", "10.301": "Postos de saúde", "10.302": "Hospitais e ambulatórios", "10.303": "Remédios", "10.304": "Vigilância sanitária",
+  "10.305": "Combate a doenças", "10.306": "Alimentação", "10.999": "Outros gastos", "10.FU": "Outros gastos",
+  "12.122": "Administração", "12.361": "Ensino fundamental", "12.362": "Ensino médio", "12.363": "Ensino profissional", "12.364": "Faculdade", "12.365": "Creches e pré-escola",
+  "12.366": "Jovens e adultos", "12.367": "Educação especial", "12.368": "Educação básica, sem dividir", "12.999": "Outros gastos", "12.FU": "Outros gastos",
+};
+
 /** Em cartão: dentro da saúde e da educação, em que se gasta (as subáreas). */
 export function destaquesHtml(ctx: Contexto): string {
-  const { f } = comum(ctx);
+  const { f, municipal } = comum(ctx);
   const emp = f.total[0];
   const blocos = ctx.destaques.map((d) => {
     const v = f.f[d.cod]?.[0] ?? 0;
     const subs = Object.entries(f.s).filter(([cod, x]) => cod.startsWith(`${d.cod}.`) && x > 0)
-      .map(([cod, x]) => ({ nome: ctx.pacote.subfuncoes[cod] ?? cod, v: x })).sort((a, b) => b.v - a.v);
+      .map(([cod, x]) => ({ nome: (municipal && NOME_PARTE[cod]) || (ctx.pacote.subfuncoes[cod] ?? cod), v: x })).sort((a, b) => b.v - a.v);
     return { ...d, v, subs };
   }).filter((b) => b.v > 0 && b.subs.length);
   if (!blocos.length) return "";
+  const varios = blocos.length > 1;
   return recolherMetodo(`<section class="cc">
-    <p class="cc-resp">${blocos.map((b) => `${esc(b.titulo)}: <strong>${moedaCurta(b.v)}</strong>, ${pct(b.v / emp)} do gasto`).join("; ")}. Dentro de cada uma, a maior parte vai para ${blocos.map((b) => esc(b.subs[0].nome.toLowerCase())).join(" e ")}.</p>
+    <p class="cc-resp">${blocos.map((b) => `${esc(b.titulo)}: <strong>${moedaCurta(b.v)}</strong>, ${pct(b.v / emp)} do gasto`).join("; ")}. ${varios ? "Dentro de cada uma, a" : "A"} maior parte vai para ${blocos.map((b) => esc(b.subs[0].nome.toLowerCase())).join(" e ")}.</p>
     <div class="cc-duas">${blocos.map((b) => `<div>
-      <h4>${esc(b.titulo)}</h4>
+      ${varios ? `<h4>${esc(b.titulo)}</h4>` : ""}
       <ul class="cc-sub">${b.subs.slice(0, 6).map((s, k) => `<li><span><span>${esc(s.nome)}</span><strong>${moedaCurta(s.v)}</strong></span><i style="width:${(s.v / b.subs[0].v) * 100}%;background:${corDaRampa(Math.min(1, k / 4))}"></i></li>`).join("")}</ul>
     </div>`).join("")}</div>
-    <p class="menor">As subáreas são as subfunções que a prefeitura declara ao Tesouro dentro de cada área. Só as seis maiores aparecem.</p>
+    <p class="menor">${varios ? "As subáreas são as subfunções que a prefeitura declara ao Tesouro dentro de cada área." : "São as partes que a prefeitura declara ao Tesouro dentro dessa área; no orçamento, elas se chamam subfunções."} Só as seis maiores aparecem.</p>
   </section>`);
 }
 
@@ -292,9 +308,9 @@ export function naturezaCartaoHtml(ctx: Contexto): string {
   ].filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
   const emCem = (v: number) => Math.round((v / n.total) * 100);
   const tres = tipos.filter((x) => x.curto !== "dívida" && x.curto !== "juros" && x.curto !== "imóveis").slice(0, 3);
-  const frase = tres.map((x, k) => k === 0 ? `<strong>R$ ${emCem(x.v)} ${emCem(x.v) === 1 ? "vai" : "vão"} para ${x.curto}</strong>` : `R$ ${emCem(x.v)} para ${x.curto}`).join(", ").replace(/, ([^,]*)$/, " e $1");
+  const frase = juntar(tres.map((x, k) => k === 0 ? `<strong>R$ ${emCem(x.v)} ${emCem(x.v) === 1 ? "vai" : "vão"} para ${x.curto}</strong>` : `R$ ${emCem(x.v)} para ${x.curto}`));
   return recolherMetodo(`<section class="cc">
-    <p class="cc-resp">De cada R$ 100 que ${esc(ctx.quem)} gastou em ${n.ano}, ${frase}.</p>
+    <p class="cc-resp">${frase ? `De cada R$ 100 que ${esc(ctx.quem)} gastou em ${n.ano}, ${frase}` : `${municipal ? "A prefeitura" : "O governo"} não separou em que gastou em ${n.ano}`}.</p>
     <div class="cc-seg alta" role="img" aria-label="${tipos.map((x) => `${x.rotulo}: R$ ${emCem(x.v)} de cada R$ 100`).join("; ")}">${tipos.map((x, k) => `<span style="width:${(x.v / n.total) * 100}%;background:${CORES[k]}"></span>`).join("")}</div>
     <ul class="cc-ls">${tipos.map((x, k) => `<li><span><i class="cc-cor" style="background:${CORES[k]}"></i>${esc(x.rotulo)}</span><strong title="${moedaCompleta(x.v)}">${moedaCurta(x.v)}</strong></li>`).join("")}</ul>
     <p class="menor"><strong>Serviços, materiais e contas do dia a dia</strong> é tudo o que ${municipal ? "a prefeitura" : "o governo"} gasta para funcionar
@@ -310,7 +326,7 @@ export function naturezaCartaoHtml(ctx: Contexto): string {
  * 31 de dezembro. As mesmas contas de contasHtml(ctx, "receitas"), mais curtas.
  */
 export function receitasCartaoHtml(ctx: Contexto): string {
-  const { f, municipal, ehDF } = comum(ctx);
+  const { f, municipal, ehDF, mediana } = comum(ctx);
   const { contas, balanco, natureza } = f;
   if (!contas) return "";
   const quem = esc(ctx.quem);
@@ -327,19 +343,22 @@ export function receitasCartaoHtml(ctx: Contexto): string {
   const emCem = Math.round((contas.propria / contas.receita) * 100);
   const sobrou = contas.saldo >= 0;
   const parte = Math.abs(contas.saldo) / contas.receita;
+  const med = mediana("total"), poucaReceita = muitoPouco(contas.receita, f.pop, med), errada = contaErrada(contas.receita, contas.despesa, f.pop, med);
   const tributos = municipal
     ? ([[termoHtml("iss"), contas.iss], [termoHtml("iptu"), contas.iptu], [`${termoHtml("itbi")} (compra de imóveis)`, contas.itbi],
         ["taxas", contas.taxas], ["contribuição de iluminação pública", contas.cosip]] as [string, number][]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])
     : [];
   const partes: string[] = [];
-  partes.push(`<p class="cc-resp">Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>, ${porPessoa(contas.receita / f.pop)} por morador.
-    ${separou ? `De cada R$ 100, <strong>R$ ${emCem}</strong> ${municipal ? "ela mesma" : "ele mesmo"} arrecadou; o resto veio de fora.` : semOrigemHtml(municipal)}
-    Os gastos comprometidos somaram ${moedaExtenso(contas.despesa)}: <strong>${sobrou ? "sobraram" : "faltaram"} ${moedaExtenso(Math.abs(contas.saldo))}</strong>, ${pct(parte)} da receita.</p>`);
+  partes.push(`<p class="cc-resp">${poucaReceita ? `Em ${contas.ano}, ${quem} declarou que recebeu só <strong>${moedaExtenso(contas.receita)}</strong>.`
+    : `Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>, ${porPessoa(contas.receita / f.pop)} por morador.`}
+    ${separou ? `De cada R$ 100, <strong>R$ ${emCem}</strong> ${municipal ? "ela mesma" : "ele mesmo"} arrecadou; o resto veio de fora.` : semOrigemHtml(municipal, contas.propria)}
+    Os gastos comprometidos somaram ${moedaExtenso(contas.despesa)}${errada ? `. A conta que ${municipal ? "a prefeitura" : "o governo"} entregou nesse ano parece errada, por isso não comparamos o que entrou com o que saiu`
+      : `: <strong>${sobrou ? "sobraram" : "faltaram"} ${moedaExtenso(Math.abs(contas.saldo))}</strong>, ${parte < 0.0005 ? "quase nada perto do que entrou" : `${pct(parte)} da receita`}`}.</p>`);
   if (separou) partes.push(`<div class="cc-seg alta" role="img" aria-label="${origens.map((o) => `${o.rotulo}: ${pct(o.v / contas.receita)}`).join("; ")}">${origens.map((o, k) => `<span style="width:${(o.v / contas.receita) * 100}%;background:${CORES[k]}"></span>`).join("")}</div>`);
   if (separou) partes.push(`<div class="cc-big5">${origens.map((o, k) => `<div style="--c:${CORES[k]}"><span>${o.termo ? termoHtml(o.termo, o.rotulo) : esc(o.rotulo)}</span><strong title="${moedaCompleta(o.v)}">${moedaCurta(o.v)}</strong><small>R$ ${Math.round((o.v / contas.receita) * 100)} de cada R$ 100${o.dica ? ` · ${esc(o.dica)}` : ""}</small></div>`).join("")}</div>`);
   if (tributos.length) partes.push(`<p class="cc-mi">Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>`);
-  partes.push(mi(emendasHtml(ctx, contas.ano, contas.receita)));
-  partes.push(mi(vermelhoHtml(ctx, municipal, sobrou)));
+  partes.push(mi(emendasHtml(ctx, contas.ano, errada ? 0 : contas.receita)));
+  if (!errada) partes.push(mi(vermelhoHtml(ctx, municipal, sobrou)));
   if (balanco) {
     const sinal = (v: number) => (v < 0 ? `−${moedaCurta(-v)}` : moedaCurta(v));
     const semPagar = natureza && natureza.restos > 0 ? natureza.restos : Math.max(0, f.total[0] - f.total[1]);
@@ -356,7 +375,7 @@ export function receitasCartaoHtml(ctx: Contexto): string {
   }
   const id = ehDF ? "e53" : `${ctx.esfera === "mun" ? "c" : "e"}${ctx.ibge}`;
   partes.push(`<p class="cc-link"><a href="/mapa/#${id}-a${ctx.ano}-saldo">Ver no mapa, com outros anos e ${municipal ? "as cidades parecidas" : "outros estados"} →</a></p>`);
-  partes.push(`<p class="menor">${sobrou
+  if (!errada) partes.push(`<p class="menor">${sobrou
     ? "Sobrou ou faltou é a conta simples do ano, não o resultado fiscal oficial: não considera dívidas antigas nem o dinheiro que já estava em caixa."
     : "Quem gasta mais do que recebe cobre a diferença com dinheiro guardado de anos anteriores ou deixando contas para o ano seguinte."}${parte > 0.3 ? " Uma diferença tão grande costuma indicar erro na declaração enviada ao Tesouro." : ""}</p>`);
   if (balanco) partes.push(`<p class="menor">O que tinha e devia vem do ${termoHtml("balanco-patrimonial", "balanço patrimonial")}, o retrato do fim do ano. A sobra acumulada explica como
@@ -387,16 +406,16 @@ export function inssCartaoHtml(ctx: Contexto): string {
   </section>`);
 }
 
-/** Na cidade: quanto do que veio de fora foram emendas parlamentares pagas à prefeitura naquele ano. */
+/** Na cidade: quanto do que veio de fora foram emendas parlamentares pagas à prefeitura naquele ano (receita 0: a conta não serve para comparar). */
 function emendasHtml(ctx: Contexto, ano: number, receita: number): string {
   const [prefeitura, entidades] = ctx.emendas?.[String(ano)] ?? [0, 0];
   if (ctx.esfera !== "mun" || prefeitura + entidades <= 0) return "";
   const link = `<a href="/emendas/buscar?ente=${ctx.ibge}&amp;ano=${ano}">Quem mandou e para quê</a>.`;
   // Valores pequenos para entidades (abaixo de R$ 100 mil) só atrapalham a frase.
   const fora = entidades >= 1e5 ? `${moedaCurta(entidades)} foram direto para entidades e empresas da cidade (hospitais filantrópicos, associações), sem passar pelo caixa da prefeitura` : "";
-  if (prefeitura <= 0) return `<p class="menor" data-dado>Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}; ${fora}. ${link}</p>`;
+  if (prefeitura <= 0) return `<p class="menor" data-dado>Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}${fora ? `; ${fora}` : ""}. ${link}</p>`;
   return `<p class="menor" data-dado>Parte do que veio de fora são ${termoHtml("emenda-parlamentar", "emendas parlamentares")}: deputados e senadores mandaram
-    <strong>${moedaCurta(prefeitura)}</strong> à prefeitura em ${ano}, ${pct(prefeitura / receita)} do que ela recebeu${fora ? `. Outros ${fora}` : ""}. ${link}</p>`;
+    <strong>${moedaCurta(prefeitura)}</strong> à prefeitura em ${ano}${receita > 0 ? `, ${pct(prefeitura / receita)} do que ela recebeu` : ""}${fora ? `. Outros ${fora}` : ""}. ${link}</p>`;
 }
 
 const barras = (itens: { rotulo: string; termo?: string; dica?: string; valor: string; titulo?: string; largura: number; cor: string }[]) =>
@@ -439,10 +458,10 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       const n = emCem(t.v), nome = CURTO[t.frase] ?? (municipal || ehDF ? "serviços e contas do dia a dia" : "serviços, repasses e contas do dia a dia");
       return k === 0 ? `<strong>R$ ${n} ${n === 1 ? "vai" : "vão"} para ${nome}</strong>` : `R$ ${n} para ${nome}`;
     });
-    partes.push(`<section class="bloco">${curtas.length ? respostaHtml(`De cada R$ 100, ${curtas.join(", ").replace(/, ([^,]*)$/, " e $1")}.`) : ""}
+    partes.push(`<section class="bloco">${curtas.length ? respostaHtml(`De cada R$ 100, ${juntar(curtas)}.`) : ""}
       <div class="texto">
         <h2 data-titulo-bloco>Com o quê gasta</h2>
-        <p>De cada R$ 100 que ${quem} gastou em ${natureza.ano}, ${principais.map((t, k) => `<strong>R$ ${emCem(t.v)}</strong> ${k === 0 ? "foram " : ""}para ${t.frase}`).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p>
+        <p>${principais.length ? `De cada R$ 100 que ${quem} gastou em ${natureza.ano}, ${juntar(principais.map((t, k) => `<strong>R$ ${emCem(t.v)}</strong> ${k === 0 ? "foram " : ""}para ${t.frase}`))}` : `${municipal ? "A prefeitura" : "O governo"} não separou em que gastou em ${natureza.ano}`}.</p>
         <p class="menor"><strong>Serviços, materiais e contas do dia a dia</strong> é tudo o que ${municipal ? "a prefeitura" : "o governo"} gasta para funcionar
           e que não é salário de servidor: ${municipal
             ? "empresas contratadas (coleta de lixo, limpeza, vigilância, transporte escolar), organizações que administram hospitais e postos de saúde"
@@ -471,13 +490,13 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
       ? ([[termoHtml("iss"), contas.iss], [termoHtml("iptu"), contas.iptu], [`${termoHtml("itbi")} (compra de imóveis)`, contas.itbi],
           ["taxas", contas.taxas], ["contribuição de iluminação pública", contas.cosip]] as [string, number][]).filter((t) => t[1] > 0).sort((a, b) => b[1] - a[1])
       : [];
-    partes.push(`<section class="bloco">${respostaHtml(`Recebeu <strong>${moedaExtenso(contas.receita)}</strong> em ${contas.ano}. ${separou ? `De cada R$ 100, R$ ${emCem} ${municipal ? "ela mesma arrecadou" : "ele mesmo arrecadou"}.` : `${municipal ? "A prefeitura" : "O governo"} não separou de onde veio esse dinheiro.`}`)}
+    partes.push(`<section class="bloco">${respostaHtml(`Recebeu <strong>${moedaExtenso(contas.receita)}</strong> em ${contas.ano}. ${separou ? `De cada R$ 100, R$ ${emCem} ${municipal ? "ela mesma arrecadou" : "ele mesmo arrecadou"}.` : contas.propria < 0 ? "Não dá para dizer de onde veio esse dinheiro." : `${municipal ? "A prefeitura" : "O governo"} não separou de onde veio esse dinheiro.`}`)}
       <div class="texto">
         <h2 data-titulo-bloco>De onde vem o dinheiro</h2>
         <p>Em ${contas.ano}, ${quem} recebeu <strong>${moedaExtenso(contas.receita)}</strong>,
           ou ${porPessoa(contas.receita / f.pop)} por morador. ${separou ? `De cada R$ 100,
           <strong>R$ ${emCem}</strong> ${emCem === 1 ? "foi arrecadado" : "foram arrecadados"} por ${municipal ? "ela mesma" : "ele mesmo"};
-          o resto veio de fora.` : semOrigemHtml(municipal)}</p>
+          o resto veio de fora.` : semOrigemHtml(municipal, contas.propria)}</p>
         ${tributos.length ? `<p class="menor" data-dado>Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>` : ""}
         ${emendasHtml(ctx, contas.ano, contas.receita)}
       </div>

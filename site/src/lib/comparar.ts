@@ -9,6 +9,7 @@
  * frente a frente: o nome da linha no meio, a barra de A cresce para a esquerda e a de B para a direita.
  */
 import { moedaCompleta, moedaCurta, pct } from "./formato";
+import { contaErrada } from "./conta-errada";
 import { separouOrigem } from "./origem-receita";
 import type { Ficha, Pacote } from "./ficha";
 
@@ -297,16 +298,23 @@ export function montar(la: Lado, lb: Lado, ano: number): Comparacao {
     });
 
     // 5. Sobrou ou faltou
-    const sobra = (c: NonNullable<Ficha["contas"]>, n: Nome) => {
+    // A conta com cara de erro não vira porcentagem, como na página da cidade (lib/conta-errada.ts).
+    const errada = (x: Lado, c: NonNullable<Ficha["contas"]>) => {
+      const m = x.l.codigo === "53" || x.ficha.faixa === undefined ? null : x.pacote.medianas[x.ficha.faixa];
+      return contaErrada(c.receita, c.despesa, x.ficha.pop, m && m.n >= 10 ? m.total ?? 0 : null);
+    };
+    const ea = errada(la, ca), eb = errada(lb, cb);
+    const sobra = (c: NonNullable<Ficha["contas"]>, n: Nome, ruim: boolean) => {
+      if (ruim) return `a conta que ${n.sujeito} entregou nesse ano parece errada, por isso não comparamos o que entrou com o que saiu`;
       const p = c.receita ? c.saldo / c.receita : 0;
       return `${n.sujeito} ${p >= 0 ? "terminou o ano com sobra de" : "gastou mais do que recebeu: faltaram"} ${pct(Math.abs(p))} da receita`;
     };
     blocos.push({
       id: "saldo", titulo: "Sobrou ou faltou", nota: "Receita menos gasto comprometido no ano.",
-      frases: [`${maiuscula(sobra(ca, A))}; ${sobra(cb, B)}.`],
+      frases: [`${maiuscula(sobra(ca, A, ea))}; ${sobra(cb, B, eb)}.`],
       linhas: [
-        { rotulo: "Sobra (+) ou falta (−) por morador", a: ca.saldo / fa.pop, b: cb.saldo / fb.pop, fmt: "porMorador", frase: { tipo: "nenhuma" } },
-        { rotulo: "Em relação ao que entrou", a: ca.receita ? ca.saldo / ca.receita : null, b: cb.receita ? cb.saldo / cb.receita : null, fmt: "pctReceita", frase: { tipo: "nenhuma" } },
+        { rotulo: "Sobra (+) ou falta (−) por morador", a: ea ? null : ca.saldo / fa.pop, b: eb ? null : cb.saldo / fb.pop, fmt: "porMorador", frase: { tipo: "nenhuma" } },
+        { rotulo: "Em relação ao que entrou", a: !ea && ca.receita ? ca.saldo / ca.receita : null, b: !eb && cb.receita ? cb.saldo / cb.receita : null, fmt: "pctReceita", frase: { tipo: "nenhuma" } },
       ],
     });
   }

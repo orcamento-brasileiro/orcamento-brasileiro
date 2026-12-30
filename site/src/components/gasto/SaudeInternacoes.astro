@@ -5,7 +5,7 @@
  * SAS/MS 221/2008). É o outro lado de SaudeUnidades, que mostra os hospitais que ficam na cidade.
  * Fonte: pipeline/…/internacoes.py (SIH/SUS). Números abaixo de 5 não aparecem sozinhos.
  */
-import { moedaExtenso, nomeDoCadastro } from "../../lib/formato";
+import { deCidade, emCidade, moedaExtenso, nomeDoCadastro } from "../../lib/formato";
 import { internacoesDe } from "../../lib/indicadores";
 import { caminhoCidade, type Cidade } from "../../lib/cidades";
 
@@ -59,9 +59,9 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
     <p class="cc-resp">
       <strong>{nf0.format(x.n)} {x.n === 1 ? "internação" : "internações"}</strong> de moradores pelo SUS em {x.ano}{porMil !== null && <>: {nf0.format(porMil)} a cada mil moradores (no Brasil, {nf0.format(x.brasil.porMil)})</>}.{" "}
       {x.naCidade === 0 ? (
-        <><strong>Todas foram fora da cidade</strong>{maiorFora && <>, a maior parte em {lugar(maiorFora)}</>}.</>
+        <><strong>Todas foram fora da cidade</strong>{maiorFora && <>, a maior parte {emCidade(lugar(maiorFora))}</>}.</>
       ) : forasPct >= 50 ? (
-        <><strong>{pctInt(forasPct)} foram fora da cidade</strong>{maiorFora && <>, sobretudo em {lugar(maiorFora)}</>}.</>
+        <><strong>{pctInt(forasPct)} foram fora da cidade</strong>{maiorFora && <>, sobretudo {emCidade(lugar(maiorFora))}</>}.</>
       ) : forasPct >= 0.5 ? (
         <><strong>{pctInt(naCidadePct)} foram na própria cidade.</strong></>
       ) : (
@@ -82,7 +82,7 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
     )}
     {fora.length > 0 && (
       <>
-        <h4>Fora de {nome}, as cidades mais procuradas</h4>
+        <h4>Fora {deCidade(nome)}, as cidades mais procuradas</h4>
         <ul class="cc-ls">
           {fora.slice(0, 4).map((o) => <li><span>{lugar(o)}</span><strong>{nf0.format(o.n)}</strong></li>)}
         </ul>
@@ -90,9 +90,9 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
     )}
     {rec && (
       <>
-        <h4>Quem vem de fora para se internar em {nome}</h4>
+        <h4>Quem vem de fora para se internar {emCidade(nome)}</h4>
         <p class="cc-mi">
-          Os hospitais de {nome} fizeram <strong>{nf0.format(rec.n)} {rec.n === 1 ? "internação" : "internações"}</strong> pelo SUS em {x.ano}.{" "}
+          Os hospitais {deCidade(nome)} fizeram <strong>{nf0.format(rec.n)} {rec.n === 1 ? "internação" : "internações"}</strong> pelo SUS em {x.ano}.{" "}
           {rec.fora === 0 ? (
             <>Todas foram de moradores da cidade.</>
           ) : rec.fora === null ? (
@@ -131,7 +131,7 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
     </p>
     <p class="menor">
       Toda internação paga pelo SUS gera uma ficha com a cidade onde o paciente mora, o diagnóstico e o hospital. Aqui estão
-      {" "}as fichas dos moradores de {nome} em {x.ano}, em qualquer hospital do país. Quem foi internado por plano de saúde ou
+      {" "}as fichas dos moradores {deCidade(nome)} em {x.ano}, em qualquer hospital do país. Quem foi internado por plano de saúde ou
       {" "}particular não aparece.
     </p>
     {porMil !== null && (
@@ -170,7 +170,7 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
       <h2>Quando um morador fica doente, para onde ele vai?</h2>
       <p class="intro">
         Toda internação paga pelo SUS gera uma ficha com a cidade onde o paciente mora, o diagnóstico e o hospital. Aqui estão
-        {" "}as fichas dos moradores de {nome} em {x.ano}, em qualquer hospital do país. Quem foi internado por plano de saúde ou
+        {" "}as fichas dos moradores {deCidade(nome)} em {x.ano}, em qualquer hospital do país. Quem foi internado por plano de saúde ou
         {" "}particular não aparece.
       </p>
       <h2>Quantos moradores foram internados pelo SUS?</h2>
@@ -196,7 +196,7 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
 
     <section class="int">
       <h2>Do que eles foram internados?</h2>
-      <ol class="barras" aria-label={`Internações dos moradores de ${nome} em ${x.ano}, por causa`}>
+      <ol class="barras" aria-label={`Internações dos moradores ${deCidade(nome)} em ${x.ano}, por causa`}>
         {x.causas.map((c) => (
           <li>
             <span class="rot">{c.nome}</span>
@@ -219,9 +219,9 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
       <h2>Onde eles foram internados?</h2>
       <p>
         {x.naCidade === 0 ? (
-          <><mark><strong>Todas fora da cidade.</strong></mark> Nenhuma das {nf0.format(x.n)} internações foi num hospital de {nome}{maiorFora && <>; a maior parte foi para {lugar(maiorFora)}</>}.</>
+          <><mark><strong>Todas fora da cidade.</strong></mark> Nenhuma das {nf0.format(x.n)} internações foi num hospital {deCidade(nome)}{maiorFora && <>; a maior parte foi para {lugar(maiorFora)}</>}.</>
         ) : forasPct >= 50 ? (
-          <><mark><strong>{pctInt(forasPct)} fora da cidade.</strong></mark> Só {nf0.format(x.naCidade)} das {nf0.format(x.n)} internações foram em hospitais de {nome}. As outras foram para hospitais de outras cidades{maiorFora && <>, sobretudo {lugar(maiorFora)}</>}.</>
+          <><mark><strong>{pctInt(forasPct)} fora da cidade.</strong></mark> Só {nf0.format(x.naCidade)} das {nf0.format(x.n)} internações foram em hospitais {deCidade(nome)}. As outras foram para hospitais de outras cidades{maiorFora && <>, sobretudo {lugar(maiorFora)}</>}.</>
         ) : forasPct >= 0.5 ? (
           <><strong>{pctInt(naCidadePct)} na própria cidade.</strong> {nf0.format(x.n - x.naCidade)} das {nf0.format(x.n)} internações foram em hospitais de outras cidades{maiorFora && <>, sobretudo {lugar(maiorFora)}</>}.</>
         ) : (
@@ -240,7 +240,7 @@ const minuscula = (t: string) => (/^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).
           </div>
         </div>
       )}
-      <div class="tabela" role="table" aria-label={`Cidade do hospital onde os moradores de ${nome} foram internados`}>
+      <div class="tabela" role="table" aria-label={`Cidade do hospital onde os moradores ${deCidade(nome)} foram internados`}>
         <div class="linha cab" role="row">
           <span role="columnheader">Cidade do hospital</span>
           <span role="columnheader" class="d">Internações</span>

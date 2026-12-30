@@ -44,6 +44,7 @@ import { tetoDoMunicipio } from "../../../lib/supersalarios";
 import { anosDe, fichaDe, pacoteDe } from "../../../lib/ficha";
 import { emendasPorAno } from "../../../lib/indicadores";
 import type { Contexto } from "../../../lib/ficha-html";
+import { deCidade, emCidade } from "../../../lib/formato";
 import { ehTema, PERGUNTAS } from "../../../lib/cartoes-indicadores";
 import { docCidades, type Cidade } from "../../../lib/cidades";
 import { DO_ANO } from "../../../lib/detalhe-ano";
@@ -51,7 +52,7 @@ import { DO_ANO } from "../../../lib/detalhe-ano";
 interface Props { c: Cidade; id: string }
 const { c, id } = Astro.props;
 const temDados = c.ano !== null && !!c.total;
-const quem = `a prefeitura de ${c.nome}`, pref = "a prefeitura", onde = `em ${c.nome}`;
+const quem = `a prefeitura ${deCidade(c.nome)}`, pref = "a prefeitura", onde = emCidade(c.nome);
 const rotulo = c.faixa !== undefined ? docCidades!.faixas[c.faixa].replace(/habitantes$/, "moradores") : null;
 const faixa = rotulo && /^(até|mais)\s/i.test(rotulo) ? `com ${rotulo.replace(/^\S+/, (p) => p.toLowerCase())}` : rotulo;
 const comparadas = faixa ? `cidades ${faixa}` : null, parecidas = faixa ? "das cidades parecidas" : null;
@@ -120,8 +121,8 @@ const titulo = P[id];
 {id === "postos" && temDados && <Detalhe id="postos" pergunta={titulo} nome={c.nome}><SaudeUnidades cidade={c} quem={quem} cartao /></Detalhe>}
 {id === "seguranca" && temDados && <Detalhe id="seguranca" pergunta={titulo} nome={c.nome}><SegurancaEstado estado={c} esfera="mun" quem={quem} onde={onde} grupo={faixa ? "das cidades parecidas" : "das cidades"} cartao /></Detalhe>}
 {id === "saneamento" && temDados && <Detalhe id="saneamento" pergunta={titulo} nome={c.nome}><SaneamentoResultado ente={c} esfera="mun" quem={quem} grupo={parecidas} onde={onde} cartao /></Detalhe>}
-{id === "saiu-voltou" && <Detalhe id="saiu-voltou" pergunta={titulo} nome={c.nome}><SaiuVoltou esfera="mun" chave={String(c.ibge)} deOnde={`de ${c.nome}`} onde={onde} cartao /></Detalhe>}
-{id === "ir" && temDados && <Detalhe id="ir" pergunta={titulo} nome={c.nome}><IrMoradores cidade={c} deOnde={`de ${c.nome}`} grupo={faixa ? "das cidades parecidas" : null} cartao /></Detalhe>}
+{id === "saiu-voltou" && <Detalhe id="saiu-voltou" pergunta={titulo} nome={c.nome}><SaiuVoltou esfera="mun" chave={String(c.ibge)} deOnde={deCidade(c.nome)} onde={onde} cartao /></Detalhe>}
+{id === "ir" && temDados && <Detalhe id="ir" pergunta={titulo} nome={c.nome}><IrMoradores cidade={c} deOnde={deCidade(c.nome)} grupo={faixa ? "das cidades parecidas" : null} cartao /></Detalhe>}
 {id === "federal-aqui" && <Detalhe id="federal-aqui" pergunta={titulo} nome={c.nome}><GastoFederalAqui cidade={c} cartao /></Detalhe>}
 {id === "estado-aqui" && <Detalhe id="estado-aqui" pergunta={titulo} nome={c.nome}><GastoEstadualAqui cidade={c} cartao /></Detalhe>}
 {id === "obras-paradas" && <Detalhe id="obras-paradas" pergunta={titulo} nome={c.nome}><ObrasParadasCidade cidade={c} cartao /></Detalhe>}

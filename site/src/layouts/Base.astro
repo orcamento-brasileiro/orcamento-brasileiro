@@ -14,7 +14,7 @@ interface Props {
 }
 const { title, description = "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.", dateline, semContinueNoCelular = false } = Astro.props;
 // Endereço absoluto desta página (canonical e prévia do link) e a imagem da prévia.
-const site = Astro.site ?? new URL("https://orcamentobrasileiro.com.br");
+const site = Astro.site ?? new URL("https://orcamento.com.br");
 const urlPagina = new URL(Astro.url.pathname, site).href;
 const imagemPrevia = new URL("/previa.png", site).href;
 const path = Astro.url.pathname;
@@ -80,6 +80,7 @@ const GRUPOS: { nome: string; itens: ItemMenu[] }[] = [
       { href: "/emendas/explorar", nome: "Explorar", desc: "todas as listas, por quem, onde e para quê" },
       { href: "/emendas/buscar", nome: "Buscar emenda por emenda", desc: "por lugar, parlamentar ou assunto" },
       { href: "/emendas/mapa", nome: "No mapa", desc: "para onde vai e quem manda" },
+      { href: "/emendas/estados", nome: "Dos deputados estaduais", desc: "estado por estado, com o que cada um publica" },
     ] },
   ] },
   { nome: "Políticos e servidores", itens: [

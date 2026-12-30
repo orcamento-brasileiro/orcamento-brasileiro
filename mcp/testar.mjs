@@ -1,6 +1,6 @@
 /**
  * Testa o servidor de ponta a ponta: sobe o `wrangler dev`, conecta um cliente MCP de verdade e confere as respostas,
- * inclusive contra os números que estão no ar em orcamentobrasileiro.com.br. Uso: npm run testar
+ * inclusive contra os números que estão no ar em orcamento.com.br. Uso: npm run testar
  */
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
@@ -78,8 +78,8 @@ try {
   for (const t of ["Brasil", "governo federal", "União"]) confere(`"${t}" diz que o federal está no site`, (await chamar("ver_lugar", { lugar: t })).texto.includes("publica, sim, o orçamento do governo federal"));
   // O site devolve a página inicial quando o endereço não existe: a página certa tem um título só dela.
   const titulo = (html) => html.match(/<title>([^<]*)/)?.[1];
-  const inicial = titulo(await lerPagina("https://orcamentobrasileiro.com.br/").catch(() => ""));
-  const links = [...new Set(cliente.getInstructions().match(/https:\/\/orcamentobrasileiro\.com\.br\/[\w\/-]+/g))];
+  const inicial = titulo(await lerPagina("https://orcamento.com.br/").catch(() => ""));
+  const links = [...new Set(cliente.getInstructions().match(/https:\/\/orcamento\.com\.br\/[\w\/-]+/g))];
   await Promise.all(links.map(async (u) => { const t = titulo(await lerPagina(u).catch(() => "")); confere(`o link do federal existe: ${u}`, !!inicial && !!t && t !== inicial, String(t)); }));
   confere("Brasil Novo/PA continua achável", (await chamar("ver_lugar", { lugar: "Brasil Novo/PA" })).d?.uf === "PA");
   const mar = (await chamar("ver_lugar", { lugar: "Maricá/RJ", assuntos: ["educacao"] })).d;

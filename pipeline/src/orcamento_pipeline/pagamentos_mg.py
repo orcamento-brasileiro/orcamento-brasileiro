@@ -141,12 +141,14 @@ def limpar_nome(nome: str) -> str:
 
 def linha(seq: str, e: list) -> pq.Linha:
     orgao, numero, natureza, doc_bruto, nome, empenhado, pago, fontes = e
+    mei = bool(pb.MEI.search(nome or ""))
     nome = limpar_nome(nome)
     m = NATUREZA.match(natureza or "")
     grupo, modalidade, elemento = (m.group(2), m.group(3), m.group(4)) if m else ("", "", "")
     doc = re.sub(r"\D", "", doc_bruto or "")
     if len(doc) == 14 and pb.cnpj_valido(doc):
-        pessoa_fisica = False
+        # Microempreendedor com o CPF no nome (o nome do MEI é o da pessoa): conta como pessoa física.
+        pessoa_fisica = mei
     elif len(doc) in (6, 11):
         # CPF (o TCE-MG publica só 6 dígitos): só serve, na memória, para contar pessoas.
         pessoa_fisica, doc = True, f"PF {doc} {nome}"

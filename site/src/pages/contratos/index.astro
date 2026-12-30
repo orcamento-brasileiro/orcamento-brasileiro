@@ -534,6 +534,14 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
   .barras i { display: block; height: 12px; background: var(--verde); }
   .barras strong { text-align: right; }
 
+  @media (max-width: 760px) {
+    /* Os botões enchem a linha, alinhados nas duas pontas: em fila solta, o último caía sozinho na linha de baixo. */
+    .agrupar { display: grid; grid-template-columns: repeat(3, auto); }
+    .agrupar > span, .agrupar .link { grid-column: 1 / -1; }
+    .agrupar .espaco { display: none; }
+    .agrupar button { min-height: 44px; padding: 4px; font-size: 14px; line-height: 1.2; text-align: center; }
+    .agrupar .link { text-align: left; }
+  }
   @media (max-width: 900px) {
     .topo h1 { font-size: 40px; }
     .duas { grid-template-columns: minmax(0, 1fr); gap: 28px; }

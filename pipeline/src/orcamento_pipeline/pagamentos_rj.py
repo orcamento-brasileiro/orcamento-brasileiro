@@ -61,6 +61,7 @@ from . import pagamentos_cnpj as cnpj
 from . import pagamentos_qlik as qlik
 from . import pagamentos_saida
 from . import pagamentos_sp as sp
+from .cpf import conferir_json
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 URL_TCE = "https://dados.tcerj.tc.br/api/v1/empenho_municipio?ano={ano}&municipio={nome}&jsonfull=true"
@@ -254,11 +255,7 @@ def resumir_rio(arq, ano: int) -> tuple[dict, dict]:
 
 def conferir_cpf(mun: dict) -> None:
     """Nenhum número de 11 dígitos nem nome de pessoa nas listas que vão para o site."""
-    for resumo in mun.values():
-        for lista in ("credores", "deEmenda", "semLicitacao"):
-            for credor in resumo.get(lista, []):
-                if pagamentos_saida.CPF_NO_NOME.search(credor[0]) or not pb.cnpj_valido(credor[1]):
-                    raise SystemExit(f"RJ: credor que parece pessoa física em {lista} ({credor[0][:20]}…); nada foi gravado")
+    pagamentos_saida.conferir_credores("RJ", mun)
 
 
 def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -> None:
@@ -316,6 +313,7 @@ def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -
             mun = {**antigo["mun"], **mun}
     doc = {"fonte": FONTE, "ano": ano, "uf": "RJ", "tipos": pb.TIPOS, "entra": ENTRA, "fontes": sp.FONTES,
            "modalidades": sp.MODALIDADES, "mun": dict(sorted(mun.items()))}
+    conferir_json(doc, referencia.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

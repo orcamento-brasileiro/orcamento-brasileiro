@@ -30,7 +30,7 @@ const fatos: string[] = [];
 if (q) {
   if (q.parcial) fatos.push("A folha do portal parece incompleta: soma muito menos que o gasto com pessoal que a prefeitura declarou, ou veio com o valor zerado. Por isso não dizemos aqui quanto ela soma.");
   else if (q.folha !== null) fatos.push(`A folha do portal, vezes 13, soma R$\u00a0${Math.round(q.folha * 100)} de cada R$\u00a0100 que a prefeitura declarou gastar com pessoal em ${ano}. O gasto declarado soma também a Câmara, as autarquias e a contribuição da prefeitura à previdência, que a folha do portal não traz: por isso a folha completa dá menos que R$\u00a0100.`);
-  if (q.vinculos[2] > 0) fatos.push(`Dos ${nf.format(q.vinculos[1])} em cargo de comissão, ${nf.format(q.vinculos[2])} são concursados.`);
+  if (q.vinculos[2] > 0) fatos.push(`Dos ${nf.format(q.vinculos[1])} em cargo de comissão, ${nf.format(q.vinculos[2])} ${q.vinculos[2] === 1 ? "é concursado" : "são concursados"}.`);
   if (q.acima_prefeito === 0) fatos.push("Ninguém ganhou mais que o prefeito no mês.");
   else if (q.acima_prefeito) fatos.push(`${nf.format(q.acima_prefeito)} ${q.acima_prefeito === 1 ? "pessoa ganhou" : "pessoas ganharam"} mais que o prefeito no mês. O valor bruto soma férias e outras verbas que não contam para o teto.`);
   if (q.admitidos !== null) fatos.push(`${q.admitidos} de cada 100 entraram nos últimos 12 meses.`);

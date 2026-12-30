@@ -72,7 +72,7 @@ export interface AvisoMinimo {
  * O percentual como declarado. Há quem declare fração (0,28 em vez de 28%: Amapá, Anápolis, Japeri):
  * acima de zero e abaixo de 1 é lido como fração. Zero ou mais de 100% é erro de preenchimento: fica de fora.
  */
-function percentual(v: number | null | undefined): number | null {
+export function percentual(v: number | null | undefined): number | null {
   if (v === null || v === undefined || !(v > 0)) return null;
   const p = v < 1 ? v * 100 : v;
   return p > 100 ? null : p;

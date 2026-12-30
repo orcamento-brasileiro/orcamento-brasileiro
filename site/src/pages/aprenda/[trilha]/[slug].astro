@@ -104,15 +104,10 @@ const larga = d.larga;
 </Base>
 
 <script>
+  import { marcarLida } from "../../../lib/licoes-lidas";
   // marca a lição como lida (usado no índice para ✓ e "continue aqui")
   const artigo = document.querySelector<HTMLElement>("[data-licao]");
-  if (artigo) {
-    try {
-      const lidas = new Set<string>(JSON.parse(localStorage.getItem("aprenda:lidas") ?? "[]"));
-      lidas.add(artigo.dataset.licao!);
-      localStorage.setItem("aprenda:lidas", JSON.stringify([...lidas]));
-    } catch { /* sem armazenamento: tudo bem */ }
-  }
+  if (artigo) marcarLida(artigo.dataset.licao!);
   // destaca a seção que está na tela
   const links = document.querySelectorAll<HTMLAnchorElement>("[data-secao]");
   if (links.length) {

@@ -28,7 +28,7 @@ npm run testar    # confere tudo, inclusive contra o site no ar
 
 ## Publicar
 
-O fim de `.github/workflows/publicar.yml` faz isso sozinho na `main`; num pull request, só gera e testa. Precisa do secret `CF_WORKERS_TOKEN`: um token da Cloudflare criado pelo modelo "Edit Cloudflare Workers", limitado a esta conta e a orcamentobrasileiro.com.br.
+O fim de `.github/workflows/publicar.yml` faz isso sozinho na `main`; num pull request, só gera e testa. Precisa do secret `CF_WORKERS_TOKEN`: um token da Cloudflare criado pelo modelo "Edit Cloudflare Workers", limitado a esta conta e a orcamento.com.br.
 
 À mão, com os dados novos em `site/public/data`:
 

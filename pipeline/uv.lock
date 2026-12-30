@@ -522,6 +522,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },
+    { name = "cryptography" },
     { name = "datasus-dbc" },
     { name = "dbfread" },
     { name = "duckdb" },
@@ -543,6 +544,7 @@ lai = [
 [package.metadata]
 requires-dist = [
     { name = "certifi", specifier = ">=2026.10.23" },
+    { name = "cryptography", specifier = ">=46" },
     { name = "datasus-dbc", specifier = ">=0.1.3" },
     { name = "dbfread", specifier = ">=2.0.7" },
     { name = "duckdb", specifier = ">=1.1" },

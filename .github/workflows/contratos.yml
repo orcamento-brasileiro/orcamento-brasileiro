@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p site/public/data/cidades
           for f in municipios estados; do
-            curl -fsSL --retry 3 -o "site/public/data/cidades/$f.json" "https://orcamentobrasileiro.com.br/data/cidades/$f.json"
+            curl -fsSL --retry 3 -o "site/public/data/cidades/$f.json" "https://orcamento.com.br/data/cidades/$f.json"
           done
 
       # Os dias do ano (de 1º de janeiro a 31 de março do ano seguinte) que o bucket já tem.
@@ -135,7 +135,7 @@ jobs:
         run: |
           mkdir -p site/public/data/cidades site/public/data/mapa data/raw
           for f in cidades/municipios cidades/estados mapa/nomes; do
-            curl -fsSL --retry 3 -o "site/public/data/$f.json" "https://orcamentobrasileiro.com.br/data/$f.json"
+            curl -fsSL --retry 3 -o "site/public/data/$f.json" "https://orcamento.com.br/data/$f.json"
           done
           curl -fsSL --retry 3 "$ESPELHO/indice.txt" \
             | grep -E "/brutos/pncp/contratos-todos/(${ANO}[0-9]{4}|$((ANO + 1))0[1-3][0-9]{2})\.json\.gz$" > "$RUNNER_TEMP/dias.txt" || true

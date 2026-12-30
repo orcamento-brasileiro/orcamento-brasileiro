@@ -16,7 +16,7 @@ import { saiuVoltou } from "../../site/src/lib/saiu-voltou";
 import { INDICADORES, indicador, type IdIndicador } from "../src/indicadores";
 import { normal, pagina, type Linha } from "../src/lugares";
 
-const SITE = "https://orcamentobrasileiro.com.br";
+const SITE = "https://orcamento.com.br";
 
 const arqAreas = import.meta.glob<Record<Esfera, Record<string, Record<string, number>>>>("../../site/public/data/mapa/areas/*.json", { eager: true, import: "default" });
 const areasAno = new Map(Object.entries(arqAreas).map(([k, v]) => [Number(k.match(/(\d{4})\.json$/)![1]), v]));

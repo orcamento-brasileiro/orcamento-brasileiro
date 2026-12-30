@@ -26,14 +26,14 @@ const NOMES_ASSUNTOS = Object.keys(ASSUNTOS) as [Assunto, ...Assunto[]];
 
 /** O site tem o orçamento federal; só esta conexão não tem. Sem dizer isso primeiro, a IA conclui que o projeto não publica esses dados. */
 const FEDERAL = `O Orçamento Brasileiro publica, sim, o orçamento do governo federal, mas no site, não nesta conexão, que só traz prefeituras, governos estaduais e o Distrito Federal. Se perguntarem do governo federal ou do Brasil inteiro, não diga que o Orçamento Brasileiro não tem esses dados: diga que eles estão no site e dê o link da página certa:
-- gasto de cada ministério: https://orcamentobrasileiro.com.br/orgaos/ (Ministério da Saúde: https://orcamentobrasileiro.com.br/orgaos/36000/)
-- se as contas fecham: https://orcamentobrasileiro.com.br/contas/
-- dívida: https://orcamentobrasileiro.com.br/divida/
-- impostos: https://orcamentobrasileiro.com.br/impostos/
-- outros assuntos: https://orcamentobrasileiro.com.br/
+- gasto de cada ministério: https://orcamento.com.br/orgaos/ (Ministério da Saúde: https://orcamento.com.br/orgaos/36000/)
+- se as contas fecham: https://orcamento.com.br/contas/
+- dívida: https://orcamento.com.br/divida/
+- impostos: https://orcamento.com.br/impostos/
+- outros assuntos: https://orcamento.com.br/
 Não estime nem some estados ou cidades para chegar a um total do país.`;
 
-const INSTRUCOES = `Dados públicos do Orçamento Brasileiro (orcamentobrasileiro.com.br), projeto independente, sem vínculo com o governo: receita, gasto, dívida e resultados das 5.569 prefeituras, dos 26 estados e do Distrito Federal.
+const INSTRUCOES = `Dados públicos do Orçamento Brasileiro (orcamento.com.br), projeto independente, sem vínculo com o governo: receita, gasto, dívida e resultados das 5.569 prefeituras, dos 26 estados e do Distrito Federal.
 
 ${FEDERAL}
 
@@ -64,7 +64,7 @@ const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint:
 const meio = (v: number[]) => (v.length ? (v.length % 2 ? v[v.length >> 1] : (v[(v.length >> 1) - 1] + v[v.length >> 1]) / 2) : null);
 
 export function criarServidor(ler: Ler): McpServer {
-  const s = new McpServer({ name: "orcamento-brasileiro", title: "Orçamento Brasileiro", version: "0.1.0", websiteUrl: "https://orcamentobrasileiro.com.br" }, { instructions: INSTRUCOES });
+  const s = new McpServer({ name: "orcamento-brasileiro", title: "Orçamento Brasileiro", version: "0.1.0", websiteUrl: "https://orcamento.com.br" }, { instructions: INSTRUCOES });
 
   const lista = async () => (await ler<Linha[]>("lugares.json"))!;
   /** O lugar, ou a mensagem que explica à IA por que não deu e o que tentar. */
@@ -95,7 +95,7 @@ export function criarServidor(ler: Ler): McpServer {
 
   s.registerTool("ver_lugar", {
     title: "Ver as contas e os resultados de um lugar",
-    description: "Números de uma cidade (prefeitura) ou de um estado (governo estadual). Sem \"assuntos\", devolve um resumo: gasto por área, receita e indicadores. Com \"assuntos\", o detalhe de cada um: gasto (áreas e subáreas), receita_e_caixa (inclui o ano em andamento), divida_e_pessoal (com os limites da lei), educacao (Ideb, gasto por aluno), saude (mortalidade infantil, internações), seguranca (homicídios), agua_e_esgoto, emendas (parlamentares), uniao (imposto federal que sai e dinheiro que volta), historico (gasto por área desde 2013, também corrigido pela inflação). O orçamento do governo federal não vem por aqui, mas está no site do Orçamento Brasileiro: https://orcamentobrasileiro.com.br/orgaos/",
+    description: "Números de uma cidade (prefeitura) ou de um estado (governo estadual). Sem \"assuntos\", devolve um resumo: gasto por área, receita e indicadores. Com \"assuntos\", o detalhe de cada um: gasto (áreas e subáreas), receita_e_caixa (inclui o ano em andamento), divida_e_pessoal (com os limites da lei), educacao (Ideb, gasto por aluno), saude (mortalidade infantil, internações), seguranca (homicídios), agua_e_esgoto, emendas (parlamentares), uniao (imposto federal que sai e dinheiro que volta), historico (gasto por área desde 2013, também corrigido pela inflação). O orçamento do governo federal não vem por aqui, mas está no site do Orçamento Brasileiro: https://orcamento.com.br/orgaos/",
     inputSchema: z.object({
       lugar: z.string().min(1).max(100).describe("\"Joinville/SC\", \"SC\" ou \"estado de Santa Catarina\" para o governo do estado, ou o código do IBGE"),
       assuntos: z.array(z.enum(NOMES_ASSUNTOS)).max(NOMES_ASSUNTOS.length).optional(),

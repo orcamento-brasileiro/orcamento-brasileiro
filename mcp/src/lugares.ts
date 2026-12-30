@@ -9,7 +9,7 @@ export const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/g
 export const rotulo = (l: Linha) => (l[3] === "estado" ? `${l[1]} (${l[0] === 53 ? "DF" : "estado"})` : `${l[1]}/${l[2]}`);
 
 /** A página do lugar no site. */
-export const pagina = (l: Linha) => `https://orcamentobrasileiro.com.br/${l[3] === "estado" ? `estados/${l[2].toLowerCase()}` : `cidades/${l[2].toLowerCase()}/${l[6].replaceAll(" ", "-")}`}`;
+export const pagina = (l: Linha) => `https://orcamento.com.br/${l[3] === "estado" ? `estados/${l[2].toLowerCase()}` : `cidades/${l[2].toLowerCase()}/${l[6].replaceAll(" ", "-")}`}`;
 
 /** "Brasil", "União", "governo federal": não é um lugar daqui, e "Brasil Novo/PA" não é o que a pessoa quer. */
 export const ehBrasil = (texto: string) => /^(o )?(brasil|uniao|pais|governo federal|governo do brasil|governo central)$/.test(normal(texto));

@@ -464,7 +464,7 @@ def main() -> None:
         print(versao_do_mapa())
         return
     if not NOMES_SITE.exists():
-        raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamentobrasileiro.com.br/data/mapa/nomes.json")
+        raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamento.com.br/data/mapa/nomes.json")
     for conferir in (conferir_parquet, contatos.conferir_parquet):
         conferir(PAGAMENTOS, TEXTOS)   # o mapa repete os nomes e os objetos deles
     resumo = gerar(args.sem_fotos)

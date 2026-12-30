@@ -160,7 +160,7 @@ export async function resumoDe(c: Cidade, esfera: Esfera): Promise<Resumo> {
 
   return {
     alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo,
-    url: `https://orcamentobrasileiro.com.br${mun ? caminhoCidade(c) : caminhoEstado(c.uf)}`,
+    url: `https://orcamento.com.br${mun ? caminhoCidade(c) : caminhoEstado(c.uf)}`,
     secoes, retrato,
   };
 }

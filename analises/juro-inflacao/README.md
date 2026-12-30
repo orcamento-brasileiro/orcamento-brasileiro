@@ -1,6 +1,6 @@
 # O juro alto segura a inflação?
 
-05/12/2026. Página: https://orcamentobrasileiro.com.br/analises/juro-inflacao
+05/12/2026. Página: https://orcamento.com.br/analises/juro-inflacao
 
 Todos os números da página saem de `uv run analise-juro-inflacao` e estão em [resultados.json](resultados.json).
 A página não refaz conta nenhuma.

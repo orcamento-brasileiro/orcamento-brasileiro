@@ -12,7 +12,7 @@ interface Props {
 }
 const { title, description = "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.", dateline } = Astro.props;
 // Endereço absoluto desta página (canonical e prévia do link) e a imagem da prévia.
-const site = Astro.site ?? new URL("https://orcamentobrasileiro.com.br");
+const site = Astro.site ?? new URL("https://orcamento.com.br");
 const urlPagina = new URL(Astro.url.pathname, site).href;
 const imagemPrevia = new URL("/previa.png", site).href;
 const path = Astro.url.pathname;

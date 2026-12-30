@@ -395,7 +395,7 @@ def main() -> None:
             print(f"saída: {SAIDA_RESUMO.relative_to(c.RAIZ)} (cópia da referência)")
         return
     if not NOMES_SITE.exists():
-        raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamentobrasileiro.com.br/data/mapa/nomes.json")
+        raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamento.com.br/data/mapa/nomes.json")
     resumo = gerar(args.sem_fotos)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)

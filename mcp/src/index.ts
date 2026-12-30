@@ -39,7 +39,7 @@ export default {
       for (const [k, v] of Object.entries(CORS)) saida.headers.set(k, v);
       return saida;
     }
-    if (pathname === "/") return new Response("MCP do Orçamento Brasileiro. Conecte sua IA em /mcp. O site: https://orcamentobrasileiro.com.br\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (pathname === "/") return new Response("MCP do Orçamento Brasileiro. Conecte sua IA em /mcp. O site: https://orcamento.com.br\n", { headers: { "content-type": "text/plain; charset=utf-8" } });
     return new Response("Não existe.\n", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 };

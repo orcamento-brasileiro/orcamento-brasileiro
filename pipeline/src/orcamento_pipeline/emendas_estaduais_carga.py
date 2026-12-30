@@ -309,7 +309,7 @@ def motivo_para_segurar(uf: str, velho: dict, novo: dict) -> str | None:
 
 
 def so_estados(doc: dict, ufs: set[str]) -> dict:
-    dep = {e["chave"]: e["uf"] for e in ee.eleitos()}
+    dep = ee.uf_dos_deputados()
     return {**doc, "estados": {u: e for u, e in doc["estados"].items() if u in ufs}, "uf": {u: a for u, a in doc["uf"].items() if u in ufs},
             "mun": {k: a for k, a in doc["mun"].items() if ee.uf_do_mun(k) in ufs},
             "deputados": {k: a for k, a in doc["deputados"].items() if dep.get(k) in ufs}}

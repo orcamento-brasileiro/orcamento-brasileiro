@@ -231,6 +231,18 @@ class Conferir(ComEleitos):
         self.assertIn("ES (2)", corpo)
         self.assertEqual([a.name for a in self.linhas.iterdir()], ["ES.json"])      # o detalhe, só do estado que passou
 
+    def test_quem_foi_para_o_congresso_nao_se_perde(self):
+        """O deputado estadual que hoje é deputado federal tem outra chave, e a conferência não pode descartá-lo."""
+        def com(d, valor):
+            d["deputados"]["camara-1"] = {"2023": {"v": valor}}
+            return d
+        with mock.patch.object(ee, "FOI_ESTADUAL", {"camara-1": ("ES", "Fulano")}):
+            velho, lido = (com(doc(g, ES={2023: (100, 50, 5)}), v) for g, v in (("2026-12-24", 7), ("2027-01-10", 8)))
+            self.rodar(velho, lido, ["ES"])
+            self.assertEqual(json.loads(self.ref.read_text())["deputados"]["camara-1"], {"2023": {"v": 8}})
+            self.rodar(velho, com(doc("2027-01-10", ES={2023: (100, 5, 5)}), 8), ["ES"])      # o estado foi segurado: fica o de antes
+            self.assertEqual(json.loads(self.ref.read_text())["deputados"]["camara-1"], {"2023": {"v": 7}})
+
     def test_para_sem_gravar(self):
         velho, lido = doc(ES={2025: (100, 50, 1)}), doc("2027-01-10", ES={2025: (100, 60, 1)})
         for nome, args, erro in (("velha", {"agora": dt.datetime(2027, 1, 20)}, "não rodou"), ("cpf", {"original": f"x;{CPF}"}, "1 CPF"),

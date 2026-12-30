@@ -12,6 +12,8 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
+import openpyxl
+
 from orcamento_pipeline import emendas_estaduais as ee
 from orcamento_pipeline import emendas_estaduais_carga as carga
 from orcamento_pipeline.emendas_uf import go
@@ -70,8 +72,60 @@ class SemCpf(unittest.TestCase):
             with zipfile.ZipFile(b, "w") as z:
                 z.writestr("xl/sharedStrings.xml", f"<sst><si><t>{t}</t></si></sst>")
             return b.getvalue()
-        self.assertEqual(carga.limpar(xlsx(CPF_PONTOS), "RR"), (None, 1))
-        self.assertEqual(carga.limpar(xlsx("nada"), "RR")[1], 0)
+        self.assertEqual(carga.limpar(xlsx(CPF_PONTOS), "GO"), (None, 1))
+        self.assertEqual(carga.limpar(xlsx("nada"), "GO")[1], 0)
+
+    def test_conta_bancaria_na_planilha_com_lista_de_textos(self):
+        """O formato do arquivo de Roraima: a célula guarda a posição do texto em sharedStrings.xml."""
+        def xlsx(*textos):
+            b = io.BytesIO()
+            with zipfile.ZipFile(b, "w") as z:
+                z.writestr("xl/sharedStrings.xml", "<sst>" + "".join(f"<si><t>{t}</t></si>" for t in textos) + "</sst>")
+                z.writestr("xl/worksheets/sheet1.xml", '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" s="4" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row>'
+                           '<row r="2"><c r="A2" t="s"><v>3</v></c><c r="B2" s="4" t="s"><v>4</v></c><c r="C2" s="5"/></row>'
+                           '<row r="3"><c r="A3" s="7"><v>5678</v></c><c r="B3" s="4" t="s"><v>5</v></c><c r="C3"><v>10</v></c></row>')
+            return b.getvalue()
+        limpo, n = carga.limpar(xlsx("AGÊNCIA", "CONTA CORRENTE", "VALOR", "1234-5", "98765-X", "-"), "RR")
+        with zipfile.ZipFile(io.BytesIO(limpo)) as z:
+            textos, aba = z.read("xl/sharedStrings.xml").decode(), z.read("xl/worksheets/sheet1.xml").decode()
+        self.assertEqual(textos, "<sst><si><t>AGÊNCIA</t></si><si><t>CONTA CORRENTE</t></si><si><t>VALOR</t></si><si><t></t></si><si><t></t></si><si><t>-</t></si></sst>")
+        self.assertIn('<row r="2"><c r="A2"/><c r="B2" s="4"/><c r="C2" s="5"/></row><row r="3"><c r="A3" s="7"/><c r="B3" s="4"/><c r="C3"><v>10</v></c></row>', aba)
+        self.assertEqual((carga.limpar(limpo, "RR"), n), ((limpo, 0), 0))
+
+    def test_conta_bancaria_na_planilha_de_roraima(self):
+        b = io.BytesIO()
+        wb = openpyxl.Workbook()
+        outra = wb.active
+        outra.append(["EMENDA", "OBJETO"])
+        outra.append(["2025.001", "Convênio 7, Conta Corrente: 4321-0, Agência: : 1234-5 para a obra; Agência de Defesa"])
+        aba = wb.create_sheet()
+        aba.append([None, None, None, None])
+        aba.append(["EMENDA", "AGÊNCIA", "CONTA CORRENTE", "VALOR"])
+        aba.append(["2025.001", "1234-5", "98765-X", 10])
+        aba.append(["2025.002", 1234, None, 20])
+        wb.save(b)
+        limpo, n = carga.limpar(b.getvalue(), "RR")
+        self.assertEqual(n, 0)
+        with zipfile.ZipFile(io.BytesIO(limpo)) as z:
+            dentro = "".join(z.read(i).decode() for i in z.namelist())
+        for numero in ("1234", "98765", "4321"):
+            self.assertNotIn(numero, dentro)
+        lido = openpyxl.load_workbook(io.BytesIO(limpo))
+        self.assertEqual([[c or None for c in ln] for ln in lido.worksheets[1].iter_rows(min_row=2, values_only=True)],
+                         [["EMENDA", "AGÊNCIA", "CONTA CORRENTE", "VALOR"], ["2025.001", None, None, 10], ["2025.002", None, None, 20]])
+        self.assertEqual(lido.worksheets[0]["B2"].value, "Convênio 7, Conta Corrente: [conta], Agência: : [conta] para a obra; Agência de Defesa")
+        self.assertEqual(carga.limpar(limpo, "RR"), (limpo, 0))
+        aba["B2"] = "AG."      # a coluna mudou de nome: para, e o arquivo fica de fora
+        b = io.BytesIO()
+        wb.save(b)
+        with self.assertRaises(ValueError):
+            carga.limpar(b.getvalue(), "RR")
+
+    def test_contato_no_meio_do_texto(self):
+        csv = "obra;contato fulano.x@gmail.com ou (67) 99999-1234;(67) 3333 4444;R$ 10\n".encode()
+        self.assertEqual(carga.limpar(csv, "PI"), ("obra;contato [e-mail] ou [telefone];[telefone];R$ 10\n".encode(), 0))
+        limpo, n = carga.limpar(json.dumps({"obs": "linha\nana@uol.com.br", "v": 1.5}).encode(), "PB")
+        self.assertEqual((json.loads(limpo), n), ({"obs": "linha\n[e-mail]", "v": 1.5}, 0))
 
 
 def doc(gerado="2026-10-10", **ufs) -> dict:

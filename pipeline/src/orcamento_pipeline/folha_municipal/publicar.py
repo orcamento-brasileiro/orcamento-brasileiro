@@ -29,7 +29,7 @@ from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_
 BUCKET = "orcamento-brasileiro-dados"
 PREFIXO = "folha-municipal"
 URL = f"https://dados.orcamentobrasileiro.com.br/file/{BUCKET}/{PREFIXO}"
-LEIAME = """# Folha dos políticos municipais (orcamentobrasileiro.com.br)
+LEIAME = """# Folha dos políticos municipais (orcamento.com.br)
 
 Quanto ganham, mês a mês, prefeitos, vices e vereadores, lido no portal de transparência de cada prefeitura e Câmara.
 Código: pipeline/src/orcamento_pipeline/folha_municipal/ no repositório orcamento-brasileiro/orcamento-brasileiro.

@@ -34,7 +34,7 @@ from .fichas_emendas import slug
 REFERENCIA = c.RAIZ / "pipeline" / "referencia"
 PUBLICO = c.RAIZ / "data" / "publico"
 SAIDA = PUBLICO / "aplicativo" / "v1"
-SITE = "https://orcamentobrasileiro.com.br"
+SITE = "https://orcamento.com.br"
 MESES = 6       # quantos meses com pagamento a tela mostra
 LINHAS = 10     # as maiores de cada mês; o resto vira "e mais N"
 BRASILIA = "5300108"

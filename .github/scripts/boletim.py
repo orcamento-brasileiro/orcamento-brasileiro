@@ -2,7 +2,7 @@
 """O e-mail mensal de quem segue uma cidade ou um estado (só biblioteca padrão).
 
 Para cada pessoa que confirmou, lê o resumo de cada lugar que ela segue
-(https://orcamentobrasileiro.com.br/seguir/resumo/<alvo>.json, gerado por site/src/lib/resumo.ts),
+(https://orcamento.com.br/seguir/resumo/<alvo>.json, gerado por site/src/lib/resumo.ts),
 compara a chave de cada seção com a do último e-mail mandado (coluna `enviado` no D1) e só manda
 e-mail se alguma seção mudou. Um e-mail por pessoa, com um bloco por lugar.
 
@@ -14,7 +14,7 @@ Modos:
 
 Variáveis: CF_ACCOUNT_ID, CF_D1_TOKEN (permissão D1 Edit), D1_SEGUIR_ID, SMTP_SENHA,
 SMTP_USUARIO (padrão: o remetente), SMTP_HOST (mail.inout.email), SMTP_PORTA (465),
-BOLETIM_DE (boletim@orcamentobrasileiro.com.br), SITE (https://orcamentobrasileiro.com.br).
+BOLETIM_DE (boletim@orcamentobrasileiro.com.br), SITE (https://orcamento.com.br).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ import urllib.request
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
-SITE = os.environ.get("SITE", "https://orcamentobrasileiro.com.br").rstrip("/")
+SITE = os.environ.get("SITE", "https://orcamento.com.br").rstrip("/")
 DE = os.environ.get("BOLETIM_DE", "boletim@orcamentobrasileiro.com.br")
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
          "setembro", "outubro", "novembro", "dezembro"]

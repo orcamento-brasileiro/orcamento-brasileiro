@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://orcamentobrasileiro.com.br">
+  <a href="https://orcamento.com.br">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/marca/logo-escuro.svg">
       <img src="site/public/logo.svg" alt="Orçamento Brasileiro" width="480">
@@ -9,7 +9,7 @@
 
 De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país: impostos, repasses, gastos, dívidas e o que eles produzem.
 
-**Site:** [orcamentobrasileiro.com.br](https://orcamentobrasileiro.com.br) · **Dados abertos:** [orcamentobrasileiro.com.br/dados](https://orcamentobrasileiro.com.br/dados)
+**Site:** [orcamento.com.br](https://orcamento.com.br) · **Dados abertos:** [orcamento.com.br/dados](https://orcamento.com.br/dados)
 
 Projeto independente, sem vínculo com o governo.
 

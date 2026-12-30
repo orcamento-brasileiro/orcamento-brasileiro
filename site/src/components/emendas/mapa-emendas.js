@@ -1416,7 +1416,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
       "xl/workbook.xml": `${X}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets><sheet name="Emendas" sheetId="1" r:id="rId1"/></sheets></workbook>`,
       "xl/_rels/workbook.xml.rels": `${X}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
       "xl/styles.xml": `${X}<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-      "xl/worksheets/sheet1.xml": `${X}<worksheet xmlns="${NS}/spreadsheetml/2006/main"><cols>${larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${lin([titulo], 1)}${lin([`${nota} orcamentobrasileiro.com.br`])}${lin([])}${lin(cab, 1)}${linhas.map((l) => lin(l)).join("")}</sheetData></worksheet>`,
+      "xl/worksheets/sheet1.xml": `${X}<worksheet xmlns="${NS}/spreadsheetml/2006/main"><cols>${larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${lin([titulo], 1)}${lin([`${nota} orcamento.com.br`])}${lin([])}${lin(cab, 1)}${linhas.map((l) => lin(l)).join("")}</sheetData></worksheet>`,
     };
     const cod = new TextEncoder(), partes = [], indice = []; let pos = 0;
     for (const [caminhoZip, texto] of Object.entries(arquivos)) {
@@ -1452,7 +1452,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
       table { width: 100%; border-collapse: collapse; } th { text-align: left; border-bottom: 1px solid #191919; }
       th, td { padding: 5px 8px 5px 0; vertical-align: top; } td { border-bottom: 1px solid #ddd6c6; } tr { break-inside: avoid; }
       .n { text-align: right; white-space: nowrap; } @page { margin: 14mm; } @media print { body { margin: 0; } }</style></head><body>
-      <h1>${escapar(titulo)}</h1><p>${linhas.length.toLocaleString("pt-BR")} linhas, R$ ${Math.round(soma).toLocaleString("pt-BR")}. ${escapar(nota)} orcamentobrasileiro.com.br</p>
+      <h1>${escapar(titulo)}</h1><p>${linhas.length.toLocaleString("pt-BR")} linhas, R$ ${Math.round(soma).toLocaleString("pt-BR")}. ${escapar(nota)} orcamento.com.br</p>
       <table><thead><tr>${cols.map((j) => `<th${numeros.includes(j) ? ' class="n"' : ""}>${escapar(cab[j])}</th>`).join("")}</tr></thead><tbody>
       ${linhas.map((l) => `<tr>${cols.map((j) => `<td${numeros.includes(j) ? ' class="n"' : ""}>${escapar(numeros.includes(j) ? Math.round(l[j]).toLocaleString("pt-BR") : l[j] ?? "")}</td>`).join("")}</tr>`).join("")}
       </tbody></table></body></html>`);

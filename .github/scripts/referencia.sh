@@ -17,7 +17,7 @@
 # A versão "no ar" é lida do próprio site, e não do espelho: o espelho só reenvia arquivo que mudou de tamanho,
 # e a marca tem sempre o mesmo tamanho.
 
-SITE_NO_AR="${SITE_NO_AR:-https://orcamentobrasileiro.com.br}"
+SITE_NO_AR="${SITE_NO_AR:-https://orcamento.com.br}"
 
 # marca_de <cópia>: a identificação da cópia de referência como está no commit (e não no disco: um programa que
 # deu certo pode ter regravado a cópia durante a publicação).

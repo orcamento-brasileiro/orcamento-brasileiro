@@ -33,7 +33,7 @@ rm -rf data/raw/emendas-estaduais data/emendas-estaduais   # todos os portais s�
 
 # Os nomes das cidades, como o site usa (o arquivo é gerado na publicação e não fica no repositório).
 mkdir -p site/public/data/mapa
-curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json https://orcamentobrasileiro.com.br/data/mapa/nomes.json
+curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json https://orcamento.com.br/data/mapa/nomes.json
 
 # O comando sai com erro se algum estado falhou, mas grava o resumo: os que falharam ficam para a segunda tentativa.
 uv run -q --project pipeline emendas-estaduais --resumo "$LEITURA" || true

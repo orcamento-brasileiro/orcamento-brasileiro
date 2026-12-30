@@ -51,6 +51,7 @@ import duckdb
 from PIL import Image
 
 from . import cidades as c
+from . import contatos
 from .cpf import conferir_parquet
 from .fichas_emendas import versao
 from .nomes_ibge import nomes_ibge
@@ -464,7 +465,8 @@ def main() -> None:
         return
     if not NOMES_SITE.exists():
         raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamentobrasileiro.com.br/data/mapa/nomes.json")
-    conferir_parquet(PAGAMENTOS, TEXTOS)   # o mapa repete os nomes e os objetos deles
+    for conferir in (conferir_parquet, contatos.conferir_parquet):
+        conferir(PAGAMENTOS, TEXTOS)   # o mapa repete os nomes e os objetos deles
     resumo = gerar(args.sem_fotos)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)

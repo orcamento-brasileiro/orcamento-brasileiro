@@ -20,7 +20,8 @@ Fonte: API pública do Transferegov (sem login), https://api-publica.transferego
 - prazo: o primeiro prazo ainda não chegou.
 
 CPF: quem recebeu com CPF vira "Pessoa física", sem nome nem número. Dos textos (nome de MEI, descrição do pagamento,
-objeto) sai todo CPF antes de gravar qualquer arquivo. Os PDFs das notas não são baixados: ficam no Transferegov.
+objeto) saem todo CPF e o telefone ou e-mail de alguém (contatos.py) antes de gravar qualquer arquivo. Os PDFs das
+notas não são baixados: ficam no Transferegov.
 
 Saídas:
 - data/emendas-pix-notas/: as tabelas como vieram, só com as colunas usadas e sem CPF (brutos do bucket);
@@ -45,6 +46,7 @@ from concurrent.futures import ThreadPoolExecutor
 import duckdb
 
 from . import cidades as c
+from .contatos import conferir_parquet, sem_contato
 from .cpf import texto_sem_cpf
 from .painel_tcu_emendas import _CPF, Gravador, cnpj_valido, so_digitos, tirar_cpf
 
@@ -114,14 +116,14 @@ def versao() -> str:
 
 
 def limpar(linha: dict) -> dict:
-    """A linha da API sem CPF: nada com CPF chega a um arquivo."""
+    """A linha da API sem CPF e sem telefone nem e-mail de pessoa: nada disso chega a um arquivo."""
     for k in TEXTOS & linha.keys():
-        linha[k] = texto_sem_cpf(linha[k])
+        linha[k] = texto_sem_cpf(sem_contato(linha[k]))
     if "tx_nome_recebedor_relatorio_gestao_dl" in linha:
         doc, nome = "tx_identificacao_recebedor_mascarado_relatorio_gestao_dl", "tx_nome_recebedor_relatorio_gestao_dl"
         cnpj = so_digitos(linha[doc])
         if linha["tp_doc_recebedor_relatorio_gestao_dl"] == "CNPJ" and cnpj_valido(cnpj):
-            linha[doc], linha[nome] = cnpj, tirar_cpf(linha[nome])[0]
+            linha[doc], linha[nome] = cnpj, tirar_cpf(sem_contato(linha[nome]))[0]
         else:
             linha[doc], linha[nome] = "", PESSOA
     return linha
@@ -224,7 +226,7 @@ def titulo(objeto: str | None, cidade: str, limite: int = 88) -> str:
     """O que a prefeitura disse que faria, em uma linha: o começo do objeto, sem o jargão nem a justificativa. Só corta e
     muda a caixa: nenhuma palavra é trocada. Vazio quando não sobra nada."""
     s = re.sub(r"\s+", " ", _CPF.sub("", (objeto or "").replace("\u00a0", " "))).strip()   # nenhum número de 11 dígitos na página
-    if len({x for x in s.lower() if x.isalpha()}) < 3:   # "xxxxxxx", "*6"
+    if len({x for x in s.lower() if x.isalpha()}) < 3 or re.fullmatch(r"\S+@\S+", s):   # "xxxxxxx", "*6", só o e-mail da prefeitura
         return ""
     # "15-Urbanismo / 451-Infraestrutura Urbana 6-Segurança…": a prefeitura colou a área do orçamento.
     if m := re.match(r"\d{1,2}\s*-\s*([^/\d]+?)\s*/\s*\d{3}\s*-\s*([^\d/]+)", s):
@@ -421,6 +423,7 @@ def montar(carga: str) -> None:
         g = Gravador(PUBLICO, nome, {k: tipos.get(k, V) for k in linhas[0]})
         g(sorted(linhas, key=lambda x: (x["uf"], x["ibge"], x["repasse"])))
         g.fechar(con)
+        conferir_parquet(PUBLICO / f"{nome}.parquet")
 
     do_repasse, da_cidade = defaultdict(list), defaultdict(list)
     for d in pagamentos:

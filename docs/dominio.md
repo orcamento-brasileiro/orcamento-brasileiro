@@ -14,20 +14,21 @@ Cada passo deixa o site funcionando nos dois endereços, e dá para parar ou vol
 
 ### 1. Liberar os dados para o endereço novo
 
-O balde do Backblaze B2 (`orcamento-brasileiro-dados`) só aceita consultas do site atual e das prévias. Sem este passo, as buscas de contratos, obras e emendas param no endereço novo. **Acrescentar** `https://orcamento.com.br` às origens da regra de CORS, sem tirar as que já existem.
+O balde do Backblaze B2 (`orcamento-brasileiro-dados`) só aceita consultas do site antigo e das prévias. Sem este passo, as buscas de contratos, obras e emendas param no endereço novo. Em vez de mudar o balde, duas regras na zona `orcamentobrasileiro.com.br` da Cloudflare, que fica na frente dele, valem só para pedidos vindos de `https://orcamento.com.br`:
 
-A Cloudflare guarda as respostas por 30 dias, inclusive a recusa. Depois de mudar a regra, limpar o cache do host `dados.orcamentobrasileiro.com.br` (Caching → Purge Cache → Custom Purge → Hostname).
+- **Response Header Transform Rule "dados: liberar orcamento.com.br":** põe na resposta `Access-Control-Allow-Origin: https://orcamento.com.br`, `Access-Control-Expose-Headers` e `Vary`. Atua depois do cache, então não é preciso limpá-lo.
+- **Request Header Transform Rule "dados: consulta previa de orcamento.com.br":** navegadores mais antigos perguntam antes, com um `OPTIONS`, e o balde recusaria. A regra faz só essa pergunta chegar ao balde com o endereço antigo.
+
+Se um dia o balde trocar de lugar ou de regra de CORS, acrescentar `https://orcamento.com.br` lá e apagar as duas.
 
 Conferir com `conferir-dominio.sh dados`.
 
 ### 2. Pôr o site no endereço novo
 
-1. Na zona `orcamento.com.br`, em Rules → Redirect Rules, desligar a regra "Levar ao orcamentobrasileiro.com.br". **Enquanto ela estiver ligada, o passo 4 deixaria os dois endereços se mandando um para o outro.**
-2. Em Workers & Pages → `orcamento-brasileiro` → Custom domains, acrescentar `orcamento.com.br`. A Cloudflare oferece trocar o registro atual (o A `192.0.2.1`, que não leva a lugar nenhum) pelo do projeto. O AAAA `100::` da raiz também sai.
-3. Na zona nova, criar a regra "www leva ao endereço sem www": quando `http.host eq "www.orcamento.com.br"`, redirecionamento dinâmico para `concat("https://orcamento.com.br", http.request.uri.path)`, 301, mantendo a query.
-4. Na zona nova, ligar SSL/TLS → Edge Certificates → Always Use HTTPS, como na antiga. Em 30/12/2026, os interruptores de Security → Settings das duas zonas eram iguais, e a única regra da antiga é a do cache de `dados.`; as telas de Speed, Caching e SSL/TLS não foram comparadas. O `robots.txt` do site aceita robôs de IA: conferir em AI Crawl Control que a Cloudflare não os bloqueia nem acrescenta nada ao arquivo.
-
-Entre desligar a regra e o certificado do Pages ficar pronto, `orcamento.com.br` pode ficar alguns minutos fora do ar. O endereço oficial de hoje não é afetado.
+1. Em Workers & Pages → `orcamento-brasileiro` → Custom domains, acrescentar `orcamento.com.br`. A Cloudflare troca o A `192.0.2.1` e o AAAA `100::`, que não levam a lugar nenhum, pelo registro do projeto. A regra de redirecionamento continua ligada, então nada sai do ar enquanto o certificado é feito.
+2. Na zona nova, ligar SSL/TLS → Edge Certificates → Always Use HTTPS, como na antiga.
+3. Com o domínio "Active" no Pages, editar a regra "Levar ao orcamentobrasileiro.com.br" da zona nova para virar "www leva ao endereço sem www": condição `http.host eq "www.orcamento.com.br"`, destino `concat("https://orcamento.com.br", http.request.uri.path)`, 301, mantendo a query. **Se ela continuasse valendo para todas as visitas, o passo 4 deixaria os dois endereços se mandando um para o outro.**
+4. O `robots.txt` do site aceita robôs de IA: conferir em AI Crawl Control que a Cloudflare não os bloqueia nem acrescenta nada ao arquivo. Em 30/12/2026, os interruptores de Security → Settings das duas zonas eram iguais.
 
 Conferir com `conferir-dominio.sh novo`.
 
@@ -70,7 +71,7 @@ O link da bio do Instagram, do TikTok, do YouTube e do X, e o site no GitHub. Os
 
 ## Voltar atrás
 
-Desligar a regra do passo 4 e o endereço antigo volta a mostrar o site na hora, exceto para quem já recebeu o 301. Se for para desistir de vez: reverter o PR, tirar o domínio do Pages e religar a regra "Levar ao orcamentobrasileiro.com.br" (só depois de desligar a do passo 4).
+Desligar a regra do passo 4 e o endereço antigo volta a mostrar o site na hora, exceto para quem já recebeu o 301. Se for para desistir de vez: reverter o PR, devolver a regra da zona nova ao que era (todas as visitas, para `https://orcamentobrasileiro.com.br`, só depois de desligar a do passo 4) e tirar o domínio do Pages.
 
 ## Depois
 

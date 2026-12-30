@@ -3,8 +3,10 @@
  * Explorador de contratos: todos os contratos de prefeituras, estados (e, quando o download completo
  * terminar, da União) publicados no PNCP no último ano fechado. A página inicial sai pronta do build
  * (resumo.json); a busca, os filtros e a página de cada empresa consultam no navegador, com o DuckDB,
- * o Parquet guardado no bucket público (pipeline/…/explorador_contratos.py), baixando só os blocos
- * de que cada pergunta precisa.
+ * o Parquet guardado no bucket público (pipeline/…/explorador_contratos.py): a página baixa de uma vez os
+ * blocos de que a pergunta precisa (os do estado ou da empresa; o arquivo todo, se for o Brasil) e o DuckDB
+ * consulta na memória. Deixar o DuckDB ler o endereço direto saía caro (30/12/2026): ele adianta a leitura em
+ * pedaços de até 16 MB, um depois do outro, e baixava 45 MB para o Ceará, que ocupa 6.
  */
 import Base from "../../layouts/Base.astro";
 import AbasSecao from "../../components/AbasSecao.astro";
@@ -145,7 +147,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
 </Base>
 
 <script is:inline type="module">
-  // A busca: o DuckDB lê, no navegador, só os blocos do Parquet de que cada pergunta precisa.
+  // A busca: a página baixa os blocos do Parquet de que a pergunta precisa, e o DuckDB consulta no navegador.
   const raiz = document.querySelector("[data-explorador]");
   const ARQ = raiz?.dataset.arquivo, POR_CNPJ = raiz?.dataset.porCnpj;
   const params = new URLSearchParams(location.search);
@@ -225,7 +227,19 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
   // "08924078000104-2-000013/2025" → a página do contrato no PNCP
   const linkPncp = (id) => { const m = /^(\d{14})-\d-0*(\d+)\/(\d{4})$/.exec(id || ""); return m ? `https://pncp.gov.br/app/contratos/${m[1]}/${m[3]}/${m[2]}` : null; };
 
-  let conn;
+  /** O texto procurado como padrão em que cada letra aceita as versões com acento. Dá o mesmo que tirar o acento de cada
+   *  contrato, mas tirar o acento de 1,6 milhão de textos levava 7 s dos 8 s de processamento da busca. */
+  const comAcento = {};
+  for (const c of [...Array.from({ length: 0x250 - 0xc0 }, (_, i) => String.fromCharCode(0xc0 + i)), "ẽ", "ỹ", "ả"]) {
+    const letra = sem(c);
+    if (/^[a-z]$/.test(letra)) comAcento[letra] = (comAcento[letra] ?? "") + c;
+  }
+  const padrao = (termo) => [...termo].map((c) =>
+    /[a-z]/.test(c) ? `[${c}${comAcento[c] ?? ""}]\\pM*`          // \pM: o acento que vem solto, depois da letra
+    : c === "%" ? "(?s:.*)" : c === "_" ? "(?s:.)"              // os curingas do LIKE, que a busca já aceitava
+    : /[!-/:-@[-`{-~]/.test(c) ? `\\${c}` : c).join("");
+
+  let conn, db;
   /** O painel de carregamento: o passo atual e uma barra em movimento, no lugar do resultado. */
   function etapa(n, texto) {
     saida.hidden = false;
@@ -240,11 +254,65 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm");
     const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
     const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
-    const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
+    db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
     await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
     URL.revokeObjectURL(url);
     conn = await db.connect();
-    await conn.query(`CREATE VIEW c AS SELECT * FROM read_parquet('${ARQ}')`);
+  }
+
+  const baixar = async (url, de, ate) => {
+    const r = await fetch(url, de === undefined ? {} : { headers: { Range: `bytes=${de}-${ate}` } });
+    if (r.status !== (de === undefined ? 200 : 206)) throw new Error(`os dados não responderam: ${r.status}`);
+    return new Uint8Array(await r.arrayBuffer());
+  };
+  /** O fim do arquivo, onde o Parquet diz em que posição está cada bloco e o que há nele. */
+  async function rodape(url) {
+    const total = Number((await fetch(url, { method: "HEAD" })).headers.get("content-length"));
+    if (!total) throw new Error("os dados não disseram o tamanho do arquivo");
+    let de = Math.max(0, total - 262144), bytes = await baixar(url, de, total - 1);
+    const tamanho = new DataView(bytes.buffer).getUint32(bytes.length - 8, true) + 12;
+    if (tamanho > bytes.length) { de = total - tamanho; bytes = await baixar(url, de, total - 1); }
+    return { total, de, bytes };
+  }
+  const EMPRESA = params.get("empresa") ? params.get("empresa").replace(/\D/g, "").slice(0, 8).padStart(8, "0") : null;
+  const DEPOIS = EMPRESA && String(Number(EMPRESA) + 1).padStart(8, "0");
+  /** Os blocos da pergunta: a coluna pela qual o arquivo está em ordem, e de que valor a que valor. */
+  const faixa = EMPRESA ? ["cnpj", EMPRESA, `${DEPOIS}~`] : params.get("uf") ? ["uf", params.get("uf"), params.get("uf")] : null;
+  const url = EMPRESA ? POR_CNPJ : ARQ;
+  let aCaminho;   // o arquivo inteiro, ou só o rodapé se há uma faixa; começa a vir enquanto o motor liga
+  /** Põe os contratos da pergunta na tabela temporária que o SQL cria a partir da visão c. Os blocos que não interessam ficam
+   *  zerados: o DuckDB nem olha para eles, porque o rodapé diz que ali não há o lugar ou a empresa. Se algo falhar, ele lê
+   *  o endereço direto, mais devagar. */
+  async function separar(sql, v) {
+    const ler = async (fonte) => {
+      await conn.query(`CREATE OR REPLACE VIEW c AS SELECT * FROM read_parquet('${fonte}')`);
+      await consulta(sql, v);
+    };
+    // De uma cidade ou de um governo, o DuckDB já lê pouco (de 2 a 8 MB), em pedaços pequenos espalhados.
+    if (!aCaminho) return ler(url);
+    try {
+      const a = await aCaminho;
+      let arquivo = a;
+      if (faixa) {
+        const [coluna, de, ate] = faixa;
+        await db.registerFileBuffer("rodape.parquet", a.bytes.slice());   // para a lista de blocos, basta o rodapé
+        const blocos = await consulta(`SELECT min(coalesce(nullif(dictionary_page_offset, 0), data_page_offset))::DOUBLE AS de,
+            max(coalesce(nullif(dictionary_page_offset, 0), data_page_offset) + total_compressed_size)::DOUBLE AS ate
+          FROM parquet_metadata('rodape.parquet') GROUP BY row_group_id
+          HAVING bool_or(path_in_schema = ? AND stats_min_value <= ? AND stats_max_value >= ?) ORDER BY de`, [coluna, ate, de]);
+        await db.dropFile("rodape.parquet");
+        const trechos = [];   // blocos vizinhos vêm num pedido só
+        for (const b of blocos) { const u = trechos.at(-1); if (u && b.de - u.ate < 65536) u.ate = b.ate; else trechos.push({ ...b }); }
+        arquivo = new Uint8Array(a.total);
+        arquivo.set(a.bytes, a.de);
+        await Promise.all(trechos.map(async (t) => arquivo.set(await baixar(url, t.de, t.ate - 1), t.de)));
+      }
+      await db.registerFileBuffer("contratos.parquet", arquivo);
+      await ler("contratos.parquet");
+    } catch (e) {
+      console.warn("contratos, lendo o endereço direto:", e);
+      await ler(url);
+    }
   }
   const consulta = async (sql, valores = []) => {
     const stmt = await conn.prepare(sql);
@@ -261,8 +329,8 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
       const termos = q.split(/\s+ou\s+|,/i).map((t) => sem(t.trim())).filter(Boolean);
       const partes = termos.map((t) => {
         if (/^\d{8,14}$/.test(t.replace(/\D/g, "")) && t.replace(/\D/g, "").length >= 8) { v.push(t.replace(/\D/g, "").slice(0, 8) + "%"); return "cnpj LIKE ?"; }
-        v.push(`%${t}%`, `%${t}%`);
-        return "(strip_accents(lower(objeto)) LIKE ? OR strip_accents(lower(fornecedor)) LIKE ?)";
+        v.push(padrao(t), padrao(t));
+        return "(regexp_matches(objeto, ?, 'i') OR regexp_matches(fornecedor, ?, 'i'))";
       });
       if (partes.length) onde.push(`(${partes.join(" OR ")})`);
     }
@@ -286,6 +354,8 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     if (params.get("ente")) carregarLugares().then((l) => { const r = l.porCodigo.get(params.get("ente")); if (r) topo(r.rotulo, "Carregando os contratos…", "Contratos"); });
     if (params.get("empresa")) topo("Procurando a empresa…", "", "Empresa");
     try {
+      if (!params.get("ente") || EMPRESA) aCaminho = faixa ? rodape(url) : baixar(url);
+      aCaminho?.catch(() => {});   // se falhar, separar() resolve
       await conectar();
       if (params.get("empresa")) await empresa();
       else await busca();
@@ -315,7 +385,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     const filtro = filtros();
     etapa(2, params.get("q") ? "Procurando nos contratos…" : "Lendo os contratos…");
     // O arquivo é lido uma vez; trocar o agrupamento ou ver mais linhas consulta só o que foi achado.
-    await consulta(`CREATE OR REPLACE TEMP TABLE r AS SELECT * FROM c ${filtro.where}`, filtro.v);
+    await separar(`CREATE OR REPLACE TEMP TABLE r AS SELECT * FROM c ${filtro.where}`, filtro.v);
     etapa(3, "Organizando o resultado…");
     const where = "", v = [];
     const [s] = await consulta(`SELECT count(*)::INTEGER AS n, coalesce(sum(valor), 0) AS valor, count(DISTINCT coalesce(nullif(ente, ''), quem))::INTEGER AS lugares, count(DISTINCT fornecedor)::INTEGER AS fornecedores FROM r`);
@@ -405,11 +475,9 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
   }
 
   async function empresa() {
-    const raizCnpj0 = (params.get("empresa") || "").replace(/\D/g, "").slice(0, 8).padStart(8, "0");
     etapa(2, "Procurando os contratos da empresa…");
     // A cópia por CNPJ está ordenada: a faixa [raiz, raiz + 1) fica em poucos blocos do arquivo.
-    const ate = String(Number(raizCnpj0) + 1).padStart(8, "0");
-    await consulta(`CREATE OR REPLACE TEMP TABLE e AS SELECT * FROM read_parquet('${POR_CNPJ}') WHERE cnpj >= ? AND cnpj < ?`, [raizCnpj0, ate]);
+    await separar(`CREATE OR REPLACE TEMP TABLE e AS SELECT * FROM c WHERE cnpj >= ? AND cnpj < ?`, [EMPRESA, DEPOIS]);
     const where = "", v = [];
     const [s] = await consulta(`SELECT mode(fornecedor) AS nome, any_value(cnpj) AS cnpj, count(*)::INTEGER AS n, sum(valor) AS valor, count(DISTINCT coalesce(nullif(ente, ''), quem))::INTEGER AS lugares FROM e`);
     if (!s.n) { saida.innerHTML = `<p>Nenhum contrato dessa empresa em ${raiz.dataset.ano}.</p>`; return; }
@@ -429,7 +497,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
       <h3>Os maiores contratos</h3>
       <div class="tabela" role="table" aria-label="Contratos da empresa"><div class="linha cab" role="row"><span role="columnheader">Quem contratou</span><span role="columnheader">O que foi contratado</span><span role="columnheader">Fornecedor</span><span role="columnheader" class="d">Data</span><span role="columnheader" class="d">Valor</span></div>${contratos.map((x) => linhaContrato(x, s.valor)).join("")}</div>
       <p class="menor">Uma empresa contratada por muitos lugares não é sinal de problema: distribuidores de remédios e material hospitalar vencem pregões em centenas de cidades. Filiais da mesma empresa (a mesma raiz de CNPJ) aparecem juntas.</p>`;
-    await notaBeneficios(raizCnpj0);
+    await notaBeneficios(EMPRESA);
   }
   /** Se a empresa também declarou benefício fiscal no ano (Dirbi), uma linha no alto da ficha, com o link. */
   async function notaBeneficios(raizCnpj0) {

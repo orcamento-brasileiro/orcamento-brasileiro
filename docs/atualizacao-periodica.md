@@ -42,6 +42,7 @@ download).
 | `estado-pb 2025` | Governo da Paraíba | ano fechado | publicar (ano fixo no `dados.sh`) |
 | `estado-mg 2025` | Governo de Minas | ano fechado | publicar, mas **a fonte vem só com o cabeçalho desde 21/11/2026**: fica a cópia de referência |
 | `ideb`, `escolas`, `matriculas`, `saneamento` | INEP e Censo 2022 | anual | publicar (se o INEP recusar, cópia de referência) |
+| `analfabetismo` | IBGE: PNAD Contínua (estados e Brasil) e Censos 2010 e 2022 (cidades) | a PNAD é anual, no meio do ano; o Censo não muda | publicar (se o IBGE recusar, cópia de referência). Ainda não aparece em nenhuma página |
 | `gasto-federal 2025`, `fluxo 2025` | Portal da Transparência e Compras.gov.br | ano fechado | publicar (ano fixo) |
 | `populacao`, `previdencia` | IBGE, Ministério da Previdência (ISP-RPPS) | anual | publicar |
 | população dos valores por morador (`moradores.py`, dentro de `cidades`, `mapa` e `rreo`) | IBGE, estimativas (tabela 6579) | anual, no fim de agosto | publicar; se o IBGE recusar, a última cópia (`pipeline/referencia/moradores.json`) |

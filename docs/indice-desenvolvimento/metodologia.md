@@ -155,7 +155,8 @@ ambiente, como contexto"), desigualdade de renda (até haver um método anual), 
 a internação (conferência do parto, ver a sexta rodada), falta d'água e perdas (Sinisa, ver "Falta d'água e
 perdas"). A escolaridade dos adultos e o aperto na casa, que estavam aqui, entraram na nona rodada. Praças,
 parques e verde urbano não entram nem como contexto: não há dado confiável para todas as cidades (décima quinta
-rodada).
+rodada). O analfabetismo foi testado e também fica fora da nota (ver "Analfabetismo: fica fora da nota"); por ora, só
+os dados estão no projeto, sem cartão na página da cidade.
 
 ## Cálculo
 
@@ -1226,6 +1227,45 @@ queimam de 36% a 50% da área por ano. Os números de uma janela batem com os da
 o fogo do lavrado de Roraima é parte do campo nativo, e o desmatamento numa fazenda longe da sede não muda a rua, a
 escola ou o posto de quem mora ali. Uma nota teria de escolher entre área e morador, e cada escolha põe um grupo
 diferente de cidades na frente. Como contexto, o número aparece sem nota.
+
+### Analfabetismo: fica fora da nota
+
+Testado em 30 de dezembro de 2026. A educação já mede a escolaridade dos adultos pelo superior completo; a pergunta era
+se o analfabetismo diz algo a mais. A taxa geral carrega quem deixou de estudar há décadas, então a medida do teste,
+escolhida antes de ver o resultado, foi a parte de analfabetos entre as pessoas de **25 a 44 anos** (Censos 2010 e 2022,
+`uv run analfabetismo`), ligada ano a ano como os outros itens do Censo. Pela regra dos pisos e metas, 24% vale zero e
+1% vale a nota cheia. As outras faixas de idade entraram só para comparar.
+
+Na janela 2022–2024, como nona nota da educação:
+
+| Pessoas de | correlação de postos com o índice de hoje | posições que a cidade anda (mediana) | previsto pela renda e pelo superior (R² dos postos) |
+|---|---|---|---|
+| 15 a 24 anos | 0,9998 | 18 | 61% |
+| **25 a 44 anos** | 0,9997 | 20 | **80%** |
+| 15 a 44 anos | 0,9997 | 20 | 80% |
+| 15 anos ou mais | 0,9996 | 22 | 80% |
+
+"Renda" aqui são os três indicadores da dimensão: pobreza, emprego formal e massa salarial.
+
+Por que não entra:
+
+- **repete a renda**, o motivo principal: a renda sozinha já prevê 79% da ordem das cidades no analfabetismo de 25 a 44
+  anos (o próprio superior, marcado "a revisar" na nona rodada por esse motivo, é previsto em 53%), e a correlação com a
+  pobreza é 0,88. Seria uma segunda nota de renda dentro da educação. Medindo pelos valores em vez dos postos, renda e
+  superior preveem 76%; só nas cidades de 20 mil habitantes ou mais, 83%;
+- **mede o passado**: a ordem das cidades em 2010 e em 2022 é quase a mesma (0,96). O Ceará seria o estado que mais
+  desce, 73 posições na cidade do meio: 9,8% de analfabetos de 25 a 44 anos (3,1% na cidade do meio do Brasil), embora a
+  nota do Saeb nos anos iniciais lá seja maior (6,55 contra 6,02);
+- **só muda com o Censo**: com o superior, seriam duas das nove notas da educação paradas em 2022;
+- **não aproxima o índice dos outros**: contra o IDHM 2010, de 0,851 para 0,852; contra o IFDM 2023, de 0,846 para 0,843.
+
+Mudar pouco a ordem não é motivo, sozinho: a educação é uma de seis dimensões e tem oito notas, então qualquer nota mexe
+pouco (sem o superior, a cidade anda 16 posições; sem a creche, 39). No lugar do superior, o analfabetismo de 25 a 44 anos
+moveria 25 posições; numa nota só com ele, 13.
+
+A faixa de 15 a 24 anos é a que menos repete e fala de quem acabou de sair da escola, mas a cidade do meio tem só 28
+analfabetos nessa idade, e uns 7% da diferença entre as cidades pode ser acaso. É a que vale testar de novo com o próximo
+Censo.
 
 ## Próximos passos
 

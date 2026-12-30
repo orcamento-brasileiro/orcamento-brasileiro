@@ -125,6 +125,8 @@ fila_independente() {
   pipe pode-falhar "Escolas" escolas
   pipe pode-falhar "Matrículas" matriculas
   pipe pode-falhar "Saneamento (Censo 2022)" saneamento
+  # Analfabetismo (IBGE): baixa só a PNAD, que ganha um ano por ano; os Censos não mudam e vêm da cópia versionada.
+  pipe pode-falhar "Analfabetismo (PNAD e Censos)" analfabetismo
   # O explorador e o mapa das emendas (/emendas, /emendas/mapa): o emendas-explorador.yml refaz os Parquet e a pasta
   # versionada do mapa toda terça, envia ao bucket e abre um pull request com os dois resumos; aqui só esses resumos,
   # que dizem às páginas qual versão está no ar.

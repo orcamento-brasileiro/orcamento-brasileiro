@@ -40,7 +40,7 @@ download).
 | `gasto-obrigatorio` | RTN + `gasto-obrigatorio-manual.json` | mensal | publicar — **misto** |
 | `previsoes-orcamento` | Banco Central (PIB e IPCA) + `previsoes-orcamento-manual.json` | anual; a parte à mão é de setembro e abril | publicar — **misto** |
 | `estado-pb 2025` | Governo da Paraíba | ano fechado | publicar (ano fixo no `dados.sh`) |
-| `estado-mg 2025` | Governo de Minas | ano fechado | publicar, mas **a fonte vem só com o cabeçalho desde 21/11/2026**: fica a cópia de referência |
+| `estado-mg 2025` | Governo de Minas | ano fechado | publicar, mas **a fonte vem incompleta desde 21/11/2026** (primeiro só o cabeçalho; em 30/12, a lista de municípios com uma cidade só): o programa recusa e fica a última versão boa |
 | `ideb`, `escolas`, `matriculas`, `saneamento` | INEP e Censo 2022 | anual | publicar (se o INEP recusar, cópia de referência) |
 | `gasto-federal 2025`, `fluxo 2025` | Portal da Transparência e Compras.gov.br | ano fechado | publicar (ano fixo) |
 | `populacao`, `previdencia` | IBGE, Ministério da Previdência (ISP-RPPS) | anual | publicar |

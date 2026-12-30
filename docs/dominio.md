@@ -25,7 +25,7 @@ Conferir com `conferir-dominio.sh dados`.
 1. Na zona `orcamento.com.br`, em Rules → Redirect Rules, desligar a regra "Levar ao orcamentobrasileiro.com.br". **Enquanto ela estiver ligada, o passo 4 deixaria os dois endereços se mandando um para o outro.**
 2. Em Workers & Pages → `orcamento-brasileiro` → Custom domains, acrescentar `orcamento.com.br`. A Cloudflare oferece trocar o registro atual (o A `192.0.2.1`, que não leva a lugar nenhum) pelo do projeto. O AAAA `100::` da raiz também sai.
 3. Na zona nova, criar a regra "www leva ao endereço sem www": quando `http.host eq "www.orcamento.com.br"`, redirecionamento dinâmico para `concat("https://orcamento.com.br", http.request.uri.path)`, 301, mantendo a query.
-4. Na zona nova, ligar SSL/TLS → Edge Certificates → Always Use HTTPS, que é o único ajuste a fazer: em 30/12/2026, os interruptores de Security → Settings das duas zonas eram iguais, e a única regra da antiga é a do cache de `dados.`. O `robots.txt` do site aceita robôs de IA: conferir em AI Crawl Control que a Cloudflare não os bloqueia nem acrescenta nada ao arquivo.
+4. Na zona nova, ligar SSL/TLS → Edge Certificates → Always Use HTTPS, como na antiga. Em 30/12/2026, os interruptores de Security → Settings das duas zonas eram iguais, e a única regra da antiga é a do cache de `dados.`; as telas de Speed, Caching e SSL/TLS não foram comparadas. O `robots.txt` do site aceita robôs de IA: conferir em AI Crawl Control que a Cloudflare não os bloqueia nem acrescenta nada ao arquivo.
 
 Entre desligar a regra e o certificado do Pages ficar pronto, `orcamento.com.br` pode ficar alguns minutos fora do ar. O endereço oficial de hoje não é afetado.
 

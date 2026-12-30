@@ -51,6 +51,8 @@ SAIDA = RAIZ / "site" / "public" / "data" / "estados" / "mg"
 VALIDADE = 24 * 3600  # os arquivos mudam todo dia; baixa de novo depois disso
 MAIORES = 6
 MINIMO_PLAUSIVEL = 30e9  # abaixo disso o ano está incompleto na fonte (2024 tem R$ 5 bi)
+MAXIMO_SEM_NOME = 0.01   # parte do dinheiro que pode ficar sem cidade ou sem área reconhecida (o normal é perto de zero)
+SEM_AREA = "00"
 ORCAMENTO_DAS_EMPRESAS = "5"   # id_tipo_orcam
 OPERACAO_ESPECIAL = "7"        # id_tipo_acao
 # Grafias da fonte que diferem do IBGE.
@@ -128,7 +130,7 @@ def resumir(ano: int, ibge_por_nome: dict[str, str]) -> tuple[dict, dict, dict]:
         else:
             m["local"] += v
             tot["local"] += v
-            cod, nome_area = funcoes.get(r["id_funcao"], ("00", "Outras"))
+            cod, nome_area = funcoes.get(r["id_funcao"], (SEM_AREA, "Outras"))
             m["areas"][cod] += v
             areas[cod] = " ".join(nome_area.split()).capitalize()
             m["itens"][(programas.get(r["id_programa"], "Programa não identificado"), orgaos.get(r["id_orgao"], ""))] += v
@@ -145,6 +147,23 @@ def resumir(ano: int, ibge_por_nome: dict[str, str]) -> tuple[dict, dict, dict]:
     return saida, tot, areas
 
 
+def conferir(ano: int, mun: dict, tot: dict) -> None:
+    """Para o programa se a fonte veio incompleta; a publicação fica então com a última versão boa (referencia.sh).
+
+    O total não basta: em 30/12/2026 a despesa veio inteira, mas as listas de municípios e de funções vieram com
+    uma linha só, e quase todo o dinheiro ficou sem cidade.
+    """
+    if tot["empenhado"] < MINIMO_PLAUSIVEL:
+        raise SystemExit(f"{ano}: a fonte traz só R$ {tot['empenhado'] / 1e9:.1f} bi; ano incompleto, nada foi gravado")
+    if tot["sem_municipio"] > MAXIMO_SEM_NOME * tot["empenhado"]:
+        raise SystemExit(f"{ano}: R$ {tot['sem_municipio'] / 1e9:.1f} bi com município que não está na lista da fonte; "
+                         "lista incompleta, nada foi gravado")
+    sem_area = sum(m["areas"].get(SEM_AREA, 0) for m in mun.values())
+    if sem_area > MAXIMO_SEM_NOME * tot["local"]:
+        raise SystemExit(f"{ano}: R$ {sem_area / 1e9:.1f} bi com área que não está na lista da fonte; "
+                         "lista incompleta, nada foi gravado")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="estado-mg", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("ano", type=int)
@@ -152,8 +171,7 @@ def main() -> None:
 
     ibge_por_nome = {_chave(e["ente"]): str(e["cod_ibge"]) for e in baixar_entes() if e["esfera"] == "M" and e["uf"] == "MG"}
     mun, tot, areas = resumir(args.ano, ibge_por_nome)
-    if tot["empenhado"] < MINIMO_PLAUSIVEL:
-        raise SystemExit(f"{args.ano}: a fonte traz só R$ {tot['empenhado'] / 1e9:.1f} bi; ano incompleto, nada foi gravado")
+    conferir(args.ano, mun, tot)
 
     doc = {"ano": args.ano, "ate_mes": 12, "fonte": "Portal de Dados Abertos de Minas Gerais (Planejamento e Monitoramento do PPAG)",
            "texto": TEXTO,

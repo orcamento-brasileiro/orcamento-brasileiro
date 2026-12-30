@@ -1057,10 +1057,15 @@ def uf_do_mun(ibge: str) -> str | None:
     return "DF" if ibge == str(IBGE_DF) else SIGLA.get(ibge[:2])
 
 
+def uf_dos_deputados() -> dict[str, str]:
+    """O estado de cada página que tem emendas estaduais: os eleitos para a Assembleia e quem foi dela para o Congresso."""
+    return {e["chave"]: e["uf"] for e in eleitos()} | {k: uf for k, (uf, _) in FOI_ESTADUAL.items()}
+
+
 def juntar(novo: dict, velho: dict, lidos: set[str]) -> dict:
     """Os estados não lidos agora (fora do --uf, ou que falharam) ficam como estavam na cópia de referência. Nos lidos,
     ficam os anos que a fonte não traz mais: PE, AL, MA e CE só mostram o ano corrente, e o que fechou não pode sumir."""
-    uf_dep = {e["chave"]: e["uf"] for e in eleitos()} | {k: uf for k, (uf, _) in FOI_ESTADUAL.items()}
+    uf_dep = uf_dos_deputados()
     # Os anos de cada estado que vêm da cópia de referência: todos, se ele não foi lido; senão, os que a leitura não trouxe.
     faltam = {uf: {str(a) for a in e["anos"]} - ({str(a) for a in novo["estados"].get(uf, {}).get("anos", [])} if uf in lidos else set())
               for uf, e in velho.get("estados", {}).items()}

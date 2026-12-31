@@ -11,7 +11,7 @@
   "aliquota_maxima": 0.03,
   "vigencia_texto": "Esta Lei entra em vigor após decorrido 1 (um) ano de sua publicação oficial.",
   "abatimento_texto": "poderão deduzir, até o limite de 60% (sessenta por cento) do valor da contribuição devida em virtude da prestação desses serviços, as despesas que tenham sido realizadas no ano calendário anterior ao do recolhimento do tributo, desde que empregadas: I – na contratação de direitos de exploração comercial, de licenciamento ou de pré-licenciamento de conteúdos brasileiros independentes",
-  "lean": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/35"
+  "lean": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/TaxasFederais.lean"
  },
  "vetos": {
   "norma": "Mensagem de Veto 1.023/2026",

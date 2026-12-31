@@ -40,7 +40,7 @@ Roda em menos de um segundo e não usa a rede. Lê:
 | `pipeline/referencia/receitas-uniao.json` | A Condecine arrecadada por ano e por ministério | Portal da Transparência |
 
 As contas da lei usam `TaxasFederais.condecineInternet`, escrita em Lean no repositório
-[legislacao-tributaria-em-lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/35).
+[legislacao-tributaria-em-lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/TaxasFederais.lean).
 Para refazer também essa parte, com o [Lean](https://lean-lang.org/) instalado e o repositório baixado:
 
 ```bash

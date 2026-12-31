@@ -46,6 +46,8 @@ export interface Ano {
   /** estadual sem verba aberta: o salário conta o ano inteiro desde a posse */
   mesesEstimados?: boolean;
   gabinete?: { gasto: number; disponivel: number; meses: number };
+  /** senador que não usou a cota: os dias no cargo no ano, os meses com 15 dias ou mais e o último mês contado */
+  noCargo?: { dias: number; meses: number; ate: number };
   emendas?: Emendas;
 }
 export interface Tse {
@@ -94,6 +96,8 @@ export interface Politico {
   /** governador que deixou o cargo em 2026 */
   saida?: { data: string | null; frase: string };
   nota?: string;
+  /** senador que não usou a cota desde 2023: [início, fim] de cada período no cargo (fim null: está no cargo) */
+  exercicio?: [string, string | null][];
   /** o deputado na Assembleia (quando a Casa publica a verba) */
   assembleia?: { id: string; nome: string | null };
 }
@@ -189,6 +193,14 @@ export function partidoDe(p: Politico): string | null {
 
 /** "Governador eleito em 2022" para quem deixou o cargo; senão o cargo. */
 export const cargoTopo = (p: Politico) => (p.casa === "governo" && p.saida ? `${p.cargo} eleit${p.feminino ? "a" : "o"} em 2022` : p.cargo);
+
+/** O senador que não usou a cota ficou no cargo o ano inteiro (ou, no ano que ainda não fechou, até o último mês contado)? */
+export function anoInteiro(ano: string, a: Ano): boolean {
+  const c = a.noCargo;
+  return !!c && c.dias >= (Date.UTC(Number(ano), c.ate, 1) - Date.UTC(Number(ano), 0, 1)) / 86_400_000;
+}
+/** "2 dias", "1 dia" */
+export const diasNoCargo = (a: Ano) => `${a.noCargo?.dias ?? 0} ${a.noCargo?.dias === 1 ? "dia" : "dias"}`;
 
 /** "o Senado", "a Câmara" */
 export const casaNome = (p: Politico) => (p.casa === "camara" ? "Câmara" : "Senado");

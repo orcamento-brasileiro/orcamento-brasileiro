@@ -12,7 +12,8 @@ import PaginaEstadual from "../../../components/politicos/PaginaEstadual.astro";
 import EmendasDeAntes from "../../../components/politicos/EmendasDeAntes.astro";
 import { cargoDeAntes, emendasDeAntes } from "../../../lib/duas-esferas";
 import { nomeArea } from "../../../lib/emendas-panorama";
-import { anoPadrao, caminhoIbge, caminhoPolitico, cargoTopo, docPoliticos, ehEstadual, partidoDe, type Ano, type Politico } from "../../../lib/politicos";
+import CotaZero from "../../../components/politicos/CotaZero.astro";
+import { anoInteiro, anoPadrao, caminhoIbge, caminhoPolitico, cargoTopo, diasNoCargo, docPoliticos, ehEstadual, partidoDe, type Ano, type Politico } from "../../../lib/politicos";
 
 export function getStaticPaths() {
   return (docPoliticos?.politicos ?? []).flatMap((p) => [
@@ -53,6 +54,7 @@ function deEstado(uf: string) {
 }
 /** Até que mês vai o ano (o ano corrente ainda não fechou). */
 function ultimoMes(a: Ano): number {
+  if (a.noCargo) return a.noCargo.ate;
   const m = a.cota?.mes ?? [];
   for (let i = 11; i >= 0; i--) if (Math.abs(m[i] ?? 0) > 0) return i + 1;
   return 12;
@@ -72,7 +74,11 @@ function frase(ano: string, a: Ano) {
   const quando = a.cota?.meses === 1 ? `Em ${MESES[ultimoMes(a) - 1]} de ${ano}`
     : Number(ano) === new Date().getFullYear() ? `Em ${ano}, até ${MESES[ultimoMes(a) - 1]}` : `Em ${ano}`;
   const partes: string[] = [];
-  if (a.cota && a.gabinete) partes.push(`${quando}, o mandato ${dela} custou <strong>${milhoes(c.total)}</strong>, somando salário, cota parlamentar e assessores.`);
+  // Senador que não usou a cota: diz o R$ 0 com todas as letras.
+  if (a.noCargo) partes.push(anoInteiro(ano, a)
+    ? `${quando}, ${ela} recebeu <strong>${milhoes(c.salario)}</strong> de salário e não usou a cota parlamentar: gastou <strong>R$ 0</strong>.`
+    : `Em ${ano}, ${ela} ficou <strong>${diasNoCargo(a)}</strong> no cargo e não usou a cota parlamentar: gastou <strong>R$ 0</strong>.`);
+  else if (a.cota && a.gabinete) partes.push(`${quando}, o mandato ${dela} custou <strong>${milhoes(c.total)}</strong>, somando salário, cota parlamentar e assessores.`);
   else if (a.cota) partes.push(`${quando}, ${ela} recebeu <strong>${milhoes(c.salario)}</strong> de salário e <strong>${milhoes(c.cota)}</strong> da cota parlamentar.`);
   else partes.push(`${quando}:`);
   if (a.emendas) partes.push(`${a.cota ? Ela : ela.charAt(0).toUpperCase() + ela.slice(1)} indicou <strong>${milhoes(a.emendas.total)}</strong> em emendas, pagas para ${a.emendas.lugares} ${a.emendas.lugares === 1 ? "lugar" : "lugares"}.`);
@@ -122,7 +128,7 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
     {anos.map((ano) => {
       const a = p.anos[ano];
       const c = custo(a);
-      const cota = a.cota;
+      const cota = a.noCargo ? undefined : a.cota;   // sem gasto na cota: CotaZero no lugar das listas vazias
       const comp = cota?.comparacao;
       const dif = comp ? cota!.porMes / comp.mediana - 1 : null;
       const tetoMes = cota?.teto && cota.meses ? cota.teto / cota.meses : null;
@@ -140,6 +146,8 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
       });
       return (
         <div class="bloco-ano" data-ano={ano} hidden={ano !== padrao}>
+          {a.noCargo && <CotaZero p={p} ano={ano} rotulo={rotuloAno(ano)} subsidio={nf2.format(subsidioEm(ano, ultimoMes(a)))} colegas={colegas} />}
+
           {cota && (
             <section>
               <h2>Quanto custou em {rotuloAno(ano)}</h2>
@@ -277,7 +285,7 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
             ) : p.atual === false ? (
               <p class="texto">As emendas {dela} estão na <a href={`/politicos/${p.uf.toLowerCase()}/${p.outros.find((o) => o.atual)?.slug}${p.outros.some((o) => o.atual && o.chave.startsWith("tse-")) ? "#emendas-antes" : ""}`}>página de {p.outros.find((o) => o.atual)?.cargo.toLowerCase()}</a>, com todos os anos.</p>
             ) : (
-              <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. Suplentes que ficam pouco tempo no cargo em geral não têm emendas próprias.`}</p>
+              <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. ${p.exercicio ? "Quem fica" : "Suplentes que ficam"} pouco tempo no cargo em geral não ${p.exercicio ? "tem" : "têm"} emendas próprias.`}</p>
             )}
           </section>
         </div>
@@ -334,7 +342,7 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
         <li>A cota é um reembolso. {p.casa === "camara" ? "O deputado" : "O senador"} gasta, apresenta a nota fiscal e {p.casa === "camara" ? "a Câmara" : "o Senado"} devolve, até um teto por estado.</li>
         <li>Gastar muito da cota não é ilegal, e gastar pouco não quer dizer que trabalhou mais ou menos. O que vale olhar é em que foi gasto.</li>
         <li>O teto é maior para quem vem de longe, porque as passagens custam mais. Por isso comparamos com os colegas do mesmo estado.</li>
-        <li>O salário do ano é aproximado: contamos como meses no cargo os meses com gasto na cota. O número de assessores é o de hoje, não o de cada ano.</li>
+        <li>O salário do ano é aproximado: contamos {p.exercicio ? "os dias no cargo, pela lista do Senado" : "como meses no cargo os meses com gasto na cota"}. O número de assessores é o de hoje, não o de cada ano.</li>
         <li>A emenda é uma indicação. O dinheiro só chega quando o governo federal libera o pagamento, e quem recebe decide como usar. As emendas de bancada e de comissão, indicadas em grupo, não entram aqui.</li>
         <li>Os bens são os que {ela} declarou ao TSE na eleição, pelo valor declarado, que em geral é o de compra.</li>
         <li>Salário, cota e assessores não são tudo: ficam de fora o apartamento funcional ou o auxílio-moradia, o plano de saúde e a estrutura da Casa.</li>

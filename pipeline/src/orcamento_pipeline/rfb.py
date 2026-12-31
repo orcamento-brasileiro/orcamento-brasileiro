@@ -60,6 +60,8 @@ APELIDOS = {
     ("campodesantana", "PB"): "tacima", ("vilaalta", "PR"): "altoparaiso",
     ("presidentejuscelino", "RN"): "serracaiada", ("augustosevero", "RN"): "campogrande",
     ("januariocicco", "RN"): "boasaude", ("serido", "PB"): "saovicentedoserido",
+    # como o Fundo Nacional de Saúde escreve
+    ("arez", "RN"): "ares", ("saoluizdoanaua", "RR"): "saoluiz",
 }
 # Fernando de Noronha é distrito estadual: não tem prefeitura nem lugar no mapa.
 IGNORAR = {("fernandodenoronha", "PE")}

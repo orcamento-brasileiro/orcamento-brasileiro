@@ -1,7 +1,9 @@
+import json
+
 import pytest
 
 from orcamento_pipeline import analise_emendas_saude as a
-from orcamento_pipeline import fns
+from orcamento_pipeline import fns, rfb
 from orcamento_pipeline.autores_emendas import CODIGO_DE
 
 
@@ -144,6 +146,17 @@ def test_na_referencia_cada_pedro_chaves_tem_as_suas_cidades():
     assert ufs("3672") == {a: {"GO"} for a in (2016, 2017, 2018, 2019)}
     assert ufs("3843") == {2017: {"MS"}, 2018: {"MS", "SP"}, 2019: {"MS", "SP"}}
     assert not any(autor.startswith("pedro chaves") for _, _, autor in pesos)
+
+
+@pytest.mark.parametrize("no_fns, uf, ibge", [("JANUARIO CICCO", "RN", "2405306"), ("AREZ", "RN", "2401206"), ("SAO LUIZ DO ANAUA", "RR", "1400605")])
+def test_cidade_que_o_fns_escreve_com_outro_nome(tmp_path, monkeypatch, no_fns, uf, ibge):
+    nomes = {"2405306": ["Boa Saúde", "RN"], "2401206": ["Arês", "RN"], "1400605": ["São Luiz", "RR"], "2401107": ["Areia Branca", "RN"]}
+    (tmp_path / "nomes.json").write_text(json.dumps({"mun": nomes}), encoding="utf-8")
+    monkeypatch.setattr(rfb, "NOMES", tmp_path / "nomes.json")
+    assert rfb.casador()(no_fns, uf) == ibge
+    pesos, sem_ibge, _ = fns._pesos_da_referencia()
+    assert any(d[0] == ibge for ds in pesos.values() for d in ds)      # e a cópia de referência já a traz
+    assert sem_ibge == 0                                               # nenhuma proposta paga fica sem cidade
 
 
 def test_com_controle_tira_o_ponto_de_partida():

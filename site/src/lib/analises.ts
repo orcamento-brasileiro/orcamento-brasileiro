@@ -8,6 +8,7 @@
 import resultados from "../../../analises/emendas-votos/resultados.json";
 import os from "../../../analises/os-saude/resultados.json";
 import es from "../../../analises/emendas-saude/resultados.json";
+import { RESPOSTA_REPASSES, RESUMO_REPASSES } from "./analise-emendas-repasses";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
 import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
 import { RESPOSTA_PEC, RESUMO_PEC } from "./analise-pec";
@@ -32,6 +33,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "emendas-repasses",
+    titulo: "As emendas chegam às cidades pobres? E o dinheiro que o governo escolhe mandar?",
+    resposta: RESPOSTA_REPASSES,
+    resumo: RESUMO_REPASSES,
+    data: "2026-12-31",
+    temas: ["Emendas", "Cidades", "Desigualdade"],
+    fontes: "TCU (painel de transferências e emendas), IBGE (Censo 2022), Transferegov, Portal da Transparência",
+    github: `${REPO}/emendas-repasses`,
+  },
   {
     slug: "streaming",
     titulo: "Lei do streaming: de cada R$ 100 da nova cobrança, para onde vai o dinheiro?",

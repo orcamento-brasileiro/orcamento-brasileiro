@@ -195,6 +195,7 @@ roda na publicação. São estudos com data e ano fixos; não entram no plano de
 | `/analises/pec-ajuste-fiscal` | `analise-pec-ajuste-fiscal` |
 | `/analises/trava-beneficios` | `analise-trava-beneficios` |
 | `/analises/streaming` | `analise-streaming` |
+| `/analises/emendas-repasses` | `analise-emendas-repasses` (`--baixar` refaz os dados guardados; uns 2 minutos) |
 
 ## Plano
 

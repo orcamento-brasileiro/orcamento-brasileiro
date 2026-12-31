@@ -1,0 +1,440 @@
+{
+ "atualizado_em": "2026-12-31",
+ "periodo": {
+  "de": "2022-01",
+  "ate": "2026-11"
+ },
+ "grupos": [
+  {
+   "cidades": 2138,
+   "moradores": 39878484,
+   "renda": 742
+  },
+  {
+   "cidades": 1471,
+   "moradores": 40231484,
+   "renda": 1183
+  },
+  {
+   "cidades": 1116,
+   "moradores": 39948900,
+   "renda": 1548
+  },
+  {
+   "cidades": 684,
+   "moradores": 40120594,
+   "renda": 1940
+  },
+  {
+   "cidades": 159,
+   "moradores": 40080746,
+   "renda": 2680
+  }
+ ],
+ "emendas": {
+  "total_bi": 137.87,
+  "fatia": [
+   43.05,
+   23.47,
+   17.27,
+   11.89,
+   4.32
+  ],
+  "por_morador": [
+   302.7,
+   163.62,
+   121.24,
+   83.08,
+   30.23
+  ]
+ },
+ "escolha": {
+  "total_bi": 32.81,
+  "fatia": [
+   42.7,
+   19.66,
+   18.32,
+   13.89,
+   5.44
+  ],
+  "por_morador": [
+   71.45,
+   32.6,
+   30.61,
+   23.1,
+   9.05
+  ]
+ },
+ "regra_sem_fpm": {
+  "total_bi": 458.42,
+  "fatia": [
+   50.46,
+   20.27,
+   11.98,
+   9.7,
+   7.59
+  ],
+  "por_morador": [
+   1179.75,
+   469.85,
+   279.66,
+   225.38,
+   176.5
+  ]
+ },
+ "mac": {
+  "total_bi": 212.05,
+  "fatia": [
+   10.12,
+   16.1,
+   20.94,
+   23.62,
+   29.21
+  ],
+  "por_morador": [
+   109.48,
+   172.61,
+   226.12,
+   253.97,
+   314.28
+  ],
+  "escolha_se_contar": 14.49
+ },
+ "fundeb": {
+  "total_bi": 191.15,
+  "fatia": [
+   72.86,
+   19.5,
+   4.6,
+   1.89,
+   1.15
+  ],
+  "por_morador": [
+   710.33,
+   188.43,
+   44.75,
+   18.31,
+   11.15
+  ]
+ },
+ "fpm_2025": {
+  "total_bi": 171.29,
+  "fatia": [
+   31.68,
+   23.29,
+   22.06,
+   16.69,
+   6.28
+  ],
+  "por_morador": [
+   1360.94,
+   991.67,
+   945.72,
+   712.65,
+   268.17
+  ]
+ },
+ "tipos": {
+  "individual (sem Pix)": {
+   "total_bi": 52.54,
+   "fatia": [
+    37.42,
+    23.76,
+    20.05,
+    13.46,
+    5.31
+   ],
+   "por_morador": [
+    100.27,
+    63.11,
+    53.63,
+    35.84,
+    14.15
+   ]
+  },
+  "Pix": {
+   "total_bi": 28.84,
+   "fatia": [
+    46.45,
+    22.87,
+    15.8,
+    11.22,
+    3.66
+   ],
+   "por_morador": [
+    68.32,
+    33.35,
+    23.2,
+    16.41,
+    5.35
+   ]
+  },
+  "bancada": {
+   "total_bi": 17.59,
+   "fatia": [
+    49.03,
+    20.67,
+    15.13,
+    10.63,
+    4.53
+   ],
+   "por_morador": [
+    43.99,
+    18.38,
+    13.55,
+    9.48,
+    4.05
+   ]
+  },
+  "comissão": {
+   "total_bi": 21.79,
+   "fatia": [
+    45.02,
+    25.16,
+    15.65,
+    10.94,
+    3.23
+   ],
+   "por_morador": [
+    50.02,
+    27.71,
+    17.36,
+    12.09,
+    3.57
+   ]
+  },
+  "relator": {
+   "total_bi": 16.96,
+   "fatia": [
+    46.15,
+    24.37,
+    15.45,
+    10.46,
+    3.56
+   ],
+   "por_morador": [
+    39.92,
+    20.9,
+    13.34,
+    8.99,
+    3.07
+   ]
+  },
+  "convênios": {
+   "total_bi": 10.58,
+   "fatia": [
+    47.85,
+    20.25,
+    16.72,
+    11.49,
+    3.69
+   ],
+   "por_morador": [
+    25.82,
+    10.83,
+    9.01,
+    6.16,
+    1.98
+   ]
+  },
+  "obras e equipamentos": {
+   "total_bi": 22.23,
+   "fatia": [
+    40.24,
+    19.38,
+    19.08,
+    15.03,
+    6.27
+   ],
+   "por_morador": [
+    45.62,
+    21.77,
+    21.6,
+    16.94,
+    7.07
+   ]
+  }
+ },
+ "faixa95": {
+  "emendas": [
+   39.9,
+   47.1
+  ],
+  "escolha": [
+   39.7,
+   46.0
+  ],
+  "diferenca": [
+   -1.3,
+   2.4
+  ]
+ },
+ "parecidas": {
+  "emendas": {
+   "valor": 113,
+   "faixa95": [
+    109,
+    117
+   ]
+  },
+  "escolha": {
+   "valor": 116,
+   "faixa95": [
+    109,
+    123
+   ]
+  }
+ },
+ "degraus": {
+  "emendas": [
+   43.0,
+   30.0,
+   20.6
+  ],
+  "escolha": [
+   42.7,
+   29.1,
+   20.4
+  ]
+ },
+ "anos": [
+  {
+   "ano": 2022,
+   "emendas": 42.24,
+   "emendas_bi": 19.89,
+   "escolha": 33.52,
+   "escolha_bi": 2.21
+  },
+  {
+   "ano": 2023,
+   "emendas": 42.04,
+   "emendas_bi": 25.42,
+   "escolha": 40.28,
+   "escolha_bi": 3.78
+  },
+  {
+   "ano": 2024,
+   "emendas": 43.08,
+   "emendas_bi": 29.93,
+   "escolha": 43.68,
+   "escolha_bi": 5.29
+  },
+  {
+   "ano": 2025,
+   "emendas": 42.67,
+   "emendas_bi": 33.13,
+   "escolha": 39.36,
+   "escolha_bi": 10.79
+  },
+  {
+   "ano": 2026,
+   "emendas": 44.84,
+   "emendas_bi": 29.51,
+   "escolha": 48.31,
+   "escolha_bi": 10.73
+  }
+ ],
+ "peso_2025": {
+  "total_bi": 377.9,
+  "de_cada_100": {
+   "fpm": 45.3,
+   "regra": 29.4,
+   "mac": 13.3,
+   "emendas": 8.8,
+   "escolha": 2.9,
+   "outros": 0.3
+  }
+ },
+ "testes": {
+  "renda média (a conta da página)": {
+   "emendas": 43.0,
+   "escolha": 42.7,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 116
+  },
+  "renda mediana": {
+   "emendas": 42.2,
+   "escolha": 42.1,
+   "emendas_parecidas": 109,
+   "escolha_parecidas": 109
+  },
+  "moradores com até meio salário mínimo": {
+   "emendas": 42.4,
+   "escolha": 42.3,
+   "emendas_parecidas": 108,
+   "escolha_parecidas": 108
+  },
+  "moradores no Cadastro Único com até meio salário mínimo": {
+   "emendas": 43.0,
+   "escolha": 42.3,
+   "emendas_parecidas": 107,
+   "escolha_parecidas": 107
+  },
+  "renda declarada no imposto de renda, por morador": {
+   "emendas": 43.1,
+   "escolha": 43.5,
+   "emendas_parecidas": 116,
+   "escolha_parecidas": 117
+  },
+  "IDHM de 2010": {
+   "emendas": 44.6,
+   "escolha": 44.0,
+   "emendas_parecidas": 115,
+   "escolha_parecidas": 119
+  },
+  "nosso índice das cidades": {
+   "emendas": 43.0,
+   "escolha": 41.8,
+   "emendas_parecidas": 114,
+   "escolha_parecidas": 108
+  },
+  "sem as capitais": {
+   "emendas": 38.0,
+   "escolha": 38.6,
+   "emendas_parecidas": 107,
+   "escolha_parecidas": 111
+  },
+  "sem as cidades com mais de 500 mil moradores": {
+   "emendas": 35.6,
+   "escolha": 36.8,
+   "emendas_parecidas": 108,
+   "escolha_parecidas": 111
+  },
+  "sem o Rio Grande do Sul": {
+   "emendas": 43.8,
+   "escolha": 44.0,
+   "emendas_parecidas": 114,
+   "escolha_parecidas": 115
+  },
+  "com o reforço da saúde na escolha do governo": {
+   "emendas": 43.0,
+   "escolha": 42.9,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 118
+  },
+  "convênio com parlamentar no Transferegov como emenda": {
+   "emendas": 43.1,
+   "escolha": 42.7,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 116
+  },
+  "só convênios": {
+   "emendas": 43.0,
+   "escolha": 47.9,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 99
+  },
+  "com o dinheiro que vai para entidades": {
+   "emendas": 41.3,
+   "escolha": 23.3,
+   "emendas_parecidas": 111,
+   "escolha_parecidas": 106
+  },
+  "com o teto de hospitais do SUS na escolha do governo": {
+   "emendas": 43.0,
+   "escolha": 14.5,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 81
+  }
+ }
+}

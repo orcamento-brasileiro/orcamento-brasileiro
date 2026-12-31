@@ -15,7 +15,7 @@ fosse dividido igualmente por morador, cada grupo ficaria com R$ 20 de cada R$ 1
 |---|---|---|---|---|---|---|
 | **Emendas** | **43,0** | 23,5 | 17,3 | 11,9 | 4,3 | 137,9 |
 | **Escolha do governo** (convênios e obras) | **42,7** | 19,7 | 18,3 | 13,9 | 5,4 | 32,8 |
-| Segue regra, sem o FPM | 50,5 | 20,3 | 12,0 | 9,7 | 7,6 | 458,5 |
+| Segue regra, sem o FPM | 50,5 | 20,3 | 12,0 | 9,7 | 7,6 | 458,4 |
 | FPM, só 2025 | 31,7 | 23,3 | 22,1 | 16,7 | 6,3 | 171,3 |
 | À parte: hospitais e especialistas do SUS | 10,1 | 16,1 | 20,9 | 23,6 | 29,2 | 212,1 |
 
@@ -100,7 +100,8 @@ divisão citada: são uns R$ 15 bilhões, 3% do que segue regra. Não mexem na c
   muda o resultado (43,0 × 42,9).
 - **Defesa civil (R$ 4,6 bi)**, que segue o desastre ([Lei 12.340/2010](https://www2.camara.leg.br/legin/fed/lei/2010/lei-12340-1-dezembro-2010-609599-normaatualizada-pl.html)),
   e ações sem regra clara (R$ 2,0 bi).
-- **Convênios em que o Transferegov registra um parlamentar** e o painel do TCU não (R$ 0,7 bi).
+- **Convênios em que o Transferegov registra um parlamentar** e o painel do TCU não (R$ 0,7 bi). Contados como
+  emenda, não mudam o resultado (43,1 × 42,7).
 - **O que não foi para prefeitura.** Governos estaduais receberam R$ 22,3 bi de emendas e R$ 12,8 bi da escolha do
   governo; entidades, empresas e consórcios, R$ 7,4 bi e R$ 36,0 bi. Somando as entidades e os consórcios à cidade onde
   ficam, dá 41,3 × 23,3: boa parte desse dinheiro do governo é pesquisa, que fica onde está o instituto.

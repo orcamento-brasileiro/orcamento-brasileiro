@@ -168,14 +168,22 @@ def _natureza(entidade: str) -> str:
     return "Fundo Público da Administração Municipal"
 
 
+# Quando o nome engana, vale o CNPJ. O "FUNDO ESPECIAL DE SAUDE", em Campo Grande, é do governo de Mato Grosso do Sul: é
+# assim que o Portal o registra. De 2016 a 2024 é o único fundo estadual que o nome não entrega, e nenhum fundo municipal
+# passa por estadual (os 5.982 CNPJs das planilhas que o Portal também traz, comparados pela natureza jurídica em 31/12/2026).
+NATUREZA_DO_CNPJ = {"03517102000177": "Fundo Público da Administração Estadual"}
+
+
 class Divisor:
-    """Para cada (ano, tipo de emenda, parlamentar), os destinos do FNS e o peso de cada um."""
+    """Para cada (ano, tipo de emenda, parlamentar), os destinos do FNS e o peso de cada um. A natureza de NATUREZA_DO_CNPJ é
+    posta aqui, por onde passam tanto as planilhas quanto a cópia de referência, que guarda a que o nome sugere."""
 
     def __init__(self, pesos, sem_ibge: float, total: float):
         self._partes: dict[tuple, list[Parte]] = {}
         self.sem_ibge = sem_ibge
         self.total = total
         for chave_, destinos in pesos.items():
+            destinos = {(*d[:5], NATUREZA_DO_CNPJ.get(d[4], d[5])): v for d, v in destinos.items()}
             soma = sum(destinos.values())
             if soma <= 0:
                 continue

@@ -1,0 +1,61 @@
+{
+ "painel_do_tcu": {
+  "carga": "2026-12-31",
+  "ultima_transferencia": "2026-11-30"
+ },
+ "periodo": {
+  "de": "2022-01",
+  "ate": "2026-11"
+ },
+ "sem_cidade_mi": 5.5,
+ "quem_recebeu_bi": {
+  "convenio": {
+   "Consórcio": 0.18,
+   "Empresa": 0.01,
+   "Estadual": 4.21,
+   "Municipal": 10.58,
+   "OSC": 10.05
+  },
+  "convenio_com_parlamentar": {
+   "Estadual": 0.14,
+   "Municipal": 0.73,
+   "OSC": 0.12
+  },
+  "desastre": {
+   "Estadual": 0.42,
+   "Municipal": 4.56
+  },
+  "emenda": {
+   "Consórcio": 0.3,
+   "Estadual": 22.32,
+   "Municipal": 137.87,
+   "OSC": 7.15
+  },
+  "mac": {
+   "Estadual": 124.51,
+   "Indefinido": 4.72,
+   "Municipal": 212.13
+  },
+  "misto": {
+   "Estadual": 20.28,
+   "Municipal": 1.97,
+   "OSC": 15.43
+  },
+  "obra": {
+   "Consórcio": 0.03,
+   "Empresa": 4.32,
+   "Estadual": 8.63,
+   "Municipal": 22.23,
+   "OSC": 21.42
+  },
+  "reforco": {
+   "Estadual": 1.16,
+   "Municipal": 6.43
+  },
+  "regra": {
+   "Estadual": 73.08,
+   "Municipal": 458.48,
+   "OSC": 0.04
+  }
+ }
+}

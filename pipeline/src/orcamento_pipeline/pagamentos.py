@@ -97,6 +97,13 @@ CONSORCIO_UG = re.compile(r"(?i)\s*cons[oó]rcio")
 # O CPF aparece junto ou com ponto, traço, barra e espaços ("028.633.156 - 09", "999.999.999.99", "999 999 999 99").
 CPF_NO_NOME = re.compile(r"(?<!\d)\d{3}[.,\s]?\s?\d{3}[.,\s]?\s?\d{3}\s*[./-]?\s*\d{2}(?!\d)")
 MEI = re.compile(rf"^\d{{2}}\.?\d{{3}}\.?\d{{3}}\s|{CPF_NO_NOME.pattern}")
+# Alguns tribunais cortam o nome num tamanho fixo, e do CPF do fim sobra só o começo ("FULANO DE TAL 1234567"): de 3 a 10
+# números, escritos como um CPF (juntos ou "123.456.7").
+_COMECO_DE_CPF = re.compile(r"(?<!\d)(?<!\d[\s.,/-])\d{3}(?:[.,\s]?\d{1,2}|[.,\s]?\d{3}(?:[.,\s]?\d{1,2}|[.,\s]?\d{3}(?:\s*[./-]?\s*\d)?)?)?\W*$")
+TAMANHOS_DO_CORTE = {30, 40, 50}
+# O que vem antes do número e diz que ele é outra coisa: o nome é de uma empresa ou entidade, ou é um telefone, uma conta, um código.
+_OUTRO_NUMERO = re.compile(r"\b(?:LTDA|LIMITADA|EIRELI|S/A|CIA|COMPANHIA|ENERGIA|HOSPITAL|SANTA CASA|ASSOCIACAO|COOPERATIVA|CONSORCIO|FUNDACAO|INSTITUTO|SINDICATO"
+                           r"|MUNICIPIO|PREFEITURA)\b|\b(?:TEL|TELEFONE|FONE|CEL|CELULAR|WHATSAPP|CONTA|COD|CODIGO)\b[\s:.-]*\(?$")
 
 
 def _sem_acento(s: str) -> str:
@@ -122,6 +129,21 @@ def cnpj_valido(doc: str) -> bool:
 
 def cpf_valido(doc: str) -> bool:
     return len(doc) == 11 and doc.isdigit() and len(set(doc)) > 1 and _digitos_ok(doc, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2])
+
+
+def cpf_cortado(nome: str, cnpj: str) -> bool:
+    """O nome termina com o começo de um CPF: é o de uma pessoa, e nem um pedaço do número pode sair. Não conta o começo do
+    próprio CNPJ ("FULANO DE TAL 12.345.678"). Com 3 ou 4 números ("AUTO POSTO 2000"), só se o nome tem o tamanho de um corte."""
+    m = _COMECO_DE_CPF.search(nome or "")
+    if not m or _OUTRO_NUMERO.search(_sem_acento(nome[:m.start()])):
+        return False
+    digitos = re.sub(r"\D", "", m[0])
+    return not cnpj.startswith(digitos) and (len(digitos) >= 5 or len(nome) in TAMANHOS_DO_CORTE)
+
+
+def nome_com_cpf(nome: str, cnpj: str) -> bool:
+    """O nome do fornecedor traz um CPF, inteiro ou cortado: não pode ir para o arquivo."""
+    return bool(CPF_NO_NOME.search(nome or "")) or cpf_cortado(nome, cnpj)
 
 
 def eh_empresa(doc: str, elemento: str) -> bool:
@@ -173,7 +195,7 @@ def tipo_do_credor(l: dict, nome: str) -> int:
         return PREVIDENCIA
     if modalidade in MODALIDADES_ORGAO or ORGAO_NOME.search(nome):
         return ORGAO
-    if not eh_empresa(l["cpf_cnpj"], elemento) or MEI.search(nome):
+    if not eh_empresa(l["cpf_cnpj"], elemento) or MEI.search(nome) or cpf_cortado(nome, re.sub(r"\D", "", l["cpf_cnpj"]).zfill(14)):
         return PESSOA
     return EMPRESA
 

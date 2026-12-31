@@ -283,7 +283,7 @@ def nome_do_cnpj(cnpj: str, cache: dict) -> str:
 
 def completar_nomes(mun: dict) -> int:
     """Põe o nome (razão social) nos maiores fornecedores que vieram só com o CNPJ. Se o cadastro mostra que é um
-    microempreendedor com o CPF no nome, ele sai das listas: o nome é o de uma pessoa."""
+    microempreendedor com o CPF no nome, inteiro ou cortado, ele sai das listas: o nome é o de uma pessoa."""
     cache = json.loads(CACHE_CNPJ.read_text(encoding="utf-8")) if CACHE_CNPJ.exists() else {}
     faltou = 0
     for resumo in mun.values():
@@ -293,7 +293,7 @@ def completar_nomes(mun: dict) -> int:
                 faltou += credor[0].startswith("CNPJ ")
         for lista in LISTAS:
             if lista in resumo:
-                resumo[lista] = [credor for credor in resumo[lista] if not pb.CPF_NO_NOME.search(credor[0])]
+                resumo[lista] = [credor for credor in resumo[lista] if not pb.nome_com_cpf(credor[0], credor[1])]
     CACHE_CNPJ.parent.mkdir(parents=True, exist_ok=True)
     CACHE_CNPJ.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     return faltou

@@ -58,6 +58,7 @@ const corDaBarra = (cod: string, i: number) => (cod === "outras" ? "var(--areia)
 
 const palavra = palavraDoDia();
 const fmtPct = (p: number) => Math.round(p);
+const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fica sozinho no fim da linha
 ---
 
 <Base
@@ -88,7 +89,7 @@ const fmtPct = (p: number) => Math.round(p);
         {ultimo && cem.length > 1 && (
           <section class="federal" id="federal">
             <h2>E o governo federal, gasta com quê?</h2>
-            <p>Em {anoBase}, ele podia gastar {moedaExtenso(ultimo.atualizado)} e pagou {moedaExtenso(ultimo.realizado)}. De cada R$ 100 que podia gastar:</p>
+            <p>Em {anoBase}, ele podia gastar {semQuebra(moedaExtenso(ultimo.atualizado))} e pagou {semQuebra(moedaExtenso(ultimo.realizado))}. De cada R$&nbsp;100 que podia gastar:</p>
             <ul>
               {cem.map((c, i) => (
                 <li>
@@ -297,11 +298,10 @@ const fmtPct = (p: number) => Math.round(p);
   .federal { padding: 36px 0 32px; display: flex; flex-direction: column; gap: 16px; }
   .federal h2 { font-size: 30px; line-height: 1.12; }
   .federal p { margin: 0; color: var(--texto-2); }
-  .federal ul { list-style: none; margin: 0; padding: 0; }
-  .federal li a {
-    display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 7px 0;
-    color: var(--tinta); text-decoration: none;
-  }
+  /* A coluna do "R$" tem a largura do maior valor, para não encostar no nome quando a letra do celular é grande. */
+  .federal ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(62px, max-content) minmax(0, 1fr); column-gap: 12px; }
+  .federal li, .federal li a { grid-column: 1 / -1; display: grid; grid-template-columns: 62px minmax(0, 1fr); grid-template-columns: subgrid; }
+  .federal li a { align-items: center; column-gap: 12px; padding: 7px 0; color: var(--tinta); text-decoration: none; }
   .federal li strong { font-size: 22px; line-height: 1.1; white-space: nowrap; }
   .federal li span { font-size: 15px; line-height: 1.3; }
   .federal li i { display: block; height: 12px; margin-top: 4px; }

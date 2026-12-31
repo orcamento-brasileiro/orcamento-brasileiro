@@ -29,7 +29,7 @@ if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     <span class="rotulo">{rotulo}</span>
     <span class="caixa">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-      <input type="search" placeholder="Ex.: Juazeiro, Campinas" data-busca autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="cidades-res" autofocus={!resumida} />
+      <input type="search" placeholder={resumida ? "Ex.: Campinas" : "Ex.: Juazeiro, Campinas"} data-busca autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-controls="cidades-res" autofocus={!resumida} />
       <button type="button" class="limpar" data-limpar aria-label="Apagar" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
@@ -341,8 +341,8 @@ if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     .caixa input { font-size: 20px; }
     .rotulo { font-size: 13px; }
     .resumida .rotulo { font-size: 14px; color: var(--tinta); }
-    .resumida .chips :global(a) { font-size: 15px; padding: 0 13px; }
+    /* Os quatro botões do mesmo tamanho, em duas colunas; o que não couber passa para a linha de baixo do botão. */
+    .resumida .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+    .resumida .chips :global(a) { display: block; align-content: center; font-size: 15px; line-height: 1.25; padding: 11px 12px; }
   }
-  /* Em 320px o exemplo do campo não cabia inteiro. */
-  @media (max-width: 340px) { .caixa input { font-size: 18px; } }
 </style>

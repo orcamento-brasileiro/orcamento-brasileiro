@@ -56,8 +56,11 @@ commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada fo
 - Cópia de trabalho: `docs/video-vox/skill/`, fora do git (ver `.gitignore`), com `npm install`
   (`puppeteer-core`, que usa o Chrome já instalado) e `three@0.149.0` (`--no-save`), de onde sai o `three.min.js`.
 - Da skill usei sem mudar: `scripts/stitch_maps.py` (mosaicos Esri), `scripts/mix_vox_audio.py`
-  (`--analyze` para conferir os tempos e a trilha sintetizada). O `render_video.mjs` e o
-  `vox_scene_template.html` foram adaptados para vertical nos arquivos abaixo.
+  (`--analyze` para conferir os tempos e a trilha sintetizada).
+- O que está no git é código nosso. O `render_vertical.mjs` e as cenas (`molde.html` e `cena/sp-vox.html`) começaram
+  como adaptação de arquivos da skill, que não diz a licença, e as partes que vinham dela foram reescritas em
+  31/12/2026: o render inteiro e, nas cenas, o palco, o mapa em 3D, a câmera, os contornos, a rota, os pinos e os
+  desenhos deles. O estilo (cores, tamanhos, tempos) continua o mesmo. Não trazer de volta trecho da skill.
 
 ## Arquivos (os que estão no git)
 
@@ -73,7 +76,7 @@ commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada fo
 | `aluno-3550308-2025.json` | o resultado do aluno.py para São Paulo |
 | `emenda.py` | troca uma frase da narração por outra gravada sozinha, com as mesmas pausas |
 | `roteiro-sp-v2.json` | o roteiro novo (frases a, b, r, c–h), no formato do `voz.py` |
-| `render_vertical.mjs` | `--audit` (folha de 8 quadros) e o vídeo; `--gl swiftshader` para Linux sem GPU |
+| `render_vertical.mjs` | `--info` (duração e sons da trilha), `--audit` (folha de quadros para conferir) e o vídeo; `--gl swiftshader` para Linux sem GPU. Usa o `puppeteer-core` instalado aqui ou em `skill/` |
 
 Fica fora do git: `skill/`, `cena/assets/` (mosaicos, foto, cópias dos dados) e `saida/`.
 

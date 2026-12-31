@@ -11,6 +11,7 @@ import Tabela from "../explorer/Tabela";
 import BarrasAno, { type Ponto } from "../explorer/BarrasAno";
 import Degraus, { Voltar, type Degrau } from "../explorer/Degraus";
 import type { Item, Rotulos, Valores } from "../../lib/dados";
+import { SAUDE_ATE_2024 } from "../../lib/emendas-destino";
 import { moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import "../explorer/explorer.css";
 import "./explorer-emendas.css";
@@ -371,6 +372,7 @@ export default function ExplorerEmendas(props: Props) {
       <p class="exp-nota">
         <Show when={vista() === "mapa"}>Cada bloco é proporcional ao valor pago; clique para detalhar. </Show>
         Valores pagos no ano, inclusive emendas indicadas em anos anteriores, pelo lugar de quem recebeu. {anoCorrente}: até agora.
+        {" "}{SAUDE_ATE_2024}{" "}
         Fonte: Controladoria-Geral da União, Portal da Transparência.
       </p>
     </div>

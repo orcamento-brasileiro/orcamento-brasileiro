@@ -30,7 +30,7 @@ interface NoLugar { p?: [number, number, number][]; g?: [string, string, number]
 const PESSOA = "Só as emendas individuais e Pix, que são de uma pessoa. As de bancada, de comissão e de relator são decididas em grupo e não entram no valor de nenhum político.";
 const PAGO = "É o valor pago no ano, em R$ de cada ano, sem correção pela inflação. Inclui emendas de anos anteriores pagas agora, por isso quem já saiu do Congresso ainda aparece. Pago não prova que a obra ou o serviço foi feito.";
 const PARTIDO = "\"partido_hoje\" é o mais recente nos registros da Câmara e do Senado, não o da época da emenda.";
-const SAUDE = "Na saúde, até 2024, o Portal mostra o Banco do Brasil como quem recebeu; o destino aqui vem das planilhas do Fundo Nacional de Saúde.";
+const SAUDE = "Na saúde, até 2024, o Portal mostra o Banco do Brasil como quem recebeu; nas emendas de comissão de 2022 a 2024, o destino aqui vem da lista da CGU de quem recebeu; no resto, é uma estimativa com as planilhas do Fundo Nacional de Saúde.";
 const BANCO = "O Portal registra uma parte como paga ao Banco do Brasil, em Brasília. O banco costuma ser só quem repassa, e a cidade de destino não está nos dados: não diga que esse dinheiro foi para Brasília.";
 const ENCARGOS = "\"Encargos especiais\" é como o orçamento classifica as emendas Pix: não diz em que área o dinheiro foi usado.";
 /** As chaves de mcp_emendas.py para o que não tem lugar. */

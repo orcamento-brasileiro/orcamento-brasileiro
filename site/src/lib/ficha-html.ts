@@ -7,6 +7,7 @@
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
 import { contaErrada, longe, muitoPouco } from "./conta-errada";
 import { corDaRampa } from "./cores";
+import { saudeEstimada } from "./emendas-destino";
 import { termoHtml } from "./glossario";
 import { recolherMetodo } from "./metodo";
 import { separouOrigem } from "./origem-receita";
@@ -424,7 +425,7 @@ function emendasHtml(ctx: Contexto, ano: number, receita: number): string {
   const fora = entidades >= 1e5 ? `${moedaCurta(entidades)} foram direto para entidades e empresas da cidade (hospitais filantrópicos, associações), sem passar pelo caixa da prefeitura` : "";
   if (prefeitura <= 0) return `<p class="menor" data-dado>Em ${termoHtml("emenda-parlamentar", "emendas parlamentares")}, nada foi pago à prefeitura em ${ano}${fora ? `; ${fora}` : ""}. ${link}</p>`;
   return `<p class="menor" data-dado>Parte do que veio de fora são ${termoHtml("emenda-parlamentar", "emendas parlamentares")}: deputados e senadores mandaram
-    <strong>${moedaCurta(prefeitura)}</strong> à prefeitura em ${ano}${receita > 0 ? `, ${pct(prefeitura / receita)} do que ela recebeu` : ""}${fora ? `. Outros ${fora}` : ""}. ${link}</p>`;
+    <strong>${moedaCurta(prefeitura)}</strong> à prefeitura em ${ano}${receita > 0 ? `, ${pct(prefeitura / receita)} do que ela recebeu` : ""}${fora ? `. Outros ${fora}` : ""}. ${saudeEstimada(ano)} ${link}</p>`;
 }
 
 const barras = (itens: { rotulo: string; termo?: string; dica?: string; valor: string; titulo?: string; largura: number; cor: string }[]) =>

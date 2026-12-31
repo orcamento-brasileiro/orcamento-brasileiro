@@ -34,6 +34,8 @@ from datetime import date
 from ..comum import Linha, SemConsulta, eleitos_2024, mandato, sem_acento, so_letras
 
 EMPRESAS = ("saoluis",)   # valor da coluna `empresa` do orgaos.csv
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): captcha de imagem (SVG) no SIARH.
+BARREIRA = "captcha"
 UA_ELETOS = ("PREFEITO", "VICE-PREFEITO")
 
 # Colunas do CSV por nome normalizado; o CPF e os demais campos nunca são lidos.

@@ -25,7 +25,8 @@ Depois da leitura, o resumo para a página da cidade ("Quando um morador fica do
 último ano completo, vai para site/public/data/indicadores/internacoes.json e para a cópia
 pipeline/referencia/internacoes.json (o CI só copia: `uv run internacoes --sem-baixar`). A cidade de cada
 hospital vem do CSV do CNES (data/raw/datasus/cnes, baixado pelo unidades-saude). Números abaixo de 5 não
-aparecem sozinhos (somam em "outras"), para ninguém ser identificado numa cidade pequena.
+aparecem sozinhos (somam em "outras"), para ninguém ser identificado numa cidade pequena. O resumo guarda também o
+outro lado ("rec"): quantas internações os hospitais de cada cidade fizeram e quantas eram de quem mora fora.
     uv run internacoes --so-resumo     # refaz só o resumo, com o que já foi lido
 """
 
@@ -228,6 +229,24 @@ def _ano(ano: int) -> dict:
     return por
 
 
+def recebidas(d: dict, cidade_do: dict[str, str]) -> dict[str, tuple[int, int, dict[str, int]]]:
+    """O outro lado das internações: por cidade do hospital, quantas os hospitais dela fizeram, quantas eram de quem
+    mora em outra cidade e de onde essas vieram ({cidade onde mora: internações}). O hospital sem cidade no CNES fica de
+    fora. Conta internações, não pessoas."""
+    por: dict = defaultdict(lambda: [0, 0, defaultdict(int)])
+    for mora, x in d.items():
+        for h, k in x["hosp"].items():
+            onde = cidade_do.get(h)
+            if not onde:
+                continue
+            r = por[onde]
+            r[0] += k
+            if onde != mora:
+                r[1] += k
+                r[2][mora] += k
+    return {c_: (r[0], r[1], dict(r[2])) for c_, r in por.items()}
+
+
 def resumir() -> dict:
     """O resumo por cidade do último ano completo (ver o cabeçalho)."""
     completos = [a for a in range(PRIMEIRO_ANO, date.today().year)
@@ -243,6 +262,8 @@ def resumir() -> dict:
     d = series[ano]
 
     br = [sum(v["t"][i] for v in d.values()) for i in range(5)]
+    vem = recebidas(d, cidade_do)
+    vem_todas, vem_fora = sum(r[0] for r in vem.values()), sum(r[1] for r in vem.values())
     causas_br = [0] * (len(CAUSAS) + 1)
     for v in d.values():
         for cid, n in v["cid"].items():
@@ -276,6 +297,15 @@ def resumir() -> dict:
                 mostrados.append([c_, k, hosp])
             else:
                 outras += k
+        # Quem vem de fora: as internações nos hospitais da cidade, as de moradores de outras cidades (menos de 5: −1),
+        # de quantas cidades e as 4 de onde mais vêm (com 5 ou mais).
+        rec = None
+        if seis in vem and vem[seis][0]:
+            todas, de_fora, origem = vem[seis]
+            de = [[c_, k] for c_, k in sorted(origem.items(), key=lambda t: -t[1]) if k >= MINIMO and c_ in nome_cidade][:4]
+            usadas_cidades.update(c_ for c_, _ in de)
+            rec = {"n": todas, "fora": de_fora if de_fora >= MINIMO or de_fora == 0 else -1,
+                   "cidades": sum(1 for c_ in origem if c_ in nome_cidade), "de": de}
         mun[ibge] = {
             "n": n, "valor": round(x["t"][3]), "ev": x["t"][4],
             "naCidade": sum(sum(hs.values()) for c_, hs in onde.items() if c_ == seis),
@@ -285,6 +315,8 @@ def resumir() -> dict:
             "onde": mostrados, "outras": outras,
             "serie": [[series[a].get(seis, {"t": [0] * 5})["t"][0], series[a].get(seis, {"t": [0] * 5})["t"][4]] for a in completos],
         }
+        if rec:
+            mun[ibge]["rec"] = rec
     return {
         "fonte": "Ministério da Saúde, SIH/SUS (Sistema de Informações Hospitalares), pelo DATASUS: fichas de internação "
                  "(AIH) pela cidade onde o paciente mora; CNES para a cidade de cada hospital",
@@ -293,6 +325,8 @@ def resumir() -> dict:
         "evitaveis": [g for g, _ in EVITAVEIS],
         "brasil": {"porMil": round(br[0] / sum(pop.values()) * 1000, 1), "valorMedio": round(br[3] / br[0]),
                    "evitaveis": round(br[4] / br[0] * 100, 1),
+                   # das internações em hospital com cidade no CNES, a parte de quem mora em outra cidade
+                   "deFora": round(vem_fora / vem_todas * 100, 1),
                    "causas": [round(k / br[0] * 100, 1) for k in causas_br],
                    "serie": [[sum(v["t"][0] for v in series[a].values()), sum(v["t"][4] for v in series[a].values())] for a in completos]},
         "cidades": {k: nome_cidade[k] for k in sorted(usadas_cidades)},

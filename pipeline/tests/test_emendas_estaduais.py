@@ -45,6 +45,18 @@ class Nomes(unittest.TestCase):
         self.assertEqual(e.area("SAÚDE"), "Saúde")
 
 
+class TotalDoEstado(unittest.TestCase):
+    def test_autores_e_emendas_em_grupo(self):
+        ls = [Linha("RO", 2025, "ANA", False, 1100205, 0, "SAUDE", False, 100.0, 80.0),
+              Linha("RO", 2025, "BIA", False, None, 2, "Saúde", False, 50.0, 40.0),
+              Linha("RO", 2025, "Bancada X", True, None, 2, "Saúde", False, 70.0, 60.0)]
+        d = e.montar(ls, {("RO", "ANA"): "tse-1"}, {"RO": {"nome": "Rondônia", "fonte": "x", "url": "y", "pago": True, "pix": False}})
+        u = d["uf"]["RO"]["2025"]
+        self.assertEqual((u["v"], u["semCidade"], u["col"], u["nAut"]), (180, 100, 60, 2))
+        self.assertEqual([(a[1], a[2]) for a in u["aut"]], [(80, "tse-1"), (40, None)])
+        self.assertEqual([a[0] for a in u["areas"]], ["Saúde"])          # "SAUDE" e "Saúde" são a mesma área
+
+
 class PowerBI(unittest.TestCase):
     def test_linhas_compactas(self):
         from orcamento_pipeline import powerbi
@@ -69,6 +81,47 @@ class AreasSP(unittest.TestCase):
         self.assertEqual(e.area_sp(None, "CULTURA"), "Cultura")
         self.assertEqual(e.area_sp(None, None), "Não informado")
         self.assertEqual(e.num("194291.19999999998"), 194291.19999999998)
+
+
+class PaginasSemOrdem(unittest.TestCase):
+    """SE e DF: a mesma linha no fim de uma página e no começo da outra, no lugar de uma que não aparece."""
+    TABELA = [{"n": 1}, {"n": 2}, {"n": 3}, {"n": 3}, {"n": 4}]  # a 3 é mesmo repetida
+
+    def ler(self, paginas: dict[int, list[list[int]]]):
+        return lambda tamanho, pagina: ([{"n": n} for n in paginas[tamanho][pagina - 1]], len(self.TABELA), len(paginas[tamanho]))
+
+    def test_outro_tamanho_acha_a_que_faltava(self):
+        # Com 3 por página, a 1 sai duas vezes e a 2 não sai; a contagem (5) fecha do mesmo jeito.
+        linhas = e.juntar_paginas(self.ler({3: [[1, 3, 3], [1, 4]], 2: [[1, 2], [3, 3], [4]]}), (3, 2))
+        self.assertEqual(sorted(r["n"] for r in linhas), [1, 2, 3, 3, 4])
+
+    def test_repetida_de_verdade_cortada_pela_pagina(self):
+        # Com 3 por página, a 3 de verdade repetida cai uma em cada página; com 2, as duas saem juntas.
+        linhas = e.juntar_paginas(self.ler({3: [[1, 2, 3], [3, 4]], 2: [[1, 2], [3, 3], [4]]}), (3, 2))
+        self.assertEqual(sorted(r["n"] for r in linhas), [1, 2, 3, 3, 4])
+
+    def test_para_no_primeiro_tamanho_que_fecha(self):
+        linhas = e.juntar_paginas(self.ler({3: [[1, 2, 4], [3, 3]]}), (3, 2))  # pedir o tamanho 2 daria erro
+        self.assertEqual(len(linhas), 5)
+
+    def test_sem_fechar_e_erro(self):
+        with self.assertRaises(ValueError):
+            e.juntar_paginas(self.ler({3: [[1, 3, 3], [1, 4]]}), (3,))
+
+    def test_df_confere_com_o_total_do_portal(self):
+        doc = {"totalElements": 2, "totalizador": {"dotacaoInicial": 30.0, "valorEmpenhoPago": 5.0}}
+        certa = [{"dotacaoInicial": 10.0, "valorEmpenhoPago": 5.0}, {"dotacaoInicial": 20.0, "valorEmpenhoPago": None}]
+        e.conferir_df(2025, certa, doc)
+        for errada in (certa[:1], [certa[0], certa[0]]):
+            with self.assertRaises(ValueError):
+                e.conferir_df(2025, errada, doc)
+
+
+class RepeticaoES(unittest.TestCase):
+    def test_mesmo_pagamento_com_outra_acao_do_plano(self):
+        a = {"NumeroEmenda": "1", "CodigoConvenio": "9", "ValorPago": "10,00", "DescricaoAcaoPPA": "CULTURA", "Id": "1"}
+        linhas = e.sem_repeticao_es([a, {**a, "DescricaoAcaoPPA": "PPA DE RAP", "Id": "2"}, {**a, "CodigoConvenio": "8", "Id": "3"}])
+        self.assertEqual([r["CodigoConvenio"] for r in linhas], ["9", "8"])
 
 
 class RelatorioRJ(unittest.TestCase):

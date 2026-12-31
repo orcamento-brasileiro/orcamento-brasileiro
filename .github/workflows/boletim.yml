@@ -1,17 +1,21 @@
 name: Boletim
 
 # O e-mail mensal de quem segue uma cidade ou um estado (.github/scripts/boletim.py).
+# Antes do envio, coleta as licitações, os contratos e as emendas novas dos lugares seguidos
+# (pipeline: novidades_lugares.py). O portal de contratações é lento: a coleta de um mês leva uns 45 minutos.
 # Só manda para quem tem novidade desde o último e-mail; sem novidade, ninguém recebe nada.
 # Roda no dia 27, depois das cargas mensais (supersalários até o dia 25, bimestral no dia 1º e 31).
+# Todo dia, às 12h UTC, manda o único lembrete a quem pediu há 3 dias e não confirmou (--lembretes), sem coletar nada.
 on:
   schedule:
     - cron: "0 13 27 * *"
+    - cron: "0 12 * * *"
   workflow_dispatch:
     inputs:
       modo:
-        description: "ensaio (monta e guarda os e-mails, não envia) ou enviar"
+        description: "ensaio (monta e guarda os e-mails, não envia), enviar, ou os lembretes de confirmação"
         type: choice
-        options: [ensaio, enviar]
+        options: [ensaio, enviar, lembretes-ensaio, lembretes]
         default: ensaio
       teste_para:
         description: "Opcional: manda só um exemplo para este endereço, sem usar o banco"
@@ -30,9 +34,10 @@ permissions:
 jobs:
   boletim:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     if: vars.SEGUIR_LIGADO == '1' || github.event_name == 'workflow_dispatch'
     env:
+      LEMBRETES: ${{ github.event.schedule == '0 12 * * *' || startsWith(inputs.modo, 'lembretes') }}
       CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
       D1_SEGUIR_ID: ${{ secrets.D1_SEGUIR_ID }}
@@ -44,26 +49,63 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: astral-sh/setup-uv@v6
+        if: env.LEMBRETES != 'true'
+
+      - name: Lugares seguidos
+        if: env.LEMBRETES != 'true'
+        run: |
+          if [ -n "$PARA" ]; then
+            python3 .github/scripts/boletim.py --lugares lugares.json --teste-para "$PARA" --teste-alvos "$ALVOS"
+          else
+            python3 .github/scripts/boletim.py --lugares lugares.json
+          fi
+        env:
+          PARA: ${{ inputs.teste_para }}
+          ALVOS: ${{ inputs.teste_alvos }}
+
+      - name: Licitações, contratos e emendas novas
+        if: env.LEMBRETES != 'true'
+        working-directory: pipeline
+        run: uv run novidades-lugares --lugares ../lugares.json --saida ../novidades.json
+
+      - name: Exemplo do lembrete para um endereço
+        if: inputs.teste_para != '' && env.LEMBRETES == 'true'
+        run: python3 .github/scripts/boletim.py --lembretes --teste-para "$PARA" --teste-alvos "$ALVOS"
+        env:
+          PARA: ${{ inputs.teste_para }}
+          ALVOS: ${{ inputs.teste_alvos }}
+
       - name: Exemplo para um endereço
-        if: inputs.teste_para != ''
-        run: python3 .github/scripts/boletim.py --teste-para "$PARA" --teste-alvos "$ALVOS"
+        if: inputs.teste_para != '' && env.LEMBRETES != 'true'
+        run: python3 .github/scripts/boletim.py --novidades novidades.json --teste-para "$PARA" --teste-alvos "$ALVOS"
         env:
           PARA: ${{ inputs.teste_para }}
           ALVOS: ${{ inputs.teste_alvos }}
 
       - name: Ensaio
         if: inputs.teste_para == '' && inputs.modo == 'ensaio'
-        run: python3 .github/scripts/boletim.py --ensaio --saida boletim-ensaio
+        run: python3 .github/scripts/boletim.py --novidades novidades.json --ensaio --saida boletim-ensaio
+
+      - name: Ensaio dos lembretes
+        if: inputs.teste_para == '' && inputs.modo == 'lembretes-ensaio'
+        run: python3 .github/scripts/boletim.py --lembretes --ensaio --saida boletim-ensaio
 
       - name: Guardar o ensaio
-        if: inputs.teste_para == '' && inputs.modo == 'ensaio'
+        if: inputs.teste_para == '' && endsWith(inputs.modo, 'ensaio')
         uses: actions/upload-artifact@v4
         with:
           name: boletim-ensaio
-          path: boletim-ensaio
+          path: |
+            boletim-ensaio
+            novidades.json
           if-no-files-found: ignore
           retention-days: 7
 
       - name: Enviar
-        if: github.event_name == 'schedule' || (inputs.teste_para == '' && inputs.modo == 'enviar')
-        run: python3 .github/scripts/boletim.py
+        if: github.event.schedule == '0 13 27 * *' || (inputs.teste_para == '' && inputs.modo == 'enviar')
+        run: python3 .github/scripts/boletim.py --novidades novidades.json
+
+      - name: Lembretes
+        if: github.event.schedule == '0 12 * * *' || (inputs.teste_para == '' && inputs.modo == 'lembretes')
+        run: python3 .github/scripts/boletim.py --lembretes

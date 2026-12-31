@@ -394,9 +394,28 @@ usaram fonte de emenda em 2025, ou lançaram a emenda de saúde na fonte do SUS 
 Ao todo, 209 cidades e 4,9 milhões de moradores em estados sem robô de tribunal. Uma cidade pequena leva de 1 a
 5 minutos com 1,5 s entre pedidos.
 
-A carga em massa e a publicação esperam a ordem do dono. Para levar ao site, falta:
+## A carga e o site (17/12/2026)
 
-- tirar a dupla contagem do repasse à Câmara;
-- juntar no formato de `pagamentos-<uf>.json` (`fontes` e `deEmenda`, como em SP);
-- decidir o que fazer com o pago de empenhos de anos anteriores. No Megasoft e no Centi a data é a do empenho; no
-  sgdespesas, a do pagamento.
+Rodada em 17/12/2026 para 2025, com ordem do dono, nas 253 prefeituras da Núcleo Gov: 188 com a despesa inteira
+(167 GO, 20 TO, 1 MT), 31 só com as fontes de emenda (sgdespesas, nas cidades maiores) e 34 sem módulo de despesa.
+1.333.618 empenhos, nenhum CPF. O pago com fonte de emenda soma R$ 344 mi nas cidades completas e R$ 186 mi nas de
+"só emendas".
+
+No site entra só Goiás (`uv run pagamentos-nucleogov --ano 2025` grava `pagamentos-go.json`):
+
+- **Tocantins** fica com o tribunal, que já cobre todas as cidades; **MT** tem uma só prefeitura.
+- **Só as cidades completas.** As de "só emendas" dariam um total errado. Campos Verdes também sai: o portal
+  entregou 4% do que ela declarou ao Tesouro.
+- **Câmara e autarquias:** o repasse entre as unidades do município (modalidade de aplicação 91) não entra no pago,
+  como nos tribunais. Depois disso, 143 de 166 cidades ficam a menos de 5% do pago declarado ao Tesouro (DCA); a maior
+  parte das outras fica de 5% a 10% acima (o portal junta autarquias que nem sempre vão à DCA).
+- **Ano:** o do empenho, como na DCA: o pago dos empenhos de 2025.
+- **Pessoa física** vem sem documento, então a página mostra o valor e não o número de pessoas.
+- **Marcação da emenda** (fonte_recurso.medir): o marcado como emenda federal é 24% do que o Portal da Transparência diz
+  ter pago às cidades, e 115 de 166 cidades que receberam marcaram algum pagamento (69%). Fica abaixo de SP (45%, 77%)
+  e da PB (34%, 92%), acima do CE (12%, 38%). GO entrou em `NO_SITE`; a página diz que é o que a prefeitura informou.
+
+O que ficou de fora, para depois:
+
+- as 31 cidades de "só emendas" (Anápolis, Formosa, Caldas Novas…): dá para mostrar quem recebeu o dinheiro de emenda,
+  mas não o bloco "Com que dinheiro";

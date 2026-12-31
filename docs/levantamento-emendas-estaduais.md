@@ -8,6 +8,34 @@ cada deputado em /politicos.
 Legenda: **Verificado** = os dados foram abertos e contados · **Descrito** = só a página foi vista.
 Dificuldade: **1** = arquivo ou API limpos · **5** = só tela, com bloqueio.
 
+## Como ficou em 24/12/2026: os 27 no site
+
+Os 13 da primeira e da segunda leva entraram em novembro. Os 14 que faltavam entraram em 24/12/2026, um arquivo por
+estado em `pipeline/src/orcamento_pipeline/emendas_uf/`. Cada arquivo começa explicando a fonte e as regras dele. As
+notas de novembro, mais abaixo, ficam como estavam; onde elas e esta tabela não batem, vale esta tabela.
+
+| UF | O que é lido | Anos | Pago | Do dinheiro, sem cidade (2025) | O que mudou desde o levantamento |
+|---|---|---|---|---|---|
+| AM | portal da Sefaz, `/api/dadosabertos/emenda/estadual` | 2023–2026 | sim | 38% | a página cifra os parâmetros com a chave pública dela; o leitor faz a mesma conta (biblioteca `cryptography`) |
+| AP | portal da transparência | 2023–2024 | sim | 51% (2024) | o portal parou em 2024 |
+| BA | anexo da lei do orçamento, emendas por município (PDF por ano) | 2023–2026 | não | 0% | fonte nova, com a cidade; o ZIP dos dados abertos tem o pago, mas não a cidade. O endereço do PDF de cada ano entra à mão em `PDFS` |
+| CE | painel Power BI público da Assembleia | só 2026 | não | 18% (2026) | fonte nova; o Ceará Transparente continua com desafio antirrobô e não é usado. O painel não diz o ano: quando mudar, a leitura para com erro e é preciso conferir e trocar `ANO` |
+| GO | CSV das emendas (2023) e `transferencias-voluntarias` (2024 em diante) | 2023–2026 | sim | 2% | o CSV de 2023 tem uma linha "Total" que dobrava a conta: o pago é R$ 411 mi. De 2024 em diante só há pagamentos, então o indicado é igual ao pago |
+| MT | API da CGE: `consolidacao-emendas` e `despesa-empenho-contratacao` | 2023–2026 | sim | 34% | a segunda consulta diz quem recebeu, e dela sai a cidade |
+| PB | API de dados abertos, listagem e execução | 2023–2026 | sim | 7% | a cidade sai do texto (a retificação vale mais que o objeto) |
+| PI | API do portal | 2023–2026 | até 2025 | 22% | — |
+| PR | painel da Sedef, `social.pr.gov.br/emendas` | 2024–2026 | sim | 0% | voltou a responder; tem mais que o CSV da Fazenda, mas só entidades sociais |
+| RN | painel Power BI do portal | 2023–2026 | não | 45% | o painel repete a mesma emenda: contada uma vez, 2025 cai de R$ 421 mi para R$ 167 mi. Treze emendas de 2026 que não cabem na cota ficam de fora |
+| RO | exportação do portal | 2023–2026 | só 2026 | 46% | só contam as linhas com empenho; as reservas que não foram adiante contavam duas vezes |
+| RR | planilha do painel da Seplan | 2023–2026 | até 2025 | 58% | a maior parte é de emendas em grupo (Comissão de Orçamento) |
+| RS | painel Power BI do portal, com o passe que a página pede | 2023–2026 | sim | 0% | — |
+| TO | painel da Assembleia (Shiny) | 2025–2026 | sim | 14% | ganhou 2025. O `robots.txt` do shinyapps.io pede que robôs não entrem: o comando abre uma sessão por carga, a cada três meses |
+
+Quando a cidade não tem coluna, `cidade_no_texto.py` procura o nome dela no texto e só aceita quando há uma só, dita como
+lugar ("Prefeitura Municipal de X", "X/PB", "APAE de X").
+
+**O que ainda falta pedir** (por LAI): CE (2023 a 2025 e o pago), RN (o pago), AP (2025 e 2026) e BA (o pago por cidade).
+
 ## Resumo dos 27
 
 | UF | Fonte | Formato | Anos | Deputado | Cidade | Beneficiário | Valores | Emenda Pix estadual | Dif. | Status |
@@ -57,7 +85,7 @@ Dificuldade: **1** = arquivo ou API limpos · **5** = só tela, com bloqueio.
 | PA | 677 | — | R$ 173 mi |
 | PB | 821 | — | R$ 154 mi |
 | PI | 883 empenhos | — | R$ 141 mi |
-| ES | 2.430 | R$ 177 mi | R$ 96,5 mi |
+| ES | 1.618 | R$ 177 mi | R$ 64,5 mi |
 | AC | 746 | — | R$ 90 mi |
 | MS | 955 | R$ 83,6 mi | não publica |
 | SE | 635 | R$ 72 mi | — |
@@ -478,6 +506,7 @@ Arquivos: `baixados/PA/emendas_2022.json` … `emendas_2026.json`, `emendas_2025
 
 #### Onde está
 - Portal da Transparência do Executivo (CGE-RO): `https://transparencia.ro.gov.br/emenda` — título "Emendas Parlamentares Recebidas do Estado de Rondônia", com duas abas: **Outras Emendas Estaduais** e **Transferências Especiais**. Fonte declarada: COGES-RO. "Última atualização: 25/03/2026" na tela (mas 2026 já tem dados de execução).
+- **A área muda de um download para o outro (24/12/2026):** três downloads seguidos deram os mesmos valores por deputado, cidade e ano, mas a função de parte das emendas vem trocada ou vazia, sem regra. Mexe em cerca de 1% do dinheiro de "Saúde" e "Não informado". É do portal; na carga, uma mudança só de área em RO não quer dizer nada.
 - Endpoints internos usados pela página (POST, com cookie + `__RequestVerificationToken` do formulário):
   - `POST /Emenda/Filtrar` (DataTables server-side: `draw, start, length` + filtros `Exercicio, MesInicial, MesFinal, CodDocumento, NomeFonteDetalhada, TipoEmenda, Descricao`) → JSON.
   - `POST /Emenda/FiltrarEspeciais` → idem, só transferências especiais.
@@ -588,6 +617,7 @@ Arquivos: `baixados/RR/base_gsheet.xlsx`, `baixados/RR/menus.json`.
 - Endpoints (todos GET, com cabeçalho `x-client-id: <uuid>`):
   - `/api/despesa/emendas-parlamentares/anos` → `[2026,2025,...,2016]`
   - `/api/despesa/emendas-parlamentares?anoExercicio=2025&page=0&size=500` → JSON paginado (`content`, `totalElements`, `totalPages`, `last`). O servidor parece limitar a página em uns 150 itens; 2025 veio em 5 páginas.
+  - **A ordem das páginas muda de uma leitura para a outra (24/12/2026):** sem `sort`, a mesma emenda sai em duas páginas e outra não sai (44 repetidas em 2026). Com `sort=codigoSubtitulo,asc&sort=codigoUnidadeGestora,asc&…`, as 801 linhas saem uma vez só, e a soma bate com o `totalizador` da resposta.
   - `/api/despesa/emendas-parlamentares/filtros?exercicio=2025` (listas de autores, órgãos etc.)
   - `/api/despesa/emendas-parlamentares/nota-empenho?codigoFuncao=..&codigoSubfuncao=..&codigoPrograma=..&codigoProjeto=..&codigoSubtitulo=..&codigoNatureza=..&codigoFonteRecurso=..&codigoEsfera=..&codigoUnidadeOrcamentaria=..&codigoUnidadeGestora=..&codigoGestao=..&anoNotaEmpenho=2025&page=0&size=..` → notas de empenho daquela linha, **com credor**.
   - Existem também `/nota-lancamento` (liquidação) e `/ordem-bancaria` (pagamento) para emendas, e `/api/despesa/execucao-emendas/{ano}/{UG}`.
@@ -949,6 +979,8 @@ São duas fontes.
 - `GET /api/emendas-estaduais/anos` → `[2025, 2024, 2023, 2022]`
 - `GET /api/emendas-estaduais?ano=2025&page=1&limit=100` → `{data, total, page, limit, totalPages}` (o `limit` vai até 100).
 - Campos: `exercicio, orgaoProcessador, parlamentar, descricaoObjeto, executor (nome + CNPJ em texto), localidade, acao, gnd, valorIndicado (" 200.000 "), valorPago`
+- **As páginas não têm ordem fixa (24/12/2026):** com 100 por página, 4 emendas de 2023, 6 de 2024 e 3 de 2025 saíam duas vezes, no lugar de outras que não saíam. A contagem fecha mesmo assim. Juntando a leitura de 100 com a de 97 por página, as linhas diferentes fecham com o `total`.
+- `GET /api/emendas-estaduais/export?ano=2025&format=csv&columns=[{"key":"parlamentar","label":"Parlamentar"},…]` traz tudo num arquivo, mas com as mesmas repetições, e troca "200.000" por "R$ 200,00". Não serve.
 - Cidade: `localidade` com o nome em maiúsculas ("PORTO DA FOLHA"). A qualidade é irregular: às vezes o `executor` traz o texto do objeto.
 
 | ano | linhas | indicado | pago | deputados |
@@ -1123,7 +1155,8 @@ Colunas (arquivo anual): `CodAutor; NomeAutor; AnoEmenda; NumeroEmenda; ObjetoFi
 - Valores: previsto, empenhado, liquidado, pago, RAP. Uma emenda pode ter várias linhas (uma por favorecido/empenho) — o `ValorPrevisto` se repete; somar por `NumeroEmenda` único.
 
 Totais:
-- 2025: 2.430 linhas, 1.346 emendas; previsto R$ 176,8 mi; empenhado R$ 105,8 mi; pago R$ 96,5 mi.
+- 2025: 2.430 linhas, 1.346 emendas; previsto R$ 176,8 mi; pago R$ 64,5 mi.
+- **Linhas repetidas:** em 2023 e 2025 o arquivo traz o mesmo pagamento duas vezes, com outro `Id` e outra `DescricaoAcaoPPA`. Somando tudo, 2025 daria R$ 96,5 mi pagos e R$ 31 mi passariam do previsto; contando cada pagamento uma vez (1.618 linhas), nenhuma emenda passa. A carga faz isso em `sem_repeticao_es`.
 - 2026: 2.528 linhas, 1.684 emendas; previsto R$ 275,5 mi; pago R$ 171,5 mi.
 - 2024: previsto R$ 181,2 mi, mas só R$ 45,3 mi pagos no arquivo (talvez execução registrada em outro ano).
 
@@ -1238,7 +1271,7 @@ Exemplos reais:
 ## O que não consegui abrir
 - SP: site da SGRI (Incapsula) e dados abertos da Alesp (TLS); painel 2026 não existe no portal.
 - RJ: painel Qlik (não tentei; os CSVs bastam).
-- PR: painel da Sedef `social.pr.gov.br/emendas` (conexão recusada/timeout daqui).
+- PR: painel da Sedef `social.pr.gov.br/emendas` (conexão recusada/timeout daqui). Em 24/12/2026 respondeu e é a fonte usada.
 - SC: painéis 2018–2022 (existem, não abri).
 - MG: `dadosabertos.almg.gov.br` não respondeu (não fez falta).
 - ES: não confirmei se a PEC 04/2026 cria transferência especial.

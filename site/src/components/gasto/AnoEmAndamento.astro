@@ -56,6 +56,7 @@ const variacao = (agora: number, antes: number) => {
         <> Frente ao mesmo período de {parcial.ano - 1}, a receita foi {variacao(parcial.receita, parcial.receitaAntes)} e
         o gasto comprometido, {variacao(parcial.empenhado, parcial.empenhadoAntes)}, sem descontar a inflação.</>
       )}
+      {ente.repasse && <> Como na conta do ano fechado, não entram o ICMS e o IPVA repassados às prefeituras.</>}
       {" "}Números parciais do relatório bimestral (RREO), que ainda podem ser corrigidos. O gasto comprometido costuma andar à
       frente do ano porque contratos do ano inteiro são comprometidos de uma vez.
     </p>

@@ -5,7 +5,8 @@ Como a página faz, sem captcha nem login (as duas versões do portal usam a mes
    cabeçalhos `entidade` (o número do órgão) e `exercicio` (o ano). O número vem do link do PNTP
    (`/portaltransparencia/<entidade>/servidores`).
 2. `/entidades/lista` diz que órgãos o portal tem (tipo E = prefeitura, L = Câmara): um portal costuma servir a
-   prefeitura e a Câmara, e o robô confere que o número do link é mesmo do órgão pedido.
+   prefeitura e a Câmara, e o robô confere que o número do link é mesmo do órgão pedido e que as entidades são do
+   estado do órgão (há cidades com o mesmo nome em estados diferentes).
 3. `/exercicios/entidade/<entidade>` lista os anos publicados.
 4. `/servidores?entidade=&exercicio=&cargo=<trecho>&page=&size=` busca por trecho do cargo, paginado: só os cargos de
    mandato são pedidos (PREFEIT, VEREAD...), então os outros servidores nem chegam aqui.
@@ -26,7 +27,7 @@ import urllib.parse
 from collections import defaultdict
 from datetime import date
 
-from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato
+from ..comum import BUSCA_CARGOS, Http, Linha, SemConsulta, mandato, ver_colunas
 
 EMPRESAS = ("elotech",)   # valores da coluna `empresa` do orgaos.csv que este robô atende
 TIPO = {"prefeitura": "E", "camara": "L"}
@@ -47,6 +48,18 @@ def mandato_do_cargo(cargo: str, orgao: str | None = None) -> str | None:
     return mandato(c)
 
 
+def cortado(dados: bytes) -> bool:
+    """JSON que começou e não terminou: o servidor fechou a conexão no meio (Tapejara/RS, 21/12/2026)."""
+    d = (dados or b"").strip()
+    if not d or d[:1] not in b"[{":
+        return False
+    try:
+        json.loads(d)
+        return False
+    except ValueError:
+        return True
+
+
 class Elotech:
     def __init__(self, base: str, http: Http | None = None):
         self.base = base.rstrip("/")
@@ -58,7 +71,14 @@ class Elotech:
             h["entidade"] = str(entidade)
         if exercicio is not None:
             h["exercicio"] = str(exercicio)
-        st, dados = self.http.chamar(f"{self.base}/portaltransparencia-api/api{caminho}", cabecalhos=h)
+        url = f"{self.base}/portaltransparencia-api/api{caminho}"
+        st, dados = self.http.chamar(url, cabecalhos=h)
+        for _ in range(2):  # resposta grande (a de exercícios traz o brasão) às vezes chega cortada: pede de novo
+            if st != 200 or not cortado(dados):
+                break
+            st, dados = self.http.chamar(url, cabecalhos=h)
+        if st == 200 and cortado(dados):
+            raise ConnectionError(f"Elotech {caminho}: a resposta chegou cortada ({len(dados)} bytes)")
         if st == 404 and faltar_ok:
             return None
         if st == 403:
@@ -71,7 +91,7 @@ class Elotech:
             raise SemConsulta(f"{self.base}: a API do portal não respondeu JSON") from None
 
     def entidades(self) -> list[dict]:
-        r = self.api("/entidades/lista?fields=id,nome,tipo,entidadePrincipal")
+        r = self.api("/entidades/lista?fields=id,nome,tipo,entidadePrincipal,cidade,uf")
         return r if isinstance(r, list) else []
 
     def exercicios(self, entidade: int) -> list[int]:
@@ -115,6 +135,16 @@ def ler_link(link: str) -> tuple[str, int | None]:
     return f"{'https' if elotech else u.scheme or 'https'}://{u.netloc}", int(m.group(1)) if m else None
 
 
+def conferir_estado(lista: list[dict], orgao: dict) -> None:
+    """O endereço `<cidade>.eloweb.net` não diz o estado: o de Tapejara é de Tapejara/PR, e o PNTP ligava a ele também
+    a Prefeitura de Tapejara/RS (pela entidade do SAMAE). Se as entidades do portal são de outro estado, não é o órgão."""
+    ufs = {(x.get("uf") or "").strip().upper() for x in lista} - {""}
+    uf = (orgao.get("uf") or "").strip().upper()
+    if uf and ufs and uf not in ufs:
+        cidade = next((x.get("cidade") for x in lista if x.get("cidade")), "?")
+        raise SemConsulta(f"o portal é de {cidade}/{'/'.join(sorted(ufs))}, não de {orgao.get('municipio')}/{uf}")
+
+
 def escolher_entidade(lista: list[dict], orgao: str, do_link: int | None) -> int:
     """O número do órgão pedido: o do link, se for do tipo certo; senão o órgão do tipo certo no portal."""
     tipo = TIPO[orgao]
@@ -151,6 +181,7 @@ def por_mes(financeiros: list[dict]) -> dict[tuple[int, int], tuple[float, float
             k = (int(f["anoCompetencia"]), int(f["mesCompetencia"]))
         except (KeyError, TypeError, ValueError):
             continue
+        ver_colunas(f)   # uma linha por folha do mês (normal, 13º, férias...)
         if not 1 <= k[1] <= 12 or FORA.search(f.get("descricaoTipoFolha") or ""):
             continue
         soma[k][0] += _num(f.get("vencimentos"))
@@ -163,7 +194,9 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
     """Os eleitos do órgão nos últimos `meses` meses publicados. Devolve as linhas e um resumo para o estado."""
     base, do_link = ler_link(orgao["link"])
     e = e or Elotech(base)  # um cliente por órgão: cada um com a sua pausa
-    entidade = escolher_entidade(e.entidades(), orgao["orgao"], do_link)
+    lista = e.entidades()
+    conferir_estado(lista, orgao)
+    entidade = escolher_entidade(lista, orgao["orgao"], do_link)
     fonte = f"{base}/portaltransparencia/{entidade}/servidores"
     aceitos = DO_ORGAO[orgao["orgao"]]
     anos = e.exercicios(entidade)
@@ -187,6 +220,7 @@ def coletar(orgao: dict, meses: int, e: Elotech | None = None) -> tuple[list[Lin
                 if mandato_do_cargo(s.get("descricaoCargo"), orgao["orgao"]) in aceitos:
                     pessoas[(s.get("matricula"), s.get("vinculo"), s.get("entidade"))] = s
         for s in pessoas.values():
+            ver_colunas(s, completo=True)
             achou_eleito = True
             cargos.add((s.get("descricaoCargo") or "").strip())
             d = e.detalhe(entidade, ano, s) or {}

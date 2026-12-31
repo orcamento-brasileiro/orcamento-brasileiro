@@ -52,6 +52,9 @@ const { ativo, abas, nome } = Astro.props;
     let altura = 0;
     let topo = 0;
     let atual = Math.max(0, links.findIndex((a) => a.hasAttribute("aria-current")));
+    // O link para um assunto (…/prefeitura/#emendas-pagou, como o do mapa das emendas): abre nele.
+    const assunto = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    let mexeu = false;
 
     // No celular a busca fica em cima das abas e sai da tela: a barra prende com o topo negativo.
     const medir = () => {
@@ -66,7 +69,9 @@ const { ativo, abas, nome } = Astro.props;
       if (k === atual) return;
       atual = k;
       links.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
-      history.replaceState(history.state, "", links[k].pathname + location.search);
+      // O "#assunto" fica no endereço até o leitor rolar a página; sem isso, a troca do endereço no meio da
+      // abertura fazia o navegador desistir de ir até o assunto.
+      history.replaceState(history.state, "", links[k].pathname + location.search + (mexeu ? "" : location.hash));
       document.title = links[k].dataset.titulo!;
     };
 
@@ -91,11 +96,12 @@ const { ativo, abas, nome } = Astro.props;
     medir();
     // O endereço da segunda parte (…/prefeitura/, …/governo/) abre já rolado até ela, a não ser que o link
     // aponte para um assunto (#emendas) ou o navegador tenha guardado a posição.
-    let mexeu = false;
     for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, () => { mexeu = true; }, { once: true, passive: true });
     const abrirNaParte = () => {
+      if (mexeu) return;
+      if (assunto) { assunto.scrollIntoView(); return; }
       const p = partes[atual];
-      if (atual > 0 && p && !location.hash && !mexeu) p.scrollIntoView();
+      if (atual > 0 && p && !location.hash) p.scrollIntoView();
     };
     if (scrollY === 0) abrirNaParte();
     addEventListener("load", () => { if (!mexeu) abrirNaParte(); olhar(); }, { once: true });

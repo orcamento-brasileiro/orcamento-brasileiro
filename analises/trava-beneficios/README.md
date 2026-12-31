@@ -1,6 +1,6 @@
 # Com déficit nas contas, o Congresso ainda pode dar benefício de imposto?
 
-Página: https://orcamentobrasileiro.com.br/analises/trava-beneficios
+Página: https://orcamento.com.br/analises/trava-beneficios
 
 A Lei Complementar 211/2024 pôs na LC 200/2023 (o arcabouço fiscal) o art. 6º-A: depois de um déficit primário do
 Governo Central apurado pelo Banco Central, de 2025 em diante, fica proibida "no exercício subsequente ao da apuração, e

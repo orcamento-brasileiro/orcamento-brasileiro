@@ -6,7 +6,7 @@
  * recebeu, com o valor exato ou estimado de cada um. Só em cartão (a aba "A prefeitura").
  * Dados: lib/emendas-fornecedores.ts. Mock aprovado em 16/12/2026 (Claude Design, "Emendas: quem a prefeitura pagou").
  */
-import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { emCidade, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { cemQuadrados } from "../../lib/pagamentos";
 import { atividade, cnpjFormatado, dataBr, docFornecedores, fornecedoresDe, nomeFornecedor, rotuloTipo, type LinhaFornecedor } from "../../lib/emendas-fornecedores";
 import type { Cidade } from "../../lib/cidades";
@@ -40,7 +40,10 @@ const nomeDe = (l: LinhaFornecedor) => nomeFornecedor(l[0]);
 // A lista inteira fica num arquivo por cidade, lido só quando se pede (no servidor de desenvolvimento, pelo link
 // simbólico em /data/emendas-fornecedores-fichas/).
 const listaInteira = doc ? `${import.meta.env.DEV ? `/data/emendas-fornecedores-fichas/${doc.carga}` : doc.fichas}/cid/${cidade.ibge}.json` : "";
-const naLista = f?.top.filter((l) => l[9] === "e").length ?? 0;
+// Havendo mais gente que as da lista, a página mostra as cinco primeiras; as outras estão no arquivo.
+const maisGente = !!f && f.ne > f.top.filter((l) => l[9] === "e").length;
+const top = (maisGente ? f?.top.slice(0, 5) : f?.top) ?? [];
+const naLista = top.filter((l) => l[9] === "e").length;
 const cor = { e: "var(--verde, #0e6b3b)", p: "#c3bba7", o: "#8fc1a3" };
 const fatias = f ? [
   { id: "e" as const, rotulo: "Empresas", n: e100, v: f.e },
@@ -80,11 +83,11 @@ const fatias = f ? [
         {" "}Quando a conta é só da emenda, o valor é exato: aqui, {moedaExtenso(f.x)} de {moedaExtenso(f.t)}.
       </p>
     )}
-    {f.top.length > 0 && (
+    {top.length > 0 && (
       <div class="cc-lista" data-titulo="Quem mais recebeu o dinheiro das emendas">
-        <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda em {cidade.nome}, de {f.anos[0]} a {f.anos[1]}.</p>
+        <p class="cc-ctx">Empresas e entidades pagas com dinheiro de emenda {emCidade(cidade.nome)}, de {f.anos[0]} a {f.anos[1]}.</p>
         <ol class="cc-ls" data-lista-pagou>
-          {f.top.map((l) => (
+          {top.map((l) => (
             <li>
               <div>
                 <span>{nomeDe(l)}</span>
@@ -120,13 +123,12 @@ const fatias = f ? [
 
 <script>
   import { moedaCurta } from "../../lib/formato";
+  import { nomeFornecedor } from "../../lib/nome-fornecedor";
 
   // "Ver a lista inteira": lê o arquivo da cidade e mostra todos, de 100 em 100, com uma busca quando são muitos.
   type Linha = [string, string, number, number, number, number, number, number, number, string, string];
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const cnpj = (c: string) => (c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c);
-  const nome = (n: string) => (/^não consta/i.test(n) ? "Quem recebeu não aparece no extrato"
-    : n.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual");
   const minuscula = (a: string) => a.charAt(0).toLowerCase() + a.slice(1);
   const PAGINA = 100;
 
@@ -146,7 +148,7 @@ const fatias = f ? [
         botao.textContent = "Não carregou. Tentar de novo ↓";
         return;
       }
-      const linha = (l: Linha) => `<li><div><span>${esc(nome(l[0]))}</span><small>${[esc(minuscula(doc.a[l[2]] ?? "")), l[10] ? `CPF\u00a0${esc(l[10])}` : "", l[1] ? `CNPJ\u00a0${cnpj(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ")}</small>${!l[5] && l[4] > l[3] * 1.05 ? `<small>As contas das emendas pagaram ${moedaCurta(l[4])} a ela ao todo.</small>` : ""}</div><strong>${moedaCurta(l[3])}<small class="${l[5] ? "exato" : "estimado"}">${l[5] ? "exato" : "estimado"}</small></strong></li>`;
+      const linha = (l: Linha) => `<li><div><span>${esc(nomeFornecedor(l[0]))}</span><small>${[esc(minuscula(doc.a[l[2]] ?? "")), l[10] ? `CPF\u00a0${esc(l[10])}` : "", l[1] ? `CNPJ\u00a0${cnpj(l[1])}` : "pagamentos sem nome nem CNPJ no extrato", l[6] === l[7] ? l[6] : `${l[6]}–${l[7]}`].filter(Boolean).join(" · ")}</small>${!l[5] && l[4] > l[3] * 1.05 ? `<small>As contas das emendas pagaram ${moedaCurta(l[4])} a ela ao todo.</small>` : ""}</div><strong>${moedaCurta(l[3])}<small class="${l[5] ? "exato" : "estimado"}">${l[5] ? "exato" : "estimado"}</small></strong></li>`;
       let busca = "", limite = PAGINA;
       const filtradas = () => {
         if (!busca) return doc.l;

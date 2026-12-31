@@ -50,6 +50,7 @@ const ATALHOS: [string, string, string][] = [
       perto de <strong>R$ {nf0.format(POR_MORADOR)} por morador</strong>, e chegaram a {nf0.format(p.contagem.lugares)} das 5.570 cidades.
       Em 2019, eram {moedaCurta(totalAno(primeiro))}.
     </p>
+    <p class="menor">Aqui estão só as emendas federais, as de Brasília. Os deputados estaduais também mandam as deles, com o dinheiro de cada estado: <a href={ROTA.estados}>veja estado por estado</a>.</p>
   </header>
 
   <nav class="indice" aria-label="Nesta página">
@@ -180,6 +181,7 @@ const ATALHOS: [string, string, string][] = [
   .abre { padding: 40px 0 20px; max-width: 900px; display: flex; flex-direction: column; gap: 14px; }
   .abre h1 { font-size: 56px; line-height: 1.02; letter-spacing: -0.025em; }
   .abre p { margin: 0; font-size: 20px; line-height: 1.55; color: var(--texto-2); }
+  .abre p.menor { font-size: 15.5px; }
   .indice { display: flex; flex-wrap: wrap; gap: 4px 20px; border-top: 2px solid var(--tinta); border-bottom: 1px solid var(--regra); padding: 12px 0; margin-bottom: 8px; }
   .indice a { color: var(--tinta); text-decoration: none; font-family: var(--serifa); font-weight: 600; font-size: 16px; }
   .indice a:hover { text-decoration: underline; }

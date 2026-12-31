@@ -1,6 +1,6 @@
 # Pacote fiscal aprovado: o que entrou, o que saiu e quem fica com o dinheiro?
 
-**Atualizada em 11/12/2026 com o texto aprovado.** Página: https://orcamentobrasileiro.com.br/analises/pec-ajuste-fiscal
+**Atualizada em 11/12/2026 com o texto aprovado.** Página: https://orcamento.com.br/analises/pec-ajuste-fiscal
 
 Em 07/12/2026 o governo anunciou uma PEC (limite de 1,8% para o gasto quando a dívida sobe, com cortes em emendas,
 custeio, fundos, INSS e BPC, precatórios e FUNDEB) e um projeto de lei de receitas. A primeira versão desta análise

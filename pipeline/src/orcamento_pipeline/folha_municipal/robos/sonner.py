@@ -64,7 +64,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, UA, eleitos_2024, mandato, sem_acento, so_letras
+from ..comum import Http, Linha, SemConsulta, UA, anotar_barreira, eleitos_2024, mandato, sem_acento, so_letras
 
 EMPRESAS = ("outra:sonner.com.br",)
 
@@ -266,6 +266,7 @@ class _Sessao:
             self.csrf()
             st, corpo = self.abrir(caminho, dados, self.cabecalhos(item, pdf))
         if st == 403 and _CAPTCHA_403.search(corpo.decode("utf-8", "replace")):
+            anotar_barreira("captcha")
             token = _capsolver(self.base)
             st, corpo = self.abrir(caminho, dados, {**self.cabecalhos(item, pdf), "X-Recaptcha-Token": token})
         return st, corpo

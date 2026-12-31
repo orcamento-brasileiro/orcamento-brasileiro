@@ -41,6 +41,8 @@ import certifi
 from ..comum import UA, Linha, SemConsulta, mandato, sem_acento
 
 EMPRESAS = ("saopaulo",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): a Câmara pede o CPF de quem consulta; a Prefeitura publica em dados abertos.
+BARREIRA = {"camara": "cpf"}
 CKAN = "https://dados.prefeitura.sp.gov.br/api/3/action/package_show?id=remuneracao-servidores-prefeitura-de-sao-paulo"
 PAGINA = "https://dados.prefeitura.sp.gov.br/dataset/remuneracao-servidores-prefeitura-de-sao-paulo"
 CAMARA = "https://www.saopaulo.sp.leg.br/transparencia/salarios-abertos/"

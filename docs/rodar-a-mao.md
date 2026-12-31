@@ -24,8 +24,9 @@ Todos os comandos rodam da raiz do repositório.
 | [Postos e hospitais](#postos-e-hospitais) | uma vez por ano | `uv run --project pipeline unidades-saude` |
 | [Internações dos moradores](#internações-dos-moradores) | uma vez por ano | `uv run --project pipeline internacoes` |
 | [Caminho dos impostos](#caminho-dos-impostos) | uma vez por ano | `uv run --project pipeline caminho-impostos` |
+| [IBDM (índice das cidades)](#ibdm-índice-das-cidades) | uma vez por ano | `calculo.py` do protótipo e `uv run --project pipeline indice-cidades` |
 | [Políticos: a parte das eleições](#políticos-a-parte-das-eleições-pr-142) | depois de cada eleição | `uv run --project pipeline politicos --tse` |
-| [Emendas dos deputados estaduais](#emendas-dos-deputados-estaduais) | a cada 3 meses | `uv run --project pipeline emendas-estaduais` |
+| [Emendas dos deputados estaduais](#emendas-dos-deputados-estaduais) | sozinha a cada 3 meses; à mão, quando precisar | `uv run --project pipeline emendas-estaduais` |
 | [Histórico do FINBRA](#histórico-do-finbra) | raramente | `uv run --project pipeline finbra ~/Downloads/finbra` |
 | [Enviar ao bucket](#enviar-ao-bucket-espelho) | depois das cargas que gravam Parquet | `uv run --project pipeline espelho` |
 
@@ -181,6 +182,35 @@ uv run --project pipeline internacoes
   página da cidade: `--so-resumo`.
 - **Depois:** commit de `pipeline/referencia/internacoes.json`.
 
+## IBDM (índice das cidades)
+
+```bash
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/fonte_cultura.py   # cultura por perto (Munic e Ancine)
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/fonte_ambiente.py  # desmatamento e fogo (contexto, fora da nota)
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/calculo.py
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/calibra.py     # confere se pisos e metas mudaram
+pipeline/.venv/bin/python docs/indice-desenvolvimento/prototipo/validar.py     # as quatro conferências
+uv run --project pipeline indice-cidades
+```
+
+- **O que lê:** os arquivos que o protótipo usa, quase todos em `data/raw/` e baixados à mão: óbitos (SIM),
+  nascimentos (SINASC), internações (SIH), vacinas, CadÚnico, RAIS, Censos 2010 e 2022, Saeb e Censo Escolar,
+  Anatel, Munic (cultura), o cadastro de salas de cinema da Ancine e a projeção da população do IBGE (revisão de
+  2024). Para o cartão de contexto, o desmatamento e o fogo do MapBiomas e os focos de calor do Inpe. A lista está em `docs/indice-desenvolvimento/metodologia.md`. O cálculo leva umas duas horas.
+  Numa worktree, que não tem o `data/raw/`, rode com `ORCAMENTO_DADOS=<checkout principal>/data/raw`.
+- **Cultura:** `fonte_cultura.py` baixa sozinha a Munic e o cadastro da Ancine se não estiverem em `data/raw/`.
+  Para pegar as salas do ano, apague `data/raw/cultura/ancine/salas-de-exibicao-e-complexos.csv` antes. Se sair
+  uma Munic nova com perguntas de cultura, ponha a edição em `EDICOES` (`fonte_cultura.py`).
+- **Meio ambiente:** `fonte_ambiente.py` baixa sozinha as planilhas do MapBiomas (Coleção 11) e os focos do Inpe se
+  não estiverem em `data/raw/`. Quando sair a Coleção 12, troque os dois endereços em `DESMATE` e `FOGO`: o site do
+  MapBiomas muda o nome e a pasta dos arquivos a cada coleção (página de estatísticas, brasil.mapbiomas.org).
+- **Quando:** uma vez por ano, quando o SIM e o SINASC do último ano saírem como definitivos (em geral no fim do ano
+  seguinte), o que abre uma janela de três anos nova.
+- **Conferir:** se `calibra.py` propõe pisos ou metas diferentes dos que estão em `calculo.py` e `dimensoes.py`,
+  troque e rode de novo (a regra está na metodologia). `validar.py` deve continuar como na décima quarta rodada da
+  metodologia: o estado a menos de 0,3 ano do IBGE, saltos de mais de 1.000 posições com motivo.
+- **Depois:** commit de `pipeline/referencia/indice-cidades.json`.
+
 ## Caminho dos impostos
 
 ```bash
@@ -222,22 +252,43 @@ uv run --project pipeline politicos --tse
 ```bash
 uv run --project pipeline emendas-estaduais
 uv run --project pipeline emendas-estaduais --uf MG ES   # só alguns; os outros ficam como estavam
+uv run --project pipeline emendas-mapa-estadual          # depois, sempre: refaz os dados do mapa com a mesma leitura
 ```
 
-- **O que baixa:** as emendas de MG, ES, AC, PA, RJ, DF, MS, SC, SP, PE, AL, MA e SE, cada uma do portal do próprio estado
-  (docs/levantamento-emendas-estaduais.md). Guarda só os totais por cidade, por deputado e por área; nenhum nome de
-  quem recebeu e nenhum CPF.
-- **Quando:** a cada 3 meses, e em janeiro, quando os estados fecham o ano anterior.
+- **O que baixa:** as emendas dos 26 estados e do DF, cada uma do portal do próprio estado, vários ao mesmo tempo (de 2 a
+  6 minutos, conforme a pressa do portal do DF; docs/levantamento-emendas-estaduais.md). Os 13 primeiros estão em `emendas_estaduais.py`; os outros 14, em
+  `emendas_uf/`, um arquivo por estado. A cópia de referência guarda só os totais por cidade, por deputado e por área. O
+  detalhe de cada emenda (número, quem recebeu, para quê) fica em `data/emendas-estaduais/linhas/`, fora do git, e vai para o
+  mapa: só nomes de órgãos, entidades e empresas; nenhum nome de pessoa que recebeu e nenhum CPF.
+- **O mapa** (`/emendas/mapa`, botão "Deputados estaduais"): `emendas-mapa-estadual` gera a pasta
+  `data/publico/emendas-mapa-estadual/<versão>/` (~53 MB, 10 segundos) e o resumo com a versão. Para com erro se a soma de um
+  estado não for a das páginas. As fotos são as de urna, do TSE, só dos eleitos em 2022. **A pasta vai ao bucket antes de o
+  PR com o resumo entrar** (a carga trimestral faz isso; à mão, `uv run espelho`, com o OK do Guilherme); senão, o botão
+  abre um mapa vazio.
+- **Quando:** roda sozinha no dia 10 de janeiro, abril, julho e outubro, na máquina de casa, e no dia 11 o
+  `emendas-estaduais.yml` abre o PR (docs/atualizacao-periodica.md). À mão, para um estado que falhou ou depois de mexer
+  num leitor.
+- **Se um estado foi segurado na conferência** (o PR diz qual e por quê): conferir no portal se a queda é de verdade. Se
+  for, rodar `--uf XX` à mão e fazer commit da cópia de referência.
+- **Os anos que saem do portal ficam:** a leitura troca só os anos que o portal ainda mostra. Os arquivos originais de
+  cada carga, sem CPF, ficam no bucket, em `brutos/emendas-estaduais/<data>/`.
 - **Cuidados:** o PA lê uma chave pública do JavaScript da página, e o AC, uma planilha Google publicada pela Seplan;
   se um dos dois mudar, o estado falha e fica como estava na cópia de referência (o comando sai com erro, para avisar).
   O RJ troca o nome dos arquivos a cada publicação: o comando acha os links na página. SC e SP saem dos painéis Power BI
   (powerbi.py, a mesma API que a página usa); SP tem um painel por ano: quando sair o de 2026, a chave dele (o "k" do
-  link app.powerbi.com/view?r=…, em base64) entra em `PAINEIS_SP`. PE, AL e MA só publicam o ano corrente: rodar em janeiro
+  link app.powerbi.com/view?r=…, em base64) entra em `PAINEIS_SP`. PE, AL, MA e CE só publicam o ano corrente: rodar em janeiro
   guarda o ano que fechou (depois o portal passa a mostrar só o novo). O painel de 2026 de SE é de uma empresa
   contratada (plataformatarget); o portal oficial indica o link. Depois de uma eleição, a
   ligação com /politicos precisa da base nova do TSE (`politicos --tse`) e de conferir os nomes sem ligação que o
-  comando lista (a tabela APELIDOS, em `emendas_estaduais.py`).
-- **Depois:** commit de `pipeline/referencia/emendas-estaduais.json`.
+  comando lista (a tabela APELIDOS, em `emendas_estaduais.py` ou no arquivo do estado).
+- **DF e SE, lidos por páginas:** as páginas desses portais não têm ordem fixa, e a mesma emenda pode sair em duas páginas no
+  lugar de outra que não sai em nenhuma (a contagem fecha mesmo assim). O DF é pedido numa ordem fixa e tem de somar o
+  total que o portal mostra. SE é lido com dois tamanhos de página até fechar. Se não fechar, o estado conta como falha.
+- **O que muda à mão a cada ano:** a BA publica um PDF por ano, e o endereço entra em `PDFS` (`emendas_uf/ba.py`). O painel
+  do CE não diz o ano: quando a Assembleia trocar, a leitura para com erro; conferir de que ano é e mudar `ANO` e
+  `CONFERENCIA` (`emendas_uf/ce.py`). Várias notas do site citam um
+  ano; o PR da carga lista todas, para conferir. A de GO (até que mês há dados) se atualiza sozinha.
+- **Depois:** commit de `pipeline/referencia/emendas-estaduais.json` e de `pipeline/referencia/emendas-mapa-estadual-resumo.json`.
 
 ## Histórico do FINBRA
 
@@ -283,8 +334,13 @@ Algumas fontes rodam todo dia na publicação, mas, se falharem, o site usa uma 
 rodando o comando no computador e fazendo commit.
 
 - Estes comandos já regravam a própria cópia ao rodar: `divida-federal`, `contas-federal`, `ideb`, `escolas`,
-  `matriculas`, `saneamento`, `previdencia`, `gasto-federal 2025`, `saude`, `seguranca`, `populacao`,
-  `receitas-uniao`.
+  `matriculas`, `saneamento`, `analfabetismo`, `previdencia`, `gasto-federal 2025`, `saude`, `seguranca`, `populacao`,
+  `receitas-uniao`, `cidades` (só a população, `moradores.json`).
+- Homicídios das cidades: a lista de cidades contadas fica parada na cópia. Para incluir as que passaram de 50 mil
+  moradores, rode `uv run --project pipeline seguranca --forcar`, que conta todos os anos de novo (~800 MB do DATASUS
+  na primeira vez), e faça commit.
+  De 2024 em diante ele usa os arquivos finais do FTP do DATASUS, porque o CSV de 2024 do OpenDataSUS voltou a uma
+  versão antiga.
 - Estes não regravam: CAPAG, emendas, imposto de renda por cidade e gasto de MG. Depois de rodar `capag`, `emendas`,
   `irpf` ou `estado-mg 2025`, copie o resultado à mão:
 

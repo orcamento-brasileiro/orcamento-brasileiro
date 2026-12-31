@@ -18,11 +18,19 @@ from __future__ import annotations
 
 from .cidades import _so_letras
 
+ANEXO = "DCA-Anexo I-C"
+CAMPOS_CACHE = ("coluna", "conta", "cod_conta", "valor", "populacao")
+
 # Ordem dos valores devolvidos por `receita` (e gravados nos arquivos do mapa).
 CAMPOS = ["receita", "propria", "uniao", "estado", "fundeb", "credito",
           "iptu", "iss", "itbi", "irrf", "taxas", "cosip", "outros_tributos", "cota_icms", "cota_ipva"]
 
 TOTAL_SEM_INTRA = _so_letras("RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)")
+
+
+def filtro(itens: list[dict]) -> list[dict]:
+    """O que vai para o cache do anexo (data/raw/siconfi/dca-ic): só os campos usados."""
+    return [{k: i.get(k) for k in CAMPOS_CACHE} for i in itens]
 
 
 def receita(itens: list[dict]) -> list[float] | None:
@@ -40,7 +48,9 @@ def receita(itens: list[dict]) -> list[float] | None:
         v = float(i["valor"] or 0)
         realizada = "Realizadas" in i["coluna"]
         if conta[:1].isdigit():
-            chave = conta.split(" ")[0]
+            # Às vezes o Tesouro gruda o traço no código ("1.9.4.4.03.0.0- Multas…"): sem tirá-lo, o "0-" do fim
+            # passa por dois dígitos, a tabela inteira é lida como a de 2013-2017 e os repasses somem.
+            chave = conta.split(" ")[0].rstrip("-")
             antigo = antigo or (chave.count(".") == 6 and len(chave.split(".")[-1]) == 2)
             if realizada and not chave.startswith(("7.", "8.")):
                 nome = _so_letras(conta[len(chave):])

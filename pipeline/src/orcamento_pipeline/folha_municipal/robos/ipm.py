@@ -45,9 +45,11 @@ import urllib.request
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
-from ..comum import Linha, SemConsulta, mandato
+from ..comum import Linha, SemConsulta, mandato, sem_credencial, ver_colunas
 
 EMPRESAS = ("ipm", "outra:ipmbrasil.org.br", "outra:atende.")
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): Cloudflare Turnstile em todos os portais Atende.Net.
+BARREIRA = "captcha"
 RELATORIO = "/transparencia/item/relacao-funcionario-x-salario"
 FORMULARIO = "article.consulta_padrao"
 MES = 'select[aria-label="Mês/Ano"]'
@@ -296,6 +298,7 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
         valor = item.get("valor") or {}
         if not isinstance(valor, dict):
             continue
+        ver_colunas(valor, completo=True)
         cargo = str(valor.get("cardescricao") or valor.get("cargo") or valor.get("descricao") or "").strip()
         m = mandato(cargo)
         if not m or (m == "vereador") != (orgao["orgao"] == "camara"):
@@ -305,11 +308,10 @@ def linhas_da_resposta(orgao: dict, dados: dict, competencia: str, fonte: str,
             uf=orgao["uf"], municipio=orgao["municipio"], orgao=orgao["orgao"], empresa="ipm",
             mandato=m, nome=str(valor.get("uninomerazao") or valor.get("nome") or "").strip(), cargo=cargo,
             competencia=competencia or _mes_iso(valor.get("PeriodoFolha.odoMesAno") or valor.get("odomesano")),
-            bruto=_num(valor.get("provento") if valor.get("provento") is not None
-                       else valor.get("bruto") if valor.get("bruto") is not None else valor.get("salariobruto")),
-            liquido=_num(valor.get("liquido") if valor.get("liquido") is not None
-                         else valor.get("valorLiquido") if valor.get("valorLiquido") is not None
-                         else valor.get("salarioliquido")),
+            bruto=_num(next((valor.get(k) for k in ("provento", "bruto", "salariobruto", "total_proventos",
+                                                      "brutototal") if valor.get(k) is not None), None)),
+            liquido=_num(next((valor.get(k) for k in ("liquido", "valorLiquido", "salarioliquido", "total_liquido",
+                                                        "liquidototal") if valor.get(k) is not None), None)),
             situacao=str(valor.get("PeriodoFolha.odoSituacao") or ""), fonte=fonte, coletado_em=hoje))
     return out
 
@@ -495,6 +497,9 @@ def _achar_frame(page, limite: int = 120):
                     return frame
             except Exception:  # noqa: BLE001
                 pass
+        corpo = _texto(page).lower()
+        if "página não foi encontrada" in corpo or "página que você procura não existe" in corpo:
+            raise _PaginaNaoExiste("página não encontrada")
         page.wait_for_timeout(1000)
     raise _Transitorio("não carregou a consulta (proxy/página)")
 
@@ -553,6 +558,10 @@ def _disparar_callback(frame, token) -> bool:
 
 class _Transitorio(Exception):
     """A página não carregou (proxy lento/bloqueado); vale rotacionar e tentar de novo."""
+
+
+class _PaginaNaoExiste(Exception):
+    """O item não existe neste portal; passa para o próximo relatório candidato."""
 
 
 class _CaptchaRecusado(Exception):
@@ -666,19 +675,26 @@ def _executar(orgao, meses, chave, proxy, capsolver_proxy=None, nuvem=False, nat
                 from playwright.sync_api import Error as PlaywrightError
 
             frame = None
+            falhou_carregar = False
             for item in candidatos(orgao.get("link")):
                 url = url_do_relatorio(orgao.get("link"), item)
                 try:
                     page.goto(url, wait_until="domcontentloaded", timeout=120000)
                 except PlaywrightError:
+                    falhou_carregar = True
                     continue
                 try:
                     frame = _achar_frame(page, limite=60)   # 60 s por item: o unblocking do Browser API pode demorar
                     break
+                except _PaginaNaoExiste:
+                    frame = None
                 except _Transitorio:
                     frame = None
+                    falhou_carregar = True
             if frame is None:
-                raise _Transitorio("não carregou a consulta em nenhum item candidato")
+                if falhou_carregar:
+                    raise _Transitorio("não carregou a consulta em nenhum item candidato")
+                raise SemConsulta("o portal não tem o relatório de remuneração por mês (itens candidatos não existem)")
             frame.evaluate(GANCHO)
             frame.evaluate("r => { window.__rhReg = r; }", REGISTROS)
 
@@ -755,7 +771,7 @@ def coletar(orgao: dict, meses: int, chave: str | None = None, *, ao_receber=Non
         try:
             proxy = proxy_floppydata()
         except _Transitorio as erro:
-            print(f"    Floppydata indisponível ({erro}); seguindo direto", flush=True)
+            print(f"    Floppydata indisponível ({sem_credencial(str(erro))}); seguindo direto", flush=True)
             proxy = None
     for _ in range(tentativas):
         if nativo:
@@ -770,7 +786,7 @@ def coletar(orgao: dict, meses: int, chave: str | None = None, *, ao_receber=Non
             return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo)
         except (_CaptchaRecusado, _Transitorio) as erro:
             ultimo = erro
-            print(f"    falha transitória ({erro}); rotacionando IP e refazendo o órgão", flush=True)
+            print(f"    falha transitória ({sem_credencial(str(erro))}); rotacionando IP e refazendo o órgão", flush=True)
             proxy = _com_nova_sessao(proxy) if (proxy and not nuvem) else None
             continue
     raise RuntimeError(f"não consegui depois de {tentativas} tentativas: {ultimo}")

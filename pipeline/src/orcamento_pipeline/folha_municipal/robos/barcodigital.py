@@ -28,7 +28,7 @@ from dataclasses import replace
 from datetime import date
 from urllib.parse import urlencode, urlsplit
 
-from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, anotar_barreira, mandato, sem_acento
 from . import fiorilli as fio
 from . import megasoft as ms
 
@@ -360,6 +360,7 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
     if "centi.com.br" in externo:
         # A Centi exige hCaptcha; o robô da Centi resolve pelo Bright Data Scraping Browser.
         from . import centi
+        anotar_barreira("captcha")
         linhas, resumo = centi.coletar({**orgao, "link": externo}, meses)
         return [replace(x, empresa=EMPRESA, fonte=fonte) for x in linhas], {
             **resumo, "consulta": f"centi:{resumo.get('consulta', '')}"}

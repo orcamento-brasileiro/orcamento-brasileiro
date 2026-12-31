@@ -312,7 +312,7 @@ export const EMENDAS_SAUDE = {
   peso: {
     ano: peso.ano, cidades: peso.cidades, mediana: reais100(peso.mediana),
     dezOuMais: corte(0.1), vinteOuMais: corte(0.2), maisDaMetade: corte(0.5),
-    porPorte: peso.por_porte.map((f) => ({ faixa: f.faixa.replace(" habitantes", ""), cidades: f.cidades, porMorador: f.por_morador })),
+    porPorte: peso.por_porte.map((f) => ({ faixa: f.faixa.replace(/ (habitantes|moradores)$/, ""), cidades: f.cidades, porMorador: f.por_morador })),
     porUf: peso.por_uf.map((u) => ({ uf: u.uf, nome: NOMES_UF[u.uf] ?? u.uf, de100: reais100(u.mediana) })),
     corteHabitantes: peso.corte_habitantes,
     ondeMaisPesa: peso.onde_mais_pesa.slice(0, 10).map((c) => ({

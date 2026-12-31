@@ -16,7 +16,8 @@ Lê data/publico/emendas-fornecedores/<UF>.parquet (emenda × conta × CNPJ; ver
 - …/fichas/<carga>/mun/<ibge>.json: por cidade, cada emenda e quem a prefeitura pagou com ela (os maiores).
   O mapa das emendas (/emendas/mapa) lê ao abrir a cidade.
 - …/fichas/<carga>/cid/<ibge>.json: por cidade, todos os que a prefeitura pagou com dinheiro de emenda (a lista
-  inteira, além dos maiores que vão na referência). A página da cidade lê ao pedir "Ver a lista inteira".
+  inteira, além dos maiores que vão na referência), cada um com as emendas que mais pagaram a ele. A página da
+  cidade lê ao pedir "Ver a lista inteira"; o mapa, ao trocar para "Quem recebeu".
 
 Dois valores, sempre separados:
 - exato: a conta só recebeu dinheiro de emenda (ao menos 98% do que entrou), então o que ela pagou é dinheiro
@@ -48,6 +49,7 @@ EXATO = 0.98      # a partir daqui, a conta é só de emenda (o resto é rendime
 TOP_CIDADE = 8    # quem mais recebeu, na página da cidade
 TOP_EMENDA = 10   # por cidade, na ficha da emenda
 TOP_MAPA = 5      # por emenda, no painel da cidade do mapa
+TOP_RECEBEU = 5   # por quem recebeu, as emendas que pagaram a ele (a chave "Quem recebeu" do mapa)
 
 # O que a empresa vende, pela atividade principal no cadastro (CNAE). A primeira que casa vale; a ordem importa
 # ("comércio de peças para veículos" é veículo, não comércio em geral).
@@ -211,7 +213,8 @@ def gravar_fichas(em: dict[str, dict], versao: str) -> int:
 
 
 def gravar_mapa(con, versao: str) -> int:
-    """Por cidade, para o mapa: {"f": [[nome, cpf mascarado, grupo], …], "e": {emenda: [total, empresas, n, [[i, valor], …]]}}.
+    """Por cidade, para o mapa: {"f": [[nome, cpf mascarado, grupo], …], "e": {emenda: [total, empresas, n, [[i, valor], …]]},
+    "n": quantos receberam (as linhas de cid/<ibge>.json, para a chave "Quem recebeu" mostrar o número sem baixá-lo)}.
 
     total é tudo o que saiu das contas da emenda na cidade; empresas, a parte que foi para empresas; n, quantos
     receberam fora a própria prefeitura; e a lista, os TOP_MAPA que mais receberam (índices em "f"). O MEI vai
@@ -242,21 +245,33 @@ def gravar_mapa(con, versao: str) -> int:
             d["_i"][cnpj] = len(d["f"])
             d["f"].append([nome or "", cpf or "", grupo])
         d["e"][emenda][3].append([d["_i"][cnpj], r0(v)])
+    # Quantos receberam: o mesmo critério de gravar_cidades (fora a própria prefeitura, ao menos R$ 1).
+    for ibge, n in con.execute("""
+        SELECT ibge, count(*) FROM (SELECT ibge, cnpj FROM b WHERE grupo <> 'p' GROUP BY ALL HAVING sum(pago_emenda) >= 1)
+        GROUP BY ibge
+    """).fetchall():
+        if ibge in cid:
+            cid[ibge]["n"] = n
     for ibge, d in cid.items():
         if not d["e"]:
             continue
         (pasta / f"{ibge}.json").write_text(
-            json.dumps({"f": d["f"], "e": d["e"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            json.dumps({"f": d["f"], "e": d["e"], "n": d.get("n", 0)}, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8")
     return len(cid)
 
 
 def gravar_cidades(con, versao: str) -> int:
-    """Por cidade, a lista inteira: {"a": [atividades], "l": [linha, …]}, cada linha como as de "top" na referência
-    (nome, CNPJ, atividade como índice em "a", valor da emenda, tudo o que as contas pagaram, exato, anos, MEI, grupo,
-    CPF mascarado do MEI), do maior para o menor."""
+    """Por cidade, a lista inteira: {"a": [atividades], "e": [emendas], "l": [linha, …]}, cada linha como as de "top"
+    na referência (nome, CNPJ, atividade como índice em "a", valor da emenda, tudo o que as contas pagaram, exato,
+    anos, MEI, grupo, CPF mascarado do MEI), do maior para o menor, e mais duas: de quantas emendas veio o dinheiro
+    e as TOP_RECEBEU que mais pagaram a ele, [[índice em "e", valor], …].
+
+    Numa conta que juntava várias emendas, cada pagamento se reparte entre todas elas: em São Paulo são 786 mil
+    pares empresa × emenda. Por isso só as maiores vão no arquivo; a quantidade vai inteira."""
     pasta = FICHAS / versao / "cid"
     pasta.mkdir(parents=True, exist_ok=True)
-    cid: dict[str, dict] = defaultdict(lambda: {"a": [], "_a": {}, "l": []})
+    cid: dict[str, dict] = defaultdict(lambda: {"a": [], "_a": {}, "e": [], "_e": {}, "l": [], "_l": {}})
     for ibge, cnpj, nome, cpf, pessoa, atividade, grupo, v, pc, exato, a0, a1 in con.execute("""
         WITH porconta AS (
             SELECT ibge, cnpj, conta, any_value(pago_conta) AS pago_conta FROM b WHERE grupo <> 'p' GROUP BY ALL),
@@ -274,11 +289,28 @@ def gravar_cidades(con, versao: str) -> int:
         if a not in d["_a"]:
             d["_a"][a] = len(d["a"])
             d["a"].append(a)
+        d["_l"][cnpj] = len(d["l"])
         d["l"].append([nome or "", cnpj, d["_a"][a], r0(v), r0(pc), int(bool(exato)), a0, a1,
-                       int(bool(pessoa)), grupo, cpf or ""])
+                       int(bool(pessoa)), grupo, cpf or "", 0, []])
+    for ibge, cnpj, emenda, v, n, k in con.execute(f"""
+        WITH v AS (
+            SELECT ibge, cnpj, emenda, sum(pago_emenda) AS v FROM b WHERE grupo <> 'p' GROUP BY ALL HAVING sum(pago_emenda) >= 1),
+        r AS (SELECT *, count(*) OVER (PARTITION BY ibge, cnpj) AS n,
+                     row_number() OVER (PARTITION BY ibge, cnpj ORDER BY v DESC, emenda) AS k FROM v)
+        SELECT ibge, cnpj, emenda, v, n, k FROM r WHERE k <= {TOP_RECEBEU} ORDER BY ibge, cnpj, k
+    """).fetchall():
+        d = cid.get(ibge)
+        if d is None or cnpj not in d["_l"]:
+            continue
+        if emenda not in d["_e"]:
+            d["_e"][emenda] = len(d["e"])
+            d["e"].append(emenda)
+        linha = d["l"][d["_l"][cnpj]]
+        linha[11] = n
+        linha[12].append([d["_e"][emenda], r0(v)])
     for ibge, d in cid.items():
         (pasta / f"{ibge}.json").write_text(
-            json.dumps({"a": d["a"], "l": d["l"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            json.dumps({"a": d["a"], "e": d["e"], "l": d["l"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(cid)
 
 

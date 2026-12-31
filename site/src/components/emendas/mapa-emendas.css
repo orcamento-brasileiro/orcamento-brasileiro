@@ -9,7 +9,8 @@
 .mapa-emendas *, .mapa-emendas *::before, .mapa-emendas *::after { box-sizing: border-box; }
 .mapa-emendas [hidden] { display: none !important; }
 .mapa-emendas h1, .mapa-emendas h2 { letter-spacing: 0; }
-@media (max-width: 760px) { .mapa-emendas { height: auto; min-height: 0; } .mapa-emendas .palco-todo { min-height: 62vh; } }
+/* No celular a tela é outra, no fim deste arquivo. */
+.mapa-emendas .telas-cel, .mapa-emendas .filtros-cel:not([open]) { display: none; }
 
   /* Sem título visível: a aba "No mapa" já diz o que é. Os controles alinham com as abas (.wrap). */
   .mapa-emendas header { position: relative; display: flex; padding: 8px 0 9px; border-bottom: 1px solid var(--regra); }
@@ -59,6 +60,8 @@
   .mapa-emendas .volta-brasil { position: absolute; z-index: 9; top: 14px; left: 14px; height: 34px; padding: 0 12px;
               font: inherit; font-size: 13px; color: var(--tinta); background: var(--papel);
               border: 1px solid var(--tinta); box-shadow: 0 2px 10px var(--sombra); cursor: pointer; }
+  /* Com o cartão do político no alto, o botão desce: ficava por cima do nome dele. */
+  .mapa-emendas .palco:has(#faixa:not([hidden])) .volta-brasil { top: auto; bottom: 14px; }
   .mapa-emendas .volta-brasil:hover { background: var(--tinta); color: var(--papel); }
   .mapa-emendas #lista-cidade { position: absolute; z-index: 21; top: calc(100% + 4px); left: -1px; right: -1px; max-height: 60vh;
                     overflow: auto; margin: 0; padding: 0; list-style: none; background: var(--papel); border: 1px solid var(--tinta);
@@ -69,7 +72,6 @@
   .mapa-emendas #lista-cidade small { font-size: 12px; color: var(--texto-2); }
   .mapa-emendas #lista-cidade i { margin-left: auto; font-style: normal; font-size: 12px; color: var(--texto-2); white-space: nowrap; }
   .mapa-emendas #lista-cidade li.nada { cursor: default; color: var(--texto-2); }
-  .mapa-emendas.cidade-limpa .cel.oque,.mapa-emendas.cidade-limpa .tipo-cel { display: none; }
   .mapa-emendas .cel.inerte { opacity: .4; }
   .mapa-emendas .cel.inerte .grupo { pointer-events: none; }
   .mapa-emendas .cel.inerte > span::after { content: " (não se aplica a um autor)"; }
@@ -79,75 +81,101 @@
   .mapa-emendas #mapa.arrastando { cursor: grabbing; }
 
   .mapa-emendas .painel-mun { display: none; position: absolute; top: 0; right: 0; bottom: 0; z-index: 12; width: min(560px, 48%);
-                flex-direction: column; min-height: 0; padding: 14px 22px 0; box-shadow: -6px 0 18px var(--sombra);
+                flex-direction: column; min-height: 0; padding: 16px 24px 0; box-shadow: -6px 0 18px var(--sombra);
                 border-left: 1px solid var(--regra); background: var(--papel); }
   .mapa-emendas .palco-todo.com-mun .painel-mun { display: flex; }
   .mapa-emendas .bolha.escolhida { fill-opacity: .95; stroke: var(--verde); stroke-width: 3px; stroke-opacity: 1; }
   /* Com a cidade aberta, só ela fica no mapa: as bolhas e os nomes das outras somem, resta o contorno da malha. */
   .mapa-emendas .palco-todo.com-mun .camada-bolhas circle:not(.escolhida), .mapa-emendas .palco-todo.com-mun .camada-nomes text { display: none; }
-  /* Cabeçalho do painel: o nome com o ✕ no canto, o valor em destaque, os links numa linha discreta. */
+  /* O painel da cidade: o nome, o total com uma frase, a chave, e uma linha por político. O resto abre no clique. */
   .mapa-emendas .cab-mun { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .mapa-emendas .painel-mun .voltar { flex: none; width: 30px; height: 30px; padding: 0; margin-top: 2px; font: inherit; font-size: 14px; line-height: 1;
-                        border: 1px solid var(--regra); background: transparent; color: var(--texto-2); cursor: pointer; }
-  .mapa-emendas .painel-mun .voltar:hover { border-color: var(--tinta); color: var(--tinta); }
-  .mapa-emendas .painel-mun h2 { margin: 4px 0 0; font-family: var(--serifa); font-size: 25px; font-weight: 700; line-height: 1.1; }
-  .mapa-emendas .painel-mun h2 small { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--texto-2); margin-left: 6px; }
-  .mapa-emendas .painel-mun .resumo { margin: 8px 0 0; font-size: 13px; color: var(--texto-2); line-height: 1.45; }
-  .mapa-emendas .painel-mun .resumo .grande { font-family: var(--serifa); font-size: 22px; font-weight: 700; color: var(--tinta); margin-right: 2px; }
-  .mapa-emendas .painel-mun .resumo .sub { display: block; font-size: 12px; color: var(--texto-3); }
-  /* O pagamento a fornecedor de outro estado: a cidade do mapa é a de quem recebeu, não a da obra. */
-  .mapa-emendas .nota-fora { margin: 8px 0 0; padding: 6px 9px; font-size: 12px; line-height: 1.45;
-                   color: var(--texto-2); background: var(--papel-2); border-left: 2px solid var(--verde); }
-  .mapa-emendas #mun-lista .de-fora { display: inline-block; margin-top: 4px; padding: 1px 6px; font-size: 11px;
-                   color: var(--texto-2); background: var(--papel-2); border: 1px solid var(--regra); }
-  .mapa-emendas .painel-mun .acoes { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 12px; }
-  .mapa-emendas .painel-mun .acoes a, .mapa-emendas .painel-mun .acoes button { font: inherit; padding: 0; border: 0; background: none;
-                        color: var(--verde); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-  /* Quem a prefeitura pagou com cada emenda (painel do TCU): uma linha curta, sem destaque. */
-  .mapa-emendas #mun-lista .pagou { margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--texto-2); }
-  .mapa-emendas #mun-lista .pagou a { color: var(--verde); white-space: nowrap; }
-  .mapa-emendas .busca-linha { display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 12px; padding: 0 10px;
-                       border: 1px solid var(--regra); background: var(--papel-2); color: var(--texto-2); }
-  .mapa-emendas .busca-linha input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px;
-                       color: var(--tinta); outline: none; }
-  .mapa-emendas .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  /* "De fora" não é um tipo de emenda, é um recorte: marcado com o verde da casa. */
-  .mapa-emendas .chips button[data-t="__fora"] { border-color: var(--verde); color: var(--verde); }
-  .mapa-emendas .chips button[data-t="__fora"][aria-pressed="true"] { background: var(--verde); color: var(--papel); }
-  .mapa-emendas .chips button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--regra);
-                  background: transparent; color: var(--tinta); cursor: pointer; }
-  .mapa-emendas .chips button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
-  .mapa-emendas .cab-lista { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
-  .mapa-emendas .cab-lista span:first-child { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--texto-2); }
-  .mapa-emendas .cab-lista span:last-child { font-size: 11px; color: var(--texto-3); }
-  .mapa-emendas #mun-lista { list-style: none; margin: 6px 0 0; padding: 0; overflow: auto; flex: 1; min-height: 0; }
-  .mapa-emendas #mun-lista li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 0;
-                  border-top: 1px solid var(--regra); align-items: start; }
-  .mapa-emendas #mun-lista .quem { font-family: var(--serifa); font-size: 15px; font-weight: 600; line-height: 1.2; }
-  .mapa-emendas #mun-lista .quem small { font-family: var(--sans); font-size: 11.5px; font-weight: 400; color: var(--texto-2); margin-left: 5px; white-space: nowrap; }
-  .mapa-emendas #mun-lista .quem .so-dele { font: 11px var(--sans); margin-left: 8px; padding: 1px 7px; border: 1px solid var(--regra);
-                        background: transparent; color: var(--verde); cursor: pointer; white-space: nowrap; vertical-align: 1px; }
-  .mapa-emendas #mun-lista .quem .so-dele:hover { border-color: var(--verde); }
+  .mapa-emendas .painel-mun .voltar { flex: none; width: 44px; height: 44px; margin: -7px -14px -7px 0; padding: 0; font: inherit; font-size: 17px; line-height: 1;
+                        border: 0; background: transparent; color: var(--tinta); cursor: pointer; }
+  .mapa-emendas .painel-mun .voltar:hover { color: var(--verde); }
+  .mapa-emendas .painel-mun h2 { margin: 0; font-family: var(--serifa); font-size: 26px; font-weight: 700; line-height: 1.15; }
+  .mapa-emendas .painel-mun h2 small { font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--texto-3); }
+  .mapa-emendas .painel-mun .resumo { margin: 2px 0 0; font-size: 15px; color: var(--texto-2); line-height: 1.5; }
+  .mapa-emendas .painel-mun .resumo .grande { font-family: var(--serifa); font-size: 24px; font-weight: 700; color: var(--tinta); }
+  .mapa-emendas .painel-mun .resumo .sub { display: block; }
   /* O filtro do alto (autor ou tipo) também vale para a lista da cidade; esta linha diz isso e desfaz. */
-  .mapa-emendas .painel-mun .filtro-mun { margin: 10px 0 0; padding: 7px 10px; font-size: 12.5px; line-height: 1.4; color: var(--tinta);
-                        background: var(--papel-2); border-left: 3px solid var(--verde); }
+  .mapa-emendas .painel-mun .filtro-mun { margin: 10px 0 0; padding: 8px 10px; font-size: 14px; line-height: 1.4; background: var(--papel-2); }
   .mapa-emendas .painel-mun .filtro-mun small { color: var(--texto-2); }
-  .mapa-emendas .painel-mun .filtro-mun button { font: inherit; padding: 0; margin-left: 6px; border: 0; background: none;
-                        color: var(--verde); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-  .mapa-emendas #mun-lista .quem a { color: inherit; text-decoration: none; }
-  .mapa-emendas #mun-lista .quem a:hover { color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+  .mapa-emendas .painel-mun .filtro-mun button { margin-left: 6px; }
+  .mapa-emendas .painel-mun .filtro-mun button, .mapa-emendas #mun-mais, .mapa-emendas .fora-mun p button, .mapa-emendas .pe-mun a, .mapa-emendas #mun-baixar,
+  .mapa-emendas .lista-mun .mais-dele { font: inherit; padding: 0; border: 0; background: none; color: var(--verde);
+                        text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  /* Quem mandou | Quem recebeu */
+  .mapa-emendas .modo-mun { flex: none; display: flex; gap: 24px; margin-top: 10px; border-bottom: 1px solid var(--regra); }
+  .mapa-emendas .modo-mun button { font: inherit; font-size: 15px; padding: 11px 0 9px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent;
+                     background: none; color: var(--texto-3); cursor: pointer; }
+  .mapa-emendas .modo-mun button[aria-pressed="true"] { border-bottom-color: var(--tinta); color: var(--tinta); font-weight: 600; }
+  .mapa-emendas .corpo-mun { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .mapa-emendas .busca-linha { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--regra-leve); color: var(--texto-3); }
+  .mapa-emendas .busca-linha:focus-within { border-bottom-color: var(--tinta); }
+  .mapa-emendas .busca-linha svg { flex: none; }
+  .mapa-emendas .busca-linha input { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: transparent; font: inherit; font-size: 15px;
+                       color: var(--tinta); outline: none; }
+  .mapa-emendas .nota-mun { margin: 14px 0 4px; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .mapa-emendas .lista-mun { list-style: none; margin: 0; padding: 0; }
+  .mapa-emendas .lista-mun > li { border-bottom: 1px solid var(--regra-leve); }
+  .mapa-emendas .lista-mun .linha { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 14px; column-gap: 12px; align-items: center; width: 100%;
+                       padding: 11px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--tinta); cursor: pointer; }
+  .mapa-emendas .lista-mun .rec .linha { grid-template-columns: minmax(0, 1fr) auto 14px; }
+  .mapa-emendas .lista-mun .linha:hover .quem { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .mapa-emendas .lista-mun .linha .cara { width: 44px; height: 44px; }
+  .mapa-emendas .lista-mun .linha .cara.vazia { border: 1px dashed var(--texto-3); background: none; font-size: 15px; font-weight: 600; }
+  .mapa-emendas .lista-mun .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mapa-emendas .lista-mun .quem { font-family: var(--serifa); font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .mapa-emendas .lista-mun .quem small { display: inline-block; font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--texto-3); white-space: nowrap; }
+  .mapa-emendas .lista-mun .para { font-size: 14px; line-height: 1.35; color: var(--texto-2); overflow-wrap: anywhere; }
+  .mapa-emendas .lista-mun .valor { font-family: var(--serifa); font-size: 17px; font-weight: 700; white-space: nowrap; }
+  .mapa-emendas .lista-mun .seta { color: var(--texto-3); }
+  .mapa-emendas .lista-mun .linha[aria-expanded="true"] .seta { transform: rotate(180deg); }
+  .mapa-emendas .lista-mun .dentro { display: flex; flex-direction: column; gap: 14px; padding: 0 26px 16px 56px; font-size: 14px; line-height: 1.5; color: var(--texto-2);
+                       overflow-wrap: anywhere; }
+  .mapa-emendas .lista-mun .rec .dentro { gap: 8px; padding-left: 0; }
+  .mapa-emendas .lista-mun .emenda { display: flex; flex-direction: column; gap: 4px; padding-top: 14px; border-top: 1px solid var(--regra-leve); }
+  .mapa-emendas .lista-mun .emenda .topo { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--tinta); }
+  .mapa-emendas .lista-mun .emenda .topo b { font-weight: 600; }
+  .mapa-emendas .lista-mun .emenda .v { white-space: nowrap; }
+  .mapa-emendas .lista-mun .emenda .topo small { font-size: inherit; color: var(--texto-3); }
+  .mapa-emendas .lista-mun .papel { font-size: 13px; color: var(--texto-3); }
+  /* Os dois caminhos a partir do político: lado a lado e sem disputar com as emendas. */
+  .mapa-emendas .lista-mun .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mapa-emendas .lista-mun .links > :is(a, button) { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--regra); background: none;
+                       font: inherit; font-size: 14px; color: var(--tinta); text-decoration: none; cursor: pointer; }
+  .mapa-emendas .lista-mun .links > :is(a, button):hover { border-color: var(--tinta); }
+  .mapa-emendas .fora-mun p button { padding: 11px 0; }
+  /* O item inteiro leva à ficha: o link cobre a caixa toda. */
+  .mapa-emendas .lista-mun :is(.emenda, .em) { position: relative; }
+  .mapa-emendas .lista-mun .ver { color: var(--verde); text-decoration: none; white-space: nowrap; }
+  .mapa-emendas .lista-mun .ver::after { content: ""; position: absolute; inset: 0; }
+  .mapa-emendas .lista-mun :is(.emenda, .em):hover .ver { text-decoration: underline; text-underline-offset: 3px; }
+  .mapa-emendas .lista-mun .objeto ul { margin: 3px 0 2px; padding-left: 16px; }
+  .mapa-emendas .lista-mun .objeto li b { font-weight: 600; white-space: nowrap; }
+  /* As emendas que pagaram a uma empresa: o político, o ano e quanto. */
+  .mapa-emendas .lista-mun .em { display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid var(--regra-leve); }
+  .mapa-emendas .lista-mun .em > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mapa-emendas .lista-mun .em b { font-weight: 600; color: var(--tinta); }
+  .mapa-emendas .lista-mun .em small { font-size: 13px; color: var(--texto-3); }
+  .mapa-emendas .lista-mun .em > i { font-style: normal; font-weight: 600; color: var(--tinta); white-space: nowrap; }
+  .mapa-emendas .lista-mun li.nota-rec { padding: 12px 0; border: 0; font-size: 13px; line-height: 1.5; color: var(--texto-3); }
+  .mapa-emendas .lista-mun li.nada { padding: 24px 0; border: 0; color: var(--texto-2); font-size: 15px; }
+  .mapa-emendas #mun-mais { display: block; width: 100%; min-height: 48px; font-size: 15px; }
+  .mapa-emendas .fora-mun { padding: 14px 0 20px; font-size: 14px; line-height: 1.5; color: var(--texto-2); }
+  .mapa-emendas .fora-mun p { margin: 0 0 4px; }
+  .mapa-emendas .fora-mun p b { color: var(--tinta); font-weight: 600; }
+  /* O pé, sempre à vista: a página da cidade e baixar. */
+  .mapa-emendas .pe-mun { flex: none; position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 50px;
+                       border-top: 1px solid var(--regra); font-size: 14px; }
+  .mapa-emendas .pe-mun > a, .mapa-emendas #mun-baixar { padding: 12px 0; }
+  .mapa-emendas .baixar-menu { position: absolute; z-index: 2; right: 0; bottom: calc(100% + 1px); display: flex; flex-direction: column;
+                       border: 1px solid var(--tinta); background: var(--papel); }
+  .mapa-emendas .baixar-menu button { font: inherit; padding: 12px 16px; border: 0; background: none; color: var(--texto-2); text-align: left; cursor: pointer; }
+  .mapa-emendas .baixar-menu button + button { border-top: 1px solid var(--regra-leve); }
+  .mapa-emendas .baixar-menu button:hover { background: var(--papel-2); }
+  .mapa-emendas .baixar-menu b { color: var(--tinta); font-weight: 600; }
   .mapa-emendas .faixa .pagina { color: var(--verde); }
-  .mapa-emendas #mun-lista .meta { font-size: 11px; color: var(--texto-3); margin-top: 2px; }
-  .mapa-emendas #mun-lista .meta a { color: var(--verde); }
-  .mapa-emendas #mun-lista .meta a.externo { color: var(--texto-3); margin-left: 4px; }
-  .mapa-emendas #mun-lista .objeto { font-size: 12.5px; margin-top: 3px; line-height: 1.4; }
-  .mapa-emendas #mun-lista .objeto.vazio { color: var(--texto-3); font-style: italic; }
-  .mapa-emendas #mun-lista .para { font-size: 11.5px; color: var(--texto-2); margin-top: 3px; }
-  .mapa-emendas #mun-lista .para b { font-weight: 600; }
-  .mapa-emendas #mun-lista .valor { font-family: var(--serifa); font-size: 16px; font-weight: 700; white-space: nowrap; text-align: right; }
-  .mapa-emendas #mun-lista .nada { padding: 24px 0; color: var(--texto-3); font-size: 13px; text-align: center; }
-  .mapa-emendas #mun-mais { margin: 8px 0 12px; font: inherit; font-size: 12.5px; padding: 8px; border: 1px solid var(--regra);
-              background: transparent; color: var(--tinta); cursor: pointer; }
 
   .mapa-emendas .uf { fill: var(--terra); stroke: var(--contorno-uf); stroke-width: .6px; vector-effect: non-scaling-stroke; }
   .mapa-emendas .bolha { fill: var(--bolha); fill-opacity: .42; stroke: var(--bolha-borda); stroke-width: .7px;
@@ -227,52 +255,7 @@
     .mapa-emendas .palco-todo.com-mun .painel-mun { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 15; width: auto;
                                max-height: 64vh; border-left: 0; border-top: 2px solid var(--tinta);
                                padding: 12px 14px 0; box-shadow: 0 -8px 22px var(--sombra); }
-    .mapa-emendas .painel-mun h2 { font-size: 20px; }
-  }
-  @media (max-width: 760px) {
-    .mapa-emendas header { gap: 8px 14px; padding-top: 8px; }
-    .mapa-emendas .frase { gap: 8px 14px; }
-    .mapa-emendas .cel > span:first-child { font-size: 12px; }
-    .mapa-emendas .grupo { height: 30px; }
-    .mapa-emendas .grupo button { font-size: 12px; padding: 0 9px; }
-    .mapa-emendas .cel.oque { flex: 1 1 100%; }
-    /* No celular a busca toma a largura no alto do mapa, e o cartão do autor desce para baixo dela. */
-    .mapa-emendas .busca-cidade, .mapa-emendas .palco-todo.com-mun .busca-cidade { left: 10px; right: 10px; top: 10px; width: auto; }
-    .mapa-emendas #busca-cidade { font-size: 16px; }   /* 16px: o iOS não dá zoom ao focar */
-    .mapa-emendas #lista-cidade { max-height: 50vh; }
-    /* Os anos e os tipos viram listas: eram 20 botões tomando duas faixas inteiras da tela, e a
-       linha dos anos ainda ficava cortada. Como listas curtas, com o rótulo na frente e não em
-       cima, os três controles cabem em duas linhas e o mapa fica com o resto da tela. */
-    .mapa-emendas .frase { column-gap: 8px; }
-    .mapa-emendas .cel { flex-direction: row; align-items: center; gap: 4px; }
-    .mapa-emendas .cel > span:first-child { flex: none; }
-    .mapa-emendas .cel.oque .tk { flex: 1 1 auto; min-width: 0; }
-    .mapa-emendas #ano, .mapa-emendas #tipo { display: none; }
-    .mapa-emendas select.anos-lista, .mapa-emendas select.tipos-lista { display: block; width: max-content; min-width: 0;
-                     max-width: 100%; height: 30px; padding: 0 24px 0 8px; font-size: 14px;
-                     background-position: calc(100% - 13px) 55%, calc(100% - 8px) 55%; }
-    .mapa-emendas #tipo, .mapa-emendas #ano { overflow-x: auto; scrollbar-width: none; }
-    .mapa-emendas #tipo::-webkit-scrollbar, .mapa-emendas #ano::-webkit-scrollbar { display: none; }
-    .mapa-emendas #tipo button, .mapa-emendas #ano button { flex: none; }
-    .mapa-emendas .cel:has(#tipo), .mapa-emendas .cel:has(#ano) { flex: 1 1 100%; min-width: 0; }
-    /* Como listas, as duas cabem lado a lado numa faixa só. */
-    .mapa-emendas .cel:has(#tipo), .mapa-emendas .cel:has(#ano) { flex: 0 1 auto; }
-    .mapa-emendas .ajuda { position: absolute; right: var(--margem); top: 8px; margin: 0; width: 26px; height: 26px; font-size: 13px; }
-    .mapa-emendas .cel.oque { padding-right: 36px; }
-    .mapa-emendas .tk { height: 30px; font-size: 15px; }
-    .mapa-emendas .palco-todo { min-height: 56vh; }
-    .mapa-emendas #painel-autor { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto;
-                    max-height: 76vh; border-width: 2px 0 0; }
-    .mapa-emendas #fundo-autor { background: rgba(0, 0, 0, .3); }
-    .mapa-emendas .faixa { left: 10px; right: 10px; top: 56px; max-width: none; }
-    /* Com a cidade aberta, a folha de baixo deixa pouco mapa: a busca sai (volta ao fechar) e o cartão sobe. */
-    .mapa-emendas .palco-todo.com-mun .busca-cidade { display: none; }
-    .mapa-emendas .palco-todo.com-mun .faixa { top: 10px; }
-    .mapa-emendas header { gap: 10px 16px; padding-bottom: 10px; }
-    .mapa-emendas .cartao { width: calc(100% - 20px); left: 10px !important; right: 10px; top: auto !important; bottom: 10px; }
-    /* O botão de voltar fica abaixo da busca, que no celular toma a largura toda; sem ela, sobe. */
-    .mapa-emendas .volta-brasil { top: 58px; left: 10px; height: 32px; }
-    .mapa-emendas .palco-todo.com-mun .volta-brasil { top: 10px; }
+    .mapa-emendas .painel-mun h2 { font-size: 22px; }
   }
 
 /* ---- Grupos: círculo com o retrato de quem mais mandou e o número de municípios ---------- */
@@ -312,3 +295,176 @@
 .mapa-emendas .camada-dentro .selo-txt { fill: var(--papel); font: 600 9.5px var(--sans); pointer-events: none; }
 .mapa-emendas .camada-dentro .pessoa.mini .selo, .mapa-emendas .camada-dentro .pessoa.mini .selo-txt { display: none; }
 .mapa-emendas .camada-dentro .pessoa.mini:hover .selo, .mapa-emendas .camada-dentro .pessoa.mini:hover .selo-txt { display: inline; }
+
+/* ---- De quem são as emendas: Congresso | Deputados estaduais ------------------------------------------
+   No computador fica na linha das abas, que está logo acima deste bloco; se não couber ao lado delas, desce para a dos controles. */
+.mapa-emendas .de-quem { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--verde); }
+.mapa-emendas .de-quem button { font: inherit; font-size: 13.5px; height: 31px; padding: 0 13px; border: 0; background: transparent; color: var(--verde); cursor: pointer; white-space: nowrap; }
+.mapa-emendas .de-quem button[aria-pressed="true"] { background: var(--verde); color: #fff; font-weight: 600; cursor: default; }
+.mapa-emendas .de-quem button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.mapa-emendas header > .de-quem { position: absolute; right: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); top: -40px; grid-template-columns: auto auto; }
+@media (min-width: 761px) and (max-width: 1160px) {
+  .mapa-emendas header { flex-direction: column; gap: 8px; }
+  .mapa-emendas header > .de-quem { position: static; align-self: flex-start; margin-left: var(--margem); }
+}
+
+/* ---- Os deputados estaduais: o valor de cada estado, sem rosto ---------------------------------------- */
+.mapa-emendas .h1 { fill: var(--terra); }
+.mapa-emendas .h2 { fill: #c9c2b2; }
+.mapa-emendas .marca-grupo.estado .fundo { fill-opacity: 1; stroke: var(--bolha-borda); stroke-width: 1px; }
+.mapa-emendas .marca-grupo.estado :is(.aro, .selo, .selo-txt) { display: none; }
+.mapa-emendas .marca-grupo.indicado .fundo { fill: #e4ecdf; stroke: var(--bolha); stroke-width: 1.3px; stroke-dasharray: 3 2.5; }
+.mapa-emendas .marca-grupo.estado:is(:hover, .acesa) .fundo { stroke: var(--tinta); stroke-width: 2.4px; stroke-dasharray: none; }
+.mapa-emendas .uf-txt { fill: #fff; font: 11.5px var(--sans); }
+.mapa-emendas .uf-txt .s { font-weight: 700; }
+.mapa-emendas .uf-txt .g { font-size: 14px; }
+.mapa-emendas .uf-txt.miuda { font-size: 9.5px; }
+.mapa-emendas .uf-txt .s.g { font-size: 19px; }
+.mapa-emendas .indicado .uf-txt, .mapa-emendas .fora .uf-txt { fill: var(--tinta); }
+.mapa-emendas .fora .uf-txt { font-size: 12px; paint-order: stroke; stroke: var(--papel); stroke-width: 3px; stroke-linejoin: round; }
+/* O total e a legenda, soltos sobre o mapa; de perto, uma caixa com o estado que está na tela. */
+.mapa-emendas .quadro { position: absolute; z-index: 7; top: 22px; bottom: 22px; left: max(var(--margem), calc((100% - 1280px) / 2 + var(--margem))); width: 204px;
+                        display: flex; flex-direction: column; pointer-events: none; color: var(--texto-2); font-size: 14px; line-height: 1.5; }
+.mapa-emendas .quadro p { margin: 0; }
+.mapa-emendas .quadro .total { margin-bottom: 6px; font-family: var(--serifa); font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--tinta); }
+.mapa-emendas .quadro .legenda { margin: auto 0 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.4; }
+.mapa-emendas .quadro .legenda li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin-top: 11px; }
+.mapa-emendas .quadro .legenda i { width: 18px; height: 18px; border-radius: 50%; }
+.mapa-emendas .legenda .pago { background: var(--bolha); border: 1px solid var(--bolha-borda); }
+.mapa-emendas .legenda .indicado { background: #e4ecdf; border: 1.3px dashed var(--bolha); }
+.mapa-emendas .legenda .falta, .mapa-emendas .nota-mapa.falta i { border-radius: 0 !important; border: 1px solid var(--texto-3); background: repeating-linear-gradient(135deg, var(--terra) 0 3px, #c9c2b2 3px 4.5px); }
+.mapa-emendas .quadro.caixa { top: 60px; bottom: auto; left: 14px; width: 250px; padding: 15px 17px 14px; gap: 6px; background: var(--papel); border: 1px solid var(--tinta); box-shadow: 0 4px 14px var(--sombra); }
+.mapa-emendas .quadro.caixa h2 { margin: 0; font-family: var(--serifa); font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--tinta); }
+.mapa-emendas .quadro.caixa b { color: var(--tinta); }
+.mapa-emendas .quadro.caixa .pe { margin-top: 5px; padding-top: 10px; border-top: 1px solid var(--regra); font-size: 13px; line-height: 1.45; color: var(--texto-3); }
+/* A cidade sob o mouse. */
+.mapa-emendas .cartao.cidade { width: max-content; max-width: 330px; min-width: 190px; padding: 11px 14px 12px; border: 0; background: var(--tinta); color: var(--papel); font-size: 13.5px; }
+.mapa-emendas .cartao.cidade p { margin: 0; }
+.mapa-emendas .cartao.cidade .cima { display: flex; justify-content: space-between; gap: 26px; margin-bottom: 3px; font-family: var(--serifa); font-size: 16px; }
+.mapa-emendas .cartao.cidade .cima b { font-weight: 600; }
+.mapa-emendas .cartao.cidade .cima b:last-child { white-space: nowrap; }
+.mapa-emendas .cartao.cidade::after { content: ""; position: absolute; left: var(--seta, 50%); top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--tinta); border-bottom: 0; }
+.mapa-emendas .cartao.cidade.abaixo::after { top: auto; bottom: 100%; border: 8px solid transparent; border-bottom-color: var(--tinta); border-top: 0; }
+.mapa-emendas.estadual .bolha.foto { stroke: var(--bolha); stroke-width: 1.6px; stroke-opacity: 1; }
+.mapa-emendas.estadual .bolha:not(.foto) { fill-opacity: .8; }
+.mapa-emendas.estadual .bolha.acesa { stroke: var(--tinta); stroke-width: 2.6px; }
+
+/* ---- O celular (até 760 px): páginas que rolam (mapa-emendas-celular.js) --------------------------------------
+   Nada desliza de lado nem prende a rolagem; o que se toca tem pelo menos 44 px. */
+@media (max-width: 760px) {
+  .mapa-emendas { display: block; height: auto; min-height: 0; font-size: 15px; line-height: 1.4; }
+  .mapa-emendas header, .mapa-emendas #painel-autor, .mapa-emendas #fundo-autor, .mapa-emendas .palco, .mapa-emendas .palco-todo:not(.com-mun) { display: none; }
+  .mapa-emendas .telas-cel { display: block; padding: 16px var(--margem) 32px; }
+  .mapa-emendas .telas-cel.cidade { padding-top: 0; padding-bottom: 0; }
+  .mapa-emendas .telas-cel .espera { min-height: 100vh; margin: 0; color: var(--texto-3); }
+  .mapa-emendas .telas-cel h2, .mapa-emendas .filtros-cel h2 { margin: 0; font-family: var(--serifa); font-size: 23px; font-weight: 700; line-height: 1.2; }
+  .mapa-emendas .telas-cel h2.lugar { font-size: 28px; line-height: 1.15; }
+  .mapa-emendas .telas-cel h3 { margin: 26px 0 0; font-family: var(--serifa); font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .mapa-emendas .telas-cel .sub { margin: 2px 0 0; font-size: 14px; color: var(--texto-3); }
+  .mapa-emendas .telas-cel .sub b { font-weight: 600; font-size: 15px; color: var(--tinta); }
+  .mapa-emendas .telas-cel .cabeca { padding-bottom: 10px; border-bottom: 1.5px solid var(--tinta); }
+  .mapa-emendas .campo-cel + .cabeca { margin-top: 14px; }
+  .mapa-emendas .telas-cel .volta { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; color: var(--verde); text-decoration: none; }
+  .mapa-emendas .telas-cel:not(.cidade) .volta { margin-top: -8px; }
+  .mapa-emendas .telas-cel .nada, .mapa-emendas .filtros-cel .nada { margin: 0; padding: 14px 0; color: var(--texto-2); }
+
+  .mapa-emendas .campo-cel { position: relative; }
+  .mapa-emendas .campo-cel label { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; border: 1.5px solid var(--tinta); background: #fffdf7; }
+  .mapa-emendas .campo-cel label:focus-within { outline: 2px solid var(--verde); outline-offset: 1px; }
+  .mapa-emendas .campo-cel svg { flex: none; }
+  .mapa-emendas .campo-cel input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; color: var(--tinta); }
+  .mapa-emendas .campo-cel input::placeholder { color: var(--texto-3); opacity: 1; }
+  .mapa-emendas .campo-cel ul { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; border: 1.5px solid var(--tinta); border-top: 0; background: var(--papel); }
+  .mapa-emendas .campo-cel li a { display: flex; align-items: baseline; gap: 6px; padding: 12px 14px; color: var(--tinta); text-decoration: none; }
+  .mapa-emendas .campo-cel li + li { border-top: 1px solid var(--regra-leve); }
+  .mapa-emendas .campo-cel li b { font-family: var(--serifa); font-size: 17px; font-weight: 600; }
+  .mapa-emendas .campo-cel li small { color: var(--texto-3); }
+  .mapa-emendas .campo-cel li i { margin-left: auto; font-style: normal; color: var(--texto-2); white-space: nowrap; }
+  .mapa-emendas .campo-cel li.nada { padding: 14px; }
+
+  .mapa-emendas .linha-filtro { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--tinta); cursor: pointer; }
+  .mapa-emendas .linha-filtro svg { flex: none; }
+  .mapa-emendas .linha-filtro span { flex: 1; min-width: 0; }
+  .mapa-emendas .linha-filtro b { font-weight: 600; }
+  .mapa-emendas .linha-filtro u { color: var(--verde); text-underline-offset: 3px; }
+  .mapa-emendas .pessoa-cel { display: flex; align-items: center; gap: 12px; }
+
+  .mapa-emendas .mapa-cel { display: block; max-width: 100%; height: auto; margin: 10px 0 0; }
+  .mapa-emendas .mapa-cel .uf { stroke-width: .7px; }
+  .mapa-emendas .mapa-cel .mun-cel { stroke: var(--papel); stroke-width: .6px; }
+  .mapa-emendas .mapa-cel a { -webkit-tap-highlight-color: transparent; }
+  .mapa-emendas .mapa-cel a:active path { fill: var(--verde) !important; }
+  .mapa-emendas .marca .aro { fill: var(--papel-2); stroke: var(--verde); stroke-width: 2.5px; }
+  .mapa-emendas .siglas { pointer-events: none; }
+  .mapa-emendas .marca .selo, .mapa-emendas .siglas .selo { fill: var(--tinta); stroke: var(--papel); stroke-width: 1px; }
+  .mapa-emendas .marca text, .mapa-emendas .siglas text { fill: var(--papel); font: 600 11px var(--sans); text-anchor: middle; }
+  .mapa-emendas .marca:focus-visible { outline: 0; }
+  .mapa-emendas .marca:focus-visible :is(.aro, .selo) { stroke: var(--tinta); stroke-width: 6px; }
+  .mapa-emendas .nomes-cel { pointer-events: none; }
+  .mapa-emendas .nomes-cel circle { fill: var(--tinta); }
+  .mapa-emendas .nomes-cel text { fill: var(--tinta); font: 600 12.5px var(--sans); text-anchor: middle; paint-order: stroke; stroke: var(--papel); stroke-width: 3.5px; stroke-linejoin: round; }
+  .mapa-emendas .nota-mapa { margin: 10px 0 0; font-size: 13px; color: var(--texto-2); }
+  .mapa-emendas .nota-mapa.falta { display: grid; grid-template-columns: 16px 1fr; gap: 9px; }
+  .mapa-emendas .nota-mapa.falta i { width: 16px; height: 16px; margin-top: 1px; }
+  /* Congresso | Deputados estaduais: duas metades iguais, sempre na mesma linha. */
+  .mapa-emendas .telas-cel .de-quem, .mapa-emendas #mun-filtro-cel .de-quem { margin: 12px 0 4px; }
+  .mapa-emendas .de-quem { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mapa-emendas .de-quem button { height: auto; min-height: 44px; padding: 4px; font-size: clamp(13px, 3.9vw, 15px); line-height: 1.2; white-space: normal; }
+  .mapa-emendas .siglas-uf { pointer-events: none; }
+  .mapa-emendas .siglas-uf text { fill: var(--tinta); font: 600 11.5px var(--sans); text-anchor: middle; }
+  .mapa-emendas .siglas-uf text[text-anchor="start"] { text-anchor: start; }
+  .mapa-emendas .siglas-uf .claro { fill: #fff; }
+  .mapa-emendas .escala { display: flex; margin: 12px 0 8px; padding: 0; list-style: none; font-size: 12px; line-height: 1.3; color: var(--texto-2); }
+  .mapa-emendas .escala li { flex: 1; min-width: 0; padding-right: 4px; }
+  .mapa-emendas .escala i { display: block; height: 8px; margin: 0 -4px 4px 0; }
+
+  .mapa-emendas .lugares, .mapa-emendas .outras { margin: 0; padding: 0; list-style: none; }
+  .mapa-emendas .lugares a { display: block; padding: 12px 0 13px; border-bottom: 1px solid var(--regra-leve); color: var(--tinta); text-decoration: none; }
+  .mapa-emendas .lugares .cima { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: var(--serifa); font-size: 19px; line-height: 1.35; }
+  .mapa-emendas .lugares .cima b { font-weight: 600; }
+  .mapa-emendas .lugares .cima .v { font-weight: 700; white-space: nowrap; }
+  .mapa-emendas .lugares .baixo { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; color: var(--texto-2); }
+  .mapa-emendas .lugares .baixo .cara { width: 28px; height: 28px; }
+  .mapa-emendas .telas-cel .mais { display: block; width: 100%; min-height: 54px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; text-align: left; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .mapa-emendas .outras a, .mapa-emendas .como summary { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid var(--regra-leve); font-size: 16px; color: var(--tinta); text-decoration: none; list-style: none; cursor: pointer; }
+  .mapa-emendas .como summary::-webkit-details-marker { display: none; }
+  .mapa-emendas .outras a::after, .mapa-emendas .como summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 0 12px; border: solid var(--texto-3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .mapa-emendas .como summary::after { transform: rotate(135deg) translate(-3px, 3px); }
+  .mapa-emendas .como[open] summary::after { transform: rotate(-45deg) translate(-3px, 3px); }
+  .mapa-emendas .como p { margin: 12px 0 0; line-height: 1.55; color: var(--texto-2); }
+  .mapa-emendas .como button { min-height: 44px; margin: -12px 0; padding: 0; border: 0; background: none; font: inherit; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  /* A cidade: o mesmo painel do computador, como página. */
+  .mapa-emendas .tira { display: block; width: calc(100% + 2 * var(--margem)); height: auto; margin: 0 calc(-1 * var(--margem)) 4px; background: var(--papel-2); }
+  .mapa-emendas .tira path { fill: #e4ddcc; stroke: var(--papel); stroke-width: 1.5px; }
+  .mapa-emendas .tira .esta { fill: var(--verde); }
+  .mapa-emendas .palco-todo.com-mun { display: block; min-height: 60vh; }
+  .mapa-emendas .palco-todo.com-mun .painel-mun { position: static; display: block; width: auto; max-height: none; padding: 0 var(--margem) 28px; border: 0; box-shadow: none; }
+  .mapa-emendas .painel-mun h2 { font-size: 28px; }
+  .mapa-emendas .painel-mun .voltar { display: none; }
+  .mapa-emendas .corpo-mun { overflow: visible; }
+  .mapa-emendas .busca-linha input { font-size: 16px; }   /* 16px: o iOS não dá zoom ao focar */
+  .mapa-emendas .lista-mun .linha { column-gap: 10px; }
+  .mapa-emendas .lista-mun .dentro { padding-left: 0; padding-right: 0; }
+  .mapa-emendas .pe-mun { flex-wrap: wrap; gap: 0 16px; margin-top: 12px; font-size: 16px; }
+
+  /* A folha dos filtros, na tela toda. */
+  .mapa-emendas .filtros-cel { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 12px var(--margem) 28px; border: 0; background: var(--papel); color: var(--tinta); font-size: 16px; overflow-y: auto; }
+  .mapa-emendas .fc-alto { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .mapa-emendas #fc-fechar { width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; font: inherit; font-size: 18px; color: var(--tinta); cursor: pointer; }
+  .mapa-emendas .filtros-cel h3 { margin: 22px 0 10px; font-family: var(--sans); font-size: 15px; font-weight: 600; letter-spacing: 0; }
+  .mapa-emendas .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mapa-emendas .anos-cel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mapa-emendas .anos-cel button:last-child { grid-column: 1 / -1; }
+  .mapa-emendas .opcoes button { min-height: 44px; padding: 0 14px; border: 1px solid var(--tinta); background: none; font: inherit; color: var(--tinta); cursor: pointer; }
+  .mapa-emendas .anos-cel button { padding: 0; }
+  .mapa-emendas .opcoes button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+  .mapa-emendas .filtros-cel .ver { display: block; width: 100%; min-height: 52px; margin-top: 30px; border: 0; background: var(--verde); font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer; }
+  .mapa-emendas .filtros-cel .ver:disabled { opacity: .6; }
+  .mapa-emendas #fc-achados { margin: 0; padding: 0; list-style: none; }
+  .mapa-emendas #fc-achados button, .mapa-emendas .escolhido { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--regra-leve); background: none; font: inherit; text-align: left; color: var(--tinta); }
+  .mapa-emendas #fc-achados span:last-child, .mapa-emendas .escolhido > span:not(.cara) { flex: 1; min-width: 0; }
+  .mapa-emendas .filtros-cel :is(#fc-achados, .escolhido) b { display: block; font-family: var(--serifa); font-size: 17px; font-weight: 600; line-height: 1.25; }
+  .mapa-emendas .filtros-cel :is(#fc-achados, .escolhido) small { font-size: 13.5px; color: var(--texto-3); }
+  .mapa-emendas .escolhido button { min-height: 44px; padding: 0 0 0 8px; border: 0; background: none; font: inherit; color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+}

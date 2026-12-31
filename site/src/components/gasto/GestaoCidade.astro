@@ -1,0 +1,193 @@
+---
+/**
+ * O índice de gestão de uma prefeitura (lib/indice-gestao.ts), nos detalhes da cidade, em três perguntas (`parte`):
+ * - "regras": o que a lei manda e o que a prefeitura fez, cada número com quem disse;
+ * - "nota": a letra, a posição entre todas as prefeituras com letra, o motivo do "−" e as três partes;
+ * - "contas": as contas em reais de cada R$ 100, ao lado da meta.
+ * O portal tem a pergunta dele (#transparencia); aqui só a nota.
+ */
+import type { Cidade } from "../../lib/cidades";
+import { docGestao, estiloGestao, gestaoDe, mesExtenso, MENOS, situacaoDasRegras, type SituacaoRegra } from "../../lib/indice-gestao";
+
+interface Props { cidade: Cidade; parte: "regras" | "nota" | "contas" }
+const { cidade, parte } = Astro.props;
+const { linha, det } = gestaoDe(Number(cidade.ibge));
+const doc = docGestao;
+const nf = new Intl.NumberFormat("pt-BR");
+const ano = doc?.anoContas ?? 0;
+const total = doc?.resumo.com_letra ?? 0;
+
+/** R$ de cada R$ 100: inteiro de 10 para cima, com centavos abaixo ("R$ 106", "R$ 6,40"). */
+const reais = (v: number) => `R$\u00a0${Math.abs(v) >= 10 ? nf.format(Math.round(Math.abs(v))) : Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const pct1 = (v: number) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+
+const g = det?.regras;
+const sit = g ? situacaoDasRegras(g) : null;
+const letra = linha?.[4] ?? "";
+const menos = letra.endsWith(MENOS);
+const MOTIVO: Record<string, string> = {
+  pessoal: `o gasto com pessoal passou do limite da lei em ${ano}`,
+  educacao: `a prefeitura aplicou menos que o mínimo em educação em ${ano}`,
+  saude: `a prefeitura aplicou menos que o mínimo em saúde em ${ano}`,
+  dca: `a prefeitura não entregou as contas de ${ano}`,
+};
+const BARREIRA: Record<string, string> = {
+  cpf: "pede o CPF de quem consulta", login: "pede login", captcha: "pede captcha", "anti-robo": "bloqueia programas",
+  token: "pede chave de acesso", robots: "proíbe a leitura por programas",
+};
+const motivos = [
+  ...(det?.descumpriu ?? []).map((d) => (sit?.[d as "educacao"] === "erro" ? `o número que a prefeitura declarou em ${d === "saude" ? "saúde" : "educação"} em ${ano} não faz sentido` : MOTIVO[d])).filter(Boolean),
+  ...(det?.barreiras.length ? [`o portal ${det.barreiras.map((b) => BARREIRA[b] ?? b).join(" e ")}`] : []),
+];
+const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "");
+
+// Sem letra: qual parte falta.
+const faltaContas = det?.marca === "contas-nao-entregues" ? `A prefeitura não entregou ao Tesouro as contas de ${ano}.`
+  : det?.marca === "contas-inconsistentes" ? `As contas de ${ano} que a prefeitura entregou ao Tesouro não fecham: a receita ou o gasto com pessoal vieram fora do possível.`
+  : det?.marca === "sem-contas" ? `Não achamos as contas de ${ano} da prefeitura no Tesouro.` : "";
+const faltaPortal = linha && linha[8] === null
+  ? `Ainda não há nota do portal${det?.portal?.[3] ? ` (${det.portal[3].toLowerCase()})` : ""}.` : "";
+
+// As três partes da nota. A pergunta só vira link quando a resposta existe nos detalhes.
+const partes: [string | null, string, number | null][] = [
+  [det?.contas ? "#gestao-contas" : null, "Sobra dinheiro depois das contas do mês?", linha?.[6] ?? null],
+  [det?.regras ? "#gestao-regras" : null, "Cumpre as regras da lei?", linha?.[7] ?? null],
+  [det?.portal ? "#transparencia" : null, "O portal mostra os dados?", linha?.[8] ?? null],
+];
+
+// As contas, em reais de cada R$ 100: o que é, quanto é aqui, a meta e se ela é um teto.
+const k = det?.contas;
+const contas = (k ? [
+  { nome: "Gasto do dia a dia", sub: `salários, juros e as contas da casa, de ${ano - 2} a ${ano}`, v: k[0], meta: 85, teto: true },
+  { nome: "Salários", sub: `de cada R$\u00a0100 que entraram em ${ano}`, v: k[1], meta: 45, teto: true },
+  { nome: "Obras e equipamentos", sub: `de cada R$\u00a0100 que entraram de ${ano - 2} a ${ano}`, v: k[2], meta: 12, teto: false },
+  { nome: "Dinheiro livre no caixa", sub: `no fim de ${ano}, de cada R$\u00a0100 que entraram`, v: k[3], meta: 10, teto: false },
+  { nome: "Dívida", sub: `para cada R$\u00a0100 que entraram em ${ano}`, v: k[4], meta: 30, teto: true },
+] : []).flatMap((x) => (x.v === null || x.v === undefined ? [] : [{ ...x, v: x.v, dentro: x.teto ? x.v <= x.meta : x.v >= x.meta }]));
+const largura = (v: number, m: number) => `width:${Math.max(0, Math.min(100, (100 * v) / m)).toFixed(1)}%`;
+const fraseContas = k && k[0] !== null && k[2] !== null && k[3] !== null
+  ? `De cada R$\u00a0100 que entraram de ${ano - 2} a ${ano}, a prefeitura gastou ${reais(k[0])} no dia a dia: salários, juros e as contas da casa. Para obras foram ${reais(k[2])}, e no fim de ${ano} o caixa livre ${k[3] < 0 ? `estava no vermelho: faltavam ${reais(k[3])} para pagar o que já devia` : `era de ${reais(k[3])}`}.`
+  : "";
+
+// As regras da lei: [regra, o que a lei diz, quem disse o número, o número, situação]
+type Situacao = SituacaoRegra | "na" | null;
+const ETIQUETA = { ok: ["m", "Cumpriu"], nao: ["p", "Não cumpriu"], parte: ["", "Em parte"], na: ["", "Não se aplica"], falta: ["", "Não declarou"], erro: ["", "Sem resposta"] };
+/** O número que a prefeitura declarou, com a barra ao lado do limite da lei. */
+const declarado = (v: number | null, lei: number, rotulo: string, s: SituacaoRegra) =>
+  v === null ? { valor: "Não declarou" } : s === "erro" ? { valor: `A prefeitura declarou ${pct1(v)}, um número que não faz sentido.` } : { valor: pct1(v), barra: { v, lei, rotulo } };
+function relatorios(rreo: number | null, rgf: number | null): string {
+  const partes: string[] = [];
+  if (rreo !== null) partes.push(`${Math.round(rreo * 6)} de 6 bimestrais`);
+  if (rgf !== null) {
+    const em3 = rgf * 3, em2 = rgf * 2;
+    partes.push(Math.abs(em3 - Math.round(em3)) < 0.01 && rgf > 0 && rgf < 1 ? `${Math.round(em3)} de 3 dos salários e da dívida`
+      : Math.abs(em2 - Math.round(em2)) < 0.01 && rgf > 0 && rgf < 1 ? `${Math.round(em2)} de 2 dos salários e da dívida`
+      : rgf >= 1 ? "todos os dos salários e da dívida" : "nenhum dos salários e da dívida");
+  }
+  return partes.length ? `No prazo: ${partes.join(" e ")}` : "Sem dado";
+}
+const regras: { regra: string; lei: string; quem: string; valor: string; sit: Situacao; barra?: { v: number; lei: number; rotulo: string } }[] = g && sit ? [
+  { regra: "Educação", lei: "A lei manda gastar pelo menos 25% dos impostos (Constituição, art. 212).", quem: "A prefeitura declara o número.",
+    ...declarado(g[0], 25, "Mínimo", sit.educacao!), sit: sit.educacao },
+  { regra: "Saúde", lei: "A lei manda gastar pelo menos 15% dos impostos (Lei Complementar 141).", quem: "A prefeitura declara o número.",
+    ...declarado(g[1], 15, "Mínimo", sit.saude!), sit: sit.saude },
+  { regra: "Salários", lei: "A lei deixa gastar até 54% da receita (Lei de Responsabilidade Fiscal, art. 20).", quem: "A prefeitura declara o número.",
+    ...declarado(g[2], 54, "Máximo", sit.salarios!), sit: sit.salarios },
+  { regra: "Contas do ano", lei: "A lei manda entregar ao Tesouro até 30 de abril (Lei de Responsabilidade Fiscal, art. 51).", quem: "O Tesouro registra a entrega.",
+    valor: g[4] === "nao-entregue" ? "Não entregou" : g[4] === "inconsistente" ? "Entregou, mas não fecham" : g[6] === 0 ? "Entregou fora do prazo" : g[6] === 1 ? "Entregou no prazo" : "Entregou",
+    sit: sit.contas },
+  { regra: "Relatórios no prazo", lei: "A lei pede um relatório a cada dois meses, e outros sobre os salários e a dívida (Lei de Responsabilidade Fiscal, arts. 52 a 55).", quem: "O Tesouro conferiu.",
+    valor: relatorios(g[5], g[7]), sit: sit.relatorios },
+  g[3] === "inss"
+    ? { regra: "Aposentadoria dos servidores", lei: "Quando a prefeitura tem um fundo próprio, ele precisa se pagar a longo prazo (Lei 9.717/1998).", quem: "",
+        valor: "Não tem fundo próprio: os servidores se aposentam pelo INSS", sit: "na" }
+    : { regra: "Aposentadoria dos servidores", lei: "O fundo próprio precisa se pagar a longo prazo (Lei 9.717/1998).", quem: "O Ministério da Previdência dá a nota, de A a D.",
+        valor: `Nota ${g[3]}`, sit: null },
+] : [];
+const comRegra = regras.filter((r) => r.sit && r.sit !== "na"), cumpriu = comRegra.filter((r) => r.sit === "ok").length;
+const nomes = (s: Situacao) => juntar(comRegra.filter((r) => r.sit === s).map((r) => r.regra.toLowerCase()));
+const naoCumpriu = nomes("nao"), semResposta = nomes("falta"), semSentidoEm = nomes("erro"), emParte = nomes("parte");
+// Sem o sinal de menos: "Não descumpriu nenhuma" só para quem respondeu tudo.
+const respostas = `${naoCumpriu ? ` Não cumpriu: ${naoCumpriu}.` : emParte ? ` Cumpriu só em parte: ${emParte}.` : ""}${semResposta ? ` A prefeitura não declarou: ${semResposta}.` : ""}${semSentidoEm ? ` O número declarado não faz sentido: ${semSentidoEm}.` : ""}`;
+const acertos = g?.[8] ?? null;
+const desc = doc?.resumo.descumpriu ?? {};
+---
+
+{linha && det && doc && parte === "regras" && regras.length > 0 && (
+  <div class="cc">
+    <p class="cc-resp">{cidade.nome} cumpriu <strong>{cumpriu} de {comRegra.length} regras</strong> em {ano}.{naoCumpriu && ` Não cumpriu: ${naoCumpriu}.`}{semResposta && ` A prefeitura não declarou: ${semResposta}.`}{semSentidoEm && ` O número declarado não faz sentido: ${semSentidoEm}.`}</p>
+    {regras.map((r) => (
+      <div class="ch-medida">
+        <div class="cab">
+          <div><h4>{r.regra}</h4><p class="ch-miudo">{r.lei} {r.quem}</p></div>
+          {r.sit && <span class={`ch-etiqueta ${ETIQUETA[r.sit][0]}`}>{ETIQUETA[r.sit][1]}</span>}
+        </div>
+        {r.barra ? (
+          <>
+            <div class="ch-comp aqui"><span>{cidade.nome}</span><i><b style={largura(r.barra.v, Math.max(r.barra.v, r.barra.lei))} /></i><strong>{r.valor}</strong></div>
+            <div class="ch-comp"><span>{r.barra.rotulo}</span><i><b style={largura(r.barra.lei, Math.max(r.barra.v, r.barra.lei))} /></i><strong>{r.barra.lei}%</strong></div>
+          </>
+        ) : r.sit !== "falta" && <p class="dt-fato">{r.valor}</p>}
+      </div>
+    ))}
+    <p class="cc-mi">
+      Em {ano}, das {nf.format(total)} prefeituras com nota, {nf.format(desc.pessoal ?? 0)} declararam gasto com salários acima do limite, {nf.format(desc.educacao ?? 0)} ficaram
+      abaixo do mínimo em educação e {nf.format(desc.saude ?? 0)}, em saúde.
+    </p>
+    <p class="menor">
+      São os números que a prefeitura declarou ao Tesouro. O Tribunal de Contas do estado pode ter feito a conta de outro jeito.
+      {acertos !== null && <> O Tesouro também confere se os números batem entre um relatório e outro: {Math.round(acertos * 100)} de cada 100 conferências deram certo.</>}
+    </p>
+    <p class="fonte">Fonte: relatórios fiscais e Ranking da qualidade da informação contábil e fiscal (Tesouro Nacional, Siconfi); Índice de Situação Previdenciária (Ministério da Previdência).</p>
+  </div>
+)}
+
+{linha && det && doc && parte === "nota" && (
+  <div class="cc">
+    {letra ? (
+      <p class="cc-resp">
+        A nota vai de A a D. <strong>{cidade.nome} tirou {letra}</strong>: é a {nf.format(linha[5]!)}ª de {nf.format(total)} prefeituras.
+        {menos ? ` O sinal de menos é porque ${juntar(motivos)}.` : respostas ? `${respostas} O portal não põe barreira.` : " Não descumpriu nenhuma regra da lei, e o portal não põe barreira."}
+      </p>
+    ) : (
+      <p class="cc-resp">A nota vai de A a D. <strong>{cidade.nome} ainda está sem nota.</strong> {faltaContas || faltaPortal}</p>
+    )}
+    {letra && <p class="dt-letra" style={estiloGestao(letra)} aria-hidden="true">{letra}</p>}
+    {partes.map(([href, pergunta, v]) => (
+      <div class="ch-medida">
+        <div class="cab"><h4>{href ? <a href={href}>{pergunta}</a> : pergunta}</h4></div>
+        <div class="ch-comp aqui"><span>{v === null ? "Sem nota" : "Pontos"}</span><i class="trilho"><b style={largura(v ?? 0, 100)} /></i><strong>{v === null ? "—" : <>{v} <small>de 100</small></>}</strong></div>
+      </div>
+    ))}
+    <p class="cc-mi"><a href="/indice-de-gestao">Veja a nota das outras prefeituras</a></p>
+    <p class="menor">
+      Cada parte vira uma nota de 0 a 100, com metas fixas tiradas da lei. A letra junta as três partes com uma média
+      que deixa uma parte muito ruim puxar para baixo: conta boa não esconde regra descumprida. A de 90 a 100, B de 75 a
+      89, C de 50 a 74, D abaixo. Ficar abaixo do mínimo em educação ou saúde,
+      passar do limite dos salários, não entregar as contas ou pôr barreira no portal põe o sinal de menos. A letra só
+      sai com as três partes medidas. Contas e regras de {ano}; portal lido em {mesExtenso(doc.mesPortal)}.
+    </p>
+    <p class="fonte">Fonte: Declaração de Contas Anuais, relatórios fiscais e Ranking da qualidade da informação contábil e fiscal (Tesouro Nacional, Siconfi); Índice de Situação Previdenciária (Ministério da Previdência); índice de transparência verificada (Orçamento Brasileiro).</p>
+  </div>
+)}
+
+{linha && det && doc && parte === "contas" && contas.length > 0 && (
+  <div class="cc">
+    <p class="cc-resp">{fraseContas || `As contas de ${ano}, em reais de cada R$\u00a0100 que entraram, ao lado da meta.`}</p>
+    {contas.map((x) => { const m = Math.max(x.v, x.meta); return (
+      <div class="ch-medida">
+        <div class="cab">
+          <div><h4>{x.nome}</h4><p class="ch-miudo">{x.sub}</p></div>
+          <span class={`ch-etiqueta ${x.dentro ? "m" : "p"}`}>{x.dentro ? "Na meta" : "Fora da meta"}</span>
+        </div>
+        <div class="ch-comp aqui"><span>{cidade.nome}</span><i><b style={largura(x.v, m)} /></i><strong>{x.v < 0 ? "−\u00a0" : ""}{reais(x.v)}</strong></div>
+        <div class="ch-comp"><span>{x.teto ? "Meta: até" : "Meta: pelo menos"}</span><i><b style={largura(x.meta, m)} /></i><strong>{reais(x.meta)}</strong></div>
+      </div>); })}
+    <p class="menor">
+      As metas são as do índice de gestão, tiradas da lei. As contas são as da prefeitura, da Câmara, das autarquias e do fundo de
+      previdência juntos, como a prefeitura entrega ao Tesouro; o gasto do dia a dia e as obras somam três anos,
+      porque a obra sobe no ano da eleição. A receita é a corrente, sem o que vai para o Fundeb.
+    </p>
+    <p class="fonte">Fonte: Declaração de Contas Anuais (Tesouro Nacional, Siconfi).</p>
+  </div>
+)}

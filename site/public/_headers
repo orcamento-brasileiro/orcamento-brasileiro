@@ -1,7 +1,11 @@
 # Cabeçalhos do Cloudflare Pages.
-# Arquivos com hash no nome nunca mudam; os dados mudam uma vez por dia.
+# Os arquivos de /_astro/ têm hash no nome e nunca mudam, mas não podem ser guardados por um ano: durante uma publicação, quem pede um
+# arquivo novo a um servidor ainda na versão antiga recebe a página inicial no lugar dele, e a rede guardava essa resposta (22/12/2026: as
+# listas da cidade abertas inteiras). No navegador, uma hora, e depois só confere se mudou; na rede da Cloudflare, um minuto. Os dados mudam
+# uma vez por dia.
 /_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600
+  Cloudflare-CDN-Cache-Control: max-age=60
 
 /data/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

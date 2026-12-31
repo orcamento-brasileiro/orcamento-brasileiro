@@ -1,0 +1,9 @@
+[Unit]
+Description=Sua Cidade: lista dos vídeos para o site, de 2 em 2 horas (minuto 40)
+
+[Timer]
+OnCalendar=*-*-* 00/2:40
+Persistent=false
+
+[Install]
+WantedBy=timers.target

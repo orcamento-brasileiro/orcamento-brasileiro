@@ -6,7 +6,7 @@
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import ListaObras from "./ListaObras.astro";
-import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
+import { emCidade, moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import type { Cidade } from "../../lib/cidades";
 import { dataBr, mesAno, mesAnoCurto, obrasNaCidade, somaConvenios } from "../../lib/obras-paradas";
 
@@ -18,7 +18,7 @@ interface Props {
 const { cidade, cartao = false } = Astro.props;
 const d = await obrasNaCidade(cidade);
 const ehDF = cidade.ibge === 53;
-const em = ehDF ? "no Distrito Federal" : `em ${cidade.nome}`;
+const em = ehDF ? "no Distrito Federal" : emCidade(cidade.nome);
 const nf = new Intl.NumberFormat("pt-BR");
 const primeira = d?.datas[0] ?? "";
 const antigas = d ? d.obras.filter((o) => o.desde === primeira).length : 0;

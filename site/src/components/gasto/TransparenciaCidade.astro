@@ -1,0 +1,44 @@
+---
+/**
+ * O portal da Prefeitura e o da Câmara mostram quanto ganham os políticos? O Índice de Transparência Verificada
+ * (lib/transparencia-verificada.ts) no quadro "lado a lado" (lib/transparencia-quadro.ts, o mesmo do mapa): a letra,
+ * uma frase com o que está errado e uma tabela com a Prefeitura e a Câmara. A explicação vai para o
+ * "Como lemos este número" (p.menor).
+ */
+import "../../styles/transparencia-quadro.css";
+import type { Cidade } from "../../lib/cidades";
+import { quadroCidade, type Orgao } from "../../lib/transparencia-quadro";
+import { docTransparencia, letraDaCidade, transparenciaDe } from "../../lib/transparencia-verificada";
+
+interface Props { cidade: Cidade; cartao?: boolean }
+const { cidade } = Astro.props;
+const { p, c } = transparenciaDe(cidade);
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const mes = docTransparencia?.mesColeta ? `${MESES[Number(docTransparencia.mesColeta.slice(5, 7)) - 1]} de ${docTransparencia.mesColeta.slice(0, 4)}` : "";
+const html = p || c ? quadroCidade({ letra: letraDaCidade(p, c), p: p as Orgao | null, c: c as Orgao | null }) : "";
+const link = `/transparencia-verificada?uf=${cidade.uf}#orgaos`;
+---
+
+{html && (
+  <div class="tv">
+    <h2>O portal mostra quanto ganham os políticos?</h2>
+    <Fragment set:html={html} />
+    <p class="mais"><a href={link}>As outras cidades e como medimos</a></p>
+    <p class="menor">
+      Todo mês um programa nosso tenta ler a folha dos políticos no portal da Prefeitura e no da Câmara{mes && `; a última
+      tentativa foi em ${mes}`}. A letra vai de A a D e resume quatro perguntas. Publica todo mês: quantos dos 12 meses
+      antes da coleta vieram com valor (Sim nos 12, Em parte de 6 a 11). Está em dia: até 1 mês de atraso é Sim, 2 ou 3
+      é Em parte. Dá para baixar: arquivo ou dados abertos é Sim, tabela na tela ou dados sem botão de baixar é Em parte,
+      PDF é Não. Vem completo: se falta alguma coluna do que conferimos (bruto, líquido e, onde dá, lotação, vínculo e
+      13º à parte). Barreira (captcha, login, bloqueio de programas) põe o sinal de menos; pedir o CPF também desce
+      uma letra.
+    </p>
+  </div>
+)}
+
+<style>
+  .tv { display: flex; flex-direction: column; gap: 16px; }
+  .tv h2 { font-size: 26px; line-height: 1.15; margin: 0; }
+  .tv p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .mais { font-size: 15px !important; font-weight: 600; }
+</style>

@@ -45,6 +45,8 @@ from pathlib import Path
 from ..comum import Linha, SemConsulta, UA, mandato, sem_acento
 
 EMPRESAS = ("indaiatuba",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): CPF, data de nascimento e nome da mãe de quem consulta, mais captcha de imagem.
+BARREIRA = "cpf; captcha"
 URL = "https://www.indaiatuba.sp.gov.br/administracao/rh/pessoal/folha-de-pagamento/"
 _IMG_CAPTCHA = "img[src*='captcha.php']"
 CAPSOLVER = "https://api.capsolver.com"

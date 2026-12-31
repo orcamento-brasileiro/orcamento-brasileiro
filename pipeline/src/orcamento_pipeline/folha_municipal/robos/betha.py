@@ -23,7 +23,7 @@ import re
 import time
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, mandato, sem_acento, ver_colunas
 
 OAUTH = ("https://plataforma-oauth.betha.cloud/auth/oauth2/authorize?client_id=91a97459-f1d8-4b29-b5fa-2e51d1692623"
          "&response_type=token&redirect_uri=https%3A%2F%2Ftransparencia.betha.cloud%2Fauth-callback.html"
@@ -237,6 +237,7 @@ def coletar(orgao: dict, meses: int, b: Betha | None = None) -> tuple[list[Linha
                                                                                     c["cargo"]: [cg]})]
         achados = []
         for r, do_pedido in regs:
+            ver_colunas(r, completo=True)   # o registro traz os campos que a consulta do portal mostra
             cargo = str(r.get(c["cargo"]) or do_pedido)
             m = mandato(cargo)
             if not m:

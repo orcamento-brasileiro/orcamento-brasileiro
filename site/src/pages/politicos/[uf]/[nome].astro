@@ -9,6 +9,9 @@ import Base from "../../../layouts/Base.astro";
 import Termo from "../../../components/Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../../lib/formato";
 import PaginaEstadual from "../../../components/politicos/PaginaEstadual.astro";
+import EmendasDeAntes from "../../../components/politicos/EmendasDeAntes.astro";
+import { cargoDeAntes, emendasDeAntes } from "../../../lib/duas-esferas";
+import { nomeArea } from "../../../lib/emendas-panorama";
 import { anoPadrao, caminhoIbge, caminhoPolitico, cargoTopo, docPoliticos, ehEstadual, partidoDe, type Ano, type Politico } from "../../../lib/politicos";
 
 export function getStaticPaths() {
@@ -23,6 +26,8 @@ const { p, para } = Astro.props as { p: Politico; para: string | null };
 if (para) return Astro.redirect(para, 301);
 const doc = docPoliticos!;
 const estadual = ehEstadual(p);
+// As emendas de quando estava na outra esfera (deputado estadual antes do Congresso, ou o contrário).
+const antes = emendasDeAntes(p);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -100,8 +105,11 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
           : <>Também foi {o.cargo.toLowerCase()}{o.periodo ? ` (${o.periodo.includes(" a ") ? "de " + o.periodo : "em " + o.periodo})` : ""}. <a href={`/politicos/${p.uf.toLowerCase()}/${o.slug}`}>Ver os gastos desse período ›</a></>}
       </p>
     ))}
+    {antes && !(p.outros ?? []).length && (
+      <p class="outro-cargo">Também foi {cargoDeAntes(antes)}. <a href="#emendas-antes">Ver as emendas desse período ›</a></p>
+    )}
 
-    {estadual ? <PaginaEstadual p={p} /> : <>
+    {estadual ? <PaginaEstadual p={p} antes={antes} /> : <>
     {anos.map((ano) => <p class="frase" data-ano={ano} hidden={ano !== padrao} set:html={frase(ano, p.anos[ano])} />)}
 
     {anos.length > 1 && (
@@ -260,14 +268,14 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
                   <div>
                     <h3>Para quê</h3>
                     <div class="barras">
-                      {e.area.map(([area, v]) => <div class="lin"><span>{area}</span><i class="azul" style={largura(v, maxArea)}></i><b>{moedaCurta(v)}</b></div>)}
+                      {e.area.map(([area, v]) => <div class="lin"><span>{nomeArea(area)}</span><i class="azul" style={largura(v, maxArea)}></i><b>{moedaCurta(v)}</b></div>)}
                     </div>
                   </div>
                 </div>
                 <a class="botao-verde" href={emendasLink(ano)!}>Ver todas as emendas {p.feminino ? "da" : "do"} {p.cargo.split(" ")[0].toLowerCase()} ›</a>
               </>
             ) : p.atual === false ? (
-              <p class="texto">As emendas {dela} estão na <a href={`/politicos/${p.uf.toLowerCase()}/${p.outros.find((o) => o.atual)?.slug}`}>página de {p.outros.find((o) => o.atual)?.cargo.toLowerCase()}</a>, com todos os anos.</p>
+              <p class="texto">As emendas {dela} estão na <a href={`/politicos/${p.uf.toLowerCase()}/${p.outros.find((o) => o.atual)?.slug}${p.outros.some((o) => o.atual && o.chave.startsWith("tse-")) ? "#emendas-antes" : ""}`}>página de {p.outros.find((o) => o.atual)?.cargo.toLowerCase()}</a>, com todos os anos.</p>
             ) : (
               <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. Suplentes que ficam pouco tempo no cargo em geral não têm emendas próprias.`}</p>
             )}
@@ -275,6 +283,8 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
         </div>
       );
     })}
+
+    {antes && <EmendasDeAntes e={antes} p={p} />}
 
     {t && (
       <section>
@@ -423,7 +433,8 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
   @media (max-width: 640px) {
     .politico .frase { font-size: 17px; }
     .politico section h2 { font-size: 24px; }
-    .politico .lin { grid-template-columns: minmax(0, 1fr) 84px; row-gap: 4px; font-size: 14px; }
+    .politico .lin { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; font-size: 14px; }
+    .politico .lin b { white-space: nowrap; }
     .politico .lin i { grid-column: 1 / 3; grid-row: 2; height: 8px; }
     .politico .grande { font-size: 28px; }
     .politico .nao-diz { padding: 20px 16px; }

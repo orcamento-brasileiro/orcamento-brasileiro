@@ -19,7 +19,7 @@ processo na Justiça (textos_contratos.py). O programa para se sobrar um dado de
     uv run explorador-contratos --ano 2025 --refazer contratos-2025.parquet
 
 refaz a limpeza de um arquivo que já foi publicado, sem os dias do PNCP: grava os dois Parquet do ano em data/publico/
-e não mexe no resumo.
+e não mexe no resumo. O índice da busca (indice_contratos.py) repete os textos: refaça-o também, se ele estiver no ar.
 
 Saídas:
 - data/publico/contratos-{ano}.parquet: um contrato por linha, ordenado por UF, ente e valor, em blocos

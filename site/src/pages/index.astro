@@ -71,25 +71,24 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
   semContinueNoCelular
 >
   <div class="wrap">
-    {/* No celular o início abre pela cidade: é o que procura quem chega dos vídeos. O computador vem depois. */}
+    {/* No celular: o governo federal abre, e a busca da cidade vem logo abaixo, ainda na primeira tela: é o que
+        procura quem chega dos vídeos. O computador vem depois. */}
     <div class="so-celular inicio" data-coluna>
-      <div class="intro">
-        <h1>Quanto a <span class="marca">sua cidade</span> gasta, e com quê?</h1>
-        <p>Dinheiro público é de todos. A gente mostra para onde ele vai.</p>
-      </div>
-      <BuscaCidade rotulo="Procure a sua cidade" resumida />
+      {ultimo && (
+        <div class="abertura">
+          <h1>O governo federal pôde gastar <span class="marca">{semQuebra(moedaExtenso(ultimo.atualizado))}</span> em {anoBase}.</h1>
+          <p>E pagou {semQuebra(moedaExtenso(ultimo.realizado))}. Veja para onde foi cada real.</p>
+          <a class="botao" href={explorer()}>Explorar o orçamento →</a>
+        </div>
+      )}
+
+      <h2 class="sua-cidade">E a sua cidade?</h2>
+      <BuscaCidade rotulo="Procure pelo nome" resumida />
 
       <div class="resto">
-        <nav class="caminhos" aria-label="Estados, emendas e governo federal">
-          <a href="/estados"><span><strong>Seu estado</strong><span>os 26 governos estaduais e o DF</span></span></a>
-          <a href="/emendas/mapa/"><span><strong>Emendas</strong><span>que deputado ou senador mandou dinheiro para cada cidade</span></span></a>
-          <a href={ultimo ? "#federal" : explorer()}><span><strong>Governo federal</strong><span>para onde vai o dinheiro que sai de Brasília</span></span></a>
-        </nav>
-
         {ultimo && cem.length > 1 && (
-          <section class="federal" id="federal">
-            <h2>E o governo federal, gasta com quê?</h2>
-            <p>Em {anoBase}, ele podia gastar {semQuebra(moedaExtenso(ultimo.atualizado))} e pagou {semQuebra(moedaExtenso(ultimo.realizado))}. De cada R$&nbsp;100 que podia gastar:</p>
+          <section class="federal">
+            <h2>De cada R$&nbsp;100 do governo federal</h2>
             <ul>
               {cem.map((c, i) => (
                 <li>
@@ -100,14 +99,15 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
                 </li>
               ))}
             </ul>
-            <p class="nota">A divisão não conta a dívida antiga trocada por dívida nova.</p>
-            <a class="botao" href={explorer()}>Ver o gasto federal</a>
+            <p class="nota">Do que ele podia gastar em {anoBase}, sem contar a dívida antiga trocada por dívida nova.</p>
           </section>
         )}
 
-        <nav class="caminhos" aria-label="Lições e mapa">
-          <a href="/aprenda"><span><strong>Entenda o orçamento do zero</strong><span>em lições curtas</span></span></a>
+        <nav class="caminhos" aria-label="Estados, emendas, mapa e lições">
+          <a href="/estados"><span><strong>Seu estado</strong><span>os 26 governos estaduais e o DF</span></span></a>
+          <a href="/emendas/mapa/"><span><strong>Emendas</strong><span>que deputado ou senador mandou dinheiro para cada cidade</span></span></a>
           <a href="/mapa/"><span><strong>O Brasil no mapa</strong><span>todas as cidades e estados, ano a ano</span></span></a>
+          <a href="/aprenda"><span><strong>Entenda o orçamento do zero</strong><span>em lições curtas</span></span></a>
         </nav>
       </div>
     </div>
@@ -272,12 +272,14 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
 
   /* celular */
   .inicio { padding-top: 26px; display: flex; flex-direction: column; gap: 18px; }
-  .intro { display: flex; flex-direction: column; gap: 14px; }
-  .intro h1 { font-size: 40px; line-height: 1.04; text-wrap: balance; }
-  .intro p { margin: 0; font-size: 17px; color: var(--texto-2); }
-  /* Digitando, o título e o resto saem para o teclado não cobrir os resultados (como em /cidades/). */
+  .abertura { display: flex; flex-direction: column; gap: 14px; }
+  .abertura h1 { font-size: 40px; line-height: 1.02; }
+  .abertura p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
+  .abertura .botao { justify-content: center; }
+  .sua-cidade { margin-top: 10px; padding-top: 20px; border-top: 2px solid var(--tinta); font-size: 28px; line-height: 1.1; }
+  /* Digitando, a abertura e o resto saem para o teclado não cobrir os resultados (como em /cidades/). */
   .digitando { padding-top: 16px; gap: 12px; min-height: 70svh; }
-  .digitando .intro, .digitando .resto { display: none; }
+  .digitando .abertura, .digitando .sua-cidade, .digitando .resto { display: none; }
 
   .caminhos { display: flex; flex-direction: column; border-top: 2px solid var(--tinta); }
   .caminhos a {
@@ -295,8 +297,8 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
   .caminhos span span { font-size: 14px; line-height: 1.4; color: var(--texto-3); }
 
   .resto { padding-top: 8px; }
-  .federal { padding: 36px 0 32px; display: flex; flex-direction: column; gap: 16px; }
-  .federal h2 { font-size: 30px; line-height: 1.12; }
+  .federal { padding: 24px 0 32px; border-top: 2px solid var(--tinta); display: flex; flex-direction: column; gap: 16px; }
+  .federal h2 { font-size: 28px; line-height: 1.12; }
   .federal p { margin: 0; color: var(--texto-2); }
   /* A coluna do "R$" tem a largura do maior valor, para não encostar no nome quando a letra do celular é grande. */
   .federal ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(62px, max-content) minmax(0, 1fr); column-gap: 12px; }
@@ -306,7 +308,6 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
   .federal li span { font-size: 15px; line-height: 1.3; }
   .federal li i { display: block; height: 12px; margin-top: 4px; }
   .federal .nota { font-size: 14px; color: var(--texto-3); }
-  .federal .botao { justify-content: center; }
 
   @media (max-width: 1100px) {
     .hero h1 { font-size: 60px; }

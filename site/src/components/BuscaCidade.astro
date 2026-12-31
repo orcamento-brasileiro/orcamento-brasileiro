@@ -332,8 +332,7 @@ if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   }
   .mais[hidden] { display: none; }
 
-  /* No início do site: o campo já aparece marcado, sem o foco (que abriria o teclado), e o rótulo é simples. */
-  .resumida .caixa { box-shadow: 0 0 0 4px var(--marca-texto); }
+  /* No início do site: rótulo simples, e o amarelo no campo só com o foco, para não disputar com o título. */
   .resumida .atalhos h2 { font-size: 14px; letter-spacing: 0; text-transform: none; }
 
   @media (max-width: 640px) {

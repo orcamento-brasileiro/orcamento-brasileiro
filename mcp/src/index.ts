@@ -1,11 +1,12 @@
 /** O Worker: o MCP em /mcp, sem login e sem sessão, lendo os arquivos de dados/ publicados junto com ele. */
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { criarServidor, type Ler } from "./servidor";
+import type { Ler } from "./comum";
+import { criarServidor } from "./servidor";
 
 interface Env { DADOS: { fetch(url: string): Promise<Response> } }
 
 // Os arquivos mudam só quando o Worker é publicado de novo, então o que é lido sempre pode ficar na memória.
-const FIXOS = new Set(["lugares.json", "meta.json"]);
+const FIXOS = new Set(["lugares.json", "meta.json", "emendas/politicos.json", "emendas/meta.json"]);
 const memoria = new Map<string, Promise<unknown>>();
 
 function leitor(env: Env): Ler {

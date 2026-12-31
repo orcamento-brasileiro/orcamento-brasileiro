@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """O e-mail mensal de quem segue uma cidade ou um estado (só biblioteca padrão).
 
-Para cada pessoa que confirmou, lê o resumo de cada lugar que ela segue
-(https://orcamento.com.br/seguir/resumo/<alvo>.json, gerado por site/src/lib/resumo.ts),
-compara a chave de cada seção com a do último e-mail mandado (coluna `enviado` no D1) e só manda
-e-mail se alguma seção mudou. Um e-mail por pessoa, com um bloco por lugar.
+Para cada pessoa que confirmou, junta, de cada lugar que ela segue, o resumo das contas
+(https://orcamento.com.br/seguir/resumo/<alvo>.json, gerado por site/src/lib/resumo.ts) e as novidades
+coletadas antes do envio (licitações, contratos e emendas; pipeline: novidades_lugares.py). Só manda
+e-mail se saiu algo depois do último e-mail dela (coluna `enviado` no D1). Um e-mail por pessoa, com um
+bloco por lugar. O que é novo e como isso é escrito está em boletim_email.py.
 
 Modos:
-  boletim.py                          envia de verdade (precisa de todos os segredos)
-  boletim.py --ensaio --saida DIR     lê o banco, monta os e-mails em DIR e não envia nem grava nada
-  boletim.py --teste-para EMAIL --teste-alvos mun-4205407,uf-SC
+  boletim.py --lugares lugares.json   lê o banco e escreve que lugares coletar e desde que dia
+  boletim.py --novidades novidades.json
+                                      envia de verdade (precisa de todos os segredos)
+  boletim.py --novidades novidades.json --ensaio --saida DIR
+                                      lê o banco, monta os e-mails em DIR e não envia nem grava nada
+  boletim.py --novidades novidades.json --teste-para EMAIL --teste-alvos mun-4205407,uf-SC
                                       manda um exemplo, como primeiro e-mail, sem tocar no banco
 
 Variáveis: CF_ACCOUNT_ID, CF_D1_TOKEN (permissão D1 Edit), D1_SEGUIR_ID, SMTP_SENHA,
@@ -20,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import html
 import json
 import os
 import pathlib
@@ -33,12 +36,10 @@ import urllib.request
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
+import boletim_email as conteudo
+
 SITE = os.environ.get("SITE", "https://orcamento.com.br").rstrip("/")
 DE = os.environ.get("BOLETIM_DE", "boletim@orcamentobrasileiro.com.br")
-MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
-         "setembro", "outubro", "novembro", "dezembro"]
-NUMERAIS = {1: "Uma coisa entrou", 2: "Duas coisas entraram", 3: "Três coisas entraram",
-            4: "Quatro coisas entraram", 5: "Cinco coisas entraram"}
 DIAS_SEM_CONFIRMAR = 7
 # O logo vai dentro do e-mail (cid:), não como link: aparece mesmo com imagens externas bloqueadas.
 MARCA = pathlib.Path(__file__).resolve().parents[2] / "site" / "public" / "email" / "marca.png"
@@ -69,12 +70,13 @@ def d1(sql: str, params: list | None = None) -> list[dict]:
     return corpo["result"][0].get("results", [])
 
 
-def inscritos() -> dict[int, dict]:
-    """Pessoas confirmadas e o que cada uma segue. Antes, apaga pedidos sem confirmação há 7 dias."""
+def inscritos(apagar: bool) -> dict[int, dict]:
+    """Pessoas confirmadas e o que cada uma segue. No envio de verdade, antes, apaga pedidos sem confirmação há 7 dias."""
     limite = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=DIAS_SEM_CONFIRMAR)).isoformat()
     try:
-        d1("DELETE FROM seguindo WHERE confirmado = 0 AND criado_em < ?", [limite])
-        d1("DELETE FROM pessoas WHERE id NOT IN (SELECT pessoa_id FROM seguindo)")
+        if apagar:
+            d1("DELETE FROM seguindo WHERE confirmado = 0 AND criado_em < ?", [limite])
+            d1("DELETE FROM pessoas WHERE id NOT IN (SELECT pessoa_id FROM seguindo)")
         linhas = d1("""SELECT p.id, p.email, p.token, s.alvo, s.enviado
                        FROM seguindo s JOIN pessoas p ON p.id = s.pessoa_id
                        WHERE s.confirmado = 1 ORDER BY p.id, s.criado_em""")
@@ -106,105 +108,16 @@ def resumo(alvo: str) -> dict | None:
     return _cache[alvo]
 
 
-def novidades(r: dict, enviado: dict | None) -> list[dict]:
-    """As seções cuja chave mudou desde o último e-mail; no primeiro e-mail, todas."""
-    return [s for s in r["secoes"] if not enviado or enviado.get(s["id"]) != s["chave"]]
-
-
 # ---------------------------------------------------------------- o e-mail
-
-e = html.escape
-
-
-def juntar(xs: list[str]) -> str:
-    return xs[0] if len(xs) == 1 else f"{', '.join(xs[:-1])} e {xs[-1]}"
-
 
 def link_sair(token: str, alvo: str | None = None) -> str:
     q = {"t": token, **({"a": alvo} if alvo else {})}
     return f"{SITE}/seguir/sair?{urllib.parse.urlencode(q)}"
 
 
-def html_secao(s: dict) -> str:
-    # Blocos em linha: descem inteiros quando não cabem (celular), sem quebrar o valor no meio.
-    numeros = "".join(
-        f"""<div style="display:inline-block;vertical-align:top;width:165px;margin:0 16px 14px 0;">
-<div style="font-family:Georgia,serif;font-size:28px;font-weight:700;line-height:1.15;white-space:nowrap;color:{'#5c574c' if n.get('apagado') else '#191919'};">{e(n['valor'])}</div>
-<div style="font-size:13px;line-height:1.35;color:#5c574c;">{e(n['rotulo'])}</div></div>"""
-        for n in s["numeros"]
-    )
-    texto = f'<p style="margin:2px 0 0;font-size:15px;line-height:1.5;color:#3d3a33;">{e(s["texto"])}</p>' if s.get("texto") else ""
-    return f"""<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #c9c2b2;margin:0 0 16px;">
-<tr><td style="padding:22px;">
-<h3 style="margin:0 0 14px;font-family:Georgia,serif;font-size:21px;line-height:1.25;color:#191919;">{e(s['pergunta'])}</h3>
-<div style="font-size:0;">{numeros}</div>
-{texto}</td></tr></table>"""
-
-
-def html_lugar(r: dict, novas: list[dict], primeiro: bool, varios: bool) -> str:
-    intro = ("Este é o primeiro e-mail: o resumo do que a página mostra hoje." if primeiro
-             else f"{NUMERAIS.get(len(novas), f'{len(novas)} coisas entraram')} na página desde o último e-mail.")
-    titulo_tag = "h2" if varios else "h1"
-    retrato = ""
-    if r.get("retrato"):
-        linhas = "".join(
-            f"""<tr><td style="padding:10px 0;border-bottom:1px solid #ddd6c6;font-size:15px;color:#191919;">{e(rot)}</td>
-<td align="right" style="padding:10px 0;border-bottom:1px solid #ddd6c6;font-size:15px;white-space:nowrap;"><strong>{e(v)}</strong>{f'<br><span style="font-size:13px;color:#5c574c;">parecidas: {e(m)}</span>' if m else ''}</td></tr>"""
-            for rot, v, m in r["retrato"]["linhas"]
-        )
-        # A frase vem do nosso próprio build, com <strong> já montado.
-        retrato = f"""<p style="margin:28px 0 14px;padding-top:14px;border-top:1px solid #191919;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#3d3a33;">Para lembrar: o retrato de {r['retrato']['ano']}</p>
-<p style="margin:0 0 14px;font-family:Georgia,serif;font-size:19px;line-height:1.5;color:#191919;">{r['retrato']['frase']}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #c9c2b2;">{linhas}</table>"""
-    return f"""<p style="margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#0e6b3b;">Você segue {e(r['titulo'])}</p>
-<{titulo_tag} style="margin:0 0 12px;font-family:Georgia,serif;font-size:{'28' if varios else '32'}px;line-height:1.15;color:#191919;">O que saiu de novo sobre as contas de {e(r['titulo'])}</{titulo_tag}>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.55;color:#3d3a33;">{e(intro)}</p>
-{''.join(html_secao(s) for s in novas)}
-{retrato}
-<p style="margin:24px 0 36px;"><a href="{e(r['url'])}" style="display:inline-block;padding:15px 24px;background:#0e6b3b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Ver a página de {e(r['titulo'])}</a></p>"""
-
-
-def texto_lugar(r: dict, novas: list[dict]) -> str:
-    partes = [f"O QUE SAIU DE NOVO SOBRE AS CONTAS DE {r['titulo'].upper()}", ""]
-    for s in novas:
-        partes.append(s["pergunta"])
-        partes += [f"  {n['valor']} — {n['rotulo']}" for n in s["numeros"]]
-        if s.get("texto"):
-            partes.append(f"  {s['texto']}")
-        partes.append("")
-    partes.append(f"Ver a página: {r['url']}")
-    return "\n".join(partes)
-
-
-def montar(pessoa: dict, blocos: list[tuple[dict, list[dict], bool]]) -> EmailMessage:
-    hoje = dt.date.today()
-    mes = f"{MESES[hoje.month - 1].capitalize()} de {hoje.year}"
-    titulos = [r["titulo"] for r, _, _ in blocos]
-    if len(blocos) == 1:
-        r, novas, primeiro = blocos[0]
-        assunto = f"{r['titulo']}: o resumo das contas" if primeiro else f"{r['titulo']}: {juntar([s['curto'] for s in novas])}"
-    else:
-        assunto = f"{juntar(titulos)}: o que saiu de novo"
-    varios = len(blocos) > 1
-    corpo = "".join(html_lugar(r, n, p, varios) for r, n, p in blocos)
-    sair_um = "".join(f'<a href="{e(link_sair(pessoa["token"], r["alvo"]))}" style="color:#0e6b3b;margin-right:16px;">Parar de seguir {e(r["titulo"])}</a> ' for r, _, _ in blocos)
-    sair_tudo = link_sair(pessoa["token"])
-    doc = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{e(assunto)}</title></head>
-<body style="margin:0;padding:0;background:#e9e4d8;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9e4d8;"><tr><td align="center" style="padding:24px 0;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#f7f4ec;font-family:Inter,Arial,sans-serif;">
-<tr><td style="background:#191919;padding:20px 28px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#f7f4ec;"><img src="cid:{MARCA_CID}" width="35" height="24" alt="" style="vertical-align:-4px;margin-right:10px;border:0;">Orçamento Brasileiro</td>
-<td align="right" style="font-size:13px;color:#ddd6c6;">{mes}</td></tr></table></td></tr>
-<tr><td style="padding:32px 28px 0;">{corpo}</td></tr>
-</table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;font-family:Inter,Arial,sans-serif;">
-<tr><td style="padding:16px 28px 8px;font-size:13px;line-height:1.5;color:#3d3a33;">Você recebe este e-mail porque pediu para seguir {e(juntar(titulos))} no Orçamento Brasileiro. Os números vêm do Tesouro, da CGU, do Portal Nacional de Contratações Públicas e de outras fontes oficiais.</td></tr>
-<tr><td style="padding:0 28px 32px;font-size:13px;line-height:1.8;">{sair_um}<a href="{e(sair_tudo)}" style="color:#0e6b3b;">Sair de tudo</a></td></tr>
-</table></td></tr></table></body></html>"""
-
-    texto = "\n\n".join(texto_lugar(r, n) for r, n, _ in blocos) + f"\n\n—\nPara parar de receber: {sair_tudo}\n"
+def montar(pessoa: dict, blocos: list[dict]) -> EmailMessage:
+    sair = [(t, link_sair(pessoa["token"], b["r"]["alvo"])) for t, b in zip(conteudo.nomes([b["r"] for b in blocos]), blocos)]
+    assunto, doc, texto = conteudo.documento(blocos, dt.date.today(), f"cid:{MARCA_CID}", sair, link_sair(pessoa["token"]))
     m = EmailMessage()
     m["From"] = formataddr(("Orçamento Brasileiro", DE))
     m["To"] = pessoa["email"]
@@ -233,7 +146,8 @@ class Correio:
 
     def _abrir(self):
         self.smtp = smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "mail.inout.email"), int(os.environ.get("SMTP_PORTA", "465")), timeout=60)
-        self.smtp.login(os.environ.get("SMTP_USUARIO", DE), self.senha)
+        # `or`, não o padrão do get: no Actions, variável que não existe chega como texto vazio.
+        self.smtp.login(os.environ.get("SMTP_USUARIO") or DE, self.senha)
 
     def mandar(self, m: EmailMessage):
         for tentativa in (1, 2):
@@ -255,8 +169,17 @@ class Correio:
                 pass
 
 
+def lugares_e_desde(pessoas: dict[int, dict]) -> dict:
+    """Que lugares coletar, e desde que dia: o do e-mail mais antigo entre as pessoas."""
+    hoje = dt.date.today()
+    pares = [x for p in pessoas.values() for x in p["alvos"]]
+    return {"desde": min((conteudo.desde_de(enviado, hoje) for _, enviado in pares), default=hoje).isoformat(), "alvos": sorted({alvo for alvo, _ in pares})}
+
+
 def principal():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lugares", type=pathlib.Path, metavar="ARQ", help="só escreve os lugares seguidos, para a coleta das novidades")
+    ap.add_argument("--novidades", type=pathlib.Path, metavar="ARQ", help="o que a coleta escreveu (novidades_lugares.py)")
     ap.add_argument("--ensaio", action="store_true", help="monta os e-mails sem enviar nem gravar")
     ap.add_argument("--saida", type=pathlib.Path, help="pasta para os e-mails do ensaio")
     ap.add_argument("--limite", type=int, default=400, help="no máximo tantos e-mails por rodada")
@@ -264,48 +187,70 @@ def principal():
     ap.add_argument("--teste-alvos", default="mun-4205407", help="lugares do exemplo, separados por vírgula")
     a = ap.parse_args()
 
+    if not (a.lugares or a.novidades):
+        ap.error("falta --novidades (ou --lugares, para só listar os lugares)")
     if a.teste_para:
         pessoa = {"id": 0, "email": a.teste_para, "token": "teste", "alvos": [(x.strip(), None) for x in a.teste_alvos.split(",")]}
         pessoas = {0: pessoa}
     else:
-        pessoas = inscritos()
+        pessoas = inscritos(apagar=not a.ensaio and not a.lugares)
     print(f"{len(pessoas)} pessoa(s) com inscrição confirmada.")
+    if a.lugares:
+        pedido = lugares_e_desde(pessoas)
+        a.lugares.write_text(json.dumps(pedido), encoding="utf-8")
+        print(f"{len(pedido['alvos'])} lugar(es) para coletar, desde {pedido['desde']}.")
+        return
+    coleta, hoje = json.loads(a.novidades.read_text(encoding="utf-8")), dt.date.today()
 
     correio = None if a.ensaio else Correio()
-    enviados = 0
+    enviados = adiados = recusados = 0
     try:
         for p in pessoas.values():
             if enviados >= a.limite:
                 print(f"Limite de {a.limite} e-mails atingido; o resto fica para a próxima rodada.")
                 break
+            # Sem a coleta de um lugar, o e-mail sairia sem as novidades e elas contariam como já mandadas: fica para a próxima rodada.
+            if any(coleta["lugares"].get(alvo, {"erro": True}).get("erro") for alvo, _ in p["alvos"]):
+                adiados += 1
+                continue
             blocos = []
             for alvo, enviado in p["alvos"]:
                 r = resumo(alvo)
-                if r and (novas := novidades(r, enviado)):
-                    blocos.append((r, novas, not enviado))
+                if r and (b := conteudo.novidades(r, coleta, enviado, hoje)):
+                    blocos.append(b)
             if not blocos:
                 continue
-            m = montar(p, blocos)
+            # O ensaio fica guardado no Actions: sem o código da pessoa, que serve para cancelar a inscrição dela.
+            m = montar({**p, "token": "ensaio"} if a.ensaio else p, blocos)
             if a.ensaio:
                 if a.saida:
                     a.saida.mkdir(parents=True, exist_ok=True)
                     (a.saida / f"{p['id']}.html").write_text(m.get_body(("html",)).get_content(), encoding="utf-8")
+                    (a.saida / f"{p['id']}.txt").write_text(m.get_body(("plain",)).get_content(), encoding="utf-8")
                 print(f"  [ensaio] {m['Subject']}")
                 enviados += 1
                 continue
-            correio.mandar(m)
+            try:
+                correio.mandar(m)
+            except smtplib.SMTPRecipientsRefused:
+                # Um endereço que não recebe mais não pode parar o envio dos outros.
+                recusados += 1
+                print(f"  ! endereço recusado (pessoa {p['id']})", file=sys.stderr)
+                continue
             enviados += 1
             print(f"  enviado: {m['Subject']}")
             if not a.teste_para:
                 quando = dt.datetime.now(dt.timezone.utc).isoformat()
-                for r, _, _ in blocos:
-                    chaves = json.dumps({s["id"]: s["chave"] for s in r["secoes"]})
-                    d1("UPDATE seguindo SET enviado = ?, enviado_em = ? WHERE pessoa_id = ? AND alvo = ?", [chaves, quando, p["id"], r["alvo"]])
+                for b in blocos:
+                    d1("UPDATE seguindo SET enviado = ?, enviado_em = ? WHERE pessoa_id = ? AND alvo = ?",
+                       [json.dumps(conteudo.novo_estado(b["r"], coleta)), quando, p["id"], b["r"]["alvo"]])
             time.sleep(PAUSA_S)
     finally:
         if correio:
             correio.fechar()
     print(f"{enviados} e-mail(s) {'montados' if a.ensaio else 'enviados'}.")
+    if adiados or recusados:
+        print(f"{adiados} pessoa(s) ficaram para a próxima rodada (a coleta de um lugar falhou); {recusados} endereço(s) recusado(s).")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@
 import { caminhoCidade, caminhoEstado, docCidades, docEstados, funcoesDa, medianaDa, NOMES_UF, porPessoa, type Cidade } from "./cidades";
 import { capagDe } from "./capag";
 import { parcialDe } from "./contas";
+import { NOME_AREA } from "./ficha-html";
 import { moedaCurta, moedaExtenso } from "./formato";
 import { contratosDe, emendasDe } from "./indicadores";
 
@@ -26,6 +27,8 @@ export interface Secao {
   texto: string | null;
   /** Âncora da seção na página. */
   ancora: string;
+  /** Só no ano em andamento: de cada R$ 100 previstos, quanto já entrou; de cada R$ 100 que pode gastar, quanto já foi pago. */
+  de100?: [number, number];
 }
 export interface Resumo {
   alvo: string;
@@ -34,14 +37,23 @@ export interface Resumo {
   uf: string;
   /** "Florianópolis", "Santa Catarina" */
   titulo: string;
+  /** "a prefeitura", "o governo do estado" */
+  quem: string;
   url: string;
   secoes: Secao[];
-  /** O retrato das contas do último ano, que vai em todo e-mail. */
-  retrato: { ano: number; frase: string; linhas: [string, string, string | null][] } | null;
+  /** As contas do último ano fechado. O e-mail mostra `areas` (de cada R$ 100, quanto foi para cada uma) e os valores já escritos. */
+  retrato: {
+    ano: number; frase: string; linhas: [string, string, string | null][];
+    /** As três maiores áreas: nome e quanto levou de cada R$ 100. */
+    areas: [string, number][];
+    total: number; totalTexto: string; porMorador: string; mediana: string | null;
+  } | null;
 }
 
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** "Câmara de Vereadores" e "Ruas, praças e obras" só valem para a prefeitura. */
+const SO_CIDADE = new Set(["01", "15"]);
 const pct0 = (v: number) => `${nf0.format(v * 100)}%`;
 
 /** "mun-4205407", "uf-SC" */
@@ -75,6 +87,7 @@ export async function resumoDe(c: Cidade, esfera: Esfera): Promise<Resumo> {
         { valor: moedaCurta(p.pago), rotulo: `já pagos, ${pct0(p.pago / p.dotacao)} do orçamento do ano` },
       ],
       texto: null,
+      de100: [Math.round((p.receita / p.receitaPrevista) * 100), Math.round((p.pago / p.dotacao) * 100)],
     });
   }
 
@@ -124,7 +137,7 @@ export async function resumoDe(c: Cidade, esfera: Esfera): Promise<Resumo> {
         { valor: nf0.format(k.n), rotulo: k.n === 1 ? "contrato publicado" : "contratos publicados" },
         { valor: moedaCurta(k.total), rotulo: "somados" },
       ],
-      texto: tipo && valor > 0 && k.porTipo.length > 1 ? `A maior parte, ${moedaExtenso(valor)}, em ${tipo.toLowerCase()}.` : null,
+      texto: tipo && valor > 0 && k.porTipo.length > 1 ? `O maior gasto foi com ${tipo.toLowerCase()}: ${moedaExtenso(valor)}.` : null,
     });
   }
 
@@ -155,11 +168,14 @@ export async function resumoDe(c: Cidade, esfera: Esfera): Promise<Resumo> {
         .sort((a, b) => a.cod.localeCompare(b.cod)).reverse()
         .map((a): [string, string, string | null] => [`${a.nome}, por morador`, porPessoa(a.perCapita), a.mediana ? porPessoa(a.mediana) : null]),
     ];
-    retrato = { ano: c.ano, frase, linhas };
+    retrato = {
+      ano: c.ano, frase, linhas, total, totalTexto: moedaExtenso(total), porMorador: porPessoa(total / c.pop), mediana: mediana ? porPessoa(mediana) : null,
+      areas: areas.map((a): [string, number] => [(mun || !SO_CIDADE.has(a.cod) ? NOME_AREA[a.cod] : null) ?? a.nome, Math.round((a.emp / total) * 100)]),
+    };
   }
 
   return {
-    alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo,
+    alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo, quem,
     url: `https://orcamento.com.br${mun ? caminhoCidade(c) : caminhoEstado(c.uf)}`,
     secoes, retrato,
   };

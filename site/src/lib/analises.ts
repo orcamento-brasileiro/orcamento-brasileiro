@@ -11,6 +11,7 @@ import es from "../../../analises/emendas-saude/resultados.json";
 import { RESPOSTA_FOLHA, RESUMO_FOLHA } from "./analise-folha";
 import { RESPOSTA_JURO, RESUMO_JURO } from "./analise-juro";
 import { RESPOSTA_PEC, RESUMO_PEC } from "./analise-pec";
+import { RESPOSTA_STREAMING, RESUMO_STREAMING } from "./analise-streaming";
 import { RESPOSTA_TOPO, RESUMO_TOPO } from "./analise-topo";
 import { RESPOSTA_TRAVA, RESUMO_TRAVA } from "./analise-trava";
 
@@ -31,6 +32,16 @@ export interface Analise {
 export const GITHUB_ANALISES = REPO;
 
 export const ANALISES: Analise[] = [
+  {
+    slug: "streaming",
+    titulo: "Lei do streaming: de cada R$ 100 da nova cobrança, para onde vai o dinheiro?",
+    resposta: RESPOSTA_STREAMING,
+    resumo: RESUMO_STREAMING,
+    data: "2026-12-31",
+    temas: ["Impostos", "Cultura", "Streaming"],
+    fontes: "Lei 15.616/2026 e vetos, Constituição, Ancine, Portal da Transparência",
+    github: `${REPO}/streaming`,
+  },
   {
     slug: "imposto-topo",
     titulo: "O sistema de impostos favorece alguma classe social?",

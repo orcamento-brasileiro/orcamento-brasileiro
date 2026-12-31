@@ -22,10 +22,14 @@ Os tipos: individual, de bancada (a obrigatória e a outra), de comissão e de r
 lista para cada ano (`recursos/proposta/tipos-emenda-por-ano`). O apelido do FNS ("RELATOR GERAL",
 "BANCADA DO ACRE") bate com o autor do Portal; só o da comissão não bate, e ela vale pelo ano inteiro.
 
+Dois parlamentares com o mesmo nome se separam pelo código do autor (ver HOMONIMOS). O Portal traz o código no
+número da emenda; a planilha do FNS não traz, mas o apelido e o partido dizem de quem é cada linha.
+
 Limites conhecidos:
 - o ano da planilha é o ano da proposta, e o do Portal é o do pagamento. Os totais batem de perto
   (individuais: 2023, R$ 10,1 bi no FNS contra R$ 10,0 bi no Portal; 2024, R$ 12,3 bi contra R$ 12,0 bi);
-- o que não é saúde (assistência social, sobretudo) não está no FNS e fica como está.
+- o que não é saúde (assistência social, sobretudo) não está no FNS e fica como está;
+- o pagamento de um ano em que o parlamentar não tem proposta no FNS também fica como está, no Banco do Brasil.
 
 As planilhas ficam em data/raw/fns/propostas-<tipo>/<UF>_<ano>.xlsx. Só os destinos (ano,
 parlamentar, fundo e peso) vão para pipeline/referencia/fns-destinos.json.gz, que a publicação automática
@@ -68,6 +72,11 @@ TIPOS = {"INDIVIDUAL": ("propostas-individuais", "Individual"), "COMISSAO": ("pr
 VAZIA = 4000        # planilha só com o cabeçalho tem cerca de 3,6 kB
 TENTATIVAS = 4
 AO_MESMO_TEMPO = 3  # o serviço do FNS monta cada planilha na hora; mais do que isso derruba
+# (apelido, partido) no FNS → código do autor no Portal, para quem tem o mesmo nome de outro parlamentar com emenda de
+# saúde no mesmo ano. De 2016 a 2024 só há este caso (conferido em 31/12/2026): Pedro Chaves, deputado de Goiás (3672) e
+# senador de Mato Grosso do Sul (3843). A UF do destino não serve de regra: muita emenda vai para outro estado, como as de
+# deputados do Distrito Federal para Goiás e parte das deste senador para São Paulo.
+HOMONIMOS = {("pedro chaves", "PMDB"): "3672", ("pedro chaves", "PSC"): "3843", ("pedro chaves senador", "PSC"): "3843"}
 
 
 def chave(nome: str) -> str:
@@ -75,6 +84,23 @@ def chave(nome: str) -> str:
     n = unicodedata.normalize("NFKD", str(nome or "")).encode("ascii", "ignore").decode()
     n = re.sub(r"\s+", " ", re.sub(r"[^a-zA-Z ]", " ", n)).strip().lower()
     return re.sub(r"^(dep|sen|deputad[oa]|senador[a]?) ", "", n)
+
+
+def autor_no_fns(apelido: str, partido: str) -> str:
+    """O autor de uma linha da planilha: o apelido em chave() ou, para quem tem homônimo, o código do autor no Portal."""
+    k = chave(apelido)
+    codigo = HOMONIMOS.get((k, str(partido or "").strip().upper()))
+    if not codigo and any(k == nome for nome, _ in HOMONIMOS):
+        raise SystemExit(f"parei: o FNS traz {apelido!r} com o partido {partido!r}, e há mais de um parlamentar com este nome: "
+                         "dizer em HOMONIMOS (fns.py) de quem é")
+    return codigo or k
+
+
+def autor_no_portal(autor: str, emenda: str) -> str:
+    """O mesmo autor num pagamento do Portal. O código são os dígitos 5 a 8 do número da emenda; ele vale mais que o nome,
+    porque o Portal também escreve o senador como "Pedro Chaves dos Santos Filho"."""
+    codigo = emenda[4:8] if re.fullmatch(r"\d{12}", emenda or "") else ""
+    return codigo if codigo in HOMONIMOS.values() else chave(autor)
 
 
 def reais(x) -> float:
@@ -189,11 +215,11 @@ class Divisor:
                 continue
             self._partes[chave_] = [Parte(*d, v / soma) for d, v in sorted(destinos.items(), key=lambda x: -x[1])]
 
-    def partes(self, ano: int, tipo: str, autor: str) -> list[Parte] | None:
-        """Os destinos de um pagamento do Portal, ou None quando o FNS não tem como dizer."""
+    def partes(self, ano: int, tipo: str, autor: str, emenda: str) -> list[Parte] | None:
+        """Os destinos de um pagamento do Portal, ou None quando o FNS não tem como dizer. `emenda` é o número da emenda."""
         if tipo == "Comissão":   # o apelido do FNS é o da comissão, não bate com o do Portal: vale o ano inteiro
             return self._partes.get((ano, tipo, ""))
-        return self._partes.get((ano, tipo, chave(autor)))
+        return self._partes.get((ano, tipo, autor_no_portal(autor, emenda) if tipo == "Individual" else chave(autor)))
 
     def __bool__(self) -> bool:
         return bool(self._partes)
@@ -211,7 +237,7 @@ class Proposta:
     cnpj: str
     natureza: str
     objeto: str      # "INCREMENTO PAP", "EQUIPAMENTO", "UBS"…
-    autor: str       # o apelido do parlamentar, já em chave()
+    autor: str       # o apelido do parlamentar, já em chave(), ou o código de quem tem homônimo
     valor: float     # a parte paga da indicação
 
 
@@ -234,7 +260,7 @@ def propostas():
             municipio, entidade = str(r.get("municipio") or "").strip(), " ".join(str(r.get("entidade") or "").split())
             yield Proposta(ano, nosso_tipo, uf, municipio, (ibge_de(municipio, uf) or "") if municipio else "", entidade,
                            re.sub(r"\D", "", str(r.get("cnpj") or "")), _natureza(entidade),
-                           " ".join(str(r.get("tipo") or "").upper().split()), chave(r.get("apelido")), v)
+                           " ".join(str(r.get("tipo") or "").upper().split()), autor_no_fns(r.get("apelido"), r.get("partido")), v)
 
 
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "fns-destinos.json.gz"

@@ -223,7 +223,7 @@ def revisitar_fora_do_ar(paralelo: int = 4) -> None:
             st, _ = http.chamar(r["link"], cabecalhos={"Accept": "text/html"})
             situacao, erro = ("respondeu", "") if st < 500 else ("erro", f"o portal respondeu {st}")
         except Exception as e:  # noqa: BLE001
-            situacao, erro = "erro", f"{type(e).__name__}: {e}"[:300]
+            situacao, erro = "erro", comum.texto_do_erro(e)
         return r, situacao, erro, inicio, (datetime.now(timezone.utc) - inicio).total_seconds()
 
     with ThreadPoolExecutor(paralelo) as ex:

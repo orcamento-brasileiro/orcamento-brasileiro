@@ -171,7 +171,7 @@ def baixar(o, meses, gravacao):
         e["situacao"] = "coletado"
     except Exception as exc:
         e.update(situacao="verificacao-humana" if isinstance(exc, Verificacao) else "erro",
-                 detalhe=str(exc).splitlines()[0][:180] or type(exc).__name__)
+                 detalhe=comum.sem_credencial(str(exc)).splitlines()[0][:180] or type(exc).__name__)
     e["competencias"] = " ".join(periodos)
     return e
 

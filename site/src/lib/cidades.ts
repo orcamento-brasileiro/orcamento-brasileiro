@@ -21,6 +21,11 @@ export interface Cidade {
   s?: Record<string, number>;
   /** ano → total empenhado */
   hist?: Record<string, number>;
+  /**
+   * Só nos estados que lançam como gasto o ICMS e o IPVA das prefeituras: quanto saiu do gasto, [empenhado, pago].
+   * Os outros campos já vêm sem esse valor (pipeline/…/repasse.py).
+   */
+  repasse?: [number, number];
 }
 
 export interface DocCidades {

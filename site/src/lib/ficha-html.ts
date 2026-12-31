@@ -57,6 +57,13 @@ function vermelhoHtml(ctx: Contexto, municipal: boolean, sobrou: boolean): strin
   return `<p class="menor" data-dado>Em ${v.ano}, ${conta}. <a href="/contas#estados-e-cidades">As contas no país →</a></p>`;
 }
 
+/** Nos estados que declaram como gasto a parte das prefeituras no ICMS e no IPVA: quanto ficou de fora, e por quê. */
+function repasseHtml(ctx: Contexto): string {
+  const r = ctx.ficha.repasse;
+  return r ? `<p class="cc-mi">Ficaram de fora <strong>${moedaExtenso(r[0])}</strong> de ICMS e IPVA que o governo só repassou às prefeituras. Por lei, essa parte
+    dos impostos é delas, e são elas que decidem como gastar.</p>` : "";
+}
+
 function comum(ctx: Contexto) {
   const ehDF = ctx.ibge === 53;
   const municipal = ctx.esfera === "mun" && !ehDF;
@@ -117,7 +124,7 @@ const DICA_AREA: Record<string, (mun: boolean) => string> = {
   "15": (mun) => (mun ? "ruas, praças e obras na cidade" : "obras urbanas"),
   "24": () => "em geral, publicidade e comunicação oficial",
   "25": (mun) => (mun ? "em geral, a iluminação pública" : ""),
-  "28": () => "dívida, repasses obrigatórios e outros gastos que não são de uma área",
+  "28": (mun) => (mun ? "dívida, repasses obrigatórios e outros gastos que não são de uma área" : "dívida e outros gastos que não são de uma área"),
 };
 
 /** Destaques (saúde, educação…) com as subáreas, e a tabela de gasto por morador em cada área. */
@@ -218,13 +225,14 @@ export function areasCartaoHtml(ctx: Contexto): string {
     <p class="cc-resp">${errada ? `Em ${ctx.ano}, ${esc(ctx.quem)} declarou só <strong>${moedaExtenso(emp)}</strong> em gastos${porHab < 1 ? "" : `, <strong>${porPessoa(porHab)} por morador</strong>`}. A conta que ela entregou nesse ano parece errada: nas cidades parecidas, o comum é ${porPessoa(med!)} por morador.`
     : `Em ${ctx.ano}, ${esc(ctx.quem)} ${termoHtml("empenho", "comprometeu")} <strong>${moedaExtenso(emp)}</strong> em gastos, <strong>${porPessoa(porHab)} por morador</strong>.${comp && grupo ? ` Isso fica ${comp} da ${termoHtml("mediana", "mediana")} ${grupo} (${porPessoa(med!)})${municipal ? ", que no resto da página chamamos de cidades parecidas" : ""}.` : ""}${se > 0 ? ` Saúde e educação levam R$ ${Math.round((se / emp) * 100)} de cada R$ 100.` : ""}`}</p>
     <p class="cc-mi">Até o fim do ano, pagou <strong>${moedaExtenso(pago)}</strong>.${variacao === null ? "" : Math.abs(variacao) < 0.0005 ? ` O gasto comprometido ficou quase igual ao de ${ctx.ano - 1}.` : ` O gasto comprometido ${variacao >= 0 ? "subiu" : "caiu"} ${pct(Math.abs(variacao))} em relação a ${ctx.ano - 1}.`}</p>
+    ${repasseHtml(ctx)}
     <div class="cc-areas">
       <ul>${funcoes.slice(0, metade).map((l, i) => linha(l, i)).join("")}</ul>
       <ul>${funcoes.slice(metade).map((l, i) => linha(l, i + metade)).join("")}</ul>
     </div>
     <p class="cc-mi">${parecidas ? `<span class="cc-traco"></span>o traço é a mediana ${parecidas} · ` : ""}por morador, e o total ao lado</p>
     <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a Câmara; pago é o que saiu do caixa até 31 de dezembro.
-      ${DICA_AREA["28"](mun) ? `“Dívida e repasses” são os encargos especiais: ${DICA_AREA["28"](mun)}.` : ""}
+      ${mun ? `“Dívida e repasses” são os encargos especiais: ${DICA_AREA["28"](mun)}.` : `“Encargos especiais” são ${DICA_AREA["28"](mun)}.`}
       ${mun ? "“Aposentadorias dos servidores” é a previdência dos servidores da prefeitura; “Ruas, praças e obras” é o urbanismo." : ""}</p>
   </section>`);
 }
@@ -356,6 +364,7 @@ export function receitasCartaoHtml(ctx: Contexto): string {
       : `: <strong>${sobrou ? "sobraram" : "faltaram"} ${moedaExtenso(Math.abs(contas.saldo))}</strong>, ${parte < 0.0005 ? "quase nada perto do que entrou" : `${pct(parte)} da receita`}`}.</p>`);
   if (separou) partes.push(`<div class="cc-seg alta" role="img" aria-label="${origens.map((o) => `${o.rotulo}: ${pct(o.v / contas.receita)}`).join("; ")}">${origens.map((o, k) => `<span style="width:${(o.v / contas.receita) * 100}%;background:${CORES[k]}"></span>`).join("")}</div>`);
   if (separou) partes.push(`<div class="cc-big5">${origens.map((o, k) => `<div style="--c:${CORES[k]}"><span>${o.termo ? termoHtml(o.termo, o.rotulo) : esc(o.rotulo)}</span><strong title="${moedaCompleta(o.v)}">${moedaCurta(o.v)}</strong><small>R$ ${Math.round((o.v / contas.receita) * 100)} de cada R$ 100${o.dica ? ` · ${esc(o.dica)}` : ""}</small></div>`).join("")}</div>`);
+  if (f.repasse) partes.push(`<p class="cc-mi">Os ${moedaExtenso(f.repasse[0])} de ICMS e IPVA que são das prefeituras não contam aqui, nem no que entrou nem no que saiu.</p>`);
   if (tributos.length) partes.push(`<p class="cc-mi">Direto à prefeitura, moradores e empresas pagaram ${lista.format(tributos.map(([nome, v]) => `${moedaCurta(v)} de ${nome}`))}.</p>`);
   partes.push(mi(emendasHtml(ctx, contas.ano, errada ? 0 : contas.receita)));
   if (!errada) partes.push(mi(vermelhoHtml(ctx, municipal, sobrou)));
@@ -465,8 +474,7 @@ export function contasHtml(ctx: Contexto, quais: "tudo" | "natureza" | "receitas
         <p class="menor"><strong>Serviços, materiais e contas do dia a dia</strong> é tudo o que ${municipal ? "a prefeitura" : "o governo"} gasta para funcionar
           e que não é salário de servidor: ${municipal
             ? "empresas contratadas (coleta de lixo, limpeza, vigilância, transporte escolar), organizações que administram hospitais e postos de saúde"
-            : "empresas contratadas (limpeza, vigilância, transporte escolar, manutenção de estradas), organizações que administram hospitais"}, remédios, merenda, combustível, luz, água e aluguéis${municipal || ehDF ? "" : `.
-          Na maioria dos estados, entra aqui também a parte do ICMS e do IPVA que a Constituição manda repassar às prefeituras`}.</p>
+            : "empresas contratadas (limpeza, vigilância, transporte escolar, manutenção de estradas), organizações que administram hospitais"}, remédios, merenda, combustível, luz, água e aluguéis.</p>
         <p class="menor">A soma, ${moedaCurta(natureza.total)}, é maior que o total por área porque aqui entram também os pagamentos entre
           órgãos ${municipal ? "da própria prefeitura" : "do próprio governo"}, como a contribuição ao fundo de previdência dos servidores.</p>
       </div>

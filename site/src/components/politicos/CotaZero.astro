@@ -1,0 +1,58 @@
+---
+/**
+ * O ano de um senador que exerceu o mandato e não usou a cota parlamentar (politicos.py, senadores_sem_cota). O Senado só
+ * publica quem gastou: aqui a página diz que é R$ 0 de verdade, em vez de listas vazias que parecem dado que falta.
+ */
+import Termo from "../Termo.astro";
+import { moedaCurta } from "../../lib/formato";
+import { anoInteiro, diasNoCargo, type Politico } from "../../lib/politicos";
+
+const { p, ano, rotulo, subsidio, colegas } = Astro.props as {
+  p: Politico; ano: string; rotulo: string; subsidio: string; colegas: string;
+};
+const a = p.anos[ano];
+const pares = a.cota?.comparacao?.pares;
+const dele = p.feminino ? "dela" : "dele";
+// A prestação de contas do senador no ano, item por item da cota.
+const link = `https://www6g.senado.leg.br/transparencia/sen/${p.id}/?ano=${ano}`;
+const noCargoHoje = p.exercicio?.some(([, fim]) => !fim);
+---
+
+<section>
+  <h2>Quanto custou em {rotulo}</h2>
+  <div class="cartoes">
+    <div>
+      <p class="rot"><i class="c1"></i>Salário</p>
+      <p class="grande">{moedaCurta(a.salario ?? 0)}</p>
+      <p class="nota">R$ {subsidio} por mês, mais 13º e férias. É igual para todos os deputados e senadores. Valor aproximado: contamos {anoInteiro(ano, a) ? "os meses" : `só os ${diasNoCargo(a)}`} no cargo.</p>
+    </div>
+    <div>
+      <p class="rot"><i class="c2"></i><Termo id="cota-parlamentar">Cota parlamentar</Termo></p>
+      <p class="grande">R$ 0</p>
+      <p class="nota">Nenhum reembolso no ano. Não é dado que falta: o Senado publica cada gasto da cota, e não há nenhum em nome {dele} em {ano}. <a href={link}>Conferir no site do Senado ›</a></p>
+    </div>
+    <div>
+      <p class="rot"><i class="c3"></i>Assessores</p>
+      <p class="grande">{noCargoHoje && p.assessores ? `${p.assessores} pessoas` : "—"}</p>
+      <p class="nota">{noCargoHoje
+        ? "No gabinete e nos escritórios de apoio, hoje. O Senado não publica em reais quanto cada gabinete gasta com eles."
+        : `O Senado só publica os assessores de hoje, e ${p.feminino ? "ela" : "ele"} não está no cargo.`}</p>
+    </div>
+  </div>
+  <p class="nota">Ficam de fora o auxílio-moradia ou o apartamento funcional, o plano de saúde e a estrutura da Casa.</p>
+</section>
+
+{pares && (
+  <section>
+    <h2>{p.feminino ? "Comparada" : "Comparado"} com os {colegas}</h2>
+    <p class="texto">Cada estado tem 3 senadores. Mostramos {pares.length === 3 ? "os três" : "os que ficaram pelo menos 6 meses no cargo"}: o total da cota em {ano}.</p>
+    <div class="barras">
+      {pares.map(([nome, s, v]) => (
+        <div class={s === p.slug ? "lin eu" : "lin"}>
+          {s === p.slug ? <span>{nome}</span> : <a href={`/politicos/${p.uf.toLowerCase()}/${s}`}>{nome}</a>}
+          <i style={`width:${pares[0][2] > 0 ? ((v / pares[0][2]) * 100).toFixed(1) : 0}%`}></i><b>{moedaCurta(v)}</b>
+        </div>
+      ))}
+    </div>
+  </section>
+)}

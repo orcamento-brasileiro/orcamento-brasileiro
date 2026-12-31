@@ -11,8 +11,9 @@ Fontes (levantamento em docs/levantamento-parlamentar.md):
 - Câmara: a cota parlamentar (CEAP), um arquivo por ano (camara.leg.br/cotas/Ano-AAAA.csv.zip); a verba de gabinete,
   na página de cada deputado (camara.leg.br/deputados/{id}/verba-gabinete?ano=AAAA); os secretários parlamentares de
   hoje, no arquivo de funcionários dos dados abertos.
-- Senado: a cota (CEAPS) na API de dados administrativos; a lista da legislatura (estado, partido, foto); os
-  servidores de cada gabinete e escritório de apoio.
+- Senado: a cota (CEAPS) na API de dados administrativos; a lista da legislatura (estado, partido, foto e os dias em
+  que cada um exerceu o mandato); os servidores de cada gabinete e escritório de apoio. A cota só traz quem gastou:
+  quem exerceu o mandato e nunca pediu reembolso (Jorge Kajuru) entra pela lista, com a cota em R$ 0.
 - CGU: as emendas pagas, do Parquet do explorador de emendas (data/publico/emendas-pagamentos.parquet, ou a cópia
   pública no bucket).
 - TSE: candidaturas, bens declarados, receitas de campanha e votos de 2022 (e de 2018, para os senadores eleitos
@@ -35,6 +36,7 @@ Saída: site/public/data/politicos/politicos.json, com cópia em pipeline/refere
 from __future__ import annotations
 
 import argparse
+import calendar
 import concurrent.futures as cf
 import csv
 import datetime as dt
@@ -322,8 +324,21 @@ def carregar_cota_senado(con: duckdb.DuckDBPyConnection) -> None:
     print(f"cota do Senado: {n[0]:,} notas, {n[1]} senadores, R$ {n[2] / 1e6:,.1f} mi", flush=True)
 
 
+def _lista(x) -> list:
+    """A API do Senado escreve um item só sem a lista em volta."""
+    return x if isinstance(x, list) else [x] if x else []
+
+
+def exercicios(mandatos: list[dict]) -> list[tuple[str, str | None]]:
+    """(início, fim) de cada período em que exerceu o mandato; o fim é None para quem está no cargo. O suplente que
+    nunca assumiu não tem nenhum."""
+    return [(e["DataInicio"], e.get("DataFim")) for m in mandatos
+            for e in _lista((m.get("Exercicios") or {}).get("Exercicio")) if e.get("DataInicio")]
+
+
 def senadores() -> dict[str, dict]:
-    """Código do senador → nome, nome completo, estado, partido, sexo e foto (legislatura 57, com os suplentes)."""
+    """Código do senador → nome, nome completo, estado, partido, sexo, foto e os períodos no cargo (legislatura 57, com
+    os suplentes, inclusive os que nunca assumiram: esses ficam com "exercicio" vazio)."""
     lista = []
     for leg in ("56", "57"):   # a 56 só para quem saiu em janeiro de 2023; a 57 sobrescreve
         d = json.loads(abrir(URL_SENADORES.replace("/57", f"/{leg}"), json_=True))
@@ -331,16 +346,43 @@ def senadores() -> dict[str, dict]:
     saida = {}
     for p in lista:
         i = p["IdentificacaoParlamentar"]
-        mandatos = p.get("Mandatos", {}).get("Mandato") or []
-        if isinstance(mandatos, dict):
-            mandatos = [mandatos]
+        mandatos = _lista((p.get("Mandatos") or {}).get("Mandato"))
         uf = i.get("UfParlamentar") or next((m.get("UfParlamentar") for m in mandatos if m.get("UfParlamentar")), None)
         saida[i["CodigoParlamentar"]] = {
             "nome": i.get("NomeParlamentar"), "completo": i.get("NomeCompletoParlamentar"), "uf": uf,
             "partido": i.get("SiglaPartidoParlamentar"), "sexo": i.get("SexoParlamentar"),
             "foto": (i.get("UrlFotoParlamentar") or "").replace("http://", "https://"),
             "titular": any(m.get("DescricaoParticipacao") == "Titular" for m in mandatos),
+            # Quem se reelegeu tem o mandato anterior só na lista da legislatura 56.
+            "exercicio": sorted({*exercicios(mandatos), *saida.get(i["CodigoParlamentar"], {}).get("exercicio", [])},
+                                key=lambda e: (e[0], e[1] or "9999")),
         }
+    return saida
+
+
+def dias_por_mes(exercicio: list[tuple[str, str | None]], ano: int, ate: dt.date) -> list[int]:
+    """Os dias no cargo em cada mês do ano, contando o primeiro e o último, até a data dada."""
+    dias = set()
+    for ini, fim in exercicio:
+        d = max(dt.date.fromisoformat(ini), dt.date(ano, 1, 1))
+        ultimo = min(dt.date.fromisoformat(fim) if fim else ate, ate, dt.date(ano, 12, 31))
+        while d <= ultimo:
+            dias.add(d)
+            d += dt.timedelta(days=1)
+    return [sum(1 for d in dias if d.month == m) for m in range(1, 13)]
+
+
+def senadores_sem_cota(sens: dict[str, dict], com_cota: set[str], ate: dt.date) -> dict[str, dict[int, list[int]]]:
+    """Quem exerceu o mandato desde PRIMEIRO_ANO e não aparece nas notas da cota: código → ano → dias no cargo em cada
+    mês (só os anos com algum dia). O suplente que nunca assumiu, ou que só assumiu antes, não entra."""
+    saida = {}
+    for cod, s in sens.items():
+        if cod in com_cota:
+            continue
+        por_ano = {ano: dias_por_mes(s["exercicio"], ano, ate) for ano in range(PRIMEIRO_ANO, ate.year + 1)}
+        por_ano = {ano: dias for ano, dias in por_ano.items() if any(dias)}
+        if por_ano:
+            saida[cod] = por_ano
     return saida
 
 
@@ -914,6 +956,27 @@ def salario_do_ano(ano: int, meses: int) -> int:
     return round(base + (valores[-1] * (1 + 1 / 3)) * meses / 12)
 
 
+def salario_por_dias(ano: int, dias: list[int]) -> int:
+    """O mesmo cálculo de salario_do_ano para quem não tem gasto na cota: cada mês vale a parte dele em que a pessoa
+    esteve no cargo. Um ano inteiro dá o mesmo valor dos dois jeitos."""
+    partes = [d / calendar.monthrange(ano, m)[1] for m, d in enumerate(dias, 1)]
+    if not any(partes):
+        return 0
+    valores = [subsidio(f"{ano}-{m:02d}") for m in range(1, 13)]
+    ultimo = [v for v, x in zip(valores, partes) if x][-1]
+    return round(sum(v * x for v, x in zip(valores, partes)) + ultimo * (1 + 1 / 3) * sum(partes) / 12)
+
+
+def ano_sem_cota(ano: int, dias: list[int], ate: dt.date) -> dict:
+    """O ano de quem estava no cargo e não usou a cota: tudo em zero, com os dias no cargo ao lado, para a página dizer
+    que é R$ 0 de verdade, e não dado que falta. "ate" é o último mês contado."""
+    return {"cota": {"total": 0, "meses": 0, "porMes": 0, "categorias": [], "mes": [0] * 12, "fornecedores": [],
+                     "pessoaEmpresa": [0, 0], "pessoas": [0, 0], "semDocumento": 0},
+            "salario": salario_por_dias(ano, dias),
+            "noCargo": {"dias": sum(dias), "meses": sum(1 for d in dias if d >= 15),
+                        "ate": ate.month if ano == ate.year else 12}}
+
+
 def nomes_civis_camara() -> dict[str, str]:
     """id do deputado → nome civil (o arquivo de deputados dos dados abertos; a coluna de CPF vem vazia e não é lida)."""
     arq = baixar(URL_DEPUTADOS, PASTA / "camara" / "deputados.csv", refazer=True)
@@ -932,6 +995,10 @@ def periodo(p: dict) -> tuple[int, int] | None:
     gasto no último mês publicado em outra Casa, e ganha de quem saiu antes."""
     meses = [int(a) * 100 + i + 1 for a, x in p["anos"].items()
              for i, v in enumerate((x.get("cota") or x.get("verba") or {}).get("mes", [])) if abs(v) > 0]
+    # Quem não usou a cota: os meses em que esteve no cargo.
+    for ini, fim in p.get("exercicio") or []:
+        fim = fim or dt.date.today().isoformat()
+        meses += [max(PRIMEIRO_ANO * 100 + 1, int(ini[:4]) * 100 + int(ini[5:7])), int(fim[:4]) * 100 + int(fim[5:7])]
     if meses:
         return (min(meses), max(meses))
     if p.get("casa") in ("assembleia", "governo"):
@@ -995,7 +1062,15 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
     deps = {id_: {"nome": n, "uf": uf, "partido": p} for id_, n, uf, p in con.execute("""
         SELECT id, arg_max(nome, ano * 100 + mes), arg_max(uf, ano * 100 + mes), arg_max(partido, ano * 100 + mes)
         FROM cam GROUP BY id""").fetchall()}
+    # A cota só traz quem gastou. Quem exerceu o mandato e não gastou nada entra pela lista oficial, até o último mês com
+    # notas no Senado (antes disso, "R$ 0" ainda pode ser nota que não chegou).
     sen_ids = [r[0] for r in con.execute("SELECT DISTINCT id FROM sen").fetchall()]
+    ultimo = con.execute("SELECT max(ano * 100 + mes) FROM sen").fetchone()[0]
+    ate = min(dt.date.today(), dt.date(ultimo // 100, ultimo % 100, calendar.monthrange(ultimo // 100, ultimo % 100)[1]))
+    sem_cota = senadores_sem_cota(sens, set(sen_ids), ate)
+    sen_ids += sem_cota
+    print(f"senadores no cargo desde {PRIMEIRO_ANO} sem nenhum gasto na cota: {len(sem_cota)} "
+          f"({', '.join(sorted(sens[c]['nome'] for c in sem_cota))})", flush=True)
 
     raizes = {d[:8] for (d,) in con.execute("SELECT DISTINCT doc FROM cam WHERE length(doc) = 14 UNION SELECT DISTINCT doc FROM sen WHERE length(doc) = 14").fetchall()}
     # A verba das Assembleias (assembleias.py): os CNPJs entram na mesma busca de natureza jurídica.
@@ -1032,9 +1107,10 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
             for ano in anos():
                 cota = resumo_cota(con, "cam" if casa == "camara" else "sen", id_, ano,
                                    CATEGORIAS_CAMARA if casa == "camara" else CATEGORIAS_SENADO, nat)
-                if not cota:
+                dias = sem_cota.get(id_, {}).get(ano) if casa == "senado" else None
+                if not cota and not dias:
                     continue
-                item: dict = {"cota": cota, "salario": salario_do_ano(ano, cota["meses"])}
+                item: dict = ano_sem_cota(ano, dias, ate) if dias else {"cota": cota, "salario": salario_do_ano(ano, cota["meses"])}
                 if casa == "camara":
                     tetos = [teto_camara(uf, f"{ano}-{m + 1:02d}") for m, x in enumerate(cota["mes"]) if abs(x) > 0.005]
                     item["cota"]["teto"] = round(sum(t_ for t_ in tetos if t_))
@@ -1048,6 +1124,8 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
                 "feminino": feminino, "foto": foto, "autor": None, "tse": t,
                 "assessores": (ass_cam if casa == "camara" else ass_sen).get(id_),
                 "anos": por_ano,
+                **({"exercicio": [e for e in sens[id_]["exercicio"] if (e[1] or "9999") >= f"{PRIMEIRO_ANO}-01-01"]}
+                   if casa == "senado" and id_ in sem_cota else {}),
             })
 
     # Governadores, deputados estaduais e distritais eleitos em 2022 (politicos_estaduais.py).
@@ -1105,6 +1183,14 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
                 c["comparacao"] = {"mediana": round(mediana), "n": len(lista), "colegas": valores if casa == "camara" else None}
                 if casa == "senado":
                     c["comparacao"]["pares"] = sorted(([q["nome"], q["slug"], t_] for q, _, t_ in lista), key=lambda x: (-x[2], sem_acento(x[0]).lower()))
+        # O senador que não usou a cota se compara com os colegas que usaram; a página deles não muda.
+        for p in politicos:
+            a = p["anos"].get(str(ano), {})
+            lista = grupos.get((p["casa"], p["uf"]))
+            if lista and a.get("noCargo", {}).get("meses", 0) >= MESES_MINIMOS:
+                pares = [[q["nome"], q["slug"], t_] for q, _, t_ in lista] + [[p["nome"], p["slug"], 0]]
+                a["cota"]["comparacao"] = {"mediana": round(statistics.median([v for _, v, _ in lista] + [0])), "n": len(pares), "colegas": None,
+                                           "pares": sorted(pares, key=lambda x: (-x[2], sem_acento(x[0]).lower()))}
     politicos.sort(key=lambda p: (p["uf"], sem_acento(p["nome"]).lower()))
     return {
         "gerado": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

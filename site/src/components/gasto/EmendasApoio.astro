@@ -1,0 +1,137 @@
+---
+/**
+ * "Quem apoiou as emendas de comissão?": cada emenda de comissão paga na cidade no último ano fechado, com o nome de quem pediu.
+ * A emenda é da comissão: por isso "apoiou", nunca "mandou". O valor é o do pagamento, não a parte de cada pessoa.
+ * Dados: lib/emendas-apoio.ts. Mock aprovado em 31/12/2026 (Claude Design, "Quem apoiou as emendas de comissão").
+ */
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { apoioDaCidade, cargos, docApoio, LEI_APOIO, type ItemCidade, type Pessoa } from "../../lib/emendas-apoio";
+import { dataBr } from "../../lib/emendas-fornecedores";
+import type { Cidade } from "../../lib/cidades";
+
+interface Props { cidade: Cidade; ano: number | null | undefined }
+const { cidade, ano } = Astro.props;
+const a = apoioDaCidade(cidade, ano), doc = docApoio;
+const itens = a?.itens ?? [], com = itens.filter((i) => i.pessoas.length), sem = itens.filter((i) => !i.pessoas.length);
+const semNome = sem.reduce((s, i) => s + i.valor, 0);
+// A mesma emenda pode ter mais de um uso ou grupo de apoiadores: aí a conta é de repasses, não de emendas.
+const emendas = new Set(com.map((i) => i.emenda)).size, porEmenda = emendas === com.length;
+const NUM = ["", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+const valor = (v: number) => moedaExtenso(v).replace(/ /g, "\u00a0");   // "R$ 5,4 milhões" não quebra de linha
+const extenso = (n: number) => (n === 1 ? (porEmenda ? "uma" : "um") : n === 2 && porEmenda ? "duas" : NUM[n] ?? n.toLocaleString("pt-BR"));
+const maiuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const unidade = (n: number) => `${extenso(n)} ${porEmenda ? "emenda" : "repasse"}${n === 1 ? "" : "s"}`;
+// Onde a lista mistura apoios de anos diferentes, não dá para dizer quantos apoiaram a parte deste ano: fica fora da conta.
+const um = com.filter((i) => i.pessoas.length === 1 && !i.misturado).length, varios = com.filter((i) => i.pessoas.length > 1 && !i.misturado).length;
+const maior = com[0], o = porEmenda ? "a" : "o";
+const gente = (n: number) => (n === 2 ? "duas" : NUM[n] ?? String(n));   // pessoas: "duas", "três", "17"
+const pessoas = (n: number) => (n === 1 ? "uma pessoa só" : `${gente(n)} pessoas`);
+// Até 5 nomes, todos; com mais, os 3 primeiros e o botão.
+const CABEM = 5, PRIMEIROS = 3;
+const nota = (i: ItemCidade) => {
+  const partes: string[] = [];
+  if (i.misturado) partes.push(`A emenda foi paga em mais de um ano, com apoios diferentes. A lista do governo não separa quem apoiou a parte de ${a!.ano}.`);
+  else if (i.pessoas.length > 1) partes.push([cargos(i.pessoas) && `${cargos(i.pessoas)}.`, "O governo não diz quanto cada um pediu."].filter(Boolean).join(" "));
+  if (i.outroAno) partes.push(`A emenda é de ${i.emenda.slice(0, 4)} e foi paga em partes. Em ${i.outroAno.ano}, ${i.outroAno.ano > a!.ano ? "saíram mais" : "já tinham saído"} ${valor(i.outroAno.valor)}.`);
+  return partes.join(" ");
+};
+const separador = (k: number, n: number, resto: number) => (k === 0 ? "" : k === n - 1 && !resto ? " e " : ", ");
+const vistos = (ps: Pessoa[]) => (ps.length > CABEM ? ps.slice(0, PRIMEIROS) : ps);
+---
+
+{a && doc && (
+  <section class="cc ea">
+    <div class="cc-resp">
+      <p>As comissões da Câmara e do Senado também escolhem para onde vai uma parte do dinheiro. Em {a.ano}, {cidade.nome} recebeu <strong>{valor(a.total)}</strong> assim{sem.length ? "" : `, em ${unidade(com.length)}`}.</p>
+      {com.length === 0 && <p><strong>O governo não publicou quem apoiou.</strong></p>}
+      {com.length === 1 && <p>O governo publica quem apoiou{sem.length ? " uma parte" : ""}: <strong>{pessoas(maior.pessoas.length)}.</strong></p>}
+      {com.length > 1 && (
+        <p>O governo publica quem apoiou{sem.length ? "" : ` cada um${porEmenda ? "a" : ""}`}.{" "}
+          {um === com.length && !sem.length ? <strong>Tod{o}s tiveram o apoio de uma pessoa só.</strong>
+            : varios === com.length ? <strong>{sem.length ? maiuscula(unidade(varios)) : `Tod${o}s`} tiveram o apoio de mais de uma pessoa.</strong>
+            : um > 0 && <strong>{maiuscula(sem.length ? unidade(um) : extenso(um))} {um === 1 ? "teve" : "tiveram"} o apoio de uma pessoa só.</strong>}
+          {um > 0 && maior.pessoas.length > 1 && !maior.misturado && ` ${o.toUpperCase()} maior teve o de ${gente(maior.pessoas.length)}.`}</p>
+      )}
+      {com.length > 0 && sem.length > 0 && <p>Em <strong>{valor(semNome)}</strong>, o governo não publicou quem apoiou.</p>}
+    </div>
+    <div>
+      {itens.length > 1 && <p class="ea-ordem">Pag{o}s em {a.ano}, d{o} maior para {o} menor</p>}
+      <ol class="ea-lista" data-lista-longa="Ver os {n} repasses">
+        {itens.map((i) => {
+          const n = i.pessoas.length, resto = n - vistos(i.pessoas).length, obs = nota(i);
+          return (
+            <li>
+              <div class="ea-cab"><div><span>{i.para}</span><small>{i.comissao}{i.entidade && `, para ${i.entidade}`}</small></div><strong>{moedaCurta(i.valor)}</strong></div>
+              <div class:list={["ea-quem", { um: n === 1 }]}>
+                {n === 0 ? <span class="ea-selo vazio">Sem nome</span> : <span class="ea-selo">{n === 1 ? "1 apoiou" : `${n} apoiaram`}</span>}
+                <div>
+                  {n === 0 ? <span class="ea-falta">O governo não publicou quem apoiou.</span> : <span class="ea-nomes">{vistos(i.pessoas).map((p, k, v) => <>{separador(k, v.length, resto)}{p.href ? <a href={p.href}>{p.nome}</a> : <b>{p.nome}</b>}</>)}{resto > 0 && ` e mais ${resto}`}{n === 1 && i.pessoas[0].cargo && `, ${i.pessoas[0].cargo}`}</span>}
+                  {obs && <small>{obs}</small>}
+                  {resto > 0 && (
+                    <details class="ea-todos">
+                      <summary class="ver-todas"><span>Ver os {n} nomes</span><span>Mostrar menos</span></summary>
+                      <ul>{i.pessoas.map((p) => <li>{p.href ? <a href={p.href}>{p.nome}</a> : p.nome}</li>)}</ul>
+                    </details>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {a.bancada && a.bancada.valor >= 1 && (
+        <div class="ea-bancada">
+          <div class="ea-cab"><div><span>Emendas de bancada</span><small>Deputados e senadores de um mesmo estado, juntos</small></div><strong>{moedaCurta(a.bancada.valor)}</strong></div>
+          <div class="ea-quem"><span class="ea-selo vazio">Sem nome</span><div>Nas emendas de bancada, o governo não publica quem pediu cada uma.</div></div>
+        </div>
+      )}
+    </div>
+    <p class="menor">
+      O valor é o que {cidade.nome} recebeu da emenda em {a.ano}, e não a parte de cada pessoa. Contamos o que foi para a prefeitura e para
+      entidades e empresas da cidade. Cada pagamento entra uma vez só, mesmo quando várias pessoas apoiaram. Quem retirou o apoio não aparece.
+      A emenda é da comissão: apoiar é pedir a ela que o dinheiro vá para aquele lugar.
+    </p>
+    <p class="menor">
+      Pela <a href={LEI_APOIO} target="_blank" rel="noopener">lei</a>, quem leva os pedidos à comissão são os líderes dos partidos, depois de ouvir os colegas.
+      Por isso, o nome de um líder pode estar em pedidos que vieram de outros.
+    </p>
+    <p class="fonte">Fonte: Controladoria-Geral da União, Portal da Transparência, lista de apoiadores de {dataBr(doc.carga)}. O governo atualiza a lista toda semana.</p>
+  </section>
+)}
+
+<style is:global>
+  .dt > .corpo .cc.ea { gap: 0; }
+  .ea ol, .ea ul { list-style: none; margin: 0; padding: 0; }
+  .ea p { margin: 0; }
+  .ea .ea-ordem { margin-bottom: 12px; font-size: 15px; line-height: 1.45; color: var(--texto-3); }
+  .ea small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--texto-3); }
+  .ea-lista { font-size: 17px; border-bottom: 1px solid var(--areia); }
+  .ea-lista > li { padding: 18px 0; border-top: 1px solid var(--areia); }
+  .ea-cab { display: flex; justify-content: space-between; gap: 16px; line-height: 1.4; }
+  .ea-cab > div { min-width: 0; overflow-wrap: anywhere; }
+  .ea-cab span { font-weight: 600; }
+  .ea-cab strong { flex-shrink: 0; font: 700 21px/1.3 var(--serifa); letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ea-quem { display: flex; align-items: flex-start; gap: 14px; margin-top: 10px; line-height: 1.55; }
+  .ea-quem > div { min-width: 0; }
+  .ea-quem a, .ea-quem b { font-weight: 600; }
+  .ea-selo { flex: none; padding: 2px 9px; border: 1.5px solid var(--tinta); background: var(--tinta); color: var(--papel); font-size: 15px; line-height: 1.5; font-weight: 600; white-space: nowrap; }
+  .ea-selo.vazio { border: 1.5px dashed var(--texto-3); background: none; color: var(--texto-2); }
+  .ea-falta, .ea-bancada .ea-quem { color: var(--texto-2); }
+  .ea-bancada { margin-top: 24px; padding: 20px 24px; font-size: 17px; background: var(--papel-escuro); }
+  .ea-todos { margin-top: 10px; }
+  .dt .ea-todos > summary.ver-todas { min-height: 44px; margin: 0; list-style: none; }
+  .ea-todos > summary::-webkit-details-marker { display: none; }
+  .ea-todos > summary span + span, .ea-todos[open] > summary span:first-child { display: none; }
+  .ea-todos[open] > summary span + span { display: inline; }
+  .ea-todos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 0 24px; margin-top: 8px; font-size: 16px; }
+  .ea-todos li { padding: 7px 0; border-bottom: 1px solid var(--regra); line-height: 1.35; }
+  @media (max-width: 760px) {
+    .ea-quem { gap: 10px; }
+    .ea-quem:not(.um) { flex-direction: column; gap: 8px; }
+    .ea-quem > div { width: 100%; }
+    .ea-quem.um > div { width: auto; }
+    .ea-bancada { padding: 16px; }
+    .ea-todos ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .ea-todos li { overflow-wrap: anywhere; }
+  }
+</style>

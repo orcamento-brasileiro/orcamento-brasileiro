@@ -7,7 +7,7 @@
 import Base from "../../layouts/Base.astro";
 import Termo from "../../components/Termo.astro";
 import { moedaCurta } from "../../lib/formato";
-import { caminhoPolitico, docPoliticos, partidoDe, type Politico } from "../../lib/politicos";
+import { anoInteiro, caminhoPolitico, diasNoCargo, docPoliticos, partidoDe, type Politico } from "../../lib/politicos";
 
 const doc = docPoliticos;
 const ano = String(new Date().getFullYear() - 1);
@@ -35,6 +35,7 @@ function numero(p: Politico): string {
   const a = p.anos[ano];
   if (p.casa === "governo") return a?.salarioMensal ? `salário: ${moedaCurta(a.salarioMensal)} por mês` : "";
   if (p.casa === "assembleia") return a?.verba ? `verba de ${ano}: ${moedaCurta(a.verba.total)}` : "";
+  if (a?.noCargo && !anoInteiro(ano, a)) return `${diasNoCargo(a)} no cargo em ${ano}`;
   return a?.cota ? `cota de ${ano}: ${moedaCurta(a.cota.total)}` : "";
 }
 function rotuloCargo(p: Politico): string {

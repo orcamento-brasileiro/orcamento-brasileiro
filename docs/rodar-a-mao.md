@@ -396,7 +396,7 @@ Não precisa lembrar destes. Os que abrem um PR em rascunho só pedem para você
 | `publicar.yml` | todo dia, 6h de Brasília, e a cada push na `main` | roda o `dados.sh`, gera e publica o site, envia ao bucket e limpa o cache | nada |
 | `bimestral.yml` | dias 1 e 31, e toda segunda | relatório bimestral (RREO) das prefeituras, no release `dados-siconfi` | nada |
 | `rgf-prefeituras.yml` | toda segunda de março a julho; dia 1 nos outros meses | dívida e gasto com pessoal das prefeituras, no release `dados-siconfi` | nada |
-| `emendas-explorador.yml` | toda terça | explorador de emendas e mapa das emendas (CGU); envia ao bucket e limpa o cache | conferir e mesclar o PR |
+| `emendas-explorador.yml` | toda terça | explorador de emendas, mapa das emendas e quem apoiou as emendas de comissão (CGU); envia ao bucket e limpa o cache | conferir e mesclar o PR |
 | `contratos.yml` | toda segunda de janeiro a abril | contratos do PNCP do último ano fechado; envia os Parquet ao bucket | conferir e mesclar o PR |
 | `defesa.yml` | dia 15 | /defesa: orçamento, relatório do Tesouro, folha dos militares do último mês publicado e Banco Mundial | conferir e mesclar o PR |
 | `supersalarios.yml` | dia 20 | juízes e promotores acima do teto (DadosJusBr) | conferir e mesclar o PR |

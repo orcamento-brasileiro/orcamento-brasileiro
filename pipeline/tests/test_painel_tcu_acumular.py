@@ -18,7 +18,8 @@ from orcamento_pipeline import painel_tcu_emendas as p
 CNPJ_A, CNPJ_B = "11222333000181", "33530702000136"
 
 
-def gravar(pasta: Path, carga: str, transf: list[tuple], contas: list[tuple], pagos: list[tuple], cnpjs: list[str], com_data=True) -> None:
+def gravar(pasta: Path, carga: str, transf: list[tuple], contas: list[tuple], pagos: list[tuple], cnpjs: list[str], com_data=True,
+           forma="Fundo a Fundo", nome="Empresa") -> None:
     """Uma carga: transf = (emenda, conta, data, valor); contas = (conta, receita, despesa); pagos = (conta, ano, cnpj, pago)."""
     pasta.mkdir(parents=True)
     con = duckdb.connect()
@@ -30,15 +31,28 @@ def gravar(pasta: Path, carga: str, transf: list[tuple], contas: list[tuple], pa
         con.execute(f"COPY x TO '{pasta / nome}.parquet' (FORMAT parquet)")
 
     tabela("transferencias", "emenda VARCHAR, forma VARCHAR, conta VARCHAR, siafi VARCHAR, ibge VARCHAR, cnpj_favorecido VARCHAR, ano INTEGER, "
-           "data DATE, valor DOUBLE", [(e, "Fundo a Fundo", c, "0001", "2501104", "", int(d[:4]), d, v) for e, c, d, v in transf])
+           "data DATE, valor DOUBLE", [(e, forma, c, "0001", "2501104", "", int(d[:4]), d, v) for e, c, d, v in transf])
     if not com_data:
         con.execute(f"COPY (SELECT * EXCLUDE (data) FROM x) TO '{pasta}/transferencias.parquet' (FORMAT parquet)")
     tabela(".totais", "conta VARCHAR, receita DOUBLE, despesa DOUBLE", contas)
     tabela(".pagamentos", "conta VARCHAR, ano INTEGER, cnpj VARCHAR, pago DOUBLE", pagos)
-    tabela("cnpjs", "cnpj VARCHAR, nome VARCHAR", [(c, f"Empresa {c[:2]}") for c in cnpjs])
+    tabela("cnpjs", ", ".join(f"{x} VARCHAR" for x in ("cnpj", "nome", "esfera", "natureza", "atividade", "municipio_fornecedor",
+                                                        "uf_fornecedor", "cpf_mascarado")) + ", pessoa BOOLEAN",
+           [(c, f"{nome} {c[:2]}", "Empresarial", "", "", "", "", "", False) for c in cnpjs])
     p.ratear(con, pasta)
     (pasta / "versao.json").write_text(json.dumps({"carga": carga}), encoding="utf-8")
     con.close()
+
+
+class TestLer(unittest.TestCase):
+    def test_a_ultima_linha_de_uma_pagina_nao_conta_duas_vezes(self):
+        paginas = [([["1", 10.0], ["2", 20.0]], ["2"]), ([["2", 20.0], ["2", 5.0], ["3", 30.0]], ["3"]), ([["3", 30.0]], None)]
+        respostas = [{"results": [{"result": {"data": {"dsr": {"DS": [{"linhas": l, "RT": rt}]}}}}]} for l, rt in paginas]
+        q = p.Consulta().coluna(p.C, "BAC Titular", "conta").soma(p.C, "Valor da Despesa", "pago")
+        with mock.patch.object(p.powerbi, "_pedir", side_effect=respostas), \
+             mock.patch.object(p.powerbi, "ler_dsr", side_effect=lambda ds: list(ds["linhas"])):
+            linhas = [(r["conta"], r["pago"]) for pagina in p.ler("k", "h", 1, q, pausa=0) for r in pagina]
+        self.assertEqual(linhas, [("1", 10.0), ("2", 20.0), ("2", 5.0), ("3", 30.0)])
 
 
 class TestAcumular(unittest.TestCase):
@@ -58,7 +72,7 @@ class TestAcumular(unittest.TestCase):
         # Conta 1: a emenda E1 saiu da janela, e a E2 continua. Conta 2: só tinha a E1, e o painel não a traz mais.
         gravar(self.raiz / "velha/fundo", "2026-12-10",
                [("E1", "1", "2021-12-20", 100.0), ("E2", "1", "2022-02-01", 200.0), ("E1", "2", "2021-12-20", 50.0)],
-               [("1", 300.0, 300.0), ("2", 50.0, 50.0)],
+               [("1", 300.0, 300.0), ("2", 50.0, 50.0), ("2", 50.0, 50.0)],   # a conta 2 veio em dobro
                [("1", 2022, CNPJ_A, 150.0), ("1", 2022, "", 10.0), ("1", 2022, "", 10.0), ("2", 2022, CNPJ_B, 50.0)], [CNPJ_A, CNPJ_B, ""], com_data)
         # Na carga nova, o TCU corrigiu o valor da E2: dentro da janela, vale o dela.
         gravar(self.nova / "fundo", "2026-12-31", [("E2", "1", "2022-02-01", 180.0)], [("1", receita_nova, 300.0)],
@@ -98,6 +112,23 @@ class TestAcumular(unittest.TestCase):
         self.cargas(receita_nova=250.0)
         with self.assertRaisesRegex(SystemExit, "encolheu"):
             p.acumular(self.raiz / "velha")
+
+
+class TestJuntar(unittest.TestCase):
+    def test_a_mesma_emenda_por_dois_caminhos_conta_uma_vez(self):
+        # A conta recebeu a E1 metade por convênio e metade por fundo a fundo, e pagou 100 a uma empresa, que tem um nome
+        # em cada cadastro.
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            for pasta, forma, data, nome in (("fundo", "Fundo a Fundo", "2023-01-10", "Antiga"),
+                                             ("pix-voluntaria", "Transf. Voluntária", "2022-01-10", "Nova")):
+                gravar(raiz / "brutos" / pasta, "2026-12-31", [("E1", "1", data, 50.0)], [("1", 100.0, 100.0)],
+                       [("1", 2023, CNPJ_A, 100.0)], [CNPJ_A], forma=forma, nome=nome)
+            with mock.patch.object(p, "PASTA", raiz / "brutos"), mock.patch.object(p, "PUBLICO", raiz / "publico"), \
+                 mock.patch.object(p.c, "RAIZ", raiz):
+                p.juntar()
+            linhas = duckdb.execute(f"SELECT forma, pago_conta, pago_emenda FROM '{raiz}/publico/PB.parquet' ORDER BY 1").fetchall()
+        self.assertEqual(linhas, [("Fundo a Fundo", 100.0, 50.0), ("Transf. Voluntária", 100.0, 50.0)])
 
 
 if __name__ == "__main__":

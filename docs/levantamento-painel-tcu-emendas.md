@@ -302,6 +302,15 @@ esteve nos nossos arquivos.
 Se o extrato das mesmas contas encolher mais de 1% (o TCU pode passar a tirar também os anos antigos do extrato), a
 rotina para sem publicar nada: aí será preciso guardar também o extrato por ano.
 
+### Pagamentos que contavam em dobro (até a carga de 24/12/2026)
+
+- O Power BI começa cada página pela última linha da anterior, e o leitor contava as duas: umas 100 linhas por carga, em
+  lugares diferentes a cada semana. Quando caía numa conta, dobrava tudo o que ela pagou. `ler()` agora tira a repetida.
+- Em 22 contas, a mesma emenda chegou por convênio e por fundo a fundo, e `--juntar` contava os pagamentos duas vezes
+  (R$ 15 mi; Serra Negra do Norte/RN, R$ 5 mi a mais). A forma agora sai da própria pasta.
+
+Os brutos de 10, 17 e 24/12 no bucket ainda têm as repetições; `--acumular` as tira do que traz deles.
+
 Fora da main, nada vai para o bucket: o Parquet fica como artefato. **Ninguém testou se o Power BI aceita
 pedidos dos servidores do GitHub**: conferir na primeira execução manual.
 

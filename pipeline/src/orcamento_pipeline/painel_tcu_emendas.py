@@ -109,10 +109,13 @@ class Consulta:
 
 def ler(k: str, host: str, modelo_id: int, consulta: Consulta, amostra: int | None = None, janela: int = 30000,
         pausa: float = 1.0) -> Iterator[list[dict]]:
-    """As linhas, uma página por vez (RestartTokens), com uma pausa entre os pedidos para não pesar no Power BI."""
+    """As linhas, uma página por vez (RestartTokens), com uma pausa entre os pedidos para não pesar no Power BI.
+
+    Cada página começa pela última linha da anterior: a repetida sai, senão o pagamento conta em dobro. As consultas
+    agrupam por todas as colunas, então duas linhas seguidas nunca são iguais por outro motivo."""
     nomes = [s["Name"] for s in consulta.select]
     n = 0
-    reinicio = None
+    reinicio = ultima = None
     while True:
         d = powerbi._pedir(k, "/public/reports/querydata?synchronous=true",
                            consulta.corpo(modelo_id, min(janela, amostra or janela), reinicio), host=host)
@@ -121,7 +124,11 @@ def ler(k: str, host: str, modelo_id: int, consulta: Consulta, amostra: int | No
         if "error" in res or "DS" not in dsr or "error" in dsr["DS"][0]:
             raise RuntimeError(f"o Power BI recusou a consulta: {json.dumps(res)[:500]}")
         ds = dsr["DS"][0]
-        pagina = [dict(zip(nomes, l, strict=True)) for l in powerbi.ler_dsr(ds)]
+        linhas = powerbi.ler_dsr(ds)
+        if linhas and linhas[0] == ultima:
+            del linhas[0]
+        ultima = linhas[-1] if linhas else ultima
+        pagina = [dict(zip(nomes, l, strict=True)) for l in linhas]
         n += len(pagina)
         yield pagina
         reinicio = ds.get("RT")
@@ -173,13 +180,17 @@ def juntar(parte_minima: float = 0.0) -> None:
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PASTA / '.duckdb'}'")
     casos = " ".join(f"WHEN '{k}' THEN '{v}'" for k, v in UFS.items())
+    # A forma sai da própria pasta: a mesma emenda pode chegar à mesma conta por convênio e por fundo a fundo, e cada
+    # pasta já tem a sua parte do pagamento.
+    pagos = " UNION ALL ".join(
+        f"SELECT f.*, t.forma FROM '{d}/fornecedores.parquet' f JOIN (SELECT emenda, conta, min(forma) AS forma "
+        f"FROM '{d}/transferencias.parquet' GROUP BY ALL) t USING (emenda, conta)" for d in pastas)
     con.execute(f"""
         CREATE TEMP TABLE j AS
-        WITH t AS (SELECT DISTINCT emenda, conta, forma FROM read_parquet({lista('transferencias.parquet')})),
-             k AS (SELECT DISTINCT cnpj, nome, cpf_mascarado, esfera, natureza, atividade, municipio_fornecedor,
+        WITH k AS (SELECT DISTINCT ON (cnpj) cnpj, nome, cpf_mascarado, esfera, natureza, atividade, municipio_fornecedor,
                           uf_fornecedor, pessoa
-                   FROM read_parquet({lista('cnpjs.parquet')}))
-        SELECT coalesce(CASE substr(f.ibge, 1, 2) {casos} END, 'sem-uf') AS uf, f.ibge, f.emenda, t.forma, f.conta, f.cnpj,
+                   FROM read_parquet({lista('cnpjs.parquet')}) ORDER BY cnpj, nome)
+        SELECT coalesce(CASE substr(f.ibge, 1, 2) {casos} END, 'sem-uf') AS uf, f.ibge, f.emenda, f.forma, f.conta, f.cnpj,
                any_value(k.nome) AS nome, coalesce(any_value(k.cpf_mascarado), '') AS cpf_mascarado,
                coalesce(any_value(k.pessoa), false) AS pessoa, any_value(k.esfera) AS esfera, any_value(k.natureza) AS natureza,
                any_value(k.atividade) AS atividade, any_value(k.municipio_fornecedor) AS municipio_fornecedor,
@@ -187,9 +198,9 @@ def juntar(parte_minima: float = 0.0) -> None:
                min(f.ano_pagamento) AS primeiro_ano, max(f.ano_pagamento) AS ultimo_ano,
                round(sum(f.pago_conta), 2) AS pago_conta, any_value(f.parte_emenda) AS parte_emenda,
                any_value(f.parte_emendas_conta) AS parte_emendas_conta, round(sum(f.pago_emenda), 2) AS pago_emenda
-        FROM read_parquet({lista('fornecedores.parquet')}) f JOIN t USING (emenda, conta) LEFT JOIN k USING (cnpj)
-        WHERE t.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
-        GROUP BY f.ibge, f.emenda, t.forma, f.conta, f.cnpj
+        FROM ({pagos}) f LEFT JOIN k USING (cnpj)
+        WHERE f.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
+        GROUP BY f.ibge, f.emenda, f.forma, f.conta, f.cnpj
     """)
     total = 0
     for (uf,) in con.execute("SELECT DISTINCT uf FROM j ORDER BY 1").fetchall():
@@ -257,13 +268,16 @@ def acumular(anterior: Path) -> None:
         # As cargas até 24/12/2026 só têm o ano do repasse: contam pelo último dia dele.
         colunas = {x for x, *_ in con.execute(f"DESCRIBE SELECT * FROM '{velha}/transferencias.parquet'").fetchall()}
         data = "data" if "data" in colunas else "make_date(ano, 12, 31)"
-        # Um pagamento se repete em cada emenda da conta: vale uma vez, por uma delas.
-        pagos = lambda p: (f"SELECT conta, ano_pagamento AS ano, cnpj, pago_conta AS pago FROM '{p}/fornecedores.parquet' "  # noqa: E731
-                           f"SEMI JOIN (SELECT conta, min(emenda) AS emenda FROM '{p}/fornecedores.parquet' GROUP BY 1) USING (conta, emenda)")
+        # Um pagamento se repete em cada emenda da conta: vale uma vez, por uma delas. Nas cargas até 24/12/2026, algumas
+        # linhas vieram em dobro (ver ler()): repasse, conta ou pagamento igual a outro sai. Os sem CNPJ ficam todos,
+        # porque dois de valor igual podem ser de pessoas diferentes.
+        pagos = lambda p: (f"SELECT DISTINCT ON (conta, ano, cnpj, pago, CASE cnpj WHEN '' THEN n END) conta, ano, cnpj, pago FROM ("  # noqa: E731
+                           f"SELECT conta, ano_pagamento AS ano, cnpj, pago_conta AS pago, row_number() OVER () AS n FROM '{p}/fornecedores.parquet' "
+                           f"SEMI JOIN (SELECT conta, min(emenda) AS emenda FROM '{p}/fornecedores.parquet' GROUP BY 1) USING (conta, emenda))")
         con.execute(f"""
-            CREATE OR REPLACE TEMP TABLE sairam AS SELECT * REPLACE (CAST({data} AS DATE) AS data)
+            CREATE OR REPLACE TEMP TABLE sairam AS SELECT DISTINCT * REPLACE (CAST({data} AS DATE) AS data)
                 FROM (SELECT *{'' if 'data' in colunas else ', NULL AS data'} FROM '{velha}/transferencias.parquet') WHERE {data} < DATE '{inicio}';
-            CREATE OR REPLACE TEMP TABLE so_velhas AS SELECT conta, receita, despesa FROM '{velha}/contas.parquet'
+            CREATE OR REPLACE TEMP TABLE so_velhas AS SELECT DISTINCT conta, receita, despesa FROM '{velha}/contas.parquet'
                 WHERE conta IN (SELECT conta FROM sairam) AND conta NOT IN (SELECT conta FROM '{d}/contas.parquet');
         """)
         [(antes, agora)] = con.execute(f"""SELECT coalesce(sum(a.receita), 0), coalesce(sum(b.receita), 0)
@@ -272,7 +286,7 @@ def acumular(anterior: Path) -> None:
             raise SystemExit(f"--acumular: o extrato das mesmas contas encolheu de R$ {antes / 1e9:.1f} bi para R$ {agora / 1e9:.1f} bi "
                              "em " + d.name + ". O TCU pode ter tirado um ano dele também: conferir antes de publicar.")
         con.execute(f"""
-            COPY (SELECT conta, receita, despesa FROM '{d}/contas.parquet' UNION ALL SELECT * FROM so_velhas)
+            COPY (SELECT DISTINCT conta, receita, despesa FROM '{d}/contas.parquet' UNION ALL SELECT * FROM so_velhas)
                 TO '{d}/.totais.parquet' (FORMAT parquet, COMPRESSION zstd);
             COPY ({pagos(d)} UNION ALL SELECT * FROM ({pagos(velha)}) WHERE conta IN (SELECT conta FROM so_velhas))
                 TO '{d}/.pagamentos.parquet' (FORMAT parquet, COMPRESSION zstd);

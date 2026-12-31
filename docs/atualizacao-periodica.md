@@ -61,6 +61,7 @@ download).
 | `politicos` | Câmara, Senado, seis Assembleias, emendas | mensal | `politicos.yml` (dia 5, PR) — **misto**: a parte do TSE é à mão |
 | `duas-esferas` | emendas federais (explorador) | mensal | `politicos.yml`, junto com `politicos` — a lista de quem mudou de esfera (`FOI_ESTADUAL` e `FOI_FEDERAL`) é à mão |
 | `painel-tcu-emendas` (em construção) | Painel de Transferências e Emendas do TCU (Power BI) | ~mensal | outra sessão, ramo `claude/funny-volhard-bc9107`: Actions toda quinta, bruto no B2 numa pasta por atualização, tratado em `explorador/` |
+| `emendas-apoio` | CGU, apoiamento de emendas parlamentares (quem apoiou cada emenda de comissão) | toda semana | `emendas-explorador.yml` (terça, no mesmo PR do explorador; só a cópia de referência, nada no B2) |
 | `emendas-pix-notas` | Transferegov, relatórios das emendas Pix (API pública) | todo dia | `emendas-pix-notas.yml` (dia 5; bruto, Parquet e uma ficha por cidade no B2, PR) |
 
 `boletim.yml` (dia 27) manda o e-mail de quem segue uma cidade; não gera dado.

@@ -30,12 +30,29 @@ uv run --no-project --with openpyxl python -I mensal.py seriehistoricajul26.xlsx
 
 Lean 4.37, sem Mathlib. Nenhum `sorry`.
 
-A seção abaixo é o registro de tudo o que foi escrito até 16/12/2026, na ordem em que saiu. Os
-links das regras apontam para o pacote público.
+A seção abaixo é o registro de tudo o que foi escrito até 16/12/2026, na ordem em que saiu, com as
+correções de 31/12/2026 marcadas no lugar. Os links das regras apontam para o pacote público. Lei
+publicada depois disso entra direto no pacote.
+
+**Correções de 31/12/2026**
+
+- **Previdência dos servidores.** Dizíamos que vários estados com déficit cobravam menos que a União
+  nos salários altos, contra a EC 103. Comparávamos salário a salário, e **o órgão diz** outra coisa
+  (Portaria MTP 1.467/2022, art. 11): alíquota única de 14% basta, e tabela de faixas se confere pela
+  soma de todos os servidores. As contas não mudaram; a conclusão, sim.
+- **Mato Grosso do Sul e Ceará** têm leis novas de herança e doação (seções 52 e 43), e **o STF
+  decidiu** sobre o fundo de pobreza no telefone e na energia (seções 39 e 54).
+- **Constituição:** os arts. 157, 158, 159 e 212-A foram conferidos no texto do Planalto. Os
+  percentuais da seção 1 batem.
+
+A procura de problemas nas leis continua em outro repositório,
+[pontos-a-conferir-nas-leis](https://github.com/orcamento-brasileiro/pontos-a-conferir-nas-leis), com
+mais regras e uma lista que se atualiza. O caçador daqui fica porque dois estudos usam as funções
+dele. Ele não vê degrau menor que 0,1% do valor; o de lá vê.
 
 ## O que já saiu
 
-### 1. A conta da Constituição fecha ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Reparticao.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Reparticao.lean))
+### 1. A conta da Constituição fecha ([Reparticao.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Reparticao.lean))
 
 - `alineas_somam_metade`: as seis alíneas do art. 159, I (FPE 21,5%, FPM 22,5%, fundos
   regionais 3% e as três parcelas extras de 1%) somam exatamente os 50% do caput.
@@ -78,7 +95,7 @@ cálculo por decêndio, que o Tesouro publica à parte.
 **As três vozes:** a lei diz 50% do IR e do IPI. O Tesouro diz R$ 454,7 bi. Os dados mostram uma
 diferença de 0,7% no ano, compatível com o atraso do repasse, mas ainda não explicada mês a mês.
 
-### 4. Camada 5: mínimos de saúde e educação e limite de pessoal ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Minimos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Minimos.lean), [conferir_cidades.py](conferir_cidades.py))
+### 4. Camada 5: mínimos de saúde e educação e limite de pessoal ([Minimos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Minimos.lean), [conferir_cidades.py](conferir_cidades.py))
 
 Regras lidas no Planalto em 15/12/2026: LC 141/2012, art. 7º (saúde), Constituição, art. 212
 (educação), e LRF, arts. 19 a 23 e 59 (pessoal).
@@ -164,7 +181,7 @@ da PEC), cerca de 95 além das 83 já abaixo e R$ 31 mi (a nota enviada ao relat
 extras); 171 ficam mais perto da base com as extras, ou seja, contam as extras por conta própria. A
 tabela acima é da versão parcial.
 
-### 5. Limite de pessoal: a conta declarada e as leituras da lei ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Pessoal.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Pessoal.lean), [conferir_pessoal.py](conferir_pessoal.py), [baixar_rgf.py](baixar_rgf.py))
+### 5. Limite de pessoal: a conta declarada e as leituras da lei ([Pessoal.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Pessoal.lean), [conferir_pessoal.py](conferir_pessoal.py), [baixar_rgf.py](baixar_rgf.py))
 
 Por que olhar leituras: o número de pessoal que a prefeitura declara depende do que ela desconta,
 e cada tribunal de contas aceitou descontos diferentes. Textos lidos: LRF, arts. 18 a 23, e LC
@@ -233,7 +250,7 @@ Resultados (download completo em 15/12: RGF 2025 de 1.856 prefeituras com pessoa
 primeiras prefeituras, todas acima de 54%, a conta do relatório fecha (despesa bruta menos
 deduções mais restos a pagar dá a despesa total declarada).
 
-### 6. Quem pode receber o quê, mesmo estando irregular ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Repasses.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Repasses.lean), [tabela_repasses.lean](tabela_repasses.lean))
+### 6. Quem pode receber o quê, mesmo estando irregular ([Repasses.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Repasses.lean), [tabela_repasses.lean](tabela_repasses.lean))
 
 A regra estava espalhada em oito textos: a LRF (arts. 23, 25 e 65), a LC 178, a Constituição
 (art. 166, § 16), o ADCT (art. 116, § 7º, da EC 136/2025), a lei eleitoral (art. 73, VI, "a"), a
@@ -298,7 +315,7 @@ PGFN, no Tesouro nem na Previdência. A exclusão deve aparecer no CAUC como pen
 municípios têm uma das duas hoje, mas a pendência pode ter outras causas. Caminho para a lista:
 pedido de LAI à Receita/PGFN (municípios excluídos do parcelamento da EC 136/2025, com data).
 
-### 7. As Câmaras de Vereadores ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Camara.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Camara.lean), [tabela_camara.lean](tabela_camara.lean), [camaras.py](camaras.py))
+### 7. As Câmaras de Vereadores ([Camara.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Camara.lean), [tabela_camara.lean](tabela_camara.lean), [camaras.py](camaras.py))
 
 Quatro regras da Constituição, quase todas por faixa de população: o número máximo de vereadores
 (art. 29, IV, 24 faixas), o salário máximo do vereador (art. 29, VI, de 20% a 75% do deputado
@@ -315,7 +332,7 @@ estadual), o total dos salários (art. 29, VII, 5% da receita) e o gasto da Câm
   porque a alínea "o" diz "de 1.350.000" em vez de "mais de 1.350.000".
 
 Nenhuma cidade tem hoje essas populações exatas, então não muda nada na prática; é o tipo de erro
-de redação que só uma conferência sistemática acha. O art. 29, VI não tem furo: o Lean prova que
+de redação que só uma conferência sistemática acha. O art. 29, VI não tem falha: o Lean prova que
 toda população cai em exatamente uma faixa. Também está provado que o teto do vereador só sobe
 com a população e que o limite da Câmara só desce, e que os dois limites dos salários (cada
 vereador e o total de 5%) são independentes: há cidade onde só um deles aperta.
@@ -331,30 +348,22 @@ o salário-base da Câmara é a mediana entre os vereadores.
 | Base acima, mas cabe na faixa de cima, com a população a menos de 10% da fronteira | 47 |
 | Só o presidente ou a mesa acima (verba de representação; a conferir se a lei local permite) | 451 |
 
-Os cinco casos conferidos à mão em 14/12 (Santo Antônio de Goiás, Monte Alegre de Sergipe,
-Aragarças, Campos Belos e N. Sra. do Socorro) aparecem todos no primeiro grupo. Mais casos em Goiás
-(80), Minas (27), Mato Grosso (24) e Pernambuco (24). Lista em
-`vereadores-acima-teto-2026.csv` (gerada por `camaras.py`, fora do git).
+**Os 246 são candidatos, não achados, e por isso esta pasta não cita nenhuma Câmara.** Em 15/12
+conferimos nos portais as 20 com a maior diferença: 3 pagam acima do teto, 13 estão dentro, uma
+depende da população usada e 3 ficaram sem conferência. Na maioria, o "bruto" soma salário com
+auxílios, verba indenizatória ou diárias.
 
 **Antes de citar qualquer Câmara:** abrir o portal e ver se o bruto é só subsídio (há folhas que
-somam atrasados, como Indianópolis/MG, uma pessoa com R$ 80.200 de mediana), se o estado paga ao
-deputado menos que o máximo (aí o teto é menor e o excesso é maior) e se a população da época em
-que o salário foi fixado (2024) era outra (Buíque/PE paga 40%, que vale acima de 50.000; a
-estimativa usada dá 49.786).
-
-**Conferência das 20 do topo nos portais (15/12, notas locais, fora do git):**
-só 3 confirmadas acima do teto (Alto Taquari/MT, Campo Novo do Parecis/MT e Santo Antônio de
-Goiás/GO, esta com excesso menor do que o estimado), 13 dentro, Poções/BA depende da população
-usada e 3 sem conferência. Na maioria, o "bruto" soma salário com auxílios, verba indenizatória
-ou diárias. O método precisa de duas correções antes de qualquer número sair: comparar só o
-subsídio onde o portal separa as verbas, e atualizar a população de `municipios.json` (a de 2024
-muda a faixa em 5 das 20). Até lá, os 246 são candidatos, não achados.
+somam atrasados), se o estado paga ao deputado menos que o máximo (aí o teto é menor e o excesso é
+maior) e se a população da época em que o salário foi fixado (2024) era outra. O método precisa de
+duas correções antes de qualquer número sair: comparar só o subsídio onde o portal separa as verbas,
+e usar a população de 2024, que muda a faixa em 5 das 20.
 
 O número de vereadores pagos num mês passa do máximo do art. 29, IV em 661 Câmaras, mas isso
-mistura suplente e titular no mesmo mês e, em algumas folhas, servidores marcados como vereador
-(Farroupilha/RS, 36 num mês para 15 vagas). Não serve como achado sem limpar a classificação.
+mistura suplente e titular no mesmo mês e, em algumas folhas, servidores marcados como vereador.
+Não serve como achado sem limpar a classificação.
 
-### 8. O imposto de renda das pessoas em 2026 ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/ImpostoRenda.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/ImpostoRenda.lean))
+### 8. O imposto de renda das pessoas em 2026 ([ImpostoRenda.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/ImpostoRenda.lean))
 
 Textos lidos no Planalto em 15/12: a tabela mensal da Lei 11.482 (redação da Lei 15.191/2025) e a
 redução e a tributação mínima da Lei 15.270/2025 (arts. 3º-A, 11-A e 16-A da Lei 9.250).
@@ -384,7 +393,7 @@ efeito prático; servem para mostrar que o Lean confere cada constante.
 Falta: a tabela anual completa (não lida no texto oficial ainda), o 13º, e quanto a isenção tira
 do FPM e do FPE (a ponte com a camada 1).
 
-### 9. A reforma tributária: IBS e CBS ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Reforma.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Reforma.lean))
+### 9. A reforma tributária: IBS e CBS ([Reforma.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Reforma.lean))
 
 Textos lidos na Constituição: art. 156-A (crédito amplo e cobrança "por fora"), art. 146, § 3º
 (o crédito de quem compra do Simples) e ADCT arts. 125 a 131 (transição e divisão até 2077).
@@ -432,7 +441,7 @@ Textos lidos na Constituição: art. 156-A (crédito amplo e cobrança "por fora
 Falta: a lista do que tem cada redução (os anexos da LC 214), o Imposto Seletivo e o efeito da
 troca na receita de cada cidade (a ponte com a camada 1 e com a página /impostos/reforma).
 
-### 10. O Simples Nacional ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Simples.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Simples.lean))
+### 10. O Simples Nacional ([Simples.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Simples.lean))
 
 Texto lido no Planalto em 15/12: LC 123/2006 na redação da LC 155/2016 (em vigor desde 2018),
 art. 18 (§§ 1º-A, 1º-B, 5º-J, 24), arts. 19 e 20 e os Anexos I a V. O imposto do ano é
@@ -461,7 +470,7 @@ art. 18 (§§ 1º-A, 1º-B, 5º-J, 24), arts. 19 e 20 e os Anexos I a V. O impos
 Falta: a saída do Simples em R$ 4,8 milhões (comparar com o lucro presumido, camada 11), o MEI e
 o que muda no Simples com a reforma (IBS e CBS por dentro ou por fora, art. 146, § 2º).
 
-### 11. IRPJ e CSLL: lucro presumido, lucro real e a saída do Simples ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/LucroEmpresas.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/LucroEmpresas.lean))
+### 11. IRPJ e CSLL: lucro presumido, lucro real e a saída do Simples ([LucroEmpresas.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/LucroEmpresas.lean))
 
 Textos lidos no Planalto em 15/12: Lei 9.249/1995 (arts. 3º, 15 e 20), Lei 7.689/1988 (art. 3º,
 CSLL de 9%), Lei 9.715/1998 (PIS 0,65%), Lei 9.718/1998 (Cofins 3%), Lei 8.212/1991 (art. 22, I,
@@ -498,7 +507,7 @@ fora (mais ainda com RAT e terceiros), porque fora do Simples a folha paga 20% d
 Falta: o lucro real com PIS e Cofins não cumulativos (9,25% com créditos), os juros sobre capital
 próprio e a tributação dos dividendos da Lei 15.270 (camada 8), que muda a conta para o sócio.
 
-### 12. ICMS: entre estados, DIFAL, guerra fiscal e substituição tributária ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Icms.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Icms.lean))
+### 12. ICMS: entre estados, DIFAL, guerra fiscal e substituição tributária ([Icms.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Icms.lean))
 
 Textos lidos em 15/12: Resolução do Senado 22/1989 (12% entre estados; 7% do Sul e Sudeste para
 Norte, Nordeste, Centro-Oeste e Espírito Santo), Lei Kandir (LC 87/1996) arts. 8º, 10 e 13, na
@@ -530,7 +539,7 @@ redação da LC 190/2022. O "por dentro" × "por fora" já está na seção 9.
 Falta: a alíquota de 4% dos importados (Resolução do Senado 13/2012), o convênio do DIFAL e o fim
 de tudo isso com o IBS (2029–2033, seção 9).
 
-### 13. Dividendos: a empresa e o sócio juntos ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Dividendos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Dividendos.lean))
+### 13. Dividendos: a empresa e o sócio juntos ([Dividendos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Dividendos.lean))
 
 Texto: Lei 15.270/2025 (arts. 6º-A, 16-A e 16-B incluídos na Lei 9.250), lido em 15/12. Dividendos
 de lucros até 2025 aprovados até 31/12/2025 ficam de fora.
@@ -561,7 +570,7 @@ de lucros até 2025 aprovados até 31/12/2025 ficam de fora.
 Falta: o cálculo do lucro contábil simplificado para quem não é do lucro real (art. 16-B, § 6º) e
 o caso do sócio com salário alto (o IR do salário já desconta do mínimo).
 
-### 14. A reforma na receita de cada cidade: a cota do imposto estadual ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/CidadesReforma.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/CidadesReforma.lean), [cidades_reforma.py](cidades_reforma.py))
+### 14. A reforma na receita de cada cidade: a cota do imposto estadual ([CidadesReforma.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/CidadesReforma.lean), [cidades_reforma.py](cidades_reforma.py))
 
 Texto: CF art. 158, IV e §§ 1º e 2º, e ADCT arts. 128 e 131 (redação da EC 132/2023).
 
@@ -636,7 +645,7 @@ verdade fica entre os dois. Bolo nacional: o ISS de 2024, R$ 139,2 bilhões.
 diferente da de referência, e a renda do IR deixa de fora quem não declara. O cálculo de quanto
 vai para quem perde mais (ADCT art. 132, 5%) e o fundo de compensação ficam fora.
 
-### 15. O Imposto Seletivo ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Seletivo.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Seletivo.lean), [notas-seletivo.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-seletivo.md))
+### 15. O Imposto Seletivo ([Seletivo.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Seletivo.lean), [notas-seletivo.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-seletivo.md))
 
 O "imposto do pecado": a União cobra a mais sobre o que faz mal à saúde ou ao meio ambiente.
 Começa em 2027, no lugar do IPI (o IPI vai a zero, menos nos produtos da Zona Franca de Manaus).
@@ -786,7 +795,7 @@ vai até 12/02/2027, e o regime de urgência começa em 19/12/2026.
   de ajuste de 1,17 e 1,45, MP art. 8º), os outros ajustes dos carros e o IPI que continua na Zona
   Franca.
 
-### 16. Impostos sobre o patrimônio: ITR, ITCMD e IPVA ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Patrimonio.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Patrimonio.lean))
+### 16. Impostos sobre o patrimônio: ITR, ITCMD e IPVA ([Patrimonio.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Patrimonio.lean))
 
 Textos: CF arts. 153, VI e § 4º; 155, I e III e §§ 1º e 6º; 158, II e III. Lei 9.393/1996 (ITR) e
 seu Anexo. Resolução do Senado 9/1992 (ITCMD até 8%). LC 227/2026, Livro II (ITCMD). Leis de
@@ -827,7 +836,7 @@ sobre o valor inteiro da terra nua.
   locadora**. Provado: o mesmo carro de R$ 100 mil paga R$ 4 mil de uma pessoa e R$ 1 mil de uma
   locadora; um carro de R$ 20 mil paga R$ 800 com 19 anos e nada com 20.
 
-### 17. Royalties do petróleo e da mineração ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Royalties.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Royalties.lean))
+### 17. Royalties do petróleo e da mineração ([Royalties.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Royalties.lean))
 
 Textos: Lei 9.478/1997, arts. 47 a 50; Lei 7.990/1989, art. 7º; Lei 12.734/2012 (arts. 49-A a
 49-C e 50-A a 50-E da Lei 9.478); Lei 8.001/1990, art. 2º e Anexo (CFEM, redação da Lei
@@ -849,7 +858,7 @@ Textos: Lei 9.478/1997, arts. 47 a 50; Lei 7.990/1989, art. 7º; Lei 12.734/2012
   cidade da mina, 15% para o estado, 15% para cidades afetadas (ferrovia, porto). R$ 1 bilhão de
   minério de ferro dá R$ 35 milhões de CFEM, R$ 21 milhões para a cidade.
 
-### 18. Imposto de renda sobre aplicações, ações e venda de bens ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Investimentos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Investimentos.lean))
+### 18. Imposto de renda sobre aplicações, ações e venda de bens ([Investimentos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Investimentos.lean))
 
 Textos: Lei 11.033/2004, arts. 1º a 3º; Lei 8.981/1995, art. 21 (redação da Lei 13.259/2016);
 Lei 9.250/1995, arts. 22 e 23. A MP 1.303/2025, que unificava as alíquotas das aplicações,
@@ -865,7 +874,7 @@ perdeu a validade sem virar lei (o Planalto marca "vigência encerrada"): vale a
 - **Isenções com degrau:** o único imóvel vendido por até R$ 440 mil não paga; por R$ 440.001,
   com R$ 200 mil de ganho, paga R$ 30 mil.
 
-### 19. Cide-combustíveis ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Cide.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Cide.lean))
+### 19. Cide-combustíveis ([Cide.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Cide.lean))
 
 Textos: CF arts. 177, § 4º, e 159, III e § 4º; Lei 10.336/2001, arts. 5º e 9º; Decreto 5.060/2004
 com os Decretos 8.395/2015, 9.391/2018 e 13.134, 13.159 e 13.200 de 2026.
@@ -878,9 +887,9 @@ com os Decretos 8.395/2015, 9.391/2018 e 13.134, 13.159 e 13.200 de 2026.
   de 50 litros, fora do período a zero); de cada R$ 100, R$ 29 vão aos estados, e deles R$ 7,25
   às cidades.
 
-### 20. INSS sobre o trabalho ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Inss.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Inss.lean); detalhes em [notas-inss.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-inss.md))
+### 20. INSS sobre o trabalho ([Inss.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Inss.lean); detalhes em [notas-inss.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-inss.md))
 
-Feito em sessão paralela, com Lei 8.212, EC 103, Leis 10.666 e 14.973, LC 123 e LC 238/2026, e a
+Feito com Lei 8.212, EC 103, Leis 10.666 e 14.973, LC 123 e LC 238/2026, e a
 portaria de 2026 (faixas e teto). 25 teoremas.
 
 - A tabela do empregado não tem degrau: R$ 100 a mais de salário custam no máximo R$ 14 de INSS.
@@ -893,9 +902,9 @@ portaria de 2026 (faixas e teto). 25 teoremas.
 - A volta gradual da contribuição sobre a folha (Lei 14.973) nem sempre compensa: no exemplo, a
   empresa paga mais em 2027 no regime misto do que pagando só sobre a folha.
 
-### 21. PIS/Cofins e IPI ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/PisCofins.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/PisCofins.lean), [https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Ipi.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Ipi.lean); detalhes em [notas-piscofins-ipi.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-piscofins-ipi.md))
+### 21. PIS/Cofins e IPI ([PisCofins.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/PisCofins.lean), [Ipi.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Ipi.lean); detalhes em [notas-piscofins-ipi.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-piscofins-ipi.md))
 
-Feito em sessão paralela, com Leis 9.715, 9.718, 10.637, 10.833, 10.147, 4.502, o RIPI e a
+Feito com Leis 9.715, 9.718, 10.637, 10.833, 10.147, 4.502, o RIPI e a
 LC 214. 41 teoremas.
 
 - O presumido (3,65% de tudo) e o real (9,25% com desconto do que comprou) empatam quando a
@@ -909,9 +918,9 @@ LC 214. 41 teoremas.
 - **Nossa leitura:** em 2027 só sobra IPI em produto que a Zona Franca também faz (com alíquota
   de 6,5% ou mais), pago pela fábrica de fora: uma cerca que protege a Zona Franca.
 
-### 22. Imposto de importação e IOF ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Importacao.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Importacao.lean), [https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Iof.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Iof.lean); detalhes em [notas-importacao-iof.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-importacao-iof.md))
+### 22. Imposto de importação e IOF ([Importacao.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Importacao.lean), [Iof.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Iof.lean); detalhes em [notas-importacao-iof.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-importacao-iof.md))
 
-Feito em sessão paralela, com o Regulamento Aduaneiro, a Lei 10.865, a Lei 15.502/2026, a
+Feito com o Regulamento Aduaneiro, a Lei 10.865, a Lei 15.502/2026, a
 portaria das remessas e o Decreto 6.306 do IOF. 37 teoremas.
 
 - Compras pela internet: desde 12/05/2026 (Lei 15.502), zero de imposto de importação até
@@ -924,7 +933,7 @@ portaria das remessas e o Decreto 6.306 do IOF. 37 teoremas.
 - Gasto no exterior: 3,5% em qualquer meio de pagamento.
 - O governo muda os dois por decreto ou portaria, valendo no mesmo dia.
 
-### 23. A declaração anual do imposto de renda ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/DeclaracaoAnual.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/DeclaracaoAnual.lean))
+### 23. A declaração anual do imposto de renda ([DeclaracaoAnual.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/DeclaracaoAnual.lean))
 
 Textos: Lei 11.482/2007, art. 1º, parágrafo único (tabela anual = soma das mensais); Lei 9.250/1995,
 arts. 8º, 10, 11-A e 12 (redação da Lei 15.270/2025: simplificado até R$ 17.640 e a redução anual
@@ -946,9 +955,9 @@ declarado em 2027.
   de base em R$ 55.976,16 baixa o imposto em R$ 0,07. Provado que a queda nunca passa de R$ 0,072:
   sem efeito prático, mas a tabela não é exatamente crescente.
 
-### 24. ISS, IPTU, ITBI e taxas das prefeituras ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Municipais.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Municipais.lean); detalhes em [notas-municipais.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-municipais.md))
+### 24. ISS, IPTU, ITBI e taxas das prefeituras ([Municipais.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Municipais.lean); detalhes em [notas-municipais.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-municipais.md))
 
-Feito em sessão paralela, com a CF, a LC 116/2003, o DL 406/1968, o ADCT 88, o Estatuto da Cidade,
+Feito com a CF, a LC 116/2003, o DL 406/1968, o ADCT 88, o Estatuto da Cidade,
 a LC 227/2026 (ITBI) e a lei do IPTU de São Paulo (Lei 15.889/2013). 37 teoremas.
 
 - **ISS:** o mínimo de 2% conta pela carga (2% sobre 60% do preço fura o mínimo); se a cidade
@@ -966,7 +975,7 @@ a LC 227/2026 (ITBI) e a lei do IPTU de São Paulo (Lei 15.889/2013). 37 teorema
 - **Taxas:** iluminação só por COSIP; câmeras de praça pela COSIP só depois da EC 132; taxa de
   lixo pela área construída é válida.
 
-### 25. O pré-sal (partilha) e o Sistema S com o salário-educação ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Royalties.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Royalties.lean), [https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/SistemaS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/SistemaS.lean))
+### 25. O pré-sal (partilha) e o Sistema S com o salário-educação ([Royalties.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Royalties.lean), [SistemaS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/SistemaS.lean))
 
 **Pré-sal.** Lei 12.351/2010, arts. 42, 42-B e 44 (redação da Lei 12.734/2012). Na partilha, os
 royalties são de 15% (contra 10% na concessão) e não há participação especial; a União fica ainda
@@ -998,7 +1007,7 @@ Leis 8.029 (Sebrae), 8.036 (art. 30), 9.424 e 9.766 (salário-educação), o DL 
   pelos alunos. Provado: o estado ganha com a decisão exatamente quando tem mais parte dos alunos
   que da arrecadação.
 
-### 26. Sest/Senat e os tributos federais pequenos ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/SistemaS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/SistemaS.lean), [https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/TaxasFederais.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/TaxasFederais.lean))
+### 26. Sest/Senat e os tributos federais pequenos ([SistemaS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/SistemaS.lean), [TaxasFederais.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/TaxasFederais.lean))
 
 **Sest e Senat** (Lei 8.706/1993 e Decreto 1.007/1993). As empresas de transporte pagam o mesmo que
 pagariam a Sesi e Senai (1,5% e 1%), mas o dinheiro vai para o Sest e o Senat; o caminhoneiro
@@ -1030,7 +1039,7 @@ estendeu a regra a locadoras de veículos e distribuidoras de petróleo.
 
 Ficaram de fora: taxas de fiscalização da Anatel, CVM e outras (R$ 6,3 bi somadas) e as loterias.
 
-### 27. Taxas de fiscalização e loterias ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Fiscalizacao.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Fiscalizacao.lean), [https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Loterias.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Loterias.lean))
+### 27. Taxas de fiscalização e loterias ([Fiscalizacao.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Fiscalizacao.lean), [Loterias.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Loterias.lean))
 
 **Taxas de fiscalização** (R$ 6,3 bi em 2025). Lidas as leis da CVM (7.940/1989, com a Lei
 14.317/2022), Aneel (9.427, art. 12), ANS (9.961, art. 20), Cade (12.529, art. 23) e Anatel
@@ -1073,7 +1082,7 @@ em 2025).
 - Na raspadinha (Lotex) voltam R$ 65; na Loteria Federal, R$ 60.
 - As bets estão proibidas desde a MP 1.394 (25/09/2026), ainda não votada.
 
-### 28. Os anexos da LC 214: o que paga menos IBS e CBS ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/AnexosLc214.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/AnexosLc214.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-anexos-lc214.md))
+### 28. Os anexos da LC 214: o que paga menos IBS e CBS ([AnexosLc214.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/AnexosLc214.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-anexos-lc214.md))
 
 A reforma tem uma alíquota só, mas a LC 214 lista o que paga menos: zero, 60% a menos ou 30% a
 menos. Lemos os Anexos I a XVII inteiros no Planalto (15/12/2026, já com a LC 227) e contamos os
@@ -1108,7 +1117,7 @@ teoremas, sem `sorry`.
 60% do *in natura* (art. 137); o filé e o bacalhau salgado pagam tudo. O regulamento (Decreto
 12.955, Resolução CGIBS 6/2026) não foi lido.
 
-### 29. Previdência dos servidores: a contribuição ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Rpps.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Rpps.lean))
+### 29. Previdência dos servidores: a contribuição ([Rpps.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Rpps.lean))
 
 Lidos em 15/12/2026: Constituição (art. 40, § 18; art. 149, §§ 1º a 1º-C), EC 103/2019 (arts. 9º e
 11), Lei 10.887/2004 (arts. 4º e 8º), Lei 9.717/1998 (art. 2º) e Portaria Interministerial MPS/MF
@@ -1124,6 +1133,10 @@ módulo só tem o piso que a EC 103 põe para eles. 14 teoremas, sem `sorry`.
 - A União paga o dobro do servidor. Estados e cidades pagam entre uma e duas vezes; com déficit, não
   podem cobrar do servidor menos que a União.
 
+**O órgão diz** (Portaria MTP 1.467/2022, art. 11): essas contas são da soma de todos, não de cada
+salário. Com déficit, alíquota única de 14% basta, e uma tabela de faixas tem de arrecadar pelo menos
+o que 14% arrecadariam. A alíquota suplementar não entra no limite do dobro.
+
 **Provado:**
 - Até R$ 8.475,55, servidor e empregado de empresa pagam igual, centavo por centavo; o servidor novo
   paga sempre o mesmo que um empregado.
@@ -1138,10 +1151,10 @@ alíquota do aposentado. Lemos como tabela faixa por faixa. A outra leitura (a a
 faixa sobre todo o excedente) cobraria mais e teria degrau: R$ 0,01 a mais de aposentadoria em
 R$ 14.514,30 custaria R$ 120,78. Não conferimos qual o governo usa na folha.
 
-**Falta:** as leis dos 26 estados, do DF e das cidades com regime próprio; a contribuição
-extraordinária (nenhuma lei achada); quanto cada ente arrecada.
+**Falta:** as leis das cidades com regime próprio (as dos estados e do DF estão nas seções 34 a 60);
+a contribuição extraordinária (nenhuma lei achada); quanto cada ente arrecada.
 
-### 30. Regimes específicos: combustíveis, planos de saúde e loterias ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesCombustiveisSaude.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesCombustiveisSaude.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-combustiveis-saude.md))
+### 30. Regimes específicos: combustíveis, planos de saúde e loterias ([RegimesCombustiveisSaude.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesCombustiveisSaude.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-combustiveis-saude.md))
 
 Lidos em 15/12/2026: LC 214/2025 compilada (com as LC 227 e 235/2026), arts. 172 a 180
 (combustíveis), 234 a 243 (planos de saúde), 244 a 250 (loterias e apostas) e 300 a 307, e os
@@ -1179,7 +1192,7 @@ correção. As bets estão na lei, mas a MP 1.394 as proibiu.
 biometano e GNV; a mistura obrigatória de etanol; sinistralidade real (ANS); quem absorve o
 imposto das loterias da Caixa.
 
-### 31. Regimes específicos: serviços financeiros ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesFinanceiros.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesFinanceiros.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-financeiros.md))
+### 31. Regimes específicos: serviços financeiros ([RegimesFinanceiros.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesFinanceiros.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-financeiros.md))
 
 Lidos em 15/12/2026, no compilado do Planalto com a LC 227/2026 (o texto riscado foi conferido e
 ficou de fora): LC 214, arts. 181 a 233 e 300 a 307; EC 132, arts. 10 e 22; ADCT, arts. 88 e 128 a
@@ -1222,7 +1235,7 @@ ficou de fora): LC 214, arts. 181 a 233 e 300 a 307; EC 132, arts. 10 e 22; ADCT
 da importação, prazos e retenção dos arranjos); a alíquota de referência da CBS de 2027; quais
 serviços financeiros pagam ISS hoje; o PIS dos bancos.
 
-### 32. Regimes específicos: imóveis ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesImoveis.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesImoveis.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-imoveis.md))
+### 32. Regimes específicos: imóveis ([RegimesImoveis.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesImoveis.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-imoveis.md))
 
 Lidos em 15/12/2026 na LC 214/2025 compilada (com a LC 227/2026; texto riscado conferido): arts.
 251 a 270 (bens imóveis), 300 a 307 (disposições comuns) e 485 a 490 (transição), mais as remissões
@@ -1256,7 +1269,7 @@ art. 252, § 7º, aponta para um parágrafo que a LC 227 revogou.
 **Falta:** o regulamento (Decreto 12.955/2026), os valores corrigidos pelo IPCA, as alíquotas de
 2027 a 2032, corretagem, leilão e fundos imobiliários.
 
-### 33. Regimes específicos: cooperativas, bares, hotéis, turismo, transporte, SAF e missões ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesServicos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesServicos.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-servicos.md))
+### 33. Regimes específicos: cooperativas, bares, hotéis, turismo, transporte, SAF e missões ([RegimesServicos.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegimesServicos.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/notas-regimes-servicos.md))
 
 Lidos em 15/12/2026: LC 214/2025 com a LC 227/2026, arts. 271 a 307 (e, para comparar, 49 a 55,
 157, 253, 260, 261, 542 e 544; texto riscado conferido); Decreto 12.955/2026, o regulamento da CBS
@@ -1290,7 +1303,7 @@ menos que uma empresa comum; vendendo a TV e patrocinador, o imposto fica preso 
 **Falta:** o regulamento do IBS (Resolução CGIBS 6/2026); o ato das rotas de aviação regional; para
 qual estado e cidade vai o IBS da SAF; o ano de 2026, quando o regime novo e o antigo da SAF convivem.
 
-### 34. Minas Gerais ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MG.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MG.lean); detalhes em [estados/MG.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MG.md))
+### 34. Minas Gerais ([MG.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MG.lean); detalhes em [estados/MG.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MG.md))
 
 Lidos em 15/12/2026 no site da ALMG: Lei 6.763/1975 (ICMS), Lei 14.937/2003 (IPVA), Lei
 14.941/2003 (ITCD), LC 64/2002 (previdência) e Lei 25.282/2025 (Propag); no Planalto, LC 159
@@ -1325,15 +1338,15 @@ teoremas, sem `sorry`.
 - No 1º ano do Propag, Minas põe nas contrapartidas três vezes o que paga da dívida.
 
 **Nossa leitura:** a isenção de IPVA só para carro feito em Minas trata diferente pela procedência
-(CF art. 152); o ITCD fixo não cumpre a progressividade da EC 132 e da LC 227; a previdência dos
-salários altos fica abaixo do piso da União que a própria lei estadual repete. A lei do aposentado
-("acima de 3 salários mínimos") admite duas contas: com R$ 8 mil, R$ 492,54 ou R$ 367,81.
+(CF art. 152); o ITCD fixo não cumpre a progressividade da EC 132 e da LC 227. Se a tabela da
+previdência alcança o piso da EC 103 depende da folha inteira, que não temos
+(Portaria MTP 1.467/2022, art. 11). A lei do aposentado ("acima de 3 salários mínimos") admite duas contas: com R$ 8 mil, R$ 492,54 ou R$ 367,81.
 
 **Falta:** o regulamento do ICMS (o que se cobra de fato), a prorrogação do fundo da miséria, a
 tabela corrigida da previdência de 2026, se o aditivo do Propag foi assinado e a Resolução do
 Senado 40/2001.
 
-### 35. Bahia ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/BA.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/BA.lean); detalhes em [estados/BA.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/BA.md))
+### 35. Bahia ([BA.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/BA.lean); detalhes em [estados/BA.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/BA.md))
 
 Lidos em 15/12/2026: Lei 7.014/1996 (ICMS, texto com notas da Sefaz-BA), e no Legisla Bahia as Leis
 6.348/1991 (IPVA), 4.826/1989 (ITD, redação de 2024) e 11.357/2009 (previdência); no Planalto, LRF,
@@ -1362,14 +1375,14 @@ LC 194 e LC 227; dados do RGF e do RREO de 2025 no Siconfi. 24 teoremas, sem `so
   educação 25,48%, todos dentro.
 
 **Nossa leitura:** o adicional do fundo no etanol contraria o ADCT 82 (só supérfluos) e a LC 194;
-a tabela do ITD, aplicada sobre o valor inteiro, contraria a LC 227 desde janeiro de 2026; a
-previdência dos salários altos fica abaixo do piso da União que a EC 103 põe para quem tem
-déficit. O "0,4%" da LRF pode ser 0,4 ponto (48,6%, como o Tesouro usa) ou 0,4% do limite (48,804%).
+a tabela do ITD, aplicada sobre o valor inteiro, contraria a LC 227 desde janeiro de 2026. A
+previdência passa no piso da EC 103, porque a Bahia cobra 14% ou mais de cada um
+(Portaria MTP 1.467/2022, art. 11). O "0,4%" da LRF pode ser 0,4 ponto (48,6%, como o Tesouro usa) ou 0,4% do limite (48,804%).
 
 **Falta:** o regulamento do ICMS e o que se cobra de fato nos combustíveis; leis de 2025 e 2026
 ainda não consolidadas; se a Bahia aderiu ao Propag; a Resolução do Senado 40/2001.
 
-### 36. Santa Catarina ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SC.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SC.lean); detalhes em [estados/SC.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/SC.md))
+### 36. Santa Catarina ([SC.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SC.lean); detalhes em [estados/SC.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/SC.md))
 
 Lidos em 15/12/2026: Leis 10.297/1996 (ICMS), 7.543/1988 (IPVA) e 13.136/2004 (ITCMD) no site da
 Sefaz-SC; LC 412/2008 (previdência) no site da Alesc; RGF e RREO de 2025 no Siconfi. 31 teoremas,
@@ -1400,14 +1413,11 @@ sem `sorry`.
 
 **Nossa leitura:**
 - Barco não paga IPVA em SC: a EC 132 deixou cobrar, mas a lei não deu alíquota (avião tem 0,5%).
-- A EC 103 manda o estado com déficit não cobrar "menos que a União". Com 14% retos, SC empata na
-  alíquota, mas cobra menos que a União de quem ganha mais de R$ 21 mil. A emenda não diz qual
-  comparação vale.
 
 **Falta:** saber se SC entrou no Propag; o regulamento do ICMS e seus regimes especiais; a janela
 da LC 227 para somar doações.
 
-### 37. Goiás ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/GO.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/GO.lean); detalhes em [estados/GO.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/GO.md))
+### 37. Goiás ([GO.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/GO.lean); detalhes em [estados/GO.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/GO.md))
 
 Lidos em 15/12/2026: Código Tributário de Goiás (ICMS, IPVA, ITCD) no site da Secretaria da
 Economia; LC 161/2020 (previdência) na Casa Civil; LC 159/2017 (Recuperação Fiscal) e LC 212/2025
@@ -1446,7 +1456,7 @@ Economia; LC 161/2020 (previdência) na Casa Civil; LC 159/2017 (Recuperação F
 **Falta:** o texto da emenda estadual que mudou o teto de gastos; qual caminho do Propag Goiás
 escolheu; por que o limite do Executivo é 48,6%.
 
-### 38. São Paulo: ICMS, IPVA, ITCMD, previdência, gasto e dívida ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SP.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SP.lean); detalhes em [estados/SP.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/SP.md))
+### 38. São Paulo: ICMS, IPVA, ITCMD, previdência, gasto e dívida ([SP.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SP.lean); detalhes em [estados/SP.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/SP.md))
 
 Lidos em 15/12/2026 na Alesp: Lei 6.374/1989 (ICMS), Lei 16.006/2015 (FECOEP), Lei 13.296/2008
 (IPVA), Lei 10.705/2000 (ITCMD), LC 1.012/2007 (previdência), Constituição do Estado (EC 55/2024).
@@ -1472,14 +1482,14 @@ Dados de 2025 do Siconfi. 24 teoremas, sem `sorry`.
   paulista: faltou cerca de R$ 3,3 bi.
 
 **Nossa leitura:** o art. 8º da lei da previdência diz duas coisas (faixas e "totalidade"); pela
-segunda haveria degrau de R$ 83 por um centavo e o Estado pagaria mais que o dobro permitido. A
-EC 103 proíbe estado com déficit de cobrar menos que a União; SP cobra menos de quem ganha mais.
+segunda haveria degrau de R$ 83 por um centavo e o Estado pagaria mais que o dobro do servidor. Se a
+tabela alcança o piso da EC 103 depende da folha inteira, que não temos (Portaria MTP 1.467/2022, art. 11).
 O texto da Alesp tem "2% (doze por cento)" no item dos materiais de construção.
 
 **Falta:** o regulamento do ICMS (decretos), os convênios da gasolina e do diesel, o parecer do
 TCE-SP de 2025, o teto de gastos e os outros Poderes.
 
-### 39. Rio de Janeiro: ICMS e fundo de pobreza, IPVA, ITD, previdência, gasto e dívida ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RJ.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RJ.lean); detalhes em [estados/RJ.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RJ.md))
+### 39. Rio de Janeiro: ICMS e fundo de pobreza, IPVA, ITD, previdência, gasto e dívida ([RJ.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RJ.lean); detalhes em [estados/RJ.md](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RJ.md))
 
 Lidos em 15/12/2026 na Alerj: Lei 2.657/1996 (ICMS), LC 210/2023 (FECP), Lei 2.877/1997 (IPVA),
 Lei 7.174/2015 (ITD), LC 195/2021 (Rioprevidência); LC 212/2025 (Propag) no Planalto. Dados de 2025
@@ -1510,10 +1520,14 @@ telefone) nem depois da EC 132 (ITD por quinhão e por faixas). A dívida acima 
 punição enquanto vale o regime de recuperação, trocado pelo Propag em 2026. Dois números da lei
 não batem com o extenso ("4,0% (quatro e meio por cento)" e "22% (vinte e um por cento)").
 
+**O STF decidiu** (ADIs 7077, 7634 e 7716, 4/3/2026): o fundo de pobreza sobre energia e telefone
+ficou inconstitucional com a LC 194, mas pode ser cobrado até 31/12/2026, sem devolução. Lemos a
+[notícia do STF](https://noticias.stf.jus.br/postsnoticias/stf-valida-cobranca-extra-de-icms-sobre-telecomunicacao-e-energia-no-rj-e-na-pb-ate-2022/), não o acórdão.
+
 **Falta:** o regulamento e a tabela praticada pela Sefaz-RJ (o portal bloqueia o acesso), os
 benefícios setoriais, os termos do Propag, os outros Poderes e os militares.
 
-### 40. Rio Grande do Sul ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RS.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RS.md))
+### 40. Rio Grande do Sul ([RS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RS.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RS.md))
 
 Lidos em 15/12/2026: Lei 8.820/1989 e Regulamento do ICMS; Lei 8.115/1985 (IPVA) e regulamento; Lei
 8.821/1989 (ITCD); LC 15.429/2019 (previdência); Constituição do Estado (arts. 202 e 244); LC
@@ -1549,7 +1563,7 @@ nacional.
 pelo Estado e se a cobrança acima do salário mínimo está ativa; saldo da dívida com a União; a ACO
 3774 (teto do RRF).
 
-### 41. Paraná ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PR.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PR.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PR.md))
+### 41. Paraná ([PR.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PR.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PR.md))
 
 Lidos em 15/12/2026: Lei 11.580/1996 (ICMS), Lei 18.573/2015 (fundo de pobreza e ITCMD), Lei
 14.260/2003 (IPVA), Lei 12.398/1998 (previdência) e as notas do governo sobre a reforma de 2019; RGF e
@@ -1582,7 +1596,7 @@ abre uma segunda alíquota para o cigarro que o legislador provavelmente não qu
 **Falta:** UPF/PR de 2026; lei da previdência de 2019 e Constituição do Estado no texto oficial (o
 portal bloqueou); teto de gastos; Propag; desconto do IPVA de 2026.
 
-### 42. Pernambuco ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PE.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PE.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PE.md))
+### 42. Pernambuco ([PE.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PE.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PE.md))
 
 Lidos em 15/12/2026, no site da Sefaz-PE: Lei 15.730/2016 (ICMS), Lei 12.523/2003 (FECEP), Lei
 10.849/1992 (IPVA), Lei 13.974/2009 com a LC 563/2025 (ITCMD). Também a LC 423/2019 (previdência,
@@ -1610,13 +1624,12 @@ site da Funape), a EC 137/2025 e o Siconfi de 2024 e 2025. 24 teoremas, sem `sor
 - A lei ainda cobra R$ 120 de carro e R$ 72 de moto com mais de 20 anos, e a EC 137 proíbe. Moto é
   veículo de passageiros pelo Código de Trânsito.
 - O FECEP no etanol e na gasolina não combina com o "supérfluos" do ADCT nem com a LC 194.
-- A reta de 14% cobra menos que a tabela da União acima de R$ 21,2 mil, e PE tem déficit.
 
 **Falta:** a regra dos aposentados (LC 28 consolidada, site da Assembleia fora do ar), a cota do
 ICMS das cidades, os benefícios por decreto, Propag/RRF e o que a Sefaz cobra de fato do carro
 velho.
 
-### 43. Ceará ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/CE.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/CE.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/CE.md))
+### 43. Ceará ([CE.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/CE.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/CE.md))
 
 Lidos em 15/12/2026, no BELT, na coletânea oficial da Assembleia e no Diário Oficial: Lei
 12.670/1996 com a Lei 18.305/2023 (ICMS), Lei 12.612/1996 com a Lei 14.023/2007 (cota do ICMS das
@@ -1637,17 +1650,19 @@ cidades), Lei 12.023/1992 (IPVA), Lei 15.812/2015 (ITCD), LC 12/1999 com as LC 1
 - Os pesos do ICMS educacional somam 100%, cumprem a Constituição e repartem exatamente 100% entre
   quaisquer cidades. De cada R$ 100 de ICMS, R$ 4,50 se dividem pela nota da educação.
 - Um cavalo a mais (100 → 101 cv) custa R$ 500 de IPVA num carro de R$ 100 mil.
-- Nas doações, número e extenso da lei dão R$ 6.298,72 de diferença.
+- Nas doações, número e extenso da lei que valeu até 2026 davam R$ 6.298,72 de diferença.
 - Quatro filhos pagam 30.600 Ufirces pela regra do total e 26.400 pelos quinhões.
 - O aposentado de R$ 5 mil paga R$ 246,12, e o da União nada.
 - Com a anistia de 2026, atrasar o imposto custa o mesmo que pagar em dia.
 - Em 2025, pessoal ficou em 40,9% da receita, dívida em 30,3% e educação em 25,17%.
 
 **Nossa leitura:**
-- O ITCD progressivo pelo total, e não pelo quinhão, não segue a EC 132.
+- O ITCD progressivo pelo total, e não pelo quinhão, não segue a EC 132. A Lei 20.075/2026, que
+  substitui a de 2015 em 1º/1/2027, manteve essa regra e as faixas, corrigiu o número que não batia
+  com o extenso e passou a somar as doações de 12 meses (lida no
+  [LegisWeb](https://www.legisweb.com.br/legislacao/?id=506852)).
 - O texto da lei do ICMS no site da Assembleia ainda mostra 17% de geral e a luz a 25%.
 - O relatório de 2024 errou o percentual da meta (−0,03 em vez de −3,48).
-- A reta de 14% cobra menos que a tabela da União acima de R$ 21,2 mil.
 
 **Falta:** a Lei 17.320/2020 (pesos novos), a LC 37 do FECOP, a lei do IPVA atualizada
 (elétricos), os benefícios por decreto e Propag/RRF.
@@ -1664,7 +1679,7 @@ o trimestre da Susep, o Siscomex de R$ 30 + R$ 10, a Condecine de 11%, o descont
 R$ 17.640, os royalties da Lei 12.734 que somam 101% (arts. 49-A a 49-C em vigor), o teto de 0,25%
 do Seletivo nos minérios e o acréscimo do lucro presumido acima de R$ 5 milhões.
 
-Os módulos escritos por outras sessões (INSS, PIS/Cofins, IPI, importação, IOF e municipais) usavam
+Os módulos escritos à parte (INSS, PIS/Cofins, IPI, importação, IOF e municipais) usavam
 cópias próprias das leis. Baixamos de novo as 33 leis e decretos federais que eles citam e
 repetimos a conferência: nenhum número saiu de texto revogado. Conferidos à mão: o desconto de 45%
 do autônomo (Lei 8.212, art. 30, § 4º), o FAP de 0,5 a 2, o crédito de 4,6% da Zona Franca, a
@@ -1677,7 +1692,7 @@ está fora do ar; as faixas, alíquotas, isenção e desconto do IPTU batem com 
 no arquivo da Câmara Municipal (Leis 13.250, 15.889, 17.719 e 18.330). A trava de aumento passou
 a 10% para todos em 2026 (Lei 18.330, art. 10); o módulo não usa a trava.
 
-### 44. Acre ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AC.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AC.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AC.md))
+### 44. Acre ([AC.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AC.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AC.md))
 
 Lidos em 15/12/2026, no Portal da Legislação da Casa Civil do Acre: LC 55/1997 com as LC 422/2022 e
 510/2026 (ICMS), LC 483/2024 (IPVA), LC 373/2020 (ITCMD), LC 154/2005 com as LC 494/2025 e 516/2026
@@ -1714,7 +1729,7 @@ Lidos em 15/12/2026, no Portal da Legislação da Casa Civil do Acre: LC 55/1997
 **Falta:** o regulamento do ICMS, a cota das cidades, Propag, a base da contribuição extraordinária
 e o que a Sefaz cobrou de fato do combustível e do carro velho.
 
-### 45. Alagoas ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AL.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AL.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AL.md))
+### 45. Alagoas ([AL.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AL.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AL.md))
 
 Lidos em 15/12/2026, no sistema da Assembleia (SAPL da ALE-AL), lei a lei, porque o site da Fazenda
 não abriu (certificado não verificado): as leis que mudaram a Lei 5.900/1996 (ICMS) até a Lei
@@ -1753,7 +1768,7 @@ até a Lei 9.780/2025, a Lei 5.077/1989 (ITCD) pela Lei 9.440/2024, a LC 52/2019
 lista antiga do FECOEP, só em cópia de terceiros), os decretos (extra da LC 71, ônibus), a Lei
 10.091/2026 e o Propag.
 
-### 46. Amapá ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AP.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AP.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AP.md))
+### 46. Amapá ([AP.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AP.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AP.md))
 
 Lidos em 15/12/2026, no eLegis da Assembleia (o site da Sefaz não respondeu): Lei 0400/1997
 consolidada, art. 37 (ICMS), Lei 3.152/2024 (IPVA), Lei 3.149/2024 (ITCMD), Lei 0915/2005 com a
@@ -1779,7 +1794,8 @@ LC 134/2021 (previdência). Também o Siconfi de 2024 e 2025. 33 teoremas, sem `
 **Nossa leitura:**
 - ITCMD em degrau (uma UPF a mais custa 500 UPF), contra a LC 227, que manda cobrar faixa por faixa;
   e pelo monte, não pelo quinhão como pede a EC 132.
-- O art. 7º, § 1º, da lei da previdência proíbe cobrar menos que a União; o art. 88 cobra.
+- O art. 7º, § 1º, da lei da previdência proíbe cobrar menos que a União, e o art. 88 cobra 14% de
+  todos. Pela Portaria MTP 1.467/2022, art. 11, isso basta para a EC 103.
 - Refrigerante a 17% e água a 18%; carne congelada com 12% e isenção ao mesmo tempo; comunicação a
   29% ainda no texto.
 - A isenção dos 10 anos vale para jatinho e lancha.
@@ -1787,7 +1803,7 @@ LC 134/2021 (previdência). Também o Siconfi de 2024 e 2025. 33 teoremas, sem `
 **Falta:** o site da Sefaz (valor da UPF/AP, regulamentos do ITCMD e do ICMS), os anexos 8 e 12 do
 RREO, RRF e Propag.
 
-### 47. Amazonas ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AM.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AM.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AM.md))
+### 47. Amazonas ([AM.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/AM.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/AM.md))
 
 Lidos em 15/12/2026, no SILT da Sefaz-AM: Código Tributário (LC 19/1997: ICMS, IPVA e ITCMD), Lei
 4.454/2017 (fundo de pobreza) e Lei 4.719/2018 (IPVA até R$ 420). No SAPL da Assembleia: LC 30/2001
@@ -1824,7 +1840,7 @@ com as LC 201/2019 e 262/2024 (previdência). Também o Siconfi de 2024 e 2025. 
 **Falta:** o Decreto 45.973/2022, a LC 30 consolidada de 2024, as decisões sobre o fundo, os
 convênios da Zona Franca e Propag.
 
-### 48. Distrito Federal ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/DF.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/DF.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/DF.md))
+### 48. Distrito Federal ([DF.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/DF.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/DF.md))
 
 Lidos em 15/12/2026, no SINJ-DF (texto compilado): Lei 1.254/1996 com as Leis 7.326/2023 e
 7.830/2025 (ICMS), Lei 4.220/2008 (fundo de pobreza), Lei federal 7.431/1985 com a Lei 6.445/2019
@@ -1859,7 +1875,7 @@ fora.
 **Falta:** o que a Secretaria cobra de fato nos itens essenciais, o regulamento da luz, Propag, e o
 que acontece com as isenções depois de 2027.
 
-### 49. Espírito Santo ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/ES.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/ES.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/ES.md))
+### 49. Espírito Santo ([ES.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/ES.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/ES.md))
 
 Lidos em 15/12/2026, no texto compilado da Assembleia (ALES), conferido com a Sefaz-ES: Lei
 7.000/2001 (ICMS), Lei 6.999/2001 com a Lei 12.321/2024 (IPVA), Lei 10.011/2013 (ITCMD), LC
@@ -1890,7 +1906,7 @@ Lidos em 15/12/2026, no texto compilado da Assembleia (ALES), conferido com a Se
 **Falta:** a emenda estadual de 2026 sobre o ITCMD, decisões do STF sobre a procedência, os
 militares, Propag e os benefícios por decreto.
 
-### 50. Maranhão ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MA.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MA.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MA.md))
+### 50. Maranhão ([MA.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MA.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MA.md))
 
 Lidos em 15/12/2026, em PDF no arquivo oficial da Assembleia (não há texto consolidado acessível;
 o site da Sefaz-MA recusa a conexão): Lei 7.799/2002 (sistema tributário) com as leis que mudaram
@@ -1922,7 +1938,7 @@ as alíquotas de 2016 a 2024, Lei 8.205/2004 (FUMACOP), Lei 10.283/2015 (IPVA e 
 **Falta:** o texto consolidado (Sefaz fora do ar para nós), a lista inteira do FUMACOP, a LC 73
 consolidada, Propag/RRF e os benefícios por decreto.
 
-### 51. Mato Grosso ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MT.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MT.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MT.md))
+### 51. Mato Grosso ([MT.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MT.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MT.md))
 
 Lidos em 15/12/2026, no consolidado da Sefaz-MT: Lei 7.098/1998 (ICMS), Lei 7.301/2000 (IPVA), Lei
 7.850/2002 (ITCD) e LC 202/2004 (previdência). Também a UPF de dezembro de 2026 e o Siconfi de 2025.
@@ -1952,7 +1968,7 @@ Lidos em 15/12/2026, no consolidado da Sefaz-MT: Lei 7.098/1998 (ICMS), Lei 7.30
 **Falta:** o compilado da Assembleia, os valores corrigidos do aposentado, os benefícios do agro e o
 ICMS por litro.
 
-### 52. Mato Grosso do Sul ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MS.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MS.md))
+### 52. Mato Grosso do Sul ([MS.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/MS.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/MS.md))
 
 Lidos em 15/12/2026, no texto compilado do Governo do Estado: Lei 1.810/1997, o Código Tributário
 (ICMS, IPVA e ITCD, com as Leis 6.654 e 6.666 de novembro e dezembro de 2026), e Lei 3.150/2005
@@ -1961,25 +1977,28 @@ Lidos em 15/12/2026, no texto compilado do Governo do Estado: Lei 1.810/1997, o 
 **A lei diz:**
 - ICMS geral de 17%, que sobe para 19% em 11/3/2027; bebida e cigarro pagam 30%.
 - IPVA do carro de 5% em 2026 e 3% em 2027.
-- ITCD de 6% na herança e 3% na doação, isento até R$ 100 mil.
+- ITCD de 6% na herança e 3% na doação, isento até R$ 100 mil. Desde 1º/4/2027, por faixas: 2%, 4% e
+  6% na herança; 1%, 2% e 3% na doação (Lei 6.678/2026,
+  [Diário Oficial de 17/12/2026](https://assets.imprensaoficial.ms.gov.br/public/prd/Diario%20Oficial/2026/12/17/DO12364_17_12_2026.pdf)).
 - Aposentado paga 14% acima de um salário mínimo; o Estado paga 28%.
 
 **Provado:**
 - O fundo de pobreza só pega supérfluo, e os essenciais ficam na geral antes e depois da alta.
 - O IPVA cumpre a EC 137.
-- O ITCD não é progressivo e tem degrau de R$ 6.000 em R$ 100 mil.
-- R$ 150 mil doados de uma vez pagam R$ 4.500; em duas vezes no mesmo ano, R$ 1.500.
+- Até 31/3/2027, o ITCD não é progressivo e tem degrau de R$ 6.000 em R$ 100 mil.
+- Pela mesma regra, R$ 150 mil doados de uma vez pagam R$ 4.500; em duas vezes no mesmo ano, R$ 1.500.
 - Em 2025, o pessoal passou do alerta da LRF (44,2% contra 44,1%), a meta de primário ficou
   R$ 805 milhões para trás e a saúde ficou em 12,27%.
 
 **Nossa leitura:**
-- O ITCD de alíquota única não cumpre a EC 132.
-- A regra das doações seguidas premia quem fatia, o contrário da LC 227.
+- O ITCD de alíquota única não cumpre a EC 132, e a regra das doações seguidas premia quem fatia. A
+  Lei 6.678 muda as duas coisas em 1º/4/2027: faixas pelo que cada herdeiro recebe e soma das doações
+  de 12 meses. Passar de R$ 100 mil continua com degrau, de R$ 3.000.
 - A alta do ICMS cumpre as esperas da Constituição.
 
 **Falta:** o Diário Oficial das leis de 2026, decretos de redução, ações no STF, militares e pensões.
 
-### 53. Pará ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PA.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PA.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PA.md))
+### 53. Pará ([PA.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PA.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PA.md))
 
 Lidos em 15/12/2026, no Banco de Leis da Assembleia (o site da Sefa não respondeu): Lei 5.530/1989
 com a Lei 9.755/2022 (ICMS), Lei 5.546/1989 (supérfluos), Lei 6.017/1996 com as Leis 11.233 e
@@ -2013,7 +2032,7 @@ com a Lei 9.755/2022 (ICMS), Lei 5.546/1989 (supérfluos), Lei 6.017/1996 com as
 **Falta:** o site da Sefa (UPF-PA oficial, como aplica a LC 194), o inciso II do art. 10 do IPVA, os
 benefícios por decreto, a cota do ICMS das cidades, RRF e Propag.
 
-### 54. Paraíba ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PB.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PB.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PB.md))
+### 54. Paraíba ([PB.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PB.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PB.md))
 
 Lidos em 15/12/2026, no sistema da Assembleia (SAPL da ALPB), lei a lei, porque o site da Fazenda
 não abriu: Lei 6.379/1996 (ICMS) com as leis que mudaram o art. 11 até a Lei 12.788/2023, Lei
@@ -2039,15 +2058,15 @@ não abriu: Lei 6.379/1996 (ICMS) com as leis que mudaram o art. 11 até a Lei 1
 
 **Nossa leitura:**
 - A lei ainda mostra luz a 25% e telefone a 28%, que o STF derrubou a partir de 2024.
-- O FUNCEP em gasolina, luz e telefone não combina com os "supérfluos" do ADCT nem com a LC 194; o
-  STF já disse isso da comunicação.
+- O FUNCEP em gasolina, luz e telefone não combina com os "supérfluos" do ADCT nem com a LC 194. **O
+  STF decidiu** isso do telefone (ADI 7716, 4/3/2026): a cobrança acaba em 31/12/2026 (lemos a
+  [notícia do STF](https://noticias.stf.jus.br/postsnoticias/stf-valida-cobranca-extra-de-icms-sobre-telecomunicacao-e-energia-no-rj-e-na-pb-ate-2022/), não o acórdão).
 - O ITCD pela soma do monte não segue o "quinhão" da EC 132.
-- A reta de 14% cobra menos que a tabela da União acima de R$ 21,25 mil, e o Estado tem déficit.
 
 **Falta:** o texto consolidado da Fazenda, o inciso VIII do ICMS (álcool, só em cópia de terceiros),
 a UFR-PB de 2026, os acórdãos do STF e Propag.
 
-### 55. Piauí ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PI.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PI.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PI.md))
+### 55. Piauí ([PI.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/PI.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/PI.md))
 
 Lidos em 15/12/2026, no SAPL da Assembleia (as leis antigas digitalizadas, lidas com OCR): Lei
 4.257/1989 com a LC 269/2022, a LC 289/2023 e a Lei 8.558/2024 (ICMS e FECOP), Lei 4.548/1992 com as
@@ -2075,12 +2094,11 @@ Leis 6.749/2015 e 8.558/2024 e a LC 269 (IPVA), Lei 4.261/1989 com a Lei 6.744/2
 **Nossa leitura:**
 - O FECOP só na aguardente de fora esbarra no art. 152 da Constituição.
 - O relatório de 2025 mostra 106,34% de uma meta que não foi cumprida (divisão de dois negativos).
-- A reta de 14% cobra menos que a tabela da União acima de R$ 21,2 mil.
 
 **Falta:** textos consolidados (a Sefaz-PI não os abre), o decreto da cesta básica, o valor da
 UFR-PI, a lei do FECOP e Propag/RRF.
 
-### 56. Rio Grande do Norte ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RN.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RN.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RN.md))
+### 56. Rio Grande do Norte ([RN.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RN.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RN.md))
 
 Lidos em 15/12/2026, no site da Assembleia (sem texto consolidado; o site da Fazenda não
 respondeu): Lei 6.968/1996 pelas Leis 9.991/2015, 11.314/2022 e 11.999/2024 (ICMS e FECOP), Lei
@@ -2107,12 +2125,13 @@ sem `sorry`.
 **Nossa leitura:**
 - O zero exato no caixa parece o jeito que o manual manda mostrar falta de dinheiro, sem dizer quanto falta.
 - TV por assinatura a 25% esbarra na LC 194; carro importado a 25%, no art. 152 da Constituição.
-- No topo, o servidor paga menos que na União (EC 103, art. 9º, § 4º).
+- No topo, o servidor paga menos que na União. Se isso alcança o piso da EC 103 depende da folha
+  inteira, que não temos (Portaria MTP 1.467/2022, art. 11).
 
 **Falta:** textos consolidados, alíquota da moto e isenções do IPVA, base do ITCD, Lei 8.371/2003 e
 o contrato do Propag.
 
-### 57. Rondônia ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RO.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RO.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RO.md))
+### 57. Rondônia ([RO.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RO.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RO.md))
 
 Lidos em 15/12/2026, no portal de legislação da Sefin: Lei 688/1996 (ICMS) com as Leis 5.364/2022,
 5.629/2023, 5.634/2023 e 6.287/2025; Lei 950/2000 (IPVA); Lei 959/2000 (ITCD) e a UPF de 2026. No
@@ -2147,7 +2166,7 @@ SAPL da Assembleia: LC 1.100/2021 (previdência). Também o Siconfi de 2024 e 20
 **Falta:** Diário Oficial, o texto revogado das classes de luz, a Resolução do Senado 15/2022, o
 regulamento do ITCD, a previdência dos militares e Propag.
 
-### 58. Roraima ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RR.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RR.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RR.md))
+### 58. Roraima ([RR.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/RR.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/RR.md))
 
 Lidos em 15/12/2026, nos PDFs consolidados da Sefaz-RR: Código Tributário (Lei 59/1993: ICMS, ITCD e
 IPVA), os regulamentos do ICMS e do IPVA e a tabela do IPVA de 2026. No SAPL da Assembleia: LC
@@ -2171,7 +2190,9 @@ IPVA), os regulamentos do ICMS e do IPVA e a tabela do IPVA de 2026. No SAPL da 
 
 **Nossa leitura:**
 - ITCD sem progressividade, contra o art. 155, § 1º, VI da Constituição (EC 132).
-- Contribuição do servidor abaixo da do INSS numa faixa de salário, contra a EC 103.
+- Contribuição do servidor abaixo da do INSS numa faixa de salário. O piso da EC 103 é da soma de
+  todos (Portaria MTP 1.467/2022, art. 11): com déficit atuarial, a tabela não chegaria aos 14%; sem
+  déficit, depende da folha. Não sabemos se há déficit atuarial.
 - O item da telecomunicação a 25% é texto morto (ADI 7.118).
 - A lei do IPVA dá só o máximo e deixa a alíquota à tabela da Sefaz.
 - Avião de táxi aéreo paga IPVA, contra a EC 132.
@@ -2179,7 +2200,7 @@ IPVA), os regulamentos do ICMS e do IPVA e a tabela do IPVA de 2026. No SAPL da 
 **Falta:** Diário Oficial, UFERR de 2026, a íntegra das ADI, a LC 54 consolidada, o cálculo atuarial,
 a previdência dos militares e Propag.
 
-### 59. Sergipe ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SE.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SE.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/SE.md))
+### 59. Sergipe ([SE.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/SE.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/SE.md))
 
 Lidos em 15/12/2026 na versão compilada da Assembleia (ALESE Legis): Lei 3.796/1996 (ICMS), Lei
 4.731/2002 (FECOEP), Lei 7.655/2013 (IPVA), Lei 7.724/2013 (ITCMD) e LC 113/2005 (previdência), com
@@ -2212,7 +2233,7 @@ o Siconfi de 2025. 38 teoremas, sem `sorry`.
 **Falta:** os decretos (1% do fundo, Rode Bem), os PDFs das leis de 2021 a 2026 (lidas só no
 compilado da ALESE), a UFP de cada mês e o Propag.
 
-### 60. Tocantins ([https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/TO.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/TO.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/TO.md))
+### 60. Tocantins ([TO.lean](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/Estados/TO.lean), [notas](https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/estados/TO.md))
 
 Lidos em 15/12/2026, no site da Assembleia: Lei 1.287/2001 compilada (ICMS, IPVA e ITCD), com as
 Leis 4.141/2023, 5.039/2026 e 5.061/2026; LC 150/2023 e Lei 3.736/2020 (previdência). Também o
@@ -2238,7 +2259,8 @@ Siconfi de 2024 e 2025. 30 teoremas, sem `sorry`.
 - Fundo de pobreza escrito sobre gasolina e comunicação; inciso II sem a exceção dos incisos I e VI.
 - Alíquota do ITCD pelo monte, não pelo quinhão; doação entre R$ 1.000 e R$ 25 mil sem alíquota.
 - Elétrico isento só se comprado no estado (CF art. 152).
-- Com o adicional do professor, o Estado passa do dobro da Lei 9.717.
+- Com o adicional do professor, o Estado põe mais que o dobro do servidor. A lei chama o adicional de
+  "suplementar", que não entra no limite da Lei 9.717 (Portaria MTP 1.467/2022, art. 11, § 4º).
 
 **Falta:** o site da Sefaz (regulamentos, tabela do IPVA, valor por litro), soma de doações, RRF e
 Propag.
@@ -2247,7 +2269,7 @@ Propag.
 
 Primeiro teste em [achados.md](achados.md). O [caçador](Analises/Cacador.lean) varre 47 regras
 e acha os degraus (R$ 0,01 a mais que custa milhares), mede o ganho de fatiar doações e compara
-CLT com empresa no Simples. Ele achou de novo todos os degraus que as sessões tinham visto e também
+CLT com empresa no Simples. Ele achou de novo todos os degraus que já tínhamos visto lendo a lei e também
 degraus novos no RJ, no RS e na BA. Os achados novos estão provados em
 [Achados.lean](Analises/Achados.lean) (12 teoremas). Dois estudos usam o mesmo caminho: quanto custa
 crescer R$ 1 no MEI e no Simples ([Crescer.lean](Analises/Crescer.lean)) e quanto imposto cada
@@ -2258,7 +2280,7 @@ Para rodar o caçador:
 ## Mapa: os impostos da página /impostos/ em Lean
 
 Meta (15/12/2026): formalizar todos os impostos que a página
-[/impostos/](https://orcamentobrasileiro.com.br/impostos/) mostra. Valores de 2025 da página.
+[/impostos/](https://orcamento.com.br/impostos/) mostra. Valores de 2025 da página.
 
 | Imposto (2025) | Onde está | Falta |
 |---|---|---|
@@ -2314,10 +2336,12 @@ O que cada ferramenta faz:
 
 ## Limites
 
-- A tradução da lei é minha. Se eu escrever a regra errada, o Lean prova a regra errada.
-- Ficaram de fora a CIDE, os royalties, o imposto seletivo e o IBS da reforma (que só começam a
-  ser cobrados depois de 2025), as cidades que ficam com o ITR inteiro e o limite de 20% por estado
-  do IPI-exportação (art. 159, § 2º).
-- O texto da Constituição veio da cópia do Planalto no GitHub (ctresb/leis, obtida em
-  20/10/2026), porque o site do Planalto recusou a conexão. Falta conferir no original antes de
-  publicar.
+- A tradução da lei é nossa. Se a regra for escrita errada, o Lean prova a regra errada.
+- Da repartição (seções 1 e 2) ficaram de fora as cidades que ficam com o ITR inteiro e o limite de 20%
+  por estado do IPI-exportação (art. 159, § 2º).
+- Os estudos 1 e 4 de [achados.md](achados.md), e a soma com o consumo do estudo 5, usam a pesquisa de
+  gastos das famílias do IBGE de 2017–2018. A de 2024–2025 saiu em 27/11/2026 e já é a usada na
+  análise do topo do site ([analises/imposto-topo](../../analises/imposto-topo)), por isso os números de
+  consumo de lá são outros.
+- As páginas de lei dos estados foram lidas entre 15 e 16/12/2026. Só os pontos marcados acima foram
+  relidos em 31/12.

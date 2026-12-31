@@ -7,7 +7,7 @@ O `Cacador.lean` varre as regras e imprime onde estão os degraus, quanto se gan
 formato de contratação deixa mais dinheiro. Aqui cada achado novo vira um teorema: o Lean confere
 a conta exata com as definições do protótipo.
 
-Os degraus que as sessões já tinham visto ao ler a lei (MG R$ 57.899, SP R$ 96.050, RJ
+Os degraus que já tínhamos visto ao ler a lei (MG R$ 57.899, SP R$ 96.050, RJ
 R$ 1.984.160, SC R$ 200 mil e outros) o caçador achou de novo sozinho. Eles não se repetem aqui.
 -/
 
@@ -47,7 +47,7 @@ theorem rs_degrau_10_mil_upf :
 
 /-- **SP, previdência lida "sobre a totalidade":** o servidor que ganha R$ 4.200 fica com R$ 3.612;
 o que ganha R$ 4.174,58 fica com R$ 3.673,63. Aumento de R$ 25 deixaria R$ 61 a menos. (É a
-leitura que a sessão de SP já apontou como uma das duas possíveis; o caçador achou os três
+leitura que já tínhamos apontado como uma das duas possíveis; o caçador achou os três
 degraus dela: R$ 1.621, R$ 4.174,58 e R$ 8.475,55.) -/
 theorem sp_previdencia_totalidade :
     (4200 : Rat) - Estados.SP.totalidade 4200 = 3612 ∧
@@ -65,8 +65,8 @@ theorem sp_doar_em_onze_anos :
     Estados.SP.itcmdDoacao 1000000 = 40000 ∧ 11 * Estados.SP.itcmdDoacao (1000000 / 11) = 0 := by
   native_decide
 
-/-- **CE:** não achamos regra que some as doações. R$ 1 milhão de uma vez: R$ 71.500; em 12 anos:
-R$ 34.000. **Nossa leitura:** a lei do CE não define o prazo que a LC 227 pede. -/
+/-- **CE soma 12 meses** desde 1º/1/2027 (Lei 20.075/2026); na lei anterior não achamos regra. R$ 1
+milhão de uma vez: R$ 71.500; em 12 anos: R$ 34.000. As faixas são as mesmas nas duas leis. -/
 theorem ce_doar_em_doze_anos :
     Estados.CE.doacao 1000000 = 71500 ∧ 12 * Estados.CE.doacao (1000000 / 12) = 34000 := by
   native_decide

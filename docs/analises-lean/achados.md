@@ -4,7 +4,7 @@
 saber de antemão onde elas estão?
 
 **Resposta curta:** para três tipos de problema, sim. O [caçador](Analises/Cacador.lean) varreu 47
-regras do protótipo em 2 segundos. Ele achou sozinho todos os degraus que as sessões tinham visto
+regras do protótipo em 2 segundos. Ele achou sozinho todos os degraus que já tínhamos visto
 lendo a lei e também alguns que ninguém tinha listado. Os achados novos viraram 12 teoremas em
 [Achados.lean](Analises/Achados.lean).
 
@@ -13,6 +13,11 @@ Para rodar:
 ```bash
 lake env lean Analises/Cacador.lean
 ```
+
+> **31/12/2026:** a procura continua em
+> [pontos-a-conferir-nas-leis](https://github.com/orcamento-brasileiro/pontos-a-conferir-nas-leis), com
+> 119 regras e uma lista que se atualiza. Este texto conta o primeiro teste. O caçador daqui não vê
+> degrau menor que 0,1% do valor.
 
 ## Como o caçador funciona
 
@@ -50,7 +55,7 @@ Como ler a primeira linha: no RJ, quem herda qualquer valor entre R$ 1.984.160,0
 fica com menos dinheiro do que quem herda R$ 1.984.160. Quem herda R$ 2 milhões fica com
 R$ 5.268,80 a menos do que quem herda R$ 1.984.160 (teorema `rj_herdar_mais_deixa_menos`).
 
-**Conferência com o que já sabíamos.** Todos os degraus que as sessões tinham escrito como teorema
+**Conferência com o que já sabíamos.** Todos os degraus que já estavam escritos como teorema
 voltaram na varredura: MG, SP, RJ, BA, RS, SC, GO, PE, dividendos e a previdência de SP. Nenhum ficou
 de fora. A medida da armadilha é nova para todos eles.
 
@@ -87,8 +92,8 @@ as doações. Isso está na lei de cada um, e conferimos onde deu:
 | MG | R$ 50.000 | zero, mas levaria uns 50 anos | 3 anos civis | a soma de 3 anos fecha a brecha na prática |
 | BA | R$ 40.000 | R$ 30.000, em 5 anos | mesmo exercício | economia pequena |
 | RS | R$ 40.000 | R$ 30.000, em 4 vezes | não conferido (site só abre no navegador) | — |
-| PE | R$ 45.400 | R$ 800, em 12 anos | sem prazo nenhum (a sessão de PE já tinha visto) | brecha |
-| CE | R$ 71.500 | R$ 34.000, em 12 anos | não achamos regra | brecha provável |
+| PE | R$ 45.400 | R$ 800, em 12 anos | sem prazo nenhum | brecha |
+| CE | R$ 71.500 | R$ 34.000, em 12 anos | 12 meses, desde 1º/1/2027 (Lei 20.075/2026); antes, não achamos regra | um pedaço a cada 13 meses |
 | SC | R$ 65.600 | R$ 33.200, em 12 anos | 12 meses | um pedaço a cada 13 meses |
 | GO | R$ 63.500 | R$ 34.000, em 12 vezes | 2 anos, e só para a isenção | brecha provável |
 | RJ | R$ 60.000 | R$ 40.000, em 3 vezes | não achamos regra para a tabela | brecha provável |
@@ -138,13 +143,13 @@ R$ 600 mil.
 **Ainda não dá:**
 
 1. **Degraus em características.** Cilindrada, potência e idade do carro, ou número de imóveis
-   alugados, não entram numa varredura de valor. As sessões acharam esses degraus lendo a lei; uma
+   alugados, não entram numa varredura de valor. Esses degraus foram achados lendo a lei; uma
    varredura por número inteiro resolveria.
 2. **Dois impostos ao mesmo tempo.** Por exemplo, a empresa no lucro presumido com ISS, ou a soma
    de IR, ICMS e IBS numa mesma venda. Falta juntar as regras numa conta única por situação.
 3. **Conflito com a Constituição.** O Lean só confere o que a regra escrita diz. Para dizer que uma
    regra estadual contraria a Constituição, alguém precisa escrever a regra da Constituição como
-   teorema. As sessões fizeram isso caso a caso (20 anos do IPVA, progressividade, EC 103); dá
+   teorema. Fizemos isso caso a caso (20 anos do IPVA, progressividade, EC 103); dá
    para tornar sistemático.
 4. **Propostas de melhora.** A primeira está feita: a herança do RJ por faixas (seção abaixo),
    provada sem degrau nem armadilha. O que ainda não dá é dizer quanto ela arrecadaria a mais ou a

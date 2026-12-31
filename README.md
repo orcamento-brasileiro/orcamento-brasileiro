@@ -86,6 +86,10 @@ O que está em andamento e o que vem depois: [docs/plano-de-melhorias.md](docs/p
 
 ## Licença
 
-O código deste repositório está sob a licença MIT (ver [LICENSE](LICENSE)). Contribuições são bem-vindas.
+Copyright (C) 2026 Guilherme Prokisch.
+
+O código deste repositório é software livre, sob a licença GNU Affero General Public License, versão 3 (AGPL-3.0; ver [LICENSE](LICENSE)). Você pode usar, estudar, mudar e distribuir. Se distribuir o programa, ou puser no ar uma versão modificada (um site, por exemplo), tem que oferecer o código dela sob a mesma licença. Contribuições são bem-vindas e entram sob essa licença.
+
+As versões publicadas antes desta mudança saíram sob a licença MIT e continuam sob ela.
 
 Os dados vêm de fontes públicas oficiais e seguem as licenças de cada fonte; a de Minas Gerais, por exemplo, é CC-BY 4.0.

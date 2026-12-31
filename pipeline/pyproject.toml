@@ -3,6 +3,7 @@ name = "orcamento-pipeline"
 version = "0.1.0"
 description = "Baixa e organiza os dados do orçamento federal (Portal da Transparência) para o site."
 requires-python = ">=3.12"
+license = "AGPL-3.0-only"
 dependencies = [
     "certifi>=2026.10.23",
     "cryptography>=46",

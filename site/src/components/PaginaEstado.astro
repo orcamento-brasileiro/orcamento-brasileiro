@@ -251,6 +251,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
                       ))}
                     </ol>
                     <p class="menor">Gasto empenhado de cada ano{baseIpca && <>, em reais de {baseIpca} (corrigido pelo IPCA)</>}.</p>
+                    {!ehDF && <p class="cc-mi">Em todos os anos, ficam de fora os impostos que o estado só repassa às prefeituras: por lei, um quarto do ICMS e metade do IPVA são delas.</p>}
                   </section>
                 </Bloco>
               )}
@@ -320,6 +321,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
       Fonte: Declaração de Contas Anuais (DCA, Anexo I-E) entregue pelo governo estadual ao Tesouro Nacional pelo SICONFI.
       Os números são os declarados pelo próprio estado e incluem Assembleia Legislativa, Tribunal de Justiça, Ministério Público
       e Tribunal de Contas. Empenhado é o gasto comprometido no ano; não inclui despesas intraorçamentárias.
+      {!ehDF && " Em todos os anos, fica de fora do gasto a parte das prefeituras no ICMS (um quarto) e no IPVA (metade), que o estado arrecada e repassa."}
       O valor por morador divide o gasto pela população que o IBGE estimou para o mesmo ano; até 2023, pela
       que veio junto com as contas.
       {ehDF

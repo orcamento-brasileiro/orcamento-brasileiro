@@ -1014,11 +1014,13 @@
     const n = Object.keys(base()).length;
     // De 2024 em diante a população é a estimativa do IBGE para o mesmo ano; antes, a que veio com as contas (moradores.py).
     const fontePop = estado.ano >= 2024 ? " População: estimativa do IBGE para o mesmo ano." : " População: a que veio com as contas.";
+    // Nos estados, o pipeline tira o ICMS e o IPVA das prefeituras, que uns declaram como gasto e outros não (repasse.py).
+    const semRepasse = mun ? "" : " Ficam de fora os impostos que o estado só repassa às prefeituras (um quarto do ICMS e metade do IPVA).";
     document.getElementById("rodape").innerHTML = ehParcial()
-      ? `<strong>${nf0.format(n)} ${mun ? "prefeituras" : "governos estaduais"}</strong> com o relatório de janeiro a ${parcial.ate} de ${parcial.ano} entregue ao Tesouro Nacional. Valores acumulados no ano, que ainda podem ser corrigidos.${fontePop}`
+      ? `<strong>${nf0.format(n)} ${mun ? "prefeituras" : "governos estaduais"}</strong> com o relatório de janeiro a ${parcial.ate} de ${parcial.ano} entregue ao Tesouro Nacional. Valores acumulados no ano, que ainda podem ser corrigidos.${semRepasse}${fontePop}`
       : mun
       ? `<strong>${nf0.format(n)} prefeituras</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."}${fontePop}`
-      : `<strong>${n} governos estaduais</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."} O gasto do governo federal em cada lugar ainda não está no mapa.${fontePop}`;
+      : `<strong>${n} governos estaduais</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."} O gasto do governo federal em cada lugar ainda não está no mapa.${semRepasse}${fontePop}`;
     const maiores = Object.entries(totaisFluxo()).sort((a, b) => b[1] - a[1]).slice(0, 4);
     if (imp) {
       document.getElementById("fluxo-explica").textContent = estado.sel
@@ -1257,7 +1259,7 @@
       const itens = [...topo.map(([cod, v]) => [nomes.areas[cod] || cod, v]), ...(resto > 0 ? [[`Outras ${ord.length - 8} áreas`, resto]] : [])];
       corpoAreas = `<p class="bloco-nota">${porHab(r[I.desp] * k)}. As maiores áreas:</p>
         <ul class="barras">${itens.map(([rot, v]) => `<li><span>${rot}</span><em>${curto(v * k)} · ${pct(v / r[I.desp])}</em><i style="width:${(v / maior) * 100}%;background:var(--r3)"></i></li>`).join("")}</ul>
-        <p class="nota">Gasto comprometido no ano, por área.</p>`;
+        <p class="nota">Gasto comprometido no ano, por área.${ct?.r ? ` Ficaram de fora ${curto(ct.r * k)} de ICMS e IPVA que o governo só repassou às prefeituras: por lei, essa parte é delas.` : ""}</p>`;
     }
     // Com o quê: despesa por natureza. No ano em andamento vem do relatório bimestral, sem as áreas.
     const andando = ehParcial();

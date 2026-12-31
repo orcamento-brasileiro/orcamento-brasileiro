@@ -18,6 +18,11 @@ export interface Gasto {
   f: Record<string, [number, number]>;
   /** subfunção ("10.301") → empenhado */
   s: Record<string, number>;
+  /**
+   * Só nos estados que lançam como gasto o ICMS e o IPVA das prefeituras: quanto saiu do gasto, [empenhado, pago].
+   * Os outros campos já vêm sem esse valor (pipeline/…/repasse.py).
+   */
+  repasse?: [number, number];
 }
 
 export interface Ficha extends Gasto {
@@ -70,7 +75,7 @@ export async function pacoteDe(esfera: Esfera, ano: number): Promise<Pacote | nu
 export async function fichaDe(c: Cidade, esfera: Esfera, ano: number): Promise<Ficha | null> {
   let g = (await gastosDo(esfera === "uf" ? "estados" : "municipios", ano))?.[String(c.ibge)];
   // Sem o detalhe por ano (pipeline antigo), o ano mais recente ainda sai do documento principal.
-  if (!g && ano === c.ano && c.total) g = { pop: c.pop, faixa: c.faixa, total: c.total, f: c.f ?? {}, s: c.s ?? {} };
+  if (!g && ano === c.ano && c.total) g = { pop: c.pop, faixa: c.faixa, total: c.total, f: c.f ?? {}, s: c.s ?? {}, repasse: c.repasse };
   if (!g) return null;
   const e = { ...c, ano };
   const [contas, natureza, balanco, inss] = await Promise.all([contasDe(e, esfera), naturezaDe(e, esfera), balancoDe(e, esfera), inssDe(e, esfera)]);

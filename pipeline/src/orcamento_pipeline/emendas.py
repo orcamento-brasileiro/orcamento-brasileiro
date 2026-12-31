@@ -12,8 +12,9 @@ Usa dois deles:
 - EmendasParlamentares.csv: a área (função) de cada emenda, ligada pelo código da emenda.
 
 Até 2024, a saúde paga pelo repasse fundo a fundo aparece como paga ao "BANCO DO BRASIL SA", em
-Brasília, que é só o banco pagador. Esses pagamentos são rateados entre os fundos de saúde que de
-fato receberam, pelas planilhas do Fundo Nacional de Saúde (fns.py).
+Brasília, que é só o banco pagador. Nas emendas de comissão de 2022 a 2024, o destino vem da lista de apoio
+da CGU (comissao_destino.py). Os outros pagamentos são rateados entre os fundos de saúde que de fato
+receberam, pelas planilhas do Fundo Nacional de Saúde (fns.py): é uma estimativa.
 
 Saída em site/public/data/indicadores/emendas.json:
     {"fonte", "anos": [...],
@@ -33,7 +34,7 @@ import zipfile
 from collections import defaultdict
 
 from . import cidades as c
-from . import fns
+from . import comissao_destino, fns
 from .fontes import CONTEXTO_TLS, USER_AGENT
 from .rfb import casador
 
@@ -78,7 +79,7 @@ def main() -> None:
     por_autor: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
     por_area: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
     sem_cidade = 0.0
-    divisor = fns.ler()
+    divisor, comissao = fns.ler(), comissao_destino.ler()
     if not divisor:
         print("aviso: sem as planilhas do FNS (uv run fns), a saúde paga pelo Banco do Brasil fica em Brasília")
     for r in linhas(z, "EmendasParlamentares_PorFavorecido.csv"):
@@ -94,7 +95,10 @@ def main() -> None:
         area = area_da_emenda.get(r["Código da Emenda"], "") or "Sem informação"
         # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo; o destino vem do FNS.
         destinos = [(ibge, grupo(r["Natureza Jurídica"]), v)]
-        if r["Código do Favorecido"].strip() == fns.BANCO_DO_BRASIL and area == "Saúde":
+        ao_banco = r["Código do Favorecido"].strip() == fns.BANCO_DO_BRASIL
+        if de_comissao := ao_banco and comissao.partes(r["Código da Emenda"], int(ano)):
+            destinos = [(p.ibge, grupo(p.natureza), v * p.fracao) for p in de_comissao]
+        elif ao_banco and area == "Saúde":
             te = r["Tipo de Emenda"]
             tipo = ("Comissão" if "Comiss" in te else "Bancada" if "Bancada" in te else "Relator" if "Relator" in te
                     else "Individual" if "Individual" in te else "outro")

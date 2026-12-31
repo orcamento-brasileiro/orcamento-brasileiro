@@ -70,7 +70,7 @@ download).
 
 | Comando | Fonte | A fonte atualiza | Última carga | Por que é à mão |
 | --- | --- | --- | --- | --- |
-| `explorador-emendas` | CGU, "Emendas Parlamentares" (o mesmo zip que `emendas` baixa todo dia no GitHub) + `fns-destinos.json.gz` | todo dia | 01/12 | os Parquet vão ao bucket à mão (`espelho`, que pede o OK) |
+| `explorador-emendas` | CGU, "Emendas Parlamentares" (o mesmo zip que `emendas` baixa todo dia no GitHub) + `fns-destinos.json.gz` e `comissao-destinos.json.gz` | todo dia | 01/12 | os Parquet vão ao bucket à mão (`espelho`, que pede o OK) |
 | `emendas-mapa` | Parquet do explorador de emendas + APIs da Câmara e do Senado (fotos) | todo dia | 01/12 | depende do explorador; a pasta versionada vai ao bucket à mão |
 | `folha-municipal coletar/publicar` e `folha-municipal-site` | portais de folha de prefeituras e Câmaras (354 robôs) | mensal | 15/12 | horas de coleta; portais que só respondem do Brasil ou têm Cloudflare; **15 robôs resolvem captcha** (ver "Pontos de atenção") |
 | `supersalarios-federal` | Portal da Transparência: folha SIAPE, honorários e jetons | mensal | 22/11 | o Portal pede captcha depois de alguns downloads; o comando para e completa em outra rodada |
@@ -94,6 +94,7 @@ download).
 | `finbra` | FINBRA no SICONFI (anos antigos) | — | release | **captcha**; só serve para refazer anos antigos |
 | `rodovias` | Base Cartográfica do IBGE (355 MB) | raramente | 29/11 | o traçado das BRs quase não muda |
 | `fns` | Fundo Nacional de Saúde (2016–2024) | anos fechados | 01/12 | não precisa repetir: desde 2025 o Portal já traz a cidade |
+| `comissao-destino` | CGU: lista de apoio das emendas de comissão e pagamentos por favorecido (2022–2024), com a sobra das planilhas do `fns` | anos fechados | 31/12 | só repetir se o `explorador-emendas` avisar que o Portal mudou os pagamentos ao Banco do Brasil |
 
 ### Dados digitados à mão (só existem em PDF ou em lei)
 
@@ -239,7 +240,7 @@ Fica de fora, com o motivo:
 - **Captcha na folha municipal**: os robôs rodam todos, mas o job automático não tem as chaves dos resolvedores;
   os órgãos que pedem captcha ficam com a última coleta feita à mão.
 - **Políticos, parte do TSE** (`politicos --tse`): não é periódico, mas é urgente (ver "Pontos de atenção").
-- **`rodovias`, `fns`, `defesa-manual.json`**: dados que não mudam mais.
+- **`rodovias`, `fns`, `comissao-destino`, `defesa-manual.json`**: dados que não mudam mais.
 - **As análises** (`analise-*`): são estudos com data e ano fixos de propósito; refazer é decisão editorial, não carga.
 - **`estado-mg`**: a fonte quebrou (só cabeçalho desde 21/11); primeiro investigar.
 

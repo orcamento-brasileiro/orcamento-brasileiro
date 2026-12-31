@@ -19,7 +19,7 @@ Regras da conta:
   os mesmos apoiadores, ou quando tudo foi pago num ano só. Fora disso, não dá para separar (`junto` na cidade, `fora` no político).
 - Até 2024, o Portal mostra parte do dinheiro (a saúde, sobretudo) como paga ao Banco do Brasil, que é só o banco pagador.
   O destino sai da própria lista: o que ela diz que foi pago e não aparece no nome de quem recebeu passou pelo banco. No resto
-  do site esses anos são um rateio (fns.py), e por isso a parte da cidade começa em 2025.
+  do site esses anos ainda têm uma parte estimada (comissao_destino.py), e por isso a parte da cidade começa em 2025.
 
 - O lugar é o de quem recebeu. A empresa que vende máquinas para outras cidades recebe na sede dela: esses itens saem marcados
   (EMPRESA na cidade, DE_EMPRESA no político), para ninguém ler que a obra ou a compra foi para lá.
@@ -64,7 +64,7 @@ SAIDA = c.RAIZ / "site" / "public" / "data" / "indicadores" / "emendas-apoio.jso
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "emendas-apoio.json"
 FONTE = "Controladoria-Geral da União, Portal da Transparência: apoiamento de emendas parlamentares e pagamentos por favorecido"
 PRIMEIRA_LISTA = 2022        # antes disso, a lista é das emendas do relator
-PRIMEIRO_ANO_CIDADE = 2025   # antes, o destino da saúde no site é um rateio (ver acima)
+PRIMEIRO_ANO_CIDADE = 2025   # antes, uma parte do destino da saúde é estimada (ver acima)
 PRIMEIRO_ANO_POLITICO = 2023   # a legislatura atual, como em politicos.py
 ULTIMO_ANO_BANCO = 2024      # de 2025 em diante, o Portal já mostra o fundo que recebeu
 FOLGA = 1.0                  # reais: arredondamento entre os dois arquivos

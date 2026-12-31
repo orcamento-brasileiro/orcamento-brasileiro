@@ -21,7 +21,9 @@ conhecido, é o do IBGE: a CGU escreve a mesma cidade com e sem acento, e ela sa
 Uma correção entra aqui: até 2024, a saúde paga pelo repasse fundo a fundo aparece no Portal como
 paga ao "BANCO DO BRASIL SA", em Brasília, que é só o banco pagador. Com as planilhas do Fundo
 Nacional de Saúde (fns.py), cada um desses pagamentos é rateado entre os fundos de saúde que de
-fato receberam, mantendo o valor, o autor e o mês do Portal e trocando só o destino.
+fato receberam, mantendo o valor, o autor e o mês do Portal e trocando só o destino. É uma estimativa.
+Nas emendas de comissão de 2022 a 2024, a lista de apoio da CGU diz quem recebeu quase tudo, e só o
+que ela não explica continua estimado (comissao_destino.py).
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ from pathlib import Path
 import duckdb
 
 from . import cidades as c
+from . import comissao_destino
 from . import contatos
 from . import fichas_emendas
 from . import fns
@@ -284,7 +287,8 @@ def main() -> None:
     ibge_de = casador()
     oficiais = nomes_ibge()
     ano_fechado = dt.date.today().year - 1
-    divisor = fns.ler()
+    divisor, comissao = fns.ler(), comissao_destino.ler()
+    ao_banco: dict[tuple[str, int], float] = defaultdict(float)
     if not divisor:
         print("aviso: sem as planilhas do FNS (uv run fns), a saúde paga pelo Banco do Brasil fica em Brasília")
     trocado = parado = 0.0
@@ -317,6 +321,10 @@ def main() -> None:
         # vem das planilhas do FNS, e o valor do Portal é rateado entre os fundos de saúde que receberam.
         partes = divisor.partes(base["ano"], tipo, r["Nome do Autor da Emenda"]) \
             if base["codigo"] == fns.BANCO_DO_BRASIL and area == "Saúde" else None
+        # Nas emendas de comissão de 2022 a 2024, a lista de apoio da CGU diz quem recebeu (comissao_destino.py).
+        if base["codigo"] == fns.BANCO_DO_BRASIL:
+            partes = comissao.partes(base["emenda"], base["ano"]) or partes
+            ao_banco[(base["emenda"], base["ano"])] += v
         if partes:
             trocado += v
             for parte in partes:
@@ -337,6 +345,7 @@ def main() -> None:
                 e["valor"] += v
                 e["autores"][autor] += v
 
+    comissao.conferir(ao_banco)
     textos = []
     situacoes = Counter()
     for r in linhas(z, "EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv"):
@@ -398,7 +407,7 @@ def main() -> None:
     sem_cidade = sum(1 for r in pagamentos if r["municipio"] and not r["ibge"])
     print(f"{len(pagamentos)} pagamentos ({anos[0]}–{anos[-1]}), {len(textos)} textos; {ano_fechado}: R$ {resumo['total'] / 1e9:.1f} bi; "
           f"{len(resumo['nomes'])} autores; {sem_cidade} pagamentos sem cidade reconhecida")
-    print(f"saúde do Banco do Brasil: R$ {trocado / 1e9:.1f} bi com a cidade do FNS, "
+    print(f"saúde do Banco do Brasil: R$ {trocado / 1e9:.1f} bi com a cidade da CGU ou do FNS, "
           f"R$ {parado / 1e9:.1f} bi ainda sem cidade (bancada e o que o FNS não cobre)")
     for f in ("emendas-pagamentos.parquet", "emendas-textos.parquet"):
         print(f"saída: data/publico/{f} ({(PASTA / f).stat().st_size / 1e6:.0f} MB)")

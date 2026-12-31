@@ -9,6 +9,11 @@ test("a palavra técnica é explicada na primeira vez, sem repetir a marca que a
   assert.deepEqual(um({ r: ["É a mediana. A mediana é a do meio."] }).r, ["É a <g mediana>mediana</g>. A mediana é a do meio."]);
   assert.deepEqual(um({ r: ["A <g mediana>mediana</g> e a mediana."] }).r, ["A <g mediana>mediana</g> e a mediana."]);
 });
+test("quem apoiou as emendas: primeiro quanto a cidade recebeu, depois o que são as comissões", () => {
+  const antes = "As comissões da Câmara e do Senado também escolhem para onde vai uma parte do dinheiro. Em 2025, Mata recebeu <b>R$\u00a02,7\u00a0milhões</b> assim";
+  const certo = (resto) => `Em 2025, Mata recebeu <b>R$\u00a02,7\u00a0milhões</b> das comissões da Câmara e do Senado${resto}. Elas também escolhem para onde vai uma parte do dinheiro.`;
+  for (const resto of ["", ", em duas emendas"]) assert.equal(um({ id: "emendas-apoio", r: [`${antes}${resto}.`] }).r[0], certo(resto));
+});
 test("a diferença é a dos dois números da tela", () => {
   const b = [{ t: "medida", l: [["Aqui", "R$\u00a01.819", 100, 1], ["Parecidas", "R$\u00a01.421", 78]], nota: "R$\u00a0397 a mais por morador" }];
   assert.equal(um({ b }).b[0].nota, "R$\u00a0398 a mais por morador");

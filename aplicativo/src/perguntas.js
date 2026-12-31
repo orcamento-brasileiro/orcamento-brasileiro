@@ -130,7 +130,7 @@ const TAMBEM = {
   ruas: "asfalto buraco calçada poste luz iluminação praça lixo coleta limpeza obra", trajeto: "ônibus metrô trânsito trem condução", saneamento: "água esgoto torneira banheiro", casa: "moradia aluguel", internet: "wifi celular computador",
   postos: "UBS UPA SAMU médico hospital remédio ambulância", saude: "SUS médico hospital remédio", "pre-natal": "grávida gravidez vacina", "parto-longe": "maternidade bebê", internacoes: "vacina leito", escolas: "creche colégio vaga", ideb: "nota da escola ensino",
   educacao: "creche colégio professor merenda vaga", "dentro-educacao": "transporte ônibus escolar", salarios: "salário prefeito vereador secretário quanto ganha", pessoal: "funcionário servidor folha", previdencia: "aposentado aposentadoria", transparencia: "portal", impostos: "IPTU ISS taxa", receitas: "FPM ICMS IPVA repasse",
-  emendas: "deputado senador Pix", contratos: "licitação compra empresa fornecedor", pagamentos: "fornecedor empresa quem recebeu", precos: "remédio preço", divida: "empréstimo devendo", seguranca: "polícia roubo assassinato homicídio crime", transito: "acidente moto carro", beneficios: "Bolsa Família BPC", emprego: "trabalho vaga carteira", pobreza: "pobre renda",
+  emendas: "deputado senador Pix", "emendas-apoio": "deputado senador quem pediu quem mandou", contratos: "licitação compra empresa fornecedor", pagamentos: "fornecedor empresa quem recebeu", precos: "remédio preço", divida: "empréstimo devendo", seguranca: "polícia roubo assassinato homicídio crime", transito: "acidente moto carro", beneficios: "Bolsa Família BPC", emprego: "trabalho vaga carteira", pobreza: "pobre renda",
 };
 /** `pilha`: as faixas, que entram na busca; `depois`, a promessa delas, quando ainda não chegaram. */
 function telaTudo(d, c, pilha, depois) {
@@ -219,7 +219,7 @@ async function telaListaDaPergunta(d, c, id, k, ano) {
   if (b?.t !== "lista") return null;
   const antes = q.b.slice(0, k).reverse().find((o) => o.t === "h"), tem = temTela(d), p = d.perguntas[id].p, nome = antes?.x ?? p;
   return telaLista({ nome, titulo: `${nome} ${c.nome}`, volta: `#/p/${id}`, nomeDaVolta: p, cor: COR[capituloDa(d, id).id] ?? "geral", dica: "Escreva um nome", site: `#${id}`,
-    itens: medidas(b.l).map((l) => [semMarcas([l.n, l.s, ...(l.x ?? [])].filter(Boolean).join(" ")), () => linhaDaLista(l, (t) => rico(t, tem))]) });
+    itens: medidas(b.l).map((l) => [semMarcas([l.n, l.s, ...(l.x ?? []), l.g?.[1]].filter(Boolean).join(" ")), () => linhaDaLista(l, (t) => rico(t, tem))]) });
 }
 /** Para que é a emenda. A que tem vários fins vem com quanto foi para cada um. */
 const paraQue = (t) => (Array.isArray(t) ? `<details><summary>${milhar(t.length)} usos diferentes</summary><ul>${t.map(([p, v]) => `<li><b>${x(v)}</b> ${x(p)}</li>`).join("")}</ul></details>`

@@ -406,6 +406,9 @@ h1 + .ano { margin-top: 12px; }
 .lista .trilho { margin: 8px 0 5px; }
 .lista:not(.riscos) .trilho i, .repasse .trilho i { background: var(--cor); }
 .lista .outros { color: var(--cinza); }
+.lista summary { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.lista summary::-webkit-details-marker { display: none; }
+.lista details p { display: block; padding-left: 12px; border-left: 5px solid var(--claro); font-size: 16px; line-height: 1.45; font-weight: 400; color: var(--cinza); }
 .par { white-space: nowrap; }
 .conta .trilho { height: 24px; }
 .lista.conta .trilho i { border-radius: 8px; }

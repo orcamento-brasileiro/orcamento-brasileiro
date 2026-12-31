@@ -68,7 +68,7 @@ const PERGUNTAS = {
   saude: "maleta", "dentro-saude": "partes", "vida-longa": "bolo", "pre-natal": "bebe", "parto-longe": "casa", internacoes: "cama", postos: "hospital", "destino-saude": "empresas",
   educacao: "livro", "dentro-educacao": "partes", "destino-educacao": "empresas", "serie-certa": "caderno", faculdade: "folha", ideb: "colunas", escolas: "escola",
   ruas: "rua", saneamento: "gota", casa: "casa", internet: "mundo", trajeto: "onibus", cultura: "mascara", ambiente: "arvore",
-  emendas: "carta", "emendas-pagou": "empresas", "emendas-notas": "nota", "emendas-estaduais": "predio",
+  emendas: "carta", "emendas-apoio": "pessoas", "emendas-pagou": "empresas", "emendas-notas": "nota", "emendas-estaduais": "predio",
   servidores: "pessoa", salarios: "pessoa", pessoal: "moedas", quadro: "pessoas", previdencia: "bengala", transparencia: "folha", avisos: "atencao",
   compras: "caderno", pagamentos: "empresas", precos: "remedio", contratos: "folha", origem: "entra", "sem-licitacao": "caderno",
   "cuida-bem": "balanca", "gestao-regras": "balanca", divida: "nota", capag: "colunas", "ano-atual": "partes", "teto-fpm": "moedas", "gestao-contas": "moedas", gestao: "colunas",

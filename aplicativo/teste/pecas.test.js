@@ -25,6 +25,12 @@ test("a lista comprida mostra cinco e abre inteira em outra tela; a que o site c
   assert.match(cortada, /#\/emendas\/empresas/);
 });
 
+test("com muita gente apoiando, os nomes todos abrem num toque", () => {
+  const html = desenhar([{ t: "lista", l: [{ n: "Obras", v: "R$\u00a01\u00a0mi", s: "Comissão <1>", x: ["<b>6 apoiaram:</b> A, B, C e mais 3"], g: ["Ver os 6 nomes", "A, B, C, D, E, F"] }] }], () => true, "#/p/emendas-apoio");
+  assert.match(html, /<details><summary>Ver os 6 nomes<\/summary><p>A, B, C, D, E, F<\/p><\/details>/);
+  assert.match(html, /Comissão &lt;1&gt;/);
+});
+
 test("a altura da coluna vem do valor escrito", () => {
   assert.equal(numero("8,6"), 8.6);
   assert.equal(numero("R$\u00a01.242"), 1242);

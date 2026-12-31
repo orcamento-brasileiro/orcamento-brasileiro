@@ -186,6 +186,16 @@ export function converter(html, pedaco) {
       });
     });
   }
+  /** "Quem apoiou as emendas de comissão?": uma emenda paga no ano, com quem pediu. Com muita gente, `g` tem os nomes todos, que abrem num toque. */
+  function apoio(d) {
+    const cab = um(d, "div.ea-cab"), quem = um(d, "div.ea-quem"), nome = um(cab, "div"), selo = um(quem, "span.ea-selo"), corpo = um(quem, "div"), mais = um(corpo, "details.ea-todos");
+    for (const x of tags(d)) if (x !== cab && x !== quem) estranho(x, "no apoio");
+    const obs = tags(corpo).filter((x) => x.tagName === "small"), nomes = rico(corpo, (x) => x === mais || obs.includes(x)).replace(/<\/?b>/g, ""), sem = tem(selo, "vazio");
+    if (sem) fora.push(texto(selo));   // "Sem nome": a frase ao lado já diz
+    const r = { n: rico(um(nome, "span")), v: texto(um(cab, "strong")), s: rico(um(nome, "small")), x: [sem ? nomes : `<b>${texto(selo)}:</b> ${nomes}`, ...obs.map((x) => rico(x))] };
+    if (mais) { const [abrir, ...fechar] = tags(um(mais, "summary")).map(texto); r.g = [abrir, todos(mais, "li").map((li) => rico(li)).join(", ")]; fora.push(...fechar); }
+    return r;
+  }
   function notaDaCidade(n) {
     return tags(n).flatMap((x) => {
       if (e(x, "div.ibdm-oque")) return [{ t: "passos", l: tags(x).map((d) => [texto(um(d, "strong")), rico(um(d, "p"))]) }];
@@ -247,6 +257,10 @@ export function converter(html, pedaco) {
       else if (e(x, "p.dt-letra")) r.push({ t: "letra", l: texto(x) });
       else if (e(x, "div.tv")) { r.push(portal(x)); fora.push(...todos(x, "p.mais").map((q) => limpo(cru(q)))); }
       else if (e(x, "section.cc.pn")) r.push(...notas(x));
+      else if (e(x, "section.cc.ea")) r.push(...pedacos(x, tags(x).flatMap((q) => (q.tagName === "div" ? tags(q) : [q])).filter((q) => !e(q, "p.fonte"))));   // a fonte: metodo
+      else if (e(x, "p.ea-ordem")) r.push({ t: "rotulo", x: texto(x) });
+      else if (e(x, "ol.ea-lista")) r.push({ t: "lista", l: tags(x).map(apoio) });
+      else if (e(x, "div.ea-bancada")) r.push({ t: "lista", l: [apoio(x)] });
       else if (e(x, "section.cc.ibdm")) r.push(...notaDaCidade(x));
       else if (e(x, "span.qp-fora")) r.push({ t: "rotulo", x: texto(x) });
       else if (e(x, "div.cc-leg")) r.push({ t: "legenda", l: tags(x).map(texto) });
@@ -280,7 +294,8 @@ export function converter(html, pedaco) {
 
   /** "Como lemos este número": as frases, a fonte e o que a conta não diz. */
   function metodo(n) {
-    const d = um(n, "details.metodo"), corpo = d && um(d, "div.metodo-corpo"), r = {};
+    const d = um(n, "details.metodo"), corpo = d && um(d, "div.metodo-corpo"), r = {}, solta = um(n, "section.ea") && um(um(n, "section.ea"), "p.fonte");
+    if (solta) r.f = rico(solta);
     if (!corpo) return r;
     for (const x of tags(corpo)) {
       if (e(x, "p.fonte")) r.f = rico(x);

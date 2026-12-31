@@ -32,7 +32,7 @@ export function medidas(l) {
   const com = l.filter((i) => i.p != null), e = escala(com.map((i) => [i.v, i.p]), "", { lista: true }), k = com.findIndex((i) => i.p === Math.max(...com.map((o) => o.p)));
   return e.tr ? l.map((i) => { const c = com.indexOf(i); return c < 0 ? i : { ...i, tr: 1, p: e.larguras[c], ...(i.r == null ? {} : { r: (i.r * e.larguras[k]) / (com[k].p || 1) }) }; }) : l;
 }
-export const linhaDaLista = (l, r) => `<li${l.o ? ' class="outros"' : ""}><p><span>${r(l.n)}</span>${l.v ? `<b>${r(l.v)}${l.vs ? `<small>${x(l.vs)}</small>` : ""}</b>` : ""}</p>${l.p == null ? "" : barra(l.p, null, "", !l.tr)}${l.s ? `<small>${r(l.s)}</small>` : ""}${(l.x ?? []).map((t) => `<small>${r(t)}</small>`).join("")}</li>`;
+export const linhaDaLista = (l, r) => `<li${l.o ? ' class="outros"' : ""}><p><span>${r(l.n)}</span>${l.v ? `<b>${r(l.v)}${l.vs ? `<small>${x(l.vs)}</small>` : ""}</b>` : ""}</p>${l.p == null ? "" : barra(l.p, null, "", !l.tr)}${l.s ? `<small>${r(l.s)}</small>` : ""}${(l.x ?? []).map((t) => `<small>${r(t)}</small>`).join("")}${l.g ? `<details><summary>${x(l.g[0])}</summary><p>${r(l.g[1])}</p></details>` : ""}</li>`;
 export const cartaoDoRepasse = (l) => `<li class="repasse"><p><span>${x(l.n)}</span><b>${x(l.v)}</b></p>${l.q ? `<small>${x(l.q)}</small>` : ""}${l.p == null ? "" : barra(l.p)}${l.s ? `<small class="situacao">${x(l.s)}</small>` : ""}
     ${l.l ? `<ul>${l.l.map(([n, v, s]) => `<li><span>${x(n)}${s ? `<small>${x(s)}</small>` : ""}</span><b>${x(v)}</b></li>`).join("")}${l.mais ? `<li><small>${x(l.mais)}</small></li>` : ""}</ul>` : ""}
     ${l.u ? `<a class="fora" href="${x(l.u)}">${x(l.ut)}${FORA}</a>` : ""}</li>`;

@@ -51,6 +51,8 @@ function diferenca(b) {
 function resumir(q) {
   const parte = () => /^([\d.,]+)%$/.exec(q.b.find((b) => b.t === "medida" && b.l)?.l[0][1] ?? "")?.[1];
   if (q.id === "pessoal" && parte()) q.c = `De cada R$\u00a0100 que entram, R$\u00a0${Math.round(Number(parte().replace(/\./g, "").replace(",", ".")))} vão para pessoal. O máximo da lei é R$\u00a054`;
+  // Aqui a resposta vem antes da explicação: primeiro quanto a cidade recebeu.
+  if (q.id === "emendas-apoio" && q.r[0]) q.r[0] = q.r[0].replace(/^(As comissões da Câmara e do Senado) (também escolhem [^.]+\.) (Em \d{4}, .+? recebeu <b>[^<]+<\/b>) assim(?=[.,])(.*)$/, (_, quem, oque, quanto, resto) => `${quanto} d${quem.replace("As", "as")}${resto} Elas ${oque}`);
   const x = q.b.find((b) => b.t === "portal")?.x;
   if (x) q.c = x.split(/(?<=\.) /)[0].replace(/\.$/, "").replace(/^A Prefeitura e a Câmara entregam bem/, "Sim, a Prefeitura e a Câmara mostram").replace(/^A (Prefeitura|Câmara) entrega bem/, "Sim, a $1 mostra").replace("entregam só em parte", "mostram só uma parte").replace("entrega só em parte", "mostra só uma parte");
 }

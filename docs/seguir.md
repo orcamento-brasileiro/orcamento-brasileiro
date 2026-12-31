@@ -34,6 +34,7 @@ Mock aprovado em 31/12/2026: [Boletim por e-mail: proposta](https://claude.ai/ar
 - **Órgãos:** só os do Executivo do lugar. Câmara, Assembleia, Justiça e consórcios de cidades ficam de fora.
 - **Valor errado:** o portal aceita qualquer número. Os maiores contratos são conferidos um a um, como no site, e a licitação acima de metade do gasto do ano sai sem valor.
 - **Privacidade:** os textos passam pelo filtro do site (`textos_contratos.Limpador`), e o nome de pessoa física contratada não vai no e-mail.
+- **Ritmo:** o portal bloqueia quem pede rápido. As licitações vão uma consulta a cada 2,5 s (uns 15 minutos para 80 lugares) e os contratos, dois dias por vez (uns 30 minutos por mês).
 - **Portal sem resposta:** se a coleta de um lugar falha, quem segue esse lugar fica para a próxima rodada. Rodar de novo no mesmo dia é seguro: quem já recebeu não recebe outra vez.
 
 ## Para ligar (uma vez)

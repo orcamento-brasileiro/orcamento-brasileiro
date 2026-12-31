@@ -82,6 +82,18 @@ COMECOS = [re.compile("(?i)^" + r) for r in (
     r"(?:(?:abertura\s+de\s+)?processo\s+licitat[óo]rio|solicita[çc][ãa]o)\s+(?:destinad[ao]\s+[àa]|para(?:\s+a)?|visando\s+[àa]?|de)\s+(?=contrata|aquisi)",
     r"(?:sele[çc][ãa]o|escolha)\s+d[ae]\s+proposta.{0,60}?\bpara\s+(?:a\s+)?",
     r"a\s+contratada\s+se\s+obriga\s+a\s+",
+    r"(?:ata\s+de\s+)?registro\s+de\s+pre[çc]os?\s+(?:referentes?\s+[àa]o?|para)\s+(?:a\s+)?",
+    r"ades[ãa]o\b.{0,120}?\bata\s+de\s+registro\s+de\s+pre[çc]os?\b.{0,220}?,?\s+para\s+(?:a\s+)?(?=aquisi|contrata|execu|presta|fornec|loca|compra)",
+    r"contrata[çc][ãa]o\s+(?:a\s+ser\s+realizada\s+)?junto\s+[àa]o?\s+\S+\s+para\s+(?:a\s+)?",
+    r"contrata[çc][ãa]o\s+sem\s+car[áa]c?ter\s+de\s+exclusividade\s+(?:de\s+)?",
+    r"contrata[çc][ãa]o\s+de\s+(?:pessoa|empresa)(?:\s+jur[íi]dica)?\s+n[º°o.]*\s*[\d./-]+\s*,?\s*(?:para\s+)?",
+    r"contrata[çc][ãa]o\s+(?:(?:direta|emergencial)\s+)?d[ao]\s+(?:institut|associa|funda|cooperativa)\w*\b.{3,110}?\bpara\s+(?:a\s+)?(?=realiza|presta|execu)",
+    r"contrata[çc][ãa]o\s+de\s+institui[çc][ãa]o\s+financeira\b.{0,140}?\bpara\s+(?:a\s+)?(?:presta[çc][ãa]o,?\s+(?:em\s+car[áa]ter\s+de\s+exclusividade,?\s+)?(?:d[eo]s?\s+)?)?",
+    r"contrata[çc][ãa]o\s+(?:semi-?\s?)?integrada\s+para\s*:?\s*(?:a\s+)?",
+    r"(?:a\s+)?contrata[çc][ãa]o\s+" + _QUEM + r"\s+de\s+(?=servi[çc])",
+    r"(?:a\s+)?contrata[çc][ãa]o\s+" + _QUEM + r"\s*,\s*(?:mediante|por\s+meio|atrav[ée]s)\b[^,]{0,60},.{0,120}?\bpara\s+(?:a\s+)?",
+    r"n[ao]\s+[áa]rea\s+d[aeo]\s+",
+    r"(?:contrata[çc][ãa]o\s*,?\s+)?em\s+car[áa]ter\s+(?:de\s+)?(?:emerg[êe]nci\w*|excepcional)(?:\s+e\s+tempor[áa]rio)?\s*,?\s+(?:d[aeo]s?\s+)?(?=\w{4})",
     r"\d{1,2}(?:\.\d{1,2})+\.?\s+(?=[A-Za-zÀ-ÿ]{4})",
     r"(?:o\s+objeto\s+)?refere-se\s+(?:[àa]o?s?)\s+", r"(?:o\s+valor|o\s+recurso|os\s+recursos)\s+ser(?:[áa]|[ãa]o)\s+(?:destinad|utilizad|aplicad)[ao]s?\s+(?:para\s+)?(?:[àa]o?s?|n[ao]s?|em)?\s+",
     r"\d{1,2}\s*[-–.)]\s+(?=[A-Za-zÀ-ÿ]{4})",
@@ -101,7 +113,7 @@ FIM = re.compile(r"(?i)\s*(?:[,;]\s*|\s[-–]\s*|\.\s+|\s)\(?(?=(?:conforme|de a
                  r"a\s+serem?\s|a\s+realizar-se|com\s+(?:o\s+)?(?:fornecimento|emprego|material)|incluindo|inclusive|incluso|compreendendo|contemplando|"
                  r"no\s+[âa]mbito|objeto\s+d[eoa]|vinculad[ao]|referente\s+ao\s+(?:conv|contrato|processo|termo)|sob\s+(?:o\s+)?regime|pelo\s+per[íi]odo|com\s+recursos|recursos?\s+(?:de|do|da)|"
                  r"especifica[çc][õo]es|popularmente conhecid[ao]|condi[çc][õo]es|quantidades|lei\s+(?:n|14|8)|\(?renovado|termo de (?:refer|conv|compr)|conv[êe]nio|contrato de repasse|edital|item exclusivo|"
-                 r"nov[ao]s?,?\s+zero|zero\s+km|devidamente)\b)")
+                 r"nov[ao]s?,?\s+zero|zero\s+km|devidamente|que\s+(?:ter[áa]|ser[áa]))\b)")
 FRACO = re.compile(r"(?i)\s+(?:e|com|para|em|na|no|nas|nos|de|da|do|das|dos|por|que|,|a|o|ao|à|às|as|os|ou|sob|entre|cujo|bem|sua|seu)$")
 # Depois destas palavras vem um nome próprio: serve para devolver a maiúscula aos textos escritos só em maiúsculas.
 LUGAR = re.compile(r"\b(ee[bfim]+|ruas?|avenidas?|av\.?|bairros?|servid[ãa]o|travessa|pra[çc]a|estrada|rodovia|escola|creche|emei|emef|cmei|igarap[ée]|c[óo]rrego|rio|distrito|loteamento|comunidade|"
@@ -143,6 +155,8 @@ MEIO = re.compile(r"(?i)^(?:/|(?:e|ou|de|d[ao]s?|que|qual|s|com|por|para|car[áa
                   r"futur[ao]s?|natureza|integrada|direta|emergencial|parcelad[ao]|el[ée]trica|engenharia|elabora[çc][ãa]o\s+e|empresas?|objeto|constitui|formaliza[çc][ãa]o|mediante|financeira|especializad[ao]s?)\b|n[º°]|\d+[º°\)]|empresas?\b.{0,30},)")
 
 
+_POR_EXTENSO = (r"(?:uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|(?:quat|c)orze|quinze|dez[ea]sseis|dez[ea]ssete|dezoito|dez[ea]nove|vinte|trinta|quarenta|cinq[uü]enta|"
+                r"sessenta|setenta|oitenta|noventa|cem|cento|(?:duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)ent[ao]s|quinhent[ao]s|mil)")
 _INSUMO = r"(?:todos\s+os\s+)?(?:materia(?:l|is)|m[ãa]o[- ]de[- ]obra|equipamentos?|insumos|ferramentas|m[áa]quinas|servi[çc]os)(?:\s+necess[áa]ri[ao]s?)?"
 # ", com fornecimento de material e mão de obra," no meio da frase não diz o que é a obra.
 MATERIAL = re.compile(rf"(?i)\s*[,(]?\s*\b(?:incluindo\s+|incluso\s+|com\s+)(?:o\s+)?fornecimento\s+(?:total\s+|integral\s+)?(?:de|dos)\s+{_INSUMO}(?:(?:\s*,|\s+e|\s*,?\s+bem\s+como)\s+(?:de\s+)?{_INSUMO})*\s*[,)]?")
@@ -158,6 +172,8 @@ def sem_formula(texto: str) -> str:
     if (m := MATERIAL.search(s)) and m.start() >= 20 and re.match(r"\s*(?!constru|reform|paviment|drena|amplia)\w+,", s[m.end():]):
         s = s[: m.start()]   # a lista de insumos continua ("…, ferramentas, transporte, ensaios"): o que interessa já foi dito
     s = MATERIAL.sub(" ", s)
+    s = re.sub(rf"(?i)\b0*(\d[\d.]*)\s*(?:\(\s*{_POR_EXTENSO}(?:(?:\s*,\s*|\s+)(?:e\s+)?{_POR_EXTENSO})*\s*\)|(?!mil\b){_POR_EXTENSO}(?:(?:\s*,\s*|\s+)(?:e\s+)?{_POR_EXTENSO})*\b)", r"\1", s)   # "4 (quatro)", "01 um"
+    s = re.sub(r"(?<=[\s:])\d\)\s+(?=[A-Za-zÀ-ÿ]{4})", "", s)   # "para: 1) projeto e 2) execução"
     antes = None
     while s and s != antes:
         antes = s
@@ -172,7 +188,7 @@ VAGO = re.compile(r"(?i)^(?:(?:presta[çc][ãa]o de |execu[çc][ãa]o de )?(?:se
                   r"(?: (?:e servi[çc]os|comuns?|t[ée]cnic[ao]s?|especializad[ao]s?|cont[íi]nuos?|de engenharia|diversos))*|[\d./ -]+)$")
 
 
-SEM_ASSUNTO = re.compile(r"(?i)\binscrit[ao]\s+no\s+cnpj\b|^(?:formaliza[çc][ãa]o|ades[ãa]o)\b.{0,20}$|^pesquisa gerada")
+SEM_ASSUNTO = re.compile(r"(?i)^ades[ãa]o\b(?!.*\b(?:para|de\s+\d)\b)|^(?:o\s+)?contrato\s+de\s+patroc|\binscrit[ao]\s+no\s+cnpj\b|^(?:formaliza[çc][ãa]o|ades[ãa]o)\b.{0,20}$|^pesquisa gerada")
 
 
 def titulo_curto(texto: str, cidade: str = "", uf: str = "") -> str:
@@ -186,7 +202,6 @@ def titulo_curto(texto: str, cidade: str = "", uf: str = "") -> str:
         s = s[: m.start()]
     # Uma frase só: "Módulos esportivos.Serão contemplados…". A abreviatura ("Prof. Tito", "Av. Brasil") não é fim de frase.
     s = re.split(r"(?<=[a-zà-ÿ]{4})\.\s*(?=[A-ZÀ-Ü])|(?<=[A-ZÀ-Ü]{5})\.\s+(?=[A-ZÀ-Ü])|\s\*", s)[0]
-    s = re.sub(r"^0*(\d+)\s*\([A-Za-zÀ-ÿ ]+\)\s+", r"\1 ", s)
     if cidade:   # todo o e-mail é sobre a cidade: o nome dela só alonga
         nome = rf"{re.escape(cidade)}(?:\s*[/-]\s*{uf or 'XX'}\b)?"
         s = aplicativo.com_a_cidade(s, cidade, uf)
@@ -197,9 +212,9 @@ def titulo_curto(texto: str, cidade: str = "", uf: str = "") -> str:
     if len(s) > MAXIMO:
         corte = s[:MAXIMO + 1]
         virgula = max(corte.rfind(", "), corte.rfind(" ("), corte.rfind("; "))
-        if virgula < 35:   # "Pavimentação de vias da região central e repavimentação de…": fica a primeira parte
+        if virgula < 42:   # "Pavimentação de vias da região central e repavimentação de…": fica a primeira parte
             virgula = corte.rfind(" e ")
-        cortado = virgula < 35
+        cortado = virgula < 42
         s = corte[: corte.rfind(" ")] if cortado else corte[:virgula]
     else:
         cortado = False

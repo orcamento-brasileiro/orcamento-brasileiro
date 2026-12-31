@@ -2,7 +2,7 @@ name: Boletim
 
 # O e-mail mensal de quem segue uma cidade ou um estado (.github/scripts/boletim.py).
 # Antes do envio, coleta as licitações, os contratos e as emendas novas dos lugares seguidos
-# (pipeline: novidades_lugares.py). O portal de contratações é lento: a coleta de um mês leva uns 30 minutos.
+# (pipeline: novidades_lugares.py). O portal de contratações é lento: a coleta de um mês leva uns 45 minutos.
 # Só manda para quem tem novidade desde o último e-mail; sem novidade, ninguém recebe nada.
 # Roda no dia 27, depois das cargas mensais (supersalários até o dia 25, bimestral no dia 1º e 31).
 on:
@@ -32,7 +32,7 @@ permissions:
 jobs:
   boletim:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     if: vars.SEGUIR_LIGADO == '1' || github.event_name == 'workflow_dispatch'
     env:
       CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

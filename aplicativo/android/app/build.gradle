@@ -26,10 +26,10 @@ android {
     buildTypes {
         debug {
             // Só na versão de teste: -Psite=http://localhost:4321 abre o site do computador (com adb reverse).
-            buildConfigField 'String', 'SITE', "\"${project.findProperty('site') ?: 'https://orcamentobrasileiro.com.br'}\""
+            buildConfigField 'String', 'SITE', "\"${project.findProperty('site') ?: 'https://orcamento.com.br'}\""
         }
         release {
-            buildConfigField 'String', 'SITE', '"https://orcamentobrasileiro.com.br"'
+            buildConfigField 'String', 'SITE', '"https://orcamento.com.br"'
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

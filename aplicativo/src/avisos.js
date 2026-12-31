@@ -42,7 +42,7 @@ export async function abertoPorAviso() {
 /** Sai para o site: a página que não abriu, a que um aviso pediu, a da cidade ou o início. */
 export async function abrirSite({ deNovo = false } = {}) {
   if (Avisos) await Avisos.site({ deNovo });
-  else location.href = "https://orcamentobrasileiro.com.br/";
+  else location.href = "https://orcamento.com.br/";
 }
 
 // ---- O que o telefone faz além dos avisos ----

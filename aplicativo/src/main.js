@@ -16,7 +16,7 @@ import { esquecerNomes, semDados } from "./telas.js";
 import { deCidade, escapar as x, procurar, UFS } from "./texto.js";
 
 const tela = document.getElementById("tela");
-const SITE = import.meta.env?.VITE_SITE || "https://orcamentobrasileiro.com.br";
+const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
 
 const icone = (d, classe = "") => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const DIREITA = icone('<path d="M9 5l7 7-7 7"/>', "seta");

@@ -121,7 +121,7 @@ export async function retrato(tela, c) {
     copiar(tela, folha);
     const pe = document.createElement("p");
     pe.className = "assina";
-    pe.innerHTML = `<b>${x(c.nome)} (${c.uf})</b><span>orcamentobrasileiro.com.br</span>`;
+    pe.innerHTML = `<b>${x(c.nome)} (${c.uf})</b><span>orcamento.com.br</span>`;
     folha.append(pe);
     folha.style.minHeight = `${ALTO}px`;
     const base = folha.getBoundingClientRect(), quadro = document.createElement("canvas");

@@ -3,6 +3,7 @@ package br.com.orcamentobrasileiro.app;
 import android.content.Context;
 import android.net.Uri;
 import java.util.Arrays;
+import java.util.List;
 
 /** Os endereços: o site, a página da cidade escolhida e as telas do próprio aplicativo. */
 final class Site {
@@ -29,9 +30,12 @@ final class Site {
         return !nome.isEmpty() && !Arrays.asList("inicio", "boas-vindas", "assuntos", "avisos", "sem-rede").contains(nome);
     }
 
+    /** Links antigos têm o endereço de antes, que leva à mesma página no de agora. */
+    private static final List<String> OUTROS = Arrays.asList("https://www.orcamento.com.br", "https://orcamentobrasileiro.com.br", "https://www.orcamentobrasileiro.com.br");
+
     static boolean eDoSite(Uri u) {
         String de = u.getScheme() + "://" + u.getAuthority();
-        return ORIGEM.equals(de) || "https://www.orcamentobrasileiro.com.br".equals(de);
+        return ORIGEM.equals(de) || OUTROS.contains(de);
     }
 
     /** A página da cidade escolhida, ou null. */

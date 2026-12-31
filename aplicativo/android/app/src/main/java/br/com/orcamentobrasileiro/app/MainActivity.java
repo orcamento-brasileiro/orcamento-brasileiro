@@ -15,7 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 /**
- * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamentobrasileiro.com.br na hora: o que muda no site muda aqui.
+ * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda aqui.
  * Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (src/main.js), porque têm de funcionar sem rede.
  */
 public class MainActivity extends BridgeActivity {

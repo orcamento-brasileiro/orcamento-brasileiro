@@ -2,7 +2,7 @@ import Foundation
 
 /// Os endereços: o site, a página da cidade escolhida e as telas do próprio aplicativo (as mesmas do Android, feitas em ../src).
 enum Site {
-    static let origem = Bundle.main.object(forInfoDictionaryKey: "Site") as? String ?? "https://orcamentobrasileiro.com.br"
+    static let origem = Bundle.main.object(forInfoDictionaryKey: "Site") as? String ?? "https://orcamento.com.br"
     static let inicio = origem + "/"
     static let esquema = "orcamento"
     private static let telas = esquema + "://app/#/"
@@ -18,10 +18,13 @@ enum Site {
         return !["inicio", "boas-vindas", "assuntos", "avisos", "sem-rede"].contains(nome)
     }
 
+    /// Links antigos têm o endereço de antes, que leva à mesma página no de agora.
+    private static let outros = ["https://www.orcamento.com.br", "https://orcamentobrasileiro.com.br", "https://www.orcamentobrasileiro.com.br"]
+
     static func eDoSite(_ u: URL?) -> Bool {
         guard let u, let esquema = u.scheme, let host = u.host else { return false }
         let de = "\(esquema)://\(host)" + (u.port.map { ":\($0)" } ?? "")
-        return de == origem || de == "https://www.orcamentobrasileiro.com.br"
+        return de == origem || outros.contains(de)
     }
 
     /// A página da cidade escolhida, ou nil.

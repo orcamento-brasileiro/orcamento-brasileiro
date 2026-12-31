@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { caminho } from "../src/dados.js";
 
-const lista = await (await fetch("https://orcamentobrasileiro.com.br/cidades/lista.json")).json();
+const lista = await (await fetch("https://orcamento.com.br/cidades/lista.json")).json();
 const saida = lista
   .sort((a, b) => b[3] - a[3])
   .map(([nome, uf, endereco, , ibge]) => {

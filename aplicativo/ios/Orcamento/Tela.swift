@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 
-/// O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamentobrasileiro.com.br na hora: o que muda no site muda
+/// O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda
 /// aqui. Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (../src), porque têm de funcionar sem rede.
 final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UITabBarDelegate {
     private enum Aba: Int, CaseIterable {

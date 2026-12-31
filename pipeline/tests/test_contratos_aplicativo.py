@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "aplicativo" / "scripts"))
 
 @pytest.fixture(scope="module")
 def quem_e():
-    from pessoas import Pessoas
+    from orcamento_pipeline.pessoas import Pessoas
     comuns = ("paciente remedio medicamento compra aquisicao escola casa aluguel servico empresa ambulancia transporte pacientes secretaria saude hospital show para aula danca artista praca urgencia programa "
               "crianca adolescente centro referencia profissionais medicos gestao unidade alunos estadual municipal construcao tintas idosa instituicoes credenciadas material animais silvestres tratamento").split()
     return Pessoas({"fulana": 9, "beltrano": 9}, {"quixote": 9, "sicrano": 9}, {"rua": 900, "da": 9000, "de": 9000, **{p: 2000 for p in comuns}}, ["Beltrano Quixote do Sul"])
@@ -51,7 +51,7 @@ def test_texto_sobre_alguem_atendido_vira_um_neutro(quem_e, texto, fica):
 
 
 def test_dos_outros_textos_sai_so_o_que_e_da_pessoa(quem_e):
-    from contratos import sem_dados, sem_nome
+    from orcamento_pipeline.textos_contratos import sem_dados, sem_nome
     for texto, fica in [
         ("Oficina de dança, contato (11) 91234-5678", "Oficina de dança"),
         ("Oficina de dança. E-mail fulana@exemplo.com.br", "Oficina de dança."),
@@ -72,7 +72,7 @@ def test_dos_outros_textos_sai_so_o_que_e_da_pessoa(quem_e):
     ("Coração &amp; pulm&#227;o", "Coração & pulmão"),
 ])
 def test_acento_quebrado_volta_a_ser_letra(texto, fica):
-    from contratos import limpo
+    from orcamento_pipeline.textos_contratos import limpo
     assert limpo(texto) == fica
 
 
@@ -103,7 +103,7 @@ def test_os_maiores_contratos_do_site_saem_com_o_texto_da_lista(tmp_path, monkey
     ("no valor de R$ 123.456.789,09", "no valor de R$ 123.456.789,09"),
 ])
 def test_o_texto_sai_sem_cpf_nem_cortado(texto, fica):
-    from sem_cpf import tem_cpf, texto_sem_cpf
+    from orcamento_pipeline.cpf import tem_cpf, texto_sem_cpf
     assert texto_sem_cpf(texto) == fica
     assert not tem_cpf(fica)
 
@@ -118,5 +118,5 @@ def test_o_texto_sai_sem_cpf_nem_cortado(texto, fica):
     ("EMPRESA LTDA 12.345.678/0001-95", "EMPRESA LTDA 12.345.678/0001-95"),
 ])
 def test_no_nome_sai_tambem_o_cpf_cortado(nome, fica):
-    from sem_cpf import nome_sem_cpf
+    from orcamento_pipeline.cpf import nome_sem_cpf
     assert nome_sem_cpf(nome) == fica

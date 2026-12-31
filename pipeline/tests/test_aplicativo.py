@@ -79,3 +79,19 @@ def test_plano_nao_liberado_nao_vira_destino(tmp_path, monkeypatch):
     assert a.gerar(f"{tmp_path}/p.parquet", f"{tmp_path}/t.parquet", 2025) == 1
     linha, = json.loads((tmp_path / "v1" / "3170206.json").read_text(encoding="utf-8"))["meses"][0]["linhas"]
     assert (linha["para"], linha["v"]) == ("Reforma da praça", 5000)
+
+
+def test_autores_acha_a_pessoa_por_qualquer_nome_das_emendas(tmp_path, monkeypatch):
+    pessoa = lambda nome, uf, **mais: {"nome": nome, "uf": uf, "cargo": "Deputado federal", "partido": "PX", "atual": True, **mais}
+    (tmp_path / "emendas-mapa-resumo.json").write_text(json.dumps({"base": "https://exemplo.test/m", "versao": "v"}), encoding="utf-8")
+    (tmp_path / "politicos.json").write_text(json.dumps({"politicos": [
+        pessoa("Paulinho da Força", "SP", autor="Paulinho da Forca", nomes=["Paulinho da Forca", "Paulo Pereira da Silva"]),
+        pessoa("Mariana Carvalho", "RO", autor="Mariana Carvalho"),
+        pessoa("Mariana Carvalho", "MA", autor=None),                          # a homônima sem emendas não toma o lugar da outra
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(a, "REFERENCIA", tmp_path)
+    monkeypatch.setattr(a, "PUBLICO", tmp_path)
+    monkeypatch.setattr(a, "ler", lambda url: {})
+    r, _ = a.autores()
+    assert r["paulo-pereira-da-silva"] == r["paulinho-da-forca"] and r["paulinho-da-forca"]["nome"] == "Paulinho da Força"
+    assert "Rondônia" in r["mariana-carvalho"]["cargo"]

@@ -33,6 +33,20 @@ export interface Emendas {
   /** [município, UF, código IBGE, valor] */
   onde: [string, string, string | null, number][];
   area: [string, number][];
+  /** [nome na CGU, valor], só no ano em que não é apenas o autor da página; o total já soma todos */
+  nomes?: [string, number][];
+}
+/** Outra pessoa com emendas e o mesmo nome (na CGU ou na página). As emendas dela não entram nesta página. */
+export interface Homonimo {
+  nome: string;
+  uf: string | null;
+  pagina: string | null;
+  /** os anos em que as emendas dela foram pagas */
+  anos: number[];
+  /** [primeiro, último] ano das emendas dela */
+  feitas: [number, number] | null;
+  /** a busca pelo nome (/emendas/buscar?autor=) mostra as duas pessoas somadas */
+  junto: boolean;
 }
 export interface Ano {
   cota?: Cota;
@@ -81,6 +95,11 @@ export interface Politico {
   foto: string | null;
   /** o nome do autor nas emendas (/emendas/buscar?autor=) */
   autor: string | null;
+  /** todos os nomes da pessoa nas emendas, se forem mais de um */
+  nomes?: string[];
+  homonimos?: Homonimo[];
+  /** [primeiro, último] ano das emendas desta pessoa, só quando há homônimos */
+  feitas?: [number, number] | null;
   tse: Tse | null;
   assessores: number | null;
   anos: Record<string, Ano>;
@@ -128,24 +147,40 @@ export const docPoliticos: DocPoliticos | null = Object.values(arquivos)[0] ?? n
 
 export const caminhoPolitico = (p: Pick<Politico, "uf" | "slug">) => `/politicos/${p.uf.toLowerCase()}/${p.slug}`;
 
-/** O autor das emendas (como a CGU escreve, ou como o explorador escreve) → endereço da página do político. */
-export function mapaAutores(): Record<string, string> {
-  const m: Record<string, string> = {};
-  // Quem passou pelas duas Casas tem o mesmo autor nas duas páginas: vale a do cargo atual.
-  for (const p of docPoliticos?.politicos ?? []) if (p.autor && (p.atual !== false || !m[slug(p.autor)])) m[slug(p.autor)] = caminhoPolitico(p);
-  return m;
-}
-/** slug do autor das emendas → o partido de hoje, só de quem tem página (o mapa das emendas mostra ao lado do nome). */
-export function partidosDosAutores(): Record<string, string> {
-  const m: Record<string, string> = {};
+/** slug do nome nas emendas → a página da pessoa. Vale qualquer nome que a CGU use para ela. Quando duas pessoas têm o mesmo
+ *  nome, vale a que teve emendas pagas por último (no empate, a de maior valor); a página dela fala da outra. */
+const porAutor = (() => {
+  const m = new Map<string, { p: Politico; ano: number; valor: number }>();
+  const por = (nome: string, p: Politico, ano: number, valor: number) => {
+    const k = slug(nome), ja = m.get(k);
+    if (!ja || ano > ja.ano || (ano === ja.ano && valor > ja.valor)) m.set(k, { p, ano, valor });
+  };
   for (const p of docPoliticos?.politicos ?? []) {
-    if (!p.autor || !p.partido || (p.atual === false && m[slug(p.autor)])) continue;
-    m[slug(p.autor)] = /^s\/ ?partido$/i.test(p.partido) ? "sem partido" : nomePartido(p.partido);
+    for (const nome of [...(p.autor ? [p.autor] : []), ...(p.nomes ?? [])]) por(nome, p, 0, 0);
+    for (const [ano, { emendas: e }] of Object.entries(p.anos)) for (const [nome, v] of e?.nomes ?? (e && p.autor ? [[p.autor, e.total] as [string, number]] : [])) por(nome, p, Number(ano), v);
+  }
+  return new Map([...m].map(([k, { p }]) => [k, p]));
+})();
+/** O político pelo nome que está nas emendas. */
+export const doAutor = (autor: string): Politico | undefined => porAutor.get(slug(autor));
+export const politicoDoAutor = (autor: string): string | null => { const p = doAutor(autor); return p ? caminhoPolitico(p) : null; };
+/** slug do nome nas emendas → endereço da página do político. */
+export const mapaAutores = (): Record<string, string> => Object.fromEntries([...porAutor].map(([k, p]) => [k, caminhoPolitico(p)]));
+/** slug do nome nas emendas → o partido de hoje, só de quem tem página (o mapa das emendas mostra ao lado do nome). */
+export const partidosDosAutores = (): Record<string, string> => Object.fromEntries([...porAutor].flatMap(([k, p]) =>
+  p.partido ? [[k, /^s\/ ?partido$/i.test(p.partido) ? "sem partido" : nomePartido(p.partido)]] : []));
+
+/** O que a busca avisa num nome: os outros nomes da mesma pessoa e as pessoas diferentes que o usam. Só os nomes com aviso. */
+export interface AvisoDoNome { outros: string[]; pessoas: { nome: string; uf: string | null; pagina: string | null; feitas: [number, number] | null }[] }
+export function avisosDosNomes(): Record<string, AvisoDoNome> {
+  const m: Record<string, AvisoDoNome> = {};
+  for (const [k, p] of porAutor) {
+    const outros = (p.nomes ?? []).filter((n) => slug(n) !== k), juntos = (p.homonimos ?? []).filter((h) => h.junto);
+    if (!outros.length && !juntos.length) continue;
+    m[k] = { outros, pessoas: juntos.length ? [{ nome: p.nome, uf: p.uf, pagina: caminhoPolitico(p), feitas: p.feitas ?? null }, ...juntos.map(({ nome, uf, pagina, feitas }) => ({ nome, uf, pagina, feitas }))] : [] };
   }
   return m;
 }
-const autores = mapaAutores();
-export const politicoDoAutor = (autor: string): string | null => autores[slug(autor)] ?? null;
 
 /** O ano que a página abre: o último fechado, se houver dado nele; senão o mais recente. */
 export function anoPadrao(p: Politico): string {

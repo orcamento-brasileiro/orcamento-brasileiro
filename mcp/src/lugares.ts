@@ -4,12 +4,12 @@
 export type Linha = [number, string, string, "cidade" | "estado", number, number, string];
 export type Tipo = Linha[3];
 
-const UFS = new Set("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" "));
+export const UFS = new Set("AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" "));
 export const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 export const rotulo = (l: Linha) => (l[3] === "estado" ? `${l[1]} (${l[0] === 53 ? "DF" : "estado"})` : `${l[1]}/${l[2]}`);
 
 /** A página do lugar no site. */
-export const pagina = (l: Linha) => `https://orcamentobrasileiro.com.br/${l[3] === "estado" ? `estados/${l[2].toLowerCase()}` : `cidades/${l[2].toLowerCase()}/${l[6].replaceAll(" ", "-")}`}`;
+export const pagina = (l: Linha) => `https://orcamento.com.br/${l[3] === "estado" ? `estados/${l[2].toLowerCase()}` : `cidades/${l[2].toLowerCase()}/${l[6].replaceAll(" ", "-")}`}`;
 
 /** "Brasil", "União", "governo federal": não é um lugar daqui, e "Brasil Novo/PA" não é o que a pessoa quer. */
 export const ehBrasil = (texto: string) => /^(o )?(brasil|uniao|pais|governo federal|governo do brasil|governo central)$/.test(normal(texto));
@@ -17,7 +17,7 @@ export const ehBrasil = (texto: string) => /^(o )?(brasil|uniao|pais|governo fed
 export type Achado = { lugar: Linha } | { candidatos: Linha[]; exatos: boolean };
 
 /** Distância de edição, parando quando passa do limite. */
-function distancia(a: string, b: string, limite: number): number {
+export function distancia(a: string, b: string, limite: number): number {
   if (Math.abs(a.length - b.length) > limite) return limite + 1;
   let antes = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {

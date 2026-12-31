@@ -80,9 +80,9 @@ const fraseEducacao =
 </Base>
 
 <script>
+  import { licoesLidas } from "../../lib/licoes-lidas";
   // ✓ nas lições lidas e "continue aqui" na primeira que falta
-  let lidas = new Set<string>();
-  try { lidas = new Set(JSON.parse(localStorage.getItem("aprenda:lidas") ?? "[]")); } catch { /* sem armazenamento */ }
+  const lidas = licoesLidas();
   if (lidas.size) {
     const itens = [...document.querySelectorAll<HTMLElement>("li[data-licao]")];
     for (const li of itens) {

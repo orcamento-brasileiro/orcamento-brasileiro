@@ -79,7 +79,7 @@ jobs:
       - name: Mapa
         run: |
           mkdir -p site/public/data/mapa
-          curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json https://orcamentobrasileiro.com.br/data/mapa/nomes.json
+          curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json https://orcamento.com.br/data/mapa/nomes.json
           uv run --project pipeline emendas-mapa-estadual
 
       - name: Mapa no bucket

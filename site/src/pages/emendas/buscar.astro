@@ -7,7 +7,7 @@
  * de parlamentar, entidade e lugar e a busca consultam no navegador, com o DuckDB, dois Parquet no
  * bucket público (os pagamentos e os textos: planos das emendas Pix, convênios e parcerias).
  */
-import { docPoliticos, partidosDosAutores } from "../../lib/politicos";
+import { avisosDosNomes, doAutor, partidosDosAutores } from "../../lib/politicos";
 import { slug } from "../../lib/cidades";
 import Base from "../../layouts/Base.astro";
 import { moedaCurta } from "../../lib/formato";
@@ -43,9 +43,8 @@ const mapa = Object.values(arqMapa)[0]?.base;
 const partidos = partidosDosAutores();
 const titulo = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().split(/\s+/).map((p, i) => (i > 0 && pequenas.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(" ") : s);
 // Quem mais mandou: o nome com acento, a Casa e o estado vêm da página do político; o rosto, da pasta do mapa.
-const politicos = new Map((docPoliticos?.politicos ?? []).filter((p) => p.autor && p.atual !== false).map((p) => [slug(p.autor!), p]));
 const autores = (r?.autores ?? []).map(([a, valor]) => {
-  const p = politicos.get(slug(a));
+  const p = doAutor(a);
   const casa = p?.cargo === "Senador" ? "Senado" : p?.cargo === "Deputado federal" ? "Câmara" : "";
   return { autor: a, nome: p?.nome ?? a, onde: [casa, p?.uf].filter(Boolean).join(" · "), foto: mapa && p ? `${mapa}/mini/${slug(a)}.jpg` : "", valor };
 });
@@ -164,6 +163,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
 </Base>
 
 <script type="application/json" id="autores-partidos" set:html={JSON.stringify(partidos)}></script>
+<script type="application/json" id="autores-avisos" set:html={JSON.stringify(avisosDosNomes())}></script>
 <script is:inline type="module">
   const raiz = document.querySelector("[data-emendas]");
   const PAG = raiz?.dataset.pagamentos, TXT = raiz?.dataset.textos;
@@ -656,6 +656,17 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
   /** O ano da página: o pedido no endereço, ou o último ano fechado, ou o mais recente com pagamento. */
   const anoDaPagina = (anos) => Number(params.get("ano")) || (anos.includes(Number(raiz.dataset.ano)) ? Number(raiz.dataset.ano) : anos.at(-1));
 
+  /** O nome engana de dois jeitos: a mesma pessoa aparece com outro nome, ou pessoas diferentes têm o mesmo. Esta página é do
+   *  nome, como o governo escreve; a do político (/politicos/…) é da pessoa. */
+  function avisoDoNome(a) {
+    const x = JSON.parse(document.getElementById("autores-avisos")?.textContent || "{}")[slug(a)];
+    if (!x) return "";
+    const de = (f) => (!f ? "" : f[0] === f[1] ? `: emendas de ${f[0]}` : `: emendas de ${f[0]} a ${f[1]}`);
+    const pessoa = (p) => `<li>${p.pagina ? `<a href="${esc(p.pagina)}">${esc(p.nome)} (${esc(p.uf)})</a>` : `${esc(p.nome)} (${esc(p.uf)})`}${de(p.feitas)}</li>`;
+    return `<div class="aviso-nome">${x.pessoas.length ? `<p>${x.pessoas.length === 2 ? "Duas" : x.pessoas.length} pessoas têm este nome nas emendas, e os valores daqui somam ${x.pessoas.length === 2 ? "as duas" : "todas"}. Na página de cada político estão só as dele:</p><ul>${x.pessoas.map(pessoa).join("")}</ul>` : ""}
+      ${x.outros.length ? `<p>A mesma pessoa também aparece nas emendas como ${emLista(x.outros.map((n) => linkAutor(n)))}. Esta página mostra só as que estão em nome de ${esc(a)}.</p>` : ""}</div>`;
+  }
+
   async function autor() {
     const a = params.get("autor");
     carregandoFicha();
@@ -692,6 +703,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
       if (href && p && !p.querySelector("[data-pagina-politico]")) p.insertAdjacentHTML("beforeend", ` <a data-pagina-politico href="${esc(href)}">Ver a página de ${esc(a)}: salário, cota parlamentar e eleição ›</a>`);
     }).catch(() => {});
     saida.innerHTML = `
+      ${avisoDoNome(a)}
       ${botoesAno(anos, ano, `/emendas/buscar?autor=${encodeURIComponent(a)}`)}
       <div class="tres">
         <section><h3>Para onde</h3>${barras(onde, lugarRot)}</section>
@@ -871,6 +883,9 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     > .degraus { padding-top: 20px; }
     > .degraus:not([hidden]) + .topo { padding-top: 24px; }
     .voltar-resultado { padding: 4px 0 12px; }
+    .aviso-nome { margin: 0 0 20px; padding: 12px 16px; background: var(--papel-escuro); font-size: 15px; line-height: 1.55; color: var(--texto-2); max-width: 900px; }
+    .aviso-nome p { margin: 0; } .aviso-nome p + p, .aviso-nome ul + p { margin-top: 8px; }
+    .aviso-nome ul { margin: 6px 0 0; padding-left: 20px; }
     .topo { padding: 36px 0 20px; display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
     .topo h1 { font-size: 56px; line-height: 1; letter-spacing: -0.025em; }
 

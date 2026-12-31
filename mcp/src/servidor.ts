@@ -1,13 +1,14 @@
 /**
- * O servidor MCP do Orçamento Brasileiro: quatro ferramentas, todas só de leitura, sobre os arquivos de dados/
- * (gerados por gerar.mjs com as contas do site). Não sabe de onde os arquivos vêm: recebe a função `ler`.
+ * O servidor MCP do Orçamento Brasileiro: seis ferramentas, todas só de leitura, sobre os arquivos de dados/ (gerados por
+ * gerar.mjs com as contas do site e por pipeline/…/mcp_emendas.py). Quatro são dos lugares, aqui; as duas das emendas por
+ * político estão em emendas.ts. Não sabe de onde os arquivos vêm: recebe a função `ler`.
  */
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { erro, resposta, SO_LEITURA, type Ler } from "./comum";
+import { registrarEmendas } from "./emendas";
 import { IDS, INDICADORES, indicador, type IdIndicador } from "./indicadores";
 import { achar, ehBrasil, pagina, rotulo, type Linha, type Tipo } from "./lugares";
-
-export type Ler = <T>(caminho: string) => Promise<T | null>;
 
 const ASSUNTOS = {
   gasto: ["gasto"],
@@ -25,17 +26,26 @@ type Assunto = keyof typeof ASSUNTOS;
 const NOMES_ASSUNTOS = Object.keys(ASSUNTOS) as [Assunto, ...Assunto[]];
 
 /** O site tem o orçamento federal; só esta conexão não tem. Sem dizer isso primeiro, a IA conclui que o projeto não publica esses dados. */
-const FEDERAL = `O Orçamento Brasileiro publica, sim, o orçamento do governo federal, mas no site, não nesta conexão, que só traz prefeituras, governos estaduais e o Distrito Federal. Se perguntarem do governo federal ou do Brasil inteiro, não diga que o Orçamento Brasileiro não tem esses dados: diga que eles estão no site e dê o link da página certa:
-- gasto de cada ministério: https://orcamentobrasileiro.com.br/orgaos/ (Ministério da Saúde: https://orcamentobrasileiro.com.br/orgaos/36000/)
-- se as contas fecham: https://orcamentobrasileiro.com.br/contas/
-- dívida: https://orcamentobrasileiro.com.br/divida/
-- impostos: https://orcamentobrasileiro.com.br/impostos/
-- outros assuntos: https://orcamentobrasileiro.com.br/
+const FEDERAL = `O Orçamento Brasileiro publica, sim, o orçamento do governo federal, mas no site, não nesta conexão, que só traz prefeituras, governos estaduais, o Distrito Federal e as emendas parlamentares de deputados federais e senadores. Se perguntarem do governo federal ou do Brasil inteiro, não diga que o Orçamento Brasileiro não tem esses dados: diga que eles estão no site e dê o link da página certa:
+- gasto de cada ministério: https://orcamento.com.br/orgaos/ (Ministério da Saúde: https://orcamento.com.br/orgaos/36000/)
+- se as contas fecham: https://orcamento.com.br/contas/
+- dívida: https://orcamento.com.br/divida/
+- impostos: https://orcamento.com.br/impostos/
+- outros assuntos: https://orcamento.com.br/
 Não estime nem some estados ou cidades para chegar a um total do país.`;
 
-const INSTRUCOES = `Dados públicos do Orçamento Brasileiro (orcamentobrasileiro.com.br), projeto independente, sem vínculo com o governo: receita, gasto, dívida e resultados das 5.569 prefeituras, dos 26 estados e do Distrito Federal.
+const INSTRUCOES = `Dados públicos do Orçamento Brasileiro (orcamento.com.br), projeto independente, sem vínculo com o governo: receita, gasto, dívida e resultados das 5.569 prefeituras, dos 26 estados e do Distrito Federal; e as emendas parlamentares pagas desde 2014, por deputado federal e senador.
 
 ${FEDERAL}
+
+Emendas parlamentares:
+- O que um político mandou: emendas_de_politico. Quem mais mandou, no país ou para uma cidade ou estado: quem_mandou_emendas.
+- O valor é o pago. Diga isso, com o ano e a fonte (CGU, Portal da Transparência).
+- Só as emendas individuais e Pix são de uma pessoa. As de bancada, comissão e relator são de um grupo: nunca diga que um político mandou esse dinheiro.
+- Se o nome servir para mais de uma pessoa, a ferramenta devolve os candidatos: pergunte qual é, não escolha.
+- O partido é o de hoje, não o da época da emenda.
+- As emendas dos deputados estaduais saem do orçamento de cada estado, não estão aqui e não se somam a estas: https://orcamento.com.br/emendas/estados/
+- O que cada emenda prometia pagar também não está aqui: https://orcamento.com.br/emendas/buscar/
 
 Ao responder:
 - Diga o ano e a fonte de cada número e dê o link do campo "pagina".
@@ -56,15 +66,12 @@ interface Lugar {
 }
 interface Meta { contas_de: number; faixas: string[]; fora_dos_rankings_de_contas: { ano: number; suspeito: number } }
 
-const resposta = (o: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(o) }] });
-const erro = (texto: string) => ({ isError: true, content: [{ type: "text" as const, text: texto }] });
 const ficha = (l: Linha) => ({ ibge: l[0], lugar: rotulo(l), tipo: l[3], moradores: l[4] });
-const SO_LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
 const meio = (v: number[]) => (v.length ? (v.length % 2 ? v[v.length >> 1] : (v[(v.length >> 1) - 1] + v[v.length >> 1]) / 2) : null);
 
 export function criarServidor(ler: Ler): McpServer {
-  const s = new McpServer({ name: "orcamento-brasileiro", title: "Orçamento Brasileiro", version: "0.1.0", websiteUrl: "https://orcamentobrasileiro.com.br" }, { instructions: INSTRUCOES });
+  const s = new McpServer({ name: "orcamento-brasileiro", title: "Orçamento Brasileiro", version: "0.2.0", websiteUrl: "https://orcamento.com.br" }, { instructions: INSTRUCOES });
 
   const lista = async () => (await ler<Linha[]>("lugares.json"))!;
   /** O lugar, ou a mensagem que explica à IA por que não deu e o que tentar. */
@@ -95,7 +102,7 @@ export function criarServidor(ler: Ler): McpServer {
 
   s.registerTool("ver_lugar", {
     title: "Ver as contas e os resultados de um lugar",
-    description: "Números de uma cidade (prefeitura) ou de um estado (governo estadual). Sem \"assuntos\", devolve um resumo: gasto por área, receita e indicadores. Com \"assuntos\", o detalhe de cada um: gasto (áreas e subáreas), receita_e_caixa (inclui o ano em andamento), divida_e_pessoal (com os limites da lei), educacao (Ideb, gasto por aluno), saude (mortalidade infantil, internações), seguranca (homicídios), agua_e_esgoto, emendas (parlamentares), uniao (imposto federal que sai e dinheiro que volta), historico (gasto por área desde 2013, também corrigido pela inflação). O orçamento do governo federal não vem por aqui, mas está no site do Orçamento Brasileiro: https://orcamentobrasileiro.com.br/orgaos/",
+    description: "Números de uma cidade (prefeitura) ou de um estado (governo estadual). Sem \"assuntos\", devolve um resumo: gasto por área, receita e indicadores. Com \"assuntos\", o detalhe de cada um: gasto (áreas e subáreas), receita_e_caixa (inclui o ano em andamento), divida_e_pessoal (com os limites da lei), educacao (Ideb, gasto por aluno), saude (mortalidade infantil, internações), seguranca (homicídios), agua_e_esgoto, emendas (parlamentares, o total e as áreas; para quem mandou e quanto cada um, use quem_mandou_emendas), uniao (imposto federal que sai e dinheiro que volta), historico (gasto por área desde 2013, também corrigido pela inflação). O orçamento do governo federal não vem por aqui, mas está no site do Orçamento Brasileiro: https://orcamento.com.br/orgaos/",
     inputSchema: z.object({
       lugar: z.string().min(1).max(100).describe("\"Joinville/SC\", \"SC\" ou \"estado de Santa Catarina\" para o governo do estado, ou o código do IBGE"),
       assuntos: z.array(z.enum(NOMES_ASSUNTOS)).max(NOMES_ASSUNTOS.length).optional(),
@@ -221,5 +228,6 @@ export function criarServidor(ler: Ler): McpServer {
     });
   });
 
+  registrarEmendas(s, ler, resolver);
   return s;
 }

@@ -5,6 +5,7 @@
     uv run painel-tcu-emendas --amostra 2000       # só as primeiras linhas de cada tabela, para testar
     uv run painel-tcu-emendas --formas fundo --pausa 2   # o fundo a fundo: ~2,8 milhões de linhas, uns 35 min
     uv run painel-tcu-emendas --versao             # só a data da carga do TCU (AAAA-MM-DD), sem baixar nada
+    uv run painel-tcu-emendas --acumular PASTA     # traz da carga anterior o que o TCU já tirou do painel
     uv run painel-tcu-emendas --juntar             # junta as pastas baixadas em data/publico/emendas-fornecedores/<UF>.parquet
 
 O painel (https://ir.tcu.gov.br/dji) é um Power BI público. O navegador de qualquer visitante pede os dados a
@@ -26,6 +27,11 @@ isso é a mesma coisa. Quando a conta mistura (fundo a fundo da saúde, por exem
 pagou ao fornecedor, valor exato do extrato, que se repete em cada emenda da mesma conta: não somar) e
 "pago_emenda" (a estimativa do rateio). "parte_emenda" é a fração da emenda no que entrou na conta, e
 "parte_emendas_conta" a de todas as emendas juntas: filtrar por ela separa as contas em que a emenda é pequena.
+
+O painel só mostra os repasses dos últimos cinco anos, e a janela anda a cada carga: a de 10/12/2026 começava em
+dezembro de 2021; a de 31/12/2026, em 3/1/2022. O extrato das contas continua inteiro. Sem fazer nada, a emenda some
+com tudo o que ela pagou, ou a conta passa a parecer de outro dinheiro. --acumular junta à carga nova o que saiu da
+janela, a partir dos arquivos da carga anterior (que já traz o acumulado até ali), e refaz o rateio.
 
 Só entra fornecedor com CNPJ: os pedidos já filtram "Tipo Participante = CNPJ" e o CPF de pessoa física nem
 chega até aqui. Firma individual e MEI têm CNPJ e entram, como entram no Portal da Transparência.
@@ -103,10 +109,13 @@ class Consulta:
 
 def ler(k: str, host: str, modelo_id: int, consulta: Consulta, amostra: int | None = None, janela: int = 30000,
         pausa: float = 1.0) -> Iterator[list[dict]]:
-    """As linhas, uma página por vez (RestartTokens), com uma pausa entre os pedidos para não pesar no Power BI."""
+    """As linhas, uma página por vez (RestartTokens), com uma pausa entre os pedidos para não pesar no Power BI.
+
+    Cada página começa pela última linha da anterior: a repetida sai, senão o pagamento conta em dobro. As consultas
+    agrupam por todas as colunas, então duas linhas seguidas nunca são iguais por outro motivo."""
     nomes = [s["Name"] for s in consulta.select]
     n = 0
-    reinicio = None
+    reinicio = ultima = None
     while True:
         d = powerbi._pedir(k, "/public/reports/querydata?synchronous=true",
                            consulta.corpo(modelo_id, min(janela, amostra or janela), reinicio), host=host)
@@ -115,7 +124,11 @@ def ler(k: str, host: str, modelo_id: int, consulta: Consulta, amostra: int | No
         if "error" in res or "DS" not in dsr or "error" in dsr["DS"][0]:
             raise RuntimeError(f"o Power BI recusou a consulta: {json.dumps(res)[:500]}")
         ds = dsr["DS"][0]
-        pagina = [dict(zip(nomes, l, strict=True)) for l in powerbi.ler_dsr(ds)]
+        linhas = powerbi.ler_dsr(ds)
+        if linhas and linhas[0] == ultima:
+            del linhas[0]
+        ultima = linhas[-1] if linhas else ultima
+        pagina = [dict(zip(nomes, l, strict=True)) for l in linhas]
         n += len(pagina)
         yield pagina
         reinicio = ds.get("RT")
@@ -167,13 +180,17 @@ def juntar(parte_minima: float = 0.0) -> None:
     con = duckdb.connect()
     con.execute(f"SET temp_directory = '{PASTA / '.duckdb'}'")
     casos = " ".join(f"WHEN '{k}' THEN '{v}'" for k, v in UFS.items())
+    # A forma sai da própria pasta: a mesma emenda pode chegar à mesma conta por convênio e por fundo a fundo, e cada
+    # pasta já tem a sua parte do pagamento.
+    pagos = " UNION ALL ".join(
+        f"SELECT f.*, t.forma FROM '{d}/fornecedores.parquet' f JOIN (SELECT emenda, conta, min(forma) AS forma "
+        f"FROM '{d}/transferencias.parquet' GROUP BY ALL) t USING (emenda, conta)" for d in pastas)
     con.execute(f"""
         CREATE TEMP TABLE j AS
-        WITH t AS (SELECT DISTINCT emenda, conta, forma FROM read_parquet({lista('transferencias.parquet')})),
-             k AS (SELECT DISTINCT cnpj, nome, cpf_mascarado, esfera, natureza, atividade, municipio_fornecedor,
+        WITH k AS (SELECT DISTINCT ON (cnpj) cnpj, nome, cpf_mascarado, esfera, natureza, atividade, municipio_fornecedor,
                           uf_fornecedor, pessoa
-                   FROM read_parquet({lista('cnpjs.parquet')}))
-        SELECT coalesce(CASE substr(f.ibge, 1, 2) {casos} END, 'sem-uf') AS uf, f.ibge, f.emenda, t.forma, f.conta, f.cnpj,
+                   FROM read_parquet({lista('cnpjs.parquet')}) ORDER BY cnpj, nome)
+        SELECT coalesce(CASE substr(f.ibge, 1, 2) {casos} END, 'sem-uf') AS uf, f.ibge, f.emenda, f.forma, f.conta, f.cnpj,
                any_value(k.nome) AS nome, coalesce(any_value(k.cpf_mascarado), '') AS cpf_mascarado,
                coalesce(any_value(k.pessoa), false) AS pessoa, any_value(k.esfera) AS esfera, any_value(k.natureza) AS natureza,
                any_value(k.atividade) AS atividade, any_value(k.municipio_fornecedor) AS municipio_fornecedor,
@@ -181,9 +198,9 @@ def juntar(parte_minima: float = 0.0) -> None:
                min(f.ano_pagamento) AS primeiro_ano, max(f.ano_pagamento) AS ultimo_ano,
                round(sum(f.pago_conta), 2) AS pago_conta, any_value(f.parte_emenda) AS parte_emenda,
                any_value(f.parte_emendas_conta) AS parte_emendas_conta, round(sum(f.pago_emenda), 2) AS pago_emenda
-        FROM read_parquet({lista('fornecedores.parquet')}) f JOIN t USING (emenda, conta) LEFT JOIN k USING (cnpj)
-        WHERE t.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
-        GROUP BY f.ibge, f.emenda, t.forma, f.conta, f.cnpj
+        FROM ({pagos}) f LEFT JOIN k USING (cnpj)
+        WHERE f.forma <> 'Fundo a Fundo' OR f.parte_emendas_conta >= {parte_minima}
+        GROUP BY f.ibge, f.emenda, f.forma, f.conta, f.cnpj
     """)
     total = 0
     for (uf,) in con.execute("SELECT DISTINCT uf FROM j ORDER BY 1").fetchall():
@@ -198,6 +215,96 @@ def juntar(parte_minima: float = 0.0) -> None:
     print(f"saída: {PUBLICO.relative_to(c.RAIZ)}/ ({len(list(PUBLICO.glob('*.parquet')))} arquivos; {n:,} linhas; ".replace(",", ".")
           + f"R$ {str(v).replace('.', ',')} bi estimados; {total / 1e6:.0f} MB; o maior, {maior}, "
           + f"{n_maior:,} linhas e {mb_maior:.0f} MB)".replace(",", "."))
+    con.close()
+
+
+def ratear(con, pasta: Path) -> None:
+    """contas.parquet e fornecedores.parquet, a partir de transferencias.parquet, .totais.parquet (o que entrou e saiu
+    de cada conta) e .pagamentos.parquet (conta × ano × CNPJ), que são apagados no fim.
+
+    A parte de cada emenda é a dela no que entrou na conta. "pago_conta" é o valor exato do extrato (o que a conta
+    pagou ao CNPJ naquele ano); "pago_emenda" é a estimativa (pago_conta × parte_emenda)."""
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE e AS SELECT conta, emenda, any_value(ibge) AS ibge, sum(valor) AS valor
+        FROM '{pasta}/transferencias.parquet' GROUP BY ALL;
+        CREATE OR REPLACE TEMP TABLE k AS
+        SELECT t.conta, t.receita, t.despesa, coalesce(s.emendas, 0) AS emendas, coalesce(s.n, 0) AS n_emendas,
+               coalesce(s.emendas, 0) / greatest(t.receita, coalesce(s.emendas, 0), 0.01) AS parte_emendas
+        FROM '{pasta}/.totais.parquet' t
+        LEFT JOIN (SELECT conta, sum(valor) AS emendas, count(*) AS n FROM e GROUP BY 1) s USING (conta);
+        COPY k TO '{pasta}/contas.parquet' (FORMAT parquet, COMPRESSION zstd);
+        COPY (
+            SELECT e.emenda, p.conta, e.ibge, p.ano AS ano_pagamento, p.cnpj, round(p.pago, 2) AS pago_conta,
+                   round(e.valor / greatest(k.receita, k.emendas, 0.01), 6) AS parte_emenda,
+                   round(k.parte_emendas, 6) AS parte_emendas_conta,
+                   round(p.pago * e.valor / greatest(k.receita, k.emendas, 0.01), 2) AS pago_emenda
+            FROM '{pasta}/.pagamentos.parquet' p JOIN e USING (conta) JOIN k USING (conta)
+            ORDER BY e.emenda, p.conta, p.ano, p.cnpj
+        ) TO '{pasta}/fornecedores.parquet' (FORMAT parquet, COMPRESSION zstd);
+    """)
+    for nome in ("contas", "fornecedores"):
+        [(n,)] = con.execute(f"SELECT count(*) FROM '{pasta}/{nome}.parquet'").fetchall()
+        print(f"saída: {pasta.name}/{nome}.parquet ({n:,} linhas)".replace(",", "."))
+    for temp in (".totais", ".pagamentos"):
+        (pasta / f"{temp}.parquet").unlink()
+
+
+def acumular(anterior: Path) -> None:
+    """Traz para a carga em data/painel-tcu-emendas/ os repasses da carga `anterior` feitos antes do primeiro dia que o
+    painel ainda mostra, com o extrato das contas que só apareciam por causa deles, e refaz o rateio. Dentro da janela,
+    vale só a carga nova, com as correções que o TCU fez."""
+    pastas = sorted(d for d in PASTA.iterdir() if (d / "fornecedores.parquet").exists())
+    faltam = [d.name for d in pastas if not (anterior / d.name / "fornecedores.parquet").exists()]
+    if not pastas or faltam:
+        raise SystemExit(f"--acumular: falta {', '.join(faltam) or 'a carga nova'} (carga anterior em {anterior})")
+    con = duckdb.connect()
+    con.execute(f"SET temp_directory = '{PASTA / '.duckdb'}'")
+    [(inicio,)] = con.execute(f"SELECT min(data) FROM read_parquet({[str(d / 'transferencias.parquet') for d in pastas]})").fetchall()
+    for d in pastas:
+        velha, versao = anterior / d.name, json.loads((d / "versao.json").read_text(encoding="utf-8"))
+        de = json.loads((velha / "versao.json").read_text(encoding="utf-8"))["carga"]
+        if versao.get("acumulada_com") or de >= versao["carga"]:
+            raise SystemExit(f"--acumular: {d.name} já está acumulada, ou a carga {de} não é anterior a {versao['carga']}")
+        # As cargas até 24/12/2026 só têm o ano do repasse: contam pelo último dia dele.
+        colunas = {x for x, *_ in con.execute(f"DESCRIBE SELECT * FROM '{velha}/transferencias.parquet'").fetchall()}
+        data = "data" if "data" in colunas else "make_date(ano, 12, 31)"
+        # Um pagamento se repete em cada emenda da conta: vale uma vez, por uma delas. Nas cargas até 24/12/2026, algumas
+        # linhas vieram em dobro (ver ler()): repasse, conta ou pagamento igual a outro sai. Os sem CNPJ ficam todos,
+        # porque dois de valor igual podem ser de pessoas diferentes.
+        pagos = lambda p: (f"SELECT DISTINCT ON (conta, ano, cnpj, pago, CASE cnpj WHEN '' THEN n END) conta, ano, cnpj, pago FROM ("  # noqa: E731
+                           f"SELECT conta, ano_pagamento AS ano, cnpj, pago_conta AS pago, row_number() OVER () AS n FROM '{p}/fornecedores.parquet' "
+                           f"SEMI JOIN (SELECT conta, min(emenda) AS emenda FROM '{p}/fornecedores.parquet' GROUP BY 1) USING (conta, emenda))")
+        con.execute(f"""
+            CREATE OR REPLACE TEMP TABLE sairam AS SELECT DISTINCT * REPLACE (CAST({data} AS DATE) AS data)
+                FROM (SELECT *{'' if 'data' in colunas else ', NULL AS data'} FROM '{velha}/transferencias.parquet') WHERE {data} < DATE '{inicio}';
+            CREATE OR REPLACE TEMP TABLE so_velhas AS SELECT DISTINCT conta, receita, despesa FROM '{velha}/contas.parquet'
+                WHERE conta IN (SELECT conta FROM sairam) AND conta NOT IN (SELECT conta FROM '{d}/contas.parquet');
+        """)
+        [(antes, agora)] = con.execute(f"""SELECT coalesce(sum(a.receita), 0), coalesce(sum(b.receita), 0)
+                                           FROM '{velha}/contas.parquet' a JOIN '{d}/contas.parquet' b USING (conta)""").fetchall()
+        if agora < antes * 0.99:
+            raise SystemExit(f"--acumular: o extrato das mesmas contas encolheu de R$ {antes / 1e9:.1f} bi para R$ {agora / 1e9:.1f} bi "
+                             "em " + d.name + ". O TCU pode ter tirado um ano dele também: conferir antes de publicar.")
+        con.execute(f"""
+            COPY (SELECT DISTINCT conta, receita, despesa FROM '{d}/contas.parquet' UNION ALL SELECT * FROM so_velhas)
+                TO '{d}/.totais.parquet' (FORMAT parquet, COMPRESSION zstd);
+            COPY ({pagos(d)} UNION ALL SELECT * FROM ({pagos(velha)}) WHERE conta IN (SELECT conta FROM so_velhas))
+                TO '{d}/.pagamentos.parquet' (FORMAT parquet, COMPRESSION zstd);
+            COPY (SELECT * FROM '{d}/transferencias.parquet' UNION ALL BY NAME SELECT * FROM sairam)
+                TO '{d}/.novas.parquet' (FORMAT parquet, COMPRESSION zstd);
+            COPY (SELECT * FROM '{d}/cnpjs.parquet' UNION ALL BY NAME
+                  SELECT * FROM '{velha}/cnpjs.parquet' WHERE cnpj NOT IN (SELECT cnpj FROM '{d}/cnpjs.parquet')
+                      AND cnpj IN (SELECT cnpj FROM '{d}/.pagamentos.parquet'))
+                TO '{d}/.cadastro.parquet' (FORMAT parquet, COMPRESSION zstd);
+        """)
+        (d / ".novas.parquet").replace(d / "transferencias.parquet")
+        (d / ".cadastro.parquet").replace(d / "cnpjs.parquet")
+        [(n, v, contas)] = con.execute("SELECT count(*), coalesce(sum(valor), 0), (SELECT count(*) FROM so_velhas) FROM sairam").fetchall()
+        print(f"{d.name}: o painel começa em {inicio}; da carga de {de} vieram {n} repasses mais antigos "
+              f"(R$ {v / 1e9:.2f} bi) e o extrato de {contas} contas que só eles tinham")
+        ratear(con, d)
+        versao |= {"acumulada_com": de, "inicio_da_janela": str(inicio)}
+        (d / "versao.json").write_text(json.dumps(versao, ensure_ascii=False), encoding="utf-8")
     con.close()
 
 
@@ -319,10 +426,15 @@ def main() -> None:
     p.add_argument("--pausa", type=float, default=1.0, help="segundos entre um pedido e outro (padrão 1)")
     p.add_argument("--versao", action="store_true", help="só mostra a data da carga do TCU (AAAA-MM-DD)")
     p.add_argument("--juntar", action="store_true", help="junta as pastas já baixadas no Parquet do explorador")
+    p.add_argument("--acumular", type=Path, metavar="PASTA",
+                   help="traz da carga anterior (as mesmas pastas, com os mesmos Parquets) o que o TCU já tirou do painel")
     p.add_argument("--parte-minima", type=float, default=0.0,
                    help="com --juntar: fundo a fundo só das contas em que as emendas são ao menos esta fração do que "
                         "entrou (padrão 0: todas)")
     args = p.parse_args()
+    if args.acumular:
+        acumular(args.acumular)
+        return
     if args.juntar:
         juntar(args.parte_minima)
         return
@@ -348,16 +460,19 @@ def main() -> None:
     q = (Consulta().coluna(T, "codigoAutorEmenda", "emenda").coluna(T, "Forma de Execução", "forma")
          .coluna(T, "BAC", "conta").coluna(T, "codigoMunicipioFavorecidoFinal", "siafi")
          .coluna(T, "cpfCnpjFavorecidoFinal", "cnpj_favorecido").coluna("Calendário (Transferência)", "Ano", "ano")
+         .coluna("Calendário (Transferência)", "Data", "data")
          .soma(T, "valorFavorecidoFinal", "valor")
          .em(T, "Forma de Execução", formas).em(E, "Tipo de Emenda Expandido", ["Não é Emenda"], negar=True))
     g = Gravador(pasta, "transferencias", {"emenda": "VARCHAR", "forma": "VARCHAR", "conta": "VARCHAR", "siafi": "VARCHAR",
-                                            "ibge": "VARCHAR", "cnpj_favorecido": "VARCHAR", "ano": "INTEGER", "valor": "DOUBLE"})
+                                            "ibge": "VARCHAR", "cnpj_favorecido": "VARCHAR", "ano": "INTEGER",
+                                            "data": "DATE", "valor": "DOUBLE"})
     for pagina in ler_(q):
         for r in pagina:
             r["siafi"] = so_digitos(r["siafi"]).zfill(4)
             r["ibge"] = siafi.get(r["siafi"], "")
             if len(so_digitos(r["cnpj_favorecido"])) != 14:  # CPF de pessoa física não é guardado
                 r["cnpj_favorecido"] = ""
+            r["data"] = time.strftime("%Y-%m-%d", time.gmtime(r["data"] / 1000)) if r["data"] else None
             r["valor"] = float(r["valor"] or 0)
         g(pagina)
     g.fechar(con)
@@ -405,31 +520,7 @@ def main() -> None:
     g.fechar(con)
     limpar_cadastro(pasta)  # marca também quem o cadastro diz ser "Pessoa Física"
 
-    # Rateio, no DuckDB: a parte de cada emenda no que entrou na conta. "pago_conta" é o valor exato do extrato
-    # (o que a conta pagou ao CNPJ naquele ano); "pago_emenda" é a estimativa (pago_conta × parte_emenda).
-    con.execute(f"""
-        CREATE TEMP TABLE e AS SELECT conta, emenda, any_value(ibge) AS ibge, sum(valor) AS valor
-        FROM '{pasta}/transferencias.parquet' GROUP BY ALL;
-        CREATE TEMP TABLE k AS
-        SELECT t.conta, t.receita, t.despesa, coalesce(s.emendas, 0) AS emendas, coalesce(s.n, 0) AS n_emendas,
-               coalesce(s.emendas, 0) / greatest(t.receita, coalesce(s.emendas, 0), 0.01) AS parte_emendas
-        FROM '{pasta}/.totais.parquet' t
-        LEFT JOIN (SELECT conta, sum(valor) AS emendas, count(*) AS n FROM e GROUP BY 1) s USING (conta);
-        COPY k TO '{pasta}/contas.parquet' (FORMAT parquet, COMPRESSION zstd);
-        COPY (
-            SELECT e.emenda, p.conta, e.ibge, p.ano AS ano_pagamento, p.cnpj, round(p.pago, 2) AS pago_conta,
-                   round(e.valor / greatest(k.receita, k.emendas, 0.01), 6) AS parte_emenda,
-                   round(k.parte_emendas, 6) AS parte_emendas_conta,
-                   round(p.pago * e.valor / greatest(k.receita, k.emendas, 0.01), 2) AS pago_emenda
-            FROM '{pasta}/.pagamentos.parquet' p JOIN e USING (conta) JOIN k USING (conta)
-            ORDER BY e.emenda, p.conta, p.ano, p.cnpj
-        ) TO '{pasta}/fornecedores.parquet' (FORMAT parquet, COMPRESSION zstd);
-    """)
-    for nome in ("contas", "fornecedores"):
-        [(n,)] = con.execute(f"SELECT count(*) FROM '{pasta}/{nome}.parquet'").fetchall()
-        print(f"saída: {(pasta / nome).relative_to(c.RAIZ)}.parquet ({n:,} linhas)".replace(",", "."))
-    for temp in (".totais", ".pagamentos"):
-        (pasta / f"{temp}.parquet").unlink()
+    ratear(con, pasta)
     con.close()
 
 

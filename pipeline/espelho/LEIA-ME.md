@@ -1,6 +1,6 @@
 # Dados do Orçamento Brasileiro
 
-Cópia pública de tudo o que o site [orcamentobrasileiro.com.br](https://orcamentobrasileiro.com.br) usa: os arquivos baixados das fontes oficiais, como vieram, mas sem CPF, e os arquivos já tratados que alimentam as páginas e o mapa. Serve para conferir qualquer número do site e refazer as contas.
+Cópia pública de tudo o que o site [orcamento.com.br](https://orcamento.com.br) usa: os arquivos baixados das fontes oficiais, como vieram, mas sem CPF, e os arquivos já tratados que alimentam as páginas e o mapa. Serve para conferir qualquer número do site e refazer as contas.
 
 Tudo aqui é cópia de dados abertos publicados pelo governo. **A fonte oficial manda**: se um órgão corrigir ou retirar um registro, a versão dele é a que vale. Cada arquivo guarda a data em que foi baixado (a data de modificação no bucket). Ao usar, cite a fonte original e, se quiser, o Orçamento Brasileiro.
 

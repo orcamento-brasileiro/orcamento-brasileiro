@@ -2,8 +2,8 @@ name: Explorador e mapa das emendas
 
 # Toda semana, refaz o explorador de emendas (/emendas, /emendas/explorar, /emendas/buscar e a página de cada político)
 # e o mapa das emendas (/emendas/mapa) com o arquivo "Emendas Parlamentares" da CGU, envia o resultado ao bucket e abre
-# um pull request em rascunho com os dois resumos (pipeline/referencia/emendas-explorador-resumo.json e
-# emendas-mapa-resumo.json), para conferir antes de irem ao ar. A publicação diária só copia esses resumos
+# um pull request em rascunho com os resumos (pipeline/referencia/emendas-explorador-resumo.json, emendas-mapa-resumo.json
+# e emendas-apoio.json), para conferir antes de irem ao ar. A publicação diária só copia esses resumos
 # (dados.sh, --sem-baixar). Antes deste workflow, as duas cargas eram feitas à mão (docs/rodar-a-mao.md).
 #
 # 1. `uv run emendas`: baixa o zip da CGU (~48 MB). O casamento das cidades usa mapa/nomes.json, baixado do site no ar.
@@ -11,6 +11,9 @@ name: Explorador e mapa das emendas
 #    em data/publico/. O rateio da saúde paga pelo Banco do Brasil vem de pipeline/referencia/fns-destinos.json.gz.
 # 3. `uv run emendas-mapa`: a pasta versionada do mapa. As fotos dos parlamentares que já estão no bucket (na versão no
 #    ar) são trazidas de lá; só as de autores novos são baixadas da Câmara e do Senado.
+#
+#    Junto, `uv run emendas-apoio`: quem apoiou cada emenda de comissão, com a lista de apoiadores da CGU (~4 MB, atualizada
+#    toda semana). Só gera pipeline/referencia/emendas-apoio.json, que vai no mesmo pull request; nada dele vai ao bucket.
 #
 # 4. `uv run aplicativo`: um arquivo pequeno por cidade para o aplicativo de celular, em data/publico/aplicativo/v1/. O
 #    celular compara com o que já tinha visto e avisa se chegou dinheiro. É o último passo: se falhar, o site já foi.
@@ -66,7 +69,7 @@ jobs:
       - name: Nomes das cidades (site no ar)
         run: |
           mkdir -p site/public/data/mapa
-          curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json "https://orcamentobrasileiro.com.br/data/mapa/nomes.json"
+          curl -fsSL --retry 3 -o site/public/data/mapa/nomes.json "https://orcamento.com.br/data/mapa/nomes.json"
 
       - name: Versões no ar
         run: |
@@ -109,6 +112,15 @@ jobs:
         if: steps.versao.outputs.mudou == 'sim'
         run: uv run --project pipeline emendas-mapa
 
+      # Quem apoiou as emendas de comissão. Se a lista da CGU falhar, o resto da carga segue e fica a cópia anterior.
+      - name: Quem apoiou as emendas de comissão
+        if: steps.versao.outputs.mudou == 'sim'
+        run: |
+          uv run --project pipeline emendas-apoio || {
+            echo "::warning::a lista de quem apoiou as emendas de comissão falhou: fica a cópia anterior"
+            git checkout -- pipeline/referencia/emendas-apoio.json
+          }
+
       - name: Conferir a saída
         if: steps.versao.outputs.mudou == 'sim'
         run: |
@@ -130,6 +142,7 @@ jobs:
           path: |
             pipeline/referencia/emendas-explorador-resumo.json
             pipeline/referencia/emendas-mapa-resumo.json
+            pipeline/referencia/emendas-apoio.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -169,7 +182,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$RAMO"
-          git add pipeline/referencia/emendas-explorador-resumo.json pipeline/referencia/emendas-mapa-resumo.json
+          git add pipeline/referencia/emendas-explorador-resumo.json pipeline/referencia/emendas-mapa-resumo.json pipeline/referencia/emendas-apoio.json
           git commit -q -m "Emendas: explorador e mapa com o arquivo da CGU de $(date -u +%d/%m/%Y)"
           git push -f origin "$RAMO"
           {
@@ -178,6 +191,8 @@ jobs:
             echo "- fichas da busca: \`$FICHAS_ANTES\` → \`${{ steps.versao.outputs.fichas }}\`"
             echo "- mapa das emendas: \`$MAPA_ANTES\` → \`$MAPA\`"
             echo "- total do ano fechado: $(git show HEAD~1:pipeline/referencia/emendas-explorador-resumo.json | jq -r '"R$ \(.total / 1e9 * 10 | round / 10) bi"') → $(jq -r '"R$ \(.total / 1e9 * 10 | round / 10) bi"' pipeline/referencia/emendas-explorador-resumo.json)"
+            echo
+            jq -r '"- quem apoiou as emendas de comissão: lista de \(.carga), \(.nomes | length) pessoas"' pipeline/referencia/emendas-apoio.json
             echo
             echo "As pastas novas e os Parquet já estão no bucket. Os Parquet de nome fixo (pagamentos e textos) já valem para o site no ar; as fichas e o mapa novos só passam a valer quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
             echo

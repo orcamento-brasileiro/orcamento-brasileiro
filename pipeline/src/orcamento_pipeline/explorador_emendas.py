@@ -41,6 +41,7 @@ from pathlib import Path
 import duckdb
 
 from . import cidades as c
+from . import contatos
 from . import fichas_emendas
 from . import fns
 from .cpf import conferir_json, conferir_parquet, texto_sem_cpf
@@ -157,17 +158,17 @@ def linhas(z: zipfile.ZipFile, nome: str):
 
 
 def limpo(s: str) -> str:
-    """O texto da CGU com um espaço só entre as palavras e sem CPF."""
-    return texto_sem_cpf(" ".join(s.split()))
+    """O texto da CGU com um espaço só entre as palavras, sem CPF e sem telefone nem e-mail de pessoa."""
+    return texto_sem_cpf(contatos.sem_contato(" ".join(s.split())))
 
 
 def objeto(s: str) -> str:
-    """Os 600 primeiros caracteres; de novo sem CPF, porque o corte pode deixar 11 dígitos de um número maior."""
-    return texto_sem_cpf(limpo(s)[:600])
+    """Os 600 primeiros caracteres; limpos de novo, porque o corte pode deixar 11 dígitos de um número maior."""
+    return limpo(limpo(s)[:600])
 
 
 def gravar(regs, destino: Path, colunas: dict[str, str], ordem: str) -> None:
-    """Grava o Parquet; com CPF em algum texto, para antes de pôr o arquivo no lugar."""
+    """Grava o Parquet; com CPF ou contato de alguém em algum texto, para antes de pôr o arquivo no lugar."""
     with tempfile.TemporaryDirectory() as d:
         nd = Path(d) / "x.ndjson"
         with nd.open("w", encoding="utf-8") as f:
@@ -178,6 +179,7 @@ def gravar(regs, destino: Path, colunas: dict[str, str], ordem: str) -> None:
         duckdb.sql(f"COPY (SELECT * FROM read_json('{nd}', format='newline_delimited', columns={{{cols}}}) ORDER BY {ordem}) "
                    f"TO '{pronto}' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 50000)")
         conferir_parquet(pronto)
+        contatos.conferir_parquet(pronto)
         shutil.move(pronto, destino)
 
 
@@ -251,7 +253,8 @@ def main() -> None:
     p.add_argument("--so-copias", action="store_true", help="refaz só as cópias ordenadas e as fichas prontas, a partir dos Parquets já gravados")
     args = p.parse_args()
     if args.so_copias:
-        conferir_parquet(PASTA / "emendas-pagamentos.parquet", PASTA / "emendas-textos.parquet")   # podem ser de antes da limpeza
+        for conferir in (conferir_parquet, contatos.conferir_parquet):   # podem ser de antes da limpeza
+            conferir(PASTA / "emendas-pagamentos.parquet", PASTA / "emendas-textos.parquet")
         resumo = json.loads(REFERENCIA_RESUMO.read_text(encoding="utf-8"))
         resumo["copias"] = gravar_copias()
         resumo["fichas"] = gravar_fichas()
@@ -386,6 +389,7 @@ def main() -> None:
         "panorama": panorama(PASTA / "emendas-pagamentos.parquet", ano_fechado),
     }
     conferir_json(resumo, REFERENCIA_RESUMO.name)
+    contatos.conferir_json(resumo, REFERENCIA_RESUMO.name)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

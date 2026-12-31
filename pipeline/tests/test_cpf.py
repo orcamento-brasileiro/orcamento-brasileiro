@@ -13,6 +13,7 @@ import pytest
 
 from orcamento_pipeline import (contratos, espelho, estado_pb, explorador_contratos, explorador_emendas, obras_tcesp, pagamentos_mg,
                                 pagamentos_qlik, pagamentos_saida)
+from orcamento_pipeline import fonte_recurso as fr
 from orcamento_pipeline import pagamentos as pb
 from orcamento_pipeline.cpf import conferir_json, conferir_parquet, limpar_zip, nome_sem_cpf, tem_cpf, texto_sem_cpf
 
@@ -138,25 +139,57 @@ def test_microempreendedor_com_cpf_no_nome_conta_como_pessoa(cpf):
     assert "FULANO" not in json.dumps(resumo)
 
 
+# O nome cortado num tamanho fixo: do CPF do fim fica só o começo.
+CORTADOS = ["FULANO DE TAL 1234567890", "FULANO DE TAL - 123456789", "FULANO DE TAL (123456789-0", "FULANO DE TAL1234567890", "FULANO DE TAL 123.456.7",
+            "FULANO DE TAL 12345", "FULANO DE TAL DA SILVA SOU 123", "Fulano de Tal da Conceição de Souza 1234"]
+OUTROS_NUMEROS = ["FULANO DE TAL 06981180", "FULANO DE TAL 06.981.180", "FULANO DE TAL 12.345.678", "FULANO E TAL PIX TEL 912345678", "FULANO DE TAL CONTA 123456",
+                  "FULANO DE TAL 1234-5", "TAL E TAL 12/2025", "TAL E TAL 1234/2025", "HOSPITAL DE TAL 12345", "ASSOCIAÇÃO DE TAL 123456789", "TAL ENERGIA SA -123456",
+                  "TAL SERVICOS LTDA 123456", "AUTO POSTO 2000", "CONSORCIO AG DE TAL 101"]
+
+
+@pytest.mark.parametrize("nome", CORTADOS)
+def test_microempreendedor_com_o_cpf_cortado_no_nome_conta_como_pessoa(nome):
+    resumo, _ = pagamentos_qlik.resumir([pagamentos_qlik.Linha("1", "PREFEITURA", CNPJ, nome, False, "3", "90", "39", 10.0, 10.0, {fr.EMENDA_UNIAO: 10.0})])
+    assert (resumo["pago"], resumo["tipos"][pb.PESSOA], resumo["credores"], resumo["deEmenda"]) == (10, 10, [], [])
+    assert "FULANO" not in json.dumps(resumo).upper()
+
+
+@pytest.mark.parametrize("nome", OUTROS_NUMEROS)
+def test_numero_que_nao_e_cpf_cortado_fica(nome):
+    """O começo do próprio CNPJ, um telefone, uma conta, um contrato, um número no nome de uma empresa ou entidade."""
+    mun = {"1": {"credores": [[nome, CNPJ, 1, 1]]}}
+    pagamentos_saida.conferir_credores("XX", mun)
+    resumo, _ = pagamentos_qlik.resumir([pagamentos_qlik.Linha("1", "PREFEITURA", CNPJ, nome, False, "3", "90", "39", 10.0, 10.0)])
+    assert resumo["credores"] == [[nome, CNPJ, 10, 1]]
+
+
 @pytest.mark.parametrize("nome", ["EMPRESA LTDA 12.345.678/0001-95", "EMPRESA LTDA 2025", "RADIO 0800 123 4567 LTDA"])
 def test_nome_de_empresa_com_outros_numeros_continua_fornecedor(nome):
     resumo, _ = pagamentos_qlik.resumir([pagamentos_qlik.Linha("1", "PREFEITURA", CNPJ, nome, False, "3", "90", "39", 10.0, 10.0)])
     assert resumo["credores"] == [[nome, CNPJ, 10, 1]]
 
 
+@pytest.mark.parametrize("nome", ["FULANO DE TAL 123.456.789.09", *CORTADOS])
 @pytest.mark.parametrize("lista", pagamentos_qlik.LISTAS)
-def test_a_carga_dos_pagamentos_para_sem_dizer_o_nome(lista):
+def test_a_carga_dos_pagamentos_para_sem_dizer_o_nome(lista, nome):
     with pytest.raises(SystemExit) as erro:
-        pagamentos_saida.conferir_credores("XX", {"1": {"credores": [], lista: [["FULANO DE TAL 123.456.789.09", CNPJ, 1]]}})
+        pagamentos_saida.conferir_credores("XX", {"1": {"credores": [], lista: [[nome, CNPJ, 1]]}})
     assert lista in str(erro.value) and "FULANO" not in str(erro.value) and "123" not in str(erro.value)
 
 
-def test_nome_do_cadastro_com_cpf_sai_das_listas(tmp_path, monkeypatch):
+@pytest.mark.parametrize("nome", [f"FULANO DE TAL {CPF}", *CORTADOS])
+def test_nome_com_cpf_sai_das_listas(tmp_path, monkeypatch, nome):
+    """O que já veio com o nome e o que só ganhou nome no cadastro; os totais da cidade não mudam."""
     monkeypatch.setattr(pagamentos_qlik, "CACHE_CNPJ", tmp_path / "nomes.json")
-    monkeypatch.setattr(pagamentos_qlik, "nome_do_cnpj", lambda cnpj, cache: f"FULANO DE TAL {CPF}")
-    mun = {"1": {"credores": [["", CNPJ, 5, 1], ["EMPRESA LTDA", CNPJ, 3, 1]], "deEmenda": [["", CNPJ, 5]]}}
+    monkeypatch.setattr(pagamentos_qlik, "nome_do_cnpj", lambda cnpj, cache: nome)
+    mun = {"1": {"pago": 9, "credores": [["", CNPJ, 5, 1], ["EMPRESA LTDA", CNPJ, 3, 1]], "deEmenda": [["", CNPJ, 5]], "semLicitacao": [[nome, CNPJ, 1, 0]]}}
     pagamentos_qlik.completar_nomes(mun)
-    assert mun == {"1": {"credores": [["EMPRESA LTDA", CNPJ, 3, 1]], "deEmenda": []}}
+    assert mun == {"1": {"pago": 9, "credores": [["EMPRESA LTDA", CNPJ, 3, 1]], "deEmenda": [], "semLicitacao": []}}
+
+
+@pytest.mark.parametrize("arquivo", sorted(REFERENCIA.glob("pagamentos*.json")), ids=lambda a: a.stem)
+def test_nenhum_estado_tem_cpf_cortado_nas_listas(arquivo):
+    pagamentos_saida.conferir_credores(arquivo.stem, json.loads(arquivo.read_text(encoding="utf-8"))["mun"])
 
 
 def test_obra_sem_descricao_fica_sem_o_cpf_de_quem_faz(monkeypatch):

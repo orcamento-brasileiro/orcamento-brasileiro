@@ -34,7 +34,7 @@ from .fichas_emendas import slug
 REFERENCIA = c.RAIZ / "pipeline" / "referencia"
 PUBLICO = c.RAIZ / "data" / "publico"
 SAIDA = PUBLICO / "aplicativo" / "v1"
-SITE = "https://orcamentobrasileiro.com.br"
+SITE = "https://orcamento.com.br"
 MESES = 6       # quantos meses com pagamento a tela mostra
 LINHAS = 10     # as maiores de cada mês; o resto vira "e mais N"
 BRASILIA = "5300108"
@@ -189,8 +189,11 @@ def autores() -> tuple[dict[str, dict], str]:
     fotos = {slug(a): d.get("foto") for a, d in lista.items()}
     saida = {}
     for p in json.loads((REFERENCIA / "politicos.json").read_text(encoding="utf-8"))["politicos"]:
-        chave = slug(p["autor"]) if p.get("autor") else None
-        if not chave or (chave in saida and p.get("atual") is False):
+        # Todos os nomes que a CGU usa para a pessoa: a cidade recebe a emenda com um deles.
+        chaves = {slug(n) for n in [p.get("autor"), *p.get("nomes", [])] if n}
+        if p.get("atual") is False:
+            chaves -= saida.keys()
+        if not chaves:
             continue
         cargo = p.get("cargo") or ""
         if p.get("atual") is False:
@@ -198,7 +201,8 @@ def autores() -> tuple[dict[str, dict], str]:
         partido = p.get("partido") or ""
         partido = "" if re.match(r"(?i)s/ ?partido", partido) else partido
         lugar = DE_UF.get(p.get("uf") or "", "")
-        saida[chave] = {"nome": p["nome"], "cargo": f"{cargo}, {partido} {lugar}".strip() if partido else f"{cargo} {lugar}".strip()}
+        for chave in chaves:
+            saida[chave] = {"nome": p["nome"], "cargo": f"{cargo}, {partido} {lugar}".strip() if partido else f"{cargo} {lugar}".strip()}
     for chave, foto in fotos.items():
         if foto:
             saida.setdefault(chave, {})["foto"] = f"{base}/{foto.replace('fotos/', 'mini/')}"

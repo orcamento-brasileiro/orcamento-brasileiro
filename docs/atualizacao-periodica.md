@@ -40,8 +40,9 @@ download).
 | `gasto-obrigatorio` | RTN + `gasto-obrigatorio-manual.json` | mensal | publicar — **misto** |
 | `previsoes-orcamento` | Banco Central (PIB e IPCA) + `previsoes-orcamento-manual.json` | anual; a parte à mão é de setembro e abril | publicar — **misto** |
 | `estado-pb 2025` | Governo da Paraíba | ano fechado | publicar (ano fixo no `dados.sh`) |
-| `estado-mg 2025` | Governo de Minas | ano fechado | publicar, mas **a fonte vem só com o cabeçalho desde 21/11/2026**: fica a cópia de referência |
+| `estado-mg 2025` | Governo de Minas | ano fechado | publicar, mas **a fonte vem incompleta desde 21/11/2026** (primeiro só o cabeçalho; em 30/12, a lista de municípios com uma cidade só): o programa recusa e fica a última versão boa |
 | `ideb`, `escolas`, `matriculas`, `saneamento` | INEP e Censo 2022 | anual | publicar (se o INEP recusar, cópia de referência) |
+| `analfabetismo` | IBGE: PNAD Contínua (estados e Brasil) e Censos 2010 e 2022 (cidades) | a PNAD é anual, no meio do ano; o Censo não muda | publicar (se o IBGE recusar, cópia de referência). Ainda não aparece em nenhuma página |
 | `gasto-federal 2025`, `fluxo 2025` | Portal da Transparência e Compras.gov.br | ano fechado | publicar (ano fixo) |
 | `populacao`, `previdencia` | IBGE, Ministério da Previdência (ISP-RPPS) | anual | publicar |
 | população dos valores por morador (`moradores.py`, dentro de `cidades`, `mapa` e `rreo`) | IBGE, estimativas (tabela 6579) | anual, no fim de agosto | publicar; se o IBGE recusar, a última cópia (`pipeline/referencia/moradores.json`) |
@@ -58,7 +59,9 @@ download).
 | `supersalarios-estados` | portais dos estados | mensal | `supersalarios-estados.yml` (dia 25, PR); CE, AL e PI pela caixa (dia 24) |
 | `precos-pncp`, `precos` | PNCP, Compras.gov.br, LicitaCon (TCE-RS) | todo dia | `precos.yml` (segunda, PR) |
 | `politicos` | Câmara, Senado, seis Assembleias, emendas | mensal | `politicos.yml` (dia 5, PR) — **misto**: a parte do TSE é à mão |
+| `duas-esferas` | emendas federais (explorador) | mensal | `politicos.yml`, junto com `politicos` — a lista de quem mudou de esfera (`FOI_ESTADUAL` e `FOI_FEDERAL`) é à mão |
 | `painel-tcu-emendas` (em construção) | Painel de Transferências e Emendas do TCU (Power BI) | ~mensal | outra sessão, ramo `claude/funny-volhard-bc9107`: Actions toda quinta, bruto no B2 numa pasta por atualização, tratado em `explorador/` |
+| `emendas-apoio` | CGU, apoiamento de emendas parlamentares (quem apoiou cada emenda de comissão) | toda semana | `emendas-explorador.yml` (terça, no mesmo PR do explorador; só a cópia de referência, nada no B2) |
 | `emendas-pix-notas` | Transferegov, relatórios das emendas Pix (API pública) | todo dia | `emendas-pix-notas.yml` (dia 5; bruto, Parquet e uma ficha por cidade no B2, PR) |
 
 `boletim.yml` (dia 27) manda o e-mail de quem segue uma cidade; não gera dado.
@@ -178,7 +181,7 @@ pastas do espelho, pelo DuckDB no navegador. Nenhuma página lê `pipeline/refer
 ### Análises
 
 Todas as `/analises/*` leem `analises/<slug>/resultados.json`, commitado na raiz do repositório, gerado pelo
-`analise-*` de cada uma (algumas com `insumos.json` montado à mão: `pec-ajuste-fiscal`, `trava-beneficios`). Nenhuma
+`analise-*` de cada uma (algumas com `insumos.json` montado à mão: `pec-ajuste-fiscal`, `trava-beneficios`, `streaming`). Nenhuma
 roda na publicação. São estudos com data e ano fixos; não entram no plano de atualização periódica.
 
 | Rota | Comando |
@@ -191,6 +194,7 @@ roda na publicação. São estudos com data e ano fixos; não entram no plano de
 | `/analises/imposto-topo` | `analise-imposto-topo` |
 | `/analises/pec-ajuste-fiscal` | `analise-pec-ajuste-fiscal` |
 | `/analises/trava-beneficios` | `analise-trava-beneficios` |
+| `/analises/streaming` | `analise-streaming` |
 
 ## Plano
 
@@ -219,7 +223,7 @@ Ordem: primeiro o que mais aparece no site e mais fica para trás. Cada item é 
 | 8 | **Obras paradas do TCU** (lista) | testar a leitura pelo token que o próprio painel entrega (`paineis.tcu.gov.br/…/getembedinfo?painel=obrasparalisadas` → API do Power BI, como em `powerbi.py`); se responder, `obras-paradas.yml` mensal que só roda quando aparece data-base nova; senão, lembrete | mensal (a fonte é semestral) | /obras/paradas, /obras e as páginas de cidade e estado. É a API interna pública da página, sem login e sem captcha |
 | 9 | **Obras do TCE-SP** (`obras-tcesp`) | caixa, dia 1: baixa o painel (Pentaho) e sobe o JSON para o release; workflow abre o PR | mensal | /obras/todas; o painel responde vazio ao GitHub |
 | 10 | **Dívida ativa e benefícios fiscais** (`divida-ativa`, `beneficios-fiscais`) | caixa: dívida ativa no dia 15 de fev, mai, ago e nov (quando sai o trimestre da PGFN), benefícios fiscais em seguida duas vezes por ano; ~10 GB lidos e apagados (cabe nos 50 GB livres); Parquet para `explorador/`, PR com os resumos | trimestral / semestral | /impostos/empresas e a seção da cidade |
-| 11 | **Emendas dos deputados estaduais** (`emendas-estaduais`) | **feito em 24/12/2026, falta instalar o timer.** Caixa, dia 10 de jan, abr, jul e out (`fora-do-github/emendas-estaduais-trimestral.sh`): lê os 27 portais, tenta de novo os que falharam, tira o CPF dos originais e sobe tudo para o release `dados-emendas-estaduais`. No dia 11, `emendas-estaduais.yml` confere (`emendas-estaduais-carga conferir`), guarda os originais em `brutos/emendas-estaduais/<data>/` no B2, refaz o mapa (`emendas-mapa-estadual`), envia a pasta dele e abre o PR. Um estado que falha, ou cujos números caem demais, fica como estava, e o PR diz por quê | trimestral | seção da cidade, /estados, /emendas/estados e /politicos; alguns portais só respondem do Brasil |
+| 11 | **Emendas dos deputados estaduais** (`emendas-estaduais`) | **feito em 24/12/2026, timer instalado no mesmo dia (primeira leitura em 10/01/2027).** Caixa, dia 10 de jan, abr, jul e out (`fora-do-github/emendas-estaduais-trimestral.sh`): lê os 27 portais, tenta de novo os que falharam, tira dos originais o CPF, a conta bancária e os contatos, e sobe tudo para o release `dados-emendas-estaduais`. No dia 11, `emendas-estaduais.yml` confere (`emendas-estaduais-carga conferir`), guarda os originais em `brutos/emendas-estaduais/<data>/` no B2, refaz o mapa (`emendas-mapa-estadual`), envia a pasta dele e abre o PR. Um estado que falha, ou cujos números caem demais, fica como estava, e o PR diz por quê | trimestral | seção da cidade, /estados, /emendas/estados e /politicos; alguns portais só respondem do Brasil |
 | 12 | **Internações e postos** (`internacoes`, `unidades-saude`) | `internacoes`: Actions trimestral (o SIH responde ao GitHub e os arquivos já vêm do espelho), só roda quando o DATASUS tem os 12 meses do ano novo. `unidades-saude`: caixa, uma vez por ano (SIA ~28 GB, cobertura da APS recusa o GitHub) | trimestral / anual | seções da cidade; fonte anual |
 | 13 | **Saúde: para quem vai** (`saude-entidades`) e **caminho dos impostos** (`caminho-impostos`) | Actions, no molde do `rgf-prefeituras.yml` (SICONFI, 1 consulta por segundo, cache no release): `saude-entidades` em março e abril, `caminho-impostos` em junho e julho (depois da DCA) | anual | /analises/os-saude, seção da cidade e /impostos; dependem do item 3 |
 | 14 | **Pagamentos das prefeituras e folha estadual** (`pagamentos --uf …`, `estado-pr`, `estado-sc`) | caixa, um estado por noite em fevereiro (ano fechado), na ordem PB, AM, TO, ES, PR, CE, AC, PE, SC, SP, RS; sobe as saídas para o release; workflow abre o PR. **MG fica à mão** (verificação anti-robô) | anual | seção da cidade; fonte anual, carga pesada |
@@ -246,6 +250,7 @@ Fica de fora, com o motivo:
 - **Eleição de 2026.** O `politicos --tse` lê só 2018 e 2022 e a legislatura 57. Em fevereiro de 2027 começa a 58, e os
   governadores eleitos tomam posse em janeiro: /politicos e as fotos do mapa das emendas ficam errados se o código
   não mudar antes.
+  A lista de `duas_esferas.py` (quem foi deputado estadual e está no Congresso, e o contrário) também é conferida aí.
 - **Anos fixos.** Além do `dados.sh`, `ANO = 2025` em `caminho_impostos.py` e `saiu_voltou.py`, e `--ano 2025` em
   `pagamentos.py` (item 3).
 - **Cópias de referência que não se renovam.** `capag`, `emendas`, `irpf` e `estado-mg` não regravam a própria cópia

@@ -5,13 +5,19 @@
  * publica. Usada por pages/politicos/[uf]/[nome].astro, que cuida do topo da página e do script que troca o ano.
  */
 import Termo from "../Termo.astro";
+import EmendasDeAntes from "./EmendasDeAntes.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { anoPadrao, caminhoCidadeNome, docPoliticos, nomePartido, type Ano, type Politico } from "../../lib/politicos";
 import { caminhoCidade, caminhoEstado } from "../../lib/cidades";
-import { cidadeDoIbge, cotaDoEstado, docEmendasEstaduais, emendasDoDeputado, estadosComEmendas, fraseCobertura, soPagamentos } from "../../lib/emendas-estaduais";
+import { cidadeDoIbge, cotaDoEstado, docEmendasEstaduais, emendasDoDeputado, estadosComEmendas, fraseCobertura, nomeAreaEstadual, soPagamentos } from "../../lib/emendas-estaduais";
+import { mapaDoDeputado, type EmendasDeAntes as DeAntes } from "../../lib/duas-esferas";
 
-interface Props { p: Politico }
-const { p } = Astro.props;
+interface Props {
+  p: Politico;
+  /** As emendas de quando estava no Congresso, se esteve. */
+  antes?: DeAntes | null;
+}
+const { p, antes = null } = Astro.props;
 const doc = docPoliticos!;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -342,18 +348,21 @@ const fraseSaida = p.saida
                 <div>
                   <h3>Para quê</h3>
                   <div class="barras">
-                    {em.areas.map(([n, x]) => <div class="lin"><span>{n}</span><i class="azul" style={largura(x, em.areas[0][1])}></i><b>{moedaCurta(x)}</b></div>)}
+                    {em.areas.map(([n, x]) => <div class="lin"><span>{nomeAreaEstadual(n)}</span><i class="azul" style={largura(x, em.areas[0][1])}></i><b>{moedaCurta(x)}</b></div>)}
                   </div>
                 </div>
               )}
             </div>
             <p class="nota">{em.p !== null ? "Os valores das cidades e das áreas são os já pagos." : "Os valores das cidades e das áreas são os indicados."} Fonte: <a href={emEst!.estado.url} rel="noopener">{emEst!.estado.fonte}</a>.{emEst!.estado.nota && <> {emEst!.estado.nota}</>}</p>
+            <a class="botao-verde" href={mapaDoDeputado(p.uf, `${p.uf.toLowerCase()}/${p.slug}`, ano)}>Ver cada emenda no mapa ›</a>
           </section>
         );
       })()}
     </div>
   );
 })}
+
+{antes && <EmendasDeAntes e={antes} p={p} />}
 
 {t && (
   <section>

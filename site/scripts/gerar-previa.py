@@ -90,7 +90,7 @@ y = texto(M, 168, "De onde vem e para onde vai o dinheiro público", serif(64, 7
 texto(M, y + 26, "Da sua cidade, do seu estado e do país: impostos, repasses, gastos, dívidas e o que eles produzem.", sans(28, 400), cor=TEXTO2, largura=620, entre=1.4)
 mapa(800 * S, 92 * S, 340 * S)
 d.rectangle([M * S, 548 * S, (1200 - M) * S, 551 * S], fill=TINTA)
-d.text((M * S, 566 * S), "orcamentobrasileiro.com.br", font=sans(26, 600), fill=VERDE)
+d.text((M * S, 566 * S), "orcamento.com.br", font=sans(26, 600), fill=VERDE)
 d.text(((1200 - M) * S, 566 * S), "Dados oficiais, de graça", font=sans(24, 400), fill=TEXTO2, anchor="ra")
 
 saida = RAIZ / "site/public/previa.png"

@@ -1416,7 +1416,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
       "xl/workbook.xml": `${X}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets><sheet name="Emendas" sheetId="1" r:id="rId1"/></sheets></workbook>`,
       "xl/_rels/workbook.xml.rels": `${X}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
       "xl/styles.xml": `${X}<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-      "xl/worksheets/sheet1.xml": `${X}<worksheet xmlns="${NS}/spreadsheetml/2006/main"><cols>${larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${lin([titulo], 1)}${lin([`${nota} orcamentobrasileiro.com.br`])}${lin([])}${lin(cab, 1)}${linhas.map((l) => lin(l)).join("")}</sheetData></worksheet>`,
+      "xl/worksheets/sheet1.xml": `${X}<worksheet xmlns="${NS}/spreadsheetml/2006/main"><cols>${larguras.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${lin([titulo], 1)}${lin([`${nota} orcamento.com.br`])}${lin([])}${lin(cab, 1)}${linhas.map((l) => lin(l)).join("")}</sheetData></worksheet>`,
     };
     const cod = new TextEncoder(), partes = [], indice = []; let pos = 0;
     for (const [caminhoZip, texto] of Object.entries(arquivos)) {
@@ -1452,7 +1452,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
       table { width: 100%; border-collapse: collapse; } th { text-align: left; border-bottom: 1px solid #191919; }
       th, td { padding: 5px 8px 5px 0; vertical-align: top; } td { border-bottom: 1px solid #ddd6c6; } tr { break-inside: avoid; }
       .n { text-align: right; white-space: nowrap; } @page { margin: 14mm; } @media print { body { margin: 0; } }</style></head><body>
-      <h1>${escapar(titulo)}</h1><p>${linhas.length.toLocaleString("pt-BR")} linhas, R$ ${Math.round(soma).toLocaleString("pt-BR")}. ${escapar(nota)} orcamentobrasileiro.com.br</p>
+      <h1>${escapar(titulo)}</h1><p>${linhas.length.toLocaleString("pt-BR")} linhas, R$ ${Math.round(soma).toLocaleString("pt-BR")}. ${escapar(nota)} orcamento.com.br</p>
       <table><thead><tr>${cols.map((j) => `<th${numeros.includes(j) ? ' class="n"' : ""}>${escapar(cab[j])}</th>`).join("")}</tr></thead><tbody>
       ${linhas.map((l) => `<tr>${cols.map((j) => `<td${numeros.includes(j) ? ' class="n"' : ""}>${escapar(numeros.includes(j) ? Math.round(l[j]).toLocaleString("pt-BR") : l[j] ?? "")}</td>`).join("")}</tr>`).join("")}
       </tbody></table></body></html>`);
@@ -1625,6 +1625,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
     // e o mapa atrás, o território dele. Fechar a cidade leva ao território inteiro (antesDaCidade some).
     if (munSel) { antesDaCidade = null; munTodos = false; munLimite = PRIMEIROS; }
     autorSel = nome;
+    semAutorNoEndereco();
     semCidadeDoAutor = nome ? porAutor.autores[nome].sem ?? null : null;
     if (!nome) {
       serieAutor = null; faixa.hidden = true;
@@ -1754,13 +1755,26 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
     fecharMunicipio: () => { if (munSel) { antesDaCidade = null; fecharMunicipio(); } },
     estado: () => ({ iAno, autor: autorSel, tipo: filtroTipo, semDF }),
     alternarBrasilia: () => verDf.click(),
-    async aplicar({ autor, ano, tipo }) {
-      if (autor) await carregarAutores();
-      for (const [lista, v] of [[anoLista, ano], [tipoLista, tipo]]) if (lista.value !== String(v)) { lista.value = String(v); lista.dispatchEvent(new Event("change")); }
-      if (autor !== autorSel) escolher(autor);
-      cel.pintar();
-    },
+    aplicar,
   });
+  async function aplicar({ autor, ano, tipo }) {
+    if (autor) await carregarAutores();
+    for (const [lista, v] of [[anoLista, ano], [tipoLista, tipo]]) if (lista.value !== String(v)) { lista.value = String(v); lista.dispatchEvent(new Event("change")); }
+    if (autor !== autorSel) escolher(autor);
+    cel.pintar();
+  }
+  /** O link da página de um político traz ele escolhido: ?autor= com o nome nos dados ou "uf/slug" da página dele, e ?ano=. */
+  async function autorDoEndereco(voltou) {
+    const q = new URLSearchParams(location.search), pedido = q.get("autor");
+    if (!pedido || de.trocou) return;
+    await carregarAutores();
+    const achado = [pedido, `${pedido} (${location.hash.slice(1).toUpperCase()})`].find((n) => porAutor.autores[n])
+      ?? Object.keys(caras).find((n) => caras[n].pagina === `/politicos/${pedido}` && porAutor.autores[n]);
+    if (signal.aborted || !achado) return;
+    const i = ANOS.indexOf(Number(q.get("ano")));
+    await aplicar({ autor: achado, ano: voltou ? iAno : i >= 0 ? i : ANOS.length, tipo: "" });
+    history.replaceState(history.state, "", `?${q}${location.hash}`);   // escolher() tira o pedido do endereço; este veio dele
+  }
 
   ondeEstou = () => ({ cidade: munSel?.ibge, antes: antesDaCidade, vista: noCelular() ? null : d3.zoomTransform(svg.node()) });
   dimensionar();
@@ -1786,6 +1800,7 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
     if (g?.tela) cel.retomar(g.tela);
     if (g && g.ano !== iAno && anoLista.querySelector(`option[value="${g.ano}"]`)) { anoLista.value = String(g.ano); anoLista.dispatchEvent(new Event("change")); }
     if (g) munModo = g.modo;
+    await autorDoEndereco(!!g).catch(() => {});   // sem a lista de nomes, abre o mapa de todos
     if (noCelular()) { await cel.abrir(); if (g?.tela && !d) scrollTo(0, g.tela.y); }
     else if (d) { const p = abrirMunicipio(d); if (de.antes) antesDaCidade = de.antes; await p; }
     if (!g || !d || munSel !== d) return;
@@ -1797,6 +1812,13 @@ async function montar(ESTADUAL, signal, trocarPara, de) {
 
 // ---- Congresso | Deputados estaduais ----------------------------------------------------------------------
 const marcacao = raiz.innerHTML, temEstaduais = !!raiz.dataset.baseEstadual;
+/** Quem troca ou tira o político não quer que ele volte ao recarregar a página. */
+function semAutorNoEndereco() {
+  const u = new URL(location.href);
+  if (!u.searchParams.has("autor")) return;
+  u.searchParams.delete("autor"); u.searchParams.delete("ano");
+  history.replaceState(history.state, "", u);
+}
 const peloEndereco = () => temEstaduais && new URLSearchParams(location.search).get("de") === "estaduais";
 let desligar = null, agora = null;
 function abrir(estadual, de = {}) {
@@ -1821,6 +1843,7 @@ function abrir(estadual, de = {}) {
 function trocarPara(estadual, de) {
   const u = new URL(location.href);
   if (estadual) u.searchParams.set("de", "estaduais"); else u.searchParams.delete("de");
+  u.searchParams.delete("autor"); u.searchParams.delete("ano");
   history.replaceState(history.state, "", u);
   abrir(estadual, { ...de, trocou: true });
 }

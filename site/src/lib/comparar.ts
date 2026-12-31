@@ -232,7 +232,7 @@ export function montar(la: Lado, lb: Lado, ano: number): Comparacao {
   // 1. Quanto gasta
   blocos.push({
     id: "quanto", titulo: "Quanto gasta", frases: [],
-    nota: `Gasto comprometido (empenhado) em ${ano}, declarado ao Tesouro.`,
+    nota: `Gasto comprometido (empenhado) em ${ano}, declarado ao Tesouro.${mun ? "" : " Sem os impostos que o estado só repassa às prefeituras."}`,
     linhas: [
       { rotulo: "Gasto por morador", a: fa.total[0] / fa.pop, b: fb.total[0] / fb.pop, fmt: "porMorador", principal: true,
         frase: { tipo: "verbo", verbo: "gasta", plural: "gastam", comp: "por morador" } },

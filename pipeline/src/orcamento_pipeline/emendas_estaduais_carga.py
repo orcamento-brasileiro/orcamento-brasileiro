@@ -16,7 +16,8 @@ A leitura roda no servidor de casa, porque alguns portais só respondem do Brasi
 
 O CPF sai antes de qualquer envio, porque o release e o bucket são públicos: nos arquivos de texto, o número vira [CPF];
 numa planilha ou num PDF, que não dá para limpar sem refazer, o arquivo inteiro fica de fora, com aviso. Também saem os
-números da conta bancária de quem recebeu, que o Acre, Minas, Rondônia e Sergipe publicam.
+números da conta bancária de quem recebeu, que o Acre, Minas, Rondônia, Roraima e Sergipe publicam, e os e-mails e
+telefones de contato que aparecem no meio dos textos.
 
 `conferir` aplica na cópia de referência só os estados que passaram: o que falhou na leitura, ou cujos números caíram
 demais em relação ao que está no site, fica como estava. O pull request diz quais e por quê.
@@ -27,6 +28,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import html
 import io
 import json
 import re
@@ -57,6 +59,9 @@ CAMPOS_DE_CODIGO = {("PA", "numero")}     # o número do convênio ou do contrat
 # Estes estados publicam a conta bancária de quem recebeu. A conta daqui não usa esses números, e não há por que copiá-los.
 COLUNAS_VAZIAS = {"AC": ("Banco", "Agência", "Conta Corrente"), "MG": ("agencia", "agencia_dv", "conta", "conta_dv"), "RO": ("Domicilio_bancario",)}
 CAMPOS_VAZIOS = {"SE": {"dados_bancarios"}}      # o mesmo, nos arquivos JSON
+COLUNAS_DA_PLANILHA = {"RR": ("AGÊNCIA", "CONTA CORRENTE")}      # o mesmo, na planilha .xlsx
+_CONTA = re.compile(r"(?i)((?:conta\s+corrente|ag[êe]ncia)[\s:nº°.]{0,8})\d[\d.]*(?:-[\dx])?")
+_CONTATO = re.compile(r"(?P<email>(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+)|\(\d{2}\)\s?9?\d{4}[-\s]?\d{4}(?!\d)")
 
 
 def sem_cpf(t: str, uf: str) -> tuple[str, int]:
@@ -73,6 +78,19 @@ def sem_cpf(t: str, uf: str) -> tuple[str, int]:
         quantos += 1
         return (m.group("antes") or "") + "[CPF]"
     return _CPF.sub(troca, t), quantos
+
+
+def sem_contato(t: str) -> str:
+    """O texto com [e-mail] e [telefone] no lugar dos contatos."""
+    return _CONTATO.sub(lambda m: "[e-mail]" if m.group("email") else "[telefone]", t)
+
+
+def _json_sem_contato(x):
+    if isinstance(x, dict):
+        return {k: _json_sem_contato(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_json_sem_contato(v) for v in x]
+    return sem_contato(x) if isinstance(x, str) else x
 
 
 def _json_sem_cpf(x, uf: str, campo: str = "") -> tuple[object, int]:
@@ -113,6 +131,61 @@ def esvaziar(t: str, colunas: tuple[str, ...]) -> str:
     return saida.getvalue()
 
 
+_CELULA = re.compile(r'<c r="([A-Z]+)(\d+)"([^>/]*)>(.*?)</c>', re.S)
+_TEXTO = re.compile(r"<si>(.*?)</si>|<si\s*/>", re.S)
+
+
+def planilha_sem_conta(b: bytes, colunas: tuple[str, ...]) -> bytes:
+    """A planilha .xlsx com estas colunas vazias, em todas as abas, e sem o número da conta no meio dos textos.
+
+    A célula costuma guardar só a posição do texto numa lista à parte (sharedStrings.xml): o número tem de sair dos dois
+    lugares. O resto do arquivo fica como veio. Para com erro se uma das colunas mudou de nome."""
+    lista = "xl/sharedStrings.xml"
+    with zipfile.ZipFile(io.BytesIO(b)) as z:
+        partes = [(i, z.read(i)) for i in z.infolist()]
+
+    def texto(xml: str) -> str:
+        return html.unescape("".join(re.findall(r"<t(?:\s[^>]*)?>([^<]*)</t>", xml)))
+
+    textos = [texto(m.group(1) or "") for i, p in partes if i.filename == lista for m in _TEXTO.finditer(p.decode("utf-8"))]
+    apagar, achadas = set(), set()
+
+    def na_lista(m: re.Match) -> int | None:
+        """A posição do texto da célula na lista, se é lá que ele está."""
+        v = re.search(r"<v>(\d+)</v>", m.group(4)) if 't="s"' in m.group(3) else None
+        return int(v.group(1)) if v else None
+
+    def aba(xml: str) -> str:
+        cabecalho = {}      # a coluna e a linha do título
+        for m in _CELULA.finditer(xml):
+            n = na_lista(m)
+            if (nome := (texto(m.group(4)) if n is None else textos[n]).strip()) in colunas:
+                cabecalho[m.group(1)] = int(m.group(2))
+                achadas.add(nome)
+
+        def esvazia(m: re.Match) -> str:
+            if int(m.group(2)) <= cabecalho.get(m.group(1), 10**9):
+                return m.group(0)
+            if (n := na_lista(m)) is not None:
+                apagar.add(n)
+            return f'<c r="{m.group(1)}{m.group(2)}"{re.sub(r" t=.[a-zA-Z]+.", "", m.group(3))}/>'
+        return _CONTA.sub(r"\1[conta]", _CELULA.sub(esvazia, xml) if cabecalho else xml)
+
+    novas = {i.filename: aba(p.decode("utf-8")).encode() for i, p in partes if re.fullmatch(r"xl/worksheets/[^/]+\.xml", i.filename)}
+    if faltam := set(colunas) - achadas:
+        raise ValueError(f"a planilha não tem mais a coluna {', '.join(sorted(faltam))}")
+    ordem = iter(range(len(textos)))
+    for i, p in partes:
+        if i.filename == lista:
+            novas[lista] = _TEXTO.sub(lambda m: "<si><t></t></si>" if (n := next(ordem)) in apagar and re.search(r"\d", textos[n])
+                                      else _CONTA.sub(r"\1[conta]", m.group(0)), p.decode("utf-8")).encode()
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for i, p in partes:
+            z.writestr(zipfile.ZipInfo(i.filename, i.date_time), novas.get(i.filename, p), zipfile.ZIP_DEFLATED, 9)
+    return saida.getvalue()
+
+
 def sem_campos(x, campos: set[str]):
     """O JSON com estes campos vazios, em qualquer nível."""
     if isinstance(x, dict):
@@ -121,8 +194,10 @@ def sem_campos(x, campos: set[str]):
 
 
 def limpar(b: bytes, uf: str) -> tuple[bytes | None, int]:
-    """(o arquivo sem CPF, quantos havia). None: tem CPF e não dá para limpar. Sem CPF, os bytes são os mesmos."""
+    """(o arquivo limpo, quantos CPFs havia). None: tem CPF e não dá para limpar. Sem nada a tirar, os bytes são os mesmos."""
     if b[:4] == b"%PDF" or b[:2] == b"PK":
+        if uf in COLUNAS_DA_PLANILHA and b[:2] == b"PK":
+            b = planilha_sem_conta(b, COLUNAS_DA_PLANILHA[uf])
         n = sem_cpf(_texto_de_dentro(b), uf)[1]
         return (None, n) if n else (b, 0)
     try:
@@ -135,10 +210,13 @@ def limpar(b: bytes, uf: str) -> tuple[bytes | None, int]:
     try:
         doc = json.loads(t)
     except ValueError:
+        if (sem := sem_contato(t)) != t:
+            t = sem
+            b = t.encode(cod)
         limpo, n = sem_cpf(t, uf)
     else:
-        if uf in CAMPOS_VAZIOS and (vazio := sem_campos(doc, CAMPOS_VAZIOS[uf])) != doc:
-            doc = vazio
+        if (sem := _json_sem_contato(sem_campos(doc, CAMPOS_VAZIOS.get(uf, set())))) != doc:
+            doc = sem
             b = json.dumps(doc, ensure_ascii=False).encode(cod, "replace")
         limpo, n = _json_sem_cpf(doc, uf)
         limpo = json.dumps(limpo, ensure_ascii=False)
@@ -231,7 +309,7 @@ def motivo_para_segurar(uf: str, velho: dict, novo: dict) -> str | None:
 
 
 def so_estados(doc: dict, ufs: set[str]) -> dict:
-    dep = {e["chave"]: e["uf"] for e in ee.eleitos()}
+    dep = ee.uf_dos_deputados()
     return {**doc, "estados": {u: e for u, e in doc["estados"].items() if u in ufs}, "uf": {u: a for u, a in doc["uf"].items() if u in ufs},
             "mun": {k: a for k, a in doc["mun"].items() if ee.uf_do_mun(k) in ufs},
             "deputados": {k: a for k, a in doc["deputados"].items() if dep.get(k) in ufs}}

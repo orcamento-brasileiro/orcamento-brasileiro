@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://orcamentobrasileiro.com.br">
+  <a href="https://orcamento.com.br">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/marca/logo-escuro.svg">
       <img src="site/public/logo.svg" alt="Orçamento Brasileiro" width="480">
@@ -9,7 +9,7 @@
 
 De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país: impostos, repasses, gastos, dívidas e o que eles produzem.
 
-**Site:** [orcamentobrasileiro.com.br](https://orcamentobrasileiro.com.br) · **Dados abertos:** [orcamentobrasileiro.com.br/dados](https://orcamentobrasileiro.com.br/dados)
+**Site:** [orcamento.com.br](https://orcamento.com.br) · **Dados abertos:** [orcamento.com.br/dados](https://orcamento.com.br/dados)
 
 Projeto independente, sem vínculo com o governo.
 
@@ -41,7 +41,7 @@ Tudo vem de dados abertos oficiais. Os arquivos das fontes, como vieram, e os JS
 | Previdência Social | Benefícios do INSS pagos em cada município | `inss` |
 | DATASUS | Mortalidade (SIM) e nascidos vivos (SINASC) | `saude`, `seguranca` |
 | INEP | Ideb; matrículas do Censo Escolar | `ideb`, `matriculas` |
-| IBGE | População (a dos valores por morador, de 2024 em diante, e a das taxas ano a ano), Censo 2022 (água e esgoto), IPCA, malhas | `cidades`, `mapa` e `rreo` (`moradores.py`), `populacao`, `saneamento` |
+| IBGE | População (a dos valores por morador, de 2024 em diante, e a das taxas ano a ano), Censo 2022 (água e esgoto), analfabetismo (Censos 2010 e 2022, PNAD Contínua), IPCA, malhas | `cidades`, `mapa` e `rreo` (`moradores.py`), `populacao`, `saneamento`, `analfabetismo` |
 | Governos de MG e PB | Gasto estadual por município | `estado-mg`, `estado-pb` |
 | Governos do PR e de SC | Folha de pagamento estadual por cidade de trabalho | `estado-pr`, `estado-sc` |
 

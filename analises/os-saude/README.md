@@ -5,7 +5,7 @@ Casas e outras entidades privadas? Onde isso se concentra, desde quando e quem r
 
 Contas refeitas em 22/12/2026, com a população do IBGE no porte de cada cidade e os pagamentos do Rio de Janeiro e de Goiás.
 
-Página: [orcamentobrasileiro.com.br/analises/os-saude](https://orcamentobrasileiro.com.br/analises/os-saude).
+Página: [orcamento.com.br/analises/os-saude](https://orcamento.com.br/analises/os-saude).
 Números: [`resultados.json`](resultados.json), gravado pelo comando abaixo. Todo número da página sai desse arquivo.
 
 ## Como refazer

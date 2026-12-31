@@ -1,8 +1,8 @@
 """O texto de um contrato do PNCP sem quem é atendido e sem dado de pessoa: o filtro do site e do aplicativo.
 
 O portal publica textos com o nome de quem está doente, foi acolhido ou recebe ajuda: esses viram um texto neutro (pessoas.py).
-Dos outros saem CPF, identidade, cartão do SUS, nascimento, telefone, e-mail, conta de banco, número de processo na Justiça e
-endereço de casa. O programa para se sobrar algum.
+Dos outros saem CPF, identidade, cartão do SUS, nascimento, conta de banco, número de processo na Justiça, endereço de casa e
+os telefones e e-mails (contatos.py). O programa para se sobrar algum.
 
     limpador = Limpador(pessoas_da_tabela(con, "t", cidades))
     texto, neutro = limpador.texto(objeto, fornecedor, pessoa=True)
@@ -25,10 +25,11 @@ from pathlib import Path
 
 import duckdb
 
+from .contatos import sem_contato, tem_contato
 from .cpf import nome_sem_cpf, tem_cpf, texto_sem_cpf
 from .pessoas import LIGA, Pessoas, plano
 
-# O que é de uma pessoa e pode vir em qualquer texto.
+# O que é de uma pessoa e pode vir em qualquer texto. O telefone e o e-mail têm regra própria (contatos.py).
 _NUM = r"(?:\s*(?:civil|profissional|r\.g\.|(?:rg|sob|de|o|sus)\b))*(?:\s*n\.?\s?[º°ªo]?\.?)?[\s:.,º°}(-]*"
 DADOS = {k: re.compile(r, re.I) for k, r in {
     # No formato de CPF sai mesmo quando os dígitos finais não conferem: é o CPF de alguém digitado errado. O tampado ("123.XXX.789-XX") também.
@@ -37,9 +38,6 @@ DADOS = {k: re.compile(r, re.I) for k, r in {
                   + r"(?:[a-z]{1,2}[-.\s]{0,2})?\d[\d.\s/x-]{4,}(?:[-–/(\s]*\b(?:ssp\w*|mex|sds|sesp|sjs|pc|detran|dgpc|iitep|ses|if?p)\b[\s/–-]*(?:[a-z]{2}\b)?\)?)?",
     "cartão do SUS": r"\b(?:cns|cart[ãa]o\s+(?:nacional\s+)?(?:do\s+|de\s+)?(?:sus|sa[úu]de))\b" + _NUM + r"\d[\d\s.-]{9,}",
     "nascimento": r"\b(?:nascid[oa]s?(?:\(a\))?(?:\s+em)?|(?:data\s+de\s+)?nascimento|d\.?n\.?|nasc\.?)[\s:]*\d{1,2}\s?[/.-]\s?\d{1,2}\s?[/.-]\s?\d{2,4}",
-    "telefone": r"(?:(?:(?:tele)?fones?|\b(?:tel|cel(?:ular)?|whats\w*|zap|contatos?))\b[\s:.º°n-]*)*\(\s?0?\d{2}\s?\)\s*(?:9[\s.]?)?\d{4,5}[-\s.]{0,3}\d{4}(?!\d)"
-                r"|(?:(?:(?:tele)?fones?|\b(?:tel|cel(?:ular)?|whats\w*|zap|contatos?))\b[\s:.º°n-]*)+(?:0?\d{2}[\s-]*)?(?:9[\s.]?)?\d{4,5}[-\s.]{0,3}\d{4}(?!\d)|(?<![\d./-])9\d{4}-\d{4}(?![\d/-])",
-    "e-mail": r"(?:\be-?mail\b[\s:]*)?[\w.+-]+@[\w-]+(?:\.(?:com|gov|org|net|edu|br|[\w-]{2,20}?(?![\w-])))+",
     "processo na Justiça": r"(?:\bn\.?\s?[º°ªo]?\.?\s*)?(?<!\d)\d{7}[-\s.]{0,2}\d{2}\.?\s?20\d{2}\.?\s?\d\.?\s?\d{2}\.?\s?\d{4}(?!\d)(?:\s*/\s*[a-z]{2}\b)?",
     "endereço de casa": r"[,\s]*\bresidentes?\s+e\s+domiciliad\w+(?:\([oa]\))?\s+(?:n[oa]s?(?:\([oa]\))?|em|[àa])\s+(?:r\.|rua|av|pra[çc]a|trav|al\.|alameda|povoado|s[íi]tio|fazenda|estrada|rodovia|loteamento|bairro|quadra|distrito)(?:[^;]{0,200}?\bcep\b[^\d;]{0,6}[\d.-]+|[^,;]*(?:,\s*(?:n[º°.o]|s/n|\d|bairro|centro|cep|cidade|zona|munic)[^,;]*)*)",
 }.items()}
@@ -48,8 +46,8 @@ CONTA = re.compile(r"(?:\bbanco\b[^,;.]{0,30}[\s,;-]*)?\b(?:ag(?:[êe]ncia|\.)?|
 DE_PESSOA = re.compile(r"\bcpf\b|\bpix\b|favorecid|titular", re.I)
 SOBRAS = re.compile(r"(?:[,\s]*\b(?:inscrit\w*(?:\(a\))?\s+n[oa]|portador\w*(?:\(a\))?\s+d[aeo]s?))?[,\s]*\bcpf\b(?:/mf)?" + _NUM + r"(?=[,;.)]|$)|[,\s]*\b(?:inscrit\w*(?:\(a\))?\s+n[oa]|portador\w*(?:\(a\))?\s+d[aeo]s?)\s*(?:e\s*)?(?=[,;.)]|$)", re.I)
 # Sem nenhuma destas pistas não há o que tirar: são as buscas que custam.
-PISTA = re.compile(r"\(\s?0?\d{2}\s?\)|9\d{4}-\d{4}|\d{7}|\d{3}\.\d{3}\.\d{3}-")
-PISTAS = ("cpf", "rg", "r.g", "identidade", "cnh", "cns", "cart", "nasc", "dn", "d.n", "@", "tel", "fone", "cel", "whats", "zap", "contato", "domiciliad", "pix", "titular")
+PISTA = re.compile(r"\d{7}|\d{3}\.\d{3}\.\d{3}-")
+PISTAS = ("cpf", "rg", "r.g", "identidade", "cnh", "cns", "cart", "nasc", "dn", "d.n", "domiciliad", "pix", "titular")
 
 
 def arrumado(s: str) -> str:
@@ -85,18 +83,22 @@ def com_pista(s: str) -> bool:
 
 def sem_dados(s: str, pessoa: bool, tirados: Counter[str] | None = None) -> str:
     """O texto sem os dados de pessoa. `pessoa`: quem foi contratado é uma pessoa, e a conta de banco é a dela."""
-    if not pessoa and not com_pista(s):
-        return texto_sem_cpf(s)
     antes, saiu = s, set()
-    for nome, r in [*DADOS.items(), *([("conta de banco", CONTA)] if pessoa or DE_PESSOA.search(s) else [])]:
-        s, n = r.subn(" ", s)
-        if n:
-            saiu.add(nome)
+    if com_dado := pessoa or com_pista(s):
+        for nome, r in [*DADOS.items(), *([("conta de banco", CONTA)] if pessoa or DE_PESSOA.search(s) else [])]:
+            s, n = r.subn(" ", s)
+            if n:
+                saiu.add(nome)
+    if (t := sem_contato(s)) != s:
+        s = t
+        saiu.add("telefone ou e-mail")
     if (t := texto_sem_cpf(s)) != s.strip():
         saiu.add("CPF")
     if tirados is not None:
         tirados.update(saiu)
-    return antes if t == antes.strip() else arrumado(SOBRAS.sub("", re.sub(r"\s+", " ", t)))
+    if t == antes.strip():
+        return antes
+    return arrumado(SOBRAS.sub("", re.sub(r"\s+", " ", t))) if com_dado else t
 
 
 def sem_nome(s: str, quem: str, quem_e: Pessoas) -> str:
@@ -129,7 +131,7 @@ def sem_nome(s: str, quem: str, quem_e: Pessoas) -> str:
 def nome_limpo(s: str | None) -> str:
     """O nome de quem foi contratado, sem CPF (inteiro ou cortado) nem telefone; há quem ponha só o CPF no lugar do nome."""
     s = re.sub(r"\s+", " ", limpo(s)).strip()
-    return nome_sem_cpf(s) or ("Nome não informado" if s else "")
+    return nome_sem_cpf(sem_contato(s)) or ("Nome não informado" if s else "")
 
 
 def pessoas_da_tabela(con: duckdb.DuckDBPyConnection, tabela: str, cidades: Iterable[str]) -> Pessoas:
@@ -181,7 +183,7 @@ class Limpador:
     def _tirar(self, s: str, pessoa: bool) -> str:
         for _ in range(3):   # tirar um dado pode juntar os pedaços de outro
             s = sem_dados(s, pessoa, self.tirados)
-            if not (tem_cpf(s) or com_pista(s) and any(r.search(s) for r in DADOS.values())):
+            if not (tem_cpf(s) or tem_contato(s) or com_pista(s) and any(r.search(s) for r in DADOS.values())):
                 return s
         raise SystemExit("parei: sobrou o dado de uma pessoa no texto de um contrato")
 

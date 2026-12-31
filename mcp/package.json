@@ -17,7 +17,8 @@
     "wrangler": "^4.176.2"
   },
   "scripts": {
-    "gerar": "node gerar.mjs",
+    "gerar": "node gerar.mjs && npm run gerar:emendas",
+    "gerar:emendas": "uv run --project ../pipeline mcp-emendas",
     "dev": "wrangler dev --port 8787",
     "tipos": "tsc",
     "testar": "node testar.mjs"

@@ -171,9 +171,10 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
   // Cada ficha lê a cópia ordenada pela sua chave (a emenda, o parlamentar, o CNPJ, o lugar): o navegador baixa
   // só os blocos dela, menos de 1 MB, em vez dos arquivos inteiros. Sem a cópia, volta aos arquivos principais.
   const COPIAS = JSON.parse(raiz?.dataset.copias || "{}");
-  let semCopias = false;
+  let semCopias = false, emUso = [];
   async function usar(pag, txt) {
     const P = (!semCopias && COPIAS[pag]) || PAG, T = (!semCopias && COPIAS[txt]) || TXT;
+    emUso = [P, T];
     // situacao: "Não liberado" no plano de emenda Pix por onde o dinheiro não saiu (explorador_emendas.py). Os textos enviados
     // ao espelho antes de 12/2026 não têm a coluna; sem ela, nenhum plano leva a marca.
     const colunas = (await conn.query(`DESCRIBE SELECT * FROM read_parquet('${T}')`)).toArray().map((l) => l.column_name);
@@ -186,6 +187,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
   const pergunta = ["q", "autor", "entidade", "emenda", "ente", "uf", "fonte", "ano"].some((k) => params.get(k));
   // Os degraus (public/explorador/trilha.js): por onde a pessoa veio, um degrau por passo, com o valor de cada um.
   const { ligarTrilha } = await import("/explorador/trilha.js");
+  const { abrirMotor, avisarDemora, mostrarFalha } = await import("/explorador/motor.js");
   const trilha = ligarTrilha(document.querySelector("[data-voltar]"), {
     chave: "emendas", botao: document.querySelector("[data-voltar-botao]"),
     inicio: { url: "/emendas/buscar", tipo: "Todas as emendas", titulo: `Brasil, ${raiz?.dataset.ano ?? ""}`, valor: raiz?.dataset.totalTexto,
@@ -275,12 +277,14 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
     saida.innerHTML = `<div class="carregando" role="status" aria-live="polite"><div class="barra-carga" aria-hidden="true"><i></i></div><p><strong>Carregando…</strong></p></div>`;
   }
 
-  let conn;
+  let duck, conn;   // o motor aberto (public/explorador/motor.js) e a conexão dele
   /** Liga o DuckDB (só quando a página precisa fazer as contas) e aponta p e t para os arquivos certos. */
   async function motor(pag, txt) {
     if (!conn) await conectar();
     await usar(pag, txt);
   }
+  /** Depois de uma falha, o motor não serve mais: a próxima consulta abre outro. */
+  function desligar() { duck?.fechar(); duck = conn = undefined; }
   /** O painel de carregamento: o passo atual e uma barra em movimento, no lugar do resultado. */
   function etapa(n, texto) {
     saida.hidden = false;
@@ -289,23 +293,14 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
       <p><strong>${esc(texto)}</strong></p>
       <p class="menor">Passo ${n} de 3. A busca por palavras roda no seu navegador: o motor leva alguns segundos para ligar.</p>
     </div>`;
+    avisarDemora(saida);
   }
   async function conectar() {
     etapa(1, "Preparando o motor de consulta…");
-    const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm");
-    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
-    const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
-    const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
-    await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-    URL.revokeObjectURL(url);
-    conn = await db.connect();   // as tabelas p e t vêm de usar(), com a cópia certa para cada página
+    duck = await abrirMotor();
+    conn = duck.conn;   // as tabelas p e t vêm de usar(), com a cópia certa para cada página
   }
-  const consulta = async (sql, valores = []) => {
-    const stmt = await conn.prepare(sql);
-    const r = await stmt.query(...valores);
-    await stmt.close();
-    return r.toArray().map((l) => l.toJSON());
-  };
+  const consulta = (sql, valores) => duck.consulta(sql, valores);
   async function iniciar() {
     document.querySelector("[data-inicio]")?.setAttribute("hidden", "");
     // Enquanto consulta: a busca fica travada e o título já diz o que está sendo carregado.
@@ -332,12 +327,20 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
       else { await motor(); await busca(); }
     };
     try {
-      // Se uma cópia ordenada ainda não estiver no espelho (a prévia de um PR, ou o minuto entre publicar o
-      // site e enviar os dados), tenta de novo com os arquivos principais.
-      try { await rodar(); } catch (erro) { if (semCopias || !Object.keys(COPIAS).length) throw erro; semCopias = true; await rodar(); }
+      try { await rodar(); } catch (erro) {
+        // Uma segunda vez, do começo e com um motor novo: o que falhou não pode ser usado de novo (ver motor.js). Se foi porque uma
+        // cópia ordenada ainda não está no espelho (a prévia de um PR, ou o minuto entre publicar o site e enviar os
+        // dados), vai com os arquivos principais; se foi a rede, com a mesma cópia, que é bem menor.
+        console.warn("emendas, segunda tentativa:", erro);
+        desligar();
+        const faltam = await Promise.all(emUso.map((u) => fetch(u, { method: "HEAD" }).then((r) => r.status === 404, () => false)));
+        semCopias = faltam.includes(true);
+        await rodar();
+      }
     } catch (erro) {
       const f = document.querySelector("[data-frase]"); if (f?.textContent.startsWith("Carregando")) f.textContent = "";
-      saida.innerHTML = `<p class="erro">Não foi possível consultar as emendas agora (${esc(erro.message || erro)}). Tente de novo em instantes.</p>`;
+      desligar();
+      mostrarFalha(saida, "as emendas", erro);
     } finally {
       form.inert = false;
       form.classList.remove("travado");

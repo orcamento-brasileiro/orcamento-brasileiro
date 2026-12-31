@@ -30,10 +30,10 @@ CPF_NO_NOME = pb.CPF_NO_NOME
 
 
 def conferir_credores(uf: str, mun: dict) -> None:
-    """Para a carga se alguma lista de fornecedores tem um número de 11 dígitos no nome ou um CNPJ que não confere.
+    """Para a carga se alguma lista de fornecedores tem um CPF no nome, inteiro ou cortado, ou um CNPJ que não confere.
     Só a contagem: o nome pode ser o de uma pessoa."""
     ruins = Counter(lista for resumo in mun.values() for lista in pq.LISTAS for credor in resumo.get(lista, [])
-                    if CPF_NO_NOME.search(credor[0]) or not pb.cnpj_valido(credor[1]))
+                    if pb.nome_com_cpf(credor[0], credor[1]) or not pb.cnpj_valido(credor[1]))
     if ruins:
         raise SystemExit(f"{uf}: credores que parecem pessoa física entre os fornecedores ({dict(ruins)}); nada foi gravado")
 

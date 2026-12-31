@@ -180,6 +180,34 @@ class Elotech(unittest.TestCase):
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "prefeitura", 11), 1)  # "NAO USAR"
         self.assertEqual(elotech.escolher_entidade(ENTIDADES, "camara", 2), 6)
 
+    def test_resposta_cortada(self):
+        """O servidor às vezes fecha a conexão no meio do JSON grande: o robô pede de novo; se não vier inteiro, é erro."""
+        class Cortando:
+            def __init__(self, respostas):
+                self.respostas, self.pedidos = list(respostas), 0
+
+            def chamar(self, url, corpo=None, cabecalhos=None):
+                self.pedidos += 1
+                return 200, self.respostas.pop(0)
+
+        inteiro = json.dumps([{"id": {"exercicio": 2026}}]).encode()
+        http = Cortando([inteiro[:-5], inteiro])
+        self.assertEqual(elotech.Elotech("https://x.eloweb.net", http).exercicios(7), [2026])
+        self.assertEqual(http.pedidos, 2)
+        http = Cortando([inteiro[:-5]] * 3)
+        with self.assertRaisesRegex(ConnectionError, "cortada"):
+            elotech.Elotech("https://x.eloweb.net", http).exercicios(7)
+        self.assertFalse(elotech.cortado(b"<html>"))  # página HTML continua sendo 'sem consulta', não corte
+
+    def test_portal_de_cidade_homonima(self):
+        """tapejara.eloweb.net é de Tapejara/PR: a Tapejara do RS não pode ser lida nele."""
+        lista = [{"id": 1, "nome": "MUNICIPIO DE TAPEJARA", "tipo": "E", "cidade": "Tapejara", "uf": "PR"},
+                 {"id": 7, "nome": "CAMARA MUNICIPAL DE TAPEJARA", "tipo": "L", "cidade": "Tapejara", "uf": "PR"}]
+        elotech.conferir_estado(lista, {"uf": "PR", "municipio": "Tapejara"})
+        elotech.conferir_estado([{"id": 1, "tipo": "E"}], {"uf": "RS", "municipio": "Tapejara"})  # sem uf: não dá para dizer
+        with self.assertRaisesRegex(SemConsulta, "Tapejara/PR, não de Tapejara/RS"):
+            elotech.conferir_estado(lista, {"uf": "RS", "municipio": "Tapejara"})
+
 
 if __name__ == "__main__":
     unittest.main()

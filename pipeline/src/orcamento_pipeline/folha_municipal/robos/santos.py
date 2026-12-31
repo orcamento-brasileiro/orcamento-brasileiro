@@ -193,14 +193,13 @@ def _linha(orgao: dict, comp: str, x: dict, hoje: str) -> Linha:
 
 
 def coletar(orgao: dict, meses: int, hoje: date | None = None) -> tuple[list[Linha], dict]:
-    from playwright.sync_api import sync_playwright
-
     if orgao.get("orgao") != "prefeitura":
         raise SemConsulta("a folha da Prefeitura de Santos não tem a Câmara (os vereadores estão no robô portaltp)")
     cargos = {so_letras(nome): cargo for cargo, nome in eleitos_2024(orgao["uf"], orgao["municipio"])
               if cargo in UA_ELETOS}
     if not cargos:
         raise SemConsulta("sem a lista de eleitos de 2024 do TSE para Santos")
+    from playwright.sync_api import sync_playwright   # só depois das checagens, que não precisam do navegador
 
     hoje = (hoje or date.today()).isoformat()
     linhas: list[Linha] = []

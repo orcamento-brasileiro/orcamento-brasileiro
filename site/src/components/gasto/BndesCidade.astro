@@ -6,7 +6,7 @@
  */
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
-import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
+import { deCidade, moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { COR_FAIXA, NOME_FAIXA, bndesEm } from "../../lib/bndes";
 import type { Cidade } from "../../lib/cidades";
 
@@ -18,7 +18,7 @@ interface Props {
 const { cidade, cartao = false } = Astro.props;
 const d = await bndesEm(cidade);
 const ehDF = cidade.ibge === 53;
-const de = ehDF ? "do Distrito Federal" : `de ${cidade.nome}`;
+const de = ehDF ? "do Distrito Federal" : deCidade(cidade.nome);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(Math.round(v * 100))}%`;
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
@@ -70,15 +70,15 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
         </ol>
         {d.outros[1] > 0 && (
           <p class="cc-mi">
-            {d.outros[0] > 0 ? `Outros ${nf0.format(d.outros[0])} ${d.outros[0] === 1 ? "cliente" : "clientes"}, inclusive pessoas` : "Pessoas e outros clientes"}:{" "}
+            {d.outros[0] === 1 ? "Mais 1 cliente, empresa ou pessoa" : d.outros[0] > 0 ? `Outros ${nf0.format(d.outros[0])} clientes, inclusive pessoas` : "Pessoas e outros clientes"}:{" "}
             {moedaCurta(d.outros[1])}.
           </p>
         )}
       </div>
     )}
     <p class="menor">
-      Empresas e órgãos {de} fecharam esses contratos de empréstimo com o BNDES.{" "}
-      {todosPorBanco ? <>Todos passaram por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>Todos foram direto com o BNDES</>}
+      {d.contratos === 1 ? <>Uma empresa, uma pessoa ou um órgão público {de} fechou esse contrato de empréstimo com o BNDES.</> : <>Empresas e órgãos {de} fecharam esses contratos de empréstimo com o BNDES.</>}{" "}
+      {todosPorBanco ? <>{d.contratos === 1 ? "Passou" : "Todos passaram"} por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>{d.contratos === 1 ? "Foi" : "Todos foram"} direto com o BNDES</>}
       {d.maquinas >= d.total * 0.3 ? <>, e {pct(d.maquinas / d.total)} do dinheiro foi para comprar máquinas, ônibus e caminhões.</> : "."}
       {" "}Não é dinheiro dado: volta com juros{doacao > 0 && <>, menos {moedaCurta(doacao)} de doação</>}.
     </p>
@@ -101,7 +101,7 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
         {abaixo > 0 && <> <strong>{moedaExtenso(abaixo)}</strong> {abaixo >= 2e6 ? "foram" : "foi"} com juro abaixo do de mercado.</>}
       </p>
       <p>
-        {todosPorBanco ? <>Todos passaram por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>Todos foram direto com o BNDES</>}
+        {todosPorBanco ? <>{d.contratos === 1 ? "Passou" : "Todos passaram"} por <Termo id="operacao-indireta">um banco</Termo></> : d.porBanco > 0 ? <>{pct(d.porBanco / d.total)} passou por <Termo id="operacao-indireta">um banco</Termo></> : <>{d.contratos === 1 ? "Foi" : "Todos foram"} direto com o BNDES</>}
         {d.maquinas >= d.total * 0.3 ? <>, e {pct(d.maquinas / d.total)} do dinheiro foi para comprar máquinas, ônibus e caminhões.</> : "."}
         {" "}Não é dinheiro dado: volta com juros{doacao > 0 && <>, menos {moedaCurta(doacao)} de doação</>}.
       </p>
@@ -135,7 +135,7 @@ const todosPorBanco = d ? d.porBanco >= d.total * 0.999 : false;
           ))}
           {d.outros[1] > 0 && (
             <li class="outros">
-              <span>{d.outros[0] > 0 ? `Outros ${nf0.format(d.outros[0])} ${d.outros[0] === 1 ? "cliente" : "clientes"}, inclusive pessoas` : "Pessoas e outros clientes"}</span>
+              <span>{d.outros[0] === 1 ? "Mais 1 cliente, empresa ou pessoa" : d.outros[0] > 0 ? `Outros ${nf0.format(d.outros[0])} clientes, inclusive pessoas` : "Pessoas e outros clientes"}</span>
               <span class="para"></span>
               <span class="d num">{moedaCurta(d.outros[1])}</span>
             </li>

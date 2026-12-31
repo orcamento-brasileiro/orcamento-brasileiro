@@ -13,9 +13,13 @@ despesa completa: grupo (pessoal, custeio, investimento), modalidade de aplicaç
 própria prefeitura, outro governo, entidade sem fins lucrativos, empresa) e elemento. Nenhum
 relatório anual (DCA, RREO) cruza a função com a modalidade; a MSC cruza.
 
-Conta "liquidada" = 6.2.2.1.3.03 (liquidado a pagar) + 6.2.2.1.3.04 (liquidado e pago). Em São Carlos
-(SP), 2025, a soma dá R$ 460,0 mi na saúde, e a DCA (Anexo I-E, "Despesas Liquidadas") R$ 459,9 mi;
-a diferença é a despesa intraorçamentária (modalidade 91), que aqui fica de fora. O módulo compara
+Conta "liquidada" = 6.2.2.1.3.03 (liquidado a pagar) + 6.2.2.1.3.04 (liquidado e pago) + 6.2.2.1.3.07
+(liquidado inscrito em restos a pagar processados). No encerramento, a maioria das prefeituras passa o
+liquidado e não pago da .03 para a .07: sem a .07, a soma dá só o pago. Em Pitangueiras (SP), 2025,
+saúde sem a modalidade 91: .04 = R$ 49,39 mi (o "Despesas Pagas" da DCA), .07 = R$ 3,70 mi, liquidado
+R$ 53,09 mi. Em São Carlos (SP), que não faz essa passagem, a .07 fica zerada e o liquidado está na
+.03; a soma dá R$ 460,0 mi na saúde, e a DCA (Anexo I-E, "Despesas Liquidadas") R$ 459,9 mi; a
+diferença é a despesa intraorçamentária (modalidade 91), que aqui fica de fora. O módulo compara
 com a DCA de cada cidade quando ela está no cache (data/raw/siconfi/dca-ie/) e tira da saída as que
 não batem (em 2025, 116 de 4.756; em algumas a MSC traz um décimo da saúde, em outras o triplo).
 
@@ -67,7 +71,7 @@ from . import cidades as c
 
 SAIDA = c.RAIZ / "site" / "public" / "data" / "indicadores" / "saude-entidades.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "saude-entidades.json"
-CONTAS_LIQUIDADO = {"622130300", "622130400"}
+CONTAS_LIQUIDADO = {"622130300", "622130400", "622130700"}   # .03 a pagar, .04 pago, .07 inscrito em RP processados
 FUNCOES = ("10", "12")
 GRUPOS = ["entidades sem fins lucrativos", "organizações sociais (contrato de gestão)", "empresas",
           "pessoal terceirizado", "folha própria", "outros governos e consórcios", "a própria prefeitura"]
@@ -145,7 +149,8 @@ def resumir(linhas: list[list]) -> dict[str, list[float]]:
 
 def conferir_dca(ano: int, resumos: dict[int, dict]) -> set[int]:
     """Confere o total da saúde com a DCA (Anexo I-E) das cidades que estão no cache: o liquidado tem que
-    ficar entre o pago e o empenhado (o cache da DCA guarda só essas duas colunas), com 2% de folga."""
+    ficar entre o pago e o empenhado (o cache da DCA guarda só essas duas colunas), com 2% de folga.
+    Não pega um liquidado que na verdade é o pago (foi o que aconteceu sem a conta .07, até dez/2026)."""
     dca = c.CacheAno(ano)
     longe = comparadas = 0
     fora: set[int] = set()

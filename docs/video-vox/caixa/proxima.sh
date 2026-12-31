@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Reserva e imprime a próxima cidade a produzir: a maior que ainda não foi publicada, nem pulada, nem recusada,
+# Reserva e imprime a próxima cidade a produzir: a primeira de pedidos.tsv (cidades pedidas nos comentários),
+# senão a maior que ainda não foi publicada, nem pulada, nem recusada,
 # nem está pronta, nem falhou duas vezes, nem está reservada por outra linha de produção.
 # Duas linhas usam isto desde 15/12: o dia.sh (render na caixa) e o mac_render.sh (render no Mac).
 # A reserva é um diretório em reservadas/ (mkdir é atômico); quem termina a cidade a apaga.
@@ -20,7 +21,12 @@ erros = collections.Counter(r[1] for r in reg if len(r) > 2 and r[2] in ("erro",
 res = set(os.listdir(f"{raiz}/reservadas"))
 cid = json.load(open(f"{dados}/cidades/municipios.json"))["cidades"]
 n = 0
-for c in sorted(cid, key=lambda c: -c["pop"]):
+# cidades pedidas nos comentários (pedidos.tsv, 16/12) vêm antes, na ordem do arquivo; depois, das maiores para as menores
+ped = []
+if os.path.exists(f"{raiz}/pedidos.tsv"):
+    ped = [l.split("\t")[0] for l in open(f"{raiz}/pedidos.tsv") if l.strip() and not l.startswith("#")]
+ordem = {i: k for k, i in enumerate(ped)}
+for c in sorted(cid, key=lambda c: (ordem.get(str(c["ibge"]), len(ped)), -c["pop"])):
     i = str(c["ibge"])
     if i == "53" or i in pular or i in fim or i in res or erros[i] >= 2:
         continue

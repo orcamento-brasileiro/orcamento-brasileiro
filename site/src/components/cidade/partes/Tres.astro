@@ -1,0 +1,8 @@
+---
+/** Três números que fecham uma conta (entrou, saiu, sobrou), cada um com a barra dele. */
+export interface Numero { nome: string; valor: string; sub: string; v: number; cor: "tinta" | "verde" | "laranja" | "amarelo" }
+const { itens } = Astro.props as { itens: Numero[] };
+const m = Math.max(...itens.map((i) => i.v));
+---
+
+<div class="ch-conta">{itens.map((i) => <div class={i.cor}><span>{i.nome}</span><strong>{i.valor}</strong><i><b style={`width:${((100 * i.v) / m).toFixed(1)}%`}></b></i><small>{i.sub}</small></div>)}</div>

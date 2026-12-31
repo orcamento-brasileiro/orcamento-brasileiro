@@ -28,6 +28,16 @@ def chave_do_link(r: str) -> str:
     return json.loads(base64.b64decode(r + "=" * (-len(r) % 4)))["k"]
 
 
+def host_do_link(r: str) -> str:
+    """O host da API que serve o painel. Cada organização (o "t" do link) fica num cluster; num host errado,
+    modelsAndExploration ainda responde, mas conceptualschema e querydata devolvem 401. É a mesma rota que a
+    página do painel consulta antes de pedir os dados."""
+    r = r.replace("%3D", "=")
+    t = json.loads(base64.b64decode(r + "=" * (-len(r) % 4)))["t"]
+    d = _pedir(chave_do_link(r), f"/public/routing/cluster/{t}", host="https://wabi-brazil-south-api.analysis.windows.net")
+    return d["FixedClusterUri"].rstrip("/").replace("-redirect.", "-api.")
+
+
 def _pedir(k: str, caminho: str, corpo: dict | None = None, host: str = HOST):
     dados = json.dumps(corpo).encode() if corpo is not None else None
     pedido = urllib.request.Request(host + caminho, data=dados, headers={
@@ -82,7 +92,11 @@ def ler_dsr(ds: dict) -> list[list]:
                     anterior = [None] * len(esquema_cols)
                 n = len(esquema_cols or [])
                 rep, nul = row.get("R", 0), row.get("Ø", 0)
-                vals = iter(row.get("C", []))
+                # Um valor sozinho (uma medida sem agrupamento) vem com o nome da coluna ("M0": …), sem "C".
+                c = row.get("C")
+                if c is None:
+                    c = [row[s["N"]] for s in esquema_cols or [] if s["N"] in row]
+                vals = iter(c)
                 atual = []
                 for i in range(n):
                     if rep >> i & 1:

@@ -1,0 +1,1795 @@
+{
+ "ano": 2024,
+ "insumos_baixados_em": "2026-12-16",
+ "salario_minimo": 1412,
+ "total": {
+  "declarantes": 41676491,
+  "renda_mes": 12175,
+  "renda_bi": 6089.1,
+  "ir_declaracao": 0.0573,
+  "ir": 0.0719,
+  "ir_inss": 0.0949,
+  "isento": 0.3892,
+  "dividendos": 0.1831,
+  "exclusiva": 0.104,
+  "imposto_bi": 348.8
+ },
+ "faixas": [
+  {
+   "nome": "Até 1/2",
+   "de_sm": 0,
+   "ate_sm": 0.5,
+   "de_reais": 0,
+   "ate_reais": 706,
+   "declarantes": 1533178,
+   "renda_mes": 97,
+   "renda_bi": 1.8,
+   "ir_declaracao": 0.0231,
+   "ir": 0.054,
+   "ir_inss": 0.0967,
+   "isento": 0.2785,
+   "dividendos": 0.0628,
+   "exclusiva": 0.2222,
+   "empresa_15": 0.1066,
+   "empresa_34": 0.125,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 1/2 a 1",
+   "de_sm": 0.5,
+   "ate_sm": 1,
+   "de_reais": 706,
+   "ate_reais": 1412,
+   "declarantes": 579453,
+   "renda_mes": 1121,
+   "renda_bi": 7.8,
+   "ir_declaracao": 0.0013,
+   "ir": 0.0096,
+   "ir_inss": 0.0363,
+   "isento": 0.1721,
+   "dividendos": 0.0485,
+   "exclusiva": 0.0787,
+   "empresa_15": 0.0445,
+   "empresa_34": 0.0598,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 1 a 2",
+   "de_sm": 1,
+   "ate_sm": 2,
+   "de_reais": 1412,
+   "ate_reais": 2824,
+   "declarantes": 3964807,
+   "renda_mes": 2269,
+   "renda_bi": 108.0,
+   "ir_declaracao": 0.0003,
+   "ir": 0.0026,
+   "ir_inss": 0.0204,
+   "isento": 0.1213,
+   "dividendos": 0.0297,
+   "exclusiva": 0.042,
+   "empresa_15": 0.0255,
+   "empresa_34": 0.0352,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 2 a 3",
+   "de_sm": 2,
+   "ate_sm": 3,
+   "de_reais": 2824,
+   "ate_reais": 4236,
+   "declarantes": 8787703,
+   "renda_mes": 3526,
+   "renda_bi": 371.8,
+   "ir_declaracao": 0.0058,
+   "ir": 0.0082,
+   "ir_inss": 0.0279,
+   "isento": 0.0998,
+   "dividendos": 0.0232,
+   "exclusiva": 0.0645,
+   "empresa_15": 0.0319,
+   "empresa_34": 0.0394,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 3 a 5",
+   "de_sm": 3,
+   "ate_sm": 5,
+   "de_reais": 4236,
+   "ate_reais": 7060,
+   "declarantes": 10908688,
+   "renda_mes": 5462,
+   "renda_bi": 715.0,
+   "ir_declaracao": 0.0275,
+   "ir": 0.0324,
+   "ir_inss": 0.0538,
+   "isento": 0.1571,
+   "dividendos": 0.0419,
+   "exclusiva": 0.0688,
+   "empresa_15": 0.0607,
+   "empresa_34": 0.0738,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 5 a 7",
+   "de_sm": 5,
+   "ate_sm": 7,
+   "de_reais": 7060,
+   "ate_reais": 9884,
+   "declarantes": 5134482,
+   "renda_mes": 8317,
+   "renda_bi": 512.5,
+   "ir_declaracao": 0.0593,
+   "ir": 0.0674,
+   "ir_inss": 0.0953,
+   "isento": 0.1839,
+   "dividendos": 0.0535,
+   "exclusiva": 0.0744,
+   "empresa_15": 0.1038,
+   "empresa_34": 0.1196,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 7 a 10",
+   "de_sm": 7,
+   "ate_sm": 10,
+   "de_reais": 9884,
+   "ate_reais": 14120,
+   "declarantes": 3828156,
+   "renda_mes": 11755,
+   "renda_bi": 540.0,
+   "ir_declaracao": 0.0835,
+   "ir": 0.0943,
+   "ir_inss": 0.1331,
+   "isento": 0.2191,
+   "dividendos": 0.0734,
+   "exclusiva": 0.08,
+   "empresa_15": 0.1442,
+   "empresa_34": 0.1647,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 10 a 15",
+   "de_sm": 10,
+   "ate_sm": 15,
+   "de_reais": 14120,
+   "ate_reais": 21180,
+   "declarantes": 2954484,
+   "renda_mes": 17129,
+   "renda_bi": 607.3,
+   "ir_declaracao": 0.0969,
+   "ir": 0.1101,
+   "ir_inss": 0.1523,
+   "isento": 0.2667,
+   "dividendos": 0.1045,
+   "exclusiva": 0.0879,
+   "empresa_15": 0.1676,
+   "empresa_34": 0.1956,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 15 a 20",
+   "de_sm": 15,
+   "ate_sm": 20,
+   "de_reais": 21180,
+   "ate_reais": 28240,
+   "declarantes": 1369171,
+   "renda_mes": 24344,
+   "renda_bi": 400.0,
+   "ir_declaracao": 0.0988,
+   "ir": 0.114,
+   "ir_inss": 0.1538,
+   "isento": 0.3176,
+   "dividendos": 0.1398,
+   "exclusiva": 0.0972,
+   "empresa_15": 0.1742,
+   "empresa_34": 0.2106,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 20 a 30",
+   "de_sm": 20,
+   "ate_sm": 30,
+   "de_reais": 28240,
+   "ate_reais": 42360,
+   "declarantes": 1220520,
+   "renda_mes": 34187,
+   "renda_bi": 500.7,
+   "ir_declaracao": 0.0943,
+   "ir": 0.1111,
+   "ir_inss": 0.1465,
+   "isento": 0.3756,
+   "dividendos": 0.1781,
+   "exclusiva": 0.1064,
+   "empresa_15": 0.1725,
+   "empresa_34": 0.2182,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 30 a 40",
+   "de_sm": 30,
+   "ate_sm": 40,
+   "de_reais": 42360,
+   "ate_reais": 56480,
+   "declarantes": 528766,
+   "renda_mes": 48518,
+   "renda_bi": 307.9,
+   "ir_declaracao": 0.0877,
+   "ir": 0.106,
+   "ir_inss": 0.136,
+   "isento": 0.4301,
+   "dividendos": 0.2164,
+   "exclusiva": 0.1152,
+   "empresa_15": 0.1678,
+   "empresa_34": 0.2226,
+   "com_minimo": null,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 40 a 60",
+   "de_sm": 40,
+   "ate_sm": 60,
+   "de_reais": 56480,
+   "ate_reais": 84720,
+   "declarantes": 408200,
+   "renda_mes": 68148,
+   "renda_bi": 333.8,
+   "ir_declaracao": 0.0726,
+   "ir": 0.0924,
+   "ir_inss": 0.1119,
+   "isento": 0.5119,
+   "dividendos": 0.272,
+   "exclusiva": 0.1261,
+   "empresa_15": 0.1526,
+   "empresa_34": 0.2211,
+   "com_minimo": 0.0924,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 60 a 80",
+   "de_sm": 60,
+   "ate_sm": 80,
+   "de_reais": 84720,
+   "ate_reais": 112960,
+   "declarantes": 163394,
+   "renda_mes": 96973,
+   "renda_bi": 190.1,
+   "ir_declaracao": 0.0592,
+   "ir": 0.0794,
+   "ir_inss": 0.0923,
+   "isento": 0.5854,
+   "dividendos": 0.3137,
+   "exclusiva": 0.1308,
+   "empresa_15": 0.1399,
+   "empresa_34": 0.2186,
+   "com_minimo": 0.0794,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 80 a 160",
+   "de_sm": 80,
+   "ate_sm": 160,
+   "de_reais": 112960,
+   "ate_reais": 225920,
+   "declarantes": 183592,
+   "renda_mes": 153247,
+   "renda_bi": 337.6,
+   "ir_declaracao": 0.0462,
+   "ir": 0.0675,
+   "ir_inss": 0.0736,
+   "isento": 0.6527,
+   "dividendos": 0.3641,
+   "exclusiva": 0.1386,
+   "empresa_15": 0.1295,
+   "empresa_34": 0.2199,
+   "com_minimo": 0.0872,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 160 a 240",
+   "de_sm": 160,
+   "ate_sm": 240,
+   "de_reais": 225920,
+   "ate_reais": 338880,
+   "declarantes": 46045,
+   "renda_mes": 273446,
+   "renda_bi": 151.1,
+   "ir_declaracao": 0.0364,
+   "ir": 0.0578,
+   "ir_inss": 0.06,
+   "isento": 0.7093,
+   "dividendos": 0.4098,
+   "exclusiva": 0.1394,
+   "empresa_15": 0.1234,
+   "empresa_34": 0.2238,
+   "com_minimo": 0.0848,
+   "linhas_com_sigilo": 0
+  },
+  {
+   "nome": "De 240 a 320",
+   "de_sm": 240,
+   "ate_sm": 320,
+   "de_reais": 338880,
+   "ate_reais": 451840,
+   "declarantes": 21076,
+   "renda_mes": 389061,
+   "renda_bi": 98.4,
+   "ir_declaracao": 0.0319,
+   "ir": 0.0528,
+   "ir_inss": 0.0543,
+   "isento": 0.7341,
+   "dividendos": 0.4319,
+   "exclusiva": 0.1366,
+   "empresa_15": 0.1212,
+   "empresa_34": 0.2264,
+   "com_minimo": 0.0835,
+   "linhas_com_sigilo": 2
+  },
+  {
+   "nome": "Mais de 320",
+   "de_sm": 320,
+   "ate_sm": null,
+   "de_reais": 451840,
+   "ate_reais": null,
+   "declarantes": 44776,
+   "renda_mes": 1685155,
+   "renda_bi": 905.5,
+   "ir_declaracao": 0.0211,
+   "ir": 0.0451,
+   "ir_inss": 0.0454,
+   "isento": 0.775,
+   "dividendos": 0.3897,
+   "exclusiva": 0.1589,
+   "empresa_15": 0.1068,
+   "empresa_34": 0.205,
+   "com_minimo": 0.0762,
+   "linhas_com_sigilo": 1
+  }
+ ],
+ "pico": {
+  "nome": "De 15 a 20",
+  "ir": 0.114,
+  "renda_mes": 24344
+ },
+ "topo": {
+  "nome": "Mais de 320",
+  "de_sm": 320,
+  "ate_sm": null,
+  "de_reais": 451840,
+  "ate_reais": null,
+  "declarantes": 44776,
+  "renda_mes": 1685155,
+  "renda_bi": 905.5,
+  "ir_declaracao": 0.0211,
+  "ir": 0.0451,
+  "ir_inss": 0.0454,
+  "isento": 0.775,
+  "dividendos": 0.3897,
+  "exclusiva": 0.1589,
+  "empresa_15": 0.1068,
+  "empresa_34": 0.205,
+  "com_minimo": 0.0762,
+  "linhas_com_sigilo": 1
+ },
+ "mesma_faixa": [
+  {
+   "nome": "De 10 a 15",
+   "de_reais": 14120,
+   "ate_reais": 21180,
+   "com": {
+    "declarantes": 695854,
+    "renda_mes": 17337,
+    "renda_bi": 144.8,
+    "ir_declaracao": 0.0432,
+    "ir": 0.0529,
+    "ir_inss": 0.0714,
+    "isento": 0.5558,
+    "dividendos": 0.4383,
+    "exclusiva": 0.0684
+   },
+   "sem": {
+    "declarantes": 2258630,
+    "renda_mes": 17064,
+    "renda_bi": 462.5,
+    "ir_declaracao": 0.1137,
+    "ir": 0.1281,
+    "ir_inss": 0.1776,
+    "isento": 0.1762,
+    "dividendos": 0.0,
+    "exclusiva": 0.094
+   }
+  },
+  {
+   "nome": "De 15 a 20",
+   "de_reais": 21180,
+   "ate_reais": 28240,
+   "com": {
+    "declarantes": 420042,
+    "renda_mes": 24456,
+    "renda_bi": 123.3,
+    "ir_declaracao": 0.0488,
+    "ir": 0.06,
+    "ir_inss": 0.0782,
+    "isento": 0.574,
+    "dividendos": 0.4537,
+    "exclusiva": 0.0757
+   },
+   "sem": {
+    "declarantes": 949129,
+    "renda_mes": 24294,
+    "renda_bi": 276.7,
+    "ir_declaracao": 0.121,
+    "ir": 0.1381,
+    "ir_inss": 0.1875,
+    "isento": 0.2034,
+    "dividendos": 0.0,
+    "exclusiva": 0.1068
+   }
+  },
+  {
+   "nome": "De 20 a 30",
+   "de_reais": 28240,
+   "ate_reais": 42360,
+   "com": {
+    "declarantes": 464708,
+    "renda_mes": 34438,
+    "renda_bi": 192.0,
+    "ir_declaracao": 0.0518,
+    "ir": 0.0643,
+    "ir_inss": 0.0817,
+    "isento": 0.5906,
+    "dividendos": 0.4643,
+    "exclusiva": 0.083
+   },
+   "sem": {
+    "declarantes": 755812,
+    "renda_mes": 34033,
+    "renda_bi": 308.7,
+    "ir_declaracao": 0.1208,
+    "ir": 0.1403,
+    "ir_inss": 0.1869,
+    "isento": 0.2419,
+    "dividendos": 0.0,
+    "exclusiva": 0.1209
+   }
+  },
+  {
+   "nome": "De 30 a 40",
+   "de_reais": 42360,
+   "ate_reais": 56480,
+   "com": {
+    "declarantes": 243112,
+    "renda_mes": 48719,
+    "renda_bi": 142.1,
+    "ir_declaracao": 0.0533,
+    "ir": 0.0673,
+    "ir_inss": 0.0835,
+    "isento": 0.6033,
+    "dividendos": 0.4686,
+    "exclusiva": 0.0913
+   },
+   "sem": {
+    "declarantes": 285654,
+    "renda_mes": 48347,
+    "renda_bi": 165.7,
+    "ir_declaracao": 0.1173,
+    "ir": 0.1393,
+    "ir_inss": 0.1811,
+    "isento": 0.2816,
+    "dividendos": 0.0,
+    "exclusiva": 0.1358
+   }
+  },
+  {
+   "nome": "De 40 a 60",
+   "de_reais": 56480,
+   "ate_reais": 84720,
+   "com": {
+    "declarantes": 227317,
+    "renda_mes": 68505,
+    "renda_bi": 186.9,
+    "ir_declaracao": 0.0487,
+    "ir": 0.0641,
+    "ir_inss": 0.0766,
+    "isento": 0.637,
+    "dividendos": 0.4859,
+    "exclusiva": 0.1004
+   },
+   "sem": {
+    "declarantes": 180883,
+    "renda_mes": 67700,
+    "renda_bi": 146.9,
+    "ir_declaracao": 0.1032,
+    "ir": 0.1286,
+    "ir_inss": 0.1569,
+    "isento": 0.3527,
+    "dividendos": 0.0,
+    "exclusiva": 0.1588
+   }
+  },
+  {
+   "nome": "De 60 a 80",
+   "de_reais": 84720,
+   "ate_reais": 112960,
+   "com": {
+    "declarantes": 101570,
+    "renda_mes": 97116,
+    "renda_bi": 118.4,
+    "ir_declaracao": 0.0417,
+    "ir": 0.0583,
+    "ir_inss": 0.0671,
+    "isento": 0.6777,
+    "dividendos": 0.504,
+    "exclusiva": 0.1082
+   },
+   "sem": {
+    "declarantes": 61824,
+    "renda_mes": 96739,
+    "renda_bi": 71.8,
+    "ir_declaracao": 0.0879,
+    "ir": 0.1144,
+    "ir_inss": 0.1339,
+    "isento": 0.4332,
+    "dividendos": 0.0,
+    "exclusiva": 0.1681
+   }
+  },
+  {
+   "nome": "De 80 a 160",
+   "de_reais": 112960,
+   "ate_reais": 225920,
+   "com": {
+    "declarantes": 125755,
+    "renda_mes": 154323,
+    "renda_bi": 232.9,
+    "ir_declaracao": 0.0331,
+    "ir": 0.051,
+    "ir_inss": 0.0556,
+    "isento": 0.7243,
+    "dividendos": 0.5279,
+    "exclusiva": 0.1179
+   },
+   "sem": {
+    "declarantes": 57837,
+    "renda_mes": 150908,
+    "renda_bi": 104.7,
+    "ir_declaracao": 0.0754,
+    "ir": 0.1042,
+    "ir_inss": 0.1135,
+    "isento": 0.4935,
+    "dividendos": 0.0,
+    "exclusiva": 0.1846
+   }
+  },
+  {
+   "nome": "De 160 a 240",
+   "de_reais": 225920,
+   "ate_reais": 338880,
+   "com": {
+    "declarantes": 34419,
+    "renda_mes": 273787,
+    "renda_bi": 113.1,
+    "ir_declaracao": 0.027,
+    "ir": 0.0458,
+    "ir_inss": 0.0477,
+    "isento": 0.7618,
+    "dividendos": 0.5475,
+    "exclusiva": 0.124
+   },
+   "sem": {
+    "declarantes": 11626,
+    "renda_mes": 272438,
+    "renda_bi": 38.0,
+    "ir_declaracao": 0.0645,
+    "ir": 0.0937,
+    "ir_inss": 0.0966,
+    "isento": 0.5533,
+    "dividendos": 0.0,
+    "exclusiva": 0.1852
+   }
+  },
+  {
+   "nome": "De 240 a 320",
+   "de_reais": 338880,
+   "ate_reais": 451840,
+   "com": {
+    "declarantes": 16211,
+    "renda_mes": 389224,
+    "renda_bi": 75.7,
+    "ir_declaracao": 0.0235,
+    "ir": 0.0425,
+    "ir_inss": 0.0437,
+    "isento": 0.7794,
+    "dividendos": 0.5613,
+    "exclusiva": 0.1259
+   },
+   "sem": {
+    "declarantes": 4865,
+    "renda_mes": 388516,
+    "renda_bi": 22.7,
+    "ir_declaracao": 0.0601,
+    "ir": 0.0872,
+    "ir_inss": 0.0897,
+    "isento": 0.5832,
+    "dividendos": 0.0,
+    "exclusiva": 0.1724
+   }
+  },
+  {
+   "nome": "Mais de 320",
+   "de_reais": 451840,
+   "ate_reais": null,
+   "com": {
+    "declarantes": 36286,
+    "renda_mes": 1691931,
+    "renda_bi": 736.7,
+    "ir_declaracao": 0.0182,
+    "ir": 0.0419,
+    "ir_inss": 0.0422,
+    "isento": 0.7913,
+    "dividendos": 0.479,
+    "exclusiva": 0.1574
+   },
+   "sem": {
+    "declarantes": 8490,
+    "renda_mes": 1656196,
+    "renda_bi": 168.7,
+    "ir_declaracao": 0.0337,
+    "ir": 0.0588,
+    "ir_inss": 0.0593,
+    "isento": 0.7036,
+    "dividendos": 0.0,
+    "exclusiva": 0.1657
+   }
+  }
+ ],
+ "ocupacoes": {
+  "minimo_declarantes": 5000,
+  "quantas_no_total": 117,
+  "maiores_rendas": [
+   {
+    "nome": "Titular de Cartório",
+    "declarantes": 10501,
+    "renda_mes": 203465,
+    "renda_bi": 25.6,
+    "ir_declaracao": 0.1155,
+    "ir": 0.1193,
+    "ir_inss": 0.1222,
+    "isento": 0.0464,
+    "dividendos": 0.0106,
+    "exclusiva": 0.0255
+   },
+   {
+    "nome": "Membro do Poder Judiciário e de Tribunal de Contas",
+    "declarantes": 22482,
+    "renda_mes": 95893,
+    "renda_bi": 25.9,
+    "ir_declaracao": 0.0873,
+    "ir": 0.1057,
+    "ir_inss": 0.1554,
+    "isento": 0.4471,
+    "dividendos": 0.0183,
+    "exclusiva": 0.1156
+   },
+   {
+    "nome": "Membro do Ministério Público (Procurador e Promotor)",
+    "declarantes": 15249,
+    "renda_mes": 93271,
+    "renda_bi": 17.1,
+    "ir_declaracao": 0.0895,
+    "ir": 0.1074,
+    "ir_inss": 0.1605,
+    "isento": 0.4364,
+    "dividendos": 0.0175,
+    "exclusiva": 0.1126
+   },
+   {
+    "nome": "Advogado do setor público, Proc. Fazenda, Cons. Jurídico etc",
+    "declarantes": 35720,
+    "renda_mes": 43985,
+    "renda_bi": 18.9,
+    "ir_declaracao": 0.1372,
+    "ir": 0.1524,
+    "ir_inss": 0.2151,
+    "isento": 0.2162,
+    "dividendos": 0.0443,
+    "exclusiva": 0.091
+   },
+   {
+    "nome": "Médico",
+    "declarantes": 506091,
+    "renda_mes": 41541,
+    "renda_bi": 252.3,
+    "ir_declaracao": 0.0724,
+    "ir": 0.0848,
+    "ir_inss": 0.1094,
+    "isento": 0.5094,
+    "dividendos": 0.3626,
+    "exclusiva": 0.0804
+   },
+   {
+    "nome": "Atleta, desportista e afins",
+    "declarantes": 9330,
+    "renda_mes": 40289,
+    "renda_bi": 4.5,
+    "ir_declaracao": 0.1316,
+    "ir": 0.1495,
+    "ir_inss": 0.153,
+    "isento": 0.342,
+    "dividendos": 0.2119,
+    "exclusiva": 0.1052
+   },
+   {
+    "nome": "Servidor das carreiras de auditoria fiscal e de fiscalização",
+    "declarantes": 67837,
+    "renda_mes": 38435,
+    "renda_bi": 31.3,
+    "ir_declaracao": 0.1288,
+    "ir": 0.146,
+    "ir_inss": 0.2226,
+    "isento": 0.2033,
+    "dividendos": 0.0164,
+    "exclusiva": 0.106
+   },
+   {
+    "nome": "Piloto de aeronaves, comandante de embarc., oficiais de máq.",
+    "declarantes": 15843,
+    "renda_mes": 38043,
+    "renda_bi": 7.2,
+    "ir_declaracao": 0.1331,
+    "ir": 0.1568,
+    "ir_inss": 0.1709,
+    "isento": 0.2241,
+    "dividendos": 0.1131,
+    "exclusiva": 0.1441
+   },
+   {
+    "nome": "Dirigente, pres., diretor emp. indust., com. ou prest. serv.",
+    "declarantes": 2676957,
+    "renda_mes": 30804,
+    "renda_bi": 989.5,
+    "ir_declaracao": 0.0235,
+    "ir": 0.0427,
+    "ir_inss": 0.0459,
+    "isento": 0.7166,
+    "dividendos": 0.5161,
+    "exclusiva": 0.1275
+   },
+   {
+    "nome": "Produtor na exploração agropecuária",
+    "declarantes": 559632,
+    "renda_mes": 27391,
+    "renda_bi": 183.9,
+    "ir_declaracao": 0.0322,
+    "ir": 0.0425,
+    "ir_inss": 0.0433,
+    "isento": 0.7105,
+    "dividendos": 0.1442,
+    "exclusiva": 0.0689
+   },
+   {
+    "nome": "Sociólogo e cientista político",
+    "declarantes": 7256,
+    "renda_mes": 27222,
+    "renda_bi": 2.4,
+    "ir_declaracao": 0.0531,
+    "ir": 0.0641,
+    "ir_inss": 0.0844,
+    "isento": 0.5841,
+    "dividendos": 0.066,
+    "exclusiva": 0.0724
+   },
+   {
+    "nome": "Advogado",
+    "declarantes": 458445,
+    "renda_mes": 27122,
+    "renda_bi": 149.2,
+    "ir_declaracao": 0.0366,
+    "ir": 0.051,
+    "ir_inss": 0.0598,
+    "isento": 0.6511,
+    "dividendos": 0.47,
+    "exclusiva": 0.0962
+   },
+   {
+    "nome": "Dirigente ou adm. part. político, organização patronal etc",
+    "declarantes": 5746,
+    "renda_mes": 26564,
+    "renda_bi": 1.8,
+    "ir_declaracao": 0.0487,
+    "ir": 0.0799,
+    "ir_inss": 0.0867,
+    "isento": 0.5562,
+    "dividendos": 0.1687,
+    "exclusiva": 0.2053
+   },
+   {
+    "nome": "Engenheiro, arquiteto e afins",
+    "declarantes": 676457,
+    "renda_mes": 25295,
+    "renda_bi": 205.3,
+    "ir_declaracao": 0.0787,
+    "ir": 0.1002,
+    "ir_inss": 0.116,
+    "isento": 0.4064,
+    "dividendos": 0.2103,
+    "exclusiva": 0.1399
+   },
+   {
+    "nome": "Servidor das carreiras do Poder Judiciário, Of. Justiça etc",
+    "declarantes": 229322,
+    "renda_mes": 24906,
+    "renda_bi": 68.5,
+    "ir_declaracao": 0.1125,
+    "ir": 0.1253,
+    "ir_inss": 0.1935,
+    "isento": 0.2454,
+    "dividendos": 0.0089,
+    "exclusiva": 0.0809
+   }
+  ]
+ },
+ "natureza": [
+  {
+   "nome": "Empregado de empresa do setor privado, exceto de instituições financeiras",
+   "declarantes": 15034901,
+   "renda_mes": 8037,
+   "renda_bi": 1450.0,
+   "ir_declaracao": 0.0728,
+   "ir": 0.0865,
+   "ir_inss": 0.1112,
+   "isento": 0.1684,
+   "dividendos": 0.0566,
+   "exclusiva": 0.1063
+  },
+  {
+   "nome": "Aposentado, militar da reserva ou reformado e pensionista de previdência, exceto os abrangidos pelo código 62",
+   "declarantes": 5588197,
+   "renda_mes": 11555,
+   "renda_bi": 774.9,
+   "ir_declaracao": 0.063,
+   "ir": 0.0793,
+   "ir_inss": 0.1032,
+   "isento": 0.3263,
+   "dividendos": 0.0299,
+   "exclusiva": 0.1178
+  },
+  {
+   "nome": "Proprietário de empresa ou de firma individual ou empregador-titular",
+   "declarantes": 4767624,
+   "renda_mes": 26629,
+   "renda_bi": 1523.5,
+   "ir_declaracao": 0.0186,
+   "ir": 0.035,
+   "ir_inss": 0.0389,
+   "isento": 0.7337,
+   "dividendos": 0.5303,
+   "exclusiva": 0.1102
+  },
+  {
+   "nome": "Membro ou servidor público da administração direta municipal",
+   "declarantes": 2462702,
+   "renda_mes": 8470,
+   "renda_bi": 250.3,
+   "ir_declaracao": 0.0841,
+   "ir": 0.092,
+   "ir_inss": 0.1385,
+   "isento": 0.1165,
+   "dividendos": 0.0212,
+   "exclusiva": 0.0685
+  },
+  {
+   "nome": "Profissional liberal ou autônomo sem vínculo de emprego",
+   "declarantes": 2396008,
+   "renda_mes": 13557,
+   "renda_bi": 389.8,
+   "ir_declaracao": 0.0379,
+   "ir": 0.0497,
+   "ir_inss": 0.0597,
+   "isento": 0.5509,
+   "dividendos": 0.2495,
+   "exclusiva": 0.0807
+  },
+  {
+   "nome": "Natureza da ocupação não especificada anteriormente",
+   "declarantes": 2186458,
+   "renda_mes": 9527,
+   "renda_bi": 250.0,
+   "ir_declaracao": 0.0378,
+   "ir": 0.0499,
+   "ir_inss": 0.0606,
+   "isento": 0.4745,
+   "dividendos": 0.0898,
+   "exclusiva": 0.088
+  },
+  {
+   "nome": "Membro ou servidor público da administração direta estadual e do Distrito Federal",
+   "declarantes": 1412659,
+   "renda_mes": 15945,
+   "renda_bi": 270.3,
+   "ir_declaracao": 0.1,
+   "ir": 0.1117,
+   "ir_inss": 0.1723,
+   "isento": 0.2145,
+   "dividendos": 0.0217,
+   "exclusiva": 0.0798
+  },
+  {
+   "nome": "Microempreendedor individual (MEI)",
+   "declarantes": 1352886,
+   "renda_mes": 4636,
+   "renda_bi": 75.3,
+   "ir_declaracao": 0.0072,
+   "ir": 0.0125,
+   "ir_inss": 0.0158,
+   "isento": 0.509,
+   "dividendos": 0.3293,
+   "exclusiva": 0.0396
+  },
+  {
+   "nome": "Empregado de instituições financeiras públicas e privadas",
+   "declarantes": 1088815,
+   "renda_mes": 15560,
+   "renda_bi": 203.3,
+   "ir_declaracao": 0.088,
+   "ir": 0.1152,
+   "ir_inss": 0.1395,
+   "isento": 0.2112,
+   "dividendos": 0.0773,
+   "exclusiva": 0.1824
+  },
+  {
+   "nome": "Servidor público de autarquia ou fundação municipal",
+   "declarantes": 1059500,
+   "renda_mes": 8211,
+   "renda_bi": 104.4,
+   "ir_declaracao": 0.0805,
+   "ir": 0.0882,
+   "ir_inss": 0.135,
+   "isento": 0.1187,
+   "dividendos": 0.0203,
+   "exclusiva": 0.0688
+  },
+  {
+   "nome": "Servidor público de autarquia ou fundação estadual e do Distrito Federal",
+   "declarantes": 839974,
+   "renda_mes": 12772,
+   "renda_bi": 128.7,
+   "ir_declaracao": 0.095,
+   "ir": 0.1055,
+   "ir_inss": 0.1612,
+   "isento": 0.1856,
+   "dividendos": 0.0281,
+   "exclusiva": 0.0763
+  },
+  {
+   "nome": "Militar",
+   "declarantes": 696941,
+   "renda_mes": 12568,
+   "renda_bi": 105.1,
+   "ir_declaracao": 0.1018,
+   "ir": 0.1105,
+   "ir_inss": 0.1828,
+   "isento": 0.1394,
+   "dividendos": 0.0107,
+   "exclusiva": 0.0652
+  },
+  {
+   "nome": "Aposentado, militar reformado e pensionista de previdência oficial portador de moléstia grave",
+   "declarantes": 505227,
+   "renda_mes": 15098,
+   "renda_bi": 91.5,
+   "ir_declaracao": 0.0248,
+   "ir": 0.0373,
+   "ir_inss": 0.0677,
+   "isento": 0.6467,
+   "dividendos": 0.0226,
+   "exclusiva": 0.0921
+  },
+  {
+   "nome": "Servidor público de autarquia ou fundação federal",
+   "declarantes": 480259,
+   "renda_mes": 16756,
+   "renda_bi": 96.6,
+   "ir_declaracao": 0.1031,
+   "ir": 0.1164,
+   "ir_inss": 0.1755,
+   "isento": 0.2028,
+   "dividendos": 0.0289,
+   "exclusiva": 0.0893
+  },
+  {
+   "nome": "Membro ou servidor público da administração direta federal",
+   "declarantes": 388609,
+   "renda_mes": 24776,
+   "renda_bi": 115.5,
+   "ir_declaracao": 0.1159,
+   "ir": 0.1307,
+   "ir_inss": 0.1921,
+   "isento": 0.2232,
+   "dividendos": 0.0249,
+   "exclusiva": 0.0935
+  },
+  {
+   "nome": "Empregado de empresa pública ou de sociedade de economia mista federal, exceto de instituições financeiras",
+   "declarantes": 340185,
+   "renda_mes": 17753,
+   "renda_bi": 72.5,
+   "ir_declaracao": 0.1157,
+   "ir": 0.1346,
+   "ir_inss": 0.1656,
+   "isento": 0.1508,
+   "dividendos": 0.0255,
+   "exclusiva": 0.1235
+  },
+  {
+   "nome": "Espólio",
+   "declarantes": 241247,
+   "renda_mes": 11997,
+   "renda_bi": 34.7,
+   "ir_declaracao": 0.0296,
+   "ir": 0.0541,
+   "ir_inss": 0.0605,
+   "isento": 0.6475,
+   "dividendos": 0.066,
+   "exclusiva": 0.1633
+  },
+  {
+   "nome": "Empregado de empresa pública ou de soc. de economia mista estadual e do Distrito Federal, exceto de instit. Financeiras",
+   "declarantes": 223267,
+   "renda_mes": 13963,
+   "renda_bi": 37.4,
+   "ir_declaracao": 0.0979,
+   "ir": 0.1144,
+   "ir_inss": 0.1504,
+   "isento": 0.1807,
+   "dividendos": 0.0323,
+   "exclusiva": 0.1127
+  },
+  {
+   "nome": "Empregado de empresa pública ou de sociedade de economia mista municipal",
+   "declarantes": 185846,
+   "renda_mes": 9185,
+   "renda_bi": 20.5,
+   "ir_declaracao": 0.084,
+   "ir": 0.0946,
+   "ir_inss": 0.1318,
+   "isento": 0.1536,
+   "dividendos": 0.0393,
+   "exclusiva": 0.0826
+  },
+  {
+   "nome": "Capitalista, que auferiu rendimentos de capital, inclusive de aluguéis",
+   "declarantes": 159209,
+   "renda_mes": 32496,
+   "renda_bi": 62.1,
+   "ir_declaracao": 0.0409,
+   "ir": 0.073,
+   "ir_inss": 0.0739,
+   "isento": 0.5711,
+   "dividendos": 0.1366,
+   "exclusiva": 0.2131
+  },
+  {
+   "nome": "Beneficiário de pensão alimentícia",
+   "declarantes": 128945,
+   "renda_mes": 8281,
+   "renda_bi": 12.8,
+   "ir_declaracao": 0.0404,
+   "ir": 0.0501,
+   "ir_inss": 0.0686,
+   "isento": 0.4944,
+   "dividendos": 0.0227,
+   "exclusiva": 0.075
+  }
+ ],
+ "sexo": [
+  {
+   "nome": "Feminino",
+   "declarantes": 18521674,
+   "renda_mes": 10593,
+   "renda_bi": 2354.4,
+   "ir_declaracao": 0.06,
+   "ir": 0.0726,
+   "ir_inss": 0.0995,
+   "isento": 0.3419,
+   "dividendos": 0.1253,
+   "exclusiva": 0.0936
+  },
+  {
+   "nome": "Masculino",
+   "declarantes": 23152284,
+   "renda_mes": 13441,
+   "renda_bi": 3734.3,
+   "ir_declaracao": 0.0556,
+   "ir": 0.0714,
+   "ir_inss": 0.092,
+   "isento": 0.4191,
+   "dividendos": 0.2196,
+   "exclusiva": 0.1105
+  }
+ ],
+ "empresa": {
+  "baixo": 0.15,
+  "maximo": 0.34
+ },
+ "pof": {
+  "fonte": "IBGE, POF 2024-2025, Primeiros Resultados, tabelas 1.1.1, 1.1.7 e 2.1.1 (Brasil)",
+  "salario_minimo": 1518,
+  "consumo_faixa_de_cima": 5.6,
+  "renda_faixa_de_cima": 68261,
+  "de_faixa_de_cima": 37950,
+  "total_mais_pobre": 18.8,
+  "ate_mais_pobre": 3036,
+  "topo_sem_empresa": 0.1014,
+  "topo_empresa_15": 0.1628,
+  "topo_empresa_34": 0.261
+ },
+ "quem_financia": {
+  "total_bi": 4223.6,
+  "familias": {
+   "base": 70.2,
+   "meio": 27.2,
+   "alto": 2.6
+  },
+  "faixas_pof": [
+   {
+    "de_reais": 0,
+    "ate_reais": 3036
+   },
+   {
+    "de_reais": 3036,
+    "ate_reais": 4554
+   },
+   {
+    "de_reais": 4554,
+    "ate_reais": 9108
+   },
+   {
+    "de_reais": 9108,
+    "ate_reais": 15180
+   },
+   {
+    "de_reais": 15180,
+    "ate_reais": 22770
+   },
+   {
+    "de_reais": 22770,
+    "ate_reais": 37950
+   },
+   {
+    "de_reais": 37950,
+    "ate_reais": null
+   }
+  ],
+  "governos_bi": {
+   "uniao": 1884.5,
+   "estados": 1070.3,
+   "prefeituras": 1239.9,
+   "fundos": 28.9
+  },
+  "casos": {
+   "dono": {
+    "total": {
+     "base": 25.9,
+     "meio": 42.9,
+     "alto": 27.8,
+     "royalties": 3.3
+    },
+    "faixas": [
+     3.9,
+     5.1,
+     16.9,
+     16.9,
+     13.3,
+     12.8,
+     27.8
+    ],
+    "uniao": {
+     "base": 23.7,
+     "meio": 44.0,
+     "alto": 29.2,
+     "royalties": 3.2
+    },
+    "estados": {
+     "base": 29.9,
+     "meio": 42.9,
+     "alto": 24.4,
+     "royalties": 2.8
+    },
+    "prefeituras": {
+     "base": 26.4,
+     "meio": 41.7,
+     "alto": 28.0,
+     "royalties": 3.9
+    },
+    "vezes": 29
+   },
+   "preco": {
+    "total": {
+     "base": 31.2,
+     "meio": 46.8,
+     "alto": 18.7,
+     "royalties": 3.3
+    },
+    "faixas": [
+     4.9,
+     6.3,
+     20.1,
+     19.2,
+     14.5,
+     13.1,
+     18.7
+    ],
+    "uniao": {
+     "base": 30.4,
+     "meio": 49.0,
+     "alto": 17.4,
+     "royalties": 3.2
+    },
+    "estados": {
+     "base": 33.1,
+     "meio": 45.2,
+     "alto": 18.9,
+     "royalties": 2.8
+    },
+    "prefeituras": {
+     "base": 30.9,
+     "meio": 45.0,
+     "alto": 20.1,
+     "royalties": 3.9
+    },
+    "vezes": 16
+   }
+  },
+  "sem_moradia": {
+   "dono": {
+    "base": 27.4,
+    "meio": 43.5,
+    "alto": 25.8,
+    "royalties": 3.3
+   },
+   "preco": {
+    "base": 32.3,
+    "meio": 47.1,
+    "alto": 17.3,
+    "royalties": 3.3
+   }
+  },
+  "por_familia_mes": {
+   "dono": {
+    "base": 1634,
+    "meio": 6975,
+    "alto": 48069
+   },
+   "preco": {
+    "base": 1966,
+    "meio": 7605,
+    "alto": 32262
+   }
+  },
+  "chaves": {
+   "consumo": [
+    0.0751,
+    0.0883,
+    0.2576,
+    0.2138,
+    0.1438,
+    0.1137,
+    0.1078
+   ],
+   "inss": [
+    0.0177,
+    0.0399,
+    0.1872,
+    0.2368,
+    0.1922,
+    0.1694,
+    0.1567
+   ],
+   "ir": [
+    0.0004,
+    0.0017,
+    0.0322,
+    0.0981,
+    0.1423,
+    0.1998,
+    0.5255
+   ],
+   "aplicacao": [
+    0.0017,
+    0.0072,
+    0.0547,
+    0.0922,
+    0.0968,
+    0.1241,
+    0.6232
+   ],
+   "lucro": [
+    0.0006,
+    0.0019,
+    0.0179,
+    0.0379,
+    0.0513,
+    0.0874,
+    0.803
+   ],
+   "renda": [
+    0.0472,
+    0.0702,
+    0.2198,
+    0.1983,
+    0.1438,
+    0.1316,
+    0.1892
+   ]
+  }
+ },
+ "volta": {
+  "total_bi": 3078.6,
+  "grupos": {
+   "base": 60.2,
+   "meio": 34.3,
+   "alto": 5.5
+  },
+  "faixas": [
+   12.9,
+   15.2,
+   32.1,
+   18.0,
+   9.5,
+   6.8,
+   5.5
+  ],
+  "itens": [
+   {
+    "id": "inss",
+    "nome": "Aposentadorias e pensões do INSS",
+    "bi": 991.3,
+    "base": 57.8,
+    "meio": 37.6,
+    "alto": 4.6
+   },
+   {
+    "id": "servidores",
+    "nome": "Aposentadorias e pensões de servidores e militares",
+    "bi": 475.8,
+    "base": 13.7,
+    "meio": 63.3,
+    "alto": 23.0
+   },
+   {
+    "id": "bpc",
+    "nome": "BPC, para idosos e pessoas com deficiência de baixa renda",
+    "bi": 121.6,
+    "base": 87.9,
+    "meio": 12.0,
+    "alto": 0.2
+   },
+   {
+    "id": "bolsa_familia",
+    "nome": "Bolsa Família",
+    "bi": 158.2,
+    "base": 91.6,
+    "meio": 8.4,
+    "alto": 0.1
+   },
+   {
+    "id": "trabalho",
+    "nome": "Seguro-desemprego e abono salarial",
+    "bi": 90.1,
+    "base": 65.1,
+    "meio": 33.1,
+    "alto": 1.8
+   },
+   {
+    "id": "sus",
+    "nome": "SUS",
+    "bi": 594.2,
+    "base": 74.0,
+    "meio": 25.1,
+    "alto": 0.9
+   },
+   {
+    "id": "infantil",
+    "nome": "Creche e pré-escola públicas",
+    "bi": 128.2,
+    "base": 75.7,
+    "meio": 23.8,
+    "alto": 0.5
+   },
+   {
+    "id": "fundamental",
+    "nome": "Ensino fundamental público",
+    "bi": 352.5,
+    "base": 76.1,
+    "meio": 23.4,
+    "alto": 0.5
+   },
+   {
+    "id": "medio",
+    "nome": "Ensino médio público, com o técnico",
+    "bi": 98.4,
+    "base": 70.8,
+    "meio": 28.2,
+    "alto": 1.0
+   },
+   {
+    "id": "superior",
+    "nome": "Universidade pública",
+    "bi": 68.3,
+    "base": 44.1,
+    "meio": 49.7,
+    "alto": 6.2
+   }
+  ],
+  "por_familia_mes": {
+   "base": 2766,
+   "meio": 4057,
+   "alto": 6952
+  },
+  "ida_por_familia_mes": {
+   "dono": {
+    "base": 1634,
+    "meio": 6975,
+    "alto": 48069
+   },
+   "preco": {
+    "base": 1966,
+    "meio": 7605,
+    "alto": 32262
+   }
+  },
+  "educacao_sem_nivel_fora_bi": 148.8
+ },
+ "progressivo": {
+  "ritmo_por_dobra": 0.0387,
+  "subida": {
+   "de_sm": 3,
+   "ate": "De 15 a 20",
+   "faixas": 5
+  },
+  "aliquota_maxima": 0.275,
+  "seguranca_bi": 170.7,
+  "saneamento_bi": 34.2,
+  "estradas_bi": 67.2,
+  "ubs_custo": 1924768,
+  "creche": {
+   "fonte": "https://www.gov.br/fnde/pt-br/assuntos/noticias/novo-pac-para-educacao-videoconferencia-esclarece-detalhes-sobre-creches-e-transporte-escolar",
+   "valor": 3500000,
+   "criancas": 188
+  },
+  "obras_paradas": {
+   "obras": 4215,
+   "falta": 8207070264,
+   "data_base": "2026-04"
+  },
+  "familias_base": 55853069,
+  "cenarios": {
+   "regra_2026": {
+    "extra_bi": 42.0,
+    "pessoas": 295489,
+    "faixas": [
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.0872,
+      "extra_bi": 6.6
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.0848,
+      "extra_bi": 4.1
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.0835,
+      "extra_bi": 3.0
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.0762,
+      "extra_bi": 28.2
+     }
+    ],
+    "perto_de": {
+     "sus": 0.071,
+     "bolsa_familia": 0.265,
+     "creche": 0.327,
+     "seguranca": 0.246
+    },
+    "daria_para": {
+     "ubs": 21810,
+     "creches": 11994,
+     "vagas_creche": 2254872,
+     "obras_paradas": 5.1,
+     "saneamento": 1.23,
+     "estradas": 0.62
+    },
+    "familias_da_base": {
+     "menos_por_mes": 63,
+     "sem_imposto": {
+      "dono": 2141010,
+      "preco": 1779456
+     }
+    }
+   },
+   "topo_no_pico": {
+    "extra_bi": 62.4,
+    "pessoas": 44776,
+    "faixas": [
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.114,
+      "extra_bi": 62.4
+     }
+    ],
+    "perto_de": {
+     "sus": 0.105,
+     "bolsa_familia": 0.395,
+     "creche": 0.487,
+     "seguranca": 0.366
+    },
+    "daria_para": {
+     "ubs": 32433,
+     "creches": 17836,
+     "vagas_creche": 3353168,
+     "obras_paradas": 7.6,
+     "saneamento": 1.83,
+     "estradas": 0.93
+    },
+    "familias_da_base": {
+     "menos_por_mes": 93,
+     "sem_imposto": {
+      "dono": 3183718,
+      "preco": 2646081
+     }
+    },
+    "por_pessoa_mes": 116000.0,
+    "familias_por_pessoa": {
+     "dono": 71,
+     "preco": 59
+    }
+   },
+   "todos_no_pico": {
+    "extra_bi": 110.3,
+    "pessoas": 2616369,
+    "faixas": [
+     {
+      "nome": "De 20 a 30",
+      "hoje": 0.1111,
+      "cenario": 0.114,
+      "extra_bi": 1.4
+     },
+     {
+      "nome": "De 30 a 40",
+      "hoje": 0.106,
+      "cenario": 0.114,
+      "extra_bi": 2.5
+     },
+     {
+      "nome": "De 40 a 60",
+      "hoje": 0.0924,
+      "cenario": 0.114,
+      "extra_bi": 7.2
+     },
+     {
+      "nome": "De 60 a 80",
+      "hoje": 0.0794,
+      "cenario": 0.114,
+      "extra_bi": 6.6
+     },
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.114,
+      "extra_bi": 15.7
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.114,
+      "extra_bi": 8.5
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.114,
+      "extra_bi": 6.0
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.114,
+      "extra_bi": 62.4
+     }
+    ],
+    "perto_de": {
+     "sus": 0.186,
+     "bolsa_familia": 0.697,
+     "creche": 0.86,
+     "seguranca": 0.646
+    },
+    "daria_para": {
+     "ubs": 57301,
+     "creches": 31512,
+     "vagas_creche": 5924256,
+     "obras_paradas": 13.4,
+     "saneamento": 3.22,
+     "estradas": 1.64
+    },
+    "familias_da_base": {
+     "menos_por_mes": 165,
+     "sem_imposto": {
+      "dono": 5624874,
+      "preco": 4674997
+     }
+    }
+   },
+   "continua_subindo": {
+    "extra_bi": 381.6,
+    "pessoas": 2616369,
+    "faixas": [
+     {
+      "nome": "De 20 a 30",
+      "hoje": 0.1111,
+      "cenario": 0.133,
+      "extra_bi": 10.9
+     },
+     {
+      "nome": "De 30 a 40",
+      "hoje": 0.106,
+      "cenario": 0.1525,
+      "extra_bi": 14.3
+     },
+     {
+      "nome": "De 40 a 60",
+      "hoje": 0.0924,
+      "cenario": 0.1715,
+      "extra_bi": 26.4
+     },
+     {
+      "nome": "De 60 a 80",
+      "hoje": 0.0794,
+      "cenario": 0.1911,
+      "extra_bi": 21.2
+     },
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.2167,
+      "extra_bi": 50.4
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.249,
+      "extra_bi": 28.9
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.2687,
+      "extra_bi": 21.2
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.275,
+      "extra_bi": 208.2
+     }
+    ],
+    "perto_de": {
+     "sus": 0.642,
+     "bolsa_familia": 2.412,
+     "creche": 2.976,
+     "seguranca": 2.235
+    },
+    "daria_para": {
+     "ubs": 198233,
+     "creches": 109015,
+     "vagas_creche": 20494820,
+     "obras_paradas": 46.5,
+     "saneamento": 11.16,
+     "estradas": 5.68
+    },
+    "familias_da_base": {
+     "menos_por_mes": 569,
+     "sem_imposto": {
+      "dono": 19459097,
+      "preco": 16173023
+     }
+    }
+   },
+   "meio_ritmo": {
+    "extra_bi": 280.1,
+    "pessoas": 2616369,
+    "faixas": [
+     {
+      "nome": "De 20 a 30",
+      "hoje": 0.1111,
+      "cenario": 0.1235,
+      "extra_bi": 6.2
+     },
+     {
+      "nome": "De 30 a 40",
+      "hoje": 0.106,
+      "cenario": 0.1332,
+      "extra_bi": 8.4
+     },
+     {
+      "nome": "De 40 a 60",
+      "hoje": 0.0924,
+      "cenario": 0.1427,
+      "extra_bi": 16.8
+     },
+     {
+      "nome": "De 60 a 80",
+      "hoje": 0.0794,
+      "cenario": 0.1526,
+      "extra_bi": 13.9
+     },
+     {
+      "nome": "De 80 a 160",
+      "hoje": 0.0675,
+      "cenario": 0.1653,
+      "extra_bi": 33.0
+     },
+     {
+      "nome": "De 160 a 240",
+      "hoje": 0.0578,
+      "cenario": 0.1815,
+      "extra_bi": 18.7
+     },
+     {
+      "nome": "De 240 a 320",
+      "hoje": 0.0528,
+      "cenario": 0.1913,
+      "extra_bi": 13.6
+     },
+     {
+      "nome": "Mais de 320",
+      "hoje": 0.0451,
+      "cenario": 0.2323,
+      "extra_bi": 169.5
+     }
+    ],
+    "perto_de": {
+     "sus": 0.471,
+     "bolsa_familia": 1.771,
+     "creche": 2.185,
+     "seguranca": 1.641
+    },
+    "daria_para": {
+     "ubs": 145530,
+     "creches": 80032,
+     "vagas_creche": 15046016,
+     "obras_paradas": 34.1,
+     "saneamento": 8.19,
+     "estradas": 4.17
+    },
+    "familias_da_base": {
+     "menos_por_mes": 418,
+     "sem_imposto": {
+      "dono": 14285644,
+      "preco": 11873216
+     }
+    }
+   }
+  }
+ }
+}

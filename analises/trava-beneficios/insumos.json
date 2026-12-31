@@ -1,0 +1,109 @@
+{
+ "atualizado_em": "2026-12-16",
+ "nota": "Valores em R$ milhões, salvo quando o nome diz outra coisa. Cada bloco traz a fonte oficial.",
+ "lei": {
+  "norma": "Lei Complementar 200/2023, art. 6º-A, incluído pela Lei Complementar 211/2024",
+  "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp200.htm",
+  "texto": "Em caso de apuração de déficit primário do Governo Central, nos termos do § 4º do art. 2º desta Lei Complementar, a partir do exercício de 2025, ficam vedadas, no exercício subsequente ao da apuração, e até a constatação de superávit primário anual: I - a promulgação de lei que conceda, amplie ou prorrogue incentivo ou benefício de natureza tributária",
+  "quem_apura": "Banco Central (LC 200, art. 2º, § 4º)",
+  "excecao": "calamidade pública reconhecida pelo Congresso Nacional (parágrafo único)",
+  "lean": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/blob/main/Legislacao/RegraFiscal.lean"
+ },
+ "banco_central": {
+  "fonte": "Banco Central, Nota para a Imprensa de Estatísticas Fiscais, 30/1/2026",
+  "url": "https://www.bcb.gov.br/content/estatisticas/hist_estatisticasfiscais/202601_Texto_de_estatisticas_fiscais.pdf",
+  "divulgado_em": "2026-01-30",
+  "resultado_2025_pib_pct": -0.46
+ },
+ "consultorias": {
+  "fonte": "Consultorias de Orçamento da Câmara e do Senado, Informativo do PLOA 2027, setembro de 2026, item 8.1",
+  "url": "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ploainformativo2027.pdf",
+  "frase": "Tendo o Banco Central do Brasil divulgado a ocorrência de déficit primário do governo central em 2025, aplicam-se ao PLOA 2027 as vedações do art. 6º-A da Lei Complementar nº 200/2023, as quais permanecem até a constatação de superávit primário anual."
+ },
+ "leis_2026": {
+  "fonte": "Ministério do Planejamento, projeto de lei de diretrizes de 2027, Anexo IV.16 (Desonerações instituídas em 2026, até abril)",
+  "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo/anexo-iv-16-desoneracoes-instituidas.pdf",
+  "ate": "2026-04",
+  "lista": [
+   {
+    "norma": "Lei 15.348/2026",
+    "data": "2026-02-13",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15348.htm",
+    "o_que": "aumenta em R$ 800 milhões o limite da depreciação acelerada de navios-tanque e põe nela os barcos de apoio às plataformas de petróleo (art. 8º, que muda a Lei 14.871/2024)",
+    "como": "amplia",
+    "renuncia": 800,
+    "periodo": "2027 a 2031",
+    "cita_6a": false
+   },
+   {
+    "norma": "Lei Complementar 228/2026",
+    "data": "2026-03-19",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp228.htm",
+    "o_que": "baixa o PIS e a Cofins da indústria química e petroquímica de março a dezembro de 2026 (REIQ), com limite de renúncia de R$ 3,1 bilhões no ano",
+    "como": "amplia",
+    "renuncia": 3100,
+    "periodo": "2026",
+    "cita_6a": false,
+    "afasta": "LRF, art. 14-A, e lei de diretrizes de 2026, arts. 29, I, e 149 (art. 4º da LC 228); não cita o art. 6º-A da LC 200",
+    "aliquota_antes": [1.52, 7.0],
+    "aliquota_depois": [0.62, 2.83],
+    "aliquota_cheia": [1.65, 7.6]
+   }
+  ],
+  "decretos": "A mesma lista traz quatro decretos que baixam PIS e Cofins de diesel, biodiesel e querosene de aviação. Decreto não é lei: o art. 6º-A não fala deles."
+ },
+ "projetos": {
+  "nota": "Projetos de lei que dão, ampliam ou prorrogam benefício de imposto e que já passaram pela Câmara. Cada um tem um pull request no repositório legislacao-tributaria-em-lean, com as contas em Lean.",
+  "lista": [
+   {
+    "nome": "PL 5.742/2026",
+    "o_que": "isenta de impostos federais a FIFA, a CBF, as seleções e quem trabalha na Copa do Mundo Feminina de 2027",
+    "como": "concede",
+    "situacao": "aprovado na Câmara; no Senado desde 15/12/2026",
+    "renuncia_2027": 72.45,
+    "quem_diz": "Ministério da Fazenda, exposição de motivos 1.982/2026 (R$ 69,67 milhões em tributos da Receita mais R$ 2,78 milhões de outros órgãos)",
+    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/6"
+   },
+   {
+    "nome": "PL 1.361/2025",
+    "o_que": "tira o prazo final do incentivo à reciclagem (acabaria em 31/12/2026) e sobe o limite de desconto das empresas de 1% para 4% do imposto de renda",
+    "como": "amplia e prorroga",
+    "situacao": "aprovado na Câmara (8/7/2026) e no Senado (15/12/2026); vai à sanção",
+    "renuncia_2027": null,
+    "quem_diz": "nenhum órgão publicou estimativa; o relator na Câmara diz que as empresas e pessoas puseram R$ 63 milhões em 2025",
+    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/8"
+   },
+   {
+    "nome": "PLP 321/2026",
+    "o_que": "aumenta o crédito de quem compra reciclável de catadores e muda benefícios da cultura, do audiovisual, do esporte e das parcerias do SUS",
+    "como": "amplia",
+    "situacao": "aprovado na Câmara em 15/12/2026; vai ao Senado",
+    "renuncia_2027": 1540,
+    "quem_diz": "o relator, para as partes da cultura (R$ 700 milhões), do audiovisual (R$ 100 milhões), do esporte (R$ 240 milhões) e das parcerias do SUS (R$ 500 milhões); sem estimativa para a parte dos catadores",
+    "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/12"
+   }
+  ],
+  "ao_contrario": {
+   "nome": "PL 6.155/2026",
+   "o_que": "tira a isenção de imposto de renda das LCI e LCA novas, entre outras coisas",
+   "renuncia_a_menos_2027": 18000,
+   "quem_diz": "o governo, segundo o relator (parecer de 9/12/2026)",
+   "pr": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/1"
+  }
+ },
+ "freio": {
+  "norma": "PEC 26/2026, art. 166, § 21, III, da Constituição (aprovada pelo Congresso em 11/12/2026, à espera de promulgação)",
+  "texto": "80% (oitenta por cento) do valor total previsto em demonstrativo de gastos tributários, nos termos de ato do Poder Executivo, excetuadas as hipóteses previstas nesta Constituição",
+  "limite": 0.8,
+  "lean": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/9",
+  "da_constituicao": {
+   "nota": "Nossa leitura de quais benefícios a Constituição prevê. Valores projetados para 2027, Anexo IV.15.1 do projeto de lei de diretrizes de 2027, quadro III, somados em todas as funções.",
+   "url": "https://www.gov.br/planejamento/pt-br/assuntos/orcamento/orcamentos-anuais/2027/pldo/anexo-iv-15-1-renuncia-de-rec-adm-e-prev_2027.pdf",
+   "itens": [
+    ["Simples Nacional", "Constituição, art. 146, III, d", 77507.8],
+    ["Zona Franca de Manaus", "ADCT, arts. 40 e 92-A", 34316.0],
+    ["Entidades filantrópicas", "Constituição, art. 195, § 7º", 26542.1]
+   ]
+  }
+ }
+}

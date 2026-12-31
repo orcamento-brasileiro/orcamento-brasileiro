@@ -277,9 +277,13 @@ interface DocSeguranca {
   anos: Record<string, Record<string, [number, number, number]>>;
   /** ano → ibge → [mesmo formato], só cidades com mais de 50 mil habitantes */
   mun?: Record<string, Record<string, [number, number, number]>>;
+  /** as cidades contadas: uma que não está aqui não tem taxa zero, só não foi contada */
+  cidades?: string[];
 }
 const arquivosSeguranca = import.meta.glob<DocSeguranca>("../../public/data/indicadores/seguranca.json", { eager: true, import: "default" });
 const docSeguranca: DocSeguranca | null = Object.values(arquivosSeguranca)[0] ?? null;
+const cidadesContadas = docSeguranca?.cidades ? new Set(docSeguranca.cidades) : null;
+const homicidiosContados = (ibge: string) => !cidadesContadas || cidadesContadas.has(ibge);
 
 export interface Homicidios {
   fonte: string;
@@ -330,7 +334,7 @@ export function homicidiosDe(e: Cidade, esfera: "uf" | "mun" = "uf"): Homicidios
   if (!docSeguranca || !docEstados) return null;
   const porAno = esfera === "uf" ? docSeguranca.anos : docSeguranca.mun ?? {};
   const ano = Object.keys(porAno).sort().at(-1);
-  if (!ano || (esfera === "mun" && e.pop < POP_HOMICIDIOS)) return null;
+  if (!ano || (esfera === "mun" && (e.pop < POP_HOMICIDIOS || !homicidiosContados(String(e.ibge))))) return null;
   const doAno = porAno[ano];
   const v = doAno[String(e.ibge)] ?? (esfera === "mun" ? [0, 0, 0] as [number, number, number] : undefined);
   if (!v || !e.pop) return null;
@@ -338,7 +342,7 @@ export function homicidiosDe(e: Cidade, esfera: "uf" | "mun" = "uf"): Homicidios
   // Comparação: os outros estados (sem o DF) ou as cidades do mesmo porte com a seção.
   const comparaveis = esfera === "uf"
     ? docEstados.cidades.filter((x) => x.ibge !== 53)
-    : (docCidades?.cidades ?? []).filter((x) => x.faixa === e.faixa && x.pop >= POP_HOMICIDIOS);
+    : (docCidades?.cidades ?? []).filter((x) => x.faixa === e.faixa && x.pop >= POP_HOMICIDIOS && homicidiosContados(String(x.ibge)));
   // A população do mesmo ano dos homicídios, quando o IBGE tem; senão, a da base do site.
   const popDoAno = (x: Cidade) => docPopulacao?.anos[ano]?.[String(x.ibge)] ?? x.pop;
   const taxas = comparaveis.map((x) => { const y = doAno[String(x.ibge)]; return por100mil(y ? y[0] + y[1] : 0, popDoAno(x)); });
@@ -518,7 +522,7 @@ export function situacaoParaMapa(): SituacaoDoMapa {
         const y = docSeguranca.anos[ano][k];
         uf[k] = taxa(y, pop);
         if (y) { n += y[0] + y[1]; p += pop; }
-      } else if (docSeguranca.mun?.[ano]) mun[k] = taxa(docSeguranca.mun[ano][k], pop);
+      } else if (docSeguranca.mun?.[ano] && homicidiosContados(k)) mun[k] = taxa(docSeguranca.mun[ano][k], pop);
     }
     out.hom = { ano, fonte: docSeguranca.fonte, mun, uf, brasil: p ? r1((n / p) * 1e5) : null };
   }
@@ -736,16 +740,20 @@ interface DocInternacoes {
   causas: string[];
   /** nomes dos grupos de internação evitável, pelo índice em `evit` */
   evitaveis: string[];
-  brasil: { porMil: number; valorMedio: number; evitaveis: number; causas: number[]; serie: [number, number][] };
-  /** IBGE de 6 dígitos → [nome, UF] das cidades onde há hospital que recebeu moradores */
+  /** deFora: % das internações que foram de quem mora em outra cidade */
+  brasil: { porMil: number; valorMedio: number; evitaveis: number; causas: number[]; serie: [number, number][]; deFora?: number };
+  /** IBGE de 6 dígitos → [nome, UF] das cidades onde há hospital que recebeu moradores, e das que mais mandam pacientes */
   cidades: Record<string, [string, string]>;
   /** CNES → nome do hospital (do cadastro) */
   hospitais: Record<string, string>;
   /** ibge → n internações, valor pago pela tabela, ev evitáveis, naCidade, causas (−1: menos de 5), evit [[grupo, n]],
-   *  onde [[IBGE6 da cidade do hospital, n, [[CNES, n]]]], outras (o que não aparece em `onde`), serie [[n, evitáveis]] por ano */
+   *  onde [[IBGE6 da cidade do hospital, n, [[CNES, n]]]], outras (o que não aparece em `onde`), serie [[n, evitáveis]] por ano,
+   *  rec (o outro lado): n internações nos hospitais da cidade, fora as de quem mora em outra cidade (−1: menos de 5),
+   *  cidades de onde vieram, de [[IBGE6, n]] as que mais mandaram */
   mun: Record<string, {
     n: number; valor: number; ev: number; naCidade: number; causas: number[]; evit: [number, number][];
     onde: [string, number, [string, number][]][]; outras: number; serie: [number, number][];
+    rec?: { n: number; fora: number; cidades: number; de: [string, number][] };
   }>;
 }
 const arquivosInternacoes = import.meta.glob<DocInternacoes>("../../public/data/indicadores/internacoes.json", { eager: true, import: "default" });
@@ -766,7 +774,9 @@ export interface Internacoes {
   onde: { ibge6: string; nome: string; uf: string; n: number; propria: boolean; hospitais: { nome: string; n: number }[] }[];
   outras: number;
   serie: { ano: number; n: number; evitaveis: number }[];
-  brasil: { porMil: number; valorMedio: number; evitaveis: number; serie: { ano: number; pct: number }[] };
+  /** quem vem de fora: as internações nos hospitais da cidade e as de moradores de outras cidades (null: menos de 5) */
+  recebe: { n: number; fora: number | null; cidades: number; de: { nome: string; uf: string; n: number }[] } | null;
+  brasil: { porMil: number; valorMedio: number; evitaveis: number; deFora: number | null; serie: { ano: number; pct: number }[] };
 }
 
 export function internacoesDe(c: Cidade): Internacoes | null {
@@ -790,7 +800,11 @@ export function internacoesDe(c: Cidade): Internacoes | null {
     evitaveisPorTipo: v.evit.map(([i, n]) => ({ nome: d.evitaveis[i], n })),
     onde, outras: v.outras,
     serie: v.serie.map(([n, ev], k) => ({ ano: d.anos[k], n, evitaveis: ev })),
-    brasil: { porMil: d.brasil.porMil, valorMedio: d.brasil.valorMedio, evitaveis: d.brasil.evitaveis,
+    recebe: v.rec && v.rec.n > 0 ? {
+      n: v.rec.n, fora: v.rec.fora >= 0 ? v.rec.fora : null, cidades: v.rec.cidades,
+      de: v.rec.de.map(([ibge6, n]) => ({ nome: d.cidades[ibge6]?.[0] ?? ibge6, uf: d.cidades[ibge6]?.[1] ?? "", n })),
+    } : null,
+    brasil: { porMil: d.brasil.porMil, valorMedio: d.brasil.valorMedio, evitaveis: d.brasil.evitaveis, deFora: d.brasil.deFora ?? null,
       serie: d.brasil.serie.map(([n, ev], k) => ({ ano: d.anos[k], pct: n > 0 ? (100 * ev) / n : 0 })) },
   };
 }
@@ -829,7 +843,7 @@ export function unidadesSaudeDe(c: Cidade): UnidadesSaude | null {
   const v = docUnidades?.mun[String(c.ibge)];
   if (!docUnidades || !v) return null;
   // Primeiro o que a pessoa mais procura: o posto, a urgência, o hospital.
-  const ORDEM = ["Posto ou unidade básica", "Urgência", "Hospital", "Especialidades", "Saúde mental (CAPS)", "Exames", "Vacinação", "Atenção domiciliar", "Vigilância em saúde", "Academia da saúde"];
+  const ORDEM = ["Posto ou unidade básica", "Urgência", "Hospital", "Especialidades", "Saúde mental (CAPS)", "Exames", "Vacinação", "Ambulância", "Atenção domiciliar", "Vigilância em saúde", "Academia da saúde"];
   const ordem = (g: string) => (ORDEM.indexOf(g) + 1 || 99);
   const unidades = v.unidades.map(([cnes, nome, grupo, bairro, atendimentos = 0, exames = 0, cirurgias = 0, valor = 0, abAt = 0, abDent = 0, abProc = 0, abVis = 0, abCol = 0, vacinas = 0]) =>
     ({ cnes, nome, grupo, bairro, atendimentos, exames, cirurgias, valor, ab: { atendimentos: abAt, dentista: abDent, procedimentos: abProc, visitas: abVis, coletivas: abCol }, vacinas }))

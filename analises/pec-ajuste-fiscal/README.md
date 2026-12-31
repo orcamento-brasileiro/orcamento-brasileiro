@@ -1,6 +1,6 @@
 # Pacote fiscal aprovado: o que entrou, o que saiu e quem fica com o dinheiro?
 
-**Atualizada em 11/12/2026 com o texto aprovado.** Página: https://orcamentobrasileiro.com.br/analises/pec-ajuste-fiscal
+**Atualizada em 11/12/2026 com o texto aprovado.** Página: https://orcamento.com.br/analises/pec-ajuste-fiscal
 
 Em 07/12/2026 o governo anunciou uma PEC (limite de 1,8% para o gasto quando a dívida sobe, com cortes em emendas,
 custeio, fundos, INSS e BPC, precatórios e FUNDEB) e um projeto de lei de receitas. A primeira versão desta análise
@@ -66,6 +66,17 @@ Roda em menos de um segundo e não usa a rede. Lê:
 - **O que saiu, com os números do anúncio**: emendas (R$ 17 bi do anúncio × 20/30), merenda (R$ 7 bi) e fundo
   partidário (R$ 0,5 bi). O número do governo depois das mudanças (R$ 70 bi) inclui o que o Congresso pôs de novo, como o
   limite ao gasto com pessoal; o governo não disse quanto rende cada item.
+
+## As contas que entraram em 16/12/2026
+
+- **Salários** (art. 166, § 21, VI): o gasto com pessoal de cada Poder no projeto de 2027 comparado com o de 2026
+  corrigido pelo IPCA de 2026 que o governo projetava (5,08%), sem sentenças judiciais (Informativo, item 8.1). Quatro
+  Poderes e órgãos passam, somando R$ 2,23 bilhões, antes de descontar a reposição e o que lei anterior mandava pagar.
+- **Benefícios de imposto** (art. 166, § 21, III): a conta está na análise
+  [trava-beneficios](../trava-beneficios/) (R$ 59,2 bilhões, pela nossa lista dos benefícios da Constituição).
+- **Custeio administrativo**: não é linha do orçamento, e a lei de diretrizes de 2026 não o define. O número oficial
+  mais perto é o do boletim do Ministério do Planejamento: R$ 60,7 bilhões liquidados em 2025 pelo Executivo, contando
+  saúde e educação. Por isso não há conta.
 
 ## O que não dá para dizer
 

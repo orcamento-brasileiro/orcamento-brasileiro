@@ -61,5 +61,9 @@ Total arrecadado no ano (com o refinanciamento e as receitas intraorçamentária
 
 ```
 uv run --project pipeline receitas-uniao               # baixa o que falta (~25 MB de zips em data/raw/receitas-uniao/)
-uv run --project pipeline receitas-uniao --sem-baixar  # só copia pipeline/referencia/receitas-uniao.json (publicação)
+uv run --project pipeline receitas-uniao --sem-baixar  # só copia pipeline/referencia/receitas-uniao.json
 ```
+
+A publicação diária (`.github/scripts/dados.sh`) roda o comando completo: o ano corrente e o anterior são baixados de
+novo a cada 7 dias (o cache de `data/raw` guarda os zips entre uma publicação e outra). Se faltar um ano que a cópia de
+referência tem, o comando sai com erro e o site fica com a última versão boa.

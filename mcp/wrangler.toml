@@ -1,0 +1,17 @@
+# O servidor MCP (README.md): https://mcp.orcamentobrasileiro.com.br/mcp
+name = "orcamento-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "mcp.orcamentobrasileiro.com.br"
+custom_domain = true
+
+# Um arquivo por lugar, gerado por gerar.mjs, e as emendas por político, de mcp_emendas.py (`npm run gerar` faz os dois).
+# São uns 7.600 arquivos; o plano grátis aceita 20 mil. Só o Worker lê: nenhum pedido chega direto aos arquivos.
+[assets]
+directory = "dados"
+binding = "DADOS"
+run_worker_first = true

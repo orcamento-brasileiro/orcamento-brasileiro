@@ -14,8 +14,10 @@ com 13º, férias ou um atrasado não faz ninguém passar do teto. Ainda assim �
 pode trazer indenizações que não entram no teto.
 
 O prefeito sai da própria folha (tipo de cargo "Eletivos", cargo com "PREFEIT" e sem "VICE"), pela mediana dos meses.
-Ficam fora da conta os eletivos (prefeito, vice, vereadores), os inativos e os pensionistas. Os 12 meses mais recentes
-publicados, sem dezembro (o mês do 13º).
+Se essa mediana fica abaixo da do vice, o valor não é o subsídio inteiro (um interino que respondeu por alguns dias do
+mês, com o titular fora da folha): a cidade fica sem teto e fora da conta. Ficam fora também os eletivos (prefeito,
+vice, vereadores), os inativos e os pensionistas. Os 12 meses mais recentes com a folha completa, sem dezembro (o mês
+do 13º).
 
 O arquivo traz nome e CPF (mascarado): aqui só se lê, na memória, e nada por pessoa é guardado. A saída tem somas por
 município, e o site só mostra os números de um município com pelo menos 5 vínculos acima do teto.
@@ -33,7 +35,7 @@ import shutil
 import statistics
 import unicodedata
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 
 from . import cidades as c
@@ -48,7 +50,10 @@ URL_PB = "https://download.tce.pb.gov.br/dados-abertos/dados-consolidados/servid
 FONTE = "Tribunal de Contas do Estado da Paraíba, dados abertos do Sagres (folha de pessoal dos municípios)"
 URL_FONTE = "https://dados-abertos.tce.pb.gov.br/"
 MESES = 12
-MINIMO_MUNICIPIOS = 200   # um mês só conta se a folha tiver quase todos os 223 municípios (o mês corrente sai aos poucos)
+# O mês corrente sai aos poucos, e algumas cidades mandam primeiro só uma unidade: um mês só conta se quase todos os 223
+# municípios já têm nele pelo menos metade dos vínculos que costumam ter. Num mês fechado, são 222 ou 223.
+MINIMO_MUNICIPIOS = 210
+MES_COMPLETO = 0.5
 MINIMO_MESES_PESSOA = 3   # o valor típico de quem aparece em menos meses que isso fica de fora
 DESEMBARGADOR = 0.9025    # o teto dos procuradores municipais, sobre o do STF
 FORA = {"Eletivos", "Inativos/Pensionistas", "Benefício previdenciário temporário"}
@@ -96,10 +101,10 @@ def _linhas(ano: int):
 
 def carregar(hoje: date) -> dict:
     anos = [hoje.year - 1, hoje.year]
-    municipios_mes: dict[str, set] = defaultdict(set)
     # Por pessoa (só na memória): {chave: [município, unidade é câmara?, cargo, {mês: valor}]}
     pessoas: dict[tuple, list] = {}
     prefeito: dict[str, dict[str, float]] = defaultdict(dict)   # município -> mês -> subsídio
+    vice: dict[str, dict[str, float]] = defaultdict(dict)       # o mesmo, do vice: só para conferir o do prefeito
     nomes: dict[str, str] = {}
     vinculos: dict[tuple[str, str], int] = defaultdict(int)     # (município, mês) -> vínculos na conta
     for ano in anos:
@@ -112,13 +117,13 @@ def carregar(hoje: date) -> dict:
             if not mun:
                 continue   # algumas linhas vêm sem o nome do município
             nomes.setdefault(mun, (r.get("nome_municipio") or "").strip())
-            municipios_mes[m].add(mun)
             tipo = (r.get("tipo_cargo") or "").strip()
             cargo = (r.get("descricao_cargo") or "").strip()
             valor = _valor(r.get("valor_vantagem"))
             if tipo == "Eletivos":
-                if PREFEITO.search(cargo) and not VICE.search(cargo) and valor > 0:
-                    prefeito[mun][m] = max(prefeito[mun].get(m, 0.0), valor)
+                if PREFEITO.search(cargo) and valor > 0:
+                    de_quem = vice if VICE.search(cargo) else prefeito
+                    de_quem[mun][m] = max(de_quem[mun].get(m, 0.0), valor)
                 continue
             if tipo in FORA or valor <= 0:
                 continue
@@ -128,9 +133,29 @@ def carregar(hoje: date) -> dict:
                 p = pessoas[chave] = [mun, bool(CAMARA.search(r.get("descricao_unidade_gestora") or "")), cargo, {}]
             p[3][m] = p[3].get(m, 0.0) + valor
             vinculos[(mun, m)] += 1
-    # Os 12 meses mais recentes com a folha (quase) completa.
-    meses = sorted(m for m, s in municipios_mes.items() if len(s) >= MINIMO_MUNICIPIOS)[-MESES:]
-    return {"meses": meses, "pessoas": pessoas, "prefeito": prefeito, "nomes": nomes, "vinculos": vinculos}
+    return {"meses": meses_completos(vinculos), "pessoas": pessoas, "prefeito": prefeito, "vice": vice, "nomes": nomes, "vinculos": vinculos}
+
+
+def meses_completos(vinculos: dict[tuple[str, str], int]) -> list[str]:
+    """Os 12 meses mais recentes em que a folha de quase todos os municípios já está completa."""
+    por_mun: dict[str, dict[str, int]] = defaultdict(dict)
+    for (mun, m), n in vinculos.items():
+        por_mun[mun][m] = n
+    cheios = Counter(m for ns in por_mun.values() for m, n in ns.items() if n >= MES_COMPLETO * statistics.median(ns.values()))
+    return sorted(m for m, n in cheios.items() if n >= MINIMO_MUNICIPIOS)[-MESES:]
+
+
+def subsidio(prefeito: dict[str, float], vice: dict[str, float], meses: set[str]) -> float | None:
+    """O subsídio do prefeito, pela mediana dos meses. None se ele não está na folha ou se o valor fica abaixo do que
+    recebe o vice, o que só acontece quando os meses estão incompletos."""
+    vals = [v for m, v in prefeito.items() if m in meses]
+    if not vals:
+        return None
+    tipico = statistics.median(vals)
+    do_vice = [v for m, v in vice.items() if m in meses]
+    if do_vice and tipico < statistics.median(do_vice):
+        return None
+    return round(tipico, 2)
 
 
 def montar(d: dict) -> dict:
@@ -142,9 +167,9 @@ def montar(d: dict) -> dict:
     t_proc = round(DESEMBARGADOR * t_stf, 2)
     por_mun: dict[str, dict] = {}
     for mun, por_mes in d["prefeito"].items():
-        vals = [v for m, v in por_mes.items() if m in meses]
-        if vals:
-            por_mun[mun] = {"prefeito": round(statistics.median(vals), 2)}
+        valor = subsidio(por_mes, d["vice"].get(mun, {}), meses)
+        if valor is not None:
+            por_mun[mun] = {"prefeito": valor}
     cargos: dict[str, list[int | float]] = defaultdict(lambda: [0, 0.0])
     total = {"vinculos": 0, "acima": 0, "excesso": 0.0, "procuradores": 0, "camara": 0}
     for mun, camara, cargo, por_mes in d["pessoas"].values():

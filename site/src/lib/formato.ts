@@ -41,6 +41,11 @@ export const nomeDoCadastro = (s: string) => s.toLowerCase().split(/\s+/).map((p
   return i > 0 && PEQUENAS_CADASTRO.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1);
 }).join(" ");
 
+/** "de Campinas", mas "do Rio de Janeiro"; "em Campinas", mas "no Rio de Janeiro". */
+const comArtigo = (nome: string) => /^Rio de Janeiro(\/| \(|$)/.test(nome);
+export const deCidade = (nome: string) => `${comArtigo(nome) ? "do" : "de"} ${nome}`;
+export const emCidade = (nome: string) => `${comArtigo(nome) ? "no" : "em"} ${nome}`;
+
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 export const moedaCompleta = (v: number) => brl.format(v);
 

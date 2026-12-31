@@ -1,0 +1,151 @@
+name: Folha municipal (salário dos eleitos)
+
+# Uma vez por mês, publica a coleta da folha de prefeitos, vices e vereadores e abre um pull request em rascunho com o
+# que a página de cada cidade lê (pipeline/referencia/folha-municipal/site.json) e o endereço da versão nova
+# (espelho.json), para conferir antes de ir ao ar.
+#
+# A coleta não roda aqui: os servidores do GitHub (EUA) perdem ~21% dos órgãos por bloqueio (teste de 07/12/2026).
+# Roda no dia 10 numa máquina de casa, no Brasil (.github/scripts/fora-do-github/folha-municipal-mensal.sh, com um
+# timer do systemd), com todos os robôs e sem chave de resolvedor de captcha, e sobe o resultado para o release
+# "dados-folha-municipal" (coleta.tar.gz). Este workflow, no dia 11:
+#
+# 1. baixa do bucket a pasta por-robo/ inteira (a versão no ar) e abre a coleta por cima, robô a robô, só onde passou
+#    na conferência (.github/scripts/folha_municipal_conferir.py): um robô que outra pessoa publicou durante a coleta,
+#    que tem algo parecido com CPF nas linhas novas ou que perderia meses já publicados fica com a cópia do bucket;
+# 2. refaz a lista de pendentes, junta tudo e publica no bucket (`folha-municipal publicar`, numa pasta nova, com a
+#    data e o hash: a versão no ar não muda até o pull request entrar; a pasta por-robo/, de nome fixo, é atualizada);
+# 3. monta o resumo da página (`folha-municipal-site`) e abre o pull request.
+#
+# Se a coleta tiver mais de 5 dias (a máquina de casa não rodou), o workflow para com erro e nada é publicado.
+on:
+  schedule:
+    - cron: "0 12 11 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: folha-municipal
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # o branch do pull request
+  pull-requests: write   # abrir o pull request
+
+env:
+  RELEASE: dados-folha-municipal
+  BUCKET: orcamento-brasileiro-dados
+  RAMO: dados/folha-municipal
+  # Só a main grava no bucket e abre o pull request; em outro branch (teste), o resultado fica como artefato.
+  NA_MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Coleta da máquina de casa
+        run: |
+          gh release download "$RELEASE" --pattern coleta.tar.gz --dir "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/coleta"
+          tar -xzf "$RUNNER_TEMP/coleta.tar.gz" -C "$RUNNER_TEMP/coleta"
+          jq -r '"coleta de \(.inicio) a \(.fim), \(.robos | length) robôs"' "$RUNNER_TEMP/coleta/data/folha-municipal/coleta.json"
+
+      # Só leitura; as chaves são as mesmas do envio.
+      - name: Versão no ar (por-robo/)
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          mkdir -p data/folha-municipal/politicos
+          uvx --from b2 b2 sync --threads 8 --no-progress \
+            "b2://$BUCKET/folha-municipal/por-robo" data/folha-municipal/politicos
+          echo "por-robo/: $(ls data/folha-municipal/politicos | wc -l) arquivos"
+
+      - name: Conferir e aplicar a coleta
+        run: python3 .github/scripts/folha_municipal_conferir.py "$RUNNER_TEMP/coleta" "$RUNNER_TEMP/conferencia.md"
+
+      - name: Pendentes
+        run: uv run --project pipeline folha-municipal pendentes
+
+      - name: Juntar e publicar no bucket
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          if [ "$NA_MAIN" = true ]; then
+            uv run --project pipeline folha-municipal publicar
+          else
+            echo "::notice::Branch de teste: nada vai para o bucket."
+            uv run --project pipeline folha-municipal publicar --sem-enviar
+          fi
+
+      - name: Resumo da página de cada cidade
+        run: uv run --project pipeline folha-municipal-site
+
+      - name: Ver se mudou
+        id: mudou
+        run: |
+          if git diff --quiet -- pipeline/referencia/folha-municipal/site.json; then
+            echo "mudou=nao" >> "$GITHUB_OUTPUT"
+            echo "::notice::O resumo da página não mudou."
+          else
+            echo "mudou=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Artefato do teste
+        if: always() && env.NA_MAIN != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: folha-municipal
+          path: |
+            pipeline/referencia/folha-municipal/site.json
+            pipeline/referencia/folha-municipal/espelho.json
+            pipeline/referencia/folha-municipal/pendentes.csv
+            ${{ runner.temp }}/conferencia.md
+
+      - name: Limpar o cache do espelho
+        if: env.NA_MAIN == 'true'
+        env:
+          CF_PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: |
+          curl -sS --fail-with-body -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_PURGE_TOKEN" -H "Content-Type: application/json" \
+            --data '{"hosts":["dados.orcamentobrasileiro.com.br"]}'
+
+      # Um branch fixo, refeito a partir da main a cada execução: o pull request aberto é atualizado. Precisa de
+      # "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General); sem isso, o branch
+      # sobe e o aviso traz o link para abrir à mão.
+      - name: Pull request
+        if: env.NA_MAIN == 'true' && steps.mudou.outputs.mudou == 'sim'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$RAMO"
+          git add pipeline/referencia/folha-municipal/site.json pipeline/referencia/folha-municipal/espelho.json \
+            pipeline/referencia/folha-municipal/pendentes.csv pipeline/referencia/folha-municipal/estado
+          git commit -q -m "Folha municipal: coleta de $(date -u +%m/%Y)"
+          git push -f origin "$RAMO"
+          {
+            echo "Atualização automática (workflow \`folha-municipal.yml\`) do salário de prefeitos, vices e vereadores, com a coleta mensal da máquina de casa."
+            echo
+            cat "$RUNNER_TEMP/conferencia.md"
+            echo
+            echo "A versão nova já está no bucket (\`$(jq -r .versao pipeline/referencia/folha-municipal/espelho.json)\`), mas a página de cada cidade só passa a usá-la quando este pull request entra. Confira os números antes de marcar como pronto e fazer o merge."
+            echo
+            git diff --stat HEAD~1 | tail -1
+            echo
+            echo "Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$RUNNER_TEMP/corpo.md"
+          if [ "$(gh pr view "$RAMO" --json state -q .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMO" --body-file "$RUNNER_TEMP/corpo.md"
+            echo "::notice::Pull request atualizado: $(gh pr view "$RAMO" --json url -q .url)"
+          elif ! gh pr create --draft --base "${{ github.event.repository.default_branch }}" --head "$RAMO" \
+                 --title "Folha municipal: coleta do mês" --body-file "$RUNNER_TEMP/corpo.md"; then
+            echo "::warning::O Actions não pôde abrir o pull request (ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General). Abra à mão: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...$RAMO?expand=1"
+          fi

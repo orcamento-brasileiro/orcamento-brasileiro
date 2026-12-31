@@ -1,0 +1,10 @@
+[Unit]
+Description=Sua Cidade: mede cada Reel em idades fixas e os seguidores da conta (logs/metricas.tsv)
+After=network-online.target
+[Service]
+Type=oneshot
+User=claude
+Environment=HOME=/home/claude
+WorkingDirectory=/tmp
+ExecStart=/bin/bash -c 'PATH=/home/claude/.local/bin:$PATH uv run -q --no-project --script /home/claude/work/sua-cidade/codigo/agente/metricas.py >> /home/claude/work/sua-cidade/logs/metricas.log 2>&1'
+TimeoutStartSec=20min

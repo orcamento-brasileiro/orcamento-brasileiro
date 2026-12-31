@@ -3,8 +3,17 @@
  * Mapa do Orçamento (protótipo). A página é um documento HTML completo e
  * independente do layout do site: mapa em tela cheia, com estilos e script
  * próprios, em src/mapa/pagina.html. Os dados vêm de /data/mapa/, gerados por
- * `uv run mapa` e `uv run federal <ano>` no pipeline.
+ * `uv run mapa` e `uv run federal <ano>` no pipeline (o ano federal vem do arquivo mais recente).
  */
 import pagina from "../mapa/pagina.html?raw";
+
+// O ano do dinheiro federal por cidade: o do mapa/federal-AAAA.json mais recente que o pipeline gerou (o dados.sh
+// só passa para um ano novo quando as somas do Bolsa Família e do BPC dele estão prontas). A página usa
+// __ANO_FEDERAL__ no nome do arquivo e nos textos que falam desse ano.
+const anosFederal = Object.keys(import.meta.glob("../../public/data/mapa/federal-[0-9]*.json"))
+  .map((k) => Number(k.match(/federal-(\d{4})\.json$/)?.[1]))
+  .filter((a) => a > 0);
+const anoFederal = anosFederal.length ? Math.max(...anosFederal) : 2025;
+const html = pagina.replaceAll("__ANO_FEDERAL__", String(anoFederal));
 ---
-<Fragment set:html={pagina} />
+<Fragment set:html={html} />

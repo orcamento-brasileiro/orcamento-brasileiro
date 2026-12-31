@@ -10,6 +10,7 @@ import unittest
 from datetime import date
 from unittest import mock
 
+from orcamento_pipeline.folha_municipal import comum
 from orcamento_pipeline.folha_municipal.robos import inertiape, jsfpe, publicopessoal
 
 HOJE = "orcamento_pipeline.folha_municipal.robos._mensal.date"
@@ -45,6 +46,18 @@ class TestInertia(unittest.TestCase):
         self.assertEqual([(x.competencia, x.mandato, x.bruto, x.liquido) for x in linhas],
                          [("2026-07", "prefeito", 22082.87, 16254.6)])
         self.assertEqual(resumo["meses_publicados"], 1)
+
+    def test_verificacao_anti_robo(self):
+        class Bloqueada(SessaoFalsa):
+            def pedir(self, url, form=None, **kw):
+                return 403, "text/html", b'<script>window.location.href ="/transparencia/recursos-humanos/remuneracao";</script>'
+        orgao = {"ibge": "2603009", "uf": "PE", "municipio": "Cabrobó", "orgao": "camara",
+                 "link": "https://cabrobo.pe.leg.br/transparencia/recursos-humanos/remuneracao"}
+        comum.limpar_barreiras()
+        with mock.patch(HOJE, **{"today.return_value": date(2026, 12, 21)}):
+            with self.assertRaisesRegex(ConnectionError, "403 a robôs"):
+                inertiape.coletar(orgao, 3, Bloqueada({}))
+        self.assertEqual(comum.barreiras_vistas(), {"anti-robo"})
 
 
 CARTAO = """<div class="card shadow mb-2"><div class="card-header"><h5 class="mb-0"> Servidor: ALEX MENDES</h5>

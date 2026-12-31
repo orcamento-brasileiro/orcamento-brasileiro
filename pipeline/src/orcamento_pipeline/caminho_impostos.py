@@ -1,7 +1,7 @@
 """O caminho dos impostos: quem cobra cada imposto, o que é repassado a outro governo e quem fica com o
 dinheiro no fim (página /impostos; levantamento em docs/levantamento-caminho-impostos.md).
 
-    uv run caminho-impostos               # monta o ano de ANO a partir dos caches e das planilhas do Tesouro
+    uv run caminho-impostos               # monta o último ano fechado (ANO) a partir dos caches e das planilhas do Tesouro
     uv run caminho-impostos --sem-baixar  # só copia pipeline/referencia/caminho-impostos.json (publicação)
 
 Fontes (todas de um ano fechado, que não muda mais):
@@ -41,8 +41,9 @@ import openpyxl
 
 from . import cidades as c
 from . import contas_federal as cf
+from .fontes import ano_fechado
 
-ANO = 2025
+ANO = ano_fechado(6)   # o último ano com a DCA de todos: os estados entregam até 31 de maio
 SAIDA = c.RAIZ / "site" / "public" / "data" / "impostos" / "caminho.json"
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "caminho-impostos.json"
 PASTA_DCA = c.PASTA_BRUTO / "dca-ic"

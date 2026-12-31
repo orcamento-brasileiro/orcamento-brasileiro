@@ -18,6 +18,6 @@ const q = [tt("a$") - .3, tt("b:recebeu") + 1.6, tt(M.bPm) + .8, tt(M.bUma) + 1.
   tt("c^") + 1.6, tt(M.cV0) + .7, tt(M.cV3) + .6, tt(M.cOutros) + .9, tt(M.dAl) + .9, tt(M.dNota) + .8, tt(M.dIntSelo) + .4];
 if (C.tem.e) q.push(tt(M.ePref) + 1, C.tem.dcl ? tt(M.eLimite) + .5 : tt(M.ePref) + 2, C.tem.capag ? tt(M.eNota) + .7 : tt(M.ePref) + 2.5);
 if (C.tem.f) q.push(tt(M.fRel) + .6);
-if (C.tem.g) q.push(tt(M.gDe) + 1.2);
+if (C.tem.g) q.push(C.tem.gpos ? tt(M.gDe) + 1.2 : tt(M.gGanham) + 1.5);
 q.push(T.DURACAO - .5);
 console.log(q.map(x => x.toFixed(2)).join(","));

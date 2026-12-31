@@ -42,6 +42,7 @@ if [ "$MODO" != yt ] && [ ! -s "$P/ig.txt" ]; then
 import json, sys
 m = json.load(open(sys.argv[1])); m["capa_ms"] = int(sys.argv[2]); json.dump(m, open(sys.argv[1], "w"), ensure_ascii=False, indent=2)
 EOF
+  python3 "$C/agente/local.py" "$P" || true  # teste do local (16/12): metade dos posts com a cidade marcada
   out=$(uv run --no-project --script "$C/publicar_instagram.py" "$P" --postar 2>&1); echo "$out"
   ig=$(echo "$out" | sed -n 's/^Publicado: //p' | tail -1)
   [ -n "$ig" ] && echo "$ig" > "$P/ig.txt"
@@ -51,7 +52,14 @@ ig=$(cat "$P/ig.txt" 2>/dev/null || true)
 if [ "$MODO" = ig ]; then
   if [ -n "$ig" ]; then
     mv "$P" "$RAIZ/yt-fila/$NOME"
+    # o rascunho (voz, quadros, ~420 MB) sai já aqui: o YouTube publica do mp4 da yt-fila, e o bucket guarda uma
+    # cópia. Com 20 no Instagram e 5 no YouTube por dia, esperar o YouTube enchia o disco (ok dele, 15/12)
+    rm -rf "${RAIZ:?}/cidades-vox/$NOME"
     printf '%s\t%s\tinstagram\t%s\t\n' "$(date -Is)" "$NOME" "$ig" >> "$RAIZ/registro.tsv"
+    # cidades pedidas nos comentários (16/12, ok dele): lê pedidos novos, refaz pedidos.tsv e responde
+    # quem pediu esta cidade
+    uv run -q --no-project --script "$C/agente/pedidos.py" ler || true
+    uv run -q --no-project --script "$C/agente/pedidos.py" responder "$RAIZ/yt-fila/$NOME" "$ig" || true
     uv run -q --no-project --script "$C/agente/seguidores.py" >> "$RAIZ/logs/seguidores.tsv" 2>/dev/null || true
     exit 0
   fi
@@ -70,7 +78,7 @@ fi
 if [ -n "$ig" ] && [ -n "$yt" ]; then
   D=$RAIZ/publicados/$(date +%F-%H%M)-$NOME
   mv "$P" "$D"
-  # no ar nas duas redes: o rascunho (voz, quadros, ~400 MB) sai; o vídeo final fica em publicados/ (ok dele, 15/12)
+  # no ar nas duas redes (MODO=tudo): o rascunho sai; o vídeo final fica em publicados/ (ok dele, 15/12)
   rm -rf "${RAIZ:?}/cidades-vox/$NOME"
   printf '%s\t%s\tpublicado\t%s\thttps://youtube.com/shorts/%s\n' "$(date -Is)" "$NOME" "$ig" "$yt" >> "$RAIZ/registro.tsv"
   [ "$MODO" = yt ] && exit 0  # com 20 por dia, um e-mail por vídeo vira ruído; falhas continuam avisando

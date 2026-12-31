@@ -1,0 +1,12 @@
+[Unit]
+Description=Folha municipal: coleta mensal de todos os robôs (orcamento-brasileiro)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=claude
+WorkingDirectory=/home/claude
+ExecStart=/home/claude/bin/folha-municipal-mensal.sh
+TimeoutStartSec=22h
+Nice=10

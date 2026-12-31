@@ -38,7 +38,7 @@ function degrau(p, ant, atual) {
  * `inicio` é o primeiro degrau: { url, titulo, tipo, valor, v, base, ano, de, volta }.
  * Cada passo: o tipo ("Onde"), o nome, o valor já formatado e o número (v) com o conjunto (base) e o ano, para a
  * fatia no anterior; `de` é como o passo seguinte se refere a ele ("12% da cidade"); `volta`, o nome no botão
- * ("Voltar a todos os contratos"). Devolve { titulo(t) } e { passo({ … }) } para completar o passo atual quando os
+ * ("Voltar a todos os contratos"; "à emenda de Fulano" já traz a crase). Devolve { titulo(t) } e { passo({ … }) } para completar o passo atual quando os
  * dados chegam, e { novaBusca() } para chamar antes de sair pelo formulário.
  */
 export function ligarTrilha(el, { chave, inicio, botao }) {
@@ -68,7 +68,7 @@ export function ligarTrilha(el, { chave, inicio, botao }) {
     el.hidden = false;
     if (botao) {
       const ant = passos.at(-2);
-      botao.innerHTML = `<a class="degraus-voltar" href="${esc(ant.url)}">← <span>Voltar a ${esc(ant.volta || ant.titulo)}</span></a>`;
+      botao.innerHTML = `<a class="degraus-voltar" href="${esc(ant.url)}">← <span>Voltar ${esc(/^à /.test(ant.volta) ? ant.volta : `a ${ant.volta || ant.titulo}`)}</span></a>`;
       botao.hidden = false;
     }
   };

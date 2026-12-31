@@ -11,8 +11,8 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Mapa · Orçamento Brasileiro">
 <meta property="og:description" content="O que cada cidade paga em impostos, o que volta, onde a prefeitura gasta e como fechou a conta, de 2013 até o ano em andamento.">
-<meta property="og:url" content="https://orcamentobrasileiro.com.br/mapa/">
-<meta property="og:image" content="https://orcamentobrasileiro.com.br/previa.png">
+<meta property="og:url" content="https://orcamento.com.br/mapa/">
+<meta property="og:image" content="https://orcamento.com.br/previa.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -387,7 +387,7 @@
       <button type="button" class="tocar" id="tocar" aria-pressed="false">▶ Passar os anos sozinho</button>
       <p class="so-2025" id="so-parcial" hidden></p>
       <p class="so-2025" id="so-emendas" hidden>As emendas aparecem para o último ano fechado.</p>
-      <p class="so-2025" id="so-2025" hidden>O dinheiro federal por cidade está disponível só para 2025 e só para prefeituras, por enquanto.</p>
+      <p class="so-2025" id="so-2025" hidden>O dinheiro federal por cidade está disponível só para __ANO_FEDERAL__ e só para prefeituras, por enquanto.</p>
       <label class="camada"><input type="checkbox" id="real">
         <span>Corrigir pela inflação<small>Mostra os valores de todos os anos em reais de 2025 (IPCA), para comparar anos diferentes.</small></span></label>
     </fieldset>
@@ -413,7 +413,7 @@
         <button type="button" id="q-dep" data-medida="dep" aria-pressed="false"><strong>De onde vem o dinheiro</strong>
           <span>Que parte da receita chega por repasse (do governo federal, <b data-doestado>do estado</b> e do FUNDEB) e não por impostos cobrados ali mesmo. Mais escuro: mais dependente de repasses.</span></button>
         <button type="button" id="q-fed" data-medida="fed" aria-pressed="false"><strong>O que vem do governo federal</strong>
-          <span>Tudo o que o governo federal mandou para cada cidade em 2025, por morador: repasses à prefeitura e a outras entidades, e benefícios pagos direto às pessoas (aposentadorias e pensões do INSS, Bolsa Família e BPC). Não inclui o gasto direto de órgãos federais, como universidades e salários de servidores.</span></button>
+          <span>Tudo o que o governo federal mandou para cada cidade em __ANO_FEDERAL__, por morador: repasses à prefeitura e a outras entidades, e benefícios pagos direto às pessoas (aposentadorias e pensões do INSS, Bolsa Família e BPC). Não inclui o gasto direto de órgãos federais, como universidades e salários de servidores.</span></button>
         <button type="button" id="q-emd" data-medida="emd" aria-pressed="false"><strong>Emendas parlamentares</strong>
           <span>O que deputados e senadores mandaram em emendas no último ano fechado, pago a quem fica em cada lugar, por morador. Mais escuro: mais emendas.</span></button>
       </div>
@@ -487,7 +487,7 @@
 (async () => {
   window.addEventListener("unhandledrejection", () => {
     const c = document.getElementById("carregando");
-    if (c) c.textContent = "Dados do mapa não encontrados. Rode `uv run mapa` e `uv run federal 2025` no pipeline.";
+    if (c) c.textContent = "Dados do mapa não encontrados. Rode `uv run mapa` e `uv run federal __ANO_FEDERAL__` no pipeline.";
   });
   const CAPITAIS = { RO:"1100205",AC:"1200401",AM:"1302603",RR:"1400100",PA:"1501402",AP:"1600303",TO:"1721000",MA:"2111300",PI:"2211001",CE:"2304400",RN:"2408102",PB:"2507507",PE:"2611606",AL:"2704302",SE:"2800308",BA:"2927408",MG:"3106200",ES:"3205309",RJ:"3304557",SP:"3550308",PR:"4106902",SC:"4205407",RS:"4314902",MS:"5002704",MT:"5103403",GO:"5208707",DF:"5300108" };
   // Colunas de cada registro do ano: população, despesa, saúde, educação, segurança, receita, própria, União, estado, FUNDEB, empréstimos
@@ -517,7 +517,7 @@
   const SEM_FEDERAL = { ano: 0, mun: {}, meses_beneficios: { "novo-bolsa-familia": [], bpc: [] } };
   const [geoMun, geoUf, nomes, serie, ipca, rfb, federal, andamento] = await Promise.all([
     ...["municipios.geojson", "estados.geojson", "nomes.json", "serie.json", "ipca.json", "rfb.json"].map(json),
-    json("federal-2025.json").catch(() => SEM_FEDERAL),
+    json("federal-__ANO_FEDERAL__.json").catch(() => SEM_FEDERAL),
     json("andamento.json").catch(() => null),
   ]);
   // Anos com prestação de contas anual e, depois deles, o ano em andamento (relatório bimestral):
@@ -616,13 +616,15 @@
   const ufDe = (id) => nome(id)[1];
   const temReceita = (r) => r && r.length > I.rec && r[I.rec] > 0;
   const repasses = (r) => r[I.uniao] + r[I.estado] + r[I.fundeb];
+  /** Falso quando a prefeitura declarou só o total: nenhuma vive sem repasse, então zero quer dizer que faltou separar. */
+  const separou = (r) => repasses(r) > 0;
 
   /** As quatro medidas de um registro; `area` só vale para a despesa. */
   const MEDIDA = {
     desp: (r, area = estado.area) => area === "aluno" ? porAluno(r) : (r[AREA[area]] / r[I.pop]) * fator(),
     rec: (r) => (temReceita(r) ? (r[I.rec] / r[I.pop]) * fator() : null),
     saldo: (r) => (temReceita(r) ? (r[I.rec] - r[I.desp]) / r[I.rec] : null),
-    dep: (r) => (temReceita(r) ? Math.max(0, Math.min(1, repasses(r) / r[I.rec])) : null),   // declarações com erro passam de 100%
+    dep: (r) => (temReceita(r) && separou(r) ? Math.max(0, Math.min(1, repasses(r) / r[I.rec])) : null),   // declarações com erro passam de 100%
     imp: (r) => (temReceita(r) && r.length > I.cotaIpva ? (tributosLocais(r) / r[I.pop]) * fator() : null),
   };
   /** Gasto em educação por aluno da rede municipal. O registro do ano não traz o código do município: o mapa abaixo guarda o par. */
@@ -691,7 +693,7 @@
     return { uniao: peso !== null && fedUf ? fedUf * peso * k : null, uniaoMedida: false };
   }
 
-  // Dinheiro federal por município (só 2025, Portal da Transparência): repasses à prefeitura por programa,
+  // Dinheiro federal por município (só um ano, Portal da Transparência): repasses à prefeitura por programa,
   // a outras entidades da cidade e benefícios pagos direto às pessoas. Colunas na ordem de federal.colunas.
   const FED = [["FPM (já sem a parte retida para o FUNDEB)", 0, "--c-uniao"], ["SUS (saúde)", 1, "--c-uniao"], ["FUNDEB (complemento do governo federal e parte federal do fundo)", 2, "--c-fundeb"],
     ["Royalties e compensações", 3, "--c-uniao"], ["Educação (merenda, transporte…)", 4, "--c-uniao"], ["Assistência social", 5, "--c-uniao"],
@@ -924,8 +926,8 @@
     document.getElementById("rotulos").innerHTML = rot.map((t) => `<span>${t}</span>`).join("");
     const quem = estado.esfera === "mun" ? "da prefeitura" : "do governo estadual";
     const s = situacao?.[estado.medida];
-    document.getElementById("leg-sem").textContent = emd ? "sem emendas pagas" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas ou dado duvidoso" : !sit ? "sem prestação de contas"
-      : estado.medida === "mort" ? "poucos nascimentos" : estado.medida === "ideb" ? "sem nota" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas no ano" : estado.medida === "hom" && estado.esfera === "mun" ? "menos de 50 mil habitantes" : "sem dado";
+    document.getElementById("leg-sem").textContent = emd ? "sem emendas pagas" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas ou dado duvidoso" : !sit ? (estado.medida === "dep" ? "sem as contas ou sem separar os repasses" : "sem prestação de contas")
+      : estado.medida === "mort" ? "poucos nascimentos" : estado.medida === "ideb" ? "sem nota" : estado.medida === "desp" && estado.area === "aluno" ? "sem matrículas no ano" : estado.medida === "hom" && estado.esfera === "mun" ? "menos de 50 mil habitantes ou sem contagem" : "sem dado";
     document.getElementById("leg-titulo").textContent = emd ? `${estado.emdUn === "total" ? "Emendas pagas, total" : "Emendas pagas por morador (R$)"} · ${emendas?.ano ?? ""}` : sit ? {
       mort: `Mortes antes de 1 ano a cada mil nascidos · ${s?.ano ?? ""}`,
       hom: `Homicídios a cada 100 mil habitantes · ${s?.ano ?? ""}`,
@@ -1010,11 +1012,15 @@
     document.getElementById("ano-topo").textContent = rotuloAno();
     document.getElementById("ano").value = estado.ano;
     const n = Object.keys(base()).length;
+    // De 2024 em diante a população é a estimativa do IBGE para o mesmo ano; antes, a que veio com as contas (moradores.py).
+    const fontePop = estado.ano >= 2024 ? " População: estimativa do IBGE para o mesmo ano." : " População: a que veio com as contas.";
+    // Nos estados, o pipeline tira o ICMS e o IPVA das prefeituras, que uns declaram como gasto e outros não (repasse.py).
+    const semRepasse = mun ? "" : " Ficam de fora os impostos que o estado só repassa às prefeituras (um quarto do ICMS e metade do IPVA).";
     document.getElementById("rodape").innerHTML = ehParcial()
-      ? `<strong>${nf0.format(n)} ${mun ? "prefeituras" : "governos estaduais"}</strong> com o relatório de janeiro a ${parcial.ate} de ${parcial.ano} entregue ao Tesouro Nacional. Valores acumulados no ano, que ainda podem ser corrigidos.`
+      ? `<strong>${nf0.format(n)} ${mun ? "prefeituras" : "governos estaduais"}</strong> com o relatório de janeiro a ${parcial.ate} de ${parcial.ano} entregue ao Tesouro Nacional. Valores acumulados no ano, que ainda podem ser corrigidos.${semRepasse}${fontePop}`
       : mun
-      ? `<strong>${nf0.format(n)} prefeituras</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."}`
-      : `<strong>${n} governos estaduais</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."} O gasto do governo federal em cada lugar ainda não está no mapa.`;
+      ? `<strong>${nf0.format(n)} prefeituras</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."}${fontePop}`
+      : `<strong>${n} governos estaduais</strong> com contas de ${estado.ano} declaradas ao Tesouro Nacional. ${estado.real ? `Valores corrigidos pela inflação, em reais de ${ipca.base}.` : "Valores da época, sem correção pela inflação."} O gasto do governo federal em cada lugar ainda não está no mapa.${semRepasse}${fontePop}`;
     const maiores = Object.entries(totaisFluxo()).sort((a, b) => b[1] - a[1]).slice(0, 4);
     if (imp) {
       document.getElementById("fluxo-explica").textContent = estado.sel
@@ -1034,10 +1040,10 @@
     }
     if (fed) {
       document.getElementById("fluxo-explica").textContent = estado.sel
-        ? "As linhas mostram o que saiu de Brasília para esta cidade em 2025: para a prefeitura, para outras entidades e direto para as pessoas (INSS, Bolsa Família e BPC)."
-        : "Cada linha sai de Brasília e vai até um estado. A espessura é tudo o que o governo federal mandou para as cidades daquele estado em 2025. Clique numa cidade para ver o detalhe.";
+        ? "As linhas mostram o que saiu de Brasília para esta cidade em __ANO_FEDERAL__: para a prefeitura, para outras entidades e direto para as pessoas (INSS, Bolsa Família e BPC)."
+        : "Cada linha sai de Brasília e vai até um estado. A espessura é tudo o que o governo federal mandou para as cidades daquele estado em __ANO_FEDERAL__. Clique numa cidade para ver o detalhe.";
       document.getElementById("maiores").innerHTML = estado.sel ? "" : maiores.map(([uf, v]) => `<li>${uf}: ${curto(v)}</li>`).join("");
-      document.getElementById("rodape").innerHTML = `<strong>Dinheiro federal em 2025</strong>, pelo Portal da Transparência: repasses às prefeituras e a outras entidades, mais Bolsa Família e BPC${beneficiosParciais ? ` (estimados para o ano a partir de ${mesesBen[8]} mês de dados)` : ""}, e as aposentadorias e pensões do INSS, pelo Ministério da Previdência. Não inclui o gasto direto de órgãos federais.`;
+      document.getElementById("rodape").innerHTML = `<strong>Dinheiro federal em __ANO_FEDERAL__</strong>, pelo Portal da Transparência: repasses às prefeituras e a outras entidades, mais Bolsa Família e BPC${beneficiosParciais ? ` (estimados para o ano a partir de ${mesesBen[8]} mês de dados)` : ""}, e as aposentadorias e pensões do INSS, pelo Ministério da Previdência. Não inclui o gasto direto de órgãos federais.`;
       return;
     }
     document.getElementById("fluxo-explica").textContent = estado.sel
@@ -1127,7 +1133,7 @@
       const area = { mort: ["saude", "saúde"], hom: ["seg", "segurança pública"] }[q];
       const gasto = area && r[I[area[0]]] > 0 ? (r[I[area[0]]] / r[I.pop]) * fator() : null;
       const ancora = { mort: "saude", hom: "seguranca", agua: "saneamento", esgoto: "saneamento" }[q];
-      const semNumero = q === "mort" ? "Poucos nascimentos para uma taxa que se possa comparar." : q === "hom" ? "Homicídios só são mostrados para cidades com mais de 50 mil habitantes." : "Sem o dado do Censo.";
+      const semNumero = q === "mort" ? "Poucos nascimentos para uma taxa que se possa comparar." : q === "hom" ? "O site só tem a contagem de homicídios de cidades com mais de 50 mil habitantes, e esta ainda não entrou nela." : "Sem o dado do Censo.";
       blocos.push(bloco(titulo, formatar(v), `
         <p class="bloco-nota">${v === null ? semNumero : `${quando}: <strong>${formatar(v)}</strong> ${unidade}.`}
           ${med !== null ? ` Mediana ${comparar}: ${formatar(med)}.` : ""}${sv.brasil !== null ? ` Brasil: ${formatar(sv.brasil)}.` : ""}</p>
@@ -1165,7 +1171,7 @@
         <h4><span>Emendas parlamentares</span><span>${curto(em[0])}</span></h4>
         ${linhas(paraQuem)}
         ${quemMandou()}
-        <p class="nota">A parte da prefeitura já está somada nos repasses do governo federal, acima; aqui ela aparece separada para mostrar quem mandou.</p>
+        ${temReceita(r) && separou(r) ? `<p class="nota">A parte da prefeitura já está somada nos repasses do governo federal, acima; aqui ela aparece separada para mostrar quem mandou.</p>` : ""}
         <p class="bloco-nota">${linkEmendas}</p>
       </div>` : "";
 
@@ -1202,11 +1208,12 @@
       const vInss = inss ? inss[0] * k : 0;
       const volta = R(I.uniao) + R(I.estado) + R(I.fundeb) + pessoas + vInss;
       let razao = "";
-      if (foraSai) razao = `<p class="destaque">De cada R$ 100 recolhidos aqui para o estado e para o governo federal, voltam cerca de <b>R$ ${nf0.format((volta / foraSai) * 100)}</b>${fd ? " em repasses, aposentadorias e benefícios" : inss ? " em repasses e aposentadorias" : " em repasses à prefeitura"}${volta > foraSai ? ": chega mais do que sai" : ""}. Isso não conta o que o estado e o governo federal gastam direto aqui, como escolas estaduais, polícia, hospitais e universidades.</p>`;
+      if (foraSai && separou(r)) razao = `<p class="destaque">De cada R$ 100 recolhidos aqui para o estado e para o governo federal, voltam cerca de <b>R$ ${nf0.format((volta / foraSai) * 100)}</b>${fd ? " em repasses, aposentadorias e benefícios" : inss ? " em repasses e aposentadorias" : " em repasses à prefeitura"}${volta > foraSai ? ": chega mais do que sai" : ""}. Isso não conta o que o estado e o governo federal gastam direto aqui, como escolas estaduais, polícia, hospitais e universidades.</p>`;
       blocos.push(bloco(mun ? "O que volta para cá" : "O que chega de fora", curto(volta), `
         <p class="bloco-nota">${porHab(volta)}.</p>${razao}
         <h4>Para ${mun ? "a prefeitura" : "o governo estadual"} <small>medido</small></h4>
         ${linhas([["Repasses do governo federal", R(I.uniao), "--c-uniao"], [mun ? "Repasses do estado" : "Repasses de outros estados", R(I.estado), "--c-estado"], ["FUNDEB (fundo da educação)", R(I.fundeb), "--c-fundeb"]])}
+        ${separou(r) ? "" : `<p class="nota">A prefeitura não separou os repasses nas contas que enviou ao Tesouro: eles não entram nesta soma.</p>`}
         ${caixaEmendas}
         ${inss ? `<h4>Aposentadorias e pensões do INSS <small>pago aqui</small> · ${curto(vInss)}</h4>${linhas([["Aposentadorias", inss[1] * k, "--c-inss"], ["Pensões por morte", inss[2] * k, "--c-inss"], ["Auxílios e outros", (inss[0] - inss[1] - inss[2]) * k, "--c-inss"]])}` : ""}
         ${fd ? `<h4>Outros benefícios direto às pessoas <small>${beneficiosParciais ? "estimativa" : "medido"}</small></h4>${linhas([["Bolsa Família", fd[8], "--c-bf"], ["BPC (idosos e pessoas com deficiência)", fd[9], "--c-bpc"]])}` : ""}
@@ -1214,7 +1221,7 @@
         ${q === "dep" || q === "fed" || q === "imp" || q === "emd" ? "" : `<button type="button" class="ver-fluxo" id="ver-fluxo">Ver no mapa de onde veio →</button>`}`, q === "imp" || q === "dep" || q === "rec" || q === "fed" || q === "fedrep" || q === "fedpes"));
     }
 
-    // Detalhe do dinheiro federal por programa (só 2025, só na pergunta federal).
+    // Detalhe do dinheiro federal por programa (só o ano do arquivo federal, só na pergunta federal).
     if (fd && (q === "fed" || q === "fedtudo")) {
       const tot = d3.sum(fd), maior = d3.max(fd);
       blocos.unshift(bloco(`O que o governo federal mandou em ${federal.ano}`, curto(tot), `
@@ -1252,7 +1259,7 @@
       const itens = [...topo.map(([cod, v]) => [nomes.areas[cod] || cod, v]), ...(resto > 0 ? [[`Outras ${ord.length - 8} áreas`, resto]] : [])];
       corpoAreas = `<p class="bloco-nota">${porHab(r[I.desp] * k)}. As maiores áreas:</p>
         <ul class="barras">${itens.map(([rot, v]) => `<li><span>${rot}</span><em>${curto(v * k)} · ${pct(v / r[I.desp])}</em><i style="width:${(v / maior) * 100}%;background:var(--r3)"></i></li>`).join("")}</ul>
-        <p class="nota">Gasto comprometido no ano, por área.</p>`;
+        <p class="nota">Gasto comprometido no ano, por área.${ct?.r ? ` Ficaram de fora ${curto(ct.r * k)} de ICMS e IPVA que o governo só repassou às prefeituras: por lei, essa parte é delas.` : ""}</p>`;
     }
     // Com o quê: despesa por natureza. No ano em andamento vem do relatório bimestral, sem as áreas.
     const andando = ehParcial();

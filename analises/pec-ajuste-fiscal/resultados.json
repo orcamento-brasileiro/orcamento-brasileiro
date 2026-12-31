@@ -346,6 +346,56 @@
   "bruto_bi": 17.0,
   "mais_verba_inss_bi": 1.0
  },
+ "pessoal_2027": {
+  "ipca_pct": 5.08,
+  "poderes": [
+   {
+    "nome": "Legislativo",
+    "loa_2026": 14402,
+    "ploa_2027": 15161,
+    "teto": 15133.6,
+    "acima": 27.4
+   },
+   {
+    "nome": "Judiciário",
+    "loa_2026": 50908,
+    "ploa_2027": 55305,
+    "teto": 53494.1,
+    "acima": 1810.9
+   },
+   {
+    "nome": "Ministério Público da União",
+    "loa_2026": 7777,
+    "ploa_2027": 8492,
+    "teto": 8172.1,
+    "acima": 319.9
+   },
+   {
+    "nome": "Defensoria Pública da União",
+    "loa_2026": 510,
+    "ploa_2027": 611,
+    "teto": 535.9,
+    "acima": 75.1
+   },
+   {
+    "nome": "Executivo, fora o Fundo do DF",
+    "loa_2026": 350419,
+    "ploa_2027": 361498,
+    "teto": 368220.3,
+    "acima": -6722.3
+   },
+   {
+    "nome": "Fundo Constitucional do DF",
+    "loa_2026": 22686,
+    "ploa_2027": 22992,
+    "teto": 23838.4,
+    "acima": -846.4
+   }
+  ],
+  "acima_total": 2233.3,
+  "acima_n": 4,
+  "fonte": "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ploainformativo2027.pdf"
+ },
  "precatorios": {
   "projeto_2027_bi": 51.3,
   "rpv_2027_bi": 46.4,

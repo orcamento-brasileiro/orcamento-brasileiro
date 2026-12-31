@@ -1,0 +1,9 @@
+[Unit]
+Description=Sua Cidade: medição de hora em hora (minuto 5)
+
+[Timer]
+OnCalendar=*-*-* *:05
+Persistent=false
+
+[Install]
+WantedBy=timers.target

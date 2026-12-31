@@ -371,5 +371,43 @@
     "https://www.gazetadopovo.com.br/economia/fazenda-mudancas-congresso-tiram-r-21-bilhoes-pacote-fiscal/"
    ]
   }
- ]
+ ],
+ "pessoal_2027": {
+  "fonte": "Consultorias de Orçamento da Câmara e do Senado, Informativo do PLOA 2027, item 8.1 (tabela da Mensagem Presidencial, tabela 27); parâmetros do 3º bimestre de 2026, no mesmo Informativo",
+  "url": "https://www12.senado.leg.br/orcamento/documentos/estudos/tipos-de-estudos/notas-tecnicas-e-informativos/ploainformativo2027.pdf",
+  "nota": "R$ milhões, sem as sentenças judiciais (Programa 0901). LOA 2026 e PLOA 2027 de cada Poder ou órgão. O freio (art. 166, § 21, VI) corrige pelo IPCA do ano anterior: usamos o IPCA de 2026 que o governo projetava, 5,08%. Ficam fora da conta a reposição de quem sai, as sentenças e o que lei anterior já mandava pagar; o Informativo não separa esses valores.",
+  "ipca_2026_pct": 5.08,
+  "poderes": [
+   [
+    "Legislativo",
+    14402,
+    15161
+   ],
+   [
+    "Judiciário",
+    50908,
+    55305
+   ],
+   [
+    "Ministério Público da União",
+    7777,
+    8492
+   ],
+   [
+    "Defensoria Pública da União",
+    510,
+    611
+   ],
+   [
+    "Executivo, fora o Fundo do DF",
+    350419,
+    361498
+   ],
+   [
+    "Fundo Constitucional do DF",
+    22686,
+    22992
+   ]
+  ]
+ }
 }

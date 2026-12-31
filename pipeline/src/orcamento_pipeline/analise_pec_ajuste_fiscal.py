@@ -180,6 +180,21 @@ def conta_final(col: dict, apr: dict) -> dict:
     }
 
 
+def pessoal(p: dict) -> dict:
+    """O freio (art. 166, § 21, VI): o gasto com pessoal de cada Poder ou órgão só sobe pelo IPCA do ano anterior.
+
+    Compara o projeto de 2027 com a dotação de 2026 corrigida, antes do que fica fora da conta (reposição, sentenças e
+    leis anteriores), que o Informativo não separa. R$ milhões."""
+    fator = 1 + p["ipca_2026_pct"] / 100
+    linhas = []
+    for nome, loa, ploa in p["poderes"]:
+        teto = loa * fator
+        linhas.append({"nome": nome, "loa_2026": loa, "ploa_2027": ploa, "teto": _r(teto), "acima": _r(ploa - teto)})
+    acima = [x for x in linhas if x["acima"] > 0]
+    return {"ipca_pct": p["ipca_2026_pct"], "poderes": linhas, "acima_total": _r(sum(x["acima"] for x in acima)),
+            "acima_n": len(acima), "fonte": p["url"]}
+
+
 def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
     col, ploa, pisos, apr = ins["coletiva"], ins["ploa_2027"], ins["pisos_2025"], ins["aprovado"]
     limites = {a["ano"]: a["limite"] / 1000 for a in regra["anos"] if a.get("limite")}
@@ -218,6 +233,7 @@ def calcular(ins: dict, gasto: dict, divida: dict, regra: dict) -> dict:
             "economia_2026_dita_bi": col["inss_economia_2026_bi"],
             "bruto_bi": col["inss_bpc_bruto_bi"], "mais_verba_inss_bi": col["inss_mais_verba_bi"],
         },
+        "pessoal_2027": pessoal(ins["pessoal_2027"]),
         "precatorios": {"projeto_2027_bi": ploa["precatorios"], "rpv_2027_bi": ploa["rpv"], "prometido_bi": PRECATORIOS,
                         "parte_pct": round(100 * PRECATORIOS / ploa["precatorios"])},
         "juros_2027_bi": ploa["juros_nominais"],

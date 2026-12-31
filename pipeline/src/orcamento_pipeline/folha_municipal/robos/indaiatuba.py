@@ -45,6 +45,8 @@ from pathlib import Path
 from ..comum import Linha, SemConsulta, UA, mandato, sem_acento
 
 EMPRESAS = ("indaiatuba",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): CPF, data de nascimento e nome da mãe de quem consulta, mais captcha de imagem.
+BARREIRA = "cpf; captcha"
 URL = "https://www.indaiatuba.sp.gov.br/administracao/rh/pessoal/folha-de-pagamento/"
 _IMG_CAPTCHA = "img[src*='captcha.php']"
 CAPSOLVER = "https://api.capsolver.com"
@@ -410,9 +412,8 @@ def _coletar_folha(pg, html: str, orgao: dict, meses: int) -> tuple[list[Linha],
 
 
 def coletar(orgao: dict, meses: int) -> tuple[list[Linha], dict]:
-    from playwright.sync_api import sync_playwright
-
     cpf, nascimento, mae = _identidade()   # falha antes de abrir o navegador se faltar a identidade
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         navegador = pw.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled",
                                                             "--no-sandbox"])

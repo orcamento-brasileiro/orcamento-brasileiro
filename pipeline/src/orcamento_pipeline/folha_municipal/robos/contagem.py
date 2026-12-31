@@ -40,6 +40,8 @@ from ..comum import SemConsulta, mandato
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("contagem",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): a Câmara pede nome, CPF e e-mail ("Acesso Controlado"); a Prefeitura é aberta.
+BARREIRA = {"camara": "cpf"}
 BASE = "https://maxnet.contagem.mg.gov.br/PortalTransparenciaSm/"
 CHAVE = "9897b1e8e133e3e774e3b5afb0b47536"
 TIPO_NORMAL = "1"

@@ -17,7 +17,7 @@ node render_vertical.mjs --html saida/cidades/am-manaus/index.html \
 
 | arquivo | o que faz |
 |---|---|
-| `cidade.py` | dados da cidade (os mesmos do vídeo publicado + água/esgoto, gasto por aluno, receita por origem da DCA), roteiro com as variantes (sobrou pouco ou muito, acima ou abaixo das outras, sem dívida, sem Capag, sem emendas, sem salário do prefeito), prefeitura pelo OpenStreetMap (Overpass, prédio dentro do município, nunca a Câmara), centro e foto pelo Wikidata, mosaicos Esri (estado, cidade, bairro e prédio), e a cena |
+| `cidade.py` | dados da cidade (os mesmos do vídeo publicado + água/esgoto, gasto por aluno, receita por origem da DCA), roteiro com as variantes (sobrou pouco ou muito, acima ou abaixo das outras, sem dívida, sem Capag, sem emendas, sem salário do prefeito; salário do prefeito pela posição só entre os 10 maiores ou menores, no resto perto, acima ou abaixo do salário do meio), prefeitura pelo OpenStreetMap (Overpass, prédio dentro do município, nunca a Câmara), centro e foto pelo Wikidata, mosaicos Esri (estado, cidade, bairro e prédio), e a cena |
 | `molde.html` | a cena genérica: `{{marcas}}` (âncoras na fala que dependem do roteiro), blocos `<!--se:x-->` que somem quando a cidade não tem a parte, e a câmera de SP levada para a cidade (escala pelo tamanho da cidade e do estado) |
 | `icones.py` | os desenhos das áreas (escola, hospital, aposentado, ônibus, praça, aluno e mais 12) |
 | `voz_caixa.sh` | manda o `roteiro.json` para a caixa mao, grava e traz `voz/` (só regrava se o roteiro mudou) |

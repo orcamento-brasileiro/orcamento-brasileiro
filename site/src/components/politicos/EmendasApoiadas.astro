@@ -1,0 +1,123 @@
+---
+/**
+ * "Que emendas de comissão apoiou", na página do político, para um ano. Fica separado de "Para onde mandou emendas" porque a
+ * emenda é da comissão: o total é só do que uma pessoa apoiou sozinha, e não soma com as emendas individuais.
+ * Dados: lib/emendas-apoio.ts. Mock aprovado em 31/12/2026 (Claude Design, "Quem apoiou as emendas de comissão").
+ */
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { apoioDoPolitico, apoioForaDosAnos, cobertura, docApoio, LEI_APOIO, type LugarJunto } from "../../lib/emendas-apoio";
+import type { Politico } from "../../lib/politicos";
+
+interface Props { p: Politico; ano: string }
+const { p, ano } = Astro.props;
+const a = apoioDoPolitico(p, ano), individuais = p.anos[ano]?.emendas?.total ?? 0;
+const vazio = !!a && !a.so.length && !a.junto.length && !a.fora;
+// Quem não estava no cargo e não apoiou nada não ganha a seção.
+const depois = ano === Object.keys(p.anos).sort().at(-1) ? apoioForaDosAnos(p) : null;
+const mostra = !!a && (!vazio || !!depois || (p.atual !== false && !!p.anos[ano]?.cota));
+const ela = p.feminino ? "ela" : "ele", dela = p.feminino ? "dela" : "dele", unica = "a única pessoa";
+const lugares = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "lugar" : "lugares"}`;
+const largura = (v: number, max: number) => `width:${Math.max(0.5, (100 * v) / Math.max(1, max)).toFixed(1)}%`;
+const valor = (v: number) => moedaExtenso(v).replace(/ /g, "\u00a0");   // não quebra de linha
+const CABEM = 5;
+const outros = (l: LugarJunto) => l.outros.length > CABEM ? null : l.outros;
+// Ano com a lista incompleta: o aviso diz quanto do dinheiro tem nome.
+const cob = cobertura(ano), incompleto = cob !== null && cob < 97, poucos = cob !== null && cob < 50;
+const rs = (x: number) => (x > 99 && x < 100 ? "quase R$\u00a0100" : `R$\u00a0${Math.round(x)}`);
+const anosCob = Object.keys(docApoio?.cobertura ?? {}).sort();
+---
+
+{a && mostra && (
+  <section class="apoiadas">
+    <h2>Que emendas de comissão apoiou</h2>
+    {!vazio && (
+      <p class="texto">Estas emendas não são {dela}: são de comissões da Câmara e do Senado, e o governo publica quem apoiou cada uma.
+        {individuais > 0 && <> <strong>Não entram nos {valor(individuais)} acima.</strong></>}</p>
+    )}
+    {vazio
+      ? <p class="texto">Nenhuma emenda de comissão paga em {ano} traz o nome {dela}.{poucos && <> <strong>Isso não quer dizer que {ela} não apoiou nenhuma</strong>: naquele ano, quase todo o dinheiro ficou sem nome.</>}</p>
+      : (
+        <p class="texto">
+          {a.so.length > 0
+            ? <>Em {ano}, {ela} foi {unica} a apoiar <strong>{valor(a.total)}</strong>, pagos a <strong>{lugares(a.so.length)}</strong>.</>
+            : <>Em {ano}, {ela} não aparece como {unica} a apoiar nenhuma.</>}
+          {a.junto.length > 0 && <> Em <strong>{lugares(a.lugaresJunto)}</strong>, apoiou junto com mais gente. Não somamos {a.lugaresJunto === 1 ? "este valor" : "estes valores"}, porque o governo não diz quanto cada um pediu.</>}
+        </p>
+      )}
+    {!vazio && <p class="nota">Pela <a href={LEI_APOIO} target="_blank" rel="noopener">lei</a>, quem leva os pedidos à comissão são os líderes dos partidos, depois de ouvir os colegas. Por isso, o nome de um líder pode estar em pedidos que vieram de outros.</p>}
+    {(a.so.length > 0 || a.junto.length > 0) && (
+      <div class="duas">
+        {a.so.length > 0 && (
+          <div>
+            <div><h3>Só {ela} apoiou</h3>{a.so.length > 1 && <p class="nota">Do maior valor para o menor</p>}</div>
+            <ol class="barras" data-lista-longa="Ver os {n} lugares">
+              {a.so.map((l) => <li class="lin"><div>{l.href ? <a href={l.href}>{l.nome}</a> : <span>{l.nome}</span>}<small>{l.para}</small></div><i style={largura(l.valor, a.so[0].valor)}></i><b>{moedaCurta(l.valor)}</b></li>)}
+            </ol>
+          </div>
+        )}
+        {a.junto.length > 0 && (
+          <div>
+            <div><h3>Apoiou junto com outras pessoas</h3><p class="nota">O valor é tudo o que o lugar recebeu, não a parte {dela}</p></div>
+            <ol class="barras" data-lista-longa="Ver os {n} repasses">
+              {a.junto.map((l) => {
+                const nomes = outros(l);
+                return (
+                  <li class="lin sem-barra"><div>{l.href ? <a href={l.href}>{l.nome}</a> : <span>{l.nome}</span>}<small>{l.para}, com {nomes
+                    ? nomes.map((x, k) => <>{k === 0 ? "" : k === nomes.length - 1 ? " e " : ", "}{x.href ? <a href={x.href}>{x.nome}</a> : x.nome}</>)
+                    : `outras ${l.outros.length} pessoas`}</small></div><b>{moedaCurta(l.valor)}<small>{l.outros.length + 1} apoiaram</small></b></li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+      </div>
+    )}
+    {a.fora > 0 && <p class="nota">{a.fora === 1 ? "Ficou de fora 1 repasse" : `Ficaram de fora ${a.fora.toLocaleString("pt-BR")} repasses`} com o nome {dela}: a lista do governo não deixa separar quanto {a.fora === 1 ? "dele" : "deles"} foi pago em {ano}.</p>}
+    {incompleto && !poucos && <p class="nota">A lista de {ano} está incompleta: de cada R$ 100 pagos em emendas de comissão naquele ano, {rs(cob!)} têm o nome de quem apoiou.</p>}
+    {poucos && (
+      <div class="cobertura">
+        <h3>De cada R$ 100 pagos em emendas de comissão, quanto tem o nome de quem apoiou</h3>
+        {anosCob.map((x) => <div class="cob"><span>{x}</span><i><b style={`width:${cobertura(x)!.toFixed(1)}%`}></b></i><strong>{rs(cobertura(x)!)}</strong></div>)}
+      </div>
+    )}
+    {depois && <p class="texto">Em {depois.anos.join(" e ")}, {depois.anos.length > 1 ? "anos" : "ano"} que esta página não mostra, foram pagos mais <strong>{valor(depois.total)}</strong> em emendas de comissão que só {ela} apoiou.</p>}
+    {!vazio && <p class="bancada"><strong>E as emendas de bancada?</strong> O governo não publica quem pediu cada uma. Por isso, elas não aparecem na página de nenhum político.</p>}
+  </section>
+)}
+
+<script>
+  import { cortarListas } from "../../lib/listas";
+  document.querySelectorAll<HTMLElement>(".apoiadas").forEach((s) => cortarListas(s));
+</script>
+
+<style is:global>
+  .politico .apoiadas h3 { font-size: 16px; line-height: 1.4; }
+  .politico .apoiadas h3 + .nota { margin-top: 2px; }
+  .politico .apoiadas ol.barras { list-style: none; margin: 0; padding: 0; }
+  .politico .apoiadas .lin { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 92px; line-height: 1.45; }
+  .politico .apoiadas .lin.sem-barra { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+  .politico .apoiadas .lin > div { min-width: 0; overflow-wrap: anywhere; }
+  .politico .apoiadas .lin b { white-space: nowrap; }
+  .politico .apoiadas small { display: block; margin-top: 1px; font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--texto-3); }
+  .politico .apoiadas .bancada { margin: 0; padding: 20px 24px; font-size: 16px; line-height: 1.55; color: var(--texto-2); background: var(--papel-escuro); }
+  .politico .apoiadas .bancada strong { color: var(--tinta); }
+  .politico .cobertura { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+  .politico .cob { display: grid; grid-template-columns: 52px minmax(0, 1fr) 100px; gap: 10px; align-items: center; font-size: 15px; }
+  .politico .cob i { height: 18px; background: var(--papel-escuro); }
+  .politico .cob i b { display: block; height: 100%; background: var(--verde); }
+  .politico .cob strong { text-align: right; white-space: nowrap; }
+  /* Os botões da lista longa (lib/listas.ts) */
+  .politico .lista-oculta { display: none !important; }
+  .politico .lista-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .politico .lista-conta { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--texto-3); }
+  .politico .ver-todas { min-height: 48px; padding: 0 22px; border: 1.5px solid var(--verde); background: none; font: 600 15px/1.2 var(--sans); color: var(--verde); cursor: pointer; }
+  .politico .ver-todas[hidden] { display: none; }
+  .politico .ver-todas:hover { background: var(--papel-escuro); }
+  .politico .lista-busca { display: flex; flex-direction: column; gap: 6px; max-width: 420px; font-size: 15px; font-weight: 600; }
+  .politico .lista-busca input { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--tinta); border-radius: 0; background: var(--papel); font: 400 16px/1.2 var(--sans); color: var(--tinta); }
+  @media (max-width: 640px) {
+    .politico .apoiadas .lin { grid-template-columns: minmax(0, 1fr) auto; font-size: 15px; }
+    .politico .apoiadas .bancada { padding: 16px; }
+    .politico .apoiadas .ver-todas { width: 100%; }
+  }
+</style>

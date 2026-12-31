@@ -44,11 +44,11 @@ class TesteMinasGerais(unittest.TestCase):
 
     def test_classificacao(self):
         linhas = [
-            mg.linha("1", ["02", "1", "3.3.90.39.99 - X", CNPJ_CEMIG, "CEMIG DISTRIBUICAO S.A.", 1000.0, 1000.0]),
-            mg.linha("2", ["02", "2", "3.3.90.36.00 - X", "***.456.789-**", "FULANO DE TAL", 200.0, 200.0]),
-            mg.linha("3", ["02", "3", "3.1.90.11.01 - X", CNPJ_PREFEITURA, "PREFEITURA MUNICIPAL", 5000.0, 5000.0]),
-            mg.linha("4", ["02", "4", "3.1.91.13.99 - X", CNPJ_PREFEITURA, "INSTITUTO DE PREVIDENCIA", 300.0, 300.0]),
-            mg.linha("5", ["02", "5", "3.3.90.39.99 - X", "-1", "FOLHA DE PAGAMENTO DIVERSOS", 40.0, 40.0]),
+            mg.linha("1", ["02", "1", "3.3.90.39.99 - X", CNPJ_CEMIG, "CEMIG DISTRIBUICAO S.A.", 1000.0, 1000.0, None]),
+            mg.linha("2", ["02", "2", "3.3.90.36.00 - X", "***.456.789-**", "FULANO DE TAL", 200.0, 200.0, None]),
+            mg.linha("3", ["02", "3", "3.1.90.11.01 - X", CNPJ_PREFEITURA, "PREFEITURA MUNICIPAL", 5000.0, 5000.0, None]),
+            mg.linha("4", ["02", "4", "3.1.91.13.99 - X", CNPJ_PREFEITURA, "INSTITUTO DE PREVIDENCIA", 300.0, 300.0, None]),
+            mg.linha("5", ["02", "5", "3.3.90.39.99 - X", "-1", "FOLHA DE PAGAMENTO DIVERSOS", 40.0, 40.0, None]),
         ]
         resumo, _ = pq.resumir(linhas)
         t = resumo["tipos"]

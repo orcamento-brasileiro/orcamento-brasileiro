@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import urllib.request
@@ -43,7 +44,7 @@ SAIDA = DADOS / "federal" / "saiu-voltou.json"
 REFERENCIA = RAIZ / "pipeline" / "referencia" / "saiu-voltou.json"
 REF_PIB = RAIZ / "pipeline" / "referencia" / "pib-municipios.json"
 URL_PIB = "https://apisidra.ibge.gov.br/values/t/5938/n6/all/v/37/p/last"   # PIB a preços correntes, mil reais
-ANO = 2025
+ANO = 2025   # o padrão; na publicação vale o ano do dinheiro federal que ela gerou (ano_federal)
 DF = "5300108"
 RIO = "3304557"
 FCDF = "Fundo Constitucional do DF"
@@ -158,10 +159,21 @@ def resumo(doc: dict) -> None:
         print(f"  {nome}: voltaram R$ {100 * v / r[i['saiu']]:.0f} (recolhido) a R$ {100 * v / r[i['estimado']]:.0f} (estimado) de cada 100")
 
 
+def ano_federal() -> int:
+    """O ano do dinheiro federal por cidade que a publicação gerou (o mapa/federal-AAAA.json mais recente). O dados.sh
+    só passa para um ano novo quando as somas do Bolsa Família e do BPC dele estão prontas, e os outros arquivos do ano
+    (gasto direto, imposto recolhido, INSS) seguem o mesmo ano; se um deles ainda não existir, vale a cópia de referência."""
+    anos = sorted(int(m.group(1)) for f in (DADOS / "mapa").glob("federal-*.json")
+                  if (m := re.fullmatch(r"federal-(\d{4})\.json", f.name)))
+    return anos[-1] if anos else ANO
+
+
 def main() -> None:
+    global ANO
     p = argparse.ArgumentParser(prog="saiu-voltou", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sem-baixar", action="store_true", help="usa o PIB guardado em pipeline/referencia")
     args = p.parse_args()
+    ANO = ano_federal()
     try:
         pib = json.loads(REF_PIB.read_text()) if args.sem_baixar else baixar_pib()
     except Exception as e:  # o IBGE fora do ar não impede a conta: o PIB muda uma vez por ano

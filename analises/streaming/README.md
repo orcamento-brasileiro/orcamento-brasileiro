@@ -90,6 +90,6 @@ exige o mesmo resultado.
 
 1. O Congresso mantém ou derruba os vetos (VET 66/2026)? O do abatimento com formação mudaria a primeira linha da tabela só no
    destino de uma parte pequena dos R$ 60: de 1% a 3% do total abatido.
-2. Que método a Ancine define para a cota?
+2. Que método a Ancine define para a cota? A lei manda fazer consulta pública antes (art. 10, § 5º), aberta a qualquer interessado (Lei 13.848/2019, art. 9º, § 1º).
 3. A Receita e a Ancine publicam quanto cada tipo de serviço pagou e abateu?
 4. O projeto de orçamento de 2028 traz a previsão de arrecadação?

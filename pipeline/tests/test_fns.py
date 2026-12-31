@@ -1,5 +1,8 @@
+import pytest
+
 from orcamento_pipeline import analise_emendas_saude as a
 from orcamento_pipeline import fns
+from orcamento_pipeline.autores_emendas import CODIGO_DE
 
 
 def test_chave_casa_o_apelido_do_fns_com_o_autor_do_portal():
@@ -29,18 +32,18 @@ def partes(*pesos):
 
 def test_divisor_rateia_pelo_peso_e_as_fracoes_somam_um():
     d = partes(300.0, 100.0)
-    p = d.partes(2024, "Individual", "FULANO DE TAL")
+    p = d.partes(2024, "Individual", "FULANO DE TAL", "202412340001")
     assert [round(x.fracao, 2) for x in p] == [0.75, 0.25]
     assert abs(sum(x.fracao for x in p) - 1) < 1e-9
 
 
 def test_divisor_nao_inventa_destino():
     d = partes(1.0)
-    assert d.partes(2024, "Individual", "OUTRO NOME") is None     # parlamentar sem planilha: fica como está
-    assert d.partes(2023, "Individual", "FULANO DE TAL") is None  # outro ano
-    assert d.partes(2024, "Bancada", "BANCADA DE RONDONIA") is None
+    assert d.partes(2024, "Individual", "OUTRO NOME", "202412340001") is None     # parlamentar sem planilha: fica como está
+    assert d.partes(2023, "Individual", "FULANO DE TAL", "202312340001") is None  # outro ano
+    assert d.partes(2024, "Bancada", "BANCADA DE RONDONIA", "202471230001") is None
     # a comissão vale pelo ano inteiro: o apelido do FNS não é o autor do Portal
-    assert d.partes(2024, "Comissão", "COM. DA SAUDE") is not None
+    assert d.partes(2024, "Comissão", "COM. DA SAUDE", "202460060001") is not None
 
 
 def test_objeto_em_quatro_grupos():
@@ -96,8 +99,51 @@ def test_referencia_dos_destinos_volta_igual(tmp_path, monkeypatch):
     fns.gravar_referencia(pesos, 0.0, 400.0)
     volta, _, total = fns._pesos_da_referencia()
     assert volta == pesos and total == 400
-    p = fns.Divisor(volta, 0.0, total).partes(2024, "Bancada", "BANCADA DE RONDONIA")
+    p = fns.Divisor(volta, 0.0, total).partes(2024, "Bancada", "BANCADA DE RONDONIA", "202471230001")
     assert [round(x.fracao, 2) for x in p] == [0.75, 0.25] and p[1].natureza.endswith("Estadual")
+
+
+GO = ("5208707", "GO", "GOIANIA", "FUNDO MUNICIPAL DE SAUDE", "1", "Fundo Público da Administração Municipal")
+MS = ("5002704", "MS", "CAMPO GRANDE", "FUNDO MUNICIPAL DE SAUDE", "2", "Fundo Público da Administração Municipal")
+
+
+def test_homonimos_no_fns_pelo_apelido_e_pelo_partido():
+    assert fns.autor_no_fns("PEDRO CHAVES", "PMDB") == "3672"             # o deputado de Goiás
+    assert fns.autor_no_fns("PEDRO CHAVES", "PSC") == "3843"              # o senador de Mato Grosso do Sul, em 2017
+    assert fns.autor_no_fns("PEDRO CHAVES SENADOR ", "PSC") == "3843"     # o mesmo senador, em 2018 e 2019
+    assert fns.autor_no_fns("ATILA LIRA", "PP") == "atila lira"           # quem não tem homônimo continua pelo nome
+    with pytest.raises(SystemExit, match="HOMONIMOS"):                    # partido novo: para, em vez de errar calado
+        fns.autor_no_fns("PEDRO CHAVES", "PL")
+
+
+def test_homonimos_no_portal_pelo_numero_da_emenda():
+    assert fns.autor_no_portal("PEDRO CHAVES", "201836720001") == "3672"
+    assert fns.autor_no_portal("PEDRO CHAVES", "201838430001") == "3843"
+    assert fns.autor_no_portal("PEDRO CHAVES DOS SANTOS FILHO", "201838430001") == "3843"   # o outro nome do senador
+    assert fns.autor_no_portal("JOSE SILVA", "201812340001") == "jose silva"
+    assert fns.autor_no_portal("PEDRO CHAVES", "Sem informação") == "pedro chaves"          # sem número, ninguém adivinha
+
+
+def test_divisor_separa_homonimos():
+    d = fns.Divisor({(2018, "Individual", "3672"): {GO: 100.0}, (2018, "Individual", "3843"): {MS: 300.0}}, 0.0, 400.0)
+    ufs = lambda autor, emenda: [p.uf for p in d.partes(2018, "Individual", autor, emenda) or []]
+    assert ufs("PEDRO CHAVES", "201836720001") == ["GO"]
+    assert ufs("PEDRO CHAVES", "201838430001") == ufs("PEDRO CHAVES DOS SANTOS FILHO", "201838430001") == ["MS"]
+    assert ufs("PEDRO CHAVES", "Sem informação") == []       # fica no Banco do Brasil
+    # o código só vale para a emenda individual: a de bancada tem outra numeração
+    assert d.partes(2018, "Bancada", "BANCADA DE GOIAS", "201836720001") is None
+
+
+def test_os_codigos_dos_homonimos_sao_os_do_resto_do_site():
+    assert set(fns.HOMONIMOS.values()) == {codigo for _, codigo in CODIGO_DE}
+
+
+def test_na_referencia_cada_pedro_chaves_tem_as_suas_cidades():
+    pesos, _, _ = fns._pesos_da_referencia()
+    ufs = lambda codigo: {ano: {d[1] for d in ds} for (ano, _, autor), ds in pesos.items() if autor == codigo}
+    assert ufs("3672") == {a: {"GO"} for a in (2016, 2017, 2018, 2019)}
+    assert ufs("3843") == {2017: {"MS"}, 2018: {"MS", "SP"}, 2019: {"MS", "SP"}}
+    assert not any(autor.startswith("pedro chaves") for _, _, autor in pesos)
 
 
 def test_com_controle_tira_o_ponto_de_partida():

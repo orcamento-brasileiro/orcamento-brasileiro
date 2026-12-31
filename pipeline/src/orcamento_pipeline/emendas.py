@@ -98,7 +98,7 @@ def main() -> None:
             te = r["Tipo de Emenda"]
             tipo = ("Comissão" if "Comiss" in te else "Bancada" if "Bancada" in te else "Relator" if "Relator" in te
                     else "Individual" if "Individual" in te else "outro")
-            partes = divisor.partes(int(ano), tipo, r["Nome do Autor da Emenda"])
+            partes = divisor.partes(int(ano), tipo, r["Nome do Autor da Emenda"], r["Código da Emenda"])
             if partes:
                 destinos = [(p.ibge, grupo(p.natureza), v * p.fracao) for p in partes]
         for ibge_destino, g, valor in destinos:

@@ -13,6 +13,7 @@ import Base from "../../layouts/Base.astro";
 import { moedaCurta } from "../../lib/formato";
 import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
 import { docFornecedores } from "../../lib/emendas-fornecedores";
+import { SAUDE_ATE_2024 } from "../../lib/emendas-destino";
 import "../../styles/onde.css";
 import "../../styles/degraus.css";
 
@@ -155,7 +156,7 @@ const MAIS = [["/emendas/mapa/", "Mapa das emendas"], ["/emendas/", "O que são 
 
     <p class="nota" data-nota>
       Os valores são o que foi de fato pago, pelo lugar de quem recebeu; emendas indicadas antes podem ser pagas anos depois,
-      e uma entidade pode usar o dinheiro em outro lugar. O plano de uma emenda Pix é o que a prefeitura ou o estado
+      e uma entidade pode usar o dinheiro em outro lugar. {SAUDE_ATE_2024} O plano de uma emenda Pix é o que a prefeitura ou o estado
       declarou ao receber, não a prestação de contas do que foi feito. Os nomes de quem recebeu são os publicados; o CPF de
       pessoas físicas não aparece. Fonte: {r?.fonte}. <a href="/dados">Baixe todos os dados</a>.
     </p>

@@ -85,7 +85,7 @@
   .os-anos { gap: 3px; height: 180px; }
   .os-anos b { font-size: 14px; visibility: hidden; }
   .os-anos .forte b { visibility: visible; }
-  .os-anos .corrente b { visibility: hidden; }
+  .os-anos .corrente b, .os-anos .perto b { visibility: hidden; }
   .os-anos em { display: none; }
   /* a comparação: a pergunta em cima, os dois valores embaixo */
   .os-lado, .os-lado thead, .os-lado tbody { display: block; }

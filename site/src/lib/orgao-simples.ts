@@ -71,6 +71,9 @@ export function contasDe(doc: DocAno, cod: string): Contas {
   return c;
 }
 
+/** Tribunais só aparecem com dinheiro que outro órgão repassou, sem limite aprovado: não têm o que explicar. */
+export const temOrcamento = (c: Contas) => c.pago >= 1e6 && c.atualizado > 0;
+
 const soma = (ls: Linha[], cabe: (l: Linha) => boolean = () => true) => ls.reduce((s, l) => (cabe(l) ? s + l.pago : s), 0);
 
 export interface Fatia { nome: string; sub: string; para: string; v: number; cor: string; resto?: boolean }
@@ -273,7 +276,9 @@ function historiaHtml(ctx: Contexto, c: Contas, p: Perfil): string {
   const menor = fechados.reduce((a, b) => (b.real < a.real ? b : a)), pico = fechados.reduce((a, b) => (b.real > a.real ? b : a));
   const muda = este.real / primeiro.real - 1;
   const frase = p.mudou || este === primeiro ? "" : Math.abs(muda) < 0.03 ? "<strong>Quase o mesmo.</strong> " : muda > 0 ? "<strong>Mais.</strong> " : "<strong>Menos.</strong> ";
-  const base = `${frase}Já descontada a inflação, pagou ${conta(este.real)} em ${este.ano}${este === primeiro ? "" : `, contra ${conta(primeiro.real)} em ${primeiro.ano}`}.`;
+  // O valor de cima é o do próprio ano: quando a inflação está em reais de outro, a frase diz de qual.
+  const semInflacao = ctx.baseIpca && ctx.baseIpca !== este.ano ? `Em reais de ${ctx.baseIpca}, já descontada a inflação` : "Já descontada a inflação";
+  const base = `${frase}${semInflacao}, pagou ${conta(este.real)} em ${este.ano}${este === primeiro ? "" : `, contra ${conta(primeiro.real)} em ${primeiro.ano}`}.`;
   // Dos dois extremos, o que mais se afasta dos anos que a frase já diz.
   const longe = (x: PontoAno) => Math.min(...[este, primeiro].map((y) => Math.abs(Math.log(x.real / y.real))));
   const extremo = longe(menor) > longe(pico) ? menor : pico, diz = longe(extremo) >= 0.08;
@@ -281,11 +286,14 @@ function historiaHtml(ctx: Contexto, c: Contas, p: Perfil): string {
   const [un, div] = maior >= 1e12 ? ["trilhões", 1e12] : maior >= 1e9 ? ["bilhões", 1e9] : ["milhões", 1e6];
   const numero = (v: number) => (v < 0.0005 * maior ? "–" : (maior / div < 20 ? nf1 : nf0).format(v / div));
   const forte = new Set([primeiro.ano, este.ano, diz ? extremo.ano : 0]);
+  // No celular, dois números de três algarismos em anos seguidos encostam: fica o do ano escolhido (a frase diz o outro).
+  const rotulo = new Map(anos.map((x) => [x.ano, numero(x.real)])), perto = new Set<number>();
+  for (const a of forte) if (forte.has(a + 1) && rotulo.get(a)!.length + rotulo.get(a + 1)!.length > 5) perto.add(a + 1 === este.ano ? a : a + 1);
   const corrente = anos.find((x) => x.ano === ctx.anoCorrente && x.real > 0);
   return cartao("historia", "Gasta mais ou menos que antes?", `
     ${resposta(base + quando)}
     <div class="os-anos" role="img" aria-label="Valor pago por ano, em ${un} de reais${ctx.baseIpca ? ` de ${ctx.baseIpca}` : ""}: ${anos.map((x) => `${x.ano}, ${numero(x.real)}`).join("; ")}">
-      ${anos.map((x) => `<div class="${[forte.has(x.ano) ? "forte" : "", x.ano === este.ano ? "este" : "", x.ano === ctx.anoCorrente ? "corrente" : ""].filter(Boolean).join(" ")}"><b>${numero(x.real)}</b><i style="--h:${Math.max(0, x.real / maior).toFixed(3)}"></i><span><em>20</em>${String(x.ano).slice(2)}</span></div>`).join("")}
+      ${anos.map((x) => `<div class="${[forte.has(x.ano) ? "forte" : "", perto.has(x.ano) ? "perto" : "", x.ano === este.ano ? "este" : "", x.ano === ctx.anoCorrente ? "corrente" : ""].filter(Boolean).join(" ")}"><b>${numero(x.real)}</b><i style="--h:${Math.max(0, x.real / maior).toFixed(3)}"></i><span><em>20</em>${String(x.ano).slice(2)}</span></div>`).join("")}
     </div>
     ${nota(`Em ${un} de reais${ctx.baseIpca ? ` de ${ctx.baseIpca}` : ""}.${corrente ? ` A barra listrada é ${ctx.anoCorrente} até agora: ${conta(corrente.real)}, com o ano ainda aberto.` : ""}${p.mudou || p.explica ? ` ${esc((p.mudou ?? p.explica)!)}` : ""}`)}`);
 }

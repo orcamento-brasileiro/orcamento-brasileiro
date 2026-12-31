@@ -8,7 +8,7 @@
 import Base from "../../layouts/Base.astro";
 import SupersalariosOrgao from "../../components/gasto/SupersalariosOrgao.astro";
 import { moedaExtenso } from "../../lib/formato";
-import { aberturaHtml, colar, contasDe, corpoHtml, nomeCurto, nomeDe, perfilDe, type Contexto } from "../../lib/orgao-simples";
+import { aberturaHtml, colar, contasDe, corpoHtml, nomeCurto, nomeDe, perfilDe, temOrcamento, type Contexto } from "../../lib/orgao-simples";
 import { anoBase, anoCorrente, docBase, docs, fatorIpca, linkExplorer, orgaosComPerfil, resumo } from "../../lib/perfis";
 import { docFederal, federalDoOrgao, legislativoDoOrgao, MOSTRA_NOME, periodoFederal, tetoAtual } from "../../lib/supersalarios";
 import "../../styles/cidade-simples.css";
@@ -25,15 +25,15 @@ const perfil = perfilDe(cod);
 
 const serie = docs.map((d) => ({ ano: d.ano, real: Math.round(contasDe(d, cod).pago * fatorIpca(d.ano)) }));
 const ctx: Contexto | null = docBase ? { cod, nome: oficial, doc: docBase, serie, baseIpca: resumo?.ipca?.base ?? null, anoCorrente } : null;
-const pago = ctx ? contasDe(ctx.doc, cod).pago : 0;
-// Tribunais e órgãos que só aparecem com um resto de despesa não têm o que explicar.
-const temValores = pago >= 1e6;
+const contas = ctx && contasDe(ctx.doc, cod);
+const pago = contas?.pago ?? 0;
+const temValores = contas !== null && temOrcamento(contas);
 
 // Os três últimos anos fechados em que o órgão existia.
 const anos = serie.filter((s) => anoBase !== null && s.ano <= anoBase && s.ano > anoBase - 3 && s.real >= 1e6).map((s) => s.ano).reverse();
 const doc0 = docBase;
 const outros = doc0
-  ? orgaosComPerfil().filter((o) => o.cod !== cod && contasDe(doc0, o.cod).pago >= 1e6).map((o) => ({ cod: o.cod, nome: o.nome, curto: nomeCurto(o.cod, o.nome) }))
+  ? orgaosComPerfil().filter((o) => o.cod !== cod && temOrcamento(contasDe(doc0, o.cod))).map((o) => ({ cod: o.cod, nome: o.nome, curto: nomeCurto(o.cod, o.nome) }))
     .sort((a, b) => a.curto.localeCompare(b.curto, "pt-BR"))
   : [];
 

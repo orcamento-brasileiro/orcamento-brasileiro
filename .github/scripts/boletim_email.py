@@ -424,3 +424,32 @@ def _puro(s: dict) -> str:
     if s.get("link"):
         linhas.append(f"{s['link'][1]}: {s['link'][0]}")
     return "\n".join(linhas)
+
+
+def lembrete(titulos: list[str], link: str, marca: str, prazo: int) -> tuple[str, str, str]:
+    """(assunto, HTML, texto puro) do único lembrete a quem não confirmou. O desenho é o do e-mail de confirmação
+    (site/servidor/seguir.ts), com o mesmo link."""
+    lugares = juntar(titulos)
+    ass = f"Ainda falta confirmar: seguir {lugares}"
+    pedido = "Há alguns dias, alguém (esperamos que você) pediu para receber por este e-mail as novidades das contas de"
+    depois = "Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo"
+    unico = f"Este é o único lembrete. Não foi você? É só ignorar: sem a confirmação, apagamos o endereço {prazo} dias depois do pedido."
+    texto = "\n".join([
+        f"Ainda falta um clique para seguir {lugares}.", "",
+        f"{pedido} {lugares}. O pedido ainda não foi confirmado. Para confirmar, abra:", link, "",
+        f"{depois}.", "", unico, "", "Orçamento Brasileiro · orcamento.com.br", ""])
+    doc = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>{e(ass)}</title></head>
+<body style="margin:0;padding:0;background:#e9e4d8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9e4d8;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f7f4ec;border-top:4px solid {VERDE};">
+<tr><td style="padding:32px 32px 28px;font-family:{SANS};color:{TINTA};">
+<p style="margin:0 0 20px;font-family:{SERIF};font-size:19px;font-weight:700;white-space:nowrap;"><img src="{marca}" width="35" height="24" alt="" style="vertical-align:-4px;margin-right:10px;border:0;">Orçamento Brasileiro</p>
+<h1 style="margin:0 0 20px;font-family:{SERIF};font-size:28px;line-height:1.2;">Ainda falta um clique para seguir {e(lugares)}</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:{TEXTO};">{pedido} <strong style="color:{TINTA};">{e(lugares)}</strong>. O pedido ainda não foi confirmado.</p>
+<p style="margin:0 0 24px;"><a href="{e(link)}" style="display:inline-block;padding:15px 26px;background:{VERDE};color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;">Confirmar e seguir</a></p>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:{TEXTO};">{depois}: contas, obras, contratos e emendas.</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid {LINHA};font-size:13px;line-height:1.5;color:{CINZA};">{unico}</p>
+</td></tr></table>
+<p style="margin:16px 0 0;font-family:{SANS};font-size:12px;color:{CINZA};">Orçamento Brasileiro · dados abertos das contas públicas · orcamento.com.br</p>
+</td></tr></table></body></html>"""
+    return ass, doc, texto

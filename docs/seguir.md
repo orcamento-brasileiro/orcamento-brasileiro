@@ -16,10 +16,13 @@ Mock aprovado em 26/11/2026: [Seguir cidade — mock](https://claude.ai/artifact
 | Coleta das novidades | `pipeline/src/orcamento_pipeline/novidades_lugares.py` (`uv run novidades-lugares`) | Antes do envio, só para os lugares seguidos: licitações abertas e contratos novos (PNCP) e emendas pagas no último mês fechado (CGU). |
 | Envio mensal | `.github/scripts/boletim.py`, `.github/workflows/boletim.yml` | Dia 27 de cada mês. Só manda para quem tem novidade. |
 | O texto do e-mail | `.github/scripts/boletim_email.py` | Escolhe o que é novo para cada pessoa e escreve o assunto, a prévia, o HTML e o texto puro. |
+| Lembrete | `boletim.py --lembretes`, mesmo workflow | Todo dia. Um lembrete só, 3 dias depois do pedido, para quem não confirmou. |
 
 Os alvos se escrevem `mun-<IBGE de 7 dígitos>` e `uf-<UF>`. O Distrito Federal é sempre `uf-DF`.
 
-O banco tem duas tabelas, `pessoas` e `seguindo`, criadas pela própria função na primeira inscrição (`site/servidor/seguir.ts`). Pedidos sem confirmação são apagados depois de 7 dias, no envio mensal.
+O banco tem duas tabelas, `pessoas` e `seguindo`, criadas pela própria função na primeira inscrição (`site/servidor/seguir.ts`). Pedidos sem confirmação são apagados depois de 30 dias, a cada envio de verdade (lembretes ou boletim).
+
+Quem não confirma recebe um único lembrete no 3º dia (todo dia às 12h UTC, pelo workflow Boletim). A data fica em `pessoas.lembrado_em`, coluna criada pelo próprio script. Pedido com mais de 7 dias não recebe lembrete: até dezembro de 2026, o e-mail de confirmação prometia apagar o endereço em 7 dias. Quem não recebeu nem a confirmação (`pedido_em` vazio, o servidor recusou) também não.
 
 ## O que entra no e-mail
 

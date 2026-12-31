@@ -1,7 +1,8 @@
 ---
 /**
  * Emendas × repasses que o governo escolhe: qual chega mais às cidades pobres. Os números vêm de
- * lib/analise-emendas-repasses.ts (analises/emendas-repasses/resultados.json).
+ * lib/analise-emendas-repasses.ts (analises/emendas-repasses/resultados.json, gravado por `uv run
+ * analise-emendas-repasses`). Método, limites e como refazer: analises/emendas-repasses/README.md.
  * O texto separa o que a lei diz, o que os órgãos dizem e o que os dados mostram. Não diz por que o dinheiro foi para
  * onde foi, nem se foi bem usado, e não compara governos: o período pega dois.
  */
@@ -120,7 +121,7 @@ const grupos = ["as mais pobres", "2º grupo", "3º grupo", "4º grupo", "as mai
             prefeituras não é nem uma coisa nem outra: segue regra.
           </p>
           <figure>
-            <figcaption>De cada R$&nbsp;100 que as prefeituras receberam em 2025</figcaption>
+            <figcaption>De cada R$&nbsp;100 que as prefeituras receberam do governo federal em 2025</figcaption>
             <div class="partes" role="img" aria-label={d.peso.map((x) => `${x.nome}: R$ ${x.v}`).join("; ")}>
               {d.peso.map((x) => (
                 <>
@@ -280,9 +281,8 @@ const grupos = ["as mais pobres", "2º grupo", "3º grupo", "4º grupo", "as mai
           <ul>
             <li><a href={PAINEL}>TCU</a>: cada repasse federal, por cidade, ação do orçamento e tipo de emenda.</li>
             <li>IBGE, Censo 2022: renda por pessoa e moradores de cada cidade.</li>
-            <li>Transferegov: os convênios em que aparece um parlamentar saíram da conta.</li>
-            <li>SIOP: o que o orçamento marca como gasto obrigatório.</li>
-            <li>Tesouro Nacional: FPM de 2025.</li>
+            <li>Transferegov: tiramos da conta os convênios em que aparece um parlamentar.</li>
+            <li>Portal da Transparência: FPM de 2025.</li>
             <li>Valores da época, sem corrigir a inflação. Brasília e Fernando de Noronha ficam fora.</li>
           </ul>
         </div>

@@ -75,7 +75,7 @@
    7.59
   ],
   "por_morador": [
-   1179.74,
+   1179.75,
    469.85,
    279.66,
    225.38,
@@ -100,6 +100,23 @@
   ],
   "escolha_se_contar": 14.49
  },
+ "fundeb": {
+  "total_bi": 191.15,
+  "fatia": [
+   72.86,
+   19.5,
+   4.6,
+   1.89,
+   1.15
+  ],
+  "por_morador": [
+   710.33,
+   188.43,
+   44.75,
+   18.31,
+   11.15
+  ]
+ },
  "fpm_2025": {
   "total_bi": 171.29,
   "fatia": [
@@ -115,16 +132,6 @@
    945.72,
    712.65,
    268.17
-  ]
- },
- "fundeb": {
-  "total_bi": 191.15,
-  "fatia": [
-   72.86,
-   19.5,
-   4.6,
-   1.89,
-   1.15
   ]
  },
  "tipos": {
@@ -183,7 +190,7 @@
    "total_bi": 21.79,
    "fatia": [
     45.02,
-    25.15,
+    25.16,
     15.65,
     10.94,
     3.23
@@ -266,21 +273,21 @@
   "emendas": {
    "valor": 113,
    "faixa95": [
-    109.0,
-    118.0
+    109,
+    117
    ]
   },
   "escolha": {
    "valor": 116,
    "faixa95": [
-    110.0,
-    123.0
+    109,
+    123
    ]
   }
  },
  "degraus": {
   "emendas": [
-   43.05,
+   43.0,
    30.0,
    20.6
   ],
@@ -339,23 +346,11 @@
   }
  },
  "testes": {
-  "base: renda média do Censo": {
+  "renda média (a conta da página)": {
    "emendas": 43.0,
    "escolha": 42.7,
    "emendas_parecidas": 113,
    "escolha_parecidas": 116
-  },
-  "só convênios": {
-   "emendas": 43.0,
-   "escolha": 47.9,
-   "emendas_parecidas": 113,
-   "escolha_parecidas": 99
-  },
-  "escolha + reforço da saúde por portaria": {
-   "emendas": 43.0,
-   "escolha": 42.9,
-   "emendas_parecidas": 113,
-   "escolha_parecidas": 118
   },
   "renda mediana": {
    "emendas": 42.2,
@@ -363,19 +358,19 @@
    "emendas_parecidas": 109,
    "escolha_parecidas": 109
   },
-  "% de moradores com até ½ salário mínimo (Censo)": {
+  "moradores com até meio salário mínimo": {
    "emendas": 42.4,
    "escolha": 42.3,
    "emendas_parecidas": 108,
    "escolha_parecidas": 108
   },
-  "% no CadÚnico com até ½ salário mínimo": {
+  "moradores no Cadastro Único com até meio salário mínimo": {
    "emendas": 43.0,
    "escolha": 42.3,
    "emendas_parecidas": 107,
    "escolha_parecidas": 107
   },
-  "renda declarada no IR por morador": {
+  "renda declarada no imposto de renda, por morador": {
    "emendas": 43.1,
    "escolha": 43.5,
    "emendas_parecidas": 116,
@@ -387,7 +382,7 @@
    "emendas_parecidas": 115,
    "escolha_parecidas": 119
   },
-  "nosso índice (IBDM)": {
+  "nosso índice das cidades": {
    "emendas": 43.0,
    "escolha": 41.8,
    "emendas_parecidas": 114,
@@ -399,89 +394,47 @@
    "emendas_parecidas": 107,
    "escolha_parecidas": 111
   },
-  "sem cidades com mais de 500 mil": {
+  "sem as cidades com mais de 500 mil moradores": {
    "emendas": 35.6,
    "escolha": 36.8,
    "emendas_parecidas": 108,
    "escolha_parecidas": 111
   },
-  "sem o Rio Grande do Sul (enchente de 2024)": {
+  "sem o Rio Grande do Sul": {
    "emendas": 43.8,
    "escolha": 44.0,
    "emendas_parecidas": 114,
    "escolha_parecidas": 115
   },
-  "somando entidades e consórcios da cidade": {
+  "com o reforço da saúde na escolha do governo": {
+   "emendas": 43.0,
+   "escolha": 42.9,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 118
+  },
+  "convênio com parlamentar no Transferegov como emenda": {
+   "emendas": 43.1,
+   "escolha": 42.7,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 116
+  },
+  "só convênios": {
+   "emendas": 43.0,
+   "escolha": 47.9,
+   "emendas_parecidas": 113,
+   "escolha_parecidas": 99
+  },
+  "com o dinheiro que vai para entidades": {
    "emendas": 41.3,
    "escolha": 23.3,
    "emendas_parecidas": 111,
    "escolha_parecidas": 106
   },
-  "contando convênio com parlamentar no cadastro como emenda": {
-   "emendas": 43.1,
-   "escolha": 42.7,
-   "emendas_parecidas": 113,
-   "escolha_parecidas": 116
-  },
-  "emenda só de investimento (obra e equipamento)": {
-   "emendas": 42.2,
-   "escolha": 42.7,
-   "emendas_parecidas": 108,
-   "escolha_parecidas": 116
-  },
-  "sem saúde dos dois lados": {
-   "emendas": 43.8,
-   "escolha": 46.4,
-   "emendas_parecidas": 108,
-   "escolha_parecidas": 111
-  },
-  "só investimento e sem saúde": {
-   "emendas": 43.5,
-   "escolha": 46.4,
-   "emendas_parecidas": 108,
-   "escolha_parecidas": 111
-  },
-  "só investimento em saúde": {
-   "emendas": 31.8,
-   "escolha": 33.5,
-   "emendas_parecidas": 107,
-   "escolha_parecidas": 129
-  },
-  "emendas x escolha + reforço + MAC": {
+  "com o teto de hospitais do SUS na escolha do governo": {
    "emendas": 43.0,
-   "escolha": 15.2,
+   "escolha": 14.5,
    "emendas_parecidas": 113,
-   "escolha_parecidas": 82
-  },
-  "  2022": {
-   "emendas": 42.2,
-   "escolha": 33.5,
-   "emendas_parecidas": 116,
-   "escolha_parecidas": 105
-  },
-  "  2023": {
-   "emendas": 42.0,
-   "escolha": 40.3,
-   "emendas_parecidas": 112,
-   "escolha_parecidas": 109
-  },
-  "  2024": {
-   "emendas": 43.1,
-   "escolha": 43.7,
-   "emendas_parecidas": 115,
-   "escolha_parecidas": 96
-  },
-  "  2025": {
-   "emendas": 42.7,
-   "escolha": 39.4,
-   "emendas_parecidas": 113,
-   "escolha_parecidas": 115
-  },
-  "  2026": {
-   "emendas": 44.8,
-   "escolha": 48.3,
-   "emendas_parecidas": 111,
-   "escolha_parecidas": 134
+   "escolha_parecidas": 81
   }
  }
 }

@@ -40,7 +40,7 @@ export const ANALISES: Analise[] = [
     resumo: RESUMO_REPASSES,
     data: "2026-12-31",
     temas: ["Emendas", "Cidades", "Desigualdade"],
-    fontes: "TCU (painel de transferências e emendas), IBGE (Censo 2022), Transferegov, SIOP, Tesouro Nacional",
+    fontes: "TCU (painel de transferências e emendas), IBGE (Censo 2022), Transferegov, Portal da Transparência",
     github: `${REPO}/emendas-repasses`,
   },
   {

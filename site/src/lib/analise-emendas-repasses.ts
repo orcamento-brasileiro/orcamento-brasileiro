@@ -1,7 +1,8 @@
 /**
  * Emendas × repasses que o governo escolhe: os números da página /analises/emendas-repasses.
  *
- * Vêm de analises/emendas-repasses/resultados.json. A página não refaz conta nenhuma: só troca o formato.
+ * Vêm de analises/emendas-repasses/resultados.json, gravado por `uv run analise-emendas-repasses`
+ * (pipeline/…/analise_emendas_repasses.py). A página não refaz conta nenhuma: só troca o formato.
  */
 import r from "../../../analises/emendas-repasses/resultados.json";
 
@@ -75,5 +76,5 @@ export const REPASSES = {
   pesoTotal: bi(r.peso_2025.total_bi),
   mac: { total: bi(r.mac.total_bi), pobre: pobre(r.mac), rico: rico(r.mac), seContar: Math.round(r.mac.escolha_se_contar) },
   soConvenios: { pobre: Math.round(t["só convênios"].escolha), parecidas: t["só convênios"].escolha_parecidas },
-  entidades: { em: Math.round(t["somando entidades e consórcios da cidade"].emendas), es: Math.round(t["somando entidades e consórcios da cidade"].escolha) },
+  entidades: { em: Math.round(t["com o dinheiro que vai para entidades"].emendas), es: Math.round(t["com o dinheiro que vai para entidades"].escolha) },
 };

@@ -1,7 +1,8 @@
 /**
  * Gera em mcp/dados/ os arquivos que o servidor MCP lê: um por cidade e estado, a lista de lugares e um ranking
  * por indicador. As contas não são refeitas aqui: gerar/lugares.ts chama as mesmas funções de site/src/lib que
- * montam as páginas, então o MCP e o site dão sempre o mesmo número.
+ * montam as páginas, então o MCP e o site dão sempre o mesmo número. As emendas por político (dados/emendas/) vêm depois, de
+ * pipeline/…/mcp_emendas.py: `npm run gerar` roda os dois, e este apaga dados/ inteiro antes de gravar.
  *
  * Uso: node gerar.mjs   (precisa de site/public/data e das dependências do site instaladas)
  */

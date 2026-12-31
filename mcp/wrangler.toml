@@ -9,7 +9,8 @@ preview_urls = false
 pattern = "mcp.orcamentobrasileiro.com.br"
 custom_domain = true
 
-# Um arquivo por lugar, gerado por gerar.mjs. Só o Worker lê: nenhum pedido chega direto aos arquivos.
+# Um arquivo por lugar, gerado por gerar.mjs, e as emendas por político, de mcp_emendas.py (`npm run gerar` faz os dois).
+# São uns 7.600 arquivos; o plano grátis aceita 20 mil. Só o Worker lê: nenhum pedido chega direto aos arquivos.
 [assets]
 directory = "dados"
 binding = "DADOS"

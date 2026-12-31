@@ -4,6 +4,7 @@
  * build pela página de cada cidade (components/gasto/IndiceCidade.astro). Não importa os dados: recebe tudo pronto,
  * para não levar o arquivo das 5.570 cidades ao navegador. O desenho está em styles/indice-ficha.css (classe .ibdm).
  */
+import { deCidade } from "./formato";
 import type { Indicador } from "./indice-cidades";
 
 /** Os indicadores de uma cidade (public/data/indice-cidades/uf/{UF}.json), na ordem de doc.indicadores. */
@@ -57,6 +58,17 @@ export function barraHtml(v: number, ref?: number) {
   return `<span class="tr"><span class="b" style="width:${(v * 100).toFixed(1)}%"></span>${traco}</span>`;
 }
 
+const PAIS: Record<string, string> = { Argentina: "na Argentina", Bolívia: "na Bolívia", Colômbia: "na Colômbia", Guiana: "na Guiana", Paraguai: "no Paraguai", Uruguai: "no Uruguai" };
+/** As cidades de um arranjo na fronteira: "Internacional de Cobija/Bolívia - Brasiléia/Brasil" → "Cobija, na Bolívia, e Brasiléia".
+ *  "" quando o IBGE só diz uma delas; null no arranjo que fica todo no Brasil. */
+export function naFronteira(arranjo: string): string | null {
+  const m = /^Internacional (?:de )?(.+)$/.exec(arranjo);
+  if (!m) return null;
+  const cidades = m[1].replace("Cerqueira-Barracão", "Cerqueira/Brasil - Barracão").split(" - ")
+    .map((x) => { const [nome, pais = "Brasil"] = x.split("/"); return pais === "Brasil" ? nome : `${nome}, ${PAIS[pais] ?? pais}`; });
+  return cidades.length < 2 ? "" : `${cidades.slice(0, -1).join(", ")}${cidades.at(-2)!.includes(",") ? "," : ""} e ${cidades.at(-1)}`;
+}
+
 /** As seis notas, cada uma um <details> com os indicadores dentro. */
 export function dimensoesHtml(o: {
   dimensoes: { id: string; nome: string }[];
@@ -72,11 +84,11 @@ export function dimensoesHtml(o: {
       .filter((x) => x.ind.dimensao === dim.id)
       .map(({ ind, v }) => `<li><span class="no">${esc(ind.nome)}</span><span class="va">${valorIndicador(ind, v)}</span>${v === null ? '<span class="tr vazio"></span>' : barraHtml(notaIndicador(ind, v))}<span class="pm">piso ${valorIndicador(ind, ind.piso, false)} · meta ${valorIndicador(ind, ind.meta, false)}</span></li>`)
       .join("");
-    const faixa = o.det?.e0_faixa;
+    const faixa = o.det?.e0_faixa, fronteira = o.det?.arranjo ? naFronteira(o.det.arranjo) : null;
     const extra = dim.id === "vida_longa" && faixa?.[0] != null && faixa[1] != null
       ? `<p class="nota-fd" data-dado>Esperança de vida, faixa de 90%: ${nf1.format(faixa[0])} a ${nf1.format(faixa[1])} anos.${o.regiao ? " Vem da região imediata (veja abaixo)." : ""}</p>`
       : dim.id === "renda" && o.det?.arranjo
-        ? `<p class="nota-fd" data-dado>Emprego e salários medidos no arranjo populacional de ${esc(o.det.arranjo)}, que trabalha junto todo dia.</p>`
+        ? `<p class="nota-fd" data-dado>Emprego e salários medidos ${fronteira === null ? `no arranjo populacional ${esc(deCidade(o.det.arranjo))}` : `no lado brasileiro de um grupo de cidades na fronteira${fronteira && ` (${esc(fronteira)})`}`}, que trabalha junto todo dia.</p>`
         : "";
     return `<details class="fd"><summary><span class="no">${esc(dim.nome)}</span>${barraHtml(o.dims[i], o.medianas[i])}<strong class="num">${notaParte(o.dims[i])}</strong></summary><ul class="ind">${linhas}</ul>${extra}</details>`;
   }).join("");

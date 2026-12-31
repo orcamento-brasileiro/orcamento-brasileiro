@@ -84,9 +84,9 @@ def coletar(nome: str, ufs: set[str] | None, meses: int, paralelo: int, limite: 
             linhas, resumo = robo.coletar(o, meses)
             falha = None
         except SemConsulta as e:
-            linhas, resumo, falha = [], {}, ("sem-consulta", str(e))
+            linhas, resumo, falha = [], {}, ("sem-consulta", comum.texto_do_erro(e, None, tipo=False))
         except Exception as e:  # noqa: BLE001  (um portal quebrado não para os outros)
-            linhas, resumo, falha = [], {}, ("erro", f"{type(e).__name__}: {e}"[:300])
+            linhas, resumo, falha = [], {}, ("erro", comum.texto_do_erro(e))
         resumo = {**resumo, "colunas": comum.colunas_vistas(), "barreira": comum.juntar_barreiras(
             comum.barreira_declarada(robo, o), comum.barreiras_vistas(), {resumo.get("barreira") or ""} - {""})}
         duracao = time.monotonic() - t0

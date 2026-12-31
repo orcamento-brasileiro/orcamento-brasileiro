@@ -9,6 +9,8 @@
  * por cima da página, e só então o player carrega (youtube-nocookie); os links do Instagram e do YouTube ficam
  * lá dentro. Só com o Reel, a faixa leva ao Instagram.
  */
+import { deCidade } from "../lib/formato";
+
 interface Video {
   instagram: string;
   youtube?: string;
@@ -25,7 +27,7 @@ interface Props {
 const { ibge, nome } = Astro.props;
 const v = lista[String(ibge)];
 const capa = v?.capa ?? (v?.youtube ? `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg` : null);
-const titulo = `Para onde foi o dinheiro da prefeitura de ${nome}`;
+const titulo = `Para onde foi o dinheiro da prefeitura ${deCidade(nome)}`;
 ---
 
 {v && (

@@ -50,11 +50,14 @@ function frase(ano: number, m: Motivo): string {
       return "falta a prestação de contas.";
     case "repetido":
       return `${nomeValor(m.qual)} ${m.qual === "as duas" ? "são idênticas" : "é idêntica"}, até o último real, ${m.qual === "as duas" ? "às" : "à"} de ${ano - 1}.`;
-    case "diferenca":
+    case "diferenca":   // mais de 5 vezes: a porcentagem ("4.888.148.703%") não diz nada a ninguém
+      if (m.razao > 4) return "a despesa ficou muitas vezes acima da receita.";
+      if (m.razao < -0.8) return "a receita ficou muitas vezes acima da despesa.";
       return m.razao > 0
         ? `a despesa ficou ${nf0.format(m.razao * 100)}% acima da receita.`
         : `a receita ficou ${nf0.format((-m.razao / (1 + m.razao)) * 100)}% acima da despesa.`;
     case "escala":
+      if (m.vezes > 100 || m.vezes < 0.01) return `${nomeValor(m.qual)} ${m.qual === "as duas" ? "ficam" : "fica"} muito ${m.vezes > 1 ? "acima" : "abaixo"} do normal ${desta}.`;
       return m.vezes >= 1
         ? `${nomeValor(m.qual)} ${m.qual === "as duas" ? "ficam" : "fica"} cerca de ${nf0.format(m.vezes)} vezes o normal ${desta}.`
         : `${nomeValor(m.qual)} ${m.qual === "as duas" ? "ficam" : "fica"} cerca de ${nf0.format(1 / m.vezes)} vezes menor que o normal ${desta}.`;

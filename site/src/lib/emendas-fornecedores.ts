@@ -50,12 +50,7 @@ export function rotuloTipo(t: string): string {
   return docFornecedores?.tipos[t] ?? t;
 }
 
-/** O nome para a tela. O MEI novo vem no cadastro com a raiz do próprio CNPJ na frente ("64.319.090 Fulano"):
- *  o número sai (está no CNPJ, logo ao lado). Sem nome, "Microempreendedor individual". */
-export function nomeFornecedor(nome: string): string {
-  if (/^não consta/i.test(nome)) return "Quem recebeu não aparece no extrato";
-  return nome.replace(/^\d{2}\.\d{3}\.\d{3}\s+/, "") || "Microempreendedor individual";
-}
+export { nomeFornecedor } from "./nome-fornecedor";
 
 /** "33.530.702/0001-36" */
 export function cnpjFormatado(c: string): string {

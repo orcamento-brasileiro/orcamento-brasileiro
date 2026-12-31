@@ -134,7 +134,7 @@ export const GRADE_UF: Record<string, [number, number]> = {
 };
 
 /** Os endereços das páginas das emendas: a história, o explorador, a busca emenda por emenda e o mapa. */
-export const ROTA = { inicio: "/emendas", explorar: "/emendas/explorar", busca: "/emendas/buscar", mapa: "/emendas/mapa" };
+export const ROTA = { inicio: "/emendas", explorar: "/emendas/explorar", busca: "/emendas/buscar", mapa: "/emendas/mapa", estados: "/emendas/estados" };
 /** O explorador já aberto num caminho: filtros "dim:código" e, se quiser, a lista. */
 export const noExplorador = (filtros: string[], lista = false) =>
   `${ROTA.explorar}?f=${filtros.map(encodeURIComponent).join("|")}${lista ? "&vista=lista" : ""}`;

@@ -16,7 +16,7 @@ import { saiuVoltou } from "../../site/src/lib/saiu-voltou";
 import { INDICADORES, indicador, type IdIndicador } from "../src/indicadores";
 import { normal, pagina, type Linha } from "../src/lugares";
 
-const SITE = "https://orcamentobrasileiro.com.br";
+const SITE = "https://orcamento.com.br";
 
 const arqAreas = import.meta.glob<Record<Esfera, Record<string, Record<string, number>>>>("../../site/public/data/mapa/areas/*.json", { eager: true, import: "default" });
 const areasAno = new Map(Object.entries(arqAreas).map(([k, v]) => [Number(k.match(/(\d{4})\.json$/)![1]), v]));
@@ -85,6 +85,8 @@ async function montar(c: Cidade, esfera: Esfera) {
     }
   }
   if (ano < Math.max(...doc.anos)) textos.push(`As contas mais recentes entregues ao Tesouro são de ${ano}; a maioria dos lugares já entregou ${Math.max(...doc.anos)}.`);
+
+  if (c.repasse) textos.push(`O gasto e a receita não incluem ${reais(c.repasse[0]).toLocaleString("pt-BR")} reais de ICMS e IPVA que o governo do estado arrecadou em ${ano} e repassou às prefeituras: por lei, essa parte é delas. Na conta entregue ao Tesouro, o estado declara esse repasse como gasto, por isso o total de lá é maior.`);
 
   // ---- histórico: total e por área, em R$ de cada ano, e o total corrigido
   const anosHist = Object.keys(c.hist ?? {}).map(Number).sort();

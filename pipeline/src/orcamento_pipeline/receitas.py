@@ -18,11 +18,19 @@ from __future__ import annotations
 
 from .cidades import _so_letras
 
+ANEXO = "DCA-Anexo I-C"
+CAMPOS_CACHE = ("coluna", "conta", "cod_conta", "valor", "populacao")
+
 # Ordem dos valores devolvidos por `receita` (e gravados nos arquivos do mapa).
 CAMPOS = ["receita", "propria", "uniao", "estado", "fundeb", "credito",
           "iptu", "iss", "itbi", "irrf", "taxas", "cosip", "outros_tributos", "cota_icms", "cota_ipva"]
 
 TOTAL_SEM_INTRA = _so_letras("RECEITAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)")
+
+
+def filtro(itens: list[dict]) -> list[dict]:
+    """O que vai para o cache do anexo (data/raw/siconfi/dca-ic): só os campos usados."""
+    return [{k: i.get(k) for k in CAMPOS_CACHE} for i in itens]
 
 
 def receita(itens: list[dict]) -> list[float] | None:

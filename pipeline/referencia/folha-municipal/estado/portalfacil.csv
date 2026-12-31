@@ -106,7 +106,7 @@ MG,São Bento Abade,camara,3160801,outra:portalfacil.com.br,coletado,https://cms
 MG,São Bento Abade,prefeitura,3160801,outra:portalfacil.com.br,coletado,https://saobentoabadetp.portalfacil.com.br/servidores-por-cargos?idEntidade=12,2026-11,3,6,Prefeito Municipal; Vice Prefeita,,2026-12-11,https://saobentoabadetp.portalfacil.com.br/servidores-por-nomes
 MG,São Gonçalo do Sapucaí,camara,3162005,outra:portalfacil.com.br,erro,,,,0,,"TimeoutError: BrowserType.connect_over_cdp: Timeout 30000ms exceeded.
 Call log:
-  - <ws connecting> wss://brd-customer-hl_0af2624d-zone-ipm:0s985axskpeo@brd.superproxy.io:9222/
+  - <ws connecting> wss://[oculto]@brd.superproxy.io:9222/
 ",2026-12-11,https://cmsaogoncalodosapucaitp.portalfacil.com.br/servidores-por-cargos
 MG,São Gonçalo do Sapucaí,prefeitura,3162005,outra:portalfacil.com.br,coletado,https://saogoncalodosapucaiportaltransparencia.portalfacil.com.br/servidores-por-cargos?idEntidade=1,2026-11,3,6,Prefeito(A); Vice Prefeito(A),,2026-12-11,https://saogoncalodosapucaiportaltransparencia.portalfacil.com.br/servidores-por-nomes
 MG,São João do Oriente,camara,3162609,portal-facil,coletado,https://www.camarasaojoaodooriente.mg.gov.br/servidores-por-cargos (fora: Fechamento 13º Salário 9),2026-12,3,27,Vereador; Vereador Presidente; Vereador Vice-Presidente,,2026-12-11,https://www.camarasaojoaodooriente.mg.gov.br/

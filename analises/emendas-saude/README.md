@@ -1,6 +1,6 @@
 # O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe?
 
-30/11/2026, contas refeitas em 22/12/2026 com a população do IBGE em 2024. Página: https://orcamentobrasileiro.com.br/analises/emendas-saude
+30/11/2026, contas refeitas em 22/12/2026 com a população do IBGE em 2024. Página: https://orcamento.com.br/analises/emendas-saude
 
 Todos os números deste texto saem de `uv run analise-emendas-saude` e estão em [resultados.json](resultados.json). A
 página não refaz conta nenhuma.

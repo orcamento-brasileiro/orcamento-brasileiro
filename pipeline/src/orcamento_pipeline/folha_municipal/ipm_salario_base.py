@@ -164,7 +164,7 @@ def consultar(orgaos, hoje, tipos):
         except (OSError, ValueError, KeyError, TypeError) as e:
             falhas.append(f"{fonte} ({type(e).__name__})")
             for t in pendentes:
-                estado[t] = ("erro", fonte, str(e)[:170])
+                estado[t] = ("erro", fonte, comum.texto_do_erro(e, 170, tipo=False))
             continue
         conferidas.append(fonte)
         for (entidade, matricula), r in dados.items():

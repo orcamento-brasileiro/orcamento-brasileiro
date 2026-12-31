@@ -24,12 +24,12 @@ from datetime import date
 from pathlib import Path
 
 from .comum import (CAMPOS, CAMPOS_ESTADO, ESPELHO, ESTADO_JUNTO, ORGAOS, PASTA_DADOS, PASTA_ESTADO, PASTA_POLITICOS,
-                    PENDENTES, POLITICOS, gravar_csv, ler_csv, ler_estado)
+                    PENDENTES, POLITICOS, gravar_csv, ler_csv, ler_estado, sem_credencial)
 
 BUCKET = "orcamento-brasileiro-dados"
 PREFIXO = "folha-municipal"
 URL = f"https://dados.orcamentobrasileiro.com.br/file/{BUCKET}/{PREFIXO}"
-LEIAME = """# Folha dos políticos municipais (orcamentobrasileiro.com.br)
+LEIAME = """# Folha dos políticos municipais (orcamento.com.br)
 
 Quanto ganham, mês a mês, prefeitos, vices e vereadores, lido no portal de transparência de cada prefeitura e Câmara.
 Código: pipeline/src/orcamento_pipeline/folha_municipal/ no repositório orcamento-brasileiro/orcamento-brasileiro.
@@ -120,7 +120,7 @@ CAMPOS_TENTATIVAS_PUBLICAS = ["momento", "robo", "versao", "uf", "municipio", "o
 def tentativa_publica(t: dict) -> dict:
     """A linha que vai para o bucket: sem o caminho da evidência (a página fica privada) e sem parâmetros de URL,
     que às vezes levam token de sessão."""
-    motivo = re.sub(r"(https?://[^\s?#]+)[?#]\S*", r"\1?…", t.get("erro") or "")
+    motivo = re.sub(r"(https?://[^\s?#]+)[?#]\S*", r"\1?…", sem_credencial(t.get("erro") or ""))
     motivo = re.sub(r"\d{3}\.\d{3}\.\d{3}-\d{2}", "[cpf]", motivo)
     ev = (t.get("evidencia") or "").split()
     if ev and ev[0].startswith("sha256:"):       # "sha256:<hash> http <status> <caminho privado>"

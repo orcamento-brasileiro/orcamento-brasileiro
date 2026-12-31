@@ -800,17 +800,17 @@ def um_orgao(robo: str, o: dict, traducao: dict, guardar: bool = True) -> dict:
     try:
         folha = LEITORES[robo](o)
     except comum.SemConsulta as e:
-        return base | {"situacao": "sem-consulta", "detalhe": str(e)[:300]}
+        return base | {"situacao": "sem-consulta", "detalhe": comum.texto_do_erro(e, tipo=False)}
     except Exception as e:  # noqa: BLE001 — um portal fora do ar não para a rodada
         if not isinstance(e, (ConnectionError, TimeoutError, OSError, ValueError, KeyError)):
             traceback.print_exc()
-        return base | {"situacao": "erro", "detalhe": f"{type(e).__name__}: {str(e)[:280]}"}
+        return base | {"situacao": "erro", "detalhe": comum.texto_do_erro(e)}
     guardadas = ""
     if guardar:   # antes de contar: a contagem descarta os registros
         try:
             guardadas = len(folha.registros) if gravar_servidores(robo, o, folha, traducao) else 0
         except Exception as e:  # noqa: BLE001 — uma falha ao gravar não para a contagem
-            guardadas = f"erro: {type(e).__name__}: {str(e)[:120]}"
+            guardadas = f"erro: {comum.texto_do_erro(e, 150)}"
     linha = base | contar(folha, traducao, str(o.get("ibge") or "")) | {"guardadas": guardadas}
     linha["situacao"] = "contado" if linha["campo_vinculo"] else "sem-vinculo"
     return linha

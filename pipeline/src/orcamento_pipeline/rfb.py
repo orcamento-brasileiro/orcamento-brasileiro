@@ -58,6 +58,8 @@ APELIDOS = {
     ("livramentodobrumado", "BA"): "livramentodenossasenhora", ("saodomingosdepombal", "PB"): "saodomingos",
     ("saomigueldetouros", "RN"): "saomigueldogostoso", ("itabirinhademantena", "MG"): "itabirinha",
     ("campodesantana", "PB"): "tacima", ("vilaalta", "PR"): "altoparaiso",
+    ("presidentejuscelino", "RN"): "serracaiada", ("augustosevero", "RN"): "campogrande",
+    ("januariocicco", "RN"): "boasaude", ("serido", "PB"): "saovicentedoserido",
 }
 # Fernando de Noronha é distrito estadual: não tem prefeitura nem lugar no mapa.
 IGNORAR = {("fernandodenoronha", "PE")}

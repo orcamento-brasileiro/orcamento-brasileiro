@@ -263,7 +263,9 @@ carga atrasada:
 2. Dois runners ao mesmo tempo: Pix e convênios (2 min) e fundo a fundo (uns 35 min). Cabem com folga nas
    6 horas de uma tarefa; não foi preciso baixar só o que mudou. Cada um confere, no fim, se a carga do TCU
    não mudou no meio do download.
-3. `painel-tcu-emendas --juntar --parte-minima 0` monta os Parquets do explorador, com todas as contas: 17,25
+3. `painel-tcu-emendas --acumular <carga anterior>` traz o que o TCU já tirou do painel (ver "A janela de cinco
+   anos", abaixo).
+4. `painel-tcu-emendas --juntar --parte-minima 0` monta os Parquets do explorador, com todas as contas: 17,25
    milhões de linhas (Pix 160 mil, convênios 154 mil, fundo a fundo 16,9 milhões), R$ 120 bi estimados. Um
    arquivo só teria 170 MB, de 4 a 8 vezes os maiores do explorador hoje (20 a 43 MB), e uma consulta por
    emenda ou por CNPJ leria o arquivo inteiro. Por isso saem **um por UF da cidade que recebeu**, com nome fixo:
@@ -274,9 +276,31 @@ carga atrasada:
    ainda não está na tabela do Tesouro (os fornecedores são de Mato Grosso) ficam em `sem-uf.parquet`. Para
    a ficha de uma emenda, o site precisa saber a UF das cidades que ela atendeu; o explorador já tem isso. Sobem um a
    um (não com `sync`, que pularia arquivo novo do mesmo tamanho), e o cache da Cloudflare é limpo.
-4. O bruto (as quatro tabelas de cada forma, 370 MB) vai para `brutos/painel-tcu-emendas/<data da carga>/`,
+5. O bruto (as quatro tabelas de cada forma, 370 MB) vai para `brutos/painel-tcu-emendas/<data da carga>/`,
    uma pasta por carga: o TCU sobrescreve o painel, e assim fica o histórico. O nome segue o `brutos/` que o
    bucket já usa (contratos.yml), não `raw/`.
+
+### A janela de cinco anos
+
+O painel só mostra os repasses dos últimos cinco anos, e a janela anda toda semana. O extrato das contas não encolhe:
+só os repasses somem, e com eles as emendas e o que elas pagaram. Repasses de emenda de 2021, por carga (Pix,
+convênios e fundo a fundo, R$ bi):
+
+| Carga do TCU | Repasses de 2021 | Repasses de 2022 |
+|---|---|---|
+| 10/12/2026 | 3,44 | 23,67 |
+| 17/12/2026 | 3,00 | 23,67 |
+| 24/12/2026 | 1,04 | 23,67 |
+| 31/12/2026 | 0 (começa em 3/1/2022) | 23,67 |
+
+Foi o que derrubou o total da carga de 24/12 em R$ 2 bi (2.726 cidades), e ao longo de 2027 tiraria todo o ano de 2022. Por
+isso cada carga leva junto, da anterior, os repasses feitos antes do primeiro dia que o painel ainda mostra, com o
+extrato das contas que só apareciam por causa deles, e o rateio é refeito com tudo. Dentro da janela vale só a carga
+nova, com as correções do TCU. A primeira carga guardada é a de 10/12/2026: o que é anterior a dezembro de 2021 nunca
+esteve nos nossos arquivos.
+
+Se o extrato das mesmas contas encolher mais de 1% (o TCU pode passar a tirar também os anos antigos do extrato), a
+rotina para sem publicar nada: aí será preciso guardar também o extrato por ano.
 
 Fora da main, nada vai para o bucket: o Parquet fica como artefato. **Ninguém testou se o Power BI aceita
 pedidos dos servidores do GitHub**: conferir na primeira execução manual.

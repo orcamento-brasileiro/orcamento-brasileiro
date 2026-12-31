@@ -1,0 +1,153 @@
+{
+ "repositorio": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean",
+ "commit": "bb11e27f9325073280eb50dec91f9a8292ab39a6",
+ "contas": [
+  {
+   "servico": "video-sob-demanda",
+   "receita": 4000000,
+   "devida": 0.0,
+   "abatendo_o_maximo": 0.0,
+   "catalogo_brasileiro": 0.0
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 4000000,
+   "devida": 0.0,
+   "abatendo_o_maximo": 0.0,
+   "catalogo_brasileiro": 0.0
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 4000000,
+   "devida": 0.0,
+   "abatendo_o_maximo": 0.0,
+   "catalogo_brasileiro": 0.0
+  },
+  {
+   "servico": "video-sob-demanda",
+   "receita": 4800000,
+   "devida": 12000.0,
+   "abatendo_o_maximo": 4800.0,
+   "catalogo_brasileiro": 6000.0
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 4800000,
+   "devida": 12000.0,
+   "abatendo_o_maximo": 4800.0,
+   "catalogo_brasileiro": 6000.0
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 4800000,
+   "devida": 0.0,
+   "abatendo_o_maximo": 0.0,
+   "catalogo_brasileiro": 0.0
+  },
+  {
+   "servico": "video-sob-demanda",
+   "receita": 10000000,
+   "devida": 90000.0,
+   "abatendo_o_maximo": 36000.0,
+   "catalogo_brasileiro": 45000.0
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 10000000,
+   "devida": 90000.0,
+   "abatendo_o_maximo": 36000.0,
+   "catalogo_brasileiro": 45000.0
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 10000000,
+   "devida": 5200.0,
+   "abatendo_o_maximo": 5200.0,
+   "catalogo_brasileiro": 2600.0
+  },
+  {
+   "servico": "video-sob-demanda",
+   "receita": 95999999,
+   "devida": 1379999.99,
+   "abatendo_o_maximo": 551999.99,
+   "catalogo_brasileiro": 689999.99
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 95999999,
+   "devida": 1379999.99,
+   "abatendo_o_maximo": 551999.99,
+   "catalogo_brasileiro": 689999.99
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 95999999,
+   "devida": 163200.0,
+   "abatendo_o_maximo": 163200.0,
+   "catalogo_brasileiro": 81600.0
+  },
+  {
+   "servico": "video-sob-demanda",
+   "receita": 96000000,
+   "devida": 1680000.0,
+   "abatendo_o_maximo": 672000.0,
+   "catalogo_brasileiro": 840000.0
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 96000000,
+   "devida": 1680000.0,
+   "abatendo_o_maximo": 672000.0,
+   "catalogo_brasileiro": 840000.0
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 96000000,
+   "devida": 163200.0,
+   "abatendo_o_maximo": 163200.0,
+   "catalogo_brasileiro": 81600.0
+  },
+  {
+   "servico": "video-sob-demanda",
+   "receita": 100000000,
+   "devida": 1800000.0,
+   "abatendo_o_maximo": 720000.0,
+   "catalogo_brasileiro": 900000.0
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 100000000,
+   "devida": 1800000.0,
+   "abatendo_o_maximo": 720000.0,
+   "catalogo_brasileiro": 900000.0
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 100000000,
+   "devida": 171200.0,
+   "abatendo_o_maximo": 171200.0,
+   "catalogo_brasileiro": 85600.0
+  },
+  {
+   "servico": "video-sob-demanda",
+   "receita": 1000000000,
+   "devida": 28800000.0,
+   "abatendo_o_maximo": 11520000.0,
+   "catalogo_brasileiro": 14400000.0
+  },
+  {
+   "servico": "tv-por-aplicativo",
+   "receita": 1000000000,
+   "devida": 28800000.0,
+   "abatendo_o_maximo": 11520000.0,
+   "catalogo_brasileiro": 14400000.0
+  },
+  {
+   "servico": "compartilhamento",
+   "receita": 1000000000,
+   "devida": 6571200.0,
+   "abatendo_o_maximo": 6571200.0,
+   "catalogo_brasileiro": 3285600.0
+  }
+ ]
+}

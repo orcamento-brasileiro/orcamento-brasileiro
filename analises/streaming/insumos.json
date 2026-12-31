@@ -1,0 +1,86 @@
+{
+ "atualizado_em": "2026-12-31",
+ "lei": {
+  "norma": "Lei 15.616/2026",
+  "publicada_em": "2026-12-29",
+  "onde": "Diário Oficial da União, edição extra 244-C",
+  "url": "https://legis.senado.leg.br/norma/44774540/publicacao/44776615",
+  "url_planalto": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15616.htm",
+  "projeto": "PL 2.331/2022",
+  "limite_abatimento": 0.6,
+  "aliquota_maxima": 0.03,
+  "vigencia_texto": "Esta Lei entra em vigor após decorrido 1 (um) ano de sua publicação oficial.",
+  "abatimento_texto": "poderão deduzir, até o limite de 60% (sessenta por cento) do valor da contribuição devida em virtude da prestação desses serviços, as despesas que tenham sido realizadas no ano calendário anterior ao do recolhimento do tributo, desde que empregadas: I – na contratação de direitos de exploração comercial, de licenciamento ou de pré-licenciamento de conteúdos brasileiros independentes",
+  "lean": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/35"
+ },
+ "vetos": {
+  "norma": "Mensagem de Veto 1.023/2026",
+  "veto": "VET 66/2026",
+  "url": "https://legis.senado.leg.br/norma/44775452/publicacao/44775464"
+ },
+ "contagem_do_prazo": {
+  "nota": "A mesma frase está no art. 1.045 do Código de Processo Civil, publicado em 17/3/2015. O STJ contou até 18/3/2016 (Enunciado Administrativo 1).",
+  "url": "https://www.stj.jus.br/sites/portalp/Leis-e-normas/Enunciados-administrativos"
+ },
+ "desvinculacao": {
+  "parte": 0.3,
+  "ate": 2032,
+  "norma": "Constituição, ADCT, art. 76",
+  "texto": "São desvinculados de órgão, fundo ou despesa, até 31 de dezembro de 2032, 30% (trinta por cento) da arrecadação da União relativa às [...] contribuições de intervenção no domínio econômico",
+  "url": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm#adctart76"
+ },
+ "cota": {
+  "primeira": 2.0,
+  "aumento_por_ano": 1.6,
+  "limite": 10.0,
+  "norma": "Lei 15.616/2026, arts. 10 e 11"
+ },
+ "fatias_do_fundo": {
+  "norma": "Lei 11.437/2006, art. 4º, § 5º, incluído pela Lei 15.616/2026, art. 13",
+  "lista": [
+   {"nome": "Produtoras independentes do Norte, Nordeste e Centro-Oeste", "parte": 30, "minimo": true},
+   {"nome": "Produtoras independentes do Sul, de Minas Gerais e do Espírito Santo", "parte": 20, "minimo": true},
+   {"nome": "Formação de profissionais do audiovisual", "parte": 10, "minimo": true},
+   {"nome": "Obras independentes de grupos sociais minorizados", "parte": 5, "minimo": true},
+   {"nome": "Streamings brasileiros independentes, com receita menor que R$ 96 milhões", "parte": 5, "minimo": true},
+   {"nome": "Programas para atrair produções ao país", "parte": 5, "minimo": false},
+   {"nome": "Ancine, para proteger direitos autorais", "parte": 1, "minimo": false}
+  ]
+ },
+ "fundo_2025": {
+  "fonte": "Ancine, Relatório Anual de Gestão do Fundo Setorial do Audiovisual, exercício de 2025",
+  "url": "https://www.gov.br/ancine/pt-br/fsa/resultados/Relatorio_Gestao_FSA_2025V.final.pdf/@@display-file/file",
+  "paginas": "Figuras 1 e 2 (p. 9 e 10), Tabela 1 (p. 11), Tabela 2 (p. 12), item 2.3 (p. 13), item 4.5.2 (p. 29)",
+  "condecine_bruta_mi": 1168.5,
+  "condecine_liquida_mi": 818.0,
+  "receita_mi": 1498.080157,
+  "empenhado_mi": 927.1,
+  "empenhado": [
+   {"nome": "Investir em filmes, séries e empresas, com parte do resultado voltando ao fundo", "mi": 645.0},
+   {"nome": "Empréstimos ao setor", "mi": 266.0},
+   {"nome": "Bancos que operam o fundo e administração", "mi": 16.1}
+  ],
+  "nos_bancos_bi": 3.36,
+  "nos_bancos_comprometido_pct": 65.45,
+  "editais_2025_norte_nordeste_centro_oeste_pct": 46.08,
+  "contratado_por_regiao_pct": [
+   {"nome": "Rio de Janeiro e São Paulo", "pct": 57.25},
+   {"nome": "Norte, Nordeste e Centro-Oeste", "pct": 22.63},
+   {"nome": "Sul, Minas Gerais e Espírito Santo", "pct": 20.12}
+  ]
+ },
+ "catalogos_2025": {
+  "fonte": "Ancine, Panorama do Mercado de Vídeo por Demanda no Brasil 2025",
+  "url": "https://www.gov.br/ancine/pt-br/oca/publicacoes/mercado-audiovisual-brasileiro/vod/panorama-vod-2025r.pdf/@@display-file/file",
+  "paginas": "Tabela 3 (p. 33 do arquivo)",
+  "quando": "agosto de 2025",
+  "lista": [
+   {"nome": "Globoplay", "brasileiras": 1157, "total": 3413},
+   {"nome": "Amazon Prime Video", "brasileiras": 355, "total": 11378},
+   {"nome": "Netflix", "brasileiras": 221, "total": 7790},
+   {"nome": "Max", "brasileiras": 81, "total": 3976},
+   {"nome": "Disney+", "brasileiras": 37, "total": 2911}
+  ]
+ },
+ "assinatura_exemplo": 40
+}

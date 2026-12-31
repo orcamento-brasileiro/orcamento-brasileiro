@@ -733,7 +733,7 @@ MG,São Geraldo da Piedade,3161601,camara,sem-consulta,portaltp,o portal não te
 MG,São Gonçalo do Abaeté,3161700,camara,sem-consulta,portaltp,o portal não tem a remuneração por mês com cargo e valor,sim,,https://cmsaogoncalodoabaete-mg.portaltp.com.br/consultas/,cmsaogoncalodoabaete-mg.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05
 MG,São Gonçalo do Sapucaí,3162005,camara,erro,outra:portalfacil.com.br,"o portal falhou na coleta: tentar de novo e, se seguir, ver à mão",sim,,https://cmsaogoncalodosapucaitp.portalfacil.com.br/servidores-por-cargos,"TimeoutError: BrowserType.connect_over_cdp: Timeout 30000ms exceeded.
 Call log:
-  - <ws connecting> wss://brd-customer-hl_0af2624d-zone-ipm:0s985axskpeo@brd.superproxy.io:9222/
+  - <ws connecting> wss://[oculto]@brd.superproxy.io:9222/
 ",2026-12-11
 MG,São José da Safira,3163003,camara,sem-consulta,portaltp,o portal não tem a remuneração por mês com cargo e valor,sim,,https://cmsaojosedasafira-mg.portaltp.com.br/consultas/pessoal.aspx,cmsaojosedasafira-mg.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05
 MG,São José da Safira,3163003,prefeitura,sem-consulta,portaltp,o portal não tem a remuneração por mês com cargo e valor,sim,,http://saojosedasafira-mg.portaltp.com.br/consultas/pessoal/servsecretarias.aspx,saojosedasafira-mg.portaltp.com.br: a API json_servidores não tem folha nos últimos 24 meses,2026-12-05

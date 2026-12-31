@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -77,6 +78,12 @@ class TestSemCredencial(unittest.TestCase):
             comum.gravar_csv(arq, [{"uf": "SP", "erro": ERRO}], ["uf", "erro"])
             self.assertNotIn(SEGREDO, arq.read_text(encoding="utf-8"))
         self.assertNotIn(SEGREDO, repr(publicar.tentativa_publica({"erro": ERRO})))
+
+    def test_arquivos_do_repositorio(self):
+        for arq in comum.PASTA_REF.rglob("*"):
+            if arq.suffix in (".csv", ".json"):
+                achado = re.search(r"://[^\s/@:\"']+:[^\s/@\"']+@", arq.read_text(encoding="utf-8"))
+                self.assertIsNone(achado, f"{arq.name} tem uma URL com usuário e senha")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 ---
 /**
  * Busca de cidades: o campo, os resultados e, com o campo vazio, as cidades dos vídeos da semana. Usada em
- * /cidades/ (inteira, com a última cidade vista) e no início do site no celular (`resumida`: 4 cidades). A lista
- * vem de /cidades/lista.json. O que a página puser dentro (<slot />) some enquanto a pessoa digita.
+ * /cidades/ (inteira, com a última cidade vista) e no início do site no celular (`resumida`: 4 cidades, e acha
+ * também os estados). A lista vem de /cidades/lista.json; os 27 estados já vão na página. O que a página puser dentro (<slot />) some enquanto a pessoa digita.
  *
  * As cidades dos vídeos vêm de social/sua-cidade/videos.json no espelho, que o robô da caixa refaz de 2 em 2
  * horas a partir do registro.tsv. A busca pega esse arquivo ao abrir; se ele falhar ou não tiver nenhum vídeo
@@ -10,7 +10,7 @@
  *
  * Só cabe uma por página.
  */
-import { caminhoCidade, docCidades } from "../lib/cidades";
+import { caminhoCidade, caminhoEstado, docCidades, docEstados, NOMES_UF } from "../lib/cidades";
 
 interface Props {
   rotulo?: string;
@@ -21,15 +21,16 @@ const { rotulo = "Nome da cidade", resumida = false } = Astro.props;
 const todas = docCidades?.cidades ?? [];
 const escolhidas = resumida ? [...todas].sort((a, b) => b.pop - a.pop).slice(0, 4) : todas.filter((c) => c.capital);
 const iniciais = escolhidas.map((c) => ({ nome: c.ibge === 53 ? "Brasília" : c.nome, uf: c.uf, href: `${caminhoCidade(c)}/` }));
+const estados = resumida ? (docEstados?.cidades ?? []).map((e) => [NOMES_UF[e.uf] ?? e.nome, e.uf, `${caminhoEstado(e.uf)}/`]) : [];
 if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 ---
 
-<div class:list={["busca-cidade", { resumida }]} data-busca-cidade data-resumida={resumida ? "" : undefined}>
+<div class:list={["busca-cidade", { resumida }]} data-busca-cidade data-resumida={resumida ? "" : undefined} data-estados={resumida ? JSON.stringify(estados) : undefined}>
   <label class="campo">
     <span class="rotulo">{rotulo}</span>
     <span class="caixa">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-      <input type="search" placeholder={resumida ? "Ex.: Campinas" : "Ex.: Juazeiro, Campinas"} data-busca autocomplete="off" autocapitalize="off" autocorrect={resumida ? "off" : undefined} spellcheck="false" enterkeyhint="go" aria-controls="cidades-res" autofocus={!resumida} />
+      <input type="search" placeholder={resumida ? "Cidade ou estado" : "Ex.: Juazeiro, Campinas"} data-busca autocomplete="off" autocapitalize="off" autocorrect={resumida ? "off" : undefined} spellcheck="false" enterkeyhint="go" aria-controls="cidades-res" autofocus={!resumida} />
       <button type="button" class="limpar" data-limpar aria-label="Apagar" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
@@ -100,6 +101,19 @@ if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     : p >= 1e3 ? `${Math.round(p / 1e3).toLocaleString("pt-BR")} mil moradores`
     : `${p} moradores`;
 
+  // Os estados, só no início do site. "Estado da Bahia" e "governo da Bahia" valem por "Bahia".
+  const estados = (JSON.parse(raiz.dataset.estados ?? "[]") as [string, string, string][])
+    .map(([nome, uf, href]) => ({ nome, uf, href, n: norm(nome) }));
+  /** Os estados cujo nome começa com o texto, ou com essa sigla: o que bate inteiro vem antes. */
+  function acharEstados(q: string) {
+    const nome = q.replace(/^(?:(?:governo|estado) (?:d[aeo] )?)+/, "");
+    if (nome.length < 2) return [];
+    return estados
+      .map((e) => ({ ...e, inteiro: e.n === nome || e.uf.toLowerCase() === nome, comeca: e.n.startsWith(nome) }))
+      .filter((e) => e.inteiro || e.comeca)
+      .sort((a, b) => Number(b.inteiro) - Number(a.inteiro) || a.n.localeCompare(b.n));
+  }
+
   /** O nome em pedaços, marcando os que batem com os termos digitados (sem acento). */
   function destacar(nome: string, termos: string[]) {
     let n = "";
@@ -150,30 +164,42 @@ if (!resumida) iniciais.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
         Number(!a.n.startsWith(termos[0])) - Number(!b.n.startsWith(termos[0])) ||
         b.pop - a.pop);
     const mostrados = achados.slice(0, 20);
-    vazio.hidden = achados.length > 0;
-    if (!achados.length) {
-      vazio.replaceChildren("Nenhuma cidade com “", Object.assign(document.createElement("strong"), { textContent: texto.trim() }), "”. Confira o nome: com ou sem acento, tanto faz.");
+    const ufs = acharEstados(q);
+    vazio.hidden = achados.length + ufs.length > 0;
+    if (!vazio.hidden) {
+      vazio.replaceChildren(`Nenhuma cidade ${resumida ? "ou estado " : ""}com “`, Object.assign(document.createElement("strong"), { textContent: texto.trim() }), "”. Confira o nome: com ou sem acento, tanto faz.");
     }
     conta.hidden = achados.length <= mostrados.length;
     conta.textContent = `${achados.length.toLocaleString("pt-BR")} cidades, as maiores primeiro. Para achar mais rápido, escreva também o estado: “são josé sc”.`;
-    lista.hidden = !mostrados.length;
-    lista.replaceChildren(...mostrados.map((c) => {
+    lista.hidden = !vazio.hidden;
+    const linha = (nome: string, uf: string, detalhe: string, href: string) => {
       const li = document.createElement("li");
       const a = document.createElement("a");
-      a.href = c.href;
-      a.addEventListener("click", () => guardar(c.nome, c.uf, c.href));
+      a.href = href;
       const txt = document.createElement("span");
       txt.className = "txt";
-      const nome = document.createElement("span");
-      nome.className = "nome";
-      nome.append(destacar(c.nome, termos), " ", Object.assign(document.createElement("span"), { className: "uf", textContent: c.uf }));
-      const pop = Object.assign(document.createElement("span"), { className: "pop", textContent: moradores(c.pop) });
-      txt.append(nome, pop);
+      const tit = document.createElement("span");
+      tit.className = "nome";
+      tit.append(destacar(nome, termos), " ", Object.assign(document.createElement("span"), { className: "uf", textContent: uf }));
+      txt.append(tit, Object.assign(document.createElement("span"), { className: "pop", textContent: detalhe }));
       a.append(txt);
       a.insertAdjacentHTML("beforeend", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>');
       li.append(a);
       return li;
-    }));
+    };
+    // Com estado no meio, a ordem é: a metrópole que tem o nome do estado (São Paulo, Rio de Janeiro), o estado
+    // escrito inteiro, a cidade escrita inteira, os estados que só começam assim e, por fim, as outras cidades.
+    const ordemCidade = (c: Cidade) => c.pop >= 1e6 && ufs.some((e) => e.comeca && e.n === c.n) ? 0 : c.n === q ? 2 : 4;
+    const linhas = [
+      ...ufs.map((e) => ({ ordem: e.inteiro ? 1 : 3, li: linha(e.nome, e.uf, e.uf === "DF" ? "governo do DF" : "governo do estado", e.href) })),
+      ...mostrados.map((c) => {
+        const li = linha(c.nome, c.uf, moradores(c.pop), c.href);
+        li.firstElementChild!.addEventListener("click", () => guardar(c.nome, c.uf, c.href));
+        return { ordem: ordemCidade(c), li };
+      }),
+    ];
+    if (ufs.length) linhas.sort((a, b) => a.ordem - b.ordem);
+    lista.replaceChildren(...linhas.map((l) => l.li));
   }
 
   campo.addEventListener("input", mostrar);

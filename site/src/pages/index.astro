@@ -82,7 +82,7 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
         </div>
       )}
 
-      <h2 class="sua-cidade">E a sua cidade?</h2>
+      <h2 class="sua-cidade">E a sua cidade? E o seu estado?</h2>
       <BuscaCidade rotulo="Procure pelo nome" resumida />
 
       <div class="resto">
@@ -277,7 +277,7 @@ const semQuebra = (s: string) => s.replace("R$ ", "R$\u00a0"); // o "R$" não fi
   .abertura p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--texto-2); }
   /* Com a letra grande do celular o texto passa para duas linhas, e o botão cresce. */
   .abertura .botao { justify-content: center; height: auto; min-height: 50px; padding: 10px 12px; line-height: 1.25; text-align: center; }
-  .sua-cidade { margin-top: 10px; padding-top: 20px; border-top: 2px solid var(--tinta); font-size: 28px; line-height: 1.1; }
+  .sua-cidade { margin-top: 10px; padding-top: 20px; border-top: 2px solid var(--tinta); font-size: 28px; line-height: 1.1; text-wrap: balance; }
   /* Digitando, a abertura e o resto saem para o teclado não cobrir os resultados (como em /cidades/). */
   .digitando { padding-top: 16px; gap: 12px; min-height: 70svh; }
   .digitando .abertura, .digitando .sua-cidade, .digitando .resto { display: none; }

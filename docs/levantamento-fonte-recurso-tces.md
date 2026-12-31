@@ -67,6 +67,7 @@ Emendas federais, 2025 (R$ milhões):
 | PE (amostra de 7 cidades) | 13,8 | 65,9 | 0,21 | 7 | 4 | 0 | — (amostra pequena) | Não: só a emenda Pix |
 | AC | 60,1 | 508,4 | 0,12 | 22 | 19 (86%) | 0 | 0,33 | Não: só a emenda Pix |
 | AM | 129,2 | 1.222,7 | 0,11 | 62 | 34 (55%) | 0 | 0,18 | Não: só a emenda Pix |
+| **MT** (medido em 31/12/2026) | 200,6 | 566,6 | **0,35** | 141 | 107 (76%) | 1 | 0,40 | **Sim** |
 | SC, MG | — | — | — | — | — | — | — | Não verificados |
 
 Emendas estaduais, onde o estado diz quanto pagou a cada prefeitura (`emendas-estaduais.json`):
@@ -76,6 +77,7 @@ Emendas estaduais, onde o estado diz quanto pagou a cada prefeitura (`emendas-es
 | SP (já no ar) | 773,2 | 631,7 | 1,22 | 592 | 389 | 0,28 |
 | ES | 2,1 | 3,3 | 0,63 | 22 | 4 | 0,30 |
 | AC | 8,7 | 16,5 | 0,53 | 20 | 13 | 0,78 |
+| MT (medido em 31/12/2026) | 132,1 | 337,2 | 0,39 | 140 | 96 | 0,29 |
 
 Os outros estados não têm, no site, o valor das emendas estaduais por prefeitura, então a emenda estadual não foi medida neles.
 

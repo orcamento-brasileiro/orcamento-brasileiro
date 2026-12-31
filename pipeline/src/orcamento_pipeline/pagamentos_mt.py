@@ -40,6 +40,7 @@ from . import pagamentos_qlik as pq
 from . import pagamentos_saida as saida
 from . import pagamentos_sp as sp
 from . import qlik as engine
+from .cpf import conferir_json
 from .qlik import ErroQlik
 
 RADAR = "https://radardespesa.tce.mt.gov.br/"
@@ -97,6 +98,10 @@ DEST_UNIAO = {"3110000", "3120000", "3130000", "3110800", "3120800", "70000", "7
 DEST_ESTADO = {"3210000", "3220000"}
 DEST_MUNICIPAL = {"1001750", "1002750", "1001111", "1002111", "1001112", "1002112", "750"}
 
+# O nome do microempreendedor antigo termina com o CPF da pessoa, e o painel corta alguns nomes no meio do número
+# ("FULANA DE TAL 12345678"): é uma pessoa, e o pedaço do CPF não pode sair. A raiz do próprio CNPJ no fim do nome não conta.
+FIM_NUMERICO = re.compile(r"\s(\d[\d.\s/-]*\d)\W*$")
+
 FONTES_VISTAS: Counter = Counter()
 _LISTA = itertools.count(1)
 JS_CSRF = """async (xrf) => {
@@ -143,6 +148,13 @@ def _desc(mapa: dict, codigo) -> str:
     return mapa.get(c) or mapa.get(normalizar_codigo(c)) or ""
 
 
+def cpf_cortado(nome: str, doc: str) -> bool:
+    """O nome termina com 5 a 10 números que não são o começo do CNPJ da empresa. O CPF inteiro, de 11, é de CPF_NO_NOME."""
+    m = FIM_NUMERICO.search(nome)
+    d = re.sub(r"\D", "", m[1]) if m else ""
+    return 5 <= len(d) <= 10 and not doc.startswith(d)
+
+
 def _credor(nome_bruto, doc_bruto) -> tuple[str, bool | None, str, str]:
     nome = " ".join((nome_bruto or "").split())
     if fr._chave(nome) in ("NAO CONSTA", "NAO INFORMADO"):
@@ -151,6 +163,8 @@ def _credor(nome_bruto, doc_bruto) -> tuple[str, bool | None, str, str]:
     if len(digits) == 11:
         return "", True, "", digits
     if len(digits) == 14:
+        if cpf_cortado(nome, digits):
+            return "", True, "", digits
         return digits, False, nome, ""
     return digits.zfill(14) if digits else "", None, nome, digits or nome
 
@@ -410,11 +424,12 @@ def carregar(ano: int, so: list[str] | None, pausa: float, refazer: bool) -> tup
 def gravar(ano: int, mun: dict, so: list[str] | None) -> None:
     if sem_nome := pq.completar_nomes(mun):
         print(f"  {sem_nome} fornecedores sem nome nem no cadastro de CNPJ: aparecem pelo CNPJ")
+    # O nome completado pelo cadastro também pode ser o de uma pessoa, com o CPF: sai das listas, como em completar_nomes.
     for resumo in mun.values():
         for lista in ("credores", "deEmenda"):
-            for credor in resumo.get(lista, []):
-                if saida.CPF_NO_NOME.search(credor[0]) or not pb.cnpj_valido(credor[1]):
-                    raise SystemExit(f"MT: credor que parece pessoa física em {lista} ({credor[0][:20]}…); nada foi gravado")
+            if lista in resumo:
+                resumo[lista] = [credor for credor in resumo[lista] if not cpf_cortado(credor[0], credor[1])]
+    saida.conferir_credores("MT", mun)
     destino, referencia = pq.saida("MT")
     if so and referencia.exists():
         antigo = json.loads(referencia.read_text(encoding="utf-8"))
@@ -422,6 +437,7 @@ def gravar(ano: int, mun: dict, so: list[str] | None) -> None:
             mun = {**antigo["mun"], **mun}
     doc = {"fonte": FONTE, "ano": ano, "uf": "MT", "tipos": pb.TIPOS, "entra": ENTRA, "fontes": fr.FONTES,
            "mun": dict(sorted(mun.items()))}
+    conferir_json(doc, referencia.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

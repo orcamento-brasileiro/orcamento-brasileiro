@@ -401,7 +401,7 @@ As respostas vêm da pesquisa feita à mão de 19 a 21/11/2026 (`site/src/lib/qu
 um robô nosso também leu o dado: o gasto por cidade de PB, MG, PR e SC, e os pagamentos dos tribunais que têm arquivo de
 pagamentos no site. Se o tribunal não publica e mesmo assim temos o dado, ele veio de outro lugar (em GO, dos portais
 das prefeituras), e a resposta do tribunal fica só como pesquisa, fora da letra. As barreiras que a pesquisa achou nos tribunais também põem o −: captcha no TCM-BA e no TCM-PA, login
-no TCE-RO e no TCE-MT, chave de acesso no TCM-GO.
+no TCE-RO, filtro contra programas no TCE-MT, chave de acesso no TCM-GO.
 
 **A letra do estado** é a média dos pontos de tudo o que um robô leu (o Governo, a Assembleia, o gasto por cidade e os
 pagamentos das prefeituras), com as barreiras de todos. A conta fica em `site/src/lib/transparencia-quadro.ts`

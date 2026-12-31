@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from orcamento_pipeline import fonte_recurso as fr
@@ -109,13 +111,41 @@ class TestResumo(unittest.TestCase):
         self.assertEqual((r["pessoas"], r["empresas"], r["credores"]), (1, 0, []))
         self.assertEqual(r["pago"], 50)
 
+    def gravar_parado(self, resumo: dict) -> SystemExit:
+        """`gravar` tem de parar sem escrever nada; os caminhos são de mentira, para um teste que falhe não trocar o arquivo de verdade."""
+        with tempfile.TemporaryDirectory() as pasta:
+            caminhos = (Path(pasta) / "site.json", Path(pasta) / "referencia.json")
+            with mock.patch.object(mt.pq, "completar_nomes", return_value=0), mock.patch.object(mt.pq, "saida", return_value=caminhos):
+                with self.assertRaises(SystemExit) as erro:
+                    mt.gravar(2025, {"5103403": resumo}, None)
+            self.assertFalse(any(c.exists() for c in caminhos))
+        return erro.exception
+
+    def test_nome_com_o_cpf_cortado_e_uma_pessoa(self):
+        r, _ = mt.resumir([
+            linha("FULANA DE TAL 52998224", CNPJ_A, fonte="706", pago=30, empenhado=30, empenhos=1),
+            linha("BELTRANO 11.222.333", CNPJ_A, fonte="706", pago=20, empenhado=20, empenhos=1),
+            linha("ASSOCIACAO DA RODOVIA MT-100", CNPJ_B, pago=10, empenhado=10, empenhos=1),
+        ])
+        self.assertEqual((r["pago"], r["pessoas"], r["empresas"]), (60, 1, 2))
+        self.assertEqual([c[0] for c in r["credores"]], ["BELTRANO 11.222.333", "ASSOCIACAO DA RODOVIA MT-100"])
+        self.assertEqual(r["deEmenda"], [["BELTRANO 11.222.333", CNPJ_A, 20]])
+        self.assertNotIn("52998224", json.dumps(r))
+
+    def test_cpf_em_qualquer_texto_do_arquivo_para_a_carga(self):
+        resumo = {"pago": 1, "empenhado": 1, "n": 1, "tipos": [0] * len(pb.TIPOS), "intra": 0, "pessoas": 0, "empresas": 1,
+                  "credores": [["EMPRESA A LTDA", CNPJ_A, 1, 1]], "fontes": [0] * len(fr.FONTES), "deEmenda": [],
+                  "entra": f"texto com CPF {CPF}"}
+        erro = self.gravar_parado(resumo)
+        self.assertIn("CPF", str(erro))
+        self.assertNotIn(CPF, str(erro))
+
     def test_guarda_contra_cpf_no_arquivo(self):
         resumo = {"pago": 1, "empenhado": 1, "n": 1, "tipos": [0] * len(pb.TIPOS), "intra": 0,
                   "pessoas": 1, "empresas": 1, "credores": [["FULANA 529.982.247-25", CNPJ_A, 1, 1]],
                   "fontes": [0] * len(fr.FONTES), "deEmenda": []}
-        with mock.patch.object(mt.pq, "completar_nomes", return_value=0):
-            with self.assertRaises(SystemExit):
-                mt.gravar(2025, {"5103403": resumo}, None)
+        erro = self.gravar_parado(resumo)
+        self.assertNotIn("FULANA", str(erro))   # o registro da execução é público: só a contagem
 
 
 class TestSelecao(unittest.TestCase):

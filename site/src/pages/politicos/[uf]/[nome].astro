@@ -9,7 +9,9 @@ import Base from "../../../layouts/Base.astro";
 import Termo from "../../../components/Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../../lib/formato";
 import PaginaEstadual from "../../../components/politicos/PaginaEstadual.astro";
+import EmendasApoiadas from "../../../components/politicos/EmendasApoiadas.astro";
 import EmendasDeAntes from "../../../components/politicos/EmendasDeAntes.astro";
+import NomesDasEmendas from "../../../components/politicos/NomesDasEmendas.astro";
 import { cargoDeAntes, emendasDeAntes } from "../../../lib/duas-esferas";
 import { nomeArea } from "../../../lib/emendas-panorama";
 import CotaZero from "../../../components/politicos/CotaZero.astro";
@@ -45,7 +47,6 @@ const subsidioEm = (ano: string, mes: number) => {
   const m = `${ano}-${String(mes).padStart(2, "0")}`;
   return (doc.subsidio.filter(([desde]) => desde <= m).at(-1) ?? doc.subsidio[0])[1];
 };
-const emendasLink = (ano: string) => (p.autor ? `/emendas/buscar?autor=${encodeURIComponent(p.autor)}&ano=${ano}` : null);
 const linkOficial = p.casa === "camara" ? `https://www.camara.leg.br/deputados/${p.id}` : `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${p.id}`;
 
 function deEstado(uf: string) {
@@ -280,14 +281,19 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
                     </div>
                   </div>
                 </div>
-                <a class="botao-verde" href={emendasLink(ano)!}>Ver todas as emendas {p.feminino ? "da" : "do"} {p.cargo.split(" ")[0].toLowerCase()} ›</a>
+                <NomesDasEmendas p={p} ano={ano} />
               </>
             ) : p.atual === false ? (
               <p class="texto">As emendas {dela} estão na <a href={`/politicos/${p.uf.toLowerCase()}/${p.outros.find((o) => o.atual)?.slug}${p.outros.some((o) => o.atual && o.chave.startsWith("tse-")) ? "#emendas-antes" : ""}`}>página de {p.outros.find((o) => o.atual)?.cargo.toLowerCase()}</a>, com todos os anos.</p>
             ) : (
-              <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. ${p.exercicio ? "Quem fica" : "Suplentes que ficam"} pouco tempo no cargo em geral não ${p.exercicio ? "tem" : "têm"} emendas próprias.`}</p>
+              <>
+                <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. ${p.exercicio ? "Quem fica" : "Suplentes que ficam"} pouco tempo no cargo em geral não ${p.exercicio ? "tem" : "têm"} emendas próprias.`}</p>
+                <NomesDasEmendas p={p} ano={ano} />
+              </>
             )}
           </section>
+
+          <EmendasApoiadas p={p} ano={ano} />
         </div>
       );
     })}
@@ -343,7 +349,7 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
         <li>Gastar muito da cota não é ilegal, e gastar pouco não quer dizer que trabalhou mais ou menos. O que vale olhar é em que foi gasto.</li>
         <li>O teto é maior para quem vem de longe, porque as passagens custam mais. Por isso comparamos com os colegas do mesmo estado.</li>
         <li>O salário do ano é aproximado: contamos como meses no cargo os meses com gasto na cota. O número de assessores é o de hoje, não o de cada ano.</li>
-        <li>A emenda é uma indicação. O dinheiro só chega quando o governo federal libera o pagamento, e quem recebe decide como usar. As emendas de bancada e de comissão, indicadas em grupo, não entram aqui.</li>
+        <li>A emenda é uma indicação. O dinheiro só chega quando o governo federal libera o pagamento, e quem recebe decide como usar. As emendas de comissão não são de uma pessoa só: por isso aparecem à parte, com o nome de quem apoiou, e não somam com as {dela}. As de bancada não entram, porque o governo não publica quem pediu.</li>
         <li>Os bens são os que {ela} declarou ao TSE na eleição, pelo valor declarado, que em geral é o de compra.</li>
         {p.exercicio && <li>Como {ela} não tem gasto na cota, o salário {dela} conta os dias no cargo, pela lista do Senado.</li>}
         <li>Salário, cota e assessores não são tudo: ficam de fora o apartamento funcional ou o auxílio-moradia, o plano de saúde e a estrutura da Casa.</li>

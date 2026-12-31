@@ -3,7 +3,7 @@ import json
 
 import duckdb
 
-from orcamento_pipeline import assembleias, politicos_estaduais
+from orcamento_pipeline import assembleias, autores_emendas, politicos_estaduais
 from orcamento_pipeline import politicos as p
 
 
@@ -157,7 +157,14 @@ def test_montar_inclui_o_senador_sem_cota_sem_mudar_os_outros(monkeypatch, tmp_p
     monkeypatch.setattr(p, "natureza_fornecedores", lambda *_: {"87654321": "2062"})
     monkeypatch.setattr(p, "assessores_camara", lambda *_: {})
     monkeypatch.setattr(p, "assessores_senado", lambda *_: {"1": 30})
-    monkeypatch.setattr(p, "emendas", lambda *_: {"Sem Cota": {2025: {"total": 10}}})
+    # As emendas passam pela conta de verdade (por_emendas): ela não pode apagar a cota zerada nem os dias no cargo.
+    pagas = tmp_path / "pagas.parquet"
+    con.execute(f"""COPY (SELECT '202512340001' AS emenda, 2025 AS ano, 5 AS mes, 'Sem Cota' AS autor, 'Individual' AS tipo, 'Joinville' AS municipio,
+                    'SC' AS uf, '4209102' AS ibge, 'Saúde' AS area, 10.0 AS valor) TO '{pagas}' (FORMAT parquet)""")
+    cadastro = tmp_path / "cadastro.json"
+    cadastro.write_text('{"pessoas": {}}', encoding="utf-8")
+    monkeypatch.setattr(autores_emendas, "CADASTRO", cadastro)
+    monkeypatch.setattr(p, "fonte_das_emendas", lambda *_: str(pagas))
     monkeypatch.setattr(p, "nomes_civis_camara", dict)
     monkeypatch.setattr(assembleias, "carregar", lambda **_: ([], {}))
     monkeypatch.setattr(politicos_estaduais, "montar", lambda *_: ([], {}))
@@ -168,7 +175,8 @@ def test_montar_inclui_o_senador_sem_cota_sem_mudar_os_outros(monkeypatch, tmp_p
     assert sem["slug"] == "sem-cota" and sem["autor"] == "Sem Cota" and sem["assessores"] == 30
     assert sem["exercicio"] == [("2019-02-01", None)]
     ano = sem["anos"]["2025"]
-    assert ano["cota"]["total"] == 0 and ano["cota"]["mes"] == [0] * 12 and ano["emendas"] == {"total": 10}
+    assert ano["cota"]["total"] == 0 and ano["cota"]["mes"] == [0] * 12
+    assert ano["emendas"]["total"] == 10 and ano["emendas"]["onde"] == [["Joinville", "SC", "4209102", 10]]
     assert ano["noCargo"] == {"dias": 365, "meses": 12, "ate": 12} and ano["salario"] == p.salario_do_ano(2025, 12)
     assert ano["cota"]["comparacao"]["pares"] == [["Com Cota", "com-cota", 12000], ["Sem Cota", "sem-cota", 0]]
     # Dois dias no cargo não bastam para comparar com os colegas.

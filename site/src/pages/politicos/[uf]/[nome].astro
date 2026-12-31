@@ -342,9 +342,10 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
         <li>A cota é um reembolso. {p.casa === "camara" ? "O deputado" : "O senador"} gasta, apresenta a nota fiscal e {p.casa === "camara" ? "a Câmara" : "o Senado"} devolve, até um teto por estado.</li>
         <li>Gastar muito da cota não é ilegal, e gastar pouco não quer dizer que trabalhou mais ou menos. O que vale olhar é em que foi gasto.</li>
         <li>O teto é maior para quem vem de longe, porque as passagens custam mais. Por isso comparamos com os colegas do mesmo estado.</li>
-        <li>O salário do ano é aproximado: contamos {p.exercicio ? "os dias no cargo, pela lista do Senado" : "como meses no cargo os meses com gasto na cota"}. O número de assessores é o de hoje, não o de cada ano.</li>
+        <li>O salário do ano é aproximado: contamos como meses no cargo os meses com gasto na cota. O número de assessores é o de hoje, não o de cada ano.</li>
         <li>A emenda é uma indicação. O dinheiro só chega quando o governo federal libera o pagamento, e quem recebe decide como usar. As emendas de bancada e de comissão, indicadas em grupo, não entram aqui.</li>
         <li>Os bens são os que {ela} declarou ao TSE na eleição, pelo valor declarado, que em geral é o de compra.</li>
+        {p.exercicio && <li>Como {ela} não tem gasto na cota, o salário {dela} conta os dias no cargo, pela lista do Senado.</li>}
         <li>Salário, cota e assessores não são tudo: ficam de fora o apartamento funcional ou o auxílio-moradia, o plano de saúde e a estrutura da Casa.</li>
       </ul>
     </section>

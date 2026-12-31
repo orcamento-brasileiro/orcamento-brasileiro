@@ -15,12 +15,29 @@ final class TestesDeTela: XCTestCase {
         add(f)
     }
 
-    /// Espera aparecer este texto em qualquer parte da página: "Uberlândia" também acha "Sua cidade Uberlândia".
+    /// Este texto em qualquer parte da página: "Uberlândia" também acha "Sua cidade Uberlândia".
+    private func com(_ texto: String) -> XCUIElement {
+        pagina.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", texto)).firstMatch
+    }
+
     @discardableResult
     private func ver(_ texto: String, espera: TimeInterval = 20, linha: UInt = #line) -> XCUIElement {
-        let e = pagina.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", texto)).firstMatch
+        let e = com(texto)
         XCTAssertTrue(e.waitForExistence(timeout: espera), "não apareceu: \(texto)", line: linha)
         return e
+    }
+
+    /// Espera uma página do site. O aplicativo desiste dela em 10 segundos (Tela.espera), e a máquina do GitHub às vezes leva mais que isso na
+    /// primeira: toca em "Tentar de novo", como uma pessoa faria. São três toques no máximo; o site que não abre nunca continua sendo uma falha.
+    private func verDoSite(_ texto: String, linha: UInt = #line) {
+        let e = com(texto), deNovo = pagina.buttons["Tentar de novo"]
+        for vez in 1...3 {
+            if e.waitForExistence(timeout: 15) { return }
+            guard deNovo.exists else { continue }
+            foto("sem-rede-\(vez)")
+            deNovo.tap()
+        }
+        XCTAssertTrue(e.waitForExistence(timeout: 15), "a página do site não abriu, nem tentando de novo: não apareceu \(texto)", line: linha)
     }
 
     /// Sai das boas-vindas. No primeiro uso do simulador, a página demora a ficar pronta e um toque pode se perder: toca de novo até a tela mudar.
@@ -89,7 +106,7 @@ final class TestesDeTela: XCTestCase {
         foto("10-para-voce-brasil")
 
         ver("Página inicial do site").tap()
-        ver("O governo federal", espera: 30)
+        verDoSite("O governo federal")
         foto("11-site")
         aba("Menu")
         ver("Governo federal")

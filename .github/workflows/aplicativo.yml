@@ -57,10 +57,20 @@ jobs:
           xcrun simctl spawn "$id" defaults write -g AppleLanguages -array pt-BR
           xcrun simctl spawn "$id" defaults write -g AppleLocale -string pt_BR
           xcrun simctl shutdown "$id"
-      - name: Montar e usar no simulador
+          xcrun simctl boot "$id"
+      - name: Montar
         run: >
-          xcodebuild test -project aplicativo/ios/Orcamento.xcodeproj -scheme Orcamento -destination "id=$SIMULADOR"
-          -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/teste.xcresult" CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild build-for-testing -project aplicativo/ios/Orcamento.xcodeproj -scheme Orcamento -destination "id=$SIMULADOR"
+          -derivedDataPath "$RUNNER_TEMP/montagem" CODE_SIGNING_ALLOWED=NO -quiet
+      # O teste só espera 60 segundos o aplicativo abrir, contando a instalação. Com o simulador recém-ligado, só instalar já passou disso.
+      - name: Esperar o simulador ligar e instalar o aplicativo
+        run: |
+          xcrun simctl bootstatus "$SIMULADOR"
+          time xcrun simctl install "$SIMULADOR" "$RUNNER_TEMP/montagem/Build/Products/Debug-iphonesimulator/Orcamento.app"
+      - name: Usar no simulador
+        run: >
+          xcodebuild test-without-building -project aplicativo/ios/Orcamento.xcodeproj -scheme Orcamento -destination "id=$SIMULADOR"
+          -derivedDataPath "$RUNNER_TEMP/montagem" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/teste.xcresult" -quiet
       - name: Dizer o que falhou
         if: failure()
         run: xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/teste.xcresult"

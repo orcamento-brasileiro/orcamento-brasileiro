@@ -39,6 +39,39 @@ class SemConsulta(Exception):
     """O portal existe, mas não tem a remuneração por mês com cargo e valor (vira 'sem-consulta' no estado)."""
 
 
+# O texto de um erro vai para arquivos públicos (estado/, pendentes.csv, o bucket) e pode trazer a senha de um serviço
+# que o robô usa: o Playwright, por exemplo, escreve a URL inteira da conexão, com usuário e senha.
+OCULTO = "[oculto]"
+_USUARIO_NA_URL = re.compile(r"(?<=://)[^\s/@\"']+@")
+_USUARIO_SEM_ESQUEMA = re.compile(r"(?<![\w/.:-])[^\s/@:\"']+:[^\s/@\"']+@(?=[\w.-]+:\d)")
+_CHAVE_NA_URL = re.compile(r"([?&](?:api_?key|access_?token|token|secret|password|senha)=)[^&\s\"']+", re.I)
+_VARIAVEL_SECRETA = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|SENHA|WSS|PROXY$")
+COLUNAS_DE_ERRO = ("erro", "detalhe", "motivo", "evidencia")
+
+
+def sem_credencial(texto: str) -> str:
+    """O texto sem usuário e senha de URL, sem chave em parâmetro e sem o valor das variáveis secretas do ambiente."""
+    if not texto:
+        return texto
+    for nome, valor in os.environ.items():
+        if len(valor) >= 8 and _VARIAVEL_SECRETA.search(nome.upper()):
+            texto = texto.replace(valor, OCULTO)
+    texto = _USUARIO_NA_URL.sub(f"{OCULTO}@", texto)
+    texto = _USUARIO_SEM_ESQUEMA.sub(f"{OCULTO}@", texto)
+    return _CHAVE_NA_URL.sub(rf"\1{OCULTO}", texto)
+
+
+def texto_do_erro(e: BaseException, limite: int | None = 300, tipo: bool = True) -> str:
+    """O erro como vai para os arquivos. Esconde antes de cortar: uma URL cortada no meio da senha não tem mais o @
+    que a denuncia."""
+    return sem_credencial(f"{type(e).__name__}: {e}" if tipo else str(e))[:limite]
+
+
+def _erros_sem_credencial(linha: dict) -> dict:
+    """A última barreira, na gravação: vale também para o texto que não passou por texto_do_erro."""
+    return linha | {c: sem_credencial(linha[c]) for c in COLUNAS_DE_ERRO if isinstance(linha.get(c), str)}
+
+
 # A situação de cada órgão:
 #   sem-fonte        o PNTP não tem link de remuneração
 #   fonte-conhecida  tem link, mas ainda não há robô para a empresa (ou não rodou)
@@ -85,8 +118,8 @@ def registrar_tentativa(robo: str, tentativa: dict) -> None:
         w = csv.DictWriter(f, fieldnames=CAMPOS_TENTATIVA, extrasaction="ignore")
         if antigas is not None:
             w.writeheader()
-            w.writerows(antigas)
-        w.writerow(tentativa)
+            w.writerows(map(_erros_sem_credencial, antigas))
+        w.writerow(_erros_sem_credencial(tentativa))
 
 
 # A barreira que o portal põe antes da folha vira uma marca do índice, mesmo quando o robô passa por ela
@@ -191,7 +224,7 @@ def guardar_evidencia(robo: str, orgao: dict, dia: str) -> str:
     try:
         status, corpo = Http(pausa=0, tentativas=1, tempo=20).chamar(orgao["link"], cabecalhos={"Accept": "*/*"})
     except Exception as e:  # noqa: BLE001  (o portal fora do ar também é evidência)
-        return f"sem resposta: {type(e).__name__}: {e}"[:200]
+        return f"sem resposta: {texto_do_erro(e, 186)}"
     nome = re.sub(r"[^\w-]", "_", f"{orgao.get('ibge') or orgao.get('municipio')}-{orgao.get('orgao')}")
     arq = pasta_evidencias() / dia / robo / f"{nome}.html"
     arq.parent.mkdir(parents=True, exist_ok=True)
@@ -426,7 +459,7 @@ def gravar_csv(caminho: Path, linhas: list[dict], campos: list[str]) -> None:
     with tmp.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=campos, extrasaction="ignore")
         w.writeheader()
-        w.writerows(linhas)
+        w.writerows(map(_erros_sem_credencial, linhas) if set(COLUNAS_DE_ERRO) & set(campos) else linhas)
     tmp.replace(caminho)
 
 

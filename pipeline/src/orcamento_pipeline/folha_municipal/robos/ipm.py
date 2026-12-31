@@ -45,7 +45,7 @@ import urllib.request
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
-from ..comum import Linha, SemConsulta, mandato, ver_colunas
+from ..comum import Linha, SemConsulta, mandato, sem_credencial, ver_colunas
 
 EMPRESAS = ("ipm", "outra:ipmbrasil.org.br", "outra:atende.")
 # A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): Cloudflare Turnstile em todos os portais Atende.Net.
@@ -771,7 +771,7 @@ def coletar(orgao: dict, meses: int, chave: str | None = None, *, ao_receber=Non
         try:
             proxy = proxy_floppydata()
         except _Transitorio as erro:
-            print(f"    Floppydata indisponível ({erro}); seguindo direto", flush=True)
+            print(f"    Floppydata indisponível ({sem_credencial(str(erro))}); seguindo direto", flush=True)
             proxy = None
     for _ in range(tentativas):
         if nativo:
@@ -786,7 +786,7 @@ def coletar(orgao: dict, meses: int, chave: str | None = None, *, ao_receber=Non
             return _executar(orgao, meses, chave, proxy, capsolver_proxy, nuvem, nativo)
         except (_CaptchaRecusado, _Transitorio) as erro:
             ultimo = erro
-            print(f"    falha transitória ({erro}); rotacionando IP e refazendo o órgão", flush=True)
+            print(f"    falha transitória ({sem_credencial(str(erro))}); rotacionando IP e refazendo o órgão", flush=True)
             proxy = _com_nova_sessao(proxy) if (proxy and not nuvem) else None
             continue
     raise RuntimeError(f"não consegui depois de {tentativas} tentativas: {ultimo}")

@@ -146,7 +146,8 @@ class Correio:
 
     def _abrir(self):
         self.smtp = smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "mail.inout.email"), int(os.environ.get("SMTP_PORTA", "465")), timeout=60)
-        self.smtp.login(os.environ.get("SMTP_USUARIO", DE), self.senha)
+        # `or`, não o padrão do get: no Actions, variável que não existe chega como texto vazio.
+        self.smtp.login(os.environ.get("SMTP_USUARIO") or DE, self.senha)
 
     def mandar(self, m: EmailMessage):
         for tentativa in (1, 2):

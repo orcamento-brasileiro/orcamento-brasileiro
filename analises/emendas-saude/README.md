@@ -1,6 +1,6 @@
 # O dinheiro das emendas de saúde constrói posto novo ou mantém o que já existe?
 
-30/11/2026, contas refeitas em 22/12/2026 com a população do IBGE em 2024. Página: https://orcamento.com.br/analises/emendas-saude
+30/11/2026, contas refeitas em 22/12/2026 com a população do IBGE em 2024 e em 31/12/2026 (ver "O que mudou"). Página: https://orcamento.com.br/analises/emendas-saude
 
 Todos os números deste texto saem de `uv run analise-emendas-saude` e estão em [resultados.json](resultados.json). A
 página não refaz conta nenhuma.
@@ -12,14 +12,14 @@ página não refaz conta nenhuma.
    2024. Em reais, o equipamento ficou no mesmo lugar (R$ 1,3 bi em 2016,
    R$ 1,2 bi em 2024), a obra caiu (de R$ 524 mi para
    R$ 97 mi) e quase todo o crescimento, de R$ 2,9 bi para R$ 23,6 bi, foi para
-   o funcionamento. Ao todo, R$ 97,6 bi de 2016 a 2024, para 5.566 cidades; R$ 84 de
+   o funcionamento. Ao todo, R$ 97,6 bi de 2016 a 2024, para 5.567 cidades; R$ 84 de
    cada R$ 100 foram para o fundo de saúde da prefeitura.
 2. **A emenda vem por cima do repasse normal do SUS.** De cada R$ 100 que as prefeituras receberam do SUS federal,
    R$ 5 vinham de emenda em 2016 e R$ 17 em 2024. Entre 2016–17 e
    2022–24, nas cidades que menos ganharam emenda o repasse normal subiu R$ 126 por morador; nas que
    mais ganharam, R$ 120. Em regressão (mesmo estado e porte), cada R$ 1 a mais de emenda vem com
    R$ -0,07 de repasse normal (ep 0,03) e R$ 0,93 de SUS federal no total.
-3. **A prefeitura gasta mais com saúde.** Cada R$ 1 a mais de emenda vem com R$ 0,74 a mais de gasto em
+3. **A prefeitura gasta mais com saúde.** Cada R$ 1 a mais de emenda vem com R$ 0,73 a mais de gasto em
    saúde (mesmo estado e porte; ep 0,06). Nos grupos: emenda -8 e gasto +564 por morador nas que
    menos ganharam; emenda +171 e gasto +705 nas que mais ganharam.
 4. **A saúde não melhorou mais onde chegou mais emenda.** Entre cidades do mesmo porte que partiam do mesmo nível:
@@ -27,7 +27,7 @@ página não refaz conta nenhuma.
 | Indicador | metade com menos emenda | metade com mais emenda | por R$ 100 de emenda por morador | antes da pandemia (menos contra mais) |
 |---|---|---|---|---|
 | internações sensíveis à atenção primária (por mil moradores) | 10,1 → 9,4 | 10,7 → 10,3 | 0,12 (ep 0,04) | 10,3 → 9,9 contra 10,7 → 10,6 |
-| grávidas com 7 consultas de pré-natal ou mais (%) | 69,8 → 78,3 | 67,5 → 77,0 | -0,03 (ep 0,06) | 69,3 → 73,6 contra 66,8 → 71,3 |
+| grávidas com 7 consultas de pré-natal ou mais (%) | 69,8 → 78,4 | 67,5 → 76,9 | -0,03 (ep 0,06) | 69,3 → 73,6 contra 66,8 → 71,3 |
 | pré-natal começado no 1º trimestre (%) | 81,0 → 85,7 | 80,0 → 85,2 | -0,03 (ep 0,06) | 80,5 → 83,0 contra 79,8 → 81,9 |
 | mortalidade infantil (por mil nascidos) | 12,3 → 11,5 | 12,6 → 12,2 | 0,06 (ep 0,03) | 12,4 → 12,0 contra 12,7 → 12,5 |
 
@@ -56,6 +56,13 @@ página não refaz conta nenhuma.
   da proposta).
 - **Quanto pesa** (2024): a emenda paga ao fundo **municipal** dividida pelo que a prefeitura gastou com saúde. O fundo
   estadual fica fora (tem sede na capital, mas não é da prefeitura). Na cidade do meio, R$ 9,1 de cada R$ 100.
+- **De quem é o fundo**: o nome diz se é do estado ou da prefeitura; quando o nome engana, vale o CNPJ. É o caso do "Fundo
+  Especial de Saúde", em Campo Grande, que é do governo de Mato Grosso do Sul.
+- **Os hospitais de 2017**: só nesse ano, a planilha traz 413 entidades privadas (hospitais, Santas Casas, APAEs) no lugar do
+  fundo. Aqui elas contam com o fundo da prefeitura, que foi quem recebeu do FNS e repassou (Portaria GM/MS 788/2017, art.
+  6º): esse dinheiro está na receita e no gasto da prefeitura, com que a emenda é comparada. Conferimos 30 delas nos
+  pagamentos do FNS: nenhum está no nome da entidade, e 49 das 66 propostas aparecem pagas ao fundo da prefeitura, com a
+  mesma portaria e o mesmo valor. As outras 17 não casaram com nenhum pagamento.
 - **Grupos**: quintos das cidades pela variação (ou pelo total) da emenda por morador, cortados dentro de cada estado e
   porte (ou só porte, nos indicadores). Saem os 1% de cada ponta da variação, que são erro de lançamento.
 - **Mesmo ponto de partida**: dentro de cada porte, as cidades em dez faixas pelo nível do indicador em 2015–17; cada faixa
@@ -71,7 +78,17 @@ página não refaz conta nenhuma.
 - O ano da planilha do FNS é o da proposta; o do Portal e o da prefeitura, o do pagamento.
 - Na cidade, a emenda vem por cima do repasse normal. No orçamento federal o dinheiro da saúde é um só: o que vai por
   emenda pode ter deixado de ir por outro caminho, para outro lugar.
-- R$ 39 milhões ficaram sem cidade reconhecida.
+- R$ 30 milhões ficaram sem cidade reconhecida.
+
+## O que mudou em 31/12/2026
+
+- O "Fundo Especial de Saúde" de Mato Grosso do Sul contava como da prefeitura de Campo Grande. Agora conta como do governo do
+  estado. Em Campo Grande, a emenda de 2024 passou de R$ 10,5 para R$ 1,2 de cada R$ 100 gastos com saúde.
+- Quatro cidades que trocaram de nome (três no RN e uma na PB) passaram a ser reconhecidas também pelo nome antigo.
+- As respostas são as mesmas. As cidades com R$ 10 ou mais de cada R$ 100 continuam 2.452: Campo Grande saiu e Boa Saúde (RN), a
+  antiga Januário Cicco, entrou.
+- Nas cidades com mais de 500 mil moradores, a emenda por morador na cidade do meio caiu de R$ 36 para R$ 31. Por isso a
+  cidade pequena passou de 6 para 7 vezes mais por morador.
 
 ## Como refazer
 

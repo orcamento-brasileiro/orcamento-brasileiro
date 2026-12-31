@@ -24,7 +24,7 @@ from pathlib import Path
 
 import duckdb
 
-CPF = re.compile(r"(?<!\d)\d{3}[.\s]?\d{3}[.\s]?\d{3}[\s.-]?\s?\d{2}(?!\d)")
+CPF = re.compile(r"(?<!\d)\d{3}[.\s]?\d{3}[.\s]?\d{3}[\s.\-\u2010-\u2015]{0,3}\d{2}(?!\d)")   # "123.456.789 - 00" também
 FORA = re.compile(r"(?i)^(cnpj|cnpj_favorecido|conta|emenda|ibge|siafi)$")
 # Nos JSON do site, as chaves e os campos de código: o CNPJ (14 dígitos) e o código da emenda (o número do mapa).
 CODIGO = re.compile(r"^\d{14}$|^\d{8}$|^\d{12}$|^\d{7}$")
@@ -80,7 +80,7 @@ def no_parquet(arq: Path, con) -> list[str]:
             continue
         valores = [v for (v,) in con.execute(
             f"""SELECT DISTINCT "{nome}" FROM '{arq}'
-                WHERE regexp_matches("{nome}", '(^|[^0-9])[0-9]{{3}}[. ]?[0-9]{{3}}[. ]?[0-9]{{3}}[ .-]? ?[0-9]{{2}}([^0-9]|$)')
+                WHERE regexp_matches("{nome}", '(^|[^0-9])[0-9]{{3}}[. ]?[0-9]{{3}}[. ]?[0-9]{{3}}[ .\u2010-\u2015-]{{0,3}}[0-9]{{2}}([^0-9]|$)')
                 {"" if DIGITO else "LIMIT 5"}"""
         ).fetchall()]
         if DIGITO:

@@ -38,7 +38,7 @@ def coleta(lics=(), cons=(), emendas=None):
             "lugares": {"mun-1": {"licitacoes": list(lics), "contratos": {"dias": dias, "maiores": list(cons)}, "emendas": emendas}}}
 
 
-EMENDA = {"mes": "2026-11", "total": 305345, "n": 2, "maiores": [{"para": "Postos de saúde", "autor": "Fulana", "valor": 300000}]}
+EMENDA = {"mes": "2026-11", "total": 305345, "n": 2, "maiores": [{"para": "Postos de saúde", "autor": "Fulana", "cargo": "senadora", "valor": 300000}]}
 
 
 def test_depois_do_envio_nada_se_repete():
@@ -101,6 +101,7 @@ def test_documento():
     assert "Boiadeira Music" in doc and "Maria da Silva" not in doc + texto          # o nome de uma pessoa não vai no e-mail
     assert "Alfa · 2 contratos" in doc and "Obra 3" not in doc                            # três itens por lista
     assert "**" not in doc + texto and "Além das obras, uma licitação de compra ou serviço está aberta." in texto
+    assert "Postos de saúde: R$ 300 mil (Fulana, senadora)" in texto
     assert "R$ 46" in texto                                                          # o resto dos R$ 100
     assert "Em 2025, a cidade recebeu R$ 50,2 milhões em emendas" in texto and "Em novembro de 2026, a prefeitura recebeu R$ 305 mil, de duas emendas." in texto
 

@@ -72,6 +72,8 @@ def nome_empresa(s: str) -> str:
     """"BOIADEIRA MUSIC LTDA - ME" → "Boiadeira Music". A sigla ("LCM Construção") fica em maiúsculas."""
     s = re.sub(r"\s+", " ", s or "").strip()
     s = s.upper() if s.islower() else s
+    marca = re.split(r"\s+[-–]\s+", s)[0]   # "DUNA PSA - COMERCIO DE VEICULOS E PECAS LTDA"
+    s = marca if len(marca) >= 4 else s
     s = re.sub(r"^[\d./-]{8,}\s+", "", s)
     antes = None
     while s != antes:
@@ -239,7 +241,7 @@ def s_emendas(b: dict) -> dict | None:
         nome = MESES[int(mes) - 1] + (f" de {a}" if ano or int(mes) == 12 else "")
         quem = _quem(r)
         partes.append(f"Em {nome}, {quem} recebeu **{moeda(m['total'])}**{'' if ano else ' de deputados e senadores'}, de {quantas(m['n']).lower()} {'emenda' if m['n'] == 1 else 'emendas'}." + (" As maiores:" if m["n"] > len(m["maiores"]) else ""))
-        itens = [(x["para"] or "Uso não informado", x["autor"], moeda(x["valor"]), None) for x in m["maiores"]]
+        itens = [(x["para"] or "Uso não informado", ", ".join(p for p in (x["autor"], x.get("cargo")) if p), moeda(x["valor"]), None) for x in m["maiores"]]
     return {"pergunta": "Chegou dinheiro de emenda?" if m else ano["pergunta"], "texto": " ".join(partes), "itens": itens, "link": (r["url"] + "#emendas", "Ver as emendas")}
 
 

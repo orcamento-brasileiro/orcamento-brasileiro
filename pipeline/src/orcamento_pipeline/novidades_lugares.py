@@ -29,6 +29,7 @@ import datetime as dt
 import gzip
 import json
 import re
+import time
 import urllib.parse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -43,7 +44,9 @@ from .textos_contratos import Limpador, pessoas_dos_contratos
 
 ABERTAS = "https://pncp.gov.br/api/consulta/v1/contratacoes/proposta"
 PORTAL = "https://pncp.gov.br/app"
-CONCORRENCIA, PREGAO = (4, 5), (6, 7)   # eletrônica e presencial
+CONCORRENCIA = 4, 5   # eletrônica e presencial
+PREGAO_ELETRONICO, PREGAO_PRESENCIAL = 6, 7
+RITMO = 2.5   # segundos entre as consultas de licitação: a cada 1,3 s o portal bloqueia depois de seis pedidos (medido em 31/12/2026)
 DIAS_ABERTAS = 180    # até quando vai o prazo das licitações procuradas
 MAIORES_DO_DIA = 5    # contratos guardados por dia e lugar: bastam para saber os maiores de qualquer período
 FATIA_ABSURDA = 0.5   # uma compra só de mais de metade do que o lugar gasta no ano é erro de digitação
@@ -55,7 +58,7 @@ FORA_DO_EXECUTIVO = re.compile(r"(?i)\bc[âa]mara\s+(?:municipal|de vereadores)|
 
 # ---------------------------------------------------------------- títulos
 
-MAXIMO = 90
+MAXIMO = 80
 _ART = r"(?:(?:as|os|a|o|uma?)\s+)"
 _DE = r"(?:de|das|dos|da|do)\b"
 _ENG = r"engenharia(?:\s+(?:civil|el[ée]trica))?"
@@ -151,6 +154,9 @@ def sem_formula(texto: str) -> str:
     s = re.sub(r"(?i)\bobras?\s*(?:/|e|e/ou)\s*servi[çc]os?(?:\s+comuns?|\s+especia(?:l|is))?\s+de\s+engenharia\b", "obras", s)
     s = re.sub(r"(?i)\b(obras?)(?:\s+comuns?|\s+especia(?:l|is))?\s+de\s+engenharia(?:\s+civil)?\b", r"\1", s)
     s = re.sub(r"(?i)\b(\w{4,}) \1\b", r"\1", s)
+    s = re.sub(r"(?i)\b([nd]o)(munic[íi]pio)\b", r"\1 \2", s)
+    if (m := MATERIAL.search(s)) and m.start() >= 20 and re.match(r"\s*(?!constru|reform|paviment|drena|amplia)\w+,", s[m.end():]):
+        s = s[: m.start()]   # a lista de insumos continua ("…, ferramentas, transporte, ensaios"): o que interessa já foi dito
     s = MATERIAL.sub(" ", s)
     antes = None
     while s and s != antes:
@@ -191,6 +197,8 @@ def titulo_curto(texto: str, cidade: str = "", uf: str = "") -> str:
     if len(s) > MAXIMO:
         corte = s[:MAXIMO + 1]
         virgula = max(corte.rfind(", "), corte.rfind(" ("), corte.rfind("; "))
+        if virgula < 35:   # "Pavimentação de vias da região central e repavimentação de…": fica a primeira parte
+            virgula = corte.rfind(" e ")
         cortado = virgula < 35
         s = corte[: corte.rfind(" ")] if cortado else corte[:virgula]
     else:
@@ -219,22 +227,25 @@ def e_obra(texto: str) -> bool:
     s = sem_formula(inteiro)[:220]
     if SO_PAPEL.search(s) or re.search(r"(?i)^.{0,60}\bconsultoria\b", s):
         return bool(EXECUTA.search(inteiro[:400])) and bool(E_OBRA.search(inteiro)) and not re.search(r"(?i)^(?:supervis|fiscaliza|coordena|gerenciamento|apoio|consultoria)", s)
+    if re.match(r"(?i)servi[çc]os?\b(?!.{0,30}\bengenharia)", s):   # "serviço móvel pessoal, visando à ampliação da infraestrutura": a obra é só a finalidade
+        s = re.split(r"(?i)\b(?:visando|com\s+vistas|objetivando|a\s+fim\s+de|destinad[oa]s?|em\s+apoio)\b", s)[0]
     return bool(E_OBRA.search(s) or CONTRATA_OBRA.search(inteiro))
 
 
 # ---------------------------------------------------------------- licitações abertas
 
-def abertas(hoje: dt.date, modalidade: int, paralelo: int = 4, **filtro: str) -> list[dict]:
-    """Todas as páginas de uma modalidade. Levanta erro se o portal não responde: sem a lista inteira, não há como dizer
-    que a cidade não tem licitação."""
-    def pagina(n: int) -> dict:
+def abertas(hoje: dt.date, modalidade: int, **filtro: str) -> list[dict]:
+    """Todas as páginas de uma modalidade, uma por vez. Levanta erro se o portal não responde: sem a lista inteira, não há
+    como dizer que a cidade não tem licitação."""
+    xs, n, total = [], 1, 1
+    while n <= total:
         q = urllib.parse.urlencode({"dataFinal": f"{hoje + dt.timedelta(days=DIAS_ABERTAS):%Y%m%d}", "codigoModalidadeContratacao": modalidade,
                                     "pagina": n, "tamanhoPagina": 50, **filtro})
-        return contratos.baixar_json(f"{ABERTAS}?{q}") or {}
-    primeira = pagina(1)
-    with ThreadPoolExecutor(paralelo) as ex:
-        resto = list(ex.map(pagina, range(2, (primeira.get("totalPaginas") or 1) + 1)))
-    return [x for p in (primeira, *resto) for x in p.get("data") or []]
+        d = contratos.baixar_json(f"{ABERTAS}?{q}") or {}
+        xs += d.get("data") or []
+        total, n = d.get("totalPaginas") or 1, n + 1
+        time.sleep(RITMO)
+    return xs
 
 
 def do_executivo(esfera: str | None, poder: str | None, orgao: str, unidade: str = "") -> bool:
@@ -292,19 +303,13 @@ def licitacoes(alvos: set[str], hoje: dt.date) -> tuple[dict[str, list[dict]], s
     for m in CONCORRENCIA:
         guardar(abertas(hoje, m), "concorrencia")
 
-    def pregoes(alvo: str) -> list[dict] | None:
+    guardar(abertas(hoje, PREGAO_PRESENCIAL), "pregao")
+    for alvo in sorted(a for a in alvos if a.startswith("mun-")):
         try:
-            return [x for m in PREGAO for x in abertas(hoje, m, 1, codigoMunicipioIbge=alvo[4:])]
+            guardar(abertas(hoje, PREGAO_ELETRONICO, codigoMunicipioIbge=alvo[4:]), "pregao")
         except RuntimeError as erro:
             print(f"  {alvo}: {erro}", flush=True)
-            return None
-    cidades = sorted(a for a in alvos if a.startswith("mun-"))
-    with ThreadPoolExecutor(4) as ex:
-        for alvo, xs in zip(cidades, ex.map(pregoes, cidades)):
-            if xs is None:
-                falhou.add(alvo)
-            else:
-                guardar(xs, "pregao")
+            falhou.add(alvo)
     return {a: juntar_repetidas(v) for a, v in brutas.items()}, falhou
 
 
@@ -422,8 +427,9 @@ def emendas(lugares: dict[str, dict], hoje: dt.date) -> dict[str, dict]:
         d["emendas"].add(emenda)
         r = lugares[alvo]
         para = para_que(pedidos.get((emenda, codigo)) or pedidos.get((emenda, slug(favorecido or ""))) or [], tipo, area, r["nome"] if r["esfera"] == "mun" else "", r["uf"])
-        nome = quem_mandou.get(slug(autor), {}).get("nome", autor)
-        linha = d["linhas"].setdefault((nome, para), {"para": para, "autor": nome, "valor": 0.0})
+        a = quem_mandou.get(slug(autor), {})
+        nome, cargo = a.get("nome", autor), (a.get("cargo") or "").split(",")[0]
+        linha = d["linhas"].setdefault((nome, para), {"para": para, "autor": nome, "cargo": cargo[:1].lower() + cargo[1:], "valor": 0.0})
         linha["valor"] += valor
     return {a: {"mes": d["mes"], "total": round(d["total"]), "n": len(d["emendas"]),
                 "maiores": [{**x, "valor": round(x["valor"])} for x in sorted(d["linhas"].values(), key=lambda x: -x["valor"])[:3]]} for a, d in saida.items()}
@@ -483,7 +489,7 @@ def coletar(alvos: list[str], desde: dt.date, hoje: dt.date, site: str) -> dict:
             **({"erro": True} if alvo in falhou else {}),
             "licitacoes": sorted(lics, key=lambda x: -(x["valor"] or 0)),
             "contratos": {"dias": {d: [n, round(v, 2)] for d, (n, v) in sorted(dias.items())},
-                          "maiores": [{"titulo": titulo(x, r), "quem": filtro.fornecedor(x["texto"], x["quem"], x["pessoa"]), "pessoa": x["pessoa"], "valor": x["valor"],
+                          "maiores": [{"titulo": titulo(x, r), "quem": aplicativo.acentos(filtro.fornecedor(x["texto"], x["quem"], x["pessoa"])), "pessoa": x["pessoa"], "valor": x["valor"],
                                        "publicado": x["publicado"], "url": x["url"]} for x in maiores]},
             "emendas": recebidas.get(alvo)}
     return {"desde": desde.isoformat(), "ate": ate.isoformat(), "mesEmendas": "%d-%02d" % mes_fechado(hoje), "lugares": saida}

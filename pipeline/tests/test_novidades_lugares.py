@@ -19,6 +19,8 @@ from orcamento_pipeline import contratos, novidades_lugares as n
     ("prestac?o de serviços de manutenc?o corretiva dos trens", "Manutenção corretiva dos trens"),
     ("Contratação emergencial da Associação Hospitalar Vila Nova", "Contratação emergencial da Associação Hospitalar Vila Nova"),
     ("Contratação integrada de empresa para a elaboração de projetos básico e executivo e execução das obras de implantação do corredor de transportes", "Implantação do corredor de transportes"),
+    ("Contratação de serviços de construção do Quartel da Polícia Militar Ambiental, com fornecimento de materiais, mão de obra, equipamentos, transporte, instalações provisórias", "Construção do Quartel da Polícia Militar Ambiental"),
+    ("Contratação de serviço de telefonia móvel, visando à concessão de subvenção", "Telefonia móvel"),
     ("REGISTRO DE PREÇOS", ""), ("Fulana de Tal, inscrita no CNPJ 47189589000181", ""),
     ("02 (dois) veículos tipo ambulância", "2 veículos tipo ambulância"),
     ("Módulos e equipamentos esportivos.Serão contemplados os seguintes itens", "Módulos e equipamentos esportivos"),
@@ -52,6 +54,7 @@ def test_titulo_nao_comeca_no_meio_da_frase():
     ("Elaboração de projeto executivo para a reforma dos laboratórios", False),
     ("Contratação integrada de empresa para a elaboração de projetos básico e executivo, bem como a execução de obras de drenagem", True),
     ("Contratação de obra de engenharia referente à conclusão da ETE Campinas", True),
+    ("Contratação de serviços móvel pessoal (SMP), visando à concessão de subvenção, para ampliação da infraestrutura de telecomunicações", False),
     ("Contratação de empresa para a fiscalização da execução da obra de alargamento da praia", False),
     ("Supervisão e fiscalização das obras do corredor de ônibus", False),
     ("Serviços de limpeza com dedicação exclusiva de mão de obra", False),
@@ -108,8 +111,15 @@ def test_portal_mudo_nao_vira_cidade_sem_licitacao(monkeypatch):
             raise RuntimeError("sem resposta")
         return {"data": [aberta()], "totalPaginas": 1} if "Contratacao=4" in url else None
     monkeypatch.setattr(contratos, "baixar_json", json_)
+    monkeypatch.setattr(n, "RITMO", 0)
     lics, falhou = n.licitacoes({"mun-4205407"}, dt.date(2026, 12, 27))
     assert falhou == {"mun-4205407"} and len(lics["mun-4205407"]) == 1
+
+
+def test_abertas_le_todas_as_paginas(monkeypatch):
+    monkeypatch.setattr(n, "RITMO", 0)
+    monkeypatch.setattr(contratos, "baixar_json", lambda url: {"data": [url.split("pagina=")[1].split("&")[0]], "totalPaginas": 3})
+    assert n.abertas(dt.date(2026, 12, 27), 4) == ["1", "2", "3"]
 
 
 def test_mes_fechado():

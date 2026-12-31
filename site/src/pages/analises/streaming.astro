@@ -35,16 +35,19 @@ const partes = [
         </div>
 
         <p class="texto abre">
-          O Brasil já tem uma contribuição que paga filmes e séries nacionais, a Condecine. Ela é cobrada das empresas de
-          telefone e TV paga, dos filmes lançados e do que se paga por eles ao exterior. Uma lei publicada em{" "}
-          {d.lei.publicada} cria mais uma: sobre o que os streamings, as TVs por aplicativo e as plataformas de vídeos de
-          usuários faturam no Brasil. Um streaming que fatura {d.grande.receita} por ano vai dever {d.grande.devida}. Mas a
-          lei deixa abater, ou seja, descontar dessa conta, uma parte do que ele gastou com obras brasileiras. Vamos seguir o
-          dinheiro.
+          Quem paga são os streamings, as TVs por aplicativo e as plataformas de vídeos de usuários, sobre o que faturam no
+          Brasil. Um streaming que fatura {d.grande.receita} por ano terá de pagar {d.grande.devida}, antes dos descontos. Quem
+          fatura menos de {d.entrada.em} não paga nada.
+        </p>
+        <p class="texto segue">
+          A cobrança foi criada por uma lei publicada em {d.lei.publicada}. É um tipo novo da Condecine, a contribuição que já
+          paga filmes e séries nacionais e hoje é cobrada de empresas de telefone e TV paga, dos filmes lançados e do que se paga
+          por eles ao exterior. A lei deixa o streaming e a TV por aplicativo abater, ou seja, descontar da conta, uma parte do
+          que gastaram com obras brasileiras independentes. Vamos seguir R$&nbsp;100 dessa conta.
         </p>
 
         <figure class="divisao">
-          <figcaption>De cada R$&nbsp;100 que a empresa deve, para onde vai o dinheiro</figcaption>
+          <figcaption>De cada R$&nbsp;100 da conta, para onde vai o dinheiro</figcaption>
           {d.barras.map((b) => (
             <div class="caso">
               <p>{b.quem}</p>
@@ -94,10 +97,10 @@ const partes = [
 
         <section class="cartoes" aria-label="Os números principais">
           <div class="cartao">
-            <h2>Quanto deve um streaming que fatura {d.grande.receita} no Brasil?</h2>
+            <h2>Quanto terá de pagar um streaming que fatura {d.grande.receita} no Brasil?</h2>
             <dl>
               <dt class="num">{d.grande.devida}</dt>
-              <dd>por ano: <strong>R$&nbsp;{d.cada100}</strong> de cada R$&nbsp;100 que fatura</dd>
+              <dd>por ano, antes dos descontos: <strong>R$&nbsp;{d.cada100}</strong> de cada R$&nbsp;100 que fatura</dd>
             </dl>
           </div>
           <div class="cartao">
@@ -213,7 +216,7 @@ const partes = [
         </section>
 
         <section class="parte">
-          <h2>Quem paga, e quanto</h2>
+          <h2>Quem paga, e quanto?</h2>
           <p class="texto">
             Paga quem oferece o serviço a usuários no Brasil, mesmo com sede em outro país. A conta é sobre o que a empresa fatura
             aqui em um ano, com a publicidade e sem os impostos sobre a venda. TV por aplicativo, a que passa canais ao vivo pela internet, paga
@@ -240,8 +243,8 @@ const partes = [
             metade. Cada capítulo ou episódio conta como uma obra.
           </p>
           <p class="texto">
-            <strong>A tabela dá um salto.</strong> Um streaming que fatura quase {d.salto.em} deve {d.salto.antes}. Ao chegar a{" "}
-            {d.salto.em}, passa a dever {d.salto.depois}: são {d.salto.aMais} a mais de uma vez. Na tabela das plataformas de vídeos
+            <strong>A tabela dá um salto.</strong> Um streaming que fatura quase {d.salto.em} terá de pagar {d.salto.antes}. Ao chegar a{" "}
+            {d.salto.em}, a conta passa para {d.salto.depois}: são {d.salto.aMais} a mais de uma vez. Na tabela das plataformas de vídeos
             de usuários isso não acontece.
           </p>
           <p class="texto">
@@ -362,6 +365,7 @@ const partes = [
   .texto { margin: 0; font-size: 17px; line-height: 1.6; color: var(--texto-2); }
   .texto strong { color: var(--tinta); }
   .texto.abre { margin-top: 24px; }
+  .texto.segue { margin-top: 14px; }
   .rotulo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
   .resposta { margin-top: 28px; padding: 22px 24px; background: var(--tinta); color: var(--papel); display: flex; flex-direction: column; gap: 10px; }

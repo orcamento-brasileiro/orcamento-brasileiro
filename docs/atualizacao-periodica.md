@@ -180,7 +180,7 @@ pastas do espelho, pelo DuckDB no navegador. Nenhuma página lê `pipeline/refer
 ### Análises
 
 Todas as `/analises/*` leem `analises/<slug>/resultados.json`, commitado na raiz do repositório, gerado pelo
-`analise-*` de cada uma (algumas com `insumos.json` montado à mão: `pec-ajuste-fiscal`, `trava-beneficios`). Nenhuma
+`analise-*` de cada uma (algumas com `insumos.json` montado à mão: `pec-ajuste-fiscal`, `trava-beneficios`, `streaming`). Nenhuma
 roda na publicação. São estudos com data e ano fixos; não entram no plano de atualização periódica.
 
 | Rota | Comando |
@@ -193,6 +193,7 @@ roda na publicação. São estudos com data e ano fixos; não entram no plano de
 | `/analises/imposto-topo` | `analise-imposto-topo` |
 | `/analises/pec-ajuste-fiscal` | `analise-pec-ajuste-fiscal` |
 | `/analises/trava-beneficios` | `analise-trava-beneficios` |
+| `/analises/streaming` | `analise-streaming` |
 
 ## Plano
 

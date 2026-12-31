@@ -5,6 +5,7 @@
  * saúde, educação, ruas e emendas e "O que chama atenção".
  */
 import { ehColetivo, nomeAutor } from "./autores-emendas";
+import { apoioDaCidade } from "./emendas-apoio";
 import { caminhoPolitico, docPoliticos, politicoDoAutor } from "./politicos";
 import { cidadeSimples, type CidadeSimples, type Linha } from "./cidade-simples";
 import { docCidades, medianaDa, type Cidade } from "./cidades";
@@ -190,12 +191,13 @@ export async function cidadeHistoria(c: Cidade) {
 
   // ---- As emendas: quanto veio, quem mandou e para quê
   const em = emendasDe(c, "mun");
+  const apoio = em && apoioDaCidade(c, em.ano);
   const razaoEm = em && em.total > 0 && em.mediana ? em.porHab / em.mediana : null;
   const emendas = em && em.total > 0 ? {
     ano: em.ano, total: em.total, porHab: em.porHab, mediana: em.mediana || null,
     comparacao: razaoEm === null ? "" : razaoEm < 0.5 ? "Por morador, é menos da metade do que chega às cidades parecidas." : Math.abs(razaoEm - 1) < 0.1 ? "Por morador, é quase o mesmo que nas cidades parecidas."
       : razaoEm >= 1.95 ? `Por morador, é ${razaoEm < 2.05 ? "o dobro" : `${nf1.format(razaoEm).replace(/,0$/, "")} vezes`} do que chega às cidades parecidas.`.replace("vezes do que", "vezes o que") : `Por morador, é ${nf0.format(100 * Math.abs(razaoEm - 1))}% a ${razaoEm > 1 ? "mais" : "menos"} que nas cidades parecidas.`,
-    autores: em.autores.filter(([, v]) => v > 0).slice(0, 5).map(([quem, v]) => { const n = nomeAutor(quem), href = politicoDoAutor(n); return { nome: n, href, sub: ehColetivo(quem) ? "emenda coletiva" : (href && CARGO.get(href)) || "", v, valor: moedaCurta(v) }; }),
+    autores: em.autores.filter(([, v]) => v > 0).slice(0, 5).map(([quem, v]) => { const n = nomeAutor(quem), href = politicoDoAutor(n); return { nome: n, href, sub: ehColetivo(quem) ? "emenda coletiva" : (href && CARGO.get(href)) || "", ...(apoio && /^com/i.test(quem) ? { sub: "emenda de comissão", ver: ["#emendas-apoio", "veja quem apoiou"] as [string, string] } : {}), v, valor: moedaCurta(v) }; }),
     areas: em.areas.filter(([, v]) => v > 0).slice(0, 4).map(([area, v]) => ({ nome: AREA_EMENDA[area] ?? area, sub: "", href: null, v, valor: moedaCurta(v) })),
   } : null;
 

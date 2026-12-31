@@ -247,6 +247,19 @@ uv run --project pipeline politicos --tse
   em janeiro, abril, julho e outubro. Fora disso, dá para pedir no botão "Run workflow" do `politicos.yml`, com a
   opção marcada. Se a Receita falhar, a carga segue com o cache.
 
+## Emendas por político no MCP: a lista de deputados e senadores
+
+```bash
+uv run --project pipeline mcp-emendas --cadastro
+```
+
+- **O que baixa:** os deputados federais e senadores desde 2011, dos dados abertos da Câmara e do Senado (menos de um minuto).
+  É com essa lista que o MCP (mcp/README.md) liga o nome do autor na CGU a uma pessoa.
+- **Quando:** a cada legislatura nova (a 58 começa em 1º de fevereiro de 2027; acrescente o número em `LEGISLATURAS`, em
+  `pipeline/src/orcamento_pipeline/mcp_emendas.py`), ou quando a geração do MCP avisar que um nome está "fora do cadastro".
+- **Depois:** commit de `pipeline/referencia/congresso-desde-2011.json`. As emendas em si não precisam de nada à mão: a
+  publicação do site refaz os arquivos do MCP a cada vez.
+
 ## Emendas dos deputados estaduais
 
 ```bash
@@ -380,7 +393,7 @@ Não precisa lembrar destes. Os que abrem um PR em rascunho só pedem para você
 | `publicar.yml` | todo dia, 6h de Brasília, e a cada push na `main` | roda o `dados.sh`, gera e publica o site, envia ao bucket e limpa o cache | nada |
 | `bimestral.yml` | dias 1 e 31, e toda segunda | relatório bimestral (RREO) das prefeituras, no release `dados-siconfi` | nada |
 | `rgf-prefeituras.yml` | toda segunda de março a julho; dia 1 nos outros meses | dívida e gasto com pessoal das prefeituras, no release `dados-siconfi` | nada |
-| `emendas-explorador.yml` | toda terça | explorador de emendas e mapa das emendas (CGU); envia ao bucket e limpa o cache | conferir e mesclar o PR |
+| `emendas-explorador.yml` | toda terça | explorador de emendas, mapa das emendas e quem apoiou as emendas de comissão (CGU); envia ao bucket e limpa o cache | conferir e mesclar o PR |
 | `contratos.yml` | toda segunda de janeiro a abril | contratos do PNCP do último ano fechado; envia os Parquet ao bucket | conferir e mesclar o PR |
 | `defesa.yml` | dia 15 | /defesa: orçamento, relatório do Tesouro, folha dos militares do último mês publicado e Banco Mundial | conferir e mesclar o PR |
 | `supersalarios.yml` | dia 20 | juízes e promotores acima do teto (DadosJusBr) | conferir e mesclar o PR |

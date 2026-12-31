@@ -22,6 +22,7 @@
 .ch .cc-ls > li > span, .ch .cc-ls > li > div { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .ch .cc-ls small { display: block; font-size: 15px; font-weight: 400; line-height: 1.45; color: var(--texto-3); }
 .ch .cc-ls a { color: var(--verde); }
+.ch .cc-ls a.ver { display: inline-block; white-space: nowrap; }
 .ch .cc-ls > li > strong { flex-shrink: 0; max-width: 50%; margin: 0; font: 700 21px/1.3 var(--serifa); letter-spacing: -0.015em; text-align: right; }
 .ch .cc-ls.com-barra > li { position: relative; padding: 9px 0 27px; border-top: 0; }
 .ch .cc-ls.com-barra > li::after { content: ""; position: absolute; left: 0; bottom: 9px; width: var(--v); min-width: 2px; height: 12px; background: var(--verde); }

@@ -270,41 +270,37 @@ const descricao = r
   const cnpj8 = (r) => r.replace(/^(\d{2})(\d{3})(\d{3})$/, "$1.$2.$3");
   const frase = (s) => { const t = s && s === s.toUpperCase() ? s.toLowerCase() : s || ""; return t.charAt(0).toUpperCase() + t.slice(1); };
 
-  let conn;
+  const { abrirMotor, avisarDemora, mostrarFalha } = await import("/explorador/motor.js");
+  let duck;   // o motor aberto (public/explorador/motor.js)
   function carregando(texto) {
     saida.hidden = false;
     saida.innerHTML = `<div class="carregando" role="status"><div class="barra-carga" aria-hidden="true"><i></i></div><p><strong>${esc(texto)}</strong></p>
       <p class="menor">A consulta roda no seu navegador: o motor leva alguns segundos para ligar.</p></div>`;
+    avisarDemora(saida);
   }
   async function conectar() {
     carregando("Preparando o motor de consulta…");
-    const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm");
-    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
-    const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
-    const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
-    await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-    URL.revokeObjectURL(url);
-    conn = await db.connect();
+    duck = await abrirMotor();
   }
-  const consulta = async (sql, valores = []) => {
-    const stmt = await conn.prepare(sql);
-    const t = await stmt.query(...valores);
-    await stmt.close();
-    return t.toArray().map((l) => l.toJSON());
-  };
+  const consulta = (sql, valores) => duck.consulta(sql, valores);
   const num = (v) => (v === null || v === undefined ? 0 : Number(v));
 
   async function iniciar() {
     inicio.hidden = true;
-    try {
+    const rodar = async () => {
       await conectar();
       if (empresa) await ficha(empresa);
       else if (lista) await listar();
       else await busca(q);
+    };
+    try {
+      // Se falhar, uma segunda vez, do começo e com um motor novo: o que falhou não pode ser usado de novo (ver motor.js).
+      try { await rodar(); } catch (erro) { console.warn("empresas, segunda tentativa:", erro); duck?.fechar(); await rodar(); }
       saida.scrollIntoView({ block: "start" });
     } catch (erro) {
-      console.error(erro);
-      saida.innerHTML = `<p class="aviso">Não deu para consultar agora. Tente de novo em alguns minutos.</p><p><a href="/impostos/empresas">Voltar para a página inicial</a></p>`;
+      duck?.fechar();
+      mostrarFalha(saida, "as empresas", erro, "aviso");
+      saida.insertAdjacentHTML("beforeend", `<p><a href="/impostos/empresas">Voltar para a página inicial</a></p>`);
     }
   }
 

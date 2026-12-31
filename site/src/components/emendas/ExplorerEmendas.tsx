@@ -80,31 +80,25 @@ const MAX_MAPA = 30;
 const MAIS_DE_12: Dim[] = ["autor", "uf", "mun", "favorecido", "area"];
 const sem = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// ----- O DuckDB: carregado uma vez, na primeira consulta. -----
-let conexao: Promise<any> | null = null;
-function conectar(parquet: string) {
-  conexao ??= (async () => {
-    const endereco = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm";   // o mesmo da busca de /emendas
-    const duckdb: any = await import(/* @vite-ignore */ endereco);
-    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
-    const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
-    const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
-    await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-    URL.revokeObjectURL(url);
-    const c = await db.connect();
-    await c.query(`CREATE VIEW p AS SELECT * FROM read_parquet('${parquet}')`);
-    return c;
-  })();
-  conexao.catch(() => (conexao = null));
-  return conexao;
+// ----- O DuckDB: ligado uma vez, na primeira consulta, por public/explorador/motor.js (o mesmo da busca de /emendas). -----
+interface Motor { conn: any; consulta: (sql: string, v?: unknown[]) => Promise<any[]>; fechar: () => void }
+let ligado: Promise<Motor> | null = null;
+function ligar(parquet: string) {
+  return (ligado ??= (async () => {
+    // Fora do bundle, servido como está; o endereço completo evita que o Vite tente resolvê-lo.
+    const { abrirMotor } = await import(/* @vite-ignore */ new URL("/explorador/motor.js", location.origin).href);
+    const m: Motor = await abrirMotor();
+    try { await m.conn.query(`CREATE VIEW p AS SELECT * FROM read_parquet('${parquet}')`); } catch (e) { m.fechar(); throw e; }
+    return m;
+  })());
 }
-async function consulta(parquet: string, sql: string, v: unknown[] = []) {
-  const c = await conectar(parquet);
-  const st = await c.prepare(sql);
-  const r = await st.query(...v);
-  await st.close();
-  return r.toArray().map((l: any) => l.toJSON());
+/** Depois de uma falha, o motor não serve mais (ver motor.js): fecha esse, e a próxima consulta liga outro. */
+function desligar(qual: Promise<Motor>) {
+  if (ligado === qual) ligado = null;
+  qual.then((m) => m.fechar(), () => {});
 }
+/** A partir de quanto tempo esperando a página avisa que a conexão está lenta. */
+const DEMORA = 12_000;
 
 export default function ExplorerEmendas(props: Props) {
   const lerUrl = (): Estado => {
@@ -147,7 +141,9 @@ export default function ExplorerEmendas(props: Props) {
   const [serie, setSerie] = createSignal<Ponto[] | null>(null);
   const [nomes, setNomes] = createSignal<Record<string, string>>({});
   const [totaisTrilha, setTotaisTrilha] = createSignal<number[]>([]);
-  const [erro, setErro] = createSignal("");
+  const [erro, setErro] = createSignal(false);
+  const [lento, setLento] = createSignal(false);
+  const [tentativa, setTentativa] = createSignal(0);
   const [carregando, setCarregando] = createSignal(true);
   const [primeira, setPrimeira] = createSignal(true);
   const [busca, setBusca] = createSignal("");
@@ -157,32 +153,36 @@ export default function ExplorerEmendas(props: Props) {
 
   // Cada mudança de ano, filtro ou divisão refaz as consultas; uma consulta velha que chega tarde é jogada fora.
   let vez = 0;
+  let relogio: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(relogio));
   // Só refaz quando o que se pergunta muda (trocar mapa por lista, não).
-  const pergunta = createMemo(() => JSON.stringify([estado().ano, estado().filtros, estado().por]));
+  const pergunta = createMemo(() => JSON.stringify([estado().ano, estado().filtros, estado().por, tentativa()]));
   createEffect(on(pergunta, async () => {
     const { ano, filtros, por } = estado();
     const minha = ++vez;
-    setCarregando(true); setErro(""); setBusca("");
-    try {
+    setCarregando(true); setErro(false); setLento(false); setBusca("");
+    clearTimeout(relogio);
+    relogio = setTimeout(() => setLento(true), DEMORA);
+    const calcular = async ({ consulta }: Motor) => {
       const w = onde(filtros);
       const where = (extra: string[]) => { const t = [...extra, ...w.sql]; return t.length ? `WHERE ${t.join(" AND ")}` : ""; };
       const d = por ? DIMS[por] : null;
-      const lista = d ? await consulta(props.parquet,
+      const lista = d ? await consulta(
         `SELECT ${d.cod} AS cod, ${d.nome ? `mode(${d.nome})` : "NULL"} AS nome, sum(valor) AS v FROM p ${where(["ano = ?"])} GROUP BY 1 HAVING sum(valor) > 0`, [ano, ...w.v]) : [];
-      const [t] = await consulta(props.parquet, `SELECT coalesce(sum(valor), 0) AS v FROM p ${where(["ano = ?"])}`, [ano, ...w.v]);
-      const [tAno] = await consulta(props.parquet, `SELECT coalesce(sum(valor), 0) AS v FROM p WHERE ano = ?`, [ano]);
-      const s = await consulta(props.parquet, `SELECT ano, sum(valor) AS v FROM p ${where([`ano >= ${props.anos[0]}`])} GROUP BY ano ORDER BY ano`, w.v);
+      const [t] = await consulta(`SELECT coalesce(sum(valor), 0) AS v FROM p ${where(["ano = ?"])}`, [ano, ...w.v]);
+      const [tAno] = await consulta(`SELECT coalesce(sum(valor), 0) AS v FROM p WHERE ano = ?`, [ano]);
+      const s = await consulta(`SELECT ano, sum(valor) AS v FROM p ${where([`ano >= ${props.anos[0]}`])} GROUP BY ano ORDER BY ano`, w.v);
       const n: Record<string, string> = {};
       for (const f of filtros) {
         const dd = DIMS[f.dim];
-        if (dd.nome) { const [x] = await consulta(props.parquet, `SELECT mode(${dd.nome}) AS nome FROM p WHERE ${dd.cod} = ?`, [f.cod]); n[`${f.dim}:${f.cod}`] = nomeDe(f.dim, f.cod, x?.nome); }
+        if (dd.nome) { const [x] = await consulta(`SELECT mode(${dd.nome}) AS nome FROM p WHERE ${dd.cod} = ?`, [f.cod]); n[`${f.dim}:${f.cod}`] = nomeDe(f.dim, f.cod, x?.nome); }
         else n[`${f.dim}:${f.cod}`] = nomeDe(f.dim, f.cod);
       }
       // O total de cada passo da trilha, para os degraus.
       const tt: number[] = [];
       for (let i = 0; i < filtros.length - 1; i++) {
         const wi = onde(filtros.slice(0, i + 1));
-        const [x] = await consulta(props.parquet, `SELECT coalesce(sum(valor), 0) AS v FROM p WHERE ano = ? AND ${wi.sql.join(" AND ")}`, [ano, ...wi.v]);
+        const [x] = await consulta(`SELECT coalesce(sum(valor), 0) AS v FROM p WHERE ano = ? AND ${wi.sql.join(" AND ")}`, [ano, ...wi.v]);
         tt.push(x.v);
       }
       if (filtros.length) tt.push(t.v);
@@ -193,11 +193,19 @@ export default function ExplorerEmendas(props: Props) {
       setSerie(s.map((x: any) => ({ ano: x.ano, valores: valores(x.v) })));
       setCarregando(false); setPrimeira(false);
       });
-    } catch (e: any) {
-      if (minha === vez) setErro(String(e?.message ?? e));
-    } finally {
-      if (minha === vez) { setCarregando(false); setPrimeira(false); }
+    };
+    // Se falhar, uma segunda vez, com um motor novo. Se falhar de novo, a página diz que não deu e volta ao estado de antes da
+    // primeira resposta ("…"): os números que estavam na tela são de outra pergunta.
+    for (let i = 1; minha === vez; i++) {
+      const motor = ligar(props.parquet);
+      try { await calcular(await motor); break; } catch (e) {
+        desligar(motor);
+        if (minha !== vez) return;
+        console.warn("explorador de emendas:", e);
+        if (i === 2) { batch(() => { setErro(true); setCarregando(false); setPrimeira(true); setItens(null); setSerie(null); setTotaisTrilha([]); }); break; }
+      }
     }
+    if (minha === vez) { clearTimeout(relogio); setLento(false); }
   }));
 
   const trilha = () => estado().filtros.map((f, i) => ({ ...f, nome: nomes()[`${f.dim}:${f.cod}`] ?? "…", filtros: estado().filtros.slice(0, i + 1) }));
@@ -289,8 +297,6 @@ export default function ExplorerEmendas(props: Props) {
         </div>
       </div>
 
-      <Show when={erro()}><p class="exp-erro">Não foi possível consultar as emendas agora ({erro()}). Tente de novo em instantes.</p></Show>
-
       <section class="exp-topo">
         <div class="exp-titulo">
           <span class="sobretitulo">{ultimo() ? DIMS[ultimo()!.dim].rotulo : "Emendas parlamentares pagas"}</span>
@@ -307,8 +313,10 @@ export default function ExplorerEmendas(props: Props) {
         </div>
         <figure class="exp-serie">
           <figcaption>Pago por ano{ultimo() ? `: ${ultimo()!.nome}` : ""}</figcaption>
-          <BarrasAno serie={serie()} metrica="realizado" anoSelecionado={estado().ano} anoCorrente={anoCorrente} altura={120} rotulos="extremos"
-            rotuloMetrica="Pago" rotuloCorrente="até agora" onAno={(a) => mudar({ ano: a }, true)} />
+          <Show when={!erro()}>
+            <BarrasAno serie={serie()} metrica="realizado" anoSelecionado={estado().ano} anoCorrente={anoCorrente} altura={120} rotulos="extremos"
+              rotuloMetrica="Pago" rotuloCorrente="até agora" onAno={(a) => mudar({ ano: a }, true)} />
+          </Show>
         </figure>
       </section>
 
@@ -339,6 +347,7 @@ export default function ExplorerEmendas(props: Props) {
       {/* Procurar na lista e o aviso dos 30 maiores numa linha de altura fixa, presente em todos os níveis (vazia quando a
           lista é curta): o mapa fica sempre no mesmo lugar, do início ao último degrau. */}
       <div class="exp-lista-barra">
+        <Show when={lento()}><p class="exp-aviso" role="status"><strong>A conexão com os dados está lenta.</strong> Pode levar mais um minuto.</p></Show>
         <Show when={primeira() ? MAIS_DE_12.includes(estado().por!) : (itens()?.length ?? 0) > 12}>
           <label class="exp-filtrar">
             <span class="visually-hidden">Procurar na lista{primeira() ? "" : ` de ${itens()!.length.toLocaleString("pt-BR")}`}</span>
@@ -353,7 +362,12 @@ export default function ExplorerEmendas(props: Props) {
 
       <div class="exp-resultado" classList={{ "exp-ocupado": carregando() && !primeira(), "exp-ligando": primeira() }}>
         <Show when={!primeira()} fallback={
-          <div class="exp-carregando" aria-busy="true"><p><strong>Preparando o motor de consulta…</strong></p><p class="muted">O motor roda no seu navegador e leva alguns segundos para ligar; enquanto você fica nesta página, cada clique é rápido.</p></div>
+          <Show when={!erro()} fallback={
+            <div class="exp-carregando" role="alert"><p>Não deu para carregar as emendas. A conexão pode ter falhado no meio do caminho.</p>
+              <button type="button" class="botao" onClick={() => setTentativa(tentativa() + 1)}>Tentar de novo</button></div>
+          }>
+            <div class="exp-carregando" aria-busy="true"><p><strong>Preparando o motor de consulta…</strong></p><p class="muted">O motor roda no seu navegador e leva alguns segundos para ligar; enquanto você fica nesta página, cada clique é rápido.</p></div>
+          </Show>
         }>
           <Show when={filtrados().length > 0} fallback={
             <div class="exp-carregando"><p>{busca() ? `Nada com “${busca()}” nesta lista.` : `Nenhuma emenda paga neste caminho em ${estado().ano}.`}</p>

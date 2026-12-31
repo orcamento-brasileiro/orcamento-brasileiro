@@ -161,6 +161,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
   const saida = document.querySelector("[data-resultado]");
   // Os degraus (public/explorador/trilha.js): por onde a pessoa veio, um degrau por passo, com o valor de cada um.
   const { ligarTrilha } = await import("/explorador/trilha.js");
+  const { abrirMotor, avisarDemora, mostrarFalha } = await import("/explorador/motor.js");
   const trilha = ligarTrilha(document.querySelector("[data-voltar]"), {
     chave: "contratos", botao: document.querySelector("[data-voltar-botao]"),
     inicio: { url: "/contratos", tipo: "Todos os contratos", titulo: `Brasil, ${raiz?.dataset.ano ?? ""}`, valor: raiz?.dataset.totalTexto,
@@ -243,7 +244,9 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     : c === "%" ? "(?s:.*)" : c === "_" ? "(?s:.)"              // os curingas do LIKE, que a busca já aceitava
     : /[!-/:-@[-`{-~]/.test(c) ? `\\${c}` : c).join("");
 
-  let conn, db;
+  let duck, conn, db;   // o motor aberto (public/explorador/motor.js), a conexão e o banco dele
+  /** Depois de uma falha, o motor não serve mais: a próxima consulta abre outro. */
+  function desligar() { duck?.fechar(); duck = conn = db = undefined; }
   /** O painel de carregamento: o passo atual (0: um passo só, sem o motor) e uma barra em movimento, no lugar do resultado. */
   function etapa(n, texto) {
     saida.hidden = false;
@@ -252,17 +255,13 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
       <p><strong>${esc(texto)}</strong></p>
       <p class="menor">${n ? `Passo ${n} de 3. A consulta roda no seu navegador: o motor leva alguns segundos para ligar.` : "A consulta roda no seu navegador."}</p>
     </div>`;
+    avisarDemora(saida);
   }
   async function conectar() {
     if (!params.get("ente") || EMPRESA) aCaminho = faixa ? rodape(ENDERECO) : baixar(ENDERECO);
     aCaminho?.catch(() => {});   // se falhar, separar() resolve
-    const duckdb = await import("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm");
-    const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
-    const url = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: "text/javascript" }));
-    db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(url));
-    await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
-    URL.revokeObjectURL(url);
-    conn = await db.connect();
+    duck = await abrirMotor();
+    ({ conn, db } = duck);
   }
 
   const baixar = async (url, de, ate) => {
@@ -319,12 +318,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
       await ler(ENDERECO);
     }
   }
-  const consulta = async (sql, valores = []) => {
-    const stmt = await conn.prepare(sql);
-    const t = await stmt.query(...valores);
-    await stmt.close();
-    return t.toArray().map((l) => l.toJSON());
-  };
+  const consulta = (sql, valores) => duck.consulta(sql, valores);
 
   /** O que se procura: as alternativas, sem acento, e as que são um CNPJ. */
   const termos = (params.get("q") || "").trim().split(/\s+ou\s+|,/i).map((t) => sem(t.trim())).filter(Boolean);
@@ -360,11 +354,13 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     if (params.get("ente") || params.get("uf")) topo("Carregando…", "", "Contratos");   // na hora, sem esperar a lista de cidades
     if (params.get("ente")) carregarLugares().then((l) => { const r = l.porCodigo.get(params.get("ente")); if (r) topo(r.rotulo, "Carregando os contratos…", "Contratos"); });
     if (params.get("empresa")) topo("Procurando a empresa…", "", "Empresa");
+    const rodar = () => (EMPRESA ? empresa() : busca());
     try {
-      if (EMPRESA) await empresa();
-      else await busca();
+      // Se falhar, uma segunda vez, do começo e com um motor novo: o que falhou não pode ser usado de novo (ver motor.js).
+      try { await rodar(); } catch (erro) { console.warn("contratos, segunda tentativa:", erro); desligar(); await rodar(); }
     } catch (erro) {
-      saida.innerHTML = `<p class="erro">Não foi possível consultar os contratos agora (${esc(erro.message || erro)}). Tente de novo em instantes.</p>`;
+      desligar();
+      mostrarFalha(saida, "os contratos", erro);
     } finally {
       form.inert = false;
       form.classList.remove("travado");
@@ -497,7 +493,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     if (!conn) {   // o resultado veio do índice; a planilha precisa de todos os textos
       botao.disabled = true;
       botao.textContent = "Preparando a planilha…";
-      try { await peloDuckDB(() => {}); } catch (e) { conn = null; botao.textContent = "Não foi possível preparar a planilha. Tente de novo."; botao.disabled = false; return; }
+      try { await peloDuckDB(() => {}); } catch (e) { desligar(); botao.textContent = "Não foi possível preparar a planilha. Tente de novo."; botao.disabled = false; return; }
       botao.textContent = texto;
       botao.disabled = false;
     }

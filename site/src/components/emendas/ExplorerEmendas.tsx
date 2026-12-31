@@ -3,6 +3,7 @@
  * barras por ano, trilha e "dividir por"): cada clique filtra e desce um nível. Os dados são os pagamentos da CGU,
  * consultados no navegador com o DuckDB direto no Parquet do bucket (o mesmo da busca de /emendas), então todas
  * as listas são inteiras: todos os deputados e senadores, todas as comissões e bancadas, todas as cidades.
+ * A primeira tela não espera por eles: a série e a divisão por quem manda saem do resumo que já vem na página.
  * O estado fica na URL (?ano=, ?f=dim:código,…, ?por=, ?vista=), como nos outros exploradores.
  */
 import { batch, createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
@@ -12,6 +13,7 @@ import BarrasAno, { type Ponto } from "../explorer/BarrasAno";
 import Degraus, { Voltar, type Degrau } from "../explorer/Degraus";
 import type { Item, Rotulos, Valores } from "../../lib/dados";
 import { SAUDE_ATE_2024 } from "../../lib/emendas-destino";
+import type { Panorama } from "../../lib/emendas-panorama";
 import { moedaCurta, moedaExtenso, pct } from "../../lib/formato";
 import "../explorer/explorer.css";
 import "./explorer-emendas.css";
@@ -20,7 +22,9 @@ type Dim = "autoria" | "tipo" | "autor" | "uf" | "mun" | "grupo" | "favorecido" 
 interface Filtro { dim: Dim; cod: string }
 /** vista null: automática (mapa, ou lista quando há muitos itens). */
 interface Estado { ano: number; filtros: Filtro[]; por: Dim | null; vista: "mapa" | "lista" | null }
-interface Props { parquet: string; ano: number; anos: number[] }
+/** O pago num ano por um tipo de emenda. */
+interface Parte { ano: number; tipo: string; v: number }
+interface Props { parquet: string; ano: number; anos: number[]; serie?: Panorama["serie"] }
 
 const UF_NOME: Record<string, string> = {
   AC: "Acre", AL: "Alagoas", AM: "Amazonas", AP: "Amapá", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo",
@@ -33,6 +37,8 @@ const UF_CODIGO: Record<string, string> = {
   AL: "27", SE: "28", BA: "29", MG: "31", ES: "32", RJ: "33", SP: "35", PR: "41", SC: "42", RS: "43", MS: "50", MT: "51", GO: "52", DF: "53",
 };
 const AUTORIA: Record<string, string> = { parlamentares: "Deputados e senadores", bancadas: "Bancadas estaduais", comissoes: "Comissões do Congresso", relator: "Relator-geral do orçamento" };
+/** Quem manda em cada tipo de emenda; o que não está aqui é do relator. */
+const QUEM_MANDA: Record<string, string> = { Individual: "parlamentares", Pix: "parlamentares", Bancada: "bancadas", "Comissão": "comissoes" };
 const TIPO: Record<string, string> = { Individual: "Individuais", Pix: "Emendas Pix", Bancada: "De bancada", "Comissão": "De comissão", Relator: "De relator" };
 const GRUPO: Record<string, string> = {
   "Prefeitura": "Prefeituras", "Governo estadual": "Governos estaduais", "Entidade sem fins lucrativos": "Entidades sem fins lucrativos",
@@ -46,7 +52,7 @@ const titulo = (s: string) => (s && s === s.toUpperCase() && /[A-Z]{3}/.test(s)
 /** Cada dimensão: o rótulo, a expressão SQL do código e, quando o nome não sai de um dicionário, a do nome. */
 const DIMS: Record<Dim, { aba: string; rotulo: string; cod: string; nome?: string; dic?: Record<string, string>; fmt?: (s: string) => string }> = {
   autoria: { aba: "Quem manda", rotulo: "Quem manda", dic: AUTORIA,
-    cod: "CASE WHEN tipo IN ('Individual', 'Pix') THEN 'parlamentares' WHEN tipo = 'Bancada' THEN 'bancadas' WHEN tipo = 'Comissão' THEN 'comissoes' ELSE 'relator' END" },
+    cod: `CASE ${Object.entries(QUEM_MANDA).map(([t, q]) => `WHEN tipo = '${t}' THEN '${q}'`).join(" ")} ELSE 'relator' END` },
   autor: { aba: "Quem mandou", rotulo: "Quem mandou", cod: "autor" },
   tipo: { aba: "Tipo de emenda", rotulo: "Tipo de emenda", cod: "tipo", dic: TIPO },
   uf: { aba: "Estado", rotulo: "Estado", cod: "coalesce(nullif(uf, ''), '—')", dic: { ...UF_NOME, "—": "Sem estado" } },
@@ -100,6 +106,13 @@ function desligar(qual: Promise<Motor>) {
 /** A partir de quanto tempo esperando a página avisa que a conexão está lenta. */
 const DEMORA = 12_000;
 
+/** Soma as partes por uma chave (o ano, o tipo, quem manda). */
+function somar<C>(partes: Parte[], chave: (p: Parte) => C) {
+  const soma = new Map<C, number>();
+  for (const p of partes) soma.set(chave(p), (soma.get(chave(p)) ?? 0) + p.v);
+  return [...soma];
+}
+
 export default function ExplorerEmendas(props: Props) {
   const lerUrl = (): Estado => {
     const p = new URLSearchParams(location.search);
@@ -148,6 +161,34 @@ export default function ExplorerEmendas(props: Props) {
   const [primeira, setPrimeira] = createSignal(true);
   const [busca, setBusca] = createSignal("");
 
+  // Todas as emendas, ano por ano e tipo por tipo: vem do resumo da página, sem pedir nada ao Parquet. Dali saem o total e a
+  // série da visão sem filtro e as divisões por quem manda e por tipo. O resto (estado, cidade, autor…) é com o DuckDB.
+  const [partes, setPartes] = createSignal<Parte[] | null>(
+    props.serie?.flatMap(({ ano, parcial, meses, ...tipos }) => Object.entries(tipos).map(([tipo, v]) => ({ ano, tipo, v }))) ?? null);
+  const doResumo = createMemo(() => (estado().filtros.length ? null : partes()));
+  /** O motor já respondeu uma vez. Antes disso, o que se espera é ele ligar, e não só a consulta. */
+  let ligou = false;
+  // Com a primeira tela pronta, o motor liga por trás e lê as colunas que quase todo clique usa: o primeiro clique não espera
+  // por isso. A leitura também confere o resumo: o Parquet do bucket muda alguns dias antes de o resumo novo entrar no site, e
+  // aí valem os números do Parquet, os mesmos que aparecem depois do clique. Se falhar, nada muda na tela, e o clique tenta de novo.
+  let adiantado = false;
+  const adiantar = async () => {
+    if (adiantado) return;
+    adiantado = true;
+    const motor = ligar(props.parquet);
+    try {
+      const lidas: Parte[] = await (await motor).consulta(`SELECT ano, tipo, sum(valor) AS v FROM p WHERE ano >= ${props.anos[0]} GROUP BY ALL`);
+      ligou = true;
+      const chave = (p: Parte) => `${p.ano} ${p.tipo}`;
+      const tinha = new Map(somar(partes() ?? [], chave));
+      if (lidas.some((p) => Math.abs(p.v - (tinha.get(chave(p)) ?? 0)) >= 1)) setPartes(lidas);
+    } catch (e) {
+      adiantado = ligou = false;
+      desligar(motor);
+      console.warn("explorador de emendas:", e);
+    }
+  };
+
   const onde = (f: Filtro[]) => ({ sql: f.map((x) => `${DIMS[x.dim].cod} = ?`), v: f.map((x) => x.cod) });
   const nomeDe = (d: Dim, cod: string, nomeSql?: string) => DIMS[d].dic?.[cod] ?? DIMS[d].fmt?.(nomeSql ?? cod) ?? nomeSql ?? cod;
 
@@ -157,11 +198,32 @@ export default function ExplorerEmendas(props: Props) {
   onCleanup(() => clearTimeout(relogio));
   // Só refaz quando o que se pergunta muda (trocar mapa por lista, não).
   const pergunta = createMemo(() => JSON.stringify([estado().ano, estado().filtros, estado().por, tentativa()]));
-  createEffect(on(pergunta, async () => {
+  // O nível cujo nome e total o clique já deixou na tela (irPara e descer).
+  let sabido = "";
+  const nivel = (ano: number, filtros: Filtro[]) => JSON.stringify([ano, filtros]);
+  createEffect(on([pergunta, doResumo], async ([, resumo]) => {
     const { ano, filtros, por } = estado();
     const minha = ++vez;
-    setCarregando(true); setErro(false); setLento(false); setBusca("");
     clearTimeout(relogio);
+    const pronta = !!resumo && (por === "autoria" || por === "tipo");
+    batch(() => {
+      setCarregando(!pronta); setErro(false); setLento(false); setBusca("");
+      if (resumo) {
+        const porAno = somar(resumo, (p) => p.ano).sort(([a], [b]) => a - b);
+        const doAno = porAno.find(([a]) => a === ano)?.[1] ?? 0;
+        setTotal(doAno); setTotalAno(doAno); setNomes({}); setTotaisTrilha([]); setPrimeira(false);
+        setSerie(porAno.map(([a, v]) => ({ ano: a, valores: valores(v) })));
+        if (pronta) setItens(somar(resumo.filter((p) => p.ano === ano), (p) => (por === "tipo" ? p.tipo : QUEM_MANDA[p.tipo] ?? "relator"))
+          .filter(([, v]) => v > 0).map(([cod, v]) => ({ codigo: cod, nome: nomeDe(por, cod), valores: valores(v) })));
+      }
+      // O motor ainda está ligando, e isso pode demorar: o painel diz isso, no lugar do mapa e da série do nível de antes.
+      if (!pronta && !ligou) {
+        setItens(null);
+        if (filtros.length) setSerie(null);
+        if (filtros.length && sabido !== nivel(ano, filtros)) { setPrimeira(true); setTotaisTrilha([]); }
+      }
+    });
+    if (pronta) { void adiantar(); return; }
     relogio = setTimeout(() => setLento(true), DEMORA);
     const calcular = async ({ consulta }: Motor) => {
       const w = onde(filtros);
@@ -186,6 +248,7 @@ export default function ExplorerEmendas(props: Props) {
         tt.push(x.v);
       }
       if (filtros.length) tt.push(t.v);
+      ligou = true;
       if (minha !== vez) return;
       batch(() => {
       setItens(por ? lista.map((x: any) => ({ codigo: String(x.cod), nome: nomeDe(por, String(x.cod), x.nome ?? undefined), valores: valores(x.v) })) : []);
@@ -200,6 +263,7 @@ export default function ExplorerEmendas(props: Props) {
       const motor = ligar(props.parquet);
       try { await calcular(await motor); break; } catch (e) {
         desligar(motor);
+        ligou = false;
         if (minha !== vez) return;
         console.warn("explorador de emendas:", e);
         if (i === 2) { batch(() => { setErro(true); setCarregando(false); setPrimeira(true); setItens(null); setSerie(null); setTotaisTrilha([]); }); break; }
@@ -218,6 +282,7 @@ export default function ExplorerEmendas(props: Props) {
     if (filtros.length <= e.filtros.length && filtros.every((f, i) => f.dim === e.filtros[i]?.dim && f.cod === e.filtros[i]?.cod)) {
       batch(() => { setTotaisTrilha(tt.slice(0, filtros.length)); setTotal(filtros.length ? tt[filtros.length - 1] ?? total() : totalAno()); });
     }
+    sabido = nivel(e.ano, filtros);
     mudar({ filtros, por: proxima(filtros), vista: null }, true);
   };
   const podeDescer = () => livres(estado().filtros).length > 1;
@@ -228,6 +293,7 @@ export default function ExplorerEmendas(props: Props) {
       setNomes({ ...nomes(), [`${f.dim}:${f.cod}`]: it.nome });
       setTotaisTrilha([...totaisTrilha().slice(0, e.filtros.length), it.valores.realizado]);
       setTotal(it.valores.realizado);
+      sabido = nivel(e.ano, [...e.filtros, f]);
       mudar({ filtros: [...e.filtros, f], por: proxima([...e.filtros, f]), vista: null }, true);
     });
   };
@@ -348,20 +414,20 @@ export default function ExplorerEmendas(props: Props) {
           lista é curta): o mapa fica sempre no mesmo lugar, do início ao último degrau. */}
       <div class="exp-lista-barra">
         <Show when={lento()}><p class="exp-aviso" role="status"><strong>A conexão com os dados está lenta.</strong> Pode levar mais um minuto.</p></Show>
-        <Show when={primeira() ? MAIS_DE_12.includes(estado().por!) : (itens()?.length ?? 0) > 12}>
+        <Show when={itens() ? itens()!.length > 12 : MAIS_DE_12.includes(estado().por!)}>
           <label class="exp-filtrar">
-            <span class="visually-hidden">Procurar na lista{primeira() ? "" : ` de ${itens()!.length.toLocaleString("pt-BR")}`}</span>
-            <input type="search" value={busca()} disabled={primeira()} onInput={(e) => { setBusca(e.currentTarget.value); if (e.currentTarget.value) mudar({ vista: "lista" }); }}
-              placeholder={primeira() ? "Procurar na lista" : `Procurar entre ${itens()!.length.toLocaleString("pt-BR")}: ${estado().por === "autor" ? "um deputado ou uma comissão" : estado().por === "mun" ? "a sua cidade" : "um nome"}`} />
+            <span class="visually-hidden">Procurar na lista{!itens() ? "" : ` de ${itens()!.length.toLocaleString("pt-BR")}`}</span>
+            <input type="search" value={busca()} disabled={!itens()} onInput={(e) => { setBusca(e.currentTarget.value); if (e.currentTarget.value) mudar({ vista: "lista" }); }}
+              placeholder={!itens() ? "Procurar na lista" : `Procurar entre ${itens()!.length.toLocaleString("pt-BR")}: ${estado().por === "autor" ? "um deputado ou uma comissão" : estado().por === "mun" ? "a sua cidade" : "um nome"}`} />
           </label>
         </Show>
-        <Show when={!primeira() && vista() === "mapa" && !busca() && filtrados().length > MAX_MAPA}>
+        <Show when={itens() && vista() === "mapa" && !busca() && filtrados().length > MAX_MAPA}>
           <p class="exp-aviso">O mapa mostra os {MAX_MAPA} maiores de {filtrados().length.toLocaleString("pt-BR")}. <button type="button" class="link" onClick={() => mudar({ vista: "lista" })}>Ver a lista inteira</button></p>
         </Show>
       </div>
 
-      <div class="exp-resultado" classList={{ "exp-ocupado": carregando() && !primeira(), "exp-ligando": primeira() }}>
-        <Show when={!primeira()} fallback={
+      <div class="exp-resultado" classList={{ "exp-ocupado": carregando() && !!itens(), "exp-ligando": !itens() }}>
+        <Show when={itens()} fallback={
           <Show when={!erro()} fallback={
             <div class="exp-carregando" role="alert"><p>Não deu para carregar as emendas. A conexão pode ter falhado no meio do caminho.</p>
               <button type="button" class="botao" onClick={() => setTentativa(tentativa() + 1)}>Tentar de novo</button></div>

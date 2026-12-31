@@ -7,13 +7,13 @@ import Base from "../../layouts/Base.astro";
 import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
 import ExplorerEmendas from "../../components/emendas/ExplorerEmendas";
 import Explorar from "../../components/emendas/Explorar.astro";
-import { ANO, resumo } from "../../lib/emendas-panorama";
+import { ANO, panorama, resumo } from "../../lib/emendas-panorama";
 ---
 
 <Base title="Explorar as emendas · Orçamento Brasileiro" description="Todas as emendas parlamentares pagas, por quem mandou, estado, cidade, quem recebeu e área.">
   <div class="wrap">
     <EmendasAbas ativa="explorar" />
-    {resumo ? <ExplorerEmendas client:only="solid-js" parquet={resumo.pagamentos} ano={ANO} anos={resumo.anos.filter((a) => a >= 2017)} />
+    {resumo ? <ExplorerEmendas client:only="solid-js" parquet={resumo.pagamentos} ano={ANO} anos={resumo.anos.filter((a) => a >= 2017)} serie={panorama?.serie} />
       : <p>Os dados das emendas ainda não foram gerados.</p>}
     <p class="no-orcamento">
       As emendas dentro do orçamento federal, por ministério, programa e ação, ao lado do resto do gasto:{" "}

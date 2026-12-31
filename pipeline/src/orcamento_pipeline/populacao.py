@@ -17,6 +17,7 @@ pipeline/referencia/populacao.json (usada se a API falhar):
 
 from __future__ import annotations
 
+import http.client
 import json
 import shutil
 import urllib.error
@@ -44,9 +45,10 @@ def main() -> None:
             anos["2023"] = {k: round((v * anos["2024"][k]) ** 0.5) for k, v in anos["2022"].items() if k in anos["2024"]}
         anos = {a: {k: v for k, v in sorted(locais.items()) if len(k) == 2 or k in guardar} for a, locais in sorted(anos.items())}
         print(f"{len(anos)} anos ({min(anos)} a {max(anos)}); {len(next(iter(anos.values())))} lugares por ano", flush=True)
-    except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError) as erro:
+    # HTTPException: o IBGE às vezes corta a resposta no meio (IncompleteRead), e esse erro não é um OSError.
+    except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError, KeyError, IndexError) as erro:
         if REFERENCIA.exists():
-            print(f"  aviso: API do IBGE inacessível ({erro}); usando a cópia versionada", flush=True)
+            print(f"  aviso: a API do IBGE falhou ({erro}); usando a cópia versionada", flush=True)
             SAIDA.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REFERENCIA, SAIDA)
             return

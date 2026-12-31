@@ -319,7 +319,7 @@ def main() -> None:
                 "area": area, "valor": round(v, 2)}
         # Saúde paga ao Banco do Brasil: o banco é só o pagador do fundo a fundo. O destino de verdade
         # vem das planilhas do FNS, e o valor do Portal é rateado entre os fundos de saúde que receberam.
-        partes = divisor.partes(base["ano"], tipo, r["Nome do Autor da Emenda"]) \
+        partes = divisor.partes(base["ano"], tipo, r["Nome do Autor da Emenda"], r["Código da Emenda"]) \
             if base["codigo"] == fns.BANCO_DO_BRASIL and area == "Saúde" else None
         # Nas emendas de comissão de 2022 a 2024, a lista de apoio da CGU diz quem recebeu (comissao_destino.py).
         if base["codigo"] == fns.BANCO_DO_BRASIL:

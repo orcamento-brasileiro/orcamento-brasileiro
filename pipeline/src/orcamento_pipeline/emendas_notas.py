@@ -41,7 +41,7 @@ TOP_QUEM = 3
 
 # Onze dígitos seguidos, como o .github/scripts/sem-cpf.py procura. Os Parquets já vêm sem CPF; o que sobra são registros de
 # CRAS e códigos do orçamento, que não ajudam ninguém a entender o plano e fariam a conferência parar.
-ONZE_DIGITOS = re.compile(r"(?<!\d)\d{3}[.\s]?\d{3}[.\s]?\d{3}[\s.-]?\s?\d{2}(?!\d)")
+ONZE_DIGITOS = re.compile(r"(?<!\d)\d{3}[.\s]?\d{3}[.\s]?\d{3}[\s.\-\u2010-\u2015]{0,3}\d{2}(?!\d)")
 
 
 def cortar(texto: str | None, limite: int = MAX_OBJETO) -> str:

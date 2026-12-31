@@ -314,9 +314,10 @@ def so_digitos(s) -> str:
 
 # O nome de um microempreendedor individual (MEI) vem no cadastro com o CPF do dono no fim ("Fulano De Tal
 # 12345678900", "… Cpf 123.456.789-00"). Uma sequência de 11 dígitos (com ou sem pontos, traço e espaços), com o
-# "Cpf"/"Nº" antes, sai do nome. O CPF inteiro nunca é gravado: só mascarado, como no Portal da Transparência.
+# "Cpf"/"Nº" antes, sai do nome; antes dos dois últimos cabem até três sinais (" - "). A trava da rotina procura o
+# mesmo (.github/scripts/sem-cpf.py). O CPF inteiro nunca é gravado: só mascarado, como no Portal da Transparência.
 _CPF = re.compile(r"(?i)[\s,;:-]*(?:\bcpf(?![a-z])[\s.:ºo-]*(?:\bn\b[\s.ºo]*)?)?(?<!\d)"
-                  r"(\d{3})[.\s]?(\d{3})[.\s]?(\d{3})[\s.-]?\s?(\d{2})(?!\d)")
+                  r"(\d{3})[.\s]?(\d{3})[.\s]?(\d{3})[\s.\-\u2010-\u2015]{0,3}(\d{2})(?!\d)")
 
 
 def tirar_cpf(nome: str | None) -> tuple[str, str]:

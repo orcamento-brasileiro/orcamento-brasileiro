@@ -327,7 +327,7 @@ def _itens(itens: list[tuple]) -> str:
         nome = f'<a href="{e(url)}" style="color:{TINTA};text-decoration:underline;text-decoration-color:#a79f8c;">{e(titulo)}</a>' if url else e(titulo)
         det = f'<div style="margin-top:3px;font-size:14px;line-height:1.4;color:{CINZA};">{e(detalhe)}</div>' if detalhe else ""
         val = f"font-family:{SERIF};font-size:17px;font-weight:700;white-space:nowrap;color:{TINTA};" if valor.startswith("R$") else f"width:84px;font-size:14px;color:{CINZA};"
-        linhas += (f'<tr><td valign="top" style="padding:12px 14px 12px 0;border-top:1px solid {LINHA_FINA};font-size:16px;line-height:1.4;color:{TINTA};">{nome}{det}</td>'
+        linhas += (f'<tr><td valign="top" style="padding:12px 14px 12px 0;border-top:1px solid {LINHA_FINA};word-break:break-word;overflow-wrap:anywhere;font-size:16px;line-height:1.4;color:{TINTA};">{nome}{det}</td>'
                    f'<td align="right" valign="top" style="padding:12px 0;border-top:1px solid {LINHA_FINA};line-height:1.35;{val}">{_rico(valor)}</td></tr>')
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:12px 0 4px;">{linhas}</table>'
 

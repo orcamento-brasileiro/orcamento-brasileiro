@@ -5,6 +5,12 @@
 /** O máximo a ler de ocorrencias.bin (20 MB). Uma palavra comum demais ("a", "de") passa disso, e a página lê os textos. */
 const LIMITE = 5e6;
 const PEDIDOS = 64;
+/** As palavras que, no começo ou no fim da busca, passam do LIMITE (medido no índice de 2026): a busca desiste antes de
+ *  baixar qualquer coisa. A lista só poupa tempo: a que faltar aqui para no LIMITE. */
+const NO_COMECO = new Set("de e - do a da em no o as na dos das ao os".split(" "));
+const NO_FIM = new Set([...NO_COMECO, ..."para com nas nos por pela pelo ou aos que".split(" ")]);
+const comumDemais = () => new Error("palavra comum demais para o índice");
+const comum = (termo) => { const t = termo.split(" "); return /^[a-z0-9]$/.test(termo) || NO_COMECO.has(t[0]) || NO_FIM.has(t.at(-1)); };
 
 async function baixar(url, init, status = 200) {
   const r = await fetch(url, init);
@@ -50,7 +56,7 @@ async function marcar(base, termos, { n, cola, posicoes }) {
     unidades.forEach((u, i) => { if (serve(u)) { quais.push(i); total += vezes[i]; } });
     return { k, quais, total, faixas: juntar(quais.map((q) => [inicio[q], inicio[q + 1]]), 1024) };
   })).filter((partes) => partes.every((p) => p.total));
-  if (buscas.flat(2).flatMap((p) => p.faixas).reduce((s, [de, ate]) => s + ate - de, 0) > LIMITE) throw new Error("palavra comum demais para o índice");
+  if (buscas.flat(2).flatMap((p) => p.faixas).reduce((s, [de, ate]) => s + ate - de, 0) > LIMITE) throw comumDemais();
 
   const onde = async ({ quais, total, faixas }) => {
     const r = new Uint32Array(total);
@@ -73,6 +79,7 @@ async function marcar(base, termos, { n, cola, posicoes }) {
 
 /** `termos` já sem acento e em minúsculas (nenhum: todos os contratos); `filtro`: uf, ente, esfera, orgao, tipo e min. */
 export async function procurar(base, termos, filtro = {}) {
+  if (termos.some(comum)) throw comumDemais();
   const indice = inteiro(`${base}indice.bin`).then((r) => r.json());
   const [{ n, lugares, tipos, bloco, blocos }, contratos, marcados, tipoDe] = await Promise.all([
     indice, inteiro(`${base}contratos.bin`).then((r) => r.arrayBuffer()), termos.length ? indice.then((i) => marcar(base, termos, i)) : null,
@@ -109,11 +116,13 @@ export async function procurar(base, termos, filtro = {}) {
   let fornecedorDe;
   const fornecedores = () => (fornecedorDe ??= inteiro(`${base}fornecedores.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint32Array(b)));
   const feitos = {};
+  /** O que separa um lugar do outro: o código; o órgão federal, que não tem código, vai pelo nome. */
+  const chaveDe = lugares.map(([ente, quem]) => ente || quem);
   /** Os grupos (por "lugar" ou "empresa"), do maior para o menor: a soma, quantos contratos, o maior deles e o primeiro lugar. */
   const agrupar = (por) => (feitos[por] ??= (async () => {
     const f = por === "lugar" ? null : await fornecedores(), grupos = new Map();
     for (const i of linhas) {
-      const l = lugarDe[i], chave = f ? f[i] : lugares[l][1], g = grupos.get(chave);
+      const l = lugarDe[i], chave = f ? f[i] : chaveDe[l], g = grupos.get(chave);
       if (!g) grupos.set(chave, { soma: centavos[i], n: 1, maior: i, lugar: l });
       else { g.soma += centavos[i]; g.n += 1; if (l < g.lugar) g.lugar = l; }
     }
@@ -125,7 +134,7 @@ export async function procurar(base, termos, filtro = {}) {
     async resumo(comFornecedores) {
       const usados = new Set();
       for (const i of linhas) usados.add(lugarDe[i]);
-      return { n: linhas.length, valor: soma / 100, lugares: new Set([...usados].map((l) => lugares[l][0] || lugares[l][1])).size, fornecedores: comFornecedores ? (await agrupar("empresa")).length : 0 };
+      return { n: linhas.length, valor: soma / 100, lugares: new Set([...usados].map((l) => chaveDe[l])).size, fornecedores: comFornecedores ? (await agrupar("empresa")).length : 0 };
     },
     /** Quanto somam o maior, os 3 e os 10 maiores contratos, lugares ou fornecedores. */
     async maiores(por) {
@@ -135,7 +144,7 @@ export async function procurar(base, termos, filtro = {}) {
     contratos: (de, quantos) => textos(linhas.slice(de, de + quantos)),
     async grupos(por) {
       const g = (await agrupar(por)).slice(0, 100), t = por === "lugar" ? null : await textos(g.map((x) => x.maior));
-      return g.map((x, i) => ({ nome: t ? t[i].fornecedor : lugares[x.lugar][1], ente: lugares[x.lugar][0], cnpj: t?.[i].cnpj, pessoa: t?.[i].pessoa, n: x.n, valor: x.soma / 100 }));
+      return g.map((x, i) => ({ nome: t ? t[i].fornecedor : lugares[x.lugar][1], ente: lugares[x.lugar][0], uf: lugares[x.lugar][2], cnpj: t?.[i].cnpj, pessoa: t?.[i].pessoa, n: x.n, valor: x.soma / 100 }));
     },
     linhas,
   };

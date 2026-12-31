@@ -134,7 +134,7 @@ def endereco(pasta: Path) -> str:
 
 
 def ligar(pasta: Path, ano: int) -> None:
-    """Escreve o endereço do índice no resumo que o site lê. Só depois de a pasta estar no bucket."""
+    """Escreve o endereço do índice no resumo que o site lê. O resumo só pode ir ao ar depois de a pasta estar no bucket."""
     for arq in RESUMOS:
         if not arq.exists():
             continue

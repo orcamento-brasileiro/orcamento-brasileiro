@@ -373,6 +373,10 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
 
   /** Quem contratou, com link: a prefeitura ou o governo pelo código; o órgão federal pelo nome. */
   const linkQuem = (ente, quem) => `<a href="/contratos?${ente ? `ente=${esc(ente)}` : `orgao=${esc(encodeURIComponent(quem))}`}">${esc(quem)}</a>`;
+  /** Nas listas, a prefeitura (código de 7 dígitos) vem com o estado: há Santa Helena no PR, na PB, no MA e em SC. */
+  const linkQuemUf = (x) => `${linkQuem(x.ente, x.nome)}${x.ente?.length === 7 ? ` (${esc(x.uf)})` : ""}`;
+  /** O que separa um lugar do outro: o código; o órgão federal, que não tem código, vai pelo nome. */
+  const LUGAR = "coalesce(nullif(ente, ''), quem)";
 
   const linhaContrato = (x, total) => {
     const pncp = linkPncp(x.id);
@@ -403,13 +407,13 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     avisar(2, oQueFaz);
     await separar(`CREATE OR REPLACE TEMP TABLE r AS SELECT * FROM c ${filtro.where}`, filtro.v);
     avisar(3, "Organizando o resultado…");
-    const coluna = (por) => (por === "lugar" ? "quem" : "fornecedor");
+    const grupo = (por) => (por === "lugar" ? LUGAR : "fornecedor");
     return {
-      resumo: async () => (await consulta(`SELECT count(*)::INTEGER AS n, coalesce(sum(valor), 0) AS valor, count(DISTINCT coalesce(nullif(ente, ''), quem))::INTEGER AS lugares, count(DISTINCT fornecedor)::INTEGER AS fornecedores FROM r`))[0],
-      maiores: async (por) => (await consulta(`WITH g AS (${por === "contrato" ? "SELECT valor FROM r" : `SELECT sum(valor) AS valor FROM r GROUP BY ${coluna(por)}`}), o AS (SELECT valor, row_number() OVER (ORDER BY valor DESC) AS i FROM g)
+      resumo: async () => (await consulta(`SELECT count(*)::INTEGER AS n, coalesce(sum(valor), 0) AS valor, count(DISTINCT ${LUGAR})::INTEGER AS lugares, count(DISTINCT fornecedor)::INTEGER AS fornecedores FROM r`))[0],
+      maiores: async (por) => (await consulta(`WITH g AS (${por === "contrato" ? "SELECT valor FROM r" : `SELECT sum(valor) AS valor FROM r GROUP BY ${grupo(por)}`}), o AS (SELECT valor, row_number() OVER (ORDER BY valor DESC) AS i FROM g)
         SELECT count(*)::INTEGER AS n, sum(valor) FILTER (WHERE i = 1) AS t1, sum(valor) FILTER (WHERE i <= 3) AS t3, sum(valor) FILTER (WHERE i <= 10) AS t10 FROM o`))[0],
       contratos: (de, quantos) => consulta(`SELECT id, quem, ente, uf, objeto, fornecedor, pessoa, cnpj, data, valor, teto FROM r ORDER BY valor DESC LIMIT ${quantos} OFFSET ${de}`),
-      grupos: (por) => consulta(`SELECT ${coluna(por)} AS nome, any_value(ente) AS ente, any_value(cnpj) AS cnpj, any_value(pessoa) AS pessoa, count(*)::INTEGER AS n, sum(valor) AS valor FROM r GROUP BY ${coluna(por)} ORDER BY valor DESC LIMIT 100`),
+      grupos: (por) => consulta(`SELECT any_value(${por === "lugar" ? "quem" : "fornecedor"}) AS nome, any_value(ente) AS ente, any_value(uf) AS uf, any_value(cnpj) AS cnpj, any_value(pessoa) AS pessoa, count(*)::INTEGER AS n, sum(valor) AS valor FROM r GROUP BY ${grupo(por)} ORDER BY valor DESC LIMIT 100`),
     };
   }
 
@@ -472,8 +476,8 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
           <div class="pe"><span>Mostrando ${nf0.format(Math.min(s.n, (pagina + 1) * 50))} de ${nf0.format(s.n)}, do maior para o menor valor.</span>${(pagina + 1) * 50 < s.n ? `<button type="button" data-mais>Mostrar mais</button>` : ""}</div>`;
       } else {
         const l = await fonte.grupos(por);
-        corpo = `<ol class="lista">${l.map((x) => `<li><span>${por === "lugar"
-          ? linkQuem(x.ente, x.nome)
+        corpo = `<ol class="lista fatias">${l.map((x) => `<li><span>${por === "lugar"
+          ? linkQuemUf(x)
           : (x.pessoa === "PJ" && x.cnpj ? `<a href="/contratos?empresa=${esc(x.cnpj.slice(0, 8))}">${esc(titulo(x.nome))}</a>` : esc(titulo(x.nome)))}</span><span>${x.n === 1 ? "1 contrato" : `${nf0.format(x.n)} contratos`} · ${curto(x.valor)}</span><span class="fatia" title="Fatia no valor de todos os contratos encontrados"><i style="width:${Math.max(1, (x.valor / (l[0].valor || 1)) * 70)}px"></i><b>${fatia(x.valor, s.valor)}</b></span></li>`).join("")}</ol>`;
       }
       saida.innerHTML = `
@@ -516,7 +520,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     const [s] = await consulta(`SELECT mode(fornecedor) AS nome, any_value(cnpj) AS cnpj, count(*)::INTEGER AS n, sum(valor) AS valor, count(DISTINCT coalesce(nullif(ente, ''), quem))::INTEGER AS lugares FROM e`);
     if (!s.n) { saida.innerHTML = `<p>Nenhum contrato dessa empresa em ${raiz.dataset.ano}.</p>`; return; }
     const ufs = await consulta(`SELECT uf, sum(valor) AS valor FROM e GROUP BY uf ORDER BY valor DESC LIMIT 10`);
-    const quem = await consulta(`SELECT quem, any_value(ente) AS ente, count(*)::INTEGER AS n, sum(valor) AS valor FROM e GROUP BY quem ORDER BY valor DESC LIMIT 10`);
+    const quem = await consulta(`SELECT any_value(quem) AS nome, any_value(ente) AS ente, any_value(uf) AS uf, count(*)::INTEGER AS n, sum(valor) AS valor FROM e GROUP BY ${LUGAR} ORDER BY valor DESC LIMIT 10`);
     const contratos = await consulta(`SELECT id, quem, ente, uf, objeto, fornecedor, pessoa, cnpj, data, valor, teto FROM e ORDER BY valor DESC LIMIT 30`);
     const maior = ufs[0]?.valor || 1;
     trilha.passo({ valor: `${curto(s.valor)} · ${s.n === 1 ? "1 contrato" : `${nf0.format(s.n)} contratos`}`, v: s.valor, base: "contratos", ano: raiz.dataset.ano });
@@ -526,7 +530,7 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     saida.innerHTML = `
       <div class="duas">
         <section><h3>Por estado</h3><ol class="barras">${ufs.map((x) => `<li><span>${esc(x.uf)}</span><i style="width:${(x.valor / maior) * 100}%"></i><strong>${curto(x.valor)}</strong></li>`).join("")}</ol></section>
-        <section><h3>Quem mais contratou</h3><ol class="lista">${quem.map((x) => `<li><span>${linkQuem(x.ente, x.quem)}</span><span>${nf0.format(x.n)} · ${curto(x.valor)}</span></li>`).join("")}</ol></section>
+        <section><h3>Quem mais contratou</h3><ol class="lista">${quem.map((x) => `<li><span>${linkQuemUf(x)}</span><span>${nf0.format(x.n)} · ${curto(x.valor)}</span></li>`).join("")}</ol></section>
       </div>
       <h3>Os maiores contratos</h3>
       <div class="tabela" role="table" aria-label="Contratos da empresa"><div class="linha cab" role="row"><span role="columnheader">Quem contratou</span><span role="columnheader">O que foi contratado</span><span role="columnheader">Fornecedor</span><span role="columnheader" class="d">Data</span><span role="columnheader" class="d">Valor</span></div>${contratos.map((x) => linhaContrato(x, s.valor)).join("")}</div>
@@ -643,6 +647,9 @@ const beneficios = import.meta.env.DEV ? "/data/beneficios-fiscais/empresas.parq
     .agrupar .espaco { display: none; }
     .agrupar button { min-height: 44px; padding: 4px; font-size: 14px; line-height: 1.2; text-align: center; }
     .agrupar .link { text-align: left; }
+    /* O nome na primeira linha; o valor e a barra na de baixo. Lado a lado, o valor caía por cima do nome. */
+    .fatias li { flex-wrap: wrap; gap: 2px 16px; }
+    .fatias li > span:first-child { flex-basis: 100%; }
   }
   @media (max-width: 900px) {
     .topo h1 { font-size: 40px; }

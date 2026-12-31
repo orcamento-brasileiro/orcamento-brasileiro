@@ -56,9 +56,11 @@ commits 564e6215 e 288cdf5c) e virou o vídeo completo. É só um teste: nada fo
 - Cópia de trabalho: `docs/video-vox/skill/`, fora do git (ver `.gitignore`), com `npm install`
   (`puppeteer-core`, que usa o Chrome já instalado) e `three@0.149.0` (`--no-save`), de onde sai o `three.min.js`.
 - Da skill usei sem mudar: `scripts/stitch_maps.py` (mosaicos Esri), `scripts/mix_vox_audio.py`
-  (`--analyze` para conferir os tempos e a trilha sintetizada). O `vox_scene_template.html` foi adaptado
-  para vertical nas cenas abaixo. O `render_vertical.mjs` começou como adaptação do `render_video.mjs` e foi
-  reescrito do zero em 31/12/2026, sem código da skill.
+  (`--analyze` para conferir os tempos e a trilha sintetizada).
+- O que está no git é código nosso. O `render_vertical.mjs` e as cenas (`molde.html` e `cena/sp-vox.html`) começaram
+  como adaptação de arquivos da skill, que não diz a licença, e as partes que vinham dela foram reescritas em
+  31/12/2026: o render inteiro e, nas cenas, o palco, o mapa em 3D, a câmera, os contornos, a rota, os pinos e os
+  desenhos deles. O estilo (cores, tamanhos, tempos) continua o mesmo. Não trazer de volta trecho da skill.
 
 ## Arquivos (os que estão no git)
 

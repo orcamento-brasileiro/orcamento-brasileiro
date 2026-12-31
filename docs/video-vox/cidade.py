@@ -731,8 +731,8 @@ def cena(pasta, d, F, M, V, areas, tem, geo):
         bl.append(f'''  <div class="cena" data-de="{ini}-0.3" data-ate="{fim}-0.3">
     <div class="area" style="top:270px">
       <div class="icone" data-in="{ini}-0.25" data-a="pop" data-cor="{k}"><svg viewBox="0 0 200 200">{ICONES.get(a["cod"], ICONES["outra"])}</svg></div>
-      <div class="area-txt"><div class="kbig" data-in="{ini}" data-a="pop" data-v="area{k}"></div>
-        <div><span class="kbox dark" data-in="{M[f"cW{k}"]}" style="font-size:54px;font-weight:900">{a["tela"]}</span></div>{sub}</div>
+      <div class="area-txt"><div class="cifra" data-in="{ini}" data-a="pop" data-v="area{k}"></div>
+        <div><span class="destaque escuro" data-in="{M[f"cW{k}"]}" style="font-size:54px;font-weight:900">{a["tela"]}</span></div>{sub}</div>
     </div>
   </div>''')
     html = html.replace("<!--AREAS-->", "\n".join(bl)).replace("<!--ICONE_ALUNO-->", ICONES["aluno"])

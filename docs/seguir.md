@@ -13,11 +13,28 @@ Mock aprovado em 26/11/2026: [Seguir cidade — mock](https://claude.ai/artifact
 | Inscrição | `site/functions/api/seguir.ts` | Guarda o pedido no D1 e manda o e-mail de confirmação. |
 | Confirmação | `site/functions/api/confirmar.ts` → `/seguir/confirmado` | O link do e-mail de confirmação. |
 | Saída | `site/functions/api/sair.ts` → `/seguir/sair` | Pede um clique e apaga. Atende também o "cancelar inscrição" com um clique do Gmail (RFC 8058). |
-| Envio mensal | `.github/scripts/boletim.py`, `.github/workflows/boletim.yml` | Dia 27 de cada mês. Compara a chave de cada seção com a do último e-mail; só manda para quem tem novidade. |
+| Coleta das novidades | `pipeline/src/orcamento_pipeline/novidades_lugares.py` (`uv run novidades-lugares`) | Antes do envio, só para os lugares seguidos: licitações abertas e contratos novos (PNCP) e emendas pagas no último mês fechado (CGU). |
+| Envio mensal | `.github/scripts/boletim.py`, `.github/workflows/boletim.yml` | Dia 27 de cada mês. Só manda para quem tem novidade. |
+| O texto do e-mail | `.github/scripts/boletim_email.py` | Escolhe o que é novo para cada pessoa e escreve o assunto, a prévia, o HTML e o texto puro. |
 
 Os alvos se escrevem `mun-<IBGE de 7 dígitos>` e `uf-<UF>`. O Distrito Federal é sempre `uf-DF`.
 
 O banco tem duas tabelas, `pessoas` e `seguindo`, criadas pela própria função na primeira inscrição (`site/servidor/seguir.ts`). Pedidos sem confirmação são apagados depois de 7 dias, no envio mensal.
+
+## O que entra no e-mail
+
+Mock aprovado em 31/12/2026: [Boletim por e-mail: proposta](https://claude.ai/artifact/FrRfqnPk9SxsQpuB4oLmP5) (Claude Design).
+
+- **Primeiro e-mail:** de cada R$ 100, para onde foi o dinheiro; o ano em andamento; as obras em licitação; os contratos dos últimos 30 dias; as emendas do ano e do último mês fechado.
+- **Os seguintes:** só o que saiu depois do último e-mail da pessoa. Seção sem novidade some; sem nenhuma novidade, não sai e-mail.
+
+"O último e-mail da pessoa" está na coluna `enviado`: a chave de cada seção das contas, `novidades_ate` (o último dia de licitações e contratos já contado; o dia do envio fica para o próximo) e `emendas_mes`. Quem ficou mais de 62 dias sem e-mail recebe só os últimos 62.
+
+- **Obras** são as concorrências com texto de obra. Projeto, supervisão e fiscalização não contam. A mesma licitação costuma estar duas vezes no portal, e o coletor junta as duas.
+- **Órgãos:** só os do Executivo do lugar. Câmara, Assembleia, Justiça e consórcios de cidades ficam de fora.
+- **Valor errado:** o portal aceita qualquer número. Os maiores contratos são conferidos um a um, como no site, e a licitação acima de metade do gasto do ano sai sem valor.
+- **Privacidade:** os textos passam pelo filtro do site (`textos_contratos.Limpador`), e o nome de pessoa física contratada não vai no e-mail.
+- **Portal sem resposta:** se a coleta de um lugar falha, quem segue esse lugar fica para a próxima rodada. Rodar de novo no mesmo dia é seguro: quem já recebeu não recebe outra vez.
 
 ## Para ligar (uma vez)
 
@@ -41,5 +58,5 @@ O banco tem duas tabelas, `pessoas` e `seguindo`, criadas pela própria função
 ## Cuidados
 
 - O boletim sai pelo mesmo IP do e-mail pessoal. Se muita gente marcar como spam, o e-mail do dia a dia também sofre. Por isso: confirmação obrigatória, cancelar com um clique, no máximo 400 e-mails por rodada e 1,5 s entre um e outro.
-- Para olhar o que sairia sem mandar nada: workflow Boletim com `modo = ensaio`. Os e-mails ficam como artefato da execução por 7 dias.
+- Para olhar o que sairia sem mandar nada: workflow Boletim com `modo = ensaio`. Os e-mails ficam como artefato da execução por 7 dias. O repositório é público, e o artefato também: por isso o ensaio sai sem o endereço nem o código de cada pessoa.
 - Testar no computador: `PUBLIC_SEGUIR=1 npm run build` e depois `npx wrangler pages dev dist` dentro de `site/` (usa um D1 local, em `site/.wrangler/`). Sem `SMTP_SENHA`, o e-mail de confirmação só aparece no log.

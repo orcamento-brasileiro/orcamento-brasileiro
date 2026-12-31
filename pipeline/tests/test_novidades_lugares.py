@@ -1,0 +1,138 @@
+"""A coleta do boletim: o título curto de cada compra, o que é obra e o que é repetido no portal."""
+import datetime as dt
+
+import pytest
+
+from orcamento_pipeline import contratos, novidades_lugares as n
+
+
+@pytest.mark.parametrize("texto, titulo", [
+    ("Contratação de empresa especializada para execução de drenagem e pavimentação na Servidão Nunes Silveira, bairro Rio Vermelho, conforme projeto",
+     "Drenagem e pavimentação na Servidão Nunes Silveira, bairro Rio Vermelho"),
+    ("[Portal de Compras Públicas] - Contratação de empresa especializada para a elaboração de projetos executivos e reforma geral da EMEF Prof. Tito Máximo (modalidade Semi-Integrada)",
+     "Elaboração de projetos executivos e reforma geral da EMEF Prof. Tito Máximo"),
+    ("CONTRATAÇÃO DE EMPRESA PARA EXECUÇÃO DE OBRA DE PAVIMENTAÇÃO DA RUA XV DE NOVEMBRO, NOS TERMOS DO EDITAL", "Pavimentação da rua XV de Novembro"),
+    ("Registro de preços para futura e eventual aquisição de pneus e correlatos, para atender as secretarias", "Pneus e correlatos"),
+    ("Aquisição de smart TVs - LEI 14.133/2021 (RENOVADO)", "Smart TVs"),
+    ("Constitui objeto do presente instrumento a contratação de empresa do ramo pertinente para execução das obras de revitalização do mirante", "Revitalização do mirante"),
+    ("Contratação de empresa de engenharia, com fornecimento de materiais e mão de obra, para a construção da nova creche", "Construção da nova creche"),
+    ("prestac?o de serviços de manutenc?o corretiva dos trens", "Manutenção corretiva dos trens"),
+    ("Contratação emergencial da Associação Hospitalar Vila Nova", "Contratação emergencial da Associação Hospitalar Vila Nova"),
+    ("Contratação integrada de empresa para a elaboração de projetos básico e executivo e execução das obras de implantação do corredor de transportes", "Implantação do corredor de transportes"),
+    ("REGISTRO DE PREÇOS", ""), ("Fulana de Tal, inscrita no CNPJ 47189589000181", ""),
+    ("02 (dois) veículos tipo ambulância", "2 veículos tipo ambulância"),
+    ("Módulos e equipamentos esportivos.Serão contemplados os seguintes itens", "Módulos e equipamentos esportivos"),
+    ("1 - Perfuração e construção de um poço artesiano", "Perfuração e construção de um poço artesiano"),
+])
+def test_titulo_curto(texto, titulo):
+    assert n.titulo_curto(texto) == titulo
+
+
+def test_titulo_sem_o_nome_da_cidade():
+    assert n.titulo_curto("Pavimentação em via urbana no município de Barra Velha/SC", "Barra Velha", "SC") == "Pavimentação em via urbana"
+    assert n.titulo_curto("Construção do Centro Cultural, em Rosário do Sul/RS", "Rosário do Sul", "RS") == "Construção do Centro Cultural"
+    # o nome da cidade no meio de outro nome fica
+    assert n.titulo_curto("Reforma do Hospital Rio Grande", "Rio Grande", "RS") == "Reforma do Hospital Rio Grande"
+
+
+def test_titulo_cabe_e_nao_termina_no_meio():
+    t = n.titulo_curto("Reconstrução de base e sub-base para pavimentação asfáltica com execução de rede de drenagem pluvial e rede de esgoto e passeios da rua principal")
+    assert len(t) <= n.MAXIMO + 1 and t.endswith("…") and not t.endswith((" e…", " de…"))
+
+
+def test_titulo_nao_comeca_no_meio_da_frase():
+    for texto in ("Contratação de empresa a qual forneça materiais e mão de obra", "Prestação de serviços de caráter técnico-intelectual, sob demanda", ""):
+        assert not n.MEIO.search(n.titulo_curto(texto) or "x")
+
+
+@pytest.mark.parametrize("texto, obra", [
+    ("Contratação de empresa para execução de obra de pavimentação da Rua A", True),
+    ("Construção de 25 unidades habitacionais", True),
+    ("Elaboração de projetos executivos e construção de nova creche", True),
+    ("Elaboração de projeto executivo para a reforma dos laboratórios", False),
+    ("Contratação integrada de empresa para a elaboração de projetos básico e executivo, bem como a execução de obras de drenagem", True),
+    ("Contratação de obra de engenharia referente à conclusão da ETE Campinas", True),
+    ("Contratação de empresa para a fiscalização da execução da obra de alargamento da praia", False),
+    ("Supervisão e fiscalização das obras do corredor de ônibus", False),
+    ("Serviços de limpeza com dedicação exclusiva de mão de obra", False),
+    ("Aquisição de pneus", False),
+])
+def test_obra(texto, obra):
+    assert n.e_obra(texto) is obra
+
+
+def lic(**k):
+    return {"cnpj": "1", "processo": "", "valor": 100.0, "texto": "Drenagem e pavimentação da Servidão Nunes", "publicada": "2026-12-10", "prazo": "2027-01-20", **k}
+
+
+def test_processo_igual_escrito_de_dois_jeitos():
+    assert n._processo({"processo": "CC 90449/2026"}) == n._processo({"processo": "90449/2026"}) == "90449/2026"
+    assert n._processo({"processo": "sem número"}) == ""
+
+
+def test_repetidas():
+    a, b = lic(processo="90449/2026"), lic(processo="90449/2026", publicada="2026-12-02", texto="Outra redação")
+    [x] = n.juntar_repetidas([a, b])
+    assert x["publicada"] == "2026-12-02"                                         # a primeira vez que ela apareceu
+    assert len(n.juntar_repetidas([lic(), lic(processo="7/2026")])) == 1           # mesmo valor, mesmo assunto
+    assert len(n.juntar_repetidas([lic(), lic(texto="Reforma da escola municipal")])) == 2
+    assert len(n.juntar_repetidas([a, {**b, "cnpj": "2"}])) == 2                  # outro órgão
+    assert len(n.juntar_repetidas([lic(processo="1/2026"), lic(processo="1/2026", valor=900.0)])) == 2
+
+
+def aberta(esfera="M", orgao="MUNICIPIO DE X", poder="E", situacao=1):
+    return {"numeroControlePNCP": "82892282000143-1-000565/2026", "orgaoEntidade": {"esferaId": esfera, "poderId": poder, "razaoSocial": orgao},
+            "unidadeOrgao": {"codigoIbge": "4205407", "ufSigla": "SC"}, "situacaoCompraId": situacao, "objetoCompra": "Contenção de encostas",
+            "valorTotalEstimado": 1.4e6, "processo": "1/2026", "dataPublicacaoPncp": "2026-12-10T10:00:00", "dataEncerramentoProposta": "2027-01-10T09:00:00"}
+
+
+def test_ler_aberta():
+    alvo, x = n.ler_aberta(aberta())
+    assert alvo == "mun-4205407" and x["url"] == "https://pncp.gov.br/app/editais/82892282000143/2026/565" and x["prazo"] == "2027-01-10"
+    assert n.ler_aberta(aberta("E"))[0] == "uf-SC"
+    assert n.ler_aberta(aberta("F")) is None
+    assert n.ler_aberta(aberta(orgao="CAMARA MUNICIPAL DE X")) is None
+    assert n.ler_aberta(aberta(orgao="CONSORCIO INTERMUNICIPAL DE SAUDE")) is None
+    assert n.ler_aberta(aberta(situacao=2)) is None                               # revogada
+
+
+def test_valor_errado_sai(monkeypatch):
+    lista = [{"id": "a", "valor": 9e9}, {"id": "b", "valor": 2e6}, {"id": "c", "valor": 5e5}]
+    monkeypatch.setattr(n, "valor_confere", lambda x, gasto: x["id"] != "a")
+    assert [x["id"] for x in n.tirar_errados(lista, 1e9)] == ["b", "c"]
+
+
+def test_portal_mudo_nao_vira_cidade_sem_licitacao(monkeypatch):
+    def json_(url):
+        if "codigoMunicipioIbge" in url:
+            raise RuntimeError("sem resposta")
+        return {"data": [aberta()], "totalPaginas": 1} if "Contratacao=4" in url else None
+    monkeypatch.setattr(contratos, "baixar_json", json_)
+    lics, falhou = n.licitacoes({"mun-4205407"}, dt.date(2026, 12, 27))
+    assert falhou == {"mun-4205407"} and len(lics["mun-4205407"]) == 1
+
+
+def test_mes_fechado():
+    assert n.mes_fechado(dt.date(2026, 12, 27)) == (2026, 11)
+    assert n.mes_fechado(dt.date(2027, 1, 27)) == (2026, 12)
+
+
+@pytest.mark.parametrize("objetos, tipo, area, para", [
+    (["PISO DA ATENÇÃO PRIMÁRIA"], "Individual", "Saúde", "Postos de saúde"),
+    ([], "Pix", "Encargos especiais", "Emenda Pix, sem uso informado"),
+    ([], "Individual", "Urbanismo", "Ruas e obras urbanas"),
+    (["Praça", "Escola"], "Pix", "", "Vários usos"),
+    (["AQUISIÇÃO DE EQUIPAMENTO E MATERIAL PERMANENTE"], "Individual", "Saúde", "Equipamentos e móveis para a saúde"),
+    (["EM ATENDIMENTO À DILIGÊNCIA DE 29/04/2026, ajustamos metas"], "Pix", "", "Emenda Pix, sem uso informado"),
+])
+def test_para_que(objetos, tipo, area, para):
+    assert n.para_que(objetos, tipo, area, "", "") == para
+
+
+def test_teto_repetido_conta_uma_vez():
+    def c(i, quem, valor=2.7e6, cnpj="1"):
+        return {"id": i, "cnpj": cnpj, "texto": "Credenciamento de clínicas", "valor": valor, "quem": quem}
+    assert n.tetos_repetidos([c("a", "A"), c("b", "B"), c("c", "C")]) == {"b", "c"}
+    assert n.tetos_repetidos([c("a", "A"), c("b", "A")]) == set()            # a mesma empresa duas vezes são dois contratos
+    assert n.tetos_repetidos([c("a", "A", 2e3), c("b", "B", 2e3)]) == set()    # dois professores com o mesmo cachê
+    assert n.tetos_repetidos([c("a", "A"), c("b", "B", cnpj="2")]) == set()

@@ -49,8 +49,15 @@ site() {
 }
 
 antigo() {
-  confere "o antigo leva à mesma página, com o que vem depois do ?" "301 https://$NOVO$PAGINA?a=1" "$(destino "https://$ANTIGO$PAGINA?a=1")"
-  confere "o www do antigo também" "301 https://$NOVO/juros/" "$(destino "https://www.$ANTIGO/juros/")"
+  local tipo
+  # 302 nos primeiros dias, porque dá para voltar atrás; depois, 301.
+  tipo="$(codigo "https://$ANTIGO$PAGINA")"
+  case "$tipo" in 301) echo "       redirecionamento definitivo (301)" ;; 302) echo "       redirecionamento temporário (302)" ;; *) tipo="301 ou 302" ;; esac
+  confere "o antigo leva à mesma página, com o que vem depois do ?" "$tipo https://$NOVO$PAGINA?a=1" "$(destino "https://$ANTIGO$PAGINA?a=1")"
+  confere "o www do antigo também" "$tipo https://$NOVO/juros/" "$(destino "https://www.$ANTIGO/juros/")"
+  # Programas que leem as listas com curl sem -L gravariam um arquivo vazio por cima do bom.
+  confere "a lista de cidades continua no antigo" 200 "$(codigo "https://$ANTIGO/cidades/lista.json")"
+  confere "os arquivos de /data/ também" 200 "$(codigo "https://$ANTIGO/data/cidades/municipios.json")"
   # Um clique em "cancelar inscrição" no Gmail manda um POST, que se perde num redirecionamento.
   confere "os links dos e-mails já enviados são atendidos no antigo" 303 "$(codigo "https://$ANTIGO/api/sair")"
   confere "Aprenda abre no antigo, para levar as lições lidas" 200 "$(codigo "https://$ANTIGO/aprenda/")"

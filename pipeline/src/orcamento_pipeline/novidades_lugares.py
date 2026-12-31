@@ -64,13 +64,13 @@ _DE = r"(?:de|das|dos|da|do)\b"
 _ENG = r"engenharia(?:\s+(?:civil|el[ée]trica))?"
 _ESPECIAL = r"(?:devidamente\s+)?(?:especializad|capacitad|habilitad|qualificad)[ao]s?(?:\s*\(s\))?"
 _QUEM = (r"(?:(?:de|da|do)\s+)?" + _ART + r"?(?:empresas?|pessoas?\s+jur[íi]dicas?|prestador(?:a|es)?|ag[êe]ncia|institui[çc][ãa]o)(?:\s*\(s\))?"
-         r"(?:\s+(?:ou|e/ou)\s+cons[óo]rcio(?:\s+de\s+empresas)?)?(?:\s+(?:d[aeo]|n[ao]|em)\s+(?:(?:ramo|[áa]rea|segmento)\s+d[aeo]\s+)?(?:" + _ENG + r"|constru[çc][ãa]o)(?:\s+civil)?(?:\s*(?:e|/)\s*arquitetura)?)?(?:\s+do\s+ramo(?:\s+pertinente)?)?"
-         r"(?:\s+(?:e\s+)?" + _ESPECIAL + r")*(?:\s+(?:n[ao]|em|d[aeo])\s+(?:(?:ramo|[áa]rea|segmento)\s+d[aeo]\s+)?(?:" + _ENG + r"|constru[çc][ãa]o\s+civil)(?:\s*(?:e|/)\s*arquitetura)?)?")
+         r"(?:\s+(?:ou|e/ou)\s+cons[óo]rcio(?:\s+de\s+empresas)?)?(?:\s+(?:d[aeo]|n[ao]|em)\s+(?:(?:ramo|[áa]rea|segmento)\s+d[aeo]\s+)?(?:" + _ENG + r"|constru[çc][ãa]o)(?:\s+civil)?(?:\s*(?:e|/)\s*(?:arquitetura|constru[çc][ãa]o\s+civil))?)?(?:\s+do\s+ramo(?:\s+pertinente)?)?"
+         r"(?:\s+(?:e\s+)?" + _ESPECIAL + r")*(?:\s+(?:n[ao]|em|d[aeo])\s+(?:(?:ramo|[áa]rea|segmento)\s+d[aeo]\s+)?(?:" + _ENG + r"|constru[çc][ãa]o\s+civil)(?:\s*(?:e|/)\s*(?:arquitetura|constru[çc][ãa]o\s+civil))?)?")
 _LIGA = r"(?:\s*,)?\s*(?:(?:para|visando|objetivando|a fim de|com vistas [àa]|na|no|em|com)\s+)?(?:(?:as|os|a|o|futur[ao]s?|e|eventua(?:l|is))\s+)*"
 _ACAO = (r"(?:execu[çc][ãa]o|realiza[çc][ãa]o|presta[çc][ãa]o|fornecimento|aquisi[çc][ãa]o|compra|adquirir|executar|realizar|prestar|fornecer|contrata[çc][ãa]o)"
          r"(?:\s+(?:parcelad[ao]|cont[íi]nu[ao]|continuada|integral|imediata))?\s+(?:" + _DE + r"\s+)?" + _ART + r"?")
 _OBRA = (r"(?:obras?|servi[çc]os?(?:\s+cont[íi]nuos?|\s+continuados?)?(?:\s+t[ée]cnicos?)?(?:\s+especializados?)?(?:\s+comuns?)?(?:\s+de\s+" + _ENG + r")?(?:\s*\([^)]*\))?)"
-         r"(?:\s*:\s*|,?\s+(?:para|" + _DE + r"|referentes?\s+[àa]s?|relativ[ao]s?\s+[àa]s?|visando(?:\s+[àa])?|(?:futur[ao]s?\s+e\s+)?parcelad[ao]s?\s+de|necess[áa]ri[ao]s?\s+(?:para|[àa]s?|ao))\s+)" + _ART + r"?(?=\w{4})")
+         r"(?:\s*:\s*|,?\s+(?:para|" + _DE + r"|referentes?\s+[àa]s?|relativ[ao]s?\s+[àa]s?|(?:visando|objetivando)(?:\s+[àa])?|(?:futur[ao]s?\s+e\s+)?parcelad[ao]s?\s+de|necess[áa]ri[ao]s?\s+(?:para|[àa]s?|ao))\s+)" + _ART + r"?(?=\w{4})")
 # O que se tira do começo, uma camada por vez: "Contratação de empresa especializada para | execução de | obras de | drenagem…"
 COMECOS = [re.compile("(?i)^" + r) for r in (
     r"\[[^\]]{2,40}\]\s*[-–:]*\s*",
@@ -82,6 +82,10 @@ COMECOS = [re.compile("(?i)^" + r) for r in (
     r"(?:(?:abertura\s+de\s+)?processo\s+licitat[óo]rio|solicita[çc][ãa]o)\s+(?:destinad[ao]\s+[àa]|para(?:\s+a)?|visando\s+[àa]?|de)\s+(?=contrata|aquisi)",
     r"(?:sele[çc][ãa]o|escolha)\s+d[ae]\s+proposta.{0,60}?\bpara\s+(?:a\s+)?",
     r"a\s+contratada\s+se\s+obriga\s+a\s+",
+    # As escolas do governo de São Paulo: "serviços especializados de arquitetura e engenharia, objetivando a execução de serviços de | reforma…"
+    r"(?:c?ontrata[çc][ãa]o\s+de\s+)?servi[çc]os\s+(?:especializados\s+)?de\s+arquitetura\s+e\s+engenharia\s*,?\s*(?:objetivando|visando|para)\s+(?:a\s+necessidade\s+de\s+|a\s+)?(?!elabora)"
+    r"(?:execu[çc][ãa]o\s+(?:d[eo]s?\s+)?)?(?:de\s+)?(?:servi[çc]os\s*:?\s+(?:de\s+|para\s+a\s+)?)?(?:execu[çc][ãa]o\s+de\s+)?",
+    r"[^:]{4,60}?\s+[-–]\s+(?=contrata[çc][ãa]o\s+d)", r"[“\"]\s*(?=obras?\b|contrata)",
     r"(?:ata\s+de\s+)?registro\s+de\s+pre[çc]os?\s+(?:referentes?\s+[àa]o?|para)\s+(?:a\s+)?",
     r"ades[ãa]o\b.{0,120}?\bata\s+de\s+registro\s+de\s+pre[çc]os?\b.{0,220}?,?\s+para\s+(?:a\s+)?(?=aquisi|contrata|execu|presta|fornec|loca|compra)",
     r"contrata[çc][ãa]o\s+(?:a\s+ser\s+realizada\s+)?junto\s+[àa]o?\s+\S+\s+para\s+(?:a\s+)?",
@@ -89,7 +93,7 @@ COMECOS = [re.compile("(?i)^" + r) for r in (
     r"contrata[çc][ãa]o\s+de\s+(?:pessoa|empresa)(?:\s+jur[íi]dica)?\s+n[º°o.]*\s*[\d./-]+\s*,?\s*(?:para\s+)?",
     r"contrata[çc][ãa]o\s+(?:(?:direta|emergencial)\s+)?d[ao]\s+(?:institut|associa|funda|cooperativa)\w*\b.{3,110}?\bpara\s+(?:a\s+)?(?=realiza|presta|execu)",
     r"contrata[çc][ãa]o\s+de\s+institui[çc][ãa]o\s+financeira\b.{0,140}?\bpara\s+(?:a\s+)?(?:presta[çc][ãa]o,?\s+(?:em\s+car[áa]ter\s+de\s+exclusividade,?\s+)?(?:d[eo]s?\s+)?)?",
-    r"contrata[çc][ãa]o\s+(?:semi-?\s?)?integrada\s+para\s*:?\s*(?:a\s+)?",
+    r"contrata[çc][ãa]o\s*,?\s+(?:em\s+regime\s+)?(?:semi-?\s?)?integrad[ao]\s*,?\s+para\s*:?\s*(?:a\s+)?",
     r"(?:a\s+)?contrata[çc][ãa]o\s+" + _QUEM + r"\s+de\s+(?=servi[çc])",
     r"(?:a\s+)?contrata[çc][ãa]o\s+" + _QUEM + r"\s*,\s*(?:mediante|por\s+meio|atrav[ée]s)\b[^,]{0,60},.{0,120}?\bpara\s+(?:a\s+)?",
     r"n[ao]\s+[áa]rea\s+d[aeo]\s+",
@@ -99,12 +103,14 @@ COMECOS = [re.compile("(?i)^" + r) for r in (
     r"\d{1,2}\s*[-–.)]\s+(?=[A-Za-zÀ-ÿ]{4})",
     r"(?:concorr[êe]ncia|preg[ãa]o|edital|processo|dispensa|inexigibilidade)(?:\s+(?:p[úu]blica|eletr[ôo]nic[ao]|presencial|licitat[óo]rio|de licita[çc][ãa]o))*\s*(?:n[º°o.]*\s*)?[\d./-]+\s*[-–:]*\s*",
     r"(?:pr[ée]-qualifica[çc][ãa]o|(?:sistema\s+de\s+)?registro\s+de\s+pre[çc]os?|srp|sele[çc][ãa]o|credenciamento)\s*(?:,\s*)?(?:para|visando|de|objetivando|destinado\s+[àa])\s+(?:(?:as|os|a|o|à|futur[ao]s?|e|eventua(?:l|is))\s+)*(?=\w{5})",
-    r"(?:a\s+)?contrata[çc](?:[ãa]o|[õo]es)\s+(?:semi-?\s?integrada\s+|integrada\s+|direta\s+|emergencial\s+)?" + _QUEM + _LIGA,
+    r"(?:a\s+)?contrata[çc](?:[ãa]o|[õo]es)\s+(?:(?:semi-?\s?)?integrada\s*,?\s+|direta\s+|emergencial\s+)?" + _QUEM + _LIGA,
     r"(?:a\s+)?contrata[çc](?:[ãa]o|[õo]es)\s+(?:semi-?\s?integrada\s+|integrada\s+)?(?:" + _DE + r"\s+)?",
     _QUEM + r"\s+(?:para|em)\s+" + _ART + "?",
     r"(?:futur[ao]s?|eventua(?:l|is))\s+(?:e\s+(?:futur[ao]s?|eventua(?:l|is))\s+)?",
     # "Elaboração dos projetos básico e executivo e execução das obras de…": o que interessa é a obra
-    r"elabora[çc][ãa]o\s+(?:" + _DE + r"\s+)?(?:estudos?|(?:ante)?projetos?)\b.{0,220}?(?:\be|\bbem\s+como|,)\s+(?:para\s+)?(?:a\s+)?execu[çc][ãa]o\s+(?:" + _DE + r"\s+)?(?=obras?\b)",
+    r"(?:elabora[çc][ãa]o\s+(?:e\s+desenvolvimento\s+)?(?:" + _DE + r"\s+)?)?(?:estudos?|(?:ante)?projetos?)\b.{0,220}?(?:\be|\bbem\s+como|,)\s+(?:para\s+)?(?:a\s+)?execu[çc][ãa]o\s+(?:" + _DE + r"\s+)?(?=obras?\b)",
+    r"obras?(?:,|\s+e)\s+fornecimento\b.{0,170}?\b(?:necess[áa]ri|destinad)[ao]s?\s+[àa]\s+",
+    r"(?:materia(?:l|is)|m[ãa]o[- ]de[- ]obra)\b[^.]{0,80}?\bpara\s+(?:a\s+)?(?=constru|reforma|execu|amplia)",
     _ACAO, _OBRA,
 )]
 # Onde a frase deixa de dizer o que é e passa a dizer como, por que ou sob que papel.
@@ -152,7 +158,7 @@ def normal(s: str) -> str:
 
 # O que sobra não pode começar no meio da frase ("qual forneça materiais", "e instalação de…", "caráter técnico").
 MEIO = re.compile(r"(?i)^(?:/|(?:e|ou|de|d[ao]s?|que|qual|s|com|por|para|car[áa]ter|isoladamente|sob|conforme|comuns?|especiais|necess[áa]ri[ao]s?|cont[íi]nu[ao]s?|m[óo]vel|t[ée]cnic[ao]s?|n[ao]s?|a\s+ser(?:em)?|"
-                  r"futur[ao]s?|natureza|integrada|direta|emergencial|parcelad[ao]|el[ée]trica|engenharia|elabora[çc][ãa]o\s+e|empresas?|objeto|constitui|formaliza[çc][ãa]o|mediante|financeira|especializad[ao]s?)\b|n[º°]|\d+[º°\)]|empresas?\b.{0,30},)")
+                  r"futur[ao]s?|natureza|integrada|direta|emergencial|parcelad[ao]|el[ée]trica|engenharia|elabora[çc][ãa]o\s+e(?!\s+desenvolvimento)|empresas?|objeto|constitui|formaliza[çc][ãa]o|mediante|financeira|especializad[ao]s?)\b|n[º°]|\d+[º°\)]|empresas?\b.{0,30},)")
 
 
 _POR_EXTENSO = (r"(?:uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|(?:quat|c)orze|quinze|dez[ea]sseis|dez[ea]ssete|dezoito|dez[ea]nove|vinte|trinta|quarenta|cinq[uü]enta|"
@@ -166,8 +172,9 @@ def sem_formula(texto: str) -> str:
     """O texto a partir de onde ele começa a dizer o que se compra."""
     s = re.sub(r"(?i)c\?(?=o\b|es\b)", lambda m: "çã" if m.string[m.end():m.end() + 1] in "oO" else "çõ", re.sub(r"\s+", " ", texto or "")).strip(" .\"“”'-–:;")   # "prestac?o"
     s = re.sub(r"(?i)\bobras?\s*(?:/|e|e/ou)\s*servi[çc]os?(?:\s+comuns?|\s+especia(?:l|is))?\s+de\s+engenharia\b", "obras", s)
-    s = re.sub(r"(?i)\b(obras?)(?:\s+comuns?|\s+especia(?:l|is))?\s+de\s+engenharia(?:\s+civil)?\b", r"\1", s)
+    s = re.sub(r"(?i)\b(obras?)(?:\s+p[úu]blicas?)?(?:\s+comuns?|\s+especia(?:l|is))?\s+de\s+engenharia(?:\s+civil)?\b", r"\1", s)
     s = re.sub(r"(?i)\b(\w{4,}) \1\b", r"\1", s)
+    s = re.sub(r"(?i)\bexecu-\s?([çc][ãa]o)\b", r"execu\1", s)
     s = re.sub(r"(?i)\b([nd]o)(munic[íi]pio)\b", r"\1 \2", s)
     if (m := MATERIAL.search(s)) and m.start() >= 20 and re.match(r"\s*(?!constru|reform|paviment|drena|amplia)\w+,", s[m.end():]):
         s = s[: m.start()]   # a lista de insumos continua ("…, ferramentas, transporte, ensaios"): o que interessa já foi dito
@@ -229,19 +236,23 @@ def titulo_curto(texto: str, cidade: str = "", uf: str = "") -> str:
 
 
 E_OBRA = re.compile(r"(?i)\bobras?\b|constru[çc]|\breform|paviment|\brecape|\bdrenag|\bamplia[çc]|\bconten[çc]|urbaniza|\bponte\b|\brestaura[çc]|revitaliza|requalifica|\bterraplen|"
-                    r"\bmuro\b|\brede de (?:esgoto|[áa]gua)|esgotamento|\bcal[çc]a(?:da|mento)|\bcobertura\b|\bquadra\b")
+                    r"\bmuro\b|\brede de (?:esgoto|[áa]gua)|esgotamento|\bcal[çc]a(?:da|mento)|\bcobertura\b|\bquadra\b|melhorias\s+vi[áa]rias|reabilita[çc][ãa]o\s+.{0,40}rodovia|conserva[çc][ãa]o\s+especial|"
+                    r"^(?:retomada\b.{0,30})?implanta[çc][ãa]o\s+d(?!.{0,50}(?:software|sistema\s+(?:de\s+gest|inform)|programa))")
 SO_PAPEL = re.compile(r"(?i)^(?:elabora[çc]|servi[çc]os?\b.{0,40}(?:vistoria|consultoria|supervis|fiscaliza)|estudos?|(?:ante)?projetos?|supervis|coordena|fiscaliza|gerenciamento|gest[ãa]o|apoio|consultoria|assessoria|publicidade|concess|cess[ãa]o|permiss|aliena[çc]|"
-                      r"outorga|loca[çc]|revis[ãa]o|limpeza|manejo|coleta|engenharia|arquitetura|avalia|sondagem|laudos?|inspe[çc]|levantamento|vistoria|programas?|consultoria|fornecimento|aquisi|compra|produ[çc][ãa]o)")
-EXECUTA = re.compile(r"(?i)(?:\be|\bbem\s+como|,)\s+(?:a\s+|para\s+)*(?:execu[çc][ãa]o|constru[çc][ãa]o|reforma|amplia[çc][ãa]o)\b|contrata[çc][ãa]o\s+(?:semi-?\s?)?integrada")
+                      r"outorga|loca[çc]|revis[ãa]o|limpeza|manejo|coleta|engenharia|arquitetura|avalia|sondagem|laudos?|inspe[çc]|levantamento|vistoria|programas?|consultoria|trabalho\s+(?:t[ée]cnico\s+)?social|controle\s+tecnol|fornecimento|aquisi|compra|produ[çc][ãa]o)")
+EXECUTA = re.compile(r"(?i)(?:\be|\bbem\s+como|,)\s+(?:a\s+|para\s+)*(?:execu[çc][ãa]o|constru[çc][ãa]o|reforma|amplia[çc][ãa]o)\b")
+INTEGRADA = re.compile(r"(?i)contrata[çc][ãa]o\s*,?\s+(?:em\s+regime\s+)?(?:semi-?\s?)?integrad[ao]")
 CONTRATA_OBRA = re.compile(r"(?i)\b(?:execu[çc][ãa]o|contrata[çc][ãa]o|realiza[çc][ãa]o|executar)\s+(?:d[aeo]s?\s+|as?\s+)?obras?\b")
 
 
 def e_obra(texto: str) -> bool:
     """Obra mesmo, e não o projeto, a fiscalização ou a "mão de obra" de outro serviço."""
-    inteiro = re.sub(r"(?i)m[ãa]o[- ]de[- ]obra", "", re.sub(r"\s+", " ", texto or ""))
-    s = sem_formula(inteiro)[:220]
+    def sem_mao(t: str) -> str:
+        return re.sub(r"(?i)m[ãa]o[- ]de[- ]obra", "", re.sub(r"\s+", " ", t or ""))
+    inteiro, s = sem_mao(texto), sem_mao(sem_formula(texto))[:220]
     if SO_PAPEL.search(s) or re.search(r"(?i)^.{0,60}\bconsultoria\b", s):
-        return bool(EXECUTA.search(inteiro[:400])) and bool(E_OBRA.search(inteiro)) and not re.search(r"(?i)^(?:supervis|fiscaliza|coordena|gerenciamento|apoio|consultoria)", s)
+        proprio = re.split(r"(?i)\bpara\s+(?:a\s+)?(?:reforma|constru|amplia|implanta)|\bobjetivando\b|\bdestinad", inteiro[:400])[0]   # "projeto para reforma e ampliação": só o projeto
+        return bool(EXECUTA.search(proprio) or INTEGRADA.search(inteiro)) and bool(E_OBRA.search(inteiro)) and not re.search(r"(?i)^(?:supervis|fiscaliza|coordena|gerenciamento|apoio|consultoria)", s)
     if re.match(r"(?i)servi[çc]os?\b(?!.{0,30}\bengenharia)", s):   # "serviço móvel pessoal, visando à ampliação da infraestrutura": a obra é só a finalidade
         s = re.split(r"(?i)\b(?:visando|com\s+vistas|objetivando|a\s+fim\s+de|destinad[oa]s?|em\s+apoio)\b", s)[0]
     return bool(E_OBRA.search(s) or CONTRATA_OBRA.search(inteiro))

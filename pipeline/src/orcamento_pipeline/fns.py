@@ -23,6 +23,10 @@ lista para cada ano (`recursos/proposta/tipos-emenda-por-ano`). O apelido do FNS
 "BANCADA DO ACRE") bate com o autor do Portal; só o da comissão não bate, e ela vale pelo ano inteiro.
 
 Limites conhecidos:
+- em 2017, e só nesse ano, a planilha traz no lugar do fundo a entidade privada beneficiada (hospital, Santa Casa, APAE). Aqui
+  ela conta como entidade, porque a emenda era para ela. Mas quem recebeu do FNS foi o fundo de saúde, que repassa (Portaria
+  GM/MS 788/2017, art. 6º): nas 30 consultadas em 31/12/2026, nenhum pagamento está no nome da entidade, e 49 das 66 propostas
+  estão pagas ao fundo da prefeitura. Nos outros anos esse mesmo tipo de emenda só mostra o fundo, e conta como prefeitura;
 - o ano da planilha é o ano da proposta, e o do Portal é o do pagamento. Os totais batem de perto
   (individuais: 2023, R$ 10,1 bi no FNS contra R$ 10,0 bi no Portal; 2024, R$ 12,3 bi contra R$ 12,0 bi);
 - o que não é saúde (assistência social, sobretudo) não está no FNS e fica como está.
@@ -160,30 +164,34 @@ def _linhas_da_planilha(caminho: Path):
     livro.close()
 
 
-def _natureza(entidade: str) -> str:
-    """O nome do fundo diz se quem recebeu foi a prefeitura ou o governo do estado."""
+MUNICIPAL, ESTADUAL = "Fundo Público da Administração Municipal", "Fundo Público da Administração Estadual"
+ENTIDADE = "Entidade Privada sem Fins Lucrativos"
+# Quando o nome engana, vale o CNPJ. O "FUNDO ESPECIAL DE SAUDE", em Campo Grande, é do governo de Mato Grosso do Sul, e a
+# APAE "DO MUNICIPIO DE ARAPIRACA" não é da prefeitura: é assim que o Portal registra os dois. Com eles, a regra do nome dá o
+# mesmo que a natureza jurídica do Portal nos 5.985 CNPJs das planilhas que ele também traz (31/12/2026).
+NATUREZA_DO_CNPJ = {"03517102000177": ESTADUAL, "16739798000128": ENTIDADE}
+
+
+def _natureza(entidade: str, cnpj: str = "") -> str:
+    """De quem é: da prefeitura, do governo do estado ou, em 2017, de uma entidade privada."""
+    if cnpj in NATUREZA_DO_CNPJ:
+        return NATUREZA_DO_CNPJ[cnpj]
     e = chave(entidade)
     if "estadual" in e or "estado" in e or "distrito federal" in e:
-        return "Fundo Público da Administração Estadual"
-    return "Fundo Público da Administração Municipal"
-
-
-# Quando o nome engana, vale o CNPJ. O "FUNDO ESPECIAL DE SAUDE", em Campo Grande, é do governo de Mato Grosso do Sul: é
-# assim que o Portal o registra. De 2016 a 2024 é o único fundo estadual que o nome não entrega, e nenhum fundo municipal
-# passa por estadual (os 5.982 CNPJs das planilhas que o Portal também traz, comparados pela natureza jurídica em 31/12/2026).
-NATUREZA_DO_CNPJ = {"03517102000177": "Fundo Público da Administração Estadual"}
+        return ESTADUAL
+    return MUNICIPAL if re.search(r"fundo|munic|prefeitura|\bfms\b", e) else ENTIDADE
 
 
 class Divisor:
-    """Para cada (ano, tipo de emenda, parlamentar), os destinos do FNS e o peso de cada um. A natureza de NATUREZA_DO_CNPJ é
-    posta aqui, por onde passam tanto as planilhas quanto a cópia de referência, que guarda a que o nome sugere."""
+    """Para cada (ano, tipo de emenda, parlamentar), os destinos do FNS e o peso de cada um. A natureza é posta de novo aqui,
+    por onde passa também a cópia de referência, que pode ter sido gravada com uma regra antiga."""
 
     def __init__(self, pesos, sem_ibge: float, total: float):
         self._partes: dict[tuple, list[Parte]] = {}
         self.sem_ibge = sem_ibge
         self.total = total
         for chave_, destinos in pesos.items():
-            destinos = {(*d[:5], NATUREZA_DO_CNPJ.get(d[4], d[5])): v for d, v in destinos.items()}
+            destinos = {(*d[:5], _natureza(d[3], d[4])): v for d, v in destinos.items()}
             soma = sum(destinos.values())
             if soma <= 0:
                 continue
@@ -232,13 +240,14 @@ def propostas():
             if v <= 0:
                 continue
             municipio, entidade = str(r.get("municipio") or "").strip(), " ".join(str(r.get("entidade") or "").split())
+            cnpj = re.sub(r"\D", "", str(r.get("cnpj") or ""))
             yield Proposta(ano, nosso_tipo, uf, municipio, (ibge_de(municipio, uf) or "") if municipio else "", entidade,
-                           re.sub(r"\D", "", str(r.get("cnpj") or "")), _natureza(entidade),
+                           cnpj, _natureza(entidade, cnpj),
                            " ".join(str(r.get("tipo") or "").upper().split()), chave(r.get("apelido")), v)
 
 
 REFERENCIA = c.RAIZ / "pipeline" / "referencia" / "fns-destinos.json.gz"
-NATUREZA = {"Fundo Público da Administração Municipal": "M", "Fundo Público da Administração Estadual": "E"}
+NATUREZA = {MUNICIPAL: "M", ESTADUAL: "E", ENTIDADE: "P"}
 
 
 def _pesos_das_planilhas():

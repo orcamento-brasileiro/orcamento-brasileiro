@@ -12,7 +12,7 @@ Insumos:
 O que sai:
 - para quê, ano a ano: custeio (os "incrementos" do teto da atenção básica e da média e alta
   complexidade, que pagam o funcionamento do que já existe), equipamento e obra;
-- quem recebe: o fundo da prefeitura ou o do governo do estado;
+- quem recebe: o fundo da prefeitura ou o do governo do estado (pelo nome e, quando o nome engana, pelo CNPJ: fns.py);
 - quanto pesa: a emenda paga ao fundo municipal frente ao que a prefeitura gastou em saúde no ano,
   cidade por cidade, por porte e por estado. O fundo estadual fica fora dessa conta: ele tem sede na
   capital, mas não é dinheiro da prefeitura da capital.
@@ -495,7 +495,9 @@ def main() -> None:
         por_ano[p.ano][g] += p.valor
         por_tipo[p.ano][p.tipo] += p.valor
         objetos[p.objeto] += p.valor
-        estadual = p.natureza.endswith("Estadual")
+        # A entidade privada que a planilha de 2017 traz fica com o fundo municipal: foi ele que recebeu do FNS e repassou, e o
+        # dinheiro está na receita e no gasto da prefeitura, com que a emenda é comparada (ver os limites em fns.py).
+        estadual = p.natureza == fns.ESTADUAL
         quem["estadual" if estadual else "municipal"] += p.valor
         if not p.ibge:
             sem_cidade += p.valor

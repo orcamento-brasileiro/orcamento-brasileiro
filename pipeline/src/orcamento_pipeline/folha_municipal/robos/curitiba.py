@@ -32,6 +32,8 @@ from datetime import date
 from ..comum import Linha, SemConsulta, eleitos_2024, mandato, sem_acento, so_letras
 
 EMPRESAS = ("curitiba",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): WAF SafeLine ("Confirm You Are Human") e ICI Captcha ("Não sou um robô").
+BARREIRA = "captcha; anti-robo"
 CONSULTA = "https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro="
 WAF_JS = "https://waf.chaitin.com/challenge/v2/challenge.js"
 UA_ELETOS = ("PREFEITO", "VICE-PREFEITO")

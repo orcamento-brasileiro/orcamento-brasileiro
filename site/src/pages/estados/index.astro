@@ -13,6 +13,8 @@ const linhas = (doc?.cidades ?? [])
 const max = Math.max(1, ...linhas.map((l) => l.total));
 const anos = [...new Set(linhas.map((l) => l.e.ano))].sort();
 const mediana = doc?.medianas[String(doc.anos.at(-1))]?.[0]?.total ?? null;
+// Quem declara como gasto a parte das prefeituras no ICMS e no IPVA; o pipeline já tirou (repasse.py).
+const comRepasse = new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(linhas.filter((l) => l.e.repasse).map((l) => NOMES_UF[l.e.uf]).sort());
 ---
 
 <Base title="Estados · Orçamento Brasileiro" description="Quanto cada governo estadual gastou em saúde, educação, segurança e outras áreas, por morador.">
@@ -24,6 +26,12 @@ const mediana = doc?.medianas[String(doc.anos.at(-1))]?.[0]?.total ?? null;
           O gasto dos 26 governos estaduais e do Distrito Federal por morador, em {anos.join(" e ")}.
           {mediana && <> A mediana dos estados é <strong class="marca">{porPessoa(mediana)} por morador</strong>.</>}
         </p>
+        {comRepasse && (
+          <p class="fora">
+            Ficaram de fora os impostos que o estado só repassa às prefeituras: por lei, um quarto do ICMS e metade do IPVA são delas.{" "}
+            {comRepasse} declaram esse repasse como gasto; os outros estados, não.
+          </p>
+        )}
       </div>
     </section>
 
@@ -51,7 +59,7 @@ const mediana = doc?.medianas[String(doc.anos.at(-1))]?.[0]?.total ?? null;
     </div>
     <p class="nota">
       Fonte: SICONFI/Tesouro Nacional, Declaração de Contas Anuais (DCA). Valores empenhados no ano, declarados pelos estados,
-      incluindo Legislativo, Judiciário e Ministério Público estaduais. Estados com pouca população e muito repasse federal
+      incluindo Legislativo, Judiciário e Ministério Público estaduais. A população é a estimativa do IBGE para o mesmo ano. Estados com pouca população e muito repasse federal
       (Fundo de Participação dos Estados) tendem a gastar mais por morador.
       * O Distrito Federal acumula funções de estado e de município.
     </p>
@@ -64,6 +72,7 @@ const mediana = doc?.medianas[String(doc.anos.at(-1))]?.[0]?.total ?? null;
   .topo-lista h1 { font-size: 60px; line-height: 1; letter-spacing: -0.025em; }
   .topo-lista p { margin: 0; font-size: 18px; line-height: 1.55; color: var(--texto-2); }
   .topo-lista p strong { color: var(--tinta); }
+  .topo-lista p.fora { font-size: 15px; }
   .tabela { display: flex; flex-direction: column; }
   .linha {
     display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 100px 90px 90px 90px 110px; gap: 20px; align-items: center;
@@ -84,6 +93,7 @@ const mediana = doc?.medianas[String(doc.anos.at(-1))]?.[0]?.total ?? null;
     .topo-lista { padding: 28px 0 20px; }
     .topo-lista h1 { font-size: 38px; }
     .topo-lista p { font-size: 16px; }
+    .topo-lista p.fora { font-size: 14px; }
   }
   @media (min-width: 641px) and (max-width: 1000px) {
     .linha { grid-template-columns: minmax(0, 1fr) 100px 80px 80px 80px 100px; }

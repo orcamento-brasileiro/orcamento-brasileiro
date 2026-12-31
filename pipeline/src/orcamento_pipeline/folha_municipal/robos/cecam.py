@@ -32,7 +32,7 @@ import re
 import urllib.parse
 import urllib.request
 
-from ..comum import SemConsulta
+from ..comum import SemConsulta, anotar_barreira
 from ._mensal import Sessao, percorrer
 
 EMPRESAS = ("outra:cecam.com.br",)
@@ -165,6 +165,7 @@ def _entrar(s: Sessao, url: str, pagina: str) -> tuple[dict, set]:
     campos, botoes = _campos(pagina)
     if not tem_captcha(pagina):
         return campos, botoes
+    anotar_barreira("captcha")   # vale para o índice mesmo se o CapSolver falhar
     m = _IMAGEM.search(pagina)
     if not m:
         raise SemConsulta("a tela da Cecam tem a janela do captcha, mas eu não achei a imagem")

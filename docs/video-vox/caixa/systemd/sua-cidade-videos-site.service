@@ -1,0 +1,10 @@
+[Unit]
+Description=Sua Cidade: lista dos vídeos publicados para a página de cada cidade no site (social/sua-cidade/videos.json)
+After=network-online.target
+[Service]
+Type=oneshot
+User=claude
+Environment=HOME=/home/claude
+WorkingDirectory=/tmp
+ExecStart=/bin/bash -c 'PATH=/home/claude/.local/bin:$PATH uv run -q --no-project --script /home/claude/work/sua-cidade/codigo/agente/videos_site.py >> /home/claude/work/sua-cidade/logs/videos-site.log 2>&1'
+TimeoutStartSec=20min

@@ -39,6 +39,8 @@ from datetime import date
 from ..comum import Linha, SemConsulta, mandato
 
 EMPRESAS = ("ribeiraopreto",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): Cloudflare Turnstile na consulta.
+BARREIRA = "captcha"
 LINK = "https://www.ribeiraopreto.sp.gov.br/administracao/quadro-funcional-salarios-completo"
 SITEKEY = "0x4AAAAAAB7KxngfLBxIiUpv"   # o Turnstile da tela (12/12/2026)
 FOLGA = 4                              # meses vazios aceitos além dos pedidos

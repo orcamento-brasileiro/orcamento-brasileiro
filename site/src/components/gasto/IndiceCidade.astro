@@ -1,0 +1,183 @@
+---
+/**
+ * O IBDM na página da cidade, num grupo próprio no fim de "A cidade" (mock MWDenJVv1a2XTxtvX8MGeJ, "o cartão
+ * completo"): a nota e a posição entre as cidades parecidas e no Brasil, o que é o índice em três quadros (o leitor
+ * não sabe o que é o IBDM), as seis notas ao lado das parecidas e do Brasil, os indicadores recolhidos e a nota em
+ * cada janela de três anos desde 2015–2017. As partes da ficha vêm de lib/indice-ficha.ts, a mesma do ranking
+ * (/onde-se-vive-melhor). Dados: pipeline/…/indice_cidades.py.
+ */
+import { deUf, type Cidade } from "../../lib/cidades";
+import { indiceDaCidade, janelaTexto } from "../../lib/indice-cidades";
+import { avisoRegiaoHtml, dimensoesHtml, ESCALA, nf0, notaIndice, notaParte, posicao, serieSvg } from "../../lib/indice-ficha";
+import { indiceParecidas } from "../../lib/indice-parecidas";
+import { CAMINHO_INDICE, NOME_INDICE, NOME_INDICE_COMPLETO } from "../../lib/nome-indice";
+import "../../styles/indice-ficha.css";
+
+interface Props {
+  cidade: Cidade;
+  /** "de 100 a 500 mil moradores", "com até 5 mil moradores"; null sem comparação (o DF) */
+  faixa: string | null;
+}
+const { cidade, faixa } = Astro.props;
+const x = await indiceDaCidade(cidade.ibge);
+const nome = cidade.ibge === 53 ? "Brasília" : cidade.nome;
+
+const doc = x?.doc;
+const c = x?.c;
+const par = c && faixa ? indiceParecidas(cidade, c) : null;
+// O que entra em cada nota, pelo id da dimensão.
+const DENTRO: Record<string, string> = {
+  vida_longa: "esperança de vida, mortes por doenças crônicas",
+  seguranca: "homicídios, mortes no trânsito",
+  saude: "bebês, pré-natal, vacinas, internações evitáveis, suicídio",
+  educacao: "creche, Saeb, atraso, abandono, faculdade",
+  renda: "pobreza, emprego com carteira, salários",
+  infraestrutura: "água, esgoto, lixo, rua, casa, internet, trajeto, cultura por perto",
+};
+const dims = c && doc ? doc.dimensoes.map((d, i) => ({ ...d, v: c.dims[i], par: par?.medianas[i] ?? null, br: x!.medianas[i] })) : [];
+// Onde vai melhor e onde vai pior que as parecidas, comparando como aparece (uma casa, de 0 a 10).
+const cent = (v: number) => Math.round(v * ESCALA * 10);
+const lista = (ns: string[]) => (ns.length > 1 ? `${ns.slice(0, -1).join(", ")} e ${ns.at(-1)}` : ns[0] ?? "");
+// Na frase, "moradia" basta: "pior em saúde e moradia e infraestrutura" se embola.
+const curto = (d: { id: string; nome: string }) => (d.id === "infraestrutura" ? "moradia" : d.nome.toLowerCase());
+const melhorQue = dims.filter((d) => d.par !== null && cent(d.v) > cent(d.par)).map(curto);
+const piorQue = dims.filter((d) => d.par !== null && cent(d.v) < cent(d.par)).map(curto);
+// A primeira e a última janela com nota.
+const iPrimeira = c ? c.serie.findIndex((v) => v !== null) : -1;
+const primeira = c && iPrimeira >= 0 ? c.serie[iPrimeira] : null;
+const ultima = c ? c.serie.at(-1) ?? null : null;
+const medianaHoje = x?.medianaSerie.at(-1) ?? null;
+// "a 83ª das", "a primeira das", "a última das".
+const lugar = (n: number, total: number) => (n === 1 ? "a primeira das" : n === total ? "a última das" : `a ${posicao(n)} das`);
+const e0 = doc?.indicadores.find((i) => i.id === "e0");
+const vac = doc?.indicadores.find((i) => i.id === "vacinas_pct");
+const nf = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+---
+
+{x && c && doc && (
+  <section class="cc ibdm">
+    <p class="cc-resp">
+      {nome} tem <strong>{notaIndice(c.indice)}</strong> no {NOME_INDICE}, a nota de 0 a 10 que o Orçamento Brasileiro dá para a vida em
+      cada cidade, em {janelaTexto(doc.janela)}:{" "}
+      {par
+        ? <><strong>{lugar(par.posicao, par.n)} {nf0.format(par.n)} cidades parecidas</strong> e {lugar(c.posicao, x.total)} {nf0.format(x.total)} do Brasil.</>
+        : <><strong>{lugar(c.posicao, x.total)} {nf0.format(x.total)} cidades</strong> do Brasil.</>}
+    </p>
+
+    <div class="ibdm-oque">
+      <div>
+        <strong>Uma nota para a vida na cidade</strong>
+        <p>O <a href={CAMINHO_INDICE}>{NOME_INDICE_COMPLETO}</a> é o índice do Orçamento Brasileiro. Junta {doc.indicadores.length} números públicos (do SUS, do Censo, da escola, dos empregos com carteira) em seis notas, de 0 a 10.</p>
+      </div>
+      <div>
+        <strong>Cada número tem um piso e uma meta</strong>
+        <p>
+          {e0 && <>Viver {nf(e0.piso)} anos em média vale 0; viver {nf(e0.meta)}, vale 10. </>}
+          A meta é a oficial quando existe{vac && <>, como {nf(vac.meta)}% dos bebês vacinados</>}; senão, o nível das melhores cidades.
+        </p>
+      </div>
+      <div>
+        <strong>Uma nota ruim não se esconde</strong>
+        <p>As seis notas entram numa média que pune quem vai muito mal numa delas. Somamos três anos, para um ano ruim não decidir a posição.</p>
+      </div>
+    </div>
+
+    <p class="cc-mi">
+      {par && (melhorQue.length > 0 || piorQue.length > 0) && (
+        <>{melhorQue.length ? `Vai melhor que as parecidas em ${lista(melhorQue)}` : "Não vai melhor que as parecidas em nenhuma nota"}{piorQue.length ? `, e pior em ${lista(piorQue)}.` : "."} </>
+      )}
+      Com a margem de erro, {nome} fica entre a {posicao(c.melhor)} e a {posicao(c.pior)} posição no Brasil{x.totalUf > 1 && <>, e é {lugar(x.posicaoUf, x.totalUf)} {nf0.format(x.totalUf)} cidades {deUf(c.uf)}</>}.
+      {primeira !== null && ultima !== null && iPrimeira < c.serie.length - 1 && (
+        <> Desde {janelaTexto(doc.janelas[iPrimeira])}, a nota {ultima > primeira ? "subiu" : ultima < primeira ? "caiu" : "ficou igual"}: de {notaIndice(primeira)} para {notaIndice(ultima)}.</>
+      )}
+    </p>
+
+    <div class="ibdm-corpo">
+      <div>
+        <table class:list={["cc-qd", par && "c4"]}>
+          <thead>
+            <tr>
+              <th scope="col">Nota de 0 a 10</th>
+              <th scope="col">Aqui</th>
+              {par && <th scope="col">Parecidas</th>}
+              <th scope="col">Brasil</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dims.map((d) => (
+              <tr>
+                <th scope="row">{d.nome.replace("infraestrutura", "infra\u00ADestrutura")}<small>{DENTRO[d.id]}</small></th>
+                <td class="aq">{notaParte(d.v)}</td>
+                {par && <td>{d.par === null ? "—" : notaParte(d.par)}</td>}
+                <td>{notaParte(d.br)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{NOME_INDICE}</th>
+              <td class="aq">{notaIndice(c.indice)}</td>
+              {par && <td>{notaIndice(par.mediana)}</td>}
+              <td>{medianaHoje === null ? "—" : notaIndice(medianaHoje)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        {c.regiao && <Fragment set:html={avisoRegiaoHtml(x.det)} />}
+        <details class="ibdm-mais">
+          <summary>Os {doc.indicadores.length} indicadores, com piso e meta</summary>
+          <p class="cc-mi">O traço é a cidade do meio do Brasil. Toque numa nota para ver os indicadores dela.</p>
+          <div class="f-dims" set:html={dimensoesHtml({ dimensoes: doc.dimensoes, indicadores: doc.indicadores, dims: c.dims, medianas: x.medianas, det: x.det, regiao: c.regiao })} />
+        </details>
+      </div>
+      <figure class="fig">
+        <span class="fig-t">A nota em cada janela de três anos</span>
+        <Fragment set:html={serieSvg({ nome, serie: c.serie, mediana: x.medianaSerie, janelas: doc.janelas, parecidas: par?.medianaSerie })} />
+        <figcaption class="fig-n">
+          Verde: {nome}.{par && " Verde-claro: a cidade do meio das parecidas."} Cinza: a cidade do meio do Brasil. Os anos de 2019 a 2021 têm a covid; o sinal 4G entra em 2019–2021 e a vacinação dos bebês em 2021–2023.
+        </figcaption>
+      </figure>
+    </div>
+    <p class="ibdm-links">
+      <a href={CAMINHO_INDICE}>A página do {NOME_INDICE}: o ranking das {nf0.format(x.total)} cidades e como o índice é feito →</a>
+      <a href={`${CAMINHO_INDICE}#cidade-${c.ibge}`}>Ver {nome} no ranking →</a>
+    </p>
+    <p class="menor">
+      Cada indicador vira uma nota de 0 a 10 entre um piso e uma meta fixos; a nota de cada dimensão é a média dos seus
+      indicadores, e o índice é a média geométrica das seis, para uma nota boa não esconder uma ruim. Somamos três anos e
+      puxamos as cidades pequenas para a média da região, para um ano de azar não decidir a posição.
+      {par
+        ? <> Nas notas, "Parecidas" é a cidade do meio entre as {nf0.format(par.n)} cidades {faixa}, e "Brasil", a cidade do meio das {nf0.format(x.total)}.</>
+        : <> Nas notas, "Brasil" é a cidade do meio das {nf0.format(x.total)}.</>}{" "}
+      <a href={`${CAMINHO_INDICE}#como`}>Como é feito</a>.
+    </p>
+    <p class="fonte">Fonte: {doc.fonte}.</p>
+  </section>
+)}
+
+<style is:global>
+  .cc.ibdm .ibdm-oque { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .cc.ibdm .ibdm-oque > div { background: var(--papel); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .cc.ibdm .ibdm-oque strong { font-size: 15px; }
+  .cc.ibdm .ibdm-oque p { font-size: 14px; line-height: 1.55; color: var(--texto-2); }
+  .cc.ibdm .ibdm-corpo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 36px; align-items: start; }
+  .cc.ibdm .ibdm-corpo > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .cc.ibdm .cc-qd tbody th { padding: 10px 0; }
+  .cc.ibdm .cc-qd td { padding-top: 10px; padding-bottom: 10px; font-size: 19px; }
+  .cc.ibdm .cc-qd td.aq { font-size: 26px; }
+  .cc.ibdm .cc-qd tfoot th, .cc.ibdm .cc-qd tfoot td { border-top: 2px solid var(--tinta); padding-top: 12px; }
+  .cc.ibdm .cc-qd tfoot th { text-align: left; font-size: 16px; }
+  .cc.ibdm .cc-qd tfoot td.aq { font-size: 32px; }
+  .cc.ibdm .ibdm-mais { border-top: 1px solid var(--regra-leve); padding-top: 10px; }
+  .cc.ibdm .ibdm-mais > summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--verde); }
+  .cc.ibdm .ibdm-mais[open] > summary { margin-bottom: 8px; }
+  .cc.ibdm .ibdm-mais .cc-mi { margin-bottom: 6px; }
+  .cc.ibdm .fig { padding: 14px 16px; }
+  .cc.ibdm .ibdm-links { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; font-weight: 600; line-height: 1.45; }
+  @media (max-width: 900px) {
+    .cc.ibdm .ibdm-oque, .cc.ibdm .ibdm-corpo { grid-template-columns: minmax(0, 1fr); }
+    .cc.ibdm .ibdm-oque { gap: 10px; }
+    .cc.ibdm .cc-qd td { font-size: 16px; }
+    .cc.ibdm .cc-qd td.aq { font-size: 22px; }
+    .cc.ibdm .cc-qd tfoot td.aq { font-size: 26px; }
+  }
+</style>

@@ -9,6 +9,7 @@ import re
 import time
 import unicodedata
 import ssl
+import threading
 import urllib.error
 import urllib.request
 from contextlib import contextmanager
@@ -51,6 +52,194 @@ CAMPOS_ESTADO = ["uf", "municipio", "orgao", "ibge", "empresa", "situacao", "con
 
 def estado_do_robo(robo: str) -> Path:
     return PASTA_ESTADO / f"{robo}.csv"
+
+
+# Cada tentativa de coleta, uma linha por órgão, sem nunca sobrescrever (o estado guarda só a última): é a evidência
+# do índice de transparência verificada (docs/indice-transparencia-verificada.md). Fica na pasta de dados, fora do git.
+CAMPOS_TENTATIVA = ["momento", "duracao_s", "robo", "versao", "uf", "municipio", "orgao", "ibge", "empresa", "link",
+                    "situacao", "bloqueio", "consulta", "meses_pedidos", "ultimo_mes", "meses_com_valor",
+                    "primeiro_mes_dados", "ultimo_mes_dados", "linhas", "com_bruto", "com_liquido", "cargos", "erro",
+                    "colunas", "evidencia"]
+
+
+def tentativas_do_robo(robo: str) -> Path:
+    return PASTA_DADOS / "tentativas" / f"{robo}.csv"   # PASTA_DADOS lida na hora (os testes trocam a pasta)
+
+
+def registrar_tentativa(robo: str, tentativa: dict) -> None:
+    """Acrescenta uma linha ao tentativas/<robô>.csv (com o cabeçalho, se o arquivo é novo)."""
+    import fcntl
+
+    arq = tentativas_do_robo(robo)
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    with arq.open("a+", newline="", encoding="utf-8") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        antigas = None
+        if f.readline().strip() != ",".join(CAMPOS_TENTATIVA):
+            f.seek(0)
+            antigas = list(csv.DictReader(f))
+        if antigas is not None:   # arquivo de uma versão com outras colunas (ou novo): reescreve com o cabeçalho de hoje
+            f.seek(0)
+            f.truncate()
+        w = csv.DictWriter(f, fieldnames=CAMPOS_TENTATIVA, extrasaction="ignore")
+        if antigas is not None:
+            w.writeheader()
+            w.writerows(antigas)
+        w.writerow(tentativa)
+
+
+# A barreira que o portal põe antes da folha vira uma marca do índice, mesmo quando o robô passa por ela
+# (docs/indice-transparencia-verificada.md). Duas formas de o robô dizer:
+#   BARREIRA no módulo, para a barreira que está sempre lá: "captcha", ou por órgão {"camara": "cpf"};
+#   anotar_barreira("captcha") na hora em que passa, para a que só aparece em alguns portais ou em algumas vezes.
+BARREIRAS = ["cpf", "login", "captcha", "anti-robo", "token"]   # na ordem em que aparecem na marca
+_vistas = threading.local()
+
+
+def anotar_barreira(tipo: str) -> None:
+    """O robô passou por uma barreira nesta coleta (vale para o órgão que a thread está coletando)."""
+    if tipo not in BARREIRAS:
+        raise ValueError(f"barreira desconhecida: {tipo}")
+    if not hasattr(_vistas, "tipos"):
+        _vistas.tipos = set()
+    _vistas.tipos.add(tipo)
+
+
+def limpar_barreiras() -> None:
+    _vistas.tipos = set()
+
+
+def barreiras_vistas() -> set[str]:
+    return set(getattr(_vistas, "tipos", set()))
+
+
+def barreira_declarada(modulo, orgao: dict) -> set[str]:
+    """A barreira fixa que o robô declara em BARREIRA (texto ou {órgão: texto}; vários tipos separados por '; ')."""
+    b = getattr(modulo, "BARREIRA", "") or ""
+    if isinstance(b, dict):
+        b = b.get(orgao.get("orgao", ""), "")
+    return {x.strip() for x in b.split(";") if x.strip()}
+
+
+def juntar_barreiras(*grupos) -> str:
+    tipos = set().union(*grupos)
+    return "; ".join([t for t in BARREIRAS if t in tipos] + sorted(tipos - set(BARREIRAS)))
+
+
+# Colunas que o portal mostra junto com a folha (componente "completude" do índice). Basta saber se a coluna existe:
+# nenhum valor é guardado. O nome da coluna (ou a chave do registro da API) é comparado sem acento e sem espaço.
+COLUNAS = {
+    "lotacao": re.compile(r"LOTAC|SECRETARIA|ORGANOGRAMA|SETOR|DEPARTAMENTO|CENTRODECUSTO|CENTROCUSTO|LOCALDETRAB"
+                          r"|LOCALTRAB|UNIDADE(?!GESTORA)|ORGAOLOTA"),
+    "vinculo": re.compile(r"VINCUL|REGIME|NATUREZA|TIPOCONTRAT|FORMADEADMI|FORMAADMI|TIPOSERVIDOR"),
+    "verbas_separadas": re.compile(r"TIPOFOLHA|TIPODAFOLHA|TIPOCALCULO|TIPODECALCULO|NOMEFOLHA|REFERENCIANOME"
+                                   r"|^FOLHA$|^TIPO$"),
+}
+
+
+def anotar_colunas(**itens: bool) -> None:
+    """O robô viu (True) ou não viu (False) uma informação nesta coleta: lotacao, vinculo, verbas_separadas."""
+    vistas = _vistas.__dict__.setdefault("colunas", {})
+    for item, tem in itens.items():
+        if item not in COLUNAS:
+            raise ValueError(f"coluna desconhecida: {item}")
+        vistas[item] = vistas.get(item, False) or bool(tem)
+
+
+def ver_colunas(campos, completo: bool = False) -> None:
+    """Anota as colunas a partir do cabeçalho da tabela (lista de nomes) ou de um registro da API (dict).
+
+    No dict, a chave só conta se tiver texto (um campo sempre vazio não mostra nada; um número puro costuma ser
+    código). completo=True quando `campos` é tudo o que o portal mostra: aí a coluna que falta vira "não"."""
+    if isinstance(campos, dict):
+        nomes = [k for k, v in campos.items() if isinstance(v, str) and re.search(r"[A-Za-zÀ-ÿ]", v)]
+    else:
+        nomes = [str(c) for c in campos]
+    nomes = [re.sub(r"[^A-Z0-9]", "", sem_acento(n)) for n in nomes]
+    achou = {item: any(rx.search(n) for n in nomes) for item, rx in COLUNAS.items()}
+    anotar_colunas(**{i: t for i, t in achou.items() if t or completo})
+
+
+def limpar_colunas() -> None:
+    _vistas.colunas = {}
+
+
+def colunas_vistas() -> str:
+    """"lotacao=sim; vinculo=nao" (só os itens que o robô anotou)."""
+    vistas = getattr(_vistas, "colunas", {})
+    return "; ".join(f"{i}={'sim' if vistas[i] else 'nao'}" for i in COLUNAS if i in vistas)
+
+
+# Evidência de cada tentativa (decisão de 20/12/2026, docs/indice-transparencia-verificada.md):
+# - falha ou barreira: a página que o link do órgão mostra na hora, em evidencias/<AAAA-MM-DD>/<robô>/, por 90 dias.
+#   A pasta é privada: o `publicar` não a envia.
+# - coleta que deu certo: só o hash das linhas coletadas (a folha já é publicada; guardar a página repetiria nomes).
+DIAS_EVIDENCIA = 90
+
+
+def pasta_evidencias() -> Path:
+    return PASTA_DADOS / "evidencias"
+
+
+def guardar_evidencia(robo: str, orgao: dict, dia: str) -> str:
+    """Abre o link do órgão uma vez e guarda a página. Devolve "sha256:<hash> <caminho>" ou "sem resposta: <erro>"."""
+    import hashlib
+
+    if os.environ.get("FOLHA_MUNICIPAL_SEM_EVIDENCIA") or not str(orgao.get("link", "")).startswith("http"):
+        return ""
+    try:
+        status, corpo = Http(pausa=0, tentativas=1, tempo=20).chamar(orgao["link"], cabecalhos={"Accept": "*/*"})
+    except Exception as e:  # noqa: BLE001  (o portal fora do ar também é evidência)
+        return f"sem resposta: {type(e).__name__}: {e}"[:200]
+    nome = re.sub(r"[^\w-]", "_", f"{orgao.get('ibge') or orgao.get('municipio')}-{orgao.get('orgao')}")
+    arq = pasta_evidencias() / dia / robo / f"{nome}.html"
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_bytes(corpo)
+    return f"sha256:{hashlib.sha256(corpo).hexdigest()} http {status} {arq.relative_to(PASTA_DADOS)}"
+
+
+def hash_das_linhas(linhas: list) -> str:
+    import hashlib
+
+    texto = "\n".join(sorted(f"{x.nome}|{x.cargo}|{x.competencia}|{x.bruto}|{x.liquido}" for x in linhas))
+    return f"linhas:sha256:{hashlib.sha256(texto.encode()).hexdigest()}"
+
+
+def limpar_evidencias(hoje=None) -> int:
+    """Apaga as pastas de evidência com mais de 90 dias (o prazo decidido). Devolve quantas apagou."""
+    import shutil
+    from datetime import date as _date, timedelta
+
+    limite = ((hoje or _date.today()) - timedelta(days=DIAS_EVIDENCIA)).isoformat()
+    apagadas = 0
+    for d in sorted(pasta_evidencias().glob("????-??-??")):
+        if d.is_dir() and d.name < limite:
+            shutil.rmtree(d)
+            apagadas += 1
+    return apagadas
+
+
+def resumo_das_linhas(linhas: list) -> dict:
+    """O que a tentativa trouxe, calculado das linhas (e não do resumo de cada robô, que não é comparável)."""
+    com_valor = sorted({x.competencia for x in linhas if x.bruto or x.liquido})
+    return {"meses_com_valor": len(com_valor),
+            "primeiro_mes_dados": com_valor[0] if com_valor else "",
+            "ultimo_mes_dados": com_valor[-1] if com_valor else "",
+            "com_bruto": sum(1 for x in linhas if x.bruto),
+            "com_liquido": sum(1 for x in linhas if x.liquido)}
+
+
+def versao_do_codigo() -> str:
+    """O commit do código que fez a coleta ('' fora de um checkout git)."""
+    import subprocess
+
+    try:
+        r = subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                           timeout=10)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
 
 
 def politicos_do_robo(robo: str) -> Path:

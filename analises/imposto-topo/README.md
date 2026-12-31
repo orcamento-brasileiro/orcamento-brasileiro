@@ -1,6 +1,6 @@
 # O sistema de impostos favorece alguma classe social?
 
-16/12/2026. Página: https://orcamentobrasileiro.com.br/analises/imposto-topo
+16/12/2026. Página: https://orcamento.com.br/analises/imposto-topo
 
 Todos os números da página saem de `uv run analise-imposto-topo` e estão em [resultados.json](resultados.json).
 A página não refaz conta nenhuma: só troca o formato (de fração para "de cada R$ 100", de salários mínimos para reais).

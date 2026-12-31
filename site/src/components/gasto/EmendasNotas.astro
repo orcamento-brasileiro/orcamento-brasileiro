@@ -1,0 +1,165 @@
+---
+/**
+ * "Dá para ver a nota do que foi comprado?": o que a prefeitura já mostrou que pagou com cada emenda Pix, nos relatórios
+ * dela no Transferegov, com o link para as notas e os contratos. À esquerda, de cada R$ 100, quanto já tem pagamento
+ * informado; à direita, como estão os repasses, os maiores com pagamento e os maiores sem.
+ * Dados: lib/emendas-pix-notas.ts. Mock aprovado em 22/12/2026 (Claude Design, "Notas das emendas").
+ */
+import { moedaExtenso } from "../../lib/formato";
+import { autoresDe, docNotas, notasDe } from "../../lib/emendas-pix-notas";
+import { linhaCom, linhaSem } from "../../lib/emendas-pix-linhas";
+import { dataBr } from "../../lib/emendas-fornecedores";
+import type { Cidade } from "../../lib/cidades";
+
+interface Props { cidade: Cidade }
+const { cidade } = Astro.props;
+const f = notasDe(cidade.ibge), doc = docNotas;
+const autores = f ? autoresDe(f.q) : {};
+// Só escreve R$ 100 quando é tudo, e "menos de R$ 1" quando é quase nada.
+const parte = f && f.v > 0 ? (100 * f.m) / f.v : 0;
+const reais = parte >= 99.95 ? "todos os R$ 100" : parte < 0.5 ? "menos de R$ 1" : `R$ ${Math.min(99, Math.round(parte))}`;
+const situacoes = f ? [
+  { rotulo: "Já mostram o que foi pago", n: f.s[0], cor: "var(--verde)" },
+  { rotulo: "Relatório sem a lista de pagamentos", n: f.s[1], cor: "var(--areia)" },
+  { rotulo: "Sem relatório pronto", n: f.s[2], cor: "#b45309" },
+  { rotulo: "Ainda no prazo", n: f.s[3], cor: "var(--areia)" },
+].filter((x) => x.n > 0) : [];
+const maior = Math.max(1, ...situacoes.map((x) => x.n));
+const nCom = f?.s[0] ?? 0, nSem = f ? f.n - nCom : 0;
+const nf = (n: number) => n.toLocaleString("pt-BR");
+// A lista inteira fica num arquivo por cidade, lido só quando se pede (no servidor de desenvolvimento, pelo link
+// simbólico em /data/emendas-pix-notas-fichas/).
+const inteira = doc ? `${import.meta.env.DEV ? `/data/emendas-pix-notas-fichas/${doc.carga}` : doc.fichas}/cid/${cidade.ibge}.json` : "";
+---
+
+{f && doc && (
+  <section class="cc pn" data-notas data-url={inteira}>
+    <div class="cc-resp">
+      <p>Na <strong>emenda Pix</strong>, o dinheiro cai direto na conta da prefeitura. Depois, ela tem de mostrar o que fez: notas, contratos e fotos.</p>
+      <p>
+        {f.a === Number(doc.carga.slice(0, 4)) ? `Em ${f.a}` : `Desde ${f.a}`}, {cidade.nome} recebeu {f.n === 1 ? "um repasse assim, de" : `${nf(f.n)} repasses assim,`} {moedaExtenso(f.v)}.
+        {f.m >= 1
+          ? <> De cada R$ 100, <strong>a prefeitura já mostrou o pagamento de {reais}</strong>.</>
+          : <> <strong>A prefeitura ainda não mostrou nenhum pagamento</strong>{nSem === f.s[3] ? ", e está no prazo" : ""}.</>}
+      </p>
+      {nCom > 0 && <p class="pn-aviso"><strong>A nota mostra o que foi cobrado, não o que foi entregue.</strong> Para conferir, compare com as fotos e a medição da obra, quando a prefeitura as envia.</p>}
+    </div>
+    {f.n > 1 && (
+      <div class="pn-bloco">
+        <h4>Como estão os {nf(f.n)} repasses</h4>
+        <ul class="pn-situacao">
+          {situacoes.map((x) => <li><div><span>{x.rotulo}</span><strong>{nf(x.n)}</strong></div><i style={`width:${((100 * x.n) / maior).toFixed(1)}%;background:${x.cor}`}></i></li>)}
+        </ul>
+      </div>
+    )}
+    {nCom > 0 && (
+      <div class="pn-bloco">
+        <h4>O que foi comprado, e de quem</h4>
+        <ul class="pn-lista" data-lista="com" set:html={f.com.map((l) => linhaCom(l, autores)).join("")} />
+        {nCom > f.com.length && <button type="button" class="ver-todas" data-ver="com">{nCom - f.com.length === 1 ? "Ver o outro" : `Ver os outros ${nf(nCom - f.com.length)}`} ↓</button>}
+      </div>
+    )}
+    {nSem > 0 && (
+      <div class="pn-bloco">
+        <h4>Ainda sem nota para ver</h4>
+        <ul class="pn-lista curta" data-lista="sem" set:html={f.sem.map((l) => linhaSem(l, autores)).join("")} />
+        {nSem > f.sem.length && <button type="button" class="ver-todas" data-ver="sem">{nSem - f.sem.length === 1 ? "Ver o outro" : `Ver os outros ${nf(nSem - f.sem.length)}`} ↓</button>}
+      </div>
+    )}
+    <p class="pn-pe">
+      Quem informa os pagamentos é a própria prefeitura, no Transferegov, o sistema do governo federal. Os links abrem a página de
+      cada repasse lá, sem precisar de senha. Só vale para emenda Pix: o dinheiro da saúde que vai direto para o fundo da cidade não aparece aqui.
+    </p>
+    <script type="application/json" data-autores set:html={JSON.stringify(autores).replace(/</g, "\\u003c")} />
+    <p class="menor">
+      Contamos os repasses que o governo federal já pagou à prefeitura. Quando ela informa mais do que recebeu,
+      conta só até o valor do repasse. O nome de cada compra é o começo do texto que a prefeitura escreveu.
+      Quem recebeu como pessoa física aparece sem o nome.
+    </p>
+    <p class="menor">
+      O prazo é da regra do Tribunal de Contas da União (Instrução Normativa 93, de janeiro de 2024): relatório até 30 de junho do
+      ano seguinte ao do repasse e, depois, todo ano, até a obra ou a compra terminar. Para os repasses de antes da regra, com a obra
+      ou a compra ainda não terminada, o primeiro prazo foi 30 de junho de 2025, segundo a <a href="https://www.gov.br/agu/pt-br/comunicacao/noticias/agu-e-tcu-disciplinam-analise-de-relatorios-de-gestao-de-emendas-pix/Nota_Conjunta_TCUAGUCGUMGI_081025.pdf" target="_blank" rel="noopener">nota conjunta do TCU, da AGU, da CGU e do Ministério da Gestão</a>.
+    </p>
+    <p class="fonte">Fonte: Transferegov, transferências especiais, dados de {dataBr(doc.carga)}.</p>
+  </section>
+)}
+
+<script>
+  import { linhaCom, linhaSem, type Autores, type LinhaCom, type LinhaSem } from "../../lib/emendas-pix-linhas";
+
+  // "Ver os outros": lê o arquivo da cidade uma vez e mostra o resto da lista, de 20 em 20.
+  const PASSO = 20;
+  for (const caixa of document.querySelectorAll<HTMLElement>("[data-notas]")) {
+    const autores: Autores = JSON.parse(caixa.querySelector("[data-autores]")?.textContent ?? "{}");
+    let pedido: Promise<{ com: LinhaCom[]; sem: LinhaSem[] }> | null = null;
+    const ler = (): Promise<{ com: LinhaCom[]; sem: LinhaSem[] }> => (pedido ??= fetch(caixa.dataset.url!).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+    for (const botao of caixa.querySelectorAll<HTMLButtonElement>("button[data-ver]")) {
+      const qual = botao.dataset.ver as "com" | "sem", lista = caixa.querySelector<HTMLElement>(`[data-lista="${qual}"]`)!;
+      botao.addEventListener("click", async () => {
+        const rotulo = botao.textContent;
+        botao.disabled = true;
+        botao.textContent = "Carregando…";
+        try {
+          const doc = await ler(), ja = lista.children.length;
+          const linhas = qual === "com" ? doc.com.slice(ja, ja + PASSO).map((l) => linhaCom(l, autores)) : doc.sem.slice(ja, ja + PASSO).map((l) => linhaSem(l, autores));
+          lista.insertAdjacentHTML("beforeend", linhas.join(""));
+          // Quem usa teclado continua do primeiro que apareceu.
+          const novo = lista.children[ja] as HTMLElement | undefined;
+          if (novo) { novo.tabIndex = -1; novo.focus({ preventScroll: true }); }
+          const falta = doc[qual].length - lista.children.length;
+          if (falta <= 0) botao.remove();
+          else botao.textContent = `Ver mais ${Math.min(PASSO, falta)} ↓`;
+        } catch {
+          pedido = null;
+          botao.textContent = rotulo?.startsWith("Não") ? rotulo : "Não carregou. Tentar de novo ↓";
+        }
+        botao.disabled = false;
+      });
+    }
+  }
+</script>
+
+<style is:global>
+  /* As linhas também nascem no navegador (lib/emendas-pix-linhas.ts): por isso, estilo global com o prefixo pn-. */
+  .dt .cc-resp:has(.pn-aviso), .dt div.cc-resp { display: flex; flex-direction: column; gap: 14px; }
+  .dt .pn-aviso { padding: 12px 16px; font-size: 16px; line-height: 1.5; background: var(--papel-escuro); }
+  .dt > .corpo .cc.pn { gap: 40px; }
+  .pn-bloco { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .pn ul { list-style: none; margin: 0; padding: 0; }
+  .pn p { margin: 0; }
+  .pn strong { font-variant-numeric: tabular-nums; }
+  .pn-situacao { display: flex; flex-direction: column; gap: 14px; }
+  .pn-situacao li { display: flex; flex-direction: column; gap: 6px; font-size: 17px; line-height: 1.35; }
+  .pn-situacao li > div, .pn-cab, .pn-empresas li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .pn-situacao span { font-weight: 600; }
+  .pn-situacao strong { font: 700 21px/1.2 var(--serifa); }
+  .pn-situacao i { display: block; height: 14px; min-width: 3px; }
+  .pn-lista > li { display: flex; flex-direction: column; gap: 10px; padding: 22px 0 14px; border-top: 1px solid var(--regra); }
+  .pn-lista.curta > li { gap: 4px; padding: 16px 0; }
+  .pn-lista > li:focus { outline: none; }
+  .pn-cab h5 { min-width: 0; margin: 0; font: 600 18px/1.3 var(--sans); overflow-wrap: anywhere; }
+  .pn-cab strong { flex-shrink: 0; font: 700 22px/1.2 var(--serifa); letter-spacing: -.015em; white-space: nowrap; }
+  .curta .pn-cab h5 { font-size: 17px; line-height: 1.35; }
+  .curta .pn-cab strong { font-size: 20px; }
+  .pn .pn-quem { margin-top: -6px; font-size: 15px; line-height: 1.45; color: var(--texto-3); }
+  .pn .curta .pn-quem { margin-top: 0; }
+  .pn-quem span { white-space: nowrap; }
+  .pn-barra { height: 12px; background: var(--areia-clara); }
+  .pn-barra i { display: block; height: 100%; background: var(--verde); }
+  .pn .pn-parte { font-size: 15px; line-height: 1.45; color: var(--texto-2); }
+  .pn-empresas { display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.45; }
+  .pn-empresas span { min-width: 0; overflow-wrap: anywhere; }
+  .pn-empresas small { font-size: 15px; color: var(--texto-3); white-space: nowrap; }
+  .pn-empresas small::before { content: "· "; }
+  .pn-empresas strong { flex-shrink: 0; font-weight: 600; white-space: nowrap; }
+  .pn-empresas .pn-mais { color: var(--texto-3); }
+  .pn-ver a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--verde); }
+  .pn-ver a span { text-decoration: underline; text-underline-offset: 4px; }
+  .pn-ver svg { flex-shrink: 0; }
+  .pn .pn-pe { font-size: 15px; line-height: 1.5; color: var(--texto-3); }
+  @media (max-width: 760px) {
+    .pn-empresas small { display: block; }
+    .pn-empresas small::before { content: none; }
+  }
+</style>

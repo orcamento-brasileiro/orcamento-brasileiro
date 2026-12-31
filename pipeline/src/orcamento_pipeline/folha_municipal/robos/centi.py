@@ -34,6 +34,8 @@ from datetime import date
 from ..comum import Http, Linha, SemConsulta, UA, mandato, sem_acento
 
 EMPRESAS = ("outra:centi.com.br",)
+# A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): hCaptcha em todos os portais Centi.
+BARREIRA = "captcha"
 CAMINHO = "/servidor/remuneracao"
 SITEKEY = "75fe64cc-53ce-4838-ba1a-8130a498d7c4"   # o mesmo em todos os portais Centi (11/12/2026)
 ESPERA_CAPTCHA = 180          # segundos que o Bright Data pode levar para resolver o hCaptcha (fallback manual)

@@ -1,0 +1,254 @@
+ibge,uf,municipio,base,status,modulos,supabase
+2907509,BA,Catu,https://acessoainformacao.catu.ba.gov.br,200,despesas,False
+2910057,BA,Dias d'Ávila,https://acessoainformacao.diasdavila.ba.gov.br,200,despesas,False
+5200050,GO,Abadia de Goiás,https://acessoainformacao.abadiadegoias.go.gov.br,200,mgdespesas,False
+5200100,GO,Abadiânia,https://acessoainformacao.abadiania.go.gov.br,200,mgdespesas,False
+5200159,GO,Adelândia,https://acessoainformacao.adelandia.go.gov.br,200,mgdespesas,False
+5200308,GO,Alexânia,https://acessoainformacao.alexania.go.gov.br,200,cntdespesas,False
+5200506,GO,Aloândia,https://acessoainformacao.aloandia.go.gov.br,200,mgdespesas,False
+5200555,GO,Alto Horizonte,https://acessoainformacao.altohorizonte.go.gov.br,200,,True
+5200803,GO,Alvorada do Norte,https://acessoainformacao.alvoradadonorte.go.gov.br,200,mgdespesas,False
+5200829,GO,Amaralina,https://acessoainformacao.amaralina.go.gov.br,200,,True
+5200852,GO,Americano do Brasil,https://acessoainformacao.americanodobrasil.go.gov.br,200,cntdespesas,False
+5200902,GO,Amorinópolis,https://acessoainformacao.amorinopolis.go.gov.br,200,mgdespesas,False
+5201306,GO,Anicuns,https://acessoainformacao.anicuns.go.gov.br,200,mgdespesas,False
+5201108,GO,Anápolis,https://acessoainformacao.anapolis.go.gov.br,200,sgdespesas,False
+5201405,GO,Aparecida de Goiânia,https://acessoainformacao.aparecida.go.gov.br,200,sgdespesas,False
+5201454,GO,Aparecida do Rio Doce,https://acessoainformacao.aparecidadoriodoce.go.gov.br,200,cntdespesas cntdespesascovid,False
+5201504,GO,Aporé,https://acessoainformacao.apore.go.gov.br,200,cntdespesas,False
+5201702,GO,Aragarças,https://acessoainformacao.aragarcas.go.gov.br,200,mgdespesas,False
+5201801,GO,Aragoiânia,https://acessoainformacao.aragoiania.go.gov.br,200,mgdespesas,False
+5202155,GO,Araguapaz,https://acessoainformacao.araguapaz.go.gov.br,200,cntdespesas,False
+5201603,GO,Araçu,https://acessoainformacao.aracu.go.gov.br,200,mgdespesas,False
+5202353,GO,Arenópolis,https://acessoainformacao.arenopolis.go.gov.br,200,mgdespesas,False
+5202502,GO,Aruanã,https://acessoainformacao.aruana.go.gov.br,200,mgdespesas,False
+5202601,GO,Aurilândia,https://acessoainformacao.aurilandia.go.gov.br,200,sgdespesas,False
+5202809,GO,Avelinópolis,https://acessoainformacao.avelinopolis.go.gov.br,200,mgdespesas,False
+5203104,GO,Baliza,https://acessoainformacao.baliza.go.gov.br,200,mgdespesas,False
+5203203,GO,Barro Alto,https://acessoainformacao.barroalto.go.gov.br,200,cntdespesas,False
+5203302,GO,Bela Vista de Goiás,https://acessoainformacao.belavista.go.gov.br,200,mgdespesas,False
+5203401,GO,Bom Jardim de Goiás,https://acessoainformacao.bomjardim.go.gov.br,200,mgdespesas,False
+5203500,GO,Bom Jesus de Goiás,https://acessoainformacao.bomjesus.go.gov.br,200,sgdespesas,False
+5203559,GO,Bonfinópolis,https://acessoainformacao.bonfinopolis.go.gov.br,200,mgdespesas,False
+5203575,GO,Bonópolis,https://acessoainformacao.bonopolis.go.gov.br,200,mgdespesas,False
+5203609,GO,Brazabrantes,https://acessoainformacao.brazabrantes.go.gov.br,200,cntdespesas,False
+5203807,GO,Britânia,https://acessoainformacao.britania.go.gov.br,200,mgdespesas,False
+5203906,GO,Buriti Alegre,https://acessoainformacao.buritialegre.go.gov.br,200,mgdespesas,False
+5203939,GO,Buriti de Goiás,https://acessoainformacao.buritidegoias.go.gov.br,200,mgdespesas,False
+5203962,GO,Buritinópolis,https://acessoainformacao.buritinopolis.go.gov.br,200,mgdespesas,False
+5204003,GO,Cabeceiras,https://acessoainformacao.cabeceiras.go.gov.br,200,mgdespesas,False
+5204102,GO,Cachoeira Alta,https://acessoainformacao.cachoeiraalta.go.gov.br,200,cntdespesas cntdespesascovid,False
+5204250,GO,Cachoeira Dourada,https://acessoainformacao.cachoeiradourada.go.gov.br,200,cntdespesas,False
+5204409,GO,Caiapônia,https://acessoainformacao.caiaponia.go.gov.br,200,mgdespesas,False
+5204508,GO,Caldas Novas,https://acessoainformacao.caldasnovas.go.gov.br,200,sgdespesas,False
+5204557,GO,Caldazinha,https://acessoainformacao.caldazinha.go.gov.br,200,mgdespesas,False
+5204607,GO,Campestre de Goiás,https://acessoainformacao.campestre.go.gov.br,200,mgdespesas,False
+5204656,GO,Campinaçu,https://acessoainformacao.campinacu.go.gov.br,200,cntdespesas cntdespesascovid,False
+5204706,GO,Campinorte,https://acessoainformacao.campinorte.go.gov.br,200,,True
+5204805,GO,Campo Alegre de Goiás,https://acessoainformacao.campoalegre.go.gov.br,200,mgdespesas,False
+5204854,GO,Campo Limpo de Goiás,https://acessoainformacao.campolimpodegoias.go.gov.br,200,cntdespesas,False
+5204953,GO,Campos Verdes,https://acessoainformacao.camposverdes.go.leg.br,200,cntdespesas,False
+5205000,GO,Carmo do Rio Verde,https://acessoainformacao.carmodorioverde.go.gov.br,200,sgdespesas,False
+5205059,GO,Castelândia,https://acessoainformacao.castelandia.go.gov.br,200,sgdespesas,False
+5205208,GO,Caturaí,https://acessoainformacao.caturai.go.gov.br,200,cntdespesas,False
+5205307,GO,Cavalcante,https://acessoainformacao.cavalcante.go.gov.br,200,mgdespesas,False
+5204300,GO,Caçu,https://acessoainformacao.cacu.go.gov.br,200,cntdespesas,False
+5205406,GO,Ceres,https://acessoainformacao.ceres.go.gov.br,200,sgdespesas,False
+5205455,GO,Cezarina,https://acessoainformacao.cezarina.go.gov.br,200,mgdespesas,False
+5205471,GO,Chapadão do Céu,https://acessoainformacao.chapadaodoceu.go.gov.br,200,,False
+5205497,GO,Cidade Ocidental,https://acessoainformacao.cidadeocidental.go.gov.br,200,sgdespesas,False
+5205513,GO,Cocalzinho de Goiás,https://acessoainformacao.cocalzinho.go.gov.br,200,mgdespesas,False
+5205521,GO,Colinas do Sul,https://acessoainformacao.colinasdosul.go.gov.br,200,mgdespesas,False
+5205802,GO,Corumbá de Goiás,https://acessoainformacao.corumbadegoias.go.gov.br,200,mgdespesas,False
+5206206,GO,Cristalina,https://acessoainformacao.cristalina.go.gov.br,200,cntdespesas,False
+5206305,GO,Cristianópolis,https://acessoainformacao.cristianopolis.go.gov.br,200,mgdespesas,False
+5206404,GO,Crixás,https://acessoainformacao.crixas.go.gov.br,200,mgdespesas,False
+5206503,GO,Cromínia,https://acessoainformacao.crominia.go.gov.br,200,sgdespesas,False
+5206602,GO,Cumari,https://acessoainformacao.cumari.go.gov.br,200,mgdespesas,False
+5205703,GO,Córrego do Ouro,https://acessoainformacao.corregodoouro.go.gov.br,200,mgdespesas,False
+5206701,GO,Damianópolis,https://acessoainformacao.damianopolis.go.gov.br,200,mgdespesas,False
+5206800,GO,Damolândia,https://acessoainformacao.damolandia.go.gov.br,200,cntdespesas,False
+5206909,GO,Davinópolis,https://acessoainformacao.davinopolis.go.gov.br,200,mgdespesas,False
+5207105,GO,Diorama,https://acessoainformacao.diorama.go.gov.br,200,mgdespesas,False
+5208301,GO,Divinópolis de Goiás,https://acessoainformacao.divinopolis.go.gov.br,200,mgdespesas,False
+5207253,GO,Doverlândia,https://acessoainformacao.doverlandia.go.gov.br,200,sgdespesas,False
+5207352,GO,Edealina,https://acessoainformacao.edealina.go.gov.br,200,sgdespesas,False
+5207402,GO,Edéia,https://acessoainformacao.edeia.go.gov.br,200,cntdespesas,False
+5207501,GO,Estrela do Norte,https://acessoainformacao.estrela.go.gov.br,200,mgdespesas,False
+5207535,GO,Faina,https://acessoainformacao.faina.go.gov.br,200,cntdespesas,False
+5207600,GO,Fazenda Nova,https://acessoainformacao.fazendanova.go.gov.br,200,cntdespesas,False
+5207808,GO,Firminópolis,https://acessoainformacao.firminopolis.go.gov.br,200,mgdespesas,False
+5208004,GO,Formosa,https://acessoainformacao.formosa.go.gov.br,200,sgdespesas,False
+5208152,GO,Gameleira de Goiás,https://acessoainformacao.gameleiradegoias.go.gov.br,200,mgdespesas,False
+5208509,GO,Goiandira,https://acessoainformacao.goiandira.go.gov.br,200,mgdespesas,False
+5208400,GO,Goianápolis,https://acessoainformacao.goianapolis.go.gov.br,200,mgdespesas,False
+5208608,GO,Goianésia,https://acessoainformacao.goianesia.go.gov.br,200,sgdespesas,False
+5209101,GO,Goiatuba,https://acessoainformacao.goiatuba.go.gov.br,200,sgdespesas,False
+5209150,GO,Gouvelândia,https://acessoainformacao.gouvelandia.go.gov.br,200,cntdespesas,False
+5209200,GO,Guapó,https://acessoainformacao.guapo.go.gov.br,200,cntdespesas cntdespesascovid,False
+5209408,GO,Guarani de Goiás,https://acessoainformacao.guaranidegoias.go.gov.br,200,cntdespesas,False
+5209291,GO,Guaraíta,https://acessoainformacao.guaraita.go.gov.br,200,cntdespesas,False
+5209457,GO,Guarinos,https://acessoainformacao.guarinos.go.gov.br,200,mgdespesas,False
+5209804,GO,Hidrolina,https://acessoainformacao.hidrolina.go.gov.br,200,mgdespesas,False
+5209903,GO,Iaciara,https://acessoainformacao.iaciara.go.gov.br,200,cntdespesas,False
+5209937,GO,Inaciolândia,https://acessoainformacao.inaciolandia.go.gov.br,200,cntdespesas,False
+5210109,GO,Ipameri,https://acessoainformacao.ipameri.go.gov.br,200,sgdespesas,False
+5210158,GO,Ipiranga de Goiás,https://acessoainformacao.ipirangadegoias.go.gov.br,200,mgdespesas,False
+5210208,GO,Iporá,https://acessoainformacao.ipora.go.gov.br,200,cntdespesas,False
+5210307,GO,Israelândia,https://acessoainformacao.israelandia.go.gov.br,200,mgdespesas,False
+5210406,GO,Itaberaí,https://acessoainformacao.itaberai.go.gov.br,200,cntdespesas,False
+5210562,GO,Itaguari,https://acessoainformacao.itaguari.go.gov.br,200,mgdespesas,False
+5210604,GO,Itaguaru,https://acessoainformacao.itaguaru.go.gov.br,200,mgdespesas,False
+5210802,GO,Itajá,https://acessoainformacao.itaja.go.gov.br,200,cntdespesas,False
+5210901,GO,Itapaci,https://acessoainformacao.itapaci.go.gov.br,200,sgdespesas,False
+5211008,GO,Itapirapuã,https://acessoainformacao.itapirapua.go.gov.br,200,cntdespesas cntdespesascovid,False
+5211206,GO,Itapuranga,https://acessoainformacao.itapuranga.go.gov.br,200,cntdespesas,False
+5211305,GO,Itarumã,https://acessoainformacao.itaruma.go.gov.br,200,cntdespesas cntdespesascovid,False
+5211404,GO,Itauçu,https://acessoainformacao.itaucu.go.gov.br,200,mgdespesas,False
+5211503,GO,Itumbiara,https://acessoainformacao.itumbiara.go.gov.br,200,cntdespesas cntdespesascovid,False
+5211602,GO,Ivolândia,https://acessoainformacao.ivolandia.go.gov.br,200,mgdespesas,False
+5211701,GO,Jandaia,https://acessoainformacao.jandaia.go.gov.br,200,despesas_sgp,False
+5211800,GO,Jaraguá,https://acessoainformacao.jaragua.go.gov.br,200,mgdespesas,False
+5212006,GO,Jaupaci,https://acessoainformacao.jaupaci.go.gov.br,200,sgdespesas,False
+5212055,GO,Jesúpolis,https://acessoainformacao.jesupolis.go.gov.br,200,sgdespesas,False
+5212105,GO,Joviânia,https://acessoainformacao.joviania.go.gov.br,200,cntdespesas,False
+5212204,GO,Jussara,https://acessoainformacao.jussara.go.gov.br,200,mgdespesas,False
+5212253,GO,Lagoa Santa,https://acessoainformacao.lagoasanta.go.gov.br,200,cntdespesas,False
+5212303,GO,Leopoldo de Bulhões,https://acessoainformacao.leopoldodebulhoes.go.gov.br,200,mgdespesas,False
+5212600,GO,Mairipotaba,https://acessoainformacao.mairipotaba.go.gov.br,200,mgdespesas,False
+5212709,GO,Mambaí,https://acessoainformacao.mambai.go.gov.br,200,mgdespesas,False
+5212808,GO,Mara Rosa,https://acessoainformacao.mararosa.go.gov.br,200,mgdespesas,False
+5212956,GO,Matrinchã,https://acessoainformacao.matrincha.go.gov.br,200,cntdespesas,False
+5213004,GO,Maurilândia,https://acessoainformacao.maurilandia.go.gov.br,200,mgdespesas,False
+5213053,GO,Mimoso de Goiás,https://acessoainformacao.mimosodegoias.go.gov.br,200,mgdespesas,False
+5213087,GO,Minaçu,https://acessoainformacao.minacu.go.gov.br,200,cntdespesas,False
+5213400,GO,Moiporá,https://acessoainformacao.moipora.go.gov.br,200,despesas_sgp,False
+5213509,GO,Monte Alegre de Goiás,https://acessoainformacao.montealegre.go.gov.br,200,cntdespesas,False
+5213707,GO,Montes Claros de Goiás,https://acessoainformacao.montesclarosdegoias.go.gov.br,200,sgdespesas,False
+5213756,GO,Montividiu,https://acessoainformacao.montividiu.go.gov.br,200,despesas_frl,False
+5213772,GO,Montividiu do Norte,https://acessoainformacao.montividiudonorte.go.gov.br,200,mgdespesas,False
+5213806,GO,Morrinhos,https://acessoainformacao.morrinhos.go.gov.br,200,sgdespesas,False
+5213855,GO,Morro Agudo de Goiás,https://acessoainformacao.morroagudo.go.gov.br,200,mgdespesas,False
+5213905,GO,Mossâmedes,https://acessoainformacao.mossamedes.go.gov.br,200,mgdespesas,False
+5214002,GO,Mozarlândia,https://acessoainformacao.mozarlandia.go.gov.br,200,cntdespesas,False
+5214051,GO,Mundo Novo,https://acessoainformacao.mundonovo.go.gov.br,200,cntdespesas,False
+5214101,GO,Mutunópolis,https://acessoainformacao.mutunopolis.go.gov.br,200,mgdespesas,False
+5214408,GO,Nazário,https://acessoainformacao.nazario.go.gov.br,200,mgdespesas,False
+5214507,GO,Nerópolis,https://acessoainformacao.neropolis.go.gov.br,200,mgdespesas,False
+5214606,GO,Niquelândia,https://acessoainformacao.niquelandia.go.gov.br,200,sgdespesas,False
+5214705,GO,Nova América,https://acessoainformacao.novaamerica.go.gov.br,200,mgdespesas,False
+5214838,GO,Nova Crixás,https://acessoainformacao.novacrixas.go.gov.br,200,cntdespesas,False
+5214861,GO,Nova Glória,https://acessoainformacao.novagloria.go.gov.br,200,mgdespesas,False
+5214903,GO,Nova Roma,https://acessoainformacao.novaroma.go.gov.br,200,mgdespesas,False
+5215009,GO,Nova Veneza,https://acessoainformacao.novaveneza.go.gov.br,200,mgdespesas,False
+5215207,GO,Novo Brasil,https://acessoainformacao.novobrasil.go.gov.br,200,mgdespesas,False
+5215231,GO,Novo Gama,https://acessoainformacao.novogama.go.gov.br,200,mgdespesas,False
+5215256,GO,Novo Planalto,https://acessoainformacao.novoplanalto.go.gov.br,200,mgdespesas,False
+5215306,GO,Orizona,https://acessoainformacao.orizona.go.gov.br,200,cntdespesas,False
+5215405,GO,Ouro Verde de Goiás,https://acessoainformacao.ouroverdegoias.go.gov.br,200,mgdespesas,False
+5215603,GO,Padre Bernardo,https://acessoainformacao.padrebernardo.go.gov.br,200,mgdespesas,False
+5215652,GO,Palestina de Goiás,https://acessoainformacao.palestinadegoias.go.gov.br,200,sgdespesas,False
+5215702,GO,Palmeiras de Goiás,https://acessoainformacao.palmeirasdegoias.go.gov.br,200,despesas_frl,False
+5215801,GO,Palmelo,https://acessoainformacao.palmelo.go.gov.br,200,mgdespesas,False
+5216007,GO,Panamá,https://acessoainformacao.panama.go.gov.br,200,cntdespesas,False
+5216304,GO,Paranaiguara,https://acessoainformacao.paranaiguara.go.gov.br,200,cntdespesas,False
+5216403,GO,Paraúna,https://acessoainformacao.parauna.go.gov.br,200,sgdespesas,False
+5216452,GO,Perolândia,https://acessoainformacao.perolandia.go.gov.br,200,cntdespesas,False
+5216809,GO,Petrolina de Goiás,https://acessoainformacao.petrolina.go.gov.br,200,mgdespesas,False
+5216908,GO,Pilar de Goiás,https://acessoainformacao.pilar.go.gov.br,200,cntdespesas,False
+5217104,GO,Piracanjuba,https://acessoainformacao.piracanjuba.go.gov.br,200,cntdespesas,False
+5217203,GO,Piranhas,https://acessoainformacao.piranhas.go.gov.br,200,cntdespesas,False
+5217302,GO,Pirenópolis,https://acessoainformacao.pirenopolis.go.gov.br,200,cntdespesas,False
+5217401,GO,Pires do Rio,https://acessoainformacao.piresdorio.go.gov.br,200,cntdespesas cntdespesascovid,False
+5217609,GO,Planaltina,https://acessoainformacao.planaltina.go.gov.br,200,cntdespesas,False
+5217708,GO,Pontalina,https://acessoainformacao.pontalina.go.gov.br,200,mgdespesas,False
+5218003,GO,Porangatu,https://acessoainformacao.porangatu.go.gov.br,200,mgdespesas,False
+5218052,GO,Porteirão,https://acessoainformacao.porteirao.go.gov.br,200,sgdespesas,False
+5218102,GO,Portelândia,https://acessoainformacao.portelandia.go.gov.br,200,cntdespesas,False
+5218300,GO,Posse,https://acessoainformacao.posse.go.gov.br,200,cntdespesas,False
+5218391,GO,Professor Jamil,https://acessoainformacao.professorjamil.go.gov.br,200,mgdespesas,False
+5218508,GO,Quirinópolis,https://acessoainformacao.quirinopolis.go.gov.br,200,cntdespesas,False
+5218607,GO,Rialma,https://acessoainformacao.rialma.go.gov.br,200,mgdespesas,False
+5218706,GO,Rianápolis,https://acessoainformacao.rianapolis.go.gov.br,200,mgdespesas,False
+5218789,GO,Rio Quente,https://acessoainformacao.rioquente.go.gov.br,200,mgdespesas,False
+5218805,GO,Rio Verde,https://acessoainformacao.rioverde.go.gov.br,200,cntdespesas cntdespesascovid,False
+5218904,GO,Rubiataba,https://acessoainformacao.rubiataba.go.gov.br,200,mgdespesas,False
+5219001,GO,Sanclerlândia,https://acessoainformacao.sanclerlandia.go.gov.br,200,sgdespesas,False
+5219100,GO,Santa Bárbara de Goiás,https://acessoainformacao.santabarbaradegoias.go.gov.br,200,cntdespesas,False
+5219209,GO,Santa Cruz de Goiás,https://acessoainformacao.santacruzdegoias.go.gov.br,200,mgdespesas,False
+5219258,GO,Santa Fé de Goiás,https://acessoainformacao.santafedegoias.go.gov.br,200,mgdespesas,False
+5219308,GO,Santa Helena de Goiás,https://acessoainformacao.santahelena.go.gov.br,200,cntdespesas,False
+5219357,GO,Santa Isabel,https://acessoainformacao.santaisabel.go.gov.br,200,mgdespesas,False
+5219407,GO,Santa Rita do Araguaia,https://acessoainformacao.santaritadoaraguaia.go.gov.br,200,mgdespesas,False
+5219456,GO,Santa Rita do Novo Destino,https://acessoainformacao.santaritadonovodestino.go.gov.br,200,mgdespesas,False
+5219506,GO,Santa Rosa de Goiás,https://acessoainformacao.santarosa.go.gov.br,200,cntdespesas,False
+5219605,GO,Santa Tereza de Goiás,https://acessoainformacao.santatereza.go.gov.br,200,cntdespesas,False
+5219704,GO,Santa Terezinha de Goiás,https://acessoainformacao.santaterezinhadegoias.go.gov.br,200,cntdespesas,False
+5219712,GO,Santo Antônio da Barra,https://acessoainformacao.santoantoniodabarra.go.gov.br,200,mgdespesas,False
+5219738,GO,Santo Antônio de Goiás,https://acessoainformacao.santoantoniodegoias.go.gov.br,200,mgdespesas,False
+5219753,GO,Santo Antônio do Descoberto,https://acessoainformacao.santoantoniododescoberto.go.gov.br,200,cntdespesas,False
+5220454,GO,Senador Canedo,https://acessoainformacao.senadorcanedo.go.gov.br,200,despesas_frl,False
+5220504,GO,Serranópolis,https://acessoainformacao.serranopolis.go.gov.br,200,sgdespesas,False
+5220603,GO,Silvânia,https://acessoainformacao.silvania.go.gov.br,200,mgdespesas,False
+5219803,GO,São Domingos,https://acessoainformacao.saodomingos.go.gov.br,200,cntdespesas,False
+5219902,GO,São Francisco de Goiás,https://acessoainformacao.saofranciscodegoias.go.gov.br,200,cntdespesas,False
+5220009,GO,São João d'Aliança,https://acessoainformacao.saojoaodalianca.go.gov.br,200,mgdespesas,False
+5220157,GO,São Luiz do Norte,https://acessoainformacao.saoluizdonorte.go.gov.br,200,mgdespesas,False
+5220108,GO,São Luís de Montes Belos,https://acessoainformacao.saoluisdemontesbelos.go.gov.br,200,cntdespesas,False
+5220207,GO,São Miguel do Araguaia,https://acessoainformacao.saomigueldoaraguaia.go.gov.br,200,cntdespesas,False
+5220264,GO,São Miguel do Passa Quatro,https://acessoainformacao.saomigueldopassaquatro.go.gov.br,200,mgdespesas,False
+5220280,GO,São Patrício,https://acessoainformacao.saopatricio.go.gov.br,200,cntdespesas,False
+5220405,GO,São Simão,https://acessoainformacao.saosimao.go.gov.br,200,cntdespesas,False
+5220702,GO,Sítio d'Abadia,https://acessoainformacao.sitiodabadia.go.gov.br,200,mgdespesas,False
+5221007,GO,Taquaral de Goiás,https://acessoainformacao.taquaral.go.gov.br,200,cntdespesas,False
+5221080,GO,Teresina de Goiás,https://acessoainformacao.teresinadegoias.go.gov.br,200,mgdespesas,False
+5221403,GO,Trindade,https://acessoainformacao.trindade.go.gov.br,200,cntdespesas,False
+5221551,GO,Turvelândia,https://acessoainformacao.turvelandia.go.gov.br,200,mgdespesas,False
+5221502,GO,Turvânia,https://acessoainformacao.turvania.go.gov.br,200,mgdespesas,False
+5221577,GO,Uirapuru,https://acessoainformacao.uirapuru.go.gov.br,200,cntdespesas,False
+5221700,GO,Uruana,https://acessoainformacao.uruana.go.gov.br,200,mgdespesas,False
+5221601,GO,Uruaçu,https://acessoainformacao.uruacu.go.gov.br,200,mgdespesas,False
+5221809,GO,Urutaí,https://acessoainformacao.urutai.go.gov.br,200,mgdespesas,False
+5221858,GO,Valparaíso de Goiás,https://acessoainformacao.valparaisodegoias.go.gov.br,200,sgdespesas,False
+5221908,GO,Varjão,https://acessoainformacao.varjao.go.gov.br,200,cntdespesas,False
+5222005,GO,Vianópolis,https://acessoainformacao.vianopolis.go.gov.br,200,mgdespesas,False
+5222054,GO,Vicentinópolis,https://acessoainformacao.vicentinopolis.go.gov.br,200,mgdespesas,False
+5222203,GO,Vila Boa,https://acessoainformacao.vilaboa.go.gov.br,200,mgdespesas,False
+5222302,GO,Vila Propício,https://acessoainformacao.vilapropicio.go.gov.br,200,sgdespesas,False
+5200175,GO,Água Fria de Goiás,https://acessoainformacao.aguafriadegoias.go.gov.br,200,mgdespesas,False
+5200209,GO,Água Limpa,https://acessoainformacao.agualimpa.go.gov.br,200,mgdespesas,False
+5200258,GO,Águas Lindas de Goiás,https://acessoainformacao.aguaslindasdegoias.go.gov.br,200,sgdespesas,False
+3101300,MG,Alagoa,https://alagoa.mg.gov.br,200,,False
+3144607,MG,Nepomuceno,https://acessoainformacao.nepomuceno.mg.gov.br,200,despesas,False
+5107958,MT,Tangará da Serra,https://acessoainformacao.tangaradaserra.mt.gov.br,200,cntdespesas despesas_fundeb_cnt,False
+2202059,PI,Cabeceiras do Piauí,https://acessoainformacao.cabeceirasdopiaui.pi.gov.br,200,,False
+1700707,TO,Alvorada,https://acessoainformacao.alvorada.to.gov.br,200,despesas despesascovid,False
+1702000,TO,Araguaçu,https://acessoainformacao.araguacu.to.gov.br,200,despesas,False
+1703701,TO,Brejinho de Nazaré,https://acessoainformacao.brejinhodenazare.to.gov.br,200,mgdespesas,False
+1703867,TO,Cariri do Tocantins,https://acessoainformacao.cariri.to.gov.br,200,sgdespesas,False
+1707306,TO,Dueré,https://acessoainformacao.duere.to.gov.br,200,despesas despesascovid,False
+1709005,TO,Goiatins,https://acessoainformacao.goiatins.to.gov.br,200,mgdespesas,False
+1709807,TO,Ipueiras,https://acessoainformacao.ipueiras.to.gov.br,200,cntdespesas,False
+1710904,TO,Itapiratins,https://acessoainformacao.itapiratins.to.gov.br,200,mgdespesas,False
+1711506,TO,Jaú do Tocantins,https://acessoainformacao.jau.to.gov.br,200,despesas despesascovid,False
+1711803,TO,Juarina,https://acessoainformacao.juarina.to.gov.br,200,mgdespesas,False
+1712801,TO,Maurilândia do Tocantins,https://acessoainformacao.maurilandia.to.gov.br,200,mgdespesas,False
+1713205,TO,Miracema do Tocantins,https://acessoainformacao.miracema.to.gov.br,200,mgdespesas,False
+1713700,TO,Monte Santo do Tocantins,https://acessoainformacao.montesanto.to.gov.br,200,mgdespesas,False
+1714203,TO,Natividade,https://acessoainformacao.natividade.to.gov.br,200,mgdespesas,False
+1721000,TO,Palmas,https://acessoainformacao.palmas.to.gov.br,200,sgdespesas,False
+1715754,TO,Palmeirópolis,https://acessoainformacao.palmeiropolis.to.gov.br,200,mgdespesas,False
+1716208,TO,Paranã,https://acessoainformacao.parana.to.gov.br,200,despesas despesascovid,False
+1716109,TO,Paraíso do Tocantins,https://acessoainformacao.paraiso.to.gov.br,200,cntdespesas,False
+1716307,TO,Pau D'Arco,https://acessoainformacao.paudarco.to.gov.br,200,mgdespesas,False
+1717008,TO,Pindorama do Tocantins,https://acessoainformacao.pindoramadotocantins.to.gov.br,200,cntdespesas,False
+1718840,TO,Sandolândia,https://acessoainformacao.sandolandia.to.gov.br,200,despesas,False
+1718899,TO,Santa Rita do Tocantins,https://acessoainformacao.santaritadotocantins.to.gov.br,200,mgdespesas,False
+1720853,TO,Sucupira,https://acessoainformacao.sucupira.to.gov.br,200,despesas despesascovid,False
+1720150,TO,São Félix do Tocantins,https://acessoainformacao.saofelix.to.gov.br,200,mgdespesas,False
+1720200,TO,São Miguel do Tocantins,https://acessoainformacao.saomigueldotocantins.to.gov.br,200,despesas,False
+1720259,TO,São Salvador do Tocantins,https://acessoainformacao.saosalvador.to.gov.br,200,mgdespesas,False
+1720499,TO,São Valério,https://acessoainformacao.saovalerio.to.gov.br,200,mgdespesas,False
+1721307,TO,Tupiratins,https://acessoainformacao.tupiratins.to.gov.br,200,mgdespesas,False
+1722081,TO,Wanderlândia,https://acessoainformacao.wanderlandia.to.gov.br,200,mgdespesas,False
+1722107,TO,Xambioá,https://acessoainformacao.xambioa.to.gov.br,200,mgdespesas,False

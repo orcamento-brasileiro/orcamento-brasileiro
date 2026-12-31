@@ -6,7 +6,7 @@
  */
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
-import { moedaExtenso } from "../../lib/formato";
+import { deCidade, moedaExtenso } from "../../lib/formato";
 import { comparar, docMunicipios, fpmPerdido, mesExtenso, tetoDoMunicipio } from "../../lib/supersalarios";
 import type { Cidade } from "../../lib/cidades";
 
@@ -81,7 +81,7 @@ const pctFpm = f ? `${nf2.format((f.perdido / f.recebido) * 100)}%` : "";
           Juízes e promotores pagos pela União (Justiça Federal, do Trabalho e o Ministério Público da União) recebem, acima do{" "}
           <Termo id="teto-constitucional">teto</Termo>, pagamentos chamados de <Termo id="verba-indenizatoria">indenização</Termo>, sem imposto de renda.
           Se tudo fosse tributado como salário, a União teria descontado até {moedaExtenso(f.irUniao)} a mais em {f.ano}, e 25,5% disso iria
-          para as prefeituras pelo FPM: até {moedaExtenso(f.fpmPais)} no país. A parte de {cidade.nome} segue a mesma divisão do FPM que a
+          para as prefeituras pelo FPM: até {moedaExtenso(f.fpmPais)} no país. A parte {deCidade(cidade.nome)} segue a mesma divisão do FPM que a
           prefeitura recebeu em {f.anoFpm} ({moedaExtenso(f.recebido)}).
           {cmp && cmp.alunos && cmp.porAluno && cmp.alunos >= 1 && <> Os alunos são os das escolas da prefeitura, ao gasto por aluno de {cmp.anoContas}{cmp.diasSaude && cmp.diasSaude >= 0.5 && <>; o mesmo valor paga {nf1d.format(cmp.diasSaude)} {cmp.diasSaude < 1.95 ? "dia" : "dias"} de toda a saúde da cidade</>}.</>}
           {" "}"Até" porque a conta trata como salário também o que é indenização de verdade. O imposto que os estados deixam de descontar dos seus
@@ -104,7 +104,7 @@ const pctFpm = f ? `${nf2.format((f.perdido / f.recebido) * 100)}%` : "";
       <p>
         Na prefeitura, o <Termo id="teto-constitucional">teto</Termo> é o salário do prefeito: ninguém da prefeitura, da câmara ou das autarquias
         da cidade deveria ganhar mais que ele (os procuradores seguem o salário do desembargador, R$&nbsp;{nf0.format(dm.teto_procuradores)}). O
-        prefeito de {cidade.nome} recebe <strong>R$&nbsp;{nf0.format(m.prefeito)} por mês</strong>.
+        prefeito {deCidade(cidade.nome)} recebe <strong>R$&nbsp;{nf0.format(m.prefeito)} por mês</strong>.
       </p>
       <p>
         {m.acima !== null ? (
@@ -139,7 +139,7 @@ const pctFpm = f ? `${nf2.format((f.perdido / f.recebido) * 100)}%` : "";
         25,5% disso iria para as prefeituras, pelo <Termo id="fpm">FPM</Termo>: até {moedaExtenso(f.fpmPais)} no país.
       </p>
       <p>
-        Pela mesma divisão do FPM que a prefeitura de {cidade.nome} recebeu em {f.anoFpm} ({moedaExtenso(f.recebido)}), a parte dela seria de{" "}
+        Pela mesma divisão do FPM que a prefeitura {deCidade(cidade.nome)} recebeu em {f.anoFpm} ({moedaExtenso(f.recebido)}), a parte dela seria de{" "}
         <strong>até {valor(f.perdido)}</strong>, {nf2.format((f.perdido / f.recebido) * 100)}% do que recebeu.
         {cmp && cmp.alunos && cmp.porAluno && cmp.alunos >= 1 && (
           <> É o que a prefeitura gasta, em um ano, com <strong>{nf0.format(Math.round(cmp.alunos))} {Math.round(cmp.alunos) === 1 ? "aluno" : "alunos"}</strong> das escolas

@@ -1,6 +1,6 @@
 # Para quem as prefeituras e os governos estaduais pagam: onde baixar
 
-Levantamento de 20/11/2026. Em quais estados dá para baixar, de uma vez e sem cadastro, os gastos das prefeituras e do governo estadual com o nome (ou o CNPJ) de quem recebeu.
+Levantamento de 20/11/2026. **Os 15 estados sem robô foram revistos em 17/12/2026 em `docs/levantamento-pagamentos-estados-novos.md`** (o Radar do TCE-MT tem, sim, o credor; o TCM-BA tem API; o RJ já está no site). Em quais estados dá para baixar, de uma vez e sem cadastro, os gastos das prefeituras e do governo estadual com o nome (ou o CNPJ) de quem recebeu.
 
 Hoje o site sabe **o que foi contratado** (PNCP). Isto aqui diz **quanto foi empenhado e pago, e a quem**, que é o dinheiro que de fato saiu, inclusive o que não passa por contrato publicado no PNCP.
 

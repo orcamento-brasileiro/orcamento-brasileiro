@@ -9,6 +9,6 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   // Endereço público do site: é daqui que saem as URLs absolutas do canonical
   // e das meta tags de compartilhamento (ver src/layouts/Base.astro).
-  site: 'https://orcamentobrasileiro.com.br',
+  site: 'https://orcamento.com.br',
   integrations: [solidJs(), mdx()]
 });

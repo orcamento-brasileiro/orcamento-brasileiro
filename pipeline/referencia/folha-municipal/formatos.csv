@@ -1,0 +1,345 @@
+robo,formato,fonte,lotacao,vinculo,verbas_separadas,revisado,como
+aam,tabela,orgao,,,,nao,"Robô do portal Transparência Municipal AAM (transparenciamunicipalaam.org.br, 38 órgãos do Amazonas)"
+abaco,api,orgao,,,,nao,"Robô do portal novo da Abaco (REST), achado em 05/12/2026 na Câmara de Diadema (SP): spdiacam.abaco."
+abacoantigo,api,orgao,,,,nao,"Robô do portal antigo da Ábaco, feito em GeneXus Java (`<host>/transparencia/servlet/wmservidores..."
+abase,api,orgao,,,sim,sim,API da própria página
+abomg,tabela,orgao,,,,nao,"Robô do portal da ABO-MG (o ""ConectBR"" do levantamento): transparencia.<cidade>.mg.gov.br/FolhaPagam"
+acessoinformacao,tabela,orgao,,,,nao,"Robô do portal ""Acesso à Informação"" (WordPress, acessoinformacao.com.br e .org.br), achado em 05/12"
+admpublica,tabela,orgao,,,sim,sim,tabela; outras folhas à parte
+admtransparente,tabela,orgao,,,,nao,Robô da administracaotransparente.com.br: 12 prefeituras e Câmaras do PI.
+adpmnet,tabela,orgao,,,,nao,Robô da ADPM (adpmnet.com.br): prefeituras e Câmaras de Minas Gerais.
+agape,aberto,orgao,,,nao,sim,botão Exportar CSV; 13º somado no mês em que foi pago
+ageassessoria,tabela,orgao,,,,nao,Robô da AGE Assessoria (<órgão>.ageassessoria.com.br): Câmaras e prefeituras do Rio Grande do Norte.
+agenciaplus,tabela,orgao,,,,nao,Robô do portal da Agência Plus (agenciaplus.com.br) na Prefeitura de Bacabal (MA): www.bacabal.ma.go
+agili,api,orgao,,sim,sim,sim,API da própria página; uma linha por vínculo e tipo de folha
+airdoc,tabela,orgao,,,,nao,Robô da AirDoc / GovHub (airdoc.com.br/PortalMunicipio/<uf>/<órgão>): sites de prefeituras e Câmaras
+alztecnologia,tabela,orgao,,,,nao,"Robô do portal de folha da ALZ Tecnologia (Prefeitura de Jequié, BA): folhajequie.alztecnologia.com."
+amazonsistemas,tabela,orgao,,,,nao,"Robô do portal da Amazon Sistemas (app.amazonsistemas.com.br/transparenciaMunicipal<Cidade>), visto "
+americana,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Americana (SP): transparencia.americana.sp.gov.br.
+aos,aberto,orgao,,,,nao,"Robô da AOS Software (transparencia.aossoftware.com.br, ecom.aossoftware.com.br): prefeituras e Câma"
+apidocuments,api,orgao,,,,nao,"Robô do portal com `api/documents.php` (JSON), achado em 06/12/2026 na Câmara de Santa Cruz de Goiás"
+aracaju,api,orgao,,,,nao,Robô da folha da Prefeitura de Aracaju (SE): normativos.aracaju.se.gov.br/folha.
+arapiraca,aberto,orgao,,,,nao,Robô dos portais próprios da Prefeitura e da Câmara de Arapiraca (AL).
+araraquara,tabela,orgao,,,,nao,"Robô do ""Gestão Transparente"" da Prefeitura de Araraquara (SP): sistema3.araraquara.sp.gov.br:8080/d"
+asp,api,orgao,,,,nao,"Robô da ASP (Assessor Público, `*.asp.srv.br`): portais ""e-transparência"" feitos em GeneXus, sem cap"
+aspecfolha,pdf-texto,orgao,,,,nao,"Robô dos portais ""legislativo.website"" com a folha do sistema AspecFolha (ex.: Câmara de Vargem Gran"
+assesi,tabela,orgao,,,sim,sim,duas versões: tabela PHP e exportação JSON; vale a menor
+barcodigital,tabela,orgao,,,,nao,"Robô da Barco Digital (sites *.to.gov.br e *.to.leg.br no Tocantins e no Amazonas, feitos em Vue)."
+barueri,api,orgao,,,,nao,"Robô do Barueri/SP (Portal da Transparência, ""Remuneração de Agentes Públicos"")."
+belem,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Belém (PA): sistemas.belem.pa.gov.br/folhas/.
+belohorizonte,api,orgao,,,,nao,"Robô dos portais próprios de Belo Horizonte (MG): a Prefeitura por uma API JSON e a Câmara, que faz "
+betha,api,orgao,,,,sim,"API da própria página (busca textual), sem documentação"
+bethamunicipio,api,orgao,,,,sim,o portal Betha do outro órgão da cidade
+betim,pdf-texto,orgao,,,,nao,Robô da folha de Betim (MG): os arquivos mensais de remuneração da Prefeitura e da Câmara.
+blumenau,tabela,orgao,,,,nao,Robô do portal próprio de salários da Prefeitura de Blumenau (SC):
+breubranco,tabela,orgao,,,,nao,Robô do portal de remuneração da Prefeitura de Breu Branco (PA): breubranco.online.
+bsit,tabela,orgao,,,,nao,"Robô do ""Gestão Pública"" da BSIT (bsit-br.com.br e sigep.com.br): prefeituras e Câmaras de Goiás."
+bssistemas,tabela,orgao,,,,nao,"Robô do portal da JBS Sistemas (bssistemasweb.com.br/portal-pNNN-n), visto em 07/12/2026 na Prefeitu"
+bw,pdf-texto,orgao,,,,nao,Robô dos portais da transparência da BW Informática (SP): `http://<IP>:6565/G1...` (prefeitura) e `:
+bwsistemas,pdf-texto,orgao,,,,nao,"Robô do portal da transparência da BW Sistemas (bwinformatica.com.br, ""BW Folha Pagamento""), ASP.NET"
+camacari,varia,orgao,,,,sim,depende do sistema de folha por trás
+camaradsl,tabela,orgao,,,,nao,Robô do portal de transparência da Câmara de Divino de São Lourenço (ES): transparencia.camaramunici
+camarapiracicaba,tabela,orgao,,,,nao,Robô do portal próprio da Câmara de Piracicaba (SP): sistemas.camarapiracicaba.sp.gov.br/transparenc
+camararibeiraopires,pdf-texto,orgao,,,,nao,"Robô do site da Câmara de Ribeirão Pires (SP): www.camararp.sp.gov.br, Transparência > Cargos e Salá"
+cambe,tabela,orgao,,,,nao,Robô do Portal da Transparência de Cambé/PR (prefeitura e Câmara no mesmo servidor):
+campinas,api,orgao,,,,nao,Robô dos portais próprios de Campinas (SP): a Câmara (transparencia.campinas.sp.leg.br) e a Prefeitu
+campogrande,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Campo Grande (MS): sig-transparencia.campogrande.ms.gov.br/s
+camposdosgoytacazes,tabela,orgao,,,,nao,"Robô da folha da Prefeitura de Campos dos Goytacazes (RJ): a ""Consulta Pública de Servidores"" do Por"
+caruaru,tabela,orgao,,,,nao,Robô do portal próprio da Câmara de Caruaru (PE): transparencia.caruaru.pe.leg.br/folha.
+categoriafolha,tabela,orgao,,,,nao,"Robô da folha analítica em PDF listada nas ""categorias"" do site da Câmara de São Luiz (RR), achado e"
+catunda,tabela,orgao,,,,nao,Robô da Câmara de Catunda/CE (portal React com Supabase atrás de `/api/rest/v1`).
+caxiasdosul,api,orgao,,,,nao,Robô do portal próprio de remunerações da Prefeitura de Caxias do Sul (RS): remuneracoes.caxias.rs.g
+ccanet,api,orgao,,,,nao,Robô do portal CCA Net / Fintel antigo (`transparencia.<cidade>.ccanet.com.br/transparencia`).
+cecam,tabela,orgao,,,,nao,Robô da Cecam (<cidade>-<órgão>.cecam.com.br e domínios próprios): portais de prefeituras e Câmaras 
+centi,tabela,orgao,,,,nao,"Robô da Centi (<órgão>.centi.com.br): prefeituras e Câmaras de MT, GO e TO."
+cespro,varia,orgao,,,,sim,depende do sistema de folha por trás
+cidadaopi,pdf-texto,orgao,,,,nao,"Robô dos portais Laravel `transparencia.<cidade>.pi.leg.br/cidadao/` de Câmaras do Piauí (Parnaguá, "
+cidade360,tabela,orgao,nao,sim,sim,sim,"tabela ASP: Tipo da Folha, Cargo, Vínculo, Proventos, Líquido"
+cidadedigital,tabela,orgao,,,,nao,"Robô do ""Cidade Digital"" antigo da Agili (ASP.NET + DevExpress), hospedado pelas próprias prefeitura"
+cidadesmg,tabela,orgao,nao,nao,nao,sim,"tabela JSF: Servidor, Cargo, Bruto, Desconto, Líquido"
+cittaweb,api,orgao,,,,nao,"Robô da CittaWeb (Città, <cidade>.cittaweb.com.br/citta): portais de prefeituras e Câmaras do RS."
+cmcruzdasalmas,api,orgao,,,,nao,Robô do portal da Câmara de Cruz das Almas (BA): transparencia.cmcruzdasalmas.com.br.
+cmpinhao,api,orgao,,,,nao,Robô do portal da Câmara de Pinhão (SE): transparencia.cmpinhao.org.
+cmremuneracaoma,tabela,orgao,,,,nao,"Robô da página ""Remuneração Nominal dos Servidores"" (`/portal/portal-remuneracao-servidores`) dos po"
+cmrio,aberto,orgao,,,,nao,"Robô da Câmara Municipal do Rio de Janeiro (RJ): a folha mensal do ""Remuneração do Servidor"" (Script"
+cmtangara,tabela,orgao,,,,nao,Robô do portal próprio da Câmara de Tangará da Serra (MT): transparencia.tangaradaserra.mt.leg.br/re
+cmvoltaredonda,pdf-texto,orgao,,,,nao,"Robô da Câmara Municipal de Volta Redonda (RJ): PDFs mensais ""Subsídio Vereadores"" do site da Câmara"
+comtransparencia,aberto,orgao,,,,nao,"Robô do portal ComTransparência (`<cidade>.comtransparencia.com.br/servidor/`, Django), achado em 05"
+contagem,tabela,orgao,,,,nao,"Robô da folha de Contagem (MG): o portal próprio da Prefeitura (maxnet.contagem.mg.gov.br, da Horus "
+contasabertas,api,orgao,,,,nao,"Robô do portal Contas Abertas (contasabertas.inf.br, Web Mídias), achado em 05/12/2026 na Câmara de "
+contass,api,orgao,,,,nao,Robô da Contass Consultoria (transparencia.<órgão>.contassconsultoria.com.br): 37 órgãos do norte de
+controlcid,tabela,orgao,,,,nao,"Robô da folha da ControlCid (www.controlcid.com.br/folhaweb/despesa-pessoal/<CNPJ>), achado em 06/12"
+conttroller,tabela,orgao,,,,nao,"Robô da ""Folha de Pagamento"" do portal da transparência da Prefeitura de Parintins (AM), achado em 0"
+cr2,varia,orgao,,,,sim,aponta para o sistema de folha de outra empresa
+craibas,api,orgao,,,,nao,"Robô das Câmaras no portal React da StarkTech (Firebase/Firestore), como a Câmara de Craíbas/AL."
+ctssistemas,tabela,orgao,,,,nao,"Robô do SIGEP da CTS Sistemas (Ceará), visto em 07/12/2026 na Câmara de Itatira (CE):"
+cuiaba,api,orgao,,,,nao,Robô do portal da transparência da Prefeitura de Cuiabá (MT): transparencia.cuiaba.mt.gov.br/portalt
+curitiba,aberto,orgao,,,,nao,"Robô da folha da Prefeitura de Curitiba (PR): a consulta ""Remuneração dos Servidores"" do portal Meta"
+damsete,aberto,orgao,,,,nao,Robô da Damsete (damsete.com.br/portal_transparencia): prefeituras e uma Câmara do Rio Grande do Nor
+datafull,tabela,orgao,,,,nao,"Robô do portal da transparência da DATAFull Tecnologia (Rondônia), visto em 06/12/2026 em prefeitura"
+datta,tabela,orgao,,,,nao,"Robô do portal da transparência da Datta System (Tocantins), visto em 06/12/2026 em prefeituras e Câ"
+dbseller,tabela,orgao,,,,nao,Robô do Portal da Transparência da DBSeller (e-cidade) em Angular: `<portal>/#/folha-pagamento`.
+dcsite,varia,orgao,,,,sim,depende do sistema de folha por trás
+digifred,tabela,orgao,,,,nao,Robô da Digifred (sim.digifred.net.br): prefeituras e Câmaras do Rio Grande do Sul.
+digitaliza,tabela,orgao,,,,nao,"Robô dos sites da Digitaliza Tecnologia em MG (o ""servicosaocidadao"" do levantamento): <site>/transp"
+diretoriodigital,pdf-texto,orgao,,,,nao,"Robô do portal da Diretório Digital (transparencia.diretoriodigital.inf.br), visto em 06/12/2026 em "
+docxpert,tabela,orgao,,,,nao,"Robô dos sites de Câmara da DocXpert (docxpert.com.br), achado em 06/12/2026 na Câmara de Barcarena "
+drhtransparencia,tabela,orgao,,,,nao,"Robô do portal DRH Transparência (drhtransparencia.com.br, ""Remuneratu$""), achado em 05/12/2026 na P"
+duosoftware,tabela,orgao,,,,nao,Robô da Duo Software (duosoftware.com.br): sites de prefeituras e Câmaras do Ceará (WordPress).
+ecidade,tabela,orgao,,,,nao,"Robô do portal de folha do e-cidade (DBSeller) quando o órgão o tem num endereço próprio, sem passar"
+eddydata,tabela,orgao,,,,nao,Robô do portal da Eddydata (`<órgão>.eddydata.com/gestor-publico/transparencia/servidores-remuneraca
+elmar,api,orgao,,sim,,sim,"API da própria página, aberta e sem documentação"
+elotech,api,orgao,,sim,sim,sim,API da própria página; uma linha por mês e por folha
+embu,api,orgao,,,,nao,Robô do portal da Prefeitura de Embu das Artes (`portaldatransparencia.cidadeembudasartes.sp.gov.br/
+eportal,varia,orgao,,,,sim,depende do sistema de folha por trás
+eportalservidor,api,orgao,,,,nao,"Robô do portal e-portalservidor.com.br (Keep), achado em 05/12/2026 na Prefeitura de Ubaíra (BA)."
+epublica,tabela,orgao,,,sim,sim,duas versões: exportação JSON e tabela PHP; vale a menor
+equiplano,api,orgao,,,,sim,JSON da própria página (portal antigo) e API do novo
+etransparencia,tabela,orgao,,,,nao,"Robô do ""Portal TDA"" da W5 Datacenters (leideacesso.etransparencia.com.br/<cidade>.<prefeitura|camar"
+externalapps,tabela,orgao,,,,nao,"Robô dos sites de Câmara em WordPress com o módulo ""ExternalApps/FolhaPagamentos"" (ex.: www.feirades"
+fassil,tabela,orgao,,,sim,sim,"o mesmo portal da Fiorilli, hospedado por terceiros"
+fator,tabela,orgao,sim,sim,,sim,"tabela do mês inteiro: nome, cargo, lotação, regime, provento, líquido"
+fenix,api,orgao,,,,nao,"Robô da Fênix (fenix.com.br/transparencia): portal de prefeituras e Câmaras do AP, MA, GO e PA."
+fintel,api,orgao,,,,nao,"Robô da Fintel (portal2.<cidade>.fintel.com.br): portal da transparência em Vue, hoje só em Paracamb"
+fiorilli,tabela,orgao,,,sim,sim,tabela ASP.NET (GridView); 13º e rescisão em linhas à parte
+flsistemas,api,orgao,,,,nao,Robô da FL Sistemas (flsistemas.net/folha/recursoshumanos/?codigom=<órgão>): Câmaras do Ceará.
+folhapornome,tabela,orgao,,,,nao,Robô do portal com `/transparencia/_view/_demostrativos/list_folha_pagamento.php` (Prefeitura de Rot
+folhawptabelas,tabela,orgao,,,,nao,"Robô da página WordPress ""Folha de Pessoal"" com a folha inteira em tabelas, um bloco por mês (Prefei"
+folhaxpdf,pdf-texto,orgao,,,,nao,"Robô do portal com `/transparencia/portal/folhax` (Câmara e Prefeitura de Jundiá, AL). A empresa não"
+formremuneracao,aberto,orgao,,,,nao,"Robô do portal ""Form/RemuneracaoServidores"" (ASP.NET WebForms, sem marca de empresa), em servidores "
+fortaleza,aberto,orgao,,,,nao,Robô dos portais próprios de Fortaleza (CE): Prefeitura (dados abertos) e Câmara Municipal.
+franca,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Franca (SP): www.franca.sp.gov.br/portal-transparencia.
+fullservices,varia,orgao,,,,sim,depende do sistema de folha por trás
+funcionariosma,tabela,orgao,,,,nao,"Robô dos portais Laravel com a página de funcionários por mês, no Maranhão: Prefeitura de Timon"
+g3infotech,api,orgao,,,,nao,"Robô do portal da transparência da G3 Infotech (Next.js, API em municipality.g3infotech.app), visto "
+gcasp,aberto,orgao,sim,sim,sim,sim,botão CSV da grade: o mês inteiro do órgão
+gcaspp,api,orgao,,,,nao,Robô do GCASP (gcaspp.com): portais da transparência em GeneXus (.NET) de prefeituras e Câmaras de S
+geosiap,tabela,orgao,,sim,,sim,duas versões: tabela e API documentada (Swagger); vale a menor
+gestaofiscal,tabela,orgao,,,,nao,"Robô do gestaofiscal.org (Câmaras do Piauí, como gestaofiscal.org/fronteiras/servidores), visto em 0"
+gestaopessoal,pdf-texto,orgao,,,,nao,"Robô da página ""Gestão Pessoal"" do site da Câmara de Nova Resende (MG), achado em 06/12/2026 no lote"
+gestorgov,tabela,orgao,,,,nao,"Robô do portal da transparência GestorGov (prefeituras de Roraima), visto em 06/12/2026 em Caracaraí"
+giap,tabela,orgao,,,,nao,"Robô do GIAP (Sisvetor), portais em Oracle APEX/ORDS: `<cidade>.giap.com.br/ords/<cidade>/f?p=839:8`"
+governotransparente,tabela,orgao,nao,sim,sim,sim,"tabela HTML: vínculo, cargo, bruto, descontos, líquido"
+gp,tabela,orgao,,,nao,sim,tabela GeneXus; duas folhas no mês vêm sem dizer qual
+gpecloud,api,orgao,,,,nao,"Robô da GPE Cloud (gpecloud.com.br): prefeituras e Câmaras de Minas, um subdomínio por órgão"
+gpmod,aberto,orgao,,,,nao,"Robô do GPMOD (""Governança Pública Moderna""): portais Oracle APEX (`f?p=109:...`) de cidades paulist"
+grupofbrito,tabela,orgao,,,,nao,Robô do Grupo F. Brito (sistema.grupofbrito.com.br/quadropessoal): prefeituras e Câmaras da Paraíba.
+guarulhos,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Guarulhos (SP): portaldoservidor.guarulhos.sp.gov.br/transpa
+gwtransparencia,tabela,orgao,,,,nao,Robô do GW Transparência (<órgão>.gwtransparencia.com.br): Câmaras e prefeituras do leste de Minas G
+habeasdata,tabela,orgao,,,,nao,Robô da Habeas Data (apps.habeasdata.com.br → transparencia-hd.com.br): prefeituras e Câmaras de Min
+hadrontech,api,orgao,,,,sim,API da própria página
+hardsoft,tabela,orgao,,,,nao,"Robô do portal da transparência da Hardsoft (transparencia-<entidade>.hardsoftsistemas.com), visto e"
+horusdm,tabela,orgao,,,,nao,Robô da Horus (horusdm.com.br / horusdm.com): prefeituras e Câmaras do Triângulo Mineiro.
+i7sgp,api,orgao,,,,nao,"Robô do i7SGP (i7sgp.app.br): prefeituras e Câmaras de Mato Grosso (Colniza, Cotriguaçu, Nova Canaã "
+icamaras,tabela,orgao,,,,nao,Robô da iCâmaras (icamaras.com.br): sites de Câmaras do RS (<cidade>.rs.leg.br).
+icontainer,api,orgao,,,,nao,"Robô do ""Portal da Transparência - Módulo Remuneração | PNTP 2025"" da Ecos Sistemas (ecosbr.com)."
+idata,tabela,orgao,,,,nao,Robô da IData: portais em `<cidade>.pe.gov.br/transparencia` e `<cidade>.pe.leg.br/transparencia` (P
+ilheus,api,orgao,,,,nao,Robô do portal da Prefeitura de Ilhéus (`transparencia.ilheus.ba.gov.br/servidores`).
+imperatriz,aberto,orgao,,,,nao,Robô do portal próprio da Prefeitura de Imperatriz (MA): sti.imperatriz.ma.gov.br/remuneracao/.
+imprensaoficial,tabela,orgao,,,sim,sim,o portal da Fiorilli por trás
+impublicacoes,tabela,orgao,,,,nao,"Robô do Transparência 131 (impublicacoes.org, ""IM - Instituto Municipal - Publicações Oficiais""): se"
+indaiatuba,tabela,orgao,,,,nao,Robô da Prefeitura de Indaiatuba (SP): a Folha de Pagamento atrás de identidade e captcha de imagem.
+inertiape,aberto,orgao,,,,nao,Robô do portal Laravel/Inertia de Pernambuco com `/transparencia/recursos-humanos/remuneracao` (Câma
+inforfolha,tabela,orgao,,,,nao,Robô da Inforfolha (www.inforfolha.com.br/inforfolha/contracheque/remuneracao.xhtml?token=...): pref
+ingadigital,varia,orgao,,,,sim,depende do sistema de folha por trás
+inovarte,aberto,orgao,,,,sim,CSV da folha analítica (também em PDF e XLS)
+instar,varia,orgao,,,,sim,depende do sistema de folha por trás
+instarexercicio,pdf-texto,orgao,,,,nao,Robô da remuneração mensal em PDF nas páginas de exercício do site da Instar da Prefeitura de Penápo
+integraltecnologia,api,orgao,,,,nao,"Robô do portal da Integral Tecnologia (transparencia.integraltecnologia.tec.br), achado em 12/2026 n"
+interlegis,pdf-texto,orgao,,,,nao,Robô das Câmaras com o Portal Modelo do Interlegis (sites Plone `<cidade>.<uf>.leg.br`): 52 órgãos n
+intgest,aberto,orgao,,,,nao,"Robô da Intgest (intgest.com.br, ""SIGL""): sites de Câmaras do Ceará (Caririaçu, Jaguaribe, Urubureta"
+ioorg,api,orgao,,,sim,sim,API da própria página; parcelas pagas uma a uma
+ipm,api,orgao,,,,nao,Robô da IPM/Atende.Net (`<órgão>.atende.net/transparencia/item/relacao-funcionario-x-salario`).
+itacoatiara,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Itacoatiara (AM): transparencia.itacoatiara.am.gov.br/folha-
+j2transparencia,tabela,orgao,,,,nao,Robô da J2 Transparência (j2transparencia.com.br): portais `transparencia.<cidade>.al.leg.br` de Câm
+jetfolhapdf,pdf-texto,orgao,,,,nao,"Robô da ""Folha de Pagamento"" em PDF listada numa tabela do WordPress (JetEngine), achado em 06/12/20"
+jlsoft,aberto,orgao,,,,sim,o botão CSV do GCASP
+joaopessoa,tabela,orgao,,,,nao,Robô dos portais próprios da Prefeitura e da Câmara de João Pessoa (PB).
+jpcms,aberto,orgao,,,,nao,"Robô da JP CMS (jpcms.com.br): sites de prefeituras e Câmaras de Alagoas com a seção ""Acesso à Infor"
+jpsistemas,api,orgao,,,,nao,Robô da JP Sistemas (jpsistemasal.com.br): portais de Câmaras e prefeituras de Alagoas.
+jsfpe,api,orgao,,,,nao,Robô do portal JSF (GlassFish) de Câmaras de Pernambuco em `http://162.214.186.142:16444/transparenc
+juizdefora,aberto,orgao,,,,nao,Robô da folha de Juiz de Fora (MG): os portais próprios da Prefeitura (pjf.mg.gov.br) e da Câmara (c
+jundiai,tabela,orgao,,,,nao,Robô dos portais próprios da Prefeitura e da Câmara de Jundiaí (SP). Sem captcha nem login (achado e
+kalana,aberto,orgao,,,,nao,Robô do portal da transparência da Kalana (kalana.com.br) em Alagoas: `transparencia.<cidade>.al.gov
+kalanacnpj,api,orgao,,,,sim,API da própria página
+laravelpessoal,tabela,orgao,,,,nao,"Robô dos portais Laravel com `/transparencia/pessoal/folha-pagamento`, de prefeituras e Câmaras do M"
+layout,tabela,orgao,,,,nao,"Robô da Layout Sistemas (transparencia.layoutsistemas.com.br): prefeituras e Câmaras do CE, PA, PB e"
+legislativoal,pdf-texto,orgao,,,,nao,Robô das Câmaras de Alagoas com sites `<cidade>.al.leg.br` da família `legislativo-al` (14 Câmaras n
+lemarq,api,orgao,,,,nao,Robô da Lemarq (lemarq.inf.br): prefeituras e Câmaras do Rio Grande do Norte.
+listafolha,tabela,orgao,,,,nao,"Robô da ""Remuneração de Agentes Públicos"" dos sites com `/transparencia/lista-folha/...`, achado em "
+listaservidores,tabela,orgao,,,,nao,Robô da lista de servidores `/listaservidores/` dos sites Joomla de Câmaras do Piauí (Bela Vista do 
+logicaapp,aberto,orgao,,,,nao,Robô da Lógica App: portais `transparencia.<cidade>.pe.leg.br` (Câmaras) e `transparenciapm.<cidade>
+londrina,tabela,orgao,,,,nao,Robô do sistema de remuneração da Prefeitura de Londrina/PR (www3.londrina.pr.gov.br/sistemas/remune
+luisdomingues,tabela,orgao,,,,nao,Robô do site próprio da Prefeitura de Luís Domingues (MA): www.luisdomingues.ma.gov.br/Transparencia
+luziania,api,orgao,,,,nao,Robô da Câmara de Luziânia/GO (portal React em transparencia.luziania.go.leg.br).
+macae,api,orgao,,,,nao,Robô do portal próprio da Prefeitura de Macaé (RJ): transparencia.macae.rj.gov.br/funcionalismo/func
+maceio,tabela,orgao,,,,nao,Robô dos portais próprios de Maceió (AL): a Prefeitura e a Câmara Municipal.
+manaus,tabela,orgao,,,,nao,Robô dos portais próprios de Manaus (AM): Prefeitura e Câmara Municipal.
+maracanau,api,orgao,,,,nao,Robô do portal da folha da Prefeitura de Maracanaú (CE): portaltransparencia.maracanau.ce.gov.br.
+marica,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Maricá (Laravel sobre o e-cidade).
+markasystem,aberto,orgao,,,,nao,Robô da Marka System (markasystem.com.br/transparencia/<órgão>): Câmaras de Alagoas.
+maua,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Mauá (SP): sistemas.maua.sp.gov.br/Portaldatransparencia/Ser
+maximizegov,tabela,orgao,,,,nao,Robô do portal da MaximizeGov na Prefeitura de Caxias (MA): transparencia.caxias.ma.gov.br/transpare
+mdinfor,tabela,orgao,,,,nao,"Robô do espelho de folha da MD Infor (mdinfor.com.br/espelhorh/folhapub), achado em 05/12/2026 na Pr"
+megasoft,api,orgao,,,,sim,API da própria página com o token público que ela entrega
+memory,api,orgao,,,sim,sim,API OData da própria página; tipo de folha por mês
+mgsoft,tabela,orgao,,,,nao,"Robô do portal ""Salários e Subsídios"" da RS Developer (fazenda.<cidade>.mgsoft.srv.br): prefeituras "
+minastransparente,api,orgao,,,,nao,"Robô do portal Minas Transparente (minastransparente.com.br, 5 câmaras de Minas Gerais em 12/2026)."
+mogidascruzes,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Mogi das Cruzes (SP): portaldatransparencia.mogidascruzes.sp
+montenegro,tabela,orgao,,,,nao,"Robô da ""Tabela de remunerações"" da Prefeitura de Montenegro (RS), achado em 06/12/2026 no lote G2."
+mossoro,api,orgao,,,,nao,Robô do portal da transparência da Prefeitura de Mossoró (RN): prefeiturademossoro.com.br/transparen
+mpxfolharelacao,pdf-texto,orgao,,,,nao,"Robô da folha em PDF do portal da MPX, juntada à relação nominal pela matrícula, achado em 06/12/202"
+mtransparente,pdf-texto,orgao,,,,nao,"Robô dos portais WordPress da MTransparente (`<órgão>.mtransparente.com.br`), achado em 06/12/2026 n"
+multi24h,tabela,orgao,nao,nao,sim,sim,"tabela: nome, cargo, tipo de cálculo, bruto, líquido"
+municipalnet,api,orgao,,,,nao,Robô do MunicipalNet (www.municipalnet.com.br/folhadepagamento/): a folha de pagamento das prefeitur
+natal,api,orgao,,,,nao,Robô do portal da transparência da Prefeitura do Natal (RN): transparencia.natal.rn.gov.br/servidore
+netbrtelecom,tabela,orgao,,,,nao,Robô da NetBR Telecom (<órgão>.netbrtelecom.com.br:<porta>): portais da transparência de órgãos do i
+niatro,api,orgao,,,,nao,Robô do InfoPublic da Niatro Sistemas: a folha da Câmara Municipal de Belém (PA).
+niteroi,api,orgao,,,,sim,API do portal (DBSeller)
+nsefolha,tabela,orgao,,,,nao,"Robô do NS e-Folha da Net System (""Seu Contra Cheque On-Line""), visto em 07/12/2026 na Prefeitura de"
+nucleogov,api,orgao,,,sim,sim,"API da própria página (multi_request); folha mensal, auxílio e 13º à parte"
+oliveiragois,aberto,orgao,,,,nao,Robô do portal da Oliveira Góis Tecnologia (Laravel + Inertia): Câmara de Manacapuru (AM).
+ortrel,api,orgao,,,,nao,"Robô do portal da Ortrel Soluções Inteligentes (ortrel.inf.br), achado em 06/12/2026 na Câmara de Va"
+palmeirais,tabela,orgao,,,,nao,"Robô do site próprio da Câmara de Palmeirais (PI), visto em 07/12/2026:"
+parauapebas,tabela,orgao,,,,nao,Robô do portal próprio da Câmara de Parauapebas (PA): transparencia.parauapebas.pa.leg.br/rh/folha-d
+parauapebasrh,tabela,orgao,,,,nao,"Robô do ""Transparência RH"" da Prefeitura de Parauapebas (PA): transparenciarh.parauapebas.pa.gov.br."
+pelotas,varia,orgao,,,,sim,depende do sistema de folha por trás
+perseus,pdf-texto,orgao,,,,nao,Robô da Perseus Data (perseusdata2.com): Câmaras e uma prefeitura do Amazonas.
+petropolis,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Petrópolis (RJ): www.petropolis.rj.gov.br/sad/contracheque/s
+piracicaba,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Piracicaba (SP): transparencia.piracicaba.sp.gov.br.
+planilhamensal,aberto,orgao,,,,nao,"Robô dos órgãos que exportam a folha do mês em CSV num endereço que só muda pelo ano e pelo mês, cad"
+plenarium,api,orgao,,,,nao,"Robô do portal das Câmaras da Plenarium Digital (React, API em api-transparencia.plenariumdigital.co"
+pluginrhrn,api,orgao,,,,nao,Robô do portal com `plugin.php?slug=recursos_humanos` (Câmaras de Caiçara do Rio do Vento e Canguare
+pontagrossa,tabela,orgao,,,,nao,Robô do Portal do Servidor da Prefeitura de Ponta Grossa (PR): rh.pontagrossa.pr.gov.br/estatisticas
+portaisgov,api,orgao,,,,nao,"Robô da página ""Folha de Pagamento"" do portaisgov.com.br, achada em 06/12/2026 na Prefeitura de Guru"
+portalal,tabela,orgao,,,,nao,"Robô do ""Portal AL"": sites de prefeituras e Câmaras de Alagoas com a transparência em"
+portaldatransparenciainfo,tabela,orgao,,,,nao,"Robô do portal `<cidade>.portaldatransparencia.info/servidores/`, achado em 05/12/2026 na Prefeitura"
+portaldc,aberto,orgao,,,,nao,Robô da DC Soluções (portaldcsolucoes.com.br): prefeituras e Câmaras da Paraíba e do Rio Grande do N
+portaldocumentos,pdf-texto,orgao,,,,nao,"Robô das Câmaras que publicam a folha como anexos PDF de um ""documento"" no site"
+portalfacil,api,orgao,,,sim,sim,"API da própria página, chamada de dentro do navegador"
+portaliop,varia,orgao,,,,sim,depende do sistema de folha por trás
+portallegislativo,tabela,orgao,,,,nao,"Robô do portal Portal Legislativo (`transparencia.<cidade>.<uf>.portallegislativo.net`), achado em 0"
+portalpublicom,tabela,orgao,,,,nao,"Robô dos portais da Publicom (`<órgão>.portalpublicom.com.br` e `<órgão>.portaldomunicipio.com.br`),"
+portalremuneracao,tabela,orgao,,,,nao,Robô do portal de remuneração da ADTR Informática (Maranhão): portalremuneracao.com.br e portaldatra
+portaltp,aberto,orgao,,,sim,sim,"API documentada na página Dados Abertos, com as verbas uma a uma"
+portaltransp,tabela,orgao,,,,nao,"Robô do portal portaltransp.com.br, achado em 05/12/2026 na Prefeitura (`data=pjtb`) e na Câmara (`d"
+portaltranspinf,tabela,orgao,,,,nao,"Robô do portaldatransparencia.inf.br (Net Use Sistemas, Recife): prefeituras e Câmaras de PE e AL."
+portalv2pi,api,orgao,,,,nao,"Robô do ""Portal da Transparência v2"" (Rails + grade DevExtreme) de prefeituras e Câmaras do Piauí:"
+portoalegre,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Porto Alegre (RS): a folha da Procempa (portaltransparenciap
+portovelho,api,orgao,,,,nao,Robô do portal da Prefeitura de Porto Velho (RO): transparencia.portovelho.ro.gov.br/el/folha-pagame
+presidenteprudente,aberto,orgao,,,,nao,Robô do portal próprio da Prefeitura de Presidente Prudente (SP): www.presidenteprudente.sp.gov.br/t
+primaxonline,api,orgao,,,,nao,Robô da Primax (primaxonline.com.br): Prefeitura e Câmara de Três Rios (RJ).
+procede,varia,orgao,,,,sim,depende do sistema de folha por trás
+prodataweb,tabela,orgao,,,,nao,"Robô do SIG da Prodata (<cidade>.prodataweb.inf.br): prefeituras de GO, RJ e TO e a Câmara de Castel"
+psal,tabela,orgao,,,,nao,"Robô da PSAL (app.psal.com.br/transparencia_<cidade><módulo>), visto em 07/12/2026 na Câmara de Petr"
+ptapp,tabela,orgao,,,,nao,"Robô do portaltransparencia.app.br (Grupo IT Soluções, it-solucoes.com): prefeituras e Câmaras de PE"
+ptmg,tabela,orgao,sim,,sim,sim,tabela; 13º e férias em meses à parte
+publicacoesfolha,pdf-texto,orgao,,,,nao,"Robô da ""Folha de Pagamento"" em PDF nas publicações do portal da Prefeitura de Seropédica (RJ), acha"
+publicaro,api,orgao,,,,nao,"Robô do portal da transparência da Pública (publica-ro.com.br, Laravel + Inertia), achado em 06/12/2"
+publicenter,api,orgao,,,,sim,API da própria página (Quasar)
+publicfolha,tabela,orgao,,,,nao,"Robô da página de folha `<site>/public/folha/index.php`, achada em 06/12/2026 na Prefeitura de Limoe"
+publicopessoal,tabela,orgao,,,,nao,Robô do portal Laravel de Câmaras de Pernambuco com a folha em `transparencia.<câmara>/publico/pesso
+publicsoft,api,orgao,,,,sim,API da própria página
+publixel,api,orgao,,,,nao,"Robô da Publixel (portal ""Portal de transpêrencia"", `<site do órgão>/transparencia/...`): prefeitura"
+quality,tabela,orgao,,,,nao,Robô da Quality Sistemas (web.qualitysistemas.com.br): portais de prefeituras e Câmaras de MS e MT.
+radarpublico,tabela,orgao,,,,nao,"Robô do Radar Público (lc131.radarpublico.com, FENTech Sistemas): o contracheque do portal da LC 131"
+recife,tabela,orgao,,,,nao,"Robô dos portais próprios de Recife (PE): Prefeitura e Câmara Municipal, o mesmo sistema da Prefeitu"
+redemunicipal,api,orgao,,,,nao,"Robô da Rede Municipal (portal ""MG Cidades"", mgcidades.redemunicipal.com.br): prefeituras e Câmaras "
+reislopes,tabela,orgao,,,,nao,"Robô do portal da Reis & Lopes Assessoria e Sistemas (Adianti, PHP): Câmaras da Bahia (Caetité, Novo"
+relacaofuncionarios,tabela,orgao,,,,nao,"Robô da página ASP.NET ""Relação de Funcionários"" da Prefeitura de Além Paraíba (MG), achada em 06/12"
+relremuneracoes,pdf-texto,orgao,,,,nao,"Robô do ""Relatório de Remunerações"" da Câmara de Paraguaçu Paulista (SP), achado em 06/12/2026 no lo"
+rhsys,api,orgao,,,,nao,"Robô do portal de transparência ""rhsysportaltransp"" (ADMRH/Thema), em servidores próprios dos órgãos"
+ribeiraopreto,tabela,orgao,,,,nao,Robô da Prefeitura de Ribeirão Preto (SP): a consulta de remuneração do site tem captcha (Cloudflare
+rio,aberto,orgao,,,,sim,CSV mensal do contracheque
+riobranco,tabela,orgao,,,,nao,Robô do portal da Prefeitura de Rio Branco (AC): transparencia.riobranco.ac.gov.br/portal-transparen
+riopreto,api,orgao,,,,nao,Robô do portal próprio da Prefeitura de São José do Rio Preto (SP): www.riopreto.sp.gov.br/transpare
+routeal,tabela,orgao,,,,nao,"Robô do portal `transparencia.<cidade>.al.gov.br/index.php?route=servidores` (PHP, tema ""Ynex""), de "
+saatri,varia,orgao,,,,sim,depende do sistema de folha por trás
+sagresp,aberto,tce,,sim,nao,sim,CSV dos dados abertos do Sagres (TCE-PB)
+salvador,api,orgao,,,,nao,Robô dos portais próprios de Salvador (BA): Prefeitura e Câmara Municipal.
+santarem,api,orgao,,,,nao,Robô do portal próprio da Prefeitura de Santarém (PA): transparencia.santarem.pa.gov.br/servidores/f
+santoandre,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Santo André (SP): www.santoandre.sp.gov.br/transparencia/wp_
+santos,aberto,orgao,,,,nao,Robô da folha da Prefeitura de Santos (SP): painel QlikView (AccessPoint) com exportação para Excel.
+saobernardo,tabela,orgao,,,,nao,Robô dos portais próprios de São Bernardo do Campo (SP): a Prefeitura e a Câmara.
+saojosedoscampos,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de São José dos Campos (SP): servicos.sjc.sp.gov.br/portal_da_t
+saoleopoldo,pdf-texto,orgao,,,,nao,Robô dos portais próprios de São Leopoldo (RS): a Prefeitura (consfolha.saoleopoldo.rs.gov.br) e a C
+saoluis,aberto,orgao,sim,,,sim,"download CSV do relatório, depois do captcha"
+saoluisgonzaga,tabela,orgao,,,,nao,Robô do site próprio da Prefeitura de São Luís Gonzaga do Maranhão: www.saoluisgonzaga.ma.gov.br/pes
+saopaulo,aberto,orgao,,,,nao,"Robô dos portais próprios de São Paulo (SP): a Prefeitura pelos dados abertos e a Câmara, que pede o"
+saovicente,tabela,orgao,,,,nao,Robô da Prefeitura e da Câmara de São Vicente (SP): portal da transparência WebPúblico (JSF/PrimeFac
+semconsulta,,orgao,,,,sim,"não coleta: órgãos sem consulta usável, olhados à mão"
+servidoresdetalhe,tabela,orgao,,,,nao,Robô do portal de transparência com a lista `/servidores?competencia=M_AAAA&page=N` e o detalhe de c
+servidoresphp,tabela,orgao,,,,nao,"Robô do portal com `/portal-transparencia/pages/servidores.php` (Prefeitura de Jaramataia, AL). A em"
+servidoresvinculo,tabela,orgao,,,,nao,"Robô do ""Portal Transparência"" com a lista de servidores por vínculo e uma página por pessoa"
+seticons,tabela,orgao,sim,sim,sim,sim,"tabela: cargo, vínculo, lotação, vantagens, descontos, líquido"
+sevenfocus,aberto,orgao,,,,nao,Robô da 7Focus (7focus.inf.br): prefeituras e Câmaras do Tocantins e do Amapá.
+sfuncionarios,tabela,orgao,,,,nao,Robô do portal da transparência em ASP.NET WebForms hospedado em 200.98.169.8 (Câmaras paulistas: Po
+sgpcloud,tabela,orgao,,,,nao,"Robô da SGP Cloud (sgpcloud.net): hospeda portais de prefeituras e Câmaras do sul de Minas, uma port"
+sh3,varia,orgao,,,,sim,depende do sistema de folha por trás
+siaspnominal,aberto,orgao,,,,nao,"Robô da versão de 2026 dos sites da SIASP (RN) com `servidores_nominal.php` (São Miguel, Luís Gomes,"
+sigafi,tabela,orgao,,,,nao,"Robô do SIGAFI (<órgão>.sigafi.com.br, da Simple System): prefeituras e Câmaras do nordeste de Minas"
+siganet,tabela,orgao,,,,nao,"Robô dos portais da Siganet (transparencia.<cidade>.ma.gov.br e transparencia.cm<cidade>.ma.gov.br),"
+sigop,tabela,orgao,,,,nao,"Robô do portal Sigop (sigop.com.br/<órgão>/folha-pagamentos), achado em 05/12/2026 nas Câmaras de Co"
+simplesinternet,tabela,orgao,,,,nao,Robô do portal de transparência da Simples Internet (prefeituras e Câmaras do Piauí):
+simweb,tabela,orgao,,,,nao,"Robô da transparência da SimWeb (`<órgão>.simweb.srv.br/transparencia/folhapagamento`), ASP.NET MVC "
+sino,pdf-texto,orgao,,,,nao,"Robô dos sites de Câmara da Sino Informática (sinoinformatica.com.br): ""Contas Públicas"" em duas ver"
+sinsoft,aberto,orgao,,,,nao,Robô da Sinsoft (sistema.sinsoft.com.br/portal.<cidade>-rs): portais de prefeituras e Câmaras pequen
+siplan,api,orgao,,,sim,sim,API da própria página (DataTables); tipos de folha à parte
+siscam,pdf-texto,orgao,,,,nao,"Robô dos sites de Câmara feitos pela Siscam (SP), que publicam a folha em PDF nas ""Contas Públicas""."
+sisfol,tabela,orgao,,,,nao,"Robô da Sisfol (sisfol.com.br/portal): ""Portal do Servidor"" da Prefeitura e da Câmara de Aliança (PE"
+sispublic,aberto,orgao,,,,nao,Robô do Sispublic (sispublic.com): sites WordPress de prefeituras e Câmaras do Rio Grande do Norte.
+sistemasalfa,api,orgao,,,,nao,"Robô do portal da Sistemas Alfa (`<cidade>.sistemasalfa.com.br/servidores`, Laravel + Inertia), acha"
+sitefora,,orgao,,,,sim,não coleta: site fora do ar quando olhado à mão
+sitesg1,pdf-texto,orgao,,,,nao,"Robô dos sites próprios do lote G1 (Nordeste) que publicam a folha mensal num endereço previsível, c"
+smarapd,api,orgao,,,,nao,"Robô da SMARapd (PAI - Portal de Acesso à Informação, transparencia-<cliente>.smarapd.com.br): 42 ór"
+sobral,api,orgao,,,,nao,Robô do portal próprio da Prefeitura de Sobral (CE): transparencia.sobral.ce.gov.br/servidores.
+softcam,tabela,orgao,,,,nao,"Robô da Softcam (softcam.com.br): sites de Câmaras em SC, RS, CE e SP."
+solucoespublicas,tabela,orgao,,,,nao,"Robô dos sites de Câmara da Soluções Públicas (solucoespublicas.com, tema ""zeus-cam""), no Maranhão; "
+sonner,pdf-texto,orgao,,,,nao,Robô do Portal Cidadão da Sonner (<órgão>.sonner.com.br/portalcidadao e domínios próprios): prefeitu
+sstransparencia,pdf-texto,orgao,,,,nao,Robô do portal da S&S Informática (sstransparenciamunicipal.net:90): três órgãos no Ceará.
+sts,tabela,orgao,sim,sim,sim,sim,tabela; a exportação XLS do portal vem sem valores
+sudoeste,varia,orgao,,,,sim,depende do sistema de folha por trás
+superlegis,pdf-texto,orgao,,,,nao,"Robô da ""Folha de Pagamento Sintético"" nos sites de Câmara da Superlegis, achado em 06/12/2026 no lo"
+supernova,tabela,orgao,,,,nao,"Robô do ""Contas Públicas"" da Supernova (<cidade>.supernova.com.br:<porta>/contaspublicas): 4 órgãos "
+syssolution,aberto,orgao,,,,nao,Robô do portal da transparência da Syssolution / Eddydata (`app.<cidade>.sp.gov.br/transparencia/<en
+systema,tabela,orgao,,,,nao,Robô do SGRH da Systema Informática (sgrh2.systemainformatica.com.br): três prefeituras de Pernambuc
+systempro,tabela,orgao,,,,nao,"Robô do portal da SystemPro (""System Software de Gestão""): `<host>:<porta>/sys523/publico/remuneraca"
+tabelasajax,tabela,orgao,,,,nao,"Robô do ""Portal de Transparência e Acesso à Informação"" em PHP com `framework/TabelasAjax.php` (Data"
+tadministrativa,tabela,orgao,,,,nao,Robô da transparenciadministrativa.com.br: 25 prefeituras e Câmaras do MA.
+tcece,aberto,tce,,sim,sim,sim,API de dados abertos documentada (Swagger) do TCE-CE
+tcees,aberto,tce,,,,nao,Robô da folha dos políticos municipais do Espírito Santo nos dados abertos de Pessoal do TCE-ES.
+tcema,api,tce,,,sim,sim,API pública do painel Metabase do TCE-MA
+tcgestao,aberto,orgao,,,,sim,ExportToCSV da grade
+tche,tabela,orgao,,,,sim,grade GeneXus enchida por AJAX
+tcidadao,tabela,orgao,,,,nao,Robô do Transparência Cidadão (transparenciacidadao.com.br): prefeituras e Câmaras do sudoeste pauli
+tecnos3,tabela,orgao,,,sim,sim,"tabela por tipo de folha (normal, 13º)"
+tecnosolutions,api,orgao,,,,nao,"Robô do portal da Tecno Solutions (tecnosolutions.inf.br/transparencia/<cidade>/<órgão>), achado em "
+tenosoft,tabela,orgao,,,sim,sim,"tabela HTML por tipo de folha (Normal, 13º, Extra)"
+teresina,api,orgao,,,,nao,Robô do portal da transparência da Prefeitura de Teresina (PI): transparencia.teresina.pi.gov.br/ser
+titaniumdrive,pdf-texto,orgao,,,,nao,"Robô do ""Analítico da Folha de Pagamento"" (sistema Titanium) publicado no Google Drive pela Prefeitu"
+topsolutions,api,orgao,,sim,sim,sim,API da própria página (Vue)
+transparenciaam,tabela,orgao,,,,nao,Robô do transparencia-am.com.br: Câmaras e prefeituras do Amazonas que publicam a folha em arquivos.
+transparenciaativa,tabela,orgao,,,,nao,Robô do Transparência Ativa (transparenciaativa.com.br): prefeituras e Câmaras da Paraíba (e Equador
+transparenciafacil,api,orgao,,,,nao,Robô do Transparência Fácil (transparenciafacil.com.br): prefeituras e Câmaras pequenas de Minas.
+transparenciagov,api,orgao,,,,sim,API da própria página
+transparenciamunicipal,varia,orgao,,,,sim,depende do sistema de folha por trás
+transparencianet,api,orgao,,,,nao,"Robô do transparencia.net.br (Link3 Tecnologia): Câmaras e prefeituras da Bahia, do Amapá e de Rorai"
+transparenciapublica,api,orgao,,,,nao,"Robô do portal transparenciapublica.com.br (Prefeitura de Lauro de Freitas, BA)."
+transparenciatab,aberto,orgao,,,,nao,Robô do portal de transparência das Câmaras de Joaquim Pires e São João do Arraial (PI): `/transpare
+transparenciaweb,tabela,orgao,,,,nao,"Robô do TransparenciaWeb (Tectrilha Software), o portal `Pessoal.Servidor.aspx` de prefeituras e Câm"
+transpinstitucional,tabela,orgao,,,,nao,"Robô do portal Transparência Institucional (<câmara>.transparenciainstitucional.com.br, 9 Câmaras do"
+transpoficialba,varia,orgao,,,,sim,depende do sistema de folha por trás
+tudotransparente,tabela,orgao,,,,nao,"Robô do portal Tudo Transparente (`<órgão>.tudotransparente.com.br`), achado em 05/12/2026 na Câmara"
+uberlandia,api,orgao,,,,nao,"Robô da folha da Prefeitura de Uberlândia (MG): o painel ""Servidores"" do Portal da Transparência."
+varzeagrande,varia,orgao,,,,sim,depende do sistema de folha por trás
+vitoria,api,orgao,,,,nao,"Robô da folha da Prefeitura de Vitória/ES (TransparenciaWeb, `Pessoal.Servidor.aspx`)."
+voltaredonda,tabela,orgao,,,,nao,Robô do portal próprio da Prefeitura de Volta Redonda (RJ): www2.voltaredonda.rj.gov.br/transparenci
+w3d,api,orgao,,,,nao,Robô do w3dTransparencia (w3d.app.br): Câmaras e prefeituras de Pernambuco.
+wd5,tabela,orgao,,,,nao,"Robô da WD5 (Laravel/Livewire, `<órgão>/transparencia/servidores`), em Roraima."
+webapplayers,tabela,orgao,,,,nao,"Robô dos portais ""WebApp Layers"" (Laravel + Vue) de prefeituras e Câmaras do Piauí e do Maranhão: Bo"
+webfolha,varia,orgao,,,,sim,depende do sistema de folha por trás
+webrun,tabela,orgao,,,sim,sim,formulário Webrun; tipo de cálculo à parte
+webrunlai,varia,orgao,,,,sim,depende do sistema de folha por trás
+webservicesistemas,tabela,orgao,,,,nao,Robô da Web Service Sistemas (webservicesistemas.com.br): sites de prefeituras e Câmaras do Maranhão
+workstation,tabela,orgao,,,,nao,Robô dos sites da Workstation (workstation.app.br) em MG: <site>/transparencia/gestao-de-pessoal/fol
+wpdatatables,tabela,orgao,,,,nao,"Robô das tabelas ""Salários Servidores MM/AAAA"" (wpDataTables) do site da Câmara de Serra dos Aimorés"

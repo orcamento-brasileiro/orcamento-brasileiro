@@ -522,12 +522,14 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },
+    { name = "cryptography" },
     { name = "datasus-dbc" },
     { name = "dbfread" },
     { name = "duckdb" },
     { name = "numpy" },
     { name = "openpyxl" },
     { name = "pdfplumber" },
+    { name = "pillow" },
 ]
 
 [package.optional-dependencies]
@@ -542,12 +544,14 @@ lai = [
 [package.metadata]
 requires-dist = [
     { name = "certifi", specifier = ">=2026.10.23" },
+    { name = "cryptography", specifier = ">=46" },
     { name = "datasus-dbc", specifier = ">=0.1.3" },
     { name = "dbfread", specifier = ">=2.0.7" },
     { name = "duckdb", specifier = ">=1.1" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pdfplumber", specifier = ">=0.11.11" },
+    { name = "pillow", specifier = ">=11" },
     { name = "playwright", marker = "extra == 'atende'", specifier = ">=1.65.2" },
     { name = "playwright", marker = "extra == 'lai'", specifier = ">=1.65.2" },
     { name = "requests", marker = "extra == 'atende'", specifier = ">=2.31" },

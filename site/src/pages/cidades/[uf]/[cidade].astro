@@ -1,6 +1,10 @@
 ---
-/** A página da cidade, aba "A cidade" (no Distrito Federal, tudo numa página só). O desenho está em components/PaginaCidade.astro. */
-import PaginaCidade from "../../../components/PaginaCidade.astro";
+/**
+ * A página de uma cidade (components/cidade/PaginaCidade.astro). O Distrito Federal, que faz o papel de estado e de
+ * prefeitura, tem a dele (components/PaginaDistritoFederal.astro).
+ */
+import PaginaCidade from "../../../components/cidade/PaginaCidade.astro";
+import PaginaDistritoFederal from "../../../components/PaginaDistritoFederal.astro";
 import { caminhoCidade, docCidades, type Cidade } from "../../../lib/cidades";
 
 export function getStaticPaths() {
@@ -13,4 +17,4 @@ export function getStaticPaths() {
 const { c } = Astro.props as { c: Cidade };
 ---
 
-<PaginaCidade c={c} aba={c.ibge === 53 ? "tudo" : "cidade"} />
+{c.ibge === 53 ? <PaginaDistritoFederal c={c} /> : <PaginaCidade c={c} />}

@@ -15,5 +15,5 @@ export async function todasAsLicoes(): Promise<Licao[]> {
 }
 
 export const urlLicao = (l: Licao) => `/aprenda/${l.data.trilha}/${slugDe(l.id)}`;
-/** chave usada no localStorage para marcar a lição como lida */
+/** chave que marca a lição como lida no navegador (licoes-lidas.ts) */
 export const chaveLicao = (l: Licao) => `${l.data.trilha}/${slugDe(l.id)}`;

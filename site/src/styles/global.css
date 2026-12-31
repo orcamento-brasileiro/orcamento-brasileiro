@@ -42,6 +42,8 @@ body {
 }
 a { color: var(--verde); text-underline-offset: 3px; }
 a:hover { color: var(--verde-escuro); }
+/* Um e-mail longo (contato@orcamentobrasileiro.com.br) seguido de ponto não cabia numa linha de 280px. */
+a[href^="mailto:"] { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 h1, h2, h3 { font-family: var(--serifa); font-weight: 700; letter-spacing: -0.02em; margin: 0; }
 

@@ -2,15 +2,16 @@
 /**
  * Com que dinheiro a prefeitura pagou as contas: de cada R$ 100 pagos no ano, quanto saiu do caixa dela e quanto chegou
  * de fora com destino certo (Fundeb, governo federal, governo do estado, emendas, empréstimos), pela fonte do recurso e
- * pelo código de aplicação que ela informa ao Tribunal de Contas em cada pagamento. Cem quadradinhos, a lista com os
+ * pelo código de acompanhamento que ela informa ao Tribunal de Contas em cada pagamento. Cem quadradinhos, a lista com os
  * valores, a comparação com as cidades do estado da mesma faixa de população e quem recebeu o dinheiro das emendas.
- * Por enquanto só SP. Fonte: pipeline/…/pagamentos_sp.py.
+ * SP e os estados cujo tribunal publica a fonte e cuja marcação passou na conferência (pipeline/…/fonte_recurso.py, NO_SITE).
  */
 import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import type { Cidade } from "../../lib/cidades";
 import { cemQuadrados, deCada100, origemDoDinheiroDe } from "../../lib/pagamentos";
+import { emendasDe } from "../../lib/indicadores";
 
 interface Props {
   cidade: Cidade;
@@ -23,6 +24,10 @@ interface Props {
 }
 const { cidade, quem, faixa, cartao = false } = Astro.props;
 const o = origemDoDinheiroDe(cidade);
+// Sem emenda federal registrada, a página não tem a parte das emendas: o link não teria para onde ir.
+const temEmendas = (emendasDe(cidade, "mun")?.total ?? 0) > 0;
+// Em GO os pagamentos vêm do portal de transparência da própria prefeitura (Núcleo Gov), não do tribunal.
+const aQuem = o?.fonte.startsWith("Portais") ? "no portal de transparência dela" : "ao Tribunal de Contas";
 
 const SIGLAS = new Set(["me", "epp", "eireli", "s/a", "s.a.", "sa", "ltda.", "cnpj", "sus", "ti"]);
 const pequenas = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "a", "o", "as", "os", "com", "no", "na", "nos", "nas"]);
@@ -91,7 +96,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
     </div>
     {o.deEmenda.length > 0 && (
       <div class="cc-lista" data-titulo="Quem recebeu o dinheiro das emendas">
-        <p class="cc-ctx">{moedaExtenso(emendas)} de emendas pagas pela prefeitura em {o.ano}.</p>
+        <p class="cc-ctx">A prefeitura informou que pagou {moedaExtenso(emendas)} com dinheiro de emendas em {o.ano}.</p>
         <ol class="cc-ls" data-lista-longa="Ver os {n}" data-mostra="6">
           {o.deEmenda.map((x) => (
             <li>
@@ -112,13 +117,13 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
     {o.deEmenda.length > 0 && (
       <p class="menor">
         Na lista, quem recebeu o dinheiro das emendas de deputados federais e senadores ({moedaCurta(o.emendasFederais)}) e de deputados
-        estaduais ({moedaCurta(o.emendasEstaduais)}). Quem mandou as emendas: <a href="#emendas">veja em Emendas</a>.
+        estaduais ({moedaCurta(o.emendasEstaduais)}).{temEmendas && <> Quem mandou as emendas: <a href="#emendas">veja em Emendas</a>.</>}
       </p>
     )}
     <p class="menor">
-      Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
-      Contas em cada pagamento: a fonte do recurso e o código de aplicação, que diz, por exemplo, se o dinheiro é do Fundeb
-      ou de uma emenda da União. “Parecidas” é o comum entre as cidades do estado {faixa ?? "da mesma faixa de população"}{o.comum ? ` (${o.comum.n} cidades)` : ""}.
+      Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa {aQuem} em cada
+      pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
+      emenda da União. “Parecidas” é o comum entre as cidades do estado {faixa ?? "da mesma faixa de população"}{o.comum ? ` (${o.comum.n} cidades)` : ""}.
     </p>
     <p class="fonte">Fonte: {o.fonte}, valores pagos em {o.ano} pelas unidades do município.</p>
   </section>
@@ -135,7 +140,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
         {partesDeFora.length > 0 && <>{" "}Os outros {de100(fora)} chegaram de fora, já com destino certo: {juntar(partesDeFora)}.</>}
       </p>
       {o.comum && faixa && (
-        <p>Nas cidades de São Paulo {faixa}, o comum é <strong>{deCada100(o.comum.valor)}</strong> de cada R$ 100 saírem do caixa da prefeitura.</p>
+        <p>Nas cidades do estado {faixa}, o comum é <strong>{deCada100(o.comum.valor)}</strong> de cada R$ 100 saírem do caixa da prefeitura.</p>
       )}
       <div class="figura">
         <div class="cem" role="img" aria-label={legenda}>
@@ -155,9 +160,9 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
         a lei manda repassar a ela, mais o que os órgãos dela arrecadam.{o.vereadores > 0 && <> Inclui {moedaExtenso(o.vereadores)} de emendas dos vereadores, que é dinheiro da própria prefeitura indicado pela Câmara.</>}
       </p>
       <p class="menor">
-        Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa ao Tribunal de
-        Contas em cada pagamento: a fonte do recurso e o código de aplicação, que diz, por exemplo, se o dinheiro é do Fundeb
-        ou de uma emenda da União. A comparação é com as cidades do estado da mesma faixa de população{o.comum ? ` (${o.comum.n} cidades)` : ""}.
+        Soma o que foi pago em {o.ano} ({moedaExtenso(o.pago)}), pela origem que a própria prefeitura informa {aQuem} em cada
+        pagamento: a fonte do recurso e o código que diz, por exemplo, se o dinheiro é do Fundeb ou de uma
+        emenda da União. A comparação é com as cidades do estado da mesma faixa de população{o.comum ? ` (${o.comum.n} cidades)` : ""}.
       </p>
     </div>
     <div class="lado">
@@ -174,7 +179,7 @@ const legenda = `Cem quadradinhos: ${fatias.map((x, i) => `${cemQuadrados(fatias
           </ol>
           <p class="menor" data-dado>
             Emendas de deputados federais e senadores ({moedaCurta(o.emendasFederais)}) e de deputados estaduais ({moedaCurta(o.emendasEstaduais)}).
-            {" "}<a href="#emendas">Quem mandou as emendas</a>
+            {temEmendas && <>{" "}<a href="#emendas">Quem mandou as emendas</a></>}
           </p>
         </div>
       )}

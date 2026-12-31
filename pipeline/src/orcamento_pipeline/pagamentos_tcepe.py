@@ -43,6 +43,7 @@ import urllib.request
 from collections import Counter
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from .fontes import CONTEXTO_TLS, USER_AGENT
@@ -95,6 +96,9 @@ ELEMENTOS = [
     (re.compile(r"^OUTROS AUXILIOS FINANCEIROS A PESSOAS? FISICAS?"), "48"),
     (re.compile(r"^AUXILIO.TRANSPORTE"), "49"),
 ]
+
+# O pago das cidades lidas, por fonte como veio da API: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
 
 
 def _codigo(texto: str, regras) -> str:
@@ -167,11 +171,17 @@ def linha(l: dict, de_consorcio: set[str]) -> pq.Linha:
     if tipo == DEPOSITO_JUDICIAL:
         nome = nome or "DEPOSITO JUDICIAL"
         modalidade = modalidade if modalidade == "91" else "93"   # vai para "outros órgãos públicos" (Justiça)
+    # A fonte do recurso vem só pela descrição (FONTERECURSO, o nome da tabela da STN), sem o código de acompanhamento
+    # que marcaria a emenda com finalidade definida: só a emenda Pix (706 e 710) aparece como emenda.
+    pago = float(l.get("VALORPAGO") or 0)
+    k = fr.classe(descricao=l.get("FONTERECURSO") or "")
+    if pago:
+        FONTES_VISTAS[((l.get("FONTERECURSO") or "")[:70], fr.FONTES[k])] += pago
     return pq.Linha(
         chave=f"{l.get('ID_UNIDADE_GESTORA')}/{(l.get('ID_EMPENHO') or '').strip()}", unidade=unidade, doc=doc, nome=nome,
         pessoa_fisica=True if tipo in PESSOA_FISICA else False if tipo in PESSOA_JURIDICA else None,
         grupo=grupo, modalidade=modalidade, elemento=elemento,
-        empenhado=float(l.get("VALOREMPENHADO") or 0), pago=float(l.get("VALORPAGO") or 0),
+        empenhado=float(l.get("VALOREMPENHADO") or 0), pago=pago, fontes={k: pago},
     )
 
 
@@ -219,4 +229,6 @@ def rodar(ano: int, so: list[str] | None, pausa: float, refazer: bool = False) -
         print(f"  classificação que o coletor não reconheceu (conferir): {dict(sem_classe.most_common(10))}")
     if vazios:
         print(f"  sem nenhum empenho no TCE-PE (ficaram de fora): {vazios}")
+    if FONTES_VISTAS:
+        fr.imprimir(FONTES_VISTAS)
     pq.gravar("PE", FONTE, ano, mun, so)

@@ -35,7 +35,7 @@ export interface Ambiente {
 }
 export interface Contexto { request: Request; env: Ambiente }
 
-export const SITE = "https://orcamentobrasileiro.com.br";
+export const SITE = "https://orcamento.com.br";
 const DE_PADRAO = "boletim@orcamentobrasileiro.com.br";
 
 let tabelasProntas = false;
@@ -151,7 +151,7 @@ export function emailConfirmacao(nomes: string[], link: string): { assunto: stri
     "",
     "Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.",
     "",
-    "Orçamento Brasileiro · orcamentobrasileiro.com.br",
+    "Orçamento Brasileiro · orcamento.com.br",
   ].join("\n");
   const l = escapar(lugares);
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapar(assunto)}</title></head>
@@ -166,7 +166,7 @@ export function emailConfirmacao(nomes: string[], link: string): { assunto: stri
 <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#3d3a33;">Depois disso, mandamos no máximo um e-mail por mês, e só quando sair dado novo: contas, contratos, emendas, a nota do Tesouro.</p>
 <p style="margin:0;padding-top:16px;border-top:1px solid #c9c2b2;font-size:13px;line-height:1.5;color:#5c574c;">Não foi você? É só ignorar este e-mail. Sem a confirmação, apagamos o endereço em 30 dias.</p>
 </td></tr></table>
-<p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#5c574c;">Orçamento Brasileiro · dados abertos das contas públicas · orcamentobrasileiro.com.br</p>
+<p style="margin:16px 0 0;font-family:Inter,Arial,sans-serif;font-size:12px;color:#5c574c;">Orçamento Brasileiro · dados abertos das contas públicas · orcamento.com.br</p>
 </td></tr></table></body></html>`;
   return { assunto, texto, html };
 }

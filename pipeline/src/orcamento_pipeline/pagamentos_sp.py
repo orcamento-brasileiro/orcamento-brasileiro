@@ -67,6 +67,9 @@ from collections import Counter, defaultdict
 from . import cidades as c
 from . import pagamentos as pb
 from . import pagamentos_qlik as qlik
+from .cpf import conferir_json
+from .fonte_recurso import (CREDITO, EMENDA_ESTADO, EMENDA_UNIAO, EMENDA_VEREADOR, ESTADO, FONTES, FUNDEB, OUTRAS,
+                            PROPRIO, UNIAO)
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 URL_TCE = "https://transparencia.tce.sp.gov.br/sites/default/files/conjunto-dados/despesas-{ano}.zip"
@@ -145,11 +148,8 @@ def tipo_do_credor(l: qlik.Linha) -> int:
 # ---------------------------------------------------------------------------------------- de onde veio o dinheiro e se houve licitação
 
 # De onde veio o dinheiro de cada pagamento (a fonte do recurso e o código de aplicação que a prefeitura informa ao
-# tribunal). Na ordem em que saem no arquivo; a página junta como quiser.
-FONTES = ["Da própria prefeitura", "Fundeb", "Do governo do estado", "Do governo federal",
-          "Emendas de deputados federais e senadores", "Emendas de deputados estaduais", "Emendas dos vereadores",
-          "Empréstimos", "Outras"]
-PROPRIO, FUNDEB, ESTADO, UNIAO, EMENDA_UNIAO, EMENDA_ESTADO, EMENDA_VEREADOR, CREDITO, OUTRAS = range(len(FONTES))
+# tribunal). As classes são as mesmas dos outros estados (fonte_recurso.py), que seguem a tabela da STN; o Audesp de SP
+# ainda usa a tabela própria, lida abaixo.
 
 
 def fonte_tce(fonte: str, aplicacao: str) -> int:
@@ -491,6 +491,7 @@ def rodar(ano: int, refazer: bool = False, manter: bool = False) -> None:
     destino, referencia = qlik.saida("SP")
     doc = {"fonte": FONTE, "ano": ano, "uf": "SP", "tipos": pb.TIPOS, "entra": ENTRA, "fontes": FONTES,
            "modalidades": MODALIDADES, "mun": dict(sorted(mun.items()))}
+    conferir_json(doc, referencia.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

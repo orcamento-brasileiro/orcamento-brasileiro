@@ -10,6 +10,7 @@
     uv run pagamentos --uf MG        # Minas Gerais: o pacote de empenhos do TCE-MG, baixado à mão (pagamentos_mg.py)
     uv run pagamentos --uf PR        # Paraná: o pacote do PIT do TCE-PR (pagamentos_pr.py)
     uv run pagamentos --uf RS        # Rio Grande do Sul: o arquivo de empenhos do TCE-RS, que só responde do Brasil (pagamentos_rs.py)
+    uv run pagamentos --uf RJ        # Rio de Janeiro: a API do TCE-RJ e, na capital, o Contas Rio (pagamentos_rj.py)
     uv run pagamentos --sem-baixar   # só copia pipeline/referencia/pagamentos*.json para o site (CI)
 
 Fonte: os dados abertos do TCE-PB, um ZIP por ano com todas as 223 prefeituras
@@ -58,6 +59,8 @@ import zipfile
 from collections import Counter, defaultdict
 
 from . import cidades as c
+from . import fonte_recurso as fr
+from .cpf import conferir_json
 from .fontes import CONTEXTO_TLS, USER_AGENT, ano_fechado
 
 URL = "https://download.tce.pb.gov.br/dados-abertos/dados-consolidados/despesas/despesas-{ano}.zip"
@@ -91,7 +94,9 @@ ORGAO_NOME = re.compile(
 # Unidades gestoras que são consórcios de municípios: o arquivo põe cada uma na cidade-sede.
 CONSORCIO_UG = re.compile(r"(?i)\s*cons[oó]rcio")
 # "12.345.678 FULANO DE TAL" ou "FULANO DE TAL 12345678901 - LOJA": o nome do MEI é o da pessoa, às vezes com o CPF.
-MEI = re.compile(r"^\d{2}\.?\d{3}\.?\d{3}\s|(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)")
+# O CPF aparece junto ou com ponto, traço, barra e espaços ("028.633.156 - 09", "999.999.999.99", "999 999 999 99").
+CPF_NO_NOME = re.compile(r"(?<!\d)\d{3}[.,\s]?\s?\d{3}[.,\s]?\s?\d{3}\s*[./-]?\s*\d{2}(?!\d)")
+MEI = re.compile(rf"^\d{{2}}\.?\d{{3}}\.?\d{{3}}\s|{CPF_NO_NOME.pattern}")
 
 
 def _sem_acento(s: str) -> str:
@@ -178,6 +183,9 @@ def juntar(m: dict, outro: dict) -> None:
         m[k] += outro[k]
     m["tipos"] = [a + b for a, b in zip(m["tipos"], outro["tipos"])]
     m["pessoas"] |= outro["pessoas"]
+    m["fontes"] = [a + b for a, b in zip(m["fontes"], outro["fontes"])]
+    for raiz, v in outro["de_emenda"].items():
+        m["de_emenda"][raiz] += v
     for raiz, (nomes, docs, pago, n) in outro["empresas"].items():
         e = m["empresas"][raiz]
         e[0].update(nomes)
@@ -188,9 +196,10 @@ def juntar(m: dict, outro: dict) -> None:
 
 def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
     novo = lambda: {"pago": 0.0, "empenhado": 0.0, "n": 0, "tipos": [0.0] * len(TIPOS), "intra": 0.0,
-                    "pessoas": set(), "empresas": defaultdict(lambda: [Counter(), Counter(), 0.0, 0])}
+                    "pessoas": set(), "empresas": defaultdict(lambda: [Counter(), Counter(), 0.0, 0]),
+                    "fontes": [0.0] * len(fr.FONTES), "de_emenda": defaultdict(float)}
     mun: dict[str, dict] = defaultdict(novo)
-    fora = {"linhas": 0, "sem_municipio": 0.0, "consorcios": 0.0, "nomes": Counter(), "orfas": None}
+    fora = {"linhas": 0, "sem_municipio": 0.0, "consorcios": 0.0, "nomes": Counter(), "orfas": None, "fontes": Counter()}
     com_prefeitura: set[str] = set()
     for i, l in enumerate(linhas(arq), 1):
         fora["linhas"] = i
@@ -219,6 +228,11 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
         m["pago"] += pago
         m["n"] += 1
         m["tipos"][t] += pago
+        # A fonte do recurso (três dígitos da STN) e o código de acompanhamento (co), que marca as emendas.
+        fonte = fr.classe(l["codigo_fonte_recurso"], l["co"], l["descricao_fonte_recurso"])
+        m["fontes"][fonte] += pago
+        co = l["co"] if l["co"] in fr.CO_UNIAO | fr.CO_ESTADO else ""
+        fora["fontes"][(l["codigo_fonte_recurso"], co, fr.FONTES[fonte])] += pago
         doc = re.sub(r"\D", "", l["cpf_cnpj"] or "").zfill(14)
         if t == PESSOA:
             # Só para contar quantas pessoas: o número é jogado fora no fim e nunca é gravado.
@@ -229,6 +243,8 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
             e[1][doc] += pago
             e[2] += pago
             e[3] += 1
+            if fonte in fr.EMENDAS:
+                m["de_emenda"][doc[:8]] += pago
         if i % 500_000 == 0:
             print(f"  {i:,} linhas".replace(",", "."), flush=True)
 
@@ -253,16 +269,23 @@ def resumir(arq, ibge_por_nome: dict[str, str]) -> tuple[dict, dict]:
             "tipos": [round(v) for v in m["tipos"]], "intra": round(m["intra"]),
             "pessoas": len(m["pessoas"]), "empresas": len(m["empresas"]),
             "credores": [[e[0].most_common(1)[0][0], e[1].most_common(1)[0][0], round(e[2]), e[3]] for e in empresas[:MAIORES]],
+            # De onde veio o dinheiro (fonte_recurso.FONTES) e os fornecedores que mais receberam de emenda, como em SP.
+            "fontes": [round(v) for v in m["fontes"]],
+            "deEmenda": [[m["empresas"][raiz][0].most_common(1)[0][0], m["empresas"][raiz][1].most_common(1)[0][0], round(v)]
+                         for raiz, v in sorted(m["de_emenda"].items(), key=lambda kv: -kv[1])[:MAIORES]],
         }
     return saida, fora
 
 
 def copiar_referencia() -> None:
-    """Um arquivo por estado: pagamentos.json (PB) e pagamentos-{uf}.json (os outros)."""
+    """Um arquivo por estado: pagamentos.json (PB) e pagamentos-{uf}.json (os outros). Os rótulos da fonte do recurso
+    só vão para os estados de fr.NO_SITE."""
     for ref in sorted(REFERENCIA.parent.glob("pagamentos*.json")):
         destino = SAIDA.with_name(ref.name)
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(ref.read_text(encoding="utf-8"), encoding="utf-8")
+        doc = fr.no_site(json.loads(ref.read_text(encoding="utf-8")))
+        conferir_json(doc, ref.name)
+        destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"saída: {destino.relative_to(c.RAIZ)} (cópia de {ref.relative_to(c.RAIZ)})")
 
 
@@ -271,7 +294,7 @@ def main() -> None:
     p.add_argument("--ano", type=int, default=ano_fechado(3), help="padrão: o último ano fechado (o anterior, a partir de março)")
     p.add_argument("--refazer", action="store_true", help="baixar o ZIP de novo, mesmo se já existir (PE: ler de novo as cidades já lidas)")
     p.add_argument("--sem-baixar", action="store_true", help="só copiar a referência versionada para o site (publicação automática)")
-    p.add_argument("--uf", default="PB", choices=["PB", "AC", "SC", "PE", "AM", "TO", "SP", "CE", "ES", "MG", "PR", "RS"],
+    p.add_argument("--uf", default="PB", choices=["PB", "AC", "SC", "PE", "AM", "TO", "SP", "CE", "ES", "MG", "PR", "RS", "RJ"],
                    help="AC e SC vêm dos painéis dos tribunais, PE da API do TCE-PE (os três só respondem do Brasil); AM, TO, SP, CE, ES, MG, PR e RS, ver pagamentos_am.py, pagamentos_to.py, pagamentos_sp.py, pagamentos_ce.py, pagamentos_es.py, pagamentos_mg.py, pagamentos_pr.py e pagamentos_rs.py")
     p.add_argument("--municipio", action="append", help="AC, SC, PE, AM, TO, CE, ES, MG, PR e RS: só esta cidade (pode repetir); junta-se às que já estão no arquivo")
     p.add_argument("--pausa", type=float, default=1.0, help="AC, SC, PE, AM, TO, CE e ES: segundos entre uma consulta e outra")
@@ -291,7 +314,7 @@ def main() -> None:
         from . import pagamentos_sp
         pagamentos_sp.rodar(args.ano, args.refazer)
         return
-    if args.uf in ("CE", "ES", "MG", "PR", "RS"):   # pagamentos_ce.py, pagamentos_es.py, pagamentos_mg.py, pagamentos_pr.py e pagamentos_rs.py
+    if args.uf in ("CE", "ES", "MG", "PR", "RS", "RJ"):   # pagamentos_ce.py, pagamentos_es.py, pagamentos_mg.py, pagamentos_pr.py, pagamentos_rs.py e pagamentos_rj.py
         import importlib
         importlib.import_module(f".pagamentos_{args.uf.lower()}", __package__).rodar(args.ano, args.municipio, args.pausa, args.refazer)
         return
@@ -303,7 +326,8 @@ def main() -> None:
     arq = baixar(args.ano, args.refazer)
     ibge_por_nome = {_chave(e["ente"]): str(e["cod_ibge"]) for e in c.baixar_entes() if e["esfera"] == "M" and e["uf"] == "PB"}
     mun, fora = resumir(arq, ibge_por_nome)
-    doc = {"fonte": FONTE, "ano": args.ano, "uf": "PB", "tipos": TIPOS, "mun": mun}
+    doc = {"fonte": FONTE, "ano": args.ano, "uf": "PB", "tipos": TIPOS, **fr.rotulos("PB", mun), "mun": mun}
+    conferir_json(doc, REFERENCIA.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for destino in (SAIDA, REFERENCIA):
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -320,6 +344,7 @@ def main() -> None:
         print(f"  linhas sem município nem unidade, atribuídas a {fora['orfas'][0]} (a única cidade sem a prefeitura no arquivo): R$ {fora['orfas'][1] / 1e6:.0f} mi")
     if fora["sem_municipio"] or fora["nomes"]:
         print(f"  sem município reconhecido: R$ {fora['sem_municipio'] / 1e6:.0f} mi em {sum(fora['nomes'].values())} linhas {dict(fora['nomes'].most_common(5))}")
+    fr.imprimir(fora["fontes"])
     print(f"saída: {SAIDA.relative_to(c.RAIZ)} ({len(texto) / 1e3:.0f} KB) e {REFERENCIA.relative_to(c.RAIZ)}")
 
 

@@ -1,0 +1,55 @@
+uf,orgao,tema,robo,formato,partes,teto,portal,barreira,marca,nota
+AC,governo,folha-servidores,,,,,,,,tabela da página por POST com o token do formulário; sem robô
+AL,governo,folha-servidores,supersalarios-estados,api,1,1,https://transparencia.al.gov.br/pessoal/,,,API que a página chama: lista do mês e histórico de cada servidor
+AM,governo,folha-servidores,,,,,,,,sem folha consolidada: cada um dos 99 órgãos publica a sua; sem robô
+AP,governo,folha-servidores,,,,,,captcha,,as três consultas de folha têm reCAPTCHA v2
+BA,governo,folha-servidores,,,,,,,,só painel Power BI; sem robô
+CE,governo,folha-servidores,supersalarios-estados,aberto,0,1,https://cearatransparente.ce.gov.br/portal-da-transparencia/servidores,anti-robo,,CSV mensal; as partes do salário só no detalhe de cada servidor, que tem desafio anti-robô
+DF,governo,folha-servidores,supersalarios-estados,aberto,1,1,https://www.transparencia.df.gov.br/,,,zip anual com a folha de cada mês e as rubricas
+ES,governo,folha-servidores,supersalarios-estados,aberto,1,1,https://dados.es.gov.br/dataset/portal-da-transparencia-pessoal,,,CKAN: CSV mensal rubrica a rubrica
+GO,governo,folha-servidores,supersalarios-estados,aberto,0.5,1,https://dadosabertos.go.gov.br/dataset/folha-de-pagamento,,,CKAN: CSV mensal; sem coluna de indenizações
+MA,governo,folha-servidores,supersalarios-estados,aberto,0.5,0,https://dados.ma.gov.br/,,,DKAN: CSV mensal com total; 13º e férias à parte
+MG,governo,folha-servidores,,,,,,anti-robo,,CKAN com CSV mensal; o servidor recusa download por programa (403)
+MS,governo,folha-servidores,supersalarios-estados,aberto,0.5,0,https://www.dados.ms.gov.br/dataset/folha-de-pagamento,,,CKAN: CSV mensal com base e outras verbas
+MT,governo,folha-servidores,,,,,,captcha,,consulta com reCAPTCHA v3; nenhum dado aberto de folha
+PA,governo,folha-servidores,,,,,,captcha,,a exportação pede captcha; sem robô
+PB,governo,folha-servidores,supersalarios-estados,aberto,0.5,1,https://api.dados.pb.gov.br/swagger/,,,API documentada; parte fixa e variável
+PE,governo,folha-servidores,supersalarios-estados,aberto,0.5,1,https://dados.pe.gov.br/dataset/remuneracao-de-servidores,,,CKAN: CSV mensal só com os ativos
+PI,governo,folha-servidores,supersalarios-estados,aberto,1,0,https://api.transparencia.pi.gov.br/docs/,,,API documentada (OpenAPI): básica; variável e eventual
+PR,governo,folha-servidores,supersalarios-estados,aberto,0.5,1,https://www.transparencia.pr.gov.br/pte/assunto/8/129,,,zip mensal; "outros" sem detalhe
+RJ,governo,folha-servidores,,,,,,,,consulta nominal; o portal não abriu nos testes
+RN,governo,folha-servidores,supersalarios-estados,api,0.5,1,https://remuneracao.rn.gov.br/,,,API que a página chama: lista dos órgãos e um CSV por órgão
+RO,governo,folha-servidores,supersalarios-estados,aberto,0,0,https://transparencia.ro.gov.br/pessoal/index,,,CSV mensal pelo formulário; as partes só no detalhe
+RR,governo,folha-servidores,,,,,,,,API que a página chama; sem robô
+RS,governo,folha-servidores,,,,,,,,painel Power BI; sem robô
+SC,governo,folha-servidores,supersalarios-estados,api,1,0,https://www.transparencia.sc.gov.br/remuneracao-servidores,,,API que a página chama: lista pelo bruto e contracheque de cada um
+SE,governo,folha-servidores,,,,,,,,API da página por órgão; sem robô
+SP,governo,folha-servidores,,,,,,,,CSV corrente e histórico em RAR; parado desde maio de 2026; sem robô
+TO,governo,folha-servidores,,,,,,,,tela que exige dois filtros; exportar só pelo navegador; sem robô
+AC,assembleia,verba,,,,,,,nao-achamos,não publica a verba (só o regulamento)
+AL,assembleia,verba,,,,,,,,PDF escaneado só com o total; sem robô
+AM,assembleia,verba,,,,,,,,página por deputado e mês; sem robô
+AP,assembleia,verba,,,,,,,,página por deputado e mês; sem robô
+BA,assembleia,verba,,,,,,,,planilha do ano e página de detalhe; sem robô
+CE,assembleia,verba,assembleias,aberto,,,https://www.al.ce.gov.br/despesas/verba-desempenho-parlamentar,,,CSV por mês com todos os deputados
+DF,assembleia,verba,,,,,,,,CKAN da CLDF com planilhas sujas; sem robô
+ES,assembleia,verba,,,,,,,,só o total por categoria; sem robô
+GO,assembleia,verba,assembleias,api,,,https://transparencia.al.go.leg.br/,,,API que a página chama
+MA,assembleia,verba,,,,,,,,só o total por categoria; sem robô
+MG,assembleia,verba,assembleias,aberto,,,https://dadosabertos.almg.gov.br/,,,API v2 documentada; deputado a deputado e mês a mês
+MS,assembleia,verba,assembleias,aberto,,,https://transparencia2.al.ms.gov.br/,,,CSV por ano
+MT,assembleia,verba,,,,,,,nao-achamos,não publica a despesa da verba
+PA,assembleia,verba,,,,,,,,paga a verba como valor fixo, sem nota fiscal; sem robô
+PB,assembleia,verba,,,,,,,,planilha por deputado e mês com o CNPJ escondido; sem robô
+PE,assembleia,verba,assembleias,api,,,https://www.alepe.pe.gov.br/transparencia/,,,API que a página chama, deputado a deputado
+PI,assembleia,verba,,,,,,,,grade com sessão; as notas dão 403; sem robô
+PR,assembleia,verba,,,,,,captcha,,consulta com captcha de 2020 em diante
+RJ,assembleia,verba,,,,,,robots,,o robots.txt proíbe a leitura por programas
+RN,assembleia,verba,,,,,,token,,a API pede uma chave de acesso
+RO,assembleia,verba,,,,,,,,página por deputado e mês; sem robô
+RR,assembleia,verba,,,,,,,,arquivo por deputado e mês, só desde set/2025; sem robô
+RS,assembleia,verba,,,,,,,,só o total por categoria; sem robô
+SC,assembleia,verba,,,,,,,,CSV por ano sem o CNPJ de quem recebeu; sem robô
+SE,assembleia,verba,,,,,,,,PDF mensal só com o total; sem robô
+SP,assembleia,verba,assembleias,aberto,,,https://www.al.sp.gov.br/dados-abertos/,,,JSON com tudo, um download
+TO,assembleia,verba,,,,,,,,PDF com texto; sem robô

@@ -45,6 +45,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import cidades as c
+from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
 from . import pagamentos_saida
@@ -58,6 +59,8 @@ URL_ORGAOS = "https://dados.tce.rs.gov.br/dados/auxiliar/orgaos_auditados_rs.csv
 PASTA = c.RAIZ / "data" / "raw" / "tce-rs"
 # Órgãos municipais que não são de uma cidade só.
 FORA = {"CONSÓRCIO ADMINISTRATIVO", "ASSOCIAÇÃO"}
+# O pago lido, por fonte como veio do arquivo: impresso no fim da carga, para conferir.
+FONTES_VISTAS: Counter = Counter()
 
 
 def baixar(url: str, arq: Path, refazer: bool = False) -> Path:
@@ -99,6 +102,10 @@ def orgaos_do_arquivo(linhas, ano: int):
     a = str(ano)
     i_org, i_nome_org, i_tipo, i_ano, i_dt, i_nr = (col[k] for k in ("cd_orgao", "nome_orgao", "tipo_operacao", "ano_empenho", "dt_operacao", "nr_empenho"))
     i_el, i_tp, i_doc, i_nome, i_ve, i_vp = (col[k] for k in ("cd_elemento", "tp_pessoa", "cnpj_cpf", "nm_credor", "vl_empenho", "vl_pagamento"))
+    # A fonte da STN (cd_fonte_recurso, "1600") e o código de acompanhamento (cd_acomp_exec_orc, "3110" na emenda
+    # individual da União) só vêm na linha do empenho (E); as de pagamento (P) ficam vazias. Uns poucos empenhos trazem
+    # só o recurso da tabela antiga do tribunal (cd_recurso, nm_recurso).
+    i_fonte, i_co, i_rec = col["cd_fonte_recurso"], col["cd_acomp_exec_orc"], col["nm_recurso"]
     atual, nome_org, emp, restos, vistos = None, "", {}, 0.0, set()
     for l in linhas:
         if l[i_org] != atual:
@@ -115,9 +122,11 @@ def orgaos_do_arquivo(linhas, ano: int):
             continue
         e = emp.get(l[i_nr])
         if e is None:
-            e = emp[l[i_nr]] = [l[i_el], l[i_tp], l[i_doc], l[i_nome], 0.0, 0.0]
+            e = emp[l[i_nr]] = [l[i_el], l[i_tp], l[i_doc], l[i_nome], 0.0, 0.0, "", "", ""]
         if tipo == "E":
             e[4] += num(l[i_ve])
+            if not e[6] and (l[i_fonte] or l[i_rec]):
+                e[6], e[7], e[8] = l[i_fonte], l[i_co], l[i_rec]
         elif tipo == "P" and l[i_dt][:4] == a:
             e[5] += num(l[i_vp])
     if atual is not None:
@@ -125,7 +134,10 @@ def orgaos_do_arquivo(linhas, ano: int):
 
 
 def linha(chave: str, unidade: str, e: list) -> pq.Linha:
-    elemento, tp_pessoa, doc, nome_bruto, empenhado, pago = e
+    elemento, tp_pessoa, doc, nome_bruto, empenhado, pago, fonte, co, recurso = e
+    classe = fr.classe(fonte, co, recurso)
+    if pago:
+        FONTES_VISTAS[(fr.codigo_stn(fonte) or recurso[:40], co if co in fr.CO_UNIAO | fr.CO_ESTADO else "", fr.FONTES[classe])] += pago
     partes = (elemento or "").split(".")
     grupo, modalidade, elemento = (partes[1], partes[2], partes[3]) if len(partes) >= 4 else ("", "", "")
     nome = limpar_nome(nome_bruto)
@@ -143,7 +155,7 @@ def linha(chave: str, unidade: str, e: list) -> pq.Linha:
     if pagamentos_saida.FOLHA_NOME.search(pb._sem_acento(nome)):
         grupo = "1"
     return pq.Linha(chave=chave, unidade=unidade, doc=doc, nome=nome, pessoa_fisica=pessoa_fisica, grupo=grupo,
-                    modalidade=modalidade, elemento=elemento, empenhado=empenhado, pago=pago)
+                    modalidade=modalidade, elemento=elemento, empenhado=empenhado, pago=pago, fontes={classe: pago})
 
 
 def rodar(ano: int, so: list[str] | None, pausa: float = 0.0, refazer: bool = False) -> None:
@@ -177,4 +189,5 @@ def rodar(ano: int, so: list[str] | None, pausa: float = 0.0, refazer: bool = Fa
         raise SystemExit("nenhuma cidade lida")
     for motivo, v in fora.most_common():
         print(f"  fora do total ({motivo}): R$ {pq.br(v / 1e6, 1)} mi")
+    fr.imprimir(FONTES_VISTAS)
     pagamentos_saida.gravar("RS", FONTE, ano, resultado, so)

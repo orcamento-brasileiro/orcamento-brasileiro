@@ -10,6 +10,7 @@ import unittest
 from collections import Counter
 from unittest import mock
 
+from orcamento_pipeline import fonte_recurso as fr
 from orcamento_pipeline import pagamentos as pb
 from orcamento_pipeline import pagamentos_am as am
 from orcamento_pipeline import pagamentos_qlik as pq
@@ -69,7 +70,8 @@ def celulas(*valores: str) -> str:
 
 
 EMPENHO_CAB = ["Unidade Gestora", "Exercício", "Rubrica", "IdCredor", "Nome Credor", "Número Empenho", "Data", "Valor", "Sinal"]
-PAGAMENTO_CAB = ["Uni. Gestora", "Exercício", "Rúbrica", "Número Empenho", "Número Pagamento", "Data", "Sinal", "Valor"]
+PAGAMENTO_CAB = ["Uni. Gestora", "Exercício", "Rúbrica", "Número Empenho", "Número Pagamento", "Data", "Sinal", "Valor", "Rec. Vinculado"]
+LIVRE, EMENDA = "15000000000000 - Impostos nao vinculados", "17003110000000 - Emenda Parl. Individual Convenio - Uniao"
 UG = "37425451000180 - PREFEITURA MUNICIPAL DE ABREULÂNDIA"
 CAMARA = "00495571000144 - CÂMARA MUNICIPAL DE ABREULÂNDIA"
 
@@ -89,11 +91,11 @@ class TestTocantins(unittest.TestCase):
             (CAMARA, "2025", "3391130100000000", EMPRESA, "FUNDO DE PREVIDENCIA", "2025000000001", "03/01/2025", "70,00", "+"),
         ])
         pagamentos = tabela(PAGAMENTO_CAB, [
-            (UG, "2025", "3390300101000000", "2025000000001", "1", "10/01/2025", "+", "600,00"),
-            (UG, "2025", "3390300101000000", "2025000000001", "2", "10/02/2025", "+", "300,00"),
-            (UG, "2025", "3390300101000000", "2025000000001", "3", "11/02/2025", "-", "100,00"),
-            (UG, "2025", "3390360100000000", "2025000000002", "4", "10/01/2025", "+", "500,00"),
-            (CAMARA, "2025", "3391130100000000", "2025000000001", "5", "10/01/2025", "+", "70,00"),   # mesmo número, outra unidade
+            (UG, "2025", "3390300101000000", "2025000000001", "1", "10/01/2025", "+", "600,00", EMENDA),
+            (UG, "2025", "3390300101000000", "2025000000001", "2", "10/02/2025", "+", "300,00", LIVRE),
+            (UG, "2025", "3390300101000000", "2025000000001", "3", "11/02/2025", "-", "100,00", LIVRE),
+            (UG, "2025", "3390360100000000", "2025000000002", "4", "10/01/2025", "+", "500,00", LIVRE),
+            (CAMARA, "2025", "3391130100000000", "2025000000001", "5", "10/01/2025", "+", "70,00", LIVRE),   # mesmo número, outra unidade
         ])
         return lambda url, **_: empenhos if "empenho.php" in url else pagamentos
 
@@ -106,6 +108,9 @@ class TestTocantins(unittest.TestCase):
         self.assertEqual(resumo["credores"][0][:3], ["SOUZA E MAGALHAES COMERCIO DE COMBUSTIVEIS LTDA", EMPRESA, 800])
         self.assertNotIn(CPF, json.dumps(resumo))
         self.assertEqual(fora["n_sem_empenho"], 0)
+        self.assertEqual(resumo["fontes"][fr.EMENDA_UNIAO], 600)
+        self.assertEqual(resumo["fontes"][fr.PROPRIO], 700)
+        self.assertEqual(resumo["deEmenda"][0][1:], [EMPRESA, 600])
 
     def test_cabecalho_mudou(self):
         ruim = tabela(["Unidade", "Valor"], [("x", "1,00")])

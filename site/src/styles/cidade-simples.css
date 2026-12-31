@@ -1,0 +1,113 @@
+/* A página principal da cidade (components/cidade/PaginaCidadeSimples.astro). As partes redesenhadas pelo navegador
+ * (lib/ficha-simples.ts) entram por innerHTML: por isso os estilos são globais, com o prefixo cs-. */
+.cs { padding-bottom: 64px; }
+.cs-caminho { display: flex; flex-wrap: wrap; gap: 4px 10px; padding-top: 24px; font-size: 15px; color: var(--texto-3); }
+.cs-cabeca { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 24px; padding-top: 24px; }
+.cs-cabeca h1 { font-size: 64px; line-height: 1; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.cs-cabeca p { grid-column: 1; margin: 0; font-size: 18px; color: var(--texto-2); }
+.cs-acoes { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; gap: 10px; }
+.cs-botao {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--tinta);
+  font-size: 15px; font-weight: 600; color: var(--tinta); text-decoration: none;
+}
+.cs-botao:hover { background: var(--papel-escuro); color: var(--tinta); }
+
+.cs-parte { display: flex; flex-direction: column; gap: 24px; padding-top: 28px; }
+#parte-prefeitura { margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--tinta); }
+.cs-parte > .video-cidade { margin-top: 0; }
+.cs-titulo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 24px; }
+.cs-titulo h2 { font-size: 44px; line-height: 1.1; }
+.cs-titulo p { grid-column: 1; margin: 0; max-width: 46em; font-size: 18px; line-height: 1.5; color: var(--texto-2); }
+.cs-ano { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.cs-ano select { min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--tinta); border-radius: 0; background: #fffdf8; color: var(--tinta); font: inherit; }
+.cs-aviso { margin: 0; padding: 12px 16px; background: var(--marca-texto-fundo); font-size: 16px; }
+
+.cs-cartao { min-width: 0; padding: 30px; border: 1px solid var(--regra-leve); background: #fffdf8; }
+.cs-cartao h3 { font-size: 28px; line-height: 1.2; }
+.cs-resposta { margin: 14px 0 0; max-width: 46em; font-size: 18px; line-height: 1.55; }
+.cs-nota { margin: 16px 0 0; max-width: 54em; font-size: 14.5px; line-height: 1.5; color: var(--texto-3); }
+.cs-ver { display: inline-block; margin-top: 12px; padding: 10px 0; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.cs-dois { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.cs-dois:empty { display: none; }
+.cs-dois > :only-child { grid-column: 1 / -1; }
+
+.cs-caixas { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+.cs-cartao .cs-caixas { margin-top: 20px; }
+.cs-caixa { min-width: 0; padding: 14px 18px 12px; border-top: 4px solid var(--c); }
+.cs-caixa > * { display: block; }
+.cs-caixa span { font-size: 15px; color: var(--texto-2); }
+.cs-caixa strong { font-family: var(--serifa); font-size: 36px; line-height: 1.25; letter-spacing: -0.02em; }
+.cs-caixa.bom strong { color: var(--verde); }
+.cs-caixa small { font-size: 14px; color: var(--texto-2); }
+
+.cs-tabela { width: 100%; margin-top: 16px; border-collapse: collapse; }
+.cs-tabela thead th { padding: 6px 0 8px; border-bottom: 1px solid var(--tinta); font-size: 14px; font-weight: 600; color: var(--texto-3); text-align: right; }
+.cs-tabela thead th:first-child { text-align: left; }
+.cs-tabela tbody th, .cs-tabela td { padding: 12px 0; border-bottom: 1px solid var(--regra-leve); }
+.cs-tabela tbody tr:last-child > * { border-bottom: 0; }
+.cs-tabela tbody th { font-weight: 400; text-align: left; }
+.cs-tabela th > span { display: block; }
+.cs-tabela th b, .cs-lista b { display: block; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.cs-tabela th small, .cs-lista small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--texto-3); }
+.cs-tabela td { width: 15%; padding-left: 16px; font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
+.cs-tabela td.par { color: var(--texto-2); }
+.cs-tabela td.grande { font-family: var(--serifa); font-size: 26px; font-weight: 700; line-height: 1.2; }
+.cs-lado { display: inline-block; padding: 3px 10px; font-size: 14px; font-weight: 600; }
+.cs-lado.m { background: #d8eedf; color: #0a4a29; }
+.cs-lado.i { background: #e9e4d8; color: #3d3a33; }
+.cs-lado.p { background: #fbdcc4; color: #7a3300; }
+.cs-area { display: flex; gap: 14px; }
+.cs-area i, .cs-lista li > i { flex: 0 0 16px; height: 16px; margin-top: 4px; }
+
+.cs-barra { display: flex; gap: 2px; height: 48px; margin-top: 18px; }
+.cs-barra span { flex-basis: 0; min-width: 2px; }
+
+.cs-lista { margin: 16px 0 0; padding: 0; list-style: none; }
+.cs-lista li { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid var(--regra-leve); }
+.cs-lista li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cs-lista li > strong { flex-shrink: 0; font-family: var(--serifa); font-size: 22px; line-height: 1.25; text-align: right; }
+.cs-lista li > strong.palavra { font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+
+.cs-vai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 20px; }
+.cs-vai.um { grid-template-columns: 1fr; }
+.cs-vai > div { padding: 14px 18px; border-left: 4px solid var(--verde); background: #eef6ef; }
+.cs-vai > .p { border-left-color: #b45309; background: #fdf0e4; }
+.cs-vai h4 { margin: 0; font-size: 17px; }
+.cs-vai ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.cs-vai li { padding: 4px 0; font-size: 16px; line-height: 1.5; }
+
+.cs-pe { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--regra); font-size: 14.5px; color: var(--texto-3); }
+.cs-pe p { max-width: 62em; margin: 0 0 12px; }
+
+@media (max-width: 900px) {
+  .cs-cabeca, .cs-titulo, .cs-dois, .cs-vai { grid-template-columns: minmax(0, 1fr); }
+  .cs-acoes, .cs-ano { grid-column: 1; grid-row: auto; }
+  .cs-acoes { margin-top: 10px; }
+  .cs-cabeca h1 { font-size: 44px; }
+  .cs-titulo h2 { font-size: 32px; }
+  .cs-parte { gap: 18px; }
+  .cs-dois { gap: 18px; }
+  .cs-vai { gap: 12px; }
+  .cs-cartao { padding: 22px 18px; }
+  .cs-cartao h3 { font-size: 24px; }
+  .cs-resposta { font-size: 17px; }
+}
+
+/* No celular, cada linha da tabela vira duas: o assunto com o número, e embaixo as parecidas com a comparação. */
+@media (max-width: 640px) {
+  .cs-caixas { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .cs-caixa { padding: 10px 0 8px; }
+  .cs-caixa strong { font-size: 32px; }
+  .cs-tabela, .cs-tabela tbody { display: block; }
+  .cs-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cs-tabela tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--regra-leve); }
+  .cs-tabela tbody th, .cs-tabela td { width: auto; padding: 0; border: 0; }
+  .cs-tabela td.grande { font-size: 24px; }
+  .cs-tabela td.par { font-size: 15px; text-align: left; }
+  .cs-tabela td.par:not(:empty)::before { content: "Cidades parecidas: "; }
+  .cs-areas td.pm { grid-column: 1 / -1; padding-left: 30px; font-size: 15px; text-align: left; }
+  .cs-areas td.pm::after { content: " por morador"; }
+  .cs-areas td.par { grid-column: 1 / -1; padding-left: 30px; }
+  .cs-areas td.par:empty { display: none; }
+  .cs-barra { height: 36px; }
+}

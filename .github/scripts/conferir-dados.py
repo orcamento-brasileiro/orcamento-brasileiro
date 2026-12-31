@@ -29,7 +29,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 DADOS = Path(os.environ.get("CONFERIR_DADOS", RAIZ / "site" / "public" / "data"))   # outra pasta só para testar
 MANIFESTO = DADOS / "manifesto.json"
-NO_AR = os.environ.get("CONFERIR_NO_AR", "https://orcamentobrasileiro.com.br/data/manifesto.json")
+NO_AR = os.environ.get("CONFERIR_NO_AR", "https://orcamento.com.br/data/manifesto.json")
 PODEM_SAIR = RAIZ / ".github" / "dados-podem-sair.txt"
 MINIMO = 0.5   # menos que isso do tamanho anterior conta como "encolheu demais"
 

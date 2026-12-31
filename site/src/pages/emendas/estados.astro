@@ -1,0 +1,126 @@
+---
+/**
+ * As emendas dos deputados estaduais e distritais (/emendas/estados), as 27 unidades da federação em ordem alfabética:
+ * quanto foi no último ano fechado, por morador, a quantas cidades chegou e o que cada governo publica. As outras páginas
+ * de /emendas são só das emendas federais. Dados: lib/emendas-estaduais.ts (pipeline/…/emendas_estaduais.py).
+ *
+ * Sem pódio de propósito: os valores não se comparam de um estado para o outro sem cuidado (um publica o pago, outro só
+ * o indicado; a cota de cada deputado está na constituição de cada estado). A ordem é a do alfabeto.
+ */
+import Base from "../../layouts/Base.astro";
+import EmendasAbas from "../../components/emendas/EmendasAbas.astro";
+import Termo from "../../components/Termo.astro";
+import { moedaCurta, moedaExtenso } from "../../lib/formato";
+import { caminhoEstado, deUf, NOMES_UF, porPessoa } from "../../lib/cidades";
+import { docEmendasEstaduais, emendasDoEstado, estadosSemEmendas } from "../../lib/emendas-estaduais";
+
+const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const ordem = Object.keys(NOMES_UF).sort((a, b) => NOMES_UF[a].localeCompare(NOMES_UF[b], "pt-BR"));
+const linhas = ordem.map((uf) => ({ uf, nome: NOMES_UF[uf], href: caminhoEstado(uf), e: emendasDoEstado(uf) }));
+const com = linhas.filter((l) => l.e).map((l) => l.e!);
+const falta = estadosSemEmendas().map(deUf);
+const juntar = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs[0] ?? "");
+const pagos = com.filter((e) => e.pago), indicados = com.filter((e) => !e.pago);
+const somaPago = pagos.reduce((s, e) => s + e.item.v, 0), somaIndicado = indicados.reduce((s, e) => s + e.item.v, 0);
+const anos = [...new Set(com.map((e) => e.ano))].sort();
+const anoComum = anos.map((a) => [a, com.filter((e) => e.ano === a).length] as const).sort((a, b) => b[1] - a[1])[0]?.[0];
+const outrosAnos = com.filter((e) => e.ano !== anoComum);
+const semCidade = (e: (typeof com)[number]) => e.item.semCidade / e.item.v;
+const quaseTudoComCidade = com.filter((e) => e.uf !== "DF" && semCidade(e) < 0.25).length;
+const descricao = com.length
+  ? `Quanto os deputados estaduais e distritais mandam em emendas, em ${com.length} das 27 unidades da federação: por morador, para quais cidades e o que cada governo publica.`
+  : "As emendas dos deputados estaduais e distritais.";
+---
+
+<Base title="Emendas dos deputados estaduais · Orçamento Brasileiro" description={descricao}>
+  <div class="wrap">
+    <EmendasAbas ativa="estados" />
+    <header class="topo">
+      <h1>As emendas dos deputados estaduais</h1>
+      <p class="lead">
+        Não é só em Brasília que existe emenda. Nos estados, cada deputado estadual também escolhe para onde vai uma parte do
+        orçamento: uma cidade, um hospital, uma associação, uma obra. É a <Termo id="emenda-estadual">emenda estadual</Termo>.
+      </p>
+      {com.length > 0 && (
+        <p class="lead">
+          {pagos.length > 0 && <>Em {pagos.length} {pagos.length === 1 ? "lugar" : "lugares"}, dá para saber quanto foi pago: <strong>{moedaExtenso(somaPago)}</strong>, somando o ano de {anoComum}{pagos.some((e) => e.ano !== anoComum) && " (ou o mais próximo que cada um publica)"}.</>}
+          {indicados.length > 0 && <> Em outros {indicados.length}, os dados só mostram o que foi indicado: <strong>{moedaExtenso(somaIndicado)}</strong>.</>}
+        </p>
+      )}
+    </header>
+
+    <section class="como">
+      <h2>Como juntamos</h2>
+      <p>
+        O governo federal publica todas as emendas dele num arquivo só. Os estados, não: cada um tem o seu site, com o seu
+        formato. Fomos de um em um, dos 26 estados e do Distrito Federal, procurando uma lista aberta com o nome do deputado, o
+        valor e o destino. Alguns têm uma planilha pronta; outros, um painel ou um relatório em PDF, que lemos linha por linha.
+      </p>
+      <p>
+        Quando a cidade não tem uma coluna própria, procuramos o nome dela no texto da emenda, e só contamos quando não há dúvida
+        de qual é. Em {quaseTudoComCidade} estados, dá para dizer a cidade de mais de três quartos do dinheiro.
+        {falta.length > 0 ? <> Ainda não achamos um arquivo aberto {juntar(falta)}.</> : <> Hoje a conta tem os 27.</>}
+      </p>
+    </section>
+
+    <section>
+      <h2>Estado por estado</h2>
+      <p class="nota">
+        Em ordem alfabética. Os valores são de {anoComum}{outrosAnos.length > 0 && <>, menos onde está escrito outro ano</>}. Cuidado ao
+        comparar: um governo publica o que pagou, outro só o que foi indicado, e a parte do orçamento que cabe aos deputados está na lei de cada estado.
+      </p>
+      <ul class="ufs">
+        {linhas.map(({ uf, nome, href, e }) => (
+          <li class:list={{ sem: !e }}>
+            <h3><a href={`${href}#emendas-estaduais`}>{nome}</a></h3>
+            {e ? (
+              <>
+                <p class="valor"><strong>{moedaCurta(e.item.v)}</strong> <span>{e.pago ? "pagos" : "indicados"}{e.ano !== anoComum && ` em ${e.ano}`}{e.andamento && ", até agora"}</span></p>
+                <dl>
+                  <div><dt>Por morador</dt><dd>{porPessoa(e.porHab)}</dd></div>
+                  {uf !== "DF" && <div><dt>Cidades que receberam</dt><dd>{nf0.format(e.nCidades)}</dd></div>}
+                  {uf !== "DF" && <div><dt>Dinheiro com a cidade informada</dt><dd>{nf0.format(Math.round((1 - semCidade(e)) * 100))}%</dd></div>}
+                  {!!e.item.pix && <div><dt>Emendas Pix</dt><dd>{moedaCurta(e.item.pix)}</dd></div>}
+                </dl>
+                <p class="fonte">{e.estado.anos.length > 1 ? `De ${e.estado.anos[0]} a ${e.estado.anos.at(-1)}.` : `Só de ${e.estado.anos[0]}.`} <a href={e.estado.url} rel="noopener">{e.estado.fonte}</a></p>
+              </>
+            ) : <p class="valor"><span>Ainda não achamos um arquivo aberto com o deputado e o valor.</span></p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="como">
+      <h2>O que estes números não dizem</h2>
+      <ul>
+        <li>A emenda é uma indicação. O dinheiro só sai quando o governo do estado paga, e isso pode acontecer no ano seguinte.</li>
+        <li>Quando a cidade não aparece, o dinheiro pode ter ido para um órgão do estado, para várias cidades juntas ou para uma entidade cujo endereço o estado não publica.</li>
+        <li>Emendas de blocos, bancadas e comissões entram no total do estado, mas não no nome de um deputado só.</li>
+        <li>Nomes de quem recebeu não são guardados, só os totais.</li>
+      </ul>
+      {docEmendasEstaduais && <p class="nota">Dados lidos em {new Date(docEmendasEstaduais.gerado).toLocaleDateString("pt-BR")}. Encontrou um erro ou conhece uma fonte que não usamos? <a href="mailto:contato@orcamentobrasileiro.com.br">Escreva para a gente.</a></p>}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .topo { padding-top: 28px; }
+  h1 { margin: 0 0 12px; font-family: var(--serifa); font-size: clamp(28px, 4.5vw, 42px); line-height: 1.1; }
+  h2 { margin: 36px 0 8px; font-family: var(--serifa); font-size: 25px; }
+  .lead { margin: 0 0 12px; max-width: 720px; font-size: 18px; line-height: 1.55; }
+  .como p, .como li { max-width: 720px; font-size: 16px; line-height: 1.6; }
+  .como ul { padding-left: 20px; }
+  .nota { max-width: 720px; font-size: 14.5px; line-height: 1.55; color: var(--texto-2); }
+  .ufs { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+  .ufs > li { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: var(--papel-claro, #fff); border: 1px solid var(--regra-leve); min-width: 0; }
+  .ufs > li.sem { background: none; border-style: dashed; }
+  h3 { margin: 0; font-family: var(--serifa); font-size: 19px; }
+  .valor { margin: 0; }
+  .valor strong { font-family: var(--serifa); font-size: 24px; }
+  .valor span { font-size: 14px; color: var(--texto-2); }
+  dl { margin: 0; display: flex; flex-direction: column; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--regra-leve); font-size: 14px; }
+  dt { color: var(--texto-2); }
+  dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fonte { margin: auto 0 0; font-size: 12.5px; line-height: 1.45; color: var(--texto-3); overflow-wrap: anywhere; }
+</style>

@@ -20,6 +20,8 @@ Código: `pipeline/src/orcamento_pipeline/folha_municipal/` (`uv run folha-munic
    `data/folha-municipal/politicos/X.csv` (nome, cargo, mês, bruto, líquido, link da fonte).
 3. **Estado de cada órgão** (`folha-municipal estado`; `pipeline/referencia/folha-municipal/estado/X.csv`): sem fonte →
    fonte conhecida → sem consulta / sem eleitos / erro → coletado. É o placar do projeto e mostra onde cada robô quebrou.
+   O estado guarda só a última tentativa; o histórico de todas fica em `data/folha-municipal/tentativas/X.csv`
+   (uma linha por órgão a cada coleta, só acrescentada; ver `docs/indice-transparencia-verificada.md`).
 4. **Pendentes** (`folha-municipal pendentes`, `pendentes.csv`): todo órgão ainda sem dado, com o motivo.
    `foco_final = sim` marca os que nenhum robô resolve sozinho (captcha, sem link, site próprio...): ficam para o fim.
 5. **Publicar** (`folha-municipal publicar`): junta os arquivos de todos os robôs e envia ao bucket público, numa pasta
@@ -124,6 +126,48 @@ mexer nos arquivos de outro robô nem no `orgaos.csv` (mudança no mapa é um PR
   descontos quando o mês não tem nada à parte. A classificação de cada linha (O/E/vazio) vale mais que a tabela de
   itens, que em alguns municípios está velha. Os dados chegam com ~2 meses de atraso (em 14/12, até 10/2026).
   Ligado aos órgãos do CE que nenhum outro robô coletava (empresa `tcece`, troca em `correcoes.csv`).
+- **Rodada dos órgãos sem robô (21/12/2026).** Partiu dos órgãos que o índice de transparência mostrava como "ainda
+  não medimos" ou sem folha. Quase todos já tinham um robô por trás; faltava ligar o órgão ao robô certo. Quatro
+  jeitos de achar o portal, todos em `correcoes.csv` com o motivo:
+  - **Lista de portais da Betha** (`/transparencia/auth/portais?filter=uf = "SC"`, com o código IBGE): 38 órgãos de
+    7 estados que estavam sem robô, com o link velho ou ligados a outra empresa, entre eles 16 prefeituras de SC cujo
+    site (no mesmo servidor de 179 prefeituras, 144.22.172.104) não abre fora do Brasil. Quando o portal da prefeitura
+    traz também os vereadores (ou o da Câmara, o prefeito), o órgão vai para `betha-municipio`, que fica só com os
+    mandatos dele.
+  - **O portal do outro órgão da cidade**, nos sistemas que guardam as duas entidades no mesmo endereço (e-Pública,
+    cidade360 `pronimtb` ↔ `pronimtb_cm`, Multi24 `entidade=1|2`, Equiplano, Elotech): 23 órgãos.
+  - **O endereço do PNTP já segue o padrão de um robô** (Sonner, RHSys, BW, GCASP, Fiorilli): 7 órgãos, mais 3 achados à mão
+    (Câmara de Borá/SP no cidade360, Santana do Araguaia/PA no Sigop, Retirolândia/BA no wpDataTables); a maioria dos outros não respondeu daqui (sites fora do ar ou que recusam acesso de fora do Brasil).
+  - **IPM pelo nome** (`<cidade>.atende.net`, `camara<cidade>.atende.net`, conferido pelo título da página): 33 órgãos
+    de MG, PR, RS e SC. Nomes que existem em mais de um estado onde a IPM atua (Vera Cruz, Paraíso, Terra Roxa,
+    Barra Bonita, Rio Negro) ficaram de fora. A folha mensal (captcha) foi coletada depois, com o `ipm`, proxy
+    residencial brasileiro e CapSolver (ASNs Vivo/TIM/Oi/Algar, sem a Claro): 28 dos 33 órgãos coletados — 10 com 12
+    meses e 1 com 11 (os portais publicam até nov/2026), 14 com 3 meses e 3 com 1 mês; 3 portais não têm a folha
+    mensal (Barão/RS prefeitura, Cristal do Sul/RS e Arabutã/SC Câmaras) e 2 ficaram em erro de WAF (Jaguaruna/SC
+    prefeitura, Quatro Barras/PR Câmara). O robô agora reconhece a página "não encontrada" sem esperar 60 s por item
+    candidato e lê também as colunas `brutototal`/`liquidototal` (Relação Funcionário x Pagamentos) e
+    `total_proventos`/`total_liquido` (Relação Funcionário x Salário Líquido).
+    No mesmo dia, só pelos caminhos sem captcha: o botão "Dados Abertos" da folha mensal (`ipm-folha-aberta`) não
+    existe em 19 dos 21 portais de MG, PR e RS, e nos outros 2 (Prefeitura de Perdigão/MG, Câmara de Salto da
+    Divisa/MG) pede verificação humana; a API de pessoal (`ipm-salario-base`, aberta) respondeu nos 33, e o
+    `ipm-cadastro` levou o salário-base a eles e a mais 5 órgãos IPM das mesmas cidades (38 no total). Os nomes batem
+    com os eleitos do TSE, fora suplentes no cargo; a Câmara de Parobé/RS tem 26 vereadores no cadastro para 15
+    cadeiras, e a Prefeitura de Praia Grande/SC, 2 prefeitos (provavelmente vínculos antigos ainda no cadastro; falta conferir).
+
+  Robôs mudados: `sigop` lê também o mesmo sistema no domínio do órgão (Prefeitura de Santana do Araguaia/PA, sem a
+  coluna "Data Exoneração"; as colunas agora saem pelo título). `inertiape` e `legislativoal` reconhecem a verificação
+  anti-robô (403 que só manda recarregar por JavaScript em 11 Câmaras de PE e AM; página "Security Check Required" em
+  18 Câmaras de AL, cujo link do PNTP, `portal.<cidade>.al.leg.br`, já não existe): o robô não tenta passar, anota
+  `anti-robo` e o índice mostra "Bloqueia programas".
+  `elotech` pede de novo a resposta que chega cortada (o servidor de Tapejara fecha a conexão no meio do JSON de
+  329 KB com o brasão; antes isso virava "sem consulta") e confere o estado das entidades do portal:
+  `tapejara.eloweb.net` é de Tapejara/PR, e a Prefeitura de Tapejara/RS, ligada a ele pelo PNTP, mostrava o prefeito
+  do Paraná. Agora ela fica "sem consulta" com esse motivo.
+
+  Não resolvidos e por quê: os sites de prefeituras e Câmaras que não abrem daqui (a coleta mensal, no Brasil, vai
+  tentar os que foram ligados a um robô); as Câmaras do Piauí do sistema STS cujo link virou outro site (Cocal de
+  Telha passou a WordPress); a Prefeitura de Esteio/RS (GRP em JSF, só o líquido, pede sessão de navegador); e a folha
+  do `io.org.br` sem o nome do cargo, onde o nome do TSE não aparece (Penedo/AL).
 
 ## Centi: Bright Data resolve o hCaptcha (11/12/2026)
 

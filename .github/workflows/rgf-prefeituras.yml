@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p site/public/data/cidades
           curl -fsSL --retry 3 -o site/public/data/cidades/municipios.json \
-            https://orcamentobrasileiro.com.br/data/cidades/municipios.json
+            https://orcamento.com.br/data/cidades/municipios.json
 
       - name: Cache já publicado
         run: |

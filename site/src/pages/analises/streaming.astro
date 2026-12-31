@@ -27,7 +27,7 @@ const partes = [
 
     <div class="colunas">
       <article>
-        <h1>{analise.titulo}</h1>
+        <h1>{analise.titulo.replace(/R\$ (?=\d)/g, "R$\u00a0")}</h1>
 
         <div class="resposta">
           <p class="rotulo">Resposta curta</p>

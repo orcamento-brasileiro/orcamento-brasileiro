@@ -7,15 +7,17 @@
  */
 import r from "../../../analises/streaming/resultados.json";
 
+/** "R$" com espaço que não quebra: no celular, a linha não pode terminar em "R$" e deixar o número para a outra. */
+const RS = "R$\u00a0";
 const num = (v: number, casas = 1) => v.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: casas });
 /** 12 → "12"; 5.6 → "5,60". */
 const cem = (v: number) => (Number.isInteger(v) ? String(v) : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 /** 28800000 → "R$ 28,8 milhões"; 90000 → "R$ 90 mil"; 5200 → "R$ 5.200"; 0 → "nada". */
 const reais = (v: number) => {
   if (v === 0) return "nada";
-  if (v >= 1e9) return `R$ ${num(v / 1e9, 2)} ${v < 2e9 ? "bilhão" : "bilhões"}`;
-  if (v >= 1e6) return `R$ ${num(v / 1e6, 2)} ${v < 2e6 ? "milhão" : "milhões"}`;
-  return v % 1000 === 0 ? `R$ ${num(v / 1000)} mil` : `R$ ${num(v, 0)}`;
+  if (v >= 1e9) return `${RS}${num(v / 1e9, 2)} ${v < 2e9 ? "bilhão" : "bilhões"}`;
+  if (v >= 1e6) return `${RS}${num(v / 1e6, 2)} ${v < 2e6 ? "milhão" : "milhões"}`;
+  return v % 1000 === 0 ? `${RS}${num(v / 1000)} mil` : `${RS}${num(v, 0)}`;
 };
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 /** "2027-12-30" → "30 de dezembro de 2027". */
@@ -30,7 +32,7 @@ const cota = r.cota;
 const maiorCatalogo = Math.max(...r.catalogos_2025.lista.map((x) => x.de_cada_100));
 
 export const RESPOSTA_STREAMING =
-  `Depende de quanto a empresa abate. No máximo, R$ ${cem(max.empresa)} já foram para filmes e séries brasileiros independentes, que ela mesma escolheu; R$ ${cem(max.fundo)} vão para o fundo do audiovisual; e R$ ${cem(max.livre)} o governo pode usar em qualquer área. Se ela não abater nada, são R$ ${cem(sem.fundo)} para o fundo e R$ ${cem(sem.livre)} livres.`;
+  `Depende de quanto a empresa abate. No máximo, ${RS}${cem(max.empresa)} já foram para filmes e séries brasileiros independentes, que ela mesma escolheu; ${RS}${cem(max.fundo)} vão para o fundo do audiovisual; e ${RS}${cem(max.livre)} o governo pode usar em qualquer área. Se ela não abater nada, são ${RS}${cem(sem.fundo)} para o fundo e ${RS}${cem(sem.livre)} livres.`;
 export const RESUMO_STREAMING =
   "Uma lei de dezembro de 2026 cria uma cobrança sobre o que os streamings, as TVs por aplicativo e as plataformas de vídeos faturam no Brasil. Lemos a lei e os vetos, fizemos as contas e seguimos o dinheiro até quem decide cada parte.";
 
@@ -56,8 +58,8 @@ export const STREAMING = {
   cada100: cem(r.exemplos.find((x) => x.receita === g.receita)!.streaming_de_cada_100),
   salto: { em: reais(r.salto.em), antes: reais(r.salto.antes), depois: reais(r.salto.depois), aMais: reais(r.salto.a_mais) },
   entrada: { em: reais(r.entrada.em), devida: reais(r.entrada.devida) },
-  assinatura: { preco: `R$ ${r.assinatura.preco}`, teto: `R$ ${cem(r.assinatura.teto)}` },
-  fatias: r.fatias_do_fundo.lista.map((x) => ({ ...x, dos100: `R$ ${cem(x.dos_100)}` })),
+  assinatura: { preco: `${RS}${r.assinatura.preco}`, teto: `${RS}${cem(r.assinatura.teto)}` },
+  fatias: r.fatias_do_fundo.lista.map((x) => ({ ...x, dos100: `${RS}${cem(x.dos_100)}` })),
   semMarca: r.fatias_do_fundo.sem_marca,
   cota: cota.map((x) => ({ ano: x.ano, pct: num(x.pct) })),
   cotaPrimeira: cota[0]!,

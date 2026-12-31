@@ -12,7 +12,7 @@ página não refaz conta nenhuma.
    2024. Em reais, o equipamento ficou no mesmo lugar (R$ 1,3 bi em 2016,
    R$ 1,2 bi em 2024), a obra caiu (de R$ 524 mi para
    R$ 97 mi) e quase todo o crescimento, de R$ 2,9 bi para R$ 23,6 bi, foi para
-   o funcionamento. Ao todo, R$ 97,6 bi de 2016 a 2024, para 5.567 cidades; R$ 84 de
+   o funcionamento. Ao todo, R$ 97,6 bi de 2016 a 2024, para 5.569 cidades; R$ 84 de
    cada R$ 100 foram para o fundo de saúde da prefeitura.
 2. **A emenda vem por cima do repasse normal do SUS.** De cada R$ 100 que as prefeituras receberam do SUS federal,
    R$ 5 vinham de emenda em 2016 e R$ 17 em 2024. Entre 2016–17 e
@@ -78,15 +78,18 @@ página não refaz conta nenhuma.
 - O ano da planilha do FNS é o da proposta; o do Portal e o da prefeitura, o do pagamento.
 - Na cidade, a emenda vem por cima do repasse normal. No orçamento federal o dinheiro da saúde é um só: o que vai por
   emenda pode ter deixado de ir por outro caminho, para outro lugar.
-- R$ 30 milhões ficaram sem cidade reconhecida.
+- Toda proposta paga tem cidade reconhecida desde 31/12/2026.
 
 ## O que mudou em 31/12/2026
 
 - O "Fundo Especial de Saúde" de Mato Grosso do Sul contava como da prefeitura de Campo Grande. Agora conta como do governo do
   estado. Em Campo Grande, a emenda de 2024 passou de R$ 10,5 para R$ 1,2 de cada R$ 100 gastos com saúde.
 - Quatro cidades que trocaram de nome (três no RN e uma na PB) passaram a ser reconhecidas também pelo nome antigo.
-- As respostas são as mesmas. As cidades com R$ 10 ou mais de cada R$ 100 continuam 2.452: Campo Grande saiu e Boa Saúde (RN), a
-  antiga Januário Cicco, entrou.
+- São Luiz (RR) e Arês (RN) ficavam de fora, porque o FNS escreve "São Luiz do Anauá" e "Arez". Agora entram, com R$ 30,4 milhões
+  de 2016 a 2024. A análise passou de 5.567 para 5.569 cidades, e a cidade do meio do Rio Grande do Norte foi de R$ 15 para R$ 14
+  de cada R$ 100.
+- As respostas são as mesmas. As cidades com R$ 10 ou mais de cada R$ 100 passaram de 2.452 para 2.453: Campo Grande saiu; Boa
+  Saúde (RN), a antiga Januário Cicco, e São Luiz (RR) entraram.
 - Nas cidades com mais de 500 mil moradores, a emenda por morador na cidade do meio caiu de R$ 36 para R$ 31. Por isso a
   cidade pequena passou de 6 para 7 vezes mais por morador.
 

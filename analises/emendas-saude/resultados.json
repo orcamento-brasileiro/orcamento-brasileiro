@@ -3,8 +3,8 @@
   "primeiro_ano": 2016,
   "ultimo_ano": 2024,
   "total_bi": 97.6,
-  "cidades": 5567,
-  "sem_cidade_mi": 30,
+  "cidades": 5569,
+  "sem_cidade_mi": 0,
   "custeio_primeiro": 0.3811,
   "custeio_ultimo": 0.9453,
   "equipamento_primeiro": 0.431,
@@ -163,7 +163,7 @@
  ],
  "peso": {
   "ano": 2024,
-  "cidades": 5416,
+  "cidades": 5418,
   "mediana": 0.0907,
   "no_conjunto": 0.0653,
   "emenda_bi": 19.3,
@@ -172,19 +172,19 @@
   "cortes": [
    {
     "corte": 0.05,
-    "cidades": 3976
+    "cidades": 3978
    },
    {
     "corte": 0.1,
-    "cidades": 2452
+    "cidades": 2453
    },
    {
     "corte": 0.2,
-    "cidades": 775
+    "cidades": 776
    },
    {
     "corte": 0.25,
-    "cidades": 306
+    "cidades": 307
    },
    {
     "corte": 0.5,
@@ -201,15 +201,15 @@
    },
    {
     "faixa": "de 5 a 10 mil moradores",
-    "cidades": 1141,
+    "cidades": 1142,
     "mediana": 0.1023,
     "por_morador": 174,
-    "dez_ou_mais": 583
+    "dez_ou_mais": 584
    },
    {
     "faixa": "de 10 a 20 mil moradores",
-    "cidades": 1325,
-    "mediana": 0.103,
+    "cidades": 1326,
+    "mediana": 0.1027,
     "por_morador": 147,
     "dez_ou_mais": 676
    },
@@ -252,10 +252,10 @@
    },
    {
     "uf": "RR",
-    "cidades": 14,
-    "mediana": 0.2738,
+    "cidades": 15,
+    "mediana": 0.2737,
     "por_morador": 317,
-    "no_conjunto": 0.2936
+    "no_conjunto": 0.2933
    },
    {
     "uf": "AL",
@@ -322,10 +322,10 @@
    },
    {
     "uf": "RN",
-    "cidades": 164,
-    "mediana": 0.1452,
+    "cidades": 165,
+    "mediana": 0.1448,
     "por_morador": 149,
-    "no_conjunto": 0.1016
+    "no_conjunto": 0.1015
    },
    {
     "uf": "AM",
@@ -898,7 +898,7 @@
   "saude_por_morador_antes": 872,
   "saude_por_morador_depois": 1432,
   "mesmo_porte": {
-   "coef": 0.586,
+   "coef": 0.585,
    "ep": 0.055
   },
   "mesmo_estado_e_porte": {
@@ -963,7 +963,7 @@
     "ano": 2018,
     "sus_bi": 57.4,
     "emenda_bi": 6.2,
-    "parte_emenda": 0.1086,
+    "parte_emenda": 0.1087,
     "cidades": 5100
    },
    {
@@ -977,14 +977,14 @@
     "ano": 2020,
     "sus_bi": 82.4,
     "emenda_bi": 6.6,
-    "parte_emenda": 0.0797,
+    "parte_emenda": 0.0798,
     "cidades": 5496
    },
    {
     "ano": 2021,
     "sus_bi": 76.2,
     "emenda_bi": 12.7,
-    "parte_emenda": 0.1667,
+    "parte_emenda": 0.1668,
     "cidades": 5522
    },
    {
@@ -1077,11 +1077,11 @@
    ],
    "quintos": [
     {
-     "emenda_por_morador": 383,
+     "emenda_por_morador": 384,
      "cidades": 1065,
      "antes": 11.35,
      "depois": 10.78,
-     "variacao": -0.0499,
+     "variacao": -0.0502,
      "diferenca": -0.57
     },
     {
@@ -1089,7 +1089,7 @@
      "cidades": 1062,
      "antes": 11.97,
      "depois": 11.46,
-     "variacao": -0.0429,
+     "variacao": -0.0425,
      "diferenca": -0.51
     },
     {
@@ -1134,13 +1134,13 @@
      {
       "emenda_por_morador": 469,
       "cidades": 1065,
-      "antes": 11.89,
+      "antes": 11.9,
       "depois": 11.69,
       "variacao": -0.0174,
       "diferenca": -0.21
      },
      {
-      "emenda_por_morador": 621,
+      "emenda_por_morador": 620,
       "cidades": 1062,
       "antes": 11.72,
       "depois": 11.54,
@@ -1196,7 +1196,7 @@
     {
      "regiao": "Nordeste",
      "menos": {
-      "emenda_por_morador": 532,
+      "emenda_por_morador": 535,
       "cidades": 338,
       "antes": 13.77,
       "depois": 12.49,
@@ -1272,7 +1272,7 @@
    ],
    "mesmo_ponto_de_partida": {
     "menos": {
-     "emenda_por_morador": 541,
+     "emenda_por_morador": 542,
      "antes": 12.35,
      "depois": 11.5
     },
@@ -1283,11 +1283,11 @@
     },
     "por_100_reais": {
      "sem_controle": {
-      "coef": -0.028,
+      "coef": -0.027,
       "ep": 0.053
      },
      "mesmo_ponto_de_partida": {
-      "coef": 0.057,
+      "coef": 0.058,
       "ep": 0.029
      }
     },
@@ -1306,7 +1306,7 @@
     },
     "por_100_reais": {
      "sem_controle": {
-      "coef": -0.325,
+      "coef": -0.324,
       "ep": 0.149
      },
      "mesmo_ponto_de_partida": {
@@ -1331,20 +1331,20 @@
    ],
    "quintos": [
     {
-     "emenda_por_morador": 383,
+     "emenda_por_morador": 384,
      "cidades": 1065,
      "antes": 75.01,
      "depois": 81.36,
-     "variacao": 0.0847,
+     "variacao": 0.0846,
      "diferenca": 6.35
     },
     {
      "emenda_por_morador": 619,
      "cidades": 1062,
-     "antes": 70.25,
+     "antes": 70.24,
      "depois": 78.34,
-     "variacao": 0.1152,
-     "diferenca": 8.09
+     "variacao": 0.1153,
+     "diferenca": 8.1
     },
     {
      "emenda_por_morador": 826,
@@ -1388,13 +1388,13 @@
      {
       "emenda_por_morador": 469,
       "cidades": 1065,
-      "antes": 69.15,
-      "depois": 73.42,
-      "variacao": 0.0618,
+      "antes": 69.16,
+      "depois": 73.43,
+      "variacao": 0.0617,
       "diferenca": 4.27
      },
      {
-      "emenda_por_morador": 621,
+      "emenda_por_morador": 620,
       "cidades": 1062,
       "antes": 73.27,
       "depois": 77.25,
@@ -1450,7 +1450,7 @@
     {
      "regiao": "Nordeste",
      "menos": {
-      "emenda_por_morador": 532,
+      "emenda_por_morador": 535,
       "cidades": 338,
       "antes": 60.3,
       "depois": 73.93,
@@ -1537,11 +1537,11 @@
     },
     "por_100_reais": {
      "sem_controle": {
-      "coef": 0.006,
+      "coef": 0.007,
       "ep": 0.036
      },
      "mesmo_ponto_de_partida": {
-      "coef": -0.034,
+      "coef": -0.033,
       "ep": 0.061
      }
     },
@@ -1549,7 +1549,7 @@
    },
    "mesmo_ponto_de_partida_antes_da_pandemia": {
     "menos": {
-     "emenda_por_morador": 143,
+     "emenda_por_morador": 144,
      "antes": 69.3,
      "depois": 73.62
     },
@@ -1560,11 +1560,11 @@
     },
     "por_100_reais": {
      "sem_controle": {
-      "coef": 0.044,
+      "coef": 0.043,
       "ep": 0.091
      },
      "mesmo_ponto_de_partida": {
-      "coef": -0.08,
+      "coef": -0.081,
       "ep": 0.135
      }
     },
@@ -1585,7 +1585,7 @@
    ],
    "quintos": [
     {
-     "emenda_por_morador": 383,
+     "emenda_por_morador": 384,
      "cidades": 1065,
      "antes": 83.22,
      "depois": 87.37,
@@ -1642,16 +1642,16 @@
      {
       "emenda_por_morador": 469,
       "cidades": 1065,
-      "antes": 81.04,
+      "antes": 81.05,
       "depois": 83.28,
       "variacao": 0.0275,
       "diferenca": 2.23
      },
      {
-      "emenda_por_morador": 621,
+      "emenda_por_morador": 620,
       "cidades": 1062,
-      "antes": 82.03,
-      "depois": 84.54,
+      "antes": 82.02,
+      "depois": 84.53,
       "variacao": 0.0306,
       "diferenca": 2.51
      },
@@ -1704,7 +1704,7 @@
     {
      "regiao": "Nordeste",
      "menos": {
-      "emenda_por_morador": 532,
+      "emenda_por_morador": 535,
       "cidades": 338,
       "antes": 76.09,
       "depois": 82.68,
@@ -1795,7 +1795,7 @@
       "ep": 0.024
      },
      "mesmo_ponto_de_partida": {
-      "coef": -0.025,
+      "coef": -0.026,
       "ep": 0.056
      }
     },
@@ -1839,20 +1839,20 @@
    ],
    "quintos": [
     {
-     "emenda_por_morador": 383,
+     "emenda_por_morador": 384,
      "cidades": 1065,
-     "antes": 9.37,
+     "antes": 9.38,
      "depois": 8.72,
-     "variacao": -0.0696,
-     "diferenca": -0.65
+     "variacao": -0.0702,
+     "diferenca": -0.66
     },
     {
      "emenda_por_morador": 619,
      "cidades": 1062,
-     "antes": 10.68,
-     "depois": 9.87,
-     "variacao": -0.0759,
-     "diferenca": -0.81
+     "antes": 10.67,
+     "depois": 9.86,
+     "variacao": -0.0751,
+     "diferenca": -0.8
     },
     {
      "emenda_por_morador": 826,
@@ -1896,17 +1896,17 @@
      {
       "emenda_por_morador": 469,
       "cidades": 1065,
-      "antes": 10.85,
+      "antes": 10.86,
       "depois": 10.4,
-      "variacao": -0.0417,
+      "variacao": -0.0418,
       "diferenca": -0.45
      },
      {
-      "emenda_por_morador": 621,
+      "emenda_por_morador": 620,
       "cidades": 1062,
       "antes": 9.42,
       "depois": 9.18,
-      "variacao": -0.0256,
+      "variacao": -0.0255,
       "diferenca": -0.24
      },
      {
@@ -1958,7 +1958,7 @@
     {
      "regiao": "Nordeste",
      "menos": {
-      "emenda_por_morador": 532,
+      "emenda_por_morador": 535,
       "cidades": 338,
       "antes": 11.3,
       "depois": 9.39,
@@ -2034,7 +2034,7 @@
    ],
    "mesmo_ponto_de_partida": {
     "menos": {
-     "emenda_por_morador": 538,
+     "emenda_por_morador": 539,
      "antes": 10.13,
      "depois": 9.38
     },

@@ -4,6 +4,7 @@ senadores (aqui) e, desde nov/2026, governadores, deputados estaduais e distrita
 
     uv run politicos                  # baixa a cota, o gabinete e as emendas do ano; o TSE vem da cópia de referência
     uv run politicos --tse            # refaz também a parte das eleições (TSE 2018 e 2022, uns 2 GB, à mão)
+    uv run politicos --so-emendas     # refaz só as emendas da cópia de referência, com o arquivo público de pagamentos
     uv run politicos --sem-baixar     # só copia pipeline/referencia/politicos.json para o site
 
 Fontes (levantamento em docs/levantamento-parlamentar.md):
@@ -464,42 +465,114 @@ def assessores_senado(sens: dict[str, dict]) -> dict[str, int]:
 
 # ---------------------------------------------------------------- 4. emendas
 
-def emendas(con: duckdb.DuckDBPyConnection) -> dict[str, dict[int, dict]]:
-    """autor (como no explorador) → ano → resumo das emendas individuais pagas. O ranking é entre os parlamentares."""
+def fonte_das_emendas(con: duckdb.DuckDBPyConnection) -> str:
+    """O Parquet dos pagamentos gravado aqui, ou o público."""
     if EMENDAS_LOCAL.exists():
-        fonte = f"'{EMENDAS_LOCAL}'"
-    else:
-        con.execute("INSTALL httpfs; LOAD httpfs")
-        fonte = f"'{EMENDAS_URL}'"
-    con.execute(f"""CREATE OR REPLACE TABLE em AS SELECT autor, ano, tipo, municipio, uf, ibge,
-                      coalesce(nullif(area, ''), 'Sem área') AS area, valor
-                    FROM read_parquet({fonte})
-                    WHERE ano >= {PRIMEIRO_ANO} AND autor IS NOT NULL
-                      AND NOT regexp_matches(autor, '^(Bancada|Comissão|Relator)')""")
-    saida: dict[str, dict[int, dict]] = defaultdict(dict)
-    tot = con.execute("""SELECT autor, ano, sum(valor) AS v,
+        return str(EMENDAS_LOCAL)
+    con.execute("INSTALL httpfs; LOAD httpfs")
+    return EMENDAS_URL
+
+
+def por_emendas(con: duckdb.DuckDBPyConnection, politicos: list[dict], fonte: str) -> None:
+    """Põe em cada página do Congresso as emendas individuais e Pix pagas da pessoa, ano a ano, no lugar das que houver.
+
+    A conta é por pessoa, e não pelo nome que a CGU escreve (autores_emendas.py): quem aparece com mais de um nome é somado, e
+    quem tem o mesmo nome de outro fica só com as suas. Roda depois de ligar_mesma_pessoa e dos endereços: só a página do
+    cargo atual recebe as emendas. O ranking é entre as pessoas com emendas pagas no ano.
+
+    Além de "emendas" em cada ano, a página ganha:
+    - autor: o nome na CGU, como na busca (/emendas/buscar?autor=), ou None se nada foi pago desde PRIMEIRO_ANO. Com mais
+      de um, o que é igual ao da página ou, sem nenhum igual, o que tem mais dinheiro;
+    - emendas.nomes: [[nome na CGU, valor], …], só no ano em que não é apenas o autor;
+    - nomes: todos os nomes na CGU, de qualquer ano, só se forem mais de um;
+    - homonimos: quem mais usa um nome igual na CGU, ou igual ao da página: {nome, uf, pagina, anos (dos pagamentos),
+      feitas ([primeiro, último] ano das emendas), junto (a busca pelo nome mistura os dois)};
+    - feitas: o mesmo intervalo, da própria pessoa, só se houver homônimos."""
+    from . import autores_emendas   # aqui dentro porque ele usa este módulo
+    for p in politicos:
+        p["autor"] = None
+        for k in ("nomes", "homonimos", "feitas"):
+            p.pop(k, None)
+        p["anos"] = {a: y for a, x in p["anos"].items() if (y := {k: v for k, v in x.items() if k != "emendas"})}
+    codigos = autores_emendas.separar_autores(con, f"read_parquet('{fonte}')", "em_autor")
+    pessoas = autores_emendas.juntar(json.loads(autores_emendas.CADASTRO.read_text(encoding="utf-8")), politicos)
+    dono, avisos = autores_emendas.atribuir(codigos, pessoas)
+    for a in avisos:
+        print(f"  aviso: {a}", flush=True)
+    indice = {id(q): i for i, q in enumerate(pessoas)}
+    con.execute("CREATE OR REPLACE TABLE em_dono (autor VARCHAR, cod VARCHAR, i INTEGER)")
+    con.executemany("INSERT INTO em_dono VALUES (?, ?, ?)", [[a, k, indice[id(q)] if q else None] for (a, k), q in dono.items()])
+    con.execute(f"""CREATE OR REPLACE TABLE em AS SELECT d.i, e.autor, e.ano, e.tipo, e.municipio, e.uf, e.ibge,
+                      coalesce(nullif(e.area, ''), 'Sem área') AS area, e.valor
+                    FROM em_autor e JOIN em_dono d ON e.autor = d.autor AND e.cod IS NOT DISTINCT FROM d.cod
+                    WHERE e.ano >= {PRIMEIRO_ANO}""")
+    por_pessoa: dict[int, dict[int, dict]] = defaultdict(dict)
+    for i, ano, v, lugares, pix, posicao, de in con.execute("""SELECT i, ano, sum(valor) AS v,
                            count(DISTINCT coalesce(nullif(ibge, ''), municipio || uf))::INTEGER AS lugares,
                            sum(CASE WHEN tipo = 'Pix' THEN valor ELSE 0 END) AS pix,
                            rank() OVER (PARTITION BY ano ORDER BY sum(valor) DESC)::INTEGER AS posicao,
                            count(*) OVER (PARTITION BY ano)::INTEGER AS de
-                         FROM em GROUP BY autor, ano""").fetchall()
-    for autor, ano, v, lugares, pix, posicao, de in tot:
-        saida[autor][ano] = {"total": round(v), "lugares": lugares, "pix": round(pix), "posicao": posicao, "de": de,
-                             "onde": [], "area": []}
-    for autor, ano, mun, uf, ibge, v in con.execute(f"""
-            SELECT autor, ano, municipio, uf, ibge, v FROM (
-              SELECT autor, ano, min(municipio) AS municipio, min(uf) AS uf, nullif(ibge, '') AS ibge,
-                     sum(valor) AS v, row_number() OVER (PARTITION BY autor, ano ORDER BY sum(valor) DESC, min(municipio), min(uf)) AS n
-              FROM em GROUP BY autor, ano, coalesce(nullif(ibge, ''), municipio || uf), nullif(ibge, ''))
-            WHERE n <= {MAX_LUGARES} ORDER BY autor, ano, n""").fetchall():
-        saida[autor][ano]["onde"].append([mun or "Sem lugar", uf or "", ibge, round(v)])
-    for autor, ano, area, v in con.execute(f"""
-            SELECT autor, ano, area, v FROM (
-              SELECT autor, ano, area, sum(valor) AS v, row_number() OVER (PARTITION BY autor, ano ORDER BY sum(valor) DESC, area) AS n
-              FROM em GROUP BY autor, ano, area) WHERE n <= {MAX_AREAS} ORDER BY autor, ano, n""").fetchall():
-        saida[autor][ano]["area"].append([area, round(v)])
-    print(f"emendas: {len(saida):,} autores individuais desde {PRIMEIRO_ANO}", flush=True)
-    return saida
+                         FROM em WHERE i IS NOT NULL GROUP BY i, ano""").fetchall():
+        por_pessoa[i][ano] = {"total": round(v), "lugares": lugares, "pix": round(pix), "posicao": posicao, "de": de,
+                              "onde": [], "area": []}
+    for i, ano, mun, uf, ibge, v in con.execute(f"""
+            SELECT i, ano, municipio, uf, ibge, v FROM (
+              SELECT i, ano, min(municipio) AS municipio, min(uf) AS uf, nullif(ibge, '') AS ibge,
+                     sum(valor) AS v, row_number() OVER (PARTITION BY i, ano ORDER BY sum(valor) DESC, min(municipio), min(uf)) AS n
+              FROM em WHERE i IS NOT NULL GROUP BY i, ano, coalesce(nullif(ibge, ''), municipio || uf), nullif(ibge, ''))
+            WHERE n <= {MAX_LUGARES} ORDER BY i, ano, n""").fetchall():
+        por_pessoa[i][ano]["onde"].append([mun or "Sem lugar", uf or "", ibge, round(v)])
+    for i, ano, area, v in con.execute(f"""
+            SELECT i, ano, area, v FROM (
+              SELECT i, ano, area, sum(valor) AS v, row_number() OVER (PARTITION BY i, ano ORDER BY sum(valor) DESC, area) AS n
+              FROM em WHERE i IS NOT NULL GROUP BY i, ano, area) WHERE n <= {MAX_AREAS} ORDER BY i, ano, n""").fetchall():
+        por_pessoa[i][ano]["area"].append([area, round(v)])
+    nomes: dict[int, dict[int, list]] = defaultdict(lambda: defaultdict(list))   # pessoa → ano → [[nome na CGU, valor]]
+    for i, ano, autor, v in con.execute("""SELECT i, ano, autor, sum(valor) AS v FROM em WHERE i IS NOT NULL
+                                           GROUP BY i, ano, autor ORDER BY i, ano, v DESC, autor""").fetchall():
+        nomes[i][ano].append([autor, round(v)])
+    # De todos os anos, porque a busca pelo nome vai até o primeiro.
+    todos: dict[int, list[str]] = defaultdict(list)                         # pessoa → nomes na CGU, do maior valor para o menor
+    anos_pagos: dict[int, set[int]] = defaultdict(set)
+    feitas: dict[int, list[int]] = {}
+    quem_usa: dict[str, set[int]] = defaultdict(set)                        # nome comparável → pessoas
+    for i, autor, anos_, de, ate in con.execute("""SELECT d.i, e.autor, list(DISTINCT e.ano), min(e.feita), max(e.feita)
+            FROM em_autor e JOIN em_dono d ON e.autor = d.autor AND e.cod IS NOT DISTINCT FROM d.cod
+            WHERE d.i IS NOT NULL GROUP BY d.i, e.autor ORDER BY d.i, sum(e.valor) DESC, e.autor""").fetchall():
+        todos[i].append(autor)
+        anos_pagos[i] |= set(anos_)
+        quem_usa[autores_emendas.chave(autor)].add(i)
+        if de:
+            feitas[i] = [min(de, feitas.get(i, [de])[0]), max(ate, feitas.get(i, [0, ate])[1])]
+
+    de_chave = {k: i for i, q in enumerate(pessoas) for k in q.ids}
+    n = 0
+    for p in politicos:
+        if p["casa"] not in ("camara", "senado") or not p["atual"]:
+            continue
+        i = de_chave[p["chave"]]
+        soma: Counter[str] = Counter()
+        for lista in nomes[i].values():
+            for autor, v in lista:
+                soma[autor] += v
+        if soma:
+            p["autor"] = next((a for a in sorted(soma) if slug(a) == slug(p["nome"])), em_ordem(soma)[0][0])
+            n += 1
+        for ano, e in por_pessoa[i].items():
+            if {a for a, _ in nomes[i][ano]} != {p["autor"]}:
+                e = e | {"nomes": nomes[i][ano]}
+            p["anos"].setdefault(str(ano), {})["emendas"] = e
+        p["anos"] = dict(sorted(p["anos"].items()))
+        if len(todos[i]) > 1:
+            p["nomes"] = todos[i]
+        meus = {autores_emendas.chave(x) for x in todos[i]}
+        outros = {j for k in meus | {autores_emendas.chave(p["nome"])} for j in quem_usa.get(k, ())} - {i}
+        if outros:
+            p["homonimos"] = [{"nome": pessoas[j].nome, "uf": pessoas[j].uf, "pagina": pessoas[j].pagina, "anos": sorted(anos_pagos[j]), "feitas": feitas.get(j),
+                               "junto": any(autores_emendas.chave(x) in meus for x in todos[j])} for j in sorted(outros)]
+            p["feitas"] = feitas.get(i)
+    print(f"emendas: {n:,} páginas com emendas pagas desde {PRIMEIRO_ANO}; {sum(1 for p in politicos if p.get('nomes'))} com mais de um nome na CGU, somados; "
+          f"{sum(1 for p in politicos if p.get('homonimos'))} com o nome de outra pessoa", flush=True)
 
 
 # ---------------------------------------------------------------- 5. TSE
@@ -933,8 +1006,6 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
     verba = verba_gabinete(sorted(deps)) if com_verba else {}
     ass_cam = assessores_camara({i: d["nome"] for i, d in deps.items()})
     ass_sen = assessores_senado(sens)
-    em = emendas(con)
-    autores_por_slug: dict[str, str] = {slug(a): a for a in em}
 
     politicos = []
     for casa, ids in (("camara", sorted(deps)), ("senado", sorted(sen_ids))):
@@ -957,36 +1028,24 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
             if not uf:
                 print(f"  sem estado: {casa} {id_} {nome}; fica fora", flush=True)
                 continue
-            # O autor nas emendas: pelo nome parlamentar, pelo nome de urna e, no Senado, pelo nome que a cota usa.
-            autor = None
-            for candidato in (nome, (t or {}).get("urna"), nome_proprio(con.execute(f"SELECT min(nome) FROM {'cam' if casa == 'camara' else 'sen'} WHERE id = ?", [id_]).fetchone()[0])):
-                if candidato and slug(candidato) in autores_por_slug:
-                    autor = autores_por_slug[slug(candidato)]
-                    break
             por_ano = {}
             for ano in anos():
                 cota = resumo_cota(con, "cam" if casa == "camara" else "sen", id_, ano,
                                    CATEGORIAS_CAMARA if casa == "camara" else CATEGORIAS_SENADO, nat)
-                e = em.get(autor, {}).get(ano) if autor else None
-                if not cota and not e:
+                if not cota:
                     continue
-                item: dict = {}
-                if cota:
-                    item["cota"] = cota
-                    item["salario"] = salario_do_ano(ano, cota["meses"])
-                    if casa == "camara":
-                        tetos = [teto_camara(uf, f"{ano}-{m + 1:02d}") for m, x in enumerate(cota["mes"]) if abs(x) > 0.005]
-                        item["cota"]["teto"] = round(sum(t_ for t_ in tetos if t_))
+                item: dict = {"cota": cota, "salario": salario_do_ano(ano, cota["meses"])}
+                if casa == "camara":
+                    tetos = [teto_camara(uf, f"{ano}-{m + 1:02d}") for m, x in enumerate(cota["mes"]) if abs(x) > 0.005]
+                    item["cota"]["teto"] = round(sum(t_ for t_ in tetos if t_))
                 if (id_, ano) in verba:
                     item["gabinete"] = verba[(id_, ano)]
-                if e:
-                    item["emendas"] = e
                 por_ano[str(ano)] = item
             if not por_ano:
                 continue
             politicos.append({
                 "chave": chave, "casa": casa, "id": id_, "nome": nome, "uf": uf, "partido": partido, "cargo": cargo,
-                "feminino": feminino, "foto": foto, "autor": autor, "tse": t,
+                "feminino": feminino, "foto": foto, "autor": None, "tse": t,
                 "assessores": (ass_cam if casa == "camara" else ass_sen).get(id_),
                 "anos": por_ano,
             })
@@ -1029,6 +1088,8 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
         antigos = [s_ for s_ in anteriores.get(p["chave"], []) if s_ and s_ != p["slug"]]
         p["slugsAntigos"] = sorted(set(antigos) - {q["slug"] for q in politicos if q["uf"] == p["uf"]})
 
+    por_emendas(con, politicos, fonte_das_emendas(con))
+
     # Comparação: mediana do gasto por mês dos colegas da mesma Casa e do mesmo estado (com 6 meses ou mais).
     for ano in anos():
         grupos: dict[tuple, list] = defaultdict(list)
@@ -1068,6 +1129,7 @@ def montar(con, tse_dados: dict, com_verba: bool, completa: bool, com_assembleia
 def main() -> None:
     p = argparse.ArgumentParser(prog="politicos", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sem-baixar", action="store_true", help="só copia a versão guardada em pipeline/referencia")
+    p.add_argument("--so-emendas", action="store_true", help="refaz só as emendas da cópia de referência, com o arquivo público de pagamentos")
     p.add_argument("--tse", action="store_true", help="refaz a parte das eleições (TSE, uns 2 GB de download)")
     p.add_argument("--sem-verba", action="store_true", help="não lê a verba de gabinete da Câmara (513 páginas por ano)")
     p.add_argument("--sem-assembleias", action="store_true", help="não baixa a verba das Assembleias (usa só o cache)")
@@ -1083,6 +1145,12 @@ def main() -> None:
         return
 
     con = duckdb.connect()
+    if args.so_emendas:
+        dados = json.loads(REFERENCIA.read_text(encoding="utf-8"))
+        con.execute("INSTALL httpfs; LOAD httpfs")
+        por_emendas(con, dados["politicos"], EMENDAS_URL)
+        gravar(dados)
+        return
     carregar_cota_camara(con)
     carregar_cota_senado(con)
     cache_tse = PASTA / "tse.json"   # a parte do TSE já montada (sem CPF), para não refazer a cada execução
@@ -1097,6 +1165,10 @@ def main() -> None:
             tse_dados = {q["chave"]: q.get("tse") for q in anterior["politicos"] if q.get("tse")}
         con.execute("DROP TABLE IF EXISTS cam_cpf")
     dados = montar(con, tse_dados, com_verba=not args.sem_verba, completa=args.natureza, com_assembleias=not args.sem_assembleias)
+    gravar(dados)
+
+
+def gravar(dados: dict) -> None:
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
     for destino in (SAIDA, REFERENCIA):
         destino.parent.mkdir(parents=True, exist_ok=True)

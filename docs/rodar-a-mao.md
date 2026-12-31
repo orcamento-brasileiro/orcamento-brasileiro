@@ -247,18 +247,21 @@ uv run --project pipeline politicos --tse
   em janeiro, abril, julho e outubro. Fora disso, dá para pedir no botão "Run workflow" do `politicos.yml`, com a
   opção marcada. Se a Receita falhar, a carga segue com o cache.
 
-## Emendas por político no MCP: a lista de deputados e senadores
+## Emendas por político (site e MCP): a lista de deputados e senadores
 
 ```bash
 uv run --project pipeline mcp-emendas --cadastro
 ```
 
 - **O que baixa:** os deputados federais e senadores desde 2011, dos dados abertos da Câmara e do Senado (menos de um minuto).
-  É com essa lista que o MCP (mcp/README.md) liga o nome do autor na CGU a uma pessoa.
+  É com essa lista que o MCP (mcp/README.md) e a página do político ligam o nome do autor na CGU a uma pessoa: separa quem tem o
+  mesmo nome (pelo código do autor, dentro do número da emenda) e soma os nomes diferentes da mesma pessoa.
 - **Quando:** a cada legislatura nova (a 58 começa em 1º de fevereiro de 2027; acrescente o número em `LEGISLATURAS`, em
-  `pipeline/src/orcamento_pipeline/mcp_emendas.py`), ou quando a geração do MCP avisar que um nome está "fora do cadastro".
+  `pipeline/src/orcamento_pipeline/autores_emendas.py`), ou quando a carga dos políticos ou a geração do MCP avisar que um nome
+  está "fora do cadastro". Nome que a lista não resolve entra à mão em `OUTRO_NOME` ou `CODIGO_DE`, no mesmo arquivo.
 - **Depois:** commit de `pipeline/referencia/congresso-desde-2011.json`. As emendas em si não precisam de nada à mão: a
-  publicação do site refaz os arquivos do MCP a cada vez.
+  publicação do site refaz os arquivos do MCP a cada vez. Na página do político elas mudam na carga do dia 5; para refazer só as
+  emendas da cópia de referência, sem as outras fontes: `uv run --project pipeline politicos --so-emendas` (menos de um minuto).
 
 ## Emendas dos deputados estaduais
 

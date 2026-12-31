@@ -1,0 +1,43 @@
+---
+/**
+ * Na página do político, o nome que está nas emendas de um ano e os links para a lista, uma a uma (/emendas/buscar?autor=):
+ * - a CGU escreve o nome da mesma pessoa de mais de um jeito: a página soma, e cada nome tem o seu link;
+ * - outra pessoa tem o mesmo nome: as emendas dela não entram na página, e o aviso diz de quem são.
+ * Os dados vêm de pipeline/…/politicos.py (por_emendas).
+ */
+import { moedaCurta } from "../../lib/formato";
+import { slug } from "../../lib/cidades";
+import type { Homonimo, Politico } from "../../lib/politicos";
+
+const { p, ano } = Astro.props as { p: Politico; ano: string };
+const e = p.anos[ano]?.emendas;
+const dela = p.feminino ? "dela" : "dele";
+const nomes: [string, number][] = e ? e.nomes ?? [[p.autor!, e.total]] : [];
+const link = (nome: string) => `/emendas/buscar?autor=${encodeURIComponent(nome)}&ano=${ano}`;
+const outroNome = nomes.length === 1 && slug(nomes[0][0]) !== slug(p.nome) ? nomes[0][0] : null;
+// Sem emendas da própria pessoa, o aviso vale em qualquer ano; com elas, só no ano em que as da outra também foram pagas.
+const homonimos = (p.homonimos ?? []).filter((h) => !p.autor || h.anos.includes(Number(ano)));
+const deQuando = ({ feitas: f }: Homonimo) => (!f ? "" : f[0] === f[1] ? `de ${f[0]}` : `de ${f[0]} a ${f[1]}`);
+const NUMERO = ["", "", "dois", "três", "quatro"];
+---
+
+{nomes.length > 1 && (
+  <p class="texto" data-nomes-somados>O governo escreve o nome {dela} de {NUMERO[nomes.length] ?? nomes.length} jeitos nas emendas pagas em {ano}. É a mesma pessoa, e o total acima já soma tudo. A lista, uma a uma, está em cada nome:</p>
+)}
+{outroNome && <p class="nota">Nas emendas pagas em {ano}, o governo escreve o nome {dela} assim: {outroNome}.</p>}
+{homonimos.map((h) => (
+  <p class="texto" data-homonimo>
+    {e
+      ? <>Outra pessoa com o mesmo nome, {h.pagina ? <a href={h.pagina}>{h.nome} ({h.uf})</a> : `${h.nome} (${h.uf})`}, também tem emendas pagas em {ano}{h.feitas && ` (as que fez ${deQuando(h)})`}. Elas não entram aqui.{h.junto && " Na lista, uma a uma, as duas pessoas aparecem juntas."}</>
+      : <>As emendas em nome de {h.nome}{h.feitas && `, ${deQuando(h)},`} são de outra pessoa: {h.pagina ? <a href={h.pagina}>{h.nome} ({h.uf})</a> : `${h.nome} (${h.uf})`}.</>}
+  </p>
+))}
+{nomes.length > 1
+  ? <div class="nomes-emendas">{nomes.map(([nome, v]) => <a class="botao-verde" href={link(nome)}><span>{nome}</span><b>{moedaCurta(v)} ›</b></a>)}</div>
+  : e && <a class="botao-verde" href={link(nomes[0][0])}>Ver todas as emendas {p.feminino ? "da" : "do"} {p.cargo.split(" ")[0].toLowerCase()} ›</a>}
+
+<style>
+  .nomes-emendas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; max-width: 860px; }
+  .nomes-emendas a { align-self: stretch; justify-content: space-between; gap: 14px; padding-top: 8px; padding-bottom: 8px; }
+  .nomes-emendas b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+</style>

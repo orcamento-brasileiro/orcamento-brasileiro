@@ -10,6 +10,7 @@ import Termo from "../../../components/Termo.astro";
 import { moedaCurta, moedaExtenso } from "../../../lib/formato";
 import PaginaEstadual from "../../../components/politicos/PaginaEstadual.astro";
 import EmendasDeAntes from "../../../components/politicos/EmendasDeAntes.astro";
+import NomesDasEmendas from "../../../components/politicos/NomesDasEmendas.astro";
 import { cargoDeAntes, emendasDeAntes } from "../../../lib/duas-esferas";
 import { nomeArea } from "../../../lib/emendas-panorama";
 import { anoPadrao, caminhoIbge, caminhoPolitico, cargoTopo, docPoliticos, ehEstadual, partidoDe, type Ano, type Politico } from "../../../lib/politicos";
@@ -44,7 +45,6 @@ const subsidioEm = (ano: string, mes: number) => {
   const m = `${ano}-${String(mes).padStart(2, "0")}`;
   return (doc.subsidio.filter(([desde]) => desde <= m).at(-1) ?? doc.subsidio[0])[1];
 };
-const emendasLink = (ano: string) => (p.autor ? `/emendas/buscar?autor=${encodeURIComponent(p.autor)}&ano=${ano}` : null);
 const linkOficial = p.casa === "camara" ? `https://www.camara.leg.br/deputados/${p.id}` : `https://www25.senado.leg.br/web/senadores/senador/-/perfil/${p.id}`;
 
 function deEstado(uf: string) {
@@ -272,12 +272,15 @@ const tituloPagina = `${p.nome} (${p.uf}): quanto custa e para onde manda dinhei
                     </div>
                   </div>
                 </div>
-                <a class="botao-verde" href={emendasLink(ano)!}>Ver todas as emendas {p.feminino ? "da" : "do"} {p.cargo.split(" ")[0].toLowerCase()} ›</a>
+                <NomesDasEmendas p={p} ano={ano} />
               </>
             ) : p.atual === false ? (
               <p class="texto">As emendas {dela} estão na <a href={`/politicos/${p.uf.toLowerCase()}/${p.outros.find((o) => o.atual)?.slug}${p.outros.some((o) => o.atual && o.chave.startsWith("tse-")) ? "#emendas-antes" : ""}`}>página de {p.outros.find((o) => o.atual)?.cargo.toLowerCase()}</a>, com todos os anos.</p>
             ) : (
-              <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. Suplentes que ficam pouco tempo no cargo em geral não têm emendas próprias.`}</p>
+              <>
+                <p class="texto">{p.autor ? `Nenhuma emenda individual ${dela} foi paga em ${ano}.` : `Não achamos emendas pagas em nome ${dela} desde 2023. Suplentes que ficam pouco tempo no cargo em geral não têm emendas próprias.`}</p>
+                <NomesDasEmendas p={p} ano={ano} />
+              </>
             )}
           </section>
         </div>

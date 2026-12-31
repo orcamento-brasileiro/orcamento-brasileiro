@@ -91,7 +91,7 @@ const rotuloGrupo = (i: number, g: [number | null, number][]) =>
                     <tr data-uf={uf} data-esfera={esfera} class={razao >= limite ? "cara" : undefined}>
                       <td>
                         {link ? <a href={link} target="_blank" rel="noopener">{comprador}</a> : comprador}
-                        <small>{ESFERA[esfera] ?? esfera}{c ? <> · <a href={`${caminhoCidade(c)}/detalhes/#precos`}>{c.nome} ({c.uf})</a></> : uf && <> · {uf}</>} · {modalidade}</small>
+                        <small>{ESFERA[esfera] ?? esfera}{c ? <> · <a href={`${caminhoCidade(c)}/#precos`}>{c.nome} ({c.uf})</a></> : uf && <> · {uf}</>} · {modalidade}</small>
                       </td>
                       <td>{dataCurta(data)}</td>
                       <td class="num">{precoUnit(preco)}</td>

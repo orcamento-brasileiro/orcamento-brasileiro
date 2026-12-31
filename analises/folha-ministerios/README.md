@@ -1,6 +1,6 @@
 # De cada R$ 100 da folha de cada ministério, quanto vai para quem já saiu do serviço?
 
-02/12/2026. Página: https://orcamentobrasileiro.com.br/analises/folha-ministerios
+02/12/2026. Página: https://orcamento.com.br/analises/folha-ministerios
 
 Todos os números da página saem de `uv run analise-folha-ministerios` e estão em [resultados.json](resultados.json).
 A página não refaz conta nenhuma.

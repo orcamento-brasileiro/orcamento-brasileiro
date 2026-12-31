@@ -125,11 +125,16 @@ fila_independente() {
   pipe pode-falhar "Escolas" escolas
   pipe pode-falhar "Matrículas" matriculas
   pipe pode-falhar "Saneamento (Censo 2022)" saneamento
+  # Analfabetismo (IBGE): baixa só a PNAD, que ganha um ano por ano; os Censos não mudam e vêm da cópia versionada.
+  pipe pode-falhar "Analfabetismo (PNAD e Censos)" analfabetismo
   # O explorador e o mapa das emendas (/emendas, /emendas/mapa): o emendas-explorador.yml refaz os Parquet e a pasta
   # versionada do mapa toda terça, envia ao bucket e abre um pull request com os dois resumos; aqui só esses resumos,
   # que dizem às páginas qual versão está no ar.
   pipe pode-falhar "Explorador de emendas" explorador-emendas --sem-baixar
   pipe pode-falhar "Mapa das emendas" emendas-mapa --sem-baixar
+  # O mesmo mapa com as emendas dos deputados estaduais (o botão "Deputados estaduais"): a pasta é feita a cada três meses
+  # pelo emendas-estaduais.yml; aqui só o resumo.
+  pipe pode-falhar "Mapa das emendas estaduais" emendas-mapa-estadual --sem-baixar
   # Os vídeos da série "Sua Cidade" (o bloco "Em vídeo" da aba A prefeitura): a lista que o robô da série sobe ao bucket
   # de 2 em 2 horas (docs/video-vox/caixa/videos_site.py). Se o download falhar, fica a versão no ar ou a cópia.
   pipe_ref "Vídeos das cidades" pipeline/referencia/videos-cidade.json site/public/data/cidades/videos.json videos-cidade
@@ -217,9 +222,12 @@ fila_independente() {
   # Políticos (deputados federais e senadores: cota, gabinete, emendas e TSE): o politicos.yml baixa todo dia 5 e abre
   # um pull request com a cópia de referência; aqui só essa cópia.
   pipe pode-falhar "Políticos" politicos --sem-baixar
+  # As emendas de quando a pessoa estava na outra esfera (a página do político): o politicos.yml refaz junto.
+  pipe pode-falhar "Políticos nas duas esferas" duas-esferas --sem-baixar
   # Emendas dos deputados estaduais (a seção da cidade e "Para onde mandou emendas" em /politicos): cada estado publica
-  # de um jeito, e alguns portais só respondem do Brasil; a carga é à mão (uv run emendas-estaduais, docs/rodar-a-mao.md).
-  # Aqui, a cópia de referência.
+  # de um jeito, e alguns portais só respondem do Brasil; uma máquina de casa lê os 27 a cada três meses
+  # (.github/scripts/fora-do-github/emendas-estaduais-trimestral.sh) e o emendas-estaduais.yml confere e abre um pull
+  # request com a cópia de referência; aqui só essa cópia.
   pipe pode-falhar "Emendas dos deputados estaduais" emendas-estaduais --sem-baixar
 }
 
@@ -266,6 +274,11 @@ fila_mapa() {
   # Quem as prefeituras pagaram com o dinheiro das emendas (painel do TCU): o painel-tcu-emendas.yml refaz o resumo toda
   # semana e abre um pull request com pipeline/referencia/emendas-fornecedores.json; aqui só a cópia.
   pipe pode-falhar "Fornecedores das emendas (TCU)" emendas-fornecedores --sem-baixar
+  # O que as prefeituras já mostraram que pagaram com emenda Pix (Transferegov): o emendas-pix-notas.yml refaz o resumo
+  # todo mês e abre um pull request com pipeline/referencia/emendas-pix-notas.json; aqui só a cópia.
+  pipe pode-falhar "Notas das emendas Pix (Transferegov)" emendas-pix-notas --sem-baixar
+  # As notas fiscais na página de cada emenda Pix: só a cópia da referência; os arquivos estão no bucket.
+  pipe pode-falhar "Notas fiscais das emendas" emendas-notas --sem-baixar
   pipe pode-falhar "Mortalidade infantil" saude
   pipe pode-falhar "Homicídios" seguranca
   # Os Parquet do explorador vão para o bucket pelo contratos.yml; aqui só o resumo (cópia de referência).

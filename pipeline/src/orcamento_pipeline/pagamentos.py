@@ -60,6 +60,7 @@ from collections import Counter, defaultdict
 
 from . import cidades as c
 from . import fonte_recurso as fr
+from .cpf import conferir_json
 from .fontes import CONTEXTO_TLS, USER_AGENT, ano_fechado
 
 URL = "https://download.tce.pb.gov.br/dados-abertos/dados-consolidados/despesas/despesas-{ano}.zip"
@@ -93,7 +94,9 @@ ORGAO_NOME = re.compile(
 # Unidades gestoras que são consórcios de municípios: o arquivo põe cada uma na cidade-sede.
 CONSORCIO_UG = re.compile(r"(?i)\s*cons[oó]rcio")
 # "12.345.678 FULANO DE TAL" ou "FULANO DE TAL 12345678901 - LOJA": o nome do MEI é o da pessoa, às vezes com o CPF.
-MEI = re.compile(r"^\d{2}\.?\d{3}\.?\d{3}\s|(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)")
+# O CPF aparece junto ou com ponto, traço, barra e espaços ("028.633.156 - 09", "999.999.999.99", "999 999 999 99").
+CPF_NO_NOME = re.compile(r"(?<!\d)\d{3}[.,\s]?\s?\d{3}[.,\s]?\s?\d{3}\s*[./-]?\s*\d{2}(?!\d)")
+MEI = re.compile(rf"^\d{{2}}\.?\d{{3}}\.?\d{{3}}\s|{CPF_NO_NOME.pattern}")
 
 
 def _sem_acento(s: str) -> str:
@@ -281,6 +284,7 @@ def copiar_referencia() -> None:
         destino = SAIDA.with_name(ref.name)
         destino.parent.mkdir(parents=True, exist_ok=True)
         doc = fr.no_site(json.loads(ref.read_text(encoding="utf-8")))
+        conferir_json(doc, ref.name)
         destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"saída: {destino.relative_to(c.RAIZ)} (cópia de {ref.relative_to(c.RAIZ)})")
 
@@ -323,6 +327,7 @@ def main() -> None:
     ibge_por_nome = {_chave(e["ente"]): str(e["cod_ibge"]) for e in c.baixar_entes() if e["esfera"] == "M" and e["uf"] == "PB"}
     mun, fora = resumir(arq, ibge_por_nome)
     doc = {"fonte": FONTE, "ano": args.ano, "uf": "PB", "tipos": TIPOS, **fr.rotulos("PB", mun), "mun": mun}
+    conferir_json(doc, REFERENCIA.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for destino in (SAIDA, REFERENCIA):
         destino.parent.mkdir(parents=True, exist_ok=True)

@@ -30,6 +30,7 @@ const quando = mesCnes ? `${MESES[Number(mesCnes) - 1]} de ${anoCnes}` : "";
 const NOMES: Record<string, [string, string]> = {
   "Posto ou unidade básica": ["posto ou unidade básica", "postos e unidades básicas"],
   "Urgência": ["unidade de urgência", "unidades de urgência"],
+  "Ambulância": ["ambulância", "ambulâncias"],
   "Hospital": ["hospital", "hospitais"],
   "Especialidades": ["centro de especialidades", "centros de especialidades"],
   "Exames": ["unidade de exames", "unidades de exames"],
@@ -45,7 +46,7 @@ const lista = (grupos: [string, number][]) => {
 };
 const VISIVEIS = 5;
 // Os atendimentos sem internação das unidades da prefeitura (SIA): a soma e a linha de cada uma.
-const amb = (u?.unidades ?? []).reduce((s, x) => ({ a: s.a + x.atendimentos, e: s.e + x.exames, c: s.c + x.cirurgias, v: s.v + x.valor }), { a: 0, e: 0, c: 0, v: 0 });
+const amb = (u?.unidades ?? []).reduce((s, x) => ({ a: s.a + x.atendimentos, e: s.e + x.exames, c: s.c + x.cirurgias, v: s.v + x.valor }), { a: 0, e: 0, c: 0, v: 0 }), registros = amb.a + amb.e + amb.c;
 const contagem = (n: number, um: string, varios: string) => `${nf0.format(n)} ${n === 1 ? um : varios}`;
 const emLista = (partes: string[]) => partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0] ?? "";
 // O que as unidades da prefeitura registraram no SISAB (atenção básica): a soma e a linha de cada uma.
@@ -97,10 +98,11 @@ const producao = (x: { atendimentos: number; exames: number; cirurgias: number; 
   if (!partes.length && x.valor <= 0) return "";
   return [partes.join(" e "), x.valor > 0 ? `${moedaCurta(x.valor)} pela tabela` : ""].filter(Boolean).join(" · ");
 };
-// O cartão: os tipos de unidade da prefeitura com nome curto (os 5 maiores; o resto junto em "Outras").
+// O cartão: os tipos de unidade da prefeitura com nome curto (seis; o resto junto em "Outras").
 const ROTULO: Record<string, string> = {
   "Posto ou unidade básica": "Postos de saúde",
   "Urgência": "Unidades de urgência",
+  "Ambulância": "Ambulâncias",
   "Hospital": "Hospitais da prefeitura",
   "Especialidades": "Centros de especialidades",
   "Exames": "Unidades de exames",
@@ -111,20 +113,23 @@ const ROTULO: Record<string, string> = {
   "Academia da saúde": "Academias da saúde",
 };
 const CURTO: Record<string, string> = {
-  "Posto ou unidade básica": "postos", "Urgência": "urgência", "Hospital": "hospitais", "Especialidades": "especialidades",
+  "Posto ou unidade básica": "postos", "Urgência": "urgência", "Ambulância": "ambulâncias", "Hospital": "hospitais", "Especialidades": "especialidades",
   "Exames": "exames", "Saúde mental (CAPS)": "CAPS", "Atenção domiciliar": "atenção em casa", "Vigilância em saúde": "vigilância",
   "Vacinação": "vacinação", "Academia da saúde": "academias",
 };
 const grupos = u?.porGrupo ?? [];
 // Com hospitais, as unidades ficam fechadas em "Ver as N unidades"; sem hospitais, a lista é só delas.
 const CaixaUnidades = u && u.hospitais.length > 0 ? "details" : "div";
-// Os tipos que o leitor procura vêm primeiro (postos, urgência, especialidades, CAPS, hospitais); o resto, por tamanho.
-const ORDEM = ["Posto ou unidade básica", "Urgência", "Especialidades", "Saúde mental (CAPS)", "Hospital"];
+// Os tipos que o leitor procura vêm primeiro (postos, urgência, especialidades, CAPS, hospitais) e as
+// ambulâncias logo depois, para não se misturarem às "Outras"; o resto, por tamanho.
+const ORDEM = ["Posto ou unidade básica", "Urgência", "Especialidades", "Saúde mental (CAPS)", "Hospital", "Ambulância"];
 const ordenados = [...grupos].sort((a, b) =>
   (ORDEM.indexOf(a[0]) + 1 || 99) - (ORDEM.indexOf(b[0]) + 1 || 99) || b[1] - a[1]);
-const gruposCartao: [string, number][] = (ordenados.length > 6
-  ? [...ordenados.slice(0, 5), ["Outras", ordenados.slice(5).reduce((s, [, n]) => s + n, 0)] as [string, number]]
+const gruposCartao: [string, number][] = (ordenados.length > 7
+  ? [...ordenados.slice(0, 6), ["Outras", ordenados.slice(6).reduce((s, [, n]) => s + n, 0)] as [string, number]]
   : ordenados).map(([g, n]) => [g === "Outras" ? "Outras" : ROTULO[g] ?? g, n]);
+const notaAmbulancia = grupos.some(([g]) => g === "Ambulância")
+  ? " Cada ambulância tem um cadastro próprio no SUS e por isso entra na conta das unidades; as motos e os barcos de resgate contam como ambulância." : "";
 const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase()).join(", ") + (ordenados.length > 3 ? "…" : "");
 ---
 
@@ -132,14 +137,14 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
   <section class="cc">
     <p class="cc-resp">
       {u.unidades.length > 0 && <><strong>{nf0.format(u.unidades.length)} {u.unidades.length === 1 ? "unidade de saúde" : "unidades de saúde"}</strong> da prefeitura.{u.hospitais.length > 0 && " "}</>}
-      {u.hospitais.length > 0 && <>Em {u.ano}, {u.hospitais.length === 1 ? "o hospital da cidade fez" : `os ${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
+      {u.hospitais.length > 0 && <>Em {u.ano}, {u.hospitais.length === 1 ? "um hospital da cidade fez" : `${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
       <strong>{nf0.format(internacoes)} {internacoes === 1 ? "internação" : "internações"}</strong> pelo SUS.</>}
     </p>
     <div class="cc-big">
       {u.unidades.length > 0 && (
         <div><span>Unidades da prefeitura</span><strong>{nf0.format(u.unidades.length)}</strong><small>{tiposCurtos}</small></div>
       )}
-      <div><span>Hospitais na cidade</span><strong>{nf0.format(u.hospitais.length)}</strong><small>que atendem pelo SUS</small></div>
+      <div><span>Hospitais com internação</span><strong>{nf0.format(u.hospitais.length)}</strong><small>pelo SUS, em {u.ano}</small></div>
       {u.hospitais.length > 0 && (
         <div><span>Internações, {u.ano}</span><strong>{nf0.format(internacoes)}</strong><small>pelo SUS</small></div>
       )}
@@ -166,14 +171,15 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
         )}
         {u.unidades.length > 0 && (
           <CaixaUnidades class="cc-x-unidades" data-cc-busca>
-            {u.hospitais.length > 0 && <summary class="ver-todas">Ver as {nf0.format(u.unidades.length)} unidades da prefeitura</summary>}
-            {u.unidades.length >= 7 && (
+            {u.hospitais.length > 0 && <summary class="ver-todas">Ver {u.unidades.length === 1 ? "1 unidade" : `as ${nf0.format(u.unidades.length)} unidades`} da prefeitura</summary>}
+            {u.unidades.length >= 7 && u.unidades.length <= 40 && (
               <label class="cc-x-busca">
                 <span>Procure pelo nome ou pelo bairro</span>
                 <input type="search" data-cc-filtro placeholder="Ex.: Centro, UPA" autocomplete="off" />
               </label>
             )}
-            <ul class="cc-ls">
+            {/* Com mais de 40, lib/listas.ts mostra aos poucos e põe a busca. */}
+            <ul class="cc-ls" data-lista-longa={u.unidades.length > 40 ? "Ver as {n}" : undefined} data-mostra="10">
               {u.unidades.map((x) => (
                 <li data-cc-item={`${x.nome} ${x.bairro} ${x.grupo}`.toLowerCase()}>
                   <div>
@@ -223,10 +229,11 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
     )}
     {(amb.v > 0 || u.hospitais.length > 0) && (
       <p class="menor">
-        {amb.v > 0 && <>No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
+        {amb.v > 0 && registros === 0 && <>Pelo atendimento sem internação das unidades da prefeitura, o SUS pagou {moedaExtenso(amb.v)} pela tabela em {u.ano}. </>}
+        {amb.v > 0 && registros > 0 && <>No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
         {([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])
           .filter(([n]) => n > 0).map(([n, um, varios]) => contagem(n, um, varios)).reduce((s, t, i, l) => s + (i === 0 ? "" : i === l.length - 1 ? " e " : ", ") + t, "")},
-        pelos quais o SUS pagou {moedaExtenso(amb.v)} pela tabela. </>}
+        {registros === 1 ? " pelo qual" : " pelos quais"} o SUS pagou {moedaExtenso(amb.v)} pela tabela. </>}
         {u.hospitais.length > 0 && <>Pelas {nf0.format(internacoes)} internações de {u.ano}, o SUS pagou {moedaExtenso(valor)} pela tabela aos hospitais da cidade. Entram também os hospitais do estado e os sem fins lucrativos, como as Santas Casas, que atendem gente de toda a região.</>}
       </p>
     )}
@@ -245,6 +252,7 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
       O valor das internações e dos procedimentos do SIA é o que o SUS paga pela tabela nacional; não é o custo da
       unidade, que tem salários e outras despesas pagas por fora, sobretudo nas públicas. Os nomes vêm do cadastro, às vezes sem acentos.
       Unidades da prefeitura no cadastro do SUS de {quando}.
+      {notaAmbulancia}
     </p>
     <p class="fonte">Fonte: {u.fonte}. Cadastro de {quando}; internações e atendimentos de {u.ano}{quandoCob && `; cobertura de ${quandoCob}`}.</p>
   </section>
@@ -309,17 +317,18 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
           )}
         </p>
       )}
-      {amb.v > 0 && (
+      {amb.v > 0 && registros === 0 && <p>Pelo atendimento sem internação das unidades da prefeitura, o SUS pagou {moedaExtenso(amb.v)} pela tabela em {u.ano}.</p>}
+      {amb.v > 0 && registros > 0 && (
         <p>
           No sistema que o SUS usa para pagar o atendimento sem internação (SIA), as unidades da prefeitura registraram em {u.ano}{" "}
           <strong>{([[amb.a, "procedimento", "procedimentos"], [amb.e, "exame", "exames"], [amb.c, "cirurgia sem internação", "cirurgias sem internação"]] as [number, string, string][])
             .filter(([n]) => n > 0).map(([n, um, varios]) => contagem(n, um, varios)).reduce((s, t, i, l) => s + (i === 0 ? "" : i === l.length - 1 ? " e " : ", ") + t, "")}</strong>,
-          pelos quais o SUS pagou {moedaExtenso(amb.v)} pela tabela.
+          {registros === 1 ? " pelo qual" : " pelos quais"} o SUS pagou {moedaExtenso(amb.v)} pela tabela.
         </p>
       )}
       {u.hospitais.length > 0 && (
         <p>
-          Em {u.ano}, {u.hospitais.length === 1 ? "o hospital da cidade fez" : `os ${nf0.format(u.hospitais.length)} hospitais da cidade que atendem pelo SUS fizeram`}{" "}
+          Em {u.ano}, {u.hospitais.length === 1 ? "um hospital da cidade fez" : `${nf0.format(u.hospitais.length)} hospitais da cidade fizeram`}{" "}
           <strong>{nf0.format(internacoes)} internações pelo SUS</strong>, pelas quais o SUS pagou {moedaExtenso(valor)} pela tabela.
           Entram também os hospitais do estado e os sem fins lucrativos, como as Santas Casas, que atendem gente de toda a região.
         </p>
@@ -338,6 +347,7 @@ const tiposCurtos = ordenados.slice(0, 3).map(([g]) => CURTO[g] ?? g.toLowerCase
       <p class="menor">
         O valor das internações e dos procedimentos do SIA é o que o SUS paga pela tabela nacional; não é o custo da
         unidade, que tem salários e outras despesas pagas por fora, sobretudo nas públicas. Os nomes vêm do cadastro, às vezes sem acentos.
+        {notaAmbulancia}
       </p>
     </div>
     <div class="lado">

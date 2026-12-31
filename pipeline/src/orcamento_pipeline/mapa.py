@@ -12,7 +12,8 @@ Saídas em site/public/data/mapa/:
 - anos/{ano}.json   {"mun": {ibge: registro}, "uf": {id: registro}}
 - areas/{ano}.json  gasto por função (28 áreas) de cada ente
 - contas/{ano}.json despesa por natureza e balanço patrimonial de cada município e estado
-                    ({id: {"n": contas.NATUREZA, "b": contas.BALANCO}}), dos anexos I-D e I-AB
+                    ({id: {"n": contas.NATUREZA, "b": contas.BALANCO}}), dos anexos I-D e I-AB; nos estados que
+                    lançam como gasto o ICMS e o IPVA das prefeituras, "r" é o que saiu das contas (repasse.py)
 - nomes.json        nomes de municípios, estados e áreas
 - serie.json        despesa e receita de cada ente em todos os anos
 - ipca.json         fatores para corrigir pela inflação
@@ -20,7 +21,7 @@ Saídas em site/public/data/mapa/:
                     sai de `uv run rfb`, em rfb-mun/{ano}.json
 - municipios.geojson, estados.geojson  malhas do IBGE, simplificadas
 
-Cada registro é uma lista: população, despesa, saúde, educação, segurança, pago e, quando há
+Cada registro é uma lista: população (a do IBGE para o mesmo ano, de 2024 em diante: ver moradores.py), despesa, saúde, educação, segurança, pago e, quando há
 receita, os valores de `receitas.CAMPOS`, na mesma ordem. A página do mapa (site/public/mapa/)
 depende dessa ordem: mudar aqui exige mudar o objeto `I` de lá.
 """
@@ -36,9 +37,10 @@ from datetime import date
 from pathlib import Path
 
 from . import cidades as c
+from . import moradores, repasse
+from . import receitas as rc
 from .fontes import CONTEXTO_TLS, USER_AGENT, baixar_ipca
-from .contas import ANEXOS as ANEXOS_CONTAS, balanco, filtro as filtro_contas, natureza
-from .receitas import receita
+from .contas import ANEXOS as ANEXOS_CONTAS, NATUREZA, balanco, filtro as filtro_contas, natureza
 from .transformar import fatores_ipca
 
 SAIDA = c.RAIZ / "site" / "public" / "data" / "mapa"
@@ -48,23 +50,24 @@ URL_RFB = "https://www.gov.br/receitafederal/dados/arrecadacao-estado.csv"
 URL_MALHA = ("https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR"
              "?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao={nivel}")
 MALHAS = {"municipio": "municipios.geojson", "UF": "estados.geojson"}
-ANEXO_RECEITA = "DCA-Anexo I-C"
-CAMPOS_CACHE_RECEITA = ("coluna", "conta", "cod_conta", "valor", "populacao")
 FUNCOES_DESTAQUE = ("10", "12", "06")  # saúde, educação, segurança pública
 
 
-def filtro_receita(itens: list[dict]) -> list[dict]:
-    return [{k: i.get(k) for k in CAMPOS_CACHE_RECEITA} for i in itens]
+def registro(ibge: str, ano: int, itens_despesa: list[dict] | None, itens_receita: list[dict] | None) -> tuple[list[int] | None, dict | None]:
+    """(registro do mapa, resumo da despesa) de um ente num ano.
 
-
-def registro(itens_despesa: list[dict] | None, itens_receita: list[dict] | None) -> tuple[list[int] | None, dict | None]:
-    """(registro do mapa, resumo da despesa) de um ente num ano."""
+    Nos estados, sem o ICMS e o IPVA entregues às prefeituras, no gasto e na receita (repasse.py).
+    """
     d = c.resumir(itens_despesa) if itens_despesa else None
-    if not d or not d["pop"]:
+    if d:
+        d["pop"] = moradores.do_ano(ibge, ano, d["pop"])
+    if not d or not d["pop"] or not repasse.tirar(ibge, d, itens_receita):
         return None, None
     f = d["funcoes"]
     r = [d["pop"], d["total"]["emp"]] + [f.get(k, [0.0])[0] for k in FUNCOES_DESTAQUE] + [d["total"]["pago"]]
-    rec = receita(itens_receita) if itens_receita else None
+    rec = rc.receita(itens_receita) if itens_receita else None
+    if rec:
+        rec = repasse.tirar_da_receita(rec, d, itens_receita)
     return [round(x) for x in r + (rec or [])], d
 
 
@@ -147,24 +150,27 @@ def main() -> None:
     serie: dict = {"anos": anos, "mun": {}, "uf": {}}
     for n, ano in enumerate(anos):
         despesa = c.CacheAno(ano)
-        receitas = c.CacheAno(ano, anexo="dca-ic", filtro=filtro_receita)
+        receitas = c.CacheAno(ano, anexo="dca-ic", filtro=rc.filtro)
         # Despesa por natureza e balanço patrimonial (municípios: arquivos do FINBRA).
         por_natureza = c.CacheAno(ano, anexo="dca-id", filtro=filtro_contas("dca-id"))
         patrimonio = c.CacheAno(ano, anexo="dca-iab", filtro=filtro_contas("dca-iab"))
         if ano >= c.PRIMEIRO_ANO:  # estados: receitas, natureza e balanço vêm da API
-            for cache, anexo in ((receitas, ANEXO_RECEITA), (por_natureza, ANEXOS_CONTAS["dca-id"][0]), (patrimonio, ANEXOS_CONTAS["dca-iab"][0])):
+            for cache, anexo in ((receitas, rc.ANEXO), (por_natureza, ANEXOS_CONTAS["dca-id"][0]), (patrimonio, ANEXOS_CONTAS["dca-iab"][0])):
                 for uf in nomes["uf"]:
                     c.baixar_dca(cache, ano, int(uf), anexo=anexo)
                 cache.salvar()
         doc: dict = {"mun": {}, "uf": {}}
         areas: dict = {"mun": {}, "uf": {}}
+        repasses: dict[str, int] = {}
         for esfera in ("mun", "uf"):
             for ibge in nomes[esfera]:
-                r, d = registro(despesa.obter(int(ibge)), receitas.obter(int(ibge)))
+                r, d = registro(ibge, ano, despesa.obter(int(ibge)), receitas.obter(int(ibge)))
                 if not r:
                     continue
                 doc[esfera][ibge] = r
                 areas[esfera][ibge] = {k: round(v[0]) for k, v in d["funcoes"].items() if v[0] > 0}
+                if "repasse" in d:
+                    repasses[ibge] = round(d["repasse"][0])
                 for k in d["funcoes"]:
                     nomes["areas"][k] = d["nomes"][k]
                 s = serie[esfera].setdefault(ibge, [[None] * len(anos), [None] * len(anos)])
@@ -176,8 +182,11 @@ def main() -> None:
         for ibge in [*doc["mun"], *doc["uf"]]:
             n = natureza(por_natureza.obter(int(ibge)) or [])
             b = balanco(patrimonio.obter(int(ibge)) or [])
-            if n or b:
-                contas[ibge] = {k: v for k, v in (("n", n), ("b", b)) if v}
+            r = repasses.get(ibge)
+            if n and r:   # o repasse está nas "outras despesas correntes"
+                n[NATUREZA.index("custeio")] -= r
+            if n or b or r:
+                contas[ibge] = {k: v for k, v in (("n", n), ("b", b), ("r", r)) if v}
         (SAIDA / "contas" / f"{ano}.json").write_text(json.dumps(contas, separators=(",", ":")))
         print(f"{ano}: {len(doc['mun'])} municípios ({sum(1 for r in doc['mun'].values() if len(r) > 6)} com receita), "
               f"{len(doc['uf'])} estados ({sum(1 for r in doc['uf'].values() if len(r) > 6)} com receita); "

@@ -79,6 +79,11 @@ if (corpo && !corpo.includes("data-parte=")) corpo = recolherMetodo(corpo);
     align-self: flex-start; margin: 4px 0 0; min-height: 40px; padding: 0 14px; border: 1px solid var(--tinta); background: none;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer;
   }
+  .corpo :global(.ver-todas[hidden]) { display: none; }
+  .corpo :global(.lista-pe) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+  .corpo :global(.lista-conta) { flex-basis: 100%; margin: 8px 0 0; font-size: 14px; color: var(--texto-3); }
+  .corpo :global(.lista-busca) { display: flex; flex-direction: column; gap: 4px; max-width: 380px; margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+  .corpo :global(.lista-busca input) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--tinta); border-radius: 0; background: #fffdf8; font: inherit; font-size: 16px; font-weight: 400; color: var(--tinta); }
   .corpo :global(.ver-todas:hover) { background: var(--papel-escuro); }
   .corpo :global(.ver-todas:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
 

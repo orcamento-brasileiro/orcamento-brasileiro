@@ -280,7 +280,7 @@ def coletar_lote(orgaos, meses, paralelo, coletor):
                 e["situacao"] = "erro"
             e["detalhe"] = type(exc).__name__
             if isinstance(exc, (ValueError, RuntimeError, Verificacao, comum.SemConsulta)) and str(exc):
-                e["detalhe"] = str(exc).splitlines()[0][:180]
+                e["detalhe"] = comum.sem_credencial(str(exc)).splitlines()[0][:180]
         e["competencias"] = " ".join(periodos)
         with gravacao:
             est[o["ibge"], o["orgao"]] = e

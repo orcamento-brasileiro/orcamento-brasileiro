@@ -8,11 +8,13 @@ interface Props {
   title: string;
   description?: string;
   /** Linha fina abaixo do cabeçalho (data e exercício), como na página inicial. */
-  dateline?: { esquerda: string; direita: string; celular: string };
+  dateline?: { esquerda: string; direita: string; celular?: string };
+  /** Esconde "Continue por aqui" no celular: o início já oferece os caminhos, e os assuntos estão no ☰. */
+  semContinueNoCelular?: boolean;
 }
-const { title, description = "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.", dateline } = Astro.props;
+const { title, description = "De onde vem e para onde vai o dinheiro público da sua cidade, do seu estado e do país.", dateline, semContinueNoCelular = false } = Astro.props;
 // Endereço absoluto desta página (canonical e prévia do link) e a imagem da prévia.
-const site = Astro.site ?? new URL("https://orcamentobrasileiro.com.br");
+const site = Astro.site ?? new URL("https://orcamento.com.br");
 const urlPagina = new URL(Astro.url.pathname, site).href;
 const imagemPrevia = new URL("/previa.png", site).href;
 const path = Astro.url.pathname;
@@ -56,9 +58,11 @@ const GRUPOS: { nome: string; itens: ItemMenu[] }[] = [
     { href: "/estados", nome: "Estados", desc: "Quanto cada governo estadual gastou, área por área, por morador." },
     { href: "/mapa/", nome: "Mapa", desc: "Todas as cidades do país num mapa, para comparar." },
     { href: "/comparar", nome: "Comparar", desc: "Duas cidades ou dois estados lado a lado." },
-    { href: CAMINHO_INDICE, nome: NOME_INDICE, desc: `${NOME_INDICE_COMPLETO}: onde se vive melhor, uma nota de 0 a 10 para cada cidade.` },
-    { href: "/transparencia-verificada", nome: "O portal mostra a folha?", desc: "Prefeitura por prefeitura e Câmara por Câmara: o portal entrega mesmo quanto ganham os políticos." },
-    { href: "/indice-de-gestao", nome: "A prefeitura cuida bem do dinheiro?", desc: "Uma letra de A a D por prefeitura: as contas, as regras da lei e o portal." },
+    { href: CAMINHO_INDICE, nome: "Índices", desc: "Uma nota para cada cidade: onde se vive melhor, se a prefeitura cuida do dinheiro e se o portal mostra a folha.", sub: [
+      { href: CAMINHO_INDICE, nome: `Onde se vive melhor (${NOME_INDICE})`, desc: `${NOME_INDICE_COMPLETO}: uma nota de 0 a 10 para cada cidade` },
+      { href: "/indice-de-gestao", nome: "Gestão da prefeitura", desc: "se cuida bem do dinheiro e cumpre a lei, de A a D" },
+      { href: "/transparencia-verificada", nome: "Transparência dos portais", desc: "se a prefeitura, a Câmara e o estado mostram mesmo a folha, de A a D" },
+    ] },
   ] },
   { nome: "Contratos, obras e emendas", itens: [
     { href: "/contratos", nome: "Contratos", desc: "O que prefeituras, governos estaduais e o governo federal contrataram, de quem e por quanto.", sub: [
@@ -76,6 +80,7 @@ const GRUPOS: { nome: string; itens: ItemMenu[] }[] = [
       { href: "/emendas/explorar", nome: "Explorar", desc: "todas as listas, por quem, onde e para quê" },
       { href: "/emendas/buscar", nome: "Buscar emenda por emenda", desc: "por lugar, parlamentar ou assunto" },
       { href: "/emendas/mapa", nome: "No mapa", desc: "para onde vai e quem manda" },
+      { href: "/emendas/estados", nome: "Dos deputados estaduais", desc: "estado por estado, com o que cada um publica" },
     ] },
   ] },
   { nome: "Políticos e servidores", itens: [
@@ -104,6 +109,19 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Um arquivo de /_astro/ que não carregou é pedido de novo, uma vez, com outro endereço: a rede ou o navegador podem ter guardado
+      // a página inicial no lugar dele durante uma publicação (public/_headers).
+      addEventListener("error", function (e) {
+        var a = e.target, k = a && a.tagName === "SCRIPT" ? "src" : a && a.tagName === "LINK" ? "href" : "";
+        if (!k || a.dataset.denovo || !/\/_astro\//.test(a[k])) return;
+        var n = document.createElement(a.tagName);
+        [].forEach.call(a.attributes, function (x) { n.setAttribute(x.name, x.value); });
+        n.dataset.denovo = "1";
+        n[k] = a[k] + "?denovo=" + Date.now();
+        a.after(n);
+      }, true);
+    </script>
     <meta name="description" content={description} />
     <link rel="canonical" href={urlPagina} />
     <meta property="og:type" content="website" />
@@ -226,10 +244,10 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
         </div>
       </header>
       {dateline && (
-        <div class="dateline">
+        <div class:list={["dateline", { "so-largo": !dateline.celular }]}>
           <span class="so-largo">{dateline.esquerda}</span>
           <span class="so-largo">{dateline.direita}</span>
-          <span class="so-celular">{dateline.celular}</span>
+          {dateline.celular && <span class="so-celular">{dateline.celular}</span>}
         </div>
       )}
     </div>
@@ -239,7 +257,7 @@ const grupoAtual = (g: (typeof GRUPOS)[number]) => g.itens.some((i) => (i.sub ? 
     </main>
 
     <div class="wrap">
-      <nav class="rodape-nav" aria-label="Outras partes do site">
+      <nav class:list={["rodape-nav", { "so-largo": semContinueNoCelular }]} aria-label="Outras partes do site">
         <span>Continue por aqui</span>
         <ul>
           {GRUPOS.map((g, n) => <li><a href={g.itens[0].href} data-abre-grupo={n}>{g.nome}</a></li>)}

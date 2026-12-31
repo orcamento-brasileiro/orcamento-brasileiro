@@ -13,6 +13,10 @@ name: Contratos (PNCP)
 # limpo (CF_PURGE_TOKEN e CF_ZONE_ID). O Parquet de um ano novo tem outro nome (contratos-{ano}.parquet):
 # o site só passa a usá-lo quando o pull request com o resumo entra.
 #
+# O índice da busca (`uv run indice-contratos`, uns 285 MB) sai do Parquet novo e vai para uma pasta com a versão no
+# nome (explorador/contratos-{ano}-busca-{versão}/). O resumo traz o endereço dela: a página usa o índice antigo até o
+# pull request entrar. As pastas antigas ficam no bucket; apagar é à mão, e nunca a que o site no ar usa.
+#
 # Quando roda: toda segunda de janeiro a abril. O ano é o último fechado, e os contratos dele são
 # publicados até o fim de março do ano seguinte (contratos.py). De maio a dezembro não há dia novo.
 # A primeira execução de janeiro tem ~365 dias por baixar (16 páginas por dia, umas 3 a 4 h): o limite de
@@ -68,7 +72,7 @@ jobs:
         run: |
           mkdir -p site/public/data/cidades
           for f in municipios estados; do
-            curl -fsSL --retry 3 -o "site/public/data/cidades/$f.json" "https://orcamentobrasileiro.com.br/data/cidades/$f.json"
+            curl -fsSL --retry 3 -o "site/public/data/cidades/$f.json" "https://orcamento.com.br/data/cidades/$f.json"
           done
 
       # Os dias do ano (de 1º de janeiro a 31 de março do ano seguinte) que o bucket já tem.
@@ -135,7 +139,7 @@ jobs:
         run: |
           mkdir -p site/public/data/cidades site/public/data/mapa data/raw
           for f in cidades/municipios cidades/estados mapa/nomes; do
-            curl -fsSL --retry 3 -o "site/public/data/$f.json" "https://orcamentobrasileiro.com.br/data/$f.json"
+            curl -fsSL --retry 3 -o "site/public/data/$f.json" "https://orcamento.com.br/data/$f.json"
           done
           curl -fsSL --retry 3 "$ESPELHO/indice.txt" \
             | grep -E "/brutos/pncp/contratos-todos/(${ANO}[0-9]{4}|$((ANO + 1))0[1-3][0-9]{2})\.json\.gz$" > "$RUNNER_TEMP/dias.txt" || true
@@ -160,6 +164,8 @@ jobs:
             exit 0
           fi
           uv run --project pipeline explorador-contratos --ano "$ANO"
+          # --ligar escreve o endereço no resumo, que só vai ao ar com o pull request, depois do envio.
+          uv run --project pipeline indice-contratos --ano "$ANO" --ligar
           echo "parquet=sim" >> "$GITHUB_OUTPUT"
 
       - name: Ver se as cópias de referência mudaram
@@ -202,6 +208,17 @@ jobs:
               uvx --from b2 b2 file upload --no-progress --quiet "$BUCKET" "$arq" "explorador/$(basename "$arq")"
             done
           fi
+
+      # Mesmo sem dia novo: o resumo já aponta para esta pasta. O nome muda com o conteúdo, então nada é sobrescrito.
+      - name: Enviar o índice da busca
+        if: env.NA_MAIN == 'true' && steps.explorador.outputs.parquet == 'sim'
+        env:
+          B2_APPLICATION_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APPLICATION_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          for pasta in data/publico/contratos-"$ANO"-busca-*/; do
+            uvx --from b2 b2 sync --compare-versions size --no-progress "$pasta" "b2://$BUCKET/explorador/$(basename "$pasta")"
+          done
 
       # Os Parquet têm nome fixo, e a Cloudflare guarda cada arquivo por 30 dias: sem a limpeza, a borda
       # misturaria pedaços do Parquet anterior com os do novo (ver publicar.yml).

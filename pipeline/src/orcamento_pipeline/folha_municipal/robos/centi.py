@@ -31,7 +31,7 @@ import urllib.parse
 import urllib.request
 from datetime import date
 
-from ..comum import Http, Linha, SemConsulta, UA, mandato, sem_acento
+from ..comum import Http, Linha, SemConsulta, UA, mandato, sem_acento, sem_credencial
 
 EMPRESAS = ("outra:centi.com.br",)
 # A barreira do portal, para o índice de transparência verificada (comum.BARREIRAS): hCaptcha em todos os portais Centi.
@@ -549,6 +549,6 @@ def coletar(orgao: dict, meses: int, http: Http | None = None) -> tuple[list[Lin
                 raise
             ultimo = erro
         if tentativa < tentativas:
-            print(f"    falha transitória ({ultimo}); abrindo outra sessão Bright Data", flush=True)
+            print(f"    falha transitória ({sem_credencial(str(ultimo))}); abrindo outra sessão Bright Data", flush=True)
             time.sleep(5 * tentativa)
     raise _FalhaTransitoria(f"não consegui depois de {tentativas} tentativas: {ultimo}")

@@ -9,6 +9,8 @@
  * por cima da página, e só então o player carrega (youtube-nocookie); os links do Instagram e do YouTube ficam
  * lá dentro. Só com o Reel, a faixa leva ao Instagram.
  */
+import { deCidade } from "../lib/formato";
+
 interface Video {
   instagram: string;
   youtube?: string;
@@ -21,17 +23,15 @@ const lista = Object.values(arquivos)[0]?.cidades ?? {};
 interface Props {
   ibge: number;
   nome: string;
-  /** Continua na tela quando a pessoa escolhe outro ano (a página principal, onde o ano só muda as contas). */
-  fixo?: boolean;
 }
-const { ibge, nome, fixo = false } = Astro.props;
+const { ibge, nome } = Astro.props;
 const v = lista[String(ibge)];
 const capa = v?.capa ?? (v?.youtube ? `https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg` : null);
-const titulo = `Para onde foi o dinheiro da prefeitura de ${nome}`;
+const titulo = `Para onde foi o dinheiro da prefeitura ${deCidade(nome)}`;
 ---
 
 {v && (
-  <section class="video-cidade" aria-label="O vídeo da cidade" data-so-padrao={fixo ? undefined : "o vídeo"}>
+  <section class="video-cidade" aria-label="O vídeo da cidade" data-so-padrao="o vídeo">
     {v.youtube ? (
       <button type="button" class="faixa-video" data-abrir-video>
         <span class="recorte">{capa && <img src={capa} alt="" width="540" height="960" decoding="async" />}</span>

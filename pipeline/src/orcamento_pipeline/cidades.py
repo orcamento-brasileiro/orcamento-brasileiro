@@ -13,6 +13,12 @@ num único arquivo, data/raw/siconfi/dca-ie/{ano}.json.gz (ver CacheAno);
 respostas vazias (prefeitura que ainda não entregou) são consultadas de novo
 a cada execução. A API bloqueia
 acima do limite documentado de 1 requisição por segundo (HTTP 429), então as chamadas seguem esse ritmo.
+
+A população (valores por morador e faixa de tamanho) é a que vem com a DCA até 2023 e a estimativa do IBGE para o
+mesmo ano de 2024 em diante: a que o SICONFI manda ficou parada na prévia do Censo (ver moradores.py).
+
+Do gasto dos estados sai a parte das prefeituras no ICMS e no IPVA, que uns declaram como gasto e outros não (ver
+repasse.py). Para saber quem declara, os estados pedem também a receita do ano (Anexo I-C), que o mapa usa depois.
 """
 
 from __future__ import annotations
@@ -34,6 +40,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 
+from . import moradores
 from .fontes import CONTEXTO_TLS, USER_AGENT
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -267,6 +274,7 @@ def resumir(itens: list[dict]) -> dict | None:
     total = {"emp": 0.0, "pago": 0.0}
     funcoes: dict[str, list[float]] = {}
     subfuncoes: dict[str, float] = {}
+    subfuncoes_pago: dict[str, float] = {}
     nomes: dict[str, str] = {}
     pop = None
     achou_total = False
@@ -289,14 +297,15 @@ def resumir(itens: list[dict]) -> dict | None:
         cod, nome = _separar(conta)
         nomes[cod] = nome
         if "." in cod:
-            if col == COL_EMPENHADO:
-                subfuncoes[cod] = subfuncoes.get(cod, 0.0) + v
+            por_sub = subfuncoes if col == COL_EMPENHADO else subfuncoes_pago
+            por_sub[cod] = por_sub.get(cod, 0.0) + v
         else:
             par = funcoes.setdefault(cod, [0.0, 0.0])
             par[0 if col == COL_EMPENHADO else 1] += v
     if not achou_total or total["emp"] <= 0:
         return None
-    return {"total": total, "funcoes": funcoes, "subfuncoes": subfuncoes, "nomes": nomes, "pop": pop}
+    return {"total": total, "funcoes": funcoes, "subfuncoes": subfuncoes, "subfuncoes_pago": subfuncoes_pago,
+            "nomes": nomes, "pop": pop}
 
 
 def faixa_de(pop: int) -> int:
@@ -340,9 +349,41 @@ def baixar_lote(entes: list[dict], anos: list[int], paralelo: int, rotulo: str,
                 continue
             r = resumir(itens)
             if r:
+                r["pop"] = moradores.do_ano(e["cod_ibge"], ano, r["pop"])
                 resumos[ano][e["cod_ibge"]] = r
         print(f"  {len(resumos[ano])} com dados ({time.time() - t0:.0f}s)", flush=True)
     return resumos, pendentes
+
+
+def tirar_repasses(resumos: dict[int, dict[int, dict]]) -> set[int]:
+    """Tira do gasto dos estados, em cada ano, o ICMS e o IPVA entregues às prefeituras (repasse.py).
+
+    O ano de um estado sem a receita (a consulta falhou) sai de `resumos`, e o estado volta na lista de pendentes:
+    a página fica no ano anterior até a consulta dar certo.
+    """
+    from . import receitas, repasse   # aqui dentro porque os dois usam este módulo
+
+    pendentes: set[int] = set()
+    for ano, entes in resumos.items():
+        cache = CacheAno(ano, anexo="dca-ic", filtro=receitas.filtro)
+        try:
+            for ibge in list(entes):
+                itens = None if ibge == IBGE_DF else baixar_dca(cache, ano, ibge, anexo=receitas.ANEXO)
+                if not repasse.tirar(ibge, entes[ibge], itens):
+                    print(f"  aviso: {SIGLAS[ibge]} {ano} sem a receita: não dá para saber se o gasto inclui o repasse "
+                          "às prefeituras, e o ano fica de fora", flush=True)
+                    del entes[ibge]
+                    pendentes.add(ibge)
+        finally:
+            cache.salvar()
+        com = [SIGLAS[i] for i, r in entes.items() if "repasse" in r]
+        print(f"  {ano}: repasse às prefeituras fora do gasto de {', '.join(com) or 'nenhum estado'}", flush=True)
+    return pendentes
+
+
+def _repasse(r: dict) -> dict:
+    """{"repasse": [empenhado, pago]} se saiu do gasto do ente o que ele entregou às prefeituras; senão, nada."""
+    return {"repasse": [round(v) for v in r["repasse"]]} if r.get("repasse") else {}
 
 
 def montar(entes: list[dict], anos: list[int], resumos: dict[int, dict[int, dict]], pendentes: set[int],
@@ -383,7 +424,7 @@ def montar(entes: list[dict], anos: list[int], resumos: dict[int, dict[int, dict
         if ano is None and ibge in pendentes:
             continue
         if ano is None:
-            registros.append(base | {"pop": e["populacao"], "ano": None})
+            registros.append(base | {"pop": moradores.do_ano(ibge, anos[-1], e["populacao"]), "ano": None})
             continue
         r = resumos[ano][ibge]
         pop = r["pop"] or e["populacao"]
@@ -395,11 +436,12 @@ def montar(entes: list[dict], anos: list[int], resumos: dict[int, dict[int, dict
             "f": {c: [round(v[0]), round(v[1])] for c, v in r["funcoes"].items() if v[0] or v[1]},
             "s": {c: round(v) for c, v in r["subfuncoes"].items() if v},
             "hist": {str(a): round(resumos[a][ibge]["total"]["emp"]) for a in anos if ibge in resumos[a]},
-        })
+        } | _repasse(r))
 
     return {
         "gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "fonte": "SICONFI/Tesouro Nacional, DCA Anexo I-E",
+        "fonte_pop": f"{moradores.FONTE}, de {moradores.PRIMEIRO_ANO} em diante; antes, a população informada com a DCA",
         "anos": anos,
         "funcoes": funcoes,
         "subfuncoes": subfuncoes,
@@ -411,7 +453,7 @@ def montar(entes: list[dict], anos: list[int], resumos: dict[int, dict[int, dict
 
 def por_ano(resumos: dict[int, dict[int, dict]], anos: list[int], faixa: Callable[[int], int],
             pop_padrao: dict[int, int]) -> dict[int, dict[str, dict]]:
-    """{ano: {ibge: {pop, faixa, total, f, s}}}: o mesmo registro do documento principal, para cada ano."""
+    """{ano: {ibge: {pop, faixa, total, f, s, repasse?}}}: o mesmo registro do documento principal, para cada ano."""
     saida: dict[int, dict[str, dict]] = {}
     for ano in anos:
         saida[ano] = {}
@@ -424,7 +466,7 @@ def por_ano(resumos: dict[int, dict[int, dict]], anos: list[int], faixa: Callabl
                 "total": [round(r["total"]["emp"]), round(r["total"]["pago"])],
                 "f": {c: [round(v[0]), round(v[1])] for c, v in r["funcoes"].items() if v[0] or v[1]},
                 "s": {c: round(v) for c, v in r["subfuncoes"].items() if v},
-            }
+            } | _repasse(r)
     return saida
 
 
@@ -473,6 +515,7 @@ def main() -> None:
     estados = [e for e in todos if e["esfera"] in ("E", "D")]
     anos_estados = sorted(set(args.anos_estados) | set(anos))
     resumos, pendentes = baixar_lote(estados, anos_estados, args.paralelo, "estados")
+    pendentes |= tirar_repasses(resumos)
     doc = montar(estados, anos_estados, resumos, pendentes, lambda _pop: 0, ["estados"],
                  lambda e: {"nome": e["ente"], "uf": SIGLAS[e["cod_ibge"]], "capital": False})
     _gravar(doc, SAIDA_ESTADOS)

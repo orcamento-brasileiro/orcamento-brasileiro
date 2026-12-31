@@ -12,20 +12,30 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 
 from . import cidades as c
 from . import fonte_recurso as fr
 from . import pagamentos as pb
 from . import pagamentos_qlik as pq
+from .cpf import conferir_json
 
 MUNICIPIOS_DCA = c.RAIZ / "site" / "public" / "data" / "cidades" / "municipios.json"
 # Contas de folha que algumas prefeituras usam como credor, às vezes fora do grupo de pessoal (diaristas,
 # prestadores do SUS, ajudas de custo): é dinheiro que vai para pessoas, não para um fornecedor. Os coletores
 # põem essas linhas no grupo de pessoal (folha).
 FOLHA_NOME = re.compile(r"^(FOPAG|FOLHA\s+(DE\s+)?PAGAMENTO)\b")
-# Um CPF inteiro ou um número de 11 dígitos no nome, com ou sem pontos, traço e espaços ("028.633.156 - 09"):
-# nunca pode ir para o arquivo.
-CPF_NO_NOME = re.compile(r"(?<!\d)\d{3}\.?\s?\d{3}\.?\s?\d{3}\s*-?\s*\d{2}(?!\d)")
+# Um CPF inteiro ou um número de 11 dígitos no nome: nunca pode ir para o arquivo.
+CPF_NO_NOME = pb.CPF_NO_NOME
+
+
+def conferir_credores(uf: str, mun: dict) -> None:
+    """Para a carga se alguma lista de fornecedores tem um número de 11 dígitos no nome ou um CNPJ que não confere.
+    Só a contagem: o nome pode ser o de uma pessoa."""
+    ruins = Counter(lista for resumo in mun.values() for lista in pq.LISTAS for credor in resumo.get(lista, [])
+                    if CPF_NO_NOME.search(credor[0]) or not pb.cnpj_valido(credor[1]))
+    if ruins:
+        raise SystemExit(f"{uf}: credores que parecem pessoa física entre os fornecedores ({dict(ruins)}); nada foi gravado")
 
 
 def gravar(uf: str, fonte: str, ano: int, mun: dict, so: list[str] | None) -> None:
@@ -33,16 +43,14 @@ def gravar(uf: str, fonte: str, ano: int, mun: dict, so: list[str] | None) -> No
     Numa carga de algumas cidades, junta com as que já estavam no arquivo do mesmo ano."""
     if sem_nome := pq.completar_nomes(mun):
         print(f"  {sem_nome} fornecedores sem nome nem no cadastro de CNPJ: aparecem pelo CNPJ")
-    for resumo in mun.values():
-        for credor in resumo["credores"] + resumo.get("deEmenda", []):
-            if CPF_NO_NOME.search(credor[0]) or not pb.cnpj_valido(credor[1]):
-                raise SystemExit(f"{uf}: credor que parece pessoa física entre os fornecedores ({credor[0][:20]}…); nada foi gravado")
+    conferir_credores(uf, mun)
     destino, referencia = pq.saida(uf)
     if so and referencia.exists():
         antigo = json.loads(referencia.read_text(encoding="utf-8"))
         if antigo.get("ano") == ano:
             mun = {**antigo["mun"], **mun}
     doc = {"fonte": fonte, "ano": ano, "uf": uf, "tipos": pb.TIPOS, **fr.rotulos(uf, mun), "mun": dict(sorted(mun.items()))}
+    conferir_json(doc, referencia.name)
     texto = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
     for arq in (destino, referencia):
         arq.parent.mkdir(parents=True, exist_ok=True)

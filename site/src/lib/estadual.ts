@@ -65,7 +65,7 @@ function docDa(uf: string): Promise<DocEstadual | null> {
   return cache.get(uf)!;
 }
 
-const MINUSCULAS = new Set(["de", "da", "do", "das", "dos", "e", "em", "a", "o", "ao", "para", "com"]);
+const MINUSCULAS = new Set(["de", "da", "do", "das", "dos", "e", "em", "a", "o", "ao", "para", "com", "as", "à", "às", "aos", "na", "no", "nas", "nos", "por"]);
 /** "SECRETARIA DE ESTADO DA SAUDE" -> "Secretaria de Estado da Saude". Siglas curtas (SPE, R & H) ficam como estão. */
 function nomeProprio(s: string): string {
   if (s !== s.toUpperCase()) return s;

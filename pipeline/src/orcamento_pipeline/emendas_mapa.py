@@ -12,14 +12,21 @@ Senado (legislaturas 55 a 57), para casar cada autor com a foto oficial.
 
 Saída em data/publico/emendas-mapa/<versão>/ (o espelho leva para explorador/emendas-mapa/ no bucket;
 a versão vem do conteúdo dos Parquets e do FORMATO dos arquivos, e o cache nunca mistura duas cargas):
-- municipios.json   {"anos", "mun": {ibge: {n, u, s: [R$ mil por ano], st: {tipo: [por ano]},
+- municipios.json   {"anos", "mun": {ibge: {n, a, u, s: [R$ mil por ano], st: {tipo: [por ano]},
                      ar: [[área, R$ mil]×3], au: [[autor, R$ mil]×3], t: [[tipo, R$ mil]], ap: [[parlamentar, R$ mil]×3]}}}
+                     n é o nome oficial (IBGE); a só vem quando a página da cidade no site usa outro ("Açu", no IBGE "Assú"):
+                     é com ele que o mapa monta o link, e a busca acha pelos dois
 - autores.json      {autor: {foto: "fotos/<slug>.jpg", casa, partido, uf}}, só quem casou com o cadastro
 - por-autor.json    {"ibges": [...], "anos": [...], "autores": {autor: {tipo, t, p: [[i_mun, i_ano, R$ mil], ...]}}}
-- mun/<ibge>.json   [[emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto], ...], uma linha
-                     para cada favorecido de cada emenda. O objeto é o do próprio favorecido: texto, null (sem objeto
-                     informado) ou [[objeto ou null, R$ mil previstos], ...] quando nenhum vale para o total
+- mun/<ibge>.json   [[emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto, por_ano], ...],
+                     uma linha para cada favorecido de cada emenda. O objeto é o do próprio favorecido: texto, null (sem objeto
+                     informado) ou [[objeto ou null, R$ mil previstos], ...] quando nenhum vale para o total. O por_ano só
+                     vem quando a emenda foi paga em mais de um ano: {ano: R$ mil}, para a lista de um ano não somar os outros
 - fotos/<slug>.jpg  as fotos oficiais, copiadas (o site nunca aponta para a Câmara ou o Senado)
+- mini/<slug>.jpg   as mesmas, quadradas e pequenas (MINI px), para os rostos do mapa e das listas
+- rostos-uf.json e rostos-mun.json   quem mais mandou em cada ano para cada estado (os três maiores) e cada cidade (o maior):
+                     {"autores": [...], "lugares": {lugar: {tipo: [[[i_autor, R$ mil], ...] por ano, e no fim a soma dos anos]}}};
+                     tipo "" (Individual e Pix juntos), "Individual" ou "Pix". Só quem tem foto. O estado não conta Brasília, como o mapa
 e um resumo pequeno em site/public/data/emendas-mapa/resumo.json (cópia em pipeline/referencia/), com o
 endereço da versão no bucket, que a página lê no build. Localmente, um link simbólico em
 site/public/data/emendas-mapa/<versão> aponta para a pasta gerada, para o servidor de desenvolvimento.
@@ -36,26 +43,33 @@ import shutil
 import unicodedata
 import urllib.request
 from collections import defaultdict
+from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
 
 import duckdb
+from PIL import Image
 
 from . import cidades as c
+from . import contatos
+from .cpf import conferir_parquet
 from .fichas_emendas import versao
+from .nomes_ibge import nomes_ibge
 
 PUBLICO = c.RAIZ / "data" / "publico"
 PAGAMENTOS = PUBLICO / "emendas-pagamentos.parquet"
 TEXTOS = PUBLICO / "emendas-textos.parquet"
 SAIDA = PUBLICO / "emendas-mapa"
 CACHE_FOTOS = c.RAIZ / "data" / "raw" / "parlamentares"
+NOMES_SITE = c.RAIZ / "site" / "public" / "data" / "mapa" / "nomes.json"   # os nomes das páginas de cidade (mapa.py)
 SAIDA_RESUMO = c.RAIZ / "site" / "public" / "data" / "emendas-mapa" / "resumo.json"
 REFERENCIA_RESUMO = c.RAIZ / "pipeline" / "referencia" / "emendas-mapa-resumo.json"
 URL = "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/explorador/emendas-mapa"
 LEGISLATURAS = (55, 56, 57)   # 2015–2019, 2019–2023, 2023–2027
 PESSOA = ("Individual", "Pix")   # os tipos de emenda que têm um parlamentar por autor
 DF = "5300108"
-FORMATO = 2   # aumente quando mudar o que vai nos arquivos do mapa sem mudar os Parquets (2: uma linha por favorecido)
+MINI = 128   # o lado da foto pequena, em pixels: o rosto aparece com 28 a 60 px, e a tela do celular tem 2 a 3 pixels por px
+FORMATO = 5   # aumente quando mudar o que vai nos arquivos do mapa sem mudar os Parquets (5: o nome oficial das cidades)
 SEM_NUMERO = "Sem informação"   # o "número" dos pagamentos que a CGU publica sem dizer a emenda
 FOLGA = 1.05   # o pago pode passar um pouco do previsto (rendimento, arredondamento) sem que falte plano
 # O campo do objeto preenchido sem objeto nenhum.
@@ -83,8 +97,38 @@ def baixar_json(url: str, nome: str) -> dict:
     return json.loads(arq.read_text(encoding="utf-8"))
 
 
+def uf_do_mandato(p: dict) -> str | None:
+    """O estado do senador pelo mandato: o Senado só preenche o campo principal de parte deles."""
+    m = (p.get("Mandatos") or {}).get("Mandato") or []
+    return next((x["UfParlamentar"] for x in (m if isinstance(m, list) else [m]) if x.get("UfParlamentar")), None)
+
+
 def cadastro() -> dict[str, dict]:
-    """Deputados e senadores das legislaturas recentes, por nome comparável (nome de urna e nome civil)."""
+    """Deputados e senadores das legislaturas recentes, por nome comparável (nome de urna e nome civil).
+
+    Se a Câmara ou o Senado não responde, vale o que o mapa no ar já sabe dos parlamentares daquela casa: em 23/12/2026 a
+    Câmara não respondeu ao GitHub duas vezes seguidas, e a carga inteira parava por isso. Só o autor novo fica sem rosto."""
+    pessoas: dict[str, dict] = {}
+    for casa, ler in (("Câmara", da_camara), ("Senado", do_senado)):
+        try:
+            novas = ler()
+        except OSError as e:
+            print(f"::warning::Dados abertos ({casa}) sem resposta ({e}): fotos, partidos e estados vêm do mapa no ar")
+            novas = do_mapa_no_ar(casa)
+        for nome, reg in novas.items():
+            pessoas.setdefault(nome, reg)
+    return pessoas
+
+
+def do_mapa_no_ar(casa: str) -> dict[str, dict]:
+    base = json.loads(REFERENCIA_RESUMO.read_text(encoding="utf-8"))["base"]
+    with urllib.request.urlopen(urllib.request.Request(f"{base}/autores.json", headers=UA), timeout=60) as r:
+        no_ar = json.load(r)
+    return {chave(autor): {"nome": autor, "foto": f"{base}/{d['foto']}", "partido": d["partido"], "uf": d["uf"], "casa": casa}
+            for autor, d in no_ar.items() if d["casa"] == casa and d["foto"]}
+
+
+def da_camara() -> dict[str, dict]:
     pessoas: dict[str, dict] = {}
     for leg in LEGISLATURAS:
         pag, url = 1, f"https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura={leg}&itens=100"
@@ -95,6 +139,11 @@ def cadastro() -> dict[str, dict]:
                                                        "uf": d.get("siglaUf"), "casa": "Câmara"})
             url = next((l["href"] for l in doc["links"] if l["rel"] == "next"), None)
             pag += 1
+    return pessoas
+
+
+def do_senado() -> dict[str, dict]:
+    pessoas: dict[str, dict] = {}
     for leg in LEGISLATURAS:
         doc = baixar_json(f"https://legis.senado.leg.br/dadosabertos/senador/lista/legislatura/{leg}.json", f"senado-{leg}.json")
         raiz = doc.get("ListaParlamentarLegislatura", doc).get("Parlamentares", {})
@@ -104,7 +153,7 @@ def cadastro() -> dict[str, dict]:
             if not i.get("NomeParlamentar"):
                 continue
             reg = {"nome": i["NomeParlamentar"], "foto": (i.get("UrlFotoParlamentar") or "").replace("http://", "https://"),
-                   "partido": i.get("SiglaPartidoParlamentar"), "uf": i.get("UfParlamentar"), "casa": "Senado"}
+                   "partido": i.get("SiglaPartidoParlamentar"), "uf": i.get("UfParlamentar") or uf_do_mandato(p), "casa": "Senado"}
             # O nome de urna e o nome civil entram os dois: a emenda ora traz um, ora o outro.
             for n in (i["NomeParlamentar"], i.get("NomeCompletoParlamentar") or ""):
                 if n:
@@ -162,8 +211,8 @@ def objeto_do_favorecido(planos: list[dict] | None, pago: float) -> str | list |
 
 
 def linhas_das_cidades(con: duckdb.DuckDBPyConnection, pagamentos: Path, textos: Path) -> list[tuple]:
-    """(ibge, emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto), por cidade e da maior
-    para a menor: uma linha para cada favorecido de cada emenda, com o valor e o objeto dele.
+    """(ibge, emenda, autor, tipo, ano_inicial, ano_final, R$ mil, favorecido, área, objeto, por_ano), por cidade e da
+    maior para a menor: uma linha para cada favorecido de cada emenda, com o valor e o objeto dele.
 
     Uma emenda pode ir para dezenas de favorecidos, cada um com o seu plano. O objeto é ligado por emenda E favorecido:
     - pelo CNPJ, nos planos das emendas Pix e nas parcerias;
@@ -176,12 +225,13 @@ def linhas_das_cidades(con: duckdb.DuckDBPyConnection, pagamentos: Path, textos:
     con.execute(f"""CREATE OR REPLACE TEMP TABLE pago AS
         SELECT * REPLACE (valor::DECIMAL(18, 2) AS valor), coalesce(nullif(codigo, ''), favorecido) AS quem, comparavel(favorecido) AS nome
         FROM read_parquet('{pagamentos}') WHERE valor > 0""")
-    # Um objeto repetido em vários planos do mesmo beneficiário é um objeto só, com a soma dos valores.
+    # Um objeto repetido em vários planos do mesmo beneficiário é um objeto só, com a soma dos valores. O plano de emenda Pix
+    # que o governo não liberou fica de fora: o dinheiro que a cidade recebeu veio por outro (explorador_emendas.py).
     con.execute(f"""CREATE OR REPLACE TEMP TABLE plano AS
         SELECT emenda, codigo, comparavel(beneficiario) AS nome,
                CASE WHEN {SEM_OBJETO} THEN '' ELSE comparavel(objeto) END AS chave,
                CASE WHEN {SEM_OBJETO} THEN NULL ELSE arg_max(objeto, (valor, objeto)) END AS objeto, sum(valor) AS previsto
-        FROM (SELECT * REPLACE (coalesce(codigo, '') AS codigo, coalesce(valor, 0)::DECIMAL(18, 2) AS valor) FROM read_parquet('{textos}'))
+        FROM (SELECT * REPLACE (coalesce(codigo, '') AS codigo, coalesce(valor, 0)::DECIMAL(18, 2) AS valor) FROM read_parquet('{textos}') WHERE situacao = '')
         GROUP BY emenda, 2, 3, 4, {SEM_OBJETO}""")
     con.execute(f"""CREATE OR REPLACE TEMP TABLE ligado AS
         WITH quem AS (SELECT emenda, quem, codigo, sum(valor) AS total FROM pago WHERE emenda <> '{SEM_NUMERO}' GROUP BY ALL),
@@ -204,15 +254,70 @@ def linhas_das_cidades(con: duckdb.DuckDBPyConnection, pagamentos: Path, textos:
         GROUP BY emenda, quem""")
     # Pagamento sem número de emenda não é uma emenda: agrupa por autor e favorecido, e não ganha objeto.
     regs = con.execute(f"""
-        SELECT ibge, emenda, autor, tipo, a0, a1, mil, favorecido, area, total, planos FROM (
+        SELECT ibge, emenda, autor, tipo, a0, a1, mil, favorecido, area, total, planos, pagos FROM (
           SELECT ibge, emenda, quem, arg_max(autor, (valor, autor)) AS autor, arg_max(tipo, (valor, tipo)) AS tipo, min(ano) AS a0, max(ano) AS a1,
                  round(sum(valor) / 1e3)::BIGINT AS mil, sum(valor) AS reais,
-                 arg_max(favorecido, (valor, favorecido)) AS favorecido, arg_max(area, (valor, area)) AS area
+                 arg_max(favorecido, (valor, favorecido)) AS favorecido, arg_max(area, (valor, area)) AS area,
+                 CASE WHEN min(ano) < max(ano) THEN list({{'ano': ano, 'valor': valor}}) END AS pagos
           FROM pago WHERE ibge IS NOT NULL AND ibge <> ''
           GROUP BY ibge, emenda, quem, CASE WHEN emenda = '{SEM_NUMERO}' THEN autor ELSE '' END)
         LEFT JOIN objetos USING (emenda, quem)
         ORDER BY ibge, reais DESC, emenda, favorecido, autor, quem""").fetchall()
-    return [(*r[:6], int(r[6]), titulo(r[7]), r[8], objeto_do_favorecido(r[10], r[9] or 0)) for r in regs]
+    return [(*r[:6], int(r[6]), titulo(r[7]), r[8], objeto_do_favorecido(r[10], r[9] or 0), por_ano(r[11])) for r in regs]
+
+
+def por_ano(pagos: list[dict] | None) -> dict[str, int] | None:
+    """{ano: R$ mil} de uma emenda paga em mais de um ano; None quando foi num ano só (vale o total)."""
+    if not pagos:
+        return None
+    soma: dict[int, Decimal] = defaultdict(Decimal)
+    for p in pagos:
+        soma[p["ano"]] += p["valor"]
+    return {str(a): round(v / 1000) for a, v in sorted(soma.items())}
+
+
+def rostos(con, nivel: str, com_foto: set[str], anos: list[int]) -> dict:
+    """Quem mais mandou para cada estado (nivel "uf") ou cada cidade ("mun"), ano a ano (e na soma), entre os parlamentares com foto. O valor é o
+    que aquela pessoa mandou para o lugar, nunca o total do lugar."""
+    quando = {a: i for i, a in enumerate(anos)}
+    con.execute("CREATE OR REPLACE TEMP TABLE com_foto (autor VARCHAR)")
+    if com_foto:
+        con.executemany("INSERT INTO com_foto VALUES (?)", [[a] for a in sorted(com_foto)])
+    coluna, onde, n = {"uf": ("uf", f"AND ibge <> '{DF}'", 3), "mun": ("ibge", "", 1)}[nivel]
+    autores: dict[str, int] = {}
+    lugares: dict[str, dict] = {}
+    # GROUPING SETS: o ano e a soma dos anos; cada tipo e os dois juntos. Empate: o nome, para a saída não variar.
+    for lugar, tipo, ano, autor, val in con.sql(f"""
+        SELECT lugar, tipo, ano, autor, v FROM (
+          SELECT {coluna} AS lugar, tipo, ano, autor, sum(valor) AS v,
+                 row_number() OVER (PARTITION BY {coluna}, grouping(tipo), tipo, grouping(ano), ano ORDER BY sum(valor) DESC, autor) AS r
+          FROM p SEMI JOIN com_foto USING (autor)
+          WHERE tipo IN {PESSOA} AND {coluna} IS NOT NULL {onde}
+          GROUP BY GROUPING SETS (({coluna}, tipo, ano, autor), ({coluna}, tipo, autor), ({coluna}, ano, autor), ({coluna}, autor)))
+        WHERE r <= {n} AND round(v / 1e3) > 0 ORDER BY lugar, tipo NULLS FIRST, ano NULLS LAST, r""").fetchall():
+        linha = lugares.setdefault(lugar, {}).setdefault(tipo or "", [[] for _ in range(len(anos) + 1)])
+        linha[len(anos) if ano is None else quando[ano]].append([autores.setdefault(autor, len(autores)), round(val / 1e3)])
+    return {"autores": list(autores), "lugares": lugares}
+
+
+def foto_pequena(origem: Path, destino: Path) -> None:
+    """A foto oficial é um retrato em pé: o quadrado do alto pega o rosto."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(origem) as im:
+        lado = min(im.size)
+        x = (im.width - lado) // 2
+        im.convert("RGB").crop((x, 0, x + lado, lado)).resize((MINI, MINI), Image.Resampling.LANCZOS).save(destino, quality=80, optimize=True)
+
+
+def nomes_das_cidades(escritos: dict[str, tuple[str, str]], oficiais: dict[str, str], site: dict[str, str]) -> dict[str, dict]:
+    """{ibge: {n: nome oficial, a: nome na página da cidade, se for outro, u: UF}}. `escritos` é {ibge: (nome da base, UF)}:
+    o nome da base, muitas vezes sem acento, só vale para um código que o IBGE não tenha."""
+    saida = {}
+    for ibge, (escrito, uf) in escritos.items():
+        n = oficiais.get(ibge) or escrito
+        a = site.get(ibge)
+        saida[ibge] = {"n": n, **({"a": a} if a and a != n else {}), "u": uf}
+    return saida
 
 
 def versao_do_mapa() -> str:
@@ -238,7 +343,8 @@ def gerar(sem_fotos: bool) -> dict:
     por_tipo: dict[str, dict] = defaultdict(lambda: defaultdict(dict))
     for ibge, tipo, ano, val in con.sql("SELECT ibge, tipo, ano, sum(valor) FROM p GROUP BY 1, 2, 3").fetchall():
         por_tipo[ibge][tipo][ano] = round(val / 1e3)
-    nome = {i: (n, u) for i, n, u in con.sql("SELECT ibge, mode(municipio), mode(uf) FROM p GROUP BY 1").fetchall()}
+    nome = nomes_das_cidades({i: (n, u) for i, n, u in con.sql("SELECT ibge, mode(municipio), mode(uf) FROM p GROUP BY 1").fetchall()}, nomes_ibge(),
+                             {i: n for i, (n, _) in json.loads(NOMES_SITE.read_text(encoding="utf-8"))["mun"].items()})
 
     def topn(coluna: str, n: int, onde: str = "") -> dict[str, list]:
         r: dict[str, list] = defaultdict(list)
@@ -256,8 +362,7 @@ def gerar(sem_fotos: bool) -> dict:
     pessoas = topn("autor", 3, f"WHERE tipo IN {PESSOA} AND autor <> 'Sem Informação'")
     mun = {}
     for ibge, por_ano in serie.items():
-        n, u = nome.get(ibge, ("?", "?"))
-        mun[ibge] = {"n": n, "u": u, "s": [por_ano.get(a, 0) for a in anos],
+        mun[ibge] = {**nome[ibge], "s": [por_ano.get(a, 0) for a in anos],
                      "st": {t: [s.get(a, 0) for a in anos] for t, s in por_tipo[ibge].items()},
                      "ar": areas.get(ibge, []), "au": autores.get(ibge, []), "t": tipos.get(ibge, []), "ap": pessoas.get(ibge, [])}
     (pasta / "municipios.json").write_text(json.dumps({"anos": anos, "unidade": "R$ mil", "mun": mun}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -276,7 +381,13 @@ def gerar(sem_fotos: bool) -> dict:
         casados[autor] = {"foto": f"fotos/{destino.name}" if tem_foto else None, "casa": reg["casa"], "partido": reg["partido"], "uf": reg["uf"]}
         if tem_foto:
             valor_ok += val
+            foto_pequena(destino, pasta / "mini" / destino.name)
     (pasta / "autores.json").write_text(json.dumps(casados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # ---- rostos-uf.json e rostos-mun.json: o parlamentar que mais mandou para cada lugar, no ano escolhido
+    com_retrato = {a for a, r in casados.items() if r["foto"]}
+    for nivel in ("uf", "mun"):
+        (pasta / f"rostos-{nivel}.json").write_text(json.dumps(rostos(con, nivel, com_retrato, anos), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # ---- por-autor.json: onde cada autor pagou, por ano (o filtro "só este parlamentar")
     ibges = sorted(serie)
@@ -352,6 +463,10 @@ def main() -> None:
     if args.versao:
         print(versao_do_mapa())
         return
+    if not NOMES_SITE.exists():
+        raise SystemExit("falta site/public/data/mapa/nomes.json: rode `uv run mapa` ou baixe de orcamento.com.br/data/mapa/nomes.json")
+    for conferir in (conferir_parquet, contatos.conferir_parquet):
+        conferir(PAGAMENTOS, TEXTOS)   # o mapa repete os nomes e os objetos deles
     resumo = gerar(args.sem_fotos)
     for alvo in (SAIDA_RESUMO, REFERENCIA_RESUMO):
         alvo.parent.mkdir(parents=True, exist_ok=True)

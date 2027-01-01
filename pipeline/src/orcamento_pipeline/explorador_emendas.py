@@ -229,7 +229,7 @@ def panorama(parquet: Path, ano: int) -> dict:
     q = lambda s, *v: con.execute(s, list(v)).fetchall()
     serie = defaultdict(dict)
     for a, t, v in q("SELECT ano, tipo, sum(valor) FROM p WHERE ano >= ? GROUP BY ALL ORDER BY ano", PRIMEIRO_ANO_SERIE):
-        serie[a][t] = round(v)
+        serie[a][t] = round(v, 2)   # com os centavos: a primeira tela de /emendas/explorar sai daqui, e tem de dar igual ao Parquet
     meses = dict(q("SELECT ano, max(mes) FROM p GROUP BY ano"))
     areas = [[a or "Sem área", round(v)] for a, v in q("SELECT area, sum(valor) v FROM p WHERE ano = ? GROUP BY area ORDER BY v DESC", ano)]
     principais = {a for a, _ in areas[:AREAS_NO_CRUZADO] if a not in ("Múltiplo", "Sem área")}

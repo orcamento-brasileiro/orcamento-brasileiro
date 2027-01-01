@@ -141,7 +141,7 @@ function falar(texto) {
 
 /** Antes da primeira pergunta: diz quem recebe, o que vai e o que não vai, e espera o sim. Depois, é aqui que a pessoa volta atrás. */
 const telaDePedir = (ja) => ({ nome: "Posso mandar?", titulo: ja ? "O que vai na sua pergunta" : "Posso mandar a sua pergunta?", html: moldura("Conversa", `<h2 class="o-que">${ja ? "O que vai na sua pergunta" : "Posso mandar a sua pergunta?"}</h2><p class="texto">Quem responde é uma inteligência artificial de outra empresa. Ela pode errar.</p>
-  <dl class="o-que-vai">${[["Quem recebe", EMPRESA], ["O que vai", "A pergunta, as duas de antes com as respostas, e a cidade que você escolheu"], ["O que não vai", "O seu nome"]].map(([n, v]) => `<div><dt>${n}</dt><dd>${x(v)}</dd></div>`).join("")}</dl>
+  <dl class="o-que-vai">${[["Quem recebe", EMPRESA], ["O que vai", "A pergunta, as duas de antes com as respostas, e a cidade que você escolheu"], ["O que não vai", "O seu nome"], ["Só com 18 anos ou mais", "Se você é mais novo, peça a um adulto responsável para perguntar"]].map(([n, v]) => `<div><dt>${n}</dt><dd>${x(v)}</dd></div>`).join("")}</dl>
   <p class="nota">Não conte CPF, telefone nem dados de outras pessoas.</p>`, `<div class="dois"><button type="button" class="contorno" id="agora-nao">${ja ? "Parar de mandar" : "Agora não"}</button><button type="button" class="botao" id="pode">${ja ? "Continuar" : "Pode mandar"}</button></div>`), ligar(t) {
   const sair = () => { guardada = ""; if (ja) { falas = []; guardarConversa({ ...conversou(), pode: false }); } desviar("#/perguntar"); };
   ligarFechar(t, "#/perguntar");

@@ -44,7 +44,7 @@ O dinheiro da cidade, do estado e do governo federal em telas feitas para o celu
 
 Está escrito e testado, mas não aparece para ninguém (`src/ligado.js`): nem botão, nem pedido de microfone, nem conversa com servidor. Ligar é decisão do dono do projeto. Para experimentar numa cópia de teste, monte com `VITE_LIGAR=conversa,vizinhos` e os endereços de um servidor de teste (`VITE_CONVERSA`, `VITE_CONVERSA_EMPRESA`, `VITE_VIZINHOS`). `teste/ligado.test.js` confere que tudo continua desligado.
 
-- **Perguntar do seu jeito** (`src/conversa.js`): a pessoa escreve a pergunta e uma inteligência artificial responde com os nossos dados. O que o servidor recebe e devolve está no alto do arquivo. Quem escreve os números da resposta é o programa, com os que o servidor tirou dos dados; se a inteligência artificial escrever um por conta própria, a resposta não aparece. Falta:
+- **Perguntar do seu jeito** (`src/conversa.js`): a pessoa escreve a pergunta e uma inteligência artificial responde com os nossos dados. O que o servidor recebe e devolve está no alto do arquivo. Quem escreve os números da resposta é o programa, com os que o servidor tirou dos dados; se a inteligência artificial escrever um por conta própria, a resposta não aparece. É só para maiores de 18 anos: quem pede a permissão diz isso, e tocar em "Pode mandar" vale como o sim. Falta:
   - o servidor, com a chave da empresa escolhida só nele;
   - decidir a empresa, quem paga e quantas perguntas por dia (`POR_DIA`);
   - escrever na página de privacidade quem recebe a pergunta e por quanto tempo guarda;

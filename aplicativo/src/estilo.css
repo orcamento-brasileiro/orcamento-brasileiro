@@ -764,6 +764,7 @@ a.fora { align-self: flex-start; }
 .parada h2 { margin-top: 10px; font-size: 26px; line-height: 1.12; }
 .parada .botao { margin-top: 18px; }
 .pe-da-conversa { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--lado)); padding: 8px var(--lado) 14px; background: #fff; }
+.pe-da-conversa:has(#pode) { position: static; }   /* quem diz sim passa antes por tudo o que está escrito, até a idade */
 .pe-da-conversa .contorno { margin: 0; }
 .conversa form { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 18px; border: 1.5px solid var(--borda); border-radius: 30px; }
 .conversa form:focus-within { outline: 3px solid var(--tinta); outline-offset: 2px; }

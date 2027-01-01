@@ -19,6 +19,7 @@ import { contasDaArea, soma } from "./areas.mjs";
 import { temContato, temCpf } from "./cpf.mjs";
 import ajustesDe from "./federal/ajustes.mjs";
 import { AREAS, CAPITULOS, CONTAS, DA_PAGINA, NOMES, O_RESTO, PAGINAS, POR_TIPO, ROTAS, TROCAS } from "./federal/assuntos.mjs";
+import { frasesDe, inteiros, partesDe } from "./federal/pilha.mjs";
 import { lerPaginas } from "./paginas.mjs";
 import { abrirSite } from "./site.mjs";
 
@@ -55,17 +56,10 @@ for (let ano = 2014; ano <= ANO; ano++) {
 const [total, gasto] = porAno[ANO].brasil;
 
 // ---- A pilha de R$ 100 ----
-/** Os reais inteiros de cada parte, perto do valor exato dela em R$ 100, somando n: as pessoas somam o que veem. */
-function inteiros(n, valores) {
-  const exatos = valores.map((v) => (100 * v) / total), r = exatos.map(Math.floor), falta = n - soma(r);
-  if (falta < 0 || falta > r.length) throw new Error(`não dá para repartir ${n} em ${exatos.map((e) => e.toFixed(2))}`);
-  exatos.map((e, i) => [e - r[i], i]).sort((a, b) => b[0] - a[0]).slice(0, falta).forEach(([, i]) => r[i]++);
-  return r;
-}
 const semArea = Object.keys(gasto).filter((cod) => !AREAS[cod]);
 if (semArea.length) throw new Error(`diga o nome das áreas ${semArea.join(", ")} em scripts/federal/assuntos.mjs`);
-const naPilha = Object.keys(AREAS).filter((cod) => AREAS[cod].pilha), resto = Object.keys(gasto).filter((cod) => !AREAS[cod].pilha && gasto[cod] > 0).sort((a, b) => gasto[b] - gasto[a]);
-const reais = inteiros(100, [...naPilha.map((cod) => gasto[cod]), soma(resto.map((cod) => gasto[cod]))]), doResto = inteiros(reais.at(-1), resto.map((cod) => gasto[cod]));
+const naPilha = Object.keys(AREAS).filter((cod) => AREAS[cod].pilha && gasto[cod] > 0), resto = Object.keys(gasto).filter((cod) => !AREAS[cod].pilha && gasto[cod] > 0).sort((a, b) => gasto[b] - gasto[a]);
+const reais = inteiros(100, [...naPilha.map((cod) => gasto[cod]), soma(resto.map((cod) => gasto[cod]))], total), doResto = inteiros(reais.at(-1), resto.map((cod) => gasto[cod]), total);
 const ordem = naPilha.map((cod, i) => [cod, reais[i]]).sort((a, b) => gasto[b[0]] - gasto[a[0]]);
 
 const c = { ibge: "brasil", ano: ANO, hist: {} }, nomes = Object.fromEntries(Object.entries(AREAS).map(([cod, a]) => [cod, [a.id, a.fala, a.de, a.varios, a.cap, a.nome]]));
@@ -77,19 +71,10 @@ function mudou(cod, n) {
   const notas = [r.nota, a.dosAnos, a.comEmprestimos && `Conta também os empréstimos, que têm de ser pagos de volta. Sem eles, foi de ${real(de)} em 2014 para ${real(ate)} em ${ANO}.`];
   return { ...r, ...(a.frase ? { frase: a.frase[0], curta: a.frase[1] } : {}), nota: notas.filter(Boolean).join(" ") };
 }
-/** Em que gasta: as partes de scripts/federal/assuntos.mjs, e o que sobrou junto. Da área que leva menos de R$ 10, em reais do ano: em R$ 6, cada parte erraria muito. */
-function partesDe(cod, n) {
-  const dela = linhas.filter((l) => l.area === cod), suas = AREAS[cod].partes, partes = suas ?? POR_TIPO.filter(([, serve]) => dela.some(serve)), { outros = suas ? "Outros gastos" : O_RESTO } = AREAS[cod], valor = partes.map(() => 0);
-  let sobra = 0;
-  for (const l of dela) { const i = partes.findIndex(([, serve]) => serve(l)); if (i < 0) sobra += l.v; else valor[i] += l.v; }
-  const vazia = partes.find((_, i) => !(valor[i] > 0));
-  if (vazia) throw new Error(`"${vazia[0]}" não tem gasto em ${ANO}`);
-  const todas = [...partes.map(([nome], i) => ({ nome, v: valor[i] })), ...(sobra > 0 ? [{ nome: outros, v: sobra }] : [])];
-  if (todas.length < 2) return [];
-  if (n < 10) return todas.sort((a, b) => b.v - a.v).map((p) => ({ nome: p.nome, v: moedaCurta(p.v), p: Math.round((1000 * p.v) / soma(valor.concat(sobra))) / 10 }));
-  const em = inteiros(n, todas.map((p) => p.v));
-  if (em.includes(0)) throw new Error(`"${todas[em.indexOf(0)].nome}" dá menos de R$ 1: junte com outra parte`);
-  return todas.map((p, i) => ({ nome: p.nome, n: em[i] })).sort((a, b) => b.n - a.n);
+/** Em que gasta: as partes de scripts/federal/assuntos.mjs, e o que sobrou junto. */
+function partesDaArea(cod, n) {
+  const dela = linhas.filter((l) => l.area === cod), suas = AREAS[cod].partes, { outros = suas ? "Outros gastos" : O_RESTO } = AREAS[cod];
+  return partesDe({ linhas: dela, partes: suas ?? POR_TIPO.filter(([, serve]) => dela.some(serve)), outros, n, total, moedaCurta });
 }
 
 // ---- As perguntas ----
@@ -104,7 +89,7 @@ function selicEInflacao() {
 }
 const paginas = [];
 for (const [pre, caminho] of PAGINAS) paginas.push({ pre, caminho: `/${caminho}/`, html: await site.pagina(caminho) });
-const lidas = lerPaginas(paginas, { rotas: ROTAS, figuras: { "juros-acompanha": selicEInflacao() }, trocas: TROCAS, ajustes: ajustesDe({ ano: ANO, total, defesa: gasto["05"], ler, moedaCurta, moedaExtenso }) });
+const lidas = lerPaginas(paginas, { rotas: ROTAS, figuras: { "juros-acompanha": selicEInflacao() }, trocas: TROCAS, ajustes: ajustesDe({ ano: ANO, total, gasto, linhas, ler, moedaCurta, moedaExtenso, mesExtenso }) });
 if (lidas.estranhos.length) throw new Error(`não reconheci nas páginas do governo federal\n${lidas.estranhos.slice(0, 12).join("\n")}`);
 const perguntas = { ...lidas.perguntas }, deArquivo = {}, faltam = [];
 for (const [id, p] of Object.entries(NOMES)) { if (!perguntas[id]) throw new Error(`a pergunta ${id} não existe mais: tire de NOMES`); perguntas[id] = { ...perguntas[id], p }; }
@@ -134,14 +119,15 @@ for (const q of Object.values(perguntas)) {
 }
 
 // ---- As telas das áreas ----
+const doBanco = ler("site/public/data/federal/tesouro-bc.json").resultado.find(([a]) => a === ANO);
 /** Uma frase da resposta, a segunda ou a terceira: a primeira às vezes é só "Não toda". */
 function daFrase(q, qual) {
-  const frases = semMarcas(q.r.join(" ")).split(/(?<=[a-zà-ú\d%]\.)\s+(?=[A-ZÀ-Ú])/), f = typeof qual === "function" ? qual(q) : [qual].flat().map((k) => frases[k - 1] ?? "").filter(Boolean).join(" ");
+  const f = typeof qual === "function" ? qual(q) : frasesDe(semMarcas(q.r.join(" ")), qual);
   if (!f) throw new Error(`${q.id} não tem a frase ${qual}`);
   return semMarcas(f).replace(/\.$/, "");
 }
 function abrirArea(cod, n) {
-  const a = AREAS[cod], lista = [], por = (id, p, tipo, r) => r && lista.push({ id, p, prox: p.charAt(0).toLowerCase() + p.slice(1), tipo, ...r });
+  const a = AREAS[cod], nota = [a.nota, a.doAno?.(doBanco)].filter(Boolean).join(" "), lista = [], por = (id, p, tipo, r) => r && lista.push({ id, p, prox: p.charAt(0).toLowerCase() + p.slice(1), tipo, ...r });
   for (const [id, p, frase] of DA_PAGINA[cod] ?? []) {
     if (typeof p === "object") { por(id, p.p, "lugar", p); continue; }   // abre na cidade ou no estado de quem usa
     if (!perguntas[id]) { if (!faltam.length) throw new Error(`a área ${a.nome} aponta para ${id}, que não existe`); continue; }
@@ -149,7 +135,7 @@ function abrirArea(cod, n) {
   }
   por("mudou", "Mudou com os anos?", "mudou", mudou(cod, n));
   const k = capitulos.find((x) => x.id === a.cap);
-  return { cod: a.cor ?? cod, nome: a.nome, fala: a.fala, de: a.de, n, v: `R$\u00a0${moedaExtenso(gasto[cod]).replace(/^R\$\s/, "")}`, ...(n ? {} : { texto: "menos de R$\u00a01" }), partes: partesDe(cod, n), ...(a.nota ? { nota: a.nota } : {}), perguntas: lista, a: k?.a ?? "/explorer/", ...(k?.q.some((id) => !(DA_PAGINA[cod] ?? []).some(([q]) => q === id)) ? { cap: a.cap, mais: a.mais ?? `Mais sobre ${a.fala}` } : {}) };
+  return { cod: a.cor ?? cod, nome: a.nome, fala: a.fala, de: a.de, n, v: `R$\u00a0${moedaExtenso(gasto[cod]).replace(/^R\$\s/, "")}`, ...(n ? {} : { texto: "menos de R$\u00a01" }), partes: partesDaArea(cod, n), ...(nota ? { nota } : {}), perguntas: lista, a: k?.a ?? "/explorer/", ...(k?.q.some((id) => !(DA_PAGINA[cod] ?? []).some(([q]) => q === id)) ? { cap: a.cap, mais: a.mais ?? `Mais sobre ${a.fala}` } : {}) };
 }
 const linha = (cod, n) => ({ cod: AREAS[cod].cor ?? cod, id: AREAS[cod].id, nome: AREAS[cod].nome, n, ...(n ? {} : { texto: "menos de R$\u00a01" }) });
 const doc = {

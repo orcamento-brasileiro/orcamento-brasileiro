@@ -24,7 +24,7 @@ const maiuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1), minuscula = (x)
  * os textos que no site aparecem quando se para em cima de cada barra.
  */
 export function lerPaginas(paginas, { rotas = {}, figuras = {}, trocas = [], ajustes = {} } = {}) {
-  const estranhos = [], fora = [], glossario = {}, perguntas = {}, dicas = {}, ancoras = new Map();
+  const estranhos = [], semCor = [], fora = [], glossario = {}, perguntas = {}, dicas = {}, ancoras = new Map();
   let aqui = "", daVez = "";
   const estranho = (n, porque) => estranhos.push(`${aqui}: ${porque} <${n.tagName}${classes(n).length ? ` class="${classes(n).join(" ")}"` : ""}> ${limpo(cru(n)).slice(0, 80)}`);
 
@@ -40,6 +40,7 @@ export function lerPaginas(paginas, { rotas = {}, figuras = {}, trocas = [], aju
       } else andar(x, g);
     });
     andar(raiz, null);
+    for (const s of todos(raiz, "section.fecho")) if (atr(s, "id")) ancoras.set(`${base}#${atr(s, "id")}`, `#/p/${pre}-fecho`);
     ancoras.set(base, `#/cap/${pre}`);
     return { pre, caminho, base, raiz, secoes };
   });
@@ -71,7 +72,7 @@ export function lerPaginas(paginas, { rotas = {}, figuras = {}, trocas = [], aju
     function cores(i, leg) {
       if (!i.seg || leg.length !== i.seg.length || i.resto.length) return "";
       const quais = leg.filter((_, k) => i.seg[k] > 0);
-      if (quais.length > 1 && !ajustes[daVez]) estranhos.push(`${aqui}: barra de duas cores sem o número de cada uma: ${i.nome}`);
+      if (quais.length > 1) semCor.push([daVez, aqui, i.nome]);
       return quais.length === 1 ? minuscula(quais[0][1].replace(/:.*$/, "")) : "";
     }
     /** Linhas com nome, barra e valor: anos viram colunas; o resto, uma lista. `cab`: o que é cada número. */
@@ -89,10 +90,10 @@ export function lerPaginas(paginas, { rotas = {}, figuras = {}, trocas = [], aju
       // Sobra para cima e falta para baixo: no site são duas cores. "+1,4%" vira "sobrou 1,4%".
       const desce = tempo && l.some((i) => i.abaixo) && !l.every((i) => i.abaixo), [acima, abaixo] = desce && leg.length === 2 ? [leg.find(([c]) => c !== "vm")?.[1], leg.find(([c]) => c === "vm")?.[1]] : [];
       if (desce && !(acima && abaixo)) estranhos.push(`${aqui}: anos para cima e para baixo sem legenda`);
-      if (desce && l.every((i) => /^[+−-]/.test(i.v)) && !/zero/.test(abaixo)) for (const i of l) i.v = `${minuscula(i.abaixo ? abaixo : acima)} ${i.v.slice(1)}`;
+      if (desce && acima && abaixo && l.every((i) => /^[+−-]/.test(i.v)) && !/zero/.test(abaixo)) for (const i of l) i.v = `${minuscula(i.abaixo ? abaixo : acima)} ${i.v.slice(1)}`;
       const escrito = (i) => (nomes.length > 1 && i.resto.length ? `${i.v} · ${i.resto.map((t, k) => `${nomes[k + 1] ?? ""}: ${t}`).join(" · ")}` : [i.v, i.sub, ...i.resto, cores(i, leg), i.bi && (c1 ? `${i.bi} ${minuscula(c1)}` : i.bi)].filter(Boolean).join(" · "));
       const marcadas = l.filter((i) => i.at);
-      if (tempo) return [...(nomes.length > 1 ? [{ t: "rotulo", x: nomes[0] }] : c2 ? [{ t: "rotulo", x: c2 }] : []), { t: "anos", ...(marcadas.length === 1 && marcadas[0] !== l.at(-1) ? { at: marcadas[0].nome } : {}), l: l.map((i) => [i.nome, escrito(i), "", (desce && i.abaixo ? -1 : 1) * Math.round(10 * (i.p ?? 0)) / 10]) }, ...(desce && !/zero/.test(abaixo) ? [{ t: "nota", x: `Acima da linha, ${minuscula(acima)}. Abaixo dela, ${minuscula(abaixo)}.` }] : []), ...notas];
+      if (tempo) return [...(nomes.length > 1 ? [{ t: "rotulo", x: nomes[0] }] : c2 ? [{ t: "rotulo", x: c2 }] : []), { t: "anos", ...(marcadas.length === 1 && marcadas[0] !== l.at(-1) ? { at: marcadas[0].nome } : {}), l: l.map((i) => [i.nome, escrito(i), "", (desce && i.abaixo ? -1 : 1) * Math.round(10 * (i.p ?? 0)) / 10]) }, ...(desce && acima && abaixo && !/zero/.test(abaixo) ? [{ t: "nota", x: `Acima da linha, ${minuscula(acima)}. Abaixo dela, ${minuscula(abaixo)}.` }] : []), ...notas];
       return [...(c2 ? [{ t: "rotulo", x: c2 }] : []), { t: "lista", l: l.map((i) => { const s = [i.sub, ...i.resto, cores(i, leg), i.bi && (c1 ? `${c1}: ${i.bi}` : i.bi)].filter(Boolean).join(" · "); return { n: i.nome, v: i.v, ...(i.p === null ? {} : { p: Math.round(10 * i.p) / 10 }), ...(s ? { s } : {}), ...(i.at && marcadas.length < l.length / 2 ? { aqui: 1 } : {}) }; }) }, ...notas];
     }
     /** <strong>2027</strong>projeto: o ano e, entre parênteses, o que ele é. */
@@ -195,14 +196,13 @@ export function lerPaginas(paginas, { rotas = {}, figuras = {}, trocas = [], aju
     }
   }
   // "Então, quem manda no juro?": o fim da página também é uma pergunta.
-  for (const { pre, caminho, base, raiz, secoes } of lidas) for (const s of todos(raiz, "section.fecho")) {
+  for (const { pre, caminho, raiz, secoes } of lidas) for (const s of todos(raiz, "section.fecho")) {
     aqui = `${caminho}#fecho`;
     const caixa = todos(s, "h2")[0], colunas = todos(s, "div.cols").flatMap((c) => tags(c)).map((c) => tags(c)), id = `${pre}-fecho`;
     if (!caixa || !colunas.length || colunas.some((k) => k.length !== 2 || k[1].tagName !== "p")) { estranho(s, "fim da página"); continue; }
     const rico = leitorDoTexto({ rota: () => null, fora, glossario, estranho });
     perguntas[id] = { id, p: maiuscula(texto(caixa).replace(/^Então,? /, "")), r: [], b: [{ t: "destaques", l: colunas.map(([h, x]) => [texto(h), rico(x)]) }], no: `${caminho}#${atr(s, "id") ?? ""}` };
     secoes.push({ id });
-    ancoras.set(`${base}#${atr(s, "id")}`, `#/p/${id}`);
   }
   /** "A dívida em quatro números" e os três números do alto da página, quando dizem mais alguma coisa. A primeira frase deles é a resposta curta. */
   function resumo(id, no, nums, tres) {
@@ -230,6 +230,11 @@ export function lerPaginas(paginas, { rotas = {}, figuras = {}, trocas = [], aju
     if (trecho.test(q)) perguntas[id] = JSON.parse(q.replace(trecho, () => JSON.stringify(colar(para)).slice(1, -1))); else estranhos.push(`${id}: não achei o trecho "${de.slice(0, 80)}"`);
   }
   for (const [id, mudar] of Object.entries(ajustes)) { try { mudar(perguntas[id], dicas[id] ?? []); } catch (e) { estranhos.push(perguntas[id] ? e.message : `${id}: a pergunta do ajuste não existe`); } }
+  // A barra de duas cores só diz quanto é cada uma se o ajuste escreveu: ao lado do valor, na lista; depois dele, nas colunas.
+  for (const [id, onde, nome] of semCor) {
+    const l = perguntas[id].b.flatMap((b) => (b.t === "lista" ? b.l.map((x) => [x.n, x.s]) : b.t === "anos" ? b.l.map((x) => [x[0], / · /.test(x[1])]) : [])).find(([n]) => n === nome);
+    if (!l?.[1]) estranhos.push(`${onde}: barra de duas cores sem o número de cada uma: ${nome}`);
+  }
   // O que fala do desenho da página não diz nada aqui.
   for (const q of Object.values(perguntas)) { const achado = /[^.]{0,40}(?:Escolha outr|Os botões|Passe o mouse|linhas? marcadas?|[Ee]m amarelo|última coluna|[Aa]o lado (?:de cada|está|estão)|nesta página|[Ee]sta página)[^.]{0,30}/.exec(JSON.stringify([q.r, q.b, q.m ?? []])); if (achado) estranhos.push(`${q.id}: fala do desenho da página: "${achado[0]}"`); }
   // O Explorer é uma tela do site, e o aplicativo não tem.

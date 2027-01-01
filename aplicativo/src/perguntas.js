@@ -232,7 +232,7 @@ async function telaListaDaPergunta(d, c, id, k, ano) {
   if (b?.t !== "lista") return null;
   const antes = q.b.slice(0, k).reverse().find((o) => o.t === "h"), tem = temTela(d, c), p = d.perguntas[id].p, nome = antes?.x ?? p;
   return telaLista({ nome, titulo: `${nome} ${c.assina}`, volta: `${c.raiz}p/${id}`, nomeDaVolta: p, cor: COR[capituloDa(d, id).id] ?? "geral", dica: "Escreva um nome", site: noSite(c, d.perguntas[id]),
-    itens: medidas(b.l).map((l) => [semMarcas([l.n, l.s, ...(l.x ?? []), l.g?.[1]].filter(Boolean).join(" ")), () => linhaDaLista(l, (t) => rico(t, tem))]) });
+    itens: medidas(b).map((l) => [semMarcas([l.n, l.s, ...(l.x ?? []), l.g?.[1]].filter(Boolean).join(" ")), () => linhaDaLista(l, (t) => rico(t, tem))]) });
 }
 /** Para que é a emenda. A que tem vários fins vem com quanto foi para cada um. */
 const paraQue = (t) => (Array.isArray(t) ? `<details><summary>${milhar(t.length)} usos diferentes</summary><ul>${t.map(([p, v]) => `<li><b>${x(v)}</b> ${x(p)}</li>`).join("")}</ul></details>`

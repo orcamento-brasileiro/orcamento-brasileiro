@@ -23,7 +23,8 @@ export const um = (n, onde) => todos(n, onde)[0];
 export const cru = (n) => (n.nodeName === "#text" ? n.value : (n.childNodes ?? []).map(cru).join(""));
 export const limpo = (s) => s.replace(/[\s\u00a0]+/g, " ").replace(/\u00ad/g, "").trim();
 /** "R$ 25" e "R$ 7,5 bi" não se separam no fim da linha. */
-export const colar = (s) => s.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (trilhões|trilhão|bilhões|bilhão|milhões|milhão|tri|bi|mi|mil)\b/g, "$1\u00a0$2");
+const DUAS_FRASES = /([a-zà-ú]{3}\.)(?=[A-ZÀ-Ú][a-zà-ú]* )/g;   // que a página põe sem espaço no meio
+export const colar = (s) => s.replace(DUAS_FRASES, "$1 ").replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (trilhões|trilhão|bilhões|bilhão|milhões|milhão|tri|bi|mi|mil)\b/g, "$1\u00a0$2");
 export const texto = (n) => colar(limpo(cru(n)));
 export const largura = (n) => { const m = /(?:width|--v|left):\s*(?:calc\()?([\d.]+)%/.exec(atr(n, "style") ?? ""); return m ? Math.round(10 * Number(m[1])) / 10 : null; };
 

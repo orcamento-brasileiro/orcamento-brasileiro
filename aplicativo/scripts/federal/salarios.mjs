@@ -8,7 +8,7 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano }) 
   const relativo = (v, maior) => Math.round((1000 * v) / maior) / 10, de100 = (valores) => repartir(100, valores).map((n) => ({ v: `R$\u00a0${n}`, p: n }));
 
   // ---- Quanto custa e quantos recebem ----
-  const folha = ler("analises/folha-ministerios/resultados.json"), { painel: p, pessoas: q } = folha, fcdf = folha.contas.find((x) => x.id === "fcdf"), primeiro = folha.serie[0];
+  const folha = ler("analises/folha-ministerios/resultados.json"), { painel: p, pessoas: q } = folha, fcdf = folha.contas.find((x) => x.id === "fcdf"), primeiro = folha.serie[0], lei = ler("site/public/data/federal/gasto-obrigatorio.json"), comTodos = lei.bi.pessoal[lei.anos.indexOf(ano)];
   if (folha.ano !== ano || q?.mes !== `${ano}-12`) throw new Error(`a análise da folha não é de ${ano}`);
   const ativos = q.ativa.civis + q.ativa.militares, aposentados = q.aposentados.civis + q.aposentados.militares, pensionistas = q.pensionistas.civis + q.pensionistas.militares, fora = aposentados + pensionistas, trio = de100([1 - p.fora, p.apos, p.pens]);
   if (!(p.fora > 0.45 && p.fora < 0.5)) throw new Error(`quem já saiu ficou com ${p.fora} do dinheiro de pessoal: reveja o texto`);
@@ -70,15 +70,16 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano }) 
 
   return colar([{
     id: "salarios-quanto", p: "Quanto custam os servidores federais?", no: "/analises/folha-ministerios/",
-    r: [`<b>${biTexto(p.pessoal_bi)} em ${ano}</b>. Pouco mais da metade foi para quem trabalha. O resto foi para quem já se aposentou e para pensionistas.`],
+    r: [`<b>${biTexto(p.pessoal_bi)} em ${ano}</b>. Pouco mais da metade foi para quem trabalha. O resto foi para quem já se aposentou e para pensionistas.`], c: `${biTexto(p.pessoal_bi)} em ${ano}, sem contar o Congresso e a Justiça`,
     b: [
       { t: "h", x: `Para quem foram R$ 100 pagos com pessoal em ${ano}` },
       { t: "partes", l: [["Quem trabalha hoje", biTexto(p.ativa_bi)], ["Aposentados e militares da reserva", biTexto(p.apos_bi)], ["Pensionistas", biTexto(p.pens_bi)]].map(([n, s], i) => ({ n, ...trio[i], s })) },
+      { t: "nota", x: `O Congresso, a Justiça e o Ministério Público não entram aqui. A conta com eles é a de <r #/p/lei-servidores>O gasto com servidores cresceu?</r>, ${biTexto(Math.round(comTodos))}.` },
       { t: "p", x: `Entram os ministérios, as universidades e as Forças Armadas. De cada R$ 100 que o governo federal pagou no ano, fora os juros e as parcelas da dívida, R$ ${n0.format(100 * p.peso_pessoal)} foram para pessoal.` },
       { t: "p", x: `A parte de quem já saiu quase não muda: era de ${rs(primeiro.fora)} de cada R$ 100 em ${primeiro.ano} e foi de ${rs(p.fora)} em ${ano}.` },
       { t: "p", x: `O total inclui ${biTexto(fcdf.total_bi)} da polícia, dos bombeiros, da saúde e da educação de Brasília, que a Constituição manda o governo federal pagar ou ajudar a pagar.` },
     ],
-    m: [`É o que foi pago em ${ano}. Não entram ${biTexto(p.patronal_bi)} que o governo paga a si mesmo como contribuição de empregador, nem o Congresso, a Justiça e o Ministério Público. Com tudo isso, a conta é maior: está em <r #/p/lei-servidores>O gasto com servidores cresceu?</r> O número dos salários no Início é outro: só conta quem trabalha e soma o país inteiro.`, "O artigo 21 da Constituição, inciso XIV, manda o governo federal pagar a polícia e os bombeiros do Distrito Federal e ajudar nos serviços públicos de lá. A Lei 10.633, de 2002, diz que a ajuda é para a saúde e a educação."],
+    m: [`É o que foi pago em ${ano}. Não entram ${biTexto(p.patronal_bi)} que o governo paga a si mesmo como contribuição de empregador, nem o Congresso, a Justiça e o Ministério Público. Com os três poderes, a conta é maior: está em <r #/p/lei-servidores>O gasto com servidores cresceu?</r> O número dos salários no Início é outro: só conta quem trabalha e soma o país inteiro.`, "O artigo 21 da Constituição, inciso XIV, manda o governo federal pagar a polícia e os bombeiros do Distrito Federal e ajudar nos serviços públicos de lá. A Lei 10.633, de 2002, diz que a ajuda é para a saúde e a educação."],
     f: fonteFolha,
   }, {
     id: "salarios-quantas-pessoas", p: "Quantas pessoas recebem do governo federal?", no: "/analises/folha-ministerios/",
@@ -106,9 +107,10 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano }) 
     f: `Fonte: ${fonteTeto.executivo}.`,
   }, {
     id: "salarios-teto", p: "Quem ganha acima do teto?", no: "/supersalarios/",
-    r: [`De cada R$ 100 pagos acima do teto em um ano, <b>R$ ${cem[0].p} foram para juízes e promotores</b>.`, `Os ministérios e as universidades federais ficaram com R$ ${cem[poderes.findIndex((x) => /^Ministérios/.test(x.n))].p}.`],
+    r: [`De cada R$ 100 acima do teto que deu para contar em um ano, <b>R$ ${cem[0].p} foram para juízes e promotores</b>.`, `Os ministérios e as universidades federais ficaram com R$ ${cem[poderes.findIndex((x) => /^Ministérios/.test(x.n))].p}.`],
     b: [
       { t: "partes", l: poderes.map((x, i) => ({ n: x.n, ...cem[i], s: x.s })) },
+      { t: "nota", x: "Faltam nesta conta as prefeituras, as Assembleias, os Tribunais de Contas dos estados, os tribunais superiores e a maioria dos governos estaduais." },
       { t: "p", x: `O <g teto-constitucional>teto</g> é o salário de um ministro do Supremo: ${teto} por mês. Em um ano, pelo menos ${moedaExtenso(passou)} foram pagos além dele.` },
       { t: "h", x: `De onde saíram os ${moedaExtenso(passou)}` },
       { t: "lista", l: [["Do dinheiro dos estados", passou - daUniao], ["Do dinheiro federal", daUniao]].map(([n, v]) => ({ n, v: bi(v), p: relativo(v, passou - daUniao) })) },

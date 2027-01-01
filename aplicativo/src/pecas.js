@@ -27,14 +27,15 @@ function escala(grupo, unidade, { tr, lista, cem }) {
 }
 const LADOS = { m: "Melhor", p: "Pior" };
 
-/** As linhas de uma lista com a largura certa da barra, e do risco. */
-export function medidas(l) {
+/** As linhas de uma lista com a largura certa da barra, e do risco. Na `solta`, as porcentagens não são partes de cem: as barras só se comparam entre si. */
+export function medidas({ l, solta }) {
+  if (solta) return l;
   const com = l.filter((i) => i.p != null), e = escala(com.map((i) => [i.v, i.p]), "", { lista: true }), k = com.findIndex((i) => i.p === Math.max(...com.map((o) => o.p)));
   return e.tr ? l.map((i) => { const c = com.indexOf(i); return c < 0 ? i : { ...i, tr: 1, p: e.larguras[c], ...(i.r == null ? {} : { r: (i.r * e.larguras[k]) / (com[k].p || 1) }) }; }) : l;
 }
 /** A lista comprida mostra as primeiras linhas. A destacada (o Brasil entre os países) aparece sempre, com a posição dela. */
 function vistas(b) {
-  const l = medidas(b.l), k = l.findIndex((i) => i.aqui);
+  const l = medidas(b), k = l.findIndex((i) => i.aqui);
   return l.length <= CABEM || b.todas ? l : k < VISTAS ? l.slice(0, VISTAS) : [...l.slice(0, VISTAS - 1), { ...l[k], s: [`${k + 1}º de ${l.length}`, l[k].s].filter(Boolean).join(" · ") }];
 }
 const COMPRIDO = 45;   // letras: daí em diante o valor vai para baixo do nome, para o nome usar a linha toda
@@ -64,7 +65,7 @@ const PECAS = {
   repasses: (b) => `<ul class="repasses">${b.l.slice(0, 3).map(cartaoDoRepasse).join("")}</ul>${b.l.length >= 3 ? `<a class="contorno" href="#/emendas/${b.quais}">${b.quais === "com" ? "Ver todos com nota ou contrato" : "Ver todos sem nota"}</a>` : ""}`,
   pontos: (b, r) => `<ul class="pontos">${b.l.map((t) => `<li>${r(t)}</li>`).join("")}</ul>`,
   numeros: (b, r) => `<dl class="numeros">${b.l.map((l) => `<div><dt>${r(l.n)}</dt><dd><b>${x(l.v)}</b>${l.s ? `<small>${r(l.s)}</small>` : ""}</dd></div>`).join("")}</dl>`,
-  riscos: (b, r) => `${b.s ? `<p class="rotulo">${x(b.s)}</p>` : ""}<ul class="lista riscos">${medidas(b.l).map((l) => `<li><p><span>${r(l.n)}</span><b>${x(l.v)}</b></p>${barra(l.p, l.r, "cheia-barra", !l.tr)}<small>${[l.s && x(l.s), l.par && `<span class="par">${x(l.par.replace(/^parecidas/, "Parecidas:"))}</span>`].filter(Boolean).join(" · ")}</small></li>`).join("")}</ul>${b.l.some((l) => l.r != null) ? `<p class="nota">${x(b.risco ?? "O risco preto é a cidade do meio entre as parecidas.")}</p>` : ""}`,
+  riscos: (b, r) => `${b.s ? `<p class="rotulo">${x(b.s)}</p>` : ""}<ul class="lista riscos">${medidas(b).map((l) => `<li><p><span>${r(l.n)}</span><b>${x(l.v)}</b></p>${barra(l.p, l.r, "cheia-barra", !l.tr)}<small>${[l.s && x(l.s), l.par && `<span class="par">${x(l.par.replace(/^parecidas/, "Parecidas:"))}</span>`].filter(Boolean).join(" · ")}</small></li>`).join("")}</ul>${b.l.some((l) => l.r != null) ? `<p class="nota">${x(b.risco ?? "O risco preto é a cidade do meio entre as parecidas.")}</p>` : ""}`,
   anos: (b, r) => `${b.n ? `<h3>${x(b.n.replace(/^Anos (iniciais|finais), edição a edição/, (_, q) => `A nota ${q === "iniciais" ? "do 1º ao 5º" : "do 6º ao 9º"} ano, de ${b.l[0][0]} a ${b.l.at(-1)[0]}`))}</h3>` : ""}${b.s ? `<small>${r(b.s)}</small>` : ""}${colunas(b.l.map(([ano, v, marca, alto]) => [marca ? `${ano} ${marca}` : ano, v, alto ?? Math.max(0, numero(v)), marca ? 1 : 0]), b.n ?? "Ano a ano", "", b.abre ? b.l.filter(([ano]) => ano === b.abre).map(([ano, , marca]) => (marca ? `${ano} ${marca}` : `${ano}`))[0] : "")}`,
   /** O mês sem dado deixa só o lugar dele. */
   meses: (b, r, onde, k, antes) => `${antes?.t === "h" ? "" : `<h3>${x(b.n)}</h3>`}${colunas(b.l.map(([mes, ano, v, a]) => [`${mes} de ${ano}`, v, a, /\d/.test(v) ? 0 : 2]), b.n)}`,
@@ -90,12 +91,12 @@ const PECAS = {
   },
   /** Uma conta passo a passo, com quadrados que valem R$ 10 cada um. `leg` diz o que é cada cor. */
   etapas(b, r) {
-    const tom = (c) => `q${Math.max(0, b.leg.findIndex(([k]) => k === c)) + 1}`;
+    const cores = b.leg.length ? b.leg.map(([c]) => c) : [...new Set(b.l.flatMap((l) => (l.q ?? []).map(([c]) => c)))], tom = (c) => `q${Math.max(0, cores.indexOf(c)) + 1}`;   // sem legenda, a ordem em que aparecem
     return `<ol class="conta-em-quadrados">${b.l.map((l) => `<li><b>${x(l.n)}</b>${l.q ? `<span class="quadrados" aria-hidden="true">${l.q.map(([c, n]) => `<i class="${tom(c)}"></i>`.repeat(n)).join("")}</span>` : ""}${l.x ? `<p>${r(l.x)}</p>` : ""}</li>`).join("")}</ol>${b.leg.length > 1 ? `<ul class="legenda-dos-quadrados">${b.leg.map(([c, t]) => `<li><i class="${tom(c)}"></i>${x(t)}</li>`).join("")}</ul>` : ""}`;
   },
   destaques: (b, r) => `<ul class="destaques">${b.l.map(([t, s]) => `<li><b>${x(t)}</b><p>${r(s)}</p></li>`).join("")}</ul>`,
   vozes: (b, r) => `<dl class="vozes">${b.l.map(([q, s]) => `<div><dt>${x(q)}</dt><dd>${r(s)}</dd></div>`).join("")}</dl>`,
-  conta: (b, r) => `<ul class="lista conta">${medidas(b.l).map((l) => `<li><p><span>${x(l.n)}</span><b>${x(l.v)}</b></p>${l.p == null ? "" : barra(l.p, null, l.cor ?? "", !l.tr)}<small>${r(l.s)}</small></li>`).join("")}</ul>`,
+  conta: (b, r) => `<ul class="lista conta">${medidas(b).map((l) => `<li><p><span>${x(l.n)}</span><b>${x(l.v)}</b></p>${l.p == null ? "" : barra(l.p, null, l.cor ?? "", !l.tr)}<small>${r(l.s)}</small></li>`).join("")}</ul>`,
   /** Um aviso sobre as contas da cidade: a regra, o que ela fez e a fonte. */
   alerta: (b, r) => `<section class="medida alerta"><p class="rotulo">${x(b.tipo)}</p><h3>${x(b.n)}</h3>${b.x.map((t) => `<p class="texto">${r(t)}</p>`).join("")}${b.barra ? `<div class="barra">${barra(b.barra.v, b.barra.limite, "cheia-barra", true)}</div><small>${x(b.barra.s)}</small>` : ""}${b.d.length ? `<details class="metodo"><summary>A regra e a fonte</summary>${b.d.map(([t, s]) => `<p><b>${x(t)}:</b> ${r(s)}</p>`).join("")}</details>` : ""}</section>`,
   indicadores: (b, r) => `<h3>${x(b.n)}</h3><p class="nota">O risco é a cidade do meio do Brasil. Toque numa nota para ver os indicadores dela.</p>${b.l.map((g) => `<details class="grupo"><summary><p><span>${x(g.n)}</span><b>${x(g.v)}</b></p>${barra(g.p, g.r, "cheia-barra")}</summary><ul class="lista">${g.l.map((i) => `<li><p><span>${x(i.n)}</span><b>${x(i.v)}</b></p>${i.p == null ? "" : barra(i.p)}<small>${x(i.s)}</small></li>`).join("")}</ul>${g.nota ? `<p class="nota">${r(g.nota)}</p>` : ""}</details>`).join("")}`,
@@ -181,7 +182,7 @@ export function desenhar(blocos, tem, onde, de = 0) {
     if (k < de) return "";
     // A lista que o site corta abre inteira por outro caminho (o "resto", logo depois dela).
     const cortada = b.t === "lista" && blocos[k + 1]?.t === "resto";
-    const colada = b.t === "lista" && blocos[k - 1]?.t === "medida" && medidas(b.l).every((l) => l.tr);   // as partes de um todo, logo depois de uma comparação entre cidades
+    const colada = b.t === "lista" && blocos[k - 1]?.t === "medida" && medidas(b).every((l) => l.tr);   // as partes de um todo, logo depois de uma comparação entre cidades
     return (colada ? `<h3>${b.l.every((l) => /R\$/.test(l.v)) ? "Como cada R$\u00a0100 se divide aqui" : "Como se divide aqui"}</h3>` : "") + PECAS[b.t](cortada ? { ...b, resto: 1 } : b, r, onde, k, blocos[k - 1]);
   }).join("");
 }

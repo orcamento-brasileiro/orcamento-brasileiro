@@ -50,6 +50,19 @@ test("nenhum número sai da largura de uma barra: com duas cores, ele tem de vir
   const { q, estranhos } = umaSo(figura, { ajustes: { "divida-quanto": (p) => { p.b[0].l[0].s = "R$ 8,87 bi pagos"; } } });
   assert.deepEqual(estranhos, []);
   assert.deepEqual(q.b[0].l.map((i) => i.s), ["R$ 8,87 bi pagos", "sem desembolso"]);   // de uma cor só, a legenda diz qual
+  assert.match(umaSo(figura, { ajustes: { "divida-quanto": (p) => { p.b.push({ t: "nota", x: "Outra coisa." }); } } }).estranhos[0], /duas cores.*Pronaf/);   // um ajuste qualquer não basta
+});
+
+test("anos para cima e para baixo sem legenda viram um aviso, e não um erro sem nome", () => {
+  const { estranhos } = umaSo(`<ul class="ln">${linha("2012", "+1,4%", b(70))}${linha("2013", "+0,5%", b(25))}${linha("2014", "−2,0%", b(100, "vm"))}</ul>`);
+  assert.match(estranhos.join(), /para cima e para baixo sem legenda/);
+});
+
+test("a ligação para o fecho da página abre a pergunta dele", () => {
+  const fecho = '<section class="fecho" id="ruim"><h2>É ruim?</h2><div class="cols"><div><h3>Não</h3><p>Nem sempre.</p></div><div><h3>Depende</h3><p>Do juro.</p></div></div></section>';
+  const { q, estranhos } = (() => { const d = ler(pergunta("quanto", "Quanto deve?", "Muito.", '<p>Veja <a href="#ruim">se é ruim</a>.</p>') + fecho, pergunta("quem", "Quem recebe?", "Quem emprestou.")); return { q: d.perguntas["divida-quanto"], estranhos: d.estranhos }; })();
+  assert.deepEqual(estranhos, []);
+  assert.match(q.b[0].x, /#\/p\/divida-fecho/);
 });
 
 test("o ajuste recebe o que o site mostra em cima de cada barra, e reclama se a pergunta sumiu", () => {

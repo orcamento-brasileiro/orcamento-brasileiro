@@ -1,6 +1,6 @@
-// Cada pedaço que o scripts/converter.mjs faz tem um desenho aqui: node --test
+// Cada pedaço que os programas de scripts/ fazem tem um desenho aqui: node --test
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 globalThis.location ??= { hash: "" };
@@ -8,7 +8,8 @@ globalThis.addEventListener ??= () => {};
 const { desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js"), { lido } = await import("../src/telas.js");
 
 test("todo tipo de pedaço que sai da página tem desenho", () => {
-  const fonte = readFileSync(new URL("../scripts/converter.mjs", import.meta.url), "utf8");
+  const federal = readdirSync(new URL("../scripts/federal/", import.meta.url)).filter((f) => f.endsWith(".mjs")).map((f) => `federal/${f}`);
+  const fonte = ["converter.mjs", "paginas.mjs", "federal.mjs", ...federal].map((f) => readFileSync(new URL(`../scripts/${f}`, import.meta.url), "utf8")).join("\n");
   const feitos = new Set([...fonte.matchAll(/\bt: "([a-z]+)"/g)].map(([, t]) => t));
   ["legenda", "resp"].forEach((t) => feitos.delete(t));   // viram lista e a resposta da pergunta antes de sair
   assert.deepEqual([...feitos].filter((t) => !TIPOS.includes(t)), []);

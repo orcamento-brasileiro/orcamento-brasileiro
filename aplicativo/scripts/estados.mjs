@@ -104,7 +104,7 @@ const DAS_EMENDAS = { emendas: { "Encargos especiais": "Sem área definida (emen
 const LEGENDA = /^O limite, \d+%\.$|^por morador, e o total ao lado$/;   // o que explicava uma linha ou uma coluna do desenho do site
 
 const site = await abrirSite(), { lib, peca } = site;
-const { docCidades, docEstados, medianaDa, NOMES_UF } = await lib("cidades"), { anosDe, fichaDe, pacoteDe } = await lib("ficha"), html = await lib("ficha-html"), { avisosDe } = await lib("avisos"), { moedaCurta, moedaExtenso } = await lib("formato"), { GLOSSARIO } = await lib("glossario");
+const { docCidades, docEstados, medianaDa, NOMES_UF, porPessoa } = await lib("cidades"), { anosDe, fichaDe, pacoteDe } = await lib("ficha"), html = await lib("ficha-html"), { avisosDe } = await lib("avisos"), { moedaCurta, moedaExtenso } = await lib("formato"), { GLOSSARIO } = await lib("glossario");
 const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }), reais = (v) => `R$\u00a0${nf.format(v)}`;
 
 function ler(pagina, onde) {
@@ -169,7 +169,6 @@ function polir(dados, c, ficha, nomeDe, dono) {
     const nomesDe = (cod) => (b) => { for (const l of b.l) l.n = nomeDaParte(cod, l.n); return b.l[0].n.toLowerCase(); }, maiores = dentro.b.flatMap((b, i) => (b.t === "lista" ? [nomesDe(deQue[dentro.b[i - 1].x])(b)] : []));
     dentro.r = dentro.r.map((t) => t.replace(/(maior parte vai para )[^.]+\./, `$1${juntar(maiores)}.`));
   }
-  if (ehDF && educacao) educacao.m = educacao.m?.map((t) => t.replace(' A coluna "Estados" é o estado do meio.', ""));
   if (areas) {
     areas.f ??= receitas?.f;   // são as mesmas contas, e a página só diz a fonte uma vez
     areas.m = areas.m?.map((t) => t.replace("incluindo a Câmara;", ehDF ? "incluindo a Câmara Legislativa;" : "incluindo a Assembleia, a Justiça e o Ministério Público;"));
@@ -243,6 +242,19 @@ function pilha(c, d, areas, nomeDa, dono) {
   return doc;
 }
 
+/** Brasília: o governo federal paga direto parte da saúde e da educação, e esse dinheiro não está nas contas do DF (site/src/lib/fundo-df.ts). Fica ao lado, sem somar. */
+function comOFundo({ abertas, ano }, f, pop, nosAnos) {
+  const quais = nosAnos?.replace(/ Por isso o gasto parece maior nesses? anos?\.$/, " Por isso não dá para comparar esses anos com os outros.");
+  if (!f || f.dentro || !quais || quais === nosAnos) throw new Error(`o fundo do DF mudou de jeito na conta de ${ano}: reveja os avisos da saúde e da educação`);
+  for (const id of ["saude", "educacao"]) {
+    const v = f[id] - (f.aposentados?.[id] ?? 0), sem = f.aposentados ? "sem contar aposentados" : "contando aposentados", q = (k) => abertas[id].perguntas.find((p) => p.id === k);
+    if (!(v > 0)) throw new Error(`o fundo do DF não tem o valor ${abertas[id].de}`);
+    abertas[id].nota = `Não entra aqui o que o governo federal paga direto, por um fundo que só o DF tem: mais ${moedaExtenso(v)} em ${ano}, ${sem}.`;
+    if (f.aposentados) q("muito").nota = `O governo federal paga direto mais ${porPessoa(v / pop)} por morador, sem contar aposentados. Esse dinheiro não está nesta conta.`;
+    q("mudou").nota = [q("mudou").nota, quais].filter(Boolean).join(" ");
+  }
+}
+
 // ---- Um lugar de cada vez ----
 for (const p of ["tudo", "anos", "geral"]) mkdirSync(`${pasta}/${p}`, { recursive: true });
 let bytes = 0, feitos = 0;
@@ -267,7 +279,7 @@ async function lugar(c) {
   igualar(d.perguntas, (doAlto.abertas.saude?.n ?? 0) + (doAlto.abertas.educacao?.n ?? 0));
   const cidades = d.perguntas.cidades?.b.find((b) => b.t === "lista")?.l.length, sao = docCidades.cidades.filter((k) => k.uf === c.uf).length;
   if (cidades !== undefined && cidades !== sao) throw new Error(`${nome}: ${cidades} cidades na lista, e são ${sao}`);
-  if (ehDF) { conferirDF(d, "tudo"); conferirDF(doAlto, "pilha"); }
+  if (ehDF) { comOFundo(doAlto, ficha.fundo, c.pop, d.perguntas.evolucao?.b.find((b) => b.t === "p" && b.x.includes("Fundo Constitucional"))?.x); conferirDF(d, "tudo"); conferirDF(doAlto, "pilha"); }
   gravar("", ibge, doAlto);
   gravar("anos", ibge, await outrosAnos(c, nome, d.perguntas, nomeDe, dono));
   gravar("tudo", ibge, { ibge, ano: c.ano, pop: c.pop, n: { emendas: 0, empresas: 0, com: 0, sem: 0, contratos: 0 }, ...d });

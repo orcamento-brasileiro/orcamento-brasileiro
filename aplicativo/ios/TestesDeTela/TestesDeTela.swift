@@ -114,8 +114,8 @@ final class TestesDeTela: XCTestCase {
         ver("Escolha um assunto")
         foto("10-inicio-brasil")
 
-        // Sem cidade escolhida, o assunto abre no governo federal, dentro do aplicativo. Sem os números no servidor, a tela diz que não deu para abrir.
-        pagina.links["Saúde"].firstMatch.tap()
+        // O governo federal abre dentro do aplicativo. Sem os números no servidor, a tela diz que não deu para abrir.
+        pagina.links.matching(NSPredicate(format: "label BEGINSWITH 'Brasil'")).firstMatch.tap()
         sleep(4)
         foto("11-governo-federal")
         aba("Início")

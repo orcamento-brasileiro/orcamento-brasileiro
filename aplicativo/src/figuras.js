@@ -38,7 +38,7 @@ export function acertarTiras(tela) {
 }
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 /** Uma parte de cada R$ 100, dividida: [{nome, n}]. */
-export const coluna = (partes) => `<ul class="coluna">${partes.map((p, i) => pedaco({ n: p.n, tom: i, nome: p.nome, valor: reais(p.n), classe: PORTE(p.n) })).join("")}</ul>`;
+export const coluna = (partes) => `<ul class="coluna">${partes.map((p, i) => pedaco({ n: Math.max(p.n, 1), vale: p.texto ? 0.5 : p.n, tom: i, nome: p.nome, valor: p.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(p.n), classe: PORTE(p.n) })).join("")}</ul>`;
 
 /** Quanto vale cada moeda (ou nota) para a pilha maior ter no máximo `ate`. */
 export const valorDaPeca = (maior, ate = 24) => [0.05, 0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((v) => maior / v <= ate) ?? 20000;

@@ -10,7 +10,7 @@ const NOMES = {
 };
 const FONTE = "Controladoria-Geral da União, Portal da Transparência, orçamento da despesa de";
 
-export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano, linhas, total }) {
+export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano, linhas, gasto, total }) {
   const { contasDe, gruposDe, perfilDe, nomeCurto } = await lib("orgao-simples"), { rs, rsInteiro, biTexto, biCurto, porExtenso } = await lib("analise-folha");
   const soma = (x) => x.reduce((a, b) => a + b, 0), cem = (v, de = total) => (100 * v) / de;
   const juntar = (x) => new Intl.ListFormat("pt-BR").format(x);
@@ -35,6 +35,10 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano, li
   if (!(casaPropria > restoDaFazenda / 4 && receita > 0 && casaPropria > receita)) throw new Error("as dívidas antigas da casa própria não são mais a maior conta do resto da Fazenda: reveja o texto");
   if (orgaos[0] !== fazenda || orgaos[1] !== previdencia) throw new Error("a Fazenda e a Previdência não são mais as maiores: reveja o texto");
   if (ano !== 2025) throw new Error("o dinheiro para o Banco Central e o prejuízo de que ano ele cobre: reveja a nota de ministerios-fazenda");
+
+  // ---- O ministério e a área com o nome dele: a diferença são os aposentados, que na pilha são outra área, e o salário-educação, que vai para estados e cidades ----
+  const saude = o("36000"), educacao = o("26000"), doOrgao = (cod, serve) => soma(linhas.filter((l) => l.orgao === cod && serve(l)).map((l) => l.v)), aposentadosDe = (cod) => doOrgao(cod, (l) => l.area === "09");
+  if (Math.abs(saude.v - gasto["10"] - aposentadosDe("36000")) > 5e8 || Math.abs(educacao.v - gasto["12"] - aposentadosDe("26000") - doOrgao("26000", (l) => l.acao === "0369")) > 5e8) throw new Error("a diferença entre o ministério e a área mudou: reveja o texto de ministerios-quanto");
 
   // ---- A Presidência, com os empréstimos que passaram a sair dela ----
   const emprestimos = fatias(presidencia).filter((f) => /^Empréstimos/.test(f.nome)), noAnoAntes = contasDe(naConta(ano - 1), "20000").pago, semEles = presidencia.v - soma(emprestimos.map((f) => f.v)), emprestado = soma(emprestimos.map((f) => f.n));
@@ -67,6 +71,7 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano, li
       { t: "lista", l: orgaos.map((x) => ({ n: x.nome, v: moedaCurta(x.v), p: Math.round((1000 * x.v) / orgaos[0].v) / 10, s: maior(x) })) },
       { t: "p", x: `São ${ministerios.length} ministérios e mais ${orgaos.length - ministerios.length} órgãos com orçamento próprio: ${juntar(orgaos.filter((x) => !ministerios.includes(x)).map((x) => x.nome))}. Juntos, eles somam os ${moedaExtenso(total)} do ano.` },
       { t: "p", x: "Gastar mais não quer dizer ser mais importante. Alguns ministérios pagam contas do país inteiro: <r #/p/ministerios-fazenda>por que a Fazenda e a Previdência são tão grandes?</r>" },
+      { t: "p", x: `O ministério e a área com o nome dele não são a mesma conta. O Ministério da Saúde gastou ${moedaExtenso(saude.v)}, e a área da saúde, ${moedaExtenso(gasto["10"])}: a diferença são os aposentados do ministério, que nas outras telas ficam em Aposentadorias. Na educação, são ${moedaExtenso(educacao.v)} e ${moedaExtenso(gasto["12"])}: no ministério entram também o salário-educação, que vai para estados e cidades, e os aposentados.` },
     ],
     m: ["É o dinheiro já reservado para pagar cada gasto no ano, sem a dívida antiga trocada por dívida nova. As páginas do site fazem outra conta: mostram o limite de cada ministério e o que já foi pago, e na Fazenda entra também a dívida trocada.", "Embaixo de cada nome está o maior grupo de gastos do ministério, sem contar a administração. A Casa Civil e as outras pastas ligadas ao presidente estão dentro da Presidência."],
     nd: ["Não inclui o Congresso, a Justiça e o Ministério Público, que têm orçamento próprio e não estão nesta conta."],
@@ -74,11 +79,12 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano, li
   }, {
     id: "ministerios-fazenda", p: "Por que a Fazenda e a Previdência são tão grandes?", no: "/orgaos/25000/",
     r: [`De cada R$ 100 da Previdência em ${ano}, <b>R$ ${inss.n} foram benefícios do INSS</b>.`, `As duas pagam contas do país inteiro. Na Fazenda, R$ ${juros.n + repasses.n} de cada R$ 100 foram para a dívida, os estados e as cidades.`],
+    c: "Porque pagam contas do país inteiro: os benefícios do INSS, a dívida e a parte dos estados e das cidades",
     b: [
       { t: "h", x: `Para onde foram R$ 100 da Fazenda em ${ano}` }, partes(fazenda),
       { t: "p", x: `A Fazenda gastou ${moedaExtenso(fazenda.v)}. Ela paga os <r #/cap/juros>juros</r> da dívida do governo federal inteiro.` },
       { t: "p", x: "E é por ela que passa a parte dos impostos federais que a Constituição manda dividir com os estados e as cidades." },
-      { t: "p", x: `Em “Administração e outros”, a maior conta são dívidas antigas da casa própria: ${moedaExtenso(casaPropria)}. A Receita Federal, que cobra os impostos, gastou ${moedaExtenso(receita)} e também está ali.` },
+      { t: "p", x: `Em “Administração e outros”, a maior conta são dívidas antigas da casa própria: ${moedaExtenso(casaPropria)} reservados no ano. Em <r #/p/credito-quanto-custa>Quanto o crédito com regra custa ao governo?</r>, a conta delas é feita de outro jeito e dá menos. A Receita Federal, que cobra os impostos, gastou ${moedaExtenso(receita)} e também está ali.` },
       { t: "h", x: `Para onde foram R$ 100 da Previdência em ${ano}` }, partes(previdencia),
       { t: "p", x: `A Previdência gastou ${moedaExtenso(previdencia.v)}. Quase tudo são <r #/cap/aposentados>aposentadorias, pensões e auxílios</r>, na maior parte de quem trabalhou no setor privado ou por conta própria.` },
     ],

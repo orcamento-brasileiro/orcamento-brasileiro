@@ -71,6 +71,7 @@ export default async function ({ lib, moedaCurta, moedaExtenso, nf, ano }) {
     {
       id: "politicos-senador", p: "Quanto custa um senador?", no: "/politicos/",
       r: [`Em ${ano}, a média foi de <b>${mil(s.porMes)} por mês</b> de salário e gastos do mandato. Os assessores ficam de fora, porque o Senado não publica quanto cada gabinete gasta com eles.`],
+      c: `${mil(s.porMes)} por mês em ${ano}, sem contar os assessores: o Senado não publica quanto cada gabinete gasta com eles`,
       b: [
         { t: "h", x: `Por mês, em ${ano}, sem os assessores` },
         { t: "partes", l: s.partes },

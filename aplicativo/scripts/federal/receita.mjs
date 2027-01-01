@@ -6,7 +6,8 @@ export default async function ({ lib, ler, moedaCurta, moedaExtenso, nf, ano }) 
   const doc = ler("site/public/data/receitas/uniao.json"), doAno = (a) => doc.anos.find((x) => x.ano === a) ?? falta(`as receitas de ${a}`), cem = (v) => `R$\u00a0${v}`, soma = (xs) => xs.reduce((s, x) => s + x, 0);
   function falta(o) { throw new Error(`receita: falta ${o}`); }
   const portal = "Fonte: Portal da Transparência, da Controladoria-Geral da União (CGU).", caminho = "Fonte: Tesouro Nacional e as contas declaradas por estados e prefeituras.";
-  const deFora = `Fora da conta está o que entrou só para trocar dívida que venceu por dívida nova: ${moedaExtenso(refinanciamento(doc, doAno(ano), []))} em títulos.`;
+  const noAno = ler(`site/public/data/explorer/${ano}.json`), col = (n) => noAno.colunas.indexOf(n), trocaPaga = soma(noAno.linhas.filter((l) => ["841", "842"].includes(l[col("subfuncao")])).map((l) => l[col("realizado")]));
+  const deFora = `Fora da conta está o que entrou só para trocar dívida que venceu por dívida nova: ${moedaExtenso(refinanciamento(doc, doAno(ano), []))} em títulos. A troca paga no ano foi menor, de ${moedaExtenso(trocaPaga)}.`;
 
   // ---- O que entrou, em sete partes: cada receita entra numa só ----
   const entrou = (a, origem, por = "item") => agruparR(doc, doAno(a), origem ? [{ dim: "origem", cod: origem }] : [], por, true);

@@ -36,8 +36,9 @@ def pagamento(codigo, cidade, uf, valor, mes="202505", tipo="Emenda Individual -
             "Natureza Jurídica": "Município", "Município Favorecido": cidade, "UF Favorecido": uf, "Ano/Mês": mes, "Valor Recebido": valor}
 
 
-def convenio(codigo, objeto):
-    return {"Código da Emenda": codigo, "Convenente": "MUNICIPIO DE SANTOS", "Objeto Convênio": objeto, "Valor Convênio": "500,00"}
+def convenio(codigo, objeto, lugar, area, tipo, publicado):
+    return {"Código da Emenda": codigo, "Nome Função": area, "Localidade do gasto": lugar, "Tipo de Emenda": tipo, "Data Publicação Convênio": publicado,
+            "Convenente": "FUNDO ESTADUAL DE SAUDE", "Objeto Convênio": objeto, "Valor Convênio": "500,00"}
 
 
 @pytest.fixture
@@ -50,7 +51,9 @@ def portal(tmp_path, monkeypatch):
         z.writestr("EmendasParlamentares_PorFavorecido.csv", tabela([
             pagamento(SEM, "SANTOS", "SP", "700,00"), pagamento(COM, "SANTOS", "SP", "300,00"), pagamento(SEM, "RECIFE", "PE", "50,00"),
             pagamento(SEM, "SANTOS", "SP", "20,00", tipo="Emenda de Comissão"), pagamento(COM, "SANTOS", "SP", "1,00", "202601")]))
-        z.writestr("EmendasParlamentares_Convenios.csv", tabela([convenio(SEM, "Ponte"), convenio(COM, "Escola")]))
+        z.writestr("EmendasParlamentares_Convenios.csv", tabela([
+            convenio(SEM, "Ponte", "SANTOS - SP", "Urbanismo", "Emenda de Relator", "27/12/2016"), convenio(COM, "Escola", "RECIFE - PE", "Saúde", "Emenda de Bancada", "10/01/2021"),
+            convenio(SEM, "Hospital", "ACRE (UF)", "Saúde", "Emenda de Bancada", "05/01/2012")]))
         z.writestr("EmendasParlamentares_PlanodeTrabalhoTransferenciasEspeciais.csv", "Emenda Parlamentar\n")
         z.writestr("EmendasParlamentares_Parcerias.csv", "Emenda Parlamentar\n")
     arquivo = tmp_path / "EmendasParlamentares.zip"
@@ -77,17 +80,40 @@ def test_na_cidade_o_pagamento_sem_codigo_fica_sem_area_e_o_total_nao_muda(porta
     assert doc["mun"]["3548500"]["2025"][0] == 1020 and doc["mun"]["2611606"]["2025"][0] == 50
 
 
-def test_no_explorador_nem_a_area_do_pagamento_nem_o_lugar_do_convenio_vem_de_outra_linha(portal, tmp_path, monkeypatch):
+@pytest.fixture
+def gravado(portal, tmp_path, monkeypatch):
+    """Uma consulta aos Parquets que o explorador grava a partir do arquivo de teste."""
     monkeypatch.setattr(explorador, "PASTA", tmp_path / "publico")
     monkeypatch.setattr(explorador, "SAIDA_RESUMO", tmp_path / "site" / "resumo.json")
     monkeypatch.setattr(explorador, "REFERENCIA_RESUMO", tmp_path / "referencia" / "resumo.json")
     monkeypatch.setattr(explorador, "panorama", lambda *a: {})
     monkeypatch.setattr("sys.argv", ["explorador-emendas"])
     explorador.main()
-    ler = lambda s: duckdb.sql(s.replace("@", str(tmp_path / "publico" / "emendas-"))).fetchall()
-    assert ler("SELECT emenda, area, sum(valor) FROM '@pagamentos.parquet' GROUP BY ALL ORDER BY 1") == [(COM, "Educação", 301.0), (SEM, "", 770.0)]
-    assert ler("SELECT emenda, ano, autor, uf, municipio, objeto FROM '@textos.parquet' ORDER BY 1") == [
-        (COM, 2020, "Fulano", "SÃO PAULO", "Sem Informação", "Escola"), (SEM, 0, "", "", "", "Ponte")]
+    return lambda s: duckdb.sql(s.replace("@", str(tmp_path / "publico" / "emendas-"))).fetchall()
+
+
+def test_no_explorador_a_area_do_pagamento_sem_codigo_nao_vem_de_outra_linha(gravado):
+    assert gravado("SELECT emenda, area, sum(valor) FROM '@pagamentos.parquet' GROUP BY ALL ORDER BY 1") == [(COM, "Educação", 301.0), (SEM, "", 770.0)]
+
+
+def test_cada_convenio_sem_codigo_tem_o_lugar_a_area_o_tipo_e_a_data_dele(gravado):
+    """O autor e o ano da emenda a CGU não diz: a data é a da publicação do convênio, e não vira o ano."""
+    assert gravado("SELECT objeto, uf, municipio, area, tipo, publicado, ano, autor, valor FROM '@textos.parquet' WHERE emenda = 'Sem informação' ORDER BY 1") == [
+        ("Hospital", "AC", "", "Saúde", "Bancada", "2012-01-05", 0, "", 500.0),
+        ("Ponte", "SP", "Santos", "Urbanismo", "Relator", "2016-12-27", 0, "", 500.0)]
+
+
+def test_o_convenio_com_codigo_continua_com_o_que_a_emenda_diz(gravado):
+    assert gravado(f"SELECT objeto, uf, municipio, ano, autor, area, tipo, publicado FROM '@textos.parquet' WHERE emenda = '{COM}'") == [
+        ("Escola", "SÃO PAULO", "Sem Informação", 2020, "Fulano", "", "", "")]
+
+
+@pytest.mark.parametrize("escrito, lugar", [
+    ("BOA VISTA - RR", ("RR", "Boa Vista")), ("JI-PARANÁ - RO", ("RO", "Ji-Paraná")), ("SAO THOME DAS LETRAS - MG", ("MG", "São Thomé das Letras")),
+    ("ACRE (UF)", ("AC", "")), ("DISTRITO FEDERAL (UF)", ("DF", "")), ("Nacional", ("Nacional", "")), ("Centro-Oeste", ("Centro-Oeste", "")), ("", ("", ""))])
+def test_lugar_do_gasto(escrito, lugar):
+    codigos, oficiais = {"SAO THOME DAS LETRAS": "1", "JI-PARANÁ": "2"}, {"1": "São Thomé das Letras", "2": "Ji-Paraná"}
+    assert explorador.lugar_do_gasto(escrito, lambda nome, uf: codigos.get(nome), oficiais) == lugar
 
 
 def test_na_emenda_de_comissao_sem_codigo_a_area_fica_vazia(portal):

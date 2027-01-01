@@ -766,6 +766,9 @@
   };
   const chaveMedida = () => (estado.medida === "desp" ? `desp:${estado.area === "aluno" ? "edu" : estado.area}` : estado.medida);
   const paresDe = () => Object.keys(PARES).filter((k) => PARES[k].medidas.includes(chaveMedida()) && PARES[k].esferas.includes(estado.esfera));
+  // O DF fica fora do cruzamento entre os estados: a União paga direto parte do gasto de lá (site/src/lib/fundo-df.ts) e o governo também faz o papel
+  // de prefeitura. Os dois números dele aparecem no painel, sem cor nem posição.
+  const foraDoPar = (id) => estado.esfera !== "mun" && id === "53";
   let memoPar = null, chavePar = "";
   function montarPar() {
     const k = `${estado.cruzar}|${estado.esfera}|${estado.comp}`;
@@ -773,6 +776,7 @@
     const P = PARES[estado.cruzar], mun = estado.esfera === "mun", lista = [];
     for (const id of Object.keys(porAno[ANO_FECHADO]?.[estado.esfera] ?? {})) {
       const r = regAno(id);
+      if (foraDoPar(id)) continue;
       if (P.minPop && mun && r[I.pop] < P.minPop) continue;
       const x = P.x.f(id), y = P.y.f(id);
       if (x === null || y === null || !Number.isFinite(x) || !Number.isFinite(y)) continue;
@@ -803,7 +807,7 @@
     const onde = !mun ? "entre os estados" : estado.comp === "porte" ? "entre as cidades do mesmo porte" : estado.comp === "uf" ? "entre as cidades do mesmo estado" : "entre as cidades do país";
     document.getElementById("leg-titulo").textContent = `${P.nome}, ${onde} · ${ANO_FECHADO}`;
     document.getElementById("faixas").hidden = true; document.getElementById("rotulos").hidden = true;
-    document.getElementById("leg-sem").textContent = P.minPop && mun ? "menos de 50 mil habitantes ou falta um número" : "falta um dos dois números";
+    document.getElementById("leg-sem").textContent = P.minPop && mun ? "menos de 50 mil habitantes ou falta um número" : mun ? "falta um dos dois números" : c.size < 26 ? "falta um número, ou é o DF, que fica fora" : "Distrito Federal, que fica fora da comparação";
     let el = document.getElementById("leg-cruz");
     if (!el) { el = document.createElement("div"); el.id = "leg-cruz"; document.getElementById("faixas").before(el); }
     const celula = (yi, xi) => `<span style="background:${CORES_CRUZ[yi][xi]};width:22px;height:22px;display:block"></span>`;
@@ -1102,12 +1106,16 @@
       const P = PARES[estado.cruzar], c = montarPar().get(id);
       const gx = ["no terço que menos gasta", "no meio", "no terço que mais gasta"][c?.xi];
       const iy = [`no terço com ${P.y.ruim}`, `no meio em ${P.y.rot}`, `no terço com ${P.y.bom}`][c?.yi];
-      blocos.push(bloco(P.nome, c ? "os dois números" : "—", c ? `
+      blocos.push(bloco(P.nome, c ? "os dois números" : foraDoPar(id) ? "fora da conta" : "—", c ? `
         <p class="bloco-nota"><span style="display:inline-block;width:12px;height:12px;background:${CORES_CRUZ[c.yi][c.xi]};vertical-align:-1px;margin-right:6px"></span>Entre ${nf0.format(c.n)} ${grupoPar(c)}, ${nome(id)[0]} fica <strong>${gx}</strong> e <strong>${iy}</strong>.</p>
         <p class="bloco-nota">Aqui: <strong>${P.x.fmt(c.x)}</strong> (mediana do grupo: ${P.x.fmt(c.mx)}) e <strong>${P.y.fmt(c.y)}</strong> (mediana: ${P.y.fmt(c.my)}), em ${ANO_FECHADO} ou no dado mais recente.</p>
         ${c.xi === 2 && c.yi === 0 ? `<p class="destaque">Gasta mais que a maioria das parecidas e o resultado fica entre os piores. Vale perguntar para onde vai o dinheiro.</p>` : ""}
         ${avisoFundo}
         <p class="bloco-nota">Um número não explica o outro sozinho: a renda das famílias e a idade da população pesam, e o gasto de um ano não produz o resultado do mesmo ano. <a href="${pagina}">Ver a página completa →</a></p>`
+        : foraDoPar(id) ? `
+        <p class="bloco-nota">O Distrito Federal fica fora desta comparação entre os estados: o governo de lá também faz o trabalho de prefeitura, e o gasto abaixo está incompleto.</p>
+        <p class="bloco-nota">Aqui: <strong>${P.x.f(id) === null ? "gasto sem dado" : P.x.fmt(P.x.f(id))}</strong> e <strong>${P.y.f(id) === null ? "resultado sem dado" : P.y.fmt(P.y.f(id))}</strong>, em ${ANO_FECHADO} ou no dado mais recente.</p>
+        ${avisoFundo}`
         : `<p class="bloco-nota">Falta um dos dois números${P.minPop && mun ? ", ou a cidade tem menos de 50 mil habitantes (abaixo disso a mortalidade infantil muda muito de um ano para o outro)" : ""}.</p>`, true));
     } else if (q === "ideb" && situacao?.ideb) {
       const v = daSituacao(id), comparaFx = mun ? faixaDe(pop) : null;
@@ -1388,7 +1396,7 @@
       const un = { desp: " por morador", rec: " por morador", saldo: " da receita", dep: " da receita vem de repasses", fed: " por morador, do governo federal", emd: estado.emdUn === "total" ? " em emendas" : " por morador em emendas", imp: " por morador, em impostos à prefeitura",
         mort: " mortes de bebês a cada mil nascidos", hom: " homicídios a cada 100 mil habitantes", agua: " dos moradores com água da rede", esgoto: " dos moradores com esgoto na rede", ideb: " no Ideb" }[estado.medida] + (estado.medida === "desp" && estado.area === "aluno" ? " → por aluno" : "");
       const sit = SITUACAO.has(estado.medida), emd = estado.medida === "emd";
-      if (estado.cruzar) { const P = PARES[estado.cruzar], c = montarPar().get(id); dica.innerHTML = c ? `<b>${nome(id)[0]}</b> · ${P.y.fmt(c.y)} · ${P.x.fmt(c.x)}` : `<b>${nome(id)[0]}</b> · falta um dos dois números`; return; }
+      if (estado.cruzar) { const P = PARES[estado.cruzar], c = montarPar().get(id); dica.innerHTML = c ? `<b>${nome(id)[0]}</b> · ${P.y.fmt(c.y)} · ${P.x.fmt(c.x)}` : `<b>${nome(id)[0]}</b> · ${foraDoPar(id) ? "fica fora desta comparação" : "falta um dos dois números"}`; return; }
       if (ehTotal() && estado.medida !== "emd") { const v = valorDe(id); dica.innerHTML = v !== null ? `<b>${nome(id)[0]}</b> · ${curto(v)} no ano` : `<b>${nome(id)[0]}</b> · sem dados em ${estado.ano}`; return; }
       if (UNIAO_SO.has(estado.medida)) { const v = valorDe(id); dica.innerHTML = v !== null ? `<b>${nome(id)[0]}</b> · ${formatar(v)}${estado.medida === "volta" ? " voltam" : " por morador"}` : `<b>${nome(id)[0]}</b> · sem dado`; return; }
       dica.innerHTML = (sit || emd || r) && valorDe(id) !== null ? `<b>${nome(id)[0]}</b> · ${formatar(valorDe(id))}${un}`

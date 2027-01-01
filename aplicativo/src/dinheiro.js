@@ -146,11 +146,13 @@ function ligarPalpite(quadro, certo, responder) {
     if (noBotao) resposta.focus({ preventScroll: true });
     ver.remove();
   };
-  // O dedo pode começar ao lado das bolinhas. Ali, só o toque, sem arrastar, não é palpite.
-  figura.onpointerdown = (e) => { if (pronto) return; pintando = true; try { figura.setPointerCapture(e.pointerId); } catch { /* sem captura, vale enquanto o dedo está em cima */ } if (grade.contains(e.target)) pintar(naGrade(e)); };
-  figura.onpointermove = (e) => { if (!pronto && pintando) pintar(naGrade(e)); };
-  figura.onpointerup = () => { if (pintando) { pintando = false; if (disse) abrir(); } };
-  figura.onpointercancel = () => { pintando = false; if (!pronto) pintar(0); };
+  // O dedo pode começar ao lado das bolinhas, mas ali só vale como palpite quando chega nelas de lado: um toque que treme não é.
+  let de = null;
+  const chegou = (e) => { const r = grade.getBoundingClientRect(); return Math.abs(e.clientX - de.clientX) > 10 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  figura.onpointerdown = (e) => { if (pronto) return; de = e; pintando = grade.contains(e.target); try { figura.setPointerCapture(e.pointerId); } catch { /* sem captura, vale enquanto o dedo está em cima */ } if (pintando) pintar(naGrade(e)); };
+  figura.onpointermove = (e) => { if (pronto || !de) return; pintando ||= chegou(e); if (pintando) pintar(naGrade(e)); };
+  figura.onpointerup = () => { de = null; if (pintando) { pintando = false; abrir(); } };
+  figura.onpointercancel = () => { de = null; pintando = false; if (!pronto) pintar(0); };
   ver.onclick = abrir;
 }
 

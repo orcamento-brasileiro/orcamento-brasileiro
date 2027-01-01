@@ -302,9 +302,14 @@ export function ligarColunas(tela) {
       lida.innerHTML = fala ? `<span class="num${n.length > 9 ? " m" : ""}">${x(n)}</span><span class="ao-lado">${x(t)}</span>` : `<span>${x(b.dataset.nome)}</span><b${n.length > 14 ? ' class="comprido"' : ""}>${x(n)}</b>${emPartes ? `<small>${x(t)}</small>` : ""}`;
     };
     bs.forEach((b) => { b.onclick = () => mostrar(b); });
-    // Passar o dedo por cima vale como tocar em cada uma.
-    const fila = c.querySelector(".fila"), ler = (e) => { const r = fila.getBoundingClientRect(), b = document.elementFromPoint(e.clientX, (r.top + r.bottom) / 2)?.closest?.(".fila button"); if (b && c.contains(b)) mostrar(b); };
-    for (const f of c.querySelectorAll(".fila, .pontas")) f.addEventListener("pointermove", ler);   // e por cima de "passe o dedo", que fica logo embaixo
+    // Passar o dedo por cima vale como tocar em cada uma, e por cima de "passe o dedo", logo embaixo, também. O dedo que desce está só rolando a tela.
+    let de = null, lendo = false;
+    const ler = (e) => {
+      if (e.pointerType !== "mouse") { lendo ||= !!de && Math.abs(e.clientX - de.clientX) > Math.max(6, Math.abs(e.clientY - de.clientY)); if (!lendo) return; }
+      const b = bs.find((o) => { const r = o.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; });
+      if (b) mostrar(b);
+    };
+    for (const f of c.querySelectorAll(".fila, .pontas")) { f.addEventListener("pointerdown", (e) => { de = e; lendo = false; }); f.addEventListener("pointermove", ler); }
     mostrar(bs.find((b) => b.dataset.nome === c.dataset.abre) ?? bs.findLast((b) => !/falta|riscada/.test(b.querySelector("i").className)) ?? bs.at(-1));
   });
 }

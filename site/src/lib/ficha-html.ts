@@ -92,12 +92,14 @@ function comum(ctx: Contexto) {
   return { ehDF, municipal, f, mediana, grupo, parecidas, casa };
 }
 
+/** Até esta diferença, o gasto por morador fica "perto" da mediana; acima dela, a frase diz quanto. */
+const PERTO = 0.1;
+
 function comparar(v: number, m: number | null): string | null {
   if (m === null || m <= 0) return null;
-  const r = v / m;
-  if (r > 1.15) return `${pct(r - 1)} acima`;
-  if (r < 0.85) return `${pct(1 - r)} abaixo`;
-  return "perto";
+  const d = v / m - 1;
+  if (Math.abs(d) <= PERTO) return "perto";
+  return `${pct(Math.abs(d))} ${d > 0 ? "acima" : "abaixo"}`;
 }
 
 /** A frase do topo: quanto comprometeu (empenhou) e como fica frente à mediana. */

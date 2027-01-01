@@ -111,11 +111,10 @@ export function naFolha({ nome, titulo = nome, voltar, html, c, ponto, icone, on
       main.classList.remove("procurando");
     };
     ligar?.(tela, v);
-    // No iPhone, o teclado passa por cima da tela sem diminuí-la: a folha sobe junto.
+    // No iPhone, o teclado passa por cima da tela sem diminuí-la: a folha sobe junto. A altura inteira é a do documento, porque innerHeight encolhe com o teclado aberto.
     const vv = globalThis.visualViewport, teclado = () => {
       if (!main.isConnected) return vv.removeEventListener("resize", teclado), vv.removeEventListener("scroll", teclado);
-      main.style.setProperty("--teclado", `${Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))}px`);
-      main.classList.toggle("com-teclado", innerHeight - vv.height > 120);
+      main.style.setProperty("--teclado", `${Math.max(0, Math.round(document.documentElement.clientHeight - vv.height - vv.offsetTop))}px`);
       encaixar();
     };
     if (vv && main.querySelector("input[type=text], textarea")) { vv.addEventListener("resize", teclado); vv.addEventListener("scroll", teclado); }

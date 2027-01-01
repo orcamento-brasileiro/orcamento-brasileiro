@@ -818,7 +818,6 @@ a.fora { align-self: flex-start; }
 .por-cima .voltar { pointer-events: auto; max-width: 100%; padding: 4px 16px 4px 8px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px rgba(29, 28, 26, .06), 0 3px 12px rgba(29, 28, 26, .16); font-size: 17px; }
 .folha { position: absolute; z-index: 2; left: 0; right: 0; bottom: var(--teclado, 0px); display: flex; flex-direction: column; max-height: calc(100% - 68px - var(--teclado, 0px)); padding: 28px var(--lado) 20px; border-radius: 26px 26px 0 0; background: #fff; box-shadow: 0 -4px 22px rgba(29, 28, 26, .13); overflow: auto; overscroll-behavior: contain; }
 .folha > *, .folha form > * { flex: none; }
-.barra-solta .com-teclado .folha { padding-bottom: 72px; }   /* no iOS 26, a barra do teclado flutua por cima da tela e não entra na conta do espaço livre */
 .folha::before { content: ""; position: absolute; left: 50%; top: 9px; width: 42px; height: 5px; margin-left: -21px; border-radius: 3px; background: #cfc9bc; }
 .folha h1 { font-size: 25px; line-height: 1.12; }
 .folha .botao { margin-top: 12px; }

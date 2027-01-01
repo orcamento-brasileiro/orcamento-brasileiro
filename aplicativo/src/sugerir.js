@@ -83,7 +83,7 @@ function telaMinha(d, c) {
     ${barraDoAlto(botaoVoltar("#/sugerir", "Mudar de novo"))}
     <div class="miolo">
       <h1 tabindex="-1" data-na-imagem="A minha sugestão para ${x(c.nome)}">A sua sugestão para ${x(c.nome)}</h1>
-      <p class="sub-do-mapa">${d.total ? `Cada ${reais(1)} da conta ${/milhões|bilhões|mil$/.test(porExtenso(um)) ? "são" : "é"} ${porExtenso(um)} por ano.` : `De cada ${reais(100)} que a prefeitura gasta`}</p>
+      <p class="sub-do-mapa">${d.total ? `De cada ${reais(100)} da prefeitura. Cada ${reais(1)} ${/milhões|bilhões|mil$/.test(porExtenso(um)) ? "são" : "é"} ${porExtenso(um)} por ano.` : `De cada ${reais(100)} da prefeitura.`}</p>
       <ul class="mudancas">${mudancas.map((l) => `<li>${figura(l.cod)}<span>${x(l.nome)}<small>de ${reais(l.n)} para ${reais(l.novo)}</small></span><b>${l.mais > 0 ? "+" : "−"}\u00a0${reais(Math.abs(l.mais))}${d.total ? `<small>${porExtenso(Math.abs(l.mais) * um)}</small>` : ""}</b></li>`).join("")}</ul>
       ${naSaude ? `<p class="texto so-na-imagem"></p><h2 class="fora-da-imagem">Na saúde, o que vem primeiro?</h2>
       <div class="escolher fora-da-imagem" role="group" aria-label="Na saúde, o que vem primeiro?">${PRIMEIRO.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === conta.antes}">${p}</button>`).join("")}</div>` : ""}

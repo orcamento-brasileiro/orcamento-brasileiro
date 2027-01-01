@@ -144,8 +144,9 @@ export async function retrato(tela, c) {
     await pintar(g, folha, base);
     const titulo = folha.querySelector("h1, h2").textContent.trim(), resposta = folha.querySelector(".grande, .fala"), num = resposta?.querySelector(".num")?.textContent.trim();
     const fala = num === "?" ? "Qual é o seu palpite?" : num ? `${num} ${resposta.querySelector(".ao-lado")?.textContent.trim() ?? ""}` : resposta?.textContent.trim() ?? "";
+    const doMapa = folha.querySelector(".cartao-do-mapa h2")?.textContent.trim(), sobre = folha.querySelector(".sub-do-mapa")?.textContent.trim() ?? "";   // no mapa, o estado tocado; sem número, de que é o mapa
     const assunto = main.dataset.assunto, pergunta = assunto ? `${assunto}: ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}` : titulo;
-    return { quadro, texto: `${pergunta}${/[?!.]$/.test(titulo) ? "" : ":"} ${fala}`.replace(/\s+/g, " ").trim() };
+    return { quadro, texto: `${pergunta}${/[?!.]$/.test(titulo) ? "" : ":"} ${doMapa ? `${doMapa}: ` : ""}${fala || sobre}`.replace(/\s+/g, " ").trim() };
   } finally { folha.remove(); }
 }
 

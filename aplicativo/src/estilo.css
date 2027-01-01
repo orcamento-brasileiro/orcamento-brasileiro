@@ -614,8 +614,8 @@ a.fora { align-self: flex-start; }
 .cartao-do-mapa { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--risco); }
 .cartao-do-mapa h2 { font-size: 22px; line-height: 1.15; }
 .cartao-do-mapa .grande { margin-top: 6px; }
-#do-lugar > .fala { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--risco); }
-.miolo > .perguntas, #do-lugar > .perguntas { padding: 0; margin-top: 10px; }
+.do-lugar > .fala { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--risco); }
+.miolo > .perguntas, .do-lugar > .perguntas { padding: 0; margin-top: 10px; }
 .menores a { min-height: 60px; padding: 8px 0; }
 .menores small { display: block; overflow: visible; }
 .menores b { font-size: 19px; line-height: 1.18; }
@@ -750,7 +750,7 @@ a.fora { align-self: flex-start; }
 .pe-da-conversa .contorno { margin: 0; }
 .conversa form { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 18px; border: 1.5px solid var(--borda); border-radius: 30px; }
 .conversa form:focus-within { outline: 3px solid var(--tinta); outline-offset: 2px; }
-.conversa input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: none; font-size: 18px; text-overflow: ellipsis; }
+.conversa input { font-family: inherit; flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: none; font-size: 18px; text-overflow: ellipsis; }
 .conversa input::placeholder { color: var(--cinza); opacity: 1; }
 .conversa form button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--tinta); color: #fff; }
 .conversa form button:disabled { background: #b9b3a6; }

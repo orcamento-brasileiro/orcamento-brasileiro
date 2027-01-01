@@ -29,7 +29,7 @@ const telaDoTipo = () => tela("O que você viu?", "Apontar um problema", LIGADO.
       <p class="nota">Perigo agora? Ligue <a href="tel:193">193</a>, bombeiros, ou <a href="tel:190">190</a>, polícia.</p>`);
 
 /** Só quando a cidade tem obra na lista do TCU: qual delas é. */
-const obrasDe = (d) => { const b = d?.perguntas?.["obras-paradas"]?.b ?? []; return b.filter((k) => k.t === "lista").flatMap((k) => k.l).filter((o) => o.n); };
+const obrasDe = (d) => d?.perguntas?.["obras-paradas"]?.b.findLast((k) => k.t === "lista")?.l.filter((o) => o.n) ?? [];   // a última lista: em Brasília, a primeira é de quem paga
 const telaDaObra = (c, obras) => tela("Qual obra?", "Qual obra?", botaoVoltar(ESCOLHA, "O que você viu?"), `
       <h1 tabindex="-1">Qual obra?</h1>
       <p class="texto">${obras.length === 1 ? "Esta está parada" : "Estas estão paradas"} ${x(emCidade(c.nome))}, segundo a lista do TCU de obras com dinheiro federal.</p>
@@ -90,7 +90,8 @@ function telaDoLugar(c, tipo) {
     };
     const sem = () => { semMapa = true; quadro.hidden = true; onde.querySelector("#aqui")?.remove(); diga.textContent = "O mapa das ruas precisa de internet. Dá para continuar e escrever o endereço no fim."; mostrar(); };
     mostrar();
-    import("./ruas.js").then((m) => m.abrirRuas(onde.querySelector("#ruas"), { cidade: c, ponto: agora.ponto, mexeu: () => { marcou = true; mostrar(); } })).then((r) => {
+    if (navigator.onLine === false) sem();
+    else import("./ruas.js").then((m) => m.abrirRuas(onde.querySelector("#ruas"), { cidade: c, ponto: agora.ponto, mexeu: () => { marcou = true; mostrar(); } })).then((r) => {
       if (location.hash !== rota || !quadro.isConnected) return r.mapa.remove();
       ruas = r;
       quadro.classList.add("pronto");

@@ -82,7 +82,7 @@ const mapa = { ano: ANO, cidades, emendas: ANO_DAS_EMENDAS, obras: { em: mesAno(
 // O nome de cada obra é o da tela da cidade, já sem telefone nem CPF.
 const politicos = docPoliticos.politicos.map((p) => [p.nome, `${p.cargo}, ${p.uf}`, `${p.uf.toLowerCase()}/${p.slug}`]).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
 const obras = CIDADES.filter(([, , ibge]) => paradas.mun[ibge]?.[0]).map(([, , ibge]) => {
-  const q = daPasta(`tudo/${ibge}`).perguntas["obras-paradas"], lista = q?.b.filter((b) => b.t === "lista").flatMap((b) => b.l).map((l) => l.n) ?? [];
+  const q = daPasta(`tudo/${ibge}`).perguntas["obras-paradas"], lista = q?.b.findLast((b) => b.t === "lista")?.l.map((l) => l.n) ?? [];   // a última: em Brasília, a primeira é de quem paga
   return [ibge, [...new Set(lista)]];
 }).filter(([, l]) => l.length);
 const busca = { politicos, obras };

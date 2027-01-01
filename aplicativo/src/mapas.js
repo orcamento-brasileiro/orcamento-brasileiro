@@ -81,10 +81,10 @@ function telaDoPais(tema, d, uf, c, fotos) {
     ${barraDoAlto(botaoVoltar("#/menu", "Menu"), BOTAO_FONTE + BOTAO_MANDAR)}
     <div class="miolo">
       <h1 tabindex="-1">${t.p}</h1>
-      <a class="outra-coisa" href="#/mapa/outra">Ver outra coisa no mapa</a>
+      <a class="outra-coisa fora-da-imagem" href="#/mapa/outra">Ver outra coisa no mapa</a>
       <div class="quadro-do-mapa">${svg(m, "Mapa do Brasil por estado", `${m.estados.map((e) => `<path data-uf="${e.uf}" d="${e.d}" fill="${cor(e.uf)}"/>`).join("")}${obras ? `<path class="bolhas" fill-opacity=".8" d="${bolhas(d, m)}"/>` : ""}<path class="aqui" d="${por(uf)}"/>`)}${emendas ? m.estados.filter((e) => d.uf[e.uf].quem.length).map((e) => { const [dx, dy] = DESVIO[e.uf] ?? [0, 0]; return `<span class="no-mapa" data-uf="${e.uf}" style="left:${((100 * (e.meio[0] + dx * MEDIDA)) / m.largura).toFixed(2)}%;top:${((100 * (e.meio[1] + dy * MEDIDA)) / m.altura).toFixed(2)}%">${rosto(fotos, d.uf[e.uf].quem[0][0])}</span>`; }).join("") : ""}</div>
       ${emendas ? `<p class="nota">O rosto é de quem mandou mais dinheiro para cada estado em ${d.emendas}.</p>` : obras ? `<p class="nota">Cada ponto é uma cidade. Ponto maior, mais obras paradas.</p>` : legenda(t, t.legenda(""), t.estados)}
-      <div id="do-lugar" aria-live="polite">${doLugar(tema, d, uf, c, fotos)}</div>
+      <div id="do-lugar" class="do-lugar" aria-live="polite">${doLugar(tema, d, uf, c, fotos)}</div>
       ${emendas ? `<p class="nota">O total soma também as emendas de bancada e de comissão.</p>` : obras ? `<p class="nota">Lista do TCU de ${d.obras.em}: ${milhar(d.obras.total)} no país. Em ${milhar(d.obras.semCidade)} delas falta a cidade.</p>` : ""}
     </div>
   </main>`, ligar(tela) {
@@ -112,7 +112,7 @@ function telaDoEstado(tema, d, uf, c) {
       <p class="sub-do-mapa">${t.assunto(`das ${milhar(todas.length)} prefeituras`)}</p>
       <div class="quadro-do-mapa muitas">${svg(m, `Mapa das cidades ${deUf(uf)}`, `${desenhadas.map(([, , ibge]) => `<path data-ibge="${ibge}" d="${caminho(aneisDe(ibge), m)}" fill="${corDe(t.cor, t.ve(d.mun[ibge]), t.cidades)}"/>`).join("")}${minha && malha.mun[c.ibge] ? `<path class="aqui" d="${caminho(aneisDe(c.ibge), m)}"/>` : ""}`)}</div>
       ${legenda(t, t.legenda(" da prefeitura"), t.cidades)}
-      <input class="busca" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Procurar uma cidade" aria-label="Procurar uma cidade" enterkeyhint="search">
+      <input class="busca fora-da-imagem" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Procurar uma cidade" aria-label="Procurar uma cidade" enterkeyhint="search">
       <p class="nota" role="status"></p>
       <ul class="perguntas menores" id="lista">${comeco}</ul>
       <p class="nota">Em metade das cidades ${x(deUf(uf))}, ${resumo} ${reais(d.uf[uf].meio[tema])} ou mais.</p>
@@ -156,7 +156,7 @@ function telaDaCidade(tema, d, k, c) {
       ${m ? `<div class="quadro-do-mapa de-perto">${svg(m, `${nome} e as cidades vizinhas`, `<rect width="${m.largura}" height="${m.altura}" fill="${SEM_COR}"/>${volta.map(({ cidade: [, , i], d: o }) => `<path data-ibge="${i}" d="${o}" fill="${corDe(t.cor, t.ve(d.mun[i]), t.cidades)}"/>`).join("")}<path class="aqui" d="${caminho(aneisDe(ibge), m)}"/>${nomes.map((n) => `<text text-anchor="middle" paint-order="stroke" font-weight="600" font-family="sans-serif" font-size="${n.letra * MEDIDA}" x="${n.x}" y="${n.y}">${n.linhas.map((s, i) => `<tspan x="${n.x}" dy="${((i ? 1.1 : 0.35 - 0.55 * (n.linhas.length - 1)) * n.letra * MEDIDA).toFixed(1)}">${x(s)}</tspan>`).join("")}</text>`).join("")}`)}</div>` : ""}
       ${corpo}
       <a class="contorno" href="${minha ? "#/dinheiro" : `#/de/${ibge}/dinheiro`}">Abrir ${x(nome)}</a>
-      <p class="nota">${volta.length > 1 ? "Toque numa cidade vizinha para comparar. " : ""}${tema === "origem" ? "Receita" : "Gasto"} de ${d.ano}.</p>
+      <p class="nota">${volta.length > 1 ? `<span class="fora-da-imagem">Toque numa cidade vizinha para comparar. </span>` : ""}${tema === "origem" ? "Receita" : "Gasto"} de ${d.ano}.</p>
     </div>
   </main>`, ligar(tela) {
     const mapa = tela.querySelector(".quadro-do-mapa");

@@ -90,19 +90,19 @@ const telaDoErrado = (p) => tela("O que há de errado?", "O que há de errado?",
     try { await pedir(`/pontos/${p.id}/errado`, { motivo: b.dataset.m }); aviso.textContent = "Recebemos o aviso. O ponto vai ser conferido de novo."; if (b.dataset.m === "pessoa") p.foto = null; } catch { bs.forEach((o) => { o.disabled = false; }); aviso.textContent = "Não deu para mandar. Confira a internet e tente de novo."; }
   }; });
 });
-const telaAnotado = (tipo) => tela("Anotado", "Anotado", botaoVoltar("#/apontar", "Mapa"), `
+const telaAnotado = (tipo, c) => tela("Anotado", "Anotado", botaoVoltar("#/apontar", "Mapa"), `
       ${figura(TIPOS[tipo].icone)}
-      <h1 tabindex="-1">Anotado. Quer que a prefeitura responda?</h1>
-      <p class="texto">Mande também para a ouvidoria dela. Lá, a lei dá 30 dias para a resposta, que podem virar 60.</p>
+      <h1 tabindex="-1">Anotado. Quer que ${c.uf === "DF" ? "o governo" : "a prefeitura"} responda?</h1>
+      <p class="texto">Mande também para a ouvidoria. Lá, a lei dá 30 dias para a resposta, que podem virar 60.</p>
       <a class="botao" href="#/apontar/${tipo}/texto">Ver o texto pronto</a>
-      <ul class="perguntas menores"><li><div><b>Por que mandar para os dois?</b><small>Aqui, os vizinhos confirmam. Na ouvidoria, a prefeitura é obrigada a responder.</small></div></li><li><div><b>E se ela não responder?</b><small>Dá para levar à Câmara de Vereadores e ao Ministério Público.</small></div></li></ul>
+      <ul class="perguntas menores"><li><div><b>Por que mandar para os dois?</b><small>Aqui, os vizinhos confirmam. Na ouvidoria, é obrigatório responder.</small></div></li><li><div><b>E se não responderem?</b><small>Dá para levar à Câmara ${c.uf === "DF" ? "Legislativa" : "de Vereadores"} e ao Ministério Público.</small></div></li></ul>
       <p class="nota">A foto é conferida antes de aparecer para os outros. Lei 13.460, de 2017, artigo 16.</p>`);
 
 /** As telas desta parte: o endereço sem nada é o mapa. */
 export const sua = (parte) => !parte || ["combinado", "ponto", "errado", "anotado"].includes(parte);
 export async function abrir([parte, qual], c, mostrar) {
   if (parte === "combinado") return pintar(telaDoCombinado(), mostrar);
-  if (parte === "anotado") return TIPOS[qual] ? pintar(telaAnotado(qual), mostrar) : desviar("#/apontar");
+  if (parte === "anotado") return TIPOS[qual] ? pintar(telaAnotado(qual, c), mostrar) : desviar("#/apontar");
   const rota = location.hash;
   let pontos;
   try { pontos = await esperar(pontosDe(c), mostrar); } catch { return semDados({ de: deCidade(c.nome) }, mostrar, "Não deu para abrir o mapa dos vizinhos"); }

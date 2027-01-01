@@ -2,11 +2,9 @@
 // página vira uma: a frase que responde, a figura, a explicação e o que fica em "De onde vem este número". Os números são os da página, montada aqui.
 //
 // Nada some calado: uma figura que este arquivo não conhece vai para `estranhos`, e scripts/federal.mjs para quando acha uma.
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { parseFragment } from "parse5";
 import { atr, classes, colar, cru, largura, leitorDoTexto, limpo, tags, tem, texto, todos, um } from "./converter.mjs";
 
-const { parseFragment } = createRequire(fileURLToPath(new URL("../../site/package.json", import.meta.url)))("parse5");
 const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /** "2014", "set. 2026", "maio 2025", "nov/2026", "mar/24", "hoje", "+1 ano", "2026 (projeção)": uma linha do tempo vira colunas. */
 const MES = "(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*", TEMPO = new RegExp(`^(?:(?:${MES}(?:[./]\\s?|\\s(?:de\\s)?))?(?:19|20)\\d\\d|${MES}/\\d\\d|hoje|\\+\\d+ anos?|ano \\d)(?: \\((?:projeção|extra)\\))?$`, "i");

@@ -5,11 +5,9 @@
 //
 // O texto sai puro, com só quatro marcas: <b>, <a href="https://…"> (portais e notas, fora do site), <g dívida-ativa> (palavra do glossário) e
 // <r #/p/…> (outra tela do aplicativo). Quem mostra (rico, em src/texto.js) escapa o resto.
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { parseFragment } from "parse5";
 import { semMarcas } from "../src/texto.js";
 
-const { parseFragment } = createRequire(fileURLToPath(new URL("../../site/package.json", import.meta.url)))("parse5");
 
 // ---- Andar pela página ----
 export const atr = (n, nome) => n.attrs?.find((a) => a.name === nome)?.value;

@@ -6,11 +6,13 @@
  * chave mandada para cada pessoa e só manda a seção de novo quando a chave muda. Os textos já saem
  * prontos daqui, com os mesmos formatos da página, para o e-mail não refazer contas.
  */
-import { caminhoCidade, caminhoEstado, docCidades, docEstados, funcoesDa, medianaDa, NOMES_UF, porPessoa, type Cidade } from "./cidades";
+import { caminhoCidade, caminhoEstado, deUf, docCidades, docEstados, funcoesDa, medianaDa, NOMES_UF, porPessoa, type Cidade } from "./cidades";
 import { capagDe } from "./capag";
 import { parcialDe } from "./contas";
+import { fichaDe } from "./ficha";
 import { NOME_AREA } from "./ficha-html";
 import { moedaCurta, moedaExtenso } from "./formato";
+import { avisoFundoHtml } from "./fundo-df";
 import { contratosDe, emendasDe } from "./indicadores";
 
 export type Esfera = "mun" | "uf";
@@ -37,6 +39,8 @@ export interface Resumo {
   uf: string;
   /** "Florianópolis", "Santa Catarina" */
   titulo: string;
+  /** O que vem antes do título em "dinheiro público do Distrito Federal": "do", "da" ou "de". */
+  de: string;
   /** "a prefeitura", "o governo do estado" */
   quem: string;
   url: string;
@@ -47,6 +51,8 @@ export interface Resumo {
     /** As três maiores áreas: nome e quanto levou de cada R$ 100. */
     areas: [string, number][];
     total: number; totalTexto: string; porMorador: string; mediana: string | null;
+    /** Só no DF: o que a União paga direto e não está nestas contas (lib/fundo-df.ts). **Isto** é negrito. */
+    aviso: string | null;
   } | null;
 }
 
@@ -168,14 +174,16 @@ export async function resumoDe(c: Cidade, esfera: Esfera): Promise<Resumo> {
         .sort((a, b) => a.cod.localeCompare(b.cod)).reverse()
         .map((a): [string, string, string | null] => [`${a.nome}, por morador`, porPessoa(a.perCapita), a.mediana ? porPessoa(a.mediana) : null]),
     ];
+    const fundo = ehDF ? (await fichaDe(c, esfera, c.ano))?.fundo : null;
     retrato = {
+      aviso: fundo ? avisoFundoHtml(fundo, c.ano, c.pop).replace(/<\/?strong>/g, "**").replace(/\s+/g, " ") : null,
       ano: c.ano, frase, linhas, total, totalTexto: moedaExtenso(total), porMorador: porPessoa(total / c.pop), mediana: mediana ? porPessoa(mediana) : null,
       areas: areas.map((a): [string, number] => [(mun || !SO_CIDADE.has(a.cod) ? NOME_AREA[a.cod] : null) ?? a.nome, Math.round((a.emp / total) * 100)]),
     };
   }
 
   return {
-    alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo, quem,
+    alvo: alvoDe(c, esfera), esfera, nome: c.nome, uf: c.uf, titulo, de: mun ? "de" : deUf(c.uf).split(" ")[0], quem,
     url: `https://orcamento.com.br${mun ? caminhoCidade(c) : caminhoEstado(c.uf)}`,
     secoes, retrato,
   };

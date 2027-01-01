@@ -151,8 +151,11 @@ export interface PorAlunoEstado {
   basica: number;
   /** Mediana dos 26 estados (sem o DF) no mesmo ano. */
   mediana: number | null;
-  /** Posição entre os 27 (1 = quem mais gasta por aluno) e quantos entraram na conta. */
-  posicao: number;
+  /**
+   * Posição entre os estados (1 = quem mais gasta por aluno) e quantos entraram na conta. O DF fica fora (null): a União paga
+   * direto parte da educação de lá (lib/fundo-df.ts), e o governo cuida também do que nos estados é das prefeituras.
+   */
+  posicao: number | null;
   de: number;
 }
 
@@ -169,7 +172,7 @@ function contaEstado(e: Cidade): { alunos: number; basica: number; superior: num
 export function porAlunoEstado(e: Cidade, estados: Cidade[]): PorAlunoEstado | null {
   const conta = contaEstado(e);
   if (!conta || !docMatriculas || e.ano === null) return null;
-  const doAno = estados.filter((x) => x.ano === e.ano)
+  const doAno = estados.filter((x) => x.ano === e.ano && x.ibge !== 53)
     .map((x) => ({ x, c: contaEstado(x) }))
     .filter((v): v is { x: Cidade; c: NonNullable<ReturnType<typeof contaEstado>> } => v.c !== null)
     .map(({ x, c }) => ({ ibge: x.ibge, v: c.basica / c.alunos }));
@@ -177,8 +180,8 @@ export function porAlunoEstado(e: Cidade, estados: Cidade[]): PorAlunoEstado | n
   return {
     ano: e.ano, fonte: docMatriculas.fonte, alunos: conta.alunos, porAluno: conta.basica / conta.alunos,
     superior: conta.superior, basica: conta.basica,
-    mediana: mediana(doAno.filter((v) => v.ibge !== 53).map((v) => v.v)),
-    posicao: ordem.findIndex((v) => v.ibge === e.ibge) + 1, de: ordem.length,
+    mediana: mediana(doAno.map((v) => v.v)),
+    posicao: e.ibge === 53 ? null : ordem.findIndex((v) => v.ibge === e.ibge) + 1, de: ordem.length,
   };
 }
 

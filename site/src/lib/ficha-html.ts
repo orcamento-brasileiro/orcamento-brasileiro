@@ -7,6 +7,7 @@
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
 import { contaErrada, longe, muitoPouco } from "./conta-errada";
 import { corDaRampa } from "./cores";
+import { avisoFundoHtml, metodoFundo } from "./fundo-df";
 import { saudeEstimada } from "./emendas-destino";
 import { termoHtml } from "./glossario";
 import { recolherMetodo } from "./metodo";
@@ -64,6 +65,9 @@ function repasseHtml(ctx: Contexto): string {
   return r ? `<p class="cc-mi">Ficaram de fora <strong>${moedaExtenso(r[0])}</strong> de ICMS e IPVA que o governo só repassou às prefeituras. Por lei, essa parte
     dos impostos é delas, e são elas que decidem como gastar.</p>` : "";
 }
+
+/** No Distrito Federal: a saúde e a educação que a União paga direto, fora destas contas. */
+const fundoHtml = ({ ficha: f, ano }: Contexto): string => (f.fundo ? `<p class="cc-mi">${avisoFundoHtml(f.fundo, ano, f.pop)}</p>` : "");
 
 function comum(ctx: Contexto) {
   const ehDF = ctx.ibge === 53;
@@ -227,6 +231,7 @@ export function areasCartaoHtml(ctx: Contexto): string {
     : `Em ${ctx.ano}, ${esc(ctx.quem)} ${termoHtml("empenho", "comprometeu")} <strong>${moedaExtenso(emp)}</strong> em gastos, <strong>${porPessoa(porHab)} por morador</strong>.${comp && grupo ? ` Isso fica ${comp} da ${termoHtml("mediana", "mediana")} ${grupo} (${porPessoa(med!)})${municipal ? ", que no resto da página chamamos de cidades parecidas" : ""}.` : ""}${se > 0 ? ` Saúde e educação levam R$ ${Math.round((se / emp) * 100)} de cada R$ 100.` : ""}`}</p>
     <p class="cc-mi">Até o fim do ano, pagou <strong>${moedaExtenso(pago)}</strong>.${variacao === null ? "" : Math.abs(variacao) < 0.0005 ? ` O gasto comprometido ficou quase igual ao de ${ctx.ano - 1}.` : ` O gasto comprometido ${variacao >= 0 ? "subiu" : "caiu"} ${pct(Math.abs(variacao))} em relação a ${ctx.ano - 1}.`}</p>
     ${repasseHtml(ctx)}
+    ${fundoHtml(ctx)}
     <div class="cc-areas">
       <ul>${funcoes.slice(0, metade).map((l, i) => linha(l, i)).join("")}</ul>
       <ul>${funcoes.slice(metade).map((l, i) => linha(l, i + metade)).join("")}</ul>
@@ -235,6 +240,7 @@ export function areasCartaoHtml(ctx: Contexto): string {
     <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a Câmara; pago é o que saiu do caixa até 31 de dezembro.
       ${mun ? `“Dívida e repasses” são os encargos especiais: ${DICA_AREA["28"](mun)}.` : `“Encargos especiais” são ${DICA_AREA["28"](mun)}.`}
       ${mun ? "“Aposentadorias dos servidores” é a previdência dos servidores da prefeitura; “Ruas, praças e obras” é o urbanismo." : ""}</p>
+    ${f.fundo && !f.fundo.dentro ? `<p class="menor">${metodoFundo(f.fundo)}</p>` : ""}
   </section>`);
 }
 
@@ -292,6 +298,7 @@ export function destaquesHtml(ctx: Contexto): string {
   const varios = blocos.length > 1;
   return recolherMetodo(`<section class="cc">
     <p class="cc-resp">${blocos.map((b) => `${esc(b.titulo)}: <strong>${moedaCurta(b.v)}</strong>, ${pct(b.v / emp)} do gasto`).join("; ")}. ${varios ? "Dentro de cada uma, a" : "A"} maior parte vai para ${blocos.map((b) => esc(b.subs[0].nome.toLowerCase())).join(" e ")}.</p>
+    ${f.fundo && !f.fundo.dentro ? `<p class="cc-mi">Não entra aqui o que a União paga direto, pelo Fundo Constitucional do DF: <a href="#areas">veja quanto é</a>.</p>` : ""}
     <div class="cc-duas">${blocos.map((b) => `<div>
       ${varios ? `<h4>${esc(b.titulo)}</h4>` : ""}
       <ul class="cc-sub">${b.subs.slice(0, 6).map((s, k) => `<li><span><span>${esc(s.nome)}</span><strong>${moedaCurta(s.v)}</strong></span><i style="width:${(s.v / b.subs[0].v) * 100}%;background:${corDaRampa(Math.min(1, k / 4))}"></i></li>`).join("")}</ul>

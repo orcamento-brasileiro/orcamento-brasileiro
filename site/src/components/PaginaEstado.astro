@@ -82,6 +82,8 @@ const serie = Object.entries(e.hist ?? {})
   .map(([ano, v]) => ({ ano: Number(ano), nominal: v, real: v * fatorIpca(Number(ano)) }))
   .sort((a, b) => a.ano - b.ano);
 const maxSerie = Math.max(1, ...serie.map((p) => p.real));
+// No DF: os anos em que a conta trouxe a saúde e a educação pagas pelo Fundo Constitucional (lib/fundo-df.ts).
+const anosComFundo = ehDF ? (await Promise.all(anos.map((a) => fichaDe(e, "uf", a)))).filter((f) => f?.fundo?.dentro).map((f) => f!.ano).sort() : [];
 const crescimento = serie.length > 1 ? serie.at(-1)!.real / serie[0].real - 1 : null;
 
 // Municípios do estado, do maior para o menor.
@@ -251,12 +253,18 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
                       ))}
                     </ol>
                     <p class="menor">Gasto empenhado de cada ano{baseIpca && <>, em reais de {baseIpca} (corrigido pelo IPCA)</>}.</p>
+                    {anosComFundo.length > 0 && (
+                      <p class="cc-mi">
+                        Em {new Intl.ListFormat("pt-BR").format(anosComFundo.map(String))}, o governo do DF pôs nas contas o que a União pagou de saúde e educação pelo
+                        Fundo Constitucional do DF. Nos outros anos, não. Por isso o gasto parece maior {anosComFundo.length > 1 ? "nesses anos" : "nesse ano"}.
+                      </p>
+                    )}
                     {!ehDF && <p class="cc-mi">Em todos os anos, ficam de fora os impostos que o estado só repassa às prefeituras: por lei, um quarto do ICMS e metade do IPVA são delas.</p>}
                   </section>
                 </Bloco>
               )}
-              {id === "educacao" && temDados && <Bloco id="educacao" pergunta={P["educacao"]} cartao soPadrao="o gasto por aluno"><EducacaoEstado estado={e} quem={quem} cartao /></Bloco>}
-              {id === "saude" && temDados && <Bloco id="saude" pergunta={P["saude"]} cartao soPadrao="a mortalidade infantil"><SaudeResultado ente={e} esfera="uf" quem={quem} grupo={grupoEstados} onde={noEstado} cartao /></Bloco>}
+              {id === "educacao" && temDados && <Bloco id="educacao" pergunta={P["educacao"]} cartao soPadrao="o gasto por aluno"><EducacaoEstado estado={e} quem={quem} fundo={ficha?.fundo} cartao /></Bloco>}
+              {id === "saude" && temDados && <Bloco id="saude" pergunta={P["saude"]} cartao soPadrao="a mortalidade infantil"><SaudeResultado ente={e} esfera="uf" quem={quem} grupo={grupoEstados} onde={noEstado} fundo={ficha?.fundo} cartao /></Bloco>}
               {id === "seguranca" && temDados && <Bloco id="seguranca" pergunta={P["seguranca"]} cartao soPadrao="os homicídios"><SegurancaEstado estado={e} quem={quem} onde={noEstado} cartao /></Bloco>}
               {id === "saneamento" && temDados && <Bloco id="saneamento" pergunta={P["saneamento"]} cartao soPadrao="a água e o esgoto"><SaneamentoResultado ente={e} esfera="uf" quem={quem} grupo={grupoEstados} onde={noEstado} cartao /></Bloco>}
               {id === "saiu-voltou" && <Bloco id="saiu-voltou" pergunta={P["saiu-voltou"]} cartao soPadrao="o saiu daqui, voltou"><SaiuVoltou esfera="uf" chave={e.uf} deOnde={ehDF ? "do Distrito Federal" : deUf(e.uf)} onde={noEstado} cartao /></Bloco>}

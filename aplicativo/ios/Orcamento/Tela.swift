@@ -89,7 +89,8 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         let vinha = url.scheme == Site.esquema && desistir()
         // Das telas do aplicativo para outra delas, só muda o que vem depois do #. Vale a página que está na tela: pagina.url já é a que vem.
         if url.scheme == Site.esquema, pagina.backForwardList.currentItem?.url.scheme == Site.esquema, let tela = url.fragment {
-            pagina.evaluateJavaScript("if (location.hash !== '#\(tela)') location.hash = '#\(tela)'; else if (\(vinha)) \(Tela.deNovo)")
+            // No botão em que já se está, a tela volta ao começo (src/main.js).
+            pagina.evaluateJavaScript("if (location.hash !== '#\(tela)') location.hash = '#\(tela)'; else { dispatchEvent(new Event('alto')); if (\(vinha)) \(Tela.deNovo) }")
             return
         }
         pagina.load(URLRequest(url: url))

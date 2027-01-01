@@ -142,6 +142,10 @@ test("a tela que fala também de outras coisas diz o que se compara", () => {
   assert.match(texto(linkDeComparar("cuida-bem", daCidade(mg), mg)), /^Comparar a dívida com/);
   assert.match(texto(linkDeComparar("obras-paradas", daCidade(mg), mg)), /^Comparar as obras paradas com/);
   assert.match(texto(linkDeComparar("de-onde", daCidade(mg), mg)), /^Comparar os impostos com/);
+  assert.match(texto(linkDeComparar("impostos", doEstado(mg), mg)), /^Comparar os impostos com Uberlândia e o Brasil/);   // no estado, uma pergunta dentro das contas
+  assert.match(texto(linkDeComparar("servidores", daCidade(mg), mg)), /^Comparar os salários com/);
+  // "São Paulo" sozinho parece a cidade.
+  assert.match(texto(linkDeComparar("saude", daCidade({ nome: "Campinas", uf: "SP", ibge: 3509502 }), { nome: "Campinas", uf: "SP", ibge: 3509502 })), /com o estado de São Paulo e o Brasil/);
 });
 test("sem cidade, em outra cidade e no assunto que não se compara, não há o que tocar", () => {
   assert.equal(linkDeComparar("saude", oBrasil, null), "");

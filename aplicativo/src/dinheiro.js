@@ -10,7 +10,7 @@ import { emUf, FALAS } from "./lugar.js";
 import { doBairro, naCidade, recadoDe } from "./perto.js";
 import { seloDaNota } from "./pecas.js";
 import { fonteDa, quadroDaPergunta } from "./perguntas.js";
-import { abrirCartao, barraDoAlto, botaoVoltar, BOTAO_FONTE, BOTAO_MANDAR, colunas, desviar, esperar, leitura, milhar, pintar, reais, semDados, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, botaoVoltar, BOTAO_ENDERECO, BOTAO_FONTE, BOTAO_MANDAR, colunas, desviar, esperar, leitura, milhar, pintar, reais, semDados, SETA } from "./telas.js";
 import { buscador, emCidade, escapar as x, moeda, numeroEFrase, paraBusca } from "./texto.js";
 
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
@@ -38,7 +38,7 @@ function telaPilha(d, c) {
 function telaOutras(d, c) {
   const soma = d.areas.find((a) => a.id === "outras").n;
   return { nome: "Outras áreas", titulo: `Outras áreas ${c.em}`, html: `<main class="cheia assunto cor-outras">
-    ${barraDoAlto(botaoVoltar(`${c.raiz}dinheiro`, "Para onde vai"))}
+    ${barraDoAlto(botaoVoltar(`${c.raiz}dinheiro`, "Para onde vai"), BOTAO_ENDERECO)}
     <div class="cabeca">
       <div class="titulo">${desenhoDaArea("outras")}<h1 tabindex="-1">Outras áreas</h1></div>
       ${numeroGrande(reais(soma), `de cada ${reais(100)} ${c.fala.de}`)}

@@ -3,11 +3,11 @@
 // Em cima, quanto custou para todos, juntos; embaixo, de onde saem R$ 100 disso. Nada por morador: pareceria uma conta de cada um, e não o dinheiro de todos. As partes dão
 // sempre R$ 100, porque as pessoas somam o que veem. Na saúde e na educação cada governo entra só com o dinheiro dele, e o que um repassa a outro conta uma vez. Nas emendas
 // e nas obras uma parte está dentro da outra. Os números são de scripts/juntos.mjs. Um assunto não se soma com outro: o salário do médico já está na Saúde.
-import { aberturas, ASSUNTOS, CAPITULOS } from "./assuntos.js";
+import { aberturas, ASSUNTOS, CAPITULOS, lugares } from "./assuntos.js";
 import { arquivo } from "./dados.js";
 import { bandeira, desenhoDoAssunto } from "./desenhos.js";
 import { aUf, deUf, emUf, paraUf } from "./lugar.js";
-import { barraDoAlto, botaoVoltar, desviar, milhar, pintar, SETA } from "./telas.js";
+import { barraDoAlto, botaoVoltar, BOTAO_MANDAR, desviar, milhar, pintar, SETA } from "./telas.js";
 import { aCidade, deCidade, emCidade, escapar as x, UFS } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
@@ -68,7 +68,7 @@ export function folhaDoConjunto(cod, { ano, ultima, gente, t, p, v, por, g, mais
     <p class="total"><b>${t ?? "R$\u00a0100"}</b>${t ? "" : ' <span class="inteiro">de imposto</span>'}${!t && falta ? " desses dois governos" : ""}</p>
     ${custo ? `<p class="frase de-todos">para os ${gente} moradores ${inteiro(x(deCidade(c.nome)))}, juntos</p>` : ""}
     <div class="somada${partes.length < 3 ? " duas" : ""}" aria-hidden="true">${partes.map(({ parte }, i) => (parte ? `<i class="amostra t${i}" style="flex:${parte} 1 0"></i>` : "")).join("")}</div>
-    <h3>${titulo}</h3>
+    <h2>${titulo}</h2>
     <ul class="partes${partes.length < 3 ? " duas" : ""}${v ? " por-extenso" : ""}${partes.some((l) => /\S{13}/.test(l.nome)) ? " nome-longo" : ""}">${partes.map((l, i) => `<li><a href="${href(endereco(l))}"><i class="amostra t${i}${l.parte ? "" : " sem"}"></i><span><b${comprido(l.nome) ? ' class="comprido"' : ""}>${x(l.nome)}</b><small>${quem(l)}</small></span><b class="valor${l.valor.startsWith("menos") ? " pouco" : ""}">${l.valor}</b>${SETA}</a></li>`).join("")}</ul>
     ${falta ? `<a class="ir-para" href="${href(onde[0].endereco)}"><span><b>Falta a prefeitura ${x(deCidade(c.nome))}</b><small>${(FALTA[por] ?? FALTA.outro)(ano, g)}</small><em>${velha ? `Ver a conta de ${ultima}` : "Ver a cidade"}</em></span>${SETA}</a>` : ""}
     ${cod === "impostos" ? `<div class="para-que"><b>Para que serve</b><p>Esse dinheiro paga a saúde, a escola, as aposentadorias e as outras contas de todos.</p></div>` : ""}
@@ -106,14 +106,14 @@ export function folha(cod, d, c) {
 
 // ---- A tela e o caminho até ela ----
 /** O que se compara quando a tela fala também de outras coisas: "Comparar a dívida com…". */
-const SO = { impostos: " os impostos", contas: " a dívida", obras: " as obras paradas" };
-const DE = { ...Object.fromEntries(Object.entries(CAPITULOS).flatMap(([cod, caps]) => caps.map((cap) => [cap, cod]))), "obras-paradas": "obras" };
-/** "Comparar com Minas Gerais e o Brasil", na tela de um assunto (um capítulo ou a pergunta das obras) de `lugar`. `c`, a cidade escolhida: sem ela, ou na tela de outra cidade, não há
+const SO = { salarios: " os salários", impostos: " os impostos", contas: " a dívida", obras: " as obras paradas" };
+const DE = { ...Object.fromEntries(Object.entries(CAPITULOS).flatMap(([cod, caps]) => caps.map((cap) => [cap, cod]))), "obras-paradas": "obras", impostos: "impostos" };
+/** "Comparar com Minas Gerais e o Brasil", na tela de um assunto (um capítulo, ou a pergunta das obras ou dos impostos) de `lugar`. `c`, a cidade escolhida: sem ela, ou na tela de outra cidade, não há
  *  o que comparar. */
 export function linkDeComparar(tela, { lugar, outra }, c) {
   const cod = DE[tela];
   if (!cod || !c || outra) return "";
-  const mesmo = c.nome === UFS[c.uf], nomes = { cidade: mesmo ? "a cidade" : aCidade(c.nome), ...(c.uf === "DF" ? {} : { estado: mesmo ? "o estado" : aUf(c.uf) }), brasil: "o Brasil" };
+  const mesmo = c.nome === UFS[c.uf], nomes = { cidade: mesmo ? "a cidade" : aCidade(c.nome), ...(c.uf === "DF" ? {} : { estado: mesmo ? "o estado" : ["SP", "RJ"].includes(c.uf) ? `o estado ${deUf(c.uf)}` : aUf(c.uf) }), brasil: "o Brasil" };
   return `<a class="ir-para so comparar-com" href="#/comparar/${cod}"><span><b>Comparar${SO[cod] ?? ""} com ${x(Object.keys(nomes).filter((l) => l !== lugar).map((l) => nomes[l]).join(" e "))}</b></span>${SETA}</a>`;
 }
 /** Abre #/comparar/saude. */
@@ -121,15 +121,16 @@ export async function abrir([, cod], c, mostrar) {
   const assunto = ASSUNTOS.find(([a]) => a === cod);
   if (!c || !assunto) return desviar("#/inicio");
   const aqui = location.hash, pedido = arquivo("juntos", c.ibge), ate = (ms) => Promise.race([pedido, new Promise((r) => setTimeout(r, ms))]);
-  const tela = (dentro) => ({ nome: "Comparação", titulo: `${assunto[1]}: a comparação`, site: `${SITE}${c.caminho}/`, html: `<main class="cheia assunto comparar ${desenhoDoAssunto(cod).match(/cor-[\w-]+/)[0]}">
-    ${barraDoAlto(botaoVoltar("#/inicio", "Início"))}
+  const texto = `${assunto[1]}: ${lugares(c, UFS).slice(0, -1).map((l) => l.nome).join(", ")} e o Brasil`;
+  const tela = (dentro) => ({ nome: "Comparação", assina: { texto }, titulo: `${assunto[1]}: a comparação`, site: `${SITE}${c.caminho}/`, html: `<main class="cheia assunto comparar ${desenhoDoAssunto(cod).match(/cor-[\w-]+/)[0]}">
+    ${barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_MANDAR)}
     <div class="cabeca"><div class="titulo">${desenhoDoAssunto(cod)}<h1 tabindex="-1">${assunto[1]}</h1></div></div>
     <div class="da-comparacao">${dentro}</div>
-  </main>` });
-  let d = await ate(250);   // quase sempre já está no aparelho
+  </main>`, ligar(t) { onde = t.querySelector(".da-comparacao"); } });
+  let onde = null, d = await ate(250);   // quase sempre já está no aparelho
   if (location.hash !== aqui) return;
   if (d !== undefined) return pintar(tela(folha(cod, d, c)), mostrar);
-  pintar(tela(`<p class="frase" role="status">Abrindo…</p>`), mostrar);
+  await pintar(tela(`<p class="frase" role="status">Abrindo…</p>`), mostrar);
   d = await ate(2500);   // o que aparecer fica: nada muda embaixo do dedo
-  if (location.hash === aqui) document.querySelector(".da-comparacao").innerHTML = folha(cod, d, c);
+  if (onde?.isConnected) onde.innerHTML = folha(cod, d, c);
 }

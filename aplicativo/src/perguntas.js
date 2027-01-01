@@ -5,7 +5,7 @@ import { desenhoDaPergunta } from "./desenhos.js";
 import { frase } from "./figuras.js";
 import { linkDeComparar } from "./comparar.js";
 import { abreCom, cartaoDoRepasse, comFigura, desenhar, linhaDaLista, medidas } from "./pecas.js";
-import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, FORA, leitura, ligarColunas, milhar, pintar, semDados, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, desviar, esperar, FORA, leitura, ligarColunas, milhar, pintar, semDados, SETA } from "./telas.js";
 import { buscador, curta, escapar as x, moeda, numeroEFrase, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
 
 const COR = { saude: "10", educacao: "12", ruas: "15", emendas: "emendas", servidores: "servidores", compras: "compras", "cuida-bem": "28", "nao-e-da-prefeitura": "06", trabalho: "11", "nota-da-cidade": "17", contas: "28", "seguranca-g": "06", uniao: "04", empresas: "11", cidades: "15",
@@ -109,13 +109,15 @@ export async function explicar(b) {
 /** O que a página avisa sobre o assunto inteiro ("A prefeitura não entregou as contas de 2025"). */
 const avisosDe = (d, c, cap) => (cap.av ?? []).map((t) => `<p class="aviso">${rico(t, temTela(d, c))}</p>`).join("");
 
+/** O link da comparação. A dívida falta em muitas cidades, e a tela que não fala dela não a compara. */
+const comparacao = (d, c, id, minha) => (id === "cuida-bem" && !d.perguntas.divida ? "" : linkDeComparar(id, c, minha));
+
 /** As perguntas do assunto, uma depois da outra, começando na que a pessoa tocou. */
 function telaPergunta(d, c, id, minha) {
   const cap = capituloDa(d, id), so = cap.q.length === 1, nome = so ? c.tudo : curto(d, cap), quadros = cap.q.map((k) => quadroDaPergunta(d, c, k));
   if (so && cap.av) quadros[0].html = avisosDe(d, c, cap) + quadros[0].html;
-  // O assunto de uma pergunta só não tem uma tela antes dela: a comparação fica aqui. As obras paradas são uma pergunta dentro de outro assunto.
-  const compara = cap.q.indexOf(so ? cap.q[0] : "obras-paradas");
-  if (compara >= 0) quadros[compara].html += linkDeComparar(so && cap.q[0] !== "obras-paradas" ? cap.id : "obras-paradas", c, minha);
+  // O assunto de uma pergunta só não tem uma tela antes dela: a comparação fica aqui. As obras paradas e, em alguns lugares, os impostos são uma pergunta dentro de outro assunto.
+  cap.q.forEach((k, i) => { quadros[i].html += comparacao(d, c, k === "obras-paradas" || (k === "impostos" && cap.id !== "de-onde") ? k : so ? cap.id : "", minha); });
   const t = leitura({ cor: COR[cap.id] ?? "geral", volta: so ? c.indice : `${c.raiz}cap/${cap.id}`, nomeDaVolta: nome, quadros, rota: `${c.raiz}p/${id}`, fim: so ? "Ver outros assuntos" : `Voltar para “${nomeDo(d, cap)}”` });
   return { ...t, titulo: `${t.nome} ${c.assina}` };
 }
@@ -124,12 +126,12 @@ function telaPergunta(d, c, id, minha) {
 const linhaDePergunta = (d, c, cap, id) => `<li><a href="${c.raiz}p/${id}">${desenhoDaPergunta(id)}<span><b>${x(nomeNaLista(d, cap, id))}</b><small>${x(curta(d.perguntas[id]))}</small></span>${SETA}</a></li>`;
 function telaCapitulo(d, c, cap, minha) {
   return { nome: nomeDo(d, cap), titulo: `${nomeDo(d, cap)} ${c.assina}`, site: cap.a ?? `#${cap.id}`, html: `<main class="cheia assunto cor-${COR[cap.id] ?? "geral"}">
-    ${barraDoAlto(botaoVoltar(c.indice, c.tudo))}
+    ${barraDoAlto(botaoVoltar(c.indice, c.tudo), BOTAO_ENDERECO)}
     <div class="cabeca">
       <div class="titulo">${desenhoDaPergunta(cap.id)}<h1 tabindex="-1">${x(nomeDo(d, cap))}</h1></div>
       ${cap.s ? `<p class="no-ano">${rico(cap.s, temTela(d, c))}</p>` : ""}
       ${avisosDe(d, c, cap)}
-      ${linkDeComparar(cap.id, c, minha)}
+      ${comparacao(d, c, cap.id, minha)}
     </div>
     <ul class="perguntas com-desenho">${cap.q.map((id) => linhaDePergunta(d, c, cap, id)).join("")}</ul>
     ${linkDaLista(d, c, { emendas: "emendas", compras: "contratos" }[cap.id], "tudo")}
@@ -173,7 +175,7 @@ const PASSO = 40;
 function telaLista({ nome, titulo, volta, nomeDaVolta, cor, itens, dica, filtro, topo, fim = "", classe = "lista", site }) {
   const de = typeof itens === "function" ? itens : () => itens, primeiros = de(filtro?.opcoes[0][0]);
   return { nome, titulo, site, html: `<main class="cheia assunto cor-${cor}">
-    ${barraDoAlto(botaoVoltar(volta, nomeDaVolta))}
+    ${barraDoAlto(botaoVoltar(volta, nomeDaVolta), BOTAO_ENDERECO)}
     <div class="miolo">
       <h1 tabindex="-1">${x(nome)}</h1>
       ${filtro && filtro.opcoes.length > 1 ? `<label class="ano">${filtro.nome} <select id="filtro">${filtro.opcoes.map(([v, t]) => `<option value="${x(v)}">${x(t)}</option>`).join("")}</select></label>` : ""}
@@ -264,6 +266,6 @@ export async function abrir([nome, id, , k, ano], c, mostrar, site, minha) {
   const t = await esperar(cap ? telaCapitulo(d, c, cap, minha) : nome === "emendas" ? telaEmendas(d, c, id ?? "") : nome === "contratos" ? telaContratos(d, c)
     : nome === "p" && d.perguntas[id] ? (k !== undefined ? telaListaDaPergunta(d, c, id, Number(k), ano) : telaPergunta(d, c, id, minha)) : null, mostrar);
   if (location.hash !== aqui) return;
-  if (!t) return lista ? semDados(c, mostrar, "Não deu para abrir a lista") : desviar(c.indice);
+  if (!t) return lista ? semDados(c, mostrar, "Não deu para abrir a lista") : desviar(id === "impostos" && d.capitulos.some((q) => q.id === "prefeitura") ? `${c.raiz}p/prefeitura` : c.indice);   // ali se diz por que falta o que ela recebeu
   pintar({ ...t, site: new URL(t.site ?? "", site).href }, mostrar);
 }

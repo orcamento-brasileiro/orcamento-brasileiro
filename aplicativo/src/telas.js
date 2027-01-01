@@ -12,7 +12,7 @@ export const milhar = (n) => new Intl.NumberFormat("pt-BR", Number.isInteger(n) 
 // O caminho que a pessoa fez, com o nome de cada tela: "voltar" volta de verdade, em vez de abrir a tela de antes por cima. Cada endereço do histórico
 // guarda a posição dele, e assim a lista daqui nunca se separa do histórico do aparelho, mesmo quando uma tela dá lugar a outra (desviar).
 const trilha = [], lembrar = [];
-let aqui = globalThis.history?.state?.i ?? 0, trocando = false, voltou = false, depois = "", nomes = { "#/inicio": "Início" };
+let aqui = globalThis.history?.state?.i ?? 0, trocando = false, voltou = false, depois = "", falta = null, nomes = { "#/inicio": "Início" };
 trilha[aqui] = location.hash;
 if (globalThis.history) { history.replaceState({ ...history.state, i: aqui }, ""); history.scrollRestoration = "manual"; }
 addEventListener("hashchange", () => {
@@ -28,17 +28,18 @@ addEventListener("hashchange", () => {
   trilha[aqui] = location.hash;
 });
 const anterior = () => (aqui > 0 ? trilha[aqui - 1] : undefined);
-/** Vai para `tela` no lugar desta. Se ela é a de antes, volta: dois endereços iguais seguidos deixariam um "voltar" que não faz nada. */
-export function desviar(tela) {
+/** Vai para `tela` no lugar desta. Se ela é a de antes, volta: dois endereços iguais seguidos deixariam um "voltar" que não faz nada. `limpa`: a tela abre do começo, mesmo
+ *  que a pessoa tenha deixado nela uma busca. */
+export function desviar(tela, limpa = false) {
   if (tela === location.hash) return;
-  if (tela === anterior()) return history.back();
+  if (tela === anterior()) { if (limpa) lembrar[aqui - 1] = null; return history.back(); }
   trocando = tela.startsWith("#");
   location.replace(tela);
 }
 /** Volta à tela de antes com outra escolha nela: o estado tocado na lista aparece no mesmo mapa. Se a de antes não começa com `comeco`, vai para `rota` no lugar desta. */
 export function voltarPara(comeco, rota) {
   if (!anterior()?.startsWith(comeco)) return desviar(rota);
-  depois = rota;
+  depois = rota + (anterior().match(/\?.*/)?.[0] ?? "");
   history.back();
 }
 /** Os nomes das telas são os da cidade de antes. */
@@ -46,6 +47,7 @@ export const esquecerNomes = () => { nomes = { "#/inicio": "Início" }; };
 /** Depois de desenhar: se a pessoa voltou para cá, a busca, a escolha e o lugar na lista voltam também. */
 export function repor(tela) {
   const antes = voltou ? lembrar[aqui] : null;
+  falta = null;
   if (antes?.tela !== location.hash) return;
   const busca = tela.querySelector(".busca"), filtro = tela.querySelector("#filtro"), lista = tela.querySelector("#lista"), mais = tela.querySelector("#mais");
   if (filtro && antes.filtro !== filtro.value) { filtro.value = antes.filtro; filtro.onchange?.(); }
@@ -54,6 +56,15 @@ export function repor(tela) {
   while (mais && !mais.hidden && lista.children.length < antes.vistos) mais.onclick();
   soltar();
   scrollTo(0, antes.y);
+  if (scrollY < antes.y - 1) falta = { tela: location.hash, y: antes.y, ate: scrollY };
+  busca?.addEventListener("input", () => { falta = null; }, { once: true });
+}
+/** O resto da tela chegou depois de desenhada: desce até onde a pessoa estava, se ela ainda não mexeu em nada. */
+export function continuar() {
+  if (!falta) return;
+  if (falta.tela !== location.hash || Math.abs(scrollY - falta.ate) > 2) { falta = null; return; }
+  scrollTo(0, falta.y);
+  falta.ate = scrollY;
 }
 /** Se `tela` é a de antes, "voltar" leva a ela. */
 export const veioDe = (tela) => anterior() === tela;
@@ -76,18 +87,22 @@ export const ligarVoltar = (tela) => tela.querySelectorAll("[data-voltar]").forE
 /** A barra do alto: voltar e, à direita, de onde vem o número e mandar para alguém. */
 export const barraDoAlto = (voltar, acoes = "") => `<header class="alto"><div class="linha-do-alto">${voltar}${acoes ? `<span class="acoes">${acoes}</span>` : ""}</div></header>`;
 export const BOTAO_FONTE = `<button type="button" class="acao" data-fonte aria-label="De onde vem este número">${DUVIDA}</button>`, BOTAO_MANDAR = `<button type="button" class="acao" data-mandar aria-label="Mandar para alguém">${MANDAR}</button>`;
+/** Nas telas que são uma lista, o que se manda é o endereço delas no site, sem imagem. */
+export const BOTAO_ENDERECO = BOTAO_MANDAR.replace("data-mandar", 'data-mandar="endereco"');
 
 // ---- Trocar de tela ----
-/** A faixa tocada cresce até virar a tela (e encolhe na volta), onde o aparelho sabe fazer isso. */
+/** A faixa tocada cresce até virar a tela (e encolhe na volta), onde o aparelho sabe fazer isso. Ali a tela só muda um instante depois: o que se devolve espera por ela. */
 function animar(jeito, desenhar) {
   if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches || !document.getElementById("tela").firstElementChild) return desenhar();
   document.documentElement.dataset.jeito = jeito;
-  document.startViewTransition(desenhar).finished.finally(() => delete document.documentElement.dataset.jeito);
+  const troca = document.startViewTransition(desenhar);
+  troca.finished.finally(() => delete document.documentElement.dataset.jeito);
+  return troca.updateCallbackDone;
 }
 /** Desenha a tela {html, titulo, nome, site, ligar}. `nome` é como o botão de voltar a chama; `site`, o endereço dela no site, para enviar; `tituloDaFonte`, o da folha do "?"; `assina`, o que
- *  muda no que vai em "mandar": {assina: o pé da imagem, lugar, texto: a mensagem}. */
+ *  muda no que vai em "mandar": {assina: o pé da imagem, lugar, texto: a mensagem}. Quem ainda vai mexer na tela espera (await) ela estar desenhada. */
 export function pintar(t, mostrar) {
-  animar("entra", () => {
+  return animar("entra", () => {
     if (mostrar(t.html, t.titulo) === false) return;   // a pessoa já foi para outra tela
     nomes[location.hash] = t.nome;
     site = t.site ?? "";

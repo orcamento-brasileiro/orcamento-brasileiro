@@ -111,10 +111,17 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void barra() {
-        findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.local("inicio")));
-        findViewById(R.id.aba_mapa).setOnClickListener(v -> abrir(Site.local("mapa")));
-        findViewById(R.id.aba_participar).setOnClickListener(v -> abrir(Site.local("participar")));
+        findViewById(R.id.aba_inicio).setOnClickListener(v -> tocar("inicio"));
+        findViewById(R.id.aba_mapa).setOnClickListener(v -> tocar("mapa"));
+        findViewById(R.id.aba_participar).setOnClickListener(v -> tocar("participar"));
         findViewById(R.id.aba_enviar).setOnClickListener(v -> enviar(eDoSite(pagina.getUrl()) ? pagina.getUrl() : Site.INICIO));
+    }
+
+    /** No botão em que já se está, a tela volta ao começo (src/main.js). */
+    private void tocar(String tela) {
+        String para = Site.local(tela);
+        if (para.equals(pagina.getUrl())) pagina.evaluateJavascript("dispatchEvent(new Event('alto'))", null);
+        abrir(para);
     }
 
     private static boolean eDoSite(String url) {

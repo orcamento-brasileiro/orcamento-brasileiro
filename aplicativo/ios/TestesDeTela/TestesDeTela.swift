@@ -113,19 +113,19 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        ver("Tudo sobre o governo federal")
+        ver("Tudo sobre")   // o governo federal ou, se o outro teste já escolheu uma, a cidade
         sleep(4)
-        foto("10-inicio-brasil")
+        foto("10-inicio")
         XCTAssertFalse(app.tabBars.buttons["Enviar"].exists, "Enviar só aparece nas páginas do site")
 
         aba("Mapa")
         sleep(4)
         foto("11-mapa")
         aba("Participar")
-        ver("Escolha a sua cidade para")
+        ver("Participar")
         foto("12-participar")
         aba("Início")
-        ver("Tudo sobre o governo federal")
+        ver("Tudo sobre")
         pagina.links["Ajustes"].tap()
         ver("Mais no site")
         pagina.links.matching(NSPredicate(format: "label CONTAINS 'Mais no site'")).firstMatch.tap()   // a página inicial do site com o ☰ dela aberto
@@ -140,7 +140,7 @@ final class TestesDeTela: XCTestCase {
         if janela.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap() }
 
         aba("Início")
-        ver("Tudo sobre o governo federal")
+        ver("Tudo sobre")
         foto("14-de-volta")
 
         XCUIDevice.shared.orientation = .landscapeLeft

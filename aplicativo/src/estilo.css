@@ -100,7 +100,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .alto-do-inicio { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--lado) 0; }
 .mudar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 17px; font-weight: 600; text-decoration: none; }
 .abas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); gap: 4px; margin: 8px var(--lado) 0; padding: 4px; border-radius: 18px; background: #f1efe9; }
-.abas a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 66px; padding: 8px 4px 7px; border-radius: 14px; color: var(--cinza); font-size: 16px; line-height: 1.1; font-weight: 600; text-align: center; text-decoration: none; }
+.abas a { --letra: 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 66px; padding: 8px 4px 7px; border-radius: 14px; color: var(--cinza); font-size: calc(var(--letra) * min(1, 1.3 / var(--z, 1))); line-height: 1.1; font-weight: 600; text-align: center; text-decoration: none; }   /* como numa barra de botões, a letra do telefone aumenta o nome só até um ponto: senão ele não cabe */
 .abas [aria-current] { background: #fff; color: var(--tinta); box-shadow: 0 1px 5px rgba(29, 28, 26, .14); }
 .abas .bandeira { width: 36px; height: 25px; }
 .inicio .cabeca { padding: 16px var(--lado) 14px; }
@@ -119,7 +119,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 #do-lugar-inteiro[hidden] { display: none; }
 #do-lugar-inteiro > .aviso { margin: 0 var(--lado) 12px; }
 #do-lugar-inteiro > .tudo:last-child { margin-bottom: 8px; }
-#achados:not(:empty) { min-height: 88dvh; padding: 0 var(--lado); }   /* a busca pode subir até o alto, para o teclado não cobrir o que se achou */
+#achados.procurando { min-height: calc(100dvh - 80px); padding: 0 var(--lado); }   /* a busca pode subir até o alto, e fica lá, para o teclado não cobrir o que se achou */
 #achados .perguntas { padding: 0; }
 #achados h2 { margin: 20px 0 6px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
 #achados h2:first-child { margin-top: 2px; }
@@ -159,7 +159,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .ir-para.comparar-com { gap: 4px; padding-inline: 12px 10px; }
 .ir-para.comparar-com b { font-size: 17px; text-wrap: balance; }
 .assunto > .ir-para.comparar-com { margin: 14px var(--lado); }
-@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 17px; } .abas a { font-size: 15px; } }
+@container (max-width: 20.5em) { .tres-partes { column-gap: 8px; } .tres-partes > span { font-size: 14px; } .tres-partes b { font-size: 19px; } .titulo-dos-cem { font-size: 17px; } .abas a { --letra: 15px; } }
 @container (max-width: 17.5em) {
   .botoes a { padding: 8px 10px; gap: 8px; font-size: 17px; }
   .botoes .desenho { width: 32px; height: 32px; }
@@ -168,7 +168,7 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
   .alto-do-inicio .marca-nome { gap: 7px; font-size: 15px; }
   .alto-do-inicio .marca-nome svg { width: 30px; height: 30px; }
   .mudar { gap: 6px; font-size: 16px; }
-  .abas { gap: 2px; } .abas a { padding: 7px 3px 6px; font-size: 14px; } .abas .bandeira { width: 30px; height: 21px; }
+  .abas { gap: 2px; } .abas a { --letra: 14px; padding: 7px 2px 6px; } .abas .bandeira { width: 30px; height: 21px; }
   .faixa-dos-cem { padding: 12px 12px 11px; }
   .tres-partes { grid-template-columns: minmax(0, 1fr); }   /* uma embaixo da outra */
   .tres-partes > span { display: flex; align-items: baseline; gap: 8px; font-size: 16px; } .tres-partes b { min-width: 3.3em; font-size: 18px; }
@@ -846,7 +846,7 @@ a.fora { align-self: flex-start; }
 .amostra.t1 { --branco: .38; } .amostra.t2 { --branco: .68; } .duas .amostra.t1 { --branco: .55; }
 .somada i { min-width: 5px; }
 .somada { display: flex; gap: 3px; height: 38px; margin-top: 14px; border-radius: 9px; overflow: hidden; }
-.da-comparacao h3 { margin: 16px 0 2px; font-size: 18px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.da-comparacao h2 { margin: 16px 0 2px; font-size: 18px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
 .partes li + li { border-top: 1px solid var(--risco); }
 .partes a { display: flex; align-items: center; gap: 11px; min-height: 62px; padding: 8px 0; text-decoration: none; }
 .partes a:active { background: var(--suave); }

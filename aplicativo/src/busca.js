@@ -26,7 +26,7 @@ export function resultado(busca, c, dados) {
   if (!tem) return "";
   const deCasa = (ibge) => (ibge === c?.ibge ? "#/" : `#/de/${ibge}/`), inteira = (ibge) => (ibge === c?.ibge ? "#/inicio" : `#/de/${ibge}/tudo`);
   const cidades = procurar(CIDADES, busca, 5).map(([nome, uf, ibge]) => linha(inteira(ibge), nome, ibge === c?.ibge ? "a sua cidade" : UFS[uf]));
-  const estados = Object.entries(UFS).filter(([uf, nome]) => uf !== "DF" && tem(paraBusca(`${nome} ${uf}`))).slice(0, 3).map(([uf, nome]) => (uf === c?.uf ? linha("#/inicio/estado", nome, "o seu estado") : linha(`#/mapa/origem/${uf}`, nome, "no mapa do dinheiro")));
+  const estados = Object.entries(UFS).filter(([uf, nome]) => uf !== "DF" && tem(paraBusca(`${nome} ${uf}`))).slice(0, 3).map(([uf, nome]) => (uf === c?.uf ? linha("#/inicio/estado", nome, "o seu estado") : linha(`#/mapa/origem/${uf}?busca`, nome, "no mapa do dinheiro")));
   if (dados && obrasUmaAUma?.de !== dados) obrasUmaAUma = { de: dados, lista: dados.obras.flatMap(([ibge, nomes]) => { const k = CIDADES.find((o) => o[2] === ibge); return nomes.map((n) => [n, ibge, k]); }) };
   const politicos = dados ? achar(dados.politicos, tem, comeca, ([nome]) => nome) : [], obras = dados && busca.trim().length > 2 ? achar(obrasUmaAUma.lista, tem, comeca, ([nome, , [cidade, uf]]) => `${nome} ${cidade} ${uf}`) : [];   // "creche araguari"
   const daObra = ([nome, ibge, [cidade, uf]]) => linha(`${deCasa(ibge)}p/obras-paradas`, nome, `parada ${emCidade(cidade)}, ${uf}`);

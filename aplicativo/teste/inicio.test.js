@@ -36,6 +36,10 @@ test("a faixa: as duas áreas maiores e o resto somam R$ 100, e ela abre a lista
   assert.match(texto(faixaDosCem(p, daCidade(df))), /que o governo do DF gastou/);
   assert.match(texto(faixaDosCem({ ...p, aviso: "Os números de 2025 podem estar errados." }, daCidade(mg))), /podem estar errados\.$/);
 });
+test("numa conta com erro pode haver uma área só: a faixa abre assim mesmo", () => {
+  const so = { ...p, aviso: "Os números de 2025 podem estar errados.", areas: [{ id: "aposentadorias", cod: "09", nome: "Aposentadorias dos servidores", n: 100 }] };
+  assert.equal(texto(faixaDosCem(so, daCidade(mg))), "De cada R$ 100 que a prefeitura gastou em 2025 R$ 100 Aposentadorias Os números de 2025 podem estar errados.");
+});
 test("os mais procurados primeiro; com a faixa, 'Para onde vai' é ela", () => {
   const ids = (...a) => emOrdem(d, daCidade(mg), ...a).map((k) => k.id);
   assert.deepEqual(ids(), ["saude", "educacao", "emendas", "para-onde", "cuida-bem"]);
@@ -46,6 +50,10 @@ test("o que a pessoa escolheu vem antes de tudo, e as obras paradas ganham um lu
   assert.deepEqual(de(["contas", "emendas"]), ["cuida-bem", "emendas", "saude", "educacao"]);
   assert.deepEqual(de(["obras"]), ["obras-paradas", "saude", "educacao", "emendas", "cuida-bem"]);
   assert.equal(emOrdem(d, daCidade(mg), ["obras"])[0].onde, "#/p/obras-paradas");
+  // Os impostos: na cidade, o quadro "Imposto" e o "De onde vem"; no estado e em Brasília, a pergunta que fica dentro das contas.
+  const nota = { id: "imposto", n: "", q: ["saude"] }, vem = { id: "de-onde", n: "", q: ["saude"] }, com = { ...d, perguntas: { ...d.perguntas, impostos: pergunta("Que impostos?") } };
+  assert.deepEqual(emOrdem({ ...com, capitulos: [...d.capitulos, nota, vem] }, daCidade(mg), ["impostos"], true).slice(0, 3).map((k) => k.id), ["imposto", "de-onde", "saude"]);
+  assert.deepEqual(emOrdem(com, doEstado(mg), ["impostos"], true).slice(0, 2).map((k) => [k.id, k.onde]), [["impostos", "#/estado/p/impostos"], ["saude", "#/estado/cap/saude"]]);
 });
 test("nenhum assunto fica sozinho na última linha, e nada some", () => {
   const celulas = (html) => html.match(/<li>/g).length, par = miolo(d, p, daCidade(mg)), impar = miolo(d, null, daCidade(mg)), video = miolo({ ...d, video: "https://youtu.be/x" }, null, daCidade(mg));

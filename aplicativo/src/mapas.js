@@ -59,6 +59,8 @@ const DESVIO = { CE: [-8, -14], RN: [13, -22], PB: [20, -8.5], PE: [-7, 2], AL: 
 const bolhas = (d, m) => Object.entries(d.mun).filter(([ibge, l]) => l[OBRAS] && malha.mun[ibge]).sort((a, b) => b[1][OBRAS] - a[1][OBRAS])
   .map(([ibge, l]) => { const [cx, cy] = m.ponto(malha.mun[ibge][0], malha.mun[ibge][1]), r = Math.round((0.8 + Math.sqrt(l[OBRAS]) * 0.62) * MEDIDA); return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`; }).join("");
 
+/** O mapa do país é a tela do botão Mapa, sem voltar. Aberto pela busca do Início ("?busca"), tem. */
+const daBusca = () => (location.hash.endsWith("?busca") ? "?busca" : "");
 /** O que se lê embaixo do mapa, do estado tocado (ou do país inteiro). */
 function doLugar(tema, d, uf, c, fotos) {
   const t = TEMAS[tema], e = d.uf[uf], nome = nomeDaUf(uf), estados = `#/mapa/${tema}/estados`, daPessoa = c?.uf === uf;
@@ -78,7 +80,7 @@ function telaDoPais(tema, d, uf, c, fotos) {
   const t = TEMAS[tema], m = oPais(), emendas = tema === "emendas", obras = tema === "obras", por = (e) => m.estados.find((k) => k.uf === e)?.d ?? "";
   const cor = (e) => (emendas ? clara(t.cor, 0.72) : obras ? "#efebe2" : corDe(t.cor, d.uf[e][tema], t.estados));
   return { nome: "Brasil", titulo: t.p, ...MAPA, tituloDaFonte: "Como fizemos o mapa", fonte: () => comoFizemos(tema, d), html: `<main class="cheia assunto com-mapa cor-${t.icone[1]}">
-    ${barraDoAlto("<span></span>", BOTAO_FONTE + BOTAO_MANDAR)}
+    ${barraDoAlto(daBusca() ? botaoVoltar("#/inicio", "Início") : "<span></span>", BOTAO_FONTE + BOTAO_MANDAR)}
     <div class="miolo">
       <h1 tabindex="-1">${t.p}</h1>
       <a class="outra-coisa fora-da-imagem" href="#/mapa/outra">Ver outra coisa no mapa</a>
@@ -96,7 +98,7 @@ function telaDoPais(tema, d, uf, c, fotos) {
       tela.querySelector("#do-lugar").innerHTML = doLugar(tema, d, uf, c, fotos);
       // Em telefone pequeno, a resposta fica embaixo do que se vê.
       tela.querySelector("#do-lugar > :first-child").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      emLugar(`#/mapa/${tema}/${uf}`);
+      emLugar(`#/mapa/${tema}/${uf}${daBusca()}`);
     };
   } };
 }
@@ -143,8 +145,8 @@ function emVolta(ibge, m, uf) {
     return { cidade: k, d, encosta: juntos > 1 };
   }).filter((k) => k.d);
 }
-function telaDaCidade(tema, d, k, c) {
-  const t = TEMAS[tema], [nome, uf, ibge] = k, l = d.mun[ibge], v = t.ve(l), tem = malha.mun[ibge], minha = c?.ibge === ibge, m = tem ? moldura(caixa(aneisDe(ibge)), { cheio: 0.34, alto: 290 }) : null, volta = m ? emVolta(ibge, m, uf) : [];
+function telaDaCidade(tema, d, k) {
+  const t = TEMAS[tema], [nome, uf, ibge] = k, l = d.mun[ibge], v = t.ve(l), tem = malha.mun[ibge], m = tem ? moldura(caixa(aneisDe(ibge)), { cheio: 0.34, alto: 290 }) : null, volta = m ? emVolta(ibge, m, uf) : [];
   const nomes = m ? nomesQueCabem([[nome, ...m.ponto(tem[0], tem[1]), 15], ...volta.filter((o) => o.encosta).map(({ cidade: [n, , i] }) => [n, ...m.ponto(malha.mun[i][0], malha.mun[i][1]), 12])], m) : [];
   const partes = l && v !== null ? [[`Do governo ${deUf(uf)}`, l[0], t.cor], ["De Brasília", l[1], clara(t.cor, 0.28)], ["Do fundo das escolas", l[2], clara(t.cor, 0.55)], ["Da própria cidade", l[PROPRIA], "var(--resto)"], ["De empréstimos", l[EMPRESTIMOS], "var(--outro)"]].filter(([, n], i) => n || i === PROPRIA) : [];
   const corpo = uf === "DF" ? `<p class="fala">Brasília não tem prefeitura. O governo do Distrito Federal faz o trabalho dela e o do estado.</p>`
@@ -157,7 +159,7 @@ function telaDaCidade(tema, d, k, c) {
       <h1 tabindex="-1">${x(nome)}</h1>
       ${m ? `<div class="quadro-do-mapa de-perto">${svg(m, `${nome} e as cidades vizinhas`, `<rect width="${m.largura}" height="${m.altura}" fill="${SEM_COR}"/>${volta.map(({ cidade: [, , i], d: o }) => `<path data-ibge="${i}" d="${o}" fill="${corDe(t.cor, t.ve(d.mun[i]), t.cidades)}"/>`).join("")}<path class="aqui" d="${caminho(aneisDe(ibge), m)}"/>${nomes.map((n) => `<text text-anchor="middle" paint-order="stroke" font-weight="600" font-family="sans-serif" font-size="${n.letra * MEDIDA}" x="${n.x}" y="${n.y}">${n.linhas.map((s, i) => `<tspan x="${n.x}" dy="${((i ? 1.1 : 0.35 - 0.55 * (n.linhas.length - 1)) * n.letra * MEDIDA).toFixed(1)}">${x(s)}</tspan>`).join("")}</text>`).join("")}`)}</div>` : ""}
       ${corpo}
-      <a class="contorno" href="${minha ? "#/inicio" : `#/de/${ibge}/tudo`}">Abrir ${x(nome)}</a>
+      <a class="contorno" href="#/de/${ibge}/tudo">Abrir ${x(nome)}</a>
       <p class="nota">${volta.length > 1 ? `<span class="fora-da-imagem">Toque numa cidade vizinha para comparar. </span>` : ""}${tema === "origem" ? "Receita" : "Gasto"} de ${d.ano}.</p>
     </div>
   </main>`, ligar(tela) {
@@ -211,7 +213,7 @@ export async function abrir([, tema = "", onde = "", cidades], c, mostrar) {
   const meu = !c || (c.uf === "DF" && t.ve) ? "BR" : c.uf;   // sem prefeitura, Brasília não tem o que mostrar: começa pelo país
   if (onde === "estados") return pintar(telaEstados(tema, meu), mostrar);
   const cidade = /^\d{7}$/.test(onde) && t.ve ? acharCidade(onde) : null;
-  if (cidade) return pintar(telaDaCidade(tema, d, cidade, c), mostrar);
+  if (cidade) return pintar(telaDaCidade(tema, d, cidade), mostrar);
   if (onde && !d.uf[onde]) return desviar(`#/mapa/${tema}`);
   if (cidades === "cidades" && t.ve && !["BR", "DF"].includes(onde)) return pintar(telaDoEstado(tema, d, onde, c), mostrar);
   pintar(telaDoPais(tema, d, onde || meu, c, fotos), mostrar);

@@ -1,12 +1,12 @@
 // "Mandar para alguém": o quadro que está na tela vira uma imagem, com o lugar (lugar.js) e o endereço do site embaixo, e vai para o WhatsApp ou para onde a pessoa
 // quiser. A imagem é desenhada a partir da própria tela, medida por medida; nada sai do aparelho até a pessoa escolher para quem mandar.
-import { figura as mandarFigura } from "./avisos.js";
+import { figura as mandarFigura, mandarFoto } from "./avisos.js";
 import { acertarTiras } from "./figuras.js";
 import { abrirCartao } from "./telas.js";
 import { escapar as x } from "./texto.js";
 
 const LARGO = 390, ALTO = 430, MAIS_ALTO = 640, ESCALA = 1080 / LARGO;
-const FORA = ".fora-da-imagem, .so-leitor, .ir, .dica, .botao, .contorno, .comparar-com, .perguntas, .tudo, .de-quem, .alto, .passe, .fora, details";
+const FORA = ".fora-da-imagem, .so-leitor, .ir, .dica, .botao, .contorno, .comparar-com, .perguntas, .tudo, .de-quem, .alto, .passe, .fora, .da-comparacao .seta, .da-comparacao .ir-para, details";
 
 /** Uma cópia do quadro só com o que cabe na imagem: a pergunta, a resposta e as figuras, enquanto houver lugar. */
 function copiar(tela, folha) {
@@ -19,7 +19,7 @@ function copiar(tela, folha) {
   if (assunto && titulo) titulo.insertAdjacentHTML("beforebegin", `<small class="assunto-da-imagem">${x(assunto)}</small>`);
   copia.querySelectorAll(".ano").forEach((e) => { const junto = e.nextElementSibling?.textContent.includes(ano); e.outerHTML = junto ? "" : `<p class="rotulo">Em ${x(ano)}</p>`; });   // o ano, quando a resposta logo abaixo não o diz
   folha.append(copia);
-  const corpo = copia.querySelector(".corpo-da-resposta") ?? copia.querySelector(".dentro") ?? copia;
+  const corpo = copia.querySelector(".corpo-da-resposta") ?? copia.querySelector(".dentro, .da-comparacao") ?? copia;
   // O que não cabe sai do fim: das listas, linha por linha, até ficarem três.
   let cortou = false;
   while (folha.offsetHeight > MAIS_ALTO && corpo.children.length > 1) {
@@ -79,7 +79,7 @@ async function pintar(g, e, base) {
     if (c.listStyleType === "disc") { g.beginPath(); g.arc(x0 - 12, t + alto / 2, 3, 0, 7); g.fill(); }
     else { g.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; g.fillText(`${[...e.parentElement.children].indexOf(e) + 1}.`, x0 - 22, t + alto * 0.72); }
   }
-  const branco = e.matches(".tira") ? parseFloat(c.getPropertyValue("--branco")) || 0 : 0;
+  const branco = e.matches(".tira, .amostra:not(.sem), .caixas div") ? parseFloat(c.getPropertyValue("--branco")) || 0 : 0;
   if (branco) { forma(); g.fillStyle = `rgba(255, 255, 255, ${branco})`; g.fill(); }
   for (const [, cor, largo, dentro] of c.boxShadow.matchAll(/(rgba?\([^)]+\)) 0px 0px 0px ([\d.]+)px( inset)?/g)) { forma(dentro ? largo / 2 : -largo / 2); g.lineWidth = largo; g.strokeStyle = cor; g.stroke(); }
   const lados = ["Top", "Right", "Bottom", "Left"].map((k) => (c[`border${k}Style`] === "none" ? 0 : parseFloat(c[`border${k}Width`])));
@@ -150,14 +150,17 @@ export async function retrato(tela, c) {
   } finally { folha.remove(); }
 }
 
-/** O toque no botão: faz a imagem e abre a janela de mandar do aparelho. */
+/** O toque no botão: faz a imagem e abre a janela de mandar do aparelho. Numa lista (data-mandar="endereco"), vão só o título e o endereço. */
 export async function mandar(tela, c, botao) {
   if (botao.disabled) return;
   botao.disabled = true;
   try {
-    const endereco = document.documentElement.dataset.site, { quadro, texto } = await retrato(tela, c);   // o endereço é o do quadro que estava na tela no toque
-    await mandarFigura(quadro, `${c.texto ?? texto}\n${c.lugar === "cidade" ? c.nome : c.assina}: ${endereco}`);
+    const de = `\n${c.lugar === "cidade" ? c.nome : c.assina}: ${document.documentElement.dataset.site}`;   // o endereço é o do quadro que estava na tela no toque
+    if (botao.dataset.mandar === "endereco") return await mandarFoto(null, `${tela.querySelector("h1").textContent.trim()}${de}`);
+    const { quadro, texto } = await retrato(tela, c);
+    await mandarFigura(quadro, `${c.texto ?? texto}${de}`);
   } catch {
+    if (botao.dataset.mandar === "endereco") return;
     abrirCartao("Não deu para fazer a imagem", "<p>Tente de novo. Se continuar, veja se o celular tem espaço livre.</p>", botao);
   } finally { botao.disabled = false; }
 }

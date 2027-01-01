@@ -10,7 +10,7 @@ import { bandeira, desenho, MARCA } from "./desenhos.js";
 import { LIGADO } from "./ligado.js";
 import { daCidade, doEstado, FALAS, oBrasil } from "./lugar.js";
 import { assuntosDe, avisosDoLugar, buscaNosAssuntos, fonteDa, linhaDoIndice } from "./perguntas.js";
-import { abrirCartao, barraDoAlto, botaoVoltar, desviar, FORA, milhar, pintar, reais, repor, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, continuar, desviar, FORA, milhar, pintar, reais, SETA } from "./telas.js";
 import { escapar as x, UFS } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
@@ -21,21 +21,23 @@ const CONTROLES = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
 const PRIMEIRO = ["saude", "educacao", "ruas", "seguranca-g", "emendas", "aposentados", "bolsa-familia", "servidores", "politicos", "salarios", "compras", "obras"];
 /** Os assuntos de um lugar na ordem do Início. Antes de todos, os que a pessoa escolheu nos Ajustes. Com a faixa dos R$ 100 em cima, "Para onde vai" sai daqui, porque é nela que se entra. */
 export function emOrdem(d, c, escolhidos = [], comFaixa = false) {
-  const quer = (id) => { const k = escolhidos.findIndex((cod) => CAPITULOS[cod]?.includes(id)); return k < 0 ? escolhidos.length : k; }, vez = (id) => { const k = PRIMEIRO.indexOf(id); return k < 0 ? PRIMEIRO.length : k; };
+  const de = (cod, id) => CAPITULOS[cod]?.includes(id) || (cod === "impostos" && id === "imposto");
+  const quer = (id) => { const k = escolhidos.findIndex((cod) => de(cod, id)); return k < 0 ? escolhidos.length : k; }, vez = (id) => { const k = PRIMEIRO.indexOf(id); return k < 0 ? PRIMEIRO.length : k; };
   const todos = assuntosDe(d, c).filter((a) => !(comFaixa && a.id === "para-onde")).map((a, i) => [a, quer(a.id), vez(a.id), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(([a]) => a);
-  // Na cidade e no estado, as obras paradas são uma pergunta dentro de outro assunto: quem as escolheu as encontra aqui.
-  return escolhidos.includes("obras") && !todos.some((a) => a.id === "obras") && d.perguntas["obras-paradas"] ? [{ id: "obras-paradas", nome: "Obras paradas", onde: `${c.raiz}p/obras-paradas` }, ...todos] : todos;
+  // Em alguns lugares, as obras paradas e os impostos são uma pergunta dentro de outro assunto: quem os escolheu os encontra aqui.
+  const soltas = [["obras", "obras-paradas", "Obras paradas"], ["impostos", "impostos", "Impostos"]].filter(([cod, id]) => escolhidos.includes(cod) && d.perguntas[id] && !todos.some((a) => de(cod, a.id)));
+  return [...soltas.map(([, id, nome]) => ({ id, nome, onde: `${c.raiz}p/${id}` })), ...todos];
 }
 
 // ---- Os R$ 100 numa faixa ----
 const CURTO = { "Aposentadorias dos servidores": "Aposentadorias", "Aposentadorias e pensões": "Aposentadorias", "Dívida pública": "Dívida" };
 const GASTOU = new Map([[FALAS.cidade, "a prefeitura"], [FALAS.estado, "o governo do estado"], [FALAS.brasil, "o governo federal"], [FALAS.df, "o governo do DF"]]);
-/** As duas áreas maiores e todo o resto: somam R$ 100, como a lista que se abre ao tocar. `p`: o arquivo da pilha. */
+/** As duas áreas maiores e todo o resto: somam R$ 100, como a lista que se abre ao tocar. `p`: o arquivo da pilha. Numa conta com erro pode haver uma área só. */
 export function faixaDosCem(p, c) {
-  const [a, b] = p.areas.filter((k) => k.id !== "outras"), partes = [a, b].map((k) => [k.n, CURTO[k.nome] ?? k.nome]), resto = 100 - a.n - b.n;
+  const partes = p.areas.filter((k) => k.id !== "outras").slice(0, 2).map((k) => [k.n, CURTO[k.nome] ?? k.nome]), resto = partes.reduce((falta, [n]) => falta - n, 100);
   return `<a class="faixa-dos-cem" href="${c.raiz}dinheiro"><span class="titulo-dos-cem"><b>De cada ${reais(100)} que ${GASTOU.get(c.fala)} gastou em ${p.ano}</b>${SETA}</span>
     <span class="tira-dos-cem" aria-hidden="true">${p.areas.filter((k) => k.n).map((k) => `<i class="cor-${k.cod}" style="flex: ${k.n}"></i>`).join("")}</span>
-    <span class="tres-partes">${[...partes, [resto, "Todo o resto"]].map(([n, nome]) => `<span><b>${reais(n)}</b> ${x(nome)}</span>`).join(" ")}</span>
+    <span class="tres-partes">${[...partes, [resto, "Todo o resto"]].filter(([n]) => n).map(([n, nome]) => `<span><b>${reais(n)}</b> ${x(nome)}</span>`).join(" ")}</span>
     ${p.aviso ? `<small>${x(p.aviso)}</small>` : ""}</a>`;
 }
 
@@ -55,18 +57,20 @@ export function miolo(d, p, lugar, escolhidos = []) {
   return `${avisosDoLugar(d, lugar)}${faixa}
     <ul class="perguntas com-desenho grade">${assuntos.map((a) => linhaDoIndice(a.onde, a.nome, "", a.id)).join("")}${par}</ul>
     ${d.video && !impar ? `<a class="tudo" href="${x(d.video)}">Ver ${x(onome)} em vídeo${FORA}</a>` : ""}
-    ${!impar || d.video ? `<button type="button" class="tudo" data-como>${COMO}${SETA}</button>` : ""}`;
+    ${!impar || d.video ? `<button type="button" class="tudo" data-como>${COMO}${SETA}</button>` : ""}
+    ${lugar.outra ? "" : `<button type="button" class="tudo" data-mandar="endereco">Mandar para alguém${SETA}</button>`}`;
 }
-/** `c`: a cidade escolhida, se há uma; `lugar`: de quem é a tela (lugar.js); `pop`, os moradores, quando já se sabe. */
+/** `c`: a cidade escolhida, se há uma; `lugar`: de quem é a tela (lugar.js); `pop`, os moradores (sem ele, os números ainda não chegaram, e a linha guarda o lugar). */
 export function telaDoLugar(lugar, c, dentro, pop) {
   const [diz, largo] = dica();
   return `<main class="cheia assunto inicio cor-geral">
-    ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início")) : `<div class="alto-do-inicio"><p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p><a class="mudar" href="#/ajustes">${CONTROLES}Ajustes</a></div>${abas(c, lugar)}`}
+    ${lugar.outra ? barraDoAlto(botaoVoltar("#/inicio", "Início"), BOTAO_ENDERECO) : `<div class="alto-do-inicio"><p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p><a class="mudar" href="#/ajustes">${CONTROLES}Ajustes</a></div>${abas(c, lugar)}`}
     <div class="cabeca">
       ${lugar.outra ? `<div class="titulo">${bandeira(lugar.lugar, lugar)}<h1 tabindex="-1">${x(lugar.tudo)}</h1></div>` : `<h1 tabindex="-1">${x(lugar.tudo)}</h1>`}
       <p class="no-ano" id="moradores">${moradores(lugar, pop)}</p>
       <input class="busca lupa" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${diz}" style="--largo: ${largo}" aria-label="Procurar um assunto, uma cidade ou um político" enterkeyhint="search">
       <p class="nota" role="status"></p>
+      <p class="so-leitor" role="status" id="quantos"></p>
       ${LIGADO.conversa ? `<a class="pergunte" href="#/perguntar"><span>Ou pergunte do seu jeito</span></a>` : ""}
       ${c || lugar.outra ? "" : `<a class="contorno" href="#/cidade">Escolher a minha cidade</a>`}
     </div>
@@ -74,7 +78,7 @@ export function telaDoLugar(lugar, c, dentro, pop) {
     <div id="do-lugar-inteiro">${dentro}</div>
   </main>`;
 }
-const moradores = (lugar, pop) => (lugar.lugar === "brasil" ? "" : [lugar.lugar === "estado" || (lugar.outra && lugar.uf) ? (lugar.lugar === "estado" ? x(lugar.nome) : UFS[lugar.uf]) : "", pop ? `${milhar(pop)} moradores` : ""].filter(Boolean).join(", "));
+const moradores = (lugar, pop) => (lugar.lugar === "brasil" ? "" : pop === undefined && lugar.lugar === "cidade" && !lugar.outra ? "\u00a0" : [lugar.lugar === "estado" || (lugar.outra && lugar.uf) ? (lugar.lugar === "estado" ? x(lugar.nome) : UFS[lugar.uf]) : "", pop ? `${milhar(pop)} moradores` : ""].filter(Boolean).join(", "));
 
 // ---- A busca ----
 const MUITOS = 8;
@@ -83,13 +87,20 @@ export function achadosDe(texto, procurar, c, dados) {
   const [nome = [], ...fala] = procurar?.(texto) ?? [], outros = resultado(texto, c, dados), fim = [...nome.slice(MUITOS), ...fala.flat()], linhas = (l) => l.map((o) => linhaDoIndice(o.onde, o.nome, x(o.sub)));
   return grupo("Assuntos", linhas(nome.slice(0, MUITOS))) + outros + grupo(nome.length ? "Mais assuntos" : "Assuntos", linhas(fim));
 }
-function ligarBusca(tela, c, lugar, numeros) {
-  const campo = tela.querySelector(".busca"), achados = tela.querySelector("#achados"), resto = tela.querySelector("#do-lugar-inteiro"), aviso = tela.querySelector(".cabeca .nota");
-  let dados = null, veio = false, procurar = null;
+/** `ja`: os números, quando já estão no aparelho. Com eles a busca acha os assuntos na hora, e quem volta encontra a lista inteira. */
+function ligarBusca(tela, c, lugar, numeros, ja) {
+  const campo = tela.querySelector(".busca"), achados = tela.querySelector("#achados"), resto = tela.querySelector("#do-lugar-inteiro"), aviso = tela.querySelector(".cabeca .nota"), quantos = tela.querySelector("#quantos");
+  const acha = ([d, p]) => d && buscaNosAssuntos(d, lugar, p);
+  let relogio, dados = null, veio = false, procurar = ja && acha(ja);
   campo.oninput = () => {
     const texto = campo.value.trim(), html = texto ? achadosDe(texto, procurar, c, dados) : "";
     resto.hidden = !!texto;
     achados.innerHTML = html;
+    achados.classList.toggle("procurando", !!texto);
+    // Para o leitor de tela, que não vê a lista mudar: depois que a pessoa para de escrever.
+    clearTimeout(relogio);
+    quantos.textContent = "";
+    if (html) relogio = setTimeout(() => { const n = achados.querySelectorAll("li").length; quantos.textContent = n === 1 ? "1 resultado" : `${n} resultados`; }, 900);
     aviso.textContent = !texto || (html && (dados || !veio)) ? "" : !veio ? "Procurando…" : !dados ? "Sem internet, os políticos e as obras não aparecem." : / \S/.test(texto) ? "Não achamos. Tente uma palavra só." : "Não achamos nada com esse nome.";
     if (texto && document.activeElement === campo) campo.scrollIntoView({ block: "start" });   // o teclado cobre metade da tela
   };
@@ -97,9 +108,9 @@ function ligarBusca(tela, c, lugar, numeros) {
   achados.addEventListener("click", (e) => { if (e.target.closest(`a[href^="${SITE}/"]`)) history.replaceState({ ...history.state, busca: campo.value }, ""); });
   const { busca: antes, ...estado } = history.state ?? {};
   if (antes) { history.replaceState(estado, ""); campo.value = antes; campo.oninput(); }
-  const chegou = () => { if (campo.isConnected && campo.value.trim()) campo.oninput(); };
+  const chegou = () => { if (campo.isConnected && campo.value.trim()) { campo.oninput(); continuar(); } };
   arquivo("busca", "brasil").then((d) => { dados = d; veio = true; chegou(); });
-  numeros.then(([d, p]) => { if (d) { procurar = buscaNosAssuntos(d, lugar, p); chegou(); } });
+  if (!ja) numeros.then((n) => { procurar = acha(n); chegou(); });
 }
 
 // ---- Abrir ----
@@ -123,19 +134,22 @@ async function abrirLugar(lugar, c, mostrar) {
     if (como) como.onclick = async () => abrirCartao("Como lemos as contas", await fonteDa(lugar, []), como);
     if (deNovo) deNovo.onclick = () => dispatchEvent(new Event("tentar"));
   };
-  pintar({ nome: lugar.tudo, titulo: lugar.tudo, site: `${SITE}${lugar.caminho}/`, html: telaDoLugar(lugar, c, ja ? miolo(...ja, lugar, escolhidos) : `<p class="texto abrindo" role="status">Abrindo…</p>`, ja?.[0]?.pop), ligar(tela) {
-    tela.querySelectorAll(".abas a").forEach((a) => { a.onclick = (e) => { e.preventDefault(); desviar(a.getAttribute("href")); }; });
-    ligarBusca(tela, c, lugar, numeros);
+  adiantar(c);
+  let onde = null;
+  await pintar({ nome: lugar.tudo, titulo: lugar.tudo, site: `${SITE}${lugar.caminho}/`, html: telaDoLugar(lugar, c, ja ? miolo(...ja, lugar, escolhidos) : `<p class="texto abrindo" role="status">Abrindo…</p>`, ja && (ja[0]?.pop ?? 0)), ligar(tela) {
+    onde = tela.querySelector("#do-lugar-inteiro");
+    // A aba, ou o mesmo lugar achado na busca, abre do começo e sem deixar um passo.
+    tela.firstElementChild.onclick = (e) => { const para = e.target.closest('.abas a, #achados a[href^="#/inicio"]')?.getAttribute("href"); if (para && para !== location.hash) { e.preventDefault(); desviar(para, true); } };
+    ligarBusca(tela, c, lugar, numeros, ja);
     ligarMiolo(tela);
   } }, mostrar);
-  adiantar(c);
   if (ja) return;
-  const [d, p] = await numeros, onde = document.querySelector("#do-lugar-inteiro");
-  if (location.hash !== aqui || !onde) return;
+  const [d, p] = await numeros;
+  if (!onde?.isConnected) return;   // a pessoa já foi para outra tela, que pode ter este mesmo endereço: a de outra cidade escolhida
   onde.innerHTML = miolo(d, p, lugar, escolhidos);
-  document.querySelector("#moradores").textContent = moradores(lugar, d?.pop);
+  document.querySelector("#moradores").textContent = moradores(lugar, d?.pop ?? 0);
   ligarMiolo(onde);
-  repor(document.getElementById("tela"));
+  continuar();
 }
 /** Abre o Início: #/inicio (a cidade escolhida ou, sem ela, o país), #/inicio/estado ou #/inicio/brasil. */
 export async function abrir([, qual], c, mostrar) {

@@ -111,3 +111,10 @@ test("o que mais conferimos no portal mostra a resposta e a nota", () => {
   const mais = { n: "O que mais conferimos", l: [{ p: "O governo diz quanto gasta em cada cidade?", q: "", v: "Em parte", l: "C", x: "" }] };
   assert.match(desenhar([{ t: "portal", letra: "B", x: "", quem: [{ n: "Governo", l: "A" }], l: [], mais }], (t) => t), /Em parte · nota C/);
 });
+
+test("na página de outra cidade, as listas que se abrem são as dela", () => {
+  const repasse = { n: "Praça", v: "R$\u00a01\u00a0mi" }, blocos = [{ t: "medida", n: "Diz o que faz com as emendas", ir: "#/emendas/sem" }, { t: "lista", l: [{ n: "Empresa", v: "R$\u00a01" }] }, { t: "resto", x: "E mais 740 empresas." }, { t: "repasses", quais: "com", l: [repasse, repasse, repasse] }];
+  const links = (onde) => [...desenhar(blocos, () => true, onde).matchAll(/href="([^"]*emendas[^"]*)"/g)].map(([, h]) => h);
+  assert.deepEqual(links("#/p/emendas-pagou"), ["#/emendas/sem", "#/emendas/empresas", "#/emendas/com"]);
+  assert.deepEqual(links("#/de/4106902/p/emendas-pagou"), ["#/de/4106902/emendas/sem", "#/de/4106902/emendas/empresas", "#/de/4106902/emendas/com"]);
+});

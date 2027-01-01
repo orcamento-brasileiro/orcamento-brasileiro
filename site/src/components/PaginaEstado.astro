@@ -37,7 +37,7 @@ import BuscaNomes from "./BuscaNomes.astro";
 import { contasDe, parcialDe } from "../lib/contas";
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "../lib/formato";
 import { fatorIpca, resumo } from "../lib/perfis";
-import { caminhoCidade, deUf, docCidades, docEstados, habitantes, NOMES_UF, porPessoa, type Cidade } from "../lib/cidades";
+import { caminhoCidade, deUf, docCidades, docEstados, habitantes, NOMES_UF, oUf, porPessoa, type Cidade } from "../lib/cidades";
 import { anosDe, fichaDe, pacoteDe } from "../lib/ficha";
 import { estadoDe, faixaDe } from "../lib/quem-publica";
 import { areasCartaoHtml, areasSeisHtml, inssCartaoHtml, naturezaCartaoHtml, receitasCartaoHtml, type Contexto } from "../lib/ficha-html";
@@ -183,7 +183,7 @@ const titulo = aba === "governo" ? tituloGoverno : tituloEstado;
               </label>
             )}
             <a class="comparar-com" href={`/comparar?a=${e.ibge}`}><span aria-hidden="true">⇄</span> Comparar<span class="visually-hidden"> com outro estado</span></a>
-            <Seguir nome={ehDF ? "o Distrito Federal" : nome} deNome={deUf(e.uf)} alvos={[{ alvo: `uf-${e.uf}`, nome, papel: ehDF ? "o governo do DF" : "o governo do estado", marcado: true }]} />
+            <Seguir nome={oUf(e.uf)} deNome={deUf(e.uf)} alvos={[{ alvo: `uf-${e.uf}`, nome, papel: ehDF ? "o governo do DF" : "o governo do estado", marcado: true }]} />
           </div>
         )}
       </div>

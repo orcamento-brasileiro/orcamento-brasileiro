@@ -1,6 +1,6 @@
-// O que as telas da cidade têm em comum: voltar para onde a pessoa estava, a passagem de uma tela para a outra e as peças pequenas.
+// O que as telas da cidade e do estado têm em comum: voltar para onde a pessoa estava, a passagem de uma tela para a outra e as peças pequenas.
 import { acertarTiras } from "./figuras.js";
-import { deCidade, escapar as x } from "./texto.js";
+import { escapar as x } from "./texto.js";
 
 const ponta = (d, classe) => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const SETA = ponta("M9 5l7 7-7 7", "seta"), VOLTA = ponta("M15 5l-7 7 7 7", "volta"), FORA = ponta("M7 17L17 7M9 7h8v8", "seta"), SOBE = ponta("M5 15l7-7 7 7", "sobe");
@@ -115,7 +115,7 @@ export async function esperar(tela, mostrar) {
 }
 
 /** Os números não vieram: o mesmo endereço, com o botão de tentar de novo. */
-export function semDados(c, mostrar, titulo = `Não deu para abrir os números ${deCidade(c.nome)}`) {
+export function semDados(c, mostrar, titulo = `Não deu para abrir os números ${c.de}`) {
   pintar({ nome: "Sem internet", titulo: "Sem internet", html: `<main class="cheia assunto">
     ${barraDoAlto(botaoVoltar("#/inicio", "Início"))}
     <div class="miolo">
@@ -162,7 +162,7 @@ function ligarLeitura(tela, quadros, qual) {
     secoes.forEach((s, k) => s.classList.toggle("vez", k === i));
     passos.forEach((p, k) => { p.className = k <= i ? "foi" : ""; });
     barra?.setAttribute("aria-label", `Pergunta ${i + 1} de ${quadros.length}`);
-    raiz.dataset.site = quadros[i].site ? site.replace(/#.*$/, "") + quadros[i].site : site;
+    raiz.dataset.site = quadros[i].site ? new URL(quadros[i].site, site).href : site;
     document.title = titulo.replace(quadros[qual].p, () => quadros[i].p);   // é o que vai na mensagem, junto com o endereço
     clearTimeout(relogio);
     relogio = setTimeout(() => { if (alto.isConnected) renomear(quadros[i].rota, quadros[i].p, quadros.map((q) => q.rota)); }, 220);
@@ -193,7 +193,7 @@ function ligarLeitura(tela, quadros, qual) {
  *  valor de cada R$ 100 vira o número grande do quadro. */
 const NA_PONTA = (nome) => String(nome).replace(/^(\p{L}{3})\p{L}* de (\d{4})/u, "$1/$2");   // "dezembro de 2025" → "dez/2025"
 export function colunas(l, titulo, fala = "", abre = "") {
-  const maior = Math.max(...l.map(([, , a]) => a), 0.0001), aEscrever = !fala && l.length <= 11 && l.every(([, v]) => String(v).length <= 5);
+  const maior = Math.max(...l.map(([, , a]) => a), 0.0001), aEscrever = !fala && l.length * Math.max(...l.map(([, v]) => String(v).length)) <= 36;   // os valores cabem lado a lado
   return `<div class="colunas${aEscrever ? " escritas" : ""}" role="group" aria-label="${x(titulo)}"${abre ? ` data-abre="${x(abre)}"` : ""}${fala ? ` data-fala="${x(fala.junto)}"` : ""}><p class="${fala ? "grande" : "lida"}" aria-live="polite"></p>
     <div class="fila">${l.map(([nome, valor, altura, riscada]) => `<button type="button" data-nome="${x(nome)}" data-valor="${x(valor)}" aria-label="${x(nome)}: ${x(valor)}${riscada === 1 ? ", conta com problema" : ""}">${aEscrever ? `<small>${x(valor)}</small>` : ""}<i${riscada ? ` class="${riscada === 2 ? "falta" : "riscada"}"` : ""} style="height:${riscada === 2 ? 0 : Math.max(1.5, (100 * altura) / maior)}%"></i></button>`).join("")}</div>
     <p class="pontas"><span>${x(NA_PONTA(l[0][0]))}</span>${l.length > 3 ? `<span class="passe">passe o dedo</span>` : ""}<span>${x(NA_PONTA(l.at(-1)[0]))}</span></p></div>`;
@@ -201,7 +201,7 @@ export function colunas(l, titulo, fala = "", abre = "") {
 /** O valor de um ano da parte de cada R$ 100, com a frase dele: [número, frase]. O ano sem valor diz por quê. */
 export function noAno(valor, junto, ano) {
   if (valor === "nada declarado") return ["Nada declarado", `${junto} em ${ano}`];
-  if (valor === "sem as contas") return ["Sem as contas", `a prefeitura não entregou as de ${ano}`];
+  if (valor === "sem as contas") return ["Sem as contas", `as de ${ano} não foram entregues`];
   if (valor === "não separou") return ["Não separou", `nas contas de ${ano}, este gasto está junto com outros`];
   return [valor, `de cada ${reais(100)} ${/^menos|^R\$\s1$/.test(valor) ? "foi" : "foram"} ${junto} em ${ano}`];
 }

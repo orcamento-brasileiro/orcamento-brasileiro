@@ -1,15 +1,16 @@
 // As telas que são do próprio aplicativo, porque têm de funcionar sem rede: as boas-vindas, a cidade, os assuntos, os avisos, "Para você" e
 // "sem internet". Nada aqui pede conta: o que a pessoa escolhe fica guardado só no aparelho.
-// A cidade inteira também é daqui (dinheiro.js e perguntas.js). O estado e o governo federal são o site, aberto pelo aparelho dentro do
-// aplicativo (MainActivity.java e Tela.swift).
+// A cidade e o estado inteiros também são daqui (dinheiro.js e perguntas.js). O governo federal é o site, aberto pelo aparelho dentro do aplicativo
+// (MainActivity.java e Tela.swift).
 import "@fontsource-variable/gabarito";
 import "./estilo.css";
 import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
-import { ASSUNTOS, BRASILIA, COMUNS, daqui, paraVoce } from "./assuntos.js";
+import { ASSUNTOS, COMUNS, paraVoce } from "./assuntos.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
 import * as dinheiro from "./dinheiro.js";
 import { bandeira, CIDADEZINHA, desenhoDoAssunto, fundo } from "./desenhos.js";
+import { lugarDe } from "./lugar.js";
 import { mandar } from "./mandar.js";
 import * as perguntas from "./perguntas.js";
 import { esquecerNomes, semDados } from "./telas.js";
@@ -25,7 +26,7 @@ const MARCA = `<svg width="34" height="34" viewBox="0 0 132 132" aria-hidden="tr
 /** Troca a tela. O título recebe o foco, para o leitor de tela anunciar onde a pessoa está. */
 function mostrar(html, titulo) {
   tela.innerHTML = html;
-  document.documentElement.dataset.site = "";   // o endereço desta tela no site, para enviar: só as da cidade têm (telas.js)
+  document.documentElement.dataset.site = "";   // o endereço desta tela no site, para enviar: só as da cidade e do estado têm (telas.js)
   document.title = `${titulo} · Orçamento Brasileiro`;
   scrollTo(0, 0);
   tela.querySelector("h1")?.focus({ preventScroll: true });
@@ -173,7 +174,7 @@ let vez = 0;
 async function navegar() {
   // Uma tela que demora não aparece por cima da que a pessoa abriu depois.
   const minha = ++vez, aindaAqui = () => minha === vez, mostrarSe = (html, titulo) => (aindaAqui() ? mostrar(html, titulo) : false);
-  const [, nome, ...resto] = location.hash.split(/[/?]/), c = cidade(), novo = !c && !pulou();
+  const c = cidade(), novo = !c && !pulou(), [lugar, [nome, ...resto]] = lugarDe(location.hash, c);
   if (nome === "sem-rede") return telaSemRede();
   if (nome === "cidade") return telaCidade();
   if (novo) return comeco() || nome === "boas-vindas" ? telaBoasVindas() : location.replace("#/boas-vindas?comeco");
@@ -183,8 +184,8 @@ async function navegar() {
   if (nome === "inicio") return telaInicio();
   const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
   // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
-  const quebrou = (e) => { semDados(c, mostrarSe, "Não deu para abrir esta página"); throw e; };
-  if (modulo && c) return daqui(c) ? modulo.abrir([nome, ...resto], c, mostrarSe, `${SITE}${c.caminho}/`).catch(quebrou) : location.replace(`${SITE}${c.caminho}/${BRASILIA[resto[0]] ?? ""}`);
+  const quebrou = (e) => { semDados(lugar, mostrarSe, "Não deu para abrir esta página"); throw e; };
+  if (modulo && c) return modulo.abrir([nome, ...resto], lugar, mostrarSe, `${SITE}${lugar.caminho}/`).catch(quebrou);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.
   if (c) {
     const achada = CIDADES.find((k) => String(k[2]) === String(c.ibge));
@@ -204,7 +205,7 @@ addEventListener("hashchange", navegar);
 // perdia o toque seguinte, em qualquer botão. Quando a página escuta todos os toques, a conta recomeça a cada um.
 addEventListener("touchstart", () => {}, { passive: true });
 addEventListener("tentar", navegar);   // "Tentar de novo" (telas.js)
-tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, cidade(), b); });
+tela.addEventListener("click", (e) => { const b = e.target.closest("[data-mandar]"); if (b) mandar(tela, lugarDe(location.hash, cidade())[0], b); });
 // A palavra explicada, na tela ou dentro de uma folha.
 addEventListener("click", (e) => { const b = e.target.closest?.(".termo"); if (b) perguntas.explicar(b); });
 addEventListener("keydown", (e) => { const b = e.target.closest?.(".termo"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); b.click(); } });

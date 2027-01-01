@@ -16,7 +16,7 @@ import com.getcapacitor.BridgeActivity;
 
 /**
  * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda aqui.
- * Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (src/main.js), porque têm de funcionar sem rede.
+ * São do aplicativo (src/main.js) as boas-vindas, as escolhas, "Para você", a tela sem internet e as telas da cidade, do estado e de Brasília; o resto é o site.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -105,7 +105,7 @@ public class MainActivity extends BridgeActivity {
     private void barra() {
         findViewById(R.id.aba_inicio).setOnClickListener(v -> abrir(Site.local("inicio")));
         findViewById(R.id.aba_cidade).setOnClickListener(v -> {
-            abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));   // Brasília passa direto para o site
+            abrir(Site.local(Site.cidade(this) == null ? "cidade" : "dinheiro"));
         });
         findViewById(R.id.aba_avisos).setOnClickListener(v -> abrir(Site.local(Site.cidade(this) == null ? "cidade" : "avisos")));
         // O menu é o ☰ do próprio site: um item novo lá aparece aqui sozinho.
@@ -140,8 +140,9 @@ public class MainActivity extends BridgeActivity {
         String limpa = url.replaceFirst("[?#].*$", "").replaceFirst("/$", "");
         comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
         mostrarBarra();
-        findViewById(R.id.aba_inicio).setSelected(Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
-        findViewById(R.id.aba_cidade).setSelected(Site.eDaCidade(url) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
+        boolean doEstado = url.startsWith(Site.local("estado/"));   // não tem um botão embaixo: a pessoa entra nele por "Para você"
+        findViewById(R.id.aba_inicio).setSelected(doEstado || Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
+        findViewById(R.id.aba_cidade).setSelected((Site.eDaCidade(url) && !doEstado) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
         findViewById(R.id.aba_avisos).setSelected(url.startsWith(Site.local("avisos")));
     }
 }

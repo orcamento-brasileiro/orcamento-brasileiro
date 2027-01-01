@@ -2,7 +2,8 @@ import UIKit
 import WebKit
 
 /// O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda
-/// aqui. Só as boas-vindas, as escolhas, "Para você" e a tela sem internet são do aplicativo (../src), porque têm de funcionar sem rede.
+/// aqui. São do aplicativo (../src/main.js) as boas-vindas, as escolhas, "Para você", a tela sem internet e as telas da cidade, do estado e de
+/// Brasília; o resto é o site.
 final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UITabBarDelegate {
     private enum Aba: Int, CaseIterable {
         case inicio, cidade, menu, avisos, enviar
@@ -149,7 +150,8 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         let doSite = !url.hasPrefix(Site.esquema)
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
         mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
-        let aba: Aba? = Site.eTela(url, "inicio") || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
+        // O estado não tem um botão embaixo: a pessoa entra nele por "Para você".
+        let aba: Aba? = Site.eTela(url, "inicio") || url.hasPrefix(Site.local("estado/")) || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
             : Site.eDaCidade(url) || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
             : url.hasPrefix(Site.local("avisos")) ? .avisos : nil
         barra.selectedItem = aba.map { barra.items![$0.rawValue] }
@@ -161,7 +163,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         if aba == .menu || aba == .enviar { mudou(url?.absoluteString ?? "") }
         switch aba {
         case .inicio: abrir(Site.local("inicio"))
-        case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))   // Brasília passa direto para o site
+        case .cidade: abrir(Site.local(Site.cidade == nil ? "cidade" : "dinheiro"))
         case .avisos: abrir(Site.local(Site.cidade == nil ? "cidade" : "avisos"))
         case .menu:   // o ☰ do próprio site: um item novo lá aparece aqui sozinho
             vez += 1

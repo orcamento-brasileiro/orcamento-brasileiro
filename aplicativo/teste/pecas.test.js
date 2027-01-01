@@ -5,12 +5,12 @@ import test from "node:test";
 
 globalThis.location ??= { hash: "" };
 globalThis.addEventListener ??= () => {};
-const { desenhar, numero, TIPOS } = await import("../src/pecas.js");
+const { desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js");
 
 test("todo tipo de pedaço que sai da página tem desenho", () => {
   const fonte = readFileSync(new URL("../scripts/converter.mjs", import.meta.url), "utf8");
   const feitos = new Set([...fonte.matchAll(/\bt: "([a-z]+)"/g)].map(([, t]) => t));
-  feitos.delete("legenda");   // vira lista antes de sair
+  ["legenda", "resp"].forEach((t) => feitos.delete(t));   // viram lista e a resposta da pergunta antes de sair
   assert.deepEqual([...feitos].filter((t) => !TIPOS.includes(t)), []);
 });
 
@@ -71,4 +71,15 @@ test("quem não tem letra diz isso por escrito, e a linha só com traços some",
   const html = desenhar([{ t: "portal", letra: "—", x: "", quem: [{ n: "Prefeitura", l: "" }, { n: "Câmara", l: "B−" }], l: [{ n: "Aviso", c: [cel("Pede captcha"), cel("—")] }, { n: "Está em dia?", c: [cel("—"), cel("—")] }] }], () => true, "#/p/x");
   assert.equal(html.match(/sem letra/g).length, 2);
   assert.match(html, /B−/); assert.match(html, /Aviso/); assert.doesNotMatch(html, /Está em dia/);
+});
+
+test("na lista, o valor de um nome comprido vai para baixo dele", () => {
+  const igual = (t) => t;
+  assert.match(linhaDaLista({ n: "a".repeat(46), v: "1" }, igual), /comprida/);
+  assert.doesNotMatch(linhaDaLista({ n: "Saúde", v: "1" }, igual), /comprida/);
+});
+
+test("o que mais conferimos no portal mostra a resposta e a nota", () => {
+  const mais = { n: "O que mais conferimos", l: [{ p: "O governo diz quanto gasta em cada cidade?", q: "", v: "Em parte", l: "C", x: "" }] };
+  assert.match(desenhar([{ t: "portal", letra: "B", x: "", quem: [{ n: "Governo", l: "A" }], l: [], mais }], (t) => t), /Em parte · nota C/);
 });

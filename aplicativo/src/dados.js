@@ -1,9 +1,10 @@
 // O que fica guardado no aparelho. Não há conta, nem identificação de quem usa.
+import { codigoDoEstado } from "./lugar.js";
 import { simples } from "./texto.js";
 
 /** Os arquivos que o aparelho confere uma vez por dia para avisar (pipeline/src/orcamento_pipeline/aplicativo.py). */
 export const BASE = import.meta.env?.VITE_DADOS || "https://dados.orcamentobrasileiro.com.br/file/orcamento-brasileiro-dados/explorador/aplicativo/v1";
-/** Tudo o que o aplicativo mostra de cada cidade (scripts/dados.mjs). */
+/** Tudo o que o aplicativo mostra de cada cidade (scripts/dados.mjs) e de cada estado (scripts/estados.mjs). */
 const CIDADES = import.meta.env?.VITE_CIDADES || `${BASE}/cidades`;
 /** As bandeiras das cidades, uma imagem pequena por código do IBGE. */
 export const BANDEIRAS = import.meta.env?.VITE_BANDEIRAS || `${BASE}/bandeiras`;
@@ -11,8 +12,8 @@ export const BANDEIRAS = import.meta.env?.VITE_BANDEIRAS || `${BASE}/bandeiras`;
 const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem espaço: só não guarda */ } };
 
-// ---- Os arquivos da cidade ----
-// O último de cada tipo fica no aparelho (IndexedDB): a cidade escolhida abre na hora, e também sem internet. Os que têm mais de uma hora
+// ---- Os arquivos da cidade e do estado ----
+// O último de cada tipo fica no aparelho (IndexedDB): a cidade escolhida e o estado dela abrem na hora, e também sem internet. Os que têm mais de uma hora
 // aparecem do mesmo jeito, e o novo vem por trás, para a próxima tela.
 const APERTADO = import.meta.env?.VITE_APERTADO;   // na cópia de teste os arquivos vão apertados dentro do aplicativo: não há o que guardar
 const FORMATO = 2;   // sobe quando os arquivos mudam de forma: o que está guardado na forma antiga some
@@ -26,6 +27,8 @@ const pedir = async (modo, fazer) => { try { const b = await banco(), p = fazer(
 /** Espera no máximo `ms`; depois disso, segue sem a resposta. */
 const ate = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
 const HORA = 36e5, naMao = new Map(), vindo = new Map();
+/** Onde o arquivo fica guardado: o estado tem o lugar dele, ao lado do da cidade. */
+const gaveta = (tipo, qual) => (qual < 100 ? `estado/${tipo}` : tipo);
 async function baixar(tipo, qual) {
   const parar = new AbortController(), relogio = setTimeout(() => parar.abort(), 12000);
   try {
@@ -33,21 +36,22 @@ async function baixar(tipo, qual) {
     if (!r.ok) throw new Error(r.status);
     const dado = APERTADO ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json();
     // Quem trocou de cidade no meio do caminho não fica com o arquivo da cidade de antes.
-    if (tipo === "geral" || qual === cidade()?.ibge) {
-      if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, tipo));
-      naMao.set(tipo, { qual, dado });
+    if (tipo === "geral" || [cidade()?.ibge, codigoDoEstado(cidade()?.ibge)].includes(qual)) {
+      if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, gaveta(tipo, qual)));
+      naMao.set(gaveta(tipo, qual), { qual, dado });
     }
     return dado;
   } catch { return null; } finally { clearTimeout(relogio); }
 }
-/** Um arquivo de scripts/dados.mjs: "" (a pilha e as áreas), "tudo", "anos", "emendas" ou "contratos", de uma cidade; ou null, se não deu. */
+/** Um arquivo de scripts/dados.mjs ou de estados.mjs: "" (a pilha e as áreas), "tudo", "anos", "emendas" ou "contratos", de um lugar (o código do IBGE dele); ou
+ *  null, se não deu. */
 export async function arquivo(tipo, qual) {
-  if (naMao.get(tipo)?.qual === qual) return naMao.get(tipo).dado;
-  const chave = `${tipo}/${qual}`;
+  const guarda = gaveta(tipo, qual), chave = `${tipo}/${qual}`;
+  if (naMao.get(guarda)?.qual === qual) return naMao.get(guarda).dado;
   if (!vindo.has(chave)) vindo.set(chave, (async () => {
-    const guardado = APERTADO ? null : await ate(pedir("readonly", (a) => a.get(tipo)), 1000);
+    const guardado = APERTADO ? null : await ate(pedir("readonly", (a) => a.get(guarda)), 1000);
     if (guardado?.qual !== qual) return baixar(tipo, qual);
-    naMao.set(tipo, { qual, dado: guardado.dado });
+    naMao.set(guarda, { qual, dado: guardado.dado });
     if (Date.now() - guardado.quando > HORA) baixar(tipo, qual);
     return guardado.dado;
   })().finally(() => vindo.delete(chave)));

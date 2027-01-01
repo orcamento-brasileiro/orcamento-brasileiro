@@ -1,4 +1,4 @@
-// "Mandar para alguém": o quadro que está na tela vira uma imagem, com a cidade e o endereço do site embaixo, e vai para o WhatsApp ou para onde a pessoa
+// "Mandar para alguém": o quadro que está na tela vira uma imagem, com o lugar (lugar.js) e o endereço do site embaixo, e vai para o WhatsApp ou para onde a pessoa
 // quiser. A imagem é desenhada a partir da própria tela, medida por medida; nada sai do aparelho até a pessoa escolher para quem mandar.
 import { figura as mandarFigura } from "./avisos.js";
 import { acertarTiras } from "./figuras.js";
@@ -121,7 +121,7 @@ export async function retrato(tela, c) {
     copiar(tela, folha);
     const pe = document.createElement("p");
     pe.className = "assina";
-    pe.innerHTML = `<b>${x(c.nome)} (${c.uf})</b><span>orcamento.com.br</span>`;
+    pe.innerHTML = `<b>${x(c.assina)}</b><span>orcamento.com.br</span>`;
     folha.append(pe);
     folha.style.minHeight = `${ALTO}px`;
     const base = folha.getBoundingClientRect(), quadro = document.createElement("canvas");
@@ -143,7 +143,7 @@ export async function mandar(tela, c, botao) {
   botao.disabled = true;
   try {
     const endereco = document.documentElement.dataset.site, { quadro, texto } = await retrato(tela, c);   // o endereço é o do quadro que estava na tela no toque
-    await mandarFigura(quadro, `${texto}\n${c.nome}: ${endereco}`);
+    await mandarFigura(quadro, `${texto}\n${c.lugar === "estado" ? c.assina : c.nome}: ${endereco}`);
   } catch {
     abrirCartao("Não deu para fazer a imagem", "<p>Tente de novo. Se continuar, veja se o celular tem espaço livre.</p>", botao);
   } finally { botao.disabled = false; }

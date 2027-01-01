@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { caminho } from "../src/dados.js";
+import { FALAS } from "../src/lugar.js";
 import { buscador, curta, deCidade, emCidade, moeda, numeroEFrase, paraBusca, primeiraFrase, procurar, rico, visivel } from "../src/texto.js";
 
 const cidades = JSON.parse(readFileSync(new URL("../src/cidades.json", import.meta.url)));
@@ -79,4 +80,14 @@ test("o número da frase vira o número grande, com o resto ao lado", () => {
   assert.deepEqual(com(`Em 2025, a cidade recebeu <b>R$${e}67,1${e}milhões</b>.`), [`R$${e}67,1${e}milhões`, "foi o que a cidade recebeu em 2025"]);   // o ponto do fim não entra no número
   assert.equal(com("A prefeitura não declarou quanto recebeu."), null);
   assert.equal(com(undefined), null);
+});
+
+test("as frases do estado e de Brasília, escritas com as palavras de lugar.js, também viram número grande", () => {
+  const e = "\u00a0", comeca = ({ quem }) => quem[0].toUpperCase() + quem.slice(1);
+  assert.deepEqual(numeroEFrase(`${comeca(FALAS.estado)} gasta R$${e}551 a mais por morador no ano com a educação.`), [`R$${e}551 a mais`, "com a educação, por morador no ano, do que nos outros estados"]);
+  assert.equal(numeroEFrase(`${comeca(FALAS.df)} gasta R$${e}2.094 por morador no ano com a saúde.`)[0], `R$${e}2.094`);
+});
+
+test("no estado, o que leva a outra pergunta leva à pergunta do estado", () => {
+  assert.equal(rico("<r #/p/areas>veja</r>", (onde) => onde.replace("#/", "#/estado/")), '<a href="#/estado/p/areas">veja</a>');
 });

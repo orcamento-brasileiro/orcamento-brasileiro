@@ -1,4 +1,4 @@
-// A página da cidade no site, em dados: cada pergunta com a resposta, os números, as listas e "como lemos este número", para o aplicativo
+// A página da cidade (ou do estado) no site, em dados: cada pergunta com a resposta, os números, as listas e "como lemos este número", para o aplicativo
 // desenhar do jeito dele (src/perguntas.js). Assim o aplicativo mostra tudo o que o site mostra, com os mesmos números, sem abrir o site.
 //
 // Nada some calado: um pedaço de página que este arquivo não conhece vai para `estranhos`, e scripts/dados.mjs para quando acha um.
@@ -27,7 +27,8 @@ const colar = (s) => s.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (bilhõe
 const texto = (n) => colar(limpo(cru(n)));
 const largura = (n) => { const m = /(?:width|--v|left):\s*(?:calc\()?([\d.]+)%/.exec(atr(n, "style") ?? ""); return m ? Math.round(10 * Number(m[1])) / 10 : null; };
 
-/** A página inteira da cidade ou, com `pedaco`, só as "listas" de uma peça ou as linhas dos "repasses". */
+/** A página inteira da cidade; com `pedaco`, só as "listas" de uma peça, as linhas dos "repasses" ou a página do estado e a de Brasília, que são feitas
+ *  de "cartoes" (site/src/components/Bloco.astro). */
 export function converter(html, pedaco) {
   const raiz = parseFragment(html), estranhos = [], fora = [], glossario = {};
   const perguntas = {}, capitulos = [];
@@ -128,7 +129,7 @@ export function converter(html, pedaco) {
     linhas.filter((l) => l.solto !== undefined).forEach((l) => estranhos.push(`${aqui}: linha sem valor ${l.solto.slice(0, 60)}`));
     return { t: "lista", l: linhas };
   }
-  const numeros = (n) => ({ t: "numeros", l: tags(n).map((d) => { const s = um(d, "small"); return { n: rico(um(d, "span")), v: texto(um(d, "strong")), ...(s ? { s: rico(s) } : {}) }; }) });
+  const numeros = (n) => ({ t: "numeros", l: tags(n).map((d) => { const s = um(d, "small"), v = tags(d).find((x) => x.tagName === "strong") ?? um(d, "strong"); return { n: rico(um(d, "span")), v: texto(v), ...(s ? { s: rico(s) } : {}) }; }) });
 
   /** "2015, 8,6; 2016, 11,0" → [[2015, "8,6"], …]. O ano com ressalva ("19†", explicada embaixo) leva a marca: [2019, "11,1", "†"]. */
   const anosDe = (rotulo) => [...rotulo.matchAll(/(\d{4})(?: \(preliminar\))?, ([\d.,]+)/g)].map(([, a, v]) => [Number(a), v]);
@@ -140,7 +141,9 @@ export function converter(html, pedaco) {
   }
 
   function portal(n) {
-    const tab = um(n, "table"), selo = um(n, "span.tq-grande"), nota = um(n, "p.tq-nota");
+    const tab = um(n, "table"), selo = um(n, "span.tq-grande"), nota = um(n, "p.tq-nota"), mais = um(n, "div.tq-mais");
+    /** "O que mais conferimos": a pergunta, de quem é, a resposta e o que achamos. */
+    const item = (d) => { const a = um(um(d, "p"), "a"), quem = um(d, "span.tq-quem"), r = um(d, "span.tq-resp"), selo = r && um(d, "span.tq-selo"); return { p: texto(um(d, "strong")), q: quem ? texto(quem) : "", ...celula(um(d, "div.tq-item-resp")), v: texto(r ?? um(d, "div.tq-item-resp")), ...(selo ? { l: texto(selo) } : {}), x: rico(um(d, "p"), (y) => y === a), ...(a ? { u: atr(a, "href") } : {}) }; };
     const celula = (td) => {
       const a = um(td, "a"), f = um(td, "span.tq-fato"), r = tags(td).find((x) => x !== f && x.tagName === "span");
       if (a) return { u: atr(a, "href") };
@@ -152,6 +155,7 @@ export function converter(html, pedaco) {
       t: "portal", letra: selo ? texto(selo) : "", x: rico(um(n, "div.tq-texto")),
       quem: todos(cabeca, "th").map((h) => ({ n: texto(um(h, "span.tq-orgao") ?? h), l: um(h, "span.tq-selo") ? texto(um(h, "span.tq-selo")) : "", ...(atr(h, "title") ? { s: atr(h, "title") } : {}) })),
       l: linhas.map((tr) => ({ n: texto(um(tr, "th")), c: todos(tr, "td").map(celula) })), ...(nota ? { nota: rico(nota) } : {}),
+      ...(mais ? { mais: { n: texto(um(mais, "strong.tq-mais-titulo")), l: todos(mais, "div.tq-item").map(item) } } : {}),
     };
   }
   /** As notas das emendas Pix: cada repasse com quem mandou, quanto já tem pagamento e as empresas pagas. */
@@ -200,6 +204,8 @@ export function converter(html, pedaco) {
     return tags(n).flatMap((x) => {
       if (e(x, "div.ibdm-oque")) return [{ t: "passos", l: tags(x).map((d) => [texto(um(d, "strong")), rico(um(d, "p"))]) }];
       if (e(x, "p.cc-mi") || e(x, "p.aviso")) return [p(x)];
+      if (e(x, "p.cc-resp")) return [{ t: "resp", x: rico(x) }];
+      if (e(x, "table.cc-qd")) return tabela(x);
       if (e(x, "p.ibdm-links")) { fora.push(limpo(cru(x))); return []; }
       if (e(x, "figure.fig")) return [janelas(x)];
       if (e(x, "details.ibdm-mais")) return [indicadores(x)];
@@ -213,7 +219,7 @@ export function converter(html, pedaco) {
     if (!pontos.length) estranho(f, "figura sem números");
     // Só os pontos da cidade têm o número escrito. As outras duas linhas usam a mesma régua: dois pontos da cidade bastam para ler a altura delas.
     const valor = (m) => Number(m[3].replace(",", ".")), [a, b] = [pontos.reduce((x, y) => (valor(y[0]) < valor(x[0]) ? y : x)), pontos.reduce((x, y) => (valor(y[0]) > valor(x[0]) ? y : x))];
-    const alturas = (c) => (atr(um(f, `polyline.${c}`), "points") ?? "").trim().split(/\s+/).map((q) => Number(q.split(",")[1]));
+    const alturas = (c) => (atr(um(f, `polyline.${c}`) ?? {}, "points") ?? "").trim().split(/\s+/).map((q) => Number(q.split(",")[1]));
     const [par, br] = ["linha-par", "linha-br"].map(alturas), ler = (y) => (a[1] === b[1] || !Number.isFinite(y) ? null : (valor(a[0]) + ((y - a[1]) * (valor(b[0]) - valor(a[0]))) / (b[1] - a[1])).toFixed(1).replace(".", ","));
     const legenda = texto(um(f, "figcaption") ?? f), nota = /Os anos de .+$/.exec(legenda)?.[0];   // depois das cores, o que mudou na conta no meio dos anos
     fora.push(legenda, "covid", "Brasil", "Parecidas", "A cidade", ...todos(f, "text").map((t) => limpo(cru(t))));
@@ -235,16 +241,32 @@ export function converter(html, pedaco) {
   }
 
   // ---- Os pedaços de uma pergunta, na ordem ----
-  const EMBRULHO = ["div", "section"], SOLTOS = new Set(["cc", "corpo", "cc-duas", "cc-dupla", "ch-medidas", "ch-dois", "cc-lista", "cc-x-unidades"]);
+  const EMBRULHO = ["div", "section"], SOLTOS = new Set(["cc", "corpo", "cc-duas", "cc-dupla", "ch-medidas", "ch-dois", "cc-lista", "cc-x-unidades", ...(pedaco === "cartoes" ? ["ficha", "cidades"] : [])]);
   function pedacos(n, filhos = tags(n)) {
     const r = [];
     for (let i = 0; i < filhos.length; i++) {
       const x = filhos[i], prox = filhos[i + 1];
       if (["script", "svg", "style"].includes(x.tagName)) continue;
       if (e(x, "div.ch-medida")) r.push(medida(x));
-      else if (e(x, "ul.cc-ls") || e(x, "ol.cc-ls") || e(x, "ul.cc-sub")) r.push(lista(x));
+      else if (e(x, "ul.cc-ls") || e(x, "ol.cc-ls") || e(x, "ul.cc-sub")) r.push(pedaco === "cartoes" ? comLarguras(lista(x), x, filhos[i - 1]) : lista(x));
       else if (e(x, "ul.ch-barras")) r.push(barras(x));
       else if (e(x, "div.cc-areas")) r.push(areas(x));
+      else if (e(x, "p.cc-resp")) r.push({ t: "resp", x: rico(x) });   // a resposta do cartão (cartao)
+      else if (e(x, "div.cc-arq")) r.push(seis(x));
+      else if (e(x, "table.cc-qd")) r.push(...tabela(x));
+      else if (e(x, "div.cc-hb")) { const m = { t: "medida", l: tags(x).map((d) => { const [n, b] = tags(d); return [texto(n), texto(um(d, "strong")), largura(um(b, "i")), texto(n) === "Aqui" ? 1 : 0]; }) }; r.push(m); }
+      else if (e(x, "div.cc-big5")) r.push(comLarguras({ t: "lista", l: numeros(x).l }, x, filhos[i - 1]));
+      else if (e(x, "ol.anos")) r.push({ t: "anos", l: tags(x).map((li) => [Number(texto(um(li, "span.ano"))), texto(um(li, "strong"))]) });
+      else if (e(x, "div.cc-x-serie")) {   // "–": o ano sem dívida líquida
+        const l = [...(atr(x, "aria-label") ?? "").matchAll(/(\d{4}): (-?[\d.,]+%|sem dívida líquida)/g)].map(([, a, v]) => [Number(a), v.startsWith("sem") ? "–" : v]);
+        if (l.length !== tags(x).length) estranho(x, "anos sem números");
+        r.push({ t: "anos", l });
+      }
+      else if (e(x, "div.tabela")) r.push(dasCidades(x));
+      else if (e(x, "ol.obras")) r.push({ t: "lista", l: tags(x).map(obra) });
+      else if (e(x, "details.mais") && r.at(-1)?.t === "lista") { const [abrir, ol] = tags(x); fora.push(limpo(cru(abrir))); r.at(-1).l.push(...tags(ol).map(obra)); }   // "Ver as outras 5 obras"
+      else if (e(x, "div.cc-seg") && pedaco === "cartoes") continue;   // só as cores: o valor de cada uma vai para a lista que vem depois (comLarguras)
+      else if (e(x, "p.pe-lista")) fora.push(limpo(cru(x)));
       else if (e(x, "div.cc-big")) r.push(numeros(x));
       else if (e(x, "p.cc-cols-t")) {
         if (prox && e(prox, "div.cc-cols")) { r.push(serie(prox, texto(x))); i++; }
@@ -280,7 +302,7 @@ export function converter(html, pedaco) {
         while (filhos[i + 1] && e(filhos[i + 1], "div.ch-comp")) l.push(comparada(filhos[++i]));
         if (filhos[i + 1] && e(filhos[i + 1], "p.ch-miudo")) m.nota = rico(filhos[++i]);
         r.push(m);
-      } else if (x.tagName === "p" && /^o traço é a mediana/.test(texto(x))) fora.push(limpo(cru(x)));   // a legenda das barras: o aplicativo tem a dele
+      } else if (x.tagName === "p" && /^o traço (é a mediana|na barra é o comum)/.test(texto(x))) fora.push(limpo(cru(x)));   // a legenda das barras: o aplicativo tem a dele
       else if (x.tagName === "p") r.push(p(x));
       else if (["h3", "h4"].includes(x.tagName)) r.push({ t: "h", x: texto(x) });
       else if ((EMBRULHO.includes(x.tagName) || x.tagName === "details") && classes(x).every((c) => SOLTOS.has(c) || c === "qp")) r.push(...pedacos(x));
@@ -291,6 +313,38 @@ export function converter(html, pedaco) {
   /** De onde vem e para onde vai: a barra, com o risco das parecidas. */
   const barras = (n) => ({ t: "riscos", l: tags(n).map((li) => { const s = um(um(li, "div.n"), "small"), v = um(li, "div.v"), par = um(v, "small"), risco = um(li, "span.r"); return { n: texto(um(li, "b")), ...(s ? { s: texto(s) } : {}), v: texto(um(v, "strong")), p: largura(um(li, "span.b")), ...(risco ? { r: largura(risco) } : {}), ...(par ? { par: texto(par) } : {}) }; }) });
   const areas = (n) => ({ t: "riscos", s: "Por morador, no ano", l: todos(n, "li").map((li) => { const [nome, trilho] = tags(li), s = um(li, "small"), i = um(trilho, "i"), par = /mediana (R\$.+)$/.exec(limpo(atr(trilho, "aria-label") ?? ""))?.[1]; return { n: rico(nome).replace(/<\/?b>/g, ""), v: texto(um(li, "strong")), ...(s ? { s: `${texto(s)} no ano` } : {}), p: largura(tags(trilho)[0]), ...(i ? { r: largura(i) } : {}), ...(par ? { par: `parecidas ${colar(par)}` } : {}) }; }) });
+
+  // ---- As peças que só a página do estado e a de Brasília têm ----
+  /** "Em que o governo gasta": as áreas, com o risco do estado do meio. */
+  const seis = (n) => ({ t: "riscos", s: texto(um(n, "span.h")), l: tags(n).filter((x) => tem(x, "l")).map((d) => { const [nome, trilho] = tags(d), s = um(d, "small"), i = um(trilho, "i"); return { n: texto(nome), v: texto(um(d, "strong")), p: largura(tags(trilho)[0]), ...(i ? { r: largura(i) } : {}), ...(s && /\d/.test(cru(s)) ? { par: `estados ${texto(s)}` } : {}) }; }) });
+  /** Uma linha de números para cada lugar comparado (Aqui, Estados, Brasil, Limite) vira uma medida; as outras tabelas, uma lista. */
+  function tabela(n) {
+    const [cab, ...linhas] = todos(n, "tr"), [de, ...todas] = todos(cab, "th").map(texto), colunas = todas.filter(Boolean), celulas = (tr) => todos(tr, "td").map(texto).filter((_, i) => todas[i]), valor = (t) => Number((/-?[\d.]+(?:,\d+)?/.exec(t)?.[0] ?? "0").replace(/\./g, "").replace(",", "."));
+    const nomeDe = (tr) => { const th = um(tr, "th"), s = um(th, "small"); return [rico(th, (x) => x === s), s ? rico(s) : ""]; };
+    if (colunas.every((c) => ["Aqui", "Estados", "Brasil", "Limite"].includes(c))) return linhas.map((tr) => {
+      const [nome, s] = nomeDe(tr), vs = celulas(tr), ns = vs.map(valor), maior = Math.max(...ns.map(Math.abs), 0.0001);
+      return { t: "medida", n: semMarcas(nome), s: [de, s].filter(Boolean).join(" · "), l: vs.map((v, i) => [colunas[i], v, /\d/.test(v) ? Math.max(0, (100 * ns[i]) / maior) : null, colunas[i] === "Aqui" ? 1 : 0]) };
+    });
+    return [{ t: "lista", l: linhas.map((tr) => {
+      const [nome, s] = nomeDe(tr), vs = celulas(tr), miuda = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+      return colunas.length === 1 ? { n: `${de} ${miuda(nome)}`, v: vs[0], ...(/%$/.test(vs[0]) ? { p: valor(vs[0]) } : {}) }
+        : { n: nome, v: vs.at(-1), vs: miuda(colunas.at(-1)), s: [de, ...colunas.slice(0, -1).map((c, i) => `${miuda(c)}: ${vs[i]}`), s].filter(Boolean).join(" · ") };
+    }) }];
+  }
+  /** A barra de cores que vem antes de uma lista diz quanto cada linha vale. */
+  function comLarguras(l, x, antes) {
+    const cores = antes && e(antes, "div.cc-seg") ? tags(antes).filter((s) => s.tagName === "span") : [];
+    if (l.t === "lista" && cores.length === l.l.length) l.l.forEach((i, k) => { i.p ??= largura(cores[k]); });
+    return l;
+  }
+  /** Uma obra parada: o que é, quanto custaria e quanto já foi liberado; embaixo, onde fica, quem paga e por que parou. */
+  const obra = (li) => { const [quando, ...mais] = todos(um(li, "div.obra"), "small").map((x) => rico(x)), v = um(li, "div.valores"); return { n: texto(um(li, "strong.nome")), v: texto(um(v, "span.num")), vs: texto(um(v, "small")), s: quando, ...(mais.length ? { x: mais } : {}) }; };
+  /** As cidades do estado: o gasto por morador e, embaixo, o resto da linha. */
+  function dasCidades(n) {
+    const [cab, ...resto] = tags(n), linhas = resto.filter((x) => e(x, "a.linha")), nomes = tags(cab).map(texto).slice(3).map((t) => t.toLowerCase());
+    for (const x of resto) if (e(x, "button.mais")) fora.push(limpo(cru(x))); else if (!linhas.includes(x)) estranho(x, "não é uma cidade");
+    return { t: "lista", l: linhas.map((a) => { const [nome, pop, v, ...mais] = tags(a).map(texto); return { n: nome, v, s: [`${pop} moradores`, ...mais.map((m, i) => (/\d/.test(m) ? `${nomes[i]} ${m}` : "")).filter(Boolean)].join(" · ") }; }) };
+  }
 
   /** "Como lemos este número": as frases, a fonte e o que a conta não diz. */
   function metodo(n) {
@@ -368,6 +422,54 @@ export function converter(html, pedaco) {
     return "avisos";
   }
 
+  // ---- A página do estado e a de Brasília: um cartão por pergunta ----
+  /** Um cartão. A lista de nomes que o site põe num cartão ao lado volta para a pergunta dela. */
+  function cartao(s, anos) {
+    const id = atr(s, "id"), corpo = um(s, "div.corpo"), titulo = texto(um(s, "h3.pergunta")), dona = perguntas[id.replace(/-lista(-\d+)?$/, "")];
+    aqui = id;
+    if (tem(s, "lista")) {
+      if (!dona) return estranho(s, "lista sem pergunta");
+      const dela = pedacos(corpo), frase = dela[0]?.t === "p" ? dela.shift() : null;
+      dona.b.push({ t: "h", x: titulo }, ...(frase ? [{ t: "nota", x: frase.x }] : []), ...dela);
+      return tags(s).filter((x) => tem(x, "pe-lista")).forEach((x) => fora.push(limpo(cru(x))));
+    }
+    const todosOsPedacos = pedacos(corpo), vistas = new Set(), q = { id, p: titulo, r: todosOsPedacos.filter((b) => b.t === "resp").map((b) => b.x), b: [] };
+    for (const b of todosOsPedacos) {
+      if (b.t === "resp") continue;
+      // As duas colunas de barras repetem a tabela que vem antes delas.
+      const medida = b.t === "medida" && JSON.stringify(b.l.map((l) => l.slice(0, 2)));
+      if (medida && vistas.has(medida)) { if (q.b.at(-1)?.t === "h") fora.push(q.b.pop().x); continue; }
+      if (medida) vistas.add(medida);
+      q.b.push(b);
+    }
+    if (anos.length > 1 && todos(corpo, "div.ficha").some((x) => atr(x, "data-parte"))) q.anos = anos;
+    Object.assign(q, metodo(s));
+    perguntas[id] = q;
+    capitulos.at(-1).q.push(id);
+  }
+  function cartoes(n) {
+    const anos = todos(n, "select").filter((x) => atr(x, "id") === "ano-ficha").flatMap((x) => todos(x, "option").map((o) => Number(atr(o, "value"))));
+    const parte = (p) => {
+      for (const x of tags(p)) {
+        if (["script", "style"].includes(x.tagName)) continue;
+        if (e(x, "h2.grupo-pagina")) { const s = um(x, "span.sub"); capitulos.push({ id: atr(x, "id"), n: texto(x).slice(0, s ? -texto(s).length || undefined : undefined).replace(/^\d+ · /, "").trim(), s: s ? texto(s) : "", q: [] }); }
+        else if (e(x, "section.bloco")) cartao(x, anos);
+        else if (e(x, "div.faixa")) faixa = tags(x).map((a) => ({ n: texto(um(a, "span")), v: texto(um(a, "strong")), s: texto(um(a, "small")) }));
+        else if (e(x, "div.entrada")) { publica = todos(x, "p.quem-publica").map((q) => rico(q, (y) => y.tagName === "a"))[0]; fora.push(...todos(x, "a").map((a) => limpo(cru(a))), ...tags(x).filter((q) => !tem(q, "quem-publica")).map((q) => limpo(cru(q)))); }
+        else if (e(x, "section.avisos")) { capitulos.push({ id: "avisos", n: "", s: "", q: [avisos(x)] }); }
+        else if (["div", "section"].includes(x.tagName)) parte(x);
+        else { aqui = "página"; estranho(x, "não conheço"); }
+      }
+    };
+    let faixa = null, publica = "";
+    todos(n, "section.avisos").forEach((x) => { if (!todos(n, "div.parte").some((p) => todos(p, "section.avisos").includes(x))) capitulos.push({ id: "avisos", n: "", s: "", q: [avisos(x)] }); });
+    todos(n, "div.parte").forEach(parte);
+    // Os três números do topo de "O governo" ficam com a pergunta deles; a frase sobre o que o governo publica, com a do portal.
+    if (faixa) perguntas.receitas?.b.push({ t: "conta", l: faixa.map((l, i) => ({ ...l, cor: ["entrou", "saiu", "resto"][i] })) });
+    if (publica) perguntas.transparencia?.b.push({ t: "p", x: publica });
+    pagina.push(...todos(n, "p.nota").filter((p) => /^Fonte: /.test(texto(p))).map((p) => rico(p)));
+  }
+
   // ---- A página inteira ----
   const pagina = [];
   const PULA = ["ch-caminho", "ch-cabeca", "un-barra", "un-indice", "video-cidade", "video-janela", "rodape", "wrap"];
@@ -390,7 +492,8 @@ export function converter(html, pedaco) {
   };
   const solto = pedaco === "listas" ? todos(raiz, "div.lista").flatMap((d) => [{ t: "h", x: texto(um(d, "h3")), lista: 1 }, lista(um(d, "ol") ?? um(d, "ul"))])
     : pedaco === "repasses" ? tags(raiz).filter((x) => x.tagName === "li").map(repasse) : null;
-  if (!solto) achar(raiz);
+  if (pedaco === "cartoes") cartoes(raiz);
+  else if (!solto) achar(raiz);
   return { solto, capitulos: capitulos.filter((c) => c.q.length || c.av), perguntas, glossario, como: pagina.filter(Boolean), estranhos, fora: [...new Set(fora.filter(Boolean))] };
 }
 
@@ -410,7 +513,7 @@ export function faltando(html, dados, fora = []) {
     if (["script", "style", "svg", "option", "select", "label", "button"].includes(n.tagName)) return;
     if (tem(n, "balao")) return;
     const cs = classes(n);
-    if (["ch-caminho", "ch-cabeca", "un-barra", "un-indice", "video-cidade", "video-janela", "rodape", "wrap", "ch-ver", "cc-link", "mais", "ibdm-links", "ch-legenda", "cc-cols", "cc-meses-rot", "anos"].some((c) => cs.includes(c))) return;
+    if (["ch-caminho", "ch-cabeca", "un-barra", "un-indice", "video-cidade", "video-janela", "rodape", "wrap", "ch-ver", "cc-link", "mais", "ibdm-links", "ch-legenda", "cc-cols", "cc-meses-rot", "anos", "cc-x-serie", "cabeca", "caminho", "aviso-ano", "barra-abas", "nesta-pagina", "rodape-nav"].some((c) => cs.includes(c))) return;
     if (n.tagName === "summary" && /^(Como lemos este número|Ver as? )/.test(limpo(cru(n)))) return;
     for (const x of n.childNodes ?? []) andar(x, (n.tagName === "section" && atr(n, "id")) || id);
   };

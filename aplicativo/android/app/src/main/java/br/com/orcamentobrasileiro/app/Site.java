@@ -23,7 +23,7 @@ final class Site {
         return url != null && (url.equals(local(tela)) || url.startsWith(local(tela) + "?") || url.startsWith(local(tela) + "/"));
     }
 
-    /** Uma tela com os números da cidade: todas as do aplicativo, menos as de escolher e a de sem internet. */
+    /** Uma tela com os números da cidade ou do estado: todas as do aplicativo, menos as de escolher e a de sem internet. */
     static boolean eDaCidade(String url) {
         if (url == null || !url.startsWith(LOCAL)) return false;
         String nome = url.substring(LOCAL.length()).split("[/?]", 2)[0];

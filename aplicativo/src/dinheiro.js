@@ -1,68 +1,70 @@
-// "Entrar no dinheiro": os R$ 100 da prefeitura são uma coluna, e cada área é um pedaço dela, com a altura do que vale. Tocar num pedaço entra nele. A área
+// "Entrar no dinheiro": os R$ 100 da prefeitura (ou do estado: lugar.js) são uma coluna, e cada área é um pedaço dela, com a altura do que vale. Tocar num pedaço entra nele. A área
 // mostra em que gasta e as perguntas; tocar numa abre os quadros, uma resposta por tela (leitura, em telas.js). As frases e os números vêm prontos de
-// scripts/areas.mjs.
+// scripts/areas.mjs e, para o estado e Brasília, de scripts/estados.mjs.
 import { caminhoAte, onde, sabeOnde } from "./avisos.js";
 import { arquivo } from "./dados.js";
 import { bandeira, desenho, desenhoDaArea, desenhoDoLugar, fundo } from "./desenhos.js";
 import { bolinhas, coluna, deCadaCem, duasBarras, frase, lapis, mil, numeroGrande, pedaco, pilhas } from "./figuras.js";
+import { FALAS } from "./lugar.js";
 import { doBairro, naCidade, recadoDe } from "./perto.js";
 import { seloDaNota } from "./pecas.js";
 import { fonteDa, quadroDaPergunta } from "./perguntas.js";
 import { abrirCartao, barraDoAlto, botaoVoltar, BOTAO_FONTE, BOTAO_MANDAR, colunas, desviar, esperar, leitura, milhar, pintar, reais, semDados, SETA } from "./telas.js";
-import { aCidade, buscador, emCidade, escapar as x, moeda, numeroEFrase, paraBusca } from "./texto.js";
+import { buscador, escapar as x, moeda, numeroEFrase, paraBusca } from "./texto.js";
 
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 const deCem = (a) => (a.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(a.n));
-/** A área por onde a pessoa entrou, para o pedaço certo crescer e encolher. */
-let entrou = "";
-const faixa = (a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), vale: a.vale ?? (a.texto ? 0.5 : a.n), nome: a.nome, sub: cheia && (a.n >= 14 || a.id === "outras") ? a.sub : "", valor: deCem(a), icone: desenhoDaArea(a.cod), href: `#/${a.id === "outras" ? "outras" : `area/${a.id}`}`, classe: `area cor-${a.cod} ${PORTE(a.n)}${/\S{13}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}` });
+/** A área por onde a pessoa entrou em cada lugar, para o pedaço certo crescer e encolher. */
+const entrou = { cidade: "", estado: "" };
+const faixa = (c, a, vai, cheia = true) => pedaco({ n: Math.max(a.n, 1), vale: a.vale ?? (a.texto ? 0.5 : a.n), nome: a.nome, sub: cheia && (a.n >= 14 || a.id === "outras") ? a.sub : "", valor: deCem(a), icone: desenhoDaArea(a.cod), href: `${c.raiz}${a.id === "outras" ? "outras" : `area/${a.id}`}`, classe: `area cor-${a.cod} ${PORTE(a.n)}${/\S{13}/.test(a.nome) ? " comprido" : ""}${a.id === vai ? " vai" : ""}` });
 
 function telaPilha(d, c) {
-  const vai = !entrou || d.areas.some((a) => a.id === entrou) ? entrou : "outras";
-  const minusculo = (n) => (/^Câmara/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1)), [a, b, ...mais] = (d.outras ?? []).map((o) => minusculo(o.nome));
+  const por = entrou[c.lugar], vai = !por || d.areas.some((a) => a.id === por) ? por : "outras";
+  const minusculo = (n) => (/^(Câmara|Assembleia|Justiça|Ministério)/.test(n) ? n.replace(/ e (Tribunal de Contas|Defensoria)$/, "") : n.charAt(0).toLowerCase() + n.slice(1)), [a, b, ...mais] = (d.outras ?? []).map((o) => minusculo(o.nome));
   const nomes = b ? (mais.length ? `${a}, ${b} e\u00a0mais\u00a0${mais.length}` : `${a} e ${b}`) : a;
-  return { nome: c.nome, titulo: c.nome, html: `<main class="cheia cidade">
-    <div class="topo-da-cidade">${fundo("cidade", c)}
-      <p class="de-quem">${bandeira("cidade", c)}<b>${x(c.nome)}</b></p>
-      <h1 tabindex="-1">De cada ${reais(100)} que a prefeitura gastou em ${d.ano}</h1>
+  return { nome: c.nome, titulo: c.lugar === "estado" ? c.assina : c.nome, html: `<main class="cheia cidade">
+    ${c.lugar === "estado" ? barraDoAlto(botaoVoltar("#/inicio", "Início")) : ""}
+    <div class="topo-da-cidade">${fundo(c.lugar, c)}
+      <p class="de-quem">${bandeira(c.lugar, c)}<b>${x(c.nome)}</b></p>
+      <h1 tabindex="-1">De cada ${reais(100)} que ${c.fala.quem} gastou em ${d.ano}</h1>
       ${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
     </div>
-    <div class="coluna inteira">${d.areas.map((a) => faixa(a.id === "outras" ? { ...a, sub: nomes } : a, vai)).join("")}</div>
-    <a class="tudo" href="#/tudo">Tudo sobre ${x(aCidade(c.nome))}${SETA}</a>
+    <div class="coluna inteira">${d.areas.map((a) => faixa(c, a.id === "outras" ? { ...a, sub: nomes } : a, vai)).join("")}</div>
+    <a class="tudo" href="${c.raiz}tudo">${x(c.tudo)}${SETA}</a>
   </main>` };
 }
 
 function telaOutras(d, c) {
   const soma = d.areas.find((a) => a.id === "outras").n;
-  return { nome: "Outras áreas", titulo: `Outras áreas ${emCidade(c.nome)}`, html: `<main class="cheia assunto cor-outras">
-    ${barraDoAlto(botaoVoltar("#/dinheiro", c.nome))}
+  return { nome: "Outras áreas", titulo: `Outras áreas ${c.em}`, html: `<main class="cheia assunto cor-outras">
+    ${barraDoAlto(botaoVoltar(`${c.raiz}dinheiro`, c.nome))}
     <div class="cabeca">
       <div class="titulo">${desenhoDaArea("outras")}<h1 tabindex="-1">Outras áreas</h1></div>
-      ${numeroGrande(reais(soma), `de cada ${reais(100)} da prefeitura`)}
+      ${numeroGrande(reais(soma), `de cada ${reais(100)} ${c.fala.de}`)}
     </div>
-    <div class="coluna solta">${d.outras.map((a) => faixa({ ...a, n: Math.min(a.n, 13), vale: a.texto ? 0.5 : a.n }, entrou, false)).join("")}</div>
+    <div class="coluna solta">${d.outras.map((a) => faixa(c, { ...a, n: Math.min(a.n, 13), vale: a.texto ? 0.5 : a.n }, entrou[c.lugar], false)).join("")}</div>
   </main>` };
 }
 
 function telaArea(d, c, id) {
   const a = d.abertas[id], miuda = a.partes.length > 0 && a.partes[0].n === undefined, valor = a.partes.map((p) => p.p), outra = d.outras?.some((o) => o.id === id), n = a.texto ? 0.5 : a.n;
-  return { nome: a.nome, titulo: `${a.nome} ${emCidade(c.nome)}`, fonte: () => fonteDaArea(c, d, { tipo: "area" }, id), html: `<main class="cheia assunto cor-${a.cod}">
-    ${barraDoAlto(botaoVoltar(outra ? "#/outras" : "#/dinheiro", outra ? "Outras áreas" : c.nome), BOTAO_FONTE + BOTAO_MANDAR)}
+  return { nome: a.nome, titulo: `${a.nome} ${c.em}`, fonte: () => fonteDaArea(c, d, { tipo: "area" }, id), html: `<main class="cheia assunto cor-${a.cod}">
+    ${barraDoAlto(botaoVoltar(`${c.raiz}${outra ? "outras" : "dinheiro"}`, outra ? "Outras áreas" : c.nome), BOTAO_FONTE + BOTAO_MANDAR)}
     <div class="cabeca">
       <div class="titulo">${desenhoDaArea(a.cod)}<h1 tabindex="-1"${/\S{12}/.test(a.nome) ? ' class="comprido"' : ""}>${x(a.nome)}</h1></div>
-      ${numeroGrande(a.texto ? `menos de ${reais(1)}` : reais(a.n), `de cada ${reais(100)} da prefeitura`)}
+      ${numeroGrande(a.texto ? `menos de ${reais(1)}` : reais(a.n), `de cada ${reais(100)} ${c.fala.de}`)}
       <span class="cem" role="img" aria-label="${n} de 100"><i style="width:${n}%"></i></span>
       <p class="no-ano">${x(a.v)} em ${d.ano}</p>
       ${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
     </div>
     ${miuda ? `<ul class="miudas">${a.partes.map((p, i) => `<li><p><span>${x(p.nome)}</span><b>${x(p.v)}</b></p><span class="trilho solta"><i class="cheia-barra" style="width:${Math.max(1, (100 * valor[i]) / Math.max(...valor))}%"></i></span></li>`).join("")}</ul>` : a.partes.length > 1 ? coluna(a.partes) : ""}
-    <ul class="perguntas">${a.perguntas.map((q) => `<li><a href="#/area/${id}/${q.id}"><span><b>${x(q.p)}</b><small>${x(q.curta)}</small></span>${SETA}</a></li>`).join("")}</ul>
-    ${a.cap ? `<a class="tudo" href="#/cap/${a.cap}">${TODOS(a)}${SETA}</a>` : ""}
+    ${a.perguntas.length ? `<ul class="perguntas">${a.perguntas.map((q) => `<li><a href="${c.raiz}area/${id}/${q.id}"><span><b>${x(q.p)}</b><small>${x(q.curta)}</small></span>${SETA}</a></li>`).join("")}</ul>` : ""}
+    ${a.cap ? `<a class="tudo" href="${c.raiz}cap/${a.cap}">${TODOS(a)}${SETA}</a>` : ""}
   </main>` };
 }
 /** O capítulo é da área ("Todos os números da saúde") ou de um assunto maior, que a inclui. */
 const DO_CAPITULO = { servidores: "Mais sobre servidores e eleitos", ruas: "Mais sobre a cidade: casas, ruas, água", trabalho: "Mais sobre trabalho e empresas", "cuida-bem": "Mais sobre as contas da prefeitura", "nao-e-da-prefeitura": "O que não é da prefeitura" };
-const TODOS = (a) => (["10", "12"].includes(a.cod) ? `Todos os números ${x(a.de)}` : DO_CAPITULO[a.cap] ?? "Mais números");
+const TODOS = (a) => (a.mais ? x(a.mais) : ["10", "12"].includes(a.cod) ? `Todos os números ${x(a.de)}` : DO_CAPITULO[a.cap] ?? "Mais números");
 
 // ---- Os quadros de uma área ----
 const comprido = (nome) => (/\S{12}/.test(nome) ? "Aqui" : nome);
@@ -81,14 +83,14 @@ const palpites = new Map();
 
 const QUADROS = {
   muito: (m, c, d) => ({ icone: desenho("moedas"), html: `${frase(m.frase)}
-      ${pilhas([[comprido(c.nome), m.aqui, reais(milhar(m.aqui)), 1], ...(m.par ? [["Cidades parecidas", m.par, reais(milhar(m.par)), 0]] : [])])}
+      ${pilhas([[comprido(c.nome), m.aqui, reais(milhar(m.aqui)), 1], ...(m.par ? [[c.fala.compara, m.par, reais(milhar(m.par)), 0]] : [])])}
       ${m.par ? "" : `<p class="nota">${x(m.nota)}</p>`}${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}` }),
   quem: (q, c, d) => ({ icone: desenho("empresas"), html: `${frase(q.frase)}${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
       ${coluna(q.partes)}
       ${q.lista ? `<h3>${x(q.lista.titulo)}</h3>
       <ul class="lista">${q.lista.itens.map((i) => `<li><p><span>${x(i.nome)}</span><b>${moeda(i.v)}</b></p></li>`).join("")}</ul>${q.lista.nota ? `<p class="nota">${x(q.lista.nota)}</p>` : ""}` : ""}` }),
   onde: (o, c, d, id, a) => ({ icone: desenho(a.cod === "12" ? "escola" : "hospital"), html: `${frase(o.frase)}
-      <a class="botao" href="#/area/${id}/lugares">Ver ${a.cod === "12" ? "as" : "os"} do meu bairro</a>
+      <a class="botao" href="${c.raiz}area/${id}/lugares">Ver ${a.cod === "12" ? "as" : "os"} do meu bairro</a>
       <ul class="lugares">${o.tipos.map((t) => `<li>${desenhoDoLugar(t.tipo)}<span>${x(t.nome)}</span><b>${milhar(t.n)}</b></li>`).join("")}</ul>
       ${o.outros ? `<p class="nota">${x(o.outros)}</p>` : ""}` }),
   mudou: (m, c, d, id, a) => ({ icone: desenho("colunas"), html: `${colunas(m.anos.map(([ano, v, t, s]) => [ano, t, v, s]), `A parte ${m.de} de cada R$ 100, ano a ano`, { junto: `para ${a.fala}` })}
@@ -98,7 +100,7 @@ const QUADROS = {
 /** A figura de um sinal: cem bolinhas, mil pontos, os lápis da nota ou as duas barras. */
 function figuraDoSinal(s, c) {
   if (s.de === -10) return `<div class="notas-de-dez">${lapis(s.v, `Aqui, nota ${s.t[0]} de 10`)}</div>`;
-  if (s.de <= 0 || s.v > s.de) return duasBarras([[comprido(c.nome), s.v, s.t[0], 1], ...(s.par === null ? [] : [["Cidades parecidas", s.par, s.t[1], 0]])]);
+  if (s.de <= 0 || s.v > s.de) return duasBarras([[comprido(c.nome), s.v, s.t[0], 1], ...(s.par === null ? [] : [[c.fala.compara, s.par, s.t[1], 0]])]);
   if (s.de === 100 && s.v >= 100 && !numeroEFrase(s.frase)) return "";                      // o cadastro com mais gente do que a cidade: cem bolinhas diriam "todos"
   if (s.de === 100 && s.v > 0 && s.v < 1) return mil(Math.max(1, Math.round(10 * s.v)));   // 0,2 de cada 100 são 2 de cada mil
   return s.de === 1000 ? mil(Math.round(s.v)) : bolinhas(s.de === 100 ? deCadaCem(s.v) : Math.round(s.v), s.de);
@@ -139,13 +141,13 @@ function ligarPalpite(quadro, certo, responder) {
 /** De onde vem o número de um quadro da área: a explicação dele e a fonte escrita na pergunta da página que usa os mesmos dados. */
 const FONTES = { area: ["receitas", "areas"], muito: ["receitas"], mudou: ["receitas"], quem: { 10: "destino-saude", 12: "destino-educacao" }, onde: { 10: "postos", 12: "escolas" } };
 async function fonteDaArea(c, d, q, area) {
-  const a = d.abertas[area], qual = q.sinal ? [SINAIS[q.sinal.nome]?.[2] ?? "ibdm"] : [FONTES[q.tipo]].flat().map((f) => (typeof f === "object" ? f[a.cod] : f));
-  const nossa = { area: `Do que a prefeitura e a Câmara gastaram em ${d.ano}, ${a.texto ?? reais(a.n)} de cada ${reais(100)} foram para ${a.fala}. As partes têm os nomes da conta oficial em palavras comuns.`, muito: q.nota, mudou: `É a parte ${a.de} em cada ${reais(100)} daquele ano. O gasto total também muda de um ano para o outro.` }[q.tipo] ?? "";
+  const a = d.abertas[area], qual = q.sinal ? [SINAIS[q.sinal.nome]?.[2] ?? "ibdm"] : [c.fala === FALAS.cidade ? FONTES[q.tipo] : "areas"].flat().map((f) => (typeof f === "object" ? f[a.cod] : f));
+  const nossa = { area: `Do que ${c.fala.todos} em ${d.ano}, ${a.texto ?? reais(a.n)} de cada ${reais(100)} foram para ${a.fala}. As partes têm os nomes da conta oficial em palavras comuns.`, muito: q.nota, mudou: `É a parte ${a.de} em cada ${reais(100)} daquele ano. O gasto total também muda de um ano para o outro.` }[q.tipo] ?? "";
   return fonteDa(c, qual, nossa, q.sinal ? "ibdm" : "");
 }
 
 async function telaPergunta(d, c, area, id) {
-  const a = d.abertas[area], daPagina = a.perguntas.some((q) => q.tipo === "pagina") ? await arquivo("tudo", c.ibge) : null, volta = `#/area/${area}`;
+  const a = d.abertas[area], daPagina = a.perguntas.some((q) => q.tipo === "pagina") ? await arquivo("tudo", c.ibge) : null, volta = `${c.raiz}area/${area}`;
   let palpitar = true;   // um palpite por área: no primeiro número que é de cada cem
   const quadros = a.perguntas.flatMap((q) => {
     const rota = `${volta}/${q.id}`;
@@ -159,13 +161,13 @@ async function telaPergunta(d, c, area, id) {
   });
   if (quadros.includes(null)) return null;
   const t = leitura({ cor: a.cod, volta, nomeDaVolta: a.nome, quadros, rota: `${volta}/${id}`, fim: `Voltar para ${a.fala}` });
-  return { ...t, html: t.html.replace("<main ", `<main data-assunto="${x(a.nome)}" `), titulo: `${t.nome} ${a.nome} ${emCidade(c.nome)}` };
+  return { ...t, html: t.html.replace("<main ", `<main data-assunto="${x(a.nome)}" `), titulo: `${t.nome} ${a.nome} ${c.em}` };
 }
 
 function telaLugares(d, c, area) {
   const q = d.abertas[area].perguntas.find((p) => p.id === "onde");
   return { nome: "Procurar", titulo: `${q.p} ${c.nome}`, fonte: () => fonteDaArea(c, d, q, area), html: `<main class="cheia assunto cor-${d.abertas[area].cod}">
-    ${barraDoAlto(botaoVoltar(`#/area/${area}/onde`, q.p), BOTAO_FONTE)}
+    ${barraDoAlto(botaoVoltar(`${c.raiz}area/${area}/onde`, q.p), BOTAO_FONTE)}
     <div class="miolo">
       <h1 tabindex="-1">Qual é o seu bairro?</h1>
       ${sabeOnde ? `<button type="button" class="contorno perto">${ALFINETE}<span>Usar onde estou</span></button>` : ""}
@@ -227,18 +229,18 @@ export async function abrir([nome, area, id], c, mostrar, site) {
     const tudo = await esperar(outros, mostrar);
     if (location.hash !== aqui) return;
     // A cidade que não entregou as contas tem os outros números; sem internet, a tela diz isso.
-    return tudo?.sempilha ? desviar(nome === "area" && SEM_FAIXA[area] ? `#/cap/${SEM_FAIXA[area]}` : "#/tudo") : semDados(c, mostrar);
+    return tudo?.sempilha ? desviar(`${c.raiz}${nome === "area" && SEM_FAIXA[area] ? `cap/${SEM_FAIXA[area]}` : "tudo"}`) : semDados(c, mostrar);
   }
-  if (nome === "outras" && !d.outras) return desviar("#/dinheiro");
+  if (nome === "outras" && !d.outras) return desviar(`${c.raiz}dinheiro`);
   const a = nome === "area" ? d.abertas[area] : null;
-  if (nome === "area" && !a) return desviar(SEM_FAIXA[area] ? `#/cap/${SEM_FAIXA[area]}` : "#/dinheiro");
-  if (id && !a.perguntas.some((q) => q.id === (id === "lugares" ? "onde" : id.replace(/^(resultado)-\d+$/, "$1")))) return desviar(`#/area/${area}`);
+  if (nome === "area" && !a) return desviar(`${c.raiz}${c.fala === FALAS.cidade && SEM_FAIXA[area] ? `cap/${SEM_FAIXA[area]}` : "dinheiro"}`);
+  if (id && !a.perguntas.some((q) => q.id === (id === "lugares" ? "onde" : id.replace(/^(resultado)-\d+$/, "$1")))) return desviar(`${c.raiz}area/${area}`);
   const t = nome === "dinheiro" ? telaPilha(d, c) : nome === "outras" ? telaOutras(d, c) : !id ? telaArea(d, c, area) : id === "lugares" ? telaLugares(d, c, area) : await esperar(telaPergunta(d, c, area, id), mostrar);
   if (location.hash !== aqui) return;
   if (!t) return semDados(c, mostrar);
   if (nome !== "dinheiro") {
-    entrou = area ?? "outras";
-    document.querySelectorAll(".pedaco.area").forEach((f) => f.classList.toggle("vai", f.getAttribute("href") === (area ? `#/area/${area}` : "#/outras")));
+    entrou[c.lugar] = area ?? "outras";
+    document.querySelectorAll(".pedaco.area").forEach((f) => f.classList.toggle("vai", f.getAttribute("href") === `${c.raiz}${area ? `area/${area}` : "outras"}`));
   }
-  pintar({ ...t, site: `${site}${area ? `#${a.cap ?? "para-onde"}` : ""}` }, mostrar);
+  pintar({ ...t, site: area ? new URL(a.a ?? `#${a.cap ?? "para-onde"}`, site).href : site }, mostrar);
 }

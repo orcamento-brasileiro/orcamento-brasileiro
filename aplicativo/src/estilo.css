@@ -149,6 +149,7 @@ h1 + .chave { margin-top: 12px; }
 
 /* a coluna dos R$ 100: cada pedaço com a altura do que vale, o nome ao lado */
 .topo-da-cidade { padding: 16px var(--lado) 14px; }
+.alto + .topo-da-cidade { padding-top: 4px; }   /* o estado tem o botão de voltar em cima */
 .de-quem { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 18px; line-height: 1.2; }
 .de-quem b { font-weight: 600; min-width: 0; overflow-wrap: break-word; }
 .de-quem .bandeira { width: 45px; height: 30px; }
@@ -168,7 +169,7 @@ a.pedaco:active { background: var(--suave); }
 .menos { display: block; font-size: 15px; line-height: 1.1; font-weight: 400; color: var(--cinza); }
 .corpo .desenho { width: 32px; height: 32px; margin: 0 1px; }
 .pedaco.m .nome, .pedaco.g .nome { font-size: 22px; }
-.pedaco.m.comprido .nome, .pedaco.g.comprido .nome { font-size: 18px; }
+.pedaco.m.comprido .nome, .pedaco.g.comprido .nome { font-size: 17px; }   /* "Aposentadorias" inteira na linha */
 .pedaco.m > .corpo > b { font-size: 31px; }
 .pedaco.g > .corpo > b { font-size: 36px; }
 .area.m .desenho, .area.g .desenho { width: 40px; height: 40px; margin: 0 -3px; }
@@ -398,10 +399,13 @@ h1 + .ano { margin-top: 12px; }
 .lista { margin-top: 2px; }
 .lista > li { padding: 12px 0; border-bottom: 1px solid var(--risco); font-size: 18px; line-height: 1.25; }
 .lista > li:last-child { border-bottom: 0; }
-.lista p { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-weight: 500; }
-.lista p span { min-width: 0; overflow-wrap: break-word; }
+.lista p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; font-weight: 500; }
+.lista p span { flex: 1 1 min-content; min-width: 0; overflow-wrap: break-word; }   /* o valor só desce quando a palavra maior não cabe ao lado dele */
 .lista p b { flex: none; max-width: 62%; font-weight: 700; text-align: right; }
 .lista p small { display: block; font-weight: 400; }
+.lista .comprida > p { display: block; }
+.lista .comprida > p b { display: block; max-width: none; margin-top: 3px; text-align: left; }
+.lista .comprida > p b small { display: inline; margin-left: 8px; }
 .lista small { display: block; margin-top: 3px; overflow-wrap: break-word; }
 .lista .trilho { margin: 8px 0 5px; }
 .lista:not(.riscos) .trilho i, .repasse .trilho i { background: var(--cor); }
@@ -513,19 +517,19 @@ a.fora { align-self: flex-start; }
   .pedaco { gap: 12px; }
   .pedaco.g > .corpo > b { font-size: 31px; } .pedaco.m > .corpo > b { font-size: 28px; }
   .pedaco.m .nome, .pedaco.g .nome { font-size: 20px; }
-  .corpo .nome { font-size: 18px; } .pedaco.comprido .nome { font-size: 16.5px !important; }
+  .corpo .nome { font-size: 18px; } .pedaco.comprido .nome { font-size: 16.5px !important; } .pedaco:is(.m, .g).comprido .nome { font-size: 15.5px !important; } .pedaco.g.comprido > .corpo > b { font-size: 28px; }
   .tira { width: 20px; } .corpo { gap: 9px; } .pedaco .desenho, .area.m .desenho, .area.g .desenho { width: 28px; height: 28px; margin: 0; } .pedaco .seta { width: 14px; margin-left: -4px; }
   .num { font-size: 38px; } .num.m { font-size: 32px; } .num.p { font-size: 28px; }
   .blocos li { padding: 11px; } .blocos b { font-size: 23px; }
   .entrou-e-saiu b { font-size: 23px; }
-  .grupo .lista p { flex-wrap: wrap; gap: 0 12px; } .grupo .lista p b { max-width: 100%; text-align: left; }
+  .grupo .lista p b { max-width: 100%; text-align: left; }
   .grade { column-gap: 12px; } .grade b { font-size: 18px; } .grade .desenho { width: 32px; height: 32px; }
 }
 @container (max-width: 18.5em) {
   .pedaco .desenho, .area.m .desenho, .area.g .desenho { width: 30px; height: 30px; margin: 0; }
   .tira { width: 18px; }
   .area:not(.cor-outras) .nome small { display: none; }
-  .pedaco.g > .corpo > b, .pedaco.m > .corpo > b { font-size: 26px; }
+  .pedaco:is(.g, .m, .g.comprido) > .corpo > b { font-size: 26px; }
   .pedaco.m .nome, .pedaco.g .nome, .corpo .nome { font-size: 18px; }
   .cab .desenho { width: 32px; height: 32px; }
   .lugares .desenho { width: 36px; height: 36px; }
@@ -542,7 +546,7 @@ a.fora { align-self: flex-start; }
   .perguntas b { font-size: 16.5px; }
   .area .desenho, .pedaco .seta { display: none !important; }
   .corpo { gap: 6px; }
-  .pedaco.g > .corpo > b, .pedaco.m > .corpo > b, .corpo > b { font-size: 22px; }
+  .pedaco:is(.g, .m, .g.comprido) > .corpo > b, .corpo > b { font-size: 22px; }
   .pedaco.g .nome, .pedaco.m .nome, .corpo .nome { font-size: 16px; } .pedaco.comprido .nome { font-size: 15.5px !important; }
   .grade { grid-template-columns: minmax(0, 1fr); }
   .blocos { grid-template-columns: minmax(0, 1fr); } .blocos li { flex: none; }

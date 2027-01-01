@@ -32,7 +32,10 @@ export function medidas(l) {
   const com = l.filter((i) => i.p != null), e = escala(com.map((i) => [i.v, i.p]), "", { lista: true }), k = com.findIndex((i) => i.p === Math.max(...com.map((o) => o.p)));
   return e.tr ? l.map((i) => { const c = com.indexOf(i); return c < 0 ? i : { ...i, tr: 1, p: e.larguras[c], ...(i.r == null ? {} : { r: (i.r * e.larguras[k]) / (com[k].p || 1) }) }; }) : l;
 }
-export const linhaDaLista = (l, r) => `<li${l.o ? ' class="outros"' : ""}><p><span>${r(l.n)}</span>${l.v ? `<b>${r(l.v)}${l.vs ? `<small>${x(l.vs)}</small>` : ""}</b>` : ""}</p>${l.p == null ? "" : barra(l.p, null, "", !l.tr)}${l.s ? `<small>${r(l.s)}</small>` : ""}${(l.x ?? []).map((t) => `<small>${r(t)}</small>`).join("")}${l.g ? `<details><summary>${x(l.g[0])}</summary><p>${r(l.g[1])}</p></details>` : ""}</li>`;
+const COMPRIDO = 45;   // letras: daí em diante o valor vai para baixo do nome, para o nome usar a linha toda
+/** "Conservação/Recuperação" pode mudar de linha depois da barra. */
+const comFolga = (n) => (/</.test(n ?? "") ? n : n?.replace(/(\p{L}{5})\/(?=\p{L}{5})/gu, "$1/\u200b"));
+export const linhaDaLista = (l, r) => `<li${l.o || l.n?.length > COMPRIDO ? ` class="${l.o ? "outros" : "comprida"}"` : ""}><p><span>${r(comFolga(l.n))}</span>${l.v ? `<b>${r(l.v)}${l.vs ? `<small>${x(l.vs)}</small>` : ""}</b>` : ""}</p>${l.p == null ? "" : barra(l.p, null, "", !l.tr)}${l.s ? `<small>${r(l.s)}</small>` : ""}${(l.x ?? []).map((t) => `<small>${r(t)}</small>`).join("")}${l.g ? `<details><summary>${x(l.g[0])}</summary><p>${r(l.g[1])}</p></details>` : ""}</li>`;
 export const cartaoDoRepasse = (l) => `<li class="repasse"><p><span>${x(l.n)}</span><b>${x(l.v)}</b></p>${l.q ? `<small>${x(l.q)}</small>` : ""}${l.p == null ? "" : barra(l.p)}${l.s ? `<small class="situacao">${x(l.s)}</small>` : ""}
     ${l.l ? `<ul>${l.l.map(([n, v, s]) => `<li><span>${x(n)}${s ? `<small>${x(s)}</small>` : ""}</span><b>${x(v)}</b></li>`).join("")}${l.mais ? `<li><small>${x(l.mais)}</small></li>` : ""}</ul>` : ""}
     ${l.u ? `<a class="fora" href="${x(l.u)}">${x(l.ut)}${FORA}</a>` : ""}</li>`;
@@ -41,6 +44,7 @@ const PECAS = {
   p: (b, r) => `<p class="texto">${r(b.x)}</p>`,
   h: (b) => `<h3>${x(b.x)}</h3>`,
   rotulo: (b) => `<p class="rotulo">${x(b.x)}</p>`,
+  nota: (b, r) => `<p class="nota">${r(b.x)}</p>`,
   aviso: (b, r) => `<p class="aviso">${r(b.x)}</p>`,
   medida(b, r) {
     const e = b.l && escala(b.l.map((l) => l.slice(1, 3)), `${b.n ?? ""} ${b.s ?? ""}${b.deCem ? " de cada R$ 100" : ""}`, b);
@@ -55,7 +59,7 @@ const PECAS = {
   repasses: (b) => `<ul class="repasses">${b.l.slice(0, 3).map(cartaoDoRepasse).join("")}</ul>${b.l.length >= 3 ? `<a class="contorno" href="#/emendas/${b.quais}">${b.quais === "com" ? "Ver todos com nota ou contrato" : "Ver todos sem nota"}</a>` : ""}`,
   pontos: (b, r) => `<ul class="pontos">${b.l.map((t) => `<li>${r(t)}</li>`).join("")}</ul>`,
   numeros: (b, r) => `<dl class="numeros">${b.l.map((l) => `<div><dt>${r(l.n)}</dt><dd><b>${x(l.v)}</b>${l.s ? `<small>${r(l.s)}</small>` : ""}</dd></div>`).join("")}</dl>`,
-  riscos: (b, r) => `${b.s ? `<p class="rotulo">${x(b.s)}</p>` : ""}<ul class="lista riscos">${medidas(b.l).map((l) => `<li><p><span>${r(l.n)}</span><b>${x(l.v)}</b></p>${barra(l.p, l.r, "cheia-barra", !l.tr)}<small>${[l.s && x(l.s), l.par && `<span class="par">${x(l.par.replace(/^parecidas/, "Parecidas:"))}</span>`].filter(Boolean).join(" · ")}</small></li>`).join("")}</ul>${b.l.some((l) => l.r != null) ? `<p class="nota">O risco preto é a cidade do meio entre as parecidas.</p>` : ""}`,
+  riscos: (b, r) => `${b.s ? `<p class="rotulo">${x(b.s)}</p>` : ""}<ul class="lista riscos">${medidas(b.l).map((l) => `<li><p><span>${r(l.n)}</span><b>${x(l.v)}</b></p>${barra(l.p, l.r, "cheia-barra", !l.tr)}<small>${[l.s && x(l.s), l.par && `<span class="par">${x(l.par.replace(/^parecidas/, "Parecidas:"))}</span>`].filter(Boolean).join(" · ")}</small></li>`).join("")}</ul>${b.l.some((l) => l.r != null) ? `<p class="nota">${x(b.risco ?? "O risco preto é a cidade do meio entre as parecidas.")}</p>` : ""}`,
   anos: (b, r) => `${b.n ? `<h3>${x(b.n.replace(/^Anos (iniciais|finais), edição a edição/, (_, q) => `A nota ${q === "iniciais" ? "do 1º ao 5º" : "do 6º ao 9º"} ano, de ${b.l[0][0]} a ${b.l.at(-1)[0]}`))}</h3>` : ""}${b.s ? `<small>${r(b.s)}</small>` : ""}${colunas(b.l.map(([ano, v, marca]) => [marca ? `${ano} ${marca}` : ano, v, Math.max(0, numero(v)), marca ? 1 : 0]), b.n ?? "Ano a ano", "", b.abre ? b.l.filter(([ano]) => ano === b.abre).map(([ano, , marca]) => (marca ? `${ano} ${marca}` : `${ano}`))[0] : "")}`,
   /** O mês sem dado deixa só o lugar dele. */
   meses: (b, r, onde, k, antes) => `${antes?.t === "h" ? "" : `<h3>${x(b.n)}</h3>`}${colunas(b.l.map(([mes, ano, v, a]) => [`${mes} de ${ano}`, v, a, /\d/.test(v) ? 0 : 2]), b.n)}`,
@@ -65,8 +69,8 @@ const PECAS = {
   portal(b, r) {
     const cel = (c, k) => { const quem = b.quem.length > 1 ? `<small>${x(b.quem[k].n)}</small>` : ""; return `<div class="${c.t ?? ""}">${quem}${c.u ? `<a class="fora" href="${x(c.u)}">Abrir${FORA}</a>` : `<b>${x(c.v)}</b>${c.f ? `<small>${x(c.f)}</small>` : ""}`}</div>`; };
     const letra = (l) => (!l || l === "—" ? `<b class="letra sem">sem letra</b>` : `<b class="letra">${x(l)}</b>`), linhas = b.l.filter((l) => l.c.some((c) => c.u || c.f || c.v !== "—"));
-    return `<ul class="notas-do-portal">${b.letra && b.quem.length > 1 ? `<li>${letra(b.letra)}<span>A cidade<small>as duas juntas</small></span></li>` : ""}${b.quem.map((q) => `<li>${letra(q.l)}<span>${x(q.n)}${q.s ? `<small>${x(q.s)}</small>` : ""}</span></li>`).join("")}</ul>
-      <dl class="portal">${linhas.map((l) => `<dt>${x(l.n)}</dt><dd>${l.c.map(cel).join("")}</dd>`).join("")}</dl>${b.nota ? `<p class="nota">${r(b.nota)}</p>` : ""}`;
+    return `<ul class="notas-do-portal">${b.letra && b.quem.length > 1 ? `<li>${letra(b.letra)}<span>${x(b.juntos?.[0] ?? "A cidade")}<small>${x(b.juntos?.[1] ?? "as duas juntas")}</small></span></li>` : ""}${b.quem.map((q) => `<li>${letra(q.l)}<span>${x(q.n)}${q.s ? `<small>${x(q.s)}</small>` : ""}</span></li>`).join("")}</ul>
+      <dl class="portal">${linhas.map((l) => `<dt>${x(l.n)}</dt><dd>${l.c.map(cel).join("")}</dd>`).join("")}</dl>${b.nota ? `<p class="nota">${r(b.nota)}</p>` : ""}${b.mais ? `<h3>${x(b.mais.n)}</h3><ul class="lista">${b.mais.l.map((m) => `<li><p><span>${x(m.p)}</span><b>${/^[A-D][+−-]?$/.test(m.v) ? `Nota ${x(m.v)}` : x(m.v)}${m.l ? ` · nota ${x(m.l)}` : ""}</b></p><small>${[m.q && x(m.q), m.x && r(m.x)].filter(Boolean).join(": ")}</small>${m.u ? `<a class="fora" href="${x(m.u)}">Abrir${FORA}</a>` : ""}</li>`).join("")}</ul>` : ""}`;
   },
   passos: (b, r) => `<ol class="etapas">${b.l.map(([t, s]) => `<li><b>${x(t)}</b><p>${r(s)}</p></li>`).join("")}</ol>`,
   destaques: (b, r) => `<ul class="destaques">${b.l.map(([t, s]) => `<li><b>${x(t)}</b><p>${r(s)}</p></li>`).join("")}</ul>`,
@@ -80,12 +84,12 @@ const PECAS = {
 };
 
 // ---- As respostas que têm uma figura própria ----
-const JUNTO = { Parecidas: "Nas cidades parecidas", "Estado, aqui": "Nas escolas do estado aqui", Brasil: "No Brasil" };
+const JUNTO = { Parecidas: "Nas cidades parecidas", Estados: "Nos outros estados", "Estado, aqui": "Nas escolas do estado aqui", Brasil: "No Brasil" };
 /** "Nas cidades parecidas, 5,9. No Brasil, 6,0." */
 const aoLado = (l) => l.map(([nome, v]) => `${JUNTO[nome] ?? nome}, ${v}.`).join(" ");
 /** Seis décimos de diferença na nota ainda são "Parecido" na regra dos 10%, mas a frase da página já diz "acima": a etiqueta diz também. */
 export const seloDaNota = (selo, aqui, par) => (selo !== "Parecido" || !(par > 0) || Math.abs(aqui - par) < 0.15 ? selo : aqui > par ? "Um pouco acima" : "Um pouco abaixo");
-const NOME = { Parecidas: "Cidades parecidas", "Estado, aqui": "Escolas do estado aqui" }, ESCOLA = { "Anos iniciais (1º ao 5º)": "Do 1º ao 5º ano", "Anos finais (6º ao 9º)": "Do 6º ao 9º ano" };
+const NOME = { Parecidas: "Cidades parecidas", Estados: "Outros estados", "Estado, aqui": "Escolas do estado aqui" }, ESCOLA = { "Anos iniciais (1º ao 5º)": "Do 1º ao 5º ano", "Anos finais (6º ao 9º)": "Do 6º ao 9º ano" };
 const FIGURAS = {
   /** A letra já está na frase que abre a resposta ("Nota C nas contas de 2025"). */
   letra: (b, q) => (q.r[0] && numeroEFrase(primeiraFrase(q.r[0]))?.[0] === `Nota ${b.l}` ? " " : null),
@@ -93,7 +97,7 @@ const FIGURAS = {
     if (!b.l?.[0]?.[3]) return null;
     const nota = /\bIdeb\b/.test(b.s ?? "") || /^Nota da escola/.test(b.n ?? ""), selo = b.e && nota ? seloDaNota(b.e, numero(b.l[0][1]), numero(b.l[1]?.[1])) : b.e;
     const cab = (extra = "") => `<div class="cab-da-medida"><h3>${x(ESCOLA[b.n] ?? b.n)}</h3>${selo ? `<span class="selo">${x(selo)}</span>` : ""}</div>${b.s ? `<small>${extra}</small>` : ""}`, [aqui, ...resto] = b.l;
-    if (q.id === "pessoal" && resto.some(([n]) => n === "Limite")) return `<section class="medida">${tanque(Math.min(100, numero(aqui[1])), aqui[1], resto.map(([nome, t]) => ({ v: numero(t), t, nome: nome === "Limite" ? "é o máximo da lei" : "nas cidades parecidas", classe: nome === "Limite" ? "limite" : "" })))}<small>${rico(b.s)}</small></section>`;
+    if (q.id === "pessoal" && resto.some(([n]) => n === "Limite")) return `<section class="medida">${tanque(Math.min(100, numero(aqui[1])), aqui[1], resto.map(([nome, t]) => ({ v: numero(t), t, nome: nome === "Limite" ? "é o máximo da lei" : JUNTO[nome].replace(/^N/, "n"), classe: nome === "Limite" ? "limite" : "" })))}<small>${rico(b.s)}</small></section>`;
     if (nota && !/\d/.test(aqui[1])) return `<section class="medida nota-da-escola">${cab(rico(b.s))}<p class="texto">As escolas da prefeitura não têm nota nesta etapa. ${x(aoLado(resto))}</p>${b.nota ? `<p class="nota">${rico(b.nota)}</p>` : ""}</section>`;
     if (nota) return `<section class="medida nota-da-escola">${cab(rico(b.s))}<div class="com-lapis"><b class="num">${x(aqui[1])}</b>${lapis(numero(aqui[1]), `${b.n}: nota ${aqui[1]} de 10`)}</div><p class="texto">${x(aoLado(resto))}</p>${b.nota ? `<p class="nota">${rico(b.nota)}</p>` : ""}</section>`;
     if (q.id === "salarios" && resto.length && b.l.every(([, v]) => /R\$/.test(v))) return `<section class="medida">${cab(rico(b.s))}${pilhas(b.l.map(([nome, v, , daqui]) => [NOME[nome] ? NOME[nome] : /\S{12}/.test(nome) ? "Aqui" : nome, numero(v), x(v), daqui]), "nota")}</section>`;
@@ -102,12 +106,13 @@ const FIGURAS = {
   conta(b, q) {
     if (q.id === "imposto" && b.l.length > 1) { const [pagou, voltou, resto] = b.l.map((l) => ({ ...l, s: rico(l.s) })); return blocos([pagou, voltou, resto]); }
     const [entrou, saiu, dif] = b.l, reaisDaDif = /^(?:menos de )?R\$\s(\d+)/.exec(dif?.s ?? "")?.[1];
-    if (q.id !== "prefeitura" || !reaisDaDif || Number(reaisDaDif) > 60) return null;
+    if (!["prefeitura", "receitas"].includes(q.id) || !reaisDaDif || Number(reaisDaDif) > 60) return null;
     const lado = (l) => `<li><span>${x(l.n)}</span><b>${x(l.v)}</b><small>${rico(l.s)}</small></li>`, sobrou = dif.n === "Sobrou";
     return `${cemMoedas(Number(reaisDaDif), `${dif.n} ${semMarcas(primeiraFrase(dif.s))}`, sobrou, `<b>${x(dif.n)} ${x(dif.v)}</b>: ${rico(dif.s)}${/[.]$/.test(dif.s) ? "" : "."}`)}<ul class="entrou-e-saiu">${lado(entrou)}${lado(saiu)}</ul>`;
   },
   lista(b, q, k) {
-    if (q.id !== "emendas" || !/^Quem mais mandou/.test(q.b[k - 1]?.x ?? "") || b.l.length > CABEM || !b.l.every((l) => l.p != null)) return null;
+    const titulo = q.b[k - 1]?.t === "nota" ? q.b[k - 2] : q.b[k - 1];
+    if (q.id !== "emendas" || !/^Quem mais mandou/.test(titulo?.x ?? "") || b.l.length > CABEM || !b.l.every((l) => l.p != null)) return null;
     return `<ul class="coluna">${b.l.map((l, i) => { const [, n, unidade = ""] = /^(R\$\s[\d.,]+)\s?(.*)$/.exec(l.v) ?? [0, l.v]; return pedaco({ n: Math.max(1, l.p), tom: i, nome: l.n, sub: l.s, valor: x(n), junto: { mi: "milhões", mil: "mil", bi: "bilhões" }[unidade] ?? unidade, classe: l.p > 60 ? "g" : "" }); }).join("")}</ul>`;
   },
 };
@@ -118,11 +123,13 @@ const ABRE = {
     const l = q.b.find((b) => b.t === "conta")?.l ?? [], [pagou, voltou] = l.map((o) => numero(o.v));
     return l.length > 1 && pagou > 0 && voltou > 0 ? numeroGrande(reais(milhar(Math.round((100 * voltou) / pagou))), `voltaram, pelo menos, ${voltou > pagou ? "para" : "de"} cada ${reais(100)} de imposto`) : "";
   },
-  prefeitura(q) {
-    const dif = q.b.find((b) => b.t === "conta")?.l[2], m = /^((?:menos de )?R\$\s\d+) ((?:para|de) cada R\$\s100 que entraram)/.exec(dif?.s ?? "");
-    return m ? numeroGrande(m[1], `${{ Sobrou: ["sobrou", "sobraram"], Faltou: ["faltou", "faltaram"] }[dif.n]?.[/\s1$/.test(m[1]) ? 0 : 1] ?? ""} ${m[2]}`) : "";
-  },
+  prefeitura: sobrouOuFaltou, receitas: sobrouOuFaltou,
 };
+/** Na cidade, a pergunta é "prefeitura"; no estado e em Brasília, "receitas". */
+function sobrouOuFaltou(q) {
+  const dif = q.b.find((b) => b.t === "conta")?.l[2], m = /^((?:menos de )?R\$\s\d+) ((?:para|de) cada R\$\s100 que entraram)/.exec(dif?.s ?? "");
+  return m ? numeroGrande(m[1], `${{ Sobrou: ["sobrou", "sobraram"], Faltou: ["faltou", "faltaram"] }[dif.n]?.[/\s1$/.test(m[1]) ? 0 : 1] ?? ""} ${m[2]}`) : "";
+}
 export const abreCom = (q) => ABRE[q.id]?.(q) ?? "";
 /** Os pedaços da pergunta, com as figuras próprias no lugar das comuns. Cada um continua na posição dele: o endereço das listas conta com isso. */
 export function comFigura(q) {

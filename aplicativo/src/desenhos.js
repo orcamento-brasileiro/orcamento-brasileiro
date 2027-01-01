@@ -73,7 +73,7 @@ const PERGUNTAS = {
   compras: "caderno", pagamentos: "empresas", precos: "remedio", contratos: "folha", origem: "entra", "sem-licitacao": "caderno",
   "cuida-bem": "balanca", "gestao-regras": "balanca", divida: "nota", capag: "colunas", "ano-atual": "partes", "teto-fpm": "moedas", "gestao-contas": "moedas", gestao: "colunas",
   "nao-e-da-prefeitura": "predio", seguranca: "escudo", transito: "rua", beneficios: "bengala", "saiu-voltou": "moedas", ir: "nota", "federal-aqui": "predio", "estado-aqui": "predio", "obras-paradas": "cone",
-  trabalho: "pasta", emprego: "pasta", pobreza: "coracao", "divida-ativa": "empresas", bndes: "loja", "nota-da-cidade": "colunas", atencao: "atencao", ibdm: "colunas",
+  trabalho: "pasta", emprego: "pasta", contas: "balanca", "seguranca-g": "escudo", uniao: "predio", empresas: "empresas", cidades: "casa", evolucao: "colunas", dentro: "partes", teto: "balanca", pobreza: "coracao", "divida-ativa": "empresas", bndes: "loja", "nota-da-cidade": "colunas", atencao: "atencao", ibdm: "colunas",
 };
 export const desenhoDaPergunta = (id) => svg(PERGUNTAS[id] ?? "caderno");
 

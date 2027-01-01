@@ -12,7 +12,7 @@ enum Site {
     /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez.
     static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") }
 
-    /// Uma tela com os números da cidade: todas as do aplicativo, menos as de escolher e a de sem internet.
+    /// Uma tela com os números da cidade ou do estado: todas as do aplicativo, menos as de escolher e a de sem internet.
     static func eDaCidade(_ url: String) -> Bool {
         guard url.hasPrefix(telas), let nome = url.dropFirst(telas.count).split(whereSeparator: { "/?".contains($0) }).first else { return false }
         return !["inicio", "boas-vindas", "assuntos", "avisos", "sem-rede"].contains(nome)

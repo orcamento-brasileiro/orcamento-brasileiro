@@ -203,31 +203,35 @@ function ligarLeitura(tela, quadros, qual) {
  *  valor de cada R$ 100 vira o número grande do quadro. */
 const NA_PONTA = (nome) => String(nome).replace(/^(\p{L}{3})\p{L}* de (\d{4})/u, "$1/$2");   // "dezembro de 2025" → "dez/2025"
 export function colunas(l, titulo, fala = "", abre = "") {
-  const maior = Math.max(...l.map(([, , a]) => a), 0.0001), aEscrever = !fala && l.length * Math.max(...l.map(([, v]) => String(v).length)) <= 36;   // os valores cabem lado a lado
+  // Um valor abaixo de zero (o ano em que faltou) desce da linha do zero; sem nenhum, a linha é o chão.
+  const alturas = l.map(([, , a]) => a), fundo = Math.max(0, ...alturas.map((a) => -a)), tudo = Math.max(0.0001, Math.max(0, ...alturas) + fundo), zero = (100 * fundo) / tudo, alta = (a) => Math.max(1.5, (100 * Math.abs(a)) / tudo);
+  const aEscrever = !fala && !fundo && l.length * Math.max(...l.map(([, v]) => String(v).length)) <= 36;   // os valores cabem lado a lado
   return `<div class="colunas${aEscrever ? " escritas" : ""}" role="group" aria-label="${x(titulo)}"${abre ? ` data-abre="${x(abre)}"` : ""}${fala ? ` data-fala="${x(fala.junto)}"` : ""}><p class="${fala ? "grande" : "lida"}" aria-live="polite"></p>
-    <div class="fila">${l.map(([nome, valor, altura, riscada]) => `<button type="button" data-nome="${x(nome)}" data-valor="${x(valor)}" aria-label="${x(nome)}: ${x(valor)}${riscada === 1 ? ", conta com problema" : ""}">${aEscrever ? `<small>${x(valor)}</small>` : ""}<i${riscada ? ` class="${riscada === 2 ? "falta" : "riscada"}"` : ""} style="height:${riscada === 2 ? 0 : Math.max(1.5, (100 * altura) / maior)}%"></i></button>`).join("")}</div>
+    <div class="fila${fundo ? " com-zero" : ""}"${fundo ? ` style="--zero:${zero}%"` : ""}>${l.map(([nome, valor, altura, riscada]) => `<button type="button" data-nome="${x(nome)}" data-valor="${x(valor)}" aria-label="${x(nome)}: ${x(valor)}${riscada === 1 ? ", conta com problema" : ""}">${aEscrever ? `<small>${x(valor)}</small>` : ""}<i${riscada || altura < 0 ? ` class="${riscada === 2 ? "falta" : riscada ? "riscada" : "desce"}"` : ""} style="height:${riscada === 2 ? 0 : alta(altura)}%${fundo ? `;bottom:${altura < 0 ? zero - alta(altura) : zero}%` : ""}"></i></button>`).join("")}</div>
     <p class="pontas"><span>${x(NA_PONTA(l[0][0]))}</span>${l.length > 3 ? `<span class="passe">passe o dedo</span>` : ""}<span>${x(NA_PONTA(l.at(-1)[0]))}</span></p></div>`;
 }
 /** O valor de um ano da parte de cada R$ 100, com a frase dele: [número, frase]. O ano sem valor diz por quê. */
 export function noAno(valor, junto, ano) {
-  if (valor === "nada declarado") return ["Nada declarado", `${junto} em ${ano}`];
+  if (valor === "nada declarado" || valor === "nada") return [valor.charAt(0).toUpperCase() + valor.slice(1), `${junto} em ${ano}`];
   if (valor === "sem as contas") return ["Sem as contas", `as de ${ano} não foram entregues`];
   if (valor === "não separou") return ["Não separou", `nas contas de ${ano}, este gasto está junto com outros`];
   return [valor, `de cada ${reais(100)} ${/^menos|^R\$\s1$/.test(valor) ? "foi" : "foram"} ${junto} em ${ano}`];
 }
+/** "R$ 31,4 bi · R$ 10,6 bi por causa do limite · …": o valor do ano e, menores embaixo, as partes dele. O que cabe numa linha fica inteiro. */
+export const lido = (valor) => { const [todo, ...partes] = valor.length > 30 ? valor.split(" · ") : [valor]; return [todo, partes.join(" · ")]; };
 export function ligarColunas(tela) {
   tela.querySelectorAll(".colunas").forEach((c) => {
-    const bs = [...c.querySelectorAll("button")], lida = c.querySelector("p"), fala = c.dataset.fala;
+    const bs = [...c.querySelectorAll("button")], lida = c.querySelector("p"), fala = c.dataset.fala, emPartes = !fala && bs.some((b) => lido(b.dataset.valor)[1]);
     const mostrar = (b) => {
       if (b.getAttribute("aria-pressed") === "true") return;
       bs.forEach((o) => o.setAttribute("aria-pressed", o === b));
       const v = b.dataset.valor;
-      const [n, t] = fala ? noAno(v, fala, b.dataset.nome) : [];
-      lida.innerHTML = fala ? `<span class="num${n.length > 9 ? " m" : ""}">${x(n)}</span><span class="ao-lado">${x(t)}</span>` : `<span>${x(b.dataset.nome)}</span><b${v.length > 14 ? ' class="comprido"' : ""}>${x(v)}</b>`;
+      const [n, t] = fala ? noAno(v, fala, b.dataset.nome) : lido(v);
+      lida.innerHTML = fala ? `<span class="num${n.length > 9 ? " m" : ""}">${x(n)}</span><span class="ao-lado">${x(t)}</span>` : `<span>${x(b.dataset.nome)}</span><b${n.length > 14 ? ' class="comprido"' : ""}>${x(n)}</b>${emPartes ? `<small>${x(t)}</small>` : ""}`;
     };
     bs.forEach((b) => { b.onclick = () => mostrar(b); });
     // Passar o dedo por cima vale como tocar em cada uma.
     c.querySelector(".fila").addEventListener("pointermove", (e) => { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".fila button"); if (b && c.contains(b)) mostrar(b); });
-    mostrar(bs.find((b) => b.dataset.nome === c.dataset.abre) ?? bs.findLast((b) => !b.querySelector("i").className) ?? bs.at(-1));
+    mostrar(bs.find((b) => b.dataset.nome === c.dataset.abre) ?? bs.findLast((b) => !/falta|riscada/.test(b.querySelector("i").className)) ?? bs.at(-1));
   });
 }

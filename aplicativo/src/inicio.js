@@ -38,7 +38,7 @@ const CUSTOS = {
   saude: { custou: "a saúde pública custou", gastaram: "a saúde", cem: "usados para pagar a saúde", nota: REPASSE },
   educacao: { custou: "a educação pública custou", gastaram: "a educação", cem: "usados para pagar a educação", nota: REPASSE },
   salarios: { custou: "os salários dos servidores custaram", gastaram: "os salários dos servidores", cem: "usados para pagar os servidores", nota: "Sem os aposentados. Os salários de médicos e professores já estão dentro de Saúde e Educação." },
-  compras: { custou: "as compras, os serviços e as obras custaram", gastaram: "compras, serviços e obras", cem: "usados em compras, serviços e obras", nota: "Os remédios e a merenda já estão dentro de Saúde e Educação." },
+  compras: { custou: "as compras, os serviços e as obras custaram", gastaram: "compras, serviços e obras", cem: "usados em compras, serviços e obras", nota: "Sem o que vai para entidades, como as que cuidam de hospitais e creches. Os remédios e a merenda já estão dentro de Saúde e Educação." },
 };
 /** Como se sabe a parte do estado e a do governo federal. `mais` (scripts/juntos.mjs): quem mandou para a cidade mais do que a média. */
 const DOS_OUTROS = {
@@ -58,7 +58,7 @@ const FALTA = {
   compras: (ano) => `A conta de ${ano} dela não diz quanto foi para as compras.`,
   receita: (ano) => `A conta de ${ano} dela não diz quanto ela cobrou de imposto.`,
   imposto: (ano) => `O imposto que ela informou em ${ano} pode estar errado.`,
-  divida: (ano) => `O Tesouro não tem a dívida dela em ${ano}.`,
+  divida: (ano) => `Não temos um número seguro da dívida dela em ${ano}.`,
   outro: (ano) => `Ainda não temos a parte dela em ${ano}.`,   // um motivo que esta versão do aplicativo não conhece
 };
 /** Onde está, na cidade, o número da folha. Quem não tem o número abre o assunto inteiro (src/assuntos.js). */
@@ -80,10 +80,10 @@ export function folhaDoConjunto(cod, { ano, ultima, gente, t, p, v, por, g, mais
     return custo ? `<span class="sai${doFundo ? " fica" : ""}">${l.parte > 1 ? "saem" : "sai"} ${de} </span>${nome}${doFundo ? ', <span class="inteiro">com o fundo do DF</span>' : ""}` : nome;
   };
   const endereco = (l) => (!df && l.lugar === "cidade" && DO_NUMERO[cod]) || l.endereco, velha = ultima && ["conta", "naofecha"].includes(por);
-  const nota = custo ? `${custo.nota} ${df ? "A parte do governo federal é calculada pela população. O fundo do DF é dinheiro federal para a saúde, a educação e a polícia de Brasília." : DOS_OUTROS[mais?.join("") ?? "00"]}`
-    : divida ? "Já descontado o que têm guardado e a receber." : `Média de ${ano}, pela população. Conta o imposto que vem nos preços, o INSS e o que as empresas pagam.`;
+  const nota = custo ? `${custo.nota}${cod === "educacao" && c.uf === "SP" ? " A conta do estado inclui aposentados da educação." : ""} ${df ? "A parte do governo federal é calculada pela população. O fundo do DF é dinheiro federal para a saúde, a educação e a polícia de Brasília." : DOS_OUTROS[mais?.join("") ?? "00"]}`
+    : divida ? "Já descontado o que têm guardado e a receber." : `Média de ${ano}, pela população. Conta o imposto que vem nos preços, o INSS e o que as empresas pagam. O imposto de renda dos servidores conta para o governo que paga o salário deles.`;
   return `<p class="frase">${antes}</p>
-    <p class="total"><b>${t ?? "R$\u00a0100"}</b>${t ? "" : ' <span class="inteiro">de imposto</span>'}</p>
+    <p class="total"><b>${t ?? "R$\u00a0100"}</b>${t ? "" : ' <span class="inteiro">de imposto</span>'}${!t && falta ? " desses dois governos" : ""}</p>
     ${custo ? `<p class="frase de-todos">para os ${gente} moradores ${inteiro(x(deCidade(c.nome)))}, juntos</p>` : ""}
     <div class="somada${partes.length < 3 ? " duas" : ""}" aria-hidden="true">${partes.map(({ parte }, i) => (parte ? `<i class="amostra t${i}" style="flex:${parte} 1 0"></i>` : "")).join("")}</div>
     <h3>${titulo}</h3>
@@ -117,8 +117,8 @@ export const folhaDosLugares = (onde, c, d) => `<p class="frase">Escolha um luga
 
 /** O que vai dentro da folha. `d`: o arquivo de scripts/juntos.mjs. */
 export function folha(cod, d, c) {
-  const onde = aberturas(cod, c, UFS, d?.ano);
-  if (!d?.gente) return folhaDosLugares(onde, c, d);
+  const onde = aberturas(cod, c, UFS);
+  if (!d?.gente || !d[cod]) return folhaDosLugares(onde, c, d);
   return cod === "emendas" ? folhaDasEmendas(d.emendas, onde, c) : cod === "obras" ? folhaDasObras(d.obras, onde, c) : folhaDoConjunto(cod, { ano: d.ano, ultima: d.ultima, gente: d.gente, ...d[cod] }, onde, c);
 }
 
@@ -159,7 +159,7 @@ export async function abrirFolha(cod, c, voltando) {
   mudou = performance.now();
   if (pronto) return;
   const d = await Promise.race([pedido, new Promise((r) => setTimeout(r, 2500))]);   // o que aparecer fica: nada muda embaixo do dedo
-  if (j.isConnected) j.querySelector(".da-folha").outerHTML = dentro(d);
+  if (j.isConnected) { j.querySelector(".da-folha").outerHTML = dentro(d); mudou = performance.now(); }   // a folha cresce: o dedo que ia no X cairia num lugar
 }
 /** Arrastar o alto da folha para baixo fecha. */
 function puxar(j, descer) {

@@ -1,11 +1,13 @@
-// De quem são as telas: a cidade escolhida, o estado dela ou Brasília, que é os dois. As telas são as mesmas (dinheiro.js e perguntas.js); o que muda é o endereço,
-// o arquivo e as palavras. Os geradores (scripts/areas.mjs e scripts/estados.mjs) escrevem as frases com as mesmas palavras. Dá para testar sozinho (teste/lugar.test.js).
+// De quem são as telas: a cidade escolhida, o estado dela, Brasília, que é os dois, ou o governo federal. As telas são as mesmas (dinheiro.js e perguntas.js); o que muda é o endereço,
+// o arquivo e as palavras. Os geradores (scripts/areas.mjs, estados.mjs e federal.mjs) escrevem as frases com as mesmas palavras. Dá para testar sozinho (teste/lugar.test.js).
 import { aCidade, deCidade, emCidade, UFS } from "./texto.js";
 
-/** quem gasta; "de cada R$ 100 …"; quem entra na conta; o nome dos outros na comparação; "nos outros", "os outros", "dos outros", "quase o mesmo que …"; o exemplo da busca. */
+/** quem gasta; "de cada R$ 100 …"; quem entra na conta; o nome dos outros na comparação; "nos outros", "os outros", "dos outros", "quase o mesmo que …"; o ano sem gasto
+ *  (`nada`: no governo federal é zero mesmo; na prefeitura pode ser conta que ela não entregou direito); o exemplo da busca. */
 export const FALAS = {
   cidade: { quem: "a prefeitura", de: "da prefeitura", todos: "a prefeitura e a Câmara gastaram", compara: "Cidades parecidas", nos: "nas cidades parecidas", os: "as cidades parecidas", dos: "das cidades parecidas", curto: "nas parecidas", camara: "A Câmara de Vereadores custa", busca: "Vacina, asfalto…" },
   estado: { quem: "o estado", de: "do estado", todos: "o governo do estado, a Assembleia, a Justiça e o Ministério Público gastaram", compara: "Outros estados", nos: "nos outros estados", os: "os outros estados", dos: "dos estados", curto: "nos outros estados", busca: "Polícia, escola…" },
+  brasil: { quem: "ele", de: "do governo federal", todos: "o governo federal gastou", nada: "nada", semGasto: "o governo federal não gastou com", busca: "Juros, vacina, estrada…" },
   df: { quem: "o governo do DF", de: "do governo do DF", todos: "o governo do DF e a Câmara Legislativa gastaram", busca: "Polícia, escola…" },   // Brasília não é comparada com ninguém
 };
 const DO = new Set("AC AM AP CE DF ES MA PA PI PR RJ RN RS TO".split(" ")), DA = new Set(["BA", "PB"]);
@@ -17,8 +19,11 @@ export const codigoDoEstado = (ibge) => Number(String(ibge).slice(0, 2));
 export const daCidade = (c) => ({ ...c, lugar: "cidade", raiz: "#/", fala: c.uf === "DF" ? FALAS.df : FALAS.cidade, de: deCidade(c.nome), em: emCidade(c.nome), tudo: `Tudo sobre ${aCidade(c.nome)}`, assina: `${c.nome} (${c.uf})` });
 /** As telas do estado da cidade. Brasília não tem: as dela já são as dos dois. */
 export const doEstado = (c) => ({ nome: UFS[c.uf], uf: c.uf, ibge: codigoDoEstado(c.ibge), caminho: `/estados/${c.uf.toLowerCase()}`, lugar: "estado", raiz: "#/estado/", fala: FALAS.estado, de: `do estado ${deUf(c.uf)}`, em: `no estado ${deUf(c.uf)}`, tudo: "Tudo sobre o estado", assina: `Estado ${deUf(c.uf)}` });
+/** As telas do governo federal (scripts/federal.mjs): não dependem da cidade. */
+export const oBrasil = { nome: "Governo federal", ibge: "brasil", caminho: "", lugar: "brasil", raiz: "#/brasil/", fala: FALAS.brasil, de: "do governo federal", em: "no governo federal", tudo: "Tudo sobre o governo federal", assina: "Governo federal" };
 /** O lugar de um endereço daqui e o resto dele: "#/estado/area/saude" → [o estado, ["area", "saude"]]. */
 export function lugarDe(endereco, c) {
   const [, ...partes] = endereco.split(/[/?]/), estado = partes[0] === "estado";
+  if (partes[0] === "brasil") return [oBrasil, partes.slice(1)];
   return [c && (estado && c.uf !== "DF" ? doEstado(c) : daCidade(c)), estado ? partes.slice(1) : partes];
 }

@@ -1,5 +1,5 @@
-// "Todos os números": as mesmas perguntas da página da cidade (ou do estado) no site, um quadro por tela, feitas aqui dentro. Também a busca em todas elas, as listas
-// inteiras, as emendas e os contratos um por um. Os textos e os números vêm de scripts/dados.mjs e estados.mjs; o desenho de cada pedaço está em pecas.js.
+// "Todos os números": as mesmas perguntas da página da cidade (do estado, do governo federal) no site, um quadro por tela, feitas aqui dentro. Também a busca em todas elas, as listas
+// inteiras, as emendas e os contratos um por um. Os textos e os números vêm de scripts/dados.mjs, estados.mjs e federal.mjs; o desenho de cada pedaço está em pecas.js.
 import { arquivo } from "./dados.js";
 import { desenhoDaPergunta } from "./desenhos.js";
 import { frase } from "./figuras.js";
@@ -7,7 +7,8 @@ import { abreCom, cartaoDoRepasse, comFigura, desenhar, linhaDaLista, medidas } 
 import { abrirCartao, barraDoAlto, botaoVoltar, desviar, esperar, FORA, leitura, ligarColunas, milhar, pintar, semDados, SETA } from "./telas.js";
 import { buscador, curta, escapar as x, moeda, numeroEFrase, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
 
-const COR = { saude: "10", educacao: "12", ruas: "15", emendas: "emendas", servidores: "servidores", compras: "compras", "cuida-bem": "28", "nao-e-da-prefeitura": "06", trabalho: "11", "nota-da-cidade": "17", contas: "28", "seguranca-g": "06", uniao: "04", empresas: "11", cidades: "15" };
+const COR = { saude: "10", educacao: "12", ruas: "15", emendas: "emendas", servidores: "servidores", compras: "compras", "cuida-bem": "28", "nao-e-da-prefeitura": "06", trabalho: "11", "nota-da-cidade": "17", contas: "28", "seguranca-g": "06", uniao: "04", empresas: "11", cidades: "15",
+  carga: "13", divida: "28", juros: "28", bc: "04", lei: "11", regra: "16", previsoes: "19", aposentados: "09", "bolsa-familia": "08", politicos: "01", ministerios: "04", salarios: "servidores", obras: "26", defesa: "05", credito: "23" };
 /** O capítulo sem pergunta (a prefeitura não declarou quanto recebeu) só tem o aviso, e nem o nome vem. */
 /** O nome curto de cada assunto, no índice e no botão de voltar; o título inteiro fica na tela dele. */
 const CURTO = { imposto: "Imposto", prefeitura: "Entrou e saiu", "de-onde": "De onde vem", "para-onde": "Para onde vai", saude: "Saúde", educacao: "Educação", ruas: "Ruas, casas e água", emendas: "Emendas", servidores: "Servidores e eleitos", compras: "Compras e contratos", "cuida-bem": "Cuida bem do dinheiro?", "nao-e-da-prefeitura": "O que não é da prefeitura", trabalho: "Trabalho e empresas", "nota-da-cidade": "Nota da cidade" };
@@ -19,7 +20,9 @@ const nomeNaLista = (d, cap, id) => (!cap.n && id === cap.q[0] ? "Em resumo" : d
 const tudoDa = (c) => arquivo("tudo", c.ibge);
 const comPerguntas = (d) => d.capitulos.filter((k) => k.q.length);
 /** Diz se a tela de um texto ("#/p/emendas") existe neste lugar, com o endereço dela aqui. */
-const temTela = (d, c) => (rota) => { const [, tipo, id] = rota.split("/"); return (tipo === "p" ? !!d.perguntas[id] : tipo === "emendas" ? d.n[id || "emendas"] > 0 : tipo === "contratos" && d.n.contratos > 0) && rota.replace("#/", c.raiz); };
+const temTela = (d, c) => (rota) => { const [, tipo, id] = rota.split("/"); return (tipo === "p" ? !!d.perguntas[id] : tipo === "cap" ? d.capitulos.some((k) => k.id === id && k.q.length) : tipo === "emendas" ? d.n[id || "emendas"] > 0 : tipo === "contratos" && d.n.contratos > 0) && rota.replace("#/", c.raiz); };
+/** O endereço da pergunta no site, para mandar. As do governo federal são de muitas páginas, e cada uma traz o dela inteiro. */
+const noSite = (c, q) => (c.lugar === "brasil" ? q.no : `${q.no ?? ""}#${q.id}`);
 /** As listas que são outra tela, na pergunta e no assunto a que pertencem. */
 const LISTAS = { emendas: ["emendas", (n) => `Ver as ${milhar(n)} emendas`, "Ver a emenda"], contratos: ["contratos", (n) => `Ver os ${milhar(n)} contratos`, "Ver o contrato"] };
 const linkDaLista = (d, c, id, classe) => (LISTAS[id] && d.n[id] ? `<a class="${classe}" href="${c.raiz}${LISTAS[id][0]}">${d.n[id] === 1 ? LISTAS[id][2] : LISTAS[id][1](d.n[id])}${classe === "contorno" ? "" : SETA}</a>` : "");
@@ -68,7 +71,7 @@ const CONTAS = (ano) => `as contas de ${ano} que a prefeitura entregou ao Tesour
 const semMetodo = (d, c, id) => `${FONTE_DE[id] ? `<p>${x(FONTE_DE[id](d.ano))}</p>` : ""}${id === "avisos" ? "" : comoLemos(d, c)}`;
 /** Uma pergunta da página da cidade como um quadro (telas.js). Também aparece dentro de uma área (dinheiro.js). */
 export function quadroDaPergunta(d, c, id) {
-  const q = d.perguntas[id], quadro = { rota: `${c.raiz}p/${id}`, p: q.p, icone: desenhoDaPergunta(id), site: `${q.no ?? ""}#${id}`, html: corpo(d, c, q, d.ano), fonte: async () => metodo(d, c, quadro.q ?? q) || semMetodo(d, c, id), ligar: (secao) => ligarPergunta(secao, d, c, quadro, id) };
+  const q = d.perguntas[id], quadro = { rota: `${c.raiz}p/${id}`, p: q.p, icone: desenhoDaPergunta(id), site: noSite(c, q), html: corpo(d, c, q, d.ano), fonte: async () => metodo(d, c, quadro.q ?? q) || semMetodo(d, c, id), ligar: (secao) => ligarPergunta(secao, d, c, quadro, id) };
   return quadro;
 }
 function ligarPergunta(secao, d, c, quadro, id) {
@@ -135,16 +138,21 @@ const TAMBEM = {
   educacao: "creche colégio professor merenda vaga", "dentro-educacao": "transporte ônibus escolar", salarios: "salário prefeito vereador secretário quanto ganha", pessoal: "funcionário servidor folha", previdencia: "aposentado aposentadoria", transparencia: "portal", impostos: "IPTU ISS taxa", receitas: "FPM ICMS IPVA repasse",
   emendas: "deputado senador Pix", "emendas-apoio": "deputado senador quem pediu quem mandou", contratos: "licitação compra empresa fornecedor", pagamentos: "fornecedor empresa quem recebeu", precos: "remédio preço", divida: "empréstimo devendo", seguranca: "polícia roubo assassinato homicídio crime", teto: "juiz promotor supersalário penduricalho", capag: "empréstimo", evolucao: "inflação aumento", areas: "todas as áreas", "obras-paradas": "obra parada", ir: "imposto de renda leão", cidades: "município prefeitura", transito: "acidente moto carro", beneficios: "Bolsa Família BPC", emprego: "trabalho vaga carteira", pobreza: "pobre renda",
 };
+/** As do governo federal: na cidade, "Ibama" e "Bolsa Família" levariam à área da prefeitura. */
+const TAMBEM_NO_FEDERAL = {
+  aposentadorias: "INSS aposentado pensão previdência", divida: "juros Selic Tesouro Direto título empréstimo devendo", repasses: "FPM FPE Fundeb royalties município prefeitura", assistencia: "Bolsa Família BPC LOAS auxílio gás", "banco-central": "prejuízo dólar Selic", emprestimos: "BNDES financiamento casa própria Minha Casa Minha Vida", defesa: "Exército Marinha Aeronáutica militar", terra: "assentamento Incra", exterior: "embaixada diplomata Itamaraty", ambiente: "floresta Amazônia Ibama queimada", ciencia: "pesquisa bolsa universidade", agricultura: "safra fazenda Plano Safra",
+};
+const tambem = (c, id) => (c.lugar === "brasil" && TAMBEM_NO_FEDERAL[id]) || TAMBEM[id] || "";
 /** O nome das partes da área acha a área também, menos os que toda área tem. */
 const comAsPartes = (a, [nome, resposta, resto]) => [nome, [resposta, ...a.partes.map((p) => p.nome).filter((n) => !/^(Administração|Outros gastos)$/.test(n))].join(" "), resto];
 /** `pilha`: as faixas, que entram na busca; `depois`, a promessa delas, quando ainda não chegaram. */
 function telaTudo(d, c, pilha, depois) {
   const nome = c.tudo;
   return { nome, titulo: nome, fonte: () => fonteDa(c, []), html: `<main class="cheia assunto cor-geral">
-    ${barraDoAlto(c.lugar === "estado" ? botaoVoltar(`${c.raiz}dinheiro`, c.nome) : botaoVoltar("#/inicio", "Início"))}
+    ${barraDoAlto(c.lugar === "cidade" ? botaoVoltar("#/inicio", "Início") : botaoVoltar(`${c.raiz}dinheiro`, c.nome))}
     <div class="cabeca">
       <h1 tabindex="-1">${x(nome)}</h1>
-      <p class="no-ano">${c.lugar === "estado" ? `${x(c.nome)}, ` : ""}${milhar(d.pop)} moradores</p>
+      ${c.lugar === "brasil" ? "" : `<p class="no-ano">${c.lugar === "estado" ? `${x(c.nome)}, ` : ""}${milhar(d.pop)} moradores</p>`}
       ${d.capitulos.filter((k) => !k.q.length).map((k) => avisosDe(d, c, k)).join("")}
       <input class="busca" type="search" autocomplete="off" spellcheck="false" placeholder="${c.fala.busca}" aria-label="Procurar um assunto" enterkeyhint="search">
       <p class="nota" role="status"></p>
@@ -160,9 +168,9 @@ function telaTudo(d, c, pilha, depois) {
     // As faixas da pilha, pelo nome; depois as perguntas: onde a palavra está no nome, na resposta e, por fim, nos números e nas listas.
     let textos;
     const juntar = (pilha) => {
-      const areas = Object.entries(pilha?.abertas ?? {}).flatMap(([id, a]) => [{ onde: `${c.raiz}area/${id}`, nome: a.nome, sub: `${a.texto ?? `R$\u00a0${a.n}`} de cada R$\u00a0100 ${c.fala.de}`, t: comAsPartes(a, [`${a.nome} ${TAMBEM[id] ?? ""}`, ...naResposta(d.perguntas[id])]) },
+      const areas = Object.entries(pilha?.abertas ?? {}).flatMap(([id, a]) => [{ onde: `${c.raiz}area/${id}`, nome: a.nome, sub: `${a.texto ?? `R$\u00a0${a.n}`} de cada R$\u00a0100 ${c.fala.de}`, t: comAsPartes(a, [`${a.nome} ${tambem(c, id)}`, ...naResposta(d.perguntas[id])]) },
       ...a.perguntas.filter((q) => q.sinais).map((q) => { const nomes = q.sinais.map((s) => s.nome).join(", "); return { onde: `${c.raiz}area/${id}/${q.id}`, nome: `${a.nome}: ${q.prox}`, sub: nomes, t: [nomes, "", ""] }; })]);
-      textos = [...areas, ...d.capitulos.flatMap((cap) => cap.q.filter((id) => !pilha?.abertas[id]).map((id) => { const q = d.perguntas[id]; return { onde: `${c.raiz}p/${id}`, nome: q.p, sub: curta(q), t: [`${nomeDo(d, cap)} ${q.p} ${TAMBEM[id] ?? ""}`, ...naResposta(q)] }; }))].map((o) => ({ ...o, t: o.t.map((_, k) => paraBusca(o.t.slice(0, k + 1).join(" "))) }));
+      textos = [...areas, ...d.capitulos.flatMap((cap) => cap.q.filter((id) => !pilha?.abertas[id]).map((id) => { const q = d.perguntas[id]; return { onde: `${c.raiz}p/${id}`, nome: q.p, sub: curta(q), t: [`${nomeDo(d, cap)} ${q.p} ${tambem(c, id)}`, ...naResposta(q)] }; }))].map((o) => ({ ...o, t: o.t.map((_, k) => paraBusca(o.t.slice(0, k + 1).join(" "))) }));
     };
     campo.oninput = () => {
       const tem = buscador(campo.value);
@@ -223,7 +231,7 @@ async function telaListaDaPergunta(d, c, id, k, ano) {
   const q = ano ? (await arquivo("anos", c.ibge))?.[ano]?.[id] : d.perguntas[id], b = q?.b[k];
   if (b?.t !== "lista") return null;
   const antes = q.b.slice(0, k).reverse().find((o) => o.t === "h"), tem = temTela(d, c), p = d.perguntas[id].p, nome = antes?.x ?? p;
-  return telaLista({ nome, titulo: `${nome} ${c.assina}`, volta: `${c.raiz}p/${id}`, nomeDaVolta: p, cor: COR[capituloDa(d, id).id] ?? "geral", dica: "Escreva um nome", site: `${d.perguntas[id].no ?? ""}#${id}`,
+  return telaLista({ nome, titulo: `${nome} ${c.assina}`, volta: `${c.raiz}p/${id}`, nomeDaVolta: p, cor: COR[capituloDa(d, id).id] ?? "geral", dica: "Escreva um nome", site: noSite(c, d.perguntas[id]),
     itens: medidas(b.l).map((l) => [semMarcas([l.n, l.s, ...(l.x ?? []), l.g?.[1]].filter(Boolean).join(" ")), () => linhaDaLista(l, (t) => rico(t, tem))]) });
 }
 /** Para que é a emenda. A que tem vários fins vem com quanto foi para cada um. */
@@ -239,7 +247,7 @@ const periodo = (anos) => { const k = Object.keys(anos); return k.length > 1 ? `
 const EMENDAS = {
   "": { nome: "Emenda por emenda", dica: "Deputado, área, empresa",
     filtro: (e) => { const anos = [...new Set(e.l.flatMap((l) => Object.keys(l[3])))].sort().reverse(); return { nome: "Ano", opcoes: [["todos", "Todos"], ...anos.map((a) => [a, a])] }; },
-    topo: (e) => (ano) => { const l = noAno(e, ano), quem = new Set(l.map(([k]) => k[1])).size, anos = e.l.flatMap((k) => Object.keys(k[3])).sort(); return `<p class="texto"><b>${moeda(soma(l.map(([, v]) => v)))}</b> ${ano === "todos" ? `de ${anos[0]} a ${anos.at(-1)}` : `em ${ano}`}.</p>${quem > 3 ? `<h3>Quem mais mandou</h3><ul class="lista">${maiores(l.map(([k, v]) => [quemMandou(k[1]), v]), 5)}</ul><h3>Uma por uma</h3>` : ""}`; },
+    topo: (e) => (ano) => { const l = noAno(e, ano), quem = new Set(l.map(([k]) => k[1])).size, anos = e.l.flatMap((k) => Object.keys(k[3])).sort(); return `<p class="texto"><b>${moeda(soma(l.map(([, v]) => v)))}</b> ${ano === "todos" ? `de ${anos[0]} a ${anos.at(-1)}` : `em ${ano}`}.${e.sede ? " A lista inclui o que foi para órgãos do estado e do governo federal que ficam aqui. O total da cidade não conta esse dinheiro." : ""}</p>${quem > 3 ? `<h3>Quem mais mandou</h3><ul class="lista">${maiores(l.map(([k, v]) => [quemMandou(k[1]), v]), 5)}</ul><h3>Uma por uma</h3>` : ""}`; },
     de: (e) => (ano) => noAno(e, ano).map(([[n, autor, tipo, anos, quem, area, texto], v]) => [[autor, tipo, Object.keys(anos).join(" "), quem, area, visivel(texto), n].join(" "), () => `<li class="emenda"><p><span>${x(quemMandou(autor))}</span><b>${moeda(v)}</b></p><small>${x([tipo, periodo(anos), area].filter(Boolean).join(" · "))}</small><small>Para: ${x(quem)}</small>${paraQue(texto)}${/^\d+$/.test(n) ? `<small>Número ${n}</small>` : ""}</li>`]) },
   empresas: { nome: "Quem recebeu das emendas", volta: "emendas-pagou", dica: "Nome da empresa ou CNPJ", de: (e) => e.empresas.map((l) => [`${l.n} ${l.s} ${l.s.replace(/\D/g, "")}`, () => linhaDaLista(l, x)]) },
   com: { nome: "Emendas Pix com nota ou contrato", volta: "emendas-notas", dica: "Deputado, obra ou empresa", classe: "repasses", de: (e) => e.com.map(doRepasse) },

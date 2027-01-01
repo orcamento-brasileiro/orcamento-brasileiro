@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { codigoDoEstado, daCidade, deUf, doEstado, FALAS, lugarDe } from "../src/lugar.js";
+import { codigoDoEstado, daCidade, deUf, doEstado, FALAS, lugarDe, oBrasil } from "../src/lugar.js";
 import { UFS } from "../src/texto.js";
 
 const cuiaba = { nome: "Cuiabá", uf: "MT", ibge: 5103403, caminho: "/cidades/mt/cuiaba" }, brasilia = { nome: "Brasília", uf: "DF", ibge: 5300108, caminho: "/cidades/df/brasilia" };
@@ -25,4 +25,9 @@ test("o estado e a cidade de mesmo nome não se confundem", () => {
 test("todo estado tem a palavra certa antes do nome", () => {
   assert.equal(Object.keys(UFS).length, 27);
   assert.deepEqual(["BA", "PB", "CE", "RJ", "MG", "MT", "MS", "SC"].map(deUf), ["da Bahia", "da Paraíba", "do Ceará", "do Rio de Janeiro", "de Minas Gerais", "de Mato Grosso", "de Mato Grosso do Sul", "de Santa Catarina"]);
+});
+
+test("o governo federal é um lugar também, com ou sem cidade escolhida", () => {
+  for (const c of [null, cuiaba, brasilia]) assert.deepEqual(lugarDe("#/brasil/area/saude/mudou", c), [oBrasil, ["area", "saude", "mudou"]]);
+  assert.deepEqual([oBrasil.raiz, oBrasil.ibge, oBrasil.fala], ["#/brasil/", "brasil", FALAS.brasil]);
 });

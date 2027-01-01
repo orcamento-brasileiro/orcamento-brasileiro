@@ -65,9 +65,16 @@ test("quem mandou para a cidade mais do que a média entra com o que mandou, e a
 test("todo motivo de scripts/somar.mjs e juntos.mjs tem a sua frase", () => {
   for (const por of ["conta", "naofecha", "duvida", "repasse", "gasto", "salarios", "compras", "receita", "imposto", "divida", "um-motivo-novo"]) {
     const t = texto(folha("impostos", { ...d, impostos: { p: [null, 28, 72], por, g: R("10 milhões") } }, mg));
-    assert.match(t, /Falta a prefeitura de Uberlândia [AEO]\S* .*\. Ver a cidade/, por);
+    assert.match(t, /Falta a prefeitura de Uberlândia [AENO]\S* .*\. Ver a cidade/, por);
     assert.doesNotMatch(t, nada, por);
+    assert.equal(/Ainda não temos a parte dela/.test(t), por === "um-motivo-novo", por);   // a frase de reserva não esconde a que falta
   }
+  assert.match(texto(folha("impostos", { ...d, impostos: { p: [null, 28, 72], por: "receita" } }, mg)), /De cada R\$ 100 de imposto desses dois governos/);
+});
+
+test("o assunto que o arquivo não tem mostra só os lugares", () => {
+  const { saude: _, ...sem } = d;
+  assert.match(texto(folha("saude", sem, mg)), /^Escolha um lugar/);
 });
 
 test("um real sai, dois saem; menos do que isso não vira zero", () => {
@@ -126,6 +133,7 @@ test("o Início: os assuntos escolhidos, e sem cidade direto no governo federal"
   assert.deepEqual([...html.matchAll(/href="(#\/inicio\/\w+)"/g)].map(([, h]) => h), ["#/inicio/saude", "#/inicio/obras"]);
   const sem = telaDoInicio({ marca: "", cidade: null, gosta: { assuntos: [] } });
   assert.doesNotMatch(sem, /#\/inicio\//);
-  assert.match(sem, /href="https:[^"]+\/explorer\?ano=\d{4}&amp;f=funcao:10/);
+  assert.match(sem, /href="#\/brasil\/area\/saude"/);
+  assert.doesNotMatch(sem, /href="https:/);   // o Início não manda ninguém para o site
   assert.match(sem, /Escolher a minha cidade/);
 });

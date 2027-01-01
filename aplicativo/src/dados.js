@@ -27,8 +27,8 @@ const pedir = async (modo, fazer) => { try { const b = await banco(), p = fazer(
 /** Espera no máximo `ms`; depois disso, segue sem a resposta. */
 const ate = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms, null))]);
 const HORA = 36e5, naMao = new Map(), vindo = new Map();
-/** Onde o arquivo fica guardado: o estado tem o lugar dele, ao lado do da cidade. */
-const gaveta = (tipo, qual) => (qual < 100 ? `estado/${tipo}` : tipo);
+/** Onde o arquivo fica guardado: o estado e o governo federal têm o lugar deles, ao lado do da cidade. */
+const gaveta = (tipo, qual) => (qual === "brasil" ? `brasil/${tipo}` : qual < 100 ? `estado/${tipo}` : tipo);
 async function baixar(tipo, qual) {
   const parar = new AbortController(), relogio = setTimeout(() => parar.abort(), 12000);
   try {
@@ -36,7 +36,7 @@ async function baixar(tipo, qual) {
     if (!r.ok) throw new Error(r.status);
     const dado = APERTADO ? await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : await r.json();
     // Quem trocou de cidade no meio do caminho não fica com o arquivo da cidade de antes.
-    if (tipo === "geral" || [cidade()?.ibge, codigoDoEstado(cidade()?.ibge)].includes(qual)) {
+    if (tipo === "geral" || qual === "brasil" || [cidade()?.ibge, codigoDoEstado(cidade()?.ibge)].includes(qual)) {
       if (!APERTADO) pedir("readwrite", (a) => a.put({ qual, quando: Date.now(), dado }, gaveta(tipo, qual)));
       naMao.set(gaveta(tipo, qual), { qual, dado });
     }
@@ -44,7 +44,7 @@ async function baixar(tipo, qual) {
   } catch { return null; } finally { clearTimeout(relogio); }
 }
 /** Um arquivo de scripts/dados.mjs, de estados.mjs ou de juntos.mjs: "" (a pilha e as áreas), "tudo", "anos", "emendas", "contratos" ou "juntos", de um lugar (o
- *  código do IBGE dele); ou null, se não deu. */
+ *  código do IBGE dele, ou "brasil"); ou null, se não deu. */
 export async function arquivo(tipo, qual) {
   const guarda = gaveta(tipo, qual), chave = `${tipo}/${qual}`;
   if (naMao.get(guarda)?.qual === qual) return naMao.get(guarda).dado;

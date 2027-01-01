@@ -143,7 +143,7 @@ export async function mandar(tela, c, botao) {
   botao.disabled = true;
   try {
     const endereco = document.documentElement.dataset.site, { quadro, texto } = await retrato(tela, c);   // o endereço é o do quadro que estava na tela no toque
-    await mandarFigura(quadro, `${texto}\n${c.lugar === "estado" ? c.assina : c.nome}: ${endereco}`);
+    await mandarFigura(quadro, `${texto}\n${c.lugar === "cidade" ? c.nome : c.assina}: ${endereco}`);
   } catch {
     abrirCartao("Não deu para fazer a imagem", "<p>Tente de novo. Se continuar, veja se o celular tem espaço livre.</p>", botao);
   } finally { botao.disabled = false; }

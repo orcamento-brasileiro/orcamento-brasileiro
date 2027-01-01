@@ -1,7 +1,7 @@
 // As telas que são do próprio aplicativo, porque têm de funcionar sem rede: as boas-vindas, a cidade, os assuntos, os avisos, o Início e
 // "sem internet". Nada aqui pede conta: o que a pessoa escolhe fica guardado só no aparelho.
-// A cidade e o estado inteiros também são daqui (dinheiro.js e perguntas.js). O governo federal é o site, aberto pelo aparelho dentro do aplicativo
-// (MainActivity.java e Tela.swift).
+// A cidade, o estado e o governo federal inteiros também são daqui (dinheiro.js e perguntas.js). Os políticos, o mapa e as buscas são o site, aberto pelo
+// aparelho dentro do aplicativo (MainActivity.java e Tela.swift).
 import "@fontsource-variable/gabarito";
 import "./estilo.css";
 import CIDADES from "./cidades.json";
@@ -33,6 +33,18 @@ function mostrar(html, titulo) {
   scrollTo(0, 0);
   tela.querySelector("h1")?.focus({ preventScroll: true });
 }
+
+/** A letra maior, escolhida no telefone Android, aumenta o texto sem mudar as medidas da tela: --z diz quanto, e o estilo dá a tela por estreita mais cedo. */
+function medirLetra() {
+  const r = document.createElement("span");
+  r.style.cssText = "position: absolute; visibility: hidden; font: 100px/1 sans-serif";
+  r.textContent = "M";
+  document.body.append(r);
+  document.documentElement.style.setProperty("--z", r.offsetHeight / 100 || 1);
+  r.remove();
+}
+medirLetra();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) medirLetra(); });
 
 /** Na primeira vez, as telas vêm uma depois da outra e a barra de baixo fica escondida (MainActivity.java olha o "?comeco"). */
 const comeco = () => location.hash.endsWith("?comeco");
@@ -180,7 +192,7 @@ async function navegar() {
   const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
   // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
   const quebrou = (e) => { semDados(lugar, mostrarSe, "Não deu para abrir esta página"); throw e; };
-  if (modulo && c) return modulo.abrir([nome, ...resto], lugar, mostrarSe, `${SITE}${lugar.caminho}/`).catch(quebrou);
+  if (modulo && lugar) return modulo.abrir([nome, ...resto], lugar, mostrarSe, `${SITE}${lugar.caminho}/`, c).catch(quebrou);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.
   if (c) {
     const achada = CIDADES.find((k) => String(k[2]) === String(c.ibge));

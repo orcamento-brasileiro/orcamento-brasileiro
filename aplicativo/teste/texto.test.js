@@ -58,6 +58,12 @@ test("a primeira frase não para em abreviatura nem em número", () => {
   assert.equal(primeiraFrase("<b>De cada R$ 100, R$ 51.</b> Mais."), "<b>De cada R$ 100, R$ 51.</b>");
   assert.equal(curta({ r: ["<b>122 unidades</b> da prefeitura. Outra."], b: [] }), "122 unidades da prefeitura");
   assert.equal(curta({ r: [], b: [{ t: "p", x: "122 escolas. Mais." }] }), "122 escolas");
+  assert.equal(curta({ r: ["Não. Era <b>R$ 34</b> em 2007. Hoje são 44."], b: [] }), "Não. Era R$ 34 em 2007");
+  // Poucas palavras, sem número, não respondem numa lista: vai a frase seguinte também, se couber.
+  assert.equal(curta({ r: ["Sim, com atraso. Ela sobe depois."], b: [] }), "Sim, com atraso. Ela sobe depois");
+  assert.equal(curta({ r: ["Por dois motivos. " + "Um motivo muito comprido ".repeat(8).trim() + "."], b: [] }), "Por dois motivos");
+  assert.equal(curta({ r: ["Foram 34. Hoje são 44."], b: [] }), "Foram 34");
+  assert.equal(curta({ r: [], b: [{ t: "destaques", l: [["O Banco Central", "Decide."], ["Quem empresta", "Cobra."]] }] }), "O Banco Central. Quem empresta");
 });
 
 test("a busca lê o que a pessoa lê, e não os nomes dos campos", () => {
@@ -90,4 +96,9 @@ test("as frases do estado e de Brasília, escritas com as palavras de lugar.js, 
 
 test("no estado, o que leva a outra pergunta leva à pergunta do estado", () => {
   assert.equal(rico("<r #/p/areas>veja</r>", (onde) => onde.replace("#/", "#/estado/")), '<a href="#/estado/p/areas">veja</a>');
+});
+
+test("os trilhões ficam junto do número grande", () => {
+  const e = "\u00a0";
+  assert.deepEqual(numeroEFrase(`<b>R$${e}7,2${e}trilhões</b> no fim de 2025, já descontado o que ele tem.`), [`R$${e}7,2${e}trilhões`, "no fim de 2025, já descontado o que ele tem"]);
 });

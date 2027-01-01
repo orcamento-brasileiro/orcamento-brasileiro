@@ -30,8 +30,11 @@ export const semMarcas = (t) => t.replace(/<\/?[bagr](?: [^<>]*)?>/g, "");
 export function curta(q) {
   if (q.c) return q.c;
   const b = q.b.find((x) => ["p", "portal"].includes(x.t) || (x.t === "medida" && x.l) || x.t === "destaques");
-  const de = q.r[0] ?? (b?.t === "medida" ? `${b.n ? `${b.n}: ` : ""}${b.l[0][1]}` : b?.t === "destaques" ? b.l.map(([t]) => t).join(". ") : b?.x) ?? "";
-  return semMarcas(primeiraFrase(de)).replace(/[:.]$/, "");
+  if (!q.r[0] && b?.t === "destaques") { const titulos = semMarcas(b.l.map(([t]) => t).join(". ")); if (titulos.length <= 120) return titulos; }
+  const de = q.r[0] ?? (b?.t === "medida" ? `${b.n ? `${b.n}: ` : ""}${b.l[0][1]}` : b?.t === "destaques" ? b.l[0][0] : b?.x) ?? "", frase = primeiraFrase(de), dita = semMarcas(frase);
+  // "Sim", "Pouco" e "Por dois motivos", sozinhos, não dizem nada numa lista: vai a frase seguinte também, se couber.
+  const mais = dita.length <= 24 && !/\d/.test(dita) ? semMarcas(primeiraFrase(de.slice(frase.length).trim())) : "", junta = mais && (dita.length + mais.length <= 150 || /^(?:Sim|Não)\.$/.test(dita));
+  return (junta ? `${dita} ${mais}` : dita).replace(/[:.]$/, "");
 }
 
 /** O que não conta numa busca: "coleta de lixo" acha o que tem "coleta" e "lixo". */
@@ -76,7 +79,7 @@ export const visivel = (v) => (typeof v === "string" ? semMarcas(v) : Array.isAr
 // ---- O número grande e a frase ----
 // "De cada 100 bebês, 92 estão com as vacinas em dia." vira 92 em letra grande, com "de cada 100 bebês estão com as vacinas em dia" ao lado. Vale para as
 // frases de scripts/areas.mjs e para as da página da cidade. A frase que não cabe em nenhum molde aparece inteira.
-const N = String.raw`((?:R\$\s)?\d+(?:\.\d{3})*(?:,\d+)?%?(?:\s(?:milh(?:ão|ões)|bilh(?:ão|ões)|mil|mi|bi)(?![a-zà-ú]))?)`;
+const N = String.raw`((?:R\$\s)?\d+(?:\.\d{3})*(?:,\d+)?%?(?:\s(?:milh(?:ão|ões)|bilh(?:ão|ões)|trilh(?:ão|ões)|mil|mi|bi|tri)(?![a-zà-ú]))?)`;
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1), no = (quando) => (dentro, resto) => {
   const t = [dentro, resto].filter(Boolean).join("").replace(/[.:]$/, "");
   if (t.startsWith(",")) return `${quando}${t}`;                                           // "em 2024, ou R$ 2.043 por morador"
@@ -104,7 +107,7 @@ const MOLDES = [
   [`^(De cada [^,<]*), ${N} (.*)$`, (de, n, t) => [n, `${minuscula(de)} ${t}`]],
   [`^<b>${N}(?: ([^<]*))?</b>(.*)$`, (n, dentro, t) => [n, `${dentro ?? ""}${t}`]],
   [`^Em (\\d{4}), <b>${N}(?: ([^<]*))?</b>(.*)$`, (ano, n, dentro, t) => [n, no(`em ${ano}`)(dentro, t)]],
-  [`^Em (\\d{4}), ([^<,]{3,70}) <b>${N}</b>(.*)$`, (ano, quem, n, t) => (/ só$/.test(quem) ? [`só ${n}`, `foi o que ${quem.slice(0, -3)} em ${ano}${t}`] : [n, `foi o que ${quem} em ${ano}${t}`])],
+  [`^Em (\\d{4}), (?!foi |foram )([^<,:]{3,70})(?<! de| com) <b>${N}</b>(.*)$`, (ano, quem, n, t) => (/ só$/.test(quem) ? [`só ${n}`, `foi o que ${quem.slice(0, -3)} em ${ano}${t}`] : [n, `foi o que ${quem} em ${ano}${t}`])],
   [`^No Censo de (\\d{4}), <b>${N}(?: ([^<]*))?</b>(.*)$`, (ano, n, dentro, t) => [n, no(`no Censo de ${ano}`)(dentro, t)]],
   [`^Cada vereador recebe <b>${N} ([^<]*)</b>(.*)$`, (n, dentro, t) => [n, `${dentro} para cada vereador${t}`]],
   [`^No fim de (\\d{4}), (?:(o governo) )?devia <b>${N}</b>(.*)$`, (ano, quem, n, t) => [n, `é o que ${quem ?? "a prefeitura"} devia no fim de ${ano}${t}`]],

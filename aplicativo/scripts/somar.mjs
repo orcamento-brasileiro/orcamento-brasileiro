@@ -36,14 +36,19 @@ const DA_CIDADE = ["1.1.1.4.51.1.0", "1.1.1.2.50.0.0", "1.1.1.2.53.0.0"], DA_REN
 const BASE_DA_LEI = [...DA_CIDADE, DA_RENDA, "1.7.1.1.51.0.0", "1.7.1.1.52.0.0", "1.7.2.1.50.0.0", "1.7.2.1.51.0.0", "1.7.2.1.52.0.0"];
 /** Na saúde, a conta que dá menos da metade do que a lei manda não serve: quase sempre a prefeitura recebeu dinheiro do SUS e não gastou tudo no ano, e ele estaria sendo
  *  tirado do dela. Dizer que ela pôs pouco seria uma acusação, e a maioria dessas cidades declarou ter cumprido a lei. */
-const naoSepara = (cod, proprio, receita) => proprio <= 0 || (String(cod) === "10" && proprio < 0.15 / 2 * BASE_DA_LEI.reduce((s, l) => s + (receita[l] ?? 0), 0));
+const daLei = (receita) => BASE_DA_LEI.reduce((s, l) => s + (receita[l] ?? 0), 0);
+/** `declarou`: a parte daqueles impostos que ela disse ao Tesouro ter posto na saúde (0,22). Se a conta dá menos de 60% disso, o motivo é o mesmo: chegou dinheiro do SUS que não foi gasto no ano. */
+const naoSepara = (cod, proprio, receita, declarou) => proprio <= 0 || (String(cod) === "10" && proprio < Math.max(0.15 / 2, 0.6 * (declarou ?? 0)) * daLei(receita));
+/** Quem diz ter recebido muito mais do que gastou errou algum dos dois números. */
+const CABE = 1.5;
 /** O dinheiro próprio da prefeitura no ano, em reais, com o que ela recebeu dos outros dois, ou por que não dá para saber: {v, uniao, estado} ou {por}. `conta`: "" ou o que há com as contas do ano ("conta", não entregou;
- *  "naofecha"; "duvida", podem estar erradas; "repasse", não disse quanto arrecadou e recebeu). Quando só não dá para separar o repasse, `g` é tudo o que ela gastou. */
-export function daPrefeitura(cod, { conta, gasto, receita, pop }) {
+ *  "naofecha"; "duvida", podem estar erradas; "repasse", não disse quanto arrecadou e recebeu). Quando só não dá para separar o repasse, `g` é tudo o que ela gastou, e o que os
+ *  outros dois mandaram continua valendo para a parte deles (mediaOuRepasse). */
+export function daPrefeitura(cod, { conta, gasto, receita, pop, declarou }) {
   if (conta && conta !== "repasse") return { por: conta };
   if (!(gasto > 0)) return { por: "gasto" };
   const { uniao, estado } = recebeu(cod, receita), mes = (v) => v / pop / 12, proprio = gasto - uniao - estado;
-  if (conta || uniao <= 0 || (String(cod) === "10" && mes(uniao) < MINIMO_DO_SUS) || naoSepara(cod, proprio, receita) || mes(proprio) < .5) return { por: "repasse", g: gasto };
+  if (conta || uniao <= 0 || (String(cod) === "10" && mes(uniao) < MINIMO_DO_SUS) || naoSepara(cod, proprio, receita, declarou) || mes(proprio) < .5) return { por: "repasse", g: gasto, ...(!conta && uniao + estado <= CABE * gasto ? { uniao, estado } : {}) };
   return { v: proprio, uniao, estado };
 }
 /** O que um dos outros governos gasta com a cidade: a média dos moradores dele ou, se foi mais do que isso, o que ele mandou para a prefeitura. Sem isto, onde chega muito
@@ -66,6 +71,9 @@ export const ELEMENTOS = {
 };
 /** Quanto um governo empenhou em salários ou em compras no ano. `linhas`: as de scripts/natureza.py. */
 export const empenhouEm = (quais, linhas) => linhas.reduce((s, l) => s + (ELEMENTOS[quais].includes(l.conta) ? l.valor ?? 0 : 0), 0);
+
+/** As despesas de anos anteriores (".92"): onde passam da metade do gasto, a prefeitura lançou o ano inteiro na linha errada, e salários e compras sairiam quase zerados. */
+export const trocouAsLinhas = (linhas) => { const soma = (serve) => linhas.reduce((s, l) => s + (serve(l.conta) ? l.valor ?? 0 : 0), 0); return soma((c) => c.slice(7, 9) === "92") > soma((c) => c.slice(7, 9) !== "00") / 2; };   // ".00.00" é o total do grupo
 
 // ---- Impostos: quem cobra, e não quem fica com o dinheiro ----
 const ILUMINACAO = "1.2.4.0.00.0.0", TAXAS = "1.1.2.0.00.0.0";
@@ -94,6 +102,17 @@ export function em100(valores) {
   const falta = 100 - partes.reduce((a, b) => a + b, 0), fila = exatas.map((e, i) => [e - partes[i], i]).sort((a, b) => b[0] - a[0]);
   for (const [, i] of fila.slice(0, falta)) partes[i]++;
   return partes;
+}
+/** Os valores de uma lista arredondados como a tela mostra (0,1 bi ou 0,1 mi), de modo que a soma deles dê o total que está escrito em cima. */
+export function queSomam(valores) {
+  const casa = (v) => (v >= 1e9 ? 1e8 : 1e5), total = Math.round(valores.reduce((s, v) => s + v, 0) / 1e8), r = valores.map((v) => Math.round(v / casa(v)) * casa(v));
+  for (let falta; (falta = total - Math.round(r.reduce((s, v) => s + v, 0) / 1e8)) !== 0;) {
+    const sinal = Math.sign(falta), grandes = valores.map((v, i) => i).filter((i) => casa(valores[i]) === 1e8);
+    if (!grandes.length) return r;
+    const i = grandes.reduce((a, b) => ((valores[b] - r[b]) * sinal > (valores[a] - r[a]) * sinal ? b : a));
+    r[i] += sinal * 1e8;
+  }
+  return r;
 }
 const numero = (v, casas = 0) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(v), E = "\u00a0";
 /** Com uma casa até 9,9 e sem nenhuma dali para cima: "2,3 bilhões", "43 bilhões". */

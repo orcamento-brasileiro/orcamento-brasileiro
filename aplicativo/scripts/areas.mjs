@@ -171,8 +171,8 @@ export function avisosDasContas(avisosDe, c, naoFecha) {
 
 // ---- As contas de uma área, que servem para a prefeitura e para o estado (estados.mjs) ----
 /** `dono`: as palavras de quem gasta (src/lugar.js); `AREAS`, o nome de cada área; `parte`, o de cada pedaço dela; `meioDe`, o gasto do meio entre as comparadas;
- *  `porAno`, quanto foi para cada área em cada ano: {ano: {ibge: [total, {área: valor}]}}. */
-export function contasDaArea({ dono, AREAS, parte, meioDe, moedaCurta, porAno }) {
+ *  `porAno`, quanto foi para cada área em cada ano: {ano: {ibge: [total, {área: valor}]}}; `minimo`, a parte da saúde e da educação abaixo da qual a conta está errada. */
+export function contasDaArea({ dono, AREAS, parte, meioDe, moedaCurta, porAno, minimo = 0.05 }) {
   /** Em que gasta: em reais de cada R$ 100 ou, na área pequena, em reais do ano. */
   function dentro(c, cod, n) {
     const valor = {};
@@ -202,20 +202,20 @@ export function contasDaArea({ dono, AREAS, parte, meioDe, moedaCurta, porAno })
       const conta = cidades[c.ibge];
       if (!conta) continue;
       const [total, areas] = conta, certas = Object.values(areas).filter((v) => v > 0), todas = soma(certas), v = Math.max(0, areas[cod] ?? 0), negativo = soma(Object.values(areas).filter((x) => x < 0));
-      const estranho = suspeitos.has(Number(ano)) || ["10", "12"].some((k) => !(areas[k] > 0.05 * todas)) || Math.abs(todas / total - 1) > 0.1 || -negativo > 0.02 * total || (sempre && v === 0);
+      const estranho = suspeitos.has(Number(ano)) || ["10", "12"].some((k) => !(areas[k] > minimo * todas)) || Math.abs(todas / total - 1) > 0.1 || -negativo > 0.02 * total || (sempre && v === 0);
       achados.set(Number(ano), [Number(ano), todas ? (100 * v) / todas : 0, estranho ? 1 : 0]);
     }
     const existem = [...achados.keys()], anos = existem.length ? Array.from({ length: existem.at(-1) - existem[0] + 1 }, (_, i) => achados.get(existem[0] + i) ?? [existem[0] + i, 0, c.hist?.[existem[0] + i] !== undefined ? 1 : 2]) : [];   // 2: as contas não foram entregues
     const bons = anos.filter(([, , s]) => !s);
     if (bons.length < 3 || Math.max(...bons.map(([, v]) => v)) < 0.2) return null;   // de menos de 20 centavos não há história para contar
     const miudo = Math.max(...bons.map(([, v]) => v)) < 5, t = (v) => (v < 0.005 ? "menos de R$\u00a00,01" : miudo ? `R$\u00a0${nf2.format(v)}` : v < 0.5 ? "menos de R$\u00a01" : `R$\u00a0${nf.format(Math.round(v))}`);
-    const valor = ([ano, v, s]) => (s === 2 ? "sem as contas" : v === 0 ? (s ? "não separou" : "nada declarado") : ano === c.ano && !miudo && n > 0 && !s ? `R$\u00a0${n}` : t(v));   // no ano da pilha, o mesmo número dela
+    const vazio = dono.nada ?? "nada declarado", valor = ([ano, v, s]) => (s === 2 ? "sem as contas" : v === 0 ? (s ? "não separou" : vazio) : ano === c.ano && !miudo && n > 0 && !s ? `R$\u00a0${n}` : t(v));   // no ano da pilha, o mesmo número dela
     const dito = (v) => (/^menos/.test(v) ? 0 : numero(v)), a = bons[0], b = bons.at(-1), [x, y] = [valor(a), valor(b)], perto = (p, q) => Math.abs(p - q) < 0.05 * Math.max(p, q) && Math.abs(Math.round(p) - Math.round(q)) < 2, contra = (dito(y) - dito(x)) * (b[1] - a[1]) < 0, igual = a[1] > 0 && b[1] > 0 && (x === y || contra || perto(a[1], b[1])), agora = b[0] === c.ano;   // contra: pelos números da tela subiu, pelos exatos caiu
     const [leva, levava] = varios ? ["levam", "levavam"] : ["leva", "levava"], cem = "R$\u00a0100", pico = bons.reduce((p, q) => (q[1] > p[1] ? q : p));
-    const nada = (ano) => `Em ${ano}, ${dono.quem} não declarou gasto com ${fala}.`;
-    const [frase, curta] = a[1] < 0.05 && b[1] < 0.05 ? [`O ano em que ${fala} mais ${varios ? "levaram" : "levou"} foi ${pico[0]}: ${valor(pico)} de cada ${cem}. Em ${b[0]}, ${b[1] > 0 ? y : "nada declarado"}.`, `O maior ano foi ${pico[0]}`]
-      : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, ${/^menos|^R\$\u00a0[01](,|$)/.test(y) ? "foi" : "foram"} ${y} de cada ${cem}.`, `Nada declarado em ${a[0]}; em ${b[0]}, ${y}`]
-      : b[1] === 0 ? [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. ${nada(b[0])}`, `${maiuscula(x)} em ${a[0]}; em ${b[0]}, nada declarado`]
+    const nada = (ano) => `Em ${ano}, ${dono.semGasto ?? `${dono.quem} não declarou gasto com`} ${fala}.`;
+    const [frase, curta] = a[1] < 0.05 && b[1] < 0.05 ? [`O ano em que ${fala} mais ${varios ? "levaram" : "levou"} foi ${pico[0]}: ${valor(pico)} de cada ${cem}. Em ${b[0]}, ${b[1] > 0 ? y : vazio}.`, `O maior ano foi ${pico[0]}`]
+      : a[1] === 0 ? [`${nada(a[0])} Em ${b[0]}, ${/^menos|^R\$\u00a0[01](,|$)/.test(y) ? "foi" : "foram"} ${y} de cada ${cem}.`, `${maiuscula(vazio)} em ${a[0]}; em ${b[0]}, ${y}`]
+      : b[1] === 0 ? [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. ${nada(b[0])}`, `${maiuscula(x)} em ${a[0]}; em ${b[0]}, ${vazio}`]
       : igual && !agora ? [`Em ${b[0]}, ${fala} ${levava} quase o mesmo que em ${a[0]}: ${y} de cada ${cem}.`, `Quase o mesmo de ${a[0]} a ${b[0]}`]
       : igual ? [`De cada ${cem}, ${fala} ${leva} quase o mesmo que em ${a[0]}: ${y}.`, `Quase o mesmo desde ${a[0]}`]
       : [`Em ${a[0]}, ${fala} ${levava} ${x} de cada ${cem}. Em ${b[0]}, ${y}.`, agora ? `${b[1] > a[1] ? "Subiu" : "Caiu"} de ${x} para ${y} desde ${a[0]}` : `De ${x} em ${a[0]} para ${y} em ${b[0]}`];

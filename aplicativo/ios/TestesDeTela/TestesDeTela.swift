@@ -114,6 +114,13 @@ final class TestesDeTela: XCTestCase {
         ver("Escolha um assunto")
         foto("10-inicio-brasil")
 
+        // Sem cidade escolhida, o assunto abre no governo federal, dentro do aplicativo. Sem os números no servidor, a tela diz que não deu para abrir.
+        pagina.links["Saúde"].firstMatch.tap()
+        sleep(4)
+        foto("11-governo-federal")
+        aba("Início")
+        ver("Escolha um assunto")
+
         aba("Menu")   // abre a página inicial do site com o ☰ dela aberto
         verDoSite("O governo federal")
         ver("Governo federal")

@@ -4,7 +4,7 @@
 
 Vem da Declaração de Contas Anuais (DCA), Anexo I-D, a despesa por elemento, que o site não usa: o cache dele (dca-id) só tem os totais de cima. A API do Tesouro
 aceita uma consulta por segundo, então a primeira vez leva uma hora e meia; o que já veio fica em data/raw/siconfi/dca-id-elementos/<ano>.json.gz, e rodar de novo
-só busca o que falta. As maiores cidades vêm primeiro, depois dos estados e da União (código 1).
+só busca o que falta e quem ainda não tinha entregado. As maiores cidades vêm primeiro, depois dos estados e da União (código 1).
 
 No fim, busca a receita (Anexo I-C, o mesmo arquivo do site) das cidades que entregaram a conta depois da última vez que ele foi atualizado: sem ela, não dá para tirar
 os repasses do gasto.
@@ -48,7 +48,7 @@ def main() -> None:
     estados = sorted(e["cod_ibge"] for e in entes if e["esfera"] in ("E", "D"))
     cidades = [e["cod_ibge"] for e in sorted(entes, key=lambda e: -(e["populacao"] or 0)) if e["esfera"] == "M" and e["cod_ibge"] != c.IBGE_BRASILIA]
     todos = list(dict.fromkeys([1, *estados, c.IBGE_DF, *cidades]))
-    buscar(c.CacheAno(ANO, anexo="dca-id-elementos", filtro=so_elementos), todos, "DCA-Anexo I-D")
+    buscar(c.CacheAno(ANO, anexo="dca-id-elementos", filtro=so_elementos), todos, "DCA-Anexo I-D", de_novo=True)
     buscar(c.CacheAno(ANO, anexo="dca-ic", filtro=receitas.filtro), todos[1:], "DCA-Anexo I-C", de_novo=True)   # a União não entrega a receita aqui
 
 

@@ -17,7 +17,7 @@ import { converter, faltando } from "./converter.mjs";
 import { temContato, temCpf } from "./cpf.mjs";
 import { emTudo, igualar, lapidar } from "./lapidar.mjs";
 import { abrirSite } from "./site.mjs";
-import { BRUTAS, cobrou, coluna, DEDUCOES, TRIBUTOS } from "./somar.mjs";
+import { BRUTAS, cobrou, coluna, DEDUCOES, queSomam, TRIBUTOS } from "./somar.mjs";
 
 const [pastaDita, ...so] = process.argv.slice(2);
 if (!pastaDita) throw new Error("diga a pasta: node --max-old-space-size=6000 scripts/estados.mjs <pasta> [siglas dos estados]");
@@ -144,9 +144,10 @@ const receitasBrutas = {}, receitaDe = (ano, ibge) => (receitasBrutas[ano] ??= J
 function impostosDe(c) {
   const brutas = coluna(receitaDe(c.ano, c.ibge), BRUTAS), deducoes = coluna(receitaDe(c.ano, c.ibge), DEDUCOES), linhas = IMPOSTOS.map(([n, s, l]) => ({ n, s: n === "Taxas" && c.ibge === 53 ? "Detran, lixo e outras" : s, v: cobrou(l, brutas, deducoes) })).filter((l) => l.v > 0).sort((a, b) => b.v - a.v);
   if (linhas[0]?.n !== "ICMS") throw new Error(`o ICMS não é o maior imposto do estado ${c.uf}`);
+  const mostrados = queSomam(linhas.map((l) => l.v));   // a pessoa soma o que vê
   return {
     id: "impostos", p: `Que impostos ${c.ibge === 53 ? "o governo do DF" : "o governo do estado"} cobra?`, r: [`O que moradores e empresas pagaram direto a ele em ${c.ano}: <b>${moedaExtenso(soma(linhas.map((l) => l.v)))}</b>.`],
-    b: [{ t: "lista", l: linhas.map(({ n, s, v }) => ({ n, v: moedaCurta(v), s, p: Math.round((v / linhas[0].v) * 1000) / 10 })) }, ...(c.ibge === 53 ? [] : [{ t: "p", x: "A Constituição manda o estado passar às cidades 25% do ICMS e 50% do IPVA." }])],
+    b: [{ t: "lista", todas: 1, l: linhas.map(({ n, s, v }, i) => ({ n, v: moedaCurta(mostrados[i]), s, p: Math.round((v / linhas[0].v) * 1000) / 10 })) }, ...(c.ibge === 53 ? [] : [{ t: "p", x: "A Constituição manda o estado passar às cidades 25% do ICMS e 50% do IPVA. Por isso, o que ele cobra é mais do que o que fica com ele." }])],
     f: "Fonte: contas declaradas ao Tesouro Nacional (DCA, Anexo I-C).",
   };
 }

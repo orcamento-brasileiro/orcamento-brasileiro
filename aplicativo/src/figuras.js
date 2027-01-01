@@ -5,7 +5,7 @@ import { escapar as x, numeroEFrase, rico, semMarcas } from "./texto.js";
 
 const TAMANHO = (n) => (n.length > 13 ? " p" : n.length > 9 ? " m" : "");
 /** O número na frente e a frase ao lado. O leitor de tela lê a frase como ela é (`inteira`). */
-export const numeroGrande = (n, frase, inteira = "") => `<p class="grande${semMarcas(frase).length > 64 ? " comprida" : ""}">${inteira ? `<span class="so-leitor">${inteira}</span>` : ""}<span class="num${TAMANHO(n)}"${inteira ? ' aria-hidden="true"' : ""}>${x(n)}</span><span class="ao-lado"${inteira ? ' aria-hidden="true"' : ""}>${frase}</span></p>`;
+export const numeroGrande = (n, frase, inteira = "") => `<p class="grande${semMarcas(frase).length > 64 ? " comprida" : /\u00a0[\d.,]{5,}\u00a0(?:mi|bi)lhões/.test(frase) ? " com-valor" : ""}">${inteira ? `<span class="so-leitor">${inteira}</span>` : ""}<span class="num${TAMANHO(n)}"${inteira ? ' aria-hidden="true"' : ""}>${x(n)}</span><span class="ao-lado"${inteira ? ' aria-hidden="true"' : ""}>${frase}</span></p>`;
 /** Uma frase dos dados: com o número grande, quando ela tem um; senão, inteira, em letra de título. */
 export function frase(t, tem) {
   const r = numeroEFrase(t), certa = rico(t, tem);

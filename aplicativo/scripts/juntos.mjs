@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { naoFechaDe } from "./areas.mjs";
 import { abrirSite } from "./site.mjs";
-import { BRUTAS, cobrou, coluna, daPrefeitura, DEDUCOES, doEstado, em100, emReais, empenhouEm, gente, impostoDaPrefeitura, mediaOuRepasse } from "./somar.mjs";
+import { BRUTAS, cobrou, coluna, daPrefeitura, DEDUCOES, doEstado, em100, emReais, empenhouEm, gente, impostoDaPrefeitura, mediaOuRepasse, trocouAsLinhas } from "./somar.mjs";
 
 const [pastaDita, ...so] = process.argv.slice(2);
 if (!pastaDita) throw new Error("diga a pasta: node --max-old-space-size=6000 scripts/juntos.mjs <pasta> [códigos do IBGE]");
@@ -32,8 +32,10 @@ const pasta = resolve(pastaDita), BRASILIA = 5300108, DADOS = { saude: "10", edu
 const raiz = (caminho) => fileURLToPath(new URL(`../../${caminho}`, import.meta.url));
 
 const site = await abrirSite(), { lib } = site;
-const { docCidades, docEstados } = await lib("cidades"), { avisosDe } = await lib("avisos"), { emendasDe } = await lib("indicadores"), { docObrasParadas, mesAno } = await lib("obras-paradas"), { dividaDe } = await lib("divida");
+const { docCidades, docEstados } = await lib("cidades"), { avisosDe, percentual } = await lib("avisos"), { emendasDe } = await lib("indicadores"), { docObrasParadas, mesAno } = await lib("obras-paradas"), { dividaDe } = await lib("divida");
 const naoFecha = await naoFechaDe(lib), estados = docEstados.cidades, ANO = Math.min(...estados.map((e) => e.ano));   // o ano que todos os estados já entregaram
+const adiante = [...estados, ...docCidades.cidades].filter((c) => c.ano > ANO);   // o site só guarda o último ano de cada um: o gasto de um ano não se junta com a receita de outro
+if (adiante.length) throw new Error(`${adiante.length} governos já entregaram a conta de ${ANO + 1}, e algum estado ainda não: espere, ou use as contas de antes (${adiante.slice(0, 5).map((c) => c.nome).join(", ")})`);
 
 // ---- O que cada governo arrecadou e recebeu, por linha da receita, e quanto pagou em salários e compras ----
 const ler = (caminho) => JSON.parse(readFileSync(raiz(caminho), "utf8")), lerGz = (caminho) => JSON.parse(gunzipSync(readFileSync(raiz(caminho))));
@@ -60,6 +62,7 @@ for (const [cod, v] of Object.entries(gastoFederal)) {
 daUniao.impostos = impostos.fluxos.filter((f) => f.para === "c-uniao" && f.chave !== "royalties").reduce((s, f) => s + f.valor, 0) * 1e9 / popBrasil;
 
 // ---- Os estados ----
+const dividaEm = (ibge, esfera) => dividaDe(ibge, esfera)?.anos.find((a) => a.ano === ANO);
 const obras = await docObrasParadas(), extenso = (v) => (v > 0 ? emReais(v) : null);
 const emendasDoEstado = Object.fromEntries(estados.map((e) => [e.uf, emendasDe(e, "uf")])), anoDasEmendas = emendasDoEstado.DF.ano, emendasDoPais = Object.values(emendasDoEstado).reduce((s, e) => s + e.total, 0);
 // A folha leva à página das emendas, que vem de outra carga: se as duas não forem do mesmo dia, a pessoa vê dois números para o mesmo ano.
@@ -69,8 +72,8 @@ if (!(Math.abs(daPagina / emendasDoPais - 1) < .01)) console.log(`  ATENÇÃO: e
 const doEstadoDe = Object.fromEntries(estados.map((e) => {
   const aviso = avisosDe(e.ibge, "uf").find((a) => a.tipo === "dado")?.anos.find((a) => a.ano === ANO);
   if (aviso) throw new Error(`as contas de ${ANO} do estado ${e.uf} podem estar erradas: decida o que mostrar`);
-  const receita = receitaDe(e.ibge), divida = dividaDe(e.ibge, "uf")?.ultimo;
-  if (divida?.ano !== ANO) throw new Error(`falta a dívida de ${ANO} do estado ${e.uf}`);
+  const receita = receitaDe(e.ibge), divida = dividaEm(e.ibge, "uf");
+  if (!divida) throw new Error(`falta a dívida de ${ANO} do estado ${e.uf}`);
   const partes = {
     ...Object.fromEntries(Object.entries(DADOS).map(([area, cod]) => [area, doEstado(cod, { gasto: e.f[cod][0], receita, pop: e.pop })])),
     ...Object.fromEntries(DIRETOS.map((quais) => [quais, empenhou(quais, e.ibge) / e.pop])), impostos: cobrou("estado", receita, deducoesDe(e.ibge)) / e.pop, contas: divida.liquida,
@@ -86,7 +89,11 @@ function problema(c) {
   const motivos = avisosDe(c.ibge, "mun").find((a) => a.tipo === "dado")?.anos.find((a) => a.ano === ANO)?.motivos ?? [];
   return !motivos.length ? "" : motivos.every((m) => m.tipo === "falta") ? "repasse" : "duvida";
 }
-const contas = {}, tamanhos = [], semReceita = [];
+const contas = {}, tamanhos = [], semReceita = [], semElementos = [], { [ANO]: minimos = {} } = ler("site/public/data/cidades/minimos.json").anos, { [ANO]: pessoal = {} } = ler("site/public/data/cidades/pessoal.json").anos;
+/** O que ela declarou ter posto na saúde, em parte dos impostos (0,22). Há quem escreva a fração no lugar do percentual, e quem erre a conta toda. */
+const declarou = (ibge) => { const p = percentual(minimos[ibge]?.[0]); return p !== null && p > 0 && p <= 100 ? p / 100 : undefined; };
+/** Salários que dão menos da metade do que o relatório de pessoal diz ter custado quem trabalha lá: ela lançou uma parte como aposentadoria ou noutra linha. */
+const poucoSalario = (ibge, v) => v < (pessoal[ibge]?.[2] ?? 0) / 2;
 /** As partes de cada governo, em reais, prontas para a tela. */
 function junta(cod, valores, porque = {}) {
   const tem = valores.filter((v) => v !== null), por100 = em100(tem), devolve = (lista) => valores.map((v) => (v === null ? null : lista.shift()));
@@ -100,14 +107,15 @@ const doLugar = (emendas, paradas) => ({ emendas: { ano: anoDasEmendas, v: [...e
 for (const c of docCidades.cidades) {
   if (c.ibge === 53 || (so.length && !so.includes(String(c.ibge)))) continue;
   if (c.ano === ANO && !brutas[c.ibge]?.length) semReceita.push(c.nome);
-  const conta = problema(c), receita = receitaDe(c.ibge), divida = dividaDe(c.ibge, "mun")?.ultimo, partes = {};
-  for (const [area, cod] of Object.entries(DADOS)) partes[area] = daPrefeitura(cod, { conta, gasto: c.f[cod]?.[0], receita, pop: c.pop });
+  if (c.ano === ANO && !elementos[c.ibge]?.length) semElementos.push(c.nome);
+  const conta = problema(c), receita = receitaDe(c.ibge), divida = dividaEm(c.ibge, "mun"), partes = {};
+  for (const [area, cod] of Object.entries(DADOS)) partes[area] = daPrefeitura(cod, { conta, gasto: c.f[cod]?.[0], receita, pop: c.pop, declarou: area === "saude" ? declarou(c.ibge) : undefined });
   for (const quais of DIRETOS) {
     const v = empenhou(quais, c.ibge);
-    partes[quais] = conta && conta !== "repasse" ? { por: conta } : v > 0 ? { v } : { por: quais };
+    partes[quais] = conta && conta !== "repasse" ? { por: conta } : !(v > 0) ? { por: quais } : trocouAsLinhas(elementos[c.ibge]) || (quais === "salarios" && poucoSalario(c.ibge, v)) ? { por: "duvida" } : { v };
   }
   partes.impostos = impostoDaPrefeitura({ conta, receita, deducoes: deducoesDe(c.ibge), antes: anteriores.map((a) => cobrou("prefeitura", receitaDe(c.ibge, a), deducoesDe(c.ibge, a))) });
-  partes.contas = divida?.ano === ANO ? { v: Math.max(0, divida.liquida) } : { por: "divida" };   // quem tem mais dinheiro guardado do que dívida entra com zero: a sobra de um não paga a dívida do outro
+  partes.contas = divida ? { v: Math.max(0, divida.liquida) } : { por: "divida" };   // quem tem mais dinheiro guardado do que dívida entra com zero: a sobra de um não paga a dívida do outro
   const doAno = Object.fromEntries(Object.entries(partes).map(([cod, { v = null, por, g, estado, uniao }]) => {
     if (cod === "contas") return [cod, junta(cod, [v, Math.max(0, doEstadoDe[c.uf].contas), dividaFederal], por ? { por } : {})];
     const outros = [mediaOuRepasse(doEstadoDe[c.uf][cod] * c.pop, estado ?? 0), mediaOuRepasse(daUniao[cod] * c.pop, uniao ?? 0)], mais = outros.map((o) => (o.mais ? 1 : 0));
@@ -123,6 +131,7 @@ if (!so.length || so.includes(String(BRASILIA))) {
 }
 console.log(`${tamanhos.length} lugares, ${(tamanhos.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB; contas de ${ANO}, emendas de ${anoDasEmendas}, obras de ${mesAno(obras.data_base)}`);
 if (semReceita.length) console.log(`  ${semReceita.length} cidades com a conta de ${ANO} e sem a receita em data/raw/siconfi/dca-ic, que pode estar velho (scripts/natureza.py): ${semReceita.join(", ")}`);
+if (semElementos.length) console.log(`  ${semElementos.length} cidades com a conta de ${ANO} e sem os salários e as compras: rode scripts/natureza.py de novo, ou ela não os declarou: ${semElementos.join(", ")}`);
 for (const [k, n] of Object.entries(contas).sort()) console.log(`  ${k} ${n}`);
 await site.fechar();
 process.exit(0);

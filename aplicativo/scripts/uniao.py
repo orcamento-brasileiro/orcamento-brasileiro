@@ -4,7 +4,7 @@
 
 - o fundo que só o DF tem (Fundo Constitucional, unidade 73901) paga parte da saúde, da educação, dos salários e das compras de Brasília. Vem dos arquivos mensais
   da execução da despesa, do Portal da Transparência, os mesmos da página dos gastos do governo federal. As ações "Pessoal Ativo" do fundo também pagam aposentados
-  e pensionistas (elementos 01 e 03): ficam de fora, como nos outros lugares, onde eles estão na Previdência;
+  e pensionistas (elementos 01 e 03): ficam de fora, como nos outros lugares, onde eles estão na Previdência (menos no estado de São Paulo, que conta os dele na Educação: a folha avisa);
 - a dívida líquida do governo federal e do Banco Central no fim do ano: série 4468 do Banco Central. Já desconta o que o governo tem guardado e a receber,
   inclusive dos estados, e assim a dívida deles com a União não conta duas vezes.
 

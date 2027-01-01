@@ -12,32 +12,25 @@ import { semMarcas } from "../src/texto.js";
 const { parseFragment } = createRequire(fileURLToPath(new URL("../../site/package.json", import.meta.url)))("parse5");
 
 // ---- Andar pela página ----
-const atr = (n, nome) => n.attrs?.find((a) => a.name === nome)?.value;
-const classes = (n) => (atr(n, "class") ?? "").split(/\s+/).filter(Boolean);
-const tem = (n, c) => classes(n).includes(c);
-const tags = (n) => (n.childNodes ?? []).filter((x) => x.tagName);
-const e = (n, onde) => { const [tag, ...cs] = onde.split("."); return (!tag || n.tagName === tag) && cs.every((c) => tem(n, c)); };
+export const atr = (n, nome) => n.attrs?.find((a) => a.name === nome)?.value;
+export const classes = (n) => (atr(n, "class") ?? "").split(/\s+/).filter(Boolean);
+export const tem = (n, c) => classes(n).includes(c);
+export const tags = (n) => (n.childNodes ?? []).filter((x) => x.tagName);
+export const e = (n, onde) => { const [tag, ...cs] = onde.split("."); return (!tag || n.tagName === tag) && cs.every((c) => tem(n, c)); };
 /** Os de dentro, em qualquer profundidade; o primeiro de cada ramo. */
-const todos = (n, onde) => tags(n).flatMap((x) => (e(x, onde) ? [x] : todos(x, onde)));
-const um = (n, onde) => todos(n, onde)[0];
-const cru = (n) => (n.nodeName === "#text" ? n.value : (n.childNodes ?? []).map(cru).join(""));
-const limpo = (s) => s.replace(/[\s\u00a0]+/g, " ").replace(/\u00ad/g, "").trim();
+export const todos = (n, onde) => tags(n).flatMap((x) => (e(x, onde) ? [x] : todos(x, onde)));
+export const um = (n, onde) => todos(n, onde)[0];
+export const cru = (n) => (n.nodeName === "#text" ? n.value : (n.childNodes ?? []).map(cru).join(""));
+export const limpo = (s) => s.replace(/[\s\u00a0]+/g, " ").replace(/\u00ad/g, "").trim();
 /** "R$ 25" e "R$ 7,5 bi" não se separam no fim da linha. */
-const colar = (s) => s.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (bilhões|bilhão|milhões|milhão|bi|mi|mil)\b/g, "$1\u00a0$2");
-const texto = (n) => colar(limpo(cru(n)));
-const largura = (n) => { const m = /(?:width|--v|left):\s*(?:calc\()?([\d.]+)%/.exec(atr(n, "style") ?? ""); return m ? Math.round(10 * Number(m[1])) / 10 : null; };
+export const colar = (s) => s.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (trilhões|trilhão|bilhões|bilhão|milhões|milhão|tri|bi|mi|mil)\b/g, "$1\u00a0$2");
+export const texto = (n) => colar(limpo(cru(n)));
+export const largura = (n) => { const m = /(?:width|--v|left):\s*(?:calc\()?([\d.]+)%/.exec(atr(n, "style") ?? ""); return m ? Math.round(10 * Number(m[1])) / 10 : null; };
 
-/** A página inteira da cidade; com `pedaco`, só as "listas" de uma peça, as linhas dos "repasses" ou a página do estado e a de Brasília, que são feitas
- *  de "cartoes" (site/src/components/Bloco.astro). */
-export function converter(html, pedaco) {
-  const raiz = parseFragment(html), estranhos = [], fora = [], glossario = {};
-  const perguntas = {}, capitulos = [];
-  let aqui = "";
-  const estranho = (n, porque) => estranhos.push(`${aqui}: ${porque} <${n.tagName}${classes(n).length ? ` class="${classes(n).join(" ")}"` : ""}> ${limpo(cru(n)).slice(0, 70)}`);
-
-  // ---- O texto com as quatro marcas ----
-  /** Para onde vai, no aplicativo, uma ligação de dentro do site; null quando não há tela. */
-  const rota = (h) => (h.startsWith("#") ? `#/p/${h.slice(1)}` : h.startsWith("/emendas/buscar") ? "#/emendas" : h.startsWith("/contratos?ente=") ? "#/p/contratos" : null);
+// ---- O texto com as quatro marcas ----
+/** Quem lê o texto de uma página, com as marcas. `rota(endereço)`: para onde vai, no aplicativo, uma ligação de dentro do site, ou null; `fora` junta as
+ *  frases que saem por só apontarem para lá; `glossario`, as palavras explicadas; `estranho(elemento, porquê)` avisa do que não conhece. */
+export function leitorDoTexto({ rota, fora, glossario, estranho }) {
   function rico(n, pular = () => false) {
     const parte = (x) => {
       if (x.nodeName === "#text") return x.value;
@@ -50,7 +43,7 @@ export function converter(html, pedaco) {
         if (/^https?:/.test(h)) return `<a href="${h.replace(/"/g, "%22")}">${dentro}</a>`;
         if (h.startsWith("/glossario#")) return dentro;
         const r = rota(h), chamada = /→\s*$|^\s*(veja|ver)\b/i.test(limpo(dentro)) || /^(As outras|Quanto isso custa|As prefeituras da|Quem mandou|Como é feito)/.test(limpo(dentro));
-        if (r) return `<r ${r}>${dentro.replace(/\s*→\s*$/, "")}</r>`;
+        if (r) return `<r ${r}>${dentro.replace(/\s*[→↓↑]\s*$/, "")}</r>`;
         if (chamada) { fora.push(limpo(dentro)); return "\u0000"; }
         return dentro;
       }
@@ -72,6 +65,20 @@ export function converter(html, pedaco) {
     glossario[slug] ??= (() => { const t = um(balao, "strong") ?? um(balao, "b"), corpo = limpo((balao.childNodes ?? []).filter((k) => k !== t && !(k.tagName === "a")).map(cru).join("")); return { t: t ? limpo(cru(t)).replace(/\.$/, "") : nome, x: colar(corpo) }; })();
     return `<g ${slug}>${nome}</g>`;
   }
+  return rico;
+}
+
+/** A página inteira da cidade; com `pedaco`, só as "listas" de uma peça, as linhas dos "repasses" ou a página do estado e a de Brasília, que são feitas
+ *  de "cartoes" (site/src/components/Bloco.astro). */
+export function converter(html, pedaco) {
+  const raiz = parseFragment(html), estranhos = [], fora = [], glossario = {};
+  const perguntas = {}, capitulos = [];
+  let aqui = "";
+  const estranho = (n, porque) => estranhos.push(`${aqui}: ${porque} <${n.tagName}${classes(n).length ? ` class="${classes(n).join(" ")}"` : ""}> ${limpo(cru(n)).slice(0, 70)}`);
+
+  // Para onde vai, no aplicativo, uma ligação de dentro do site; null quando não há tela.
+  const rota = (h) => (h.startsWith("#") ? `#/p/${h.slice(1)}` : h.startsWith("/emendas/buscar") ? "#/emendas" : h.startsWith("/contratos?ente=") ? "#/p/contratos" : null);
+  const rico = leitorDoTexto({ rota, fora, glossario, estranho });
   const p = (n) => ({ t: "p", x: rico(n) });
   const cheio = (b) => (Array.isArray(b) ? b : [b]).filter((x) => x && (x.t !== "p" || x.x) && (x.t !== "lista" || x.l.length));
 

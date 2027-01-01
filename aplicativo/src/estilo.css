@@ -6,6 +6,7 @@
   --topo: 62px;   /* a altura da barra do alto; telas.js mede */
   --pe: 82px;     /* a altura da próxima pergunta, que aparece no pé; telas.js mede */
   --lado: 20px;
+  --z: 1;         /* quanto a letra do telefone está maior; main.js mede */
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -49,7 +50,10 @@ svg { flex: none; }
 .simples { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 0; background: none; font-size: 18px; font-weight: 600; text-align: center; text-decoration: underline; text-decoration-color: var(--borda); text-underline-offset: 4px; }
 
 /* ---- as telas do começo ---- */
-.pagina { container-type: inline-size; flex: 1; display: flex; flex-direction: column; padding: 20px var(--lado) 24px; }
+/* A conta de tela estreita é em "em" da letra destes cinco, que cresce com a do telefone. O que está dentro deles continua com a letra de sempre. */
+.pagina, .cheia, .tres-lugares, .folha, .retrato :is(.quadro, main) { container-type: inline-size; font-size: calc(17px * var(--z)); }
+:where(.pagina, .cheia, .tres-lugares, .folha, .retrato .quadro, .retrato main) > * { font-size: 17px; }
+.pagina { flex: 1; display: flex; flex-direction: column; padding: 20px var(--lado) 24px; }
 .pagina h1.grande { font-size: clamp(34px, 10.8vw, 42px); line-height: 1.04; }
 .pagina h1.comprido { font-size: clamp(24px, 7vw, 29px); }
 .linha { margin: 12px 0 0; color: var(--cinza); font-size: 18px; line-height: 1.4; }
@@ -122,10 +126,8 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .mapinha path { fill: #e4dfd3; stroke: #fff; stroke-width: .6; stroke-linejoin: round; }
 .mapinha .aqui { fill: #a89f8b; stroke: none; }
 .inicio > .contorno { margin-top: 16px; }
-/* Tela estreita, letra grande ou uma palavra que não cabe num cartão (Tocantinópolis): os lugares viram linhas. A conta é em "em" da letra de .tres-lugares, e com
-   uma letra maior ela dá estreito mais cedo. */
-.tres-lugares { container-type: inline-size; }
-.tres-lugares.longo { font-size: 26px; }
+/* Tela estreita, letra grande ou uma palavra que não cabe num cartão (Tocantinópolis): os lugares viram linhas. */
+.tres-lugares.longo { font-size: calc(26px * var(--z)); }
 @container (max-width: 17.5em) {
   .inteiros { display: block; }
   .inteiros a { flex-direction: row; gap: 12px; min-height: 62px; padding: 6px 0; border: 0; border-top: 1px solid var(--risco); border-radius: 0; text-align: left; }
@@ -185,7 +187,7 @@ h1 + .chave { margin-top: 12px; }
 .chave input:checked::after { transform: translateX(26px); }
 
 /* ---- as telas da cidade ---- */
-.cheia { container-type: inline-size; flex: 1; display: flex; flex-direction: column; min-height: 100dvh; font-variant-numeric: tabular-nums; }
+.cheia { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; font-variant-numeric: tabular-nums; }
 .alto { position: sticky; top: 0; z-index: 2; background: #fff; }
 .linha-do-alto { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 8px 0 10px; }
 .voltar { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 48px; padding: 2px 10px 2px 0; border: 0; background: none; font-size: 18px; line-height: 1.12; font-weight: 600; text-align: left; }
@@ -241,6 +243,7 @@ a.pedaco:active { background: var(--suave); }
 main:has(.vai) .titulo { view-transition-name: none; }
 .cem { display: block; height: 16px; margin-top: 14px; border-radius: 8px; background: var(--resto); overflow: hidden; }
 .cem i { display: block; height: 100%; background: var(--cor); }
+.nota.da-area { padding: 0 var(--lado); margin: 0 0 14px; }
 .no-ano { margin-top: 10px; font-size: 17px; line-height: 1.35; color: var(--cinza); }
 .assunto > .coluna:not(.solta) { flex: 0 0 auto; min-height: 262px; margin-bottom: 6px; }
 .miudas { padding: 0 var(--lado) 12px; }
@@ -285,6 +288,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .num.m { font-size: 36px; } .num.p { font-size: 32px; }
 .ao-lado { flex: 1 1 9.2em; min-width: 0; font-size: 19px; line-height: 1.2; font-weight: 500; overflow-wrap: break-word; }
 .comprida .ao-lado { flex-basis: 100%; }
+.com-valor .ao-lado { flex-basis: calc(9.2em * var(--z)); }   /* "R$ 385,2 milhões" não se divide: com a letra grande, a frase vai para baixo do número */
 .fala { font-size: 23px; line-height: 1.2; font-weight: 500; text-wrap: pretty; overflow-wrap: break-word; }
 .fala.longa { font-size: 20px; line-height: 1.28; }
 .fala b { font-weight: 700; }
@@ -394,6 +398,7 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .lida { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-bottom: 8px; font-size: 17px; line-height: 1.25; }
 .lida b { font-size: 24px; font-weight: 700; }
 .lida b.comprido { font-size: 19px; }
+.lida small { flex: 1 0 100%; min-height: 2.6em; margin-top: 2px; }   /* duas linhas guardadas: as colunas não pulam quando o dedo passa */
 .fila { display: flex; align-items: stretch; height: 150px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .fila button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; padding: 0 2px; border: 0; background: none; }
 .fila i { flex: none; width: 100%; border-radius: 5px 5px 0 0; background: var(--resto); transition: background .12s; }
@@ -401,6 +406,10 @@ html:has(.leitura) { scroll-snap-type: y proximity; scroll-padding-top: var(--to
 .fila i.riscada { background: repeating-linear-gradient(135deg, #f2efe8 0 4px, #cfcabd 4px 7px); }
 .fila [aria-pressed="true"] i.riscada { background: repeating-linear-gradient(135deg, var(--cor) 0 4px, var(--tinta) 4px 6px); }
 .fila i.falta { background: none; }
+.fila.com-zero { position: relative; }
+.fila.com-zero i { position: relative; }
+.fila.com-zero i.desce { border-radius: 0 0 5px 5px; }
+.fila.com-zero::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--zero); border-top: 2px solid var(--tinta); pointer-events: none; }
 .escritas .fila { padding-top: 22px; }
 .fila small { font-size: 14px; line-height: 1.1; }
 .fila [aria-pressed="true"] small { font-weight: 700; color: var(--tinta); }
@@ -501,6 +510,43 @@ a.fora { align-self: flex-start; }
 .destaques { margin-top: 16px; }
 .destaques li { padding-left: 14px; border-left: 5px solid var(--claro); }
 .destaques b { font-size: 20px; line-height: 1.2; }
+.lista > .aqui { font-weight: 600; }
+/* uma tabela pequena; a que não cabe vira um cartão por linha */
+.tabela { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 18px; line-height: 1.25; }
+.tabela th, .tabela td { padding: 12px 0 12px 12px; border-bottom: 1px solid var(--risco); text-align: right; vertical-align: baseline; font-weight: 600; }
+.tabela tr > :first-child { padding-left: 0; text-align: left; font-weight: 500; }
+.tabela thead th { padding-top: 0; font-size: 16px; font-weight: 500; color: var(--cinza); }
+.tabela tbody tr:last-child > * { border-bottom: 0; }
+@container (max-width: 21em) {   /* com três colunas de números ou mais, cada linha vira um bloco; a primeira palavra do alto fica, porque diz o ano e a unidade */
+  .tabela.larga, .tabela.larga :is(thead, tbody, tr, th) { display: block; }
+  .tabela.larga thead th:not(:first-child) { display: none; }
+  .tabela.larga thead th { padding-bottom: 0; }
+  .tabela.larga tbody tr { padding: 12px 0; border-bottom: 1px solid var(--risco); }
+  .tabela.larga tbody tr:last-child { border-bottom: 0; }
+  .tabela.larga tbody :is(th, td) { padding: 2px 0; border: 0; }
+  .tabela.larga tbody th { font-weight: 600; }
+  .tabela.larga td { display: flex; justify-content: space-between; gap: 12px; }
+  .tabela.larga td::before { content: attr(data-c); font-size: 16px; font-weight: 500; text-align: left; color: var(--cinza); }
+}
+.fichas { margin-top: 16px; }
+.fichas > li + li { margin-top: 22px; }
+.fichas > li > b { display: block; padding-bottom: 6px; border-bottom: 3px solid var(--claro); font-size: 20px; line-height: 1.2; }
+.fichas dl { margin: 0; }
+.fichas dl div { padding: 10px 0; }
+.fichas dl div + div { border-top: 1px solid var(--risco); }
+.fichas dt { font-size: 16px; line-height: 1.3; color: var(--cinza); }
+.fichas dd { margin: 2px 0 0; font-size: 18px; line-height: 1.35; overflow-wrap: break-word; }
+/* uma conta passo a passo: cada quadrado vale R$ 10 */
+.conta-em-quadrados { margin-top: 18px; }
+.conta-em-quadrados li + li { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--risco); }
+.conta-em-quadrados b { display: block; font-size: 19px; line-height: 1.25; }
+.conta-em-quadrados p { margin-top: 8px; font-size: 18px; line-height: 1.4; color: var(--cinza); }
+.quadrados { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; max-width: 320px; margin-top: 10px; }
+.quadrados i { aspect-ratio: 1; border-radius: 5px; }
+.q1 { background: var(--cor); } .q2 { background: var(--tinta); } .q3 { background: var(--claro); } .q4 { background: var(--risco); }
+.legenda-dos-quadrados { margin-top: 18px; }
+.legenda-dos-quadrados li { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 16px; line-height: 1.3; }
+.legenda-dos-quadrados i { flex: none; width: 18px; height: 18px; border-radius: 5px; }
 .vozes { display: grid; gap: 14px; margin: 16px 0 0; }
 .vozes dt { font-size: 18px; font-weight: 600; }
 .vozes dd { margin: 2px 0 0; font-size: 18px; line-height: 1.4; color: var(--cinza); }
@@ -539,7 +585,7 @@ a.fora { align-self: flex-start; }
 /* a imagem de "Mandar para alguém" é desenhada a partir desta folha, fora da tela (mandar.js) */
 .retrato { position: fixed; left: -9999px; top: 0; display: flex; flex-direction: column; background: #fff; font-variant-numeric: normal; }
 .retrato *, .retrato { view-transition-name: none !important; font-variant-numeric: normal !important; }
-.retrato :is(.quadro, main) { container-type: inline-size; flex: 1; width: 100%; min-height: 0; padding-top: 10px; border: 0; scroll-snap-align: none; }
+.retrato :is(.quadro, main) { flex: 1; width: 100%; min-height: 0; padding-top: 10px; border: 0; scroll-snap-align: none; }
 .retrato :is(.termo, a) { border: 0; text-decoration: none; }
 .assunto-da-imagem { display: block; margin-bottom: 2px; font-size: 17px; line-height: 1.2; font-weight: 600; color: var(--cinza); }
 .retrato .cab h2 { font-size: 28px; } .retrato .cab h2.longa { font-size: 25px; } .retrato .cab h2.mais { font-size: 22px; }
@@ -563,7 +609,7 @@ a.fora { align-self: flex-start; }
 .cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; box-shadow: 0 0 0 16px #fff, -10px 10px 0 10px #fff, 10px 10px 0 10px #fff; }   /* o branco em volta esconde o texto que passa por baixo */
 
 /* a folha do Início: o assunto com os três lugares juntos */
-.folha { container-type: inline-size; max-height: calc(100dvh - 44px); overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+.folha { max-height: calc(100dvh - 44px); overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
 .folha.ja { animation: none; } .folha.ja::backdrop { animation: none; }
 .folha.desce { translate: 0 100% !important; transition: translate .17s ease-in; }
 .folha.desce::backdrop { opacity: 0; transition: opacity .17s; }
@@ -578,8 +624,8 @@ a.fora { align-self: flex-start; }
 .frase.de-todos { margin-top: 5px; }
 .inteiro { white-space: nowrap; }
 .total { margin-top: 4px; font-size: 20px; line-height: 1.1; font-weight: 600; }
-.total:has(.inteiro) b { font-size: min(44px, 13cqw); }
-.total b { margin-right: 2px; font-size: min(38px, 11.2cqw); white-space: nowrap; font-weight: 700; letter-spacing: -.02em; }
+.total:has(.inteiro) b { font-size: min(44px, 13cqw / var(--z)); }
+.total b { margin-right: 2px; font-size: min(38px, 11.2cqw / var(--z)); white-space: nowrap; font-weight: 700; letter-spacing: -.02em; }
 .amostra { background: linear-gradient(rgba(255, 255, 255, var(--branco, 0)), rgba(255, 255, 255, var(--branco, 0))), var(--cor); }
 .amostra.t1 { --branco: .38; } .amostra.t2 { --branco: .68; } .duas .amostra.t1 { --branco: .55; }
 .somada i { min-width: 5px; }
@@ -647,6 +693,7 @@ a.fora { align-self: flex-start; }
   .grupo .lista p b { max-width: 100%; text-align: left; }
   .grade { column-gap: 12px; } .grade b { font-size: 18px; } .grade .desenho { width: 32px; height: 32px; }
 }
+@container (max-width: 19em) { .grade { column-gap: 8px; } .grade b { font-size: 17px; } .grade .desenho { width: 28px; height: 28px; } }
 @container (max-width: 18.5em) {
   .pedaco .desenho, .area.m .desenho, .area.g .desenho { width: 30px; height: 30px; margin: 0; }
   .tira { width: 18px; }

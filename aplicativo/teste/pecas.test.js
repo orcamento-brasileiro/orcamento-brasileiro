@@ -5,7 +5,7 @@ import test from "node:test";
 
 globalThis.location ??= { hash: "" };
 globalThis.addEventListener ??= () => {};
-const { desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js");
+const { desenhar, linhaDaLista, numero, TIPOS } = await import("../src/pecas.js"), { lido } = await import("../src/telas.js");
 
 test("todo tipo de pedaço que sai da página tem desenho", () => {
   const fonte = readFileSync(new URL("../scripts/converter.mjs", import.meta.url), "utf8");
@@ -25,6 +25,23 @@ test("a lista comprida mostra cinco e abre inteira em outra tela; a que o site c
   assert.match(cortada, /#\/emendas\/empresas/);
 });
 
+test("a linha destacada aparece mesmo no fim da lista comprida, com a posição dela", () => {
+  const l = Array.from({ length: 30 }, (_, i) => ({ n: i === 24 ? "Brasil" : `País ${i + 1}`, v: `${99 - i}`, ...(i === 24 ? { aqui: 1, s: "em 2025" } : {}) })), html = desenhar([{ t: "lista", l }], () => true, "#/p/paises");
+  assert.equal(html.match(/<li/g).length, 5);
+  assert.match(html, /Brasil[\s\S]*25º de 30 · em 2025/);
+});
+
+test("o valor abaixo de zero desce da linha", () => {
+  const html = desenhar([{ t: "anos", l: [["2012", "sobrou 1%", "", 50], ["2013", "faltou 2%", "", -100], ["2014", "sobrou 1%", "", 50]] }], () => true, "#/p/contas");
+  assert.match(html, /com-zero/);
+  assert.equal(html.match(/class="[^"]*desce/g)?.length, 1);
+});
+
+test("em cima das colunas, o valor do ano e as partes dele embaixo", () => {
+  assert.deepEqual(lido("R$ 31,4 bi · R$ 10,6 bi por causa do limite · R$ 20,8 bi por causa da meta"), ["R$ 31,4 bi", "R$ 10,6 bi por causa do limite · R$ 20,8 bi por causa da meta"]);
+  assert.deepEqual(lido("R$ 5,8 mil"), ["R$ 5,8 mil", ""]);
+});
+
 test("com muita gente apoiando, os nomes todos abrem num toque", () => {
   const html = desenhar([{ t: "lista", l: [{ n: "Obras", v: "R$\u00a01\u00a0mi", s: "Comissão <1>", x: ["<b>6 apoiaram:</b> A, B, C e mais 3"], g: ["Ver os 6 nomes", "A, B, C, D, E, F"] }] }], () => true, "#/p/emendas-apoio");
   assert.match(html, /<details><summary>Ver os 6 nomes<\/summary><p>A, B, C, D, E, F<\/p><\/details>/);
@@ -35,6 +52,8 @@ test("a altura da coluna vem do valor escrito", () => {
   assert.equal(numero("8,6"), 8.6);
   assert.equal(numero("R$\u00a01.242"), 1242);
   assert.equal(numero("R$\u00a04,6\u00a0bi"), 4.6e9);
+  assert.equal(numero("R$\u00a01,2\u00a0tri"), 1.2e12);   // ao lado de bilhões, a coluna do trilhão é a maior
+  assert.equal(numero("3,7\u00a0milhões"), 3.7e6);
 });
 
 test("a barra vai até onde o número diz, quando ele é uma parte de cem", () => {

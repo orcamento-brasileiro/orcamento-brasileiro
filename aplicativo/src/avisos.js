@@ -52,6 +52,18 @@ export const sabeOnde = !!Avisos;
 export async function onde() {
   try { return await Avisos.onde(); } catch { return {}; }
 }
+/** O ponto do mapa em que a pessoa está: {lng, lat}, {negado: true}, {desligado: true} ou {}. Só para o mapa de "Apontar um problema" (apontar.js), que não manda o ponto a ninguém. */
+export async function posicao() {
+  try { return await Avisos.posicao(); } catch { return {}; }
+}
+/** Abre a janela de mandar do aparelho, com a foto (um arquivo JPEG, se houver) e o texto. Diz false quando o navegador não sabe fazer isso. */
+export async function mandarFoto(foto, texto) {
+  if (Avisos) return void (await Avisos.mandar({ imagem: foto ? await emTexto(foto) : "", foto: true, texto }));
+  const arquivos = foto ? { files: [new File([foto], "foto.jpg", { type: "image/jpeg" })] } : {};
+  if (!navigator.canShare?.({ ...arquivos, text: texto })) return false;
+  try { await navigator.share({ ...arquivos, text: texto }); } catch { /* a pessoa desistiu */ }
+}
+const emTexto = (arquivo) => new Promise((certo, erro) => { const l = new FileReader(); l.onload = () => certo(l.result.split(",")[1]); l.onerror = () => erro(l.error); l.readAsDataURL(arquivo); });
 /** Abre a janela de mandar do aparelho, com a imagem (um canvas) e o texto. */
 export async function figura(quadro, texto) {
   if (Avisos) return void (await Avisos.mandar({ imagem: quadro.toDataURL("image/png").split(",")[1], texto }));

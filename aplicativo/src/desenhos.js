@@ -47,6 +47,7 @@ const D = {
   cone: ['<path d="M13.5 5h5l5.5 21H8z"/>', '<path d="M4 26h24M11.6 12h8.8M9.9 19h12.2"/>'],
   remedio: ['<rect x="4" y="11" width="24" height="10" rx="5"/>', '<path d="M16 11v10M20 14.5h3.5"/>'],
   seringa: ['<path d="M12.5 8.5l11 11-4 4-11-11z"/>', '<path d="M8.5 12.5l4-4M4 4l6.5 6.5M2.5 7.5l5-5M21.5 21.5L29 29M15 17l2.5-2.5M18 20l2.5-2.5"/>'],
+  lixo: ['<path d="M7 10h18l-2 19H9z"/>', '<path d="M4 10h24M12.5 10V5.500h7V10M13 15l.7 9M19 15l-.7 9"/>'],
   atencao: ['<circle cx="16" cy="16" r="11"/>', '<path d="M16 10v7.5M16 21.8h.01"/>'],
 };
 

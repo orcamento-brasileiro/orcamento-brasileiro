@@ -82,3 +82,17 @@ export const SEM_COR = "#ece8df";
 export const cores = (cor) => TONS.map((t) => clara(cor, t));
 export const corDe = (cor, v, faixas) => (v === null || v === undefined ? SEM_COR : clara(cor, TONS[faixas.filter((f) => v > f).length]));
 export const nomesDasFaixas = (f) => [`até ${f[0]}`, `${f[0] + 1} a ${f[1]}`, `${f[1] + 1} a ${f[2]}`, `${f[2] + 1} ou mais`];
+
+/** A rua com nome mais perto do ponto, entre as que estão no mapa: o nome dela, ou "" se nenhuma está a menos de `ate` metros. */
+export function ruaPerto(linhas, [lng, lat], ate = 40) {
+  const metro = 111320, lado = metro * Math.cos((lat * Math.PI) / 180);
+  let perto = ate, nome = "";
+  for (const { nome: n, l } of linhas) {
+    for (let i = 1; n && i < l.length; i++) {
+      const [ax, ay, bx, by] = [(l[i - 1][0] - lng) * lado, (l[i - 1][1] - lat) * metro, (l[i][0] - lng) * lado, (l[i][1] - lat) * metro], dx = bx - ax, dy = by - ay, tudo = dx * dx + dy * dy;
+      const t = tudo ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / tudo)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d < perto) [perto, nome] = [d, n];
+    }
+  }
+  return nome;
+}

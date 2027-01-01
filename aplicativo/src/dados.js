@@ -70,6 +70,11 @@ export const guardarGosto = (g) => gravar("gosta", g);
 /** A divisão que a pessoa fez em "Sugerir o orçamento" (sugerir.js): {ibge, ano, mais: {área: R$ a mais ou a menos}, antes: o que vem primeiro na saúde}. Não sai do aparelho. */
 export const sugestao = () => ler("sugestao");
 export const guardarSugestao = (s) => gravar("sugestao", s);
+/** O mapa dos vizinhos (vizinhos.js, desligado): os combinados já aceitos e o que a pessoa respondeu em cada ponto, para não contar duas vezes. */
+export const combinou = () => ler("combinado") === true;
+export const combinar = () => gravar("combinado", true);
+export const respondi = (id) => (ler("respostas") ?? {})[id];
+export const responder = (id, r) => gravar("respostas", { ...ler("respostas"), [id]: r });
 /** Quem preferiu começar pelo Brasil inteiro não vê a pergunta da cidade de novo. */
 export const pulou = () => ler("pulou") === true;
 export const pular = () => gravar("pulou", true);

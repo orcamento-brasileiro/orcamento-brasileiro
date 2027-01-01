@@ -89,7 +89,9 @@ async function montar(c: Cidade, esfera: Esfera) {
 
   // O que a União paga direto no Distrito Federal não está na conta dele (site/src/lib/fundo-df.ts).
   const fundo = ehDF ? fundoNoAno(ano, contas) : null;
-  if (fundo && !fundo.dentro) textos.push(`O gasto do Distrito Federal em saúde, educação e segurança não inclui o que a União paga direto pelo Fundo Constitucional do DF, por isso parece menor do que é. Em ${ano}, o fundo pagou mais ${reais(fundo.saude).toLocaleString("pt-BR")} reais de saúde e ${reais(fundo.educacao).toLocaleString("pt-BR")} reais de educação. Uma parte desse dinheiro paga aposentados e pensionistas, então não some os dois para comparar com um estado.`);
+  if (fundo && !fundo.dentro) textos.push(`O gasto do Distrito Federal em saúde, educação e segurança não inclui o que a União paga direto pelo Fundo Constitucional do DF, por isso parece menor do que é. Em ${ano}, o fundo pagou mais ${reais(fundo.saude).toLocaleString("pt-BR")} reais de saúde e ${reais(fundo.educacao).toLocaleString("pt-BR")} reais de educação. ${fundo.aposentados
+    ? `Desse dinheiro, ${reais(fundo.aposentados.saude).toLocaleString("pt-BR")} reais na saúde e ${reais(fundo.aposentados.educacao).toLocaleString("pt-BR")} reais na educação pagaram aposentados e pensionistas, que nas contas do Distrito Federal ficam na previdência: tire essa parte antes de comparar com um estado.`
+    : "Uma parte desse dinheiro paga aposentados e pensionistas, então não some os dois para comparar com um estado."}`);
 
   if (c.repasse) textos.push(`O gasto e a receita não incluem ${reais(c.repasse[0]).toLocaleString("pt-BR")} reais de ICMS e IPVA que o governo do estado arrecadou em ${ano} e repassou às prefeituras: por lei, essa parte é delas. Na conta entregue ao Tesouro, o estado declara esse repasse como gasto, por isso o total de lá é maior.`);
 

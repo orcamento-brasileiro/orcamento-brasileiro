@@ -96,7 +96,9 @@ const frenteTexto = frente === null || !grupo
       <p class="cc-mi">
         {m.taxa !== null && m.serie.some((p) => p.preliminar) && <>* Dados preliminares.{porHab !== null && " "}</>}
         {porHab !== null && <>{ehDF ? "O governo do DF" : esfera === "uf" ? "O governo do estado" : "A prefeitura"} gasta {porPessoa(porHab)} por morador em saúde: <a href="#areas">{esfera === "uf" ? `veja em que o ${ehDF ? "governo" : "estado"} gasta` : "veja o gasto por área"}</a>.</>}
-        {fundo && !fundo.dentro && <> A União paga direto mais {porPessoa(fundo.saude / ente.pop)} por morador, pelo Fundo Constitucional do DF, que não está nas contas do governo do DF.</>}
+        {fundo && !fundo.dentro && <> A União {fundo.aposentados
+          ? <>paga direto mais {porPessoa((fundo.saude - fundo.aposentados.saude) / ente.pop)} por morador, sem contar aposentados e pensionistas,</>
+          : "também paga direto uma parte,"} pelo Fundo Constitucional do DF. Esse dinheiro não está nas contas do governo do DF.</>}
       </p>
     )}
     <p class="menor">

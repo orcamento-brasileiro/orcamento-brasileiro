@@ -7,7 +7,7 @@
 import { moedaCompleta, moedaCurta, moedaExtenso, pct } from "./formato";
 import { contaErrada, longe, muitoPouco } from "./conta-errada";
 import { corDaRampa } from "./cores";
-import { avisoFundoHtml, METODO_FUNDO } from "./fundo-df";
+import { avisoFundoHtml, metodoFundo } from "./fundo-df";
 import { saudeEstimada } from "./emendas-destino";
 import { termoHtml } from "./glossario";
 import { recolherMetodo } from "./metodo";
@@ -240,7 +240,7 @@ export function areasCartaoHtml(ctx: Contexto): string {
     <p class="menor">Empenhado é o gasto comprometido no ano, incluindo a Câmara; pago é o que saiu do caixa até 31 de dezembro.
       ${mun ? `“Dívida e repasses” são os encargos especiais: ${DICA_AREA["28"](mun)}.` : `“Encargos especiais” são ${DICA_AREA["28"](mun)}.`}
       ${mun ? "“Aposentadorias dos servidores” é a previdência dos servidores da prefeitura; “Ruas, praças e obras” é o urbanismo." : ""}</p>
-    ${f.fundo && !f.fundo.dentro ? `<p class="menor">${METODO_FUNDO}</p>` : ""}
+    ${f.fundo && !f.fundo.dentro ? `<p class="menor">${metodoFundo(f.fundo)}</p>` : ""}
   </section>`);
 }
 

@@ -78,7 +78,7 @@ try {
   confere("ordem dos menores", men?.menores.every((x, i, a) => !i || a[i - 1].valor <= x.valor) && men.menores[0].posicao === 1);
   const df = await chamar("ranking", { indicador: "saude_por_morador", posicao_de: "DF", tipo: "estado" });
   confere("DF fora do ranking de propósito, sem dizer que falta a conta", df.texto.includes("de propósito") && !df.texto.includes("não entregou"), df.texto.slice(-500));
-  confere("DF avisa do Fundo Constitucional", (await chamar("ver_lugar", { lugar: "DF" })).texto.includes("Fundo Constitucional do DF"));
+  confere("DF avisa do Fundo Constitucional", /Fundo Constitucional do DF.*aposentados e pensionistas/.test((await chamar("ver_lugar", { lugar: "DF" })).texto));
   for (const t of ["Brasil", "governo federal", "União"]) confere(`"${t}" diz que o federal está no site`, (await chamar("ver_lugar", { lugar: t })).texto.includes("publica, sim, o orçamento do governo federal"));
   // O site devolve a página inicial quando o endereço não existe: a página certa tem um título só dela.
   const titulo = (html) => html.match(/<title>([^<]*)/)?.[1];

@@ -7,7 +7,7 @@
 import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import { docEstados, porPessoa, type Cidade } from "../../lib/cidades";
-import { METODO_FUNDO, type FundoDf } from "../../lib/fundo-df";
+import { metodoFundo, type FundoDf } from "../../lib/fundo-df";
 import { porAlunoEstado } from "../../lib/indicadores";
 
 interface Props {
@@ -46,8 +46,8 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
     </table>
     {fundo && !fundo.dentro && (
       <p class="cc-mi">
-        Nesta conta não entra o que a União paga direto, pelo Fundo Constitucional do DF: mais <strong>{moedaExtenso(fundo.educacao)}</strong> para a educação
-        em {conta.ano}. Uma parte desse dinheiro paga aposentados e pensionistas.
+        Nesta conta não entra o que a União paga direto, pelo Fundo Constitucional do DF: mais <strong>{moedaExtenso(fundo.educacao - (fundo.aposentados?.educacao ?? 0))}</strong> para a educação
+        em {conta.ano}, {fundo.aposentados ? <>sem contar {moedaExtenso(fundo.aposentados.educacao)} de aposentados e pensionistas</> : "contando aposentados e pensionistas"}.
       </p>
     )}
     <p class="menor">
@@ -56,7 +56,7 @@ const frente = conta && conta.mediana ? conta.porAluno / conta.mediana - 1 : nul
       {" "}Entram salários, merenda, transporte e, em alguns estados, aposentadorias de professores, o que aumenta o valor por aluno.
       {!ehDF && 'A coluna "Estados" é a mediana dos estados.'}
     </p>
-    {fundo && !fundo.dentro && <p class="menor" set:html={METODO_FUNDO} />}
+    {fundo && !fundo.dentro && <p class="menor" set:html={metodoFundo(fundo)} />}
   </section>
 )}
 

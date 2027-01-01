@@ -106,6 +106,7 @@ def test_do_da_de_antes_de_cada_lugar(banco, monkeypatch):
     lugares = {"uf-DF": ("Distrito Federal", "do"), "uf-BA": ("Bahia", "da"), "mun-4209102": ("Joinville", "de")}
     monkeypatch.setattr(boletim, "resumo", lambda a: {"alvo": a, "titulo": lugares[a][0], "esfera": a[:3], "de": lugares[a][1]})
     rodar(monkeypatch, "--teste-para", "eu@exemplo.com", "--teste-alvos", ",".join(lugares))
+    assert banco.correio.caixa[0]["Subject"] == "Ainda falta confirmar: seguir o Distrito Federal, a Bahia e Joinville"
     texto, html = (" ".join(banco.correio.caixa[0].get_body((p,)).get_content().split()) for p in ("plain", "html"))
     assert "as novidades das contas do Distrito Federal, da Bahia e de Joinville." in texto
     assert 'contas do <strong style="color:#191919;">Distrito Federal</strong>, da <strong' in html

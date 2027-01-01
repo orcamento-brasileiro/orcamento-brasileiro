@@ -10,7 +10,7 @@ import ListaObras from "./ListaObras.astro";
 import { moedaCompleta, moedaCurta, moedaExtenso } from "../../lib/formato";
 import { corDaRampa } from "../../lib/cores";
 import { caminhoCidade, deUf, docCidades } from "../../lib/cidades";
-import { dataBr, mesAno, obrasNoEstado } from "../../lib/obras-paradas";
+import { dataBr, mesAno, notaSoDF, obrasNoEstado } from "../../lib/obras-paradas";
 
 interface Props {
   uf: string;
@@ -29,6 +29,7 @@ const nomes = new Map((docCidades?.cidades ?? []).filter((c) => c.uf === uf).map
 const cidades = (d?.cidades ?? []).map((c) => ({ ...c, cidade: nomes.get(c.ibge) })).filter((c) => c.cidade);
 const maiorPaga = Math.max(1, ...(d?.quemPaga ?? []).map((q) => q.n));
 const primeira = d?.datas[0] ?? "";
+const notaDF = d ? notaSoDF(d.soDF) : null;
 ---
 
 {cartao && d && (
@@ -47,6 +48,7 @@ const primeira = d?.datas[0] ?? "";
         <ul class="cc-ls">
           {d.quemPaga.slice(0, 6).map((q) => <li><span>{q.nome}</span><strong>{nf.format(q.n)} · {moedaCurta(q.previsto)}</strong></li>)}
         </ul>
+        {notaDF && <p class="cc-mi">{notaDF} Na <a href="/obras/paradas#estados">tabela dos estados</a>, aparecem no DF.</p>}
         {d.convenios && d.convenios.n > 0 && d.transferegov && (
           <p class="cc-mi">{d.convenios.n === 1 ? "Uma é paga" : `${nf.format(d.convenios.n)} são pagas`} por convênio: o saldo parado na conta dessas obras é de <strong>{moedaCurta(d.convenios.naConta)}</strong> (Transferegov, {dataBr(d.transferegov.data)}).</p>
         )}
@@ -98,6 +100,7 @@ const primeira = d?.datas[0] ?? "";
               {" "}de <strong>{moedaExtenso(d.convenios.naConta)}</strong> (Transferegov, {dataBr(d.transferegov.data)}).
             </p>
           )}
+          {notaDF && <p class="menor">{notaDF} Na <a href="/obras/paradas#estados">tabela dos estados</a>, aparecem no DF.</p>}
           <p class="menor">
             A lista junta obras de algumas bases do governo federal, com a situação que cada órgão informou: pode haver obra parada fora
             dela e obra que já voltou a andar. <a href="/obras/paradas#limites">O que esta conta não diz</a> · <a href="/obras/paradas">O Brasil todo</a>.

@@ -56,8 +56,10 @@ export interface SaiuVoltou {
   /** De cada R$ 1 que saiu: pelo recolhido e pelo estimado. */
   razao: number | null;
   razaoEstimada: number | null;
-  /** A média do país: o que volta às cidades (e, para um estado, também aos governos estaduais) de cada R$ 1. */
-  brasil: DocSaiuVoltou["brasil"] & { razao: number };
+  /** A média do país de cada R$ 1: o que volta às cidades e, para um estado, também aos governos estaduais. O DF é os
+   *  dois, e o que voltou para ele já conta o governo: as duas páginas dele usam a mesma média. `soCidades` e
+   *  `comEstados` são as duas contas, para o texto dizer a diferença. */
+  brasil: DocSaiuVoltou["brasil"] & { razao: number; soCidades: number; comEstados: number };
 }
 
 /** A conta para uma cidade (esfera "mun", pelo código do IBGE) ou um estado (esfera "uf", pela sigla). */
@@ -79,12 +81,14 @@ export async function saiuVoltou(esfera: "mun" | "uf", chave: string): Promise<S
   const voltou = partes.reduce((s, p) => s + p.valor, 0);
   const saiu = v("saiu");
   const estimado = l[d.colunas.indexOf("estimado")];
+  const soCidades = d.brasil.voltou_cidades / d.brasil.saiu;
+  const comEstados = (d.brasil.voltou_cidades + d.brasil.voltou_estados) / d.brasil.saiu;
   return {
     ano: d.ano, anoPib: d.ano_pib, fonte: d.fonte, pop: v("pop"), saiu, estimado, voltou,
     partes: partes.sort((a, b) => b.valor - a.valor), emendas: v("emendas"),
     razao: saiu > 0 ? voltou / saiu : null,
     razaoEstimada: estimado ? voltou / estimado : null,
-    brasil: { ...d.brasil, razao: (d.brasil.voltou_cidades + (esfera === "uf" ? d.brasil.voltou_estados : 0)) / d.brasil.saiu },
+    brasil: { ...d.brasil, soCidades, comEstados, razao: esfera === "uf" || ehDF ? comEstados : soCidades },
   };
 }
 

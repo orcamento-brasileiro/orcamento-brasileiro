@@ -8,6 +8,7 @@ import Resposta from "../Resposta.astro";
 import { moedaCurta, moedaExtenso } from "../../lib/formato";
 import Termo from "../Termo.astro";
 import { alerta, dividaDe, LIMITES } from "../../lib/divida";
+import { oGoverno } from "../../lib/cidades";
 
 interface Props {
   ibge: number;
@@ -24,8 +25,8 @@ interface Props {
 }
 const { ibge, quem, ano, esfera = "uf", grupo = "dos estados", cartao = false } = Astro.props;
 const LIMITE = LIMITES[esfera], ALERTA = alerta(esfera);
-const ente = esfera === "mun" ? "a prefeitura" : "o estado";
-const enteCartao = esfera === "mun" ? "a prefeitura" : "o governo do estado";
+const enteCartao = oGoverno(esfera, ibge);
+const ente = esfera === "uf" && ibge !== 53 ? "o estado" : enteCartao;
 const d = dividaDe(ibge, esfera);
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const pct = (v: number) => `${nf0.format(v * 100)}%`;

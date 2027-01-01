@@ -27,6 +27,8 @@ const s = await saiuVoltou(esfera, chave);
 const ehDF = chave === "53" || chave === "DF";
 const ehRio = chave === "3304557";
 const estado = esfera === "uf";
+// O que volta para o DF já inclui o governo dele: a média do país ao lado também conta os governos estaduais.
+const comGoverno = estado || ehDF;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const deCem = (r: number) => `R$ ${nf0.format(r * 100)}`;
 const pm = (v: number) => porPessoa(v / (s?.pop || 1));
@@ -60,6 +62,10 @@ const balanco = r === null ? ""
       : r > 1
         ? "Pelo imposto recolhido aqui, chega mais do que sai. Se o imposto seguisse a riqueza produzida aqui, sairia mais do que chega."
         : "Pelo imposto recolhido aqui, sai mais do que chega. Se o imposto seguisse a riqueza produzida aqui, chegaria mais do que sai.";
+// As páginas das cidades e as dos estados mostram médias diferentes do país: o texto diz por quê.
+const fraseBrasil = !s ? "" : `No Brasil, voltam ${deCem(s.brasil.razao)} de cada R$ 100 para alguma cidade${comGoverno
+  ? ` ou para os governos estaduais${ehDF ? "" : ` (contando só as cidades, ${deCem(s.brasil.soCidades)})`}`
+  : ` (contando também o que vai para os governos estaduais, ${deCem(s.brasil.comEstados)})`}.`;
 const fraseSede = ehDF
   ? "Aqui o governo federal recolhe o imposto de renda e o INSS descontados de todos os servidores federais do país, e ficam as sedes dos bancos públicos."
   : sede !== null && sede > 1.25
@@ -95,8 +101,7 @@ const fraseSede = ehDF
     <p class="menor">
       Saiu: o que a Receita Federal recolheu {onde} em impostos federais, contando o INSS: {moedaExtenso(s.saiu)} no ano.
       {s.estimado && <> Se o imposto seguisse a riqueza produzida aqui (a parte {deOnde} no <Termo id="pib" /> do país), seriam {pm(s.estimado)} por morador; por isso a resposta dá duas contas.</>}
-      {fraseSede && <> {fraseSede}</>} {balanco} No Brasil, voltam {deCem(s.brasil.razao)} de cada R$ 100
-      {estado ? " para alguma cidade ou para os governos estaduais" : " para alguma cidade"}.
+      {fraseSede && <> {fraseSede}</>} {balanco} {fraseBrasil}
     </p>
     <p class="menor">
       Voltou: {moedaExtenso(s.voltou)} da União, ou {pm(s.voltou)} por morador: {frasePartesTodas}.
@@ -122,7 +127,7 @@ const fraseSede = ehDF
       </p>
       <p>
         <strong>O que não tem cidade.</strong> As aposentadorias dos servidores federais, o seguro-desemprego, o abono, os juros
-        da dívida e os subsídios ao crédito rural não têm dado por cidade.{!estado && " O que a União repassa ao governo do estado (o FPE, por exemplo) também ajuda a pagar escolas e polícia aqui, mas aparece só na página do estado."}
+        da dívida e os subsídios ao crédito rural não têm dado por cidade.{!comGoverno && " O que a União repassa ao governo do estado (o FPE, por exemplo) também ajuda a pagar escolas e polícia aqui, mas aparece só na página do estado."}
       </p>
     </div>
     <p class="fonte">
@@ -154,7 +159,7 @@ const fraseSede = ehDF
             : r > 1
               ? "Pelo imposto recolhido aqui, chega mais do que sai. Se o imposto seguisse a riqueza produzida aqui, sairia mais do que chega."
               : "Pelo imposto recolhido aqui, sai mais do que chega. Se o imposto seguisse a riqueza produzida aqui, chegaria mais do que sai."}{" "}
-        No Brasil, voltam {deCem(s.brasil.razao)} de cada R$ 100 {estado ? "para alguma cidade ou para os governos estaduais" : "para alguma cidade"}.
+        {fraseBrasil}
       </p>
 
       <h3>Saiu</h3>
@@ -237,7 +242,7 @@ const fraseSede = ehDF
           </li>
           <li>
             <strong>O que não tem cidade.</strong> As aposentadorias dos servidores federais, o seguro-desemprego, o abono, os juros
-            da dívida e os subsídios ao crédito rural não têm dado por cidade.{!estado && " O que a União repassa ao governo do estado (o FPE, por exemplo) também ajuda a pagar escolas e polícia aqui, mas aparece só na página do estado."}
+            da dívida e os subsídios ao crédito rural não têm dado por cidade.{!comGoverno && " O que a União repassa ao governo do estado (o FPE, por exemplo) também ajuda a pagar escolas e polícia aqui, mas aparece só na página do estado."}
           </li>
         </ul>
       </div>

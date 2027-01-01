@@ -241,6 +241,10 @@ export function montarCartao(tema: Tema, x: IndicadoresDaCidade, nome: string): 
       return {
         ...um("pobreza_pct", "dos moradores estão no Cadastro Único com até meio salário mínimo por pessoa"),
         texto: brasil("pobreza_pct"),
+        // O IBDM corta a conta em 100% (docs/indice-desenvolvimento/prototipo/dimensoes.py): são poucas cidades, todas pequenas.
+        aviso: (v("pobreza_pct").aqui ?? 0) >= 100
+          ? "Não quer dizer que todos os moradores sejam pobres. O Cadastro Único tem aqui tantas pessoas de baixa renda quanto os moradores que o IBGE estima, ou mais, e a conta para em 100%. O cadastro pode incluir quem já se mudou, e a estimativa de moradores pode estar abaixo da real."
+          : undefined,
         nota: `As pessoas no Cadastro Único com renda por pessoa de até meio salário mínimo, ${media}, sobre os moradores. O Cadastro é a porta dos programas sociais: quem é pobre e não se cadastrou fica de fora da conta.`,
         fonte: "Ministério do Desenvolvimento Social (CadÚnico), no IBDM do Orçamento Brasileiro",
       };

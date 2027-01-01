@@ -85,7 +85,9 @@ const CARGO = new Map((docPoliticos?.politicos ?? []).map((p) => [caminhoPolitic
     <p class="menor">
       {esfera === "mun"
         ? <>Foram {moedaCurta(e.prefeitura)} para a prefeitura (inclusive os fundos municipais de saúde e assistência){e.entidades > 0 && <> e {moedaCurta(e.entidades)} para entidades e empresas da cidade</>}.{e.estadoEOutros > 0 && <> Fora dessa conta ficam {moedaCurta(e.estadoEOutros)} para órgãos estaduais e federais com sede aqui, que atendem o estado inteiro e contam na página do estado.</>}</>
-        : <>Foram {moedaCurta(e.prefeitura)} para as prefeituras do estado, {moedaCurta(e.estadoEOutros)} para o governo estadual e outros órgãos públicos e {moedaCurta(e.entidades)} para entidades e empresas.</>}
+        : ente.ibge === 53
+          ? <>Foram {moedaCurta(e.prefeitura + e.estadoEOutros)} para o governo do DF e outros órgãos públicos e {moedaCurta(e.entidades)} para entidades e empresas.</>
+          : <>Foram {moedaCurta(e.prefeitura)} para as prefeituras do estado, {moedaCurta(e.estadoEOutros)} para o governo estadual e outros órgãos públicos e {moedaCurta(e.entidades)} para entidades e empresas.</>}
       {temComparacao && <> Por morador, a mediana {grupo} é {porPessoa(e.mediana ?? 0)}.</>}
       {coletivo && <> Comissões e bancadas são emendas coletivas, indicadas em grupo.</>}
       {esfera === "mun" && <> Quem recebeu e quem mandou, emenda por emenda: <a href={`/emendas/buscar?ente=${ente.ibge}&ano=${e.ano}`}>veja na busca de emendas</a>.</>}
@@ -120,6 +122,8 @@ const CARGO = new Map((docPoliticos?.politicos ?? []).map((p) => [caminhoPolitic
       <p>
         {esfera === "mun"
           ? <>Foram {moedaCurta(e.prefeitura)} para a prefeitura (inclusive os fundos municipais de saúde e assistência){e.entidades > 0 && <> e {moedaCurta(e.entidades)} para entidades e empresas da cidade</>}.{e.estadoEOutros > 0 && <> Fora dessa conta ficam {moedaCurta(e.estadoEOutros)} para órgãos estaduais e federais com sede aqui, que atendem o estado inteiro e contam na página do estado.</>}</>
+          : ente.ibge === 53
+          ? <>Foram {moedaCurta(e.prefeitura + e.estadoEOutros)} para o governo do DF e outros órgãos públicos e {moedaCurta(e.entidades)} para entidades e empresas.</>
           : <>Foram {moedaCurta(e.prefeitura)} para as prefeituras do estado, {moedaCurta(e.estadoEOutros)} para o governo estadual e outros órgãos públicos e {moedaCurta(e.entidades)} para entidades e empresas.</>}
       </p>
       <p class="menor">

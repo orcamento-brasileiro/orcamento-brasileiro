@@ -8,6 +8,7 @@ import Resposta from "../Resposta.astro";
 import Termo from "../Termo.astro";
 import { moedaCurta } from "../../lib/formato";
 import { artigo, docPrecos, formaRemedio, mesAno, nomeRemedio, plural, precoUnit, precosDe, quantidadeDe, vezes } from "../../lib/precos";
+import { oGoverno } from "../../lib/cidades";
 
 interface Props {
   ibge: number;
@@ -73,7 +74,7 @@ const MOSTRA = 6;
     )}
     {p && p.caras.length > 0 && (
       <div class="cc-lista" data-titulo={p.caras.length === 1 ? "A compra de remédio acima do dobro" : "As compras de remédio acima do dobro"}>
-        <p class="cc-ctx">Quanto {mun ? "a prefeitura" : "o governo do estado"} pagou a mais que a mediana de outros compradores.</p>
+        <p class="cc-ctx">Quanto {oGoverno(esfera, ibge)} pagou a mais que a mediana de outros compradores.</p>
         <ol class="cc-ls" data-lista-longa="Ver as {n}" data-mostra="3">
           {p.caras.map(([cod, , data, preco, ref, , aMais, , , , link]) => (
             <li>
@@ -134,7 +135,7 @@ const MOSTRA = 6;
             ? (noRS
               ? `${Quem} não teve, em ${periodo}, compra homologada dos remédios comparados aqui.`
               : `Não achamos, em ${periodo}, compra dos remédios comparados aqui feita por ${quem} com o preço final publicado, nem no sistema federal de compras nem em pregão publicado no Portal Nacional de Contratações Públicas.`)
-            : `Não achamos, em ${periodo}, compra dos remédios comparados aqui feita pelos órgãos do governo do estado com o preço final publicado.`}
+            : `Não achamos, em ${periodo}, compra dos remédios comparados aqui feita pelos órgãos d${oGoverno(esfera, ibge)} com o preço final publicado.`}
           {" "}Compras sem licitação, pregões presenciais e pregões ainda sem resultado não entram.
         </p>
       )}

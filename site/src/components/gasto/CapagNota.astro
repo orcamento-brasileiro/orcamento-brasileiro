@@ -4,7 +4,7 @@
  * governo estadual, com as três notas parciais explicadas em palavras simples.
  */
 import Resposta from "../Resposta.astro";
-import type { Cidade } from "../../lib/cidades";
+import { oGoverno, type Cidade } from "../../lib/cidades";
 import Termo from "../Termo.astro";
 import { capagDe, type Parcial } from "../../lib/capag";
 
@@ -42,6 +42,8 @@ const linhas: { titulo: string; texto: string; p: Parcial }[] = c
   : [];
 // "as cidades parecidas", "os estados": com quem a nota é comparada.
 const entre = grupo ? (esfera === "uf" ? "os estados" : `as cidades ${grupo.replace(/^das cidades /, "")}`) : null;
+const quantos = esfera === "uf" ? "quantos" : "quantas";
+const governo = oGoverno(esfera, ente.ibge);
 ---
 
 {cartao && c && (
@@ -50,19 +52,19 @@ const entre = grupo ? (esfera === "uf" ? "os estados" : `as cidades ${grupo.repl
       <p class="cc-resp">
         {c.anoBase ? <>Nas contas de {c.anoBase}</> : <>Na avaliação de {c.quando}</>}, <strong>nota {c.nota}</strong>:{" "}
         {boa(c.nota)
-          ? <>{esfera === "uf" ? "o governo do estado" : "a prefeitura"} pode pegar empréstimo com a União como garantidora, o que deixa os juros mais baixos.</>
-          : <>{esfera === "uf" ? "o governo do estado" : "a prefeitura"} não pode pegar empréstimo com a União como garantidora.</>}
+          ? <>{governo} pode pegar empréstimo com a União como garantidora, o que deixa os juros mais baixos.</>
+          : <>{governo} não pode pegar empréstimo com a União como garantidora.</>}
       </p>
     ) : (
       <p class="cc-resp">
-        Na avaliação de {c.quando}, {esfera === "uf" ? "o governo do estado" : "a prefeitura"} <strong>ficou sem nota</strong>: faltaram dados entregues ao Tesouro para fazer a conta.
+        Na avaliação de {c.quando}, {governo} <strong>ficou sem nota</strong>: faltaram dados entregues ao Tesouro para fazer a conta.
       </p>
     )}
     <div class="cc-x-capag">
       <span class:list={["cc-x-nota-letra", boa(c.nota) ? "boa" : c.nota ? "ruim" : "sem"]} aria-label={c.nota ? `Nota ${c.nota}` : "Sem nota"}>{c.nota ?? "—"}</span>
       {c.boas !== null && grupo && (
         <table class="cc-qd">
-          <thead><tr><th scope="col">{esfera === "uf" ? "Estados" : "Cidades parecidas"}</th><th scope="col">Quantas</th></tr></thead>
+          <thead><tr><th scope="col">{esfera === "uf" ? "Estados" : "Cidades parecidas"}</th><th scope="col">{quantos[0].toUpperCase() + quantos.slice(1)}</th></tr></thead>
           <tbody><tr><th scope="row">Com nota A ou B</th><td class="aq">{pct(c.boas)}</td></tr></tbody>
         </table>
       )}
@@ -72,7 +74,7 @@ const entre = grupo ? (esfera === "uf" ? "os estados" : `as cidades ${grupo.repl
       A nota, chamada <Termo id="capag" /> (capacidade de pagamento), junta três avaliações das contas, cada uma de A a C, e vai de A a D.
       Com nota A ou B, {esfera === "uf" ? "o governo" : "a prefeitura"} pode pegar empréstimo com a União como garantidora; com C ou D, não.
       {linhas.length > 0 && <> As três avaliações {quem.replace(/^a /, "da ").replace(/^o /, "do ")}, na versão de {c.quando}: {linhas.map((l, k) => `${l.titulo.toLowerCase()} ${l.p.nota ?? "sem nota"} (${l.texto})${k < linhas.length - 1 ? "; " : "."}`).join("")}</>}
-      {c.boas !== null && entre && <> A conta do quadro: entre {entre}, quantas têm nota A ou B.</>}
+      {c.boas !== null && entre && <> A conta do quadro: entre {entre}, {quantos} têm nota A ou B.</>}
     </p>
     <p class="fonte">Fonte: {c.fonte}, versão de {c.quando}. O Tesouro avisa que o resultado é uma prévia e não vincula a decisão sobre cada empréstimo.</p>
   </section>

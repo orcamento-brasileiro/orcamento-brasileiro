@@ -21,6 +21,7 @@ interface Props {
 const { cidade, esfera = "mun", quem, cartao = false } = Astro.props;
 const k = contratosDe(cidade, esfera);
 const mun = esfera === "mun";
+const ehDF = cidade.ibge === 53;
 const nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 
 // Siglas que ficam em maiúsculas quando o texto vem todo em caixa alta.
@@ -102,7 +103,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
     )}
     <p class="menor">
       {maior && <>O maior contrato: {moedaCurta(maior.v)}{maior.e && <>, com {maior.r ? <a href={`/contratos?empresa=${maior.r}`}>{empresa(maior.e)}</a> : empresa(maior.e)}</>} ({maior.texto}).{" "}</>}
-      {!mun && <>Entram os contratos do governo do estado e dos outros órgãos estaduais (Assembleia, Justiça, Ministério Público e outros).{" "}</>}
+      {!mun && <>Entram os contratos {ehDF ? "do governo do DF e dos outros órgãos do DF (Câmara Legislativa, Tribunal de Contas e outros)" : "do governo do estado e dos outros órgãos estaduais (Assembleia, Justiça, Ministério Público e outros)"}.{" "}</>}
       O valor de um contrato é o de toda a duração dele, que pode passar de um ano: a soma não é o gasto do ano.
       Desde a nova lei de licitações, {mun ? "as prefeituras" : "os estados"} devem publicar os contratos no portal nacional, mas{" "}
       {mun ? "algumas" : "alguns"} ainda publicam só no próprio site, e então nem tudo aparece aqui.
@@ -110,7 +111,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
     </p>
     <p class="menor">
       Os contratos grandes e os maiores de cada lugar são conferidos no portal. Um contrato fica fora da soma quando vale mais
-      que metade de todo o gasto {mun ? "da prefeitura" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
+      que metade de todo o gasto {mun ? "da prefeitura" : ehDF ? "do governo do DF" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
       a licitação de onde saiu (se a licitação fala da mesma coisa e soma ao menos R$ 10 mil, ou se a diferença é exata, de 100 ou 1.000 vezes). Uns poucos,
       em que a licitação traz o mesmo erro, foram conferidos à mão.
     </p>
@@ -174,7 +175,7 @@ const maiorTipo = k ? Math.max(...k.porTipo.map(([, v]) => v)) : 1;
       </p>
       <p class="menor">
         Os contratos grandes e os maiores de cada lugar são conferidos no portal. Um contrato fica fora da soma quando vale mais
-        que metade de todo o gasto {mun ? "da prefeitura" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
+        que metade de todo o gasto {mun ? "da prefeitura" : ehDF ? "do governo do DF" : "do governo estadual"} no ano, ou quando vale, por ano, mais de 50 vezes
         a licitação de onde saiu (se a licitação fala da mesma coisa e soma ao menos R$ 10 mil, ou se a diferença é exata, de 100 ou 1.000 vezes). Uns poucos,
         em que a licitação traz o mesmo erro, foram conferidos à mão.
       </p>

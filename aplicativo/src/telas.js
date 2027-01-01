@@ -14,7 +14,7 @@ export const milhar = (n) => new Intl.NumberFormat("pt-BR", Number.isInteger(n) 
 const trilha = [], lembrar = [];
 let aqui = globalThis.history?.state?.i ?? 0, trocando = false, voltou = false, nomes = { "#/inicio": "Início" };
 trilha[aqui] = location.hash;
-if (globalThis.history) { history.replaceState({ i: aqui }, ""); history.scrollRestoration = "manual"; }
+if (globalThis.history) { history.replaceState({ ...history.state, i: aqui }, ""); history.scrollRestoration = "manual"; }
 addEventListener("hashchange", () => {
   const i = history.state?.i, busca = document.querySelector("#tela .busca"), lista = document.querySelector("#tela #lista");
   // O que a pessoa tinha escrito na busca, até onde tinha ido: volta igual, se ela voltar.
@@ -47,10 +47,20 @@ export function repor(tela) {
   soltar();
   scrollTo(0, antes.y);
 }
+/** Uma folha com endereço (inicio.js) anota se a tela de baixo é a de antes, para fechar voltando. Fica no histórico, que continua lá mesmo depois de passar pelo site. */
+export const porCimaDe = (tela) => { if (anterior() === tela) history.replaceState({ ...history.state, sobre: 1 }, ""); };
+export const sairDeCima = (tela) => (history.state?.sobre ? history.back() : desviar(tela));
+/** O Início da barra de baixo, tocado com uma folha aberta: em vez de um segundo Início no histórico, o caminho volta ao primeiro. Diz se voltou. */
+export function semRepetir(tela) {
+  if (trilha[aqui - 2] !== tela || !anterior()?.startsWith(`${tela}/`)) return false;
+  aqui -= 2;   // o endereço é o mesmo, e o navegador não avisa que mudou
+  history.go(-2);
+  return true;
+}
 /** O botão de cima. Quem chegou de outro lugar (a busca, uma ligação no texto) volta para lá; senão, vai para a tela de cima. */
 export function botaoVoltar(tela, nome) {
-  const antes = anterior();
-  return antes && nomes[antes] ? `<button type="button" class="voltar" data-voltar>${VOLTA}<span>${x(nomes[antes])}</span></button>` : `<button type="button" class="voltar" data-voltar="${tela}">${VOLTA}<span>${x(nome)}</span></button>`;
+  const antes = anterior(), deAntes = antes?.startsWith("#/inicio/") ? "Início" : nomes[antes];
+  return deAntes ? `<button type="button" class="voltar" data-voltar>${VOLTA}<span>${x(deAntes)}</span></button>` : `<button type="button" class="voltar" data-voltar="${tela}">${VOLTA}<span>${x(nome)}</span></button>`;
 }
 /** O endereço muda sem trocar de tela: é o que acontece quando a pessoa passa de um quadro para o outro. */
 function renomear(rota, nome, daqui) {

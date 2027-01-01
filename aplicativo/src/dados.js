@@ -43,8 +43,8 @@ async function baixar(tipo, qual) {
     return dado;
   } catch { return null; } finally { clearTimeout(relogio); }
 }
-/** Um arquivo de scripts/dados.mjs ou de estados.mjs: "" (a pilha e as áreas), "tudo", "anos", "emendas" ou "contratos", de um lugar (o código do IBGE dele); ou
- *  null, se não deu. */
+/** Um arquivo de scripts/dados.mjs, de estados.mjs ou de juntos.mjs: "" (a pilha e as áreas), "tudo", "anos", "emendas", "contratos" ou "juntos", de um lugar (o
+ *  código do IBGE dele); ou null, se não deu. */
 export async function arquivo(tipo, qual) {
   const guarda = gaveta(tipo, qual), chave = `${tipo}/${qual}`;
   if (naMao.get(guarda)?.qual === qual) return naMao.get(guarda).dado;
@@ -64,8 +64,8 @@ export const guardarCidade = (c) => gravar("cidade", c);
 /** Que avisos a pessoa quer e se já passou por essa tela. */
 export const escolhas = () => ({ emendas: true, contas: true, passou: false, ...ler("avisos") });
 export const guardarEscolhas = (e) => gravar("avisos", e);
-/** O que a pessoa quer ver em "Para você": os assuntos (nenhum = os mais comuns) e de quem (cidade, estado, uniao). */
-export const gosta = () => ({ assuntos: [], lugares: ["cidade", "estado", "uniao"], ...ler("gosta") });
+/** Os assuntos que a pessoa quer ver no Início (nenhum = os mais comuns). */
+export const gosta = () => ({ assuntos: [], ...ler("gosta") });
 export const guardarGosto = (g) => gravar("gosta", g);
 /** Quem preferiu começar pelo Brasil inteiro não vê a pergunta da cidade de novo. */
 export const pulou = () => ler("pulou") === true;

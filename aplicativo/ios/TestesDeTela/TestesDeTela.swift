@@ -77,7 +77,16 @@ final class TestesDeTela: XCTestCase {
         permissao.buttons.element(boundBy: 1).tap()   // Não Permitir | Permitir
         ver("Uberlândia")
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
-        foto("05-para-voce")
+        foto("05-inicio")
+
+        // Um assunto abre a folha com os três lugares, e fechar volta ao Início.
+        pagina.links["Saúde"].tap()
+        let fechar = pagina.buttons["Fechar"]
+        XCTAssertTrue(fechar.waitForExistence(timeout: 20), "a folha do assunto não abriu")
+        ver("Minas Gerais")
+        foto("05-saude")
+        fechar.tap()
+        ver("Escolha um assunto")
 
         // O aviso, com os dados de verdade: a versão de teste esquece o último mês visto, e ele volta como novidade.
         sleep(8)   // a primeira conferida, que só marca o ponto de partida
@@ -102,13 +111,11 @@ final class TestesDeTela: XCTestCase {
             comecar()
             ver("Começar pelo Brasil inteiro").tap()
         }
-        ver("Governo federal")
-        foto("10-para-voce-brasil")
+        ver("Escolha um assunto")
+        foto("10-inicio-brasil")
 
-        ver("Página inicial do site").tap()
+        aba("Menu")   // abre a página inicial do site com o ☰ dela aberto
         verDoSite("O governo federal")
-        foto("11-site")
-        aba("Menu")
         ver("Governo federal")
         foto("12-menu")
         aba("Menu")
@@ -121,7 +128,7 @@ final class TestesDeTela: XCTestCase {
         if janela.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap() }
 
         aba("Início")
-        ver("Governo federal")
+        ver("Escolha um assunto")
         foto("14-de-volta")
 
         XCUIDevice.shared.orientation = .landscapeLeft

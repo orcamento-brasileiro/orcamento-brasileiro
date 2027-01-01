@@ -57,7 +57,7 @@ export const desenho = svg;
 /** As áreas do gasto, pelo código da função no orçamento. */
 const AREAS = { 10: "maleta", 12: "livro", 15: "rua", 17: "gota", "04": "predio", "09": "bengala", "08": "coracao", 26: "onibus", 28: "nota", "06": "escudo", "05": "escudo", "01": "torneira", "02": "balanca", "03": "folha", "07": "mundo", 11: "pasta", 13: "mascara", 14: "pessoas", 16: "casa", 18: "arvore", 19: "frasco", 20: "broto", 21: "broto", 22: "fabrica", 23: "loja", 24: "balao", 25: "luz", 27: "bola", outras: "moedas" };
 export const desenhoDaArea = (cod) => svg(AREAS[cod] ?? "predio");
-/** Os assuntos de "Para você", cada um com a sua cor. */
+/** Os assuntos do Início, cada um com a sua cor. */
 const ASSUNTOS = { saude: ["maleta", "10"], educacao: ["livro", "12"], obras: ["rua", "15"], emendas: ["carta", "emendas"], salarios: ["pessoa", "servidores"], impostos: ["nota", "geral"], compras: ["caderno", "compras"], contas: ["balanca", "28"] };
 export const desenhoDoAssunto = (cod) => svg(ASSUNTOS[cod][0], `cor-${ASSUNTOS[cod][1]}`);
 const LUGARES = { posto: "maleta", escola: "escola", urgencia: "sirene", hospital: "hospital" };
@@ -110,6 +110,8 @@ const mapa = (lugar, uf, ibge) => {
 };
 /** `lugar`: "cidade", "estado" ou "uniao"; `c`, a cidade escolhida, se há uma. */
 export const fundo = (lugar, c) => `<span class="fundo" data-fundo="${lugar}/${c?.uf ?? ""}/${c?.ibge ?? ""}" aria-hidden="true">${mapa(lugar, c?.uf, c?.ibge)}</span>`;
+/** O mesmo contorno, pequeno, para escolher o lugar. */
+export const mapinha = (lugar, c) => fundo(lugar, c).replace('class="fundo"', 'class="mapinha"');
 import("./contornos.json").then((m) => {
   contornos = m.default;
   document.querySelectorAll("[data-fundo]").forEach((e) => { e.innerHTML = mapa(...e.dataset.fundo.split("/")); });

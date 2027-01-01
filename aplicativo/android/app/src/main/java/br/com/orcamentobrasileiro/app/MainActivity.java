@@ -16,7 +16,7 @@ import com.getcapacitor.BridgeActivity;
 
 /**
  * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda aqui.
- * São do aplicativo (src/main.js) as boas-vindas, as escolhas, "Para você", a tela sem internet e as telas da cidade, do estado e de Brasília; o resto é o site.
+ * São do aplicativo (src/main.js) as boas-vindas, as escolhas, o Início, a tela sem internet e as telas da cidade, do estado e de Brasília; o resto é o site.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -88,7 +88,7 @@ public class MainActivity extends BridgeActivity {
         paginas.abrir(pagina, url);
     }
 
-    /** Quantas páginas voltar: de uma página do site, para a anterior ou para "Para você"; de uma escolha, para a tela de antes. */
+    /** Quantas páginas voltar: de uma página do site, para a anterior ou para o Início; de uma escolha, para a tela de antes. */
     private int passosParaTras() {
         WebBackForwardList lista = pagina.copyBackForwardList();
         int aqui = lista.getCurrentIndex();
@@ -140,7 +140,7 @@ public class MainActivity extends BridgeActivity {
         String limpa = url.replaceFirst("[?#].*$", "").replaceFirst("/$", "");
         comecando = url.startsWith(Site.local("")) && url.endsWith("?comeco");
         mostrarBarra();
-        boolean doEstado = url.startsWith(Site.local("estado/"));   // não tem um botão embaixo: a pessoa entra nele por "Para você"
+        boolean doEstado = url.startsWith(Site.local("estado/"));   // não tem um botão embaixo: a pessoa entra nele pelo Início
         findViewById(R.id.aba_inicio).setSelected(doEstado || Site.eTela(url, "inicio") || limpa.equals(Site.INICIO.replaceFirst("/$", "")));
         findViewById(R.id.aba_cidade).setSelected((Site.eDaCidade(url) && !doEstado) || (cidade != null && limpa.equals(cidade.replaceFirst("/$", ""))));
         findViewById(R.id.aba_avisos).setSelected(url.startsWith(Site.local("avisos")));

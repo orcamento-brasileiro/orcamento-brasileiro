@@ -91,37 +91,87 @@ label[for="busca"] { scroll-margin-top: 12px; margin-top: 26px; font-size: 17px;
 .assuntos label:has(:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .assuntos input:focus-visible { outline: none; }
 .pagina > h2 { margin: 28px 0 0; font-size: 24px; }
-/* "Para você": cidade, estado e país do mesmo tamanho */
-.lugar { container-type: inline-size; margin-top: 26px; }
-.lugar + .lugar { margin-top: 30px; }
-.lugar .nome { display: flex; align-items: center; gap: 14px; min-height: 56px; text-decoration: none; }
-.lugar .nome .texto { flex: 1; min-width: 0; }
-.lugar .nome small { display: block; }
-.lugar .nome b { display: block; font-size: 27px; line-height: 1.1; font-weight: 650; letter-spacing: -.01em; overflow-wrap: break-word; }
+/* o Início: os assuntos, e depois os lugares do mesmo tamanho */
+.alto-do-inicio { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mudar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 17px; font-weight: 600; text-decoration: none; }
+.inicio { padding-top: 12px; }
+.inicio h1 { margin-top: 14px; }
+.inicio .linha { margin-top: 6px; line-height: 1.3; text-wrap: balance; }
+.inicio h2 { margin: 24px 0 10px; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0; }
 .bandeira { flex: none; display: grid; place-items: center; width: 60px; height: 42px; }
 .bandeira img { display: block; max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 0 0 1px rgba(29, 28, 26, .14); }
 .bandeira svg { width: 100%; height: 100%; }
-.botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .botoes a { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 12px; border-radius: 14px; background: var(--suave); font-size: 18px; line-height: 1.15; font-weight: 600; text-decoration: none; overflow-wrap: break-word; }
 .botoes a span { flex: 1; min-width: 0; }
-.botoes a:active { background: var(--risco); }
+.botoes a:active, .inteiros a:active { background: var(--risco); }
 .botoes a:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.mudar { margin-top: 32px; }
-.mudar a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-top: 1px solid var(--risco); font-size: 18px; font-weight: 600; text-decoration: none; }
-/* estreita, ou com letra grande: o desenho em cima do nome em todos, para não misturar os dois jeitos na mesma linha */
-@container (max-width: 19.5em) {
-  .botoes a { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 10px 12px; font-size: 17px; }
-  .botoes a span { flex: none; max-width: 100%; }
-  .lugar .nome b { font-size: 24px; }
+.altos a { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 118px; padding: 14px; font-size: 19px; }
+.altos a span { flex: none; max-width: 100%; }
+.altos .desenho { width: 42px; height: 42px; }
+.altos a:last-child:nth-child(odd) { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 74px; }
+.inteiros { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.inteiros a { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; padding: 12px 4px 11px; border: 1.5px solid var(--risco); border-radius: 16px; text-align: center; text-decoration: none; }
+.inteiros span:not(.mapinha, .bandeira) { max-width: 100%; }
+.inteiros b { display: block; font-size: clamp(15px, 5cqi, 17px); line-height: 1.1; font-weight: 600; overflow-wrap: break-word; }
+.inteiros b.comprido { font-size: 15px; }
+.inteiros small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.15; }
+.inteiros :is(.bandeira, .seta) { display: none; }
+.mapinha { flex: none; display: block; width: 56px; height: 46px; }
+.mapinha svg { display: block; width: 100%; height: 100%; animation: chega .4s ease-out; }
+.mapinha path { fill: #e4dfd3; stroke: #fff; stroke-width: .6; stroke-linejoin: round; }
+.mapinha .aqui { fill: #a89f8b; stroke: none; }
+.inicio > .contorno { margin-top: 16px; }
+/* Tela estreita, letra grande ou uma palavra que não cabe num cartão (Tocantinópolis): os lugares viram linhas. A conta é em "em" da letra de .tres-lugares, e com
+   uma letra maior ela dá estreito mais cedo. */
+.tres-lugares { container-type: inline-size; }
+.tres-lugares.longo { font-size: 26px; }
+@container (max-width: 17.5em) {
+  .inteiros { display: block; }
+  .inteiros a { flex-direction: row; gap: 12px; min-height: 62px; padding: 6px 0; border: 0; border-top: 1px solid var(--risco); border-radius: 0; text-align: left; }
+  .inteiros span:not(.mapinha, .bandeira) { flex: 1; min-width: 0; }
+  .inteiros :is(b, b.comprido) { font-size: 18px; }
+  .inteiros .mapinha { display: none; }
+  .inteiros .bandeira { display: grid; width: 46px; height: 32px; }
+  .inteiros .seta { display: block; }
 }
-@container (max-width: 16em) { .botoes { gap: 8px; } .botoes a { padding: 9px 8px; font-size: 16px; } .lugar .nome { gap: 10px; } .lugar .nome b { font-size: 21px; } .lugar .nome b.mais { font-size: 17px; } .bandeira { width: 46px; height: 32px; } .assuntos label { padding: 10px 8px; font-size: 16px; } }
+@container (max-width: 9em) { .inteiros .bandeira { display: none; } .inteiros b.comprido { font-size: 17px; } }   /* só a palavra comprida com letra grande chega aqui */
+@container (max-width: 17.5em) {
+  .botoes a { padding: 8px 10px; gap: 8px; font-size: 17px; }
+  .botoes .desenho { width: 32px; height: 32px; }
+  .altos a { min-height: 96px; padding: 12px; }
+  .inicio .marca-nome svg { width: 30px; height: 30px; }
+}
+@container (max-width: 15.5em) {   /* o desenho em cima do nome em todos, para não misturar os dois jeitos na mesma linha */
+  .botoes { gap: 8px; }
+  .botoes a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 9px 8px; font-size: 16px; }
+  .botoes a span { flex: none; max-width: 100%; }
+  .bandeira { width: 46px; height: 32px; }
+  .assuntos label { padding: 10px 8px; font-size: 16px; }
+}
+/* trocar a cidade, no alto de "O que você quer ver?" */
+.trocar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 66px; margin-top: 16px; padding: 10px 14px; border-radius: 14px; background: var(--suave); text-decoration: none; }
+.trocar:active { background: var(--risco); }
+.trocar > span:not(.bandeira) { flex: 1 1 auto; width: min-content; min-width: 0; }   /* "Trocar" só desce quando a maior palavra do nome não cabe ao lado dele */
+.trocar .bandeira { width: 46px; height: 32px; }
+.trocar b { display: block; font-size: 19px; line-height: 1.15; font-weight: 600; overflow-wrap: break-word; }
+.trocar small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.2; }
+.trocar em { flex: none; font-size: 17px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--borda); text-underline-offset: 4px; }
+@container (max-width: 15.5em) {
+  .trocar { flex-wrap: wrap; }
+  .trocar > span:not(.bandeira) { flex: 1 1 7.5em; } .trocar b.comprido { font-size: 15px; }
+  .trocar .bandeira { width: 36px; height: 26px; }
+  .alto-do-inicio { gap: 8px; }
+  .inicio .marca-nome { gap: 7px; font-size: 15px; }
+  .mudar { gap: 6px; font-size: 16px; }
+  .mudar svg { width: 19px; height: 19px; }
+}
 /* o contorno do lugar, bem de leve, atrás do nome */
-:is(.lugar, .topo-da-cidade) { position: relative; z-index: 0; }
+.topo-da-cidade { position: relative; z-index: 0; }
 .fundo { position: absolute; z-index: -1; pointer-events: none; }
 .fundo svg { display: block; width: 100%; height: 100%; animation: chega .4s ease-out; }
 .fundo path { fill: #f3f0e9; stroke: #fff; stroke-width: .6; stroke-linejoin: round; }
 .fundo .aqui { fill: #ddd7ca; }
-.lugar .fundo { right: 26px; top: -20px; width: 116px; height: 116px; }
 .topo-da-cidade .fundo { right: 8px; top: 6px; width: 172px; height: calc(100% - 12px); max-height: 190px; }
 
 /* os avisos */
@@ -511,6 +561,78 @@ a.fora { align-self: flex-start; }
 .do-cartao .pontos { margin: 0 0 12px; font-size: 17px; color: inherit; }
 .do-cartao .fonte { color: var(--cinza); font-size: 16px; }
 .cartao .botao { position: sticky; bottom: 16px; flex: none; width: auto; margin: 6px var(--lado) 18px; box-shadow: 0 0 0 16px #fff, -10px 10px 0 10px #fff, 10px 10px 0 10px #fff; }   /* o branco em volta esconde o texto que passa por baixo */
+
+/* a folha do Início: o assunto com os três lugares juntos */
+.folha { container-type: inline-size; max-height: calc(100dvh - 44px); overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+.folha.ja { animation: none; } .folha.ja::backdrop { animation: none; }
+.folha.desce { translate: 0 100% !important; transition: translate .17s ease-in; }
+.folha.desce::backdrop { opacity: 0; transition: opacity .17s; }
+.cab-da-folha { position: sticky; top: 0; z-index: 1; flex: none; display: flex; align-items: center; gap: 12px; padding: 24px var(--lado) 0; background: #fff; touch-action: none; }
+.puxador { position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--risco); }
+.cab-da-folha .desenho { width: 44px; height: 44px; }
+.folha h2 { flex: 1; min-width: 0; padding: 0; font-size: 28px; line-height: 1.1; outline: none; }
+.fechar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--suave); }
+.fechar:active { background: var(--risco); }
+.da-folha { padding: 0 var(--lado) 18px; }
+.frase { margin-top: 12px; font-size: 18px; line-height: 1.25; color: var(--cinza); text-wrap: balance; }
+.frase.de-todos { margin-top: 5px; }
+.inteiro { white-space: nowrap; }
+.total { margin-top: 4px; font-size: 20px; line-height: 1.1; font-weight: 600; }
+.total:has(.inteiro) b { font-size: min(44px, 13cqw); }
+.total b { margin-right: 2px; font-size: min(38px, 11.2cqw); white-space: nowrap; font-weight: 700; letter-spacing: -.02em; }
+.amostra { background: linear-gradient(rgba(255, 255, 255, var(--branco, 0)), rgba(255, 255, 255, var(--branco, 0))), var(--cor); }
+.amostra.t1 { --branco: .38; } .amostra.t2 { --branco: .68; } .duas .amostra.t1 { --branco: .55; }
+.somada i { min-width: 5px; }
+.somada { display: flex; gap: 3px; height: 38px; margin-top: 14px; border-radius: 9px; overflow: hidden; }
+.folha h3 { margin: 16px 0 2px; font-size: 18px; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.partes li + li { border-top: 1px solid var(--risco); }
+.partes a { display: flex; align-items: center; gap: 11px; min-height: 62px; padding: 8px 0; text-decoration: none; }
+.partes a:active { background: var(--suave); }
+.partes .amostra { flex: none; width: 16px; height: 16px; border-radius: 5px; }
+.partes .amostra.sem { background: none; box-shadow: inset 0 0 0 1.5px var(--borda); }
+.partes .bandeira { width: 46px; height: 32px; }
+.partes a > span:not(.bandeira) { flex: 1; min-width: 0; }
+.partes span > b { display: block; font-size: 18px; line-height: 1.12; font-weight: 600; overflow-wrap: break-word; }
+.partes small { display: block; margin-top: 1px; font-size: 15px; line-height: 1.2; text-wrap: balance; }
+.partes .valor { flex: none; font-size: 25px; line-height: 1; font-weight: 700; text-align: right; white-space: nowrap; }
+.partes .valor.pouco, .por-extenso .valor { font-size: 20px; } .partes .valor.pouco { max-width: 4.6em; white-space: normal; font-size: 18px; line-height: 1.1; }
+.pe { margin-top: 8px; font-size: 15px; line-height: 1.3; color: var(--cinza); text-wrap: pretty; }
+.ir-para { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 13px 14px; border-radius: 14px; background: var(--suave); text-decoration: none; }   /* a prefeitura sem número, e a busca de contratos */
+.ir-para:active { opacity: .6; }
+.ir-para span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.ir-para b { display: block; font-size: 18px; line-height: 1.15; font-weight: 600; }
+.ir-para small { display: block; margin-top: 4px; font-size: 16px; line-height: 1.28; text-wrap: pretty; }
+.ir-para em { display: block; margin-top: 7px; font-size: 17px; line-height: 1.2; font-style: normal; font-weight: 600; color: #14683a; }
+.ir-para.so { min-height: 54px; padding: 8px 14px; } .ir-para.so svg { flex: none; }
+.para-que { margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(rgba(255, 255, 255, .84), rgba(255, 255, 255, .84)), var(--cor); font-size: 17px; line-height: 1.3; }
+.para-que b { font-size: 18px; line-height: 1.2; font-weight: 600; } .para-que p { margin: 4px 0 0; text-wrap: pretty; }
+.caixas { margin-top: 14px; }
+.caixas + .pe { margin-top: 12px; }
+.caixas div { --branco: .86; padding: 12px; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, var(--branco)), rgba(255, 255, 255, var(--branco))), var(--cor); }
+.caixas .caixa-1 { --branco: .68; margin-top: 12px; border-radius: 16px; } .caixas .caixa-2 { --branco: .46; margin-top: 12px; border-radius: 12px; }
+.caixas a, .caixas p { display: flex; align-items: center; gap: 10px; min-height: 58px; margin: 0; padding: 2px 4px; text-decoration: none; }
+.caixas a:active { opacity: .6; }
+.caixas span { flex: 1; min-width: 0; font-size: 17px; line-height: 1.15; overflow-wrap: break-word; }
+.caixas b { display: block; margin-top: 3px; font-size: 27px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+.caixas .seta { color: var(--cinza); }
+@container (max-width: 20em) { .caixas div { padding: 10px; } .caixas b { font-size: 24px; } .partes b.comprido { font-size: 16px; } .partes .valor { font-size: 23px; } .por-extenso .valor { font-size: 20px; } }
+@container (max-width: 17em) { .caixas div { padding: 8px 6px; } .caixas b { font-size: 21px; } .caixas span { font-size: 16px; } .folha h2 { font-size: 25px; } .cab-da-folha .desenho { width: 36px; height: 36px; } .partes b.comprido { font-size: 15px; } .partes .valor { font-size: 21px; } .partes .valor.pouco { font-size: 16px; } .por-extenso .valor { font-size: 19px; } }
+@container (max-width: 16em) { .sai:not(.fica) { display: none; } }
+@container (max-width: 20.5em) {   /* o valor por extenso vai para baixo do nome */
+  .por-extenso a { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px 11px; }
+  .por-extenso .valor { grid-area: 2 / 2; text-align: left; } .por-extenso :is(.amostra, .seta) { grid-row: 1 / 3; align-self: center; } .por-extenso .seta { grid-column: 3; }
+}
+@container (max-width: 25em) {   /* Pindamonhangaba */
+  .por-extenso.nome-longo a { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px 11px; }
+  .por-extenso.nome-longo .valor { grid-area: 2 / 2; text-align: left; } .por-extenso.nome-longo :is(.amostra, .seta) { grid-row: 1 / 3; align-self: center; } .por-extenso.nome-longo .seta { grid-column: 3; }
+}
+@container (max-width: 18em) { .partes.nome-longo b.comprido { font-size: 14px; } .partes.nome-longo a { gap: 7px; } .partes .inteiro { white-space: normal; } }
+@container (max-width: 15.5em) {   /* e os outros também */
+  .cab-da-folha { gap: 9px; } .folha h2 { font-size: 23px; } .cab-da-folha .desenho { width: 30px; height: 30px; }
+  .partes a { gap: 9px; } .partes .bandeira { width: 36px; height: 26px; }
+  .partes a:has(.valor) { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 3px 9px; }
+  .partes .valor { grid-area: 2 / 2; text-align: left; } .partes .seta { grid-area: 1 / 3; }
+}
 
 /* estreita, ou com letra grande: tudo um pouco menor, para nenhuma palavra quebrar no meio */
 @container (max-width: 21em) {

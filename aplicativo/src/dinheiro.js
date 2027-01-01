@@ -219,7 +219,7 @@ function doLugar([nome, tipo, bairro, rua, telefone, cep], c) {
     <p class="fonte">O endereço e o telefone são do cadastro do Ministério da Saúde e podem ter mudado.</p>`;
 }
 
-/** Os assuntos de "Para você" que não têm faixa nesta cidade abrem no capítulo. */
+/** Os assuntos do Início que não têm faixa nesta cidade abrem no capítulo. */
 const SEM_FAIXA = { ruas: "ruas", saude: "saude", educacao: "educacao" };
 /** Abre a coluna (dinheiro), as outras áreas (outras), uma área (area/saude) ou uma pergunta dela (area/saude/quem). */
 export async function abrir([nome, area, id], c, mostrar, site) {

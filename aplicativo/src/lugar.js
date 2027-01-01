@@ -9,7 +9,7 @@ export const FALAS = {
   df: { quem: "o governo do DF", de: "do governo do DF", todos: "o governo do DF e a Câmara Legislativa gastaram", busca: "Polícia, escola…" },   // Brasília não é comparada com ninguém
 };
 const DO = new Set("AC AM AP CE DF ES MA PA PI PR RJ RN RS TO".split(" ")), DA = new Set(["BA", "PB"]);
-export const deUf = (uf) => `${DO.has(uf) ? "do" : DA.has(uf) ? "da" : "de"} ${UFS[uf]}`;
+export const deUf = (uf) => `${DO.has(uf) ? "do" : DA.has(uf) ? "da" : "de"} ${UFS[uf]}`, emUf = (uf) => `${DO.has(uf) ? "no" : DA.has(uf) ? "na" : "em"} ${UFS[uf]}`, paraUf = (uf) => `para ${DO.has(uf) ? "o " : DA.has(uf) ? "a " : ""}${UFS[uf]}`;
 /** O código do estado no IBGE são os dois primeiros números do da cidade. */
 export const codigoDoEstado = (ibge) => Number(String(ibge).slice(0, 2));
 

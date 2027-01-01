@@ -9,8 +9,8 @@ enum Site {
 
     static func local(_ tela: String) -> String { telas + tela }
 
-    /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez.
-    static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") }
+    /// Uma tela do aplicativo, com ou sem o "?comeco" da primeira vez, ou uma de dentro dela ("inicio/saude").
+    static func eTela(_ url: String, _ tela: String) -> Bool { url == local(tela) || url.hasPrefix(local(tela) + "?") || url.hasPrefix(local(tela) + "/") }
 
     /// Uma tela com os números da cidade ou do estado: todas as do aplicativo, menos as de escolher e a de sem internet.
     static func eDaCidade(_ url: String) -> Bool {

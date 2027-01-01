@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 /// O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda
-/// aqui. São do aplicativo (../src/main.js) as boas-vindas, as escolhas, "Para você", a tela sem internet e as telas da cidade, do estado e de
+/// aqui. São do aplicativo (../src/main.js) as boas-vindas, as escolhas, o Início, a tela sem internet e as telas da cidade, do estado e de
 /// Brasília; o resto é o site.
 final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UITabBarDelegate {
     private enum Aba: Int, CaseIterable {
@@ -150,7 +150,7 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         let doSite = !url.hasPrefix(Site.esquema)
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
         mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
-        // O estado não tem um botão embaixo: a pessoa entra nele por "Para você".
+        // O estado não tem um botão embaixo: a pessoa entra nele pelo Início.
         let aba: Aba? = Site.eTela(url, "inicio") || url.hasPrefix(Site.local("estado/")) || (doSite && limpa(url) == limpa(Site.inicio)) ? .inicio
             : Site.eDaCidade(url) || (doSite && Site.cidade.map(limpa) == limpa(url)) ? .cidade
             : url.hasPrefix(Site.local("avisos")) ? .avisos : nil

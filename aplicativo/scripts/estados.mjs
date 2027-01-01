@@ -7,8 +7,9 @@
 // Brasília é cidade e estado: o arquivo dela tem o código da cidade e junta as duas páginas do site. Ela não é comparada com ninguém.
 //
 // Para se um pedaço da página não foi reconhecido ou se um texto ficou para trás: o que o site mostra, o aplicativo mostra.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { FALAS } from "../src/lugar.js";
 import { curta } from "../src/texto.js";
 import { AREAS as DA_CIDADE, contasDaArea, juntar, maiuscula, parte as parteDaCidade, repartir, soma } from "./areas.mjs";
@@ -16,6 +17,7 @@ import { converter, faltando } from "./converter.mjs";
 import { temContato, temCpf } from "./cpf.mjs";
 import { emTudo, igualar, lapidar } from "./lapidar.mjs";
 import { abrirSite } from "./site.mjs";
+import { BRUTAS, cobrou, coluna, DEDUCOES, TRIBUTOS } from "./somar.mjs";
 
 const [pastaDita, ...so] = process.argv.slice(2);
 if (!pastaDita) throw new Error("diga a pasta: node --max-old-space-size=6000 scripts/estados.mjs <pasta> [siglas dos estados]");
@@ -50,7 +52,7 @@ const parte = (cod) => PARTES[cod] ?? parteDaCidade(cod);
 /** Os assuntos, na ordem do aplicativo, e as perguntas da página de cada um. */
 const CAPITULOS = [
   ["para-onde", "Para onde vai o dinheiro", "Para onde vai", "Cada área, com o que se gasta e o que mudou com os anos", ["areas", "com-o-que", "dentro", "evolucao"]],
-  ["contas", "As contas fecham?", "Contas e dívida", "O que entrou, o que sobrou ou faltou e a dívida", ["receitas", "divida", "capag", "ano-atual"]],
+  ["contas", "As contas fecham?", "Contas e dívida", "O que entrou, o que sobrou ou faltou e a dívida", ["receitas", "impostos", "divida", "capag", "ano-atual"]],
   ["emendas", "Emendas dos políticos", "Emendas", "O dinheiro que deputados e senadores mandam", ["emendas", "emendas-estaduais"]],
   ["servidores", "Servidores", "Servidores", "Os salários, as aposentadorias, o teto e o portal", ["pessoal", "previdencia", "teto", "transparencia"]],
   ["compras", "Compras e contratos", "Compras e contratos", "Os contratos e o preço dos remédios", ["contratos", "precos"]],
@@ -65,7 +67,7 @@ const CAPITULOS = [
 ];
 
 /** As perguntas que todo estado tem. Sem uma delas, a página do site mudou de forma e o que falta passaria despercebido. */
-const SEMPRE = ["areas", "com-o-que", "evolucao", "receitas", "divida", "capag", "emendas", "pessoal", "previdencia", "transparencia", "contratos", "saude", "educacao", "seguranca", "saneamento", "saiu-voltou", "obras-paradas"];
+const SEMPRE = ["areas", "com-o-que", "evolucao", "receitas", "impostos", "divida", "capag", "emendas", "pessoal", "previdencia", "transparencia", "contratos", "saude", "educacao", "seguranca", "saneamento", "saiu-voltou", "obras-paradas"];
 
 /** As frases da página em palavras comuns, com o número na frente (os moldes de src/texto.js). Os números não mudam. */
 const FRASES = [
@@ -102,7 +104,7 @@ const DAS_EMENDAS = { emendas: { "Encargos especiais": "Sem área definida (emen
 const LEGENDA = /^O limite, \d+%\.$|^por morador, e o total ao lado$/;   // o que explicava uma linha ou uma coluna do desenho do site
 
 const site = await abrirSite(), { lib, peca } = site;
-const { docCidades, docEstados, medianaDa, NOMES_UF } = await lib("cidades"), { anosDe, fichaDe, pacoteDe } = await lib("ficha"), html = await lib("ficha-html"), { avisosDe } = await lib("avisos"), { moedaCurta } = await lib("formato"), { GLOSSARIO } = await lib("glossario");
+const { docCidades, docEstados, medianaDa, NOMES_UF } = await lib("cidades"), { anosDe, fichaDe, pacoteDe } = await lib("ficha"), html = await lib("ficha-html"), { avisosDe } = await lib("avisos"), { moedaCurta, moedaExtenso } = await lib("formato"), { GLOSSARIO } = await lib("glossario");
 const nf = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }), reais = (v) => `R$\u00a0${nf.format(v)}`;
 
 function ler(pagina, onde) {
@@ -128,6 +130,25 @@ function contaDe({ contas: k, pop }, q) {
     { n: `Recebeu em ${k.ano}`, v: moedaCurta(k.receita), s: `${reais(k.receita / pop)} por morador`, cor: "entrou" }, { n: "Gastou", v: moedaCurta(k.despesa), s: `${reais(k.despesa / pop)} por morador`, cor: "saiu" },
     { n: sobrou ? "Sobrou" : "Faltou", v: moedaCurta(dif), s: `${n < 1 ? "menos de R$\u00a01" : reais(n)} ${sobrou ? "de" : "para"} cada R$\u00a0100 que entraram`, cor: "resto" },
   ] };
+}
+
+/** Os impostos que o governo do estado cobra, que a página do site só mostra juntos: as linhas da receita (DCA, Anexo I-C) e onde a pessoa paga cada um. O DF cobra também os
+ *  de prefeitura. */
+const IMPOSTOS = [
+  ["ICMS", "nos preços do que se compra", ["1.1.1.4.50.1.0", "1.1.1.4.50.2.0"]], ["IPVA", "sobre carros e motos", ["1.1.1.2.51.0.0"]], ["ITCMD", "sobre heranças e doações", ["1.1.1.2.52.0.0"]],
+  ["Imposto de renda", "descontado do salário dos servidores", ["1.1.1.3.03.0.0"]], ["Taxas", "Detran, Justiça e outras", ["1.1.2.0.00.0.0"]],
+  ["ISS", "sobre serviços", ["1.1.1.4.51.1.0"]], ["IPTU", "sobre casas e terrenos", ["1.1.1.2.50.0.0"]], ["ITBI", "na compra de imóveis", ["1.1.1.2.53.0.0"]], ["Iluminação pública", "na conta de luz", ["1.2.4.0.00.0.0"]],
+];
+if (IMPOSTOS.flatMap(([, , linhas]) => linhas).sort().join() !== [...TRIBUTOS.estado].sort().join()) throw new Error("os impostos daqui não são os de scripts/somar.mjs");
+const receitasBrutas = {}, receitaDe = (ano, ibge) => (receitasBrutas[ano] ??= JSON.parse(gunzipSync(readFileSync(new URL(`../../data/raw/siconfi/dca-ic/${ano}.json.gz`, import.meta.url)))))[ibge];
+function impostosDe(c) {
+  const brutas = coluna(receitaDe(c.ano, c.ibge), BRUTAS), deducoes = coluna(receitaDe(c.ano, c.ibge), DEDUCOES), linhas = IMPOSTOS.map(([n, s, l]) => ({ n, s: n === "Taxas" && c.ibge === 53 ? "Detran, lixo e outras" : s, v: cobrou(l, brutas, deducoes) })).filter((l) => l.v > 0).sort((a, b) => b.v - a.v);
+  if (linhas[0]?.n !== "ICMS") throw new Error(`o ICMS não é o maior imposto do estado ${c.uf}`);
+  return {
+    id: "impostos", p: `Que impostos ${c.ibge === 53 ? "o governo do DF" : "o governo do estado"} cobra?`, r: [`O que moradores e empresas pagaram direto a ele em ${c.ano}: <b>${moedaExtenso(soma(linhas.map((l) => l.v)))}</b>.`],
+    b: [{ t: "lista", l: linhas.map(({ n, s, v }) => ({ n, v: moedaCurta(v), s, p: Math.round((v / linhas[0].v) * 1000) / 10 })) }, ...(c.ibge === 53 ? [] : [{ t: "p", x: "A Constituição manda o estado passar às cidades 25% do ICMS e 50% do IPVA." }])],
+    f: "Fonte: contas declaradas ao Tesouro Nacional (DCA, Anexo I-C).",
+  };
 }
 
 /** O texto da página nas palavras daqui. `c`: o estado; `ficha`, as contas do ano mostrado. */
@@ -240,6 +261,7 @@ async function lugar(c) {
     for (const [id, q] of Object.entries(lida.perguntas)) if (!perguntas[id]) q.no = "/estados/df/";   // o endereço dela no site, para mandar
     for (const [id, q] of Object.entries(perguntas)) lida.perguntas[id] ??= q;
   }
+  lida.perguntas.impostos = impostosDe(c);
   const d = arrumar(polir(lida, c, ficha, nomeDe, dono), nome), doAlto = pilha(c, d, areas, nomeDa, dono);
   igualar(d.perguntas, (doAlto.abertas.saude?.n ?? 0) + (doAlto.abertas.educacao?.n ?? 0));
   const cidades = d.perguntas.cidades?.b.find((b) => b.t === "lista")?.l.length, sao = docCidades.cidades.filter((k) => k.uf === c.uf).length;

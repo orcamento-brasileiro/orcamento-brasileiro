@@ -1,4 +1,4 @@
-// As telas que são do próprio aplicativo, porque têm de funcionar sem rede: as boas-vindas, a cidade, os assuntos, os avisos, "Para você" e
+// As telas que são do próprio aplicativo, porque têm de funcionar sem rede: as boas-vindas, a cidade, os assuntos, os avisos, o Início e
 // "sem internet". Nada aqui pede conta: o que a pessoa escolhe fica guardado só no aparelho.
 // A cidade e o estado inteiros também são daqui (dinheiro.js e perguntas.js). O governo federal é o site, aberto pelo aparelho dentro do aplicativo
 // (MainActivity.java e Tela.swift).
@@ -6,14 +6,15 @@ import "@fontsource-variable/gabarito";
 import "./estilo.css";
 import CIDADES from "./cidades.json";
 import * as avisos from "./avisos.js";
-import { ASSUNTOS, COMUNS, paraVoce } from "./assuntos.js";
-import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
+import { ASSUNTOS, escolhidos } from "./assuntos.js";
+import { arquivo, caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
 import * as dinheiro from "./dinheiro.js";
-import { bandeira, CIDADEZINHA, desenhoDoAssunto, fundo } from "./desenhos.js";
-import { lugarDe } from "./lugar.js";
+import { bandeira, CIDADEZINHA, desenhoDoAssunto } from "./desenhos.js";
+import { abrirFolha, telaDoInicio, tirarFolha } from "./inicio.js";
+import { emUf, lugarDe } from "./lugar.js";
 import { mandar } from "./mandar.js";
 import * as perguntas from "./perguntas.js";
-import { esquecerNomes, semDados } from "./telas.js";
+import { desviar, esquecerNomes, repor, semDados, semRepetir } from "./telas.js";
 import { deCidade, escapar as x, procurar, UFS } from "./texto.js";
 
 const tela = document.getElementById("tela");
@@ -25,6 +26,7 @@ const MARCA = `<svg width="34" height="34" viewBox="0 0 132 132" aria-hidden="tr
 
 /** Troca a tela. O título recebe o foco, para o leitor de tela anunciar onde a pessoa está. */
 function mostrar(html, titulo) {
+  tirarFolha();
   tela.innerHTML = html;
   document.documentElement.dataset.site = "";   // o endereço desta tela no site, para enviar: só as da cidade e do estado têm (telas.js)
   document.title = `${titulo} · Orçamento Brasileiro`;
@@ -85,25 +87,21 @@ function telaCidade() {
   });
 }
 
-// --- 3. O que aparece em "Para você", para quem quiser mudar -------------------------------------------------------------------------------------
+// --- 3. Mudar o Início: a cidade e os assuntos -----------------------------------------------------------------------------------
 function telaAssuntos() {
-  const c = cidade(), g = gosta(), marcado = g.assuntos.length ? g.assuntos : COMUNS;   // sem escolha ainda, os que já aparecem em "Para você"
-  const lugares = [["cidade", c?.nome, "Sua cidade"], ["estado", c && c.uf !== "DF" ? UFS[c.uf] : null, "Seu estado"], ["uniao", "Governo federal", "O país"]].filter(([, nome]) => nome);
+  const c = cidade(), marcado = escolhidos(gosta()).map(([cod]) => cod);   // sem escolha ainda, os que já aparecem no Início
   mostrar(`<main class="pagina">
     <h1 tabindex="-1">O que você quer ver?</h1>
-    <p class="linha">Escolha quantos quiser. Eles aparecem primeiro quando você abrir o aplicativo.</p>
+    ${c ? `<a class="trocar" href="#/cidade">${bandeira("cidade", c)}<span><b${/\S{14}/.test(c.nome) ? ' class="comprido"' : ""}>${x(c.nome)}</b><small>${c.uf === "DF" ? "sua cidade e seu estado" : `sua cidade, ${emUf(c.uf)}`}</small></span><em>Trocar</em></a>` : `<a class="contorno" href="#/cidade">Escolher a minha cidade</a>`}
+    <h2>Assuntos</h2>
     <div class="assuntos" role="group" aria-label="Assuntos">${ASSUNTOS.map(([cod, nome]) => `<label><input type="checkbox" name="assunto" value="${cod}"${marcado.includes(cod) ? " checked" : ""}>${desenhoDoAssunto(cod)}<span>${nome}</span></label>`).join("")}</div>
-    ${lugares.length > 1 ? `<h2>De quem?</h2>
-    <div role="group" aria-label="De quem">${lugares.map(([id, nome, sub]) => `<label class="chave"><span><b>${x(nome)}</b><small>${sub}</small></span><input type="checkbox" role="switch" name="lugar" value="${id}"${g.lugares.includes(id) ? " checked" : ""}></label>`).join("")}</div>` : ""}
     <div class="fim">
       <button type="button" class="botao" id="guardar">Guardar</button>
     </div>
   </main>`, "O que você quer ver");
-  const marcados = (nome) => [...tela.querySelectorAll(`input[name="${nome}"]:checked`)].map((i) => i.value);
-  document.getElementById("guardar").onclick = () => {
-    guardarGosto({ assuntos: marcados("assunto"), lugares: lugares.length > 1 ? marcados("lugar") : g.lugares });
-    ir("inicio");
-  };
+  const guardar = () => guardarGosto({ assuntos: [...tela.querySelectorAll('input[name="assunto"]:checked')].map((i) => i.value) });
+  document.getElementById("guardar").onclick = () => { guardar(); ir("inicio"); };
+  tela.querySelector('[href="#/cidade"]').addEventListener("click", guardar);   // o que já estava marcado não se perde
 }
 
 // --- 2. Escolher os avisos ---------------------------------------------------------------------------------------
@@ -141,23 +139,20 @@ async function telaAvisos(aindaAqui) {
   };
 }
 
-// --- 4. Para você: o começo do aplicativo ------------------------------------------------------------------------------
-function telaInicio() {
-  const c = cidade(), QUEM = { cidade: "Sua cidade", estado: "Seu estado", uniao: "O país" };
-  const partes = paraVoce(c, gosta(), UFS), endereco = (onde) => (onde.startsWith("#") ? onde : SITE + onde);
-  mostrar(`<main class="pagina">
-    <p class="marca-nome">${MARCA}<span>Orçamento Brasileiro</span></p>
-    <h1 class="so-leitor" tabindex="-1">Para você</h1>
-    ${partes.map((p) => `<section class="lugar">${fundo(p.lugar, c)}
-      <a class="nome" href="${endereco(p.endereco)}">${bandeira(p.lugar, c)}<span class="texto"><small>${QUEM[p.lugar]}</small><b${/\S{12}/.test(p.nome) ? ' class="mais"' : ""}>${x(p.nome)}</b></span>${DIREITA}</a>
-      <div class="botoes">${p.botoes.map(([nome, onde, cod]) => `<a href="${endereco(onde)}">${desenhoDoAssunto(cod)}<span>${nome}</span></a>`).join("")}</div>
-    </section>`).join("")}
-    <ul class="mudar">
-      <li><a href="#/assuntos">Mudar o que aparece aqui${DIREITA}</a></li>
-      <li><a href="#/cidade">${c ? "Trocar de cidade" : "Escolher uma cidade"}${DIREITA}</a></li>
-      <li><a href="${SITE}/">Página inicial do site${DIREITA}</a></li>
-    </ul>
-  </main>`, "Para você");
+// --- 4. O Início (inicio.js) ---------------------------------------------------------------------------------------------------
+/** `cod`: o assunto com a folha aberta. A tela de baixo só é desenhada de novo se mudou. */
+function telaInicio(cod) {
+  const c = cidade(), g = gosta(), feito = JSON.stringify([c?.ibge, g.assuntos]), ja = tela.querySelector(".inicio")?.dataset.feito === feito;
+  if (cod && !(c && ASSUNTOS.some(([a]) => a === cod))) return desviar("#/inicio");
+  if (!ja) {
+    mostrar(telaDoInicio({ marca: MARCA, cidade: c, gosta: g }), "Início");
+    tela.querySelector(".inicio").dataset.feito = feito;
+    repor(tela);
+  }
+  if (cod) return abrirFolha(cod, c, !ja);
+  tirarFolha();
+  if (semRepetir("#/inicio")) return;
+  if (c) arquivo("juntos", c.ibge);   // para a folha abrir na hora
 }
 
 // --- 5. Sem internet -------------------------------------------------------------------------------------------------
@@ -181,7 +176,7 @@ async function navegar() {
   if (nome === "boas-vindas") return telaBoasVindas();
   if (nome === "assuntos") return telaAssuntos();
   if (nome === "avisos" && c) return telaAvisos(aindaAqui);
-  if (nome === "inicio") return telaInicio();
+  if (nome === "inicio") return telaInicio(resto[0]);
   const modulo = ["dinheiro", "outras", "area"].includes(nome) ? dinheiro : ["tudo", "cap", "p", "emendas", "contratos"].includes(nome) ? perguntas : null;
   // Uma tela com defeito diz que não abriu, em vez de deixar a de antes no lugar, como se o toque não tivesse feito nada.
   const quebrou = (e) => { semDados(lugar, mostrarSe, "Não deu para abrir esta página"); throw e; };

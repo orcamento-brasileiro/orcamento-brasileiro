@@ -387,7 +387,8 @@ export default function Explorer() {
       <p class="exp-nota">
         <Show when={estado().vista === "mapa"}>Cada bloco é proporcional à dotação; clique para descer um nível. </Show>
         <Show when={estado().vista === "cascata"}>Na cascata, em cada nível aparecem os oito maiores e os outros ficam em “mais N”; cada caixa é proporcional ao valor dentro do seu nível (“Tamanho real” põe todas na escala do total). </Show>
-        * {anoCorrente} ainda em execução. Pago = realizado ÷ dotação atualizada.
+        <Show when={resumo()?.anos.some((a) => a.ano === anoCorrente)}>* {anoCorrente} ainda em execução. </Show>
+        Pago = realizado ÷ dotação atualizada.
         <Show when={!estado().semRefin && trilha().length === 0}> Os totais incluem o refinanciamento da dívida pública.</Show>
       </p>
     </div>

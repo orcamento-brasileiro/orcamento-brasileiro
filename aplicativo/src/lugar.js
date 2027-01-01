@@ -23,10 +23,12 @@ export const doEstado = (c) => ({ nome: UFS[c.uf], uf: c.uf, ibge: codigoDoEstad
 export const oBrasil = { nome: "Governo federal", ibge: "brasil", caminho: "", lugar: "brasil", raiz: "#/brasil/", indice: "#/inicio/brasil", fala: FALAS.brasil, de: "do governo federal", em: "no governo federal", tudo: "Tudo sobre o governo federal", assina: "Governo federal" };
 /** As telas de outra cidade, aberta no mapa ou na busca do Início: a escolhida continua a mesma. */
 export const deOutra = (c) => ({ ...daCidade(c), raiz: `#/de/${c.ibge}/`, indice: `#/de/${c.ibge}/tudo`, outra: true });
-/** O lugar de um endereço daqui e o resto dele: "#/estado/area/saude" → [o estado, ["area", "saude"]]. `achar` dá a cidade de um código do IBGE. */
+/** As telas de um estado que não é o da cidade escolhida: uma pergunta guardada antes de a pessoa trocar de cidade (guardar.js). `c`: uma cidade dele. */
+const deOutroEstado = (c) => ({ ...doEstado(c), raiz: `#/uf/${c.uf}/`, indice: `#/uf/${c.uf}/tudo`, tudo: `Tudo sobre ${["RJ", "SP"].includes(c.uf) ? `o estado ${deUf(c.uf)}` : aUf(c.uf)}`, outra: true });   // esses dois têm o nome da capital
+/** O lugar de um endereço daqui e o resto dele: "#/estado/area/saude" → [o estado, ["area", "saude"]]. `achar` dá a cidade de um código do IBGE, ou uma do estado, pela sigla. */
 export function lugarDe(endereco, c, achar) {
   const [, ...partes] = endereco.split(/[/?]/), estado = partes[0] === "estado";
   if (partes[0] === "brasil") return [oBrasil, partes.slice(1)];
-  if (partes[0] === "de") { const o = achar?.(partes[1]); return o ? [deOutra(o), partes.slice(2)] : [null, [""]]; }
+  if (["de", "uf"].includes(partes[0])) { const o = achar?.(partes[1]); return o ? [partes[0] === "uf" ? deOutroEstado(o) : deOutra(o), partes.slice(2)] : [null, [""]]; }
   return [c && (estado && c.uf !== "DF" ? doEstado(c) : daCidade(c)), estado ? partes.slice(1) : partes];
 }

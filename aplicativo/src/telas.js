@@ -1,10 +1,15 @@
 // O que as telas da cidade e do estado têm em comum: voltar para onde a pessoa estava, a passagem de uma tela para a outra e as peças pequenas.
 import { acertarTiras } from "./figuras.js";
+import { barraDeBaixo } from "./avisos.js";
+import { ligarGuardar } from "./guardar.js";
+import { ligarRelogio } from "./relogio.js";
 import { escapar as x } from "./texto.js";
 
 const ponta = (d, classe) => `<svg class="${classe}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const SETA = ponta("M9 5l7 7-7 7", "seta"), VOLTA = ponta("M15 5l-7 7 7 7", "volta"), FORA = ponta("M7 17L17 7M9 7h8v8", "seta"), LISTA = ponta("M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01", "seta");
 const DUVIDA = ponta("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6M12 16.6h.01", ""), MANDAR = ponta("M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12.5V20h14v-7.5", "");
+const PAUSA = ponta("M9 5.5v13M15 5.5v13", "pausa"), TOCA = ponta("M8 5.5v13l10.5-6.5z", "toca");
+export const GUARDA = ponta("M6.5 4h11v16L12 15.8 6.5 20z", "guarda");
 export const reais = (n) => `R$\u00a0${n}`;
 export const milhar = (n) => new Intl.NumberFormat("pt-BR", Number.isInteger(n) ? {} : { minimumFractionDigits: n < 10 ? 2 : 0 }).format(n);
 
@@ -101,9 +106,9 @@ function animar(jeito, desenhar) {
   return troca.updateCallbackDone;
 }
 /** Desenha a tela {html, titulo, nome, site, ligar}. `nome` é como o botão de voltar a chama; `site`, o endereço dela no site, para enviar; `tituloDaFonte`, o da folha do "?"; `assina`, o que
- *  muda no que vai em "mandar": {assina: o pé da imagem, lugar, texto: a mensagem}. Quem ainda vai mexer na tela espera (await) ela estar desenhada. */
+ *  muda no que vai em "mandar": {assina: o pé da imagem, lugar, texto: a mensagem}; `semBarra`: a barra do aplicativo some. Quem ainda vai mexer na tela espera (await) ela estar desenhada. */
 export function pintar(t, mostrar) {
-  return animar("entra", () => {
+  const desenhar = () => animar("entra", () => {
     if (mostrar(t.html, t.titulo) === false) return;   // a pessoa já foi para outra tela
     nomes[location.hash] = t.nome;
     site = t.site ?? "";
@@ -117,6 +122,8 @@ export function pintar(t, mostrar) {
     t.ligar?.(tela);
     repor(tela);
   });
+  // A barra muda antes: no meio da passagem, a tela que muda de altura corta o movimento, e na volta a lista parava fora do lugar.
+  return barraDeBaixo(!t.semBarra)?.then(desenhar) ?? desenhar();
 }
 /** Uma folha que sobe do pé da tela: a explicação de uma palavra ou de onde vem o número. `texto` já vem em HTML. */
 export function abrirCartao(titulo, texto, botao) {
@@ -126,9 +133,10 @@ export function abrirCartao(titulo, texto, botao) {
   cartao.setAttribute("aria-labelledby", "do-cartao");
   cartao.innerHTML = `<h2 id="do-cartao" tabindex="-1">${x(titulo)}</h2><div class="do-cartao">${texto}</div><button type="button" class="botao">Fechar</button>`;
   document.body.append(cartao);
+  const comTeclado = botao.matches(":focus-visible");   // só quem usa teclado precisa ver o contorno na volta
   const sair = () => cartao.close();
   cartao.onclick = (e) => { if (e.target === cartao || e.target.closest(".botao") || e.target.closest('a[href^="#"]')) sair(); };
-  cartao.onclose = () => { removeEventListener("hashchange", sair); cartao.remove(); botao.focus({ preventScroll: true }); };
+  cartao.onclose = () => { removeEventListener("hashchange", sair); cartao.remove(); botao.focus({ preventScroll: true, focusVisible: comTeclado }); };
   addEventListener("hashchange", sair);
   cartao.showModal();
   cartao.scrollTop = 0;
@@ -158,24 +166,24 @@ export function semDados(c, mostrar, titulo = `Não deu para abrir os números $
 }
 
 // ---- Uma pergunta por tela ----
-// As perguntas de um assunto ficam lado a lado, cada uma do tamanho da tela, e passam de lado, como nos Stories: com o dedo, ou tocando no nome da próxima, que
-// fica no pé. Nenhuma passa sozinha. A que é maior do que a tela rola para baixo, dentro dela. O endereço acompanha, e "voltar" leva sempre ao assunto.
-// `quadros`: {rota, p (a pergunta), icone, html, site, fonte, ligar(quadro)}.
-export function leitura({ cor, volta, nomeDaVolta, quadros, rota, fim }) {
+// As perguntas de um assunto ficam lado a lado, cada uma do tamanho da tela, e passam como nos Stories: sozinhas (relogio.js), com o dedo, num toque do lado da tela ou
+// no nome da próxima, que fica no pé. A que é maior do que a tela rola para baixo, dentro dela. O endereço acompanha, e "voltar" leva sempre ao assunto. Embaixo, no
+// lugar da barra do aplicativo, ficam as três ações. `quadros`: {rota, p (a pergunta), icone, html, site, fonte, guarda (guardar.js), ligar(quadro)}; `lugar`: de quem elas são (lugar.js).
+export function leitura({ cor, volta, nomeDaVolta, quadros, rota, fim, lugar }) {
   const qual = Math.max(0, quadros.findIndex((q) => q.rota === rota)), so = quadros.length === 1;
   const passar = (i, classe, dentro) => `<button type="button" class="${classe}" data-para="${i}" aria-label="${classe === "passa" ? "Próxima" : "Anterior"}: ${x(quadros[i].p)}">${dentro}</button>`;
   const pe = (i) => `<div class="pe-do-quadro">${i ? passar(i - 1, "repassa", VOLTA) : ""}${i < quadros.length - 1
     ? passar(i + 1, "passa", `<span><b>${x(quadros[i + 1].p)}</b>${i === qual && !jaPassou() ? `<small class="dica">toque ou arraste</small>` : ""}</span>${SETA}`)
     : `<button type="button" class="fim-da-leitura" data-voltar="${volta}">${so ? VOLTA : LISTA}<span>${x(fim)}</span></button>`}<i class="desce" aria-hidden="true">${SETA}</i></div>`;
-  return { nome: quadros[qual].p, html: `<main class="cheia leitura cor-${cor}">
-    <header class="alto"><div class="linha-do-alto">${botaoVoltar(volta, nomeDaVolta)}<span class="acoes">${BOTAO_FONTE}${BOTAO_MANDAR}</span></div>${so ? "" : `<div class="passos" role="img">${quadros.map(() => "<i></i>").join("")}</div>`}</header>
+  return { nome: quadros[qual].p, semBarra: true, html: `<main class="cheia leitura cor-${cor}">
+    <header class="alto"><div class="linha-do-alto">${botaoVoltar(volta, nomeDaVolta)}${so ? "" : `<span class="acoes"><button type="button" class="acao" data-tempo>${PAUSA}${TOCA}</button></span>`}</div>${so ? "" : `<div class="passos" role="img">${quadros.map(() => "<i><b></b></i>").join("")}</div>`}</header>
     <div class="fileira">${quadros.map((q, i) => `<section class="quadro" data-lado="${q.lado ?? ""}">
       <div class="cab">${q.icone}<div><h2 tabindex="-1"${q.p.length > 55 ? ' class="longa mais"' : q.p.length > 32 ? ' class="longa"' : ""}>${x(q.p)}</h2></div></div>
       <div class="dentro">${q.html}</div>
-      <span class="so-leitor"><button type="button" data-fonte tabindex="-1">De onde vem este número</button><button type="button" data-mandar tabindex="-1">Mandar para alguém</button></span>
       ${pe(i)}
     </section>`).join("")}</div>
-  </main>`, ligar: (tela) => ligarLeitura(tela, quadros, qual) };
+    <div class="acoes-do-pe" role="group" aria-label="Esta pergunta"><button type="button" data-guardar aria-pressed="false">${GUARDA}<span>Guardar</span></button><button type="button" data-fonte>${DUVIDA}<span>De onde vem</span></button><button type="button" data-mandar="historia">${MANDAR}<span>Mandar</span></button></div>
+  </main>`, ligar: (tela) => ligarLeitura(tela, quadros, qual, lugar) };
 }
 const jaPassou = () => { try { return localStorage.getItem("de-lado") === "1"; } catch { return false; } };
 let site = "", quadroDaVez = null;
@@ -185,13 +193,15 @@ export const daVez = () => quadroDaVez;
 const rolo = () => document.querySelector("#tela .quadro.vez") ?? document.documentElement;
 /** No iPhone, arrastar da beirada esquerda volta de tela. Da segunda pergunta em diante, esse mesmo gesto volta uma pergunta, e o da beirada direita é sempre a próxima (Tela.swift). */
 const beirada = (volta) => globalThis.webkit?.messageHandlers?.telas?.postMessage(volta ? "beirada:volta" : "beirada:passa");
-function ligarLeitura(tela, quadros, qual) {
+function ligarLeitura(tela, quadros, qual, lugar) {
   const fileira = tela.querySelector(".fileira"), secoes = [...fileira.children], passos = [...tela.querySelectorAll(".passos i")], barra = tela.querySelector(".passos"), raiz = document.documentElement;
   const titulo = document.title, parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let atual = -1, parada = qual, indo = -1, virando = -1, largura = 0, comDedo = false, relogio;
   /** A pergunta parou na tela: o endereço é o dela, o leitor de tela também, e as outras voltam ao começo. */
   const assentar = () => {
-    if (comDedo || !fileira.isConnected || !quadros.some((q) => q.rota === location.hash)) return;   // a pessoa pode já ter tocado em outra tela, que ainda está abrindo
+    if (comDedo) return;
+    passa.parou();
+    if (!fileira.isConnected || !quadros.some((q) => q.rota === location.hash)) return;   // a pessoa pode já ter tocado em outra tela, que ainda está abrindo
     if (virando >= 0 && Math.round(fileira.scrollLeft / largura) !== virando) { irPara(virando, "auto"); return esperar(); }   // virou no meio do gesto: o aparelho ainda levava a fileira para o lugar de antes
     virando = -1;
     secoes.forEach((s, k) => { if (k !== atual) s.scrollTop = 0; });
@@ -209,12 +219,24 @@ function ligarLeitura(tela, quadros, qual) {
     atual = i;
     quadroDaVez = quadros[i];
     secoes.forEach((s, k) => { s.classList.toggle("vez", k === i); s.inert = k !== i; });
-    passos.forEach((p, k) => { p.className = k <= i ? "foi" : ""; });
+    passos.forEach((p, k) => { p.className = k < i ? "foi" : k === i ? "vez" : ""; });
+    passa.comecar(i);
+    marcarGuardada();
     barra?.setAttribute("aria-label", `Pergunta ${i + 1} de ${quadros.length}`);
     raiz.dataset.site = quadros[i].site ? new URL(quadros[i].site, site).href : site;
     document.title = titulo.replace(quadros[qual].p, () => quadros[i].p);   // é o que vai na mensagem, junto com o endereço
     esperar();
   };
+  // Tocar num lado da tela, onde não há nada para tocar, passa ou volta, como nos Stories. Quem rolou para ler não perde o lugar com um toque. Vale o caminho do toque, e não onde
+  // ele caiu: a dica some da tela no primeiro. Enquanto a pergunta desliza, o toque na altura do pé é de quem queria o botão.
+  const TEM_TOQUE = "a, button, input, select, label, summary, .termo, .colunas, .palpite, .pe-do-quadro", noPe = (e) => e.target === fileira && e.clientY > secoes[atual].querySelector(".pe-do-quadro").getBoundingClientRect().top;
+  const noToque = (e) => e.composedPath().some((n) => n.matches?.(TEM_TOQUE));
+  let desde = 0, nele = false;   // conta o que havia debaixo do dedo quando ele desceu: o palpite se abre ao soltar, e no clique as bolinhas já não são para tocar
+  fileira.addEventListener("pointerdown", (e) => { desde = performance.now(); nele = noToque(e); }, { passive: true });
+  fileira.addEventListener("click", (e) => {
+    if (e.defaultPrevented || performance.now() - desde > 350 || nele || passa.lendo() || noPe(e) || noToque(e)) return;
+    passar(atual + (e.clientX < innerWidth * 0.3 ? -1 : 1));
+  });
   const irPara = (i, jeito) => fileira.scrollTo({ left: i * largura, behavior: jeito });
   // Com o dedo, a pergunta da vez é a que ocupa mais da metade da tela. Pelo botão já é a nova, desde o toque.
   fileira.addEventListener("scroll", () => {
@@ -228,15 +250,17 @@ function ligarLeitura(tela, quadros, qual) {
   for (const g of ["pointerdown", "touchstart", "wheel"]) fileira.addEventListener(g, () => { indo = virando = -1; }, { passive: true });
   fileira.addEventListener("touchstart", () => { comDedo = true; }, { passive: true });
   for (const g of ["touchend", "touchcancel"]) fileira.addEventListener(g, (e) => { comDedo = e.touches.length > 0; esperar(); }, { passive: true });
-  const passar = (i) => {
+  const passar = (i, sozinha) => {
     if (!secoes[i]) return;
     const perto = Math.abs(i - atual) === 1;
     marcar(i);
-    secoes[i].querySelector("h2").focus({ preventScroll: true });
+    if (!sozinha) secoes[i].querySelector("h2").focus({ preventScroll: true });
     indo = i;
     virando = -1;
     irPara(i, parado || !perto ? "auto" : "smooth");
   };
+  const passa = ligarRelogio(tela, { parado, passar: (i) => passar(i, true) }), marcarGuardada = ligarGuardar(tela, daVez, lugar);
+  fileira.addEventListener("respondeu", marcarGuardada);   // dinheiro.js: agora há uma resposta para guardar
   tela.querySelectorAll("[data-para]").forEach((b) => { b.onclick = () => passar(Number(b.dataset.para)); });
   // Em toques seguidos, o botão que vem parar debaixo do dedo (a anterior, a próxima ou "Voltar para…") não é o que a pessoa quis tocar.
   let tocado = "", quando = 0, onde = 0;

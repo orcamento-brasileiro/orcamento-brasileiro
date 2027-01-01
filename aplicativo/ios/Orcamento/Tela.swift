@@ -27,6 +27,8 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     /// O que o toque num aviso pediu, enquanto a primeira tela ainda não abriu.
     var rota: String?
     var pronta = false
+    /// A tela do aplicativo que está aberta é a das perguntas, que tem as ações dela no lugar da barra.
+    private var lendo = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -156,11 +158,18 @@ final class Tela: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         comBarra.isActive = sim
     }
 
+    /// O recado da tela (../src/main.js) chega depois de o endereço mudar: a barra se acerta de novo com ele.
+    func semBarraNasTelas(_ sim: Bool) {
+        lendo = sim
+        mudou(pagina.url?.absoluteString ?? "")
+        view.layoutIfNeeded()   // a tela espera a altura nova para desenhar a pergunta
+    }
+
     private func mudou(_ url: String) {
         func limpa(_ s: String) -> String { s.replacingOccurrences(of: "/?([?#].*)?$", with: "", options: .regularExpression) }
         let doSite = !url.hasPrefix(Site.esquema)
         // Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. Antes de a primeira tela se decidir, também não.
-        mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco")))
+        mostrarBarra(doSite || (url.contains("#/") && !url.hasSuffix("?comeco") && !lendo))
         switch Site.botao(url) {
         case "inicio": marcada = .inicio
         case "mapa": marcada = .mapa

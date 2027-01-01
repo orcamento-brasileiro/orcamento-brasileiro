@@ -1,6 +1,7 @@
 package br.com.orcamentobrasileiro.app;
 
 import android.Manifest;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -9,6 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.util.Base64;
+import android.view.accessibility.AccessibilityManager;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
@@ -23,6 +25,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.Locale;
 
 /** O que as telas (src/avisos.js) pedem ao Android: permissão, avisos, a cidade escolhida, abrir o site, mandar uma imagem ou uma foto, o bairro e o ponto do mapa. */
 @CapacitorPlugin(name = "Avisos", permissions = {
@@ -79,6 +82,22 @@ public class AvisosPlugin extends Plugin {
         }
         Conferir.guardado(getContext()).edit().putString("caminho", caminho).apply();
         call.resolve();
+    }
+
+    /** Nas perguntas, as ações delas ficam no lugar da barra de baixo. A resposta só vai depois da mudança: a tela espera por ela para desenhar a pergunta. */
+    @PluginMethod
+    public void barra(PluginCall call) {
+        boolean sim = !Boolean.FALSE.equals(call.getBoolean("sim", true));
+        getActivity().runOnUiThread(() -> { ((MainActivity) getActivity()).semBarraNasTelas(!sim); call.resolve(); });
+    }
+
+    /** O TalkBack (ou outro leitor que anda pela tela com o dedo) ou o Acesso com interruptor está ligado? Com eles, as perguntas não passam sozinhas. */
+    @PluginMethod
+    public void leitor(PluginCall call) {
+        AccessibilityManager m = (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+        boolean ligado = m != null && m.isEnabled() && m.isTouchExplorationEnabled();
+        if (m != null && m.isEnabled()) for (AccessibilityServiceInfo s : m.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) ligado |= String.valueOf(s.getId()).toLowerCase(Locale.ROOT).contains("switch");
+        call.resolve(new JSObject().put("ligado", ligado));
     }
 
     /** O aplicativo foi aberto pelo toque num aviso? Então a primeira tela é a página de que ele fala. */

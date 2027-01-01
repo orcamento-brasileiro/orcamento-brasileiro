@@ -107,7 +107,7 @@ final class TestesDeTela: XCTestCase {
         foto("07-toque-no-aviso")
     }
 
-    /// As perguntas de um assunto passam de lado, com o dedo ou pelo nome da próxima, no pé. Roda por último, pela ordem do nome: o primeiro uso precisa do aplicativo recém-instalado.
+    /// As perguntas de um assunto passam sozinhas, com o dedo ou pelo nome da próxima, no pé, sem a barra de baixo. Roda por último, pela ordem do nome: o primeiro uso precisa do aplicativo recém-instalado.
     /// O arrasto da beirada se confere à mão no simulador: o do XCTest o iPhone não reconhece como vindo da beirada.
     func testVaiDeLado() throws {
         app.launch()
@@ -125,8 +125,8 @@ final class TestesDeTela: XCTestCase {
 
         let passos = pagina.images.matching(NSPredicate(format: "label BEGINSWITH 'Pergunta '")).firstMatch
         XCTAssertTrue(passos.waitForExistence(timeout: 15), "não abriu uma pergunta")
-        func naPergunta(_ n: Int, linha: UInt = #line) {
-            wait(for: [expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Pergunta \(n) de"), evaluatedWith: passos)], timeout: 8)
+        func naPergunta(_ n: Int, espera: TimeInterval = 8, linha: UInt = #line) {
+            wait(for: [expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Pergunta \(n) de"), evaluatedWith: passos)], timeout: espera)
             XCTAssertTrue(passos.label.hasPrefix("Pergunta \(n) de"), "devia estar na pergunta \(n): \(passos.label)", line: linha)
         }
         func dedo(_ de: CGFloat, _ ate: CGFloat, y: CGFloat = 0.3) {
@@ -136,6 +136,13 @@ final class TestesDeTela: XCTestCase {
         }
         naPergunta(1)
         foto("20-pergunta-1")
+        XCTAssertFalse(app.tabBars.firstMatch.isHittable, "nas perguntas, as ações delas ficam no lugar da barra")
+        if pagina.buttons["Passar sozinha"].firstMatch.exists { pagina.buttons["Passar sozinha"].firstMatch.tap() }   // o aparelho lembra: um teste que parou no meio deixou parado
+        naPergunta(2, espera: 40)   // ninguém tocou: o tempo de ler é de 25 segundos, no máximo
+        pagina.buttons["Parar de passar sozinha"].firstMatch.tap()
+        XCTAssertTrue(pagina.buttons["Passar sozinha"].firstMatch.waitForExistence(timeout: 5), "o botão de parar não parou")
+        dedo(0.2, 0.9)
+        naPergunta(1)
         dedo(0.85, 0.15)
         naPergunta(2)
         foto("21-pergunta-2")
@@ -150,9 +157,11 @@ final class TestesDeTela: XCTestCase {
         pagina.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Anterior: '")).firstMatch.tap()
         naPergunta(1)
         sleep(1)
+        pagina.buttons["Passar sozinha"].firstMatch.tap()
         // O último toque, no alto, volta ao assunto, com as perguntas dele.
         pagina.buttons["A dívida do governo federal"].firstMatch.tap()
         XCTAssertTrue(passos.waitForNonExistence(timeout: 8), "voltar, no alto, tem de sair das perguntas")
+        XCTAssertTrue(app.tabBars.firstMatch.isHittable, "de volta à lista, a barra aparece de novo")
         foto("22-de-volta-ao-assunto")
     }
 

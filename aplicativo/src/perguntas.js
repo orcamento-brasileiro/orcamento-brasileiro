@@ -4,6 +4,7 @@ import { arquivo } from "./dados.js";
 import { desenhoDaPergunta } from "./desenhos.js";
 import { frase } from "./figuras.js";
 import { linkDeComparar } from "./comparar.js";
+import { sumiu } from "./guardadas.js";
 import { abreCom, cartaoDoRepasse, comFigura, desenhar, linhaDaLista, medidas } from "./pecas.js";
 import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, desviar, esperar, FORA, leitura, ligarColunas, milhar, pintar, semDados, SETA } from "./telas.js";
 import { buscador, curta, escapar as x, moeda, numeroEFrase, paraBusca, primeiraFrase, rico, semMarcas, simples, visivel } from "./texto.js";
@@ -118,7 +119,7 @@ function telaPergunta(d, c, id, minha) {
   if (so && cap.av) quadros[0].html = avisosDe(d, c, cap) + quadros[0].html;
   // O assunto de uma pergunta só não tem uma tela antes dela: a comparação fica aqui. As obras paradas e, em alguns lugares, os impostos são uma pergunta dentro de outro assunto.
   cap.q.forEach((k, i) => { quadros[i].html += comparacao(d, c, k === "obras-paradas" || (k === "impostos" && cap.id !== "de-onde") ? k : so ? cap.id : "", minha); });
-  const t = leitura({ cor: COR[cap.id] ?? "geral", volta: so ? c.indice : `${c.raiz}cap/${cap.id}`, nomeDaVolta: nome, quadros, rota: `${c.raiz}p/${id}`, fim: so ? "Ver outros assuntos" : `Voltar para “${nomeDo(d, cap)}”` });
+  const t = leitura({ lugar: c, cor: COR[cap.id] ?? "geral", volta: so ? c.indice : `${c.raiz}cap/${cap.id}`, nomeDaVolta: nome, quadros, rota: `${c.raiz}p/${id}`, fim: so ? "Ver outros assuntos" : `Voltar para “${nomeDo(d, cap)}”` });
   return { ...t, titulo: `${t.nome} ${c.assina}` };
 }
 
@@ -260,6 +261,7 @@ export async function abrir([nome, id, , k, ano], c, mostrar, site, minha) {
   if (location.hash !== aqui) return;
   if (!d) return semDados(c, mostrar);
   // A pergunta que a cidade não tem (a que não entregou as contas) abre no assunto dela, que diz por quê.
+  if (nome === "p" && !d.perguntas[id]) sumiu();
   const cap = nome === "cap" || (nome === "p" && !d.perguntas[id]) ? d.capitulos.find((q) => q.id === id && (q.q.length || q.av?.length)) : null, lista = nome === "emendas" || nome === "contratos";
   if (cap?.q.length === 1) return desviar(`${c.raiz}p/${cap.q[0]}`);
   if (lista && !temTela(d, c)(id ? `#/${nome}/${id}` : `#/${nome}`)) return desviar(cap ? `${c.raiz}cap/${cap.id}` : c.indice);

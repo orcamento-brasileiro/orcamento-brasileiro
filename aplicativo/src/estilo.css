@@ -222,7 +222,14 @@ h1 + .chave { margin-top: 12px; }
 .acao { scroll-margin-top: calc(-1 * var(--topo)); display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; }
 .acao svg { width: 25px; height: 25px; }
 .passos { display: flex; gap: 5px; height: 10px; padding: 0 var(--lado); }
-.passos i { flex: 1; height: 4px; border-radius: 2px; background: var(--risco); transition: background .25s; }
+/* a barrinha da vez enche no tempo de ler (relogio.js); parada à espera de quem lê, fica onde está; sem passar sozinha, já vem cheia */
+.passos b { display: block; height: 100%; border-radius: inherit; background: var(--cor); transform: scaleX(0); transform-origin: left; }
+.passos .foi b { transform: none; }
+.passos .vez b { animation: enche var(--tempo, 10s) linear forwards; }
+.passos.em-pausa .vez b { animation-play-state: paused; }
+.passos.sem-relogio .vez b { animation: none; transform: none; }
+@keyframes enche { to { transform: none; } }
+.passos i { overflow: hidden; flex: 1; height: 4px; border-radius: 2px; background: var(--risco); transition: background .25s; }
 .passos .foi { background: var(--cor); }
 
 /* a coluna dos R$ 100: cada pedaço com a altura do que vale, o nome ao lado */
@@ -315,7 +322,7 @@ main:has(.vai) .titulo { view-transition-name: none; }
 .desce .seta { width: 22px; height: 22px; color: var(--cinza); transform: rotate(90deg); }
 .continua > .pe-do-quadro .desce { opacity: 1; }
 .passa b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; }
-.dica { display: block; margin-top: 3px; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--cinza); }
+.dica { pointer-events: none; display: block; margin-top: 3px; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--cinza); }
 @media (max-height: 430px) { .pe-do-quadro { position: static; } .quadro { scroll-padding-bottom: 0; } .desce { display: none; } }   /* deitado, o pé tomaria o lugar da resposta */
 
 /* a resposta: o número na frente, a frase ao lado */
@@ -964,3 +971,44 @@ a.fora { align-self: flex-start; }
 ::view-transition-old(root) { animation: some .14s ease-out both; }
 ::view-transition-new(root) { animation: chega .26s ease-out both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---- as perguntas como nos Stories: as três ações no lugar da barra do aplicativo, e o que se guarda ---- */
+.acao[hidden], .acao .toca, [data-tempo="para"] .pausa { display: none; } [data-tempo="para"] .toca { display: block; }
+.fileira { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* segurar o dedo para a pergunta, e não escolhe uma palavra */
+.acoes-do-pe { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px max(6px, calc(50% - 270px)) 4px; border-top: 1px solid var(--risco); background: #fff; }
+.acoes-do-pe button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; padding: 4px; border: 0; border-radius: 12px; background: none; font-size: 14px; line-height: 1.1; font-weight: 600; touch-action: manipulation; }
+.acoes-do-pe button:active { background: var(--suave); } .acoes-do-pe button:disabled { opacity: .5; }
+.acoes-do-pe svg { flex: none; width: 25px; height: 25px; }
+.acoes-do-pe [aria-pressed="true"] .guarda, .o-que-guardou .guarda { fill: currentColor; }
+@media (max-height: 430px) { .acoes-do-pe { padding-block: 0; } .acoes-do-pe button { flex-direction: row; gap: 9px; min-height: 48px; font-size: 16px; } }   /* deitado, o nome vai ao lado do desenho */
+.recado-curto { position: fixed; z-index: 9; left: 50%; bottom: min(148px, 30dvh); translate: -50% 0; margin: 0; padding: 11px 18px; border-radius: 22px; background: var(--tinta); color: #fff; font-size: 16px; line-height: 1.25; font-weight: 600; text-align: center; width: max-content; max-width: calc(100vw - 40px); animation: aparece .2s; }
+@keyframes aparece { from { opacity: 0; } }
+.o-que-guardou { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 12px var(--lado) 10px; padding: 6px 16px; border: 1.5px solid var(--risco); border-radius: 16px; font-size: 18px; font-weight: 600; text-decoration: none; }
+.guardada { display: flex; align-items: center; } .guardada a { flex: 1; min-width: 0; }
+.guardada button { flex: none; justify-content: center; width: 52px; min-height: 52px; margin-right: -12px; } .guardada [aria-pressed="true"] .guarda { fill: currentColor; } .guardada:has([aria-pressed="false"]) a { opacity: .45; }
+.o-que-guardou span { flex: 1; } .o-que-guardou b { color: var(--cinza); }
+
+/* ---- mandar: a folha com a imagem em pé e os dois caminhos. Em tela baixa a imagem encolhe, e os caminhos e o "Fechar" ficam à vista ---- */
+.de-mandar .nota { overflow-wrap: anywhere; }
+.de-mandar .previa { display: block; width: auto; height: clamp(150px, calc(100dvh - 430px), 372px); aspect-ratio: 9 / 16; margin: 2px auto 16px; border: 1px solid var(--risco); border-radius: 14px; }
+.de-mandar .cheio { border-color: var(--tinta); background: var(--tinta); color: #fff; }
+.de-mandar .nota { margin: 2px 0 10px; text-align: center; }
+.de-mandar > .botao { position: static; min-height: 48px; margin: 0 var(--lado) 12px; background: none; color: var(--tinta); font-size: 18px; text-decoration: underline; text-decoration-color: var(--borda); text-underline-offset: 4px; box-shadow: none; }
+/* a imagem em pé (mandar.js), de 390 por 693, que sai com 1080 por 1920 */
+.em-pe { justify-content: center; gap: 15px; padding: 88px 20px; box-sizing: border-box; background: color-mix(in srgb, var(--cor) 20%, #fff); }
+.em-pe .de-onde, .em-pe .marca-em-pe { display: flex; align-items: center; gap: 10px; margin: 0 2px; font-size: 21px; line-height: 1.1; }
+.em-pe .marca-em-pe { font-size: 19px; }
+.em-pe .de-onde img { height: 28px; width: auto; max-width: 42px; }
+.em-pe .vaga { flex: none; }
+.em-pe .papel { border-radius: 22px; background: #fff; padding: 4px 0 8px; }
+.em-pe .papel .quadro { flex: none; padding-top: 0; }
+.em-pe .papel :is(.cab, .dentro) { padding-inline: 18px; } .em-pe .papel .cab { min-height: 74px; }
+.em-pe .dentro .fila, .em-pe .dentro > .colunas .fila { height: 150px; } .em-pe .dentro > .colunas .fila { margin-top: 12px; }
+.em-pe .montes { min-height: 200px; } .em-pe .monte { gap: 1px; } .em-pe .monte i { border-radius: 4px; } .em-pe .bolinhas:not(.poucas) { width: 210px; }
+.em-pe .coluna { min-height: 230px; } .em-pe :is(.dentro, .corpo-da-resposta) > .coluna { margin-inline: -18px; } .em-pe .tanque { height: 190px; }
+.em-pe .blocos { min-height: 320px; }
+.em-pe .sem-miudos small { display: none; } .em-pe .coluna.sem-miudos { min-height: 0; } .em-pe .coluna.sem-miudos .corpo { min-height: 0; padding-block: 5px; }
+/* lado a lado, os números de uma ficha e os quatro de um resumo cabem na metade da altura */
+.em-pe .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } .em-pe .numeros b { font-size: 24px; }
+.em-pe .fichas > li + li { margin-top: 12px; } .em-pe .fichas dl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; } .em-pe .fichas dl div { padding: 6px 0 0; border: 0; } .em-pe .fichas dt { font-size: 15px; line-height: 1.2; } .em-pe .fichas dd { line-height: 1.2; }
+.em-pe .tabela :is(th, td) { padding-block: 7px; }

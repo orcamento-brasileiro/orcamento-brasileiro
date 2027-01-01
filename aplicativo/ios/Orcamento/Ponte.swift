@@ -46,6 +46,11 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply {
             guard let texto = corpo["imagem"] as? String, let dados = Data(base64Encoded: texto), let imagem = UIImage(data: dados) else { return (nil, "não deu para fazer a imagem") }
             tela?.compartilhar([imagem, corpo["texto"] as? String ?? ""])
             return ([String: Any](), nil)
+        case "barra":   // nas perguntas, as ações delas ficam no lugar da barra de baixo
+            tela?.semBarraNasTelas(corpo["sim"] as? Bool == false)
+            return ([String: Any](), nil)
+        case "leitor":   // com o VoiceOver ou o Controle Assistivo, as perguntas não passam sozinhas
+            return (["ligado": UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning], nil)
         case "onde":
             return (await lugar.achar(), nil)
         case "posicao":

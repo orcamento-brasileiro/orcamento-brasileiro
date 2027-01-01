@@ -46,6 +46,19 @@ export async function abrirSite({ deNovo = false } = {}) {
 }
 
 // ---- O que o telefone faz além dos avisos ----
+let comBarra;
+/** Mostra ou esconde a barra de baixo. Quando ela muda, devolve o que esperar: a tela muda de altura, e quem vai desenhar outra espera por isso (telas.js). */
+export function barraDeBaixo(sim) {
+  if (sim === comBarra) return;
+  comBarra = sim;
+  if (!Avisos) return;
+  const mudou = new Promise((pronto) => { addEventListener("resize", () => requestAnimationFrame(pronto), { once: true }); setTimeout(pronto, 150); });   // sem barra na hora (o teclado aberto, as boas-vindas), a altura não muda
+  return Promise.all([Avisos.barra({ sim }), mudou]).catch(() => {});
+}
+/** O leitor de tela (TalkBack, VoiceOver) está ligado? */
+export async function leitorDeTela() {
+  try { return !!Avisos && (await Avisos.leitor()).ligado; } catch { return false; }
+}
 /** Dá para perguntar ao aparelho onde a pessoa está? No navegador, não: ele não diz o nome do bairro. */
 export const sabeOnde = !!Avisos;
 /** O bairro, o CEP, a cidade e o estado de onde a pessoa está: {bairro, cep, cidade, estado}, {negado: true}, {desligado: true} ou {}. A posição em si não chega aqui. */

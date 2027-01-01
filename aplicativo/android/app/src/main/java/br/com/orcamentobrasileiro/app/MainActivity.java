@@ -26,6 +26,8 @@ public class MainActivity extends BridgeActivity {
     /** Na primeira vez, as perguntas vêm uma depois da outra, sem a barra. */
     private boolean comecando;
     private boolean teclado;
+    /** A tela do aplicativo que está aberta é a das perguntas, que tem as ações dela no lugar da barra. Numa página do site, não vale. */
+    private boolean lendo;
     /** O botão marcado na barra: "inicio", "mapa" ou "participar". */
     private String marcada = "inicio";
 
@@ -77,7 +79,13 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void mostrarBarra() {
-        findViewById(R.id.barra).setVisibility(teclado || comecando ? View.GONE : View.VISIBLE);
+        findViewById(R.id.barra).setVisibility(teclado || comecando || (lendo && !eDoSite(pagina.getUrl())) ? View.GONE : View.VISIBLE);
+    }
+
+    /** O recado da tela (src/main.js) chega depois de o endereço mudar: a barra se acerta de novo com ele. */
+    void semBarraNasTelas(boolean sim) {
+        lendo = sim;
+        if (pagina != null) mostrarBarra();
     }
 
     /** O que sobrou de "Apontar um problema": a foto inteira de quem desistiu no meio, e a cópia que foi na mensagem. Esta espera um dia, porque o correio pode ainda estar lendo. */

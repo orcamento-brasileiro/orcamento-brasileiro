@@ -13,6 +13,7 @@ import * as comparar from "./comparar.js";
 import { caminho, cidade, escolhas, gosta, guardarCidade, guardarEscolhas, guardarGosto, pular, pulou } from "./dados.js";
 import * as dinheiro from "./dinheiro.js";
 import { CIDADEZINHA, desenhoDoAssunto, MARCA } from "./desenhos.js";
+import * as guardadas from "./guardadas.js";
 import * as inicio from "./inicio.js";
 import { LIGADO } from "./ligado.js";
 import { lugarDe, oBrasil } from "./lugar.js";
@@ -33,6 +34,7 @@ const DIREITA = icone('<path d="M9 5l7 7-7 7"/>', "seta");
 /** Troca a tela. O título recebe o foco, para o leitor de tela anunciar onde a pessoa está. */
 function mostrar(html, titulo) {
   tela.innerHTML = html;
+  avisos.barraDeBaixo(!tela.querySelector(".leitura"));   // nas perguntas, as ações delas ficam no lugar da barra
   document.documentElement.dataset.site = "";   // o endereço desta tela no site, para enviar: só as da cidade e do estado têm (telas.js)
   document.title = `${titulo} · Orçamento Brasileiro`;
   scrollTo(0, 0);
@@ -172,8 +174,8 @@ function telaSemRede() {
   document.getElementById("de-novo").onclick = () => avisos.abrirSite({ deNovo: true });
 }
 
-/** A cidade de um código do IBGE, com o endereço dela no site, para abrir outra além da escolhida. */
-const achar = (ibge) => { const k = CIDADES.find((o) => String(o[2]) === ibge); return k && { nome: k[0], uf: k[1], ibge: k[2], caminho: caminho(k) }; };
+/** A cidade de um código do IBGE, com o endereço dela no site, para abrir outra além da escolhida; ou uma do estado, pela sigla dele. */
+const achar = (qual) => { const k = CIDADES.find((o) => o[1] === qual || String(o[2]) === qual); return k && { nome: k[0], uf: k[1], ibge: k[2], caminho: caminho(k) }; };
 let vez = 0;
 async function navegar() {
   // Uma tela que demora não aparece por cima da que a pessoa abriu depois.
@@ -191,7 +193,7 @@ async function navegar() {
   if (nome === "perguntar" && LIGADO.conversa) return (await import("./conversa.js")).abrir([nome, ...resto], c, mostrarSe).catch(quebrou);
   if (nome === "menu") return desviar("#/inicio");   // o endereço de antes
   if (nome === "tudo" && lugar) return inicio.abrirTudo(lugar, c, mostrarSe)?.catch(quebrou);
-  const solta = { inicio, comparar, mapa: mapas, participar, sugerir, apontar, ajustes }[nome];
+  const solta = { inicio, guardadas, comparar, mapa: mapas, participar, sugerir, apontar, ajustes }[nome];
   if (solta) return solta.abrir([nome, ...resto], c, mostrarSe).catch(quebrou);
   if (modulo && lugar) return modulo.abrir([nome, ...resto], lugar, mostrarSe, `${SITE}${lugar.caminho}/`, c).catch(quebrou);
   // A abertura: a cidade e o endereço dos dados podem ter mudado com uma versão nova do aplicativo.

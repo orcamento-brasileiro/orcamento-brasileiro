@@ -7,10 +7,11 @@ import { CAPITULOS, lugares } from "./assuntos.js";
 import { dica, grupo, resultado } from "./busca.js";
 import { arquivo, gosta } from "./dados.js";
 import { bandeira, desenho, MARCA } from "./desenhos.js";
+import { guardadas } from "./guardar.js";
 import { LIGADO } from "./ligado.js";
 import { daCidade, doEstado, FALAS, oBrasil } from "./lugar.js";
 import { assuntosDe, avisosDoLugar, buscaNosAssuntos, fonteDa, linhaDoIndice } from "./perguntas.js";
-import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, continuar, desviar, FORA, milhar, pintar, reais, SETA } from "./telas.js";
+import { abrirCartao, barraDoAlto, BOTAO_ENDERECO, botaoVoltar, continuar, desviar, FORA, GUARDA, milhar, pintar, reais, SETA } from "./telas.js";
 import { escapar as x, UFS } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
@@ -54,7 +55,9 @@ export function miolo(d, p, lugar, escolhidos = []) {
   const assuntos = emOrdem(d, lugar, escolhidos, !!faixa), onome = lugar.tudo.replace("Tudo sobre ", ""), impar = assuntos.length % 2, VIDEO = "Ver em vídeo", COMO = "Como lemos as contas";
   // Um assunto sozinho na última linha ganha a companhia do que viria embaixo.
   const par = !impar ? "" : d.video ? `<li><a href="${x(d.video)}">${desenho("video", "cor-geral")}<span><b>${VIDEO}</b></span></a></li>` : `<li><button type="button" data-como>${desenho("balanca", "cor-geral")}<span><b>${COMO}</b></span></button></li>`;
+  const n = lugar.outra ? 0 : guardadas().length;
   return `${avisosDoLugar(d, lugar)}${faixa}
+    ${n ? `<a class="o-que-guardou" href="#/guardadas">${GUARDA}<span>O que você guardou</span><b>${n}</b>${SETA}</a>` : ""}
     <ul class="perguntas com-desenho grade">${assuntos.map((a) => linhaDoIndice(a.onde, a.nome, "", a.id)).join("")}${par}</ul>
     ${d.video && !impar ? `<a class="tudo" href="${x(d.video)}">Ver ${x(onome)} em vídeo${FORA}</a>` : ""}
     ${!impar || d.video ? `<button type="button" class="tudo" data-como>${COMO}${SETA}</button>` : ""}

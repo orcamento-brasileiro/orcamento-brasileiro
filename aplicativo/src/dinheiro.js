@@ -7,11 +7,12 @@ import { bandeira, desenho, desenhoDaArea, desenhoDoLugar, fundo } from "./desen
 import { bolinhas, coluna, deCadaCem, duasBarras, frase, lapis, mil, numeroGrande, pedaco, pilhas } from "./figuras.js";
 import { linkDeComparar } from "./comparar.js";
 import { emUf, FALAS } from "./lugar.js";
+import { sumiu } from "./guardadas.js";
 import { doBairro, naCidade, recadoDe } from "./perto.js";
 import { seloDaNota } from "./pecas.js";
 import { fonteDa, quadroDaPergunta } from "./perguntas.js";
 import { abrirCartao, barraDoAlto, botaoVoltar, BOTAO_ENDERECO, BOTAO_FONTE, BOTAO_MANDAR, colunas, desviar, esperar, leitura, milhar, pintar, reais, semDados, SETA } from "./telas.js";
-import { buscador, emCidade, escapar as x, moeda, numeroEFrase, paraBusca } from "./texto.js";
+import { buscador, emCidade, escapar as x, moeda, numeroEFrase, paraBusca, simples } from "./texto.js";
 
 const PORTE = (n) => (n >= 24 ? "g" : n >= 14 ? "m" : "");
 const deCem = (a) => (a.texto ? `<span class="menos">menos de</span> ${reais(1)}` : reais(a.n));
@@ -124,7 +125,7 @@ function quadroDoSinal(s, c, r, palpitar) {
   const [pergunta, icone] = SINAIS[s.nome] ?? [s.nome, "colunas"], chave = `${c.ibge}/${s.nome}`, m = numeroEFrase(s.frase), aberto = !palpitar || !m || palpites.has(chave);
   const nota = `${s.lado ? `<span class="selo">${x(s.de === -10 ? seloDaNota(s.lado, s.v, s.par) : s.lado)}</span>` : ""}<span>${x(s.nota)}</span>`, aviso = s.nome === (r.sinais.find((o) => o.nome === "Bebês") ?? r.sinais.find((o) => o.nome === "1º ao 5º ano") ?? r.sinais[0]).nome ? r.aviso : "";
   const resposta = (disse) => `${frase(s.frase)}<p class="ao-pe">${disse ? `<b>Você disse ${disse}.</b> ` : ""}${nota}</p>`;
-  return { p: pergunta, icone: desenho(icone), lado: s.nome === "Bebês" ? "" : s.lado, html: `<div class="resposta"${aberto ? "" : ' role="status" tabindex="-1"'}>${aberto ? resposta(palpites.get(chave)) : `${numeroGrande("?", x(m[1]))}<p class="ao-pe">Qual é o seu palpite? Passe o dedo nas bolinhas e solte.</p>`}</div>
+  return { p: pergunta, icone: desenho(icone), lado: s.nome === "Bebês" ? "" : s.lado, html: `<div class="resposta"${aberto ? "" : ' role="status" tabindex="-1"'}>${aberto ? resposta(palpites.get(chave)) : `${numeroGrande("?", x(m[1]))}<p class="ao-pe" data-na-imagem="Qual é o seu palpite?">Qual é o seu palpite? Passe o dedo nas bolinhas e solte.</p>`}</div>
       <div class="figura${aberto ? "" : " palpite"}">${aberto ? figuraDoSinal(s, c) : bolinhas(0, 100, "Cem bolinhas para o seu palpite")}</div>
       ${aberto ? "" : `<button type="button" class="contorno ver">Ver a resposta</button>`}${aviso ? `<p class="nota">${x(aviso)}</p>` : ""}`,
   ligar: aberto ? undefined : (quadro) => ligarPalpite(quadro, deCadaCem(s.v), (disse) => { palpites.set(chave, disse); quadro.querySelector(".resposta").innerHTML = resposta(disse); }) };
@@ -145,6 +146,7 @@ function ligarPalpite(quadro, certo, responder) {
     responder(disse);
     if (noBotao) resposta.focus({ preventScroll: true });
     ver.remove();
+    quadro.dispatchEvent(new Event("respondeu", { bubbles: true }));   // relogio.js
   };
   // O dedo pode começar ao lado das bolinhas, mas ali só vale como palpite quando chega nelas de lado: um toque que treme não é.
   let de = null;
@@ -164,21 +166,24 @@ async function fonteDaArea(c, d, q, area) {
   return fonteDa(c, qual, nossa, q.sinal ? "ibdm" : "");
 }
 
+/** O endereço de cada sinal diz qual ele é, e não em que lugar da fila está: a fila muda quando a cidade ganha ou perde um número. Só "resultado" é o primeiro. */
+const doSinal = (s) => `resultado-${simples(s.nome).replaceAll(" ", "-")}`, oSinal = (q, id) => (id === "resultado" ? q.sinais[0] : q.sinais.find((s) => doSinal(s) === id));
 async function telaPergunta(d, c, area, id) {
   const a = d.abertas[area], daPagina = a.perguntas.some((q) => q.tipo === "pagina") ? await arquivo("tudo", c.ibge) : null, volta = `${c.raiz}area/${area}`;
   let palpitar = true;   // um palpite por área: no primeiro número que é de cada cem
   const quadros = a.perguntas.filter((q) => q.tipo !== "lugar").flatMap((q) => {
     const rota = `${volta}/${q.id}`;
-    if (q.tipo === "pagina") return daPagina?.perguntas[q.id] ? [{ ...quadroDaPergunta(daPagina, c, q.id), rota, p: q.p }] : q.id === id ? [null] : [];
+    if (q.tipo === "pagina") return daPagina?.perguntas[q.id] ? [{ ...quadroDaPergunta(daPagina, c, q.id), guarda: `${c.raiz}p/${q.id}`, rota, p: q.p }] : q.id === id ? [null] : [];
     if (q.tipo !== "resultado") return [{ rota, p: q.p, fonte: () => fonteDaArea(c, d, q, area), ...QUADROS[q.tipo](q, c, d, area, a) }];
-    return q.sinais.map((s, i) => {
+    if (id === q.id) id = doSinal(q.sinais[0]);
+    return q.sinais.map((s) => {
       const podeSer = palpitar && s.de === 100 && s.v >= 1 && !!numeroEFrase(s.frase);
       if (podeSer) palpitar = false;
-      return { rota: i ? `${rota}-${i}` : rota, fonte: () => fonteDaArea(c, d, { sinal: s }, area), ...quadroDoSinal(s, c, q, podeSer) };
+      return { rota: `${volta}/${doSinal(s)}`, fonte: () => fonteDaArea(c, d, { sinal: s }, area), ...quadroDoSinal(s, c, q, podeSer) };
     });
   });
   if (quadros.includes(null)) return null;
-  const t = leitura({ cor: a.cod, volta, nomeDaVolta: a.nome, quadros, rota: `${volta}/${id}`, fim: `Voltar para ${a.fala}` });
+  const t = leitura({ lugar: c, cor: a.cod, volta, nomeDaVolta: a.nome, quadros, rota: `${volta}/${id}`, fim: `Voltar para ${a.fala}` });
   return { ...t, html: t.html.replace("<main ", `<main data-assunto="${x(a.nome)}" `), titulo: `${t.nome} ${a.nome} ${c.em}` };
 }
 
@@ -246,13 +251,15 @@ export async function abrir([nome, area, id], c, mostrar, site, minha) {
   if (!d) {
     const tudo = await esperar(outros, mostrar);
     if (location.hash !== aqui) return;
+    if (tudo?.sempilha) sumiu();
     // A cidade que não entregou as contas tem os outros números; sem internet, a tela diz isso.
     return tudo?.sempilha ? desviar(nome === "area" && SEM_FAIXA[area] ? `${c.raiz}cap/${SEM_FAIXA[area]}` : c.indice) : semDados(c, mostrar);
   }
   if (nome === "outras" && !d.outras) return desviar(`${c.raiz}dinheiro`);
   const a = nome === "area" ? d.abertas[area] : null;
+  const pergunta = id && a?.perguntas.find((q) => q.tipo !== "lugar" && q.id === (id === "lugares" ? "onde" : id.replace(/^(resultado)-.+$/, "$1")));
+  if (id && !(pergunta?.tipo === "resultado" ? oSinal(pergunta, id) : pergunta)) { sumiu(); if (a) return desviar(`${c.raiz}area/${area}`); }
   if (nome === "area" && !a) return desviar(`${c.raiz}${c.fala === FALAS.cidade && SEM_FAIXA[area] ? `cap/${SEM_FAIXA[area]}` : "dinheiro"}`);
-  if (id && !a.perguntas.some((q) => q.tipo !== "lugar" && q.id === (id === "lugares" ? "onde" : id.replace(/^(resultado)-\d+$/, "$1")))) return desviar(`${c.raiz}area/${area}`);
   const t = nome === "dinheiro" ? telaPilha(d, c) : nome === "outras" ? telaOutras(d, c) : !id ? telaArea(d, c, area, minha, await Promise.race([juntos, new Promise((r) => setTimeout(r, 1500))])) : id === "lugares" ? telaLugares(d, c, area) : await esperar(telaPergunta(d, c, area, id), mostrar);
   if (location.hash !== aqui) return;
   if (!t) return semDados(c, mostrar);

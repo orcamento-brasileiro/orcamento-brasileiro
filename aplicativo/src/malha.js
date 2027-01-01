@@ -96,3 +96,13 @@ export function ruaPerto(linhas, [lng, lat], ate = 40) {
   }
   return nome;
 }
+/** O ponto está fora destes anéis, e longe da beirada? O contorno é simples demais para decidir de perto: `folga` são uns 2 quilômetros (a medida é o milésimo de grau). */
+export function foraDe(aneis, [px, py], folga = 20) {
+  let dentro = false, perto = Infinity;
+  for (const a of aneis) for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2) {
+    const [x0, y0, x1, y1] = [a[j], a[j + 1], a[i], a[i + 1]], dx = x1 - x0, dy = y1 - y0, k = dx || dy ? Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy))) : 0;
+    if ((y0 > py) !== (y1 > py) && px < x0 + ((py - y0) * dx) / dy) dentro = !dentro;
+    perto = Math.min(perto, Math.hypot(px - x0 - k * dx, py - y0 - k * dy));
+  }
+  return !dentro && perto > folga;
+}

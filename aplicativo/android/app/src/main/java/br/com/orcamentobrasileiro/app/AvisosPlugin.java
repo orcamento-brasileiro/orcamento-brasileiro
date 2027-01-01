@@ -2,10 +2,12 @@ package br.com.orcamentobrasileiro.app;
 
 import android.Manifest;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.util.Base64;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
@@ -119,6 +121,20 @@ public class AvisosPlugin extends Plugin {
         i.setClipData(ClipData.newRawUri(null, u));   // a janela de mandar mostra a imagem
         getActivity().startActivity(Intent.createChooser(i, getContext().getString(R.string.mandar_titulo)));
         call.resolve();
+    }
+
+    /** As fotos que a câmera gravou para "Apontar um problema": inteiras, com o lugar e a hora dentro. A tela já fez a cópia dela, sem nada disso. */
+    @PluginMethod
+    public void apagarFotos(PluginCall call) {
+        apagarOriginais(getContext());
+        call.resolve();
+    }
+
+    /** O Capacitor cria o arquivo em que a câmera grava (createImageFile, no BridgeWebChromeClient) e nunca o apaga, nem quando a pessoa desiste da foto. */
+    static void apagarOriginais(Context c) {
+        File pasta = c.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+        File[] fotos = pasta == null ? null : pasta.listFiles((p, nome) -> nome.startsWith("JPEG_"));
+        if (fotos != null) for (File f : fotos) f.delete();
     }
 
     /** O bairro, o CEP, a cidade e o estado de onde a pessoa está. A posição não sai daqui: a tela recebe só os nomes. */

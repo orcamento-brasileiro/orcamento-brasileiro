@@ -2,16 +2,16 @@
 // Quem entrega o desenho recebe o pedido da região que está na tela, como em qualquer mapa; o ponto marcado, a foto e quem é a pessoa não vão junto.
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
-import { caixa, pontos, ruaPerto } from "./malha.js";
+import { caixa, foraDe, pontos, ruaPerto } from "./malha.js";
 import malha from "./malha.json";
 import { simples } from "./texto.js";
 
 const ESTILO = import.meta.env?.VITE_RUAS || "https://tiles.openfreemap.org/styles/positron";
 /** De milésimos de grau (malha.js) para longitude e latitude. */
-const grau = (x, y) => [x / 1000 - 75, 6 - y / 1000];
+const grau = (x, y) => [x / 1000 - 75, 6 - y / 1000], milesimos = ([lng, lat]) => [(lng + 75) * 1000, (6 - lat) * 1000];
 
-/** Abre o mapa dentro de `onde`, com a cidade no meio. Devolve {mapa, marcar, ir, meio, rua}; `mexeu` é chamada quando a pessoa arrasta ou aproxima. */
-export async function abrirRuas(onde, { cidade, ponto, mexeu }) {
+/** Abre o mapa dentro de `onde`, com a cidade no meio. Devolve {mapa, marcar, ir, meio, fora, rua}; `mexeu` é chamada quando a pessoa arrasta ou aproxima, e `parou`, depois. */
+export async function abrirRuas(onde, { cidade, ponto, mexeu, parou = () => {} }) {
   const aneis = (malha.mun[cidade.ibge]?.slice(2) ?? malha.uf[cidade.uf]).map(pontos), [x0, y0, x1, y1] = caixa(aneis);
   const mapa = new maplibregl.Map({
     container: onde, style: ESTILO, ...(ponto ? { center: ponto, zoom: 17 } : { bounds: [grau(x0, y1), grau(x1, y0)] }), minZoom: 5, maxZoom: 19,
@@ -34,8 +34,9 @@ export async function abrirRuas(onde, { cidade, ponto, mexeu }) {
   }
   if (!ponto) await centro(mapa, cidade);
   mapa.on("movestart", (e) => { if (e.originalEvent) mexeu(); });
+  mapa.on("moveend", parou);
   return {
-    mapa, marcar: (p, html) => new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { innerHTML: html }), anchor: "bottom" }).setLngLat(p).addTo(mapa), ir: (p) => mapa.jumpTo({ center: p, zoom: 17 }), meio: () => mapa.getCenter().toArray(),
+    mapa, marcar: (p, html) => new maplibregl.Marker({ element: Object.assign(document.createElement("div"), { innerHTML: html }), anchor: "bottom" }).setLngLat(p).addTo(mapa), ir: (p, zoom = 17) => mapa.jumpTo({ center: p, zoom }), fora: () => foraDe(aneis, milesimos(mapa.getCenter().toArray())), meio: () => mapa.getCenter().toArray(),
     rua: () => ruaPerto(mapa.getZoom() < 14 ? [] : mapa.querySourceFeatures("openmaptiles", { sourceLayer: "transportation_name" }).flatMap(({ geometry: g, properties: p }) => (g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : []).map((l) => ({ nome: p.name, l }))), mapa.getCenter().toArray()),
   };
 }

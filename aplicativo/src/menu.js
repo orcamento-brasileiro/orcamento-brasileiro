@@ -35,7 +35,7 @@ export function resultado(busca, c, dados) {
   const cidades = procurar(CIDADES, busca, 5).map(([nome, uf, ibge]) => linha(`${deCasa(ibge)}dinheiro`, nome, ibge === c?.ibge ? "a sua cidade" : UFS[uf]));
   const estados = Object.entries(UFS).filter(([uf, nome]) => uf !== "DF" && tem(paraBusca(`${nome} ${uf}`))).slice(0, 3).map(([uf, nome]) => (uf === c?.uf ? linha("#/estado/dinheiro", nome, "o seu estado") : linha(`#/mapa/origem/${uf}`, nome, "no mapa do dinheiro")));
   if (dados && obrasUmaAUma?.de !== dados) obrasUmaAUma = { de: dados, lista: dados.obras.flatMap(([ibge, nomes]) => { const k = CIDADES.find((o) => o[2] === ibge); return nomes.map((n) => [n, ibge, k]); }) };
-  const politicos = dados ? achar(dados.politicos, tem, comeca, ([nome]) => nome) : [], obras = dados && busca.trim().length > 3 ? achar(obrasUmaAUma.lista, tem, comeca, ([nome, , [cidade, uf]]) => `${nome} ${cidade} ${uf}`) : [];   // "creche araguari"
+  const politicos = dados ? achar(dados.politicos, tem, comeca, ([nome]) => nome) : [], obras = dados && busca.trim().length > 2 ? achar(obrasUmaAUma.lista, tem, comeca, ([nome, , [cidade, uf]]) => `${nome} ${cidade} ${uf}`) : [];   // "creche araguari"
   const daObra = ([nome, ibge, [cidade, uf]]) => linha(`${deCasa(ibge)}p/obras-paradas`, nome, `parada ${emCidade(cidade)}, ${uf}`);
   return grupo("Cidades", cidades) + grupo("Estados", estados) + grupo("Políticos", politicos.slice(0, 6).map(([nome, cargo, onde]) => linha(`${SITE}/politicos/${onde}/`, nome, cargo)), Math.max(0, politicos.length - 6)) + grupo("Obras paradas", obras.slice(0, 6).map(daObra), Math.max(0, obras.length - 6));
 }
@@ -62,6 +62,10 @@ function tela(c) {
       aviso.textContent = !busca || (html && (dados || !veio)) ? "" : !veio ? "Procurando…" : !dados ? "Sem internet, só as cidades aparecem." : "Não achamos nada com esse nome.";
       if (busca && !html && dados && c) achados.innerHTML = `<ul class="perguntas menores">${linha("#/tudo", "Procurar um assunto", emCidade(c.nome))}</ul>`;
     };
+    // O político abre no site, e a volta carrega esta tela de novo: a busca vai junto com o endereço, e volta uma vez só.
+    achados.addEventListener("click", (e) => { if (e.target.closest(`a[href^="${SITE}/"]`)) history.replaceState({ ...history.state, busca: campo.value }, ""); });
+    const { busca: antes, ...estado } = history.state ?? {};
+    if (antes) { history.replaceState(estado, ""); campo.value = antes; campo.oninput(); }
     arquivo("busca", "brasil").then((d) => { dados = d; veio = true; if (campo.isConnected && campo.value.trim()) campo.oninput(); });
     arquivo("mapa", "brasil");   // para o mapa abrir na hora
   } };

@@ -13,6 +13,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
 
 /**
  * O site inteiro dentro do aplicativo, com a barra de baixo. As páginas vêm de orcamento.com.br na hora: o que muda no site muda aqui.
@@ -32,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (getBridge() == null) return;   // aparelho sem WebView: o Capacitor já mostrou a tela dele
         EdgeToEdge.enable(this);
+        if (savedInstanceState == null) apagarFotosDeAntes();   // senão, a câmera pode estar aberta
         pagina = getBridge().getWebView();
         WebSettings ajustes = pagina.getSettings();
         ajustes.setUserAgentString(ajustes.getUserAgentString() + " OrcamentoApp/" + BuildConfig.VERSION_NAME);   // o site sabe que está no aplicativo
@@ -74,6 +76,13 @@ public class MainActivity extends BridgeActivity {
 
     private void mostrarBarra() {
         findViewById(R.id.barra).setVisibility(teclado || comecando ? View.GONE : View.VISIBLE);
+    }
+
+    /** O que sobrou de "Apontar um problema": a foto inteira de quem desistiu no meio, e a cópia que foi na mensagem. Esta espera um dia, porque o correio pode ainda estar lendo. */
+    private void apagarFotosDeAntes() {
+        AvisosPlugin.apagarOriginais(this);
+        File copia = new File(getCacheDir(), "foto.jpg");
+        if (copia.lastModified() < System.currentTimeMillis() - 86_400_000L) copia.delete();
     }
 
     /** false enquanto o Capacitor ainda monta a tela, dentro de super.onCreate. */

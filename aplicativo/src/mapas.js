@@ -7,7 +7,7 @@ import { desenho } from "./desenhos.js";
 import { deUf } from "./lugar.js";
 import { caixa, caminho, clara, corDe, cores, MEDIDA, meio, moldura, nomesDasFaixas, nomesQueCabem, pontos, SEM_COR } from "./malha.js";
 import { barraDoAlto, botaoVoltar, BOTAO_FONTE, BOTAO_MANDAR, desviar, emLugar, esperar, milhar, pintar, reais, semDados, SETA, voltarPara } from "./telas.js";
-import { deCidade, emCidade, escapar as x, procurar, UFS } from "./texto.js";
+import { aCidade, deCidade, emCidade, escapar as x, procurar, UFS } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
 /** O que toda tela de mapa tem: a página do site e o que assina a imagem de mandar. */
@@ -64,7 +64,7 @@ function doLugar(tema, d, uf, c, fotos) {
   const t = TEMAS[tema], e = d.uf[uf], nome = nomeDaUf(uf), estados = `#/mapa/${tema}/estados`, daPessoa = c?.uf === uf;
   const escolher = linha(estados, uf === "BR" ? "Escolher o estado pelo nome" : "Escolher outro estado pelo nome");
   if (tema === "emendas") return `<p class="fala">${x(nome)} recebeu <b>${x(e.emendas)}</b></p>
-    ${e.quem.length ? `<h2 class="rotulo">Quem mandou mais, sozinho</h2><ul class="quem-mandou">${e.quem.map(([n, v]) => `<li>${rosto(fotos, n)}<span>${x(n)}</span><b>${x(v)}</b></li>`).join("")}</ul>` : ""}
+    ${e.quem.length ? `<h2 class="rotulo">Quem mandou mais, sozinho</h2><ul class="quem-mandou">${e.quem.map(([n, v]) => `<li>${rosto(fotos, n)}<span>${x(n)}</span><b>${x(v)}</b></li>`).join("")}</ul>` : `<p class="texto">${uf === "BR" ? "Toque num estado para ver quem mandou mais." : "Brasília fica fora da lista de quem mandou mais: muitos órgãos e entidades que recebem emendas têm sede lá."}</p>`}
     <ul class="perguntas menores">${escolher}</ul>`;
   if (tema === "obras") {
     const n = daPessoa ? d.mun[c.ibge]?.[OBRAS] ?? 0 : 0;
@@ -94,6 +94,8 @@ function telaDoPais(tema, d, uf, c, fotos) {
       uf = novo;
       tela.querySelector(".aqui").setAttribute("d", por(uf));
       tela.querySelector("#do-lugar").innerHTML = doLugar(tema, d, uf, c, fotos);
+      // Em telefone pequeno, a resposta fica embaixo do que se vê.
+      tela.querySelector("#do-lugar > :first-child").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       emLugar(`#/mapa/${tema}/${uf}`);
     };
   } };
@@ -146,7 +148,7 @@ function telaDaCidade(tema, d, k, c) {
   const nomes = m ? nomesQueCabem([[nome, ...m.ponto(tem[0], tem[1]), 15], ...volta.filter((o) => o.encosta).map(({ cidade: [n, , i] }) => [n, ...m.ponto(malha.mun[i][0], malha.mun[i][1]), 12])], m) : [];
   const partes = l && v !== null ? [[`Do governo ${deUf(uf)}`, l[0], t.cor], ["De Brasília", l[1], clara(t.cor, 0.28)], ["Do fundo das escolas", l[2], clara(t.cor, 0.55)], ["Da própria cidade", l[PROPRIA], "var(--resto)"], ["De empréstimos", l[EMPRESTIMOS], "var(--outro)"]].filter(([, n], i) => n || i === PROPRIA) : [];
   const corpo = uf === "DF" ? `<p class="fala">Brasília não tem prefeitura. O governo do Distrito Federal faz o trabalho dela e o do estado.</p>`
-    : v === null ? `<p class="fala">Não temos este número de ${x(nome)}: as contas de ${d.ano} não estão completas.</p>`
+    : v === null ? `<p class="fala">${d.duvida.includes(ibge) ? `As contas de ${d.ano} que a prefeitura entregou podem ter erro. Por isso, ${x(aCidade(nome))} não entra neste mapa.` : `Não temos este número ${x(deCidade(nome))}: as contas de ${d.ano} não estão completas.`}</p>`
       : `<p class="grande"><span class="num p">${v === 0 ? `menos de ${reais(1)}` : reais(v)}</span><span class="ao-lado">${t.daCidade}</span></p>
       ${tema === "origem" ? `<span class="em-partes" aria-hidden="true">${partes.map(([, n, cor]) => `<i style="flex:${n};background:${cor}"></i>`).join("")}</span><ul class="partes-do-mapa">${partes.map(([n, r, cor]) => `<li><i style="background:${cor}"></i><span>${x(n)}</span><b>${reais(r)}</b></li>`).join("")}</ul>` : `<span class="cem"><i style="width:${Math.max(v, 0.5)}%;background:${t.cor}"></i></span>`}`;
   return { nome, titulo: `${t.p} ${nome}`, ...MAPA, tituloDaFonte: "Como fizemos o mapa", fonte: () => comoFizemos(tema, d), html: `<main class="cheia assunto com-mapa cor-${t.icone[1]}">
@@ -182,7 +184,7 @@ function telaEstados(tema, uf) {
     ${barraDoAlto(botaoVoltar(`#/mapa/${tema}`, "Mapa"))}
     <div class="miolo"><h1 tabindex="-1">Escolha um estado</h1>
     <ul class="estados">${["BR", ...ufs].map((e) => `<li><button type="button" data-uf="${e}"${e === uf ? ' aria-current="true"' : ""}>${e === "BR" ? "Brasil inteiro" : x(UFS[e])}</button></li>`).join("")}</ul></div>
-  </main>`, ligar(tela) { tela.querySelectorAll("[data-uf]").forEach((b) => { b.onclick = () => voltarPara(`#/mapa/${tema}/`, `#/mapa/${tema}/${b.dataset.uf}`); }); } };
+  </main>`, ligar(tela) { tela.querySelectorAll("[data-uf]").forEach((b) => { b.onclick = () => voltarPara(`#/mapa/${tema}`, `#/mapa/${tema}/${b.dataset.uf}`); }); } };
 }
 
 // ---- De onde vêm os números ----
@@ -193,7 +195,7 @@ function comoFizemos(tema, d) {
     emendas: [["De onde vêm os números", `O Portal da Transparência, do governo federal, diz quem mandou cada emenda e quem recebeu. Somamos o que foi pago em ${d.emendas}.`], ["De quem é o rosto", "É de quem mandou mais dinheiro sozinho. As emendas de bancada e de comissão são de muitos políticos juntos, e por isso não têm rosto."], ["As fotos", "São da Câmara dos Deputados e do Senado Federal."]],
     obras: [["De onde vêm os números", `O Tribunal de Contas da União, o TCU, junta as obras paradas que recebem dinheiro do governo federal. A lista é de ${d.obras.em}.`], ["O que fica de fora", "As obras só com dinheiro da prefeitura ou do estado não estão nesta lista."]],
   };
-  const contas = [["Quantas cidades entraram", `${milhar(d.cidades)}. As que faltam não tinham os números completos de ${d.ano}.`]];
+  const contas = [["Quantas cidades entraram", `${milhar(d.cidades[tema])}. As que faltam não tinham os números completos de ${d.ano}, ou eles podem ter erro.`]];
   return [...(textos[tema] ?? textos.saude), ...(TEMAS[tema].ve ? contas : [])].map(([t, s]) => `<h3>${t}</h3><p>${x(s)}</p>`).join("");
 }
 

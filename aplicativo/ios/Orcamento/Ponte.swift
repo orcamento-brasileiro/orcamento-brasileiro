@@ -107,7 +107,7 @@ final class Lugar: NSObject, CLLocationManagerDelegate {
         let quem = ObjectIdentifier(g), perto = aqui.horizontalAccuracy >= 0 && aqui.horizontalAccuracy <= 1_000   // com a posição aproximada, dá para dizer a cidade, não o bairro
         Task { @MainActor in
             guard espera != nil else { return }
-            if soPonto { return responder(["lng": aqui.coordinate.longitude, "lat": aqui.coordinate.latitude]) }
+            if soPonto { return responder(["lng": aqui.coordinate.longitude, "lat": aqui.coordinate.latitude, "erro": aqui.horizontalAccuracy < 0 ? 1_000 : aqui.horizontalAccuracy]) }
             let p = try? await CLGeocoder().reverseGeocodeLocation(aqui, preferredLocale: Locale(identifier: "pt_BR")).first
             guard gerente.map(ObjectIdentifier.init) == quem else { return }   // a pessoa já tocou de novo: quem responde é o pedido novo
             responder(["bairro": perto ? p?.subLocality : nil, "cep": perto ? p?.postalCode : nil, "cidade": p?.locality ?? p?.subAdministrativeArea, "estado": p?.administrativeArea].compactMapValues { $0 })

@@ -3,14 +3,14 @@
 // A voz também fica para essa hora: o pedido de microfone tem de vir escrito no aplicativo, e as lojas o mostram mesmo com a conversa desligada.
 // O servidor, quando existir, responde a (VITE_CONVERSA):
 //   POST /perguntar   {pergunta, cidade: código do IBGE ou null, antes: as duas últimas, [[pergunta, resposta]]}: sem nome nem código do aparelho
-//                     {texto: [um parágrafo por linha], numeros: [os que saíram dos nossos dados], cartao: {onde: "cidade", "estado" ou "brasil", area: "saude"} ou null,
+//                     {texto: [um parágrafo por linha, com {0}, {1}… no lugar de cada número], numeros: ["R$ 1,4 bilhão", "2025"…, tirados dos nossos dados], cartao: {onde: "cidade", "estado" ou "brasil", area: "saude"} ou null,
 //                      ver: [[nome, "#/endereço de uma tela"]], mais: [o que perguntar depois]}; 429 quando as perguntas do dia acabaram
 //   POST /errado      {pergunta, resposta, motivo}
 import { arquivo, conversou, guardarConversa } from "./dados.js";
 import { desenho, desenhoDaArea } from "./desenhos.js";
 import { daCidade, doEstado, oBrasil } from "./lugar.js";
 import { abrirCartao, desviar, pintar, reais, SETA } from "./telas.js";
-import { escapar as x } from "./texto.js";
+import { aCidade, escapar as x } from "./texto.js";
 
 const SERVIDOR = import.meta.env?.VITE_CONVERSA || "";
 /** Quem recebe a pergunta. É o dono do projeto que escolhe: sem isto escrito, a tela de pedir não abre e nada é mandado. */
@@ -20,19 +20,24 @@ const icone = (d) => `<svg width="23" height="23" viewBox="0 0 24 24" fill="none
 const FECHAR = icone("M6.500 6.500l11 11M17.500 6.500l-11 11"), ENVIAR = icone("M12 19V5M6 11l6-6 6 6"), SOM = icone("M5 9.500h3l4-3.500v12l-4-3.500H5zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"), BANDEIRA = icone("M6 21V4h11l-2.500 4L17 12H6");
 
 // ---- A resposta ----
-const numerosDe = (t) => String(t).match(/\d+(?:[.,]\d+)*/g) ?? [];
-/** Os números do texto que não estão entre os que saíram dos nossos dados. Com um que seja, a resposta não aparece. */
-export function semOrigem(texto, numeros) {
-  const nossos = new Set(numeros.flatMap(numerosDe));
-  return numerosDe(texto).filter((n) => !nossos.has(n));
+/** Número escrito pela inteligência artificial, com algarismo ou por extenso: "30%", "dois bilhões", "a metade", "três em cada dez". Com um que seja, a resposta não aparece. Só o
+ *  programa escreve número, no lugar de {0}, {1}…: assim nenhum valor chega trocado, nem com "milhão" no lugar de "bilhão". */
+const SOLTO = /[\d%‰½¼¾]|(?<!\p{L})(?:por cento|metade|dobro|triplo|qu[áa]druplo|ter[çc]os?|quartos?|quintos?|d[ée]cimos?|dezenas?|centenas?|cem|cento|mil|milhar(?:es)?|(?:mi|bi|tri)lh(?:[ãa]o|[õo]es)|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|cat?orze|quinze|dezess?[eé]is|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|(?:duz|trez|quatroc|quinh|seisc|setec|oitoc|novec)ent[oa]s|quinhent[oa]s)(?!\p{L})/iu;
+export const temNumeroSolto = (t) => SOLTO.test(t);
+/** O texto com os números no lugar; null se algum não veio. */
+function preenchido(t, numeros) {
+  if (temNumeroSolto(t.replace(/\{\d{1,3}\}/g, ""))) return null;
+  let falta = false;
+  const pronto = t.replace(/\{(\d{1,3})\}/g, (_, i) => { const n = numeros[i]; if (!["string", "number"].includes(typeof n) || !/\d/.test(n) || String(n).length > 40) falta = true; return n; });
+  return falta ? null : pronto;
 }
 const NAO_SEI = { texto: ["Isso eu não sei. Não achei esse número nos dados do Orçamento Brasileiro."], ver: [], mais: [], cartao: null };
 /** O que veio de fora, na forma certa: texto sem HTML, só endereços de telas do aplicativo e nenhum número sem origem. */
 export function conferida(r) {
-  const lista = (l, n) => (Array.isArray(l) ? l.slice(0, n) : []), texto = lista(r?.texto, 4).filter((t) => typeof t === "string" && t.trim());
-  if (!texto.length || semOrigem(texto.join(" "), lista(r.numeros, 200)).length) return NAO_SEI;
+  const lista = (l, n) => (Array.isArray(l) ? l.slice(0, n) : []), numeros = lista(r?.numeros, 200), texto = lista(r?.texto, 4).filter((t) => typeof t === "string" && t.trim()).map((t) => preenchido(t, numeros));
+  if (!texto.length || texto.includes(null)) return NAO_SEI;
   const k = r.cartao, cartao = k && ["cidade", "estado", "brasil"].includes(k.onde) && /^[a-z-]{2,30}$/.test(k.area) ? { onde: k.onde, area: k.area } : null;
-  return { texto, cartao, ver: lista(r.ver, 2).filter((v) => typeof v?.[0] === "string" && /^#\/[a-z0-9/-]*$/.test(v[1])), mais: lista(r.mais, 2).filter((m) => typeof m === "string" && m.length <= 60) };
+  return { texto, cartao, ver: lista(r.ver, 2).filter((v) => typeof v?.[0] === "string" && v[0].length <= 40 && !temNumeroSolto(v[0]) && /^#\/[a-z0-9/-]*$/.test(v[1])), mais: lista(r.mais, 2).filter((m) => typeof m === "string" && m.length <= 60 && !temNumeroSolto(m.replace(/(?<!\d)20\d\d(?!\d)/g, ""))) };   // "E em 2024?" pode
 }
 /** O texto com o dinheiro em negrito, e também a frase que diz que não sabe ou que não responde. */
 export const escrita = (t) => x(t).replace(/R\$[\s\u00a0]?\d+(?:[.,]\d+)*(?:[\s\u00a0](?:mil|milhão|milhões|bilhão|bilhões|trilhão|trilhões))?/g, "<b>$&</b>").replace(/^(Isso eu não sei|Eu não digo em quem votar)\./, "<b>$1.</b>");
@@ -45,7 +50,7 @@ async function cartaoDe({ onde, area }, c) {
 }
 
 // ---- Pedir ----
-let falas = [], esperando = false, guardada = "";   // a conversa some quando o aplicativo fecha
+let falas = [], esperando = false, guardada = "", redesenhar = () => {};   // a conversa some quando o aplicativo fecha; `redesenhar` é da tela aberta agora, que pode não ser a que perguntou
 const hoje = () => new Date().toLocaleDateString("sv-SE");
 const feitas = () => { const g = conversou(); return g.dia === hoje() ? g.n : 0; };
 async function pedir(onde, corpo) {
@@ -59,11 +64,12 @@ const ligarFechar = (t, onde) => { t.querySelector(".fechar").onclick = () => de
 
 function exemplos(c) {
   if (!c) return [["Quem mandou mais emendas?", desenho("carta", "cor-emendas")], ["Que estado gasta mais com saúde?", desenho("maleta", "cor-10")]];
-  return [[`Quanto ${c.uf === "DF" ? "Brasília" : c.nome} gasta com saúde?`, desenho("maleta", "cor-10")], ["Quem mandou emenda para cá?", desenho("carta", "cor-emendas")], ["Quanto vai para a educação?", desenho("livro", "cor-12")]];
+  return [[`Quanto ${c.uf === "DF" ? "Brasília" : aCidade(c.nome)} gasta com saúde?`, desenho("maleta", "cor-10")], ["Quem mandou emenda para cá?", desenho("carta", "cor-emendas")], ["Quanto vai para a educação?", desenho("livro", "cor-12")]];
 }
 const vazia = (c) => `<h2 class="o-que">O que você quer saber?</h2><p class="texto">A resposta vem dos dados do Orçamento Brasileiro.</p>
   <ul class="exemplos">${exemplos(c).map(([p, figura]) => `<li><button type="button" data-pergunta="${x(p)}">${figura}<span>${x(p)}</span></button></li>`).join("")}</ul>
   <p class="nota">Quem responde é uma inteligência artificial, que pode errar. A pergunta vai para ela sem o seu nome. Não conte CPF, telefone nem dados de outras pessoas.</p>`;
+const COMO_PARAR = `<p class="nota"><a href="#/perguntar/pode">O que vai na sua pergunta, e como parar</a></p>`;
 const PARADA = {
   rede: ["mundo", "Sem internet, não dá para conversar", "As telas que você já abriu continuam funcionando."],
   limite: ["moedas", "Por hoje, acabaram as perguntas", "Amanhã tem mais. Cada resposta custa um pouco, e assim dá para todo mundo perguntar."],
@@ -85,6 +91,7 @@ function telaDaConversa(c) {
     const mostrar = (rolar) => {
       if (!lugar.isConnected || location.hash !== rota) return;
       lugar.innerHTML = falas.length ? falas.map((f, i) => umaFala(f, i, i === falas.length - 1)).join("") : vazia(c);
+      if (conversou().pode) lugar.insertAdjacentHTML("beforeend", COMO_PARAR);
       campo.placeholder = falas.length ? "Pergunte mais" : "Escreva a sua pergunta";
       t.querySelector("form button").disabled = esperando;
       if (rolar) [...lugar.querySelectorAll(".minha")].at(-1)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -105,8 +112,10 @@ function telaDaConversa(c) {
         guardarConversa({ ...conversou(), dia: hoje(), n: feitas() + 1 });
         f.cartao = f.resposta.cartao ? await cartaoDe(f.resposta.cartao, c) : "";
       } catch (e) { f.parada = e.message === "429" ? "limite" : "rede"; } finally { esperando = false; }
-      mostrar(true);
+      if (lugar.isConnected) mostrar(true);
+      else redesenhar();   // a pessoa fechou a conversa e abriu de novo enquanto esperava
     };
+    redesenhar = () => mostrar(false);
     ligarFechar(t, "#/inicio");
     t.querySelector("form").onsubmit = (e) => { e.preventDefault(); perguntar(campo.value); };
     lugar.onclick = (e) => {
@@ -127,11 +136,11 @@ function falar(texto) {
   voz.speak(Object.assign(new SpeechSynthesisUtterance(texto), { lang: "pt-BR" }));
 }
 
-/** Só antes da primeira pergunta: diz quem recebe, o que vai e o que não vai, e espera o sim. */
-const telaDePedir = () => ({ nome: "Posso mandar?", titulo: "Posso mandar a sua pergunta?", html: moldura("Conversa", `<h2 class="o-que">Posso mandar a sua pergunta?</h2><p class="texto">Quem responde é uma inteligência artificial de outra empresa. Ela pode errar.</p>
-  <dl class="o-que-vai">${[["Quem recebe", EMPRESA], ["O que vai", "A pergunta e a cidade que você escolheu"], ["O que não vai", "O seu nome"]].map(([n, v]) => `<div><dt>${n}</dt><dd>${x(v)}</dd></div>`).join("")}</dl>
-  <p class="nota">Não conte CPF, telefone nem dados de outras pessoas.</p>`, `<div class="dois"><button type="button" class="contorno" id="agora-nao">Agora não</button><button type="button" class="botao" id="pode">Pode mandar</button></div>`), ligar(t) {
-  const sair = () => { guardada = ""; desviar("#/perguntar"); };
+/** Antes da primeira pergunta: diz quem recebe, o que vai e o que não vai, e espera o sim. Depois, é aqui que a pessoa volta atrás. */
+const telaDePedir = (ja) => ({ nome: "Posso mandar?", titulo: ja ? "O que vai na sua pergunta" : "Posso mandar a sua pergunta?", html: moldura("Conversa", `<h2 class="o-que">${ja ? "O que vai na sua pergunta" : "Posso mandar a sua pergunta?"}</h2><p class="texto">Quem responde é uma inteligência artificial de outra empresa. Ela pode errar.</p>
+  <dl class="o-que-vai">${[["Quem recebe", EMPRESA], ["O que vai", "A pergunta, as duas de antes com as respostas, e a cidade que você escolheu"], ["O que não vai", "O seu nome"]].map(([n, v]) => `<div><dt>${n}</dt><dd>${x(v)}</dd></div>`).join("")}</dl>
+  <p class="nota">Não conte CPF, telefone nem dados de outras pessoas.</p>`, `<div class="dois"><button type="button" class="contorno" id="agora-nao">${ja ? "Parar de mandar" : "Agora não"}</button><button type="button" class="botao" id="pode">${ja ? "Continuar" : "Pode mandar"}</button></div>`), ligar(t) {
+  const sair = () => { guardada = ""; if (ja) { falas = []; guardarConversa({ ...conversou(), pode: false }); } desviar("#/perguntar"); };
   ligarFechar(t, "#/perguntar");
   t.querySelector("#agora-nao").onclick = sair;
   t.querySelector("#pode").onclick = () => { guardarConversa({ ...conversou(), pode: true }); desviar("#/perguntar"); };
@@ -150,7 +159,7 @@ const telaDeAvisar = (f) => ({ nome: "Avisar erro", titulo: "Avisar erro", html:
 
 export async function abrir([, parte], c, mostrar) {
   if (!SERVIDOR || !EMPRESA) return desviar("#/menu");
-  if (parte === "pode") return pintar(telaDePedir(), mostrar);
+  if (parte === "pode") return pintar(telaDePedir(!!conversou().pode), mostrar);
   const qual = parte?.match(/^errado-(\d+)$/)?.[1];
   if (qual) return falas[qual]?.resposta ? pintar(telaDeAvisar(falas[qual]), mostrar) : desviar("#/perguntar");
   return pintar(telaDaConversa(c), mostrar);

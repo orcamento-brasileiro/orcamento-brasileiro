@@ -70,9 +70,13 @@ export const guardarGosto = (g) => gravar("gosta", g);
 /** A divisão que a pessoa fez em "Sugerir o orçamento" (sugerir.js): {ibge, ano, mais: {área: R$ a mais ou a menos}, antes: o que vem primeiro na saúde}. Não sai do aparelho. */
 export const sugestao = () => ler("sugestao");
 export const guardarSugestao = (s) => gravar("sugestao", s);
-/** O mapa dos vizinhos (vizinhos.js, desligado): os combinados já aceitos e o que a pessoa respondeu em cada ponto, para não contar duas vezes. */
-export const combinou = () => ler("combinado") === true;
-export const combinar = () => gravar("combinado", true);
+/** O mapa dos vizinhos (vizinhos.js, desligado): a versão das regras que a pessoa aceitou (0: nenhuma), a última resposta dela em cada ponto e os pontos que ela mandou. */
+export const combinou = () => Number(ler("combinado")) || 0;
+export const combinar = (versao) => gravar("combinado", versao);
+export const apontei = () => ler("apontei") ?? [];
+export const guardarApontei = (l) => gravar("apontei", l);
+/** O código sorteado deste aparelho, que só o nosso servidor recebe: conta cada pessoa uma vez e diz quais pontos são dela. Não vem do telefone nem diz quem a pessoa é. */
+export const codigo = (sortear = false) => { let c = ler("codigo"); if (!c && sortear) { c = [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, "0")).join(""); gravar("codigo", c); } return c; };
 export const respondi = (id) => (ler("respostas") ?? {})[id];
 export const responder = (id, r) => gravar("respostas", { ...ler("respostas"), [id]: r });
 /** A conversa (conversa.js, desligada): se a pessoa deixou mandar as perguntas e quantas fez hoje. As perguntas não ficam guardadas. */

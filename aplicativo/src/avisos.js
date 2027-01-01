@@ -52,10 +52,12 @@ export const sabeOnde = !!Avisos;
 export async function onde() {
   try { return await Avisos.onde(); } catch { return {}; }
 }
-/** O ponto do mapa em que a pessoa está: {lng, lat}, {negado: true}, {desligado: true} ou {}. Só para o mapa de "Apontar um problema" (apontar.js), que não manda o ponto a ninguém. */
+/** O ponto do mapa em que a pessoa está: {lng, lat, erro: em metros}, {negado: true}, {desligado: true} ou {}. Só para o mapa de "Apontar um problema" (apontar.js), que não manda o ponto a ninguém. */
 export async function posicao() {
   try { return await Avisos.posicao(); } catch { return {}; }
 }
+/** No Android, a câmera grava a foto inteira, com o lugar e a hora, numa pasta do aplicativo, e ninguém a apaga. No iPhone, o próprio sistema apaga. */
+export async function apagarOriginal() { if (!iphone) try { await Avisos?.apagarFotos(); } catch { /* versão antiga: apaga ao abrir */ } }
 /** Abre a janela de mandar do aparelho, com a foto (um arquivo JPEG, se houver) e o texto. Diz false quando o navegador não sabe fazer isso. */
 export async function mandarFoto(foto, texto) {
   if (Avisos) return void (await Avisos.mandar({ imagem: foto ? await emTexto(foto) : "", foto: true, texto }));

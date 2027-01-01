@@ -2,7 +2,7 @@
 // lixo são sempre da prefeitura, e nos outros a tela diz que ela sabe dizer quem é.
 import { reais } from "./telas.js";
 
-/** casos: [o que a pessoa toca, como fica no texto]. `area`: o código do gasto que aparece na tela; sem ele, não há número. `pede`: o que o texto pede. */
+/** casos: [o que a pessoa toca, como fica no texto]. `area`: o código do gasto que aparece na tela; sem ele, não há número (no ônibus, o do transporte é quase todo de estradas). `pede`: o que o texto pede. */
 export const TIPOS = {
   rua: { nome: "Rua e calçada", icone: ["rua", "15"], area: "15", dela: "Rua da cidade é com", geral: ["Problema na rua ou na calçada", "Há um problema na rua ou na calçada"], pede: "o conserto", nota: "Se for uma rodovia, ela pode ser do estado ou do governo federal.",
     casos: [["Buraco na rua", "Há um buraco na rua"], ["Calçada quebrada", "A calçada está quebrada"], ["Rua que alaga", "A rua fica alagada quando chove"], ["Falta sinalização", "Falta sinalização na rua"]] },
@@ -16,7 +16,7 @@ export const TIPOS = {
     casos: [["Falta médico", "Falta médico no posto de saúde"], ["Falta remédio", "Falta remédio no posto de saúde"], ["Está fechado", "O posto de saúde está fechado"], ["Prédio ruim", "O prédio do posto de saúde precisa de conserto"]] },
   escola: { nome: "Escola", icone: ["escola", "12"], area: "12", geral: ["Problema na escola", "Há um problema na escola"], pede: "uma solução", nota: "A escola pode ser da prefeitura ou do estado.",
     casos: [["Falta professor", "Falta professor na escola"], ["Falta vaga", "Falta vaga na escola"], ["Falta merenda", "Falta merenda na escola"], ["Prédio ruim", "O prédio da escola precisa de conserto"]] },
-  onibus: { nome: "Ônibus", icone: ["onibus", "26"], area: "26", geral: ["Problema no ônibus", "Há um problema com o ônibus"], pede: "uma solução", nota: "O ônibus que vai de uma cidade a outra costuma ser com o estado.",
+  onibus: { nome: "Ônibus", icone: ["onibus", "26"], geral: ["Problema no ônibus", "Há um problema com o ônibus"], pede: "uma solução", nota: "O ônibus que vai de uma cidade a outra costuma ser com o estado.",
     casos: [["Atrasa ou não passa", "O ônibus atrasa ou não passa"], ["Ponto sem abrigo", "O ponto de ônibus não tem abrigo"], ["Vai lotado", "O ônibus vai lotado"], ["Sem acesso", "O ônibus não tem acesso para cadeira de rodas"]] },
   obra: { nome: "Obra parada", icone: ["cone", "15"], geral: ["Obra parada", "Há uma obra parada"], pede: "a volta da obra", nota: "A obra pode ser da prefeitura, do estado ou do governo federal.", casos: [] },
   outra: { nome: "Outra coisa", icone: ["atencao", "geral"], geral: ["Um problema", "Há um problema"], pede: "uma solução", casos: [] },
@@ -24,10 +24,13 @@ export const TIPOS = {
 
 /** O endereço do ponto no mapa, para quem recebe o texto abrir. */
 export const noMapa = ([lng, lat]) => `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
-/** O texto para a ouvidoria. `caso` é a posição em `casos` (-1: nenhum); `obra`, o nome da que a pessoa escolheu na lista; sem `ponto`, fica o lugar para a pessoa escrever. */
+/** O que o texto não tem como dizer sozinho. Não há campo para escrever aqui: a pessoa completa na hora de mandar. */
+export const falta = ({ tipo, ponto }) => [...(tipo === "outra" ? ["o que você viu"] : []), ...(ponto ? [] : ["o endereço"])];
+const AQUI = "(escreva aqui)";
+/** O texto para a ouvidoria. `caso` é a posição em `casos` (-1: nenhum); `obra`, o nome da que a pessoa escolheu na lista; o que falta fica marcado para ela escrever. */
 export function textoPronto({ tipo, caso = -1, obra = "", ponto, rua = "", foto }) {
   const t = TIPOS[tipo], [, frase] = t.casos[caso] ?? t.geral, oQue = obra ? `A obra "${obra}" está parada` : frase;
-  return `${oQue}${ponto ? `, no lugar marcado no mapa${rua ? `, perto de: ${rua}` : ""}` : ""}. ${foto ? "A foto vai junto. " : ""}Peço ${t.pede} e uma resposta no prazo da Lei 13.460, de 2017.\n\n${ponto ? `O lugar no mapa: ${noMapa(ponto)}` : "O endereço é: "}`;
+  return `${oQue}${ponto ? `, no lugar marcado no mapa${rua ? `, perto de: ${rua}` : ""}` : ""}. ${foto ? "A foto vai junto. " : ""}Peço ${t.pede} e uma resposta no prazo da Lei 13.460, de 2017.\n\n${tipo === "outra" ? `O que eu vi: ${AQUI}\n\n` : ""}${ponto ? `O lugar no mapa: ${noMapa(ponto)}` : `O endereço é: ${AQUI}`}`;
 }
 export const nomeDoCaso = ({ tipo, caso = -1, obra = "" }) => obra || (TIPOS[tipo].casos[caso] ?? TIPOS[tipo].geral)[0];
 /** O que a cidade gastou na área do problema: {n, v, fala, ano}, ou null quando não há área certa ou ela não chega a R$ 1 de cada R$ 100. */

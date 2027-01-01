@@ -3,7 +3,7 @@
 import { arquivo, guardarSugestao, sugestao } from "./dados.js";
 import { desenho, desenhoDaArea } from "./desenhos.js";
 import { barraDoAlto, botaoVoltar, desviar, esperar, pintar, reais, semDados, SETA } from "./telas.js";
-import { deCidade, escapar as x } from "./texto.js";
+import { aCidade, deCidade, escapar as x } from "./texto.js";
 
 const SITE = import.meta.env?.VITE_SITE || "https://orcamento.com.br";
 const SAUDE = "10", EDUCACAO = "12", APOSENTADORIAS = "09", DIVIDAS = "28", RESTO = "resto";
@@ -20,12 +20,12 @@ export function linhasDaConta({ areas, outras = [] }) {
   const l = [SAUDE, EDUCACAO].map(de).filter(Boolean).map((a) => linha(a)).concat(maiores.filter((a) => a.cod !== DIVIDAS).map((a) => linha(a)));
   const presas = [...(aposentadorias?.n ? [presa(aposentadorias, "direito de quem já se aposentou")] : []), ...maiores.filter((a) => a.cod === DIVIDAS).map((a) => presa(a, "já foram acertados"))];
   const resto = 100 - [...l, ...presas].reduce((s, a) => s + a.n, 0);
-  return [...l, ...(resto ? [{ cod: RESTO, nome: "Todo o resto", n: resto, pelo: dividas?.n ?? 0, sub: dividas?.n ? `${reais(dividas.n)} são de dívidas e repasses` : "" }] : []), ...presas];
+  return [...l, ...(resto ? [{ cod: RESTO, nome: "Todo o resto", n: resto, pelo: dividas?.n ?? 0, sub: dividas?.n ? `${reais(dividas.n)} ${dividas.n === 1 ? "é" : "são"} de dívidas e repasses` : "" }] : []), ...presas];
 }
-/** "R$ 46 milhões", "R$ 1,2 bilhão", "R$ 350 mil". */
-export function porExtenso(v) {
-  const [n, um, varios] = v >= 999.5e6 ? [v / 1e9, "bilhão", "bilhões"] : v >= 999.5e3 ? [v / 1e6, "milhão", "milhões"] : v >= 1e3 ? [v / 1e3, "mil", "mil"] : [v, "", ""], casas = um && um !== "mil" && n < 9.95 ? 1 : 0, escrito = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas }).format(n);
-  return reais(`${escrito}${um ? `\u00a0${Number(n.toFixed(casas)) < 2 ? um : varios}` : ""}`);
+/** "R$ 46 milhões", "R$ 1,2 bilhão", "R$ 350 mil". Com `vezes`, quanto são tantos desses, na mesma medida e a partir do número já arredondado: as pessoas somam o que leem. */
+export function porExtenso(v, vezes = 1) {
+  const [n, um, varios] = v >= 999.5e6 ? [v / 1e9, "bilhão", "bilhões"] : v >= 999.5e3 ? [v / 1e6, "milhão", "milhões"] : v >= 1e3 ? [v / 1e3, "mil", "mil"] : [v, "", ""], casas = um && um !== "mil" && n < 9.95 ? 1 : 0, total = (Math.round(n * 10 ** casas) * vezes) / 10 ** casas;
+  return reais(`${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(total)}${um ? `\u00a0${total < 2 ? um : varios}` : ""}`);
 }
 
 /** A divisão da pessoa: o que já tinha feito, se é desta cidade e destas contas. */
@@ -34,6 +34,7 @@ function minhaConta(d, linhas) {
   return { valores: linhas.map((l) => Math.max(l.pelo, l.n + (serve && !l.presa ? guardada.mais[l.cod] ?? 0 : 0))), antes: serve ? guardada.antes ?? -1 : -1 };
 }
 const guardar = (d, linhas, { valores, antes }) => guardarSugestao({ ibge: d.ibge, ano: d.ano, mais: Object.fromEntries(linhas.map((l, i) => [l.cod, valores[i] - l.n]).filter(([, v]) => v)), antes });
+const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const somar = (v) => v.reduce((a, b) => a + b, 0), cor = (cod) => `cor-${cod === RESTO ? "outras" : cod}`, figura = (cod) => `<span class="${cor(cod)}">${cod === RESTO ? desenho("partes") : desenhoDaArea(cod)}</span>`;
 
 function telaDividir(d, c) {
@@ -42,7 +43,7 @@ function telaDividir(d, c) {
     ${barraDoAlto(botaoVoltar("#/menu", "Menu"))}
     <div class="miolo">
       <h1 tabindex="-1">Como você dividiria os ${reais(100)} da prefeitura?</h1>
-      <p class="sub-do-mapa">${x(c.nome)} gastou assim em ${d.ano}. Para pôr mais num assunto, tire de outro.</p>
+      <p class="sub-do-mapa">${x(maiuscula(aCidade(c.nome)))} gastou assim em ${d.ano}. Para pôr mais num assunto, tire de outro.</p>
       ${d.aviso ? `<p class="atencao">${x(d.aviso)}</p>` : ""}
       <div class="os-cem" aria-hidden="true">${linhas.map((l, i) => `<i class="${cor(l.cod)}" data-i="${i}"></i>`).join("")}</div>
       <ul class="dividir">${linhas.map((l, i) => `<li>${figura(l.cod)}<span class="qual">${x(l.nome)}${l.sub ? `<small>${x(l.sub)}</small>` : ""}</span><span class="passos-da-conta">${l.presa ? "" : `<button type="button" data-i="${i}" data-d="-1" aria-label="Menos para ${x(l.nome)}">${MENOS}</button>`}<output data-i="${i}"${l.presa ? "" : ' aria-live="polite"'}></output>${l.presa ? CADEADO : `<button type="button" data-i="${i}" data-d="1" aria-label="Mais para ${x(l.nome)}">${MAIS}</button>`}</span></li>`).join("")}</ul>
@@ -82,9 +83,9 @@ function telaMinha(d, c) {
   return { nome: "A sua sugestão", titulo: "A sua sugestão", site: `${SITE}${c.caminho}/`, assina: { texto: `A minha sugestão para os ${reais(100)} da prefeitura ${deCidade(c.nome)}: ${todas.slice(0, -1).join(", ")} e ${todas.at(-1)}.` }, html: `<main class="cheia assunto cor-geral sugerir">
     ${barraDoAlto(botaoVoltar("#/sugerir", "Mudar de novo"))}
     <div class="miolo">
-      <h1 tabindex="-1" data-na-imagem="A minha sugestão para ${x(c.nome)}">A sua sugestão para ${x(c.nome)}</h1>
+      <h1 tabindex="-1" data-na-imagem="A minha sugestão para ${x(aCidade(c.nome))}">A sua sugestão para ${x(aCidade(c.nome))}</h1>
       <p class="sub-do-mapa">${d.total ? `De cada ${reais(100)} da prefeitura. Cada ${reais(1)} ${/milhões|bilhões|mil$/.test(porExtenso(um)) ? "são" : "é"} ${porExtenso(um)} por ano.` : `De cada ${reais(100)} da prefeitura.`}</p>
-      <ul class="mudancas">${mudancas.map((l) => `<li>${figura(l.cod)}<span>${x(l.nome)}<small>de ${reais(l.n)} para ${reais(l.novo)}</small></span><b>${l.mais > 0 ? "+" : "−"}\u00a0${reais(Math.abs(l.mais))}${d.total ? `<small>${porExtenso(Math.abs(l.mais) * um)}</small>` : ""}</b></li>`).join("")}</ul>
+      <ul class="mudancas">${mudancas.map((l) => `<li>${figura(l.cod)}<span>${x(l.nome)}<small>de ${reais(l.n)} para ${reais(l.novo)}</small></span><b>${l.mais > 0 ? "+" : "−"}\u00a0${reais(Math.abs(l.mais))}${d.total ? `<small>${porExtenso(um, Math.abs(l.mais))}</small>` : ""}</b></li>`).join("")}</ul>
       ${naSaude ? `<p class="texto so-na-imagem"></p><h2 class="fora-da-imagem">Na saúde, o que vem primeiro?</h2>
       <div class="escolher fora-da-imagem" role="group" aria-label="Na saúde, o que vem primeiro?">${PRIMEIRO.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === conta.antes}">${p}</button>`).join("")}</div>` : ""}
       <button type="button" class="botao" data-mandar>Mandar a minha em imagem</button>

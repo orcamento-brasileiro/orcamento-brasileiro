@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 globalThis.location ??= { hash: "" };   // as telas são do navegador
 globalThis.addEventListener ??= () => {};
-const { gastoDaArea, noMapa, nomeDoCaso, textoPronto, TIPOS } = await import("../src/problemas.js");
-const { ruaPerto } = await import("../src/malha.js");
+const { falta, gastoDaArea, noMapa, nomeDoCaso, textoPronto, TIPOS } = await import("../src/problemas.js");
+const { foraDe, ruaPerto } = await import("../src/malha.js");
 
 const ponto = [-48.2753854, -18.9178171], base = { tipo: "rua", caso: 0, ponto };
 
@@ -12,7 +12,20 @@ test("o texto diz o que é, onde é e o que pede, e leva o endereço do ponto", 
 });
 test("sem foto, sem rua e sem mapa, o texto não promete o que não leva", () => {
   const t = textoPronto({ tipo: "outra", ponto: null });
-  assert.equal(t, "Há um problema. Peço uma solução e uma resposta no prazo da Lei 13.460, de 2017.\n\nO endereço é: ");
+  assert.equal(t, "Há um problema. Peço uma solução e uma resposta no prazo da Lei 13.460, de 2017.\n\nO que eu vi: (escreva aqui)\n\nO endereço é: (escreva aqui)");
+});
+test("a tela diz o que falta escrever, e só isso", () => {
+  assert.deepEqual(falta({ tipo: "outra", ponto: null }), ["o que você viu", "o endereço"]);
+  assert.deepEqual(falta({ tipo: "outra", ponto }), ["o que você viu"]);
+  assert.deepEqual(falta({ tipo: "luz", caso: -1, ponto: null }), ["o endereço"]);
+  assert.deepEqual(falta(base), []);
+});
+test("um ponto em outra cidade é percebido, e perto da divisa não", () => {
+  const quadrado = [[0, 0, 100, 0, 100, 100, 0, 100, 0, 0]];
+  assert.equal(foraDe(quadrado, [50, 50]), false);
+  assert.equal(foraDe(quadrado, [115, 50]), false);   // o contorno é simples: até uns 2 quilômetros, não dá para saber
+  assert.equal(foraDe(quadrado, [130, 50]), true);
+  assert.equal(foraDe([...quadrado, [200, 0, 240, 0, 240, 40, 200, 40, 200, 0]], [220, 20]), false);   // a cidade pode ter dois pedaços
 });
 test("a obra da lista entra com o nome dela", () => {
   assert.match(textoPronto({ tipo: "obra", obra: "Creche do Centro", ponto }), /^A obra "Creche do Centro" está parada, no lugar marcado no mapa\. Peço a volta da obra/);

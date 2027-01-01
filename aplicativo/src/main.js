@@ -93,14 +93,14 @@ function telaCidade() {
   lista.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    const c = CIDADES.find((k) => String(k[2]) === b.dataset.ibge), [nome, uf, ibge] = c;
+    const c = CIDADES.find((k) => String(k[2]) === b.dataset.ibge), [nome, uf, ibge] = c, doProblema = location.hash.endsWith("?problema");
     guardarCidade({ nome, uf, ibge, caminho: caminho(c) });
     esquecerNomes();
     await avisos.cidadeDaBarra(caminho(c));
     if (comeco()) return ir("avisos", true);
     if (!escolhas().passou) return ir("avisos");
     await avisos.renovar(cidade(), escolhas());
-    ir(apontar.aoProblema() || "inicio");
+    ir(doProblema ? apontar.emOutraCidade(cidade()) : "inicio");
   });
 }
 

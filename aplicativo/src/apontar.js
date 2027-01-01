@@ -37,20 +37,21 @@ const telaDaObra = (c, obras) => tela("Qual obra?", "Qual obra?", botaoVoltar(ES
       <ul class="perguntas menores">${obras.map((o, i) => `<li><a href="#/apontar/obra/onde" data-obra="${i}"><span><b>${x(o.n)}</b>${o.s ? `<small>${x(o.s)}</small>` : ""}</span>${SETA}</a></li>`).join("")}<li><a href="#/apontar/obra/onde" data-obra="-1"><span><b>Outra obra</b></span>${SETA}</a></li></ul>`,
 (t) => { t.querySelectorAll("[data-obra]").forEach((a) => { a.onclick = () => {
   const qual = Number(a.dataset.obra), o = obras[qual];   // pelo lugar na lista: há cidades com duas obras do mesmo nome
-  if (!agora.mudando && (agora.qual !== qual || agora.pronto)) retomar({ ibge: c.ibge, tipo: "obra" });
+  if ((agora.qual !== undefined && agora.qual !== qual) || agora.pronto) retomar({ ibge: c.ibge, tipo: "obra" });
   comecar(c, "obra");
   Object.assign(agora, { qual, obra: o?.n ?? "", daLista: o?.s ?? "" });
 }; }); });
 
 /** Outro problema, outra cidade ou um que já foi mandado começa do zero; voltar para conferir o mesmo, não. */
-function comecar(c, tipo) {
-  // Quem viu que o lugar é de outra cidade, e trocou de cidade por isso, não perde a foto nem o ponto. A obra era da lista da cidade de antes.
-  if (agora.mudando && agora.tipo === tipo && agora.ibge !== c.ibge) Object.assign(agora, { ibge: c.ibge, obra: "", daLista: "", pronto: false });
-  else if (agora.ibge !== c.ibge || agora.tipo !== tipo || agora.mandado) retomar({ ibge: c.ibge, tipo });
-  agora.mudando = false;
+function comecar(c, tipo) { if (agora.ibge !== c.ibge || agora.tipo !== tipo || agora.mandado) retomar({ ibge: c.ibge, tipo }); }
+/** Quem viu que o lugar é de outra cidade, e trocou de cidade por isso ("#/cidade?problema"), não perde a foto nem o ponto. A obra era da lista da cidade de antes.
+ *  Devolve a tela para onde voltar. */
+export function emOutraCidade({ ibge }) {
+  if (!agora.tipo) return "apontar";
+  if (agora.ibge === ibge) return `apontar/${agora.tipo}/onde`;
+  Object.assign(agora, { ibge, qual: undefined, obra: "", daLista: "", pronto: false });
+  return `apontar/${agora.tipo === "obra" ? "obra" : `${agora.tipo}/onde`}`;
 }
-/** Para onde ir depois de trocar de cidade: de volta ao problema, se foi ele que pediu. */
-export const aoProblema = () => (agora.mudando ? `apontar/${agora.tipo === "obra" ? "obra" : `${agora.tipo}/onde`}` : "");
 /** Um ponto que a pessoa já mandou volta para a mão: para fazer o texto da ouvidoria ou para mandar outra foto (meus.js). */
 export function retomar(p) {
   if (agora.foto) URL.revokeObjectURL(agora.foto.url);
@@ -114,15 +115,18 @@ function telaDoLugar(c, tipo) {
       ruas = null;
       if (!fica) Object.assign(agora, { ponto: null, rua: "" });
       quadro.hidden = true;
-      onde.querySelector("#do-mapa").remove();
+      const botoes = onde.querySelector("#do-mapa"), ESCREVE = "Você escreve o endereço no fim, na hora de mandar o texto.";
+      if (fica && !agora.troca) {   // sem o mapa, não dá para arrastar: quem marcou o lugar errado ainda pode desistir dele
+        botoes.innerHTML = `<button type="button" class="contorno">Escrever o endereço</button>`;
+        botoes.firstChild.onclick = () => { Object.assign(agora, { ponto: null, rua: "" }); botoes.remove(); diga.textContent = ESCREVE; continuar.focus({ preventScroll: true }); };
+      } else botoes.remove();
       aviso.textContent = outra.textContent = "";
-      diga.textContent = `${porque}${fica ? "O lugar que você já marcou continua valendo." : "Você escreve o endereço no fim, na hora de mandar o texto."}`;
+      diga.textContent = `${porque}${fica ? "O lugar que você já marcou continua valendo." : ESCREVE}`;
       mostrar();
     };
     const SEM_REDE = "O mapa das ruas precisa de internet. ";
     /** O texto vai para quem cuida da cidade escolhida: um ponto em outra cidade só avisa, porque o contorno do mapa é simples. */
-    const conferirCidade = () => { const fora = ruas && marcou && ruas.fora(); outra.innerHTML = fora ? `Este lugar parece ficar fora ${x(deCidade(c.nome))}. O texto é para ${x(quem(c).inteiro)}. <a href="#/cidade">Mudar de cidade</a>` : ""; };
-    outra.onclick = (e) => { if (e.target.closest("a")) agora.mudando = true; };
+    const conferirCidade = () => { const fora = ruas && marcou && ruas.fora(); outra.innerHTML = fora ? `Este lugar parece ficar fora ${x(deCidade(c.nome))}. O texto é para ${x(quem(c).inteiro)}. <a href="#/cidade?problema">Mudar de cidade</a>` : ""; };
     mostrar();
     const abriu = navigator.onLine === false ? sem(SEM_REDE) : import("./ruas.js").then((m) => m.abrirRuas(onde.querySelector("#ruas"), { cidade: c, ponto: agora.ponto, mexeu: () => { marcou = true; mostrar(); }, parou: () => conferirCidade() })).then((r) => {
       if (location.hash !== rota || !quadro.isConnected || semMapa) return r.mapa.remove();
@@ -230,7 +234,7 @@ export async function abrir([, tipo, passo], c, mostrar) {
     if (vizinhos.sua(tipo)) return vizinhos.abrir([tipo, passo], c, mostrar);
     if (!vizinhos.aceitou()) return desviar("#/apontar/combinado");
   }
-  if (!tipo || tipo === "tipo") { if (agora.pronto || agora.mandado || agora.troca) retomar({}); return pintar(telaDoTipo(), mostrar); }
+  if (!tipo || tipo === "tipo") { if (agora.pronto || agora.mandado || agora.troca || agora.mandando) retomar({}); return pintar(telaDoTipo(), mostrar); }
   if (!TIPOS[tipo]) return desviar("#/apontar");
   const rota = location.hash;
   if (tipo === "obra" && !passo) {

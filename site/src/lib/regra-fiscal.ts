@@ -60,8 +60,8 @@ export interface Freio {
   desde: number;
   /** quanto o gasto pode crescer acima da inflação, no máximo, em % */
   teto: number;
-  /** o orçamento de `desde` aprovado pelo Congresso já com esse máximo */
-  orcamento?: { data: string; url: string };
+  /** o orçamento de `desde` aprovado pelo Congresso: quanto ele deixou o gasto crescer, em %, e o relatório que diz isso */
+  orcamento?: { data: string; url: string; crescimento: number; relatorio: string };
 }
 
 export interface ProjecaoDivida { feita_em: number; documento: string; url: string; anos: Record<string, number> }

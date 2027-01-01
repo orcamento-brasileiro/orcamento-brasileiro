@@ -6,7 +6,7 @@ Não baixa nada. Lê
 
 - analises/trava-beneficios/insumos.json: o texto da lei, a data em que o Banco Central divulgou o resultado de 2025, a
   frase das consultorias de orçamento, as leis de 2026 que o próprio governo lista como benefício novo (Anexo IV.16 do
-  projeto de lei de diretrizes de 2027), os projetos de benefício que já passaram pela Câmara e o freio da PEC 26/2026,
+  projeto de lei de diretrizes de 2027), os projetos de benefício que já passaram pela Câmara e o freio da Emenda Constitucional 143,
   cada um com a fonte;
 - pipeline/referencia/regra-fiscal.json: o resultado primário do Governo Central apurado pelo Banco Central, o mesmo de
   /regra-fiscal;
@@ -82,7 +82,7 @@ def exemplo_reiq(lei: dict) -> dict:
 
 
 def freio(ins: dict, total_bi: float) -> dict:
-    """O freio da PEC 26/2026 (art. 166, § 21, III): até 80% dos benefícios, menos os que a Constituição prevê."""
+    """O freio da Emenda Constitucional 143 (art. 166, § 21, III): até 80% dos benefícios, menos os que a Constituição prevê."""
     f = ins["freio"]
     const = sum(v for _, _, v in f["da_constituicao"]["itens"]) / 1000
     resto = total_bi - const
@@ -133,7 +133,8 @@ def calcular(ins: dict, regra: dict, renuncias: dict) -> dict:
             "total_bi": _r(seg["total"]), "de_cada_100_arrecadados": seg["arrecadacao_pct"], "pib_pct": seg["pib_pct"],
             "fonte": seg["documento"], "url": seg["url"],
         },
-        "freio": freio(ins, seg["total"]) | {"norma": ins["freio"]["norma"], "texto": ins["freio"]["texto"],
+        "freio": freio(ins, seg["total"]) | {"norma": ins["freio"]["norma"], "emenda": ins["freio"]["emenda"],
+                                             "url": ins["freio"]["url"], "texto": ins["freio"]["texto"],
                                              "lean": ins["freio"]["lean"]},
     }
 

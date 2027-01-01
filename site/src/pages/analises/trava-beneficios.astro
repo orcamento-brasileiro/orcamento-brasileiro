@@ -215,8 +215,9 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
             </table>
           </div>
           <p class="texto">
-            Nenhum dos três pareceres trata do art. 6º-A. E há um projeto que vai no sentido contrário: o {d.aoContrario.nome}{" "}
-            {d.aoContrario.o_que}. O governo diz que ele tira {d.aoContrario.valor} de benefícios em 2027. Esse a trava não pega.
+            Nenhum dos três pareceres trata do art. 6º-A. E há uma lei de dezembro que vai no sentido contrário: a{" "}
+            <a href={d.aoContrario.url}>{d.aoContrario.nome}</a> {d.aoContrario.o_que}. O governo diz que ela tira{" "}
+            {d.aoContrario.valor} de benefícios em 2027. Essa a trava não pega.
           </p>
           <p class="nota">
             Cada projeto tem as contas escritas e conferidas por computador, com exemplos em reais, no repositório público de
@@ -227,7 +228,7 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
         <section class="parte">
           <h2>E o freio do pacote fiscal?</h2>
           <p class="texto">
-            <strong>O que muda?</strong> A PEC 26/2026, aprovada pelo Congresso em dezembro e à espera de promulgação, cria
+            <strong>O que mudou?</strong> A <a href={d.freio.url}>{d.freio.emenda}</a>, de 11 de dezembro de 2026, criou
             outra trava: nos anos em que a dívida cresce, os benefícios de imposto ficam em no máximo 80% do total previsto,
             "excetuadas as hipóteses previstas nesta Constituição". De cada R$ 100 de benefício fora da Constituição, ficam R$ 80.
           </p>
@@ -240,7 +241,7 @@ const analise = ANALISES.find((a) => a.slug === "trava-beneficios")!;
           </ul>
           <p class="texto">
             Somam {d.freio.daConstituicao}. O corte de 20% cai sobre os outros {d.freio.resto}: <strong>{d.freio.corte}</strong>.
-            Se nada ficasse de fora, seriam {d.freio.corteSem}. A PEC deixa para o governo escolher, por ato próprio, quais
+            Se nada ficasse de fora, seriam {d.freio.corteSem}. O texto deixa para o governo escolher, por ato próprio, quais
             benefícios cortar; o governo não publicou quanto espera disso.
           </p>
         </section>

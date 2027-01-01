@@ -46,6 +46,12 @@ class RegraFiscal(unittest.TestCase):
         freio = self.doc["regra"]["freio"]
         self.assertEqual(f"{freio['teto']}%".replace(".", ","), medida["aprovado"])
         self.assertIn(f"{freio['teto']}%".replace(".", ","), self.doc["historico"][-1]["texto"])
+        # O orçamento aprovado: as duas páginas dizem o mesmo crescimento, do mesmo relatório.
+        aprovado = analise["orcamento_2027"]
+        self.assertEqual(
+            (freio["orcamento"]["data"], freio["orcamento"]["crescimento"], freio["orcamento"]["relatorio"]),
+            (aprovado["aprovado_em"], aprovado["crescimento_real_pct"], aprovado["relatorio"]),
+        )
 
     def test_o_ano_com_a_divida_subindo_pode_crescer_menos(self):
         # 2027: 70% de 5,36% daria 3,8%; o máximo é 2,5% no projeto e 1,8% com a emenda. Antes de 2027 ela não valia.

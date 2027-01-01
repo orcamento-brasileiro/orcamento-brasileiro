@@ -23,7 +23,9 @@
       "teto": 1.8,
       "orcamento": {
         "data": "2026-12-17",
-        "url": "https://www12.senado.leg.br/noticias/materias/2026/12/17/congresso-nacional-aprova-orcamento-2027"
+        "url": "https://www12.senado.leg.br/noticias/materias/2026/12/17/congresso-nacional-aprova-orcamento-2027",
+        "crescimento": 2.5,
+        "relatorio": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?disposition=inline"
       }
     }
   },

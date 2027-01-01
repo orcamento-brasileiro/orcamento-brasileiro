@@ -161,6 +161,10 @@ máximo 1,80% (EC 143, art. 2º, § 2º). A redução não entra na base do limi
 reduzido do ano anterior (§ 3º). No arquivo é `regra.freio`; a página compara o fim de 2024 com o fim de 2025 para dizer se
 ele vale em 2027.
 
+O orçamento de 2027 aprovado em 17/12/2026 foi feito com 2,5%, não com 1,8%: o Relatório Geral (PAR 69/2026, item 1.3) diz
+que o que passar de 1,8% tem de ser bloqueado durante 2027 (EC 143, art. 2º, § 5º). Fica em `regra.freio.orcamento`. Em
+01/01/2027 ele ainda esperava a sanção; quando sair, trocar a situação de 2027 de "projeto" e tirar "ainda espera a sanção".
+
 | Ano | IPCA usado | Receita real | Crescimento real aplicado | Limite (R$ milhões) | Fonte |
 |-----|-----------|--------------|---------------------------|---------------------|-------|
 | 2024 | 3,16% | 2,43% | 1,70% (70% da receita) | 2.060.604,0 na LOA; **2.105.243,3** no fim do ano | RARDP 2024-1, p. 30 e 31; RARDP 2024-ext, p. 21 e 22; Tab9 do 3º quad. 2024 |

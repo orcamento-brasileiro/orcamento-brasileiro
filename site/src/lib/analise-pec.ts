@@ -1,5 +1,5 @@
 /**
- * O pacote fiscal aprovado em 11/12/2026 (PEC 26/2026 e PL 6.155/2026): os números da página /analises/pec-ajuste-fiscal.
+ * O pacote fiscal de dezembro de 2026 (Emenda Constitucional 143 e Lei 15.588): os números da página /analises/pec-ajuste-fiscal.
  *
  * Vêm de analises/pec-ajuste-fiscal/resultados.json, gravado por `uv run analise-pec-ajuste-fiscal`
  * (pipeline/…/analise_pec_ajuste_fiscal.py). A página não refaz conta nenhuma: só troca o formato, de bilhões e
@@ -24,6 +24,9 @@ const b = r.bpc;
 const a = r.anunciado;
 const cf = r.conta_final;
 const ap = r.aprovado;
+const o27 = r.orcamento_2027;
+/** "2026-12-15" → "15 de dezembro". */
+const diaMes = (d: string) => `${Number(d.slice(8, 10))} de ${MESES[Number(d.slice(5, 7)) - 1]}`;
 const anosDivida = Object.entries(g.dezembro).map(([ano, pct]) => ({ ano, pct }));
 const maxBpc = Math.max(...b.gasto.map((x) => x.bi));
 const benef = Object.entries(b.beneficios).map(([quando, n]) => ({ quando, n }));
@@ -43,6 +46,8 @@ export const PEC = {
   coletiva: r.coletiva,
 
   aprovado: {
+    emenda: { nome: ap.promulgada.norma, url: ap.promulgada.url, quando: diaMes(ap.promulgada.data) },
+    lei: { nome: ap.impostos.lei, url: ap.impostos.lei_url, quando: diaMes(ap.impostos.lei_data) },
     textoSenado: ap.texto_senado,
     tramitacao: ap.tramitacao_camara,
     senado: `${placar(ap.votos.senado_1_turno)} e ${placar(ap.votos.senado_2_turno)}`,
@@ -74,6 +79,17 @@ export const PEC = {
     obrigatorio100: num(Math.round((100 - l.parte_livre_pct) * 10) / 10),
     cortePct: num(l.corte_no_gasto_livre_pct),
   },
+
+  /** O orçamento que o Congresso aprovou, à espera da sanção. As contas da página usam o projeto. */
+  orcamento: {
+    quando: diaMes(o27.aprovado_em),
+    tramitacao: o27.tramitacao,
+    relatorio: o27.relatorio,
+    crescimento: num(o27.crescimento_real_pct),
+    saude: bi(o27.saude),
+    saudeMinimo: bi(o27.saude_minimo),
+  },
+  custeio: { lei: r.custeio_administrativo.lei, url: r.custeio_administrativo.url, quando: diaMes(r.custeio_administrativo.data) },
 
   anunciado: {
     despesa: bi(a.despesa_bi, 0),
@@ -189,4 +205,4 @@ export const PEC = {
 export const RESPOSTA_PEC =
   `O freio passou: com a dívida subindo, o limite de gasto de 2027 cai ${PEC.limite.corte}. A economia que deveria pagar por ele encolheu: o governo diz que caiu ${PEC.conta.caiu}, mas só o que saiu do texto somava ${PEC.conta.saiu}.`;
 export const RESUMO_PEC =
-  `Lemos o texto aprovado pelo Congresso em 11/12/2026 e fizemos as contas com o projeto de orçamento de 2027: o que entrou, o que saiu, quem fica com o dinheiro das emendas e quem aperta se a economia não vier.`;
+  `Lemos o texto que o Congresso aprovou e promulgou em 11/12/2026 e fizemos as contas com o projeto de orçamento de 2027: o que entrou, o que saiu, quem fica com o dinheiro das emendas e quem aperta se a economia não vier.`;

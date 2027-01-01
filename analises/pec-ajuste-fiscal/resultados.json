@@ -1,12 +1,18 @@
 {
- "situacao": "Atualizada em 11/12/2026 com o texto aprovado. A PEC 26/2026 passou no Senado (10/12) e na Câmara (10 e 11/12) e vai à promulgação; o projeto de lei dos impostos (PL 6.155/2026) foi à sanção. A redação final da Câmara ainda não estava publicada: o texto aqui é o que o Senado enviou (Ofício 1.840/2026), menos os três trechos que a Câmara tirou, conforme a tramitação oficial.",
- "atualizado_em": "2026-12-11",
+ "situacao": "Atualizada em 11/12/2026 com o texto aprovado e conferida em 01/01/2027 com o texto promulgado. A PEC 26/2026 virou a Emenda Constitucional 143, de 11/12/2026; o projeto de lei dos impostos (PL 6.155/2026) virou a Lei 15.588, de 15/12/2026, sem veto. As contas usam o projeto de orçamento de 2027: o Congresso aprovou o orçamento em 17/12/2026, e em 01/01/2027 faltava a sanção.",
+ "atualizado_em": "2027-01-01",
  "coletiva": {
   "data": "2026-12-07",
   "video": "https://www.youtube.com/watch?v=9raDZMX-BDI",
   "quem": "Dario Durigan (Fazenda), Bruno Moretti (Planejamento), Luiz Carlos Trabuco (futuro ministro da Fazenda) e Paulo Pimenta (líder do governo)"
  },
  "aprovado": {
+  "promulgada": {
+   "norma": "Emenda Constitucional 143",
+   "data": "2026-12-11",
+   "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc143.htm",
+   "conferencia": "Comparado palavra por palavra em 01/01/2027 com o texto que o Senado enviou: saíram os três trechos que a Câmara tirou e o resto são ajustes de redação e de numeração. Nenhuma regra usada nas contas mudou."
+  },
   "texto_senado": "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=3214544",
   "tramitacao_camara": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2664325",
   "votos": {
@@ -58,7 +64,7 @@
     "anuncio": "1,8%",
     "aprovado": "1,8%",
     "como": "ficou",
-    "onde": "art. 2º, § 2º"
+    "onde": "Emenda 143, art. 2º, § 2º"
    },
    {
     "id": "custeio",
@@ -154,7 +160,7 @@
     "anuncio": "conferência antes de entrar no orçamento",
     "aprovado": "conferência no CNJ e acordo com desconto para os grandes",
     "como": "ficou",
-    "onde": "art. 100, §§ 5º-A a 5º-F, e art. 3º"
+    "onde": "art. 100, §§ 5º-A a 5º-F, e Emenda 143, art. 3º"
    },
    {
     "id": "doacao_empresas",
@@ -175,10 +181,14 @@
   ],
   "impostos": {
    "projeto": "PL 6.155/2026, enviado à sanção em 11/12/2026",
+   "lei": "Lei 15.588",
+   "lei_data": "2026-12-15",
+   "lei_url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15588.htm",
+   "lei_nota": "Sancionada sem veto (Planalto e tramitação no Senado). CIDE-Digital: art. 9º, 5%, com redução de até 75%. CSLL dos bancos: art. 16, 25%. LCI e LCA: arts. 36 e 38, 5%, fora os títulos emitidos até 31/12/2026.",
    "itens": [
     "5% sobre a receita das grandes empresas de serviços digitais, com desconto de até 75% para quem emprega muita gente no Brasil",
     "contribuição dos bancos sobre o lucro (CSLL) de 20% para 25%",
-    "5% de imposto de renda nas LCI e LCA emitidas daqui para a frente"
+    "5% de imposto de renda nas LCI e LCA emitidas a partir de 2027"
    ],
    "governo_bi": 22.0
   }
@@ -337,7 +347,7 @@
   "cresceu_2021_2024_pct": 32.0,
   "cresceu_2025_pct": 1.5,
   "cresceu_2026_ate_agora_pct": 3.5,
-  "valor_mensal_2027": 1741,
+  "valor_mensal_2027": 1743,
   "meta_bi": 16.0,
   "meta_equivale_beneficios": 770000.0,
   "meta_um_em_cada": 9,
@@ -403,6 +413,23 @@
   "parte_pct": 29
  },
  "juros_2027_bi": 1154.0,
+ "orcamento_2027": {
+  "aprovado_em": "2026-12-17",
+  "situacao": "Remetido à sanção em 22/12/2026; em 01/01/2027 a etapa da sanção não tinha começado",
+  "tramitacao": "https://www.congressonacional.leg.br/web/orcamento/acompanhe/orcamento-anual/-/loa/2027",
+  "relatorio": "https://legis.senado.gov.br/sdleg-getter/documento/download/1c24b730-e754-4a43-9984-51b32f6db70c?disposition=inline",
+  "nota": "Relatório Geral do PLN 24/2026 (PAR 69/2026). R$ bilhões. Limite: item 1.3, com 2,5% de crescimento real, fora R$ 14,6 bi condicionados à inflação do fim do ano; o relatório diz que o que passar de 1,8% tem de ser bloqueado em 2027 (Emenda 143, art. 2º, § 5º). Saúde: item 1.5.",
+  "limite": 2566.2,
+  "crescimento_real_pct": 2.5,
+  "saude_minimo": 275.8,
+  "saude": 282.7
+ },
+ "custeio_administrativo": {
+  "lei": "Lei 15.623",
+  "data": "2026-12-31",
+  "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15623.htm",
+  "nota": "Lei de diretrizes do orçamento de 2027, art. 74: são as despesas destinadas à manutenção da estrutura administrativa e às atividades de apoio, e cada Poder diz, por ato próprio, quais se enquadram."
+ },
  "pentes_finos": [
   {
    "quando": "2016 a 2018",
@@ -445,6 +472,7 @@
    "https://capitalflutuante.com.br/gasto-da-uniao-com-manutencao-e-desenvolvimento-do-ensino-atinge-1064-do-minimo-constitucional-ministerio-da-fazenda/"
   ],
   "pnae": "https://agenciagov.ebc.com.br/noticias/202602/publicada-a-resolucao-que-reajusta-valores-do-programa-nacional-de-alimentacao-escolar",
+  "salario_minimo": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D13219.htm",
   "gasto_obrigatorio": "Tesouro Nacional, Resultado do Tesouro Nacional (série histórica, tabelas 2.2 e 2.2-A); Ministério da Previdência Social, Boletim Estatístico da Previdência Social; projetos de lei orçamentária e de diretrizes orçamentárias (Ministério do Planejamento)",
   "divida": "Tesouro Nacional, Relatório Mensal da Dívida (anexo); Banco Central, séries 13761, 13762, 4607, 5751, 4382, 4513, 3546, 432 e 13522 do SGS; FMI, World Economic Outlook (comparação com outros países)"
  }

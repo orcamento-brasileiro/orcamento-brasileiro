@@ -140,7 +140,9 @@
    "PL 1.361/2025"
   ],
   "ao_contrario": {
-   "nome": "PL 6.155/2026",
+   "nome": "Lei 15.588",
+   "era": "PL 6.155/2026, sancionado sem veto em 15/12/2026",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15588.htm",
    "o_que": "tira a isenção de imposto de renda das LCI e LCA novas, entre outras coisas",
    "renuncia_a_menos_2027": 18000,
    "quem_diz": "o governo, segundo o relator (parecer de 9/12/2026)",
@@ -177,7 +179,9 @@
     "bi": 26.5
    }
   ],
-  "norma": "PEC 26/2026, art. 166, § 21, III, da Constituição (aprovada pelo Congresso em 11/12/2026, à espera de promulgação)",
+  "norma": "Constituição, art. 166, § 21, III, posto pela Emenda Constitucional 143, de 11/12/2026 (era a PEC 26/2026)",
+  "emenda": "Emenda Constitucional 143",
+  "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc143.htm",
   "texto": "80% (oitenta por cento) do valor total previsto em demonstrativo de gastos tributários, nos termos de ato do Poder Executivo, excetuadas as hipóteses previstas nesta Constituição",
   "lean": "https://github.com/orcamento-brasileiro/legislacao-tributaria-em-lean/pull/9"
  }

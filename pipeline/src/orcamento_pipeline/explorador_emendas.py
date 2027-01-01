@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import datetime as dt
 import io
 import json
 import re
@@ -221,9 +220,17 @@ def gravar_fichas() -> str:
     return f"{URL}/fichas/{v}"
 
 
+def ultimo_ano_fechado(anos) -> int:
+    """O último ano que já acabou no arquivo da CGU. Não dá para ir pelo calendário, porque os pagamentos chegam com atraso: no
+    fim de dezembro de 2026, um arquivo tinha R$ 3,3 bi no mês, e o seguinte, R$ 4,9 bi. O ano só fecha quando já há
+    pagamento do ano seguinte."""
+    return max(anos) - 1
+
+
 def panorama(parquet: Path, ano: int) -> dict:
     """A visão geral da página /emendas, a partir dos pagamentos: a série por tipo, para onde (áreas, quem recebe)
-    e o cruzamento tipo → quem recebe → área do ano fechado, e os maiores autores coletivos."""
+    e o cruzamento tipo → quem recebe → área do ano fechado, e os maiores autores coletivos. O ano depois do fechado é
+    parcial, mesmo que já tenha pagamento de dezembro."""
     con = duckdb.connect()
     con.execute(f"CREATE VIEW p AS SELECT * FROM read_parquet('{parquet}')")
     q = lambda s, *v: con.execute(s, list(v)).fetchall()
@@ -240,7 +247,7 @@ def panorama(parquet: Path, ano: int) -> dict:
     coletivos = [[a, t, round(v)] for a, t, v in q("SELECT autor, tipo, sum(valor) v FROM p WHERE ano = ? AND tipo IN ('Bancada', 'Comissão') GROUP BY ALL ORDER BY v DESC LIMIT 12", ano)]
     [cota] = q("SELECT quantile_cont(v, 0.5) FROM (SELECT sum(valor) v FROM p WHERE ano = ? AND tipo IN ('Individual', 'Pix') GROUP BY autor HAVING v > 1e6)", ano)
     return {
-        "serie": [{"ano": a, "parcial": meses.get(a, 12) < 12, "meses": meses.get(a, 12), **{t: serie[a].get(t, 0) for t in TIPOS}} for a in sorted(serie)],
+        "serie": [{"ano": a, "parcial": a > ano, "meses": meses.get(a, 12), **{t: serie[a].get(t, 0) for t in TIPOS}} for a in sorted(serie)],
         "areas": areas,
         "grupos": [[g, round(v)] for g, v in q("SELECT grupo, sum(valor) v FROM p WHERE ano = ? GROUP BY grupo ORDER BY v DESC", ano)],
         "cruzado": [[t, g, a, round(v)] for (t, g, a), v in sorted(cruzado.items(), key=lambda x: -x[1]) if v >= 1e6],
@@ -286,7 +293,8 @@ def main() -> None:
     principal = {r["Código da Emenda"]: r for r in linhas(z, "EmendasParlamentares.csv")}
     ibge_de = casador()
     oficiais = nomes_ibge()
-    ano_fechado = dt.date.today().year - 1
+    ano_fechado = ultimo_ano_fechado({int(a) for r in linhas(z, "EmendasParlamentares_PorFavorecido.csv")
+                                      if (a := r["Ano/Mês"].strip()[:4]).isdigit()})
     divisor, comissao = fns.ler(), comissao_destino.ler()
     ao_banco: dict[tuple[str, int], float] = defaultdict(float)
     if not divisor:
